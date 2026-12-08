@@ -48,7 +48,7 @@ signature and Einstein's equation.
 ## Provenance
 
 Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. Development files are that commit's blobs. third-party headers above are unchanged.
+at `a78067fa`. Third-party Mathlib and related headers are unchanged.
 
 Jackiw–Teitelboim and the Schwarzschild–de Sitter lapse are not included: their
 imports leave this development. The geodesic-spray test is not included:
