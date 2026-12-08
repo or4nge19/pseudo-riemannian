@@ -35,8 +35,8 @@ lake build PseudoRiemannian
 ## Provenance
 
 Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. Development files are that commit's blobs. Copyright headers are
-unchanged.
+at `a78067fa`. Development files are that commit's blobs. Mathlib, Tau Ceti, OpenAI, and other
+third-party headers are unchanged.
 
 Jackiw–Teitelboim and the Schwarzschild–de Sitter lapse are not included: their
 imports leave this development. The geodesic-spray test is not included:
