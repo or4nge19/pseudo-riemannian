@@ -73,13 +73,7 @@ signature and Einstein's equation.
 ## Provenance
 
 Extracted from [DSO at `a78067fa`](https://github.com/or4nge19/DeSitterObservers/tree/a78067faed28a9bb33a6b0952d8843e078dbe01f).
-The density and Stokes modules come from
-[Noether at `68901e77`](https://github.com/or4nge19/noether/tree/68901e77867568f10e78db8749c16a87318f4324), adapted to the Mathlib pin above. Cotangent geometry, Cartan
-calculus and Lagrangian mechanics come from DSO's pinned
-[Noether at `a44342eb`](https://github.com/or4nge19/noether/tree/a44342eb848d3c30cc9c90bd97986f36759ca985).
-The package builds with Mathlib as its sole direct dependency. The port retains
-upstream declaration names. Importing the original Noether mechanics modules alongside this
-library gives duplicate declarations, including `TangentBundle.trivializationAt_self_snd`.
+The package builds with Mathlib as its sole direct dependency.
 
 The fibrewise metric follows [Sébastien Gouëzel’s proposal](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
 [Physlib PR 968](https://github.com/leanprover-community/physlib/pull/968) develops the same approach.
