@@ -32,11 +32,23 @@ lake build PseudoRiemannian
 
 `import PseudoRiemannian` is the curated surface.
 
+## Acknowledgments
+
+This library sits on Mathlib's manifold, vector-bundle, and Riemannian API.
+Sébastien Gouëzel, Patrick Massot, Michael Rothgang, Heather Macbeth, Floris van
+Doorn, Nicolò Cavalleri, and Yury Kudryashov authored the underlying
+fundamental work (smooth manifolds, `ContMDiff` / `MFDeriv`, vector bundles,
+Riemannian bundles, connections, Levi-Civita, sprays, tensoriality, integral
+curves, pullbacks). Myeongjin Kang (curvature / Bianchi), Michał Pacholski
+(Hessian / Hom), David Loeffler (quadratic-form signature), the Tau Ceti
+contributors, and OpenAI appear where their headers say so. File copyright and
+`Authors` lines keep that provenance; this tree extends it to indefinite
+signature and Einstein's equation.
+
 ## Provenance
 
 Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. Development files are that commit's blobs. Mathlib, Tau Ceti, OpenAI, and other
-third-party headers are unchanged.
+at `a78067fa`. Development files are that commit's blobs. third-party headers above are unchanged.
 
 Jackiw–Teitelboim and the Schwarzschild–de Sitter lapse are not included: their
 imports leave this development. The geodesic-spray test is not included:
