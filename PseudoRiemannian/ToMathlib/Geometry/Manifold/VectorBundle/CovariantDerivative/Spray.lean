@@ -10,7 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Noether.FromMathlib.Geometry.Manifold.VectorBundle.Tangent
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 
 /-!
 # The geodesic spray on the tangent bundle

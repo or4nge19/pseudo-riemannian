@@ -7,34 +7,41 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Noether.FromMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Noether.FromMathlib.Geometry.Manifold.VectorBundle.VerticalLift
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.VerticalLift
 
 /-!
-# The tangent map of a map into a fibre bundle
+# The tangent map of a fibre bundle projection
 
-noether's `Noether/FromMathlib/Geometry/Manifold/VectorBundle/MDifferentiable.lean` computes the
-tangent map of the projection (`Bundle.mfderiv_proj`: `T π = fst` in the preferred charts) and of
-a section (`Bundle.mfderiv_section_eq`: `u ↦ (u, T(fibre readout) u)`); it is consumed. This file
-adds the general case: the tangent map of any map `f : N → TotalSpace F E` is the tangent of its
-projection paired with the derivative of its fibre readout in the preferred trivialization at
-`(f x).proj`.
+Mathlib knows that the projection `π F E` of a fibre bundle is `MDifferentiable`
+(`Bundle.mdifferentiable_proj`) but never computes its derivative. In the preferred charts a
+point of the total space is read as `(base chart, trivialization fibre coordinate)` with no cross
+term (`extChartAt_totalSpace_apply`), so the projection is written as `Prod.fst`, and its tangent
+map is the constant continuous linear map `ContinuousLinearMap.fst`.
+
+This is the statement that makes `ker (T π)` the vertical subspace of `T(TotalSpace F E)`, and it
+is what a right inverse of `T π` — a horizontal lift — has to be tested against.
 
 ## Main results
 
-* `Bundle.hasMFDerivAt_trivializationAt_snd` — the preferred fibre-coordinate readout has
-  derivative `ContinuousLinearMap.snd` in the preferred chart.
-* `Bundle.mfderiv_totalSpace` — `T f = (T (π ∘ f), T (fibre readout of f))`.
+* `Bundle.writtenInExtChartAt_proj` — `π` written in the preferred charts is `Prod.fst`.
+* `Bundle.hasMFDerivAt_proj` — `T π = fst` in the preferred charts.
+* `Bundle.mfderiv_proj` — the same, as an equation for `mfderiv`.
+* `Bundle.hasMFDerivAt_section`, `Bundle.mfderiv_section_eq` — the tangent map of a section
+  differentiable at `x`, in the preferred charts: `u ↦ (u, T(fibre readout) u)`, the readout being
+  taken in the trivialization at `x`.
 
-Both need only a continuous bundle over a charted base: they compute in the preferred chart at the
+The projection, section, preferred fibre-readout and general total-space derivative formulas
+need only a continuous bundle over a charted base: they compute in the preferred chart at the
 point. No smooth atlas or vector-space structure on the individual fibres is used.
 
 ## Port
 
-The projection and section derivatives were extracted here from
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/MDifferentiable.lean`; they are now consumed
-from the noether dependency, under the same names. The two results above are additions.
+Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
+`Noether/FromMathlib/Geometry/Manifold/VectorBundle/MDifferentiable.lean`.
+Pin adaptations: public modules and staged imports, explicit exposed data definitions;
+The projection and section derivative portion is extracted; the preferred fibre-readout
+derivative and the tangent formula for arbitrary maps into a bundle are additions.
+
 -/
 
 public noncomputable section
@@ -49,6 +56,72 @@ variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup F] [NormedSpace 𝕜
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB}
   [TopologicalSpace B] [ChartedSpace HB B] [FiberBundle F E]
+
+/-- **`π` written in the preferred charts is `Prod.fst`.** A point of the total space is read
+there as a pair `(base chart value, fibre coordinate)`, with no cross term. -/
+theorem Bundle.writtenInExtChartAt_proj {p : TotalSpace F E} {z : EB × F}
+    (hz : z ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).target) :
+    writtenInExtChartAt (IB.prod 𝓘(𝕜, F)) IB p (π F E) z = z.1 := by
+  set Mk := IB.prod 𝓘(𝕜, F) with hMk
+  set x : TotalSpace F E := (extChartAt Mk p).symm z with hx
+  have hxsrc : x ∈ (extChartAt Mk p).source := (extChartAt Mk p).map_target hz
+  have hxb : x.proj ∈ (trivializationAt F E p.proj).baseSet := by
+    rw [extChartAt_source, FiberBundle.chartedSpace_chartAt] at hxsrc
+    exact (trivializationAt F E p.proj).mem_source.mp hxsrc.1
+  have hchart := extChartAt_totalSpace_apply (IB := IB) (p := p) (x := x) hxb
+  rw [hx, (extChartAt Mk p).right_inv hz] at hchart
+  exact (congrArg Prod.fst hchart).symm
+
+/-- **The tangent map of a fibre bundle projection is the first projection.** Read in the
+preferred chart at `p` a point of the total space is a pair `(base chart value, fibre
+coordinate)`, so `π` is written as `Prod.fst`, whose derivative is `ContinuousLinearMap.fst`. -/
+theorem Bundle.hasMFDerivAt_proj (p : TotalSpace F E) :
+    HasMFDerivAt (IB.prod 𝓘(𝕜, F)) IB (π F E) p (ContinuousLinearMap.fst 𝕜 EB F) := by
+  set Mk := IB.prod 𝓘(𝕜, F) with hMk
+  have hwritten : ∀ z ∈ (extChartAt Mk p).target,
+      writtenInExtChartAt Mk IB p (π F E) z = z.1 := fun _ hz ↦
+    Bundle.writtenInExtChartAt_proj hz
+  refine ⟨(FiberBundle.continuous_proj F E).continuousAt, ?_⟩
+  have htarget : (extChartAt Mk p).target ∈ 𝓝[range Mk] (extChartAt Mk p p) :=
+    extChartAt_target_mem_nhdsWithin p
+  refine HasFDerivWithinAt.congr_of_eventuallyEq
+    (hasFDerivAt_fst (𝕜 := 𝕜) (p := extChartAt Mk p p)).hasFDerivWithinAt
+    (Filter.eventually_of_mem htarget hwritten) ?_
+  exact hwritten _ ((extChartAt Mk p).map_source (mem_extChartAt_source p))
+
+/-- The tangent map of a fibre bundle projection, as an equation for `mfderiv`. -/
+theorem Bundle.mfderiv_proj (p : TotalSpace F E) :
+    mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p = ContinuousLinearMap.fst 𝕜 EB F :=
+  HasMFDerivAt.mfderiv (Bundle.hasMFDerivAt_proj (IB := IB) p)
+
+/-- **The tangent map of a section** differentiable at `x`, in the preferred charts:
+`u ↦ (u, T(fibre readout in the trivialization at x) u)`. -/
+theorem Bundle.hasMFDerivAt_section {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ) x) :
+    HasMFDerivAt IB (IB.prod 𝓘(𝕜, F)) (fun y => TotalSpace.mk' F y (σ y)) x
+      ((ContinuousLinearMap.id 𝕜 EB).prod
+        (mfderiv IB 𝓘(𝕜, F) (fun y => (trivializationAt F E x ⟨y, σ y⟩).2) x)) := by
+  have hS : writtenInExtChartAt IB (IB.prod 𝓘(𝕜, F)) x (fun y => TotalSpace.mk' F y (σ y))
+      =ᶠ[𝓝[range IB] (extChartAt IB x x)] fun y' => (id y', writtenInExtChartAt IB 𝓘(𝕜, F) x
+        (fun y => (trivializationAt F E x ⟨y, σ y⟩).2) y') :=
+    Filter.eventually_of_mem (Filter.inter_mem (extChartAt_target_mem_nhdsWithin x)
+      (mem_nhdsWithin_of_mem_nhds (extChartAt_preimage_mem_nhds
+        ((trivializationAt F E x).open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E x)))))
+      fun y' hy' => (extChartAt_totalSpace_apply (IB := IB) (p := ⟨x, σ x⟩)
+        (x := ⟨(extChartAt IB x).symm y', σ ((extChartAt IB x).symm y')⟩) hy'.2).trans
+        (Prod.ext ((extChartAt IB x).right_inv hy'.1) rfl)
+  exact ⟨hσ.continuousAt, ((hasFDerivWithinAt_id _ _).prodMk
+    ((mdifferentiableAt_section IB σ).mp hσ).hasMFDerivAt.2).congr_of_eventuallyEq hS
+      (hS.self_of_nhdsWithin (extChartAt_target_subset_range x
+        ((extChartAt IB x).map_source (mem_extChartAt_source x))))⟩
+
+/-- **The tangent map of a section** in the preferred charts, applied to a vector. -/
+theorem Bundle.mfderiv_section_eq {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ) x)
+    (u : TangentSpace IB x) :
+    mfderiv IB (IB.prod 𝓘(𝕜, F)) (fun y => TotalSpace.mk' F y (σ y)) x u =
+      (u, mfderiv IB 𝓘(𝕜, F) (fun y => (trivializationAt F E x ⟨y, σ y⟩).2) x u) := by
+  rw [(Bundle.hasMFDerivAt_section hσ).mfderiv]
+  rfl
+
 
 /-- The derivative of the preferred fibre-coordinate readout is the second projection. -/
 theorem Bundle.hasMFDerivAt_trivializationAt_snd (p : TotalSpace F E) :

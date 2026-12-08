@@ -9,7 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality.Pointwise
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
-public import Noether.FromMathlib.Geometry.Manifold.VectorBundle.Vertical
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
 
 /-!
 # Horizontal lifts of a covariant derivative

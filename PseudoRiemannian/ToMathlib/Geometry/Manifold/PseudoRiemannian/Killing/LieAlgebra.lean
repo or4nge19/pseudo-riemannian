@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
-public import Noether.FromMathlib.Geometry.Manifold.VectorField.LieAlgebra
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.LieAlgebra
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.LieBracket
 public import Mathlib.Algebra.Lie.Subalgebra
 

@@ -9,7 +9,6 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Topology.LocallyConstant.Basic
-public import Noether.FromMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
 
 /-!
 # Maps with vanishing manifold derivative are locally constant
@@ -17,9 +16,7 @@ public import Noether.FromMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
 Over `ℝ` or `ℂ`, a map `f : M → F` from a manifold to a normed space whose manifold derivative
 vanishes near `x`, where it is differentiable, agrees with `f x` near `x`; so it is locally
 constant if this holds everywhere, constant on every preconnected open set on which it holds, and
-constant on a preconnected manifold; the global forms are noether's
-`isLocallyConstant_of_mfderiv_eq_zero` and `apply_eq_of_mfderiv_eq_zero`, consumed, and this file
-owns the local and open-set forms. This is the manifold analogue of
+constant on a preconnected manifold. This is the manifold analogue of
 `is_const_of_fderiv_eq_zero` and `IsOpen.is_const_of_fderiv_eq_zero`. Mathlib has the model-space
 versions and, on manifolds, only the holomorphic maximum-principle version
 (`MDifferentiable.isLocallyConstant`, compact `M`).
@@ -32,21 +29,23 @@ with corners are allowed, since `range I` is convex for every model with corners
 ## Main statements
 
 * `eventuallyEq_of_mfderiv_eq_zero`: vanishing derivative near `x` makes `f` constant near `x`.
+* `isLocallyConstant_of_mfderiv_eq_zero`: vanishing derivative everywhere makes `f` locally
+  constant.
 * `IsOpen.exists_is_const_of_mfderiv_eq_zero`, `IsOpen.is_const_of_mfderiv_eq_zero`: constancy on
   a preconnected open set.
+* `is_const_of_mfderiv_eq_zero`: constancy on a preconnected manifold.
 * `mvfderiv_eq_zero_iff`: the vector-valued derivative `mvfderiv` vanishes iff `mfderiv` does, so
   each statement applies to `mvfderiv`.
 
 ## Provenance
 
-The chart argument is ported from `AxiomaticX/AutoFormalizer`,
+`isLocallyConstant_of_mfderiv_eq_zero` and `is_const_of_mfderiv_eq_zero` are ported from
+`AxiomaticX/AutoFormalizer`,
 `Noether/Mathlib/Noether/Geometry/Manifold/MFDeriv/ConstOfMFDerivZero.lean` (introduced in
 `146f8a9fce98eb33a697c044a42602971bf35387`, read at `e6a5f970c556ae61c99c185707630ee983eb3065`;
 Lean v4.33.0). Adaptations: the chart argument is
 localized to a neighbourhood on which the hypotheses hold (`eventuallyEq_of_mfderiv_eq_zero`), from
-which the open-set forms follow; `module` header at Mathlib `d13f23b7`. The global forms, which
-noether ports from the same origin, are consumed from noether
-(`Noether/FromMathlib/Geometry/Manifold/MFDeriv/LocallyConstant.lean`).
+which the global form and the new open-set forms follow; `module` header at Mathlib `d13f23b7`.
 -/
 
 public section
@@ -119,6 +118,12 @@ theorem eventuallyEq_of_mfderiv_eq_zero {f : M → F} {x : M}
   have hy' : (f ∘ φ.symm) (φ y) = (f ∘ φ.symm) (φ x) := hconst (φ y) hy
   simpa only [comp_apply, φ.left_inv hysrc, φ.left_inv (mem_extChartAt_source x)] using hy'
 
+/-- **A map with vanishing manifold derivative is locally constant.** -/
+theorem isLocallyConstant_of_mfderiv_eq_zero {f : M → F} (hf : MDifferentiable I 𝓘(𝕜, F) f)
+    (hf' : ∀ x, mfderiv I 𝓘(𝕜, F) f x = 0) : IsLocallyConstant f :=
+  (IsLocallyConstant.iff_eventually_eq f).2 fun _ ↦
+    eventuallyEq_of_mfderiv_eq_zero (.of_forall hf) (.of_forall hf')
+
 /-- **A map with vanishing derivative on a preconnected open set is constant there**: its
 restriction to the set is locally constant (**`eventuallyEq_of_mfderiv_eq_zero`**). -/
 theorem IsOpen.exists_is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs : IsOpen s)
@@ -143,3 +148,9 @@ theorem IsOpen.is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs : IsOpe
     f x = f y := by
   obtain ⟨a, ha⟩ := hs.exists_is_const_of_mfderiv_eq_zero hs' hf hf'
   rw [ha x hx, ha y hy]
+
+/-- **A map with vanishing manifold derivative on a preconnected manifold is constant.** -/
+theorem is_const_of_mfderiv_eq_zero [PreconnectedSpace M] {f : M → F}
+    (hf : MDifferentiable I 𝓘(𝕜, F) f) (hf' : ∀ x, mfderiv I 𝓘(𝕜, F) f x = 0) (x y : M) :
+    f x = f y :=
+  (isLocallyConstant_of_mfderiv_eq_zero hf hf').apply_eq_of_preconnectedSpace x y

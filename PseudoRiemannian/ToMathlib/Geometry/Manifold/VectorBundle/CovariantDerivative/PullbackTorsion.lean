@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Pullback
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.LieBracket
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Related
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion

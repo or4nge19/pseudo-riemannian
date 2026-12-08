@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import Noether.FromMathlib.Geometry.Manifold.VectorField.LieAlgebra
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.LieAlgebra
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Related
 
 /-!

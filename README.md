@@ -48,7 +48,12 @@ signature and Einstein's equation.
 ## Provenance
 
 Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. Third-party Mathlib and related headers are unchanged. The
-Jackiw–Teitelboim and Schwarzschild–de Sitter paper layers, and modules that
-import Noether (`InteriorBoundary`, geodesic-spray flow), are out of scope here;
-the Kottler theorem on the host API is included.
+at `a78067fa`. Third-party Mathlib and related headers are unchanged.
+`FromMathlib` bricks the geometry imports (total-space charts, vertical bundle,
+vector-field brackets, open-submanifold derivative) live in this tree.
+This branch includes the density-integral layer (`DivergenceTheorem`,
+`EinsteinHilbert`, `FundamentalLemma`, `ScalarCurvatureAdjoint`,
+`WeightedEinsteinHilbert`, `KineticLagrangian`, `FLRW/SymplecticForm`),
+copyright Matteo Cipollina. Those statements call the Noether density-integral
+modules for Stokes. Jackiw–Teitelboim, the Schwarzschild–de Sitter layer,
+`InteriorBoundary`, and the geodesic-spray flow are not included.

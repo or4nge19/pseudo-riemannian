@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LocalIsometry
-public import Noether.FromMathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 /-!
 # Open submanifolds of a pseudo-Riemannian manifold
