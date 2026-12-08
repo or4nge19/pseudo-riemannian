@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.VerticalLift
 
 /-!
@@ -39,6 +40,7 @@ point. No smooth atlas or vector-space structure on the individual fibres is use
 Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
 `Noether/FromMathlib/Geometry/Manifold/VectorBundle/MDifferentiable.lean`.
 Pin adaptations: public modules and staged imports, explicit exposed data definitions;
+The projection formula in tangent coordinates is from Noether `a44342eb`.
 The projection and section derivative portion is extracted; the preferred fibre-readout
 derivative and the tangent formula for arbitrary maps into a bundle are additions.
 
@@ -122,6 +124,34 @@ theorem Bundle.mfderiv_section_eq {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ
   rw [(Bundle.hasMFDerivAt_section hσ).mfderiv]
   rfl
 
+/-- **The tangent map of a fibre bundle projection, in tangent coordinates.** At any point `z`
+of the chart domain of `z₀` — not only at `z₀` itself — reading `T π` through the preferred
+trivializations of `T(TotalSpace F E)` at `z₀` and of `TB` at `z₀.proj` again gives
+`ContinuousLinearMap.fst`. This is the form the chart proofs call. -/
+theorem Bundle.inTangentCoordinates_mfderiv_proj [IsManifold IB 1 B]
+    [IsManifold (IB.prod 𝓘(𝕜, F)) 1 (TotalSpace F E)] {z₀ z : TotalSpace F E}
+    (hz : z ∈ (chartAt (ModelProd HB F) z₀).source) :
+    inTangentCoordinates (IB.prod 𝓘(𝕜, F)) IB id (π F E)
+        (mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E)) z₀ z =
+      ContinuousLinearMap.fst 𝕜 EB F := by
+  set Mk := IB.prod 𝓘(𝕜, F) with hMk
+  have hzs : z ∈ (extChartAt Mk z₀).source := by simpa [extChartAt_source] using hz
+  have hfx : π F E z ∈ (chartAt HB (π F E z₀)).source := by
+    have h := hz
+    rw [FiberBundle.chartedSpace_chartAt] at h
+    have hb : z.proj ∈ (trivializationAt F E z₀.proj).baseSet :=
+      (trivializationAt F E z₀.proj).mem_source.mp h.1
+    have h2 : ((trivializationAt F E z₀.proj) z).1 ∈ (chartAt HB z₀.proj).source := h.2.1
+    rwa [Trivialization.coe_fst' _ hb] at h2
+  have hzt := (extChartAt Mk z₀).map_source hzs
+  rw [inTangentCoordinates_mfderiv_eq_fderivWithin hz hfx
+    (Bundle.hasMFDerivAt_proj (IB := IB) z).mdifferentiableAt]
+  have heq : writtenInExtChartAt Mk IB z₀ (π F E)
+      =ᶠ[𝓝[Set.range Mk] (extChartAt Mk z₀ z)] Prod.fst :=
+    Filter.eventually_of_mem (extChartAt_target_mem_nhdsWithin' hzs)
+      fun _ hy ↦ Bundle.writtenInExtChartAt_proj hy
+  rw [heq.fderivWithin_eq (Bundle.writtenInExtChartAt_proj hzt)]
+  exact fderivWithin_fst (Mk.uniqueDiffOn _ (extChartAt_target_subset_range z₀ hzt))
 
 /-- The derivative of the preferred fibre-coordinate readout is the second projection. -/
 theorem Bundle.hasMFDerivAt_trivializationAt_snd (p : TotalSpace F E) :

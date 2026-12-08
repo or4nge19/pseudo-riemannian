@@ -1,0 +1,257 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Order.IntermediateValue
+
+/-!
+# The Schwarzschild–de Sitter lapse and its horizons
+
+This file owns the Schwarzschild–de Sitter metric function
+`SdS.lapse m Λ r = 1 − 2m/r − Λr²/3` (`m = GM`) and the horizon algebra of II.sec:4d. At a
+root `r` the paper's parameter is `η := Λr² − 1`, and `2 − η = 6m/r` turns every statement
+about `η` into one about `m/r`.
+
+Clearing the pole, `r F(r) = r − 2m − Λr³/3` is a cubic without `r²` term, so by **Vieta**
+three distinct roots sum to zero and at most two roots are positive. In the sub-extremal regime
+`9m²Λ < 1` the intermediate value theorem puts one root in `(2m, 3m)` and one beyond `3m`;
+these are the black-hole and cosmological horizons `r_b`, `r_c`, and `η(r_c) ∈ (0, 2)`.
+
+## Main definitions
+
+* `PseudoRiemannian.SdS.lapse m Λ r`: `F(r) = 1 − 2m/r − Λr²/3`.
+
+## Main statements
+
+* `mul_lapse`: off the pole, `r F(r) = r − 2m − Λr³/3`.
+* `two_sub_eq_of_lapse_eq_zero`: `2 − η = 6m/r` at every root (II.sec:4d).
+* `hasDerivAt_lapse`: `F'(r) = 2m/r² − 2Λr/3` off the pole.
+* `sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero`, `sub_one_mem_Ioo_iff_of_lapse_eq_zero`: at a
+  positive root, `η ∈ (0, 2)` iff `m > 0` and `3m < r`, iff `m > 0` and `F'(r) < 0`.
+* `sub_one_eq_zero_iff_of_lapse_eq_zero`: `η = 0` exactly at the Nariai radius `r = 3m`.
+* `add_add_eq_zero_of_lapse_eq_zero`: three distinct roots of `F` sum to zero.
+* `exists_horizons`: for `m, Λ > 0` and `9m²Λ < 1`, exactly two positive roots,
+  `r_b ∈ (2m, 3m)` and `r_c > 3m`, and `η(r_c) ∈ (0, 2)`.
+* `recoilCoupling_eq`, `recoilCoupling_eq_of_lapse_eq_zero`: the recoil coupling
+  `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}`, with `δ = 6GM/r_c`, resp. `δ = 2 − η` at a root.
+
+## Implementation notes
+
+`x / 0 = 0` gives the junk value `lapse m Λ 0 = 1`, so `r = 0` is never a root and the root
+hypothesis `lapse m Λ r = 0` already forces `r ≠ 0`.
+-/
+
+@[expose] public section
+
+namespace PseudoRiemannian.SdS
+
+/-- The **Schwarzschild–de Sitter** metric function `F(r) = 1 − 2m/r − Λr²/3`, `m = GM`
+(II.sec:4d); its positive roots are the horizons. At the pole, `x / 0 = 0` makes `F(0) = 1`. -/
+noncomputable def lapse (m Λ r : ℝ) : ℝ := 1 - 2 * m / r - Λ * r ^ 2 / 3
+
+end PseudoRiemannian.SdS
+
+end
+
+public section
+
+namespace PseudoRiemannian.SdS
+
+open Set
+
+/-- No horizon at the pole: the junk value `F(0) = 1` is not a root. -/
+theorem ne_zero_of_lapse_eq_zero {m Λ r : ℝ} (hF : lapse m Λ r = 0) : r ≠ 0 := by
+  rintro rfl
+  simp [lapse] at hF
+
+/-- Clearing the pole turns the lapse into the depressed cubic `r − 2m − Λr³/3`, whose roots
+are the horizons. -/
+theorem mul_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    r * lapse m Λ r = r - 2 * m - Λ * r ^ 3 / 3 := by
+  unfold lapse
+  field_simp
+
+/-- At a horizon, `2 − η = 6m/r` with `η = Λr² − 1` (II.sec:4d): `F(r) = 0` reads
+`Λr² = 3 − 6m/r`. -/
+theorem two_sub_eq_of_lapse_eq_zero {m Λ r : ℝ} (hF : lapse m Λ r = 0) :
+    2 - (Λ * r ^ 2 - 1) = 6 * m / r := by
+  unfold lapse at hF
+  linear_combination 3 * hF
+
+/-- Off the pole the Newtonian term `−2m/r` raises the slope by `2m/r²` and the cosmological
+term lowers it by `2Λr/3`; `r ≠ 0` is needed when `m ≠ 0` (pole of `−2m/r`). -/
+theorem hasDerivAt_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (lapse m Λ) (2 * m / r ^ 2 - 2 * Λ * r / 3) r := by
+  have h : HasDerivAt (fun x ↦ 1 - 2 * m * x⁻¹ - Λ * x ^ 2 / 3)
+      (0 - 2 * m * -(r ^ 2)⁻¹ - Λ * ((2 : ℕ) * r ^ (2 - 1)) / 3) r :=
+    ((hasDerivAt_const r (1 : ℝ)).fun_sub ((hasDerivAt_inv hr).const_mul (2 * m))).fun_sub
+      (((hasDerivAt_pow 2 r).const_mul Λ).div_const 3)
+  convert h using 1
+  · funext x
+    simp only [lapse, div_eq_mul_inv]
+  · field_simp
+    ring
+
+/-- At a positive horizon, `η ∈ (0, 2)` iff `m > 0` and `3m < r`: by `2 − η = 6m/r`, `η < 2`
+is `m > 0` and `η > 0` is `3m < r`. -/
+theorem sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero {m Λ r : ℝ} (hr : 0 < r)
+    (hF : lapse m Λ r = 0) : Λ * r ^ 2 - 1 ∈ Ioo 0 2 ↔ 0 < m ∧ 3 * m < r := by
+  have hη : Λ * r ^ 2 - 1 = 2 - 6 * m / r := by
+    linarith [two_sub_eq_of_lapse_eq_zero hF]
+  have h6 : 6 * m / r < 2 ↔ 3 * m < r := by
+    rw [div_lt_iff₀ hr]
+    constructor <;> intro h <;> linarith
+  have h0 : 0 < 6 * m / r ↔ 0 < m := by
+    rw [div_pos_iff_of_pos_right hr]
+    constructor <;> intro h <;> linarith
+  rw [hη, mem_Ioo, sub_pos, sub_lt_self_iff, h6, h0, and_comm]
+
+/-- At a positive horizon, `η ∈ (0, 2)` iff `m > 0` and `F'(r) < 0`, i.e. `F` decreases
+through the root, as at a cosmological horizon: on `F = 0`, `r² F'(r) = 6m − 2r`. -/
+theorem sub_one_mem_Ioo_iff_of_lapse_eq_zero {m Λ r : ℝ} (hr : 0 < r)
+    (hF : lapse m Λ r = 0) : Λ * r ^ 2 - 1 ∈ Ioo 0 2 ↔ 0 < m ∧ deriv (lapse m Λ) r < 0 := by
+  have hc : r - 2 * m - Λ * r ^ 3 / 3 = 0 := by
+    rw [← mul_lapse m Λ hr.ne', hF, mul_zero]
+  have hr2 : 0 < r ^ 2 := by positivity
+  have key : 2 * m / r ^ 2 - 2 * Λ * r / 3 = (6 * m - 2 * r) / r ^ 2 := by
+    rw [eq_div_iff hr2.ne']
+    field_simp
+    linear_combination 6 * hc
+  have hd : deriv (lapse m Λ) r < 0 ↔ 3 * m < r := by
+    rw [(hasDerivAt_lapse m Λ hr.ne').deriv, key, div_lt_iff₀ hr2, zero_mul]
+    constructor <;> intro h <;> linarith
+  rw [sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero hr hF, hd]
+
+/-- **Nariai**: at a horizon, `η = 0` exactly when `r = 3m`, by `2 − η = 6m/r`. -/
+theorem sub_one_eq_zero_iff_of_lapse_eq_zero {m Λ r : ℝ} (hF : lapse m Λ r = 0) :
+    Λ * r ^ 2 - 1 = 0 ↔ r = 3 * m := by
+  have hη : Λ * r ^ 2 - 1 = 2 - 6 * m / r := by
+    linarith [two_sub_eq_of_lapse_eq_zero hF]
+  rw [hη, sub_eq_zero, eq_div_iff (ne_zero_of_lapse_eq_zero hF)]
+  constructor <;> intro h <;> linarith
+
+/-- **Vieta** for the lapse: `r F(r) = r − 2m − Λr³/3` has no `r²` term, so three distinct
+roots sum to zero. Hence at most two horizons are positive, and any third root of a
+sub-extremal black hole is `−(r_b + r_c)`. -/
+theorem add_add_eq_zero_of_lapse_eq_zero {m Λ a b c : ℝ} (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) (ha : lapse m Λ a = 0) (hb : lapse m Λ b = 0) (hc : lapse m Λ c = 0) :
+    a + b + c = 0 := by
+  have ha' : a - 2 * m - Λ * a ^ 3 / 3 = 0 := by
+    rw [← mul_lapse m Λ (ne_zero_of_lapse_eq_zero ha), ha, mul_zero]
+  have hb' : b - 2 * m - Λ * b ^ 3 / 3 = 0 := by
+    rw [← mul_lapse m Λ (ne_zero_of_lapse_eq_zero hb), hb, mul_zero]
+  have hc' : c - 2 * m - Λ * c ^ 3 / 3 = 0 := by
+    rw [← mul_lapse m Λ (ne_zero_of_lapse_eq_zero hc), hc, mul_zero]
+  have e1 : Λ * (a ^ 2 + a * b + b ^ 2) = 3 := by
+    have h : (a - b) * (3 - Λ * (a ^ 2 + a * b + b ^ 2)) = 0 := by
+      linear_combination 3 * (ha' - hb')
+    rcases mul_eq_zero.1 h with h | h
+    · exact absurd (sub_eq_zero.1 h) hab
+    · linarith
+  have e2 : Λ * (a ^ 2 + a * c + c ^ 2) = 3 := by
+    have h : (a - c) * (3 - Λ * (a ^ 2 + a * c + c ^ 2)) = 0 := by
+      linear_combination 3 * (ha' - hc')
+    rcases mul_eq_zero.1 h with h | h
+    · exact absurd (sub_eq_zero.1 h) hac
+    · linarith
+  have h : Λ * ((b - c) * (a + b + c)) = 0 := by
+    linear_combination e1 - e2
+  rcases mul_eq_zero.1 h with h | h
+  · simp [h] at e1
+  · rcases mul_eq_zero.1 h with h | h
+    · exact absurd (sub_eq_zero.1 h) hbc
+    · exact h
+
+/-- **Sub-extremal Schwarzschild–de Sitter** (II.sec:4d): for `m, Λ > 0` and `9m²Λ < 1` the
+positive horizons are exactly a black-hole horizon `r_b ∈ (2m, 3m)` and a cosmological horizon
+`r_c > 3m`, so `η(r_c) ∈ (0, 2)`. The cubic `r F(r)` is negative at `2m` and at
+`1/(Λm)`, positive at `3m`; **Vieta** excludes a third positive root, and `2 − η = 6m/r_c`
+with `3m < r_c` places `η(r_c)`. -/
+theorem exists_horizons {m Λ : ℝ} (hm : 0 < m) (hΛ : 0 < Λ) (hsub : 9 * m ^ 2 * Λ < 1) :
+    ∃ rb rc, 2 * m < rb ∧ rb < 3 * m ∧ 3 * m < rc ∧ Λ * rc ^ 2 - 1 ∈ Ioo 0 2 ∧
+      {r : ℝ | 0 < r ∧ lapse m Λ r = 0} = {rb, rc} := by
+  let f : ℝ → ℝ := fun r ↦ r - 2 * m - Λ * r ^ 3 / 3
+  have hf : Continuous f := by fun_prop
+  have root {r : ℝ} (hr : 0 < r) (h0 : f r = 0) : lapse m Λ r = 0 :=
+    (mul_eq_zero.1 ((mul_lapse m Λ hr.ne').trans h0)).resolve_left hr.ne'
+  have h2m : f (2 * m) < 0 := by
+    have e : f (2 * m) = -(8 * Λ * m ^ 3 / 3) := by simp only [f]; ring
+    rw [e, neg_lt_zero]
+    positivity
+  have h3m : 0 < f (3 * m) := by
+    have e : f (3 * m) = m * (1 - 9 * m ^ 2 * Λ) := by simp only [f]; ring
+    rw [e]
+    exact mul_pos hm (by linarith)
+  have hΛm : 0 < Λ * m := mul_pos hΛ hm
+  have hR : 3 * m < (Λ * m)⁻¹ := by
+    rw [lt_inv_comm₀ (by positivity) hΛm, inv_eq_one_div, lt_div_iff₀ (by positivity)]
+    nlinarith [mul_pos hΛ (pow_pos hm 2)]
+  have hfR : f (Λ * m)⁻¹ < 0 := by
+    have e : 3 * Λ ^ 2 * m ^ 3 * f (Λ * m)⁻¹ =
+        3 * (Λ * m ^ 2) - 6 * (Λ * m ^ 2) ^ 2 - 1 := by
+      simp only [f]
+      field_simp
+      ring
+    have hx : 0 < Λ * m ^ 2 := mul_pos hΛ (pow_pos hm 2)
+    have hneg : 3 * Λ ^ 2 * m ^ 3 * f (Λ * m)⁻¹ < 0 := by
+      rw [e]
+      nlinarith
+    exact neg_of_mul_neg_right hneg (by positivity)
+  obtain ⟨rb, ⟨hrb1, hrb2⟩, hrb⟩ :=
+    intermediate_value_Ioo (by linarith) hf.continuousOn (show (0 : ℝ) ∈ Ioo _ _ from ⟨h2m, h3m⟩)
+  obtain ⟨rc, ⟨hrc1, -⟩, hrc⟩ :=
+    intermediate_value_Ioo' hR.le hf.continuousOn (show (0 : ℝ) ∈ Ioo _ _ from ⟨hfR, h3m⟩)
+  have hFb : lapse m Λ rb = 0 := root (by linarith) hrb
+  have hFc : lapse m Λ rc = 0 := root (by linarith) hrc
+  have hη : Λ * rc ^ 2 - 1 ∈ Ioo 0 2 :=
+    (sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero (by linarith) hFc).2 ⟨hm, hrc1⟩
+  refine ⟨rb, rc, hrb1, hrb2, hrc1, hη, ?_⟩
+  ext r
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
+  constructor
+  · rintro ⟨hr, hF⟩
+    by_contra hne
+    rw [not_or] at hne
+    have := add_add_eq_zero_of_lapse_eq_zero hne.1 hne.2 (by linarith : rb < rc).ne hF hFb hFc
+    linarith
+  · rintro (rfl | rfl)
+    · exact ⟨by linarith, hFb⟩
+    · exact ⟨by linarith, hFc⟩
+
+/-- The **recoil coupling** (II.sec:4d, Cui–Kolchmeyer (2.32)): with `γ = 16πG e^{2πt₀/β_c}` and
+`δ = 2 − η = 6GM/r_c`, `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}`, independent of `G`. For `M = 0`
+or `r_c = 0` both sides are `0` through `x / 0 = 0`; `G ≠ 0` is needed since `G = 0` kills the
+left side only. -/
+theorem recoilCoupling_eq {G M rc t₀ βc : ℝ} (hG : G ≠ 0) :
+    3 * (16 * Real.pi * G * Real.exp (2 * Real.pi * t₀ / βc)) /
+        (4 * Real.pi * (6 * G * M / rc)) =
+      2 * rc / M * Real.exp (2 * Real.pi * t₀ / βc) := by
+  rcases eq_or_ne M 0 with rfl | hM
+  · simp
+  rcases eq_or_ne rc 0 with rfl | hrc
+  · simp
+  field_simp
+  ring
+
+/-- The **recoil coupling** in the paper's variables (II.sec:4d): at a root `r_c` of the lapse
+with `m = GM`, `δ := 2 − η` equals `6GM/r_c`, so `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}` by
+`recoilCoupling_eq`. `G ≠ 0` stays needed: for `G = 0`, `M ≠ 0` the left side is `0` and the right
+is not, since a root has `r_c ≠ 0`. -/
+theorem recoilCoupling_eq_of_lapse_eq_zero {G M Λ rc t₀ βc : ℝ} (hG : G ≠ 0)
+    (hF : lapse (G * M) Λ rc = 0) :
+    3 * (16 * Real.pi * G * Real.exp (2 * Real.pi * t₀ / βc)) /
+        (4 * Real.pi * (2 - (Λ * rc ^ 2 - 1))) =
+      2 * rc / M * Real.exp (2 * Real.pi * t₀ / βc) := by
+  rw [two_sub_eq_of_lapse_eq_zero hF, ← mul_assoc 6 G M]
+  exact recoilCoupling_eq hG
+
+end PseudoRiemannian.SdS
+
+end

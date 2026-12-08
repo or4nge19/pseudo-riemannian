@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
-public import Noether.FromMathlib.Analysis.Normed.Module.Alternating.DomCoprod
+public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.DomCoprod
 
 /-!
 # Exterior derivatives of one-forms in a constant coframe

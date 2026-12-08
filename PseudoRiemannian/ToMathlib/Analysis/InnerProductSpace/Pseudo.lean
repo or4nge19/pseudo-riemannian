@@ -13,22 +13,18 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Pseudo-inner product spaces
 
-`PseudoInnerProductSpace E` equips a real topological vector space with a continuous symmetric
-nondegenerate bilinear form. Positivity is dropped, so the form induces no norm and leaves the
-topology of `E` free; the class can therefore be attached to a space that already carries one — a
-tangent space, a bundle fibre — without a diamond. Inheritance runs
-`InnerProductSpace ℝ E → PseudoInnerProductSpace E` and never the reverse.
+`PseudoInnerProductSpace 𝕜 E` equips a real or complex topological vector space with a
+continuous nondegenerate Hermitian form. Over the reals the form is symmetric bilinear.
+The topology of `E` is part of the input. The instance from `InnerProductSpace 𝕜 E`
+preserves Mathlib's `Inner` operation definitionally.
 
-Nothing here mentions manifolds: the musical isomorphisms are linear algebra, so the same results
-serve tangent, normal and gauge bundles. `♭` is obtained from `LinearMap.BilinForm.toDual`, so it
-is an isomorphism only under `[T2Space E]` and `[FiniteDimensional ℝ E]`. Demanding instead that
-`♭` be an isomorphism outright — a perfect pairing, `LinearMap.IsPerfPair` — would restrict the
-`InnerProductSpace` instance to Hilbert spaces, since Fréchet–Riesz needs completeness, and so
-would defeat the subsumption.
+The field `innerSL` maps each vector to its continuous metric covector. For a finite-dimensional
+Hausdorff real space, `flatEquiv` identifies the space with its continuous dual.
+For a positive inner product in arbitrary dimension, surjectivity is equivalent to completeness.
 
 ## Main definitions
 
-* `PseudoInnerProductSpace E`, `inner ℝ v w`, `PseudoInnerProductSpace.flatL`
+* `PseudoInnerProductSpace 𝕜 E`, `inner 𝕜 v w`, `PseudoInnerProductSpace.innerSL`
 * `PseudoInnerProductSpace.ofBilinForm`: build an instance from a symmetric nondegenerate
   bilinear form, with no continuity obligation
 * `PseudoInnerProductSpace.flatEquiv`, `sharpEquiv`, `sharpL`: `♭ : E ≃L[ℝ] E⋆` and its inverse
@@ -67,7 +63,7 @@ open Module QuadraticMap RCLike ComplexConjugate
 
 /-! ## The class -/
 
-/-- A real topological vector space with a continuous symmetric nondegenerate bilinear form.
+/-- A topological module over `ℝ` or `ℂ` with a continuous nondegenerate Hermitian form.
 Positivity is not assumed, so the topology of `E` is independent data.
 
 Here `Pseudo` means *indefinite*, as in "pseudo-Riemannian", not the usual Mathlib sense of
@@ -75,8 +71,7 @@ dropping a separation axiom: nondegeneracy is retained. -/
 class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] extends Inner 𝕜 E where
   /-- The pairing as a continuous sesquilinear map: conjugate-linear in the first slot and linear
-  in the second, exactly like Mathlib's `innerSL`. Read as a map `E → E⋆` it is the musical
-  isomorphism `♭`. -/
+  in the second, exactly like Mathlib's `innerSL`. It sends a vector to its metric covector `♭ v`. -/
   innerSL : E →L⋆[𝕜] E →L[𝕜] 𝕜
   /-- The `Inner` structure is the one carried by `innerSL`.
 

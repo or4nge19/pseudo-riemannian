@@ -667,7 +667,6 @@ theorem DifferentialForm.extDerivₗ_comp_extDerivₗ [IsManifold I (minSmoothne
 end
 
 section ModelSpace
-set_option backward.isDefEq.respectTransparency false
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -687,8 +686,8 @@ theorem inCoordinates_tangent_trivial_modelSpace (x₀ x : E)
   simp only [ContinuousAlternatingMap.inCoordinates, TangentBundle.symmL_model_space_id,
     Bundle.Trivial.fiberBundle_trivializationAt',
     Bundle.Trivial.continuousLinearMapAt_trivialization,
-    ContinuousLinearMap.id_compContinuousAlternatingMap,
-    ContinuousAlternatingMap.compContinuousLinearMap_id]
+    ContinuousLinearMap.id_compContinuousAlternatingMap]
+  exact ContinuousAlternatingMap.compContinuousLinearMap_id ϕ
 
 /-- On a model space the preferred-chart readout of a form is the form itself. -/
 theorem DifferentialForm.coord_modelSpace
@@ -699,7 +698,6 @@ theorem DifferentialForm.coord_modelSpace
 end ModelSpace
 
 section ModelSpaceFibre
-set_option backward.isDefEq.respectTransparency false
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -735,6 +733,7 @@ theorem DifferentialForm.contDiff_coord_modelSpace
     funext y
     simp [FiberBundle.trivializationAt_continuousAlternatingMap_apply,
       inCoordinates_tangent_trivial_modelSpace, DifferentialForm.coord_modelSpace]
+    rfl
   rw [hread]
   exact (contMDiffAt_section (E := AE) (F := AF) (s := σ) x).mp (hσ x)
 
@@ -751,5 +750,6 @@ theorem DifferentialForm.contMDiffWithinAt_section_modelSpace_iff
     𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F) n g P x) (funext fun y ↦ ?_))
   simp only [FiberBundle.trivializationAt_continuousAlternatingMap_apply,
     inCoordinates_tangent_trivial_modelSpace]
+  rfl
 
 end ModelSpaceFibre

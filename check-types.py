@@ -1,86 +1,15 @@
 #!/usr/bin/env python3
-"""Check that `Challenge.lean` and `Solution.lean` elaborate the same statements.
+"""Audit the standalone pseudo-Riemannian library and its regression modules.
 
-`check-statements.py` compares text; this compares what Lean elaborated. After
-`lake build Challenge Solution` it loads each module and prints, for every theorem of
-`comparator.json`, its type as a full `Expr` (binder names dropped, so up to α-equivalence; no
-pretty-printer elision), and the closure of non-Mathlib constants reachable from those types through
-definition values. The two dumps must be identical, so a hypothesis smuggled into a statement, a
-library constant reaching a statement, or a changed `Spec` definition all fail. The closure may not
-contain axioms, opaque, partial or unsafe constants. In `Solution` every theorem may use only
-`propext`, `Quot.sound` and `Classical.choice`. The scope is `comparator.json`, checked in both
-directions against the theorems `Challenge` declares.
+Without flags, run the source, import, theorem and compiled-test checks after
+`lake build --wfail PseudoRiemannian tests`. The three checks can also run individually.
 
-Mode K (`CLAUDE.md`, Ports): the staged pseudo-Riemannian fork reuses the declaration names of pin
-`Mathlib.Geometry.Manifold.VectorBundle.Riemannian`, `Mathlib.Geometry.Manifold.Riemannian.*`,
-`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric` and
-`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita`, so no repo module may
-import them, directly or transitively, and none may write `import Mathlib`.
-`check-types.py --imports` checks this before any Palomar file exists: the import closure of every
-repo `.lean` file through
-the sources of the repo and `.lake/packages` (printing the offending chain; this covers modules the
-root does not import yet), and the module list `env.header.moduleNames` of the built
-`PseudoRiemannian`. Headers are read as Lean reads them: nested block comments are skipped, and a
-doc comment ends the header. Quoted identifier components are normalized. An imported module
-outside the toolchain with no source fails the check, since its closure cannot be followed.
-The Palomar run repeats the source check and checks the environments of `Challenge` and
-`Solution`.
-
-Open targets (`docs/Standards.md` §2, 2026-11-28): an `OpenTargets*` module is one whose first name
-component starts with `OpenTargets`. The same two halves reject any repo source outside them whose
-import closure reaches one (through any header form), and any `OpenTargets*` module in the
-environment of `PseudoRiemannian`, `Challenge` or `Solution`. `check-types.py --open-targets` runs
-`lake build OpenTargets`, which fails on any warning other than "declaration uses `sorry`" in an
-`OpenTargets*` file, then loads every `OpenTargets*` module on disk and requires:
-- every repo module of the environment outside `OpenTargets*` is in the import closure of
-  `PseudoRiemannian.lean` (so `lake build --wfail PseudoRiemannian` and `--imports` cover it),
-  and none of its constants has `sorry` in its type or value. `--wfail` alone does not show this:
-  it sees only the warning, which an elaborator can turn off (`warn.sorry`) with no `set_option`;
-- every constant they declare is a theorem (a statement's auxiliary matchers excepted), public
-  (Lean's private auxiliary proofs excepted), and no `OpenTargets*` module declares an instance,
-  global or scoped (read from the module's instance entries, so `@[scoped instance]` and
-  `attribute [scoped instance]` count);
-- no statement depends on `sorry`: directly, through a non-host definition it unfolds to, or
-  through a theorem of `OpenTargets*` whose value contains `sorry`. Lean moves a proof inside a
-  statement (`⟨5, by sorry⟩`) into an auxiliary theorem `<target>._proof_N`, and a statement may
-  mention another target (`Fin.cast one_eq_two`); both are hidden hypotheses. Library theorems
-  are not followed, since the first requirement rejects a `sorry` in any of them;
-- every theorem's axioms lie within `propext`, `Quot.sound`, `Classical.choice` and `sorryAx`;
-- every target, that is every theorem but Lean's auxiliaries, is counted and has a docstring
-  beginning with its status: `Open` (plain or bold) then `.` or `:`, as in `**Open.**`. An
-  auxiliary has an internal name (`<target>._proof_N`, `<target>.match_1`), no source position,
-  and a target as owner, and is mentioned by a constant written in the source or is `sorry`-free;
-  so `theorem _hidden` and a theorem that `addDecl` names `real._proof_9` are targets;
-- no `OpenTargets*` source contains `example`, which would state a target without a name, a meta
-  command (`run_cmd`, `run_elab`, `run_meta`, `#eval`), which could declare one, or an option
-  setter (`modifyScope`, `withOptions`, `setOption`), which could turn on `autoImplicit`;
-- `formalization.yaml` exists and states their number ("number of open targets: N").
-A command that a library module defines can still change an option for the rest of an
-`OpenTargets` file (as `set_option autoImplicit true` would, binding a misspelt variable), and no
-check sees options; such meta code is reviewed by hand.
-
-Banned tokens (`docs/Standards.md` §1): `check-types.py --axioms`, which needs no toolchain,
-rejects the keywords `axiom`, `set_option` and `native_decide` (and its spelling `decide +native`)
-anywhere in the code of a repo `.lean` file (comments, string and character literals and `«…»`
-identifiers are skipped), so no modifier, attribute or docstring before them hides them. A
-string literal after an interpolating syntax (`s!`, `m!`, `f!`, `v!`, `throwError`,
-`throwErrorAt <term>`, `trace[…]`, `aesop_trace[…]`: every one that Lean core, Lake and the
-dependencies declare) is read as Lean reads it, with the code inside `{…}` scanned, so a `"` there
-does not end it. The syntax is matched on the code before the literal with comments blanked, so a
-comment between them is skipped and a keyword inside a comment does not count; the term of an
-`…At` form may nest brackets to any depth. The keyword `interpolatedStr` is rejected too, so a
-repo source cannot declare an interpolating syntax that the scanner does not know.
-
-The environment checks reject an axiom that a macro or elaborator declares, and a constant whose
-type or value contains `sorry` (which `--wfail` misses when the warning is off): `--imports` in the
-repo modules of `PseudoRiemannian`, the Palomar run in those of `Challenge` (apart from
-`Challenge` itself, whose proofs are `sorry`) and `Solution`, `--open-targets` in `OpenTargets`
-and the library modules it reaches, and `--test-axioms` in the compiled test modules. The last reads
-the `.olean` that `-o` writes for every test file `.github/workflows/lean.yml` compiles, without
-importing it. Every `lake env lean` command of the workflow must compile one literal test file
-with `-o` to that path, and no `.olean` (or `.olean.server`, `.olean.private` part) may be older
-than its source (or its `.olean`). A test file that no CI step compiles (today
-`tests/ReducedState.lean` and `tests/SelectionMass.lean`, open for the owner) is not checked.
+The source scan follows imports, including files outside the library root. The compiled
+environment must cover every library module and must exclude the positive-definite Mathlib
+modules whose declarations this port generalizes. Lean checks the transitive axiom dependencies
+of the library theorems. Test files are read separately because they can introduce local fixtures
+under the same declaration name. The source scanner ignores comments and literals and scans
+Lean expressions embedded in interpolated strings.
 """
 
 from __future__ import annotations
@@ -398,66 +327,23 @@ DECLARED_AXIOMS = r"""
           IO.println s!"SORRY {m} {ci.name}"
 """
 
-DUMP = r"""
-import MODULE
-open Lean Meta
-
-partial def ser : Expr → String
-  | .bvar i => s!"#{i}"
-  | .fvar _ => "FVAR"
-  | .mvar _ => "MVAR"
-  | .sort l => s!"(Sort {l})"
-  | .const n ls => s!"({n} {ls})"
-  | .app f a => s!"({ser f} {ser a})"
-  | .lam _ t b bi => s!"(λ {repr bi} {ser t} {ser b})"
-  | .forallE _ t b bi => s!"(Π {repr bi} {ser t} {ser b})"
-  | .letE _ t v b nd => s!"(let {nd} {ser t} {ser v} {ser b})"
-  | .lit (.natVal k) => s!"{k}"
-  | .lit (.strVal s) => s!"{repr s}"
-  | .mdata _ e => ser e
-  | .proj s i e => s!"(proj {s} {i} {ser e})"
-
-def trusted (env : Environment) (n : Name) : Bool :=
-  match env.getModuleIdxFor? n with
-  | none => false
-  | some idx => !(HOST_ROOTS.contains (env.header.moduleNames[idx.toNat]!.getRoot))
-
-def kind : ConstantInfo → String
-  | .defnInfo d => match d.safety with
-    | .safe => "def" | .unsafe => "UNSAFE" | .partial => "PARTIAL"
-  | .thmInfo _ => "thm" | .axiomInfo _ => "AXIOM" | .opaqueInfo _ => "OPAQUE"
-  | .inductInfo _ => "induct" | .ctorInfo _ => "ctor" | .recInfo _ => "rec"
-  | .quotInfo _ => "quot"
-
-#eval show MetaM Unit from do
+# Lean stores transitive dependencies even for imported opaque proofs.
+PROOF_AXIOMS = r"""
+#eval show CoreM Unit from do
   let env ← getEnv
-  let roots : List Name := NAMES
-  for m in env.header.moduleNames do IO.println s!"IMPORTED {m}"
-  if let some idx := env.header.moduleNames.idxOf? `Challenge then
-    for (n, ci) in env.constants.map₂.toList ++ env.constants.map₁.toList do
-      if env.getModuleIdxFor? n == some idx && ci matches .thmInfo _ && !n.isInternal then
-        IO.println s!"DECLARED {n}"
-  let mut todo : Array Name := #[]
-  let mut seen : NameSet := {}
-  for n in roots do
-    let some ci := env.find? n | IO.println s!"MISSING {n}"
-    IO.println s!"THM {n} {ci.levelParams} :: {ser ci.type}"
-    for c in ci.type.getUsedConstants do
-      if trusted env c && !seen.contains c then seen := seen.insert c; todo := todo.push c
-    if SOLUTION then
-      IO.println s!"AXIOMS {n} {(← collectAxioms n).toList}"
-  while h : todo.size > 0 do
-    let c := todo.back
-    todo := todo.pop
-    let some ci := env.find? c | IO.println s!"MISSING {c}"
-    let mut deps := ci.type.getUsedConstants
-    let mut line := s!"CONST {c} {kind ci} {ci.levelParams} :: {ser ci.type}"
-    if let .defnInfo d := ci then
-      line := line ++ s!" := {ser d.value}"
-      deps := deps ++ d.value.getUsedConstants
-    IO.println line
-    for d in deps do
-      if trusted env d && !seen.contains d then seen := seen.insert d; todo := todo.push d
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut count := 0
+  for h : i in [:env.header.moduleNames.size] do
+    if env.header.moduleNames[i].getRoot == `PseudoRiemannian then
+      for ci in env.header.moduleData[i]!.constants do
+        if ci matches .thmInfo _ then
+          let deps ← collectAxioms ci.name
+          for dep in deps do
+            unless allowed.contains dep do
+              throwError "{ci.name} depends on {dep}"
+          count := count + 1
+  if count == 0 then throwError "expected library theorems"
+  IO.println s!"Checked transitive axioms of {count} library theorems"
 """
 
 # The exact-statement check of `OpenTargets`. A non-module file sees every constant of the modules
@@ -620,13 +506,6 @@ def run_lean(module: str, src: str, tmp: pathlib.Path) -> list[str]:
     return run.stdout.splitlines()
 
 
-def dump(module: str, names: list[str], tmp: pathlib.Path) -> list[str]:
-    return run_lean(module, (DUMP + DECLARED_AXIOMS).replace("MODULE", module)
-                    .replace("HOST_ROOTS", host_roots())
-                    .replace("NAMES", "[" + ", ".join(f"`{n}" for n in names) + "]")
-                    .replace("SOLUTION", "true" if module == "Solution" else "false"), tmp)
-
-
 def forbidden(module: str) -> bool:
     return module in FORBIDDEN or module.startswith(FORBIDDEN_PREFIX)
 
@@ -771,56 +650,20 @@ def axioms_main() -> int:
     return 0
 
 
-# A test file the CI compiles: `tests/<path>.lean` in the workflow; and the form of each compile,
-# which writes the `.olean` that `--test-axioms` reads.
-WORKFLOW_TEST = re.compile(r"\btests/([\w/]+)\.lean\b")
-WORKFLOW_COMPILE = re.compile(r"-o \.lake/build/lib/lean/tests/([\w/]+)\.olean tests/\1\.lean\b")
-
-
-def test_oleans(workflow: str) -> tuple[list[tuple[str, pathlib.Path]], list[str]]:
-    """The compiled test modules to read, with their `.olean` (under `.lake/build/lib/lean`), and
-    the failures: a `lake env lean` command of the workflow that does not compile one literal test
-    file with `-o` to its `.olean`; a test file of the workflow, or one with an `.olean`, whose
-    `.olean` is missing or older than its source; and an `.olean.server` or `.olean.private` older
-    than its `.olean` (left by an earlier compile of a `module` file; `TEST_AXIOMS` would read
-    it)."""
-    build = HERE / ".lake" / "build" / "lib" / "lean"
-    failures = [f"lean.yml:{i}: `lake env lean` without `-o .lake/build/lib/lean/tests/"
-                f"<File>.olean tests/<File>.lean`, so --test-axioms cannot read what it compiles"
-                for i, line in enumerate(workflow.splitlines(), 1)
-                if "lake env lean" in line and not WORKFLOW_COMPILE.search(line)]
-    listed = {f"tests/{m}.lean" for m in WORKFLOW_TEST.findall(workflow)}
-    built = {str(o.relative_to(build).with_suffix(".lean"))
-             for o in (build / "tests").rglob("*.olean")} if (build / "tests").is_dir() else set()
-    modules = []
-    for rel in sorted(listed | built):
-        source, olean = HERE / rel, (build / rel).with_suffix(".olean")
-        if not source.exists():
-            if rel in listed:
-                failures.append(f"{rel}: the workflow compiles it, but it does not exist")
-            continue
-        if not olean.exists():
-            failures.append(f"{rel}: no {olean.relative_to(HERE)}; compile it with `-o` (CI does)")
-        elif olean.stat().st_mtime < source.stat().st_mtime:
-            failures.append(f"{rel}: {olean.relative_to(HERE)} is older than the source")
-        elif (stale := [part for part in (olean.with_name(olean.name + ".server"),
-                                          olean.with_name(olean.name + ".private"))
-                        if part.exists() and part.stat().st_mtime < olean.stat().st_mtime]):
-            failures += [f"{rel}: {part.relative_to(HERE)} is older than its .olean; delete it"
-                         for part in stale]
-        else:
-            modules.append((module_name(pathlib.Path(rel).with_suffix("").parts), olean))
-    return modules, failures
-
-
 def test_axioms_main() -> int:
-    """No axiom declared in a compiled test module (an elaborator can declare one without the
-    keyword) and no constant there with `sorry` in its type or value (its warning can be off); run
-    after the test steps of `.github/workflows/lean.yml`, which write the oleans."""
-    workflow = HERE / ".github" / "workflows" / "lean.yml"
-    if not workflow.exists():
-        return report([f"{workflow.relative_to(HERE)} is missing; it lists the test files"])
-    modules, failures = test_oleans(workflow.read_text(encoding="utf-8"))
+    """Read the output of the Lake test target for every test source."""
+    build = HERE / ".lake" / "build" / "lib" / "lean"
+    modules = []
+    failures = []
+    for source in sorted((HERE / "tests").rglob("*.lean")):
+        relative = source.relative_to(HERE)
+        olean = (build / relative).with_suffix(".olean")
+        if not olean.is_file():
+            failures.append(f"{relative}: missing {olean.relative_to(HERE)}, run `lake build tests`")
+        else:
+            modules.append((module_name(relative.with_suffix("").parts), olean))
+    if failures or not modules:
+        return report(failures or ["no Lean test modules found"])
     files = "[" + ", ".join(f"({json.dumps(m)}, {json.dumps(str(o))})" for m, o in modules) + "]"
     with tempfile.TemporaryDirectory() as tmp:
         lines = run_lean("Tests", TEST_AXIOMS.replace("FILES", files), pathlib.Path(tmp))
@@ -842,14 +685,19 @@ def imports_main() -> int:
     count, failures, unindexed = source_violations(sources)
     failures += unchecked_failures(unindexed)
     with tempfile.TemporaryDirectory() as tmp:
-        lines = run_lean("PseudoRiemannian", (MODULES + DECLARED_AXIOMS)
+        lines = run_lean("PseudoRiemannian", (MODULES + DECLARED_AXIOMS + PROOF_AXIOMS)
                          .replace("MODULE", "PseudoRiemannian")
                          .replace("HOST_ROOTS", host_roots()), pathlib.Path(tmp))
+    included = {line.removeprefix("IMPORTED ") for line in lines if line.startswith("IMPORTED ")}
+    for module in sorted(sources[1]):
+        if module.startswith("PseudoRiemannian.") and module not in included:
+            failures.append(f"{module} is absent from the library import closure")
     failures += env_violations("PseudoRiemannian", lines)
     failures += axiom_env_violations("PseudoRiemannian", lines, set(sources[1]))
     failures += sorry_env_violations("PseudoRiemannian", lines, set(sources[1]))
     if report(failures):
         return 1
+    print(next(line for line in lines if line.startswith("Checked transitive axioms")))
     print(f"Mode K: none of {', '.join(sorted(FORBIDDEN))} or {FORBIDDEN_PREFIX}* is imported by "
           f"the {count} repo source files or among the "
           f"{sum(line.startswith('IMPORTED ') for line in lines)} modules of PseudoRiemannian; "
@@ -964,56 +812,13 @@ def open_targets_main() -> int:
     return 0
 
 
-def main() -> int:
-    names = json.loads((HERE / "comparator.json").read_text(encoding="utf-8"))["theorem_names"]
-    build = subprocess.run(["lake", "build", "Challenge", "Solution"], cwd=HERE,
-                           capture_output=True, text=True)
-    if build.returncode != 0:
-        sys.exit(f"FAIL: lake build Challenge Solution\n{build.stdout[-3000:]}")
-    with tempfile.TemporaryDirectory() as tmp:
-        challenge = dump("Challenge", names, pathlib.Path(tmp))
-        solution = dump("Solution", names, pathlib.Path(tmp))
-    sources = source_index()
-    _, failures, unindexed = source_violations(sources)
-    failures += unchecked_failures(unindexed)
-    failures += env_violations("Challenge", challenge) + env_violations("Solution", solution)
-    failures += (axiom_env_violations("Challenge", challenge, set(sources[1]))
-                 + axiom_env_violations("Solution", solution, set(sources[1])))
-    failures += (sorry_env_violations("Challenge", challenge, set(sources[1]),
-                                      lambda where: where == "Challenge")
-                 + sorry_env_violations("Solution", solution, set(sources[1])))
-    declared = {line.split()[1] for line in challenge if line.startswith("DECLARED ")}
-    if declared != set(names):
-        failures.append(f"comparator.json is not the set of theorems of Challenge: "
-                        f"unlisted {sorted(declared - set(names))}, "
-                        f"absent {sorted(set(names) - declared)}")
-    shape = [line for line in challenge if line.startswith(("THM", "CONST", "MISSING"))]
-    other = [line for line in solution if line.startswith(("THM", "CONST", "MISSING"))]
-    for line in shape + other:
-        if line.startswith("MISSING") or line.split()[2] in {"AXIOM", "OPAQUE", "PARTIAL",
-                                                              "UNSAFE"}:
-            failures.append(line[:200])
-    for line in sorted(set(shape) ^ set(other))[:6]:
-        failures.append(("only in Challenge: " if line in shape else "only in Solution: ")
-                        + line[:300])
-    for line in solution:
-        if line.startswith("AXIOMS "):
-            used = {a for a in line.split("[", 1)[1].rstrip("]").replace(" ", "").split(",") if a}
-            if not used <= AXIOMS:
-                failures.append(f"{line.split()[1]} uses {sorted(used - AXIOMS)}")
-    if report(failures):
-        return 1
-    closure = sorted({line.split()[1] for line in shape if line.startswith("CONST")})
-    print(f"{len(names)} theorems elaborate identically in Challenge and Solution; trusted closure "
-          f"{len(closure)} constants: {', '.join(closure)}; Solution axioms within "
-          f"{', '.join(sorted(AXIOMS))}")
-    return 0
-
-
-MODES = {"--imports": imports_main, "--axioms": axioms_main, "--test-axioms": test_axioms_main,
-         "--open-targets": open_targets_main}
+MODES = {"--axioms": axioms_main, "--imports": imports_main, "--test-axioms": test_axioms_main}
+if (HERE / "OpenTargets.lean").is_file():
+    MODES["--open-targets"] = open_targets_main
 
 if __name__ == "__main__":
     if len(sys.argv) > 2 or (sys.argv[1:] and sys.argv[1] not in MODES):
         sys.exit(f"usage: check-types.py [{' | '.join(MODES)}]")
-    sys.exit(MODES[sys.argv[1]]() if sys.argv[1:] else main())
+    if sys.argv[1:]:
+        sys.exit(MODES[sys.argv[1]]())
+    sys.exit(axioms_main() or imports_main() or test_axioms_main())

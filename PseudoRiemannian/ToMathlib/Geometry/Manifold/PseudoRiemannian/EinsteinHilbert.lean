@@ -741,6 +741,9 @@ theorem _root_.PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul
     have hU := (isOpen_extChartAt_target (I := I) x₀).mem_nhds hz₀
     have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := (n : ℕ∞ω)) zero_le
+    have : IsManifold I ((0 : ℕ∞ω) + 1) M := by
+      rw [zero_add]
+      infer_instance
     have hG : ContDiffAt ℝ 0 G (extChartAt I x₀ x₀) :=
       (contDiffOn_metricInChart (n := 0) x₀).contDiffAt hU
     have hH : ContDiffAt ℝ 0 Hf (extChartAt I x₀ x₀) :=
@@ -820,9 +823,11 @@ Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no 
 vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
 `∇ˢ`, and `∫_M scal_g dvol_g` integrable,
 `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein
-tensor (`einsteinTensor`). The integrands differ from the one at `s = 0` only on the compact set;
-in charts they are `scal(G + s H) √|det (G + s H)|`, jointly `C¹` in `(s, z)`, so their increments
-are `O(|s|)` uniformly (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`); the pointwise
+tensor (`einsteinTensor`). The integrands differ only on the compact support of the variation.
+In each chart the integrand is a smooth function of the metric's two-jet on the locus of
+invertible forms. Continuity of the two-jets gives a uniform bound for the difference quotients
+along the affine metric variation
+(`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). The pointwise
 derivative is `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`
 (`hasDerivAt_scalarCurvature_mul_volumeDensity`), and the two divergences integrate to zero
 (`densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`,

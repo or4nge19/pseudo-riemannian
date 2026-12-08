@@ -32,32 +32,14 @@ jobs:
       - name: Fetch Lake cache artifacts
         run: lake exe cache get
 
-      - name: No axiom declarations
-        run: |
-          ! grep -rnE --include='*.lean' '^\s*(private\s+|protected\s+)?axiom\s' PseudoRiemannian PseudoRiemannian.lean
+      - name: Check Lean sources
+        run: python3 check-types.py --axioms
 
-      - name: Build the library
-        run: lake build --wfail PseudoRiemannian
+      - name: Build the library and tests
+        run: lake build --wfail PseudoRiemannian tests
 
-      - name: Build the tests
-        run: |
-          opts="-DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true"
-          for t in \
-            tests/LeviCivitaSmooth.lean tests/Tensoriality.lean tests/ConnectionLocal.lean \
-            tests/Curvature.lean tests/CurvatureIdentities.lean tests/MetricCurvature.lean \
-            tests/Connections.lean tests/Hessian.lean tests/MetricOperators.lean \
-            tests/RelatedVectorFields.lean tests/Killing.lean tests/CurveDynamics.lean \
-            tests/NativePullbackConnection.lean tests/PullbackRegularity.lean \
-            tests/PullbackReparametrization.lean tests/PullbackMetric.lean \
-            tests/OpenSubset.lean tests/WarpedProduct.lean tests/Geodesics.lean \
-            tests/LengthComparison.lean tests/NormalCoordinates.lean tests/Pseudosphere.lean \
-            tests/Variation.lean tests/RobertsonWalker.lean tests/DeformedData.lean \
-            tests/FLRWCausal.lean tests/MinkowskiCone.lean
-          do
-            lake env lean $opts "$t"
-          done
-
-      - name: Import guard
+      - name: Check imports and axioms
         run: |
           python3 -m unittest discover -s tests -v
           python3 check-types.py --imports
+          python3 check-types.py --test-axioms

@@ -368,8 +368,8 @@ theorem Manifold.map_nhdsWithin_eq_iff_eventuallyEq_preimage [CompleteSpace E] {
     (hd : (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible) (hx : I.IsInteriorPoint x) :
     map φ (𝓝[A] x) = 𝓝[P] (φ x) ↔ A =ᶠ[𝓝 x] φ ⁻¹' P :=
   ⟨hi.eventuallyEq_preimage_of_map_nhdsWithin_eq hU (hφ.contMDiffAt hU).continuousAt,
-    Filter.map_nhdsWithin_eq_of_map_nhds_eq (((hφ.contMDiffAt hU).of_le
-      hn).map_nhds_eq_of_isInvertible_mfderiv (by simpa using hn) hx hd)⟩
+    Filter.map_nhdsWithin_eq_of_map_nhds_eq ((hφ.contMDiffAt hU).map_nhds_eq_of_isInvertible_mfderiv
+      (by simpa using hn) hx hd)⟩
 
 /-- **An invertible derivative is a derivative** on a nontrivial model: `mfderiv` is `0` where
 `φ` is not differentiable, and `0` is invertible only on a trivial space. -/
@@ -715,7 +715,7 @@ theorem Manifold.regularBoundary_univ_eq_empty [CompleteSpace E] [BoundarylessMa
     {n : WithTop ℕ∞} (hn : 1 ≤ n) : Manifold.regularBoundary I n (univ : Set M) = ∅ := by
   refine eq_empty_of_forall_notMem fun x ⟨U, hU, φ, hφ, _, hd, ℓ, hℓ, h⟩ ↦ ?_
   have hev : ∀ᶠ y in 𝓝 (φ x), ℓ y ≤ ℓ (φ x) := by
-    rw [← ((hφ.contMDiffAt hU).of_le hn).map_nhds_eq_of_isInvertible_mfderiv (by simpa using hn)
+    rw [← (hφ.contMDiffAt hU).map_nhds_eq_of_isInvertible_mfderiv (by simpa using hn)
       BoundarylessManifold.isInteriorPoint hd, ← nhdsWithin_univ, h]
     exact self_mem_nhdsWithin
   obtain ⟨v, hv⟩ := DFunLike.ne_iff.1 hℓ

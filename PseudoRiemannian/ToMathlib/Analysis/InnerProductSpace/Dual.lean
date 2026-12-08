@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Dual
+
+/-!
+# Completeness and the Riesz map
+-/
+
+public section
+
+open InnerProductSpace
+
+/-- A real or complex inner product represents every continuous functional precisely when the
+space is complete. Surjectivity identifies the space isometrically with its complete dual. -/
+theorem InnerProductSpace.surjective_toDualMap_iff_completeSpace (𝕜 E : Type*)
+    [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] :
+    Function.Surjective (toDualMap 𝕜 E) ↔ CompleteSpace E := by
+  constructor
+  · intro h
+    exact (LinearIsometryEquiv.ofSurjective (toDualMap 𝕜 E) h).toIsometryEquiv.completeSpace_iff.2
+      inferInstance
+  · intro h
+    exact (toDual 𝕜 E).surjective
+
+/-- In a Hilbert space, precisely the closed subspaces represent every continuous functional
+by their inherited inner product. -/
+theorem Submodule.surjective_toDualMap_iff_isClosed (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    [CompleteSpace H] (V : Submodule 𝕜 H) :
+    Function.Surjective (toDualMap 𝕜 V) ↔ IsClosed (V : Set H) := by
+  exact (surjective_toDualMap_iff_completeSpace 𝕜 V).trans
+    ((completeSpace_coe_iff_isComplete (s := (V : Set H))).trans
+      ⟨IsComplete.isClosed, IsClosed.isComplete⟩)

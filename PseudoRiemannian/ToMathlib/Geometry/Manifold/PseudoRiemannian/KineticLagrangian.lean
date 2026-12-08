@@ -5,10 +5,11 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import Noether.Noether.Geometry.Mechanics.Momentum
-public import Noether.Noether.Geometry.Manifold.DifferentialForm.ZeroForm
+public import PseudoRiemannian.Mechanics.Momentum
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ZeroForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FirstIntegrals
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.KineticEnergy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackTorsion
 
@@ -108,31 +109,17 @@ variable [FiniteDimensional ℝ E]
 the symmetric bilinear `♭` (`ContinuousLinearMap.hasFDerivAt_apply_self`). -/
 theorem hasFDerivAt_inner_self_div_two {x : M} (w₀ : TangentSpace I x) :
     HasFDerivAt (fun w : TangentSpace I x ↦ inner ℝ w w / 2)
-      (PseudoInnerProductSpace.flatEquiv (TangentSpace I x) w₀ : TangentSpace I x →L[ℝ] ℝ) w₀ := by
-  let B : E →L[ℝ] E →L[ℝ] ℝ := (PseudoInnerProductSpace.flatEquiv (TangentSpace I x) :
-      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
-  have hB (u w : TangentSpace I x) : B u w = inner ℝ u w :=
-    PseudoInnerProductSpace.flatEquiv_apply u w
-  have hsymm (u w : E) : B u w = B w u :=
-    (hB u w).trans ((PseudoInnerProductSpace.inner_comm (E := TangentSpace I x) u w).trans
-      (hB w u).symm)
-  have h' : HasFDerivAt (fun y : E ↦ ((2 : ℝ)⁻¹ • B) y y) (B w₀) w₀ := by
-    refine (((2 : ℝ)⁻¹ • B).hasFDerivAt_apply_self w₀).congr_fderiv
-      (ContinuousLinearMap.ext fun u ↦ ?_)
-    change (2 : ℝ)⁻¹ * B w₀ u + (2 : ℝ)⁻¹ * B u w₀ = B w₀ u
-    linarith [hsymm u w₀]
-  refine h'.congr_of_eventuallyEq (Filter.Eventually.of_forall fun (w : TangentSpace I x) ↦ ?_)
-  change inner ℝ w w / 2 = (2 : ℝ)⁻¹ * B w w
-  linarith [hB w w]
+      (PseudoInnerProductSpace.flatEquiv (TangentSpace I x) w₀ : TangentSpace I x →L[ℝ] ℝ) w₀ :=
+  @PseudoInnerProductSpace.hasFDerivAt_inner_self_div_two E _ _
+    (show PseudoInnerProductSpace ℝ (TangentSpace I x) from inferInstance) w₀
 
 variable [IsManifold I 1 M]
 
 /-- **The fibre derivative of the kinetic Lagrangian is the flat map**: `𝔽L v = ⟪v, ·⟫`. -/
 theorem fiberDeriv_inner_self_div_two (v : TangentBundle I M) :
     Bundle.fiberDeriv (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) v =
-      PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) v.2 := by
-  rw [Bundle.fiberDeriv_tangentBundle]
-  exact (hasFDerivAt_inner_self_div_two (I := I) v.2).fderiv
+      PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) v.2 :=
+  Bundle.fiberDeriv_inner_self_div_two v
 
 /-- **The fibre Hessian of the kinetic Lagrangian is the metric**, at every `v`. -/
 theorem fiberHessianIn_inner_self_div_two (v : TangentBundle I M) :

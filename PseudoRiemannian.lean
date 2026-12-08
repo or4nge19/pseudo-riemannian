@@ -16,6 +16,8 @@ public import PseudoRiemannian.FLRW.RicciTransport
 public import PseudoRiemannian.FLRW.Spacetime
 public import PseudoRiemannian.FLRW.SymplecticForm
 public import PseudoRiemannian.FLRW.TransverseTraceless
+public import PseudoRiemannian.JT.Action
+public import PseudoRiemannian.SdS.Vacuum
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
 public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.PDeriv
@@ -31,6 +33,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Symmetric
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.HomogeneousQuadratic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitContDiff
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Dual
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Laplacian
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.NormPow
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PiL2
@@ -230,6 +233,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackTorsion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Raychaudhuri
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Spray
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.SprayFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TrivialTangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivialization
