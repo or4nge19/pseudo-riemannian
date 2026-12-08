@@ -48,8 +48,7 @@ signature and Einstein's equation.
 ## Provenance
 
 Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. Third-party Mathlib and related headers are unchanged.
-
-Jackiw–Teitelboim and the Schwarzschild–de Sitter lapse are not included: their
-imports leave this development. The geodesic-spray test is not included:
-`InteriorBoundary` imports Noether. The Kottler theorem itself is present.
+at `a78067fa`. Third-party Mathlib and related headers are unchanged. The
+Jackiw–Teitelboim and Schwarzschild–de Sitter paper layers, and modules that
+import Noether (`InteriorBoundary`, geodesic-spray flow), are out of scope here;
+the Kottler theorem on the host API is included.

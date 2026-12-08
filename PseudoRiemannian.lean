@@ -71,6 +71,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
@@ -184,6 +185,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Bianchi
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ConstantCurvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ContractedBianchi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Difference
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Metric
@@ -201,6 +203,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Difference
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Divergence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Exponential
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.ExponentialLocal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian.Function
