@@ -7,7 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceIntegrals
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-public import Noether.Noether.Geometry.Manifold.DifferentialForm.DensityFundamentalLemma
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityFundamentalLemma
 
 /-!
 # The fundamental lemma for symmetric two-tensors

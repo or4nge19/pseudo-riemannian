@@ -34,3 +34,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- A `C⁴` manifold is `C³`. -/
 instance instIsManifoldThreeOfFour [IsManifold I 4 M] : IsManifold I 3 M :=
   IsManifold.of_le (n := 4) (by norm_cast)
+
+/-- The model of a manifold with corners is locally path-connected. -/
+protected theorem ModelWithCorners.locallyPathConnectedSpace [NormedSpace ℝ E]
+    (I : ModelWithCorners 𝕜 E H) : LocallyPathConnectedSpace H :=
+  have := I.convex_range.locallyPathConnectedSpace
+  I.isClosedEmbedding.isEmbedding.toHomeomorph.isOpenEmbedding.locallyPathConnectedSpace

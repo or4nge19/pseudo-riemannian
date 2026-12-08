@@ -8,7 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Laplacian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricDivergence
-public import Noether.Noether.Geometry.Manifold.DifferentialForm.DensityDerivative
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityDerivative
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
 

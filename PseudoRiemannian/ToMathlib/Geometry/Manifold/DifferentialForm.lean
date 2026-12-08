@@ -1,0 +1,151 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
+
+/-!
+# Differential forms as sections of the alternating Hom bundle
+
+A `C^n` differential `k`-form on a manifold modelled on `E`, with values in a normed space `F`,
+is a `C^n` section of the bundle `x ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] F`. This is not a new
+structure: it is Mathlib's `ContMDiffSection` of the alternating Hom bundle constructed in
+`FromMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap`, with value bundle the
+trivial bundle `Bundle.Trivial M F`.
+
+The chart readouts `DifferentialForm.coord`, `chartRepr` and `extDerivChart` take a fibrewise
+field `Π x, TangentSpace I x [⋀^Fin k]→L[𝕜] F`; a form coerces to one. The exterior derivative,
+pullback, and later the contact splitting `d = d_H + d_V`, act on this type. They are not
+postulated as fields of a bicomplex class.
+-/
+
+@[expose] public section
+
+open Bundle
+open scoped Manifold ContDiff
+open ContinuousAlternatingMap
+
+noncomputable section
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- A `C^n` differential `k`-form on `M` with values in `F` is a `C^n` section of the bundle of
+continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`. -/
+abbrev DifferentialForm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (k : ℕ) (n : ℕ∞ω) :
+    Type _ :=
+  ContMDiffSection I (E [⋀^Fin k]→L[𝕜] F) n
+    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
+
+/-- The bundle of `F`-valued `k`-forms is a `C^∞` vector bundle as soon as the tangent bundle is. -/
+instance differentialForm_contMDiffVectorBundle (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (k : ℕ) [IsManifold I ∞ M] :
+    ContMDiffVectorBundle ∞ (E [⋀^Fin k]→L[𝕜] F)
+      (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x)) I :=
+  inferInstance
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+variable {k : ℕ} {n : ℕ∞ω}
+
+/-- Chart readout of a `k`-form field at base point `x₀`: the fibre at `x` written in the preferred
+trivializations of `TM` and of the trivial value bundle at `x₀`. -/
+def DifferentialForm.coord {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ}
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ x : M) :
+    E [⋀^Fin k]→L[𝕜] F :=
+  inCoordinates E F x₀ x x₀ x (σ x)
+
+/-- Preferred-chart representative of a form field, as a map on the model space. This is the
+argument of Mathlib's `extDerivWithin` along `Set.range I`. -/
+def DifferentialForm.chartRepr {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ}
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) :
+    E → E [⋀^Fin k]→L[𝕜] F :=
+  writtenInExtChartAt I 𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F) x₀ (DifferentialForm.coord I σ x₀)
+
+/-- The chart readout is additive in the form field. -/
+theorem DifferentialForm.coord_add (σ τ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x)
+    (x₀ x : M) :
+    DifferentialForm.coord I (σ + τ) x₀ x =
+      DifferentialForm.coord I σ x₀ x + DifferentialForm.coord I τ x₀ x := by
+  ext v
+  simp only [DifferentialForm.coord, inCoordinates, compContinuousLinearMap_apply,
+    ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply,
+    Pi.add_apply, ContinuousAlternatingMap.add_apply, map_add]
+
+/-- The chart readout commutes with scalar multiplication of the form field. -/
+theorem DifferentialForm.coord_smul (c : 𝕜)
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ x : M) :
+    DifferentialForm.coord I (c • σ) x₀ x = c • DifferentialForm.coord I σ x₀ x := by
+  ext v
+  simp only [DifferentialForm.coord, inCoordinates, compContinuousLinearMap_apply,
+    ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply,
+    Pi.smul_apply, ContinuousAlternatingMap.smul_apply, map_smul]
+
+/-- The preferred-chart representative is additive in the form field. -/
+theorem DifferentialForm.chartRepr_add
+    (σ τ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) :
+    DifferentialForm.chartRepr I (σ + τ) x₀ =
+      DifferentialForm.chartRepr I σ x₀ + DifferentialForm.chartRepr I τ x₀ :=
+  funext fun _ ↦ DifferentialForm.coord_add I σ τ x₀ _
+
+/-- The preferred-chart representative commutes with scalar multiplication of the form field. -/
+theorem DifferentialForm.chartRepr_smul (c : 𝕜)
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) :
+    DifferentialForm.chartRepr I (c • σ) x₀ = c • DifferentialForm.chartRepr I σ x₀ :=
+  funext fun _ ↦ DifferentialForm.coord_smul I c σ x₀ _
+
+/-- Chartwise exterior derivative: Mathlib `extDerivWithin` of the preferred-chart representative
+along `Set.range I`. This is the operator matching `mfderiv` / `tangentCoordChange` (derivatives
+within the model-with-corners range), not the unrestricted `extDeriv` on `univ`. -/
+def DifferentialForm.extDerivChart {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ}
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) :
+    E → E [⋀^Fin (k + 1)]→L[𝕜] F :=
+  extDerivWithin (DifferentialForm.chartRepr I σ x₀) (Set.range I)
+
+/-- On a boundaryless model, chartwise `d` is Mathlib's unrestricted `extDeriv`. -/
+theorem DifferentialForm.extDerivChart_eq_extDeriv [I.Boundaryless]
+    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) :
+    DifferentialForm.extDerivChart I σ x₀ = extDeriv (DifferentialForm.chartRepr I σ x₀) := by
+  simp [DifferentialForm.extDerivChart, ModelWithCorners.range_eq_univ, extDerivWithin_univ]
+
+end
+
+section ModelSpace
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {k : ℕ}
+
+/-- On a model space the preferred extended chart is the identity, so the chart representative
+is the chart readout. -/
+theorem DifferentialForm.chartRepr_modelSpace
+    (σ : Π x : E, TangentSpace 𝓘(𝕜, E) x [⋀^Fin k]→L[𝕜] Trivial E F x) (x₀ : E) :
+    DifferentialForm.chartRepr 𝓘(𝕜, E) σ x₀ = DifferentialForm.coord 𝓘(𝕜, E) σ x₀ := by
+  rw [DifferentialForm.chartRepr]
+  exact writtenInExtChartAt_model_space
+
+end ModelSpace

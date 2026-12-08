@@ -160,3 +160,65 @@ theorem ContinuousAt.inverse_of_finiteDimensional {f : X → E →L[𝕜] F} {x 
     (hf : ContinuousAt f x) (hx : (f x).IsInvertible) :
     ContinuousAt (fun y ↦ (f y).inverse) x :=
   hx.continuousAt_inverse_of_finiteDimensional.comp hf
+
+/-- An injective continuous endomorphism of a finite-dimensional space over a complete field is
+invertible. -/
+theorem ContinuousLinearMap.isInvertible_of_injective {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
+    [IsTopologicalAddGroup E] [ContinuousSMul 𝕜 E] [T2Space E] [FiniteDimensional 𝕜 E]
+    {T : E →L[𝕜] E} (h : Function.Injective T) : T.IsInvertible :=
+  ⟨(LinearEquiv.ofInjectiveEndo (T : E →ₗ[𝕜] E) h).toContinuousLinearEquiv,
+    ContinuousLinearMap.ext fun _ ↦ rfl⟩
+
+
+/-- Finitely many linearly independent continuous linear forms on a normed space over a complete
+field have a continuous right inverse: `ℓ k (R w) = w k`. -/
+theorem LinearIndependent.exists_continuousLinearMap_apply_eq {𝕜 E ι : Type*}
+    [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [Finite ι] {ℓ : ι → E →L[𝕜] 𝕜} (hℓ : LinearIndependent 𝕜 ℓ) :
+    ∃ R : (ι → 𝕜) →L[𝕜] E, ∀ w k, ℓ k (R w) = w k := by
+  classical
+  have : Fintype ι := Fintype.ofFinite ι
+  have hℓ' : LinearIndependent 𝕜 (fun k ↦ (ℓ k : E →ₗ[𝕜] 𝕜)) :=
+    hℓ.map' (ContinuousLinearMap.coeLM 𝕜)
+      (LinearMap.ker_eq_bot.2 ContinuousLinearMap.coe_injective)
+  let φ : E →L[𝕜] ι → 𝕜 := ContinuousLinearMap.pi ℓ
+  have hrange : φ.range = ⊤ := by
+    by_contra hne
+    have hlt : LinearMap.range (φ : E →ₗ[𝕜] ι → 𝕜) < ⊤ := lt_top_iff_ne_top.2 hne
+    obtain ⟨f, hf0, hker⟩ :=
+      (LinearMap.range (φ : E →ₗ[𝕜] ι → 𝕜)).exists_le_ker_of_lt_top hlt
+    let c : ι → 𝕜 := fun k ↦ f (Pi.single k 1)
+    have hdep : ∑ k, c k • (ℓ k : E →ₗ[𝕜] 𝕜) = 0 := by
+      ext x
+      have hfx : f (φ x) = 0 := hker ⟨x, rfl⟩
+      have hsum : f (φ x) = ∑ k, (φ x k) * c k := by
+        conv_lhs => rw [← Finset.univ_sum_single (φ x)]
+        simp only [map_sum]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        rw [show Pi.single k (φ x k) = (φ x k) • Pi.single k (1 : 𝕜) by
+          calc Pi.single k (φ x k)
+              = Pi.single k ((φ x k) • (1 : 𝕜)) := by simp [smul_eq_mul]
+            _ = (φ x k) • Pi.single k (1 : 𝕜) := Pi.single_smul' k (φ x k) (1 : 𝕜)]
+        simp [map_smul, c]
+      simp only [LinearMap.zero_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+        ContinuousLinearMap.coe_pi', φ] at hfx hsum ⊢
+      rw [hsum] at hfx
+      simpa [c, mul_comm] using hfx
+    have hc := (Fintype.linearIndependent_iff.mp hℓ') c hdep
+    refine hf0 ?_
+    apply LinearMap.ext
+    intro w
+    rw [← Finset.univ_sum_single w]
+    simp only [map_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [show Pi.single k (w k) = w k • Pi.single k (1 : 𝕜) by
+      calc Pi.single k (w k)
+          = Pi.single k (w k • (1 : 𝕜)) := by simp [smul_eq_mul]
+        _ = w k • Pi.single k (1 : 𝕜) := Pi.single_smul' k (w k) (1 : 𝕜)]
+    simp [map_smul, hc, c]
+  obtain ⟨R, hR⟩ := φ.exists_rightInverse_of_surjective hrange
+  refine ⟨R, fun w k ↦ ?_⟩
+  have hwk : φ (R w) = w := by
+    simpa [ContinuousLinearMap.comp_apply] using congrFun (congrArg DFunLike.coe hR) w
+  simpa [φ, ContinuousLinearMap.pi_apply] using congrFun hwk k

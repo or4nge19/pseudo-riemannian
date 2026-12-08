@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceChart
-public import Noether.Noether.Geometry.Manifold.DifferentialForm.DivergenceChart
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DivergenceChart
 
 /-!
 # The divergence theorem of a pseudo-Riemannian manifold
