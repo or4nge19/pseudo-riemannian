@@ -1,0 +1,167 @@
+/-
+Copyright (c) 2025 Patrick Massot. All rights reserved.
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Heather Macbeth, Patrick Massot, Michael Rothgang, Matteo Cipollina
+-/
+module
+
+public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
+public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
+
+/-!
+# Velocity of manifold curves
+
+The velocity is the native tangent map applied to the unit parameter tangent. Its fibre value
+obeys the scalar chain rule, and its regularity loses one derivative. Reading it as a section
+of the actual pullback tangent bundle preserves this regularity.
+
+`velocity`, `proj_velocity` and the integral-curve germ lemmas are extracted from
+`grunweg/mathlib4@f86a49e9b7fa11c1292057b99208c658b48a9a74`,
+`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/IntegralCurvePrelim.lean`
+(PR #36036), whose proposed destination is `IntegralCurve/Basic`. Pin adaptations: remove
+option overrides, use explicit tangent-space identifications, and generalize velocity itself
+to arbitrary nontrivially normed scalar fields. Regularity and reparametrization are additions,
+and so are the chain rule `velocity_comp_left` (`dφ` carries the velocity of `γ` to that of
+`φ ∘ γ`) and `TopologicalSpace.Opens.tangentSpaceCastModel_velocity` (in an open subset of a
+real normed space the velocity is the ordinary derivative, read in the chart frame).
+-/
+
+public section
+
+open Bundle NormedSpace Filter
+open scoped Manifold ContDiff Topology
+
+section Velocity
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The tangent lift of a curve, with its actual manifold derivative as fibre component. -/
+@[expose] noncomputable def velocity (I : ModelWithCorners 𝕜 E H)
+    (γ : 𝕜 → M) (t : 𝕜) : TangentBundle I M :=
+  ⟨γ t, mfderiv 𝓘(𝕜) I γ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1)⟩
+
+@[simp] theorem proj_velocity (γ : 𝕜 → M) (t : 𝕜) : (velocity I γ t).proj = γ t := rfl
+
+/-- In a model vector space, velocity is the ordinary one-variable derivative. -/
+theorem velocity_model_space (γ : 𝕜 → E) (t : 𝕜) :
+    velocity 𝓘(𝕜, E) γ t = ⟨γ t, (fromTangentSpace (𝕜 := 𝕜) (γ t)).symm (deriv γ t)⟩ := by
+  unfold velocity
+  rw [mfderiv_eq_fderiv]
+  rfl
+
+/-- Parameter changes multiply velocity by their scalar derivative, including at zero speed. -/
+theorem velocity_comp {γ : 𝕜 → M} {φ : 𝕜 → 𝕜} {t : 𝕜}
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ (φ t)) (hφ : DifferentiableAt 𝕜 φ t) :
+    (velocity I (γ ∘ φ) t).2 = deriv φ t • (velocity I γ (φ t)).2 := by
+  have hs : mfderiv 𝓘(𝕜) 𝓘(𝕜) φ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
+      deriv φ t • (fromTangentSpace (𝕜 := 𝕜) (φ t)).symm 1 := by
+    rw [mfderiv_eq_fderiv]
+    change fderiv 𝕜 φ t 1 = deriv φ t * 1
+    rw [mul_one]
+    rfl
+  change mfderiv 𝓘(𝕜) I (γ ∘ φ) t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
+    deriv φ t • mfderiv 𝓘(𝕜) I γ (φ t) ((fromTangentSpace (𝕜 := 𝕜) (φ t)).symm 1)
+  rw [mfderiv_comp t hγ (mdifferentiableAt_iff_differentiableAt.mpr hφ),
+    ContinuousLinearMap.comp_apply, hs, map_smul]
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] in
+/-- **The chain rule for velocities**: the velocity of `φ ∘ γ` is the image of that of `γ` under
+`dφ`. -/
+theorem velocity_comp_left {φ : M → M'} {γ : 𝕜 → M} {t : 𝕜}
+    (hφ : MDifferentiableAt I I' φ (γ t)) (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) :
+    (velocity I' (φ ∘ γ) t).2 = mfderiv I I' φ (γ t) (velocity I γ t).2 := by
+  change mfderiv 𝓘(𝕜) I' (φ ∘ γ) t _ = mfderiv I I' φ (γ t) (mfderiv 𝓘(𝕜) I γ t _)
+  rw [mfderiv_comp t hφ hγ]
+  rfl
+
+variable [IsManifold I 1 M]
+
+/-- Velocity loses one derivative, locally and at every regularity degree. -/
+theorem ContMDiffAt.velocity {γ : 𝕜 → M} {t : 𝕜} {m n : ℕ∞ω}
+    (hγ : ContMDiffAt 𝓘(𝕜) I n γ t) (hmn : m + 1 ≤ n) :
+    ContMDiffAt 𝓘(𝕜) I.tangent m (_root_.velocity I γ) t := by
+  have hunit : ContMDiffAt 𝓘(𝕜) (𝓘(𝕜).tangent) m
+      (fun u ↦ (⟨u, (fromTangentSpace (𝕜 := 𝕜) u).symm 1⟩ : TangentBundle 𝓘(𝕜) 𝕜)) t := by
+    rw [contMDiffAt_section]
+    simp only [trivializationAt_model_space_apply]
+    change ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) m (fun _ : 𝕜 ↦ (1 : 𝕜)) t
+    exact contMDiffAt_const
+  exact (hγ.mfderiv_const hmn).clm_apply_of_inCoordinates hunit
+    (hγ.of_le (le_self_add.trans hmn))
+
+/-- The tangent lift of a `C^(n+1)` curve is `C^n`. -/
+theorem ContMDiff.velocity {γ : 𝕜 → M} {m n : ℕ∞ω}
+    (hγ : ContMDiff 𝓘(𝕜) I n γ) (hmn : m + 1 ≤ n) :
+    ContMDiff 𝓘(𝕜) I.tangent m (_root_.velocity I γ) := fun t ↦ (hγ t).velocity hmn
+
+/-- The native pullback tangent section has the same regularity as the tangent lift. -/
+theorem ContMDiffAt.velocity_pullback {γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯} {t : 𝕜} {m n : ℕ∞ω}
+    (hγ : ContMDiffAt 𝓘(𝕜) I n γ t) (hmn : m + 1 ≤ n) :
+    ContMDiffAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, E)) m
+      (fun u ↦ (⟨u, (_root_.velocity I γ u).2⟩ :
+        TotalSpace E ((γ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)))) t :=
+  (contMDiffAt_section_pullback_iff (hγ.of_le (le_self_add.trans hmn))).mpr (hγ.velocity hmn)
+
+end Velocity
+
+namespace TopologicalSpace.Opens
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {U : Opens V}
+
+/-- **The velocity of a curve in an open subset of a vector space** is its ordinary derivative,
+read in the chart frame. -/
+theorem tangentSpaceCastModel_velocity {τ : ℝ → U} {t : ℝ}
+    (hτ : DifferentiableAt ℝ (fun s ↦ (τ s : V)) t) :
+    tangentSpaceCastModel 𝓘(ℝ, V) (τ t) (velocity 𝓘(ℝ, V) τ t).2 =
+      deriv (fun s ↦ (τ s : V)) t := by
+  have hm : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, V) τ t :=
+    (mdifferentiableAt_subtypeVal_comp_iff U τ t).mp
+      (mdifferentiableAt_iff_differentiableAt.mpr hτ)
+  have h := velocity_comp_left (I := 𝓘(ℝ, V)) (I' := 𝓘(ℝ, V)) (φ := (Subtype.val : U → V))
+    ((contMDiff_subtype_val (n := 1) (τ t)).mdifferentiableAt one_ne_zero) hm
+  rw [U.mfderiv_val, velocity_model_space] at h
+  exact h.symm
+
+end TopologicalSpace.Opens
+
+section IntegralCurve
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {γ : ℝ → M} {v : ∀ x : M, TangentSpace I x} {t₀ : ℝ}
+
+/-- A local integral curve is differentiable throughout a neighbourhood of its parameter. -/
+theorem IsMIntegralCurveAt.mdifferentiableAt (h : IsMIntegralCurveAt γ v t₀) :
+    ∀ᶠ t in 𝓝 t₀, MDifferentiableAt 𝓘(ℝ) I γ t := by
+  filter_upwards [h] with t ht
+  exact ht.mdifferentiableAt
+
+/-- The derivative of an integral curve evaluates to its defining vector field. -/
+protected theorem IsMIntegralCurveAt.mfderiv (h : IsMIntegralCurveAt γ v t₀) :
+    ∀ᶠ t in 𝓝 t₀, mfderiv 𝓘(ℝ) I γ t (1 : ℝ) = v (γ t) := by
+  filter_upwards [h] with t ht
+  have hd := congrArg (fun A : ℝ →L[ℝ] TangentSpace I (γ t) ↦ A 1) ht.mfderiv
+  exact hd.trans (by simp)
+
+/-- The velocity germ of an integral curve is the field evaluated along that curve. -/
+protected theorem IsMIntegralCurveAt.velocity_eventuallyEq (h : IsMIntegralCurveAt γ v t₀) :
+    velocity I γ =ᶠ[𝓝 t₀] (T% v) ∘ γ := by
+  filter_upwards [h.mfderiv] with t ht
+  change TotalSpace.mk' E (γ t) (mfderiv 𝓘(ℝ) I γ t (1 : ℝ)) =
+    TotalSpace.mk' E (γ t) (v (γ t))
+  exact congrArg (TotalSpace.mk' E (γ t)) ht
+
+/-- The integral-curve condition retains its neighbourhood quantifier. -/
+theorem IsMIntegralCurveAt.eventually_isMIntegralCurveAt (h : IsMIntegralCurveAt γ v t₀) :
+    ∀ᶠ t in 𝓝 t₀, IsMIntegralCurveAt γ v t := eventually_eventually_nhds.2 h
+
+end IntegralCurve

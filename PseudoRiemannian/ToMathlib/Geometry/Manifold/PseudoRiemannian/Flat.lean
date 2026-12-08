@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TrivialTangent
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+
+/-!
+# The Levi-Civita connection of a constant nondegenerate form
+
+The flat connection on the native tangent bundle preserves every constant pseudo-inner product
+and has zero torsion. Consequently it agrees with the constructed Levi-Civita connection on
+differentiable section germs, for every signature.
+-/
+
+public noncomputable section
+
+open Bundle NormedSpace CovariantDerivative
+open scoped Manifold ContDiff
+
+namespace PseudoRiemannian
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] [PseudoInnerProductSpace ℝ V]
+
+attribute [local instance] tangentPseudoInnerProductSpace
+
+/-- The flat tangent connection preserves a constant form of arbitrary signature. -/
+theorem isMetricCompatible_trivialTangent : (trivialTangent ℝ V).IsMetricCompatible := by
+  rw [isMetricCompatible_iff]
+  intro x X σ τ _ hσ hτ
+  have hread {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y}
+      (hY : MDifferentiableAt 𝓘(ℝ, V) (𝓘(ℝ, V)).tangent (T% Y) x) :
+      DifferentiableAt ℝ (fun y ↦ fromTangentSpace (𝕜 := ℝ) y (Y y)) x := by
+    apply mdifferentiableAt_iff_differentiableAt.mp
+    exact ((contMDiff_snd_tangentBundle_modelSpace V 𝓘(ℝ, V) (n := 1)).mdifferentiableAt
+      one_ne_zero).comp x hY
+  have h := ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).hasFDerivAt.comp x
+    (hread hσ).hasFDerivAt).clm_apply (hread hτ).hasFDerivAt
+  change mvfderiv 𝓘(ℝ, V) (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
+    inner ℝ (trivialTangent ℝ V σ x (X x)) (τ x) +
+      inner ℝ (σ x) (trivialTangent ℝ V τ x (X x))
+  rw [trivialTangent_apply (𝕜 := ℝ) (E := V) σ x (X x),
+    trivialTangent_apply (𝕜 := ℝ) (E := V) τ x (X x)]
+  rw [mvfderiv_eq_fderiv]
+  change fderiv ℝ (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)
+    (fromTangentSpace (𝕜 := ℝ) y (σ y)) (fromTangentSpace (𝕜 := ℝ) y (τ y))) x
+      (fromTangentSpace (𝕜 := ℝ) x (X x)) = _
+  have heval := congrArg (fun L : V →L[ℝ] ℝ ↦ L (fromTangentSpace (𝕜 := ℝ) x (X x)))
+    h.fderiv
+  exact heval.trans (add_comm _ _)
+
+/-- The flat tangent connection is Levi-Civita for every constant nondegenerate form. -/
+theorem isLeviCivitaConnection_trivialTangent :
+    (trivialTangent ℝ V).IsLeviCivitaConnection :=
+  ⟨isMetricCompatible_trivialTangent, torsion_trivialTangent_eq_zero⟩
+
+end PseudoRiemannian

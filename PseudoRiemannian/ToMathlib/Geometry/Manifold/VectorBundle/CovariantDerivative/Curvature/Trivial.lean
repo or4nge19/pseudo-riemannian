@@ -1,0 +1,41 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+
+/-! # Flatness of the trivial connection
+
+The derivation identity for the Lie bracket proves that ordinary differentiation has
+zero curvature on `C²` germs, including boundary points and arbitrary normed targets.
+-/
+
+public noncomputable section
+
+open Bundle
+open scoped Manifold ContDiff Topology
+
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {f : M → F} {x : M} {X Y : Π y : M, TangentSpace I y}
+
+namespace CovariantDerivative
+
+/-- The trivial connection is flat on `C²` function germs, for any real normed target.
+This includes manifolds with boundary and does not require finite dimension. -/
+theorem curvature_trivial (hf : CMDiffAt 2 f x)
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
+    (trivial I M F).curvature X Y f x = 0 := by
+  simp only [curvature_apply, trivial_apply]
+  rw [VectorField.mvfderiv_mlieBracket hf hX hY]
+  abel
+
+
+end CovariantDerivative

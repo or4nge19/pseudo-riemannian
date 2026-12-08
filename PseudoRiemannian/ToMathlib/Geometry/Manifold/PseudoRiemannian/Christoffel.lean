@@ -1,0 +1,204 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+
+/-!
+# Christoffel symbols of a field of bilinear forms
+
+A field of bilinear forms `g : V → (V →L[ℝ] V →L[ℝ] ℝ)` on a finite-dimensional real vector space,
+of any signature and not necessarily constant, has Christoffel symbols (O'Neill, Definition 3.12)
+given by the Koszul formula `g(Γ(u, v), w) = (∂_u g(v, w) + ∂_v g(u, w) - ∂_w g(u, v)) / 2`, raised
+with the inverse of `g` (O'Neill, Proposition 3.13(2)). The formula makes sense for any field of
+forms: `christoffel g x` depends only on the germ of `g` at `x`; the Koszul identity needs only
+`g x` invertible and symmetry needs `g` symmetric near `x`.
+
+This is the coordinate carrier of the Levi-Civita connection. The metric of a pseudo-Riemannian
+manifold in the chart at `x₀` is the field `PseudoRiemannian.metricInChart I x₀`, and the connection
+coefficients of every Levi-Civita connection in that chart are `christoffel (metricInChart I x₀)`
+(`Mathlib/Geometry/Manifold/PseudoRiemannian/Coordinates.lean`); vector spaces and their open
+subsets read the metric through a field of forms in the identity chart
+(`PseudoRiemannian/VectorSpace.lean`, `PseudoRiemannian/OpenSubset.lean`).
+
+## Main definitions
+
+* `PseudoRiemannian.christoffel g x`: the Christoffel symbols `Γ(x) : V →L[ℝ] V →L[ℝ] V` of a
+  field of forms `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`.
+
+## Main statements
+
+* `PseudoRiemannian.apply_christoffel`: the Koszul formula where `g x` is invertible;
+  `christoffel_apply` writes `Γ` with `(g x)⁻¹`.
+* `PseudoRiemannian.fderiv_apply₂`, `fderiv_comm_of_eventually_symm`, `christoffel_comm`:
+  evaluation and symmetry of `∂g`, and symmetry of `Γ` for `g` symmetric near `x`.
+* `PseudoRiemannian.isInvertible_of_nondegenerate`, `contDiffOn_christoffel`,
+  `fderiv_christoffel_apply`, `Filter.EventuallyEq.christoffel_eq`: invertibility from
+  nondegeneracy, regularity on an open set, derivatives read componentwise, and locality.
+* `PseudoRiemannian.christoffel_eq_zero_of_fderiv_eq_zero`, `christoffel_const`: a form with
+  vanishing derivative has zero symbols; constant forms (O'Neill, Lemma 3.14).
+
+## Implementation notes
+
+`christoffel g` is a map `V → V →L[ℝ] V →L[ℝ] V`, so its derivative is an ordinary `fderiv`.
+Its definition sums bilinear maps, never trilinear ones: at this pin, instance search for the
+norm on a triple `→L` tower exceeds the default budget.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 3.
+-/
+
+open ContinuousLinearMap
+open scoped ContDiff Topology
+
+/-! ### The Christoffel symbols of a field of forms -/
+
+section Field
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+namespace PseudoRiemannian
+
+@[expose] public section
+
+/-- **The Christoffel symbols of a field of forms** `g : V → (V →L[ℝ] V →L[ℝ] ℝ)` at `x`, by the
+Koszul formula `g(Γ(u, v), w) = (∂_u g(v, w) + ∂_v g(u, w) - ∂_w g(u, v)) / 2`, raised with
+`(g x)⁻¹` (O'Neill, Proposition 3.13(2)). Only the germ of `g` at `x` enters, so `g` may be a
+metric on an open subset read in the chart and extended arbitrarily. -/
+noncomputable def christoffel (g : V → V →L[ℝ] V →L[ℝ] ℝ) (x : V) : V →L[ℝ] V →L[ℝ] V :=
+  let D := fderiv ℝ g x
+  let S : (V →L[ℝ] V →L[ℝ] ℝ) →L[ℝ] V →L[ℝ] V :=
+    compL ℝ V (V →L[ℝ] ℝ) V (g x).inverse
+  let C : V →L[ℝ] V →L[ℝ] V →L[ℝ] ℝ :=
+    ((flipₗᵢ ℝ V V ℝ : (V →L[ℝ] V →L[ℝ] ℝ) ≃ₗᵢ[ℝ] (V →L[ℝ] V →L[ℝ] ℝ)) :
+      (V →L[ℝ] V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] V →L[ℝ] ℝ)) ∘L D.flip
+  (2⁻¹ : ℝ) • (S ∘L D + S ∘L D.flip - S ∘L C)
+
+end
+
+public section
+
+variable {g : V → V →L[ℝ] V →L[ℝ] ℝ} {x : V}
+
+/-- `Γ(u, v)` raises the Koszul covector `w ↦ (∂_u g(v, w) + ∂_v g(u, w) - ∂_w g(u, v)) / 2`. -/
+theorem christoffel_apply (g : V → V →L[ℝ] V →L[ℝ] ℝ) (x u v : V) :
+    christoffel g x u v = (g x).inverse ((2⁻¹ : ℝ) •
+      (fderiv ℝ g x u v + fderiv ℝ g x v u - ((fderiv ℝ g x).flip u).flip v)) := by
+  simp only [christoffel, smul_apply, sub_apply, add_apply, comp_apply, compL_apply, map_smul,
+    map_sub, map_add]
+  simp
+
+/-- **The Koszul formula** at a point where `g x` is invertible; symmetry is not used. -/
+theorem apply_christoffel (hx : (g x).IsInvertible) (u v w : V) :
+    g x (christoffel g x u v) w =
+      (fderiv ℝ g x u v w + fderiv ℝ g x v u w - fderiv ℝ g x w u v) / 2 := by
+  rw [christoffel_apply, hx.self_apply_inverse]
+  simp
+  ring
+
+/-- At a point of differentiability, `∂_h f(u, v)` is the derivative of `f(u, v)`. -/
+theorem fderiv_apply₂ {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {f : V → V →L[ℝ] V →L[ℝ] W} (hd : DifferentiableAt ℝ f x) (h u v : V) :
+    fderiv ℝ f x h u v = fderiv ℝ (fun y ↦ f y u v) x h := by
+  rw [fderiv_clm_apply (hd.clm_apply (differentiableAt_const u)) (differentiableAt_const v),
+    fderiv_clm_apply hd (differentiableAt_const u)]
+  simp
+
+/-- A field of forms symmetric near `x` has a symmetric derivative at `x`. -/
+theorem fderiv_comm_of_eventually_symm (hs : ∀ᶠ y in 𝓝 x, ∀ u v, g y u v = g y v u)
+    (h u v : V) : fderiv ℝ g x h u v = fderiv ℝ g x h v u := by
+  by_cases hd : DifferentiableAt ℝ g x
+  · have he : (fun y ↦ g y u v) =ᶠ[𝓝 x] fun y ↦ g y v u := by
+      filter_upwards [hs] with y hy using hy u v
+    rw [fderiv_apply₂ hd, fderiv_apply₂ hd, he.fderiv_eq]
+  · simp [fderiv_zero_of_not_differentiableAt hd]
+
+/-- **The Christoffel symbols are symmetric** where the form is symmetric near `x`; at a
+degenerate point both sides vanish, `(g x).inverse` being `0`. -/
+theorem christoffel_comm (hs : ∀ᶠ y in 𝓝 x, ∀ u v, g y u v = g y v u) (u v : V) :
+    christoffel g x u v = christoffel g x v u := by
+  by_cases hx : (g x).IsInvertible
+  · refine hx.injective (ext fun w ↦ ?_)
+    rw [apply_christoffel hx, apply_christoffel hx, fderiv_comm_of_eventually_symm hs w u v]
+    ring
+  · simp [christoffel_apply, inverse_of_not_isInvertible hx]
+
+/-- **A nondegenerate form on a finite-dimensional space is an isomorphism onto the dual**:
+`v ↦ B v` is injective, and `V` and its dual have the same dimension. No symmetry is needed. -/
+theorem isInvertible_of_nondegenerate [FiniteDimensional ℝ V] {B : V →L[ℝ] V →L[ℝ] ℝ}
+    (nondegenerate : ∀ v, (∀ w, B v w = 0) → v = 0) : B.IsInvertible := by
+  have hinj : Function.Injective B := fun v w h ↦ sub_eq_zero.mp
+    (nondegenerate _ fun u ↦ by simp [show B v = B w from h])
+  have hrank : Module.finrank ℝ V = Module.finrank ℝ (V →L[ℝ] ℝ) := by
+    rw [← (LinearMap.toContinuousLinearMap : (V →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (V →L[ℝ] ℝ)).finrank_eq]
+    exact Subspace.dual_finrank_eq.symm
+  exact ⟨(LinearEquiv.ofInjectiveOfFinrankEq B.toLinearMap hinj hrank).toContinuousLinearEquiv,
+    rfl⟩
+
+/-- **Regularity of the Christoffel symbols**: on an open set where `g` is `C^{n+1}` and
+invertible, `Γ` is `C^n`. -/
+theorem contDiffOn_christoffel [FiniteDimensional ℝ V] {n : ℕ∞ω} {s : Set V} (hs : IsOpen s)
+    (hg : ContDiffOn ℝ (n + 1) g s) (hinv : ∀ x ∈ s, (g x).IsInvertible) :
+    ContDiffOn ℝ n (christoffel g) s := by
+  have hD := hg.fderiv_of_isOpen hs le_rfl
+  have hI : ContDiffOn ℝ n (fun x ↦ (g x).inverse) s := fun x hx ↦
+    ((hinv x hx).contDiffAt_map_inverse.comp x
+      ((hg.of_le le_self_add).contDiffAt (hs.mem_nhds hx))).contDiffWithinAt
+  have hD2 (a b : V) : ContDiffOn ℝ n (fun x ↦ fderiv ℝ g x a b) s :=
+    (hD.clm_apply contDiffOn_const).clm_apply contDiffOn_const
+  have hD3 (a b : V) : ContDiffOn ℝ n (fun x ↦ ((fderiv ℝ g x).flip a).flip b) s := by
+    rw [contDiffOn_clm_apply]
+    intro w
+    simpa only [flip_apply] using
+      ((hD.clm_apply contDiffOn_const).clm_apply contDiffOn_const).clm_apply contDiffOn_const
+  rw [contDiffOn_clm_apply]
+  intro u
+  rw [contDiffOn_clm_apply]
+  intro v
+  simp_rw [christoffel_apply]
+  exact hI.clm_apply ((((hD2 u v).add (hD2 v u)).sub (hD3 u v)).const_smul _)
+
+/-- At a point of differentiability, `∂_h Γ(u, v)` is the derivative of the vector `Γ(u, v)`. -/
+theorem fderiv_christoffel_apply (hd : DifferentiableAt ℝ (christoffel g) x) (h u v : V) :
+    fderiv ℝ (christoffel g) x h u v = fderiv ℝ (fun y ↦ christoffel g y u v) x h :=
+  fderiv_apply₂ hd h u v
+
+/-- A field of forms with vanishing derivative at `x` has vanishing Christoffel symbols there. -/
+theorem christoffel_eq_zero_of_fderiv_eq_zero (h : fderiv ℝ g x = 0) : christoffel g x = 0 := by
+  simp [christoffel, h]
+
+/-- **A constant form has vanishing Christoffel symbols** (O'Neill, Lemma 3.14). -/
+theorem christoffel_const (B : V →L[ℝ] V →L[ℝ] ℝ) : christoffel (fun _ ↦ B) = 0 := by
+  funext x
+  simp [christoffel, fderiv_const_apply]
+
+@[deprecated (since := "2026-10-14")] alias christoffelOf := christoffel
+@[deprecated (since := "2026-10-14")] alias christoffelOf_apply := christoffel_apply
+@[deprecated (since := "2026-10-14")] alias apply_christoffelOf := apply_christoffel
+@[deprecated (since := "2026-10-14")] alias christoffelOf_comm := christoffel_comm
+@[deprecated (since := "2026-10-14")] alias contDiffOn_christoffelOf := contDiffOn_christoffel
+
+end
+
+end PseudoRiemannian
+
+open PseudoRiemannian in
+/-- The Christoffel symbols at `x` depend only on the germ of the form at `x`. -/
+public theorem Filter.EventuallyEq.christoffel_eq {g₁ g₂ : V → V →L[ℝ] V →L[ℝ] ℝ} {x : V}
+    (h : g₁ =ᶠ[𝓝 x] g₂) : christoffel g₁ x = christoffel g₂ x := by
+  simp only [christoffel, h.fderiv_eq, h.eq_of_nhds]
+
+open PseudoRiemannian in
+@[deprecated (since := "2026-10-14")] public alias Filter.EventuallyEq.christoffelOf_eq :=
+  Filter.EventuallyEq.christoffel_eq
+
+end Field

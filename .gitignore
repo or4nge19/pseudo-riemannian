@@ -1,0 +1,14 @@
+.lake/
+lake-packages/
+*.olean
+*.ilean
+*.c
+*.trace
+.vscode/
+.DS_Store
+/blueprint/print/
+/blueprint/web/
+.claude/skills/octo*
+
+# Local reference corpus (third-party texts); never published
+.axiomatic/

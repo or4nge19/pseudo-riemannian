@@ -1,0 +1,619 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+
+/-!
+# The exponential map of a connection
+
+The exponential map of a connection `∇` on the tangent bundle sends a tangent vector `v` to
+`γ_v(1)`, where `γ_v` is the geodesic with initial velocity `v` (O'Neill, Definition 3.29):
+`CovariantDerivative.exp`, defined on the tangent vectors whose geodesic is defined on an open
+interval containing `[0, 1]` (`expDomain`), where the value does not depend on the geodesic chosen
+(`exp_eq`, by uniqueness of geodesics). No metric enters: pseudo-Riemannian exponential maps, in
+every signature, are the case of a Levi-Civita connection.
+
+* **Homogeneity**: `γ_v(t) = exp(t v)` for every parameter `t` of a geodesic `γ_v` defined on an
+  interval around `0` (`exp_smul_velocity`), since `u ↦ γ_v(t u)` is the geodesic with initial
+  velocity `t v`; and `exp_p 0 = p` (`exp_zero`).
+* **Smoothness**: in the chart at `p` the geodesic system is the flow of the quadratic spray
+  `(z, w) ↦ (w, -Γ(z)(w, w))`, run on the time interval `(-3, 3)` near the zero velocity
+  (`ContDiffOn.exists_contDiffOn_spray_flow`); its solutions are geodesics
+  (`exists_acceleration_eq_zero_of_hasDerivAt`), and geodesics solve it
+  (`hasDerivAt_extChartAt_of_acceleration_eq_zero`). So near the zero vector at `p` the exponential
+  map is `φ⁻¹ ∘ X ∘ (φ × frame)` for a `C^n` map `X` (`exists_exp_eq_extChartAt_symm`), and `exp` is
+  `C^n` jointly in the foot point and the vector on a neighbourhood of `0_p` in `TM`
+  (`exists_contMDiffOn_exp`), for a `C^n` connection on a `C^(n+2)` manifold.
+* **The differential at `0`**: `d(exp_p)_0 = id` (`hasMFDerivAt_exp_zero`), from homogeneity:
+  `t ↦ exp_p(t v)` is the geodesic with initial velocity `v`.
+* **Normal neighbourhoods** (O'Neill, Proposition 3.30): by the inverse function theorem in the
+  chart, `exp_p` restricts to a `C^n` diffeomorphism from a ball around `0` (a star-shaped
+  neighbourhood) onto an open neighbourhood of `p` (`exists_partialDiffeomorph_exp`); in the
+  normal coordinates so defined, the radial geodesics are the straight lines through the origin
+  (`symm_exp_smul`). `exp_p` is a local diffeomorphism at `0` (`isLocalDiffeomorphAt_exp`).
+
+* **Maximal geodesics** (O'Neill, Lemma 3.24): the parameters reached by geodesics through `v`
+  form an open interval `geodesicDomain v ∋ 0`, on which `t ↦ exp (t v)` is the maximal geodesic:
+  every geodesic through `v` is its restriction (`eqOn_exp_smul`, `subset_geodesicDomain`), and it
+  is a geodesic near every parameter (`exists_eqOn_exp_smul`).
+
+## Main definitions
+
+* `CovariantDerivative.expDomain`, `CovariantDerivative.exp`, `CovariantDerivative.geodesicDomain`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 3, Lemmas 3.24, 3.26 and 3.27, Proposition 3.28, Definition 3.29,
+  Propositions 3.30 and 3.31, Example 3.34.
+-/
+
+open Bundle Set Filter Metric NormedSpace ContinuousLinearMap
+open scoped Manifold ContDiff Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+namespace CovariantDerivative
+
+/-! ### Definition -/
+
+section Definition
+
+variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+
+@[expose] public section
+
+/-- **The domain of the exponential map**: the tangent vectors that are the initial velocity of a
+geodesic defined on an open interval containing `[0, 1]`. -/
+def expDomain : Set (TangentBundle I M) :=
+  {v | ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧
+    ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧ Icc 0 1 ⊆ s ∧
+      ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t ∧ cov.acceleration γ t = 0}
+
+/-- **The domain of the maximal geodesic** with initial velocity `v` (O'Neill, Lemma 3.24): the
+parameters `t` reached by some geodesic with velocity `v` at `0` defined on an open interval
+containing `0` and `t`. -/
+def geodesicDomain (v : TangentBundle I M) : Set ℝ :=
+  {t | ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧
+    ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧ 0 ∈ s ∧ t ∈ s ∧
+      ∀ u ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ u ∧ cov.acceleration γ u = 0}
+
+open Classical in
+/-- **The exponential map** of a connection on the tangent bundle (O'Neill, Definition 3.29):
+`exp v = γ_v(1)` for a geodesic `γ_v` with initial velocity `v` defined on an open interval
+containing `[0, 1]`, on `expDomain`, where it does not depend on the choice of `γ_v` (`exp_eq`);
+the foot point of `v` elsewhere. -/
+noncomputable def exp (v : TangentBundle I M) : M :=
+  if h : v ∈ cov.expDomain then (Classical.choose h) 1 else v.proj
+
+end
+
+end Definition
+
+/-! ### Well-definedness and homogeneity -/
+
+section Uniqueness
+
+variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 1]
+
+public section
+
+/-- **The exponential map is the time-one value of every geodesic**: if `γ` is a geodesic on an open
+interval containing `[0, 1]`, then `exp (γ'(0)) = γ(1)`, by uniqueness of geodesics. -/
+theorem exp_eq {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s)
+    (hs01 : Icc 0 1 ⊆ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
+    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : cov.exp (velocity I γ 0) = γ 1 := by
+  have hv : velocity I γ 0 ∈ cov.expDomain :=
+    ⟨γ, rfl, s, hs, hsc, hs01, fun t ht ↦ ⟨hγ t ht, hγa t ht⟩⟩
+  rw [exp, dite_eq_left hv]
+  obtain ⟨hv0, s', hs', hsc', hs01', hγ'⟩ := Classical.choose_spec hv
+  have hcon : IsPreconnected (s' ∩ s) := by
+    rw [isPreconnected_iff_ordConnected] at hsc hsc' ⊢
+    exact hsc'.inter hsc
+  have h01 : Icc (0 : ℝ) 1 ⊆ s' ∩ s := subset_inter hs01' hs01
+  exact cov.eqOn_of_acceleration_eq_zero (hs'.inter hs) hcon
+    (fun t ht ↦ (hγ' t ht.1).1) (fun t ht ↦ hγ t ht.2) (fun t ht ↦ (hγ' t ht.1).2)
+    (fun t ht ↦ hγa t ht.2) (h01 ⟨le_rfl, zero_le_one⟩) hv0 (h01 ⟨zero_le_one, le_rfl⟩)
+
+omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
+theorem velocity_mem_expDomain {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
+    (hsc : IsPreconnected s) (hs01 : Icc 0 1 ⊆ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
+    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : velocity I γ 0 ∈ cov.expDomain :=
+  ⟨γ, rfl, s, hs, hsc, hs01, fun t ht ↦ ⟨hγ t ht, hγa t ht⟩⟩
+
+/-- `exp_p 0 = p`: the constant curve is the geodesic with zero initial velocity. -/
+@[simp]
+theorem exp_zero (p : M) : cov.exp ⟨p, 0⟩ = p := by
+  have h := cov.exp_eq isOpen_univ isPreconnected_univ (subset_univ _)
+    (fun _ _ ↦ contMDiffAt_const) fun t _ ↦ cov.acceleration_const p t
+  have hv : velocity I (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯) 0 = ⟨p, 0⟩ :=
+    velocity_const p 0
+  rw [hv] at h
+  exact h
+
+/-- **Homogeneity of the exponential map** (O'Neill, after Definition 3.29): along a
+geodesic `γ` on an open interval `s ∋ 0`, `γ(t) = exp (t γ'(0))` for every `t ∈ s`, since
+`u ↦ γ(t u)` is a geodesic with initial velocity `t γ'(0)` on an open interval containing
+`[0, 1]`. -/
+theorem exp_smul_velocity {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
+    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
+    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) {t : ℝ} (ht : t ∈ s) :
+    cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩ = γ t := by
+  let φ : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯ :=
+    ⟨fun u ↦ t * u, contMDiff_iff_contDiff.mpr (contDiff_const.mul contDiff_id)⟩
+  have hφ (u : ℝ) : φ u = t * u + 0 := (add_zero _).symm
+  have hoc := isPreconnected_iff_ordConnected.mp hsc
+  have hmem {a b u : ℝ} (ha : t * a ∈ s) (hb : t * b ∈ s) (hu : u ∈ uIcc a b) : t * u ∈ s :=
+    hoc.uIcc_subset ha hb (by rw [← image_const_mul_uIcc]; exact mem_image_of_mem _ hu)
+  have hpre : IsOpen (φ ⁻¹' s) := hs.preimage φ.contMDiff.continuous
+  have hprec : IsPreconnected (φ ⁻¹' s) :=
+    isPreconnected_iff_ordConnected.mpr
+      ⟨fun a ha b hb u hu ↦ hmem (a := a) (b := b) ha hb (Icc_subset_uIcc hu)⟩
+  have h01 : Icc 0 1 ⊆ φ ⁻¹' s := fun u hu ↦
+    hmem (a := 0) (b := 1) (by rwa [mul_zero]) (by rwa [mul_one]) (Icc_subset_uIcc hu)
+  have hφd : HasDerivAt (φ : ℝ → ℝ) t 0 := ((hasDerivAt_id (0 : ℝ)).const_mul t).congr_deriv
+    (mul_one t)
+  have hvel : velocity I (γ.comp φ) 0 = ⟨γ (φ 0), t • (velocity I γ (φ 0)).2⟩ := by
+    refine Bundle.TotalSpace.ext rfl (heq_of_eq ?_)
+    have h := velocity_comp (γ := γ) (φ := φ) (t := 0)
+      ((γ.contMDiff (φ 0)).mdifferentiableAt one_ne_zero) hφd.differentiableAt
+    rw [hφd.deriv] at h
+    exact h
+  have hφ0 : φ 0 = 0 := mul_zero t
+  have hφs (u : ℝ) : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ) 2 φ u :=
+    contMDiffAt_iff_contDiffAt.mpr ((contDiff_const.mul contDiff_id).contDiffAt)
+  have h := cov.exp_eq hpre hprec h01 (fun u hu ↦ (hγ (φ u) hu).comp u (hφs u))
+    fun u hu ↦ by
+      rw [cov.acceleration_comp_affine γ φ hφ (hγ (φ u) hu), hγa (φ u) hu, smul_zero]
+      rfl
+  rw [hvel, hφ0] at h
+  rw [h]
+  change γ (t * 1) = γ t
+  rw [mul_one]
+
+/-! ### Maximal geodesics -/
+
+omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
+/-- **Every geodesic through `v` is defined inside the maximal domain**: a geodesic with velocity
+`v` at `0` on an open interval `s ∋ 0` has `s ⊆ geodesicDomain v`. -/
+theorem subset_geodesicDomain {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
+    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
+    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : s ⊆ cov.geodesicDomain (velocity I γ 0) :=
+  fun _ ht ↦ ⟨γ, rfl, s, hs, hsc, h0, ht, fun u hu ↦ ⟨hγ u hu, hγa u hu⟩⟩
+
+omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
+/-- The maximal domain of a geodesic is open. -/
+theorem isOpen_geodesicDomain (v : TangentBundle I M) : IsOpen (cov.geodesicDomain v) := by
+  refine isOpen_iff_mem_nhds.mpr fun t ht ↦ ?_
+  obtain ⟨γ, rfl, s, hs, hsc, h0, hts, hγ⟩ := ht
+  exact mem_of_superset (hs.mem_nhds hts) (subset_geodesicDomain cov hs hsc h0
+    (fun u hu ↦ (hγ u hu).1) fun u hu ↦ (hγ u hu).2)
+
+omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
+/-- The maximal domain of a geodesic is an interval: a union of intervals through `0`. -/
+theorem isPreconnected_geodesicDomain (v : TangentBundle I M) :
+    IsPreconnected (cov.geodesicDomain v) := by
+  rw [isPreconnected_iff_ordConnected]
+  refine ⟨fun a ha b hb u hu ↦ ?_⟩
+  -- `u` lies between `0` and `a`, or between `0` and `b`
+  have key {c : ℝ} (hc : c ∈ cov.geodesicDomain v) {u : ℝ} (hu : u ∈ uIcc 0 c) :
+      u ∈ cov.geodesicDomain v := by
+    obtain ⟨γ, hv, s, hs, hsc, h0, hcs, hγ⟩ := hc
+    exact ⟨γ, hv, s, hs, hsc, h0,
+      (isPreconnected_iff_ordConnected.mp hsc).uIcc_subset h0 hcs hu, hγ⟩
+  rcases le_total u 0 with h | h
+  · exact key ha (show u ∈ uIcc 0 a by
+      rw [uIcc_of_ge (hu.1.trans h)]; exact ⟨hu.1, h⟩)
+  · exact key hb (show u ∈ uIcc 0 b by
+      rw [uIcc_of_le (h.trans hu.2)]; exact ⟨h, hu.2⟩)
+
+/-- `0` is in the maximal domain: geodesics exist locally (`exists_acceleration_eq_zero`). -/
+theorem zero_mem_geodesicDomain (v : TangentBundle I M) : (0 : ℝ) ∈ cov.geodesicDomain v := by
+  obtain ⟨γ, hγ2, hv, ε, hε, hγa⟩ := cov.exists_acceleration_eq_zero v 0
+  refine ⟨γ, hv, Ioo (0 - ε) (0 + ε), isOpen_Ioo, isPreconnected_Ioo, ?_, ?_,
+    fun u hu ↦ ⟨hγ2 u, hγa u hu⟩⟩ <;> exact ⟨by linarith, by linarith⟩
+
+/-- **Maximal geodesics: uniqueness and maximality** (O'Neill, Lemma 3.24): every geodesic `γ`
+with velocity `v` at `0` on an open interval `s ∋ 0` is defined inside `geodesicDomain v` and is
+`t ↦ exp (t v)` there (`exp_smul_velocity`). -/
+theorem eqOn_exp_smul {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
+    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
+    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    EqOn γ (fun t ↦ cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩) s :=
+  fun _ ht ↦ (cov.exp_smul_velocity hs hsc h0 hγ hγa ht).symm
+
+/-- **Maximal geodesics: existence** (O'Neill, Lemma 3.24): `t ↦ exp (t v)` on the open interval
+`geodesicDomain v ∋ 0` is the maximal geodesic with initial velocity `v`: near every parameter of
+its domain it agrees with a geodesic with velocity `v` at `0`, defined on an open interval inside
+the domain containing `0`. With `eqOn_exp_smul`, every geodesic through `v` is a restriction of
+it. -/
+theorem exists_eqOn_exp_smul {v : TangentBundle I M} {t : ℝ} (ht : t ∈ cov.geodesicDomain v) :
+    ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧ ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧
+      0 ∈ s ∧ t ∈ s ∧ s ⊆ cov.geodesicDomain v ∧
+      (∀ u ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ u ∧ cov.acceleration γ u = 0) ∧
+      EqOn γ (fun u ↦ cov.exp ⟨v.proj, u • v.2⟩) s := by
+  obtain ⟨γ, rfl, s, hs, hsc, h0, hts, hγ⟩ := ht
+  exact ⟨γ, rfl, s, hs, hsc, h0, hts, subset_geodesicDomain cov hs hsc h0
+    (fun u hu ↦ (hγ u hu).1) (fun u hu ↦ (hγ u hu).2), hγ,
+    cov.eqOn_exp_smul hs hsc h0 (fun u hu ↦ (hγ u hu).1) fun u hu ↦ (hγ u hu).2⟩
+
+end
+
+end Uniqueness
+
+/-! ### The exponential map in a chart -/
+
+section Chart
+
+variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+
+public section
+
+/-- **The exponential map near the zero vector at `p`, in the chart at `p`**: there are an open
+`V ∋ (φ p, 0)` and a `C^n` map `X` on `V` with values in the chart image such that every tangent
+vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is in `expDomain`, with
+`exp v = φ⁻¹ (X (φ v.proj, eT v))`. `X (z, w)` is the time-one position of the flow of the quadratic
+spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection coefficients, run on `(-3, 3)`
+(`ContDiffOn.exists_contDiffOn_spray_flow`); its solutions are geodesics
+(`exists_acceleration_eq_zero_of_hasDerivAt`). -/
+theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
+    ∃ V : Set (E × E), IsOpen V ∧ (extChartAt I p p, 0) ∈ V ∧ ∃ X : E × E → E,
+      ContDiffOn ℝ n X V ∧ MapsTo X V (extChartAt I p).target ∧
+      ∀ v : TangentBundle I M, v.proj ∈ (chartAt H p).source →
+        (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2) ∈ V →
+          v ∈ cov.expDomain ∧ cov.exp v = (extChartAt I p).symm
+            (X (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2)) := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have hn2 : (n : ℕ∞ω) + 1 ≤ n + 2 := add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _
+  have : IsManifold I (n + 1) M := IsManifold.of_le (n := n + 2) hn2
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
+  have hΓ : ContDiffOn ℝ n (cov.connectionCoeff p) (extChartAt I p).target :=
+    (cov.contDiffOn_connectionCoeff (n := n) hninf p).mono fun z hz ↦
+      ⟨hz, by simpa using (extChartAt I p).map_target hz⟩
+  set φ := extChartAt I p with hφ
+  set eT := trivializationAt E (TangentSpace I) p with heT
+  obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd⟩ :=
+    hΓ.exists_contDiffOn_spray_flow hn (isOpen_extChartAt_target p) (mem_extChartAt_target p)
+      (T := 3) (by norm_num)
+  have h1 : (1 : ℝ) ∈ Ioo (-3) 3 := ⟨by norm_num, by norm_num⟩
+  refine ⟨V, hV, hV0, fun q ↦ (Φ (1, q)).1, ?_, fun q hq ↦ hΦU (1, q) ⟨h1, hq⟩, ?_⟩
+  · have hm : MapsTo (fun q : E × E ↦ ((1 : ℝ), q)) V (Ioo (-3) 3 ×ˢ V) := fun q hq ↦ ⟨h1, hq⟩
+    exact contDiff_fst.contDiffOn.comp
+      (hΦ.comp (contDiff_const.prodMk contDiff_id).contDiffOn hm) (mapsTo_univ _ _)
+  intro v hvs hvV
+  set q : E × E := (φ v.proj, (eT v).2) with hq
+  obtain ⟨γ, hγ2, hγs, hread⟩ := cov.exists_acceleration_eq_zero_of_hasDerivAt (x := p)
+    (z := fun t ↦ (Φ (t, q)).1) (w := fun t ↦ (Φ (t, q)).2) (δ := 3) (by norm_num)
+    (fun t ht ↦ hΦU (t, q) ⟨ht, hvV⟩)
+    (fun t ht ↦ (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
+    (fun t ht ↦ (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
+  have hK0 : (0 : ℝ) ∈ Ioo (-(3 / 2)) (3 / 2) := ⟨by norm_num, by norm_num⟩
+  have hK1 : (1 : ℝ) ∈ Ioo (-(3 / 2)) (3 / 2) := ⟨by norm_num, by norm_num⟩
+  obtain ⟨-, hz0, hv0⟩ := hread 0 hK0
+  rw [hΦ0 q hvV] at hz0 hv0
+  have hγ0 : γ 0 = v.proj :=
+    φ.injOn (by rw [extChartAt_source]; exact hγs 0) (by rw [extChartAt_source]; exact hvs) hz0
+  have hvel : velocity I γ 0 = v := by
+    rw [hv0, hγ0]
+    refine Bundle.TotalSpace.ext rfl (heq_of_eq ?_)
+    change eT.symmL ℝ v.proj (eT v).2 = v.2
+    rw [Trivialization.symmL_apply _ (by simpa [heT] using hvs)]
+    exact eT.symm_proj_apply v (by simpa [heT] using hvs)
+  have hs01 : Icc (0 : ℝ) 1 ⊆ Ioo (-(3 / 2)) (3 / 2) := fun t ht ↦
+    ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hgeo (t : ℝ) (ht : t ∈ Ioo (-(3 / 2)) (3 / 2)) : cov.acceleration γ t = 0 :=
+    (hread t ht).1
+  refine ⟨hvel ▸ cov.velocity_mem_expDomain isOpen_Ioo isPreconnected_Ioo hs01 (fun t _ ↦ hγ2 t)
+    hgeo, ?_⟩
+  rw [← hvel, cov.exp_eq isOpen_Ioo isPreconnected_Ioo hs01 (fun t _ ↦ hγ2 t) hgeo]
+  change γ 1 = (extChartAt I p).symm (Φ (1, q)).1
+  rw [← (hread 1 hK1).2.1, (extChartAt I p).left_inv (by rw [extChartAt_source]; exact hγs 1)]
+
+/-- **The exponential map is `C^n` near the zero section** (O'Neill, Lemma 3.27): for a `C^n`
+connection on a `C^(n+2)` manifold (`1 ≤ n`), there is an open neighbourhood of the zero vector
+`0_p` in `TM`, contained in `expDomain`, on which `exp` is `C^n` jointly in the foot point and the
+vector. -/
+theorem exists_contMDiffOn_exp (hn : 1 ≤ n) (p : M) :
+    ∃ W : Set (TangentBundle I M), IsOpen W ∧ (⟨p, 0⟩ : TangentBundle I M) ∈ W ∧
+      W ⊆ cov.expDomain ∧ ContMDiffOn I.tangent I n cov.exp W := by
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn p
+  have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _)
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  set φ := extChartAt I p with hφ
+  set eT := trivializationAt E (TangentSpace I) p with heT
+  set g : TangentBundle I M → E × E := fun v ↦ (φ v.proj, (eT v).2) with hg
+  have hsrc (v : TangentBundle I M) : v ∈ eT.source ↔ v.proj ∈ (chartAt H p).source := by
+    simp [heT]
+  have hgs : ContMDiffOn I.tangent 𝓘(ℝ, E × E) n g eT.source := by
+    refine ContMDiffOn.prodMk_space ?_ ?_
+    · exact (contMDiffOn_extChartAt (n := n)).comp
+        ((Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffOn)
+        fun v hv ↦ (hsrc v).mp hv
+    · exact contMDiff_snd.comp_contMDiffOn eT.contMDiffOn
+  set W := eT.source ∩ g ⁻¹' V with hW
+  have hpW : (⟨p, 0⟩ : TangentBundle I M) ∈ W := by
+    refine ⟨(hsrc _).mpr (mem_chart_source H p), ?_⟩
+    have h0 : (eT ⟨p, 0⟩).2 = 0 := by
+      rw [← eT.continuousLinearMapAt_apply_of_mem (R := ℝ) (by simp [heT]), map_zero]
+    simpa [hg, h0] using hV0
+  refine ⟨W, hgs.continuousOn.isOpen_inter_preimage eT.open_source hV, hpW,
+    fun v hv ↦ (hexp v ((hsrc v).mp hv.1) hv.2).1, ?_⟩
+  refine ((contMDiffOn_extChartAt_symm (n := n) p).comp
+    (hX.contMDiffOn.comp (hgs.mono inter_subset_left) fun v hv ↦ hv.2) fun v hv ↦ hXT hv.2).congr
+    fun v hv ↦ (hexp v ((hsrc v).mp hv.1) hv.2).2
+
+end
+
+end Chart
+
+/-! ### The differential at the origin -/
+
+section Differential
+
+variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 1]
+
+public section
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] in
+/-- The frame at `p` reads the tangent vectors at `p` identically. -/
+theorem _root_.TangentBundle.trivializationAt_mk_self_snd (p : M) (w : TangentSpace I p) :
+    (trivializationAt E (TangentSpace I) p ⟨p, w⟩).2 = w := by
+  change tangentCoordChange I p p p w = w
+  exact tangentCoordChange_self (mem_extChartAt_source p)
+
+/-- **The differential of `exp_p` at `0` is the identity**, read in the chart at `p` (whose frame
+reads `T_pM` identically, `TangentBundle.trivializationAt_mk_self_snd`): for each `w`,
+`t ↦ exp_p (t w)` is the geodesic with initial velocity `w` (`exp_smul_velocity`), whose chart
+velocity at `0` is `w`. -/
+theorem hasFDerivAt_extChartAt_exp (p : M) :
+    HasFDerivAt (fun w : E ↦ extChartAt I p (cov.exp ⟨p, w⟩)) (ContinuousLinearMap.id ℝ E) 0 := by
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
+    rw [show (((1 : ℕ∞) : ℕ∞ω) + 2) = 3 by norm_num]; infer_instance
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl p
+  set z₀ := extChartAt I p p with hz₀
+  set G : E → E := fun w ↦ X (z₀, w) with hGdef
+  have hfib : ∀ᶠ w : E in 𝓝 0, (z₀, w) ∈ V :=
+    (continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds (hV.mem_nhds hV0)
+  have hrep : ∀ᶠ w : E in 𝓝 0, extChartAt I p (cov.exp ⟨p, w⟩) = G w := by
+    filter_upwards [hfib] with w hw
+    have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
+    have h := (hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2
+    rw [h, hpw]
+    exact (extChartAt I p).right_inv (hXT hw)
+  have hG : DifferentiableAt ℝ G 0 :=
+    ((hX.contDiffAt (hV.mem_nhds hV0)).differentiableAt one_ne_zero).comp (0 : E)
+      ((differentiableAt_const z₀).prodMk differentiableAt_id)
+  have hD : fderiv ℝ G 0 = ContinuousLinearMap.id ℝ E := by
+    ext w
+    obtain ⟨γ, hγ2, hvel, ε, hε, hgeo⟩ := cov.exists_acceleration_eq_zero ⟨p, w⟩ 0
+    have hγ0 : γ 0 = p := congrArg Bundle.TotalSpace.proj hvel
+    have hmem : (0 : ℝ) ∈ Ioo (0 - ε) (0 + ε) := ⟨by linarith, by linarith⟩
+    -- `t ↦ exp_p (t w)` is `γ`
+    have hline : ∀ᶠ t : ℝ in 𝓝 0, cov.exp ⟨p, t • w⟩ = γ t := by
+      filter_upwards [isOpen_Ioo.mem_nhds hmem] with t ht
+      have h := cov.exp_smul_velocity isOpen_Ioo isPreconnected_Ioo hmem (fun t _ ↦ hγ2 t) hgeo
+        ht
+      have hpt : (⟨γ 0, t • (velocity I γ 0).2⟩ : TangentBundle I M) = ⟨p, t • w⟩ := by
+        change (⟨(velocity I γ 0).proj, t • (velocity I γ 0).2⟩ : TangentBundle I M) = _
+        rw [hvel]
+        rfl
+      rwa [hpt] at h
+    -- the chart velocity of `γ` at `0` is `w`
+    have hsrc : γ 0 ∈ (chartAt H p).source := hγ0 ▸ mem_chart_source H p
+    have hγd : DifferentiableAt ℝ (extChartAt I p ∘ γ) 0 :=
+      (contMDiffAt_iff_contDiffAt.mp (((contMDiffOn_extChartAt (n := 2)).contMDiffAt
+        ((chartAt H p).open_source.mem_nhds (hγ0 ▸ mem_chart_source H p))).comp 0
+          (hγ2 0))).differentiableAt two_ne_zero
+    have hderiv : deriv (extChartAt I p ∘ γ) 0 = w := by
+      have h := trivializationAt_velocity_snd (I := I) (x₀ := p) hsrc
+        ((hγ2 0).mdifferentiableAt two_ne_zero)
+      rw [hvel] at h
+      exact h.symm.trans (TangentBundle.trivializationAt_mk_self_snd (I := I) p w)
+    -- compare the two derivatives of `t ↦ φ (γ t) = G (t w)` at `0`
+    have hcomp : HasDerivAt (fun t : ℝ ↦ G (t • w)) (fderiv ℝ G 0 w) 0 := by
+      have h := hG.hasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ)) (f := fun t : ℝ ↦ t • w)
+        (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const w) (zero_smul ℝ w).symm
+      simpa [Function.comp_def] using h
+    have heq : (fun t : ℝ ↦ G (t • w)) =ᶠ[𝓝 0] extChartAt I p ∘ γ := by
+      have ht : Tendsto (fun t : ℝ ↦ t • w) (𝓝 0) (𝓝 0) := by
+        have hc : Continuous fun t : ℝ ↦ t • w := continuous_id.smul continuous_const
+        simpa using hc.tendsto 0
+      filter_upwards [hline, ht.eventually hrep] with t h1 h2
+      rw [Function.comp_apply, ← h1, h2]
+    have h := (hcomp.congr_of_eventuallyEq heq.symm).deriv
+    rw [hderiv] at h
+    simpa using h.symm
+  exact ((hG.hasFDerivAt).congr_of_eventuallyEq hrep).congr_fderiv hD
+
+/-- Near the origin of `T_pM`, `exp_p` stays in the chart at `p`. -/
+theorem eventually_exp_mem_chart_source (p : M) :
+    ∀ᶠ w : E in 𝓝 0, cov.exp ⟨p, w⟩ ∈ (chartAt H p).source := by
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
+    rw [show (((1 : ℕ∞) : ℕ∞ω) + 2) = 3 by norm_num]; infer_instance
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  obtain ⟨V, hV, hV0, X, -, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl p
+  filter_upwards [(continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
+    (hV.mem_nhds hV0)] with w hw
+  have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
+  rw [(hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2, ← extChartAt_source (I := I)]
+  exact (extChartAt I p).map_target (hXT (by rw [hpw]; exact hw))
+
+/-- **`d(exp_p)_0 = id`** (O'Neill, Proposition 3.30): the differential at the origin of
+`v ↦ exp_p v`, on the model space `E = T_pM`, is the identity of `E`. -/
+theorem hasMFDerivAt_exp_zero (p : M) :
+    HasMFDerivAt 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) 0 (ContinuousLinearMap.id ℝ E) := by
+  have hφ := cov.hasFDerivAt_extChartAt_exp p
+  have h0 : cov.exp ⟨p, (0 : E)⟩ = p := cov.exp_zero p
+  refine ⟨?_, ?_⟩
+  · have hc : ContinuousAt ((extChartAt I p).symm ∘ fun w : E ↦ extChartAt I p (cov.exp ⟨p, w⟩))
+        0 := by
+      refine ContinuousAt.comp_of_eq ?_ hφ.continuousAt (by rw [h0])
+      exact continuousAt_extChartAt_symm p
+    refine hc.congr ?_
+    filter_upwards [cov.eventually_exp_mem_chart_source p] with w hw
+    exact (extChartAt I p).left_inv (by rwa [extChartAt_source])
+  · simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_symm,
+      PartialEquiv.refl_coe, Function.comp_id, modelWithCornersSelf_coe, range_id, id_eq]
+    rw [h0, hasFDerivWithinAt_univ]
+    exact hφ
+
+end
+
+end Differential
+
+/-! ### Normal neighbourhoods -/
+
+section Normal
+
+variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+
+public section
+
+/-- **Normal neighbourhoods** (O'Neill, Proposition 3.30): for a `C^n` connection on a `C^(n+2)`
+manifold (`1 ≤ n`), `exp_p` restricts to a `C^n` diffeomorphism from a ball around the origin of
+`T_pM = E`, a star-shaped neighbourhood of `0`, onto an open neighbourhood of `p`. In the chart at
+`p`, `exp_p` reads `X(φ p, ·)` (`exists_exp_eq_extChartAt_symm`), whose differential at `0` is the
+identity (`hasFDerivAt_extChartAt_exp`), so the inverse function theorem applies. -/
+theorem exists_partialDiffeomorph_exp (hn : 1 ≤ n) (p : M) :
+    ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n, Φ.source = ball 0 r ∧
+      (Φ : E → M) = fun w : E ↦ cov.exp ⟨p, w⟩ := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _)
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn p
+  set φ := extChartAt I p with hφ
+  set z₀ := φ p with hz₀
+  set G : E → E := fun w ↦ X (z₀, w) with hGdef
+  set Vf : Set E := (fun w : E ↦ (z₀, w)) ⁻¹' V with hVf
+  have hVfo : IsOpen Vf := hV.preimage (continuous_const.prodMk continuous_id)
+  have h0Vf : (0 : E) ∈ Vf := hV0
+  have hGd : ContDiffOn ℝ n G Vf :=
+    hX.comp (contDiff_const.prodMk contDiff_id).contDiffOn fun w hw ↦ hw
+  have hGT (w : E) (hw : w ∈ Vf) : G w ∈ φ.target := hXT hw
+  have hrep (w : E) (hw : w ∈ Vf) : cov.exp ⟨p, w⟩ = φ.symm (G w) := by
+    have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
+    rw [(hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2, hpw]
+  -- the differential of `G` at `0` is the identity
+  have hGid : HasFDerivAt G ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E) 0 := by
+    refine (cov.hasFDerivAt_extChartAt_exp p).congr_of_eventuallyEq ?_
+    filter_upwards [hVfo.mem_nhds h0Vf] with w hw
+    rw [hrep w hw]
+    exact (φ.right_inv (hGT w hw)).symm
+  have hG0 : ContDiffAt ℝ n G 0 := hGd.contDiffAt (hVfo.mem_nhds h0Vf)
+  have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
+  set e := hG0.toOpenPartialHomeomorph G hGid hn0 with he
+  have hecoe : (e : E → E) = G := rfl
+  -- the differential of `G` stays invertible near `0`
+  have hinv : ∀ᶠ w in 𝓝 (0 : E), (fderiv ℝ G w).IsInvertible := by
+    have hc := (hGd.continuousOn_fderiv_of_isOpen hVfo hn1).continuousAt (hVfo.mem_nhds h0Vf)
+    have h0 : (fderiv ℝ G 0).IsInvertible := by
+      rw [hGid.fderiv]
+      exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
+    exact hc.eventually h0.eventually_nhds
+  obtain ⟨r, hr, hrB⟩ := Metric.mem_nhds_iff.mp (inter_mem (hVfo.mem_nhds h0Vf)
+    (inter_mem (e.open_source.mem_nhds (hG0.mem_toOpenPartialHomeomorph_source hGid hn0)) hinv))
+  set B := ball (0 : E) r with hB
+  have hBVf (w : E) (hw : w ∈ B) : w ∈ Vf := (hrB hw).1
+  have hBe (w : E) (hw : w ∈ B) : w ∈ e.source := (hrB hw).2.1
+  -- the inverse is `C^n` on the image of `B`
+  have hes : ContDiffOn ℝ n e.symm (e.target ∩ e.symm ⁻¹' B) := by
+    intro y hy
+    obtain ⟨f₀, hf₀⟩ := (hrB hy.2).2.2
+    have hGx : ContDiffAt ℝ n G (e.symm y) := hGd.contDiffAt (hVfo.mem_nhds (hBVf _ hy.2))
+    have hd : HasFDerivAt e (f₀ : E →L[ℝ] E) (e.symm y) := by
+      rw [hecoe, hf₀]
+      exact (hGx.differentiableAt (by exact_mod_cast hn0)).hasFDerivAt
+    exact (e.contDiffAt_symm hy.1 hd hGx).contDiffWithinAt
+  refine ⟨r, hr, {
+    toFun := fun w ↦ cov.exp ⟨p, w⟩
+    invFun := fun y ↦ e.symm (φ y)
+    source := B
+    target := φ.source ∩ φ ⁻¹' (e.target ∩ e.symm ⁻¹' B)
+    map_source' := fun w hw ↦ by
+      rw [hrep w (hBVf w hw)]
+      refine ⟨φ.map_target (hGT w (hBVf w hw)), ?_, ?_⟩
+      · rw [φ.right_inv (hGT w (hBVf w hw))]
+        exact e.map_source (hBe w hw)
+      · rw [Set.mem_preimage, φ.right_inv (hGT w (hBVf w hw))]
+        change e.symm (e w) ∈ B
+        rw [e.left_inv (hBe w hw)]
+        exact hw
+    map_target' := fun y hy ↦ hy.2.2
+    left_inv' := fun w hw ↦ by
+      rw [hrep w (hBVf w hw), φ.right_inv (hGT w (hBVf w hw))]
+      exact e.left_inv (hBe w hw)
+    right_inv' := fun y hy ↦ by
+      rw [hrep _ (hBVf _ hy.2.2)]
+      change φ.symm (e (e.symm (φ y))) = y
+      rw [e.right_inv hy.2.1, φ.left_inv hy.1]
+    open_source := isOpen_ball
+    open_target := (continuousOn_extChartAt p).isOpen_inter_preimage (isOpen_extChartAt_source p)
+      (e.isOpen_inter_preimage_symm isOpen_ball)
+    contMDiffOn_toFun := ?_
+    contMDiffOn_invFun := ?_ }, rfl, rfl⟩
+  · refine ((contMDiffOn_extChartAt_symm (n := n) p).comp (hGd.mono hBVf).contMDiffOn
+      fun w hw ↦ hGT w (hBVf w hw)).congr fun w hw ↦ hrep w (hBVf w hw)
+  · exact hes.contMDiffOn.comp (contMDiffOn_extChartAt.mono fun y hy ↦ by
+      rw [← extChartAt_source (I := I)]; exact hy.1) fun y hy ↦ hy.2
+
+/-- **`exp_p` is a local diffeomorphism at the origin** of `T_pM = E`, for a `C^n` connection on a
+`C^(n+2)` manifold (`1 ≤ n`). -/
+theorem isLocalDiffeomorphAt_exp (hn : 1 ≤ n) (p : M) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) 0 := by
+  obtain ⟨r, hr, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp hn p
+  have hx : (0 : E) ∈ Φ.source := by rw [hΦs]; exact mem_ball_self hr
+  exact hΦ ▸ PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hx
+
+omit [I.Boundaryless] [T2Space M] [IsManifold I (n + 2) M]
+  [ContMDiffCovariantDerivative cov n] in
+/-- **Radial geodesics are straight lines in normal coordinates** (O'Neill, Proposition 3.31): if
+`exp_p` agrees on a ball `B = ball 0 r` with a partial diffeomorphism `Φ` of source `B` (normal
+coordinates `Φ⁻¹`, `exists_partialDiffeomorph_exp`), then `Φ⁻¹ (exp_p (t v)) = t v` for `v ∈ B`
+and `|t| ≤ 1`: the ball is star-shaped. -/
+theorem symm_exp_smul {p : M} {r : ℝ} {Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n}
+    (hΦs : Φ.source = ball 0 r) (hΦ : EqOn (fun w : E ↦ cov.exp ⟨p, w⟩) Φ (ball 0 r)) {v : E}
+    (hv : v ∈ ball (0 : E) r) {t : ℝ} (ht : |t| ≤ 1) :
+    Φ.symm (cov.exp ⟨p, t • v⟩) = t • v := by
+  have htv : t • v ∈ ball (0 : E) r := by
+    rw [mem_ball_zero_iff] at hv ⊢
+    rw [norm_smul, Real.norm_eq_abs]
+    calc |t| * ‖v‖ ≤ 1 * ‖v‖ := by gcongr
+      _ < r := by rwa [one_mul]
+  have h1 : cov.exp ⟨p, t • v⟩ = Φ (t • v) := hΦ htv
+  rw [h1]
+  exact Φ.left_inv (by rw [hΦs]; exact htv)
+
+end
+
+end Normal
+
+end CovariantDerivative

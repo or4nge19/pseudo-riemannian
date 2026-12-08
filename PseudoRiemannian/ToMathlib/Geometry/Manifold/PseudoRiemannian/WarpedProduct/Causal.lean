@@ -1,0 +1,101 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic
+
+/-!
+# Causality of warped products
+
+On a warped product `B ×_f F` (O'Neill, Definition 7.33) time-oriented by the horizontal lift of a
+time orientation `T_B` of `B`, with `F` Riemannian, a causal curve moves in `F` at most at speed
+`√(-g_B(ȧ, ȧ)) / f`: the vertical part `w` of a future causal vector `a + w` has
+`f² g_F(w, w) ≤ -g_B(a, a)`. A function `τ` on `B` growing at least like this bound and a
+`1`-Lipschitz function `ζ` on `F` therefore give a function `τ + ζ` that does not decrease along the
+causal relation (`IsWarpedProduct.causalRel_le`). For a Robertson–Walker spacetime
+`-dt² + s(t)² g_F`, `τ` is the conformal time `∫ dt / s` and `ζ` any `1`-Lipschitz function of the
+fibre: a causal curve travels in `F` no farther than the conformal time it uses.
+
+## Main statements
+
+* `PseudoRiemannian.IsWarpedProduct.causalRel_le`: time functions `τ ∘ π_B + ζ ∘ π_F`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 7 and §14.
+-/
+
+public section
+
+open Set Function PseudoInnerProductSpace
+open scoped Manifold ContDiff Topology
+
+namespace PseudoRiemannian
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF]
+  {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
+  {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  [∀ b : B, PseudoInnerProductSpace ℝ (TangentSpace IB b)]
+  [∀ p : F, PseudoInnerProductSpace ℝ (TangentSpace IF p)]
+  [∀ x : B × F, PseudoInnerProductSpace ℝ (TangentSpace (IB.prod IF) x)]
+  {f : B → ℝ}
+
+/-- **Time functions of warped products**: on `B ×_f F`, time-oriented by the horizontal lift of
+`T_B`, the function `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along the causal relation when the
+metric of `F` is positive semidefinite, `ζ` is `1`-Lipschitz for it (`(dζ w)² ≤ g_F(w, w)`), and
+`τ` grows at least like proper length over `f` on future causal vectors of `B`
+(`dτ(v) ≥ 0` and `-g_B(v, v) ≤ f² (dτ v)²`). A future causal `u = a + w` has `a` future causal
+in `B` and `f² g_F(w, w) ≤ -g_B(a, a)`, so `|dζ(w)| ≤ dτ(a)`. -/
+theorem IsWarpedProduct.causalRel_le (hW : IsWarpedProduct IB IF F f)
+    {TB : Π b : B, TangentSpace IB b} {τ : B → ℝ} {ζ : F → ℝ}
+    (hτ : ContMDiff IB 𝓘(ℝ) 1 τ) (hζ : ContMDiff IF 𝓘(ℝ) 1 ζ)
+    (hF : ∀ (p : F) (w : TangentSpace IF p), 0 ≤ inner ℝ w w)
+    (hdζ : ∀ (p : F) (w : TangentSpace IF p), mvfderiv IF ζ p w ^ 2 ≤ inner ℝ w w)
+    (hdτ : ∀ (b : B) (v : TangentSpace IB b), IsFutureCausal (TB b) v →
+      0 ≤ mvfderiv IB τ b v ∧ -inner ℝ v v ≤ f b ^ 2 * mvfderiv IB τ b v ^ 2)
+    {p q : B × F} (h : CausalRel (IB.prod IF) (liftB IB IF TB) p q) :
+    τ p.1 + ζ p.2 ≤ τ q.1 + ζ q.2 := by
+  refine CausalRel.le_of_mvfderiv_nonneg (I := IB.prod IF)
+    (f := fun x : B × F ↦ τ x.1 + ζ x.2)
+    ((hτ.comp contMDiff_fst).add (hζ.comp contMDiff_snd)) (fun x u hu ↦ ?_) h
+  set a := mfderiv (IB.prod IF) IB Prod.fst x u
+  set w := mfderiv (IB.prod IF) IF Prod.snd x u
+  have hτx : MDiffAt (fun y : B × F ↦ τ y.1) x :=
+    ((hτ.comp contMDiff_fst) x).mdifferentiableAt one_ne_zero
+  have hζx : MDiffAt (fun y : B × F ↦ ζ y.2) x :=
+    ((hζ.comp contMDiff_snd) x).mdifferentiableAt one_ne_zero
+  have hd : mvfderiv (IB.prod IF) (fun y ↦ τ y.1 + ζ y.2) x u =
+      mvfderiv IB τ x.1 a + mvfderiv IF ζ x.2 w := by
+    rw [show (fun y : B × F ↦ τ y.1 + ζ y.2) = (fun y ↦ τ y.1) + (fun y ↦ ζ y.2) from rfl,
+      mvfderiv_add hτx hζx, add_apply, mvfderiv_comp_fst, mvfderiv_comp_snd]
+  rw [hd]
+  have huu : inner ℝ u u = inner ℝ a a + f x.1 ^ 2 * inner ℝ w w := hW.inner_eq x u u
+  have huT : inner ℝ u (liftB IB IF TB x) = inner ℝ a (TB x.1) := by
+    rw [hW.inner_eq x u, mfderiv_fst_liftB, mfderiv_snd_liftB,
+      PseudoInnerProductSpace.inner_zero_right, mul_zero, add_zero]
+  have hw0 := hF x.2 w
+  have hf2 : 0 < f x.1 ^ 2 := pow_pos (hW.pos x.1) 2
+  have haT : inner ℝ a (TB x.1) < 0 := huT ▸ hu.2
+  have haa : inner ℝ a a ≤ 0 := by
+    have := hu.1.1
+    nlinarith
+  have ha : IsFutureCausal (TB x.1) a := ⟨⟨haa, fun h0 ↦ by
+    rw [h0, PseudoInnerProductSpace.inner_zero_left] at haT
+    exact lt_irrefl 0 haT⟩, haT⟩
+  obtain ⟨h1, h2⟩ := hdτ x.1 a ha
+  have hww : inner ℝ w w ≤ mvfderiv IB τ x.1 a ^ 2 := by
+    have := hu.1.1
+    have h3 : f x.1 ^ 2 * inner ℝ w w ≤ f x.1 ^ 2 * mvfderiv IB τ x.1 a ^ 2 := by linarith
+    exact le_of_mul_le_mul_left h3 hf2
+  have h4 := (hdζ x.2 w).trans hww
+  nlinarith [sq_nonneg (mvfderiv IB τ x.1 a + mvfderiv IF ζ x.2 w)]
+
+end PseudoRiemannian

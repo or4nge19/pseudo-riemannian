@@ -1,0 +1,1334 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceIntegrals
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
+
+/-!
+# The first variation of the Einstein–Hilbert integral
+
+Gate 21d V4. Let `g` be a `C³` pseudo-Riemannian metric of any signature on a smooth boundaryless
+manifold `M` of dimension `k + 1`, `∇` a Levi-Civita connection, `h` a symmetric `C³` field of
+bilinear forms vanishing off a compact set, `gₛ = g + s h` (metric objects
+`ContMDiffPseudoRiemannianMetric`, installed with `toPseudoInnerProductSpace`) with Levi-Civita
+connections `∇ˢ`, and `dvol` noether's volume density (`Manifold.volumeDensity`, no orientation).
+This file proves **Hilbert's first variation**
+`d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the
+Einstein tensor (`einsteinTensor`), when `scal_g dvol_g` is integrable (always on compact `M`).
+
+* `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_family`: the chart scalar curvature of a
+  `C^(m+2)` family is `C^m` (`continuousAt_scalarCurvatureInChart_family` is `m = 0`).
+* `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`,
+  `exists_eventually_abs_sub_le_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`: in a chart the
+  integrand `scal(G + s H) √|det (G + s H)|` is jointly `C¹` in `(s, z)`, so its increments are
+  `O(|s|) √|det G|` uniformly near `(0, z₀)`.
+* `PseudoRiemannian.chartDensity_scalarCurvature_mul_volumeDensity`: the chart density of
+  `scal dvol_g` is `scal(G) √|det G|`, `G = metricInChart`.
+* `IsLeviCivitaConnection.hasDerivAt_scalarCurvature_mul_volumeDensity`: **the pointwise first
+  variation of the Einstein–Hilbert density**, `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`.
+* `PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul`,
+  `PseudoRiemannian.exists_leviCivitaConnection_family_add_smul`: the metrics `g + s h` (`s` near
+  `0`) and their Levi-Civita connections exist; the family hypotheses are never vacuous.
+* `IsLeviCivitaConnection.hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`: **the
+  first variation of the Einstein–Hilbert integral**, for every such family (`C³`; its `C²` form
+  `…_of_two` is the textbook statement);
+  `exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity` with the family
+  constructed; `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactSpace` on a
+  closed manifold, where the action is integrable
+  (`densityIntegrable_scalarCurvature_mul_volumeDensity`).
+
+**Route.** The integrands `ρₛ = scal_{gₛ} dvol_{gₛ}` agree with `ρ₀` off the compact set. In the
+chart at a point they read `scal(G + s H)(z) √|det (G + s H)(z)|`
+(`scalarCurvature_eq_scalarCurvatureInChart` for the installed `gₛ`), jointly `C¹` in `(s, z)`,
+whence `‖ρₛ - ρ₀‖ ≤ C |s| χ dvol_g` with `χ` a continuous bump equal to `1` on the compact set
+(compactness, and the `|det|` law to pass from the chart frame to every frame). Differentiation
+under noether's density integral (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`)
+reduces to the pointwise variation, the product of
+`IsLeviCivitaConnection.hasDerivAt_scalarCurvature` and
+`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`; the two divergences integrate to zero
+(`DivergenceIntegrals.lean`, from the divergence theorem T3).
+
+**Hypotheses** of the integral theorem.
+* `I.Boundaryless`: ROUTE (open chart targets; the divergence theorem T3). Without boundary terms
+  it is FORCED (flat half-space `[0, ∞) × ℝ²`, `h = f g`: `G = 0`, while
+  `δ (scal dvol) = -2 Δf dvol` integrates to the boundary flux of `∇f`, nonzero for suitable `f`).
+* `IsManifold I ∞ M`: ROUTE (a `C⁴` atlas suffices; `∞` names the tangent-bundle instances).
+* The metric `g` and `h` of class `C²` (`…_of_two`): the textbook regularity, below which
+  `div div h` and the curvature have no classical meaning. The chart integrand is then not jointly
+  `C¹`, but it factors through the 2-jets of `G` and `H` (`CurvatureInChart/Jet.lean`) into a
+  smooth function, whence the uniform increments
+  (`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). The `C³` statements keep
+  their names as corollaries.
+* `h` vanishing off a compact `K`: FORCED (flat `ℝ³`, `h = f g` with `f = 1/|x|` off a ball:
+  `G = 0`, while `d/ds ∫ scal dvol = -2 ∫ Δf dvol = 8π`, the flux at infinity).
+* `scal_g dvol_g` integrable: FORCED (hyperbolic `3`-space, `scal = -6`, `G = g`: every
+  `∫ scal dvol` is the junk `0`, while `-∫ ⟨G, f g⟩ dvol = -3 ∫ f dvol ≠ 0` for a bump `f ≥ 0`);
+  a theorem on compact `M`.
+* `gₛ`, `∇ˢ`: the definition of the family (metric objects equal to `g + s h` and Levi-Civita
+  connections of them, `C¹` to name their scalar curvature); never vacuous
+  (`exists_leviCivitaConnection_family_add_smul`). The symmetry of `h` follows from the family.
+* `finrank ℝ E = k + 1`: definition (densities are read on top-degree frames).
+
+## References
+
+* D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Arthur L. Besse, *Einstein Manifolds*, Springer (1987), §4.C.
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10–11.
+-/
+
+open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
+open scoped Manifold Topology ContDiff
+
+public section
+
+namespace PseudoRiemannian
+
+/-! ### The Einstein–Hilbert integrand in a chart -/
+
+section Chart
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+
+/-- **The scalar curvature of a family is `C^m`**: for `G` jointly `C^(m+2)` at `p₀` and
+invertible there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is `C^m` at `p₀`
+(`continuousAt_scalarCurvatureInChart_family` is `m = 0`). -/
+theorem contDiffAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
+    {p₀ : P × E} {m : ℕ} (hG : ContDiffAt ℝ (m + 2) G p₀) (hinv : (G p₀).IsInvertible) :
+    ContDiffAt ℝ m (fun p : P × E ↦ scalarCurvatureInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
+  set traceCLM' : (E →L[ℝ] E) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
+  have hG' : ContDiffAt ℝ ((m + 1 : ℕ) + 1) G p₀ := by
+    convert hG using 1
+    push_cast
+    ring
+  have hΓ := contDiffAt_christoffel_family hG' hinv
+  have hι (q : P) : ContDiff ℝ ω (fun z : E ↦ (q, z)) := contDiff_const.prodMk contDiff_id
+  have hΓuv (u v : E) : ContDiffAt ℝ ((m : ℕ∞ω) + 1)
+      (fun p : P × E ↦ christoffel (fun z ↦ G (p.1, z)) p.2 u v) p₀ := by
+    rw [← Nat.cast_succ]
+    exact (hΓ.clm_apply (contDiffAt_const (c := u))).clm_apply (contDiffAt_const (c := v))
+  have hDΓuv (u v : E) := contDiffAt_fderiv_snd (m := (m : ℕ∞ω))
+    (G := fun p : P × E ↦ christoffel (fun z ↦ G (p.1, z)) p.2 u v) (hΓuv u v)
+  have hdiff : ∀ᶠ p in 𝓝 p₀, DifferentiableAt ℝ (christoffel (fun z ↦ G (p.1, z))) p.2 := by
+    filter_upwards [hΓ.eventually (by simp)] with p hp
+    have hc := ContDiffAt.comp (g := fun p : P × E ↦ christoffel (fun z ↦ G (p.1, z)) p.2)
+      (f := fun z : E ↦ (p.1, z)) p.2 hp ((hι p.1).contDiffAt.of_le le_top)
+    exact hc.differentiableAt (by simp)
+  have hΓm : ContDiffAt ℝ m (fun p : P × E ↦ christoffel (fun z ↦ G (p.1, z)) p.2) p₀ :=
+    hΓ.of_le (by exact_mod_cast Nat.le_succ m)
+  have hI : ContDiffAt ℝ m (fun p ↦ (G p).inverse) p₀ :=
+    hinv.contDiffAt_map_inverse.comp p₀ (hG.of_le (by exact_mod_cast Nat.le_add_right m 2))
+  have hR (v w : E) : ContDiffAt ℝ m (fun p : P × E ↦
+      LinearMap.toContinuousLinearMap (riemannInChartLM (fun z ↦ G (p.1, z)) p.2 v w)) p₀ := by
+    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+    intro u
+    rw [contDiffWithinAt_univ]
+    have e2 (a b c : E) : ContDiffAt ℝ m (fun p : P × E ↦
+        christoffel (fun z ↦ G (p.1, z)) p.2 a (christoffel (fun z ↦ G (p.1, z)) p.2 b c)) p₀ :=
+      (hΓm.clm_apply contDiffAt_const).clm_apply
+        ((hΓm.clm_apply contDiffAt_const).clm_apply contDiffAt_const)
+    refine (((((hDΓuv v w).clm_apply (contDiffAt_const (c := u))).sub
+      ((hDΓuv u w).clm_apply (contDiffAt_const (c := v)))).add (e2 u v w)).sub
+      (e2 v u w)).congr_of_eventuallyEq ?_
+    filter_upwards [hdiff] with p hp
+    simp only [LinearMap.coe_toContinuousLinearMap', riemannInChartLM, LinearMap.coe_mk,
+      AddHom.coe_mk, fderiv_christoffel_apply hp]
+  have hRic : ContDiffAt ℝ m (fun p : P × E ↦ ricciInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
+    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+    intro v
+    rw [contDiffWithinAt_clm_apply]
+    intro w
+    rw [contDiffWithinAt_univ]
+    exact traceCLM'.contDiff.contDiffAt.comp p₀ (hR v w)
+  exact traceCLM'.contDiff.contDiffAt.comp p₀ (hI.clm_comp hRic)
+
+omit [FiniteDimensional ℝ E] in
+/-- **Linear families are jointly regular**: `(s, z) ↦ G z + s • H z` is `C^n` at `(s₁, z₁)` where
+`G` and `H` are `C^n` at `z₁`. -/
+theorem contDiffAt_add_smul_family {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {G Hf : E → F} {n : ℕ∞ω} {s₁ : ℝ} {z₁ : E} (hG : ContDiffAt ℝ n G z₁)
+    (hH : ContDiffAt ℝ n Hf z₁) :
+    ContDiffAt ℝ n (fun p : ℝ × E ↦ G p.2 + p.1 • Hf p.2) (s₁, z₁) :=
+  (hG.comp (s₁, z₁) contDiffAt_snd).add (contDiffAt_fst.smul (hH.comp (s₁, z₁) contDiffAt_snd))
+
+/-- **The Einstein–Hilbert integrand of a linear family in a chart is `C¹`**: for fields of
+forms `G`, `H` of class `C³` on an open set `U` and `G z₁ + s₁ H z₁` invertible,
+`(s, z) ↦ scal(G + s H)(z) · √|det (G + s H)(z)|` (Gram determinant on any basis `e`) is `C¹`
+at `(s₁, z₁)`. -/
+theorem contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul
+    {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hU : IsOpen U) (hG : ContDiffOn ℝ 3 G U)
+    (hH : ContDiffOn ℝ 3 Hf U) {s₁ : ℝ} {z₁ : E} (hz₁ : z₁ ∈ U)
+    (hinv : (G z₁ + s₁ • Hf z₁).IsInvertible) {n : ℕ} (e : Basis (Fin n) ℝ E) :
+    ContDiffAt ℝ 1 (fun p : ℝ × E ↦ scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 *
+      √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det|) (s₁, z₁) := by
+  set Gp : ℝ × E → E →L[ℝ] E →L[ℝ] ℝ := fun p ↦ G p.2 + p.1 • Hf p.2 with hGp_def
+  have hGp : ContDiffAt ℝ 3 Gp (s₁, z₁) :=
+    contDiffAt_add_smul_family (hG.contDiffAt (hU.mem_nhds hz₁)) (hH.contDiffAt (hU.mem_nhds hz₁))
+  have h1 : ContDiffAt ℝ 1 (fun p : ℝ × E ↦
+      scalarCurvatureInChart (fun z ↦ Gp (p.1, z)) p.2) (s₁, z₁) :=
+    contDiffAt_scalarCurvatureInChart_family (m := 1) (hGp.of_le (by norm_num)) hinv
+  have hd : ContDiffAt ℝ 1 (fun p ↦ (Matrix.of fun i j ↦ Gp p (e i) (e j)).det) (s₁, z₁) := by
+    rw [← contDiffWithinAt_univ]
+    exact ContDiffWithinAt.matrix_det fun i j ↦ ((hGp.of_le (by norm_num)).clm_apply
+      contDiffAt_const).clm_apply contDiffAt_const |>.contDiffWithinAt
+  have hd0 : (Matrix.of fun i j ↦ Gp (s₁, z₁) (e i) (e j)).det ≠ 0 :=
+    (ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv
+  have h2 := (hd.norm ℝ hd0).sqrt (norm_ne_zero_iff.2 hd0)
+  simp only [Real.norm_eq_abs] at h2
+  exact h1.mul h2
+
+/-- **The local Lipschitz bound of the Einstein–Hilbert integrand in a chart**: for `G`, `H` of
+class `C³` on an open `U` and `G z₀` invertible, the increment of
+`F(s, z) = scal(G + s H)(z) · √|det (G + s H)(z)|` is `O(|s|) · √|det G(z)|` uniformly for
+`(s, z)` near `(0, z₀)`. `F` is `C¹` there
+(`contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`), hence Lipschitz near `(0, z₀)`,
+and `√|det G|` is bounded below near `z₀`. -/
+theorem exists_eventually_abs_sub_le_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul
+    {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hU : IsOpen U) (hG : ContDiffOn ℝ 3 G U)
+    (hH : ContDiffOn ℝ 3 Hf U) {z₀ : E} (hz₀ : z₀ ∈ U) (hinv : (G z₀).IsInvertible) {n : ℕ}
+    (e : Basis (Fin n) ℝ E) :
+    ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
+      |scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 *
+          √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det| -
+        (scalarCurvatureInChart (fun z ↦ G z + (0 : ℝ) • Hf z) p.2 *
+          √|(Matrix.of fun i j ↦ (G p.2 + (0 : ℝ) • Hf p.2) (e i) (e j)).det|)| ≤
+        C * |p.1| * √|(Matrix.of fun i j ↦ G p.2 (e i) (e j)).det| := by
+  have hinv0 : (G z₀ + (0 : ℝ) • Hf z₀).IsInvertible := by
+    have h0 : G z₀ + (0 : ℝ) • Hf z₀ = G z₀ := by
+      ext v w
+      simp
+    rwa [h0]
+  obtain ⟨L, t, ht, hL⟩ := (contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul hU hG hH
+    hz₀ hinv0 e).exists_lipschitzOnWith
+  set D : E → ℝ := fun z ↦ √|(Matrix.of fun i j ↦ G z (e i) (e j)).det| with hD_def
+  have hd0 : (Matrix.of fun i j ↦ G z₀ (e i) (e j)).det ≠ 0 :=
+    (ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv
+  have hD0 : 0 < D z₀ := Real.sqrt_pos.2 (abs_pos.2 hd0)
+  have hdet : ContDiffAt ℝ 0 (fun z ↦ (Matrix.of fun i j ↦ G z (e i) (e j)).det) z₀ := by
+    rw [← contDiffWithinAt_univ]
+    exact ContDiffWithinAt.matrix_det fun i j ↦ ((((hG.contDiffAt (hU.mem_nhds hz₀)).of_le
+      (by norm_num)).clm_apply contDiffAt_const).clm_apply contDiffAt_const).contDiffWithinAt
+  have hDc : ContinuousAt D z₀ :=
+    (Real.continuous_sqrt.comp continuous_abs).continuousAt.comp hdet.continuousAt
+  have hDev : ∀ᶠ z in 𝓝 z₀, D z₀ / 2 ≤ D z :=
+    (hDc.eventually (eventually_gt_nhds (half_lt_self hD0))).mono fun _ hz ↦ hz.le
+  obtain ⟨ε, hε, hεt⟩ := Metric.mem_nhds_iff.1 ht
+  refine ⟨2 * L / D z₀, ?_⟩
+  filter_upwards [Metric.ball_mem_nhds ((0 : ℝ), z₀) hε,
+    (continuous_snd.continuousAt (x := ((0 : ℝ), z₀))).eventually hDev] with p hp hpD
+  have hp0 : ((0 : ℝ), p.2) ∈ Metric.ball ((0 : ℝ), z₀) ε := by
+    rw [Metric.mem_ball, Prod.dist_eq] at hp ⊢
+    exact lt_of_le_of_lt (max_le (by simp [dist_self]) (le_max_right _ _)) hp
+  have hLd := hL.dist_le_mul p (hεt hp) ((0 : ℝ), p.2) (hεt hp0)
+  have hdist : dist p ((0 : ℝ), p.2) = |p.1| := by
+    rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_zero]
+    exact max_eq_left (abs_nonneg _)
+  rw [hdist, Real.dist_eq] at hLd
+  have h1 : 1 ≤ 2 / D z₀ * D p.2 := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hD0]
+    linarith
+  calc _ ≤ (L : ℝ) * |p.1| := hLd
+    _ = (L : ℝ) * |p.1| * 1 := (mul_one _).symm
+    _ ≤ (L : ℝ) * |p.1| * (2 / D z₀ * D p.2) :=
+        mul_le_mul_of_nonneg_left h1 (mul_nonneg L.coe_nonneg (abs_nonneg _))
+    _ = 2 * L / D z₀ * |p.1| * D p.2 := by ring
+
+omit [FiniteDimensional ℝ E] [NormedSpace ℝ E] in
+/-- **Weighted increments of an integrand that factors through a `C¹` map are `O(|s|)`**: if
+`F(s, z) = F̃(s, J z)` near `(0, z₀)` with `F̃` jointly `C¹` at `(0, J z₀)` and `J` continuous at
+`z₀`, then for weights `Φ`, `Ψ` and a density `D > 0` continuous at `z₀`, the increment
+`(Φ + s Ψ)(z) F(s, z) - Φ(z) F(0, z)` is bounded by `C |s| D(z)` near `(0, z₀)`: `F̃` is Lipschitz
+near `(0, J z₀)`, and `(s, J z)`, `(0, J z)` are at distance `|s|`. `J` is a `2`-jet, so that a
+`C²` field gives a `C¹` `F̃` (`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). -/
+theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] {F : ℝ × E → ℝ} {F' : ℝ × X → ℝ} {J : E → X}
+    {Φ Ψ D : E → ℝ} {z₀ : E} (hF' : ContDiffAt ℝ 1 F' (0, J z₀)) (hJ : ContinuousAt J z₀)
+    (hFF : ∀ᶠ p in 𝓝 ((0 : ℝ), z₀), F p = F' (p.1, J p.2)) (hΦ : ContinuousAt Φ z₀)
+    (hΨ : ContinuousAt Ψ z₀) (hD : ContinuousAt D z₀) (hD0 : 0 < D z₀) :
+    ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
+      |(Φ p.2 + p.1 * Ψ p.2) * F p - (Φ p.2 + 0 * Ψ p.2) * F (0, p.2)| ≤ C * |p.1| * D p.2 := by
+  obtain ⟨L, t, ht, hL⟩ := hF'.exists_lipschitzOnWith
+  have hK : ContinuousAt (fun p : ℝ × E ↦ (p.1, J p.2)) ((0 : ℝ), z₀) :=
+    continuousAt_fst.prodMk (hJ.comp continuousAt_snd)
+  have hK0 : ContinuousAt (fun p : ℝ × E ↦ ((0 : ℝ), J p.2)) ((0 : ℝ), z₀) :=
+    continuousAt_const.prodMk (hJ.comp continuousAt_snd)
+  have hZ : ContinuousAt (fun p : ℝ × E ↦ ((0 : ℝ), p.2)) ((0 : ℝ), z₀) :=
+    continuousAt_const.prodMk continuousAt_snd
+  set a := |Φ z₀| + 1
+  set c := |Ψ z₀| + 1
+  set f := |F' (0, J z₀)| + 1
+  have hΦb : ∀ᶠ z in 𝓝 z₀, |Φ z| ≤ a :=
+    (hΦ.abs.eventually (eventually_lt_nhds (lt_add_one _))).mono fun _ h ↦ h.le
+  have hΨb : ∀ᶠ z in 𝓝 z₀, |Ψ z| ≤ c :=
+    (hΨ.abs.eventually (eventually_lt_nhds (lt_add_one _))).mono fun _ h ↦ h.le
+  have hFb : ∀ᶠ q in 𝓝 ((0 : ℝ), J z₀), |F' q| ≤ f :=
+    (hF'.continuousAt.abs.eventually (eventually_lt_nhds (lt_add_one _))).mono fun _ h ↦ h.le
+  have hDev : ∀ᶠ z in 𝓝 z₀, D z₀ / 2 ≤ D z :=
+    (hD.eventually (eventually_gt_nhds (half_lt_self hD0))).mono fun _ hz ↦ hz.le
+  have hsnd := continuous_snd.continuousAt (x := ((0 : ℝ), z₀))
+  refine ⟨2 * (a * L + c * f) / D z₀, ?_⟩
+  filter_upwards [hK.eventually ht, hK0.eventually ht, hsnd.eventually hΦb,
+    hsnd.eventually hΨb, hK.eventually hFb, hsnd.eventually hDev, hFF,
+    hZ.eventually hFF] with p hpt hp0t hpΦ hpΨ hpF hpD hFp hF0
+  have hLd := hL.dist_le_mul _ hpt _ hp0t
+  have hdist : Dist.dist (p.1, J p.2) ((0 : ℝ), J p.2) = |p.1| := by
+    rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_zero]
+    exact max_eq_left (abs_nonneg _)
+  rw [hdist, Real.dist_eq] at hLd
+  rw [hFp, hF0]
+  have ha : 0 ≤ a := by positivity
+  have hc : 0 ≤ c := by positivity
+  have hs : 0 ≤ |p.1| := abs_nonneg _
+  have key : |(Φ p.2 + p.1 * Ψ p.2) * F' (p.1, J p.2) -
+      (Φ p.2 + 0 * Ψ p.2) * F' (((0 : ℝ), p.2).1, J ((0 : ℝ), p.2).2)| ≤
+      (a * L + c * f) * |p.1| := by
+    have he : (Φ p.2 + p.1 * Ψ p.2) * F' (p.1, J p.2) -
+        (Φ p.2 + 0 * Ψ p.2) * F' (((0 : ℝ), p.2).1, J ((0 : ℝ), p.2).2) =
+        Φ p.2 * (F' (p.1, J p.2) - F' (0, J p.2)) + p.1 * (Ψ p.2 * F' (p.1, J p.2)) := by ring
+    rw [he]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_mul]
+    have h1 : |Φ p.2| * |F' (p.1, J p.2) - F' (0, J p.2)| ≤ a * (L * |p.1|) :=
+      mul_le_mul hpΦ hLd (abs_nonneg _) ha
+    have h2 : |p.1| * (|Ψ p.2| * |F' (p.1, J p.2)|) ≤ |p.1| * (c * f) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul hpΨ hpF (abs_nonneg _) hc) hs
+    nlinarith
+  have h1 : 1 ≤ 2 / D z₀ * D p.2 := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hD0]
+    linarith
+  calc _ ≤ (a * L + c * f) * |p.1| := key
+    _ = (a * L + c * f) * |p.1| * 1 := (mul_one _).symm
+    _ ≤ (a * L + c * f) * |p.1| * (2 / D z₀ * D p.2) :=
+        mul_le_mul_of_nonneg_left h1 (mul_nonneg (by positivity) hs)
+    _ = 2 * (a * L + c * f) / D z₀ * |p.1| * D p.2 := by ring
+
+/-- **Weighted increments through a smooth family of jets**: if near `(0, z₀)` the scalar
+curvature of `G + s H` at `z` is that of the member `𝒢((s, J z, z), ·)` of a `C³` family, at `z`,
+with `J` continuous at `z₀` and `𝒢((s, J z, z), z) = G z + s H z`, then the weighted increments
+of the Einstein–Hilbert integrand `(Φ + s Ψ)(z) (scal(G + s H)(z) - c) √|det (G + s H)(z)|` are
+`O(|s|) √|det G(z)|` near `(0, z₀)`: the integrand is `F̃(s, J z, z)` with `F̃` jointly `C¹`
+(`contDiffAt_scalarCurvatureInChart_family`), and
+`ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le` applies. -/
+theorem exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le_of_family
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ}
+    (𝒢 : (ℝ × (X × E)) × E → E →L[ℝ] E →L[ℝ] ℝ) (J : E → X)
+    (h𝒢 : ∀ q, ContDiffAt ℝ 3 𝒢 q) {z₀ : E} (hJ : ContinuousAt J z₀)
+    (hval : ∀ (s : ℝ) z, 𝒢 ((s, (J z, z)), z) = G z + s • Hf z)
+    (hscal : ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
+      scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 =
+        scalarCurvatureInChart (fun y ↦ 𝒢 ((p.1, (J p.2, p.2)), y)) p.2)
+    (hinv : (G z₀).IsInvertible) (hGc : ContinuousAt G z₀) (c : ℝ) {Φ Ψ : E → ℝ}
+    (hΦ : ContinuousAt Φ z₀) (hΨ : ContinuousAt Ψ z₀) {n : ℕ} (e : Basis (Fin n) ℝ E) :
+    ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
+      |(Φ p.2 + p.1 * Ψ p.2) * ((scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 - c) *
+          √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det|) -
+        (Φ p.2 + 0 * Ψ p.2) *
+          ((scalarCurvatureInChart (fun z ↦ G z + (0 : ℝ) • Hf z) p.2 - c) *
+            √|(Matrix.of fun i j ↦ (G p.2 + (0 : ℝ) • Hf p.2) (e i) (e j)).det|)| ≤
+        C * |p.1| * √|(Matrix.of fun i j ↦ G p.2 (e i) (e j)).det| := by
+  have h0G : G z₀ + (0 : ℝ) • Hf z₀ = G z₀ := by
+    ext v w
+    simp
+  have hinv𝒢 : (𝒢 (((0 : ℝ), (J z₀, z₀)), z₀)).IsInvertible := by
+    rw [hval, h0G]
+    exact hinv
+  have hι : ContDiffAt ℝ 1 (fun q : ℝ × (X × E) ↦ (q, q.2.2)) ((0 : ℝ), (J z₀, z₀)) :=
+    (contDiff_id.prodMk (contDiff_snd.comp contDiff_snd)).contDiffAt
+  have hfam : ContDiffAt ℝ ((1 : ℕ) + 2) 𝒢 (((0 : ℝ), (J z₀, z₀)), z₀) := by
+    have h3 := h𝒢 (((0 : ℝ), (J z₀, z₀)), z₀)
+    exact h3
+  have hS1 := contDiffAt_scalarCurvatureInChart_family (m := 1) hfam hinv𝒢
+  have hS : ContDiffAt ℝ 1 (fun q : ℝ × (X × E) ↦
+      scalarCurvatureInChart (fun y ↦ 𝒢 (q, y)) q.2.2) ((0 : ℝ), (J z₀, z₀)) := by
+    have h := hS1.comp ((0 : ℝ), (J z₀, z₀)) hι
+    exact h
+  have hd : ContDiffAt ℝ 1 (fun q : ℝ × (X × E) ↦
+      (Matrix.of fun i j ↦ 𝒢 (q, q.2.2) (e i) (e j)).det) ((0 : ℝ), (J z₀, z₀)) := by
+    rw [← contDiffWithinAt_univ]
+    exact ContDiffWithinAt.matrix_det fun i j ↦ (((((h𝒢 _).of_le (by norm_num)).comp
+      ((0 : ℝ), (J z₀, z₀)) hι).clm_apply contDiffAt_const).clm_apply
+        contDiffAt_const).contDiffWithinAt
+  have hd0 : (Matrix.of fun i j ↦ 𝒢 (((0 : ℝ), (J z₀, z₀)), z₀) (e i) (e j)).det ≠ 0 :=
+    (ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv𝒢
+  have h2 := (hd.norm ℝ hd0).sqrt (norm_ne_zero_iff.2 hd0)
+  simp only [Real.norm_eq_abs] at h2
+  have hF' := (hS.sub (contDiffAt_const (c := c))).mul h2
+  have hFF : ∀ᶠ p : ℝ × E in 𝓝 ((0 : ℝ), z₀),
+      (scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 - c) *
+          √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det| =
+        (scalarCurvatureInChart (fun y ↦ 𝒢 ((p.1, (J p.2, p.2)), y)) (p.1, (J p.2, p.2)).2.2 -
+            c) *
+          √|(Matrix.of fun i j ↦ 𝒢 ((p.1, (J p.2, p.2)), (p.1, (J p.2, p.2)).2.2)
+            (e i) (e j)).det| := by
+    filter_upwards [hscal] with p hp
+    rw [hp, hval]
+  have hdet : ContinuousAt (fun z ↦ √|(Matrix.of fun i j ↦ G z (e i) (e j)).det|) z₀ := by
+    have hdc : ContinuousAt (fun z ↦ (Matrix.of fun i j ↦ G z (e i) (e j)).det) z₀ := by
+      have hm : Continuous (fun A : Matrix (Fin n) (Fin n) ℝ ↦ A.det) :=
+        continuous_id.matrix_det
+      refine hm.continuousAt.comp ?_
+      exact continuousAt_pi.2 fun i ↦ continuousAt_pi.2 fun j ↦
+        ((hGc.clm_apply continuousAt_const).clm_apply continuousAt_const)
+    exact (Real.continuous_sqrt.comp continuous_abs).continuousAt.comp hdc
+  exact ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le (J := fun z ↦ (J z, z)) hF'
+    (hJ.prodMk continuousAt_id) hFF hΦ hΨ hdet
+    (Real.sqrt_pos.2 (abs_pos.2 ((ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv)))
+
+/-- **The weighted increments of the Einstein–Hilbert integrand of a `C²` linear family are
+`O(|s|)`** (the textbook regularity): for fields of forms `G`, `H` of class `C²` on an open `U`,
+`G z₀` invertible, a constant `c` and weights `Φ`, `Ψ` continuous at `z₀`, the increment of
+`(Φ + s Ψ)(z) (scal(G + s H)(z) - c) √|det (G + s H)(z)|` is `O(|s|) √|det G(z)|` uniformly
+near `(0, z₀)`. The integrand is not jointly `C¹`, but it factors through the `2`-jets: by
+`scalarCurvatureInChart_eq_jetForm` the scalar curvature of `G + s H` at `z` is that of the
+polynomial form `jetForm (j²G(z)) z + s jetForm (j²H(z)) z`, a smooth family in
+`(s, j²G(z), j²H(z), z)`, and `j²` is continuous for `C²` fields
+(`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le_of_family`). -/
+theorem exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le
+    {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hU : IsOpen U) (hG : ContDiffOn ℝ 2 G U)
+    (hH : ContDiffOn ℝ 2 Hf U) {z₀ : E} (hz₀ : z₀ ∈ U) (hinv : (G z₀).IsInvertible) (c : ℝ)
+    {Φ Ψ : E → ℝ} (hΦ : ContinuousAt Φ z₀) (hΨ : ContinuousAt Ψ z₀) {n : ℕ}
+    (e : Basis (Fin n) ℝ E) :
+    ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
+      |(Φ p.2 + p.1 * Ψ p.2) * ((scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 - c) *
+          √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det|) -
+        (Φ p.2 + 0 * Ψ p.2) *
+          ((scalarCurvatureInChart (fun z ↦ G z + (0 : ℝ) • Hf z) p.2 - c) *
+            √|(Matrix.of fun i j ↦ (G p.2 + (0 : ℝ) • Hf p.2) (e i) (e j)).det|)| ≤
+        C * |p.1| * √|(Matrix.of fun i j ↦ G p.2 (e i) (e j)).det| := by
+  set b := Module.finBasis ℝ E
+  have hU0 := hU.mem_nhds hz₀
+  have hJ : ContDiffAt ℝ 0 (fun z ↦ (formJet b G z, formJet b Hf z)) z₀ :=
+    (contDiffAt_formJet b (hG.contDiffAt hU0)).prodMk (contDiffAt_formJet b (hH.contDiffAt hU0))
+  have hGH : ContinuousAt (fun p : ℝ × E ↦ G p.2 + p.1 • Hf p.2) ((0 : ℝ), z₀) :=
+    (contDiffAt_add_smul_family (n := 0) ((hG.contDiffAt hU0).of_le (by norm_num))
+      ((hH.contDiffAt hU0).of_le (by norm_num))).continuousAt
+  have h0G : G z₀ + (0 : ℝ) • Hf z₀ = G z₀ := by
+    ext v w
+    simp
+  have hinv0 : (G z₀ + (0 : ℝ) • Hf z₀).IsInvertible := by rwa [h0G]
+  have hscal : ∀ᶠ p : ℝ × E in 𝓝 ((0 : ℝ), z₀),
+      scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 =
+        scalarCurvatureInChart (fun y ↦ jetForm b (formJet b G p.2) p.2 y +
+          p.1 • jetForm b (formJet b Hf p.2) p.2 y) p.2 := by
+    filter_upwards [hGH.eventually hinv0.eventually_nhds,
+      (continuousAt_snd (p := ((0 : ℝ), z₀))).eventually (hU.mem_nhds hz₀)] with p hp hpU
+    exact scalarCurvatureInChart_add_smul_eq_jetForm b (hG.contDiffAt (hU.mem_nhds hpU))
+      (hH.contDiffAt (hU.mem_nhds hpU)) hp
+  refine exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le_of_family
+    (X := ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)) ×
+        ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)))
+    (fun q ↦ jetForm b q.1.2.1.1 q.1.2.2 q.2 + q.1.1 • jetForm b q.1.2.1.2 q.1.2.2 q.2)
+    (fun z ↦ (formJet b G z, formJet b Hf z)) (fun q ↦ ?_) hJ.continuousAt
+    (fun s z ↦ by simp only [jetForm_self, formJet]) hscal hinv
+    (hG.continuousOn.continuousAt hU0) c hΦ hΨ e
+  · have hr := contDiff_id (𝕜 := ℝ) (E := ((((E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)) ×
+        ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ))) × E) × E) (n := 3)
+    have hA := (contDiff_fst.comp (contDiff_fst.comp (contDiff_fst.comp hr))).jetForm b
+      (contDiff_snd.comp (contDiff_fst.comp hr)) (contDiff_snd.comp hr)
+    have hB := (contDiff_snd.comp (contDiff_fst.comp (contDiff_fst.comp hr))).jetForm b
+      (contDiff_snd.comp (contDiff_fst.comp hr)) (contDiff_snd.comp hr)
+    have h := contDiffAt_add_smul_family (s₁ := q.1.1) (z₁ := (q.1.2, q.2)) hA.contDiffAt
+      hB.contDiffAt
+    have hre : ContDiff ℝ 3 (fun q : (ℝ × ((((E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)) ×
+        ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+        (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ))) × E)) × E ↦
+          (q.1.1, (q.1.2, q.2))) :=
+      (contDiff_fst.comp contDiff_fst).prodMk ((contDiff_snd.comp contDiff_fst).prodMk contDiff_snd)
+    have h' := h.comp q hre.contDiffAt
+    exact h'
+
+end Chart
+
+section Readout
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [I.Boundaryless] [IsManifold I 2 M]
+  [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+
+/-- **The Einstein–Hilbert density in a chart**: for a Levi-Civita connection, on the target of
+the chart at `x₀` the chart density of `scal dvol_g` is `scal(G)(z) · √|det G(z)|`, with
+`G = metricInChart I x₀` and the Gram determinant on the model basis
+(`scalarCurvature_eq_scalarCurvatureInChart`, `chartDensity_volumeDensity_innerSL`). -/
+theorem chartDensity_scalarCurvature_mul_volumeDensity
+    {c : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative c 1]
+    (hc : c.IsLeviCivitaConnection) {n : ℕ} [Fact (finrank ℝ E = n)] {x₀ : M} {z : E}
+    (hz : z ∈ (extChartAt I x₀).target) :
+    Manifold.chartDensity I (fun x b ↦ c.scalarCurvature x *
+        Manifold.volumeDensity (n := n) I (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)
+        x₀ z =
+      scalarCurvatureInChart (metricInChart I x₀) z *
+        √|(Matrix.of fun i j ↦ metricInChart I x₀ z
+          (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) i)
+          (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
+  have hy : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
+    simpa using (extChartAt I x₀).map_target hz
+  have h1 : c.scalarCurvature ((extChartAt I x₀).symm z) =
+      scalarCurvatureInChart (metricInChart I x₀) z := by
+    rw [scalarCurvature_eq_scalarCurvatureInChart hc hy, (extChartAt I x₀).right_inv hz]
+  rw [← chartDensity_volumeDensity_innerSL hz, ← h1]
+  rfl
+
+end Readout
+
+end PseudoRiemannian
+
+namespace CovariantDerivative.IsLeviCivitaConnection
+
+/-! ### The first variation of the Einstein–Hilbert density at a point -/
+
+section Pointwise
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+  {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- **The first variation of the Einstein–Hilbert density** (Wald, *General Relativity*,
+Appendix E.1), at a point and on any basis `b` of the tangent space: along Levi-Civita connections
+`∇ˢ` of `g + s h` near `x`, `d/ds (scalˢ · √|det (g + s h)(bᵢ, bⱼ)|)` at `s = 0` is
+`(-⟨G, h⟩_g + div div h - Δ (tr_g h)) · √|det g(bᵢ, bⱼ)|`, with `G = Ric - ½ scal g` the Einstein
+tensor, in every signature. The product of the first variations of the scalar curvature
+(`hasDerivAt_scalarCurvature`) and of the volume
+(`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`), with `⟨Ric, h⟩ - ½ scal tr_g h = ⟨G, h⟩`. -/
+theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
+    {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
+    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
+      (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
+        (fun z ↦ (flatEquiv (TangentSpace I z) :
+          TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0)
+    {n : ℕ} (b : Basis (Fin n) ℝ (TangentSpace I x)) :
+    HasDerivAt (fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
+        ((((flatEquiv (TangentSpace I x) :
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
+            (covs s).ricci x).toLinearMap *
+        Manifold.volumeDensity I (fun y ↦ (flatEquiv (TangentSpace I y) :
+          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b)
+      ((-metricInner (h x) (cov.einsteinTensor x) +
+        (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
+          cov.laplacian (fun y ↦ metricTrace (h y)) x)) *
+        Manifold.volumeDensity I (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) 0 := by
+  have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
+  -- At `s = 0` the Ricci tensor is that of `∇`.
+  have hD0 := (hcov.eventually_difference_eq_smul (hh.self_of_nhds.mdifferentiableAt (by norm_num))
+    hsymm.self_of_nhds (hcovs.mono fun s hs ↦ hs.self_of_nhds)).self_of_nhds
+  have hDD0 := (hcov.eventually_homBundle_difference_eq_smul hh hsymm hcovs).self_of_nhds
+  simp only [zero_smul] at hD0 hDD0
+  have hR0 : (covs 0).ricci x = cov.ricci x := by
+    ext v w
+    rw [ricci_apply, ricci_apply]
+    congr 1
+    ext u
+    simp only [LinearMap.coe_mk, AddHom.coe_mk]
+    rw [cov.curvatureTensor_eq_add_difference_of_torsion_eq_zero (covs 0) hcov.torsion x u v w]
+    simp [hD0, hDD0]
+  have h00 : (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+      (0 : ℝ) • h x = (flatEquiv (TangentSpace I x) :
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
+    ext v w
+    simp
+  have hA0 : LinearMap.trace ℝ (TangentSpace I x)
+      ((((flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+        (0 : ℝ) • h x).inverse) ∘L (covs 0).ricci x).toLinearMap = cov.scalarCurvature x := by
+    rw [h00, inverse_flatEquiv, hR0]
+    rfl
+  have hvol0 : √|(Matrix.of fun i j ↦ ((flatEquiv (TangentSpace I x) :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + (0 : ℝ) • h x) (b i) (b j)).det| =
+      Manifold.volumeDensity I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b := by
+    rw [h00, coe_flatEquiv]
+    rfl
+  have hvol1 : √|(Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix (Fin n) (Fin n) ℝ).det| =
+      Manifold.volumeDensity I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b := by
+    unfold Manifold.volumeDensity
+    congr 3
+    ext i j
+    exact (PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _).symm
+  have hG : metricInner (h x) (cov.einsteinTensor x) = metricInner (h x) (cov.ricci x) -
+      cov.scalarCurvature x / 2 * metricTrace (h x) := by
+    rw [← metricInner_innerSL (h x), ← metricInner_smul_right, einsteinTensor, metricInner,
+      metricInner, metricInner, comp_sub, comp_sub, toLinearMap_sub, map_sub]
+  refine ((hcov.hasDerivAt_scalarCurvature hh hsymm hcovs).mul
+    (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b (h x))).congr_deriv ?_
+  rw [hA0, hvol0, hvol1, hG]
+  ring
+
+end Pointwise
+
+section MetricObject
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] {m : ℕ∞ω}
+
+/-- **The scalar curvature of an installed metric** is `tr (g⁻¹ ∘ Ric)` with `g⁻¹` the inverse
+of the metric's form, `ContinuousLinearMap.inverse` (`PseudoInnerProductSpace.inverse_flatEquiv`):
+the form in which the first variations read `scal_{g + s h}`. -/
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.scalarCurvature_eq_trace_inverse_comp_ricci
+    (g' : ContMDiffPseudoRiemannianMetric I m E (TangentSpace I : M → Type _))
+    (c : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative c 1]
+    (x : M) :
+    (letI := g'.toPseudoInnerProductSpace; c.scalarCurvature x) =
+      LinearMap.trace ℝ (TangentSpace I x) (((g'.metric x).inverse) ∘L c.ricci x).toLinearMap := by
+  let _ := g'.toPseudoInnerProductSpace
+  have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
+  have h2 : (g'.metric x).inverse = sharpL (TangentSpace I x) := by
+    have h := inverse_flatEquiv (V := TangentSpace I x)
+    rwa [coe_flatEquiv] at h
+  rw [h2]
+  rfl
+
+omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
+/-- **A Levi-Civita connection of an installed `C³` metric** is torsion-free and makes the
+metric's form parallel, read with no ambient pseudo-inner product: the hypothesis of the first
+variations along `g + s h` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`). -/
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.torsion_eq_zero_and_homBundle_metric_eq_zero
+    (g' : ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
+    {c : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (hc : letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection) (y : M) :
+    c.torsion y = 0 ∧ c.homBundle (c.homBundle (trivial I M ℝ)) g'.metric y = 0 := by
+  let _ := g'.toPseudoInnerProductSpace
+  exact ⟨congrFun hc.torsion y, hc.isMetricCompatible.homBundle_innerSL y⟩
+
+omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
+/-- **An installed `C³` metric has a `C¹` Levi-Civita connection** (`leviCivitaConnection`, of
+class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
+pseudo-inner product. -/
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection
+    [IsManifold I 3 M] (g' : ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _)) :
+    ∃ c : CovariantDerivative I E (TangentSpace I : M → Type _),
+      ContMDiffCovariantDerivative c 1 ∧
+        letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection := by
+  let _ := g'.toPseudoInnerProductSpace
+  have : IsManifold I (1 + 2) M := by norm_num; infer_instance
+  have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
+    norm_num; infer_instance
+  exact ⟨leviCivitaConnection I M, contMDiffCovariantDerivative_leviCivitaConnection I M,
+    isLeviCivitaConnection_leviCivitaConnection I⟩
+
+omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
+/-- **An installed `C²` metric has a `C¹` Levi-Civita connection** (`leviCivitaConnection`, of
+class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
+pseudo-inner product. -/
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two
+    [IsManifold I 3 M] (g' : ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _)) :
+    ∃ c : CovariantDerivative I E (TangentSpace I : M → Type _),
+      ContMDiffCovariantDerivative c 1 ∧
+        letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection := by
+  let _ := g'.toPseudoInnerProductSpace
+  have : IsManifold I (1 + 2) M := by norm_num; infer_instance
+  have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
+    norm_num; infer_instance
+  exact ⟨leviCivitaConnection I M, contMDiffCovariantDerivative_leviCivitaConnection I M,
+    isLeviCivitaConnection_leviCivitaConnection I⟩
+
+end MetricObject
+
+/-! ### The first variation of the Einstein–Hilbert integral -/
+
+section MetricFamily
+
+open PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {n : ℕ}
+  [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
+  {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] in
+/-- **Nondegeneracy is read in a chart**: a field of forms whose reading in the chart at `x₀` is
+invertible at `φ x` is nondegenerate at `x`. -/
+theorem _root_.PseudoRiemannian.nondegenerate_of_isInvertible_formInChart [IsManifold I 1 M]
+    {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
+    {B : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ}
+    (hB : (formInChart x₀ B (extChartAt I x₀ x)).IsInvertible) (v : TangentSpace I x)
+    (hv : ∀ w, B x v w = 0) : v = 0 := by
+  set T := trivializationAt E (TangentSpace I) x₀
+  have hxT : x ∈ T.baseSet := by simpa [T] using hx
+  have ha : formInChart x₀ B (extChartAt I x₀ x) (T.continuousLinearMapAt ℝ x v) = 0 := by
+    ext c
+    rw [formInChart_apply hx, T.symmL_continuousLinearMapAt (R := ℝ) hxT]
+    exact hv _
+  have ha0 : T.continuousLinearMapAt ℝ x v = 0 := by
+    obtain ⟨L, hL⟩ := hB
+    rw [← hL] at ha
+    exact L.injective (ha.trans (map_zero L).symm)
+  rw [← T.symmL_continuousLinearMapAt (R := ℝ) hxT v, ha0, map_zero]
+
+/-- **The metrics `g + s h` exist** for `s` near `0`, as `C^n` metrics of the tangent bundle, for a
+`C^n` metric and a `C^n` symmetric field `h` vanishing off a compact set: `g + s h` is
+nondegenerate for `s` near `0` uniformly in the point, since in charts its Gram determinant is
+continuous in `(s, z)` and nonzero at `s = 0` (tube lemma over the compact set; off it
+`g + s h = g`). So the metric families of the first variations are never vacuous. -/
+theorem _root_.PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h))
+    (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K)
+    (hhK : ∀ x ∉ K, h x = 0) :
+    ∃ gs : ℝ → ContMDiffPseudoRiemannianMetric I n E (TangentSpace I : M → Type _),
+      ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x := by
+  classical
+  set g' : ℝ → Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ := fun s x ↦
+    (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x
+    with hg'
+  have hflat : (fun x : M ↦ (flatEquiv (TangentSpace I x) :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) =
+      fun x ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I x) :=
+    funext fun _ ↦ coe_flatEquiv
+  have hsm (s : ℝ) : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% g' s) := by
+    have h1 := (contMDiff_innerSL I n E (TangentSpace I : M → Type _)).add_section
+      (hh.const_smul_section (a := s))
+    refine h1.congr fun x ↦ ?_
+    simp only [hg', coe_flatEquiv]
+    rfl
+  have hsy (s : ℝ) (x : M) (v w : TangentSpace I x) : g' s x v w = g' s x w v := by
+    simp only [hg', add_apply, smul_apply, coe_flatEquiv_apply, hsymm x v w,
+      PseudoInnerProductSpace.inner_comm v w]
+  have hnd0 (x : M) (v : TangentSpace I x) (hv : ∀ w, (flatEquiv (TangentSpace I x) :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) v w = 0) : v = 0 :=
+    PseudoInnerProductSpace.innerSL_nondegenerate v fun w ↦ by
+      rw [← hv w, ← coe_flatEquiv (V := TangentSpace I x)]
+  have hloc : ∀ x₀ ∈ K, ∃ V ∈ 𝓝 x₀, ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ V,
+      ∀ v : TangentSpace I x, (∀ w, g' s x v w = 0) → v = 0 := by
+    intro x₀ _
+    set e := Module.finBasis ℝ E
+    set G := metricInChart I x₀
+    set Hf := formInChart x₀ h
+    have hz₀ := mem_extChartAt_target (I := I) x₀
+    have hU := (isOpen_extChartAt_target (I := I) x₀).mem_nhds hz₀
+    have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
+      IsContMDiffPseudoRiemannianBundle.of_le (n := (n : ℕ∞ω)) zero_le
+    have hG : ContDiffAt ℝ 0 G (extChartAt I x₀ x₀) :=
+      (contDiffOn_metricInChart (n := 0) x₀).contDiffAt hU
+    have hH : ContDiffAt ℝ 0 Hf (extChartAt I x₀ x₀) :=
+      (contDiffOn_formInChart (x₀ := x₀) (n := 0)
+        (hh.of_le zero_le).contMDiffOn).contDiffAt hU
+    have hD : ContinuousAt (fun p : ℝ × E ↦
+        (Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det) (0, extChartAt I x₀ x₀) := by
+      have hGp := contDiffAt_add_smul_family (s₁ := 0) hG hH
+      rw [← continuousWithinAt_univ]
+      exact (ContDiffWithinAt.matrix_det fun i j ↦ ((hGp.clm_apply contDiffAt_const).clm_apply
+        contDiffAt_const).contDiffWithinAt).continuousWithinAt
+    have hD0 : (Matrix.of fun i j ↦ (G (extChartAt I x₀ x₀) + (0 : ℝ) • Hf (extChartAt I x₀ x₀))
+        (e i) (e j)).det ≠ 0 := by
+      refine (ContinuousLinearMap.det_gram_ne_zero_iff e).2 ?_
+      have h0 : G (extChartAt I x₀ x₀) + (0 : ℝ) • Hf (extChartAt I x₀ x₀) =
+          G (extChartAt I x₀ x₀) := by
+        ext a c
+        simp
+      rw [h0]
+      exact isInvertible_metricInChart (I := I) hz₀
+    have hev := hD.eventually_ne hD0
+    rw [nhds_prod_eq] at hev
+    obtain ⟨pa, hpa, pb, hpb, hP⟩ := Filter.eventually_prod_iff.1 hev
+    refine ⟨(chartAt H x₀).source ∩ extChartAt I x₀ ⁻¹' {z | pb z},
+      inter_mem ((chartAt H x₀).open_source.mem_nhds (mem_chart_source H x₀))
+        ((continuousAt_extChartAt x₀).preimage_mem_nhds hpb), ?_⟩
+    filter_upwards [hpa] with s hs x hx
+    refine nondegenerate_of_isInvertible_formInChart hx.1 ?_
+    have hform : formInChart x₀ (g' s) (extChartAt I x₀ x) =
+        G (extChartAt I x₀ x) + s • Hf (extChartAt I x₀ x) := by
+      change formInChart x₀ (fun y ↦ (flatEquiv (TangentSpace I y) :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) _ = _
+      rw [formInChart_add, hflat, ← metricInChart_eq_formInChart]
+      congr 1
+      exact formInChart_smul (fun _ ↦ s) h _
+    rw [hform]
+    exact (ContinuousLinearMap.det_gram_ne_zero_iff e).1 (hP hs hx.2)
+  choose! V hV hVs using hloc
+  obtain ⟨t, htK, hcover⟩ := hK.elim_nhds_subcover V hV
+  have hnd : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x (v : TangentSpace I x), (∀ w, g' s x v w = 0) → v = 0 := by
+    filter_upwards [(t.eventually_all).2 fun x₀ hx₀ ↦ hVs x₀ (htK x₀ hx₀)] with s hs x v hv
+    by_cases hx : x ∈ K
+    · obtain ⟨x₀, hx₀t, hxV⟩ := mem_iUnion₂.1 (hcover hx)
+      exact hs x₀ hx₀t x hxV v hv
+    · refine hnd0 x v fun w ↦ ?_
+      have := hv w
+      simpa [hg', hhK x hx] using this
+  refine ⟨fun s ↦ if H : ∀ x (v : TangentSpace I x), (∀ w, g' s x v w = 0) → v = 0 then
+      ⟨g' s, hsy s, H, hsm s⟩ else ⟨g' 0, hsy 0, fun x v hv ↦ hnd0 x v fun w ↦ by
+        simpa [hg'] using hv w, hsm 0⟩, ?_⟩
+  filter_upwards [hnd] with s hs x
+  rw [dite_eq_left hs]
+
+end MetricFamily
+
+section IntegralTwo
+
+open PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+  {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- **The first variation of the Einstein–Hilbert integral** (Hilbert; Wald, *General Relativity*,
+Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of
+`M`: for a `C²` metric `g` on a smooth boundaryless manifold, a symmetric `C²` field of forms `h`
+vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
+`∇ˢ`, and `∫_M scal_g dvol_g` integrable,
+`d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein
+tensor (`einsteinTensor`). The integrands differ from the one at `s = 0` only on the compact set;
+in charts they are `scal(G + s H) √|det (G + s H)|`, jointly `C¹` in `(s, z)`, so their increments
+are `O(|s|)` uniformly (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`); the pointwise
+derivative is `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`
+(`hasDerivAt_scalarCurvature_mul_volumeDensity`), and the two divergences integrate to zero
+(`densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`,
+`densityIntegral_laplacian_mul_volumeDensity_eq_zero`). -/
+theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two
+    (hcov : cov.IsLeviCivitaConnection)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
+    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+    (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        x b)) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+        (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+      (-Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x) *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+          x b)) 0 := by
+  classical
+  -- `h` is symmetric: `g + s h` is, for some `s ≠ 0`.
+  have hsymm : ∀ x a b, h x a b = h x b a := by
+    have hgs' : ∀ᶠ s in 𝓝[≠] (0 : ℝ), ∀ x, (gs s).metric x =
+        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x :=
+      nhdsWithin_le_nhds hgs
+    obtain ⟨s, hs, hs0⟩ := (hgs'.and self_mem_nhdsWithin).exists
+    intro x a b
+    have h1 := (gs s).symm x a b
+    rw [hs x] at h1
+    simp only [add_apply, smul_apply, coe_flatEquiv_apply, smul_eq_mul,
+      PseudoInnerProductSpace.inner_comm a b] at h1
+    exact mul_left_cancel₀ hs0 (by linarith)
+  set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1) with he
+  set g₀ : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
+    fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y) with hg₀
+  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+    Manifold.volumeDensity (n := k + 1) I g₀ with hvol
+  set ρ : ℝ → Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun s x b ↦
+    (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+      Manifold.volumeDensity (n := k + 1) I (gs s).metric x b with hρ_def
+  set S₀ : Set ℝ := {s | (∀ x, (gs s).metric x = (flatEquiv (TangentSpace I x) :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) ∧
+    (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)} with hS₀_def
+  have hS₀ : S₀ ∈ 𝓝 (0 : ℝ) := hgs.and hcovs
+  have h0S : (0 : ℝ) ∈ S₀ := mem_of_mem_nhds hS₀
+  -- The `|det|` laws.
+  have hlaw (f : M → ℝ) (g' : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) :
+      ∀ x (L : E →L[ℝ] E) b, f x * Manifold.volumeDensity (n := k + 1) I g' x (⇑L ∘ b) =
+        |L.det| • (f x * Manifold.volumeDensity (n := k + 1) I g' x b) :=
+    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
+  have hρlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b :=
+    hlaw _ (gs s).metric
+  -- The family in charts.
+  have : IsManifold I (2 + 1) M := by norm_num; infer_instance
+  have hG3 (x₀ : M) : ContDiffOn ℝ 2 (formInChart x₀ g₀) (extChartAt I x₀).target :=
+    contDiffOn_metricInChart (n := 2) x₀
+  have hH3 (x₀ : M) : ContDiffOn ℝ 2 (formInChart x₀ h) (extChartAt I x₀).target :=
+    contDiffOn_formInChart hh.contMDiffOn
+  have hform (s : ℝ) (hs : s ∈ S₀) (x₀ : M) (w : E) : formInChart x₀ (gs s).metric w =
+      formInChart x₀ g₀ w + s • formInChart x₀ h w := by
+    rw [show (gs s).metric = fun y ↦ g₀ y + s • h y from
+      funext fun y ↦ by rw [hs.1 y, coe_flatEquiv], formInChart_add]
+    congr 1
+    exact formInChart_smul (fun _ ↦ s) h w
+  have hinvS (s : ℝ) (hs : s ∈ S₀) (x₀ : M) (z : E) (hz : z ∈ (extChartAt I x₀).target) :
+      (formInChart x₀ g₀ z + s • formInChart x₀ h z).IsInvertible := by
+    rw [← hform s hs x₀ z]
+    let _ := (gs s).toPseudoInnerProductSpace
+    exact isInvertible_metricInChart (I := I) hz
+  have hread (s : ℝ) (hs : s ∈ S₀) (x₀ : M) (z : E) (hz : z ∈ (extChartAt I x₀).target) :
+      Manifold.chartDensity I (ρ s) x₀ z =
+        scalarCurvatureInChart (fun w ↦ formInChart x₀ g₀ w + s • formInChart x₀ h w) z *
+          √|(Matrix.of fun i j ↦
+            (formInChart x₀ g₀ z + s • formInChart x₀ h z) (e i) (e j)).det| := by
+    have h1 : Manifold.chartDensity I (ρ s) x₀ z =
+        scalarCurvatureInChart (formInChart x₀ (gs s).metric) z *
+          √|(Matrix.of fun i j ↦ formInChart x₀ (gs s).metric z (e i) (e j)).det| := by
+      let _ := (gs s).toPseudoInnerProductSpace
+      exact PseudoRiemannian.chartDensity_scalarCurvature_mul_volumeDensity (n := k + 1) hs.2 hz
+    rw [h1, show formInChart x₀ (gs s).metric =
+      fun w ↦ formInChart x₀ g₀ w + s • formInChart x₀ h w from funext (hform s hs x₀)]
+  have hvolread (x₀ : M) (z : E) (hz : z ∈ (extChartAt I x₀).target) :
+      Manifold.chartDensity I vol x₀ z =
+        √|(Matrix.of fun i j ↦ formInChart x₀ g₀ z (e i) (e j)).det| :=
+    chartDensity_volumeDensity_innerSL hz
+  -- Off the compact set the integrands do not move.
+  have hoff (s : ℝ) (hs : s ∈ S₀) (x : M) (hx : x ∉ K) (b : Fin (k + 1) → E) :
+      ρ s x b = ρ 0 x b := by
+    obtain ⟨r, -, hr⟩ := Manifold.exists_forall_apply_eq_smul_chartDensity I (W := ℝ)
+      (mem_extChartAt_source x) b
+    have hz := mem_extChartAt_target (I := I) x
+    rw [hr (ρ s) (hρlaw s), hr (ρ 0) (hρlaw 0), hread s hs x _ hz, hread 0 h0S x _ hz]
+    have hmem : (extChartAt I x).symm ⁻¹' Kᶜ ∈ 𝓝 (extChartAt I x x) :=
+      (continuousAt_extChartAt_symm x).preimage_mem_nhds
+        (by rw [extChartAt_to_inv]; exact hK.isClosed.isOpen_compl.mem_nhds hx)
+    have hH0 : ∀ᶠ w in 𝓝 (extChartAt I x x), formInChart x h w = 0 := by
+      filter_upwards [hmem] with w hw
+      simp only [formInChart, hhK _ hw, ContinuousLinearMap.inCoordinates,
+        ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_comp]
+    have hc (c : ℝ) (w : E) (hw : formInChart x h w = 0) :
+        formInChart x g₀ w + c • formInChart x h w = formInChart x g₀ w := by
+      rw [hw]
+      ext a b'
+      simp
+    congr 2
+    · rw [scalarCurvatureInChart_congr (g₂ := formInChart x g₀) (hH0.mono fun w hw ↦ hc s w hw),
+        scalarCurvatureInChart_congr (g₂ := formInChart x g₀) (hH0.mono fun w hw ↦ hc 0 w hw)]
+    · rw [hc s _ hH0.self_of_nhds, hc 0 _ hH0.self_of_nhds]
+  -- At `s = 0` the integrand is the Einstein–Hilbert density of `g`.
+  have hρ0 : ρ 0 = fun x b ↦ cov.scalarCurvature x * vol x b := by
+    funext x b
+    obtain ⟨r, -, hr⟩ := Manifold.exists_forall_apply_eq_smul_chartDensity I (W := ℝ)
+      (mem_extChartAt_source x) b
+    have hz := mem_extChartAt_target (I := I) x
+    rw [hr (ρ 0) (hρlaw 0), hr (fun x b ↦ cov.scalarCurvature x * vol x b) (hlaw _ g₀),
+      hread 0 h0S x _ hz, PseudoRiemannian.chartDensity_scalarCurvature_mul_volumeDensity hcov hz]
+    have h00 : (fun w ↦ formInChart x g₀ w + (0 : ℝ) • formInChart x h w) = metricInChart I x :=
+      funext fun w ↦ by
+        ext a b'
+        simp only [add_apply, smul_apply, zero_smul, add_zero]
+        rfl
+    rw [h00, show formInChart x g₀ (extChartAt I x x) + (0 : ℝ) • formInChart x h (extChartAt I x x)
+      = metricInChart I x (extChartAt I x x) from congrFun h00 _]
+  have hρ0i : Manifold.DensityIntegrable I (ρ 0) := hρ0 ▸ hint
+  -- The increments are integrable: compactly supported and chart-continuous.
+  have hF1 (s : ℝ) (hs : s ∈ S₀) (x : M) : ContinuousAt (fun z ↦
+      scalarCurvatureInChart (fun w ↦ formInChart x g₀ w + s • formInChart x h w) z *
+        √|(Matrix.of fun i j ↦ (formInChart x g₀ z + s • formInChart x h z) (e i) (e j)).det|)
+        (extChartAt I x x) := by
+    have hO := (isOpen_extChartAt_target (I := I) x).mem_nhds (mem_extChartAt_target (I := I) x)
+    have hGp := contDiffAt_add_smul_family (s₁ := s) ((hG3 x).contDiffAt hO) ((hH3 x).contDiffAt hO)
+    have hsc := (continuousAt_scalarCurvatureInChart_family hGp
+      (hinvS s hs x _ (mem_extChartAt_target x))).comp
+        (x := extChartAt I x x) (continuous_const.prodMk continuous_id).continuousAt
+    have hd : ContinuousAt (fun z ↦
+        (Matrix.of fun i j ↦ (formInChart x g₀ z + s • formInChart x h z) (e i) (e j)).det)
+        (extChartAt I x x) := by
+      have hGz : ContDiffAt ℝ 0 (fun z ↦ formInChart x g₀ z + s • formInChart x h z)
+          (extChartAt I x x) := by
+        have h0 := (hGp.of_le (show (0 : ℕ∞ω) ≤ 2 by norm_num)).comp (extChartAt I x x)
+          ((contDiffAt_const (c := s)).prodMk contDiffAt_id)
+        exact h0
+      rw [← continuousWithinAt_univ]
+      exact (ContDiffWithinAt.matrix_det (n := 0) fun i j ↦ ((hGz.clm_apply
+          contDiffAt_const).clm_apply contDiffAt_const |>.contDiffWithinAt)).continuousWithinAt
+    exact hsc.mul ((Real.continuous_sqrt.comp continuous_abs).continuousAt.comp hd)
+  have hdlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, (ρ s - ρ 0) x (⇑L ∘ b) =
+      |L.det| • (ρ s - ρ 0) x b := fun x L b ↦ by
+    change ρ s x (⇑L ∘ b) - ρ 0 x (⇑L ∘ b) = |L.det| • (ρ s x b - ρ 0 x b)
+    rw [hρlaw, hρlaw, smul_sub]
+  have hdint (s : ℝ) (hs : s ∈ S₀) : Manifold.DensityIntegrable I (ρ s - ρ 0) := by
+    refine Manifold.densityIntegrable_of_continuousWithinAt I (hdlaw s) hK
+      (fun x hx ↦ funext fun b ↦ by
+        change ρ s x b - ρ 0 x b = 0
+        rw [hoff s hs x hx b, sub_self]) fun x _ ↦ ?_
+    refine ((hF1 s hs x).sub (hF1 0 h0S x)).continuousWithinAt.congr_of_eventuallyEq_of_mem ?_
+      (mem_range_self _)
+    filter_upwards [extChartAt_target_mem_nhdsWithin (I := I) x] with z hz
+    change Manifold.chartDensity I (ρ s) x z - Manifold.chartDensity I (ρ 0) x z = _
+    rw [hread s hs x z hz, hread 0 h0S x z hz]
+    rfl
+  have hi : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (ρ s) := by
+    filter_upwards [hS₀] with s hs
+    have h1 := (Manifold.densityIntegrable_add_and_densityIntegral_add I (hρlaw 0) (hdlaw s) hρ0i
+      (hdint s hs)).1
+    rwa [add_sub_cancel] at h1
+  -- The increments are `O(|s|)` near each point of the compact set, uniformly.
+  have hloc : ∀ x₀ ∈ K, ∃ C : ℝ, ∃ V ∈ 𝓝 x₀, ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ V, ∀ b,
+      ‖ρ s x b - ρ 0 x b‖ ≤ C * |s| * vol x b := by
+    intro x₀ _
+    have hz₀ := mem_extChartAt_target (I := I) x₀
+    obtain ⟨C, hC'⟩ := exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le
+      (isOpen_extChartAt_target x₀) (hG3 x₀) (hH3 x₀) hz₀
+      (isInvertible_metricInChart (I := I) hz₀) 0 (Φ := fun _ ↦ 1) (Ψ := fun _ ↦ 0)
+      continuousAt_const continuousAt_const e
+    have hC : ∀ᶠ p : ℝ × E in 𝓝 (0, extChartAt I x₀ x₀),
+        |scalarCurvatureInChart (fun z ↦ formInChart x₀ g₀ z + p.1 • formInChart x₀ h z) p.2 *
+            √|(Matrix.of fun i j ↦ (formInChart x₀ g₀ p.2 + p.1 • formInChart x₀ h p.2)
+              (e i) (e j)).det| -
+          (scalarCurvatureInChart (fun z ↦ formInChart x₀ g₀ z + (0 : ℝ) • formInChart x₀ h z)
+              p.2 *
+            √|(Matrix.of fun i j ↦ (formInChart x₀ g₀ p.2 + (0 : ℝ) • formInChart x₀ h p.2)
+              (e i) (e j)).det|)| ≤
+          C * |p.1| * √|(Matrix.of fun i j ↦ formInChart x₀ g₀ p.2 (e i) (e j)).det| :=
+      hC'.mono fun p hp ↦ by simpa only [mul_zero, add_zero, one_mul, sub_zero] using hp
+    rw [nhds_prod_eq] at hC
+    obtain ⟨pa, hpa, pb, hpb, hP⟩ := Filter.eventually_prod_iff.1 hC
+    refine ⟨C, (extChartAt I x₀).source ∩ extChartAt I x₀ ⁻¹' {z | pb z},
+      inter_mem (extChartAt_source_mem_nhds x₀)
+        ((continuousAt_extChartAt x₀).preimage_mem_nhds hpb), ?_⟩
+    filter_upwards [hpa, hS₀] with s hsa hs x hx b
+    obtain ⟨r, hr0, hr⟩ := Manifold.exists_forall_apply_eq_smul_chartDensity I (W := ℝ) hx.1 b
+    have hz : extChartAt I x₀ x ∈ (extChartAt I x₀).target := (extChartAt I x₀).map_source hx.1
+    have hb := hP hsa hx.2
+    rw [hr (ρ s) (hρlaw s), hr (ρ 0) (hρlaw 0), hr vol (Manifold.volumeDensity_comp I g₀),
+      hread s hs x₀ _ hz, hread 0 h0S x₀ _ hz, hvolread x₀ _ hz, smul_eq_mul, smul_eq_mul,
+      smul_eq_mul, ← mul_sub, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hr0]
+    calc r * |_| ≤ r * (C * |s| * √|(Matrix.of fun i j ↦
+          formInChart x₀ g₀ (extChartAt I x₀ x) (e i) (e j)).det|) :=
+          mul_le_mul_of_nonneg_left hb hr0
+      _ = _ := by ring
+  -- Compactness: one constant, and a dominating density `χ dvol_g`, `χ = 1` on `K`.
+  choose! C V hV hCV using hloc
+  obtain ⟨t, htK, hcover⟩ := hK.elim_nhds_subcover V hV
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
+    (disjoint_empty K)
+  set ρ₀ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦ χ x * vol x b
+  have hρ₀ : Manifold.DensityIntegrable I ρ₀ :=
+    Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
+      (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
+      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+  have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b,
+      ‖ρ s x b - ρ 0 x b‖ ≤ (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
+    filter_upwards [(t.eventually_all).2 fun x₀ hx₀ ↦ hCV x₀ (htK x₀ hx₀), hS₀] with s hs hsS x b
+    have hv : 0 ≤ vol x b := Manifold.volumeDensity_nonneg I g₀ x b
+    have hC0 : 0 ≤ ∑ x₀ ∈ t, |C x₀| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    rw [sub_zero]
+    by_cases hx : x ∈ K
+    · obtain ⟨x₀, hx₀t, hxV⟩ := mem_iUnion₂.1 (hcover hx)
+      have hρ₀x : ‖ρ₀ x b‖ = vol x b := by
+        simp only [ρ₀, hχK hx, Pi.one_apply, one_mul, Real.norm_eq_abs, abs_of_nonneg hv]
+      rw [hρ₀x]
+      refine (hs x₀ hx₀t x hxV b).trans ?_
+      have hCt : C x₀ ≤ ∑ x₀ ∈ t, |C x₀| :=
+        (le_abs_self _).trans (Finset.single_le_sum (f := fun x₀ ↦ |C x₀|)
+          (fun _ _ ↦ abs_nonneg _) hx₀t)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCt (abs_nonneg _)) hv
+    · rw [hoff s hsS x hx b, sub_self, norm_zero]
+      exact mul_nonneg (mul_nonneg hC0 (abs_nonneg _)) (norm_nonneg _)
+  -- The pointwise derivative.
+  have hsc (s : ℝ) (hs : s ∈ S₀) (x : M) :
+      (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) =
+        LinearMap.trace ℝ (TangentSpace I x) ((((flatEquiv (TangentSpace I x) :
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
+            (covs s).ricci x).toLinearMap := by
+    rw [(gs s).scalarCurvature_eq_trace_inverse_comp_ricci, hs.1 x]
+  have hcovs' (x : M) : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
+      (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
+        (fun z ↦ (flatEquiv (TangentSpace I z) :
+          TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
+    filter_upwards [hS₀] with s hs
+    refine Eventually.of_forall fun y ↦ ?_
+    rw [show (fun z ↦ (flatEquiv (TangentSpace I z) :
+        TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) = fun z ↦ (gs s).metric z
+      from funext fun z ↦ (hs.1 z).symm]
+    let _ := (gs s).toPseudoInnerProductSpace
+    have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
+      IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
+    exact ⟨congrFun hs.2.torsion y, hs.2.isMetricCompatible.homBundle_innerSL y⟩
+  set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+    (-metricInner (h x) (cov.einsteinTensor x) +
+      (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
+        cov.laplacian (fun y ↦ metricTrace (h y)) x)) * vol x b with hρ'_def
+  have hρ'law : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b := hlaw _ g₀
+  have hderiv (x : M) (b : Fin (k + 1) → E) : HasDerivAt (fun s ↦ ρ s x b) (ρ' x b) 0 := by
+    have he := hcov.hasDerivAt_scalarCurvature_mul_volumeDensity (covs := covs)
+      (Eventually.of_forall fun y ↦ (hh y).of_le (by norm_num))
+      (Eventually.of_forall fun y ↦ hsymm y) (hcovs' x) (e : Basis (Fin (k + 1)) ℝ E)
+    have hev : (fun s ↦ ρ s x e) =ᶠ[𝓝 (0 : ℝ)] fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
+        ((((flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x).inverse) ∘L (covs s).ricci x).toLinearMap *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x e := by
+      filter_upwards [hS₀] with s hs
+      change (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+        Manifold.volumeDensity (n := k + 1) I (gs s).metric x e = _
+      rw [hsc s hs x, show (gs s).metric = fun y ↦ (flatEquiv (TangentSpace I y) :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y from funext hs.1]
+    have hde : HasDerivAt (fun s ↦ ρ s x e) (ρ' x e) 0 := he.congr_of_eventuallyEq hev
+    have hb (s : ℝ) := Manifold.apply_eq_abs_det_smul_apply_finBasis I (hρlaw s) x b
+    rw [funext hb, Manifold.apply_eq_abs_det_smul_apply_finBasis I hρ'law x b]
+    simp only [smul_eq_mul]
+    exact hde.const_mul _
+  obtain ⟨hρ'i, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρlaw hρ'law hi
+    hρ₀ hdom (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b
+  -- The two divergences integrate to zero.
+  have hh2 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) := hh
+  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by
+    rw [hhK x hx, metricTrace, ContinuousLinearMap.comp_zero]
+    simp
+  have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
+    rw [← contMDiffOn_univ]
+    exact contMDiffOn_metricTrace isOpen_univ hh2.contMDiffOn
+  set B₁ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+    cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x * vol x b
+  set B₂ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+    cov.laplacian (fun y ↦ metricTrace (h y)) x * vol x b
+  set Gd : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+    metricInner (h x) (cov.einsteinTensor x) * vol x b
+  have hB₁i : Manifold.DensityIntegrable I B₁ :=
+    hcov.densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity hK hhK hh2
+  have hB₂i : Manifold.DensityIntegrable I B₂ :=
+    hcov.densityIntegrable_laplacian_mul_volumeDensity hK htrK fun x _ ↦ htr2 x
+  have hB₁0 : Manifold.densityIntegral I B₁ = 0 :=
+    hcov.densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero hK hhK hh2
+  have hB₂0 : Manifold.densityIntegral I B₂ = 0 :=
+    hcov.densityIntegral_laplacian_mul_volumeDensity_eq_zero hK htrK fun x _ ↦ htr2 x
+  have hB₁law : ∀ x (L : E →L[ℝ] E) b, B₁ x (⇑L ∘ b) = |L.det| • B₁ x b := hlaw _ g₀
+  have hB₂law : ∀ x (L : E →L[ℝ] E) b, B₂ x (⇑L ∘ b) = |L.det| • B₂ x b := hlaw _ g₀
+  have hGdlaw : ∀ x (L : E →L[ℝ] E) b, Gd x (⇑L ∘ b) = |L.det| • Gd x b := hlaw _ g₀
+  have h1 := Manifold.densityIntegrable_add_and_densityIntegral_add I hρ'law hB₂law hρ'i hB₂i
+  have h2 := Manifold.densityIntegrable_sub_and_densityIntegral_sub I
+    (fun x L b ↦ by
+      change ρ' x (⇑L ∘ b) + B₂ x (⇑L ∘ b) = |L.det| • (ρ' x b + B₂ x b)
+      rw [hρ'law, hB₂law, smul_add])
+    hB₁law h1.1 hB₁i
+  have hQ : ρ' + B₂ - B₁ = -Gd := by
+    funext x b
+    change ρ' x b + B₂ x b - B₁ x b = -Gd x b
+    simp only [ρ', B₁, B₂, Gd]
+    ring
+  rw [hQ, Manifold.densityIntegral_neg I hGdlaw, h1.2, hB₁0, hB₂0] at h2
+  refine hD.congr_deriv ?_
+  linarith [h2.2]
+
+omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
+/-- **The `C²` metrics `g + s h` and their `C¹` Levi-Civita connections exist** for `s` near `0`,
+for a `C²` symmetric field `h` vanishing off a compact set
+(`exists_contMDiffPseudoRiemannianMetric_add_smul`,
+`ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two`): the family hypotheses of
+`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two` are never vacuous. -/
+theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul_of_two
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
+    (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K)
+    (hhK : ∀ x ∉ K, h x = 0) :
+    ∃ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+      (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)),
+      (∀ s, ContMDiffCovariantDerivative (covs s) 1) ∧
+      (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x) ∧
+      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection := by
+  obtain ⟨gs, hgs⟩ := exists_contMDiffPseudoRiemannianMetric_add_smul (n := 2) hh hsymm hK hhK
+  choose covs hc hLC using fun s ↦ (gs s).exists_leviCivitaConnection_of_two
+  exact ⟨gs, covs, hc, hgs, hLC⟩
+
+end IntegralTwo
+
+section Integral
+
+open PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 3 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+  {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- **The first variation of the Einstein–Hilbert integral** (Hilbert; Wald, *General Relativity*,
+Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of
+`M`: for a `C³` metric `g` on a smooth boundaryless manifold, a symmetric `C³` field of forms `h`
+vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
+`∇ˢ`, and `∫_M scal_g dvol_g` integrable,
+`d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein
+tensor (`einsteinTensor`). The integrands differ from the one at `s = 0` only on the compact set;
+in charts they are `scal(G + s H) √|det (G + s H)|`, jointly `C¹` in `(s, z)`, so their increments
+are `O(|s|)` uniformly (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`); the pointwise
+derivative is `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`
+(`hasDerivAt_scalarCurvature_mul_volumeDensity`), and the two divergences integrate to zero
+(`densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`,
+`densityIntegral_laplacian_mul_volumeDensity_eq_zero`). The case `C³` of
+`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two`. -/
+theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
+    (hcov : cov.IsLeviCivitaConnection)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
+    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+    (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        x b)) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+        (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+      (-Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x) *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+          x b)) 0 := by
+  have : IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _) :=
+    IsContMDiffPseudoRiemannianBundle.of_le (n := 3) (by norm_num)
+  have h := hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two hcov
+    (hh.of_le (by norm_num)) hK hhK (fun s ↦ ⟨(gs s).metric, (gs s).symm, (gs s).nondegenerate,
+      (gs s).contMDiff.of_le (by norm_num)⟩) hgs covs hcovs hint
+  exact h
+
+omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
+/-- **The metrics `g + s h` and their Levi-Civita connections exist** for `s` near `0`, for a `C³`
+symmetric field `h` vanishing off a compact set (`exists_contMDiffPseudoRiemannianMetric_add_smul`,
+`ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection`): the family hypotheses of
+`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity` are never vacuous. -/
+theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
+    (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K)
+    (hhK : ∀ x ∉ K, h x = 0) :
+    ∃ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
+      (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)),
+      (∀ s, ContMDiffCovariantDerivative (covs s) 1) ∧
+      (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x) ∧
+      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection := by
+  obtain ⟨gs, hgs⟩ := exists_contMDiffPseudoRiemannianMetric_add_smul hh hsymm hK hhK
+  choose covs hc hLC using fun s ↦ (gs s).exists_leviCivitaConnection
+  exact ⟨gs, covs, hc, hgs, hLC⟩
+
+/-- **The first variation of the Einstein–Hilbert integral, with its family constructed**: for a
+`C³` metric with integrable Einstein–Hilbert density and a symmetric `C³` field `h` vanishing off
+a compact set, the metrics `gₛ = g + s h` (`s` near `0`) and Levi-Civita connections `∇ˢ` of them
+exist, and along them `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`
+(`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`, which holds for every such
+family). -/
+theorem exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
+    (hcov : cov.IsLeviCivitaConnection)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
+    (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
+    ∃ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
+      (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+      (_ : ∀ s, ContMDiffCovariantDerivative (covs s) 1),
+      (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+          s • h x) ∧
+      (∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) ∧
+      HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+          (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+            Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+        (-Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x) *
+          Manifold.volumeDensity (n := k + 1) I (fun y ↦
+            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
+  obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
+    PseudoRiemannian.exists_leviCivitaConnection_family_add_smul hh hsymm hK hhK
+  exact ⟨gs, covs, hc, hgs, hLC, hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity hcov
+    hh hK hhK gs hgs covs (Eventually.of_forall hLC) hint⟩
+
+omit [I.Boundaryless] in
+/-- **On a compact manifold the Einstein–Hilbert density is integrable**: the scalar curvature of
+the Levi-Civita connection of a `C³` metric is continuous (the trace of the `C¹` Ricci tensor of a
+`C²` connection, `contMDiff_ricci`). -/
+theorem densityIntegrable_scalarCurvature_mul_volumeDensity [CompactSpace M]
+    (hcov : cov.IsLeviCivitaConnection) :
+    Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) := by
+  have : IsManifold I (2 + 2) M := by norm_num; infer_instance
+  have : IsContMDiffPseudoRiemannianBundle I (2 + 1) E (TangentSpace I : M → Type _) := by
+    norm_num; infer_instance
+  have : ContMDiffCovariantDerivative cov 2 := hcov.contMDiffCovariantDerivative
+  have hS : ContMDiff I 𝓘(ℝ) 1 (fun x ↦ metricTrace (cov.ricci x)) := by
+    rw [← contMDiffOn_univ]
+    exact contMDiffOn_metricTrace isOpen_univ cov.contMDiff_ricci.contMDiffOn
+  exact Manifold.densityIntegrable_mul_volumeDensity I isCompact_univ
+    (fun x hx ↦ absurd (mem_univ x) hx) (fun x _ ↦ (hS x).continuousAt)
+    fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+
+/-- **The first variation of the Einstein–Hilbert action of a closed manifold** (Hilbert; Besse,
+*Einstein Manifolds*, 4.C), in every signature and with no orientation: for a `C³` metric on a
+compact boundaryless manifold, a symmetric `C³` field of forms `h`, metrics `gₛ = g + s h` for `s`
+near `0` with Levi-Civita connections `∇ˢ`,
+`d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`. The case `K = M` of
+`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`, the integrability of the action
+being a theorem (`densityIntegrable_scalarCurvature_mul_volumeDensity`). -/
+theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactSpace
+    [CompactSpace M] (hcov : cov.IsLeviCivitaConnection)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+        (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
+          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+      (-Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x) *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 :=
+  hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity hcov hh isCompact_univ
+    (fun x hx ↦ absurd (mem_univ x) hx) gs hgs covs hcovs
+    (densityIntegrable_scalarCurvature_mul_volumeDensity hcov)
+
+end Integral
+
+end CovariantDerivative.IsLeviCivitaConnection

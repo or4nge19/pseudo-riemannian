@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackComposition
+
+/-!
+# Reparametrization of covariant derivatives along curves
+
+An arbitrary differentiable section along a curve obeys the one-variable chain rule under
+every `C¹` reparametrization, including maps with zero derivative. The section need not be
+the restriction of an ambient section and the parameter map need not be invertible.
+-/
+
+public section
+
+open Bundle NormedSpace
+open scoped Manifold ContDiff
+
+namespace CovariantDerivative
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)]
+  [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
+  [∀ x, ContinuousSMul 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V]
+  [ContMDiffVectorBundle 1 F V I]
+
+/-- **Reparametrization chain rule.** The scalar speed multiplies the covariant derivative
+of an arbitrary differentiable section along the original curve. -/
+theorem covDerivAlong_comp (cov : CovariantDerivative I F V)
+    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (φ : C^1⟮𝓘(𝕜), 𝕜; 𝓘(𝕜), 𝕜⟯)
+    {σ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t} {t : 𝕜}
+    (hσ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) (φ t)) :
+    cov.covDerivAlong (γ.comp φ) (fun u ↦ σ (φ u)) t =
+      deriv φ t • cov.covDerivAlong γ σ (φ t) := by
+  unfold covDerivAlong
+  rw [cov.pullback_comp_apply_section γ φ hσ]
+  have hspeed : mfderiv 𝓘(𝕜) 𝓘(𝕜) φ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
+      deriv φ t • (fromTangentSpace (𝕜 := 𝕜) (φ t)).symm 1 := by
+    rw [mfderiv_eq_fderiv]
+    change fderiv 𝕜 φ t 1 = deriv φ t * 1
+    rw [mul_one]
+    rfl
+  change (cov.pullback γ) σ (φ t)
+      (mfderiv 𝓘(𝕜) 𝓘(𝕜) φ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1)) = _
+  rw [hspeed, map_smul]
+
+end CovariantDerivative
