@@ -42,7 +42,7 @@ For a positive inner product in arbitrary dimension, surjectivity is equivalent 
 The design follows Sébastien Gouëzel's proposal on Zulip: a fibrewise class for the bilinear
 form, an instance from `InnerProductSpace`, and a weakening of the smooth bundle-metric class to
 it, so that Riemannian geometry is subsumed rather than duplicated. See
-https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/with/619509253
+https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991
 
 ## Tags
 

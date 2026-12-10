@@ -529,7 +529,7 @@ theorem IsLeviCivitaConnection.hasDerivAt_curvatureTensor (hcov : cov.IsLeviCivi
   simp only [Φ, ψ, χ, map_smul, smul_apply]
   module
 
-/-- **The Palatini identity** (Besse 1.174(c)): the first variation of the Ricci tensor is
+/-- **The Palatini identity** (compare Besse 1.174(d)): the first variation of the Ricci tensor is
 `d/ds Ricˢ(v, w) = tr (u ↦ (∇_u δΓ)(v, w)) - tr (u ↦ (∇_v δΓ)(u, w))` at `s = 0`, the divergence of
 `δΓ` minus the derivative of its trace, in the contraction `Ric(v, w) = tr (u ↦ R(u, v)w)` of the
 library. The family exists (`IsLeviCivitaConnection.exists_leviCivita_family`);
@@ -759,7 +759,7 @@ theorem IsLeviCivitaConnection.hasDerivAt_curvatureTensor_add_smul
   hcov.hasDerivAt_curvatureTensor hh hsymm (hcov.eventually_leviCivita_leviCivitaFamily hh hsymm)
     u v w
 
-/-- **The Palatini identity, unconditionally** (Besse 1.174(c)): for `h` `C²` and symmetric near
+/-- **The Palatini identity, unconditionally** (compare Besse 1.174(d)): for `h` `C²` and symmetric near
 `x`, `d/ds Ricˢ(v, w) = tr (u ↦ (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w))` at `s = 0` for the Levi-Civita
 connections of `g + s h` near `x` (`leviCivitaFamily`). -/
 theorem IsLeviCivitaConnection.hasDerivAt_ricci_add_smul (hcov : cov.IsLeviCivitaConnection)

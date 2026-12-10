@@ -41,7 +41,7 @@ inverse metric `PseudoInnerProductSpace.dualInnerSL (TangentSpace I x)`.
 
 ## Acknowledgements
 
-The design follows Sébastien Gouëzel's proposal on Zulip, see [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/with/619509253).
+The design follows Sébastien Gouëzel's proposal on Zulip, see [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
 
 ## Tags
 

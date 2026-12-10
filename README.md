@@ -3,18 +3,15 @@
 We formalize in Lean 4 the geometry of pseudo-Riemannian metrics of arbitrary signature.
 The index of a continuous nondegenerate symmetric form on a real vector bundle of finite rank
 is locally constant. We construct the Levi-Civita connection and identify its affinely
-parametrized geodesics with the Euler–Lagrange curves of $L(v)=g(v,v)/2$, whose fibre Hessian
-is $g$. We derive the Gauss–Codazzi equations and the contracted Bianchi identity.
+parametrized geodesics with the Euler–Lagrange curves of *L(v) = g(v, v)/2*, whose fibre Hessian
+is *g*. We derive the Gauss–Codazzi equations and the contracted Bianchi identity.
 
-Let $g$ be a $C^2$ metric on a smooth Hausdorff manifold $M$ without boundary, of positive finite
-dimension. Write $d\mu_g$ for its volume density and suppose its scalar curvature $R_g$ is
-integrable with respect to $d\mu_g$. For every compactly supported symmetric $C^2$
-covariant two-tensor $h$,
+Let *g* be a C² metric with integrable scalar curvature on a smooth Hausdorff manifold *M*
+without boundary, of positive finite dimension. For a compactly supported symmetric C²
+covariant two-tensor *h*, put *gₛ = g + sh* for *s* near zero. The total scalar curvature
+*S(s)* = ∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub> has first variation
 
-```math
-\left.\frac{d}{ds}\right|_{s=0}\int_M R_{g+sh}\,d\mu_{g+sh}
-= -\int_M \left\langle \operatorname{Ric}_g-\tfrac12 R_g g,\,h\right\rangle_g\,d\mu_g .
-```
+> *S*′(0) = −∫<sub>*M*</sub> ⟨Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g*, *h*⟩<sub>*g*</sub> dμ<sub>*g*</sub>.
 
 The formula holds on nonorientable manifolds. Applications include the Friedmann constraint for
 closed Robertson–Walker data and the vacuum Einstein equations for four-dimensional de Sitter
@@ -58,7 +55,7 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 `import PseudoRiemannian` exposes the library on Mathlib’s manifold API. On each fibre,
 `PseudoInnerProductSpace` gives the metric map to the continuous dual. This map is invertible
 in finite dimension. For a positive inner product it is surjective precisely when the space
-is complete. The Einstein tensor and the equation $G+\Lambda g=\kappa T$ are defined on a
+is complete. The Einstein tensor and the equation *G + Λg = κT* are defined on a
 `CovariantDerivative`.
 
 ## Acknowledgments
@@ -76,21 +73,28 @@ signature and Einstein's equation.
 
 ## Provenance
 
-Extracted from [`or4nge19/DeSitterObservers`](https://github.com/or4nge19/DeSitterObservers)
-at `a78067fa`. The density and Stokes modules come from Noether
-`68901e77`, adapted to the Mathlib pin above. Cotangent geometry, Cartan
-calculus and Lagrangian mechanics come from DSO's matching Noether revision
-`a44342eb`. The package builds with Mathlib as its sole direct dependency. The port retains
+Extracted from [DSO at `a78067fa`](https://github.com/or4nge19/DeSitterObservers/tree/a78067faed28a9bb33a6b0952d8843e078dbe01f).
+The density and Stokes modules come from
+[Noether at `68901e77`](https://github.com/or4nge19/noether/tree/68901e77867568f10e78db8749c16a87318f4324), adapted to the Mathlib pin above. Cotangent geometry, Cartan
+calculus and Lagrangian mechanics come from DSO's pinned
+[Noether at `a44342eb`](https://github.com/or4nge19/noether/tree/a44342eb848d3c30cc9c90bd97986f36759ca985).
+The package builds with Mathlib as its sole direct dependency. The port retains
 upstream declaration names. Importing the original Noether mechanics modules alongside this
 library gives duplicate declarations, including `TangentBundle.trivializationAt_self_snd`.
 
-The metric design follows the [Zulip discussion](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/with/619509253)
-and [Physlib PR 968](https://github.com/leanprover-community/physlib/pull/968).
+The fibrewise metric follows [Sébastien Gouëzel’s proposal](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
+[Physlib PR 968](https://github.com/leanprover-community/physlib/pull/968) develops the same approach.
 The package generalizes declarations from the positive-definite connection
 modules at the pinned Mathlib revision. Importing both versions in one
 environment gives declaration-name conflicts.
 
-For the geodesic spray see Lang, *Fundamentals of Differential Geometry*,
-VII §7 and VIII §4. For metric and curvature variations see Besse, *Einstein
-Manifolds*, Theorem 1.174 and §4.C. File headers and [NOTICE](NOTICE) record
-the upstream contributions.
+File headers and [NOTICE](NOTICE) record the upstream contributions.
+
+## References
+
+- Serge Lang, [*Fundamentals of Differential Geometry*](https://doi.org/10.1007/978-1-4612-0541-8)
+  (1999). Theorem 7.1 of Chapter VII constructs the canonical spray from the kinetic energy.
+  Theorem 4.2 of Chapter VIII identifies it with the spray of the metric connection.
+- Arthur L. Besse, [*Einstein Manifolds*](https://doi.org/10.1007/978-3-540-74311-8) (1987).
+  Theorem 1.174(d) gives the variation of the Ricci tensor and 1.174(e) that of scalar curvature.
+  Proposition 4.17 gives the first variation of total scalar curvature on a compact Riemannian manifold.
