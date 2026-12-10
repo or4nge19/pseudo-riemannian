@@ -65,9 +65,8 @@ Sébastien Gouëzel, Patrick Massot, Michael Rothgang, Heather Macbeth, Floris v
 Doorn, Nicolò Cavalleri, and Yury Kudryashov authored the underlying
 fundamental work (smooth manifolds, `ContMDiff` / `MFDeriv`, vector bundles,
 Riemannian bundles, connections, Levi-Civita, sprays, tensoriality, integral
-curves, pullbacks). Myeongjin Kang (curvature / Bianchi), Michał Pacholski
-(Hessian / Hom), David Loeffler (quadratic-form signature), the Tau Ceti
-contributors, and OpenAI appear where their headers say so. File copyright and
+curves, pullbacks). Other contributors include Myeongjin Kang (curvature / Bianchi),
+Michał Pacholski (Hessian / Hom), and David Loeffler (quadratic-form signature). File copyright and
 `Authors` lines keep that provenance; this tree extends it to indefinite
 signature and Einstein's equation.
 
