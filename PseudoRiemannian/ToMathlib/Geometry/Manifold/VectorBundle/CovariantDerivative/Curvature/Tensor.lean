@@ -16,6 +16,10 @@ and its section. Its tensorial laws, proved from the connection axioms and regul
 a native curried continuous trilinear map. The direction germs need only be differentiable;
 the section germ needs two continuous derivatives. The construction is independent of their choice
 of extension.
+
+The tensor sees the connection only on sections differentiable at the point: two connections that
+agree there have the same curvature tensor (`curvatureTensor_congr`). This is the form in which
+uniqueness of the Levi-Civita connection applies to curvature.
 -/
 
 public section
@@ -141,5 +145,42 @@ theorem curvatureTensor_eq_zero_iff (x : M) : cov.curvatureTensor x = 0 ↔
     intro X Y σ hX hY hσ
     exact (hR X Y σ (hX.mdifferentiableAt (by simp))
       (hY.mdifferentiableAt (by simp)) hσ).symm
+
+section Congr
+
+open Filter Topology
+
+variable {cov} {cov' : CovariantDerivative I F V} [ContMDiffCovariantDerivative cov' 1]
+
+omit [FiniteDimensional ℝ F] in
+/-- The commutators of two connections that agree on sections differentiable at a point agree on
+regular germs: `R(X, Y)σ` at `x` reads the connection on `σ` near `x` and on `y ↦ ∇σ y (X y)`,
+`y ↦ ∇σ y (Y y)` at `x`, all differentiable there. -/
+theorem curvature_congr (h : ∀ {σ : Π x : M, V x} {x : M}, MDiffAt (T% σ) x → cov σ x = cov' σ x)
+    {X Y : Π x : M, TangentSpace I x} {σ : Π x : M, V x} {x : M}
+    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hσ : CMDiffAt 2 (T% σ) x) :
+    cov.curvature X Y σ x = cov'.curvature X Y σ x := by
+  have hev : ∀ᶠ y in 𝓝 x, MDiffAt (T% σ) y :=
+    ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hσ).mono
+      fun y hy ↦ hy.mdifferentiableAt two_ne_zero
+  have hZ (Z : Π x : M, TangentSpace I x) (hZ : MDiffAt (T% Z) x) :
+      cov (fun y ↦ cov σ y (Z y)) x = cov' (fun y ↦ cov' σ y (Z y)) x := by
+    rw [cov.isCovariantDerivativeOn.congr_of_eventuallyEq (cov.mdifferentiableAt_apply hσ hZ)
+      (cov'.mdifferentiableAt_apply hσ hZ) univ_mem (hev.mono fun y hy ↦ by rw [h hy]),
+      h (cov'.mdifferentiableAt_apply hσ hZ)]
+  rw [curvature_apply, curvature_apply, hZ Y hY, hZ X hX, h (hσ.mdifferentiableAt two_ne_zero)]
+
+/-- **Curvature sees a connection only on differentiable sections**: two connections that agree
+on every section differentiable at a point have the same curvature tensor. -/
+theorem curvatureTensor_congr
+    (h : ∀ {σ : Π x : M, V x} {x : M}, MDiffAt (T% σ) x → cov σ x = cov' σ x) :
+    cov.curvatureTensor = cov'.curvatureTensor := by
+  funext x
+  ext u v w
+  rw [curvatureTensor_apply_eq_extend, curvatureTensor_apply_eq_extend]
+  exact curvature_congr h (mdifferentiableAt_extend I E u) (mdifferentiableAt_extend I E v)
+    (contMDiffAt_extend I F w)
+
+end Congr
 
 end CovariantDerivative

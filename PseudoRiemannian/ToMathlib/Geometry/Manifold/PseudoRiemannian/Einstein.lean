@@ -53,6 +53,8 @@ equation with `Λ = 0` and `Λ = (n - 1)(n - 2)K / 2`.
 * `CovariantDerivative.satisfiesEinstein_iff_ricci_eq`: **the trace-reversed field equation**.
 * `CovariantDerivative.satisfiesEinstein_zero_iff`, `isEinsteinVacuum_iff`,
   `isEinsteinVacuum_iff_satisfiesEinstein_zero`: vacuum is `T = 0`, at every coupling.
+* `CovariantDerivative.einsteinTensor_congr`, `satisfiesEinstein_congr`: `G` and the equation
+  depend on the connection only through its curvature tensor.
 * `CovariantDerivative.einsteinTensor_eq_smul_of_ricci_eq_smul`, `IsEinstein.einsteinTensor_eq`,
   `IsEinstein.scalarCurvature_eq`, `IsEinstein.isEinsteinVacuum`: Einstein metrics.
 * `CovariantDerivative.HasConstantCurvatureAt.einsteinTensor_add_smul`,
@@ -177,6 +179,22 @@ theorem isEinsteinVacuum_iff {Λ : ℝ} :
 theorem isEinsteinVacuum_iff_satisfiesEinstein_zero (Λ κ : ℝ) :
     cov.IsEinsteinVacuum Λ ↔ cov.SatisfiesEinstein Λ κ 0 := by
   rw [isEinsteinVacuum_iff, satisfiesEinstein_zero_iff]
+
+/-- The Einstein tensor depends on the connection only through its curvature tensor. -/
+theorem einsteinTensor_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    [ContMDiffCovariantDerivative cov' 1] (hR : cov.curvatureTensor = cov'.curvatureTensor) :
+    cov.einsteinTensor = cov'.einsteinTensor := by
+  funext x
+  rw [einsteinTensor, einsteinTensor, ricci_congr hR, scalarCurvature_congr hR]
+
+/-- The equation `G^∇ + Λ g = κ T` depends on the connection only through its curvature
+tensor. -/
+theorem satisfiesEinstein_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    [ContMDiffCovariantDerivative cov' 1] (hR : cov.curvatureTensor = cov'.curvatureTensor)
+    {Λ κ : ℝ} {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
+    cov.SatisfiesEinstein Λ κ T ↔ cov'.SatisfiesEinstein Λ κ T := by
+  unfold SatisfiesEinstein
+  rw [einsteinTensor_congr hR]
 
 /-- A metric form of Ricci gives the Einstein tensor pointwise. -/
 theorem einsteinTensor_eq_smul_of_ricci_eq_smul {x : M} {c : ℝ}
