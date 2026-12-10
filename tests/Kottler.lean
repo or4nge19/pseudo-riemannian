@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.SdS.Vacuum
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 
@@ -143,40 +144,18 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-! ### Einstein's equation -/
 
-/-- **The constructed Schwarzschild–de Sitter spacetime solves `G + Λ g = 0`** for the library's
-Levi-Civita connection, for every mass `m`, cosmological constant `Λ` and open set `U` of the
-lapse region: every hypothesis of `SdS.isEinsteinVacuum_of_lapse` is discharged by the
-construction. With `U = lapseRegion m Λ` it has content for every `m` and `Λ`
+/-- **The constructed Schwarzschild–de Sitter spacetime solves Einstein's equation `G + Λ g = 0`**
+(`PseudoRiemannian.SatisfiesEinstein`), for every mass `m`, cosmological constant `Λ` and open
+set `U` of the lapse region: every hypothesis of `SdS.isEinsteinVacuum_of_lapse` is discharged by
+the construction. With `U = lapseRegion m Λ` it has content for every `m` and `Λ`
 (`lapseRegion_nonempty`); with `U = staticRegion m Λ` (`staticRegion_le`), exactly when `m ≤ 0`
 or `9m²Λ < 1` (`staticRegion_nonempty_iff`). -/
-theorem isEinsteinVacuum_leviCivitaConnection (hU : U ≤ lapseRegion m Λ) :
+theorem satisfiesEinstein_metric (hU : U ≤ lapseRegion m Λ) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
-    letI : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (1 + 1)
-        ((ℝ × ℝ) × EuclideanSpace ℝ (Fin 2))
-        (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) : U × Metric.sphere (0 : V) 1 → Type _) :=
-      ⟨(metric hU).metric, (metric hU).contMDiff, fun _ _ _ ↦ rfl⟩
-    letI := contMDiffCovariantDerivative_leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
-      (U × Metric.sphere (0 : V) 1) (n := 1)
-    (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
-      (U × Metric.sphere (0 : V) 1)).IsEinsteinVacuum Λ := by
+    PseudoRiemannian.SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1) Λ 1
+      0 := by
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
-  have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) (1 + 1) (ℝ × ℝ)
-      (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
-    ⟨(base hU).metric, (base hU).contMDiff, fun _ _ _ ↦ rfl⟩
-  have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
-      (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) := .of_le (n := 1 + 1) (by norm_num)
-  have := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U (n := 1)
-  have : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (1 + 1)
-      ((ℝ × ℝ) × EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) : U × Metric.sphere (0 : V) 1 → Type _) :=
-    ⟨(metric hU).metric, (metric hU).contMDiff, fun _ _ _ ↦ rfl⟩
-  have : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) 1
-      ((ℝ × ℝ) × EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) : U × Metric.sphere (0 : V) 1 → Type _) :=
-    .of_le (n := 1 + 1) (by norm_num)
-  have := contMDiffCovariantDerivative_leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
-    (U × Metric.sphere (0 : V) 1) (n := 1)
   refine PseudoRiemannian.SdS.isEinsteinVacuum_of_lapse
     (covB := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
     (covF := leviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))

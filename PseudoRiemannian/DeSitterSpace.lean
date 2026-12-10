@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 
 /-!
 # Four-dimensional de Sitter space
@@ -20,9 +21,12 @@ induced metric is Lorentzian is `PseudoRiemannian.isLorentzian_deSitter`.
 
 ## Main statements
 
+* `PseudoRiemannian.satisfiesEinstein_deSitter_four`: **four-dimensional de Sitter space of
+  radius `ℓ` solves Einstein's equation `G + (3 / ℓ²) g = 0`**, as a statement about its metric
+  (`PseudoRiemannian.SatisfiesEinstein`).
 * `PseudoRiemannian.isEinsteinVacuum_deSitter_four`,
-  `isEinsteinVacuum_leviCivitaConnection_deSitter_four`: **four-dimensional de Sitter space of
-  radius `ℓ` solves `G + (3 / ℓ²) g = 0`**.
+  `isEinsteinVacuum_leviCivitaConnection_deSitter_four`: the same equation for every Levi-Civita
+  connection of the induced metric, and for the library's.
 
 ## References
 
@@ -58,5 +62,11 @@ theorem isEinsteinVacuum_leviCivitaConnection_deSitter_four [Fact (finrank ℝ (
     {ℓ : ℝ} [NeZero ℓ] :
     (leviCivitaConnection (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2))).IsEinsteinVacuum (3 / ℓ ^ 2) :=
   isEinsteinVacuum_deSitter_four F (isLeviCivitaConnection_leviCivitaConnection _)
+
+/-- **Four-dimensional de Sitter space of radius `ℓ` solves Einstein's equation** with
+`Λ = 3 / ℓ²` and no matter, as a statement about its metric. -/
+theorem satisfiesEinstein_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ] :
+    SatisfiesEinstein (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) (3 / ℓ ^ 2) 1 0 :=
+  isEinsteinVacuum_leviCivitaConnection_deSitter_four F
 
 end PseudoRiemannian

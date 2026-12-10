@@ -18,7 +18,8 @@ this source at every coupling, while `□φ = 0 ≠ 1 = V'(φ)`.
 Every hypothesis of `CovariantDerivative.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`
 other than `dφ ≠ 0` holds, and its conclusion fails: Einstein's equation constrains the matter only
 through conservation, which is the Klein–Gordon equation only where `dφ ≠ 0`. A solution of the
-coupled Einstein–scalar system states the Klein–Gordon equation as an equation of its own.
+coupled Einstein–scalar system states the Klein–Gordon equation as an equation of its own. The
+same holds for Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`.
 -/
 
 public section
@@ -57,5 +58,15 @@ theorem satisfiesEinstein_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : 
     mvfderiv_const 0, by simp⟩
   rw [scalarFieldStress_zero_id, ← isEinsteinVacuum_iff_satisfiesEinstein_zero 0 κ]
   exact isEinsteinVacuum_trivialTangent
+
+/-- **Einstein's equation of the metric with a scalar source does not imply Klein–Gordon**: the
+flat metric solves `G = κ T` for `φ ≡ 0`, `V(φ) = φ`, at every coupling, and `□φ ≠ V'(φ)` for its
+Levi-Civita connection at every point. -/
+theorem satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : V) :
+    SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
+      (leviCivitaConnection 𝓘(ℝ, V) V).laplacian (fun _ ↦ (0 : ℝ)) x ≠
+        deriv id ((fun _ : V ↦ (0 : ℝ)) x) :=
+  ⟨isLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1
+    (satisfiesEinstein_scalarFieldStress_and_not_kleinGordon κ x).2.1, by simp⟩
 
 end EinsteinScalarTest

@@ -13,13 +13,34 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 /-!
 # Einstein's equation for Levi-Civita connections
 
+Two connections that agree on differentiable sections have the same curvature tensor
+(`CovariantDerivative.curvatureTensor_congr`), and two Levi-Civita connections of one metric
+agree there (`CovariantDerivative.eq_of_isMetricCompatible_of_torsion_eq_zero`). So every
+metric-compatible torsion-free connection has the curvature, Ricci, scalar and Einstein tensors of
+the library's `leviCivitaConnection`, and **Einstein's equation of the metric**,
+`PseudoRiemannian.SatisfiesEinstein I M Λ κ T`, is the equation `G + Λ g = κ T` of that
+connection. It is stated with the weakest binder that names it, a `C¹` Levi-Civita connection;
+instances supply that binder for a `C²` metric on a `C³` manifold and for smooth data.
+
 The Levi-Civita connection of a smooth metric has every finite regularity, so the contracted
 Bianchi identities apply to it with no hypothesis beyond smoothness and nondegeneracy. The flat
 connection of a pseudo-Euclidean space is its Levi-Civita connection and is flat, so it solves
 the vacuum equation: Minkowski spacetime in every dimension, in both signature conventions.
 
+## Main definitions
+
+* `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`: **Einstein's equation of the metric**,
+  `G + Λ g = κ T` for its Levi-Civita connection.
+
 ## Main statements
 
+* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_eq`: all Levi-Civita connections of
+  a metric have the same curvature tensor.
+* `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`,
+  `isEinsteinVacuum_iff_satisfiesEinstein`: **every Levi-Civita connection gives Einstein's
+  equation of the metric**.
+* `PseudoRiemannian.satisfiesEinstein_vectorSpace`, `satisfiesEinstein_minkowski`:
+  pseudo-Euclidean spaces and Minkowski spacetime solve the vacuum Einstein equation.
 * `CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection_of_le`: the
   Levi-Civita connection of a smooth metric is `C^n` for every `n ≤ ∞` (an instance).
 * `CovariantDerivative.mvfderiv_scalarCurvature_leviCivitaConnection`: `d scal = 2 div Ric`.
@@ -30,6 +51,20 @@ the vacuum equation: Minkowski spacetime in every dimension, in both signature c
 * `CovariantDerivative.isEinsteinVacuum_minkowski_negMetric`,
   `PseudoRiemannian.coindex_negMetric_minkowski`: Minkowski spacetime is vacuum in the
   `(+, -, …, -)` convention, where it has coindex one.
+
+## Hypotheses
+
+`IsLeviCivitaConnection.satisfiesEinstein_iff` needs both halves of `IsLeviCivitaConnection`:
+FORCED (countermodel (a)/(b), DESIGN §3; compiled in B2). For a curved conformally flat metric
+`e^{2a} η`, the flat coordinate connection is torsion-free but not metric and solves the vacuum
+equation with `Λ = 0`, and the flat Weitzenböck connection is metric with torsion; the metric does
+not solve it. `[ContMDiffCovariantDerivative cov 1]` and the `C¹` regularity of
+`leviCivitaConnection` name the two sides. Given `hcov`, each follows from the other
+(`IsLeviCivitaConnection.contMDiffCovariantDerivative_of`), but a statement needs both instances
+to elaborate. Without the second binder the right side is not named; instances supply it for a
+`C²` metric on a `C³` manifold and for smooth data. `T2Space`, `IsManifold I 2` and
+`ContMDiffVectorBundle 2` are the signature of `curvatureTensor`, and the `C¹` metric that of the
+uniqueness theorem.
 
 ## References
 
@@ -88,6 +123,26 @@ theorem divergenceBilin_einsteinTensor_leviCivitaConnection (x : M) :
 
 end LeviCivita
 
+section Uniqueness
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative cov' 1]
+
+/-- **All Levi-Civita connections of a metric have the same curvature tensor**: they agree on
+sections differentiable at the point, which is all that curvature reads. -/
+theorem IsLeviCivitaConnection.curvatureTensor_eq (hcov : cov.IsLeviCivitaConnection)
+    (hcov' : cov'.IsLeviCivitaConnection) : cov.curvatureTensor = cov'.curvatureTensor :=
+  curvatureTensor_congr fun hσ ↦ eq_of_isMetricCompatible_of_torsion_eq_zero
+    hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hσ
+
+end Uniqueness
+
 section Flat
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -133,11 +188,74 @@ end CovariantDerivative
 
 namespace PseudoRiemannian
 
+open CovariantDerivative
+
+section Canonical
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
+
+variable (I M) in
+/-- **Einstein's equation of the metric** `G + Λ g = κ T`, for a field `T` of bilinear forms,
+cosmological constant `Λ` and coupling `κ`: the equation of its Levi-Civita connection. Every
+metric-compatible torsion-free connection gives the same equation
+(`IsLeviCivitaConnection.satisfiesEinstein_iff`). The binder is the weakest that names it, a `C¹`
+Levi-Civita connection; instances supply it for a `C²` metric on a `C³` manifold and for smooth
+data. -/
+abbrev SatisfiesEinstein (Λ κ : ℝ)
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
+  (leviCivitaConnection I M).SatisfiesEinstein Λ κ T
+
+variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- **Every Levi-Civita connection gives Einstein's equation of the metric**: for a
+metric-compatible torsion-free connection, `G^∇ + Λ g = κ T` is
+`PseudoRiemannian.SatisfiesEinstein`. Both halves of `hcov` are needed (module docstring). -/
+theorem _root_.CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff
+    (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
+    cov.SatisfiesEinstein Λ κ T ↔ SatisfiesEinstein I M Λ κ T :=
+  satisfiesEinstein_congr (hcov.curvatureTensor_eq (isLeviCivitaConnection_leviCivitaConnection I))
+
+/-- **Every Levi-Civita connection gives the vacuum Einstein equation of the metric.** -/
+theorem _root_.CovariantDerivative.IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein
+    (hcov : cov.IsLeviCivitaConnection) {Λ : ℝ} :
+    cov.IsEinsteinVacuum Λ ↔ SatisfiesEinstein I M Λ 1 0 :=
+  hcov.satisfiesEinstein_iff
+
+end Canonical
+
+section VectorSpace
+
+variable (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [PseudoInnerProductSpace ℝ V]
+
+attribute [local instance] tangentPseudoInnerProductSpace
+
+/-- **A pseudo-Euclidean space solves the vacuum Einstein equation**, in every signature: its flat
+connection is Levi-Civita. -/
+theorem satisfiesEinstein_vectorSpace : SatisfiesEinstein 𝓘(ℝ, V) V 0 1 0 :=
+  isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.1
+    isEinsteinVacuum_trivialTangent
+
+end VectorSpace
+
 section Minkowski
 
 variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
+
+/-- **Minkowski spacetime solves the vacuum Einstein equation**, in every dimension: `F × ℝ` with
+`⟪x, x'⟫ - t t'`, for any finite-dimensional inner product space `F`. -/
+theorem satisfiesEinstein_minkowski : SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 0 1 0 :=
+  satisfiesEinstein_vectorSpace (F × ℝ)
 
 /-- Negated Minkowski spacetime has coindex one: it is Lorentzian in the `(+, -, …, -)` sense. -/
 theorem coindex_negMetric_minkowski (x : F × ℝ) :
