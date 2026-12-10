@@ -11,10 +11,10 @@ dimension. Write $d\mu_g$ for its volume density and suppose its scalar curvatur
 integrable with respect to $d\mu_g$. For every compactly supported symmetric $C^2$
 covariant two-tensor $h$,
 
-$$
+```math
 \left.\frac{d}{ds}\right|_{s=0}\int_M R_{g+sh}\,d\mu_{g+sh}
 = -\int_M \left\langle \operatorname{Ric}_g-\tfrac12 R_g g,\,h\right\rangle_g\,d\mu_g .
-$$
+```
 
 The formula holds on nonorientable manifolds. Applications include the Friedmann constraint for
 closed Robertson–Walker data and the vacuum Einstein equations for four-dimensional de Sitter
