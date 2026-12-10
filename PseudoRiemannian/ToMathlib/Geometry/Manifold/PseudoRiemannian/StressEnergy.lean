@@ -41,8 +41,11 @@ derivative with the second slot. For a metric connection `div (X♭ ⊗ Y♭) = 
 
 Every solution of Einstein's equation with `κ ≠ 0` has divergence-free `T`
 (`CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero`), so these equations of motion are
-theorems about its solutions. Only differentiability at the point is assumed of `ρ`, `p`, `U` and
-of `V` at `φ x`, and `C²` of `φ` at the point.
+theorems about its solutions. They are all that Einstein's equation imposes on the matter: where
+`dφ = 0` it imposes no Klein–Gordon equation (the constant field with `V(φ) = φ` on flat space,
+`tests/EinsteinScalar.lean`), so a coupled Einstein–scalar solution states it separately. Only
+differentiability at the point is assumed of `ρ`, `p`, `U` and of `V` at `φ x`, and `C²` of `φ`
+at the point.
 
 ## Main definitions
 
@@ -386,7 +389,8 @@ theorem IsMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, hKG, sub_self, zero_smul]
 
 /-- **Conservation of a scalar field is the Klein–Gordon equation** `□φ = V'(φ)` where
-`dφ ≠ 0`. -/
+`dφ ≠ 0`. That hypothesis is needed: `φ ≡ 0` with `V(φ) = φ` has `T = 0` and `□φ ≠ V'(φ)`
+(`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
 theorem IsMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hV : DifferentiableAt ℝ V (φ x)) (hdφ : mvfderiv I φ x ≠ 0) :
@@ -443,7 +447,10 @@ theorem SatisfiesEinstein.cov_self_eq_zero_of_dust (hcov : cov.IsMetricCompatibl
     (SatisfiesEinstein.divergenceBilin_eq_zero hcov ht h hκ x) hρ0
 
 /-- **Einstein's equation imposes the Klein–Gordon equation** `□φ = V'(φ)` on a scalar-field
-source, wherever `dφ ≠ 0`. -/
+source, wherever `dφ ≠ 0`. That hypothesis is forced: flat space with `φ ≡ 0`, `V(φ) = φ`
+satisfies every other hypothesis, at every coupling, and `□φ = 0 ≠ 1 = V'(φ)`
+(`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`,
+`tests/EinsteinScalar.lean`). -/
 theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress (hcov : cov.IsMetricCompatible)
     (ht : cov.torsion = 0) {φ : M → ℝ} {V : ℝ → ℝ}
     (h : cov.SatisfiesEinstein Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
