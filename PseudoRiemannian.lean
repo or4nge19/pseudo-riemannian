@@ -17,6 +17,7 @@ public import PseudoRiemannian.FLRW.Spacetime
 public import PseudoRiemannian.FLRW.SymplecticForm
 public import PseudoRiemannian.FLRW.TransverseTraceless
 public import PseudoRiemannian.JT.Action
+public import PseudoRiemannian.JT.TimeOrientation
 public import PseudoRiemannian.SdS.Vacuum
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
@@ -63,6 +64,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.SturmComparison
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.VolterraOperator
 public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric.TanhAdd
 public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.GreatCircle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
