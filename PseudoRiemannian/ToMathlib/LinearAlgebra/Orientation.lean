@@ -15,22 +15,34 @@ public import Mathlib.Tactic.NormNum
 /-!
 # The sign of a frame against an orientation
 
-`Orientation.frameSign o v` is `1`, `-1` or `0` as the frame `v` is positively oriented,
-negatively oriented or degenerate for `o`, read through the ray representative
-`Module.Ray.someVector o`. It is odd in `o` (`frameSign_neg`), takes three values
-(`frameSign_eq_of_abs_sub_lt_one`), and determines `o` on any one basis (`eq_of_frameSign_eq`).
-Against a basis orientation it is the sign of the basis determinant
-(`Module.Basis.frameSign_orientation`), and more generally against the orientation
-`rayOfNeZero ℝ a h` of a nonzero top-degree map it is the sign of `a`
-(`Orientation.frameSign_rayOfNeZero`); a basis has nonzero frame sign
-(`Orientation.frameSign_ne_zero`), and a frame of nonzero sign is linearly independent
-(`Orientation.linearIndependent_of_frameSign_ne_zero`).
-Top-degree scalar alternating maps scale by `det` (`AlternatingMap.apply_comp_eq_det_mul`). The
-sign of an inverse is the sign (`sign_inv`), as frame signs of an inverse transition need.
-Nothing here asks a topology on `E`; the continuous companions (the `|det|` law of an oriented top
-form, and its converse) are in `Topology/Algebra/Module/Alternating/Determinant.lean`.
+For an orientation `o` of a real module `E` in degree `n`, the _frame sign_ `o.frameSign v` of a
+frame `v : Fin n → E` is the sign, `1`, `-1` or `0`, of the value at `v` of the ray representative
+of `o`. It vanishes on linearly dependent frames and not on bases, it is odd in `o`, it determines
+`o` on any one basis, and against the orientation of a nonzero top-degree map `a` it is the sign
+of `a v`. An orientation of `E` and a transverse vector induce an orientation of a hyperplane.
 
-Upstream target: `Mathlib/LinearAlgebra/Orientation.lean`.
+## Main definitions
+
+* `Orientation.frameSign`: the sign of a frame against an orientation.
+
+## Main statements
+
+* `Orientation.frameSign_neg`: reversing the orientation reverses every frame sign.
+* `Orientation.eq_of_frameSign_eq`: an orientation is determined by its frame sign on one basis.
+* `Orientation.frameSign_rayOfNeZero`: against `rayOfNeZero ℝ a h`, the frame sign of `v` is the
+  sign of `a v`; `Module.Basis.frameSign_orientation` is the case of a basis orientation.
+* `Orientation.frameSign_ne_zero`, `Orientation.linearIndependent_of_frameSign_ne_zero`: a basis
+  has nonzero frame sign, and a frame of nonzero sign is linearly independent.
+* `Orientation.exists_frameSign_eq_frameSign_cons`: for `ℓ n = 1` and `L : E₁ → E` injective into
+  `ker ℓ` with `finrank E = finrank E₁ + 1`, the frames `(n, L ∘ w)` define an orientation of
+  `E₁`.
+* `AlternatingMap.apply_comp_eq_det_mul`: a top-degree scalar alternating map scales by `det L`.
+
+## Implementation notes
+
+The frame sign is read through the ray representative `Module.Ray.someVector o`, and no topology
+on `E` is used. The continuous companions are in
+`PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant`.
 -/
 
 @[expose] public section
@@ -110,7 +122,7 @@ theorem Orientation.eq_of_frameSign_eq [FiniteDimensional ℝ E] [Fact (finrank 
   · rw [h', Orientation.frameSign_neg] at h
     exact absurd (by linarith) (o₂.frameSign_ne_zero e)
 
-/-- **The frame sign of the orientation of a nonzero top-degree map** is the sign of its value:
+/-- The frame sign of the orientation of a nonzero top-degree map is the sign of its value:
 `rayOfNeZero ℝ a h` orients exactly the frames on which `a` is positive. -/
 theorem Orientation.frameSign_rayOfNeZero (a : E [⋀^Fin n]→ₗ[ℝ] ℝ) (h : a ≠ 0) (v : Fin n → E) :
     Orientation.frameSign (rayOfNeZero ℝ a h) v = (SignType.sign (a v) : ℝ) := by
@@ -141,7 +153,7 @@ section Hyperplane
 
 variable [FiniteDimensional ℝ E] {E₁ : Type*} [AddCommGroup E₁] [Module ℝ E₁] {k : ℕ}
 
-/-- **The frame sign of an outward-first frame**: for `L` injective into `ker ℓ` (dimensions `k`,
+/-- The frame sign of an outward-first frame: for `L` injective into `ker ℓ` (dimensions `k`,
 `k + 1`) and `ℓ n = 1`, the frame `(u, L ∘ w)` has `sign (ℓ u)` times the sign of `(n, L ∘ w)`. -/
 theorem Orientation.frameSign_cons_eq_sign_mul (hk : finrank ℝ E = k + 1)
     (hk₁ : finrank ℝ E₁ = k) (o : Orientation ℝ E (Fin (k + 1))) {ℓ : E →ₗ[ℝ] ℝ} {n : E}
@@ -164,7 +176,7 @@ theorem Orientation.frameSign_cons_eq_sign_mul (hk : finrank ℝ E = k + 1)
     at h1
   rw [Orientation.frameSign, Orientation.frameSign, h1, sign_mul, SignType.coe_mul]
 
-/-- **The orientation induced on a hyperplane by an outward-first normal**: for `L` injective into
+/-- The orientation induced on a hyperplane by an outward-first normal: for `L` injective into
 `ker ℓ` (dimensions `k`, `k + 1`) and `ℓ n = 1`, some orientation of `E₁` has frame sign
 `o.frameSign (n, L ∘ w)` on every frame `w`. -/
 theorem Orientation.exists_frameSign_eq_frameSign_cons (hk : finrank ℝ E = k + 1)

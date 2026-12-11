@@ -19,8 +19,6 @@ bases, its determinant is `b₁.det v * det (toMatrix₂ b₁ b₂ B) * b₂.det
 (`LinearMap.det_of_apply_eq`), and precomposing the families by linear maps `f`, `g` multiplies
 it by `det f * det g` (`LinearMap.det_of_apply_comp`). No symmetry, nondegeneracy or field is
 asked: any commutative ring with finite bases.
-
-Upstream target: `Mathlib/LinearAlgebra/Matrix/SesquilinearForm.lean`.
 -/
 
 @[expose] public section
@@ -33,7 +31,7 @@ namespace LinearMap
 variable {R M₁ M₂ ι κ α β : Type*} [CommRing R] [AddCommGroup M₁] [Module R M₁]
   [AddCommGroup M₂] [Module R M₂] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- **The Gram matrix of two families** under a bilinear map is `Pᵀ G Q`, with `G` the matrix of
+/-- The Gram matrix of two families under a bilinear map is `Pᵀ G Q`, with `G` the matrix of
 the map in two bases and `P`, `Q` the coordinates of the families in them. -/
 theorem of_apply_eq_transpose_toMatrix_mul_toMatrix₂_mul (B : M₁ →ₗ[R] M₂ →ₗ[R] R)
     (b₁ : Basis ι R M₁) (b₂ : Basis κ R M₂) (v : α → M₁) (w : β → M₂) :
@@ -47,7 +45,7 @@ theorem of_apply_eq_transpose_toMatrix_mul_toMatrix₂_mul (B : M₁ →ₗ[R] M
     Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **The Gram determinant of two families** is `det v * det G * det w`, the determinants of the
+/-- The Gram determinant of two families is `det v * det G * det w`, the determinants of the
 families taken in the bases in which `G` is the matrix of the bilinear map. -/
 theorem det_of_apply_eq (B : M₁ →ₗ[R] M₂ →ₗ[R] R) (b₁ : Basis ι R M₁) (b₂ : Basis ι R M₂)
     (v : ι → M₁) (w : ι → M₂) :
@@ -55,7 +53,7 @@ theorem det_of_apply_eq (B : M₁ →ₗ[R] M₂ →ₗ[R] R) (b₁ : Basis ι R
   rw [of_apply_eq_transpose_toMatrix_mul_toMatrix₂_mul B b₁ b₂, Matrix.det_mul, Matrix.det_mul,
     Matrix.det_transpose, ← Basis.det_apply, ← Basis.det_apply]
 
-/-- **The `det` law of the Gram determinant**: moving the two families by linear maps `f` and `g`
+/-- The `det` law of the Gram determinant: moving the two families by linear maps `f` and `g`
 multiplies it by `det f * det g`. The bases only witness finiteness. -/
 theorem det_of_apply_comp (B : M₁ →ₗ[R] M₂ →ₗ[R] R) (b₁ : Basis ι R M₁) (b₂ : Basis ι R M₂)
     (f : M₁ →ₗ[R] M₁) (g : M₂ →ₗ[R] M₂) (v : ι → M₁) (w : ι → M₂) :

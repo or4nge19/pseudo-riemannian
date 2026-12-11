@@ -12,16 +12,16 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # A map whose frame completes to a basis on a half-space
 
-`LinearMap.injective_and_range_eq_ker`: a linear map `D` out of a space with basis `b`, into a
-real space of one dimension more, such that `Fin.cons u (D ∘ b)` is linearly independent for every
-`u` in the open half-space `{l > 0}` of a nonzero form `l`, is injective with range `ker l`. The
-outward-first frame of a boundary parametrization is this shape: `u` ranges over outward vectors.
-Every hypothesis is forced: `l = 0` leaves `D` free; the independence on the whole half-space
-(not one `u`) is what places the range in `ker l`; one dimension more is what makes it all of
-`ker l`.
+Let `l` be a nonzero linear form on a finite-dimensional real space `E` of dimension `k + 1`, and
+`D` a linear map into `E` from a space with a basis `b` of size `k`. If `Fin.cons u (D ∘ b)` is
+linearly independent for every `u` in the open half-space `{l > 0}`, then `D` is injective with
+range `ker l` (`LinearMap.injective_and_range_eq_ker`). This is the shape of the outward-first
+frame of a boundary parametrization, with `u` ranging over the outward vectors.
 
-Upstream target: `Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean`, beside
-`LinearMap.injective_of_linearIndependent` and `linearIndependent_finCons`.
+## Implementation notes
+
+The independence is asked on the whole half-space, not for one `u`: that places the range of `D`
+in `ker l`, and the dimension count makes it all of `ker l`.
 -/
 
 @[expose] public section

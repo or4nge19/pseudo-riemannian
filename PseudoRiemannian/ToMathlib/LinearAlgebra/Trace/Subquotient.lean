@@ -11,9 +11,12 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 /-!
 # Traces on a subquotient
 
-Suppose `f(V) ⊆ P` and `f(L) = 0` for `L ⊆ P`. Cyclicity transports every positive trace
-moment to `P/L`. No complement or basis enters. Finite freeness of the three spaces is
-sufficient over a commutative ring.
+For linear maps `f : V → W` and `g : W → V` between finite free modules over a commutative ring,
+`g ∘ f` and `f ∘ g` have the same trace in every positive power
+(`LinearMap.trace_comp_pow_succ`). Hence if an endomorphism `f` of `V` maps `V` into a submodule
+`P` and kills a submodule `L` of `P`, every positive power of `f` has the trace of the induced
+endomorphism of `P ⧸ L` (`LinearMap.trace_pow_succ_eq_trace_subquotient`). No complement and no
+basis enters; `P` and `P ⧸ L` are asked to be finite free.
 -/
 
 public section

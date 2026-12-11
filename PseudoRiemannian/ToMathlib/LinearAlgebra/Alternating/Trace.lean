@@ -13,22 +13,28 @@ public import Mathlib.LinearAlgebra.Trace
 # The trace identity for top-degree alternating maps
 
 On a free module of rank at most `card ι`, an endomorphism `A` acts on an alternating map `f` of
-degree `ι` as a derivation by its trace: `Σ_i f (v with v_i replaced by A v_i) = tr A • f v`
-(`AlternatingMap.sum_map_update_eq_trace_smul`). With the slot moved to the front this is
-`alternatizeUncurryFin (f.curryLeft ∘ A) = tr A • f`, the linear part of `d ∘ i(X)` on a volume
-form: in a chart, `θ_X (φ vol) = (X φ + φ div X) vol`. Any commutative ring and target module;
-division-free.
+degree `ι` as a derivation by its trace: `∑ i, f (update v i (A (v i))) = trace A • f v`. With the
+slot moved to the front this is `alternatizeUncurryFin (f.curryLeft ∘ A) = trace A • f`, the
+linear part of `d ∘ i(X)` on a volume form: in a chart, `θ_X (φ vol) = (X φ + φ div X) vol`.
 
-The hypotheses past a basis are forced, by hand, with `ι = Fin 1` and `f` a coordinate: the rank
-bound on `K²` (`A` the projection on the second coordinate, `f (A e₀) = 0 ≠ tr A • f e₀ = 1`),
-freeness on `ℤ/2` over `ℤ` (`f = A = id`, trace `0`), finiteness on `ℕ →₀ K` (`A` the projection
-on the first coordinate, trace `0`). `StrongRankCondition` is the route through `finrank` (over
-the zero ring both sides vanish).
+## Main statements
 
-Upstream targets: `Mathlib/LinearAlgebra/Determinant.lean` beside
-`AlternatingMap.eq_smul_basis_det`, `Mathlib/LinearAlgebra/Alternating/Uncurry/Fin.lean` and
-`Mathlib/Analysis/Normed/Module/Alternating/Uncurry/Fin.lean` beside
-`alternatizeUncurryFin_curryLeft`.
+* `AlternatingMap.sum_map_update_eq_trace_smul_of_basis`: the trace identity when the degree is
+  indexed like a basis.
+* `AlternatingMap.sum_map_update_eq_trace_smul`: the trace identity on a free module of rank at
+  most `card ι`.
+* `AlternatingMap.alternatizeUncurryFin_curryLeft_comp_eq_trace_smul`,
+  `ContinuousAlternatingMap.alternatizeUncurryFin_curryLeft_comp_eq_trace_smul`: the front-slot
+  form, algebraic and continuous.
+* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_id_eq_trace_smul`: the same identity as
+  the slot-sum derivation `θ_A f`.
+
+## Implementation notes
+
+The scalars form any commutative ring, with `StrongRankCondition` where `finrank` enters; the
+target is any module, and no division enters. The rank bound is needed: on `K²` with
+`ι = Fin 1`, `f` the first coordinate and `A` the projection onto the second, the left side
+vanishes at the first basis vector while `trace A • f` takes the value `1` there.
 -/
 
 @[expose] public section
@@ -40,7 +46,7 @@ namespace AlternatingMap
 variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
   [Module R N] [Fintype ι] [DecidableEq ι]
 
-/-- **The trace identity on a basis**: for an alternating map `f` whose degree is indexed like
+/-- The trace identity on a basis: for an alternating map `f` whose degree is indexed like
 a basis `e`, `Σ_i f (v with v_i replaced by A v_i) = tr A • f v`. -/
 theorem sum_map_update_eq_trace_smul_of_basis (e : Basis ι R M) (f : M [⋀^ι]→ₗ[R] N)
     (A : M →ₗ[R] M) (v : ι → M) :
@@ -75,7 +81,7 @@ theorem sum_map_update_eq_trace_smul_of_basis (e : Basis ι R M) (f : M [⋀^ι]
     (fun b _ hb => by rw [f.map_update_smul, f.map_update_self _ hb.symm, smul_zero])
     (by simp), f.map_update_smul, update_eq_self, Matrix.diag_apply, LinearMap.toMatrix_apply]
 
-/-- **The trace identity for top-degree alternating maps**: on a free module of rank at most
+/-- The trace identity for top-degree alternating maps: on a free module of rank at most
 `card ι`, `Σ_i f (v with v_i replaced by A v_i) = tr A • f v`. -/
 theorem sum_map_update_eq_trace_smul [StrongRankCondition R] [Module.Free R M]
     [Module.Finite R M] (h : finrank R M ≤ Fintype.card ι) (f : M [⋀^ι]→ₗ[R] N)
@@ -88,14 +94,14 @@ theorem sum_map_update_eq_trace_smul [StrongRankCondition R] [Module.Free R M]
       (((Fintype.card_le_of_injective g hg).trans_eq (Fintype.card_fin _)).not_gt h).elim
     simp
 
-/-- **The front-slot form of the derivation**, in every rank:
+/-- The front-slot form of the derivation, in every rank:
 `alternatizeUncurryFin (f.curryLeft ∘ A) v = Σ_i f (v with v_i replaced by A v_i)`. -/
 theorem alternatizeUncurryFin_curryLeft_comp_apply {n : ℕ} (f : M [⋀^Fin (n + 1)]→ₗ[R] N)
     (A : M →ₗ[R] M) (v : Fin (n + 1) → M) :
     alternatizeUncurryFin (f.curryLeft ∘ₗ A) v = ∑ i, f (update v i (A (v i))) := by
   simp [alternatizeUncurryFin_apply, ← Fin.insertNth_removeNth, map_insertNth]
 
-/-- **The trace identity in front-slot form**: on a free module of rank at most `n + 1`,
+/-- The trace identity in front-slot form: on a free module of rank at most `n + 1`,
 `alternatizeUncurryFin (f.curryLeft ∘ A) = tr A • f`. -/
 theorem alternatizeUncurryFin_curryLeft_comp_eq_trace_smul [StrongRankCondition R]
     [Module.Free R M] [Module.Finite R M] {n : ℕ} (h : finrank R M ≤ n + 1)
@@ -112,7 +118,7 @@ namespace ContinuousAlternatingMap
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 E]
 
-/-- **The trace identity for continuous top-degree alternating maps**: on a space of dimension
+/-- The trace identity for continuous top-degree alternating maps: on a space of dimension
 at most `n + 1`, `alternatizeUncurryFin (f.curryLeft ∘L A) = tr A • f`. -/
 theorem alternatizeUncurryFin_curryLeft_comp_eq_trace_smul {n : ℕ} (h : finrank 𝕜 E ≤ n + 1)
     (f : E [⋀^Fin (n + 1)]→L[𝕜] F) (A : E →L[𝕜] E) :
@@ -122,7 +128,7 @@ theorem alternatizeUncurryFin_curryLeft_comp_eq_trace_smul {n : ℕ} (h : finran
       DFunLike.congr_fun
         (AlternatingMap.alternatizeUncurryFin_curryLeft_comp_eq_trace_smul h f.toAlternatingMap A) v
 
-/-- **The trace identity as the slot-sum derivation**: on a space of dimension at most `card ι`,
+/-- The trace identity as the slot-sum derivation: on a space of dimension at most `card ι`,
 `θ_A f = Σ_i f (· with slot i through A)` is `tr A • f`; this is the zeroth-order part of the chart
 formula for a Lie derivative in top degree. -/
 theorem fderivCompContinuousLinearMap_id_eq_trace_smul {ι : Type*} [Fintype ι] [DecidableEq ι]

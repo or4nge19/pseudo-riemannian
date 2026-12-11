@@ -12,8 +12,16 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 /-!
 # The trace inequality for a self-adjoint endomorphism of a positive real form
 
-The metric and endomorphism are algebraic. An orthonormal eigenbasis is used only in the
-proof. The equality criterion includes dimension zero under the field division convention.
+Let `g` be a symmetric positive definite bilinear form on a real vector space `V` of finite
+dimension `n`, and `A` an endomorphism of `V` self-adjoint for `g`. Then
+`(trace A)² / n ≤ trace (A²)`, with equality exactly when `A = (trace A / n) • 1`
+(`LinearMap.BilinForm.trace_sq_div_le_trace_pow_two`).
+
+## Implementation notes
+
+The form and the endomorphism are algebraic data; the inner product defined by `g` and an
+orthonormal eigenbasis of `A` enter only the proof. In dimension zero both sides vanish, since
+`x / 0 = 0`, and the equality criterion still holds.
 -/
 
 public section

@@ -10,20 +10,20 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 /-!
 # Independent linear forms are jointly onto
 
-Finitely many linear forms are linearly independent exactly when they are jointly onto:
-`LinearMap.range_pi_eq_top_iff_linearIndependent` (the map `x ↦ (f i x)_i` is surjective, the
-linear-map reading of Mathlib's `span_flip_eq_top_iff_linearIndependent`) and its pointwise form
-`LinearIndependent.exists_forall_mem_apply_eq` (some vector takes any prescribed values on them).
-Mathlib has no statement of either in this form (octo, mathlib, k = 10: "finitely many linearly
-independent linear functionals are jointly surjective there is a vector with prescribed values"
-returns `LinearMap.splittingOfFunOnFintypeSurjective`, `SeparatingDual.dualMap_surjective_iff`,
-`Module.exists_dual_forall_apply_eq_one`, `span_flip_eq_top_iff_linearIndependent`; a pin grep of
-`Mathlib/LinearAlgebra/Dual` for `LinearIndependent` beside `∃` finds only
-`Module.exists_dual_forall_apply_eq_one`).
+Finitely many linear forms `f i` are linearly independent exactly when the map `x ↦ (f i x)ᵢ` is
+surjective, that is when some vector takes any prescribed values on them. This is the linear-map
+reading of Mathlib's `span_flip_eq_top_iff_linearIndependent`. Separately, an injective map of
+a `k`-dimensional space into the kernel of a nonzero form on a `(k + 1)`-dimensional space is onto
+the kernel.
 
-`LinearMap.exists_apply_eq_of_injective`: an injective map of a `k`-dimensional space into the
-kernel of a nonzero form on a `(k + 1)`-dimensional space is onto the kernel (a hyperplane is
-parametrized by any injective map of the right dimension into it).
+## Main statements
+
+* `LinearMap.range_pi_eq_top_iff_linearIndependent`: finitely many linear forms are linearly
+  independent iff `LinearMap.pi f` is surjective.
+* `LinearIndependent.exists_forall_mem_apply_eq`: some vector takes prescribed values on finitely
+  many of a family of linearly independent forms.
+* `LinearMap.exists_apply_eq_of_injective`: an injective map of the right dimension into a
+  hyperplane is onto it.
 -/
 
 @[expose] public section
@@ -38,7 +38,7 @@ theorem LinearMap.range_pi_eq_top_iff_linearIndependent {ι K M : Type*} [Finite
       (LinearMap.ker_eq_bot.2 DFunLike.coe_injective)]
   exact span_flip_eq_top_iff_linearIndependent (f := fun i ↦ ⇑(f i))
 
-/-- **An injective map into a hyperplane of the right dimension is onto it**: for a nonzero form
+/-- An injective map into a hyperplane of the right dimension is onto it: for a nonzero form
 `ℓ` on a space of dimension `k + 1`, an injective `L` from a space of dimension `k` with
 `ℓ ∘ L = 0` reaches every vector of `ker ℓ`. -/
 theorem LinearMap.exists_apply_eq_of_injective {K M M₁ : Type*} [Field K] [AddCommGroup M]
@@ -55,7 +55,7 @@ theorem LinearMap.exists_apply_eq_of_injective {K M M₁ : Type*} [Field K] [Add
     ((LinearMap.finrank_range_of_inj hL).trans (by omega)) ▸ hv
   exact ⟨w, hw⟩
 
-/-- **Independent linear forms are jointly onto**: for finitely many indices, some vector takes
+/-- Independent linear forms are jointly onto: for finitely many indices, some vector takes
 any prescribed values on linearly independent forms. -/
 theorem LinearIndependent.exists_forall_mem_apply_eq {K V ι : Type*} [Field K] [AddCommGroup V]
     [Module K V] {μ : ι → Module.Dual K V} (hμ : LinearIndependent K μ) (A : Finset ι)

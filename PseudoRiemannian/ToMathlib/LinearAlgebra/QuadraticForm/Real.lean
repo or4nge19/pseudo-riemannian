@@ -19,10 +19,15 @@ half of Sylvester's law of inertia, beside the existence half
 `±1` and the same number of negative weights, which agree after reindexing
 (`QuadraticForm.isometryEquivWeightedSumSquaresComp`).
 
+## Main definitions
+
+* `QuadraticForm.isometryEquivWeightedSumSquaresComp`: the isometry
+  `∑ w(σ i) xᵢ² ≅ ∑ w_k y_k²` reindexing a weighted sum of squares along `σ`.
+
 ## Main statements
 
-* `QuadraticForm.isometryEquivWeightedSumSquaresComp`: `∑ w(σ i) xᵢ² ≅ ∑ w_k y_k²`.
-* `QuadraticForm.equivalent_of_finrank_eq_of_sigNeg_eq`: **Sylvester's classification**.
+* `QuadraticForm.equivalent_of_finrank_eq_of_sigNeg_eq`: Sylvester's classification of
+  nondegenerate real quadratic forms by dimension and negative index.
 -/
 
 open Module QuadraticMap
@@ -31,7 +36,7 @@ namespace QuadraticForm
 
 public section
 
-/-- **Reindexing a weighted sum of squares** along `σ : ι ≃ κ`: `∑ w(σ i) xᵢ²` is isometric to
+/-- Reindexing a weighted sum of squares along `σ : ι ≃ κ`: `∑ w(σ i) xᵢ²` is isometric to
 `∑ w_k y_k²` by `x ↦ x ∘ σ⁻¹`. -/
 noncomputable def isometryEquivWeightedSumSquaresComp {ι κ R : Type*} [Fintype ι] [Fintype κ]
     [CommSemiring R] (w : κ → R) (σ : ι ≃ κ) :

@@ -10,10 +10,10 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 /-!
 # Frame signs of nondegenerate frames square to one
 
-`Orientation.frameSign_mul_self_of_ne_zero`: a frame sign that does not vanish squares to `1`;
-`Orientation.frameSign_mul_frameSign_basis`: so does the frame sign of a basis, against every
-orientation. Upstream target: `Mathlib/LinearAlgebra/Orientation.lean`, with
-`Orientation.frameSign` (`Noether/FromMathlib/LinearAlgebra/Orientation.lean`).
+The frame sign `Orientation.frameSign` takes values in `{-1, 0, 1}`, so a frame sign that does
+not vanish squares to `1` (`Orientation.frameSign_mul_self_of_ne_zero`). In particular the frame
+sign of a basis squares to `1` against every orientation
+(`Orientation.frameSign_mul_frameSign_basis`).
 -/
 
 @[expose] public section

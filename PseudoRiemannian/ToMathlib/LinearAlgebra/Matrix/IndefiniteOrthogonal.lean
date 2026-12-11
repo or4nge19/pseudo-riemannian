@@ -64,7 +64,7 @@ namespace Matrix
 
 variable (p q R : Type*) [DecidableEq p] [DecidableEq q] [Fintype p] [Fintype q] [CommRing R]
 
-/-- The **indefinite orthogonal group** `O(p, q)` over `R`: the matrices `A` with `Aᵀ η A = η`,
+/-- The indefinite orthogonal group `O(p, q)` over `R`: the matrices `A` with `Aᵀ η A = η`,
 `η = indefiniteDiagonal p q R`, i.e. the isometries of the form of signature `(p, q)`. Its group
 structure inverts `A` by `η Aᵀ η`. -/
 def indefiniteOrthogonalGroup : Submonoid (Matrix (p ⊕ q) (p ⊕ q) R) where
@@ -215,7 +215,7 @@ theorem dotProduct_indefiniteDiagonal_mulVec_smul (A : indefiniteOrthogonalGroup
 end IndefiniteOrthogonalGroup
 
 variable (p q R) in
-/-- The **special indefinite orthogonal group** `SO(p, q)`: the elements of `O(p, q)` of
+/-- The special indefinite orthogonal group `SO(p, q)`: the elements of `O(p, q)` of
 determinant `1`. -/
 def specialIndefiniteOrthogonalGroup : Subgroup (indefiniteOrthogonalGroup p q R) :=
   (detMonoidHom.comp (indefiniteOrthogonalGroup p q R).subtype).ker
@@ -228,7 +228,7 @@ section BilinForm
 
 variable {V : Type*} [AddCommGroup V] [Module R V] (b : Module.Basis (p ⊕ q) R V)
 
-/-- **`O(p, q)` without coordinates**: if a bilinear form `B` has Gram matrix `η` in the basis
+/-- `O(p, q)` without coordinates: if a bilinear form `B` has Gram matrix `η` in the basis
 `b`, a linear map preserves `B` iff its matrix in `b` lies in `O(p, q)`, since
 `toMatrix₂ b b (B.compl₁₂ f f) = (toMatrix b b f)ᵀ η (toMatrix b b f)`. -/
 theorem _root_.LinearMap.toMatrix_mem_indefiniteOrthogonalGroup_iff
@@ -240,7 +240,7 @@ theorem _root_.LinearMap.toMatrix_mem_indefiniteOrthogonalGroup_iff
     (LinearMap.toMatrix₂ b b).injective.eq_iff]
   exact ⟨fun h x y => LinearMap.congr_fun₂ h x y, fun h => LinearMap.ext₂ h⟩
 
-/-- **`so' p q` without coordinates**: if a bilinear form `B` has Gram matrix `η` in the basis
+/-- `so' p q` without coordinates: if a bilinear form `B` has Gram matrix `η` in the basis
 `b`, a linear map is skew-adjoint for `B` iff its matrix in `b` lies in `so' p q`. -/
 theorem _root_.LinearMap.toMatrix_mem_so'_iff
     {B : V →ₗ[R] V →ₗ[R] R} (hB : LinearMap.toMatrix₂ b b B = indefiniteDiagonal p q R)
@@ -261,7 +261,7 @@ variable {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℚ 𝔸] [Complete
   {X : Matrix (p ⊕ q) (p ⊕ q) 𝔸}
 
 open NormedSpace in
-/-- **The exponential maps `so' p q` into `O(p, q)`**: `Xᵀ = η (-X) η⁻¹` for `X ∈ so' p q`, so
+/-- The exponential maps `so' p q` into `O(p, q)`: `Xᵀ = η (-X) η⁻¹` for `X ∈ so' p q`, so
 `(exp X)ᵀ η exp X = η exp (-X) exp X = η`. -/
 theorem exp_mem_indefiniteOrthogonalGroup (hX : X ∈ so' p q 𝔸) :
     exp X ∈ indefiniteOrthogonalGroup p q 𝔸 := by
@@ -327,7 +327,7 @@ theorem connectedComponentOfOne_le_specialIndefiniteOrthogonalGroup :
   exact fun A hA => hclopen.connectedComponent_subset (by simp) hA
 
 open NormedSpace in
-/-- **The exponential maps `so' p q` into the identity component** `SO₀(p, q)`: `t ↦ exp (t • X)`
+/-- The exponential maps `so' p q` into the identity component `SO₀(p, q)`: `t ↦ exp (t • X)`
 is a continuous path in `O(p, q)` from `1` to `exp X`. -/
 theorem exp_mem_connectedComponentOfOne {X : Matrix (p ⊕ q) (p ⊕ q) ℝ} (hX : X ∈ so' p q ℝ) :
     (⟨exp X, exp_mem_indefiniteOrthogonalGroup hX⟩ : indefiniteOrthogonalGroup p q ℝ) ∈
