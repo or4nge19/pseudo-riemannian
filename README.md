@@ -6,17 +6,30 @@ is locally constant. We construct the Levi-Civita connection and identify its af
 parametrized geodesics with the Euler–Lagrange curves of *L(v) = g(v, v)/2*, whose fibre Hessian
 is *g*. We derive the Gauss–Codazzi equations and the contracted Bianchi identity.
 
-Let *g* be a C² metric with integrable scalar curvature on a smooth Hausdorff manifold *M*
-without boundary, of positive finite dimension. For a compactly supported symmetric C²
-covariant two-tensor *h*, put *gₛ = g + sh* for *s* near zero. The total scalar curvature
-*S(s)* = ∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub> has first variation
+Let *g* be a C² metric on a smooth Hausdorff manifold *M* without boundary, of positive finite
+dimension, and let Λ be a constant. For a compactly supported symmetric C² covariant two-tensor
+*h*, put *gₛ = g + sh* for *s* near zero. The relative Einstein–Hilbert action
+*S(s)* = ∫<sub>*M*</sub> [(*R*<sub>*gₛ*</sub> − 2Λ) dμ<sub>*gₛ*</sub> − (*R*<sub>*g*</sub> − 2Λ)
+dμ<sub>*g*</sub>] has first variation
 
-> *S*′(0) = −∫<sub>*M*</sub> ⟨Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g*, *h*⟩<sub>*g*</sub> dμ<sub>*g*</sub>.
+> *S*′(0) = −∫<sub>*M*</sub> ⟨Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g*, *h*⟩<sub>*g*</sub> dμ<sub>*g*</sub>.
 
-The formula holds on nonorientable manifolds. Applications include the Friedmann constraint for
-closed Robertson–Walker data and the vacuum Einstein equations for four-dimensional de Sitter
-space and the Kottler metric in static coordinates. On surfaces without boundary, the
-Jackiw–Teitelboim field equations are equivalent to stationarity of the bulk action under
+No integrability of *R*<sub>*g*</sub> is assumed; when *R*<sub>*g*</sub> dμ<sub>*g*</sub> is
+integrable, the same formula with Λ = 0 is the first variation of the total scalar curvature
+∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub>. The formula holds on nonorientable manifolds.
+Let a matter action *S*<sub>m</sub> have first variation ½ ∫<sub>*M*</sub> ⟨*T*, *h*⟩<sub>*g*</sub>
+dμ<sub>*g*</sub> along *gₛ*, for a continuous symmetric *T*. Then *S* + 2κ*S*<sub>m</sub> is
+stationary under every such variation if and only if *g* solves Einstein's equation
+Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ.
+A C¹ scalar field φ with potential *V*, *V*(φ) continuous, is such a matter model: its relative action
+−∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
+dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
+adds the Klein–Gordon equation □φ = *V*′(φ), which Einstein's equation implies only where
+dφ ≠ 0.
+Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
+Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
+with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the
+Jackiw–Teitelboim field equations are equivalent to stationarity of the relative bulk action under
 compactly supported variations.
 
 ## Build

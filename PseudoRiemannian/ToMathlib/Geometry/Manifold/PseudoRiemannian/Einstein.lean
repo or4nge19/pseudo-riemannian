@@ -72,6 +72,8 @@ equation with `Λ = 0` and `Λ = (n - 1)(n - 2)K / 2`.
 * `CovariantDerivative.satisfiesEinstein_zero_iff`, `isEinsteinVacuum_iff`,
   `isEinsteinVacuum_iff_satisfiesEinstein_zero`: vacuum is `T = 0`, at every coupling;
   `satisfiesEinstein_zero_coupling_iff`: at `κ = 0` the equation is vacuum for every `T`.
+* `CovariantDerivative.satisfiesEinstein_smul_innerSL_iff`: a source `c g` shifts `Λ` to
+  `Λ - κ c`.
 * `CovariantDerivative.einsteinTensor_congr`, `satisfiesEinstein_congr`: `G` and the equation
   depend on the connection only through its curvature tensor.
 * `CovariantDerivative.einsteinTensor_eq_smul_of_ricci_eq_smul`, `IsEinstein.einsteinTensor_eq`,
@@ -214,6 +216,18 @@ theorem satisfiesEinstein_zero_coupling_iff {Λ : ℝ}
       ext a b
       simp
     rw [h0]).trans isEinsteinVacuum_iff.symm
+
+/-- **A source proportional to the metric shifts `Λ`**: `G + Λ g = κ (c g)` is the vacuum equation
+`G + (Λ - κ c) g = 0`. With `c = -ρ` this is vacuum energy of density `ρ`. -/
+theorem satisfiesEinstein_smul_innerSL_iff {Λ κ c : ℝ} :
+    cov.SatisfiesEinstein Λ κ (fun x ↦ (c • PseudoInnerProductSpace.innerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) ↔
+      cov.IsEinsteinVacuum (Λ - κ * c) := by
+  rw [isEinsteinVacuum_iff]
+  refine forall_congr' fun x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> ext a b <;>
+    have h' := congrArg (fun L ↦ L a b) h <;>
+    simp only [add_apply, smul_apply, smul_eq_mul, zero_apply] at h' ⊢ <;>
+    linear_combination h'
 
 /-- The Einstein tensor depends on the connection only through its curvature tensor. -/
 theorem einsteinTensor_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}

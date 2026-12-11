@@ -84,6 +84,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
@@ -104,6 +105,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Dive
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinHilbert
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FinrankOne
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FirstIntegrals

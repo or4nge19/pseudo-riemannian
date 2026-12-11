@@ -15,10 +15,12 @@ Let `g` be a `C³` pseudo-Riemannian metric of any signature on a smooth boundar
 of dimension `k + 1`, `∇` a Levi-Civita connection, `Λ` a constant, `φ` a `C²` function (the
 weight, with no support condition) and `dvol` noether's volume density. Along `gₛ = g + s h` and
 `φₛ = φ + s ψ`, with `h` a symmetric `C³` field of bilinear forms and `ψ` a continuous function,
-both vanishing off a compact set, this file proves
-`d/ds ∫ φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ} = ∫ ψ (scal - 2Λ) dvol_g
+both vanishing off a compact set, this file proves for the relative action
+`d/ds ∫ (φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ} - φ (scal_g - 2Λ) dvol_g) = ∫ ψ (scal - 2Λ) dvol_g
   - ∫ ⟨h, φ G + (Δ φ + Λ φ) g - Hess φ⟩_g dvol_g` at `s = 0`,
-`G` the Einstein tensor, when `φ (scal - 2Λ) dvol_g` is integrable. For `φ = 1`, `ψ = 0`,
+`G` the Einstein tensor, with no condition on `φ` or `g` at infinity; the same formula is the
+variation of `∫ φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ}` when `φ (scal - 2Λ) dvol_g` is integrable. For
+`φ = 1`, `ψ = 0`,
 `Λ = 0` it is Hilbert's variation (`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`);
 in dimension two `G = 0` and the operator is the dilaton operator of Jackiw–Teitelboim gravity.
 
@@ -29,10 +31,12 @@ in dimension two `G = 0` and the operator is the dilaton operator of Jackiw–Te
   `Φ + s Ψ` with `Φ`, `Ψ` continuous, has increments `O(|s|)` uniformly near `(0, z₀)`.
 * `PseudoRiemannian.chartDensity_volumeDensity_eq_formInChart`: the chart density of the volume
   density of any field of forms is `√|det g_c|` (`g_c = formInChart`).
-* `PseudoRiemannian.hasDerivAt_densityIntegral_mul_volumeDensity_add_smul`: **the first variation
-  of the weighted volume**, `d/ds ∫ f dvol_{g + s h} = ∫ ½ f tr_g h dvol_g` at `s = 0`, for a `C¹`
-  metric, a continuous weight `f` with `f dvol_g` integrable and a `C¹` field `h` vanishing off a
-  compact set (the cosmological term of the action, and the variation of the volume).
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`: **the first
+  variation of the relative weighted volume**, `d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h
+  dvol_g` at `s = 0`, for a `C¹` metric, a continuous weight `f` and a `C¹` field `h` vanishing off
+  a compact set (the cosmological term of the action, and the variation of the volume);
+  `hasDerivAt_densityIntegral_mul_volumeDensity_add_smul` for `∫ f dvol_{g + s h}` when `f dvol_g`
+  is integrable.
 * `PseudoRiemannian.contDiffAt_trace_inverse_comp_family`: in coordinates `tr (G⁻¹ A)` and
   `tr (G⁻¹ A G⁻¹ A)` (the readouts of `tr_g h` and `|h|²_g`) are `C^m` in families, `G` invertible.
 * `PseudoRiemannian.contDiffAt_chartDensity_mul_volumeDensity_family`: the chart readout
@@ -44,10 +48,12 @@ in dimension two `G = 0` and the operator is the dilaton operator of Jackiw–Te
   readouts `(s, z) ↦ chartDensity (ρ s) x₀ z` are `C¹`: the integrand may vary with `s` in any
   smooth way, e.g. `f_s = Ψ(g + s h, k)` read with the inverse of `g + s h`.
 * `IsLeviCivitaConnection.continuous_scalarCurvature`: the scalar curvature of a `C³` metric is
-  continuous.
-* `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity` (namespace
-  `IsLeviCivitaConnection`): **the first variation of the weighted Einstein–Hilbert action**;
-  `…_of_two` and `continuous_scalarCurvature_of_two` at the textbook `C²` regularity.
+  continuous (`continuous_scalarCurvature_of_two` for `C²`, `EinsteinHilbert.lean`).
+* `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`
+  (namespace `IsLeviCivitaConnection`): **the first variation of the relative weighted
+  Einstein–Hilbert action** at the textbook `C²` regularity;
+  `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity` (`C³`) and
+  `…_of_two` (`C²`) for the action itself when it is integrable.
 
 **Route.** As for Hilbert's variation (`EinsteinHilbert.lean`): in the chart at a point the
 integrand reads `(Φ + s Ψ)(z) · (scal(G + s H)(z) - 2Λ) √|det (G + s H)(z)|`, whose increments
@@ -61,16 +67,18 @@ Green's formula for the linearized scalar curvature
 (`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) moves the
 two derivatives onto `φ`: `∫ φ (div div h - Δ tr_g h) = ∫ ⟨h, Hess φ - (Δ φ) g⟩`.
 
-**Hypotheses** of the volume variation.
+**Hypotheses** of the relative volume variation.
 * `I.Boundaryless`: ROUTE (open chart targets).
 * `IsManifold I 2 M`, the metric and `h` of class `C¹`: ROUTE (the chart volume
   `√|det (G + s H)|` is then `C¹` in `(s, z)`).
-* `h` vanishing off a compact set: FORCED (flat `ℝ`, `f = (1 + x²)⁻¹`, `h = x² dx²`: for `s ≠ 0`
-  the integrand `f √|1 + s x²|` decays like `√|s| / |x|`, so the integral is the junk `0`, while it
-  is `π` at `s = 0`).
+* `h` vanishing off a compact set: FORCED (flat `ℝ`, `f = (1 + |x|³)⁻¹`, `h = x² dx²`: the relative
+  volume `∫ f (√(1 + s x²) - 1) dx` is at least `(s / 6) log (1 / s)` for small `s > 0`, so it is
+  not differentiable at `0`, while `∫ ½ f tr_g h dvol_g` is the junk `0`).
 * `f` continuous: ROUTE (the chart readout).
-* `f dvol_g` integrable: FORCED (flat `ℝ`, `f = 1`, `h` a bump times `dx²`: every
-  `∫ f dvol_{g + s h}` is the junk `0`, while `∫ ½ f tr_g h dvol_g = ½ ∫ h(∂ₓ, ∂ₓ) dx ≠ 0`).
+* No integrability of `f dvol_g` is asked. For `∫ f dvol_{g + s h}` itself
+  (`hasDerivAt_densityIntegral_mul_volumeDensity_add_smul`) it is FORCED (flat `ℝ`, `f = 1`, `h` a
+  bump times `dx²`: every `∫ f dvol_{g + s h}` is the junk `0`, while
+  `∫ ½ f tr_g h dvol_g = ½ ∫ h(∂ₓ, ∂ₓ) dx ≠ 0`).
 
 **Hypotheses** of the `C¹`-readout derivative.
 * The `|det|` law: ROUTE (as for noether's derivative theorem).
@@ -89,20 +97,23 @@ two derivatives onto `φ`: `∫ φ (div div h - Δ tr_g h) = ∫ ⟨h, Hess φ -
 identity holds on the chart target, a neighbourhood of `φ x₀`); `G (p₀, φ x₀)` invertible:
 FORCED (`g p = p dx²` on `ℝ`, `f = 1`, `p₀ = 0`: the readout `√|p|` is not `C¹`).
 
-**Hypotheses** of the integral theorem.
-* `I.Boundaryless`, `IsManifold I ∞ M`, the metric and `h` of class `C²` (`…_of_two`; `C³` in the
-  corollary of the same name without suffix), `h` vanishing off a compact set, the family `gₛ`,
-  `∇ˢ`: as for Hilbert's variation, with the verdicts there
-  (boundary flux on a half-space; flux at infinity on flat `ℝ³`).
-* `ψ` vanishing off the compact set: FORCED (flat `ℝ²`, `Λ = 1`, `φ` a bump, `ψ = 1`: the action
-  is `-2 ∫ φ dvol ≠ 0` at `s = 0` and the junk `0` for `s ≠ 0`, so it is not differentiable).
+**Hypotheses** of the relative integral theorem.
+* `I.Boundaryless`, `IsManifold I 3 M` (`IsManifold I ∞ M` in the `C³` corollary), the metric and
+  `h` of class `C²` (`…_of_two`; `C³` in the corollary of the same name without suffix), `h`
+  vanishing off a compact set, the family `gₛ`, `∇ˢ`: as for Hilbert's variation, with the verdicts
+  there (boundary flux on a half-space; flux at infinity on flat `ℝ³`).
+* `ψ` vanishing off the compact set: FORCED (flat `ℝ²`, `Λ = 1`, `φ = 1`, `ψ = 1`, `h = χ g` for a
+  bump `χ ≥ 0`, `χ ≠ 0`: off the support of `χ` the relative integrand is `-2 s dvol`, so every
+  relative action with `s ≠ 0` is the junk `0`, while the formula gives `-2 ∫ χ dvol ≠ 0`).
   `ψ` continuous: ROUTE (the chart readout; for a non-measurable `ψ` the same jump occurs).
 * `φ` of class `C²`: ROUTE (Green's formula needs `grad φ` of class `C¹` and the classical
   Hessian); the weight carries no support condition.
-* `φ (scal - 2Λ) dvol_g` integrable: FORCED (hyperbolic plane, `φ = 1`, `Λ = 1`:
-  `φ (scal - 2Λ) = -4` is not integrable, nor is any compactly supported perturbation of it, so
-  every action is the junk `0`, while `∫ ψ (scal - 2Λ) dvol = -4 ∫ ψ dvol ≠ 0` for a bump `ψ ≥ 0`,
-  `h = 0`).
+* No integrability of `φ (scal - 2Λ) dvol_g` is asked. For the action itself
+  (`hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) it is
+  FORCED (hyperbolic plane, `φ = 1`, `Λ = 1`: `φ (scal - 2Λ) = -4` is not integrable, nor is any
+  compactly supported perturbation of it, so every action is the junk `0`, while
+  `∫ ψ (scal - 2Λ) dvol = -4 ∫ ψ dvol ≠ 0` for a bump `ψ ≥ 0`, `h = 0`); there the relative
+  action is `-4 s ∫ ψ dvol`, as the relative formula says.
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -280,24 +291,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The first variation of the weighted volume**, in every signature and with no orientation:
-for a `C¹` metric `g` on a boundaryless manifold, a continuous weight `f` with `f dvol_g`
-integrable and a `C¹` field of forms `h` vanishing off a compact set,
-`d/ds ∫ f dvol_{g + s h} = ∫ ½ f tr_g h dvol_g` at `s = 0`. In the chart at a point the integrand
-is `f(z) √|det (G + s H)(z)|`, jointly `C¹` in the second factor, so its increments are
-`O(|s|) √|det G|`; compactness gives the dominating density, and the pointwise derivative is
-Jacobi's formula (`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`). No symmetry of `h` is
-used. -/
-theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
+/-- **The first variation of the relative weighted volume**, in every signature, with no
+orientation and no integrability of `f dvol_g`: for a `C¹` metric `g` on a boundaryless manifold,
+a continuous weight `f` and a `C¹` field of forms `h` vanishing off a compact set,
+`d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h dvol_g` at `s = 0`. In the chart at a point
+the integrand is `f(z) √|det (G + s H)(z)|`, jointly `C¹` in the second factor, so its increments
+are `O(|s|) √|det G|` and vanish off the compact set; compactness gives the dominating density,
+and the pointwise derivative is Jacobi's formula
+(`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`). No symmetry of `h` is used. -/
+theorem hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 1 (TB% h))
-    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) {f : M → ℝ} (hf : Continuous f)
-    (hint : Manifold.DensityIntegrable I (fun x b ↦ f x *
-      Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
-        x b)) :
+    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) {f : M → ℝ} (hf : Continuous f) :
     HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦ f x *
         Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
-          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b))
+          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b - f x *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+          x b))
       (Manifold.densityIntegral I (fun x b ↦ 2⁻¹ * f x * metricTrace (h x) *
         Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
           x b)) 0 := by
@@ -325,7 +335,6 @@ theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
     simp
   have hρ0 : ρ 0 = fun x b ↦ f x * vol x b := by
     rw [hρg, hg0]
-  have hρ0i : Manifold.DensityIntegrable I (ρ 0) := hρ0 ▸ hint
   -- The chart readouts.
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
   have hG (x₀ : M) : ContDiffOn ℝ 1 (formInChart x₀ g₀) (extChartAt I x₀).target :=
@@ -369,20 +378,13 @@ theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
       (extChartAt I x x) := by
     rw [hρg]
     exact Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I hf.continuousAt (hsec s x)
-  have hdlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, (ρ s - ρ 0) x (⇑L ∘ b) =
-      |L.det| • (ρ s - ρ 0) x b := fun x L b ↦ by
-    change ρ s x (⇑L ∘ b) - ρ 0 x (⇑L ∘ b) = |L.det| • (ρ s x b - ρ 0 x b)
+  have hdlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) - ρ 0 x (⇑L ∘ b) =
+      |L.det| • (ρ s x b - ρ 0 x b) := fun x L b ↦ by
     rw [hρlaw, hρlaw, smul_sub]
-  have hdint (s : ℝ) : Manifold.DensityIntegrable I (ρ s - ρ 0) :=
-    Manifold.densityIntegrable_of_continuousWithinAt I (hdlaw s) hK
-      (fun x hx ↦ funext fun b ↦ by
-        change ρ s x b - ρ 0 x b = 0
-        rw [hoff s x hx b, sub_self]) fun x _ ↦ (hc s x).sub (hc 0 x)
-  have hi : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (ρ s) := by
-    refine Eventually.of_forall fun s ↦ ?_
-    have h1 := (Manifold.densityIntegrable_add_and_densityIntegral_add I (hρlaw 0) (hdlaw s) hρ0i
-      (hdint s)).1
-    rwa [add_sub_cancel] at h1
+  have hi : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (fun x b ↦ ρ s x b - ρ 0 x b) :=
+    Eventually.of_forall fun s ↦ Manifold.densityIntegrable_of_continuousWithinAt I (hdlaw s) hK
+      (fun x hx ↦ funext fun b ↦ by rw [hoff s x hx b, sub_self]; rfl)
+      fun x _ ↦ (hc s x).sub (hc 0 x)
   -- The increments are `O(|s|)` near each point of the compact set, uniformly.
   have hΦc (x₀ : M) : ContinuousAt (fun z ↦ f ((extChartAt I x₀).symm z)) (extChartAt I x₀ x₀) :=
     hf.continuousAt.comp (continuousAt_extChartAt_symm x₀)
@@ -430,12 +432,12 @@ theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
       fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
-  have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b,
-      ‖ρ s x b - ρ 0 x b‖ ≤ (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
+  have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b, ‖ρ s x b - ρ 0 x b - (ρ 0 x b - ρ 0 x b)‖ ≤
+      (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
     filter_upwards [(t.eventually_all).2 fun x₀ hx₀ ↦ hCV x₀ (htK x₀ hx₀)] with s hs x b
     have hv : 0 ≤ vol x b := Manifold.volumeDensity_nonneg I g₀ x b
     have hC0 : 0 ≤ ∑ x₀ ∈ t, |C x₀| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-    rw [sub_zero]
+    rw [sub_self, sub_zero, sub_zero]
     by_cases hx : x ∈ K
     · obtain ⟨x₀, hx₀t, hxV⟩ := mem_iUnion₂.1 (hcover hx)
       have hρ₀x : ‖ρ₀ x b‖ = vol x b := by
@@ -474,8 +476,57 @@ theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
     rw [funext hb, Manifold.apply_eq_abs_det_smul_apply_finBasis I hρ'law x b]
     simp only [smul_eq_mul]
     exact hde.const_mul _
-  exact (Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρlaw hρ'law hi hρ₀ hdom
-    (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b).2
+  have hD := (Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
+    (ρ := fun s x b ↦ ρ s x b - ρ 0 x b) hdlaw hρ'law hi hρ₀ hdom (N := ∅) (fun _ ↦ by simp)
+    fun x _ b ↦ (hderiv x b).sub_const _).2
+  rw [hρ0] at hD
+  exact hD
+
+/-- **The first variation of the weighted volume**, in every signature and with no orientation:
+for a `C¹` metric `g` on a boundaryless manifold, a continuous weight `f` with `f dvol_g`
+integrable and a `C¹` field of forms `h` vanishing off a compact set,
+`d/ds ∫ f dvol_{g + s h} = ∫ ½ f tr_g h dvol_g` at `s = 0`: the relative variation
+(`hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`) plus the constant `∫ f dvol_g`, the
+increments being integrable (`Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`).
+No symmetry of `h` is used. -/
+theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 1 (TB% h))
+    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) {f : M → ℝ} (hf : Continuous f)
+    (hint : Manifold.DensityIntegrable I (fun x b ↦ f x *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        x b)) :
+    HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦ f x *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b))
+      (Manifold.densityIntegral I (fun x b ↦ 2⁻¹ * f x * metricTrace (h x) *
+        Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+          x b)) 0 := by
+  refine ((hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul hh hK hhK hf).add_const
+    (Manifold.densityIntegral I (fun x b ↦ f x * Manifold.volumeDensity (n := k + 1) I
+      (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))).congr_of_eventuallyEq
+    (Eventually.of_forall fun s ↦ ?_)
+  dsimp only
+  have hi := Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity (k := k) (f := f)
+    (f' := f) (g := fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+    (g' := fun y ↦ (flatEquiv (TangentSpace I y) :
+      TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) hK
+    (fun _ _ ↦ rfl) (fun x hx ↦ by
+      ext a b
+      simp only [hhK x hx, add_apply, smul_apply, zero_apply, smul_zero, add_zero,
+        coe_flatEquiv_apply]
+      exact (real_innerSL_apply a b).symm)
+    (fun _ _ ↦ hf.continuousAt) (fun _ _ ↦ hf.continuousAt)
+    (fun x _ ↦ (((contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).add_section
+      ((hh.of_le zero_le_one).const_smul_section (a := s))).congr fun y ↦ by
+        simp only [coe_flatEquiv, Pi.add_apply, Pi.smul_apply]) x)
+    fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+  rw [← (Manifold.densityIntegrable_add_and_densityIntegral_add I
+    (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring)
+    (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring) hi hint).2]
+  congr 1
+  funext x b
+  simp only [Pi.add_apply, sub_add_cancel]
 
 end Volume
 
@@ -696,7 +747,7 @@ open PseudoRiemannian
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
@@ -707,43 +758,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
-/-- **The scalar curvature of a `C²` metric is continuous**: in the chart at `x₀` it is the chart
-scalar curvature of the `C²` form `metricInChart I x₀`
-(`scalarCurvature_eq_scalarCurvatureInChart`), continuous by
-`continuousAt_scalarCurvatureInChart_family`. -/
-theorem continuous_scalarCurvature_of_two (hcov : cov.IsLeviCivitaConnection) :
-    Continuous cov.scalarCurvature := by
-  have : IsManifold I (2 + 1) M := by norm_num; infer_instance
-  refine continuous_iff_continuousAt.2 fun x₀ ↦ ?_
-  have hz₀ := mem_extChartAt_target (I := I) x₀
-  have hO := (isOpen_extChartAt_target (I := I) x₀).mem_nhds hz₀
-  have hG := ((contDiffOn_metricInChart (n := 2) x₀).contDiffAt hO).comp
-    ((0 : ℝ), extChartAt I x₀ x₀) contDiffAt_snd
-  have hsc := (continuousAt_scalarCurvatureInChart_family (P := ℝ)
-    (G := fun p : ℝ × E ↦ metricInChart I x₀ p.2) hG
-    (isInvertible_metricInChart (I := I) hz₀)).comp (x := extChartAt I x₀ x₀)
-      (continuous_const.prodMk continuous_id).continuousAt
-  have hev : (fun y ↦ scalarCurvatureInChart (metricInChart I x₀) (extChartAt I x₀ y)) =ᶠ[𝓝 x₀]
-      cov.scalarCurvature :=
-    Filter.eventually_of_mem (extChartAt_source_mem_nhds (I := I) x₀) fun y hy ↦
-      (scalarCurvature_eq_scalarCurvatureInChart hcov
-        (by simpa [extChartAt_source] using hy)).symm
-  exact (hsc.comp (continuousAt_extChartAt x₀)).congr hev
-
-/-- **The first variation of the weighted Einstein–Hilbert action**, in every signature and with
-no orientation of `M`: for a `C²` metric `g` on a smooth boundaryless manifold, a constant `Λ`, a
-`C²` weight `φ` with `φ (scal - 2Λ) dvol_g` integrable, a symmetric `C²` field of forms `h` and a
-continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near `0` with
-Levi-Civita connections `∇ˢ`,
-`d/ds ∫ (φ + s ψ)(scal_{gₛ} - 2Λ) dvol_{gₛ} = ∫ ψ (scal - 2Λ) dvol_g
+/-- **The first variation of the relative weighted Einstein–Hilbert action**, in every signature,
+with no orientation of `M` and no integrability of the action of `g`: for a `C²` metric `g` on a
+smooth boundaryless manifold, a constant `Λ`, a `C²` weight `φ`, a symmetric `C²` field of forms
+`h` and a continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near
+`0` with Levi-Civita connections `∇ˢ`,
+`d/ds ∫ ((φ + s ψ)(scal_{gₛ} - 2Λ) dvol_{gₛ} - φ (scal_g - 2Λ) dvol_g) = ∫ ψ (scal - 2Λ) dvol_g
   - ∫ ⟨h, φ G + (Δ φ + Λ φ) g - Hess φ⟩_g dvol_g` at `s = 0`, `G` the Einstein tensor. The
-pointwise variation is `ψ (scal - 2Λ) + φ (-⟨G, h⟩ + div div h - Δ tr_g h) - Λ φ tr_g h`
+integrand vanishes off the compact set, so it is integrable whatever `φ` and `g` do at infinity.
+The pointwise variation is `ψ (scal - 2Λ) + φ (-⟨G, h⟩ + div div h - Δ tr_g h) - Λ φ tr_g h`
 (`hasDerivAt_scalarCurvature_mul_volumeDensity`, `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`);
 differentiation under the integral is dominated as for Hilbert's variation, and Green's formula
 (`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) moves the
 divergences onto `φ`. -/
-theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
+theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
     (hcov : cov.IsLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
@@ -754,13 +782,12 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
-    (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
-      Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+        φ x * (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
       (Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.scalarCurvature x - 2 * Λ) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
             PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
@@ -837,7 +864,6 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     funext x b
     simp only [hρ_def, zero_mul, add_zero, hscal0, hmet0]
     rfl
-  have hρ0i : Manifold.DensityIntegrable I (ρ 0) := hρ0 ▸ hint
   -- The family in charts.
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
   have hG3 (x₀ : M) : ContDiffOn ℝ 2 (formInChart x₀ g₀) (extChartAt I x₀).target :=
@@ -955,11 +981,8 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     change Manifold.chartDensity I (ρ s) x z - Manifold.chartDensity I (ρ 0) x z = _
     rw [hread s hs x z hz, hread 0 h0S x z hz]
     rfl
-  have hi : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (ρ s) := by
-    filter_upwards [hS₀] with s hs
-    have h1 := (Manifold.densityIntegrable_add_and_densityIntegral_add I (hρlaw 0) (hdlaw s) hρ0i
-      (hdint s hs)).1
-    rwa [add_sub_cancel] at h1
+  have hi : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (fun x b ↦ ρ s x b - ρ 0 x b) :=
+    Filter.mem_of_superset hS₀ hdint
   -- The increments are `O(|s|)` near each point of the compact set, uniformly.
   have hloc : ∀ x₀ ∈ K, ∃ C : ℝ, ∃ V ∈ 𝓝 x₀, ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ V, ∀ b,
       ‖ρ s x b - ρ 0 x b‖ ≤ C * |s| * vol x b := by
@@ -1003,12 +1026,12 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
       fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
-  have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b,
-      ‖ρ s x b - ρ 0 x b‖ ≤ (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
+  have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b, ‖ρ s x b - ρ 0 x b - (ρ 0 x b - ρ 0 x b)‖ ≤
+      (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
     filter_upwards [(t.eventually_all).2 fun x₀ hx₀ ↦ hCV x₀ (htK x₀ hx₀), hS₀] with s hs hsS x b
     have hv : 0 ≤ vol x b := Manifold.volumeDensity_nonneg I g₀ x b
     have hC0 : 0 ≤ ∑ x₀ ∈ t, |C x₀| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-    rw [sub_zero]
+    rw [sub_self, sub_zero, sub_zero]
     by_cases hx : x ∈ K
     · obtain ⟨x₀, hx₀t, hxV⟩ := mem_iUnion₂.1 (hcover hx)
       have hρ₀x : ‖ρ₀ x b‖ = vol x b := by
@@ -1099,8 +1122,9 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     rw [funext hb, Manifold.apply_eq_abs_det_smul_apply_finBasis I hρ'law x b]
     simp only [smul_eq_mul]
     exact hde.const_mul _
-  obtain ⟨hρ'i, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρlaw hρ'law hi
-    hρ₀ hdom (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b
+  obtain ⟨hρ'i, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
+    (ρ := fun s x b ↦ ρ s x b - ρ 0 x b) hdlaw hρ'law hi hρ₀ hdom (N := ∅) (fun _ ↦ by simp)
+    fun x _ b ↦ (hderiv x b).sub_const _
   -- Green's formula moves the divergences onto `φ`.
   have hh2 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) := hh
   set Lφ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦ φ x *
@@ -1144,8 +1168,84 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
   rw [sub_sub_cancel] at hQ₂i
   have hQ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _ g₀) (hlaw _ g₀)
     hQ₁i hQ₂i.1
+  rw [hρ0] at hD
   refine hD.congr_deriv ?_
   rw [← hρ'Q.2, hQ.2]
+
+/-- **The first variation of the weighted Einstein–Hilbert action**, in every signature and with
+no orientation of `M`: for a `C²` metric `g` on a smooth boundaryless manifold, a constant `Λ`, a
+`C²` weight `φ` with `φ (scal - 2Λ) dvol_g` integrable, a symmetric `C²` field of forms `h` and a
+continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near `0` with
+Levi-Civita connections `∇ˢ`,
+`d/ds ∫ (φ + s ψ)(scal_{gₛ} - 2Λ) dvol_{gₛ} = ∫ ψ (scal - 2Λ) dvol_g
+  - ∫ ⟨h, φ G + (Δ φ + Λ φ) g - Hess φ⟩_g dvol_g` at `s = 0`, `G` the Einstein tensor: the
+relative variation
+(`hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) plus
+the constant `∫ φ (scal - 2Λ) dvol_g`, the increments being integrable
+(`Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`). -/
+theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
+    (hcov : cov.IsLeviCivitaConnection)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
+    {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
+    {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+    (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+      (Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.scalarCurvature x - 2 * Λ) *
+          Manifold.volumeDensity (n := k + 1) I (fun y ↦
+            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
+        Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
+            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
+              cov.hessian (trivial I M ℝ) φ x)) *
+          Manifold.volumeDensity (n := k + 1) I (fun y ↦
+            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
+  refine ((hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
+    (k := k) hcov hh hφ hψ hK hhK hψK Λ gs hgs covs hcovs).add_const
+    (Manifold.densityIntegral I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
+    ).congr_of_eventuallyEq ?_
+  filter_upwards [hgs, hcovs] with s hs hcs
+  have hgK (x : M) (hx : x ∉ K) : (gs s).metric x = PseudoInnerProductSpace.innerSL := by
+    ext a b
+    simp only [hs x, hhK x hx, add_apply, smul_apply, zero_apply, smul_zero, add_zero,
+      coe_flatEquiv_apply]
+    exact (real_innerSL_apply a b).symm
+  have hi := Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity (k := k)
+    (f := fun x ↦ φ x * (cov.scalarCurvature x - 2 * Λ))
+    (f' := fun x ↦ (φ x + s * ψ x) *
+      ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ))
+    (g := fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+    (g' := (gs s).metric) hK
+    (fun x hx ↦ by
+      rw [hψK x hx, mul_zero, add_zero, hcov.scalarCurvature_eq_of_eventuallyEq
+        ⟨(gs s).metric, (gs s).symm, (gs s).nondegenerate, (gs s).contMDiff.of_le one_le_two⟩
+        hcs (Filter.mem_of_superset (hK.isClosed.isOpen_compl.mem_nhds hx) hgK)])
+    hgK
+    (fun _ _ ↦ ((hφ.continuous.add (continuous_const.mul hψ)).mul
+      ((letI := (gs s).toPseudoInnerProductSpace
+        continuous_scalarCurvature_of_two hcs).sub continuous_const)).continuousAt)
+    (fun _ _ ↦ (hφ.continuous.mul ((continuous_scalarCurvature_of_two hcov).sub
+      continuous_const)).continuousAt)
+    (fun x _ ↦ ((gs s).contMDiff x).of_le zero_le_two)
+    fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+  rw [← (Manifold.densityIntegrable_add_and_densityIntegral_add I
+    (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring)
+    (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring) hi hint).2]
+  congr 1
+  funext x b
+  simp only [Pi.add_apply, sub_add_cancel]
 
 end IntegralTwo
 
