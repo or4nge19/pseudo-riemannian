@@ -70,6 +70,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityLocal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityNaturality
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
