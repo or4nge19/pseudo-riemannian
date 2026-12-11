@@ -150,6 +150,14 @@ theorem nullCurve_falsifies_finrank :
 /-- `t ↦ t² / 2`. -/
 @[expose] def halfSquare (t : ℝ) : ℝ := t ^ 2 / 2
 
+/-- The velocity of `t ↦ t² / 2` is `t`. -/
+theorem deriv_halfSquare : deriv halfSquare = fun t ↦ t := by
+  funext t
+  have h : HasDerivAt halfSquare (((2 : ℕ) : ℝ) * t ^ (2 - 1) / 2) t :=
+    (hasDerivAt_pow 2 t).div_const 2
+  rw [h.deriv]
+  simp
+
 /-- **Nondegeneracy of `g` is forced** in `fderiv_fderiv_apply_eq_christoffel`: `(t² / 2)^* 1` is
 degenerate at `0`, and the law fails there. -/
 theorem halfSquare_falsifies_nondegenerate :
@@ -160,22 +168,16 @@ theorem halfSquare_falsifies_nondegenerate :
           (fderiv ℝ halfSquare y) (fderiv ℝ halfSquare y)) 0 1 1) -
           christoffel (fun _ ↦ mul ℝ ℝ) (halfSquare 0) (fderiv ℝ halfSquare 0 1)
             (fderiv ℝ halfSquare 0 1) := by
-  have hderiv : deriv halfSquare = fun t ↦ t := by
-    funext t
-    have h : HasDerivAt halfSquare (((2 : ℕ) : ℝ) * t ^ (2 - 1) / 2) t :=
-      (hasDerivAt_pow 2 t).div_const 2
-    rw [h.deriv]
-    simp
   have h0 : fderiv ℝ halfSquare 0 = 0 := by
     ext
-    simp [fderiv_eq_smul_deriv, hderiv]
+    simp [fderiv_eq_smul_deriv, deriv_halfSquare]
   have hC : ContDiff ℝ 2 halfSquare := (contDiff_id.pow 2).div_const 2
   have hd : DifferentiableAt ℝ (fderiv ℝ halfSquare) 0 :=
     (hC.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num) 0
   refine ⟨fun h ↦ ?_, ?_⟩
   · have := h.injective (a₁ := 1) (a₂ := 0) (by ext; simp [h0])
     norm_num at this
-  · rw [fderiv_fderiv_one_one hd, hderiv, h0, christoffel_const]
+  · rw [fderiv_fderiv_one_one hd, deriv_halfSquare, h0, christoffel_const]
     simp
 
 end Falsifiers
