@@ -16,8 +16,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Chri
 /-!
 # The first variation of the Einstein–Hilbert integral
 
-Gate 21d V4. Let `g` be a `C³` pseudo-Riemannian metric of any signature on a smooth boundaryless
-manifold `M` of dimension `k + 1`, `∇` a Levi-Civita connection, `h` a symmetric `C³` field of
+Gate 21d V4. Let `g` be a `C²` pseudo-Riemannian metric of any signature on a `C³` boundaryless
+manifold `M` of dimension `k + 1`, `∇` a Levi-Civita connection, `h` a symmetric `C²` field of
 bilinear forms vanishing off a compact set, `gₛ = g + s h` (metric objects
 `ContMDiffPseudoRiemannianMetric`, installed with `toPseudoInnerProductSpace`) with Levi-Civita
 connections `∇ˢ`, and `dvol` noether's volume density (`Manifold.volumeDensity`, no orientation).
@@ -25,7 +25,9 @@ This file proves **Hilbert's first variation** of the relative action with cosmo
 `Λ`, `d/ds ∫_M ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) = -∫_M ⟨G + Λ g, h⟩_g dvol_g`
 at `s = 0`, `G = Ric - ½ scal g` the Einstein tensor (`einsteinTensor`), with no condition on `g`
 at infinity: the integrand vanishes off the support of `h`. The variation of the action
-`∫_M scal dvol` itself follows when `scal_g dvol_g` is integrable (always on compact `M`).
+`∫_M scal dvol` itself follows when `scal_g dvol_g` is integrable (always on compact `M`). These are
+the `…_of_two` statements, at the textbook regularity; the `C³` metric, the `C³` field `h` and the
+smooth manifold are kept for the corollaries without the suffix.
 
 * `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_family`: the chart scalar curvature of a
   `C^(m+2)` family is `C^m` (`continuousAt_scalarCurvatureInChart_family` is `m = 0`).
