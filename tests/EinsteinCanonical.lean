@@ -83,6 +83,22 @@ theorem satisfiesEinstein_vectorSpace_zero_coupling
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 0 T :=
   satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V)
 
+/-- **A source with `κ ≠ 0`**: flat space solves `G + g = g`, with `T = g` (vacuum energy). -/
+theorem satisfiesEinstein_vectorSpace_innerSL :
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 1 1 fun _ ↦ innerSL :=
+  isLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1 fun x ↦ by
+    rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero
+      (CovariantDerivative.curvatureTensor_trivialTangent x)]
+    ext u v
+    rw [add_apply, add_apply, zero_apply, zero_apply, zero_add]
+
+/-- **Conservation of matter for the metric applies to smooth data**: every binder of
+`PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero` is found, and its hypotheses hold
+with `κ = 1` and `T = g ≠ 0`. -/
+theorem divergenceBilin_innerSL_eq_zero (x : V) :
+    (leviCivitaConnection 𝓘(ℝ, V) V).divergenceBilin (fun _ ↦ innerSL) x = 0 :=
+  (satisfiesEinstein_vectorSpace_innerSL V).divergenceBilin_eq_zero one_ne_zero x
+
 end VectorSpace
 
 section Minkowski
