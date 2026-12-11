@@ -9,128 +9,70 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ScalarCurvatureAdjoint
 
 /-!
-# The first variation of the weighted Einstein–Hilbert action
+# The first variation of the weighted Einstein–Hilbert integral
 
-Let `g` be a `C²` pseudo-Riemannian metric of any signature on a boundaryless `C³` manifold `M`
-of dimension `k + 1`, `∇` a Levi-Civita connection, `Λ` a constant, `φ` a `C²` function (the
-weight, with no support condition) and `dvol` noether's volume density. Along `gₛ = g + s h` and
-`φₛ = φ + s ψ`, with `h` a symmetric `C²` field of bilinear forms and `ψ` a continuous function,
-both vanishing off a compact set, this file proves for the relative action
+Let `g` be a `C²` pseudo-Riemannian metric of any signature on a boundaryless `C³` manifold `M` of
+dimension `k + 1`, `Λ` a constant, `φ` a `C²` weight with no support condition, and `dvol` the
+volume density `Manifold.volumeDensity`. Along `gₛ = g + s h` and `φₛ = φ + s ψ`, with `h` a
+symmetric `C²` field of bilinear forms and `ψ` a continuous function, both vanishing off a compact
+set, we prove
 `d/ds ∫ (φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ} - φ (scal_g - 2Λ) dvol_g) = ∫ ψ (scal - 2Λ) dvol_g
   - ∫ ⟨h, φ G + (Δ φ + Λ φ) g - Hess φ⟩_g dvol_g` at `s = 0`,
-`G` the Einstein tensor, with no condition on `φ` or `g` at infinity; the same formula is the
+with `G` the Einstein tensor and no condition on `φ` or `g` at infinity; the same formula is the
 variation of `∫ φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ}` when `φ (scal - 2Λ) dvol_g` is integrable. For
-`φ = 1`, `ψ = 0`,
-`Λ = 0` it is Hilbert's variation (`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`);
-in dimension two `G = 0` and the operator is the dilaton operator of Jackiw–Teitelboim gravity.
+`φ = 1`, `ψ = 0` and `Λ = 0` it is Hilbert's variation
+(`IsLeviCivitaConnection.hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`). In
+dimension two `G = 0`, and the operator is the dilaton operator of Jackiw–Teitelboim gravity.
 
-* `PseudoRiemannian.contDiffAt_sqrt_abs_det_add_smul`,
-  `contDiffAt_scalarCurvatureInChart_sub_mul_sqrt_abs_det_add_smul`: in a chart the volume
-  `√|det (G + s H)|` and the integrand `(scal(G + s H) - c) √|det (G + s H)|` are jointly `C¹`.
-* `PseudoRiemannian.chartDensity_volumeDensity_eq_formInChart`: the chart density of the volume
-  density of any field of forms is `√|det g_c|` (`g_c = formInChart`).
-* `PseudoRiemannian.contDiffAt_trace_inverse_comp_family`: in coordinates `tr (G⁻¹ A)` and
-  `tr (G⁻¹ A G⁻¹ A)` (the readouts of `tr_g h` and `|h|²_g`) are `C^m` in families, `G` invertible;
-  `contDiffAt_trace_inverse_add_smul_comp_mul_sqrt_abs_det`: the Lagrangian readout
-  `(½ tr ((G + s H)⁻¹ ∘ K) + c) √|det (G + s H)|` is `C¹` in `(s, G, H, K, c)`.
-* `PseudoRiemannian.contDiffAt_chartDensity_mul_volumeDensity_family`: the chart readout
-  `F √|det G|` of `f_p dvol_{g p}` is `C^m` in `(p, z)` when the readouts `F`, `G` of `f_p`, `g p`
-  are.
+The file also proves the first variations of the relative volume and of a relative
+inverse-metric Lagrangian, which need only continuous data and hold on manifolds with corners,
+and a criterion for differentiating a density integral under the integral sign from chart bounds.
+
+## Main statements
+
 * `PseudoRiemannian.densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le`:
-  **differentiation under the density integral from chart bounds `O(|s|)` on the increments**,
-  `d/ds ∫ ρ s = ∫ ρ'` at `s = 0`, for densities `ρ s` equal to `ρ 0` off a compact set, with no
-  differentiability of the readouts in the coordinate and on manifolds with corners
-  (`exists_mem_nhds_norm_sub_le_mul_volumeDensity` turns chart bounds into volume bounds); for
-  `C¹` readouts it is `densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity`
-  (the integrand may vary with `s` in any smooth way, e.g. `f_s = Ψ(g + s h, k)` read with the
-  inverse of `g + s h`).
+  `d/ds ∫ ρ s = ∫ ρ'` at `s = 0` for densities `ρ s` equal to `ρ 0` off a compact set, from chart
+  bounds `O(|s|)` on the increments, on manifolds with corners;
+  `densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity` for `C¹` chart
+  readouts.
+* `PseudoRiemannian.contDiffAt_chartDensity_mul_volumeDensity_family`: the chart readout of
+  `f_p dvol_{g p}` is `C^m` in `(p, z)` when those of `f_p` and `g p` are.
 * `PseudoRiemannian.hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity`:
-  **the first variation of a relative inverse-metric Lagrangian**,
+  the first variation of a relative inverse-metric Lagrangian,
   `d/ds ∫ ((½ (g + s h)⁻¹(α, α) + c) dvol_{g + s h} - (½ ⟪♯α, ♯α⟫ + c) dvol_g)
-  = -½ ∫ ⟨h, α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g⟩_g dvol_g` at `s = 0`, for a continuous metric, covector
-  field `α`, function `c` and field `h` vanishing off a compact set, on manifolds with corners; its
-  chart readout, increment bound and pointwise variation are
-  `chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity`,
-  `exists_eventually_norm_chartDensity_inverse_flatEquiv_add_smul_sub_le` and
-  `hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity`, the continuity of the integrand
-  `eventually_continuousAt_apply_inverse_flatEquiv_add_smul`. The scalar-field action is the case
-  `α = dφ`, `c = V(φ)` (`hasDerivAt_scalarFieldAction`, `EinsteinScalar.lean`).
-* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`: **the first
-  variation of the relative weighted volume**, `d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h
-  dvol_g` at `s = 0`, the case `α = 0`: for a continuous metric, a continuous weight `f` and a
-  continuous field `h` vanishing off a compact set, on manifolds with corners (the cosmological
-  term of the action, and the variation of the volume);
-  `hasDerivAt_densityIntegral_mul_volumeDensity_add_smul` for `∫ f dvol_{g + s h}` when `f dvol_g`
-  is integrable.
-* `IsLeviCivitaConnection.continuous_scalarCurvature`: the scalar curvature of a `C³` metric is
-  continuous (`continuous_scalarCurvature_of_two` for `C²`, `EinsteinHilbert.lean`).
-* `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`
-  (namespace `IsLeviCivitaConnection`): **the first variation of the relative weighted
-  Einstein–Hilbert action** at the textbook `C²` regularity;
-  `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity` (`C³`) and
-  `…_of_two` (`C²`) for the action itself when it is integrable.
+  = -½ ∫ ⟨h, α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g⟩_g dvol_g` at `s = 0`.
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`: the first
+  variation of the relative weighted volume, `d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h
+  dvol_g`; `hasDerivAt_densityIntegral_mul_volumeDensity_add_smul` for `∫ f dvol_{g + s h}` when
+  `f dvol_g` is integrable.
+* `CovariantDerivative.IsLeviCivitaConnection.continuous_scalarCurvature`: the scalar curvature
+  of a `C³` metric is continuous.
 
-**Route.** As for Hilbert's variation (`EinsteinHilbert.lean`): in the chart at a point the
-integrand reads `(Φ + s Ψ)(z) · (scal(G + s H)(z) - 2Λ) √|det (G + s H)(z)|`, whose increments
-are `O(|s|) √|det G|` near `(0, z₀)`; compactness gives the dominating density, and
-differentiation under noether's integral
-(`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`) reduces to the pointwise variation
-`ψ (scal - 2Λ) + φ (-⟨G, h⟩ + div div h - Δ tr_g h) - Λ φ tr_g h`, the product of
-`hasDerivAt_scalarCurvature_mul_volumeDensity` and
-`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`.
-Green's formula for the linearized scalar curvature
-(`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) moves the
-two derivatives onto `φ`: `∫ φ (div div h - Δ tr_g h) = ∫ ⟨h, Hess φ - (Δ φ) g⟩`.
+In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
 
-**Hypotheses** of the relative Lagrangian and volume variations.
-* No boundarylessness and no derivative of the metric or of `h`: the readout
-  `(½ tr ((G + s h_c)⁻¹ ∘ (α ⊗ α)_c) + c) √|det (G + s h_c)|` is a `C¹` function of `s` and of the
-  continuous coefficients, which gives the domination
-  (`ContDiffAt.exists_eventually_norm_comp_sub_le`). The metric, `h`, `α` and `c` (`f`) continuous,
-  `T2Space M`, `IsManifold I 1 M`: ROUTE (continuous chart readouts; the signatures of the density
-  integral and of `Manifold.densityIntegrable_of_continuousWithinAt`).
-* `h` vanishing off a compact set: FORCED (flat `ℝ`, `f = (1 + |x|³)⁻¹`, `h = x² dx²`: the relative
-  volume `∫ f (√(1 + s x²) - 1) dx` is at least `(s / 6) log (1 / s)` for small `s > 0`, so it is
-  not differentiable at `0`, while `∫ ½ f tr_g h dvol_g` is the junk `0`).
-* No integrability of `f dvol_g` is asked. For `∫ f dvol_{g + s h}` itself
-  (`hasDerivAt_densityIntegral_mul_volumeDensity_add_smul`) it is FORCED (flat `ℝ`, `f = 1`, `h` a
-  bump times `dx²`: every `∫ f dvol_{g + s h}` is the junk `0`, while
-  `∫ ½ f tr_g h dvol_g = ½ ∫ h(∂ₓ, ∂ₓ) dx ≠ 0`).
+* `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`: the
+  first variation of the relative weighted integral.
+* `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`,
+  `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity`: the first
+  variation of the weighted integral itself, when it is integrable (`C²` and `C³`).
 
-**Hypotheses** of the chart-bound derivative and of its `C¹`-readout form.
-* The `|det|` law: ROUTE (as for noether's derivative theorem).
-* `ρ s = ρ 0` off a compact `K`: FORCED (flat `ℝ`, `ρ s = (1 + x²)⁻¹ √|1 + s x²| dx`: the readouts
-  are `C¹` everywhere, `∫ ρ s` is the junk `0` for `s ≠ 0` and `π` at `0`).
-* `ρ 0` integrable: FORCED (flat `ℝ`, `ρ s = (1 + s χ) dx`, `χ` a bump: every `∫ ρ s` is the junk
-  `0`, while `∫ ∂ₛ ρ = ∫ χ dx ≠ 0`).
-* `ρ s` chart-continuous at the points of `K` for `s` near `0`: ROUTE (measurability of the
-  increments; it follows from the `C¹` readouts through a chart change, not derived here).
-* Chart bounds `O(|s|)` near `(0, φ x₀)`, `x₀ ∈ K` (`C¹` readouts in the corollary): ROUTE (they
-  give the domination `O(|s|) dvol_g`).
-* The metric, continuous: ROUTE (the reference density `dvol_g` of the domination; any signature,
-  no orientation).
+## Implementation notes
 
-**Hypotheses** of the chart readout of `f_p dvol_{g p}`: `I.Boundaryless`: ROUTE (the readout
-identity holds on the chart target, a neighbourhood of `φ x₀`); `G (p₀, φ x₀)` invertible:
-FORCED (`g p = p dx²` on `ℝ`, `f = 1`, `p₀ = 0`: the readout `√|p|` is not `C¹`).
+As for Hilbert's variation, the chart readout of the integrand has increments `O(|s|) √|det G|`
+near `(0, z₀)`, which lets the derivative pass under the density integral; Green's formula for
+the linearized scalar curvature
+(`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) then moves
+the two derivatives onto `φ`, `∫ φ (div div h - Δ tr_g h) = ∫ ⟨h, Hess φ - (Δ φ) g⟩`. The
+relative volume and Lagrangian variations ask no derivative of the metric or of `h` and no
+boundarylessness: their chart readouts are `C¹` functions of `s` and of continuous coefficients.
 
-**Hypotheses** of the relative integral theorem.
-* `I.Boundaryless`, `IsManifold I 3 M` (`IsManifold I ∞ M` in the `C³` corollary), the metric and
-  `h` of class `C²` (`…_of_two`; `C³` in the corollary of the same name without suffix), `h`
-  vanishing off a compact set, the family `gₛ`, `∇ˢ`: as for Hilbert's variation, with the verdicts
-  there (boundary flux on a half-space; flux at infinity on flat `ℝ³`).
-* `ψ` vanishing off the compact set: FORCED (flat `ℝ²`, `Λ = 1`, `φ = 1`, `ψ = 1`, `h = χ g` for a
-  bump `χ ≥ 0`, `χ ≠ 0`: off the support of `χ` the relative integrand is `-2 s dvol`, so every
-  relative action with `s ≠ 0` is the junk `0`, while the formula gives `-2 ∫ χ dvol ≠ 0`).
-  `ψ` continuous: ROUTE (the chart readout; for a non-measurable `ψ` the same jump occurs).
-* `φ` of class `C²`: ROUTE (Green's formula needs `grad φ` of class `C¹` and the classical
-  Hessian); the weight carries no support condition.
-* No integrability of `φ (scal - 2Λ) dvol_g` is asked. For the action itself
-  (`hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) it is
-  FORCED (hyperbolic plane, `φ = 1`, `Λ = 1`: `φ (scal - 2Λ) = -4` is not integrable, nor is any
-  compactly supported perturbation of it, so every action is the junk `0`, while
-  `∫ ψ (scal - 2Λ) dvol = -4 ∫ ψ dvol ≠ 0` for a bump `ψ ≥ 0`, `h = 0`); there the relative
-  action is `-4 s ∫ ψ dvol`, as the relative formula says.
+## References
+
+* D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
+
+## Tags
+
+Einstein–Hilbert action, dilaton, first variation, volume density
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -147,7 +89,7 @@ section Chart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-/-- **The chart volume of a linear family is `C¹`**: for fields of forms `G`, `H` of class `C¹` at
+/-- The chart volume of a linear family is `C¹`: for fields of forms `G`, `H` of class `C¹` at
 `z₁` and `G z₁ + s₁ H z₁` invertible, `(s, z) ↦ √|det (G + s H)(z)|` (Gram determinant on any
 basis `e`) is `C¹` at `(s₁, z₁)`. -/
 theorem contDiffAt_sqrt_abs_det_add_smul {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ} {s₁ : ℝ} {z₁ : E}
@@ -167,7 +109,7 @@ theorem contDiffAt_sqrt_abs_det_add_smul {G Hf : E → E →L[ℝ] E →L[ℝ] �
   simp only [Real.norm_eq_abs] at h2
   exact h2
 
-/-- **The cosmological Einstein–Hilbert integrand of a linear family in a chart is `C¹`**: for
+/-- The cosmological Einstein–Hilbert integrand of a linear family in a chart is `C¹`: for
 fields of forms `G`, `H` of class `C³` on an open set `U`, `G z₁ + s₁ H z₁` invertible and a
 constant `c`, `(s, z) ↦ (scal(G + s H)(z) - c) · √|det (G + s H)(z)|` is `C¹` at `(s₁, z₁)`. -/
 theorem contDiffAt_scalarCurvatureInChart_sub_mul_sqrt_abs_det_add_smul
@@ -184,7 +126,7 @@ theorem contDiffAt_scalarCurvatureInChart_sub_mul_sqrt_abs_det_add_smul
   simp only [smul_eq_mul]
   ring
 
-/-- **Metric traces of families are smooth in coordinates**: for families of forms `G`, `A` of
+/-- Metric traces of families are smooth in coordinates: for families of forms `G`, `A` of
 class `C^m` at `y₀` with `G y₀` invertible, `tr (G⁻¹ A)` and `tr (G⁻¹ A G⁻¹ A)` (the readouts of
 `tr_g h` and `|h|²_g`, `metricTrace_eq_trace_inChart`, `metricNormSq_eq_trace_inChart`) are `C^m`
 at `y₀`: inversion is smooth on invertible maps. -/
@@ -204,7 +146,7 @@ theorem contDiffAt_trace_inverse_comp_family {P : Type*} [NormedAddCommGroup P] 
 /-- Bilinear forms on the model space. -/
 local notation "𝔅" => E →L[ℝ] E →L[ℝ] ℝ
 
-/-- **The scalar-field density is `C¹` in the coefficients**: for `G₀` invertible,
+/-- The scalar-field density is `C¹` in the coefficients: for `G₀` invertible,
 `(s, G, H, K, c) ↦ (½ tr ((G + s H)⁻¹ ∘ K) + c) √|det (G + s H)|` is `C¹` at `(0, G₀, H₀, K₀, c₀)`:
 inversion is smooth at invertible maps, and `|det|` is smooth away from `0`. -/
 theorem contDiffAt_trace_inverse_add_smul_comp_mul_sqrt_abs_det {n : ℕ} (e : Basis (Fin n) ℝ E)
@@ -240,7 +182,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- **The volume density of a field of forms in a chart**: on the chart target its chart density
+/-- The volume density of a field of forms in a chart: on the chart target its chart density
 is `√|det g_c|`, `g_c = formInChart x₀ g` on the model basis; no symmetry or nondegeneracy. -/
 theorem chartDensity_volumeDensity_eq_formInChart {n : ℕ} [Fact (finrank ℝ E = n)]
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) {x₀ : M} {z : E}
@@ -266,7 +208,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {n : ℕ} [Fact (finrank ℝ E = n)]
 
-/-- **Weighted volume densities of families have smooth chart readouts**: for fields of forms
+/-- Weighted volume densities of families have smooth chart readouts: for fields of forms
 `g p` and weights `f p` whose readouts in the chart at `x₀` are `G (p, ·)` and `F (p, ·)` near
 `(p₀, φ x₀)`, with `G`, `F` of class `C^m` there and `G (p₀, φ x₀)` invertible, the chart density
 of `f p dvol_{g p}`, `F (p, z) √|det G (p, z)|`, is `C^m` in `(p, z)` at `(p₀, φ x₀)`. -/
@@ -317,10 +259,10 @@ local notation "dvol" => Manifold.volumeDensity (n := n) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
-/-- **Chart bounds on increments give volume bounds**: if the readouts in the chart at `x₀` of
+/-- Chart bounds on increments give volume bounds: if the readouts in the chart at `x₀` of
 densities `ρ s` with the `|det|` law have increments `O(|s|)` near `(0, φ x₀)` (within the model
-range), then `‖ρ s - ρ 0‖ ≤ C |s| dvol_g` near `x₀` for `s` near `0`, `dvol_g` the volume density of
-a continuous metric. -/
+range), then `‖ρ s - ρ 0‖ ≤ C |s| dvol_g` near `x₀` for `s` near `0`, the volume density being
+that of a continuous metric `g`. -/
 theorem exists_mem_nhds_norm_sub_le_mul_volumeDensity
     {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b) {x₀ : M} {C : ℝ}
@@ -362,7 +304,7 @@ theorem exists_mem_nhds_norm_sub_le_mul_volumeDensity
           (by rw [div_mul_eq_mul_div, le_div_iff₀ hD0]; linarith)
     _ = 2 * C / D (extChartAt I x₀ x₀) * |s| * (r * D (extChartAt I x₀ x)) := by ring
 
-/-- **Differentiation under the density integral from chart bounds**: densities `ρ s` with the
+/-- Differentiation under the density integral from chart bounds: densities `ρ s` with the
 `|det|` law, equal to `ρ 0` off a compact `K`, with `ρ 0` integrable, chart-continuous at the
 points of `K` for `s` near `0`, whose readouts in the chart at each `x₀ ∈ K` have increments
 `O(|s|)` near `(0, φ x₀)` within the model range, and with pointwise derivative `ρ'`, have an
@@ -429,7 +371,7 @@ theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le
   exact Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρ hρ' hi' hρ₀ hdom
     (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b
 
-/-- **Differentiation under the density integral for `C¹` chart readouts**: densities `ρ s` with
+/-- Differentiation under the density integral for `C¹` chart readouts: densities `ρ s` with
 the `|det|` law, equal to `ρ 0` off a compact `K`, with `ρ 0` integrable, chart-continuous at the
 points of `K` for `s` near `0`, and whose chart readouts `(s, z) ↦ chartDensity (ρ s) x₀ z` are
 `C¹` at `(0, φ x₀)` for every `x₀ ∈ K`, have an integrable pointwise derivative and
@@ -488,7 +430,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "TC% " α => fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)
 
-/-- **The inverse of a perturbed metric on a continuous covector field is continuous**, near
+/-- The inverse of a perturbed metric on a continuous covector field is continuous, near
 `s = 0`: for continuous `h` and `α`, `y ↦ α ((g + s h)⁻¹ α)` is continuous at `y` for `(s, y)` near
 `(0, x₀)`. In the chart at `x₀` it is `tr ((G + s h_c)⁻¹ ∘ (α ⊗ α)_c)`, and `G + s h_c` stays
 invertible. -/
@@ -555,7 +497,7 @@ theorem eventually_continuousAt_apply_inverse_flatEquiv_add_smul
 variable {n : ℕ} [Fact (finrank ℝ E = n)]
 
 omit [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)] in
-/-- **The scalar-field Lagrangian density in a chart**: on the chart target, the readout of
+/-- The scalar-field Lagrangian density in a chart: on the chart target, the readout of
 `(½ (g + s h)⁻¹(α, α) + c) dvol_{g + s h}` is
 `(½ tr ((G + s h_c)⁻¹ ∘ (α ⊗ α)_c) + c) √|det (G + s h_c)|` on the model basis. -/
 theorem chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity
@@ -583,7 +525,7 @@ theorem chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity
   beta_reduce
   rw [h2, h1]
 
-/-- **Chart increments of the scalar-field Lagrangian density are `O(|s|)`**: for continuous
+/-- Chart increments of the scalar-field Lagrangian density are `O(|s|)`: for continuous
 `h`, `α`, `c` and a continuous metric, the readouts in the chart at `x₀` of
 `(½ (g + s h)⁻¹(α, α) + c) dvol_{g + s h}` move by at most `C |s|` near `(0, φ x₀)`. The readout
 is a `C¹` function of `s` and of the continuous coefficients `(G, h_c, (α ⊗ α)_c, c)`
@@ -630,7 +572,7 @@ local notation "dvol" => Manifold.volumeDensity (n := n) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 omit [IsManifold I 1 M] [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)] in
-/-- **The first variation of the scalar-field Lagrangian density at a point**, on every frame:
+/-- The first variation of the scalar-field Lagrangian density at a point, on every frame:
 `d/ds (½ (g + s h)⁻¹(α, α) + c) dvol_{g + s h} = -½ ⟨h, α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g⟩_g dvol_g` at
 `s = 0` (`hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram` on the model basis, and
 the `|det|` law). -/
@@ -670,7 +612,7 @@ theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity
 
 variable [T2Space M] [MeasurableSpace E] [BorelSpace E]
 
-/-- **The first variation of a relative inverse-metric Lagrangian**, in every dimension and
+/-- The first variation of a relative inverse-metric Lagrangian, in every dimension and
 signature, on manifolds with corners, with no integrability at infinity: for a continuous metric
 `g`, a continuous covector field `α`, a continuous function `c` and a continuous field of forms `h`
 vanishing off a compact set, `d/ds ∫ ((½ (g + s h)⁻¹(α, α) + c) dvol_{g + s h} -
@@ -791,7 +733,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The first variation of the relative weighted volume**, in every signature, with no
+/-- The first variation of the relative weighted volume, in every signature, with no
 orientation and no integrability of `f dvol_g`, on manifolds with corners: for a continuous metric
 `g`, a continuous weight `f` and a continuous field of forms `h` vanishing off a compact set,
 `d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h dvol_g` at `s = 0`. The case `α = 0` of
@@ -830,7 +772,7 @@ theorem hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul
       PseudoInnerProductSpace.inner_zero_left]
     ring
 
-/-- **The first variation of the weighted volume**, in every signature and with no orientation:
+/-- The first variation of the weighted volume, in every signature and with no orientation:
 for a continuous metric `g`, a continuous weight `f` with `f dvol_g` integrable and a continuous
 field of forms `h` vanishing off a compact set, `d/ds ∫ f dvol_{g + s h} = ∫ ½ f tr_g h dvol_g` at
 `s = 0`: the relative variation (`hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`) plus
@@ -900,7 +842,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The first variation of the relative weighted Einstein–Hilbert action**, in every signature,
+/-- The first variation of the relative weighted Einstein–Hilbert action, in every signature,
 with no orientation of `M` and no integrability of the action of `g`: for a `C²` metric `g` on a
 boundaryless `C³` manifold, a constant `Λ`, a `C²` weight `φ`, a symmetric `C²` field of forms
 `h` and a continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near
@@ -1314,7 +1256,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   refine hD.congr_deriv ?_
   rw [← hρ'Q.2, hQ.2]
 
-/-- **The first variation of the weighted Einstein–Hilbert action**, in every signature and with
+/-- The first variation of the weighted Einstein–Hilbert action, in every signature and with
 no orientation of `M`: for a `C²` metric `g` on a boundaryless `C³` manifold, a constant `Λ`, a
 `C²` weight `φ` with `φ (scal - 2Λ) dvol_g` integrable, a symmetric `C²` field of forms `h` and a
 continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near `0` with
@@ -1410,7 +1352,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
 omit [MeasurableSpace E] [BorelSpace E] [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] in
-/-- **The scalar curvature of a `C³` metric is continuous**: it is the trace of the `C¹` Ricci
+/-- The scalar curvature of a `C³` metric is continuous: it is the trace of the `C¹` Ricci
 tensor of the `C²` Levi-Civita connection (`contMDiff_ricci`, `contMDiffOn_metricTrace`). -/
 theorem continuous_scalarCurvature (hcov : cov.IsLeviCivitaConnection) :
     Continuous cov.scalarCurvature := by
@@ -1423,7 +1365,7 @@ theorem continuous_scalarCurvature (hcov : cov.IsLeviCivitaConnection) :
     exact contMDiffOn_metricTrace isOpen_univ cov.contMDiff_ricci.contMDiffOn
   exact hS.continuous
 
-/-- **The first variation of the weighted Einstein–Hilbert action**, in every signature and with
+/-- The first variation of the weighted Einstein–Hilbert action, in every signature and with
 no orientation of `M`: for a `C³` metric `g` on a smooth boundaryless manifold, a constant `Λ`, a
 `C²` weight `φ` with `φ (scal - 2Λ) dvol_g` integrable, a symmetric `C³` field of forms `h` and a
 continuous `ψ`, both vanishing off a compact set, and metrics `gₛ = g + s h` for `s` near `0` with

@@ -11,17 +11,23 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # The angle from a point of the round sphere
 
-On the unit sphere of an inner product space, with its round metric (`sphere.metric`), the polar
-angle `x ↦ arccos ⟪e, x⟫` from a unit vector `e` is the distance from `e`; it is `1`-Lipschitz but
-not smooth at `±e`. The damped angles `ζ_c = arccos (c ⟪e, ·⟫)`, `|c| < 1`, are smooth everywhere
-(`contMDiff_arccos_inner_sphere`) and still `1`-Lipschitz, `(dζ_c w)² ≤ ⟪w, w⟫`
-(`mvfderiv_arccos_inner_sphere_sq_le`), and `ζ_c(x) - ζ_c(e) → arccos ⟪e, x⟫` as `c → 1`. They
-serve as smooth lower bounds for the length of curves from `x` to `e`.
+On the unit sphere of an inner product space, with its round metric
+(`PseudoRiemannian.sphere.metric`), consider the angle `x ↦ arccos ⟪e, x⟫` from a unit vector `e`.
+Since `arccos` is differentiable exactly off `±1` (`Real.differentiableAt_arccos`), this file
+works with the damped angles `ζ_c = arccos (c ⟪e, ·⟫)`, `|c| < 1`: they are smooth everywhere,
+and their differentials have norm at most one for the round metric, `(dζ_c w)² ≤ ⟪w, w⟫`.
 
 ## Main statements
 
-* `PseudoRiemannian.contMDiff_arccos_inner_sphere`: smoothness.
-* `PseudoRiemannian.mvfderiv_arccos_inner_sphere_sq_le`: the `1`-Lipschitz bound.
+* `PseudoRiemannian.contMDiff_arccos_inner_sphere`: the damped angle is smooth.
+* `PseudoRiemannian.mvfderiv_arccos_inner_sphere_sq_le`: its differential is bounded,
+  `(dζ_c w)² ≤ ⟪w, w⟫`.
+
+## TODO
+
+* The angle `arccos ⟪e, ·⟫` is the Riemannian distance from `e`, hence `1`-Lipschitz.
+* `ζ_c(x) - ζ_c(e) → arccos ⟪e, x⟫` as `c → 1`, so the damped angles bound the length of curves
+  from `e` to `x` from below.
 -/
 
 public section
@@ -34,7 +40,7 @@ namespace PseudoRiemannian
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
   [Fact (Module.finrank ℝ V = n + 1)]
 
-/-- **The angle from a unit vector, damped**: `x ↦ arccos (c ⟪e, x⟫)` is smooth on the unit sphere
+/-- The damped angle `x ↦ arccos (c ⟪e, x⟫)` from a unit vector `e` is smooth on the unit sphere
 for `|c| < 1`. -/
 theorem contMDiff_arccos_inner_sphere (e : V) (he : ‖e‖ = 1) {c : ℝ} (hc : |c| < 1) :
     ContMDiff (𝓡 n) 𝓘(ℝ) ∞
@@ -58,8 +64,8 @@ theorem contMDiff_arccos_inner_sphere (e : V) (he : ‖e‖ = 1) {c : ℝ} (hc :
       (Real.contDiffAt_arccos h1 h2) hlin.contDiffAt
   exact hG.contMDiffAt.comp x contMDiff_coe_sphere.contMDiffAt
 
-/-- **The damped angle is `1`-Lipschitz for the round metric**: `(dζ w)² ≤ ⟪w, w⟫` for
-`ζ = arccos (c ⟪e, ·⟫)`, `|c| < 1`. With `ξ = dι w ⊥ x`,
+/-- The differential of the damped angle has norm at most one for the round metric:
+`(dζ w)² ≤ ⟪w, w⟫` for `ζ = arccos (c ⟪e, ·⟫)`, `|c| < 1`. With `ξ = dι w ⊥ x`,
 `⟪e, ξ⟫² ≤ (1 - ⟪e, x⟫²) ‖ξ‖²` and `c² (1 - u²) ≤ 1 - c² u²`. -/
 theorem mvfderiv_arccos_inner_sphere_sq_le (e : V) (he : ‖e‖ = 1) {c : ℝ} (hc : |c| < 1)
     (x : Metric.sphere (0 : V) 1) (w : TangentSpace (𝓡 n) x) :

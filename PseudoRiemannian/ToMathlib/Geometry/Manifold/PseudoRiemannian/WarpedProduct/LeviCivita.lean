@@ -12,27 +12,20 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Grad
 # The Levi-Civita connection of a warped product
 
 On a warped product `B ×_f F` (`PseudoRiemannian.IsWarpedProduct`), every Levi-Civita connection is
-computed from Levi-Civita connections of `B` and `F` (O'Neill, Prop. 7.35). For fields `X, Y` on
-`B`, `V, W` on `F` and their lifts,
+computed from Levi-Civita connections of `B` and `F` (O'Neill, Proposition 7.35). For fields
+`X, Y` on `B`, `V, W` on `F` and their lifts,
 * `∇_X̃ Ỹ` is the lift of `∇^B_X Y`;
 * `∇_X̃ Ṽ = ∇_Ṽ X̃ = (X f / f) Ṽ`;
 * `∇_Ṽ W̃` has tangential part the lift of `∇^F_V W` and normal part `-(⟪Ṽ, W̃⟫ / f) grad f`,
   where `⟪Ṽ, W̃⟫ = f² ⟪V, W⟫_F` is the warped pairing.
 
-No candidate connection is built. The **warped Koszul formula**
-`IsWarpedProduct.inner_cov_liftB_add_liftF` evaluates the Koszul formula
-(`CovariantDerivative.IsLeviCivitaConnection.apply_eq`) on three lifted fields `X̃ᵢ + Ṽᵢ`: the
-warped pairings and the brackets of lifts reduce it to the Koszul formulas of `B` and `F` plus the
-derivatives of `f²`. Nondegeneracy then gives `∇` on every tangent vector
-(`IsWarpedProduct.cov_liftB_add_liftF`), and O'Neill's four cases are its specializations. The
-warping function need only be differentiable at the base point.
-
 ## Main statements
 
 In `PseudoRiemannian.IsWarpedProduct`, for Levi-Civita connections `cov`, `covB`, `covF` of
 `B × F`, `B` and `F`:
-* `inner_cov_liftB_add_liftF`: the warped Koszul formula.
-* `cov_liftB_add_liftF`: **O'Neill 7.35** on a tangent vector `a + v` and a lifted field,
+* `inner_cov_liftB_add_liftF`: the **warped Koszul formula**.
+* `cov_liftB_add_liftF`: O'Neill's Proposition 7.35 on a tangent vector `a + v` and a lifted
+  field,
   `∇_(a + v) (Ỹ + Ṽ) = (∇^B_a Y - f ⟪v, V⟫_F grad f) + (∇^F_v V + (a f / f) V + (Y f / f) v)`.
 * `cov_liftB_inlT`: `∇_X̃ Ỹ = (∇^B_X Y)~` (7.35 (1)).
 * `cov_liftF_inlT`, `cov_liftB_inrT`: `∇_X̃ Ṽ = ∇_Ṽ X̃ = (X f / f) Ṽ` (7.35 (2)).
@@ -40,10 +33,23 @@ In `PseudoRiemannian.IsWarpedProduct`, for Levi-Civita connections `cov`, `covB`
   parts `mfderiv_fst_cov_liftF_inrT` (7.35 (3)) and `mfderiv_snd_cov_liftF_inrT` (7.35 (4));
   `cov_liftF_inrT'` is the same identity with the pairing of `F`.
 
+## Implementation notes
+
+No candidate connection is built. The warped Koszul formula evaluates the Koszul formula
+(`CovariantDerivative.IsLeviCivitaConnection.apply_eq`) on three lifted fields `X̃ᵢ + Ṽᵢ`: the
+warped pairings and the brackets of lifts reduce it to the Koszul formulas of `B` and `F` plus the
+derivatives of `f²`. Nondegeneracy then gives `∇` on every tangent vector, and O'Neill's four
+cases are its specializations. O'Neill takes the warping function and the metrics smooth; here
+the metrics are `C¹` and `f` need only be differentiable at the base point.
+
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7, Proposition 35.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35.
+
+## Tags
+
+warped product, Levi-Civita connection, Koszul formula
 -/
 
 open Bundle NormedSpace VectorField FiberBundle
@@ -107,7 +113,7 @@ theorem inner_cov_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1)
   rw [K, KB, KF]
   ring
 
-/-- **O'Neill 7.35**, on a tangent vector `a + v` and a lifted field `Ỹ + Ṽ`:
+/-- O'Neill's Proposition 7.35 on a tangent vector `a + v` and a lifted field `Ỹ + Ṽ`:
 `∇_(a + v) (Ỹ + Ṽ) = (∇^B_a Y - f ⟪v, V⟫ grad f) + (∇^F_v V + (a f / f) V + (Y f / f) v)`.
 The four cases of O'Neill follow by setting fields and vectors to zero. -/
 theorem cov_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1) {Y : Π b : B, TangentSpace IB b}
@@ -151,20 +157,20 @@ variable {x : B × F} (hf : MDiffAt f x.1) {Y : Π b : B, TangentSpace IB b}
 
 include hf
 
-/-- **O'Neill 7.35 (1)**: `∇_X̃ Ỹ` is the lift of `∇^B_X Y`. -/
+/-- `∇_X̃ Ỹ` is the lift of `∇^B_X Y` (O'Neill, Proposition 7.35 (1)). -/
 theorem cov_liftB_inlT (hY : MDiffAt (T% Y) x.1) (a : TangentSpace IB x.1) :
     cov (liftB IB IF Y) x (inlT IB IF x a) = inlT IB IF x (covB Y x.1 a) := by
   simpa using hW.cov_liftB_add_liftF hcov hcovB hcovF hf (V := 0) hY
     (mdifferentiableAt_zeroSection ..) a 0
 
-/-- **O'Neill 7.35 (2)**: `∇_X̃ Ṽ = (X f / f) Ṽ`. -/
+/-- `∇_X̃ Ṽ = (X f / f) Ṽ` (O'Neill, Proposition 7.35 (2)). -/
 theorem cov_liftF_inlT (hV : MDiffAt (T% V) x.2) (a : TangentSpace IB x.1) :
     cov (liftF IB IF V) x (inlT IB IF x a) =
       (mvfderiv IB f x.1 a / f x.1) • inrT IB IF x (V x.2) := by
   simpa using hW.cov_liftB_add_liftF hcov hcovB hcovF hf (Y := 0)
     (mdifferentiableAt_zeroSection ..) hV a 0
 
-/-- **O'Neill 7.35 (2)**: `∇_Ṽ X̃ = (X f / f) Ṽ`. -/
+/-- `∇_Ṽ X̃ = (X f / f) Ṽ` (O'Neill, Proposition 7.35 (2)). -/
 theorem cov_liftB_inrT (hY : MDiffAt (T% Y) x.1) (v : TangentSpace IF x.2) :
     cov (liftB IB IF Y) x (inrT IB IF x v) =
       (mvfderiv IB f x.1 (Y x.1) / f x.1) • inrT IB IF x v := by
@@ -182,9 +188,9 @@ theorem cov_liftF_inrT' (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     zero_div, zero_smul, add_zero] at h
   rw [h, map_neg, map_smul, sub_eq_add_neg, add_comm]
 
-/-- **O'Neill 7.35 (3), (4)**: `∇_Ṽ W̃ = (∇^F_V W)~ - (⟪Ṽ, W̃⟫ / f) (grad f)~`, with the warped
-pairing `⟪Ṽ, W̃⟫ = f² ⟪V, W⟫`: the fibres are umbilic with second fundamental form
-`-(⟪Ṽ, W̃⟫ / f) grad f`. -/
+/-- `∇_Ṽ W̃ = (∇^F_V W)~ - (⟪Ṽ, W̃⟫ / f) (grad f)~`, with the warped pairing
+`⟪Ṽ, W̃⟫ = f² ⟪V, W⟫` (O'Neill, Proposition 7.35 (3), (4)): the fibres are umbilic with second
+fundamental form `-(⟪Ṽ, W̃⟫ / f) grad f`. -/
 theorem cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     cov (liftF IB IF V) x (inrT IB IF x v) =
       inrT IB IF x (covF V x.2 v) -
@@ -198,14 +204,14 @@ theorem cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     (hW.ne_zero x.1)]
   abel
 
-/-- **O'Neill 7.35 (4)**: the tangential part of `∇_Ṽ W̃` is the lift of `∇^F_V W`. -/
+/-- The tangential part of `∇_Ṽ W̃` is the lift of `∇^F_V W` (O'Neill, Proposition 7.35 (4)). -/
 theorem mfderiv_snd_cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     mfderiv (IB.prod IF) IF Prod.snd x (cov (liftF IB IF V) x (inrT IB IF x v)) =
       covF V x.2 v := by
   rw [hW.cov_liftF_inrT hcov hcovB hcovF hf hV, map_sub, map_smul, mfderiv_snd_inrT,
     mfderiv_snd_inlT, smul_zero, sub_zero]
 
-/-- **O'Neill 7.35 (3)**: the normal part of `∇_Ṽ W̃` is `-(⟪Ṽ, W̃⟫ / f) grad f`. -/
+/-- The normal part of `∇_Ṽ W̃` is `-(⟪Ṽ, W̃⟫ / f) grad f` (O'Neill, Proposition 7.35 (3)). -/
 theorem mfderiv_fst_cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     mfderiv (IB.prod IF) IB Prod.fst x (cov (liftF IB IF V) x (inrT IB IF x v)) =
       -(inner ℝ (inrT IB IF x v) (inrT IB IF x (V x.2)) / f x.1) • gradient IB f x.1 := by

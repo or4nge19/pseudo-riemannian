@@ -13,80 +13,43 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Null
 /-!
 # Einstein's equation from its null–null part
 
-For a torsion-free metric connection on a manifold whose tangent spaces have nonzero null
-vectors (every Lorentzian manifold of dimension `≥ 2`), Einstein's equation
-`Ric - (scal / 2) g + Λ g = κ T` holds for a **locally constant** `Λ` if and only if
+Let `∇` be a torsion-free metric connection on a manifold whose tangent spaces contain nonzero null
+vectors (every Lorentzian manifold of dimension at least two), or of dimension at most one. Then
+`G + Λ g = κ T` holds for a locally constant `Λ` if and only if `Ric(k, k) = κ T(k, k)` for every
+null `k` and `κ T` is symmetric, differentiable and divergence-free; on a preconnected manifold `Λ`
+is a constant. The cosmological constant is thus an integration constant: `Φ = G - κ T` is symmetric
+and vanishes on the null cone, so `Φ = φ g` pointwise, and the contracted Bianchi identity and
+conservation give `dφ = 0`, so that `Λ = -φ`. This is the step of Jacobson's derivation of
+Einstein's equation that passes from the null–null equation to the full equation.
 
-* `Ric(k, k) = κ T(k, k)` for every null `k` (the null–null equation),
-* `κ T` is symmetric, differentiable and divergence-free
+## Main statements
 
-(`CovariantDerivative.exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`); on a connected
-manifold `Λ` is a constant (`CovariantDerivative.exists_satisfiesEinstein_iff`). The theorems are
-about a connection; a torsion-free metric connection is Levi-Civita, so for it
-`cov.SatisfiesEinstein` is Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`
-(`IsLeviCivitaConnection.satisfiesEinstein_iff`). The forward
-direction is the classical argument behind Jacobson's derivation (T. Jacobson, Phys. Rev. Lett. 75
-(1995) 1260): the field `Φ = G - κ T` is symmetric and vanishes on the null cone, so `Φ = φ g`
-pointwise (**`PseudoInnerProductSpace.exists_eq_smul_innerSL_of_isNull`**) with `φ = tr_g Φ / n`;
-the contracted Bianchi identity (**`CovariantDerivative.divergenceBilin_einsteinTensor`**) and
-conservation give `0 = div Φ = dφ` (**`IsMetricCompatible.divergenceBilin_smul_innerSL`**), so `φ`
-is locally constant (**`isLocallyConstant_of_mfderiv_eq_zero`**) and `Λ = -φ`. The cosmological
-constant is therefore an integration constant, not an input. The physics form, with hypotheses on
-`T`, is `CovariantDerivative.exists_satisfiesEinstein_of_ricci_null`; for Lorentzian metrics the
-null vectors are supplied in every dimension by
-`PseudoRiemannian.rank_le_one_or_forall_exists_isNull` (in dimension two `G = 0` and the equation
-reads `Λ g = κ T`).
+* `PseudoRiemannian.rank_le_one_or_forall_exists_isNull`: every tangent space of a Lorentzian
+  manifold of dimension at least two contains a nonzero null vector.
+* `CovariantDerivative.exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`: Einstein's
+  equation with a locally constant `Λ` is its null–null part plus conservation.
+* `CovariantDerivative.exists_satisfiesEinstein_iff`: the same with a constant `Λ`, on a
+  preconnected manifold.
+* `CovariantDerivative.exists_satisfiesEinstein_of_ricci_null`: the form with hypotheses on `T`.
 
-## Hypotheses
+## Implementation notes
 
-* `hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x, ∃ k, IsNull k`. FORCED: on Euclidean `ℝ²` with the flat
-  connection the null–null equation is empty, and `κ T = dx²` is constant, symmetric and
-  divergence-free, while `G + Λ g = Λ g ≠ dx²` for every `Λ`. Pointwise this is the
-  counterexample `B = dx²` compiled in `tests/Jacobson.lean`.
-* `[PreconnectedSpace M]` in `exists_satisfiesEinstein_iff` and
-  `exists_satisfiesEinstein_of_ricci_null`. FORCED for a constant `Λ`: on the disjoint union of two
-  copies of Minkowski space with `κ T = 0` on one and `κ T = g` on the other, both Λ-vacua with
-  `Λ = 0` and `Λ = 1`, the right side holds and no single `Λ` works. Without it the conclusion is
-  a locally constant `Λ` (`exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`).
-* `hcov`, `ht` (a torsion-free metric connection). FORCED in every theorem that takes them. `ricci`
-  and `einsteinTensor` are defined for any connection, and `G + Λ g = κ T` with a symmetric `κ T`
-  forces `G`, hence `Ric`, to be symmetric; each witness has a non-symmetric `Ric` (with
-  `Ric(u, v) = tr (w ↦ R(w, u) v)`; the computations are in flat coordinates, `∇ = d + A`,
-  `R(X, Y) Z = (∂_X A)_Y Z - (∂_Y A)_X Z + [A_X, A_Y] Z` on constant fields).
-  - `hcov`: on the Minkowski plane `ℝ^{1,1}`, `g = dx² - dt²`, the torsion-free Weyl connection
-    `∇_X Y = ∂_X Y + α(X) Y + α(Y) X - g(X, Y) α♯` with `α = x dt`. Its curvature lies in
-    `co(1, 1)`, so in dimension two `Ric = f g + h dx ∧ dt` with `h` a nonzero multiple of
-    `dα = dx ∧ dt`'s coefficient: `Ric(u, v) - Ric(v, u) = -tr R(u, v) = -2 dα(u, v)`. With `T = 0`
-    the right side of the iff and the hypotheses of `exists_satisfiesEinstein_of_ricci_null` hold
-    (`Ric(k, k) = f g(k, k) = 0`), and `G + Λ g = 0` fails for every `Λ`.
-  - `ht`: on Minkowski `ℝ^{1,3}` (coordinates `t, x, y, z`), the metric connection
-    `∇ = ∇^g + ½ H` with totally skew torsion `H = f(x) dx ∧ dy ∧ dz`, `f` smooth with `f' ≠ 0`
-    (say `f(x) = x`). Its Ricci tensor has symmetric part `c f² (dx² + dy² + dz²)` for a constant
-    `c ≠ 0` (the `H²` term) and antisymmetric part `±½ f' dy ∧ dz ≠ 0` (the `δH` term). Take
-    `κ = 1` and `T = c f² dt² = Sym Ric - c f² g`: it is symmetric and smooth, `∇`-conserved (both
-    `div_∇ (Sym Ric)` and `div_∇ (c f² g)` are `d(c f²)`), and `T(k, k) = Ric(k, k)` on null `k`;
-    but `G` is not symmetric, so `G + Λ g ≠ T`.
-  These witnesses are checked by hand, not compiled: the library has the curvature in coordinates
-  for a Levi-Civita connection
-  (`CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`) and for the flat
-  connection plus a constant tensor (`curvatureTensor_trivialTangent_addOneForm_const`), and for
-  `CovariantDerivative.addOneForm` with a non-constant tensor only through its covariant
-  derivative (`curvatureTensor_addOneForm`), not in coordinates. For the Levi-Civita connection both
-  hypotheses hold (`IsLeviCivitaConnection`).
-* The four conditions on the right are FORCED by the left side, which implies each of them.
-  Differentiability is not implied by the other three: the induced connection on
-  `Hom(TM, Hom(TM, ℝ))` is the junk `0` on a field that is not differentiable at the point
-  (`IsCovariantDerivativeOn.homBundleAt`), so such a field has `divergenceBilin = 0` there.
-* In `exists_satisfiesEinstein_of_ricci_null` the conditions `hTs`, `hTd`, `hTc` on `T` are
-  FORCED, each on Minkowski space with its flat connection (`Ric = 0`) and `κ = 1`: a nonzero
-  constant antisymmetric `T` breaks only `hTs`; `T = f g` with `f` nowhere differentiable breaks
-  only `hTd` (its divergence is the junk `0`); `T = f g` with `f` smooth and non-constant breaks
-  only `hTc` (`div T = df`). In each case `G + Λ g = Λ g ≠ T` for every `Λ`.
-* The ambient instances of the `CovariantDerivative` theorems, `[FiniteDimensional ℝ E]`,
-  `[T2Space M]`, `[IsManifold I 4 M]`, `[IsContMDiffPseudoRiemannianBundle I 2 …]` and
-  `[ContMDiffCovariantDerivative cov 2]`, are those of main's
-  `CovariantDerivative.divergenceBilin_einsteinTensor`. They are unclassified: neither shown FORCED
-  nor recorded as ROUTE.
+The theorems are about a connection. For a torsion-free metric connection, the equation
+`CovariantDerivative.SatisfiesEinstein` is Einstein's equation of the metric,
+`PseudoRiemannian.SatisfiesEinstein`
+(`CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`).
+The null-vector hypothesis is sharp pointwise: on a space of rank at least two without nonzero
+null vectors, some symmetric form vanishing on the null cone is not a multiple of the metric
+(`PseudoInnerProductSpace.forall_exists_eq_smul_innerSL_iff`).
+
+## References
+
+* T. Jacobson, *Thermodynamics of spacetime: the Einstein equation of state*, Phys. Rev. Lett.
+  75 (1995), 1260.
+
+## Tags
+
+Einstein equation, cosmological constant, null cone, contracted Bianchi identity
 -/
 public section
 
@@ -100,9 +63,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **A Lorentzian manifold has null vectors at every point, or dimension at most one**: the
-dichotomy under which a symmetric form vanishing on the null cone is a multiple of the metric
-(`PseudoInnerProductSpace.forall_exists_eq_smul_innerSL_iff`). -/
+/-- Every tangent space of a Lorentzian manifold of dimension at least two contains a nonzero
+null vector: a form of index one on a space of dimension at least two is indefinite
+(`PseudoInnerProductSpace.exists_isNull_of_index_eq_one`). -/
 theorem rank_le_one_or_forall_exists_isNull [FiniteDimensional ℝ E] [IsLorentzian I M] :
     Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k := by
   rcases le_or_gt 2 (finrank ℝ E) with h | h
@@ -127,7 +90,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **Einstein's equation is its null–null part plus conservation**: on a manifold with nonzero
+/-- Einstein's equation is its null–null part plus conservation: on a manifold with nonzero
 null vectors at every point (or of dimension at most one), for a torsion-free metric connection,
 `G + Λ g = κ T` holds for some locally constant `Λ : M → ℝ` if and only if
 `Ric(k, k) = κ T(k, k)` for all null `k` and `κ T` is symmetric, differentiable and
@@ -224,12 +187,12 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff (hcov : cov.IsMe
     rw [innerSL_apply] at huv ⊢
     linarith
 
-/-- **Einstein's equation is its null–null part plus conservation**, on a connected manifold: for
-a torsion-free metric connection with nonzero null vectors at every point (or dimension at most
-one), `G + Λ g = κ T` holds for some constant `Λ` if and only if `Ric(k, k) = κ T(k, k)` for all
-null `k` and `κ T` is symmetric, differentiable and divergence-free.
-**`exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`**, with a locally constant function
-on a preconnected space constant (**`IsLocallyConstant.apply_eq_of_preconnectedSpace`**). -/
+/-- Einstein's equation is its null–null part plus conservation, on a preconnected manifold:
+for a torsion-free metric connection with nonzero null vectors at every point (or dimension at
+most one), `G + Λ g = κ T` holds for some constant `Λ` if and only if `Ric(k, k) = κ T(k, k)` for
+all null `k` and `κ T` is symmetric, differentiable and divergence-free. A locally constant
+function on a preconnected space is constant
+(`IsLocallyConstant.apply_eq_of_preconnectedSpace`). -/
 theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsMetricCompatible)
     (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
@@ -248,10 +211,10 @@ theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsMetricC
       rw [← hΛ.apply_eq_of_preconnectedSpace y x₀]
       exact he y
 
-/-- **Einstein's equation with a free cosmological constant from the null–null equation** (the
+/-- Einstein's equation with a free cosmological constant from the null–null equation (the
 classical step of Jacobson's derivation): for a symmetric, differentiable, divergence-free
 stress-energy field `T`, `Ric(k, k) = κ T(k, k)` for every null `k` gives `G + Λ g = κ T` for a
-constant `Λ`. **`exists_satisfiesEinstein_iff`** with `κ T` in place of the source. -/
+constant `Λ`. -/
 theorem exists_satisfiesEinstein_of_ricci_null [PreconnectedSpace M]
     (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0)
     (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k) {κ : ℝ}

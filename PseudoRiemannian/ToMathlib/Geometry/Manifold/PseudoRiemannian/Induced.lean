@@ -21,20 +21,13 @@ bilinear forms `(φ^* g)_x (u, v) = g (dφ u, dφ v)`. It is `C^n` when `φ` is 
 product space `W` is a pseudo-Riemannian manifold through its constant metric
 (`PseudoRiemannian.tangentPseudoInnerProductSpace`), so the metric induced by a map `ι : M → W`
 is the same `pullbackForm I 𝓘(ℝ, W) ι`, read in `W` through `mvfderiv` by
-`pullbackForm_vectorSpace_apply`: `⟪dι u, dι v⟫`.
+`PseudoRiemannian.pullbackForm_vectorSpace_apply`: `⟪dι u, dι v⟫`.
 
-No second carrier is introduced. A theorem about an induced metric takes the fibrewise instance
-`[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` with the defining hypothesis, an isometric
-immersion (`PseudoRiemannian.IsIsometricImmersion`, `PseudoRiemannian/Submanifold.lean`) or its
-pointwise form `⟪u, v⟫ = ⟪dι u, dι v⟫`; `Bundle.ContMDiffPseudoRiemannianMetric.pullback`
-installs it.
-
-**The Levi-Civita connection of an induced metric is the tangential part of the ambient
-derivative**: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` for every Levi-Civita connection, every signature
-and every codimension. The proof evaluates the Koszul formula of
-`CovariantDerivative.IsLeviCivitaConnection.apply_eq` in `W`, where the brackets are commutators of
-directional derivatives (`VectorField.mvfderiv_mlieBracket`). The product rules for maps into
-normed spaces that it uses are `Mathlib/Geometry/Manifold/MFDeriv/VectorValued.lean`.
+The Levi-Civita connection of an induced metric is the tangential part of the ambient
+derivative: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` for every Levi-Civita connection, in every
+signature and codimension (O'Neill, Lemma 4.3, for a flat ambient space). The proof evaluates the
+Koszul formula of `CovariantDerivative.IsLeviCivitaConnection.apply_eq` in `W`, where the brackets
+are commutators of directional derivatives (`VectorField.mvfderiv_mlieBracket`).
 
 ## Main definitions
 
@@ -45,17 +38,27 @@ normed spaces that it uses are `Mathlib/Geometry/Manifold/MFDeriv/VectorValued.l
 
 * `PseudoRiemannian.pullbackForm_apply`, `pullbackForm_vectorSpace_apply`: evaluation, and the
   form `⟪dι u, dι v⟫` induced by a map into a pseudo-inner product space.
-* `PseudoRiemannian.contMDiff_pullbackForm`: **a `C^{n+1}` map pulls a `C^n` metric back to a
-  `C^n` field of forms**, by evaluating on a local frame twice.
+* `PseudoRiemannian.contMDiff_pullbackForm`: a `C^{n+1}` map pulls a `C^n` metric back to a
+  `C^n` field of forms, by evaluating on a local frame twice.
 * `Bundle.ContMDiffPseudoRiemannianMetric.inner_pullback`, `inner_pullback_vectorSpace`: the
-  installed instance satisfies the defining hypothesis.
-* `CovariantDerivative.IsLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`: **the Levi-Civita
-  connection of an induced metric is the tangential part of the ambient derivative**.
+  pullback metric satisfies `⟪u, v⟫ = ⟪dφ u, dφ v⟫`.
+* `CovariantDerivative.IsLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`: the Levi-Civita
+  connection of an induced metric is the tangential part of the ambient derivative
+  (O'Neill, Lemma 4.3).
+
+## Implementation notes
+
+There is no type of induced metrics. A theorem about an induced metric takes the fibrewise
+instance `[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` together with the defining
+hypothesis, an isometric immersion (`PseudoRiemannian.IsIsometricImmersion`) or its pointwise form
+`⟪u, v⟫ = ⟪dι u, dι v⟫`; `Bundle.ContMDiffPseudoRiemannianMetric.pullback` provides such an
+instance. O'Neill takes a semi-Riemannian submanifold; here `ι` is any map satisfying the pointwise
+hypothesis, `C²` at the point.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapters 3 and 4.
+  Press (1983), Lemma 4.3.
 -/
 
 open Bundle NormedSpace PseudoInnerProductSpace
@@ -79,7 +82,7 @@ variable [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
 @[expose] public section
 
-/-- **The pullback of the metric of `N` along `φ`**, `(φ^* g)_x (u, v) = g (dφ u, dφ v)`. It is
+/-- The _pullback_ of the metric of `N` along `φ`, `(φ^* g)_x (u, v) = g (dφ u, dφ v)`. It is
 degenerate where `dφ` is not injective, or where its image is degenerate. -/
 noncomputable def pullbackForm (φ : M → N) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
@@ -90,18 +93,6 @@ noncomputable def pullbackForm (φ : M → N) (x : M) :
 end
 
 end Defs
-
-@[expose] public section
-
-/-- The form `⟪dι u, dι v⟫` induced by a map into a pseudo-inner product space: the pullback of
-the constant metric of `W`. -/
-@[deprecated pullbackForm (since := "2026-10-15")]
-noncomputable def inducedForm (ι : M → W) (x : M) :
-    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  letI := tangentPseudoInnerProductSpace W
-  pullbackForm I 𝓘(ℝ, W) ι x
-
-end
 
 public section
 
@@ -120,28 +111,18 @@ section VectorSpace
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **The metric induced by a map into a pseudo-inner product space** is `⟪dι u, dι v⟫`, read in
+/-- The metric induced by a map into a pseudo-inner product space is `⟪dι u, dι v⟫`, read in
 `W`. -/
-@[simp]
 theorem pullbackForm_vectorSpace_apply (ι : M → W) (x : M) (u v : TangentSpace I x) :
     pullbackForm I 𝓘(ℝ, W) ι x u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
   innerSL_apply (𝕜 := ℝ) (E := W) (mvfderiv I ι x u) (mvfderiv I ι x v)
-
-@[deprecated pullbackForm_vectorSpace_apply (since := "2026-10-15")]
-theorem inducedForm_apply (ι : M → W) (x : M) (u v : TangentSpace I x) :
-    inducedForm I ι x u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
-  pullbackForm_vectorSpace_apply I ι x u v
-
-@[deprecated pullbackForm (since := "2026-10-15")]
-theorem inducedForm_eq_pullbackForm (ι : M → W) : inducedForm I ι = pullbackForm I 𝓘(ℝ, W) ι :=
-  rfl
 
 end VectorSpace
 
 variable [FiniteDimensional ℝ E]
 
 variable {I J} in
-/-- **Pullbacks of metrics are smooth.** A `C^{n+1}` map pulls a `C^n` metric back to a `C^n`
+/-- Pullbacks of metrics are smooth. A `C^{n+1}` map pulls a `C^n` metric back to a `C^n`
 field of bilinear forms. Evaluating twice on a local frame reduces this to the pairing of the
 pushed-forward frame fields, which are `C^n` sections along `φ`. -/
 theorem contMDiff_pullbackForm {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (n + 1) M]
@@ -174,17 +155,6 @@ theorem contMDiff_pullbackForm {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (
   simp only [pullbackForm_apply]
   exact (hpush w x hx).inner_bundle (hpush w' x hx)
 
-variable {I} in
-@[deprecated contMDiff_pullbackForm (since := "2026-10-15")]
-theorem contMDiff_inducedForm {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (n + 1) M]
-    {ι : M → W} (hι : ContMDiff I 𝓘(ℝ, W) (n + 1) ι) :
-    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n
-      (fun x ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
-        (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x
-        (inducedForm I ι x)) :=
-  letI := tangentPseudoInnerProductSpace W
-  contMDiff_pullbackForm hι
-
 end
 
 end PseudoRiemannian
@@ -206,7 +176,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The pullback metric** along a `C^{n+1}` map whose pullback form is nondegenerate. -/
+/-- The _pullback metric_ along a `C^{n+1}` map whose pullback form is nondegenerate. -/
 noncomputable def pullback [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
     [IsContMDiffPseudoRiemannianBundle J n E' (TangentSpace J : N → Type _)]
     (φ : M → N) (hφ : ContMDiff I J (n + 1) φ)
@@ -216,15 +186,6 @@ noncomputable def pullback [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace
   symm x v w := by simp only [pullbackForm_apply, PseudoInnerProductSpace.inner_comm]
   nondegenerate := hnd
   contMDiff := contMDiff_pullbackForm hφ
-
-/-- The metric induced by a map into a pseudo-inner product space: the pullback metric of the
-constant metric of `W`. -/
-@[deprecated pullback (since := "2026-10-15")]
-noncomputable def induced (ι : M → W) (hι : ContMDiff I 𝓘(ℝ, W) (n + 1) ι)
-    (hnd : ∀ x (v : TangentSpace I x), (∀ w, inducedForm I ι x v w = 0) → v = 0) :
-    PseudoRiemannianMetric I n M :=
-  letI := tangentPseudoInnerProductSpace W
-  pullback ι hι hnd
 
 end
 
@@ -255,14 +216,6 @@ theorem inner_pullback_vectorSpace {ι : M → W} (hι : ContMDiff I 𝓘(ℝ, W
 
 end VectorSpace
 
-@[deprecated inner_pullback_vectorSpace (since := "2026-10-15")]
-theorem inner_induced {ι : M → W} (hι : ContMDiff I 𝓘(ℝ, W) (n + 1) ι)
-    (hnd : ∀ x (v : TangentSpace I x), (∀ w, inducedForm I ι x v w = 0) → v = 0)
-    (x : M) (u v : TangentSpace I x) :
-    letI := (induced ι hι hnd).toPseudoInnerProductSpace
-    inner ℝ u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
-  inducedForm_apply I ι x u v
-
 end
 
 end Bundle.ContMDiffPseudoRiemannianMetric
@@ -283,8 +236,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- **The Levi-Civita connection of an induced metric is the tangential part of the ambient
-derivative**: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` whenever the metric is `⟪dι ·, dι ·⟫`. This holds
+/-- The Levi-Civita connection of an induced metric is the tangential part of the ambient
+derivative: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` whenever the metric is `⟪dι ·, dι ·⟫`. This holds
 in every signature and codimension, and needs `ι` to be `C²` at the point only. The Koszul
 formula is evaluated in `W`, where Lie brackets are commutators of directional derivatives. -/
 theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsLeviCivitaConnection)

@@ -12,12 +12,12 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.SphericalHar
 /-!
 # Spherical harmonics and the Laplace–Beltrami operator of the round sphere
 
-The round sphere of a Euclidean space `EuclideanSpace ℝ ι` is the host pseudosphere
+The round sphere of a Euclidean space `EuclideanSpace ℝ ι` is the pseudosphere
 `pseudosphere (EuclideanSpace ℝ ι) 1`, with the metric induced by its inclusion and any
-Levi-Civita connection. Its Laplace–Beltrami operator is the library's intrinsic `laplacian`
-(the metric trace of the covariant Hessian, `div grad`). On the restriction of a harmonic
-homogeneous polynomial `p` of degree `ℓ` in `card ι = n + 1` variables it is multiplication by
-`−ℓ (ℓ + n − 1)` (`laplacian_eval_coe_of_mem_harmonicSubmodule`): on a quadric
+Levi-Civita connection. Its Laplace–Beltrami operator is `CovariantDerivative.laplacian`, the
+metric trace of the covariant Hessian. On the restriction of a harmonic homogeneous polynomial `p`
+of degree `ℓ` in `card ι = n + 1` variables it is multiplication by `−ℓ (ℓ + n − 1)`
+(`PseudoRiemannian.laplacian_eval_coe_of_mem_harmonicSubmodule`): on a quadric
 `Δ (f ∘ ι) = tr D²f − D²f(ι, ι) − n Df(ι)` (`IsQuadricImmersion.laplacian_comp`, `c = 1`), and for
 `p` the trace is the Euclidean Laplacian `Δ p = 0` while Euler's identities give
 `Dp(x)(x) = ℓ p(x)` and `D²p(x)(x, x) = ℓ (ℓ − 1) p(x)`. On `S²` (`n = 2`) this is
@@ -26,15 +26,24 @@ homogeneous polynomial `p` of degree `ℓ` in `card ι = n + 1` variables it is 
 ## Main statements
 
 * `PseudoInnerProductSpace.metricTrace_eq_sum_orthonormalBasis`,
-  `InnerProductSpace.laplacian_eq_metricTrace`: on a
-  Euclidean space the metric trace is the sum over an orthonormal basis, so the Laplacian is the
-  metric trace of the second derivative.
-* `MvPolynomial.IsHomogeneous.fderiv_eval_ofLp_self`, `fderiv_fderiv_eval_ofLp_self`: Euler's
-  identities.
-* `PseudoRiemannian.laplacian_eval_coe_of_mem_harmonicSubmodule`: **spherical harmonics are
-  eigenfunctions of the Laplace–Beltrami operator of the round sphere**.
+  `InnerProductSpace.laplacian_eq_metricTrace`: on a Euclidean space the metric trace is the sum
+  over an orthonormal basis, so the Laplacian is the metric trace of the second derivative.
+* `MvPolynomial.IsHomogeneous.fderiv_eval_ofLp_self`, `fderiv_fderiv_eval_ofLp_self`:
+  **Euler's identities**.
+* `PseudoRiemannian.laplacian_eval_coe_of_mem_harmonicSubmodule`: spherical harmonics are
+  eigenfunctions of the Laplace–Beltrami operator of the round sphere.
 * `EuclideanSpace.fact_finrank_fin_succ`: the instance that makes
   `pseudosphere (EuclideanSpace ℝ (Fin (n + 1))) 1` an `n`-manifold.
+
+## Conventions
+
+The Laplacian is `Δ f = div (grad f)` (O'Neill, Definition 3.50); the geometer's positive
+Laplacian `-div grad` is its negative.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Definition 3.50.
 -/
 
 open Module MvPolynomial PseudoInnerProductSpace PseudoRiemannian CovariantDerivative
@@ -48,7 +57,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 namespace PseudoInnerProductSpace
 
-/-- **The metric trace in an orthonormal basis**: on a Euclidean space,
+/-- The metric trace in an orthonormal basis: on a Euclidean space,
 `tr_g h = ∑ᵢ h(bᵢ, bᵢ)`. -/
 theorem metricTrace_eq_sum_orthonormalBasis {κ : Type*} [Fintype κ] [DecidableEq κ]
     (b : OrthonormalBasis κ ℝ V) (h : V →L[ℝ] V →L[ℝ] ℝ) :
@@ -63,7 +72,7 @@ theorem metricTrace_eq_sum_orthonormalBasis {κ : Type*} [Fintype κ] [Decidable
 
 end PseudoInnerProductSpace
 
-/-- **The Laplacian is the metric trace of the second derivative**, on a Euclidean space. -/
+/-- The Laplacian is the metric trace of the second derivative, on a Euclidean space. -/
 theorem InnerProductSpace.laplacian_eq_metricTrace (f : V → ℝ) (x : V) :
     Δ f x = metricTrace (fderiv ℝ (fderiv ℝ f) x) := by
   classical
@@ -130,8 +139,8 @@ variable {ι : Type*} [Fintype ι] {n : ℕ} [Fact (finrank ℝ (EuclideanSpace 
   {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
     (TangentSpace (𝓡 n) : pseudosphere (EuclideanSpace ℝ ι) 1 → Type _)}
 
-/-- **Spherical harmonics are eigenfunctions of the Laplace–Beltrami operator of the round
-sphere**: on the unit sphere of `EuclideanSpace ℝ ι`, `card ι = n + 1`, for any Levi-Civita
+/-- Spherical harmonics are eigenfunctions of the Laplace–Beltrami operator of the round
+sphere: on the unit sphere of `EuclideanSpace ℝ ι`, `card ι = n + 1`, for any Levi-Civita
 connection, the restriction of a harmonic homogeneous polynomial `p` of degree `ℓ` has intrinsic
 Laplacian `−ℓ (ℓ + n − 1) p`; on `S²`, `−Δ_{S²} Y = ℓ (ℓ + 1) Y`. It is
 `IsQuadricImmersion.laplacian_comp` with `Δ p = 0` and Euler's identities. -/

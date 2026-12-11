@@ -16,9 +16,9 @@ The Laplacian `Δf = div (grad f)` (O'Neill, Definition 3.50) is the divergence 
 gradient, relative to the given connection. Its linearity and product rule hold for `C²` germs in
 every signature, without torsion or compatibility assumptions. For a metric-compatible connection
 it is also the trace of the raised covariant differential, and so the metric contraction of the
-Hessian (`IsMetricCompatible.laplacian_eq_trace_hessian`). Choosing the Levi-Civita connection gives
-the Laplace–Beltrami operator in positive signature and the d'Alembert (wave) operator `□` in
-Lorentzian signature: one operator, whatever the signature.
+Hessian (`IsMetricCompatible.laplacian_eq_trace_hessian`). For the Levi-Civita connection it is
+the Laplace–Beltrami operator in positive signature and the d'Alembertian `□` in Lorentzian
+signature: one operator, whatever the signature.
 
 ## Main definitions
 
@@ -28,16 +28,23 @@ Lorentzian signature: one operator, whatever the signature.
 
 * `CovariantDerivative.laplacian_add`, `laplacian_sub`, `laplacian_neg`, `laplacian_const_smul`:
   linearity on `C²` germs.
-* `CovariantDerivative.laplacian_mul`: `Δ(fg) = f Δg + g Δf + 2 ⟪grad f, grad g⟫`.
+* `CovariantDerivative.laplacian_mul`: `Δ(fg) = f Δg + g Δf + 2 ⟪grad f, grad g⟫` (O'Neill,
+  Exercise 3.9(e)).
 * `CovariantDerivative.IsMetricCompatible.laplacian_eq_trace`: the trace of the raised covariant
   differential.
 * `CovariantDerivative.contMDiff_laplacian` and its local forms: two derivatives of the function
   and one of the metric are lost.
 
+## Conventions
+
+The Laplacian is `Δf = div (grad f)`, as in O'Neill (Definition 3.50); on `ℝⁿ` it is
+`Σ ∂²f/∂xᵢ²`. The positive Laplacian `-div grad` of spectral geometry is its negative. In
+Lorentzian signature `Δ` is the d'Alembertian, `-∂²f/∂t² + Σ ∂²f/∂xᵢ²` on Minkowski spacetime.
+
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (gradient, divergence, Laplacian: Definitions 3.47 and 3.50).
+  Press (1983), Definitions 3.47 and 3.50, Exercise 3.9.
 -/
 
 open Bundle NormedSpace Filter PseudoRiemannian
@@ -53,12 +60,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- **The Laplacian** `Δf = div (grad f)` (O'Neill, Definition 3.50), relative to the given
+/-- The Laplacian `Δf = div (grad f)` (O'Neill, Definition 3.50), relative to the given
 connection; the d'Alembertian `□` in Lorentzian signature. -/
 @[expose] def laplacian (f : M → ℝ) : M → ℝ :=
   cov.divergence (gradient I f)
-
-@[deprecated (since := "2026-10-15")] alias waveOperator := laplacian
 
 theorem laplacian_apply (f : M → ℝ) (x : M) :
     cov.laplacian f x =
@@ -70,10 +75,6 @@ theorem laplacian_apply (f : M → ℝ) (x : M) :
 
 @[simp] theorem laplacian_zero : cov.laplacian (0 : M → ℝ) = 0 :=
   cov.laplacian_const 0
-
-@[deprecated (since := "2026-10-15")] alias waveOperator_apply := laplacian_apply
-@[deprecated (since := "2026-10-15")] alias waveOperator_const := laplacian_const
-@[deprecated (since := "2026-10-15")] alias waveOperator_zero := laplacian_zero
 
 section Algebra
 
@@ -168,14 +169,6 @@ theorem IsMetricCompatible.laplacian_eq_trace (hcov : cov.IsMetricCompatible)
       (mvfderiv I f y)) x).toLinearMap = _
   rw [hcov.cov_sharpL hdf]
 
-@[deprecated (since := "2026-10-15")] alias waveOperator_neg := laplacian_neg
-@[deprecated (since := "2026-10-15")] alias waveOperator_const_smul := laplacian_const_smul
-@[deprecated (since := "2026-10-15")] alias waveOperator_add := laplacian_add
-@[deprecated (since := "2026-10-15")] alias waveOperator_sub := laplacian_sub
-@[deprecated (since := "2026-10-15")] alias waveOperator_mul := laplacian_mul
-@[deprecated (since := "2026-10-15")] alias IsMetricCompatible.waveOperator_eq_trace :=
-  IsMetricCompatible.laplacian_eq_trace
-
 end Algebra
 
 section Regularity
@@ -199,7 +192,7 @@ theorem contMDiff_laplacian [ContMDiffCovariantDerivative cov n]
 
 variable [T2Space M] [IsManifold I (n + 1) M] [ContMDiffCovariantDerivative cov n]
 
-/-- Native connection locality restricts the regularity theorem to open domains. -/
+/-- By locality of the connection, the regularity theorem holds on open sets. -/
 theorem contMDiffOn_laplacian_of_isOpen {s : Set M} (hs : IsOpen s)
     (hf : ContMDiffOn I 𝓘(ℝ) ((n + 1) + 1) f s) (hn : n + 1 ≤ ∞) :
     ContMDiffOn I 𝓘(ℝ) n (cov.laplacian f) s :=
@@ -211,12 +204,6 @@ theorem contMDiffAt_laplacian
     {x : M} (hf : ContMDiffAt I 𝓘(ℝ) ((n + 1) + 1) f x) (hn : n + 1 < ∞) :
     ContMDiffAt I 𝓘(ℝ) n (cov.laplacian f) x :=
   cov.contMDiffAt_divergence hf.gradient hn
-
-@[deprecated (since := "2026-10-15")] alias contMDiffOn_waveOperator := contMDiffOn_laplacian
-@[deprecated (since := "2026-10-15")] alias contMDiff_waveOperator := contMDiff_laplacian
-@[deprecated (since := "2026-10-15")] alias contMDiffOn_waveOperator_of_isOpen :=
-  contMDiffOn_laplacian_of_isOpen
-@[deprecated (since := "2026-10-15")] alias contMDiffAt_waveOperator := contMDiffAt_laplacian
 
 end Regularity
 

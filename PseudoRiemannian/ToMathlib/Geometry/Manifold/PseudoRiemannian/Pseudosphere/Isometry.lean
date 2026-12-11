@@ -14,32 +14,38 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Indef
 
 A linear isometry `f` of a pseudo-inner product space `V` maps each pseudosphere
 `pseudosphere V c = {⟪x, x⟫ = c}` to itself and restricts to an analytic diffeomorphism of it
-(`pseudosphere.diffeomorphOfIsOrthogonal`), which is an **isometry of the induced metric**: the
+(`pseudosphere.diffeomorphOfIsOrthogonal`), which is an isometry of the induced metric: the
 inclusion composed with the restriction is `f` composed with the inclusion, an isometric immersion
 (`PseudoRiemannian.IsIsometricImmersion.of_comp`). A skew-adjoint `A ∈ so(V)` is tangent to every
-pseudosphere, and its restriction `pseudosphere.skewField n A` is a **Killing field**: the linear
+pseudosphere, and its restriction `pseudosphere.skewField n A` is a Killing field: the linear
 field `y ↦ A y` of `V` is Killing (O'Neill, Example 9.29(2)) and a tangent Killing field restricts
 to a Killing field (O'Neill, Exercise 9.7(a)). Nothing depends on the signature or on the sign of
 `c`.
 
-The indefinite orthogonal group is the coordinate form, with no new carrier: if `B = ⟪·, ·⟫` has
-Gram matrix `η` in a basis `b` (`LinearMap.toMatrix₂ b b B = η`), then a linear map whose matrix
-lies in `Matrix.indefiniteOrthogonalGroup p q ℝ` restricts to an isometry, and one whose matrix lies
-in `LieAlgebra.Orthogonal.so' p q ℝ` restricts to a Killing field. On the model space
-`p ⊕ q → ℝ` with `PseudoInnerProductSpace.ofIndefiniteDiagonal p q`, `O(p, q)` acts by matrix
+In coordinates, if `B = ⟪·, ·⟫` has Gram matrix `η` in a basis `b`
+(`LinearMap.toMatrix₂ b b B = η`), then a linear map whose matrix lies in
+`Matrix.indefiniteOrthogonalGroup p q ℝ` restricts to an isometry, and one whose matrix lies in
+`LieAlgebra.Orthogonal.so' p q ℝ` restricts to a Killing field. On the model space `p ⊕ q → ℝ`
+with `PseudoInnerProductSpace.ofIndefiniteDiagonal p q`, `O(p, q)` acts by matrix
 multiplication.
 
 ## Main statements
 
-* `PseudoRiemannian.isIsometricImmersion_diffeomorphOfIsOrthogonal`: **linear isometries restrict to
-  isometries of pseudospheres** (O'Neill, Proposition 4.30, existence part).
-* `PseudoRiemannian.isKilling_skewField`: **`so(V)` acts by Killing fields**.
+* `PseudoRiemannian.isIsometricImmersion_diffeomorphOfIsOrthogonal`: linear isometries of `V`
+  restrict to isometries of each pseudosphere, the restriction step in the proof of O'Neill,
+  Proposition 4.30.
+* `PseudoRiemannian.isKilling_skewField`: `so(V)` acts by Killing fields.
 * `PseudoRiemannian.isIsometricImmersion_of_toMatrix_mem_indefiniteOrthogonalGroup`,
   `PseudoRiemannian.isKilling_skewField_of_toMatrix_mem_so'`: the same in a basis with Gram matrix
   `η`, through `O(p, q)` and `so' p q`.
 * `Matrix.IndefiniteOrthogonalGroup.smul_mem_pseudosphere`,
   `PseudoRiemannian.isIsometricImmersion_indefiniteOrthogonalGroup`,
   `PseudoRiemannian.isKilling_skewField_of_mem_so'`: on the model space `p ⊕ q → ℝ`.
+
+## TODO
+
+* O'Neill, Proposition 4.30: for frames at points `p` and `q` of a pseudosphere, a unique linear
+  isometry of `V` maps `p` to `q` and the first frame to the second.
 
 ## References
 
@@ -61,9 +67,10 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **Linear isometries restrict to isometries of pseudospheres** (O'Neill, Proposition 4.30): for
-`f` preserving the form, the restriction of `f` to `pseudosphere V c` preserves the induced metric.
-Through the inclusion `ι` it reads `ι ∘ f|_S = f ∘ ι`, a composition of isometric immersions. -/
+/-- Linear isometries restrict to isometries of pseudospheres, the restriction step in the proof
+of O'Neill, Proposition 4.30: for `f` preserving the form, the restriction of `f` to
+`pseudosphere V c` preserves the induced metric. Through the inclusion `ι` it reads
+`ι ∘ f|_S = f ∘ ι`, a composition of isometric immersions. -/
 theorem isIsometricImmersion_diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
     (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     IsIsometricImmersion (⟨pseudosphere.diffeomorphOfIsOrthogonal (c := c) n f hf,
@@ -81,7 +88,7 @@ theorem isIsometricImmersion_diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
   rw [heq]
   exact (isIsometricImmersion_continuousLinearMap hf).comp isIsometricImmersion_coe_pseudosphere
 
-/-- **`so(V)` acts on pseudospheres by Killing fields** (O'Neill, Example 9.29(2) and
+/-- `so(V)` acts on pseudospheres by Killing fields (O'Neill, Example 9.29(2) and
 Exercise 9.7(a)): for skew-adjoint `A`, the restriction `skewField n A` of the linear field
 `y ↦ A y` to `pseudosphere V c` is Killing for its induced metric, in every signature and for every
 `c ≠ 0`. -/
@@ -107,8 +114,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **`O(p, q)` acts on pseudospheres by isometries**, without coordinates: in a basis `b` in which
-the form has Gram matrix `η`, a linear map whose matrix lies in `O(p, q)` preserves the form
+/-- `O(p, q)` acts on pseudospheres by isometries: in a basis `b` in which the form has Gram
+matrix `η`, a linear map whose matrix lies in `O(p, q)` preserves the form
 (`LinearMap.toMatrix_mem_indefiniteOrthogonalGroup_iff`), hence restricts to an isometry of each
 pseudosphere. -/
 theorem isIsometricImmersion_of_toMatrix_mem_indefiniteOrthogonalGroup
@@ -121,8 +128,8 @@ theorem isIsometricImmersion_of_toMatrix_mem_indefiniteOrthogonalGroup
         C^1⟮(𝓡 n), pseudosphere V c; (𝓡 n), pseudosphere V c⟯) :=
   isIsometricImmersion_diffeomorphOfIsOrthogonal f _
 
-/-- **`so' p q` acts on pseudospheres by Killing fields**, without coordinates: in a basis `b` in
-which the form has Gram matrix `η`, a linear map whose matrix lies in `so' p q` is skew-adjoint
+/-- `so' p q` acts on pseudospheres by Killing fields: in a basis `b` in which the form has Gram
+matrix `η`, a linear map whose matrix lies in `so' p q` is skew-adjoint
 (`LinearMap.toMatrix_mem_so'_iff`), hence restricts to a Killing field of each pseudosphere. -/
 theorem isKilling_skewField_of_toMatrix_mem_so'
     (hb : LinearMap.toMatrix₂ b b (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm =
@@ -151,7 +158,7 @@ theorem _root_.Matrix.IndefiniteOrthogonalGroup.isOrthogonal_toContinuousLinearM
   simpa [Matrix.toLin'_apply] using h x y
 
 omit [NeZero c] in
-/-- **`O(p, q)` acts on the pseudospheres of signature `(p, q)`.** -/
+/-- `O(p, q)` acts on the pseudospheres of signature `(p, q)`. -/
 theorem _root_.Matrix.IndefiniteOrthogonalGroup.smul_mem_pseudosphere
     (A : Matrix.indefiniteOrthogonalGroup p q ℝ) {v : p ⊕ q → ℝ}
     (hv : v ∈ pseudosphere (p ⊕ q → ℝ) c) : A • v ∈ pseudosphere (p ⊕ q → ℝ) c := by
@@ -159,7 +166,7 @@ theorem _root_.Matrix.IndefiniteOrthogonalGroup.smul_mem_pseudosphere
     (Matrix.IndefiniteOrthogonalGroup.isOrthogonal_toContinuousLinearMap A) hv
   simpa [Matrix.toLin'_apply, Matrix.IndefiniteOrthogonalGroup.smul_def] using h
 
-/-- **`O(p, q)` acts on the pseudospheres of signature `(p, q)` by isometries**: the restriction
+/-- `O(p, q)` acts on the pseudospheres of signature `(p, q)` by isometries: the restriction
 of `x ↦ A x` is an isometry of the induced metric. For `q = Unit` and `c > 0` this is the Lorentz
 group acting on de Sitter space. -/
 theorem isIsometricImmersion_indefiniteOrthogonalGroup
@@ -171,7 +178,7 @@ theorem isIsometricImmersion_indefiniteOrthogonalGroup
         C^1⟮(𝓡 n), pseudosphere (p ⊕ q → ℝ) c; (𝓡 n), pseudosphere (p ⊕ q → ℝ) c⟯) :=
   isIsometricImmersion_diffeomorphOfIsOrthogonal _ _
 
-/-- **`so' p q` acts on the pseudospheres of signature `(p, q)` by Killing fields**: the
+/-- `so' p q` acts on the pseudospheres of signature `(p, q)` by Killing fields: the
 restriction of `x ↦ X x` is Killing, for every `X ∈ so' p q ℝ`. -/
 theorem isKilling_skewField_of_mem_so' {X : Matrix (p ⊕ q) (p ⊕ q) ℝ}
     (hX : X ∈ LieAlgebra.Orthogonal.so' p q ℝ) :

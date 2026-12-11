@@ -13,8 +13,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.SpecificFunct
 
 An open subset `U : Opens M` of a manifold is a manifold through Mathlib's
 `TopologicalSpace.Opens.instChartedSpace`, whose charts restrict those of `M`, and the inclusion
-has the identity as differential (noether's `mfderiv_subtype_val`). The fibres of `TU` are those
-of `TM`, so the metric of `M` restricts with no new carrier: on `TangentSpace I x`, `x : U`, the
+has the identity as differential (`mfderiv_subtype_val`). The fibres of `TU` are those
+of `TM`, so the metric of `M` restricts with no new definition: on `TangentSpace I x`, `x : U`, the
 pairing is that of `TangentSpace I (x : M)`, and `⟪u, v⟫_U = ⟪u, v⟫_M` holds by `rfl`. Its
 regularity is that of `M`, read through the pullback form of the inclusion
 (`PseudoRiemannian.contMDiff_pullbackForm`).
@@ -29,16 +29,6 @@ vanishing shape tensor (`IsIsometricImmersion.inner_curvatureTensor`,
 theorems about the existing objects of `U` (any Levi-Civita connection of the restricted metric,
 for instance `leviCivitaConnection I U`); no restricted connection is defined.
 
-The instances are scoped (`open scoped TopologicalSpace.Opens`): an open subset of a vector space
-with its own metric (`PseudoRiemannian/OpenSubset.lean`, the null chart of `dS₂`) keeps its
-instance.
-
-**Hypotheses.** `IsManifold I ∞ M`, `T2Space M`, `FiniteDimensional ℝ E`: ROUTE (the Gauss
-equation and the Levi-Civita API are stated for smooth finite-dimensional manifolds; the metric
-instance needs only `C^(n+1)`, `isContMDiffPseudoRiemannianBundle`). Both connections Levi-Civita:
-FORCED (a non-metric connection of `U` need not agree with that of `M`). `φ` of class `C²` at the
-point: ROUTE (the classical Hessian; off `C²` both sides are junk values of `hessian`).
-
 ## Main definitions
 
 * `TopologicalSpace.Opens.instPseudoInnerProductSpaceTangentSpace` (scoped): the restricted
@@ -50,19 +40,26 @@ point: ROUTE (the classical Hessian; off `C²` both sides are junk values of `he
 ## Main statements
 
 * `TopologicalSpace.Opens.inner_tangentSpace`, `isIsometricImmersion_subtypeVal`,
-  `mpullback_subtypeVal`, `mdifferentiableAt_restrict`: the metric, the inclusion, and restricted
-  fields.
-* `CovariantDerivative.IsLeviCivitaConnection.apply_restrict`: **the Levi-Civita connection
-  restricts**, `∇^U_v (Y|_U) = ∇_v Y`.
+  `mpullback_subtypeVal_apply`, `mdifferentiableAt_mpullback_subtypeVal`: the metric, the
+  inclusion, and restricted fields.
+* `CovariantDerivative.IsLeviCivitaConnection.apply_restrict`: the Levi-Civita connection
+  restricts, `∇^U_v (Y|_U) = ∇_v Y`.
 * `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_restrict`, `ricci_restrict`,
-  `scalarCurvature_restrict`: **naturality of curvature**.
+  `scalarCurvature_restrict`: naturality of curvature.
 * `CovariantDerivative.IsLeviCivitaConnection.hessian_restrict`, `laplacian_restrict`:
-  **naturality of the Hessian and Laplacian**, `Hess_U (φ|_U) = Hess_M φ` on `U`.
+  naturality of the Hessian and Laplacian, `Hess_U (φ|_U) = Hess_M φ` on `U`.
+
+## Implementation notes
+
+The instances are scoped (`open scoped TopologicalSpace.Opens`), so that an open subset of a
+vector space with its own metric (`OpenSubset.lean`) keeps its instance. The Levi-Civita
+statements take `M` smooth and finite-dimensional, and Hausdorff where the Gauss equation is used;
+the restricted metric itself needs only a `C^(n+1)` atlas (`isContMDiffPseudoRiemannianBundle`).
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapters 3 and 4 (open submanifolds, 3.59 and 4.5).
+  Press (1983), Proposition 3.59 and the Gauss equation, Theorem 4.5.
 -/
 
 public section
@@ -79,7 +76,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The restricted metric -/
 
-/-- **The metric of an open submanifold**: the fibre of `TU` at `x` is the fibre of `TM` at `x`,
+/-- The metric of an open submanifold: the fibre of `TU` at `x` is the fibre of `TM` at `x`,
 with its pairing. -/
 noncomputable scoped instance instPseudoInnerProductSpaceTangentSpace (x : U) :
     PseudoInnerProductSpace ℝ (TangentSpace I x) :=
@@ -92,7 +89,7 @@ theorem inner_tangentSpace (x : U) (u v : TangentSpace I x) :
 
 variable [FiniteDimensional ℝ E]
 
-/-- **The restricted metric is `C^n`** where the metric of `M` is, for a `C^(n+1)` atlas: it is
+/-- The restricted metric is `C^n` where the metric of `M` is, for a `C^(n+1)` atlas: it is
 the pullback form of the inclusion, whose differential is the identity. -/
 theorem isContMDiffPseudoRiemannianBundle {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (n + 1) M]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
@@ -117,7 +114,7 @@ scoped instance instIsContMDiffPseudoRiemannianBundle {n : ℕ∞ω} [IsManifold
 /-! ### The inclusion -/
 
 omit [FiniteDimensional ℝ E] in
-/-- **The inclusion of an open submanifold is an isometric immersion**, of the same dimension. -/
+/-- The inclusion of an open submanifold is an isometric immersion, of the same dimension. -/
 theorem isIsometricImmersion_subtypeVal :
     IsIsometricImmersion (⟨Subtype.val, contMDiff_subtype_val⟩ : C^1⟮I, U; I, M⟯) :=
   ⟨contMDiff_subtype_val, fun x u v ↦ by
@@ -136,7 +133,7 @@ theorem isInvertible_mfderiv_subtypeVal (x : U) :
   exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] [FiniteDimensional ℝ E] in
-/-- **The restriction of a field to `U`** is its pullback along the inclusion,
+/-- The restriction of a field to `U` is its pullback along the inclusion,
 `(Y|_U)(y) = Y y`. -/
 theorem mpullback_subtypeVal_apply (Y : Π y : M, TangentSpace I y) (y : U) :
     VectorField.mpullback I I (Subtype.val : U → M) Y y = Y y := by
@@ -149,7 +146,7 @@ theorem mpullback_subtypeVal_apply (Y : Π y : M, TangentSpace I y) (y : U) :
   exact h2
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
-/-- **A field differentiable at `x` restricts to a field differentiable at `x`.** -/
+/-- A field differentiable at `x` restricts to a field differentiable at `x`. -/
 theorem mdifferentiableAt_mpullback_subtypeVal [IsManifold I 2 M] {Y : Π y : M, TangentSpace I y}
     {x : U} (hY : MDiffAt (T% Y) (x : M)) :
     MDiffAt (T% (VectorField.mpullback I I (Subtype.val : U → M) Y)) x :=
@@ -175,7 +172,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {covU : CovariantDerivative I E (TangentSpace I : U → Type _)}
 
 omit [T2Space M] in
-/-- **The Levi-Civita connection restricts to an open submanifold**: for Levi-Civita connections
+/-- The Levi-Civita connection restricts to an open submanifold: for Levi-Civita connections
 `∇` of `M` and `∇^U` of `U` and a field `Y` differentiable at `x`, `∇^U_v (Y|_U) = ∇_v Y` at `x`,
 with `Y|_U = mpullback Subtype.val Y` (`mpullback_subtypeVal_apply`). This is
 `mfderiv_apply_eq_of_related` along the inclusion, whose differential is the identity. -/
@@ -204,7 +201,7 @@ theorem apply_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviC
 
 variable [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1]
 
-/-- **The curvature of an open submanifold is that of `M`**: the Gauss equation for the inclusion,
+/-- The curvature of an open submanifold is that of `M`: the Gauss equation for the inclusion,
 whose shape tensor vanishes in equal dimension. -/
 theorem curvatureTensor_restrict (hcovU : covU.IsLeviCivitaConnection)
     (hcov : cov.IsLeviCivitaConnection) (x : U) (u v w : TangentSpace I x) :
@@ -221,7 +218,7 @@ theorem curvatureTensor_restrict (hcovU : covU.IsLeviCivitaConnection)
   exact (flatEquiv_apply (E := TangentSpace I x) _ _).trans
     ((key t).trans (flatEquiv_apply _ _).symm)
 
-/-- **The Ricci tensor of an open submanifold is that of `M`.** -/
+/-- The Ricci tensor of an open submanifold is that of `M`. -/
 theorem ricci_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
     (x : U) (u v : TangentSpace I x) : covU.ricci x u v = cov.ricci x u v := by
   rw [ricci_apply]
@@ -229,7 +226,7 @@ theorem ricci_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviC
   exact congrArg (LinearMap.trace ℝ (TangentSpace I x))
     (LinearMap.ext fun w ↦ curvatureTensor_restrict hcovU hcov x w u v)
 
-/-- **The scalar curvature of an open submanifold is that of `M`.** -/
+/-- The scalar curvature of an open submanifold is that of `M`. -/
 theorem scalarCurvature_restrict (hcovU : covU.IsLeviCivitaConnection)
     (hcov : cov.IsLeviCivitaConnection) (x : U) :
     covU.scalarCurvature x = cov.scalarCurvature x := by
@@ -240,7 +237,7 @@ theorem scalarCurvature_restrict (hcovU : covU.IsLeviCivitaConnection)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)) ∘L A).toLinearMap) h
 
 omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
-/-- **The Hessian of an open submanifold is that of `M`**: `Hess_U (φ|_U) = Hess_M φ` at points
+/-- The Hessian of an open submanifold is that of `M`: `Hess_U (φ|_U) = Hess_M φ` at points
 of `U` where `φ` is `C²` (`IsIsometricImmersion.hessian_comp_of_finrank_eq`). -/
 theorem hessian_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : M → F} {x : U}
@@ -253,7 +250,7 @@ theorem hessian_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLev
   exact h
 
 omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
-/-- **The Laplacian of an open submanifold is that of `M`**: `Δ_U (φ|_U) = Δ_M φ` at points of `U`
+/-- The Laplacian of an open submanifold is that of `M`: `Δ_U (φ|_U) = Δ_M φ` at points of `U`
 where `φ` is `C²`. -/
 theorem laplacian_restrict (hcovU : covU.IsLeviCivitaConnection)
     (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ} {x : U} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :

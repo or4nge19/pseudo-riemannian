@@ -13,20 +13,34 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Propagation of the differentiated Einstein–dust source equation
 
-In the proof of Theorem 2.1, Choquet-Bruhat and Friedrich recover equation (2.7) from
-(2.8) by an ODE “along the integral curves of u”. A candidate for the reduced Ricci
-tensor and the prescribed source have equal covariant derivatives along those curves.
-One initial value thus recovers the undifferentiated equation on the entire worldline.
+A candidate `R` for the reduced Ricci tensor and the prescribed dust source `S` have equal
+covariant derivatives along the integral curves of the matter velocity, so one initial value
+recovers the undifferentiated equation `R = S` on the whole worldline. This is the step of the
+proof of Theorem 2.1 of Choquet-Bruhat and Friedrich that recovers their equation (2.7) from
+(2.8) by an ODE along the integral curves of `u`.
 
-Y. Choquet-Bruhat and H. Friedrich, *Motion of Isolated bodies*, §2.2, p. 6.
-<https://arxiv.org/pdf/gr-qc/0605096#page=6>
+## Main statements
 
-## Hypotheses
+* `CovariantDerivative.IsMetricCompatible.eq_dust_source_along`: equality to the dust source at
+  one time propagates along any parametrization tangent to the matter velocity.
+* `CovariantDerivative.IsMetricCompatible.eq_dust_source_of_isMIntegralCurveOn`: the same along
+  an integral curve of the velocity, which may have a finite endpoint.
 
-Continuity of `R`, `S` and of the velocity along the curve on all of `s` (`hcR`, `hcS`, `hv`) is
-the **route** of the uniqueness argument: differentiability is assumed only on `interior s`, and
-continuity carries the equality to the endpoints. The conservation laws and the differentiated
-equation are assumed only almost everywhere.
+## Implementation notes
+
+Differentiability is asked only on `interior s`, and continuity of `R`, `S` and the velocity on
+all of `s` carries the equality to the endpoints. The conservation laws and the differentiated
+equation are asked only almost everywhere, the mass density may vanish, and the parameter speed
+may change sign.
+
+## References
+
+* Y. Choquet-Bruhat and H. Friedrich, *Motion of isolated bodies*, Class. Quantum Grav. 23
+  (2006), 5941–5950, arXiv:gr-qc/0605096, §2.2, p. 6.
+
+## Tags
+
+dust, Einstein equation, transport equation, integral curve
 -/
 
 public section

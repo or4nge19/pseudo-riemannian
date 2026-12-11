@@ -12,24 +12,20 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HomTrace
 
 /-!
-# The Einstein constraint equations of a hypersurface
+# The contracted Gauss and Codazzi equations of a hypersurface
 
 Contracting the Gauss and Codazzi equations of a hypersurface with unit normal `ν` of sign
-`ε = ±1` gives the normal components of the Einstein tensor of the ambient manifold, in every
+`ε = ±1` gives the normal components of the Einstein tensor `G` of the ambient manifold, in every
 signature:
+
 * `2 G(ν, ν) = -ε scal_γ + (tr_γ B)² - |B|²_γ` (the contracted Gauss equation),
 * `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)` (the contracted Codazzi equation),
 
-with `γ` the induced metric, `B` the second fundamental form in O'Neill's sign and `scal_γ`,
-`div_γ` those of the Levi-Civita connection of `γ`. For a spacelike hypersurface (`ε = -1`) the
-right sides are the Hamiltonian and momentum constraint functions, so **Einstein's equation
-`G + Λ g = κ T` implies the constraint equations** for `(γ, B)`, with energy density `ρ = T(ν, ν)`
-and momentum density `j = -T(ν, dι ·)`.
-
-The traces of `N` split along `T N = dι (T M) ⊕ ℝ ν`
-(`PseudoInnerProductSpace.trace_eq_sum_inner_add`, `metricTrace_eq_sum_add`) and are evaluated in
-a basis of `T M` and its metric dual basis; pair symmetry of the ambient curvature moves the
-normal into the slots of the Gauss and Codazzi equations.
+with `γ` the induced metric, `B` the second fundamental form in O'Neill's sign, and the scalar
+curvature, divergence and traces those of `γ` and its Levi-Civita connection. For a spacelike
+hypersurface (`ε = -1`) the right sides are the Hamiltonian and momentum constraint functions, so
+Einstein's equation `G + Λ g = κ T` implies the constraint equations of general relativity
+(Wald) for `(γ, B)`, with energy density `ρ = T(ν, ν)` and momentum density `j = -T(ν, dι ·)`.
 
 ## Main statements
 
@@ -37,23 +33,30 @@ normal into the slots of the Gauss and Codazzi equations.
   basis and its metric dual basis.
 * `PseudoInnerProductSpace.trace_eq_sum_inner_add`, `metricTrace_eq_sum_add`: traces on a space
   of one dimension more.
-* `CovariantDerivative.IsMetricCompatible.mvfderiv_metricTrace` (`MetricDivergence.lean`) gives
-  `d (tr_g h) = tr_g (∇ h)`.
 * `CovariantDerivative.SatisfiesEinstein.apply`: Einstein's equation on two vectors.
-* `PseudoRiemannian.IsUnitNormal.two_mul_einsteinTensor_apply_self`: **the contracted Gauss
+* `PseudoRiemannian.IsUnitNormal.two_mul_einsteinTensor_apply_self`: the **contracted Gauss
   equation**.
-* `PseudoRiemannian.IsUnitNormal.einsteinTensor_apply_mfderiv`: **the contracted Codazzi
+* `PseudoRiemannian.IsUnitNormal.einsteinTensor_apply_mfderiv`: the **contracted Codazzi
   equation**.
-* `PseudoRiemannian.IsUnitNormal.satisfiesConstraints`: **Einstein's equation implies the
-  constraint equations** on a spacelike hypersurface.
+* `PseudoRiemannian.IsUnitNormal.satisfiesConstraints`: Einstein's equation implies the
+  constraint equations on a spacelike hypersurface.
+
+## Implementation notes
+
+The traces of `N` split along `T N = dι (T M) ⊕ ℝ ν`
+(`PseudoInnerProductSpace.trace_eq_sum_inner_add`, `metricTrace_eq_sum_add`) and are evaluated in
+a basis of `T M` and its metric dual basis; pair symmetry of the ambient curvature moves the
+normal into the slots of the Gauss and Codazzi equations, and
+`CovariantDerivative.IsMetricCompatible.mvfderiv_metricTrace`, `d (tr_g h) = tr_g (∇ h)`, gives the
+trace term of the contracted Codazzi equation.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapters 4 and 12.
-* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), §10.2.
+  Press (1983), Theorem 4.5 and Proposition 4.33.
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Yvonne Choquet-Bruhat, *General Relativity and the Einstein Equations*, Oxford University
-  Press (2009), chapter VI.
+  Press (2009).
 -/
 
 public section
@@ -79,7 +82,7 @@ theorem eq_sum_inner_sharpL_coord (v : U) :
   rfl
 
 omit [DecidableEq ι] in
-/-- **Contractions with a basis and its metric dual basis are symmetric**:
+/-- Contractions with a basis and its metric dual basis are symmetric:
 `Σ_i β(dᵢ, bᵢ) = Σ_i β(bᵢ, dᵢ)` for every bilinear form `β`. -/
 theorem sum_apply_sharpL_coord_comm (β : U →ₗ[ℝ] U →ₗ[ℝ] ℝ) :
     ∑ i, β (sharpL U (LinearMap.toContinuousLinearMap (b.coord i))) (b i) =
@@ -97,7 +100,7 @@ theorem sum_apply_sharpL_coord_comm (β : U →ₗ[ℝ] U →ₗ[ℝ] ℝ) :
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [inner_comm]
 
-/-- **The metric pairing of bilinear forms in a basis**:
+/-- The metric pairing of bilinear forms in a basis:
 `⟨h, k⟩ = Σ_{i,j} k(bᵢ, dⱼ) h(bⱼ, dᵢ)`, with `dᵢ` the metric dual basis. -/
 theorem metricInner_eq_sum (h k : U →L[ℝ] U →L[ℝ] ℝ) :
     metricInner h k = ∑ i, ∑ j,
@@ -122,7 +125,7 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
   {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℝ U)
 
 omit [ContinuousSMul ℝ W] [T2Space W] in
-/-- **The trace on an ambient space of one dimension more**: for an isometry `L` with image
+/-- The trace on an ambient space of one dimension more: for an isometry `L` with image
 orthogonal to a non-null `n`, `tr A = Σᵢ ⟪L dᵢ, A (L bᵢ)⟫ + ⟪A n, n⟫ / ⟪n, n⟫`, with `dᵢ` the
 metric dual basis of `bᵢ`. -/
 theorem trace_eq_sum_inner_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
@@ -136,7 +139,7 @@ theorem trace_eq_sum_inner_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, inner_adjoint_right]
 
-/-- **The metric trace on an ambient space of one dimension more**:
+/-- The metric trace on an ambient space of one dimension more:
 `tr_g β = Σᵢ β(L bᵢ, L dᵢ) + β(n, n) / ⟪n, n⟫`. -/
 theorem metricTrace_eq_sum_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
     (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
@@ -164,7 +167,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **Einstein's equation on a pair of vectors**: `G(u, v) + Λ ⟪u, v⟫ = κ T(u, v)`. -/
+/-- Einstein's equation on a pair of vectors: `G(u, v) + Λ ⟪u, v⟫ = κ T(u, v)`. -/
 theorem SatisfiesEinstein.apply {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hE : cov.SatisfiesEinstein Λ κ T) (x : M) (u v : TangentSpace I x) :
@@ -199,7 +202,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative cov 1]
   {ι : C^1⟮I, M; J, N⟯} {ν : Π x, ((ι : M → N) *ᵖ (TangentSpace J)) x} {ε : ℝ}
 
-/-- **The contracted Gauss equation** (the Hamiltonian constraint as a curvature identity): the
+/-- The **contracted Gauss equation** (the Hamiltonian constraint as a curvature identity): the
 Einstein tensor of `N` on the unit normal is
 `2 G(ν, ν) = -ε scal + (tr_γ B)² - |B|²_γ`, in every signature and for both signs `ε = ±1`. -/
 theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
@@ -279,7 +282,7 @@ theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
   linear_combination (metricTrace B ^ 2 - metricNormSq B - 2 * covN.ricci (ι x) n n) * hε
 
 omit [ContMDiffCovariantDerivative cov 1] in
-/-- **The contracted Codazzi equation** (the momentum constraint as a curvature identity): the
+/-- The **contracted Codazzi equation** (the momentum constraint as a curvature identity): the
 Einstein tensor of `N` on the unit normal and a tangent vector is
 `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)`, in every signature and for both signs `ε = ±1`. -/
 theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
@@ -330,12 +333,10 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
     momentumConstraint, sub_apply]
   ring
 
-/-- **Einstein's equation implies the constraint equations** on a spacelike hypersurface
+/-- Einstein's equation implies the constraint equations on a spacelike hypersurface
 (`ε = -1`): if `G + Λ g = κ T` on `N`, the induced metric `γ` and the second fundamental form `B`
 of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and momentum density
-`j = -T(ν, dι ·)`. With `B(u, v) = -⟪D̄_u ν, dι v⟫` (O'Neill's sign) and `ν` the future normal
-of a spacelike slice of an expanding FLRW spacetime, `B = -H γ` and `j` is the momentum density
-measured by the normal observers. -/
+`j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
 theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}

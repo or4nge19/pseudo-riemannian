@@ -14,33 +14,44 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hess
 The first variation of the scalar curvature along `g + s h` is
 `δ scal = -⟨Ric, h⟩ + div div h - Δ tr_g h` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`).
 Its formal adjoint (Fischer–Marsden) moves the two derivatives of the divergence terms onto a
-weight `φ`: `φ (div div h - Δ tr_g h) = ⟨h, Hess φ⟩ - (Δ φ) tr_g h + div J` for the explicit current
-`J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ`, so, by the divergence
-theorem T3, `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ ⟨h, Hess φ - (Δ φ) g⟩ dvol_g` for `h` vanishing
-off a compact set. In every signature and with no orientation of `M`.
+weight `φ`: `φ (div div h - Δ tr_g h) = ⟨h, Hess φ⟩ - (Δ φ) tr_g h + div J` for the explicit
+current `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ`. By the divergence
+theorem, `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ ⟨h, Hess φ - (Δ φ) g⟩ dvol_g` for `h` vanishing
+off a compact set, in every signature and with no orientation of `M`.
+
+## Main statements
+
+In the namespace `CovariantDerivative`:
 
 * `IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`: the
   pointwise identity `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, for any
-  metric connection (two product rules, `divergence_smul` and
-  `IsMetricCompatible.divergence_sharpL`, and `∇ (grad φ)♭ = Hess φ`).
-* `densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`
-  (namespace `IsLeviCivitaConnection`): **Green's formula**
-  `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ (⟨h, Hess φ⟩ - (Δ φ) tr_g h) dvol_g`, the right integrand
-  being integrable; the left one is by
-  `densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity`.
+  metric connection.
 
-**Hypotheses** of the integral theorem: those of the divergence theorem T3 and of
-`densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`, with their verdicts
-there (`I.Boundaryless`: ROUTE, FORCED in the closed theorem by the half-line). `h` of class `C²`
-vanishing off a compact set makes `(div h)♯` and `grad (tr_g h)` of class `C¹` (FORCED there for
-the double divergence). `φ` of class `C²`: ROUTE (it makes `grad φ`, hence `J`, of class `C¹`, and
-`Hess φ` is the classical Hessian); no support condition on `φ`, since `J` vanishes with `h`.
+In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
+
+* `densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity`:
+  `φ (div div h - Δ tr_g h) dvol_g` is integrable.
+* `densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`:
+  **Green's formula** `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ (⟨h, Hess φ⟩ - (Δ φ) tr_g h) dvol_g`,
+  the right integrand being integrable.
+
+## Implementation notes
+
+The integral theorem asks a boundaryless model (`ModelWithCorners.Boundaryless`), as the
+divergence theorem `IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`
+does, and `h` of class `C²` vanishing off a compact set, which makes `(div h)♯` and
+`grad (tr_g h)` of class `C¹`. The weight `φ` is `C²`, so that `J` is `C¹` and `Hess φ` is the
+classical Hessian, and needs no support condition, since `J` vanishes with `h`.
 
 ## References
 
 * A. E. Fischer, J. E. Marsden, *Deformations of the scalar curvature*, Duke Math. J. 42 (1975),
   519–547 (the formal adjoint `L*_g φ = Hess φ - (Δ φ) g - φ Ric`).
 * Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174(e) and 4.C.
+
+## Tags
+
+scalar curvature, formal adjoint, Green's formula, divergence theorem
 -/
 
 open Bundle Set Filter Module PseudoRiemannian PseudoInnerProductSpace
@@ -63,7 +74,7 @@ variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → T
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The adjoint current of the linearized scalar curvature**, pointwise (Fischer–Marsden): for a
+/-- The adjoint current of the linearized scalar curvature, pointwise (Fischer–Marsden): for a
 metric connection, a field of bilinear forms `h` and a function `φ`, the current
 `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ` has
 `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, in every signature. The two
@@ -123,7 +134,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
 omit [I.Boundaryless] in
-/-- **`φ (div div h - Δ tr_g h) dvol_g` is integrable** for `φ` continuous and `h` of class `C²`
+/-- `φ (div div h - Δ tr_g h) dvol_g` is integrable for `φ` continuous and `h` of class `C²`
 vanishing off a compact set: the integrand is continuous and vanishes off the compact set
 (`divergence_eq_zero_of_isClosed`). -/
 theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
@@ -162,14 +173,14 @@ theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
     · exact (cov.contMDiffAt_divergence (n := 0) ((htr2 x).gradient (n := 1))
         (by simp)).continuousAt
 
-/-- **Green's formula for the linearized scalar curvature** (Fischer–Marsden): for a Levi-Civita
+/-- Green's formula for the linearized scalar curvature (Fischer–Marsden): for a Levi-Civita
 connection of a `C²` metric, a field of bilinear forms `h` of class `C²` vanishing off a compact
-set and `φ` of class `C²`, `⟨h, Hess φ⟩ - (Δ φ) tr_g h` is integrable against `dvol_g` and
+set and `φ` of class `C²`, `⟨h, Hess φ⟩ - (Δ φ) tr_g h` is integrable against the volume density and
 `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ (⟨h, Hess φ⟩ - (Δ φ) tr_g h) dvol_g`, in every signature.
 The integrands differ by the divergence of the current `J`
 (`IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`), of
-class `C¹` and vanishing off the compact set, which integrates to zero (the divergence theorem
-T3). -/
+class `C¹` and vanishing off the compact set, which integrates to zero by the divergence theorem
+(`densityIntegral_divergence_mul_volumeDensity_eq_zero`). -/
 theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity
     (hcov : cov.IsLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))

@@ -12,26 +12,14 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Families of metrics: locality and continuity of curvature
 
-For metrics `g` on a manifold, with their Levi-Civita connections `leviCivitaConnection`:
-
-* **Locality.** Two metrics that agree near `x` have Levi-Civita connections that agree at `x` on
-  differentiable fields, and equal scalar curvatures at `x`. The connection statement is the case
-  `B = g₁` of `CovariantDerivative.IsLeviCivitaConnection.apply_eq_of_eventuallyEq`; the scalar
-  curvature is read in the chart at `x`, where it depends only on the germ of the metric
-  (`PseudoRiemannian.scalarCurvatureInChart_congr`).
-* **Continuity in families.** For a family `p ↦ g p` of metrics indexed by a normed space, whose
-  readouts in the chart at `x₀` are `G (p, ·)` near `p₀` for a jointly regular `G`, the scalar
-  curvature `scal_{g p}(x)` (for `G` of class `C²`) is continuous in `(p, x)` at `(p₀, x₀)`. So are
-  `|h_p(x)|²_{g p}` for a family of forms `h_p` with continuous readout, and the square
-  `⟪♯ div h_p, ♯ div h_p⟫_{g p}(x)` of the divergence for `C¹` readouts. On a compact manifold the
-  tube lemma (`IsCompact.eventually_forall_of_forall_eventually`) turns a strict inequality at
-  `p₀` everywhere into one for all `p` near `p₀`, uniformly in `x`.
-
-The family is a function into `ContMDiffPseudoRiemannianMetric`, each value installed as the
-metric with `toPseudoInnerProductSpace`; the readout `formInChart x₀ (g p).metric` is then the
-metric in the chart, `metricInChart`. Every quantity is computed in the chart by
-`PseudoRiemannian/CurvatureInChart.lean`, where joint continuity is a statement about Christoffel
-symbols of a jointly regular family of matrices.
+Two smooth metrics that agree near `x` have Levi-Civita connections that agree at `x` on
+differentiable fields, and equal scalar curvatures at `x`. For a family `p ↦ g p` of metrics
+indexed by a normed space, whose readouts in the chart at `x₀` are `G (p, ·)` for a jointly
+regular `G`, the scalar curvature `scal_{g p}(x)` is continuous in `(p, x)` when `G` is `C²`; so
+are `|h_p(x)|²_{g p}` for a family of forms `h_p` with continuous readout, and
+`⟪♯ div h_p, ♯ div h_p⟫_{g p}(x)` for `C¹` readouts. On a compact manifold the tube lemma
+(`IsCompact.eventually_forall_of_forall_eventually`) then turns a strict inequality at `p₀`
+everywhere into one for all `p` near `p₀`, uniformly in `x`.
 
 ## Main statements
 
@@ -43,9 +31,21 @@ symbols of a jointly regular family of matrices.
 * `PseudoRiemannian.continuousAt_metricNormSq_family`: `|h_p|²_{g p}` is continuous in `(p, x)`.
 * `PseudoRiemannian.continuousAt_inner_sharpL_divergenceBilin_family`: `|div h_p|²_{g p}` is
   continuous in `(p, x)` for a `C¹` family.
-* `PseudoRiemannian.continuousAt_perturbation`: **linear perturbations** `g₀ + Σ qᵢ hᵢ` with the
-  trace-free shear `TF (Σ pᵢ hᵢ)`: scalar curvature, shear square and divergence square are
-  continuous in `((q, p), x)`.
+* `PseudoRiemannian.continuousAt_perturbation`: for linear perturbations `g₀ + Σ qᵢ hᵢ` and the
+  trace-free part `S` of `Σ pᵢ hᵢ`, the scalar curvature, `|S|²` and `|div S|²` are continuous
+  in `((q, p), x)`.
+
+## Implementation notes
+
+A family is a function into `ContMDiffPseudoRiemannianMetric`, each value installed as the metric
+with `toPseudoInnerProductSpace`; its readout `formInChart x₀ (g p).metric` is the metric in the
+chart, `metricInChart`. Every quantity is computed in the chart, where joint continuity is a
+statement about the Christoffel symbols of a jointly regular family of matrices, and the scalar
+curvature depends only on the germ of the metric (`PseudoRiemannian.scalarCurvatureInChart_congr`).
+
+## Tags
+
+metric family, scalar curvature, locality, continuity
 -/
 
 public section
@@ -64,7 +64,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 /-! ### Locality -/
 
-/-- **Locality of the Levi-Civita connection**: if two smooth metrics agree near `x`, their
+/-- Locality of the Levi-Civita connection: if two smooth metrics agree near `x`, their
 Levi-Civita connections agree at `x` on every field differentiable at `x`. -/
 theorem leviCivitaConnection_congr_of_eventuallyEq
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
@@ -85,7 +85,7 @@ theorem leviCivitaConnection_congr_of_eventuallyEq
   exact ((isLeviCivitaConnection_leviCivitaConnection I).apply_eq_of_eventuallyEq hT h hpar
     hσ).symm
 
-/-- **Locality of the scalar curvature**: if two smooth metrics agree near `x`, their scalar
+/-- Locality of the scalar curvature: if two smooth metrics agree near `x`, their scalar
 curvatures agree at `x`. -/
 theorem scalarCurvature_congr_of_eventuallyEq [I.Boundaryless] [T2Space M]
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
@@ -112,7 +112,7 @@ theorem scalarCurvature_congr_of_eventuallyEq [I.Boundaryless] [T2Space M]
 
 /-! ### Continuity in families -/
 
-/-- **The metric square of forms is continuous in families**: if the readouts of `g p` and `h p`
+/-- The metric square of forms is continuous in families: if the readouts of `g p` and `h p`
 in the chart at `x₀` are `G (p, ·)` and `Hh (p, ·)` for `p` near `p₀`, both continuous at
 `(p₀, φ x₀)`, then `(p, x) ↦ |h_p(x)|²_{g p}` is continuous at `(p₀, x₀)`. -/
 theorem continuousAt_metricNormSq_family {P : Type*} [TopologicalSpace P]
@@ -160,7 +160,7 @@ theorem continuousAt_metricNormSq_family {P : Type*} [TopologicalSpace P]
   rw [e1, hq hz]
   rfl
 
-/-- **The scalar curvature is continuous in smooth families**: if the readouts of `g p` in the chart
+/-- The scalar curvature is continuous in smooth families: if the readouts of `g p` in the chart
 at `x₀` are `G (p, ·)` for `p` near `p₀`, with `G` of class `C²` at `(p₀, φ x₀)`, then
 `(p, x) ↦ scal_{g p}(x)` is continuous at `(p₀, x₀)`. -/
 theorem continuousAt_scalarCurvature_family [I.Boundaryless] [T2Space M]
@@ -198,7 +198,7 @@ theorem continuousAt_scalarCurvature_family [I.Boundaryless] [T2Space M]
   exact (scalarCurvatureInChart_congr
     (Filter.eventuallyEq_of_mem ((isOpen_extChartAt_target x₀).mem_nhds hz) hp)).symm
 
-/-- **The divergence is continuous in families**: if the readouts of `g p` and `h p` in the chart
+/-- The divergence is continuous in families: if the readouts of `g p` and `h p` in the chart
 at `x₀` are `G (p, ·)` and `Hh (p, ·)` for `p` near `p₀`, both of class `C¹` at `(p₀, φ x₀)`, and
 `h_p` is differentiable at `x` for `(p, x)` near `(p₀, x₀)`, then
 `(p, x) ↦ ⟪♯ div h_p, ♯ div h_p⟫_{g p}(x)` is continuous at `(p₀, x₀)`. -/
@@ -279,8 +279,8 @@ theorem continuousAt_inner_sharpL_divergenceBilin_family [I.Boundaryless]
 
 /-! ### Linear perturbations -/
 
-/-- **Curvature and shear of linear perturbations vary continuously**: for metrics `g q` equal to
-`g₀ + Σ qᵢ hᵢ` for `q` near `q₀`, with smooth `hᵢ`, and fields `S (q, p)` equal to
+/-- Curvature and trace-free parts of linear perturbations vary continuously: for metrics `g q`
+equal to `g₀ + Σ qᵢ hᵢ` for `q` near `q₀`, with smooth `hᵢ`, and fields `S (q, p)` equal to
 `h_p - (tr_{g q} h_p / c) g q` with `h_p = Σ pᵢ hᵢ` (the trace-free part of `h_p` for
 `c = dim M`), the scalar curvature of `g q`, `|S (q, p)|²_{g q}` and
 `⟪♯ div S (q, p), ♯ div S (q, p)⟫_{g q}` are continuous in `((q, p), x)` at `((q₀, p₀), x₀)`. -/

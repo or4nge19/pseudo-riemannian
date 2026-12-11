@@ -30,8 +30,9 @@ against the symmetric form `g⁻¹` does not see transposition
 (`Matrix.hasDerivAt_det`) along the lines `s ↦ x + s • v`, with
 `tr (adj G · ∂_v G) = det G · tr (g⁻¹ ∘ ∂_v g)` (`ContinuousLinearMap.trace_adjugate_mul_gram`).
 In a chart, it identifies the divergence of a Levi-Civita connection with the divergence of the
-volume density (`PseudoRiemannian/DivergenceChart.lean`); `√|det G|` on frames is the shape of
-the volume density of a field of forms.
+volume density
+(`CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`);
+`√|det G|` on frames is the shape of the volume density of a field of forms.
 
 No nondegeneracy is assumed in the contracted identities. At a degenerate form the junk value
 `(g x).inverse = 0` makes the left sides vanish; then `det G(x) = 0`, `√|det G|` has a minimum at
@@ -39,28 +40,28 @@ No nondegeneracy is assumed in the contracted identities. At a degenerate form t
 
 ## Main statements
 
-* `ContinuousLinearMap.apply_inverse_comm`, `trace_inverse_comp_flip`: **the inverse of a
-  symmetric form is symmetric, and the trace against it does not see transposition**,
+* `ContinuousLinearMap.apply_inverse_comm`, `trace_inverse_comp_flip`: the inverse of a
+  symmetric form is symmetric, and the trace against it does not see transposition,
   `tr (B⁻¹ ∘ βᵗ) = tr (B⁻¹ ∘ β)`.
 * `ContinuousLinearMap.det_gram_ne_zero_iff`, `trace_adjugate_mul_gram`: the Gram determinant
   of a form in a basis is nonzero exactly when the form is invertible, and
   `tr (adj G_B · G_H) = det G_B · tr (B⁻¹ ∘ H)`.
-* `PseudoRiemannian.trace_christoffel`, `trace_christoffel_flip`: **the contracted Christoffel
-  symbols**, `Γ^i_{ji} = ½ tr (g⁻¹ ∂_j g)` for `g x` symmetric, and `Γ^i_{ij}` likewise for `g`
+* `PseudoRiemannian.trace_christoffel`, `trace_christoffel_flip`: the contracted Christoffel
+  symbols, `Γ^i_{ji} = ½ tr (g⁻¹ ∂_j g)` for `g x` symmetric, and `Γ^i_{ij}` likewise for `g`
   symmetric near `x`.
-* `PseudoRiemannian.fderiv_det_gram_apply`, `fderiv_det_gram_apply_of_isInvertible`: **Jacobi's
-  formula for a field of forms**, `∂_v det G = tr (adj G · ∂_v G) = det G · tr (g⁻¹ ∂_v g)`.
+* `PseudoRiemannian.fderiv_det_gram_apply`, `fderiv_det_gram_apply_of_isInvertible`: Jacobi's
+  formula for a field of forms, `∂_v det G = tr (adj G · ∂_v G) = det G · tr (g⁻¹ ∂_v g)`.
 * `PseudoRiemannian.differentiableAt_sqrt_abs_det_gram`, `fderiv_sqrt_abs_det_gram_apply`:
   `√|det G|` is differentiable where `g` is and is nondegenerate, and
   `∂_v √|det G| = ½ tr (g⁻¹ ∂_v g) √|det G|` wherever `g` is differentiable.
-* `PseudoRiemannian.trace_christoffel_flip_eq_div`: **`Γ^i_{ij} = ∂_j √|det G| / √|det G|`**.
+* `PseudoRiemannian.trace_christoffel_flip_eq_div`: `Γ^i_{ij} = ∂_j √|det G| / √|det G|`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 3 (Proposition 3.13: the Christoffel symbols of a metric).
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003),
-  §8.1.2 (Jacobi's formula for the volume density).
+  Press (1983), Proposition 3.13 (the Christoffel symbols of a metric), Lemma 7.19 (the volume
+  element `√|det g|`) and Exercise 7.5.
+* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003).
 -/
 
 open ContinuousLinearMap
@@ -74,7 +75,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 namespace ContinuousLinearMap
 
-/-- **The inverse of a symmetric form is symmetric**: `ω (B⁻¹ η) = η (B⁻¹ ω)`, since
+/-- The inverse of a symmetric form is symmetric: `ω (B⁻¹ η) = η (B⁻¹ ω)`, since
 `ω = B (B⁻¹ ω)`. At a degenerate form both sides are `0`, the junk value of `inverse`. -/
 theorem apply_inverse_comm {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : ∀ u w, B u w = B w u)
     (ω η : V →L[ℝ] ℝ) : ω (B.inverse η) = η (B.inverse ω) := by
@@ -84,7 +85,7 @@ theorem apply_inverse_comm {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : ∀ u w, B u 
     exact hB _ _
   · simp [inverse_of_not_isInvertible h]
 
-/-- **The trace against a symmetric form does not see transposition**:
+/-- The trace against a symmetric form does not see transposition:
 `tr (B⁻¹ ∘ βᵗ) = tr (B⁻¹ ∘ β)` for every bilinear form `β`, `βᵗ = β.flip`. The transpose of
 `B⁻¹ ∘ βᵗ` is `β ∘ B⁻¹` on the dual, because `B⁻¹` is symmetric, and `tr (β ∘ B⁻¹) =
 tr (B⁻¹ ∘ β)`. For `B` a metric this is `PseudoInnerProductSpace.metricTrace_eq_of_apply_eq`.
@@ -113,7 +114,7 @@ section Gram
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
 
-/-- **The Gram determinant detects invertibility**: in a basis `b`, `det (B (b i) (b j)) ≠ 0`
+/-- The Gram determinant detects invertibility: in a basis `b`, `det (B (b i) (b j)) ≠ 0`
 exactly when `B : V →L V⋆` is invertible, in every signature. -/
 theorem det_gram_ne_zero_iff {B : V →L[ℝ] V →L[ℝ] ℝ} :
     (Matrix.of fun i j ↦ B (b i) (b j)).det ≠ 0 ↔ B.IsInvertible := by
@@ -128,7 +129,7 @@ theorem det_gram_ne_zero_iff {B : V →L[ℝ] V →L[ℝ] ℝ} :
     fun h v hv ↦ h.injective (ext fun w ↦ ?_)⟩
   simpa using hv w
 
-/-- **The trace against an invertible form in a basis**: with Gram matrices `G_B`, `G_H`,
+/-- The trace against an invertible form in a basis: with Gram matrices `G_B`, `G_H`,
 `tr (adj G_B · G_H) = det G_B · tr (B⁻¹ ∘ H)`. Indeed `G_H = Mᵀ G_B` for `M` the matrix of
 `B⁻¹ ∘ H`, and `G_B · adj G_B = det G_B`. No symmetry is used. For `B` a metric this is
 `PseudoInnerProductSpace.trace_inv_gram_mul_gram_eq_metricTrace` times `det G_B`. -/
@@ -161,7 +162,7 @@ namespace PseudoRiemannian
 
 variable {g : V → V →L[ℝ] V →L[ℝ] ℝ} {x : V}
 
-/-- **The contracted Christoffel symbols** `Γ^i_{ji} = ½ tr (g⁻¹ ∂_j g)`: with `β u = ∂_u g (v, ·)`,
+/-- The contracted Christoffel symbols `Γ^i_{ji} = ½ tr (g⁻¹ ∂_j g)`: with `β u = ∂_u g (v, ·)`,
 the Koszul formula reads `Γ(v, ·) = ½ g⁻¹ ∘ (β + ∂_v g - βᵗ)`, and the trace against the symmetric
 `(g x)⁻¹` cancels `β` against `βᵗ` (`trace_inverse_comp_flip`). Only symmetry of `g x` is used; at
 a degenerate form both sides are `0`. -/
@@ -179,7 +180,7 @@ theorem trace_christoffel (hx : ∀ u w, g x u w = g x w u) (v : V) :
     trace_inverse_comp_flip hx, smul_eq_mul]
   ring
 
-/-- **The contraction over the first slot**, `Γ^i_{ij} = ½ tr (g⁻¹ ∂_j g)`, the one a divergence
+/-- The contraction over the first slot, `Γ^i_{ij} = ½ tr (g⁻¹ ∂_j g)`, the one a divergence
 uses: where `g` is symmetric near `x` the symbols are symmetric (`christoffel_comm`). -/
 theorem trace_christoffel_flip (hs : ∀ᶠ y in 𝓝 x, ∀ u v, g y u v = g y v u) (v : V) :
     LinearMap.trace ℝ V ((christoffel g x).flip v).toLinearMap =
@@ -205,7 +206,7 @@ theorem differentiableAt_det_gram (hd : DifferentiableAt ℝ g x) :
   refine DifferentiableAt.fun_sum fun σ _ ↦ DifferentiableAt.const_mul ?_ _
   exact (HasFDerivAt.finsetProd fun i _ ↦ (he (σ i) i).hasFDerivAt).differentiableAt
 
-/-- **Jacobi's formula for a field of forms**: `∂_v det G = tr (adj G · ∂_v G)`, read along the
+/-- **Jacobi's formula** for a field of forms: `∂_v det G = tr (adj G · ∂_v G)`, read along the
 line `s ↦ x + s • v` (`Matrix.hasDerivAt_det`). No invertibility is assumed. -/
 theorem fderiv_det_gram_apply (hd : DifferentiableAt ℝ g x) (v : V) :
     fderiv ℝ (fun y ↦ (Matrix.of fun i j ↦ g y (b i) (b j)).det) x v =
@@ -222,7 +223,7 @@ theorem fderiv_det_gram_apply (hd : DifferentiableAt ℝ g x) (v : V) :
   simp only [zero_smul, add_zero] at hline
   exact ((differentiableAt_det_gram b hd).hasFDerivAt.hasLineDerivAt v).unique hline
 
-/-- **Jacobi's formula at a nondegenerate form**: `∂_v det G = det G · tr (g⁻¹ ∘ ∂_v g)`. -/
+/-- **Jacobi's formula** at a nondegenerate form: `∂_v det G = det G · tr (g⁻¹ ∘ ∂_v g)`. -/
 theorem fderiv_det_gram_apply_of_isInvertible (hd : DifferentiableAt ℝ g x)
     (hx : (g x).IsInvertible) (v : V) :
     fderiv ℝ (fun y ↦ (Matrix.of fun i j ↦ g y (b i) (b j)).det) x v =
@@ -239,7 +240,7 @@ theorem differentiableAt_sqrt_abs_det_gram (hd : DifferentiableAt ℝ g x)
   exact (((differentiableAt_det_gram b hd).hasFDerivAt.abs hf0).sqrt
     (abs_ne_zero.2 hf0)).differentiableAt
 
-/-- **The first variation of the volume density along a field of forms**:
+/-- The first variation of the volume density along a field of forms:
 `∂_v √|det G| = ½ tr (g⁻¹ ∂_v g) √|det G|`, in every signature. At a degenerate form both sides
 vanish: `√|det G| ≥ 0` has a minimum `0` at `x`, and `(g x).inverse = 0`. -/
 theorem fderiv_sqrt_abs_det_gram_apply (hd : DifferentiableAt ℝ g x) (v : V) :
@@ -265,7 +266,7 @@ theorem fderiv_sqrt_abs_det_gram_apply (hd : DifferentiableAt ℝ g x) (v : V) :
     rw [hmin.fderiv_eq_zero]
     simp [hf0]
 
-/-- **The contracted Christoffel symbols are the logarithmic derivative of the volume density**:
+/-- The contracted Christoffel symbols are the logarithmic derivative of the volume density:
 `Γ^i_{ij} = ∂_j √|det G| / √|det G|`, i.e. `∂_j log √|det G|`, for `g` differentiable at `x` and
 symmetric near `x`, in every signature. At a degenerate form both sides are `0` (`a / 0 = 0`). -/
 theorem trace_christoffel_flip_eq_div (hd : DifferentiableAt ℝ g x)

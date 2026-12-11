@@ -31,17 +31,17 @@ The Levi-Civita case is the general one with `Γ` the Christoffel symbols of the
 chart (`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`), whose
 contraction is the logarithmic derivative of `m` (`PseudoRiemannian.trace_christoffel_flip_eq_div`).
 Since `tr (D (m • X̂)) = D m (X̂) + m tr (D X̂)`, it says that the Levi-Civita divergence is the
-divergence of the volume density, `θ_X (m dx) = (X m + m div X) dx` (Bourbaki, *Variétés*
-11.3.4, read in a chart).
+divergence of the volume density, `θ_X (m dx) = (div X) m dx` in the chart (O'Neill, Lemma 7.21
+and Exercise 7.5).
 
 ## Main statements
 
-* `CovariantDerivative.divergence_eq_trace_fderiv_add_trace_connectionCoeff`: **the divergence
-  in a chart**, for any connection on `TM`.
+* `CovariantDerivative.divergence_eq_trace_fderiv_add_trace_connectionCoeff`: the divergence
+  in a chart, for any connection on `TM`.
 * `CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_add_fderiv_sqrt_div`:
-  **the Levi-Civita divergence in a chart**, `div X = tr (D X̂) + D m (X̂) / m`.
-* `CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`: **the
-  divergence of the volume density**, `div X = tr (D (m • X̂)) / m`.
+  the Levi-Civita divergence in a chart, `div X = tr (D X̂) + D m (X̂) / m`.
+* `CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`: the
+  divergence of the volume density, `div X = tr (D (m • X̂)) / m`.
 
 ## Implementation notes
 
@@ -49,14 +49,14 @@ The chart representative is Mathlib's `VectorField.mpullbackWithin`, which on th
 the readout in `trivializationAt E (TangentSpace I) x₀` (`mpullbackWithin_extChartAt_symm_apply`) of
 `CovariantDerivative.continuousLinearMapAt_apply_eq_connectionCoeff`; and `m` reads the metric on
 frames as `√|det (g (b i) (b j))|`. These are the shapes of the chart formula of the divergence of a
-density in noether (`DifferentialForm.chartDensity_divergence`), whose `fderivWithin _ (range I)` is
-`fderiv` here since `range I = univ`.
+density, `DifferentialForm.chartDensity_divergence`, whose `fderivWithin _ (range I)` is `fderiv`
+here since `M` has no boundary and `range I = univ`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 3 (Proposition 3.13; the divergence, after Definition 3.47).
-* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.3.4.
+  Press (1983), Proposition 3.13, the divergence after Definition 3.47, Lemmas 7.19 and 7.21, and
+  Exercise 7.5.
 -/
 
 open Bundle Set Filter ContinuousLinearMap PseudoRiemannian
@@ -73,7 +73,7 @@ namespace CovariantDerivative
 
 variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- **The divergence in a chart**, for any connection on `TM`: the trace of
+/-- The divergence in a chart, for any connection on `TM`: the trace of
 `∇_u X = D X̂ (u) + Γ(u, X̂)` (`continuousLinearMapAt_apply_eq_connectionCoeff`), conjugated to
 the model space by the tangent frame at `x₀`, is `tr (D X̂) + tr (u ↦ Γ(u, X̂))`, i.e.
 `div X = ∂_i X^i + Γ^i_{ij} X^j`. No metric or torsion assumption. -/
@@ -120,7 +120,7 @@ variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ E)
 
-/-- **The Levi-Civita divergence in a chart**, in every signature:
+/-- The Levi-Civita divergence in a chart, in every signature:
 `div X = tr (D X̂) + D m (X̂) / m` with `m = √|det G|` the volume density of the metric in the
 chart, read on any basis `b`. The Christoffel symbols contract to `D m / m`
 (`trace_christoffel_flip_eq_div`). -/
@@ -149,7 +149,7 @@ theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsLeviCivitaC
     hcov.connectionCoeff_eq_christoffel hz]
   exact congrArg (_ + ·) (trace_christoffel_flip_eq_div b hG hsymm _)
 
-/-- **The divergence of the volume density** (Bourbaki, *Variétés* 11.3.4, in a chart), in every
+/-- The divergence of the volume density (O'Neill, Exercise 7.5), in every
 signature: `div X = tr (D (m • X̂)) / m`, i.e. `div X = |g|^{-1/2} ∂_i (|g|^{1/2} X^i)`, by the
 Leibniz rule `tr (D (m • X̂)) = m tr (D X̂) + D m (X̂)`; `m ≠ 0` since the metric is
 nondegenerate. -/

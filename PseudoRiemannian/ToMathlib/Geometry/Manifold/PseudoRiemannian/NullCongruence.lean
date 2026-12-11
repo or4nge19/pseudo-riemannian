@@ -13,11 +13,39 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.Optical
 /-!
 # The null Raychaudhuri equation
 
-In a frame adapted to a null congruence, the derivative of the generator kills the generator
-by affine parametrization. Its image is orthogonal to the generator by metric compatibility.
-Thus both the expansion and its quadratic contraction can be computed on the spacelike
-screen. In an orthonormal screen frame the twist-free condition is symmetry of the optical
-matrix and the shear is its trace-free part.
+Let `X` be an affinely parametrized null geodesic field (`∇_X X = 0` and `⟪X, X⟫ = 0` near `x`)
+of a metric connection whose torsion vanishes at `x`. In a frame adapted to `X`, the matrix of
+`∇X` has a zero generator column (`∇_X X = 0`) and a zero transverse row (`∇X` takes values in
+`Xᗮ`), so the expansion `θ = div X` and the trace of `(∇X)²` are those of its screen block. This
+gives the null Raychaudhuri equation `X θ = -θ² / n - tr σ² - Ric(X, X)`, with `σ` the trace-free
+screen block and `n` the screen dimension. In an orthonormal screen frame the symmetric part of
+`σ` is the shear and its antisymmetric part the twist.
+
+## Main statements
+
+* `CovariantDerivative.IsMetricCompatible.inner_cov_eq_zero_of_null`: the covariant derivative of
+  a null field lies in its orthogonal hyperplane.
+* `CovariantDerivative.raychaudhuri_null`: the **null Raychaudhuri equation**.
+* `CovariantDerivative.raychaudhuri_null_shear_twist`: the same equation with the symmetric and
+  antisymmetric parts of the trace-free optical matrix.
+
+## Implementation notes
+
+An adapted frame is a basis indexed by `Option (Option ι)`: `none` is the generator `X x`,
+`some none` the transverse direction, whose coordinate is `-⟪X x, ·⟫`, and `some (some i)` the
+screen. The frame-free form, on the quotient `Xᗮ / ℝ X`, is
+`CovariantDerivative.raychaudhuri_nullScreen`. Hawking and Ellis state the equation for a
+Lorentzian metric of dimension four; here the metric is `C¹`, the signature and the screen
+dimension are arbitrary, and the torsion is asked to vanish only at the point.
+
+## References
+
+* S. W. Hawking, G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University
+  Press (1973).
+
+## Tags
+
+null congruence, Raychaudhuri equation, expansion, shear, twist
 -/
 
 public section

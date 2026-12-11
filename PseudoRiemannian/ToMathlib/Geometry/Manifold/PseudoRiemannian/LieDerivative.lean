@@ -11,10 +11,31 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # The Lie derivative of a pseudo-Riemannian metric
 
-The intrinsic formula `X ⟨U,V⟩ - ⟨[X,U],V⟩ - ⟨U,[X,V]⟩` is tensorial in `U` and `V`.
-We construct its native continuous bilinear tensor using `TensorialAt.mkHom₂`. No connection
-enters this definition. Metric compatibility then gives its covariant formula, including the
-torsion terms. No positive definiteness or norm on tangent fibres is used.
+The Lie derivative of the metric along a vector field `X` is
+`(𝓛_X g)(U, V) = X ⟪U, V⟫ - ⟪[X, U], V⟫ - ⟪U, [X, V]⟫` (O'Neill, Definition 2.16 and the proof of
+Proposition 9.21). This expression is tensorial in `U` and `V`, so it defines a continuous
+bilinear form on each tangent space (`TensorialAt.mkHom₂`); no connection enters. For a
+metric-compatible connection `∇` it is `⟪∇_U X, V⟫ + ⟪U, ∇_V X⟫` plus two torsion terms, and the
+torsion terms vanish for the Levi-Civita connection. No positive definiteness and no norm on the
+tangent fibres is used.
+
+## Main definitions
+
+* `PseudoRiemannian.lieDerivativeMetric I X x`: the Lie derivative of the metric along `X`, at
+  `x`.
+
+## Main statements
+
+* `PseudoRiemannian.lieDerivativeMetric_apply`: its value on differentiable fields.
+* `PseudoRiemannian.lieDerivativeMetric_symm`: it is symmetric.
+* `PseudoRiemannian.lieDerivativeMetric_eq_cov_add_torsion`, `lieDerivativeMetric_eq_cov`: the
+  formula through a metric-compatible connection, with its torsion terms, and through a
+  torsion-free one.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Definition 2.16, Propositions 9.21 and 9.25.
 -/
 
 public section
@@ -68,8 +89,8 @@ theorem tensorial_lieDerivativeMetricAux₂ (X U : ∀ x : M, TangentSpace I x)
 
 variable [FiniteDimensional ℝ E]
 
-/-- The Lie derivative of the metric as a native continuous bilinear tensor. Its evaluation
-formula holds on differentiable test fields; the differentiating field need not be regular. -/
+/-- The Lie derivative of the metric along `X`, as a continuous bilinear form on each tangent
+space. Its evaluation formula holds on differentiable test fields; `X` need not be regular. -/
 @[expose] noncomputable def lieDerivativeMetric (I : ModelWithCorners ℝ E H)
     [IsManifold I 2 M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -124,7 +145,7 @@ theorem lieDerivativeMetric_const_smul (c : ℝ) (hX : MDiffAt (T% X) x) :
 variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- Metric compatibility expresses the intrinsic Lie derivative through the connection and its
-torsion. Both torsion terms are necessary for a general metric-compatible connection. -/
+torsion, with one torsion term in each slot. -/
 theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsMetricCompatible)
     (hX : MDiffAt (T% X) x) (u v : TangentSpace I x) :
     lieDerivativeMetric I X x u v =

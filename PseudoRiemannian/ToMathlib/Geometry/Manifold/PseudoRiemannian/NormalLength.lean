@@ -12,13 +12,35 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Leng
 /-!
 # Proper time in normal neighbourhoods
 
-An initially timelike causal curve from the centre of a normal neighbourhood stays in its
-timelike radial cone. Its length is bounded by the proper time of its endpoint's normal
-coordinate. This includes every timelike curve. No time orientation is needed.
+Let `p` be a point of index one and `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on
+which it is a partial diffeomorphism. A `C¹` curve `γ` from `p` in the image of `Φ`, timelike at
+its start and causal afterwards, stays timelike in normal coordinates: `Φ⁻¹ ∘ γ` is timelike after
+the start (O'Neill, Lemma 5.33). Its Lorentzian length is at most `√(-⟪w, w⟫)`, the length of the
+radial geodesic to its endpoint `Φ w` (the inequality of O'Neill, Proposition 5.34). This
+includes every timelike curve, and no time orientation is used.
 
-The containment is proved, rather than assumed: the signed squared radius is initially
-negative, and an interior minimum below zero would contradict the nonzero pairing of a
-timelike gradient with a causal velocity.
+The containment is proved rather than assumed: the signed squared radius is initially negative,
+and an interior minimum below zero would contradict the nonzero pairing of a timelike gradient
+with a causal velocity.
+
+## Main statements
+
+* `IsLeviCivitaConnection.exists_partialDiffeomorph_exp_length_le_of_isTimelike`: the radial
+  geodesic is at least as long as every initially timelike causal curve from `p` in the image of
+  the ball.
+
+## Implementation notes
+
+O'Neill proves Lemma 5.33 and Proposition 5.34 for piecewise smooth timelike curves in any normal
+neighbourhood, and Proposition 5.34 includes the uniqueness of the longest curve up to
+reparametrization. Here the curves are `C¹`, the neighbourhood is the image of a ball, and only the
+inequality is proved; on the other hand the curve need only be timelike at its start and causal
+afterwards.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Lemma 5.33 and Proposition 5.34.
 -/
 
 open Set Filter Metric ContinuousLinearMap NormedSpace PseudoRiemannian
@@ -37,8 +59,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative.IsLeviCivitaConnection
 
-/-- **Normal-neighbourhood comparison for initially timelike causal curves.** The logarithm
-of every later point is timelike, and the radial curve attains the maximal length. -/
+/-- Proper time in a normal neighbourhood (O'Neill, Lemma 5.33 and the inequality of
+Proposition 5.34, for `C¹` curves on a ball). `exp_p` is a partial diffeomorphism `Φ` on some
+`ball 0 r`, the radial geodesic `t ↦ Φ (t w)` has length `√(-⟪w, w⟫)`, and a `C¹` curve `γ` from
+`p` in the image of `Φ`, timelike at `a` and causal on `(a, b)`, has `Φ⁻¹ (γ s)` timelike for
+`s ∈ (a, b]` and is no longer than the radial geodesic to `γ b`. -/
 theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
     (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n) (p : M)
     (hp : PseudoInnerProductSpace.index (TangentSpace I p) = 1) :

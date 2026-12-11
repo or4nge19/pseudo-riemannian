@@ -23,7 +23,8 @@ pullback connection. The correction is tensorial because
 pullback connection. No metric is used.
 
 For an isometric immersion and Levi-Civita connections, the Gauss formula identifies the correction
-with the shape tensor (O'Neill 4.4): `Hess (φ ∘ f)(a, b) = Hess φ (df a, df b) + dφ (II(a, b))`.
+with the shape tensor (O'Neill, Lemma 4.4):
+`Hess (φ ∘ f)(a, b) = Hess φ (df a, df b) + dφ (II(a, b))`.
 When `dim M = dim N` (a local isometry) the shape tensor vanishes, so the Hessian pulls back and
 the Laplacian commutes with `f`, `Δ (φ ∘ f) = (Δ φ) ∘ f`, in every signature. The same holds for
 maps that are only isometric near a point, such as partial diffeomorphisms: the Levi-Civita
@@ -38,21 +39,21 @@ in a local isometric chart by the Christoffel symbols of the pulled-back metric.
 
 * `ContMDiffAt.mdifferentiableAt_mvfderiv_section`: `y ↦ dφ (σ y)` is differentiable for a `C²`
   function `φ` and a differentiable section `σ` along a map.
-* `CovariantDerivative.hessian_trivial_apply_pullback`: **the Hessian along a map**,
+* `CovariantDerivative.hessian_trivial_apply_pullback`: the Hessian along a map,
   `Hess φ (df a, σ x) = a (dφ σ) - dφ (D̄_a σ)`.
-* `CovariantDerivative.hessian_trivial_comp_apply`: **the Hessian of a composite**.
-* `PseudoRiemannian.IsIsometricImmersion.hessian_comp`: **the Hessian under an isometric
-  immersion**, `Hess (φ ∘ f)(a, b) = Hess φ (df a, df b) + dφ (II(a, b))`.
+* `CovariantDerivative.hessian_trivial_comp_apply`: the Hessian of a composite.
+* `PseudoRiemannian.IsIsometricImmersion.hessian_comp`: the Hessian under an isometric
+  immersion, `Hess (φ ∘ f)(a, b) = Hess φ (df a, df b) + dφ (II(a, b))`.
 * `PseudoRiemannian.IsIsometricImmersion.shapeTensor_eq_zero_of_finrank_eq`,
   `hessian_comp_of_finrank_eq`, `laplacian_comp_of_finrank_eq`: a local isometry has no shape
   tensor, pulls back the Hessian and commutes with the Laplacian.
-* `PseudoRiemannian.IsIsometricImmersion.hessian_coord_opens`: **the Hessian in a local isometric
-  chart**, `Hess φ (df u, df w) = D²Φ(u, w) - DΦ(Γ(u, w))` for `φ ∘ f = Φ`.
-* `CovariantDerivative.IsLeviCivitaConnection.mfderiv_apply_eq_of_related`: **Levi-Civita
-  connections are natural under local isometries**, `df (∇_X Y) = ∇'_{X'} Y'` for related fields
+* `PseudoRiemannian.IsIsometricImmersion.hessian_coord_opens`: the Hessian in a local isometric
+  chart, `Hess φ (df u, df w) = D²Φ(u, w) - DΦ(Γ(u, w))` for `φ ∘ f = Φ`.
+* `CovariantDerivative.IsLeviCivitaConnection.mfderiv_apply_eq_of_related`: Levi-Civita
+  connections are natural under local isometries, `df (∇_X Y) = ∇'_{X'} Y'` for related fields
   (O'Neill, Proposition 3.59, local form), through the Koszul formula.
 * `CovariantDerivative.IsLeviCivitaConnection.hessian_comp_of_isometry`,
-  `laplacian_comp_of_isometry`: **a map that is isometric near `x`** (no global map, no
+  `laplacian_comp_of_isometry`: a map that is isometric near `x` (no global map, no
   immersion of the whole manifold) pulls back the Hessian and commutes with the Laplacian at `x`;
   `hessian_comp_partialDiffeomorph`, `laplacian_comp_partialDiffeomorph` on the source of an
   isometric partial diffeomorphism.
@@ -60,7 +61,7 @@ in a local isometric chart by the Christoffel symbols of the pulled-back metric.
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapters 3 and 4.
+  Press (1983), Proposition 3.59 and Lemma 4.4.
 * James Eells, Joseph H. Sampson, *Harmonic mappings of Riemannian manifolds*, Amer. J. Math. 86
   (1964), 109–160: the composition formula for the second fundamental form of a map.
 -/
@@ -85,8 +86,8 @@ section Regularity
 
 variable [IsManifold J 1 N]
 
-/-- **The differential of a `C²` function along a differentiable section of `f^* TN` is
-differentiable**: `y ↦ dφ_{f y} (σ y)` is the fibre part of the tangent map of `φ` along the lift
+/-- The differential of a `C²` function along a differentiable section of `f^* TN` is
+differentiable: `y ↦ dφ_{f y} (σ y)` is the fibre part of the tangent map of `φ` along the lift
 of `σ` into `TN` (`ContMDiffAt.mdifferentiableAt_mvfderiv_comp`). -/
 theorem ContMDiffAt.mdifferentiableAt_mvfderiv_section {K : Type*} [FunLike K M N]
     [ContinuousMapClass K M N] {f : K} {x : M} (hφ : CMDiffAt 2 φ (f x))
@@ -106,7 +107,7 @@ section AlongMap
 
 variable (covN : CovariantDerivative J E' (TangentSpace J : N → Type _))
 
-/-- **The Hessian along a map**: for a section `σ` of `f^* TN` differentiable at `x`,
+/-- The Hessian along a map: for a section `σ` of `f^* TN` differentiable at `x`,
 `Hess φ (df a, σ x) = a (dφ σ) - dφ (D̄_a σ)`, with `D̄ = f^* ∇` the pullback connection. The right
 side is tensorial in `σ`; on a pullback `V ∘ f` of a field of `N` it is `hessian_trivial_apply` at
 `df a`, by the chain rules of `mvfderiv` and of the pullback connection (`pullback_apply_section`).
@@ -167,7 +168,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   (covN : CovariantDerivative J E' (TangentSpace J : N → Type _))
 
-/-- **The Hessian of a composite** (Eells–Sampson): for a map `f`, `C²` at `x`, and a field `Y`,
+/-- The Hessian of a composite (Eells–Sampson): for a map `f`, `C²` at `x`, and a field `Y`,
 `Hess (φ ∘ f)(a, Y x) = Hess φ (df a, df (Y x)) + dφ (D̄_a (df Y) - df (∇_a Y))`, with
 `D̄ = f^* ∇̄`. The correction is `dφ` of the second covariant derivative `∇df` of `f`. -/
 theorem hessian_trivial_comp_apply (f : C^1⟮I, M; J, N⟯) (hf : ContMDiffAt I J 2 f x)
@@ -216,7 +217,7 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I 2 M]
   {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
   {ι : C^1⟮I, M; J, N⟯} {x : M}
 
-/-- **The Hessian under an isometric immersion**: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b) +
+/-- The Hessian under an isometric immersion: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b) +
 dφ (II(a, b))`. The Gauss formula (`pullback_mfderivAlong`) identifies the second covariant
 derivative of `ι` with the shape tensor. -/
 theorem hessian_comp (h : IsIsometricImmersion ι) (hcovN : covN.IsLeviCivitaConnection)
@@ -231,7 +232,7 @@ theorem hessian_comp (h : IsIsometricImmersion ι) (hcovN : covN.IsLeviCivitaCon
 
 omit [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)] in
-/-- **A local isometry has no shape tensor**: when `dim M = dim N` the differential is onto, so the
+/-- A local isometry has no shape tensor: when `dim M = dim N` the differential is onto, so the
 normal space `(dι T_x M)^⊥` is zero. -/
 theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion ι)
     (hdim : finrank ℝ E = finrank ℝ E')
@@ -246,7 +247,7 @@ theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion ι)
   obtain ⟨w', rfl⟩ := hs w
   exact h.inner_shapeTensor_mfderivAlong covN x u v w'
 
-/-- **A local isometry pulls back the Hessian**: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b)` when
+/-- A local isometry pulls back the Hessian: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b)` when
 `dim M = dim N`. -/
 theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
     (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsLeviCivitaConnection)
@@ -258,7 +259,7 @@ theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
     show mvfderiv J φ (ι x) (0 : ((ι : M → N) *ᵖ (TangentSpace J)) x) = 0 from map_zero _,
     add_zero]
 
-/-- **A local isometry commutes with the Laplacian**: `Δ (φ ∘ ι) = (Δ φ) ∘ ι` when
+/-- A local isometry commutes with the Laplacian: `Δ (φ ∘ ι) = (Δ φ) ∘ ι` when
 `dim M = dim N`, in every signature (the d'Alembertian `□` in Lorentzian signature): the metric
 traces of `Hess (φ ∘ ι) = ι^* Hess φ` and `Hess φ` agree (`metricTrace_eq_of_isometry`). -/
 theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
@@ -291,7 +292,7 @@ variable [FiniteDimensional ℝ E'] [IsManifold J 2 N]
   {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : U → Type _)}
   {g : V → V →L[ℝ] V →L[ℝ] ℝ} {ι : C^1⟮𝓘(ℝ, V), U; J, N⟯}
 
-/-- **The Hessian in a local isometric chart**: if `ι : U → N` is a local isometry from an open
+/-- The Hessian in a local isometric chart: if `ι : U → N` is a local isometry from an open
 subset of a vector space whose metric reads `g` in the inclusion chart, and `φ ∘ ι = Φ` on `U`, then
 `Hess φ (dι u, dι w) = D²Φ(u, w) - DΦ(Γ(u, w))` with the Christoffel symbols `Γ` of `g`. -/
 theorem hessian_coord_opens
@@ -356,7 +357,7 @@ theorem eventually_isInvertible_mfderiv (hdim : finrank ℝ E = finrank ℝ E')
   hiso.mono fun y hy ↦ ContinuousLinearMap.isInvertible_of_inner_map_map
     (show finrank ℝ (TangentSpace I y) = finrank ℝ (TangentSpace J (f y)) from hdim) hy
 
-/-- **Levi-Civita connections are natural under local isometries** (O'Neill, Proposition 3.59 and
+/-- Levi-Civita connections are natural under local isometries (O'Neill, Proposition 3.59 and
 its local form): for a `C²` map `f` whose differential preserves the metric and is invertible near
 `x`, and fields `X`, `Y` near `x` that are `f`-related to fields `X'`, `Y'` near `f x`,
 `df (∇_X Y) = ∇'_{X'} Y'` at `x`. Both sides are read through the Koszul formula, whose terms are
@@ -422,7 +423,7 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsLeviCivitaConnection)
     hbracket hX hZ hX' hZ' hYY' hXX' hZZ', hbracket hY hX hY' hX' hZZ' hYY' hXX',
     hbracket hZ hY hZ' hY' hXX' hZZ' hYY', sub_self]
 
-/-- **A local isometry pulls back the Hessian**: for a `C²` map `f` whose differential preserves
+/-- A local isometry pulls back the Hessian: for a `C²` map `f` whose differential preserves
 the metric near `x`, between manifolds of the same dimension,
 `Hess (φ ∘ f)(a, b) = Hess φ (df a, df b)` at `x`, in every signature. This is the local form of
 `PseudoRiemannian.IsIsometricImmersion.hessian_comp_of_finrank_eq`: `b` is the value of the
@@ -481,7 +482,7 @@ theorem hessian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
     mfderiv_apply_eq_of_related hcov hcovN hf hn hiso hinv hX hY hX' hY' hXX' hYY', hX'x,
     hXx]
 
-/-- **A local isometry commutes with the Laplacian**: for a `C²` map `f` whose differential
+/-- A local isometry commutes with the Laplacian: for a `C²` map `f` whose differential
 preserves the metric near `x`, between manifolds of the same dimension,
 `Δ (φ ∘ f) = (Δ φ) ∘ f` at `x`, in every signature (`□` in Lorentzian signature): the metric traces
 of `Hess (φ ∘ f) = f^* Hess φ` (`hessian_comp_of_isometry`) and `Hess φ` agree. -/
@@ -499,7 +500,7 @@ theorem laplacian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
     (h := covN.hessian (trivial J N ℝ) φ (f x)) (k := cov.hessian (trivial I M ℝ) (φ ∘ f) x)
     (hessian_comp_of_isometry hcov hcovN hf hn hdim hiso hφ)
 
-/-- **An isometric partial diffeomorphism pulls back the Hessian**: for a `C^n` partial
+/-- An isometric partial diffeomorphism pulls back the Hessian: for a `C^n` partial
 diffeomorphism `Ψ`, `2 ≤ n`, whose differential preserves the metric on its source,
 `Hess (φ ∘ Ψ)(a, b) = Hess φ (dΨ a, dΨ b)` at every point of the source
 (`hessian_comp_of_isometry`). -/
@@ -515,7 +516,7 @@ theorem hessian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
     (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hx)) hn hdim
     (Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ) hφ a b
 
-/-- **An isometric partial diffeomorphism commutes with the Laplacian** on its source
+/-- An isometric partial diffeomorphism commutes with the Laplacian on its source
 (`laplacian_comp_of_isometry`). -/
 theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)

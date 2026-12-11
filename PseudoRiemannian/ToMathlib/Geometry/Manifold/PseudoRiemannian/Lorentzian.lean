@@ -11,42 +11,47 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basi
 # Lorentzian manifolds
 
 A Lorentzian metric is a pseudo-Riemannian metric of index `1`. The index is locally constant, so
-on a connected manifold the condition need only be checked at one point; see
-`PseudoRiemannian.isLorentzian_of_index_eq_one`.
+on a connected manifold the condition need only be checked at one point, and index `1` forces the
+model space to be finite-dimensional.
 
-We use the "mostly plus" convention, signature `(-, +, …, +)`, i.e. index `1`. The "mostly minus"
-convention `(+, -, …, -)` used in particle physics is the coindex-`1` condition on the same metric;
-`PseudoRiemannian.coindex_eq_of_isLorentzian` converts between the two, and downstream
-libraries
-working in that convention can state their own condition directly with
-`PseudoRiemannian.coindex`, which is locally constant by
-`PseudoRiemannian.isLocallyConstant_coindex`.
+A Lorentzian manifold is a pseudo-Riemannian manifold with one more binder:
+```
+variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] [IsLorentzian I M]
+```
 
 ## Main definitions
 
-* `PseudoRiemannian.IsLorentzian I M`: the index is `1` everywhere.
+* `PseudoRiemannian.IsLorentzian I M`: the index is `1` at every point.
 
-## Main results
+## Main statements
 
+* `PseudoRiemannian.isLorentzian_of_index_eq_one`: on a connected manifold, index `1` at one point
+  suffices.
 * `PseudoRiemannian.coindex_eq_of_isLorentzian`: in dimension `n` a Lorentzian metric has coindex
-  `n - 1`, which is the "mostly minus" reading of the same condition.
-* `PseudoRiemannian.finiteDimensional_of_isLorentzian`: index `1` already forces the model to be
+  `n - 1`.
+* `PseudoRiemannian.finiteDimensional_of_isLorentzian`: index `1` forces the model to be
   finite-dimensional, so the class needs no such hypothesis.
 
-Minkowski spacetime is the witness that this class is non-vacuous, in
-`Mathlib/Geometry/Manifold/PseudoRiemannian/Minkowski.lean`.
+Minkowski spacetime is Lorentzian (`PseudoRiemannian.isLorentzian_prodDiff`), so the class is
+inhabited.
+
+## Conventions
+
+The index counts negative directions, so a Lorentzian metric has signature `(-, +, …, +)` ("mostly
+plus"). The "mostly minus" convention `(+, -, …, -)` is the coindex-`1` condition on the same
+metric, locally constant by `PseudoRiemannian.isLocallyConstant_coindex`; negating the metric
+exchanges the two (`PseudoRiemannian.isLorentzian_negMetric_iff`). O'Neill also asks a Lorentz
+manifold to have dimension at least `2`; `IsLorentzian` does not.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 3, after Definition 3.2.
 
 ## Tags
 
 Lorentzian, pseudo-Riemannian, index, signature, spacetime
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/PseudoRiemannian/Lorentzian.lean`, under the fork's names
-(mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged
-copies. Declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -72,8 +77,8 @@ class IsLorentzian : Prop where
 lemma index_eq_one [IsLorentzian I M] (x : M) : index I x = 1 :=
   IsLorentzian.index_eq_one x
 
-/-- Index `1` is unattainable in infinite dimensions, where `QuadraticForm.sigNeg` vanishes, so a
-Lorentzian metric already forces a finite-dimensional model: the class needs no such hypothesis. -/
+/-- A Lorentzian metric forces a finite-dimensional model, since a positive index does
+(`PseudoInnerProductSpace.finiteDimensional_of_index_pos`): the class needs no such hypothesis. -/
 lemma finiteDimensional_of_isLorentzian [IsLorentzian I M] (x : M) :
     FiniteDimensional ℝ (TangentSpace I x) := by
   refine PseudoInnerProductSpace.finiteDimensional_of_index_pos ?_

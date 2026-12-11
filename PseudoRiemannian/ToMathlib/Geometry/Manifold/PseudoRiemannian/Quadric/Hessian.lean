@@ -19,14 +19,14 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Metri
 Let `ι : M → W` be an isometric quadric immersion, `⟪ι, ι⟫ = c ≠ 0`, with Levi-Civita connection
 `∇`. The restriction `⟪Z, ι⟫` of a linear function of `W` has Hessian
 `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g`: the Gauss formula `dι (∇_a Y) = D_a (dι Y) + (⟪a, Y⟫ / c) ι`
-leaves only the normal term. In de Sitter space these are the vacuum dilatons of
-Jackiw–Teitelboim gravity (Cui–Kolchmeyer (4.62)); on the round sphere, the first spherical
-harmonics.
+leaves only the normal term. On the round sphere these are the first spherical harmonics. In
+two-dimensional de Sitter space (`c = 1`), `Hess f = -f g` is the vacuum dilaton equation of
+Jackiw–Teitelboim gravity, and these are its solutions (Cui–Kolchmeyer, (4.62)).
 
-The same computation allows the coefficient to vary: if `⟪dZ, ι⟫ = 0` near `x`, then
-`d ⟪Z, ι⟫ = ⟪Z, dι⟫` and `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫`, the Duhamel form
-of a sourced solution. Only differentiability of `Z` is used, not a second derivative: the
-differential `⟪Z, dι⟫` is then differentiable, which is what the Hessian needs.
+The same computation allows a varying coefficient: if `⟪dZ, ι⟫ = 0` near `x`, then
+`d ⟪Z, ι⟫ = ⟪Z, dι⟫` and `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫`. Only
+differentiability of `Z` is used, not a second derivative: the differential `⟪Z, dι⟫` is then
+differentiable, which is what the Hessian needs.
 
 Conversely, the solutions of `Hess f = -(f / c) g` are exactly these, with no ODE: the vector
 `F = (f / c) ι + dι (grad f)` has `dF(a) = dι (∇_a grad f + (f / c) a)`, which vanishes for a
@@ -39,19 +39,19 @@ unique, since `ι x` and the image of `dι` span `W`.
   `Z` is `C¹` and `⟪dZ, ι⟫ = 0`, on a boundaryless manifold.
 
 In `PseudoRiemannian.IsQuadricImmersion`:
-* `hessian_inner_apply`: **the Duhamel formula** `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ -
-  (⟪a, b⟫ / c) ⟪Z, ι⟫` when `⟪dZ, ι⟫ = 0` near the point.
-* `hessian_inner_const`, `laplacian_inner_const`: **`Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g`** and
-  `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` for constant `Z` (Cui–Kolchmeyer (4.62)).
-* `hessian_comp_apply`, `laplacian_comp`: **the Hessian and Laplacian of any restricted `C²`
-  function**, `Hess (f ∘ ι) = ι^* D²f - (g / c) Df(ι)` and
+* `hessian_inner_apply`: `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫` when
+  `⟪dZ, ι⟫ = 0` near the point.
+* `hessian_inner_const`, `laplacian_inner_const`: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` and
+  `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` for constant `Z`.
+* `hessian_comp_apply`, `laplacian_comp`: the Hessian and Laplacian of any restricted `C²`
+  function, `Hess (f ∘ ι) = ι^* D²f - (g / c) Df(ι)` and
   `Δ (f ∘ ι) = tr D²f - D²f(ι, ι) / c - (n / c) Df(ι)`.
 * `mvfderiv_smul_add_mvfderiv_gradient`: `dF(a) = dι (∇_a grad f + (f / c) a)` for
   `F = (f / c) ι + dι (grad f)`; `mvfderiv_smul_add_mvfderiv_gradient_eq_zero`: it vanishes
   when `Hess f = -(f / c) g`.
 * `eq_of_inner_eq_inner`: a coefficient is determined by `⟪Z, ι⟫` on a nonempty open set.
-* `exists_eq_inner_of_hessian_eq`: **on a preconnected open set every solution of
-  `Hess f = -(f / c) g` is `⟪Z, ι⟫`**.
+* `exists_eq_inner_of_hessian_eq`: on a preconnected open set every solution of
+  `Hess f = -(f / c) g` is `⟪Z, ι⟫`.
 * `hessian_eq_smul_innerSL_iff`, `existsUnique_eq_inner_of_hessian_eq`: on a preconnected quadric
   the solutions are exactly the `⟪Z, ι⟫`, for a unique `Z`.
 
@@ -59,7 +59,8 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
   Press (1983), chapter 3 (Hessian, Definition 3.48) and chapter 4 (hyperquadrics, Lemma 4.27).
-* Cui, Kolchmeyer, *A de Sitter Anti-Scrambling Algebra*, arXiv:2607.13665, eq. (4.62).
+* W. Cui and D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665 (2026),
+  §4.3, equation (4.62).
 -/
 
 open Bundle Filter NormedSpace PseudoInnerProductSpace CovariantDerivative
@@ -76,7 +77,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 public section
 
-/-- **`⟪Z, ι⟫` is `C²` when `Z` is `C¹`, `ι` is `C²` and `⟪dZ, ι⟫ = 0` near the point**, on a
+/-- `⟪Z, ι⟫` is `C²` when `Z` is `C¹`, `ι` is `C²` and `⟪dZ, ι⟫ = 0` near the point, on a
 boundaryless manifold, although `Z` need not be `C²`: the differential is `⟪Z, dι⟫`, a `C¹` section
 (`CovariantDerivative.contMDiffAt_clm_comp_trivial`), and a map with `C¹` differential is `C²`
 (`CovariantDerivative.contMDiffAt_of_contMDiffAt_trivial`). -/
@@ -131,7 +132,7 @@ public section
 
 /-! ### Uniqueness of the coefficient -/
 
-/-- **A coefficient is determined on a nonempty open set**: if `⟪Z, ι⟫ = ⟪Z', ι⟫` on a nonempty
+/-- A coefficient is determined on a nonempty open set: if `⟪Z, ι⟫ = ⟪Z', ι⟫` on a nonempty
 open set, then `Z = Z'`. Differentiating `⟪Z - Z', ι⟫ = 0` gives `⟪Z - Z', dι⟫ = 0` at a point,
 and `ι x` with the image of `dι` spans `W`. -/
 theorem eq_of_inner_eq_inner {ι : M → W} (h : IsQuadricImmersion I n ι c) {U : Set M}
@@ -161,9 +162,9 @@ public section
 
 /-! ### Hessians of restricted linear functions -/
 
-/-- **The Duhamel formula on a quadric**: if `⟪dZ, ι⟫ = 0` near `x`, with `Z` differentiable
-there, then `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫`. The differential of
-`⟪Z, ι⟫` is `⟪Z, dι⟫` near `x`, which is differentiable
+/-- The Hessian of `⟪Z, ι⟫` for a varying coefficient: if `⟪dZ, ι⟫ = 0` near `x`, with `Z`
+differentiable there, then `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫`. The
+differential of `⟪Z, ι⟫` is `⟪Z, dι⟫` near `x`, which is differentiable
 (`CovariantDerivative.mdifferentiableAt_clm_comp_trivial`), and the Gauss formula
 (`IsQuadricImmersion.mvfderiv_cov`) turns `dι (∇_a Y)` into `D_a (dι Y) + (⟪a, Y⟫ / c) ι`. No
 second derivative of `Z` is needed. -/
@@ -202,8 +203,8 @@ theorem hessian_inner_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmers
     PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right]
   ring
 
-/-- **The Hessian of a restricted linear function** (Cui–Kolchmeyer (4.62)):
-`Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` for constant `Z`, the Duhamel formula with `dZ = 0`. -/
+/-- The Hessian of a restricted linear function: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` for constant
+`Z`, the case `dZ = 0` of `hessian_inner_apply`. -/
 theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (Z : W) (x : M) :
     cov.hessian (trivial I M ℝ) (fun y ↦ inner ℝ Z (ι y)) x =
@@ -216,9 +217,9 @@ theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmers
   rw [real_innerSL_apply]
   ring
 
-/-- **A restricted linear function is an eigenfunction of the Laplacian**,
+/-- A restricted linear function is an eigenfunction of the Laplacian,
 `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` in dimension `n`: the metric trace of
-**`hessian_inner_const`**. On the round sphere these are the first spherical harmonics; in
+`hessian_inner_const`. On the round sphere these are the first spherical harmonics; in
 Lorentzian signature `Δ` is the d'Alembertian. -/
 theorem laplacian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (Z : W) (x : M) :
@@ -236,7 +237,7 @@ theorem laplacian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImme
 
 /-! ### Hessians of restricted functions -/
 
-/-- **The Hessian of a restricted function on a quadric**: for `f : W → ℝ`, `C²` at `ι x`,
+/-- The Hessian of a restricted function on a quadric: for `f : W → ℝ`, `C²` at `ι x`,
 `Hess (f ∘ ι)(a, b) = D²f(dι a, dι b) - (⟪a, b⟫ / c) Df(ι)`: the Gauss formula
 `dι (∇_a Y) = D_a (dι Y) + (⟪a, Y⟫ / c) ι` (`IsQuadricImmersion.mvfderiv_cov`) leaves the
 second fundamental form `-(g / c) ι` as the only correction to the ambient Hessian. -/
@@ -279,7 +280,7 @@ theorem hessian_comp_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
     h.mvfderiv_cov hι hcov hY a, map_add, map_smul, hYx, smul_eq_mul]
   ring
 
-/-- **The Laplacian of a restricted function on a quadric**:
+/-- The Laplacian of a restricted function on a quadric:
 `Δ (f ∘ ι) = tr D²f - D²f(ι, ι) / c - (n / c) Df(ι)` in dimension `n`, the metric trace of
 `hessian_comp_apply` (`IsQuadricImmersion.metricTrace_pullbackBilin`). On the unit sphere of
 a Euclidean space this is the classical formula for the Laplace–Beltrami operator of a
@@ -307,7 +308,7 @@ theorem laplacian_comp [FiniteDimensional ℝ W]
 
 /-! ### Solutions are restricted linear functions -/
 
-/-- **The derivative of `F = (f / c) ι + dι (grad f)`** is `dF(a) = dι (∇_a grad f + (f / c) a)`:
+/-- The derivative of `F = (f / c) ι + dι (grad f)` is `dF(a) = dι (∇_a grad f + (f / c) a)`:
 the Gauss formula for `D_a (dι grad f)` cancels the derivative of the coefficient `f / c`. -/
 theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ} {x : M}
@@ -329,7 +330,7 @@ theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion ι)
   rw [h.mvfderiv_cov hι hcov hgrad a, inner_gradient_right]
   abel
 
-/-- **`F = (f / c) ι + dι (grad f)` is parallel for a solution**: if
+/-- `F = (f / c) ι + dι (grad f)` is parallel for a solution: if
 `Hess f = -(f / c) g` at `x` then `dF = 0` there, since `∇_a grad f = -(f / c) a`
 (`IsMetricCompatible.cov_gradient`). -/
 theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion ι)
@@ -342,9 +343,9 @@ theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion 
     ContinuousLinearMap.comp_apply, hH, smul_apply, map_smul, sharpL_innerSL, neg_smul,
     neg_add_cancel, map_zero, zero_apply]
 
-/-- **Solutions of `Hess f = -(f / c) g` on a preconnected open set are restricted linear
-functions**, `f = ⟪Z, ι⟫`, with no ODE: `F = (f / c) ι + dι (grad f)` has vanishing derivative
-(**`mvfderiv_smul_add_mvfderiv_gradient_eq_zero`**), so it is a constant `Z` on the set
+/-- Solutions of `Hess f = -(f / c) g` on a preconnected open set are restricted linear
+functions, `f = ⟪Z, ι⟫`, with no ODE: `F = (f / c) ι + dι (grad f)` has vanishing derivative
+(`mvfderiv_smul_add_mvfderiv_gradient_eq_zero`), so it is a constant `Z` on the set
 (`IsOpen.exists_is_const_of_mfderiv_eq_zero`), and `⟪F, ι⟫ = (f / c) c = f`. -/
 theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ} {U : Set M}
@@ -372,9 +373,9 @@ theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
     PseudoInnerProductSpace.inner_comm _ (ι x), h.inner_mvfderiv, add_zero]
   field_simp [h.ne_zero]
 
-/-- **The solutions of `Hess f = -(f / c) g` on a preconnected quadric are exactly the restricted
-linear functions** `⟪Z, ι⟫`, among `C²` functions (**`exists_eq_inner_of_hessian_eq`** and
-**`hessian_inner_const`**). -/
+/-- The solutions of `Hess f = -(f / c) g` on a preconnected quadric are exactly the restricted
+linear functions `⟪Z, ι⟫`, among `C²` functions (`exists_eq_inner_of_hessian_eq` and
+`hessian_inner_const`). -/
 theorem hessian_eq_smul_innerSL_iff [PreconnectedSpace M] (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ}
     (hf : ContMDiff I 𝓘(ℝ) 2 f) :
@@ -387,8 +388,8 @@ theorem hessian_eq_smul_innerSL_iff [PreconnectedSpace M] (hι : IsIsometricImme
   · obtain rfl : f = fun y ↦ inner ℝ Z (ι y) := funext hZ
     exact h.hessian_inner_const hι hcov Z x
 
-/-- **A solution of `Hess f = -(f / c) g` on a nonempty preconnected quadric is `⟪Z, ι⟫` for a
-unique `Z`** (**`exists_eq_inner_of_hessian_eq`**, **`eq_of_inner_eq_inner`**). -/
+/-- A solution of `Hess f = -(f / c) g` on a nonempty preconnected quadric is `⟪Z, ι⟫` for a
+unique `Z` (`exists_eq_inner_of_hessian_eq`, `eq_of_inner_eq_inner`). -/
 theorem existsUnique_eq_inner_of_hessian_eq [PreconnectedSpace M] [Nonempty M]
     (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f)

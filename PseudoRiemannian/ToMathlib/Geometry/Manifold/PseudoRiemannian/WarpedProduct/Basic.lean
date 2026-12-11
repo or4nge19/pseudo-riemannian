@@ -16,55 +16,72 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Grad
 # Warped products
 
 The warped product `B ×_f F` of two pseudo-Riemannian manifolds along a positive function
-`f : B → ℝ` is `B × F` with the metric `g = π_B^* g_B + (f ∘ π_B)² π_F^* g_F` (O'Neill, Def. 7.33).
-Nothing restricts the dimensions or signatures of `B` and `F`. Products (`f = 1`), FLRW spacetimes
-(`B` an interval with `-dt²`, `F` a space form) and the static spherically symmetric spacetimes
-(`B` two-dimensional, `F` a round sphere) are instances.
+`f : B → ℝ` is `B × F` with the metric `g = π_B^* g_B + (f ∘ π_B)² π_F^* g_F` (O'Neill,
+Definition 7.33). Nothing restricts the dimensions or signatures of `B` and `F`. Products
+(`f = 1`), Robertson–Walker spacetimes (`B` an interval with `-dt²`, `F` a space form) and the
+static spherically symmetric spacetimes (`B` two-dimensional, `F` a round sphere) are instances.
 
-No second carrier is introduced. A theorem about a warped product takes the fibrewise instances on
-`B`, `F` and `B × F` with the defining hypothesis `IsWarpedProduct IB IF F f`, which reads the
-metric of `B × F` through the derivatives of the projections; `warpedMetric` installs it.
-
-A tangent vector of `B × F` is horizontal plus vertical, `inlT a + inrT v`, and a vector field on
-`B` or on `F` lifts to `B × F` (`liftB`, `liftF`). The lifts are as regular as the fields
-(through `equivTangentBundleProd`), and their brackets are the lifts of the brackets, since a lift
-is related to its field by one projection and to zero by the other
-(`VectorField.mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt`). Raising an index splits
-along the same decomposition, which gives O'Neill's Lemma 7.34 on gradients of lifted functions.
+A tangent vector of `B × F` is horizontal plus vertical, `inlT a + inrT v`, and vector fields on
+`B` and on `F` lift to `B × F` (`liftB`, `liftF`). The lifts are as regular as the fields, and
+their brackets are the lifts of the brackets, since a lift is related to its field by one
+projection and to zero by the other. Raising an index splits along the same decomposition, which
+gives O'Neill's Lemma 7.34 on gradients of lifted functions, and the index of a warped product is
+the sum of the indices of the factors.
 
 ## Main definitions
 
-* `PseudoRiemannian.inlT IB IF x`, `inrT IB IF x`: the horizontal and vertical inclusions
-  `T_b B → T_(b,p) (B × F) ← T_p F`, the derivatives of `b ↦ (b, p)` and `p ↦ (b, p)`.
-* `PseudoRiemannian.liftB IB IF X`, `liftF IB IF V`: the lifts of vector fields on `B` and `F`.
+* `PseudoRiemannian.inlT IB IF x`, `PseudoRiemannian.inrT IB IF x`: the horizontal and vertical
+  inclusions `T_b B → T_(b,p) (B × F) ← T_p F`, the derivatives of `b ↦ (b, p)` and `p ↦ (b, p)`.
+* `PseudoRiemannian.liftB IB IF X`, `PseudoRiemannian.liftF IB IF V`: the lifts of vector fields
+  on `B` and `F`.
 * `PseudoRiemannian.IsWarpedProduct IB IF F f`: the metric of `B × F` is the warped metric.
 * `PseudoRiemannian.warpedMetric IB IF F f hf hf0`: the warped metric, of class `C^n` for a `C^n`
   warping function and `C^n` metrics on the factors.
 
 ## Main statements
 
-* `PseudoRiemannian.inlT_add_inrT`, `tangentSpace_prod_ext`, `eq_of_inner_inlT_of_inner_inrT`:
-  every tangent vector of `B × F` is horizontal plus vertical, and is determined by its
-  projections, or by its pairings with horizontal and vertical vectors.
-* `PseudoRiemannian.trace_tangentSpace_prod`: **block trace** on `T_(b,p) (B × F)`.
-* `PseudoRiemannian.contMDiffAt_liftB`, `contMDiffAt_liftF`: lifts are as regular as the fields.
-* `PseudoRiemannian.mlieBracket_liftB_add_liftF`: **the bracket of lifted fields is the lift of the
-  brackets**, `[X̃₁ + Ṽ₁, X̃₂ + Ṽ₂] = [X₁, X₂]~ + [V₁, V₂]~`; the four cases follow.
-* `PseudoRiemannian.mvfderiv_comp_fst`, `mvfderiv_comp_snd`: derivatives of functions pulled back
-  from a factor, with no differentiability hypothesis; `mvfderiv_comp_fst_mul_comp_snd`.
+* `PseudoRiemannian.inlT_add_inrT`, `PseudoRiemannian.tangentSpace_prod_ext`,
+  `PseudoRiemannian.eq_of_inner_inlT_of_inner_inrT`: every tangent vector of `B × F` is horizontal
+  plus vertical, and is determined by its projections, or by its pairings with horizontal and
+  vertical vectors.
+* `PseudoRiemannian.trace_tangentSpace_prod`: the trace on `T_(b,p) (B × F)` is the sum of the
+  traces of the diagonal blocks.
+* `PseudoRiemannian.contMDiffAt_liftB`, `PseudoRiemannian.contMDiffAt_liftF`: lifts are as regular
+  as the fields.
+* `PseudoRiemannian.mlieBracket_liftB_add_liftF`: the bracket of lifted fields is the lift of the
+  brackets, `[X̃₁ + Ṽ₁, X̃₂ + Ṽ₂] = [X₁, X₂]~ + [V₁, V₂]~`.
+* `PseudoRiemannian.mvfderiv_comp_fst`, `PseudoRiemannian.mvfderiv_comp_snd`: derivatives of
+  functions pulled back from a factor, with no differentiability hypothesis.
 * `PseudoRiemannian.isWarpedProduct_iff`: the defining hypothesis on horizontal-plus-vertical
   vectors, `⟪a + v, b + w⟫ = ⟪a, b⟫ + f² ⟪v, w⟫`.
-* In `PseudoRiemannian.IsWarpedProduct`: `inner_inlT_add_inrT` and its four cases;
-  `mvfderiv_inner_liftB_add_liftF`, the derivative of the warped pairing of lifted fields;
-  `mfderiv_fst_sharpL`, `mfderiv_snd_sharpL`, raising an index; `gradient_comp_fst`
-  (**O'Neill, Lemma 7.34**), `gradient_comp_snd`; `index_eq`, **the index of a warped product is
-  the sum of the indices**, and `isLorentzian` for a Lorentzian base and a Riemannian fibre.
+* `PseudoRiemannian.IsWarpedProduct.mvfderiv_inner_liftB_add_liftF`: the derivative of the warped
+  pairing of lifted fields.
+* `PseudoRiemannian.IsWarpedProduct.mfderiv_fst_sharpL`,
+  `PseudoRiemannian.IsWarpedProduct.mfderiv_snd_sharpL`: raising an index.
+* `PseudoRiemannian.IsWarpedProduct.gradient_comp_fst`,
+  `PseudoRiemannian.IsWarpedProduct.gradient_comp_snd`: gradients of lifted functions (O'Neill,
+  Lemma 7.34).
+* `PseudoRiemannian.IsWarpedProduct.index_eq`: the index of a warped product is the sum of the
+  indices; `PseudoRiemannian.IsWarpedProduct.isLorentzian` for a Lorentzian base and a Riemannian
+  fibre.
 * `PseudoRiemannian.isWarpedProduct_warpedMetric`: the installed metric is a warped product.
+
+## Implementation notes
+
+There is no type synonym for `B ×_f F`. A theorem about a warped product takes the fibrewise
+instances on `B`, `F` and `B × F` with the defining hypothesis `IsWarpedProduct IB IF F f`, which
+reads the metric of `B × F` through the derivatives of the projections; a metric built by
+`warpedMetric` enters statements through `letI`. O'Neill takes `f` and the metrics smooth;
+`IsWarpedProduct` asks no regularity of `f`.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7, Definition 33 and Lemma 34.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 7.33 and Lemma 7.34.
+
+## Tags
+
+warped product, horizontal lift, vertical lift, product manifold
 -/
 
 open Bundle NormedSpace PseudoInnerProductSpace VectorField
@@ -85,12 +102,12 @@ section Inclusions
 
 @[expose] public section
 
-/-- **The horizontal inclusion** `T_b B → T_(b,p) (B × F)`, the derivative of `b ↦ (b, p)`
+/-- The _horizontal inclusion_ `T_b B → T_(b,p) (B × F)`, the derivative of `b ↦ (b, p)`
 (`mfderiv_prodMk_left_eq_inlT`). -/
 noncomputable def inlT (x : B × F) : TangentSpace IB x.1 →L[ℝ] TangentSpace (IB.prod IF) x :=
   ContinuousLinearMap.inl ℝ (TangentSpace IB x.1) (TangentSpace IF x.2)
 
-/-- **The vertical inclusion** `T_p F → T_(b,p) (B × F)`, the derivative of `p ↦ (b, p)`
+/-- The _vertical inclusion_ `T_p F → T_(b,p) (B × F)`, the derivative of `p ↦ (b, p)`
 (`mfderiv_prodMk_right_eq_inrT`). -/
 noncomputable def inrT (x : B × F) : TangentSpace IF x.2 →L[ℝ] TangentSpace (IB.prod IF) x :=
   ContinuousLinearMap.inr ℝ (TangentSpace IB x.1) (TangentSpace IF x.2)
@@ -149,7 +166,7 @@ theorem mfderiv_snd_inrT (v : TangentSpace IF x.2) :
   rw [mfderiv_snd]
   rfl
 
-/-- **Every tangent vector of a product is horizontal plus vertical.** -/
+/-- Every tangent vector of a product is horizontal plus vertical. -/
 theorem inlT_add_inrT (u : TangentSpace (IB.prod IF) x) :
     inlT IB IF x (mfderiv (IB.prod IF) IB Prod.fst x u) +
       inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x u) = u := by
@@ -175,7 +192,7 @@ theorem eq_of_inner_inlT_of_inner_inrT
     PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_add_right, h₁, h₂]
   ring
 
-/-- **Block trace on a product tangent space**: the trace of an endomorphism of `T_(b,p) (B × F)`
+/-- Block trace on a product tangent space: the trace of an endomorphism of `T_(b,p) (B × F)`
 is the sum of the traces of its horizontal and vertical diagonal blocks. -/
 theorem trace_tangentSpace_prod [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
     (T : TangentSpace (IB.prod IF) x →ₗ[ℝ] TangentSpace (IB.prod IF) x) :
@@ -201,12 +218,12 @@ section Lifts
 
 @[expose] public section
 
-/-- **The horizontal lift** of a vector field on `B`: `X̃ (b, p) = inlT (X b)`. -/
+/-- The _horizontal lift_ of a vector field on `B`: `X̃ (b, p) = inlT (X b)`. -/
 noncomputable def liftB (X : Π b : B, TangentSpace IB b) :
     Π x : B × F, TangentSpace (IB.prod IF) x :=
   fun x ↦ inlT IB IF x (X x.1)
 
-/-- **The vertical lift** of a vector field on `F`: `Ṽ (b, p) = inrT (V p)`. -/
+/-- The _vertical lift_ of a vector field on `F`: `Ṽ (b, p) = inrT (V p)`. -/
 noncomputable def liftF (V : Π p : F, TangentSpace IF p) :
     Π x : B × F, TangentSpace (IB.prod IF) x :=
   fun x ↦ inrT IB IF x (V x.2)
@@ -300,7 +317,7 @@ theorem mfderiv_snd_liftB_add_liftF (X : Π b : B, TangentSpace IB b)
 variable [IsManifold IB 1 B] [IsManifold IF 1 F] {x : B × F} {n : ℕ∞ω}
   {X Y : Π b : B, TangentSpace IB b} {V W : Π p : F, TangentSpace IF p}
 
-/-- **Horizontal lifts are as regular as the field**: the lift is the field paired with the zero
+/-- Horizontal lifts are as regular as the field: the lift is the field paired with the zero
 section, read through `equivTangentBundleProd`. -/
 theorem contMDiffAt_liftB (hX : CMDiffAt n (T% X) x.1) :
     CMDiffAt n (T% (liftB IB IF (F := F) X)) x := by
@@ -312,7 +329,7 @@ theorem contMDiffAt_liftB (hX : CMDiffAt n (T% X) x.1) :
         contMDiffAt_snd)
   exact contMDiff_equivTangentBundleProd_symm.contMDiffAt.comp x h
 
-/-- **Vertical lifts are as regular as the field.** -/
+/-- Vertical lifts are as regular as the field. -/
 theorem contMDiffAt_liftF (hV : CMDiffAt n (T% V) x.2) :
     CMDiffAt n (T% (liftF IB IF (B := B) V)) x := by
   have h : ContMDiffAt (IB.prod IF) (IB.tangent.prod IF.tangent) n
@@ -351,7 +368,7 @@ theorem contMDiff_liftB (hX : CMDiff n (T% X)) : CMDiff n (T% (liftB IB IF (F :=
 theorem contMDiff_liftF (hV : CMDiff n (T% V)) : CMDiff n (T% (liftF IB IF (B := B) V)) :=
   fun x ↦ contMDiffAt_liftF (hV x.2)
 
-/-- **The bracket of lifted fields is the lift of the brackets**:
+/-- The bracket of lifted fields is the lift of the brackets:
 `[X̃ + Ṽ, Ỹ + W̃] = [X, Y]~ + [V, W]~`. A field `X̃ + Ṽ` is `π_B`-related to `X` and
 `π_F`-related to `V`, and related fields have related brackets. -/
 theorem mlieBracket_liftB_add_liftF (hX : MDiffAt (T% X) x.1) (hY : MDiffAt (T% Y) x.1)
@@ -413,8 +430,9 @@ variable {IB IF} {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 public section
 
-/-- The derivative of a function pulled back from the base is its derivative along `dπ_B`. No
-differentiability is needed: both sides vanish where `φ` is not differentiable. -/
+/-- The derivative of a function pulled back from the base is its derivative applied to the
+horizontal component. No differentiability is needed: both sides vanish where `φ` is not
+differentiable. -/
 theorem mvfderiv_comp_fst (φ : B → W) (x : B × F) (u : TangentSpace (IB.prod IF) x) :
     mvfderiv (IB.prod IF) (fun y ↦ φ y.1) x u =
       mvfderiv IB φ x.1 (mfderiv (IB.prod IF) IB Prod.fst x u) := by
@@ -427,7 +445,8 @@ theorem mvfderiv_comp_fst (φ : B → W) (x : B × F) (u : TangentSpace (IB.prod
     simp [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hφ,
       mfderiv_zero_of_not_mdifferentiableAt hφ']
 
-/-- The derivative of a function pulled back from the fibre is its derivative along `dπ_F`. -/
+/-- The derivative of a function pulled back from the fibre is its derivative applied to the
+vertical component. -/
 theorem mvfderiv_comp_snd (ψ : F → W) (x : B × F) (u : TangentSpace (IB.prod IF) x) :
     mvfderiv (IB.prod IF) (fun y ↦ ψ y.2) x u =
       mvfderiv IF ψ x.2 (mfderiv (IB.prod IF) IF Prod.snd x u) := by
@@ -440,7 +459,7 @@ theorem mvfderiv_comp_snd (ψ : F → W) (x : B × F) (u : TangentSpace (IB.prod
     simp [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hψ,
       mfderiv_zero_of_not_mdifferentiableAt hψ']
 
-/-- **Product rule** for a product of functions pulled back from the two factors. -/
+/-- The **product rule** for a product of functions pulled back from the two factors. -/
 theorem mvfderiv_comp_fst_mul_comp_snd {φ : B → ℝ} {ψ : F → ℝ} {x : B × F} (hφ : MDiffAt φ x.1)
     (hψ : MDiffAt ψ x.2) (u : TangentSpace (IB.prod IF) x) :
     mvfderiv (IB.prod IF) (fun y ↦ φ y.1 * ψ y.2) x u =
@@ -466,7 +485,7 @@ variable (F) [∀ b : B, PseudoInnerProductSpace ℝ (TangentSpace IB b)]
 
 @[expose] public section
 
-/-- **`B × F` is the warped product `B ×_f F`**: the metric of `B × F` is
+/-- `B × F` is the _warped product_ `B ×_f F`: the metric of `B × F` is
 `g = π_B^* g_B + (f ∘ π_B)² π_F^* g_F`, read through the derivatives of the projections, for a
 positive warping function `f` (O'Neill, Def. 7.33). `warpedMetric` installs such a metric. -/
 structure IsWarpedProduct (f : B → ℝ) : Prop where
@@ -492,7 +511,7 @@ public section
 theorem ne_zero (b : B) : f b ≠ 0 :=
   (hW.pos b).ne'
 
-/-- **The warped metric on horizontal-plus-vertical vectors**:
+/-- The warped metric on horizontal-plus-vertical vectors:
 `⟪a + v, b + w⟫ = ⟪a, b⟫ + f² ⟪v, w⟫`, the defining formula read on the splitting
 `inlT_add_inrT`. -/
 theorem inner_inlT_add_inrT (a b : TangentSpace IB x.1) (v w : TangentSpace IF x.2) :
@@ -519,7 +538,7 @@ theorem inner_inrT_inrT (v w : TangentSpace IF x.2) :
   simpa using hW.inner_inlT_add_inrT x 0 0 v w
 
 omit hW in
-/-- **The defining hypothesis on horizontal-plus-vertical vectors**: a metric on `B × F` is the
+/-- The defining hypothesis on horizontal-plus-vertical vectors: a metric on `B × F` is the
 warped metric exactly when it reads `⟪a + v, b + w⟫ = ⟪a, b⟫ + f² ⟪v, w⟫` in the splitting
 `inlT_add_inrT`. -/
 theorem _root_.PseudoRiemannian.isWarpedProduct_iff :
@@ -537,7 +556,7 @@ theorem inner_liftB_add_liftF (X X' : Π b : B, TangentSpace IB b)
       inner ℝ (X x.1) (X' x.1) + f x.1 ^ 2 * inner ℝ (V x.2) (V' x.2) :=
   hW.inner_inlT_add_inrT x _ _ _ _
 
-/-- **Derivative of the warped pairing of lifted fields**: differentiating
+/-- The derivative of the warped pairing of lifted fields: differentiating
 `⟪X, X'⟫ ∘ π_B + (f ∘ π_B)² ⟪V, V'⟫ ∘ π_F` along `u` gives
 `d⟪X, X'⟫ (dπ_B u) + 2 f df (dπ_B u) ⟪V, V'⟫ + f² d⟪V, V'⟫ (dπ_F u)`. -/
 theorem mvfderiv_inner_liftB_add_liftF [IsManifold IB 1 B] [IsManifold IF 1 F]
@@ -584,7 +603,7 @@ theorem mvfderiv_div_apply {g : B → ℝ} {b : B} (hg : MDiffAt g b) (hf : MDif
   rw [eq_div_iff hf0]
   linarith
 
-/-- **Raising an index on a warped product, horizontal part**: `dπ_B (♯α) = ♯_B (α ∘ inlT)`. -/
+/-- Raising an index on a warped product, horizontal part: `dπ_B (♯α) = ♯_B (α ∘ inlT)`. -/
 theorem mfderiv_fst_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
     (α : TangentSpace (IB.prod IF) x →L[ℝ] ℝ) :
     mfderiv (IB.prod IF) IB Prod.fst x (sharpL (TangentSpace (IB.prod IF) x) α) =
@@ -596,7 +615,7 @@ theorem mfderiv_fst_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
   conv_rhs => rw [← inlT_add_inrT x (sharpL (TangentSpace (IB.prod IF) x) α)]
   rw [PseudoInnerProductSpace.inner_add_left, hW.inner_inrT_inlT, add_zero]
 
-/-- **Raising an index on a warped product, vertical part**:
+/-- Raising an index on a warped product, vertical part:
 `dπ_F (♯α) = f⁻² ♯_F (α ∘ inrT)`. -/
 theorem mfderiv_snd_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
     (α : TangentSpace (IB.prod IF) x →L[ℝ] ℝ) :
@@ -611,8 +630,8 @@ theorem mfderiv_snd_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
   rw [PseudoInnerProductSpace.inner_add_left, hW.inner_inlT_inrT, zero_add, hW.inner_inrT_inrT,
     inv_mul_cancel_left₀ hf0]
 
-/-- **O'Neill, Lemma 7.34**: the gradient of a function lifted from the base is the lift of its
-gradient. -/
+/-- The gradient of a function lifted from the base is the lift of its gradient (O'Neill,
+Lemma 7.34). -/
 theorem gradient_comp_fst [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] (h : B → ℝ) :
     gradient (IB.prod IF) (fun y : B × F ↦ h y.1) x = inlT IB IF x (gradient IB h x.1) := by
   apply tangentSpace_prod_ext x
@@ -643,7 +662,7 @@ theorem gradient_comp_snd [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] 
     ext v
     rw [ContinuousLinearMap.comp_apply, mvfderiv_comp_snd, mfderiv_snd_inrT]
 
-/-- **The index of a warped product is the sum of the indices** of base and fibre: the factor
+/-- The index of a warped product is the sum of the indices of base and fibre: the factor
 `f² > 0` does not change the signature of the fibre. -/
 theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
     index (IB.prod IF) x = index IB x.1 + index IF x.2 := by
@@ -665,8 +684,8 @@ theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
   rw [index_rescale_of_pos hf] at key
   exact key
 
-/-- A warped product of a Lorentzian base and a Riemannian fibre is Lorentzian: FLRW spacetimes
-and the static spherically symmetric spacetimes. -/
+/-- A warped product of a Lorentzian base and a Riemannian fibre is Lorentzian, as are
+Robertson–Walker spacetimes and the static spherically symmetric spacetimes. -/
 theorem isLorentzian [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] [IsLorentzian IB B]
     (hF : ∀ p : F, index IF p = 0) : IsLorentzian (IB.prod IF) (B × F) :=
   ⟨fun x ↦ by rw [hW.index_eq, index_eq_one, hF, add_zero]⟩
@@ -693,7 +712,7 @@ variable [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
 
 variable (F)
 
-/-- **The warped metric** `π_B^* g_B + (f ∘ π_B)² π_F^* g_F` on `B × F`, of class `C^n` for a `C^n`
+/-- The _warped metric_ `π_B^* g_B + (f ∘ π_B)² π_F^* g_F` on `B × F`, of class `C^n` for a `C^n`
 warping function and `C^n` metrics on the factors. -/
 noncomputable def warpedMetric (f : B → ℝ) (hf : ContMDiff IB 𝓘(ℝ) n f) (hf0 : ∀ b, 0 < f b) :
     PseudoRiemannianMetric (IB.prod IF) n (B × F) where
@@ -730,7 +749,7 @@ public section
 
 variable (F)
 
-/-- **The installed metric is a warped product.** -/
+/-- The metric built by `warpedMetric` is a warped product. -/
 theorem isWarpedProduct_warpedMetric (f : B → ℝ) (hf : ContMDiff IB 𝓘(ℝ) n f)
     (hf0 : ∀ b, 0 < f b) :
     letI := (warpedMetric IB IF F f hf hf0).toPseudoInnerProductSpace

@@ -9,12 +9,25 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lapl
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian
 
 /-!
-# The metric trace of the native Hessian
+# The Laplacian is the trace of the Hessian
 
-For a metric-compatible connection, differentiating the gradient raises one index of the native
-scalar Hessian. Pairing lowers that index again, and divergence contracts the resulting tangent
-endomorphism. Thus the Laplacian is the metric trace of the actual covariant Hessian.
-These identities require no torsion assumption and hold in every signature.
+For a metric-compatible connection `∇` and a `C²` function `f`, the covariant derivative of the
+gradient is the Hessian `H^f = ∇ df` with one index raised, `∇ grad f = (H^f)♯`, and pairing
+lowers that index again: `H^f(u, v) = ⟪∇_u grad f, v⟫` (O'Neill, Lemma 3.49). Taking the trace,
+the Laplacian is the metric contraction of the Hessian (O'Neill, after Definition 3.50). No
+torsion assumption is made, and the identities hold in every signature.
+
+## Main statements
+
+* `CovariantDerivative.IsMetricCompatible.cov_gradient`: `∇ grad f = (H^f)♯`.
+* `CovariantDerivative.IsMetricCompatible.hessian_eq_inner_cov_gradient`:
+  `H^f(u, v) = ⟪∇_u grad f, v⟫`.
+* `CovariantDerivative.IsMetricCompatible.laplacian_eq_trace_hessian`: `Δf = tr (H^f)♯`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Definition 3.48, Lemma 3.49 and Definition 3.50.
 -/
 
 public section
@@ -49,15 +62,12 @@ theorem hessian_eq_inner_cov_gradient (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
   simp only [hcov.cov_gradient hf, ContinuousLinearMap.comp_apply,
     PseudoInnerProductSpace.inner_sharpL_left]
 
-/-- **The Laplacian is the metric trace of the Hessian** (O'Neill, after Definition 3.50:
-`Δf = C₁₂(H^f)`), the inverse-metric trace of the native covariant Hessian. -/
+/-- The Laplacian is the metric trace of the Hessian (O'Neill, after Definition 3.50:
+`Δf = C₁₂(H^f)`), the inverse-metric trace of the covariant Hessian. -/
 theorem laplacian_eq_trace_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
     cov.laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
         (cov.hessian (trivial I M ℝ) f x)).toLinearMap := by
   rw [laplacian_apply, hcov.cov_gradient hf]
-
-@[deprecated (since := "2026-10-15")] alias waveOperator_eq_trace_hessian :=
-  laplacian_eq_trace_hessian
 
 end CovariantDerivative.IsMetricCompatible

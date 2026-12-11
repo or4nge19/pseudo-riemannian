@@ -15,7 +15,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 
 On a warped product `B ×_f F` (`PseudoRiemannian.IsWarpedProduct`), the curvature tensor of every
 Levi-Civita connection is expressed through the curvatures of `B` and `F`, the Hessian `H^f` of the
-warping function and its gradient (O'Neill, Prop. 7.42). For `a, b, c` tangent to `B` and
+warping function and its gradient (O'Neill, Proposition 7.42). For `a, b, c` tangent to `B` and
 `u, v, w` tangent to `F` at `x`, lifted by `inlT` and `inrT`,
 * `R(a, b) c` is the lift of `R^B(a, b) c`;
 * `R(v, a) b = -(H^f(a, b) / f) v`;
@@ -26,33 +26,41 @@ warping function and its gradient (O'Neill, Prop. 7.42). For `a, b, c` tangent t
 with the warped pairing `⟪v, w⟫ = f² ⟪v, w⟫_F` of vertical vectors. By trilinearity and
 antisymmetry these determine the curvature tensor.
 
-**Sign convention.** The host curvature is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`
-(`CovariantDerivative.curvature_apply`). O'Neill's `R_{XY} = ∇_[X, Y] - [∇_X, ∇_Y]` is its negative,
-so each identity above is O'Neill's with both sides of the curvature negated; Ricci and scalar
-curvature agree in the two conventions.
+## Main statements
+
+In `PseudoRiemannian.IsWarpedProduct`, for Levi-Civita connections `cov`, `covB`, `covF` of
+`B × F`, `B` and `F` of class `C¹`:
+* `curvatureTensor_inlT_inlT_inlT`: O'Neill 7.42 (1).
+* `curvatureTensor_inrT_inlT_inlT`: O'Neill 7.42 (2).
+* `curvatureTensor_inlT_inlT_inrT`, `curvatureTensor_inrT_inrT_inlT`: O'Neill 7.42 (3).
+* `curvatureTensor_inlT_inrT_inrT`: O'Neill 7.42 (4).
+* `curvatureTensor_inrT_inrT_inrT`: O'Neill 7.42 (5).
+
+## Conventions
+
+The curvature is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (`CovariantDerivative.curvature_apply`),
+the negative of O'Neill's `R_{XY} = ∇_[X, Y] - [∇_X, ∇_Y]` (O'Neill, Lemma 3.35 and Remark 3.55),
+so each identity above is O'Neill's with both curvature tensors negated. Ricci and scalar curvature
+are the same in both conventions.
+
+## Implementation notes
 
 The proofs evaluate the curvature tensor on lifts of local extensions of the given vectors
 (`CovariantDerivative.curvatureTensor_apply`), compute the inner covariant derivatives as fields
 near `x` by O'Neill 7.35 (`PseudoRiemannian.IsWarpedProduct.cov_liftB_add_liftF`), and
 differentiate once more with the Leibniz rule. The remaining terms cancel by the derivation
 identity of the Lie bracket (`VectorField.mvfderiv_mlieBracket`), by metric compatibility and
-vanishing torsion of the fibre connection, and by `f ≠ 0`. The warping function need only be `C²`
-at the base point.
-
-## Main statements
-
-In `PseudoRiemannian.IsWarpedProduct`, for Levi-Civita connections `cov`, `covB`, `covF` of
-`B × F`, `B` and `F` of class `C¹`:
-* `curvatureTensor_inlT_inlT_inlT`: **O'Neill 7.42 (1)**.
-* `curvatureTensor_inrT_inlT_inlT`: **O'Neill 7.42 (2)**.
-* `curvatureTensor_inlT_inlT_inrT`, `curvatureTensor_inrT_inrT_inlT`: **O'Neill 7.42 (3)**.
-* `curvatureTensor_inlT_inrT_inrT`: **O'Neill 7.42 (4)**.
-* `curvatureTensor_inrT_inrT_inrT`: **O'Neill 7.42 (5)**.
+vanishing torsion of the fibre connection, and by `f ≠ 0`. O'Neill takes the warping function and
+the metrics smooth; here the metrics are `C¹` and `f` need only be `C²` at the base point.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7, Proposition 42; chapter 3, Remark 55 (the curvature sign).
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.42; Lemma 3.35 and Remark 3.55 (the curvature sign).
+
+## Tags
+
+warped product, curvature tensor, Hessian
 -/
 open Bundle NormedSpace VectorField FiberBundle Filter CovariantDerivative
 open scoped Manifold ContDiff Topology
@@ -92,8 +100,8 @@ variable {x : B × F}
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.42 (1)**: on horizontal vectors the curvature is the lift of the curvature of
-the base. -/
+/-- On horizontal vectors the curvature is the lift of the curvature of the base (O'Neill,
+Proposition 7.42 (1)). -/
 theorem curvatureTensor_inlT_inlT_inlT (hf : CMDiffAt 2 f x.1) (a b c : TangentSpace IB x.1) :
     cov.curvatureTensor x (inlT IB IF x a) (inlT IB IF x b) (inlT IB IF x c) =
       inlT IB IF x (covB.curvatureTensor x.1 a b c) := by
@@ -144,8 +152,9 @@ theorem curvatureTensor_inlT_inlT_inlT (hf : CMDiffAt 2 f x.1) (a b c : TangentS
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.42 (3)**: `R(X, Y) V = 0`. The derivatives of the coefficients `Y f / f` and
-`X f / f` cancel against the bracket term by the derivation identity of the Lie bracket. -/
+/-- `R(X, Y) V = 0` (O'Neill, Proposition 7.42 (3)). The derivatives of the coefficients
+`Y f / f` and `X f / f` cancel against the bracket term by the derivation identity of the Lie
+bracket. -/
 theorem curvatureTensor_inlT_inlT_inrT (hf : CMDiffAt 2 f x.1) (a b : TangentSpace IB x.1)
     (v : TangentSpace IF x.2) :
     cov.curvatureTensor x (inlT IB IF x a) (inlT IB IF x b) (inrT IB IF x v) = 0 := by
@@ -208,8 +217,8 @@ theorem curvatureTensor_inlT_inlT_inrT (hf : CMDiffAt 2 f x.1) (a b : TangentSpa
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.42 (2)**: `R(V, X) Y = -(H^f(X, Y) / f) V`, with `H^f` the Hessian of the warping
-function on the base. -/
+/-- `R(V, X) Y = -(H^f(X, Y) / f) V`, with `H^f` the Hessian of the warping function on the base
+(O'Neill, Proposition 7.42 (2)). -/
 theorem curvatureTensor_inrT_inlT_inlT (hf : CMDiffAt 2 f x.1) (v : TangentSpace IF x.2)
     (a b : TangentSpace IB x.1) :
     cov.curvatureTensor x (inrT IB IF x v) (inlT IB IF x a) (inlT IB IF x b) =
@@ -268,7 +277,7 @@ theorem curvatureTensor_inrT_inlT_inlT (hf : CMDiffAt 2 f x.1) (v : TangentSpace
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covB 1] [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.42 (3)**: `R(V, W) X = 0`, by the vanishing torsion of the fibre. -/
+/-- `R(V, W) X = 0`, by the vanishing torsion of the fibre (O'Neill, Proposition 7.42 (3)). -/
 theorem curvatureTensor_inrT_inrT_inlT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2)
     (a : TangentSpace IB x.1) :
     cov.curvatureTensor x (inrT IB IF x v) (inrT IB IF x w) (inlT IB IF x a) = 0 := by
@@ -327,7 +336,8 @@ theorem curvatureTensor_inrT_inrT_inlT (hf : CMDiffAt 2 f x.1) (v w : TangentSpa
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **O'Neill 7.42 (4)**: `R(X, V) W = -(⟪V, W⟫ / f) ∇_X (grad f)`, with the warped pairing. -/
+/-- `R(X, V) W = -(⟪V, W⟫ / f) ∇_X (grad f)`, with the warped pairing (O'Neill,
+Proposition 7.42 (4)). -/
 theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace IB x.1)
     (v w : TangentSpace IF x.2) :
     cov.curvatureTensor x (inlT IB IF x a) (inrT IB IF x v) (inrT IB IF x w) =
@@ -416,7 +426,7 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **O'Neill 7.42 (5)**: on vertical vectors,
+/-- On vertical vectors (O'Neill, Proposition 7.42 (5)),
 `R(U, V) W = (R^F(U, V) W)~ - (⟪grad f, grad f⟫ / f²) (⟪V, W⟫ U - ⟪U, W⟫ V)`, with the warped
 pairing. The normal components cancel by metric compatibility and vanishing torsion of the
 fibre. -/

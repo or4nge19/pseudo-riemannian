@@ -13,11 +13,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 # Induced metrics along curves
 
 For a metric induced by a map `ι : M → W` into a pseudo-inner product space,
-`⟪u, v⟫ = ⟪dι u, dι v⟫`, **the Levi-Civita derivative along a curve is the tangential part of the
-ambient derivative**: for a section `σ` along a curve `γ`, `⟪∇_t σ, w⟫ = ⟪(dι σ)'(t), dι w⟫`, where
+`⟪u, v⟫ = ⟪dι u, dι v⟫`, the Levi-Civita derivative along a curve is the tangential part of the
+ambient derivative: for a section `σ` along a curve `γ`, `⟪∇_t σ, w⟫ = ⟪(dι σ)'(t), dι w⟫`, where
 `dι σ : ℝ → W` is the pushforward. In particular `⟪∇_t γ', w⟫ = ⟪(ι ∘ γ)''(t), dι w⟫`. This is
 the along-curve form of `CovariantDerivative.IsLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`,
-valid in every signature and codimension.
+valid in every signature and codimension, and the tangential part of O'Neill's Proposition 4.8 and
+Corollary 4.9 for a flat ambient space.
 
 The difference of the two sides is tensorial in `σ`: both obey the Leibniz rule with the same
 correction term, `⟪σ t, w⟫ = ⟪dι σ t, dι w⟫`. On a section `Y ∘ γ` pulled back from a vector field
@@ -28,15 +29,15 @@ value (`TensorialAt.pointwise`).
 
 * `ContMDiffAt.differentiableAt_mvfderiv_section_along`: the pushforward of a differentiable section
   along a curve is differentiable.
-* `CovariantDerivative.IsLeviCivitaConnection.inner_covDerivAlong_eq_inner_deriv`: **the
-  derivative along a curve of an induced metric is the tangential part of the ambient derivative**.
+* `CovariantDerivative.IsLeviCivitaConnection.inner_covDerivAlong_eq_inner_deriv`: the
+  derivative along a curve of an induced metric is the tangential part of the ambient derivative.
 * `CovariantDerivative.IsLeviCivitaConnection.inner_acceleration_eq_inner_deriv_deriv`:
   `⟪∇_t γ', w⟫ = ⟪(ι ∘ γ)'', dι w⟫`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4 (induced connections along curves, Lemma 4.8 and Corollary 4.9).
+  Press (1983), Proposition 4.8 and Corollary 4.9.
 -/
 
 public section
@@ -50,7 +51,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 omit [FiniteDimensional ℝ E] in
-/-- **The pushforward of a differentiable section along a curve is differentiable**: for `ι` of
+/-- The pushforward of a differentiable section along a curve is differentiable: for `ι` of
 class `C²` at `γ t` and a section `σ` along `γ` differentiable at `t`, the map
 `u ↦ dι (σ u) : ℝ → W` is differentiable at `t`. -/
 theorem ContMDiffAt.differentiableAt_mvfderiv_section_along {ι : M → W}
@@ -74,8 +75,8 @@ variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [PseudoInnerProductSpace ℝ W] {ι : M → W}
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **The derivative along a curve of an induced metric is the tangential part of the ambient
-derivative**: if `⟪u, v⟫ = ⟪dι u, dι v⟫`, then for every Levi-Civita connection, every curve `γ`
+/-- The derivative along a curve of an induced metric is the tangential part of the ambient
+derivative: if `⟪u, v⟫ = ⟪dι u, dι v⟫`, then for every Levi-Civita connection, every curve `γ`
 and every section `σ` along `γ` differentiable at `t`, `⟪∇_t σ, w⟫ = ⟪(dι σ)'(t), dι w⟫`. Only `ι`
 of class `C²` at `γ t` is needed. -/
 theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsLeviCivitaConnection)
@@ -149,8 +150,8 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsLeviCivitaConnection)
   rw [hΦY, sub_eq_zero] at key
   exact key
 
-/-- **The acceleration of a curve for an induced metric is the tangential part of the ambient
-acceleration**: `⟪∇_t γ', w⟫ = ⟪(ι ∘ γ)''(t), dι w⟫`, for every Levi-Civita connection and every
+/-- The acceleration of a curve for an induced metric is the tangential part of the ambient
+acceleration: `⟪∇_t γ', w⟫ = ⟪(ι ∘ γ)''(t), dι w⟫`, for every Levi-Civita connection and every
 curve of class `C²` at `t`, with `ι` of class `C²` at `γ t`. -/
 theorem inner_acceleration_eq_inner_deriv_deriv (hcov : cov.IsLeviCivitaConnection)
     (hg : ∀ y (u v : TangentSpace I y),

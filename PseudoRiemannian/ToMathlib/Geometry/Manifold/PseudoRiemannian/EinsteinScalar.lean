@@ -14,91 +14,55 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 A real scalar field `φ` with potential `V` on a pseudo-Riemannian manifold of any dimension and
 signature has the relative action
 `S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`,
-for fields of forms `G` that agree with the metric `g` off a compact set. It asks nothing of `φ`,
-`V` or `g` at infinity: no integrability hypothesis is needed. Its first variation in the metric is
-`d/ds S_φ(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g`, with `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` the
-stress tensor `scalarFieldStress` (Hilbert's `T^{ab} = (2/√|g|) δS/δg_{ab}`): the inverse metric
-varies by `-h(♯dφ, ♯dφ)` and the volume by `½ tr_g h dvol_g`. So the scalar field is a matter
-model of `IsLeviCivitaConnection.action_stationary_iff`, and stationarity of the total action in
-the metric is Einstein's equation with the scalar source.
-
-The coupled system `IsEinsteinScalarSolution` adds the Klein–Gordon equation `□φ = V'(φ)` as a
-conjunct of its own, for a field of class `C²` at every point and a true derivative `V'(φ)` (the
-equations read with junk derivatives are satisfied by a step field). Einstein's equation implies
-it only where `dφ ≠ 0` (`tests/EinsteinScalar.lean`); on a dense such set it implies it
-everywhere. A constant field is a solution exactly at a critical point `c` of `V`, where `V(c)` is
-a cosmological constant; on de Sitter space this gives solutions with `Λ + κ V(c) = 3 / ℓ²`
-(`PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`).
+for fields of forms `G` that agree with the metric `g` off a compact set; it asks nothing of `φ`,
+`V` or `g` at infinity. We prove that its first variation in the metric is
+`d/ds S_φ(g + s h) = ½ ∫ ⟨h, T_φ⟩_g dvol_g`, with `T_φ = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` the
+stress tensor `PseudoRiemannian.scalarFieldStress`. So stationarity in the metric of
+`S_rel + 2κ S_φ`, with `S_rel(G)` the relative Einstein–Hilbert integral, is Einstein's equation
+with the scalar source. The coupled system `IsEinsteinScalarSolution` adds the Klein–Gordon equation
+`□φ = V'(φ)`, which Einstein's equation with `κ ≠ 0` implies where `dφ ≠ 0`, hence everywhere if
+`dφ ≠ 0` on a dense set. A constant field `φ ≡ c` is a solution exactly at a critical point of
+`V`, where `V(c)` acts as a cosmological constant.
 
 ## Main definitions
 
-* `PseudoRiemannian.IsEinsteinScalarSolution I M Λ κ φ V`: **the Einstein–scalar system**,
-  `G + Λ g = κ T_φ` for the metric, `φ` of class `C²`, and `V` with derivative `□φ` at `φ` for
-  its Levi-Civita connection.
+* `PseudoRiemannian.IsEinsteinScalarSolution I M Λ κ φ V`: the Einstein–scalar system,
+  `G + Λ g = κ T_φ` for the metric, `φ` of class `C²`, and `V` with derivative `□φ` at `φ`.
 
 ## Main statements
 
-* `PseudoRiemannian.hasDerivAt_scalarFieldAction`: **the first variation of the scalar-field
-  action** is `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field with `V(φ)` continuous and a continuous
-  metric, on manifolds with corners.
+* `PseudoRiemannian.hasDerivAt_scalarFieldAction`: the first variation of `S_φ` is
+  `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field with `V(φ)` continuous and a continuous metric, on
+  manifolds with corners.
 * `PseudoRiemannian.contMDiff_scalarFieldStress`: the stress tensor of a `C¹` field is continuous.
-* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_scalarField_iff`: **the action
-  principle of the Einstein–scalar system in the metric**: `S_rel + 2κ S_φ` is stationary under
-  every compactly supported variation of the metric exactly when `G + Λ g = κ T_φ`.
+* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_scalarField_iff`: the action
+  principle in the metric, `δ (S_rel + 2κ S_φ) = 0 ↔ G + Λ g = κ T_φ`.
 * `PseudoRiemannian.laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`: Einstein's
-  equation gives Klein–Gordon where `dφ ≠ 0`; `isEinsteinScalarSolution_iff_of_dense`: **if
-  `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation**.
+  equation gives Klein–Gordon where `dφ ≠ 0`; `isEinsteinScalarSolution_iff_of_dense`: if
+  `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation.
 * `PseudoRiemannian.satisfiesEinstein_scalarFieldStress_const_iff`,
   `isEinsteinScalarSolution_const`, `isEinsteinScalarSolution_const_iff`: a constant field is
   vacuum energy `V(c)`, and solves the system exactly at a critical point of `V`.
-* The analytic bricks live in their homes: the first variation is the case `α = dφ`, `c = V(φ)` of
-  `PseudoRiemannian.hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity`
-  (`WeightedEinsteinHilbert.lean`, with differentiation under the density integral from chart
-  bounds), whose pointwise variation in a basis is
-  `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`
-  (`Pseudo/Perturbation.lean`); `α (B⁻¹ α)` in coordinates is
-  `PseudoRiemannian.apply_inverse_apply_eq_trace_inChart` (`CurvatureInChart.lean`).
 
-## Hypotheses
+## Implementation notes
 
-Of `hasDerivAt_scalarFieldAction` (every deletion fails to compile).
-* `h` vanishing off a compact set: FORCED. On flat `ℝ` with `φ = (1 + x²)⁻¹`, `V(t) = |t|^{3/2}`
-  and `h = x² dx²`, the potential part of the relative action is the relative weighted volume
-  `∫ V(φ) (√(1 + s x²) - 1) dx`, `V(φ) ~ |x|⁻³`, which is at least of order `s log (1/s)` for small
-  `s > 0` (the falsifier of `hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`), while the
-  kinetic part is `O(s)`; so the action is not differentiable at `0`, while
-  `⟨h, T⟩ = x² (½ φ'² - V(φ)) ~ -|x|⁻¹` is not integrable and the formula reads the junk `0`.
-  Argued, not compiled.
-* `φ` of class `C¹`, `V(φ)`, `h` and the metric continuous: ROUTE (the chart readouts of the
-  integrand are continuous in the coordinate and `C¹` in `s`, which gives the domination; a
-  measurable version would need a measurable readout of `(G + s h_c)⁻¹`).
-* `T2Space M`, `IsManifold I 1 M`: ROUTE (signatures of the density integral and of
-  `Manifold.densityIntegrable_of_continuousWithinAt`). No boundarylessness: the variation moves no
-  derivative of `h`, so no boundary term appears.
-
-Of `action_stationary_scalarField_iff`: `hcov` FORCED, the families and the class binders as in
-`IsLeviCivitaConnection.action_stationary_iff` (`IsManifold I 3 M`, the canonical predicate's
-class: at `2` the statement does not elaborate); `φ` of class `C¹` and `V(φ)` continuous: the
-inputs of `hasDerivAt_scalarFieldAction` and of the continuity of `T_φ` (whose continuity is FORCED
-there: `φ = |x|` on flat `ℝ` gives `T = (½ - V(|x|)) dx²` off `0` and `-V(0) dx²` at `0`). No
-`κ ≠ 0`.
-
-Of the readouts. `dφ ≠ 0`: FORCED, compiled (`tests/EinsteinScalar.lean`: flat space, `φ ≡ 0`,
-`V(φ) = φ`). `κ ≠ 0`: FORCED (at `κ = 0` Einstein's equation does not see `T`: flat space with
-`φ = x²` on `ℝ`, `V = 0`, has `□φ = 2 ≠ 0`; argued). The dense set in
-`isEinsteinScalarSolution_iff_of_dense`: FORCED, compiled
-(`EinsteinScalarTest.not_isEinsteinScalarSolution_iff_satisfiesEinstein`). `φ` of class `C²`, `V`
-of class `C¹`, a `C²` Levi-Civita connection: ROUTE (the conservation identity
-`IsMetricCompatible.divergenceBilin_scalarFieldStress` and contracted Bianchi). `Nonempty M` in
-`isEinsteinScalarSolution_const_iff`: FORCED (on an empty manifold both equations hold while
-`V'(c) = 0` may fail).
+The first variation of `S_φ` is the case `α = dφ`, `c = V(φ)` of
+`PseudoRiemannian.hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity`;
+it moves no derivative of `h`, so it needs no boundarylessness. The Klein–Gordon equation is a
+conjunct of its own because Einstein's equation does not imply it where `dφ = 0`: the flat metric
+with `φ ≡ 0` and `V(φ) = φ` solves Einstein's equation at every coupling while `□φ ≠ V'(φ)`
+(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`).
 
 ## References
 
 * D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
-* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Stephen W. Hawking and George F. R. Ellis, *The Large Scale Structure of Space-Time*,
-  Cambridge University Press (1973), §3.3.
+  Cambridge University Press (1973).
+
+## Tags
+
+scalar field, Klein–Gordon equation, Einstein equation, stress-energy tensor, action principle
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -126,7 +90,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "TC% " α => fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)
 
-/-- **The stress tensor of a `C¹` scalar field is continuous**, when `V(φ)` is continuous (for
+/-- The stress tensor of a `C¹` scalar field is continuous, when `V(φ)` is continuous (for
 instance for a continuous potential), for a continuous metric of any signature: `dφ ⊗ dφ` and
 `⟪∇φ, ∇φ⟫` are continuous. -/
 theorem contMDiff_scalarFieldStress {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ}
@@ -149,7 +113,7 @@ local notation "dvol" => Manifold.volumeDensity (n := n) I
 
 variable [T2Space M] [MeasurableSpace E] [BorelSpace E]
 
-/-- **The first variation of the scalar-field action**, in every dimension and signature, on
+/-- The first variation of the scalar-field action, in every dimension and signature, on
 manifolds with corners, with no integrability at infinity: for a `C¹` field `φ`, a potential `V`
 with `V(φ)` continuous (for instance a continuous potential), a continuous metric `g` and a
 continuous field of forms `h` vanishing off a compact set, the relative action
@@ -204,7 +168,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- **The action principle of the Einstein–scalar system in the metric**, in every dimension and
+/-- The action principle of the Einstein–scalar system in the metric, in every dimension and
 signature, at every coupling, with no integrability at infinity: for a `C²` metric `g` with
 Levi-Civita connection `∇` on a boundaryless `C³` manifold, a `C¹` field `φ` and a potential `V`
 with `V(φ)` continuous, the total action
@@ -262,25 +226,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
 
 variable (I M) in
-/-- **The Einstein–scalar system**, classical solutions: the metric solves Einstein's equation
+/-- The _Einstein–scalar system_, classical solutions: the metric solves Einstein's equation
 `G + Λ g = κ T` with the stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` of the field `φ`, the
 field is `C²` at every point, and `V` has derivative `□φ` at `φ` there: the Klein–Gordon
 equation `□φ = V'(φ)` for the metric's Levi-Civita connection, with `V'(φ)` a true derivative
 (the convention of `JT.IsSolutionOn`). Junk derivatives do not count: the step field
 `1_{x > 0}` and the kink of `|·|` satisfy the equations read with `mvfderiv` and `deriv`, which
 are `0` where they are not differentiable (`EinsteinScalarTest.step_not_isEinsteinScalarSolution`,
-`abs_not_isEinsteinScalarSolution`). The field equation is a conjunct of its own: Einstein's
-equation implies it only where `dφ ≠ 0`
+`EinsteinScalarTest.abs_not_isEinsteinScalarSolution`). The field equation is a conjunct of its
+own: Einstein's equation implies it only where `dφ ≠ 0`
 (`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`), and the flat metric with
 `φ ≡ 0`, `V(φ) = φ` solves Einstein's equation at every coupling while `□φ = 0 ≠ 1 = V'(φ)`
-(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`,
-`tests/EinsteinScalar.lean`). -/
+(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`). -/
 @[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
   PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
     ∀ x, ContMDiffAt I 𝓘(ℝ) 2 φ x ∧ HasDerivAt V ((leviCivitaConnection I M).laplacian φ x) (φ x)
 
 omit [T2Space M] [IsManifold I 2 M] in
-/-- **The stress tensor of a constant field is vacuum energy**: `T = -V(c) g`. -/
+/-- The stress tensor of a constant field is vacuum energy: `T = -V(c) g`. -/
 theorem scalarFieldStress_const (c : ℝ) (V : ℝ → ℝ) :
     scalarFieldStress I (fun _ : M ↦ c) V = fun x ↦ ((-V c) • PseudoInnerProductSpace.innerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
@@ -291,7 +254,7 @@ theorem scalarFieldStress_const (c : ℝ) (V : ℝ → ℝ) :
     PseudoInnerProductSpace.innerSL_apply, smul_eq_mul, zero_apply, zero_apply]
   ring
 
-/-- **Einstein's equation with the stress tensor of a constant field** `φ ≡ c` is the vacuum
+/-- Einstein's equation with the stress tensor of a constant field `φ ≡ c` is the vacuum
 equation with cosmological constant `Λ + κ V(c)`. -/
 theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I (fun _ ↦ c) V) ↔
@@ -299,7 +262,7 @@ theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V
   rw [scalarFieldStress_const]
   exact satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
 
-/-- **A constant field at a critical point of the potential solves the Einstein–scalar system**
+/-- A constant field at a critical point of the potential solves the Einstein–scalar system
 when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`: `V` has
 derivative `0` at `c`. -/
 theorem isEinsteinScalarSolution_const {Λ κ c : ℝ} {V : ℝ → ℝ}
@@ -309,8 +272,8 @@ theorem isEinsteinScalarSolution_const {Λ κ c : ℝ} {V : ℝ → ℝ}
     rw [laplacian_const, Pi.zero_apply]
     exact hc⟩⟩
 
-/-- **A constant field solves the Einstein–scalar system exactly at a critical point of the
-potential, where its potential is a cosmological constant**: `φ ≡ c` solves it iff
+/-- A constant field solves the Einstein–scalar system exactly at a critical point of the
+potential, where its potential is a cosmological constant: `φ ≡ c` solves it iff
 `G + (Λ + κ V(c)) g = 0` and `V` has derivative `0` at `c`. -/
 theorem isEinsteinScalarSolution_const_iff [Nonempty M] {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V ↔
@@ -331,11 +294,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (leviCivitaConnection I M) 2]
   {Λ κ : ℝ} {φ : M → ℝ} {V : ℝ → ℝ}
 
-/-- **Einstein's equation with a scalar source gives Klein–Gordon where `dφ ≠ 0`**, for the
+/-- Einstein's equation with a scalar source gives Klein–Gordon where `dφ ≠ 0`, for the
 metric: a solution of `G + Λ g = κ T_φ` with `κ ≠ 0` has `□φ = V'(φ)` at every point where `φ` is
 `C²`, `V` is differentiable at `φ x` and `dφ ≠ 0` (conservation of `T_φ`,
-`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`). The hypothesis `dφ ≠ 0` is FORCED
-(`tests/EinsteinScalar.lean`). -/
+`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`). The hypothesis `dφ ≠ 0` cannot be dropped
+(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`). -/
 theorem laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress
     (h : PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
@@ -343,7 +306,7 @@ theorem laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress
   SatisfiesEinstein.kleinGordon_of_scalarFieldStress (isMetricCompatible_leviCivitaConnection I)
     (torsion_leviCivitaConnection_eq_zero I) h hκ hφ hV hdφ
 
-/-- **Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation**: for a
+/-- Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation: for a
 `C²` field and a `C¹` potential with `κ ≠ 0`, Klein–Gordon holds on the dense set
 (`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`) and both sides are continuous, so
 it holds everywhere. -/

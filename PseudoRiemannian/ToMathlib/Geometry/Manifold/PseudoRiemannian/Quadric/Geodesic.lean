@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Indu
 # Geodesics of quadrics
 
 For a quadric `ι : M → W`, `⟪ι, ι⟫ = c ≠ 0`, isometrically immersed, the Gauss formula holds along
-curves: **`dι (∇_t γ') = (ι ∘ γ)'' + (⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`** for every Levi-Civita
+curves: `dι (∇_t γ') = (ι ∘ γ)'' + (⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ` for every Levi-Civita
 connection of the induced metric. The tangential part of `(ι ∘ γ)''` is the acceleration
 (`IsLeviCivitaConnection.inner_acceleration_eq_inner_deriv_deriv`), and its normal part is
 `-(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι`, by differentiating `⟪(ι ∘ γ)', ι ∘ γ⟫ = 0`. So a curve is a
@@ -26,7 +26,7 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `inner_velocity`: the speed is the ambient speed, `⟪γ', γ'⟫ = ⟪(ι ∘ γ)', (ι ∘ γ)'⟫`.
 * `inner_deriv_deriv_self`: the normal part of the ambient acceleration.
 * `mvfderiv_acceleration`: **the Gauss formula along curves**.
-* `acceleration_eq_zero_iff`: **the geodesic equation of a quadric**.
+* `acceleration_eq_zero_iff`: the geodesic equation of a quadric.
 
 ## References
 
@@ -61,7 +61,7 @@ theorem deriv_comp_eq_mvfderiv_velocity {γ : ℝ → M} {t : ℝ}
   exact h
 
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
-/-- **The speed of a curve is its ambient speed**: `⟪γ', γ'⟫ = ⟪(ι ∘ γ)', (ι ∘ γ)'⟫`. -/
+/-- The speed of a curve is its ambient speed: `⟪γ', γ'⟫ = ⟪(ι ∘ γ)', (ι ∘ γ)'⟫`. -/
 theorem inner_velocity (hι : IsIsometricImmersion ι) {γ : ℝ → M} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) :
     inner ℝ (velocity I γ t).2 (velocity I γ t).2 =
@@ -70,7 +70,7 @@ theorem inner_velocity (hι : IsIsometricImmersion ι) {γ : ℝ → M} {t : ℝ
   exact (hι.inner_mvfderiv (γ t) _ _).symm
 
 omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
-/-- **The normal part of the ambient acceleration** of a curve in a quadric:
+/-- The normal part of the ambient acceleration of a curve in a quadric:
 `⟪(ι ∘ γ)'', ι ∘ γ⟫ = -⟪(ι ∘ γ)', (ι ∘ γ)'⟫`, by differentiating `⟪(ι ∘ γ)', ι ∘ γ⟫ = 0`. -/
 theorem inner_deriv_deriv_self (h : IsQuadricImmersion I m ι c) (hm : 2 ≤ m)
     {γ : ℝ → M} {t : ℝ} (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
@@ -131,7 +131,7 @@ theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImme
   field_simp [h.ne_zero]
   ring
 
-/-- **The geodesic equation of a quadric** (O'Neill, Corollary 4.9 with Lemma 4.27): a curve has
+/-- The geodesic equation of a quadric (O'Neill, Corollary 4.9 with Lemma 4.27): a curve has
 zero acceleration at `t` exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`. -/
 theorem acceleration_eq_zero_iff (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I m ι c)

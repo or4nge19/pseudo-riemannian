@@ -14,10 +14,38 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
 /-!
 # The optical endomorphism on the intrinsic null screen
 
-The transverse space is the usual quotient of the orthogonal hyperplane by the generator
-line. The metric on it is the orthogonal quotient form. The optical deformation descends
-to this quotient and gives the expansion and Raychaudhuri contraction by ordinary linear
-trace. This definition uses no frame, auxiliary null direction or choice of complement.
+The screen of a vector `l` of a pseudo-inner product space is the quotient of its orthogonal
+hyperplane `lᗮ` by the generator line, with the quotient metric. For a nonzero null `l` it has
+dimension `dim V - 2`; its metric is nondegenerate, and positive definite in index one. For a null
+field `X` of a metric connection with `∇_X X ∈ ℝ X`, the map `v ↦ ∇_v X` descends to an
+endomorphism of the screen of `X x`, the optical endomorphism, with no frame, auxiliary null
+direction or choice of complement. When `X` is geodesic, its trace is the expansion and the trace
+of its square is the quadratic term of the null Raychaudhuri equation.
+
+## Main definitions
+
+* `PseudoInnerProductSpace.orthogonalHyperplane l`: the hyperplane `lᗮ`.
+* `PseudoInnerProductSpace.screenLine l`: the generator line `ℝ l ∩ lᗮ`, as a submodule of `lᗮ`.
+* `PseudoInnerProductSpace.NullScreen l`: the screen `lᗮ / (ℝ l ∩ lᗮ)`.
+* `PseudoInnerProductSpace.screenMetric l`: the quotient metric on the screen.
+* `CovariantDerivative.opticalEndomorphism`: the class of `v` goes to the class of `∇_v X`.
+
+## Main statements
+
+* `PseudoInnerProductSpace.finrank_nullScreen`: the screen of a nonzero null vector has dimension
+  `dim V - 2`.
+* `PseudoInnerProductSpace.nondegenerate_screenMetric`,
+  `PseudoInnerProductSpace.posDef_screenMetric`: the screen metric is nondegenerate, and positive
+  definite for a nonzero null vector in index one.
+* `CovariantDerivative.isSelfAdjoint_opticalEndomorphism_iff`: the optical endomorphism is
+  self-adjoint iff `∇X` is symmetric on `Xᗮ`, that is, iff the congruence is twist-free.
+* `CovariantDerivative.trace_pow_opticalEndomorphism`: the traces of the positive powers of `∇X`
+  are those of the optical endomorphism.
+* `CovariantDerivative.raychaudhuri_nullScreen`: the **null Raychaudhuri equation** on the screen.
+
+## Tags
+
+null screen, optical endomorphism, Raychaudhuri equation
 -/
 
 public section
@@ -30,7 +58,7 @@ namespace PseudoInnerProductSpace
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- The hyperplane orthogonal to a generator. -/
+/-- The hyperplane `lᗮ` orthogonal to a generator `l`. -/
 noncomputable abbrev orthogonalHyperplane (l : V) : Submodule ℝ V :=
   (innerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonal (ℝ ∙ l)
 
@@ -39,7 +67,7 @@ generator it is the whole line. -/
 noncomputable abbrev screenLine (l : V) : Submodule ℝ (orthogonalHyperplane l) :=
   (ℝ ∙ l).comap (orthogonalHyperplane l).subtype
 
-/-- The intrinsic transverse space of a null generator. -/
+/-- The _null screen_ of a generator `l`: the quotient of `lᗮ` by the generator line. -/
 abbrev NullScreen (l : V) := orthogonalHyperplane l ⧸ screenLine l
 
 /-- A nonzero null generator removes two dimensions, one by orthogonality and one by
@@ -57,17 +85,17 @@ theorem finrank_nullScreen [FiniteDimensional ℝ V] {l : V} (hl : IsNull l) :
   change Module.finrank ℝ (NullScreen l) + Module.finrank ℝ (screenLine l) = _ at h₃
   omega
 
-/-- The induced transverse metric. -/
+/-- The quotient metric on the null screen. -/
 noncomputable abbrev screenMetric (l : V) : LinearMap.BilinForm ℝ (NullScreen l) :=
   (innerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonalQuotient (ℝ ∙ l) toBilinForm_isSymm.isRefl
 
+/-- The screen metric is nondegenerate. -/
 theorem nondegenerate_screenMetric [FiniteDimensional ℝ V] (l : V) :
     (screenMetric l).Nondegenerate :=
   LinearMap.BilinForm.nondegenerate_orthogonalQuotient _ _ toBilinForm_nondegenerate _
 
 /-- The screen of a nonzero null vector in index one is positive definite. -/
-theorem posDef_screenMetric [T2Space V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V]
-    [FiniteDimensional ℝ V] (hind : index V = 1) {l : V} (hl : IsNull l) :
+theorem posDef_screenMetric [FiniteDimensional ℝ V] (hind : index V = 1) {l : V} (hl : IsNull l) :
     (screenMetric l).toQuadraticMap.PosDef := by
   apply ((toBilinForm_isSymm (E := V)).orthogonalQuotient (ℝ ∙ l)).posDef_of_nondegenerate_of_nonneg
     (nondegenerate_screenMetric l)
@@ -156,7 +184,8 @@ theorem trace_pow_opticalEndomorphism (hm : cov.IsMetricCompatible)
   ext z
   rfl
 
-/-- **Frame-free null Raychaudhuri** on `ℓᗮ / ⟨ℓ⟩`. -/
+/-- The frame-free **null Raychaudhuri equation** on the screen `Xᗮ / ℝ X`: the expansion is the
+trace of the optical endomorphism `B`, and `X θ = -tr B² - Ric(X, X)`. -/
 theorem raychaudhuri_nullScreen (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) :

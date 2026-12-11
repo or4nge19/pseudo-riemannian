@@ -19,16 +19,16 @@ public import Mathlib.Analysis.Calculus.MeanValue
 A one-parameter family of maps `F : ℝ × M → M`, `x ↦ F (t, x)` its stage at time `t`, carries the
 two coordinate fields `∂_t` and `U` (the vertical lift of a field on `M`) of `ℝ × M`, whose bracket
 vanishes; the torsion identity of the pullback connection `D = F^* ∇` then exchanges the two
-derivatives, `D_{∂_t} (dF U) = D_U (dF ∂_t)`. Metric compatibility of `D` gives the **first
-variation of the stage metric** (`hasDerivAt_inner_mfderiv_slice`):
+derivatives, `D_{∂_t} (dF U) = D_U (dF ∂_t)`. Metric compatibility of `D` gives the first
+variation of the stage metric (`hasDerivAt_inner_mfderiv_slice`):
 `d/dt ⟪dF_t u, dF_t v⟫ = ⟪D_u (∂_t F), dF_t v⟫ + ⟪dF_t u, D_v (∂_t F)⟫`, for every torsion-free
 metric connection. Both directions of O'Neill's Proposition 9.23 follow, with Mathlib's integral
 curves (`IsMIntegralCurveAt`) as the flow equation:
 
-* **the stages of every `C²` local flow of a Killing field are isometries**
+* the stages of every `C²` local flow of a Killing field are isometries
   (`IsKilling.inner_mfderiv_slice`): along a flow `∂_t F = X ∘ F`, so `D_u (∂_t F) = ∇_{dF u} X`
   and the derivative of `⟪dF_t u, dF_t v⟫` is the Killing form, which vanishes;
-* **the velocity field of a `C²` family of isometries through the identity is Killing**
+* the velocity field of a `C²` family of isometries through the identity is Killing
   (`lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice` pointwise,
   `isKilling_of_inner_mfderiv_slice` globally): at `t = 0`, `D_u (∂_t F) = ∇_u X` by the chain
   rule through `x ↦ (0, x)`, so the vanishing derivative is the Killing equation. No flow property
@@ -47,24 +47,24 @@ for a smooth one every `IsMComplete.flowDiffeomorph t` is an isometric immersion
 
 * `PseudoRiemannian.mfderiv_slice_eq`, `PseudoRiemannian.mfderiv_inlT_eq_of_hasMFDerivAt`: stage
   and time derivatives of a family through the product chart.
-* `PseudoRiemannian.hasDerivAt_inner_mfderiv_slice`: **the first variation of the stage metric**.
-* `PseudoRiemannian.IsKilling.inner_mfderiv_slice`: **local flows of Killing fields are local
-  isometries** (O'Neill, Proposition 9.23, "only if").
+* `PseudoRiemannian.hasDerivAt_inner_mfderiv_slice`: the first variation of the stage metric.
+* `PseudoRiemannian.IsKilling.inner_mfderiv_slice`: local flows of Killing fields are local
+  isometries (O'Neill, Proposition 9.23, "only if").
 * `PseudoRiemannian.mdifferentiableAt_of_hasMFDerivAt_slice`,
   `PseudoRiemannian.lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice`,
-  `PseudoRiemannian.isKilling_of_inner_mfderiv_slice`: **generators of isometric families are
-  Killing** (O'Neill, Propositions 9.21 and 9.23, "if").
+  `PseudoRiemannian.isKilling_of_inner_mfderiv_slice`: generators of isometric families are
+  Killing (O'Neill, Propositions 9.21 and 9.23, "if").
 * `PseudoRiemannian.isKilling_iff_forall_exists_inner_mfderiv_slice`,
-  `PseudoRiemannian.isKilling_iff_forall_inner_mfderiv_slice`: **a `C²` field is Killing iff its
-  local flows are isometric**.
+  `PseudoRiemannian.isKilling_iff_forall_inner_mfderiv_slice`: a `C²` field is Killing iff its
+  local flows are isometric.
 * `PseudoRiemannian.IsKilling.inner_mfderiv_flow`,
-  `PseudoRiemannian.IsKilling.isIsometricImmersion_flowDiffeomorph`: **complete Killing fields
-  generate one-parameter groups of isometries**.
+  `PseudoRiemannian.IsKilling.isIsometricImmersion_flowDiffeomorph`: the flow of a complete
+  Killing field preserves the metric, and its time-`t` diffeomorphisms are isometries.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 9 (Propositions 21 and 23).
+  Press (1983), Propositions 9.21 and 9.23.
 -/
 
 public section
@@ -85,7 +85,7 @@ section Family
 variable {F : ℝ × M → M} {t : ℝ} {x : M}
 
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
-/-- **The differential of a stage**: `d (F (t, ·))_x u = dF_(t, x) (0, u)`. -/
+/-- The differential of a stage: `d (F (t, ·))_x u = dF_(t, x) (0, u)`. -/
 theorem mfderiv_slice_eq (hF : MDifferentiableAt (𝓘(ℝ).prod I) I F (t, x))
     (u : TangentSpace I x) :
     mfderiv I I (fun x' ↦ F (t, x')) x u =
@@ -98,7 +98,7 @@ theorem mfderiv_slice_eq (hF : MDifferentiableAt (𝓘(ℝ).prod I) I F (t, x))
   rw [h, mfderiv_prodMk_right_eq_inrT (IB := 𝓘(ℝ)) (IF := I) (t, x)]
 
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
-/-- **The time derivative of a family**: if the orbit `t ↦ F (t, x)` has velocity `v` at `t`, then
+/-- The time derivative of a family: if the orbit `t ↦ F (t, x)` has velocity `v` at `t`, then
 `dF_(t, x) (∂_t) = v`. -/
 theorem mfderiv_inlT_eq_of_hasMFDerivAt (hF : MDifferentiableAt (𝓘(ℝ).prod I) I F (t, x))
     {v : TangentSpace I (F (t, x))}
@@ -143,7 +143,7 @@ theorem mdifferentiableAt_fromTangentSpace_symm_one (s : ℝ) :
 local notation "∂ₜ" F => fun y ↦ mfderivAlong (ModelWithCorners.prod 𝓘(ℝ, ℝ) I) I F y
   (liftB 𝓘(ℝ, ℝ) I (fun s : ℝ ↦ ContinuousLinearEquiv.symm (fromTangentSpace (𝕜 := ℝ) s) 1) y)
 
-/-- **The first variation of the stage metric** of a family `F : ℝ × M → M`, for every torsion-free
+/-- The first variation of the stage metric of a family `F : ℝ × M → M`, for every torsion-free
 metric connection: `d/dt ⟪dF_t u, dF_t v⟫ = ⟪D_u (∂_t F), dF_t v⟫ + ⟪dF_t u, D_v (∂_t F)⟫`, with
 `D = F^* ∇` the pullback connection and `D_u = D_(0, u)`. The torsion identity of `D` exchanges
 `D_{∂_t} (dF_t u)` with `D_u (∂_t F)`, the coordinate fields of `ℝ × M` commuting. Only `F` of class
@@ -219,7 +219,7 @@ theorem inner_tangentSpace_congr {p q : M} (hpq : p = q) (a b : TangentSpace I p
 
 /-! ### Killing fields and isometric flows -/
 
-/-- **The stages of every local flow of a Killing field are isometries** (O'Neill,
+/-- The stages of every local flow of a Killing field are isometries (O'Neill,
 Proposition 9.23, "only if"): if `F : ℝ × M → M` is `C²` on an open set `D`, its orbits
 `t ↦ F (t, x)` are integral curves of the Killing field `X` in `D`, and `F (0, ·) = id`, then each
 stage `F (t, ·)` preserves the metric at `x` for every `t` joined to `0` inside the slice of `D`
@@ -277,7 +277,7 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
 
 omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- **The velocity field of a `C²` family through the identity is differentiable**: near `x`,
+/-- The velocity field of a `C²` family through the identity is differentiable: near `x`,
 `(y, X y) = (F (0, y), ∂_t F (0, y))` is the composite of the `C¹` lift `q ↦ (F q, ∂_t F q)` with
 `y ↦ (0, y)`. -/
 theorem mdifferentiableAt_of_hasMFDerivAt_slice {F : C^1⟮𝓘(ℝ).prod I, ℝ × M; I, M⟯} {x : M}
@@ -299,8 +299,8 @@ theorem mdifferentiableAt_of_hasMFDerivAt_slice {F : C^1⟮𝓘(ℝ).prod I, ℝ
   exact Bundle.TotalSpace.ext (h0 y).symm
     (heq_of_eq (mfderiv_inlT_eq_of_hasMFDerivAt (hy.mdifferentiableAt two_ne_zero) hXy).symm)
 
-/-- **The velocity field of a family of isometries through the identity satisfies the Killing
-equation at `x`** (O'Neill, Propositions 9.21 and 9.23, "if", pointwise): if `F` is `C²` near
+/-- The velocity field of a family of isometries through the identity satisfies the Killing
+equation at `x` (O'Neill, Propositions 9.21 and 9.23, "if", pointwise): if `F` is `C²` near
 `{0} × {x}`, `F (0, ·) = id`, the stages preserve the metric at `x` for `t` near `0`, and `X y` is
 the velocity at `0` of `t ↦ F (t, y)` for `y` near `x`, then the metric Lie derivative of `X`
 vanishes at `x`. At `t = 0`, `D_u (∂_t F) = ∇_u X` by the chain rule through `y ↦ (0, y)`, so the
@@ -374,7 +374,7 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
   rw [← e1, ← e2]
   exact h0'
 
-/-- **The generator of a family of isometries through the identity is Killing** (O'Neill,
+/-- The generator of a family of isometries through the identity is Killing (O'Neill,
 Propositions 9.21 and 9.23, "if"): if `F : ℝ × M → M` is `C²` near `{0} × M`, `F (0, ·) = id`, the
 stages `F (t, ·)` preserve the metric for `t` near `0`, and `X x` is the velocity at `0` of the
 orbit `t ↦ F (t, x)`, then `X` is Killing: `lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice` at
@@ -398,7 +398,7 @@ section Equivalence
 
 variable [T2Space M] [BoundarylessManifold I M] {X : Π x : M, TangentSpace I x}
 
-/-- **A `C²` field is Killing iff, near every point, some `C²` local flow of it is isometric**
+/-- A `C²` field is Killing iff, near every point, some `C²` local flow of it is isometric
 (O'Neill, Proposition 9.23): a family `F` through the identity, `C²` on an open `D ∋ (0, x)` on
 which its orbits are integral curves of `X`, whose stages preserve the metric at `x` for `t` near
 `0`. Such a flow exists near every point (`exists_contMDiff_isMIntegralCurveOn`, the local flow
@@ -437,7 +437,7 @@ theorem isKilling_iff_forall_exists_inner_mfderiv_slice (hX : CMDiff 2 (T% X)) :
     rw [h0 y] at hy'
     exact hy'
 
-/-- **A `C²` field is Killing iff the stages of every `C²` local flow of it are isometries**
+/-- A `C²` field is Killing iff the stages of every `C²` local flow of it are isometries
 (O'Neill, Proposition 9.23): for every family `F` through the identity, `C²` on an open `D` on
 which its orbits are integral curves of `X`, each stage `F (t, ·)` with `t` joined to `0` in the
 slice of `D` through `x` preserves the metric at `x`. "Only if" is
@@ -468,7 +468,7 @@ theorem isKilling_iff_forall_inner_mfderiv_slice (hX : CMDiff 2 (T% X)) :
   exact h _ _ (isOpen_Ioo.prod hUo) (fun y _ ↦ hF2 y) hflow hF0 x _ isOpen_Ioo isPreconnected_Ioo
     h0ε (fun t ht ↦ ⟨ht, hxU⟩) t ht u v
 
-/-- **The flow of a complete `C²` Killing field preserves the metric**: every time-`t` map `φ_t`
+/-- The flow of a complete `C²` Killing field preserves the metric: every time-`t` map `φ_t`
 satisfies `⟪dφ_t u, dφ_t v⟫ = ⟪u, v⟫`. The flow is a jointly `C²` family through the identity
 whose orbits are integral curves for all times (`IsMComplete.contMDiff_uncurry_flow`), so
 `IsKilling.inner_mfderiv_slice` applies with `D = ℝ × M`. -/
@@ -484,7 +484,7 @@ theorem IsKilling.inner_mfderiv_flow (hK : IsKilling I X) (hX : CMDiff 2 (T% X))
     hc.flow_zero isOpen_univ isPreconnected_univ (mem_univ 0) (fun _ _ ↦ mem_univ _)
     (mem_univ t) u v
 
-/-- **The flow of a complete smooth Killing field is a one-parameter group of isometries**: every
+/-- The time-`t` maps of the flow of a complete smooth Killing field are isometries: every
 `IsMComplete.flowDiffeomorph t` is an isometric immersion (O'Neill, Proposition 9.23). -/
 theorem IsKilling.isIsometricImmersion_flowDiffeomorph [IsManifold I ∞ M] (hK : IsKilling I X)
     (hX : CMDiff ∞ (T% X)) (hc : IsMComplete X) (t : ℝ) :

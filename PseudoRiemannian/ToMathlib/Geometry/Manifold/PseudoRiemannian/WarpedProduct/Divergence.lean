@@ -10,9 +10,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 
 /-! # Divergence of lifted fields on warped products
 
-Tracing the horizontal and vertical blocks of the Levi-Civita connection gives the expansion
-of a lifted flow in every signature. The warping function need only be differentiable at the
-base point. -/
+On a warped product `B ×_f F` with `d = dim F`, the divergence of a lifted field `X̃ + Ṽ` is
+`div^B X + div^F V + d X f / f`: tracing the horizontal and vertical blocks of the Levi-Civita
+connection (O'Neill, Proposition 7.35), the horizontal flow dilates each of the `d` fibre
+directions at the rate `X f / f`. This holds in every signature, and the warping function need
+only be differentiable at the base point.
+
+## Main statements
+
+* `PseudoRiemannian.IsWarpedProduct.divergence_liftB_add_liftF`:
+  `div (X̃ + Ṽ) = div^B X + div^F V + d X f / f`.
+* `PseudoRiemannian.IsWarpedProduct.divergence_liftB`: `div X̃ = div^B X + d X f / f`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35.
+
+## Tags
+
+warped product, divergence
+-/
 
 open Bundle NormedSpace VectorField FiberBundle
 open scoped Manifold ContDiff Topology
@@ -43,8 +61,9 @@ include hW hcov hcovB hcovF
 
 public section
 
-/-- The horizontal flow changes each of the fibre dimensions at rate `X(f)/f`. The fibre
-divergence of a lifted vertical field contributes its ordinary unwarped trace. -/
+/-- The divergence of a lifted field: `div (X̃ + Ṽ) = div^B X + div^F V + d X f / f`, with
+`d = dim F`. The horizontal flow dilates each fibre direction at the rate `X f / f`, and a vertical
+lift contributes the divergence on the fibre, unwarped. -/
 theorem divergence_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1)
     {X : Π b : B, TangentSpace IB b} {V : Π p : F, TangentSpace IF p}
     (hX : MDiffAt (T% X) x.1) (hV : MDiffAt (T% V) x.2) :
@@ -76,8 +95,8 @@ theorem divergence_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1)
   ring
 
 omit hcovF in
-/-- The divergence of a horizontal lift contains the logarithmic derivative of the warped
-fibre volume. -/
+/-- The divergence of a horizontal lift, `div X̃ = div^B X + d X f / f`: the extra term is the
+logarithmic derivative `X (f^d) / f^d` of the warped fibre volume. -/
 theorem divergence_liftB {x : B × F} (hf : MDiffAt f x.1)
     {X : Π b : B, TangentSpace IB b} (hX : MDiffAt (T% X) x.1) :
     cov.divergence (liftB IB IF (F := F) X) x = covB.divergence X x.1 +

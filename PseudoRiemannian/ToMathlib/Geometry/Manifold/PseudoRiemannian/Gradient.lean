@@ -12,20 +12,37 @@ public import Mathlib.Analysis.Calculus.Deriv.Abs
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# The pseudo-Riemannian gradient
+# The gradient on a pseudo-Riemannian manifold
 
-The gradient raises the differential with the inverse metric. Its pairing characterization,
-algebraic rules, and regularity hold in every signature, without choosing norms on tangent fibres.
-Finite dimension is needed by the existing musical isomorphism; no smoothness of the metric is
-needed until the regularity theorems.
+The gradient `grad f` of a function `f` is the tangent vector metrically equivalent to its
+differential, `⟪grad f, v⟫ = df(v)` (O'Neill, Definition 3.47). Its characterization, algebraic
+rules and regularity hold in every signature, without norms on the tangent fibres. Finite
+dimension is used by the musical isomorphism; the metric need not be smooth until the regularity
+theorems, where a `C^(n+1)` function and a `C^n` metric give a `C^n` gradient for every
+`n : ℕ∞ω`, analytic included.
 
-As with `mfderiv`, the gradient is zero where the function is not differentiable. Addition and
-product rules therefore carry the differentiability hypotheses needed by the differential.
-For every `n : ℕ∞ω`, a `C^(n+1)` function and a `C^n` metric give a `C^n` gradient, including the
-analytic case. The open-set variant concerns the ambient differential, so its domain is open.
-Along a line `f + s g` of functions the gradient is affine and the kinetic term `⟪∇f, ∇f⟫`
-quadratic in `s` (`gradient_add_smul`, `inner_gradient_add_smul`); at the metric,
-`df (g⁻¹ df) = ⟪∇f, ∇f⟫` (`mvfderiv_inverse_flatEquiv_apply`).
+As with `mfderiv`, the gradient is `0` where the function is not differentiable, so the sum and
+product rules carry differentiability hypotheses.
+
+## Main definitions
+
+* `PseudoRiemannian.gradient I f x`: the gradient of `f` at `x`.
+
+## Main statements
+
+* `PseudoRiemannian.inner_gradient_left`, `gradient_eq_iff`, `gradient_eq_zero_iff`: the pairing
+  characterizes the gradient.
+* `PseudoRiemannian.gradient_add`, `gradient_smul`, `gradient_mul`, `gradient_comp`: algebraic
+  rules, among them `grad (f g) = f grad g + g grad f` (O'Neill, Exercise 3.9(b)).
+* `PseudoRiemannian.gradient_add_smul`, `inner_gradient_add_smul`: along a line `f + s g` the
+  gradient is affine and `⟪grad f, grad f⟫` is quadratic in `s`.
+* `PseudoRiemannian.mvfderiv_inverse_flatEquiv_apply`: `df (g⁻¹ df) = ⟪grad f, grad f⟫`.
+* `ContMDiffAt.gradient`, `ContMDiff.gradient`, `ContMDiffOn.gradient`: regularity.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Definition 3.47 and Exercise 3.9.
 -/
 
 open Bundle NormedSpace
@@ -40,7 +57,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- The gradient is the metric dual of the manifold differential, for any signature. -/
+/-- The gradient of `f` at `x`: the tangent vector metrically equivalent to the differential,
+in any signature; `0` where `f` is not differentiable. -/
 @[expose] def gradient (f : M → ℝ) (x : M) : TangentSpace I x :=
   PseudoInnerProductSpace.sharpL (TangentSpace I x) (mvfderiv I f x)
 
@@ -126,7 +144,7 @@ theorem gradient_mul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     gradient I (f * g) x = f x • gradient I g x + g x • gradient I f x := by
   simp [gradient, mvfderiv_mul hf hg]
 
-/-- **The scalar chain rule for the gradient**, in every signature. -/
+/-- The scalar **chain rule** for the gradient, in every signature. -/
 theorem gradient_comp {φ : ℝ → ℝ} {φ' : ℝ} (hφ : HasDerivAt φ φ' (f x))
     (hf : MDifferentiableAt I 𝓘(ℝ) f x) :
     gradient I (φ ∘ f) x = φ' • gradient I f x := by
@@ -153,7 +171,7 @@ theorem gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     gradient I (f + s • g) x = gradient I f x + s • gradient I g x := by
   rw [gradient_add hf (hg.const_smul s), gradient_smul]
 
-/-- **The kinetic term along `f + s g`** is a quadratic polynomial in `s`:
+/-- The square of the gradient along `f + s g` is a quadratic polynomial in `s`:
 `⟪∇(f + s g), ∇(f + s g)⟫ = ⟪∇f, ∇f⟫ + 2 s ⟪∇f, ∇g⟫ + s² ⟪∇g, ∇g⟫`. -/
 theorem inner_gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     (hg : MDifferentiableAt I 𝓘(ℝ) g x) (s : ℝ) :

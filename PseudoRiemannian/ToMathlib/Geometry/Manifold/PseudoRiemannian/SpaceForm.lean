@@ -19,7 +19,7 @@ Let `G` be the exponential map at a point read in a chart (`G(0)` the point, `dG
 rays solve the geodesic equations `d²G(y)(y, y) = -Γ(dG(y) y, dG(y) y)` of a metric `g` in the
 chart. Along the ray `c(t) = G(t v)` with velocity `T = dG(t v) v`, the variation through the rays
 `t ↦ G(t (v + s a))` has variation field `J_a(t) = t dG(t v) a`, and its covariant derivative
-`∇J = J' + Γ(T, J)` satisfies **the Jacobi equation** `∇∇J = R(T, J) T` in coordinates
+`∇J = J' + Γ(T, J)` satisfies the **Jacobi equation** `∇∇J = R(T, J) T` in coordinates
 (`PseudoRiemannian.hasDerivAt_jacobi`, O'Neill, Lemma 8.3), with
 `R(u, w) x = ∂_u Γ(w, x) - ∂_w Γ(u, x) + Γ(u, Γ(w, x)) - Γ(w, Γ(u, x))` the curvature of the chart
 (the sign of `CovariantDerivative.curvature`).
@@ -36,32 +36,40 @@ parallel frame. On manifolds, read through `exp_p` in the chart at `p`
 (`CovariantDerivative.IsLeviCivitaConnection.exists_extChartAt_exp`), this is O'Neill's Theorem
 8.14 for constant curvature: the polar map `exp_p' ∘ L ∘ exp_p⁻¹` of a linear isometry is a local
 isometry, and space forms of the same dimension, index and curvature are locally isometric
-(Corollary 8.15). Constant curvature is only needed near `p` and `p'` (the `_of_eventually`
-forms, with the normal ball mapped into the constant-curvature neighbourhood); the global
-statements are their corollaries.
+(Corollary 8.15). Constant curvature is only needed near `p` and `p'`, with the normal ball mapped
+into the constant-curvature neighbourhood; the statements for constant curvature everywhere are
+corollaries.
 
 ## Main statements
 
-* `PseudoRiemannian.hasDerivAt_jacobi`: **the Jacobi equation in normal coordinates**.
+* `PseudoRiemannian.hasDerivAt_jacobi`: the **Jacobi equation** in normal coordinates.
 * `PseudoRiemannian.exists_hasDerivAt_jacobi_gram`: the Gram system of a constant-curvature metric.
-* `PseudoRiemannian.apply_fderiv_fderiv_eq_of_curvature`: **constant curvature determines the
-  metric in normal coordinates**.
-* `CovariantDerivative.IsLeviCivitaConnection.christoffel_curvature_eq_of_hasConstantCurvatureAt`,
+* `PseudoRiemannian.apply_fderiv_fderiv_eq_of_curvature`: constant curvature determines the
+  metric in normal coordinates.
+
+In `CovariantDerivative.IsLeviCivitaConnection`:
+* `christoffel_curvature_eq_of_hasConstantCurvatureAt`,
   `christoffel_curvature_eq_of_hasConstantCurvature`: constant curvature in a chart.
-* `CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp_eq_of_eventually`,
-  `exists_inner_mfderiv_exp_eq`: `exp_p^* g` and `(exp_p' ∘ L)^* g'` agree near `0` (O'Neill,
-  Theorem 8.14, constant curvature near `p` and `p'`, or everywhere).
-* `CovariantDerivative.IsLeviCivitaConnection.exists_isometric_partialDiffeomorph_of_eventually`,
-  `exists_isometric_partialDiffeomorph`: **the polar map of a linear isometry is a local isometry**
-  between points of the same constant curvature.
+* `exists_inner_mfderiv_exp_eq_of_eventually`, `exists_inner_mfderiv_exp_eq`: `exp_p^* g` and
+  `(exp_p' ∘ L)^* g'` agree near `0` (O'Neill, Theorem 8.14), for constant curvature near `p`
+  and `p'`, or everywhere.
+* `exists_isometric_partialDiffeomorph_of_eventually`, `exists_isometric_partialDiffeomorph`: the
+  polar map of a linear isometry is a local isometry between points of the same constant
+  curvature.
 * `exists_isometric_partialDiffeomorph_of_index_eq_of_eventually`,
-  `exists_isometric_partialDiffeomorph_of_index_eq`: **points of the same dimension, index and
-  constant curvature have isometric neighbourhoods** (O'Neill, Corollary 8.15).
+  `exists_isometric_partialDiffeomorph_of_index_eq`: points of the same dimension, index and
+  constant curvature have isometric neighbourhoods (O'Neill, Corollary 8.15).
+
+## Implementation notes
+
+O'Neill's Corollary 8.15 is for smooth manifolds of constant curvature; here the manifolds are
+`C^(n+2)` with a `C^n` Levi-Civita connection, `3 ≤ n`, and constant curvature is asked only near
+`p` and `p'`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 8.
+  Press (1983), Lemma 8.3, Definition 8.12, Theorem 8.14 and Corollary 8.15.
 -/
 open Set Filter Metric ContinuousLinearMap
 open scoped Manifold ContDiff Topology
@@ -215,7 +223,7 @@ theorem hasDerivAt_jacobi {g : V → V →L[ℝ] V →L[ℝ] ℝ} {G : V → V} 
   dsimp only
   linear_combination (norm := module) hE
 
-/-- **The Jacobi system of a constant-curvature metric in normal coordinates**. Let `G` be the
+/-- The Jacobi system of a constant-curvature metric in normal coordinates. Let `G` be the
 exponential map read in a chart, as in `hasDerivAt_jacobi`, with `dG(0) = id`, for a metric `g` of
 constant curvature `C`: `R(u, w) x = C (g(w, x) u - g(u, x) w)`. For the Jacobi fields
 `J_a = t dG(t v) a`, `J_b`, with covariant derivatives `∇J_a`, `∇J_b`, the Gram functions
@@ -359,7 +367,7 @@ theorem exists_hasDerivAt_jacobi_gram {g : V → V →L[ℝ] V →L[ℝ] ℝ} {G
   · simp [hJdef, hDdef, hG0]
   · simp [hJdef]
 
-/-- **Constant curvature determines the metric in normal coordinates**: let `G`, `G'` be
+/-- Constant curvature determines the metric in normal coordinates: let `G`, `G'` be
 exponential maps read in charts, as in `exists_hasDerivAt_jacobi_gram`, for metrics `g`, `g'` of
 the same constant curvature `C`, and `L` a linear map with `g'(G' 0)(L u, L w) = g(G 0)(u, w)`.
 Then `g'(dG'(L v) (L a), dG'(L v) (L b)) = g(dG(v) a, dG(v) b)`: the pullbacks `G'^* g'` along `L`
@@ -445,7 +453,7 @@ open PseudoRiemannian
 
 public section
 
-/-- **Constant curvature in a chart**: for a Levi-Civita connection of constant curvature `K` at
+/-- Constant curvature in a chart: for a Levi-Civita connection of constant curvature `K` at
 the point `φ⁻¹ z` of the chart `φ` at `p`, the curvature of the chart at `z`, in terms of the
 Christoffel symbols `Γ` of the metric `g` in the chart, is `R(u, w) x = K (g(w, x) u - g(u, x) w)`.
 -/
@@ -473,7 +481,7 @@ theorem christoffel_curvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsLeviCiv
     ← metricInChart_apply hy, hzy] at h
   exact h.symm
 
-/-- **Constant curvature in a chart**, for constant curvature everywhere
+/-- Constant curvature in a chart, for constant curvature everywhere
 (`christoffel_curvature_eq_of_hasConstantCurvatureAt`). -/
 theorem christoffel_curvature_eq_of_hasConstantCurvature (hcov : cov.IsLeviCivitaConnection)
     {K : ℝ} (hK : cov.HasConstantCurvature K) (p : M) {z : E}
@@ -495,7 +503,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
   {n' : ℕ∞} [IsManifold I' (n' + 2) M'] [cov'.ContMDiffCovariantDerivative n']
   [cov'.ContMDiffCovariantDerivative 1]
 
-/-- **Constant curvature determines the metric in normal coordinates** (O'Neill, Theorem 8.14
+/-- Constant curvature determines the metric in normal coordinates (O'Neill, Theorem 8.14
 for constant curvature): for Levi-Civita connections of the same constant curvature `K` near `p`
 and near `p'`, `C^n` with `3 ≤ n` on `C^(n+2)` manifolds with `C²` metrics, and a linear isometry
 `L : T_pM → T_p'M'`, the pullbacks of the metrics by `exp_p` and by `exp_p' ∘ L` agree on a ball:
@@ -593,7 +601,7 @@ theorem exists_inner_mfderiv_exp_eq_of_eventually (hcov : cov.IsLeviCivitaConnec
     (fun z hz ↦ hcov'.christoffel_curvature_eq_of_hasConstantCurvatureAt p' (hKO' _ hz.2) hz.1)
     L hgL hv₁ hv₂ a b
 
-/-- **Constant curvature determines the metric in normal coordinates**, for constant curvature
+/-- Constant curvature determines the metric in normal coordinates, for constant curvature
 everywhere (`exists_inner_mfderiv_exp_eq_of_eventually`). -/
 theorem exists_inner_mfderiv_exp_eq (hcov : cov.IsLeviCivitaConnection)
     (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ}
@@ -608,7 +616,7 @@ theorem exists_inner_mfderiv_exp_eq (hcov : cov.IsLeviCivitaConnection)
           (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v b) :=
   hcov.exists_inner_mfderiv_exp_eq_of_eventually hcov' hn hn' (.of_forall hK) (.of_forall hK') L hL
 
-/-- **The polar map of a linear isometry is a local isometry near points of constant curvature**
+/-- The polar map of a linear isometry is a local isometry near points of constant curvature
 (O'Neill, Definition 8.12 and Theorem 8.14 for constant curvature): for Levi-Civita connections of
 the same constant curvature `K` near `p` and near `p'`, `C^n` with `3 ≤ n` on `C^(n+2)` manifolds
 with `C²` metrics, and a linear isometry `L : T_pM ≃ T_p'M'`, `exp_p' ∘ L ∘ exp_p⁻¹` is a `C^n`
@@ -688,7 +696,7 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
   rw [hinv u, hinv w]
   exact htr _ (Φ.right_inv hxt)
 
-/-- **The polar map of a linear isometry between space forms is a local isometry**, for constant
+/-- The polar map of a linear isometry between space forms is a local isometry, for constant
 curvature everywhere (`exists_isometric_partialDiffeomorph_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph [IsManifold I' (n + 2) M']
     [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsLeviCivitaConnection)
@@ -703,7 +711,7 @@ theorem exists_isometric_partialDiffeomorph [IsManifold I' (n + 2) M']
   hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn (.of_forall hK)
     (.of_forall hK') L hL
 
-/-- **Points of the same dimension, index and constant curvature have isometric neighbourhoods**
+/-- Points of the same dimension, index and constant curvature have isometric neighbourhoods
 (O'Neill, Corollary 8.15): for Levi-Civita connections of the same constant curvature `K` near `p`
 and near `p'`, `C^n` with `3 ≤ n` on `C^(n+2)` manifolds of the same dimension with `C²` metrics,
 if `p` and `p'` have the same index, they have neighbourhoods related by a `C^n` isometric partial
@@ -724,7 +732,7 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
   exact hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn hK hK'
     (LinearEquiv.toContinuousLinearEquiv L) hL
 
-/-- **Space forms of the same dimension, index and curvature are locally isometric** (O'Neill,
+/-- Space forms of the same dimension, index and curvature are locally isometric (O'Neill,
 Corollary 8.15), for constant curvature everywhere
 (`exists_isometric_partialDiffeomorph_of_index_eq_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph_of_index_eq [IsManifold I' (n + 2) M']

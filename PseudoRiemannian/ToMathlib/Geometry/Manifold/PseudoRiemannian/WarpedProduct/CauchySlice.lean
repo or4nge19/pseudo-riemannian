@@ -8,12 +8,50 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.CausalCut
 public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
 
-/-! # Cauchy slices of round Robertson–Walker spacetimes
+/-! # Maximal causal chains of round Robertson–Walker spacetimes
 
-Every maximal causal chain meets every cosmic-time slice exactly once. Compactness
-of the spatial sphere and interpolation of two events give existence without any
-regularity assumption on the chain. This identifies the initial data met by all
-inextendible causal histories through an event.
+On the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)`, `J` open and convex, and the round
+sphere `Sⁿ`, `n ≥ 1`, time-oriented by `∂_t`, an event `q` is in the causal future of `p` iff their
+angular distance is at most the conformal time `η q - η p` (`η' = 1 / f`). A maximal chain of the
+causal relation, a set of events totally ordered by it and maximal for inclusion, meets every slice
+`{t} × Sⁿ` exactly once; the maximal chains are exactly the graphs over `J` of continuous curves of
+`Sⁿ` whose angular speed in conformal time is at most one. Existence uses only compactness of the
+sphere and interpolation between two events, with no regularity of the chain.
+
+## Main statements
+
+* `PseudoRiemannian.RobertsonWalker.causalRel_iff_angle_le`: `q` is in the causal future of `p`
+  iff the angle between their points of `Sⁿ` is at most `η q - η p`.
+* `PseudoRiemannian.RobertsonWalker.lt_of_causalRel_of_ne`: distinct causally related events are
+  strictly ordered in time.
+* `PseudoRiemannian.RobertsonWalker.existsUnique_mem_slice_of_isMaxChain`: a maximal causal chain
+  meets every slice exactly once.
+* `PseudoRiemannian.RobertsonWalker.isMaxChain_iff_exists_causal_graph`: the maximal causal chains
+  are the graphs of continuous curves with angular speed at most one in conformal time.
+* `PseudoRiemannian.RobertsonWalker.forall_maxChain_meets_slice_iff`: every maximal causal chain
+  through an event meets a subset of an earlier slice iff the causal past of the event in that
+  slice lies in it.
+
+## Implementation notes
+
+Maximal chains of the causal relation (`IsMaxChain`) stand in for inextendible causal curves; they
+include nonsmooth causal histories. O'Neill's Cauchy hypersurfaces are defined by inextendible
+timelike curves instead.
+
+## TODO
+
+Prove that the slices `{t} × Sⁿ` are Cauchy hypersurfaces, met exactly once by every
+inextendible timelike curve (O'Neill, Definition 14.28).
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.7 (Robertson–Walker spacetimes) and Definition 14.28 (Cauchy
+  hypersurfaces).
+
+## Tags
+
+Robertson–Walker spacetime, causal relation, maximal chain, conformal time
 -/
 
 public section
@@ -43,7 +81,8 @@ local notation "R" => CausalRel (ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 n))
 
 include hW hη hηC hJ hr
 
-/-- In conformal time angular distance is the exact speed bound. -/
+/-- An event `q` is in the causal future of `p` iff their angular distance is at most the
+conformal time `η q - η p`. -/
 theorem causalRel_iff_angle_le (p q : J × S) :
     R p q ↔ angle (p.2 : V) q.2 ≤ η q.1 - η p.1 := by
   simpa only [angle, norm_eq_of_mem_sphere, one_mul, div_one, real_inner_comm (p.2 : V)] using
@@ -64,7 +103,7 @@ theorem lt_of_causalRel_of_ne {p q : J × S} (hc : R p q) (hne : p ≠ q) :
   exact Prod.ext h (Subtype.ext (eq_of_angle_eq_zero_of_norm_eq
     (ha.antisymm (angle_nonneg ..)) (by simp)))
 
-/-- Each maximal chain for the spacetime's causal relation crosses every slice exactly once. -/
+/-- A maximal chain of the causal relation meets every slice `{t} × Sⁿ` exactly once. -/
 theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)} (hc : IsMaxChain R c) (t : J) :
     ∃! x : S, (t,x) ∈ c := by
   have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
@@ -103,9 +142,9 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)} (hc : IsMaxChain
     exact (hc.1 hy hx hne).elim (fun h ↦ lt_irrefl t (lt_of_causalRel_of_ne hW hη hηC hJ hr h hne))
       (fun h ↦ lt_irrefl t (lt_of_causalRel_of_ne hW hη hηC hJ hr h (Ne.symm hne)))⟩
 
-/-- The maximal histories are exactly the graphs over cosmic time of continuous
-curves with angular speed at most one in conformal time. The estimate is global and
-includes nonsmooth causal histories. -/
+/-- The maximal chains of the causal relation are exactly the graphs over cosmic time of
+continuous curves with angular speed at most one in conformal time. The estimate is global and
+includes nonsmooth curves. -/
 theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
     IsMaxChain R c ↔ ∃ γ : J → S, Continuous γ ∧ c = range (fun t ↦ (t,γ t)) ∧
       ∀ u v, angle (γ u : V) (γ v) ≤ |η v - η u| := by
@@ -148,8 +187,8 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
         (fun h ↦ lt_irrefl u (lt_of_causalRel_of_ne hW hη hηC hJ hr h hn))
         (fun h ↦ lt_irrefl u (lt_of_causalRel_of_ne hW hη hηC hJ hr h (Ne.symm hn)))
 
-/-- Every maximal causal history through an event meets a prescribed part of an earlier
-slice precisely when the whole causal cut on that slice lies in that part. -/
+/-- Every maximal causal chain through an event meets a subset `B` of an earlier slice iff
+every point of that slice causally before the event lies in `B`. -/
 theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : Set S) :
     (∀ c : Set (J × S), IsMaxChain R c → (v,x) ∈ c → ∃ y ∈ B, (u,y) ∈ c) ↔
       ∀ y : S, R (u,y) (v,x) → y ∈ B := by

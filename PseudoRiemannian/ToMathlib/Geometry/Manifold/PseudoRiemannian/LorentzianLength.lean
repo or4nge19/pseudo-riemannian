@@ -15,11 +15,11 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 The Lorentzian length, or proper time, of a curve `γ` between parameters `a` and `b` is
 `L(γ; a, b) = ∫_a^b √(-⟪γ'(t), γ'(t)⟫) dt`. On a causal curve, `⟪γ', γ'⟫ ≤ 0`, this is O'Neill's
 arc length `∫ |γ'|` with `|v| = |⟪v, v⟫|^{1/2}` (Definition 5.11;
-`lorentzianLength_eq_integral_sqrt_abs`). Causality is an inline hypothesis of the theorems that
-need it, not a carrier: on spacelike stretches the integrand is the junk value `√(negative) = 0`,
-and `L(γ; b, a) = -L(γ; a, b)` as for every interval integral. No signature is assumed, so the
-definition serves every pseudo-Riemannian manifold; it is the proper time when the metric is
-Lorentzian.
+`lorentzianLength_eq_integral_sqrt_abs`). Causality is a hypothesis of the theorems that need it,
+not part of the definition: on spacelike stretches the integrand is the junk value
+`√(negative) = 0`, and `L(γ; b, a) = -L(γ; a, b)` as for every interval integral. No signature
+is assumed, so the definition serves every pseudo-Riemannian manifold; it is the proper time when
+the metric is Lorentzian.
 
 For a `C¹` curve and a continuous metric the integrand is continuous, so `s ↦ L(γ; a, s)` has
 derivative `√(-⟪γ'(s), γ'(s)⟫)`, and a primitive of the integrand computes the length: this is how
@@ -39,12 +39,19 @@ ordinary derivative.
 * `continuous_sqrt_neg_inner_velocity`, `lorentzianLength_add`, `hasDerivAt_lorentzianLength`,
   `lorentzianLength_eq_sub_of_hasDerivAt`: additivity and the fundamental theorem of calculus for
   `C¹` curves.
-* `lorentzianLength_comp_of_nonneg`, `lorentzianLength_comp_of_nonpos`: **invariance under
-  monotone reparametrization** (O'Neill, Lemma 5.12(1)).
+* `lorentzianLength_comp_of_nonneg`, `lorentzianLength_comp_of_nonpos`: invariance under
+  monotone reparametrization (O'Neill, Lemma 5.12(1)).
 * `IsIsometricImmersion.lorentzianLength_comp`: isometric immersions preserve the length.
 * `lorentzianLength_vectorSpace`: in a vector space with a constant metric,
   `L(c; a, b) = ∫_a^b √(-⟪c'(t), c'(t)⟫) dt` with the ordinary derivative.
 * `lorentzianLength_vectorSpace_congr`: there the length only depends on the curve on `[a, b]`.
+
+## Implementation notes
+
+Mathlib's `Manifold.pathELength` integrates an extended norm of the velocity over `Icc a b`, with
+values in `ℝ≥0∞`, and is invariant under monotone reparametrization
+(`Manifold.pathELength_comp_of_monotoneOn`). A pseudo-inner product induces no norm, so
+`lorentzianLength` is instead an oriented interval integral with values in `ℝ`.
 
 ## References
 
@@ -64,7 +71,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- **The Lorentzian length** (proper time) `∫_a^b √(-⟪γ'(t), γ'(t)⟫) dt` of a curve `γ`, with
+/-- The _Lorentzian length_ (proper time) `∫_a^b √(-⟪γ'(t), γ'(t)⟫) dt` of a curve `γ`, with
 `γ'(t) = (velocity I γ t).2 = dγ_t 1`. On a causal curve it is O'Neill's arc length; spacelike
 stretches contribute the junk value `√(negative) = 0`. -/
 noncomputable def lorentzianLength (γ : ℝ → M) (a b : ℝ) : ℝ :=
@@ -88,7 +95,7 @@ theorem lorentzianLength_symm (γ : ℝ → M) (a b : ℝ) :
 theorem lorentzianLength_nonneg (γ : ℝ → M) (hab : a ≤ b) : 0 ≤ lorentzianLength I γ a b :=
   integral_nonneg hab fun _ _ ↦ Real.sqrt_nonneg _
 
-/-- **The Lorentzian length of a causal curve is O'Neill's arc length** `∫ |γ'|`, with
+/-- The Lorentzian length of a causal curve is O'Neill's arc length `∫ |γ'|`, with
 `|v| = |⟪v, v⟫|^{1/2}` (O'Neill, Definition 5.11). -/
 theorem lorentzianLength_eq_integral_sqrt_abs
     (hγ : ∀ t ∈ uIcc a b, inner ℝ (velocity I γ t).2 (velocity I γ t).2 ≤ 0) :
@@ -126,20 +133,20 @@ theorem continuous_sqrt_neg_inner_velocity (hγ : ContMDiff 𝓘(ℝ) I 1 γ) :
     (w := fun t ↦ (velocity I γ t).2) hv hv).continuous
   exact h.neg.sqrt
 
-/-- **The Lorentzian length is additive** along a `C¹` curve. -/
+/-- The Lorentzian length is additive along a `C¹` curve. -/
 theorem lorentzianLength_add (hγ : ContMDiff 𝓘(ℝ) I 1 γ) (a b c : ℝ) :
     lorentzianLength I γ a b + lorentzianLength I γ b c = lorentzianLength I γ a c :=
   integral_add_adjacent_intervals ((continuous_sqrt_neg_inner_velocity hγ).intervalIntegrable _ _)
     ((continuous_sqrt_neg_inner_velocity hγ).intervalIntegrable _ _)
 
-/-- **Proper time is a primitive of the speed**: along a `C¹` curve,
+/-- Proper time is a primitive of the speed: along a `C¹` curve,
 `d/ds L(γ; a, s) = √(-⟪γ'(s), γ'(s)⟫)`. -/
 theorem hasDerivAt_lorentzianLength (hγ : ContMDiff 𝓘(ℝ) I 1 γ) (a b : ℝ) :
     HasDerivAt (lorentzianLength I γ a)
       (√(-inner ℝ (velocity I γ b).2 (velocity I γ b).2)) b :=
   ((continuous_sqrt_neg_inner_velocity hγ).integral_hasStrictDerivAt a b).hasDerivAt
 
-/-- **A primitive of the speed computes the Lorentzian length** of a `C¹` curve: if
+/-- A primitive of the speed computes the Lorentzian length of a `C¹` curve: if
 `τ' = √(-⟪γ', γ'⟫)` on `[a, b]` then `L(γ; a, b) = τ b - τ a`. -/
 theorem lorentzianLength_eq_sub_of_hasDerivAt (hγ : ContMDiff 𝓘(ℝ) I 1 γ) {τ : ℝ → ℝ}
     (hτ : ∀ t ∈ uIcc a b,
@@ -147,7 +154,7 @@ theorem lorentzianLength_eq_sub_of_hasDerivAt (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
     lorentzianLength I γ a b = τ b - τ a :=
   integral_eq_sub_of_hasDerivAt hτ ((continuous_sqrt_neg_inner_velocity hγ).intervalIntegrable _ _)
 
-/-- **Lorentzian length is invariant under increasing reparametrization** (O'Neill,
+/-- Lorentzian length is invariant under increasing reparametrization (O'Neill,
 Lemma 5.12(1)): if `φ' ≥ 0` is continuous on `[a, b]`, then `L(γ ∘ φ; a, b) = L(γ; φ a, φ b)`.
 -/
 theorem lorentzianLength_comp_of_nonneg (hγ : ContMDiff 𝓘(ℝ) I 1 γ) {φ φ' : ℝ → ℝ}
@@ -161,7 +168,7 @@ theorem lorentzianLength_comp_of_nonneg (hγ : ContMDiff 𝓘(ℝ) I 1 γ) {φ �
   rw [sqrt_neg_inner_velocity_comp ((hγ _).mdifferentiableAt one_ne_zero)
     (hφ t ht).differentiableAt, (hφ t ht).deriv, abs_of_nonneg (hpos t ht), mul_comm]
 
-/-- **Lorentzian length is invariant under decreasing reparametrization** (O'Neill,
+/-- Lorentzian length is invariant under decreasing reparametrization (O'Neill,
 Lemma 5.12(1)): if `φ' ≤ 0` is continuous on `[a, b]`, then `L(γ ∘ φ; a, b) = L(γ; φ b, φ a)`.
 -/
 theorem lorentzianLength_comp_of_nonpos (hγ : ContMDiff 𝓘(ℝ) I 1 γ) {φ φ' : ℝ → ℝ}
@@ -192,7 +199,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 public section
 
-/-- **Isometric immersions preserve Lorentzian length**: `L(ι ∘ γ; a, b) = L(γ; a, b)` for a
+/-- Isometric immersions preserve Lorentzian length: `L(ι ∘ γ; a, b) = L(γ; a, b)` for a
 curve differentiable on `[a, b]`, since `(ι ∘ γ)' = dι γ'` and `dι` is isometric. The length of a
 curve on a quadric is thus computed in the ambient space. -/
 theorem IsIsometricImmersion.lorentzianLength_comp {ι : C^1⟮I, M; J, N⟯}
@@ -220,7 +227,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 
 public section
 
-/-- **Lorentzian length in a vector space with a constant metric**:
+/-- Lorentzian length in a vector space with a constant metric:
 `L(c; a, b) = ∫_a^b √(-⟪c'(t), c'(t)⟫) dt` with the ordinary derivative `c' = deriv c`. -/
 theorem lorentzianLength_vectorSpace (γ : ℝ → V) (a b : ℝ) :
     lorentzianLength 𝓘(ℝ, V) γ a b = ∫ t in a..b, √(-inner ℝ (deriv γ t) (deriv γ t)) := by
@@ -231,7 +238,7 @@ theorem lorentzianLength_vectorSpace (γ : ℝ → V) (a b : ℝ) :
   exact (congrArg (fun v : V ↦ √(-PseudoInnerProductSpace.innerSL (𝕜 := ℝ) v v)) hv).trans
     (congrArg (fun r : ℝ ↦ √(-r)) (PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _))
 
-/-- **The Lorentzian length only depends on the curve on `[a, b]`**: in a vector space with a
+/-- The Lorentzian length only depends on the curve on `[a, b]`: in a vector space with a
 constant metric, curves agreeing on `uIcc a b` have the same length. Their derivatives agree on
 the interior, and the endpoints are a null set. -/
 theorem lorentzianLength_vectorSpace_congr {γ δ : ℝ → V} {a b : ℝ} (h : EqOn γ δ (uIcc a b)) :

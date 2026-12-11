@@ -13,11 +13,26 @@ public import Mathlib.Algebra.Lie.Subalgebra
 /-!
 # The Lie algebra of Killing fields
 
-The intrinsic Killing equation is closed under Lie brackets of C² fields for a C² metric.
-The proof differentiates that equation and uses the scalar derivative commutator and Jacobi
-identity. A C³ manifold supplies C² local tangent extensions. No flow or connection is assumed.
+The Lie bracket of two `C²` Killing fields of a `C²` metric on a `C³` manifold is a Killing field.
+The proof differentiates the Killing equation `X ⟪σ, τ⟫ = ⟪[X, σ], τ⟫ + ⟪σ, [X, τ]⟫` and uses the
+commutator of derivatives of functions and the Jacobi identity, tested on `C²` extensions of
+tangent vectors; no flow and no connection is used. Hence smooth, or analytic, Killing fields form
+a Lie subalgebra of the vector fields (O'Neill, chapter 9, pp. 252–253).
 
-Smooth and analytic Killing fields form a native `LieSubalgebra` of `ContMDiffSection`.
+## Main definitions
+
+* `PseudoRiemannian.killingFields`: the Lie subalgebra of Killing fields among the `C^n` vector
+  fields, `minSmoothness ℝ ∞ ≤ n`.
+
+## Main statements
+
+* `PseudoRiemannian.IsKilling.mvfderiv_inner_eq`: the Killing equation in terms of Lie brackets.
+* `PseudoRiemannian.IsKilling.mlieBracket`: the bracket of two `C²` Killing fields is Killing.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 9 (the Lie algebra `i(M)`, pp. 252–253).
 -/
 
 public section
@@ -34,7 +49,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {X Y σ τ : ∀ x : M, TangentSpace I x} {x : M}
 
-/-- A Killing field differentiates the metric pairing by Lie brackets in its two slots. -/
+/-- The Killing equation in terms of Lie brackets: for a Killing field `X`,
+`X ⟪σ, τ⟫ = ⟪[X, σ], τ⟫ + ⟪σ, [X, τ]⟫` at points where `σ` and `τ` are differentiable. -/
 theorem IsKilling.mvfderiv_inner_eq (hX : IsKilling I X)
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
     d% (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
@@ -50,7 +66,7 @@ section Bracket
 variable [IsManifold I 3 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
 
-/-- The bracket of two Killing fields satisfies the Killing equation on C² test germs. -/
+/-- The bracket of two `C²` Killing fields satisfies the Killing equation on `C²` fields. -/
 theorem IsKilling.lieDerivativeMetric_mlieBracket_apply (hX : IsKilling I X)
     (hY : IsKilling I Y) (hX₂ : CMDiffAt 2 (T% X) x) (hY₂ : CMDiffAt 2 (T% Y) x)
     (hσ : CMDiffAt 2 (T% σ) x) (hτ : CMDiffAt 2 (T% τ) x) :
@@ -107,7 +123,7 @@ theorem IsKilling.lieDerivativeMetric_mlieBracket_apply (hX : IsKilling I X)
   rw [lieDerivativeMetric_apply hσx hτx]
   linarith
 
-/-- C² Killing fields are closed under the native Lie bracket for a C² pseudo-metric. -/
+/-- The Lie bracket of two `C²` Killing fields of a `C²` metric is a Killing field. -/
 theorem IsKilling.mlieBracket (hX : IsKilling I X) (hY : IsKilling I Y)
     (hX₂ : CMDiff 2 (T% X)) (hY₂ : CMDiff 2 (T% Y)) :
     IsKilling I (VectorField.mlieBracket I X Y) := by
@@ -131,7 +147,8 @@ end Bracket
 variable [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {n : ℕ∞ω} [IsManifold I n M] [hn : Fact (minSmoothness ℝ ∞ ≤ n)]
 
-/-- Smooth or analytic Killing fields form a Lie subalgebra of the native tangent sections. -/
+/-- The Lie subalgebra of Killing fields among the `C^n` vector fields, for
+`minSmoothness ℝ ∞ ≤ n` (smooth, or analytic, fields). -/
 @[expose] def killingFields :
     LieSubalgebra ℝ Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯ where
   carrier := {X | IsKilling I (X ·)}

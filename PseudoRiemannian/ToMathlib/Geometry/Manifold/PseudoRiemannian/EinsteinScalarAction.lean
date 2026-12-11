@@ -12,88 +12,53 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 /-!
 # The action principle of the Einstein–scalar system
 
-The relative scalar-field action of `EinsteinScalar.lean`,
-`S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`, is relative to the
-background `(g, φ)`. Varying the field at the metric, `S_φ[g; φ + s ψ]` integrates
-`(½ ⟪∇(φ + s ψ), ∇(φ + s ψ)⟫ + V(φ + s ψ)) - (½ ⟪∇φ, ∇φ⟫ + V(φ))`, which vanishes off the support
-of `ψ`: no integrability at infinity is asked. Its first variation is
-`-∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g` (the weak form, on manifolds with corners), and by Green's
-identity `∫ ψ (□φ - V'(φ)) dvol_g`, with `□ = div grad` the Laplacian of the Levi-Civita
-connection (the d'Alembertian in Lorentzian signature, `CovariantDerivative.laplacian`). By the
-fundamental lemma, stationarity under every compactly supported `ψ` is the Klein–Gordon equation
-`□φ = V'(φ)`.
+Varying the field `φ` at a fixed metric `g`, the relative scalar-field action
+`S_φ[g; φ + s ψ] = -∫ ((½ ⟪∇(φ + s ψ), ∇(φ + s ψ)⟫ + V(φ + s ψ)) - (½ ⟪∇φ, ∇φ⟫ + V(φ))) dvol_g`
+integrates a function that vanishes off the support of `ψ`, so no integrability at infinity is
+asked. Its first variation is `-∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g` (the weak form, on manifolds with
+corners), and by Green's identity `∫ ψ (□φ - V'(φ)) dvol_g`, with `□ = div grad` the Laplacian of
+the Levi-Civita connection, the d'Alembertian in Lorentzian signature. By the fundamental lemma,
+stationarity under every compactly supported `ψ` is the Klein–Gordon equation `□φ = V'(φ)`;
+together with the variation in the metric, the action is stationary in both exactly at the
+solutions of the Einstein–scalar system.
 
 ## Main statements
 
-* `PseudoRiemannian.hasDerivAt_scalarFieldAction_add_smul`: **the first variation in the field,
-  weak form**, `d/ds S_φ[g; φ + s ψ] = -∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g`, for `ψ` of class `C¹`
+* `PseudoRiemannian.hasDerivAt_scalarFieldAction_add_smul`: the first variation in the field,
+  weak form, `d/ds S_φ[g; φ + s ψ] = -∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g`, for `ψ` of class `C¹`
   vanishing off a compact set `K`, `φ` of class `C¹` at the points of `K` and `V` of class `C¹` at
   the points of `φ(K)`, a continuous metric, on manifolds with corners.
-* `IsLeviCivitaConnection.hasDerivAt_scalarFieldAction_add_smul_laplacian`: **the first
-  variation in the field is the Klein–Gordon operator**,
-  `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`, by Green's identity
-  (`IsLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`,
-  `DivergenceIntegrals.lean`).
-* `IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: **stationarity in
-  the field is the Klein–Gordon equation** `□φ = V'(φ)`.
-* `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`: **the action principle of the
-  Einstein–scalar system**: the total action `S_rel + 2κ S` is stationary in the metric under
-  every compactly supported variation and in the field under every compactly supported test
-  field exactly when `(g, φ)` solves `IsEinsteinScalarSolution`.
-* Bricks: `PseudoRiemannian.hasDerivAt_mul_add_sq_div_two_mul_add_sub`,
-  `abs_mul_add_sq_div_two_mul_add_sub_le` (the Lagrangian along a line of fields and its bound),
-  `IsCompact.exists_pos_forall_abs_sub_le_of_contDiffAt` (uniform increments of a function `C¹`
-  near a compact set of the line), `lagrangian_add_smul_eq_of_eventuallyEq` (locality). The line
-  `φ + s ψ` of gradients and kinetic terms is `PseudoRiemannian.gradient_add_smul`,
-  `inner_gradient_add_smul` (`Gradient.lean`).
+* `CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_scalarFieldAction_add_smul_laplacian`:
+  the first variation in the field is the Klein–Gordon operator,
+  `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`.
+* `IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: stationarity in the
+  field is the Klein–Gordon equation `□φ = V'(φ)`.
+* `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`: the action principle of the
+  Einstein–scalar system: the relative Einstein–Hilbert integral plus `2κ` times the scalar-field
+  action is stationary in the metric and in the field exactly at the solutions of
+  `PseudoRiemannian.IsEinsteinScalarSolution`, for `κ ≠ 0`.
+* `IsCompact.exists_pos_forall_abs_sub_le_of_contDiffAt`: uniform increments of a function that
+  is `C¹` near a compact subset of the line.
 
-## Hypotheses
+## Implementation notes
 
-Each was deleted, and each class weakened one step, in a compiled census; every variant fails
-(F2b's census, and F3's for the localized weak form and the class-`3` principle).
-
-Of `hasDerivAt_scalarFieldAction_add_smul`.
-* `ψ` vanishing off a compact set: FORCED. On flat `ℝ` with `φ = x`, `V = 0` and a `C¹` field `ψ`
-  whose derivative is integrable and not square integrable (spikes of height `m` and width `m⁻³`)
-  with `ψ(∞) - ψ(-∞) = 1`, the integrand `s ψ' + s²/2 ψ'²` is not integrable for `s ≠ 0`: the action
-  is the junk `0`, while `-∫ ψ' dx = -1`. Argued, not compiled.
-* `V` of class `C¹` at the points of `φ(K)`: continuity alone is FORCED (`φ ≡ 0`, `V = |·|`,
-  `ψ ≥ 0` a nonzero bump: the action `-(s²/2 ∫ ⟪∇ψ, ∇ψ⟫ + |s| ∫ ψ) dvol` is not differentiable at
-  `0`; argued); differentiability alone is FORCED too (flat `ℝ`, `φ = x`, `V(t) = t² sin (1/t²)`,
-  `ψ = 1` near `0`: `V'(φ) ψ` is not integrable, so the formula reads the junk `0`, while for
-  suitable `ψ` the action has a nonzero derivative; argued). The route is `V` differentiable and
-  locally Lipschitz near `φ(K)`; `C¹` is the classical case of it.
-* `φ` of class `C¹` at the points of `K`, `ψ` of class `C¹`: ROUTE (continuity of `⟪∇φ, ∇ψ⟫` and
-  `⟪∇ψ, ∇ψ⟫` on `K` gives the uniform bound); nothing is asked of `φ` or `V` off `K` and `φ(K)`.
-* The metric continuous, `T2Space M`, `IsManifold I 1 M`: ROUTE (the volume density and the
-  signatures of the density integral). No boundarylessness: no derivative moves onto `ψ`.
-
-Of `hasDerivAt_scalarFieldAction_add_smul_laplacian`: those of Green's identity
-(`DivergenceIntegrals.lean`; the compact support of `ψ` FORCED, compiled,
-`EinsteinScalarTest.green_deleted_false`) and of the weak form, at their global form.
-
-Of `forall_hasDerivAt_scalarFieldAction_add_smul_iff`.
-* `1 ≤ r`: FORCED. At `r = 0`, a compactly supported `ψ` nowhere differentiable on `(0, 1)` makes
-  `∇(φ + s ψ)` the junk `0` there for `s ≠ 0`; on flat `ℝ` with `φ = x`, `V = 0`, which solve
-  `□φ = V'(φ)`, the action is `½` for `s ≠ 0` and `0` at `s = 0`. Argued.
-* `r ≤ ∞`: FORCED, compiled (`EinsteinScalarTest.kleinGordon_readout_omega_false`: at `r = ω`
-  every compactly supported analytic test field on `ℝ` vanishes, so `φ ≡ 0`, `V(φ) = φ` is
-  stationary while `□φ = 0 ≠ 1 = V'(φ)`).
-* `IsManifold I r M`: ROUTE (bump functions of class `C^r` in the fundamental lemma). The rest as
-  above.
-
-Of `action_stationary_einsteinScalar_iff`: those of `action_stationary_scalarField_iff`
-(`IsManifold I 3 M`, the canonical predicate's class) and of the Klein–Gordon readout
-(`IsManifold I r M` for the test fields), and `κ ≠ 0`: FORCED, compiled
-(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the action does
-not see the field; a pseudo-Euclidean space with `φ ≡ 0`, `V(φ) = φ` is stationary in both while
-`□φ = 0 ≠ 1 = V'(φ)`).
+The weak form moves no derivative onto `ψ`, so it needs no boundarylessness; Green's identity
+(`IsLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`) then needs the
+compact support of `ψ` (`EinsteinScalarTest.green_deleted_false`). The coupling must be nonzero,
+and the test fields of class at most `C^∞`: at `κ = 0` the action does not see the field, and every
+compactly supported analytic test field on `ℝ` vanishes
+(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`,
+`EinsteinScalarTest.kleinGordon_readout_omega_false`).
 
 ## References
 
-* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (gradient, divergence, Laplacian).
+  Press (1983), Definition 3.50 (the Laplacian).
+
+## Tags
+
+scalar field, Klein–Gordon equation, action principle, weak form
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -101,7 +66,7 @@ open scoped Manifold Topology ContDiff
 
 public section
 
-/-- **A function `C¹` near a compact set of the line has uniform increments from it**: if `V` is
+/-- A function `C¹` near a compact set of the line has uniform increments from it: if `V` is
 `C¹` at every point of a compact `S ⊆ ℝ`, there are `δ > 0` and `L` such that for `p ∈ S` and
 `|t| ≤ δ`, `V` is `C¹` at `p + t` and `|V (p + t) - V p| ≤ L |t|` (a closed thickening of `S` on
 which `V` is `C¹` is compact, so `V'` is bounded there, and the mean value inequality applies on
@@ -133,7 +98,7 @@ namespace PseudoRiemannian
 
 section Line
 
-/-- **The change of the scalar-field Lagrangian along a line, on the real line**:
+/-- The change of the scalar-field Lagrangian along a line, on the real line:
 `s a + s²/2 c + (V (p + s q) - V p)` has derivative `a + V'(p) q` at `s = 0`, for `V`
 differentiable at `p`. -/
 theorem hasDerivAt_mul_add_sq_div_two_mul_add_sub {V : ℝ → ℝ} {p : ℝ}
@@ -147,7 +112,7 @@ theorem hasDerivAt_mul_add_sq_div_two_mul_add_sub {V : ℝ → ℝ} {p : ℝ}
       (((hasDerivAt_pow 2 (0 : ℝ)).div_const 2).mul_const c)
   exact h2.fun_add ((hV.hasDerivAt.comp_of_eq 0 h1 (by ring)).sub_const (V p))
 
-/-- **A bound for the change of the scalar-field Lagrangian along a line**: for `|s| ≤ 1`,
+/-- A bound for the change of the scalar-field Lagrangian along a line: for `|s| ≤ 1`,
 `|a| ≤ A`, `|c| ≤ B`, `|q| ≤ P` and `|V (p + s q) - V p| ≤ L |s q|` with `L ≥ 0`,
 `|s a + s²/2 c + (V (p + s q) - V p)| ≤ (A + B + L P) |s|`. -/
 theorem abs_mul_add_sq_div_two_mul_add_sub_le {V : ℝ → ℝ} {P A B L s a c p q : ℝ}
@@ -179,7 +144,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **The scalar-field Lagrangian along `φ + s ψ` is local**: it does not move at a point near
+/-- The scalar-field Lagrangian along `φ + s ψ` is local: it does not move at a point near
 which `ψ` vanishes. -/
 theorem lagrangian_add_smul_eq_of_eventuallyEq {φ ψ : M → ℝ} {V : ℝ → ℝ} {x : M}
     (hψ : ψ =ᶠ[𝓝 x] 0) (s : ℝ) :
@@ -208,7 +173,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "dvol" => Manifold.volumeDensity (n := n) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- **The first variation of the scalar-field action in the field, weak form**, in every
+/-- The first variation of the scalar-field action in the field, weak form, in every
 dimension and signature, on manifolds with corners, for a continuous metric: for `ψ` of class `C¹`
 vanishing off a compact set `K`, `φ` of class `C¹` at the points of `K` and `V` of class `C¹` at
 the points of `φ(K)`, the relative action
@@ -350,8 +315,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- **The first variation of the scalar-field action in the field is the Klein–Gordon
-operator**, in every dimension and signature: for a Levi-Civita connection, `φ` of class `C²`,
+/-- The first variation of the scalar-field action in the field is the Klein–Gordon
+operator, in every dimension and signature: for a Levi-Civita connection, `φ` of class `C²`,
 `V` of class `C¹` and `ψ` of class `C¹` vanishing off a compact set,
 `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g` at `s = 0`, with
 `S_φ[g; φ'] = -∫ ((½ ⟪∇φ', ∇φ'⟫ + V(φ')) - (½ ⟪∇φ, ∇φ⟫ + V(φ))) dvol_g` the relative scalar action
@@ -373,7 +338,7 @@ theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsLeviCivita
     (f := fun x ↦ deriv V (φ x)) fun x _ ↦
       ((hV.continuous_deriv le_rfl).comp hφ.continuous).continuousAt).symm
 
-/-- **Stationarity of the scalar-field action in the field is the Klein–Gordon equation**, in
+/-- Stationarity of the scalar-field action in the field is the Klein–Gordon equation, in
 every dimension and signature: for a Levi-Civita connection of a `C¹` metric, `φ` of class `C²`
 and `V` of class `C¹`, the relative action `S_φ[g; φ + s ψ]` is stationary at `s = 0` for every
 test field `ψ` of class `C^r` (`1 ≤ r ≤ ∞`) vanishing off a compact set exactly when
@@ -440,7 +405,7 @@ local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
 local notation "g%" => fun y : M ↦ (flatEquiv (TangentSpace I y) :
   TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
 
-/-- **The action principle of the Einstein–scalar system**, in every dimension and signature:
+/-- The action principle of the Einstein–scalar system, in every dimension and signature:
 for a `C²` metric `g` with Levi-Civita connection `∇` on a boundaryless `C³` manifold, a
 coupling `κ ≠ 0`, a field `φ` of class `C²` and a potential `V` of class `C¹`, the total action
 `A(G, φ') = ∫ ((scal_G - 2Λ) dvol_G - (scal_g - 2Λ) dvol_g) + 2κ S(G, φ')`, with the relative
@@ -450,8 +415,9 @@ every symmetric `C²` field `h` vanishing off a compact set, and along every lin
 metric, for every test field `ψ` of class `C^r` (`1 ≤ r ≤ ∞`) vanishing off a compact set, exactly
 when `(g, φ)` solves the Einstein–scalar system (`PseudoRiemannian.IsEinsteinScalarSolution`). In
 the metric it is `action_stationary_scalarField_iff`; along `φ + s ψ` the gravitational term is
-the constant `∫ 0 = 0` (`S_rel` does not see the field) and the matter term is the Klein–Gordon
-variation (`forall_hasDerivAt_scalarFieldAction_add_smul_iff`). -/
+the constant `∫ 0 = 0`, since the relative Einstein–Hilbert integral does not see the field, and
+the matter term is the Klein–Gordon variation (`forall_hasDerivAt_scalarFieldAction_add_smul_iff`).
+-/
 theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ)
     {κ : ℝ} (hκ : κ ≠ 0) {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :

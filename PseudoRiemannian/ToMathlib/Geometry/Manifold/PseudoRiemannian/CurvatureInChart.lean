@@ -10,7 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricDivergence
 
 /-!
-# Scalar curvature and divergence in a chart, and their continuity in families of metrics
+# Curvature and divergence in a chart
 
 For a field of bilinear forms `g : E → (E →L E →L ℝ)` on a finite-dimensional vector space, the
 Christoffel symbols `Γ = christoffel g` give in coordinates the Riemann tensor
@@ -23,20 +23,19 @@ the fields.
 
 On a pseudo-Riemannian manifold these are the readouts of the intrinsic objects in the chart at
 `x₀`, with `g = metricInChart I x₀` and `H = formInChart x₀ h` the field read in the tangent frame:
-**the scalar curvature of every Levi-Civita connection is `scalarCurvatureInChart`**
+the scalar curvature of every Levi-Civita connection is `scalarCurvatureInChart`
 (`scalarCurvature_eq_scalarCurvatureInChart`), and likewise the divergence, the metric trace, the
 metric square and the dual square of a covector. This rests on the curvature tensor in
 coordinates (O'Neill, Lemma 3.38, `IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`)
 and the Christoffel symbols (`IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
 
-**Continuity in families.** For a family `G(q, z)` of forms that is `C²` jointly in the
-parameter and the point, with `G(q₀, z₀)` invertible, `(q, z) ↦ scalarCurvatureInChart (G(q, ·)) z`
-is continuous at `(q₀, z₀)`, for a parameter `q` in any normed space
-(`continuousAt_scalarCurvatureInChart_family`), and so is the divergence of a `C¹` family
-(`contDiffAt_divergenceInChart_family`). Partial derivatives of jointly smooth families are
+The coordinate expressions are continuous in families of metrics. For a family `G(q, z)` of forms
+that is `C²` jointly in the parameter and the point, with `G(q₀, z₀)` invertible,
+`(q, z) ↦ scalarCurvatureInChart (G(q, ·)) z` is continuous at `(q₀, z₀)`, for a parameter `q` in
+any normed space (`continuousAt_scalarCurvatureInChart_family`), and so is the divergence of a `C¹`
+family (`contDiffAt_divergenceInChart_family`). Partial derivatives of jointly smooth families are
 jointly smooth (`contDiffAt_fderiv_snd`, from Mathlib's `ContDiffAt.fderiv`), and so are the
-Christoffel symbols (`contDiffAt_christoffel_family`). With compactness this gives uniform control
-of the curvature of a perturbed metric `g + q h`.
+Christoffel symbols (`contDiffAt_christoffel_family`).
 
 ## Main definitions
 
@@ -49,7 +48,7 @@ of the curvature of a perturbed metric `g + q h`.
 * `PseudoRiemannian.scalarCurvatureInChart_congr`, `divergenceInChart_congr`: locality.
 * `PseudoRiemannian.contDiffAt_fderiv_snd`, `contDiffAt_christoffel_family`,
   `continuousAt_scalarCurvatureInChart_family`, `contDiffAt_divergenceInChart_family`,
-  `contDiffAt_sum_smul_family`, `contDiffAt_sub_trace_smul_family`: **regularity in families**.
+  `contDiffAt_sum_smul_family`, `contDiffAt_sub_trace_smul_family`: regularity in families.
 * `PseudoRiemannian.formInChart_apply`, `contDiffOn_formInChart`, `formInChart_add`,
   `formInChart_sub`, `formInChart_smul`, `formInChart_sum`, `formInChart_sum_smul`,
   `formInChart_add_sum_smul`: readout, regularity and linearity.
@@ -59,10 +58,18 @@ of the curvature of a perturbed metric `g + q h`.
   `metricNormSq_eq_trace_inChart`, `inner_sharpL_self_eq_inChart`: raised indices, traces and
   squares in coordinates.
 * `PseudoRiemannian.homBundle_symmL_eq_covDerivInChart`,
-  `divergenceBilin_symmL_eq_divergenceInChart`: **the covariant derivative and divergence of a
-  field of bilinear forms in coordinates** (O'Neill, Proposition 3.13).
+  `divergenceBilin_symmL_eq_divergenceInChart`: the covariant derivative and divergence of a
+  field of bilinear forms in coordinates (O'Neill, Exercise 3.2, for `(0, 2)` fields).
 * `PseudoRiemannian.ricci_symmL_eq_ricciInChart`, `scalarCurvature_eq_scalarCurvatureInChart`:
-  **Ricci and scalar curvature in coordinates** (O'Neill, Lemma 3.38 and Definition 3.53).
+  Ricci and scalar curvature in coordinates (O'Neill, Lemma 3.38 and Definitions 3.51 and 3.53).
+
+## Conventions
+
+The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`
+(`CovariantDerivative.curvature`), the negative of O'Neill's `R_{XY}` (O'Neill, Lemma 3.35 and
+Remark 3.55); in coordinates it is the `riemannInChartLM` above. The Ricci tensor
+`Ric(v, w) = tr (u ↦ R(u, v)w)` and the scalar curvature are O'Neill's (Definitions 3.51 and 3.53),
+which Remark 3.55 makes independent of the sign of `R`.
 
 ## References
 
@@ -180,7 +187,7 @@ theorem riemannInChartLM_congr {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {
   ext u
   simp [riemannInChartLM, hΓ.fderiv_eq, hΓ.eq_of_nhds]
 
-/-- **The scalar curvature in coordinates is local**: it depends only on the germ of the form. -/
+/-- The scalar curvature in coordinates is local: it depends only on the germ of the form. -/
 theorem scalarCurvatureInChart_congr {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
     (h : g₁ =ᶠ[𝓝 z] g₂) : scalarCurvatureInChart g₁ z = scalarCurvatureInChart g₂ z := by
   have hR : ricciInChart g₁ z = ricciInChart g₂ z := by
@@ -188,7 +195,7 @@ theorem scalarCurvatureInChart_congr {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] 
     rw [ricciInChart_apply, ricciInChart_apply, riemannInChartLM_congr h]
   rw [scalarCurvatureInChart, scalarCurvatureInChart, hR, h.eq_of_nhds]
 
-/-- **The divergence in coordinates is local**: it depends only on the germs of the forms. -/
+/-- The divergence in coordinates is local: it depends only on the germs of the forms. -/
 theorem divergenceInChart_congr {G₁ G₂ H₁ H₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
     (hG : G₁ =ᶠ[𝓝 z] G₂) (hH : H₁ =ᶠ[𝓝 z] H₂) :
     divergenceInChart G₁ H₁ z = divergenceInChart G₂ H₂ z := by
@@ -202,7 +209,7 @@ theorem divergenceInChart_congr {G₁ G₂ H₁ H₂ : E → E →L[ℝ] E →L[
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 omit [FiniteDimensional ℝ E] in
-/-- **Partial derivatives of families**: for `G` of class `C^(m+1)` at `p₀`, the partial derivative
+/-- Partial derivatives of families: for `G` of class `C^(m+1)` at `p₀`, the partial derivative
 `p ↦ ∂_z G(p.1, ·)` at `p.2` is `C^m` at `p₀`. -/
 theorem contDiffAt_fderiv_snd {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {G : P × E → F} {p₀ : P × E} {m : ℕ∞ω} (hG : ContDiffAt ℝ (m + 1) G p₀) :
@@ -212,7 +219,7 @@ theorem contDiffAt_fderiv_snd {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   exact ContDiffAt.fderiv (f := fun p z ↦ G (p.1, z)) (g := Prod.snd)
     (hG.comp (p₀, p₀.2) (hπ.contDiffAt.of_le le_top)) contDiffAt_snd le_rfl
 
-/-- **The Christoffel symbols of a family**: for `G` of class `C^(m+1)` at `p₀`, invertible there,
+/-- The Christoffel symbols of a family: for `G` of class `C^(m+1)` at `p₀`, invertible there,
 `p ↦ Γ(G(p.1, ·))` at `p.2` is `C^m` at `p₀`. -/
 theorem contDiffAt_christoffel_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ} {p₀ : P × E} {m : ℕ∞ω}
     (hG : ContDiffAt ℝ (m + 1) G p₀) (hinv : (G p₀).IsInvertible) :
@@ -239,7 +246,7 @@ theorem contDiffAt_christoffel_family {G : P × E → E →L[ℝ] E →L[ℝ] �
         (contDiffAt_const (c := v))
   exact hI.clm_apply ((((hD2 u v).add (hD2 v u)).sub hD3).const_smul _)
 
-/-- **The scalar curvature of a family is continuous**: for `G` jointly `C²` at `p₀` and invertible
+/-- The scalar curvature of a family is continuous: for `G` jointly `C²` at `p₀` and invertible
 there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is continuous at `p₀`. The derivative of the
 symbols is read through the partial derivatives of their entries. -/
 theorem continuousAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
@@ -292,7 +299,7 @@ theorem continuousAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E
     traceCLM'.contDiff.contDiffAt.comp p₀ (hI.clm_comp hRic)
   exact hS.continuousAt
 
-/-- **The divergence of a family is continuous**: for `G` and `H` jointly `C¹` at `p₀`, `G`
+/-- The divergence of a family is continuous: for `G` and `H` jointly `C¹` at `p₀`, `G`
 invertible there, `p ↦ divergenceInChart (G(p.1, ·)) (H(p.1, ·)) p.2` is continuous at `p₀`. -/
 theorem contDiffAt_divergenceInChart_family {G H : P × E → E →L[ℝ] E →L[ℝ] ℝ}
     {p₀ : P × E} (hG : ContDiffAt ℝ 1 G p₀) (hH : ContDiffAt ℝ 1 H p₀)
@@ -327,7 +334,7 @@ theorem contDiffAt_divergenceInChart_family {G H : P × E → E →L[ℝ] E →L
   exact traceCLM'.contDiff.contDiffAt.comp p₀ (hI.clm_comp (hC v))
 
 omit [FiniteDimensional ℝ E] in
-/-- **Linear families are jointly smooth**: `(y, z) ↦ Σ cᵢ(y) Gᵢ(z)` is `C^n` at every point over
+/-- Linear families are jointly smooth: `(y, z) ↦ Σ cᵢ(y) Gᵢ(z)` is `C^n` at every point over
 the open set where the `Gᵢ` are, for `C^n` coefficients `cᵢ`. -/
 theorem contDiffAt_sum_smul_family {ι : Type*} [Fintype ι] {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {G : ι → E → F} {c : ι → P → ℝ}
@@ -337,7 +344,7 @@ theorem contDiffAt_sum_smul_family {ι : Type*} [Fintype ι] {F : Type*}
   ContDiffAt.sum fun i _ ↦ ((hc i).contDiffAt.comp y contDiffAt_fst).smul
     (((hG i).contDiffAt (hU.mem_nhds hy)).comp y contDiffAt_snd)
 
-/-- **Trace-free parts of families are smooth**: for `G`, `A` of class `C^n` at `y₀` with `G y₀`
+/-- Trace-free parts of families are smooth: for `G`, `A` of class `C^n` at `y₀` with `G y₀`
 invertible, `y ↦ A y - (tr (G y⁻¹ A y) / c) G y` is `C^n` at `y₀`. -/
 theorem contDiffAt_sub_trace_smul_family {G A : P → E →L[ℝ] E →L[ℝ] ℝ} {y₀ : P} {n : ℕ∞ω}
     (hG : ContDiffAt ℝ n G y₀) (hA : ContDiffAt ℝ n A y₀) (hinv : (G y₀).IsInvertible) (c : ℝ) :
@@ -372,7 +379,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- **A field of bilinear forms in the chart at `x₀`**: at the chart coordinate `z`, the field at
+/-- A field of bilinear forms in the chart at `x₀`: at the chart coordinate `z`, the field at
 `φ⁻¹ z` read in the tangent frame at `x₀`, `h(z)(v, w) = h(∂_v, ∂_w)`; the metric is
 `metricInChart`. -/
 noncomputable def formInChart (x₀ : M)
@@ -449,7 +456,7 @@ theorem formInChart_add_sum_smul {ι : Type*} [Fintype ι]
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **Regularity in coordinates**: a field of bilinear forms that is `C^n` on the chart source has
+/-- Regularity in coordinates: a field of bilinear forms that is `C^n` on the chart source has
 `C^n` components on the chart target. -/
 theorem contDiffOn_formInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManifold I (n + 1) M]
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
@@ -478,7 +485,7 @@ theorem contDiffOn_formInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManif
     conv_lhs => rw [← (extChartAt I x₀).right_inv hz]
     exact formInChart_apply hzs v w
 
-/-- **A field of forms in a chart is its value conjugated by the frame**: on the chart source,
+/-- A field of forms in a chart is its value conjugated by the frame: on the chart source,
 `B_c = (· ∘ Φ⁻¹) ∘ B ∘ Φ⁻¹` for the frame isomorphism `Φ : T_x M ≃ E` of the chart at `x₀`. -/
 theorem formInChart_extChartAt_eq_comp
     (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) {x : M}
@@ -494,7 +501,7 @@ theorem formInChart_extChartAt_eq_comp
   simp only [comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.arrowCongr_apply,
     ContinuousLinearEquiv.refl_apply, Trivialization.symm_continuousLinearEquivAt_eq]
 
-/-- **The trace of a form against the inverse of another, in coordinates**:
+/-- The trace of a form against the inverse of another, in coordinates:
 `tr (B⁻¹ ∘ k) = tr (B_c⁻¹ ∘ k_c)` for any two fields of forms, `B` invertible or not (both inverses
 are then the junk `0`). With `B` the metric it is `metricTrace_eq_trace_inChart`. -/
 theorem trace_inverse_comp_eq_trace_inChart
@@ -515,7 +522,7 @@ theorem trace_inverse_comp_eq_trace_inChart
   ext w
   simp
 
-/-- **The inverse form on a covector, in coordinates**: `α (B⁻¹ α) = tr (B_c⁻¹ ∘ (α ⊗ α)_c)`, for
+/-- The inverse form on a covector, in coordinates: `α (B⁻¹ α) = tr (B_c⁻¹ ∘ (α ⊗ α)_c)`, for
 any field of forms `B` and covector field `α`. -/
 theorem apply_inverse_apply_eq_trace_inChart [FiniteDimensional ℝ E]
     (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
@@ -550,7 +557,7 @@ theorem formInChart_flatEquiv_add_smul
   rw [formInChart_add, formInChart_smul (fun _ ↦ s), metricInChart_eq_formInChart]
   congr 2
 
-/-- **The raised index in coordinates**: the readout of `♯ω` is `G⁻¹ (ω ∘ ∂)`. -/
+/-- The raised index in coordinates: the readout of `♯ω` is `G⁻¹ (ω ∘ ∂)`. -/
 theorem continuousLinearMapAt_sharpL {x : M} (hx : x ∈ (chartAt H x₀).source)
     (om : TangentSpace I x →L[ℝ] ℝ) :
     (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x
@@ -582,7 +589,7 @@ theorem continuousLinearMapAt_sharpL_comp
   ext c
   exact (formInChart_apply hx b c).symm
 
-/-- **The metric trace in coordinates**: `tr_g h = tr (G⁻¹ h_c)`
+/-- The metric trace in coordinates: `tr_g h = tr (G⁻¹ h_c)`
 (`trace_inverse_comp_eq_trace_inChart` with `B` the metric). -/
 theorem metricTrace_eq_trace_inChart
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -592,7 +599,7 @@ theorem metricTrace_eq_trace_inChart
   rw [metricTrace, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
   exact trace_inverse_comp_eq_trace_inChart (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) h hx
 
-/-- **The metric square in coordinates**: `|h|²_g = tr (G⁻¹ h_c G⁻¹ h_c)`. -/
+/-- The metric square in coordinates: `|h|²_g = tr (G⁻¹ h_c G⁻¹ h_c)`. -/
 theorem metricNormSq_eq_trace_inChart
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) :
@@ -616,7 +623,7 @@ theorem metricNormSq_eq_trace_inChart
   rw [← continuousLinearMapAt_sharpL_comp hx, ← continuousLinearMapAt_sharpL_comp hx,
     e.symmL_continuousLinearMapAt hxT]
 
-/-- **The dual square in coordinates**: `⟪♯ω, ♯ω⟫ = ω_c(G⁻¹ ω_c)` with `ω_c = ω ∘ ∂`. -/
+/-- The dual square in coordinates: `⟪♯ω, ♯ω⟫ = ω_c(G⁻¹ ω_c)` with `ω_c = ω ∘ ∂`. -/
 theorem inner_sharpL_self_eq_inChart {x : M} (hx : x ∈ (chartAt H x₀).source)
     (om : TangentSpace I x →L[ℝ] ℝ) :
     inner ℝ (sharpL (TangentSpace I x) om) (sharpL (TangentSpace I x) om) =
@@ -642,9 +649,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The covariant derivative of a field of bilinear forms in coordinates** (O'Neill,
-Proposition 3.13): `(∇_{∂_a} h)(∂_v, ∂_w) = ∂_a h_c(v, w) - h_c(Γ(a, v), w) - h_c(v, Γ(a, w))`, with
-`Γ` the Christoffel symbols of the metric in the chart. -/
+/-- The covariant derivative of a field of bilinear forms in coordinates (O'Neill, Exercise 3.2,
+for a `(0, 2)` field): `(∇_{∂_a} h)(∂_v, ∂_w) = ∂_a h_c(v, w) - h_c(Γ(a, v), w) - h_c(v, Γ(a, w))`,
+with `Γ` the Christoffel symbols of the metric in the chart. -/
 theorem homBundle_symmL_eq_covDerivInChart (hcov : cov.IsLeviCivitaConnection)
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) (hh : MDiffAt (TB% h) x)
@@ -676,7 +683,7 @@ theorem homBundle_symmL_eq_covDerivInChart (hcov : cov.IsLeviCivitaConnection)
   rw [hev.mvfderiv_eq, mvfderiv_comp_extChartAt hx hd, e.continuousLinearMapAt_symmL hxT,
     ← fderiv_apply₂ hhc, covDerivInChart_apply]
 
-/-- **The divergence of a field of bilinear forms in coordinates**:
+/-- The divergence of a field of bilinear forms in coordinates:
 `(div h)(∂_v) = tr (a ↦ G⁻¹ (∇_a h)(v, ·))`. -/
 theorem divergenceBilin_symmL_eq_divergenceInChart (hcov : cov.IsLeviCivitaConnection)
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -705,7 +712,7 @@ theorem divergenceBilin_symmL_eq_divergenceInChart (hcov : cov.IsLeviCivitaConne
 variable [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **The Ricci tensor in coordinates** of a Levi-Civita connection: on coordinate vectors it is
+/-- The Ricci tensor in coordinates of a Levi-Civita connection: on coordinate vectors it is
 `ricciInChart` of the metric in the chart, the trace of the curvature tensor in coordinates. -/
 theorem ricci_symmL_eq_ricciInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) (b c : E) :
@@ -726,8 +733,9 @@ theorem ricci_symmL_eq_ricciInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
   rw [hcov.continuousLinearMapAt_curvatureTensor hx]
   rfl
 
-/-- **The scalar curvature in coordinates**: for every Levi-Civita connection,
-`scal = tr (G⁻¹ Ric_c)` with `G` the metric and `Ric_c` the Ricci tensor in the chart. -/
+/-- The scalar curvature in coordinates: for every Levi-Civita connection,
+`scal = tr (G⁻¹ Ric_c)` with `G = metricInChart I x₀` and `Ric_c = ricciInChart G` at the chart
+point. -/
 theorem scalarCurvature_eq_scalarCurvatureInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) :
     cov.scalarCurvature x = scalarCurvatureInChart (metricInChart I x₀) (extChartAt I x₀ x) := by

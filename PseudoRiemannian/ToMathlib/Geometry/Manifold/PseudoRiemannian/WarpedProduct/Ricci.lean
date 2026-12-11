@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # Ricci and scalar curvature of a warped product
 
 On a warped product `B ×_f F` (`PseudoRiemannian.IsWarpedProduct`) with `d = dim F`, for every
-Levi-Civita connection (O'Neill, Cor. 7.43, with no restriction on `d` or on the signatures),
+Levi-Civita connection (O'Neill, Corollary 7.43),
 * `Ric(X, Y) = Ric^B(X, Y) - (d / f) H^f(X, Y)` on horizontal vectors;
 * `Ric(X, V) = Ric(V, X) = 0`;
 * `Ric(V, W) = Ric^F(V, W) - ⟪V, W⟫ f^#`, `f^# = Δf / f + (d - 1) ⟪grad f, grad f⟫ / f²`, on
@@ -20,24 +20,33 @@ Levi-Civita connection (O'Neill, Cor. 7.43, with no restriction on `d` or on the
 * `scal = scal^B - 2 d Δf / f + scal^F / f² - d (d - 1) ⟪grad f, grad f⟫ / f²`.
 
 Here `H^f` is the covariant Hessian (`CovariantDerivative.hessian`) and `Δ` the Laplacian
-operator (`CovariantDerivative.laplacian`) of the base. Ricci curvature is the trace of
-`w ↦ R(w, u) v` (`CovariantDerivative.ricci_apply`), the same in the host's and O'Neill's curvature
-conventions. The trace splits into horizontal and vertical blocks
-(`PseudoRiemannian.trace_tangentSpace_prod`), which O'Neill 7.42 evaluates; raising an index splits
-in the same way (`IsWarpedProduct.mfderiv_fst_sharpL`, `mfderiv_snd_sharpL`), which gives the
-scalar curvature.
+(`CovariantDerivative.laplacian`) of the base.
 
 ## Main statements
 
 In `PseudoRiemannian.IsWarpedProduct`:
-* `ricci_inlT_inlT`, `ricci_inlT_inrT`, `ricci_inrT_inlT`, `ricci_inrT_inrT`: **O'Neill 7.43**;
+* `ricci_inlT_inlT`, `ricci_inlT_inrT`, `ricci_inrT_inlT`, `ricci_inrT_inrT`: O'Neill 7.43;
   `ricci_apply_eq` on arbitrary vectors.
-* `scalarCurvature_eq`: **the scalar curvature of a warped product**.
+* `scalarCurvature_eq`: the scalar curvature of a warped product.
+
+## Implementation notes
+
+Ricci curvature is the trace of `w ↦ R(w, u) v` (`CovariantDerivative.ricci_apply`), the same in
+the library's and O'Neill's curvature conventions. The trace splits into horizontal and vertical
+blocks (`PseudoRiemannian.trace_tangentSpace_prod`), which O'Neill 7.42 evaluates; raising an
+index splits in the same way (`IsWarpedProduct.mfderiv_fst_sharpL`, `mfderiv_snd_sharpL`), which
+gives the scalar curvature. O'Neill assumes `d > 1` and takes `f` and the metrics smooth; here `d`
+and the signatures are arbitrary, the metrics are `C¹`, and `f` need only be `C²` at the base
+point.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7, Corollary 43.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Corollary 7.43.
+
+## Tags
+
+warped product, Ricci curvature, scalar curvature
 -/
 open Bundle NormedSpace VectorField FiberBundle Filter CovariantDerivative
 open scoped Manifold ContDiff Topology
@@ -77,7 +86,8 @@ variable {x : B × F}
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.43 (1)**: `Ric(X, Y) = Ric^B(X, Y) - (d / f) H^f(X, Y)` with `d = dim F`. -/
+/-- `Ric(X, Y) = Ric^B(X, Y) - (d / f) H^f(X, Y)` with `d = dim F`
+(O'Neill, Corollary 7.43 (1)). -/
 theorem ricci_inlT_inlT (hf : CMDiffAt 2 f x.1) (a b : TangentSpace IB x.1) :
     cov.ricci x (inlT IB IF x a) (inlT IB IF x b) =
       covB.ricci x.1 a b -
@@ -111,7 +121,7 @@ theorem ricci_inlT_inlT (hf : CMDiffAt 2 f x.1) (a b : TangentSpace IB x.1) :
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **O'Neill 7.43 (2)**: `Ric(X, V) = 0`. -/
+/-- `Ric(X, V) = 0` (O'Neill, Corollary 7.43 (2)). -/
 theorem ricci_inlT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace IB x.1)
     (v : TangentSpace IF x.2) :
     cov.ricci x (inlT IB IF x a) (inrT IB IF x v) = 0 := by
@@ -137,7 +147,7 @@ theorem ricci_inlT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace IB x.1)
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
-/-- **O'Neill 7.43 (2)**: `Ric(V, X) = 0`. -/
+/-- `Ric(V, X) = 0` (O'Neill, Corollary 7.43 (2)). -/
 theorem ricci_inrT_inlT (hf : CMDiffAt 2 f x.1) (v : TangentSpace IF x.2)
     (a : TangentSpace IB x.1) :
     cov.ricci x (inrT IB IF x v) (inlT IB IF x a) = 0 := by
@@ -163,7 +173,7 @@ theorem ricci_inrT_inlT (hf : CMDiffAt 2 f x.1) (v : TangentSpace IF x.2)
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **O'Neill 7.43 (3)**: `Ric(V, W) = Ric^F(V, W) - ⟪V, W⟫ f^#` with
+/-- `Ric(V, W) = Ric^F(V, W) - ⟪V, W⟫ f^#` (O'Neill, Corollary 7.43 (3)), with
 `f^# = Δf / f + (d - 1) ⟪grad f, grad f⟫ / f²`, `d = dim F`, the warped pairing `⟪V, W⟫`, and
 `Δ` the Laplacian (`CovariantDerivative.laplacian`) of the base. -/
 theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
@@ -215,8 +225,8 @@ theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
   have hc : c = f x.1 ^ 2 * inner ℝ v w := hW.inner_inrT_inrT x v w
   linear_combination e₂ - g / f x.1 ^ 2 * hc
 
-/-- **O'Neill 7.43 on arbitrary vectors**: Ricci curvature of `B ×_f F` evaluated on the horizontal
-and vertical parts `dπ_B u`, `dπ_F u` of `u` and `v`. -/
+/-- O'Neill's Corollary 7.43 on arbitrary vectors: the Ricci curvature of `B ×_f F` evaluated on
+the horizontal and vertical parts `dπ_B u`, `dπ_F u` of `u` and `v`. -/
 theorem ricci_apply_eq (hf : CMDiffAt 2 f x.1) (u v : TangentSpace (IB.prod IF) x) :
     cov.ricci x u v =
       covB.ricci x.1 (mfderiv (IB.prod IF) IB Prod.fst x u)
@@ -236,7 +246,7 @@ theorem ricci_apply_eq (hf : CMDiffAt 2 f x.1) (u v : TangentSpace (IB.prod IF) 
     hW.ricci_inrT_inrT hcov hcovB hcovF hf]
   ring
 
-/-- **Scalar curvature of a warped product**, the metric trace of O'Neill 7.43:
+/-- The scalar curvature of a warped product, the metric trace of O'Neill's Corollary 7.43:
 `scal = scal^B - 2 d Δf / f + scal^F / f² - d (d - 1) ⟪grad f, grad f⟫ / f²`, `d = dim F`. -/
 theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
     cov.scalarCurvature x =

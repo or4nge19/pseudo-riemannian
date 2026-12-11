@@ -17,85 +17,67 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 
 A `C²` map `F` that pulls a field of forms `h` back to a field of forms `g`,
 `g(a, b) = h_F(DF a, DF b)`, between spaces of the same finite dimension, with `g` nondegenerate,
-satisfies **the transformation law of the Christoffel symbols**
-`D²F(a, b) = DF (Γ_g(a, b)) - Γ_h(DF a, DF b)`. Differentiating the pullback once and combining
-the three cyclic permutations, as in the Koszul formula, gives it; this is Kobayashi–Nomizu I,
-Proposition III.7.2, for the chart `F` (corpus-verified). Only `h` is differentiated: the
-derivative of `g` comes from the pullback, and `D²F` is symmetric because `F` is twice
-differentiable. Equal dimension makes `DF` onto, so the law determines `D²F` and not only its
-`DF`-tangential part.
+satisfies the **transformation law of the Christoffel symbols**
+`D²F(a, b) = DF (Γ_g(a, b)) - Γ_h(DF a, DF b)` (Kobayashi–Nomizu I, Proposition III.7.2, for the
+chart `F`). Differentiating the pullback once and combining the three cyclic permutations, as in
+the Koszul formula, gives it. Only `h` is differentiated: the derivative of `g` comes from the
+pullback, and `D²F` is symmetric because `F` is twice differentiable. Equal dimension makes `DF`
+onto, so the law determines `D²F` and not only its `DF`-tangential part.
 
-The right side is one derivative smoother than `F` and the metrics allow, so the law
-bootstraps: **a `C²` local isometry between `C^n` metrics is `C^(n + 1)`**, and between `C^∞`
-metrics it is `C^∞`, at every interior point of the source and with no condition on the
-boundary of the target. In particular a `C²` local isometry of `C²` metrics is `C³`, which is
-the regularity the covariance theorems of `PseudoRiemannian/Covariance.lean` take; their
-`_of_two` forms here take a `C²` map. This is the differentiable step, at integral orders, of the
-regularity theorems of Myers–Steenrod (Kobayashi–Nomizu I, Theorem IV.3.10, for the smooth
-Riemannian case; corpus-verified) and Calabi–Hartman (not corpus-verified), which start from
-distance-preserving maps.
-
-**Hypotheses** (falsifiers compiled in `tests/IsometryRegularity.lean` where marked). Equal
-dimension: FORCED, compiled (the curve `t ↦ (t, t², 0)` into `ℝ ⊕ ℝ^{1,1}`, with the form
-`u₁v₁ + u₂v₃ + u₃v₂`, is isometric and has `D²F ≠ 0` with flat `g` and `h`; with a `C²` non-`C³`
-function in place of `t²` it is a `C²` isometric immersion that is not `C³`). `g` nondegenerate
-at the point: FORCED, compiled (`F(t) = t² / 2` on `ℝ` with `h = 1` pulls back to `t²`,
-degenerate at `0`, where `D²F = 1` and the right side is `0`). `h` symmetric at `F z`: FORCED,
-compiled (the shear `(x, t) ↦ (x, t + x²)` of `ℝ²` with the constant nonsymmetric nondegenerate
-form `u₁v₁ + u₁v₂ - u₂v₁ + u₂v₂`: the antisymmetric part leaves
-`½ (h(DF b, D²F(a, c)) - h(D²F(a, c), DF b))` in the Koszul combination, although `h` is
-constant). The isometry: FORCED (any `C²` map that is not `C³`, between flat metrics). `C^n`
-metrics for a `C^(n + 1)` conclusion: FORCED on both sides, by argument: for a `C^n`
-diffeomorphism `f` of `ℝ` that is not `C^(n + 1)`, `g = f^* dt²` is only `C^(n - 1)`; `f` from
-`g` to `dt²` falsifies the source side and `f⁻¹` from `dt²` to `g` the target side. `f` of class
-`C²`: ROUTE (a `C¹` isometry of `C²` metrics is `C^(2, α)` by Calabi–Hartman, from harmonic
-coordinates and Schauder estimates, neither in pinned Mathlib, which has Hölder seminorms
-(`HolderNorm.lean`) and Schauder bases only; it is then `C³` here). An interior point of the
-source: ROUTE (`christoffel` is an `fderiv` carrier; a corner point needs the
-`fderivWithin (range I)` form of the law). Finite dimension: ROUTE
-(`isInvertible_of_nondegenerate`; the metrics are only weakly nondegenerate). `IsManifold I 1 M`
-beside `IsManifold I (n + 1) M`: elaboration only, as for `contDiffOn_metricInChart` (instance
-search does not find the first from the second).
-
-**Owed.** A strict weakening of the `C³` covariance theorems to `C²` maps needs the `C²` metric
-from a `C¹` Levi-Civita connection, `IsManifold I 3` from `ContMDiffVectorBundle 2` of the tangent
-bundle, and the `fderivWithin` law at corners; until then both families stay. The duplications
-`ContDiffAt.christoffel` / `PseudoRiemannian.contDiffAt_christoffel` (its case `n = 1`) and
-`ContinuousLinearMap.IsInvertible.surjective_of_apply_eq_apply` / `isInvertible_of_inner_map_map`
-are to be merged; both cascade through upstream files.
+The right side is one derivative smoother than `F` and the metrics allow, so the law bootstraps:
+a `C²` local isometry between `C^n` metrics is `C^(n + 1)`, and between `C^∞` metrics it is
+`C^∞`, at every interior point of the source and with no condition on the boundary of the target.
+In particular a `C²` local isometry of `C²` metrics is `C³`, the regularity asked by the naturality
+of curvature (`CovariantDerivative.IsLeviCivitaConnection.mfderiv_curvatureTensor_of_isometry`),
+which therefore holds for `C²` local isometries.
 
 ## Main statements
 
-* `ContinuousLinearMap.IsInvertible.surjective_of_apply_eq_apply`, `isInvertible_of_apply_eq_apply`:
-  a nondegenerate pullback `A = D^* B` of equal dimension makes `D` onto and `B` nondegenerate.
+* `ContinuousLinearMap.IsInvertible.surjective_of_apply_eq_apply`,
+  `ContinuousLinearMap.IsInvertible.isInvertible_of_apply_eq_apply`: a nondegenerate pullback
+  `A = D^* B` of equal dimension makes `D` onto and `B` nondegenerate.
 * `ContDiffAt.christoffel`: the Christoffel symbols of a `C^(n + 1)` form are `C^n` at a
   nondegenerate point.
-* `PseudoRiemannian.fderiv_fderiv_apply_eq_christoffel`: **the transformation law of the
+* `PseudoRiemannian.fderiv_fderiv_apply_eq_christoffel`: the **transformation law of the
   Christoffel symbols** for a twice differentiable map pulling `h` back to `g`.
 * `PseudoRiemannian.contDiffAt_of_eventually_fderiv_fderiv_eq`,
-  `contDiffAt_succ_of_eventually_apply_eq`: **the bootstrap**, a `C²` solution of the law is as
-  regular as the symbols allow, and a `C²` map pulling a `C^n` form back to a `C^n` form is
-  `C^(n + 1)`.
+  `PseudoRiemannian.contDiffAt_succ_of_eventually_apply_eq`: the bootstrap, a `C²` solution of the
+  law is as regular as the symbols allow, and a `C²` map pulling a `C^n` form back to a `C^n` form
+  is `C^(n + 1)`.
 * `PseudoRiemannian.eventually_metricInChart_apply_eq`: near an interior point the metric in the
   chart at `x` is the pullback of the metric in the chart at `f x` by the chart representative.
 * `PseudoRiemannian.fderiv_fderiv_writtenInExtChartAt_eq_christoffel`: the law in charts,
   `D²F = DF Γ_M - Γ_N(DF, DF)` with the Christoffel symbols of `metricInChart`.
-* `PseudoRiemannian.contMDiffAt_succ_of_isometry`, `contMDiffAt_three_of_isometry`,
-  `contMDiffAt_infty_of_isometry`: **a `C²` local isometry of `C^n` metrics is `C^(n + 1)`**,
-  of `C²` metrics `C³`, of `C^∞` metrics `C^∞`.
+* `PseudoRiemannian.contMDiffAt_succ_of_isometry`, `PseudoRiemannian.contMDiffAt_three_of_isometry`,
+  `PseudoRiemannian.contMDiffAt_infty_of_isometry`: a `C²` local isometry of `C^n` metrics is
+  `C^(n + 1)`, of `C²` metrics `C³`, of `C^∞` metrics `C^∞`.
 * `CovariantDerivative.IsLeviCivitaConnection.mfderiv_curvatureTensor_of_isometry_of_two`,
-  `einsteinTensor_add_smul_eq_iff_of_isometry_of_two`, `satisfiesEinstein_mpullbackBilin_of_two`,
-  `satisfiesEinstein_mpullbackBilin_iff_of_two`, and
-  `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_of_two`,
-  `satisfiesEinstein_mpullbackBilin_iff_of_two`: **naturality of curvature and general covariance
-  for `C²` local isometries**.
+  `CovariantDerivative.IsLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry_of_two`,
+  `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff_of_two`,
+  `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`: naturality of the curvature
+  and of the Einstein tensor, and invariance of Einstein's equation, under `C²` local isometries.
+
+## Implementation notes
+
+This is the differentiable step, at every finite order and in every signature, of the regularity
+theorems of Myers–Steenrod (Kobayashi–Nomizu I, Theorem IV.3.10) and Calabi–Hartman, which start
+from distance-preserving maps of Riemannian manifolds. Equal dimension cannot be dropped: the
+curve `t ↦ (t, t², 0)` is isometric into `ℝ³` with the flat form `u₁v₁ + u₂v₃ + u₃v₂` and
+violates the law (`IsometryRegularityTest.nullCurve_falsifies_finrank`). The law is stated with
+`fderiv`, so the statements on manifolds hold at interior points of the source.
+
+## TODO
+
+* A `C¹` isometry of `C²` metrics is `C²` (Calabi–Hartman); with it the bootstrap would apply to
+  `C¹` local isometries.
+* The transformation law at corner points, in its `fderivWithin` form.
 
 ## References
 
 * Shoshichi Kobayashi, Katsumi Nomizu, *Foundations of Differential Geometry*, Volume I,
   Interscience (1963), Proposition III.7.2 and Theorem IV.3.10.
 * Eugenio Calabi, Philip Hartman, *On the smoothness of isometries*, Duke Math. J. 37 (1970),
-  741–750 (not corpus-verified).
+  741–750.
 -/
 
 public section
@@ -141,7 +123,7 @@ variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensi
   [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ} {h : W → W →L[ℝ] W →L[ℝ] ℝ} {F : V → W} {z : V}
 
-/-- **Regularity of the Christoffel symbols at a point**: where `g` is `C^(n + 1)` and
+/-- Regularity of the Christoffel symbols at a point: where `g` is `C^(n + 1)` and
 nondegenerate, `Γ` is `C^n`; the constant family of `contDiffAt_christoffel_family` (the case
 `n = 1` is `PseudoRiemannian.contDiffAt_christoffel`). -/
 theorem _root_.ContDiffAt.christoffel {n : ℕ∞ω} (hg : ContDiffAt ℝ (n + 1) g z)
@@ -180,7 +162,7 @@ theorem fderiv_apply_eq_of_eventually_apply_eq (hF : DifferentiableAt ℝ F z)
     zero_add, Function.comp_apply]
   ring
 
-/-- **The transformation law of the Christoffel symbols** (Kobayashi–Nomizu I, Proposition
+/-- The **transformation law of the Christoffel symbols** (Kobayashi–Nomizu I, Proposition
 III.7.2, for the chart `F`): if `F`, twice differentiable at `z`, pulls `h` back to `g` near `z`,
 `g` is nondegenerate at `z` and the dimensions agree, then
 `D²F(a, b) = DF (Γ_g(a, b)) - Γ_h(DF a, DF b)`. -/
@@ -209,7 +191,7 @@ theorem fderiv_fderiv_apply_eq_christoffel (hF : ∀ᶠ y in 𝓝 z, Differentia
   rw [hkey c, map_zero, zero_apply]
 
 omit [FiniteDimensional ℝ W] in
-/-- **Bootstrap of the transformation law**: if `D²F = DF Γ - Γ'(DF, DF)` near `z`, for `F` of
+/-- Bootstrap of the transformation law: if `D²F = DF Γ - Γ'(DF, DF)` near `z`, for `F` of
 class `C²` near `z` and `Γ`, `Γ'` of class `C^m` at `z` and `F z`, then `F` is `C^(m + 2)` at
 `z`: the right side is as regular as `DF` and the symbols. -/
 theorem contDiffAt_of_eventually_fderiv_fderiv_eq {m : ℕ} {Γ : V → V →L[ℝ] V →L[ℝ] V}
@@ -242,7 +224,7 @@ theorem contDiffAt_of_eventually_fderiv_fderiv_eq {m : ℕ} {Γ : V → V →L[�
     exact contDiffAt_succ_iff_hasFDerivAt.2 ⟨fderiv ℝ F, ⟨_, hF.mono fun y hy ↦
       hy.differentiableAt (by simp), fun y hy ↦ hy.hasFDerivAt⟩, hDF2⟩
 
-/-- **The bootstrap**: a `C²` map `F` that pulls a `C^n` form `h`, symmetric near `F z`, back to
+/-- The bootstrap: a `C²` map `F` that pulls a `C^n` form `h`, symmetric near `F z`, back to
 a `C^n` form `g` nondegenerate at `z`, between spaces of the same dimension, is `C^(n + 1)` at
 `z`. By the transformation law, `D²F = DF Γ_g - Γ_h(DF, DF)` near `z`, and the right side is as
 regular as `DF` and the Christoffel symbols. -/
@@ -291,7 +273,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [instN : ∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
   {f : M → N} {x : M}
 
-/-- **The metric in charts pulls back**: near an interior point `x` where `f` is differentiable
+/-- The metric in charts pulls back: near an interior point `x` where `f` is differentiable
 and isometric, the metric in the chart at `x` is the pullback of the metric in the chart at `f x`
 by the derivative of `f` written in these charts. -/
 theorem eventually_metricInChart_apply_eq [IsManifold I 1 M] [IsManifold J 1 N]
@@ -330,7 +312,7 @@ theorem isInteriorPoint_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional
     (CovariantDerivative.IsLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
       hiso).self_of_nhds.surjective hx
 
-/-- **The transformation law of the Christoffel symbols in charts**: for `f` of class `C²` at an
+/-- The **transformation law of the Christoffel symbols** in charts: for `f` of class `C²` at an
 interior point `x` and isometric near `x`, between manifolds of the same dimension, with `F` the
 chart representative of `f` at `x`, `D²F(a, b) = DF (Γ_M(a, b)) - Γ_N(DF a, DF b)` with the
 Christoffel symbols of `metricInChart`. The metric of `M` needs no regularity. -/
@@ -367,9 +349,9 @@ theorem fderiv_fderiv_writtenInExtChartAt_eq_christoffel [FiniteDimensional ℝ 
     (metricInChart_comm (mem_of_mem_nhds hT)) (eventually_metricInChart_apply_eq hx hd hiso)
     (isInvertible_metricInChart (mem_extChartAt_target x)) hdim a b
 
-/-- **A `C²` local isometry of `C^n` metrics is `C^(n + 1)`**: at an interior point `x` of the
+/-- A `C²` local isometry of `C^n` metrics is `C^(n + 1)`: at an interior point `x` of the
 source, a map of class `C²` at `x` and isometric near `x`, between manifolds of the same
-dimension, is `C^(n + 1)` at `x` (Myers–Steenrod and Calabi–Hartman at integral orders). -/
+dimension, is `C^(n + 1)` at `x`. -/
 theorem contMDiffAt_succ_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] {n : ℕ}
     [IsManifold I 1 M] [IsManifold J 1 N] [IsManifold I (n + 1) M] [IsManifold J (n + 1) N]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
@@ -406,7 +388,7 @@ theorem contMDiffAt_succ_of_isometry [FiniteDimensional ℝ E] [FiniteDimensiona
   filter_upwards [hT'] with w hw a b
   exact metricInChart_comm hw a b
 
-/-- **A `C²` local isometry of `C²` metrics is `C³`** at every interior point of the source: the
+/-- A `C²` local isometry of `C²` metrics is `C³` at every interior point of the source: the
 regularity that the covariance theorems take. -/
 theorem contMDiffAt_three_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
     [IsManifold I 3 M] [IsManifold J 3 N]
@@ -427,7 +409,7 @@ theorem contMDiffAt_three_of_isometry [FiniteDimensional ℝ E] [FiniteDimension
   norm_num at h
   exact h
 
-/-- **A `C²` local isometry of smooth metrics is smooth** at every interior point of the
+/-- A `C²` local isometry of smooth metrics is smooth at every interior point of the
 source. -/
 theorem contMDiffAt_infty_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
     [IsManifold I ∞ M] [IsManifold J ∞ N]
@@ -446,7 +428,7 @@ end Manifold
 
 end PseudoRiemannian
 
-/-! ### General covariance for `C²` local isometries -/
+/-! ### Naturality under `C²` local isometries -/
 
 section Covariance
 
@@ -472,7 +454,7 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covN 1]
 
-/-- **Curvature is natural under `C²` local isometries** of `C²` metrics, at interior points:
+/-- Curvature is natural under `C²` local isometries of `C²` metrics, at interior points:
 `df (R(u, v) w) = R'(df u, df v)(df w)`. A corollary of `mfderiv_curvatureTensor_of_isometry` via
 `contMDiffAt_three_of_isometry`. -/
 theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsLeviCivitaConnection)
@@ -487,7 +469,7 @@ theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsLeviCivitaConne
   hcov.mfderiv_curvatureTensor_of_isometry hcovN (contMDiffAt_three_of_isometry hx hf hdim hiso)
     hdim hiso u v w
 
-/-- **Einstein's equation is covariant at a point under `C²` local isometries** of `C²` metrics:
+/-- Einstein's equation is invariant at a point under `C²` local isometries of `C²` metrics:
 `G + Λ g = κ f^* T` holds at an interior point `x` iff `G + Λ g = κ T` holds at `f x`. A corollary
 of `einsteinTensor_add_smul_eq_iff_of_isometry` via `contMDiffAt_three_of_isometry`. -/
 theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsLeviCivitaConnection)
@@ -503,7 +485,7 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsLeviCivi
   hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN
     (contMDiffAt_three_of_isometry hx hf hdim hiso) hdim hiso
 
-/-- **Solutions of Einstein's equation pull back along `C²` local isometries** of `C²` metrics,
+/-- Solutions of Einstein's equation pull back along `C²` local isometries of `C²` metrics,
 on a manifold without boundary. A corollary of `satisfiesEinstein_mpullbackBilin` via
 `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
@@ -516,9 +498,9 @@ theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
   hcov.satisfiesEinstein_mpullbackBilin hcovN (fun x ↦ contMDiffAt_three_of_isometry
     BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso h
 
-/-- **General covariance of Einstein's equation for `C²` local isometries** of `C²` metrics:
-along a surjective one, on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff
-`G + Λ g = κ T` holds on `N`. A corollary of `satisfiesEinstein_mpullbackBilin_iff` via
+/-- Einstein's equation is invariant under surjective `C²` local isometries of `C²` metrics:
+on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on
+`N`. A corollary of `satisfiesEinstein_mpullbackBilin_iff` via
 `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hcov : cov.IsLeviCivitaConnection) (hcovN : covN.IsLeviCivitaConnection)
@@ -539,7 +521,7 @@ namespace PseudoRiemannian
 
 open CovariantDerivative
 
-/-- **Solutions of Einstein's equation pull back along `C²` local isometries**, for the metrics
+/-- Solutions of Einstein's equation pull back along `C²` local isometries, for the metrics
 (`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`.
 A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via
 `contMDiffAt_three_of_isometry`. -/
@@ -553,9 +535,9 @@ theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_of_two
     (isLeviCivitaConnection_leviCivitaConnection J) hf hdim hiso h
 
-/-- **General covariance of Einstein's equation for `C²` local isometries**, for the metrics
-(`PseudoRiemannian.SatisfiesEinstein`): along a surjective one, `G + Λ g = κ f^* T` holds on `M`
-iff `G + Λ g = κ T` holds on `N`. A corollary of
+/-- Einstein's equation is invariant under surjective `C²` local isometries, for the metrics
+(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T`
+holds on `N`. A corollary of
 `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` via `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')

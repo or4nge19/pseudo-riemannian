@@ -17,25 +17,20 @@ frame of the tangent bundle of `U` reads a vector `v` at `x` as `tangentSpaceCas
 (`Opens.continuousLinearMapAt_trivializationAt`). A metric on `U` is read in these charts through
 a field of forms `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`: the defining hypothesis is `⟪u, v⟫ = g x u v` at
 every `x : U` on readouts, and `g` is arbitrary off `U`. Then `metricInChart 𝓘(ℝ, V) x₀ = g` on
-`U` for every chart (`Opens.metricInChart_eq_of_inner_eq`). This is the coordinate patch of
-Schwarzschild–de Sitter and of FLRW on a time interval, where the metric degenerates or is
-undefined outside the patch.
+`U` for every chart (`Opens.metricInChart_eq_of_inner_eq`). This covers metrics that degenerate or
+are undefined outside an open set.
 
-The library's Levi-Civita connection, curvature tensor, Ricci and scalar curvature on `U` are
-computed by the Christoffel symbols `christoffel g`: these are the chart theorems of
-`Mathlib/Geometry/Manifold/PseudoRiemannian/Coordinates.lean` (O'Neill, Proposition 3.13 and
-Lemma 3.38, the latter with the sign `R = -R^{O'Neill}` of `CovariantDerivative.curvature`) read in
-the inclusion chart. They are theorems about the existing objects; no second connection is
-defined.
+The Levi-Civita connection, curvature tensor, Ricci and scalar curvature on `U` are computed by
+the Christoffel symbols `christoffel g`: these are the chart theorems of `Coordinates.lean`
+(O'Neill, Proposition 3.13 and Lemma 3.38, the latter with the sign `R = -R^{O'Neill}` of
+`CovariantDerivative.curvature`) read in the inclusion chart. They are theorems about the existing
+objects; no second connection is defined.
 
-The static form `-f(r) dt² + dr² / f(r)`, wherever `f` is `C²` and nonvanishing, closes the file:
-it is the `(t, r)` base of every static spherically, planarly or hyperbolically symmetric
-spacetime (Schwarzschild, Reissner–Nordström, Kottler, BTZ), the base of their warped products
-with a surface. Its Christoffel symbols are `Γ^t_{tr} = f' / 2f`, `Γ^r_{tt} = f f' / 2`,
-`Γ^r_{rr} = -f' / 2f`, and it has constant curvature `K = -f'' / 2` at each point, so
-`Ric = -(f'' / 2) g` and `scal = -f''`. The two-dimensional flat FLRW form `-dt² + a(t)² dx²`, a
-special case of the warped products of `PseudoRiemannian/WarpedProduct`, is checked in
-`tests/OpenSubset.lean`.
+The two-dimensional form `-f(r) dt² + dr² / f(r)` on an open set where `f` is `C²` and
+nonvanishing has Christoffel symbols `Γ^t_{tr} = f' / 2f`, `Γ^r_{tt} = f f' / 2`,
+`Γ^r_{rr} = -f' / 2f`, and pointwise constant curvature `K = -f'' / 2`, so `Ric = -(f'' / 2) g`
+and `scal = -f''`. In general relativity it is the `(t, r)` part of the static spherically,
+planarly or hyperbolically symmetric spacetimes.
 
 ## Main definitions
 
@@ -52,8 +47,8 @@ special case of the warped products of `PseudoRiemannian/WarpedProduct`, is chec
   is the metric version and `inner_metricOfContDiffOn` reads the constructed metric.
 * `TopologicalSpace.Opens.metricInChart_eq_of_inner_eq`, `christoffel_metricInChart_eventuallyEq`:
   the metric of `U` in its charts.
-* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_opens`: **the curvature tensor on
-  `U` in coordinates** (O'Neill, Lemma 3.38); `ricci_eq_trace_opens` and
+* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_opens`: the curvature tensor on
+  `U` in coordinates (O'Neill, Lemma 3.38); `ricci_eq_trace_opens` and
   `PseudoRiemannian.scalarCurvature_eq_trace_opens` are the contractions.
 * `CovariantDerivative.IsLeviCivitaConnection.hessian_coord_opens`:
   `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`.
@@ -62,15 +57,14 @@ special case of the warped products of `PseudoRiemannian/WarpedProduct`, is chec
   `curvature_christoffel_of_static`, `ne_zero_of_static_opens`, and on `U`
   `CovariantDerivative.IsLeviCivitaConnection.hasConstantCurvatureAt_of_static_opens`,
   `curvatureTensor_of_static_opens`, `ricci_of_static_opens`, `scalarCurvature_of_static_opens`:
-  **constant curvature `-f'' / 2`**.
+  constant curvature `-f'' / 2`.
 
 ## Implementation notes
 
 The readout `tangentSpaceCastModel 𝓘(ℝ, V) x` is the chart frame of `U` at every point; the
 hypothesis on `g` is stated with it so that the metrics built by `Opens.metricOfContDiffOn`
-satisfy it by `rfl` (`inner_metricOfContDiffOn`). The earlier coordinate map `Opens.coord` of a
-vector field, extended by `0`, is deprecated: the chart theorems read fields through the chart
-frame instead.
+satisfy it by `rfl` (`inner_metricOfContDiffOn`). The chart theorems read vector fields through
+the chart frame.
 
 `Bundle` is not opened: its instances slow down elaboration here.
 
@@ -97,8 +91,7 @@ omit [NormedSpace ℝ V] in
 theorem mem_chartAt_source (x₀ x : U) : x ∈ (chartAt V x₀).source := by
   simp [TopologicalSpace.Opens.chartAt_eq, chartAt_self_eq]
 
-/-- **Every chart of `U` is the inclusion.** -/
-@[simp]
+/-- Every chart of `U` is the inclusion. -/
 theorem extChartAt_eq_coe (x₀ x : U) : extChartAt 𝓘(ℝ, V) x₀ x = x := by
   simp [TopologicalSpace.Opens.chartAt_eq, chartAt_self_eq]
 
@@ -131,7 +124,7 @@ theorem trivializationAt_symm (x₀ x : U) (v : V) :
     TangentBundle.symmL_trivializationAt_eq_core (b₀ := x₀) (b := x) (mem_chart_source V x)]
   exact (tangentBundleCore 𝓘(ℝ, V) U).coordChange_self _ _ (mem_chart_source V x) v
 
-/-- **The chart frame of `U` is the canonical identification**: every chart restricts the
+/-- The chart frame of `U` is the canonical identification: every chart restricts the
 identity of `V`. -/
 theorem continuousLinearMapAt_trivializationAt (x₀ x : U) (v : TangentSpace 𝓘(ℝ, V) x) :
     (trivializationAt V (TangentSpace 𝓘(ℝ, V)) x₀).continuousLinearMapAt ℝ x v =
@@ -174,7 +167,7 @@ theorem mvfderiv_comp_val {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     simp [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt h,
       fderiv_zero_of_not_differentiableAt hφ]
 
-/-- **Bilinear forms on the tangent bundle of `U` are read through the identity chart.** The
+/-- Bilinear forms on the tangent bundle of `U` are read through the identity chart. The
 regularity of a field of bilinear forms as a section is the regularity of its coordinate map. -/
 theorem contMDiffAt_bilinearForm_iff {n : ℕ∞ω} {g : V → V →L[ℝ] V →L[ℝ] ℝ} {x₀ : U} :
     ContMDiffAt 𝓘(ℝ, V) (𝓘(ℝ, V).prod 𝓘(ℝ, V →L[ℝ] V →L[ℝ] ℝ)) n
@@ -199,7 +192,7 @@ end
 
 @[expose] public section
 
-/-- **The metric on `U` given by a field of forms** `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`, `C^n`,
+/-- The metric on `U` given by a field of forms `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`, `C^n`,
 symmetric and nondegenerate on `U` and arbitrary elsewhere; `g x` acts on the tangent space at
 `x`. -/
 noncomputable def metricOfContDiffOn {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] ℝ)
@@ -261,7 +254,7 @@ theorem eventually_symm_of_inner_eq (x : U) :
     ∀ᶠ y in 𝓝 (x : V), ∀ u v, g y u v = g y v u := by
   filter_upwards [U.isOpen.mem_nhds x.2] with y hy using symm_of_inner_eq hg ⟨y, hy⟩
 
-/-- **Metric regularity on `U` is coordinate regularity on `U`.** -/
+/-- Metric regularity on `U` is coordinate regularity on `U`. -/
 theorem isContMDiffPseudoRiemannianBundle_iff_contDiffOn {n : ℕ∞ω} :
     IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) n V (TangentSpace 𝓘(ℝ, V) : U → Type _) ↔
       ContDiffOn ℝ n g U := by
@@ -296,7 +289,7 @@ theorem tangentSpaceCastModel_sharpL [FiniteDimensional ℝ V] (x : U)
     ← inner_sharpL_left (E := TangentSpace 𝓘(ℝ, V) x), hg x,
     ContinuousLinearEquiv.apply_symm_apply]
 
-/-- **The metric of `U` in its charts**: every chart of `U` restricts the identity of `V`, so on
+/-- The metric of `U` in its charts: every chart of `U` restricts the identity of `V`, so on
 `U` the metric components in the chart at any `x₀ : U` are the field of forms reading the metric. -/
 theorem metricInChart_eq_of_inner_eq (x₀ : U) {y : V} (hy : y ∈ U) :
     metricInChart 𝓘(ℝ, V) x₀ y = g y := by
@@ -323,7 +316,6 @@ end Metric
 
 end TopologicalSpace.Opens
 
-
 /-! ### The Levi-Civita connection and its curvature on `U` -/
 
 section Opens
@@ -342,7 +334,7 @@ namespace PseudoRiemannian
 
 public section
 
-/-- **Scalar curvature on `U` in coordinates** is the trace of `g⁻¹ Ric`. Neither torsion-freeness
+/-- Scalar curvature on `U` in coordinates is the trace of `g⁻¹ Ric`. Neither torsion-freeness
 nor metric compatibility is used. -/
 theorem scalarCurvature_eq_trace_opens
     {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : U → Type _)}
@@ -368,7 +360,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(
 
 public section
 
-/-- **The Hessian of a function on `U` in coordinates**,
+/-- The Hessian of a function on `U` in coordinates,
 `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`. -/
 theorem hessian_coord_opens (hcov : cov.IsLeviCivitaConnection) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : V → F} {x : U} (hφ : ContDiffAt ℝ 2 φ x)
@@ -408,7 +400,7 @@ section Riemann
 
 variable [ContMDiffCovariantDerivative cov 1]
 
-/-- **The curvature tensor on `U` in coordinates**,
+/-- The curvature tensor on `U` in coordinates,
 `R(u, v)w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, with the library's sign
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`: the chart formula
 `IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the inclusion chart. -/
@@ -426,7 +418,7 @@ theorem curvatureTensor_opens (hcov : cov.IsLeviCivitaConnection) (x : U) (u v w
     hev.eq_of_nhds] at h
   exact h
 
-/-- **Ricci curvature on `U` in coordinates**, the trace of `w ↦ R(w, u)v`:
+/-- Ricci curvature on `U` in coordinates, the trace of `w ↦ R(w, u)v`:
 `Ric(u, v) = ∂_k Γ^k_{uv} - ∂_u Γ^k_{kv} + Γ^k_{kl} Γ^l_{uv} - Γ^k_{ul} Γ^l_{kv}`. -/
 theorem ricci_eq_trace_opens (hcov : cov.IsLeviCivitaConnection) (x : U) (u v : V) :
     cov.ricci x ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u)
@@ -490,7 +482,7 @@ theorem isInvertible_of_static {p : ℝ × ℝ} (hp : p ∈ s) (h0 : f p.2 ≠ 0
   simp only [mul_one, mul_zero, add_zero, neg_zero, zero_add, zero_div, neg_eq_zero] at h1 h2
   exact Prod.ext ((mul_eq_zero.mp h1).resolve_left h0) ((div_eq_zero_iff.mp h2).resolve_right h0)
 
-/-- **The Christoffel symbols of `-f(r) dt² + dr² / f(r)`** on an open set where `f` is `C²` and
+/-- The Christoffel symbols of `-f(r) dt² + dr² / f(r)` on an open set where `f` is `C²` and
 nonvanishing: `Γ^t_{tr} = Γ^t_{rt} = f' / 2f`, `Γ^r_{tt} = f f' / 2`, `Γ^r_{rr} = -f' / 2f`. -/
 theorem christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContDiffAt ℝ 2 f p.2)
     (h0 : ∀ p ∈ s, f p.2 ≠ 0) {p : ℝ × ℝ} (hp : p ∈ s) (u v : ℝ × ℝ) :
@@ -555,7 +547,7 @@ theorem fderiv_christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContDiff
   simp
   constructor <;> field_simp
 
-/-- **The coordinate curvature of `-f(r) dt² + dr² / f(r)`** has the constant-curvature form, with
+/-- The coordinate curvature of `-f(r) dt² + dr² / f(r)` has the constant-curvature form, with
 the point-dependent coefficient `K = -f'' / 2`. -/
 theorem curvature_christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContDiffAt ℝ 2 f p.2)
     (h0 : ∀ p ∈ s, f p.2 ≠ 0) {p : ℝ × ℝ} (hp : p ∈ s) (u v w : ℝ × ℝ) :
@@ -569,12 +561,6 @@ theorem curvature_christoffel_of_static (hs : IsOpen s) (hf : ∀ p ∈ s, ContD
     christoffel_of_static hgs hs hf h0 hp, hgs p hp, hgs p hp]
   have h0' := h0 p hp
   ext <;> simp <;> field_simp <;> ring
-
-@[deprecated (since := "2026-10-14")] alias christoffelOf_of_static := christoffel_of_static
-@[deprecated (since := "2026-10-14")] alias fderiv_christoffelOf_of_static :=
-  fderiv_christoffel_of_static
-@[deprecated (since := "2026-10-14")] alias curvature_christoffelOf_of_static :=
-  curvature_christoffel_of_static
 
 end
 
@@ -600,8 +586,8 @@ namespace PseudoRiemannian
 
 public section
 
-/-- On `U`, the lapse of `-f(r) dt² + dr² / f(r)` vanishes nowhere: at a zero of `f`, the form
-would vanish identically. -/
+/-- On `U`, the coefficient `f` of `-f(r) dt² + dr² / f(r)` vanishes nowhere: at a zero of `f`, the
+form would vanish identically. -/
 theorem ne_zero_of_static_opens (p : U) : f p.1.2 ≠ 0 := by
   intro h0
   have h : ((1, 0) : ℝ × ℝ) = 0 :=
@@ -625,9 +611,8 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
 
 public section
 
-/-- **The curvature of `-f(r) dt² + dr² / f(r)` on `U`** is that of constant curvature
-`K = -f'' / 2` at each point. On `{r > 0, f(r) ≠ 0}` with `f` the Schwarzschild–de Sitter lapse,
-this is the `(t, r)` base of the static patch. -/
+/-- The curvature of `-f(r) dt² + dr² / f(r)` on `U` is that of constant curvature
+`K = -f'' / 2` at each point. -/
 theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
     cov.HasConstantCurvatureAt (-(deriv (deriv f) p.1.2 / 2)) p := by
   have h0 (q : ℝ × ℝ) (hq : q ∈ U) : f q.2 ≠ 0 := ne_zero_of_static_opens hg hgs ⟨q, hq⟩
@@ -646,13 +631,13 @@ theorem curvatureTensor_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p :
       (-(deriv (deriv f) p.1.2 / 2)) • (inner ℝ v w • u - inner ℝ u w • v) :=
   hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p u v w
 
-/-- **The Ricci curvature of `-f(r) dt² + dr² / f(r)` on `U`** is `-(f'' / 2) g`. -/
+/-- The Ricci curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-(f'' / 2) g`. -/
 theorem ricci_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
     cov.ricci p = (-(deriv (deriv f) p.1.2 / 2)) • PseudoInnerProductSpace.innerSL := by
   rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).ricci_eq]
   norm_num [Module.finrank_prod]
 
-/-- **The scalar curvature of `-f(r) dt² + dr² / f(r)` on `U`** is `-f''`. -/
+/-- The scalar curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-f''`. -/
 theorem scalarCurvature_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
     cov.scalarCurvature p = -deriv (deriv f) p.1.2 := by
   rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).scalarCurvature_eq]
@@ -663,208 +648,3 @@ end
 end CovariantDerivative.IsLeviCivitaConnection
 
 end StaticOpens
-
-/-! ### Deprecated: coordinate maps of vector fields on `U` -/
-
-namespace TopologicalSpace.Opens
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (U : Opens V)
-
-@[expose] public section
-
-/-- The coordinate map of a vector field on `U`, extended by `0` off `U`. -/
-@[deprecated "read fields in the chart frame `trivializationAt V (TangentSpace 𝓘(ℝ, V)) x₀`"
-  (since := "2026-10-15")]
-noncomputable def coord (Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y) : V → V :=
-  Function.extend Subtype.val (fun y : U ↦ tangentSpaceCastModel 𝓘(ℝ, V) y (Y y)) 0
-
-end
-
-public section
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem coord_coe (Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y) (y : U) :
-    U.coord Y y = tangentSpaceCastModel 𝓘(ℝ, V) y (Y y) :=
-  Subtype.val_injective.extend_apply _ _ y
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem coord_comp_val (Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y) :
-    U.coord Y ∘ Subtype.val = fun y ↦ tangentSpaceCastModel 𝓘(ℝ, V) y (Y y) :=
-  funext (U.coord_coe Y)
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem coord_symm_eventuallyEq (f : V → V) (x : U) :
-    U.coord (fun y ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm (f y)) =ᶠ[𝓝 (x : V)] f := by
-  filter_upwards [U.isOpen.mem_nhds x.2] with y hy
-  rw [U.coord_coe _ ⟨y, hy⟩, ContinuousLinearEquiv.apply_symm_apply]
-
-@[deprecated "`FiberBundle.extend` is the frame section of `symmL_trivializationAt`"
-  (since := "2026-10-15")]
-theorem extend_eq_const (x : U) (u : TangentSpace 𝓘(ℝ, V) x) :
-    FiberBundle.extend V u =
-      fun y ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm (tangentSpaceCastModel 𝓘(ℝ, V) x u) := by
-  funext y
-  simp only [FiberBundle.extend]
-  rw [trivializationAt_snd]
-  exact U.trivializationAt_symm x y _
-
-variable {U}
-
-@[deprecated mdifferentiableAt_section (since := "2026-10-15")]
-theorem mdifferentiableAt_section_iff {Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y} {x : U} :
-    MDiffAt (T% Y) x ↔ DifferentiableAt ℝ (U.coord Y) x := by
-  rw [mdifferentiableAt_section, ← mdifferentiableAt_comp_val_iff, coord_comp_val]
-  simp only [trivializationAt_snd]
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem coord_const_eventuallyEq (a : V) (x : U) :
-    U.coord (fun y ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm a) =ᶠ[𝓝 (x : V)] fun _ ↦ a :=
-  U.coord_symm_eventuallyEq (fun _ ↦ a) x
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem differentiableAt_coord_const (a : V) (x : U) :
-    DifferentiableAt ℝ (U.coord (fun y ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm a)) x :=
-  (coord_const_eventuallyEq a x).differentiableAt_iff.mpr (differentiableAt_const a)
-
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem fderiv_coord_const (a : V) (x : U) :
-    fderiv ℝ (U.coord (fun y ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm a)) x = 0 := by
-  rw [(coord_const_eventuallyEq a x).fderiv_eq]
-  exact fderiv_const_apply a
-
-@[deprecated Bundle.Trivialization.contMDiffOn_symmL_const (since := "2026-10-15")]
-theorem mdifferentiableAt_section_const (a : V) (x : U) :
-    MDiffAt (T% (fun y : U ↦ (tangentSpaceCastModel 𝓘(ℝ, V) y).symm a)) x :=
-  mdifferentiableAt_section_iff.mpr (differentiableAt_coord_const a x)
-
-/-- **The Lie bracket on `U` in coordinates**, by naturality under the inclusion `U → V`. -/
-@[deprecated "read fields in the chart frame (`Bundle.Trivialization.flatCovariantDerivative_sub`)"
-  (since := "2026-10-15")]
-theorem tangentSpaceCastModel_mlieBracket [CompleteSpace V]
-    {X Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y} {x : U} (hX : MDiffAt (T% X) x)
-    (hY : MDiffAt (T% Y) x) :
-    tangentSpaceCastModel 𝓘(ℝ, V) x (VectorField.mlieBracket 𝓘(ℝ, V) X Y x) =
-      fderiv ℝ (U.coord Y) x (tangentSpaceCastModel 𝓘(ℝ, V) x (X x)) -
-        fderiv ℝ (U.coord X) x (tangentSpaceCastModel 𝓘(ℝ, V) x (Y x)) := by
-  let X' : ∀ z : V, TangentSpace 𝓘(ℝ, V) z := fun z ↦ (fromTangentSpace z).symm (U.coord X z)
-  let Y' : ∀ z : V, TangentSpace 𝓘(ℝ, V) z := fun z ↦ (fromTangentSpace z).symm (U.coord Y z)
-  have hpull (Z : ∀ y : U, TangentSpace 𝓘(ℝ, V) y) :
-      VectorField.mpullback 𝓘(ℝ, V) 𝓘(ℝ, V) Subtype.val
-        (fun z : V ↦ (fromTangentSpace z).symm (U.coord Z z)) = Z := by
-    funext y
-    rw [VectorField.mpullback_apply, mfderiv_val, ContinuousLinearMap.inverse_equiv]
-    simp [coord_coe]
-  have hd (Z : ∀ y : U, TangentSpace 𝓘(ℝ, V) y) (hZ : MDiffAt (T% Z) x) :
-      MDiffAt (T% (fun z : V ↦ (fromTangentSpace (𝕜 := ℝ) z).symm (U.coord Z z))) (x : V) :=
-    TangentBundle.mdifferentiableAt_section_model_space_iff.mpr
-      (by simpa using mdifferentiableAt_section_iff.mp hZ)
-  have h := VectorField.mpullback_mlieBracket (I := 𝓘(ℝ, V)) (hd X hX) (hd Y hY)
-    (contMDiff_subtype_val (n := ω) x) le_top
-  rw [hpull, hpull] at h
-  have hb : VectorField.mlieBracket 𝓘(ℝ, V) X' Y' (x : V) =
-      VectorField.lieBracket ℝ (U.coord X) (U.coord Y) x := by
-    rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin]
-    exact congrFun (VectorField.lieBracketWithin_univ (V := U.coord X) (W := U.coord Y)) _
-  rw [← h, VectorField.mpullback_apply, mfderiv_val, ContinuousLinearMap.inverse_equiv, hb]
-  simp [VectorField.lieBracket_eq, coord_coe]
-  rfl
-
-@[deprecated (since := "2026-10-14")] alias mlieBracket_eq := tangentSpaceCastModel_mlieBracket
-
-end
-
-section Metric
-
-variable {U} [∀ x : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
-  {g : V → V →L[ℝ] V →L[ℝ] ℝ}
-  (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
-
-include hg
-
-public section
-
-/-- **The derivative of a pairing in coordinates**:
-`∂_v g(A, B) = (∂_v g)(A, B) + g(D_v A, B) + g(A, D_v B)`. -/
-@[deprecated "read fields in the chart frame" (since := "2026-10-15")]
-theorem mvfderiv_inner {A B : ∀ y : U, TangentSpace 𝓘(ℝ, V) y} {x : U}
-    (hgd : DifferentiableAt ℝ g x) (hA : DifferentiableAt ℝ (U.coord A) x)
-    (hB : DifferentiableAt ℝ (U.coord B) x) (v : TangentSpace 𝓘(ℝ, V) x) :
-    mvfderiv 𝓘(ℝ, V) (fun y ↦ inner ℝ (A y) (B y)) x v =
-      fderiv ℝ g x (tangentSpaceCastModel 𝓘(ℝ, V) x v) (tangentSpaceCastModel 𝓘(ℝ, V) x (A x))
-          (tangentSpaceCastModel 𝓘(ℝ, V) x (B x)) +
-        g x (fderiv ℝ (U.coord A) x (tangentSpaceCastModel 𝓘(ℝ, V) x v))
-          (tangentSpaceCastModel 𝓘(ℝ, V) x (B x)) +
-        g x (tangentSpaceCastModel 𝓘(ℝ, V) x (A x))
-          (fderiv ℝ (U.coord B) x (tangentSpaceCastModel 𝓘(ℝ, V) x v)) := by
-  have hfun : (fun y ↦ inner ℝ (A y) (B y)) =
-      (fun z ↦ g z (U.coord A z) (U.coord B z)) ∘ (Subtype.val : U → V) := by
-    funext y
-    rw [hg y, Function.comp_apply, coord_coe, coord_coe]
-  rw [hfun, mvfderiv_comp_val,
-    ((hgd.hasFDerivAt.clm_apply hA.hasFDerivAt).clm_apply hB.hasFDerivAt).fderiv]
-  simp only [add_apply, comp_apply, flip_apply, coord_coe]
-  ring
-
-end
-
-end Metric
-
-end TopologicalSpace.Opens
-
-section Opens
-
-open TopologicalSpace.Opens
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {U : Opens V} [∀ x : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
-  {g : V → V →L[ℝ] V →L[ℝ] ℝ}
-  (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
-
-include hg
-
-namespace CovariantDerivative.IsLeviCivitaConnection
-
-public section
-
-/-- **The Levi-Civita connection on `U` in coordinates**: `∇_u Y = DY(u) + Γ(u, Y)`, with `Γ` the
-Christoffel symbols of the coordinate form `g`. -/
-@[deprecated continuousLinearMapAt_apply (since := "2026-10-15")]
-theorem coord_apply
-    [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(ℝ, V) : U → Type _)]
-    {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : U → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) {Y : ∀ y : U, TangentSpace 𝓘(ℝ, V) y} {x : U}
-    (hY : MDiffAt (T% Y) x) (u : TangentSpace 𝓘(ℝ, V) x) :
-    tangentSpaceCastModel 𝓘(ℝ, V) x (cov Y x u) =
-      fderiv ℝ (U.coord Y) x (tangentSpaceCastModel 𝓘(ℝ, V) x u) +
-        christoffel g x (tangentSpaceCastModel 𝓘(ℝ, V) x u)
-          (tangentSpaceCastModel 𝓘(ℝ, V) x (Y x)) := by
-  have hgd : DifferentiableAt ℝ g x :=
-    (((isContMDiffPseudoRiemannianBundle_iff_contDiffOn hg).mp inferInstance).differentiableOn
-      one_ne_zero).differentiableAt (U.isOpen.mem_nhds x.2)
-  have hYd := mdifferentiableAt_section_iff.mp hY
-  have hinv := isInvertible_of_inner_eq hg x
-  refine hinv.injective (ext fun w ↦ ?_)
-  -- the Koszul formula against the constant field `w`, in the direction of the constant field `u`
-  have key := hcov.apply_eq_extend 𝓘(ℝ, V) u hY (mdifferentiableAt_section_const w x)
-  rw [U.extend_eq_const x u, mvfderiv_inner hg hgd hYd (differentiableAt_coord_const _ x),
-    mvfderiv_inner hg hgd (differentiableAt_coord_const _ x) (differentiableAt_coord_const _ x),
-    mvfderiv_inner hg hgd (differentiableAt_coord_const _ x) hYd] at key
-  simp only [hg x] at key
-  rw [tangentSpaceCastModel_mlieBracket (mdifferentiableAt_section_const _ x)
-      (mdifferentiableAt_section_const _ x),
-    tangentSpaceCastModel_mlieBracket hY (mdifferentiableAt_section_const _ x),
-    tangentSpaceCastModel_mlieBracket (mdifferentiableAt_section_const _ x) hY] at key
-  simp only [fderiv_coord_const, ContinuousLinearEquiv.apply_symm_apply, zero_apply, sub_zero,
-    zero_sub, map_zero, map_neg, add_zero] at key
-  rw [map_add, add_apply, apply_christoffel hinv,
-    fderiv_comm_of_eventually_symm (eventually_symm_of_inner_eq hg x)
-      (tangentSpaceCastModel 𝓘(ℝ, V) x (Y x)) (tangentSpaceCastModel 𝓘(ℝ, V) x u) w]
-  linarith [symm_of_inner_eq hg x w (fderiv ℝ (U.coord Y) x (tangentSpaceCastModel 𝓘(ℝ, V) x u))]
-
-end
-
-end CovariantDerivative.IsLeviCivitaConnection
-
-end Opens

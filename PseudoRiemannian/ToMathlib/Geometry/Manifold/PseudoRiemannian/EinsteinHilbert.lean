@@ -16,107 +16,65 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Chri
 /-!
 # The first variation of the Einstein–Hilbert integral
 
-Gate 21d V4. Let `g` be a `C²` pseudo-Riemannian metric of any signature on a `C³` boundaryless
-manifold `M` of dimension `k + 1`, `∇` a Levi-Civita connection, `h` a symmetric `C²` field of
-bilinear forms vanishing off a compact set, `gₛ = g + s h` (metric objects
-`ContMDiffPseudoRiemannianMetric`, installed with `toPseudoInnerProductSpace`) with Levi-Civita
-connections `∇ˢ`, and `dvol` noether's volume density (`Manifold.volumeDensity`, no orientation).
-This file proves **Hilbert's first variation** of the relative action with cosmological constant
-`Λ`, `d/ds ∫_M ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) = -∫_M ⟨G + Λ g, h⟩_g dvol_g`
-at `s = 0`, `G = Ric - ½ scal g` the Einstein tensor (`einsteinTensor`), with no condition on `g`
-at infinity: the integrand vanishes off the support of `h`. The variation of the action
-`∫_M scal dvol` itself follows when `scal_g dvol_g` is integrable (always on compact `M`). These are
-the `…_of_two` statements, at the textbook regularity; the `C³` metric, the `C³` field `h` and the
-smooth manifold are kept for the corollaries without the suffix.
+Let `g` be a `C²` pseudo-Riemannian metric of any signature on a boundaryless manifold `M` of
+dimension `k + 1`, `h` a symmetric `C²` field of bilinear forms vanishing off a compact set, and
+`gₛ = g + s h` for `s` near `0`, with Levi-Civita connections `∇ˢ`. With `dvol` the volume
+density `Manifold.volumeDensity`, which needs no orientation, and `G = Ric - (scal / 2) g` the
+Einstein tensor, we prove Hilbert's first variation
+`d/ds ∫_M ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) = -∫_M ⟨G + Λ g, h⟩_g dvol_g`
+at `s = 0`. The integrand vanishes off the support of `h`, so nothing is asked of `g` at
+infinity. The variation of `∫_M scal dvol` itself follows when `scal_g dvol_g` is integrable, as
+it is on a compact manifold.
 
-* `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_family`: the chart scalar curvature of a
-  `C^(m+2)` family is `C^m` (`continuousAt_scalarCurvatureInChart_family` is `m = 0`).
+## Main statements
+
 * `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`: in a chart the
-  integrand `scal(G + s H) √|det (G + s H)|` is jointly `C¹` in `(s, z)`;
-  `ContDiffAt.exists_eventually_norm_comp_sub_le`: increments of a `C¹` family along a convergent
-  parameter are `O(|s|)`, with no differentiability of the parameter;
-  `exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`: so the weighted increments of
-  the integrand are `O(|s|) √|det G|` uniformly near `(0, z₀)`.
-* `PseudoRiemannian.chartDensity_scalarCurvature_sub_mul_volumeDensity`: the chart density of
-  `(scal - a) dvol_g` is `(scal(G) - a) √|det G|`, `G = metricInChart`.
-* `IsLeviCivitaConnection.hasDerivAt_scalarCurvature_mul_volumeDensity`: **the pointwise first
-  variation of the Einstein–Hilbert density**, `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`.
+  integrand `scal(G + s H) √|det (G + s H)|` is jointly `C¹` in `(s, z)`.
+* `PseudoRiemannian.exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`: for `C²`
+  forms its increments are `O(|s|) √|det G|`, uniformly near `(0, z₀)`.
+* `ContDiffAt.exists_eventually_norm_comp_sub_le`: increments of a `C¹` family along a
+  convergent parameter are `O(|s|)`.
 * `PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul`,
-  `PseudoRiemannian.exists_leviCivitaConnection_family_add_smul`: the metrics `g + s h` (`s` near
-  `0`) and their Levi-Civita connections exist; the family hypotheses are never vacuous.
-* `Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`: `f' dvol_{g'} - f dvol_g`
-  is integrable when `f' = f` and `g' = g` off a compact set, all continuous;
-  `IsLeviCivitaConnection.scalarCurvature_eq_of_eventuallyEq`: the scalar curvature is local in
-  the metric; `IsLeviCivitaConnection.continuous_scalarCurvature_of_two`: it is continuous, as are
-  the Ricci and Einstein tensors (`contMDiff_ricci_of_two`, `contMDiff_einsteinTensor_of_two`).
-* `IsLeviCivitaConnection.densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two`:
-  **the relative action is an integral**: `(scal_{g'} - 2Λ) dvol_{g'} - (scal_g - 2Λ) dvol_g` is
-  integrable for every `C²` metric `g'` equal to `g` off a compact set.
-* `hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two` (namespace
-  `IsLeviCivitaConnection`): **the first variation of the relative Einstein–Hilbert action**,
-  for every such family, at the
-  textbook regularity `C²` and with no integrability of the action of `g`; de Sitter space is a
-  critical point (`PseudoRiemannian.hasDerivAt_densityIntegral_sub_deSitter_four`).
-* `IsLeviCivitaConnection.hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two`:
-  **the first variation of the Einstein–Hilbert integral** when `scal_g dvol_g` is integrable, a
-  corollary (`C²`; its `C³` form has no suffix);
-  `exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity` with the family
-  constructed; `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactSpace` on a
-  closed manifold, where the action is integrable
-  (`densityIntegrable_scalarCurvature_mul_volumeDensity`).
+  `PseudoRiemannian.exists_leviCivitaConnection_family_add_smul`: the metrics `g + s h` and their
+  Levi-Civita connections exist for `s` near `0`.
 
-**Route.** The integrands `ρₛ = (scal_{gₛ} - 2Λ) dvol_{gₛ}` agree with `ρ₀` off the compact set, so
-their increments are integrable whether or not `ρ₀` is. In the chart at a point they read
-`(scal(G + s H)(z) - 2Λ) √|det (G + s H)(z)|`
-(`scalarCurvature_eq_scalarCurvatureInChart` for the installed `gₛ`), jointly `C¹` in `(s, z)`,
-whence `‖ρₛ - ρ₀‖ ≤ C |s| χ dvol_g` with `χ` a continuous bump equal to `1` on the compact set
-(compactness, and the `|det|` law to pass from the chart frame to every frame). Differentiation
-under noether's density integral (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`,
-applied to the increments) reduces to the pointwise variation, the product of
-`IsLeviCivitaConnection.hasDerivAt_scalarCurvature` and
-`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`; the two divergences integrate to zero
-(`DivergenceIntegrals.lean`, from the divergence theorem T3), and `⟨g, h⟩_g = tr_g h` collects
-the cosmological term.
+In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
 
-**Hypotheses** of the relative integral theorem.
-* `I.Boundaryless`: ROUTE (open chart targets; the divergence theorem T3). Without boundary terms
-  it is FORCED (flat half-space `[0, ∞) × ℝ²`, `h = f g`: `G = 0`, while
-  `δ (scal dvol) = -2 Δf dvol` integrates to the boundary flux of `∇f`, nonzero for suitable `f`).
-* `IsManifold I 3 M` (`…_of_two`): the class at which a `C²` metric is defined, its tangent bundle
-  being `C²`; at `IsManifold I 2 M` that bundle instance is missing. The families ask no more:
-  `exists_contMDiffPseudoRiemannianMetric_add_smul` holds at `IsManifold I 1 M` (at class `0` the
-  tangent bundle has no topology) and `exists_leviCivitaConnection_family_add_smul_of_two` at
-  `IsManifold I 3 M`, where a `C²` metric has its `C¹` Levi-Civita connection. The `C³` corollaries
-  are stated on smooth manifolds (`IsManifold I ∞ M`).
-* The metric `g` and `h` of class `C²` (`…_of_two`): the textbook regularity, below which
-  `div div h` and the curvature have no classical meaning. The chart integrand is then not jointly
-  `C¹`, but it factors through the 2-jets of `G` and `H` (`CurvatureInChart/Jet.lean`) into a
-  smooth function, whence the uniform increments
-  (`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). The `C³` statements keep
-  their names as corollaries.
-* `h` vanishing off a compact `K`: FORCED (flat `ℝ³`, `Λ = 0`, `h = f g` with `f = 1/|x|` off a
-  ball: `G = 0`, while the relative action is `∫ scal_{gₛ} dvol_{gₛ}` and
-  `d/ds ∫ scal dvol = -2 ∫ Δf dvol = 8π`, the flux at infinity).
-* `gₛ`, `∇ˢ`: the definition of the family (metric objects equal to `g + s h` and Levi-Civita
-  connections of them, `C¹` to name their scalar curvature); never vacuous
-  (`exists_leviCivitaConnection_family_add_smul`). The symmetry of `h` follows from the family.
-* `finrank ℝ E = k + 1`: definition (densities are read on top-degree frames).
-* No integrability of `(scal_g - 2Λ) dvol_g` is asked. For the action itself
-  (`…_scalarCurvature_mul_volumeDensity_of_two`) it is FORCED (hyperbolic `3`-space, `scal = -6`,
-  `G = g`: every `∫ scal dvol` is the junk `0`, while `-∫ ⟨G, f g⟩ dvol = -3 ∫ f dvol ≠ 0` for a
-  bump `f ≥ 0`); a theorem on compact `M`.
+* `hasDerivAt_scalarCurvature_mul_volumeDensity`: the pointwise first variation of the
+  Einstein–Hilbert density, `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`.
+* `continuous_scalarCurvature_of_two`, `contMDiff_ricci_of_two`,
+  `contMDiff_einsteinTensor_of_two`: the curvatures of a `C²` metric are continuous.
+* `densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two`:
+  `(scal_{g'} - 2Λ) dvol_{g'} - (scal_g - 2Λ) dvol_g` is integrable for every `C²` metric `g'`
+  equal to `g` off a compact set.
+* `hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two`: the first
+  variation of the relative integral.
+* `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two`,
+  `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactSpace`: the first
+  variation of `∫_M scal dvol`, when `scal_g dvol_g` is integrable and on a compact manifold.
 
-**Hypotheses** of the integrability of the relative action: `K` compact and `g' = g` off `K` are
-FORCED (flat `ℝ`, `g' = 4 g`, `Λ = 1`: the density is `-2 dvol_g`, not integrable); the
-Levi-Civita connections and the `C²` metric `g'` name the scalar curvatures, continuous at that
-regularity (`continuous_scalarCurvature_of_two`).
+## Implementation notes
+
+In the chart at a point the integrand is a smooth function of the `2`-jets of `G` and `H`, which
+gives uniform `O(|s|)` increments and lets the derivative pass under the density integral
+(`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`); the divergence terms of the
+pointwise variation integrate to zero because the model has no boundary
+(`ModelWithCorners.Boundaryless`). The statements at regularity `C²` take a `C²` metric and `h`
+on a `C³` manifold, whose tangent bundle is `C²`; the others are their `C³` cases on a smooth
+manifold. Besse treats a smooth Riemannian metric on a compact manifold; here the metric
+is `C²` of any signature, `M` need be neither compact nor oriented, and the relative integral asks
+no integrability of `scal_g dvol_g`.
 
 ## References
 
 * D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
-* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Arthur L. Besse, *Einstein Manifolds*, Springer (1987), §4.C.
-* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10–11.
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, §§10–11.
+
+## Tags
+
+Einstein–Hilbert action, first variation, scalar curvature, volume density
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -133,7 +91,7 @@ section Chart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
-/-- **The scalar curvature of a family is `C^m`**: for `G` jointly `C^(m+2)` at `p₀` and
+/-- The scalar curvature of a family is `C^m`: for `G` jointly `C^(m+2)` at `p₀` and
 invertible there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is `C^m` at `p₀`
 (`continuousAt_scalarCurvatureInChart_family` is `m = 0`). -/
 theorem contDiffAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
@@ -187,7 +145,7 @@ theorem contDiffAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E �
   exact traceCLM'.contDiff.contDiffAt.comp p₀ (hI.clm_comp hRic)
 
 omit [FiniteDimensional ℝ E] in
-/-- **Linear families are jointly regular**: `(s, z) ↦ G z + s • H z` is `C^n` at `(s₁, z₁)` where
+/-- Linear families are jointly regular: `(s, z) ↦ G z + s • H z` is `C^n` at `(s₁, z₁)` where
 `G` and `H` are `C^n` at `z₁`. -/
 theorem contDiffAt_add_smul_family {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {G Hf : E → F} {n : ℕ∞ω} {s₁ : ℝ} {z₁ : E} (hG : ContDiffAt ℝ n G z₁)
@@ -195,7 +153,7 @@ theorem contDiffAt_add_smul_family {F : Type*} [NormedAddCommGroup F] [NormedSpa
     ContDiffAt ℝ n (fun p : ℝ × E ↦ G p.2 + p.1 • Hf p.2) (s₁, z₁) :=
   (hG.comp (s₁, z₁) contDiffAt_snd).add (contDiffAt_fst.smul (hH.comp (s₁, z₁) contDiffAt_snd))
 
-/-- **The Einstein–Hilbert integrand of a linear family in a chart is `C¹`**: for fields of
+/-- The Einstein–Hilbert integrand of a linear family in a chart is `C¹`: for fields of
 forms `G`, `H` of class `C³` on an open set `U` and `G z₁ + s₁ H z₁` invertible,
 `(s, z) ↦ scal(G + s H)(z) · √|det (G + s H)(z)|` (Gram determinant on any basis `e`) is `C¹`
 at `(s₁, z₁)`. -/
@@ -221,7 +179,7 @@ theorem contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul
   simp only [Real.norm_eq_abs] at h2
   exact h1.mul h2
 
-/-- **Increments of a `C¹` family along a convergent parameter are `O(|s|)`**: for `Ψ` jointly
+/-- Increments of a `C¹` family along a convergent parameter are `O(|s|)`: for `Ψ` jointly
 `C¹` at `(0, q₀)` and `u` tending to `q₀` along `l`, `‖Ψ (s, u z) - Ψ (0, u z)‖ ≤ C |s|` for `s`
 near `0` and `z` eventually along `l`. Nothing is asked of `u` beyond the limit. -/
 theorem _root_.ContDiffAt.exists_eventually_norm_comp_sub_le {X Z : Type*} [NormedAddCommGroup X]
@@ -243,7 +201,7 @@ theorem _root_.ContDiffAt.exists_eventually_norm_comp_sub_le {X Z : Type*} [Norm
   exact hLd
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ E] in
-/-- **Weighted increments of an integrand that factors through a `C¹` map are `O(|s|)`**: if
+/-- Weighted increments of an integrand that factors through a `C¹` map are `O(|s|)`: if
 `F(s, z) = F̃(s, J z)` near `(0, z₀)` with `F̃` jointly `C¹` at `(0, J z₀)` and `J` continuous at
 `z₀`, then for weights `Φ`, `Ψ` and a density `D > 0` continuous at `z₀`, the increment
 `(Φ + s Ψ)(z) F(s, z) - Φ(z) F(0, z)` is bounded by `C |s| D(z)` near `(0, z₀)`: the increments of
@@ -306,7 +264,7 @@ theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Typ
         mul_le_mul_of_nonneg_left h1 ((abs_nonneg _).trans key)
     _ = 2 * (a * L + c * f) / D z₀ * |p.1| * D p.2 := by ring
 
-/-- **Weighted increments through a smooth family of jets**: if near `(0, z₀)` the scalar
+/-- Weighted increments through a smooth family of jets: if near `(0, z₀)` the scalar
 curvature of `G + s H` at `z` is that of the member `𝒢((s, J z, z), ·)` of a `C³` family, at `z`,
 with `J` continuous at `z₀` and `𝒢((s, J z, z), z) = G z + s H z`, then the weighted increments
 of the Einstein–Hilbert integrand `(Φ + s Ψ)(z) (scal(G + s H)(z) - c) √|det (G + s H)(z)|` are
@@ -378,8 +336,8 @@ theorem exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le_of_famil
     (hJ.prodMk continuousAt_id) hFF hΦ hΨ hdet
     (Real.sqrt_pos.2 (abs_pos.2 ((ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv)))
 
-/-- **The weighted increments of the Einstein–Hilbert integrand of a `C²` linear family are
-`O(|s|)`** (the textbook regularity): for fields of forms `G`, `H` of class `C²` on an open `U`,
+/-- The weighted increments of the Einstein–Hilbert integrand of a `C²` linear family are
+`O(|s|)` (the textbook regularity): for fields of forms `G`, `H` of class `C²` on an open `U`,
 `G z₀` invertible, a constant `c` and weights `Φ`, `Ψ` continuous at `z₀`, the increment of
 `(Φ + s Ψ)(z) (scal(G + s H)(z) - c) √|det (G + s H)(z)|` is `O(|s|) √|det G(z)|` uniformly
 near `(0, z₀)`. The integrand is not jointly `C¹`, but it factors through the `2`-jets: by
@@ -459,7 +417,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
-/-- **The Einstein–Hilbert density in a chart**: for a Levi-Civita connection and a constant `a`,
+/-- The Einstein–Hilbert density in a chart: for a Levi-Civita connection and a constant `a`,
 on the target of the chart at `x₀` the chart density of `(scal - a) dvol_g` is
 `(scal(G)(z) - a) · √|det G(z)|`, with `G = metricInChart I x₀` and the Gram determinant on the
 model basis (`scalarCurvature_eq_scalarCurvatureInChart`, `chartDensity_volumeDensity_innerSL`). -/
@@ -506,9 +464,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The first variation of the Einstein–Hilbert density** (Wald, *General Relativity*,
-Appendix E.1), at a point and on any basis `b` of the tangent space: along Levi-Civita connections
-`∇ˢ` of `g + s h` near `x`, `d/ds (scalˢ · √|det (g + s h)(bᵢ, bⱼ)|)` at `s = 0` is
+/-- The first variation of the Einstein–Hilbert density (Wald, *General Relativity*), at a
+point and on any basis `b` of the tangent space: along Levi-Civita connections `∇ˢ` of `g + s h`
+near `x`, `d/ds (scalˢ · √|det (g + s h)(bᵢ, bⱼ)|)` at `s = 0` is
 `(-⟨G, h⟩_g + div div h - Δ (tr_g h)) · √|det g(bᵢ, bⱼ)|`, with `G = Ric - ½ scal g` the Einstein
 tensor, in every signature. The product of the first variations of the scalar curvature
 (`hasDerivAt_scalarCurvature`) and of the volume
@@ -580,7 +538,7 @@ theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsLeviCivitaCon
   rw [hA0, hvol0, hvol1, hG]
   ring
 
-/-- **The first variation of the Einstein–Hilbert density with a cosmological constant** `Λ`, at a
+/-- The first variation of the Einstein–Hilbert density with a cosmological constant `Λ`, at a
 point and on any basis `b`: along Levi-Civita connections `∇ˢ` of `g + s h` near `x`,
 `d/ds ((scalˢ - 2Λ) · √|det (g + s h)(bᵢ, bⱼ)|)` at `s = 0` is
 `(-⟨G, h⟩_g + div div h - Δ (tr_g h) - Λ tr_g h) · √|det g(bᵢ, bⱼ)|`
@@ -631,7 +589,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] {m : ℕ∞ω}
 
-/-- **The scalar curvature of an installed metric** is `tr (g⁻¹ ∘ Ric)` with `g⁻¹` the inverse
+/-- The scalar curvature of an installed metric is `tr (g⁻¹ ∘ Ric)` with `g⁻¹` the inverse
 of the metric's form, `ContinuousLinearMap.inverse` (`PseudoInnerProductSpace.inverse_flatEquiv`):
 the form in which the first variations read `scal_{g + s h}`. -/
 theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.scalarCurvature_eq_trace_inverse_comp_ricci
@@ -649,7 +607,7 @@ theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.scalarCurvature_eq_trace_i
   rfl
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- **A Levi-Civita connection of an installed `C³` metric** is torsion-free and makes the
+/-- A Levi-Civita connection of an installed `C³` metric is torsion-free and makes the
 metric's form parallel, read with no ambient pseudo-inner product: the hypothesis of the first
 variations along `g + s h` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`). -/
 theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.torsion_eq_zero_and_homBundle_metric_eq_zero
@@ -661,7 +619,7 @@ theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.torsion_eq_zero_and_homBun
   exact ⟨congrFun hc.torsion y, hc.isMetricCompatible.homBundle_innerSL y⟩
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- **An installed `C³` metric has a `C¹` Levi-Civita connection** (`leviCivitaConnection`, of
+/-- An installed `C³` metric has a `C¹` Levi-Civita connection (`leviCivitaConnection`, of
 class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
 pseudo-inner product. -/
 theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection
@@ -677,7 +635,7 @@ theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnectio
     isLeviCivitaConnection_leviCivitaConnection I⟩
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- **An installed `C²` metric has a `C¹` Levi-Civita connection** (`leviCivitaConnection`, of
+/-- An installed `C²` metric has a `C¹` Levi-Civita connection (`leviCivitaConnection`, of
 class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
 pseudo-inner product. -/
 theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two
@@ -714,7 +672,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 omit [FiniteDimensional ℝ E] [I.Boundaryless]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] in
-/-- **Nondegeneracy is read in a chart**: a field of forms whose reading in the chart at `x₀` is
+/-- Nondegeneracy is read in a chart: a field of forms whose reading in the chart at `x₀` is
 invertible at `φ x` is nondegenerate at `x`. -/
 theorem _root_.PseudoRiemannian.nondegenerate_of_isInvertible_formInChart {x₀ x : M}
     (hx : x ∈ (chartAt H x₀).source)
@@ -733,7 +691,7 @@ theorem _root_.PseudoRiemannian.nondegenerate_of_isInvertible_formInChart {x₀ 
     exact L.injective (ha.trans (map_zero L).symm)
   rw [← T.symmL_continuousLinearMapAt (R := ℝ) hxT v, ha0, map_zero]
 
-/-- **The metrics `g + s h` exist** for `s` near `0`, as `C^n` metrics of the tangent bundle, for a
+/-- The metrics `g + s h` exist for `s` near `0`, as `C^n` metrics of the tangent bundle, for a
 `C^n` metric and a `C^n` symmetric field `h` vanishing off a compact set: `g + s h` is
 nondegenerate for `s` near `0` uniformly in the point, since in charts its Gram determinant is
 continuous in `(s, z)` and nonzero at `s = 0` (tube lemma over the compact set; off it
@@ -856,7 +814,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
-/-- **The scalar curvature of a `C²` metric is continuous**: in the chart at `x₀` it is the chart
+/-- The scalar curvature of a `C²` metric is continuous: in the chart at `x₀` it is the chart
 scalar curvature of the `C²` form `metricInChart I x₀`
 (`scalarCurvature_eq_scalarCurvatureInChart`), continuous by
 `continuousAt_scalarCurvatureInChart_family`. -/
@@ -880,7 +838,7 @@ theorem continuous_scalarCurvature_of_two (hcov : cov.IsLeviCivitaConnection) :
   exact (hsc.comp (continuousAt_extChartAt x₀)).congr hev
 
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
-/-- **The Ricci tensor of a `C²` metric is continuous**: in the chart at `x₀` it is the chart Ricci
+/-- The Ricci tensor of a `C²` metric is continuous: in the chart at `x₀` it is the chart Ricci
 tensor of the `C²` form `metricInChart I x₀` (`ricci_symmL_eq_ricciInChart`), continuous by
 `contDiffAt_ricciInChart_family` at `m = 0`. -/
 theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
@@ -905,7 +863,7 @@ theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
       (extChartAt I x₀).left_inv (by simpa using hx)]
 
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
-/-- **The Einstein tensor of a `C²` metric is continuous**: Ricci and the scalar curvature are
+/-- The Einstein tensor of a `C²` metric is continuous: Ricci and the scalar curvature are
 (`contMDiff_ricci_of_two`, `continuous_scalarCurvature_of_two`). -/
 theorem contMDiff_einsteinTensor_of_two (hcov : cov.IsLeviCivitaConnection) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.einsteinTensor) :=
@@ -915,7 +873,7 @@ theorem contMDiff_einsteinTensor_of_two (hcov : cov.IsLeviCivitaConnection) :
 
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
-/-- **The scalar curvature is local in the metric**: a Levi-Civita connection of a `C¹` metric
+/-- The scalar curvature is local in the metric: a Levi-Civita connection of a `C¹` metric
 `g'` has the scalar curvature of `∇` at every point near which `g'` is the metric of `∇`; both are
 the chart scalar curvature of the same form (`scalarCurvature_eq_scalarCurvatureInChart`). -/
 theorem scalarCurvature_eq_of_eventuallyEq
@@ -937,7 +895,7 @@ theorem scalarCurvature_eq_of_eventuallyEq
 
 omit [I.Boundaryless] [IsManifold I 3 M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
-/-- **Compactly supported changes of a density against volume densities are integrable**: for
+/-- Compactly supported changes of a density against volume densities are integrable: for
 `f`, `f'` continuous at the points of a compact `K` and fields of forms `g`, `g'` continuous
 there, with `f' = f` and `g' = g` off `K`, the density `f' dvol_{g'} - f dvol_g` is integrable,
 whether or not `f dvol_g` is. -/
@@ -958,8 +916,8 @@ theorem _root_.Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensit
       (hg' x hx)).sub (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I (hf x hx)
         (hg x hx))
 
-/-- **The relative Einstein–Hilbert action of a compactly supported change of metric is an
-integral**: for a `C²` metric `g'` equal to `g` off a compact set, a Levi-Civita connection `∇'`
+/-- The relative Einstein–Hilbert action of a compactly supported change of metric is an
+integral: for a `C²` metric `g'` equal to `g` off a compact set, a Levi-Civita connection `∇'`
 of `g'` and a constant `Λ`, the density `(scal_{g'} - 2Λ) dvol_{g'} - (scal_g - 2Λ) dvol_g` is
 integrable, with no condition on `g` at infinity: it vanishes off the compact set
 (`scalarCurvature_eq_of_eventuallyEq`) and is continuous
@@ -986,10 +944,10 @@ theorem densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two
     (fun x _ ↦ (g'.contMDiff x).of_le zero_le_two)
     fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
 
-/-- **The first variation of the relative Einstein–Hilbert action** (Hilbert; Wald, *General
-Relativity*, Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature, with no
-orientation of `M` and no integrability of the action of `g`: for a `C²` metric `g` on a smooth
-boundaryless manifold, a constant `Λ`, a symmetric `C²` field of forms `h` vanishing off a compact
+/-- The first variation of the relative Einstein–Hilbert action (Hilbert; Wald, *General
+Relativity*; Besse, *Einstein Manifolds*, 4.C), in every signature, with no orientation of `M`
+and no integrability of the action of `g`: for a `C²` metric `g` on a `C³` boundaryless
+manifold, a constant `Λ`, a symmetric `C²` field of forms `h` vanishing off a compact
 set, and metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections `∇ˢ`,
 `d/ds ∫_M ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) = -∫_M ⟨G + Λ g, h⟩_g dvol_g` at
 `s = 0`, `G = Ric - ½ scal g` the Einstein tensor (`einsteinTensor`). The integrand vanishes off
@@ -1286,9 +1244,9 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   refine hD.congr_deriv ?_
   linarith [h2.2]
 
-/-- **The first variation of the Einstein–Hilbert integral** (Hilbert; Wald, *General Relativity*,
-Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of
-`M`: for a `C²` metric `g` on a boundaryless `C³` manifold, a symmetric `C²` field of forms `h`
+/-- The first variation of the Einstein–Hilbert integral (Hilbert; Wald, *General Relativity*;
+Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of `M`: for a `C²`
+metric `g` on a boundaryless `C³` manifold, a symmetric `C²` field of forms `h`
 vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
 `∇ˢ`, and `∫_M scal_g dvol_g` integrable,
 `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein
@@ -1361,7 +1319,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The `C²` metrics `g + s h` and their `C¹` Levi-Civita connections exist** for `s` near `0`,
+/-- The `C²` metrics `g + s h` and their `C¹` Levi-Civita connections exist for `s` near `0`,
 for a `C²` symmetric field `h` vanishing off a compact set
 (`exists_contMDiffPseudoRiemannianMetric_add_smul`,
 `ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two`): the family hypotheses of
@@ -1401,9 +1359,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The first variation of the Einstein–Hilbert integral** (Hilbert; Wald, *General Relativity*,
-Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of
-`M`: for a `C³` metric `g` on a smooth boundaryless manifold, a symmetric `C³` field of forms `h`
+/-- The first variation of the Einstein–Hilbert integral (Hilbert; Wald, *General Relativity*;
+Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of `M`: for a `C³`
+metric `g` on a smooth boundaryless manifold, a symmetric `C³` field of forms `h`
 vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
 `∇ˢ`, and `∫_M scal_g dvol_g` integrable,
 `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein
@@ -1445,7 +1403,7 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
   exact h
 
 omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
-/-- **The metrics `g + s h` and their Levi-Civita connections exist** for `s` near `0`, for a `C³`
+/-- The metrics `g + s h` and their Levi-Civita connections exist for `s` near `0`, for a `C³`
 symmetric field `h` vanishing off a compact set (`exists_contMDiffPseudoRiemannianMetric_add_smul`,
 `ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection`): the family hypotheses of
 `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity` are never vacuous. -/
@@ -1464,7 +1422,7 @@ theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul
   choose covs hc hLC using fun s ↦ (gs s).exists_leviCivitaConnection
   exact ⟨gs, covs, hc, hgs, hLC⟩
 
-/-- **The first variation of the Einstein–Hilbert integral, with its family constructed**: for a
+/-- The first variation of the Einstein–Hilbert integral, with its family constructed: for a
 `C³` metric with integrable Einstein–Hilbert density and a symmetric `C³` field `h` vanishing off
 a compact set, the metrics `gₛ = g + s h` (`s` near `0`) and Levi-Civita connections `∇ˢ` of them
 exist, and along them `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`
@@ -1496,7 +1454,7 @@ theorem exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
     hh hK hhK gs hgs covs (Eventually.of_forall hLC) hint⟩
 
 omit [I.Boundaryless] in
-/-- **On a compact manifold the Einstein–Hilbert density is integrable**: the scalar curvature of
+/-- On a compact manifold the Einstein–Hilbert density is integrable: the scalar curvature of
 the Levi-Civita connection of a `C³` metric is continuous (the trace of the `C¹` Ricci tensor of a
 `C²` connection, `contMDiff_ricci`). -/
 theorem densityIntegrable_scalarCurvature_mul_volumeDensity [CompactSpace M]
@@ -1515,7 +1473,7 @@ theorem densityIntegrable_scalarCurvature_mul_volumeDensity [CompactSpace M]
     (fun x hx ↦ absurd (mem_univ x) hx) (fun x _ ↦ (hS x).continuousAt)
     fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
 
-/-- **The first variation of the Einstein–Hilbert action of a closed manifold** (Hilbert; Besse,
+/-- The first variation of the Einstein–Hilbert action of a closed manifold (Hilbert; Besse,
 *Einstein Manifolds*, 4.C), in every signature and with no orientation: for a `C³` metric on a
 compact boundaryless manifold, a symmetric `C³` field of forms `h`, metrics `gₛ = g + s h` for `s`
 near `0` with Levi-Civita connections `∇ˢ`,

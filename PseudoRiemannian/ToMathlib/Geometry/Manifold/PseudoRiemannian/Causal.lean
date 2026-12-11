@@ -13,37 +13,28 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lore
 
 The relations take a vector field `T` as data: a tangent vector `v` at `x` is future-directed
 causal when it is causal with `⟪v, T x⟫ < 0` (`PseudoInnerProductSpace.IsFutureCausal`), the
-causal cone of `T x` (O'Neill, §5). Nothing in these definitions makes `T` timelike: for `T = 0`,
-`≪` is empty and `≤` is equality on every manifold (`not_chronoRel_zero`, `causalRel_zero_iff`).
-A **time orientation** of a Lorentzian manifold (`TimeOrientation`) is a continuous timelike field
-`τ`, O'Neill's time orientation determined by `τ` (Lemma 5.32). Its relations
-(`TimeOrientation.CausalRel`, `TimeOrientation.ChronoRel`) are those of `T = τ`, and they depend
-only on the timecones of `τ`: every timelike field in the same cones gives the same relations
-(`TimeOrientation.causalRel_iff_of_isFutureTimelike`). In index `≥ 2` a timelike field in the
-timecones of another can have other causal curves, so time orientations are defined for
-`IsLorentzian` only.
+causal cone of `T x` (O'Neill, chapter 5, p. 146). A future-directed causal curve on `[a, b]` is
+a `C¹` curve `γ : ℝ → M`, `a < b`, with future-directed causal velocity on `[a, b]`; timelike
+curves likewise. The causal relation `p ≤ q` (`PseudoRiemannian.CausalRel`) holds if `q = p` or a
+finite chain of future causal segments runs from `p` to `q`, and the chronological relation
+`p ≪ q` (`PseudoRiemannian.ChronoRel`) if a finite chain of future timelike segments does; both
+are transitive by construction. The causal and chronological futures and pasts `J^±(p)`, `I^±(p)`
+are their sections.
 
-A **future-directed causal curve** on `[a, b]` is a `C¹` curve `γ : ℝ → M`, `a < b`, with
-future-directed causal velocity on `[a, b]`; timelike curves likewise. The causal relations of
-O'Neill, §14, are the chains of such segments: `p ≤ q` (`CausalRel`) if `q = p` or a finite chain
-of future causal segments runs from `p` to `q`, and `p ≪ q` (`ChronoRel`) for chains of future
-timelike segments. A chain is a piecewise `C¹` curve, O'Neill's class of causal curves; since every
-segment is future-directed relative to the same `T`, his condition that the velocity not switch
-cones at a break holds automatically. `C¹` is the regularity in which the Lorentzian length is
-computed (`PseudoRiemannian.lorentzianLength`), and chains make both relations transitive by
-construction. The causal and chronological futures and pasts `J^±(p)`, `I^±(p)` are their sections.
-The segments are `C¹` on all of `ℝ`, where O'Neill's causal curves are piecewise smooth; the two
-classes give the same relations for `C^{1,1}` metrics without boundary, which is not proved here,
-and on a manifold with boundary `C¹` on all of `ℝ` is the stricter condition.
+These are O'Neill's relations (chapter 14, p. 402), with chains of `C¹` segments in place of
+piecewise smooth curves, only when `T` is timelike: nothing in the definitions asks it, and for
+`T = 0` the relation `≪` is empty and `≤` is equality on every manifold (`not_chronoRel_zero`,
+`causalRel_zero_iff`). A time orientation of a Lorentzian manifold
+(`PseudoRiemannian.TimeOrientation`) is a continuous timelike vector field `τ`; its relations
+`TimeOrientation.CausalRel` and `TimeOrientation.ChronoRel` are those of `T = τ`, and they depend
+only on the timecones of `τ` (`TimeOrientation.causalRel_iff_of_isFutureTimelike`).
 
 Along future causal curves, a function whose differential is non-negative (positive) on future
 causal vectors is non-decreasing (increasing): a time function bounds `J⁺`. For an isometric
-immersion `ι` into a Lorentz vector space `W` with `⟪dι v, t⟫ = ⟪v, T x⟫`, the ambient vector
-`ι q - ι p` of `q ∈ J⁺(p)` is future causal (or zero): the causal future lies in the ambient future
-cone. By the self-duality of the future cone, it suffices that `⟪ι ∘ γ, w⟫` decreases along the
-curve for every future causal `w`. With `ι = id`, and straight segments for the converse, the causal
-future of a point of a Lorentz vector space is the point together with its future causal cone, and
-its chronological future is its open future timecone.
+immersion `ι` into a Lorentz vector space `W` with `⟪dι v, t⟫ = ⟪v, T x⟫`, `q ∈ J⁺(p)` implies
+that `ι q - ι p` is future causal or zero. With `ι = id`, and straight segments for the converse,
+the causal future of a point of a Lorentz vector space is the point together with its future
+causal cone, and its chronological future is its open future timecone (O'Neill, p. 402).
 
 ## Main definitions
 
@@ -58,40 +49,52 @@ its chronological future is its open future timecone.
 ## Main statements
 
 * `CausalRel.trans`, `ChronoRel.trans`, `ChronoRel.causalRel`,
-  `chronologicalFuture_subset_causalFuture`: the relations (O'Neill, §14).
+  `chronologicalFuture_subset_causalFuture`: the relations are transitive, and `≪` implies `≤`.
 * `not_chronoRel_zero`, `causalRel_zero_iff`: for the zero field `≪` is empty and `≤` is
   equality.
 * `causalRel_congr`, `chronoRel_congr`: on a Lorentzian manifold, two timelike fields in the same
   timecones give the same relations (for `≪` the first may be causal);
-  `TimeOrientation.causalRel_iff_of_isFutureTimelike`, `TimeOrientation.causalRel_congr`: **the
-  relations of a time orientation depend only on its cones**.
+  `TimeOrientation.causalRel_iff_of_isFutureTimelike`, `TimeOrientation.causalRel_congr`: the
+  relations of a time orientation depend only on its cones.
 * `CausalRel.le_of_mvfderiv_nonneg`, `CausalRel.eq_or_lt_of_mvfderiv_pos`: time functions.
 * `IsFutureCausalCurve.lorentzianLength_eq_integral_sqrt_abs`,
   `IsFutureTimelikeCurve.lorentzianLength_pos`: the Lorentzian length of causal curves.
-* `CausalRel.eq_or_isFutureCausal_sub`: **the causal future lies in the ambient future cone** of an
+* `CausalRel.eq_or_isFutureCausal_sub`: the causal future lies in the ambient future cone of an
   isometric immersion into a Lorentz vector space; `isFutureCausalCurve_of_hasDerivAt`: curves with
   future causal ambient derivative are future causal.
-* `causalRel_vectorSpace_iff`, `chronoRel_vectorSpace_iff`: **causality of a Lorentz vector
-  space** (O'Neill, §14); `ChronoRel.isFutureTimelike_sub`: the chronological future lies in the
+* `causalRel_vectorSpace_iff`, `chronoRel_vectorSpace_iff`: causality of a Lorentz vector
+  space (O'Neill, p. 402); `ChronoRel.isFutureTimelike_sub`: the chronological future lies in the
   ambient open future timecone.
 * `CausalRel.map`, `ChronoRel.map`, `CausalRel.of_map`, `ChronoRel.of_map`: causal maps preserve
   and reflect the relations; `isFutureCausal_mfderiv_iff`, `causalRel_iff_of_isometry`,
-  `image_causalFuture_of_isometry`: **the causal relations and `J^±`, `I^±` are invariant under
-  time-orientation-preserving isometries**.
+  `image_causalFuture_of_isometry`: the causal relations and `J^±`, `I^±` are invariant under
+  time-orientation-preserving isometries.
 
-## Owed
+## Implementation notes
 
-* A negative instance of `IsTimeOrientable`: a Lorentzian Möbius band, whose time and space
-  directions are exchanged around the core (`exists_isTimelike` is not one).
-* For a time orientation, `TimeOrientation.CausalRel` and `ChronoRel` reflexivity and transitivity
-  and the sets `J^±`, `I^±`, as the host relations have them.
-* `JT.isFutureTimelikeCurve_of_hasDerivAt` (`JT/CausalOrder.lean`) in host form here, beside
-  `isFutureCausalCurve_of_hasDerivAt`.
+A chain of `C¹` segments is a piecewise `C¹` curve whose pieces are all future-directed for the
+same `T`, so O'Neill's condition that the velocity not switch cones at a break (O'Neill, chapter 5,
+before Lemma 5.33) holds automatically. `C¹` is the regularity in which the Lorentzian length is
+computed (`PseudoRiemannian.lorentzianLength`). O'Neill's time orientations are smooth
+(Lemma 5.32 characterizes them by a smooth timelike field); here `τ` is only continuous, which is
+what makes the cones vary continuously. Time orientations are defined for `IsLorentzian` only: in
+index `≥ 2` a timelike field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`).
+
+## TODO
+
+* The relations of O'Neill's piecewise smooth causal and timelike curves, and their equality with
+  `CausalRel` and `ChronoRel` for a timelike `T`.
+* Reflexivity, transitivity and the sets `J^±`, `I^±` for `TimeOrientation.CausalRel` and
+  `TimeOrientation.ChronoRel`.
+* A continuous time orientation has a smooth one with the same timecones, so that
+  `IsTimeOrientable` agrees with O'Neill's time-orientability.
+* A Lorentzian manifold that is not time-orientable, such as a Lorentzian Möbius band.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), §5 (Lemma 5.32), §10 (Definition before Lemma 10.33) and §14.
+  Press (1983), chapter 5 (Lemma 5.32 and the causal curves before Lemma 5.33) and chapter 14.
 -/
 
 open Set Function PseudoInnerProductSpace
@@ -108,7 +111,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 public section
 
-/-- **The chain rule along a curve**: `(f ∘ γ)'(s) = df (γ'(s))` for a vector-valued `f`. -/
+/-- The chain rule along a curve: `(f ∘ γ)'(s) = df (γ'(s))` for a vector-valued `f`. -/
 theorem hasDerivAt_comp_velocity {f : M → F} {γ : ℝ → M} {s : ℝ}
     (hf : MDifferentiableAt I 𝓘(ℝ, F) f (γ s)) (hγ : MDifferentiableAt 𝓘(ℝ) I γ s) :
     HasDerivAt (f ∘ γ) (mvfderiv I f (γ s) (velocity I γ s).2) s := by
@@ -132,38 +135,42 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- **A future-directed causal curve** on `[a, b]` relative to the vector field `T`: a `C¹` curve
+/-- A _future-directed causal curve_ on `[a, b]` relative to the vector field `T`: a `C¹` curve
 `γ : ℝ → M` with `a < b` whose velocity on `[a, b]` is causal with `⟪γ', T⟫ < 0`. -/
 def IsFutureCausalCurve (T : Π x : M, TangentSpace I x) (γ : ℝ → M) (a b : ℝ) : Prop :=
   a < b ∧ ContMDiff 𝓘(ℝ) I 1 γ ∧
     ∀ s ∈ Icc a b, IsFutureCausal (T (γ s)) (velocity I γ s).2
 
-/-- **A future-directed timelike curve** on `[a, b]` relative to `T`: a `C¹` curve with `a < b`
+/-- A _future-directed timelike curve_ on `[a, b]` relative to `T`: a `C¹` curve with `a < b`
 whose velocity on `[a, b]` is timelike with `⟪γ', T⟫ < 0`. -/
 def IsFutureTimelikeCurve (T : Π x : M, TangentSpace I x) (γ : ℝ → M) (a b : ℝ) : Prop :=
   a < b ∧ ContMDiff 𝓘(ℝ) I 1 γ ∧
     ∀ s ∈ Icc a b, IsFutureTimelike (T (γ s)) (velocity I γ s).2
 
-/-- **The causal relation** `p ≤ q` (O'Neill, §14): `q = p`, or a finite chain of future-directed
-causal segments, a piecewise `C¹` future-directed causal curve, runs from `p` to `q`. -/
+/-- The _causal relation_ `p ≤ q` relative to `T`: `q = p`, or a finite chain of future-directed
+causal segments runs from `p` to `q`. For a timelike `T` this is O'Neill's relation (p. 402) with
+chains of `C¹` segments in place of piecewise smooth curves; for other `T` it is a junk value, for
+instance equality when `T = 0` (`causalRel_zero_iff`). -/
 def CausalRel (T : Π x : M, TangentSpace I x) (p q : M) : Prop :=
   Relation.ReflTransGen (fun x y ↦ ∃ γ a b, IsFutureCausalCurve I T γ a b ∧ γ a = x ∧ γ b = y) p q
 
-/-- **The chronological relation** `p ≪ q` (O'Neill, §14): a finite chain of future-directed
-timelike segments runs from `p` to `q`. -/
+/-- The _chronological relation_ `p ≪ q` relative to `T`: a finite chain of future-directed
+timelike segments runs from `p` to `q`. For a timelike `T` this is O'Neill's relation (p. 402)
+with chains of `C¹` segments in place of piecewise smooth curves; for other `T` it is a junk
+value, for instance empty when `T = 0` (`not_chronoRel_zero`). -/
 def ChronoRel (T : Π x : M, TangentSpace I x) (p q : M) : Prop :=
   Relation.TransGen (fun x y ↦ ∃ γ a b, IsFutureTimelikeCurve I T γ a b ∧ γ a = x ∧ γ b = y) p q
 
-/-- **The causal future** `J⁺(p) = {q | p ≤ q}`. -/
+/-- The causal future `J⁺(p) = {q | p ≤ q}`. -/
 def causalFuture (T : Π x : M, TangentSpace I x) (p : M) : Set M := {q | CausalRel I T p q}
 
-/-- **The causal past** `J⁻(p) = {q | q ≤ p}`. -/
+/-- The causal past `J⁻(p) = {q | q ≤ p}`. -/
 def causalPast (T : Π x : M, TangentSpace I x) (p : M) : Set M := {q | CausalRel I T q p}
 
-/-- **The chronological future** `I⁺(p) = {q | p ≪ q}`. -/
+/-- The chronological future `I⁺(p) = {q | p ≪ q}`. -/
 def chronologicalFuture (T : Π x : M, TangentSpace I x) (p : M) : Set M := {q | ChronoRel I T p q}
 
-/-- **The chronological past** `I⁻(p) = {q | q ≪ p}`. -/
+/-- The chronological past `I⁻(p) = {q | q ≪ p}`. -/
 def chronologicalPast (T : Π x : M, TangentSpace I x) (p : M) : Set M := {q | ChronoRel I T q p}
 
 end
@@ -229,12 +236,12 @@ manifold, Minkowski space included. The relations are O'Neill's for a timelike `
 theorem not_isFutureCausalCurve_zero : ¬ IsFutureCausalCurve I 0 γ a b := fun ⟨hab, _, hγ⟩ ↦
   (hγ a ⟨le_rfl, hab.le⟩).2.ne (PseudoInnerProductSpace.inner_zero_right _)
 
-/-- **For the zero field, `≪` is empty**, on every manifold. -/
+/-- For the zero field, `≪` is empty, on every manifold. -/
 theorem not_chronoRel_zero : ¬ ChronoRel I (0 : Π x : M, TangentSpace I x) p q := fun h ↦ by
   obtain ⟨_, ⟨_, _, _, hγ, -⟩, -⟩ := Relation.TransGen.head'_iff.mp h
   exact not_isFutureCausalCurve_zero hγ.isFutureCausalCurve
 
-/-- **For the zero field, `≤` is equality**, on every manifold. -/
+/-- For the zero field, `≤` is equality, on every manifold. -/
 theorem causalRel_zero_iff : CausalRel I (0 : Π x : M, TangentSpace I x) p q ↔ p = q := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ CausalRel.refl p⟩
   obtain rfl | ⟨_, ⟨_, _, _, hγ, -⟩, -⟩ := Relation.ReflTransGen.cases_head_iff.mp h
@@ -269,7 +276,7 @@ theorem IsFutureCausalCurve.le_of_mvfderiv {f : M → ℝ} (hf : ContMDiff I �
     rw [hderiv]
     exact hdf _ _ (h.2.2 s (Ioo_subset_Icc_self hs))
 
-/-- **Time functions are non-decreasing along `J⁺`**: if `df ≥ 0` on future causal vectors, then
+/-- Time functions are non-decreasing along `J⁺`: if `df ≥ 0` on future causal vectors, then
 `p ≤ q` implies `f p ≤ f q`. -/
 theorem CausalRel.le_of_mvfderiv_nonneg {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 1 f)
     (hdf : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v → 0 ≤ mvfderiv I f x v)
@@ -280,7 +287,7 @@ theorem CausalRel.le_of_mvfderiv_nonneg {f : M → ℝ} (hf : ContMDiff I 𝓘(�
     obtain ⟨γ, a, b, hγ, rfl, rfl⟩ := h
     exact ih.trans ((hγ.le_of_mvfderiv hf).1 hdf)
 
-/-- **Time functions increase along `J⁺`**: if `df > 0` on future causal vectors, then `p ≤ q`
+/-- Time functions increase along `J⁺`: if `df > 0` on future causal vectors, then `p ≤ q`
 implies `q = p` or `f p < f q`. In particular there is no closed causal chain. -/
 theorem CausalRel.eq_or_lt_of_mvfderiv_pos {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 1 f)
     (hdf : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v → 0 < mvfderiv I f x v)
@@ -304,7 +311,7 @@ theorem IsFutureCausalCurve.lorentzianLength_eq_integral_sqrt_abs
   PseudoRiemannian.lorentzianLength_eq_integral_sqrt_abs fun t ht ↦
     (h.2.2 t (by rwa [uIcc_of_le h.1.le] at ht)).1.1
 
-/-- **A future timelike curve has positive Lorentzian length.** -/
+/-- A future timelike curve has positive Lorentzian length. -/
 theorem IsFutureTimelikeCurve.lorentzianLength_pos [IsManifold I 1 M]
     [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
     (h : IsFutureTimelikeCurve I T γ a b) : 0 < lorentzianLength I γ a b :=
@@ -320,8 +327,8 @@ On a Lorentzian manifold a timelike `T` and a timelike `T'` in its timecones (`�
 select the same future cones (`PseudoInnerProductSpace.isFutureCausal_congr`), hence the same
 causal curves and relations. For the timelike curves and `≪` a causal `T` suffices
 (`PseudoInnerProductSpace.isFutureTimelike_congr`). Index `1` is used: in index `≥ 2` a timelike
-field in the timecones of another can have other causal curves (`tests/TimeOrientation.lean`, on
-`ℝ × ℂ`). -/
+field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`). -/
 
 section Congr
 
@@ -343,12 +350,12 @@ theorem isFutureTimelikeCurve_congr (hT : ∀ x, IsCausal (T x))
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun s _ ↦
     isFutureTimelike_congr (index_eq_one (γ s)) (hT _) (hTT' _)
 
-/-- **The causal relation depends only on the timecones** of a timelike field. -/
+/-- The causal relation depends only on the timecones of a timelike field. -/
 theorem causalRel_congr (hT : ∀ x, IsTimelike (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) : CausalRel I T p q ↔ CausalRel I T' p q := by
   simp_rw [CausalRel, isFutureCausalCurve_congr hT hTT']
 
-/-- **The chronological relation depends only on the timecones** of a causal field. -/
+/-- The chronological relation depends only on the timecones of a causal field. -/
 theorem chronoRel_congr (hT : ∀ x, IsCausal (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) : ChronoRel I T p q ↔ ChronoRel I T' p q := by
   simp_rw [ChronoRel, isFutureTimelikeCurve_congr hT hTT']
@@ -366,19 +373,19 @@ variable [IsManifold I 1 M]
 public section
 
 variable (I M) in
-/-- **A time orientation** of a Lorentzian manifold (O'Neill, Lemma 5.32): a continuous timelike
-vector field `τ`, which selects at each point `x` the timecone of `τ x`. A causal vector `v` at `x`
-is future-directed when `⟪v, τ x⟫ < 0`. The relations of this file take any field `T`, and for
-`T = 0` the chronological relation is empty on every manifold (`not_chronoRel_zero`): this
-structure is the data for which they are O'Neill's (`TimeOrientation.CausalRel`,
-`TimeOrientation.ChronoRel`), and they depend only on its cones
-(`TimeOrientation.causalRel_iff_of_isFutureTimelike`).
+/-- A _time orientation_ of a Lorentzian manifold: a continuous timelike vector field `τ`, which
+selects at each point `x` the timecone of `τ x`. A causal vector `v` at `x` is future-directed
+when `⟪v, τ x⟫ < 0`. The relations of this file take any field `T`, and for `T = 0` the
+chronological relation is empty on every manifold (`not_chronoRel_zero`): this structure is the
+data for which they are O'Neill's (`TimeOrientation.CausalRel`, `TimeOrientation.ChronoRel`), and
+they depend only on its cones (`TimeOrientation.causalRel_iff_of_isFutureTimelike`).
 
-The field is `C⁰`, the weakest class in which the cone varies continuously; O'Neill's is smooth.
-Continuity is the content: a timelike vector exists at every point of a Lorentzian manifold, so
-without it every Lorentzian manifold would be time-orientable (`tests/TimeOrientation.lean`).
-Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` a timelike field in the timecones of
-another can have other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
+O'Neill (Lemma 5.32) characterizes time-orientability by a smooth timelike field; here the field
+is only continuous. Continuity is the content: a timelike vector exists at every point of a
+Lorentzian manifold (`TimeOrientationTest.exists_isTimelike`), so without it every Lorentzian
+manifold would be time-orientable. Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` a
+timelike field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`). -/
 structure TimeOrientation [IsLorentzian I M] extends
     Cₛ^0⟮I; E, (TangentSpace I : M → Type _)⟯ where
   /-- The field is timelike at every point. -/
@@ -391,12 +398,13 @@ variable [IsLorentzian I M]
 @[expose] public section
 
 variable (I M) in
-/-- **A time-orientable Lorentzian manifold** (O'Neill, Lemma 5.32): one with a time
-orientation. -/
+/-- A Lorentzian manifold is _time-orientable_ if it has a time orientation, a continuous
+timelike vector field (O'Neill, Lemma 5.32, asks a smooth one). -/
 def IsTimeOrientable : Prop := Nonempty (TimeOrientation I M)
 
 namespace TimeOrientation
 
+/-- A time orientation is a vector field: its value at `x` is a tangent vector at `x`. -/
 instance : DFunLike (TimeOrientation I M) M (TangentSpace I : M → Type _) where
   coe τ := τ.toContMDiffSection
   coe_injective τ τ' h := by
@@ -407,12 +415,16 @@ instance : DFunLike (TimeOrientation I M) M (TangentSpace I : M → Type _) wher
 
 variable (τ : TimeOrientation I M)
 
-/-- **The causal relation of a time orientation** `p ≤ q` (O'Neill, §14): the relation `CausalRel`
-of its field. -/
+/-- The causal relation `p ≤ q` of a time orientation (O'Neill, p. 402, for `C¹` chains): the
+relation `PseudoRiemannian.CausalRel` of its field. Its reflexivity and transitivity are those of
+`PseudoRiemannian.CausalRel` (`PseudoRiemannian.CausalRel.refl`,
+`PseudoRiemannian.CausalRel.trans`) after unfolding; they are not restated for it. -/
 def CausalRel (p q : M) : Prop := PseudoRiemannian.CausalRel I τ p q
 
-/-- **The chronological relation of a time orientation** `p ≪ q` (O'Neill, §14): the relation
-`ChronoRel` of its field. -/
+/-- The chronological relation `p ≪ q` of a time orientation (O'Neill, p. 402, for `C¹`
+chains): the relation `PseudoRiemannian.ChronoRel` of its field. Its transitivity is that of
+`PseudoRiemannian.ChronoRel` (`PseudoRiemannian.ChronoRel.trans`) after unfolding; it is not
+restated for it. -/
 def ChronoRel (p q : M) : Prop := PseudoRiemannian.ChronoRel I τ p q
 
 end TimeOrientation
@@ -438,25 +450,25 @@ variable (τ) in
 /-- A time orientation is a continuous section of the tangent bundle. -/
 theorem contMDiff : CMDiff 0 (T% fun x ↦ τ x) := ContMDiffSection.contMDiff τ.toContMDiffSection
 
-/-- **The causal relation of a time orientation is that of every timelike field in its cones**;
+/-- The causal relation of a time orientation is that of every timelike field in its cones;
 for `T = τ` it is the definition. -/
 theorem causalRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (T x)) :
     PseudoRiemannian.CausalRel I T p q ↔ τ.CausalRel p q :=
   (PseudoRiemannian.causalRel_congr τ.isTimelike hT).symm
 
-/-- **The chronological relation of a time orientation is that of every timelike field in its
-cones**; for `T = τ` it is the definition. -/
+/-- The chronological relation of a time orientation is that of every timelike field in its
+cones; for `T = τ` it is the definition. -/
 theorem chronoRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (T x)) :
     PseudoRiemannian.ChronoRel I T p q ↔ τ.ChronoRel p q :=
   (PseudoRiemannian.chronoRel_congr (fun x ↦ (τ.isTimelike x).isCausal) hT).symm
 
-/-- **Time orientations with the same cones have the same causal relation**: `⟪τ' x, τ x⟫ < 0`
+/-- Time orientations with the same cones have the same causal relation: `⟪τ' x, τ x⟫ < 0`
 says that `τ' x` lies in the timecone of `τ x`. -/
 theorem causalRel_congr (h : ∀ x, inner ℝ (τ' x) (τ x) < 0) :
     τ.CausalRel p q ↔ τ'.CausalRel p q :=
   (causalRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
 
-/-- **Time orientations with the same cones have the same chronological relation.** -/
+/-- Time orientations with the same cones have the same chronological relation. -/
 theorem chronoRel_congr (h : ∀ x, inner ℝ (τ' x) (τ x) < 0) :
     τ.ChronoRel p q ↔ τ'.ChronoRel p q :=
   (chronoRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
@@ -479,7 +491,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 public section
 
-/-- **Causal maps carry future causal curves to future causal curves**: if `dφ` maps future causal
+/-- Causal maps carry future causal curves to future causal curves: if `dφ` maps future causal
 vectors (relative to `T`) to future causal vectors (relative to `T'`). -/
 theorem IsFutureCausalCurve.comp (hφ : ContMDiff I I' 1 φ)
     (hφT : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v →
@@ -500,7 +512,7 @@ theorem IsFutureTimelikeCurve.comp (hφ : ContMDiff I I' 1 φ)
     ((h.2.1 s).mdifferentiableAt one_ne_zero)]
   exact hφT _ _ (h.2.2 s hs)
 
-/-- **Pulling back future causal curves**: if `dφ v` future causal implies `v` future causal, a
+/-- Pulling back future causal curves: if `dφ v` future causal implies `v` future causal, a
 `C¹` curve `γ` with `φ ∘ γ` future causal is future causal. -/
 theorem IsFutureCausalCurve.of_comp (hφ : ContMDiff I I' 1 φ) (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
     (hφT : ∀ x (v : TangentSpace I x), IsFutureCausal (T' (φ x)) (mfderiv I I' φ x v) →
@@ -521,7 +533,7 @@ theorem IsFutureTimelikeCurve.of_comp (hφ : ContMDiff I I' 1 φ) (hγ : ContMDi
     ((hγ s).mdifferentiableAt one_ne_zero)]
   exact h.2.2 s hs
 
-/-- **Causal maps preserve the causal relation**: `p ≤ q` implies `φ p ≤′ φ q`. -/
+/-- Causal maps preserve the causal relation: `p ≤ q` implies `φ p ≤′ φ q`. -/
 theorem CausalRel.map (hφ : ContMDiff I I' 1 φ)
     (hφT : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v →
       IsFutureCausal (T' (φ x)) (mfderiv I I' φ x v))
@@ -545,7 +557,7 @@ theorem ChronoRel.map (hφ : ContMDiff I I' 1 φ)
     obtain ⟨γ, a, b, hγ, rfl, rfl⟩ := h
     exact ih.trans (hγ.comp hφ hφT).chronoRel
 
-/-- **Reflecting the causal relation through a `C¹` inverse**: if `ψ` is a `C¹` right inverse of
+/-- Reflecting the causal relation through a `C¹` inverse: if `ψ` is a `C¹` right inverse of
 `φ` and `dφ` reflects future causal vectors, then `y ≤′ y'` implies `ψ y ≤ ψ y'`. -/
 theorem CausalRel.of_map {ψ : M' → M} (hφ : ContMDiff I I' 1 φ) (hψ : ContMDiff I' I 1 ψ)
     (hφψ : ∀ y, φ (ψ y) = y)
@@ -578,8 +590,8 @@ theorem ChronoRel.of_map {ψ : M' → M} (hφ : ContMDiff I I' 1 φ) (hψ : Cont
     have hδ' : IsFutureTimelikeCurve I' T' (φ ∘ (ψ ∘ δ)) a b := by rwa [hcomp]
     exact ih.trans (hδ'.of_comp hφ (hψ.comp hδ.2.1) hφT).chronoRel
 
-/-- **A time-orientation-preserving isometry carries future causal vectors exactly onto future
-causal vectors**: for an isometric immersion `φ` into a Lorentzian manifold with `T'` timelike,
+/-- A time-orientation-preserving isometry carries future causal vectors exactly onto future
+causal vectors: for an isometric immersion `φ` into a Lorentzian manifold with `T'` timelike,
 `T` timelike and `dφ(T)` future-directed relative to `T'`, `dφ v` is future causal relative to
 `T'` iff `v` is future causal relative to `T` (and likewise for future timelike vectors). The time
 orientations of `T'` and `dφ(T)` agree (`PseudoInnerProductSpace.isFutureCausal_congr`). -/
@@ -622,7 +634,7 @@ theorem isFutureCausal_mfderiv_iff {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometr
           · rw [hvT]; exact h.2
         exact (hcongr.mpr this).2
 
-/-- **Causal relations are invariant under time-orientation-preserving isometries**: for an
+/-- Causal relations are invariant under time-orientation-preserving isometries: for an
 isometric immersion `φ` with a `C¹` two-sided inverse, `T`, `T'` timelike, `M'` Lorentzian and
 `dφ(T)` future-directed relative to `T'`, `φ p ≤′ φ q ↔ p ≤ q` and `φ p ≪′ φ q ↔ p ≪ q`. -/
 theorem causalRel_iff_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometricImmersion ι)
@@ -641,7 +653,7 @@ theorem causalRel_iff_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometri
   · have := h.of_map hι1 hψ hιψ fun x v ↦ (hiff x v).2.mp
     rwa [hψι, hψι] at this
 
-/-- **`J^±` and `I^±` are transported by time-orientation-preserving isometries**:
+/-- `J^±` and `I^±` are transported by time-orientation-preserving isometries:
 `ι '' J^±(p) = J^±(ι p)` and `ι '' I^±(p) = I^±(ι p)`. -/
 theorem image_causalFuture_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometricImmersion ι)
     {ψ : M' → M} (hψ : ContMDiff I' I 1 ψ) (hιψ : ∀ y, ι (ψ y) = y) (hψι : ∀ x, ψ (ι x) = x)
@@ -759,7 +771,7 @@ theorem IsFutureTimelikeCurve.isFutureTimelike_sub (hW : PseudoInnerProductSpace
   rw [IsTimelike, PseudoInnerProductSpace.inner_sub_right]
   linarith
 
-/-- **Conversely, a curve whose ambient derivative is future causal is a future causal curve**:
+/-- Conversely, a curve whose ambient derivative is future causal is a future causal curve:
 for an isometric immersion `ι` with `⟪dι v, t⟫ = ⟪v, T x⟫`, a `C¹` curve `γ` such that `ι ∘ γ` has
 future causal derivative on `[a, b]`. -/
 theorem isFutureCausalCurve_of_hasDerivAt {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
@@ -784,7 +796,7 @@ theorem isFutureCausalCurve_of_hasDerivAt {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
     rw [e, map_zero] at h1
     exact (hu s hs).ne_zero h1
 
-/-- **The causal future lies in the ambient future cone**: for an isometric immersion `ι` into a
+/-- The causal future lies in the ambient future cone: for an isometric immersion `ι` into a
 Lorentz vector space with `⟪dι v, t⟫ = ⟪v, T x⟫`, `p ≤ q` implies that `ι q - ι p` is future causal
 or zero. -/
 theorem CausalRel.eq_or_isFutureCausal_sub (hW : PseudoInnerProductSpace.index W = 1)
@@ -802,7 +814,7 @@ theorem CausalRel.eq_or_isFutureCausal_sub (hW : PseudoInnerProductSpace.index W
     · have := h.add hW ht hs
       exact .inr (by rwa [sub_add_sub_cancel'] at this)
 
-/-- **The chronological future lies in the ambient open future timecone**: for an isometric
+/-- The chronological future lies in the ambient open future timecone: for an isometric
 immersion `ι` into a Lorentz vector space with `⟪dι v, t⟫ = ⟪v, T x⟫`, `p ≪ q` implies that
 `ι q - ι p` is future timelike. -/
 theorem ChronoRel.isFutureTimelike_sub (hW : PseudoInnerProductSpace.index W = 1)
@@ -861,7 +873,7 @@ theorem isFutureTimelikeCurve_lineMap {p v : W} (hv : IsFutureTimelike t v) :
   rw [velocity_model_space, hd.deriv]
   exact (isFutureTimelike_tangentSpace_iff (p + s • v) t v).2 hv
 
-/-- **Causality of a Lorentz vector space** (O'Neill, §14): `p ≤ q` exactly when `q = p` or `q - p`
+/-- Causality of a Lorentz vector space (O'Neill, p. 402): `p ≤ q` exactly when `q = p` or `q - p`
 is future causal. -/
 theorem causalRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht : IsTimelike t)
     {p q : W} :
@@ -878,8 +890,8 @@ theorem causalRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht
     · have := (isFutureCausalCurve_lineMap (p := p) h).causalRel
       simpa using this
 
-/-- **The chronological future of a point of a Lorentz vector space is its open future timecone**
-(O'Neill, §14): `p ≪ q` exactly when `q - p` is future timelike. -/
+/-- The chronological future of a point of a Lorentz vector space is its open future timecone
+(O'Neill, p. 402): `p ≪ q` exactly when `q - p` is future timelike. -/
 theorem chronoRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht : IsTimelike t)
     {p q : W} : ChronoRel 𝓘(ℝ, W) (fun _ ↦ t) p q ↔ IsFutureTimelike t (q - p) :=
   ⟨fun h ↦ h.isFutureTimelike_sub hW ht (isIsometricImmersion_continuousLinearMap (W := W)

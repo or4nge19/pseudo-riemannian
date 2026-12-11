@@ -24,7 +24,7 @@ covariant derivative of `ι^* B` is the ambient derivative of `B` corrected by t
 fundamental form `-(g / c) ι` in each slot (**the Gauss formula for bilinear forms**):
 `(∇_z ι^* B)(u, v) = (D_z B)(dι u, dι v) - (⟪z, u⟫ / c) B(ι, dι v) - (⟪z, v⟫ / c) B(dι u, ι)`.
 The case of one slot is `PseudoRiemannian.IsQuadricImmersion.hessian_inner_apply`. Tracing the
-derivative slot against the first slot gives the divergence, and the metric trace of `ι^* B` is
+derivative slot against the second slot gives the divergence, and the metric trace of `ι^* B` is
 the ambient metric trace minus the normal term `B(ι, ι) / c`
 (`PseudoInnerProductSpace.metricTrace_eq_sub_of_isometry`). Nothing depends on the signature of
 `W` or the sign of `c`.
@@ -38,12 +38,12 @@ the ambient metric trace minus the normal term `B(ι, ι) / c`
 * `PseudoRiemannian.contMDiff_pullbackBilin`: a `C^m` field along a `C^(m+1)` map pulls back to a
   `C^m` field.
 * `CovariantDerivative.divergenceBilin_eq_metricTrace`: the divergence is the metric trace of the
-  derivative slot against the first slot.
+  derivative slot against the second slot.
 
 In `PseudoRiemannian.IsQuadricImmersion`:
 * `metricTrace_pullbackBilin`: `tr_g ι^* B = tr B - B(ι, ι) / c`.
 * `homBundle_pullbackBilin`: **the Gauss formula for bilinear forms**.
-* `divergenceBilin_pullbackBilin`: **the divergence of a restricted bilinear form**,
+* `divergenceBilin_pullbackBilin`: the divergence of a restricted bilinear form,
   `(div ι^* B)(v) = tr_g ((D_· B)(dι v, dι ·)) - (B(ι, dι v) + n B(dι v, ι)) / c`.
 
 ## References
@@ -64,7 +64,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- **The pullback of a field of bilinear forms of `W`** along a map `ι : M → W`,
+/-- The pullback of a field of bilinear forms of `W` along a map `ι : M → W`,
 `(ι^* B)_x (u, v) = B x (dι u, dι v)`. For the constant metric of a pseudo-inner product space it is
 `pullbackForm`. -/
 noncomputable def pullbackBilin (ι : M → W) (B : M → W →L[ℝ] W →L[ℝ] ℝ) (x : M) :
@@ -85,7 +85,7 @@ theorem pullbackBilin_apply (ι : M → W) (B : M → W →L[ℝ] W →L[ℝ] �
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Pullbacks of bilinear forms are smooth**: a `C^m` field along a `C^(m+1)` map pulls back
+/-- Pullbacks of bilinear forms are smooth: a `C^m` field along a `C^(m+1)` map pulls back
 to a `C^m` field of bilinear forms. On `C^m` vector fields it is `B(dι σ, dι τ)`, and pushing a
 `C^m` field forward by a `C^(m+1)` map gives a `C^m` map into `W`. -/
 theorem contMDiff_pullbackBilin {m : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (m + 1) M]
@@ -124,7 +124,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- **The divergence is a metric trace**: `(div h)(v) = tr_g k` for the bilinear form
+/-- The divergence is a metric trace: `(div h)(v) = tr_g k` for the bilinear form
 `k(z, w) = (∇_z h)(v, w)` that pairs the derivative slot with the last slot. -/
 theorem divergenceBilin_eq_metricTrace
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -159,7 +159,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- **The metric trace of a restricted bilinear form** is the ambient trace minus the normal term,
+/-- The metric trace of a restricted bilinear form is the ambient trace minus the normal term,
 `tr_g ι^* B = tr B - B(ι, ι) / c`. -/
 theorem metricTrace_pullbackBilin [FiniteDimensional ℝ W] (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (B : M → W →L[ℝ] W →L[ℝ] ℝ) (x : M) :
@@ -207,11 +207,11 @@ theorem homBundle_pullbackBilin (hι : IsIsometricImmersion ι) (h : IsQuadricIm
     smul_apply, smul_eq_mul]
   ring
 
-/-- **The divergence of a restricted bilinear form on a quadric**: for a `C¹` field `B` and any
+/-- The divergence of a restricted bilinear form on a quadric: for a `C¹` field `B` and any
 form `D` with `D(z, w) = (D_z B)(dι v, dι w)`,
 `(div ι^* B)(v) = tr_g D - (B(ι, dι v) + n B(dι v, ι)) / c` in dimension `n`. It is the metric
 trace (`CovariantDerivative.divergenceBilin_eq_metricTrace`) of the Gauss formula
-**`homBundle_pullbackBilin`**: the two normal terms trace to `B(ι, dι v)` and `n B(dι v, ι)`. -/
+`homBundle_pullbackBilin`: the two normal terms trace to `B(ι, dι v)` and `n B(dι v, ι)`. -/
 theorem divergenceBilin_pullbackBilin (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection)
     {B : M → W →L[ℝ] W →L[ℝ] ℝ} (hB : ContMDiff I 𝓘(ℝ, W →L[ℝ] W →L[ℝ] ℝ) 1 B) {x : M}

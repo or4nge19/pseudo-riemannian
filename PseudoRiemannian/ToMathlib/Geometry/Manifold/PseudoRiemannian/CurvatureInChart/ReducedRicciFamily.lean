@@ -8,12 +8,30 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.HomogeneousQuadratic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicci
 
-/-! # Regularity of the harmonic-reduced Ricci operator in families
+/-! # Regularity of the reduced Ricci operator in families
 
-Contraction, the gauge vector, Ricci and reduced Ricci in a fixed chart are jointly `C^m` in a
-`C^(m+2)` family of metrics. Hence the lower-order coefficient `reducedRicciFirstOrder G P` is
-jointly real analytic in `(G, P)` at invertible `G`, homogeneous of degree two in `P`, and equal
-to the Mathlib `QuadraticMap` `reducedRicciQuadraticMap G` built from half its Hessian in `P`.
+The inverse-metric contraction, the contracted Christoffel vector, and the Ricci and reduced Ricci
+tensors in a fixed chart are jointly `C^m` in a `C^(m+2)` family of metrics, analytic families
+included. Hence the first-order part `reducedRicciFirstOrder G P` is jointly real analytic in
+`(G, P)` at invertible `G`, homogeneous of degree two in `P`, and equal to the `QuadraticMap`
+`reducedRicciQuadraticMap G` built from half its Hessian in `P`.
+
+## Main definitions
+
+* `PseudoRiemannian.reducedRicciQuadraticMap G`: the quadratic map in the first derivative given
+  by half the Hessian of `P ↦ reducedRicciFirstOrder G P` at `0`.
+
+## Main statements
+
+* `PseudoRiemannian.contDiffAt_contractInverseMetric`, `contDiffAt_waveGaugeVectorInChart_family`,
+  `contDiffAt_ricciInChart_family`, `contDiffAt_reducedRicciInChart_family`: joint regularity in
+  families.
+* `PseudoRiemannian.analyticAt_reducedRicciFirstOrder`: the first-order part is analytic in the
+  metric value and its first derivative where the metric value is invertible.
+* `PseudoRiemannian.reducedRicciFirstOrder_smul`: it is homogeneous of degree two in the first
+  derivative.
+* `PseudoRiemannian.reducedRicciQuadraticMap_apply`: at invertible `G` it is the quadratic map
+  `reducedRicciQuadraticMap G`.
 -/
 
 public section
@@ -37,8 +55,8 @@ theorem contDiffAt_contractInverseMetric {G : P → Form} {T : P → E →L[ℝ]
   exact ContDiffAt.sum fun i _ ↦ (hT.clm_apply contDiffAt_const).clm_apply
     (hI.clm_apply (contDiffAt_const (c := (b.coord i).toContinuousLinearMap)))
 
-/-- The contravariant harmonic coordinate source of a jointly `C^(m+1)` family is
-jointly `C^m` wherever its metric is invertible. -/
+/-- The contracted Christoffel vector of a jointly `C^(m+1)` family is jointly `C^m` wherever its
+metric is invertible. -/
 theorem contDiffAt_waveGaugeVectorInChart_family {G : P × E → Form} {p : P × E} {m : ℕ∞ω}
     (hG : ContDiffAt ℝ (m + 1) G p) (hi : (G p).IsInvertible) :
     ContDiffAt ℝ m (fun y : P × E ↦ waveGaugeVectorInChart (fun z ↦ G (y.1, z)) y.2) p :=
@@ -109,7 +127,7 @@ instance `ContinuousLinearMap.toNormedSpace`, stated at this type. -/
 noncomputable scoped instance instNormedSpaceMetricDerivative : NormedSpace ℝ (E →L[ℝ] Form) :=
   ContinuousLinearMap.toNormedSpace (𝕜' := ℝ) (σ₁₂ := RingHom.id ℝ) (E := E) (F := Form)
 
-/-- The lower-order coefficient is jointly real analytic in the metric and its first
+/-- The first-order part is jointly real analytic in the metric and its first
 derivative on the open set where the metric is invertible. -/
 theorem analyticAt_reducedRicciFirstOrder {G : Form} (L : E →L[ℝ] Form) (hi : G.IsInvertible) :
     AnalyticAt ℝ (fun p : Form × (E →L[ℝ] Form) ↦ reducedRicciFirstOrder p.1 p.2) (G, L) := by
@@ -124,7 +142,7 @@ theorem analyticAt_reducedRicciFirstOrder {G : Form} (L : E →L[ℝ] Form) (hi 
     contDiff_id.prodMk contDiff_const
   exact (hr.comp (G, L) hι.contDiffAt).analyticAt
 
-/-- The lower-order coefficient of harmonic-reduced Ricci is homogeneous of degree two
+/-- The first-order part of the reduced Ricci operator is homogeneous of degree two
 in the first derivative of the metric, including at a zero or negative dilation. -/
 theorem reducedRicciFirstOrder_smul (G : Form)
     (L : E →L[ℝ] Form) (c : ℝ) :
@@ -169,7 +187,7 @@ theorem reducedRicciFirstOrder_smul (G : Form)
   simp only [map_smul, smul_apply, smul_eq_mul]
   ring
 
-/-- The quadratic map of the first derivative in harmonic-reduced Ricci, built from half the
+/-- The quadratic map of the first derivative in the reduced Ricci operator, built from half the
 Hessian at `P = 0` of `P ↦ reducedRicciFirstOrder G P`. At invertible `G` it is that map
 (`reducedRicciQuadraticMap_apply`). -/
 @[expose] noncomputable def reducedRicciQuadraticMap (G : Form) :

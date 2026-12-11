@@ -15,63 +15,63 @@ public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.Gre
 
 Let `ι : M → W` be an isometric quadric immersion, `⟪ι, ι⟫ = c ≠ 0`, with Levi-Civita connection
 `∇`. For `Z ∈ W` the height `h_Z = ⟪Z, ι⟫` has gradient the tangential part of `Z`,
-`dι (grad h_Z) = Z - (h_Z / c) ι` (`IsQuadricImmersion.mvfderiv_gradient_inner`), and
-`∇ grad h_Z = -(h_Z / c) id` (`IsQuadricImmersion.cov_gradient_inner`, the Hessian
-`hessian_inner_const` with one index raised).
+`dι (grad h_Z) = Z - (h_Z / c) ι`, and `∇ grad h_Z = -(h_Z / c) id`, the Hessian
+`IsQuadricImmersion.hessian_inner_const` with one index raised.
 
-**Rotations.** The infinitesimal rotation in the plane `(u, v)` of `W` restricts to the tangent
-field `K_{u v} = h_u grad h_v - h_v grad h_u` (`rotationField`): `dι K = h_u v - h_v u`
-(`IsQuadricImmersion.mvfderiv_rotationField`), the linear field `y ↦ ⟪u, y⟫ v - ⟪v, y⟫ u` at
-`ι`. Its covariant derivative is `∇_a K = (a h_u) grad h_v - (a h_v) grad h_u`
-(`IsQuadricImmersion.cov_rotationField`): the two curvature terms `∓ (h_u h_v / c) a` cancel.
+The infinitesimal rotation in the plane `(u, v)` of `W` restricts to the tangent field
+`K_{u v} = h_u grad h_v - h_v grad h_u`, with `dι K = h_u v - h_v u`, the linear field
+`y ↦ ⟪u, y⟫ v - ⟪v, y⟫ u` at `ι`. Its covariant derivative is
+`∇_a K = (a h_u) grad h_v - (a h_v) grad h_u`: the two curvature terms `∓ (h_u h_v / c) a` cancel.
+A radial field `φ(h_e) grad h_e` has `∇_a = φ'(h_e) (a h_e) grad h_e - (φ(h_e) h_e / c) a`, and it
+commutes with every rotation in a plane orthogonal to `e`: both covariant derivatives in the
+torsion formula are `-(φ h_e / c) K`, since `K h_e = 0`.
 
-**Radial fields.** A field `φ(h_e) grad h_e` has
-`∇_a = φ'(h_e) (a h_e) grad h_e - (φ(h_e) h_e / c) a`
-(`IsQuadricImmersion.cov_smul_gradient_inner`). It commutes with every rotation in a plane
-orthogonal to `e` (`IsQuadricImmersion.mlieBracket_smul_gradient_inner_rotationField`): both
-covariant derivatives in the torsion formula are `-(φ h_e / c) K`, since `K h_e = 0`.
-
-**The polar field of a round sphere.** On the unit sphere of an inner product space the polar
-angle `χ = arccos ⟪e, ·⟫` from a unit vector `e` has gradient `P = -(sin χ)⁻¹ grad h_e` off `±e`
-(`gradient_arccos_inner_sphere`), the unit radial field `dι P = (cos χ x - e) / sin χ`
-(`mvfderiv_gradient_arccos_inner_sphere`, `inner_gradient_arccos_inner_sphere`). It is geodesic,
-`∇_P P = 0` (`cov_gradient_arccos_inner_sphere_self`), its derivative across the geodesic
-spheres `χ = const` is `∇_a P = cot χ a` (`cov_gradient_arccos_inner_sphere`), and it commutes
-with the rotations fixing `e` (`mlieBracket_gradient_arccos_inner_sphere_rotationField`). It is
-smooth off `±e` (`contMDiffAt_gradient_arccos_inner_sphere`). The rotations fixing `e` are
-orthogonal to `P` and are its principal directions, `∇_K P = cot χ K`
-(`inner_rotationField_gradient_arccos_inner_sphere`,
-`cov_gradient_arccos_inner_sphere_rotationField`); they pair as their linear fields
-(`inner_rotationField_rotationField_sphere`). The integral curves of `P` are the great circles
-through `e`: a curve `cos χ • e + sin χ • n` has velocity `χ' P`
-(`velocity_eq_smul_gradient_arccos_inner_sphere`).
-
-## Hypotheses
-
-* `hx : ⟪e, x⟫² < 1`, off the poles. FORCED: `arccos` is not differentiable at `±1`, the polar
-  angle is not differentiable at `±e`, and its gradient there is the junk value of `mvfderiv`.
-* `he : ‖e‖ = 1` for the unit and geodesic statements. FORCED: for `‖e‖ < 1` the gradient of
-  `arccos ⟪e, ·⟫` has norm `√(‖e‖² - h²) / √(1 - h²) ≠ 1`.
-* `hu`, `hv : ⟪e, u⟫ = ⟪e, v⟫ = 0`, rotations fixing `e`. FORCED for the bracket: a rotation
-  `K = K_{e v}`, `⟪e, v⟫ = 0`, moves `e`; it is a Killing field, so `[K, P] = grad (K χ)`, and
-  `K χ = ⟪v, x⟫ / sin χ` is not constant on the geodesic spheres.
-* `ha : ⟪e, dι a⟫ = 0` in `cov_gradient_arccos_inner_sphere`. FORCED where `cot χ ≠ 0`: on
-  `a = P` the derivative is `0` (`cov_gradient_arccos_inner_sphere_self`), not `cot χ P`.
-* `c ≠ 0` (in `IsQuadricImmersion`), the Levi-Civita and isometry hypotheses: those of
-  `IsQuadricImmersion.hessian_inner_const`.
-* In `velocity_eq_smul_gradient_arccos_inner_sphere`: `e`, `n` orthonormal, FORCED when `χ` is
-  not locally constant (`‖cos θ • e + sin θ • n‖ = 1` on an interval of `θ` gives `‖e‖ = ‖n‖ = 1`
-  and `⟪e, n⟫ = 0`); `hsin : 0 < sin (χ t)`, FORCED: at `sin χ < 0` the curve moves towards `e`
-  and its velocity is `-χ' P`.
+On the unit sphere of an inner product space, the polar angle `χ = arccos ⟪e, ·⟫` from a unit
+vector `e` has gradient `P = -(sin χ)⁻¹ grad h_e` off `±e`, the smooth unit radial field
+`dι P = (cos χ x - e) / sin χ`. It is geodesic, `∇_P P = 0`; across the geodesic spheres
+`χ = const` its derivative is `∇_a P = cot χ a`; and it commutes with the rotations fixing `e`,
+which are orthogonal to it and are its principal directions, `∇_K P = cot χ K`. A great circle
+`cos χ • e + sin χ • n` through `e` has velocity `χ' P`.
 
 ## Main definitions
 
 * `PseudoRiemannian.rotationField I ι u v`: the field `h_u grad h_v - h_v grad h_u`.
 
+## Main statements
+
+In `PseudoRiemannian.IsQuadricImmersion`:
+* `mvfderiv_gradient_inner`, `cov_gradient_inner`: the gradient of a height and its covariant
+  derivative.
+* `mvfderiv_rotationField`, `cov_rotationField`: a rotation and its covariant derivative.
+* `cov_smul_gradient_inner`: the covariant derivative of a radial field.
+* `mlieBracket_smul_gradient_inner_rotationField`: radial fields commute with the rotations of the
+  orthogonal planes.
+
+On the round sphere, in `PseudoRiemannian`:
+* `gradient_arccos_inner_sphere`, `mvfderiv_gradient_arccos_inner_sphere`,
+  `inner_gradient_arccos_inner_sphere`, `contMDiffAt_gradient_arccos_inner_sphere`: the polar
+  field is a smooth unit field off `±e`.
+* `cov_gradient_arccos_inner_sphere_self`: the polar field is geodesic.
+* `cov_gradient_arccos_inner_sphere`, `cov_gradient_arccos_inner_sphere_rotationField`:
+  `∇_a P = cot χ a` along the geodesic spheres, so the rotations fixing `e` are principal
+  directions.
+* `mlieBracket_gradient_arccos_inner_sphere_rotationField`,
+  `inner_rotationField_gradient_arccos_inner_sphere`: the rotations fixing `e` commute with the
+  polar field and are orthogonal to it.
+* `velocity_eq_smul_gradient_arccos_inner_sphere`: great circles through `e` are integral curves
+  of the polar field, up to reparametrization.
+* `inner_rotationField_rotationField_sphere`, `contMDiff_rotationField_sphere`: rotations of the
+  round sphere pair as their linear fields and are smooth.
+
+## Implementation notes
+
+The polar statements assume `⟪e, x⟫² < 1`, since `arccos` is differentiable exactly off `±1`
+(`Real.differentiableAt_arccos`).
+
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4 (hyperquadrics) and chapter 9 (Example 29).
+  Press (1983), chapter 4 (hyperquadrics) and Example 9.29.
 -/
 
 open Bundle NormedSpace PseudoInnerProductSpace CovariantDerivative Filter Set Real
@@ -90,7 +90,7 @@ section Definition
 @[expose] public section
 
 variable (I) in
-/-- **The infinitesimal rotation in the plane `(u, v)`** read on a manifold mapped into `W`:
+/-- The infinitesimal rotation in the plane `(u, v)` read on a manifold mapped into `W`:
 `K = ⟪u, ι⟫ grad ⟪v, ι⟫ - ⟪v, ι⟫ grad ⟪u, ι⟫`. On a quadric it is the tangent field of the linear
 field `y ↦ ⟪u, y⟫ v - ⟪v, y⟫ u` (`IsQuadricImmersion.mvfderiv_rotationField`). -/
 noncomputable def rotationField (ι : M → W) (u v : W) (x : M) : TangentSpace I x :=
@@ -119,7 +119,7 @@ theorem mvfderiv_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
   rw [mvfderiv_const, zero_apply, PseudoInnerProductSpace.inner_zero_left, zero_add] at hv
   exact hv
 
-/-- **The gradient of a height is the tangential part of its vector**:
+/-- The gradient of a height is the tangential part of its vector:
 `dι (grad ⟪Z, ι⟫) = Z - (⟪Z, ι⟫ / c) ι`. -/
 theorem mvfderiv_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (Z : W) (x : M) :
@@ -141,7 +141,7 @@ theorem inner_gradient_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
     inner ℝ (gradient I (fun y ↦ inner ℝ Z (ι y)) x) w = inner ℝ Z (mvfderiv I ι x w) := by
   rw [inner_gradient_left, h.mvfderiv_inner]
 
-/-- **Gradients of heights pair as their vectors**, up to the normal part:
+/-- Gradients of heights pair as their vectors, up to the normal part:
 `⟪grad h_Z, grad h_Y⟫ = ⟪Z, Y⟫ - h_Z h_Y / c`. -/
 theorem inner_gradient_inner_gradient_inner (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (Z Y : W) (x : M) :
@@ -164,7 +164,7 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner (hι : IsIs
     (hι.contMDiff.of_le hk)
   simpa [Function.comp_def, innerSL_apply] using this
 
-/-- **The Hessian of a height with one index raised**: `∇_a grad ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) a`. -/
+/-- The Hessian of a height with one index raised: `∇_a grad ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) a`. -/
 theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (Z : W) (x : M) (a : TangentSpace I x) :
     cov (gradient I (fun y ↦ inner ℝ Z (ι y))) x a = -(inner ℝ Z (ι x) / c) • a := by
@@ -172,7 +172,7 @@ theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
     ContinuousLinearMap.comp_apply, h.hessian_inner_const hι hcov, smul_apply, map_smul,
     sharpL_innerSL]
 
-/-- **The derivative of a radial field** `φ(h_Z) grad h_Z`:
+/-- The derivative of a radial field `φ(h_Z) grad h_Z`:
 `∇_a = φ'(h_Z) ⟪Z, dι a⟫ grad h_Z - (φ(h_Z) h_Z / c) a`, by the Leibniz rule and
 `cov_gradient_inner`. -/
 theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
@@ -192,7 +192,7 @@ theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricIm
   module
 
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- **The tangent field of a rotation**: `dι K_{u v} = ⟪u, ι⟫ v - ⟪v, ι⟫ u`; the normal parts of
+/-- The tangent field of a rotation: `dι K_{u v} = ⟪u, ι⟫ v - ⟪v, ι⟫ u`; the normal parts of
 the two gradients cancel. -/
 theorem mvfderiv_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (u v : W) (x : M) :
@@ -202,7 +202,7 @@ theorem mvfderiv_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImm
   module
 
 omit [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- A rotation is `C^k` for a `C^k` metric, `k < ∞`. -/
+/-- A rotation is `C^k` for a `C^k` metric, `k ≤ ∞`. -/
 theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_rotationField
     (hι : IsIsometricImmersion ι) {k : ℕ∞ω}
     [IsContMDiffPseudoRiemannianBundle I k E (TangentSpace I : M → Type _)] (hk : k + 1 ≤ ∞)
@@ -212,7 +212,7 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_rotationField
     ((hι.contMDiff_inner v hk) x).gradient).sub_section
     ((hι.contMDiff_inner v hk' x).smul_section ((hι.contMDiff_inner u hk) x).gradient)
 
-/-- **The covariant derivative of a rotation**: `∇_a K_{u v} = (a h_u) grad h_v - (a h_v) grad h_u`.
+/-- The covariant derivative of a rotation: `∇_a K_{u v} = (a h_u) grad h_v - (a h_v) grad h_u`.
 The terms `∓ (h_u h_v / c) a` from `cov_gradient_inner` cancel. -/
 theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (u v : W) (x : M) (a : TangentSpace I x) :
@@ -246,7 +246,7 @@ theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion ι)
     PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right, hu, hv]
   ring
 
-/-- **A radial field commutes with the rotations of the orthogonal planes**: for
+/-- A radial field commutes with the rotations of the orthogonal planes: for
 `⟪e, u⟫ = ⟪e, v⟫ = 0`, `[φ(h_e) grad h_e, K_{u v}] = 0`. In the torsion formula both covariant
 derivatives are `-(φ h_e / c) K`: `∇_X K` by `cov_rotationField` and `⟪u, e⟫ = ⟪v, e⟫ = 0`, `∇_K X`
 by `cov_smul_gradient_inner` and `K h_e = 0`. -/
@@ -284,7 +284,7 @@ theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersio
   exact ht
 
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- **Rotations pair as their linear fields**:
+/-- Rotations pair as their linear fields:
 `⟪K_{u v}, K_{u' v'}⟫ = ⟪h_u v - h_v u, h_u' v' - h_v' u'⟫`. -/
 theorem inner_rotationField_rotationField (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (u v u' v' : W) (x : M) :
@@ -337,7 +337,7 @@ theorem gradient_arccos_inner_sphere_eventuallyEq (e : V) {x : Metric.sphere (0 
   rw [Pi.smul_apply']
   exact h
 
-/-- **The gradient of the polar angle** `χ = arccos ⟪e, ·⟫` off `±e`:
+/-- The gradient of the polar angle `χ = arccos ⟪e, ·⟫` off `±e`:
 `P = -(1 / √(1 - h_e²)) grad h_e`, i.e. `-(sin χ)⁻¹ grad cos χ`. -/
 theorem gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
@@ -346,7 +346,7 @@ theorem gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V) 1}
         gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x :=
   (gradient_arccos_inner_sphere_eventuallyEq e hx).self_of_nhds
 
-/-- **The polar field in the ambient space**: `dι P = -(1 / √(1 - h²)) (e - h x)`, the unit vector
+/-- The polar field in the ambient space: `dι P = -(1 / √(1 - h²)) (e - h x)`, the unit vector
 at `x` along the great circle from `e`, pointing away from `e`. -/
 theorem mvfderiv_gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
@@ -359,7 +359,7 @@ theorem mvfderiv_gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V)
   simp only [div_one, ContMDiffMap.coeFn_mk] at h
   rw [h]
 
-/-- **The polar field is a unit field** off `±e`, for a unit vector `e`. -/
+/-- The polar field is a unit field off `±e`, for a unit vector `e`. -/
 theorem inner_gradient_arccos_inner_sphere {e : V} (he : ‖e‖ = 1) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
     inner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x)
@@ -377,7 +377,7 @@ theorem inner_gradient_arccos_inner_sphere {e : V} (he : ‖e‖ = 1) {x : Metri
   field_simp
   linarith
 
-/-- **The polar field is smooth off `±e`.** -/
+/-- The polar field is smooth off `±e`. -/
 theorem contMDiffAt_gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
     ContMDiffAt (𝓡 m) (𝓡 m).tangent ∞
@@ -410,7 +410,7 @@ theorem cov_gradient_arccos_inner_sphere_eq (e : V)
       hf.mdifferentiableAt_gradient
   exact cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq hg hg' Filter.univ_mem hP
 
-/-- **The polar field across the geodesic spheres**: for `a` tangent to the sphere `χ = const`
+/-- The polar field across the geodesic spheres: for `a` tangent to the sphere `χ = const`
 through `x` (`⟪e, dι a⟫ = 0`), `∇_a P = (h / √(1 - h²)) a = cot χ a`. -/
 theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsLeviCivitaConnection) (e : V)
     {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) (a : TangentSpace (𝓡 m) x)
@@ -427,7 +427,7 @@ theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsLeviCivitaConnection) (e 
   congr 1
   field_simp
 
-/-- **The polar field is geodesic**: `∇_P P = 0` off `±e`, for a unit vector `e`. -/
+/-- The polar field is geodesic: `∇_P P = 0` off `±e`, for a unit vector `e`. -/
 theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsLeviCivitaConnection) {e : V}
     (he : ‖e‖ = 1) {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) :
     cov (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V)))) x
@@ -450,7 +450,7 @@ theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsLeviCivitaConnection
   field_simp
   ring
 
-/-- **The polar field commutes with the rotations fixing `e`**: `[P, K_{u v}] = 0` off `±e` for
+/-- The polar field commutes with the rotations fixing `e`: `[P, K_{u v}] = 0` off `±e` for
 `⟪e, u⟫ = ⟪e, v⟫ = 0`. -/
 theorem mlieBracket_gradient_arccos_inner_sphere_rotationField (hcov : cov.IsLeviCivitaConnection)
     {e u v : V} (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0) {x : Metric.sphere (0 : V) 1}
@@ -468,7 +468,7 @@ theorem mlieBracket_gradient_arccos_inner_sphere_rotationField (hcov : cov.IsLev
   simp only [ContMDiffMap.coeFn_mk] at h
   exact h
 
-/-- **Rotations of the round sphere pair as their linear fields.** -/
+/-- Rotations of the round sphere pair as their linear fields. -/
 theorem inner_rotationField_rotationField_sphere (u v u' v' : V) (x : Metric.sphere (0 : V) 1) :
     inner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
         (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u' v' x) =
@@ -479,7 +479,7 @@ theorem inner_rotationField_rotationField_sphere (u v u' v' : V) (x : Metric.sph
   simp only [ContMDiffMap.coeFn_mk] at h
   exact h
 
-/-- **The rotations fixing `e` are orthogonal to the polar field** off `±e`. -/
+/-- The rotations fixing `e` are orthogonal to the polar field off `±e`. -/
 theorem inner_rotationField_gradient_arccos_inner_sphere {e u v : V} (hu : inner ℝ e u = 0)
     (hv : inner ℝ e v = 0) {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) :
     inner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
@@ -491,7 +491,7 @@ theorem inner_rotationField_gradient_arccos_inner_sphere {e u v : V} (hu : inner
   change _ * inner ℝ _ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x) = 0
   rw [h, mul_zero]
 
-/-- **The rotations fixing `e` are principal directions of the polar field**:
+/-- The rotations fixing `e` are principal directions of the polar field:
 `∇_K P = cot χ K` off `±e`, for `⟪e, u⟫ = ⟪e, v⟫ = 0`. -/
 theorem cov_gradient_arccos_inner_sphere_rotationField
     {cov : CovariantDerivative (𝓡 m) (EuclideanSpace ℝ (Fin m))
@@ -508,7 +508,7 @@ theorem cov_gradient_arccos_inner_sphere_rotationField
   simp only [ContMDiffMap.coeFn_mk] at h
   exact h
 
-/-- **Great circles through `e` are the integral curves of the polar field**: a curve of the
+/-- Great circles through `e` are integral curves of the polar field: a curve of the
 unit sphere which near `t` has the ambient form `cos (χ s) • e + sin (χ s) • n`, with `e`, `n`
 orthonormal and `sin (χ t) > 0`, is differentiable at `t` with velocity
 `χ'(t) • grad arccos ⟪e, ·⟫`. -/
@@ -554,7 +554,7 @@ theorem velocity_eq_smul_gradient_arccos_inner_sphere {c : ℝ → Metric.sphere
     linear_combination d * hsq
   · field_simp
 
-/-- **Rotations of the round sphere are smooth.** -/
+/-- Rotations of the round sphere are smooth. -/
 theorem contMDiff_rotationField_sphere (u v : V) :
     ContMDiff (𝓡 m) (𝓡 m).tangent ∞
       (T% (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v)) := by

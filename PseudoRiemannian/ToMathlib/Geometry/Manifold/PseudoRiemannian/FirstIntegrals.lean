@@ -13,11 +13,30 @@ public import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Energy and Killing momentum along curves
 
-Metric compatibility differentiates the squared velocity into twice its pairing with intrinsic
-acceleration. For a Killing field and a torsion-free metric connection, only its pairing with
-acceleration remains. Consequently both quantities are constant wherever the actual acceleration
-vanishes, on any connected open parameter domain. All signatures, including null velocity, are
-allowed; neither a positive tangent norm nor an extrinsic geodesic certificate is used.
+For a metric connection, the derivative of `⟪γ', γ'⟫` along a `C²` curve is twice its pairing
+with the covariant acceleration. For a Killing field `X` and a torsion-free metric connection, the
+derivative of `⟪X, γ'⟫` is the pairing of `X` with the acceleration. Hence both quantities are
+constant on every preconnected open set of parameters on which the acceleration vanishes: along a
+geodesic, `⟪γ', γ'⟫` and `⟪X, γ'⟫` are constant (O'Neill, Lemma 9.26 for the second). All
+signatures are allowed, null velocities included.
+
+## Main statements
+
+* `PseudoRiemannian.deriv_inner_velocity`, `PseudoRiemannian.IsKilling.deriv_inner_velocity`: the
+  derivatives of `⟪γ', γ'⟫` and of `⟪X, γ'⟫`.
+* `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`: `⟪γ', γ'⟫` is constant along a
+  geodesic.
+* `PseudoRiemannian.IsKilling.inner_velocity_eq_of_acceleration_eq_zero`: the **conservation
+  lemma**, `⟪X, γ'⟫` is constant along a geodesic (O'Neill, Lemma 9.26).
+
+## TODO
+
+* The other half of O'Neill's Lemma 9.26: a Killing field along a geodesic is a Jacobi field.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Lemma 9.26.
 -/
 
 public section
@@ -35,8 +54,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {t : ℝ}
 
-/-- **Energy derivative in every signature.** No division by the velocity or its squared length
-is used, so stationary and null curves are included. -/
+/-- The derivative of the energy: `d/dt ⟪γ', γ'⟫ = 2 ⟪∇_t γ', γ'⟫` for a metric connection, in
+every signature, stationary and null curves included. -/
 theorem deriv_inner_velocity (hcov : cov.IsMetricCompatible)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     deriv (fun u ↦ inner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
@@ -51,8 +70,8 @@ theorem deriv_inner_velocity (hcov : cov.IsMetricCompatible)
     (velocity I γ t).2)]
   ring
 
-/-- **Killing momentum derivative.** The Killing equation cancels the covariant derivative
-of the field against the velocity, leaving its pairing with the curve's acceleration. -/
+/-- The derivative of the Killing momentum: `d/dt ⟪X, γ'⟫ = ⟪X, ∇_t γ'⟫` for a Killing field `X`
+and a torsion-free metric connection. The Killing equation cancels the term `⟪∇_{γ'} X, γ'⟫`. -/
 theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
     (hX : IsKilling I X) (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
@@ -77,7 +96,8 @@ theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
       inner ℝ (X (γ t)) (cov.acceleration γ t) at h
   simpa only [hz, zero_add] using h
 
-/-- Metric energy is constant on a connected open domain where intrinsic acceleration vanishes. -/
+/-- `⟪γ', γ'⟫` is constant on a preconnected open set of parameters on which the acceleration
+vanishes, for a metric connection. -/
 theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsMetricCompatible)
     {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s)
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
@@ -97,7 +117,9 @@ theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsMetricCompatible
     exact (congrArg (fun r : ℝ ↦ 2 * r) (PseudoInnerProductSpace.inner_zero_left
       (show TangentSpace I (γ t) from (velocity I γ t).2))).trans (mul_zero 2)
 
-/-- Killing momentum is constant along every solution of the actual zero-acceleration equation. -/
+/-- The **conservation lemma** (O'Neill, Lemma 9.26): for a Killing field `X` and a torsion-free
+metric connection, `⟪X, γ'⟫` is constant on a preconnected open set of parameters on which the
+acceleration of `γ` vanishes. -/
 theorem IsKilling.inner_velocity_eq_of_acceleration_eq_zero
     {X : ∀ x : M, TangentSpace I x} (hX : IsKilling I X)
     (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)

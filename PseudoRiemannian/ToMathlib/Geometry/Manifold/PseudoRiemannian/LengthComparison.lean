@@ -11,15 +11,32 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Grad
 /-!
 # Lorentzian length comparisons
 
-A function with past-directed gradient of squared length at most `-1` bounds the length of
-future causal curves by its endpoint difference. Only differentiability along the open curve
-segment and continuity at its endpoints are needed, so a radial function may be singular at
-the initial point.
+On a manifold of index one, a function `f` with `⟪grad f, grad f⟫ ≤ -1` bounds the Lorentzian
+length of every `C¹` curve along which it does not decrease: `L(γ; a, b) ≤ f (γ b) - f (γ a)`.
+Only differentiability along the open segment and continuity at its endpoints are asked of `f`,
+so a radial function may be singular at the initial point.
 
-In a Lorentz vector space, a future causal curve has length at most the proper time of its
-endpoint displacement, including null displacements. Straight causal segments attain this
-bound. The same upper bound holds for orientation-preserving isometric immersions into a
-Lorentz vector space.
+In a Lorentz vector space a future causal curve is no longer than the straight segment between
+its endpoints, whose length is `√(-⟪q - p, q - p⟫)`, null displacements included. The same bound
+holds through an isometric immersion into a Lorentz vector space that maps future causal vectors
+to future causal vectors.
+
+## Main statements
+
+* `PseudoRiemannian.lorentzianLength_le_sub_of_gradient`: a steep time function bounds the
+  Lorentzian length.
+* `PseudoRiemannian.IsFutureCausalCurve.lorentzianLength_le_sqrt_neg_inner_sub`: the ambient
+  proper time bounds the length.
+* `PseudoRiemannian.lorentzianLength_lineMap`: the straight segment along `v` has length
+  `√(-⟪v, v⟫)`.
+* `PseudoRiemannian.IsFutureCausalCurve.lorentzianLength_le_lineMap`: straight causal segments
+  are the longest causal curves of a Lorentz vector space (the inequality of O'Neill's remark
+  after Proposition 5.34).
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 5 (Proposition 5.34 and the remark after it).
 -/
 
 open Set Function PseudoInnerProductSpace intervalIntegral
@@ -34,8 +51,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **A steep time function bounds proper time.** The gradient condition is needed only on the
-open segment; continuity of the composed function suffices at the endpoints. -/
+/-- A steep time function bounds proper time: if `⟪grad f, grad f⟫ ≤ -1` and `df (γ') ≥ 0` at the
+points of `γ` on `(a, b)`, all of index one, then `L(γ; a, b) ≤ f (γ b) - f (γ a)`. The gradient
+condition is needed only on the open segment; continuity of `f ∘ γ` suffices at the endpoints. -/
 theorem lorentzianLength_le_sub_of_gradient [FiniteDimensional ℝ E] [IsManifold I 1 M]
     [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
     {γ : ℝ → M} {a b : ℝ} {f : M → ℝ} (hab : a ≤ b)
@@ -73,7 +91,9 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProd
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **The ambient proper time bounds length** for an orientation-preserving isometric immersion.
+/-- The ambient proper time bounds the length: for an isometric immersion `ι` into a Lorentz
+vector space whose differential maps future causal vectors (for `T`) to future causal vectors
+(for `t`), a future causal curve has `L(γ; a, b) ≤ √(-⟪ι (γ b) - ι (γ a), ι (γ b) - ι (γ a)⟫)`.
 Testing against timelike covectors also covers null endpoint displacements. -/
 theorem IsFutureCausalCurve.lorentzianLength_le_sqrt_neg_inner_sub
     (hW : PseudoInnerProductSpace.index W = 1) (ht : IsTimelike t)
@@ -134,7 +154,7 @@ theorem IsFutureCausalCurve.lorentzianLength_le_sqrt_neg_inner_sub
     rw [he] at hc
     simpa only [PseudoInnerProductSpace.inner_comm (V s) u] using hc
 
-/-- **A straight segment realizes the proper time of its displacement.** This identity does
+/-- A straight segment realizes the proper time of its displacement. This identity does
 not require a signature or causality assumption. -/
 theorem lorentzianLength_lineMap (p v : W) :
     lorentzianLength 𝓘(ℝ, W) (fun s : ℝ ↦ p + s • v) 0 1 = √(-inner ℝ v v) := by
@@ -144,7 +164,7 @@ theorem lorentzianLength_lineMap (p v : W) :
   simp only [hd]
   simp
 
-/-- **Straight causal segments maximize proper time in a Lorentz vector space**, including
+/-- Straight causal segments maximize proper time in a Lorentz vector space, including
 null separation. The comparison curve may have any increasing parameter interval. -/
 theorem IsFutureCausalCurve.lorentzianLength_le_lineMap (hW : PseudoInnerProductSpace.index W = 1)
     (ht : IsTimelike t) {δ : ℝ → W}

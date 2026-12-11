@@ -8,12 +8,45 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
 
 /-!
-# The Ricci symbol and harmonic gauge
+# The principal symbol of the Ricci tensor
 
-We use the real symbol convention in which a derivative contributes a covector `ξ`.
-The principal part is measured by subtracting the Ricci tensors of two metric jets
-with identical value and first derivative. No coordinates adapted to the metric,
-background field equation, or signature assumption is needed.
+For a symmetric form `G`, a covector `ξ` and a symmetric form `h` on `E`, `ricciSymbol G ξ h` is
+the principal symbol of the Ricci tensor at the metric value `G`, in the real convention in which a
+derivative contributes `ξ`: changing only the second derivatives of a metric by `ξ ⊗ ξ ⊗ h` changes
+its Ricci tensor in a chart by `ricciSymbol G ξ h`. It is `½ (ξ ⊗ β + β ⊗ ξ) - ½ G⁻¹(ξ, ξ) h`,
+where `β = harmonicGaugeSymbol G ξ h` is the symbol of the Bianchi operator
+`h ↦ div h - ½ d (tr_G h)` and `ξ ⊗ a + a ⊗ ξ = killingSymbol ξ a` is the symbol of the Lie
+derivative of the metric along a vector field. No adapted coordinates and no signature are
+assumed.
+
+Off the null cone, where `G⁻¹(ξ, ξ) ≠ 0`, the kernel of the symbol is exactly the image of
+`killingSymbol ξ`, the directions of infinitesimal diffeomorphisms, and its image is the kernel of
+the Bianchi symbol, the principal part of the contracted Bianchi identity. On the null cone the
+kernel is cut out by the Bianchi symbol. Once the Bianchi symbol vanishes (harmonic, or wave,
+gauge) the symbol is the scalar wave symbol `-½ G⁻¹(ξ, ξ) h` on each component.
+
+## Main definitions
+
+* `PseudoRiemannian.killingSymbol ξ a`: the symmetrized product `ξ ⊗ a + a ⊗ ξ`.
+* `PseudoRiemannian.harmonicGaugeSymbol G ξ h`: the symbol of the Bianchi operator,
+  `h(G⁻¹ ξ, ·) - ½ tr (G⁻¹ h) ξ`.
+* `PseudoRiemannian.waveGaugeInChart g z`: the lowered contracted Christoffel vector
+  `w ↦ g_{wk} g^{ij} Γ^k_{ij}` of a field of forms in a chart.
+* `PseudoRiemannian.ricciSymbol G ξ h`: the principal symbol of the Ricci tensor.
+
+## Main statements
+
+* `PseudoRiemannian.ricciInChart_sub_of_rankOne_jet`, `ricciInChart_add_quadratic`: `ricciSymbol`
+  is the symbol of the Ricci tensor in a chart, at every invertible symmetric metric value.
+* `PseudoRiemannian.waveGaugeInChart_sub_of_rankOne_jet`: changing the first derivatives by
+  `ξ ⊗ h` changes the lowered contracted Christoffel vector by the Bianchi symbol.
+* `PseudoRiemannian.ricciSymbol_killingSymbol`, `ricciSymbol_eq_zero_iff`,
+  `ricciSymbol_eq_zero_iff_of_null`: the kernel of the symbol, off and on the null cone.
+* `PseudoRiemannian.harmonicGaugeSymbol_ricciSymbol`, `exists_ricciSymbol_eq_iff`: the
+  contracted Bianchi identity for the symbol, and the image of the symbol off the null cone.
+* `PseudoRiemannian.existsUnique_harmonicGaugeSymbol_sub_killingSymbol_eq_zero`,
+  `ricciSymbol_sub_harmonicGauge`: off the null cone every `h` has a unique representative
+  modulo `killingSymbol ξ` with vanishing Bianchi symbol, on which the symbol is scalar.
 -/
 
 open ContinuousLinearMap
@@ -25,24 +58,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- The symbol of the metric Lie derivative with the infinitesimal displacement lowered. -/
+/-- The symbol `ξ ⊗ a + a ⊗ ξ` of the Lie derivative of the metric along a vector field, the
+field lowered to the covector `a`. -/
 noncomputable def killingSymbol (ξ a : E →L[ℝ] ℝ) : E →L[ℝ] E →L[ℝ] ℝ :=
   ξ.smulRight a + a.smulRight ξ
 
 variable [FiniteDimensional ℝ E]
 
-/-- Divergence minus half the differential of the trace, at a covector. -/
+/-- The symbol at `ξ` of the Bianchi operator `h ↦ div h - ½ d (tr_G h)`:
+`h(G⁻¹ ξ, ·) - ½ tr (G⁻¹ h) ξ`. -/
 noncomputable def harmonicGaugeSymbol (G : E →L[ℝ] E →L[ℝ] ℝ) (ξ : E →L[ℝ] ℝ)
     (h : E →L[ℝ] E →L[ℝ] ℝ) : E →L[ℝ] ℝ :=
   h (G.inverse ξ) - (LinearMap.trace ℝ E (G.inverse ∘L h).toLinearMap / 2) • ξ
 
-/-- The lowered wave-coordinate gauge source, `g_{wk} g^{ij} Γ^k_{ij}`, evaluated on `w`.
-The trace contracts both input slots of the Christoffel symbol. -/
+/-- The lowered contracted Christoffel vector `g_{wk} g^{ij} Γ^k_{ij}` of a field of forms,
+evaluated on `w`. The trace contracts both input slots of the Christoffel symbols. -/
 noncomputable def waveGaugeInChart (g : E → E →L[ℝ] E →L[ℝ] ℝ) (z w : E) : ℝ :=
   LinearMap.trace ℝ E ((g z).inverse ∘L
     (compL ℝ E E ℝ ((g z).flip w) ∘L christoffel g z)).toLinearMap
 
-/-- The real second-order symbol of the Ricci tensor. -/
+/-- The principal symbol of the Ricci tensor at the metric value `G` and the covector `ξ`. -/
 noncomputable def ricciSymbol (G : E →L[ℝ] E →L[ℝ] ℝ) (ξ : E →L[ℝ] ℝ)
     (h : E →L[ℝ] E →L[ℝ] ℝ) : E →L[ℝ] E →L[ℝ] ℝ :=
   (2 : ℝ)⁻¹ • (killingSymbol ξ (harmonicGaugeSymbol G ξ h) - ξ (G.inverse ξ) • h)
@@ -100,8 +135,9 @@ theorem harmonicGaugeSymbol_killingSymbol_left {G : E →L[ℝ] E →L[ℝ] ℝ}
     trace_inverse_killingSymbol hs, add_apply]
   ring
 
-/-- Changing only the first metric jet by `ξ ⊗ h` changes the actual contracted Christoffel
-source by the harmonic symbol. No second derivatives or symmetry of `h` are required. -/
+/-- Changing only the first derivatives of the metric by `ξ ⊗ h` changes the lowered contracted
+Christoffel vector by the Bianchi symbol. No second derivatives or symmetry of `h` are
+required. -/
 theorem waveGaugeInChart_sub_of_rankOne_jet {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
     (hinv : (g₁ z).IsInvertible) (hs : ∀ u v, g₁ z u v = g₁ z v u) (h0 : g₁ z = g₂ z)
     (ξ : E →L[ℝ] ℝ) (h : E →L[ℝ] E →L[ℝ] ℝ)
@@ -128,7 +164,7 @@ theorem waveGaugeInChart_sub_of_rankOne_jet {g₁ g₂ : E → E →L[ℝ] E →
   simp only [harmonicGaugeSymbol, sub_apply, smul_apply, flip_apply, smul_eq_mul]
   ring
 
-/-- Gauge change acts by the scalar wave symbol on the harmonic gauge condition. -/
+/-- On a symmetrized product `killingSymbol ξ a`, the Bianchi symbol is `G⁻¹(ξ, ξ) a`. -/
 theorem harmonicGaugeSymbol_killingSymbol {G : E →L[ℝ] E →L[ℝ] ℝ}
     (hs : ∀ x y, G x y = G y x) (ξ a : E →L[ℝ] ℝ) :
     harmonicGaugeSymbol G ξ (killingSymbol ξ a) = ξ (G.inverse ξ) • a := by
@@ -138,7 +174,7 @@ theorem harmonicGaugeSymbol_killingSymbol {G : E →L[ℝ] E →L[ℝ] ℝ}
   abel
 
 omit [FiniteDimensional ℝ E] in
-/-- Subtraction of metric variations commutes with the harmonic gauge symbol. -/
+/-- The Bianchi symbol is additive in the variation of the metric. -/
 theorem harmonicGaugeSymbol_sub (G : E →L[ℝ] E →L[ℝ] ℝ) (ξ : E →L[ℝ] ℝ)
     (h k : E →L[ℝ] E →L[ℝ] ℝ) :
     harmonicGaugeSymbol G ξ (h - k) = harmonicGaugeSymbol G ξ h - harmonicGaugeSymbol G ξ k := by
@@ -159,8 +195,9 @@ theorem harmonicGaugeSymbol_smul (G : E →L[ℝ] E →L[ℝ] ℝ) (ξ : E →L[
   simp only [harmonicGaugeSymbol, he, map_smul, sub_apply, smul_apply, smul_eq_mul]
   ring
 
-/-- Off the characteristic cone each gauge orbit has a unique harmonic representative,
-obtained by subtracting the pure gauge with covector `Bξ h / g⁻¹(ξ,ξ)`. -/
+/-- Off the null cone, every `h` has a unique representative modulo `killingSymbol ξ` with
+vanishing Bianchi symbol, obtained by subtracting `killingSymbol ξ a` with
+`a = harmonicGaugeSymbol G ξ h / G⁻¹(ξ, ξ)`. -/
 theorem existsUnique_harmonicGaugeSymbol_sub_killingSymbol_eq_zero
     {G : E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ x y, G x y = G y x)
     {ξ : E →L[ℝ] ℝ} (hq : ξ (G.inverse ξ) ≠ 0) (h : E →L[ℝ] E →L[ℝ] ℝ) :
@@ -170,7 +207,7 @@ theorem existsUnique_harmonicGaugeSymbol_sub_killingSymbol_eq_zero
   intro a ha
   rw [ha, smul_smul, inv_mul_cancel₀ hq, one_smul]
 
-/-- On the characteristic cone the harmonic condition is invariant under every gauge change. -/
+/-- On the null cone, the Bianchi symbol is invariant under adding any `killingSymbol ξ a`. -/
 theorem harmonicGaugeSymbol_sub_killingSymbol_of_null {G : E →L[ℝ] E →L[ℝ] ℝ}
     (hs : ∀ x y, G x y = G y x) {ξ : E →L[ℝ] ℝ}
     (hq : ξ (G.inverse ξ) = 0) (h : E →L[ℝ] E →L[ℝ] ℝ) (a : E →L[ℝ] ℝ) :
@@ -178,7 +215,7 @@ theorem harmonicGaugeSymbol_sub_killingSymbol_of_null {G : E →L[ℝ] E →L[�
   rw [harmonicGaugeSymbol_sub, harmonicGaugeSymbol_killingSymbol hs, hq, zero_smul, sub_zero]
 
 omit [FiniteDimensional ℝ E] in
-/-- At a null covector the Ricci kernel is the harmonic constraint. -/
+/-- At a null covector, the kernel of the Ricci symbol is the kernel of the Bianchi symbol. -/
 theorem ricciSymbol_eq_zero_iff_of_null {G : E →L[ℝ] E →L[ℝ] ℝ}
     {ξ : E →L[ℝ] ℝ} (hq : ξ (G.inverse ξ) = 0) (h : E →L[ℝ] E →L[ℝ] ℝ) :
     ricciSymbol G ξ h = 0 ↔ harmonicGaugeSymbol G ξ h = 0 := by
@@ -195,7 +232,7 @@ theorem ricciSymbol_eq_zero_iff_of_null {G : E →L[ℝ] E →L[ℝ] ℝ}
   · simp [ricciSymbol, he, hq, smul_apply]
 
 omit [FiniteDimensional ℝ E] in
-/-- The harmonic correction leaves the scalar wave symbol acting componentwise. -/
+/-- Removing the Bianchi term leaves the scalar wave symbol `-½ G⁻¹(ξ, ξ) h`. -/
 theorem ricciSymbol_sub_harmonicGauge (G : E →L[ℝ] E →L[ℝ] ℝ)
     (ξ : E →L[ℝ] ℝ) (h : E →L[ℝ] E →L[ℝ] ℝ) :
     ricciSymbol G ξ h - (2 : ℝ)⁻¹ • killingSymbol ξ (harmonicGaugeSymbol G ξ h) =
@@ -203,7 +240,8 @@ theorem ricciSymbol_sub_harmonicGauge (G : E →L[ℝ] E →L[ℝ] ℝ)
   unfold ricciSymbol
   module
 
-/-- Diffeomorphism directions are in the kernel of the Ricci symbol at every covector. -/
+/-- The directions of infinitesimal diffeomorphisms are in the kernel of the Ricci symbol at
+every covector. -/
 theorem ricciSymbol_killingSymbol {G : E →L[ℝ] E →L[ℝ] ℝ}
     (hs : ∀ x y, G x y = G y x) (ξ a : E →L[ℝ] ℝ) :
     ricciSymbol G ξ (killingSymbol ξ a) = 0 := by
@@ -212,7 +250,8 @@ theorem ricciSymbol_killingSymbol {G : E →L[ℝ] E →L[ℝ] ℝ}
     smul_eq_mul, killingSymbol_apply, zero_apply]
   ring
 
-/-- Away from the null cone the gauge directions exhaust the kernel. -/
+/-- Away from the null cone, the directions of infinitesimal diffeomorphisms exhaust the
+kernel of the Ricci symbol. -/
 theorem ricciSymbol_eq_zero_iff {G : E →L[ℝ] E →L[ℝ] ℝ}
     (hs : ∀ x y, G x y = G y x) {ξ : E →L[ℝ] ℝ} (hq : ξ (G.inverse ξ) ≠ 0)
     (h : E →L[ℝ] E →L[ℝ] ℝ) :
@@ -227,7 +266,8 @@ theorem ricciSymbol_eq_zero_iff {G : E →L[ℝ] E →L[ℝ] ℝ}
   · rintro ⟨a, rfl⟩
     exact ricciSymbol_killingSymbol hs ξ a
 
-/-- The principal contracted Bianchi identity. -/
+/-- The contracted Bianchi identity for the symbol: the Bianchi symbol kills the image of the
+Ricci symbol. -/
 theorem harmonicGaugeSymbol_ricciSymbol {G : E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ u v, G u v = G v u)
     (ξ : E →L[ℝ] ℝ) (h : E →L[ℝ] E →L[ℝ] ℝ) :
     harmonicGaugeSymbol G ξ (ricciSymbol G ξ h) = 0 := by
@@ -236,8 +276,8 @@ theorem harmonicGaugeSymbol_ricciSymbol {G : E →L[ℝ] E →L[ℝ] ℝ} (hs : 
   ext u
   simp
 
-/-- Away from the null cone the Ricci image consists exactly of sources satisfying the
-principal contracted Bianchi identity. A harmonic preimage is `-2 f / g⁻¹(ξ,ξ)`. -/
+/-- Away from the null cone, the image of the Ricci symbol is the kernel of the Bianchi symbol;
+`-2 f / G⁻¹(ξ, ξ)` is a preimage of such an `f`. -/
 theorem exists_ricciSymbol_eq_iff {G : E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ u v, G u v = G v u)
     {ξ : E →L[ℝ] ℝ} (hq : ξ (G.inverse ξ) ≠ 0) (f : E →L[ℝ] E →L[ℝ] ℝ) :
     (∃ h, ricciSymbol G ξ h = f) ↔ harmonicGaugeSymbol G ξ f = 0 := by

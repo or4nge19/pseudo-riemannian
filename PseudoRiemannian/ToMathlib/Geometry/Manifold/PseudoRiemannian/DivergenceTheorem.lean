@@ -9,54 +9,49 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Dive
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DivergenceChart
 
 /-!
-# The divergence theorem of a pseudo-Riemannian manifold
+# The divergence theorem on a pseudo-Riemannian manifold
 
-Let `M` be a boundaryless pseudo-Riemannian manifold of dimension `k + 1` and any signature, with
-metric `g y = innerSL` the fibrewise pseudo-inner product, a `C¹` field of nondegenerate forms.
-Its volume density is noether's `μ_g = Manifold.volumeDensity I g`, `b ↦ √|det g (bᵢ, bⱼ)|` on
-tangent frames, with no orientation of `M`. This file identifies the Levi-Civita divergence
-`div X = tr ∇X` (`CovariantDerivative.divergence`) with noether's divergence of the density,
-`d̃ (i_X μ_g) = θ_X μ_g` (Bourbaki, *Variétés* 11.3.4), and so integrates it:
+Let `M` be a pseudo-Riemannian manifold without boundary, of dimension `k + 1` and any signature,
+whose metric `g` is a `C¹` field of nondegenerate forms. Its volume density
+`μ_g = Manifold.volumeDensity I g` is `b ↦ √|det g(bᵢ, bⱼ)|` on tangent frames (O'Neill,
+Lemma 7.19) and needs no orientation of `M`. The Levi-Civita divergence `div X = tr ∇X`
+(`CovariantDerivative.divergence`) is the divergence of this density, `d̃ (i_X μ_g) = div X • μ_g`
+(O'Neill, Lemma 7.21), and the Stokes formula for twisted forms integrates it:
+`∫_M div X dvol_g = 0` for a `C¹` field `X` of compact support, and over a region `A` the
+integral of `div X` is the flux of `X` through the regular boundary of `A`.
+
+## Main statements
 
 * `PseudoRiemannian.chartDensity_volumeDensity_innerSL`: on the chart target, the chart density
-  of `μ_g` is `√|det G|`, `G = metricInChart I x₀` on the model basis `e = finBasisOfFinrankEq`:
-  both read `⟪∂ᵢ, ∂ⱼ⟫` through the tangent coordinate change.
-  `PseudoRiemannian.sqrt_abs_det_metricInChart_eq_abs_det_mul_chartDensity`: on any frame `b`,
-  `√|det G_b| = |det_e b| · m` (the Gram law); the constant cancels in `D m / m`.
+  of `μ_g` is `√|det G|`, with `G = metricInChart I x₀` on the model basis.
+* `PseudoRiemannian.sqrt_abs_det_metricInChart_eq_abs_det_mul_chartDensity`: on any frame `b`,
+  `√|det G_b| = |det_e b| · m`, so the constant cancels in `D m / m`.
 * `CovariantDerivative.IsLeviCivitaConnection.orientedDensity_divergence_volumeDensity`:
-  **`d̃ (i_X μ_g) = div X • μ_g`** at every point where `X` is differentiable, for every
-  orientation field: noether's chart formula `(D m (X̂) + tr (D X̂) m) / m` at the chart centre
-  (`DifferentialForm.orientedDensity_divergence_eq_div_smul`) is the Levi-Civita divergence in
-  the chart (`IsLeviCivitaConnection.divergence_eq_trace_fderiv_add_fderiv_sqrt_div`). This is
-  the hypothesis `hdiv` of noether's divergence theorems, discharged.
+  `d̃ (i_X μ_g) = div X • μ_g` at every point where `X` is differentiable, for every orientation
+  field.
 * `CovariantDerivative.IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`:
-  **the divergence theorem**, `∫_M div X dvol_g = 0` for a `C¹` field of compact support.
+  the **divergence theorem** `∫_M div X dvol_g = 0`, for a `C¹` field `X` vanishing off a compact
+  set.
 * `CovariantDerivative.IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_flux`:
-  **the divergence theorem with boundary**, `∫_A div X dvol_g` is the flux of `X` through the
-  regular boundary of a region `A`, read along any admissible parametrization (noether's
-  `DifferentialForm.densityIntegral_smul_eq_flux_of_divergence`).
+  the **divergence theorem** on a region `A`: `∫_A div X dvol_g` is the flux of `X` through the
+  regular boundary of `A`, read along any admissible parametrization.
 
-**Hypotheses.**
-* `I.Boundaryless`, `IsManifold I 2 M`: ROUTE (the Levi-Civita divergence in a chart, where
-  `range I = univ` turns noether's `fderivWithin _ (range I)` into `fderiv`, and the chart formula
-  of `d̃`). In the closed theorem the boundarylessness it supplies is FORCED (noether: `[0, ∞)`,
-  `X = -φ ∂ₓ`).
-* `T2Space M`, `MeasurableSpace E`, `BorelSpace E`: ROUTE (noether's density integral and Stokes).
-* `IsContMDiffPseudoRiemannianBundle I 1`: the hypothesis of the Levi-Civita chart formula, and
-  with nondegeneracy what makes the chart density of `μ_g` of class `C¹`
-  (`Manifold.contDiffWithinAt_chartDensity_volumeDensity`; there nondegeneracy is FORCED,
-  `g = y² dy²` on `ℝ` having chart density `|y|`).
-* `X` differentiable at the point: the hypothesis of both chart formulas.
-* `X` of class `C¹` and vanishing off a compact `K`: FORCED (noether's examples on `ℝ`, Euclidean
-  metric: `X = tanh x ∂ₓ` has `∫ div X = 2`; a Cantor-function field).
-* `finrank ℝ E = k + 1`: definition (a density is read on top-degree frames).
-* The boundary data `hA … hbi` of the flux theorem: noether's, with its verdicts.
+## Implementation notes
+
+Both integral formulas assume that `M` has no boundary (`ModelWithCorners.Boundaryless`): the two
+divergences are identified in charts whose range is the whole model space, where
+`fderivWithin _ (range I)` is `fderiv`.
+
+## TODO
+
+Prove the flux formula on manifolds with boundary or corners.
 
 ## References
 
-* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.3.4.
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983): the divergence (after Definition 3.47) and the divergence theorem.
+  Press (1983), the divergence after Definition 3.47, Lemmas 7.19 and 7.21, and Exercise 7.5.
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.3.4 (the
+  Stokes formula for twisted forms).
 -/
 
 open Bundle Set Filter Module PseudoRiemannian ContinuousAlternatingMap
@@ -73,7 +68,7 @@ namespace PseudoRiemannian
 
 variable [IsManifold I 1 M] {n : ℕ} [Fact (finrank ℝ E = n)] {x₀ : M} {z : E}
 
-/-- **The chart density of the volume density is `√|det G|`**, `G` the metric in the chart on the
+/-- The chart density of the volume density is `√|det G|`, `G` the metric in the chart on the
 model basis: both read `⟪∂ᵢ, ∂ⱼ⟫` at `φ⁻¹ z`, the coordinate vectors being carried by the tangent
 coordinate change (`TangentBundle.symmL_trivializationAt_eq_core`). -/
 theorem chartDensity_volumeDensity_innerSL (hz : z ∈ (extChartAt I x₀).target) :
@@ -90,7 +85,7 @@ theorem chartDensity_volumeDensity_innerSL (hz : z ∈ (extChartAt I x₀).targe
   ext i j
   exact PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _
 
-/-- **The Gram law in the chart**: on any frame `b` of the model space, `√|det G_b|` is the chart
+/-- The Gram law in the chart: on any frame `b` of the model space, `√|det G_b|` is the chart
 density of the volume density times `|det_e b|`, `e` the model basis (`G_b = Pᵀ G_e P`). -/
 theorem sqrt_abs_det_metricInChart_eq_abs_det_mul_chartDensity
     (hz : z ∈ (extChartAt I x₀).target) (b : Fin n → E) :
@@ -118,10 +113,11 @@ variable [I.Boundaryless] [IsManifold I 2 M]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {k : ℕ} [Fact (finrank ℝ E = k + 1)] {X : Π x : M, TangentSpace I x}
 
-/-- **The Levi-Civita divergence is the divergence of the volume density** (Bourbaki, *Variétés*
-11.3.4), in every signature: `d̃ (i_X μ_g) = div X • μ_g` at a point where `X` is differentiable,
-for every orientation field `o`. In the chart at `x` noether's formula
-`(D m (X̂) + tr (D X̂) m) / m` is `tr (D X̂) + D m (X̂) / m` with `m = √|det G|`
+/-- The Levi-Civita divergence is the divergence of the volume density (O'Neill, Lemma 7.21),
+in every signature: `d̃ (i_X μ_g) = div X • μ_g` at a point where `X` is differentiable, for every
+orientation field `o`. In the chart at `x` the formula `(D m (X̂) + tr (D X̂) m) / m` of
+`DifferentialForm.orientedDensity_divergence_eq_div_smul` is `tr (D X̂) + D m (X̂) / m` with
+`m = √|det G|`
 (`chartDensity_volumeDensity_innerSL`), which is `div X`
 (`divergence_eq_trace_fderiv_add_fderiv_sqrt_div`); `m ≠ 0` since `g` is nondegenerate. -/
 theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsLeviCivitaConnection)
@@ -172,10 +168,10 @@ theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsLeviCivitaConnect
 
 variable [T2Space M] [MeasurableSpace E] [BorelSpace E]
 
-/-- **The divergence theorem** (O'Neill; Bourbaki, *Variétés* 11.3.4), in every signature and
-with no orientation of `M`: `∫_M div X dvol_g = 0` for a Levi-Civita connection and a field `X`
-of class `C¹` vanishing off a compact set. noether's
-`Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_divergence` with its `hdiv` discharged by
+/-- The **divergence theorem**, in every signature and with no orientation of `M`:
+`∫_M div X dvol_g = 0` for a Levi-Civita connection and a field `X` of class `C¹` vanishing off a
+compact set. It is `Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_divergence`, an
+instance of the Stokes formula (Bourbaki, *Variétés* 11.3.4), with its `hdiv` discharged by
 `orientedDensity_divergence_volumeDensity`: `X` is differentiable on `K` and zero near any point
 off the closed set `K`. -/
 theorem densityIntegral_divergence_mul_volumeDensity_eq_zero (hcov : cov.IsLeviCivitaConnection)
@@ -199,12 +195,13 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_zero (hcov : cov.IsLeviC
     (funext fun x ↦ hcov.orientedDensity_divergence_volumeDensity _ (hXd x))
 
 open Classical in
-/-- **The divergence theorem with boundary** (O'Neill; Bourbaki, *Variétés* 11.3.4), in every
-signature and with no orientation of `M`: for a Levi-Civita connection, a field `X` of class `C¹`
-on `A ∩ K` vanishing off the closed set `K`, and a region `A` with `A ∩ K` compact,
-`∫_A div X dvol_g` is the flux of `X` through the regular boundary of `A`, read along any
-admissible parametrization `f : M₀ → M` with outward orientation map `ĩ` (the hypotheses
-`hA … hbi` of noether's `DifferentialForm.densityIntegral_divergence_eq_flux`). -/
+/-- The **divergence theorem** on a region, in every signature and with no orientation of `M`:
+for a Levi-Civita connection, a field `X` of class `C¹` on `A ∩ K` vanishing off the closed set
+`K`, and a region `A` with `A ∩ K` compact, `∫_A div X dvol_g` is the flux of `X` through the
+regular boundary of `A`, read along any admissible parametrization `f : M₀ → M` with outward
+orientation map `ĩ` (the hypotheses `hA … hbi` of
+`DifferentialForm.densityIntegral_divergence_eq_flux`, an instance of Bourbaki, *Variétés*
+11.3.4). -/
 theorem densityIntegral_divergence_mul_volumeDensity_eq_flux
     {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀]
     [MeasurableSpace E₀] [BorelSpace E₀] {H₀ : Type*} [TopologicalSpace H₀]

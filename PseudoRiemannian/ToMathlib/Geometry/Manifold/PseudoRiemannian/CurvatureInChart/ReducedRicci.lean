@@ -9,22 +9,42 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Curv
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Symmetric
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Contraction
 
-/-! # The harmonic-reduced Ricci operator
+/-! # The reduced Ricci operator in a chart
 
-The chart gauge vector `waveGaugeVectorInChart` is the inverse-metric contraction of the
-Christoffel symbol. The harmonic reduction `reducedRicciInChart` subtracts the symmetrized
-derivative of that vector with its output index lowered *after* differentiation.
+For a field of forms `g` in a chart, the contracted Christoffel vector
+`H = waveGaugeVectorInChart g`, `H^k = g^{ij} Γ^k_{ij}`, is the inverse-metric contraction of the
+Christoffel symbols; coordinates in which it vanishes are called harmonic. The reduced Ricci
+tensor `reducedRicciInChart g` subtracts from the Ricci tensor in the chart the symmetrized
+derivative of `H`, its index lowered after differentiation:
+`Ric^H(v, w) = Ric(v, w) - (g(∂_v H, w) + g(∂_w H, v)) / 2`.
 
-* `reducedRicciInChart_sub_of_firstJet`: two symmetric `C²` germs with a common first jet differ
-  in reduced Ricci by `−½ g⁻¹`-trace of the difference of their Hessians.
-* `reducedRicciInChart_eq_wave_add_firstOrder`: hence reduced Ricci is the wave term
-  `−½ g⁻¹ ∂²g` plus `reducedRicciFirstOrder (g z) (Dg z)`, the reduced Ricci of the affine metric
-  with the same first jet.
-* `ricci_symmL_eq_reducedRicciInChart`: where the gauge vector vanishes near the point, the
-  intrinsic Ricci tensor on coordinate vectors is the reduced Ricci tensor of the chart metric.
-* `reducedRicciInChart_metricInChart_eq_wave_add_firstOrder`,
-  `ricci_symmL_eq_wave_add_firstOrder`: for a `C²` metric on a `C³` manifold it is therefore the
-  wave term plus `reducedRicciFirstOrder` of the chart metric.
+The reduced operator is quasilinear: its second-order part is `-½ g^{ij} ∂_i ∂_j g`, and the rest,
+`reducedRicciFirstOrder (g z) (Dg z)`, depends only on the first jet. In Lorentzian signature the
+second-order part is the wave operator on each component of the metric, which is how the Einstein
+equations become a system of wave equations in harmonic (wave) gauge.
+
+## Main definitions
+
+* `PseudoRiemannian.contractInverseMetric G T`: the contraction of a vector-valued two-tensor `T`
+  with the inverse of the form `G`.
+* `PseudoRiemannian.waveGaugeVectorInChart g z`: the contracted Christoffel vector.
+* `PseudoRiemannian.reducedRicciInChart g z`: the reduced Ricci tensor.
+* `PseudoRiemannian.reducedRicciFirstOrder G P`: its first-order part, the reduced Ricci tensor
+  at `0` of the affine field `y ↦ G + P y`.
+
+## Main statements
+
+* `PseudoRiemannian.reducedRicciInChart_sub_of_firstJet`: two symmetric `C²` germs with a common
+  first jet differ in reduced Ricci by `-½` the `g⁻¹`-trace of the difference of their Hessians.
+* `PseudoRiemannian.reducedRicciInChart_eq_wave_add_firstOrder`: hence the reduced Ricci tensor
+  is `-½ g⁻¹ ∂²g + reducedRicciFirstOrder (g z) (Dg z)`.
+* `PseudoRiemannian.reducedRicciInChart_eq_ricci_of_harmonic`,
+  `ricci_symmL_eq_reducedRicciInChart`: where the contracted Christoffel vector vanishes near the
+  point, the Ricci tensor, in the chart and on coordinate vectors of a manifold, is the reduced
+  one.
+* `PseudoRiemannian.reducedRicciInChart_metricInChart_eq_wave_add_firstOrder`,
+  `ricci_symmL_eq_wave_add_firstOrder`: the same decomposition for the metric of a manifold in a
+  chart, for a `C²` metric on a `C³` manifold.
 -/
 
 public section
@@ -62,7 +82,7 @@ theorem contractInverseMetric_eq_trace {G : Form} (hs : ∀ u v, G u v = G v u) 
   simpa [Matrix.diag_apply, LinearMap.toMatrix_apply] using
     (apply_inverse_comm hs (b.coord i).toContinuousLinearMap (T (b i))).symm
 
-/-- On the pseudo-inner-product carrier, scalar contraction specializes to its metric trace. -/
+/-- On a pseudo-inner product space, scalar contraction is the metric trace. -/
 theorem contractInverseMetric_flatEquiv [PseudoInnerProductSpace ℝ E] (T : Form) :
     contractInverseMetric (PseudoInnerProductSpace.flatEquiv E : Form) T =
       PseudoInnerProductSpace.metricTrace T := by
@@ -75,7 +95,7 @@ theorem contractInverseMetric_flatEquiv [PseudoInnerProductSpace ℝ E] (T : For
 @[expose] noncomputable def waveGaugeVectorInChart (g : E → Form) (z : E) : E :=
   contractInverseMetric (g z) (christoffel g z)
 
-/-- Lowering the coordinate gauge vector recovers the contracted Christoffel source. -/
+/-- Lowering the contracted Christoffel vector gives `waveGaugeInChart`. -/
 theorem apply_waveGaugeVectorInChart {g : E → Form} {z : E} (hs : ∀ u v, g z u v = g z v u)
     (w : E) : g z (waveGaugeVectorInChart g z) w = waveGaugeInChart g z w := by
   classical
@@ -100,7 +120,8 @@ theorem reducedRicciInChart_apply (g : E → Form) (z v w : E) :
        g z (fderiv ℝ (waveGaugeVectorInChart g) z w) v) / 2 := by
   simp [reducedRicciInChart, div_eq_mul_inv, mul_comm, mul_add]
 
-/-- Harmonic coordinates on a neighborhood recover Ricci at the point. -/
+/-- Where the contracted Christoffel vector vanishes near `z`, the reduced Ricci tensor at `z` is
+the Ricci tensor. -/
 theorem reducedRicciInChart_eq_ricci_of_harmonic {g : E → Form} {z : E}
     (h : ∀ᶠ y in 𝓝 z, waveGaugeVectorInChart g y = 0) :
     reducedRicciInChart g z = ricciInChart g z := by
@@ -108,7 +129,7 @@ theorem reducedRicciInChart_eq_ricci_of_harmonic {g : E → Form} {z : E}
   ext v w
   simp [reducedRicciInChart_apply, he.fderiv_eq]
 
-/-- The full derivative of the coordinate gauge vector. In a fixed basis both the
+/-- The derivative of the contracted Christoffel vector. In a fixed basis both the
 connection coefficients and the raised dual basis vary with the metric. -/
 theorem fderiv_waveGaugeVectorInChart_apply {ι : Type*} [Fintype ι] (b : Basis ι ℝ E)
     {g : E → Form} {z : E} (hg : ContDiffAt ℝ 2 g z) (hi : (g z).IsInvertible) (v : E) :
@@ -151,7 +172,7 @@ theorem fderiv_fderiv_apply₂ {g : E → Form} {z : E} (hg : ContDiffAt ℝ 2 g
 
 /-- Evaluation of a dual coordinate in an orthogonal basis for an invertible form.
 The diagonal entries may have either sign. -/
-theorem coord_eq_smul_of_orthogonal {ι : Type*} [Fintype ι] (b : Basis ι ℝ E)
+theorem coord_eq_smul_of_orthogonal {ι : Type*} (b : Basis ι ℝ E)
     {G : Form} (hi : G.IsInvertible) (ho : G.toBilinForm.IsOrthoᵢ b) (i : ι) :
     (b.coord i).toContinuousLinearMap = (G (b i) (b i))⁻¹ • G (b i) := by
   classical
@@ -187,7 +208,7 @@ theorem christoffel_eq_of_firstJet {g₁ g₂ : E → Form} {z₁ z₂ : E}
   ext u v
   rw [christoffel_apply, christoffel_apply, h0, h1]
 
-/-- **The lowered derivative of the Christoffel symbol**: the Koszul combination of the
+/-- The lowered derivative of the Christoffel symbol: the Koszul combination of the
 Hessian of the metric, minus the derivative of the metric on the Christoffel symbol. -/
 theorem apply_fderiv_christoffel_eq_secondFDeriv {g : E → Form} {z : E}
     (hg : ContDiffAt ℝ 2 g z) (hi : (g z).IsInvertible) (u v w c : E) :
@@ -227,7 +248,7 @@ theorem apply_fderiv_christoffel_sub_of_firstJet {g₁ g₂ : E → Form} {z₁ 
   ring
 
 /-- For two metric germs with a common first jet, in a basis `b` orthogonal for their common
-value, the derivatives of the coordinate gauge vectors differ by the trace over `b` of the
+value, the derivatives of the contracted Christoffel vectors differ by the trace over `b` of the
 difference of the derivatives of the Christoffel symbols. -/
 theorem fderiv_waveGaugeVectorInChart_sub_of_firstJet {ι : Type*} [Fintype ι] (b : Basis ι ℝ E)
     {g₁ g₂ : E → Form} {z₁ z₂ : E}
@@ -337,14 +358,15 @@ theorem affineJet_spec (G : F) (P : E →L[ℝ] F) :
     funext fun y ↦ (P.hasFDerivAt.const_add G (x := y)).fderiv
   exact ⟨contDiff_const.add P.contDiff, hd, by simp [secondFDeriv, hd]⟩
 
-/-- The lower-order part of harmonic-reduced Ricci: the reduced Ricci tensor at the origin of
-the affine metric `y ↦ G + P y` with prescribed value and derivative. It is defined for every
+/-- The first-order part of the reduced Ricci operator: the reduced Ricci tensor at `0` of the
+affine metric `y ↦ G + P y` with prescribed value and derivative. It is defined for every
 `G`; the theorems about it assume `G` invertible. -/
 @[expose] noncomputable def reducedRicciFirstOrder (G : Form) (P : E →L[ℝ] Form) : Form :=
   reducedRicciInChart (fun y ↦ G + P y) 0
 
-/-- The quasilinear decomposition of the harmonic-reduced Ricci operator. In Lorentzian
-signature the Hessian term is the scalar wave principal part on each metric component. -/
+/-- The quasilinear decomposition of the reduced Ricci operator: `-½ g⁻¹ ∂²g` plus the
+first-order part. In Lorentzian signature the second-order term is the wave operator on each
+component of the metric. -/
 theorem reducedRicciInChart_eq_wave_add_firstOrder {g : E → Form} {z : E}
     (hc : ContDiffAt ℝ 2 g z) (hi : (g z).IsInvertible)
     (hs : ∀ᶠ y in 𝓝 z, ∀ v w, g y v w = g y w v) :
@@ -404,13 +426,13 @@ variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
 
-/-- **Ricci in harmonic coordinates**: where the coordinate gauge vector vanishes near the
-point, the intrinsic Ricci tensor on coordinate vectors is the harmonic-reduced Ricci tensor of
-the chart metric. The context is a `C¹` metric on a `C²` manifold, where the regularity instance
+/-- Ricci in harmonic coordinates: where the contracted Christoffel vector vanishes near the
+point, the intrinsic Ricci tensor on coordinate vectors is the reduced Ricci tensor of the metric
+in the chart. The context is a `C¹` metric on a `C²` manifold, where the regularity instance
 `ContMDiffCovariantDerivative cov 1`, under which `CovariantDerivative.ricci` is stated, is a
 genuine binder: `hcov` implies it only for a `C²` metric on a `C³` manifold
 (`IsLeviCivitaConnection.contMDiffCovariantDerivative` at `n = 1`). For such a metric
-`ricci_symmL_eq_wave_add_firstOrder` composes this with the quasilinear wave form. -/
+`ricci_symmL_eq_wave_add_firstOrder` composes this with the quasilinear decomposition. -/
 theorem ricci_symmL_eq_reducedRicciInChart
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
@@ -424,12 +446,11 @@ theorem ricci_symmL_eq_reducedRicciInChart
 
 omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- **The quasilinear wave form of the reduced Ricci tensor of a chart metric**: for a `C²` metric
-on a `C³` manifold, `reducedRicciInChart_eq_wave_add_firstOrder` applies to the chart metric at
-every point of the chart target, through `contDiffOn_metricInChart`,
-`isInvertible_metricInChart` and `metricInChart_comm`. The first derivative is written
-`(fderiv … :)`, elaborated before its expected type: against it, instance synthesis for
-`E →L[ℝ] E →L[ℝ] ℝ` times out in the manifold context. -/
+/-- The quasilinear decomposition of the reduced Ricci tensor of the metric in a chart: for a
+`C²` metric on a `C³` manifold, `reducedRicciInChart_eq_wave_add_firstOrder` applies at every
+point of the chart target, through `contDiffOn_metricInChart`, `isInvertible_metricInChart` and
+`metricInChart_comm`. The first derivative is written `(fderiv … :)` so that it elaborates before
+its expected type, against which instance synthesis for `E →L[ℝ] E →L[ℝ] ℝ` times out. -/
 theorem reducedRicciInChart_metricInChart_eq_wave_add_firstOrder [IsManifold I 3 M]
     [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
     {x₀ : M} {z : E} (hz : z ∈ (extChartAt I x₀).target) :
@@ -444,9 +465,9 @@ theorem reducedRicciInChart_metricInChart_eq_wave_add_firstOrder [IsManifold I 3
     filter_upwards [hn] with y hy v w using metricInChart_comm hy v w
   exact reducedRicciInChart_eq_wave_add_firstOrder hc (isInvertible_metricInChart hz) hs
 
-/-- **The quasilinear wave form of Ricci in harmonic coordinates**: for a `C²` metric on a `C³`
-manifold, where the coordinate gauge vector vanishes near the point, the intrinsic Ricci tensor
-on coordinate vectors is `−½ g⁻¹∂²g + Q(g, ∂g)` of the chart metric `g`, with
+/-- The quasilinear decomposition of Ricci in harmonic coordinates: for a `C²` metric on a `C³`
+manifold, where the contracted Christoffel vector vanishes near the point, the intrinsic Ricci
+tensor on coordinate vectors is `−½ g⁻¹∂²g + Q(g, ∂g)` of the chart metric `g`, with
 `Q = reducedRicciFirstOrder`: `ricci_symmL_eq_reducedRicciInChart` composed with
 `reducedRicciInChart_metricInChart_eq_wave_add_firstOrder`. At this regularity the instance on
 `cov` is implied by `hcov` (`IsLeviCivitaConnection.contMDiffCovariantDerivative`); it is a

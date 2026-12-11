@@ -10,24 +10,39 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 /-!
 # Material transport of the dust stress tensor and Ricci curvature
 
-The induced connection differentiates the rank-one stress tensor by the Leibniz rule.
+The induced connection differentiates the rank-one dust tensor `ρ U♭ ⊗ U♭` by the Leibniz rule.
 Mass conservation and density-weighted geodesic motion cancel its derivative along the flow
 against the volume expansion, including at vacuum points. For a candidate reduced Ricci tensor,
-the differentiated source equation is equivalent to vanishing of the material covariant
-derivative of the defect. Initial data and evolution of the reduced system enter separately.
+the differentiated source equation is equivalent to the vanishing of the material covariant
+derivative of the defect. For a solution of Einstein's equation with a dust source, Ricci obeys
+the transport equation `∇_U Ric = -(div U) (Ric - (2Λ / (n - 2)) g)` outside dimension two.
 
-In §2.2, Eq. (2.8) of Y. Choquet-Bruhat and H. Friedrich, *Motion of Isolated bodies*,
-the authors obtain equations “which are of third order in $g$ but still do not contain
-derivatives of $r$”. Here the density derivative is eliminated by the continuity equation.
-<https://arxiv.org/pdf/gr-qc/0605096#page=5>
+## Main statements
 
-## Hypotheses of `SatisfiesEinstein.homBundle_ricci_of_dust`
+* `CovariantDerivative.IsMetricCompatible.homBundle_dust_of_continuity`: conserved mass and
+  density-weighted geodesic motion transport the dust tensor.
+* `CovariantDerivative.IsMetricCompatible.homBundle_sub_dust_source_eq_zero_iff`: the
+  differentiated equation of a candidate tensor is transport of its defect from the dust source.
+* `CovariantDerivative.SatisfiesEinstein.homBundle_ricci_of_dust`: material transport of Ricci for
+  Einstein dust.
 
-* `finrank ℝ E ≠ 2` is **forced**: in dimension two the Einstein tensor vanishes identically, so
-  Einstein's equation does not determine Ricci and trace reversal divides by `n − 2`.
-* The unit normalization `⟪U, U⟫ = −1` near `x` is the form of the dust model; the contracted
-  Bianchi identity yields mass conservation and geodesic motion only for a normalized velocity.
-* Torsion-free metric compatibility is the Levi-Civita hypothesis of the Bianchi identity.
+## Implementation notes
+
+This is the third-order equation (2.8) of Choquet-Bruhat and Friedrich, which contains no
+derivative of the density; here that derivative is eliminated by the continuity equation. The
+hypothesis `finrank ℝ E ≠ 2` is that of
+trace reversal: in dimension two the Einstein tensor vanishes
+(`CovariantDerivative.IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so Einstein's
+equation does not determine Ricci.
+
+## References
+
+* Y. Choquet-Bruhat and H. Friedrich, *Motion of isolated bodies*, Class. Quantum Grav. 23
+  (2006), 5941–5950, arXiv:gr-qc/0605096, §2.2, p. 5.
+
+## Tags
+
+dust, Einstein equation, Ricci tensor, material derivative
 -/
 
 public section
@@ -165,7 +180,7 @@ theorem IsMetricCompatible.homBundle_of_dust_source (hcov : cov.IsMetricCompatib
 
 /-- The differentiated equation for a candidate tensor is exactly parallel transport of its
 defect from the dust source. The right side uses the prescribed source at the point; the
-candidate need not satisfy the original equation, even at that point. -/
+candidate need not satisfy the undifferentiated equation, even at that point. -/
 theorem IsMetricCompatible.homBundle_sub_dust_source_eq_zero_iff (hcov : cov.IsMetricCompatible)
     {R S : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ} {b c : ℝ}
     (hR : MDiffAt (TB% R) x)
@@ -187,7 +202,7 @@ variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 4 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 2]
 
-/-- **Material transport of Ricci for Einstein dust.** The cosmological metric term is
+/-- Material transport of Ricci for Einstein dust. The cosmological metric term is
 parallel. Trace reversal, the contracted Bianchi identity and the dust transport identity
 give the equation in every spacetime dimension other than two, including at zero density. -/
 theorem SatisfiesEinstein.homBundle_ricci_of_dust {Λ κ : ℝ}

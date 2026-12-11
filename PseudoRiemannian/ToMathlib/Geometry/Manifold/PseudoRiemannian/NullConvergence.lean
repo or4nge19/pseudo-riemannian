@@ -10,12 +10,50 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequality
 
 /-!
-# Null focusing in Einstein spacetimes
+# The null energy and null convergence conditions
 
-Contracting Einstein's equation with a null vector eliminates both the scalar-curvature
-and cosmological terms. For a perfect fluid the only contribution is the enthalpy density
-times the square of the measured frequency. Thus the Raychaudhuri source can be read
-directly from the matter model, including dust.
+A covariant two-tensor `B` is nonnegative on the null cone if `B(v, v) ≥ 0` for every null `v`:
+for a stress-energy tensor this is the null energy condition, for the Ricci tensor the null
+convergence condition. Adding a multiple of the metric does not change it, so Einstein's equation
+`G + Λ g = κ T` on a null `v` reads `Ric(v, v) = κ T(v, v)`, with no scalar curvature and no
+cosmological term, and for `κ > 0` the two conditions are equivalent, for every `Λ` and in every
+dimension. A perfect fluid with timelike velocity satisfies the null energy condition iff
+`ρ + p ≥ 0` (in index one, given a nonzero null vector), and a minimally coupled scalar field
+satisfies it for every potential.
+With the null Raychaudhuri equation on the screen this gives the Raychaudhuri inequality
+`θ' ≤ -θ² / d` of a twist-free null geodesic congruence and the optical equation with a
+perfect-fluid source.
+
+## Main definitions
+
+* `PseudoInnerProductSpace.NonnegOnNullCone B`: `B(v, v) ≥ 0` for every null `v`.
+
+## Main statements
+
+* `PseudoInnerProductSpace.nonnegOnNullCone_add_smul_metric_iff`: adding `c g` changes nothing.
+* `PseudoRiemannian.nonnegOnNullCone_perfectFluid_iff`,
+  `PseudoRiemannian.nonnegOnNullCone_perfectFluid_iff_of_timelike`: the null energy condition of
+  a perfect fluid.
+* `PseudoRiemannian.nonnegOnNullCone_scalarFieldStress`: the null energy condition of a scalar
+  field.
+* `CovariantDerivative.raychaudhuri_nullScreen_le`: the Raychaudhuri inequality under null
+  convergence, with its equality case.
+* `CovariantDerivative.SatisfiesEinstein.ricci_null`,
+  `CovariantDerivative.SatisfiesEinstein.nullConvergence_iff_nullEnergy`: Einstein's equation on
+  the null cone.
+* `CovariantDerivative.SatisfiesEinstein.raychaudhuri_perfectFluid`: the null optical equation
+  with a perfect-fluid source.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.4 (perfect fluids).
+* S. W. Hawking, G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University
+  Press (1973).
+
+## Tags
+
+null energy condition, null convergence condition, perfect fluid, Raychaudhuri equation
 -/
 
 public section
@@ -34,8 +72,7 @@ this is the null energy condition. Applied to Ricci this is the null convergence
   ∀ v : V, inner ℝ v v = 0 → 0 ≤ B v v
 
 /-- Adding an arbitrary metric term preserves null nonnegativity in either direction. -/
-theorem nonnegOnNullCone_add_smul_metric_iff [IsTopologicalAddGroup V] [ContinuousSMul ℝ V]
-    (B : V →L[ℝ] V →L[ℝ] ℝ) (c : ℝ) :
+theorem nonnegOnNullCone_add_smul_metric_iff (B : V →L[ℝ] V →L[ℝ] ℝ) (c : ℝ) :
     let g : V →L[ℝ] V →L[ℝ] ℝ := innerSL (𝕜 := ℝ)
     NonnegOnNullCone (B + c • g) ↔ NonnegOnNullCone B := by
   have eval (v : V) (hv : inner ℝ v v = 0) :
@@ -55,8 +92,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {x : M}
 
-/-- The exact perfect-fluid null energy criterion, including signatures without nonzero null
-vectors and velocities orthogonal to the entire null cone. -/
+/-- A perfect fluid satisfies the null energy condition iff `ρ + p ≥ 0` or its velocity is
+orthogonal to every null vector. -/
 theorem nonnegOnNullCone_perfectFluid_iff {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x} :
     NonnegOnNullCone (perfectFluid ρ p U x) ↔
       0 ≤ ρ x + p x ∨ ∀ v : TangentSpace I x, inner ℝ v v = 0 → inner ℝ (U x) v = 0 := by
@@ -74,10 +111,10 @@ theorem nonnegOnNullCone_perfectFluid_iff {ρ p : M → ℝ} {U : Π x : M, Tang
         (mul_nonneg hp (mul_self_nonneg (inner ℝ (U x) v)))
     · simp [perfectFluid_apply, hv, ho v hv]
 
-/-- For timelike flow in index one, any nonzero null direction detects the sign of the
-enthalpy density. -/
+/-- In index one, given a nonzero null vector, a perfect fluid with timelike velocity satisfies
+the null energy condition iff `ρ + p ≥ 0`. -/
 theorem nonnegOnNullCone_perfectFluid_iff_of_timelike {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
-    [FiniteDimensional ℝ E] (hind : index (TangentSpace I x) = 1) (hU : IsTimelike (U x))
+    (hind : index (TangentSpace I x) = 1) (hU : IsTimelike (U x))
     {l : TangentSpace I x} (hl : IsNull l) :
     NonnegOnNullCone (perfectFluid ρ p U x) ↔ 0 ≤ ρ x + p x := by
   rw [nonnegOnNullCone_perfectFluid_iff, or_iff_left]
@@ -138,7 +175,7 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
   · rintro ⟨he, hr⟩
     linarith only [h.2, he, hr]
 
-/-- Einstein's equation evaluated twice on a null direction. -/
+/-- On a null vector `v`, Einstein's equation reads `Ric(v, v) = κ T(v, v)`. -/
 theorem SatisfiesEinstein.ricci_null
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (he : cov.SatisfiesEinstein Λ κ T) {v : TangentSpace I x} (hn : inner ℝ v v = 0) :
