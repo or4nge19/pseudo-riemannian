@@ -208,6 +208,14 @@ theorem skewForm_apply (u v : ℝ × ℝ) :
     skewForm u v = u.1 * v.1 + u.1 * v.2 - u.2 * v.1 + u.2 * v.2 := by
   simp [skewForm]
 
+/-- `skewForm` is nondegenerate. -/
+theorem isInvertible_skewForm : skewForm.IsInvertible := by
+  refine isInvertible_of_nondegenerate fun v hv ↦ ?_
+  have h1 := hv (1, 0)
+  have h2 := hv (0, 1)
+  simp only [skewForm_apply] at h1 h2
+  ext <;> simp <;> linarith
+
 /-- The shear `(x, t) ↦ (x, t + x²)` of `ℝ²`. -/
 @[expose] def realShear : ℝ × ℝ → ℝ × ℝ := ⇑(CovarianceTest.shear ℝ)
 
@@ -254,13 +262,7 @@ theorem realShear_falsifies_symmetric :
     .of_forall fun y a b ↦ by simp [skewPullback]
   have hg0 : skewPullback 0 = skewForm :=
     ext fun a ↦ ext fun b ↦ by simp [skewPullback, fderiv_realShear_zero]
-  have hg : (skewPullback 0).IsInvertible := by
-    rw [hg0]
-    refine isInvertible_of_nondegenerate fun v hv ↦ ?_
-    have h1 := hv (1, 0)
-    have h2 := hv (0, 1)
-    simp only [skewForm_apply] at h1 h2
-    ext <;> simp <;> linarith
+  have hg : (skewPullback 0).IsInvertible := hg0 ▸ isInvertible_skewForm
   refine ⟨hF, hF', hh, hpull, hg, rfl, fun hs ↦ ?_, fun hlaw ↦ ?_⟩
   · have h := hs (1, 0) (0, 1)
     simp only [skewForm_apply] at h
