@@ -73,6 +73,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityLocal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityNaturality
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.OpenSubset
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.StokesHausdorff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
