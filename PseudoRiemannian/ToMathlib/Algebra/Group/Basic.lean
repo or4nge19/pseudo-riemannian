@@ -22,6 +22,6 @@ instance search.
 
 public section
 
-/-- **The negation of a nonzero element is nonzero**, as an instance. -/
+/-- The negation of a nonzero element is nonzero, as an instance. -/
 instance NeZero.neg {α : Type*} [SubtractionMonoid α] {a : α} [NeZero a] : NeZero (-a) :=
   ⟨neg_ne_zero.mpr (NeZero.ne a)⟩

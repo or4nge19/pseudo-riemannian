@@ -10,14 +10,16 @@ public import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Products over the subsets of `Fin (n + 1)` of a given size
 
-`Fin.prod_univ_succAbove` one level up: the `(k + 1)`-subsets of `Fin (n + 1)` split at a pivot
-`i` into those avoiding `i`, the images of the `(k + 1)`-subsets of `Fin n` under `i.succAbove`,
-and those containing it, `insert i` of the images of the `k`-subsets.
+The `(k + 1)`-subsets of `Fin (n + 1)` split at a pivot `i` into those avoiding `i`, the images of
+the `(k + 1)`-subsets of `Fin n` under `i.succAbove`, and those containing it, `insert i` of the
+images of the `k`-subsets. This is `Fin.prod_univ_succAbove` one level up, on the powerset.
 
-`Fin.prod_mul_prod_succ_eq_one`: two products over `Fin (n + 1)` and `Fin (n + 2)` whose factors
-cancel pairwise after the unpaired first factor are `1`, `Fin.prod_univ_succ` on the second.
+## Main statements
 
-Upstream target: `Mathlib/Algebra/BigOperators/Fin.lean`.
+* `Fin.prod_powersetCard_succ_univ_succAbove`: a product over the `(k + 1)`-subsets of
+  `Fin (n + 1)`, split by whether they contain `i`.
+* `Fin.prod_mul_prod_succ_eq_one`: two products over `Fin (n + 1)` and `Fin (n + 2)` whose factors
+  cancel pairwise, after an unpaired first factor `1`, multiply to `1`.
 -/
 
 @[expose] public section

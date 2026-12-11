@@ -12,26 +12,21 @@ public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 /-!
 # Dimension and scaling of homogeneous polynomials
 
-This file owns two facts about the space `Pₙ = homogeneousSubmodule σ R n` of homogeneous
-polynomials of degree `n` in `d = card σ` variables that pinned Mathlib lacks: its dimension is
-the number `C(d + n − 1, n)` of monomials of degree `n`, and a homogeneous polynomial of degree
-`n` scales by `rⁿ` under `x ↦ r • x`.
+The space `Pₙ = homogeneousSubmodule σ R n` of homogeneous polynomials of degree `n` in
+`d = card σ` variables has dimension the number `C(d + n − 1, n)` of monomials of degree `n`, and
+a homogeneous polynomial of degree `n` scales by `rⁿ` under `x ↦ r • x`.
 
 ## Main statements
 
 * `MvPolynomial.instFiniteHomogeneousSubmodule`: `Pₙ` is a finite module for finite `σ`.
-* `MvPolynomial.finrank_homogeneousSubmodule`: `dim Pₙ = C(d + n − 1, n)`.
+* `MvPolynomial.finrank_homogeneousSubmodule`: `dim Pₙ = C(d + n − 1, n)`, over any commutative
+  semiring with the strong rank condition.
 * `MvPolynomial.IsHomogeneous.eval_smul`: `p (r • x) = rⁿ p x` for `p ∈ Pₙ`.
 
 ## Implementation notes
 
-`finrank_homogeneousSubmodule` is ported from openai/math,
-`lean/OAI/Geometry/HarmonicGrowth/Angular.lean` (`homogeneous_finrank`) at commit `fd4aeeb2`
-(Apache 2.0). The origin states it for `MvPolynomial (Fin n) ℝ`; here `σ` is any `Fintype` and
-the coefficients any commutative semiring with the strong rank condition (every nontrivial
-commutative ring). The proof is the origin's: `Pₙ` is the span of the monomials of degree `n`
-(`homogeneousSubmodule_eq_finsupp_supported`), which `Finset.finsuppAntidiag` counts. The
-instance and `IsHomogeneous.eval_smul` are new.
+`Pₙ` is the span of the monomials of degree `n`
+(`MvPolynomial.homogeneousSubmodule_eq_finsupp_supported`), which `Finset.finsuppAntidiag` counts.
 -/
 
 public section
@@ -62,7 +57,7 @@ theorem IsHomogeneous.eval_smul {p : MvPolynomial σ R} {n : ℕ} (hp : p.IsHomo
   simp only [eval_monomial, Pi.smul_apply, smul_eq_mul, mul_pow, Finsupp.prod_mul, hr]
   ring
 
-/-- **Dimension of `Pₙ`**: `C(d + n − 1, n)` with `d = card σ`, the number of exponent vectors
+/-- Dimension of `Pₙ`: `C(d + n − 1, n)` with `d = card σ`, the number of exponent vectors
 `σ →₀ ℕ` of total degree `n` (stars and bars). With `d = 0` it is `1` at `n = 0` (the
 constants) and `0` otherwise. -/
 theorem finrank_homogeneousSubmodule [Fintype σ] [StrongRankCondition R] (n : ℕ) :

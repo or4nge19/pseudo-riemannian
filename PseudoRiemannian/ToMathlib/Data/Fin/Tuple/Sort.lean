@@ -11,17 +11,17 @@ public import Mathlib.Data.Finset.Sort
 /-!
 # Sorting a tuple indexed by a finite linear order
 
-Mathlib sorts `Fin n`-tuples (`Tuple.sort`). An arbitrary finite linearly ordered index type
-sorts just as well, and that is what a sum over the permutations of an abstract slot type needs:
+Mathlib sorts `Fin n`-tuples (`Tuple.sort`). A tuple indexed by an arbitrary finite linear order
+sorts just as well: an injective family becomes strictly monotone after a unique permutation of
+the index.
+
+## Main statements
 
 * `Tuple.exists_perm_strictMono_comp`: an injective `f : ι → α` becomes strictly monotone after
   a permutation of `ι`, obtained from `Tuple.sort` along the monotone enumeration
-  `Fintype.orderIsoFinOfCardEq`;
-* `Tuple.eq_of_strictMono_comp`: that permutation is unique, for a target `Preorder` and a
-  merely `Finite` index, since strictly monotone maps out of a well-founded order are determined
-  by their range.
-
-Upstream target: `Mathlib/Data/Fin/Tuple/Sort.lean`.
+  `Fintype.orderIsoFinOfCardEq`.
+* `Tuple.eq_of_strictMono_comp`: that permutation is unique, for a target `Preorder`, since
+  strictly monotone maps out of a well-founded order are determined by their range.
 -/
 
 @[expose] public section

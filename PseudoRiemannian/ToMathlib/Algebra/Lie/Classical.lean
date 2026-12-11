@@ -26,10 +26,11 @@ indefinite orthogonal Lie algebra `so' p q` has the same dimension `(p + q)(p + 
 
 ## Main statements
 
-* `LieAlgebra.Orthogonal.indefiniteDiagonal_mul_indefiniteDiagonal`,
-  `LieAlgebra.Orthogonal.dotProduct_indefiniteDiagonal_mulVec`, `LieAlgebra.Orthogonal.mem_so'`
-* `LieAlgebra.Orthogonal.finrank_so`
-* `LieAlgebra.Orthogonal.finrank_so'`
+* `LieAlgebra.Orthogonal.indefiniteDiagonal_mul_indefiniteDiagonal`: `η² = 1`.
+* `LieAlgebra.Orthogonal.dotProduct_indefiniteDiagonal_mulVec`: the form of `η` in coordinates.
+* `LieAlgebra.Orthogonal.mem_so'`: `X ∈ so' p q R` iff `Xᵀ η = -(η X)`.
+* `LieAlgebra.Orthogonal.finrank_so`: `so n` has dimension `n (n - 1) / 2`.
+* `LieAlgebra.Orthogonal.finrank_so'`: `so' p q` has the dimension of `so (p ⊕ q)`.
 -/
 
 public section
@@ -120,7 +121,7 @@ theorem _root_.Fintype.card_subtype_fst_lt_snd {n : Type*} [Fintype n] [LinearOr
 
 variable (n : Type*) [Fintype n] [DecidableEq n]
 
-/-- The **dimension of `so n`** over a field with `2 ≠ 0` is `n (n - 1) / 2`: in any linear order
+/-- The dimension of `so n` over a field with `2 ≠ 0` is `n (n - 1) / 2`: in any linear order
 of `n`, a skew-symmetric matrix is determined by its entries above the diagonal, which are free. -/
 theorem finrank_so : finrank R (so n R) = Fintype.card n * (Fintype.card n - 1) / 2 := by
   classical
@@ -161,7 +162,7 @@ theorem finrank_so : finrank R (so n R) = Fintype.card n * (Fintype.card n - 1) 
 
 variable (p q : Type*) [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
 
-/-- The **dimension of `so' p q`** is that of `so (p ⊕ q)`: `X ↦ η X` is a linear involution of
+/-- The dimension of `so' p q` is that of `so (p ⊕ q)`: `X ↦ η X` is a linear involution of
 matrices mapping the `η`-skew-adjoint matrices onto the skew-symmetric ones. -/
 theorem finrank_so' :
     finrank R (so' p q R) =

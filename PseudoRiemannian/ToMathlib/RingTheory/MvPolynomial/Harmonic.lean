@@ -16,12 +16,12 @@ public import PseudoRiemannian.ToMathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
 # Harmonic polynomials
 
-This file owns the algebraic layer of spherical harmonics in any finite number `d = card σ` of
-variables: the polynomial Laplacian `Δ = ∑ᵢ ∂ᵢ²`, the squared norm `|x|² = ∑ᵢ Xᵢ²`, the
+This file develops the algebraic layer of spherical harmonics in any finite number `d = card σ`
+of variables: the polynomial Laplacian `Δ = ∑ᵢ ∂ᵢ²`, the squared norm `|x|² = ∑ᵢ Xᵢ²`, the
 angular-momentum derivations `Lᵢⱼ = Xᵢ ∂ⱼ − Xⱼ ∂ᵢ`, and the space `Hₙ = Pₙ ⊓ ker Δ` of harmonic
 homogeneous polynomials of degree `n` inside the space `Pₙ` of homogeneous ones. Restricted to
 the unit sphere, `Hₙ` is the space of spherical harmonics of degree `n`; this file stays purely
-algebraic, so that the sphere and `L²` layers consume it.
+algebraic.
 
 ## Main definitions
 
@@ -66,24 +66,17 @@ Over a field of characteristic zero:
 
 ## Implementation notes
 
-Ported from openai/math, `lean/OAI/Geometry/Relativity/CKS/HeatBase.lean` at commit `fd4aeeb2`
-(Apache 2.0): `laplacian`, `radiusSq`, `laplacian_radiusSq_mul_homogeneous`,
-`laplacian_radial_power`, `harmonic_radial_decomposition`, `rotation`, `rotation_casimir`,
-`harmonic_rotation_eigenvalue`. The origin works in `MvPolynomial (Fin 3) ℝ` and closes the
-algebra by `Fin.sum_univ_three`; here `σ` is any `Fintype` and the coefficients any commutative
-semiring (a commutative ring for `Lᵢⱼ`, a `ℚ`-algebra for the decompositions, a
-characteristic-zero field for the dimension count), with the sums over `σ` handled by
-`Finset.sum_ite_eq` and `Finset.sum_mul_sum`. Renamed to Mathlib
-naming: `radiusSq → normSq`, `rotation → angularMomentum`,
-`harmonicPolynomials → harmonicSubmodule`. Surjectivity of `Δ (|x|² ·)` is proved by a strong
-induction on the degree that peels off one harmonic component at a time, instead of through the
-origin's `radialHarmonicSpan`. The orthogonal invariance and the closed dimension formula are
-new.
+The index type `σ` is any `Fintype` and the coefficients any commutative semiring: a commutative
+ring for `Lᵢⱼ`, a `ℚ`-algebra for the decompositions, and a field of characteristic zero for the
+dimension count. Surjectivity of `Δ (|x|² ·)` is proved by a strong induction on the degree that
+peels off one harmonic component at a time.
 
 ## References
 
-* S. Axler, P. Bourdon, W. Ramey, *Harmonic Function Theory*, 2nd ed., ch. 5.
-* E. M. Stein, G. Weiss, *Introduction to Fourier Analysis on Euclidean Spaces*, ch. IV §2.
+* S. Axler, P. Bourdon, W. Ramey, *Harmonic Function Theory*, 2nd ed., ch. 5 (not
+  corpus-verified).
+* E. M. Stein, G. Weiss, *Introduction to Fourier Analysis on Euclidean Spaces*, ch. IV §2 (not
+  corpus-verified).
 -/
 
 @[expose] public section
@@ -366,7 +359,7 @@ theorem eval_aeval_mulVec (x : σ → R) (p : MvPolynomial σ R) :
   ext i
   simp [mulVec, dotProduct]
 
-/-- **Rotation invariance of the Laplacian**: for `A` orthogonal, `Δ (p ∘ A) = (Δ p) ∘ A`. The
+/-- Rotation invariance of the Laplacian: for `A` orthogonal, `Δ (p ∘ A) = (Δ p) ∘ A`. The
 chain rule (`pderiv_aeval`) gives `∑ₖ ∂ₖ² (p ∘ A) = ∑ᵢⱼ (∂ᵢ∂ⱼ p ∘ A) ∑ₖ Aⱼₖ Aᵢₖ`, and
 `A Aᵀ = 1` keeps the diagonal. -/
 theorem laplacian_aeval_mulVec (hA : A ∈ orthogonalGroup σ R) (p : MvPolynomial σ R) :
@@ -466,7 +459,7 @@ theorem homogeneousSubmodule_le_map_laplacian_comp_mulLeft_normSq [Nonempty σ] 
   obtain ⟨q, hq, hqΔ⟩ := key n 0 p hp
   exact ⟨q, hq, by simpa using hqΔ⟩
 
-/-- **Fischer decomposition**: `Pₙ₊₂ = Hₙ₊₂ + |x|² Pₙ`, with disjoint summands by
+/-- Fischer decomposition: `Pₙ₊₂ = Hₙ₊₂ + |x|² Pₙ`, with disjoint summands by
 `MvPolynomial.disjoint_harmonicSubmodule_map_mulLeft_normSq`. Subtract from `p` a preimage
 `|x|² q` of `Δ p` under `Δ (|x|² ·)`; for `d = 0`, `Δ = 0` and `Pₙ₊₂ = Hₙ₊₂`. -/
 theorem homogeneousSubmodule_eq_harmonicSubmodule_sup (n : ℕ) :
@@ -542,7 +535,7 @@ theorem map_laplacian_homogeneousSubmodule [Nonempty σ] (n : ℕ) :
   rintro _ ⟨p, hp, rfl⟩
   simpa using (show p.IsHomogeneous (n + 2) from hp).laplacian
 
-/-- **Direct Fischer decomposition**: a harmonic polynomial divisible by `|x|²` with a
+/-- Direct Fischer decomposition: a harmonic polynomial divisible by `|x|²` with a
 homogeneous quotient vanishes. On each finite module `Pₙ`, the surjective endomorphism
 `Δ (|x|² ·)` is injective by the Orzech property of commutative rings. -/
 theorem disjoint_harmonicSubmodule_map_mulLeft_normSq (n : ℕ) :
@@ -583,7 +576,7 @@ theorem map_laplacian_comp_mulLeft_normSq_homogeneousSubmodule [Nonempty σ] (n 
     (show p.IsHomogeneous n from hp)
   simpa [add_comm] using h.laplacian
 
-/-- **Iterated Fischer decomposition** as an equality of submodules. The reverse inclusion
+/-- Iterated Fischer decomposition as an equality of submodules. The reverse inclusion
 uses homogeneity of each radial power times its harmonic component. -/
 theorem homogeneousSubmodule_eq_iSup_normSq_pow_mul_harmonic (n : ℕ) :
     homogeneousSubmodule σ R n = ⨆ j ∈ Finset.range (n / 2 + 1),
@@ -602,7 +595,7 @@ section Field
 
 variable [Fintype σ] {K : Type*} [Field K] [CharZero K]
 
-/-- **Dimension count** `dim Hₙ₊₂ + dim Pₙ = dim Pₙ₊₂` for `d ≥ 1`: rank–nullity for
+/-- Dimension count `dim Hₙ₊₂ + dim Pₙ = dim Pₙ₊₂` for `d ≥ 1`: rank–nullity for
 `Δ : Pₙ₊₂ → Pₙ`, which is onto (`homogeneousSubmodule_le_map_laplacian`) with kernel `Hₙ₊₂`. -/
 theorem finrank_harmonicSubmodule_add_finrank [Nonempty σ] (n : ℕ) :
     Module.finrank K (harmonicSubmodule σ K (n + 2)) +
@@ -624,10 +617,10 @@ theorem finrank_harmonicSubmodule_add_finrank [Nonempty σ] (n : ℕ) :
     rfl
   rw [← f.finrank_range_add_finrank_ker, hf, finrank_top, hk, add_comm]
 
-/-- **Dimension of the spherical harmonics of degree `ℓ`** in `d = n + 1 ≥ 2` variables:
+/-- Dimension of the spherical harmonics of degree `ℓ` in `d = n + 1 ≥ 2` variables:
 `dim Hₗ = C(ℓ + n, n) − C(ℓ + n − 2, n)`, that is `dim Pₗ − dim Pₗ₋₂`
 (`finrank_harmonicSubmodule_add_finrank`, `finrank_homogeneousSubmodule`). For `ℓ < 2` the
-subtracted binomial is `0`, matching `Hₗ = Pₗ`. The hypothesis `n ≠ 0` is forced: in one variable
+subtracted binomial is `0`, matching `Hₗ = Pₗ`. The hypothesis `n ≠ 0` is needed: in one variable
 `H₀` is the line of constants, while the formula gives `1 − 1 = 0`. -/
 theorem finrank_harmonicSubmodule {n : ℕ} (hσ : Fintype.card σ = n + 1) (hn : n ≠ 0) (ℓ : ℕ) :
     Module.finrank K (harmonicSubmodule σ K ℓ) = (ℓ + n).choose n - (ℓ + n - 2).choose n := by

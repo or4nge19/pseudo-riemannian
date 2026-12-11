@@ -25,7 +25,16 @@ norm `K⸨X⸩` is complete and ultrametric by `inferInstance`, its nonzero norm
 powers of `e`, and it has the characteristic of `K` (`HahnSeries.charP`). Over `ZMod p` this is a
 complete, discretely valued, nontrivially normed field of characteristic `p`.
 
-Upstream target: `Mathlib/RingTheory/LaurentSeries.lean`, beside `LaurentSeries.valued`.
+## Main definitions
+
+* `LaurentSeries.nontriviallyNormedField`: the `X`-adic norm in base `e`.
+
+## Main statements
+
+* `LaurentSeries.norm_eq`: the norm is the valuation read in base `e`.
+* `LaurentSeries.norm_eq_zpow_log`: the norm of a nonzero Laurent series is an integer power of
+  `e`.
+* `LaurentSeries.norm_X`: `‖X‖ = e⁻¹`.
 -/
 
 @[expose] public section

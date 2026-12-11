@@ -14,9 +14,8 @@ public import Mathlib.RingTheory.Valuation.Discrete.RankOne
 through an abstract isomorphism with `ℤᵐ⁰`. For a surjective `ℤᵐ⁰`-valued valuation that
 isomorphism is the identity (`valueGroup₀_equiv_withZeroMulInt_restrict_apply_of_surjective`), so
 the embedding is `WithZeroMulInt.toNNReal` in base `e` applied to the valuation. This is the
-formula that computes the norm of `Valued.toNormedField` for such a valuation.
-
-Upstream target: `Mathlib/RingTheory/Valuation/Discrete/RankOne.lean`.
+formula that computes the norm of `Valued.toNormedField` for such a valuation
+(`Valuation.IsRankOneDiscrete.rankOne_hom_restrict`).
 -/
 
 @[expose] public section
