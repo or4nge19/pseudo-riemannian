@@ -68,7 +68,9 @@ the equation is invariant under surjective ones
 (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`); `tests/Covariance.lean` reads
 Minkowski space in a nonlinear chart. The static region of the Kottler metric is nonempty exactly
 when *m* ≤ 0 or 9*m*²Λ < 1 (`SdS.exists_lapse_pos_iff`), and for *m* ≠ 0 the Schwarzschild metric
-is Ricci-flat and flat at no point (`tests/Kottler.lean`).
+is Ricci-flat and flat at no point (`tests/Kottler.lean`). A relative Einstein–Hilbert action,
+whose first variation needs no integrable scalar curvature and so covers de Sitter space, is
+forthcoming (not yet in this tree).
 
 Signature, dimension and time orientation are readouts, not structure. The general theorems hold
 in every signature and dimension; Lorentzian and four-dimensional statements are corollaries. A
