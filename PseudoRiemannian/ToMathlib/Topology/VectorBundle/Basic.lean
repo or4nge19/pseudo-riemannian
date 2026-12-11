@@ -12,22 +12,17 @@ public import Mathlib.Topology.VectorBundle.Basic
 /-!
 # Composition and inversion in bundle coordinates
 
-`ContinuousLinearMap.inCoordinates_inverse`: `ContinuousLinearMap.inverse` commutes with
-  `inCoordinates` (the fork's §`Inverse`), the local form of inverting a bundle map.
+`ContinuousLinearMap.inCoordinates` reads a linear map between fibres of two vector bundles in
+the reference trivializations. This file shows that the readout commutes with composition and
+with `ContinuousLinearMap.inverse`, the local forms of composing and inverting bundle maps.
 
-## Port
+## Main statements
 
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Topology/VectorBundle/Basic.lean`, under the fork's names (mode K in
-`CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to Mathlib
-`d13f23b7` (Lean v4.34.1): the fork additions are extracted beside the upstream module, with
-explicit context. `VectorBundle.completeSpace` is already upstream and is not copied.
-
-`ContinuousLinearMap.inCoordinates_comp` is adapted from
-`AutoFormalizer@e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/HomComp.lean`. Adaptations: public modules,
-extraction to the topological bundle layer, additive monoid fibres, and semilinear maps over
-three possibly different scalar fields. The proof still only cancels the middle frame.
+* `ContinuousLinearMap.inCoordinates_comp`: the readout of `w ∘ u` is the composite of the
+  readouts, for semilinear maps over three possibly different scalar fields; only the middle
+  point must lie in its reference base set.
+* `ContinuousLinearMap.inCoordinates_inverse`: the readout of `inverse ϕ` is the inverse of the
+  readout of `ϕ`, for any `ϕ`, invertible or not.
 -/
 
 @[expose] public section
@@ -85,7 +80,7 @@ variable {𝕜₁ 𝕜₂ 𝕜₃ B₁ B₂ B₃ F₁ F₂ F₃ : Type*}
   [TopologicalSpace (TotalSpace F₃ E₃)] [∀ x, TopologicalSpace (E₃ x)]
   [FiberBundle F₃ E₃] [VectorBundle 𝕜₃ F₃ E₃]
 
-/-- **Coordinate readouts preserve composition.** Only the middle point must belong to its
+/-- Coordinate readouts preserve composition. Only the middle point must belong to its
 reference frame, where the two inserted coordinate maps cancel. -/
 theorem inCoordinates_comp {x₁ : B₁} {x₂ : B₂} {x₃ : B₃}
     (y₁ : B₁) (y₂ : B₂) (y₃ : B₃) (hx₂ : x₂ ∈ (trivializationAt F₂ E₂ y₂).baseSet)

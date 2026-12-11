@@ -9,18 +9,13 @@ public import Mathlib.Topology.FiberBundle.Basic
 public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# The total space of a fibre bundle over a Hausdorff base with Hausdorff fibre is Hausdorff
+# Hausdorff total spaces of fibre bundles
 
-`FiberBundle.t2Space_totalSpace`: two points in different fibres are separated through the
+The total space of a fibre bundle is Hausdorff when the base and the fibre are
+(`FiberBundle.t2Space_totalSpace`). Two points in different fibres are separated through the
 continuous projection; two points in the same fibre lie in the source of a trivialization, which
-is an open embedding into the Hausdorff space `B × F`.
-
-Mathlib has the fibrewise statement `FiberBundle.t2Space` (`T2Space (E b)`) but not the one for
-the total space.
-
-Ported from `AutoFormalizer@bb2382b578e29b6a79adf00417e21e203c8245dc`,
-`Noether/Mathlib/Topology/FiberBundle/T2.lean`. Pin adaptations: public module imports and
-section; the proof is unchanged. Noether's `jet-core-next@edaa5fa4` has no corresponding leaf.
+is an open embedding into the Hausdorff space `B × F`. Mathlib has the fibrewise statement
+`FiberBundle.t2Space`.
 -/
 
 public section
@@ -32,7 +27,7 @@ namespace FiberBundle
 variable {B F : Type*} {E : B → Type*} [TopologicalSpace B] [TopologicalSpace F]
   [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
 
-/-- **The total space of a fibre bundle is Hausdorff** when the base and the fibre are. -/
+/-- The total space of a fibre bundle is Hausdorff when the base and the fibre are. -/
 theorem t2Space_totalSpace [T2Space B] [T2Space F] : T2Space (TotalSpace F E) := by
   refine ⟨fun x y hxy => ?_⟩
   by_cases hb : x.proj = y.proj

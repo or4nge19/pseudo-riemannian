@@ -11,8 +11,13 @@ public import Mathlib.Topology.Compactness.Compact
 
 /-! # Maximal chains through a compact slice
 
-A strictly order-preserving time and closed causal cuts on a compact slice reduce
-simultaneous interpolation of an entire chain to interpolation between two events.
+Let `r` be a reflexive transitive relation on `P`, `τ : P → T` a map into a linear order that is
+strictly increasing along `r`, and `slice : X → P` a map from a nonempty compact space such that
+comparability with any fixed element is a closed condition on `X`. If every element at level
+`≤ t` lies below a point of the slice, every element at level `≥ t` lies above one, and every pair
+`r p q` straddling the level `t` is interpolated by a point of the slice, then every maximal chain
+meets the slice (`IsMaxChain.exists_mem_compact_slice`). Compactness reduces the simultaneous
+interpolation of a whole chain to interpolation between two of its elements.
 -/
 
 public section
@@ -20,8 +25,8 @@ public section
 open Set
 
 /-- A maximal chain meets a compact slice provided pairs straddling it interpolate
-and each single event can be continued to the slice. Comparability with each fixed
-event must cut out a closed set on the slice. -/
+and each single element can be continued to the slice. Comparability with each fixed
+element must cut out a closed set on the slice. -/
 theorem IsMaxChain.exists_mem_compact_slice {P T X : Type*} [LinearOrder T]
     [TopologicalSpace X] [CompactSpace X] [Nonempty X]
     {r : P → P → Prop} (hrefl : ∀ p, r p p) (htrans : ∀ ⦃p q z⦄, r p q → r q z → r p z)

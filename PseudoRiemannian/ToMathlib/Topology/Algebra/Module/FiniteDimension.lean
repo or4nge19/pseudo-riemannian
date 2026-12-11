@@ -42,6 +42,10 @@ motivating example.
   `ContinuousAt.inverse_of_finiteDimensional`: continuity of inversion.
 * `continuousAt_clm_apply_iff_of_finiteDimensional`: a family of maps is continuous at a point
   exactly when its values on each vector are.
+* `ContinuousLinearMap.isInvertible_of_injective`: an injective continuous endomorphism of a
+  finite-dimensional space is invertible.
+* `LinearIndependent.exists_continuousLinearMap_apply_eq`: finitely many linearly independent
+  continuous linear forms on a normed space have a continuous right inverse.
 -/
 
 public section
@@ -71,7 +75,7 @@ theorem ContinuousLinearMap.isInvertible_arrowCongr_iff (eE : E ≃L[𝕜] E') (
   rw [ContinuousLinearEquiv.arrowCongr_eq_comp, ContinuousLinearMap.isInvertible_equiv_comp,
     ContinuousLinearMap.isInvertible_comp_equiv]
 
-/-- **Inversion intertwined with continuous linear equivalences**: `A⁻¹` is read from the
+/-- Inversion intertwined with continuous linear equivalences: `A⁻¹` is read from the
 inverse of `e_F ∘ A ∘ e_E⁻¹`. -/
 theorem ContinuousLinearMap.inverse_eq_arrowCongr_symm_inverse [IsTopologicalAddGroup E]
     [ContinuousSMul 𝕜 E] [IsTopologicalAddGroup E'] [ContinuousSMul 𝕜 E'] (eE : E ≃L[𝕜] E')
@@ -91,7 +95,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [ContinuousSMul 𝕜 F]
   {X : Type*} [TopologicalSpace X]
 
-/-- **Evaluation is jointly continuous on a finite-dimensional source**: if `f` and `g` are
+/-- Evaluation is jointly continuous on a finite-dimensional source: if `f` and `g` are
 continuous at `x`, so is `y ↦ f y (g y)`. Expanding `g y` in a basis reduces it to the
 continuity of evaluation at a fixed vector. -/
 theorem ContinuousAt.clm_apply_of_finiteDimensional {f : X → E →L[𝕜] F} {g : X → E} {x : X}
@@ -108,7 +112,7 @@ theorem ContinuousAt.clm_apply_of_finiteDimensional {f : X → E →L[𝕜] F} {
 
 variable [T2Space F] [FiniteDimensional 𝕜 F]
 
-/-- **Continuity of a family of maps is pointwise** between finite-dimensional spaces, for their
+/-- Continuity of a family of maps is pointwise between finite-dimensional spaces, for their
 native topologies: `f` is continuous at `x` exactly when every `y ↦ f y v` is. -/
 theorem continuousAt_clm_apply_iff_of_finiteDimensional {f : X → E →L[𝕜] F} {x : X} :
     ContinuousAt f x ↔ ∀ v, ContinuousAt (fun y ↦ f y v) x := by
@@ -127,7 +131,7 @@ theorem continuousAt_clm_apply_iff_of_finiteDimensional {f : X → E →L[𝕜] 
   rw [hf']
   exact Φ.symm.continuous.continuousAt.comp h
 
-/-- **Invertibility is an open condition** in finite dimension, for the native topology of the
+/-- Invertibility is an open condition in finite dimension, for the native topology of the
 spaces. -/
 theorem ContinuousLinearMap.IsInvertible.eventually_nhds_of_finiteDimensional {A : E →L[𝕜] F}
     (hA : A.IsInvertible) : ∀ᶠ B in 𝓝 A, B.IsInvertible := by
@@ -138,7 +142,7 @@ theorem ContinuousLinearMap.IsInvertible.eventually_nhds_of_finiteDimensional {A
   filter_upwards [hc.eventually h] with B hB
   exact (ContinuousLinearMap.isInvertible_arrowCongr_iff eE eF B).mp hB
 
-/-- **Inversion is continuous at an invertible map** in finite dimension, for the native topology
+/-- Inversion is continuous at an invertible map in finite dimension, for the native topology
 of the spaces. -/
 theorem ContinuousLinearMap.IsInvertible.continuousAt_inverse_of_finiteDimensional
     {A : E →L[𝕜] F} (hA : A.IsInvertible) :

@@ -10,15 +10,15 @@ public import Mathlib.Topology.Compactness.Lindelof
 /-!
 # Lindelöf sets through a map injective and open at their points
 
-`IsLindelof.of_injOn_of_image_mem_nhds`: a set `W` on which a map `g` into a second-countable
-space is injective, with `g` carrying every neighbourhood within `W` of a point of `W` onto a
-neighbourhood of its image, is Lindelöf. No continuity of `g` and no openness of `W` is asked: an
-open cover of `W` is read on the hereditarily Lindelöf image. Consumed by Stokes S2 (the sheets of
-a boundary parametrization over a compact `A ∩ K` form a Lindelöf set with no countability asked
-of the parameter space).
+A set `W` on which a map `g` into a second-countable space is injective, with `g` carrying every
+neighbourhood within `W` of a point of `W` onto a neighbourhood of its image, is Lindelöf
+(`IsLindelof.of_injOn_of_image_mem_nhds`). An open cover of `W` is read on the image, which is
+Lindelöf because a second-countable space is hereditarily Lindelöf.
 
-Upstream target: `Mathlib/Topology/Compactness/Lindelof.lean`, beside
-`Topology.IsInducing.isLindelof_iff`.
+## Implementation notes
+
+Neither continuity of `g` nor openness of `W` is asked. Mathlib's
+`Topology.IsInducing.isLindelof_iff` transfers the property along an inducing map instead.
 -/
 
 @[expose] public section
@@ -26,8 +26,8 @@ Upstream target: `Mathlib/Topology/Compactness/Lindelof.lean`, beside
 open Set Filter
 open scoped Topology
 
-/-- **An injective map that is open at the points of a set, into a second-countable space, makes
-the set Lindelöf**: images of neighbourhoods within `W` are neighbourhoods, so an open cover of
+/-- An injective map that is open at the points of a set, into a second-countable space, makes
+the set Lindelöf: images of neighbourhoods within `W` are neighbourhoods, so an open cover of
 `W` is read on the hereditarily Lindelöf image. -/
 theorem IsLindelof.of_injOn_of_image_mem_nhds {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [SecondCountableTopology Y] {W : Set X} {g : X → Y} (hi : InjOn g W)

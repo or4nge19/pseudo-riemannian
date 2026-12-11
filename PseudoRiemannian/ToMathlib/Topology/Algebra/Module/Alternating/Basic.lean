@@ -7,14 +7,26 @@ module
 
 public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 
-/-! # Reindexing continuous alternating maps, the one-slot maps, and composition laws
+/-!
+# Reindexing and composition laws for continuous alternating maps
 
-`domDomCongr` transports the argument indices along an equivalence of index types;
-`ofSubsingleton_compContinuousLinearMap` says that filling the single slot of a subsingleton index
-commutes with precomposition on the argument space; `compContinuousLinearMap_injective` says
-precomposition by a surjection is injective. The last section has the identity, zero and
-associativity laws of pre- and post-composition (`compContinuousLinearMap`,
-`ContinuousLinearMap.compContinuousAlternatingMap`), all `rfl` after `ext`.
+A continuous alternating map can be reindexed along an equivalence of index types, and pre- and
+post-composed with continuous linear maps. This file gives the reindexing, its compatibility with
+precomposition, the injectivity of precomposition by a surjection, the compatibility of the
+one-slot maps `ContinuousAlternatingMap.ofSubsingleton` with precomposition, and the identity,
+zero and associativity laws of pre- and post-composition.
+
+## Main definitions
+
+* `ContinuousAlternatingMap.domDomCongr`: transport of the argument indices along an equivalence.
+* `ContinuousAlternatingMap.domDomCongrEquiv`: the same, as an equivalence.
+
+## Main statements
+
+* `ContinuousAlternatingMap.compContinuousLinearMap_injective`: precomposition by a surjection is
+  injective.
+* `ContinuousAlternatingMap.ofSubsingleton_compContinuousLinearMap`: filling the single slot of a
+  subsingleton index commutes with precomposition.
 -/
 
 @[expose] public section
@@ -58,7 +70,7 @@ theorem domDomCongr_compContinuousLinearMap {M' : Type*}
   ext v
   rfl
 
-/-- **Precomposition by a surjection is injective**: the continuous companion of
+/-- Precomposition by a surjection is injective: the continuous companion of
 `AlternatingMap.compLinearMap_injective`. -/
 theorem compContinuousLinearMap_injective {M' : Type*} [AddCommMonoid M'] [Module R M']
     [TopologicalSpace M'] (A : M' →L[R] M) (hA : Function.Surjective A) :

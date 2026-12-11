@@ -11,22 +11,26 @@ public import Mathlib.Topology.VectorBundle.Constructions
 # Topological module structure on the fibres of a pullback bundle, and its frames
 
 Mathlib gives the fibres of `f *ᵖ E` a `TopologicalSpace`, an `AddCommMonoid`, an `SMul` and a
-`Module`, which is what `VectorBundle.pullback` needs, but stops there: `Pullback` is a `def`, so
-instance search does not unfold `(f *ᵖ E) x` to `E (f x)` and every further class has to be
-transferred by hand. Sections of a pullback bundle (`ContMDiffSection`) need the group, and a hom
-bundle into a pullback needs its fibres to be topological modules. The three instances are recorded
-here, definitionally those of the fibre `E (f x)`; the underlying monoid is Mathlib's.
+`Module`, which is what `VectorBundle.pullback` needs. Since `Bundle.Pullback` is a `def`, instance
+search does not unfold `(f *ᵖ E) x` to `E (f x)`, so the further structure that sections of a
+pullback bundle and hom bundles into it need is recorded here, definitionally that of the fibre
+`E (f x)`. The linear readouts of a pulled-back trivialization at `b` are those of the original one
+at `f b`.
 
-The linear readout of a pulled-back trivialization at `b` is the readout of the original one at
-`f b` (`Bundle.Trivialization.pullback_continuousLinearMapAt`), and so is the inverse readout
-(`Bundle.Trivialization.pullback_symmL`); for the preferred trivializations these are
-`Bundle.Pullback.continuousLinearMapAt_trivializationAt` and
-`Bundle.Pullback.symmL_trivializationAt`.
+## Main definitions
 
-Ported from `Noether/FromMathlib/Topology/VectorBundle/Constructions.lean` at
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`. The atlas-membership instance is extracted
-from that commit's `Geometry/Manifold/VectorBundle/Pullback.lean`. Pin adaptations: public
-modules and local import organization; declaration names and bodies are retained.
+* `Bundle.Pullback.instAddCommGroup`, `Bundle.Pullback.instIsTopologicalAddGroup`,
+  `Bundle.Pullback.instContinuousSMul`: the fibres of `f *ᵖ E` are topological modules when those
+  of `E` are.
+* `Bundle.Trivialization.pullback_memTrivializationAtlas`: a pulled-back atlas trivialization
+  belongs to the atlas of the pullback bundle.
+
+## Main statements
+
+* `Bundle.Trivialization.pullback_continuousLinearMapAt`, `Bundle.Trivialization.pullback_symmL`:
+  the readout of `e.pullback f` at `b` and its inverse are those of `e` at `f b`.
+* `Bundle.Pullback.continuousLinearMapAt_trivializationAt`,
+  `Bundle.Pullback.symmL_trivializationAt`: the same for the preferred trivializations.
 -/
 
 public section

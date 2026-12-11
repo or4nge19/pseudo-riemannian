@@ -8,25 +8,38 @@ module
 public import Mathlib.Topology.VectorBundle.Constructions
 
 /-!
-# Coordinate-change identities for vector-bundle trivializations
+# Coordinate changes of vector-bundle trivializations
 
-Mathlib's `Trivialization.coordChangeL` is the fibrewise transition of a topological vector
-bundle. This file records the missing cocycle and pullback rewrite lemmas: they belong on
-`Trivialization` in `Topology.VectorBundle`, not in a geometry or jet namespace.
+Mathlib's `Bundle.Trivialization.coordChangeL` is the fibrewise transition between two
+trivializations of a topological vector bundle. This file proves that it is the identity on the
+diagonal, satisfies the cocycle identity on triple overlaps, factors through the fibre coordinate
+maps, and commutes with pullback; and it rewrites the coordinate readout of a bundle map at two
+centres through these transitions.
 
-## Main results
+## Main statements
 
-* `Trivialization.coordChangeL_self` / `coordChangeL_refl` — the diagonal transition is `1`.
-* `Trivialization.coordChangeL_comp` — cocycle identity on triple overlaps.
-* `Trivialization.coordChangeL_eq_continuousLinearMapAt_comp_symmL` — overlap normal form.
-* `Trivialization.symmL_comp_coordChangeL` — inverse charts and transitions.
-* `Trivialization.continuousLinearMapAt_apply_of_notMem` — vanishing off the base set.
-* `Trivialization.pullback_coordChangeL` — pullback preserves fibre transitions.
-* `ContinuousLinearMap.inCoordinates_coordChange` — Hom coordinates at two centres, rewritten
-  through `coordChangeL`. This is the missing primitive behind the CAM analogue.
+* `Trivialization.coordChangeL_refl`, `Trivialization.coordChangeL_self`: the transition from a
+  trivialization to itself is the identity.
+* `Trivialization.coordChangeL_comp`: the cocycle identity on triple overlaps.
+* `Trivialization.coordChangeL_eq_continuousLinearMapAt_comp_symmL`: on an overlap the transition
+  is the fibre coordinate map of the target after the inverse one of the source.
+* `Trivialization.symmL_comp_coordChangeL`: inverse fibre charts intertwine with transitions.
+* `Trivialization.continuousLinearMapAt_apply_of_notMem`: the fibre coordinate map vanishes off
+  the base set.
+* `Trivialization.pullback_coordChangeL`: pullback preserves transitions.
+* `ContinuousLinearMap.inCoordinates_coordChange`: the readout of `ϕ : E x →L E' y` at centres
+  `x₀`, `y₀` is its readout at `x`, `y` conjugated by the transitions.
 
-These are intended as a Mathlib PR against `Mathlib.Topology.VectorBundle.Basic` /
-`Constructions`.
+## Implementation notes
+
+The lemmas live in the root namespace `Trivialization`, not in `Bundle.Trivialization`, so dot
+notation does not reach them. `Trivialization.pullback_symmL` and
+`Trivialization.pullback_continuousLinearMapAt` are the unapplied forms of
+`Bundle.Trivialization.pullback_symmL` and `Bundle.Trivialization.pullback_continuousLinearMapAt`.
+
+## TODO
+
+Move the lemmas into `Bundle.Trivialization` and merge the duplicate statements.
 -/
 
 @[expose] public section
@@ -47,7 +60,9 @@ variable [∀ x : B, Module 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V
 variable {B' : Type*} [TopologicalSpace B']
 variable {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
 
-@[simp] theorem coordChangeL_self
+/-- The transition from a trivialization to itself is `1`; `coordChangeL_refl` is the equivalence
+form. -/
+theorem coordChangeL_self
     (e : Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
     [MemTrivializationAtlas e] (x : B) :
     (e.coordChangeL 𝕜 e x : F →L[𝕜] F) = 1 := by
@@ -62,6 +77,7 @@ variable {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
     simp [hx]
     rfl
 
+/-- The transition from a trivialization to itself is the identity equivalence. -/
 @[simp] theorem coordChangeL_refl
     (e : Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
     [MemTrivializationAtlas e] (x : B) :
@@ -166,6 +182,8 @@ theorem pullback_symm_of_mem
     ((e.pullback f).symm_apply_apply_mk hx' _)
 
 omit [VectorBundle 𝕜 F V] in
+/-- The inverse fibre chart of a pullback trivialization over `x` is that of the original one over
+`f x`. -/
 @[simp] theorem pullback_symmL
     (e : Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
     [e.IsLinear 𝕜] (f : K) (x : B') :
@@ -181,6 +199,8 @@ omit [VectorBundle 𝕜 F V] in
       (e.symmL_apply_of_notMem hx v).symm
 
 omit [VectorBundle 𝕜 F V] in
+/-- The fibre coordinate map of a pullback trivialization over `x` is that of the original one over
+`f x`. -/
 @[simp] theorem pullback_continuousLinearMapAt
     (e : Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
     [e.IsLinear 𝕜] (f : K) (x : B') :
@@ -197,9 +217,11 @@ omit [VectorBundle 𝕜 F V] in
       (continuousLinearMapAt_apply_of_notMem e hx v).symm
 
 omit [VectorBundle 𝕜 F V] in
-@[simp] theorem pullback_coordChangeL
+omit [(x : B) → TopologicalSpace (V x)] [FiberBundle F V] in
+/-- The transition between two pullback trivializations over `x` is the transition between the
+original ones over `f x`. -/
+theorem pullback_coordChangeL
     (e e' : Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
-    [MemTrivializationAtlas e] [MemTrivializationAtlas e']
     [e.IsLinear 𝕜] [e'.IsLinear 𝕜]
     (f : K) {x : B'} (hx : x ∈ (e.pullback f).baseSet ∩ (e'.pullback f).baseSet) :
     ((e.pullback f).coordChangeL 𝕜 (e'.pullback f) x : F →L[𝕜] F) =
@@ -220,8 +242,7 @@ omit [VectorBundle 𝕜 F V] in
 
 end Trivialization
 
-/-! Hom `inCoordinates` at two preferred centres, rewritten through `coordChangeL`. This belongs
-next to `ContinuousLinearMap.inCoordinates` in `Topology.VectorBundle.Basic`. -/
+/-! ### Coordinate readouts of bundle maps at two centres -/
 
 open FiberBundle
 
@@ -237,9 +258,8 @@ variable {E' : B' → Type*} [TopologicalSpace (TotalSpace F' E')]
   [∀ y, TopologicalSpace (E' y)] [∀ y, AddCommGroup (E' y)] [∀ y, Module 𝕜 (E' y)]
   [FiberBundle F' E'] [VectorBundle 𝕜 F' E']
 
-/-- Relating Hom coordinates at two preferred trivialization centres, via the underlying
-vector-bundle coordinate changes. Two bases, one scalar field: the primitive of which the CAM
-two-centre identity is the alternating analogue. -/
+/-- The readout of `ϕ` in the preferred trivializations at `x₀` and `y₀` is its readout at `x` and
+`y`, conjugated by the coordinate changes between the two pairs of trivializations. -/
 theorem ContinuousLinearMap.inCoordinates_coordChange
     {x₀ x : B} (hx : x ∈ (trivializationAt F E x₀).baseSet)
     {y₀ y : B'} (hy : y ∈ (trivializationAt F' E' y₀).baseSet)

@@ -10,17 +10,17 @@ public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
 /-!
 # Continuous multilinear maps are determined on tuples from dense spans
 
-`ContinuousMultilinearMap.ext_on`: two continuous multilinear maps into a Hausdorff space that
-agree on every tuple whose `i`-th entry lies in a set `s i` with dense span are equal. This is
-`ContinuousLinearMap.ext_on` applied one slot at a time, slot by slot over a finite index type; no
-topological compatibility between the ring and the modules is used.
+Two continuous multilinear maps into a Hausdorff space that agree on every tuple whose `i`-th
+entry lies in a set `s i` with dense span are equal. This is `ContinuousLinearMap.ext_on` applied
+one slot at a time over a finite index type; no topological compatibility between the ring and
+the modules is used.
 
-Upstream target: `Mathlib/Topology/Algebra/Module/Multilinear/Basic.lean`, beside
-`ContinuousMultilinearMap.ext`.
+## Main statements
 
-`ContinuousMultilinearMap.prod_eq_inl_compContinuousMultilinearMap_add_inr`: `f.prod g` is `f`
-and `g` pushed into the two factors of the product and added, beside
-`ContinuousMultilinearMap.prod`.
+* `ContinuousMultilinearMap.ext_on`: continuous multilinear maps agreeing on tuples drawn from
+  sets with dense spans are equal.
+* `ContinuousMultilinearMap.prod_eq_inl_compContinuousMultilinearMap_add_inr`: `f.prod g` is `f`
+  and `g` pushed into the two factors of the product and added.
 -/
 
 @[expose] public section
