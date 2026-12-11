@@ -13,30 +13,21 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # The closed Λ–dust FLRW spacetime and the central observer's causal past
 
-The causal half of step 4 of II.prop:hidden. For a scale factor `s` of the expanding closed
-Λ–dust universe (`IsFriedmannScale`, which exists by `exists_isFriedmannScale`), the spacetime
-`-dt² + s(t)² h_{S³}` on `(t₁, ∞) × S³` (`flrwMetric`) is a closed Robertson–Walker spacetime
-solving Einstein's equation `G + Λ g = 8πG T` for dust of density `ρ₀ (a / s)³`
-(`IsFriedmannScale.satisfiesEinstein_flrwMetric`), time-oriented by `∂_t`. The central observer
+For a scale factor `s` of the expanding closed Λ–dust universe (`IsFriedmannScale`, which exists
+by `exists_isFriedmannScale`), the spacetime `-dt² + s(t)² h_{S³}` on `(t₁, ∞) × S³`
+(`flrwMetric`) is a closed Robertson–Walker spacetime solving Einstein's equation
+`G + Λ g = 8πG T` for dust of density `ρ₀ (a / s)³`, time-oriented by `∂_t`. The central observer
 sits at the pole `e₀` (`χ = 0`).
 
-**The causal statement.** With the conformal time `η(t) = ∫_{t₀}^t du / s` (`conformalTime`)
-and the damped polar angle `ζ_c(x) = arccos (c ⟪e₀, x⟫)`, `|c| < 1`, which is smooth and
-`1`-Lipschitz on the round sphere, `η + ζ_c` does not decrease along the causal relation
-(`PseudoRiemannian.IsWarpedProduct.causalRel_le`). So if `(t₀, x)` causally precedes a point
-`(t, e₀)` of the worldline, then `arccos (c x₀) - arccos c ≤ η(t) ≤ r_*`, the bound on future
-conformal time (`IsFriedmannScale.integral_inv_le`), and `c → 1` gives `χ(x) ≤ r_*`
-(`IsFriedmannScale.arccos_le_conformalHorizon_of_causalRel`): **the past light cone of every point
-of the central worldline meets the initial slice inside the cap `χ ≤ r_*`**. For `r_* < χ₀` the
-region `χ ≥ χ₀` is never seen (`IsFriedmannScale.not_causalRel_of_conformalHorizon_lt`), and with
-the seeds of the deformation supported in the annulus `χ₀ < χ < χ₁` the observer's causal past on
-the initial slice carries only FLRW data (`IsFriedmannScale.deformedData_eq_of_causalRel`).
-
-**Owed.** That the Einstein–dust developments of the deformed and of the FLRW data agree on the
-future domain of dependence of the cap: this needs existence and geometric uniqueness of
-Einstein–dust developments (Choquet-Bruhat and Friedrich), which is not formalized, and is not
-assumed here. The statements above are about the FLRW background only. Its slice `t = t₀` carries
-the closed-FLRW initial data of `FLRW/InitialData.lean` (`FLRW/InitialSlice.lean`).
+With the conformal time `η(t) = ∫_{t₀}^t du / s` (`conformalTime`), the angular distance on the
+unit sphere between two causally related events is at most their conformal time difference.
+Since the future conformal time is at most `r_*` (`IsFriedmannScale.integral_inv_le`), the past
+light cone of every point of the central worldline meets the initial slice `t = t₀` inside the
+cap `χ ≤ r_*`. For `r_* < χ₀` the region `χ ≥ χ₀` is never seen, and with the seeds of the
+deformation of `FLRW/DeformedData.lean` supported in the annulus `χ₀ < χ < χ₁`, the observer's
+causal past on the initial slice carries only FLRW data. This is the causal part of the last step
+in the proof of [CR], Proposition 1.1. The slice `t = t₀` carries the closed-FLRW initial data of
+`FLRW/InitialData.lean` (`FLRW/InitialSlice.lean`).
 
 ## Main definitions
 
@@ -48,10 +39,30 @@ the closed-FLRW initial data of `FLRW/InitialData.lean` (`FLRW/InitialSlice.lean
 
 * `PseudoRiemannian.FLRW.IsFriedmannScale.satisfiesEinstein_flrwMetric`: an Einstein–Λ–dust
   solution.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_le_conformalHorizon_of_causalRel`: **the
-  observer's causal past on the initial slice lies in `χ ≤ r_*`**.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_inner_le_conformalTime_sub_of_causalRel`:
+  angular distance is bounded by conformal time along the causal relation.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_le_conformalHorizon_of_causalRel`: the
+  observer's causal past on the initial slice lies in `χ ≤ r_*`.
 * `PseudoRiemannian.FLRW.IsFriedmannScale.not_causalRel_of_conformalHorizon_lt`,
   `deformedData_eq_of_causalRel`: the deformation region is never seen.
+
+## TODO
+
+The developments of the deformed and of the FLRW data agree on the future domain of dependence
+of the cap; this needs geometric uniqueness of Einstein–dust developments ([CBF]).
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.7 and Theorem 12.11.
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+* [CBF] Y. Choquet-Bruhat and H. Friedrich, *Motion of isolated bodies*, Class. Quantum Grav. 23
+  (2006), 5941–5950.
+
+## Tags
+
+FLRW, Robertson–Walker spacetime, causal past, conformal time, dust
 -/
 
 public section
@@ -83,14 +94,14 @@ theorem IsFriedmannScale.contDiffAt (h : IsFriedmannScale Λ G ρ₀ a t₀ t₁
 
 @[expose] public section
 
-/-- **The closed Λ–dust FLRW spacetime** `-dt² + s(t)² h_{S³}` on `(t₁, ∞) × S³`: the closed
+/-- The closed Λ–dust FLRW spacetime `-dt² + s(t)² h_{S³}` on `(t₁, ∞) × S³`: the closed
 Robertson–Walker metric (`PseudoRiemannian.RobertsonWalker.metric`) of the scale factor `s`, with
 the unit round sphere `h_{S³}` of `ℝ⁴`. -/
 noncomputable def flrwMetric (h : IsFriedmannScale Λ G ρ₀ a t₀ t₁ s) :
     PseudoRiemannianMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) ∞ (timeAxis t₁ × S³) :=
   RobertsonWalker.metric (timeAxis t₁) h.contDiffAt h.pos
 
-/-- **The conformal time** `η(t) = ∫_{t₀}^t du / s(u)`. -/
+/-- The _conformal time_ `η(t) = ∫_{t₀}^t du / s(u)`. -/
 noncomputable def conformalTime (s : ℝ → ℝ) (t₀ t : ℝ) : ℝ := ∫ u in t₀..t, (s u)⁻¹
 
 end
@@ -130,7 +141,7 @@ theorem contMDiff_conformalTime :
   exact contMDiffAt_subtype_iff.mpr (contMDiffAt_iff_contDiffAt.mpr
     (hC.contDiffAt (isOpen_Ioi.mem_nhds b.2)))
 
-/-- **The conformal time never exceeds `r_*`** (`integral_inv_le` after `t₀`, and `η ≤ 0`
+/-- The conformal time never exceeds `r_*` (`integral_inv_le` after `t₀`, and `η ≤ 0`
 before). -/
 theorem conformalTime_le (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 ≤ G * ρ₀) {t : ℝ}
     (ht : t ∈ Ioi t₁) : conformalTime s t₀ t ≤ conformalHorizon Λ a := by
@@ -161,8 +172,8 @@ theorem arccos_inner_le_conformalTime_sub_of_causalRel
   exact RobertsonWalker.arccos_inner_le_of_causalRel hW (fun b ↦ h.hasDerivAt_conformalTime b.2)
     h.contMDiff_conformalTime hc
 
-/-- **The observer's causal past on the initial slice lies in the cap `χ ≤ r_*`**
-(II.prop:hidden, step 4, the causal half): in the closed Λ–dust FLRW spacetime, time-oriented by
+/-- The observer's causal past on the initial slice lies in the cap `χ ≤ r_*`
+([CR], Proposition 1.1): in the closed Λ–dust FLRW spacetime, time-oriented by
 `∂_t`, if `(t₀, x)` causally precedes a point `(t, e₀)` of the central observer's worldline, then
 the polar angle of `x` from the pole is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹`. -/
 theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
@@ -177,7 +188,7 @@ theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹
     hangle.trans (show conformalTime s t₀ t - conformalTime s t₀ t₀ ≤ conformalHorizon Λ a by
       simpa [conformalTime] using h.conformalTime_le ha hΛ hGρ ht)
 
-/-- **The central observer never sees the region `χ ≥ χ₀` of the initial slice** when
+/-- The central observer never sees the region `χ ≥ χ₀` of the initial slice when
 `r_* < χ₀`: no point `(t₀, x)` with polar angle at least `χ₀` causally precedes a point of the
 worldline `t ↦ (t, e₀)`. -/
 theorem not_causalRel_of_conformalHorizon_lt (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
@@ -190,7 +201,7 @@ theorem not_causalRel_of_conformalHorizon_lt (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < 
   absurd (h.arccos_le_conformalHorizon_of_causalRel ha hΛ hGρ ht hc)
     (not_le.mpr (lt_of_lt_of_le hχ hx))
 
-/-- **The FLRW spacetime is an Einstein–Λ–dust solution**: with the Levi-Civita connection of
+/-- The FLRW spacetime is an Einstein–Λ–dust solution: with the Levi-Civita connection of
 `-dt² + s(t)² h_{S³}`, Einstein's equation `G + Λ g = 8πG T` holds for dust comoving with `∂_t`,
 of density `ρ = ρ₀ (a / s)³` and pressure `0`. -/
 theorem satisfiesEinstein_flrwMetric :
@@ -204,7 +215,7 @@ theorem satisfiesEinstein_flrwMetric :
     (fun x ↦ ρ₀ * (a / s x.1) ^ 3) 0).mpr fun x ↦
       ⟨h.friedmann x.1.2, by simpa using h.friedmann_accel x.1.2⟩
 
-/-- **The observer's causal past sees only FLRW data** (II.prop:hidden, step 4, causal half): for
+/-- The observer's causal past sees only FLRW data ([CR], Proposition 1.1): for
 `r_* < χ₀` and seeds supported in the band of the annulus `χ₀ < χ < χ₁` (as given by
 `exists_seed_subannuli`), every point `(t₀, x)` of the initial slice causally preceding a point
 of the central worldline carries the FLRW data for every deformation parameter `(q, p)`:

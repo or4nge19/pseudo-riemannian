@@ -14,122 +14,96 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # The light cone of the central observer on the closed Einstein–dust background
 
-In the spacetime used for the cap construction the null Ricci curvature is the Friedmann
-density at the event times the squared frequency measured by the comoving observer
-(`ricci_null_flrw`).
+On the closed Λ–dust FLRW spacetime `flrwMetric`, the null Ricci curvature is the dust density
+times the squared frequency measured by the comoving observer (`ricci_null_flrw`). This file
+studies the future light cone of an event `(u, e₀)` of the central worldline. With the polar angle
+`χ(t) = η(t) - η(u)`, the radius `r = s sin χ` (`roundCutRadius`) and its slope
+`p = (ṡ sin χ + cos χ) / s` in the affine parameter `dλ = s dt` (`roundCutVelocity`) satisfy the
+radial optical system `dr/dt = s p`, `dp/dt = -4πG ρ sin χ` (`hasDerivAt_roundCut`). The first
+equation is kinematics and holds for every scale; in the second the cosmological constant
+cancels, and its source is the null Ricci curvature (`hasDerivAt_roundCutVelocity_ricci`).
 
-**The round clock** of `II.prop:dustclock` (CausalReconstructionNote) concerns the radius
-`r = s sin χ` (`roundCutRadius`) and the affine velocity `p = (s' sin χ + cos χ) / s`
-(`roundCutVelocity`), with `dλ = s dt` and `χ(t) = η(t) - η(u)`. They satisfy the radial optical
-system in cosmic time (`hasDerivAt_roundCut`): its first equation `dr/dt = s p` is kinematics,
-true for every scale (`hasDerivAt_roundCutRadius`, from
-`RobertsonWalker.hasDerivAt_mul_sin_conformalAngle`); its second, `dp/dt = -4πG ρ sin χ`, is the
-Friedmann half (`hasDerivAt_roundCutVelocity`), whose source is the null Ricci curvature of
-`flrwMetric` on every affinely normalized null vector (`hasDerivAt_roundCutVelocity_ricci`).
+The main result is a clock comparison. With `L(u) = ∫_u^v s` the affine length of the cone from
+the vertex to cosmic time `v`, the deficit `L(u) / s(u) - r(v)` is a weighted integral of the dust
+density (`round_clock_deficit`), and for `G ρ₀ ≥ 0`, `u < v` one has `r(v) ≤ L(u) / s(u)`, with
+equality iff `G ρ₀ = 0` (`round_clock_comparison`). This holds past every antipode: along the cone
+`r'' = -q r` in the affine parameter with `q = 4πG ρ₀ a³ / s⁵ ≥ 0` nonincreasing, so the energy
+`p² + q r²` does not increase and `|p| ≤ 1 / s(u)` (`abs_roundCutVelocity_le`). The same bound
+holds for the areal radius `√√det G = |s sin χ|` of the cut of the cone (`cone_clock_comparison`).
 
-**The cone.** These are the areal radius and its slope on the future light cone of the event
-`(u, pole)` of the central worldline in `flrwMetric`. Everything about the cone except its Ricci
-curvature holds in every closed Robertson–Walker spacetime and is proved in the host layer
-(`ToMathlib/.../WarpedProduct/RobertsonWalkerCone.lean`), for a convex time set, a positive
-continuous (for the clock, `C²`) scale and any sphere dimension:
+The radius `r` is the areal radius of the light cone up to the first antipode. Everything about
+the cone except its Ricci curvature holds in every closed Robertson–Walker spacetime, for a convex
+time set, a positive continuous (for the clock, `C²`) scale and any sphere dimension, in
+`PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerCone`:
 
-1. *The radial field of `S³`.* The polar field `P = grad arccos ⟪e₀, ·⟫` is a unit geodesic field
-   off the poles (`PseudoRiemannian.inner_gradient_arccos_inner_sphere`,
+1. The polar field `P = grad arccos ⟪e₀, ·⟫` of `S³` is a unit geodesic field off the poles
+   (`PseudoRiemannian.inner_gradient_arccos_inner_sphere`,
    `cov_gradient_arccos_inner_sphere_self`), with `∇_K P = cot χ K` on the rotations fixing the
    pole (`cov_gradient_arccos_inner_sphere_rotationField`).
-2. *The null lift.* `k = s⁻¹ ∂̃_t + s⁻² P̃` (`RobertsonWalker.radialNull`) is null and geodesic
-   for `flrwMetric` (`isNull_and_cov_radialNull_self`), by O'Neill 7.35 with a base coefficient
+2. The null lift `k = s⁻¹ ∂̃_t + s⁻² P̃` (`RobertsonWalker.radialNull`) is null and geodesic
+   (`isNull_and_cov_radialNull_self`), by O'Neill, Proposition 7.35, with a base coefficient
    (`IsWarpedProduct.cov_nullLift_self`); `⟪∂̃_t, k⟫ = -1 / s`.
-3. *The generators.* `RobertsonWalker.coneTime` inverts the affine parameter `λ(t) = ∫_u^t s`
-   (`RobertsonWalker.coneTime_mem_Icc`), and `RobertsonWalker.coneGenerator`, at cosmic time
-   `coneTime` and at the point `cos χ e₀ + sin χ e₁` of `S³`, starts at `(u, pole)`
+3. `RobertsonWalker.coneTime` inverts the affine parameter `λ(t) = ∫_u^t s`
+   (`RobertsonWalker.coneTime_mem_Icc`), and the generator `RobertsonWalker.coneGenerator`, at
+   cosmic time `coneTime` and at the point `cos χ e₀ + sin χ e₁` of `S³`, starts at `(u, pole)`
    (`RobertsonWalker.coneGenerator_zero`) and is an integral curve of `k`
    (`RobertsonWalker.velocity_coneGenerator`).
-4. *The connecting fields.* The lifted rotations of the planes `(e₁, e₂)`, `(e₁, e₃)`
-   (`RobertsonWalker.radialCutField`) commute with `k`
-   (`RobertsonWalker.mlieBracket_radialNull_liftF_rotationField`); their Gram matrix along the
-   generator is `(s sin χ)²` times the identity, so **the areal radius of the cone is
-   `s sin χ`** (`sqrt_sqrt_det_cutGram_coneGenerator`, from
+4. The lifted rotations of the planes `(e₁, e₂)`, `(e₁, e₃)` (`RobertsonWalker.radialCutField`)
+   commute with `k` (`RobertsonWalker.mlieBracket_radialNull_liftF_rotationField`); their Gram
+   matrix along the generator is `(s sin χ)²` times the identity, so the areal radius of the cone
+   is `s sin χ` (`sqrt_sqrt_det_cutGram_coneGenerator`, from
    `RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField`).
-5. *Frames, shear and twist.* In the frames of `RobertsonWalker.exists_basis_radialNull` the
-   optical deformation is the scalar `s⁻² (cot χ + ṡ)` on the screen
-   (`RobertsonWalker.cov_radialNull_smul_radialCutField`), so the cone is shear- and twist-free,
-   and `CovariantDerivative.clock_comparison_arealRadius` applies
-   (`RobertsonWalker.clock_comparison_coneGenerator`; on `flrwMetric`,
-   `round_clock_comparison_of_cone`).
+5. In the frames of `RobertsonWalker.exists_basis_radialNull` the optical deformation is the
+   scalar `s⁻² (cot χ + ṡ)` on the screen (`RobertsonWalker.cov_radialNull_smul_radialCutField`),
+   so the cone is shear- and twist-free, and `CovariantDerivative.clock_comparison_arealRadius`
+   applies (`RobertsonWalker.clock_comparison_coneGenerator`).
 
-**`II.prop:dustclock`.** The comparison holds past every antipode, which is stronger than the
-note's `χ(v) ≤ π`: along the cone `r'' = -q r` in the affine parameter with
-`q = 4πG ρ₀ a³ / s⁵ ≥ 0` nonincreasing (`ṡ = √(friedmannRHS) ≥ 0`), so the energy `p² + q r²`
-does not increase (`antitoneOn_sq_add_mul_sq_of_hasDerivAt`) and the affine velocity is bounded
-by its value at the vertex, `|p| ≤ 1 / s(u)` (`abs_roundCutVelocity_le`). Hence
-`round_clock_comparison`: `r(v) ≤ L(u) / s(u)` for every `u < v`, with equality iff `G ρ₀ = 0`;
-and `cone_clock_comparison`: the areal radius `√√det G = |s sin χ|` of the cut of the cone at
-cosmic time `v` obeys the same bound, for every `u < v`. For `χ(v) ≤ 2π` the comparison is also
-derived from the clock inequality of null congruences (`round_clock_comparison_of_cone`): the host
-theorem on the cone of any closed Robertson–Walker spacetime,
-`RobertsonWalker.clock_comparison_coneGenerator`, asks null convergence only before the first
+On `flrwMetric` this gives the comparison for `χ(v) ≤ 2π` from the clock inequality of null
+congruences (`round_clock_comparison_of_cone`): null convergence is asked only before the first
 antipode, where the generator is off the poles and `Ric(k, k) = 8πG ρ / s² ≥ 0`
-(`ricci_radialNull`). So for `G ρ₀ ≥ 0`, `flrwMetric` meets its hypotheses up to the first antipode,
-and that is all the theorem asks. Up to the antipode it is the clock inequality of the cone; between
-`π` and `2π` the inequality is `sin χ(v) ≤ 0`. At the poles `radialNull` is the junk value
-`s⁻¹ ∂̃_t`, with `Ric(s⁻¹ ∂̃_t, s⁻¹ ∂̃_t) = (4πG ρ - Λ) / s² = -3 s̈ / s³`: a condition asked at the
-pole crossings would be `s̈ ≤ 0` there, which fails where the universe accelerates. The per-ray
-Jacobi equation of the shear-free cone
-(`RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull`), read in cosmic time, is the dust optical
-equation `dp/dt = -4πG ρ sin χ` (`hasDerivAt_roundCutVelocity_of_cone`), and the identity for the
-areal radius of the cone follows (`cone_clock_deficit`, through
-`round_clock_deficit_of_hasDerivAt`). The Friedmann equations (through
-`satisfiesEinstein_flrwMetric`) enter the cone statements only through `ricci_radialNull`; the
-cone statements also use the regularity and positivity of the scale, `h.pos` and
-`h.contDiffOn` (itself derived from the Friedmann ODE), and `0 < a = s t₀` (`h.init`, `h.lt`).
-The energy statements use `h.hasDerivAt` (`ṡ = √(friedmannRHS)`) and the two Friedmann
-equations, through `hasDerivAt_roundCut`.
+(`ricci_radialNull`); between `π` and `2π` the inequality is `sin χ(v) ≤ 0`. The per-ray Jacobi
+equation of the shear-free cone (`RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull`), read in
+cosmic time, is the optical equation `dp/dt = -4πG ρ sin χ` (`hasDerivAt_roundCutVelocity_of_cone`),
+and the deficit identity for the areal radius follows (`cone_clock_deficit`).
 
-`round_clock_deficit` also holds beyond the first antipode, for the signed radius `s sin χ`.
-There it is a statement about the radial optical system `hasDerivAt_roundCut`, proved from the
-two Friedmann equations, and not about the cone: the generators focus at the antipode `-e₀`,
-where the congruence is singular and the areal radius is `|s sin χ|`. The cone form beyond the
-antipode is owed (`docs/FidelityAudit.md`): the same host theorem with the frame
-`(-e₀, -e₁, e₂, e₃)` gives the optical equation there, and a fundamental theorem of calculus off
-the focal times would make the whole signed identity a corollary of the cone.
+## Main definitions
 
-## Hypotheses of the cone statements
+* `PseudoRiemannian.FLRW.IsFriedmannScale.roundCutRadius`: `r = s sin χ`.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.roundCutVelocity`: `p = (ṡ sin χ + cos χ) / s`.
 
-* `hu : t₁ < u`: the vertex lies on the time axis; data of the model.
-* `hπ : conformalTime s u v ≤ π`, up to the first antipode; the note's hypothesis. FORCED for
-  the areal radius in `sqrt_sqrt_det_cutGram_coneGenerator`, `inner_sq_coneGenerator_lt_one` and
-  `cone_clock_deficit`: for `π < χ(v) < 2π` the Gram determinant gives `|s sin χ| = -s sin χ`,
-  not `roundCutRadius`, and the generator has crossed the antipode. ROUTE in
-  `hasDerivAt_roundCutVelocity_of_cone`: its statement holds for every `t > u`
-  (`hasDerivAt_roundCutVelocity`); the theorem is the cone's derivation of it, regular only
-  before the generators focus at `-e₀`, and `docs/FidelityAudit.md` records the cone form beyond
-  the antipode. `round_clock_comparison` and `cone_clock_comparison` take no `hπ`. In
-  `round_clock_comparison_of_cone`, `hπ : conformalTime s u v ≤ 2π` is the range of the host
-  theorem (FORCED and sharp in `RobertsonWalker.clock_comparison_coneGenerator`) and ROUTE: the
-  statement without it is `round_clock_comparison`.
-* `hG : 0 ≤ G * ρ₀`, the note's hypothesis: it is null convergence along the cone
-  (`ricci_radialNull`), FORCED in `CovariantDerivative.clock_comparison_arealRadius`, and it makes
-  `q ≥ 0` nonincreasing in `abs_roundCutVelocity_le`. FORCED in `round_clock_comparison`,
-  `round_clock_comparison_of_cone`, `cone_clock_comparison` and `abs_roundCutVelocity_le`: take
-  `G ρ₀ < 0` and `Λ > 0`. Then `friedmannRHS` is increasing in `σ > 0`, negative near `0` and
-  positive for large `σ`; from any `a` with `friedmannRHS a > 0` the quadrature gives an
-  `IsFriedmannScale` on `(t₁, ∞)` with `s → σ₀ > 0` as `t → t₁` (`friedmannRHS σ₀ = 0`). Near the
-  vertex `dp/dt = -4πG ρ sin χ > 0`, so `|p(t)| > p(u) = 1 / s(u)` for `t` slightly after `u`;
-  and the integrand of `round_clock_deficit` is negative for `χ ∈ (0, π)`, so
-  `|r(v)| ≥ r(v) > L(u) / s(u)` for `v` slightly after `u`.
-* `huv : u < v` in the comparisons. FORCED for the equality clause: at `u = v` both sides vanish
-  for every `G ρ₀`.
-* `huv : u ≤ v` elsewhere, the future segment of the cone. FORCED in `cone_clock_deficit`: for
-  `v < u` the cut at affine parameter `L < 0` lies on the past cone, at `χ(v) < 0`, where
-  `√√det G = |s sin χ| = -s sin χ ≠ roundCutRadius`. In `sqrt_sqrt_det_cutGram_coneGenerator`
-  and `inner_sq_coneGenerator_lt_one` it follows from `hl` (for `v < u` the segment `[0, L]` is
-  empty). ROUTE in `round_clock_deficit_of_hasDerivAt`, `round_clock_deficit`,
-  `intervalIntegrable_roundClock` and `roundCutRadius_eq_integral`: the integrals are oriented,
-  and the identities should hold for `t₁ < v < u` as well; `docs/FidelityAudit.md` records the
-  owed statements. In `abs_roundCutVelocity_le`, `ht : u ≤ t` is FORCED: towards an initial
-  singularity (`s → 0` and `ṡ / s → ∞` as `t → t₁`) the velocity `p = (ṡ sin χ + cos χ) / s` is
-  unbounded wherever `sin χ ≠ 0`; before the vertex the energy bound runs the wrong way.
+## Main statements
+
+* `PseudoRiemannian.FLRW.IsFriedmannScale.ricci_null_flrw`: the null Ricci curvature.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.hasDerivAt_roundCut`: the radial optical system.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.round_clock_deficit`, `cone_clock_deficit`: the deficit
+  `L(u) / s(u) - r(v)` is a weighted dust integral.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.round_clock_comparison`, `cone_clock_comparison`,
+  `round_clock_comparison_of_cone`: `r(v) ≤ L(u) / s(u)`, with equality iff `G ρ₀ = 0`.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.sqrt_sqrt_det_cutGram_coneGenerator`: the areal radius
+  of the cone is `s sin χ` up to the first antipode.
+
+## Implementation notes
+
+At the poles `radialNull` is the junk value `s⁻¹ ∂̃_t`, with
+`Ric(s⁻¹ ∂̃_t, s⁻¹ ∂̃_t) = (4πG ρ - Λ) / s² = -3 s̈ / s³`; a null convergence condition asked at the
+pole crossings would be `s̈ ≤ 0` there, which fails where the universe accelerates, so the cone
+statements ask it only off the poles. The hypothesis `G ρ₀ ≥ 0` is null convergence along the cone
+(`ricci_radialNull`).
+
+## TODO
+
+* The cone form of `round_clock_deficit` beyond the first antipode, from the frame
+  `(-e₀, -e₁, e₂, e₃)`, where the generators have focused at `-e₀`.
+* The deficit identities for `v < u`, where the integrals are oriented.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35 and Chapter 12.
+
+## Tags
+
+light cone, null geodesic, Raychaudhuri equation, FLRW, dust, areal radius
 -/
 
 public section
@@ -144,7 +118,8 @@ local notation "I₄" => ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 3)
 
 variable {Λ G ρ₀ a t₀ t₁ : ℝ} {s : ℝ → ℝ} (h : IsFriedmannScale Λ G ρ₀ a t₀ t₁ s)
 
-/-- The exact null Ricci term in the spacetime of the reconstruction theorem. -/
+/-- The null Ricci curvature of the closed Λ–dust FLRW spacetime: for a null vector `v`,
+`Ric(v, v) = 8πG ρ ⟪U, v⟫²` with `ρ = ρ₀ (a / s)³` and `U = ∂_t` the dust velocity. -/
 theorem ricci_null_flrw {x : timeAxis t₁ × S³} (v : TangentSpace I₄ x) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
@@ -167,21 +142,21 @@ theorem hasDerivAt_conformalTime_from {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t
 
 omit h
 
-/-- The radius `r(t) = s(t) sin χ(t)` of `II.prop:dustclock`, for the polar angle
+/-- The radius `r(t) = s(t) sin χ(t)` of the round light cone, for the polar angle
 `χ(t) = η(t) - η(u)` from a vertex at time `u` anywhere on the time axis. Up to the first antipode
 it is the areal radius of the round light cone of `flrwMetric`
 (`sqrt_sqrt_det_cutGram_coneGenerator`). -/
 @[expose] noncomputable def roundCutRadius (s : ℝ → ℝ) (u t : ℝ) : ℝ :=
   s t * sin (conformalTime s u t)
 
-/-- The affine radial velocity `p = (s' sin χ + cos χ) / s` of `II.prop:dustclock`, the
-derivative of `roundCutRadius` in the normalization `dλ = s(t) dt` (`hasDerivAt_roundCut`). -/
+/-- The affine radial velocity `p = (s' sin χ + cos χ) / s`, the derivative of `roundCutRadius`
+in the normalization `dλ = s(t) dt` (`hasDerivAt_roundCut`). -/
 @[expose] noncomputable def roundCutVelocity (s : ℝ → ℝ) (u t : ℝ) : ℝ :=
   (deriv s t * sin (conformalTime s u t) + cos (conformalTime s u t)) / s t
 
 include h
 
-/-- **The kinematic half of the radial optical system**: `dr/dt = s p` for `r = s sin χ`. Only
+/-- The kinematic half of the radial optical system: `dr/dt = s p` for `r = s sin χ`. Only
 regularity and positivity of `s` are used (`RobertsonWalker.hasDerivAt_mul_sin_conformalAngle`). -/
 theorem hasDerivAt_roundCutRadius {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t) :
     HasDerivAt (roundCutRadius s u) (s t * roundCutVelocity s u t) t := by
@@ -191,7 +166,7 @@ theorem hasDerivAt_roundCutRadius {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t) :
   simp only [roundCutVelocity, conformalTime]
   field_simp
 
-/-- **The Friedmann half of the radial optical system**: the derivative of the affine radial
+/-- The Friedmann half of the radial optical system: the derivative of the affine radial
 velocity contains just the dust density. The cosmological constant cancels. -/
 theorem hasDerivAt_roundCutVelocity {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t) :
     HasDerivAt (roundCutVelocity s u)
@@ -218,7 +193,7 @@ theorem hasDerivAt_roundCut {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t) :
       (-4 * π * G * (ρ₀ * (a / s t) ^ 3) * sin (conformalTime s u t)) t :=
   ⟨h.hasDerivAt_roundCutRadius hu ht, h.hasDerivAt_roundCutVelocity hu ht⟩
 
-/-- **The round optical source is the null Ricci curvature of `flrwMetric`.** For every null vector
+/-- The round optical source is the null Ricci curvature of `flrwMetric`: for every null vector
 `k` at an event of cosmic time `t` in the affine normalization `⟪∂_t, k⟫ = -1 / s(t)`
 (`dλ = s dt`), the affine velocity obeys `dp/dt = s (-r Ric(k, k) / 2)`, i.e.
 `dp/dλ = -r Ric(k, k) / 2`: the shear-free per-ray Jacobi equation. -/
@@ -278,7 +253,7 @@ theorem continuousAt_roundCutVelocity {u t : ℝ} (hu : t₁ < u) (ht : t₁ < t
     (Real.continuous_cos.continuousAt.comp hχ)).div (h.hasDerivAt t ht).continuousAt
     (h.pos t ht).ne'
 
-/-- **The clock delay from the optical equation**: if the affine velocity satisfies
+/-- The clock delay from the optical equation: if the affine velocity satisfies
 `dp/dt = -4πG ρ sin χ` on `(u, v)`, then `L(u) / s(u) - r(v) = ∫ L 4πG ρ sin χ`, with
 `L(t) = ∫_t^v s`. The equation comes from the Friedmann equations
 (`hasDerivAt_roundCutVelocity`, `round_clock_deficit`) or, up to the first antipode, from the
@@ -304,7 +279,7 @@ theorem round_clock_deficit_of_hasDerivAt {u v : ℝ} (hu : t₁ < u) (huv : u �
     (h.intervalIntegrable_roundClock hu huv)
   simpa [L, f, roundCutVelocity, roundCutRadius, conformalTime, div_eq_mul_inv] using H
 
-/-- **`II.prop:dustclock`, the identity**: for `r = s sin χ` the normalized affine clock delay
+/-- The clock deficit identity: for `r = s sin χ` the normalized affine clock delay
 `L(u) / s(u) - r(v)`, `L(t) = ∫_t^v s`, is exactly a weighted dust integral in cosmic time. It also
 holds beyond the first antipode for the signed radius, where the optical equation is the
 Friedmann form `hasDerivAt_roundCut`; up to the antipode it is `cone_clock_deficit`. -/
@@ -335,7 +310,7 @@ theorem strictMonoOn_conformalTime_from (hu : t₁ < u) :
   RobertsonWalker.strictMonoOn_conformalAngle (J := timeAxis t₁) (convex_Ioi t₁)
     h.contDiffOn.continuousOn h.pos hu
 
-/-- **The radial field from the pole is a null geodesic congruence of `flrwMetric`**: off the
+/-- The radial field from the pole is a null geodesic congruence of `flrwMetric`: off the
 poles `±e₀` it is null and `∇_k k = 0`. Its generators through the central worldline are
 `RobertsonWalker.coneGenerator` (`RobertsonWalker.velocity_coneGenerator`): it is the congruence
 of the future light cones of the central observer. -/
@@ -355,7 +330,7 @@ theorem isNull_and_cov_radialNull_self {x : timeAxis t₁ × S³}
       (isLeviCivitaConnection_leviCivitaConnection _) he
       ((h.hasDerivAt x.1 x.1.2).differentiableAt) hx⟩
 
-/-- **The areal radius of the round light cone is `s sin χ`** (`II.prop:dustclock`): along the
+/-- The areal radius of the round light cone is `s sin χ`: along the
 generator `RobertsonWalker.coneGenerator` of the event `(u, pole)`, up to the first antipode, the
 fourth root of the Gram determinant of the Lie-transported connecting fields
 `RobertsonWalker.radialCutField` in `flrwMetric` is `roundCutRadius s u` at the cosmic time
@@ -384,7 +359,7 @@ theorem sqrt_sqrt_det_cutGram_coneGenerator {l : ℝ} (hu : t₁ < u) (huv : u �
         h.contDiffOn.continuousOn h.pos hu hv' huv hl).1), h1, roundCutRadius]
   rfl
 
-/-- **The null Ricci curvature along the light cone** is the dust density over `s²`:
+/-- The null Ricci curvature along the light cone is the dust density over `s²`:
 `Ric(k, k) = 8πG ρ₀ (a / s)³ / s²` for the radial null field `k` off the poles. -/
 theorem ricci_radialNull {x : timeAxis t₁ × S³}
     (hx : inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (x.2 : ℝ⁴) ^ 2 < 1) :
@@ -421,7 +396,7 @@ theorem inner_sq_coneGenerator_lt_one {l : ℝ} (hu : t₁ < u) (huv : u ≤ v)
       (RobertsonWalker.coneTime_mem_Ioo (J := timeAxis t₁) (convex_Ioi t₁)
         h.contDiffOn.continuousOn h.pos hu hv' huv hl)).ne'
 
-/-- **The dust optical equation is the per-ray Jacobi equation of the light cone**: before the
+/-- The dust optical equation is the per-ray Jacobi equation of the light cone: before the
 first antipode, `dp/dt = -4πG ρ sin χ` for the affine velocity `p` of the areal radius. It is
 `RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull` on `RobertsonWalker.coneGenerator` (the
 Raychaudhuri equation of the shear-free cone) with `Ric(k, k) = 8πG ρ / s²` (`ricci_radialNull`),
@@ -496,7 +471,7 @@ theorem hasDerivAt_roundCutVelocity_of_cone {t : ℝ} (hu : t₁ < u)
   simp only [Function.comp_apply]
   rw [RobertsonWalker.coneTime_integral hJ hc h.pos hu hx]
 
-/-- **`II.prop:dustclock`, the identity, on the light cone**: up to the first antipode the
+/-- The clock deficit identity on the light cone: up to the first antipode the
 normalized affine clock delay of the future light cone of `(u, pole)`, with the areal radius of
 its cut at the affine parameter `∫_u^v s` (cosmic time `v`), is the weighted dust integral. It
 follows from the per-ray Jacobi equation of the cone (`hasDerivAt_roundCutVelocity_of_cone`). -/
@@ -520,7 +495,7 @@ theorem cone_clock_deficit (hu : t₁ < u) (huv : u ≤ v) (hπ : conformalTime 
   exact h.round_clock_deficit_of_hasDerivAt hu huv fun t ht ↦
     h.hasDerivAt_roundCutVelocity_of_cone hu hπ ht
 
-/-- **The radius of the round cone is the integral of its affine velocity** in cosmic time:
+/-- The radius of the round cone is the integral of its affine velocity in cosmic time:
 `r(v) = ∫_u^v s p`, since `r(u) = 0` and `dr/dt = s p` (`hasDerivAt_roundCutRadius`). -/
 theorem roundCutRadius_eq_integral (hu : t₁ < u) (huv : u ≤ v) :
     roundCutRadius s u v = ∫ t in u..v, s t * roundCutVelocity s u t := by
@@ -535,7 +510,7 @@ theorem roundCutRadius_eq_integral (hu : t₁ < u) (huv : u ≤ v) :
   rw [hI]
   simp [roundCutRadius, conformalTime]
 
-/-- **The affine velocity of the round cone is bounded by its value at the vertex**: for
+/-- The affine velocity of the round cone is bounded by its value at the vertex: for
 `0 ≤ G ρ₀` and `u ≤ t`, `|p(t)| ≤ 1 / s(u)`, past any number of antipodes. In cosmic time
 `dr/dt = s p` and `dp/dt = -s q r` with `q = 4πG ρ₀ a³ / s⁵` (`hasDerivAt_roundCut`), and `q` is
 nonincreasing because `ṡ = √(friedmannRHS) ≥ 0`; so the energy `p² + q r²` is nonincreasing
@@ -582,9 +557,9 @@ theorem abs_roundCutVelocity_le {t : ℝ} (hu : t₁ < u) (hG : 0 ≤ G * ρ₀)
     (by simp [roundCutRadius, conformalTime]) ⟨ht, le_rfl⟩
   rwa [hpu, abs_of_pos (inv_pos.mpr (h.pos u hu))] at h0
 
-/-- **`II.prop:dustclock`, the comparison, past every antipode**: for `u < v`,
-`r(v) ≤ L(u) / s(u)`, strictly whenever the gravitational dust density is positive; equality
-characterizes vacuum coupling. The note asks `χ(v) ≤ π`; this is stronger. The affine velocity
+/-- The clock comparison, past every antipode: for `u < v`, `r(v) ≤ L(u) / s(u)`, strictly
+whenever the gravitational dust density is positive; equality characterizes vacuum coupling. No
+bound on `χ(v)` is asked. The affine velocity
 is bounded by its value at the vertex, `|p| ≤ 1 / s(u)` (`abs_roundCutVelocity_le`, the energy of
 `r'' = -q r` with `q` nonincreasing), so `r(v) = ∫_u^v s p ≤ L(u) / s(u)`
 (`roundCutRadius_eq_integral`). If `G ρ₀ > 0`, `p` decreases strictly before the first antipode,
@@ -655,7 +630,7 @@ theorem round_clock_comparison (hu : t₁ < u) (huv : u < v) (hG : 0 ≤ G * ρ�
     simp only [hz, intervalIntegral.integral_zero, sub_eq_zero] at hdef
     rw [← h.roundCutRadius_eq_integral hu huv.le, ← hR, hdef]
 
-/-- **`II.prop:dustclock`, the comparison, from the clock inequality of null congruences**: for
+/-- The clock comparison from the clock inequality of null congruences: for
 `u < v` with `χ(v) ≤ 2π`, `r(v) ≤ L(u) / s(u)`, with equality iff `G ρ₀ = 0`. It is
 `RobertsonWalker.clock_comparison_coneGenerator` on the future light cone of `(u, pole)` in
 `flrwMetric`, along its generator in the direction `e₁`, and `flrwMetric` meets its hypotheses:
@@ -758,7 +733,7 @@ theorem round_clock_comparison_of_cone (hu : t₁ < u) (huv : u < v)
       linear_combination 8 * π * this
     rw [h3, zero_div]
 
-/-- **`II.prop:dustclock`, the comparison, for the Gram determinant of the cone**: for `u < v`,
+/-- The clock comparison for the Gram determinant of the cone: for `u < v`,
 past every antipode, the areal radius `√√det G` of the cut of the future light cone of
 `(u, pole)` at cosmic time `v` is at most `L(u) / s(u)`, with equality iff `G ρ₀ = 0`. The
 Gram determinant of the connecting fields `RobertsonWalker.radialCutField` along

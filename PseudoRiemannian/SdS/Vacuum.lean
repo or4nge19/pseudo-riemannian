@@ -11,23 +11,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Kott
 /-!
 # Schwarzschild–de Sitter solves Einstein's equation
 
-The spacetime of II.sec:4d is `-F(r) dt² + dr² / F(r) + r² dΩ²` with `F = SdS.lapse m Λ`: the
-warped product of the static base with the unit sphere, warped by the radial coordinate. This file
-records that it solves `G + Λ g = 0` for every Levi-Civita connection, wherever `r > 0` and
+The Schwarzschild–de Sitter spacetime is `-F(r) dt² + dr² / F(r) + r² dΩ²` with
+`F = SdS.lapse m Λ`: the warped product of the static base with the unit sphere, warped by the
+radial coordinate. It solves `G + Λ g = 0` for every Levi-Civita connection, wherever `r > 0` and
 `F(r) ≠ 0`: Einstein's vacuum equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
-(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). So the horizon algebra of
-`SdS.lapse` (`SdS.exists_horizons`) is the horizon algebra of a vacuum of general relativity.
-It is the case `k = 1` of the host theorem `IsWarpedProduct.isEinsteinVacuum_of_kottler`.
-The static region `{r > 0, F(r) > 0}` is nonempty exactly when `m ≤ 0` or `9m²Λ < 1`
-(`SdS.exists_lapse_pos_iff`).
-
-The fibre enters only through `Ric^F = g_F`, which the unit two-sphere satisfies
-(`IsQuadricImmersion.ricci_eq` for `isQuadricImmersion_coe_sphere`).
+(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). So the horizons of `SdS.lapse`
+(`SdS.exists_horizons`) are horizons of a vacuum of general relativity. This is the case `k = 1`
+of the Kottler metrics, `IsWarpedProduct.isEinsteinVacuum_of_kottler`. The fibre enters only
+through `Ric^F = g_F`, which the unit two-sphere satisfies (`IsQuadricImmersion.ricci_eq` for
+`isQuadricImmersion_coe_sphere`). The static region `{r > 0, F(r) > 0}` is nonempty exactly when
+`m ≤ 0` or `9m²Λ < 1` (`SdS.exists_lapse_pos_iff`).
 
 ## Main statements
 
-* `PseudoRiemannian.SdS.isEinsteinVacuum_of_lapse`: **the Schwarzschild–de Sitter spacetime is
-  a vacuum with cosmological constant `Λ`**, for every mass `m`.
+* `PseudoRiemannian.SdS.isEinsteinVacuum_of_lapse`: the Schwarzschild–de Sitter spacetime is
+  a vacuum with cosmological constant `Λ`, for every mass `m`.
+
+## References
+
+* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript (October 2026), §7.
+
+## Tags
+
+Schwarzschild–de Sitter, Kottler metric, Einstein equation, vacuum, cosmological constant
 -/
 
 public section
@@ -59,8 +66,8 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
   [ContMDiffCovariantDerivative covF 1]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
 
-/-- **The Schwarzschild–de Sitter spacetime is a vacuum with cosmological constant `Λ`**
-(II.sec:4d): the warped product of `-F(r) dt² + dr² / F(r)`, `F = SdS.lapse m Λ`, on
+/-- The Schwarzschild–de Sitter spacetime is a vacuum with cosmological constant `Λ`
+([HA], §7): the warped product of `-F(r) dt² + dr² / F(r)`, `F = SdS.lapse m Λ`, on
 `U ⊆ {r > 0}` with a surface `F` of Ricci curvature `g_F` (the unit sphere), warped by `r`,
 solves `G + Λ g = 0` for every Levi-Civita connection, for every mass `m`: Einstein's vacuum
 equation of the metric (`PseudoRiemannian.SatisfiesEinstein`). The region `{r > 0, F(r) ≠ 0}`

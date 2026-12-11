@@ -11,32 +11,26 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quad
 /-!
 # A compactly supported TT deformation of the closed FLRW slice
 
-The first step of II.prop:hidden: a nonzero transverse-traceless tensor of the round three-sphere
-`γ̄ = a² h_{S³}` supported in an annulus `χ₀ < χ < χ₁` around the observer's pole `e₀`, where
-`cos χ = ⟪e₀, p⟫` on the unit sphere.
+This file constructs nonzero transverse-traceless (TT) tensors of the round three-sphere
+`γ̄ = a² h_{S³}` supported in an annulus `χ₀ < χ < χ₁` around a pole `e₀`, where
+`cos χ = ⟪e₀, p⟫` on the unit sphere, and any finite number of them with disjoint supports in
+disjoint subannuli. This is the first step in the proof of [CR], Proposition 1.1.
 
 The three-sphere is Mathlib's unit sphere of `ℝ⁴ = EuclideanSpace ℝ (Fin 4)` with the metric induced
 by `p ↦ a • p`, as in `PseudoRiemannian.FLRW.closedFLRW_initialData_iff`. The tensor is the
-host construction of `PseudoRiemannian/Quadric/TransverseTraceless.lean` with axis `e₀`, the
+axial form of `PseudoRiemannian/Quadric/TransverseTraceless.lean` with axis `e₀`, the
 rotation generators `axialGenerators` (`ξ = x × ∇(x₁ x₂)`) and a seed `ψ` of the height
 `u = ⟪e₀, a p⟫ = a cos χ`; it is TT for every `C²` seed, and a bump seed localizes it.
 
-**Dictionary with the paper.** The paper writes `h_{S³} = dχ² + sin²χ q`, takes a degree-two
-harmonic `Y` of `S²`, `X_A = ε_A^B D_B Y`, `X_AB = D_(A X_B)`, and `T_χχ = 0`, `T_χA = f X_A`,
-`T_AB = h X_AB` with `h = ½ sin²χ (f' + 2 cot χ f)`, `U = a² T`. Here everything is coordinate-free:
-on the tangential part `e^⊤` of the axis, which is the polar direction `∂_χ` up to the factor
+In polar coordinates `h_{S³} = dχ² + sin²χ q`, [CR] takes a degree-two harmonic `Y` of `S²`,
+`X_A = ε_A^B D_B Y`, `X_AB = D_(A X_B)`, and `T_χχ = 0`, `T_χA = f X_A`, `T_AB = h X_AB` with
+`h = ½ sin²χ (f' + 2 cot χ f)`, `U = a² T`. Here the construction is coordinate-free: on the
+tangential part `e^⊤` of the axis, which is the polar direction `∂_χ` up to the factor
 `-a / sin χ`, the tensor has `U(e^⊤, e^⊤) = 0` and `U(e^⊤, w) = s ψ(u) ⟪ξ, dι w⟫`, `s = a² - u²`
 (`PseudoRiemannian.IsAxialFamily.axialForm_apply_tangential_tangential`,
-`IsAxialFamily.axialForm_apply_tangential`). In the polar chart, which is not used, this reads
-`T_χχ = 0` and `T_χA = f X_A` for `Y = x₁ x₂` and `f = -a⁴ sin⁴χ ψ(a cos χ)`, and `T_AB = h X_AB` is
-then forced by the divergence; `f` and `ψ` determine each other on functions supported in the
-open annulus.
-
-The constraint completion with positive timelike dust (step 2) is `FLRW/DeformedData.lean`, the
-nonzero pullback of the ADM symplectic form (step 3) is `FLRW/SymplecticForm.lean`, and the causal
-half of step 4 (the observer's causal past lies in the undeformed cap) is `FLRW/Spacetime.lean`.
-Not formalized: the agreement of the developments on the observer's future domain of dependence
-(step 4, which needs the uniqueness of Einstein–dust developments).
+`IsAxialFamily.axialForm_apply_tangential`). In the polar chart this reads `T_χχ = 0` and
+`T_χA = f X_A` for `Y = x₁ x₂` and `f = -a⁴ sin⁴χ ψ(a cos χ)`, and `T_AB = h X_AB` is then forced
+by the divergence; `f` and `ψ` determine each other on functions supported in the open annulus.
 
 ## Main definitions
 
@@ -45,15 +39,24 @@ Not formalized: the agreement of the developments on the observer's future domai
 
 ## Main statements
 
-* `PseudoRiemannian.FLRW.isTransverseTraceless_axialTT`: **TT for every `C²` seed**.
+* `PseudoRiemannian.FLRW.isTransverseTraceless_axialTT`: TT for every `C²` seed.
 * `PseudoRiemannian.FLRW.contMDiff_axialTT`, `axialTT_comm`, `axialTT_eq_zero`,
   `exists_axialTT_ne_zero`: smoothness, symmetry, support in the band of the seed, nonvanishing.
-* `PseudoRiemannian.FLRW.exists_axialTT_annulus`: **a smooth nonzero TT tensor supported in the
-  annulus** `χ₀ < χ < χ₁`.
+* `PseudoRiemannian.FLRW.exists_axialTT_annulus`: a smooth nonzero TT tensor supported in the
+  annulus `χ₀ < χ < χ₁`.
 * `PseudoRiemannian.FLRW.exists_axialTT_subannuli`: `k` of them with disjoint supports.
 * `PseudoRiemannian.FLRW.exists_seed_annulus`, `exists_seed_subannuli`: the seeds, supported in
   the open band of heights of the annulus (and of the subannuli), so that the deformations vanish
   near every point outside the annulus.
+
+## References
+
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+
+## Tags
+
+transverse-traceless tensor, three-sphere, FLRW, compact support
 -/
 
 public section
@@ -68,11 +71,10 @@ local notation "S³" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 
 @[expose] public section
 
-/-- **The rotation generators of II.prop:hidden**: `𝒜 Z = (a Z) ∧ e₃` with
-`a Z = ⟪e₁, Z⟫ e₁ - ⟪e₂, Z⟫ e₂`. Their field `ξ(p) = 𝒜 p p` is
-`(p₁² - p₂²) e₃ - p₃ (p₁ e₁ - p₂ e₂) = x × ∇(x₁ x₂)` for `x = (p₁, p₂, p₃)`: on each sphere
-`χ = const` of `S³` it is the paper's `X_A = ε_A^B D_B Y` for the degree-two harmonic
-`Y = x₁ x₂` of `S²`. -/
+/-- The rotation generators `𝒜 Z = (a Z) ∧ e₃` with `a Z = ⟪e₁, Z⟫ e₁ - ⟪e₂, Z⟫ e₂`. Their field
+`ξ(p) = 𝒜 p p` is `(p₁² - p₂²) e₃ - p₃ (p₁ e₁ - p₂ e₂) = x × ∇(x₁ x₂)` for `x = (p₁, p₂, p₃)`: on
+each sphere `χ = const` of `S³` it is the field `X_A = ε_A^B D_B Y` of [CR] for the degree-two
+harmonic `Y = x₁ x₂` of `S²`. -/
 noncomputable def axialGenerators : ℝ⁴ →L[ℝ] ℝ⁴ →L[ℝ] ℝ⁴ :=
   axialWedge ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 1 1 : ℝ⁴)).smulRight
       (EuclideanSpace.single 1 1 : ℝ⁴) -
@@ -80,10 +82,10 @@ noncomputable def axialGenerators : ℝ⁴ →L[ℝ] ℝ⁴ →L[ℝ] ℝ⁴ :=
       (EuclideanSpace.single 2 1))
     (EuclideanSpace.single 3 1)
 
-/-- **The axial TT deformation of the closed FLRW slice** with seed `ψ`: on the round
+/-- The axial TT deformation of the closed FLRW slice with seed `ψ`: on the round
 three-sphere of radius `a`, the restriction of the axial form of `axialGenerators` with axis `e₀`
-and the seed coefficients of `ψ` for `c = a²`, `ε = 1`, `n = 3`. It is the paper's `U = a² T`,
-with `f = -a⁴ sin⁴χ ψ(a cos χ)` in its polar coordinates (see the module docstring). -/
+and the seed coefficients of `ψ` for `c = a²`, `ε = 1`, `n = 3`. It is the tensor `U = a² T` of
+[CR] with `f = -a⁴ sin⁴χ ψ(a cos χ)` in polar coordinates (see the module docstring). -/
 noncomputable def axialTT (a : ℝ) (ψ : ℝ → ℝ) (p : S³) :
     TangentSpace (𝓡 3) p →L[ℝ] TangentSpace (𝓡 3) p →L[ℝ] ℝ :=
   pullbackBilin (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴))
@@ -109,9 +111,9 @@ theorem isAxialFamily_axialGenerators :
       PseudoInnerProductSpace.inner_sub_left]
   · simp [EuclideanSpace.inner_single_left]
 
-/-- **II.prop:hidden, the TT tensor**: for every `C²` seed, `axialTT a ψ` is
-transverse-traceless (symmetric, trace-free, divergence-free) for every Levi-Civita connection of
-the round metric `γ̄ = a² h_{S³}`. The case `W = ℝ⁴`, `c = a²`, `n = 3` of
+/-- For every `C²` seed, `axialTT a ψ` is transverse-traceless (symmetric, trace-free,
+divergence-free) for every Levi-Civita connection of the round metric `γ̄ = a² h_{S³}`: the case
+`W = ℝ⁴`, `c = a²`, `n = 3` of
 `PseudoRiemannian.IsQuadricImmersion.isTransverseTraceless_axialForm`. -/
 theorem isTransverseTraceless_axialTT {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha)
@@ -129,7 +131,7 @@ theorem isTransverseTraceless_axialTT {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ
   rw [he, finrank_euclideanSpace_fin] at key
   exact key
 
-/-- **The deformation is smooth** for a smooth seed. -/
+/-- The deformation is smooth for a smooth seed. -/
 theorem contMDiff_axialTT (a : ℝ) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) :
     ContMDiff (𝓡 3)
       ((𝓡 3).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)) ∞
@@ -139,7 +141,7 @@ theorem contMDiff_axialTT (a : ℝ) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ �
   contMDiff_pullbackBilin_axialForm
     ((a • ContinuousLinearMap.id ℝ ℝ⁴).contMDiff.comp contMDiff_coe_sphere) hψ
 
-/-- **The deformation is symmetric**, for every seed. -/
+/-- The deformation is symmetric, for every seed. -/
 theorem axialTT_comm (a : ℝ) (ψ : ℝ → ℝ) (p : S³) (v w : TangentSpace (𝓡 3) p) :
     axialTT a ψ p v w = axialTT a ψ p w v :=
   axialForm_comm (EuclideanSpace.single 0 1 : ℝ⁴) axialGenerators (axialRadial (a ^ 2) 1 3 ψ)
@@ -147,7 +149,7 @@ theorem axialTT_comm (a : ℝ) (ψ : ℝ → ℝ) (p : S³) (v w : TangentSpace 
     (mvfderiv (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴)) p v)
     (mvfderiv (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴)) p w)
 
-/-- **The deformation vanishes outside the band of the seed**: if the height `a p₀ = a cos χ` is
+/-- The deformation vanishes outside the band of the seed: if the height `a p₀ = a cos χ` is
 outside `tsupport ψ`, then `axialTT a ψ p = 0`. -/
 theorem axialTT_eq_zero {a : ℝ} {ψ : ℝ → ℝ} {p : S³} (hp : a * (p : ℝ⁴) 0 ∉ tsupport ψ) :
     axialTT a ψ p = 0 := by
@@ -160,7 +162,7 @@ theorem axialTT_eq_zero {a : ℝ} {ψ : ℝ → ℝ} {p : S³} (hp : a * (p : �
   exact pullbackBilin_axialForm_eq_zero (ι := fun p : S³ ↦ a • (p : ℝ⁴))
     (by rw [inner_single_zero_smul]; exact h0) (by rw [inner_single_zero_smul]; exact h1)
 
-/-- **The deformation is nonzero where the seed is**: if `ψ(a t) ≠ 0` with `t² < 1`, it is nonzero
+/-- The deformation is nonzero where the seed is: if `ψ(a t) ≠ 0` with `t² < 1`, it is nonzero
 at the point `t e₀ + √(1 - t²) e₁`, where `ξ ≠ 0`
 (`PseudoRiemannian.IsQuadricImmersion.pullbackBilin_axialForm_ne_zero`). -/
 theorem exists_axialTT_ne_zero {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} {t : ℝ} (ht : t ^ 2 < 1)
@@ -210,7 +212,7 @@ theorem exists_axialTT_ne_zero {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} {t : 
     have h2 : a ^ 2 * (1 - t ^ 2) ≠ 0 := mul_ne_zero (pow_ne_zero 2 ha) hs.ne'
     simpa using mul_ne_zero h2 h2
 
-/-- **Heights in the band of an annulus**: on the unit sphere, if the height `a ⟪e₀, p⟫ = a cos χ`
+/-- Heights in the band of an annulus: on the unit sphere, if the height `a ⟪e₀, p⟫ = a cos χ`
 lies strictly between `a cos χ₁` and `a cos χ₀`, `0 ≤ χ₀ < χ₁ ≤ π`, then `χ₀ < χ < χ₁`. -/
 theorem arccos_mem_Ioo_of_mul_mem_Ioo {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
     (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) {p : S³}
@@ -230,7 +232,7 @@ theorem arccos_mem_Ioo_of_mul_mem_Ioo {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ}
   · rw [← Real.arccos_cos (h₀.trans h₀₁.le) h₁]
     exact Real.strictAntiOn_arccos hc₁' hp0 hlo
 
-/-- **A bump seed in the band of an annulus**: for `0 ≤ χ₀ < χ₁ ≤ π` there is a smooth seed
+/-- A bump seed in the band of an annulus: for `0 ≤ χ₀ < χ₁ ≤ π` there is a smooth seed
 supported in the open band `a cos χ₁ < u < a cos χ₀` of heights of the annulus `χ₀ < χ < χ₁`,
 whose deformation is nonzero. -/
 theorem exists_seed_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀) (h₀₁ : χ₀ < χ₁)
@@ -259,11 +261,11 @@ theorem exists_seed_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0
       exact one_ne_zero)
     exact ⟨p, hp⟩
 
-/-- **II.prop:hidden, a compactly supported TT tensor**: for `0 ≤ χ₀ < χ₁ ≤ π` there is a smooth
-seed (a bump function in the height `a cos χ`) whose deformation is nonzero and vanishes outside
-the annulus `χ₀ < χ < χ₁`, `χ = arccos ⟪e₀, p⟫` the polar angle from the observer's pole. With
-**`isTransverseTraceless_axialTT`** and **`contMDiff_axialTT`** it is a smooth nonzero TT tensor
-of `γ̄` supported in the annulus. -/
+/-- A compactly supported TT tensor ([CR], Proposition 1.1): for `0 ≤ χ₀ < χ₁ ≤ π` there is a
+smooth seed (a bump function in the height `a cos χ`) whose deformation is nonzero and vanishes
+outside the annulus `χ₀ < χ < χ₁`, `χ = arccos ⟪e₀, p⟫` the polar angle from the pole. With
+`isTransverseTraceless_axialTT` and `contMDiff_axialTT` it is a smooth nonzero TT tensor of `γ̄`
+supported in the annulus. -/
 theorem exists_axialTT_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀) (h₀₁ : χ₀ < χ₁)
     (h₁ : χ₁ ≤ π) :
     ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧
@@ -275,7 +277,7 @@ theorem exists_axialTT_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ 
   by_contra h
   exact hp (axialTT_eq_zero h)
 
-/-- **Bump seeds in disjoint subbands**: for every `k` there are `k` smooth seeds, each with a
+/-- Bump seeds in disjoint subbands: for every `k` there are `k` smooth seeds, each with a
 nonzero deformation, supported in the band of the annulus `χ₀ < χ < χ₁`, with pairwise disjoint
 supports, one in the band of each of `k` consecutive subannuli of equal width. -/
 theorem exists_seed_subannuli {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
@@ -326,9 +328,9 @@ theorem exists_seed_subannuli {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ :
     · exact key i j hlt
     · exact (key j i hlt).symm
 
-/-- **Disjoint subannuli** (II.prop:hidden, last sentence, for the TT tensors): for every `k` there
-are `k` smooth seeds whose deformations are nonzero, supported in the annulus, and have pairwise
-disjoint supports, one in each of `k` consecutive subannuli of equal width. -/
+/-- Disjoint subannuli (the last sentence of [CR], Proposition 1.1, for the TT tensors): for every
+`k` there are `k` smooth seeds whose deformations are nonzero, supported in the annulus, and have
+pairwise disjoint supports, one in each of `k` consecutive subannuli of equal width. -/
 theorem exists_axialTT_subannuli {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
     (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) (k : ℕ) :
     ∃ ψ : Fin k → ℝ → ℝ, (∀ i, ContDiff ℝ ∞ (ψ i)) ∧ (∀ i, ∃ p : S³, axialTT a (ψ i) p ≠ 0) ∧

@@ -15,72 +15,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseu
 /-!
 # The gravitational symplectic form on the deformed closed-FLRW data
 
-The third step of II.prop:hidden: the gravitational symplectic form has nonzero pullback to the
-deformed family of `FLRW/DeformedData.lean`, and the metric tangent of the family is not a spatial
-diffeomorphism. On the round three-sphere with seeds `ψ₁, …, ψ_k`, deformations `Uᵢ = axialTT a ψᵢ`
-and parameters `(q, p)`, the family is `γ(q) = γ̄ + Σ qᵢ Uᵢ` and `K(q, p) = (K₀/3) γ(q) + S(q, p)`,
-`K₀ = -3H₀`, `S(q, p) = TF_{γ(q)} (Σ pᵢ Uᵢ)`; for `k = 1` this is the manuscript's
-`γ(q) = γ̄ + q U`, `K = K₀ γ(q)/3 + p S(q)`, `S(q) = TF_{γ(q)} U`.
+The gravitational symplectic form has nonzero pullback to the deformed family of
+`FLRW/DeformedData.lean`, and the metric tangent of the family is not a spatial
+diffeomorphism ([CR], Proposition 1.1). On the round three-sphere with seeds `ψ₁, …, ψ_k`,
+deformations `Uᵢ = axialTT a ψᵢ` and parameters `(q, p)`, the family is `γ(q) = γ̄ + Σ qᵢ Uᵢ` and
+`K(q, p) = (K₀/3) γ(q) + S(q, p)`, `K₀ = -3H₀`, `S(q, p) = TF_{γ(q)} (Σ pᵢ Uᵢ)`; for `k = 1` this
+is the family `γ(q) = γ̄ + q U`, `K = K₀ γ(q)/3 + p S(q)`, `S(q) = TF_{γ(q)} U` of [CR].
 
-**Conventions.** The ADM symplectic potential of data `(γ, K)` on a variation `δγ` is
-`Θ_g(δγ) = (16πG)⁻¹ ∫ ⟨K - (tr_γ K) γ, δγ⟩_γ dvol_γ` (`admPotential`), the manuscript's
-`(16πG)⁻¹ ∫ √γ (K^{ij} - K γ^{ij}) δγ_ij`: `⟨·, ·⟩_γ = metricInner` (`h_{ij} k^{ij}` on symmetric
-forms), `tr_γ = metricTrace`, `dvol_γ` noether's volume density (`Manifold.volumeDensity`, no
-orientation) and `∫` noether's density integral. The family's tangent is `δγ = Uᵢ dqᵢ`
-(`hasDerivAt_deformedMetric`; `γ(q)` does not depend on `p`), so the pullback of `Θ_g` to the
-parameters is `Σᵢ Θᵢ(q, p) dqᵢ`, `Θᵢ(q, p) = admPotential γ(q) G K(q, p) Uᵢ`, and its `dpᵢ`
-coefficients are `admPotential γ(q) G K(q, p) 0 = 0` (`admPotential_zero`). `K` is O'Neill's
-second fundamental form, as in `Constraints.lean`; the constraint data of the family are
-`satisfiesConstraints_deformed` with the same `K`, whose readout `(-H₀) • innerSL` under
-`γ(q)` is `(-H₀) • γ(q).metric`.
-
-**The evaluation** (the manuscript's `Θ_g = -(K₀/12πG) d Vol(γ) + p C(q) dq`). Pointwise,
+The family's tangent is `δγ = Uᵢ dqᵢ` (`hasDerivAt_deformedMetric`; `γ(q)` does not depend on
+`p`), so the pullback of the ADM potential `Θ_g` to the parameters is `Σᵢ Θᵢ(q, p) dqᵢ` with
+`Θᵢ(q, p) = admPotential γ(q) G K(q, p) Uᵢ`. Pointwise
 `⟨K - (tr K) γ, Uᵢ⟩_γ = -(2K₀/3) tr_γ Uᵢ + pᵢ |Sᵢ|²_γ` with `Sᵢ(q) = TF_{γ(q)} Uᵢ`
-(`metricInner_sub_metricTrace_smul_deformed`): `tr K = K₀` since `S` is trace-free, the trace part
-pairs with `Uᵢ` to its trace, and the shear part to `|Sᵢ|²` where the other deformations vanish.
-The trace term is the variation of the volume, `∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`
-(`hasDerivAt_densityIntegral_volumeDensity_deformedMetric`, from the first variation of the weighted
-volume `PseudoRiemannian.hasDerivAt_densityIntegral_mul_volumeDensity_add_smul`: Jacobi's formula
-`d/ds √|det (g + s h)| = ½ tr_g h √|det g|` under noether's integral). Hence
-`Θᵢ = -(K₀/12πG) ∂ᵢ Vol + pᵢ C_i(q)`, `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`
-(`admPotential_deformed`).
+(`metricInner_sub_metricTrace_smul_deformed`), and the trace term is the variation of the volume,
+`∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`, by Jacobi's formula
+`d/ds √|det (g + s h)| = ½ tr_g h √|det g|` under the integral. Hence
+`Θᵢ = -(K₀/12πG) ∂ᵢ Vol + pᵢ C_i(q)` with `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ > 0`
+(`admPotential_deformed`), the formula `Θ_g = -(K₀/12πG) d Vol(γ) + p C(q) dq` of [CR]. With
+disjoint supports each `Θᵢ` depends on `(qᵢ, pᵢ)` only, so the pulled-back potential
+`ω = Σᵢ Θᵢ dqᵢ` (`admPotentialForm`), a one-form on `(Fin k → ℝ) × (Fin k → ℝ)`, has
+`extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, nondegenerate for `G ≠ 0`: a sum of independent blocks.
 
-**The two-form.** `Θᵢ` is affine in `p`, so the `dpⱼ ∧ dqᵢ` component of `dΘ_g`,
-`∂_{pⱼ} Θᵢ - ∂_{qᵢ} 0`, is `δᵢⱼ C_i(q)` (`hasDerivAt_admPotential_deformed`): for `k = 1`,
-`dΘ_g = C(q) dp ∧ dq`. The coefficient is positive
-(`densityIntegral_metricNormSq_deformedShear_pos`): `γ(q)` is Riemannian, so `|Sᵢ|² ≥ 0`
-(`PseudoInnerProductSpace.metricNormSq_nonneg`), and `Sᵢ(q) ≠ 0` wherever `Uᵢ ≠ 0`, since
-`Uᵢ = c (γ̄ + qᵢ Uᵢ)` forces `c = 0` by `tr_γ̄ Uᵢ = 0` (`eq_zero_of_axialTT_eq_smul`); at `q = 0`,
-`S(0) = U`.
-
-**Not a coordinate artefact.** No `C¹` field `ξ` has `U = 𝓛_ξ γ̄`
-(`not_exists_lieDerivativeMetric_eq_axialTT`): `U` is transverse-traceless, and on the closed
-Riemannian `S³` a divergence-free Lie derivative of the metric vanishes
-(`CovariantDerivative.IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`, the manuscript's
-`‖U‖² = 2 ∫ U^{ij} ∇̄_i ξ_j = -2 ∫ (∇̄_i U^{ij}) ξ_j = 0` through the divergence theorem T3).
-`eventually_hasDerivAt_admPotential_deformed` collects step 3 for `(q, p)` near `0`;
-`exists_deformedData_annulus_admPotential` is II.prop:hidden, steps 1 to 3.
-
-**Independent blocks.** With disjoint supports each `Θᵢ` depends on `(qᵢ, pᵢ)` only
-(`admPotential_deformed_congr`: its integrand lives on `supp Uᵢ`, where `γ(q) = γ̄ + qᵢ Uᵢ`), so the
-`dqⱼ ∧ dqᵢ` components of `dΘ_g` vanish (`hasDerivAt_admPotential_deformed_of_ne`) and
-`dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, the manuscript's sum of independent blocks.
-
-**As a two-form.** `admPotentialForm` is the pulled-back potential `ω = Σᵢ Θᵢ dqᵢ`, a Mathlib
-one-form on `(Fin k → ℝ) × (Fin k → ℝ)` (`dqᵢ` through `ContinuousAlternatingMap.ofSubsingleton`).
-On the domain of the family `t ↦ ∫ ½ tr_{γ(q + t eᵢ)} Uᵢ dvol` and `t ↦ ∫ |Sᵢ(q + t eᵢ)|² dvol`
-are differentiable (`differentiableAt_densityIntegral_metricTrace_deformed`,
-`differentiableAt_densityIntegral_metricNormSq_deformedShear`: in a chart `γ(q + t eᵢ)` reads
-`G + t H` and the integrands are smooth functions of `(G + t H, H)` times `√|det (G + t H)|`,
-`PseudoRiemannian.densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity`),
-and they depend on `qᵢ` only (`densityIntegral_deformed_congr`), so `Θᵢ` is Fréchet differentiable
-with derivative `Dᵢ dqᵢ + C_i(q) dpᵢ` (`hasFDerivAt_admPotential_deformed`). Hence `ω` is
-differentiable and `extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` (`extDeriv_admPotentialForm`, through
-`ContinuousAlternatingMap.extDeriv_sum_smul_ofSubsingleton`; the wedge is noether's `wedgeCLM`),
-nondegenerate for `G ≠ 0` (`extDeriv_admPotentialForm_nondegenerate`).
-
-**Not formalized here.** Step 4's uniqueness half, as in `FLRW/DeformedData.lean`; the value of
-`Dᵢ = ∂_{qᵢ} Θᵢ` (it multiplies `dqᵢ ∧ dqᵢ = 0`).
+The deformation is not a coordinate artefact: no `C¹` field `ξ` has `U = 𝓛_ξ γ̄`, since `U` is
+transverse-traceless and on the closed Riemannian `S³` a divergence-free Lie derivative of the
+metric vanishes, by the divergence theorem
+(`CovariantDerivative.IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`).
 
 ## Main definitions
 
@@ -95,34 +53,43 @@ nondegenerate for `G ≠ 0` (`extDeriv_admPotentialForm_nondegenerate`).
 * `PseudoRiemannian.FLRW.hasDerivAt_densityIntegral_volumeDensity_deformedMetric`:
   `∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`.
 * `PseudoRiemannian.FLRW.metricInner_sub_metricTrace_smul_deformed`: the integrand.
-* `PseudoRiemannian.FLRW.admPotential_deformed`: **`Θᵢ = -(K₀/12πG) ∂ᵢ Vol + pᵢ C_i(q)`**.
-* `PseudoRiemannian.FLRW.hasDerivAt_admPotential_deformed`: **`∂_{pⱼ} Θᵢ = δᵢⱼ C_i(q)`**.
+* `PseudoRiemannian.FLRW.admPotential_deformed`: `Θᵢ = -(K₀/12πG) ∂ᵢ Vol + pᵢ C_i(q)`.
+* `PseudoRiemannian.FLRW.hasDerivAt_admPotential_deformed`: `∂_{pⱼ} Θᵢ = δᵢⱼ C_i(q)`.
 * `PseudoRiemannian.FLRW.admPotential_deformed_congr`,
-  `hasDerivAt_admPotential_deformed_of_ne`: **`Θᵢ` depends on `(qᵢ, pᵢ)` only**, so
+  `hasDerivAt_admPotential_deformed_of_ne`: `Θᵢ` depends on `(qᵢ, pᵢ)` only, so
   `∂_{qⱼ} Θᵢ = 0` for `j ≠ i`.
-* `PseudoRiemannian.FLRW.densityIntegral_metricNormSq_deformedShear_pos`: **`C_i(q) > 0`**.
-* `PseudoRiemannian.FLRW.not_exists_lieDerivativeMetric_eq_axialTT`: **`U ≠ 𝓛_ξ γ̄`**.
-* `PseudoRiemannian.FLRW.exists_deformedData_annulus_admPotential`: **II.prop:hidden, steps 1 to
-  3**.
-* `PseudoRiemannian.FLRW.differentiableAt_densityIntegral_metricTrace_deformed`,
-  `differentiableAt_densityIntegral_metricNormSq_deformedShear`: the coefficients are
-  differentiable along the parameters; `hasFDerivAt_admPotential_deformed`: `Θᵢ` is Fréchet
-  differentiable.
-* `PseudoRiemannian.FLRW.extDeriv_admPotentialForm`: **`extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`** as
-  two-forms; `extDeriv_admPotentialForm_nondegenerate`: **nondegenerate**;
+* `PseudoRiemannian.FLRW.densityIntegral_metricNormSq_deformedShear_pos`: `C_i(q) > 0`.
+* `PseudoRiemannian.FLRW.not_exists_lieDerivativeMetric_eq_axialTT`: `U ≠ 𝓛_ξ γ̄`.
+* `PseudoRiemannian.FLRW.exists_deformedData_annulus_admPotential`: the deformed constraint data
+  of [CR], Proposition 1.1, with their symplectic form.
+* `PseudoRiemannian.FLRW.hasFDerivAt_admPotential_deformed`: `Θᵢ` is Fréchet differentiable.
+* `PseudoRiemannian.FLRW.extDeriv_admPotentialForm`: `extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` as
+  two-forms; `extDeriv_admPotentialForm_nondegenerate`: it is nondegenerate;
   `eventually_extDeriv_admPotentialForm`: both near `(q, p) = 0`.
 
-**Hypotheses.**
-* `∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q'`: the domain of the family, ROUTE (there
-  `γ(q') = γ̄ + Σ q'ᵢ Uᵢ`; off it `deformedMetric` is the junk value `γ̄`, and at the edge of the
-  domain `q ↦ Vol(γ(q))` jumps).
-* Disjoint supports: FORCED (two equal seeds: `Θ₁ = A + (p₁ + p₂) C₁`, so `∂_{p₂} Θ₁ = C₁ ≠ 0`).
-* `Uᵢ ≠ 0` somewhere: FORCED (a zero seed has `C_i = 0` and `U = 𝓛_0 γ̄`).
-* `0 < G` for `C_i > 0`: FORCED (`G < 0` reverses the sign, `G = 0` gives the junk `0`).
-* `G ≠ 0` for the nondegeneracy of `dΘ_g`: FORCED (`G = 0` gives the junk `C_i = 0`, so
-  `dΘ_g = 0`).
-* Smooth seeds: ROUTE (`contMDiff_axialTT`; the TT property needs `C²`, the volume variation
-  `C¹`).
+## Conventions
+
+The ADM symplectic potential of data `(γ, K)` on a variation `δγ` is
+`Θ_g(δγ) = (16πG)⁻¹ ∫ ⟨K - (tr_γ K) γ, δγ⟩_γ dvol_γ`, that is
+`(16πG)⁻¹ ∫ √γ (K^{ij} - K γ^{ij}) δγ_ij`, with `⟨·, ·⟩_γ = metricInner` (`h_{ij} k^{ij}` on
+symmetric forms), `tr_γ = metricTrace` and `dvol_γ = Manifold.volumeDensity`, which needs no
+orientation. `K` is O'Neill's second fundamental form, as in
+`PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Constraints`.
+
+## Implementation notes
+
+Off the domain `IsDeformationPos` the deformed metric is the junk value `γ̄`, so the statements
+about derivatives ask `q` to lie in the interior of the domain. The derivative `∂_{qᵢ} Θᵢ` is not
+computed: it multiplies `dqᵢ ∧ dqᵢ = 0`.
+
+## References
+
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+
+## Tags
+
+symplectic form, ADM, constraint equations, FLRW, transverse-traceless deformation
 -/
 
 open Bundle Set Filter Module PseudoRiemannian PseudoInnerProductSpace ContinuousLinearMap
@@ -137,9 +104,9 @@ local notation "S³" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 
 @[expose] public section
 
-/-- **The gravitational ADM symplectic potential** of initial data `(γ, K)` on the closed slice,
-on a variation `δγ` of the metric: `Θ_g(δγ) = (16πG)⁻¹ ∫ ⟨K - (tr_γ K) γ, δγ⟩_γ dvol_γ`, the
-manuscript's `(16πG)⁻¹ ∫ √γ (K^{ij} - K γ^{ij}) δγ_ij`. -/
+/-- The gravitational ADM _symplectic potential_ of initial data `(γ, K)` on the closed slice,
+on a variation `δγ` of the metric: `Θ_g(δγ) = (16πG)⁻¹ ∫ ⟨K - (tr_γ K) γ, δγ⟩_γ dvol_γ`, that is
+`(16πG)⁻¹ ∫ √γ (K^{ij} - K γ^{ij}) δγ_ij`. -/
 noncomputable def admPotential (g : PseudoRiemannianMetric (𝓡 3) ∞ S³) (G : ℝ)
     (K δγ : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) : ℝ :=
   letI := g.toPseudoInnerProductSpace
@@ -198,7 +165,7 @@ theorem eventually_isDeformationPos_add_smul_single {q : Fin k → ℝ}
     ∀ᶠ t in 𝓝 (0 : ℝ), IsDeformationPos ha ψ (q + t • Pi.single i 1) :=
   ((Continuous.tendsto' (by fun_prop) 0 q (by simp)).eventually hq)
 
-/-- **The deformed metrics are affine in each parameter**: `γ(q + t eᵢ) = γ(q) + t Uᵢ` where both
+/-- The deformed metrics are affine in each parameter: `γ(q + t eᵢ) = γ(q) + t Uᵢ` where both
 are deformations. -/
 theorem deformedMetric_metric_add_smul_single {q : Fin k → ℝ} (hq : IsDeformationPos ha ψ q)
     (i : Fin k) {t : ℝ} (ht : IsDeformationPos ha ψ (q + t • Pi.single i 1)) (x : S³) :
@@ -209,8 +176,8 @@ theorem deformedMetric_metric_add_smul_single {q : Fin k → ℝ} (hq : IsDeform
   simp only [add_apply, smul_apply, smul_eq_mul]
   ring
 
-/-- **The tangent of the family along `qᵢ` is `Uᵢ`**: `∂γ/∂qᵢ = Uᵢ`, the manuscript's
-`δγ = U dq`; `γ(q)` does not depend on `p`. -/
+/-- The tangent of the family along `qᵢ` is `Uᵢ`: `∂γ/∂qᵢ = Uᵢ`, that is `δγ = U dq`; `γ(q)` does
+not depend on `p`. -/
 theorem hasDerivAt_deformedMetric {q : Fin k → ℝ} (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q')
     (i : Fin k) (x : S³) (v w : TangentSpace (𝓡 3) x) :
     HasDerivAt (fun t : ℝ ↦ (deformedMetric ha hψ (q + t • Pi.single i 1)).metric x v w)
@@ -223,9 +190,9 @@ theorem hasDerivAt_deformedMetric {q : Fin k → ℝ} (hq : ∀ᶠ q' in 𝓝 q,
   rw [deformedMetric_metric_add_smul_single ha hψ hq.self_of_nhds i ht]
   simp only [add_apply, smul_apply, smul_eq_mul, id]
 
-/-- **The first variation of the volume along the family**: `∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`,
+/-- The first variation of the volume along the family: `∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`,
 `γ = γ(q)` (`PseudoRiemannian.hasDerivAt_densityIntegral_mul_volumeDensity_add_smul`, Jacobi's
-formula under noether's integral, on the compact `S³`). -/
+formula under the density integral, on the compact `S³`). -/
 theorem hasDerivAt_densityIntegral_volumeDensity_deformedMetric {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) :
     HasDerivAt (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) (Manifold.volumeDensity (n := 3) (𝓡 3)
@@ -256,7 +223,7 @@ theorem hasDerivAt_densityIntegral_volumeDensity_deformedMetric {q : Fin k → �
     rw [mul_one]
     rfl
 
-/-- **The shear of the `i`-th unit parameter is the trace-free part of `Uᵢ`**, so it pairs with
+/-- The shear of the `i`-th unit parameter is the trace-free part of `Uᵢ`, so it pairs with
 `Uᵢ` to its square: `⟨Sᵢ, Uᵢ⟩_γ = |Sᵢ|²_γ` with `Sᵢ = TF_{γ(q)} Uᵢ`. -/
 theorem metricInner_deformedShear_single (q : Fin k → ℝ) (i : Fin k) (x : S³) :
     letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
@@ -273,7 +240,7 @@ theorem metricInner_deformedShear_single (q : Fin k → ℝ) (i : Fin k) (x : S�
   rw [hU, metricInner_add_right, metricInner_smul_right, metricInner_innerSL, hS,
     metricTrace_deformedShear, mul_zero, add_zero, metricNormSq]
 
-/-- **One deformation at a point**: where every other deformation vanishes,
+/-- One deformation at a point: where every other deformation vanishes,
 `S(q, p) = pᵢ Sᵢ(q)`. -/
 theorem deformedShear_eq_smul (q p : Fin k → ℝ) {i : Fin k} {x : S³}
     (hx : ∀ j, j ≠ i → axialTT a (ψ j) x = 0) :
@@ -285,7 +252,7 @@ theorem deformedShear_eq_smul (q p : Fin k → ℝ) {i : Fin k} {x : S³}
   simp only [sub_apply, smul_apply, smul_eq_mul]
   ring
 
-/-- **The ADM integrand on the family** (II.prop:hidden, step 3): with `K = (K₀/3) γ + S(q, p)`,
+/-- The ADM integrand on the family: with `K = (K₀/3) γ + S(q, p)`,
 `K₀ = -3H₀`, and the variation `δγ = Uᵢ`, where the other deformations vanish,
 `⟨K - (tr K) γ, Uᵢ⟩_γ = -(2K₀/3) tr_γ Uᵢ + pᵢ |Sᵢ|²_γ`: `tr K = K₀` since `S` is trace-free,
 the trace part pairs with `Uᵢ` to its trace, and the shear to its square. -/
@@ -352,7 +319,7 @@ theorem continuous_metricTrace_and_metricNormSq_deformed {q : Fin k → ℝ}
     exact h.comp (f := fun x ↦ ((q, Pi.single i 1), x))
       (continuousAt_const.prodMk continuousAt_id)
 
-/-- **The ADM symplectic potential on the deformed family, evaluated** (II.prop:hidden, step 3):
+/-- The ADM symplectic potential on the deformed family, evaluated:
 with seeds of disjoint supports, the `dqᵢ` coefficient of the pulled-back potential is
 `Θᵢ(q, p) = -(K₀ / 12πG) · ½ ∫ tr_γ Uᵢ dvol_γ + pᵢ C_i(q)`, `K₀ = -3H₀`,
 `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`: the integrand is
@@ -418,9 +385,9 @@ theorem admPotential_deformed_eq (G H₀ : ℝ) {q : Fin k → ℝ}
   simp only [smul_eq_mul]
   ring
 
-/-- **II.prop:hidden, step 3: the potential** `Θ_g = -(K₀ / 12πG) d Vol(γ) + p C(q) dq`: with seeds
-of disjoint supports, near every `q` in the domain of the family the `dqᵢ` coefficient of the
-gravitational ADM symplectic potential is `-(K₀ / 12πG) ∂ᵢ Vol(γ(q)) + pᵢ C_i(q)`, `K₀ = -3H₀`,
+/-- The pulled-back potential `Θ_g = -(K₀ / 12πG) d Vol(γ) + p C(q) dq` ([CR], Proposition 1.1):
+with seeds of disjoint supports, near every `q` in the domain of the family the `dqᵢ` coefficient of
+the gravitational ADM symplectic potential is `-(K₀ / 12πG) ∂ᵢ Vol(γ(q)) + pᵢ C_i(q)`, `K₀ = -3H₀`,
 `Vol(γ) = ∫ dvol_γ` and `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`; its `dpᵢ` coefficients vanish
 (`admPotential_zero`, `γ(q)` does not depend on `p`). -/
 theorem admPotential_deformed (G H₀ : ℝ) {q : Fin k → ℝ}
@@ -441,7 +408,7 @@ theorem admPotential_deformed (G H₀ : ℝ) {q : Fin k → ℝ}
   ⟨_, hasDerivAt_densityIntegral_volumeDensity_deformedMetric ha hψ hq i,
     admPotential_deformed_eq ha hψ G H₀ hq hdisj p i⟩
 
-/-- **II.prop:hidden, step 3: the two-form** `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`: the `dpⱼ ∧ dqᵢ`
+/-- The two-form `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, componentwise: the `dpⱼ ∧ dqᵢ`
 component, `∂_{pⱼ} Θᵢ - ∂_{qᵢ} Θ^{pⱼ}`, is `∂_{pⱼ} Θᵢ` since the `dp` coefficients `Θ^{pⱼ}` of the
 potential vanish identically (`admPotential_zero`), and by `admPotential_deformed_eq` the
 coefficient `Θᵢ` is affine in `p` with slope `C_i(q)` along `pᵢ` and `0` along `pⱼ`, `j ≠ i`. -/
@@ -471,7 +438,7 @@ theorem hasDerivAt_admPotential_deformed (G H₀ : ℝ) {q : Fin k → ℝ}
   convert h using 1
   all_goals split_ifs <;> simp
 
-/-- **A TT deformation is no multiple of `γ̄ + t U`**: if `U = c (γ̄ + t U)` at a point, the
+/-- A TT deformation is no multiple of `γ̄ + t U`: if `U = c (γ̄ + t U)` at a point, the
 `γ̄`-traces give `0 = 3c` (`tr_γ̄ U = 0`, `isTransverseTraceless_axialTT`), so `c = 0`. -/
 theorem eq_zero_of_axialTT_eq_smul {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ 2 ψ₁) {x : S³}
     {c t : ℝ} (h : axialTT a ψ₁ x = c • ((roundMetric ha).metric x + t • axialTT a ψ₁ x)) :
@@ -489,7 +456,7 @@ theorem eq_zero_of_axialTT_eq_smul {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ 
       metricTrace_innerSL, metricTrace_smul, hTT.metricTrace_eq_zero x, h3] at htr
   linarith
 
-/-- **The symplectic coefficients are positive**, `∫ |Sᵢ(q)|²_γ dvol_γ > 0`, for every `q` in the
+/-- The symplectic coefficients are positive, `∫ |Sᵢ(q)|²_γ dvol_γ > 0`, for every `q` in the
 domain of the family and seeds of disjoint supports with `Uᵢ ≠ 0`: `γ(q)` is Riemannian and
 `Sᵢ(q) = TF_{γ(q)} Uᵢ` is symmetric, so `|Sᵢ|² ≥ 0` (`metricNormSq_nonneg`), and `Sᵢ ≠ 0` where
 `Uᵢ ≠ 0`, since `Uᵢ = c γ(q) = c (γ̄ + qᵢ Uᵢ)` there forces `c = 0` (`eq_zero_of_axialTT_eq_smul`).
@@ -564,11 +531,11 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
       (Manifold.volumeDensity_nonneg (𝓡 3) _ x b)) hne0
     (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity (𝓡 3) hNc.continuousAt (hg0 x₀))
 
-/-- **II.prop:hidden, step 3: the metric tangent is not a spatial diffeomorphism**: a nonzero
+/-- The metric tangent is not a spatial diffeomorphism ([CR], Proposition 1.1): a nonzero
 deformation `U` is no Lie derivative `𝓛_ξ γ̄` along a `C¹` field `ξ` of `S³`. It is
 transverse-traceless (`isTransverseTraceless_axialTT`), and on the closed Riemannian `S³` a
 divergence-free Lie derivative of the metric vanishes
-(`IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`: the manuscript's
+(`IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`; in [CR],
 `‖U‖² = 2 ∫ U^{ij} ∇̄_i ξ_j = -2 ∫ (∇̄_i U^{ij}) ξ_j = 0`). -/
 theorem not_exists_lieDerivativeMetric_eq_axialTT {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ ∞ ψ₁)
     (hne : ∃ x, axialTT a ψ₁ x ≠ 0) :
@@ -595,7 +562,7 @@ theorem deformedMetric_metric_eq_of_apply_eq {q q' : Fin k → ℝ} (hq : IsDefo
   rw [deformedMetric_metric ha hψ hq, deformedMetric_metric ha hψ hq', axialSum_eq_smul ψ q hx,
     axialSum_eq_smul ψ q' hx, hqi]
 
-/-- **Locality of the potential**: with seeds of disjoint supports, `Θᵢ(q, p)` depends on
+/-- Locality of the potential: with seeds of disjoint supports, `Θᵢ(q, p)` depends on
 `(qᵢ, pᵢ)` only on the domain of the family. Its integrand vanishes off `supp Uᵢ`, and on it
 `γ(q) = γ̄ + qᵢ Uᵢ` (`deformedMetric_metric_eq_of_apply_eq`) and the integrand is
 `-(2K₀/3) tr_γ Uᵢ + pᵢ |Sᵢ|²_γ` (`metricInner_sub_metricTrace_smul_deformed`), read at `x` in
@@ -630,7 +597,7 @@ theorem admPotential_deformed_congr (G H₀ : ℝ) {q q' : Fin k → ℝ} (hq : 
   simp only [deformedShear, Manifold.volumeDensity, hmet]
   rw [hinst]
 
-/-- **The `dqⱼ ∧ dqᵢ` components of `dΘ_g` vanish** (`i ≠ j`): with seeds of disjoint supports,
+/-- The `dqⱼ ∧ dqᵢ` components of `dΘ_g` vanish (`i ≠ j`): with seeds of disjoint supports,
 `∂_{qⱼ} Θᵢ = 0` on the domain of the family, since `Θᵢ` depends on `(qᵢ, pᵢ)` only
 (`admPotential_deformed_congr`); so `∂_{qⱼ} Θᵢ - ∂_{qᵢ} Θⱼ = 0` and the pullback of the ADM
 two-form is the sum of the independent blocks `C_i(q) dpᵢ ∧ dqᵢ`. -/
@@ -648,10 +615,11 @@ theorem hasDerivAt_admPotential_deformed_of_ne (G H₀ : ℝ) {q : Fin k → ℝ
   exact admPotential_deformed_congr ha hψ G H₀ ht hq.self_of_nhds hdisj p p
     (by simp [hij]) rfl
 
-/-! ### II.prop:hidden, step 3 -/
+/-! ### The symplectic form on the deformed family -/
 
-/-- **II.prop:hidden, step 3**: for smooth seeds whose deformations are nonzero with disjoint
-supports, near `(q, p) = 0` the gravitational ADM two-form pulled back to the parameters is
+/-- The symplectic form on the deformed family ([CR], Proposition 1.1): for smooth seeds whose
+deformations are nonzero with disjoint supports, near `(q, p) = 0` the gravitational ADM two-form
+pulled back to the parameters is
 `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` (its `dpⱼ ∧ dqᵢ` component is `δᵢⱼ C_i(q)`,
 `hasDerivAt_admPotential_deformed`, the `dp` coefficients of `Θ_g` being `0`; its `dqⱼ ∧ dqᵢ`
 components vanish, `hasDerivAt_admPotential_deformed_of_ne`), with every
@@ -690,13 +658,13 @@ theorem eventually_hasDerivAt_admPotential_deformed {G : ℝ} (hG : 0 < G) (H₀
     mul_pos (inv_pos.2 (by positivity))
       (densityIntegral_metricNormSq_deformedShear_pos ha hψ hqp hdisj (hne i))⟩
 
-/-- **II.prop:hidden, steps 1 to 3**: the statement of `exists_deformedData_annulus` (for `G > 0`)
-together with step 3 for the same seeds: near `(q, p) = 0` the gravitational ADM two-form pulled
-back to the parameters is `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` (`dpⱼ ∧ dqᵢ` components `δᵢⱼ C_i(q)`,
-`dqⱼ ∧ dqᵢ` components `0`) with every `C_i(q) > 0`, so it has nonzero pullback, and no
-deformation is a Lie derivative `𝓛_ξ γ̄` along a `C¹` field
-(`eventually_hasDerivAt_admPotential_deformed`). For `k = 1` this is the two-parameter family of the
-proposition, `dΘ_g = C(q) dp ∧ dq`. -/
+/-- The deformed data of [CR], Proposition 1.1, with their symplectic form: the statement of
+`exists_deformedData_annulus` (for `G > 0`) together with
+`eventually_hasDerivAt_admPotential_deformed` for the same seeds: near `(q, p) = 0` the
+gravitational ADM two-form pulled back to the parameters is `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`
+(`dpⱼ ∧ dqᵢ` components `δᵢⱼ C_i(q)`, `dqⱼ ∧ dqᵢ` components `0`) with every `C_i(q) > 0`, so it has
+nonzero pullback, and no deformation is a Lie derivative `𝓛_ξ γ̄` along a `C¹` field. For `k = 1`
+this is the two-parameter family of the proposition, `dΘ_g = C(q) dp ∧ dq`. -/
 theorem exists_deformedData_annulus_admPotential {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
     (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) {Λ G H₀ ρ₀ : ℝ} (hG : 0 < G) (hρ₀ : 0 < ρ₀)
     (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) (k : ℕ) :
@@ -763,7 +731,7 @@ theorem eventually_eventually_isDeformationPos_add_smul_single {q : Fin k → �
     ∀ᶠ t in 𝓝 (0 : ℝ), ∀ᶠ q' in 𝓝 (q + t • Pi.single i 1), IsDeformationPos ha ψ q' :=
   (Continuous.tendsto' (by fun_prop) 0 q (by simp)).eventually hq.eventually_nhds
 
-/-- **The deformed metrics in a chart**: near `(0, φ x₀)`, `γ(q + t eᵢ)` reads
+/-- The deformed metrics in a chart: near `(0, φ x₀)`, `γ(q + t eᵢ)` reads
 `γ(q)_c + t (Uᵢ)_c` in the chart at `x₀` (`deformedMetric_metric_add_smul_single`). -/
 theorem eventually_formInChart_deformedMetric_add_smul_single {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) (x₀ : S³) :
@@ -801,7 +769,7 @@ theorem contDiffAt_formInChart_add_smul_axialTT (q : Fin k → ℝ) (i : Fin k) 
   rw [h0]
   exact h
 
-/-- **Weighted volumes along a parameter line are differentiable**: for weights `f t` continuous
+/-- Weighted volumes along a parameter line are differentiable: for weights `f t` continuous
 for `t` near `0` whose readouts in every chart are `C¹` in `(t, z)`,
 `t ↦ ∫ f t dvol_{γ(q + t eᵢ)}` is differentiable at `0`
 (`PseudoRiemannian.densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity`,
@@ -855,7 +823,7 @@ theorem differentiableAt_densityIntegral_mul_volumeDensity_deformed {q : Fin k �
           y.1 • formInChart x₀ (axialTT a (ψ i)) y.2) (p₀ := 0) (x₀ := x₀) (hG.of_le h1) hinv
         hF1 ((hgG x₀).mono fun y hy ↦ by rw [hy]) hFe)).2.differentiableAt
 
-/-- **The volume term is differentiable along each parameter**:
+/-- The volume term is differentiable along each parameter:
 `t ↦ ∫ ½ tr_{γ(q + t eᵢ)} Uᵢ dvol_{γ(q + t eᵢ)}` is differentiable at `0` for `q` in the domain of
 the family. In the chart its integrand reads `½ tr ((G + t H)⁻¹ H) √|det (G + t H)|`
 (`metricTrace_eq_trace_inChart`), smooth in `(t, z)` (`contDiffAt_trace_inverse_comp_family`). -/
@@ -895,7 +863,7 @@ theorem differentiableAt_densityIntegral_metricTrace_deformed {q : Fin k → ℝ
   try dsimp only
   rw [htr, e1]
 
-/-- **The shear term is differentiable along each parameter**:
+/-- The shear term is differentiable along each parameter:
 `t ↦ ∫ |Sᵢ(q + t eᵢ)|²_{γ(q + t eᵢ)} dvol_{γ(q + t eᵢ)}` is differentiable at `0` for `q` in the
 domain of the family. In the chart `Sᵢ = TF Uᵢ` reads `H - (tr ((G + t H)⁻¹ H) / 3) (G + t H)`
 and its square `tr ((G + t H)⁻¹ Sᵢ (G + t H)⁻¹ Sᵢ)` (`metricNormSq_eq_trace_inChart`). -/
@@ -953,7 +921,7 @@ theorem differentiableAt_densityIntegral_metricNormSq_deformedShear {q : Fin k �
 
 /-! ### Locality of the coefficients -/
 
-/-- **Locality of the coefficients**: with seeds of disjoint supports, on the domain of the
+/-- Locality of the coefficients: with seeds of disjoint supports, on the domain of the
 family `∫ ½ tr_γ Uᵢ dvol_γ` and `∫ |Sᵢ|²_γ dvol_γ` at `γ = γ(q)` depend on `qᵢ` only: off
 `supp Uᵢ` both integrands vanish, and on it `γ(q) = γ̄ + qᵢ Uᵢ`
 (`deformedMetric_metric_eq_of_apply_eq`). -/
@@ -1011,7 +979,7 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
 
 @[expose] public section
 
-/-- **The pulled-back ADM potential** on the parameters `(q, p)`: the one-form
+/-- The pulled-back ADM potential on the parameters `(q, p)`: the one-form
 `ω(q, p) = Σᵢ Θᵢ(q, p) dqᵢ` on `(Fin k → ℝ) × (Fin k → ℝ)`, `Θᵢ(q, p) = Θ_g(Uᵢ)` at the data
 `(γ(q), K(q, p))`, `K = (K₀/3) γ(q) + S(q, p)`. It is the pullback of `Θ_g` along the family: the
 tangent map sends `∂_{qᵢ}` to `Uᵢ` (`hasDerivAt_deformedMetric`) and `∂_{pᵢ}` to `0` (`γ(q)` does
@@ -1026,7 +994,7 @@ noncomputable def admPotentialForm (G H₀ : ℝ) (qp : (Fin k → ℝ) × (Fin 
 
 end
 
-/-- **The coefficients of the pulled-back potential are Fréchet differentiable** on the domain of
+/-- The coefficients of the pulled-back potential are Fréchet differentiable on the domain of
 the family, with seeds of disjoint supports: `Θᵢ` has derivative `Dᵢ dqᵢ + C_i(q) dpᵢ` for some
 `Dᵢ`. Indeed `Θᵢ(q, p) = -(K₀/12πG) Vᵢ(q) + pᵢ C_i(q)` (`admPotential_deformed_eq`) with
 `Vᵢ = ∫ ½ tr_γ Uᵢ dvol_γ` and `C_i` functions of `qᵢ` alone (`densityIntegral_deformed_congr`),
@@ -1087,12 +1055,12 @@ theorem hasFDerivAt_admPotential_deformed (G H₀ : ℝ) {qp : (Fin k → ℝ) �
     smul_eq_mul, Function.comp_apply]
   ring
 
-/-- **II.prop:hidden, step 3: `dΘ_g` as a two-form.** With seeds of disjoint supports, at every
-`(q, p)` in the domain of the family the pulled-back potential `ω = Σᵢ Θᵢ dqᵢ`
-(`admPotentialForm`) is differentiable and its exterior derivative (Mathlib's `extDeriv`) is
-`dω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`, the wedge noether's
-`wedgeCLM` with the scalar pairing (`(α ∧ β)(v, w) = α v β w - α w β v`). The `dqⱼ ∧ dqᵢ` terms
-cancel: `Θᵢ` depends on `(qᵢ, pᵢ)` only, and `dqᵢ ∧ dqᵢ = 0`. -/
+/-- `dΘ_g` as a two-form: with seeds of disjoint supports, at every `(q, p)` in the domain of the
+family the pulled-back potential `ω = Σᵢ Θᵢ dqᵢ` (`admPotentialForm`) is differentiable and its
+exterior derivative (Mathlib's `extDeriv`) is `dω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`,
+`C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`, the wedge being `wedgeCLM` with the scalar pairing
+(`(α ∧ β)(v, w) = α v β w - α w β v`). The `dqⱼ ∧ dqᵢ` terms cancel: `Θᵢ` depends on `(qᵢ, pᵢ)`
+only, and `dqᵢ ∧ dqᵢ = 0`. -/
 theorem extDeriv_admPotentialForm (G H₀ : ℝ) {qp : (Fin k → ℝ) × (Fin k → ℝ)}
     (hq : ∀ᶠ q' in 𝓝 qp.1, IsDeformationPos ha ψ q')
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0) :
@@ -1140,11 +1108,11 @@ theorem extDeriv_admPotentialForm_apply (G H₀ : ℝ) {qp : (Fin k → ℝ) × 
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
 
-/-- **II.prop:hidden, step 3: `dΘ_g` is nondegenerate** on the domain of the family, for `G ≠ 0`
-and nonzero seeds of disjoint supports: every `C_i(q) ≠ 0`
-(`densityIntegral_metricNormSq_deformedShear_pos`), so a vector `v` with `dΘ_g(v, ·) = 0` has
-`C_j v^{pⱼ} = dΘ_g(v, ∂_{qⱼ}) = 0` and `-C_j v^{qⱼ} = dΘ_g(v, ∂_{pⱼ}) = 0` (McDuff–Salamon 2.1, the
-fibre condition of noether's `DifferentialForm.IsNondegenerate`). -/
+/-- `dΘ_g` is nondegenerate on the domain of the family, for `G ≠ 0` and nonzero seeds of
+disjoint supports: every `C_i(q) ≠ 0` (`densityIntegral_metricNormSq_deformedShear_pos`), so a
+vector `v` with `dΘ_g(v, ·) = 0` has `C_j v^{pⱼ} = dΘ_g(v, ∂_{qⱼ}) = 0` and
+`-C_j v^{qⱼ} = dΘ_g(v, ∂_{pⱼ}) = 0`; this is the fibre condition of
+`DifferentialForm.IsNondegenerate`. -/
 theorem extDeriv_admPotentialForm_nondegenerate {G : ℝ} (hG : G ≠ 0) (H₀ : ℝ)
     {qp : (Fin k → ℝ) × (Fin k → ℝ)} (hq : ∀ᶠ q' in 𝓝 qp.1, IsDeformationPos ha ψ q')
     (hne : ∀ i, ∃ x, axialTT a (ψ i) x ≠ 0)
@@ -1171,7 +1139,7 @@ theorem extDeriv_admPotentialForm_nondegenerate {G : ℝ} (hG : G ≠ 0) (H₀ :
       ite_true] at h
     exact (mul_eq_zero.1 h).resolve_left (hC j)
 
-/-- **II.prop:hidden, step 3, as a two-form, near `(q, p) = 0`**: for smooth nonzero seeds of
+/-- The symplectic form of the family near `(q, p) = 0`: for smooth nonzero seeds of
 disjoint supports and `G ≠ 0`, near `0` the pulled-back potential is differentiable, its exterior
 derivative is `Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, and it is nondegenerate. -/
 theorem eventually_extDeriv_admPotentialForm {G : ℝ} (hG : G ≠ 0) (H₀ : ℝ)

@@ -16,19 +16,20 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 The slice `t = t₀` of the closed Λ–dust FLRW spacetime `-dt² + s(t)² h_{S³}`
 (`FLRW/Spacetime.lean`) is a spacelike hypersurface `ι : x ↦ (t₀, x)` (`initialSlice`) with:
 * future unit normal `∂_t`, `⟪∂_t, ∂_t⟫ = -1` (`IsFriedmannScale.isUnitNormal_sliceNormal`);
-* induced metric the round metric `γ̄ = a² h_{S³}` of II.prop:hidden, since `s(t₀) = a`
+* induced metric the round metric `γ̄ = a² h_{S³}`, since `s(t₀) = a`
   (`IsFriedmannScale.isIsometricImmersion_initialSlice`);
-* second fundamental form `-H₀ γ̄`, O'Neill's sign, since `D̄_u ∂_t = (ṡ / s) u` on vertical vectors
-  (O'Neill 7.35) and `ṡ(t₀) = a H₀` (`IsFriedmannScale.secondFundamentalForm_initialSlice`);
+* second fundamental form `-H₀ γ̄`, with O'Neill's sign, since `D̄_u ∂_t = (ṡ / s) u` on vertical
+  vectors (O'Neill, Proposition 7.35) and `ṡ(t₀) = a H₀`
+  (`IsFriedmannScale.secondFundamentalForm_initialSlice`);
 * normal energy density `ρ₀` and no momentum density of its comoving dust
   (`IsFriedmannScale.perfectFluid_sliceNormal`).
 
-So the closed-FLRW initial data of II.prop:hidden (`closedFLRW_initialData_iff`) are exactly the
-data the FLRW spacetime induces on its initial slice, and the Gauss–Codazzi equations
+So the closed-FLRW initial data (`closedFLRW_initialData_iff`) are exactly the data the FLRW
+spacetime induces on its initial slice, and the Gauss–Codazzi equations
 (`PseudoRiemannian.IsUnitNormal.satisfiesConstraints`) turn Einstein's equation of the spacetime
 into their constraint equations (`IsFriedmannScale.satisfiesConstraints_initialSlice`): the
-"FLRW data" of the deformation (`FLRW/DeformedData.lean`) and of the causal statement
-(`FLRW/Spacetime.lean`) are literally the FLRW spacetime's.
+FLRW data of the deformation (`FLRW/DeformedData.lean`) and of the causal statement
+(`FLRW/Spacetime.lean`) are those of the FLRW spacetime.
 
 ## Main definitions
 
@@ -40,8 +41,19 @@ into their constraint equations (`IsFriedmannScale.satisfiesConstraints_initialS
 * `PseudoRiemannian.FLRW.IsFriedmannScale.isUnitNormal_sliceNormal`,
   `isIsometricImmersion_initialSlice`, `secondFundamentalForm_initialSlice`,
   `perfectFluid_sliceNormal`: the induced data.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.satisfiesConstraints_initialSlice`: **the closed-FLRW
-  constraint data are induced by the spacetime**.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.satisfiesConstraints_initialSlice`: the closed-FLRW
+  constraint data are induced by the spacetime.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35.
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+
+## Tags
+
+FLRW, initial data, second fundamental form, Gauss–Codazzi equations
 -/
 
 public section
@@ -58,7 +70,7 @@ variable {Λ G ρ₀ a t₀ t₁ : ℝ} {s : ℝ → ℝ}
 
 @[expose] public section
 
-/-- **The initial slice** `x ↦ (t₀, x)` of the FLRW spacetime. -/
+/-- The _initial slice_ `x ↦ (t₀, x)` of the FLRW spacetime. -/
 noncomputable def initialSlice (h : IsFriedmannScale Λ G ρ₀ a t₀ t₁ s) :
     C^1⟮𝓡 3, S³; 𝓘(ℝ, ℝ).prod (𝓡 3), timeAxis t₁ × S³⟯ :=
   ⟨fun x ↦ ((⟨t₀, h.lt⟩ : timeAxis t₁), x), contMDiff_const.prodMk contMDiff_id⟩
@@ -120,7 +132,7 @@ namespace IsFriedmannScale
 variable (h : IsFriedmannScale Λ G ρ₀ a t₀ t₁ s)
 include h
 
-/-- **`∂_t` is a unit normal of the initial slice**, timelike: `⟪∂_t, ∂_t⟫ = -1`. -/
+/-- `∂_t` is a unit normal of the initial slice, timelike: `⟪∂_t, ∂_t⟫ = -1`. -/
 theorem isUnitNormal_sliceNormal :
     letI := (flrwMetric h).toPseudoInnerProductSpace
     IsUnitNormal (initialSlice h) (sliceNormal h) (-1) := by
@@ -161,7 +173,7 @@ theorem inner_mfderiv_initialSlice (x : S³) (u v : TangentSpace (𝓡 3) x) :
   rw [h2] at h1
   exact h1.trans (congrArg (a ^ 2 * ·) (inner_sphere x u v))
 
-/-- **The induced metric of the initial slice is the round metric** `γ̄ = a² h_{S³}`. -/
+/-- The induced metric of the initial slice is the round metric `γ̄ = a² h_{S³}`. -/
 theorem isIsometricImmersion_initialSlice (ha : 0 < a) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
     letI := (roundMetric ha.ne').toPseudoInnerProductSpace
@@ -173,8 +185,8 @@ theorem isIsometricImmersion_initialSlice (ha : 0 < a) :
   rw [key x u v]
   exact (roundMetric_apply ha.ne' x u v).symm
 
-/-- **The second fundamental form of the initial slice is `-H₀ γ̄`**: for the future normal
-`∂_t`, `D̄_u ∂_t = (ṡ / s) u` on vectors tangent to the slice (O'Neill 7.35), and
+/-- The second fundamental form of the initial slice is `-H₀ γ̄`: for the future normal
+`∂_t`, `D̄_u ∂_t = (ṡ / s) u` on vectors tangent to the slice (O'Neill, Proposition 7.35), and
 `ṡ(t₀) / s(t₀) = H₀`. -/
 theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 < H₀)
     (hH : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) (x : S³)
@@ -218,7 +230,7 @@ theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 
   simp only [Function.comp_apply, hι1, h.init, h.deriv_init ha hH₀ hH]
   field_simp
 
-/-- **The dust seen by the normal observers of the initial slice**: energy density
+/-- The dust seen by the normal observers of the initial slice: energy density
 `T(∂_t, ∂_t) = ρ₀` and momentum density `-T(∂_t, dι ·) = 0`. -/
 theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
@@ -253,7 +265,7 @@ theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
     rw [hnu]
     ring
 
-/-- **The closed-FLRW initial data are the data of the FLRW spacetime** (II.prop:hidden): the
+/-- The closed-FLRW initial data are the data of the FLRW spacetime ([CR], Proposition 1.1): the
 slice `t = t₀` of the closed Λ–dust FLRW spacetime, with induced metric `γ̄ = a² h_{S³}`, future
 unit normal `∂_t` and second fundamental form `-H₀ γ̄`, carries normal energy density `ρ₀` and no
 momentum density; by the Gauss–Codazzi equations (`IsUnitNormal.satisfiesConstraints`) Einstein's
