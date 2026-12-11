@@ -7,6 +7,8 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
+public import PseudoRiemannian.DeSitterSpace
 
 /-! # Einstein's equation with a scalar source does not imply Klein–Gordon
 
@@ -19,7 +21,13 @@ Every hypothesis of `CovariantDerivative.SatisfiesEinstein.kleinGordon_of_scalar
 other than `dφ ≠ 0` holds, and its conclusion fails: Einstein's equation constrains the matter only
 through conservation, which is the Klein–Gordon equation only where `dφ ≠ 0`. A solution of the
 coupled Einstein–scalar system states the Klein–Gordon equation as an equation of its own. The
-same holds for Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`.
+same holds for Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`, so the
+coupled system `PseudoRiemannian.IsEinsteinScalarSolution` is strictly stronger than Einstein's
+equation with a scalar source (`satisfiesEinstein_and_not_isEinsteinScalarSolution`).
+
+Non-vacuity of the coupled system: de Sitter space of radius `ℓ` with the constant field `φ ≡ 0`
+and the potential `V(φ) = 1 + φ²` solves it at `Λ = 0`, `κ = 3 / ℓ²`, the potential energy `V(0)`
+supplying the curvature (`isEinsteinScalarSolution_deSitter_four`).
 -/
 
 public section
@@ -69,4 +77,32 @@ theorem satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon (κ : ℝ
   ⟨isLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1
     (satisfiesEinstein_scalarFieldStress_and_not_kleinGordon κ x).2.1, by simp⟩
 
+/-- **The Einstein–scalar system is strictly stronger than Einstein's equation with a scalar
+source**: the flat metric with `φ ≡ 0`, `V(φ) = φ` solves the latter at every coupling and is not a
+solution of the former, whose Klein–Gordon conjunct fails. -/
+theorem satisfiesEinstein_and_not_isEinsteinScalarSolution (κ : ℝ) :
+    SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
+      ¬ IsEinsteinScalarSolution 𝓘(ℝ, V) V 0 κ (fun _ ↦ 0) id :=
+  ⟨(satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).1,
+    fun h ↦ (satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).2 (h.2 0)⟩
+
 end EinsteinScalarTest
+
+namespace EinsteinScalarDeSitterTest
+
+open Module
+
+variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+attribute [local instance] PseudoInnerProductSpace.prodDiff
+
+/-- **De Sitter space solves the Einstein–scalar system** with the constant field `φ ≡ 0` and the
+potential `V(φ) = 1 + φ²`, at `Λ = 0` and `κ = 3 / ℓ²`: `V'(0) = 0`, and `V(0) = 1` is the vacuum
+energy of curvature `3 / ℓ²`. -/
+theorem isEinsteinScalarSolution_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ}
+    [NeZero ℓ] :
+    IsEinsteinScalarSolution (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) 0 (3 / ℓ ^ 2) (fun _ ↦ 0)
+      (fun t ↦ 1 + t ^ 2) :=
+  isEinsteinScalarSolution_const_deSitter_four F (by simp) (by ring)
+
+end EinsteinScalarDeSitterTest

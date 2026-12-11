@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
 
 /-!
 # Four-dimensional de Sitter space
@@ -38,6 +39,11 @@ action, which asks it to be integrable, does not apply; the relative one asks no
   point of the action with vacuum energy** `ρ` whenever `Λ + κ ρ = 3 / ℓ²`, for instance with
   `Λ = 0` and the vacuum energy alone
   (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`).
+* `PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`,
+  `action_stationary_scalarField_const_deSitter_four`: **de Sitter space with a constant scalar
+  field at a critical point `c` of its potential solves the Einstein–scalar system**, and is a
+  critical point of the action with the scalar field, whenever `Λ + κ V(c) = 3 / ℓ²`
+  (`isEinsteinScalarSolution_const`, `IsLeviCivitaConnection.action_stationary_scalarField_iff`).
 
 ## Main statements
 
@@ -264,5 +270,62 @@ theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × �
       0 0 :=
   (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).2
     (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) h K hh hsymm hK hhK gs covs hgs hcovs
+
+/-- **De Sitter space with a constant scalar field solves the Einstein–scalar system**: `φ ≡ c`
+at a critical point of the potential, `V'(c) = 0`, with `Λ + κ V(c) = 3 / ℓ²`; the potential
+energy `V(c)` acts as a cosmological constant (`isEinsteinScalarSolution_const`). -/
+theorem isEinsteinScalarSolution_const_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+    {ℓ : ℝ} [NeZero ℓ] {Λ κ c : ℝ} {V : ℝ → ℝ} (hc : deriv V c = 0)
+    (hΛ : Λ + κ * V c = 3 / ℓ ^ 2) :
+    IsEinsteinScalarSolution (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) Λ κ (fun _ ↦ c) V :=
+  isEinsteinScalarSolution_const (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) hc
+
+/-- **De Sitter space with a constant scalar field is a critical point of the Einstein–scalar
+action**: for `φ ≡ c`, any continuous potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
+`S_rel + 2κ S_φ` is stationary along every compactly supported variation of the metric
+(`IsLeviCivitaConnection.action_stationary_scalarField_iff` with
+`isEinsteinScalarSolution_const_deSitter_four`; criticality of `c` is not needed for the metric
+variation). -/
+theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+    {ℓ : ℝ} [NeZero ℓ]
+    {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {Λ κ c : ℝ}
+    {V : ℝ → ℝ} (hV : Continuous V) (hΛ : Λ + κ * V c = 3 / ℓ ^ 2)
+    {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
+    (hh : ContMDiff (𝓡 4) ((𝓡 4).prod
+      𝓘(ℝ, EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)) 2
+      fun y ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)
+        (E := fun y : pseudosphere (F × ℝ) (ℓ ^ (2 : ℕ)) ↦
+          TangentSpace (𝓡 4) y →L[ℝ] TangentSpace (𝓡 4) y →L[ℝ] ℝ) y (h y))
+    (hsymm : ∀ x a b, h x a b = h x b a)
+    {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric (𝓡 4) 2 (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 4) x) :
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+            (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b) +
+        2 * κ * -Manifold.densityIntegral (𝓡 4) (fun x b ↦
+          (2⁻¹ * mvfderiv (𝓡 4) (fun _ ↦ c) x (((gs s).metric x).inverse
+              (mvfderiv (𝓡 4) (fun _ ↦ c) x)) + V c) *
+              Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+            (2⁻¹ * inner ℝ (gradient (𝓡 4) (fun _ ↦ c) x) (gradient (𝓡 4) (fun _ ↦ c) x) + V c) *
+              Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+                (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y))
+                  x b))
+      0 0 :=
+  (hcov.action_stationary_scalarField_iff Λ κ contMDiff_const hV).2
+    ((satisfiesEinstein_scalarFieldStress_const_iff c V).2
+      (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F)) h K hh hsymm hK hhK gs covs hgs hcovs
 
 end PseudoRiemannian
