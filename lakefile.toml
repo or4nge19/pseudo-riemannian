@@ -18,3 +18,11 @@ name = "PseudoRiemannian"
 [[lean_lib]]
 name = "tests"
 globs = ["tests.+"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["comparator.Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["comparator.Solution"]

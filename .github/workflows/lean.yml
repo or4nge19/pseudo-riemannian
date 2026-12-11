@@ -43,3 +43,12 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 check-types.py --imports
           python3 check-types.py --test-axioms
+
+      - name: Comparator gates
+        # The judge runs in comparator.yml; these are its local gates, compiled here because this
+        # job is not the judge's sandbox.
+        run: |
+          python3 comparator/check-statements.py
+          lake build Challenge Solution
+          ./scripts/check_comparator_core.sh
+          ./scripts/check_shared_constants.sh

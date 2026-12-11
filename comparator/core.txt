@@ -1,0 +1,61 @@
+# The comparator core. `== definitions` lists the library definitions the certified statements
+# reach, `== rows` the certified theorems: the statements of comparator/config.json and every
+# library theorem a definition cites. scripts/comparator_core.lean extracts each, verbatim, under
+# its own name and with its context, into the mirror of its library module under
+# comparator/Challenge/ (rows proved by `sorry`), and fails unless the list is closed: everything a
+# listed declaration reaches through its type, its value and Lean's auxiliary declarations is
+# listed. Lines starting with `#` are comments. Regenerate and check with
+# scripts/check_comparator_core.sh.
+
+== definitions
+ContinuousMap.clmApplyL
+ContinuousMap.nemytskii
+DifferentialForm
+DifferentialForm.chartRepr
+DifferentialForm.coord
+DifferentialForm.extDeriv
+DifferentialForm.extDerivChart
+DifferentialForm.orientedDensity
+DifferentialForm.pullback
+DifferentialForm.twistedExtDeriv
+IsMComplete
+IsMComplete.flow
+Manifold.DensityIntegrable
+Manifold.IsChartPartition
+Manifold.IsLocallyPolyhedralAt
+Manifold.IsOrientationOn
+Manifold.chartDensity
+Manifold.densityIntegral
+Manifold.regularBoundary
+ODE.localFlow
+ODE.picardFunctional
+ODE.volterraCLM
+Orientation.frameSign
+unitGluingCore
+
+== rows
+ContDiffOn.exists_contDiffOn_isIntegralCurveOn
+ContDiffOn.exists_contDiffOn_spray_flow
+ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff
+ContMDiffVectorBundle.continuousAlternatingMap_of_finiteDimensional
+ContMDiffVectorBundle.continuousAlternatingMap_of_leInfty
+ContMDiffVectorBundle.continuousAlternatingMap_of_neZero
+ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff
+DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback
+DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback_of_linearIndependent
+DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback_of_sublevel
+DifferentialForm.densityIntegral_extDeriv_eq_zero
+DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
+DifferentialForm.densityIntegral_extDeriv_polyhedron_eq
+DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback
+IsMComplete.contMDiff_uncurry_flow
+Manifold.IsOrientationOn.exists_differentialForm
+Manifold.exists_isOrientationOn_univ_iff
+ODE.contDiffAt_localFlow
+ODE.contDiffAt_picardFunctional
+ODE.isInvertible_fderiv_picardFunctional_comp_inr
+ODE_solution_unique_of_mem_Icc_right_of_hasDerivAt
+contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle
+exists_contMDiffOn_isMIntegralCurveOn
+instIsManifoldThreeOfFour
+norm_le_exp_integral_mul_add_integral_of_norm_deriv_le
