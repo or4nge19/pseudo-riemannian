@@ -13,9 +13,7 @@ public import Mathlib.RingTheory.HahnSeries.Multiplication
 
 `HahnSeries.C` is an injective ring homomorphism, so `R⟦Γ⟧` has the characteristic of `R`. With
 `Γ = ℤ` these are the Laurent series `R⸨X⸩`, and with `R = ZMod p` a field of characteristic `p`
-that is complete for its `X`-adic valuation.
-
-Upstream target: `Mathlib/RingTheory/HahnSeries/Multiplication.lean`, beside `C_injective`.
+that is complete for its `X`-adic valuation (`HahnSeries.charP`, `HahnSeries.charZero`).
 -/
 
 @[expose] public section

@@ -9,7 +9,13 @@ public import Mathlib.GroupTheory.Perm.Subgroup
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.Data.Nat.Choose.Basic
 
-/-! # Counting shuffles of two finite index types -/
+/-!
+# Counting shuffles of two finite index types
+
+The permutations of `α ⊕ β` modulo those preserving both blocks are the shuffles, and
+`Equiv.Perm.sumCongrHom.card_quotient` counts them by the binomial coefficient
+`(|α| + |β|).choose |α|`.
+-/
 
 @[expose] public section
 

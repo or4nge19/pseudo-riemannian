@@ -10,9 +10,9 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 /-!
 # The chain rule for partial derivatives of polynomials
 
-Pinned Mathlib differentiates `MvPolynomial` only along renamings (`pderiv_rename`). This file
-owns the chain rule for an arbitrary substitution `aeval g`, the formal counterpart of
-`∂ₖ (p ∘ g) = ∑ᵢ (∂ᵢ p ∘ g) ∂ₖ gᵢ`.
+Mathlib has the chain rule for `MvPolynomial.pderiv` only along renamings
+(`MvPolynomial.pderiv_rename`). This file proves it for an arbitrary substitution `aeval g`, the
+formal counterpart of `∂ₖ (p ∘ g) = ∑ᵢ (∂ᵢ p ∘ g) ∂ₖ gᵢ`.
 
 ## Main statements
 
