@@ -44,8 +44,9 @@ spacelike (O'Neill, Lemma 5.26), whence the Cauchy–Schwarz inequality on it. F
 * `inner_self_mul_inner_self_le`: the **reversed Cauchy–Schwarz inequality** (O'Neill 5.30).
 * `IsFutureCausal.inner_nonpos`, `IsFutureCausal.inner_neg_of_isTimelike`: the timecones
   (O'Neill 5.29).
-* `IsFutureCausal.add`, `isFutureCausal_congr`, `IsCausal.isFutureCausal_or_neg`: convexity,
-  change of reference vector, and the past/future dichotomy.
+* `IsFutureCausal.add`, `IsFutureTimelike.add`, `isFutureCausal_congr`, `isFutureTimelike_congr`,
+  `IsCausal.isFutureCausal_or_neg`: convexity of the cones, change of reference vector, and the
+  past/future dichotomy.
 * `inner_self_nonpos_of_forall_inner_nonpos`: self-duality of the future causal cone.
 * `sqrt_neg_inner_add_le`: the **reversed triangle inequality** (O'Neill 5.31).
 
@@ -339,6 +340,19 @@ theorem IsFutureCausal.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFuture
   rw [e]
   linarith [hv.1.1, hw.1.1]
 
+/-- **The future timecone is convex**: sums of future timelike vectors are future timelike. -/
+theorem IsFutureTimelike.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFutureTimelike t v)
+    (hw : IsFutureTimelike t w) : IsFutureTimelike t (v + w) := by
+  have hvw := hv.isFutureCausal.inner_nonpos hE ht hw.isFutureCausal
+  refine ⟨?_, (hv.isFutureCausal.add hE ht hw.isFutureCausal).2⟩
+  have e : inner ℝ (v + w) (v + w) = inner ℝ v v + 2 * inner ℝ v w + inner ℝ w w := by
+    simp only [inner_add_left, inner_add_right]
+    rw [inner_comm w v]
+    ring
+  rw [IsTimelike, e]
+  exact add_neg_of_neg_of_nonpos
+    (add_neg_of_neg_of_nonpos hv.1 (mul_nonpos_of_nonneg_of_nonpos zero_le_two hvw)) hw.1.le
+
 /-- **Change of reference vector**: the time orientation of `t` is that of every future timelike
 `t'`. -/
 theorem isFutureCausal_congr (hE : index E = 1) (ht : IsTimelike t)
@@ -349,6 +363,13 @@ theorem isFutureCausal_congr (hE : index E = 1) (ht : IsTimelike t)
     exact ht'.isFutureCausal.inner_neg_of_isTimelike hE ht ht'.1 h
   · rw [inner_comm]
     exact htt'.isFutureCausal.inner_neg_of_isTimelike hE ht'.1 ht h
+
+/-- **Change of reference vector for timelike vectors**: the timecone of `t` is that of every
+future timelike `t'`. -/
+theorem isFutureTimelike_congr (hE : index E = 1) (ht : IsTimelike t)
+    (ht' : IsFutureTimelike t t') : IsFutureTimelike t v ↔ IsFutureTimelike t' v :=
+  and_congr_right fun hv ↦ by
+    simpa [IsFutureCausal, hv.isCausal] using isFutureCausal_congr (v := v) hE ht ht'
 
 /-- **A causal vector is future- or past-directed.** -/
 theorem IsCausal.isFutureCausal_or_neg (hE : index E = 1) (ht : IsTimelike t) (hv : IsCausal v) :
