@@ -12,15 +12,24 @@ public import Mathlib.Analysis.ODE.Basic
 /-!
 # The smooth local flow of a vector field on a Banach space
 
-A `C^n` vector field `f` (`1 ≤ n ≤ ∞`) on an open set `U` of a Banach space has a local flow which
-is `C^n` **jointly** in time and initial point: near every `x₀ ∈ U` there are `ε > 0`, an open
+A `C^n` vector field `f` (`1 ≤ n ≤ ∞`) on an open set `U` of a Banach space has a _local flow_
+which is `C^n` jointly in time and initial point: near every `x₀ ∈ U` there are `ε > 0`, an open
 `V ∋ x₀` and `F : ℝ × E → E`, `C^n` on `(-ε, ε) × V` with values in `U`, such that `F (0, x) = x`
 and `t ↦ F (t, x)` is an integral curve of `f` on `(-ε, ε)` for every `x ∈ V`
-(`ContDiffOn.exists_contDiffOn_isIntegralCurveOn`).
+(`ContDiffOn.exists_contDiffOn_isIntegralCurveOn`). Only these two properties are proved; the
+group law `F (s + t, x) = F (s, F (t, x))` is not.
 
-Robbin's implicit-function route (`ODE.localFlow`) gives `C^n` dependence of the solution *curve*
-on the initial point, as a map into `C(Icc a b, E)`; evaluation at a time is `C^n`, but not
-jointly in the time. Joint regularity comes from the **time-rescaling suspension**
+## Main statements
+
+* `ODE.eventually_contDiffAt_localFlow`: the implicit-function solution map is `C^n` near the
+  base initial point, for every `n` (including `∞`).
+* `ContDiffOn.exists_contDiffOn_isIntegralCurveOn`: **the smooth local flow**.
+
+## Implementation notes
+
+Robbin's implicit-function solution map `ODE.localFlow` gives `C^n` dependence of the solution
+*curve* on the initial point, as a map into `C(Icc a b, E)`; evaluation at a time is `C^n`, but not
+jointly in the time. Joint regularity comes from the _time-rescaling suspension_
 `G (s, x) = (0, s • f x)` on `ℝ × E`: its solution from `(s, x)` is `u ↦ (s, φ_{s u} x)`, so its
 value at the fixed time `T` is `(s, φ_{s T} x)`, and the time `s T` of `f` becomes the initial
 coordinate `s` of `G`. The implicit-function solution map of `G` at the constant solution through
@@ -30,11 +39,9 @@ from `(s, x)` (`|r| ≤ 1`), which is what makes `t ↦ F (t, x)` an integral cu
 constant solution `‖DG‖ = ‖f x₀‖`, so the interval `T = 1 / (‖DG (0, x₀)‖ + 1)` makes the
 Neumann condition of `ODE.localFlow` hold.
 
-## Main statements
+## TODO
 
-* `ODE.eventually_contDiffAt_localFlow`: the implicit-function solution map is `C^n` near the
-  base initial point, for every `n` (including `∞`).
-* `ContDiffOn.exists_contDiffOn_isIntegralCurveOn`: **the smooth local flow**.
+The group law of the local flow, and the maximal flow.
 -/
 
 public section
@@ -47,7 +54,7 @@ namespace ODE
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {a b : ℝ}
   {f : E → E} {U : Set E} {γ₀ : C(Icc a b, E)} {n : ℕ∞ω}
 
-/-- **The local solution map is `C^n` near the base initial point**, for every `n` including `∞`:
+/-- The local solution map is `C^n` near the base initial point, for every `n` including `∞`:
 the Picard functional is `C^n` at every point whose curve stays in `U`, an open condition, so
 `ContDiffAt.eventually_contDiffAt_implicitFunction` applies. -/
 theorem eventually_contDiffAt_localFlow (t₀ : Icc a b) (hn : n ≠ 0) (hnω : n ≠ ω)
@@ -68,7 +75,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {f : E → E} {U : Set E}
 
 open ODE in
-/-- **The smooth local flow of a `C^n` vector field** (`1 ≤ n ≤ ∞`) on an open subset `U` of a
+/-- The smooth local flow of a `C^n` vector field (`1 ≤ n ≤ ∞`) on an open subset `U` of a
 Banach space: near `x₀ ∈ U` there are `ε > 0`, an open `V ∋ x₀` and `F : ℝ × E → E`, jointly `C^n`
 on `(-ε, ε) × V` with values in `U`, with `F (0, x) = x` and `t ↦ F (t, x)` an integral curve of
 `f` on `(-ε, ε)` for `x ∈ V`. The proof applies Robbin's implicit-function solution map to the

@@ -17,13 +17,10 @@ coefficient of the Hessian of the polar angle `arccos ⟪e, ·⟫` of a round sp
 both sides are junk zeros (`√` of a negative number is `0`, and `x / 0 = 0`), and the identity
 holds there too.
 
-The upstream home is `Mathlib/Analysis/SpecialFunctions/Trigonometric/InverseDeriv.lean`, next to
-`Real.hasDerivAt_arccos`.
+## Implementation notes
 
-## Hypotheses
-
-* `ht : t² ≠ 1`. FORCED: at `t = ±1` the function `-(1 / √(1 - t²))` is Lean's `-(1 / 0) = 0`
-  while it tends to `-∞` from inside, so it is not differentiable there.
+The hypothesis `t² ≠ 1` is needed: `-(1 / √(1 - t²))` is the junk `0` at `t = ±1` and tends to
+`-∞` from inside, so it is not differentiable there.
 -/
 
 open Filter

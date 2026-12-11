@@ -17,30 +17,33 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 The substitution `θ = 2 r' / r` turns the Riccati equation `θ' = -θ² / 2 - q` into the linear
 equation `r'' = -r q / 2`. For it this file proves Taylor's formula with integral remainder,
 in an arbitrary reparametrization; the tangent-line bound for `q ≥ 0`, with equality exactly
-when `q` vanishes; Sturm comparison of two positive solutions through their Wronskian, and
-uniqueness from equal data; and the blow-up time of the Riccati inequality `θ' ≤ -θ² / d`.
-Hypotheses are pointwise derivatives on the open interval and continuity on the closed one.
+when `q` vanishes; a comparison of two positive solutions through their Wronskian, and
+uniqueness from equal data; and the blow-up time of the Riccati inequality `θ' ≤ -θ² / d`. For
+`r'' = -q r` with `q` nonincreasing it proves energy decay. Hypotheses are pointwise derivatives
+on the open interval and continuity on the closed one.
 
 ## Main statements
 
 * `add_sub_mul_sub_eq_integral_of_hasDerivAt`: `r a + (b - a) r'(a) - r b = ∫ (b - t) r q / 2`.
 * `sub_le_mul_sub_and_eq_iff_of_hasDerivAt`: `r b - r a ≤ r'(a) (b - a)`, with equality iff
   `q = 0`.
-* `antitoneOn_div_of_hasDerivAt_neg_mul`: **Sturm comparison**.
+* `antitoneOn_div_of_hasDerivAt_neg_mul`: if `q₂ ≤ q₁` and the Wronskian is nonpositive at `a`,
+  then `r₁ / r₂` is antitone.
 * `sub_lt_neg_div_of_deriv_le_neg_sq_div`: `b - a < -d / θ(a)`.
 * `antitoneOn_sq_add_mul_sq_of_hasDerivAt`: for `r'' = -q r` with `q` nonincreasing, the energy
-  `p² + q r²` is nonincreasing; `abs_le_abs_of_hasDerivAt_neg_mul_of_eq_zero`: from a zero of `r`,
-  with `q ≥ 0`, `|p| ≤ |p(a)|`.
+  `p² + q r²` is nonincreasing.
+* `abs_le_abs_of_hasDerivAt_neg_mul_of_eq_zero`: from a zero of `r`, with `q ≥ 0`,
+  `|p| ≤ |p(a)|`.
 
-## Hypotheses of the energy statements
+## Implementation notes
 
-* `hq' : q' ≤ 0`. FORCED: for `w ≡ 1` and `q = 1 + ε cos (2 t)`, `0 < ε < 1`, the equation
-  `r'' = -q r` is Mathieu's equation inside its first instability zone (it contains `δ = 1` in
-  `r'' + (δ + ε cos 2t) r = 0` for small `ε`); an unbounded solution has `p² + q r² ≥ (1 - ε) r²`
-  unbounded on `[0, ∞)`, so the energy is not antitone on `[0, b]` for large `b`.
-* `hq0 : 0 ≤ q`, in `abs_le_abs_of_hasDerivAt_neg_mul_of_eq_zero`. FORCED: for `q ≡ -1`,
-  `r = sinh`, `p = cosh` grows.
-* `hr0 : r a = 0`. FORCED: for `q ≡ 1`, `r = cos`, `p = -sin` has `|p (π / 2)| = 1 > 0 = |p 0|`.
+The factor `1 / 2` is the normalization of the Raychaudhuri equation, in which `θ = 2 r' / r`.
+The zero of `r` is needed in `abs_le_abs_of_hasDerivAt_neg_mul_of_eq_zero`: for `q ≡ 1`,
+`r = cos` and `p = -sin` give `|p (π / 2)| = 1 > 0 = |p 0|`.
+
+## TODO
+
+The classical Sturm comparison theorem on the zeros of solutions of `r'' + q r = 0`.
 -/
 
 public section
@@ -72,7 +75,7 @@ theorem HasDerivAt.add_mul_of_hasDerivAt_neg {r L p : ℝ → ℝ} {t v f : ℝ}
     HasDerivAt (fun u ↦ r u + L u * p u) (L t * f) t :=
   (hr.add (hL.mul hp)).congr_deriv (by ring)
 
-/-- **Integral remainder in an arbitrary parameter.** If `r' = v p`, `L' = -v`, `p' = -f` on
+/-- Integral remainder in an arbitrary parameter. If `r' = v p`, `L' = -v`, `p' = -f` on
 `(a, b)` and `L b = 0`, then `r a + L a p a - r b = ∫ L f`. Only continuity is required at the
 endpoints. -/
 theorem add_mul_sub_eq_integral_of_hasDerivAt {a b : ℝ} (hab : a ≤ b) {r p L v f : ℝ → ℝ}
@@ -116,7 +119,7 @@ theorem add_sub_mul_sub_eq_integral_of_hasDerivAt {a b : ℝ} (hab : a ≤ b) {r
       (ha t ht).congr_deriv (by dsimp [f]; ring)⟩) (by rwa [he])
   rwa [he] at H
 
-/-- **Tangent-line bound and rigidity for `r'' = -r q / 2`**: a positive solution with `q ≥ 0`
+/-- Tangent-line bound and rigidity for `r'' = -r q / 2`: a positive solution with `q ≥ 0`
 lies below its tangent line at `a`, `r b - r a ≤ r'(a) (b - a)`, with equality iff `q = 0` on
 `(a, b)`. The tangent value `r(t) + (b - t) r'(t)` is antitone. Continuity at the endpoints
 suffices, so `r` may vanish at `a`. -/
@@ -172,8 +175,9 @@ theorem sub_le_mul_sub_and_eq_iff_of_hasDerivAt {a b : ℝ} (hab : a ≤ b) {r p
     rw [hFa, hFb] at h
     linarith
 
-/-- **Sturm comparison** for `rᵢ'' = -rᵢ qᵢ / 2`: if `q₂ ≤ q₁`, `r₁ ≥ 0`, `r₂ > 0` and the
-Wronskian `r₁' r₂ - r₁ r₂'` is nonpositive at `a`, then `r₁ / r₂` is antitone on `[a, b]`. -/
+/-- Comparison of two solutions of `rᵢ'' = -rᵢ qᵢ / 2` through their Wronskian: if `q₂ ≤ q₁`,
+`r₁ ≥ 0`, `r₂ > 0` and the Wronskian `r₁' r₂ - r₁ r₂'` is nonpositive at `a`, then `r₁ / r₂` is
+antitone on `[a, b]`. -/
 theorem antitoneOn_div_of_hasDerivAt_neg_mul {a b : ℝ} {r₁ p₁ q₁ r₂ p₂ q₂ : ℝ → ℝ}
     (hr₁ : ContinuousOn r₁ (Icc a b)) (hv₁ : ContinuousOn p₁ (Icc a b))
     (hr₂ : ContinuousOn r₂ (Icc a b)) (hv₂ : ContinuousOn p₂ (Icc a b))
@@ -267,7 +271,7 @@ theorem sub_lt_neg_div_of_deriv_le_neg_sq_div {a b d : ℝ} (hab : a ≤ b) (hd 
   refine ⟨hb, hr, ?_⟩
   simpa only [div_eq_mul_inv, neg_mul, mul_neg, mul_comm d] using (div_lt_iff₀ hd).mp hh
 
-/-- **Energy decay for `r'' = -q r` with a nonincreasing coefficient**, in an arbitrary
+/-- Energy decay for `r'' = -q r` with a nonincreasing coefficient, in an arbitrary
 parametrization: if `r' = w p` and `p' = -w q r` on `(a, b)`, and `q' ≤ 0` there, then the energy
 `p² + q r²` is antitone on `[a, b]`; its derivative is `q' r²`. -/
 theorem antitoneOn_sq_add_mul_sq_of_hasDerivAt {a b : ℝ} {r p q q' w : ℝ → ℝ}
@@ -290,8 +294,8 @@ theorem antitoneOn_sq_add_mul_sq_of_hasDerivAt {a b : ℝ} {r p q q' w : ℝ →
     rw [(hE t ht).deriv]
     exact mul_nonpos_of_nonpos_of_nonneg (hq' t ht) (sq_nonneg _)
 
-/-- **The slope from a zero of `r'' = -q r`, `0 ≤ q` nonincreasing, is bounded by its initial
-value**: under the hypotheses of `antitoneOn_sq_add_mul_sq_of_hasDerivAt`, with `q ≥ 0` and
+/-- The slope from a zero of `r'' = -q r`, `0 ≤ q` nonincreasing, is bounded by its initial
+value: under the hypotheses of `antitoneOn_sq_add_mul_sq_of_hasDerivAt`, with `q ≥ 0` and
 `r a = 0`, `|p t| ≤ |p a|` on `[a, b]`, since `p t² ≤ p t² + q t r t² ≤ p a²`. -/
 theorem abs_le_abs_of_hasDerivAt_neg_mul_of_eq_zero {a b : ℝ} {r p q q' w : ℝ → ℝ}
     (hrc : ContinuousOn r (Icc a b)) (hpc : ContinuousOn p (Icc a b))

@@ -11,14 +11,14 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.LocalFlow
 # The flow of a quadratic spray on any time interval
 
 For a field `Γ : E → E →L E →L E` of bilinear maps on an open subset `U` of a Banach space, the
-**quadratic spray** is the vector field `(z, w) ↦ (w, -Γ(z)(w, w))` on `U × E`; its integral curves
+_quadratic spray_ is the vector field `(z, w) ↦ (w, -Γ(z)(w, w))` on `U × E`; its integral curves
 are the solutions of the second-order system `z'' = -Γ(z)(z', z')`, the geodesic equation in a chart
 when `Γ` is a connection's coefficients. Since `Γ` is quadratic in `w`, a solution from `(z, w)`
 rescales: `t ↦ (z(c t), c w(c t))` solves the system from `(z, c w)`. Hence the local flow of the
-spray (`ContDiffOn.exists_contDiffOn_isIntegralCurveOn`), defined for small times, gives a flow
-defined on any prescribed time interval `(-T, T)` near the zero velocity, jointly `C^n` in time and
-initial data (`ContDiffOn.exists_contDiffOn_spray_flow`). This is the analytic input of the
-exponential map of a connection.
+spray (`ContDiffOn.exists_contDiffOn_isIntegralCurveOn`), defined for small times, gives a local
+flow in the same sense, defined on any prescribed time interval `(-T, T)` near the zero velocity,
+jointly `C^n` in time and initial data (`ContDiffOn.exists_contDiffOn_spray_flow`). This is the
+analytic input of the exponential map of a connection.
 
 ## Main statements
 
@@ -32,7 +32,7 @@ open scoped ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-/-- **The flow of a quadratic spray on a prescribed time interval**: for `Γ` of class `C^n`
+/-- The flow of a quadratic spray on a prescribed time interval: for `Γ` of class `C^n`
 (`1 ≤ n`) on an open `U ∋ z₀` and any `T > 0`, there are an open `V ∋ (z₀, 0)` and a map `Φ`,
 jointly `C^n` on `(-T, T) × V`, such that `t ↦ Φ (t, q)` solves `z' = w`, `w' = -Γ(z)(w, w)` on
 `(-T, T)` from `Φ (0, q) = q`, with position in `U`. It is the local flow of the spray, run at the

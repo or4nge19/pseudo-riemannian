@@ -10,42 +10,38 @@ public import Mathlib.Analysis.Normed.Module.Alternating.Basic
 /-!
 # Flipping a continuous alternating map with operator values
 
-One level down, Mathlib has the full pair `ContinuousLinearMap.flipMultilinear` and
-`ContinuousMultilinearMap.flipLinear`, with both round trips. At the alternating level it has only
-the first half, `ContinuousLinearMap.flipAlternating`, which turns `f : F →L[𝕜] (E [⋀^ι]→L[𝕜] G)`
-into `E [⋀^ι]→L[𝕜] (F →L[𝕜] G)`. Nothing turns an alternating map with operator values back into
-an operator valued in alternating maps.
-
-`ContinuousLinearMap.flip` does not reach it. The operation that would supply a bilinear map to
-flip, `ContinuousLinearMap.compContinuousAlternatingMapCLM`, is stated in the topological API,
-while `flip` asks for the normed one. On `E [⋀^ι]→L[𝕜] G` the two paths agree by `rfl` in topology,
-additive monoid and module alike, and instance search returns the topological one; even so,
-unifying `flip`'s result type against the expected type fails with `flip`'s own module arguments
-still unassigned, and `backward.isDefEq.respectTransparency false` does not clear it.
+One level down, Mathlib has the pair `ContinuousLinearMap.flipMultilinear` and
+`ContinuousMultilinearMap.flipLinear`, with both round trips. At the alternating level it has
+`ContinuousLinearMap.flipAlternating`, which turns `f : F →L[𝕜] (E [⋀^ι]→L[𝕜] G)` into
+`E [⋀^ι]→L[𝕜] (F →L[𝕜] G)`. This file adds the inverse flip, shows that both flips are isometries,
+and records how the flip and the derivative of precomposition interact.
 
 ## Main definitions
 
-* `ContinuousAlternatingMap.flipLinear` — `f ↦ fun x m ↦ f m x`, the alternating counterpart of
+* `ContinuousAlternatingMap.flipLinear`: `f ↦ fun x m ↦ f m x`, the alternating counterpart of
   `ContinuousMultilinearMap.flipLinear`.
 
-## Main results
+## Main statements
 
 * `ContinuousAlternatingMap.flipLinear_flipAlternating`,
-  `ContinuousLinearMap.flipAlternating_flipLinear` — the two flips are inverse, as they are for
+  `ContinuousLinearMap.flipAlternating_flipLinear`: the two flips are inverse, as they are for
   multilinear maps (`ContinuousLinearMap.flipLinear_flipMultilinear`).
-* `ContinuousAlternatingMap.norm_flipLinear`, `ContinuousLinearMap.norm_flipAlternating` — both
+* `ContinuousAlternatingMap.norm_flipLinear`, `ContinuousLinearMap.norm_flipAlternating`: both
   flips are isometries.
 * `ContinuousAlternatingMap.flipLinear_compContinuousLinearMap`,
-  `ContinuousAlternatingMap.flipLinear_fderivCompContinuousLinearMap` — the flip commutes with
+  `ContinuousAlternatingMap.flipLinear_fderivCompContinuousLinearMap`: the flip commutes with
   precomposition and with its derivative in the precomposed map.
-* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_compContinuousLinearMap` — the chain
-  rule for that derivative: it passes through a further precomposition whose differential is
-  intertwined with the given one.
-* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_fderivCompContinuousLinearMap_comm` —
+* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_compContinuousLinearMap`: the chain
+  rule for that derivative, through a further precomposition whose differential is intertwined
+  with the given one.
+* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_fderivCompContinuousLinearMap_comm`:
   iterated, that derivative is symmetric in its two directions.
 
-Upstream target: `Mathlib/Analysis/Normed/Module/Alternating/Basic.lean`, beside
-`ContinuousLinearMap.flipAlternating`.
+## Implementation notes
+
+`flipLinear` is built directly with `LinearMap.mkContinuous`. Flipping
+`ContinuousLinearMap.compContinuousAlternatingMapCLM` with `ContinuousLinearMap.flip` does not
+elaborate: the former is stated in the topological API and the latter in the normed one.
 -/
 
 @[expose] public section
@@ -139,7 +135,7 @@ theorem fderivCompContinuousLinearMap_compContinuousLinearMap (f : E [⋀^ι]→
     simpa using congrArg (fun L : E'' →L[𝕜] E => L (v j)) hcomp
   · simp [Function.update_of_ne hj]
 
-/-- **The iterated derivative of precomposition is symmetric** in its two directions, once each
+/-- The iterated derivative of precomposition is symmetric in its two directions, once each
 differential is intertwined with the other precomposition and the two mixed composites agree. -/
 theorem fderivCompContinuousLinearMap_fderivCompContinuousLinearMap_comm (f : E [⋀^ι]→L[𝕜] G)
     (g dg₁ dg₂ : E' →L[𝕜] E) (h dh₁ dh₂ : E'' →L[𝕜] E') (h₁ : dg₁.comp h = g.comp dh₁)
@@ -159,8 +155,7 @@ theorem fderivCompContinuousLinearMap_fderivCompContinuousLinearMap_comm (f : E 
 
 end Comp
 
-/-- Mathlib's half of the flip is an isometry too: it is the inverse of `flipLinear`, which is
-one. -/
+/-- `ContinuousLinearMap.flipAlternating` is an isometry, as the inverse of `flipLinear`. -/
 @[simp] theorem _root_.ContinuousLinearMap.norm_flipAlternating
     (f : F →L[𝕜] (E [⋀^ι]→L[𝕜] G)) : ‖ContinuousLinearMap.flipAlternating f‖ = ‖f‖ :=
   (norm_flipLinear (ContinuousLinearMap.flipAlternating f)).symm.trans

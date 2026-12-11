@@ -25,9 +25,14 @@ functional is `C^n` when `f` is, and its partial derivative in the curve slot at
 `id - V ∘ (fderiv f ∘ γ₀ ·)`, which is invertible by a Neumann series whenever the interval is
 short enough.  The implicit function `x ↦ γ_x` is then a `C^n` local solution map.
 
-## Main definitions and results
+## Main definitions
 
 * `ODE.picardFunctional`: the Robbin functional `Φ` above.
+* `ODE.localFlow`: the implicit function `x ↦ γ_x`, a local solution map of the initial value
+  problem.
+
+## Main statements
+
 * `ODE.contDiffAt_picardFunctional`: `Φ` is `C^n` at `(x₀, γ₀)` when `f` is `C^n` on an open set
   containing the range of `γ₀` (any `n ≠ ω`).
 * `ODE.fderiv_picardFunctional_comp_inr`: the partial derivative of `Φ` in the curve slot is
@@ -38,27 +43,22 @@ short enough.  The implicit function `x ↦ γ_x` is then a `C^n` local solution
   `ODE.norm_volterraCLM_comp_clmApplyL_le`.
 * `ODE.picardFunctional_eq_zero_iff`: zeros of `Φ (x, ·)` are exactly the curves with `γ t₀ = x`
   solving `γ' = f (γ)` on `Icc a b`.
-* `ODE.localFlow`: the implicit function `x ↦ γ_x`, with readouts
-  `ODE.contDiffAt_localFlow` (`C^n` dependence on the initial condition),
-  `ODE.localFlow_apply_self` (`γ_{x₀} = γ₀`),
-  `ODE.eventually_localFlow_solves` (for all `x` near `x₀`, `γ_x` solves the IVP at `x`),
-  `ODE.contDiffAt_localFlow_apply` (the per-time flow map `x ↦ γ_x t` is `C^n`), and
-  `ODE.eventually_picardFunctional_eq_zero_iff_localFlow` (local uniqueness).
+* `ODE.contDiffAt_localFlow`: the solution curve depends `C^n` on the initial condition at `x₀`.
+* `ODE.localFlow_apply_self`: `γ_{x₀} = γ₀`.
+* `ODE.eventually_localFlow_solves`: if `γ₀` solves the initial value problem at `x₀`, then for
+  all `x` near `x₀`, `γ_x` solves it at `x`.
+* `ODE.contDiffAt_localFlow_apply`: the value `x ↦ γ_x t` at a fixed time is `C^n` at `x₀`.
+* `ODE.eventually_picardFunctional_eq_zero_iff_localFlow`: local uniqueness.
+
+## Implementation notes
+
+`ODE.localFlow` is a solution map around a single base curve, not a flow: no group law is
+proved.
 
 ## References
 
 * J. W. Robbin, *On the existence theorem for differential equations*,
   Proc. Amer. Math. Soc. 19 (1968), 1005–1006.
-
-## Provenance
-
-Ported from AutoFormalizer (`Axiomatic_AI`, Apache 2.0),
-`Noether/Mathlib/Analysis/ODE/PicardFunctional.lean` at commit `e6a5f970` (Lean v4.33.0, Mathlib
-`c92631ba`). Pin adaptations: module system (`public import`, `@[expose] public section`);
-`norm_volterraCLM_comp_clmApplyL_le` bounds `‖clmApplyL g‖` pointwise instead of through the norm
-of the bilinear map `clmApplyL`, which needed a raised `maxSynthPendingDepth`;
-`ContinuousMap.isOpen_setOf_range_subset` renamed `isOpen_setOfPred_range_subset`. Statements
-unchanged.
 -/
 
 @[expose] public section
@@ -72,7 +72,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ}
 
 /-! ### The Picard functional -/
 
-/-- **The Robbin–Picard functional** on `E × C(Icc a b, E)`:
+/-- The Robbin–Picard functional on `E × C(Icc a b, E)`:
 `Φ (x, γ) = γ - const x - volterraCLM ℝ t₀ (nemytskii f γ)`.  Its zeros in the curve slot are the
 solutions of the initial value problem `γ (t₀) = x`, `γ' = f (γ)` (see
 `ODE.picardFunctional_eq_zero_iff`), and smooth dependence of solutions on `x` is obtained by
@@ -140,7 +140,7 @@ theorem hasFDerivAt_picardFunctional (t₀ : Icc a b) (hU : IsOpen U) (hf : Cont
         (ContinuousLinearMap.snd ℝ E C(Icc a b, E)))) (x₀, γ₀) := h3c
   exact (hasFDerivAt_snd.sub h2).sub h3
 
-/-- **The partial derivative of the Picard functional in the curve slot** at `(x₀, γ₀)` is
+/-- The partial derivative of the Picard functional in the curve slot at `(x₀, γ₀)` is
 `id - volterraCLM ℝ t₀ ∘L clmApplyL (nemytskii (fderiv ℝ f) γ₀)`. -/
 theorem fderiv_picardFunctional_comp_inr (t₀ : Icc a b) (hU : IsOpen U)
     (hf : ContDiffOn ℝ 1 f U) (hγ₀ : range ⇑γ₀ ⊆ U) (x₀ : E) :
@@ -175,9 +175,8 @@ theorem norm_volterraCLM_comp_clmApplyL_le (t₀ : Icc a b) (g : C(Icc a b, E �
 /-- Sufficient smallness condition for the Neumann-series hypothesis of `ODE.localFlow`: if the
 operator family `g` is pointwise bounded by `K₀` and the interval length times `K₀` is less than
 one, the composed operator is a contraction. -/
-theorem norm_volterraCLM_comp_clmApplyL_lt_one [CompleteSpace E]
-    (t₀ : Icc a b) {g : C(Icc a b, E →L[ℝ] E)} {K₀ : ℝ} (hK₀ : 0 ≤ K₀)
-    (hg : ∀ t, ‖g t‖ ≤ K₀) (hT : max (b - t₀) (t₀ - a) * K₀ < 1) :
+theorem norm_volterraCLM_comp_clmApplyL_lt_one (t₀ : Icc a b) {g : C(Icc a b, E →L[ℝ] E)} {K₀ : ℝ}
+    (hK₀ : 0 ≤ K₀) (hg : ∀ t, ‖g t‖ ≤ K₀) (hT : max (b - t₀) (t₀ - a) * K₀ < 1) :
     ‖(volterraCLM ℝ t₀).comp (clmApplyL g)‖ < 1 :=
   calc ‖(volterraCLM ℝ t₀).comp (clmApplyL g)‖
       ≤ max (b - t₀) (t₀ - a) * ‖g‖ := norm_volterraCLM_comp_clmApplyL_le t₀ g
@@ -186,7 +185,7 @@ theorem norm_volterraCLM_comp_clmApplyL_lt_one [CompleteSpace E]
         exact le_max_of_le_left (sub_nonneg.2 t₀.2.2)
     _ < 1 := hT
 
-/-- **Invertibility of the curve-slot derivative of the Picard functional**: if the composed
+/-- Invertibility of the curve-slot derivative of the Picard functional: if the composed
 operator `volterraCLM ℝ t₀ ∘L clmApplyL (nemytskii (fderiv ℝ f) γ₀)` has norm `< 1`, the partial
 derivative `id - ⋯` is invertible via the Neumann series. -/
 theorem isInvertible_fderiv_picardFunctional_comp_inr [CompleteSpace E] (t₀ : Icc a b)
@@ -224,7 +223,7 @@ theorem picardFunctional_eq_zero_iff_eq_add (t₀ : Icc a b) (f : E → E) (x : 
       γ = ContinuousLinearMap.const ℝ (Icc a b) x + volterraCLM ℝ t₀ (nemytskii f γ) := by
   rw [picardFunctional_apply, sub_sub, sub_eq_zero]
 
-/-- **Zeros of the Picard functional are exactly the IVP solutions**: for a continuous vector
+/-- Zeros of the Picard functional are exactly the IVP solutions: for a continuous vector
 field `f` and a curve `γ` with range inside the continuity domain, `Φ (x, γ) = 0` iff
 `γ t₀ = x` and (the `projIcc`-extension of) `γ` has derivative `f (γ t)` within `Icc a b` at
 every `t ∈ Icc a b`. -/
@@ -297,16 +296,13 @@ section LocalFlow
 
 variable [CompleteSpace E]
 
-/-- **The local solution map of the initial value problem** (Robbin): given a `C^n` vector field
+/-- The local solution map of the initial value problem (Robbin): given a `C^n` vector field
 `f` (with `n ≠ 0`, `n ≠ ω`) on an open set `U`, a base curve `γ₀` with range inside `U`, and an
 interval short enough that the curve-slot derivative of the Picard functional is invertible, the
 implicit function theorem produces a map `E → C(Icc a b, E)` sending an initial condition `x`
-near `x₀` to a solution curve of `γ (t₀) = x`, `γ' = f (γ)`.
-
-Readouts: `ODE.contDiffAt_localFlow` (`C^n` dependence on the initial condition),
-`ODE.localFlow_apply_self`, `ODE.eventually_picardFunctional_localFlow_eq_zero`,
-`ODE.eventually_localFlow_solves`, `ODE.contDiffAt_localFlow_apply`, and
-`ODE.eventually_picardFunctional_eq_zero_iff_localFlow`. -/
+near `x₀` to a zero of `Φ (x, ·)`, hence to a solution curve of `γ (t₀) = x`, `γ' = f (γ)` when
+`γ₀` is one (`ODE.eventually_localFlow_solves`). Outside a neighbourhood of `x₀` its value is
+junk. It is a solution map, not a flow: no group law is proved. -/
 noncomputable def localFlow (t₀ : Icc a b) (hn : n ≠ 0) (hnω : n ≠ ω) (hU : IsOpen U)
     (hf : ContDiffOn ℝ n f U) (hγ₀ : range ⇑γ₀ ⊆ U) (x₀ : E)
     (hlt : ‖(volterraCLM ℝ t₀).comp (clmApplyL (nemytskii (fderiv ℝ f) γ₀))‖ < 1) :
@@ -319,7 +315,7 @@ variable (t₀ : Icc a b) (hn : n ≠ 0) (hnω : n ≠ ω) (hU : IsOpen U)
   (hf : ContDiffOn ℝ n f U) (hγ₀ : range ⇑γ₀ ⊆ U) (x₀ : E)
   (hlt : ‖(volterraCLM ℝ t₀).comp (clmApplyL (nemytskii (fderiv ℝ f) γ₀))‖ < 1)
 
-/-- **Smooth dependence on initial conditions**: the local solution map is `C^n` at the base
+/-- Smooth dependence on initial conditions: the local solution map is `C^n` at the base
 initial condition. -/
 theorem contDiffAt_localFlow :
     ContDiffAt ℝ n (localFlow t₀ hn hnω hU hf hγ₀ x₀ hlt) x₀ :=
@@ -344,7 +340,7 @@ theorem eventually_picardFunctional_localFlow_eq_zero
   rw [hzero] at h
   exact h
 
-/-- **Local uniqueness**: near `(x₀, γ₀)`, the zeros of the Picard functional are exactly the
+/-- Local uniqueness: near `(x₀, γ₀)`, the zeros of the Picard functional are exactly the
 graph of the local solution map. -/
 theorem eventually_picardFunctional_eq_zero_iff_localFlow
     (hzero : picardFunctional t₀ f (x₀, γ₀) = 0) :
@@ -357,7 +353,7 @@ theorem eventually_picardFunctional_eq_zero_iff_localFlow
   rw [hzero] at h
   exact h
 
-/-- **Smooth dependence of the time-`t` flow map on initial conditions**: for every fixed time
+/-- Smooth dependence of the time-`t` value on initial conditions: for every fixed time
 `t`, the map `x ↦ (localFlow ⋯ x) t` is `C^n` at the base initial condition. -/
 theorem contDiffAt_localFlow_apply (t : Icc a b) :
     ContDiffAt ℝ n (fun x => localFlow t₀ hn hnω hU hf hγ₀ x₀ hlt x t) x₀ := by
@@ -369,7 +365,7 @@ theorem contDiffAt_localFlow_apply (t : Icc a b) :
     ((ContinuousMap.evalCLM ℝ t : C(Icc a b, E) →L[ℝ] E).contDiff.contDiffAt).comp x₀ h1
   exact h2
 
-/-- **The local solution map solves the initial value problem**: if the base curve is a solution
+/-- The local solution map solves the initial value problem: if the base curve is a solution
 (equivalently `Φ (x₀, γ₀) = 0`), then for every initial condition `x` near `x₀` the curve
 `localFlow ⋯ x` starts at `x` at time `t₀` and has derivative `f` along itself within
 `Icc a b`. -/

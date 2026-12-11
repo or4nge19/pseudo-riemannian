@@ -16,34 +16,27 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Signature
 The quadratic form `v ↦ b v v` of a continuous bilinear map `b` has a well-defined signature.
 This file records that construction, and shows that if the radical is trivial then the signature
 cannot jump: nearby forms have the same `sigPos` and `sigNeg`. No symmetry of `b` is used, since
-`sigPos`, `sigNeg` and `radical` see only the quadratic part.
+`sigPos`, `sigNeg` and `QuadraticMap.radical` see only the quadratic part.
 
 This is the analytic input to local constancy of the index of a pseudo-Riemannian metric.
 
 ## Main definitions
 
-* `ContinuousLinearMap.toQuadraticForm`
+* `ContinuousLinearMap.toQuadraticForm`: the quadratic form `v ↦ b v v`.
 
-## Main results
+## Main statements
 
-* `ContinuousLinearMap.eventually_restrict_posDef`, `eventually_restrict_negDef`: definiteness on a
-  fixed subspace is an open condition on the form
-* `ContinuousLinearMap.eventually_radical_eq_bot`, `eventually_sigPos_eq`, `eventually_sigNeg_eq`:
-  nondegeneracy and both inertia indices are locally constant
-* `ContinuousLinearMap.sigNeg_toQuadraticForm_of_congr`: transport along a linear equivalence
+* `ContinuousLinearMap.eventually_restrict_posDef`,
+  `ContinuousLinearMap.eventually_restrict_negDef`: definiteness on a fixed subspace is an open
+  condition on the form.
+* `ContinuousLinearMap.eventually_radical_eq_bot`, `ContinuousLinearMap.eventually_sigPos_eq`,
+  `ContinuousLinearMap.eventually_sigNeg_eq`: nondegeneracy and both inertia indices are locally
+  constant.
+* `ContinuousLinearMap.sigNeg_toQuadraticForm_of_congr`: transport along a linear equivalence.
 
 ## Tags
 
 signature, index, inertia, Sylvester, nondegenerate, locally constant
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Analysis/Normed/Operator/QuadraticForm.lean`, under the fork's names (mode K
-in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to Mathlib
-`d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged copies.
-`eventually_restrict_negDef` uses `(LinearIsometryEquiv.neg ℝ).continuous` with an explicit space,
-since the pin cannot synthesize `ContinuousNeg` for the inferred nested map space.
 -/
 
 @[expose] public section
@@ -139,7 +132,7 @@ lemma eventually_restrict_posDef {b : F →L[ℝ] F →L[ℝ] ℝ} {V : Submodul
   simpa using pos_of_norm_sub_lt hle h1 v hv
 
 /-- Negative definiteness on a fixed subspace is an open condition on the bilinear form. As in
-`QuadraticForm.le_sigNeg_of_negDef`, negative definiteness is spelled as positive definiteness
+`le_sigNeg_of_negDef`, negative definiteness is spelled as positive definiteness
 of `-Q`. -/
 lemma eventually_restrict_negDef {b : F →L[ℝ] F →L[ℝ] ℝ} {V : Submodule ℝ F}
     (hV : ((-b.toQuadraticForm).restrict V).PosDef) :
@@ -182,12 +175,12 @@ private lemma eventually_radical_and_sig_eq (hb : b.toQuadraticForm.radical = �
   have hrad : finrank ℝ c.toQuadraticForm.radical = 0 := by lia
   exact ⟨Submodule.finrank_eq_zero.mp hrad, by lia, by lia⟩
 
-/-- **Nondegeneracy is an open condition** on a continuous bilinear form. -/
+/-- Nondegeneracy is an open condition on a continuous bilinear form. -/
 theorem eventually_radical_eq_bot (hb : b.toQuadraticForm.radical = ⊥) :
     ∀ᶠ c in 𝓝 b, c.toQuadraticForm.radical = ⊥ :=
   (eventually_radical_and_sig_eq hb).mono fun _ h ↦ h.1
 
-/-- **The positive inertia index is locally constant** at a nondegenerate form.
+/-- The positive inertia index is locally constant at a nondegenerate form.
 
 No symmetry is assumed: `sigPos`, `sigNeg` and `radical` see only `v ↦ b v v`, which is unchanged
 by symmetrising `b`. -/
@@ -195,7 +188,7 @@ theorem eventually_sigPos_eq (hb : b.toQuadraticForm.radical = ⊥) :
     ∀ᶠ c in 𝓝 b, sigPos c.toQuadraticForm = sigPos b.toQuadraticForm :=
   (eventually_radical_and_sig_eq hb).mono fun _ h ↦ h.2.1
 
-/-- **The negative inertia index is locally constant** at a nondegenerate form. -/
+/-- The negative inertia index is locally constant at a nondegenerate form. -/
 theorem eventually_sigNeg_eq (hb : b.toQuadraticForm.radical = ⊥) :
     ∀ᶠ c in 𝓝 b, sigNeg c.toQuadraticForm = sigNeg b.toQuadraticForm :=
   (eventually_radical_and_sig_eq hb).mono fun _ h ↦ h.2.2

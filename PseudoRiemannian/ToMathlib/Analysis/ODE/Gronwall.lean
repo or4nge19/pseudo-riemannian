@@ -16,9 +16,19 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 An almost-everywhere upper bound on the norm of the derivative controls a path in a real
 normed space. Both the growth coefficient and forcing may be unbounded, including at the
-endpoint where the data are prescribed. The proof applies the scalar integrating factor to
-the norm of the path. Its absolute continuity follows by bounding every displacement by
-the integral of the speed bound.
+endpoint where the data are prescribed; Mathlib's `norm_le_gronwallBound_of_norm_deriv_right_le`
+has constant coefficients. The proof applies the scalar integrating factor to the norm of the
+path, whose absolute continuity follows by bounding every displacement by the integral of the
+speed bound.
+
+## Main statements
+
+* `AbsolutelyContinuousOnInterval.le_exp_integral_mul_add_integral`: the scalar Grönwall
+  inequality for an absolutely continuous subsolution with integrable coefficients.
+* `norm_le_exp_integral_mul_add_integral_of_norm_deriv_le`: the inhomogeneous Grönwall
+  inequality for the norm of a path.
+* `eq_zero_iff_of_norm_deriv_le_mul_of_intervalIntegrable`: a homogeneous norm inequality
+  propagates a zero in both time directions.
 -/
 
 public section
