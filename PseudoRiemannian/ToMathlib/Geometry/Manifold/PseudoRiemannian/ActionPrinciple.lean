@@ -63,10 +63,14 @@ Of `action_stationary_iff`.
   constant `-(n - 1)(n - 2) η(a, a) ≠ 0`; every relative integrand is then `(n - 1)(n - 2) η(a, a)
   dvol` off a compact set, not integrable, so every relative action is `0` and the action is
   stationary, while flat space fails `G + g = 0` (`Λ = 1`, `S_m = 0`, `T = 0`).
-* `T` continuous (`hTc`): FORCED. A field nonzero at one point only pairs to zero with every `h`,
-  so `S_m = 0` satisfies `hT`; flat space with `Λ = 0` is stationary, while `0 ≠ κ T` for `κ ≠ 0`.
-* `T` symmetric (`hTs`): FORCED. An antisymmetric continuous `T ≠ 0` pairs to zero with every
-  symmetric `h` (`metricInner_eq_zero_of_symm_of_antisymm`), with the same conclusion.
+* `T` continuous (`hTc`): FORCED, compiled (`ActionPrincipleTest.Flat.hTc_forced_flat`,
+  `tests/ActionPrinciple.lean`). A symmetric field nonzero at one point only pairs to zero with
+  every `h`, so `S_m = 0` satisfies `hT`; flat space with `Λ = 0` is stationary, while `0 ≠ κ T`
+  for `κ ≠ 0`.
+* `T` symmetric (`hTs`): FORCED, compiled (`ActionPrincipleTest.hTs_forced` on every vacuum
+  solution, closed on the Euclidean plane by `ActionPrincipleTest.Flat.hTs_forced_flat`). An
+  antisymmetric continuous `T ≠ 0` pairs to zero with every symmetric `h`
+  (`metricInner_eq_zero_of_symm_of_antisymm`), with the same conclusion.
 * `hT`: the definition of the stress tensor (model data), satisfiable for every `T`
   (`hasDerivAt_densityIntegral_metricInner_sub_innerSL`).
 * The variations `h` vanish off a compact set: FORCED. On flat `ℝ³`, which solves `G = 0`, the
@@ -81,9 +85,10 @@ Of `action_stationary_iff`.
   `IsManifold I (2 + 1) M`) ask no more: bump functions are `C^n` at class `n`.
 * `I.Boundaryless`, `T2Space M`: ROUTE (the divergence theorem in Hilbert's variation; the density
   integral and the fundamental lemma).
-* No `κ ≠ 0`; in `action_stationary_iff_of_ne_zero` it is FORCED (`(2 · 0)⁻¹ = 0`: the action is
-  `S_m`, stationary for `S_m = 0` and `T = 0` whatever the metric, while flat space fails
-  `G + g = 0`).
+* No `κ ≠ 0`; in `action_stationary_iff_of_ne_zero` it is FORCED, compiled
+  (`ActionPrincipleTest.textbook_kappa_forced`: `(2 · 0)⁻¹ = 0`, so the action is `S_m`,
+  stationary for `S_m = 0` and `T = 0` whatever the metric, which would solve `G + Λ g = 0` for
+  both `Λ = 0` and `Λ = 1` on every nonempty manifold of positive dimension).
 
 Of `SatisfiesEinstein.cosmologicalConstant_eq` and `action_stationary_vacuumEnergy_iff_eq`: the
 nonzero tangent vector is FORCED (on the empty manifold every `Λ` solves `G + Λ g = 0`, and every
