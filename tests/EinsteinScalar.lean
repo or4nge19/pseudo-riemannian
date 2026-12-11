@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalarAction
 public import PseudoRiemannian.DeSitterSpace
 
 /-! # Einstein's equation with a scalar source does not imply Klein–Gordon
@@ -29,6 +30,14 @@ The coupled system asks for classical solutions: a `C²` field and a true deriva
 potential. The equations read with Mathlib's junk derivatives are satisfied by the discontinuous
 step field `1_{x > 0}` with `V = 0` and by `φ ≡ 0` at the kink of `V = |·|`, neither a solution
 (`step_not_isEinsteinScalarSolution`, `abs_not_isEinsteinScalarSolution`).
+
+The action principle `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff` needs
+`κ ≠ 0`: at `κ = 0` the action does not see the field
+(`action_stationary_einsteinScalar_zero_coupling`). A non-constant solution: the coordinate
+`φ(x) = x` of the flat line with `V = 0`, `Λ = κ / 2`, at every coupling, `T = ½ g`
+(`isEinsteinScalarSolution_id_line`); the action is stationary in the field there
+(`hasDerivAt_scalarFieldAction_id_line`). In dimension one the Einstein tensor vanishes, so
+Einstein's equation reads `Λ g = κ T`.
 
 Non-vacuity of the coupled system: de Sitter space of radius `ℓ` with the constant field `φ ≡ 0`
 and the potential `V(φ) = 1 + φ²` solves it at `Λ = 0`, `κ = 3 / ℓ²`, the potential energy `V(0)`
@@ -184,6 +193,164 @@ theorem abs_not_isEinsteinScalarSolution (κ : ℝ) :
   simpa using satisfiesEinstein_line
 
 end Junk
+
+section Action
+
+open Filter Topology Module PseudoInnerProductSpace
+
+/-- **`κ ≠ 0` is forced in `action_stationary_einsteinScalar_iff`**: at `κ = 0` the total action
+does not see the field. On a pseudo-Euclidean space, `φ ≡ 0` with `V(φ) = φ` makes the action
+stationary in the metric and in the field, while `□φ = 0 ≠ 1 = V'(φ)`. -/
+theorem action_stationary_einsteinScalar_zero_coupling [MeasurableSpace V] [BorelSpace V]
+    {k : ℕ} [Fact (finrank ℝ V = k + 1)] :
+    ((∀ (h : Π x : V, TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ)
+      (K : Set V),
+      ContMDiff 𝓘(ℝ, V) (𝓘(ℝ, V).prod 𝓘(ℝ, V →L[ℝ] V →L[ℝ] ℝ)) 2
+        (fun y ↦ TotalSpace.mk' (V →L[ℝ] V →L[ℝ] ℝ)
+          (E := fun y ↦ TangentSpace 𝓘(ℝ, V) y →L[ℝ] TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ) y (h y)) →
+      (∀ x a b, h x a b = h x b a) → IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric 𝓘(ℝ, V) 2 V (TangentSpace 𝓘(ℝ, V) : V → Type _))
+        (covs : ℝ → CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace 𝓘(ℝ, V) x) :
+          TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) + s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * 0) *
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).metric x b -
+              ((leviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
+                  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
+            2 * 0 * -Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
+              (2⁻¹ * mvfderiv 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x (((gs s).metric x).inverse
+                (mvfderiv 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)) + id (0 : ℝ)) *
+                  Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).metric x b -
+                (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
+                  (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x) + id (0 : ℝ)) *
+                  Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
+                    (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
+      ∀ (ψ : V → ℝ) (K : Set V), ContMDiff 𝓘(ℝ, V) 𝓘(ℝ) ∞ ψ → IsCompact K →
+        (∀ x ∉ K, ψ x = 0) →
+        HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
+            ((leviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (flatEquiv
+                  (TangentSpace 𝓘(ℝ, V) y) : TangentSpace 𝓘(ℝ, V) y →L[ℝ]
+                    TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ)) x b -
+              ((leviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
+                  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
+            2 * 0 * -Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
+              (2⁻¹ * mvfderiv 𝓘(ℝ, V) ((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x
+                  (((flatEquiv (TangentSpace 𝓘(ℝ, V) x) : TangentSpace 𝓘(ℝ, V) x →L[ℝ]
+                    TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ)).inverse
+                    (mvfderiv 𝓘(ℝ, V) ((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x)) +
+                  id (((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x)) *
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (flatEquiv
+                  (TangentSpace 𝓘(ℝ, V) y) : TangentSpace 𝓘(ℝ, V) y →L[ℝ]
+                    TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ)) x b -
+                (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
+                  (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x) + id (0 : ℝ)) *
+                  Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
+                    (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
+      ¬ IsEinsteinScalarSolution 𝓘(ℝ, V) V 0 0 (fun _ ↦ 0) id := by
+  refine ⟨⟨(isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, V)).action_stationary_scalarField_iff
+    0 0 contMDiff_const continuous_const |>.2 ?_, fun ψ K _ _ _ ↦
+      (hasDerivAt_const (0 : ℝ) _).congr_of_eventuallyEq
+        (Eventually.of_forall fun s ↦ by beta_reduce; rw [mul_zero, zero_mul, add_zero])⟩,
+    fun h ↦ ?_⟩
+  · rw [scalarFieldStress_zero_id]
+    exact (isEinsteinVacuum_iff_satisfiesEinstein_zero 0 0).1
+      ((isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein).1
+        isEinsteinVacuum_trivialTangent |> (isLeviCivitaConnection_leviCivitaConnection
+          𝓘(ℝ, V)).isEinsteinVacuum_iff_satisfiesEinstein.2)
+  · have h0 := (h.2 0).2.deriv
+    simp at h0
+
+end Action
+
+section Line
+
+open Module ContinuousLinearMap
+
+/-! A non-constant solution: the coordinate of the flat line. -/
+
+theorem inner_line (x : ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ) x) :
+    inner ℝ u v =
+      NormedSpace.fromTangentSpace (𝕜 := ℝ) x u * NormedSpace.fromTangentSpace (𝕜 := ℝ) x v :=
+  Real.inner_apply u v
+
+theorem mvfderiv_id_line (x : ℝ) (u : TangentSpace 𝓘(ℝ, ℝ) x) :
+    mvfderiv 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x u = NormedSpace.fromTangentSpace (𝕜 := ℝ) x u :=
+  (congrArg (fun A : TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] ℝ ↦ A u)
+    (mvfderiv_eq_fderiv (𝕜 := ℝ) (f := (id : ℝ → ℝ)) (x := x))).trans
+      (by rw [fderiv_id]; rfl)
+
+theorem gradient_id_line (x : ℝ) :
+    gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x = (NormedSpace.fromTangentSpace (𝕜 := ℝ) x).symm 1 :=
+  gradient_eq_iff.2 fun w ↦ by
+    rw [inner_line, mvfderiv_id_line, ContinuousLinearEquiv.apply_symm_apply, one_mul]
+
+theorem trivialTangent_unit_line (x : ℝ) :
+    trivialTangent ℝ ℝ (fun y ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) y).symm 1) x = 0 := by
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  rw [trivialTangent_apply_eq_mvfderiv]
+  simp
+  rfl
+
+theorem laplacian_id_line (x : ℝ) :
+    (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (id : ℝ → ℝ) x = 0 := by
+  rw [← isLeviCivitaConnection_trivialTangent.laplacian_eq
+    (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ))
+    (((contMDiff_id (I := 𝓘(ℝ, ℝ)) (n := 2)).gradient (n := 1) x).mdifferentiableAt
+      one_ne_zero), laplacian_apply, funext gradient_id_line, trivialTangent_unit_line]
+  simp
+
+theorem scalarFieldStress_id_line :
+    scalarFieldStress 𝓘(ℝ, ℝ) (id : ℝ → ℝ) (fun _ ↦ 0) = fun x ↦
+      ((2⁻¹ : ℝ) • PseudoInnerProductSpace.innerSL :
+        TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] ℝ) := by
+  funext x
+  refine ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_
+  rw [scalarFieldStress_apply, gradient_id_line, inner_line, mvfderiv_id_line, mvfderiv_id_line,
+    ContinuousLinearEquiv.apply_symm_apply, smul_apply,
+    smul_apply, PseudoInnerProductSpace.innerSL_apply, inner_line, smul_eq_mul]
+  ring
+
+/-- **A non-constant solution of the Einstein–scalar system**: on the flat line, the coordinate
+`φ(x) = x` with `V = 0` and `Λ = κ / 2`, at every coupling: `dφ ≠ 0`, `T = ½ g`, `□φ = 0`. -/
+theorem isEinsteinScalarSolution_id_line (κ : ℝ) :
+    IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ (κ / 2) κ id (fun _ ↦ 0) := by
+  refine ⟨?_, fun x ↦ ⟨contMDiffAt_id, ?_⟩⟩
+  · rw [scalarFieldStress_id_line]
+    refine (satisfiesEinstein_smul_innerSL_iff (cov := leviCivitaConnection 𝓘(ℝ, ℝ) ℝ)).2 ?_
+    rw [mul_comm, ← div_eq_inv_mul, sub_self]
+    exact satisfiesEinstein_line
+  · rw [laplacian_id_line]
+    exact hasDerivAt_const _ _
+
+/-- **The action is stationary in the field at the non-constant solution**: on the flat line,
+`S_φ[g; x + s ψ]` with `V = 0` has derivative `0` at `s = 0` for every compactly supported `C¹`
+test field, the kinetic term moving with `ψ`
+(`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□φ = 0`). -/
+theorem hasDerivAt_scalarFieldAction_id_line [MeasurableSpace ℝ] [BorelSpace ℝ]
+    [Fact (finrank ℝ ℝ = 0 + 1)] {ψ : ℝ → ℝ} (hψ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ) {K : Set ℝ}
+    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
+    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
+        (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) +
+            0) * Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+                (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b -
+          (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) id x) (gradient 𝓘(ℝ, ℝ) id x) + 0) *
+            Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+                (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0 :=
+  ((isLeviCivitaConnection_leviCivitaConnection
+    𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num) contMDiff_id
+      (contDiff_const (c := (0 : ℝ)))).2
+    (fun x ↦ by rw [laplacian_id_line, deriv_const]) ψ K hψ hK hψK
+
+end Line
 
 end EinsteinScalarTest
 
