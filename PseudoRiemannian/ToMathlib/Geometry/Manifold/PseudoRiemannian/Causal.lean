@@ -19,8 +19,9 @@ A **time orientation** of a Lorentzian manifold (`TimeOrientation`) is a continu
 `τ`, O'Neill's time orientation determined by `τ` (Lemma 5.32). Its relations
 (`TimeOrientation.CausalRel`, `TimeOrientation.ChronoRel`) are those of `T = τ`, and they depend
 only on the timecones of `τ`: every timelike field in the same cones gives the same relations
-(`TimeOrientation.causalRel_iff_of_isFutureTimelike`). In index `≥ 2` there is no cone to choose,
-so time orientations are defined for `IsLorentzian` only.
+(`TimeOrientation.causalRel_iff_of_isFutureTimelike`). In index `≥ 2` a timelike field in the
+timecones of another can have other causal curves, so time orientations are defined for
+`IsLorentzian` only.
 
 A **future-directed causal curve** on `[a, b]` is a `C¹` curve `γ : ℝ → M`, `a < b`, with
 future-directed causal velocity on `[a, b]`; timelike curves likewise. The causal relations of
@@ -305,8 +306,8 @@ end
 
 On a Lorentzian manifold a timelike `T` and a timelike `T'` in its timecones (`⟪T', T⟫ < 0`)
 select the same future cones (`PseudoInnerProductSpace.isFutureCausal_congr`), hence the same
-causal curves and relations. Index `1` is used: in index `≥ 2` the timelike vectors at a point are
-connected, and `⟪v, T⟫ < 0` is not a cone condition. -/
+causal curves and relations. Index `1` is used: in index `≥ 2` a timelike field in the timecones of
+another can have other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
 
 section Congr
 
@@ -362,9 +363,8 @@ structure is the data for which they are O'Neill's (`TimeOrientation.CausalRel`,
 The field is `C⁰`, the weakest class in which the cone varies continuously; O'Neill's is smooth.
 Continuity is the content: a timelike vector exists at every point of a Lorentzian manifold, so
 without it every Lorentzian manifold would be time-orientable (`tests/TimeOrientation.lean`).
-Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` the timelike vectors at a point form a
-connected set, there is no cone to choose, and a timelike field in the timecones of another has
-other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
+Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` a timelike field in the timecones of
+another can have other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
 structure TimeOrientation [IsLorentzian I M] extends
     Cₛ^0⟮I; E, (TangentSpace I : M → Type _)⟯ where
   /-- The field is timelike at every point. -/

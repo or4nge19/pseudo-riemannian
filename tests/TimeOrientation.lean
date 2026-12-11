@@ -100,9 +100,9 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerPr
 theorem index_real_complex : index (ℝ × ℂ) = 2 := by
   rw [index_prodDiff, Complex.finrank_real_complex]
 
-/-- **In index two a timelike field selects no cone**: `t' = (0, 1 + i)` lies in the timecone of
-the timelike `t = (0, 1)`, and `v = (0, 1 - 2i)` is future timelike for `t` but not future causal
-for `t'`. -/
+/-- **In index two the timecone does not fix the future vectors**: `t' = (0, 1 + i)` lies in the
+timecone of the timelike `t = (0, 1)`, and `v = (0, 1 - 2i)` is future timelike for `t` but not
+future causal for `t'`. -/
 theorem isFutureTimelike_and_not_isFutureCausal :
     IsTimelike ((0, 1) : ℝ × ℂ) ∧ IsFutureTimelike ((0, 1) : ℝ × ℂ) (0, 1 + Complex.I) ∧
       IsFutureTimelike ((0, 1) : ℝ × ℂ) (0, 1 - 2 * Complex.I) ∧
