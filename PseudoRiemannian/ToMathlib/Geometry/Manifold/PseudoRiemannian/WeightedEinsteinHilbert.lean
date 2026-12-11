@@ -98,10 +98,10 @@ identity holds on the chart target, a neighbourhood of `φ x₀`); `G (p₀, φ 
 FORCED (`g p = p dx²` on `ℝ`, `f = 1`, `p₀ = 0`: the readout `√|p|` is not `C¹`).
 
 **Hypotheses** of the relative integral theorem.
-* `I.Boundaryless`, `IsManifold I ∞ M`, the metric and `h` of class `C²` (`…_of_two`; `C³` in the
-  corollary of the same name without suffix), `h` vanishing off a compact set, the family `gₛ`,
-  `∇ˢ`: as for Hilbert's variation, with the verdicts there
-  (boundary flux on a half-space; flux at infinity on flat `ℝ³`).
+* `I.Boundaryless`, `IsManifold I 3 M` (`IsManifold I ∞ M` in the `C³` corollary), the metric and
+  `h` of class `C²` (`…_of_two`; `C³` in the corollary of the same name without suffix), `h`
+  vanishing off a compact set, the family `gₛ`, `∇ˢ`: as for Hilbert's variation, with the verdicts
+  there (boundary flux on a half-space; flux at infinity on flat `ℝ³`).
 * `ψ` vanishing off the compact set: FORCED (flat `ℝ²`, `Λ = 1`, `φ = 1`, `ψ = 1`, `h = χ g` for a
   bump `χ ≥ 0`, `χ ≠ 0`: off the support of `χ` the relative integrand is `-2 s dvol`, so every
   relative action with `s ≠ 0` is the junk `0`, while the formula gives `-2 ∫ χ dvol ≠ 0`).
@@ -747,7 +747,7 @@ open PseudoRiemannian
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
