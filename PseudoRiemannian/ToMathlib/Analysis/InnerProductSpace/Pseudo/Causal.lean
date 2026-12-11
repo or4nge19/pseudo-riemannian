@@ -364,13 +364,6 @@ theorem isFutureCausal_congr (hE : index E = 1) (ht : IsTimelike t)
   · rw [inner_comm]
     exact htt'.isFutureCausal.inner_neg_of_isTimelike hE ht'.1 ht h
 
-/-- **Change of reference vector for timelike vectors**: the timecone of `t` is that of every
-future timelike `t'`. -/
-theorem isFutureTimelike_congr (hE : index E = 1) (ht : IsTimelike t)
-    (ht' : IsFutureTimelike t t') : IsFutureTimelike t v ↔ IsFutureTimelike t' v :=
-  and_congr_right fun hv ↦ by
-    simpa [IsFutureCausal, hv.isCausal] using isFutureCausal_congr (v := v) hE ht ht'
-
 /-- **A causal vector is future- or past-directed.** -/
 theorem IsCausal.isFutureCausal_or_neg (hE : index E = 1) (ht : IsTimelike t) (hv : IsCausal v) :
     IsFutureCausal t v ∨ IsFutureCausal t (-v) := by
@@ -382,6 +375,23 @@ theorem IsCausal.isFutureCausal_or_neg (hE : index E = 1) (ht : IsTimelike t) (h
       exact hv.1
     · rw [inner_neg_left]
       linarith
+
+/-- **Change of reference vector for timelike vectors**: the timelike vectors future-directed for
+a causal `t` are those future-directed for every future timelike `t'`. The reference `t` may be
+null; for causal vectors it must be timelike (`isFutureCausal_congr`). -/
+theorem isFutureTimelike_congr (hE : index E = 1) (ht : IsCausal t)
+    (ht' : IsFutureTimelike t t') : IsFutureTimelike t v ↔ IsFutureTimelike t' v := by
+  have htf : IsFutureCausal t' t := ⟨ht, by rw [inner_comm]; exact ht'.2⟩
+  refine ⟨fun h ↦ ⟨h.1, ?_⟩, fun h ↦ ⟨h.1, ?_⟩⟩
+  · rcases h.1.isCausal.isFutureCausal_or_neg hE ht'.1 with h' | h'
+    · exact h'.2
+    · have hneg : IsTimelike (-v) := by
+        rw [IsTimelike, inner_neg_left, inner_neg_right, neg_neg]
+        exact h.1
+      have hlt := h'.inner_neg_of_isTimelike hE ht'.1 hneg htf
+      rw [inner_neg_left] at hlt
+      linarith [h.2]
+  · exact IsFutureCausal.inner_neg_of_isTimelike hE ht'.1 ⟨h.1.isCausal, h.2⟩ h.1 htf
 
 /-- **The future causal cone is self-dual**: a vector pairing non-positively with every future
 causal vector is causal or zero. If `Δ = α t + δ` were spacelike, the future null vector

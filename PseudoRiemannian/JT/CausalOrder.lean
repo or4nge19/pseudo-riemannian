@@ -415,7 +415,7 @@ theorem chronoRel_ambientTime_of_isFutureTimelike {p q : dS₂}
     ring
   have hu (s : ℝ) : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ)
       (Real.sinh s • (p : Fin 3 → ℝ) + Real.cosh s • w) := by
-    refine (isFutureTimelike_congr index_eq_one isTimelike_single h).2 ⟨?_, ?_⟩
+    refine (isFutureTimelike_congr index_eq_one isTimelike_single.isCausal h).2 ⟨?_, ?_⟩
     · rw [IsTimelike, inner_eq_associated_η, associated_eq_self_apply, η_smul_add_smul hpw, hp,
         hw]
       nlinarith [Real.cosh_sq_sub_sinh_sq s]

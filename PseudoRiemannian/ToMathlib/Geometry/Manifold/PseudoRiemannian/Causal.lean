@@ -32,6 +32,9 @@ segment is future-directed relative to the same `T`, his condition that the velo
 cones at a break holds automatically. `C¹` is the regularity in which the Lorentzian length is
 computed (`PseudoRiemannian.lorentzianLength`), and chains make both relations transitive by
 construction. The causal and chronological futures and pasts `J^±(p)`, `I^±(p)` are their sections.
+The segments are `C¹` on all of `ℝ`, where O'Neill's causal curves are piecewise smooth; the two
+classes give the same relations for `C^{1,1}` metrics without boundary, which is not proved here,
+and on a manifold with boundary `C¹` on all of `ℝ` is the stricter condition.
 
 Along future causal curves, a function whose differential is non-negative (positive) on future
 causal vectors is non-decreasing (increasing): a time function bounds `J⁺`. For an isometric
@@ -59,9 +62,9 @@ its chronological future is its open future timecone.
 * `not_chronoRel_zero`, `causalRel_zero_iff`: for the zero field `≪` is empty and `≤` is
   equality.
 * `causalRel_congr`, `chronoRel_congr`: on a Lorentzian manifold, two timelike fields in the same
-  timecones give the same relations; `TimeOrientation.causalRel_iff_of_isFutureTimelike`,
-  `TimeOrientation.causalRel_congr`: **the relations of a time orientation depend only on its
-  cones**.
+  timecones give the same relations (for `≪` the first may be causal);
+  `TimeOrientation.causalRel_iff_of_isFutureTimelike`, `TimeOrientation.causalRel_congr`: **the
+  relations of a time orientation depend only on its cones**.
 * `CausalRel.le_of_mvfderiv_nonneg`, `CausalRel.eq_or_lt_of_mvfderiv_pos`: time functions.
 * `IsFutureCausalCurve.lorentzianLength_eq_integral_sqrt_abs`,
   `IsFutureTimelikeCurve.lorentzianLength_pos`: the Lorentzian length of causal curves.
@@ -306,8 +309,10 @@ end
 
 On a Lorentzian manifold a timelike `T` and a timelike `T'` in its timecones (`⟪T', T⟫ < 0`)
 select the same future cones (`PseudoInnerProductSpace.isFutureCausal_congr`), hence the same
-causal curves and relations. Index `1` is used: in index `≥ 2` a timelike field in the timecones of
-another can have other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
+causal curves and relations. For the timelike curves and `≪` a causal `T` suffices
+(`PseudoInnerProductSpace.isFutureTimelike_congr`). Index `1` is used: in index `≥ 2` a timelike
+field in the timecones of another can have other causal curves (`tests/TimeOrientation.lean`, on
+`ℝ × ℂ`). -/
 
 section Congr
 
@@ -322,8 +327,8 @@ theorem isFutureCausalCurve_congr (hT : ∀ x, IsTimelike (T x))
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun s _ ↦
     isFutureCausal_congr (index_eq_one (γ s)) (hT _) (hTT' _)
 
-/-- Two timelike fields in the same timecones have the same future timelike curves. -/
-theorem isFutureTimelikeCurve_congr (hT : ∀ x, IsTimelike (T x))
+/-- Two fields in the same timecones, the first causal, have the same future timelike curves. -/
+theorem isFutureTimelikeCurve_congr (hT : ∀ x, IsCausal (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) :
     IsFutureTimelikeCurve I T γ a b ↔ IsFutureTimelikeCurve I T' γ a b :=
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun s _ ↦
@@ -334,8 +339,8 @@ theorem causalRel_congr (hT : ∀ x, IsTimelike (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) : CausalRel I T p q ↔ CausalRel I T' p q := by
   simp_rw [CausalRel, isFutureCausalCurve_congr hT hTT']
 
-/-- **The chronological relation depends only on the timecones** of a timelike field. -/
-theorem chronoRel_congr (hT : ∀ x, IsTimelike (T x))
+/-- **The chronological relation depends only on the timecones** of a causal field. -/
+theorem chronoRel_congr (hT : ∀ x, IsCausal (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) : ChronoRel I T p q ↔ ChronoRel I T' p q := by
   simp_rw [ChronoRel, isFutureTimelikeCurve_congr hT hTT']
 
@@ -434,7 +439,7 @@ theorem causalRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (
 cones**; for `T = τ` it is the definition. -/
 theorem chronoRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (T x)) :
     PseudoRiemannian.ChronoRel I T p q ↔ τ.ChronoRel p q :=
-  (PseudoRiemannian.chronoRel_congr τ.isTimelike hT).symm
+  (PseudoRiemannian.chronoRel_congr (fun x ↦ (τ.isTimelike x).isCausal) hT).symm
 
 /-- **Time orientations with the same cones have the same causal relation**: `⟪τ' x, τ x⟫ < 0`
 says that `τ' x` lies in the timecone of `τ x`. -/
