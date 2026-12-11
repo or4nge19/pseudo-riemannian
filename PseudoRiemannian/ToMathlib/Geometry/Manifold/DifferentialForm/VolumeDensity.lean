@@ -15,42 +15,42 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 /-!
 # The volume density of a field of bilinear forms
 
-A field `g x : T_x M →L[ℝ] T_x M →L[ℝ] ℝ` of bilinear forms, of any signature, with no symmetry
-or nondegeneracy asked, has the volume density `b ↦ √|det (g x (b i) (b j))|` on tangent frames.
-It is a density in the sense of `Density.lean` (a function of frames with the `|det|` law, the
-frame reading of Bourbaki's module `|ω|` of a top form, *Variétés* 10.1.5–10.1.6); no density
-carrier is introduced. This file owns:
+A field `g` of bilinear forms on the tangent spaces of `M`, of any signature, has the *volume
+density* `b ↦ √|det (g x (b i) (b j))|` on tangent frames. It obeys the `|det|` law, so it is a
+density in the sense of `Manifold.densityIntegral`, the frame reading of the volume element of
+a metric (O'Neill 7.19). This file computes it on special frames and proves that its chart
+density is as regular as `g`.
 
-* `Manifold.volumeDensity`, nonnegative (`Manifold.volumeDensity_nonneg`), with the `|det|` law
-  (`Manifold.volumeDensity_comp`) through the Gram identity
-  `volumeDensity g x b = |det_e b| * √|det G_e|`, `e = finBasisOfFinrankEq`
-  (`Manifold.volumeDensity_eq_abs_det_mul`, from `LinearMap.det_of_apply_eq`).
-* Nonvanishing exactly on bases where `g x` is nondegenerate
-  (`Manifold.volumeDensity_ne_zero_iff`), the Riemannian readout `Manifold.volumeDensity_pos`.
-* Frames: orthogonal (`Manifold.volumeDensity_eq_sqrt_prod`), orthonormal of any signature
-  (`Manifold.volumeDensity_eq_one`), pullback along any fibrewise map
-  (`Manifold.volumeDensity_pullback`), and a function against a density
-  (`Manifold.smul_density_comp`).
-* Chart regularity at the chart centre: the chart density is `√|det A|`, `A` the reading of `g`
-  in the trivialization at the point (`Manifold.chartDensity_volumeDensity_eq`), continuous for
-  `g` continuous (`Manifold.continuousWithinAt_chartDensity_volumeDensity`) and `C^k`, `k = ω`
-  included, for `g` of class `C^k` and nondegenerate at the point
-  (`Manifold.contDiffWithinAt_chartDensity_volumeDensity`).
+## Main definitions
 
-**Hypotheses.**
-* The `|det|` law: `Fact (finrank ℝ E = n)` is FORCED (`E = ℝ²`, `n = 1`, `g` Euclidean,
-  `b = e₁`, `L = diag (1, 0)`: the left side is `1`, the right side `0`). Symmetry,
-  nondegeneracy and the sign of `g` are CUT (the Gram route uses none); `FiniteDimensional ℝ E`
-  is CUT (off it `n = 0`, both Gram determinants are `1` and `LinearMap.det = 1`).
-* Nonvanishing and the Riemannian readout: `FiniteDimensional ℝ E` is FORCED (`E = ℓ²`, so
-  `n = finrank E = 0`, `g = 0`: the density is `√1 = 1 ≠ 0` while `g` is degenerate);
-  nondegeneracy and linear independence are FORCED, the statement being an iff (`g = 0`; a
-  dependent frame).
-* Chart regularity: `FiniteDimensional ℝ E` and `Fact (finrank ℝ E = n)` are the definition
-  (`chartDensity` reads frames on `finBasisOfFinrankEq`). Nondegeneracy at `x` is FORCED for
-  `C^k` (`g = y² dy²` on `ℝ`: the chart density `|y|` is not `C¹` at `0`) and CUT for
-  continuity (`√|·|` is continuous). `IsManifold I (k + 1) M` is CUT: only `IsManifold I 1 M`
-  is asked, the section predicate being read in the trivialization at the same point.
+* `Manifold.volumeDensity`: the volume density of `g`.
+
+## Main statements
+
+* `Manifold.volumeDensity_comp`: the `|det|` law, through the Gram identity
+  `Manifold.volumeDensity_eq_abs_det_mul`.
+* `Manifold.volumeDensity_ne_zero_iff`: it is nonzero on `b` iff `b` is linearly independent and
+  `g x` is nondegenerate; `Manifold.volumeDensity_pos` for a Riemannian metric.
+* `Manifold.volumeDensity_eq_one`: it is `1` on an orthonormal frame of any signature.
+* `Manifold.volumeDensity_pullback`: it is natural under fibrewise maps, in particular isometries.
+* `Manifold.continuousWithinAt_chartDensity_volumeDensity`,
+  `Manifold.contDiffWithinAt_chartDensity_volumeDensity`: its chart density at the chart centre is
+  continuous for `g` continuous, and `C^k`, `k = ω` included, for `g` of class `C^k` and
+  nondegenerate at the point.
+
+## Implementation notes
+
+No symmetry, nondegeneracy or sign of `g` is asked for the `|det|` law: the Gram identity uses
+none. Smoothness of the chart density asks nondegeneracy at the point, as `√|·|` is not
+differentiable at `0`; only `IsManifold I 1 M` is asked, the section predicate being read in the
+trivialization at the point.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 7.18 and Lemma 7.19.
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.1.5 and
+  10.1.6.
 -/
 
 @[expose] public section
@@ -64,9 +64,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ}
 
-/-- **The volume density of a field of bilinear forms** (any signature): on a tangent frame `b`,
-`√|det (g x (b i) (b j))|`. No symmetry or nondegeneracy is asked; it obeys the `|det|` law
-(`Manifold.volumeDensity_comp`) and vanishes exactly off nondegenerate `g` and bases. -/
+/-- The *volume density* of a field of bilinear forms of any signature: on a tangent frame `b`,
+`√|det (g x (b i) (b j))|`. No symmetry or nondegeneracy is asked. -/
 def Manifold.volumeDensity (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     Π x : M, (Fin n → TangentSpace I x) → ℝ :=
   fun x b ↦ √|(Matrix.of fun i j ↦ g x (b i) (b j)).det|
@@ -77,8 +76,8 @@ theorem Manifold.volumeDensity_nonneg
     (b : Fin n → TangentSpace I x) : 0 ≤ Manifold.volumeDensity I g x b :=
   Real.sqrt_nonneg _
 
-/-- **The Gram identity**: on a frame `b`, the volume density is `|det_e b| * √|det G_e|`, with
-`G_e` the matrix of `g x` on the model basis `e`. -/
+/-- The Gram identity: on a frame `b`, the volume density is `|det_e b|` times `√|det G|`, where
+`G` is the matrix of `g x` on the model basis `e`. -/
 theorem Manifold.volumeDensity_eq_abs_det_mul [FiniteDimensional ℝ E] [Fact (finrank ℝ E = n)]
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) (b : Fin n → E) :
     Manifold.volumeDensity I g x b =
@@ -92,8 +91,8 @@ theorem Manifold.volumeDensity_eq_abs_det_mul [FiniteDimensional ℝ E] [Fact (f
         Real.sqrt_mul_self_eq_abs]
       rfl)
 
-/-- **The `|det|` law of the volume density**, for every field of bilinear forms: the Gram
-matrix of `L ∘ b` is `Pᵀ G P`. No finite dimension is asked: off it `n = 0` and `det = 1`. -/
+/-- The volume density of every field of bilinear forms obeys the `|det|` law: the Gram matrix of
+`L ∘ b` is `Pᵀ G P`. No finite dimension is asked: off it `n = 0` and `det = 1`. -/
 theorem Manifold.volumeDensity_comp [Fact (finrank ℝ E = n)]
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) (L : E →L[ℝ] E)
     (b : Fin n → E) :
@@ -110,8 +109,8 @@ theorem Manifold.volumeDensity_comp [Fact (finrank ℝ E = n)]
     rw [ContinuousLinearMap.det, LinearMap.det_eq_one_of_not_module_finite hE, abs_one, one_smul]
     exact congrArg (Manifold.volumeDensity I g x) (Subsingleton.elim _ _)
 
-/-- **Nonvanishing**: the volume density is nonzero on `b` exactly when `b` is linearly
-independent and `g x` is nondegenerate. -/
+/-- The volume density is nonzero on `b` exactly when `b` is linearly independent and `g x` is
+nondegenerate. -/
 theorem Manifold.volumeDensity_ne_zero_iff [FiniteDimensional ℝ E] [Fact (finrank ℝ E = n)]
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
     (b : Fin n → TangentSpace I x) :
@@ -125,7 +124,7 @@ theorem Manifold.volumeDensity_ne_zero_iff [FiniteDimensional ℝ E] [Fact (finr
       (Real.sqrt_ne_zero'.trans (abs_pos.trans (LinearMap.separatingLeft_iff_det_ne_zero
         (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))).symm))))
 
-/-- **On an orthogonal frame** the volume density is `√|∏ g (b i) (b i)|`. -/
+/-- On an orthogonal frame the volume density is `√|∏ g (b i) (b i)|`. -/
 theorem Manifold.volumeDensity_eq_sqrt_prod
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
     (b : Fin n → TangentSpace I x) (hb : ∀ i j, i ≠ j → g x (b i) (b j) = 0) :
@@ -139,8 +138,8 @@ theorem Manifold.volumeDensity_eq_sqrt_prod
   unfold Manifold.volumeDensity
   rw [hdiag, Matrix.det_diagonal]
 
-/-- **An orthonormal frame of any signature** (`g (b i) (b j) = ε i δ_ij`, `|ε i| = 1`) has
-volume `1`. -/
+/-- An orthonormal frame of any signature (`g (b i) (b j) = ε i δ_ij`, `|ε i| = 1`) has volume
+`1`. -/
 theorem Manifold.volumeDensity_eq_one
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
     (b : Fin n → TangentSpace I x) (ε : Fin n → ℝ)
@@ -149,9 +148,9 @@ theorem Manifold.volumeDensity_eq_one
   rw [Manifold.volumeDensity_eq_sqrt_prod I g x b fun i j h ↦ by rw [hb, ite_eq_right h]]
   simp [hb, Finset.abs_prod, hε]
 
-/-- **Pullback**: on the image frame `D x ∘ b` the volume density of `g` is the volume density of
-any field `g'` with `g' x u w = g (f x) (D x u) (D x w)`; at `D = mfderiv f`, an isometry carries
-volume densities to volume densities. -/
+/-- On the image frame `D x ∘ b` the volume density of `g` is the volume density of any field
+`g'` with `g' x u w = g (f x) (D x u) (D x w)`; at `D = mfderiv f`, an isometry carries volume
+densities to volume densities. -/
 theorem Manifold.volumeDensity_pullback {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {H' : Type*} [TopologicalSpace H'] (J : ModelWithCorners ℝ E' H')
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
@@ -163,8 +162,7 @@ theorem Manifold.volumeDensity_pullback {E' : Type*} [NormedAddCommGroup E'] [No
     Manifold.volumeDensity J g (f x) (⇑(D x) ∘ b) = Manifold.volumeDensity I g' x b := by
   simp only [Manifold.volumeDensity, Function.comp_apply, hg]
 
-/-- **A function against a density**: `x b ↦ μ x b • f x` keeps the `|det|` law of `μ`; the
-integral of `f` against `μ` is `densityIntegral` of it. -/
+/-- A function times a density, `x b ↦ μ x b • f x`, keeps the `|det|` law of `μ`. -/
 theorem Manifold.smul_density_comp {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     {μ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b) (f : M → W) (x : M)
@@ -172,8 +170,8 @@ theorem Manifold.smul_density_comp {W : Type*} [NormedAddCommGroup W] [NormedSpa
     μ x (⇑L ∘ b) • f x = |L.det| • (μ x b • f x) := by
   rw [hμ, smul_assoc]
 
-/-- **The Riemannian readout**: for a Mathlib Riemannian metric on `TM` (no continuity asked) the
-volume density is positive on every basis. -/
+/-- For a Riemannian metric on `TM`, with no continuity asked, the volume density is positive on
+every basis. -/
 theorem Manifold.volumeDensity_pos [FiniteDimensional ℝ E]
     [Fact (finrank ℝ E = n)] (G : Bundle.RiemannianMetric (TangentSpace I : M → Type _))
     (x : M) {b : Fin n → TangentSpace I x} (hb : LinearIndependent ℝ b) :
@@ -182,9 +180,8 @@ theorem Manifold.volumeDensity_pos [FiniteDimensional ℝ E]
     (((Manifold.volumeDensity_ne_zero_iff I G.inner x b).2 ⟨hb, fun v hv ↦
       Classical.byContradiction fun h ↦ (G.pos x v h).ne' (hv v)⟩).symm)
 
-/-- **The volume density in its chart**: at a point of the chart at `x`, the chart density is
-`√|det A|`, `A` the matrix of the reading of `g` in the trivialization at `x` on the model
-basis. -/
+/-- At a point of the chart at `x`, the chart density of the volume density is `√|det A|`, `A` the
+matrix of the reading of `g` in the trivialization at `x` on the model basis. -/
 theorem Manifold.chartDensity_volumeDensity_eq [IsManifold I 1 M] [FiniteDimensional ℝ E]
     [Fact (finrank ℝ E = n)] (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     {x : M} {z : E} (hz : z ∈ (extChartAt I x).target) :
@@ -199,9 +196,9 @@ theorem Manifold.chartDensity_volumeDensity_eq [IsManifold I 1 M] [FiniteDimensi
       (extChartAt_source I x ▸ (extChartAt I x).map_target hz)]
   rfl
 
-/-- **Continuity of the volume density in its chart**: `g` continuous at `x` as a section of the
-bilinear-form bundle makes its chart density continuous at the chart centre, within the model
-range. No nondegeneracy. -/
+/-- If `g` is continuous at `x` as a section of the bundle of bilinear forms, the chart density
+of its volume density is continuous at the chart centre, within the model range. No
+nondegeneracy is asked. -/
 theorem Manifold.continuousWithinAt_chartDensity_volumeDensity [IsManifold I 1 M]
     [FiniteDimensional ℝ E] [Fact (finrank ℝ E = n)]
     {g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -221,9 +218,8 @@ theorem Manifold.continuousWithinAt_chartDensity_volumeDensity [IsManifold I 1 M
     (Filter.eventually_of_mem (extChartAt_target_mem_nhdsWithin x) fun _ hz ↦
       Manifold.chartDensity_volumeDensity_eq I g hz) (mem_range_self _)
 
-/-- **Smoothness of the volume density in its chart**: `g` of class `C^k` at `x` and
-nondegenerate there make its chart density `C^k` at the chart centre, within the model range
-(`k = ω` included). -/
+/-- If `g` is of class `C^k` at `x` and nondegenerate there, the chart density of its volume
+density is `C^k` at the chart centre, within the model range (`k = ω` included). -/
 theorem Manifold.contDiffWithinAt_chartDensity_volumeDensity [IsManifold I 1 M]
     [FiniteDimensional ℝ E] [Fact (finrank ℝ E = n)] {k : ℕ∞ω}
     {g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}

@@ -17,52 +17,47 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.WrittenInExtChartAt
 
 /-!
-# Exterior derivative of manifold differential forms
+# Exterior derivative of differential forms on manifolds
 
-`DifferentialForm.extDeriv` acts on fibrewise form fields `Π x, TangentSpace I x [⋀^Fin k]→L[𝕜] F`
-(a `ContMDiffSection` coerces to one), with smoothness as hypotheses, as Mathlib's
-`mlieBracket`. At a point it is Mathlib's `extDerivWithin (range I)` of the preferred chart
-representative, read back to the fibre by `Trivialization.symm`: preferred coordinates of
-`extDeriv σ x` are `extDerivChart σ x (extChartAt I x x)`. At a foreign centre they transform by
-`tangentCoordChange`, and on an overlap they equal the destination chartwise `extDerivWithin`,
-by Mathlib's `extDerivWithin_pullback` along `extChartTransition`.
+The exterior derivative `DifferentialForm.extDeriv` of a form field is, at `x`, Mathlib's
+`extDerivWithin` along `range I` of its representative in the preferred chart at `x`, read back
+to the fibre (Bourbaki, *Variétés* 8.3.5). This file proves that it is linear and local, that it
+raises the degree and lowers the regularity by one, that `d ∘ d = 0`, and that on a model space it
+is Mathlib's `extDeriv`.
 
-This file owns:
+## Main definitions
 
-* `DifferentialForm.extDeriv` on form fields, with `extDeriv_add` and `extDeriv_finset_sum` (at
-  points of differentiability), the Leibniz rule for a function times a form
-  (`extDeriv_fun_smul_apply`, `dφ` read in the chart at the point), `extDeriv_smul`, `extDeriv_zero`
-  and
-  `extDeriv_congr_of_eventuallyEq` (`d`
-  at a point sees the field only near it; `extDeriv_apply_eq_zero_of_forall_mem` on open sets),
-  and `DifferentialForm.eq_zero_of_rank_lt` (a form field above the rank of the model is `0`);
-* the chart readouts `d` is computed from: `DifferentialForm.coord_self` (read at its own centre,
-  a form is itself), `DifferentialForm.chartRepr_apply_eq` (the chart representative through
-  `tangentCoordChange`; `DifferentialForm.chartRepr_congr_apply`: at a chart point it sees the
-  field only at the point the chart names) and
-  `DifferentialForm.extDeriv_eq_alternatizeUncurryFin` (the value of `d` as the alternatization
-  of the within derivative of the chart representative), and
-  `DifferentialForm.contDiffWithinAt_chartRepr_of_mem_source` (regularity in any chart);
-* regularity of `d` and `d ∘ d = 0` at a point, in the shape of Mathlib's
-  `extDeriv_extDeriv_apply`: `DifferentialForm.contMDiffAt_extDeriv` (`d σ` is `C^m` at `x` when
-  `σ` is `C^n` at `x` and `m + 1 ≤ n`) and `DifferentialForm.extDeriv_extDeriv_apply`
-  (`d (d σ) x = 0` when `σ` has class `minSmoothness 𝕜 2` at `x`), from Mathlib's
-  `extDerivWithin_extDerivWithin_apply` on `range I` (manifolds with corners included). Both ask
-  for regularity at the point only, since on a manifold of class `minSmoothness 𝕜 2` it spreads
-  to a neighbourhood (`DifferentialForm.chartRepr_extDeriv_eventuallyEq`);
-  `DifferentialForm.extDeriv_eq_zero_of_notMem_interior` gives vanishing at the frontier of
-  a closed supporting set;
+* `DifferentialForm.extDeriv`: the exterior derivative of a form field, with regularity as a
+  hypothesis of the statements.
 * `DifferentialForm.extDerivₗ`: `d` as a `𝕜`-linear map from `C^n` `k`-forms to `C^m`
-  `(k + 1)`-forms whenever `m + 1 ≤ n`, on a manifold of class `minSmoothness 𝕜 2`, Mathlib's
-  class for the Lie bracket. It is a class, not an index, so `extDerivₗ I hmn` is one term
-  whatever supplied the class. The `C¹` class is not a second hypothesis of `d`: it is what
-  `DifferentialForm` itself asks for, so it is already in scope wherever the argument can be
-  written;
-* the global corollaries `DifferentialForm.contMDiff_extDeriv` and
-  `DifferentialForm.extDerivₗ_comp_extDerivₗ` (`d ∘ d = 0` for `minSmoothness 𝕜 2 ≤ n`);
-* on a model space, `DifferentialForm.extDeriv_modelSpace`: `d` is Mathlib's `extDeriv`, and a
-  form is `C^n` within a set iff it is as a map into the model fibre
-  (`DifferentialForm.contMDiffWithinAt_section_modelSpace_iff`).
+  `(k + 1)`-forms, `m + 1 ≤ n`.
+
+## Main statements
+
+* `DifferentialForm.inCoordinates_extDeriv`, `DifferentialForm.inCoordinates_extDeriv_coordChange`,
+  `DifferentialForm.inCoordinates_extDeriv_of_mem_source`: `d` in the preferred chart and in any
+  other chart containing the point.
+* `DifferentialForm.extDeriv_add`, `DifferentialForm.extDeriv_fun_smul_apply`: additivity, and the
+  Leibniz rule for a function times a form.
+* `DifferentialForm.extDeriv_congr_of_eventuallyEq`: `d` at a point sees the field only near it.
+* `DifferentialForm.contMDiffAt_extDeriv`, `DifferentialForm.extDeriv_extDeriv_apply`: `d σ` is
+  `C^m` at `x` when `σ` is `C^n` at `x` and `m + 1 ≤ n`, and `d (d σ) x = 0`.
+* `DifferentialForm.extDerivₗ_comp_extDerivₗ`: `d ∘ d = 0` as linear maps.
+* `DifferentialForm.extDeriv_modelSpace`: on a model space `d` is Mathlib's `extDeriv`.
+
+## Implementation notes
+
+The operator acts on fibrewise fields `Π x, TangentSpace I x [⋀^Fin k]→L[𝕜] F`, to which a
+`ContMDiffSection` coerces, with regularity as a hypothesis, as for `VectorField.mlieBracket`.
+Derivatives are taken within `range I`, so manifolds with corners are included; chart changes are
+Mathlib's `extDerivWithin_pullback` along `extChartTransition`. The statements about `d ∘ d` and
+the regularity of `d` ask regularity of the form at the point only, on a manifold of class
+`minSmoothness 𝕜 2`, Mathlib's class for the Lie bracket, where it spreads to a neighbourhood
+(`DifferentialForm.chartRepr_extDeriv_eventuallyEq`).
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.3.5.
 -/
 
 @[expose] public section
@@ -87,9 +82,9 @@ local notation "AF'" => E [⋀^Fin (k + 1)]→L[𝕜] F
 local notation "AE'" =>
   fun (y : M) ↦ TangentSpace I y [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F y)
 
-/-- Fibrewise exterior derivative of a `k`-form field: `DifferentialForm.extDerivChart`, Mathlib's
+/-- The *exterior derivative* of a `k`-form field: `DifferentialForm.extDerivChart`, Mathlib's
 `extDerivWithin (range I)` of the preferred-chart representative, read back to the fibre by the
-preferred CAM trivialization. Only without boundary is this the unrestricted `extDeriv`. -/
+preferred trivialization of the alternating bundle. -/
 def DifferentialForm.extDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
@@ -112,8 +107,8 @@ theorem DifferentialForm.inCoordinates_extDeriv
   inCoordinates_trivializationAt_symm (F₁ := E) (F₂ := F)
     (E₁ := TangentSpace I) (E₂ := Trivial M F) x _
 
-/-- CAM coordinates of `TM` against the trivial value bundle, at two centres, are precomposition
-by the manifold tangent coordinate change. -/
+/-- The coordinates of the alternating bundle of `TM` with a trivial value bundle, at two
+centres, differ by precomposition with the tangent coordinate change. -/
 theorem inCoordinates_tangent_trivial_coordChange
     {ι : Type*} {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
     (ϕ : TangentSpace I x [⋀^ι]→L[𝕜] (Trivial M F x)) :
@@ -186,7 +181,7 @@ theorem DifferentialForm.coord_self
 
 /-- The preferred-chart representative of a form field, read at a point of the chart: the readout
 of the form at that point, at its own centre, precomposed with the tangent coordinate change.
-`coord_self` turns the readout into the form itself where the fibre spelling allows it. -/
+`DifferentialForm.coord_self` turns the readout into the form itself. -/
 theorem DifferentialForm.chartRepr_apply_eq
     (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x₀ : M) {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
@@ -314,8 +309,8 @@ theorem DifferentialForm.extDeriv_neg
 
 omit [IsManifold I 1 M] in
 variable {I} in
-/-- **A form field of degree above the rank of the model vanishes**: every tangent space has the
-rank of `E` (`ContinuousAlternatingMap.eq_zero_of_rank_lt`). -/
+/-- A form field of degree above the rank of the model vanishes: every tangent space has the rank
+of `E` (`ContinuousAlternatingMap.eq_zero_of_rank_lt`). -/
 theorem DifferentialForm.eq_zero_of_rank_lt {d : ℕ}
     (σ : Π x : M, TangentSpace I x [⋀^Fin d]→L[𝕜] Trivial M F x)
     (h : Module.rank 𝕜 E < d) : σ = 0 :=
@@ -329,7 +324,7 @@ theorem DifferentialForm.extDeriv_zero :
     simpa only [zero_smul, Pi.zero_apply] using
       DifferentialForm.extDeriv_smul I (F := F) (k := k) (0 : 𝕜) 0 x
 
-/-- **Fibrewise `d` of a finite sum** at a point where every summand is differentiable. -/
+/-- Fibrewise `d` of a finite sum, at a point where every summand is differentiable. -/
 theorem DifferentialForm.extDeriv_finset_sum {ι : Type*} (s : Finset ι)
     {σ : ι → Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x : M}
     (hσ : ∀ i ∈ s, MDifferentiableAt I (I.prod 𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F))
@@ -354,9 +349,9 @@ theorem DifferentialForm.extDeriv_finset_sum {ι : Type*} (s : Finset ι)
       exact ⟨mdifferentiableAt_add_section (hσ a (Finset.mem_insert_self a s)) h₁, rfl⟩
   exact key.2
 
-/-- **Leibniz rule for a function times a form**: `d (φ σ) = φ dσ + dφ ∧ σ` at a point where both
-are differentiable, `dφ ∧ σ` evaluated as `∑ (-1)^i dφ (vᵢ) σ (v without vᵢ)`, `dφ` read in the
-chart at the point (the within derivative is `mfderiv`, `MDifferentiableAt.mfderiv`). -/
+/-- **Leibniz rule** for a function times a form: `d (φ σ) = φ dσ + dφ ∧ σ` at a point where both
+are differentiable, `dφ ∧ σ` evaluated as `∑ (-1)^i dφ (vᵢ) σ (v without vᵢ)`, $d\varphi$ read in
+the chart at the point (`MDifferentiableAt.mfderiv`). -/
 theorem DifferentialForm.extDeriv_fun_smul_apply {φ : M → 𝕜}
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x : M}
     (hφ : MDifferentiableAt I 𝓘(𝕜) φ x)
@@ -403,9 +398,9 @@ theorem DifferentialForm.extDeriv_fun_smul_apply {φ : M → 𝕜}
           (congrArg (fun T : E [⋀^Fin k]→L[𝕜] F ↦ T (Fin.removeNth i v))
             (DifferentialForm.coord_self I σ x)))))
 
-/-- **Fibrewise `d` is local**: form fields agreeing near a point have the same exterior
-derivative there. `d` is read off `fderivWithin (range I)` of the preferred-chart representative,
-and that representative sees the field only through its values near the centre. -/
+/-- Form fields agreeing near a point have the same exterior derivative there: `d` is read off
+`fderivWithin (range I)` of the preferred-chart representative, which sees the field only near the
+centre. -/
 theorem DifferentialForm.extDeriv_congr_of_eventuallyEq
     {σ τ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ : M}
     (h : ∀ᶠ x in 𝓝 x₀, σ x = τ x) :
@@ -425,8 +420,7 @@ theorem DifferentialForm.extDeriv_congr_of_eventuallyEq
   rw [DifferentialForm.extDeriv_eq_alternatizeUncurryFin,
     DifferentialForm.extDeriv_eq_alternatizeUncurryFin, key.fderivWithin_eq hx]
 
-/-- **Fibrewise `d` vanishes where the field does on an open set**
-(`DifferentialForm.extDeriv_congr_of_eventuallyEq` against `0`). -/
+/-- Fibrewise `d` vanishes on an open set where the field does. -/
 theorem DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem {U : Set M} (hU : IsOpen U)
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} (hσ : ∀ y ∈ U, σ y = 0)
     {y : M} (hy : y ∈ U) : DifferentialForm.extDeriv I σ y = 0 :=
@@ -434,9 +428,9 @@ theorem DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem {U : Set M} (hU : 
     (Filter.mem_of_superset (hU.mem_nhds hy) hσ)).trans
     (congrFun (DifferentialForm.extDeriv_zero I) y)
 
-/-- Neighborhood identity: preferred coordinates of fibrewise `d` at a foreign centre equal
-the destination chartwise `extDerivWithin`. This is Mathlib `extDerivWithin_pullback` of the
-preferred representative along `extChartTransition`, after Hom/`inCoordinates`. -/
+/-- Near a chart centre, the coordinates of fibrewise `d` at a foreign centre are the chartwise
+`extDerivWithin` in the destination chart: Mathlib's `extDerivWithin_pullback` of the preferred
+representative along `extChartTransition`. -/
 theorem DifferentialForm.inCoordinates_extDeriv_of_mem_source
     [IsManifold I (minSmoothness 𝕜 2) M]
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ x : M}
@@ -486,7 +480,7 @@ theorem DifferentialForm.inCoordinates_extDeriv_of_mem_source
   rw [hdext, hpull, hf0, htcc]
 
 /-- A form field is `C^n` at `x` iff its preferred-chart representative is `C^n` within `range I`
-at the chart centre: same-centre `contMDiffAt_section`, then `contMDiffAt_iff_source`. -/
+at the chart centre (`Bundle.contMDiffAt_section`, `contMDiffAt_iff_source`). -/
 theorem DifferentialForm.contMDiffAt_iff_contDiffWithinAt_chartRepr
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x : M} :
     ContMDiffAt I (I.prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)) x ↔
@@ -527,8 +521,8 @@ theorem DifferentialForm.contDiffWithinAt_chartRepr_of_mem_source
     (contMDiffWithinAt_extChartAt_symm_range x₀ ((extChartAt I x₀).map_source hp)))
 
 /-- Chartwise `d` of a form field of class `C^n` at `x` is `C^m` within `range I` at the chart
-centre, whenever `m + 1 ≤ n`: Mathlib `ContDiffWithinAt.fderivWithin_right`, then
-`alternatizeUncurryFinCLM`. -/
+centre, whenever `m + 1 ≤ n` (`ContDiffWithinAt.fderivWithin_right`,
+`ContinuousAlternatingMap.alternatizeUncurryFinCLM`). -/
 theorem DifferentialForm.contDiffWithinAt_extDerivChart {m : ℕ∞ω}
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x : M}
     (hσ : ContMDiffAt I (I.prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)) x)
@@ -556,7 +550,8 @@ theorem DifferentialForm.inCoordinates_extDeriv_extChartAt_symm
 
 /-- Near its chart centre, the chart representative of `d σ` is chartwise `d σ`, for a form field
 of class `C^1` at the centre. The field is then `C^1` near the centre, where
-`inCoordinates_extDeriv_extChartAt_symm` applies: on a manifold of class `minSmoothness 𝕜 2` the
+`DifferentialForm.inCoordinates_extDeriv_extChartAt_symm` applies: on a manifold of class
+`minSmoothness 𝕜 2` the
 alternating bundle is `C^1`, so regularity at a point spreads to a neighbourhood. -/
 theorem DifferentialForm.chartRepr_extDeriv_eventuallyEq [IsManifold I (minSmoothness 𝕜 2) M]
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ : M}
@@ -571,8 +566,7 @@ theorem DifferentialForm.chartRepr_extDeriv_eventuallyEq [IsManifold I (minSmoot
     (hσz.mdifferentiableAt one_ne_zero)
 
 /-- Fibrewise `d` of a form field of class `C^n` at `x₀` is `C^m` at `x₀` whenever `m + 1 ≤ n`, on
-a manifold of class `minSmoothness 𝕜 2`: same-centre `contMDiffAt_section`, then chartwise
-`extDerivWithin`. -/
+a manifold of class `minSmoothness 𝕜 2`. -/
 theorem DifferentialForm.contMDiffAt_extDeriv [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n)
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ : M}
@@ -673,16 +667,18 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {ι : Type*}
   {k : ℕ} {n : ℕ∞ω}
 
-/-- On a model space, CAM coordinates of `TM` against the trivial value bundle are the identity. -/
+/-- On a model space, the coordinates of the alternating bundle of `TM` with a trivial value
+bundle are the identity. -/
 theorem inCoordinates_tangent_trivial_modelSpace (x₀ x : E)
     (ϕ : TangentSpace 𝓘(𝕜, E) x [⋀^ι]→L[𝕜] (Trivial E F x)) :
     inCoordinates (F₁ := E) (F₂ := F) (E₁ := TangentSpace 𝓘(𝕜, E)) (E₂ := Trivial E F)
       x₀ x x₀ x ϕ = ϕ := by
-  -- Unfolded `inCoordinates` is postcomposition by the trivial-bundle chart and precomposition
-  -- by the tangent-bundle chart; both are the identity on a model space. Mathlib's
+  -- Unfolded `ContinuousAlternatingMap.inCoordinates` is postcomposition by the trivial-bundle
+  -- chart and precomposition by the tangent-bundle chart; both are the identity on a model space.
   -- `TangentBundle.symmL_model_space` spells the second one `(1 : E →L[𝕜] E)`, which does not
-  -- rewrite under `compContinuousLinearMap`: that slot is indexed by the fibre, so the identity
-  -- has to be typed at `TangentSpace 𝓘(𝕜, E) x` (`TangentBundle.symmL_model_space_id`).
+  -- rewrite under `ContinuousAlternatingMap.compContinuousLinearMap`: that slot is indexed by the
+  -- fibre, so the identity has to be typed at `TangentSpace 𝓘(𝕜, E) x`
+  -- (`TangentBundle.symmL_model_space_id`).
   simp only [ContinuousAlternatingMap.inCoordinates, TangentBundle.symmL_model_space_id,
     Bundle.Trivial.fiberBundle_trivializationAt',
     Bundle.Trivial.continuousLinearMapAt_trivialization,
@@ -719,9 +715,8 @@ theorem DifferentialForm.extDeriv_modelSpace
   funext y
   exact DifferentialForm.coord_modelSpace σ x y
 
-/-- On a model space, a `C^n` form field is a `C^n` map into the model fibre. The readout is the
-preferred CAM trivialization; on a model space that is the identity, so this is `hσ`
-transported by `contMDiffAt_section`. -/
+/-- On a model space, a `C^n` form field is a `C^n` map into the model fibre: the preferred
+trivialization of the alternating bundle is the identity there (`Bundle.contMDiffAt_section`). -/
 theorem DifferentialForm.contDiff_coord_modelSpace
     {σ : Π x : E, TangentSpace 𝓘(𝕜, E) x [⋀^Fin k]→L[𝕜] Trivial E F x}
     (hσ : ContMDiff 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)))
@@ -737,8 +732,8 @@ theorem DifferentialForm.contDiff_coord_modelSpace
   rw [hread]
   exact (contMDiffAt_section (E := AE) (F := AF) (s := σ) x).mp (hσ x)
 
-/-- **A form on a model space is a map into the model fibre**, within any set: the section is
-`C^n` within `P` at `x` iff the map is. -/
+/-- On a model space a form field is `C^n` within a set `P` at `x` iff it is so as a map into the
+model fibre. -/
 theorem DifferentialForm.contMDiffWithinAt_section_modelSpace_iff
     {σ : Π x : E, TangentSpace 𝓘(𝕜, E) x [⋀^Fin k]→L[𝕜] Trivial E F x} {P : Set E} {x : E} :
     ContMDiffWithinAt 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F)) n

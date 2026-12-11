@@ -14,51 +14,39 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 /-!
 # The fundamental lemma of the calculus of variations, integral form
 
-A density whose integral against every compactly supported `C^r` test function vanishes has a
-chart-null support (du Bois-Reymond; Bourbaki, *Variétés* 10.1: chart-null is *localement
-négligeable*). The route is one chart per point and no measure on `M`: a test function `ψ` of
-the model, supported in the interior of the chart target, read through the chart and extended
-by zero (`contMDiff_indicator_comp_extChartAt`), integrates against `ρ` as `ψ` against the chart
-density (locality, `Manifold.densityIntegral_eq_setIntegral`); Mathlib's
-`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` kills the chart density a.e. on that
-interior, and the rest of the target lies in the frontier of the convex model range, Haar-null
-(`Convex.addHaar_frontier`). Corners included. This file owns:
+On a Hausdorff manifold, a density with values in a Banach space whose integral against every
+compactly supported `C^r` test function vanishes has a chart-null support, that is Haar-null in
+every chart (du Bois-Reymond; Bourbaki's *localement négligeable*, *Variétés* 10.1.3). At a point
+where its chart density is continuous it vanishes; a continuous `f` with `∫ h f dμ_g = 0` for
+every test function `h` vanishes where `g` is nondegenerate, in any signature.
 
-* `Manifold.chartDensity_smul`: the chart density of `h • ρ`.
-* `Manifold.densityIntegral_indicator_comp_extChartAt_smul`: a test function read in one chart
-  integrates against `ρ` as against the chart density.
-* `Manifold.locallyIntegrableOn_chartDensity_interior`: integrable test pairings make every chart
-  density locally integrable on the interior of the chart target.
-* `Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero` (the integral form),
-  `Manifold.eq_zero_of_densityIntegral_smul_eq_zero` (at a point of chart continuity),
-  `Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero` (chart-continuous densities, no
-  integrability), `Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero` (the shape
-  `∫ h f dμ = 0`) and `Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`
-  (`μ` the volume density of a field of bilinear forms, any signature).
+## Main statements
 
-**Hypotheses.**
-* `CompleteSpace W`: FORCED (`Manifold.densityIntegral_of_not_completeSpace`: every integral is
-  `0`, while a bump density in an incomplete normed space is integrable and nonzero).
-* Integrability of the test pairings `hi`: FORCED (a Bernstein set `B ⊆ ℝ`, `ρ = 1_B dx`: every
-  `h • ρ` with `h ≠ 0` is non-measurable, so every integral is the junk `0`; `B` is not null).
-* `r ≤ ∞`: FORCED (`r = ω`: the only compactly supported analytic function on `ℝ` is `0`, and
-  `ρ = dx` passes).
-* The `|det|` law: FORCED (`ρ x b = 0` on chart frames and `1` on the others: every chart integral
-  is `0`, the support is everything).
-* `T2Space M` in the integral and the pointwise forms: FORCED; the design file stated both
-  without it, and both are false there. Falsifier: glue to `ℝ` copies `ℝ_k`, `k ≥ 1`, of the line
-  along `ℝ \ C_k`, `C_k` closed nowhere dense with `⋃ C_k` of full measure (fat Cantor sets);
-  `ρ = |dx|` on `ℝ`, `-|dx|` at the twin in `ℝ_k` of each point of `C_k \ ⋃_{j<k} C_j`, `0` at the
-  other twins. A test function agrees with its twin on the dense `ℝ \ C_k`, hence everywhere, so
-  `∫ h ρ = ∫ h - ∫_{⋃ C_k} h = 0`, every `h • ρ` integrable; yet the support is not chart-null
-  and the chart density at `0 ∈ ℝ` is the constant `1`. The line with two origins does not
-  falsify it (its non-separated locus is chart-null); the exact boundary is not pursued.
-* Continuity at the point (pointwise form): FORCED (the compiled point mass
-  `Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero`).
-* `T2Space M` in the continuous forms: ROUTE (the integrability criterion
-  `Manifold.densityIntegrable_of_continuousWithinAt` and the integral form); the falsifier above
-  is not chart-continuous at the twins.
-* `IsManifold I r M`: ROUTE/definition (the test class; `IsManifold I 1 M` for `chartDensity`).
+* `Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero`: the integral form.
+* `Manifold.eq_zero_of_densityIntegral_smul_eq_zero`: the pointwise form, at a point of chart
+  continuity.
+* `Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero`: densities with continuous chart
+  densities, with no integrability hypothesis.
+* `Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero`,
+  `Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`: `∫ h f dμ = 0` for every test
+  function `h`, against a density `μ` or the volume density of a field of bilinear forms.
+
+## Implementation notes
+
+The proof uses one chart per point and no measure on `M`. A test function of the model,
+supported in the interior of the chart target and extended by zero
+(`contMDiff_indicator_comp_extChartAt`), integrates against `ρ` as against the chart density
+(`Manifold.densityIntegral_indicator_comp_extChartAt_smul`), so Mathlib's
+`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` applies on that interior; the rest of the
+target lies in the frontier of the convex model range, which is Haar-null
+(`Convex.addHaar_frontier`). So manifolds with corners are included, with test functions of every
+class `r ≤ ∞` that the manifold carries. The pointwise forms ask continuity at the point: the point
+mass `Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero` on `ℝ` is nonzero at `0` and
+integrates to `0` against every function.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.1.3.
 -/
 
 @[expose] public section
@@ -86,9 +74,9 @@ theorem Manifold.chartDensity_smul (h : M → ℝ) (ρ : Π x : M, (Fin n → Ta
       h ((extChartAt I x₀).symm y) • Manifold.chartDensity I ρ x₀ y :=
   rfl
 
-/-- **A test function read in one chart**: for `ψ` supported in the chart target at `x₀`, the
-density `ψ ∘ φ • ρ` (extended by zero off the chart) integrates as `ψ` against the chart
-density. No integrability is assumed: off it both sides vanish. -/
+/-- For `ψ` supported in the chart target at `x₀`, the density `ψ ∘ φ • ρ`, extended by zero off
+the chart, integrates as `ψ` against the chart density. No integrability is assumed: off it both
+sides vanish. -/
 theorem Manifold.densityIntegral_indicator_comp_extChartAt_smul
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x₀ : M} {ψ : E → ℝ}
@@ -110,9 +98,9 @@ theorem Manifold.densityIntegral_indicator_comp_extChartAt_smul
       comp_apply, (extChartAt I x₀).right_inv hy]
   · rw [notMem_support.1 fun h ↦ hy (hψ h), zero_smul]
 
-/-- **Integrable test pairings make chart densities locally integrable**: on a Hausdorff manifold
-of class `C^r`, `r ≤ ∞`, if `h • ρ` is integrable for every compactly supported `C^r` function
-`h`, the chart density at every `x₀` is locally integrable on the interior of the chart target. -/
+/-- On a Hausdorff manifold of class `C^r`, `r ≤ ∞`, if `h • ρ` is integrable for every compactly
+supported `C^r` function `h`, the chart density at every `x₀` is locally integrable on the
+interior of the chart target. -/
 theorem Manifold.locallyIntegrableOn_chartDensity_interior [T2Space M] {r : ℕ∞ω} (hr : r ≤ ∞)
     [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -139,10 +127,10 @@ theorem Manifold.locallyIntegrableOn_chartDensity_interior [T2Space M] {r : ℕ�
 
 variable [CompleteSpace W]
 
-/-- **The fundamental lemma of the calculus of variations, integral form** (du Bois-Reymond), on
-a Hausdorff manifold with corners: a locally integrable density with the `|det|` law (`h • ρ`
-integrable for every `C^r` test function `h`) whose integral against every test function
-vanishes has a chart-null support. Test functions of any class `r ≤ ∞` the manifold carries. -/
+/-- The **fundamental lemma of the calculus of variations**, integral form (du Bois-Reymond), on
+a Hausdorff manifold with corners: a density with the `|det|` law, with `h • ρ` integrable for
+every `C^r` test function `h`, whose integral against every test function vanishes has a
+chart-null support. Test functions are of any class `r ≤ ∞` that the manifold carries. -/
 theorem Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω}
     (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -176,7 +164,7 @@ theorem Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero [T2Space 
       exact ⟨((extChartAt_target I x₀).subset hyT.1).1, by_contra fun h ↦
         hfr ⟨subset_closure (extChartAt_target_subset_range x₀ hyT.1), h⟩⟩))
 
-/-- **The fundamental lemma at a point of continuity**: under the hypotheses of the integral form,
+/-- The fundamental lemma at a point of continuity: under the hypotheses of the integral form,
 `ρ` vanishes wherever its chart density is continuous at the centre. -/
 theorem Manifold.eq_zero_of_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω} (hr : r ≤ ∞)
     [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
@@ -190,9 +178,9 @@ theorem Manifold.eq_zero_of_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞
   Manifold.eq_zero_of_continuousWithinAt_chartDensity I hρ
     (Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero I hr hρ hi h0 x) hc
 
-/-- **The fundamental lemma for a chart-continuous density**: no integrability hypothesis, the
-test pairings being compactly supported and continuous (`densityIntegrable_of_continuousWithinAt`).
--/
+/-- The fundamental lemma for a density whose chart densities are continuous: no integrability
+hypothesis, the test pairings being compactly supported and continuous
+(`Manifold.densityIntegrable_of_continuousWithinAt`). -/
 theorem Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω}
     (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -210,9 +198,9 @@ theorem Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero [T2Space M] {r :
       (mem_extChartAt_target y)).mono_of_mem_nhdsWithin
         (extChartAt_target_mem_nhdsWithin y))).smul (hc y)
 
-/-- **The fundamental lemma against a density** (the shape `∫ h f dμ = 0`): for `μ` real with the
-`|det|` law and chart-continuous, and `f` continuous, `∫ h f dμ = 0` for every test function `h`
-forces `f x = 0` wherever `μ x ≠ 0`. -/
+/-- The fundamental lemma against a density: for a real density `μ` with the `|det|` law and
+continuous chart densities, and `f` continuous, `∫ h f dμ = 0` for every test function `h` forces
+`f x = 0` wherever `μ x ≠ 0`. -/
 theorem Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero [T2Space M] {r : ℕ∞ω}
     (hr : r ≤ ∞) [IsManifold I r M] {μ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -230,9 +218,9 @@ theorem Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero [T2Space M]
           (extChartAt_target_mem_nhdsWithin y))))
     fun h hh hhc ↦ by simpa only [mul_smul] using h0 h hh hhc) x) b)).resolve_left hb
 
-/-- **The fundamental lemma against the volume density of `g`** (any signature): `g`
-continuous, `f` continuous, `∫ h f dμ_g = 0` for every test function `h`; then `f` vanishes
-wherever `g` is nondegenerate. -/
+/-- The fundamental lemma against the volume density of a continuous field `g` of bilinear forms
+of any signature: if `f` is continuous and `∫ h f dμ_g = 0` for every test function `h`, then `f`
+vanishes wherever `g` is nondegenerate. -/
 theorem Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero [T2Space M]
     {r : ℕ∞ω} (hr : r ≤ ∞) [IsManifold I r M]
     {g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}

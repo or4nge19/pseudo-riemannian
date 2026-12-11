@@ -17,50 +17,47 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDif
 /-!
 # Lie derivative of differential forms
 
-`DifferentialForm.lieDeriv` is **defined** by Cartan's formula `θ_ξ = d ∘ i(ξ) + i(ξ) ∘ d`
-(Bourbaki, *Variétés* 8.4.7 (3)), by a `match` on the degree: in degree `0` the first summand has
-no source, so only `i(ξ) ∘ d` survives. Nothing is postulated: the chart formula 8.4.2 (1) is a
-theorem about this operator, not part of its definition.
+The Lie derivative $\theta_\xi$ of differential forms along a vector field `ξ` is defined by
+Cartan's formula `θ_ξ = d ∘ i(ξ) + i(ξ) ∘ d` (Bourbaki, *Variétés* 8.4.7 (3)); in degree `0` the
+first summand has no source and `θ_ξ = i(ξ) ∘ d`. This file proves its chart formula and the
+identities of the Cartan calculus: $\theta_\xi$ commutes with `d`, `[θ_ξ, i(η)] = i([ξ, η])` and
+`θ_{[ξ, η]} = [θ_ξ, θ_η]`.
 
-Since `d` costs one order of regularity, `θ_ξ` maps `C^n` forms to `C^m` forms whenever
-`m + 1 ≤ n`, on a manifold of class `minSmoothness 𝕜 2`. The vector field is `C^n` and is lowered
-to `C^m` where it meets a `C^m` form.
+## Main definitions
 
-This file owns:
+* `DifferentialForm.lieDeriv`: $\theta_\xi$, from `C^n` forms to `C^m` forms, `m + 1 ≤ n`, on a
+  manifold of class `minSmoothness 𝕜 2`.
 
-* `DifferentialForm.lieDeriv`, with its two equation lemmas, its linearity in the field
-  (`lieDeriv_add_left`, `lieDeriv_smul_left`; AutoFormalizer has the model-space
-  `lieDeriv_add_left`, `Noether/Mathlib/Analysis/Calculus/DifferentialForm/Cartan.lean:111`), its
-  top-degree form `θ_X = d ∘ i(X)` at rank `≤ d + 1`
-  (`lieDeriv_eq_extDerivₗ_interiorProduct_of_rank_le`), and its locality on open sets
-  (`lieDeriv_apply_eq_zero_of_forall_mem`, `foldr_lieDeriv_apply_eq_zero_of_forall_mem`);
-* `DifferentialForm.inCoordinates_lieDeriv`: the chart formula, Bourbaki 8.4.2 (1), through the
-  chartwise Cartan combination `DifferentialForm.inCoordinates_lieDeriv_succ`. Only first
-  derivatives of the form and of the field enter, by
-  `extDerivWithin_curryLeft_add_curryLeft_extDerivWithin`; in degree `0` the slot-sum term is an
-  empty sum;
-* `DifferentialForm.curryLeft_extDeriv_eq_fderivWithin`: the chart reading of Cartan's formula
-  along a constant direction `e` that `σ` kills near the centre, `i(e) dσ = ∂_e σ`;
-* `DifferentialForm.extDeriv_curryLeft_apply_eq_zero`: `d (i(X) σ)` vanishes where `σ` and `X`
-  both do, the same chartwise combination at a common zero;
-* `DifferentialForm.lieDeriv_extDerivₗ`: `[θ_ξ, d] = 0`, Bourbaki 8.4.7 (4);
-* `DifferentialForm.lieDeriv_mlieBracket`: `θ_{[ξ, η]} = θ_ξ ∘ θ_η - θ_η ∘ θ_ξ`, Bourbaki
-  8.4.7 (5), at **every** degree. It is (4) and 8.5.7 (10) together: `i([ξ, η])` is the commutator
-  of `θ_ξ` with `i(η)`, and `d` passes through `θ_ξ`, so Cartan's formula for `θ_{[ξ, η]}`
-  reassembles into the commutator. No chart and no induction on the degree: the two equation
-  lemmas above are all that the two cases need;
-* `DifferentialForm.lieDeriv_interiorProduct_apply` and `lieDeriv_interiorProduct`:
-  `[θ_ξ, i(η)] = i([ξ, η])`, Bourbaki 8.5.7 (10), for Mathlib's `mlieBracket`. Read in the chart
-  at `x`, the bracket is the model-space `lieBracketWithin` of the chart representatives
-  (`VectorField.mpullbackWithin_extChartAt_symm_mlieBracket`), and the identity is then the fibre
-  fact `curryLeft_lieBracketWithin`. At section level the bracket is
-  `ContMDiffSection.mlieBracket`, which is `C^m` under the hypotheses of `θ_ξ` itself and needs no
-  complete model space.
+## Main statements
 
-8.4.8 (8), the Leibniz rule across the pairing wedge, is `DifferentialForm.lieDeriv_wedge_succ` and
-its three degenerate degrees, in `LieDerivWedge`, proved from Cartan's formula with no chart; a
-one-form factor is its case `b = 0` (`DifferentialForm.lieDeriv_wedge_oneForm`). Nothing is owed
-on this definition.
+* `DifferentialForm.lieDeriv_add_left`, `DifferentialForm.lieDeriv_smul_left`: linearity in the
+  field.
+* `DifferentialForm.lieDeriv_apply_eq_zero_of_forall_mem`: $\theta_\xi$ is local on open sets.
+* `DifferentialForm.inCoordinates_lieDeriv`: the chart formula (Bourbaki 8.4.2 (1)); only first
+  derivatives of the form and of the field enter.
+* `DifferentialForm.lieDeriv_extDerivₗ`: `θ_ξ ∘ d = d ∘ θ_ξ` (Bourbaki 8.4.7 (4)).
+* `DifferentialForm.lieDeriv_interiorProduct`: `θ_ξ ∘ i(η) - i(η) ∘ θ_ξ = i([ξ, η])`
+  (Bourbaki 8.5.7 (10)), for Mathlib's `VectorField.mlieBracket`.
+* `DifferentialForm.lieDeriv_mlieBracket`: `θ_{[ξ, η]} = θ_ξ ∘ θ_η - θ_η ∘ θ_ξ` in every degree
+  (Bourbaki 8.5.3 (5)).
+
+## Implementation notes
+
+Cartan's formula is the definition, by pattern matching on the degree, and the chart formula is a
+theorem; the flow characterization of $\theta_\xi$ is not proved here.
+`θ_{[ξ, η]} = [θ_ξ, θ_η]` follows from `[θ_ξ, i(η)] = i([ξ, η])` and `[θ_ξ, d] = 0` with no chart
+and no induction on the degree. At section level the bracket is `ContMDiffSection.mlieBracket`,
+which is `C^m` under the hypotheses of $\theta_\xi$ and needs no complete model space.
+
+## TODO
+
+* The Leibniz rule `θ_ξ (ω₁ ∧ ω₂) = θ_ξ ω₁ ∧ ω₂ + ω₁ ∧ θ_ξ ω₂` (Bourbaki 8.4.8 (8)), once
+  manifold forms have a wedge product.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.4.2, 8.4.7,
+  8.4.8, 8.5.3 and 8.5.7.
 -/
 
 @[expose] public section
@@ -82,7 +79,7 @@ local notation "AF" => E [⋀^Fin k]→L[𝕜] F
 local notation "AE" =>
   fun (y : M) ↦ TangentSpace I y [⋀^Fin k]→L[𝕜] (Trivial M F y)
 
-/-- The Lie derivative of differential forms, **defined** by Cartan's formula
+/-- The *Lie derivative* of differential forms, defined by Cartan's formula
 `θ_ξ = d ∘ i(ξ) + i(ξ) ∘ d` (Bourbaki, *Variétés* 8.4.7 (3)). In degree `0` the first summand has
 no source and only `i(ξ) ∘ d` remains. -/
 def DifferentialForm.lieDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -116,7 +113,7 @@ def DifferentialForm.lieDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
           ∘ₗ DifferentialForm.extDerivₗ I hmn :=
   rfl
 
-/-- **`θ_X` is additive in the field `X`**: `i(X)` is (`DifferentialForm.interiorProduct`). -/
+/-- The Lie derivative $\theta_X$ is additive in the field `X`. -/
 theorem DifferentialForm.lieDeriv_add_left [IsManifold I (minSmoothness 𝕜 2) M] {m : ℕ∞ω}
     (hmn : m + 1 ≤ n) (X Y : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) (k : ℕ) :
     DifferentialForm.lieDeriv I (F := F) hmn (X + Y) k =
@@ -125,7 +122,7 @@ theorem DifferentialForm.lieDeriv_add_left [IsManifold I (minSmoothness 𝕜 2) 
     ← ContMDiffSection.ofLeₗ_apply (𝕜 := 𝕜), map_add, LinearMap.add_comp, LinearMap.comp_add]
   abel
 
-/-- **`θ_X` is homogeneous in the field `X`**. -/
+/-- The Lie derivative $\theta_X$ is homogeneous in the field `X`. -/
 theorem DifferentialForm.lieDeriv_smul_left [IsManifold I (minSmoothness 𝕜 2) M] {m : ℕ∞ω}
     (hmn : m + 1 ≤ n) (c : 𝕜) (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) (k : ℕ) :
     DifferentialForm.lieDeriv I (F := F) hmn (c • X) k =
@@ -135,7 +132,7 @@ theorem DifferentialForm.lieDeriv_smul_left [IsManifold I (minSmoothness 𝕜 2)
     smul_add]
 
 variable {I} in
-/-- **In top degree `θ_X = d ∘ i(X)`**: at rank `≤ d + 1` the `(d + 2)`-form `d α` vanishes
+/-- In top degree `θ_X = d ∘ i(X)`: at rank `≤ d + 1` the `(d + 2)`-form `d α` vanishes
 (`DifferentialForm.eq_zero_of_rank_lt`), at every regularity. -/
 theorem DifferentialForm.lieDeriv_eq_extDerivₗ_interiorProduct_of_rank_le
     [IsManifold I (minSmoothness 𝕜 2) M] {d : ℕ} {m : ℕ∞ω} (hmn : m + 1 ≤ n)
@@ -148,8 +145,8 @@ theorem DifferentialForm.lieDeriv_eq_extDerivₗ_interiorProduct_of_rank_le
       (DifferentialForm.eq_zero_of_rank_lt _ (hE.trans_lt (Nat.cast_lt.mpr d.succ.lt_succ_self)))
         x : DifferentialForm.extDerivₗ I hmn α = 0), _root_.map_zero, add_zero]
 
-/-- **`θ_X` is local on open sets** (Bourbaki, *Variétés* 8.4.7 (3) read pointwise): a form
-vanishing on an open `U` has `θ_X` vanishing on `U`. -/
+/-- The Lie derivative is local on open sets: a form vanishing on an open `U` has $\theta_X$
+vanishing on `U`. -/
 theorem DifferentialForm.lieDeriv_apply_eq_zero_of_forall_mem
     [IsManifold I (minSmoothness 𝕜 2) M] {m : ℕ∞ω} (hmn : m + 1 ≤ n)
     (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) {U : Set M} (hU : IsOpen U)
@@ -167,8 +164,8 @@ theorem DifferentialForm.lieDeriv_apply_eq_zero_of_forall_mem
       DifferentialForm.interiorProduct_apply_eq_zero I _
         (DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem I hU hσ hy), add_zero]
 
-/-- **A chain of Lie derivatives is local on open sets**, at a regularity `n` with `n + 1 ≤ n`
-(`∞` or `ω`), where `θ_X` maps `C^n` forms to `C^n` forms. -/
+/-- A chain of Lie derivatives is local on open sets, at a regularity `n` with `n + 1 ≤ n`
+(`∞` or `ω`), where $\theta_X$ maps `C^n` forms to `C^n` forms. -/
 theorem DifferentialForm.foldr_lieDeriv_apply_eq_zero_of_forall_mem
     [IsManifold I (minSmoothness 𝕜 2) M] (hn : n + 1 ≤ n)
     (Xs : List Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) {U : Set M} (hU : IsOpen U)
@@ -199,10 +196,9 @@ theorem DifferentialForm.chartRepr_curryLeft_eventuallyEq (X : Π y : M, Tangent
   rw [hV]
   exact inCoordinates_tangent_trivial_curryLeft I hyT (σ _) (X _)
 
-/-- **Cartan's formula in a chart, along a direction the form is blind to**: if near the chart
-centre the chart representative of `σ` kills the constant direction `e`, then `i(e) dσ` at `x` is
-the derivative of the representative along `e`. The other slots of `d` differentiate `i(e) σ`,
-which vanishes. No smoothness beyond differentiability at the centre. -/
+/-- If near the chart centre the chart representative of `σ` kills the constant direction `e`,
+then `i(e) dσ` at `x` is the derivative of the representative along `e`: the other slots of `d`
+differentiate `i(e) σ`, which vanishes. Only differentiability at the centre is asked. -/
 theorem DifferentialForm.curryLeft_extDeriv_eq_fderivWithin
     (σ : Π x : M, TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] Trivial M F x) (x : M) (e : E)
     (hσ : DifferentiableWithinAt 𝕜 (DifferentialForm.chartRepr I σ x) (range I)
@@ -221,10 +217,9 @@ theorem DifferentialForm.curryLeft_extDeriv_eq_fderivWithin
     ((hasFDerivWithinAt_const (0 : E [⋀^Fin k]→L[𝕜] F) _ _).congr_of_eventuallyEq he
       (he.self_of_nhdsWithin hz₀)))).trans (map_zero (alternatizeUncurryFinCLM 𝕜 E F)))
 
-/-- **The product rule at a common zero**: `d (i(X) σ)` vanishes at a point where the form and the
-field both vanish, the form differentiable there and the chart representative of the field
-differentiable within the model range: `extDerivWithin_curryLeft_eq_zero` in the chart at that
-point (`DifferentialForm.chartRepr_curryLeft_eventuallyEq`). -/
+/-- `d (i(X) σ)` vanishes at a point where the form and the field both vanish, the form
+differentiable there and the chart representative of the field differentiable within the model
+range (`extDerivWithin_curryLeft_eq_zero` in the chart at that point). -/
 theorem DifferentialForm.extDeriv_curryLeft_apply_eq_zero
     {σ : Π y : M, TangentSpace I y [⋀^Fin (k + 1)]→L[𝕜] Trivial M F y}
     {X : Π y : M, TangentSpace I y} {x : M}
@@ -283,11 +278,12 @@ theorem DifferentialForm.inCoordinates_lieDeriv_succ [IsManifold I (minSmoothnes
   exact (DifferentialForm.chartRepr_curryLeft_eventuallyEq I (X ·) (σ ·) x).extDerivWithin_eq_of_mem
     (extChartAt_target_subset_range x (mem_extChartAt_target x))
 
-/-- Chart formula for the Lie derivative (Bourbaki, *Variétés* 8.4.2 (1) for the functor `α_p` of
-8.4.7): in preferred coordinates at `x`, Cartan's combination is the derivative of the form along
-the chart representative of `ξ`, plus the slot-sum derivation along the differential of that
-representative. Bourbaki's (1) subtracts `τ'_E(d_x ξ̃)`; for `α_p` that tangent map is minus the
-slot sum, since `α_p` transports along the inverse, so the sign here is `+`. -/
+/-- Chart formula for the Lie derivative (Bourbaki, *Variétés* 8.4.2 (1) for the functor
+$\alpha_p$ of 8.4.7): in preferred coordinates at `x`, Cartan's combination is the derivative of
+the form along the chart representative of `ξ`, plus the slot-sum derivation along the
+differential of that representative. Bourbaki's (1) subtracts `τ'_E(d_x ξ̃)`; for $\alpha_p$ that
+tangent map is minus the slot sum, since $\alpha_p$ transports along the inverse, so the sign here
+is `+`. -/
 theorem DifferentialForm.inCoordinates_lieDeriv [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n)
     (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) (σ : DifferentialForm (M := M) I F k n)
@@ -330,7 +326,7 @@ theorem DifferentialForm.inCoordinates_lieDeriv [IsManifold I (minSmoothness �
       extDerivWithin_curryLeft_add_curryLeft_extDerivWithin huniq hη hVd, hc]
 
 /-- The Lie derivative commutes with `d` (Bourbaki, *Variétés* 8.4.7 (4)): both composites are
-`d ∘ i(ξ) ∘ d`, since Cartan's formula defines `θ_ξ` and `d ∘ d = 0` kills the other terms.
+`d ∘ i(ξ) ∘ d`, since Cartan's formula defines $\theta_\xi$ and `d ∘ d = 0` kills the other terms.
 Two orders of regularity are spent, one by each `d`. -/
 theorem DifferentialForm.lieDeriv_extDerivₗ [IsManifold I (minSmoothness 𝕜 2) M]
     {m l : ℕ∞ω} (hmn : m + 1 ≤ n) (hlm : l + 1 ≤ m)
@@ -355,8 +351,8 @@ theorem DifferentialForm.lieDeriv_extDerivₗ [IsManifold I (minSmoothness 𝕜 
     simp only [LinearMap.add_apply, LinearMap.comp_apply, hdd, _root_.map_zero, add_zero,
       map_add, hdd2, zero_add]
 
-/-- Bourbaki, *Variétés* 8.5.7 (10) at a point: the commutator of `θ_ξ` with slot-`0` insertion
-of `η` inserts the Lie bracket. -/
+/-- Bourbaki, *Variétés* 8.5.7 (10) at a point: the commutator of $\theta_\xi$ with insertion of
+`η` into the first slot is insertion of the Lie bracket. -/
 theorem DifferentialForm.lieDeriv_interiorProduct_apply [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n)
     (X Y : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯)
@@ -423,7 +419,7 @@ theorem DifferentialForm.lieDeriv_interiorProduct_apply [IsManifold I (minSmooth
     _ = _ := by rw [key]; exact ContinuousAlternatingMap.trivializationAt_symm_inCoordinates x _
 
 /-- Bourbaki, *Variétés* 8.5.7 (10): `θ_ξ ∘ i(η) - i(η) ∘ θ_ξ = i([ξ, η])`. The bracket is the
-`C^m` section `ContMDiffSection.mlieBracket`, which exists at exactly the hypotheses of `θ_ξ`
+`C^m` section `ContMDiffSection.mlieBracket`, which exists at exactly the hypotheses of $\theta_\xi$
 itself: a `C^n` pair of fields with `m + 1 ≤ n` on a manifold of class `minSmoothness 𝕜 2`. -/
 theorem DifferentialForm.lieDeriv_interiorProduct [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n)
@@ -440,9 +436,9 @@ theorem DifferentialForm.lieDeriv_interiorProduct [IsManifold I (minSmoothness �
       DifferentialForm.interiorProduct_apply, ContMDiffSection.ofLe_apply,
       ContMDiffSection.mlieBracket_apply]
 
-/-- Bourbaki, *Variétés* 8.4.7 (5): `θ_{[ξ, η]} = θ_ξ ∘ θ_η - θ_η ∘ θ_ξ`, at every degree. The
-regularity `n + 1 ≤ n` is the one at which `θ_ξ` and the bracket of fields both close, so the two
-sides live on the same type; `minSmoothness 𝕜 2 ≤ n` is what `[θ_ξ, d] = 0` costs. -/
+/-- Bourbaki, *Variétés* 8.5.3 (5): `θ_{[ξ, η]} = θ_ξ ∘ θ_η - θ_η ∘ θ_ξ`, at every degree. The
+regularity `n + 1 ≤ n` is the one at which $\theta_\xi$ and the bracket of fields both close, so
+the two sides live on the same type; `minSmoothness 𝕜 2 ≤ n` is what `[θ_ξ, d] = 0` costs. -/
 theorem DifferentialForm.lieDeriv_mlieBracket [IsManifold I (minSmoothness 𝕜 2) M]
     (hnn : n + 1 ≤ n) (hn : minSmoothness 𝕜 2 ≤ n)
     (X Y : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯)

@@ -18,113 +18,46 @@ public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Density
 
 /-!
-# Locally polyhedral sets and their regular boundary (Bourbaki, *Variétés* 11.3.1–11.3.4)
+# Locally polyhedral sets and their regular boundary
 
-Polyhedrality is read through local straightenings: maps `φ : M → E`, `C^n` and injective on a
-neighbourhood of the point, with invertible derivative there (curved model ranges and corners
-included), carrying the germ of `A` at the point onto a germ in `E`: `map φ (𝓝[A] x) = 𝓝[P] (φ x)`.
-The germ is read in `E`, not in the chart image of `M`, so at a point of `∂M` the model range
-contributes its own faces; it is read at the point, so no far piece of a neighbourhood enters. At
-an interior point of `M` it is the preimage reading `A =ᶠ[𝓝 x] φ ⁻¹' P`
-(`Manifold.map_nhdsWithin_eq_iff_eventuallyEq_preimage`). At a point of `∂M` the preimage reading
-is rejected: it makes the corner of a quadrant a regular point of `univ` (the chart reads `univ` as
-the preimage of a half-plane through the corner), while Bourbaki 11.3.3 puts the regular boundary
-of a closed chamber on its open faces only. For `1 ≤ n` the object is Bourbaki's pièce boundary;
-at `n = 0` the straightening is continuous near the point and differentiable only at it, so `∂₀`
-is a pointwise reading, neither the `C⁰` nor the `C¹` pièce boundary: `0` is in
-`∂₀ {v ≤ u² sin (1 / u)}` but not in `∂₁`, and `0` is not in `∂₀ {v ≤ √|u|}`, a topological
-half-plane whose inward cone is all of `E`. This file owns:
+A set `A` in a real manifold `M` with corners is *locally polyhedral* at `x` when a local
+straightening, a map `φ : M → E` of class `C^n`, injective near `x` with invertible derivative at
+`x`, carries the germ of `A` at `x` onto the germ at `φ x` of a finite union of finite
+intersections of closed half-spaces; `x` is a *regular boundary point* of `A` when it carries it
+onto the germ of a closed half-space whose bounding hyperplane passes through `φ x`. The frontier
+of a locally polyhedral set is chart-null, so densities integrate alike over `A` and its interior.
 
-* `Manifold.IsLocallyPolyhedralAt I n A x`: a straightening of class `n` carries the germ of `A`
-  onto the germ of a finite union of finite intersections of closed half-spaces; monotone in `n`
-  (`IsLocallyPolyhedralAt.mono`), given by any chart of the maximal atlas
-  (`IsLocallyPolyhedralAt.of_mem_maximalAtlas`), and true of `univ` at corners of a polyhedral
-  model range (`Manifold.isLocallyPolyhedralAt_univ_of_range`) and on a manifold without boundary
-  (`Manifold.isLocallyPolyhedralAt_univ`).
-* `Manifold.regularBoundary I n A`, the points at which a straightening of class `n` carries the
-  germ of `A` onto the germ of a closed half-space whose bounding hyperplane passes through the
-  image of the point (Bourbaki's pièce, 11.1.2, read in `E`); monotone in `n`
-  (`Manifold.regularBoundary_mono`), inside `A` (`Manifold.regularBoundary_subset`), adherent to
-  the interior of `A` (`Manifold.mem_closure_interior_of_mem_regularBoundary`) and not isolated in
-  it (`Manifold.mem_closure_diff_singleton_of_mem_regularBoundary`), read in charts of
-  the maximal atlas (`Manifold.mem_regularBoundary_of_mem_maximalAtlas`), empty for `univ` without
-  boundary (`Manifold.regularBoundary_univ_eq_empty`), and independent of the class at which `A` is
-  polyhedral, `ω` and corners included (L2c,
-  `Manifold.mem_regularBoundary_of_isLocallyPolyhedralAt`; along `K` off an exceptional `Z`,
-  `Manifold.regularBoundary_inter_subset_union`); it pulls back along a straightening
-  of any class: a regular boundary point of the straightened germ in the model comes from one of
-  `A` (`Manifold.mem_regularBoundary_of_map_nhdsWithin_eq`).
-* **Inward cones** (Bourbaki 11.1.4): a straightening carries the positive tangent cone of the
-  chart reading of `A` onto that of the germ it straightens `A` to
-  (`Manifold.posTangentConeAt_eq_image_of_map_nhdsWithin_eq`); at a regular boundary point it is a
-  closed half-space (`Manifold.posTangentConeAt_extChartAt_image_of_mem_regularBoundary`), so a
-  corner of `M` or of `A`, and a point near which `A` has empty interior, is not regular.
-* **Straightening** (L3a, Bourbaki 11.1.3 c, 11.3.1),
-  `Manifold.isLocallyPolyhedralAt_of_linearIndependent`: finitely many transverse constraints on
-  `M` and on the model range, `C^r` near the active points and continuous at the others, cut a set
-  locally polyhedral in `C^r`, `ω` and corners included. At a point of the set the straightening
-  carries its germ onto the orthant of the active derivatives
-  (`Manifold.exists_map_nhdsWithin_eq_of_linearIndependent`), through a chart reading straightened
-  by a strictly differentiable map (`Manifold.exists_map_nhdsWithin_eq_of_hasStrictFDerivAt`).
-* **The regular boundary of a transversal family** (L3b,
-  `Manifold.mem_regularBoundary_iff_of_linearIndependent`) is its stratum of exactly one active
-  constraint: `⇒` at every class without smoothness, from the inward cone and Fermat
-  (`Manifold.card_add_card_eq_one_of_mem_regularBoundary`); `⇐` at the class of the constraints
-  (`Manifold.mem_regularBoundary_of_linearIndependent`). **Outward vectors** there (L3c,
-  `Manifold.outward_of_linearIndependent`) increase the active constraint. Both read the set in
-  the chart through `Manifold.eventually_mem_range_and_mem_image`.
-* **Outward vectors** (Bourbaki 11.2.1), `Manifold.exists_outward_of_mem_regularBoundary`: at a
-  regular boundary point a nonzero linear form `l` (the straightening's half-space form composed
-  with its derivative) has every `u` with `l u > 0` pointing out of `A` in the chart, uniformly in
-  nearby directions; the same for any map differentiable at the point carrying `A` near it into a
-  half-space (`Manifold.outward_of_eventually_le`).
-* **Faces through a regular point**: a polyhedral straightening at a regular boundary point reads
-  `A` near it as a closed half-space through its image
-  (`Manifold.exists_eventuallyEq_setOf_le_of_map_nhdsWithin_eq`), so a face that agrees with the
-  polyhedron on an open set passes through the image and bounds `A` near the point
-  (`Manifold.eq_and_eventually_le_of_inter_eq`). A straightening has a compact neighbourhood in the
-  chart domain on which it carries every germ, with invertible chart derivative continuous within
-  the model range (`Manifold.exists_isCompact_of_map_nhdsWithin_eq`); so polyhedrality at every
-  class `n ≥ 1` is open (`Manifold.IsLocallyPolyhedralAt.eventually`). A straightening of class
-  `n ≥ 1` has an open chart neighbourhood `V` on which it is a `C^n` diffeomorphism onto its image
-  with a left inverse `C^n` within the image (F6, corners included), carries every germ, cuts
-  `A ∩ V` as the preimage of the polyhedron, has an image that is a neighbourhood within the
-  polyhedron of each of its points, and reads Lipschitz in the chart
-  (`Manifold.IsLocallyPolyhedralAt.exists_isOpen_straightening`): the chart pieces on which
-  Stokes is pushed to the model.
-* **On the model space**: a point near which a set agrees with a closed half-space through it is
-  a regular boundary point at every class (`Manifold.mem_regularBoundary_of_eventuallyEq_setOf_le`),
-  an outward vector there increases the half-space form
-  (`Manifold.pos_of_outward_of_eventuallyEq_setOf_le`),
-  and a regular boundary point is not interior (`Manifold.notMem_interior_of_mem_regularBoundary`;
-  false on a manifold with boundary, where `∂M` is in the regular boundary of `univ`).
-* **The frontier is chart-null at polyhedral points**: near such a point a straightening carries
-  the frontier into finitely many hyperplanes and reads antilipschitz in the chart
-  (`IsLocallyPolyhedralAt.exists_mem_nhds_addHaar_inter_frontier_eq_zero`); Lindelöf glues
-  (`Manifold.addHaar_extChartAt_target_inter_frontier_eq_zero`, polyhedral off a chart-null `Z`).
-* **S1** (Bourbaki 11.3.4, first display): every `B` between `Å` and `A` restricts a density
-  vanishing off `K` to one with the same integrability
-  (`Manifold.densityIntegrable_ite_mem_iff_of_interior_subset`) and, under the `|det|` law, the
-  same integral (`Manifold.densityIntegral_ite_mem_eq_of_interior_subset`), when `A` is
-  polyhedral at the points of `A ∩ K` off `Z`.
-* **The region side is integrable** (L2b), `DifferentialForm.densityIntegrable_ite_twistedExtDeriv`:
-  the twisted `d` of a `C¹` twisted form vanishing off a closed `K`, restricted to such a `B`, with
-  `A ∩ K` compact, on a manifold of class `2`;
-  `DifferentialForm.densityIntegrable_ite_of_contMDiffAt`: a top form `C^0` at the points of
-  `A ∩ K`, against an orientation on an open `U ⊇ A ∩ K`.
+## Main definitions
 
-Hypotheses of S1 and L2b. S1 asks polyhedrality only at class `1`, only on `A ∩ K`, only off a
-chart-null `Z`, and no compactness, closedness of `K`, or class beyond `1` on `M`. L2b: `IsClosed K`
-makes the twisted `d` vanish off `K` (the route's); compactness of `A ∩ K`, oddness (for an even
-`η` the density depends on a possibly non-measurable orientation field) and `C¹` along `A ∩ K`
-are forced by paper falsifiers, not compiled; class `2` on `M` is the route's (`d` of a `C¹` form
-is continuous, `DifferentialForm.chartRepr_extDeriv_eventuallyEq`; L7-ii lowered the class of
-polyhedrality to `1`, not this one).
-`T2Space M`, in the design statement, is dropped: the proof never uses it. The class-free
-statements (L2c, the cones, the pièce property) ask neither completeness nor finite dimension;
-nor does the pull-back of the regular boundary along a straightening. The open straightening
-chart asks finite dimension (compact neighbourhoods, the Lipschitz bound) and `1 ≤ n` (the
-inverse function theorem).
+* `Manifold.IsLocallyPolyhedralAt I n A x`: `A` is locally polyhedral at `x`, at class `n`.
+* `Manifold.regularBoundary I n A`: the regular boundary of `A`, at class `n`.
+
+## Main statements
+
+* `Manifold.mem_regularBoundary_of_isLocallyPolyhedralAt`: the regular boundary does not depend
+  on the class at which `A` is polyhedral, `0` and `ω` included.
+* `Manifold.posTangentConeAt_extChartAt_image_of_mem_regularBoundary`,
+  `Manifold.exists_outward_of_mem_regularBoundary`: at a regular boundary point the inward cone is
+  a closed half-space, and there are outward vectors (Bourbaki 11.1.4).
+* `Manifold.isLocallyPolyhedralAt_of_linearIndependent`,
+  `Manifold.mem_regularBoundary_iff_of_linearIndependent`: finitely many transverse `C^r`
+  constraints cut a set locally polyhedral at class `r`, whose regular boundary is the stratum of
+  exactly one active constraint.
+* `Manifold.densityIntegral_ite_mem_eq_of_interior_subset`: every set between the interior of `A`
+  and `A` integrates a density alike (Bourbaki 11.3.4).
+
+## Implementation notes
+
+The germ is read in `E` rather than in the chart image of `M`, so the model range contributes its
+own faces: the corner of a quadrant is not a regular boundary point of `Set.univ`. At interior
+points of `M` this is the preimage reading `A =ᶠ[𝓝 x] φ ⁻¹' P`
+(`Manifold.map_nhdsWithin_eq_iff_eventuallyEq_preimage`). Bourbaki defines locally polyhedral
+sets and their regular boundary on a Hausdorff manifold of class `C^r`, `r ≥ 2`, without boundary
+(11.3); here `M` may have corners, need not be Hausdorff, and every class is allowed.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.1 and 11.3.
 -/
 
 @[expose] public section
@@ -138,12 +71,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- **Locally polyhedral at `x`** (Bourbaki, *Variétés* 11.3.1, read through local
+/-- `A` is *locally polyhedral* at `x` (Bourbaki, *Variétés* 11.3.1, read through local
 straightenings): a map `φ : M → E`, `C^n` on a neighbourhood `U` of `x`, injective there, with
 invertible derivative at `x`, carries the germ of `A` at `x` onto the germ at `φ x` of a finite
 union of finite intersections of closed half-spaces. A chart of the maximal atlas is one such `φ`
-(`IsLocallyPolyhedralAt.of_mem_maximalAtlas`); `φ` need not land in `range I`, so a curved model
-range straightens, and the germ is read in `E`, so the model range contributes its own faces. -/
+(`Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas`); `φ` need not land in `range I`, so a
+curved model range straightens, and the germ is read in `E`, so the model range contributes its
+own faces. -/
 def Manifold.IsLocallyPolyhedralAt (n : WithTop ℕ∞) (A : Set M) (x : M) : Prop :=
   ∃ U ∈ 𝓝 x, ∃ φ : M → E, ContMDiffOn I 𝓘(ℝ, E) n φ U ∧ InjOn φ U ∧
     (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible ∧ ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
@@ -155,11 +89,11 @@ theorem Manifold.IsLocallyPolyhedralAt.mono {m n : WithTop ℕ∞} (hmn : m ≤ 
   let ⟨U, hU, φ, hφ, hi, hd, hA⟩ := h
   ⟨U, hU, φ, hφ.of_le hmn, hi, hd, hA⟩
 
-/-- **The regular boundary** `∂A` (Bourbaki 11.3.2, with the pièce of 11.1.2 read in `E`): the
-points at which some local straightening of class `n` carries the germ of `A` onto the germ of a
-closed half-space whose bounding hyperplane passes through the image of the point. At a point of
-`∂M` this asks `A` to fill a half-space germ in `E`: the corner of a quadrant, and a point near
-which `A` has empty interior, are not regular. -/
+/-- The *regular boundary* `∂A` (Bourbaki, *Variétés* 11.3.2, with the pièce of 11.1.2 read in
+`E`): the points at which some local straightening of class `n` carries the germ of `A` onto the
+germ of a closed half-space whose bounding hyperplane passes through the image of the point. At a
+point of the boundary of `M` this asks `A` to fill a half-space germ in `E`: the corner of a
+quadrant, and a point near which `A` has empty interior, are not regular. -/
 def Manifold.regularBoundary (n : WithTop ℕ∞) (A : Set M) : Set M :=
   {x | ∃ U ∈ 𝓝 x, ∃ φ : M → E, ContMDiffOn I 𝓘(ℝ, E) n φ U ∧ InjOn φ U ∧
     (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible ∧ ∃ ℓ : E →L[ℝ] ℝ, ℓ ≠ 0 ∧
@@ -178,8 +112,8 @@ theorem Manifold.regularBoundary_subset (n : WithTop ℕ∞) (A : Set M) :
     (le_refl (ℓ (φ x))) (h.ge (image_mem_map (inter_mem_nhdsWithin A hU)))
   rwa [← hi hzU (mem_of_mem_nhds hU) hzx]
 
-/-- **The chart reading is one straightening**: a chart of the maximal atlas in which the germ of
-`A` is polyhedral makes `A` locally polyhedral. -/
+/-- A chart of the maximal atlas in which the germ of `A` is polyhedral makes `A` locally
+polyhedral. -/
 theorem Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas {n : WithTop ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] {A : Set M} {x : M} {e : OpenPartialHomeomorph M H}
     (he : e ∈ IsManifold.maximalAtlas I n M) (hx : x ∈ e.source) {a b : ℕ}
@@ -206,8 +140,8 @@ theorem Manifold.mem_regularBoundary_of_mem_maximalAtlas {n : WithTop ℕ∞} (h
     (e.map_extend_nhdsWithin_eq_image (I := I) hx).trans (nhdsWithin_eq_iff_eventuallyEqSet.2 (by
       rwa [OpenPartialHomeomorph.extend_source, inter_comm]))⟩
 
-/-- **Corners of `M`**: `M` is locally polyhedral at `x` as soon as the model range is, near the
-chart image of `x`. -/
+/-- `M` is locally polyhedral at `x` as soon as the model range is, near the chart image of
+`x`. -/
 theorem Manifold.isLocallyPolyhedralAt_univ_of_range {n : WithTop ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] (x : M) {a b : ℕ} {ℓ : Fin a → Fin b → E →L[ℝ] ℝ}
     {c : Fin a → Fin b → ℝ} (h : range I =ᶠ[𝓝 (extChartAt I x x)] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j}) :
@@ -229,9 +163,9 @@ theorem Manifold.isLocallyPolyhedralAt_univ [BoundarylessManifold I M] {n : With
     (Filter.mem_of_superset (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)
       fun _ hy ↦ propext (iff_of_true hy (mem_iUnion.2 ⟨0, mem_iInter.2 fun j ↦ j.elim0⟩)))
 
-/-- **Outward vectors from a half-space germ** (Bourbaki 11.2.1): if `φ`, differentiable at
-`x`, carries `A` near `x` into `{ℓ ≤ ℓ (φ x)}`, every `u` with `ℓ (dφ u) > 0` points out of `A` in
-the chart at `x`, uniformly in nearby directions. -/
+/-- If `φ`, differentiable at `x`, carries `A` near `x` into `{ℓ ≤ ℓ (φ x)}`, every `u` with
+`ℓ (dφ u) > 0` points out of `A` in the chart at `x`, uniformly in nearby directions (outward
+vectors, Bourbaki 11.1.4). -/
 theorem Manifold.outward_of_eventually_le {A : Set M} {x : M} {φ : M → E}
     (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ x) {ℓ : E →L[ℝ] ℝ}
     (h : ∀ᶠ y in 𝓝[A] x, ℓ (φ y) ≤ ℓ (φ x)) {u : E}
@@ -293,10 +227,10 @@ theorem Manifold.outward_of_eventually_le {A : Set M} {x : M} {φ : M → E}
   have hl8 := mul_pos htp hu'
   linarith
 
-/-- **Outward vectors at a regular boundary point** (Bourbaki 11.2.1): at `x ∈ ∂A` there is a
-nonzero linear form `λ` on the model such that every `u` with `λ u > 0` points out of `A` in the
-chart at `x`: nearby rays `extChartAt I x x + t • v`, `t > 0` small, leave the reading of `A`.
-`λ` is the straightening's half-space form composed with its derivative. -/
+/-- At `x ∈ ∂A` there is a nonzero linear form `λ` on the model such that every `u` with
+`λ u > 0` points out of `A` in the chart at `x` (Bourbaki 11.1.4): nearby rays
+`extChartAt I x x + t • v`, `t > 0` small, leave the reading of `A`. `λ` is the half-space form of
+the straightening composed with its derivative. -/
 theorem Manifold.exists_outward_of_mem_regularBoundary {A : Set M} {x : M}
     (hx : x ∈ Manifold.regularBoundary I 1 A) :
     ∃ l : E →L[ℝ] ℝ, l ≠ 0 ∧ ∀ u, 0 < l u → ∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ),
@@ -309,9 +243,9 @@ theorem Manifold.exists_outward_of_mem_regularBoundary {A : Set M} {x : M}
   rw [← he] at h0
   exact (congrArg ℓ (e.apply_symm_apply v)).symm.trans (DFunLike.congr_fun h0 (e.symm v))
 
-/-- **A regular boundary point is adherent to the interior of `A`** (Bourbaki 11.1.2: `Å` is
-dense in a pièce): near `x`, `A` contains the preimage of the straightened open half-space, which
-meets every neighbourhood of `x`. So no point near which `A` has empty interior is regular. -/
+/-- A regular boundary point is adherent to the interior of `A` (Bourbaki 11.1.2: the interior
+of a pièce is dense in it): near `x`, `A` contains the preimage of the straightened open
+half-space, which meets every neighbourhood of `x`. -/
 theorem Manifold.mem_closure_interior_of_mem_regularBoundary {n : WithTop ℕ∞} {A : Set M}
     {x : M} (hx : x ∈ Manifold.regularBoundary I n A) : x ∈ closure (interior A) := by
   obtain ⟨U, hU, φ, hφ, hi, -, ℓ, hℓ, h⟩ := hx
@@ -335,8 +269,8 @@ theorem Manifold.mem_closure_interior_of_mem_regularBoundary {n : WithTop ℕ∞
   obtain ⟨q, ⟨hqA, hqW⟩, hqp⟩ := huW ⟨hpu, (le_of_lt hpl : ℓ (φ p) ≤ ℓ (φ x))⟩
   exact hi (interior_subset hqW).2 (interior_subset hpW).2 hqp ▸ hqA
 
-/-- **A regular boundary point is not isolated in `A`**: the straightened open half-space meets
-every neighbourhood of `φ x`, and its points come from points of `A` other than `x`. -/
+/-- A regular boundary point is not isolated in `A`: the straightened open half-space meets every
+neighbourhood of `φ x`, and its points come from points of `A` other than `x`. -/
 theorem Manifold.mem_closure_diff_singleton_of_mem_regularBoundary {n : WithTop ℕ∞} {A : Set M}
     {x : M} (hx : x ∈ Manifold.regularBoundary I n A) : x ∈ closure (A \ {x}) := by
   obtain ⟨U, hU, φ, -, hi, -, ℓ, hℓ, h⟩ := hx
@@ -357,11 +291,10 @@ theorem Manifold.mem_closure_diff_singleton_of_mem_regularBoundary {n : WithTop 
   rw [hax] at hay
   linarith [(htpos : (0 : ℝ) < t), (congrArg ℓ hay).trans hlt]
 
-/-- **At an interior point the germ reading is the preimage reading**: for a straightening `C^n`,
-`1 ≤ n`, on `U`, injective there, with invertible derivative at an interior point `x`, `φ` carries
-the germ of `A` onto the germ of `P` iff `A` is `φ ⁻¹' P` near `x` (F7 carries `𝓝 x` onto
-`𝓝 (φ x)`). At a point of `∂M` only `→` holds: at the corner of a quadrant `univ` is the preimage
-of a half-plane under the chart, and its germ is the quadrant. -/
+/-- At an interior point the germ reading is the preimage reading: for a straightening `C^n`,
+`1 ≤ n`, on `U`, injective there, with invertible derivative at an interior point `x` of `M`, `φ`
+carries the germ of `A` onto the germ of `P` iff `A` is `φ ⁻¹' P` near `x`; the inverse function
+theorem carries `𝓝 x` onto `𝓝 (φ x)`. -/
 theorem Manifold.map_nhdsWithin_eq_iff_eventuallyEq_preimage [CompleteSpace E] {n : WithTop ℕ∞}
     (hn : 1 ≤ n) {U A : Set M} {x : M} {φ : M → E} {P : Set E} (hU : U ∈ 𝓝 x)
     (hφ : ContMDiffOn I 𝓘(ℝ, E) n φ U) (hi : InjOn φ U)
@@ -371,8 +304,9 @@ theorem Manifold.map_nhdsWithin_eq_iff_eventuallyEq_preimage [CompleteSpace E] {
     Filter.map_nhdsWithin_eq_of_map_nhds_eq ((hφ.contMDiffAt hU).map_nhds_eq_of_isInvertible_mfderiv
       (by simpa using hn) hx hd)⟩
 
-/-- **An invertible derivative is a derivative** on a nontrivial model: `mfderiv` is `0` where
-`φ` is not differentiable, and `0` is invertible only on a trivial space. -/
+/-- On a nontrivial model, a map with invertible `mfderiv` at `x` is differentiable at `x`:
+`mfderiv` is `0` where `φ` is not differentiable, and `0` is invertible only on a trivial
+space. -/
 theorem Manifold.mdifferentiableAt_of_isInvertible_mfderiv [Nontrivial E] {φ : M → E} {x : M}
     (hd : (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible) : MDifferentiableAt I 𝓘(ℝ, E) φ x := by
   obtain ⟨D, hD⟩ : ∃ D : E ≃L[ℝ] E, (D : E →L[ℝ] E) = mfderiv I 𝓘(ℝ, E) φ x := hd
@@ -381,10 +315,9 @@ theorem Manifold.mdifferentiableAt_of_isInvertible_mfderiv [Nontrivial E] {φ : 
   rw [mfderiv_zero_of_not_mdifferentiableAt hnd] at hD
   exact hv ((D.apply_symm_apply v).symm.trans (DFunLike.congr_fun hD (D.symm v)))
 
-/-- **A straightening transports positive tangent cones** (Bourbaki 11.1.4): a map `φ : M → E`,
-differentiable at `x ∈ A` with invertible derivative `D`, carrying the germ of `A` at `x` onto the
-germ of `T` at `φ x`, carries the positive tangent cone of the chart reading of `A` at `x` onto
-that of `T` at `φ x`. -/
+/-- A map `φ : M → E`, differentiable at `x ∈ A` with invertible derivative `D`, carrying the germ
+of `A` at `x` onto the germ of `T` at `φ x`, carries the positive tangent cone of the chart reading
+of `A` at `x` onto that of `T` at `φ x`. -/
 theorem Manifold.posTangentConeAt_eq_image_of_map_nhdsWithin_eq {A : Set M} {x : M}
     {φ : M → E} {T : Set E} (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ x) {D : E ≃L[ℝ] E}
     (hD : (D : E →L[ℝ] E) = mfderiv I 𝓘(ℝ, E) φ x) (hxA : x ∈ A)
@@ -409,10 +342,10 @@ theorem Manifold.posTangentConeAt_eq_image_of_map_nhdsWithin_eq {A : Set M} {x :
       ((extChartAt I x).map_source hp.1)).posTangentConeAt_eq_image
       ⟨x, ⟨mem_extChartAt_source x, hxA⟩, rfl⟩ hmap
 
-/-- **The inward vectors at a regular boundary point form a closed half-space** (Bourbaki 11.1.4,
-`T_a^-(A)`): the positive tangent cone of the chart reading of `A` at `x ∈ ∂A`, of any class, is
-`{l ≤ 0}` for a nonzero `l`. So the corner of a quadrant, and a point near which the chart reading
-of `A` lies in a hyperplane, are not regular at any class. -/
+/-- The inward vectors at a regular boundary point of any class form a closed half-space
+(Bourbaki 11.1.4): the positive tangent cone of the chart reading of `A` at `x ∈ ∂A` is `{l ≤ 0}`
+for a nonzero `l`. So the corner of a quadrant, and a point near which the chart reading of `A`
+lies in a hyperplane, are not regular at any class. -/
 theorem Manifold.posTangentConeAt_extChartAt_image_of_mem_regularBoundary {n : WithTop ℕ∞}
     {A : Set M} {x : M} (hx : x ∈ Manifold.regularBoundary I n A) :
     ∃ l : E →L[ℝ] ℝ, l ≠ 0 ∧ posTangentConeAt (extChartAt I x '' ((extChartAt I x).source ∩ A))
@@ -432,9 +365,8 @@ theorem Manifold.posTangentConeAt_extChartAt_image_of_mem_regularBoundary {n : W
   · ext v
     exact ((Set.ext_iff.1 hS (D v)).trans D.injective.mem_set_image).symm
 
-/-- **A regular boundary point under a polyhedral straightening** (the cone half of L2c): if `φ`
-carries the germ of `A` at `x ∈ ∂A` onto the germ of a polyhedron, the polyhedron is near `φ x` a
-closed half-space through `φ x`. -/
+/-- If `φ` carries the germ of `A` at `x ∈ ∂A` onto the germ of a polyhedron, the polyhedron is
+near `φ x` a closed half-space through `φ x`. -/
 theorem Manifold.exists_eventuallyEq_setOf_le_of_map_nhdsWithin_eq {n : WithTop ℕ∞}
     {A : Set M} {x : M} (hx : x ∈ Manifold.regularBoundary I n A) {φ : M → E}
     (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ x) (hd : (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible)
@@ -455,13 +387,10 @@ theorem Manifold.exists_eventuallyEq_setOf_le_of_map_nhdsWithin_eq {n : WithTop 
   · rw [mem_ofPred_eq, hC, D.image_eq_preimage_symm]
     simp
 
-/-- **The regular boundary does not depend on the class** (L2c): at a point where `A` is
-polyhedral through a straightening of class `r` and regular at some class `n`, it is regular at
-class `r`, through the same straightening. Every `n` and `r`, `0` and `ω` included, every point,
-corners included, no completeness or dimension. Route: the positive tangent cone of the chart
-reading of `A` is a half-space (`posTangentConeAt_extChartAt_image_of_mem_regularBoundary`), the
-class-`r` straightening carries it onto the positive tangent cone of the polyhedron, and a
-polyhedron is conic at each point (`eventuallyEq_setOf_sub_mem_posTangentConeAt`). -/
+/-- The regular boundary does not depend on the class: at a point where `A` is polyhedral through
+a straightening of class `r` and regular at some class `n`, it is regular at class `r`, through
+the same straightening. Every `n` and `r`, `0` and `ω` included, corners included, with no
+completeness or dimension asked. -/
 theorem Manifold.mem_regularBoundary_of_isLocallyPolyhedralAt {n r : WithTop ℕ∞} {A : Set M}
     {x : M} (hA : Manifold.IsLocallyPolyhedralAt I r A x)
     (hx : x ∈ Manifold.regularBoundary I n A) : x ∈ Manifold.regularBoundary I r A := by
@@ -473,10 +402,8 @@ theorem Manifold.mem_regularBoundary_of_isLocallyPolyhedralAt {n r : WithTop ℕ
     (Manifold.mdifferentiableAt_of_isInvertible_mfderiv I hd) hd h
   exact ⟨U, hU, φ, hφ, hi, hd, l', hl', h.trans (nhdsWithin_eq_iff_eventuallyEqSet.2 hP)⟩
 
-/-- **Class-`r` data give class-`1` data** (L2c along `K`): off `Z`, where `A` is polyhedral at
-class `r`, a regular boundary point of any class is one of class `r`. With
-`Manifold.regularBoundary_mono`, Stokes stated at class `r` (`hA`, `hfr` and `hcov` at class `r`)
-is a corollary of its class-`1` statement. -/
+/-- Off `Z`, where `A` is polyhedral at class `r`, a regular boundary point of any class is one of
+class `r`. -/
 theorem Manifold.regularBoundary_inter_subset_union {n r : WithTop ℕ∞} {A K Z : Set M}
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I r A x) :
     Manifold.regularBoundary I n A ∩ K ⊆ Manifold.regularBoundary I r A ∪ Z :=
@@ -484,9 +411,8 @@ theorem Manifold.regularBoundary_inter_subset_union {n r : WithTop ℕ∞} {A K 
     (Manifold.mem_regularBoundary_of_isLocallyPolyhedralAt I
       (hA x ⟨Manifold.regularBoundary_subset I n A hx, hxK⟩ hxZ) hx)
 
-/-- **The regular boundary pulls back along a straightening**: if `φ` carries the germ of `A` at
-`x` onto that of `P`, a regular boundary point `φ x` of `P` in the model comes from a regular
-boundary point `x` of `A`, at every class: compose the straightenings. -/
+/-- If `φ` carries the germ of `A` at `x` onto that of `P`, and `φ x` is a regular boundary point
+of `P` in the model, then `x` is a regular boundary point of `A`, at every class. -/
 theorem Manifold.mem_regularBoundary_of_map_nhdsWithin_eq {n : WithTop ℕ∞} {A : Set M} {x : M}
     {U : Set M} (hU : U ∈ 𝓝 x) {φ : M → E} (hφ : ContMDiffOn I 𝓘(ℝ, E) n φ U) (hi : InjOn φ U)
     (hd : (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible) {P : Set E} (h : map φ (𝓝[A] x) = 𝓝[P] (φ x))
@@ -505,9 +431,9 @@ theorem Manifold.mem_regularBoundary_of_map_nhdsWithin_eq {n : WithTop ℕ∞} {
   · rw [← map_map, h, hψP]
     rfl
 
-/-- **Face propagation** (S2): if `φ` straightens `A` at `p ∈ ∂A` onto a polyhedron which on the
-open `U ∋ φ p` is the half-space `{ℓ' ≤ c'}`, then `φ p` lies on the hyperplane and `φ` carries
-`A` near `p` into the half-space. -/
+/-- If `φ` straightens `A` at `p ∈ ∂A` onto a polyhedron which on the open `U ∋ φ p` is the
+half-space `{ℓ' ≤ c'}`, then `φ p` lies on the hyperplane and `φ` carries `A` near `p` into the
+half-space. -/
 theorem Manifold.eq_and_eventually_le_of_inter_eq {n : WithTop ℕ∞} {A : Set M} {p : M}
     (hp : p ∈ Manifold.regularBoundary I n A) {φ : M → E} (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ p)
     (hd : (mfderiv I 𝓘(ℝ, E) φ p).IsInvertible) {a b : ℕ} {ℓ : Fin a → Fin b → E →L[ℝ] ℝ}
@@ -524,11 +450,11 @@ theorem Manifold.eq_and_eventually_le_of_inter_eq {n : WithTop ℕ∞} {A : Set 
   exact ⟨heq, Filter.mem_of_superset (mem_map.1 (h.le (inter_mem_nhdsWithin _
     (hU.mem_nhds hpU)))) fun y hy ↦ ((Set.ext_iff.1 hPU _).1 hy).1.trans heq.symm.le⟩
 
-/-- **A polyhedral straightening on a compact neighbourhood** (Bourbaki 11.3.1): a map `φ`, `C¹`
-and injective on a neighbourhood of `x` with invertible derivative there, carrying the germ of `A`
-at `x` onto that of `P`, has a compact neighbourhood `C` of `x` in the chart domain at `x` on
-which it is `C¹`, injective, of bounded image, carries the germ of `A` at every point onto that of
-`P`, and has invertible chart derivative continuous within the model range. -/
+/-- A map `φ`, `C¹` and injective on a neighbourhood of `x` with invertible derivative there,
+carrying the germ of `A` at `x` onto that of `P`, has a compact neighbourhood `C` of `x` in the
+chart domain at `x` on which it is `C¹`, injective, of bounded image, carries the germ of `A` at
+every point onto that of `P`, and has invertible chart derivative continuous within the model
+range. -/
 theorem Manifold.exists_isCompact_of_map_nhdsWithin_eq [CompleteSpace E] [IsManifold I 1 M]
     [LocallyCompactSpace M] {A : Set M}
     {x : M} {U : Set M} (hU : U ∈ 𝓝 x) {φ : M → E} (hφ : ContMDiffOn I 𝓘(ℝ, E) 1 φ U)
@@ -578,10 +504,8 @@ theorem Manifold.exists_isCompact_of_map_nhdsWithin_eq [CompleteSpace E] [IsMani
     mem_of_mem_nhds (hCs hp).2.2.2.2.2.1, image_subset_iff.2 fun p hp ↦ (hCs hp).2.2.2.2.1,
     fun p hp ↦ ⟨(hCs hp).2.1, (hCs hp).1, (hCs hp).2.2.1, (hCs hp).2.2.2.1⟩⟩
 
-/-- **Polyhedrality is open** (Bourbaki 11.3.1): a straightening at `x` straightens `A` at every
-nearby point, at the same class: on the compact neighbourhood of
-`Manifold.exists_isCompact_of_map_nhdsWithin_eq` it carries every germ and has invertible
-derivative. `1 ≤ n` is the route's: at class `0` the derivative is asked invertible at `x` only. -/
+/-- Polyhedrality at a class `n ≥ 1` is open: a straightening at `x` straightens `A` at every
+nearby point, at the same class. At class `0` the derivative is asked invertible at `x` only. -/
 theorem Manifold.IsLocallyPolyhedralAt.eventually [CompleteSpace E] [IsManifold I 1 M]
     [LocallyCompactSpace M] {n : WithTop ℕ∞} (hn : 1 ≤ n) {A : Set M} {x : M}
     (h : Manifold.IsLocallyPolyhedralAt I n A x) :
@@ -595,13 +519,12 @@ theorem Manifold.IsLocallyPolyhedralAt.eventually [CompleteSpace E] [IsManifold 
 
 open Metric in
 open scoped NNReal in
-/-- **A polyhedral straightening on an open chart neighbourhood** (Bourbaki 11.3.1): at a point
-where `A` is polyhedral through a `C^n` straightening `φ`, `1 ≤ n`, there is an open `V ∋ x₀`
-inside the chart domain at `x₀` on which `φ` is `C^n`, injective, of invertible derivative and
-carries the germ of `A` at every point onto that of the polyhedron `P`, with `A ∩ V = V ∩ φ⁻¹ P`;
-`φ '' V` is a neighbourhood within `P` of each of its points, `φ` has a left inverse `g` on `V`,
-`C^n` within `φ '' V` (corners included, F6), and `φ` read in the chart at `x₀` is Lipschitz on
-the reading of `V`. `1 ≤ n` is the route's (the inverse function theorem). -/
+/-- At a point where `A` is polyhedral through a `C^n` straightening `φ`, `1 ≤ n`, there is an
+open `V ∋ x₀` inside the chart domain at `x₀` on which `φ` is `C^n`, injective, of invertible
+derivative and carries the germ of `A` at every point onto that of the polyhedron `P`, with
+`A ∩ V = V ∩ φ⁻¹ P` as in Bourbaki 11.3.1; `φ '' V` is a neighbourhood within `P` of each of its
+points, `φ` has a left inverse `g` on `V`, `C^n` within `φ '' V` (corners included), and `φ` read
+in the chart at `x₀` is Lipschitz on the reading of `V`. -/
 theorem Manifold.IsLocallyPolyhedralAt.exists_isOpen_straightening [FiniteDimensional ℝ E]
     {n : WithTop ℕ∞} [IsManifold I n M] (hn : 1 ≤ n) {A : Set M} {x₀ : M}
     (hx₀ : Manifold.IsLocallyPolyhedralAt I n A x₀) :
@@ -709,8 +632,8 @@ theorem Manifold.IsLocallyPolyhedralAt.exists_isOpen_straightening [FiniteDimens
     rintro _ ⟨p, hp, rfl⟩
     exact ⟨extChartAt_target_subset_range x₀ ((extChartAt I x₀).map_source hp.1.1), hp.1.2⟩
 
-/-- **A manifold without boundary has no regular boundary** (`Final6:299`): at an interior point
-a straightening carries `𝓝 x` onto `𝓝 (φ x)` (F7), which is no half-space germ. -/
+/-- On a manifold without boundary, `Set.univ` has no regular boundary: at an interior point a
+straightening carries `𝓝 x` onto `𝓝 (φ x)`, which is no half-space germ. -/
 theorem Manifold.regularBoundary_univ_eq_empty [CompleteSpace E] [BoundarylessManifold I M]
     {n : WithTop ℕ∞} (hn : 1 ≤ n) : Manifold.regularBoundary I n (univ : Set M) = ∅ := by
   refine eq_empty_of_forall_notMem fun x ⟨U, hU, φ, hφ, _, hd, ℓ, hℓ, h⟩ ↦ ?_
@@ -727,12 +650,11 @@ theorem Manifold.regularBoundary_univ_eq_empty [CompleteSpace E] [BoundarylessMa
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, inv_mul_cancel₀ hv', mul_one] at hle
   linarith [(ht : (0 : ℝ) < t)]
 
-/-! ### Transversal constraint families are locally polyhedral (the straightening, L3a) -/
+/-! ### Transversal constraint families are locally polyhedral -/
 
-/-- **A strict straightening of the chart reading carries the germ**: if the chart reading of `A`
-near `x`, cut by the model range, is `Φ ⁻¹' P` near the chart image of `x`, with `Φ` strictly
-differentiable there with invertible derivative, then `Φ ∘ extChartAt I x` carries the germ of `A`
-at `x` onto that of `P` (`OpenPartialHomeomorph.map_nhdsWithin_preimage_eq`). -/
+/-- If the chart reading of `A` near `x`, cut by the model range, is `Φ ⁻¹' P` near the chart image
+of `x`, with `Φ` strictly differentiable there with invertible derivative, then
+`Φ ∘ extChartAt I x` carries the germ of `A` at `x` onto that of `P`. -/
 theorem Manifold.map_nhdsWithin_eq_of_hasStrictFDerivAt [CompleteSpace E] {A : Set M} {x : M}
     {Φ : E → E} {Φ' : E ≃L[ℝ] E} (hΦ : HasStrictFDerivAt Φ (Φ' : E →L[ℝ] E) (extChartAt I x x))
     {P : Set E}
@@ -742,11 +664,11 @@ theorem Manifold.map_nhdsWithin_eq_of_hasStrictFDerivAt [CompleteSpace E] {A : S
   exact (hΦ.toOpenPartialHomeomorph Φ).map_nhdsWithin_preimage_eq
     hΦ.mem_toOpenPartialHomeomorph_source P
 
-/-- **A straightening through the chart**: a map `φ : M → E`, `C^n` near `x`, equal near `x` to
-`Φ ∘ extChartAt I x` with `Φ` strictly differentiable at the chart image of `x` with invertible
-derivative, is `C^n` and injective on a neighbourhood of `x`, has invertible derivative at `x`, and
-carries the germ of `A` onto that of `P` as soon as the chart reading of `A`, cut by the model
-range, is `Φ ⁻¹' P` near the chart image. -/
+/-- A map `φ : M → E`, `C^n` near `x`, equal near `x` to `Φ ∘ extChartAt I x` with `Φ` strictly
+differentiable at the chart image of `x` with invertible derivative, is `C^n` and injective on a
+neighbourhood of `x`, has invertible derivative at `x`, and carries the germ of `A` onto that of
+`P` as soon as the chart reading of `A`, cut by the model range, is `Φ ⁻¹' P` near the chart
+image. -/
 theorem Manifold.exists_map_nhdsWithin_eq_of_hasStrictFDerivAt [CompleteSpace E]
     [IsManifold I 1 M] {n : WithTop ℕ∞} {A : Set M} {x : M} {φ : M → E} {U : Set M}
     (hU : U ∈ 𝓝 x) (hφ : ContMDiffOn I 𝓘(ℝ, E) n φ U) {Φ : E → E} {Φ' : E ≃L[ℝ] E}
@@ -773,18 +695,14 @@ theorem Manifold.exists_map_nhdsWithin_eq_of_hasStrictFDerivAt [CompleteSpace E]
   rw [map_congr (eventually_nhdsWithin_of_eventually_nhds hφΦ), hφΦ.self_of_nhds]
   exact Manifold.map_nhdsWithin_eq_of_hasStrictFDerivAt I hΦ hA
 
-/-- **Straightening at a point** (Bourbaki 11.1.3 c): at a point `x` of `{∀ i, g i ≤ 0}`, finitely
+/-- Straightening at a point (Bourbaki 11.1.3 c): at a point `x` of `{∀ i, g i ≤ 0}`, finitely
 many constraints `g` on `M`, continuous at `x` where inactive and `C^r` near `x` where active,
 together with finitely many constraints `h` on `E` that cut the model range near the chart image,
 continuous there where inactive and `C^r` near it where active, all with independent active
 derivatives `ℓ`, give a straightening of class `r` carrying the germ of the set at `x` onto the
-germ of the orthant `{∀ k, ℓ k ≤ 0}` at `φ x`, with `ℓ k (φ x) = 0`: corners and `ω` included.
-The straightening is `y ↦ y - y₀ + R ((g, h)(y) - ℓ (y - y₀))` in the chart at `x`, `R` a
-continuous right inverse of `ℓ`; it need not preserve `range I`. The active `g`, read in the
-chart, extend across the curved corner cut by the active `h` (Hestenes through the inverse
-function theorem, `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv`, at class
-`1` only: the straightening is `C^r` on `M` directly, from `g` and the chart); the extended
-straightening has derivative the identity, and the inverse function theorem carries the germ. -/
+germ of the orthant `{∀ k, ℓ k ≤ 0}` at `φ x`, with `ℓ k (φ x) = 0`; corners and `ω` included.
+In the chart at `x` the straightening is `y ↦ y - y₀ + R ((g, h)(y) - ℓ (y - y₀))`, `R` a
+continuous right inverse of `ℓ`; it need not preserve `range I`. -/
 theorem Manifold.exists_map_nhdsWithin_eq_of_linearIndependent [CompleteSpace E]
     {ι : Type*} [Finite ι] {g : ι → M → ℝ} {κ : Type*} [Finite κ] {h : κ → E → ℝ}
     {r : WithTop ℕ∞} (hr : 1 ≤ r) [IsManifold I r M] {x : M} (hA : ∀ i, g i x ≤ 0)
@@ -918,25 +836,11 @@ theorem Manifold.exists_map_nhdsWithin_eq_of_linearIndependent [CompleteSpace E]
   · exact (hGt.self_of_nhds hexr i).trans ((congrArg (g i) hx0).trans i.2)
   · exact j.2
 
-/-- **Straightening** (L3a; Bourbaki 11.1.3 c, 11.3.1; S4): finitely many constraints `g` on `M`,
-continuous on `K` and `C^r` NEAR each active point, together with finitely many constraints `h` on
-`E` that cut the model range near the chart images (linear facets or curved ones), CONTINUOUS at
-the chart images and `C^r` near them where active, all transverse, cut a set that is locally
-polyhedral in `C^r` at every point of `K`, corners included, `r = ω` included. The neighbourhood
-form of `hg` and `hh` is forced at `r = ∞` (refute 5, D5: `y = Σ e^{-k} (x - 1/k)₊^k` is `C^∞` at
-`0` only pointwise, and polyhedrality asks `C^r` on a neighbourhood); for `r ≠ ∞` it is the
-pointwise one (`contMDiffAt_iff_contMDiffAt_nhds`, `ContDiffAt.eventually`). At a point of the
-set it is `Manifold.exists_map_nhdsWithin_eq_of_linearIndependent`; off it, continuity makes a
-violated constraint positive nearby, and the empty polyhedron straightens.
-Hypotheses (paper falsifiers, not compiled): `hgc` and `hhc` are forced (the device of refute 4,
-R6:1992): `-v` and a constraint equal to `-1` on `{v ≥ |u| ^ (3 / 2)}` and to `1` off it, inactive
-at `0` only through its discontinuity, cut `{v ≥ |u| ^ (3 / 2)}`, which is not polyhedral in `C²`
-at `0`. `1 ≤ r` is forced: `g = v + 3 (u² + v²) β`, `β` a sum of bumps equal to `1` at
-`(1 / k, -2 / k²)` on disjoint discs of radius `1 / k³`, is `C⁰` with derivative `dv` at `0`, and
-`{g ≤ 0}` has holes accumulating at `0`, so no homeomorphism carries its germ to a polyhedral one.
-`CompleteSpace E` is the inverse function theorem's (the straightening is the identity plus a map
-of finite rank, so a parametric finite-dimensional inverse function theorem would drop it; owed),
-and `IsManifold I r M` makes the chart, hence the straightening, `C^r` (owed: a falsifier). -/
+/-- Finitely many constraints `g` on `M`, continuous on `K` and `C^r` near each active point,
+together with finitely many constraints `h` on `E` that cut the model range near the chart images,
+continuous at the chart images and `C^r` near them where active, all transverse, cut a set that is
+locally polyhedral at class `r` at every point of `K`, corners and `r = ω` included (Bourbaki
+11.1.3 c, 11.3.1). `CompleteSpace E` is used by the inverse function theorem. -/
 theorem Manifold.isLocallyPolyhedralAt_of_linearIndependent [CompleteSpace E]
     {ι : Type*} [Finite ι] {g : ι → M → ℝ} {κ : Type*} [Finite κ] {h : κ → E → ℝ} {K : Set M}
     {r : WithTop ℕ∞} (hr : 1 ≤ r) [IsManifold I r M] (hgc : ∀ i, ∀ x ∈ K, ContinuousAt (g i) x)
@@ -978,11 +882,10 @@ theorem Manifold.isLocallyPolyhedralAt_of_linearIndependent [CompleteSpace E]
     exact (Finite.equivFin _).forall_congr_left (p := fun k ↦ ℓ k w ≤ 0)
   exact ⟨U, hU, φ, hφ, hi, hd, _, _, _, _, hP ▸ hmap⟩
 
-/-- **The chart reading of a constraint family near one of its points**: near the chart image of
-`x ∈ {∀ i, g i ≤ 0}`, a point where the active model constraints are `≤ 0` lies in the model range
-(`hI`), and in the chart reading of the set once the active constraints on `M`, read through the
-inverse chart, are `≤ 0` there too: the inactive constraints, continuous where inactive, are
-strictly negative nearby. -/
+/-- Near the chart image of `x ∈ {∀ i, g i ≤ 0}`, a point where the active model constraints are
+`≤ 0` lies in the model range, and in the chart reading of the set once the active constraints on
+`M`, read through the inverse chart, are `≤ 0` there too: the inactive constraints, continuous
+where inactive, are strictly negative nearby. -/
 theorem Manifold.eventually_mem_range_and_mem_image {ι : Type*} [Finite ι] {g : ι → M → ℝ}
     {κ : Type*} [Finite κ] {h : κ → E → ℝ} {x : M} (hA : ∀ i, g i x ≤ 0)
     (hgc : ∀ i, g i x ≠ 0 → ContinuousAt (g i) x)
@@ -1010,15 +913,12 @@ theorem Manifold.eventually_mem_range_and_mem_image {ι : Type*} [Finite ι] {g 
     else ((hs hyr).2 i h0).le, (extChartAt I x).map_target (hs hyr).1⟩,
     (extChartAt I x).right_inv (hs hyr).1⟩⟩
 
-/-- **A regular boundary point of a transversal family has exactly one active constraint** (L3b,
-`⇒`), at every class `n`, `0` and `ω` included, corners included, without completeness, finite
-dimension, or smoothness of the constraints: the inward cone at `x` is a closed half-space
-`{l ≤ 0}` (`Manifold.posTangentConeAt_extChartAt_image_of_mem_regularBoundary`) and lies in
-`{ℓ k ≤ 0}` for every active derivative (Fermat, `IsLocalMaxOn.hasFDerivWithinAt_nonpos`), so
-every `ℓ k` is a multiple of `l` and independence leaves at most one; with none, the set is a
-neighbourhood of `x` in the chart and the cone is everything. Differentiability of the active
-constraints comes from `htr` (a derivative is `0` where there is none). `htr` is forced: two
-copies of `v` cut the half-plane `{v ≤ 0}`, regular at `0` with two active constraints. -/
+/-- A regular boundary point of a transversal family has exactly one active constraint, at every
+class `n`, `0` and `ω` included, corners included, with no completeness, finite dimension or
+smoothness of the constraints: the inward cone at `x` is a closed half-space `{l ≤ 0}` and lies in
+`{ℓ k ≤ 0}` for every active derivative, so independence leaves at most one. Transversality
+cannot be dropped: two copies of `v` cut the half-plane `{v ≤ 0}`, regular at `0` with two active
+constraints. -/
 theorem Manifold.card_add_card_eq_one_of_mem_regularBoundary {ι : Type*} [Finite ι]
     {g : ι → M → ℝ} {κ : Type*} [Finite κ] {h : κ → E → ℝ} {n : WithTop ℕ∞} {x : M}
     (hx : x ∈ Manifold.regularBoundary I n {x | ∀ i, g i x ≤ 0})
@@ -1081,10 +981,9 @@ theorem Manifold.card_add_card_eq_one_of_mem_regularBoundary {ι : Type*} [Finit
     rw [hT, mem_ofPred_eq, hw] at hw'
     exact absurd hw' (by norm_num)
 
-/-- **A point with exactly one active transverse constraint is a regular boundary point** (L3b,
-`⇐`), at the class `r` of the constraints, `ω` and corners included: the straightening at `x`
-(`Manifold.exists_map_nhdsWithin_eq_of_linearIndependent`) carries the germ of the set onto the
-half-space of the one active derivative, whose bounding hyperplane passes through `φ x`. -/
+/-- A point with exactly one active transverse constraint is a regular boundary point, at the
+class `r` of the constraints, `ω` and corners included: the straightening at `x` carries the germ
+of the set onto the half-space of the one active derivative. -/
 theorem Manifold.mem_regularBoundary_of_linearIndependent [CompleteSpace E]
     {ι : Type*} [Finite ι] {g : ι → M → ℝ} {κ : Type*} [Finite κ] {h : κ → E → ℝ}
     {r : WithTop ℕ∞} (hr : 1 ≤ r) [IsManifold I r M] {x : M} (hA : ∀ i, g i x ≤ 0)
@@ -1108,15 +1007,10 @@ theorem Manifold.mem_regularBoundary_of_linearIndependent [CompleteSpace E]
   ext w
   exact ⟨fun hw ↦ hw k, fun hw k' ↦ by rwa [hk k']⟩
 
-/-- **The regular boundary of a transversal family** (L3b, refute 4's R6:2249) is its stratum of
-exactly one active constraint (a function on `M` or a constraint of the model range): with every
-inactive constraint continuous at the point, the inactive ones are strictly negative nearby and
-the active ones alone cut the set. `⇒` holds at every class without smoothness
-(`Manifold.card_add_card_eq_one_of_mem_regularBoundary`), `⇐` at the class of the constraints
-(`Manifold.mem_regularBoundary_of_linearIndependent`). Here `C¹` at the point is `C¹` near it
-(`contMDiffAt_iff_contMDiffAt_nhds`), and it is forced for `⇐`: `v - u² sin (1 / u)` is
-differentiable at `0` with derivative `dv`, and `0` is not in `∂₁ {v ≤ u² sin (1 / u)}`.
-`CompleteSpace E` is the inverse function theorem's, as in L3a (owed: the finite-rank form). -/
+/-- The class-`1` regular boundary of a transversal family of `C¹` constraints is its stratum of
+exactly one active constraint, a function on `M` or a constraint of the model range: one direction
+holds at every class without smoothness (`Manifold.card_add_card_eq_one_of_mem_regularBoundary`),
+the other at the class of the constraints (`Manifold.mem_regularBoundary_of_linearIndependent`). -/
 theorem Manifold.mem_regularBoundary_iff_of_linearIndependent [CompleteSpace E]
     [IsManifold I 1 M] {ι : Type*} [Finite ι] {g : ι → M → ℝ} {κ : Type*} [Finite κ]
     {h : κ → E → ℝ} {K : Set M} (hgc : ∀ i, ∀ x ∈ K, ContinuousAt (g i) x)
@@ -1138,13 +1032,10 @@ theorem Manifold.mem_regularBoundary_iff_of_linearIndependent [CompleteSpace E]
       (fun i hi ↦ (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 (hg i x hx hi)) (hI x hx)
       (fun j _ ↦ hhc j x hx) (fun j hj ↦ (hh j x hx hj).eventually (by simp)) (htr x hx)⟩
 
-/-- **Outward vectors at a regular point of a transversal family** (L3c): at a point with at most
-one active constraint, leaving the set in the preferred chart (the chart-invariant `hout` premise,
-uniformly in nearby directions) means increasing the active constraint. No smoothness and no
-completeness: a nearby direction `v` with `ℓ v < 0` is a strict descent direction of the active
-constraint (`HasFDerivWithinAt.eventually_add_smul_lt`), so the ray along it stays in the set.
-`htr` is forced: `y ↦ y²` on `ℝ` cuts `{0}`, which every ray leaves, while its derivative at `0`
-is `0`; it also supplies the differentiability of the active constraint. -/
+/-- At a point of a transversal family with at most one active constraint, a vector whose nearby
+rays leave the set in the preferred chart increases the active constraint. No smoothness and no
+completeness are asked. Transversality cannot be dropped: `y ↦ y²` on `ℝ` cuts `{0}`, which every
+ray leaves, while its derivative at `0` is `0`. -/
 theorem Manifold.outward_of_linearIndependent {ι : Type*} [Finite ι] {g : ι → M → ℝ}
     {κ : Type*} [Finite κ] {h : κ → E → ℝ} {K : Set M}
     (hgc : ∀ i, ∀ x ∈ K, ContinuousAt (g i) x)
@@ -1214,9 +1105,9 @@ open scoped NNReal
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-/-- **The frontier is chart-null near a polyhedral point**: a straightening carries the frontier
-of `A` near `x` into finitely many hyperplanes (off them the polyhedron is locally constant), and
-its chart reading is antilipschitz near `x`, so the frontier is Haar-null in every chart. -/
+/-- Near a point where `A` is polyhedral, the frontier of `A` is Haar-null in every chart: a
+straightening carries it into finitely many hyperplanes, and its chart reading is antilipschitz
+near the point. -/
 theorem Manifold.IsLocallyPolyhedralAt.exists_mem_nhds_addHaar_inter_frontier_eq_zero
     [IsManifold I 1 M] {A : Set M} {x : M} (hA : Manifold.IsLocallyPolyhedralAt I 1 A x) :
     ∃ V ∈ 𝓝 x, ∀ x₀ : M, Measure.addHaar ((extChartAt I x₀).target ∩
@@ -1270,10 +1161,8 @@ theorem Manifold.IsLocallyPolyhedralAt.exists_mem_nhds_addHaar_inter_frontier_eq
           (fun hL ↦ h0 (ContinuousLinearMap.coe_injective
             (hL.trans ContinuousLinearMap.toLinearMap_zero.symm))) (c i j))
 
-/-- **The frontier is chart-null at polyhedral points**: the part in `S` of the frontier of `A` is
-Haar-null in every chart when `A` is locally polyhedral at the points of `S` off a set `Z` whose
-chart readings are Haar-null (`Manifold.addHaar_extChartAt_target_inter_eq_zero_of_forall_mem_nhds`
-glues the neighbourhoods). -/
+/-- The part in `S` of the frontier of `A` is Haar-null in every chart when `A` is locally
+polyhedral at the points of `S` off a set `Z` whose chart readings are Haar-null. -/
 theorem Manifold.addHaar_extChartAt_target_inter_frontier_eq_zero [IsManifold I 1 M]
     {A S Z : Set M} (hA : ∀ x ∈ S, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
     (hZ : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
@@ -1309,10 +1198,9 @@ theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {X : M → Type*} {Y : Ty
 
 omit [NormedSpace ℝ W] in
 open Classical in
-/-- **Integrability over `A`, `A'` and `Å` agree** (the integrability half of S1): every `B`
-between the interior of `A` and `A` restricts a density vanishing off `K` to an integrable density
-exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a set `Z` whose chart
-readings are Haar-null. No `|det|` law is asked. -/
+/-- Every `B` between the interior of `A` and `A` restricts a density vanishing off `K` to an
+integrable density exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a
+set `Z` whose chart readings are Haar-null. No `|det|` law is asked. -/
 theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ : Π x : M, (Fin n → TangentSpace I x) → W} {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
@@ -1324,13 +1212,10 @@ theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 
     hA hZ) fun _ hx ↦ Manifold.ite_mem_eq_ite_mem_of_interior_subset hρK hB hBA hx
 
 open Classical in
-/-- **Integrals over `A`, `A'` and `Å` agree** (S1, Bourbaki 11.3.4 first display): every `B`
-between the interior of `A` and `A` integrates the same, for a density with the `|det|` law, when
-`A` is polyhedral at the points of `A ∩ K` off a set `Z` whose chart images are Haar-null. Near
-such a point a straightening carries the frontier of `A` into finitely many hyperplanes and reads
-antilipschitz in the chart, so the frontier is chart-null there
-(`IsLocallyPolyhedralAt.exists_mem_nhds_addHaar_inter_frontier_eq_zero`); the model is second
-countable, so countably many such neighbourhoods cover each chart domain. -/
+/-- Every `B` between the interior of `A` and `A` integrates a density with the `|det|` law
+vanishing off `K` the same, when `A` is polyhedral at the points of `A ∩ K` off a set `Z` whose
+chart images are Haar-null (Bourbaki 11.3.4, first formula): the frontier of `A` is chart-null
+there. -/
 theorem Manifold.densityIntegral_ite_mem_eq_of_interior_subset [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {A B K Z : Set M}
@@ -1346,13 +1231,10 @@ theorem Manifold.densityIntegral_ite_mem_eq_of_interior_subset [IsManifold I 1 M
     fun _ hx ↦ Manifold.ite_mem_eq_ite_mem_of_interior_subset hρK hB hBA hx
 
 open Classical in
-/-- **The region side is integrable** (Bourbaki 11.3.4: the characteristic function of `A` is
-essentially integrable for `dη`), for every `B` between `Å` and `A`, under the hypotheses of the
-main theorem on the region, with `Z` only chart-null. Route: S1's integrability half moves `B` to
-`Å` (`Manifold.densityIntegrable_ite_mem_iff_of_interior_subset`), which is open; the compact
-`A ∩ K` meets finitely many chart neighbourhoods on which the chart density of the twisted `d` is
-integrable (`DifferentialForm.exists_integrableOn_chartDensity_twistedExtDeriv`), and off `K` the
-twisted `d` vanishes. -/
+/-- The twisted `d` of a `C¹` twisted form `η` vanishing off a closed `K` is integrable over every
+`B` between the interior of `A` and `A`, when `A ∩ K` is compact and `A` is polyhedral at the points
+of `A ∩ K` off a chart-null set (Bourbaki 11.3.4: the characteristic function of `A` is
+essentially integrable for $d\eta$). -/
 theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M] {k : ℕ}
     [Fact (finrank ℝ E = k + 1)] {A B K Z : Set M} (hK : IsClosed K)
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -1415,11 +1297,10 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
     simp only [Manifold.chartDensity, ite_eq_right h]
 
 open Classical in
-/-- **A continuous top form is integrable over the region**, for every `B` between `Å` and `A`:
-`τ` vanishing off `K` and `C^0` (continuous near) at the points of the compact `A ∩ K`, `o` an
-orientation on an open `U ⊇ A ∩ K`, `A` polyhedral at the points of `A ∩ K` off a set `Z` whose
-chart readings are Haar-null. Route as in `DifferentialForm.densityIntegrable_ite_twistedExtDeriv`,
-the local pieces from `DifferentialForm.exists_integrableOn_chartDensity_of_contMDiffAt`. -/
+/-- A top form `τ` vanishing off `K` and continuous at the points of the compact `A ∩ K` is
+integrable over every `B` between the interior of `A` and `A`, against an orientation `o` on an
+open `U ⊇ A ∩ K`, when `A` is polyhedral at the points of `A ∩ K` off a set `Z` whose chart
+readings are Haar-null. -/
 theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {A B K Z U : Set M}
     {τ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x} (hτK : ∀ x ∉ K, τ x = 0)
@@ -1475,8 +1356,8 @@ section ModelSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **A flat point is a regular boundary point**, at every class: where `P` agrees near `x` with
-`{ℓ ≤ c}`, `ℓ ≠ 0`, `ℓ x = c`, the identity straightens `P` onto that half-space. -/
+/-- A point near which `P ⊆ E` agrees with a closed half-space `{ℓ ≤ c}`, `ℓ ≠ 0`, `ℓ x = c`, is a
+regular boundary point of `P` at every class: the identity straightens `P`. -/
 theorem Manifold.mem_regularBoundary_of_eventuallyEq_setOf_le {n : WithTop ℕ∞} {P : Set E}
     {ℓ : E →L[ℝ] ℝ} {c : ℝ} {x : E} (hℓ : ℓ ≠ 0) (hx : ℓ x = c)
     (h : P =ᶠ[𝓝 x] {y | ℓ y ≤ c}) : x ∈ Manifold.regularBoundary 𝓘(ℝ, E) n P :=
@@ -1486,9 +1367,9 @@ theorem Manifold.mem_regularBoundary_of_eventuallyEq_setOf_le {n : WithTop ℕ�
     rw [map_id, id, hx]
     exact nhdsWithin_eq_iff_eventuallyEqSet.2 h⟩
 
-/-- **A regular boundary point of a set in the model is not interior**: an outward vector leaves
-the set (`Manifold.exists_outward_of_mem_regularBoundary`). On a manifold with boundary this fails:
-a point of `∂M` is a regular boundary point of `univ`. -/
+/-- A regular boundary point of a set in the model space is not interior to it: an outward vector
+leaves the set. On a manifold with boundary this fails: a boundary point of `M` is a regular
+boundary point of `Set.univ`. -/
 theorem Manifold.notMem_interior_of_mem_regularBoundary {A : Set E} {x : E}
     (hx : x ∈ Manifold.regularBoundary 𝓘(ℝ, E) 1 A) : x ∉ interior A := by
   obtain ⟨l, hl0, hout⟩ := Manifold.exists_outward_of_mem_regularBoundary 𝓘(ℝ, E) hx
@@ -1506,8 +1387,8 @@ theorem Manifold.notMem_interior_of_mem_regularBoundary {A : Set E} {x : E}
     inter_univ, image_id'] at h1
   exact h1 h2
 
-/-- **An outward vector of a half-space germ increases its form**: if `P` agrees near `z` with
-`{l ≤ l z}`, `l ≠ 0`, every `u` whose nearby rays leave `P` has `l u > 0`. -/
+/-- If `P` agrees near `z` with `{l ≤ l z}`, `l ≠ 0`, every `u` whose nearby rays leave `P` has
+`l u > 0`. -/
 theorem Manifold.pos_of_outward_of_eventuallyEq_setOf_le {P : Set E} {l : E →L[ℝ] ℝ} {z u : E}
     (hl : l ≠ 0) (hP : P =ᶠ[𝓝 z] {y | l y ≤ l z})
     (hu : ∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), z + t • v ∉ P) : 0 < l u := by

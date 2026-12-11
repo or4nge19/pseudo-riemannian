@@ -11,30 +11,38 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Pull
 /-!
 # Interior product of differential forms
 
-Contraction `i(ξ)` of a `C^n` differential form with a `C^n` vector field is Mathlib's fibrewise
-`ContinuousAlternatingMap.curryLeft`: it inserts `ξ x` into slot `0` (Bourbaki, *Variétés*
-8.3.2 (3)). No chart enters the definition; a chart enters only the proof that the result is again
-a `C^n` section, through the preferred trivializations of `TM` and of the trivial value bundle.
+The interior product `i(ξ)` of a `C^n` differential form with a `C^n` vector field inserts `ξ x`
+into the first slot, fibrewise by Mathlib's `ContinuousAlternatingMap.curryLeft` (Bourbaki,
+*Variétés* 8.3.2 (3)). This file proves that the result is again a `C^n` form, that `i(ξ)` squares
+to zero, and that it is natural under pullback.
 
-The operator is named `interiorProduct`, not `interior`: inside a `DifferentialForm.*` declaration
-the short name would shadow `_root_.interior`, which later files need for the
-`closure (interior s)` hypotheses of Mathlib's `extDerivWithin_extDerivWithin_apply`.
+## Main definitions
 
-This file owns:
+* `DifferentialForm.interiorProduct`: `i(ξ)` as a `𝕜`-bilinear map on `C^n` forms.
 
-* `inCoordinates_tangent_trivial_curryLeft`: the coordinate readout of slot-`0` insertion, for the
-  tangent bundle with a trivial value bundle;
-* `DifferentialForm.contMDiffAt_curryLeft`: slot-`0` insertion is `C^n` at a point where the form
-  and the field are, on raw fields;
-* `DifferentialForm.interiorProduct`: `i(ξ)` as a `𝕜`-bilinear map, with `interiorProduct_apply`
-  and `interiorProduct_apply_eq_zero` (it vanishes wherever the form does);
-* `DifferentialForm.interiorProduct_interiorProduct` and `interiorProduct_comm`: `i(ξ) ∘ i(ξ) = 0`
-  and the resulting anticommutation (Bourbaki 7.8.4 (4));
-* `DifferentialForm.pullback_curryLeft` and `DifferentialForm.pullbackₗ_interiorProduct`:
-  naturality `f^* (i(η) σ) = i(ξ) (f^* σ)` for `f`-related fields (Bourbaki 8.3.1 (1) with
-  8.3.2 (3)). Since `pullback` is fibrewise, the field-level form assumes only the relation
-  `mfderiv I I' f x (ξ x) = η (f x)` at the one point `x`: `f` is an arbitrary map, `ξ`, `η`, `σ`
-  arbitrary fields, and no smoothness enters.
+## Main statements
+
+* `DifferentialForm.contMDiffAt_curryLeft`: inserting a field into a form is `C^n` at a point
+  where both are, on fibrewise fields.
+* `DifferentialForm.interiorProduct_interiorProduct`, `DifferentialForm.interiorProduct_comm`:
+  `i(ξ) ∘ i(ξ) = 0`, and contractions with two fields anticommute (Bourbaki 7.8.4 (4)).
+* `DifferentialForm.pullback_curryLeft`, `DifferentialForm.pullbackₗ_interiorProduct`:
+  `f^* (i(η) σ) = i(ξ) (f^* σ)` for `f`-related fields (Bourbaki 8.3.1 (1) with 8.3.2 (3)).
+
+## Implementation notes
+
+No chart enters the definition; one enters only the proof of regularity, through the preferred
+trivializations of `TM` and of the trivial value bundle
+(`inCoordinates_tangent_trivial_curryLeft`). The fibrewise naturality
+`DifferentialForm.pullback_curryLeft` asks only `mfderiv I I' f x (ξ x) = η (f x)` at the one
+point `x`, with no smoothness of `f`, `ξ`, `η` or `σ`. The operator is called
+`DifferentialForm.interiorProduct` rather than *interior*, so that it does not shadow the
+topological `interior` inside the `DifferentialForm` namespace.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.4, 8.3.1 and
+  8.3.2.
 -/
 
 @[expose] public section
@@ -74,9 +82,9 @@ theorem inCoordinates_tangent_trivial_curryLeft {x₀ x : M}
   · exact ((trivializationAt E (TangentSpace I) x₀).symmL_continuousLinearMapAt hx v).symm
   · simp only [Function.comp_apply, Matrix.cons_val_succ]
 
-/-- **Slot-`0` insertion is `C^n` where both arguments are**, on raw fields: the readout of
-`curryLeft (σ x) (X x)` in the preferred trivialization at `x₀` is the continuous linear map
-`curryLeft` applied to the readouts of `σ` and of `X`
+/-- Inserting a vector field into the first slot of a form field is `C^n` at a point where both
+are: the reading of `curryLeft (σ x) (X x)` in the preferred trivialization at `x₀` is
+`ContinuousAlternatingMap.curryLeft` applied to the readings of `σ` and of `X`
 (`inCoordinates_tangent_trivial_curryLeft`). -/
 theorem DifferentialForm.contMDiffAt_curryLeft {X : Π x : M, TangentSpace I x}
     {σ : Π x : M, TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] Trivial M F x} {x₀ : M}
@@ -110,7 +118,7 @@ theorem DifferentialForm.contMDiffAt_curryLeft {X : Π x : M, TangentSpace I x}
   congr 1
   exact congrFun (Trivialization.coe_linearMapAt_of_mem (R := 𝕜) _ hy) (X y)
 
-/-- Interior product `i(ξ)σ`: insert the vector field into slot `0` of the form
+/-- The *interior product* `i(ξ) σ`: the vector field inserted into the first slot of the form
 (Bourbaki, *Variétés* 8.3.2 (3)). -/
 def DifferentialForm.interiorProduct {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -149,7 +157,7 @@ def DifferentialForm.interiorProduct {𝕜 : Type*} [NontriviallyNormedField �
     (x : M) : DifferentialForm.interiorProduct I X σ x = curryLeft (E := E) (F := F) (σ x) (X x) :=
   rfl
 
-/-- **Contraction is pointwise**: `i(X) σ` vanishes wherever `σ` does. -/
+/-- The interior product `i(X) σ` vanishes wherever `σ` does. -/
 theorem DifferentialForm.interiorProduct_apply_eq_zero
     (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) {σ : DifferentialForm (M := M) I F (k + 1) n}
     {x : M} (hx : σ x = 0) : DifferentialForm.interiorProduct I X σ x = 0 :=

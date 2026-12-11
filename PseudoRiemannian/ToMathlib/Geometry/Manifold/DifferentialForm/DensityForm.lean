@@ -11,36 +11,37 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 /-!
 # The twisted top form of a density
 
-Bourbaki, *Variétés* 10.3.3: a density with the `|det|` law is a twisted top form, the inverse of
-`DifferentialForm.orientedDensity`. No density carrier: a density stays a function of tangent
-frames (`Density.lean`). This file owns:
+A density with the `|det|` law is a twisted top form (Bourbaki, *Variétés* 10.3.3):
+`DifferentialForm.ofDensity` is the inverse of `DifferentialForm.orientedDensity`. This file
+computes it in charts and proves that it is as regular as the chart densities of the density.
 
-* `DifferentialForm.ofDensity` (definition): against an orientation `o` of the model, at `x`,
-  `o.frameSign e • ρ x e • det_e` on the model basis `e = finBasisOfFinrankEq`; the witness of
-  `Orientation.exists_eq_frameSign_smul`. Odd in `o` (`DifferentialForm.ofDensity_neg`).
-* `DifferentialForm.orientedDensity_ofDensity`: its oriented density is `ρ`, for every
-  orientation field.
+## Main definitions
+
+* `DifferentialForm.ofDensity`: against an orientation `o` of the model, at `x`, the top form
+  `o.frameSign e • ρ x e • det_e` on the model basis `e`; it is odd in `o`
+  (`DifferentialForm.ofDensity_neg`).
+
+## Main statements
+
+* `DifferentialForm.orientedDensity_ofDensity`: the oriented density of `ofDensity ρ` is `ρ`, for
+  every orientation field.
 * `Manifold.chartDensity_extChartAt`: the chart density at the chart image of `y` is `ρ y e`
   scaled by `|det|` of the chart transition.
-* `DifferentialForm.chartRepr_ofDensity_ite`: carried along the charts from `x`, its chart
-  representative at `x` is `o.frameSign e • det_e` times the chart density of `ρ` at `x`
-  (`Orientation.frameSign_ite_comp` and the law).
-* `DifferentialForm.contMDiffAt_ofDensity_iff`, `DifferentialForm.contMDiffAt_ofDensity`
-  (**regularity**): the carried form is `C^m` at `x` iff the chart density of `ρ` at `x` is `C^m`
-  within `range I` at the chart centre.
+* `DifferentialForm.chartRepr_ofDensity_ite`: carried along the charts from `x`, the chart
+  representative of `ofDensity ρ` at `x` is `o.frameSign e • det_e` times the chart density.
+* `DifferentialForm.contMDiffAt_ofDensity_iff`: carried along the charts from `x`,
+  `ofDensity ρ` is `C^m` at `x` iff the chart density of `ρ` at `x` is `C^m` within `range I` at
+  the chart centre.
 
-**Hypotheses.**
-* The `|det|` law of `ρ` in `orientedDensity_ofDensity`: FORCED (without it `ρ` is not
-  determined by its value on one frame; `ρ x b = (b 0)²` on `ℝ` is not `orientedDensity` of any
-  top form).
-* The `|det|` law in the regularity theorems: FORCED (paper: `M = ℝ` with the atlas `{id, 2x}`,
-  `chartAt y = id` for `y < 0` and `2x` for `y ≥ 0`, `ρ y b = a(y) (b 0)²` with `a = 4` on
-  `y < 0` and `1` on `y ≥ 0`: the chart density at `0` is `1`, while the carried form reads
-  `2 dx` left of `0` and `dx` right of it).
-* `IsManifold I 1 M`, `FiniteDimensional ℝ E`, `finrank ℝ E = n`: ROUTE/definition
-  (`chartDensity`, `Orientation ℝ E (Fin n)`, the model basis).
-* Regularity of the chart density at the centre: FORCED (it is the converse,
-  `contMDiffAt_ofDensity_iff`).
+## Implementation notes
+
+A twisted form is a function odd in the orientation of the model, so no orientation bundle and
+no density bundle are built. The `|det|` law cannot be dropped: `ρ x b = (b 0)²` on `ℝ` is the
+oriented density of no top form.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.3.3.
 -/
 
 @[expose] public section
@@ -60,10 +61,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The model basis on which a density is read. -/
 local notation "𝐞" => finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
 
-/-- **The twisted top form of a density** (Bourbaki, *Variétés* 10.3.3): at `x` and against the
-orientation `o`, `o.frameSign e • ρ x e • det_e` on the model basis `e`; odd in `o`
-(`ofDensity_neg`), and for `ρ` with the `|det|` law its oriented density is `ρ` again
-(`orientedDensity_ofDensity`), for every orientation field. -/
+/-- The *twisted top form* of a density (Bourbaki, *Variétés* 10.3.3): at `x` and against the
+orientation `o`, `o.frameSign e • ρ x e • det_e` on the model basis `e`. For `ρ` with the `|det|`
+law its oriented density is `ρ` again (`DifferentialForm.orientedDensity_ofDensity`). -/
 def DifferentialForm.ofDensity (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x : M)
     (o : Orientation ℝ E (Fin n)) : TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x :=
   o.frameSign (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) •
@@ -86,8 +86,8 @@ theorem DifferentialForm.ofDensity_apply (ρ : Π x : M, (Fin n → TangentSpace
   rw [← smul_smul]
   rfl
 
-/-- **Densities are twisted top forms**: the oriented density of `ofDensity ρ` is `ρ`, for every
-orientation field, when `ρ` has the `|det|` law. -/
+/-- A density with the `|det|` law is the oriented density of its twisted top form, for every
+orientation field. -/
 theorem DifferentialForm.orientedDensity_ofDensity
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -122,9 +122,8 @@ theorem Manifold.chartDensity_extChartAt {ρ : Π x : M, (Fin n → TangentSpace
   rw [Manifold.chartDensity, (extChartAt I x).left_inv hy]
   exact hρ y _ 𝐞
 
-/-- **The chart reading of the carried twisted top form**: carried along the charts from `x`,
-`ofDensity ρ` reads in the chart at `x` as `o.frameSign e • det_e` times the chart density of
-`ρ` at `x`. -/
+/-- Carried along the charts from `x`, the twisted top form of `ρ` reads in the chart at `x` as
+`o.frameSign e • det_e` times the chart density of `ρ` at `x`. -/
 theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (o : Orientation ℝ E (Fin n))
     {x y : M} (hy : y ∈ (extChartAt I x).source) :
@@ -147,9 +146,8 @@ theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, (Fin n → Tang
       (if 0 < (tangentCoordChange I x y y).det then o else -o).frameSign 𝐞 * 𝐞.detCLM v *
         sign_mul_abs (tangentCoordChange I x y y).det
 
-/-- **Regularity of the twisted top form, both ways**: carried along the charts from `x`, the
-twisted top form of a density with the `|det|` law is `C^m` at `x` iff its chart density at `x`
-is `C^m` within `range I` at the centre. -/
+/-- Carried along the charts from `x`, the twisted top form of a density with the `|det|` law is
+`C^m` at `x` iff its chart density at `x` is `C^m` within `range I` at the centre. -/
 theorem DifferentialForm.contMDiffAt_ofDensity_iff
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {m : ℕ∞ω}
@@ -183,9 +181,9 @@ theorem DifferentialForm.contMDiffAt_ofDensity_iff
             W ≃L[ℝ] (ℝ →L[ℝ] W)).toContinuousLinearMap)).congr_of_eventuallyEq_of_mem
       (heq.trans (Eventually.of_forall fun w ↦ ContinuousAlternatingMap.ext fun v ↦ rfl)) hx⟩
 
-/-- **Regularity of the twisted top form**: a density with the `|det|` law whose chart density at
-`x` is `C^m` at the centre within the model range has a `C^m` reading against any orientation
-carried along the charts from `x`. -/
+/-- A density with the `|det|` law whose chart density at `x` is `C^m` at the centre within the
+model range has a `C^m` twisted top form, against any orientation carried along the charts from
+`x`. -/
 theorem DifferentialForm.contMDiffAt_ofDensity
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {m : ℕ∞ω}

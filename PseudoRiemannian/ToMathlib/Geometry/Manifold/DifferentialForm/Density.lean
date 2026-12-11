@@ -24,138 +24,44 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ExtD
 /-!
 # The integral of a density
 
-A density on `M` is a `W`-valued function of tangent frames,
-`ρ : Π x : M, (Fin n → TangentSpace I x) → W`; one obeying the `|det|` law is an oriented top form
-read against any orientation (`Orientation.exists_eq_frameSign_smul`), so no density carrier is
-introduced. This file owns the ONE integral (Bourbaki, *Variétés* 10.1–10.4):
+A *density* on a real manifold `M` of dimension `n` is a function of tangent frames,
+`ρ : Π x : M, (Fin n → TangentSpace I x) → W`; it obeys the `|det|` law if
+`ρ x (L ∘ b) = |det L| • ρ x b`. A density is integrable when a countable chart partition of its
+support carries integrable chart densities with summable norms, and its integral is the sum of the
+chart integrals. Under the `|det|` law this does not depend on the partition, and the integral is
+additive, local and invariant under `C¹` diffeomorphisms.
 
-* `Manifold.IsChartPartition`: a countable set of chart centres with disjoint, chart-measurable
-  pieces covering a set up to chart-null sets. The centres form a set, not a sequence `ℕ → M`,
-  so an empty manifold carries the empty partition.
-* `Manifold.chartDensity`: a density read in the chart at `x₀`, on the chart frame of the model
-  basis `finBasisOfFinrankEq`.
-* `Manifold.DensityIntegrable`, `Manifold.densityIntegral`: integrability over some chart
-  partition of the support, and the sum of the chart integrals (`0` unless integrable).
-* `Manifold.densityIntegral_zero`, `Manifold.densityIntegrable_of_isEmpty`,
-  `Manifold.densityIntegral_of_isEmpty`, `Manifold.densityIntegral_of_not_completeSpace`.
-* **Well-definedness** (T1), `Manifold.densityIntegral_eq_tsum`: for a density with the `|det|`
-  law, every chart partition of the support computes the integral. The route is the common
-  refinement: `Manifold.setIntegral_chartDensity_eq` changes chart on a piece
-  (`integral_image_eq_integral_abs_det_fderiv_smul` against `Manifold.abs_det_smul_chartDensity`),
-  `Manifold.hasSum_setIntegral_chartDensity` refines one piece by a partition, and
-  `Manifold.tsum_setIntegral_chartDensity_eq` exchanges the two sums (no completeness of `W`).
-* **Locality** (L1b), `Manifold.densityIntegral_eq_setIntegral`: a density supported in one chart
-  integrates as its chart density there, with no integrability hypothesis: an integrable density
-  is integrable on every chart domain (`Manifold.integrableOn_chartDensity_target`). On the
-  model space it is the integral of the density on the model basis
-  (`Manifold.densityIntegral_modelSpace`).
-* **Naturality** (L1c, Bourbaki 10.4.2), `Manifold.densityIntegral_comp_diffeomorph`: a `C^1`
-  diffeomorphism preserves the integral. `Manifold.exists_isChartPartition_comp_diffeomorph`
-  transports a chart partition along `Φ`: the preimage of the pieces lies in countably many
-  Lindelöf chart domains (`Manifold.isLindelof_extChartAt_source`), covered by countably many
-  charts of `M` and cut into pieces by `Manifold.exists_isChartPartition`; each piece changes
-  variables across `Φ` (`Manifold.setIntegral_chartDensity_comp`,
-  `Manifold.integrableOn_chartDensity_comp_iff`, the area formula through a linear equivalence of
-  the model bases, `Manifold.abs_det_smul_chartDensity_eq`), measurability crosses by Lusin–Souslin
-  (`Manifold.measurableSet_extChartAt_target_inter_image`) and chart-null sets by
-  `addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero`
-  (`Manifold.addHaar_extChartAt_target_inter_image_eq_zero`,
-  `Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero`). The converse direction is the same
-  construction along `Φ⁻¹` (`Manifold.comp_diffeomorph_symm_comp`); the pullback keeps the `|det|`
-  law (`Manifold.comp_diffeomorph_abs_det_smul`).
-* Chart transitions, over any nontrivially normed field: a map `f` read between charts carries
-  chart readings onto chart readings of the image (`Manifold.image_extChartAt_comp_comp_symm`), is
-  injective where `f` is (`Manifold.injOn_extChartAt_comp_comp_symm`), with derivative
-  `tangentCoordChange ∘ mfderiv f ∘ tangentCoordChange`
-  (`Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm`); `f = id` gives the chart transition
-  (`Manifold.image_extChartAt_comp_symm`, `Manifold.injOn_extChartAt_comp_symm`,
-  `Manifold.hasFDerivWithinAt_extChartAt_comp_symm`), and conjugating by it keeps determinants
-  (`Manifold.det_tangentCoordChange_conj`). Open sets read measurably in every chart
-  (`IsOpen.measurableSet_extChartAt_target_inter`), and so does every set read measurably in one
-  chart containing it (`Manifold.measurableSet_extChartAt_target_inter`), as does `O ∩ f ⁻¹' K`
-  for `f` continuous on the open `O` and `K` closed
-  (`Manifold.measurableSet_extChartAt_target_inter_preimage`) and `P ∩ f ⁻¹' B` for `f`
-  continuous on `P` (`Manifold.measurableSet_extChartAt_target_inter_inter_preimage`). Chart-null
-  sets are chart-free (`Manifold.addHaar_extChartAt_target_inter_eq_zero`) and have measurable
-  chart-null hulls over a Lindelöf set (`Manifold.exists_superset_addHaar_eq_zero`); a Lindelöf
-  set of a manifold is hereditarily Lindelöf (`Manifold.isLindelof_of_subset`).
-* Chart readings of `C¹` maps: open neighbourhoods on which a map `C¹` at a point reads Lipschitz
-  between any two charts (`Manifold.exists_isOpen_lipschitzOnWith_extChartAt`), and antilipschitz
-  where its derivative is injective (`Manifold.exists_isOpen_antilipschitz_extChartAt`, corners
-  included, through `ContDiffWithinAt.exists_antilipschitzWith`).
-* Null sets: `C¹` maps carry chart-null sets to sets whose chart readings are `H^k`-null, `k` the
-  source dimension (`Manifold.hausdorffMeasure_extChartAt_image_eq_zero`); antilipschitz readings
-  pull `H^k`-null sets back to chart-null sets
-  (`Manifold.addHaar_extChartAt_target_inter_inter_preimage_eq_zero`); and chart-nullness is
-  local (`Manifold.addHaar_extChartAt_target_inter_eq_zero_of_forall_mem_nhds`, Lindelöf).
-* Partitions and families: chart partitions inside given open sets
-  (`Manifold.exists_isChartPartition_of_subset`), and up to chart-null sets
-  (`Manifold.IsChartPartition.mono`); integrability read on any one chart partition
-  (`Manifold.densityIntegrable_iff`); the change of variables along a map differentiable only
-  within the piece, through a derivative field `D`
-  (`Manifold.setIntegral_chartDensity_comp_of_hasFDerivWithinAt`,
-  `Manifold.integrableOn_chartDensity_comp_iff_of_hasFDerivWithinAt`); and matched chart
-  partitions of two manifolds, piece by piece, compute one integral
-  (`Manifold.densityIntegrable_and_densityIntegral_eq_of_matched`).
-* Derivatives across charts: a tangent coordinate change is invertible
-  (`Manifold.isInvertible_tangentCoordChange`), `mfderiv` read between charts is the coordinate
-  changes around it (`Manifold.tangentCoordChange_mfderiv_apply`), so its invertibility is
-  chart-free (`Manifold.isInvertible_mfderiv_of_apply_eq`); an injective `mfderiv` of a map `C¹` at
-  a point stays injective nearby (`ContMDiffAt.eventually_injective_mfderiv`); for a map into the
-  model, `mfderiv` on the coordinate change is the within derivative of the chart reading
-  (`Manifold.mfderiv_tangentCoordChange_eq_fderivWithin`,
-  `Manifold.isInvertible_mfderiv_of_fderivWithin`,
-  `Manifold.differentiableWithinAt_comp_extChartAt_symm`), and open sets read as neighbourhoods
-  within the model range (`Manifold.extChartAt_target_inter_preimage_mem_nhdsWithin`). On a set
-  where `g` is `C¹` with injective derivative, `g` pulls `H^k`-null sets back to chart-null sets,
-  `k` the dimension of `M`
-  (`Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero_of_hausdorffMeasure`).
-* Forms read in their own chart: `C¹` forms read continuously
-  (`DifferentialForm.continuousAt_chartRepr_extChartAt`,
-  `DifferentialForm.chartRepr_extChartAt_apply_tangentCoordChange`); an odd form vanishing off
-  `K` and continuous in its chart at a point outside the interior of `K` vanishes there
-  (`DifferentialForm.eq_zero_of_notMem_interior`); its twisted exterior derivative vanishes there
-  too when `K` is closed and the form is `C¹`
-  (`DifferentialForm.twistedExtDeriv_eq_zero_of_notMem_interior`). Evaluated on frames through
-  tangent coordinate changes and inverse chart derivatives it is continuous
-  (`DifferentialForm.continuousAt_apply_tangentCoordChange`,
-  `DifferentialForm.continuousAt_smul_apply_inverse_fderivWithin`).
-* **Chart-null sets do not count**: densities agreeing off a set Haar-null in every chart are
-  integrable together (`Manifold.densityIntegrable_congr`) and, one of them with the `|det|` law,
-  have one integral (`Manifold.densityIntegral_congr`).
-* **Dominated convergence** (`Manifold.densityIntegrable_and_tendsto_densityIntegral`): densities
-  with the `|det|` law bounded by a multiple of one integrable density and converging off a
-  chart-null set have an integrable limit, whose integral is the limit of theirs (one chart
-  partition of the dominating support, dominated convergence on each piece and Tannery on the sum).
-* **Additivity**: the zero density is integrable (`Manifold.densityIntegrable_zero`), and a sum of
-  integrable densities with the `|det|` law is integrable with the sum of the integrals
-  (`Manifold.densityIntegrable_add_and_densityIntegral_add`, and over a finite set
-  `Manifold.densityIntegrable_finset_sum_and_densityIntegral_finset_sum`): one chart partition of
-  the union of the two partitioned supports serves all three (T1).
-* Oriented top forms: `DifferentialForm.orientedDensity o σ`, the density `b ↦ o.frameSign b • σ b`,
-  with the `|det|` law (`DifferentialForm.orientedDensity_comp`); for a twisted form, odd in the
-  orientation, it does not depend on the orientation field (`orientedDensity_eq_of_odd`).
-* Twisted forms (Bourbaki 10.3.4): `DifferentialForm.twistedExtDeriv`, `d` of a form odd in the
-  orientation of the model, read by carrying the orientation along the preferred chart
-  transitions, odd again (`twistedExtDeriv_neg`). Carrying is a cocycle near each point
-  (`Manifold.eventually_ite_det_tangentCoordChange`), so in a chart domain the twisted `d` is `d`
-  of one ordinary form (`twistedExtDeriv_ite_eq_extDeriv`); an orientation on an open `U`
-  (`Manifold.IsOrientationOn`, Bourbaki 10.2.3) is locally its own chart transport
-  (`Manifold.IsOrientationOn.eventually_eq`), so there the twisted `d` is `d` of the ordinary form
-  it reads (`twistedExtDeriv_eq_extDeriv`); a `C¹` twisted form has chart
-  densities of its twisted `d` integrable near each point
-  (`exists_integrableOn_chartDensity_twistedExtDeriv`, on a manifold of class `2`);
-  `DifferentialForm.chartDensity_twistedExtDeriv` gives the chart identity at every point.
-  A `C^0` top form also has a locally integrable density against an orientation carried from
-  the point (`exists_integrableOn_chartDensity_of_contMDiffAt`). A form
-  carried from one orientation has the regularity of the one carried from any other
-  (`DifferentialForm.contMDiffAt_ite_det_of_odd`); carrying by the sign of the derivative of a
-  `C¹` map into the model is the same cocycle (`Manifold.eventually_ite_det_mfderiv`); and a `C^m`
-  form read through the inverse derivative of a `C^(m + 1)` map `φ` into the model,
-  `y ↦ ω y ∘ (dφ y)⁻¹`, is `C^m`
-  (`DifferentialForm.contMDiffAt_compContinuousLinearMap_inverse_mfderiv`, read in the chart: the
-  chart representative against the inverse chart derivative), the pushforward of a form along a
-  straightening.
+## Main definitions
+
+* `Manifold.IsChartPartition`: countably many chart centres with disjoint pieces, measurable in
+  their charts, covering a set up to a *chart-null* set, Haar-null in every chart.
+* `Manifold.chartDensity`: a density read in a chart, on the chart frame of the model basis.
+* `Manifold.DensityIntegrable`, `Manifold.densityIntegral`: the integral, `0` unless integrable.
+* `DifferentialForm.orientedDensity`, `DifferentialForm.twistedExtDeriv`: the density of a top form
+  against a pointwise orientation, and the exterior derivative of a twisted form.
+
+## Main statements
+
+* `Manifold.densityIntegral_eq_tsum`: every chart partition of the support computes the integral.
+* `Manifold.densityIntegrable_add_and_densityIntegral_add`, `Manifold.densityIntegral_congr`,
+  `Manifold.densityIntegral_eq_setIntegral`: additivity; chart-null sets do not count; a density
+  supported in one chart integrates as its chart density.
+* `Manifold.densityIntegral_comp_diffeomorph`: invariance under `C¹` diffeomorphisms.
+* `Manifold.densityIntegrable_and_tendsto_densityIntegral`: dominated convergence.
+* `DifferentialForm.orientedDensity_eq_of_odd`: a twisted top form has one density.
+
+## Implementation notes
+
+The integral is built from the Haar measure of the model basis in charts, with no
+`MeasureTheory.Measure` on `M`. The `|det|` law is a hypothesis of the statements rather than part
+of a structure, and a twisted form is a function odd in the orientation of the model, so no
+density or orientation bundle is built. Bourbaki defines the measure of a twisted top form on a
+Hausdorff manifold without boundary (10.1.6, 10.4.3); here `M` need not be Hausdorff, and it may
+have corners.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.1–10.4.
 -/
 
 @[expose] public section
@@ -281,9 +187,8 @@ theorem Manifold.isInvertible_tangentCoordChange [IsManifold I 1 M] {a b p : M}
     fun _ ↦ (tangentCoordChange_comp ⟨⟨hp.2, hp.1⟩, hp.2⟩).trans (tangentCoordChange_self hp.2),
     rfl⟩
 
-/-- **The derivative read in two charts is the chart derivative**, applied: at `p` in the chart
-domain at `x` with `f p` in that at `y`, `mfderiv f p` between the tangent coordinate changes is
-the within derivative of `f` read between the two charts. -/
+/-- At `p` in the chart domain at `x` with `f p` in that at `y`, `mfderiv f p` between the tangent
+coordinate changes is the within derivative of `f` read between the two charts. -/
 theorem Manifold.tangentCoordChange_mfderiv_apply [IsManifold I 1 M] [IsManifold J 1 N]
     {f : M → N} {x p : M} {y : N}
     (hp : p ∈ (extChartAt I x).source) (hf : MDifferentiableAt I J f p)
@@ -298,9 +203,8 @@ theorem Manifold.tangentCoordChange_mfderiv_apply [IsManifold I 1 M] [IsManifold
   exact (DFunLike.congr_fun (h.fderivWithin (I.uniqueDiffOn _
     (extChartAt_target_subset_range x ((extChartAt I x).map_source hp)))) w).symm
 
-/-- **An invertible chart derivative makes `mfderiv` invertible**: if `mfderiv f p` read between
-the tangent coordinate changes of the charts at `x` and `y` is an isomorphism `e`, `mfderiv f p`
-is invertible. -/
+/-- If `mfderiv f p` read between the tangent coordinate changes of the charts at `x` and `y` is
+an isomorphism `e`, then `mfderiv f p` is invertible. -/
 theorem Manifold.isInvertible_mfderiv_of_apply_eq [IsManifold I 1 M] [IsManifold J 1 N]
     {f : M → N} {x p : M} {y : N}
     (hp : p ∈ (extChartAt I x).source) (hfp : f p ∈ (extChartAt J y).source) {e : E ≃L[𝕜] E'}
@@ -404,9 +308,9 @@ theorem Manifold.exists_isOpen_extChartAt_target_inter_preimage_subset {y : M} {
   have hz' := (interior_subset hz.2).1
   rwa [mem_preimage, (extChartAt I y).right_inv hz.1] at hz'
 
-/-- **Local bi-Lipschitz reading of an immersion**: a map `C¹` at `y` with injective derivative
-there is `C¹` on an open neighbourhood `V` of `y`, read between the charts at `y` and `f y` on
-`V`, and its reading is antilipschitz on the chart reading of `V` (corners included). -/
+/-- A map `C¹` at `y` with injective derivative there is `C¹` on an open neighbourhood `V` of
+`y`, read between the charts at `y` and `f y`, and its reading is antilipschitz on the chart
+reading of `V`, corners included. -/
 theorem Manifold.exists_isOpen_antilipschitz_extChartAt [IsManifold I 1 M] [IsManifold J 1 N]
     {f : M → N} {y : M} (hf : ContMDiffAt I J 1 f y) (hinj : Injective (mfderiv I J f y)) :
     ∃ V : Set M, IsOpen V ∧ y ∈ V ∧
@@ -429,8 +333,8 @@ theorem Manifold.exists_isOpen_antilipschitz_extChartAt [IsManifold I 1 M] [IsMa
     fun z hz z' hz' ↦ hK't.le_mul_dist ⟨z, hVt hz⟩ ⟨z', hVt hz'⟩⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- **Local Lipschitz reading**: a map `C¹` at `y` with `f y` in the chart at `x` has, on an open
-neighbourhood `V` of `y`, a Lipschitz reading between the charts at `y` and `x`. -/
+/-- A map `C¹` at `y` with `f y` in the chart at `x` has, on an open neighbourhood `V` of `y`, a
+Lipschitz reading between the charts at `y` and `x`. -/
 theorem Manifold.exists_isOpen_lipschitzOnWith_extChartAt [IsManifold I 1 M] [IsManifold J 1 N]
     {f : M → N} {y : M} {x : N} (hf : ContMDiffAt I J 1 f y)
     (hy : f y ∈ (extChartAt J x).source) :
@@ -445,8 +349,8 @@ theorem Manifold.exists_isOpen_lipschitzOnWith_extChartAt [IsManifold I 1 M] [Is
     (hf.continuousAt.preimage_mem_nhds ((isOpen_extChartAt_source x).mem_nhds hy))
   exact ⟨V, hVo, hyV, fun p hp ↦ ⟨(hVU hp).2, (hVU hp).1⟩, K, hKt.mono hVt⟩
 
-/-- **An injective derivative stays injective nearby** (finite dimension): read in charts the
-derivative of a `C¹` map is continuous, and a map with a left inverse keeps one nearby. -/
+/-- In finite dimension, the derivative of a `C¹` map that is injective at a point stays injective
+nearby: read in charts it is continuous, and a map with a left inverse keeps one nearby. -/
 theorem ContMDiffAt.eventually_injective_mfderiv [IsManifold I 1 M] [IsManifold J 1 N]
     [FiniteDimensional ℝ E'] {f : M → N} {q : M}
     (hf : ContMDiffAt I J 1 f q) (hinj : Injective (mfderiv I J f q)) :
@@ -505,8 +409,8 @@ theorem ContMDiffAt.eventually_injective_mfderiv [IsManifold I 1 M] [IsManifold 
         (hcs v'))
 
 omit [FiniteDimensional ℝ E] in
-/-- **The derivative of a map into the model, read in a chart**: `mfderiv φ p` on the tangent
-coordinate change from the chart at `x` is the within derivative of `φ` read in that chart. -/
+/-- For a map `φ` into the model, `mfderiv φ p` on the tangent coordinate change from the chart at
+`x` is the within derivative of `φ` read in that chart. -/
 theorem Manifold.mfderiv_tangentCoordChange_eq_fderivWithin [IsManifold I 1 M] {φ : M → E}
     {x p : M}
     (hp : p ∈ (extChartAt I x).source) (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ p) (w : E) :
@@ -517,7 +421,8 @@ theorem Manifold.mfderiv_tangentCoordChange_eq_fderivWithin [IsManifold I 1 M] {
       (by rw [extChartAt_model_space_eq_id]; rfl))
 
 omit [FiniteDimensional ℝ E] in
-/-- **An invertible chart derivative makes the derivative of a map into the model invertible.** -/
+/-- A map into the model whose within derivative read in a chart is invertible has invertible
+`mfderiv`. -/
 theorem Manifold.isInvertible_mfderiv_of_fderivWithin [IsManifold I 1 M] {φ : M → E} {x p : M}
     (hp : p ∈ (extChartAt I x).source) (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ p)
     (hD : (fderivWithin ℝ (φ ∘ (extChartAt I x).symm) (range I)
@@ -530,8 +435,8 @@ theorem Manifold.isInvertible_mfderiv_of_fderivWithin [IsManifold I 1 M] {φ : M
           (DFunLike.congr_fun he w).symm)
 
 omit [FiniteDimensional ℝ E] in
-/-- **A neighbourhood within the model range from an open set**: the chart reading of an open
-set is a neighbourhood within the model range of each of its points. -/
+/-- The chart reading of an open set is a neighbourhood within the model range of each of its
+points. -/
 theorem Manifold.extChartAt_target_inter_preimage_mem_nhdsWithin {x : M} {V : Set M}
     (hV : IsOpen V) {z : E} (hz : z ∈ (extChartAt I x).target)
     (hzV : (extChartAt I x).symm z ∈ V) :
@@ -542,8 +447,8 @@ theorem Manifold.extChartAt_target_inter_preimage_mem_nhdsWithin {x : M} {V : Se
     (((continuousOn_extChartAt_symm x) z hz).preimage_mem_nhdsWithin (hV.mem_nhds hzV))
 
 omit [FiniteDimensional ℝ E] in
-/-- **A map into the model, read in a chart, is differentiable within the model range** at the
-reading of a point of differentiability in the chart domain. -/
+/-- A map into the model, read in a chart, is differentiable within the model range at the reading
+of a point of differentiability in the chart domain. -/
 theorem Manifold.differentiableWithinAt_comp_extChartAt_symm [IsManifold I 1 M] {φ : M → E}
     {x p : M}
     (hp : p ∈ (extChartAt I x).source) (hφ : MDifferentiableAt I 𝓘(ℝ, E) φ p) :
@@ -567,10 +472,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H' : Type*} [TopologicalSpace H'] (J : ModelWithCorners ℝ E' H')
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 
-/-- **Antilipschitz readings pull `H^k`-null sets back to chart-null sets**: if the reading of
-`f` between the charts at `y` and `x` is antilipschitz on the reading of `V`, then `V ∩ f ⁻¹' Z`
-is Haar-null in the chart at `y` whenever the reading of `Z` at `x` is `H^k`-null, `k` the
-dimension at `y`. -/
+/-- If the reading of `f` between the charts at `y` and `x` is antilipschitz on the reading of
+`V`, then `V ∩ f ⁻¹' Z` is Haar-null in the chart at `y` whenever the reading of `Z` at `x` is null
+for the `k`-dimensional Hausdorff measure, `k` the dimension at `y`. -/
 theorem Manifold.addHaar_extChartAt_target_inter_inter_preimage_eq_zero {k : ℕ}
     (hk : finrank ℝ E = k) {f : M → N} {y : M} {x : N} {V : Set M}
     (hV : V ⊆ (extChartAt I y).source ∩ f ⁻¹' (extChartAt J x).source) {K : ℝ≥0}
@@ -599,9 +503,9 @@ theorem Manifold.addHaar_extChartAt_target_inter_inter_preimage_eq_zero {k : ℕ
     infer_instance
   exact Measure.absolutelyContinuous_isAddHaarMeasure Measure.addHaar μH[k] h0
 
-/-- **`C¹` maps carry chart-null sets to `H^k`-null sets**: for `f` `C¹` at every point of a
-Lindelöf set `S` and `Z ⊆ S` Haar-null in every chart, the reading of `f '' Z` in every chart of
-the target is `H^k`-null, `k` the dimension of the source. -/
+/-- For `f` `C¹` at every point of a Lindelöf set `S` and `Z ⊆ S` Haar-null in every chart, the
+reading of `f '' Z` in every chart of the target is null for the `k`-dimensional Hausdorff measure,
+`k` the dimension of the source. -/
 theorem Manifold.hausdorffMeasure_extChartAt_image_eq_zero [IsManifold I 1 M] [IsManifold J 1 N]
     {k : ℕ} (hk : finrank ℝ E = k) {f : M → N} {S : Set M} (hS : IsLindelof S)
     (hf : ∀ y ∈ S, ContMDiffAt I J 1 f y) {Z : Set M} (hZS : Z ⊆ S)
@@ -636,9 +540,8 @@ theorem Manifold.hausdorffMeasure_extChartAt_image_eq_zero [IsManifold I 1 M] [I
       (measure_mono_null (inter_subset_inter_right _ (preimage_mono inter_subset_right))
         (hZ y)), mul_zero]
 
-/-- **Chart-nullness is local**: a set each point of which, in the domain of the chart at `x₀`,
-has a neighbourhood meeting it in a set Haar-null in that chart, is Haar-null in that chart.
-Countably many of the neighbourhoods cover its part in the chart domain (Lindelöf). -/
+/-- A set each point of which, in the domain of the chart at `x₀`, has a neighbourhood meeting it
+in a set Haar-null in that chart, is Haar-null in that chart. -/
 theorem Manifold.addHaar_extChartAt_target_inter_eq_zero_of_forall_mem_nhds {T : Set M} {x₀ : M}
     (hT : ∀ y ∈ T ∩ (extChartAt I x₀).source, ∃ V ∈ 𝓝 y, Measure.addHaar
       ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' (V ∩ T)) = 0) :
@@ -671,14 +574,14 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
       (extChartAt I x₀).symm ⁻¹' (A \ ⋃ x ∈ s, P x)) = 0
 
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
-`finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
+`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
 def Manifold.chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
-/-- **Integrable density** (Bourbaki, *Variétés* 10.1): a chart partition of its support up to
-chart-null sets, on whose pieces the chart densities are integrable with summable norms. -/
+/-- A density is *integrable* if some chart partition of its support has pieces on which the chart
+densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). -/
 def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
@@ -690,9 +593,9 @@ def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
         ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar
 
 open Classical in
-/-- **The integral of a density** (Bourbaki, *Variétés* 10.1–10.4): the sum of its chart
-integrals over a chart partition of its support; `0` unless integrable. The ONE integral: an
-oriented top form enters as the density `b ↦ o.frameSign b • φ b` (`frameSign_comp_smul`). -/
+/-- The *integral* of a density: the sum of its chart integrals over a chart partition of its
+support, `0` unless the density is integrable (Bourbaki, *Variétés* 10.1–10.4). A top form enters
+against an orientation, as `DifferentialForm.orientedDensity`. -/
 def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : W :=
   if h : Manifold.DensityIntegrable I ρ then
@@ -744,9 +647,8 @@ theorem Manifold.densityIntegrable_zero [IsManifold I 1 M] [Fact (finrank ℝ E 
   ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim,
     pairwiseDisjoint_empty, fun x₀ ↦ by simp⟩, fun _ h ↦ h.elim, summable_empty⟩
 
-/-- **Chart partitions inside given open sets**: a set covered by countably many open sets `U x`,
-each inside the chart domain at `x`, and measurable in each of those charts, is the disjoint union
-of pieces `P x ⊆ U x`. -/
+/-- A set covered by countably many open sets `U x`, each inside the chart domain at `x`, and
+measurable in each of those charts, is the disjoint union of pieces `P x ⊆ U x`. -/
 theorem Manifold.exists_isChartPartition_of_subset {t S : Set M} {U : M → Set M}
     (ht : t.Countable) (hUo : ∀ x ∈ t, IsOpen (U x))
     (hUs : ∀ x ∈ t, U x ⊆ (extChartAt I x).source) (hS : S ⊆ ⋃ x ∈ t, U x)
@@ -775,8 +677,8 @@ theorem Manifold.exists_isChartPartition_of_subset {t S : Set M} {U : M → Set 
     · exact disjoint_left.2 fun z hz hz' ↦ hz.2 (mem_iUnion₂.2 ⟨x', hx', mem_iUnion.2 ⟨h, hz'.1.1⟩⟩)
   · rw [hU, Set.sdiff_self, preimage_empty, inter_empty, measure_empty]
 
-/-- **Chart partitions exist**: a set covered by countably many chart domains and measurable in each
-of their charts is the disjoint union of pieces, one inside each chart domain. -/
+/-- A set covered by countably many chart domains and measurable in each of their charts is the
+disjoint union of pieces, one inside each chart domain. -/
 theorem Manifold.exists_isChartPartition {t S : Set M} (ht : t.Countable)
     (hS : S ⊆ ⋃ x ∈ t, (extChartAt I x).source)
     (hm : ∀ x ∈ t, MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' S)) :
@@ -794,8 +696,7 @@ theorem Manifold.IsChartPartition.mono {s : Set M} {P : M → Set M} {S S' N : S
     (fun _ ⟨hw, hwS, hwP⟩ ↦ (hS hwS).elim (fun h ↦ Or.inl ⟨hw, h, hwP⟩) fun h ↦ Or.inr ⟨hw, h⟩)
     (measure_union_null (hP.2.2.2.2 x₀) (hN x₀))⟩
 
-/-- **Measurability in a chart is chart-free**: a set inside the chart at `a`, measurable in that
-chart, is measurable in every chart. -/
+/-- A set inside the chart at `a`, measurable in that chart, is measurable in every chart. -/
 theorem Manifold.measurableSet_extChartAt_target_inter [IsManifold I 1 M] {a : M} {B : Set M}
     (hB : B ⊆ (extChartAt I a).source)
     (hm : MeasurableSet ((extChartAt I a).target ∩ (extChartAt I a).symm ⁻¹' B)) (b : M) :
@@ -817,8 +718,8 @@ theorem Manifold.measurableSet_extChartAt_target_inter [IsManifold I 1 M] {a : M
       (inter_subset_inter_right _ (preimage_mono inter_subset_right)))
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **The `|det|` law across charts**: at a point of both chart domains, the chart density at `b`
-times `|det|` of the transition from `a` to `b` is the chart density at `a`. -/
+/-- At a point of both chart domains, the chart density at `b` times `|det|` of the transition
+from `a` to `b` is the chart density at `a`. -/
 theorem Manifold.abs_det_smul_chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {a b z : M}
@@ -840,9 +741,8 @@ theorem Manifold.abs_det_smul_chartDensity [IsManifold I 1 M] [Fact (finrank ℝ
     ← Manifold.det_tangentCoordChange_conj I hz.2]
   exact (hρ z _ _).symm.trans (congrArg (ρ z) key)
 
-/-- **Change of chart for a chart density** (the `|det|` law through
-`integral_image_eq_integral_abs_det_fderiv_smul`): a set inside two chart domains, measurable in
-the chart at `a`, has the same chart integral at `a` and at `b`. -/
+/-- A set inside two chart domains, measurable in the chart at `a`, has the same chart integral
+at `a` and at `b` (`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`). -/
 theorem Manifold.setIntegral_chartDensity_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (μ : Measure E) [μ.IsAddHaarMeasure] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {a b : M} {A : Set M}
@@ -885,10 +785,8 @@ theorem Manifold.integrableOn_chartDensity_iff [IsManifold I 1 M] [Fact (finrank
   simpa only [comp_apply, (extChartAt I a).right_inv hy.1] using
     Manifold.abs_det_smul_chartDensity I hρ (hA hy.2)
 
-/-- **Integrable in every chart**: a density with the `|det|` law, integrable over one chart
-partition of its support with summable norms, has integrable chart density on the whole domain of
-every chart. Each piece is carried into that chart (`Manifold.integrableOn_chartDensity_iff`),
-their norms are dominated piecewise, and off them the density vanishes up to a chart-null set. -/
+/-- A density with the `|det|` law, integrable over one chart partition of its support with
+summable norms, has integrable chart density on the whole domain of every chart. -/
 theorem Manifold.integrableOn_chartDensity_target [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (μ : Measure E) [μ.IsAddHaarMeasure] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {s₀ : Set M}
@@ -931,9 +829,9 @@ theorem Manifold.integrableOn_chartDensity_target [IsManifold I 1 M] [Fact (finr
   obtain ⟨x₀, hx₀, hw⟩ := mem_iUnion₂.1 hU
   exact mem_iUnion.2 ⟨⟨x₀, hx₀⟩, hyd.1.1, hyd.1.2, hw⟩
 
-/-- **Refining one chart piece by a chart partition**: over a set `B` measurable in the chart at
-`a`, the chart integral is the sum over the pieces of a chart partition of a set off which the
-density vanishes, once the chart density is integrable on their union. -/
+/-- Over a set `B` measurable in the chart at `a`, the chart integral is the sum over the pieces
+of a chart partition of a set off which the density vanishes, once the chart density is
+integrable on their union. -/
 theorem Manifold.hasSum_setIntegral_chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (μ : Measure E) [μ.IsAddHaarMeasure] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     {A : Set M} (hρA : ∀ x ∉ A, ∀ b, ρ x b = 0) {s : Set M} {P : M → Set M}
@@ -962,10 +860,9 @@ theorem Manifold.hasSum_setIntegral_chartDensity [IsManifold I 1 M] [Fact (finra
     obtain ⟨x, hx, hPx⟩ := mem_iUnion₂.1 hU
     exact mem_iUnion.2 ⟨⟨x, hx⟩, hyd.1.1, hyd.1.2, hPx⟩
 
-/-- **Two chart partitions compute one sum** (common refinement): for a density with the `|det|`
-law, a chart partition of the support with integrable pieces and summable norms gives the same sum
-of chart integrals as every other chart partition of the support. No completeness of `W`: without
-it every Bochner integral vanishes. -/
+/-- For a density with the `|det|` law, a chart partition of the support with integrable pieces
+and summable norms gives the same sum of chart integrals as every other chart partition of the
+support. No completeness of `W` is asked: without it every Bochner integral vanishes. -/
 theorem Manifold.tsum_setIntegral_chartDensity_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (μ : Measure E) [μ.IsAddHaarMeasure]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
@@ -1051,8 +948,8 @@ theorem Manifold.tsum_setIntegral_chartDensity_eq [IsManifold I 1 M] [Fact (finr
         hF.tsum_comm.symm
     _ = _ := tsum_congr fun x₀ ↦ (h2 x₀).tsum_eq
 
-/-- **Well-definedness** (T1): for an integrable density obeying the `|det|` law, every chart
-partition of the support computes the integral. -/
+/-- For an integrable density with the `|det|` law, every chart partition of the support computes
+the integral. -/
 theorem Manifold.densityIntegral_eq_tsum [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -1083,8 +980,8 @@ theorem Manifold.ae_chartDensity_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)
   rw [h _ fun hwN ↦ hw ⟨hwt, hwN⟩]
 
 omit [NormedSpace ℝ W] in
-/-- **Integrability ignores chart-null sets**: a density agreeing with an integrable one off a set
-Haar-null in every chart is integrable. No `|det|` law is asked. -/
+/-- A density agreeing with an integrable one off a set Haar-null in every chart is integrable.
+No `|det|` law is asked. -/
 theorem Manifold.DensityIntegrable.congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, (Fin n → TangentSpace I x) → W} (hi : Manifold.DensityIntegrable I ρ)
     {N : Set M}
@@ -1107,8 +1004,8 @@ theorem Manifold.densityIntegrable_congr [IsManifold I 1 M] [Fact (finrank ℝ E
     Manifold.DensityIntegrable I ρ ↔ Manifold.DensityIntegrable I ρ' :=
   ⟨fun hi ↦ hi.congr I hN h, fun hi ↦ hi.congr I hN fun x hx ↦ (h x hx).symm⟩
 
-/-- **The integral ignores chart-null sets**: densities agreeing off a set Haar-null in every chart
-have one integral, one of them obeying the `|det|` law (which makes the integral well defined). -/
+/-- Densities agreeing off a set Haar-null in every chart have the same integral, if one of them
+obeys the `|det|` law. -/
 theorem Manifold.densityIntegral_congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {N : Set M}
@@ -1126,9 +1023,8 @@ theorem Manifold.densityIntegral_congr [IsManifold I 1 M] [Fact (finrank ℝ E =
   · rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi,
       dite_eq_right fun hi' ↦ hi (hi'.congr I hN h)]
 
-/-- **Integrability is read on every chart partition**: a density with the `|det|` law is
-integrable iff it is integrable on the pieces of any one chart partition of its support, with
-summable norms. -/
+/-- A density with the `|det|` law is integrable iff it is integrable on the pieces of any one
+chart partition of its support, with summable norms. -/
 theorem Manifold.densityIntegrable_iff [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {s : Set M} {P : M → Set M}
@@ -1197,9 +1093,8 @@ theorem Manifold.densityIntegrable_iff [IsManifold I 1 M] [Fact (finrank ℝ E =
     rw [hrow x]
     exact (h3 x).tsum_eq
 
-/-- **Additivity of the density integral**: the sum of two integrable densities with the `|det|`
-law is integrable, with the sum of the integrals. Route: one chart partition of the union of the
-two partitioned supports serves both (`Manifold.densityIntegrable_iff`, T1). -/
+/-- The sum of two integrable densities with the `|det|` law is integrable, with the sum of the
+integrals. -/
 theorem Manifold.densityIntegrable_add_and_densityIntegral_add [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ₁ ρ₂ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ₁ : ∀ x (L : E →L[ℝ] E) b, ρ₁ x (⇑L ∘ b) = |L.det| • ρ₁ x b)
@@ -1267,8 +1162,8 @@ theorem Manifold.densityIntegrable_add_and_densityIntegral_add [IsManifold I 1 M
       exact integral_add (hi₁ x x.2) (hi₂ x x.2)
   · simp [integral_of_not_completeSpace hW]
 
-/-- **Finite additivity of the density integral**: a finite sum of integrable densities with the
-`|det|` law is integrable, with the sum of the integrals. -/
+/-- A finite sum of integrable densities with the `|det|` law is integrable, with the sum of the
+integrals. -/
 theorem Manifold.densityIntegrable_finset_sum_and_densityIntegral_finset_sum [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ι : Type*} (s : Finset ι)
     {ρ : ι → Π x : M, (Fin n → TangentSpace I x) → W}
@@ -1297,10 +1192,8 @@ theorem Manifold.densityIntegrable_finset_sum_and_densityIntegral_finset_sum [Is
         h₃, h₄.trans (congrArg _ h₂)⟩
   exact key.2
 
-/-- **Locality**: a density with the `|det|` law supported in one chart integrates as its chart
-density there. The model space is the one-chart case. No integrability is assumed: an integrable
-density is integrable in every chart (`Manifold.integrableOn_chartDensity_target`), so off
-integrability both sides vanish. -/
+/-- A density with the `|det|` law supported in one chart integrates as its chart density there.
+No integrability is assumed: off it both sides vanish. -/
 theorem Manifold.densityIntegral_eq_setIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x₀ : M}
@@ -1331,9 +1224,8 @@ theorem Manifold.densityIntegral_eq_setIntegral [IsManifold I 1 M] [Fact (finran
         Manifold.chartDensity I ρ x y
           ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar, ht]
 
-/-- **On the model space** a density with the `|det|` law integrates as its value on the model
-basis against that basis's Haar measure: locality (`Manifold.densityIntegral_eq_setIntegral`) in
-the one chart. -/
+/-- On the model space a density with the `|det|` law integrates as its value on the model basis
+against the Haar measure of that basis. -/
 theorem Manifold.densityIntegral_modelSpace [Fact (finrank ℝ E = n)]
     {ρ : Π x : E, (Fin n → TangentSpace 𝓘(ℝ, E) x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) :
@@ -1348,11 +1240,9 @@ theorem Manifold.densityIntegral_modelSpace [Fact (finrank ℝ E = n)]
 
 open Filter in
 open scoped Topology in
-/-- **Dominated convergence for the density integral**: densities with the `|det|` law, integrable,
-bounded by a fixed multiple of one integrable density, and converging off a chart-null set, have
-an integrable limit whose integral is the limit of their integrals. Route: one chart partition of
-the dominating support serves them all (T1); dominated convergence on each piece, then on the sum
-(Tannery). -/
+/-- **Dominated convergence theorem** for the density integral: integrable densities with the
+`|det|` law, bounded everywhere by a fixed multiple of one integrable density and converging off a
+chart-null set, have an integrable limit whose integral is the limit of their integrals. -/
 theorem Manifold.densityIntegrable_and_tendsto_densityIntegral [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ : ℕ → Π x : M, (Fin n → TangentSpace I x) → W}
     {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W}
@@ -1436,9 +1326,8 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 
 omit [FiniteDimensional ℝ E'] in
-/-- **Measurability is carried by continuous injective maps** (Lusin–Souslin): for `f` continuous
-and injective on `A`, a reading of `A` measurable in the chart at `x` makes the reading of `f '' A`
-measurable in the chart at `y`. -/
+/-- For `f` continuous and injective on `A`, a reading of `A` measurable in the chart at `x` makes
+the reading of `f '' A` measurable in the chart at `y` (Lusin–Souslin). -/
 theorem Manifold.measurableSet_extChartAt_target_inter_image {f : M → N} {x : M} {y : N}
     {A : Set M} (hA : A ⊆ (extChartAt I x).source ∩ f ⁻¹' (extChartAt J y).source)
     (hm : MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' A))
@@ -1451,9 +1340,9 @@ theorem Manifold.measurableSet_extChartAt_target_inter_image {f : M → N} {x : 
     (Manifold.injOn_extChartAt_comp_comp_symm I J hinj x fun _ ha ↦ (hA ha).2)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
-/-- **Measurability across a continuous map**: for `P` inside the chart at `y` and the
-`f`-preimage of the chart at `x`, measurable in the chart at `y`, with `f` continuous on `P`, and
-`B` measurable in the chart at `x`, the reading of `P ∩ f ⁻¹' B` at `y` is measurable. -/
+/-- For `P` inside the chart at `y` and the `f`-preimage of the chart at `x`, measurable in the
+chart at `y`, with `f` continuous on `P`, and `B` measurable in the chart at `x`, the reading of
+`P ∩ f ⁻¹' B` at `y` is measurable. -/
 theorem Manifold.measurableSet_extChartAt_target_inter_inter_preimage {f : M → N} {y : M} {x : N}
     {P : Set M} (hP : P ⊆ (extChartAt I y).source ∩ f ⁻¹' (extChartAt J x).source)
     (hPm : MeasurableSet ((extChartAt I y).target ∩ (extChartAt I y).symm ⁻¹' P))
@@ -1481,9 +1370,8 @@ theorem Manifold.measurableSet_extChartAt_target_inter_inter_preimage {f : M →
   rw [h]
   exact hPm.inter (hc.measurable_piecewise continuousOn_const hPm hB)
 
-/-- **Null sets are carried by differentiable maps** between manifolds of one dimension: a reading
-of `A` Haar-null in the chart at `x` makes the reading of `f '' A` Haar-null in the chart at `y`,
-for `f` differentiable on `A`. -/
+/-- Between manifolds of the same dimension, for `f` differentiable on `A`, a reading of `A`
+Haar-null in the chart at `x` makes the reading of `f '' A` Haar-null in the chart at `y`. -/
 theorem Manifold.addHaar_extChartAt_target_inter_image_eq_zero [IsManifold I 1 M]
     [IsManifold J 1 N] (hEE' : finrank ℝ E = finrank ℝ E') {f : M → N} {x : M} {y : N}
     {A : Set M} (hA : A ⊆ (extChartAt I x).source ∩ f ⁻¹' (extChartAt J y).source)
@@ -1503,8 +1391,7 @@ theorem Manifold.addHaar_extChartAt_target_inter_image_eq_zero [IsManifold I 1 M
         (hA hz.2).2)).differentiableWithinAt.mono
       (inter_subset_left.trans (extChartAt_target_subset_range x))) h0
 
-/-- **Chart-null sets are chart-free**: a set inside the chart at `a`, Haar-null in that chart, is
-Haar-null in every chart. -/
+/-- A set inside the chart at `a`, Haar-null in that chart, is Haar-null in every chart. -/
 theorem Manifold.addHaar_extChartAt_target_inter_eq_zero [IsManifold I 1 M] {a : M} {B : Set M}
     (hB : B ⊆ (extChartAt I a).source)
     (h0 : Measure.addHaar ((extChartAt I a).target ∩ (extChartAt I a).symm ⁻¹' B) = 0) (b : M) :
@@ -1518,8 +1405,8 @@ theorem Manifold.addHaar_extChartAt_target_inter_eq_zero [IsManifold I 1 M] {a :
     (extChartAt I b).symm.source_inter_preimage_target_inter B
   rwa [image_id, hsE] at h
 
-/-- **Measurable chart-null hulls**: a chart-null set meets a Lindelöf set inside a set that is
-measurable and Haar-null in every chart. -/
+/-- A chart-null set meets a Lindelöf set inside a set that is measurable and Haar-null in every
+chart. -/
 theorem Manifold.exists_superset_addHaar_eq_zero [IsManifold I 1 M] {S N : Set M}
     (hS : IsLindelof S)
     (hN : ∀ x, Measure.addHaar ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' N) = 0) :
@@ -1561,10 +1448,10 @@ theorem Manifold.exists_superset_addHaar_eq_zero [IsManifold I 1 M] {S N : Set M
         x⟩
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace E'] [BorelSpace E'] in
-/-- **Change of frame against a chart density**: for `p` in the chart at `y` and a linear map `K`
-from the model `E` into `T_p N`, the density on the frame `K ∘ e` is the chart density at `y`
-times `|det|` of `K` read in the chart and carried back by `T`, a linear equivalence taking the
-model basis of `E` to that of `E'`. -/
+/-- For `p` in the chart at `y` and a linear map `K` from the model `E` into the tangent space at
+`p`, the density on the frame `K ∘ e` is the chart density at `y` times `|det|` of `K` read in the
+chart and carried back by `T`, a linear equivalence taking the model basis of `E` to that of
+`E'`. -/
 theorem Manifold.abs_det_smul_chartDensity_eq [IsManifold J 1 N] [Fact (finrank ℝ E = n)]
     [Fact (finrank ℝ E' = n)] {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
     (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) (T : E ≃L[ℝ] E')
@@ -1591,8 +1478,8 @@ theorem Manifold.abs_det_smul_chartDensity_eq [IsManifold J 1 N] [Fact (finrank 
     (LinearMap.det_conj _ T.toLinearEquiv))).symm.trans ((hρ p _ _).symm.trans
       (congrArg (ρ p) key))
 
-/-- **Chart-null sets pull back along a diffeomorphism**: a set Haar-null in every chart of `N` has
-preimage Haar-null in every chart of `M`. -/
+/-- The preimage under a `C¹` diffeomorphism of a set Haar-null in every chart of `N` is Haar-null
+in every chart of `M`. -/
 theorem Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero [IsManifold I 1 M]
     [IsManifold J 1 N] (hEE' : finrank ℝ E = finrank ℝ E') (Φ : Diffeomorph I J M N 1)
     {Z : Set N}
@@ -1644,10 +1531,10 @@ theorem Manifold.comp_diffeomorph_symm_comp
     (funext Φ.apply_symm_apply : ⇑Φ ∘ ⇑Φ.symm = id), mfderiv_id]
   exact congrArg (fun p ↦ ρ p b) (Φ.apply_symm_apply y)
 
-/-- **Change of variables along a map with a derivative field** (the area formula for a density
-across a map differentiable only within `A`): for `f` injective on `A`, whose reading between the
-chart at `x` and the chart at `y` has derivative within the reading of `A` given by `D`, the chart
-integral of a density over `f '' A` is the chart integral over `A` of its pullback along `D`. -/
+/-- Change of variables for a density along a map differentiable only within `A`: for `f`
+injective on `A`, whose reading between the chart at `x` and the chart at `y` has derivative
+within the reading of `A` given by `D`, the chart integral of a density over `f '' A` is the chart
+integral over `A` of its pullback along `D`. -/
 theorem Manifold.setIntegral_chartDensity_comp_of_hasFDerivWithinAt [IsManifold I 1 M]
     [IsManifold J 1 N]
     [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
@@ -1731,10 +1618,10 @@ theorem Manifold.integrableOn_chartDensity_comp_iff_of_hasFDerivWithinAt [IsMani
     ((D ((extChartAt I x).symm z)).comp
       (tangentCoordChange I x ((extChartAt I x).symm z) ((extChartAt I x).symm z)))
 
-/-- **Change of variables across a map** (the area formula for a density): for `f` differentiable
-and injective on `A`, inside the chart at `x` and the `f`-preimage of the chart at `y` and
-measurable in the chart at `x`, the chart integral of a density over `f '' A` is the chart integral
-of its pullback over `A`. -/
+/-- Change of variables for a density: for `f` differentiable and injective on `A`, with `A`
+inside the chart at `x` and the `f`-preimage of the chart at `y` and measurable in the chart at
+`x`, the chart integral of a density over `f '' A` is the chart integral of its pullback over
+`A`. -/
 theorem Manifold.setIntegral_chartDensity_comp [IsManifold I 1 M] [IsManifold J 1 N]
     [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
     {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
@@ -1772,11 +1659,9 @@ theorem Manifold.integrableOn_chartDensity_comp_iff [IsManifold I 1 M] [IsManifo
     (fun _ hz ↦ (Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm I J hz.1 (hf _ hz.2)
       (hA hz.2).2).mono (inter_subset_left.trans (extChartAt_target_subset_range x))) hinj
 
-/-- **Transport of a chart partition along a diffeomorphism**: a chart partition of the support of
-`ρ` with integrable pieces and summable norms gives a chart partition of the support of its pullback
-along `Φ` with the same properties and the same sum of chart integrals. The centres are countably
-many charts of `M` covering the `Φ`-preimage of the pieces: that preimage lies in countably many
-chart domains of `N`, each Lindelöf. -/
+/-- A chart partition of the support of `ρ` with integrable pieces and summable norms gives a
+chart partition of the support of its pullback along a `C¹` diffeomorphism `Φ`, with the same
+properties and the same sum of chart integrals. -/
 theorem Manifold.exists_isChartPartition_comp_diffeomorph [IsManifold I 1 M] [IsManifold J 1 N]
     [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)] (Φ : Diffeomorph I J M N 1)
     {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
@@ -1950,10 +1835,10 @@ theorem Manifold.exists_isChartPartition_comp_diffeomorph [IsManifold I 1 M] [Is
         ((hG.of_norm_bounded fun _ ↦ norm_integral_le_integral_norm _).tsum_comm.symm.trans
           (tsum_congr fun y ↦ (hN y).tsum_eq)))
 
-/-- **Matched chart partitions compute one integral**: if the support of `ρ` on `M` is cut by a
-chart partition into pieces `⋃ y, Q x y`, the support of `σ` on `N` into pieces `⋃ x, R x y`, and
-each `Q x y` has the chart integral, the chart integral of the norm, and (given that of `R x y`)
-the integrability of `R x y`, then `σ` integrable makes `ρ` integrable with the same integral. -/
+/-- If the support of `ρ` on `M` is cut by a chart partition into pieces `⋃ y, Q x y`, the support
+of `σ` on `N` into pieces `⋃ x, R x y`, and each `Q x y` has the chart integral, the chart integral
+of the norm, and (given that of `R x y`) the integrability of `R x y`, then `σ` integrable makes
+`ρ` integrable with the same integral. -/
 theorem Manifold.densityIntegrable_and_densityIntegral_eq_of_matched [IsManifold I 1 M]
     [IsManifold J 1 N] [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
@@ -2071,8 +1956,8 @@ theorem Manifold.densityIntegrable_and_densityIntegral_eq_of_matched [IsManifold
 
 end Naturality
 
-/-- **Naturality** (Bourbaki 10.4.2): every `C^1` diffeomorphism preserves the integral of a
-density, with no orientation hypothesis. -/
+/-- Every `C^1` diffeomorphism preserves the integral of a density with the `|det|` law; no
+orientation is asked (Bourbaki, *Variétés* 10.4). -/
 theorem Manifold.densityIntegral_comp_diffeomorph [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
     [MeasurableSpace E'] [BorelSpace E'] [Fact (finrank ℝ E' = n)]
@@ -2096,9 +1981,10 @@ theorem Manifold.densityIntegral_comp_diffeomorph [IsManifold I 1 M] [Fact (finr
     rw [← Manifold.comp_diffeomorph_symm_comp I J Φ ρ]
     exact ⟨tQ, hQ, hQi, hQs⟩
 
-/-- The density of a top form against a pointwise orientation (Bourbaki 10.4.3); a twisted top
-form `η` has the density `orientedDensity o (η · (o ·))` for every `o`
-(`orientedDensity_eq_of_odd`), and every density arises (`exists_eq_frameSign_smul`). -/
+/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`:
+`b ↦ (o x).frameSign b • σ x b` (Bourbaki, *Variétés* 10.4.3). A twisted top form `η` has the
+density `orientedDensity o (η · (o ·))`, the same for every `o`
+(`DifferentialForm.orientedDensity_eq_of_odd`). -/
 def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
     Π x : M, (Fin n → TangentSpace I x) → W :=
@@ -2115,9 +2001,9 @@ theorem DifferentialForm.orientedDensity_comp [Fact (finrank ℝ E = n)]
   (o x).frameSign_comp_smul (σ x) b L
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **A twisted top form has one density** (Bourbaki 10.3.3, 10.4.3): for `η` odd in the
+/-- A twisted top form has one density (Bourbaki, *Variétés* 10.3.3, 10.4.3): for `η` odd in the
 orientation, `orientedDensity o (η · (o ·))` does not depend on the orientation field `o`, which
-need not be continuous. This is why no bundle of orientations is needed. -/
+need not be continuous. -/
 theorem DifferentialForm.orientedDensity_eq_of_odd [Fact (finrank ℝ E = n)]
     {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x}
     (hη : ∀ x o, η x (-o) = -η x o) (o o' : M → Orientation ℝ E (Fin n)) :
@@ -2130,8 +2016,8 @@ theorem DifferentialForm.orientedDensity_eq_of_odd [Fact (finrank ℝ E = n)]
   · simp only [DifferentialForm.orientedDensity, h, hη, ContinuousAlternatingMap.neg_apply]
     rw [Orientation.frameSign_neg (o' x) b, neg_smul_neg]
 
-/-- **An immersion pulls `H^k`-null sets back to chart-null sets**, `k` the source dimension: on
-the set where `g` is `C¹` with injective derivative. -/
+/-- On a set where `g` is `C¹` with injective derivative, `g` pulls sets null for the
+`k`-dimensional Hausdorff measure back to chart-null sets, `k` the dimension of `M`. -/
 theorem Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero_of_hausdorffMeasure
     [IsManifold I 1 M] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [MeasurableSpace E'] [BorelSpace E'] {k : ℕ} (hk : finrank ℝ E = k) {g : M → E'} {T : Set M}
@@ -2170,9 +2056,9 @@ theorem Manifold.det_tangentCoordChange_ne_zero [IsManifold I 1 M] {a b p : M}
     ((congrArg ContinuousLinearMap.det h).trans LinearMap.det_id))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **Carrying an orientation along charts is a cocycle near a point**: carrying `o` from the
-chart at `x` to the chart at `y` by the sign of the transition determinant, then from `y` to the
-chart at a nearby `z`, is carrying it from `x` to `z`. -/
+/-- Carrying an orientation along charts is a cocycle near a point: carrying `o` from the chart
+at `x` to the chart at `y` by the sign of the transition determinant, then from `y` to the chart at
+a nearby `z`, is carrying it from `x` to `z`. -/
 theorem Manifold.eventually_ite_det_tangentCoordChange [IsManifold I 1 M] {x y : M}
     (hy : y ∈ (extChartAt I x).source) (o : Orientation ℝ E (Fin n)) :
     ∀ᶠ z in 𝓝 y, (if 0 < (tangentCoordChange I y z z).det then
@@ -2209,10 +2095,9 @@ theorem Manifold.eventually_ite_det_tangentCoordChange [IsManifold I 1 M] {x y :
     · rw [ite_eq_left ha', ite_eq_left (mul_pos ha' hz)]
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **The exterior derivative of a twisted form** (Bourbaki 10.3.4): at `x`, carry `o` to nearby
-points by the sign of the preferred chart transition and differentiate the ordinary form so
-obtained. A twisted form is a function odd in the orientation of the model; no orientation bundle
-enters. -/
+/-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
+(Bourbaki, *Variétés* 10.3.4): at `x`, carry `o` to nearby points by the sign of the preferred
+chart transition and differentiate the ordinary form so obtained. -/
 def DifferentialForm.twistedExtDeriv [IsManifold I 1 M] {k : ℕ}
     (η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x)
     (x : M) (o : Orientation ℝ E (Fin n)) :
@@ -2234,9 +2119,9 @@ theorem DifferentialForm.twistedExtDeriv_neg [IsManifold I 1 M] {k : ℕ}
     simp only [Pi.neg_apply, hc, ↓reduceIte, hη, neg_neg]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The twisted `d` in a chart domain** is `d` of the ordinary form read by carrying one
-orientation from the chart centre (Bourbaki 10.3.4): the carried orientations agree near each
-point of the chart domain (`Manifold.eventually_ite_det_tangentCoordChange`). -/
+/-- In a chart domain, the twisted `d` is `d` of the ordinary form read by carrying one
+orientation from the chart centre (Bourbaki, *Variétés* 10.3.4): the carried orientations agree
+near each point of the chart domain. -/
 theorem DifferentialForm.twistedExtDeriv_ite_eq_extDeriv [IsManifold I 1 M] {k : ℕ}
     (η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x)
     {x y : M} (hy : y ∈ (extChartAt I x).source) (o : Orientation ℝ E (Fin n)) :
@@ -2272,17 +2157,18 @@ theorem DifferentialForm.chartDensity_twistedExtDeriv [IsManifold I 1 M] {k : �
     (Manifold.det_tangentCoordChange_ne_zero I
       ⟨(extChartAt I x₀).map_target hz, mem_extChartAt_source _⟩) _)
 
-/-- An **orientation on `U`** (Bourbaki 10.2.3): a pointwise linear orientation whose sign against
-every chart frame is continuous on the chart over `U`. `U = univ` is an orientation of `M`. -/
+/-- An *orientation on `U`* (Bourbaki, *Variétés* 10.2.3): a pointwise linear orientation whose
+sign against every chart frame is continuous on the chart over `U`. `U = univ` is an orientation
+of `M`. -/
 def Manifold.IsOrientationOn [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (o : M → Orientation ℝ E (Fin n)) (U : Set M) : Prop :=
   ∀ x₀ : M, ContinuousOn (fun x ↦ (o x).frameSign (⇑(tangentCoordChange I x₀ x x) ∘
     ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))) ((chartAt H x₀).source ∩ U)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **An orientation is locally the chart transport of its value** (Bourbaki 10.2.2 b): near
-`x ∈ U`, `o y` is `o x` carried to `y` by the sign of the preferred chart transition. The frame
-sign against the chart at `x` is continuous with values in `{-1, 0, 1}` and `± 1` at `x`. -/
+/-- Near `x` in an open `U`, an orientation on `U` is its value at `x` carried by the sign of the
+preferred chart transition: the frame sign against the chart at `x` is continuous with values in
+`{-1, 0, 1}` and `± 1` at `x`. -/
 theorem Manifold.IsOrientationOn.eventually_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {o : M → Orientation ℝ E (Fin n)} {U : Set M} (ho : Manifold.IsOrientationOn I o U)
     (hU : IsOpen U) {x : M} (hx : x ∈ U) :
@@ -2313,8 +2199,9 @@ theorem Manifold.IsOrientationOn.eventually_eq [IsManifold I 1 M] [Fact (finrank
       (Orientation.frameSign_eq_of_abs_sub_lt_one hy)).symm
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **`d` of a twisted form is `d` of any local orientation reading of it** (Bourbaki 10.3.4,
-uniqueness): the twisted `d` does not depend on the chart used to transport the orientation. -/
+/-- On an orientation of an open set, the twisted `d` of a twisted form is `d` of the ordinary
+form that the orientation reads (Bourbaki, *Variétés* 10.3.4): it does not depend on the chart used
+to transport the orientation. -/
 theorem DifferentialForm.twistedExtDeriv_eq_extDeriv [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {k : ℕ}
     {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -2325,7 +2212,7 @@ theorem DifferentialForm.twistedExtDeriv_eq_extDeriv [IsManifold I 1 M] [Fact (f
   DifferentialForm.extDeriv_congr_of_eventuallyEq I
     ((ho.eventually_eq I hU hx).mono fun y hy ↦ by simp only [hy])
 
-/-- **The twisted `d` of a `C¹` twisted form is locally integrable** in the chart at `x`: if the
+/-- The twisted `d` of a `C¹` twisted form is locally integrable in the chart at `x`: if the
 ordinary form read by carrying `o₀` from the chart at `x` is `C¹` at `x`, then on a neighbourhood
 of `x` the chart density of `orientedDensity o (d η · (o ·))` is, for every orientation field
 `o`, the continuous `o₀.frameSign e • (d ω)(e)` on a compact piece of the model range. -/
@@ -2390,10 +2277,9 @@ theorem DifferentialForm.exists_integrableOn_chartDensity_twistedExtDeriv [IsMan
   exact congrArg (· • _) (Orientation.frameSign_ite_comp o₀
     (Manifold.det_tangentCoordChange_ne_zero I ⟨hw.2.1, mem_extChartAt_source _⟩) _).symm
 
-/-- **A continuous top form is locally integrable** in the chart at `x`, against an orientation
-carried from `x` near `x`: on a neighbourhood of `x` the chart density of `orientedDensity o τ` is
-the continuous `(o x).frameSign e • τ(e)` on a compact piece of the model range. `C^0` at `x` is
-Mathlib's: continuity on a neighbourhood. -/
+/-- A top form continuous at `x` is locally integrable in the chart at `x`, against an orientation
+carried from `x`: on a neighbourhood of `x` the chart density of `orientedDensity o τ` is the
+continuous `(o x).frameSign e • τ(e)` on a compact piece of the model range. -/
 theorem DifferentialForm.exists_integrableOn_chartDensity_of_contMDiffAt [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {τ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x}
     {x : M} (hτ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin n]→L[ℝ] W)) 0
@@ -2432,8 +2318,8 @@ theorem DifferentialForm.exists_integrableOn_chartDensity_of_contMDiffAt [IsMani
     (Manifold.det_tangentCoordChange_ne_zero I ⟨hw.2.1.1, mem_extChartAt_source _⟩) _).symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **A continuous form reads continuously in its own chart**: for a form field `C^m` at `x`, any
-`m`, the chart representative at `x`, composed with the chart, is continuous at `x`. -/
+/-- For a form field `C^m` at `x`, any `m`, the chart representative at `x`, composed with the
+chart, is continuous at `x`. -/
 theorem DifferentialForm.continuousAt_chartRepr_extChartAt [IsManifold I 1 M] {k : ℕ}
     {m : WithTop ℕ∞} {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x} {x : M}
     (hσ : ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] W)) m
@@ -2456,9 +2342,8 @@ theorem DifferentialForm.chartRepr_extChartAt_apply_tangentCoordChange [IsManifo
   rfl
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **A continuous twisted form vanishing off `K` vanishes on the frontier of `K`**: at a point
-where the form is `C^m`, any `m`, and which is not interior to `K`, the chart reading is a limit
-of zeros. -/
+/-- A twisted form vanishing off `K` vanishes at every point not interior to `K` where it is
+`C^m`, any `m`: there the chart reading is a limit of zeros. -/
 theorem DifferentialForm.eq_zero_of_notMem_interior [IsManifold I 1 M] {k : ℕ}
     [Fact (finrank ℝ E = k + 1)] {m : WithTop ℕ∞}
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -2511,10 +2396,9 @@ theorem DifferentialForm.twistedExtDeriv_eq_zero_of_notMem_interior [IsManifold 
     (fun y hy ↦ congrFun (hηK y hy) _) hη hx
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **A continuous twisted form reads continuously in a foreign chart**: if the form, carried
-from the chart at `y₀`, is `C^m` at `y₀ ∈` the chart domain at `x`, any `m`, then carried from the
-chart at `x` and evaluated on a frame continuous at `y₀` read in that chart, it is continuous at
-`y₀`. -/
+/-- If a twisted form, carried from the chart at `y₀`, is `C^m` at a point `y₀` of the chart
+domain at `x`, any `m`, then carried from the chart at `x` and evaluated on a frame continuous at
+`y₀` read in that chart, it is continuous at `y₀`. -/
 theorem DifferentialForm.continuousAt_apply_tangentCoordChange [IsManifold I 1 M] {k : ℕ}
     [Fact (finrank ℝ E = k + 1)] {m : WithTop ℕ∞}
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -2571,8 +2455,9 @@ theorem DifferentialForm.continuousAt_apply_tangentCoordChange [IsManifold I 1 M
     exacts [neg_neg o', neg_neg (-o')]
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **The straightened reading is continuous** at a point where the twisted form is `C^m`, any
-`m`, and the straightening has invertible chart derivative continuous within the model range. -/
+/-- A twisted form read through the inverse chart derivative of a map into the model is
+continuous at a point where the form is `C^m`, any `m`, and the map has invertible chart
+derivative continuous within the model range. -/
 theorem DifferentialForm.continuousAt_smul_apply_inverse_fderivWithin [IsManifold I 1 M] {k : ℕ}
     [Fact (finrank ℝ E = k + 1)] {m : WithTop ℕ∞}
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -2620,9 +2505,9 @@ theorem DifferentialForm.continuousAt_smul_apply_inverse_fderivWithin [IsManifol
       (continuousAt_pi.2 fun i ↦ hinvc.clm_apply continuousAt_const))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The sign of a derivative into the model is carried along charts**: for `φ : M → E`, `C¹`
-at `y` with `det (dφ y) ≠ 0`, transporting `o` by the sign of `det (dφ y)` and then along the
-chart transition from `y` to a nearby `z` is transporting it by the sign of `det (dφ z)`. -/
+/-- For `φ : M → E`, `C¹` at `y` with `det (dφ y) ≠ 0`, transporting `o` by the sign of
+`det (dφ y)` and then along the chart transition from `y` to a nearby `z` is transporting it by the
+sign of `det (dφ z)`. -/
 theorem Manifold.eventually_ite_det_mfderiv [IsManifold I 1 M] {φ : M → E} {y : M}
     (hφ : ContMDiffAt I 𝓘(ℝ, E) 1 φ y) (hd : (mfderiv I 𝓘(ℝ, E) φ y).det ≠ 0)
     (o : Orientation ℝ E (Fin n)) :
@@ -2679,11 +2564,9 @@ theorem Manifold.eventually_ite_det_mfderiv [IsManifold I 1 M] {φ : M → E} {y
     · rw [ite_eq_left ht', ite_eq_left (by nlinarith)]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **A form read through the inverse derivative of a map into the model** (the pushforward of a
-form along a local diffeomorphism, at its source): for `φ : M → E` of class `C^p` at `x` with
-invertible derivative there and a form `τ` of class `C^m`, `m + 1 ≤ p`, `y ↦ τ y ∘ (dφ y)⁻¹` is
-`C^m` at `x`. Read in the chart at `x`: the chart representative of `τ` composed with the inverse
-of the chart derivative of `φ`. -/
+/-- For `φ : M → E` of class `C^p` at `x` with invertible derivative there and a form `τ` of
+class `C^m`, `m + 1 ≤ p`, the form `y ↦ τ y ∘ (dφ y)⁻¹` is `C^m` at `x`: the pushforward of a form
+along a local diffeomorphism, read at its source. -/
 theorem DifferentialForm.contMDiffAt_compContinuousLinearMap_inverse_mfderiv [IsManifold I 1 M]
     [CompleteSpace E] {k : ℕ} {m p : ℕ∞ω}
     (hm : m ≤ ∞) (hmp : m + 1 ≤ p) {φ : M → E} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ, E) p φ x)
@@ -2745,9 +2628,8 @@ theorem DifferentialForm.contMDiffAt_compContinuousLinearMap_inverse_mfderiv [Is
     congrArg (τ q) (funext fun i ↦ (hT.self_apply_inverse _).symm)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **A twisted form carried from one orientation is carried from every one**: for `η` odd, the
-ordinary form read by carrying `o'` from the chart at `x` is `±` the one carried from `o`, so it
-has the same regularity at `x`. -/
+/-- For `η` odd, the ordinary form read by carrying `o'` from the chart at `x` is `±` the one
+carried from `o`, so it has the same regularity at `x`. -/
 theorem DifferentialForm.contMDiffAt_ite_det_of_odd [IsManifold I 1 M] {k : ℕ}
     [Fact (finrank ℝ E = n)] {m : ℕ∞ω}
     {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}

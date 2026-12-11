@@ -13,39 +13,31 @@ public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 /-!
 # Differential forms of degree zero
 
-A `0`-form is a function: `DifferentialForm.zeroFormEquiv` is the `𝕜`-linear equivalence
-`Ω⁰(M; F) ≃ C^n⟮I, M; 𝓘(𝕜, F), F⟯`, reading a form at the empty tuple in one direction and
-`ContinuousAlternatingMap.constOfIsEmpty` in the other. Both directions preserve regularity at
-the same `n`; nothing is assumed beyond a `C¹` base.
+A `C^n` form of degree `0` is a `C^n` function: `DifferentialForm.zeroFormEquiv` reads a form at
+the empty tuple. At this degree the exterior derivative is the differential, the Lie derivative is
+the directional derivative and the pullback is composition; a closed `0`-form is locally constant.
 
-The two operators of the Cartan calculus are then the classical ones at this degree:
+## Main definitions
 
-* `DifferentialForm.extDerivₗ_zeroForm_apply`: `(d f)_x ![v] = mfderiv I 𝓘(𝕜, F) f x v`, the
-  manifold lift of Mathlib's `extDerivWithin_constOfIsEmpty`. The unbundled
-  `DifferentialForm.extDeriv_zeroForm_apply` asks only differentiability at the one point, and
-  `DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply` is the same law for a function, in the
-  one-slot spelling `d g = ofSubsingleton (T g)`, zero where `g` is locally constant
-  (`DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply_eq_zero`); on the line it is
-  `(d f)_t w = w₀ • f'(t)` (`DifferentialForm.extDerivₗ_zeroForm_line_apply`);
-* `DifferentialForm.lieDeriv_zeroForm_apply`: `(θ_X f)_x = (d f)_x (X x)`, the directional
-  derivative. This is what makes `θ_X f = 0` say that `f` is a first integral of `X`.
+* `DifferentialForm.zeroFormEquiv`: the `𝕜`-linear equivalence between `C^n` forms of degree `0`
+  and `C^n` functions, inverse `ContinuousAlternatingMap.constOfIsEmpty`.
 
-A closed `0`-form is locally constant over an `IsRCLikeNormedField`, corners included
-(`DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero`, through
-`isLocallyConstant_of_mfderiv_eq_zero`), hence constant on a preconnected manifold, and `0` if it
-has compact support and the manifold is not compact
-(`DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport`, `H⁰_c(M) = 0`: a
-compactly supported conserved current of degree `0` vanishes); along a curve
-(any differentiable map from a normed space) only differentiability and closedness at its points
-are needed (`DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero`, the conserved quantity of
-mechanics without an integral). Pullback at degree `0` is composition
-(`DifferentialForm.zeroFormEquiv_pullbackₗ_apply`).
+## Main statements
 
-A form read on `C^n` vector fields is a `C^n` function (`DifferentialForm.contMDiff_apply`): it is
-the `0`-form `i(Z_k) ⋯ i(Z₁) β`.
-
-Without this file a Hamiltonian `H : M → 𝕜` is not a term of the form type, so `i(X) Ω = dH` is
-not statable.
+* `DifferentialForm.extDerivₗ_zeroForm_apply`: `(d f)_x ![v] = mfderiv I 𝓘(𝕜, F) f x v`;
+  `DifferentialForm.extDeriv_zeroForm_apply` asks only differentiability at the point.
+* `DifferentialForm.lieDeriv_zeroForm_apply`: `(θ_X f)_x = (d f)_x (X x)`.
+* `DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero`: over `ℝ` or `ℂ`, a
+  closed `0`-form is locally constant, corners included;
+  `DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport`: it vanishes if it has
+  compact support on a noncompact preconnected manifold.
+* `DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero`,
+  `DifferentialForm.apply_eq_apply_of_extDerivₗ_apply_eq_zero`: a `0`-form is constant along a
+  curve where its differential vanishes, on the whole tangent space or on the velocity of a real
+  curve.
+* `DifferentialForm.zeroFormEquiv_pullbackₗ_apply`: pullback at degree `0` is composition.
+* `DifferentialForm.contMDiff_apply`: a `C^n` form evaluated on `C^n` vector fields is a `C^n`
+  function.
 -/
 
 @[expose] public section
@@ -119,8 +111,8 @@ def DifferentialForm.zeroFormEquiv :
   rfl
 
 variable {I F} in
-/-- **A form read on vector fields is as regular as both**: `β (Z₁, …, Z_k)` is the `0`-form
-`i(Z_k) ⋯ i(Z₁) β` (`DifferentialForm.zeroFormEquiv`). -/
+/-- A `C^n` form evaluated on `C^n` vector fields is a `C^n` function: `β (Z₁, …, Z_k)` is the
+`0`-form `i(Z_k) ⋯ i(Z₁) β`. -/
 theorem DifferentialForm.contMDiff_apply {k : ℕ} (β : DifferentialForm (M := M) I F k n)
     (Z : Fin k → Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) :
     ContMDiff I 𝓘(𝕜, F) n fun y => β y fun i => Z i y := by
@@ -171,8 +163,8 @@ theorem DifferentialForm.extDerivₗ_zeroForm_apply [IsManifold I (minSmoothness
     ((DifferentialForm.zeroFormEquiv I F f).contMDiff.mdifferentiableAt
       (zero_lt_one.trans_le (le_add_self.trans hmn)).ne') v
 
-/-- **`d f` of a `0`-form on the line reads `w₀ • f'`** (`DifferentialForm.extDerivₗ_zeroForm_apply`
-on the model space `𝕜`), over any nontrivially normed field and any value space. -/
+/-- On the line, `d f` of a `0`-form reads `w₀ • f'`, over any nontrivially normed field and any
+value space. -/
 theorem DifferentialForm.extDerivₗ_zeroForm_line_apply {m : ℕ∞ω} (hmn : m + 1 ≤ n)
     (f : DifferentialForm (M := 𝕜) 𝓘(𝕜, 𝕜) F 0 n) (t : 𝕜) (w : Fin 1 → 𝕜) :
     DifferentialForm.extDerivₗ 𝓘(𝕜, 𝕜) (F := F) (k := 0) hmn f t w =
@@ -185,8 +177,7 @@ theorem DifferentialForm.extDerivₗ_zeroForm_line_apply {m : ℕ∞ω} (hmn : m
     (congrArg (fderiv 𝕜 (fun s => f s ![]) t) (mul_one (w 0)).symm).trans <|
     (fderiv 𝕜 (fun s => f s ![]) t).map_smul (w 0) 1
 
-/-- **`d` of a function is its differential in the one-slot spelling**:
-`d g = ofSubsingleton (T g)` (`DifferentialForm.extDerivₗ_zeroForm_apply` on every one-tuple). -/
+/-- The exterior derivative of a function is its differential, `d g = ofSubsingleton (T g)`. -/
 theorem DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n) (g : C^n⟮I, M; 𝓘(𝕜, F), F⟯) (x : M) :
     DifferentialForm.extDerivₗ I hmn ((DifferentialForm.zeroFormEquiv I F).symm g) x =
@@ -199,8 +190,7 @@ theorem DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply [IsManifold I (min
       (congrArg (fun f : C^n⟮I, M; 𝓘(𝕜, F), F⟯ => mfderiv I 𝓘(𝕜, F) f x (w 0))
         ((DifferentialForm.zeroFormEquiv I F).apply_symm_apply g)))
 
-/-- **`d g` vanishes where `g` is locally constant**: its differential is that of a constant
-(`DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply`, `Filter.EventuallyEq.mfderiv_eq`). -/
+/-- The exterior derivative of a function vanishes where the function is locally constant. -/
 theorem DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply_eq_zero
     [IsManifold I (minSmoothness 𝕜 2) M] {m : ℕ∞ω} (hmn : m + 1 ≤ n) (g : C^n⟮I, M; 𝓘(𝕜, F), F⟯)
     {x : M} (h : ∀ᶠ y in nhds x, g y = g x) :
@@ -210,7 +200,7 @@ theorem DifferentialForm.extDerivₗ_zeroFormEquiv_symm_apply_eq_zero
       ((Filter.EventuallyEq.mfderiv_eq (I := I) (I' := 𝓘(𝕜, F)) (f₁ := ⇑g)
         (f := fun _ => g x) h).trans (mfderiv_const ..)) (v 0))
 
-/-- `θ_X` of a `0`-form is the derivative of the corresponding function along `X`. -/
+/-- $\theta_X$ of a `0`-form is the derivative of the corresponding function along `X`. -/
 theorem DifferentialForm.lieDeriv_zeroForm_apply [IsManifold I (minSmoothness 𝕜 2) M]
     {m : ℕ∞ω} (hmn : m + 1 ≤ n) (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯)
     (f : DifferentialForm (M := M) I F 0 n) (x : M) :
@@ -219,9 +209,9 @@ theorem DifferentialForm.lieDeriv_zeroForm_apply [IsManifold I (minSmoothness �
   rw [← DifferentialForm.extDerivₗ_zeroForm_apply I F hmn f x (X x)]
   rfl
 
-/-- **A closed `0`-form is locally constant**: `d f = 0` is `mfderiv f = 0`
-(`DifferentialForm.extDerivₗ_zeroForm_apply`, `isLocallyConstant_of_mfderiv_eq_zero`), corners
-included; on a preconnected manifold `f` is constant
+/-- Over `ℝ` or `ℂ`, a closed `0`-form is locally constant, corners included: `d f = 0` is
+`mfderiv f = 0`
+(`isLocallyConstant_of_mfderiv_eq_zero`). On a preconnected manifold it is constant
 (`IsLocallyConstant.apply_eq_of_preconnectedSpace`). -/
 theorem DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero
     [IsRCLikeNormedField 𝕜] [IsManifold I (minSmoothness 𝕜 2) M] {m : ℕ∞ω} (hmn : m + 1 ≤ n)
@@ -234,11 +224,9 @@ theorem DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero
       (DifferentialForm.extDerivₗ_zeroForm_apply I F hmn f x v).symm.trans
         (congrArg (fun β : DifferentialForm (M := M) I F (0 + 1) m => β x ![v]) hf)
 
-/-- **A closed compactly supported `0`-form on a noncompact preconnected manifold is `0`**
-(`H⁰_c(M) = 0`), corners included: it is constant
-(`DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero`) and tends to `0` along
-the cocompact filter (`HasCompactSupport.is_zero_at_infty`). The obstruction to integrated
-conservation laws over a one-dimensional base, where the current is a `0`-form. -/
+/-- A closed compactly supported `0`-form on a noncompact preconnected manifold is `0`, corners
+included: it is constant and tends to `0` along the cocompact filter
+(`HasCompactSupport.is_zero_at_infty`). -/
 theorem DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport [IsRCLikeNormedField 𝕜]
     [IsManifold I (minSmoothness 𝕜 2) M] [PreconnectedSpace M] [NoncompactSpace M] {m : ℕ∞ω}
     (hmn : m + 1 ≤ n) {f : DifferentialForm (M := M) I F 0 n}
@@ -249,11 +237,9 @@ theorem DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport [Is
       (DifferentialForm.isLocallyConstant_zeroFormEquiv_of_extDerivₗ_eq_zero I F hmn
         hf).apply_eq_of_preconnectedSpace y x)
 
-/-- **A closed `0`-form is constant along every differentiable curve** (mechanics without an
-integral): `σ (γ b) = σ (γ a)` for `γ` from any normed space, the function `σ · ![]`
-differentiable and `d σ = 0` at the points of `γ`, by the mean value theorem on `σ ∘ γ`
-(`DifferentialForm.extDeriv_zeroForm_apply`, `is_const_of_fderiv_eq_zero`). No completeness of
-`F`, no `C^2` family, no density integral, no regularity off the curve. -/
+/-- A `0`-form is constant along a differentiable map `γ` from a normed space at whose points it
+is differentiable and closed: `σ (γ b) = σ (γ a)`, by the mean value theorem on `σ ∘ γ`
+(`is_const_of_fderiv_eq_zero`). No completeness of `F` and no regularity off `γ` is asked. -/
 theorem DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero [IsRCLikeNormedField 𝕜]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     {σ : Π x : M, TangentSpace I x [⋀^Fin 0]→L[𝕜] Trivial M F x} {γ : E' → M}
@@ -275,7 +261,7 @@ variable {I F} {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
   {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 1 M']
 
-/-- **Pullback at degree `0` is composition**: `f^* g = g ∘ f`. -/
+/-- Pullback at degree `0` is composition: `f^* g = g ∘ f`. -/
 theorem DifferentialForm.zeroFormEquiv_pullbackₗ_apply {m p : ℕ∞ω} (hm : m ≤ ∞)
     (hmp : m + 1 ≤ p) (f : C^p⟮I, M; I', M'⟯) (g : DifferentialForm (M := M') I' F 0 m) (x : M) :
     DifferentialForm.zeroFormEquiv I F (DifferentialForm.pullbackₗ hm hmp f g) x =
@@ -289,9 +275,8 @@ end
 /-! ### A `0`-form whose differential vanishes on the velocity of a real curve
 
 `DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero` above needs the whole differential to vanish
-on the curve. Conservation laws in mechanics give less, `d f (ċ) = 0` on the velocity only
-(`IsHamiltonianCurve`, Hamiltonian Noether); along a real curve that suffices, by the mean value
-theorem on `ℝ`. Proved in DeSitterObservers for the relativistic particle and moved here. -/
+on the curve. Along a real curve, `d f (ċ) = 0` on the velocity suffices, by the mean value
+theorem on `ℝ`. -/
 
 public section
 
@@ -301,8 +286,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (minSmoothness ℝ 2) M]
 
-/-- **A `0`-form whose differential vanishes on the velocity of a curve is constant along it**:
-`f ∘ c` has derivative `d f (ċ) = 0` (`DifferentialForm.extDerivₗ_zeroForm_apply`). -/
+/-- A `0`-form whose differential vanishes on the velocity of a real curve is constant along it:
+`f ∘ c` has derivative `d f (ċ) = 0`. -/
 theorem DifferentialForm.apply_eq_apply_of_extDerivₗ_apply_eq_zero {m n : ℕ∞ω}
     (hmn : m + 1 ≤ n) (f : DifferentialForm (M := M) I ℝ 0 n) {c : ℝ → M}
     (hc : ∀ t, MDifferentiableAt 𝓘(ℝ) I c t)

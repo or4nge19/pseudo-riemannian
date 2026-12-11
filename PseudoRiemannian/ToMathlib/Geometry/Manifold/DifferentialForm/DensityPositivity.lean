@@ -10,47 +10,37 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 /-!
 # Positivity and integrability of the density integral
 
-Order properties of the ONE density integral (`Density.lean`) for real densities, and local
-integrability of chart-continuous densities (Bourbaki, *Variétés* 10.1.3, 10.1.5, 10.1.6: chart-null
-is *localement négligeable*, a continuous top form is *localement de module intégrable*, its
-module is a positive measure). This file owns:
+For real densities, `Manifold.densityIntegral` is nonnegative and monotone, and it is positive
+exactly when the support is not chart-null, that is Haar-null in every chart (Bourbaki's
+*localement négligeable*, *Variétés* 10.1.3). A density whose chart densities are continuous is
+integrable near every point, and integrable when it has compact support (10.1.5: a continuous top
+form is locally of integrable modulus).
 
-* Signs: `Manifold.DensityIntegrable.neg`, `Manifold.densityIntegrable_neg_iff`,
-  `Manifold.densityIntegral_neg`, `Manifold.densityIntegrable_sub_and_densityIntegral_sub`.
-* Order: `Manifold.densityIntegral_nonneg`, `Manifold.densityIntegral_mono`, and strict
-  positivity `Manifold.densityIntegral_pos_iff` (`0 < ∫ ρ` iff the support of `ρ` is not
-  chart-null).
-* The chart density sees the whole density (`Manifold.chartDensity_eq_zero_iff`); a chart density
-  vanishing a.e. on a piece makes the support chart-null there
-  (`Manifold.addHaar_extChartAt_target_inter_eq_zero_of_ae_chartDensity_eq_zero`); a chart-null
-  support misses every point of chart continuity, corners included
-  (`Manifold.eq_zero_of_continuousWithinAt_chartDensity`), whence `Manifold.densityIntegral_pos`.
-* Chart continuity at the centre is chart-free
-  (`Manifold.continuousWithinAt_chartDensity_of_mem_source`); a density vanishing off a closed set
-  and continuous at the centres of the charts of its points is integrable near every point
-  (`Manifold.exists_integrableOn_chartDensity_of_continuousWithinAt`), and integrable when the
-  set is compact (`Manifold.densityIntegrable_of_continuousWithinAt`).
-* The point mass on `ℝ` (`Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero`): integrable,
-  nonzero at `0`, integral `0` against every function.
+## Main statements
 
-**Hypotheses.**
-* `W = ℝ` in the order statements: positivity is an order statement; a positive cone in `W` is a
-  different statement, not owed.
-* `densityIntegral_nonneg`: the `|det|` law and integrability are CUT (chart integrals of
-  nonnegative functions; off integrability the integral is `0`).
-* `densityIntegral_mono`: integrability of both is FORCED (`ρ₂ = dx` on `ℝ`, not integrable,
-  `ρ₁ = φ dx` with `0 ≤ φ ≤ 1`, `∫ φ > 0`; and `ρ₁ = -dx`, `ρ₂ = -φ dx`). The laws are ROUTE: they
-  make the integral independent of the chosen chart partition (`densityIntegral_eq_tsum`).
-* `densityIntegral_pos_iff`: the law is FORCED (`ρ x b = 0` on chart frames and `1` on the others:
-  every chart integral is `0`, the support is everything); integrability is FORCED (`dx` on `ℝ`:
-  its integral is the junk `0`).
-* `eq_zero_of_continuousWithinAt_chartDensity`, `densityIntegral_pos`: continuity at the point is
-  FORCED (the compiled point mass `exists_densityIntegral_smul_eq_zero_of_ne_zero`); the law is
-  FORCED (`ρ x₀ b = 1` on the frames other than the chart frame at one point `x₀`, `0` elsewhere:
-  chart-null support, chart density `0`, `ρ x₀ ≠ 0`). No integrability and any `W`.
-* `densityIntegrable_of_continuousWithinAt`: `T2Space M` is ROUTE (it makes the compact `K`
-  closed; the local lemma asks only a closed set); the law is ROUTE (it carries continuity at the
-  centre of one chart into another).
+* `Manifold.densityIntegral_neg`, `Manifold.densityIntegrable_sub_and_densityIntegral_sub`: the
+  integral of a difference.
+* `Manifold.densityIntegral_nonneg`, `Manifold.densityIntegral_mono`: order.
+* `Manifold.densityIntegral_pos_iff`: an integrable nonnegative density has positive integral iff
+  its support is not chart-null; `Manifold.densityIntegral_pos` at a point where the chart density
+  is continuous.
+* `Manifold.eq_zero_of_continuousWithinAt_chartDensity`: a chart-null support misses every point
+  where the chart density is continuous, corners included.
+* `Manifold.exists_integrableOn_chartDensity_of_continuousWithinAt`,
+  `Manifold.densityIntegrable_of_continuousWithinAt`: densities with continuous chart densities
+  are locally integrable, and integrable when compactly supported on a Hausdorff manifold.
+
+## Implementation notes
+
+Continuity of the chart density cannot be dropped from `Manifold.densityIntegral_pos`:
+`Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero` is a point mass on `ℝ`, nonzero at `0`
+with integral `0`. Only `Manifold.densityIntegrable_of_continuousWithinAt` asks `T2Space M`, to
+make the compact support closed.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.1.3 and
+  10.1.5.
 -/
 
 @[expose] public section
@@ -100,8 +90,8 @@ theorem Manifold.densityIntegral_neg {ρ : Π x : M, (Fin n → TangentSpace I x
   · rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi,
       dite_eq_right fun h ↦ hi ((Manifold.densityIntegrable_neg_iff I).1 h), neg_zero]
 
-/-- **Subtractivity of the density integral**: the difference of two integrable densities with
-the `|det|` law is integrable, with the difference of the integrals. -/
+/-- The difference of two integrable densities with the `|det|` law is integrable, with the
+difference of the integrals. -/
 theorem Manifold.densityIntegrable_sub_and_densityIntegral_sub
     {ρ₁ ρ₂ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ₁ : ∀ x (L : E →L[ℝ] E) b, ρ₁ x (⇑L ∘ b) = |L.det| • ρ₁ x b)
@@ -116,8 +106,8 @@ theorem Manifold.densityIntegrable_sub_and_densityIntegral_sub
 
 /-! ### Order -/
 
-/-- **Nonnegativity**: a nonnegative density has nonnegative integral; no `|det|` law and no
-integrability are asked. -/
+/-- A nonnegative density has nonnegative integral; no `|det|` law and no integrability are
+asked. -/
 theorem Manifold.densityIntegral_nonneg {ρ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hρ : ∀ x b, 0 ≤ ρ x b) : 0 ≤ Manifold.densityIntegral I ρ := by
   unfold Manifold.densityIntegral
@@ -125,7 +115,7 @@ theorem Manifold.densityIntegral_nonneg {ρ : Π x : M, (Fin n → TangentSpace 
   · exact tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ hρ _ _
   · exact le_rfl
 
-/-- **Monotonicity** of the density integral on integrable densities with the `|det|` law. -/
+/-- The density integral is monotone on integrable densities with the `|det|` law. -/
 theorem Manifold.densityIntegral_mono {ρ₁ ρ₂ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hρ₁ : ∀ x (L : E →L[ℝ] E) b, ρ₁ x (⇑L ∘ b) = |L.det| • ρ₁ x b)
     (hρ₂ : ∀ x (L : E →L[ℝ] E) b, ρ₂ x (⇑L ∘ b) = |L.det| • ρ₂ x b)
@@ -136,8 +126,8 @@ theorem Manifold.densityIntegral_mono {ρ₁ ρ₂ : Π x : M, (Fin n → Tangen
   exact Manifold.densityIntegral_nonneg I fun x b ↦ sub_nonneg.2 (h x b)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **The chart density sees the whole density**: for a density with the `|det|` law, the chart
-density at a point of the chart target vanishes exactly when the density vanishes there. -/
+/-- For a density with the `|det|` law, the chart density at a point of the chart target vanishes
+exactly when the density vanishes there. -/
 theorem Manifold.chartDensity_eq_zero_iff {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {w : E}
     (hw : w ∈ (extChartAt I x).target) :
@@ -163,9 +153,9 @@ theorem Manifold.chartDensity_eq_zero_iff {ρ : Π x : M, (Fin n → TangentSpac
       rw [h.resolve_left (abs_ne_zero.2 (Manifold.det_tangentCoordChange_ne_zero I
         ⟨(extChartAt I x).map_target hw, mem_extChartAt_source _⟩)), smul_zero]
 
-/-- **A chart density vanishing a.e. on a piece makes the support chart-null there**: for a
-density with the `|det|` law and `A` measurable in the chart at `x`, if the chart density vanishes
-almost everywhere on the reading of `A`, the support of `ρ` in `A` is Haar-null in that chart. -/
+/-- For a density with the `|det|` law and `A` measurable in the chart at `x`, if the chart
+density vanishes almost everywhere on the reading of `A`, the support of `ρ` in `A` is Haar-null
+in that chart. -/
 theorem Manifold.addHaar_extChartAt_target_inter_eq_zero_of_ae_chartDensity_eq_zero
     (μ : Measure E) [μ.IsAddHaarMeasure] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {A : Set M}
@@ -182,8 +172,8 @@ theorem Manifold.addHaar_extChartAt_target_inter_eq_zero_of_ae_chartDensity_eq_z
     (measure_eq_zero_iff_ae_notMem.2 (((ae_restrict_iff' hA).1 h).mono fun _ hw hw' ↦
       hw'.2 (hw hw'.1)))
 
-/-- **Strict positivity**: an integrable nonnegative density with the `|det|` law has positive
-integral exactly when its support is not chart-null. -/
+/-- An integrable nonnegative density with the `|det|` law has positive integral exactly when its
+support is not chart-null. -/
 theorem Manifold.densityIntegral_pos_iff {ρ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
     (hi : Manifold.DensityIntegrable I ρ) (h0 : ∀ x b, 0 ≤ ρ x b) :
@@ -213,10 +203,9 @@ theorem Manifold.densityIntegral_pos_iff {ρ : Π x : M, (Fin n → TangentSpace
     exact Or.inl (mem_iUnion₂.2 ⟨x, hx, hz.1, hzx, hz.2⟩)
   · exact Or.inr ⟨hz.1, hz.2, hzP⟩
 
-/-- **A chart-null support misses every point of continuity**: a density with the `|det|` law,
-whose support is Haar-null in the chart at `x` and whose chart density is continuous at the
-centre within the model range, vanishes at `x` (boundary points included: the model range is the
-closure of its interior). -/
+/-- A density with the `|det|` law, whose support is Haar-null in the chart at `x` and whose chart
+density is continuous at the centre within the model range, vanishes at `x`. Boundary points are
+included: the model range is the closure of its interior. -/
 theorem Manifold.eq_zero_of_continuousWithinAt_chartDensity
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M}
@@ -236,8 +225,8 @@ theorem Manifold.eq_zero_of_continuousWithinAt_chartDensity
   obtain ⟨hv₁, hv₂⟩ := hεs ⟨hv.1, interior_subset hv.2⟩
   exact ⟨hv₂, fun h ↦ hv₁ ((Manifold.chartDensity_eq_zero_iff I hρ hv₂).2 h)⟩
 
-/-- **Strict positivity at a point of continuity**: an integrable nonnegative density with the
-`|det|` law, nonzero at `x` and with chart density continuous at `x`, has positive integral. -/
+/-- An integrable nonnegative density with the `|det|` law, nonzero at `x` and with chart density
+continuous at `x`, has positive integral. -/
 theorem Manifold.densityIntegral_pos {ρ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
     (hi : Manifold.DensityIntegrable I ρ) (h0 : ∀ x b, 0 ≤ ρ x b) {x : M} (hx : ρ x ≠ 0)
@@ -249,9 +238,9 @@ theorem Manifold.densityIntegral_pos {ρ : Π x : M, (Fin n → TangentSpace I x
 /-! ### Integrability of chart-continuous densities -/
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **Chart continuity at the centre is chart-free**: for a density with the `|det|` law, a chart
-density continuous at the centre of the chart at `y` is continuous at `y` in the chart at every `x`
-whose domain contains `y`, within the model range. -/
+/-- For a density with the `|det|` law, a chart density continuous at the centre of the chart at
+`y` is continuous at `y` in the chart at every `x` whose domain contains `y`, within the model
+range. -/
 theorem Manifold.continuousWithinAt_chartDensity_of_mem_source
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x y : M}
@@ -277,10 +266,9 @@ theorem Manifold.continuousWithinAt_chartDensity_of_mem_source
     ⟨(extChartAt I x).map_target hw, hw'⟩).trans
       (congrArg (Manifold.chartDensity I ρ x) ((extChartAt I x).right_inv hw))).symm
 
-/-- **Chart-continuous densities are locally integrable** (Bourbaki, *Variétés* 10.1.5): a density
-with the `|det|` law vanishing off a closed `K`, whose chart density at each point of `K` is
-continuous at the centre within the model range, has chart density integrable near every point:
-continuous on the compact chart reading of `K` in a closed ball, and zero off it. -/
+/-- A density with the `|det|` law vanishing off a closed `K`, whose chart density at each point
+of `K` is continuous at the centre within the model range, has chart densities integrable near
+every point (Bourbaki, *Variétés* 10.1.5). -/
 theorem Manifold.exists_integrableOn_chartDensity_of_continuousWithinAt
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {K : Set M}
@@ -315,9 +303,8 @@ theorem Manifold.exists_integrableOn_chartDensity_of_continuousWithinAt
   · rw [indicator_of_notMem fun h ↦ by exact hK' h.2]
     exact ((Manifold.chartDensity_eq_zero_iff I hρ hw.1).2 (hρK _ hK')).symm
 
-/-- **Compactly supported chart-continuous densities are integrable**: a density with the
-`|det|` law vanishing off a compact `K`, whose chart density at each point of `K` is continuous
-at the centre within the model range. -/
+/-- A density with the `|det|` law vanishing off a compact `K`, whose chart density at each point
+of `K` is continuous at the centre within the model range, is integrable. -/
 theorem Manifold.densityIntegrable_of_continuousWithinAt [T2Space M]
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {K : Set M}
@@ -338,12 +325,12 @@ theorem Manifold.densityIntegrable_of_continuousWithinAt [T2Space M]
 
 end Positivity
 
-/-! ### Witness: a point mass (continuity forced in `densityIntegral_pos`) -/
+/-! ### A point mass -/
 
-/-- **A point mass integrates to zero**: on `ℝ`, `ρ x b = |det b|` at `x = 0` and `0` elsewhere
-obeys the `|det|` law, is nonnegative and integrable, is nonzero at `0`, and has integral `0`
-against every function. Continuity at the point is forced in `Manifold.densityIntegral_pos` and
-in the pointwise fundamental lemma. -/
+/-- A counterexample: on `ℝ`, the density `ρ x b = |det b|` at `x = 0` and `0` elsewhere obeys the
+`|det|` law, is nonnegative, integrable and nonzero at `0`, and `h • ρ` integrates to `0` for
+every function `h`. So continuity of the chart density cannot be dropped from
+`Manifold.densityIntegral_pos`. -/
 theorem Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero [Fact (finrank ℝ ℝ = 1)] :
     ∃ ρ : Π x : ℝ, (Fin 1 → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ,
       (∀ x (L : ℝ →L[ℝ] ℝ) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) ∧ (∀ x b, 0 ≤ ρ x b) ∧

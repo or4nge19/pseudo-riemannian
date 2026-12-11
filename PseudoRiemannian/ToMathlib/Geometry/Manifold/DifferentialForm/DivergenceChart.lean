@@ -10,52 +10,38 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.PullbackD
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Divergence
 
 /-!
-# The chart formula of the divergence of a density
+# The divergence of a density in a chart
 
-In the chart at `x₀`, at every point `z` of the chart target, the chart density of
-`d̃ (i_X μ)` is `D m (X̂ z) + tr (D X̂) • m z`, where `m` is the chart density of `μ` and `X̂` the
-chart representative of `X` (`VectorField.mpullbackWithin`, the spelling of
-`DifferentialForm.chartRepr_lieDeriv_eventuallyEq_trace_smul`): Bourbaki, *Variétés* 11.3.4 read
-in a chart, `θ_X (m dx) = (X m + m div X) dx`. This is the bridge by which a divergence `div`
-with `d̃ (i_X μ) = div • μ` (the hypothesis of `Divergence.lean`) is identified. This file owns:
+In the chart at `x₀`, at every point `z` of the chart target, the chart density of `d̃ (i_X μ)` is
+`D m (X̂ z) + tr (D X̂) • m z`, where `m` is the chart density of `μ` and `X̂` the chart
+representative of `X` (`VectorField.mpullbackWithin`): where `m ≠ 0`, the divergence of `X` with
+respect to `m dx` is `m⁻¹ ∑ ∂ᵢ (m Xⁱ)`. For the volume element of a metric this is the coordinate
+formula of O'Neill (Exercise 7.5, with 7.19 and 7.21). It identifies the function `div` with
+`d̃ (i_X μ) = div • μ` that the divergence theorem asks for.
+
+## Main statements
 
 * `DifferentialForm.chartRepr_curryLeft_extChartAt`: the chart representative of a contraction is
-  the contraction of the chart representatives (`inCoordinates_tangent_trivial_curryLeft`);
-* `DifferentialForm.mdifferentiableAt_iff_differentiableWithinAt_chartRepr`: a form is
-  differentiable at a chart point iff its representative in the chart is, within `range I`;
-* `DifferentialForm.chartRepr_extDeriv_of_mem_target`: at a chart point where the form is
-  differentiable, the representative of `d σ` is `extDerivWithin` of the representative of `σ`;
-* `DifferentialForm.chartRepr_curryLeft_ofDensity_ite`,
-  `DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq`: carried from `x₀`, the form
-  `i_X (ofDensity μ)` reads in the chart as `i_{X̂} (o.frameSign e • det_e ⊗ m)`, at every chart
-  point; `Manifold.chartDensity_extChartAt_self`: at its centre a chart reads a density on the
-  model basis `e`;
-* `DifferentialForm.chartDensity_divergence` (**the chart formula**), from
-  `DifferentialForm.chartDensity_twistedExtDeriv` and the model computation
-  `extDerivWithin_curryLeft_smulRight`;
+  the contraction of the chart representatives.
+* `DifferentialForm.mdifferentiableAt_iff_differentiableWithinAt_chartRepr`,
+  `DifferentialForm.chartRepr_extDeriv_of_mem_target`: a form is differentiable at a chart point
+  iff its chart representative is, and then the representative of `d σ` is `extDerivWithin` of the
+  representative of `σ`.
+* `DifferentialForm.chartDensity_divergence`: the chart formula.
 * `DifferentialForm.orientedDensity_divergence_eq_smul_iff`: `d̃ (i_X μ) = c • μ` at `x` iff the
-  chart formula at the centre is `c • μ x e` (any value space, division-free), and
-  `DifferentialForm.orientedDensity_divergence_eq_div_smul`: for a real density with `μ x e ≠ 0`,
-  `d̃ (i_X μ) = div • μ` at `x` with `div` the centre formula divided by `μ x e`, the shape of the
-  hypothesis `hdiv` of `Divergence.lean`.
+  chart formula at the centre is `c • μ x e`, for any value space;
+  `DifferentialForm.orientedDensity_divergence_eq_div_smul` for a real density with `μ x e ≠ 0`.
 
-**Hypotheses.**
-* The `|det|` law of `μ`: FORCED (paper: `M = ℝ`, `chartAt y = id` for `y ≤ 0` and `t ↦ 2t` for
-  `y > 0`, `x₀ = 0`, `μ y b = a(y) (b 0)²` with `a` smooth, `X ≡ 1` in the chart at each point; at
-  `z > 0` with `a'(z) ≠ 0` the left side is `a'(z)` and the right side `2 a'(z)`).
-* Differentiability of the chart density at `z`: FORCED (paper: `M = ℝ`, `μ y b = (1 + |y|) |b 0|`,
-  `X = (1 + y) ∂ₓ`, `z = 0`: the right side is `tr (D X̂) • m 0 = 1`, the left side the junk `0` of
-  `d` of the non-differentiable `(1 + |y|) (1 + y)`).
-* Differentiability of `X` at `(extChartAt I x₀).symm z`: FORCED (paper: `M = ℝ`,
-  `μ y b = (1 + y) |b 0|`, `X = (1 + |y|) ∂ₓ`, `z = 0`: the right side is `Dm (X̂ 0) = 1`, the
-  left side the junk `0`).
-* `IsManifold I 2 M`: ROUTE (`d` read at a chart point, `inCoordinates_extDeriv_extChartAt_symm`).
-* `finrank ℝ E = k + 1`: definition (a density is a top-degree object). No orientation of `M`:
-  `o` is any orientation field.
-* `μ x e ≠ 0` in `orientedDensity_divergence_eq_div_smul`: FORCED (paper: `M = ℝ`,
-  `μ y b = y |b 0|`, `X = ∂ₓ`, `x = 0`: the oriented density of `d̃ (i_X μ)` at `0` is `|b 0|`,
-  while `μ 0 = 0`); the division-free `orientedDensity_divergence_eq_smul_iff` has no such
-  hypothesis.
+## Implementation notes
+
+The orientation field `o` is arbitrary: no orientation of `M` is asked. The chart formula needs
+the `|det|` law of `μ` and differentiability of the chart density and of `X` at the point.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Lemmas 7.19 and 7.21, Exercise 7.5.
+* S. Lang, *Differential and Riemannian Manifolds*, X §1.
 -/
 
 @[expose] public section
@@ -73,8 +59,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ}
 
-/-- **The chart representative of a contraction** is the contraction of the chart
-representatives: `i_X σ` reads at a chart point as `i_{X̂} σ̂`. -/
+/-- The chart representative of a contraction is the contraction of the chart representatives:
+`i_X σ` reads at a chart point as `i_{X̂} σ̂`. -/
 theorem DifferentialForm.chartRepr_curryLeft_extChartAt [IsManifold I 1 M]
     (σ : Π x : M, TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] Trivial M F x)
     (X : Π x : M, TangentSpace I x) {x₀ y : M} (hy : y ∈ (extChartAt I x₀).source) :
@@ -90,8 +76,8 @@ theorem DifferentialForm.chartRepr_curryLeft_extChartAt [IsManifold I 1 M]
           (DifferentialForm.chartRepr_extChartAt I σ hy).symm
           (mpullbackWithin_extChartAt_symm_apply I X (by rwa [extChartAt_source] at hy)).symm))
 
-/-- **A form is differentiable at a chart point iff its chart representative is** within
-`range I`, at every point of the target of any chart. -/
+/-- A form is differentiable at a chart point iff its chart representative is, within `range I`,
+at every point of the target of any chart. -/
 theorem DifferentialForm.mdifferentiableAt_iff_differentiableWithinAt_chartRepr
     [IsManifold I 2 M] {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ : M}
     {z : E} (hz : z ∈ (extChartAt I x₀).target) :
@@ -106,8 +92,8 @@ theorem DifferentialForm.mdifferentiableAt_iff_differentiableWithinAt_chartRepr
     (extChartAt I x₀).right_inv hz, mdifferentiableWithinAt_iff_differentiableWithinAt]
   exact Iff.rfl
 
-/-- **`d` read at a chart point**: where the form is differentiable, the chart representative of
-`d σ` is `extDerivWithin` of the chart representative of `σ`, at every point of the target. -/
+/-- Where the form is differentiable, the chart representative of `d σ` is `extDerivWithin` of
+the chart representative of `σ`, at every point of the target. -/
 theorem DifferentialForm.chartRepr_extDeriv_of_mem_target [IsManifold I 1 M]
     [IsManifold I (minSmoothness 𝕜 2) M]
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x₀ : M} {z : E}
@@ -132,8 +118,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The model basis on which a density is read. -/
 local notation "𝐞" => finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)
 
-/-- **The chart reading of `i_X (ofDensity μ)`**: carried along the charts from `x₀`, at the chart
-image of `y` it is `i_{X̂}` of `o.frameSign e • det_e ⊗ m`, `m` the chart density of `μ`. -/
+/-- Carried along the charts from `x₀`, the contraction of `X` with the twisted top form of `μ`
+reads at the chart image of `y` as $i_{\hat X}$ of `o.frameSign e • det_e ⊗ m`, `m` the chart
+density of `μ`. -/
 theorem DifferentialForm.chartRepr_curryLeft_ofDensity_ite [IsManifold I 1 M]
     {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -150,8 +137,9 @@ theorem DifferentialForm.chartRepr_curryLeft_ofDensity_ite [IsManifold I 1 M]
     (congrArg₂ (fun f u ↦ curryLeft f u) ((DifferentialForm.chartRepr_ofDensity_ite I hμ o
       hy).trans (ext fun _ ↦ (mul_smul _ _ _).symm)) rfl)
 
-/-- **`i_X (ofDensity μ)` near a chart point**: carried from `x₀`, its chart representative is
-`w ↦ i_{X̂ w} (o.frameSign e • det_e ⊗ m w)` on a neighbourhood of `z` within `range I`. -/
+/-- Carried from `x₀`, the chart representative of the contraction of `X` with the twisted top
+form of `μ` is `w ↦ i_{X̂ w} (o.frameSign e • det_e ⊗ m w)` on a neighbourhood of `z` within
+`range I`. -/
 theorem DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq [IsManifold I 1 M]
     {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -184,10 +172,10 @@ theorem Manifold.chartDensity_extChartAt_self [IsManifold I 1 M]
 
 variable [IsManifold I 2 M]
 
-/-- **The chart formula of the divergence** (Bourbaki 11.3.4 in a chart): in the chart at `x₀`,
-at every point `z` of the target, the chart density of `d̃ (i_X μ)` is
-`D m (X̂ z) + tr (D X̂) • m z`, `m` the chart density of `μ` and `X̂` the chart representative of
-`X`, for every orientation field `o`. -/
+/-- The chart formula of the divergence (O'Neill, Exercise 7.5, for the volume element of a
+metric): in the chart at `x₀`, at every point `z` of the target, the chart density of
+`d̃ (i_X μ)` is `D m (X̂ z) + tr (D X̂) • m z`, `m` the chart density of `μ` and `X̂` the chart
+representative of `X`, for every orientation field `o`. -/
 theorem DifferentialForm.chartDensity_divergence
     {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -220,9 +208,8 @@ theorem DifferentialForm.chartDensity_divergence
   rw [smulRight_apply, ContinuousAlternatingMap.smul_apply, Module.Basis.detCLM_apply, 𝐞.det_self,
     smul_eq_mul, mul_one, smul_smul, Orientation.frameSign_mul_frameSign_basis, one_smul]
 
-/-- **`d̃ (i_X μ) = c • μ` at a point, read at the chart centre**: the oriented density of
-`d̃ (i_X μ)` at `x` is `c • μ x` iff the chart formula at the centre of the chart at `x` is
-`c • μ x e`; for every orientation field `o`, any value space, division-free. -/
+/-- The oriented density of `d̃ (i_X μ)` at `x` is `c • μ x` iff the chart formula at the centre
+of the chart at `x` is `c • μ x e`, for every orientation field `o` and any value space. -/
 theorem DifferentialForm.orientedDensity_divergence_eq_smul_iff
     {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -252,7 +239,7 @@ theorem DifferentialForm.orientedDensity_divergence_eq_smul_iff
         rw [smul_comm, ← hμ x _ 𝐞]
         exact congrArg (fun v ↦ c • μ x v) (funext fun i ↦ 𝐞.constr_basis ℝ b i)
 
-/-- **The divergence of a real density at a point** where it does not vanish on the model basis:
+/-- At a point where a real density `μ` does not vanish on the model basis,
 `d̃ (i_X μ) = div • μ` at `x`, with `div` the chart formula at the centre divided by `μ x e`. -/
 theorem DifferentialForm.orientedDensity_divergence_eq_div_smul
     {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ}

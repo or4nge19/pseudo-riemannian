@@ -12,18 +12,33 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 
 /-!
-# Differential forms as sections of the alternating Hom bundle
+# Differential forms on manifolds
 
-A `C^n` differential `k`-form on a manifold modelled on `E`, with values in a normed space `F`,
-is a `C^n` section of the bundle `x ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] F`. This is not a new
-structure: it is Mathlib's `ContMDiffSection` of the alternating Hom bundle constructed in
-`FromMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap`, with value bundle the
-trivial bundle `Bundle.Trivial M F`.
+A `C^n` differential `k`-form on a manifold `M` modelled on `E`, with values in a normed space
+`F`, is a `C^n` section of the bundle of continuous alternating maps
+`x ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] F` (Bourbaki, *Variétés* 8.3.1). This file defines the type
+and the chart readings from which the exterior derivative is computed.
 
-The chart readouts `DifferentialForm.coord`, `chartRepr` and `extDerivChart` take a fibrewise
-field `Π x, TangentSpace I x [⋀^Fin k]→L[𝕜] F`; a form coerces to one. The exterior derivative,
-pullback, and later the contact splitting `d = d_H + d_V`, act on this type. They are not
-postulated as fields of a bicomplex class.
+## Main definitions
+
+* `DifferentialForm I F k n`: the `C^n` sections of that bundle, Mathlib's `ContMDiffSection`.
+* `DifferentialForm.coord`: a form field read in the trivializations at a base point.
+* `DifferentialForm.chartRepr`: that reading as a map on the model space, through the chart.
+* `DifferentialForm.extDerivChart`: Mathlib's `extDerivWithin` of the chart representative along
+  `Set.range I`.
+
+## Implementation notes
+
+The chart readings take a fibrewise field `Π x, TangentSpace I x [⋀^Fin k]→L[𝕜] F`, to which a
+form coerces, so that the exterior derivative and the pullback can be stated with regularity as a
+hypothesis. Derivatives are taken within `Set.range I`, so manifolds with corners are included;
+on a boundaryless model this is Mathlib's `extDeriv` (`DifferentialForm.extDerivChart_eq_extDeriv`).
+The alternating Hom bundle is a `C^n` vector bundle by
+`ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.3.1.
 -/
 
 @[expose] public section
@@ -50,7 +65,7 @@ abbrev DifferentialForm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   ContMDiffSection I (E [⋀^Fin k]→L[𝕜] F) n
     (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
 
-/-- The bundle of `F`-valued `k`-forms is a `C^∞` vector bundle as soon as the tangent bundle is. -/
+/-- On a `C^∞` manifold the bundle of `F`-valued `k`-forms is a `C^∞` vector bundle. -/
 instance differentialForm_contMDiffVectorBundle (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     (k : ℕ) [IsManifold I ∞ M] :
     ContMDiffVectorBundle ∞ (E [⋀^Fin k]→L[𝕜] F)
@@ -114,9 +129,9 @@ theorem DifferentialForm.chartRepr_smul (c : 𝕜)
     DifferentialForm.chartRepr I (c • σ) x₀ = c • DifferentialForm.chartRepr I σ x₀ :=
   funext fun _ ↦ DifferentialForm.coord_smul I c σ x₀ _
 
-/-- Chartwise exterior derivative: Mathlib `extDerivWithin` of the preferred-chart representative
-along `Set.range I`. This is the operator matching `mfderiv` / `tangentCoordChange` (derivatives
-within the model-with-corners range), not the unrestricted `extDeriv` on `univ`. -/
+/-- Chartwise exterior derivative: Mathlib's `extDerivWithin` of the preferred-chart representative
+along `Set.range I`. Like `mfderiv` and `tangentCoordChange`, it differentiates within the model
+range, not on `Set.univ`. -/
 def DifferentialForm.extDerivChart {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)

@@ -11,62 +11,41 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 /-!
 # Differentiating the density integral under a parameter
 
-The density integral `Manifold.densityIntegral` (Bourbaki, *Variétés* 10.1–10.4) is linear and has
-dominated convergence (`Manifold.densityIntegrable_and_tendsto_densityIntegral`). This file
-differentiates it along a real parameter, from that dominated convergence theorem. Proved in
-DeSitterObservers for the first variation of the Einstein–Hilbert integral (gate 21d V4) and moved
-here, its host.
+This file proves that `Manifold.densityIntegral` is homogeneous and differentiates it along a real
+parameter: for a family `ρ s` of densities with dominated increments and a pointwise derivative
+`ρ'` at `s₀`, `d/ds ∫ ρ s = ∫ ρ'` at `s₀`. It also proves that continuous functions of compact
+support are integrable against the volume density of a continuous field of bilinear forms.
 
-* `Manifold.DensityIntegrable.const_smul`, `Manifold.densityIntegral_const_smul`: homogeneity.
+## Main statements
+
+* `Manifold.densityIntegral_const_smul`: `∫ c • ρ = c • ∫ ρ`.
 * `Manifold.apply_eq_abs_det_smul_apply_finBasis`,
   `Manifold.exists_forall_apply_eq_smul_chartDensity`: a density with the `|det|` law is read on
-  any frame `b` from the model basis `e`, `ρ x b = |det L| • ρ x e` with `L e = b`, and from the
-  chart frame at `x` in any chart, with a factor independent of the density; so bounds and
-  derivatives need only be checked on one frame.
-* `Manifold.continuousWithinAt_chartDensity_mul_volumeDensity`,
-  `Manifold.densityIntegrable_mul_volumeDensity`: a continuous function of compact support
-  against the volume density of a continuous field of forms is integrable.
-* `Manifold.DensityIntegrable.of_norm_le`: a density measurable in every chart and dominated by
-  an integrable one is integrable.
-* `Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`: **differentiation under the density
-  integral**. For densities `ρ s` with the `|det|` law, integrable for `s` near `s₀`, with
-  `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖` for one integrable `ρ₀`, and pointwise derivative `ρ'` at
-  `s₀` off a chart-null set, `ρ'` is integrable and `d/ds ∫ ρ s = ∫ ρ'` at `s₀`; along a sequence,
-  `Manifold.densityIntegrable_and_tendsto_slope_densityIntegral`. The measurability form
-  `Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyMeasurable` asks, instead
-  of integrability near `s₀`, measurability in every chart near `s₀` and integrability at `s₀`
-  (Mathlib's `hasDerivAt_integral_of_dominated_loc_of_lip`,
-  `Mathlib/Analysis/Calculus/ParametricIntegral.lean`).
+  any frame from the model basis, and from the chart frame in any chart, with a factor independent
+  of the density.
+* `Manifold.densityIntegrable_mul_volumeDensity`: on a Hausdorff manifold, a function of compact
+  support is integrable against the volume density of a field of bilinear forms, both continuous
+  at the points of the support.
+* `Manifold.DensityIntegrable.of_norm_le`: a density measurable in every chart and dominated by an
+  integrable one is integrable.
+* `Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`: differentiation under the density
+  integral, for densities `ρ s` integrable near `s₀` with `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖`, `ρ₀`
+  integrable, and a pointwise derivative off a chart-null set;
+  `Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyMeasurable` asks instead
+  measurability in every chart near `s₀` and integrability at `s₀`, as Mathlib's
+  `hasDerivAt_integral_of_dominated_loc_of_lip`.
 
-**Hypotheses** of the derivative theorems (the measurability form was compiled once with each of
-`hm`, `hi₀` deleted; the proof fails without either).
-* The `|det|` laws: ROUTE (they make the integral of a difference the difference of integrals).
-* Integrability of `ρ s` near `s₀`: ROUTE, the input of the tree's dominated convergence theorem
-  `Manifold.densityIntegrable_and_tendsto_densityIntegral` (`Density.lean`); the measurability
-  form replaces it by the two items below.
-* Measurability in every chart near `s₀`: FORCED (on `ℝ`, `ρ s = s • 1_V dx` with `V ⊆ [0, 1]`
-  not measurable: the domination holds with `ρ₀ = 1_{[0, 1]} dx`, `ρ 0 = 0` is integrable, every
-  `∫ ρ s` is the junk `0`, and the pointwise derivative `1_V dx` is not integrable).
-* Integrability at `s₀` (measurability form): FORCED (argued: `ρ s = f dx + s g dx` with `f`
-  measurable and not integrable, `g` integrable with `∫ g ≠ 0`, `ρ₀ = g dx`: every `∫ ρ s` is the
-  junk `0`, while `∫ ρ' = ∫ g`).
-* The domination `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖`: FORCED (on `ℝ`, `ρ s = s⁻¹ 1_{[0, s]} dx` for
-  `s > 0` and `0` for `s ≤ 0`: all integrable, pointwise derivative `0` at `s₀ = 0` off `x = 0`,
-  and `∫ ρ s` jumps from `0` to `1`). It is asked at every point and frame; asking it off the
-  chart-null set `N`, as Mathlib does almost everywhere, is owed (with the same change in the
-  dominated convergence theorem).
-* The pointwise derivative off a chart-null set: the definition of `ρ'`.
+## Implementation notes
 
-**Hypotheses** of the supporting lemmas (argued, not compiled).
-* `Manifold.densityIntegral_const_smul`: the `|det|` law, ROUTE (`densityIntegral_eq_tsum`).
-* `Manifold.densityIntegrable_mul_volumeDensity`: `T2Space M`, ROUTE (inherited from
-  `Manifold.densityIntegrable_of_continuousWithinAt`, which closes the compact `K`); `K` compact
-  and `f = 0` off `K`, FORCED (`f = 1` on `ℝ` against `dx`); continuity of `f` and of the field
-  on `K`, FORCED (`f = |x|⁻¹` on `K = [-1, 1]`, `f 0 = 0`, against `dx`, is not integrable; the
-  same with the field).
-* `Manifold.DensityIntegrable.of_norm_le`: chart measurability, FORCED (the `1_V` density above,
-  dominated by `1_{[0, 1]} dx`); the domination and the integrability of `ρ₀`, FORCED (`ρ = dx`
-  on `ℝ`, with `ρ₀ = 0`, resp. `ρ₀ = ρ`).
+The proofs go through dominated convergence for the density integral
+(`Manifold.densityIntegrable_and_tendsto_densityIntegral`) along every sequence tending to `s₀`.
+The domination is asked at every point and frame, not almost everywhere.
+
+## TODO
+
+* The domination asked only off a chart-null set, as in
+  `hasDerivAt_integral_of_dominated_loc_of_lip`, together with the same change in
+  `Manifold.densityIntegrable_and_tendsto_densityIntegral`.
 -/
 
 open Set MeasureTheory Module Function Filter
@@ -92,9 +71,8 @@ theorem Manifold.DensityIntegrable.const_smul {ρ : Π x : M, (Fin n → Tangent
   rw [← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ fun y ↦ (norm_smul c (Manifold.chartDensity I ρ x y)).symm)
 
-/-- **Homogeneity of the density integral**: `∫ c • ρ = c • ∫ ρ` for a density with the `|det|`
-law. Off integrability both sides vanish (for `c ≠ 0`, `c • ρ` is integrable exactly when `ρ`
-is). -/
+/-- The density integral is homogeneous: `∫ c • ρ = c • ∫ ρ` for a density with the `|det|` law.
+Off integrability both sides vanish. -/
 theorem Manifold.densityIntegral_const_smul {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (c : ℝ) :
     Manifold.densityIntegral I (c • ρ) = c • Manifold.densityIntegral I ρ := by
@@ -119,8 +97,8 @@ theorem Manifold.densityIntegral_const_smul {ρ : Π x : M, (Fin n → TangentSp
 /-! ### Reading a density on the model basis -/
 
 omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] in
-/-- **A density is read on the model basis**: with the `|det|` law, `ρ x b = |det L| • ρ x e` for
-the linear map `L` sending the model basis `e = finBasisOfFinrankEq` to the frame `b`. -/
+/-- With the `|det|` law, `ρ x b = |det L| • ρ x e` for the linear map `L` sending the model basis
+`e` to the frame `b`. -/
 theorem Manifold.apply_eq_abs_det_smul_apply_finBasis
     {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (x : M)
@@ -135,10 +113,9 @@ theorem Manifold.apply_eq_abs_det_smul_apply_finBasis
   exact (congrArg (ρ x) hb).symm.trans (hρ x _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- **A density is read on a chart frame**: at a point `x` of the chart at `x₀`, every frame `b`
-is `L ∘ c` for the chart frame `c = T ∘ e` (`T` the tangent coordinate change, invertible on the
-chart domain), so `ρ x b = |det L| • chartDensity ρ x₀ (φ x)` for every density with the `|det|`
-law, with `L` depending only on `x` and `b`. -/
+/-- At a point `x` of the chart at `x₀`, every frame `b` is `L ∘ c` for the chart frame `c`, so
+`ρ x b` is `|det L|` times the chart density of `ρ` at the chart image of `x`, for every density
+with the `|det|` law, with `L` depending only on `x` and `b`. -/
 theorem Manifold.exists_forall_apply_eq_smul_chartDensity {x₀ x : M}
     (hx : x ∈ (extChartAt I x₀).source) (b : Fin n → E) :
     ∃ r : ℝ, 0 ≤ r ∧ ∀ ρ : Π x : M, (Fin n → TangentSpace I x) → W,
@@ -180,9 +157,9 @@ theorem Manifold.continuousWithinAt_chartDensity_mul_volumeDensity {f : M → �
     ContinuousAt.comp_continuousWithinAt (by rwa [extChartAt_to_inv]) hs
   exact hf'.mul (Manifold.continuousWithinAt_chartDensity_volumeDensity I hg)
 
-/-- **Continuous functions of compact support are integrable against a volume density**: `f`
-vanishing off a compact `K` and continuous at its points, against the volume density of a
-continuous field of forms. -/
+/-- On a Hausdorff manifold, a function vanishing off a compact `K` and continuous at its points
+is integrable against the volume density of a field of bilinear forms continuous at the points
+of `K`. -/
 theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
     {g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0) (hf : ∀ x ∈ K, ContinuousAt f x)
@@ -197,8 +174,8 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 /-! ### Integrability under domination -/
 
 omit [NormedSpace ℝ W] in
-/-- **A density measurable in every chart and dominated by an integrable one is integrable**, on
-the dominating density's chart partition. -/
+/-- A density measurable in every chart and dominated by an integrable one is integrable, on the
+chart partition of the dominating density. -/
 theorem Manifold.DensityIntegrable.of_norm_le {ρ ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
     (hm : ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)
@@ -223,10 +200,9 @@ theorem Manifold.DensityIntegrable.of_norm_le {ρ ρ₀ : Π x : M, (Fin n → T
 
 /-! ### Differentiation under the integral -/
 
-/-- **Differentiation under the density integral, along a sequence**: under the hypotheses of
-`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`, `ρ'` is integrable and, along every
-sequence tending to `s₀` from either side, the slopes of `∫ ρ s` tend to `∫ ρ'`. The slopes are
-densities dominated by `C ‖ρ₀‖` and converge to `ρ'`; dominated convergence. -/
+/-- Under the hypotheses of `Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`, `ρ'` is
+integrable and, along every sequence tending to `s₀` from either side, the slopes of `∫ ρ s` tend
+to `∫ ρ'`: the slopes are densities dominated by `C ‖ρ₀‖` that converge to `ρ'`. -/
 theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
     {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
     {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}
@@ -279,13 +255,10 @@ theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
         simp [q, slope_def_module]
   exact ⟨hint, (tendsto_add_atTop_iff_nat m₀).1 (hlim.congr fun m ↦ hqint _ (hv m))⟩
 
-/-- **Differentiation under the density integral** (through noether's dominated convergence,
-`Manifold.densityIntegrable_and_tendsto_densityIntegral`): densities `ρ s` with the `|det|` law,
-integrable for `s` near `s₀`, whose increments are dominated, `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖`
-with `ρ₀` integrable, and which have pointwise derivative `ρ'` at `s₀` off a chart-null set,
-have an integrable derivative density, and `d/ds ∫ ρ s = ∫ ρ'` at `s₀`. The slopes are densities
-dominated by `C ‖ρ₀‖` and converge to `ρ'`; dominated convergence along every sequence
-(`Manifold.densityIntegrable_and_tendsto_slope_densityIntegral`). -/
+/-- Differentiation under the density integral: densities `ρ s` with the `|det|` law, integrable
+for `s` near `s₀`, whose increments are dominated, `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖` with `ρ₀`
+integrable, and which have pointwise derivative `ρ'` at `s₀` off a chart-null set, have an
+integrable derivative density, and `d/ds ∫ ρ s = ∫ ρ'` at `s₀`. -/
 theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral
     {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
     {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}
@@ -306,11 +279,10 @@ theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral
       (Manifold.densityIntegrable_and_tendsto_slope_densityIntegral I hρ hρ' hi hρ₀ hdom hN
         hderiv hu).2)⟩
 
-/-- **Differentiation under the density integral, measurability form**: as
-`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`, with integrability of `ρ s` near `s₀`
+/-- Differentiation under the density integral, as
+`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral` with integrability of `ρ s` near `s₀`
 weakened to measurability in every chart near `s₀` and integrability at `s₀`, the hypotheses of
-Mathlib's `hasDerivAt_integral_of_dominated_loc_of_lip`: the domination makes `ρ s - ρ s₀`
-integrable (`Manifold.DensityIntegrable.of_norm_le`). -/
+`hasDerivAt_integral_of_dominated_loc_of_lip`: the domination makes `ρ s - ρ s₀` integrable. -/
 theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyMeasurable
     {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
     {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}

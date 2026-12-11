@@ -15,42 +15,40 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 /-!
 # The divergence theorem
 
-Bourbaki, *Variétés* 11.3.4 at `η = i_X μ`: the divergence theorem is Stokes for the odd
-`k`-form `η x o = i_{X x} (ofDensity μ x o)`, the contraction of a vector field with the twisted
-top form of a density (`DifferentialForm.ofDensity`, `DensityForm.lean`). No orientation of `M`,
-no definition of the divergence, no measure on `M`: a divergence enters as any function `div`
-with `d̃ (i_X μ) = div • μ`. This file owns:
+For a vector field `X` and a density `μ` with the `|det|` law, the contraction `i_X μ` of `X`
+with the twisted top form of `μ` (`DifferentialForm.ofDensity`) is a twisted form of degree
+`n - 1`. A divergence of `X` with respect to `μ` is a function `div` with `d̃ (i_X μ) = div • μ`,
+`d̃` the exterior derivative of twisted forms (Lang, X §1). The **divergence theorem** is the
+Stokes formula (Bourbaki, *Variétés* 11.3.4) for `i_X μ`: the integral of `div X` against `μ` over
+a locally polyhedral set is the flux of `X` through its regular boundary, and it is `0` over a
+manifold without boundary for `X` of compact support.
 
-* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_zero`: Stokes for a twisted form without
-  boundary, `∫_M d̃ η = 0` for an odd `C¹` form of compact support (the case `A = univ`, `Z = ∅`,
-  `M₀ = ∅` of `densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space`).
-* `DifferentialForm.curryLeft_ofDensity_neg`: `i_X (ofDensity μ)` is odd in the orientation.
-* `DifferentialForm.densityIntegral_divergence_eq_flux` (with boundary: `∫_A d̃ (i_X μ)` is the
-  flux of `X` through the regular boundary of `A`, along any admissible parametrization) and
-  `DifferentialForm.densityIntegral_divergence_eq_zero` (closed case); the regularity of
-  `i_X (ofDensity μ)` is `DifferentialForm.contMDiffAt_ofDensity` and
-  `DifferentialForm.contMDiffAt_curryLeft`.
+## Main statements
+
+* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_zero`: `∫_M d̃ η = 0` for a `C¹` twisted
+  form `η` of compact support on a Hausdorff manifold without boundary.
+* `DifferentialForm.densityIntegral_divergence_eq_flux`,
+  `DifferentialForm.densityIntegral_divergence_eq_zero`: the divergence theorem for `d̃ (i_X μ)`,
+  with boundary and without.
 * `DifferentialForm.densityIntegral_smul_eq_flux_of_divergence`,
-  `DifferentialForm.densityIntegral_smul_eq_zero_of_divergence`: the same for every `div` with
-  `d̃ (i_X μ) = div • μ`; `Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_divergence`:
-  `μ = volumeDensity g`, `g` a `C¹` field of nondegenerate bilinear forms of any signature.
+  `DifferentialForm.densityIntegral_smul_eq_zero_of_divergence`: the same for any function `div`
+  with `d̃ (i_X μ) = div • μ`.
+* `Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_divergence`: the case of the volume
+  density of a `C¹` field of nondegenerate bilinear forms, of any signature.
 
-**Hypotheses.**
-* Twisted forms, no orientation of `M`: a strengthening (`orientedDensity_eq_of_odd`).
-* `IsManifold I 2 M`, `T2Space M`: ROUTE (the Stokes headline's, Stokes.lean); not shown forced.
-* `BoundarylessManifold I M` (closed case): FORCED (paper: `[0, ∞)`, `X = -φ ∂ₓ` with `φ` a bump,
-  `φ(0) ≠ 0`: `∫ div X = φ(0) ≠ 0`).
-* Compact support of `X`: FORCED (paper: `ℝ`, `X = tanh x ∂ₓ`, `μ = dx`: `∫ div X = 2`).
-* `X` and the chart density of `μ` of class `C¹` on the support: FORCED (paper: `c` the Cantor
-  function, `X = c φ ∂ₓ`: the pointwise derivative is `c φ'` almost everywhere, and
-  `∫ c φ' = -∫ φ dc ≠ 0`).
-* The `|det|` law of `μ`: FORCED (without it `orientedDensity (ofDensity μ) ≠ μ`: `μ` is not a
-  density).
-* The boundary hypotheses `hA … hbi` of the flux theorems: inherited, with the verdicts of the
-  Stokes headline (Stokes.lean header).
-* A definition of `div`: CUT (a theorem under `hdiv`; the chart formula discharges it).
-* `g` of class `C¹` and nondegenerate on the support (volume corollary): those of
-  `Manifold.contDiffWithinAt_chartDensity_volumeDensity` (`VolumeDensity.lean`).
+## Implementation notes
+
+Lang states the divergence theorem on an oriented manifold with boundary (XIII §3, Theorem 3.1);
+here the forms are twisted, so `M` need not be oriented, and it may have corners. The divergence
+enters as the hypothesis `d̃ (i_X μ) = div • μ`, which
+`DifferentialForm.orientedDensity_divergence_eq_div_smul` computes in a chart. The class `C²` of
+`M` and `T2Space M` are those of
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.3.4.
+* S. Lang, *Differential and Riemannian Manifolds*, X §1 and XIII §3, Theorem 3.1.
 -/
 
 @[expose] public section
@@ -75,9 +73,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
-/-- **Stokes for a twisted form without boundary**: `∫_M d̃ η = 0` for an odd `C^1` form of
-compact support; no orientation of `M`. The case `A = univ`, `Z = ∅`, `M₀ = ∅` of
-`densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space`. -/
+/-- The Stokes formula for a twisted form on a manifold without boundary: `∫_M d̃ η = 0` for an
+odd `C^1` form of compact support, with no orientation of `M`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_zero [T2Space M]
     [BoundarylessManifold I M]
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -103,7 +100,8 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_zero [T2Space M]
   exact key.trans (Manifold.densityIntegral_of_isEmpty _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 2 M] in
-/-- `i_X` of the twisted top form of a density is odd in the orientation. -/
+/-- The contraction of a vector field with the twisted top form of a density is odd in the
+orientation. -/
 theorem DifferentialForm.curryLeft_ofDensity_neg
     (μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W) (X : Π x : M, TangentSpace I x) (x : M)
     (o : Orientation ℝ E (Fin (k + 1))) :
@@ -114,10 +112,10 @@ theorem DifferentialForm.curryLeft_ofDensity_neg
   rfl
 
 open Classical in
-/-- **The divergence theorem** (Bourbaki 11.3.4 at `η = i_X μ`): for a density `μ` with the
-`|det|` law, `C^1` in its charts along `A ∩ K`, and a `C^1` field `X` vanishing off `K`, the
-integral over `A` of `d̃ (i_X μ)` is the flux of `X` through the boundary, read along any
-admissible parametrization `f`. No orientation of `M`. -/
+/-- The **divergence theorem**, the Stokes formula (Bourbaki 11.3.4) for `η = i_X μ`: for a
+density `μ` with the `|det|` law, `C^1` in its charts along `A ∩ K`, and a `C^1` field `X`
+vanishing off `K`, the integral over `A` of `d̃ (i_X μ)` is the flux of `X` through the regular
+boundary, read along any admissible parametrization `f`. No orientation of `M` is asked. -/
 theorem DifferentialForm.densityIntegral_divergence_eq_flux [T2Space M] {A K Z : Set M}
     (hK : IsClosed K) {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -159,8 +157,9 @@ theorem DifferentialForm.densityIntegral_divergence_eq_flux [T2Space M] {A K Z :
       (DifferentialForm.contMDiffAt_ofDensity I hμ (hμc x hx) (o x)) (hX x hx)⟩)
     hf hfi hfr hcov hout o o₀ hbi
 
-/-- **The divergence theorem without boundary**: `∫_M d̃ (i_X μ) = 0` for a `C^1` field of
-compact support and a density `C^1` in its charts on the support. No orientation of `M`. -/
+/-- The **divergence theorem** on a manifold without boundary: `∫_M d̃ (i_X μ) = 0` for a `C^1`
+field of compact support and a density `C^1` in its charts on the support. No orientation of `M`
+is asked. -/
 theorem DifferentialForm.densityIntegral_divergence_eq_zero [T2Space M]
     [BoundarylessManifold I M] {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -181,9 +180,8 @@ theorem DifferentialForm.densityIntegral_divergence_eq_zero [T2Space M]
     (fun x hx ↦ ⟨o x, DifferentialForm.contMDiffAt_curryLeft I
       (DifferentialForm.contMDiffAt_ofDensity I hμ (hμc x hx) (o x)) (hX x hx)⟩) o
 
-/-- **`∫ div X dμ = 0`**: every function `div` with `d̃ (i_X μ) = div • μ` (for instance the
-trace of a covariant derivative compatible with `μ`) integrates to `0` against `μ`, under the
-hypotheses of `densityIntegral_divergence_eq_zero`. No definition of the divergence. -/
+/-- `∫ div X dμ = 0`: every function `div` with `d̃ (i_X μ) = div • μ` integrates to `0` against
+`μ`, under the hypotheses of `DifferentialForm.densityIntegral_divergence_eq_zero`. -/
 theorem DifferentialForm.densityIntegral_smul_eq_zero_of_divergence [T2Space M]
     [BoundarylessManifold I M] {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -200,8 +198,9 @@ theorem DifferentialForm.densityIntegral_smul_eq_zero_of_divergence [T2Space M]
   exact DifferentialForm.densityIntegral_divergence_eq_zero I hμ hK hXK hX hμc o
 
 open Classical in
-/-- **`∫_A div X dμ = flux`**: every function `div` with `d̃ (i_X μ) = div • μ` on `A` integrates
-over `A` to the flux of `X`, under the hypotheses of `densityIntegral_divergence_eq_flux`. -/
+/-- `∫_A div X dμ` is the flux of `X`: every function `div` with `d̃ (i_X μ) = div • μ` on `A`
+integrates over `A` to the flux of `X`, under the hypotheses of
+`DifferentialForm.densityIntegral_divergence_eq_flux`. -/
 theorem DifferentialForm.densityIntegral_smul_eq_flux_of_divergence [T2Space M] {A K Z : Set M}
     (hK : IsClosed K) {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
     (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
@@ -244,8 +243,8 @@ theorem DifferentialForm.densityIntegral_smul_eq_flux_of_divergence [T2Space M] 
     simp only [DifferentialForm.orientedDensity, ite_eq_left hx]
   · simp [DifferentialForm.orientedDensity, hx]
 
-/-- **`∫ div X dμ_g = 0` for the volume density of `g`**: `g` of class `C^1` and nondegenerate
-on the support of `X`; any signature. -/
+/-- `∫ div X dμ_g = 0` for the volume density of a field `g` of bilinear forms of any signature,
+of class `C^1` and nondegenerate on the support of `X`. -/
 theorem Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_divergence [T2Space M]
     [BoundarylessManifold I M]
     {g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}

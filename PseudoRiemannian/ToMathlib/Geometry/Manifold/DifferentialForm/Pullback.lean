@@ -13,31 +13,41 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ExtD
 /-!
 # Pullback of differential forms
 
-Pullback of a `k`-form field along `f : M → M'` (Bourbaki, *Variétés* 8.3.1): at `x`, the
-alternating map `σ (f x)` precomposed with `mfderiv I I' f x`. This file owns:
+The pullback of a `k`-form field `σ` along `f : M → M'` is, at `x`, the alternating map `σ (f x)`
+precomposed with `mfderiv I I' f x` (Bourbaki, *Variétés* 8.3.1). This file proves that it is
+functorial, preserves regularity and commutes with the exterior derivative.
 
-* `DifferentialForm.pullback` on form fields, with `pullback_id` and `pullback_comp`; at a point
-  it sees the map only near the point (`pullback_congr_of_eventuallyEq`);
-* `DifferentialForm.extDeriv_pullback`: `d (f^* σ) x = f^* (d σ) x` for `f` of class
-  `minSmoothness 𝕜 2` at `x` and `σ` differentiable at `f x`, on manifolds with corners, and
-  `DifferentialForm.extDeriv_pullback_eq_zero` (a form closed at `f x` pulls back closed at `x`);
-* `DifferentialForm.coord_compContinuousLinearMap_mfderiv` and
-  `DifferentialForm.contMDiffAt_compContinuousLinearMap_mfderiv`: the chart readout and the
-  regularity of `x ↦ (ψ x) ∘ T_x f` for any form field `ψ` along `f`, the shape shared by
-  pullback and by the interior product along a relèvement (`InteriorProductAlong`);
-* `DifferentialForm.contMDiffAt_pullback`: pullback of a `C^m` field along a `C^p` map with
-  `m + 1 ≤ p` is `C^m`, for `m ≤ ∞`: at `ω` the route is analyticity of alternating
-  precomposition on the model pair (`contDiff_compContinuousLinearMapCLM_of_neZero`,
-  `_of_finiteDimensional`, the basis theorems), which fails in general (McCarthy,
-  github.com/Deicyde/alternating-analytic-counterexample, 2026;
-  `Counterexample.exists_charTwo_not_analyticAt_compContinuousLinearMapCLM`);
-* `DifferentialForm.pullbackₗ`, the pullback of `C^m` forms as a `𝕜`-linear map, with
-  `pullbackₗ_id`, `pullbackₗ_comp` and `extDerivₗ_comp_pullbackₗ`.
+## Main definitions
 
-Apart from `extDerivₗ`'s own hypotheses, the manifold-class assumptions are `IsManifold I 1 M`
-and `IsManifold I' 1 M'`, plus `IsManifold I'' 1 M''` on the third manifold of `pullbackₗ_comp`;
-the smoothness of `f` carries the rest. `pullback`, `pullback_comp` and `pullback_id` ask for no
-manifold class at all.
+* `DifferentialForm.pullback`: the pullback of form fields.
+* `DifferentialForm.pullbackₗ`: the pullback of `C^m` forms along a `C^p` map, `m + 1 ≤ p`, as a
+  `𝕜`-linear map.
+
+## Main statements
+
+* `DifferentialForm.pullback_id`, `DifferentialForm.pullback_comp`,
+  `DifferentialForm.pullbackₗ_comp`: functoriality (Bourbaki 8.3.1 (2)).
+* `DifferentialForm.contMDiffAt_pullback`: the pullback of a `C^m` form along a `C^p` map,
+  `m + 1 ≤ p`, `m ≤ ∞`, is `C^m`; `DifferentialForm.contMDiffAt_compContinuousLinearMap_mfderiv`
+  for any field `x ↦ ψ x ∘ mfderiv I I' f x` along `f`.
+* `DifferentialForm.extDeriv_pullback`, `DifferentialForm.extDerivₗ_comp_pullbackₗ`:
+  `d (f^* σ) = f^* (d σ)` (Bourbaki 8.3.5 (6)), on manifolds with corners.
+
+## Implementation notes
+
+The bound `m ≤ ∞` comes from alternating precomposition, which is `C^n` for every `n ≤ ∞` but
+analytic only under the condition of
+`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_iff`, which holds for instance
+when `(card ι)!` is nonzero in `𝕜` or the model is finite-dimensional over a complete field
+(`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_neZero`,
+`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_finiteDimensional`).
+`DifferentialForm.pullback`, `DifferentialForm.pullback_id` and `DifferentialForm.pullback_comp`
+ask for no manifold class; elsewhere the manifolds are of class `C¹`, beyond the hypotheses of
+`DifferentialForm.extDerivₗ`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.3.1 and 8.3.5.
 -/
 
 @[expose] public section
@@ -115,7 +125,7 @@ theorem DifferentialForm.pullback_comp {g : M' → M''} {f : M → M'} {x : M}
     ContinuousAlternatingMap.compContinuousLinearMap_comp]
   rfl
 
-/-- **The pullback at a point sees the map only near it.** -/
+/-- The pullback at a point depends only on the germ of the map there. -/
 theorem DifferentialForm.pullback_congr_of_eventuallyEq {f₁ f : M → M'} {x : M}
     (h : f₁ =ᶠ[𝓝 x] f) (σ : Π y : M', TangentSpace I' y [⋀^Fin k]→L[𝕜] Trivial M' F y) :
     DifferentialForm.pullback I I' f₁ σ x = DifferentialForm.pullback I I' f σ x := by
@@ -252,7 +262,7 @@ theorem DifferentialForm.extDeriv_pullback {r : ℕ∞ω} (hr : minSmoothness �
     DifferentialForm.inCoordinates_extDeriv, hG]
   rfl
 
-/-- **A form closed at `f x` pulls back to a form closed at `x`** (`extDeriv_pullback`). -/
+/-- A form closed at `f x` pulls back to a form closed at `x`. -/
 theorem DifferentialForm.extDeriv_pullback_eq_zero {r : ℕ∞ω} (hr : minSmoothness 𝕜 2 ≤ r)
     {f : M → M'} {x : M} (hf : ContMDiffAt I I' r f x)
     {σ : Π y : M', TangentSpace I' y [⋀^Fin k]→L[𝕜] Trivial M' F y}
