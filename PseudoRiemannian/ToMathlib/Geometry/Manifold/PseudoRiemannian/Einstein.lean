@@ -70,7 +70,8 @@ equation with `Λ = 0` and `Λ = (n - 1)(n - 2)K / 2`.
   Lemma 12.2(2)).
 * `CovariantDerivative.satisfiesEinstein_iff_ricci_eq`: **the trace-reversed field equation**.
 * `CovariantDerivative.satisfiesEinstein_zero_iff`, `isEinsteinVacuum_iff`,
-  `isEinsteinVacuum_iff_satisfiesEinstein_zero`: vacuum is `T = 0`, at every coupling.
+  `isEinsteinVacuum_iff_satisfiesEinstein_zero`: vacuum is `T = 0`, at every coupling;
+  `satisfiesEinstein_zero_coupling_iff`: at `κ = 0` the equation is vacuum for every `T`.
 * `CovariantDerivative.einsteinTensor_congr`, `satisfiesEinstein_congr`: `G` and the equation
   depend on the connection only through its curvature tensor.
 * `CovariantDerivative.einsteinTensor_eq_smul_of_ricci_eq_smul`, `IsEinstein.einsteinTensor_eq`,
@@ -203,6 +204,17 @@ theorem isEinsteinVacuum_iff_satisfiesEinstein_zero (Λ κ : ℝ) :
     cov.IsEinsteinVacuum Λ ↔ cov.SatisfiesEinstein Λ κ 0 := by
   rw [isEinsteinVacuum_iff, satisfiesEinstein_zero_iff]
 
+/-- **At `κ = 0` the equation is the vacuum equation**, whatever the field `T`: no conservation
+law follows from it (`SatisfiesEinstein.divergenceBilin_eq_zero` takes `κ ≠ 0`). -/
+theorem satisfiesEinstein_zero_coupling_iff {Λ : ℝ}
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
+    cov.SatisfiesEinstein Λ 0 T ↔ cov.IsEinsteinVacuum Λ :=
+  (forall_congr' fun x ↦ by
+    have h0 : ((0 : ℝ) • T x : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
+      ext a b
+      simp
+    rw [h0]).trans isEinsteinVacuum_iff.symm
+
 /-- The Einstein tensor depends on the connection only through its curvature tensor. -/
 theorem einsteinTensor_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
     [ContMDiffCovariantDerivative cov' 1] (hR : cov.curvatureTensor = cov'.curvatureTensor) :
@@ -315,6 +327,22 @@ theorem isEinsteinVacuum_zero_of_curvatureTensor_eq_zero
     rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero (hR x)]
     ext u v
     simp
+
+/-- **A flat connection solves the vacuum equation only with `Λ = 0`**, at any point with a
+nonzero tangent vector: its Einstein tensor vanishes there, and `Λ g ≠ 0` for `Λ ≠ 0`. -/
+theorem eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero {Λ : ℝ}
+    (h : cov.IsEinsteinVacuum Λ) {x : M} (hR : cov.curvatureTensor x = 0)
+    {v : TangentSpace I x} (hv : v ≠ 0) : Λ = 0 := by
+  have hG := isEinsteinVacuum_iff.1 h x
+  rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero hR] at hG
+  by_contra hΛ
+  refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  have hvw := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) hG
+  beta_reduce at hvw
+  rw [add_apply, add_apply] at hvw
+  simp only [smul_apply, smul_eq_mul, zero_apply] at hvw
+  rw [PseudoInnerProductSpace.innerSL_apply, zero_add] at hvw
+  exact (mul_eq_zero.1 hvw).resolve_left hΛ
 
 /-- **The vacuum equation is the Einstein condition** outside dimension two: `G + Λ g = 0` if
 and only if `Ric = (2Λ / (n - 2)) g`. -/

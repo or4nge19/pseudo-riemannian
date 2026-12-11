@@ -14,14 +14,17 @@ public import tests.Kottler
 `PseudoRiemannian.SatisfiesEinstein I M Λ κ T` is the equation `G + Λ g = κ T` of the metric's
 Levi-Civita connection. This file checks that it is non-vacuous in both directions.
 
-* It holds for a metric that is only `C²`: the Schwarzschild–de Sitter metric of
-  `tests/Kottler.lean`, on the lapse region, which is nonempty for every `m` and `Λ`. There the
-  `C¹` regularity that names the equation comes from the `C²` instance alone.
+* It holds for a metric presented at class `C²`: the Schwarzschild–de Sitter metric of
+  `tests/Kottler.lean` (analytic, built as a `PseudoRiemannianMetric … 2`), on the lapse region,
+  which is nonempty for every `m` and `Λ`. There the `C¹` regularity that names the equation comes
+  from the `C²` instance alone.
 * Minkowski spacetime and de Sitter space satisfy it, read off from any of their Levi-Civita
   connections through `IsLeviCivitaConnection.satisfiesEinstein_iff`.
-* A nonzero pseudo-Euclidean space does not satisfy it with `Λ ≠ 0`.
-* At `κ = 0` every field `T` is a source of a vacuum metric, so no conservation law follows there;
-  `SatisfiesEinstein.divergenceBilin_eq_zero` takes `κ ≠ 0`.
+* A nonzero pseudo-Euclidean space does not satisfy it with `Λ ≠ 0`
+  (`PseudoRiemannian.not_satisfiesEinstein_vectorSpace`).
+* At `κ = 0` every field `T` is a source of a vacuum metric
+  (`CovariantDerivative.satisfiesEinstein_zero_coupling_iff`), so no conservation law follows
+  there; `SatisfiesEinstein.divergenceBilin_eq_zero` takes `κ ≠ 0`.
 -/
 
 public section
@@ -30,43 +33,6 @@ open Bundle CovariantDerivative PseudoRiemannian PseudoInnerProductSpace Module
 open scoped Manifold ContDiff
 
 namespace EinsteinCanonicalTest
-
-section General
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
-  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
-
-/-- **A flat connection solves the vacuum equation only with `Λ = 0`**, at any point with a nonzero
-tangent vector: its Einstein tensor vanishes there, and `Λ g ≠ 0` for `Λ ≠ 0`. -/
-theorem eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero {Λ : ℝ}
-    (h : cov.IsEinsteinVacuum Λ) {x : M} (hR : cov.curvatureTensor x = 0)
-    {v : TangentSpace I x} (hv : v ≠ 0) : Λ = 0 := by
-  have hG := isEinsteinVacuum_iff.1 h x
-  rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero hR] at hG
-  by_contra hΛ
-  refine hv (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  have hvw := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) hG
-  beta_reduce at hvw
-  rw [add_apply, add_apply] at hvw
-  simp only [smul_apply, smul_eq_mul, zero_apply] at hvw
-  rw [innerSL_apply, zero_add] at hvw
-  exact (mul_eq_zero.1 hvw).resolve_left hΛ
-
-/-- **At `κ = 0` every field is a source of a vacuum connection**, conserved or not. -/
-theorem satisfiesEinstein_zero_coupling {Λ : ℝ} (h : cov.IsEinsteinVacuum Λ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    cov.SatisfiesEinstein Λ 0 T := fun x ↦ by
-  have h0 : ((0 : ℝ) • T x : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
-    ext a b
-    simp
-  rw [h0]
-  exact isEinsteinVacuum_iff.1 h x
-
-end General
 
 section C2
 
@@ -90,8 +56,8 @@ section Kottler
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Fact (finrank ℝ V = 2 + 1)]
 
-/-- **A `C²` metric solves Einstein's equation**: the Schwarzschild–de Sitter metric of
-`tests/Kottler.lean` is a `PseudoRiemannianMetric … 2`, and on the lapse region, nonempty for
+/-- **A metric presented at class `C²` solves Einstein's equation**: the Schwarzschild–de Sitter
+metric of `tests/Kottler.lean` is a `PseudoRiemannianMetric … 2`, and on the lapse region, nonempty for
 every `m` and `Λ`, it satisfies `G + Λ g = 0`. -/
 theorem satisfiesEinstein_kottler (m Λ : ℝ) :
     (KottlerTest.lapseRegion m Λ : Set (ℝ × ℝ)).Nonempty ∧
@@ -110,21 +76,12 @@ variable (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **A nonzero pseudo-Euclidean space does not solve Einstein's vacuum equation with `Λ ≠ 0`**.
-With `satisfiesEinstein_vectorSpace`, the predicate pins `Λ = 0`. -/
-theorem not_satisfiesEinstein_vectorSpace [Nontrivial V] {Λ : ℝ} (hΛ : Λ ≠ 0) :
-    ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0 := fun h ↦ by
-  obtain ⟨v, hv⟩ := exists_ne (0 : V)
-  exact hΛ (eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero (x := 0) (v := v)
-    (isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.2 h)
-    (CovariantDerivative.curvatureTensor_trivialTangent 0) hv)
-
 /-- **At `κ = 0` every field is a source of flat space**: Einstein's equation of the metric with
 `κ = 0` and `Λ = 0` holds for every `T`, conserved or not. -/
 theorem satisfiesEinstein_vectorSpace_zero_coupling
     (T : Π x : V, TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) :
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 0 T :=
-  satisfiesEinstein_zero_coupling (satisfiesEinstein_vectorSpace V) T
+  satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V)
 
 end VectorSpace
 

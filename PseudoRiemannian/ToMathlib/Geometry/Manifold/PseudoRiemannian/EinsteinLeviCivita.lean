@@ -44,7 +44,8 @@ the vacuum equation: Minkowski spacetime in every dimension, in both signature c
   `isEinsteinVacuum_iff_satisfiesEinstein`: **every Levi-Civita connection gives Einstein's
   equation of the metric**.
 * `PseudoRiemannian.satisfiesEinstein_vectorSpace`, `satisfiesEinstein_minkowski`:
-  pseudo-Euclidean spaces and Minkowski spacetime solve the vacuum Einstein equation.
+  pseudo-Euclidean spaces and Minkowski spacetime solve the vacuum Einstein equation;
+  `not_satisfiesEinstein_vectorSpace`: a nonzero one does with no `Λ ≠ 0`.
 * `CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein`,
   `torsion_ne_zero_of_satisfiesEinstein`: a torsion-free (metric) connection solving an equation
   the metric does not solve is not metric (has torsion).
@@ -274,6 +275,16 @@ connection is Levi-Civita. -/
 theorem satisfiesEinstein_vectorSpace : SatisfiesEinstein 𝓘(ℝ, V) V 0 1 0 :=
   isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.1
     isEinsteinVacuum_trivialTangent
+
+/-- **A nonzero pseudo-Euclidean space solves the vacuum Einstein equation with no `Λ ≠ 0`**: its
+flat Levi-Civita connection pins `Λ = 0`
+(`CovariantDerivative.eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero`). -/
+theorem not_satisfiesEinstein_vectorSpace [Nontrivial V] {Λ : ℝ} (hΛ : Λ ≠ 0) :
+    ¬ SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0 := fun h ↦ by
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  exact hΛ (eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero (x := 0) (v := v)
+    (isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.2 h)
+    (CovariantDerivative.curvatureTensor_trivialTangent 0) hv)
 
 end VectorSpace
 
