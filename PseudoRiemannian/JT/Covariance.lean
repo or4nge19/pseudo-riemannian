@@ -23,8 +23,8 @@ relations under time-orientation-preserving isometries
 
 Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
 `(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
-`exists_orthochronous_eq_smul_single`). This is the `SO(2,1)` rotation with which [HA],
-Corollary 6.9, reduces a general incoming vacuum `Y_b` to `(0, |Y_b|, 0)`: in the frame `f` the
+`exists_orthochronous_eq_smul_single`). This `SO(2,1)` rotation reduces a general incoming vacuum
+`Y_b` to `(0, |Y_b|, 0)`: in the frame `f` the
 observer's pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal boundary is
 the image `φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a single shock is
 `tanh Δ = 2r/(1 + r²)`, `r = |Y_a|/|Y_b|` (`tanh_sub_eq_of_shock_frame`).
@@ -41,7 +41,7 @@ the image `φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a 
 * `causalRel_diffeomorphOfIsOrthogonal_iff`: `O⁺(2,1)` acts on `dS₂` by causal automorphisms.
 * `exists_orthochronous_eq_smul_single`: the frame of a spacelike vector.
 * `associated_η_symm_diffeomorphOfIsOrthogonal_observer`: the observer's worldline in the frame.
-* `tanh_sub_eq_of_shock_frame`: **lead time of a shock**, [HA] (6.14), in a general frame.
+* `tanh_sub_eq_of_shock_frame`: the lead time of a single shock in a general frame.
 
 ## Implementation notes
 
@@ -51,8 +51,6 @@ restriction of `-1`, does not preserve `≤` (`DeSitterCausalTest.antipodal_not_
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §6.3.
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983:
   Definition 4.23 (pseudospheres, p. 110), Lemma 5.32 (time orientation, p. 145), Definition 9.5
   and Proposition 9.8 (their isometries, pp. 237 and 239).
@@ -130,7 +128,7 @@ theorem frameBoost_apply (Y x : Fin 3 → ℝ) :
       (planeRotation (Y 1 / √(Y 1 ^ 2 + Y 2 ^ 2)) (Y 2 / √(Y 1 ^ 2 + Y 2 ^ 2)) x) :=
   rfl
 
-/-- The frame of a spacelike vector ([HA], Corollary 6.9): for `η Y > 0`, `frameBoost Y` is an
+/-- The frame of a spacelike vector: for `η Y > 0`, `frameBoost Y` is an
 orthochronous isometry of `(ℝ³, η)` carrying `Y` to `√(η Y) e₁`. -/
 theorem exists_orthochronous_eq_smul_single {Y : Fin 3 → ℝ} (hY : 0 < η Y) :
     ∃ f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ),
@@ -290,7 +288,7 @@ theorem associated_η_symm_diffeomorphOfIsOrthogonal_observer {Yb : Fin 3 → �
   simp [associated_η_apply]
 
 include hf in
-/-- **Lead time of a shock** in a general frame ([HA], Corollary 6.9, (6.14)): let `f` be an
+/-- The lead time of a shock in a general frame: let `f` be an
 orthochronous isometry of `(ℝ³, η)` with `f Y_b = |Y_b| e₁` (it exists for `η Y_b > 0`,
 `exists_orthochronous_eq_smul_single`; the theorem does not assume `η Y_b > 0`, which follows
 from the single shock with `η Y_a > 0`), so that the observer's pre-shock worldline is

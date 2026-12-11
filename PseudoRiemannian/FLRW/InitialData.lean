@@ -23,8 +23,8 @@ instance `leviCivitaConnection`. It is the case `n = 3`, `c = a²`, `k = -H₀`,
 is `6 / a²`, `|K|² = 3H₀²` and `(tr K)² = 9H₀²`, and the momentum constraint holds because `K` is
 a constant multiple of the parallel metric.
 
-These are the background data of [CR], Proposition 1.1. Its compactly supported
-transverse-traceless deformation is `FLRW/TransverseTraceless.lean`, the deformed constraint data
+These are the background data of a deformation: its compactly supported
+transverse-traceless tensors are `FLRW/TransverseTraceless.lean`, the deformed constraint data
 with positive timelike dust are `FLRW/DeformedData.lean`, and their gravitational symplectic form
 is `FLRW/SymplecticForm.lean`. The spacetime developing the background data and the causal past of
 its central observer are `FLRW/Spacetime.lean`; that it induces these data on its slice `t = t₀`
@@ -37,8 +37,6 @@ is `FLRW/InitialSlice.lean`.
 
 ## References
 
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
 * R. M. Wald, *General Relativity*, University of Chicago Press (1984).
 
 ## Tags
@@ -53,7 +51,7 @@ open scoped Manifold EuclideanSpace Real
 
 namespace PseudoRiemannian.FLRW
 
-/-- Closed FLRW initial data ([CR], Proposition 1.1): the round three-sphere of radius `a`, with
+/-- Closed FLRW initial data: the round three-sphere of radius `a`, with
 `K = -H₀ γ̄` (that is `K_ij = K₀ γ̄_ij / 3`, `K₀ = -3H₀`), energy density `ρ₀` and no momentum
 density, satisfies the Einstein constraint equations with cosmological constant `Λ` and coupling
 `8πG` iff `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`. -/

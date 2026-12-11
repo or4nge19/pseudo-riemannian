@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # The dilaton of a null pulse in de Sitter JT gravity
 
 A null pulse `T = ρ(v) dv ⊗ dv` (`T_vv = ρ`, `T_uu = T_uv = 0`) sources the dilaton through the
-equation `(□φ + φ) g - Hess φ = κ T` on `dS₂` ([HA], §5.1, `κ = g = 8πG`). Every solution is a
+equation `(□φ + φ) g - Hess φ = κ T` on `dS₂` ([CK], (4.60), `κ = g = 8πG`). Every solution is a
 superposition of shocks: the charge vector `Y(v) = Y₀ + κ ∫_{v₀}^v ρ(s) n(s) ds` accumulates the
 null generators `n(s) = nullCharge s`, and the dilaton is `φ(x) = η (Y(v(x)), x)`
 (`pulseDilaton`). Since a shock does not source its own null line, `η (dY, x) = 0`, and the
@@ -24,11 +24,12 @@ Only continuity of `ρ` is used: `φ` is `C²` although `Y` is only `C¹`
 (`PseudoInnerProductSpace.contMDiffAt_inner_of_inner_mvfderiv_eq_zero`).
 
 The choice of `Y₀` is the dressing, kept as data. With `Y₀ = Φ e₁` and `v₀` below the support of
-`ρ`, `φ` is the retarded (past-fixed) dilaton of [HA], Theorem 5.1 (`pulseDilaton_dS2Null`), equal
-to the incoming vacuum before the pulse; after the pulse it is the vacuum `η (Y_out, X)` of [HA]
-(5.6), whose invariant `η (Y_out)` is the post-pulse invariant `C` of [HA] (5.7)
-(`η_pulseCharge_eq_postPulseInvariant`). With `Y₀ = Φ e₁ - κ Q` it is the future-fixed dilaton of
-[HA], Proposition 5.3, whose incoming invariant is [HA] (5.11). Solutions with the same source
+`ρ`, `φ` is the retarded (past-fixed) dilaton (`pulseDilaton_dS2Null`), equal to the incoming
+vacuum before the pulse; after the pulse it is the vacuum `η (Y_out, X)` of the jumped charge
+`Y_out = Φ e₁ + κ Q`, `Q = ∫ ρ n` ([CK], (4.65)), whose invariant `η (Y_out)` is the post-pulse
+invariant `C = (Φ + κ M₁)² - κ² M₀ M₂`, `M_j = ∫ sʲ ρ` (`η_pulseCharge_eq_postPulseInvariant`).
+With `Y₀ = Φ e₁ - κ Q` it is the future-fixed dilaton, the vacuum of `Φ e₁` after the pulse, of
+incoming invariant `(Φ - κ M₁)² - κ² M₀ M₂` (`η_futureFixed`). Solutions with the same source
 that agree on an open set agree on the whole null patch (`isSolutionOn_nullPatch_eqOn`), which is
 the uniqueness of both dressings. These statements concern the ambient vacuum, not the observer's
 continuation through the pulse.
@@ -47,16 +48,16 @@ continuation through the pulse.
 * `isSolutionOn_nullFluxDilaton`: the null-flux dilaton solves the dilaton equation in any null
   direction where the shock charges are orthogonal to the point and frame the null covector.
 * `isSolutionOn_pulseDilaton`: the pulse dilaton solves the dilaton equation on the null patch
-  ([HA], Theorem 5.1 and Proposition 5.3), the instance `w = v`.
-* `pulseDilaton_dS2Null`, `pulseDilaton_retarded_dS2Null`: the closed form [HA] (5.4) in null
-  coordinates.
+  for every dressing, the instance `w = v`.
+* `pulseDilaton_dS2Null`, `pulseDilaton_retarded_dS2Null`: the closed form in null coordinates.
 * `pulseDilaton_of_eqOn_zero`: before the pulse the dilaton is the vacuum of `Y₀`.
 * `pulseCharge_of_le`, `pulseDilaton_retarded_of_le`, `η_pulseCharge_eq_postPulseInvariant`:
-  [HA] (5.6) and (5.7).
+  the post-pulse charge `Y₀ + κ Q` ([CK], (4.65)), the retarded post-pulse vacuum and its
+  invariant `C`.
 * `integral_smul_nullCharge_eq`: the total charge `∫ ρ n` of a compactly supported pulse.
 * `pulseCharge_futureFixed_of_le`, `η_futureFixed`, `η_futureFixed_eq_postPulseInvariant`: the
-  future-fixed dressing and [HA] (5.11); `pulseDilaton_futureFixed_dS2Null`: its null-coordinate
-  closed form [HA] (5.10).
+  future-fixed dressing and its incoming invariant; `pulseDilaton_futureFixed_dS2Null`: its
+  null-coordinate closed form.
 * `isSolutionOn_nullPatch_eqOn`, `eqOn_pulseDilaton_retarded`: uniqueness given the vacuum on an
   open set; the retarded dilaton is determined by the incoming vacuum.
 * `isSolutionOn_univ_zero_iff`, `isSolutionOn_zero_iff_existsUnique_dS2`: the vacuum dilatons on
@@ -69,8 +70,6 @@ continuation through the pulse.
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.
 * [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
 
 ## Tags
@@ -342,8 +341,8 @@ theorem hessian_pulseDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace
     (associated_η_nullCharge_mvfderiv hx) a b
 
 /-- The pulse dilaton solves the dilaton equation `(□φ + φ) g - Hess φ = κ ρ dv ⊗ dv` on the
-null patch of `dS₂`, for continuous `ρ` and every dressing `Y₀`, `v₀` ([HA], Theorem 5.1,
-Proposition 5.3): the source is traceless (`metricTrace_pulseStress`), so in dimension two the
+null patch of `dS₂`, for continuous `ρ` and every dressing `Y₀`, `v₀`: the source is traceless
+(`metricTrace_pulseStress`), so in dimension two the
 equation is `Hess φ = -κ T - φ g` (`dilatonOperator_eq_iff_of_finrank_eq_two`), which is
 `hessian_pulseDilaton`. -/
 theorem isSolutionOn_pulseDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
@@ -369,7 +368,7 @@ theorem associated_η_integral_smul_nullCharge {ρ : ℝ → ℝ} (hρ : Continu
   refine h.symm.trans (intervalIntegral.integral_congr fun s _ ↦ ?_)
   simp
 
-/-- The pulse dilaton in null coordinates ([HA], (5.4)):
+/-- The pulse dilaton in null coordinates:
 `φ(u, v) = η (Y₀, X) - κ ∫_{v₀}^v ρ(s) (v - s)(1 - s u) / (1 - u v) ds`, the superposition of the
 Duhamel kernels of shocks (`associated_η_nullCharge_dS2Null`). -/
 theorem pulseDilaton_dS2Null (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ)
@@ -387,9 +386,9 @@ theorem pulseDilaton_dS2Null (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : ℝ �
   rw [hk, intervalIntegral.integral_neg]
   ring
 
-/-- The retarded dilaton ([HA], (5.4)), for the incoming vacuum `φ_in = Φ (1 + u v)/(1 - u v)`
+/-- The retarded dilaton, for the incoming vacuum `φ_in = Φ (1 + u v)/(1 - u v)`
 (`Y₀ = Φ e₁`): `φ = Φ (1 + u v)/(1 - u v) - κ ∫_{v₀}^v ρ(s) (v - s)(1 - s u)/(1 - u v) ds`; for `v₀`
-below the support of `ρ` the lower limit is the `-∞` of [HA]. -/
+below the support of `ρ` the lower limit may be replaced by `-∞`. -/
 theorem pulseDilaton_retarded_dS2Null (Φ v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {u v : ℝ}
     (h : u * v < 1) :
     pulseDilaton (Φ • Pi.single 1 1) v₀ κ ρ ⟨dS2Null u v, dS2Null_mem h.ne⟩ =
@@ -417,7 +416,7 @@ theorem intervalIntegral_eq_integral_of_eqOn {E : Type*} [NormedAddCommGroup E] 
     by_contra h
     exact hs (hf s fun hs' ↦ h ⟨h₀.trans_le hs'.1, hs'.2.trans h₁⟩)
 
-/-- The post-pulse charge ([HA], (5.6)): for `ρ` supported in `[a, b]`, `v₀ < a` and `v ≥ b`,
+/-- The post-pulse charge ([CK], (4.65)): for `ρ` supported in `[a, b]`, `v₀ < a` and `v ≥ b`,
 `Y(v) = Y₀ + κ ((M₀ + M₂)/2, M₁, (M₀ - M₂)/2)` with the moments `M_j = ∫ s^j ρ`
 (`integral_smul_nullCharge`). -/
 theorem pulseCharge_of_le (Y₀ : Fin 3 → ℝ) (κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ)
@@ -430,7 +429,7 @@ theorem pulseCharge_of_le (Y₀ : Fin 3 → ℝ) (κ : ℝ) {ρ : ℝ → ℝ} (
     intervalIntegral_eq_integral_of_eqOn (hz fun s ↦ s ^ 2) h₀ h₁,
     intervalIntegral_eq_integral_of_eqOn (hz fun s ↦ s) h₀ h₁]
 
-/-- The retarded post-pulse vacuum ([HA], (5.6)): after the pulse the retarded dilaton is
+/-- The retarded post-pulse vacuum: after the pulse the retarded dilaton is
 `((Φ + κ M₁)(1 + u v) - κ (M₀ v + M₂ u)) / (1 - u v)`, the vacuum of
 `Y_out = Φ e₁ + κ ((M₀ + M₂)/2, M₁, (M₀ - M₂)/2)`. -/
 theorem pulseDilaton_retarded_of_le (Φ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {a b v₀ u v : ℝ}
@@ -441,7 +440,7 @@ theorem pulseDilaton_retarded_of_le (Φ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Cont
   rw [pulseDilaton, nullV_dS2Null h.ne, pulseCharge_of_le _ κ hρ hsupp h₀ h₁]
   exact associated_η_postPulse_dS2Null Φ κ _ _ _ u v
 
-/-- The invariant of the retarded post-pulse vacuum is the post-pulse invariant ([HA], (5.7)):
+/-- The invariant of the retarded post-pulse vacuum is the post-pulse invariant:
 `η (Y_out) = (Φ + κ M₁)² - κ² M₀ M₂ = postPulseInvariant Φ κ ρ`. This identifies the closed formula
 of `PseudoRiemannian/JT/PulseInvariant.lean` with the norm of the post-pulse charge. -/
 theorem η_pulseCharge_eq_postPulseInvariant (Φ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ)
@@ -460,7 +459,7 @@ theorem integral_smul_nullCharge_eq {ρ : ℝ → ℝ} (hρ : Continuous ρ) {a 
     (sub_one_lt a) le_rfl] at h
   simpa using h
 
-/-- The future-fixed dressing ([HA], Proposition 5.3): with `Y₀ = Φ e₁ - κ Q`, `Q = ∫ ρ n` the
+/-- The future-fixed dressing: with `Y₀ = Φ e₁ - κ Q`, `Q = ∫ ρ n` the
 total charge, the dilaton after the pulse (`v ≥ b`) is the prescribed vacuum of `Φ e₁`. -/
 theorem pulseCharge_futureFixed_of_le (Φ κ : ℝ) {ρ : ℝ → ℝ} {a b v₀ v : ℝ}
     (hsupp : ∀ s ∉ Icc a b, ρ s = 0) (h₀ : v₀ < a) (h₁ : b ≤ v) :
@@ -469,7 +468,7 @@ theorem pulseCharge_futureFixed_of_le (Φ κ : ℝ) {ρ : ℝ → ℝ} {a b v₀
   rw [pulseCharge, intervalIntegral_eq_integral_of_eqOn (fun s hs ↦ by simp [hsupp s hs]) h₀ h₁,
     sub_add_cancel]
 
-/-- The future-fixed dilaton in null coordinates ([HA], (5.10)): for `ρ` supported in
+/-- The future-fixed dilaton in null coordinates: for `ρ` supported in
 `[a, b]` and `v₀ < a`, the pulse dilaton of `Y₀ = Φ e₁ - κ Q`, `Q = ∫ ρ n`, is
 `φ_ff(u, v) = Φ (1 + u v)/(1 - u v) + κ ∫_v^∞ ρ(s) (v - s)(1 - s u)/(1 - u v) ds`. The total
 charge pairs to `-∫ ρ k` with the Duhamel kernel `k` (`associated_η_nullCharge_dS2Null`), and
@@ -504,7 +503,7 @@ theorem pulseDilaton_futureFixed_dS2Null (Φ κ : ℝ) {ρ : ℝ → ℝ} (hρ :
   simp only [k]
   ring
 
-/-- The incoming invariant of the future-fixed dilaton ([HA], (5.11)): before the pulse the
+/-- The incoming invariant of the future-fixed dilaton: before the pulse the
 future-fixed dilaton is the vacuum of `Φ e₁ - κ Q`, of invariant `(Φ - κ M₁)² - κ² M₀ M₂`, which is
 `postPulseInvariant Φ (-κ) ρ`. -/
 theorem η_futureFixed (Φ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {a b : ℝ}
@@ -552,7 +551,7 @@ theorem isSolutionOn_nullPatch_eqOn {cov : CovariantDerivative (𝓡 2) (Euclide
     (by rw [finrank_euclideanSpace_fin]; norm_num) isOpen_nullPatch isPreconnected_nullPatch hV
     hVne hVU hφ' hψ' heq
 
-/-- The retarded dilaton is determined by the incoming vacuum ([HA], §5.2):
+/-- The retarded dilaton is determined by the incoming vacuum:
 a solution with the pulse source that is the incoming vacuum `η (Φ e₁, X)`
 on a nonempty open set before the pulse (`v < a`) is the retarded dilaton on the whole patch. -/
 theorem eqOn_pulseDilaton_retarded {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
@@ -573,7 +572,7 @@ theorem eqOn_pulseDilaton_retarded {cov : CovariantDerivative (𝓡 2) (Euclidea
       · rw [uIcc_of_ge h] at hs
         linarith [hs.2, hs'.1]
 
-/-- The vacuum dilatons of `dS₂` are `η (Y, X)` for a unique `Y` ([CK], (4.62); [HA], §5.1):
+/-- The vacuum dilatons of `dS₂` are `η (Y, X)` for a unique `Y` ([CK], (4.62)):
 `dS₂` is connected, so this is
 `isSolutionOn_zero_iff_existsUnique_inner` with `U = dS₂`. -/
 theorem isSolutionOn_univ_zero_iff {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
@@ -681,8 +680,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- Vacuum dilatons on a Lorentzian surface with `R = 2` ([CK], (4.62), for abstract surfaces;
-[HA], §5.1): near a point `p` with `scal ≡ 2` around it, there is a `C^n` isometric
+/-- Vacuum dilatons on a Lorentzian surface with `R = 2` ([CK], (4.62), for abstract surfaces):
+near a point `p` with `scal ≡ 2` around it, there is a `C^n` isometric
 partial diffeomorphism `Ψ` onto a neighbourhood of any prescribed `p' ∈ dS₂`, sending `p` to `p'`
 (`exists_isometric_partialDiffeomorph_dS2_of_eventually`), along which, on every connected
 open `V` in its source, the classical vacuum solutions are exactly the `C²` functions

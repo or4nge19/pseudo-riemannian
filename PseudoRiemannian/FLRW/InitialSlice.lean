@@ -48,8 +48,6 @@ FLRW data of the deformation (`FLRW/DeformedData.lean`) and of the causal statem
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
   (1983), Proposition 7.35.
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
 
 ## Tags
 
@@ -265,7 +263,7 @@ theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
     rw [hnu]
     ring
 
-/-- The closed-FLRW initial data are the data of the FLRW spacetime ([CR], Proposition 1.1): the
+/-- The closed-FLRW initial data are the data of the FLRW spacetime: the
 slice `t = t₀` of the closed Λ–dust FLRW spacetime, with induced metric `γ̄ = a² h_{S³}`, future
 unit normal `∂_t` and second fundamental form `-H₀ γ̄`, carries normal energy density `ρ₀` and no
 momentum density; by the Gauss–Codazzi equations (`IsUnitNormal.satisfiesConstraints`) Einstein's

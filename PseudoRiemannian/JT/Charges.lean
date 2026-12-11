@@ -20,8 +20,8 @@ The Killing fields of `dS₂` are the restrictions of the `η`-skew maps of `ℝ
 null patch (`mvfderiv_nullV_skewField_killingGen`), a quadratic polynomial in `v`; so the flux of
 the null pulse through the horizon line `u = 0` along `K_Y` is
 `∫ ρ(v) η (Y, n(v)) dv = η (Y, ∫ ρ n)` (`integral_pulseStress_skewField_killingGen`). The fluxes
-of the Killing fields with `K^v ∈ {1, v, v²}` are the moments `M₀`, `M₁`, `M₂` ([HA], §5.3;
-[CK], (4.64); `killing_fluxes_eq_moments`). On `Y^⊥` the cross product obeys the Lagrange identity
+of the Killing fields with `K^v ∈ {1, v, v²}` are the moments `M₀`, `M₁`, `M₂` ([CK], (4.64);
+`killing_fluxes_eq_moments`). On `Y^⊥` the cross product obeys the Lagrange identity
 `η (Y × x) = -η (Y) η (x)` (`η_killingGen_of_associated_eq_zero`).
 
 The static Killing vector of the observer's patch is `ξ = K_{-e₁} = u ∂_u - v ∂_v`
@@ -30,7 +30,7 @@ The static Killing vector of the observer's patch is `ξ = K_{-e₁} = u ∂_u -
 (`mvfderiv_time_skewField_killingGen_static`). For the time orientation `ambientTime` of
 increasing `X⁰` (`PseudoRiemannian/JT/TimeOrientation.lean`), `ξ` is future-directed timelike in
 the static patch (`isFutureTimelike_skewField_killingGen_static`). The boost energy
-`𝒦 = 2π ∫ (-v) ρ` of [HA], §5.2, is the flux of `2π ξ`.
+`𝒦 = 2π ∫ (-v) ρ` is the flux of `2π ξ`.
 
 ## Main definitions
 
@@ -50,8 +50,6 @@ the static patch (`isFutureTimelike_skewField_killingGen_static`). The boost ene
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §§5.2–5.3.
 * [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
 
 ## Tags
@@ -190,7 +188,7 @@ theorem integral_pulseStress_skewField_killingGen {ρ : ℝ → ℝ} (hρ : Cont
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   rw [QuadraticMap.associated_isSymm ℝ η]
 
-/-- The moments are Killing fluxes ([HA], §5.3): the Killing fields with `K^v = 1, v, v²` are
+/-- The moments are Killing fluxes ([CK], (4.64)): the Killing fields with `K^v = 1, v, v²` are
 `K_Y` for `Y = (-1, 0, 1)`, `e₁`, `(-1, 0, -1)`, and their fluxes are `M₀`, `M₁`, `M₂`.
 Integrability of `ρ` on `[a, b]` suffices. -/
 theorem killing_fluxes_eq_moments {ρ : ℝ → ℝ} {a b : ℝ}
@@ -204,8 +202,7 @@ theorem killing_fluxes_eq_moments {ρ : ℝ → ℝ} {a b : ℝ}
 
 /-! ### The static Killing vector -/
 
-/-- The static Killing vector `ξ = K_{-e₁}` is `u ∂_u - v ∂_v` in the null frame ([HA], §5.1).
--/
+/-- The static Killing vector `ξ = K_{-e₁}` is `u ∂_u - v ∂_v` in the null frame. -/
 theorem skewField_killingGen_static (p : nullDomain) :
     pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p) =
       nullFrame p (p.1.1, -p.1.2) := by
@@ -247,7 +244,7 @@ theorem isTimelike_skewField_killingGen_static_iff (p : nullDomain) :
     exact .inr ⟨by linarith, by positivity⟩
 
 /-- The static Killing vector is timelike in the static patches `u v < 0`, in particular in
-the observer's patch `u > 0 > v` (the hypotheses `0 < u`, `v < 0` of [HA]). -/
+the observer's patch `u > 0 > v`. -/
 theorem inner_skewField_killingGen_static_neg (p : nullDomain) (h : p.1.1 * p.1.2 < 0) :
     inner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
       (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) < 0 :=
@@ -262,7 +259,7 @@ theorem mvfderiv_time_skewField_killingGen_static_eq (p : nullDomain) :
   simp [dS2Null]
 
 /-- `X⁰` increases along the static Killing vector where `v < u`: `dX⁰ (ξ) = X² > 0`, in
-particular in the static patch `u > 0 > v` (the hypotheses `0 < u`, `v < 0` of [HA]). -/
+particular in the static patch `u > 0 > v`. -/
 theorem mvfderiv_time_skewField_killingGen_static (p : nullDomain) (h : p.1.2 < p.1.1) :
     0 < mvfderiv (𝓡 2) (fun y : dS₂ ↦ (y : Fin 3 → ℝ) 0) (nullChart p)
       (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) := by

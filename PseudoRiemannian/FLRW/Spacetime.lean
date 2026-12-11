@@ -25,8 +25,8 @@ Since the future conformal time is at most `r_*` (`IsFriedmannScale.integral_inv
 light cone of every point of the central worldline meets the initial slice `t = t₀` inside the
 cap `χ ≤ r_*`. For `r_* < χ₀` the region `χ ≥ χ₀` is never seen, and with the seeds of the
 deformation of `FLRW/DeformedData.lean` supported in the annulus `χ₀ < χ < χ₁`, the observer's
-causal past on the initial slice carries only FLRW data. This is the causal part of the last step
-in the proof of [CR], Proposition 1.1. The slice `t = t₀` carries the closed-FLRW initial data of
+causal past on the initial slice carries only FLRW data, for every value of the deformation
+parameters. The slice `t = t₀` carries the closed-FLRW initial data of
 `FLRW/InitialData.lean` (`FLRW/InitialSlice.lean`).
 
 ## Main definitions
@@ -55,8 +55,6 @@ of the cap; this needs geometric uniqueness of Einstein–dust developments ([CB
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
   (1983), Definition 12.7 and Theorem 12.11.
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
 * [CBF] Y. Choquet-Bruhat and H. Friedrich, *Motion of isolated bodies*, Class. Quantum Grav. 23
   (2006), 5941–5950.
 
@@ -172,8 +170,8 @@ theorem arccos_inner_le_conformalTime_sub_of_causalRel
   exact RobertsonWalker.arccos_inner_le_of_causalRel hW (fun b ↦ h.hasDerivAt_conformalTime b.2)
     h.contMDiff_conformalTime hc
 
-/-- The observer's causal past on the initial slice lies in the cap `χ ≤ r_*`
-([CR], Proposition 1.1): in the closed Λ–dust FLRW spacetime, time-oriented by
+/-- The observer's causal past on the initial slice lies in the cap `χ ≤ r_*`:
+in the closed Λ–dust FLRW spacetime, time-oriented by
 `∂_t`, if `(t₀, x)` causally precedes a point `(t, e₀)` of the central observer's worldline, then
 the polar angle of `x` from the pole is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹`. -/
 theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
@@ -215,7 +213,7 @@ theorem satisfiesEinstein_flrwMetric :
     (fun x ↦ ρ₀ * (a / s x.1) ^ 3) 0).mpr fun x ↦
       ⟨h.friedmann x.1.2, by simpa using h.friedmann_accel x.1.2⟩
 
-/-- The observer's causal past sees only FLRW data ([CR], Proposition 1.1): for
+/-- The observer's causal past sees only FLRW data: for
 `r_* < χ₀` and seeds supported in the band of the annulus `χ₀ < χ < χ₁` (as given by
 `exists_seed_subannuli`), every point `(t₀, x)` of the initial slice causally preceding a point
 of the central worldline carries the FLRW data for every deformation parameter `(q, p)`:

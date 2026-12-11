@@ -12,14 +12,14 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # The dilaton equation in null coordinates
 
-In the null coordinates of [HA], §5.1, `ds² = -4 du dv / (1 - u v)²`, the only Christoffel symbols
+In the null coordinates, `ds² = -4 du dv / (1 - u v)²`, the only Christoffel symbols
 are `Γ^u_{uu} = 2v / (1 - u v)` and `Γ^v_{vv} = 2u / (1 - u v)` (`christoffel_nullForm`). The null
 chart is a local isometry onto the null patch of `dS₂` (`isIsometricImmersion_nullChart`), so
 `IsIsometricImmersion.hessian_coord_opens` reads the Hessian of a function on `dS₂` in the chart:
 `Hess φ (∂_a, ∂_b) = ∂_a ∂_b Φ - ∂_{Γ(a, b)} Φ` for `Φ = φ ∘ X`. The frame `∂_u, ∂_v` is null with
 `⟪∂_u, ∂_v⟫ = -2 / (1 - u v)²`, so the metric trace of a symmetric source is `2 T_uv / g_uv`
 (`PseudoInnerProductSpace.metricTrace_eq_of_isotropic_pair`), and the dilaton equation is
-equivalent to its three components [HA] (5.2) (`isSolutionOn_nullPatch_iff`):
+equivalent to its three components (`isSolutionOn_nullPatch_iff`):
 `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = κ T_vv` and
 `∂_u ∂_v Φ - 2/(1 - u v)² Φ = κ T_uv`.
 
@@ -35,13 +35,7 @@ equivalent to its three components [HA] (5.2) (`isSolutionOn_nullPatch_iff`):
 * `dilatonOperator_nullChart_eq_iff`: the equation at a point in components.
 * `isSolutionOn_nullPatch_iff`: the dilaton equation on the null patch is its three components.
 * `pulseStress_nullFrame`, `pulseDilaton_components`, `pulseDilaton_eq_associated_η_dS2Null`:
-  the null pulse has `T_vv = ρ`, `T_uu = T_uv = 0`, and the pulse dilaton solves the components
-  ([HA], Theorem 5.1).
-
-## References
-
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §§5.1–5.2.
+  the null pulse has `T_vv = ρ`, `T_uu = T_uv = 0`, and the pulse dilaton solves the components.
 
 ## Tags
 
@@ -58,7 +52,7 @@ public section
 
 /-- The Christoffel symbols of `-4 du dv / (1 - u v)²`: `Γ(a, b) = (2v/(1 - u v) a₁ b₁,
 2u/(1 - u v) a₂ b₂)`, i.e. `Γ^u_{uu} = 2v/(1 - u v)`, `Γ^v_{vv} = 2u/(1 - u v)`, and all others
-vanish ([HA], §5.1). -/
+vanish. -/
 theorem christoffel_nullForm {p : ℝ × ℝ} (hp : p ∈ nullDomain) (a b : ℝ × ℝ) :
     christoffel nullForm p a b =
       (2 * p.2 / (1 - p.1 * p.2) * (a.1 * b.1), 2 * p.1 / (1 - p.1 * p.2) * (a.2 * b.2)) := by
@@ -161,8 +155,9 @@ theorem hessian_nullFrame (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → �
     (isLeviCivitaConnection_leviCivitaConnection _) (funext hΦ) hφ a b
 
 /-- The dilaton equation at a point of the null patch, in components: for a symmetric source
-`S`, `(□φ + φ) g - Hess φ = S` at `X p` exactly when the three equations of [HA] (5.2)
-hold, with `∂_u Φ = DΦ(1, 0)`, `∂_v Φ = DΦ(0, 1)` and `S_ab = S(∂_a, ∂_b)`. The trace of `S` is
+`S`, `(□φ + φ) g - Hess φ = S` at `X p` exactly when `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = S_uu`,
+`-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = S_vv` and `∂_u ∂_v Φ - 2/(1 - u v)² Φ = S_uv`,
+with `∂_u Φ = DΦ(1, 0)`, `∂_v Φ = DΦ(0, 1)` and `S_ab = S(∂_a, ∂_b)`. The trace of `S` is
 `2 S_uv / g_uv` in the null frame, and `Γ(∂_u, ∂_v) = 0`. -/
 theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
     {Φ : ℝ × ℝ → ℝ} (hΦ : ∀ p : nullDomain, φ (nullChart p) = Φ p) {p : nullDomain}
@@ -249,7 +244,7 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsLeviCivitaConnection) {φ
     · rw [H22, hvv]
       linarith
 
-/-- The dilaton equation on the null patch is its components [HA] (5.2): for a symmetric source
+/-- The dilaton equation on the null patch is its components: for a symmetric source
 `T` and `φ` `C²` on the patch, `(□φ + φ) g - Hess φ = κ T` holds on the null patch exactly when, at
 every `(u, v)` with `u v < 1`, with `Φ = φ ∘ X`,
 `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = κ T_vv` and
@@ -305,11 +300,11 @@ theorem pulseStress_nullFrame (ρ : ℝ → ℝ) (p : nullDomain) (a b : ℝ × 
     mvfderiv_nullV_nullFrame]
   rw [show nullV (nullChart p : Fin 3 → ℝ) = p.1.2 from nullV_dS2Null (ne_of_lt p.2)]
 
-/-- The pulse dilaton solves the components [HA] (5.2) with `T_vv = ρ`, `T_uu = T_uv = 0`: for
+/-- The pulse dilaton solves the components with `T_vv = ρ`, `T_uu = T_uv = 0`: for
 `Φ` agreeing with the pulse dilaton in null coordinates (for instance
 `Φ(u, v) = η (Y(v), X(u, v))`, `pulseDilaton_eq_associated_η_dS2Null`),
 `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = 0`, `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = κ ρ(v)` and
-`∂_u ∂_v Φ - 2/(1 - u v)² Φ = 0` on `u v < 1` ([HA], Theorem 5.1; by `isSolutionOn_pulseDilaton`
+`∂_u ∂_v Φ - 2/(1 - u v)² Φ = 0` on `u v < 1` (by `isSolutionOn_pulseDilaton`
 and `isSolutionOn_nullPatch_iff`). -/
 theorem pulseDilaton_components (hcov : cov.IsLeviCivitaConnection) (Y₀ : Fin 3 → ℝ)
     (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {Φ : ℝ × ℝ → ℝ}

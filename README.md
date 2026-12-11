@@ -192,5 +192,4 @@ File headers and [NOTICE](NOTICE) record the upstream contributions.
 - Robert M. Wald, *General Relativity*, University of Chicago Press (1984), for the constraint
   equations.
 - W. Cui and D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665 (2026),
-  and M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript (2026), for the Jackiw–Teitelboim and Schwarzschild–de Sitter files.
+  for the Jackiw–Teitelboim and Schwarzschild–de Sitter files.

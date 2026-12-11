@@ -29,8 +29,8 @@ through `Ric^F = g_F`, which the unit two-sphere satisfies (`IsQuadricImmersion.
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript (October 2026), §7.
+* [CK] W. Cui and D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665
+  (2026), (2.1) and (2.2).
 
 ## Tags
 
@@ -66,8 +66,8 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
   [ContMDiffCovariantDerivative covF 1]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
 
-/-- The Schwarzschild–de Sitter spacetime is a vacuum with cosmological constant `Λ`
-([HA], §7): the warped product of `-F(r) dt² + dr² / F(r)`, `F = SdS.lapse m Λ`, on
+/-- The Schwarzschild–de Sitter spacetime ([CK], (2.1)) is a vacuum with cosmological constant
+`Λ`: the warped product of `-F(r) dt² + dr² / F(r)`, `F = SdS.lapse m Λ`, on
 `U ⊆ {r > 0}` with a surface `F` of Ricci curvature `g_F` (the unit sphere), warped by `r`,
 solves `G + Λ g = 0` for every Levi-Civita connection, for every mass `m`: Einstein's vacuum
 equation of the metric (`PseudoRiemannian.SatisfiesEinstein`). The region `{r > 0, F(r) ≠ 0}`

@@ -17,9 +17,9 @@ The de Sitter JT action is `I = (1/16πG) ∫ φ (R - 2) dvol_g + I_matter` ([CK
 boundaryless surface `M` of any signature, with the volume density of the metric
 (`Manifold.volumeDensity`, no orientation), this file proves the action principle: the action is
 stationary under every compactly supported variation of the metric and the dilaton exactly when
-`R = 2` and `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` ([CK], (4.60); [HA],
-§5.1). On `dS₂`, where `R = 2` holds for every Levi-Civita connection, stationarity is the dilaton
-equation, and on the null patch it is the three component equations [HA] (5.2).
+`R = 2` and `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` ([CK], (4.60)). On
+`dS₂`, where `R = 2` holds for every Levi-Civita connection, stationarity is the dilaton equation,
+and on the null patch it is its three components in null coordinates.
 
 ## Main definitions
 
@@ -71,8 +71,6 @@ variations have compact support, and the metric need only be `C³` (`C²` in
 ## References
 
 * [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.1.
 
 ## Tags
 
@@ -230,7 +228,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- The first variation of the JT gravitational action ([CK], (4.59); [HA], §5.1): on
+/-- The first variation of the JT gravitational action ([CK], (4.59)): on
 a boundaryless surface of any signature with a `C³` metric, for a `C²` dilaton `φ` with
 `φ (scal - 2) dvol_g` integrable, a symmetric `C³` field `h` and a continuous `ψ` vanishing off a
 compact set, along metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`, at `s = 0`,
@@ -278,7 +276,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
   simp only [e] at H
   simpa only [mul_one] using H
 
-/-- The first variation of the relative JT gravitational action ([CK], (4.59); [HA], §5.1),
+/-- The first variation of the relative JT gravitational action ([CK], (4.59)),
 with no integrability of the action of `g`: on a boundaryless surface of any signature with
 a `C³` metric, for a `C²` dilaton `φ`, a symmetric `C³` field `h` and a continuous `ψ`
 vanishing off a compact set, along metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
@@ -331,7 +329,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
   simp only [e] at H
   simpa only [mul_one] using H
 
-/-- **The JT action principle** for the relative action ([CK], (4.59)–(4.60); [HA], §5.1),
+/-- **The JT action principle** for the relative action ([CK], (4.59)–(4.60)),
 with no integrability of the action of `g`: on a boundaryless surface of any signature with a
 `C³` metric and Levi-Civita connection, a `C²` dilaton `φ`, `G ≠ 0`, and a continuous symmetric
 stress tensor `T` defined by the matter action `Imatter` (its first variation along `g + s h` is
@@ -443,7 +441,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : 
     field_simp
     ring
 
-/-- **The JT action principle** ([CK], (4.59)–(4.60); [HA], §5.1): on a boundaryless
+/-- **The JT action principle** ([CK], (4.59)–(4.60)): on a boundaryless
 surface of any signature with a `C³` metric and Levi-Civita connection, a `C²` dilaton `φ` with
 `φ (scal - 2) dvol_g` integrable, `G ≠ 0`, and a continuous symmetric stress tensor `T` defined by
 the matter action `Imatter` (its first variation along `g + s h` is `½ ∫ ⟨h, T⟩_g dvol_g`), the
@@ -524,8 +522,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- The first variation of the JT gravitational action at the textbook regularity ([CK], (4.59);
-[HA], §5.1): on a boundaryless surface of any signature with a `C²` metric, for a `C²`
+/-- The first variation of the JT gravitational action at the textbook regularity ([CK], (4.59)):
+on a boundaryless surface of any signature with a `C²` metric, for a `C²`
 dilaton `φ` with `φ (scal - 2) dvol_g` integrable, a symmetric `C²` field `h` and a continuous `ψ`
 vanishing off a compact set, along `C²` metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`, at
 `s = 0`,
@@ -573,7 +571,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
   simp only [e] at H
   simpa only [mul_one] using H
 
-/-- The first variation of the relative JT gravitational action ([CK], (4.59); [HA], §5.1),
+/-- The first variation of the relative JT gravitational action ([CK], (4.59)),
 with no integrability of the action of `g`: on a boundaryless surface of any signature with
 a `C²` metric, for a `C²` dilaton `φ`, a symmetric `C²` field `h` and a continuous `ψ`
 vanishing off a compact set, along metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
@@ -623,7 +621,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
   simp only [e] at H
   simpa only [mul_one] using H
 
-/-- **The JT action principle** for the relative action ([CK], (4.59)–(4.60); [HA], §5.1),
+/-- **The JT action principle** for the relative action ([CK], (4.59)–(4.60)),
 with no integrability of the action of `g`: on a boundaryless surface of any signature with a
 `C²` metric and Levi-Civita connection, a `C²` dilaton `φ`, `G ≠ 0`, and a continuous symmetric
 stress tensor `T` defined by the matter action `Imatter` (its first variation along `g + s h` is
@@ -735,8 +733,8 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection)
     field_simp
     ring
 
-/-- **The JT action principle** at the textbook regularity ([CK], (4.59)–(4.60); [HA],
-§5.1): on a boundaryless surface of any signature with a `C²` metric and Levi-Civita
+/-- **The JT action principle** at the textbook regularity ([CK], (4.59)–(4.60)): on a
+boundaryless surface of any signature with a `C²` metric and Levi-Civita
 connection, a `C²` dilaton `φ` with `φ (scal - 2) dvol_g` integrable, `G ≠ 0`, and a continuous
 symmetric stress tensor `T` defined by the matter action `Imatter` (its first variation along
 `g + s h` is `½ ∫ ⟨h, T⟩_g dvol_g`), the total action `(1/16πG) ∫ φ (scal - 2) dvol_g + I_matter`
@@ -830,7 +828,7 @@ theorem scalarCurvature_eq_two_of_isLeviCivitaConnection (hcov : cov.IsLeviCivit
     scalarCurvature_eq_scalarCurvatureInChart
       (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2)) hx]
 
-/-- **The JT action principle** on `dS₂` ([HA], §5.1): for a `C²` dilaton, `G ≠ 0` and a
+/-- **The JT action principle** on `dS₂` ([CK], (4.59)–(4.60)): for a `C²` dilaton, `G ≠ 0` and a
 continuous symmetric stress tensor `T` defined by the matter action, the total action
 `(1/16πG) ∫ φ (R - 2) dvol + I_matter` is stationary under every compactly supported variation
 exactly when `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` on all of `dS₂`
@@ -886,7 +884,7 @@ theorem action_stationary_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS�
     exact Manifold.densityIntegrable_zero (𝓡 2)
   exact (action_stationary_iff hcov hφ hint hG hTc hTs Imatter hT).trans (and_iff_right hscal)
 
-/-- Stationarity of the JT action on `dS₂` gives the components [HA] (5.2) of the dilaton
+/-- Stationarity of the JT action on `dS₂` gives the components of the dilaton
 equation on the null patch `uv < 1` (`action_stationary_dS2_iff`, `isSolutionOn_nullPatch_iff`):
 with `Φ = φ ∘ X` in the null chart `ds² = -4 du dv/(1 - uv)²`, `κ = 8πG`,
 `-∂²_u Φ + 2v/(1 - uv) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - uv) ∂_v Φ = κ T_vv` and
@@ -941,7 +939,7 @@ theorem components_of_action_stationary_dS2 (hcov : cov.IsLeviCivitaConnection) 
     (fun x _ ↦ hsol x (mem_univ x)) p
 
 /-- The source-free JT action on `dS₂` is stationary exactly at the vacuum dilatons
-`φ = η (Y, X)`, `Y` unique ([CK], (4.62); [HA], §5.1): `action_stationary_dS2_iff` with
+`φ = η (Y, X)`, `Y` unique ([CK], (4.62)): `action_stationary_dS2_iff` with
 `I_matter = 0`, `T = 0`, and `isSolutionOn_univ_zero_iff`. -/
 theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0) :
@@ -993,7 +991,7 @@ theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ
   exact key.trans ((isSolutionOn_univ_zero_iff hcov).trans (and_iff_right hφ))
 
 /-- At the textbook regularity (`C²` variations, `action_stationary_iff_of_two`).
-**The JT action principle** on `dS₂` ([HA], §5.1): for a `C²` dilaton, `G ≠ 0` and a
+**The JT action principle** on `dS₂` ([CK], (4.59)–(4.60)): for a `C²` dilaton, `G ≠ 0` and a
 continuous symmetric stress tensor `T` defined by the matter action, the total action
 `(1/16πG) ∫ φ (R - 2) dvol + I_matter` is stationary under every compactly supported variation
 exactly when `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` on all of `dS₂`
@@ -1051,7 +1049,7 @@ theorem action_stationary_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ
     (and_iff_right hscal)
 
 /-- At the textbook regularity (`C²` variations, `action_stationary_iff_of_two`).
-Stationarity of the JT action on `dS₂` gives the components [HA] (5.2) of the dilaton
+Stationarity of the JT action on `dS₂` gives the components of the dilaton
 equation on the null patch `uv < 1` (`action_stationary_dS2_iff_of_two`,
 `isSolutionOn_nullPatch_iff`): with `Φ = φ ∘ X` in the null chart `ds² = -4 du dv/(1 - uv)²`,
 `κ = 8πG`, `-∂²_u Φ + 2v/(1 - uv) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - uv) ∂_v Φ = κ T_vv` and
@@ -1108,7 +1106,7 @@ theorem components_of_action_stationary_dS2_of_two (hcov : cov.IsLeviCivitaConne
 
 /-- At the textbook regularity (`C²` variations, `action_stationary_iff_of_two`).
 The source-free JT action on `dS₂` is stationary exactly at the vacuum dilatons
-`φ = η (Y, X)`, `Y` unique ([CK], (4.62); [HA], §5.1): `action_stationary_dS2_iff_of_two` with
+`φ = η (Y, X)`, `Y` unique ([CK], (4.62)): `action_stationary_dS2_iff_of_two` with
 `I_matter = 0`, `T = 0`, and `isSolutionOn_univ_zero_iff`. -/
 theorem action_stationary_vacuum_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0) :
@@ -1267,7 +1265,7 @@ theorem scalarCurvature_nullPatchOpens (hcovU : covU.IsLeviCivitaConnection)
   exact scalarCurvature_eq_two_of_isLeviCivitaConnection
     (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2)) x
 
-/-- **The JT action principle** on the null patch ([HA], (5.2)): on the null
+/-- **The JT action principle** on the null patch: on the null
 patch `u v < 1` of `dS₂` as an open submanifold, for a `C²` dilaton `φ`, `G ≠ 0` and a continuous
 symmetric stress tensor `T` defined by the matter action, the total action
 `(1/16πG) ∫ φ (R - 2) dvol + I_matter` is stationary under every variation compactly supported in
@@ -1385,7 +1383,7 @@ theorem action_stationary_nullPatch_iff (hcovU : covU.IsLeviCivitaConnection)
 
 
 /-- At the textbook regularity (`C²` variations, `action_stationary_iff_of_two`).
-**The JT action principle** on the null patch ([HA], (5.2)): on the null
+**The JT action principle** on the null patch: on the null
 patch `u v < 1` of `dS₂` as an open submanifold, for a `C²` dilaton `φ`, `G ≠ 0` and a continuous
 symmetric stress tensor `T` defined by the matter action, the total action
 `(1/16πG) ∫ φ (R - 2) dvol + I_matter` is stationary under every variation compactly supported in

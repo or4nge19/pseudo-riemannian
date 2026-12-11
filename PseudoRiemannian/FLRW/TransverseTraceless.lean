@@ -14,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quad
 This file constructs nonzero transverse-traceless (TT) tensors of the round three-sphere
 `γ̄ = a² h_{S³}` supported in an annulus `χ₀ < χ < χ₁` around a pole `e₀`, where
 `cos χ = ⟪e₀, p⟫` on the unit sphere, and any finite number of them with disjoint supports in
-disjoint subannuli. This is the first step in the proof of [CR], Proposition 1.1.
+disjoint subannuli. They deform the closed-FLRW constraint data in `FLRW/DeformedData.lean`.
 
 The three-sphere is Mathlib's unit sphere of `ℝ⁴ = EuclideanSpace ℝ (Fin 4)` with the metric induced
 by `p ↦ a • p`, as in `PseudoRiemannian.FLRW.closedFLRW_initialData_iff`. The tensor is the
@@ -22,9 +22,9 @@ axial form of `PseudoRiemannian/Quadric/TransverseTraceless.lean` with axis `e�
 rotation generators `axialGenerators` (`ξ = x × ∇(x₁ x₂)`) and a seed `ψ` of the height
 `u = ⟪e₀, a p⟫ = a cos χ`; it is TT for every `C²` seed, and a bump seed localizes it.
 
-In polar coordinates `h_{S³} = dχ² + sin²χ q`, [CR] takes a degree-two harmonic `Y` of `S²`,
-`X_A = ε_A^B D_B Y`, `X_AB = D_(A X_B)`, and `T_χχ = 0`, `T_χA = f X_A`, `T_AB = h X_AB` with
-`h = ½ sin²χ (f' + 2 cot χ f)`, `U = a² T`. Here the construction is coordinate-free: on the
+In polar coordinates `h_{S³} = dχ² + sin²χ q`, a degree-two harmonic `Y` of `S²` gives TT
+tensors: `X_A = ε_A^B D_B Y`, `X_AB = D_(A X_B)`, and `T_χχ = 0`, `T_χA = f X_A`, `T_AB = h X_AB`
+with `h = ½ sin²χ (f' + 2 cot χ f)`, `U = a² T`. Here the construction is coordinate-free: on the
 tangential part `e^⊤` of the axis, which is the polar direction `∂_χ` up to the factor
 `-a / sin χ`, the tensor has `U(e^⊤, e^⊤) = 0` and `U(e^⊤, w) = s ψ(u) ⟪ξ, dι w⟫`, `s = a² - u²`
 (`PseudoRiemannian.IsAxialFamily.axialForm_apply_tangential_tangential`,
@@ -49,11 +49,6 @@ by the divergence; `f` and `ψ` determine each other on functions supported in t
   the open band of heights of the annulus (and of the subannuli), so that the deformations vanish
   near every point outside the annulus.
 
-## References
-
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
-
 ## Tags
 
 transverse-traceless tensor, three-sphere, FLRW, compact support
@@ -73,8 +68,8 @@ local notation "S³" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 
 /-- The rotation generators `𝒜 Z = (a Z) ∧ e₃` with `a Z = ⟪e₁, Z⟫ e₁ - ⟪e₂, Z⟫ e₂`. Their field
 `ξ(p) = 𝒜 p p` is `(p₁² - p₂²) e₃ - p₃ (p₁ e₁ - p₂ e₂) = x × ∇(x₁ x₂)` for `x = (p₁, p₂, p₃)`: on
-each sphere `χ = const` of `S³` it is the field `X_A = ε_A^B D_B Y` of [CR] for the degree-two
-harmonic `Y = x₁ x₂` of `S²`. -/
+each sphere `χ = const` of `S³` it is the field `X_A = ε_A^B D_B Y` of the module docstring for
+the degree-two harmonic `Y = x₁ x₂` of `S²`. -/
 noncomputable def axialGenerators : ℝ⁴ →L[ℝ] ℝ⁴ →L[ℝ] ℝ⁴ :=
   axialWedge ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 1 1 : ℝ⁴)).smulRight
       (EuclideanSpace.single 1 1 : ℝ⁴) -
@@ -84,8 +79,8 @@ noncomputable def axialGenerators : ℝ⁴ →L[ℝ] ℝ⁴ →L[ℝ] ℝ⁴ :=
 
 /-- The axial TT deformation of the closed FLRW slice with seed `ψ`: on the round
 three-sphere of radius `a`, the restriction of the axial form of `axialGenerators` with axis `e₀`
-and the seed coefficients of `ψ` for `c = a²`, `ε = 1`, `n = 3`. It is the tensor `U = a² T` of
-[CR] with `f = -a⁴ sin⁴χ ψ(a cos χ)` in polar coordinates (see the module docstring). -/
+and the seed coefficients of `ψ` for `c = a²`, `ε = 1`, `n = 3`. It is the polar tensor
+`U = a² T` with `f = -a⁴ sin⁴χ ψ(a cos χ)` (see the module docstring). -/
 noncomputable def axialTT (a : ℝ) (ψ : ℝ → ℝ) (p : S³) :
     TangentSpace (𝓡 3) p →L[ℝ] TangentSpace (𝓡 3) p →L[ℝ] ℝ :=
   pullbackBilin (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴))
@@ -261,7 +256,7 @@ theorem exists_seed_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0
       exact one_ne_zero)
     exact ⟨p, hp⟩
 
-/-- A compactly supported TT tensor ([CR], Proposition 1.1): for `0 ≤ χ₀ < χ₁ ≤ π` there is a
+/-- A compactly supported TT tensor: for `0 ≤ χ₀ < χ₁ ≤ π` there is a
 smooth seed (a bump function in the height `a cos χ`) whose deformation is nonzero and vanishes
 outside the annulus `χ₀ < χ < χ₁`, `χ = arccos ⟪e₀, p⟫` the polar angle from the pole. With
 `isTransverseTraceless_axialTT` and `contMDiff_axialTT` it is a smooth nonzero TT tensor of `γ̄`
@@ -328,7 +323,7 @@ theorem exists_seed_subannuli {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ :
     · exact key i j hlt
     · exact (key j i hlt).symm
 
-/-- Disjoint subannuli (the last sentence of [CR], Proposition 1.1, for the TT tensors): for every
+/-- TT tensors in disjoint subannuli: for every
 `k` there are `k` smooth seeds whose deformations are nonzero, supported in the annulus, and have
 pairwise disjoint supports, one in each of `k` consecutive subannuli of equal width. -/
 theorem exists_axialTT_subannuli {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)

@@ -21,7 +21,7 @@ Two-dimensional de Sitter space is the unit quadric `{η = 1}` of `(ℝ³, η)`,
 `X ↦ η (Y, X)` of a linear functional ([CK], (4.62)). This file gives that picture in closed
 formulas: the embedding of the null chart, the Killing-charge vector of a shock, and the isometry
 of `(ℝ³, η)` with `(sl₂(ℝ), -det)`, with the algebra on which the retarded dilaton, the post-pulse
-vacuum and its invariant are built ([HA], Theorems 5.1 and 5.2, (5.6), (5.7)). The post-pulse
+vacuum of the charge jump `ΔY = 8πG Q` ([CK], (4.65)) and its invariant are built. The post-pulse
 identities concern the ambient post-pulse vacuum, not the observer's continuation through the
 pulse.
 
@@ -38,14 +38,14 @@ pulse.
 * `η_dS2Null`, `neg_one_lt_dS2Null_one_iff`, `dS2Null_swap`: the chart lands on `dS₂`, the
   patch `u v < 1` is the half `X¹ > -1`, and `u ↔ v` is the reflection `X² ↦ -X²`.
 * `η_dS2Null_differential`: the pulled-back metric is `-4 du dv / (1 - u v)²`.
-* `associated_η_nullCharge_dS2Null`: the Duhamel kernel of the retarded dilaton [HA] (5.4).
+* `associated_η_nullCharge_dS2Null`: the Duhamel kernel of the retarded dilaton.
 * `associated_η_nullCharge_derivRight`: `η (n(v), ∂_v X) = -1`, the source term of the `vv`
   equation.
 * `det_toSl2`, `trace_toSl2_mul_toSl2`, `range_toSl2`: `toSl2` is a linear isomorphism onto
   `sl₂(ℝ)` carrying `η` to `-det` and to half the trace form.
 * `integral_smul_nullCharge`: the Killing charges `∫ ρ • n` of a pulse are its moments.
-* `associated_η_postPulse_dS2Null`, `η_postPulse`: the algebraic cores of [HA] (5.6) and (5.7)
-  for the post-pulse charge `Y = Φ e₁ + g Q`, `Q` the moment vector of
+* `associated_η_postPulse_dS2Null`, `η_postPulse`: the vacuum and the invariant
+  `C = (Φ + g M₁)² - g² M₀ M₂` of the post-pulse charge `Y = Φ e₁ + g Q`, `Q` the moment vector of
   `integral_smul_nullCharge`; `toSl2_postPulse`: its `sl₂` image `Φ H + g N`.
 
 ## Notation
@@ -60,8 +60,6 @@ without hypotheses, both sides being the junk `0` there; the docstrings say when
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.
 * [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
 * [HZ] D. Harlow, Y. Zhao, *Anti-scrambling and Euclidean folds from observer correlators in de
   Sitter space*, arXiv:2607.14215, §3.
@@ -107,8 +105,8 @@ public section
 theorem η_apply (x : Fin 3 → ℝ) : η x = -x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
   simp [weightedSumSquares_apply, Fin.sum_univ_three]; ring
 
-/-- The polar form of `η` is the Minkowski product `η_{μν} x^μ y^ν` of [HA], §5.1, in which every
-vacuum dilaton reads `φ = η (Y, X)`. -/
+/-- The polar form of `η` is the Minkowski product `η_{μν} x^μ y^ν`, in which every vacuum dilaton
+reads `φ = η (Y, X)` ([CK], (4.62)). -/
 theorem associated_η_apply (x y : Fin 3 → ℝ) :
     associated η x y = -(x 0 * y 0) + x 1 * y 1 + x 2 * y 2 := by
   simp only [associated_apply, η_apply]; simp; ring
@@ -141,13 +139,14 @@ theorem dS2Null_swap (u v : ℝ) :
     dS2Null v u = ![dS2Null u v 0, dS2Null u v 1, -dS2Null u v 2] := by
   ext i; fin_cases i <;> simp [dS2Null, mul_comm u v, add_comm u v, ← neg_div]
 
-/-- A shock's charge vector is null, `Q_μ Q^μ = 0`: the width term of [HA] (5.7) needs an
-extended pulse. -/
+/-- A shock's charge vector is null, `Q_μ Q^μ = 0` ([CK], §4.3): the width term
+`g² (M₁² - M₀ M₂)` of `η_postPulse` vanishes for a shock and needs an extended pulse. -/
 theorem η_nullCharge (s : ℝ) : η (nullCharge s) = 0 := by
   rw [η_apply]; simp [nullCharge]; ring
 
 /-- Shocks at `s` and `t` pair to minus half their squared separation: the integrand whose
-double integral against `g² ρ(s) ρ(t)` gives the width term `-g² q² σ_v²` of [HA] (5.7). -/
+double integral against `g² ρ(s) ρ(t)` gives the width term `g² (M₁² - M₀ M₂) = -g² q² σ_v²` of
+`η_postPulse`, with `q = M₀` and `σ_v² = M₂/q - (M₁/q)²`. -/
 theorem associated_η_nullCharge (s t : ℝ) :
     associated η (nullCharge s) (nullCharge t) = -(s - t) ^ 2 / 2 := by
   rw [associated_η_apply]; simp [nullCharge]; ring
@@ -298,15 +297,15 @@ theorem integral_smul_nullCharge {μ : MeasureTheory.Measure ℝ} {ρ : ℝ → 
     rw [← intervalIntegral.integral_sub h0 h2, ← intervalIntegral.integral_div]
     congr 1; ext s; ring
 
-/-- Algebraic core of [HA] (5.6): the post-pulse charge `Y = Φ e₁ + g Q`, with `Q` the moment
-vector of `integral_smul_nullCharge`, is `(g (M₀ + M₂)/2, A, g (M₀ - M₂)/2)`, `A = Φ + g M₁`,
-and its dilaton is the post-pulse vacuum (both sides junk `0` on `u v = 1`). -/
+/-- Algebraic core of the post-pulse vacuum: the post-pulse charge `Y = Φ e₁ + g Q` ([CK], (4.65)),
+with `Q` the moment vector of `integral_smul_nullCharge`, is `(g (M₀ + M₂)/2, A, g (M₀ - M₂)/2)`,
+`A = Φ + g M₁`, and its dilaton is the post-pulse vacuum (both sides junk `0` on `u v = 1`). -/
 theorem associated_η_postPulse_dS2Null (Φ g M₀ M₁ M₂ u v : ℝ) :
     associated η (Φ • Pi.single 1 1 + g • ![(M₀ + M₂) / 2, M₁, (M₀ - M₂) / 2]) (dS2Null u v) =
       ((Φ + g * M₁) * (1 + u * v) - g * (M₀ * v + M₂ * u)) / (1 - u * v) := by
   rw [associated_η_apply]; simp [dS2Null, div_eq_mul_inv]; ring
 
-/-- Algebraic core of [HA] (5.7): `C = η (Y, Y) = A² - g² M₀ M₂` for `Y = Φ e₁ + g Q` (the
+/-- The post-pulse invariant: `C = η (Y, Y) = A² - g² M₀ M₂` for `Y = Φ e₁ + g Q` (the
 vacuum invariant `κ = b² - a₊ a₋` of [HZ], §3). It concerns the ambient post-pulse
 vacuum, not the observer's continuation. -/
 theorem η_postPulse (Φ g M₀ M₁ M₂ : ℝ) :

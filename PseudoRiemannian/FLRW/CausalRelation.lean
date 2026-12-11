@@ -33,11 +33,6 @@ data on every past cut that misses the deformation annulus.
 * `PseudoRiemannian.FLRW.IsFriedmannScale.deformedData_eq_of_causalCut_disjoint_annulus`: the
   deformed data are the FLRW data on every past cut disjoint from the annulus.
 
-## References
-
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
-
 ## Tags
 
 FLRW, causal relation, conformal time, domain of dependence

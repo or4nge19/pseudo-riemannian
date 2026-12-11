@@ -17,10 +17,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseu
 
 The gravitational symplectic form has nonzero pullback to the deformed family of
 `FLRW/DeformedData.lean`, and the metric tangent of the family is not a spatial
-diffeomorphism ([CR], Proposition 1.1). On the round three-sphere with seeds `ψ₁, …, ψ_k`,
+diffeomorphism. On the round three-sphere with seeds `ψ₁, …, ψ_k`,
 deformations `Uᵢ = axialTT a ψᵢ` and parameters `(q, p)`, the family is `γ(q) = γ̄ + Σ qᵢ Uᵢ` and
 `K(q, p) = (K₀/3) γ(q) + S(q, p)`, `K₀ = -3H₀`, `S(q, p) = TF_{γ(q)} (Σ pᵢ Uᵢ)`; for `k = 1` this
-is the family `γ(q) = γ̄ + q U`, `K = K₀ γ(q)/3 + p S(q)`, `S(q) = TF_{γ(q)} U` of [CR].
+is the two-parameter family `γ(q) = γ̄ + q U`, `K = K₀ γ(q)/3 + p S(q)`, `S(q) = TF_{γ(q)} U`.
 
 The family's tangent is `δγ = Uᵢ dqᵢ` (`hasDerivAt_deformedMetric`; `γ(q)` does not depend on
 `p`), so the pullback of the ADM potential `Θ_g` to the parameters is `Σᵢ Θᵢ(q, p) dqᵢ` with
@@ -30,7 +30,7 @@ The family's tangent is `δγ = Uᵢ dqᵢ` (`hasDerivAt_deformedMetric`; `γ(q)
 `∂ᵢ Vol(γ(q)) = ½ ∫ tr_γ Uᵢ dvol_γ`, by Jacobi's formula
 `d/ds √|det (g + s h)| = ½ tr_g h √|det g|` under the integral. Hence
 `Θᵢ = -(K₀/12πG) ∂ᵢ Vol + pᵢ C_i(q)` with `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ > 0`
-(`admPotential_deformed`), the formula `Θ_g = -(K₀/12πG) d Vol(γ) + p C(q) dq` of [CR]. With
+(`admPotential_deformed`), that is `Θ_g = -(K₀/12πG) d Vol(γ) + Σᵢ pᵢ C_i(q) dqᵢ`. With
 disjoint supports each `Θᵢ` depends on `(qᵢ, pᵢ)` only, so the pulled-back potential
 `ω = Σᵢ Θᵢ dqᵢ` (`admPotentialForm`), a one-form on `(Fin k → ℝ) × (Fin k → ℝ)`, has
 `extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`, nondegenerate for `G ≠ 0`: a sum of independent blocks.
@@ -61,7 +61,7 @@ metric vanishes, by the divergence theorem
 * `PseudoRiemannian.FLRW.densityIntegral_metricNormSq_deformedShear_pos`: `C_i(q) > 0`.
 * `PseudoRiemannian.FLRW.not_exists_lieDerivativeMetric_eq_axialTT`: `U ≠ 𝓛_ξ γ̄`.
 * `PseudoRiemannian.FLRW.exists_deformedData_annulus_admPotential`: the deformed constraint data
-  of [CR], Proposition 1.1, with their symplectic form.
+  of `exists_deformedData_annulus` with their symplectic form.
 * `PseudoRiemannian.FLRW.hasFDerivAt_admPotential_deformed`: `Θᵢ` is Fréchet differentiable.
 * `PseudoRiemannian.FLRW.extDeriv_admPotentialForm`: `extDeriv ω = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` as
   two-forms; `extDeriv_admPotentialForm_nondegenerate`: it is nondegenerate;
@@ -81,11 +81,6 @@ orientation. `K` is O'Neill's second fundamental form, as in
 Off the domain `IsDeformationPos` the deformed metric is the junk value `γ̄`, so the statements
 about derivatives ask `q` to lie in the interior of the domain. The derivative `∂_{qᵢ} Θᵢ` is not
 computed: it multiplies `dqᵢ ∧ dqᵢ = 0`.
-
-## References
-
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
 
 ## Tags
 
@@ -385,7 +380,7 @@ theorem admPotential_deformed_eq (G H₀ : ℝ) {q : Fin k → ℝ}
   simp only [smul_eq_mul]
   ring
 
-/-- The pulled-back potential `Θ_g = -(K₀ / 12πG) d Vol(γ) + p C(q) dq` ([CR], Proposition 1.1):
+/-- The pulled-back potential `Θ_g = -(K₀ / 12πG) d Vol(γ) + Σᵢ pᵢ C_i(q) dqᵢ`:
 with seeds of disjoint supports, near every `q` in the domain of the family the `dqᵢ` coefficient of
 the gravitational ADM symplectic potential is `-(K₀ / 12πG) ∂ᵢ Vol(γ(q)) + pᵢ C_i(q)`, `K₀ = -3H₀`,
 `Vol(γ) = ∫ dvol_γ` and `C_i(q) = (16πG)⁻¹ ∫ |Sᵢ(q)|²_γ dvol_γ`; its `dpᵢ` coefficients vanish
@@ -531,11 +526,11 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
       (Manifold.volumeDensity_nonneg (𝓡 3) _ x b)) hne0
     (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity (𝓡 3) hNc.continuousAt (hg0 x₀))
 
-/-- The metric tangent is not a spatial diffeomorphism ([CR], Proposition 1.1): a nonzero
+/-- The metric tangent is not a spatial diffeomorphism: a nonzero
 deformation `U` is no Lie derivative `𝓛_ξ γ̄` along a `C¹` field `ξ` of `S³`. It is
 transverse-traceless (`isTransverseTraceless_axialTT`), and on the closed Riemannian `S³` a
 divergence-free Lie derivative of the metric vanishes
-(`IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`; in [CR],
+(`IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`; integrating by parts,
 `‖U‖² = 2 ∫ U^{ij} ∇̄_i ξ_j = -2 ∫ (∇̄_i U^{ij}) ξ_j = 0`). -/
 theorem not_exists_lieDerivativeMetric_eq_axialTT {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ ∞ ψ₁)
     (hne : ∃ x, axialTT a ψ₁ x ≠ 0) :
@@ -617,7 +612,7 @@ theorem hasDerivAt_admPotential_deformed_of_ne (G H₀ : ℝ) {q : Fin k → ℝ
 
 /-! ### The symplectic form on the deformed family -/
 
-/-- The symplectic form on the deformed family ([CR], Proposition 1.1): for smooth seeds whose
+/-- The symplectic form on the deformed family: for smooth seeds whose
 deformations are nonzero with disjoint supports, near `(q, p) = 0` the gravitational ADM two-form
 pulled back to the parameters is
 `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ` (its `dpⱼ ∧ dqᵢ` component is `δᵢⱼ C_i(q)`,
@@ -658,13 +653,13 @@ theorem eventually_hasDerivAt_admPotential_deformed {G : ℝ} (hG : 0 < G) (H₀
     mul_pos (inv_pos.2 (by positivity))
       (densityIntegral_metricNormSq_deformedShear_pos ha hψ hqp hdisj (hne i))⟩
 
-/-- The deformed data of [CR], Proposition 1.1, with their symplectic form: the statement of
+/-- The deformed data with their symplectic form: the statement of
 `exists_deformedData_annulus` (for `G > 0`) together with
 `eventually_hasDerivAt_admPotential_deformed` for the same seeds: near `(q, p) = 0` the
 gravitational ADM two-form pulled back to the parameters is `dΘ_g = Σᵢ C_i(q) dpᵢ ∧ dqᵢ`
 (`dpⱼ ∧ dqᵢ` components `δᵢⱼ C_i(q)`, `dqⱼ ∧ dqᵢ` components `0`) with every `C_i(q) > 0`, so it has
 nonzero pullback, and no deformation is a Lie derivative `𝓛_ξ γ̄` along a `C¹` field. For `k = 1`
-this is the two-parameter family of the proposition, `dΘ_g = C(q) dp ∧ dq`. -/
+this is a two-parameter family with `dΘ_g = C(q) dp ∧ dq`. -/
 theorem exists_deformedData_annulus_admPotential {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
     (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) {Λ G H₀ ρ₀ : ℝ} (hG : 0 < G) (hρ₀ : 0 < ρ₀)
     (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) (k : ℕ) :

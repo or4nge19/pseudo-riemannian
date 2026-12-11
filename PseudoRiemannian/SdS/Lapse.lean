@@ -15,8 +15,8 @@ public import Mathlib.Topology.Order.IntermediateValue
 # The Schwarzschild–de Sitter lapse and its horizons
 
 The Schwarzschild–de Sitter metric function is `SdS.lapse m Λ r = 1 − 2m/r − Λr²/3`
-(`m = GM`); its positive roots are the horizons. At a root `r` set `η := Λr² − 1`; then
-`2 − η = 6m/r` turns every statement about `η` into one about `m/r` ([HA], §7.1).
+(`m = GM`; [CK], (2.2)); its positive roots are the horizons. At a root `r` set `η := Λr² − 1`;
+then `2 − η = 6m/r` turns every statement about `η` into one about `m/r`.
 
 Clearing the pole, `r F(r) = r − 2m − Λr³/3` is a cubic without `r²` term, so by **Vieta's
 formulas** three distinct roots sum to zero and at most two roots are positive. In the
@@ -24,7 +24,12 @@ sub-extremal regime `9m²Λ < 1` the intermediate value theorem puts one root in
 beyond `3m`; these are the black-hole and cosmological horizons `r_b`, `r_c`, and
 `η(r_c) ∈ (0, 2)`. The static region `{r > 0, F(r) > 0}` is nonempty exactly when `m ≤ 0` or
 `9m²Λ < 1`. With `γ = 16πG e^{2πt₀/β_c}` and `δ = 2 − η(r_c)`, the recoil coupling
-`κ = 3γ/(4πδ)` is `(2r_c/M) e^{2πt₀/β_c}`, independent of `G` ([HA], §7.3; [CK], (2.32)).
+`κ = 3γ/(4πδ)` is `(2r_c/M) e^{2πt₀/β_c}`, independent of `G`. On the degree-one harmonics of
+`S²`, whose reproducing kernel is `3 cos Θ / (4π)` (`Θ` the angle between two points), the
+operator `−Δ_{S²} + 1 − Λr_c²` acts as `δ`; so `κ cos Θ` is the dipole part of the kernel of
+`γ (−Δ_{S²} + 1 − Λr_c²)⁻¹`, the eikonal phase of shockwave scattering on the cosmological horizon
+([CK], (2.28)). As `G e^{2πt₀/β_c}` and `GM` tend to `0` at fixed ratio, `r_c → √(3/Λ)` and
+only the dipole part survives ([CK], (2.32)).
 
 ## Main definitions
 
@@ -57,10 +62,8 @@ hypothesis `lapse m Λ r = 0` already forces `r ≠ 0`.
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript (October 2026), §7.
 * [CK] W. Cui and D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665
-  (2026), (2.32).
+  (2026), (2.2), (2.28) and (2.32).
 
 ## Tags
 
@@ -72,7 +75,7 @@ Schwarzschild–de Sitter, lapse, horizon, Nariai limit, cosmological constant
 namespace PseudoRiemannian.SdS
 
 /-- The _Schwarzschild–de Sitter metric function_ `F(r) = 1 − 2m/r − Λr²/3`, `m = GM`
-([HA], §7); its positive roots are the horizons. At the pole, `x / 0 = 0` makes `F(0) = 1`. -/
+([CK], (2.2)); its positive roots are the horizons. At the pole, `x / 0 = 0` makes `F(0) = 1`. -/
 noncomputable def lapse (m Λ r : ℝ) : ℝ := 1 - 2 * m / r - Λ * r ^ 2 / 3
 
 end PseudoRiemannian.SdS
@@ -107,7 +110,7 @@ theorem mul_mul_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
   rw [mul_lapse m Λ hr]
   ring
 
-/-- At a horizon, `2 − η = 6m/r` with `η = Λr² − 1` ([HA], §7.1): `F(r) = 0` reads
+/-- At a horizon, `2 − η = 6m/r` with `η = Λr² − 1`: `F(r) = 0` reads
 `Λr² = 3 − 6m/r`. -/
 theorem two_sub_eq_of_lapse_eq_zero {m Λ r : ℝ} (hF : lapse m Λ r = 0) :
     2 - (Λ * r ^ 2 - 1) = 6 * m / r := by
@@ -212,7 +215,7 @@ theorem add_add_eq_zero_of_lapse_eq_zero {m Λ a b c : ℝ} (hab : a ≠ b) (hac
     · exact absurd (sub_eq_zero.1 h) hbc
     · exact h
 
-/-- Sub-extremal Schwarzschild–de Sitter ([HA], §7.1): for `m, Λ > 0` and `9m²Λ < 1` the positive
+/-- Sub-extremal Schwarzschild–de Sitter: for `m, Λ > 0` and `9m²Λ < 1` the positive
 horizons are exactly a black-hole horizon `r_b ∈ (2m, 3m)` and a cosmological horizon `r_c > 3m`, so
 `η(r_c) ∈ (0, 2)`. The cubic `r F(r)` is negative at `2m` and at `1/(Λm)`, positive at `3m`; Vieta's
 formulas exclude a third positive root, and `2 − η = 6m/r_c` with `3m < r_c` places `η(r_c)`. -/
@@ -308,7 +311,7 @@ theorem exists_lapse_pos_iff {m Λ : ℝ} :
     field_simp
     nlinarith [h.resolve_left hm.not_ge]
 
-/-- The recoil coupling ([HA], §7.3; [CK], (2.32)): with `γ = 16πG e^{2πt₀/β_c}` and
+/-- The recoil coupling ([CK], (2.28) and (2.32)): with `γ = 16πG e^{2πt₀/β_c}` and
 `δ = 2 − η = 6GM/r_c`, `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}`, independent of `G`. For `M = 0`
 or `r_c = 0` both sides are `0` through `x / 0 = 0`; `G ≠ 0` is needed since `G = 0` kills the
 left side only. -/

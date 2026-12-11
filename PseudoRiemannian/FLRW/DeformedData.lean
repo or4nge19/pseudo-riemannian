@@ -22,8 +22,9 @@ take smooth seeds `ψ₁, …, ψ_k` with transverse-traceless deformations `U�
 * the extrinsic curvature `K = -H₀ γ(q) + S(q, p)`, `K₀ = -3H₀`, with the trace-free shear
   `S(q, p) = TF_{γ(q)} (Σ pᵢ Uᵢ)` (`deformedShear`);
 * the dust densities `ρ = (scal_{γ(q)} - 2Λ + 2K₀² / 3 - |S|²) / (16πG)` and
-  `j = div_{γ(q)} S / (8πG)` of [CR], (1.1) (`deformedDensity`, `deformedCurrent`), for the
-  Levi-Civita connection of `γ(q)`.
+  `j = div_{γ(q)} S / (8πG)` (`deformedDensity`, `deformedCurrent`), for the Levi-Civita
+  connection of `γ(q)`: the densities that the Hamiltonian and momentum constraints assign to
+  `(γ(q), K)`, since `tr K = K₀` is constant and `|K|² = K₀² / 3 + |S|²`.
 
 They satisfy the Einstein constraint equations exactly for every `(q, p)`
 (`satisfiesConstraints_deformed`, the constraint completion
@@ -36,14 +37,14 @@ They satisfy the Einstein constraint equations exactly for every `(q, p)`
 of heights reaches, the data are the FLRW data for every `(q, p)`: `γ(q) = γ̄`, `S = 0`, `ρ = ρ₀`,
 `j = 0` (`deformedData_eq_of_notMem`), by locality of the scalar curvature and of the divergence.
 
-With seeds in the band of an annulus `χ₀ < χ < χ₁` (`exists_seed_subannuli`) these are the
-constraint data of [CR], Proposition 1.1 (`exists_deformedData_annulus`): for `k = 1` a
+With seeds in the band of an annulus `χ₀ < χ < χ₁` (`exists_seed_subannuli`) these are
+deformed constraint data supported in the annulus (`exists_deformedData_annulus`): for `k = 1` a
 two-parameter family of exact constraint data with strictly positive timelike dust, equal to the
 FLRW data outside the annulus, and for any `k` as many independent pairs in disjoint subannuli.
 The family is affine in `q` (`deformedMetric_metric`); in every chart its readout is
 `γ̄_c + Σ qᵢ (Uᵢ)_c` (`PseudoRiemannian.formInChart_add_sum_smul`). Smoothness of the data in
 `(q, p)` is not stated separately. The dust velocity `v = j / ρ` and rest density
-`μ = ρ - |j|² / ρ > 0` of [CR] follow algebraically from `ρ > |j|` and are not restated.
+`μ = ρ - |j|² / ρ > 0` follow algebraically from `ρ > |j|` and are not restated.
 
 The nonzero pullback of the gravitational symplectic form to the family, and the fact that the
 deformation is not a spatial diffeomorphism, are `FLRW/SymplecticForm.lean`, where
@@ -69,13 +70,11 @@ data is `FLRW/Spacetime.lean`.
   `0 < ρ` and `|j|² < ρ²` on all of `S³`, for `(q, p)` near `0`.
 * `PseudoRiemannian.FLRW.deformedData_eq_of_notMem`: FLRW data off the seeds' supports.
 * `PseudoRiemannian.FLRW.eventually_deformedData`: the three together.
-* `PseudoRiemannian.FLRW.exists_deformedData_annulus`: the deformed constraint data of [CR],
-  Proposition 1.1, supported in an annulus.
+* `PseudoRiemannian.FLRW.exists_deformedData_annulus`: deformed constraint data with strictly
+  positive timelike dust, equal to the FLRW data outside an annulus.
 
 ## References
 
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1 and (1.1).
 * R. M. Wald, *General Relativity*, University of Chicago Press (1984).
 
 ## Tags
@@ -288,13 +287,15 @@ theorem deformedShear_of_axialSum_eq_zero (q : Fin k → ℝ) {p : Fin k → ℝ
 @[expose] public section
 
 /-- The dust energy density `ρ = (scal_{γ(q)} - 2Λ + 2K₀² / 3 - |S(q, p)|²) / (16πG)` with
-`K₀ = -3H₀` ([CR], (1.1)). -/
+`K₀ = -3H₀`: the energy density for which `(γ(q), -H₀ γ(q) + S(q, p))` satisfies the
+Hamiltonian constraint. -/
 noncomputable def deformedDensity (Λ G H₀ : ℝ) (q p : Fin k → ℝ) (x : S³) : ℝ :=
   letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   ((CovariantDerivative.leviCivitaConnection (𝓡 3) S³).scalarCurvature x + 6 * H₀ ^ 2 -
     PseudoInnerProductSpace.metricNormSq (deformedShear ha hψ q p x) - 2 * Λ) / (16 * π * G)
 
-/-- The dust momentum density `j = div_{γ(q)} S(q, p) / (8πG)` ([CR], (1.1)). -/
+/-- The dust momentum density `j = div_{γ(q)} S(q, p) / (8πG)`: the momentum density for which
+`(γ(q), -H₀ γ(q) + S(q, p))` satisfies the momentum constraint. -/
 noncomputable def deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
     TangentSpace (𝓡 3) x →L[ℝ] ℝ :=
   letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
@@ -303,7 +304,7 @@ noncomputable def deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
 
 end
 
-/-- The deformed data are exact constraint data ([CR], (1.1)): for every `(q, p)`,
+/-- The deformed data are exact constraint data: for every `(q, p)`,
 `(γ(q), -H₀ γ(q) + S(q, p))` satisfies the Einstein constraint equations with cosmological
 constant `Λ`, coupling `8πG` and the dust densities `ρ`, `j`. -/
 theorem satisfiesConstraints_deformed {G : ℝ} (hG : G ≠ 0) (Λ H₀ : ℝ) (q p : Fin k → ℝ) :
@@ -420,7 +421,7 @@ theorem inner_sharpL_deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
   simp only [conj_trivial]
   ring
 
-/-- Strictly positive timelike dust for small parameters ([CR], Proposition 1.1): for
+/-- Strictly positive timelike dust for small parameters: for
 `(q, p)` near `0`, `0 < ρ` and `⟪♯ j, ♯ j⟫_{γ(q)} < ρ²` on all of `S³`. At `(q, p) = 0` the data
 are the FLRW data, with `ρ = ρ₀ > 0` and `j = 0`; `ρ` and `|j|²` are continuous in `((q, p), x)`
 (`PseudoRiemannian.continuousAt_perturbation`), and `S³` is compact. -/
@@ -514,18 +515,19 @@ theorem eventually_deformedData {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (hρ₀ :
   exact ⟨deformedMetric_metric ha hψ hq, satisfiesConstraints_deformed ha hψ hG Λ H₀ qp.1 qp.2,
     hd⟩
 
-/-- The deformed constraint data of [CR], Proposition 1.1: let the closed FLRW slice have radius
-`a > 0`, density `ρ₀ > 0` and `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`, and let `0 ≤ χ₀ < χ₁ ≤ π`.
-For every `k` there are smooth seeds `ψ₁, …, ψ_k` whose deformations `Uᵢ` are nonzero
-transverse-traceless tensors of `γ̄` with pairwise disjoint supports in disjoint subannuli of
-`χ₀ < χ < χ₁`, such that
-* for `(q, p) ∈ ℝᵏ × ℝᵏ` near `0`, the deformed data `γ(q) = γ̄ + Σ qᵢ Uᵢ`,
-  `K = -H₀ γ(q) + TF_{γ(q)} (Σ pᵢ Uᵢ)` with the densities `ρ`, `j` of [CR], (1.1) are exact
-  constraint data with strictly positive timelike dust, `0 < ρ` and `|j|² < ρ²`;
+/-- Deformed closed-FLRW constraint data supported in an annulus: let the closed FLRW slice have
+radius `a > 0`, density `ρ₀ > 0` and `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`, and let
+`0 ≤ χ₀ < χ₁ ≤ π`. For every `k` there are smooth seeds `ψ₁, …, ψ_k` whose deformations `Uᵢ` are
+nonzero transverse-traceless tensors of `γ̄` with pairwise disjoint supports in disjoint
+subannuli of `χ₀ < χ < χ₁`, such that
+* for `(q, p) ∈ ℝᵏ × ℝᵏ` near `0`, the deformed data `γ(q) = γ̄ + Σ qᵢ Uᵢ`, `K = -H₀ γ(q) + S`,
+  `S = TF_{γ(q)} (Σ pᵢ Uᵢ)`, with the densities `ρ = (scal_{γ(q)} - 2Λ + 6H₀² - |S|²) / (16πG)`
+  and `j = div_{γ(q)} S / (8πG)`, are exact constraint data with strictly positive timelike
+  dust, `0 < ρ` and `|j|² < ρ²`;
 * for every `(q, p)`, outside the annulus the data are the FLRW data: `γ(q) = γ̄`, `K = -H₀ γ̄`,
   `ρ = ρ₀`, `j = 0`.
-For `k = 1` this is the two-parameter family of the proposition; for any `k`, the
-independent pairs `(qᵢ, pᵢ)` in disjoint subannuli. The gravitational symplectic form is added in
+For `k = 1` this is a two-parameter family; for any `k`, `k` independent pairs `(qᵢ, pᵢ)` in
+disjoint subannuli. The gravitational symplectic form is added in
 `exists_deformedData_annulus_admPotential`. -/
 theorem exists_deformedData_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀)
     (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (hρ₀ : 0 < ρ₀)

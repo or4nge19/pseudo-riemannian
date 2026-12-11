@@ -55,8 +55,6 @@ defines is `IsFriedmannScale.satisfiesEinstein_flrwMetric`. O'Neill's Friedmann 
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
   (1983), Definition 12.7, Theorem 12.11 and Lemma 12.20.
-* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
-  manuscript (October 2026), Proposition 1.1.
 
 ## Tags
 
@@ -297,7 +295,7 @@ theorem deriv_init (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 < H₀)
     field_simp
   rw [this, Real.sqrt_sq (mul_pos ha hH₀).le]
 
-/-- The future conformal time is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹` ([CR], Proposition 1.1):
+/-- The future conformal time is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹`:
 `∫_{t₀}^t dt / s ≤ r_*` for every `t ≥ t₀`, since `ṡ ≥ s √(Λ/3 - a⁻²)` once `s ≥ a`. -/
 theorem integral_inv_le (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 ≤ G * ρ₀) {t : ℝ}
     (ht : t₀ ≤ t) : ∫ u in t₀..t, (s u)⁻¹ ≤ conformalHorizon Λ a := by

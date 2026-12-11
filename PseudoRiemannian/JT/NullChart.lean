@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Convex.PathConnected
 /-!
 # The null chart of de Sitter space
 
-The null coordinates of [HA], §5.1, in which `ds² = -4 du dv / (1 - u v)²`, cover the half
+The null coordinates `(u, v)`, in which `ds² = -4 du dv / (1 - u v)²`, cover the half
 `X¹ > -1` of `dS₂`, the image of the patch `u v < 1` under the embedding `dS2Null`. They are read
 off the embedding by `u = (X⁰ + X²) / (1 + X¹)` and `v = (X⁰ - X²) / (1 + X¹)`, so they are
 restrictions of smooth functions of `ℝ³`. The facts the dilaton equation uses are the frame facts
@@ -40,11 +40,6 @@ local isometry onto the patch.
   the patch of `dS₂`, and the frame fact for tangent vectors of `dS₂`.
 * `exists_nullChart_eq`, `isIsometricImmersion_nullChart`: the null chart covers the patch and is
   a local isometry.
-
-## References
-
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.1.
 
 ## Tags
 
@@ -298,7 +293,7 @@ end
 @[expose] public section
 
 /-- The _null form_ `-2 (a₁ b₂ + a₂ b₁) / (1 - u v)²` at `p = (u, v)`: the metric
-`ds² = -4 du dv / (1 - u v)²` of [HA], §5.1, in null coordinates (`nullForm_apply`). -/
+`ds² = -4 du dv / (1 - u v)²` of `dS₂` in null coordinates (`nullForm_apply`). -/
 noncomputable def nullForm (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
   (-2 / (1 - p.1 * p.2) ^ 2) •
     ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) +

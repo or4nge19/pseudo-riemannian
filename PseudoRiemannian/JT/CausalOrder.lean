@@ -16,7 +16,7 @@ The causal relations of `dS₂` are those of its time orientation `ambientTime`
 (`PseudoRiemannian/JT/TimeOrientation.lean`): `PseudoRiemannian.TimeOrientation.CausalRel` (`≤`)
 and `PseudoRiemannian.TimeOrientation.ChronoRel` (`≪`) applied to `ambientTime`, chains of `C¹`
 future causal (timelike) segments, the causality relations of O'Neill, Chapter 14. Two points of
-the hyperboloid are related exactly when their embedding product is at least one ([HA], §6.3):
+the hyperboloid are related exactly when their embedding product is at least one:
 * `p ≤ q` iff `q = p`, or `η (p, q) ≥ 1` and `X⁰` increases from `p` to `q`, that is, `q - p` is
   future causal in `(ℝ³, η)` (`causalRel_ambientTime_iff`);
 * `p ≪ q` iff `η (p, q) > 1` and `X⁰` increases, that is, `q - p` is future timelike
@@ -56,14 +56,12 @@ it iff `u w < 1` (`exists_causalRel_nullBranch_iff`).
   timelike branch.
 * `not_causalRel_antipodal_branch`: antipodal branches are causally disconnected.
 * `eq_branch_or_eq_neg_branch`: a plane section is the union of two antipodal branches.
-* `exists_causalRel_nullBranch_iff`: the signalling criterion `u w < 1` ([HA], (6.7)).
+* `exists_causalRel_nullBranch_iff`: the signalling criterion `u w < 1`.
 
 ## References
 
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983,
   Chapter 14 (causality relations, p. 402).
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §6.3.
 
 ## Tags
 
@@ -360,7 +358,7 @@ theorem causalRel_ambientTime_iff_isFutureCausal {p q : dS₂} :
       (isFutureTimelike_single_iff.2 ⟨hlt, (isFutureCausal_single_iff.1 h).2⟩)
   · exact causalRel_ambientTime_of_null h hnull
 
-/-- The causal future of a point of `dS₂` ([HA], §6.3): `p ≤ q` iff `q = p`, or
+/-- The causal future of a point of `dS₂`: `p ≤ q` iff `q = p`, or
 `η (p, q) ≥ 1` and `X⁰` increases from `p` to `q`. -/
 theorem causalRel_ambientTime_iff {p q : dS₂} :
     ambientTime.CausalRel p q ↔
@@ -475,7 +473,7 @@ theorem eq_of_one_le_associated_η {p q : dS₂} (h : 1 ≤ associated η (p : F
   · exact h2.symm
 
 /-- Two points of `dS₂` are causally related exactly when their embedding product is at least
-one ([HA], §6.3). [HA] assumes `p ≠ q`; at `p = q` both sides hold. -/
+one. No `p ≠ q` is assumed; at `p = q` both sides hold. -/
 theorem causalRel_or_causalRel_iff {p q : dS₂} :
     (ambientTime.CausalRel p q ∨ ambientTime.CausalRel q p) ↔
       1 ≤ associated η (p : Fin 3 → ℝ) q := by
@@ -539,11 +537,11 @@ theorem isFutureCausal_add_of_branch {a b : Fin 3 → ℝ} (ha : η a = 1) (hb :
   · rw [inner_eq_associated_η, hℓb]
     norm_num
 
-/-- The causal past of a timelike branch ([HA], §6.3, proof of
-Proposition 6.5 (ii)): for a branch `β(s) = cosh s a + sinh s b` of `dS₂` with `b⁰ > 0`, of
-future null end `ℓ = a + b`, a point `X` lies in the causal past of `β` iff `η (X, ℓ) > 0`. Along
-`β`, `η (β s, ℓ) = e^{-s}`, and `η (X, β s) → ∞`. [HA]'s hypotheses `η a = 1`, `η b = -1`,
-`a ⊥ b` follow from `β` taking values in `dS₂` (`branch_spec`). -/
+/-- The causal past of a timelike branch: for a branch `β(s) = cosh s a + sinh s b` of `dS₂` with
+`b⁰ > 0`, of future null end `ℓ = a + b`, a point `X` lies in the causal past of `β` iff
+`η (X, ℓ) > 0`. Along `β`, `η (β s, ℓ) = e^{-s}`, and `η (X, β s) → ∞`. The conditions
+`η a = 1`, `η b = -1`, `a ⊥ b` are not assumed: they follow from `β` taking values in `dS₂`
+(`branch_spec`). -/
 theorem exists_causalRel_branch_iff {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β : ℝ → dS₂}
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b) (X : dS₂) :
     (∃ s, ambientTime.CausalRel X (β s)) ↔ 0 < associated η (X : Fin 3 → ℝ) (a + b) := by
@@ -645,11 +643,11 @@ theorem exists_causalRel_branch_iff' {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β :
       ((h1.eventually_ge_atTop 1).and (h2.eventually_gt_atTop (-(X : Fin 3 → ℝ) 0))).exists
     exact ⟨-r, causalRel_ambientTime_iff.mpr (.inr ⟨hr1, by linarith⟩)⟩
 
-/-- Antipodal branches are causally disconnected ([HA], Proposition 6.5 (i), second clause):
+/-- Antipodal branches are causally disconnected:
 a point of a timelike branch `β` and a point of its antipode `-β` are not causally related, since
 `η (β s, -β s') = -cosh (s - s') ≤ -1`. In particular the two branches of the zero set of a vacuum
-dilaton have no causal contact. [HA]'s hypotheses `η a = 1`, `η b = -1`, `a ⊥ b` follow from
-`β` taking values in `dS₂`. -/
+dilaton have no causal contact. The conditions `η a = 1`, `η b = -1`, `a ⊥ b` are not assumed:
+they follow from `β` taking values in `dS₂`. -/
 theorem not_causalRel_antipodal_branch {a b : Fin 3 → ℝ} {β β' : ℝ → dS₂}
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b)
     (hβ' : ∀ s, (β' s : Fin 3 → ℝ) = -(Real.cosh s • a + Real.sinh s • b)) (s s' : ℝ) :
@@ -701,8 +699,8 @@ end
 /-- The timelike branch of `dS₂` with future null end `n(w)` and past null end `n(w')`
 (`w ≠ w'`): `cosh s a + sinh s b` with `a + b = n(w)` and `a - b = μ n(w')`,
 `μ = -4 / (w - w')²` (`nullCharge`). For the roots `w = v₊`, `w' = v₋` of `P` it is the branch of
-the zero set of `η (Y, ·)` that ends on `I⁺` at `(1/v₊, v₊)`: the south boundary of
-[HA], Proposition 6.5. -/
+the zero set of `η (Y, ·)` that ends on `I⁺` at `(1/v₊, v₊)`: the south boundary
+(`mem_southBoundary_iff`). -/
 noncomputable def nullBranch (w w' s : ℝ) : Fin 3 → ℝ :=
   (Real.cosh s / 2) • (nullCharge w + (-4 / (w - w') ^ 2) • nullCharge w') +
     (Real.sinh s / 2) • (nullCharge w - (-4 / (w - w') ^ 2) • nullCharge w')
@@ -786,7 +784,7 @@ theorem associated_η_nullCharge_root {Y : Fin 3 → ℝ} (hY : 0 ≤ η Y) (hα
       (-(ε ^ 2)) * hs + (-(-Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2)) * hε
   rw [h1, (mul_eq_zero.mp h2).resolve_left hα, zero_div]
 
-/-- The signalling criterion of [HA], Proposition 6.5 (ii), (6.7):
+/-- The signalling criterion:
 a point `X(u, v)` of the null patch with `v < w` lies in the causal past of the branch with future
 null end `n(w)` iff `u w < 1`, since `η (X(u, v), n(w)) = (w - v)(1 - w u)/(1 - u v)`. -/
 theorem exists_causalRel_nullBranch_iff {w w' : ℝ} (hw : w ≠ w') {u v : ℝ}
@@ -813,7 +811,7 @@ theorem dS2Null_exp_neg_exp (t : ℝ) :
   fin_cases i <;> simp [dS2Null, Real.sinh_eq, Real.cosh_eq, h] <;> ring
 
 /-- On the incoming geodesic `G₀ : X(t) = (sinh t, 0, cosh t) = X(eᵗ, -e⁻ᵗ)`, the signalling
-criterion reads `eᵗ w < 1`, that is `t < t_* = -ln w` for `w > 0` ([HA], (6.7)); for `w = 0`
+criterion reads `eᵗ w < 1`, that is `t < t_* = -ln w` for `w > 0`; for `w = 0`
 every point of `G₀` signals. -/
 theorem exists_causalRel_nullBranch_iff_exp {w w' : ℝ} (hw : w ≠ w') (hw0 : 0 ≤ w) (t : ℝ) :
     (∃ s, ambientTime.CausalRel

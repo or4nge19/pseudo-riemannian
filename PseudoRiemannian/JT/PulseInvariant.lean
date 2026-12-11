@@ -19,12 +19,12 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 A null pulse with energy density `ρ` on the past horizon, absorbed with the retarded (past-fixed)
 dressing, leaves the ambient de Sitter JT vacuum labelled by the `SO(2,1)` vector
-`Y = (g(M₀ + M₂)/2, Φ + g M₁, g(M₀ − M₂)/2)` of the moments `M_j = ∫ vʲ ρ`. Its Minkowski norm
-`C = (Φ + g M₁)² − g² M₀ M₂` ([HA], (5.7)) decides the causal type of the zero-dilaton set ([HA],
-Theorem 5.2): timelike for `C > 0`, spacelike for `C < 0`. This file studies `C` as a closed formula
-in `ρ`: its law under horizon translation, the distortion identity [HA] (6.1), and [HA],
-Remark 6.11, with its consequence in [HA], §6.5: the Fourier modulus `|𝓕 f|` of a coherent profile
-`f` does not decide the sign of `C` for `ρ = f'²/2`.
+`Y = (g(M₀ + M₂)/2, Φ + g M₁, g(M₀ − M₂)/2)` of the moments `M_j = ∫ vʲ ρ` ([CK], (4.65)). Its
+Minkowski norm `C = (Φ + g M₁)² − g² M₀ M₂` decides the causal type of the zero-dilaton set:
+timelike for `C > 0`, spacelike for `C < 0`. This file studies `C` as a closed formula in `ρ`: its
+law under horizon translation, the distortion identity for `1 − C/Φ²`, and eikonal insufficiency:
+translating a coherent profile `f` keeps its Fourier modulus `|𝓕 f|` and lowers `C`, so `|𝓕 f|`
+does not decide the sign of `C` for `ρ = f'²/2`.
 
 No statement here mentions the dilaton. `C` is the invariant of the ambient post-pulse vacuum of
 the retarded dressing, not of the observer's continuation through the pulse; its identification
@@ -33,30 +33,30 @@ with the norm of the post-pulse charge vector is `η_pulseCharge_eq_postPulseInv
 
 ## Main definitions
 
-* `PseudoRiemannian.JT.postPulseInvariant Φ g ρ`: the invariant `C` of [HA] (5.7).
+* `PseudoRiemannian.JT.postPulseInvariant Φ g ρ`: the invariant `C = (Φ + g M₁)² − g² M₀ M₂`.
 
 ## Main statements
 
-* `postPulseInvariant_comp_add_right`: moving the pulse back by `a` lowers `C` by `2gΦaM₀`
-  ([HA], Remark 6.11).
+* `postPulseInvariant_comp_add_right`: moving the pulse back by `a` lowers `C` by `2gΦaM₀`.
 * `postPulseInvariant_comp_add_right_neg_iff`, `postPulseInvariant_comp_add_right_neg`: the
   translate has `C < 0` exactly past the root `C/(2gΦM₀)`.
 * `postPulseInvariant_const_mul`: rescaling the amplitude of `ρ` is rescaling the coupling `g`.
-* `one_sub_postPulseInvariant_div_sq`: the distortion identity [HA] (6.1).
-* `eikonal_insufficiency`: [HA], Remark 6.11, for `ρ = f'²/2`.
+* `one_sub_postPulseInvariant_div_sq`: the distortion identity for `1 − C/Φ²`.
+* `eikonal_insufficiency`: translation keeps `|𝓕 f|` and lowers `C`, for `ρ = f'²/2`.
 * `exists_norm_fourier_eq_postPulseInvariant_pos_neg`: for `gΦ > 0`, smooth profiles with equal
   `|𝓕 f|` and opposite signs of `C`.
 * `not_exists_iff_postPulseInvariant_pos`: for `gΦ > 0`, no predicate of `|𝓕 f|` decides `C > 0`.
 
 ## TODO
 
-The eikonal channel [HA] (4.8) of a coherent pulse depends on `f` only through `|𝓕 f|`; this file
-takes that from [HA], §6.5, and does not formalize the channel.
+Formalize the eikonal channel `σ ↦ ∫ μ_f(dq) e^{iλqQ} σ e^{-iλqQ}` that a coherent pulse of
+profile `f` induces on a probe of null momentum `Q`, `μ_f` the null-momentum distribution of the
+pulse, and prove that it depends on `f` only through `|𝓕 f|`; the statements on `|𝓕 f|` here are
+then statements on the channel.
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §§5.3, 6.1 and 6.5.
+* [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
 
 ## Tags
 
@@ -69,7 +69,7 @@ namespace PseudoRiemannian.JT
 
 open MeasureTheory
 
-/-- The _post-pulse invariant_ ([HA], (5.7)) of a null-energy density `ρ` on the horizon line:
+/-- The _post-pulse invariant_ of a null-energy density `ρ` on the horizon line:
 `C = (Φ + g M₁)² − g² M₀ M₂` with `M_j = ∫ vʲ ρ`, `Φ` the horizon dilaton and `g = 8πG`.
 Junk: a non-integrable moment is `0`; the translation law assumes `ρ` and `v²ρ` integrable
 (then `vρ` is too). -/
@@ -87,7 +87,7 @@ namespace PseudoRiemannian.JT
 open MeasureTheory FourierTransform Real
 open scoped ContDiff
 
-/-- Horizon translation ([HA], Remark 6.11): moving the pulse back by `a` shifts the moments to
+/-- Horizon translation: moving the pulse back by `a` shifts the moments to
 `M₁ − aM₀` and `M₂ − 2aM₁ + a²M₀`, and the `g²` terms cancel in `C`, leaving `C − 2gΦaM₀`.
 Only `M₀` and `M₂` need integrability: `|v| ≤ 1 + v²` controls `M₁`. -/
 theorem postPulseInvariant_comp_add_right {ρ : ℝ → ℝ} (h₀ : Integrable ρ)
@@ -123,10 +123,9 @@ theorem postPulseInvariant_comp_add_right {ρ : ℝ → ℝ} (h₀ : Integrable 
   rw [e₀, e₁, e₂]
   ring
 
-/-- [HA], Remark 6.11, "in particular": by `postPulseInvariant_comp_add_right` `C` is affine in
+/-- Translating past the root: by `postPulseInvariant_comp_add_right` `C` is affine in
 the shift with slope `−2gΦM₀`, so for `gΦM₀ > 0` the translate has `C < 0` exactly past the root
-`C/(2gΦM₀)`, which [HA], Theorem 5.2, reads as a spacelike zero-dilaton set of the ambient
-post-pulse vacuum. -/
+`C/(2gΦM₀)`, where the zero-dilaton set of the ambient post-pulse vacuum becomes spacelike. -/
 theorem postPulseInvariant_comp_add_right_neg_iff {ρ : ℝ → ℝ} (h₀ : Integrable ρ)
     (h₂ : Integrable fun v ↦ v ^ 2 * ρ v) {Φ g a : ℝ} (h : 0 < g * Φ * ∫ v, ρ v) :
     postPulseInvariant Φ g (fun v ↦ ρ (v + a)) < 0 ↔
@@ -134,7 +133,7 @@ theorem postPulseInvariant_comp_add_right_neg_iff {ρ : ℝ → ℝ} (h₀ : Int
   rw [postPulseInvariant_comp_add_right h₀ h₂, div_lt_iff₀ (by linarith)]
   constructor <;> intro <;> linarith
 
-/-- [HA], Remark 6.11, at the signs `Φ, g, M₀ > 0` of [HA]: a pulse moved back past
+/-- For `Φ, g, M₀ > 0`, a pulse moved back past
 `C/(2gΦM₀)` leaves `C < 0` (`postPulseInvariant_comp_add_right_neg_iff`). -/
 theorem postPulseInvariant_comp_add_right_neg {ρ : ℝ → ℝ} (h₀ : Integrable ρ)
     (h₂ : Integrable fun v ↦ v ^ 2 * ρ v) {Φ g a : ℝ}
@@ -162,8 +161,8 @@ theorem postPulseInvariant_const_mul (Φ g c : ℝ) (ρ : ℝ → ℝ) :
   rw [e₁, e₂, integral_const_mul]
   ring
 
-/-- The distortion identity [HA] (6.1): `𝔟 = 1 − C/Φ²` is `2K/S + g²(M₀M₂ − M₁²)/Φ²`, with boost
-energy `K = −2πM₁` and `S = 2πΦ/g`. For `q = M₀ > 0` the width term is [HA]'s
+/-- The distortion identity: `𝔟 = 1 − C/Φ²` is `2K/S + g²(M₀M₂ − M₁²)/Φ²`, with boost
+energy `K = −2πM₁` and `S = 2πΦ/g`. For `q = M₀ > 0` the width term is
 `(g q σ_v/Φ)²`, `σ_v² = M₂/q − (M₁/q)²`; it is stated division-free so that it holds for every
 `ρ`. At `g = 0` the identity holds only through the junk value `x / 0 = 0`: `S = 2πΦ/0 = 0`
 makes `2K/S = 0`, matching `1 − Φ²/Φ² = 0`. -/
@@ -177,9 +176,9 @@ theorem one_sub_postPulseInvariant_div_sq {Φ g : ℝ} (hΦ : Φ ≠ 0) (ρ : �
   field_simp
   ring
 
-/-- Eikonal insufficiency ([HA], Remark 6.11) for the coherent flux `ρ = f'²/2`: translating the
+/-- Eikonal insufficiency for the coherent flux `ρ = f'²/2`: translating the
 profile only multiplies `𝓕 f` by a phase (`VectorFourier.fourierIntegral_comp_add_right`), so
-the Fourier modulus `|𝓕 f|`, which by [HA], §6.5, is all the eikonal channel (4.8) reads, is
+the Fourier modulus `|𝓕 f|` is
 unchanged, while `C` drops by `2gΦaM₀`. The Fourier half needs no hypothesis; the `C` half needs
 only finite energy `∫ f'² < ∞` and finite `∫ v² f'²`, the hypotheses of
 `postPulseInvariant_comp_add_right`; a compactly supported `C¹` or
@@ -202,11 +201,11 @@ theorem eikonal_insufficiency {f : ℝ → ℝ} (h₀ : Integrable fun v ↦ der
     refine postPulseInvariant_comp_add_right (h₀.div_const 2) ?_ Φ g a
     simpa only [mul_div_assoc] using h₂.div_const 2
 
-/-- Witnesses for [HA], §6.5: two smooth profiles supported in `v < 0` with equal Fourier
-modulus, one with `C > 0` and one with `C < 0` (timelike and spacelike by [HA], Theorem 5.2).
+/-- Witnesses of eikonal insufficiency: two smooth profiles supported in `v < 0` with equal
+Fourier modulus, one with `C > 0` and one with `C < 0` (timelike and spacelike zero-dilaton sets).
 The first is a small multiple `ε b` of a bump on `[-3, -1]`, chosen by continuity at `ε = 0`,
 where `C = Φ² > 0`; the second is its translate, moved back past `C/(2gΦM₀)` by eikonal
-insufficiency. [HA]'s signs `Φ, g > 0` enter only through `gΦ > 0`. At `gΦ = 0` there are no
+insufficiency. The signs of `Φ` and `g` enter only through `gΦ > 0`. At `gΦ = 0` there are no
 witnesses: `C = Φ²` if `g = 0`, and `C = g²(M₁² − M₀M₂) ≤ 0` by Cauchy–Schwarz if `Φ = 0`.
 For `gΦ < 0` moving back raises `C`, so this construction does not apply. -/
 theorem exists_norm_fourier_eq_postPulseInvariant_pos_neg {Φ g : ℝ} (hgΦ : 0 < g * Φ) :
@@ -289,11 +288,10 @@ theorem exists_norm_fourier_eq_postPulseInvariant_pos_neg {Φ g : ℝ} (hgΦ : 0
     rw [div_lt_iff₀ hpos] at this
     linarith
 
-/-- No eikonal decision of the causal type ([HA], §6.5: no functional of the reduced eikonal
-channel alone determines the causal type of the ambient zero-dilaton set): for
-`gΦ > 0` ([HA]'s `Φ, g > 0`) no predicate of the Fourier modulus `|𝓕 f|` of smooth profiles
-supported in `v < 0` is equivalent to `C > 0` for `ρ = f'²/2`. At `gΦ = 0` a constant predicate
-decides it: `C = Φ²` if `g = 0`, and `C ≤ 0` by Cauchy–Schwarz (`M₁² ≤ M₀M₂`) if `Φ = 0`. -/
+/-- No eikonal decision of the causal type: for `gΦ > 0` no predicate of the Fourier modulus
+`|𝓕 f|` of smooth profiles supported in `v < 0` is equivalent to `C > 0` for `ρ = f'²/2`. At
+`gΦ = 0` a constant predicate decides it: `C = Φ²` if `g = 0`, and `C ≤ 0` by Cauchy–Schwarz
+(`M₁² ≤ M₀M₂`) if `Φ = 0`. -/
 theorem not_exists_iff_postPulseInvariant_pos {Φ g : ℝ} (hgΦ : 0 < g * Φ) :
     ¬ ∃ F : (ℝ → ℝ) → Prop, ∀ f : ℝ → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f →
       tsupport f ⊆ Set.Iio 0 →

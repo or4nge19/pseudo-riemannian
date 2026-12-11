@@ -20,7 +20,7 @@ product `PseudoInnerProductSpace.ofQuadraticForm η` (a scoped instance), so tha
 `⟪x, y⟫ = associated η x y` holds by `rfl`. Two-dimensional de Sitter space `dS₂` is the
 pseudosphere `{⟪x, x⟫ = 1}` with the induced metric, a manifold modelled on
 `EuclideanSpace ℝ (Fin 2)`. It is Lorentzian, connected, of constant curvature `1` and of scalar
-curvature `R = 2`, the dilaton's equation of motion in units of the de Sitter radius ([HA], §5.1);
+curvature `R = 2`, the dilaton's equation of motion in units of the de Sitter radius;
 in this sign convention the unit sphere has positive scalar curvature. Conversely, every Lorentzian
 surface with `R = 2` is locally isometric to `dS₂`, from a neighbourhood of any point onto a
 neighbourhood of any point of `dS₂`.
@@ -47,8 +47,7 @@ its geometry comes from the theorems on quadrics.
 
 ## References
 
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.1.
+* [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983,
   Corollary 8.15 (p. 223).
 
@@ -130,7 +129,7 @@ theorem hasConstantCurvature_dS2 :
     (n := 2)
 
 /-- The scalar curvature of `dS₂` is `R = 2`, the equation of motion of the dilaton
-([HA], §5.1): `n (n - 1) / c` with `n = 2`, `c = 1`. -/
+([CK], (4.59)): `n (n - 1) / c` with `n = 2`, `c = 1`. -/
 theorem scalarCurvature_dS2 (x : dS₂) :
     (CovariantDerivative.leviCivitaConnection (𝓡 2) dS₂).scalarCurvature x = 2 := by
   rw [scalarCurvature_leviCivitaConnection_pseudosphere]
@@ -156,8 +155,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- A Lorentzian surface with `R = 2` near a point is locally isometric to `dS₂` there ([HA],
-§5.1): for the Levi-Civita connection of a `C²` Lorentzian metric on a
+/-- A Lorentzian surface with `R = 2` near a point is locally isometric to `dS₂` there: for the
+Levi-Civita connection of a `C²` Lorentzian metric on a
 surface, `C^n` with `3 ≤ n` on a `C^(n+2)` manifold, of scalar curvature `2` near `p`, `p` has a
 neighbourhood mapped onto a neighbourhood of any prescribed `p' ∈ dS₂` by a `C^n` isometric
 partial diffeomorphism sending `p` to `p'`. The curvature is then constant `1` near `p`
@@ -178,7 +177,7 @@ theorem exists_isometric_partialDiffeomorph_dS2_of_eventually [IsLorentzian I M]
     (.of_forall hasConstantCurvature_dS2) (by rw [hdim, finrank_euclideanSpace_fin])
     (by rw [PseudoRiemannian.index_eq_one, PseudoRiemannian.index_eq_one])
 
-/-- A Lorentzian surface with `R = 2` is locally isometric to `dS₂` ([HA], §5.1):
+/-- A Lorentzian surface with `R = 2` is locally isometric to `dS₂`:
 `exists_isometric_partialDiffeomorph_dS2_of_eventually` at every point `p`, from a
 neighbourhood of `p` onto a neighbourhood of any prescribed `p' ∈ dS₂`. -/
 theorem exists_isometric_partialDiffeomorph_dS2 [IsLorentzian I M]

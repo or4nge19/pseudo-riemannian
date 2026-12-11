@@ -51,7 +51,7 @@ def keyword(word: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w.'!?]){re.escape(word)}(?![\w'!?])")
 
 
-# The tokens no repo source may contain as code: the owner bans (`docs/Standards.md` §1), with
+# The tokens no repo source may contain as code: the owner's bans, with
 # `decide +native`, the other spelling of `native_decide`; and `interpolatedStr`, so that
 # `INTERPOLATED` lists every interpolating syntax a source can use.
 BANNED = {word: keyword(word) for word in ("axiom", "set_option", "native_decide",

@@ -14,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 # The dilaton equation of JT gravity
 
 Varying the JT action with respect to the metric gives the dilaton equation
-`(g ∇² - ∇∇ + Λ g) φ = κ T` ([CK], (4.59)–(4.60); [HA], §5.1), with `κ = 8πG` and `Λ = 1` in
+`(g ∇² - ∇∇ + Λ g) φ = κ T` ([CK], (4.59)–(4.60)), with `κ = 8πG` and `Λ = 1` in
 units of the de Sitter radius. This file defines its operator `(□φ + Λφ) g - Hess φ` for any
 connection on any manifold, from the Laplacian and the Hessian, with no metric assumed of the
 connection. For a metric connection `□φ` is the metric trace of `Hess φ`, so trace reversal
@@ -58,8 +58,6 @@ equation: in dimension two the Einstein tensor vanishes for every metric connect
 ## References
 
 * [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
-* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
-  manuscript, 2026, §5.1.
 
 ## Tags
 
@@ -79,7 +77,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- The _dilaton operator_ `(□φ + Λφ) g - Hess φ` of JT gravity ([HA], §5.1), for any connection:
+/-- The _dilaton operator_ `(□φ + Λφ) g - Hess φ` of JT gravity ([CK], (4.60)), for any connection:
 `□` is the Laplacian of `cov` (the d'Alembertian in Lorentzian signature) and `Hess` its covariant
 Hessian. -/
 noncomputable def dilatonOperator (Λ : ℝ) (φ : M → ℝ) (x : M) :
