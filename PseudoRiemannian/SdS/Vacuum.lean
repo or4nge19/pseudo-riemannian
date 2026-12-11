@@ -13,8 +13,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Kott
 
 The spacetime of II.sec:4d is `-F(r) dt² + dr² / F(r) + r² dΩ²` with `F = SdS.lapse m Λ`: the
 warped product of the static base with the unit sphere, warped by the radial coordinate. This file
-records that it solves `G + Λ g = 0`, wherever `r > 0` and `F(r) ≠ 0`, so that the horizon algebra
-of `SdS.lapse` (`SdS.exists_horizons`) is the horizon algebra of a vacuum of general relativity.
+records that it solves `G + Λ g = 0` for every Levi-Civita connection, wherever `r > 0` and
+`F(r) ≠ 0`: Einstein's vacuum equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
+(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). So the horizon algebra of
+`SdS.lapse` (`SdS.exists_horizons`) is the horizon algebra of a vacuum of general relativity.
 It is the case `k = 1` of the host theorem `IsWarpedProduct.isEinsteinVacuum_of_kottler`.
 The static region `{r > 0, F(r) > 0}` is nonempty exactly when `m ≤ 0` or `9m²Λ < 1`
 (`SdS.exists_lapse_pos_iff`).
@@ -60,7 +62,9 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
 /-- **The Schwarzschild–de Sitter spacetime is a vacuum with cosmological constant `Λ`**
 (II.sec:4d): the warped product of `-F(r) dt² + dr² / F(r)`, `F = SdS.lapse m Λ`, on
 `U ⊆ {r > 0}` with a surface `F` of Ricci curvature `g_F` (the unit sphere), warped by `r`,
-solves `G + Λ g = 0` for its Levi-Civita connection, for every mass `m`. -/
+solves `G + Λ g = 0` for every Levi-Civita connection, for every mass `m`: Einstein's vacuum
+equation of the metric (`PseudoRiemannian.SatisfiesEinstein`). The region `{r > 0, F(r) ≠ 0}`
+is nonempty for every `m` and `Λ` (`KottlerTest.lapseRegion_nonempty`, `tests/Kottler.lean`). -/
 theorem isEinsteinVacuum_of_lapse {m Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))

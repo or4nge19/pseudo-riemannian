@@ -20,7 +20,11 @@ metric-compatible torsion-free connection has the curvature, Ricci, scalar and E
 the library's `leviCivitaConnection`, and **Einstein's equation of the metric**,
 `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`, is the equation `G + Λ g = κ T` of that
 connection. It is stated with the weakest binder that names it, a `C¹` Levi-Civita connection;
-instances supply that binder for a `C²` metric on a `C³` manifold and for smooth data.
+instances supply that binder for a `C²` metric on a `C³` manifold and for smooth data. It is
+generally covariant: solutions pull back along every `C³` local isometry between manifolds of the
+same dimension, and the pulled-back equation is equivalent to the original along a surjective
+one (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin`, `satisfiesEinstein_mpullbackBilin_iff`,
+`PseudoRiemannian/Covariance.lean`).
 
 The Levi-Civita connection of a smooth metric has every finite regularity, so the contracted
 Bianchi identities apply to it with no hypothesis beyond smoothness and nondegeneracy. The flat

@@ -21,7 +21,10 @@ vectors (every Lorentzian manifold of dimension `≥ 2`), Einstein's equation
 * `κ T` is symmetric, differentiable and divergence-free
 
 (`CovariantDerivative.exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`); on a connected
-manifold `Λ` is a constant (`CovariantDerivative.exists_satisfiesEinstein_iff`). The forward
+manifold `Λ` is a constant (`CovariantDerivative.exists_satisfiesEinstein_iff`). The theorems are
+about a connection; a torsion-free metric connection is Levi-Civita, so for it
+`cov.SatisfiesEinstein` is Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`
+(`IsLeviCivitaConnection.satisfiesEinstein_iff`). The forward
 direction is the classical argument behind Jacobson's derivation (T. Jacobson, Phys. Rev. Lett. 75
 (1995) 1260): the field `Φ = G - κ T` is symmetric and vanishes on the null cone, so `Φ = φ g`
 pointwise (**`PseudoInnerProductSpace.exists_eq_smul_innerSL_of_isNull`**) with `φ = tr_g Φ / n`;
@@ -63,10 +66,12 @@ reads `Λ g = κ T`).
     `κ = 1` and `T = c f² dt² = Sym Ric - c f² g`: it is symmetric and smooth, `∇`-conserved (both
     `div_∇ (Sym Ric)` and `div_∇ (c f² g)` are `d(c f²)`), and `T(k, k) = Ric(k, k)` on null `k`;
     but `G` is not symmetric, so `G + Λ g ≠ T`.
-  These witnesses are checked by hand, not compiled: DSO has the curvature in coordinates only for
-  a Levi-Civita connection
-  (`CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`), not for
-  `CovariantDerivative.addOneForm` with a non-constant tensor. For the Levi-Civita connection both
+  These witnesses are checked by hand, not compiled: the library has the curvature in coordinates
+  for a Levi-Civita connection
+  (`CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`) and for the flat
+  connection plus a constant tensor (`curvatureTensor_trivialTangent_addOneForm_const`), and for
+  `CovariantDerivative.addOneForm` with a non-constant tensor only through its covariant
+  derivative (`curvatureTensor_addOneForm`), not in coordinates. For the Levi-Civita connection both
   hypotheses hold (`IsLeviCivitaConnection`).
 * The four conditions on the right are FORCED by the left side, which implies each of them.
   Differentiability is not implied by the other three: the induced connection on

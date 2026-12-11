@@ -18,7 +18,12 @@ warped by the radial coordinate `r`, with
 When the surface is Einstein, `Ric^F = k g_F` (the unit sphere for `k = 1`; flat and hyperbolic
 surfaces for `k = 0, -1`), it solves the vacuum equation `G + Λ g = 0` for every mass `m`,
 wherever `r > 0` and `F(r) ≠ 0`. This is the classical family of static black holes of general
-relativity with a cosmological constant, spherical, planar and hyperbolic horizons included.
+relativity with a cosmological constant, spherical, planar and hyperbolic horizons included. The
+statements hold for every Levi-Civita connection of the metric, so they are Einstein's vacuum
+equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
+(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). The hypotheses force
+`F ≠ 0` on the base (`ne_zero_of_static_opens`), so for parameters with `F ≡ 0` only the empty
+base qualifies: `k = m = Λ = 0`, and for `n = 0` also `k = 2m`, `Λ = 0`.
 
 The same holds in every spacetime dimension `n + 3 ≥ 3`, with an Einstein fibre of dimension
 `n + 1`, `Ric^F = n k g_F`, and the Tangherlini lapse
@@ -194,10 +199,14 @@ every spacetime dimension `n + 3 ≥ 3`: the warped product of the static base
 `-F(r) dt² + dr² / F(r)` on `U ⊆ {r > 0}` with an Einstein manifold `F` of dimension `n + 1`,
 `Ric^F = n k g_F`, warped by `r`, with lapse
 `F(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`, solves `G + Λ g = 0` for every Levi-Civita
-connection. For the unit sphere (`k = 1`) this is the Schwarzschild–Tangherlini black hole with
-cosmological constant; any Einstein horizon is allowed, flat and hyperbolic ones included. For
-`n = 0` the fibre is a line or a circle, its Ricci curvature vanishes for every `k`, and the lapse
-`F(r) = (k - 2m) - Λ r²` is the static BTZ black hole for `Λ < 0`. -/
+connection, which is Einstein's vacuum equation of the metric
+(`PseudoRiemannian.SatisfiesEinstein`). For the unit sphere (`k = 1`) this is the
+Schwarzschild–Tangherlini black hole with cosmological constant; any Einstein horizon is
+allowed, flat and hyperbolic ones included. For `n = 0` the fibre is a line or a circle, its
+Ricci curvature vanishes for every `k`, and the lapse `F(r) = (k - 2m) - Λ r²` is the static BTZ
+black hole for `Λ < 0`. The hypotheses force `F ≠ 0` on `U` (`ne_zero_of_static_opens`): where
+`F ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
+statement is vacuous. -/
 theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
@@ -274,9 +283,14 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
 /-- **The Kottler spacetime is a vacuum with cosmological constant `Λ`**: the warped product of
 the static base `-F(r) dt² + dr² / F(r)` on `U ⊆ {r > 0}` with a surface `F` satisfying
 `Ric^F = k g_F`, warped by `r`, with lapse `F(r) = k - 2m / r - Λ r² / 3`, solves
-`G + Λ g = 0` for every Levi-Civita connection. For `k = 1` and the unit sphere this is
+`G + Λ g = 0` for every Levi-Civita connection, Einstein's vacuum equation of the metric
+(`PseudoRiemannian.SatisfiesEinstein`). For `k = 1` and the unit sphere this is
 Schwarzschild–de Sitter (`Λ > 0`), Schwarzschild (`Λ = 0`) and Schwarzschild–anti-de Sitter
-(`Λ < 0`); `k = 0, -1` give the planar and hyperbolic black holes. -/
+(`Λ < 0`); `k = 0, -1` give the planar and hyperbolic black holes. At `k = m = Λ = 0` the lapse
+vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for `k = 1` the region
+`{r > 0, F(r) ≠ 0}` is nonempty for every `m` and `Λ` (`KottlerTest.lapseRegion_nonempty`,
+`tests/Kottler.lean`), and the static part `F > 0` exactly when `m ≤ 0` or `9 m² Λ < 1`
+(`SdS.exists_lapse_pos_iff`). -/
 theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))

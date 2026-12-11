@@ -17,10 +17,12 @@ The closed Robertson–Walker spacetime `-dt² + a(t)² g_{S³}` on `J × S³`, 
 warped product (`warpedMetric`, `isWarpedProduct_metric`) of the time axis `(J, -dt²)` (`base`)
 and the round unit sphere `S³` of a four-dimensional inner product space (its global instance
 `PseudoRiemannian.sphere.metric`), time-oriented by `∂_t` (`unitTime`).
-Einstein's equation for a perfect fluid comoving with `∂_t` is the pair of classical Friedmann
-equations `3 (a'² + 1) / a² - Λ = κ ρ` and `-2 a'' / a - (a'² + 1) / a² + Λ = κ p` in the ordinary
-derivatives of `a` (`satisfiesEinstein_perfectFluid_iff`), through the general Robertson–Walker
-theorem `IsWarpedProduct.einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three`.
+Einstein's equation of the metric (for its Levi-Civita connection `leviCivitaConnection`, the
+body of `PseudoRiemannian.SatisfiesEinstein`) for a perfect fluid comoving with `∂_t` is the pair
+of classical Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
+`-2 a'' / a - (a'² + 1) / a² + Λ = κ p` in the ordinary derivatives of `a`
+(`satisfiesEinstein_perfectFluid_iff`), through the general Robertson–Walker theorem
+`IsWarpedProduct.einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three`.
 `tests/RobertsonWalker.lean` checks the same statements end to end.
 
 ## Main definitions
@@ -172,9 +174,10 @@ theorem isWarpedProduct_metric :
 /-! ### Friedmann's equations -/
 
 /-- **Friedmann's equations for the closed universe**: on the constructed spacetime, for a `C^n`
-scale factor with `n ≥ 2`, Einstein's equation `G + Λ g = κ T` for a perfect fluid comoving with
-`∂_t` holds iff `3 (a'² + 1) / a² - Λ = κ ρ` and `-2 a'' / a - (a'² + 1) / a² + Λ = κ p`
-everywhere. -/
+scale factor with `n ≥ 2`, Einstein's equation `G + Λ g = κ T` of the metric (stated for the
+library's Levi-Civita connection, as `PseudoRiemannian.SatisfiesEinstein` is) for a perfect fluid
+comoving with `∂_t` holds iff `3 (a'² + 1) / a² - Λ = κ ρ` and
+`-2 a'' / a - (a'² + 1) / a² + Λ = κ p` everywhere. -/
 theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
     (ρ p : J × Metric.sphere (0 : V) 1 → ℝ) :
     letI := (base J).toPseudoInnerProductSpace

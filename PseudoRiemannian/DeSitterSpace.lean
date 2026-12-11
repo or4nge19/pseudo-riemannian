@@ -46,7 +46,8 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 attribute [local instance] PseudoInnerProductSpace.prodDiff
 
 /-- **Four-dimensional de Sitter space of radius `ℓ` solves the vacuum Einstein equation with
-`Λ = 3 / ℓ²`**: the pseudosphere of `ℓ²` in five-dimensional Minkowski space. -/
+`Λ = 3 / ℓ²`**, for every Levi-Civita connection of the pseudosphere of `ℓ²` in five-dimensional
+Minkowski space; for the metric, `satisfiesEinstein_deSitter_four`. -/
 theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}

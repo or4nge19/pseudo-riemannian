@@ -62,7 +62,19 @@ connection gives the same equation (`IsLeviCivitaConnection.satisfiesEinstein_if
 connections it is not Einstein's equation of the metric: a flat connection satisfies the vacuum
 equation whatever the metric. Neither half of the Levi-Civita condition can be dropped:
 `tests/EinsteinCountermodels.lean` gives a flat torsion-free connection and a flat metric
-connection with torsion, both vacuum, for a conformally flat metric that is not.
+connection with torsion, both vacuum, for a conformally flat metric that is not. Einstein's
+equation of a metric is generally covariant: solutions pull back along local isometries, and
+the equation is invariant under surjective ones
+(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`); `tests/Covariance.lean` reads
+Minkowski space in a nonlinear chart. The static region of the Kottler metric is nonempty exactly
+when *m* ≤ 0 or 9*m*²Λ < 1 (`SdS.exists_lapse_pos_iff`), and for *m* ≠ 0 the Schwarzschild metric
+is Ricci-flat and flat at no point (`tests/Kottler.lean`).
+
+Signature, dimension and time orientation are readouts, not structure. The general theorems hold
+in every signature and dimension; Lorentzian and four-dimensional statements are corollaries. A
+time orientation (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) exists
+only for Lorentzian metrics, and its causal relations depend only on its timecones. There is
+deliberately no bundled `Spacetime` structure: it would be a wrapper with no consumer.
 
 ## Acknowledgments
 

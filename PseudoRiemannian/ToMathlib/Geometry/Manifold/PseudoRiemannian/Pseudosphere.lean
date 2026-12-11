@@ -32,7 +32,9 @@ vacuum equation with `Λ = (n - 1)(n - 2) / (2a²)`.
 The sign of `Λ` is that of `c` because Ricci curvature is `Ric(u, v) = tr (w ↦ R(w, u) v)` with
 `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, so that the unit sphere has `Ric = (n - 1) g`, and
 `IsEinsteinVacuum Λ` is `Ric - (scal / 2) g + Λ g = 0`, in the `(-, +, …, +)` convention of
-`IsLorentzian`.
+`IsLorentzian`. Every vacuum statement below is about the Levi-Civita connections of the induced
+metric, so it is Einstein's vacuum equation of the metric, `PseudoRiemannian.SatisfiesEinstein`
+(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`).
 
 ## Main definitions
 
@@ -147,7 +149,7 @@ theorem isEinstein (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n �
     cov.IsEinstein (c⁻¹ * ((finrank ℝ E : ℝ) - 1)) :=
   (h.hasConstantCurvature hι hcov).isEinstein
 
-/-- **Quadrics solve the vacuum equation**: in dimension `n` the Levi-Civita connection of the
+/-- **Quadrics solve the vacuum equation**: in dimension `n` every Levi-Civita connection of the
 induced metric solves `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`, of the sign of `c`. -/
 theorem isEinsteinVacuum (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) :
@@ -282,7 +284,8 @@ theorem isEinstein_leviCivitaConnection_pseudosphere :
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.isEinstein
     isIsometricImmersion_coe_pseudosphere (isLeviCivitaConnection_leviCivitaConnection _)
 
-/-- **Pseudospheres solve the vacuum equation** with `Λ = (n - 1)(n - 2) / (2c)`. -/
+/-- **Pseudospheres solve the vacuum equation** with `Λ = (n - 1)(n - 2) / (2c)`, for the
+library's Levi-Civita connection. -/
 theorem isEinsteinVacuum_leviCivitaConnection_pseudosphere :
     (leviCivitaConnection (𝓡 n) (pseudosphere V c)).IsEinsteinVacuum
       (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) :=
@@ -290,8 +293,9 @@ theorem isEinsteinVacuum_leviCivitaConnection_pseudosphere :
 
 /-- **A sheet of a pseudosphere is Einstein**: the open half `{x | ⟪x, e⟫ < 0}` of the
 pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so it solves the vacuum equation
-with `Λ = (n - 1)(n - 2) / (2c)`, for every `c ≠ 0`, every `e` and every signature. In Minkowski
-space with `c < 0` the sheet is hyperbolic space (`index_hyperbolic`). -/
+with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection, every `c ≠ 0`, every `e`
+and every signature. In Minkowski space with `c < 0` the sheet is hyperbolic space
+(`index_hyperbolic`). -/
 theorem isEinsteinVacuum_pseudosphere_sheet (e : V) :
     letI := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
       (pseudosphere.sheet e) |>.of_le (m := ∞) le_top |>.metric |>.toPseudoInnerProductSpace
@@ -373,8 +377,8 @@ open CovariantDerivative
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
   [Fact (finrank ℝ V = n + 1)]
 
-/-- **The round `n`-sphere of radius `a` is Einstein**: it solves the vacuum equation with
-`Λ = (n - 1)(n - 2) / (2a²)`. -/
+/-- **The round `n`-sphere of radius `a` is Einstein**: every Levi-Civita connection of its
+metric solves the vacuum equation with `Λ = (n - 1)(n - 2) / (2a²)`. -/
 theorem isEinsteinVacuum_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric
       |>.toPseudoInnerProductSpace
@@ -394,7 +398,8 @@ theorem isEinstein_leviCivitaConnection_sphere :
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_sphere.isEinstein
     isIsometricImmersion_coe_sphere (isLeviCivitaConnection_leviCivitaConnection _)
 
-/-- **The round unit `n`-sphere solves the vacuum equation** with `Λ = (n - 1)(n - 2) / 2`. -/
+/-- **The round unit `n`-sphere solves the vacuum equation** with `Λ = (n - 1)(n - 2) / 2`, for
+the library's Levi-Civita connection. -/
 theorem isEinsteinVacuum_leviCivitaConnection_sphere :
     (leviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)).IsEinsteinVacuum
       (((n : ℝ) - 1) * ((n : ℝ) - 2) / 2) := by

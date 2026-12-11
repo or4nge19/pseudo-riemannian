@@ -28,7 +28,12 @@ vacuum equation exactly when it is `⟪Z, ι⟫` for a unique `Z` (Cui–Kolchme
 the vacuum dilatons `φ = η (Y, X)` of II.sec:JT.
 
 Solutions are classical: `IsSolutionOn` asks for `C²` regularity at each point, so that the Hessian
-is not a junk value.
+is not a junk value. The dilaton equation is the JT field equation of the metric when the connection
+is Levi-Civita; every theorem below about solutions on quadrics or under isometries takes
+`hcov : cov.IsLeviCivitaConnection`, as does every theorem of `JT/Components.lean` and
+`JT/Dilaton.lean` that names a connection. JT gravity is not Einstein's equation: in dimension two
+`G = 0` for every metric connection (`IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`),
+so `PseudoRiemannian.SatisfiesEinstein` reduces to `Λ g = κ T` and carries no JT content.
 
 ## Main definitions
 
