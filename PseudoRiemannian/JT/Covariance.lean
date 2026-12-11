@@ -347,8 +347,15 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
       refine ⟨p, hp, ?_⟩
       rw [← hcausal, Diffeomorph.apply_symm_apply, Diffeomorph.apply_symm_apply] at hpt
       exact hpt
+  have hα : 0 < f Ya 0 + f Ya 2 := by
+    rw [h0, h2]
+    linarith
+  have hβ : 0 < f Ya 0 - f Ya 2 := by
+    rw [h0, h2]
+    nlinarith [mul_pos hgq (pow_pos (neg_pos.mpr hv) 2)]
   rw [← hηY]
-  exact tanh_sub_eq_of_shock hY0 hY1 hY2 hY hv hΦ hshock hH' hS'
+  exact tanh_sub_eq_of_shock hY0 hY1 hY2 hY (hv.trans (zeroCurveRoot_pos_lt hα hβ hY1 hY).1) hΦ
+    hshock hH' hS'
 
 end Frame
 

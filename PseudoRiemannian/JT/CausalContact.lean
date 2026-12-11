@@ -163,43 +163,52 @@ section South
 
 variable {Y : Fin 3 → ℝ} {ve : ℝ}
 
-/-- The data of the south boundary: with `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)`
-positive, the roots satisfy `0 < v₋ < v₊`, the exit point `X(u(v_e), v_e)` of a last ray `v_e < 0`
-is on the zero set with `u(v_e) v₋ < 1 < u(v_e) v₊`. -/
-theorem southBoundary_data (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
-    (hY : 0 < η Y) (hve : ve < 0) :
-    0 < zeroCurveRoot Y (-1) ∧ zeroCurveRoot Y (-1) < zeroCurveRoot Y 1 ∧
-      Y 1 * ve - (Y 0 - Y 2) ≠ 0 ∧ zeroCurveU Y ve * ve < 1 ∧
-      zeroCurveU Y ve * zeroCurveRoot Y (-1) < 1 ∧ 1 < zeroCurveU Y ve * zeroCurveRoot Y 1 := by
+/-- **The roots of `P`**: for `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)` positive,
+`0 < v₋ < v₊`. -/
+theorem zeroCurveRoot_pos_lt (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
+    (hY : 0 < η Y) : 0 < zeroCurveRoot Y (-1) ∧ zeroCurveRoot Y (-1) < zeroCurveRoot Y 1 := by
   have hs : √(η Y) ^ 2 = η Y := Real.sq_sqrt hY.le
   have hspos : 0 < √(η Y) := Real.sqrt_pos.mpr hY
   have hC : η Y = Y 1 ^ 2 - (Y 0 + Y 2) * (Y 0 - Y 2) := by rw [η_apply]; ring
   have hsA : √(η Y) < Y 1 := by nlinarith
-  have hD : Y 1 * ve - (Y 0 - Y 2) < 0 := by nlinarith
-  have hu : zeroCurveU Y ve = (Y 1 - (Y 0 + Y 2) * ve) / ((Y 0 - Y 2) - Y 1 * ve) := by
-    rw [zeroCurveU, ← neg_div_neg_eq]
-    ring_nf
-  have hden : 0 < (Y 0 - Y 2) - Y 1 * ve := by linarith
-  have hnum : 0 < Y 1 - (Y 0 + Y 2) * ve := by nlinarith
-  have hu0 : 0 < zeroCurveU Y ve := by rw [hu]; positivity
-  have hm : 0 < √(η Y) * (Y 1 - √(η Y) - (Y 0 + Y 2) * ve) := mul_pos hspos (by nlinarith)
-  have hp : 0 < √(η Y) * (√(η Y) + Y 1 - (Y 0 + Y 2) * ve) := mul_pos hspos (by nlinarith)
-  have keym : (Y 0 - Y 2 - Y 1 * ve) * (Y 0 + Y 2) - (Y 1 - (Y 0 + Y 2) * ve) *
-      (Y 1 + -1 * √(η Y)) = √(η Y) * (Y 1 - √(η Y) - (Y 0 + Y 2) * ve) := by
-    linear_combination hs + hC
-  have keyp : (Y 1 - (Y 0 + Y 2) * ve) * (Y 1 + 1 * √(η Y)) -
-      (Y 0 - Y 2 - Y 1 * ve) * (Y 0 + Y 2) = √(η Y) * (√(η Y) + Y 1 - (Y 0 + Y 2) * ve) := by
-    linear_combination -hs - hC
-  refine ⟨?_, ?_, hD.ne, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · rw [zeroCurveRoot]
     exact div_pos (by linarith) hα
   · rw [zeroCurveRoot, zeroCurveRoot]
     exact div_lt_div_of_pos_right (by linarith) hα
-  · nlinarith [mul_neg_of_pos_of_neg hu0 hve]
+
+/-- The data of the south boundary: with `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)`
+positive, the roots satisfy `0 < v₋ < v₊`, and the exit point `X(u(v_e), v_e)` of a last ray
+`v_e < v₋` is on the zero set with `u(v_e) v₋ < 1 < u(v_e) v₊`. The source asks `v_e < 0`, a special
+case since `v₋ > 0`. -/
+theorem southBoundary_data (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) :
+    0 < zeroCurveRoot Y (-1) ∧ zeroCurveRoot Y (-1) < zeroCurveRoot Y 1 ∧
+      Y 1 * ve - (Y 0 - Y 2) ≠ 0 ∧ zeroCurveU Y ve * ve < 1 ∧
+      zeroCurveU Y ve * zeroCurveRoot Y (-1) < 1 ∧ 1 < zeroCurveU Y ve * zeroCurveRoot Y 1 := by
+  obtain ⟨hm0, hmp⟩ := zeroCurveRoot_pos_lt hα hβ hA hY
+  have hs : √(η Y) ^ 2 = η Y := Real.sq_sqrt hY.le
+  have hspos : 0 < √(η Y) := Real.sqrt_pos.mpr hY
+  have hC : η Y = Y 1 ^ 2 - (Y 0 + Y 2) * (Y 0 - Y 2) := by rw [η_apply]; ring
+  have hsA : √(η Y) < Y 1 := by nlinarith
+  have hve' : (Y 0 + Y 2) * ve < Y 1 - √(η Y) := by
+    rw [zeroCurveRoot, lt_div_iff₀ hα] at hve
+    linarith
+  have h1 : 0 < Y 1 - √(η Y) - (Y 0 + Y 2) * ve := by linarith
+  have h2 : 0 < Y 1 + √(η Y) - (Y 0 + Y 2) * ve := by linarith
+  have hD : Y 1 * ve - (Y 0 - Y 2) < 0 := by
+    nlinarith [mul_lt_mul_of_pos_left hve' hA, mul_pos hspos (sub_pos.2 hsA)]
+  have hu : zeroCurveU Y ve = (Y 1 - (Y 0 + Y 2) * ve) / ((Y 0 - Y 2) - Y 1 * ve) := by
+    rw [zeroCurveU, ← neg_div_neg_eq]
+    ring_nf
+  have hden : 0 < (Y 0 - Y 2) - Y 1 * ve := by linarith
+  refine ⟨hm0, hmp, hD.ne, ?_, ?_, ?_⟩
+  · rw [hu, div_mul_eq_mul_div, div_lt_one hden]
+    nlinarith [mul_pos h1 h2]
   · rw [hu, zeroCurveRoot, div_mul_div_comm, div_lt_one (by positivity)]
-    linarith
+    nlinarith [mul_pos hspos h1]
   · rw [hu, zeroCurveRoot, div_mul_div_comm, one_lt_div (by positivity)]
-    linarith
+    nlinarith [mul_pos hspos h2]
 
 /-- The south branch `nullBranch v₊ v₋`: its null ends are orthogonal to `Y`. -/
 theorem nullBranch_root_spec (hα : 0 < Y 0 + Y 2) (hY : 0 < η Y) :
@@ -215,7 +224,7 @@ theorem nullBranch_root_spec (hα : 0 < Y 0 + Y 2) (hY : 0 < η Y) :
 /-- The exit point `X(u(v_e), v_e)` lies on the antipode of the south branch `nullBranch v₊ v₋`:
 it pairs negatively with the future null end `n(v₊)`, since `u(v_e) v₊ > 1`. -/
 theorem exitPoint_spec (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
-    (hY : 0 < η Y) (hve : ve < 0) :
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) :
     ∃ a b : Fin 3 → ℝ, ∃ s₀ : ℝ, η a = 1 ∧ η b = -1 ∧ associated η a b = 0 ∧ 0 < b 0 ∧
       a - b = (-4 / (zeroCurveRoot Y 1 - zeroCurveRoot Y (-1)) ^ 2) •
         nullCharge (zeroCurveRoot Y (-1)) ∧
@@ -253,7 +262,7 @@ the identification in II.prop:causalcontact): the antipode of the observer's bra
 locates it by continuity in the pulse strength; here the exit point fixes the branch of `G`
 (`exitPoint_spec`). -/
 theorem mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
-    (hY : 0 < η Y) (hve : ve < 0) {q : dS₂} :
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {q : dS₂} :
     q ∈ southBoundary Y ve ↔
       ∃ s, (q : Fin 3 → ℝ) = nullBranch (zeroCurveRoot Y 1) (zeroCurveRoot Y (-1)) s := by
   obtain ⟨a, b, s₀, ha, hb, hab, -, -, he, hYa, hYb, hs₀⟩ := exitPoint_spec hα hβ hA hY hve
@@ -273,7 +282,7 @@ theorem mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 
 
 /-- **The observer's branch** `G` is the antipode `-nullBranch v₊ v₋` of the south boundary. -/
 theorem mem_observerBranch_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
-    (hY : 0 < η Y) (hve : ve < 0) {q : dS₂} :
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {q : dS₂} :
     q ∈ observerBranch Y ve ↔
       ∃ s, (q : Fin 3 → ℝ) = -nullBranch (zeroCurveRoot Y 1) (zeroCurveRoot Y (-1)) s := by
   obtain ⟨a, b, s₀, ha, hb, hab, -, -, he, hYa, hYb, hs₀⟩ := exitPoint_spec hα hβ hA hY hve
@@ -310,7 +319,7 @@ theorem neg_mem_observerBranch_iff {q : dS₂} :
 /-- **Quantifiers over the south boundary are quantifiers over the parameter** of
 `nullBranch v₊ v₋`. -/
 theorem exists_mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
-    (hY : 0 < η Y) (hve : ve < 0) {P : dS₂ → Prop} :
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {P : dS₂ → Prop} :
     (∃ q ∈ southBoundary Y ve, P q) ↔
       ∃ r, P ⟨_, nullBranch_mem (nullBranch_root_spec hα hY).1 r⟩ := by
   constructor
@@ -325,7 +334,8 @@ theorem exists_mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
 `v < v₊` (for the north boundary before or inside the pulse, `v < 0`) can signal to the south
 boundary iff `u < u_* = 1/v₊`. -/
 theorem exists_southBoundary_causalRel_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
-    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < 0) {u v : ℝ} (huv : u * v < 1)
+    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
+    (huv : u * v < 1)
     (hv : v < zeroCurveRoot Y 1) :
     (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel ⟨dS2Null u v, dS2Null_mem huv.ne⟩ q) ↔
       u * zeroCurveRoot Y 1 < 1 := by
@@ -337,7 +347,8 @@ the causal past of the observer's branch `G` (the observer's worldline, a future
 reaching `G` at its exit point from the pulse, lies there), and none runs from a point of `G` to
 the south boundary. A causal chain `q ≤ N ≤ p` would join the antipodal branches. -/
 theorem not_causalRel_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
-    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < 0) {p q N : dS₂} (hp : p ∈ observerBranch Y ve)
+    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {p q N : dS₂}
+    (hp : p ∈ observerBranch Y ve)
     (hq : q ∈ southBoundary Y ve) (hN : ambientTime.CausalRel N p) :
     ¬ ambientTime.CausalRel q N ∧ ¬ ambientTime.CausalRel p q := by
   obtain ⟨a, b, -, ha, hb, hab, -, -, he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
@@ -357,7 +368,8 @@ theorem not_causalRel_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
 `v < v₋` is reached from the south boundary iff `u > 1/v₋`; `J⁺` of a branch is
 `{η (X, a - b) > 0}`, and `a - b ∝ -n(v₋)`. -/
 theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
-    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < 0) {u v : ℝ} (huv : u * v < 1)
+    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
+    (huv : u * v < 1)
     (hv : v < zeroCurveRoot Y (-1)) :
     (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
       1 < u * zeroCurveRoot Y (-1) := by
@@ -389,20 +401,23 @@ theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0
 
 /-- **II.prop:causalcontact (i), in the paper's coordinates**: the north boundary before and
 inside the pulse has `v < 0` and `0 < u ≤ u_L`, with `u_L = u(v_e)` its value on the last ray; since
-`u_L < 1/v₋`, no causal curve reaches it from the south boundary. -/
+`u_L < 1/v₋`, no causal curve reaches it from the south boundary. The proof needs only `v < v₋`;
+the source asks `v < 0`. -/
 theorem not_causalRel_southBoundary_of_le (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
-    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < 0) {u v : ℝ} (huv : u * v < 1) (hv : v < 0)
-    (hu : u ≤ zeroCurveU Y ve) {q : dS₂} (hq : q ∈ southBoundary Y ve) :
+    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
+    (huv : u * v < 1)
+    (hv : v < zeroCurveRoot Y (-1)) (hu : u ≤ zeroCurveU Y ve) {q : dS₂}
+    (hq : q ∈ southBoundary Y ve) :
     ¬ ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩ := by
   obtain ⟨hm0, -, -, -, hum, -⟩ := southBoundary_data hα hβ hA hY hve
   intro h
-  have := (exists_southBoundary_causalRel_iff' hα hβ hA hY hve huv (by linarith)).mp ⟨q, hq, h⟩
+  have := (exists_southBoundary_causalRel_iff' hα hβ hA hY hve huv hv).mp ⟨q, hq, h⟩
   nlinarith [mul_le_mul_of_nonneg_right hu hm0.le]
 
 /-- On `G₀(t) = X(eᵗ, -e⁻ᵗ)`, the criterion of `exists_southBoundary_causalRel_iff` reads
 `t < -ln v₊`. -/
 theorem exists_southBoundary_causalRel_exp_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
-    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < 0) (t : ℝ) :
+    (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) (t : ℝ) :
     (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < -Real.log (zeroCurveRoot Y 1) := by
@@ -421,7 +436,7 @@ the south boundary, then `tanh (t_H - t_*) = √C / Y¹`. Here `tanh t_H = Y²/Y
 signalling criterion `t_* = -ln v₊`, so `tanh t_* = (Y⁰Y² - Y¹√C)/((Y¹)² + (Y²)²)`
 (II.eq:tstar); the subtraction is **`tanh_sub_eq_sqrt_div`**. -/
 theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
-    (hY2 : Y 2 ^ 2 < Y 0 ^ 2) (hY : 0 < η Y) (hve : ve < 0) {tH tS : ℝ}
+    (hY2 : Y 2 ^ 2 < Y 0 ^ 2) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {tH tS : ℝ}
     (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
@@ -459,7 +474,8 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
 `𝒮_a/𝒮_b` of the dynamical entropies after and before the shock: `Δ = 2 artanh r`. The null charge
 gives `2 Φ Y¹ = Φ² + C` (**`two_mul_div_one_add_sq`**). -/
 theorem tanh_sub_eq_of_shock (hY0 : 0 < Y 0) (hY1 : 0 < Y 1) (hY2 : Y 2 ^ 2 < Y 0 ^ 2)
-    (hY : 0 < η Y) (hve : ve < 0) {Φ : ℝ} (hΦ : 0 < Φ) (hshock : η (Y - Φ • Pi.single 1 1) = 0)
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {Φ : ℝ} (hΦ : 0 < Φ)
+    (hshock : η (Y - Φ • Pi.single 1 1) = 0)
     {tH tS : ℝ} (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
