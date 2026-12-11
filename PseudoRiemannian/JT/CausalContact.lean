@@ -9,10 +9,12 @@ public import PseudoRiemannian.JT.CausalOrder
 public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric.TanhAdd
 
 /-!
-# Causal contact across a JT pulse (II.prop:causalcontact)
+# Causal contact across a JT pulse
 
-The causal order of `dS₂` (`JT/CausalOrder`), for the time orientation `ambientTime`, applied to the
-zero set of the post-pulse vacuum dilaton `η (Y, ·)`.
+This file applies the causal order of `dS₂` (`PseudoRiemannian/JT/CausalOrder.lean`), for the time
+orientation `ambientTime`, to the zero set of the post-pulse vacuum dilaton `η (Y, ·)`. It proves
+the one-way causal contact of [HA], Proposition 6.5, and the lead time of a shock, [HA],
+Corollary 6.9.
 
 In null coordinates, with `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹`, the zero set of `η (Y, X(u, v))`
 off `A v = β` is the curve `u(v) = (α v - A)/(A v - β)` (`zeroCurveU`,
@@ -22,18 +24,16 @@ at the exit point `X(u(v_e), v_e)` of its last ray `v_e < 0`, on the zero set wi
 `u(v_e) v₋ < 1 < u(v_e) v₊`, `v± = (A ± √C)/α` (`zeroCurveRoot`). The observer's branch `G` is the
 branch of the zero set through it and the south boundary its antipode (`observerBranch`,
 `southBoundary`, by the sign of the pairing with the exit point). Since the exit point pairs
-negatively with `n(v₊)`, the south boundary is `nullBranch v₊ v₋` (`mem_southBoundary_iff`): this
-replaces the paper's continuity argument.
+negatively with `n(v₊)`, the south boundary is `nullBranch v₊ v₋` (`mem_southBoundary_iff`).
 
-Then (ii) holds for the south boundary itself (`exists_southBoundary_causalRel_iff`); (i) holds
-for every point of the causal past of `G` (where the paper's observer worldline lies), because a
-causal chain from the south boundary to it would join the antipodal branches
-(`not_causalRel_southBoundary`); exactly, `J⁺` of the south boundary is `{u > 1/v₋}`
-(`exists_southBoundary_causalRel_iff'`), which misses the north boundary before and inside the
-pulse (`v < 0`, `u ≤ u(v_e)`). With `tanh t_H = Y²/Y⁰` on `G₀` and `t_* = -ln v₊`, (iii) is
-`tanh (t_H - t_*) = √C/Y¹` (II.eq:leadtime), and for a single shock `tanh Δ = 2r/(1 + r²)`
-(II.eq:shocklead). All statements concern the ambient vacua of the paper (referee point II.6); JT
-gravity is not Einstein's equation (`JT/FieldEquation`).
+Clause (ii) of the proposition holds for the south boundary itself
+(`exists_southBoundary_causalRel_iff`). Clause (i) holds for every point of the causal past of `G`,
+where the observer's worldline lies, because a causal chain from the south boundary to it would
+join the antipodal branches (`not_causalRel_southBoundary`); exactly, `J⁺` of the south boundary
+is `{u > 1/v₋}` (`exists_southBoundary_causalRel_iff'`), which misses the north boundary before and
+inside the pulse (`v < 0`, `u ≤ u(v_e)`). With `tanh t_H = Y²/Y⁰` on `G₀` and `t_* = -ln v₊`,
+clause (iii) is `tanh (t_H - t_*) = √C/Y¹` ([HA], (6.8)), and for a single shock
+`tanh Δ = 2r/(1 + r²)` ([HA], (6.14)). All statements concern the ambient vacua.
 
 ## Main definitions
 
@@ -44,13 +44,28 @@ gravity is not Einstein's equation (`JT/FieldEquation`).
 
 ## Main statements
 
-* `mem_southBoundary_iff`, `mem_observerBranch_iff`, `neg_mem_observerBranch_iff`: **the south
-  boundary is the branch ending at `v₊`**, the antipode of the observer's branch.
-* `exists_southBoundary_causalRel_iff`: **(ii)** for the south boundary.
+* `mem_southBoundary_iff`, `mem_observerBranch_iff`, `neg_mem_observerBranch_iff`: the south
+  boundary is the branch ending at `v₊`, the antipode of the observer's branch.
+* `exists_southBoundary_causalRel_iff`: clause (ii), for the south boundary.
 * `not_causalRel_southBoundary`, `exists_southBoundary_causalRel_iff'`,
-  `not_causalRel_southBoundary_of_le`: **(i)**, both clauses.
-* `tanh_sub_eq_sqrt_div_of_signalling`, `tanh_sub_eq_of_shock`: **(iii)**, II.eq:leadtime, and
-  II.cor:leadtime (II.eq:shocklead).
+  `not_causalRel_southBoundary_of_le`: clause (i), both halves.
+* `tanh_sub_eq_sqrt_div_of_signalling`: clause (iii), the lead time [HA] (6.8).
+* `tanh_sub_eq_of_shock`: **lead time of a shock**, [HA] (6.14).
+
+## Implementation notes
+
+[HA] locates the south boundary by continuity in the pulse strength; here the observer's exit point
+from the pulse fixes it. Clause (i) needs only `v ≤ v₋`, which is sharp
+(`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`), where [HA] asks `v < 0`.
+
+## References
+
+* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript, 2026, §6.3.
+
+## Tags
+
+de Sitter space, JT gravity, causal structure, shock wave
 -/
 
 open QuadraticMap PseudoRiemannian PseudoInnerProductSpace Set
@@ -63,21 +78,21 @@ namespace PseudoRiemannian.JT
 @[expose] public section
 
 /-- The zero curve `u(v) = (α v - A)/(A v - β)` of `η (Y, X(u, v))` in null coordinates, with
-`α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` (II.thm:causal). -/
+`α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` ([HA], Theorem 5.2). -/
 noncomputable def zeroCurveU (Y : Fin 3 → ℝ) (v : ℝ) : ℝ :=
   ((Y 0 + Y 2) * v - Y 1) / (Y 1 * v - (Y 0 - Y 2))
 
 /-- The roots `v± = (A ± √C)/α` of `P(v) = -α v² + 2 A v - β` (`ε = ±1`): the null coordinates at
-which the zero set of `η (Y, ·)` meets `I^±` (II.eq:clockmap). -/
+which the zero set of `η (Y, ·)` meets `I^±` ([HA], (5.9)). -/
 noncomputable def zeroCurveRoot (Y : Fin 3 → ℝ) (ε : ℝ) : ℝ := (Y 1 + ε * √(η Y)) / (Y 0 + Y 2)
 
-/-- **The observer's branch** `G` (HorizonAlgebras §6.3): the branch of the zero set of `η (Y, ·)`
+/-- The _observer's branch_ `G` ([HA], §6.3): the branch of the zero set of `η (Y, ·)`
 through the observer's exit point `X(u(v_e), v_e)` from the pulse, `v_e` its last ray: the zero-set
 points pairing positively with the exit point. -/
 def observerBranch (Y : Fin 3 → ℝ) (ve : ℝ) : Set dS₂ :=
   {q | associated η Y q = 0 ∧ 0 < associated η (q : Fin 3 → ℝ) (dS2Null (zeroCurveU Y ve) ve)}
 
-/-- **The south boundary** (HorizonAlgebras §6.3): the branch of the zero set of `η (Y, ·)`
+/-- The _south boundary_ ([HA], §6.3): the branch of the zero set of `η (Y, ·)`
 antipodal to the observer's branch `G`: the zero-set points pairing negatively with the exit
 point. -/
 def southBoundary (Y : Fin 3 → ℝ) (ve : ℝ) : Set dS₂ :=
@@ -98,7 +113,7 @@ theorem associated_η_dS2Null_eq (Y : Fin 3 → ℝ) {u v : ℝ} (huv : u * v �
   field_simp
   ring
 
-/-- **The zero curve** (II.thm:causal): off `A v = β`, `η (Y, X(u, v)) = 0` exactly when
+/-- The zero curve ([HA], Theorem 5.2): off `A v = β`, `η (Y, X(u, v)) = 0` exactly when
 `u = (α v - A)/(A v - β)`. -/
 theorem associated_η_dS2Null_eq_zero_iff (Y : Fin 3 → ℝ) {u v : ℝ} (huv : u * v ≠ 1)
     (hD : Y 1 * v - (Y 0 - Y 2) ≠ 0) :
@@ -106,10 +121,10 @@ theorem associated_η_dS2Null_eq_zero_iff (Y : Fin 3 → ℝ) {u v : ℝ} (huv :
   rw [associated_η_dS2Null_eq Y huv, div_eq_zero_iff, or_iff_left (sub_ne_zero.2 (Ne.symm huv)),
     sub_eq_zero, zeroCurveU, eq_div_iff hD]
 
-/-- **Lead time from the crossing point** (II.eq:leadtime). With `C = Y₁² + Y₂² − Y₀² ≥ 0` and
+/-- Lead time from the crossing point ([HA], (6.8)). With `C = Y₁² + Y₂² − Y₀² ≥ 0` and
 `s = √C`, the hyperbolic subtraction of `tanh t_* = (Y₀Y₂ − Y₁ s)/(Y₁² + Y₂²)` from
 `tanh t_H = Y₂/Y₀` is `s / Y₁`. The crossing point exists iff `Y₂² < Y₀²`, which forces `Y₀ ≠ 0`
-and `Y₀ Y₁ + Y₂ s ≠ 0`; the source's `Y₀, Y₁, C > 0` are not needed. At `Y₁ = 0` both sides are
+and `Y₀ Y₁ + Y₂ s ≠ 0`; [HA]'s signs `Y₀, Y₁, C > 0` are not needed. At `Y₁ = 0` both sides are
 `0` only through `x / 0 = 0`; the statement has content for `Y₁ ≠ 0`. -/
 theorem tanh_sub_eq_sqrt_div {Y₀ Y₁ Y₂ : ℝ} (h₂ : Y₂ ^ 2 < Y₀ ^ 2)
     (hC : 0 ≤ Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2) :
@@ -141,10 +156,10 @@ theorem tanh_sub_eq_sqrt_div {Y₀ Y₁ Y₂ : ℝ} (h₂ : Y₂ ^ 2 < Y₀ ^ 2)
   · simp [h]
   · rw [div_div_div_cancel_right₀ (mul_ne_zero hY0 hD.ne'), mul_div_mul_right _ _ hK]
 
-/-- `tanh (2 artanh r) = 2r/(1 + r²)` in the rational form of II.eq:shocklead: for a null charge
+/-- `tanh (2 artanh r) = 2r/(1 + r²)` in the rational form of [HA] (6.14): for a null charge
 `2 η(Y_b, Y_a) = |Y_b|² + |Y_a|²`, so `|Y_b| |Y_a| / η(Y_b, Y_a) = 2r/(1 + r²)` with
 `r = |Y_a|/|Y_b|`. At `b = 0` the left side vanishes and the right side is `0` through
-`a / 0 = 0`, so the source's hypothesis `0 < b` is dropped; it has content for `b ≠ 0`. -/
+`a / 0 = 0`, so [HA]'s hypothesis `0 < b` is dropped; it has content for `b ≠ 0`. -/
 theorem two_mul_div_one_add_sq (a b : ℝ) :
     a * b / ((a ^ 2 + b ^ 2) / 2) = 2 * (a / b) / (1 + (a / b) ^ 2) := by
   rcases eq_or_ne b 0 with rfl | hb
@@ -152,8 +167,8 @@ theorem two_mul_div_one_add_sq (a b : ℝ) :
   · field_simp
     ring
 
-/-- The paper's continuity step "hence `A > 0`" (HorizonAlgebras §6.3), by Cauchy–Schwarz: for the
-post-pulse charge, `C = (Φ + g M₁)² - g² M₀ M₂ > 0`, `Φ > 0` and `M₁² ≤ M₀ M₂` force
+/-- `A > 0` for the post-pulse charge, by Cauchy–Schwarz ([HA], §6.3, argues by continuity in
+the pulse strength): `C = (Φ + g M₁)² - g² M₀ M₂ > 0`, `Φ > 0` and `M₁² ≤ M₀ M₂` force
 `A = Φ + g M₁ > 0`. -/
 theorem add_mul_pos_of_sq_sub_pos {Φ g M₀ M₁ M₂ : ℝ} (hΦ : 0 < Φ)
     (hw : M₁ ^ 2 ≤ M₀ * M₂) (hC : 0 < (Φ + g * M₁) ^ 2 - g ^ 2 * M₀ * M₂) : 0 < Φ + g * M₁ := by
@@ -169,7 +184,7 @@ section South
 
 variable {Y : Fin 3 → ℝ} {ve : ℝ}
 
-/-- **The roots of `P`**: for `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)` positive,
+/-- The roots of `P`: for `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)` positive,
 `0 < v₋ < v₊`. -/
 theorem zeroCurveRoot_pos_lt (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
     (hY : 0 < η Y) : 0 < zeroCurveRoot Y (-1) ∧ zeroCurveRoot Y (-1) < zeroCurveRoot Y 1 := by
@@ -185,8 +200,8 @@ theorem zeroCurveRoot_pos_lt (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0
 
 /-- The data of the south boundary: with `α = Y⁰ + Y²`, `β = Y⁰ - Y²`, `A = Y¹` and `C = η (Y)`
 positive, the roots satisfy `0 < v₋ < v₊`, and the exit point `X(u(v_e), v_e)` of a last ray
-`v_e < v₋` is on the zero set with `u(v_e) v₋ < 1 < u(v_e) v₊`. The source asks `v_e < 0`, a special
-case since `v₋ > 0`. -/
+`v_e < v₋` is on the zero set with `u(v_e) v₋ < 1 < u(v_e) v₊`. [HA] asks `v_e < 0`, a special case
+since `v₋ > 0`. -/
 theorem southBoundary_data (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) :
     0 < zeroCurveRoot Y (-1) ∧ zeroCurveRoot Y (-1) < zeroCurveRoot Y 1 ∧
@@ -262,11 +277,10 @@ theorem exitPoint_spec (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1
     linarith [Real.exp_pos (-s)]
   · exact ⟨a, b, s, ha, hb, hab, hb0, hℓ', he, hYa, hYb, hs⟩
 
-/-- **The south boundary is the branch of the zero set ending at `v₊`** (HorizonAlgebras §6.3,
-the identification in II.prop:causalcontact): the antipode of the observer's branch `G` is
-`nullBranch v₊ v₋`, the branch with future null end `n(v₊)` and past null end `n(v₋)`. The paper
-locates it by continuity in the pulse strength; here the exit point fixes the branch of `G`
-(`exitPoint_spec`). -/
+/-- The south boundary is the branch of the zero set ending at `v₊` ([HA], §6.3): the antipode
+of the observer's branch `G` is `nullBranch v₊ v₋`, the branch with future null end `n(v₊)` and
+past null end `n(v₋)`. [HA] locates it by continuity in the pulse strength; here the exit point
+fixes the branch of `G` (`exitPoint_spec`). -/
 theorem mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {q : dS₂} :
     q ∈ southBoundary Y ve ↔
@@ -286,7 +300,7 @@ theorem mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 
     · rw [hs, hs₀, map_neg, associated_η_branch ha hb hab]
       linarith [Real.one_le_cosh (s - s₀)]
 
-/-- **The observer's branch** `G` is the antipode `-nullBranch v₊ v₋` of the south boundary. -/
+/-- The observer's branch `G` is the antipode `-nullBranch v₊ v₋` of the south boundary. -/
 theorem mem_observerBranch_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {q : dS₂} :
     q ∈ observerBranch Y ve ↔
@@ -316,13 +330,13 @@ theorem exitPoint_mem_observerBranch (hD : Y 1 * ve - (Y 0 - Y 2) ≠ 0)
     exact one_pos
   exact ⟨(associated_η_dS2Null_eq_zero_iff Y huv.ne hD).mpr rfl, h1⟩
 
-/-- **The south boundary is the antipode of `G`**: `q ∈ S` iff `-q ∈ G`. -/
+/-- The south boundary is the antipode of `G`: `q ∈ S` iff `-q ∈ G`. -/
 theorem neg_mem_observerBranch_iff {q : dS₂} :
     (⟨_, pseudosphere.neg_mem q.2⟩ : dS₂) ∈ observerBranch Y ve ↔ q ∈ southBoundary Y ve := by
   simp only [observerBranch, southBoundary, mem_ofPred_eq, map_neg, LinearMap.neg_apply,
     neg_eq_zero, neg_pos]
 
-/-- **Quantifiers over the south boundary are quantifiers over the parameter** of
+/-- Quantifiers over the south boundary are quantifiers over the parameter of
 `nullBranch v₊ v₋`. -/
 theorem exists_mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2) (hA : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {P : dS₂ → Prop} :
@@ -336,7 +350,7 @@ theorem exists_mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
   · rintro ⟨r, h⟩
     exact ⟨_, (mem_southBoundary_iff hα hβ hA hY hve).mpr ⟨r, rfl⟩, h⟩
 
-/-- **II.prop:causalcontact (ii) for the south boundary**: a point `X(u, v)` of the null patch with
+/-- [HA], Proposition 6.5 (ii), for the south boundary: a point `X(u, v)` of the null patch with
 `v < v₊` (for the north boundary before or inside the pulse, `v < 0`) can signal to the south
 boundary iff `u < u_* = 1/v₊`. -/
 theorem exists_southBoundary_causalRel_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
@@ -348,7 +362,7 @@ theorem exists_southBoundary_causalRel_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 
   rw [exists_mem_southBoundary_iff hα hβ hA hY hve,
     exists_causalRel_nullBranch_iff (nullBranch_root_spec hα hY).1 huv hv]
 
-/-- **II.prop:causalcontact (i)**: no causal curve runs from the south boundary to any point of
+/-- [HA], Proposition 6.5 (i): no causal curve runs from the south boundary to any point of
 the causal past of the observer's branch `G` (the observer's worldline, a future causal curve
 reaching `G` at its exit point from the pulse, lies there), and none runs from a point of `G` to
 the south boundary. A causal chain `q ≤ N ≤ p` would join the antipodal branches. -/
@@ -370,7 +384,7 @@ theorem not_causalRel_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
   subst hqβ hpβ
   exact ⟨fun h ↦ h1 (PseudoRiemannian.CausalRel.trans h hN), h2⟩
 
-/-- **The causal future of the south boundary**, exactly: a point `X(u, v)` of the null patch with
+/-- The causal future of the south boundary, exactly: a point `X(u, v)` of the null patch with
 `v ≤ v₋` is reached from the south boundary iff `u > 1/v₋`; `J⁺` of a branch is
 `{η (X, a - b) > 0}`, and `a - b ∝ -n(v₋)`. At `v = v₋` both sides fail. -/
 theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
@@ -408,10 +422,10 @@ theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0
     rw [← e] at huv
     linarith
 
-/-- **II.prop:causalcontact (i), in the paper's coordinates**: the north boundary before and
+/-- [HA], Proposition 6.5 (i), in null coordinates: the north boundary before and
 inside the pulse has `v < 0` and `0 < u ≤ u_L`, with `u_L = u(v_e)` its value on the last ray; since
 `u_L < 1/v₋`, no causal curve reaches it from the south boundary. The proof needs only `v ≤ v₋`,
-which is sharp (`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`); the source asks
+which is sharp (`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`); [HA] asks
 `v < 0`. -/
 theorem not_causalRel_southBoundary_of_le (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
@@ -439,13 +453,13 @@ theorem exists_southBoundary_causalRel_exp_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < 
     Real.log_mul (Real.exp_pos t).ne' hw.ne', Real.log_exp, Real.log_one]
   constructor <;> intro h <;> linarith
 
-/-- **II.prop:causalcontact (iii), II.eq:leadtime** (HorizonAlgebras §6.3): let `Y⁰, Y¹ > 0` and
+/-- [HA], Proposition 6.5 (iii), (6.8): let `Y⁰, Y¹ > 0` and
 `C = η (Y) > 0`. If the incoming geodesic `G₀ : t ↦ (sinh t, 0, cosh t)` meets the zero set at
 proper time `t_H`, and `t_*` is the last time on `G₀` from which a signal reaches the south
-boundary, then `tanh (t_H - t_*) = √C / Y¹`. Here `tanh t_H = Y²/Y⁰`, so the source's
+boundary, then `tanh (t_H - t_*) = √C / Y¹`. Here `tanh t_H = Y²/Y⁰`, so [HA]'s
 `(Y²)² < (Y⁰)²` follows from `|tanh| < 1`, and by the signalling criterion `t_* = -ln v₊`, so
-`tanh t_* = (Y⁰Y² - Y¹√C)/((Y¹)² + (Y²)²)` (II.eq:tstar); the subtraction is
-**`tanh_sub_eq_sqrt_div`**. -/
+`tanh t_* = (Y⁰Y² - Y¹√C)/((Y¹)² + (Y²)²)` ([HA], (6.7)); the subtraction is
+`tanh_sub_eq_sqrt_div`. -/
 theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {tH tS : ℝ}
     (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
@@ -482,11 +496,11 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
   rw [Real.tanh_sub, htH, htS', hC]
   exact tanh_sub_eq_sqrt_div (sq_lt_sq' hgt hlt) (by rw [← hC]; exact hY.le)
 
-/-- **II.cor:leadtime, II.eq:shocklead** (HorizonAlgebras §6.3): for a single shock,
+/-- **Lead time of a shock** ([HA], Corollary 6.9, (6.14)): for a single shock,
 `Y - Φ e₁` null, the lead time `Δ = t_H - t_*` of `tanh_sub_eq_sqrt_div_of_signalling` has
 `tanh Δ = 2r/(1 + r²)` with `r = √C/Φ`, the ratio `𝒮_a/𝒮_b` of the dynamical entropies after and
 before the shock: `Δ = 2 artanh r`. The null charge gives `2 Φ Y¹ = Φ² + C`
-(**`two_mul_div_one_add_sq**`), which with `Y¹, C > 0` forces the source's `Φ > 0`. -/
+(`two_mul_div_one_add_sq`), which with `Y¹, C > 0` forces [HA]'s `Φ > 0`. -/
 theorem tanh_sub_eq_of_shock (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {Φ : ℝ}
     (hshock : η (Y - Φ • Pi.single 1 1) = 0)

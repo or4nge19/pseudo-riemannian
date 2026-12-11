@@ -9,27 +9,24 @@ public import PseudoRiemannian.JT.CausalContact
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
 
 /-!
-# `O⁺(2,1)` covariance of the causal order of `dS₂` and the lead time in a general frame
+# `O⁺(2,1)` covariance of the causal order of `dS₂`
 
 A linear isometry `f` of `(ℝ³, η)` is *orthochronous* when `f e₀` is future-directed,
 `⟪f e₀, e₀⟫ < 0`. It then maps future causal vectors to future causal vectors
 (`isFutureCausal_of_isOrthogonal`), and its restriction `φ` to `dS₂`
 (`pseudosphere.diffeomorphOfIsOrthogonal`, an isometry) carries the time orientation `ambientTime`
 into its own timecones: `dι(dφ(T x)) = f(e₀ + X⁰ x)` is future-directed
-(`inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg`). By the host invariance of the causal
+(`inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg`). By the invariance of the causal
 relations under time-orientation-preserving isometries
 (`PseudoRiemannian.causalRel_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
-`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`). Orthochronicity is all that is used, so the
-group is the orthochronous `O⁺(2,1)`, reflections in spacelike directions included, not only
-`SO⁺(2,1)`. It is needed: the antipodal map, the restriction of `-1`, does not preserve `≤`
-(`tests/DeSitterCausal.lean`).
+`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`).
 
 Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
 `(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
-`exists_orthochronous_eq_smul_single`). This is the `SO(2,1)` rotation with which II.cor:leadtime
-reduces a general incoming vacuum `Y_b` to `(0, |Y_b|, 0)`: in the frame `f` the observer's
-pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal boundary is the image
-`φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a single shock is
+`exists_orthochronous_eq_smul_single`). This is the `SO(2,1)` rotation with which [HA],
+Corollary 6.9, reduces a general incoming vacuum `Y_b` to `(0, |Y_b|, 0)`: in the frame `f` the
+observer's pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal boundary is
+the image `φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a single shock is
 `tanh Δ = 2r/(1 + r²)`, `r = |Y_a|/|Y_b|` (`tanh_sub_eq_of_shock_frame`).
 
 ## Main definitions
@@ -41,17 +38,28 @@ pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal 
 ## Main statements
 
 * `isFutureCausal_of_isOrthogonal`: orthochronous isometries preserve the future cone.
-* `causalRel_diffeomorphOfIsOrthogonal_iff`: **`O⁺(2,1)` acts on `dS₂` by causal automorphisms**.
+* `causalRel_diffeomorphOfIsOrthogonal_iff`: `O⁺(2,1)` acts on `dS₂` by causal automorphisms.
 * `exists_orthochronous_eq_smul_single`: the frame of a spacelike vector.
 * `associated_η_symm_diffeomorphOfIsOrthogonal_observer`: the observer's worldline in the frame.
-* `tanh_sub_eq_of_shock_frame`: **II.cor:leadtime, II.eq:shocklead in a general frame**.
+* `tanh_sub_eq_of_shock_frame`: **lead time of a shock**, [HA] (6.14), in a general frame.
+
+## Implementation notes
+
+Only orthochronicity is used, so the group is the orthochronous `O⁺(2,1)`, reflections in spacelike
+directions included, not only `SO⁺(2,1)`. Orthochronicity cannot be dropped: the antipodal map, the
+restriction of `-1`, does not preserve `≤` (`DeSitterCausalTest.antipodal_not_causalRel`).
 
 ## References
 
-* HorizonAlgebras §6.3 (II.prop:causalcontact, II.cor:leadtime).
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Ch. 4 (hyperquadrics), Ch. 9 (their isometries) and Ch. 14 (time orientation)
-  (numbering as cited in the repo, not corpus-verified).
+* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript, 2026, §6.3.
+* B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983:
+  Definition 4.23 (pseudospheres, p. 110), Lemma 5.32 (time orientation, p. 145), Definition 9.5
+  and Proposition 9.8 (their isometries, pp. 237 and 239).
+
+## Tags
+
+de Sitter space, Lorentz group, causal structure, time orientation
 -/
 
 open QuadraticMap PseudoRiemannian PseudoInnerProductSpace Set
@@ -75,7 +83,7 @@ noncomputable def planeBoost (ch sh : ℝ) : (Fin 3 → ℝ) →L[ℝ] (Fin 3 �
       map_add' := fun a b ↦ by ext i; fin_cases i <;> simp <;> ring
       map_smul' := fun r a ↦ by ext i; fin_cases i <;> simp <;> ring }
 
-/-- **The frame of a spacelike vector**: the rotation by `(Y¹, Y²)/ρ`, `ρ = √((Y¹)² + (Y²)²)`,
+/-- The frame of a spacelike vector: the rotation by `(Y¹, Y²)/ρ`, `ρ = √((Y¹)² + (Y²)²)`,
 followed by the boost of rapidity `artanh (Y⁰/ρ)`, carries `Y` to `√(η Y) e₁`. -/
 noncomputable def frameBoost (Y : Fin 3 → ℝ) : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
   (planeBoost (√(Y 1 ^ 2 + Y 2 ^ 2) / √(η Y)) (Y 0 / √(η Y))).comp
@@ -122,7 +130,7 @@ theorem frameBoost_apply (Y x : Fin 3 → ℝ) :
       (planeRotation (Y 1 / √(Y 1 ^ 2 + Y 2 ^ 2)) (Y 2 / √(Y 1 ^ 2 + Y 2 ^ 2)) x) :=
   rfl
 
-/-- **The frame of a spacelike vector** (II.cor:leadtime): for `η Y > 0`, `frameBoost Y` is an
+/-- The frame of a spacelike vector ([HA], Corollary 6.9): for `η Y > 0`, `frameBoost Y` is an
 orthochronous isometry of `(ℝ³, η)` carrying `Y` to `√(η Y) e₁`. -/
 theorem exists_orthochronous_eq_smul_single {Y : Fin 3 → ℝ} (hY : 0 < η Y) :
     ∃ f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ),
@@ -183,7 +191,7 @@ variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
   (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
 
 include hf in
-/-- **Orthochronous isometries preserve the future cone**: if `⟪f e₀, e₀⟫ < 0`, `f` maps future
+/-- Orthochronous isometries preserve the future cone: if `⟪f e₀, e₀⟫ < 0`, `f` maps future
 causal vectors to future causal vectors. -/
 theorem isFutureCausal_of_isOrthogonal
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) {w : Fin 3 → ℝ}
@@ -204,7 +212,7 @@ theorem isFutureCausal_of_isOrthogonal
   · rw [inner_eq_associated_η, hf]
     exact hw.2
 
-/-- **The derivative of the action, read in `ℝ³`**: `dι(dφ v) = f(dι v)` for the restriction `φ` of
+/-- The derivative of the action, read in `ℝ³`: `dι(dφ v) = f(dι v)` for the restriction `φ` of
 `f` to `dS₂`. -/
 theorem mvfderiv_coe_diffeomorphOfIsOrthogonal (x : dS₂) (v : TangentSpace (𝓡 2) x) :
     mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)
@@ -224,7 +232,7 @@ theorem mvfderiv_coe_diffeomorphOfIsOrthogonal (x : dS₂) (v : TangentSpace (�
   rfl
 
 include hf in
-/-- **The action preserves the ambient time orientation**: for orthochronous `f`,
+/-- The action preserves the ambient time orientation: for orthochronous `f`,
 `⟪dφ(T x), T(φ x)⟫ = ⟪f(e₀ + X⁰ x), e₀⟫ < 0`. -/
 theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) (x : dS₂) :
@@ -241,9 +249,9 @@ theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
   exact (isFutureCausal_of_isOrthogonal hf horth hT).2
 
 include hf in
-/-- **`O⁺(2,1)` acts on `dS₂` by causal automorphisms**: for an orthochronous isometry `f` of
+/-- `O⁺(2,1)` acts on `dS₂` by causal automorphisms: for an orthochronous isometry `f` of
 `(ℝ³, η)` with restriction `φ`, `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` for the time
-orientation `ambientTime` (host `PseudoRiemannian.causalRel_iff_of_isometry`). -/
+orientation `ambientTime` (`PseudoRiemannian.causalRel_iff_of_isometry`). -/
 theorem causalRel_diffeomorphOfIsOrthogonal_iff
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) {p q : dS₂} :
     (ambientTime.CausalRel (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
@@ -259,14 +267,14 @@ theorem causalRel_diffeomorphOfIsOrthogonal_iff
 
 end Action
 
-/-! ### II.cor:leadtime in a general frame -/
+/-! ### The lead time of a shock in a general frame -/
 
 section Frame
 
 variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
   (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
 
-/-- **The observer's pre-shock worldline in the frame `f`**: with `f Y_b = |Y_b| e₁`, the curve
+/-- The observer's pre-shock worldline in the frame `f`: with `f Y_b = |Y_b| e₁`, the curve
 `φ⁻¹(G₀(t))`, `G₀(t) = X(eᵗ, −e⁻ᵗ) = (sinh t, 0, cosh t)`, lies on the zero set of `Y_b`. -/
 theorem associated_η_symm_diffeomorphOfIsOrthogonal_observer {Yb : Fin 3 → ℝ}
     (hfb : f Yb = √(η Yb) • Pi.single 1 1) (t : ℝ) :
@@ -282,7 +290,7 @@ theorem associated_η_symm_diffeomorphOfIsOrthogonal_observer {Yb : Fin 3 → �
   simp [associated_η_apply]
 
 include hf in
-/-- **II.cor:leadtime, II.eq:shocklead in a general frame** (HorizonAlgebras §6.3): let `f` be an
+/-- **Lead time of a shock** in a general frame ([HA], Corollary 6.9, (6.14)): let `f` be an
 orthochronous isometry of `(ℝ³, η)` with `f Y_b = |Y_b| e₁` (it exists for `η Y_b > 0`,
 `exists_orthochronous_eq_smul_single`; the theorem does not assume `η Y_b > 0`, which follows
 from the single shock with `η Y_a > 0`), so that the observer's pre-shock worldline is

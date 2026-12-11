@@ -12,18 +12,22 @@ public import Mathlib.Analysis.Convex.PathConnected
 /-!
 # The null chart of de Sitter space
 
-The null coordinates of II.sec:JT, `ds² = -4 du dv / (1 - u v)²`, cover the half `X¹ > -1` of
-`dS₂` (the patch `u v < 1` of `JT/Basic`'s embedding `dS2Null`). They are read off the embedding
-by `u = (X⁰ + X²) / (1 + X¹)` and `v = (X⁰ - X²) / (1 + X¹)`, so they are restrictions of
-smooth functions of `ℝ³`, not new charts. The facts the dilaton equation uses are the frame facts
+The null coordinates of [HA], §5.1, in which `ds² = -4 du dv / (1 - u v)²`, cover the half
+`X¹ > -1` of `dS₂`, the image of the patch `u v < 1` under the embedding `dS2Null`. They are read
+off the embedding by `u = (X⁰ + X²) / (1 + X¹)` and `v = (X⁰ - X²) / (1 + X¹)`, so they are
+restrictions of smooth functions of `ℝ³`. The facts the dilaton equation uses are the frame facts
 of the null generator `n(v) = nullCharge v` of the line `v = const`: it is orthogonal to the point
 (`associated_η_nullCharge_nullV_self`), and its pairing with a tangent vector is minus the
-differential of `v` (`associated_η_nullCharge_nullV`). The patch is open and preconnected.
+differential of `v` (`associated_η_nullCharge_nullV`). The patch is open and preconnected. On the
+domain `u v < 1` with the metric `-4 du dv / (1 - u v)²`, the chart `(u, v) ↦ dS2Null u v` is a
+local isometry onto the patch.
 
 ## Main definitions
 
 * `PseudoRiemannian.JT.nullU`, `nullV`: the null coordinates as functions on `ℝ³`.
 * `PseudoRiemannian.JT.nullPatch`: the half `X¹ > -1` of `dS₂`.
+* `nullForm`, `nullDomain`, `nullMetric`: the metric `-4 du dv / (1 - u v)²` on `u v < 1`.
+* `nullChart`: the null chart `(u, v) ↦ dS2Null u v`, a `C¹` map from the null domain to `dS₂`.
 
 ## Main statements
 
@@ -34,6 +38,17 @@ differential of `v` (`associated_η_nullCharge_nullV`). The patch is open and pr
 * `isOpen_nullPatch`, `isPreconnected_nullPatch`.
 * `contMDiffAt_nullV`, `mvfderiv_nullV`, `associated_η_nullCharge_mvfderiv`: `v` is analytic on
   the patch of `dS₂`, and the frame fact for tangent vectors of `dS₂`.
+* `exists_nullChart_eq`, `isIsometricImmersion_nullChart`: the null chart covers the patch and is
+  a local isometry.
+
+## References
+
+* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript, 2026, §5.1.
+
+## Tags
+
+de Sitter space, null coordinates
 -/
 
 open QuadraticMap Set PseudoRiemannian
@@ -49,7 +64,7 @@ noncomputable def nullU (x : Fin 3 → ℝ) : ℝ := (x 0 + x 2) / (1 + x 1)
 /-- The null coordinate `v = (X⁰ - X²) / (1 + X¹)` (junk `0` on `X¹ = -1`). -/
 noncomputable def nullV (x : Fin 3 → ℝ) : ℝ := (x 0 - x 2) / (1 + x 1)
 
-/-- **The null patch**: the half `X¹ > -1` of `dS₂`, the image of `u v < 1` under `dS2Null`. -/
+/-- The _null patch_: the half `X¹ > -1` of `dS₂`, the image of `u v < 1` under `dS2Null`. -/
 def nullPatch : Set dS₂ := {x | -1 < (x : Fin 3 → ℝ) 1}
 
 /-- The differential of `nullV` at `x` with `1 + X¹ ≠ 0`:
@@ -99,7 +114,7 @@ theorem nullU_mul_nullV_lt_one {x : Fin 3 → ℝ} (hx : η x = 1) (h1 : -1 < x 
   have : 0 < 2 / (1 + x 1) := div_pos two_pos (by linarith)
   linarith
 
-/-- **The null coordinates invert the chart** on the patch: `dS2Null (u x) (v x) = x`. -/
+/-- The null coordinates invert the chart on the patch: `dS2Null (u x) (v x) = x`. -/
 theorem dS2Null_nullU_nullV {x : Fin 3 → ℝ} (hx : η x = 1) (h1 : -1 < x 1) :
     dS2Null (nullU x) (nullV x) = x := by
   have h1' : 1 + x 1 ≠ 0 := by linarith
@@ -154,7 +169,7 @@ theorem contDiffOn_nullU : ContDiffOn ℝ ω nullU {x : Fin 3 → ℝ | -1 < x 1
   simp only [mem_ofPred_eq] at hx
   linarith
 
-/-- **The null generator is orthogonal to the point**: a shock on the line `v = s` does not source
+/-- The null generator is orthogonal to the point: a shock on the line `v = s` does not source
 the dilaton on that line (`associated_η_nullCharge_dS2Null_self`). -/
 theorem associated_η_nullCharge_nullV_self {x : Fin 3 → ℝ} (hx : η x = 1) (h1 : -1 < x 1) :
     associated η (nullCharge (nullV x)) x = 0 := by
@@ -162,7 +177,7 @@ theorem associated_η_nullCharge_nullV_self {x : Fin 3 → ℝ} (hx : η x = 1) 
   rw [nullV_dS2Null (nullU_mul_nullV_lt_one hx h1).ne]
   exact associated_η_nullCharge_dS2Null_self _ _
 
-/-- **Frame fact**: for `w` tangent to `dS₂` at `x` (`η (x, w) = 0`), the pairing of the null
+/-- Frame fact: for `w` tangent to `dS₂` at `x` (`η (x, w) = 0`), the pairing of the null
 generator `n(v x)` with `w` is minus the differential of `v`: `η (n, ∂_u X) = 0` and
 `η (n, ∂_v X) = -1` (`associated_η_nullCharge_derivRight`). -/
 theorem associated_η_nullCharge_nullV {x w : Fin 3 → ℝ} (hx : η x = 1) (h1 : -1 < x 1)
@@ -197,7 +212,7 @@ theorem continuousOn_dS2Null :
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
     Fin.reduceFinMk] <;> exact ContinuousOn.div (by fun_prop) (by fun_prop) hden
 
-/-- **The null patch is preconnected**: it is the image of the star-shaped region `u v < 1`. -/
+/-- The null patch is preconnected: it is the image of the star-shaped region `u v < 1`. -/
 theorem isPreconnected_nullPatch : IsPreconnected nullPatch := by
   have hS : IsPreconnected {p : ℝ × ℝ | p.1 * p.2 < 1} := by
     refine (StarConvex.isPathConnected (a := 0) ?_ (by simp)).isConnected.isPreconnected
@@ -233,7 +248,7 @@ theorem contMDiffAt_nullV {x : dS₂} (hx : x ∈ nullPatch) {m : ℕ∞ω} :
   have h := (contDiffOn_nullV.contDiffAt (hopen.mem_nhds hx)).of_le (m := m) le_top
   exact (contMDiffAt_iff_contDiffAt.mpr h).comp x (contMDiff_coe_pseudosphere x)
 
-/-- **The differential of `v` on `dS₂`** is `nullVDeriv` of the differential of the inclusion. -/
+/-- The differential of `v` on `dS₂` is `nullVDeriv` of the differential of the inclusion. -/
 theorem mvfderiv_nullV {x : dS₂} (hx : x ∈ nullPatch) (b : TangentSpace (𝓡 2) x) :
     mvfderiv (𝓡 2) (fun y : dS₂ ↦ nullV y) x b =
       nullVDeriv x (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x b) := by
@@ -253,7 +268,7 @@ theorem contMDiffAt_nullU {x : dS₂} (hx : x ∈ nullPatch) {m : ℕ∞ω} :
   have h := (contDiffOn_nullU.contDiffAt (hopen.mem_nhds hx)).of_le (m := m) le_top
   exact (contMDiffAt_iff_contDiffAt.mpr h).comp x (contMDiff_coe_pseudosphere x)
 
-/-- **The differential of `u` on `dS₂`** is `nullUDeriv` of the differential of the inclusion. -/
+/-- The differential of `u` on `dS₂` is `nullUDeriv` of the differential of the inclusion. -/
 theorem mvfderiv_nullU {x : dS₂} (hx : x ∈ nullPatch) (b : TangentSpace (𝓡 2) x) :
     mvfderiv (𝓡 2) (fun y : dS₂ ↦ nullU y) x b =
       nullUDeriv x (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x b) := by
@@ -266,7 +281,7 @@ theorem mvfderiv_nullU {x : dS₂} (hx : x ∈ nullPatch) (b : TangentSpace (�
   rw [mvfderiv_eq_fderiv, (hasFDerivAt_nullU h1).fderiv] at this
   exact this
 
-/-- **Frame fact on `dS₂`**: the null generator pairs with a tangent vector `b` to minus the
+/-- Frame fact on `dS₂`: the null generator pairs with a tangent vector `b` to minus the
 differential of `v`, `η (n(v x), dι b) = -dv(b)`. -/
 theorem associated_η_nullCharge_mvfderiv {x : dS₂} (hx : x ∈ nullPatch)
     (b : TangentSpace (𝓡 2) x) :
@@ -282,14 +297,14 @@ end
 
 @[expose] public section
 
-/-- **The null form** `-2 (a₁ b₂ + a₂ b₁) / (1 - u v)²` at `p = (u, v)`: the metric
-`ds² = -4 du dv / (1 - u v)²` of II.sec:JT in null coordinates (`nullForm_apply`). -/
+/-- The _null form_ `-2 (a₁ b₂ + a₂ b₁) / (1 - u v)²` at `p = (u, v)`: the metric
+`ds² = -4 du dv / (1 - u v)²` of [HA], §5.1, in null coordinates (`nullForm_apply`). -/
 noncomputable def nullForm (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
   (-2 / (1 - p.1 * p.2) ^ 2) •
     ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) +
       (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ))
 
-/-- **The domain of the null coordinates**, `u v < 1`. -/
+/-- The _null domain_ `u v < 1`, the domain of the null coordinates. -/
 def nullDomain : TopologicalSpace.Opens (ℝ × ℝ) :=
   ⟨{p | p.1 * p.2 < 1}, isOpen_lt (continuous_fst.mul continuous_snd) continuous_const⟩
 
@@ -336,12 +351,13 @@ end
 
 @[expose] public section
 
-/-- **The metric `-4 du dv / (1 - u v)²` on the null domain**, through the host
+/-- The metric `-4 du dv / (1 - u v)²` on the null domain, through
 `Opens.metricOfContDiffOn`. -/
 noncomputable def nullMetric : PseudoRiemannianMetric 𝓘(ℝ, ℝ × ℝ) ∞ nullDomain :=
   nullDomain.metricOfContDiffOn nullForm (fun _ _ _ ↦ nullForm_comm _ _ _)
     (fun x _ hv ↦ eq_zero_of_nullForm x.2 hv) contDiffOn_nullForm
 
+/-- The fibres of the tangent bundle of the null domain carry `nullMetric`. -/
 noncomputable scoped instance instPseudoInnerProductSpaceNullDomain (p : nullDomain) :
     PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :=
   nullMetric.toPseudoInnerProductSpace p
@@ -374,7 +390,7 @@ end
 
 @[expose] public section
 
-/-- **The null chart** `(u, v) ↦ dS2Null u v` of `dS₂` on the null domain. -/
+/-- The _null chart_ `(u, v) ↦ dS2Null u v` of `dS₂` on the null domain. -/
 noncomputable def nullChart : C^1⟮𝓘(ℝ, ℝ × ℝ), nullDomain; 𝓡 2, dS₂⟯ :=
   ⟨Set.codRestrict (fun p : nullDomain ↦ dS2Null p.1.1 p.1.2) dS₂ fun p ↦ dS2Null_mem p.2.ne,
     ContMDiff.codRestrict_pseudosphere (fun p : nullDomain ↦
@@ -426,7 +442,7 @@ theorem fderiv_dS2Null_prod {p : ℝ × ℝ} (hp : p ∈ nullDomain) (a : ℝ ×
     map_smul, map_smul, hu, hv]
   simp
 
-/-- **The pulled-back metric** `η (dX a, dX b) = -2 (a₁ b₂ + a₂ b₁) / (1 - u v)²`: the polar form
+/-- The pulled-back metric `η (dX a, dX b) = -2 (a₁ b₂ + a₂ b₁) / (1 - u v)²`: the polar form
 of `η_dS2Null_differential`. -/
 theorem associated_η_fderiv_dS2Null_prod {p : ℝ × ℝ} (hp : p ∈ nullDomain) (a b : ℝ × ℝ) :
     associated η (fderiv ℝ (fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) p a)
@@ -439,7 +455,7 @@ theorem associated_η_fderiv_dS2Null_prod {p : ℝ × ℝ} (hp : p ∈ nullDomai
   ring
 
 attribute [local instance] PseudoRiemannian.tangentPseudoInnerProductSpace in
-/-- **The null chart is a local isometry** from `(u v < 1, -4 du dv / (1 - u v)²)` onto the null
+/-- The null chart is a local isometry from `(u v < 1, -4 du dv / (1 - u v)²)` onto the null
 patch of `dS₂`. -/
 theorem isIsometricImmersion_nullChart : IsIsometricImmersion nullChart := by
   have hι := isIsometricImmersion_coe_pseudosphere (V := Fin 3 → ℝ) (c := 1) (n := 2)
