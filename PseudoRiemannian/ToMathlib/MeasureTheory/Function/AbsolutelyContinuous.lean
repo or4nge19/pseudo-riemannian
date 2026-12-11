@@ -13,29 +13,23 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 /-!
 # Lipschitz images of absolutely continuous curves and Kato's inequality
 
-This file owns the one-variable **Kato (diamagnetic) inequality**: the norm of a curve
+This file proves the one-variable **Kato (diamagnetic) inequality**: the norm of a curve
 `u : ℝ → E` moves no faster than the curve, `|(‖u‖)'| ≤ ‖u'‖`, so the kinetic energy of `‖u‖`
 is at most that of `u`. Energy bounds proved for real functions (Hardy, Wirtinger,
 Heisenberg–Weyl) thus transfer to vector-valued curves through `‖u‖`.
 
-The inputs are two closure properties of `AbsolutelyContinuousOnInterval`. A Lipschitz map
-scales the oscillation `∑ dist (u aᵢ) (u bᵢ)` over disjoint intervals by its constant, so it
-preserves absolute continuity; hence `‖u‖`, `re u` and `im u` are absolutely continuous. An
-absolutely continuous curve has bounded variation, so in finite dimension it is differentiable
-almost everywhere; this extends Mathlib's real-valued
-`AbsolutelyContinuousOnInterval.ae_differentiableAt`.
-
-Pointwise, a `K`-Lipschitz map multiplies speeds by at most `K`, `‖(g ∘ u)'‖ ≤ K ‖u'‖`; the
-norm is `1`-Lipschitz, which gives Kato's inequality. This needs differentiability of `u`
-itself: the spiral `t ↦ (1 + t) (cos √|t|, sin √|t|)` has norm `1 + t` near `0`, smooth, but no
-derivative at `0`. Almost everywhere only locally bounded variation is used, which absolute
-continuity on every interval provides. This is the Kato step of II.thm:mathieu (with `E = ℂ`).
+Mathlib proves that a Lipschitz map preserves absolute continuity
+(`LipschitzWith.comp_absolutelyContinuousOnInterval`); hence `‖u‖`, `re u` and `im u` are
+absolutely continuous. An absolutely continuous curve has bounded variation, so in finite
+dimension it is differentiable almost everywhere; this extends Mathlib's real-valued
+`AbsolutelyContinuousOnInterval.ae_differentiableAt`. Pointwise, a `K`-Lipschitz map multiplies
+speeds by at most `K`, `‖(g ∘ u)'‖ ≤ K ‖u'‖`; the norm is `1`-Lipschitz, which gives Kato's
+inequality.
 
 ## Main statements
 
-- `LipschitzOnWith.comp_absolutelyContinuousOnInterval`,
-  `LipschitzWith.comp_absolutelyContinuousOnInterval`: Lipschitz maps preserve absolute
-  continuity.
+- `LocallyLipschitzOn.comp_absolutelyContinuousOnInterval`: a map locally Lipschitz on the image
+  of an absolutely continuous curve preserves absolute continuity.
 - `AbsolutelyContinuousOnInterval.norm`, `AbsolutelyContinuousOnInterval.re`,
   `AbsolutelyContinuousOnInterval.im`: the norm and the real and imaginary parts of an
   absolutely continuous curve are absolutely continuous.
@@ -50,13 +44,20 @@ continuity on every interval provides. This is the Kato step of II.thm:mathieu (
 - `LocallyBoundedVariationOn.lintegral_enorm_deriv_norm_pow_le`:
   `∫⁻ ‖(‖u‖)'‖ₑ ^ n ∂μ ≤ ∫⁻ ‖u'‖ₑ ^ n ∂μ` for every `μ ≪ volume`.
 - `sq_deriv_sqrt_mul_sq_add_mul_sq_le`, `AbsolutelyContinuousOnInterval.sqrt_mul_sq_add_mul_sq`,
-  `LocallyBoundedVariationOn.lintegral_enorm_deriv_sqrt_mul_sq_add_mul_sq_le`: **Kato
-  interpolation**, `√(a u² + b v²)` is absolutely continuous with kinetic energy at most
+  `LocallyBoundedVariationOn.lintegral_enorm_deriv_sqrt_mul_sq_add_mul_sq_le`: Kato
+  interpolation, `√(a u² + b v²)` is absolutely continuous with kinetic energy at most
   `a ‖u'‖² + b ‖v'‖²`, the norm of the plane curve `√a u + i √b v`.
 - `AbsolutelyContinuousOnInterval.of_dist_le`, `AbsolutelyContinuousOnInterval.comp_neg`,
+  `IntervalIntegrable.absolutelyContinuousOnInterval_primitive`,
   `MeasureTheory.LocallyIntegrable.absolutelyContinuousOnInterval_intervalIntegral`,
   `continuous_of_forall_absolutelyContinuousOnInterval`: domination, reflection, primitives of
-  locally integrable curves, and continuity of curves absolutely continuous on every interval.
+  integrable and locally integrable curves, and continuity of curves absolutely continuous on
+  every interval.
+
+## Implementation notes
+
+Kato's inequality needs differentiability of `u` itself: the spiral
+`t ↦ (1 + t) (cos √|t|, sin √|t|)` has norm `1 + t` near `0`, smooth, but no derivative at `0`.
 -/
 
 open MeasureTheory Set Filter
@@ -110,7 +111,7 @@ theorem ae_differentiableAt_of_finiteDimensional [NormedAddCommGroup E] [NormedS
     ∀ᵐ t, t ∈ uIcc a b → DifferentiableAt ℝ u t :=
   hu.boundedVariationOn.ae_differentiableAt_of_mem_uIcc
 
-/-- **Domination**: a curve whose increments on `uIcc a b` are at most those of an absolutely
+/-- Domination: a curve whose increments on `uIcc a b` are at most those of an absolutely
 continuous curve is absolutely continuous; the sums `∑ dist (f aᵢ) (f bᵢ)` are squeezed. -/
 theorem of_dist_le [PseudoMetricSpace E] [PseudoMetricSpace F] {f : ℝ → E} {g : ℝ → F}
     {a b : ℝ} (hg : AbsolutelyContinuousOnInterval g a b)
@@ -121,8 +122,8 @@ theorem of_dist_le [PseudoMetricSpace E] [PseudoMetricSpace F] {f : ℝ → E} {
   filter_upwards [mem_inf_of_right (mem_principal_self _)] with E hE
   exact Finset.sum_le_sum fun i hi ↦ h _ (hE.1 i hi).1 _ (hE.1 i hi).2
 
-/-- **Reflection** preserves absolute continuity: the reflected intervals are disjoint exactly
-when the original ones are (**`Set.Ioc_disjoint_Ioc`**), with the same lengths and increments. -/
+/-- Reflection preserves absolute continuity: the reflected intervals are disjoint exactly
+when the original ones are (`Set.Ioc_disjoint_Ioc`), with the same lengths and increments. -/
 theorem comp_neg [SeminormedAddCommGroup E] {f : ℝ → E} {a b : ℝ}
     (hf : AbsolutelyContinuousOnInterval f a b) :
     AbsolutelyContinuousOnInterval (fun t ↦ f (-t)) (-a) (-b) := by
@@ -147,8 +148,9 @@ theorem comp_neg [SeminormedAddCommGroup E] {f : ℝ → E} {a b : ℝ}
 
 end AbsolutelyContinuousOnInterval
 
-/-- The primitive of an interval-integrable Banach-space-valued function is absolutely
-continuous up to the endpoints. -/
+/-- The primitive of an interval-integrable vector-valued function is absolutely continuous up to
+the endpoints. Mathlib's `IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral` is
+the real-valued case. -/
 theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} {a b c : ℝ}
     (hf : IntervalIntegrable f volume a b) (hc : c ∈ uIcc a b) :
@@ -177,10 +179,10 @@ theorem LocallyLipschitzOn.comp_absolutelyContinuousOnInterval {X Y : Type*}
   exact hK.comp_absolutelyContinuousOnInterval (mapsTo_image _ _) hg
 
 
-/-- **Primitives of locally integrable curves are absolutely continuous** on every interval: their
+/-- Primitives of locally integrable curves are absolutely continuous on every interval: their
 increments are dominated by those of the real primitive of `‖g‖`
-(**`IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral`**,
-**`AbsolutelyContinuousOnInterval.of_dist_le`**). -/
+(`IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral`,
+`AbsolutelyContinuousOnInterval.of_dist_le`). -/
 theorem MeasureTheory.LocallyIntegrable.absolutelyContinuousOnInterval_intervalIntegral
     [NormedAddCommGroup F] [NormedSpace ℝ F] {g : ℝ → F} (hg : LocallyIntegrable g) (c a b : ℝ) :
     AbsolutelyContinuousOnInterval (fun x ↦ ∫ t in c..x, g t) a b := by
@@ -263,9 +265,9 @@ theorem lintegral_enorm_deriv_norm_pow_le [NormedAddCommGroup E] [NormedSpace �
 
 end LocallyBoundedVariationOn
 
-/-- **Kato interpolation**, pointwise: where `u` and `v` are differentiable, the speed of
+/-- Kato interpolation, pointwise: where `u` and `v` are differentiable, the speed of
 `√(a u² + b v²)` is at most `√(a u'² + b v'²)`. It is the norm of the plane curve
-`√a u + i √b v`, whose speed is `√(a u'² + b v'²)` (**`abs_deriv_norm_le`**). -/
+`√a u + i √b v`, whose speed is `√(a u'² + b v'²)` (`abs_deriv_norm_le`). -/
 theorem sq_deriv_sqrt_mul_sq_add_mul_sq_le {u v : ℝ → ℝ} {a b t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hu : DifferentiableAt ℝ u t) (hv : DifferentiableAt ℝ v t) :
     deriv (fun s ↦ √(a * u s ^ 2 + b * v s ^ 2)) t ^ 2 ≤
@@ -290,7 +292,7 @@ theorem sq_deriv_sqrt_mul_sq_add_mul_sq_le {u v : ℝ → ℝ} {a b t : ℝ} (ha
 namespace AbsolutelyContinuousOnInterval
 
 /-- `√(a u² + b v²)` is absolutely continuous with `u` and `v`: it is the norm of the
-absolutely continuous plane curve `√a u + i √b v` (**`AbsolutelyContinuousOnInterval.norm`**). -/
+absolutely continuous plane curve `√a u + i √b v` (`AbsolutelyContinuousOnInterval.norm`). -/
 theorem sqrt_mul_sq_add_mul_sq {u v : ℝ → ℝ} {a b x y : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hu : AbsolutelyContinuousOnInterval u x y) (hv : AbsolutelyContinuousOnInterval v x y) :
     AbsolutelyContinuousOnInterval (fun s ↦ √(a * u s ^ 2 + b * v s ^ 2)) x y := by
@@ -309,10 +311,10 @@ theorem sqrt_mul_sq_add_mul_sq {u v : ℝ → ℝ} {a b x y : ℝ} (ha : 0 ≤ a
 
 end AbsolutelyContinuousOnInterval
 
-/-- **Kato interpolation of densities**: for `a, b ≥ 0` the kinetic energy of
+/-- Kato interpolation of densities: for `a, b ≥ 0` the kinetic energy of
 `√(a u² + b v²)` is at most `a` times that of `u` plus `b` times that of `v`, for every measure
 `μ ≪ volume`. The profile `√(a u² + b v²)` has density `a u² + b v²`, linear in `(a, b)`, while
-its kinetic energy is convex (**`sq_deriv_sqrt_mul_sq_add_mul_sq_le`** a.e.). This is the
+its kinetic energy is convex (`sq_deriv_sqrt_mul_sq_add_mul_sq_le` a.e.). This is the
 convexity of the minimal energy at fixed density, the step behind Lagrangian duality for
 quadratic forms. -/
 theorem LocallyBoundedVariationOn.lintegral_enorm_deriv_sqrt_mul_sq_add_mul_sq_le

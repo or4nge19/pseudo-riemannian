@@ -11,18 +11,16 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # The primitive of a function continuous on a closed interval
 
-For `f` continuous on `[a, b]`, the primitive `x ↦ ∫_a^x f` is continuous on `[a, b]`
-(**`intervalIntegral.continuousOn_primitive_interval`**) and has derivative `f x` at every interior
-point `x` (**`intervalIntegral.integral_hasDerivAt_right`**). These are the forms in which
-monotonicity arguments on `[a, b]` use the fundamental theorem of calculus, with `f` known only on
-the closed interval.
-
-The upstream home is `Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean`, next
-to `intervalIntegral.integral_hasDerivAt_right`.
+For `f` continuous on `[a, b]`, the primitive `x ↦ ∫_a^x f` is continuous on `[a, b]` and has
+derivative `f x` at every interior point `x`. These are Mathlib's
+`intervalIntegral.continuousOn_primitive_interval` and `intervalIntegral.integral_hasDerivAt_right`,
+restated with continuity on the closed interval as the only hypothesis on `f`, the form in which
+monotonicity arguments on `[a, b]` use the fundamental theorem of calculus.
 
 ## Main statements
 
-* `ContinuousOn.continuousOn_primitive_Icc`, `ContinuousOn.hasDerivAt_primitive_of_mem_Ioo`.
+* `ContinuousOn.continuousOn_primitive_Icc`, `ContinuousOn.hasDerivAt_primitive_of_mem_Ioo`:
+  the primitive is continuous on `[a, b]` and has derivative `f x` at every `x ∈ (a, b)`.
 * `ContinuousOn.hasDerivAt_primitive_of_isOpen`: the same on an open order-connected set, from
   any base point in it.
 -/
