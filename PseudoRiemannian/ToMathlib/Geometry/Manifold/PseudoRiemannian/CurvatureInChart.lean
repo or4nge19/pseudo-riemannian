@@ -32,8 +32,7 @@ and the Christoffel symbols (`IsLeviCivitaConnection.connectionCoeff_eq_christof
 **Continuity in families.** For a family `G(q, z)` of forms that is `C²` jointly in the
 parameter and the point, with `G(q₀, z₀)` invertible, `(q, z) ↦ scalarCurvatureInChart (G(q, ·)) z`
 is continuous at `(q₀, z₀)`, for a parameter `q` in any normed space
-(`continuousAt_scalarCurvatureInChart_family`), as is the Ricci tensor
-(`contDiffAt_ricciInChart_family`), and so is the divergence of a `C¹` family
+(`continuousAt_scalarCurvatureInChart_family`), and so is the divergence of a `C¹` family
 (`contDiffAt_divergenceInChart_family`). Partial derivatives of jointly smooth families are
 jointly smooth (`contDiffAt_fderiv_snd`, from Mathlib's `ContDiffAt.fderiv`), and so are the
 Christoffel symbols (`contDiffAt_christoffel_family`). With compactness this gives uniform control
@@ -49,8 +48,7 @@ of the curvature of a perturbed metric `g + q h`.
 
 * `PseudoRiemannian.scalarCurvatureInChart_congr`, `divergenceInChart_congr`: locality.
 * `PseudoRiemannian.contDiffAt_fderiv_snd`, `contDiffAt_christoffel_family`,
-  `contDiffAt_ricciInChart_family`, `continuousAt_scalarCurvatureInChart_family`,
-  `contDiffAt_divergenceInChart_family`,
+  `continuousAt_scalarCurvatureInChart_family`, `contDiffAt_divergenceInChart_family`,
   `contDiffAt_sum_smul_family`, `contDiffAt_sub_trace_smul_family`: **regularity in families**.
 * `PseudoRiemannian.formInChart_apply`, `contDiffOn_formInChart`, `formInChart_add`,
   `formInChart_sub`, `formInChart_smul`, `formInChart_sum`, `formInChart_sum_smul`,
@@ -239,12 +237,12 @@ theorem contDiffAt_christoffel_family {G : P × E → E →L[ℝ] E →L[ℝ] �
         (contDiffAt_const (c := v))
   exact hI.clm_apply ((((hD2 u v).add (hD2 v u)).sub hD3).const_smul _)
 
-/-- **The Ricci tensor of a family is continuous**: for `G` jointly `C²` at `p₀` and invertible
-there, `p ↦ ricciInChart (G(p.1, ·)) p.2` is continuous at `p₀`. The derivative of the symbols is
-read through the partial derivatives of their entries. -/
-theorem contDiffAt_ricciInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
+/-- **The scalar curvature of a family is continuous**: for `G` jointly `C²` at `p₀` and invertible
+there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is continuous at `p₀`. The derivative of the
+symbols is read through the partial derivatives of their entries. -/
+theorem continuousAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
     {p₀ : P × E} (hG : ContDiffAt ℝ 2 G p₀) (hinv : (G p₀).IsInvertible) :
-    ContDiffAt ℝ 0 (fun p : P × E ↦ ricciInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
+    ContinuousAt (fun p : P × E ↦ scalarCurvatureInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
   set traceCLM' : (E →L[ℝ] E) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
   have hG' : ContDiffAt ℝ (1 + 1) G p₀ := by norm_num; exact hG
@@ -263,6 +261,8 @@ theorem contDiffAt_ricciInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] �
       (f := fun z : E ↦ (p.1, z)) p.2 hp ((hι p.1).contDiffAt.of_le le_top)
     exact hc.differentiableAt one_ne_zero
   have hΓ0 := hΓ.of_le zero_le_one
+  have hI : ContDiffAt ℝ 0 (fun p ↦ (G p).inverse) p₀ :=
+    hinv.contDiffAt_map_inverse.comp p₀ (hG.of_le (by norm_num))
   have hR (v w : E) : ContDiffAt ℝ 0 (fun p : P × E ↦
       LinearMap.toContinuousLinearMap (riemannInChartLM (fun z ↦ G (p.1, z)) p.2 v w)) p₀ := by
     rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
@@ -278,27 +278,16 @@ theorem contDiffAt_ricciInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] �
     filter_upwards [hdiff] with p hp
     simp only [LinearMap.coe_toContinuousLinearMap', riemannInChartLM, LinearMap.coe_mk,
       AddHom.coe_mk, fderiv_christoffel_apply hp]
-  rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-  intro v
-  rw [contDiffWithinAt_clm_apply]
-  intro w
-  rw [contDiffWithinAt_univ]
-  exact traceCLM'.contDiff.contDiffAt.comp p₀ (hR v w)
-
-/-- **The scalar curvature of a family is continuous**: for `G` jointly `C²` at `p₀` and invertible
-there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is continuous at `p₀`: the trace of `G⁻¹` and
-the Ricci tensor (`contDiffAt_ricciInChart_family`). -/
-theorem continuousAt_scalarCurvatureInChart_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ}
-    {p₀ : P × E} (hG : ContDiffAt ℝ 2 G p₀) (hinv : (G p₀).IsInvertible) :
-    ContinuousAt (fun p : P × E ↦ scalarCurvatureInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
-  set traceCLM' : (E →L[ℝ] E) →L[ℝ] ℝ :=
-    LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
-  have hI : ContDiffAt ℝ 0 (fun p ↦ (G p).inverse) p₀ :=
-    hinv.contDiffAt_map_inverse.comp p₀ (hG.of_le (by norm_num))
+  have hRic : ContDiffAt ℝ 0 (fun p : P × E ↦ ricciInChart (fun z ↦ G (p.1, z)) p.2) p₀ := by
+    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+    intro v
+    rw [contDiffWithinAt_clm_apply]
+    intro w
+    rw [contDiffWithinAt_univ]
+    exact traceCLM'.contDiff.contDiffAt.comp p₀ (hR v w)
   have hS : ContDiffAt ℝ 0 (fun p : P × E ↦
       traceCLM' (((G p).inverse).comp (ricciInChart (fun z ↦ G (p.1, z)) p.2))) p₀ :=
-    traceCLM'.contDiff.contDiffAt.comp p₀
-      (hI.clm_comp (contDiffAt_ricciInChart_family hG hinv))
+    traceCLM'.contDiff.contDiffAt.comp p₀ (hI.clm_comp hRic)
   exact hS.continuousAt
 
 /-- **The divergence of a family is continuous**: for `G` and `H` jointly `C¹` at `p₀`, `G`

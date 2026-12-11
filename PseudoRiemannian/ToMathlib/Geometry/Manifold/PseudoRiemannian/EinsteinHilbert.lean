@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Dive
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciFamily
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
 
@@ -913,7 +914,7 @@ theorem continuous_scalarCurvature_of_two (hcov : cov.IsLeviCivitaConnection) :
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
 /-- **The Ricci tensor of a `C²` metric is continuous**: in the chart at `x₀` it is the chart Ricci
 tensor of the `C²` form `metricInChart I x₀` (`ricci_symmL_eq_ricciInChart`), continuous by
-`contDiffAt_ricciInChart_family`. -/
+`contDiffAt_ricciInChart_family` at `m = 0`. -/
 theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.ricci) := fun x₀ ↦ by
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
@@ -923,11 +924,11 @@ theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
     ((chartAt H x₀).open_source.mem_nhds (mem_chart_source H x₀))⟩
   · have hz : extChartAt I x₀ x ∈ (extChartAt I x₀).target :=
       (extChartAt I x₀).map_source (by simpa using hx)
-    exact ((contDiffAt_ricciInChart_family (P := ℝ)
+    exact ((contDiffAt_ricciInChart_family (P := ℝ) (m := 0)
       (G := fun p : ℝ × E ↦ metricInChart I x₀ p.2)
-      (((contDiffOn_metricInChart (n := 2) x₀).contDiffAt
+      ((((contDiffOn_metricInChart (n := 2) x₀).contDiffAt
         ((isOpen_extChartAt_target (I := I) x₀).mem_nhds hz)).comp ((0 : ℝ), extChartAt I x₀ x)
-          contDiffAt_snd)
+          contDiffAt_snd).of_le (by norm_num))
       (isInvertible_metricInChart (I := I) hz)).continuousAt.comp (x := extChartAt I x₀ x)
         (continuous_const.prodMk continuous_id).continuousAt |>.comp
           (continuousAt_extChartAt' (by simpa using hx))).continuousWithinAt
