@@ -14,26 +14,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 # The dilaton equation of JT gravity
 
 Varying the JT action with respect to the metric gives the dilaton equation
-`(g ∇² - ∇∇ + Λ g) φ = κ T` of II.sec:JT (Cui–Kolchmeyer (4.59)–(4.60), `κ = 8πG`, `Λ = 1` in
-units of the de Sitter radius). Its operator `(□φ + Λφ) g - Hess φ` is the paper's object, defined
-here for any connection on any manifold from the host Laplacian and Hessian, with no metric
-assumed of the connection. For a metric connection `□φ` is the metric trace of `Hess φ`, so the
-trace reversal of `ToMathlib/.../TraceReversal` solves the equation for the Hessian
+`(g ∇² - ∇∇ + Λ g) φ = κ T` ([CK], (4.59)–(4.60); [HA], §5.1), with `κ = 8πG` and `Λ = 1` in
+units of the de Sitter radius. This file defines its operator `(□φ + Λφ) g - Hess φ` for any
+connection on any manifold, from the Laplacian and the Hessian, with no metric assumed of the
+connection. For a metric connection `□φ` is the metric trace of `Hess φ`, so trace reversal
+(`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`) solves the equation for the Hessian
 (`dilatonOperator_eq_iff`): in dimension two, `Hess φ = (tr_g (κ T) - Λφ) g - κ T`.
 
 The vacuum solutions are the restricted linear functions on quadrics: on a preconnected open subset
 of an isometric quadric `⟪ι, ι⟫ = c` of dimension `n`, with `Λ = (n - 1) / c`, a function solves the
-vacuum equation exactly when it is `⟪Z, ι⟫` for a unique `Z` (Cui–Kolchmeyer (4.62); the host
+vacuum equation exactly when it is `⟪Z, ι⟫` for a unique `Z` ([CK], (4.62);
 `IsQuadricImmersion.exists_eq_inner_of_hessian_eq`). On `dS₂` (`n = 2`, `c = 1`, `Λ = 1`) these are
-the vacuum dilatons `φ = η (Y, X)` of II.sec:JT.
+the vacuum dilatons `φ = η (Y, X)`.
 
 Solutions are classical: `IsSolutionOn` asks for `C²` regularity at each point, so that the Hessian
 is not a junk value. The dilaton equation is the JT field equation of the metric when the connection
 is Levi-Civita; every theorem below about solutions on quadrics or under isometries takes
-`hcov : cov.IsLeviCivitaConnection`, as does every theorem of `JT/Components.lean` and
-`JT/Dilaton.lean` that names a connection. JT gravity is not Einstein's equation: in dimension two
-`G = 0` for every metric connection (`IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`),
-so `PseudoRiemannian.SatisfiesEinstein` reduces to `Λ g = κ T` and carries no JT content.
+`hcov : cov.IsLeviCivitaConnection`, as does every theorem of `PseudoRiemannian/JT/Components.lean`
+and `PseudoRiemannian/JT/Dilaton.lean` that names a connection. JT gravity is not Einstein's
+equation: in dimension two the Einstein tensor vanishes for every metric connection
+(`IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so
+`PseudoRiemannian.SatisfiesEinstein` reduces to `Λ g = κ T` and carries no JT content.
 
 ## Main definitions
 
@@ -53,6 +54,16 @@ so `PseudoRiemannian.SatisfiesEinstein` reduces to `Λ g = κ T` and carries no 
 * `dilatonOperator_congr`, `isSolutionOn_congr`: the equation is local.
 * `dilatonOperator_comp_of_isometry`, `isSolutionOn_zero_comp_iff`: the dilaton operator is natural
   under local isometries, so isometric partial diffeomorphisms transport vacuum solutions.
+
+## References
+
+* [CK] W. Cui, D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665, §4.3.
+* [HA] M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript, 2026, §5.1.
+
+## Tags
+
+JT gravity, dilaton, Hessian, quadric
 -/
 
 open Bundle PseudoRiemannian PseudoInnerProductSpace CovariantDerivative Module
@@ -68,7 +79,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The dilaton operator** `(□φ + Λφ) g - Hess φ` of JT gravity (II.sec:JT), for any connection:
+/-- The _dilaton operator_ `(□φ + Λφ) g - Hess φ` of JT gravity ([HA], §5.1), for any connection:
 `□` is the Laplacian of `cov` (the d'Alembertian in Lorentzian signature) and `Hess` its covariant
 Hessian. -/
 noncomputable def dilatonOperator (Λ : ℝ) (φ : M → ℝ) (x : M) :
@@ -76,7 +87,7 @@ noncomputable def dilatonOperator (Λ : ℝ) (φ : M → ℝ) (x : M) :
   ((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x
 
-/-- **A classical solution on `U` of the dilaton equation** `(□φ + Λφ) g - Hess φ = κ T`: `φ` is
+/-- A _classical solution_ on `U` of the dilaton equation `(□φ + Λφ) g - Hess φ = κ T`: `φ` is
 `C²` at every point of `U` and satisfies the equation there. -/
 def IsSolutionOn (Λ κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (U : Set M) (φ : M → ℝ) : Prop :=
@@ -88,7 +99,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 
 public section
 
-/-- **The dilaton equation in terms of the Hessian**, away from dimension one: for a metric
+/-- The dilaton equation in terms of the Hessian, away from dimension one: for a metric
 connection, `(□φ + Λφ) g - Hess φ = S` exactly when `Hess φ = ((tr_g S - Λφ) / (n - 1)) g - S`,
 since `□φ = tr_g Hess φ` (`IsMetricCompatible.laplacian_eq_trace_hessian`) and trace reversal is
 invertible (`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`). -/
@@ -101,7 +112,7 @@ theorem dilatonOperator_eq_iff (hcov : cov.IsMetricCompatible) (hn : finrank ℝ
   rw [dilatonOperator, hcov.laplacian_eq_trace_hessian hφ]
   exact add_smul_innerSL_sub_eq_iff (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)
 
-/-- **The dilaton equation in dimension two**: `Hess φ = (tr_g S - Λφ) g - S`. -/
+/-- The dilaton equation in dimension two: `Hess φ = (tr_g S - Λφ) g - S`. -/
 theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsMetricCompatible)
     (hn : finrank ℝ E = 2) {Λ : ℝ} {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     {S : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
@@ -112,7 +123,7 @@ theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsMetricCompatible)
   exact add_smul_innerSL_sub_eq_iff_of_finrank_eq_two
     (show finrank ℝ (TangentSpace I x) = 2 from hn)
 
-/-- **The Hessian of a solution in dimension two** is `(tr_g (κ T) - Λφ) g - κ T`. -/
+/-- The Hessian of a solution in dimension two is `(tr_g (κ T) - Λφ) g - κ T`. -/
 theorem IsSolutionOn.hessian_eq {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} {φ : M → ℝ}
     (h : IsSolutionOn cov Λ κ T U φ) (hcov : cov.IsMetricCompatible) (hn : finrank ℝ E = 2)
@@ -122,7 +133,7 @@ theorem IsSolutionOn.hessian_eq {Λ κ : ℝ}
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - κ • T x :=
   (dilatonOperator_eq_iff_of_finrank_eq_two hcov hn (h x hx).1).mp (h x hx).2
 
-/-- **The dilaton operator is linear** on `C²` germs (`laplacian_sub`, `hessian_trivial_sub`). -/
+/-- The dilaton operator is linear on `C²` germs (`laplacian_sub`, `hessian_trivial_sub`). -/
 theorem dilatonOperator_sub {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x) :
     dilatonOperator cov Λ (φ - ψ) x = dilatonOperator cov Λ φ x - dilatonOperator cov Λ ψ x := by
@@ -132,7 +143,7 @@ theorem dilatonOperator_sub {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMD
   simp only [sub_apply, smul_apply, smul_eq_mul, Pi.sub_apply, smul_eq_mul]
   ring
 
-/-- **The dilaton operator is additive** on `C²` germs (`laplacian_add`, `hessian_trivial_add`). -/
+/-- The dilaton operator is additive on `C²` germs (`laplacian_add`, `hessian_trivial_add`). -/
 theorem dilatonOperator_add {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x) :
     dilatonOperator cov Λ (φ + ψ) x = dilatonOperator cov Λ φ x + dilatonOperator cov Λ ψ x := by
@@ -154,7 +165,7 @@ theorem IsSolutionOn.add {Λ κ : ℝ}
     simp only [add_apply, smul_apply, smul_eq_mul, Pi.add_apply]
     ring⟩
 
-/-- **The difference of two solutions with the same source solves the vacuum equation.** -/
+/-- The difference of two solutions with the same source solves the vacuum equation. -/
 theorem IsSolutionOn.sub {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} {φ ψ : M → ℝ}
     (hφ : IsSolutionOn cov Λ κ T U φ) (hψ : IsSolutionOn cov Λ κ T U ψ) :
@@ -177,11 +188,11 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProd
 
 public section
 
-/-- **Vacuum solutions on a quadric are restricted linear functions** (Cui–Kolchmeyer (4.62)):
+/-- Vacuum solutions on a quadric are restricted linear functions ([CK], (4.62)):
 on a preconnected open subset `U` of an isometric quadric `⟪ι, ι⟫ = c` of dimension `n ≠ 1`, with
 `Λ = (n - 1) / c`, the classical solutions of the vacuum equation are the `C²` functions equal to
-`⟪Z, ι⟫` on `U`. The equation says `Hess φ = -(φ / c) g` (trace reversal), which the host
-characterizes (`IsQuadricImmersion.exists_eq_inner_of_hessian_eq`). -/
+`⟪Z, ι⟫` on `U`. The equation says `Hess φ = -(φ / c) g` (trace reversal), whose solutions
+are characterized by `IsQuadricImmersion.exists_eq_inner_of_hessian_eq`. -/
 theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) {φ : M → ℝ} :
@@ -214,8 +225,8 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
     rw [cov.hessian_trivial_congr_of_eventuallyEq (hφ x hx) hloc,
       h.hessian_inner_const hι hcov Z x, hZ x hx]
 
-/-- **A vacuum solution on a nonempty preconnected open subset of a quadric is `⟪Z, ι⟫` for a
-unique `Z`** (**`isSolutionOn_zero_iff_exists_inner`**, `IsQuadricImmersion.eq_of_inner_eq_inner`).
+/-- A vacuum solution on a nonempty preconnected open subset of a quadric is `⟪Z, ι⟫` for a
+unique `Z` (`isSolutionOn_zero_iff_exists_inner`, `IsQuadricImmersion.eq_of_inner_eq_inner`).
 -/
 theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1)
@@ -228,9 +239,9 @@ theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
     h.eq_of_inner_eq_inner hU hne fun x hx ↦ (hZ' x hx).symm.trans (hZ x hx)⟩,
     fun h ↦ h.exists⟩
 
-/-- **Uniqueness**: on a preconnected open subset `U` of a quadric, two solutions with the same
+/-- Uniqueness: on a preconnected open subset `U` of a quadric, two solutions with the same
 source that agree on a nonempty open subset of `U` agree on `U`: their difference is a vacuum
-solution `⟪Z, ι⟫` (**`isSolutionOn_zero_iff_exists_inner`**) vanishing on an open set, so `Z = 0`
+solution `⟪Z, ι⟫` (`isSolutionOn_zero_iff_exists_inner`) vanishing on an open set, so `Z = 0`
 (`IsQuadricImmersion.eq_of_inner_eq_inner`). -/
 theorem IsSolutionOn.eqOn_of_eqOn (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1) {κ : ℝ}
@@ -265,7 +276,7 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
 
 public section
 
-/-- **The dilaton operator is local**: for a metric connection it depends only on the germ of a
+/-- The dilaton operator is local: for a metric connection it depends only on the germ of a
 `C²` function. -/
 theorem dilatonOperator_congr (hcov : cov.IsMetricCompatible) {Λ : ℝ} {φ ψ : M → ℝ} {x : M}
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (h : φ =ᶠ[𝓝 x] ψ) :
@@ -275,7 +286,7 @@ theorem dilatonOperator_congr (hcov : cov.IsMetricCompatible) {Λ : ℝ} {φ ψ 
     hcov.laplacian_eq_trace_hessian hψ, cov.hessian_trivial_congr_of_eventuallyEq hφ h,
     h.eq_of_nhds]
 
-/-- **Solutions are local**: on an open set, functions that agree there solve the dilaton equation
+/-- Solutions are local: on an open set, functions that agree there solve the dilaton equation
 together. -/
 theorem isSolutionOn_congr (hcov : cov.IsMetricCompatible) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} (hU : IsOpen U)
@@ -288,7 +299,7 @@ theorem isSolutionOn_congr (hcov : cov.IsMetricCompatible) {Λ κ : ℝ}
   · rw [dilatonOperator_congr hcov ((hψ x hx).1.congr_of_eventuallyEq (hev x hx)) (hev x hx),
       (hψ x hx).2]
 
-/-- **The dilaton operator is natural under local isometries**: for a `C²` map `f` whose
+/-- The dilaton operator is natural under local isometries: for a `C²` map `f` whose
 differential preserves the metric near `x`, between manifolds of the same dimension,
 `D(ψ ∘ f)(a, b) = D ψ (df a, df b)` with `D = (□ + Λ) g - Hess`
 (`IsLeviCivitaConnection.laplacian_comp_of_isometry`, `hessian_comp_of_isometry`). -/
@@ -306,7 +317,7 @@ theorem dilatonOperator_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
     PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ), PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ),
     hiso.self_of_nhds]
 
-/-- **Vacuum solutions are transported by isometric partial diffeomorphisms**: for a `C^n` partial
+/-- Vacuum solutions are transported by isometric partial diffeomorphisms: for a `C^n` partial
 diffeomorphism `Ψ`, `2 ≤ n`, between manifolds of the same dimension whose differential preserves
 the metric on its source, and `V` in the source, `ψ ∘ Ψ` solves the vacuum dilaton equation on `V`
 exactly when `ψ` solves it on `Ψ '' V`. -/
