@@ -36,7 +36,10 @@ test fields `χ X♭ ⊗ X♭`, whose pairing with `S` is `χ S(X, X)`; noether'
 * `T2Space M`: ROUTE (noether's continuous fundamental lemma and integrability criterion, and the
   bump-function extension of a tangent vector).
 * The metric of class `C^n`: ROUTE (it makes the test fields `X♭ ⊗ X♭` of class `C^n`).
-* `IsManifold I ∞ M`, `n : ℕ`: ROUTE (bump functions and the tangent bundle of class `C^n`).
+* `IsManifold I (n + 1) M`, `n : ℕ`: ROUTE (the tangent bundle is of class `C^n`,
+  `TangentBundle.contMDiffVectorBundle`, so `v` extends to a `C^n` field; bump functions are `C^n`
+  already at class `n`, `SmoothBumpFunction.contMDiff_of_le`). `IsManifold I 1 M`, which it implies,
+  is stated for elaboration: it gives the tangent bundle the topology the metric's binder needs.
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace
@@ -68,8 +71,8 @@ namespace PseudoRiemannian
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {n : ℕ}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 1 M] {n : ℕ}
+  [IsManifold I (n + 1) M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
 
@@ -99,9 +102,9 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
           Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
             x b)) :
     A = B := by
-  have : IsManifold I (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold I n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold I 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
   have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := (n : ℕ∞ω)) zero_le
   set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=

@@ -69,9 +69,10 @@ the metric gives the dilaton equation: in dimension two the Einstein–Hilbert t
 * `finrank ℝ E = 2`: definition (the JT action; in every dimension the variation is
   `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity`, with `φ` times
   the Einstein tensor added).
-* `I.Boundaryless`, `IsManifold I ∞ M`, the metric of class `C³` (`C²` in
-  `action_stationary_iff_of_two`, the textbook class): as for Hilbert's variation
-  (`EinsteinHilbert.lean`; a boundary adds the flux of the current).
+* `I.Boundaryless`, `IsManifold I ∞ M`, the metric of class `C³` (in the `_of_two` principles a
+  `C²` metric, the textbook class, on a `C³` manifold, the class of a `C²` metric's Levi-Civita
+  connection): as for Hilbert's variation (`EinsteinHilbert.lean`; a boundary adds the flux of the
+  current).
 
 **Hypotheses** of `action_stationary_nullPatch_iff`: those of `action_stationary_iff` on the open
 submanifold (`R = 2` and integrability are theorems there); `∇^U` any Levi-Civita connection of the
@@ -107,9 +108,9 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  {n : ℕ} [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] {n : ℕ}
+  [IsManifold I (n + 1) M] [T2Space M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   [Fact (finrank ℝ E = 1 + 1)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
@@ -139,8 +140,7 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsLeviCivitaCo
     (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
   set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
-  have : IsManifold I (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold I n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
   have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := (2 : ℕ∞ω)) zero_le
   have hlaw (f : M → ℝ) : ∀ x (L : E →L[ℝ] E) b, f x * Manifold.volumeDensity (n := 1 + 1) I
@@ -176,7 +176,8 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsLeviCivitaCo
   have hscal : ∀ x, cov.scalarCurvature x = 2 := by
     intro x
     have key := Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero I
-      (r := ∞) le_rfl (n := 1 + 1) (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _))
+      (r := (n : ℕ∞ω)) (by exact_mod_cast le_top) (n := 1 + 1)
+      (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _))
       (f := fun y ↦ cov.scalarCurvature y - 2)
       (hcurv.sub
         continuous_const) (fun χ hχ hχc ↦ ?_) (x := x)
@@ -195,9 +196,9 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsLeviCivitaCo
   have hφ0 : ContMDiff I 𝓘(ℝ) ((0 + 1) + 1) φ := hφ.of_le (by norm_num)
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
-  have : IsManifold I (0 + 2) M := IsManifold.of_le (n := ∞) (by norm_num)
+  have : IsManifold I (0 + 2) M := by norm_num; infer_instance
   have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
-  have : IsManifold I (0 + 1 + 1) M := IsManifold.of_le (n := ∞) (by norm_num)
+  have : IsManifold I (0 + 1 + 1) M := by norm_num; infer_instance
   have hD : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% fun x ↦ dilatonOperator cov 1 φ x) := by
     have hL : ContMDiff I 𝓘(ℝ) 0 (fun x ↦ cov.laplacian φ x + 1 * φ x) :=
@@ -396,6 +397,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : 
               PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) +
           Imatter (gs s).metric) 0 0) ↔
       (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
+  have : IsManifold I (((3 : ℕ) : ℕ∞ω) + 1) M := by norm_num; infer_instance
   set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
   have hlaw (f : M → ℝ) :
@@ -530,7 +532,7 @@ public section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   [Fact (finrank ℝ E = 1 + 1)]
@@ -687,6 +689,7 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection)
               PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) +
           Imatter (gs s).metric) 0 0) ↔
       (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
+  have : IsManifold I (((2 : ℕ) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 3) (by norm_num)
   set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
   have hlaw (f : M → ℝ) :

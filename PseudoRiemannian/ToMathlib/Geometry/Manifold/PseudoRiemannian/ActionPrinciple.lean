@@ -72,9 +72,12 @@ Of `action_stationary_iff`.
   (`EinsteinHilbert.lean`, hypotheses of the relative variation).
 * The variations and the metric of class `C²`: the textbook regularity, at which the curvature of
   `g + s h` is named and the test fields `X♭ ⊗ X♭` of the fundamental lemma are admissible.
-* `I.Boundaryless`, `IsManifold I ∞ M`, `T2Space M`: ROUTE (the divergence theorem in Hilbert's
-  variation; bump functions in the fundamental lemma and in the construction of the families
-  `g + s h`, `exists_leviCivitaConnection_family_add_smul_of_two`).
+* `IsManifold I 3 M`: the class of the canonical predicate, whose `C¹` Levi-Civita connection of
+  a `C²` metric lives there (at `IsManifold I 2 M` the statement does not elaborate). The families
+  `g + s h` (`exists_leviCivitaConnection_family_add_smul_of_two`) and the fundamental lemma (at
+  `IsManifold I (2 + 1) M`) ask no more: bump functions are `C^n` at class `n`.
+* `I.Boundaryless`, `T2Space M`: ROUTE (the divergence theorem in Hilbert's variation; the density
+  integral and the fundamental lemma).
 * No `κ ≠ 0`; in `action_stationary_iff_of_ne_zero` it is FORCED (`(2 · 0)⁻¹ = 0`: the action is
   `S_m`, stationary for `S_m = 0` and `T = 0` whatever the metric, while flat space fails
   `G + g = 0`).
@@ -138,7 +141,7 @@ open PseudoRiemannian
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
@@ -154,7 +157,7 @@ local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
 
 /-- **The action principle of general relativity with matter** (Hilbert; Wald, *General
 Relativity*, Appendix E.1), in every dimension and signature and at every coupling `κ`: for a `C²`
-metric `g` with Levi-Civita connection `∇` on a smooth boundaryless manifold, a cosmological
+metric `g` with Levi-Civita connection `∇` on a `C³` boundaryless manifold, a cosmological
 constant `Λ`, and a continuous symmetric stress tensor `T` defined by a matter action `S_m` (its
 first variation along `g + s h` is `½ ∫ ⟨h, T⟩_g dvol_g`), the total action
 `∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_m(gₛ)` is stationary at `s = 0`
@@ -194,6 +197,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
               (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
             2 * κ * Smatter (gs s).metric) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ κ T := by
+  have : IsManifold I (((2 : ℕ) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 3) (by norm_num)
   have hlaw (f : M → ℝ) :
       ∀ x (L : E →L[ℝ] E) b, f x * dvol x (⇑L ∘ b) = |L.det| • (f x * dvol x b) :=
     fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]

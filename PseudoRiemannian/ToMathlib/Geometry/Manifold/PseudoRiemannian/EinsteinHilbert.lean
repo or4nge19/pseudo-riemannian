@@ -79,9 +79,11 @@ the cosmological term.
   it is FORCED (flat half-space `[0, ∞) × ℝ²`, `h = f g`: `G = 0`, while
   `δ (scal dvol) = -2 Δf dvol` integrates to the boundary flux of `∇f`, nonzero for suitable `f`).
 * `IsManifold I 3 M` (`…_of_two`): the class at which a `C²` metric is defined, its tangent bundle
-  being `C²`; at `IsManifold I 2 M` that bundle instance is missing. The `C³` corollaries keep
-  `IsManifold I ∞ M`, as does the construction of the family
-  (`exists_contMDiffPseudoRiemannianMetric_add_smul`): ROUTE.
+  being `C²`; at `IsManifold I 2 M` that bundle instance is missing. The families ask no more:
+  `exists_contMDiffPseudoRiemannianMetric_add_smul` holds at `IsManifold I 1 M` (at class `0` the
+  tangent bundle has no topology) and `exists_leviCivitaConnection_family_add_smul_of_two` at
+  `IsManifold I 3 M`, where a `C²` metric has its `C¹` Levi-Civita connection. The `C³` corollaries
+  are stated on smooth manifolds (`IsManifold I ∞ M`).
 * The metric `g` and `h` of class `C²` (`…_of_two`): the textbook regularity, below which
   `div div h` and the curvature have no classical meaning. The chart integrand is then not jointly
   `C¹`, but it factors through the 2-jets of `G` and `H` (`CurvatureInChart/Jet.lean`) into a
@@ -736,7 +738,7 @@ open PseudoRiemannian
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {n : ℕ}
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
   {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
@@ -745,13 +747,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M]
+omit [FiniteDimensional ℝ E] [I.Boundaryless]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] in
 /-- **Nondegeneracy is read in a chart**: a field of forms whose reading in the chart at `x₀` is
 invertible at `φ x` is nondegenerate at `x`. -/
-theorem _root_.PseudoRiemannian.nondegenerate_of_isInvertible_formInChart [IsManifold I 1 M]
-    {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
+theorem _root_.PseudoRiemannian.nondegenerate_of_isInvertible_formInChart {x₀ x : M}
+    (hx : x ∈ (chartAt H x₀).source)
     {B : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ}
     (hB : (formInChart x₀ B (extChartAt I x₀ x)).IsInvertible) (v : TangentSpace I x)
     (hv : ∀ w, B x v w = 0) : v = 0 := by
@@ -858,9 +860,11 @@ theorem _root_.PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul
     by_cases hx : x ∈ K
     · obtain ⟨x₀, hx₀t, hxV⟩ := mem_iUnion₂.1 (hcover hx)
       exact hs x₀ hx₀t x hxV v hv
-    · refine hnd0 x v fun w ↦ ?_
-      have := hv w
-      simpa [hg', hhK x hx] using this
+    · refine hnd0 x v fun w ↦ (Eq.trans ?_ (hv w))
+      rw [hg']
+      dsimp only
+      rw [hhK x hx, add_apply, add_apply, smul_apply, smul_apply, zero_apply, zero_apply,
+        smul_eq_mul, mul_zero, add_zero]
   refine ⟨fun s ↦ if H : ∀ x (v : TangentSpace I x), (∀ w, g' s x v w = 0) → v = 0 then
       ⟨g' s, hsy s, H, hsm s⟩ else ⟨g' 0, hsy 0, fun x v hv ↦ hnd0 x v fun w ↦ by
         simpa [hg'] using hv w, hsm 0⟩, ?_⟩
@@ -1384,7 +1388,7 @@ open PseudoRiemannian
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
