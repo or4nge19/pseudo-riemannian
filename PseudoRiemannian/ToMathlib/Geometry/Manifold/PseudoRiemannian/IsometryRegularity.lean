@@ -60,8 +60,10 @@ the second).
   nondegenerate point.
 * `PseudoRiemannian.fderiv_fderiv_apply_eq_christoffel`: **the transformation law of the
   Christoffel symbols** for a twice differentiable map pulling `h` back to `g`.
-* `PseudoRiemannian.contDiffAt_succ_of_eventually_apply_eq`: **the bootstrap**, a `C²` map pulling
-  a `C^n` form back to a `C^n` form is `C^(n + 1)`.
+* `PseudoRiemannian.contDiffAt_of_eventually_fderiv_fderiv_eq`,
+  `contDiffAt_succ_of_eventually_apply_eq`: **the bootstrap**, a `C²` solution of the law is as
+  regular as the symbols allow, and a `C²` map pulling a `C^n` form back to a `C^n` form is
+  `C^(n + 1)`.
 * `PseudoRiemannian.eventually_metricInChart_apply_eq`: near an interior point the metric in the
   chart at `x` is the pullback of the metric in the chart at `f x` by the chart representative.
 * `PseudoRiemannian.fderiv_fderiv_writtenInExtChartAt_eq_christoffel`: the law in charts,
@@ -187,15 +189,46 @@ theorem fderiv_fderiv_apply_eq_christoffel (hF : ∀ᶠ y in 𝓝 z, Differentia
   have hkey (c : V) : h (F z) (fderiv ℝ F z (christoffel g z a b) -
       christoffel h (F z) (fderiv ℝ F z a) (fderiv ℝ F z b) - fderiv ℝ (fderiv ℝ F) z a b)
         (fderiv ℝ F z c) = 0 := by
-    have hΓ := apply_christoffel hg a b c
-    have hΓ' := apply_christoffel hhi (fderiv ℝ F z a) (fderiv ℝ F z b) (fderiv ℝ F z c)
-    rw [hpull.self_of_nhds, hdG, hdG, hdG] at hΓ
-    rw [map_sub, map_sub, sub_apply, sub_apply, hΓ, hΓ', hsym b a, hsym c a, hsym c b,
-      hs (fderiv ℝ F z b)]
+    rw [map_sub, map_sub, sub_apply, sub_apply, ← hpull.self_of_nhds, apply_christoffel hg,
+      apply_christoffel hhi, hdG, hdG, hdG, hsym b a, hsym c a, hsym c b, hs (fderiv ℝ F z b)]
     ring
   refine (sub_eq_zero.mp (hhi.injective (ext fun w ↦ ?_))).symm
   obtain ⟨c, rfl⟩ := hsurj w
   rw [hkey c, map_zero, zero_apply]
+
+omit [FiniteDimensional ℝ W] in
+/-- **Bootstrap of the transformation law**: if `D²F = DF Γ - Γ'(DF, DF)` near `z`, for `F` of
+class `C²` near `z` and `Γ`, `Γ'` of class `C^m` at `z` and `F z`, then `F` is `C^(m + 2)` at
+`z`: the right side is as regular as `DF` and the symbols. -/
+theorem contDiffAt_of_eventually_fderiv_fderiv_eq {m : ℕ} {Γ : V → V →L[ℝ] V →L[ℝ] V}
+    {Γ' : W → W →L[ℝ] W →L[ℝ] W} (hΓ : ContDiffAt ℝ m Γ z) (hΓ' : ContDiffAt ℝ m Γ' (F z))
+    (hF : ∀ᶠ y in 𝓝 z, ContDiffAt ℝ 2 F y)
+    (hlaw : ∀ᶠ y in 𝓝 z, ∀ a b, fderiv ℝ (fderiv ℝ F) y a b =
+      fderiv ℝ F y (Γ y a b) - Γ' (F y) (fderiv ℝ F y a) (fderiv ℝ F y b)) :
+    ContDiffAt ℝ ((m + 1 : ℕ) + 1) F z := by
+  induction m with
+  | zero => exact hF.self_of_nhds.of_le (by norm_num)
+  | succ m ih =>
+    have hFm := ih (hΓ.of_le (by exact_mod_cast m.le_succ))
+      (hΓ'.of_le (by exact_mod_cast m.le_succ))
+    have hDF := hFm.fderiv_right (m := (m + 1 : ℕ)) le_rfl
+    have hD2 : ContDiffAt ℝ (m + 1 : ℕ) (fderiv ℝ (fderiv ℝ F)) z := by
+      rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+      intro a
+      rw [contDiffWithinAt_clm_apply]
+      intro b
+      rw [contDiffWithinAt_univ]
+      refine ContDiffAt.congr_of_eventuallyEq ?_ (hlaw.mono fun y hy ↦ hy a b)
+      exact (hDF.clm_apply ((hΓ.clm_apply contDiffAt_const).clm_apply contDiffAt_const)).sub
+        (((hΓ'.comp z (hFm.of_le le_self_add)).clm_apply
+          (hDF.clm_apply contDiffAt_const)).clm_apply (hDF.clm_apply contDiffAt_const))
+    have hDF2 : ContDiffAt ℝ ((m + 1 : ℕ) + 1) (fderiv ℝ F) z :=
+      contDiffAt_succ_iff_hasFDerivAt.2 ⟨fderiv ℝ (fderiv ℝ F), ⟨_, hF.mono fun y hy ↦
+        (hy.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp),
+          fun y hy ↦ hy.hasFDerivAt⟩, hD2⟩
+    rw [← Nat.cast_succ] at hDF2
+    exact contDiffAt_succ_iff_hasFDerivAt.2 ⟨fderiv ℝ F, ⟨_, hF.mono fun y hy ↦
+      hy.differentiableAt (by simp), fun y hy ↦ hy.hasFDerivAt⟩, hDF2⟩
 
 /-- **The bootstrap**: a `C²` map `F` that pulls a `C^n` form `h`, symmetric near `F z`, back to
 a `C^n` form `g` nondegenerate at `z`, between spaces of the same dimension, is `C^(n + 1)` at
@@ -211,8 +244,6 @@ theorem contDiffAt_succ_of_eventually_apply_eq {n : ℕ} (hg : ContDiffAt ℝ n 
   · exact hF.of_le (by norm_num)
   have hg' : ContDiffAt ℝ (m + 1 + 1) g z := by exact_mod_cast hg
   have hh' : ContDiffAt ℝ (m + 1 + 1) h (F z) := by exact_mod_cast hh
-  have hΓg := hg'.christoffel hgz
-  have hΓh := hh'.christoffel (hgz.isInvertible_of_apply_eq_apply hpull.self_of_nhds hdim)
   have hF2 : ∀ᶠ y in 𝓝 z, ContDiffAt ℝ 2 F y := hF.eventually (by simp)
   have hgi : ∀ᶠ y in 𝓝 z, (g y).IsInvertible :=
     hg.continuousAt.eventually (ContinuousLinearEquiv.isOpen.mem_nhds hgz)
@@ -227,31 +258,10 @@ theorem contDiffAt_succ_of_eventually_apply_eq {n : ℕ} (hg : ContDiffAt ℝ n 
       ((h1.eventually (by simp)).mono fun _ hy ↦ hy.differentiableAt (by simp))
       ((h1.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp)) h4 (h5 ·) h2 h3 hdim
       a b
-  have key (j : ℕ) (hj : j ≤ m + 1) : ContDiffAt ℝ ((j + 1 : ℕ) + 1) F z := by
-    induction j with
-    | zero => exact hF.of_le (by norm_num)
-    | succ j ih =>
-      have hFj := ih (by omega)
-      have hDF := hFj.fderiv_right (m := (j + 1 : ℕ)) le_rfl
-      have hjm : ((j + 1 : ℕ) : ℕ∞ω) ≤ m + 1 := by exact_mod_cast (by omega : j + 1 ≤ m + 1)
-      have hD2 : ContDiffAt ℝ (j + 1 : ℕ) (fderiv ℝ (fderiv ℝ F)) z := by
-        rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-        intro a
-        rw [contDiffWithinAt_clm_apply]
-        intro b
-        rw [contDiffWithinAt_univ]
-        refine ContDiffAt.congr_of_eventuallyEq ?_ (hlaw.mono fun y hy ↦ hy a b)
-        exact (hDF.clm_apply (((hΓg.of_le hjm).clm_apply contDiffAt_const).clm_apply
-          contDiffAt_const)).sub ((((hΓh.of_le hjm).comp z (hFj.of_le le_self_add)).clm_apply
-            (hDF.clm_apply contDiffAt_const)).clm_apply (hDF.clm_apply contDiffAt_const))
-      have hDF2 : ContDiffAt ℝ ((j + 1 : ℕ) + 1) (fderiv ℝ F) z :=
-        contDiffAt_succ_iff_hasFDerivAt.2 ⟨fderiv ℝ (fderiv ℝ F), ⟨_, hF2.mono fun y hy ↦
-          (hy.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp),
-            fun y hy ↦ hy.hasFDerivAt⟩, hD2⟩
-      rw [← Nat.cast_succ] at hDF2
-      exact contDiffAt_succ_iff_hasFDerivAt.2 ⟨fderiv ℝ F, ⟨_, hF2.mono fun y hy ↦
-        hy.differentiableAt (by simp), fun y hy ↦ hy.hasFDerivAt⟩, hDF2⟩
-  exact key (m + 1) le_rfl
+  exact contDiffAt_of_eventually_fderiv_fderiv_eq (m := m + 1)
+    (by exact_mod_cast hg'.christoffel hgz)
+    (by exact_mod_cast hh'.christoffel (hgz.isInvertible_of_apply_eq_apply hpull.self_of_nhds hdim))
+    hF2 hlaw
 
 end VectorSpace
 
