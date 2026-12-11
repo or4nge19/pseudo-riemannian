@@ -25,7 +25,10 @@ A C¹ scalar field φ with potential *V*, *V*(φ) continuous, is such a matter m
 −∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
 dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
 asks φ to be C² and adds the Klein–Gordon equation □φ = *V*′(φ), with *V* differentiable at φ;
-Einstein's equation implies it only where dφ ≠ 0.
+Einstein's equation implies it only where dφ ≠ 0. Varying the field instead, the first variation
+of the scalar action along φ + *s*ψ is ∫<sub>*M*</sub> ψ (□φ − *V*′(φ)) dμ<sub>*g*</sub> for
+compactly supported ψ, so for κ ≠ 0 the total action is stationary in the metric and in the field
+if and only if (*g*, φ) solves the Einstein–scalar system.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
 Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
 with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the

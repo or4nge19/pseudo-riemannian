@@ -264,8 +264,7 @@ theorem action_stationary_einsteinScalar_zero_coupling [MeasurableSpace V] [Bore
       ((isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein).1
         isEinsteinVacuum_trivialTangent |> (isLeviCivitaConnection_leviCivitaConnection
           𝓘(ℝ, V)).isEinsteinVacuum_iff_satisfiesEinstein.2)
-  · have h0 := (h.2 0).2.deriv
-    simp at h0
+  · simpa using (h.2 0).2.deriv
 
 end Action
 
@@ -346,8 +345,8 @@ theorem hasDerivAt_scalarFieldAction_id_line [MeasurableSpace ℝ] [BorelSpace �
               (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
                 (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0 :=
   ((isLeviCivitaConnection_leviCivitaConnection
-    𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num) contMDiff_id
-      (contDiff_const (c := (0 : ℝ)))).2
+    𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num)
+      contMDiff_id (contDiff_const (c := (0 : ℝ)))).2
     (fun x ↦ by rw [laplacian_id_line, deriv_const]) ψ K hψ hK hψK
 
 end Line

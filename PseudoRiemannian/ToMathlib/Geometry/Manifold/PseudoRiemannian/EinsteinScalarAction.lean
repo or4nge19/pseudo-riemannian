@@ -416,10 +416,7 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsLeviCivit
           (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
       ∀ x, cov.laplacian φ x = deriv V (φ x) := by
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
-  have : IsManifold I (0 + 1) M := by rw [zero_add]; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
-    rw [zero_add]; infer_instance
-  have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
     rw [zero_add]; infer_instance
   have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
   have hf : Continuous fun x ↦ cov.laplacian φ x - deriv V (φ x) :=
