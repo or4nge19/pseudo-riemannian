@@ -14,48 +14,50 @@ public import Mathlib.Analysis.ODE.ExistUnique
 # Geodesics of a connection
 
 A geodesic of a connection `∇` on the tangent bundle is a curve of zero acceleration,
-`cov.acceleration γ t = 0` (O'Neill, Chapter 3, "Geodesics"): the covariant derivative of the
-actual velocity in the native pullback bundle. In the chart `φ = extChartAt I x₀` this is the
-second-order system `(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)') = 0` with the connection coefficients
-`Γ = cov.connectionCoeff x₀` (O'Neill, Corollary 3.21, for any connection; for a Levi-Civita
-connection `Γ` is the Christoffel symbols of the metric,
-`IsLeviCivitaConnection.acceleration_eq_zero_iff`). For a `C¹` connection on a `C³` boundaryless
-manifold the system has a `C¹` right-hand side, so Picard–Lindelöf gives local existence
-(O'Neill, Lemma 3.22) and Grönwall gives uniqueness of the velocity on every connected open
-parameter domain (O'Neill, Lemma 3.23). No metric enters: these are statements about every
-connection on the tangent bundle, and pseudo-Riemannian geodesics, of any causal character, are the
-case of a Levi-Civita connection. Constancy of `⟪γ', γ'⟫` and of Killing momenta along geodesics is
-`Mathlib/Geometry/Manifold/PseudoRiemannian/FirstIntegrals.lean`.
-
-The curve type of `CovariantDerivative.acceleration` is a globally `C¹` map `ℝ → M`, while the
-solution of the geodesic system lives on a short interval; the existence theorem extends it by a
-smooth reparametrization that is the identity near the initial time
-(`Real.exists_contDiff_eqOn_id_mapsTo_Ioo`), so the produced curve is `C²` on `ℝ` and has zero
-acceleration on an interval around the initial time.
+`cov.acceleration γ t = 0`. In the chart `φ = extChartAt I x₀` this is the second-order system
+`(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)') = 0` for the connection coefficients
+`Γ = cov.connectionCoeff x₀`; equivalently, geodesics are the integral curves of the spray
+`(z, w) ↦ (w, -Γ(z)(w, w))`. For a `C¹` connection on a `C³` boundaryless Hausdorff manifold,
+a geodesic exists near any parameter with any initial velocity, and two geodesics with the same
+velocity at one parameter agree on every open preconnected parameter set on which both are
+geodesics. For a Levi-Civita connection `Γ` is given by the Christoffel symbols of the metric
+(`CovariantDerivative.IsLeviCivitaConnection.acceleration_eq_zero_iff`), and the geodesic first
+integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero` and
+`PseudoRiemannian.IsKilling.inner_velocity_eq_of_acceleration_eq_zero`.
 
 ## Main statements
 
-* `continuousLinearMapAt_velocity`, `symmL_deriv_eq_velocity`, `trivializationAt_velocity_snd`,
-  `velocity_eq_mk_symmL`: velocity in a chart.
-* `CovariantDerivative.continuousLinearMapAt_acceleration`: **the acceleration in a chart**,
-  `(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)')`; `acceleration_eq_zero_iff` is the geodesic equation
-  (O'Neill, Corollary 3.21).
-* `CovariantDerivative.exists_acceleration_eq_zero`: **local existence** of a geodesic with given
+* `continuousLinearMapAt_velocity`: the velocity in a chart.
+* `CovariantDerivative.continuousLinearMapAt_acceleration`: the acceleration in a chart,
+  `(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)')`.
+* `CovariantDerivative.acceleration_eq_zero_iff`: the geodesic equation in a chart (O'Neill,
+  Corollary 3.21).
+* `CovariantDerivative.exists_acceleration_eq_zero`: local existence of a geodesic with given
   initial velocity (O'Neill, Lemma 3.22).
-* `CovariantDerivative.velocity_eventuallyEq_of_acceleration_eq_zero`,
-  `velocity_eqOn_of_acceleration_eq_zero`, `eqOn_of_acceleration_eq_zero`: **uniqueness**: two
-  geodesics with the same velocity at one parameter agree, with their velocities, on every
-  connected open parameter domain where both are geodesics (O'Neill, Lemmas 3.22 and 3.23).
-* `CovariantDerivative.acceleration_comp_affine`, `acceleration_const`: affine reparametrizations
-  of geodesics and constant curves are geodesics.
+* `CovariantDerivative.eqOn_of_acceleration_eq_zero`: uniqueness of geodesics (O'Neill,
+  Lemma 3.23).
+* `CovariantDerivative.acceleration_comp_affine`: affine reparametrizations of geodesics are
+  geodesics (O'Neill, Lemma 3.26).
 * `CovariantDerivative.hasDerivAt_extChartAt_of_acceleration_eq_zero`,
-  `exists_acceleration_eq_zero_of_hasDerivAt`: **geodesics are the integral curves of the spray**
-  `(z, w) ↦ (w, -Γ(z)(w, w))` in a chart, in both directions.
+  `CovariantDerivative.exists_acceleration_eq_zero_of_hasDerivAt`: geodesics are the integral
+  curves of the spray in a chart, and conversely.
+
+## Implementation notes
+
+A curve is a `C¹` map defined on all of `ℝ`, as in `CovariantDerivative.acceleration`, while a
+solution of the geodesic system lives on a short interval. The existence theorems compose it with
+a smooth map that is the identity near the initial time
+(`Real.exists_contDiff_eqOn_id_mapsTo_Ioo`): the curve produced is `C²` on `ℝ` but a geodesic
+only on an interval around the initial time.
+
+O'Neill proves Corollary 3.21 and Lemmas 3.22 and 3.23 for the Levi-Civita connection of a smooth
+metric; here the first holds for every connection on the tangent bundle, and the other two for
+every `C¹` connection on the tangent bundle of a `C³` manifold.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 3, Corollary 3.21 and Lemmas 3.22, 3.23.
+  Press (1983), Chapter 3 (Corollary 3.21, Lemmas 3.22, 3.23 and 3.26, Proposition 3.28).
 -/
 
 open Bundle Set Filter Metric NormedSpace ContinuousLinearMap
@@ -103,7 +105,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 public section
 
 omit [FiniteDimensional ℝ E] in
-/-- **Velocity in a chart**: its readout in the tangent frame at `x₀` is the derivative of the
+/-- The velocity in a chart: its readout in the tangent frame at `x₀` is the derivative of the
 chart representative of the curve. -/
 theorem continuousLinearMapAt_velocity [IsManifold I 1 M] {γ : ℝ → M} {x₀ : M} {t : ℝ}
     (ht : γ t ∈ (chartAt H x₀).source) (hγ : MDiffAt γ t) :
@@ -155,7 +157,7 @@ variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M �
 
 public section
 
-/-- **The acceleration in a chart**: its readout in the tangent frame at `x₀` is
+/-- The acceleration in a chart: its readout in the tangent frame at `x₀` is
 `(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)')`, with `Γ` the connection coefficients of `cov` in the chart. -/
 theorem continuousLinearMapAt_acceleration (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {x₀ : M} {t : ℝ}
     (ht : γ t ∈ (chartAt H x₀).source) (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
@@ -176,9 +178,9 @@ theorem continuousLinearMapAt_acceleration (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) 
     exact continuousLinearMapAt_velocity hu (hd u)
   · rw [connectionCoeff_apply cov ht hT, symmL_deriv_eq_velocity ht (hd t)]
 
-/-- **The geodesic equation in a chart** (O'Neill, Corollary 3.21, for any connection): a curve
-has zero acceleration at `t` exactly when its chart representative solves
-`z'' + Γ(z', z') = 0` there. -/
+/-- The geodesic equation in a chart (O'Neill, Corollary 3.21, here for any connection): a curve
+has zero acceleration at `t` exactly when its chart representative solves `z'' + Γ(z', z') = 0`
+there. -/
 theorem acceleration_eq_zero_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {x₀ : M} {t : ℝ}
     (ht : γ t ∈ (chartAt H x₀).source) (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     cov.acceleration γ t = 0 ↔
@@ -191,11 +193,10 @@ theorem acceleration_eq_zero_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {x₀ : M}
   rw [← Trivialization.symmL_continuousLinearMapAt (R := ℝ) _ hT (cov.acceleration γ t), h,
     map_zero]
 
-/-- **A geodesic is an integral curve of the spray in a chart** (O'Neill, Proposition 3.28, in a
-chart): where `γ` is `C²` with zero acceleration, its chart representative `z = φ ∘ γ` and chart
-velocity `z'` have derivative `(z', -Γ(z)(z', z'))`, the quadratic spray of the connection
-coefficients (`acceleration_eq_zero_iff`). Conversely, solutions of the spray are geodesics
-(`exists_acceleration_eq_zero_of_hasDerivAt`). -/
+/-- A geodesic is an integral curve of the spray in a chart (O'Neill, Proposition 3.28, read in
+a chart): where `γ` is `C²` with zero acceleration, its chart representative `z = φ ∘ γ` and chart
+velocity `z'` have derivative `(z', -Γ(z)(z', z'))`. The converse is
+`CovariantDerivative.exists_acceleration_eq_zero_of_hasDerivAt`. -/
 theorem hasDerivAt_extChartAt_of_acceleration_eq_zero (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {x₀ : M} {t : ℝ}
     (ht : γ t ∈ (chartAt H x₀).source) (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t)
     (ha : cov.acceleration γ t = 0) :
@@ -225,10 +226,9 @@ variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
 
 public section
 
-/-- **Local existence of geodesics** (O'Neill, Lemma 3.22): for a `C¹` connection on the tangent
+/-- Local existence of geodesics (O'Neill, Lemma 3.22): for a `C¹` connection on the tangent
 bundle of a `C³` boundaryless manifold and every tangent vector `v`, there is a `C²` curve with
-velocity `v` at `t₀` and zero acceleration on an interval around `t₀`. The curve solves the
-geodesic system in the chart at the foot of `v` (Picard–Lindelöf for a `C¹` field). -/
+velocity `v` at `t₀` and zero acceleration on an interval around `t₀`. -/
 theorem exists_acceleration_eq_zero (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     [ContMDiffCovariantDerivative cov 1] (v : TangentBundle I M) (t₀ : ℝ) :
     ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, ContMDiff 𝓘(ℝ) I 2 γ ∧ velocity I γ t₀ = v ∧
@@ -353,9 +353,8 @@ variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
 
 public section
 
-/-- **Local uniqueness of geodesics** (O'Neill, Lemma 3.22): two curves of zero acceleration near
-`t₀` with the same velocity at `t₀` have the same velocity near `t₀`. In the chart at the common
-foot point both solve the geodesic system, whose right-hand side is `C¹`, hence Lipschitz. -/
+/-- Local uniqueness of geodesics (O'Neill, Lemma 3.22): two curves that are `C²` with zero
+acceleration near `t₀` and have the same velocity at `t₀` have the same velocity near `t₀`. -/
 theorem velocity_eventuallyEq_of_acceleration_eq_zero {α β : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {t₀ : ℝ}
     (hα : ∀ᶠ t in 𝓝 t₀, ContMDiffAt 𝓘(ℝ) I 2 α t ∧ cov.acceleration α t = 0)
     (hβ : ∀ᶠ t in 𝓝 t₀, ContMDiffAt 𝓘(ℝ) I 2 β t ∧ cov.acceleration β t = 0)
@@ -427,10 +426,9 @@ theorem velocity_eventuallyEq_of_acceleration_eq_zero {α β : C^1⟮𝓘(ℝ), 
   rw [velocity_eq_mk_symmL hαt.1 ((α.contMDiff t).mdifferentiableAt one_ne_zero),
     velocity_eq_mk_symmL hβt.1 ((β.contMDiff t).mdifferentiableAt one_ne_zero), hd, hαβ]
 
-/-- **Uniqueness of geodesics** (O'Neill, Lemma 3.23): two curves of zero acceleration on a
-connected open parameter domain with the same velocity at one parameter have the same velocity
-throughout. The set where the velocities agree near a point is open, and closed in the domain by
-continuity of the curves and of their chart velocities. -/
+/-- Uniqueness of geodesics (O'Neill, Lemma 3.23): two curves that are `C²` with zero
+acceleration on an open preconnected parameter set, and have the same velocity at one parameter,
+have the same velocity on the whole set. -/
 theorem velocity_eqOn_of_acceleration_eq_zero {α β : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ}
     (hs : IsOpen s) (hsc : IsPreconnected s) (hα : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 α t)
     (hβ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 β t) (hαa : ∀ t ∈ s, cov.acceleration α t = 0)
@@ -480,8 +478,8 @@ theorem velocity_eqOn_of_acceleration_eq_zero {α β : C^1⟮𝓘(ℝ), ℝ; I, 
       velocity_eq_mk_symmL hβx ((β.contMDiff t).mdifferentiableAt one_ne_zero), hd, hαβ]
   exact fun t ht ↦ (hsub ht).eq_of_nhds
 
-/-- Two curves of zero acceleration on a connected open parameter domain with the same velocity
-at one parameter coincide there (O'Neill, Lemma 3.23). -/
+/-- Two curves that are `C²` with zero acceleration on an open preconnected parameter set, and
+have the same velocity at one parameter, coincide there (O'Neill, Lemma 3.23). -/
 theorem eqOn_of_acceleration_eq_zero {α β : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ}
     (hs : IsOpen s) (hsc : IsPreconnected s) (hα : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 α t)
     (hβ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 β t) (hαa : ∀ t ∈ s, cov.acceleration α t = 0)
@@ -502,9 +500,9 @@ variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M �
 
 public section
 
-/-- **Acceleration under an affine parameter change** (O'Neill, Lemma 3.26): for `φ t = a t + b`,
-the acceleration of `γ ∘ φ` is `a²` times that of `γ` (`acceleration_comp` with `φ'' = 0`), so
-affine reparametrizations of geodesics are geodesics. -/
+/-- Acceleration under an affine parameter change `φ t = a t + b`: the acceleration of `γ ∘ φ` is
+`a²` times that of `γ`, so affine reparametrizations of geodesics are geodesics (one direction of
+O'Neill, Lemma 3.26). -/
 theorem acceleration_comp_affine (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) (φ : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯)
     {a b : ℝ} (hφ : ∀ t, φ t = a * t + b) {t : ℝ} (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ (φ t)) :
     cov.acceleration (γ.comp φ) t = a ^ 2 • cov.acceleration γ (φ t) := by
@@ -520,8 +518,7 @@ omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
 theorem velocity_const (p : M) (t : ℝ) : velocity I (fun _ : ℝ ↦ p) t = ⟨p, 0⟩ := by
   simp only [velocity, mfderiv_const, zero_apply]
 
-/-- **A constant curve has zero acceleration**, as the reparametrization of itself by a constant
-(`acceleration_comp`). -/
+/-- A constant curve has zero acceleration. -/
 theorem acceleration_const (p : M) (t : ℝ) :
     cov.acceleration (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯) t = 0 := by
   have hc : ((ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) : ℝ → ℝ) = fun _ ↦ 0 := rfl
@@ -547,7 +544,7 @@ variable [T2Space M] [IsManifold I 3 M]
 
 public section
 
-/-- **A solution of the geodesic system in a chart is a geodesic**: if `z' = w` and
+/-- A solution of the geodesic system in a chart is a geodesic: if `z' = w` and
 `w' = -Γ(z)(w, w)` on `(-δ, δ)` in the chart at `x`, there is a `C²` curve on `ℝ`, a geodesic on
 `(-δ / 2, δ / 2)`, that reads `z` in the chart with velocity `w` read in the frame at `x` there and
 stays in the chart. It is `φ⁻¹ ∘ z` composed with a smooth reparametrization that is the identity

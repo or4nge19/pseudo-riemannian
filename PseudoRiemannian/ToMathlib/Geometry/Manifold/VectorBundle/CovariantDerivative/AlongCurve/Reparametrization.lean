@@ -11,9 +11,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Reparametrization of covariant derivatives along curves
 
-An arbitrary differentiable section along a curve obeys the one-variable chain rule under
-every `C¹` reparametrization, including maps with zero derivative. The section need not be
-the restriction of an ambient section and the parameter map need not be invertible.
+For a `C¹` change of parameter `φ : 𝕜 → 𝕜`, the covariant derivative of `σ ∘ φ` along `γ ∘ φ` is
+`φ'` times the covariant derivative of `σ` along `γ`
+(`CovariantDerivative.covDerivAlong_comp`). The section `σ` along `γ` is any section
+differentiable at the point, not necessarily the restriction of a section of `V`, and `φ` need
+not be invertible: `φ'` may vanish.
 -/
 
 public section
@@ -34,8 +36,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [∀ x, ContinuousSMul 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V]
   [ContMDiffVectorBundle 1 F V I]
 
-/-- **Reparametrization chain rule.** The scalar speed multiplies the covariant derivative
-of an arbitrary differentiable section along the original curve. -/
+/-- Chain rule for reparametrization: the derivative of `φ` multiplies the covariant derivative
+along the original curve. -/
 theorem covDerivAlong_comp (cov : CovariantDerivative I F V)
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (φ : C^1⟮𝓘(𝕜), 𝕜; 𝓘(𝕜), 𝕜⟯)
     {σ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t} {t : 𝕜}

@@ -10,30 +10,36 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Divergence
 
 /-!
-# The continuity equation along integral curves
+# Transport of a density along integral curves
 
-The trace of a connection determines the expansion of a velocity field. A conserved current
-has density multiplied by the exponential of minus the accumulated expansion. This needs
-only integrability of expansion along the trajectory and applies in vacuum. It is the
-continuity-equation step in Choquet-Bruhat and Friedrich, *Motion of Isolated bodies*, §2.3.
-<https://arxiv.org/pdf/gr-qc/0605096#page=7>
+Let `U` be a vector field on `M`, `D` a connection on `TM` and `ρ : M → ℝ`. Along an integral
+curve `γ` of `U`, the derivative of `ρ ∘ γ` is `div (ρ U) - ρ div U`, with the divergence of `D`.
+If `ρ U` is divergence-free along `γ`, then `ρ (γ b)` is `ρ (γ a)` times the exponential of minus
+the integral of `div U` along `γ` from `a` to `b`, assuming only that `div U ∘ γ` is integrable;
+if `ρ (γ a) > 0`, then `ρ ∘ γ` tends to `+∞` exactly when that integral tends to `-∞`. In
+relativity this is the continuity equation for the density of a conserved current.
 
-## Hypotheses
+## Main statements
 
-* `0 < ρ (γ a)` in `IsMIntegralCurveOn.tendsto_density_atTop_iff` is **forced**: for `ρ = 0`
-  the current vanishes, `ρ ∘ γ` never tends to `+∞`, while for `U = -x ∂ₓ` on flat `ℝ`,
-  `γ t = e^{-t}` and `l = atTop` the accumulated expansion `-(t - a)` tends to `-∞`. For
-  `ρ (γ a) < 0` the density tends to `-∞` instead.
-* Integrability of the expansion along `γ` is **forced**, through the junk value of the interval
-  integral: on flat `ℝ²` let `U = (1, -2y/x)`, `γ t = (t, 0)` and `ρ = g(x)` with `g = x²` for
-  `x ≤ 0` and `g = 2x²` for `x > 0`. Then `ρ` is differentiable, `ρ • U` is divergence-free
-  along `γ` off `t = 0`, the expansion `-2/t` is not integrable on `[-1, 1]`, and
-  `ρ (γ 1) = 2 ≠ 1 = ρ (γ (-1))`, while the formula with `∫ = 0` would give equality.
-* Differentiability of `ρ` at every interior point of the curve is the **route**: it makes
-  `ρ ∘ γ` absolutely continuous through `eq_exp_neg_integral_smul_of_differentiableOn_of_ae`.
-  Owed (`docs/FidelityAudit.md`, "Weak evolution", census): the same statements with `hc` and
-  `hρ` replaced by absolute continuity of `ρ ∘ γ` and differentiability of `ρ` at almost every
-  `γ t`.
+* `IsMIntegralCurveAt.hasDerivAt_comp_divergence_smul`: the derivative of `ρ` along `γ`.
+* `IsMIntegralCurveOn.eq_exp_neg_integral_divergence_mul`: the solution formula on `[a, b]`.
+* `IsMIntegralCurveOn.tendsto_density_atTop_iff`: the density blows up exactly when the
+  integrated divergence tends to `-∞`.
+
+## Implementation notes
+
+Integrability of `div U ∘ γ` cannot be dropped, because a non-integrable interval integral is
+`0`: on `ℝ²` with the flat connection, `U = (1, -2y/x)`, `γ t = (t, 0)` and `ρ` equal to `x²` for
+`x ≤ 0` and to `2x²` for `x > 0` give `ρ (γ 1) = 2 ≠ 1 = ρ (γ (-1))`.
+
+## TODO
+
+The same statements for `ρ ∘ γ` absolutely continuous and `ρ` differentiable at almost every
+`γ t`, instead of differentiable at every interior point.
+
+## References
+
+* Y. Choquet-Bruhat, H. Friedrich, *Motion of isolated bodies*, arXiv:gr-qc/0605096.
 -/
 
 public section
@@ -46,8 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {U : Π x : M, TangentSpace I x} {γ : ℝ → M} {ρ : M → ℝ} {a b : ℝ}
 
-/-- Along the velocity field the derivative of density is the divergence of the current
-minus density times expansion. -/
+/-- Along an integral curve of `U`, the derivative of `ρ ∘ γ` is `div (ρ U) - ρ div U`. -/
 theorem IsMIntegralCurveAt.hasDerivAt_comp_divergence_smul {t : ℝ}
     (hγ : IsMIntegralCurveAt γ U t) (D : CovariantDerivative I E (TangentSpace I : M → Type _))
     (hρ : MDiffAt ρ (γ t)) (hU : MDiffAt (T% U) (γ t)) :
@@ -62,8 +67,9 @@ theorem IsMIntegralCurveAt.hasDerivAt_comp_divergence_smul {t : ℝ}
   rw [D.divergence_smul hU hρ, add_sub_cancel_left, ← he]
   exact (mdifferentiableAt_iff_differentiableAt.mp (hρ.comp t hd)).hasDerivAt
 
-/-- The exact density multiplier for a conserved current on an oriented segment of a
-worldline. Expansion may be unbounded, and the density may have either sign. -/
+/-- If `ρ U` is divergence-free along an integral curve `γ` of `U` on `[a, b]`, then
+`ρ (γ b)` is `ρ (γ a)` times the exponential of minus the integral of `div U` along `γ`.
+The divergence need only be integrable, and `ρ` may have either sign. -/
 theorem IsMIntegralCurveOn.eq_exp_neg_integral_divergence_mul
     (hγ : IsMIntegralCurveOn γ U (uIcc a b))
     (D : CovariantDerivative I E (TangentSpace I : M → Type _))
@@ -84,8 +90,8 @@ theorem IsMIntegralCurveOn.eq_exp_neg_integral_divergence_mul
     simpa only [htM ht', zero_sub, Function.comp_apply, smul_eq_mul, neg_mul, mul_neg, mul_comm]
       using (hg t ht').hasDerivAt_comp_divergence_smul D (hρ t ht') (htU ht')
 
-/-- Positive density diverges precisely when the accumulated expansion tends to minus
-infinity. The filter can approach a finite endpoint or an infinite end of the worldline. -/
+/-- If `ρ (γ a) > 0`, then `ρ ∘ γ` tends to `+∞` along `l` exactly when the integral of `div U`
+along `γ` tends to `-∞`; `l` may approach a finite endpoint of `s` or an infinite end. -/
 theorem IsMIntegralCurveOn.tendsto_density_atTop_iff
     {s : Set ℝ} {l : Filter ℝ} (hγ : IsMIntegralCurveOn γ U s) (hs : IsPreconnected s)
     (D : CovariantDerivative I E (TangentSpace I : M → Type _)) (ha : a ∈ s)

@@ -10,19 +10,25 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Local connection forms
 
-The difference between a connection and the flat derivative of a trivialization is a native
-endomorphism-valued one-form. Its evaluation on a differentiable section records precisely
-the correction to the derivative of its coordinate readout.
+The local connection form of a connection `∇` on `V` in a trivialization `e` is the difference
+between `∇` and the flat covariant derivative of `e` on its base set, a one-form with values in
+the endomorphisms of `V`. On a section differentiable at a point of the base set it is `∇σ`
+minus the derivative of the coordinates of `σ` in `e`, so `∇` is that derivative plus the form.
 
-The complete scalar field and finite-dimensional model fibre are inherited from Mathlib's
-`IsCovariantDerivativeOn.difference`. No finite-dimensionality of the base is required.
+## Main definitions
 
-Ported from
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LocalConnectionForm.lean`
-at `AutoFormalizer@e6a5f970c556ae61c99c185707630ee983eb3065`. Pin adaptations: public modules,
-local imports, exposed data, omission of the unused `IsManifold I 1 M` instance, and a
-decomposition lemma for the connection. The separate connection-form smoothness development
-is not imported.
+* `CovariantDerivative.localConnectionForm`: the local connection form in a trivialization.
+
+## Main statements
+
+* `CovariantDerivative.localConnectionForm_apply`: the form on a differentiable section.
+* `CovariantDerivative.eq_flatCovariantDerivative_add_localConnectionForm`: `∇` is the flat
+  derivative of `e` plus the local connection form.
+
+## Implementation notes
+
+The complete scalar field and the finite-dimensional model fibre are the hypotheses of
+`IsCovariantDerivativeOn.difference`; the base may be infinite-dimensional.
 -/
 
 public noncomputable section
@@ -46,20 +52,17 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {cov : (Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x)}
 
 variable (I) in
-/-- **The local connection form of `∇` relative to a trivialization `e`.**
-
-The difference between `∇` and the flat covariant derivative that `e` carries on its base set,
-as a one-form valued in the endomorphisms of `V`.  These are the connection coefficients
-(Christoffel data) of `∇` in the frame `e`; outside `e.baseSet` it is `0` by convention, inherited
-from `IsCovariantDerivativeOn.difference`. -/
+/-- The *local connection form* of `∇` in a trivialization `e`: the difference between `∇` and
+the flat covariant derivative of `e` on its base set, as a one-form valued in the endomorphisms
+of `V`. It is `0` off `e.baseSet`. -/
 @[expose]
 def localConnectionForm (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (x : M) :
     V x →L[𝕜] TangentSpace I x →L[𝕜] V x :=
   hcov.difference (e.isCovariantDerivativeOn_flatCovariantDerivative (I := I)) x
 
-/-- **The defining readout of the connection coefficients**: on a differentiable section, `Γ_e`
-computes the deviation of `∇` from the flat derivative of the frame `e`. -/
+/-- On a section differentiable at `x ∈ e.baseSet`, the local connection form is `∇σ` minus the
+flat derivative of `e`. -/
 @[simp]
 theorem localConnectionForm_apply (e : Trivialization F (π F V)) [e.IsLinear 𝕜]
     [MemTrivializationAtlas e] (hcov : IsCovariantDerivativeOn F cov e.baseSet)
@@ -67,7 +70,8 @@ theorem localConnectionForm_apply (e : Trivialization F (π F V)) [e.IsLinear �
     localConnectionForm I e hcov x (σ x) = cov σ x - e.flatCovariantDerivative I σ x :=
   IsCovariantDerivativeOn.difference_apply _ _ hx hσ
 
-/-- A connection is the derivative of the coordinate readout plus its connection form. -/
+/-- On `e.baseSet`, a connection is the flat derivative of `e` plus the local connection
+form. -/
 theorem eq_flatCovariantDerivative_add_localConnectionForm
     (e : Trivialization F (π F V)) [e.IsLinear 𝕜] [MemTrivializationAtlas e]
     (hcov : IsCovariantDerivativeOn F cov e.baseSet)
@@ -76,20 +80,16 @@ theorem eq_flatCovariantDerivative_add_localConnectionForm
   rw [localConnectionForm_apply e hcov hx hσ]
   abel
 
-/-- **`Γ_e` measures the failure of `e` to be a parallel frame.**  It vanishes on the value of a
-differentiable section exactly when `∇` agrees there with the flat derivative of `e`.
-
-In particular `Γ_e` is not identically zero for a general connection: it is zero at `x` on all
-differentiable sections precisely when `e` is parallel for `∇` at `x`. -/
+/-- The local connection form vanishes on the value of a section differentiable at
+`x ∈ e.baseSet` exactly when `∇` agrees there with the flat derivative of `e`. -/
 theorem localConnectionForm_apply_eq_zero_iff (e : Trivialization F (π F V)) [e.IsLinear 𝕜]
     [MemTrivializationAtlas e] (hcov : IsCovariantDerivativeOn F cov e.baseSet)
     {x : M} (hx : x ∈ e.baseSet := by trivial) {σ : Π x, V x} (hσ : MDiffAt (T% σ) x) :
     localConnectionForm I e hcov x (σ x) = 0 ↔ cov σ x = e.flatCovariantDerivative I σ x := by
   rw [localConnectionForm_apply e hcov hx hσ, sub_eq_zero]
 
-/-- The flat connection of a trivialization has vanishing connection coefficients in that same
-trivialization — the frame `e` is parallel for its own flat derivative.  This is the base case of
-the transformation law and the sanity check that the normalisation is right. -/
+/-- The local connection form of the flat covariant derivative of `e`, in `e`, vanishes on
+`e.baseSet`. -/
 theorem localConnectionForm_flatCovariantDerivative (e : Trivialization F (π F V)) [e.IsLinear 𝕜]
     [MemTrivializationAtlas e] {x : M} (hx : x ∈ e.baseSet := by trivial)
     {σ : Π x, V x} (hσ : MDiffAt (T% σ) x) :

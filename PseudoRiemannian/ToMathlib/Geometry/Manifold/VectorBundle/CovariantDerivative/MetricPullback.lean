@@ -12,10 +12,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 /-!
 # Pullback of metric-compatible connections
 
-The covariant derivative of the metric pulls back with a connection. Consequently a
-metric-compatible connection remains compatible with the native pullback metric.
-The proof tests the metric derivative on pullbacks of local extensions in the original
-bundle and uses the connection and scalar chain rules.
+Along a `C¹` map `f`, the covariant derivative of the metric for the pullback connection on
+`f *ᵖ V` is that of the original connection composed with the derivative of `f`. Hence a metric
+connection pulls back to a metric connection for the pullback metric, and along a curve the
+derivative of `⟪σ, τ⟫` is `⟪∇σ, τ⟫ + ⟪σ, ∇τ⟫` for the covariant derivative along the curve.
+
+## Main statements
+
+* `CovariantDerivative.derivMetricTensor_pullback`: the derivative of the metric pulls back.
+* `CovariantDerivative.IsMetricCompatible.pullback`: metric connections pull back.
+* `CovariantDerivative.IsMetricCompatible.deriv_inner_covDerivAlong`: the product rule along a
+  curve.
 -/
 
 public section
@@ -39,7 +46,8 @@ variable
   [∀ y, PseudoInnerProductSpace ℝ (V y)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle 1 F V I'] [IsContMDiffPseudoRiemannianBundle I' 1 F V]
 
-/-- Covariant differentiation of the metric commutes with pulling back a connection. -/
+/-- The covariant derivative of the metric for the pullback connection along `f` is that of the
+original connection in the direction of the derivative of `f`. -/
 theorem derivMetricTensor_pullback (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (x : M) (v w : ((f : M → M') *ᵖ V) x)
     (u : TangentSpace I x) :
@@ -76,7 +84,7 @@ theorem IsMetricCompatible.pullback {cov : CovariantDerivative I' F V}
   rw [hcov]
   rfl
 
-/-- The pairing product rule for sections along a curve, using the native pullback connection. -/
+/-- The product rule for the metric pairing of two sections along a curve. -/
 theorem IsMetricCompatible.deriv_inner_covDerivAlong {cov : CovariantDerivative I' F V}
     (hcov : cov.IsMetricCompatible) (γ : C^1⟮𝓘(ℝ), ℝ; I', M'⟯)
     {σ τ : Π t, ((γ : ℝ → M') *ᵖ V) t} {t : ℝ}

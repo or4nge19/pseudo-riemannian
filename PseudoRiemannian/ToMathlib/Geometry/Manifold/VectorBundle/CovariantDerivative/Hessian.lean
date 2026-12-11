@@ -12,12 +12,21 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # Covariant Hessians
 
-The native induced Hom connection differentiates the first covariant derivative.
-Its antisymmetric part is curvature minus the derivative along torsion.
-No metric or norm on tangent fibres is needed.
+Given connections on `TM` and on a vector bundle `V`, the covariant Hessian of a section `v` of
+`V` is the covariant derivative of `∇v`, a section of `Hom(TM, V)`, for the induced connection on
+`Hom(TM, V)`: `(∇²v)(X, Y) = ∇_X ∇_Y v - ∇_{∇_X Y} v`. Its antisymmetric part is the curvature
+minus the covariant derivative along the torsion. No metric is used.
 
-The definition and extension formula adapt Mathlib PR #43052 at
-`5fa6a5bd3112b668e63a77d607e23252732659c2`, under the same Apache 2.0 license.
+## Main definitions
+
+* `CovariantDerivative.hessian`: the covariant Hessian of a section.
+
+## Main statements
+
+* `CovariantDerivative.hessian_apply`: the evaluation formula.
+* `CovariantDerivative.eq_hessian_of_apply`: the evaluation formula characterizes the Hessian.
+* `CovariantDerivative.hessian_sub_hessian_eq_curvature_sub_torsion`:
+  `∇²v(X, Y) - ∇²v(Y, X) = R(X, Y) v - ∇_{T(X, Y)} v`.
 -/
 
 open Bundle
@@ -55,7 +64,8 @@ local notation "TD% " A => fun y ↦ TotalSpace.mk' (E →L[𝕜] F)
 
 namespace CovariantDerivative
 
-/-- Covariant Hessian acting on a section `v` of a vector bundle `V`. -/
+/-- The *covariant Hessian* of a section `v` of `V`: the covariant derivative of `∇v` for the
+connection induced on `Hom(TM, V)`. -/
 @[expose] def hessian (x : M) : TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] V x :=
   (covTM.homBundle cov) (cov v) x
 
@@ -65,8 +75,8 @@ theorem hessian_apply_eq_extend {x : M} (hv : MDiffAt (TD% (cov v)) x)
     - (cov v x) ((covTM (FiberBundle.extend E Y) x) X) := by
   exact covTM.homBundle_apply_eq_extend cov hv X
 
-/-- Evaluation on a differentiable direction field is the second covariant derivative
-corrected by the derivative of that field. -/
+/-- On a vector field `Y` differentiable at `x`, the Hessian is
+`∇_X ∇_Y v - ∇_{∇_X Y} v`. -/
 theorem hessian_apply {x : M} (hv : MDiffAt (TD% (cov v)) x)
     {Y : Π y : M, TangentSpace I y} (hY : MDiffAt (T% Y) x)
     (X : TangentSpace I x) :
@@ -74,7 +84,7 @@ theorem hessian_apply {x : M} (hv : MDiffAt (TD% (cov v)) x)
       cov (fun y ↦ cov v y (Y y)) x X - cov v x (covTM Y x X) :=
   covTM.homBundle_apply cov hv hY X
 
-/-- The Leibniz evaluation formula characterizes the Hessian, independently of frames. -/
+/-- The evaluation formula of `hessian_apply` characterizes the Hessian. -/
 theorem eq_hessian_of_apply {x : M} (hv : MDiffAt (TD% (cov v)) x)
     {L : TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] V x}
     (hL : ∀ (X : TangentSpace I x) (Y : Π y : M, TangentSpace I y),
@@ -83,8 +93,8 @@ theorem eq_hessian_of_apply {x : M} (hv : MDiffAt (TD% (cov v)) x)
     L = covTM.hessian cov v x :=
   covTM.eq_homBundle_of_leibniz cov hv hL
 
-/-- The antisymmetric part of the covariant Hessian is curvature minus differentiation
-along torsion. This identity uses arbitrary bundle fibres and no metric. -/
+/-- The antisymmetric part of the covariant Hessian is the curvature minus the covariant
+derivative along the torsion. -/
 theorem hessian_sub_hessian_eq_curvature_sub_torsion [CompleteSpace E] [IsManifold I 2 M]
     {x : M} (hv : MDiffAt (TD% (cov v)) x)
     {X Y : Π y : M, TangentSpace I y}

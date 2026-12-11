@@ -11,10 +11,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Uniqueness of covariant transport on an interval
 
-Sections with the same covariant derivative and one common value agree on a connected
-parameter interval. The sections need only be continuous at its endpoints. In a local frame
-their difference solves a homogeneous linear ODE. Local bounds on the directional coefficients
-suffice, and continuous pullback connections supply them automatically.
+On a preconnected set `s ⊆ ℝ`, two sections that are continuous on `s`, differentiable on its
+interior, have the same covariant derivative almost everywhere on the interior of `s`, and agree
+at one point agree on all of `s`, provided the connection coefficients are locally bounded. For a
+vector bundle over `ℝ` a `C⁰` connection has such coefficients; for sections along a `C¹` curve
+`γ : ℝ → M`, a `C⁰` pullback connection suffices.
+
+## Main statements
+
+* `CovariantDerivative.eqOn_of_covariantDerivative_eq`: uniqueness for a `C⁰` connection on a
+  vector bundle over `ℝ`.
+* `CovariantDerivative.eqOn_of_covDerivAlong_eq`: uniqueness for sections along a curve.
 -/
 
 public section
@@ -33,8 +40,8 @@ variable {V : ℝ → Type*} [TopologicalSpace (TotalSpace F V)]
   [∀ t, IsTopologicalAddGroup (V t)] [∀ t, ContinuousSMul ℝ (V t)]
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V 𝓘(ℝ)]
 
-/-- On a real time interval, interior equality of covariant derivatives propagates an
-initial value for every connection with locally bounded directional coefficients. -/
+/-- Uniqueness of covariant transport on a preconnected `s ⊆ ℝ` for a connection whose
+coefficients are bounded near each point of `s` (within the interior of `s`). -/
 theorem eqOn_of_covariantDerivative_eq_of_eventually_le (D : CovariantDerivative 𝓘(ℝ) F V)
     {s : Set ℝ} (hs : IsPreconnected s)
     (hcoeff : ∀ o ∈ s, ∃ K : ℝ≥0, ∀ᶠ t in 𝓝[interior s] o, ‖D.connectionCoeff o t 1‖₊ ≤ K)
@@ -57,8 +64,8 @@ theorem eqOn_of_covariantDerivative_eq_of_eventually_le (D : CovariantDerivative
   · filter_upwards [hD] with t hDt ht
     simpa only [hv, id_eq] using hDt ht
 
-/-- Two continuous sections with equal covariant derivatives in the interior of a
-connected time interval agree if they agree at any one time. -/
+/-- For a `C⁰` connection over `ℝ`, two sections with equal covariant derivatives on the
+interior of a preconnected `s` agree on `s` if they agree at one point of `s`. -/
 theorem eqOn_of_covariantDerivative_eq (D : CovariantDerivative 𝓘(ℝ) F V)
     [ContMDiffCovariantDerivative D 0] {s : Set ℝ} (hs : IsPreconnected s)
     {σ τ : Π t, V t} (hcσ : ContinuousOn (T% σ) s) (hcτ : ContinuousOn (T% τ) s)
@@ -90,9 +97,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V I]
 
-/-- Two sections along a curve with the same covariant derivative agree throughout a
-connected interval if they agree once. Only the connection pulled back to the curve
-needs continuous coefficients. -/
+/-- Two sections along a `C¹` curve with the same covariant derivative along it agree on a
+preconnected `s` if they agree at one point of `s`, provided the pullback connection is `C⁰`. -/
 theorem eqOn_of_covDerivAlong_eq (D : CovariantDerivative I F V)
     (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) [ContMDiffCovariantDerivative (D.pullback γ) 0]
     {s : Set ℝ} (hs : IsPreconnected s) {σ τ : Π t, ((γ : ℝ → M) *ᵖ V) t}

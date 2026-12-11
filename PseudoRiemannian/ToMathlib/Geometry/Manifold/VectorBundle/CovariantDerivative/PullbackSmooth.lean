@@ -13,10 +13,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Regularity of pullback connections
 
-The fixed-frame formula proves regularity for arbitrary sections along a map. The local
-result works over any complete scalar field and does not require a finite-dimensional base.
-For a finite-dimensional real Hausdorff target, connection locality gives the global native
-regularity class. The source manifold remains arbitrary.
+If a connection on `V` is `C^n` on the base set of a trivialization `e` and `f` is `C^{n+1}`, the
+pullback connection along `f` is `C^n` on the preimage of that base set, on all sections of the
+pullback bundle. This holds over any complete field, with only the model fibre finite-dimensional.
+Over `ℝ`, with a finite-dimensional Hausdorff target, a `C^n` connection (`n + 1 ≤ ∞`) has a
+`C^n` pullback; the source manifold is arbitrary.
+
+## Main statements
+
+* `CovariantDerivative.contMDiffCovariantDerivativeOn_pullback`: regularity on a trivialization
+  domain.
+* `CovariantDerivative.contMDiffCovariantDerivative_pullback`: global regularity over `ℝ`.
 -/
 
 public noncomputable section
@@ -46,8 +53,8 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
   [IsManifold I 1 M] [IsManifold I' 1 M']
   {n : ℕ∞ω} [ContMDiffVectorBundle (n + 1) F V I']
 
-/-- **Regularity of the native pullback connection on a frame domain.** Only the model fibre
-must be finite-dimensional. The section need not be the pullback of an ambient section. -/
+/-- If the connection is `C^n` on `e.baseSet` and `f` is `C^{n+1}`, the pullback connection is
+`C^n` on `f ⁻¹' e.baseSet`. -/
 theorem contMDiffCovariantDerivativeOn_pullback (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (hf : ContMDiff I I' (n + 1) f)
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
@@ -119,8 +126,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace CovariantDerivative
 
-/-- **Native regularity passes to pullback connections.** Localizing the original connection
-uses real bump functions on the target; no finite-dimensionality of the source is needed. -/
+/-- The pullback of a `C^n` connection along a `C^{n+1}` map is `C^n`, for `n + 1 ≤ ∞`. -/
 theorem contMDiffCovariantDerivative_pullback (cov : CovariantDerivative I' F V)
     [hreg : ContMDiffCovariantDerivative cov n] (f : C^1⟮I, M; I', M'⟯)
     (hf : ContMDiff I I' (n + 1) f) (hn : n + 1 ≤ ∞) :

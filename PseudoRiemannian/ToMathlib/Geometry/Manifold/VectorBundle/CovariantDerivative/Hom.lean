@@ -13,16 +13,6 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Induced Hom-bundle covariant derivative
 
-Adapted from Mathlib PR #43020,
-`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Hom.lean`
-at `45ff0470051088647c5ce4b5b47c1697ef428a75`.
-Pin adaptations: explicit Hom-section model fibres, public auxiliary declarations,
-and exposure restricted to data definitions.
-The base manifold may be infinite-dimensional; only the source bundle has finite rank.
-The uniqueness proof is adapted from AutoFormalizer
-`e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Hom.lean`.
-
 Given two fiber bundles `V₁` and `V₂` endowed with covariant derivatives, we define the induced
 covariant derivative acting on a section `ϕ` of the Hom-bundle `Hom(V₁, V₂)`, such that it satisfies
 the Leibniz rule:
@@ -32,24 +22,29 @@ the Leibniz rule:
 where `v` is a section of `V₁`.
 
 ## Main definitions
+
 * `IsCovariantDerivativeOn.homBundleAt`: the induced covariant derivative on the Hom-bundle
   evaluated at a single point `x`.
-* `IsCovariantDerivativeOn.homBundle`:  proof that `homBundleAt` satisfies the properties
-  on a set `s`.
+* `IsCovariantDerivativeOn.homBundle`: `IsCovariantDerivativeOn.homBundleAt` is a covariant
+  derivative on a set `s`.
 * `CovariantDerivative.homBundle`: globally defined covariant derivative on the Hom-bundle,
   as a bundled object.
 
 ## Main statements
 
-* `CovariantDerivative.homBundle_apply`, `homBundle_apply_eq_extend`: the Leibniz rule
-  `(∇_X ϕ) v = ∇_X (ϕ v) - ϕ ∇_X v`.
+* `CovariantDerivative.homBundle_apply`, `CovariantDerivative.homBundle_apply_eq_extend`: the
+  Leibniz rule `(∇_X ϕ) v = ∇_X (ϕ v) - ϕ ∇_X v`.
+* `CovariantDerivative.eq_homBundle_of_leibniz`: the Leibniz rule characterizes the induced
+  covariant derivative.
 * `CovariantDerivative.homBundle_smulRight`: the Leibniz rule `∇(α ⊗ σ) = ∇α ⊗ σ + α ⊗ ∇σ` for
-  a tensor product, with the dual connection `cov.homBundle (trivial I M 𝕜)` on `α` (original to
-  this repository).
+  a tensor product, with the dual connection `cov.homBundle (trivial I M 𝕜)` on `α`.
 * `CovariantDerivative.homBundle_homBundle_apply`: the Leibniz rule
   `(∇_X Φ)(σ, τ) = ∇_X (Φ(σ, τ)) - Φ(∇_X σ, τ) - Φ(σ, ∇_X τ)` for a section `Φ` of
-  `Hom(V₁, Hom(V₂, V₃))`, the evaluation form of the induced connection on two-slot tensors
-  (original to this repository).
+  `Hom(V₁, Hom(V₂, V₃))`.
+
+## Implementation notes
+
+The base manifold may be infinite-dimensional; only the source bundle `V₁` has finite rank.
 -/
 
 open Bundle
@@ -196,7 +191,7 @@ theorem homBundleAt_apply_eq_extend
   simp [homBundleAt, dite_eq_left hϕ, dite_eq_left hx,
     (homBundleAux_tensorial hcov₁ hcov₂ x hϕ X hx).mkHom_apply_eq_extend, homBundleAux]
 
-/-- Proof that `homBundleAt` locally satisfies the properties of a covariant derivative. -/
+/-- `homBundleAt` is a covariant derivative on `s`. -/
 theorem homBundle
     (hcov₁ : IsCovariantDerivativeOn F₁ cov₁ s) (hcov₂ : IsCovariantDerivativeOn F₂ cov₂ s) :
     IsCovariantDerivativeOn (F₁ →L[𝕜] F₂) (hcov₁.homBundleAt hcov₂) s where
@@ -230,7 +225,7 @@ theorem homBundle
     simp [smul_sub]
     abel
 
-/-- The Leibniz readout on differentiable sections determines the induced fibre map uniquely. -/
+/-- A fibre map satisfying the Leibniz rule on differentiable sections is `homBundleAt`. -/
 theorem eq_homBundleAt_of_leibniz
     (hcov₁ : IsCovariantDerivativeOn F₁ cov₁ s) (hcov₂ : IsCovariantDerivativeOn F₂ cov₂ s)
     {ϕ : (x : M) → V₁ x →L[𝕜] V₂ x} {x : M} (hϕ : MDiffAt (TH% ϕ) x)
@@ -283,7 +278,8 @@ theorem homBundle_apply_eq_extend
   simp [homBundle, cov₁.isCovariantDerivativeOnUniv.homBundleAt_apply_eq_extend
     cov₂.isCovariantDerivativeOnUniv hϕ]
 
-/-- The evaluation Leibniz law characterizes the induced Hom connection at a point. -/
+/-- A fibre map satisfying the Leibniz rule at `x` on differentiable sections is the induced
+covariant derivative at `x`. -/
 theorem eq_homBundle_of_leibniz
     {ϕ : (x : M) → V₁ x →L[𝕜] V₂ x} {x : M} (hϕ : MDiffAt (TH% ϕ) x)
     {L : TangentSpace I x →L[𝕜] V₁ x →L[𝕜] V₂ x}
@@ -301,7 +297,7 @@ theorem homBundle_id (cov : CovariantDerivative I F₁ V₁) :
   rw [homBundle_apply_eq_extend cov cov (Bundle.mdifferentiableAt_id_section I F₁ V₁ x) X]
   simp
 
-/-- **The Leibniz rule for a tensor product**: the induced connection on `Hom(V₁, V₂)`
+/-- The Leibniz rule for a tensor product: the induced connection on `Hom(V₁, V₂)`
 differentiates `α ⊗ σ` as `∇α ⊗ σ + α ⊗ ∇σ`, with the dual connection on `α`. -/
 theorem homBundle_smulRight {α : Π x, V₁ x →L[𝕜] 𝕜} {σ : Π x, V₂ x} {x : M}
     (hα : MDiffAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] 𝕜) (E := fun y ↦ V₁ y →L[𝕜] 𝕜) y (α y)) x)
@@ -335,7 +331,7 @@ variable [FiniteDimensional 𝕜 F₂] [ContMDiffVectorBundle 1 F₂ V₂ I]
   [∀ x, IsTopologicalAddGroup (V₃ x)] [∀ x, ContinuousSMul 𝕜 (V₃ x)]
   [FiberBundle F₃ V₃] [VectorBundle 𝕜 F₃ V₃] (cov₃ : CovariantDerivative I F₃ V₃)
 
-/-- **The Leibniz rule for a two-slot tensor**: for a section `Φ` of `Hom(V₁, Hom(V₂, V₃))` and
+/-- The Leibniz rule for a two-slot tensor: for a section `Φ` of `Hom(V₁, Hom(V₂, V₃))` and
 sections `σ`, `τ` differentiable at the point,
 `(∇_X Φ)(σ, τ) = ∇_X (Φ(σ, τ)) - Φ(∇_X σ, τ) - Φ(σ, ∇_X τ)`. Bilinear forms are the case
 `V₃ = Trivial M 𝕜`, where the first term is the derivative of the function `Φ(σ, τ)`. -/

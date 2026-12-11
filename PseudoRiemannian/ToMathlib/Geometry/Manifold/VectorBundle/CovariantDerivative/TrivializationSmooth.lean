@@ -12,13 +12,16 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 /-!
 # Regularity of the flat connection in a frame
 
-The flat derivative has the regularity of the coordinate derivative of its argument. Reading
-the result in a preferred frame introduces a coordinate change of the same regularity.
+On a `C^{n+1}` vector bundle, the flat covariant derivative of a trivialization `e` in the atlas
+is `C^n` on every open subset of the base set of `e`: it loses one derivative, as the derivative
+of the coordinates does, and reading the result in the trivialization at another point
+introduces a coordinate change of the same regularity. No locality argument or
+finite-dimensionality of the base is needed.
 
-Extracted from `noether@0c6658be97fefc99e8fadcb08239fe88eb287601`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Existence.lean`.
-Pin adaptations: public modules, native imports, and isolation from the partition-of-unity
-existence argument. The declarations and proofs retain their source names and hypotheses.
+## Main statements
+
+* `Bundle.Trivialization.contMDiffCovariantDerivativeOn_flatCovariantDerivative`: the flat
+  covariant derivative of `e` is `C^n` on the base set of `e`.
 -/
 
 public section
@@ -41,10 +44,7 @@ namespace Bundle.Trivialization
 variable {n : ℕ∞ω} (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
   [IsManifold I 1 M] [ContMDiffVectorBundle (n + 1) F V I]
 
-/-- The flat covariant derivative is `C^n` on any open subset of the trivialization's base set.
-
-The native regularity class tests sections on the same set as the output. Stating the result
-directly on subsets avoids any locality or finite-dimensionality requirement on the base. -/
+/-- The flat covariant derivative of `e` is `C^n` on any open subset of `e.baseSet`. -/
 theorem contMDiffCovariantDerivativeOn_flatCovariantDerivative_of_subset
     {t : Set M} (htopen : IsOpen t) (hsub : t ⊆ e.baseSet) :
     ContMDiffCovariantDerivativeOn F n (e.flatCovariantDerivative I) t where
@@ -81,7 +81,7 @@ theorem contMDiffCovariantDerivativeOn_flatCovariantDerivative_of_subset
       (trivializationAt F V x₀).continuousLinearMapAt_apply_of_mem 𝕜 hx']
     rfl
 
-/-- The flat derivative loses one derivative, as does the coordinate derivative defining it. -/
+/-- The flat covariant derivative of `e` is `C^n` on `e.baseSet`. -/
 theorem contMDiffCovariantDerivativeOn_flatCovariantDerivative :
     ContMDiffCovariantDerivativeOn F n (e.flatCovariantDerivative I) e.baseSet :=
   contMDiffCovariantDerivativeOn_flatCovariantDerivative_of_subset e e.open_baseSet subset_rfl

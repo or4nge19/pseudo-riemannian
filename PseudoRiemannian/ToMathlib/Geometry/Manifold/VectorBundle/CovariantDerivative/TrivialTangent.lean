@@ -11,9 +11,26 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # The flat connection on the tangent bundle of a vector space
 
-The native tangent bundle and the trivial bundle have different total-space instances. The
-canonical model frame constructs the flat connection directly on the former. Its covariant
-derivative is the ordinary derivative in the canonical tangent-space identification.
+The flat connection on the tangent bundle of a normed space `E` is the flat covariant derivative
+of the global trivialization of `TE`: the ordinary derivative, after identifying each tangent
+space with `E`. It is `C^n` for every `n`, and torsion-free when `E` is complete. For
+finite-dimensional `E` over a complete field, its local connection form in that trivialization
+vanishes and the acceleration of a curve is its ordinary second derivative.
+
+## Main definitions
+
+* `CovariantDerivative.trivialTangent`: the flat connection on `TE`.
+
+## Main statements
+
+* `CovariantDerivative.trivialTangent_apply`: the flat connection is the ordinary derivative.
+* `CovariantDerivative.acceleration_trivialTangent`: its acceleration is the second derivative.
+* `CovariantDerivative.torsion_trivialTangent_eq_zero`: it is torsion-free.
+
+## Implementation notes
+
+`TE` and the trivial bundle `E × E` carry different total-space instances, so the flat
+connection is built on `TE` directly rather than transported from `CovariantDerivative.trivial`.
 -/
 
 public noncomputable section
@@ -26,7 +43,7 @@ namespace CovariantDerivative
 variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
   (E : Type*) [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/-- The flat connection on the actual tangent bundle of a model vector space. -/
+/-- The *flat connection* on the tangent bundle of a normed space. -/
 @[expose] def trivialTangent :
     CovariantDerivative 𝓘(𝕜, E) E (TangentSpace 𝓘(𝕜, E) : E → Type _) where
   toFun := (trivializationAt E (TangentSpace 𝓘(𝕜, E)) (0 : E)).flatCovariantDerivative 𝓘(𝕜, E)
@@ -39,7 +56,7 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 
 variable {𝕜 E}
 
-/-- The canonical tangent identification reads the connection as the ordinary Fréchet derivative. -/
+/-- The flat connection is the ordinary derivative, after identifying tangent spaces with `E`. -/
 theorem trivialTangent_apply (X : ∀ x : E, TangentSpace 𝓘(𝕜, E) x)
     (x : E) (v : TangentSpace 𝓘(𝕜, E) x) :
     trivialTangent 𝕜 E X x v = (fromTangentSpace (𝕜 := 𝕜) x).symm
@@ -51,7 +68,7 @@ theorem trivialTangent_apply (X : ∀ x : E, TangentSpace 𝓘(𝕜, E) x)
     TangentBundle.continuousLinearMapAt_model_space, mvfderiv_eq_fderiv]
   rfl
 
-/-- The canonical flat connection is regular at every degree, including analytic. -/
+/-- The flat connection is `C^n` for every `n`, including `ω`. -/
 instance contMDiffCovariantDerivative_trivialTangent (n : ℕ∞ω) :
     ContMDiffCovariantDerivative (trivialTangent 𝕜 E) n where
   contMDiff := by
@@ -66,7 +83,7 @@ instance contMDiffCovariantDerivative_trivialTangent (n : ℕ∞ω) :
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 
 
-/-- The canonical flat connection has zero coefficients in the canonical global frame. -/
+/-- The flat connection has zero local connection form in the global trivialization. -/
 theorem localConnectionForm_trivialTangent (x : E) (w : TangentSpace 𝓘(𝕜, E) x) :
     localConnectionForm 𝓘(𝕜, E) (trivializationAt E (TangentSpace 𝓘(𝕜, E)) (0 : E))
       (trivialTangent 𝕜 E).isCovariantDerivativeOn x w = 0 := by
@@ -84,7 +101,8 @@ theorem localConnectionForm_trivialTangent (x : E) (w : TangentSpace 𝓘(𝕜, 
   rw [e.flatCovariantDerivative_symmL_const _ hx] at h
   exact h
 
-/-- Flat intrinsic acceleration is exactly the ordinary second derivative. -/
+/-- For the flat connection, the acceleration of a curve `C²` at `t` is its second
+derivative. -/
 theorem acceleration_trivialTangent (γ : C^1⟮𝓘(𝕜), 𝕜; 𝓘(𝕜, E), E⟯) {t : 𝕜}
     (hγ : ContMDiffAt 𝓘(𝕜) 𝓘(𝕜, E) 2 γ t) :
     (trivialTangent 𝕜 E).acceleration γ t =

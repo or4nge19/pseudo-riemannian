@@ -11,12 +11,23 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Divergence
 
 /-!
-# Transport of expansion along a congruence
+# The Raychaudhuri identity
 
-For a torsion-free affine connection put `B = ∇X` and `a = ∇_X X`. Commuting the two
-derivatives of `X` gives `(∇_X B)v = ∇_v a - B²v - R(v,X)X`. Tracing gives the
-Raychaudhuri identity for the divergence, including the acceleration of the congruence.
-The curvature and its contraction use the signs of `CovariantDerivative.ricci`.
+Let `∇` be a `C¹` connection on `TM`, torsion-free at `x`, and `X` a vector field `C²` at `x`.
+With `B = ∇X` and `a = ∇_X X`, commuting the two covariant derivatives of `X` gives
+`(∇_X B) v = ∇_v a - B² v - R(v, X) X`, and taking the trace gives
+`X (div X) = div a - tr (B²) - Ric(X, X)`. When `a` vanishes near `x`, so that the integral
+curves of `X` are geodesics, this is the Raychaudhuri equation for the expansion `div X` of the
+congruence. No metric is used: R is `CovariantDerivative.curvatureTensor` and Ric is
+`CovariantDerivative.ricci`.
+
+## Main statements
+
+* `CovariantDerivative.hessian_self_eq_covariantDerivative_acceleration`: the identity before
+  the trace.
+* `CovariantDerivative.mvfderiv_divergence_self`: the Raychaudhuri identity.
+* `CovariantDerivative.mvfderiv_divergence_self_of_geodesic`: the case of a geodesic vector
+  field.
 -/
 
 public section
@@ -40,7 +51,7 @@ local instance : ContMDiffVectorBundle (1 + 1) E (TangentSpace I : M → Type _)
   norm_num
   infer_instance
 
-/-- **Optical Riccati identity** with acceleration, before contraction. -/
+/-- For a connection torsion-free at `x`, `(∇_X ∇X) v = ∇_v (∇_X X) - (∇X)² v - R(v, X) X`. -/
 theorem hessian_self_eq_covariantDerivative_acceleration
     (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x) (v : TangentSpace I x) :
     cov.hessian cov X x (X x) v =
@@ -59,7 +70,8 @@ theorem hessian_self_eq_covariantDerivative_acceleration
   rw [← h]
   abel
 
-/-- **Raychaudhuri identity** for a torsion-free affine connection, in any dimension. -/
+/-- The **Raychaudhuri identity** `X (div X) = div (∇_X X) - tr ((∇X)²) - Ric(X, X)`, for a
+connection torsion-free at `x`. -/
 theorem mvfderiv_divergence_self (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x) :
     mvfderiv I (cov.divergence X) x (X x) =
       cov.divergence (fun y ↦ cov X y (X y)) x -
@@ -72,7 +84,8 @@ theorem mvfderiv_divergence_self (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X
   ext v
   exact cov.hessian_self_eq_covariantDerivative_acceleration ht hX v
 
-/-- On an affine geodesic congruence the acceleration vanishes as a germ. -/
+/-- The Raychaudhuri identity for a vector field with `∇_X X = 0` near `x`:
+`X (div X) = -tr ((∇X)²) - Ric(X, X)`. -/
 theorem mvfderiv_divergence_self_of_geodesic (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hgeo : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0) :
     mvfderiv I (cov.divergence X) x (X x) =

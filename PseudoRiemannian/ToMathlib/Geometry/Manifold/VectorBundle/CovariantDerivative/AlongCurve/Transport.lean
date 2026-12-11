@@ -11,29 +11,41 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import Mathlib.Topology.Connected.Clopen
 
 /-!
-# Covariant transport of ambient sections along a parametrized curve
+# Uniqueness of covariant transport of sections along a curve
 
-The curve may be defined only on a time interval in the sense that its values outside
-are arbitrary. In a local frame the difference of two sections with the same material
-derivative solves a homogeneous linear ODE. A locally integrable majorant for the norm of the
-directional connection coefficients suffices for uniqueness, including propagation from either
-endpoint.
+Let `γ : ℝ → M` be continuous on a preconnected set `s` and differentiable on its interior; its
+values off `s` play no role. Take two sections of `V`, continuous along `γ` on `s` and
+differentiable along `γ` on the interior of `s`, whose covariant derivatives in the velocity
+direction agree almost everywhere on the interior of `s`, and which agree at one point `γ a`. If
+the connection coefficients in the velocity direction have a locally integrable bound near each
+point of `s`, endpoints included, the two sections agree at every `γ t` with `t ∈ s`: in the
+local frame at a point their difference solves a homogeneous linear ODE, to which Grönwall's
+inequality applies. A `C⁰` connection and a curve with continuous velocity provide the bound.
 
-## Hypotheses
+## Main statements
 
-* The finite-rank fibre `[FiniteDimensional ℝ F]` is the **route**: Mathlib's tensoriality
-  criterion behind `CovariantDerivative.difference`, hence `localConnectionForm` and
-  `connectionCoeff`, needs it. The Grönwall step,
-  `eq_zero_iff_of_norm_deriv_le_mul_of_intervalIntegrable`, works in every normed space. Owed
-  (`docs/FidelityAudit.md`, "Weak evolution", census): the local connection form of a
-  covariant derivative on a Banach fibre, and then these uniqueness theorems for Banach `F`.
-  The same holds for `AlongCurve/Unique`.
-* Local integrability of the connection-coefficient majorant `k` in
-  `eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter` is **forced**: on the trivial
-  line bundle over `ℝ` with `D σ = σ' - σ/t` (junk value at `t = 0`) and `γ = id`, the sections
-  `t` and `0` both have zero covariant derivative and agree at `0`; the coefficient `1/t` is not
-  integrable at `0`. Under `ContMDiffCovariantDerivative D 0` and a continuous velocity the
-  majorant exists (`eqOn_comp_of_covariantDerivative_eq`).
+* `CovariantDerivative.hasDerivAt_readout_comp`: the derivative of the frame coordinates of a
+  section along a curve.
+* `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter`: uniqueness
+  under a locally integrable bound on the connection coefficients.
+* `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq`: uniqueness for a `C⁰` connection
+  along a curve with a continuous velocity.
+* `IsMIntegralCurveOn.eqOn_of_covariantDerivative_eq`: uniqueness along an integral curve of a
+  continuous vector field.
+
+## Implementation notes
+
+The fibre `F` is finite-dimensional because the connection coefficients
+(`CovariantDerivative.connectionCoeff`) are built from `IsCovariantDerivativeOn.difference`,
+which asks for it; the Grönwall step (`eq_zero_iff_of_norm_deriv_le_mul_of_intervalIntegrable`)
+holds in any normed space. Local integrability of the bound cannot be dropped: along `γ = id`
+in the trivial line bundle over `ℝ`, the covariant derivative `σ ↦ σ' - σ / t` (any value at
+`t = 0`) annihilates both `t` and `0` off `t = 0`, and its coefficient `1 / t` is not integrable
+at `0`.
+
+## TODO
+
+Uniqueness for a Banach fibre `F`, from a local connection form on Banach fibres.
 -/
 
 public section
@@ -52,8 +64,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V I]
 
-/-- Ordinary derivative of the coordinates of an ambient section along a differentiable
-curve, in the frame at a fixed point. The base manifold may have corners. -/
+/-- The derivative of the coordinates of a section of `V` along a curve differentiable at `t`,
+in the frame at `o`: the coordinates of the covariant derivative in the velocity direction
+minus the connection coefficients applied to the coordinates of the section. -/
 theorem hasDerivAt_readout_comp (D : CovariantDerivative I F V)
     {γ : ℝ → M} {t : ℝ} {o : M} {σ : Π x, V x}
     (hx : γ t ∈ (chartAt H o).source) (he : γ t ∈ (trivializationAt F V o).baseSet)
@@ -86,9 +99,9 @@ theorem hasDerivAt_readout_comp (D : CovariantDerivative I F V)
   rw [Trivialization.continuousLinearMapAt_symmL _ he, ← hchain]
   exact hd
 
-/-- Equality of material derivatives propagates equality of sections where the directional
-connection coefficients admit a locally integrable norm bound, including the approach to
-each endpoint. No common eigenbasis or commutation relation on the coefficients is required. -/
+/-- Two sections with the same covariant derivative along `γ` and one common value agree along
+`γ` on the preconnected set `s`, provided the connection coefficients in the velocity direction
+have a locally integrable bound near each point of `s`. -/
 theorem eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter (D : CovariantDerivative I F V)
     {γ : ℝ → M} {s : Set ℝ} (hs : IsPreconnected s) (hcγ : ContinuousOn γ s)
     (hγ : ∀ t ∈ interior s, MDifferentiableAt 𝓘(ℝ) I γ t)
@@ -169,9 +182,9 @@ theorem eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter (D : Covariant
   · simpa [min_eq_left h, max_eq_right h] using hends
   · simpa [min_eq_right h, max_eq_left h] using hends.symm
 
-/-- Equality of material derivatives propagates equality of sections where the directional
-connection coefficients are locally bounded. Each bound concerns the interior germ of the
-time interval, including the approach to an initial or terminal time. -/
+/-- Two sections with the same covariant derivative along `γ` and one common value agree along
+`γ` on the preconnected set `s`, provided the connection coefficients in the velocity direction
+are bounded near each point of `s` (within the interior of `s`). -/
 theorem eqOn_comp_of_covariantDerivative_eq_of_eventually_le (D : CovariantDerivative I F V)
     {γ : ℝ → M} {s : Set ℝ} (hs : IsPreconnected s) (hcγ : ContinuousOn γ s)
     (hγ : ∀ t ∈ interior s, MDifferentiableAt 𝓘(ℝ) I γ t)
@@ -192,8 +205,8 @@ theorem eqOn_comp_of_covariantDerivative_eq_of_eventually_le (D : CovariantDeriv
   exact ⟨fun _ ↦ K, locallyIntegrableOn_const (K : ℝ) o ho,
     (hK.filter_mono inf_le_left).mono fun _ ht ↦ (show (_ : ℝ) ≤ K from ht)⟩
 
-/-- The directional coefficients of a continuous connection vary continuously along a
-continuous tangent lift in the chart at the point of evaluation. -/
+/-- For a `C⁰` connection and a continuous lift `t ↦ (γ t, v t)` to the tangent bundle, the
+connection coefficients in the direction `v t`, in the frame at `γ o`, are continuous at `o`. -/
 theorem continuousWithinAt_connectionCoeff_apply [FiniteDimensional ℝ E] [T2Space M]
     (D : CovariantDerivative I F V) [ContMDiffCovariantDerivative D 0]
     {γ : ℝ → M} {v : Π t, TangentSpace I (γ t)} {s : Set ℝ} {o : ℝ}
@@ -232,8 +245,8 @@ theorem continuousWithinAt_connectionCoeff_apply [FiniteDimensional ℝ E] [T2Sp
     exact (eT.continuousLinearMapAt_apply_of_mem ℝ ht (v t)).symm
   exact ContinuousWithinAt.clm_apply hG hV
 
-/-- Transport along a curve with a continuous tangent lift. The prescribed velocities
-agree with the derivative in the interior and give its one-sided traces at included endpoints. -/
+/-- Uniqueness of covariant transport for a `C⁰` connection, along a curve with a velocity `v`
+that is continuous on `s` and is the derivative of `γ` on the interior of `s`. -/
 theorem eqOn_comp_of_covariantDerivative_eq [FiniteDimensional ℝ E] [T2Space M]
     (D : CovariantDerivative I F V) [ContMDiffCovariantDerivative D 0]
     {γ : ℝ → M} {s : Set ℝ} (hs : IsPreconnected s) {v : Π t, TangentSpace I (γ t)}
@@ -262,9 +275,8 @@ theorem eqOn_comp_of_covariantDerivative_eq [FiniteDimensional ℝ E] [T2Space M
   · filter_upwards [hD] with t hDt ht
     simpa only [hvel t ht] using hDt ht
 
-/-- Equal material derivatives and one common value determine the same section on a
-worldline. The integral curve is used only on its time set. Its velocity field need only
-be continuous along that curve. -/
+/-- Uniqueness of covariant transport along an integral curve on `s` of a vector field `U`
+that is continuous along the curve. -/
 theorem _root_.IsMIntegralCurveOn.eqOn_of_covariantDerivative_eq
     [FiniteDimensional ℝ E] [T2Space M]
     {γ : ℝ → M} {U : Π x, TangentSpace I x} {s : Set ℝ} (hγ : IsMIntegralCurveOn γ U s)

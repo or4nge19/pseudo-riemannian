@@ -12,9 +12,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 
 /-! # Hessians of functions
 
-The target can be any real normed vector space. Torsion-free Hessians are symmetric;
-no positivity of a metric is used. This is the connection-level substrate for a
-pseudo-Riemannian Laplacian and the intrinsic JT dilaton equations.
+For a connection on `TM`, the covariant Hessian of a function `f : M → F` with values in a real
+normed space is its Hessian as a section of the trivial bundle with the trivial connection
+(`CovariantDerivative.trivial`): `∇²f(X, Y) = X (Y f) - (∇_X Y) f`. Its antisymmetric part is
+`-df(T(X, Y))`, so the Hessian is symmetric for a torsion-free connection. The Hessian is local
+and additive, and a `C^{n+2}` function has a `C^n` Hessian for a `C^n` connection.
+
+## Main statements
+
+* `CovariantDerivative.hessian_trivial_apply`: the evaluation formula.
+* `CovariantDerivative.hessian_trivial_sub_hessian_trivial`: the antisymmetric part.
+* `CovariantDerivative.hessian_trivial_symm`: symmetry for a torsion-free connection.
+* `CovariantDerivative.contMDiff_hessian_trivial`: regularity.
 -/
 
 public noncomputable section
@@ -35,8 +44,7 @@ namespace CovariantDerivative
 variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
   (covTM : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- For a function, the covariant Hessian is the derivative of its directional derivative
-minus its differential applied to the differentiated direction. -/
+/-- The covariant Hessian of a function is `X (Y f) - (∇_X Y) f`. -/
 theorem hessian_trivial_apply (hf : CMDiffAt 2 f x)
     (hY : MDiffAt (T% Y) x) (X₀ : TangentSpace I x) :
     covTM.hessian (trivial I M F) f x X₀ (Y x) =
@@ -45,7 +53,7 @@ theorem hessian_trivial_apply (hf : CMDiffAt 2 f x)
   have hf' := (contMDiffAt_trivial (n := 1) hf).mdifferentiableAt one_ne_zero
   exact hessian_apply covTM (trivial I M F) f hf' hY X₀
 
-/-- Torsion is exactly the obstruction to symmetry of the Hessian of a function. -/
+/-- The antisymmetric part of the Hessian of a function `C²` at `x` is `-df(T(X, Y))`. -/
 theorem hessian_trivial_sub_hessian_trivial (hf : CMDiffAt 2 f x)
     (X₀ Y₀ : TangentSpace I x) :
     covTM.hessian (trivial I M F) f x X₀ Y₀ -
@@ -58,7 +66,8 @@ theorem hessian_trivial_sub_hessian_trivial (hf : CMDiffAt 2 f x)
   rw [curvature_trivial hf hX hY] at h
   simpa only [FiberBundle.extend_apply_self, zero_sub, trivial_apply] using h
 
-/-- A torsion-free connection has a symmetric Hessian on every `C²` function germ. -/
+/-- For a torsion-free connection, the Hessian at `x` of a function `C²` at `x` is
+symmetric. -/
 theorem hessian_trivial_symm (hT : covTM.torsion = 0) (hf : CMDiffAt 2 f x)
     (X₀ Y₀ : TangentSpace I x) :
     covTM.hessian (trivial I M F) f x X₀ Y₀ =
@@ -67,9 +76,8 @@ theorem hessian_trivial_symm (hT : covTM.torsion = 0) (hf : CMDiffAt 2 f x)
   simpa only [hT, Pi.zero_apply, zero_apply, map_zero, neg_zero,
     sub_eq_zero] using h
 
-/-- **The Hessian is local**: functions agreeing near `x`, `C²` at `x`, have the same Hessian at
-`x`, since their differentials agree near `x` and a covariant derivative is local
-(`IsCovariantDerivativeOn.congr_of_eventuallyEq`). -/
+/-- The Hessian is local: functions that agree near `x` and are `C²` at `x` have the same
+Hessian at `x`. -/
 theorem hessian_trivial_congr_of_eventuallyEq {g : M → F} (hf : CMDiffAt 2 f x)
     (hfg : f =ᶠ[𝓝 x] g) :
     covTM.hessian (trivial I M F) f x = covTM.hessian (trivial I M F) g x := by
@@ -79,8 +87,7 @@ theorem hessian_trivial_congr_of_eventuallyEq {g : M → F} (hf : CMDiffAt 2 f x
     ((contMDiffAt_trivial (n := 1) hg).mdifferentiableAt one_ne_zero) Filter.univ_mem
     (hfg.eventuallyEq_nhds.mono fun _ hy ↦ hy.mvfderiv_eq)
 
-/-- **The Hessian is additive** on `C²` germs: in `hessian_trivial_apply` both the directional
-derivative and the differential are additive near `x`. -/
+/-- The Hessian is additive on functions `C²` at `x`. -/
 theorem hessian_trivial_add {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
     covTM.hessian (trivial I M F) (f + g) x =
       covTM.hessian (trivial I M F) f x + covTM.hessian (trivial I M F) g x := by
@@ -103,8 +110,7 @@ theorem hessian_trivial_add {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2
   simp only [add_apply]
   abel
 
-/-- **The Hessian is subtractive** on `C²` germs: a difference of solutions of a linear
-second-order equation solves the homogeneous one. -/
+/-- The Hessian commutes with subtraction of functions `C²` at `x`. -/
 theorem hessian_trivial_sub {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
     covTM.hessian (trivial I M F) (f - g) x =
       covTM.hessian (trivial I M F) f x - covTM.hessian (trivial I M F) g x := by
@@ -113,8 +119,7 @@ theorem hessian_trivial_sub {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2
   rw [sub_add_cancel] at h
   rw [h, add_sub_cancel_right]
 
-/-- The Hessian of a `C^(n+2)` function is `C^n` for a `C^n` tangent connection.
-The trivial target connection is smooth, so no extra target regularity is assumed. -/
+/-- The Hessian of a `C^{n+2}` function is `C^n` for a `C^n` connection on `TM`, `n + 1 ≤ ∞`. -/
 theorem contMDiff_hessian_trivial [T2Space M] {n : ℕ∞ω}
     [IsManifold I (n + 1 + 1) M] [ContMDiffCovariantDerivative covTM n]
     (hn : n + 1 ≤ ∞) (hf : ContMDiff I 𝓘(ℝ, F) (n + 1 + 1) f) :

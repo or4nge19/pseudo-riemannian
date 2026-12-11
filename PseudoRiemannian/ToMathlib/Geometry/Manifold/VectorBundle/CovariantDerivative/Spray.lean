@@ -15,17 +15,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 /-!
 # The geodesic spray on the tangent bundle
 
-The geodesic vector field horizontally lifts each tangent vector at itself. Its integral curves
-are the velocity lifts of their projections. The derivative of a velocity lift is the geodesic
-field plus the vertical lift of intrinsic acceleration, so following the spray is equivalent
-to zero acceleration. The local statement retains its neighbourhood quantifier. In the chart at
-`v` the field reads `(v, -∇_v s_v)` (`snd_geodVF`), `s_v` the section through `v` constant in the
-tangent frame at `π v`.
+The geodesic vector field of a connection `∇` on `TM` is the vector field on `TM` whose value at
+`v` is the horizontal lift of `v` at `v`. It is a second-order vector field: its tangent
+projection at `v` is `v`, and its integral curves are the velocities of their projections. The
+derivative of the velocity of a curve is the geodesic field plus the vertical lift of the
+acceleration, so the velocity is an integral curve of the geodesic field near `t₀` exactly when
+the acceleration vanishes near `t₀`. In the chart at `v` the field is `(v, -∇_v s)`, for the
+section `s` through `v` constant in the tangent frame at `π v` (`CovariantDerivative.snd_geodVF`).
 
-The definition `geodVF` follows `grunweg/mathlib4@c11addaed17c20ae3c31a5edccd169d1e0fbabdd`,
-`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Geodesics.lean` (PR #36036).
-It uses the proved native `horizontalLift`. The projection, regularity and acceleration
-identification are additions; geodesics use the existing zero-acceleration equation.
+## Main definitions
+
+* `CovariantDerivative.geodVF`: the geodesic vector field.
+
+## Main statements
+
+* `CovariantDerivative.velocity_proj_eventuallyEq`: an integral curve of the geodesic field is
+  the velocity of its projection.
+* `CovariantDerivative.mfderiv_velocity_eq_geodVF_add_verticalAt`: the derivative of the velocity
+  is the geodesic field plus the vertical lift of the acceleration.
+* `CovariantDerivative.isMIntegralCurveOn_velocity_iff`: on an open set, the velocity is an
+  integral curve of the geodesic field exactly when the acceleration vanishes.
+* `CovariantDerivative.contMDiff_geodVF`: the geodesic field of a `C^n` connection is `C^n`.
 -/
 
 public section
@@ -40,7 +50,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- The **geodesic vector field** horizontally lifts each tangent vector at itself. -/
+/-- The *geodesic vector field* on `TM`: the horizontal lift of `v` at `v`. -/
 @[expose] noncomputable def geodVF (v : TangentBundle I M) : TangentSpace I.tangent v :=
   cov.horizontalLift v v.2
 
@@ -50,9 +60,8 @@ at which it is evaluated. -/
     mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) v (cov.geodVF v) = v.2 :=
   cov.mfderiv_proj_horizontalLift v v.2
 
-/-- **The geodesic field in the chart at `v`**: its fibre block is `-∇_v s_v`, with `s_v` the
-section through `v` constant in the tangent frame at `π v`; its base block is `v`
-(`mfderiv_proj_geodVF`). -/
+/-- The geodesic field in the chart at `v`: its fibre component is `-∇_v s`, where `s` is the
+section through `v` constant in the tangent frame at `π v`. -/
 theorem snd_geodVF (v : TangentBundle I M) :
     (cov.geodVF v).2 = -cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
       v.proj v.2 := by
@@ -63,7 +72,7 @@ theorem snd_geodVF (v : TangentBundle I M) :
     TangentBundle.continuousLinearMapAt_trivializationAt_self]
   rfl
 
-/-- An integral curve of the geodesic field is the actual velocity lift of its projection. -/
+/-- Near `t₀`, an integral curve of the geodesic field is the velocity of its projection. -/
 theorem velocity_proj_eventuallyEq {c : ℝ → TangentBundle I M} {t₀ : ℝ}
     (hc : IsMIntegralCurveAt c cov.geodVF t₀) :
     velocity I (fun t ↦ (c t).proj) =ᶠ[𝓝 t₀] c := by
@@ -80,7 +89,8 @@ theorem velocity_proj_eventuallyEq {c : ℝ → TangentBundle I M} {t₀ : ℝ}
 
 variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
 
-/-- **Acceleration is the vertical defect from the geodesic field** of the tangent to velocity. -/
+/-- The derivative of the velocity of a curve is the geodesic field plus the vertical lift of
+the acceleration. -/
 theorem mfderiv_velocity_eq_geodVF_add_verticalAt (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t (1 : ℝ) =
@@ -116,7 +126,8 @@ theorem mfderiv_velocity_eq_geodVF_add_verticalAt (γ : C^1⟮𝓘(ℝ), ℝ; I,
     change deriv (fun u ↦ (e (velocity I γ u)).2) t = _
     abel
 
-/-- The second-order geodesic equation at a point is vanishing intrinsic acceleration. -/
+/-- The derivative of the velocity is the geodesic field at `t` exactly when the acceleration
+vanishes at `t`. -/
 theorem mfderiv_velocity_eq_geodVF_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t (1 : ℝ) = cov.geodVF (velocity I γ t) ↔
@@ -124,8 +135,8 @@ theorem mfderiv_velocity_eq_geodVF_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t :
   rw [cov.mfderiv_velocity_eq_geodVF_add_verticalAt γ hγ, add_eq_left]
   exact (verticalAt_injective (IB := I) (velocity I γ t)).eq_iff' (map_zero _)
 
-/-- **The geodesic germ condition is zero acceleration near the parameter.** The neighbourhood
-quantifier cannot be replaced by vanishing acceleration just at the parameter. -/
+/-- The velocity is an integral curve of the geodesic field near `t₀` exactly when the
+acceleration vanishes near `t₀`. -/
 theorem isMIntegralCurveAt_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t₀ : ℝ}
     (hγ : ∀ᶠ t in 𝓝 t₀, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     IsMIntegralCurveAt (velocity I γ) cov.geodVF t₀ ↔ ∀ᶠ t in 𝓝 t₀, cov.acceleration γ t = 0 := by
@@ -143,8 +154,8 @@ theorem isMIntegralCurveAt_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t�
     rw [one_smul]
     exact (cov.mfderiv_velocity_eq_geodVF_iff γ hdt).mpr hat
 
-/-- On an open parameter set, the velocity follows the spray exactly when acceleration
-vanishes. No regularity of the connection is needed for this identification. -/
+/-- On an open parameter set, the velocity is an integral curve of the geodesic field exactly
+when the acceleration vanishes. -/
 theorem isMIntegralCurveOn_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {s : Set ℝ}
     (hs : IsOpen s) (hγ : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     IsMIntegralCurveOn (velocity I γ) cov.geodVF s ↔ ∀ t ∈ s, cov.acceleration γ t = 0 := by
@@ -159,7 +170,8 @@ theorem isMIntegralCurveOn_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {s 
     · exact eventually_of_mem (hs.mem_nhds ht) fun u hu ↦ h u hu
     · exact eventually_of_mem (hs.mem_nhds ht) fun u hu ↦ hγ u hu
 
-/-- Following the geodesic spray for all time is exactly zero acceleration for all time. -/
+/-- The velocity is an integral curve of the geodesic field exactly when the acceleration
+vanishes everywhere. -/
 theorem isMIntegralCurve_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : MDifferentiable 𝓘(ℝ) I.tangent (velocity I γ)) :
     IsMIntegralCurve (velocity I γ) cov.geodVF ↔ ∀ t, cov.acceleration γ t = 0 := by
@@ -169,7 +181,7 @@ theorem isMIntegralCurve_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
 
 variable [T2Space M]
 
-/-- The geodesic field inherits the connection's regularity. -/
+/-- For a `C^n` connection on a `C^{n+2}` manifold, `n + 1 ≤ ∞`, the geodesic field is `C^n`. -/
 theorem contMDiff_geodVF {n : ℕ∞ω} [IsManifold I (n + 2) M]
     [ContMDiffCovariantDerivative cov n] (hn : n + 1 ≤ ∞) :
     ContMDiff I.tangent I.tangent.tangent n (T% cov.geodVF) := by

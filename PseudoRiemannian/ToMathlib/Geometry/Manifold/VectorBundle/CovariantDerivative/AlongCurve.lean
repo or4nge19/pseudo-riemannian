@@ -11,10 +11,27 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 /-!
 # Covariant differentiation along a curve
 
-Differentiation along a `C¹` curve is evaluation of the native pullback connection on the
-canonical unit tangent to its parameter field. Sections along a curve are sections of Mathlib's
-pullback bundle. The resulting derivative obeys additivity, scalar Leibniz and locality laws,
-and agrees with covariant differentiation of an ambient section in the velocity direction.
+A section of `V` along a `C¹` curve `γ : 𝕜 → M` is a section of the pullback bundle `γ *ᵖ V`.
+Its covariant derivative along `γ` is the pullback connection evaluated on the unit tangent
+vector of the parameter line. It is additive, satisfies the Leibniz rule for scalar functions,
+depends only on the germ of the section, and on a section of `V` restricted to `γ` it is the
+covariant derivative in the direction of the velocity.
+
+## Main definitions
+
+* `CovariantDerivative.covDerivAlong`: the covariant derivative of a section along a curve.
+
+## Main statements
+
+* `CovariantDerivative.covDerivAlong_smul`: the Leibniz rule.
+* `CovariantDerivative.covDerivAlong_congr_of_eventuallyEq`: locality.
+* `CovariantDerivative.covDerivAlong_apply_section`: a restricted section is differentiated in
+  the velocity direction.
+
+## Implementation notes
+
+A curve is a `C¹` map defined on all of `𝕜` (a `ContMDiffMap`), as `CovariantDerivative.pullback`
+requires; a curve on an interval has to be extended to the whole line first.
 -/
 
 public section
@@ -48,7 +65,7 @@ variable {σ τ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t} {t : 𝕜}
   funext t
   simp [covDerivAlong]
 
-/-- Additivity along a curve holds on differentiable section germs. -/
+/-- Covariant differentiation along a curve is additive on sections differentiable at `t`. -/
 theorem covDerivAlong_add
     (hσ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, F))
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) t)
@@ -68,14 +85,14 @@ theorem covDerivAlong_const_smul (c : 𝕜)
   rw [(cov.pullback γ).isCovariantDerivativeOnUniv.smul_const c hσ]
   rfl
 
-/-- Negation commutes with differentiation on differentiable section germs. -/
+/-- Negation commutes with covariant differentiation along a curve. -/
 theorem covDerivAlong_neg
     (hσ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, F))
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) t) :
     cov.covDerivAlong γ (-σ) t = -cov.covDerivAlong γ σ t := by
   simpa only [neg_one_smul] using cov.covDerivAlong_const_smul γ (-1) hσ
 
-/-- Subtraction commutes with differentiation on differentiable section germs. -/
+/-- Subtraction commutes with covariant differentiation along a curve. -/
 theorem covDerivAlong_sub
     (hσ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, F))
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) t)
@@ -85,8 +102,7 @@ theorem covDerivAlong_sub
   simpa only [sub_eq_add_neg, cov.covDerivAlong_neg γ hτ] using
     cov.covDerivAlong_add γ hσ (mdifferentiableAt_neg_section hτ)
 
-/-- **Leibniz along a curve:** differentiating a scalar coefficient contributes its ordinary
-one-variable derivative. -/
+/-- The Leibniz rule along a curve: a scalar coefficient contributes its ordinary derivative. -/
 theorem covDerivAlong_smul {a : 𝕜 → 𝕜}
     (hσ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, F))
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) t)
@@ -113,7 +129,7 @@ theorem covDerivAlong_congr_of_eventuallyEq
   rw [(cov.pullback γ).isCovariantDerivativeOnUniv.congr_of_eventuallyEq hσ hτ
     Filter.univ_mem hστ]
 
-/-- An ambient section differentiated along a curve is differentiated in its velocity direction. -/
+/-- A section of `V` restricted to a curve is differentiated in the velocity direction. -/
 theorem covDerivAlong_apply_section {σ : Π x : M, V x}
     (hσ : MDifferentiableAt I (I.prod 𝓘(𝕜, F)) (T% σ) (γ t)) :
     cov.covDerivAlong γ (fun u ↦ σ (γ u)) t =

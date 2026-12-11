@@ -12,16 +12,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 /-!
 # Regularity of induced Hom connections
 
-Two frame evaluations reduce smoothness to the defining Leibniz identity. Over a complete field
-this gives regularity on common frame domains. Over the reals, the proved locality theorem
-removes the frame restrictions and yields the native connection regularity class, including
-finite degrees and smoothness.
+If the connections on `V` and `W` are `C^n`, so is the induced connection on `Hom(V, W)`. Over
+a complete field this is proved on every open set contained in the base sets of a trivialization
+of `TM` and one of `V`, by testing the Leibniz rule on their frames. Over `ℝ`, on a Hausdorff
+finite-dimensional manifold and for `n + 1 ≤ ∞`, locality of connections removes the restriction
+to frame domains.
 
-The local frame argument is adapted from AutoFormalizer
-`e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/HomSmooth.lean`.
-It uses the existing frame criterion and native connection locality, without the source's
-local-connection-form stack. Analytic locality is not asserted.
+## Main statements
+
+* `CovariantDerivative.contMDiffOn_homBundle_of_subset`: regularity on a common frame domain.
+* `CovariantDerivative.contMDiffCovariantDerivativeOn_homBundle`: regularity on an open set.
+* `CovariantDerivative.contMDiffCovariantDerivative_homBundle`: global regularity.
 -/
 
 public section
@@ -58,8 +59,9 @@ local notation "TTH% " B => fun y ↦ TotalSpace.mk' (E →L[𝕜] F →L[𝕜] 
 
 namespace CovariantDerivative
 
-/-- Smoothness of an induced Hom connection follows from the Leibniz identity, tested
-on the source and tangent frames of an open common frame domain. -/
+/-- On an open set `t` inside the base sets of trivializations of `TM` and `V`, the induced
+connection on `Hom(V, W)` sends `C^{n+1}` sections to `C^n` sections when the connections on `V`
+and `W` are `C^n` on `t`. -/
 theorem contMDiffOn_homBundle_of_subset
     [ContMDiffVectorBundle (n + 1) F V I]
     (e : Trivialization E (π E (TangentSpace I : M → Type _))) [MemTrivializationAtlas e]
@@ -132,8 +134,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative
 
-/-- The induced Hom connection preserves native regularity on every open set.
-Real bump locality restricts both input connections to the frames used in the proof. -/
+/-- If the connections on `V` and `W` are `C^n` on an open set, `n + 1 ≤ ∞`, so is the induced
+connection on `Hom(V, W)`. -/
 theorem contMDiffCovariantDerivativeOn_homBundle
     (covV : CovariantDerivative I F V) (covW : CovariantDerivative I G W)
     {s : Set M} (hs : IsOpen s) (hn : n + 1 ≤ ∞)
@@ -158,7 +160,8 @@ theorem contMDiffCovariantDerivativeOn_homBundle
     have h := covV.contMDiffOn_homBundle_of_subset covW e f ht hte htf (hA.mono hts)
     exact ((h x hxt).contMDiffAt (ht.mem_nhds hxt)).contMDiffWithinAt
 
-/-- Finite and smooth regularity pass from two native connections to their Hom connection. -/
+/-- If the connections on `V` and `W` are `C^n`, `n + 1 ≤ ∞`, so is the induced connection on
+`Hom(V, W)`. -/
 theorem contMDiffCovariantDerivative_homBundle
     (covV : CovariantDerivative I F V) (covW : CovariantDerivative I G W)
     [hV : ContMDiffCovariantDerivative covV n] [hW : ContMDiffCovariantDerivative covW n]

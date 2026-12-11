@@ -12,18 +12,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Metric compatibility and the dual connection
 
-Raising an index commutes with a metric-compatible covariant derivative. The dual connection
-is the native Hom connection into the trivial real line. Metric compatibility supplies the
-pairing Leibniz identity, and nondegeneracy identifies the resulting fibre vectors.
+For a metric connection on a vector bundle with a nondegenerate fibre metric of any signature,
+raising and lowering an index commute with covariant differentiation, where covector fields carry
+the dual connection: the connection induced on `Hom(V, ℝ)` with the trivial connection on `ℝ`.
+The proof pairs with an arbitrary vector and uses nondegeneracy.
 
 ## Main statements
 
-In `CovariantDerivative.IsMetricCompatible`, for a metric connection on any pseudo-Riemannian
-bundle:
-* `inner_cov_sharpL`, `cov_sharpL_apply`, `cov_sharpL`: `∇(η♯) = (∇η)♯`.
-* `homBundle_flat`: `∇(σ♭) = (∇σ)♭`.
-* `inner_cov_self_eq_zero`: a section of locally constant length is orthogonal to its
-  derivatives.
+* `CovariantDerivative.IsMetricCompatible.cov_sharpL`: `∇(η♯) = (∇η)♯`.
+* `CovariantDerivative.IsMetricCompatible.homBundle_flat`: `∇(σ♭) = (∇σ)♭`.
+* `CovariantDerivative.IsMetricCompatible.inner_cov_self_eq_zero`: a section of locally constant
+  length is orthogonal to its covariant derivatives.
 -/
 
 public section
@@ -51,7 +50,7 @@ include hcov
 local notation "Tη% " η =>
   fun y ↦ TotalSpace.mk' (F →L[ℝ] ℝ) (E := fun x ↦ V x →L[ℝ] ℝ) y (η y)
 
-/-- The covariant derivative of a raised covector is paired by the dual connection. -/
+/-- The pairing of `∇_u (η♯)` with `v` is the dual covariant derivative `(∇_u η)(v)`. -/
 theorem inner_cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     (hη : MDiffAt (Tη% η) x) (u : TangentSpace I x) (v : V x) :
     inner ℝ (cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x u) v =
@@ -63,7 +62,7 @@ theorem inner_cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
   simp only [PseudoInnerProductSpace.inner_sharpL_left, extend_apply_self] at h
   linarith
 
-/-- A metric-compatible connection commutes with raising an index, pointwise. -/
+/-- Raising an index commutes with a metric connection: `∇_u (η♯) = (∇_u η)♯`. -/
 theorem cov_sharpL_apply {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     (hη : MDiffAt (Tη% η) x) (u : TangentSpace I x) :
     cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x u =
@@ -74,7 +73,7 @@ theorem cov_sharpL_apply {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     PseudoInnerProductSpace.inner_sharpL_left]
   exact hcov.inner_cov_sharpL hη u v
 
-/-- Raising an index intertwines the original and dual connection as continuous linear maps. -/
+/-- Raising an index commutes with a metric connection: `∇(η♯) = ♯ ∘ ∇η`. -/
 theorem cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     (hη : MDiffAt (Tη% η) x) :
     cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x =
@@ -83,7 +82,7 @@ theorem cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
   ext u
   exact hcov.cov_sharpL_apply hη u
 
-/-- **Lowering an index commutes with a metric connection**: `∇_z σ♭ = (∇_z σ)♭`. -/
+/-- Lowering an index commutes with a metric connection: `∇_z σ♭ = (∇_z σ)♭`. -/
 theorem homBundle_flat {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T% σ) x)
     (z : TangentSpace I x) :
     cov.homBundle (trivial I M ℝ) (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (σ y)) x z =
@@ -96,8 +95,8 @@ theorem homBundle_flat {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T% σ) x)
   rw [h, PseudoInnerProductSpace.innerSL_sharpL]
 
 omit [∀ x, T2Space (V x)] [∀ x, FiniteDimensional ℝ (V x)] in
-/-- **A section of constant length is orthogonal to its derivatives** for a metric connection:
-`⟪∇_z σ, σ⟫ = 0` where `⟪σ, σ⟫` is locally constant. -/
+/-- For a metric connection, a section `σ` with `⟪σ, σ⟫` constant near `x` satisfies
+`⟪∇_z σ, σ⟫ = 0` at `x`. -/
 theorem inner_cov_self_eq_zero {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T% σ) x) {c : ℝ}
     (hσσ : ∀ᶠ y in 𝓝 x, inner ℝ (σ y) (σ y) = c) (z : TangentSpace I x) :
     inner ℝ (cov σ x z) (σ x) = 0 := by

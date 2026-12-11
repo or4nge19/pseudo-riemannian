@@ -11,15 +11,28 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Pullback connections
 
-A connection on a finite-rank vector bundle pulls back along a `C¹` map to a connection on
-Mathlib's native pullback bundle. In the preferred frame it differentiates the section's
-coordinate readout and adds the original connection form composed with the base derivative.
-The construction acts on arbitrary sections along the map, including those that do not
-descend to sections on its target. Its chain rule recovers the original connection on
-sections that do descend.
+A connection on a finite-rank vector bundle `V → M'` pulls back along a `C¹` map `f : M → M'` to
+a connection on the pullback bundle `f *ᵖ V`. In the trivialization at `x` it differentiates the
+coordinates of the section and adds the local connection form of the original connection
+composed with the derivative of `f`. It acts on all sections of `f *ᵖ V`, not only on those of
+the form `σ ∘ f`; on those it satisfies the chain rule `∇^f (σ ∘ f) = ∇σ ∘ df`, which
+characterizes it on differentiable sections.
 
-Finite rank and completeness of the scalar field are used only for the native tensorial
-difference of connections. No finite-dimensionality of either base is needed.
+## Main definitions
+
+* `CovariantDerivative.pullback`: the pullback connection.
+
+## Main statements
+
+* `CovariantDerivative.pullback_apply_section`: the chain rule.
+* `CovariantDerivative.pullback_eq_of_apply_section`: the chain rule characterizes the pullback
+  connection on differentiable sections.
+
+## Implementation notes
+
+The finite rank of `V` and the completeness of `𝕜` are the hypotheses of
+`IsCovariantDerivativeOn.difference`, which defines the local connection form; neither base
+needs to be finite-dimensional.
 -/
 
 public noncomputable section
@@ -43,7 +56,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [∀ y, ContinuousSMul 𝕜 (V y)] [FiberBundle F V] [VectorBundle 𝕜 F V]
   [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [ContMDiffVectorBundle 1 F V I']
 
-/-- Pull back a connection to the native pullback vector bundle along a `C¹` map. -/
+/-- The *pullback* of a connection along a `C¹` map, a connection on the pullback bundle. -/
 @[expose]
 def pullback (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯) :
     CovariantDerivative I F ((f : M → M') *ᵖ V) where
@@ -88,7 +101,7 @@ def pullback (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯) :
       simp only [ContinuousLinearMap.smul_comp, smul_add]
       abel
 
-/-- Evaluation of the pullback connection in its preferred frame. -/
+/-- The pullback connection in the trivialization at `x`. -/
 theorem pullback_apply (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯)
     (σ : Π x, ((f : M → M') *ᵖ V) x) (x : M) :
     cov.pullback f σ x =
@@ -99,7 +112,7 @@ theorem pullback_apply (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M
 
 omit [∀ y, IsTopologicalAddGroup (V y)] [∀ y, ContinuousSMul 𝕜 (V y)]
   [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [ContMDiffVectorBundle 1 F V I'] in
-/-- A flat derivative in a pulled-back preferred frame obeys the chain rule. -/
+/-- The flat derivative of the pulled-back trivialization satisfies the chain rule. -/
 theorem flatCovariantDerivative_pullback_section (f : C^1⟮I, M; I', M'⟯)
     {σ : Π y, V y} {x : M} (hσ : MDiffAt (T% σ) (f x)) :
     (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I
@@ -117,8 +130,8 @@ theorem flatCovariantDerivative_pullback_section (f : C^1⟮I, M; I', M'⟯)
   exact congrArg (fun L ↦ (trivializationAt F V (f x)).symmL 𝕜 (f x) (L u))
     (mvfderiv_comp x hd hf)
 
-/-- **The chain rule for connections.** On the pullback of a differentiable section,
-the pulled-back connection is the original connection composed with the base derivative. -/
+/-- The chain rule: on `σ ∘ f`, for `σ` differentiable at `f x`, the pullback connection is the
+original connection composed with the derivative of `f`. -/
 theorem pullback_apply_section (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯)
     {σ : Π y, V y} {x : M} (hσ : MDiffAt (T% σ) (f x)) :
     cov.pullback f (fun y ↦ σ (f y)) x =
@@ -130,12 +143,10 @@ theorem pullback_apply_section (cov : CovariantDerivative I' F V) (f : C^1⟮I, 
       (b : TangentSpace I' (f x) →L[𝕜] V (f x)) ↦ a + b.comp (mfderiv I I' f x))
     hflat hform).trans (by simp only [ContinuousLinearMap.sub_comp]; abel)
 
-/-- The pullback chain rule determines a connection on every differentiable section germ.
-Only sections pulled back from the target occur in the hypothesis; local extensions in the
-original bundle attain every fibre value and detect the tensorial difference of connections.
-
-This is deliberately an equality on differentiable germs. A native connection's values on
-nondifferentiable sections are not constrained by its defining laws. -/
+/-- A connection on `f *ᵖ V` satisfying the chain rule on sections `σ ∘ f` at `x` agrees with
+the pullback connection at `x` on every section of `f *ᵖ V` differentiable at `x`. A connection is
+not determined on non-differentiable sections, so the equality is stated on differentiable
+ones. -/
 theorem pullback_eq_of_apply_section (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (cov' : CovariantDerivative I F ((f : M → M') *ᵖ V))
     {x : M} (h : ∀ (σ : Π y, V y), MDiffAt (T% σ) (f x) →

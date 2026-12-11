@@ -15,26 +15,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 /-!
 # Regularity of local connection forms
 
-The connection form evaluated on a frame section is its covariant derivative. The native
-frame criterion therefore turns connection regularity into regularity of the connection form.
-Only the model fibre must be finite-dimensional in this local argument. Over finite-dimensional
-real Hausdorff manifolds, connection locality derives the required frame-domain regularity
-from the global native regularity class, including finite degrees and smoothness.
+The local connection form of a connection in a trivialization `e`, evaluated on the frame
+sections of `e`, is the covariant derivative of those sections. Hence a connection that is `C^n`
+on an open subset of the base set of `e` has a `C^n` local connection form there; only the model
+fibre needs to be finite-dimensional. Over `ℝ`, on a finite-dimensional Hausdorff manifold, a
+`C^n` connection with `n + 1 ≤ ∞` has `C^n` local connection forms in every trivialization, and
+is `C^m` for every `m ≤ n`.
 
-Adapted from `AutoFormalizer@e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LocalConnectionFormSmooth.lean`.
-Pin adaptations: public modules, native imports, reuse of the existing frame criterion, and
-the real global corollaries via the proved locality theorem. The flat-frame identity is from
-`noether@0c6658be97fefc99e8fadcb08239fe88eb287601`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Lift.lean`, with public
-modules, native imports, and omission of unused topological group and scalar action hypotheses.
-Neither source's transformation-law or lift stack is needed.
+## Main statements
 
-The same frame decomposition `∇σ = d^e σ + Γ_e σ` lowers connection regularity:
-`CovariantDerivative.ContMDiffCovariantDerivative.of_le` proves the statement announced in the
-docstring of Mathlib's `ContMDiffCovariantDerivativeOn`, and the instances
-`ContMDiffCovariantDerivative.instOfTwo` (`2 ⇒ 1`) and `instOfThree` (`3 ⇒ 2`) remove the
-separate lower-degree connection binders from statements about curvature and its derivative.
+* `CovariantDerivative.contMDiffOn_localConnectionForm`: a connection `C^n` on the base set of
+  `e` has a `C^n` local connection form there.
+* `CovariantDerivative.contMDiffOn_localConnectionForm_of_contMDiff`: the same for a `C^n`
+  connection over `ℝ`.
+* `CovariantDerivative.ContMDiffCovariantDerivative.of_le`: a `C^n` connection is `C^m` for
+  every `m ≤ n`.
+
+## Implementation notes
+
+The instances `CovariantDerivative.ContMDiffCovariantDerivative.instOfTwo` (`C²` to `C¹`) and
+`CovariantDerivative.ContMDiffCovariantDerivative.instOfThree` (`C³` to `C²`) let statements about
+curvature and its derivative omit a separate lower-degree hypothesis on the connection.
 -/
 
 public section
@@ -57,7 +58,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 namespace Bundle.Trivialization
 
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
-/-- **A frame is parallel for its own flat derivative.** -/
+/-- The frame sections of `e` are parallel for the flat derivative of `e` on `e.baseSet`. -/
 theorem flatCovariantDerivative_symmL_const (e : Trivialization F (π F V))
     [MemTrivializationAtlas e] (w : F) {x : M} (hx : x ∈ e.baseSet) :
     e.flatCovariantDerivative I (fun y ↦ e.symmL 𝕜 y w) x = 0 := by
@@ -79,7 +80,7 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [ContMDiffVectorBundle 
   (hcov : IsCovariantDerivativeOn F cov e.baseSet)
 
 variable (I) in
-/-- **Connection coefficients are covariant derivatives of the frame.** -/
+/-- On a frame section of `e`, the local connection form is its covariant derivative. -/
 theorem localConnectionForm_symmL {x : M} (hx : x ∈ e.baseSet) (w : F) :
     localConnectionForm I e hcov x (e.symmL 𝕜 x w) = cov (fun y ↦ e.symmL 𝕜 y w) x := by
   have hσ := ((e.contMDiffOn_symmL_const (I := I) (n := 1) w).contMDiffAt
@@ -90,8 +91,7 @@ theorem localConnectionForm_symmL {x : M} (hx : x ∈ e.baseSet) (w : F) :
 variable {n : ℕ∞ω} [IsManifold I 1 M] [ContMDiffVectorBundle (n + 1) F V I]
 
 variable (I) in
-/-- **Regular connection coefficients on an open frame domain** are detected by their
-evaluations on frame sections, which have the extra derivative required by the connection. -/
+/-- A connection `C^n` on an open `t ⊆ e.baseSet` has a `C^n` local connection form on `t`. -/
 theorem contMDiffOn_localConnectionForm_of_subset {t : Set M} (ht : IsOpen t)
     (hte : t ⊆ e.baseSet) [ContMDiffCovariantDerivativeOn F n cov t] :
     ContMDiffOn I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
@@ -106,7 +106,7 @@ theorem contMDiffOn_localConnectionForm_of_subset {t : Set M} (ht : IsOpen t)
   rw [localConnectionForm_symmL I e hcov (hte hx) w]
 
 variable (I) in
-/-- **The local connection form inherits connection regularity** on its frame domain. -/
+/-- A connection `C^n` on `e.baseSet` has a `C^n` local connection form there. -/
 theorem contMDiffOn_localConnectionForm [ContMDiffCovariantDerivativeOn F n cov e.baseSet] :
     ContMDiffOn I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] E →L[𝕜] F)
@@ -115,7 +115,8 @@ theorem contMDiffOn_localConnectionForm [ContMDiffCovariantDerivativeOn F n cov 
   contMDiffOn_localConnectionForm_of_subset I e hcov e.open_baseSet subset_rfl
 
 variable (I) in
-/-- Regularity of connection coefficients at each point of the open frame domain. -/
+/-- A connection `C^n` on `e.baseSet` has a local connection form `C^n` at each point of
+`e.baseSet`. -/
 theorem contMDiffAt_localConnectionForm [ContMDiffCovariantDerivativeOn F n cov e.baseSet]
     {x : M} (hx : x ∈ e.baseSet) :
     ContMDiffAt I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
@@ -143,8 +144,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative
 
-/-- **Global connection regularity gives regular local coefficients.** Real bump locality
-supplies the frame-domain hypothesis from the native global regularity class. -/
+/-- A `C^n` connection, with `n + 1 ≤ ∞`, has a `C^n` local connection form on the base set of
+every trivialization. -/
 theorem contMDiffOn_localConnectionForm_of_contMDiff
     (cov : CovariantDerivative I F V) [hreg : ContMDiffCovariantDerivative cov n]
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e] (hn : n + 1 ≤ ∞) :
@@ -157,7 +158,8 @@ theorem contMDiffOn_localConnectionForm_of_contMDiff
       e.open_baseSet hn
   exact contMDiffOn_localConnectionForm I e cov.isCovariantDerivativeOn
 
-/-- Pointwise regularity of the local coefficients of a globally regular connection. -/
+/-- A `C^n` connection, with `n + 1 ≤ ∞`, has a local connection form `C^n` at each point of the
+base set of a trivialization. -/
 theorem contMDiffAt_localConnectionForm_of_contMDiff
     (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov n]
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e] (hn : n + 1 ≤ ∞)
@@ -169,12 +171,10 @@ theorem contMDiffAt_localConnectionForm_of_contMDiff
   (cov.contMDiffOn_localConnectionForm_of_contMDiff e hn).contMDiffAt
     (e.open_baseSet.mem_nhds hx)
 
-/-- **A `C^n` connection is `C^m` for every `m ≤ n`**, the lowering announced in the docstring
-of Mathlib's `ContMDiffCovariantDerivativeOn`. In a frame `e`, `∇σ` is the flat derivative of the
-coordinates of `σ`, which loses one derivative of the `C^{m+1}` section, plus the connection form
-of `e` applied to `σ`, whose coefficients have the regularity `C^n` of the connection. The bundle
-must be `C^{n+1}`, so that `C^{n+1}` frames exist to test the connection on; real bump locality
-uses `n + 1 ≤ ∞`. -/
+/-- A `C^n` connection, `n + 1 ≤ ∞`, is `C^m` for every `m ≤ n`: in a frame `e`, `∇σ` is the
+flat derivative of the coordinates of `σ` plus the local connection form of `e` applied to `σ`,
+which is `C^n`. The bundle is `C^{n+1}`, so that the connection can be tested on `C^{n+1}` frame
+sections. -/
 theorem ContMDiffCovariantDerivative.of_le (cov : CovariantDerivative I F V)
     [ContMDiffCovariantDerivative cov n] {m : ℕ∞ω} (hmn : m ≤ n) (hn : n + 1 ≤ ∞) :
     ContMDiffCovariantDerivative cov m := by

@@ -17,7 +17,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 
 Let `∇` be a torsion-free connection on `TM'` and `f : M → M'` a map that is `C²` at `x`. The
 pullback connection `D = f^* ∇` acts on sections of `f^* TM'`, among them the pushforwards
-`df Y : y ↦ T_y f (Y y)` of vector fields on `M`, and satisfies the **torsion identity**
+`df Y : y ↦ T_y f (Y y)` of vector fields on `M`, and satisfies the torsion identity
 `D_X (df Y) - D_Y (df X) = df [X, Y]`. No immersion, metric or completeness is assumed.
 
 The proof reads everything in the tangent chart at `f x`. There the readout of `df Y` is the
@@ -29,30 +29,25 @@ being the case `f = id` of the same computation.
 
 ## Main definitions
 
-* `mfderivAlong I I' f x`: the differential `T_x f`, valued in the fibre of `f^* TM'`.
+* `mfderivAlong`: the differential `T_x f`, valued in the fibre at `x` of `f^* TM'`.
 
 ## Main statements
 
-* `Bundle.Trivialization.continuousLinearMapAt_trivializationAt_mfderiv`,
-  `eventuallyEq_continuousLinearMapAt_mfderiv`, `mdifferentiableAt_continuousLinearMapAt_mfderiv`:
-  the readout of a pushforward in a tangent chart is a directional derivative of the chart
-  representative `contMDiffAt_extChartAt_comp`.
+* `Bundle.Trivialization.continuousLinearMapAt_trivializationAt_mfderiv`: the readout of a
+  pushforward in a tangent chart is a directional derivative of the chart representative.
 * `Bundle.Trivialization.mvfderiv_continuousLinearMapAt_mfderiv_sub`: the chart readouts of two
   pushforwards differentiate to the readout of the pushed-forward bracket.
 * `Bundle.Trivialization.flatCovariantDerivative_sub`: the flat derivative of a tangent chart is
   torsion-free on its domain.
-* `Bundle.Trivialization.flatCovariantDerivative_pullback_mfderivAlong_sub`: the flat derivative
-  of a pulled-back tangent chart satisfies the torsion identity.
-* `CovariantDerivative.localConnectionForm_comm`: the connection form of a torsion-free
-  connection in a tangent chart is symmetric; at the centre, `∇_b ∂_a = ∇_a ∂_b` on frame fields
-  (`CovariantDerivative.apply_symmL_trivializationAt_comm`).
-* `CovariantDerivative.pullback_mfderivAlong_sub`: **the torsion identity for pullback
-  connections**, `D_X (df Y) - D_Y (df X) = df [X, Y]`.
+* `CovariantDerivative.localConnectionForm_comm`: the local connection form of a torsion-free
+  connection in a tangent chart is symmetric.
+* `CovariantDerivative.pullback_mfderivAlong_sub`: the torsion identity for pullback
+  connections, `D_X (df Y) - D_Y (df X) = df [X, Y]`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4: Corollary 4.2 (4) is the case of an inclusion.
+  Press (1983), Corollary 4.2 (4) (the case of an inclusion).
 -/
 
 public section
@@ -73,9 +68,9 @@ variable (I I')
 
 @[expose] public section
 
-/-- **The differential along a map**: `T_x f`, with values in the fibre at `x` of the pullback
+/-- The *differential along a map*: `T_x f`, with values in the fibre at `x` of the pullback
 `f^* TM'`. The pushforward `y ↦ mfderivAlong I I' f y (Y y)` of a vector field is then a section
-of `f^* TM'`, O'Neill's `df(Y) ∈ 𝔛(f)`, on which pullback connections act. -/
+of `f^* TM'`, O'Neill's vector field `df(Y)` on the map `f` (Definition 1.47). -/
 noncomputable def mfderivAlong (f : M → M') (x : M) :
     TangentSpace I x →L[ℝ] (f *ᵖ (TangentSpace I' : M' → Type _)) x :=
   mfderiv I I' f x
@@ -136,9 +131,8 @@ theorem mdifferentiableAt_continuousLinearMapAt_mfderiv {f : M → M'} {p : M'} 
   ((contMDiffAt_extChartAt_comp hx hf).mdifferentiableAt_mvfderiv hZ).congr_of_eventuallyEq
     (eventuallyEq_continuousLinearMapAt_mfderiv hx (hf.of_le one_le_two) Z)
 
-/-- **The chart readouts of pushforwards obey the bracket identity.** Read in the tangent chart
-of `M'` at `p`, the pushforwards `df X`, `df Y` are directional derivatives of the chart
-representative of `f`, and their cross derivatives differ by the readout of `df [X, Y]`. -/
+/-- The chart readouts of pushforwards obey the bracket identity: read in the tangent chart of
+`M'` at `p`, the cross derivatives of `df X` and `df Y` differ by the readout of `df [X, Y]`. -/
 theorem mvfderiv_continuousLinearMapAt_mfderiv_sub {f : M → M'} {p : M'} {x : M}
     (hx : f x ∈ (chartAt H' p).source) (hf : ContMDiffAt I I' 2 f x)
     {X Y : Π y, TangentSpace I y} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
@@ -159,7 +153,7 @@ theorem mvfderiv_continuousLinearMapAt_mfderiv_sub {f : M → M'} {p : M'} {x : 
   rw [hev Y, hev X, ← mvfderiv_mlieBracket (contMDiffAt_extChartAt_comp hx hf) hX hY,
     continuousLinearMapAt_trivializationAt_mfderiv hx (hf.mdifferentiableAt two_ne_zero)]
 
-/-- **The flat derivative of a tangent chart is torsion-free** on the chart domain:
+/-- The flat derivative of a tangent chart is torsion-free on the chart domain:
 `D⁰_X Y - D⁰_Y X = [X, Y]`. -/
 theorem flatCovariantDerivative_sub {p q : M'}
     (hq : q ∈ (chartAt H' p).source) {X Y : Π y, TangentSpace I' y}
@@ -180,7 +174,7 @@ theorem flatCovariantDerivative_sub {p q : M'}
   rw [h]
   exact (trivializationAt E' (TangentSpace I') p).symmL_continuousLinearMapAt (R := ℝ) hq _
 
-/-- **The flat derivative of a pulled-back tangent chart satisfies the torsion identity**:
+/-- The flat derivative of a pulled-back tangent chart satisfies the torsion identity
 `D⁰_X (df Y) - D⁰_Y (df X) = df [X, Y]` at every point that `f` maps into the chart domain. -/
 theorem flatCovariantDerivative_pullback_mfderivAlong_sub (f : C^1⟮I, M; I', M'⟯) {p : M'}
     {x : M} (hx : f x ∈ (chartAt H' p).source) (hf : ContMDiffAt I I' 2 f x)
@@ -205,8 +199,7 @@ namespace CovariantDerivative
 variable [IsManifold I 1 M] [IsManifold I' 2 M'] [FiniteDimensional ℝ E']
   (cov : CovariantDerivative I' E' (TangentSpace I' : M' → Type _))
 
-/-- **The connection form of a torsion-free connection in a tangent chart is symmetric**: the
-chart's flat derivative is torsion-free, so the correction `Γ` carries no torsion either. -/
+/-- The local connection form of a torsion-free connection in a tangent chart is symmetric. -/
 theorem localConnectionForm_comm (hcov : cov.torsion = 0) {p q : M'}
     (hq : q ∈ (chartAt H' p).source) (v w : TangentSpace I' q) :
     localConnectionForm I' (trivializationAt E' (TangentSpace I') p) cov.isCovariantDerivativeOn
@@ -226,9 +219,8 @@ theorem localConnectionForm_comm (hcov : cov.torsion = 0) {p q : M'}
   rw [← sub_eq_zero, ← sub_eq_zero.mpr ht]
   abel
 
-/-- **A torsion-free connection is symmetric on frame fields at the centre**: with `∂_a` the field
-constant `a` in the tangent frame at `p`, `∇_b ∂_a = ∇_a ∂_b` at `p`
-(`localConnectionForm_comm`, read through `localConnectionForm_symmL`). -/
+/-- A torsion-free connection is symmetric on frame fields at the centre: with `∂_a` the field
+constant `a` in the tangent frame at `p`, `∇_b ∂_a = ∇_a ∂_b` at `p`. -/
 theorem apply_symmL_trivializationAt_comm (hcov : cov.torsion = 0) (p : M') (a b : E') :
     cov (fun y ↦ (trivializationAt E' (TangentSpace I') p).symmL ℝ y a) p b =
       cov (fun y ↦ (trivializationAt E' (TangentSpace I') p).symmL ℝ y b) p a := by
@@ -241,8 +233,8 @@ theorem apply_symmL_trivializationAt_comm (hcov : cov.torsion = 0) (p : M') (a b
   rw [← h1, ← h2]
   exact cov.localConnectionForm_comm hcov (mem_chart_source H' p) a b
 
-/-- **The torsion identity for pullback connections**: for a torsion-free connection `∇` on
-`TM'` and `f` of class `C²` at `x`, the pullback connection `D = f^* ∇` satisfies
+/-- The torsion identity for pullback connections: for a torsion-free connection `∇` on `TM'`
+and `f` of class `C²` at `x`, the pullback connection `D = f^* ∇` satisfies
 `D_X (df Y) - D_Y (df X) = df [X, Y]` at `x`. -/
 theorem pullback_mfderivAlong_sub (hcov : cov.torsion = 0) (f : C^1⟮I, M; I', M'⟯) {x : M}
     (hf : ContMDiffAt I I' 2 f x) {X Y : Π y, TangentSpace I y}

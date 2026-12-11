@@ -11,9 +11,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Regularity of covariant differentiation along curves
 
-Evaluating the pullback connection on the constant unit tangent preserves its regularity.
-Over finite-dimensional real Hausdorff manifolds the native global regularity of the original
-connection suffices. Sections may depend on the parameter without descending to the target.
+If the pullback connection along `γ` is `C^n` on a parameter set, covariant differentiation
+along `γ` sends `C^{n+1}` sections along `γ` to `C^n` sections there. Over `ℝ`, with a
+finite-dimensional Hausdorff manifold `M`, a `C^n` connection (`n + 1 ≤ ∞`) and a `C^{n+1}` curve
+suffice.
+The sections are arbitrary sections of the pullback bundle, not necessarily restrictions of
+sections of `V`.
+
+## Main statements
+
+* `CovariantDerivative.contMDiffOn_covDerivAlong`: regularity from that of the pullback
+  connection.
+* `CovariantDerivative.contMDiff_covDerivAlong`: regularity from that of the connection.
 -/
 
 public section
@@ -36,8 +45,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 
 namespace CovariantDerivative
 
-/-- **Covariant differentiation along a curve loses one derivative** whenever its native
-pullback connection has the corresponding regularity on the parameter set. -/
+/-- Covariant differentiation along a curve sends `C^{n+1}` sections to `C^n` sections on a
+parameter set where the pullback connection is `C^n`. -/
 theorem contMDiffOn_covDerivAlong (cov : CovariantDerivative I F V)
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) {n : ℕ∞ω} {s : Set 𝕜}
     [hreg : ContMDiffCovariantDerivativeOn F n (cov.pullback γ) s]
@@ -74,8 +83,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative
 
-/-- **A regular connection differentiates regular sections along regular curves.**
-The section is tested in the native pullback bundle and need not extend to the target. -/
+/-- For a `C^n` connection, `n + 1 ≤ ∞`, and a `C^{n+1}` curve, covariant differentiation along
+the curve sends `C^{n+1}` sections along it to `C^n` sections. -/
 theorem contMDiff_covDerivAlong (cov : CovariantDerivative I F V)
     [hreg : ContMDiffCovariantDerivative cov n] (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ContMDiff 𝓘(ℝ) I (n + 1) γ) (hn : n + 1 ≤ ∞)

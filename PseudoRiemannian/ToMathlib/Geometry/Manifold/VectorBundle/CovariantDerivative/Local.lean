@@ -11,10 +11,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDif
 /-!
 # Local regularity of covariant derivatives
 
-On finite-dimensional real Hausdorff manifolds, the native regularity condition on a set
-restricts to open subsets. Cutting off a local section supplies the globally regular test section
-required by that condition; locality of a covariant derivative identifies the two outputs near
-the point. Thus no extra local regularity assumption on the connection is needed.
+On a finite-dimensional real Hausdorff manifold, a covariant derivative that is `C^n` on a set
+(`ContMDiffCovariantDerivativeOn`) is `C^n` on every open subset, for `n + 1 ≤ ∞`, and it sends
+a section that is `C^{n+1}` at a point to one that is `C^n` there, for finite `n`. A bump function
+turns the local section into a global one, and locality of covariant derivatives identifies the
+two outputs near the point.
+
+## Main statements
+
+* `IsCovariantDerivativeOn.contMDiff_mono`: regularity restricts to open subsets.
+* `IsCovariantDerivativeOn.contMDiffAt`, `CovariantDerivative.contMDiffAt`: regularity at a
+  point.
 -/
 
 public section
@@ -34,7 +41,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : (Π x : M, V x) → (Π x : M, TangentSpace I x →L[ℝ] V x)}
   {s t : Set M}
 
-/-- Regularity of a connection restricts to open subsets, using real bump functions. -/
+/-- A covariant derivative that is `C^n` on `s` is `C^n` on every open `t ⊆ s`. -/
 theorem IsCovariantDerivativeOn.contMDiff_mono (hcov : IsCovariantDerivativeOn F cov s)
     (hreg : ContMDiffCovariantDerivativeOn F n cov s) (hts : t ⊆ s) (ht : IsOpen t)
     (hn : n + 1 ≤ ∞) : ContMDiffCovariantDerivativeOn F n cov t where
@@ -51,7 +58,8 @@ theorem IsCovariantDerivativeOn.contMDiff_mono (hcov : IsCovariantDerivativeOn F
       ((hσ y hy).contMDiffAt (ht.mem_nhds hy) |>.mdifferentiableAt (by simp))
       ((hτ y).mdifferentiableAt (by simp)) (ht.mem_nhds hy) (hτeq.mono fun _ h ↦ h.symm)
 
-/-- Finite-regularity germs are valid tests for the native connection regularity class. -/
+/-- A covariant derivative `C^n` on a neighbourhood of `x`, with `n` finite, sends a section
+`C^{n+1}` at `x` to a section `C^n` at `x`. -/
 theorem IsCovariantDerivativeOn.contMDiffAt [ContMDiffVectorBundle (n + 1) F V I]
     (hcov : IsCovariantDerivativeOn F cov s)
     (hreg : ContMDiffCovariantDerivativeOn F n cov s) {x : M} (hs : s ∈ 𝓝 x)
@@ -65,7 +73,8 @@ theorem IsCovariantDerivativeOn.contMDiffAt [ContMDiffVectorBundle (n + 1) F V I
   exact ((hcov.contMDiff_mono hreg hts ht hn.le).contMDiff hσt x hxt).contMDiffAt
     (ht.mem_nhds hxt)
 
-/-- A regular bundled connection preserves the expected finite regularity of germs. -/
+/-- A `C^n` covariant derivative, with `n` finite, sends a section `C^{n+1}` at `x` to a section
+`C^n` at `x`. -/
 theorem CovariantDerivative.contMDiffAt [ContMDiffVectorBundle (n + 1) F V I]
     (cov : CovariantDerivative I F V) [hreg : ContMDiffCovariantDerivative cov n]
     {x : M} {σ : Π x : M, V x} (hσ : CMDiffAt (n + 1) (T% σ) x) (hn : n + 1 < ∞) :

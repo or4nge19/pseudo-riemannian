@@ -10,15 +10,19 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Regularity of horizontal lifts
 
-Horizontal lifting preserves the regularity of a tangent vector varying over the total space.
-The local theorem uses the native local connection form; the real global theorem derives its
-regularity from the connection's native regularity class by bump locality. The latter applies
-at finite degrees and smoothness, not analytic regularity.
+Let `U` assign to each point `v` of the total space of `V` a tangent vector at `π v`. If `U` is
+`C^n` at `v₀` and the local connection form in the trivialization at `π v₀` is `C^n` at `π v₀`,
+then the horizontal lift of `U` is a `C^n` vector field on the total space at `v₀`. Over `ℝ`, on
+a finite-dimensional Hausdorff manifold, a `C^n` connection with `n + 1 ≤ ∞` has `C^n` local
+connection forms, so horizontal lifts of `C^n` fields along the projection are `C^n`.
 
-The vertical evaluation and frame-family proof adapt
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Lift.lean`.
-They allow arbitrary vectors along the projection instead of only pullbacks of base fields.
+## Main statements
+
+* `CovariantDerivative.contMDiffAt_horizontalLift_of_localConnectionForm`: regularity from that
+  of the local connection form.
+* `CovariantDerivative.contMDiffAt_horizontalLift`: regularity for a connection `C^n` on a
+  trivialization domain.
+* `CovariantDerivative.contMDiff_horizontalLift`: regularity for a `C^n` connection over `ℝ`.
 -/
 
 public section
@@ -43,8 +47,8 @@ local notation "TV" => TangentSpace (I.prod 𝓘(𝕜, F)) (M := TotalSpace F V)
 
 namespace CovariantDerivative
 
-/-- Evaluation of a regular connection form on the point and a vector along the projection
-produces a regular vertical vector field. -/
+/-- If `Γ` is a `C^n` section of `Hom(V, Hom(TM, V))` at `π v₀` and `U` is `C^n` along the
+projection at `v₀`, the vertical lift of `Γ v (U v)` is a `C^n` vector field at `v₀`. -/
 theorem contMDiffAt_verticalAt_apply (v₀ : TotalSpace F V)
     {Γ : Π x : M, V x →L[𝕜] TangentSpace I x →L[𝕜] V x}
     (hΓ : ContMDiffAt I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
@@ -63,8 +67,8 @@ theorem contMDiffAt_verticalAt_apply (v₀ : TotalSpace F V)
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
   (cov : CovariantDerivative I F V)
 
-/-- **Horizontal lifting preserves regularity** when the actual local connection form is
-regular at the base point. -/
+/-- The horizontal lift of a field `U` along the projection is `C^n` at `v₀` when `U` is, and the
+local connection form in the trivialization at `π v₀` is `C^n` at `π v₀`. -/
 theorem contMDiffAt_horizontalLift_of_localConnectionForm (v₀ : TotalSpace F V)
     (hΓ : ContMDiffAt I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
       (fun x ↦ TotalSpace.mk' (F →L[𝕜] E →L[𝕜] F)
@@ -84,7 +88,8 @@ theorem contMDiffAt_horizontalLift_of_localConnectionForm (v₀ : TotalSpace F V
   exact congrArg (TotalSpace.mk' (E × F) (E := TV) v) (eq_sub_of_add_eq
     (cov.horizontalLift_add_verticalAt_difference _ hv (U v)))
 
-/-- Local connection regularity supplies regular horizontal lifts on the total space. -/
+/-- The horizontal lift of a field `U` along the projection is `C^n` at `v₀` when `U` is, and the
+connection is `C^n` on the base set of the trivialization at `π v₀`. -/
 theorem contMDiffAt_horizontalLift [ContMDiffVectorBundle (n + 1) F V I]
     (v₀ : TotalSpace F V)
     [ContMDiffCovariantDerivativeOn F n cov (trivializationAt F V v₀.proj).baseSet]
@@ -114,8 +119,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (n + 1) M]
   [ContMDiffVectorBundle (n + 1) F V I]
 
-/-- A globally regular real connection has regular horizontal lifts. The restriction to finite
-or smooth degrees is used only to localize connection regularity by a smooth bump function. -/
+/-- For a `C^n` connection with `n + 1 ≤ ∞`, the horizontal lift of a `C^n` field along the
+projection is `C^n`. -/
 theorem CovariantDerivative.contMDiff_horizontalLift
     (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov n]
     (hn : n + 1 ≤ ∞) {U : Π v : TotalSpace F V, TangentSpace I v.proj}

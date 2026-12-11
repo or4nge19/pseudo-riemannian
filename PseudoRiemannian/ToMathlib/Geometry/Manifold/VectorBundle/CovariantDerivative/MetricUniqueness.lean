@@ -11,37 +11,34 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # Uniqueness of a torsion-free metric connection
 
-A connection on the tangent bundle that is compatible with a fibrewise nondegenerate symmetric
-form and torsion-free is unique on differentiable vector fields. Positivity plays no role, so this
-covers Riemannian, Lorentzian and arbitrary pseudo-Riemannian signatures at once; the Riemannian
-statement `CovariantDerivative.IsLeviCivitaConnection.uniqueness` is derived from it in
-`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`.
+A torsion-free connection on the tangent bundle that is compatible with a fibrewise
+nondegenerate symmetric form is unique on differentiable vector fields. Positivity plays no role,
+so this covers every signature; `CovariantDerivative.IsLeviCivitaConnection.uniqueness` is its
+pointwise form.
 
-The argument is classical. The difference of two connections is a tensor
-(`IsCovariantDerivativeOn.difference`); equal torsions make it symmetric, metric compatibility
-makes it antisymmetric against the form, and
-`PseudoInnerProductSpace.eq_zero_of_symm_of_antisymm` forces it to vanish.
+The difference of two connections is a tensor (`IsCovariantDerivativeOn.difference`); equal
+torsions make it symmetric, metric compatibility makes it antisymmetric against the form, and
+`PseudoInnerProductSpace.eq_zero_of_symm_of_antisymm` forces it to vanish. Existence, at the same
+generality, is `CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`.
 
-Existence is proved in
-`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`, at the same
-generality: the Koszul construction there recovers `∇_X Y` from `⟪∇_X Y, ·⟫` through the musical
-isomorphism `PseudoInnerProductSpace.sharpL`, which is an isomorphism by nondegeneracy alone.
+## Main statements
 
-## Main results
+* `CovariantDerivative.eq_of_isMetricCompatible_of_torsion_eq_zero`: two torsion-free metric
+  connections agree on differentiable vector fields.
 
-* `CovariantDerivative.eq_of_isMetricCompatible_of_torsion_eq_zero`
+## Implementation notes
+
+O'Neill's Theorem 3.11 is stated for a smooth metric; uniqueness here needs only a `C¹` metric on
+a `C²` manifold.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Theorem 3.11.
 
 ## Tags
 
 Levi-Civita, connection, torsion, metric connection, pseudo-Riemannian
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/MetricUniqueness.lean`,
-under the fork's names (mode K in `CLAUDE.md`). Delete this staging when the stack is merged into
-mathlib4. Adaptations to Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting
-deltas name their staged copies. Declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -124,10 +121,8 @@ private lemma diffAt_antisymm (hm : cov.IsMetricCompatible)
   rw [PseudoInnerProductSpace.inner_comm u (diffAt cov cov' x w v)] at key
   linarith
 
-/-- **Uniqueness of the Levi-Civita connection.** Two connections on the tangent bundle that are
-compatible with the pseudo-inner product and torsion-free agree on differentiable vector fields.
-
-No positivity is used, so this covers Lorentzian and general pseudo-Riemannian signatures. -/
+/-- Uniqueness of the Levi-Civita connection: two torsion-free connections on the tangent bundle
+that are compatible with the metric agree on differentiable vector fields, in every signature. -/
 theorem eq_of_isMetricCompatible_of_torsion_eq_zero
     (hm : cov.IsMetricCompatible) (hm' : cov'.IsMetricCompatible)
     (ht : cov.torsion = 0) (ht' : cov'.torsion = 0)

@@ -12,33 +12,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Curvature of pullback connections
 
-The curvature of a pullback connection is the pullback of the curvature:
-`R^{f^* ∇}_x (u, v) w = R^∇_{f x} (df u, df v) w`, for any connection `∇` on a finite-rank bundle
-`V → M'` and any `C²` map `f : M → M'`. No torsion-free connection, metric or immersion is
-involved. The regularity classes that make the curvature of `f^* ∇` a tensor are instance
-arguments (`ContMDiffVectorBundle.pullback_of_contMDiff`,
-`CovariantDerivative.contMDiffCovariantDerivative_pullback` provide them for a `C²` map); the
-identity itself uses `f` only near `x`.
+The curvature of a pullback connection is the pullback of the curvature,
+`R^{f^* ∇}_x (u, v) w = R^∇_{f x} (df u, df v) w`, for any `C¹` connection `∇` on a
+finite-rank `C²` bundle `V → M'` and any `C¹` map `f : M → M'` that is `C²` at `x`. No torsion,
+metric or immersion condition is involved. The regularity that makes the curvature of `f^* ∇` a
+tensor is assumed as instances, which `ContMDiffVectorBundle.pullback_of_contMDiff` and
+`CovariantDerivative.contMDiffCovariantDerivative_pullback` provide for a `C²` map.
 
-The curvature of `f^* ∇` is tensorial, so it may be computed on the pullback `τ ∘ f` of a local
-section `τ` of `V`. Expanding `df Z` in the coordinate frame `(E_k)` of a tangent chart at `f x`,
-`(f^* ∇)_Z (τ ∘ f) = Σ_k c_k (∇_{E_k} τ) ∘ f` with `c_k` the chart components of `df Z`. A second
-derivative produces derivatives `d c_k`, which recombine into `df [X, Y]` by the bracket identity
-of chart readouts, and second covariant derivatives `∇_{E_l} ∇_{E_k} τ`, whose commutator is the
-curvature since coordinate fields commute.
+The curvature of `f^* ∇` is tensorial, so it may be computed on `τ ∘ f` for a local section `τ`
+of `V`. Expanding `df Z` in the coordinate frame `(E_k)` of a chart at `f x`, the covariant
+derivative `(f^* ∇)_Z (τ ∘ f)` is the sum of the components of `df Z` times `(∇_{E_k} τ) ∘ f`. A
+second derivative produces derivatives of those components, which recombine into `df [X, Y]`,
+and second covariant derivatives `∇_{E_l} ∇_{E_k} τ`, whose commutator is the curvature since
+coordinate fields commute.
 
 ## Main statements
 
-* `CovariantDerivative.mdifferentiableAt_sum_smul_section`, `CovariantDerivative.apply_sum_smul`:
-  the Leibniz rule for finite sums of function multiples of sections.
-* `VectorField.mlieBracket_symmL_const`: **coordinate fields commute**.
-* `CovariantDerivative.curvatureTensor_pullback`: **the curvature of a pullback connection is the
-  pullback of the curvature**.
-
-## References
-
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4.
+* `CovariantDerivative.apply_sum_smul`: the Leibniz rule for finite sums of function multiples of
+  sections.
+* `VectorField.mlieBracket_symmL_const`: coordinate fields commute.
+* `CovariantDerivative.curvatureTensor_pullback`: the curvature of a pullback connection is the
+  pullback of the curvature.
 -/
 
 public section
@@ -79,8 +73,8 @@ theorem mdifferentiableAt_sum_smul_section (s : Finset ι) (hg : ∀ i ∈ s, MD
     simp only [Finset.sum_insert ha]
     exact mdifferentiableAt_add_section h1 h2
 
-/-- **The Leibniz rule for finite sums**:
-`∇ (Σ_i g_i σ_i) = Σ_i (g_i ∇ σ_i + d g_i ⊗ σ_i)` on differentiable data. -/
+/-- The Leibniz rule for finite sums: `∇ (Σ_i g_i σ_i) = Σ_i (g_i ∇ σ_i + d g_i ⊗ σ_i)` for
+functions and sections differentiable at the point. -/
 theorem apply_sum_smul (cov : CovariantDerivative I F V) (s : Finset ι)
     (hg : ∀ i ∈ s, MDiffAt (g i) x) (hσ : ∀ i ∈ s, MDiffAt (T% (σ i)) x) :
     cov (fun y ↦ ∑ i ∈ s, g i y • σ i y) x =
@@ -118,8 +112,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
 
-/-- **Coordinate fields commute**: the frame fields of a tangent chart have vanishing bracket on
-the chart domain, their flat derivatives being zero. -/
+/-- Coordinate fields commute: the frame fields of a tangent chart have vanishing bracket on the
+chart domain. -/
 theorem VectorField.mlieBracket_symmL_const {p q : M} (hq : q ∈ (chartAt H p).source)
     (ζ ξ : E) :
     mlieBracket I (fun y ↦ (trivializationAt E (TangentSpace I) p).symmL ℝ y ζ)
@@ -155,7 +149,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (f : C^1⟮I, M; I', M'⟯) [ContMDiffVectorBundle 2 F ((f : M → M') *ᵖ V) I]
   [ContMDiffCovariantDerivative (cov.pullback f) 1]
 
-/-- **The curvature of a pullback connection is the pullback of the curvature**:
+/-- The curvature of a pullback connection is the pullback of the curvature:
 `R^{f^* ∇}_x (u, v) w = R^∇_{f x} (df u, df v) w` for `f` of class `C²` at `x`. -/
 theorem curvatureTensor_pullback {x : M} (hf : ContMDiffAt I I' 2 f x)
     (u v : TangentSpace I x) (w : ((f : M → M') *ᵖ V) x) :

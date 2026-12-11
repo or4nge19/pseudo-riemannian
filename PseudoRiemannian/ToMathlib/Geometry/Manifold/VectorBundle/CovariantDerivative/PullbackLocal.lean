@@ -10,9 +10,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Pullback connections in any local frame
 
-The native pullback connection can be evaluated in any atlas trivialization on every
-differentiable section along the base map. This fixed-frame formula, unlike a formula
-whose preferred frame varies with the evaluation point, supports local regularity proofs.
+For a trivialization `e` of `V` in the atlas, the pullback connection along `f` is, on the
+preimage of the base set of `e`, the flat derivative of the pulled-back trivialization plus the
+local connection form of `e` composed with the derivative of `f`, on every section of `f *ᵖ V`
+differentiable at the point (`CovariantDerivative.pullback_eq_flat_add_localConnectionForm`).
+Unlike the definition, which uses the trivialization at each point, this formula uses one
+trivialization on an open set, as regularity proofs need.
 -/
 
 public noncomputable section
@@ -35,7 +38,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [ContMDiffVectorBundle 1 F V I']
 
 omit [∀ y, IsTopologicalAddGroup (V y)] [∀ y, ContinuousSMul 𝕜 (V y)] in
-/-- A flat derivative in a pulled-back frame obeys the chain rule on ambient sections. -/
+/-- The flat derivative of a pulled-back trivialization satisfies the chain rule on sections
+`σ ∘ f`. -/
 theorem Bundle.Trivialization.flatCovariantDerivative_pullback
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     (f : C^1⟮I, M; I', M'⟯) {x : M} (hx : f x ∈ e.baseSet)
@@ -53,9 +57,9 @@ namespace CovariantDerivative
 
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
 
-/-- **The pullback connection in a fixed frame.** The connection correction is the original
-connection form composed with the actual base derivative, for arbitrary differentiable
-sections along the map. -/
+/-- The pullback connection in a trivialization `e` of the atlas: the flat derivative of the
+pulled-back trivialization plus the local connection form of `e` composed with the derivative of
+`f`, on every section of `f *ᵖ V` differentiable at `x`. -/
 theorem pullback_eq_flat_add_localConnectionForm (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     {x : M} (hx : f x ∈ e.baseSet) {σ : Π y, ((f : M → M') *ᵖ V) y}

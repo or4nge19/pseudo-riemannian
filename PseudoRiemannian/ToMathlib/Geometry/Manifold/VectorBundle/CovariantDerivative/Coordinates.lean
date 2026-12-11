@@ -18,42 +18,45 @@ the frame `e = trivializationAt F V x₀` of `V`, both centred at `x₀`, the lo
 `Γ_e` of `∇` (`CovariantDerivative.localConnectionForm`) is read as a function of the chart
 coordinate `z = φ x`: its *connection coefficients* `Γ(z)(u, w) ∈ F` are the frame readout of
 `∇_{∂_u} σ_w` at `φ⁻¹ z`, for the coordinate field `∂_u` and the frame section `σ_w`. On the
-tangent bundle these are the Christoffel symbols of `∇` in the chart (O'Neill, Definition 3.12, for
-any connection); for a Levi-Civita connection they are given by the Koszul formula
-(`Mathlib/Geometry/Manifold/PseudoRiemannian/Coordinates.lean`).
+tangent bundle these are the Christoffel symbols of `∇` in the chart (O'Neill, Definition 3.12,
+here for any connection); for a Levi-Civita connection they are given by the Koszul formula
+(`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
 
 The covariant derivative is the coordinate derivative plus the coefficients (O'Neill,
 Proposition 3.13(1)), and the curvature tensor is
 `R(∂_u, ∂_v)σ_w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`
-(O'Neill, Lemma 3.38, with the sign `R = -R^{O'Neill}` of `CovariantDerivative.curvature`), for
-every connection on every finite-rank bundle: neither torsion nor a metric enters. The coordinate
-fields commute (`Bundle.Trivialization.flatCovariantDerivative_sub`), so no bracket term appears.
-
-The chart is that of a boundaryless manifold, so its target is open and the coefficients are
-differentiated with `fderiv`.
+(O'Neill, Lemma 3.38, with the sign `R = -R^{O'Neill}` of `CovariantDerivative.curvature`).
+The coordinate fields commute (`Bundle.Trivialization.flatCovariantDerivative_sub`), so no
+bracket term appears.
 
 ## Main definitions
 
-* `CovariantDerivative.connectionCoeff cov x₀ z : E →L[ℝ] F →L[ℝ] F`: the connection
-  coefficients of `cov` in the chart and frame at `x₀`, at the chart coordinate `z`.
+* `CovariantDerivative.connectionCoeff`: the connection coefficients of a connection in the chart
+  and frame at `x₀`, as a function of the chart coordinate.
 
 ## Main statements
 
 * `Bundle.Trivialization.contDiffOn_continuousLinearMapAt_extChartAt_symm`: frame readouts of
   `C^n` sections are `C^n` functions of the chart coordinate.
-* `CovariantDerivative.connectionCoeff_apply`, `connectionCoeff_apply_eq_cov`,
-  `continuousLinearMapAt_apply_symmL`: the coefficients read the local connection form,
-  equivalently `∇_{∂_u} σ_w`.
+* `CovariantDerivative.connectionCoeff_apply`, `CovariantDerivative.connectionCoeff_apply_eq_cov`:
+  the coefficients read the local connection form, equivalently `∇_{∂_u} σ_w`.
 * `CovariantDerivative.contDiffOn_connectionCoeff`: a `C^n` connection has `C^n` coefficients.
-* `CovariantDerivative.continuousLinearMapAt_apply_eq_connectionCoeff`: **the covariant
-  derivative in coordinates** (O'Neill, Proposition 3.13(1)).
-* `CovariantDerivative.continuousLinearMapAt_curvatureTensor`: **the curvature tensor in
-  coordinates**, for any connection (O'Neill, Lemma 3.38).
+* `CovariantDerivative.continuousLinearMapAt_apply_eq_connectionCoeff`: the covariant
+  derivative in coordinates (O'Neill, Proposition 3.13(1)).
+* `CovariantDerivative.continuousLinearMapAt_curvatureTensor`: the curvature tensor in
+  coordinates, for any connection (O'Neill, Lemma 3.38).
+
+## Implementation notes
+
+O'Neill states Proposition 3.13(1) and Lemma 3.38 for the Levi-Civita connection of a
+semi-Riemannian manifold; here they hold for every connection on every finite-rank bundle, with
+no metric or torsion condition. The two coordinate formulas assume `[I.Boundaryless]`, so that
+the chart target is open and the coefficients are differentiated with `fderiv`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 3.
+  Press (1983), Chapter 3 (Definition 3.12, Proposition 3.13, Lemma 3.38).
 -/
 
 open Bundle FiberBundle Set Filter NormedSpace ContinuousLinearMap
@@ -73,8 +76,8 @@ namespace Bundle.Trivialization
 
 public section
 
-/-- **Frame readouts in a chart**: a section that is `C^n` on an open subset `t` of a frame domain
-has a `C^n` readout as a function of the chart coordinate, on the chart image of `t`. -/
+/-- A section that is `C^n` on an open subset `t` of the base set of `e` has `C^n` coordinates in
+`e`, as a function of the chart coordinate on the chart image of `t`. -/
 theorem contDiffOn_continuousLinearMapAt_extChartAt_symm {n : ℕ∞ω} [IsManifold I n M]
     [ContMDiffVectorBundle n F V I] (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     {t : Set M} (ht : IsOpen t) (hte : t ⊆ e.baseSet) (x₀ : M) {σ : Π x, V x}
@@ -94,8 +97,8 @@ end Bundle.Trivialization
 
 public section
 
-/-- **Directional derivatives in a chart**: along `v`, the derivative of `g ∘ φ` is the derivative
-of `g` along the chart readout of `v`, for `g` differentiable at the chart point. -/
+/-- The derivative of `g ∘ extChartAt I x₀` along `v` is the derivative of `g` along the chart
+coordinates of `v`, for `g` differentiable at the chart point. -/
 theorem mvfderiv_comp_extChartAt [IsManifold I 1 M] {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {g : E → G} {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
     (hg : DifferentiableAt ℝ g (extChartAt I x₀ x)) (v : TangentSpace I x) :
@@ -120,7 +123,7 @@ variable [ContMDiffVectorBundle 1 F V I] [IsManifold I 1 M]
 
 @[expose] public section
 
-/-- **The connection coefficients** of `cov` in the chart and frame at `x₀`, as a function of the
+/-- The *connection coefficients* of `cov` in the chart and frame at `x₀`, as a function of the
 chart coordinate `z`: `Γ(z)(u, w)` is the readout in `trivializationAt F V x₀` of the local
 connection form at `φ⁻¹ z` (`φ = extChartAt I x₀`) evaluated on the frame vector of `w` and the
 coordinate vector of `u`, that is of `∇_{∂_u} σ_w`. On the tangent bundle these are the
@@ -153,8 +156,8 @@ theorem connectionCoeff_apply (hx : x ∈ (chartAt H x₀).source)
   simp only [Trivialization.continuousLinearMapAt_apply, Trivialization.symmL_apply _ hxV,
     Trivialization.symmL_apply _ hxT]
 
-/-- **The coefficients are covariant derivatives of the frame along coordinate fields**:
-`Γ(u, w)` reads `∇_{∂_u} σ_w`. -/
+/-- The connection coefficients are the covariant derivatives of the frame sections along the
+coordinate fields: `Γ(u, w)` reads `∇_{∂_u} σ_w`. -/
 theorem connectionCoeff_apply_eq_cov (hx : x ∈ (chartAt H x₀).source)
     (hxV : x ∈ (trivializationAt F V x₀).baseSet) (u : E) (w : F) :
     cov.connectionCoeff x₀ (extChartAt I x₀ x) u w =
@@ -163,7 +166,7 @@ theorem connectionCoeff_apply_eq_cov (hx : x ∈ (chartAt H x₀).source)
           ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x u)) := by
   rw [connectionCoeff_apply cov hx hxV, localConnectionForm_symmL I _ _ hxV]
 
-/-- **Frame sections in coordinates**: `∇_u σ_w` reads `Γ(u, w)`, for every direction `u`. -/
+/-- The covariant derivative of the frame section `σ_w` along any `u` reads `Γ(u, w)`. -/
 theorem continuousLinearMapAt_apply_symmL (hx : x ∈ (chartAt H x₀).source)
     (hxV : x ∈ (trivializationAt F V x₀).baseSet) (w : F) (u : TangentSpace I x) :
     (trivializationAt F V x₀).continuousLinearMapAt ℝ x
@@ -181,7 +184,8 @@ public section
 
 variable [FiniteDimensional ℝ E] [T2Space M]
 
-/-- **A `C^n` connection has `C^n` coefficients** on the chart image of the frame domain. -/
+/-- A `C^n` connection, `n + 1 ≤ ∞`, has `C^n` coefficients on the chart image of the frame
+domain. -/
 theorem contDiffOn_connectionCoeff {n : ℕ∞ω} [IsManifold I (n + 1) M]
     [ContMDiffVectorBundle (n + 1) F V I] (cov : CovariantDerivative I F V)
     [ContMDiffCovariantDerivative cov n] (hn : n + 1 ≤ ∞) (x₀ : M) :
@@ -222,7 +226,7 @@ public section
 
 variable [I.Boundaryless] (cov : CovariantDerivative I F V) {x₀ x : M}
 
-/-- **The covariant derivative in coordinates** (O'Neill, Proposition 3.13(1)): the readout of
+/-- The covariant derivative in coordinates (O'Neill, Proposition 3.13(1)): the readout of
 `∇_u σ` is the derivative of the readout of `σ`, as a function of the chart coordinate, along the
 readout of `u`, plus `Γ(u, σ)`. -/
 theorem continuousLinearMapAt_apply_eq_connectionCoeff (hx : x ∈ (chartAt H x₀).source)
@@ -274,7 +278,7 @@ variable [I.Boundaryless] (cov : CovariantDerivative I F V) {x₀ x : M} [Finite
 
 public section
 
-/-- **The curvature tensor in coordinates**, for any connection on any finite-rank bundle
+/-- The curvature tensor in coordinates, for any connection on any finite-rank bundle
 (O'Neill, Lemma 3.38, with the sign `R = -R^{O'Neill}`):
 `R(∂_u, ∂_v)σ_w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, read in the frame. -/
 theorem continuousLinearMapAt_curvatureTensor (hx : x ∈ (chartAt H x₀).source)

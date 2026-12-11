@@ -10,15 +10,23 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 /-!
 # The flat covariant derivative of a bundle trivialization
 
-A trivialization differentiates the model-fibre readout of a section and transports the
-result back into the fibre. This is a covariant derivative on the trivialization's base set.
-The preferred trivialization gives a covariant derivative at its centre without assuming
-smoothness of the bundle. No finite-dimensionality or completeness hypothesis is used.
+The flat covariant derivative of a trivialization `e` differentiates the coordinates of a section
+in `e` and transports the result back into the fibre. For a `C¹` bundle it is a covariant
+derivative on the base set of `e`; the flat derivative of the trivialization at `x` is a
+covariant derivative at `x` with no smoothness of the bundle. No finite-dimensionality or
+completeness hypothesis is used.
 
-Extracted from
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Existence.lean`
-at `noether@0c6658be97fefc99e8fadcb08239fe88eb287601`. Pin adaptations: public modules,
-exposed data, and isolation from the partition-of-unity existence argument.
+## Main definitions
+
+* `Bundle.Trivialization.flatCovariantDerivative`: the flat covariant derivative of a
+  trivialization.
+
+## Main statements
+
+* `Bundle.Trivialization.isCovariantDerivativeOn_flatCovariantDerivative`: it is a covariant
+  derivative on the base set.
+* `Bundle.Trivialization.isCovariantDerivativeOn_flatCovariantDerivative_trivializationAt`: the
+  flat derivative of the trivialization at `x` is a covariant derivative at `x`.
 -/
 
 public noncomputable section
@@ -43,16 +51,16 @@ namespace Bundle.Trivialization
 variable [VectorBundle 𝕜 F V]
 
 variable (I) in
-/-- The flat covariant derivative read in a trivialization `e`: differentiate the principal part
-of a section, then transport the result back into the fibre. -/
+/-- The *flat covariant derivative* of a trivialization `e`: differentiate the coordinates of a
+section in `e`, then transport the result back into the fibre. -/
 @[expose]
 def flatCovariantDerivative (e : Trivialization F (π F V)) [e.IsLinear 𝕜]
     (σ : Π x : M, V x) (x : M) : TangentSpace I x →L[𝕜] V x :=
   e.symmL 𝕜 x ∘L mvfderiv I (fun y ↦ e.continuousLinearMapAt 𝕜 y (σ y)) x
 
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
-/-- The readout of a section in the preferred trivialization at `x` is differentiable at `x`
-when the section is, with no smoothness of the bundle. -/
+/-- The coordinates of a section in the trivialization at `x` are differentiable at `x` when the
+section is, with no smoothness of the bundle. -/
 theorem mdifferentiableAt_continuousLinearMapAt_trivializationAt {σ : Π x : M, V x} {x : M}
     (hσ : MDiffAt (T% σ) x) :
     MDiffAt (fun y ↦ (trivializationAt F V x).continuousLinearMapAt 𝕜 y (σ y)) x :=
@@ -62,7 +70,7 @@ theorem mdifferentiableAt_continuousLinearMapAt_trivializationAt {σ : Π x : M,
     exact (trivializationAt F V x).continuousLinearMapAt_apply_of_mem 𝕜 hy (σ y))
 
 /-- The flat derivative of `e` is a covariant derivative on any `s ⊆ e.baseSet` on which the
-readout in `e` of a section differentiable at a point is differentiable there. -/
+coordinates in `e` of a section differentiable at a point are differentiable there. -/
 theorem isCovariantDerivativeOn_flatCovariantDerivative_of (e : Trivialization F (π F V))
     [MemTrivializationAtlas e] {s : Set M} (hs : s ⊆ e.baseSet)
     (he : ∀ {σ : Π x : M, V x} {x : M}, x ∈ s → MDiffAt (T% σ) x →
@@ -85,8 +93,8 @@ theorem isCovariantDerivativeOn_flatCovariantDerivative_of (e : Trivialization F
     simp [map_smul, e.symmL_continuousLinearMapAt (hs hx),
       -Bundle.Trivialization.symmL_apply, -Bundle.Trivialization.continuousLinearMapAt_apply]
 
-/-- The flat derivative of the preferred trivialization at `x` is a covariant derivative at `x`,
-with no smoothness of the bundle. -/
+/-- The flat derivative of the trivialization at `x` is a covariant derivative at `x`, with no
+smoothness of the bundle. -/
 theorem isCovariantDerivativeOn_flatCovariantDerivative_trivializationAt (x : M) :
     IsCovariantDerivativeOn F ((trivializationAt F V x).flatCovariantDerivative I) {x} :=
   isCovariantDerivativeOn_flatCovariantDerivative_of _
@@ -100,7 +108,7 @@ variable (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
   [ContMDiffVectorBundle 1 F V I]
 
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
-/-- On the base set of a trivialization, the principal part of a differentiable section is
+/-- On the base set of `e`, the coordinates in `e` of a differentiable section are
 differentiable. -/
 theorem mdifferentiableAt_continuousLinearMapAt_section {σ : Π x : M, V x} {x : M}
     (hx : x ∈ e.baseSet) (hσ : MDiffAt (T% σ) x) :

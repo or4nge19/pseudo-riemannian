@@ -16,20 +16,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # The divergence of a bilinear-form field
 
-For a nondegenerate metric of any signature, the divergence of a field `h` of continuous bilinear
-forms is the covector `(div h)(v) = tr (z ↦ (∇_z h)(v, ·)♯)`: the native induced connection on
+For a nondegenerate metric of any signature, the divergence of a field `h` of bilinear forms is
+the covector `(div h)(v) = tr (z ↦ (∇_z h)(v, ·)♯)`: the induced connection on
 `Hom(TM, Hom(TM, ℝ))` differentiates `h`, the inverse metric raises the last slot, and the trace
 contracts it with the direction of differentiation. For a symmetric field this is O'Neill's
-contraction `C(∇h)` of the derivative slot with either slot of `h` (O'Neill, Definition 3.47(2)).
-It is defined for every connection and needs no regularity of the metric. For a metric
-connection it is the metric-free divergence of the raised tensor, `div h = div (♯ ∘ h)`
-(`IsMetricCompatible.divergenceBilin_eq_divergenceHom`): `divergenceHom` of `Divergence.lean` is
-the one operator, and `divergenceBilin` its reading on bilinear forms.
-
-A metric connection makes the metric parallel, so `div (f g) = df`. No positivity is used.
-
-The metric trace and pairing of bilinear forms are
-`Mathlib/Analysis/InnerProductSpace/Pseudo/MetricTrace.lean`.
+contraction `C(∇h)`. It is defined for every connection and needs no regularity of the metric.
+For a metric connection the metric is parallel, so `div (f g) = df`, and the divergence of `h`
+is the metric-free divergence of the raised tensor, `div h = div (♯ ∘ h)`.
 
 ## Main definitions
 
@@ -38,32 +31,26 @@ The metric trace and pairing of bilinear forms are
 ## Main statements
 
 * `CovariantDerivative.divergenceBilin_apply`: the defining trace.
-* `CovariantDerivative.divergenceBilin_add`, `divergenceBilin_sub`, `divergenceBilin_const_smul`:
-  linearity on differentiable fields.
-* `CovariantDerivative.divergenceBilin_congr_of_eventuallyEq`,
-  `divergenceBilin_eq_zero_of_eventually`: the divergence is local.
-* `CovariantDerivative.divergenceBilin_smul`, `divergenceBilin_smulRight`: divergences of
-  products, `div (f h)(v) = f div h (v) + h(v, grad f)` and
+* `CovariantDerivative.divergenceBilin_congr_of_eventuallyEq`: the divergence is local.
+* `CovariantDerivative.divergenceBilin_smul`, `CovariantDerivative.divergenceBilin_smulRight`:
+  `div (f h)(v) = f div h (v) + h(v, grad f)` and
   `div (α ⊗ β)(v) = (∇_{β♯} α)(v) + α(v) tr (∇β)♯`.
-* `CovariantDerivative.mdifferentiableAt_innerSL`: the metric is a differentiable section.
-* `CovariantDerivative.IsMetricCompatible.homBundle_innerSL`: the metric is parallel.
-* `CovariantDerivative.IsMetricCompatible.homBundle_sharpL_comp`,
-  `IsMetricCompatible.divergenceBilin_eq_divergenceHom`: **`div h = div (♯ ∘ h)`**, the bridge to
-  the metric-free divergence `divergenceHom` of `Divergence.lean`.
+* `CovariantDerivative.IsMetricCompatible.homBundle_innerSL`: a metric connection makes the
+  metric parallel.
+* `CovariantDerivative.IsMetricCompatible.divergenceBilin_eq_divergenceHom`: `div h = div (♯ ∘ h)`
+  for the divergence `CovariantDerivative.divergenceHom` of `Hom(TM, TM)`.
 * `CovariantDerivative.IsMetricCompatible.mvfderiv_metricTrace`: `d (tr_g h) = tr_g (∇ h)`.
 * `CovariantDerivative.IsMetricCompatible.divergenceBilin_smul_innerSL`: `div (f g) = df`.
-* `CovariantDerivative.IsMetricCompatible.divergenceBilin_flat_smulRight_flat`:
-  `div (X♭ ⊗ Y♭)(v) = ⟪∇_Y X, v⟫ + ⟪X, v⟫ div Y`.
-* `CovariantDerivative.IsMetricCompatible.divergence_sharpL`: **the divergence of a current**,
+* `CovariantDerivative.IsMetricCompatible.divergence_sharpL`: the divergence of a current,
   `div ((T(V, ·))♯) = (div T)(V) + ⟨T, ∇V♭⟩`.
-* `CovariantDerivative.contMDiffOn_metricTrace`, `IsMetricCompatible.contMDiffOn_divergenceBilin`:
-  regularity: the metric trace of a `C^n` field is `C^n` for a `C^n` metric, and the divergence of a
-  `C²` field is `C¹` for a `C¹` metric connection of a `C²` metric.
+* `CovariantDerivative.IsMetricCompatible.contMDiffOn_divergenceBilin`: the divergence of a `C²`
+  field is `C¹` for a `C¹` metric connection of a `C²` metric.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapters 2 and 3 (metric contraction, divergence, parallel metric).
+  Press (1983), Chapter 3, p. 86 (the divergence of a symmetric `(0, 2)` tensor, after
+  Definition 3.47).
 -/
 
 public section
@@ -82,9 +69,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The divergence of a field of bilinear forms**:
-`(div h)(v) = tr (z ↦ ((∇_z h)(v, ·))♯)`, with the native induced connection on
-`Hom(TM, Hom(TM, ℝ))` and the inverse metric. Positivity is not used. -/
+/-- The *divergence* of a field of bilinear forms: `(div h)(v) = tr (z ↦ ((∇_z h)(v, ·))♯)`,
+with the induced connection on `Hom(TM, Hom(TM, ℝ))` and the inverse metric. -/
 noncomputable def divergenceBilin
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
     TangentSpace I x →L[ℝ] ℝ :=
@@ -171,7 +157,7 @@ theorem divergenceBilin_zero (x : M) : cov.divergenceBilin 0 x = 0 := by
   simp only [divergenceBilin_apply, h0, zero_apply, map_zero]
   exact LinearMap.map_zero _
 
-/-- **The divergence is local**: it depends only on the germ of a differentiable field. -/
+/-- The divergence at `x` depends only on the germ at `x` of a field differentiable at `x`. -/
 theorem divergenceBilin_congr_of_eventuallyEq (hh : MDiffAt (TB% h) x)
     (hh' : MDiffAt (TB% h') x) (hhh' : ∀ᶠ y in nhds x, h y = h' y) :
     cov.divergenceBilin h x = cov.divergenceBilin h' x := by
@@ -190,7 +176,7 @@ theorem divergenceBilin_eq_zero_of_eventually (hh : MDiffAt (TB% h) x)
 local notation "Tη% " η => fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (η y)
 
-/-- **The divergence of a function times a bilinear form**:
+/-- The divergence of a function times a bilinear form:
 `div (f h)(v) = f div h (v) + h(v, grad f)`. -/
 theorem divergenceBilin_smul {f : M → ℝ} (hf : MDiffAt f x) (hh : MDiffAt (TB% h) x)
     (v : TangentSpace I x) :
@@ -207,8 +193,8 @@ theorem divergenceBilin_smul {f : M → ℝ} (hf : MDiffAt f x) (hh : MDiffAt (T
   ext z
   simp [hl]
 
-/-- **The divergence of a tensor product of covector fields**:
-`div (α ⊗ β)(v) = (∇_{β♯} α)(v) + α(v) tr (∇β)♯`, in every signature. -/
+/-- The divergence of a tensor product of covector fields:
+`div (α ⊗ β)(v) = (∇_{β♯} α)(v) + α(v) tr (∇β)♯`. -/
 theorem divergenceBilin_smulRight {α β : Π x : M, TangentSpace I x →L[ℝ] ℝ}
     (hα : MDiffAt (Tη% α) x) (hβ : MDiffAt (Tη% β) x) (v : TangentSpace I x) :
     cov.divergenceBilin (fun y ↦ (α y).smulRight (β y)) x v =
@@ -243,8 +229,8 @@ theorem mdifferentiableAt_innerSL (x : M) :
       (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))) x :=
   (contMDiff_innerSL I 1 E (TangentSpace I : M → Type _) x).mdifferentiableAt one_ne_zero
 
-/-- **A metric connection makes the metric parallel**: the induced derivative of the metric,
-as a section of `Hom(TM, Hom(TM, ℝ))`, vanishes. -/
+/-- A metric connection makes the metric parallel: the induced derivative of the metric, as a
+section of `Hom(TM, Hom(TM, ℝ))`, vanishes. -/
 theorem IsMetricCompatible.homBundle_innerSL (hcov : cov.IsMetricCompatible) (x : M) :
     cov.homBundle (cov.homBundle (trivial I M ℝ))
       (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x = 0 := by
@@ -268,7 +254,7 @@ theorem IsMetricCompatible.homBundle_innerSL (hcov : cov.IsMetricCompatible) (x 
     sub_self]
 
 omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
-/-- **The raised tensor `♯ ∘ h`** of a differentiable field of bilinear forms is a differentiable
+/-- The raised tensor `♯ ∘ h` of a differentiable field of bilinear forms is a differentiable
 section of `End(TM)`. -/
 theorem mdifferentiableAt_sharpL_comp (hh : MDiffAt (TB% h) x) :
     MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
@@ -277,8 +263,7 @@ theorem mdifferentiableAt_sharpL_comp (hh : MDiffAt (TB% h) x) :
   ((contMDiff_sharpL I 1 E (TangentSpace I : M → Type _) x).mdifferentiableAt
     one_ne_zero).clm_comp_bundle hh
 
-/-- **Raising an index commutes with a metric connection**: `∇_z (♯ ∘ h) = ♯ ∘ ∇_z h`, the
-metric being parallel. -/
+/-- Raising an index commutes with a metric connection: `∇_z (♯ ∘ h) = ♯ ∘ ∇_z h`. -/
 theorem IsMetricCompatible.homBundle_sharpL_comp (hcov : cov.IsMetricCompatible)
     (hh : MDiffAt (TB% h) x) (z v : TangentSpace I x) :
     cov.homBundle cov (fun y ↦ (PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp (h y)) x
@@ -295,9 +280,8 @@ theorem IsMetricCompatible.homBundle_sharpL_comp (hcov : cov.IsMetricCompatible)
   simp only [ContinuousLinearMap.comp_apply]
   rw [h3, map_sub]
 
-/-- **The metric trace commutes with a metric connection** (contractions commute with covariant
-derivatives, O'Neill chapter 2): `d (tr_g h)(u) = tr_g (∇_u h)` for a field of bilinear forms
-differentiable at the point. -/
+/-- The metric trace commutes with a metric connection: `d (tr_g h)(u) = tr_g (∇_u h)` for a
+field of bilinear forms differentiable at the point. -/
 theorem IsMetricCompatible.mvfderiv_metricTrace (hcov : cov.IsMetricCompatible)
     (hh : MDiffAt (TB% h) x) (u : TangentSpace I x) :
     mvfderiv I (fun y ↦ PseudoInnerProductSpace.metricTrace (h y)) x u =
@@ -310,10 +294,8 @@ theorem IsMetricCompatible.mvfderiv_metricTrace (hcov : cov.IsMetricCompatible)
   ext v
   exact hcov.homBundle_sharpL_comp hh u v
 
-/-- **The divergence of a bilinear form is the divergence of the raised tensor** for a metric
-connection, `div h = div (♯ ∘ h)`: O'Neill's metric contraction of `∇h` (Definition 3.47(2))
-is the metric-free contraction `divergenceHom` of `∇ (♯ ∘ h)`, since raising an index commutes
-with a metric connection. -/
+/-- For a metric connection, the divergence of a field of bilinear forms is the divergence
+`divergenceHom` of the raised tensor: `div h = div (♯ ∘ h)`. -/
 theorem IsMetricCompatible.divergenceBilin_eq_divergenceHom (hcov : cov.IsMetricCompatible)
     (hh : MDiffAt (TB% h) x) :
     cov.divergenceBilin h x = cov.divergenceHom cov
@@ -324,8 +306,8 @@ theorem IsMetricCompatible.divergenceBilin_eq_divergenceHom (hcov : cov.IsMetric
   ext z
   simp [hcov.homBundle_sharpL_comp hh z v]
 
-/-- **The divergence of a function times the metric is its differential**: the metric is
-parallel, and the trace of `z ↦ df(z) v` is `df(v)`. -/
+/-- For a metric connection, the divergence of a function times the metric is its
+differential. -/
 theorem IsMetricCompatible.divergenceBilin_smul_innerSL (hcov : cov.IsMetricCompatible)
     {f : M → ℝ} {x : M} (hf : MDiffAt f x) :
     cov.divergenceBilin
@@ -348,8 +330,8 @@ theorem IsMetricCompatible.divergenceBilin_smul_innerSL (hcov : cov.IsMetricComp
         exact congrArg (mvfderiv I f x z • ·) (PseudoInnerProductSpace.sharpL_innerSL v)
     _ = mvfderiv I f x v := LinearMap.trace_smulRight _ _
 
-/-- **The divergence of a tensor product of lowered vector fields**:
-`div (X♭ ⊗ Y♭)(v) = ⟪∇_Y X, v⟫ + ⟪X, v⟫ div Y`, for a metric connection in every signature. -/
+/-- The divergence of a tensor product of lowered vector fields:
+`div (X♭ ⊗ Y♭)(v) = ⟪∇_Y X, v⟫ + ⟪X, v⟫ div Y`, for a metric connection. -/
 theorem IsMetricCompatible.divergenceBilin_flat_smulRight_flat (hcov : cov.IsMetricCompatible)
     {X Y : Π x : M, TangentSpace I x} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
     (v : TangentSpace I x) :
@@ -366,11 +348,10 @@ theorem IsMetricCompatible.divergenceBilin_flat_smulRight_flat (hcov : cov.IsMet
     PseudoInnerProductSpace.innerSL_apply, hY']
   rfl
 
-/-- **The divergence of a current**: for a field `T` of bilinear forms and a vector field `V`,
-`div ((T(V, ·))♯) = (div T)(V) + ⟨T, ∇V♭⟩`, where `(∇V♭)(z, w) = ⟪∇_z V, w⟫` and `⟨·, ·⟩` is the
-metric pairing `metricInner`; for a metric connection in every signature. When `T` is symmetric
-and `V` is Killing the second term vanishes, so a conserved `T` gives a conserved current
-(`PseudoRiemannian.IsKilling.divergence_sharpL`). -/
+/-- The divergence of a current: for a metric connection, a field `T` of bilinear forms and a
+vector field `V`, `div ((T(V, ·))♯) = (div T)(V) + ⟨T, ∇V♭⟩`, where `(∇V♭)(z, w) = ⟪∇_z V, w⟫`
+and `⟨·, ·⟩` is `PseudoInnerProductSpace.metricInner`. For symmetric `T` and Killing `V` the
+second term vanishes (`PseudoRiemannian.IsKilling.divergence_sharpL`). -/
 theorem IsMetricCompatible.divergence_sharpL (hcov : cov.IsMetricCompatible)
     {V : Π x : M, TangentSpace I x} (hh : MDiffAt (TB% h) x) (hV : MDiffAt (T% V) x) :
     cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (h y (V y))) x =
@@ -399,9 +380,8 @@ end Metric
 section Regularity
 
 omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
-/-- **The metric trace of a `C^n` field of bilinear forms is `C^n`** on an open set, for a `C^n`
-metric: it is the trace of the raised field `♯ ∘ h`, whose values on `C^n` vector fields are
-`C^n`. -/
+/-- The metric trace of a field of bilinear forms `C^n` on an open set is `C^n` there, for a
+`C^n` metric. -/
 theorem contMDiffOn_metricTrace {n : ℕ∞ω}
     [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] {U : Set M}
@@ -418,9 +398,8 @@ variable [T2Space M] [IsManifold I 3 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **The divergence of a `C²` field of bilinear forms is `C¹`** on an open set, for a `C¹`
-metric connection of a `C²` metric: on a `C²` vector field `Z`,
-`(div h)(Z) = div ((h(Z, ·))♯) - ⟨h, ∇Z♭⟩` (`IsMetricCompatible.divergence_sharpL`). -/
+/-- The divergence of a field of bilinear forms `C²` on an open set is `C¹` there, for a `C¹`
+metric connection of a `C²` metric. -/
 theorem IsMetricCompatible.contMDiffOn_divergenceBilin (hcov : cov.IsMetricCompatible)
     {U : Set M} (hU : IsOpen U)
     (hh : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) U) :

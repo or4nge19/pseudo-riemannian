@@ -32,10 +32,9 @@ below applies to a Riemannian manifold with no adapter, and Lorentzian and gener
 pseudo-Riemannian signatures are covered at the same time.
 Any two such connections are equal (on differentiable vector fields), which is why one speaks of
 *the* Levi-Civita connection on `TM`. We prove this uniqueness, construct a Levi-Civita connection
-and prove that is defines a compatible torsion-free connection.
-
-Future PRs will prove smoothness: if `M` is `C^{n+2}` and `g` is `C^{n+1}`, the Levi-Civita
-connection is a `C^n` connection.
+and prove that it defines a compatible torsion-free connection. Its regularity (a `C^{n+1}` metric
+on a `C^{n+2}` manifold gives a `C^n` connection) is
+`CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection`.
 
 ## Main definitions and results
 
@@ -73,15 +72,6 @@ connection is a `C^n` connection.
 ## Tags
 
 Levi-Civita connection, metric, torsion-free, Koszul formula, musical isomorphism
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`, under
-the fork's names (mode K in `CLAUDE.md`). Delete this staging when the stack is merged into
-mathlib4. Adaptations to Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting
-deltas name their staged copies. The uniqueness docstring is corrected to describe arbitrary
-signature; declaration bodies are unchanged.
 -/
 
 open Bundle FiberBundle Function NormedSpace PseudoInnerProductSpace VectorField

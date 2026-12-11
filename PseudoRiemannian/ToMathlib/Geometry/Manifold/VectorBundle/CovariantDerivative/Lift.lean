@@ -14,23 +14,39 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
 /-!
 # Horizontal lifts of a covariant derivative
 
-A connection splits the native tangent map of a vector bundle projection. Its horizontal
-lift is the tangent of any differentiable section minus the vertical lift of its covariant
-derivative. The lift in an arbitrary frame follows from that identity and the actual local
-connection form. Regularity holds for vectors along the projection, including the tautological
-vector of the tangent bundle used to construct the geodesic vector field.
+A connection `∇` on a vector bundle `V` splits the tangent map of the projection `π`: the
+horizontal lift at `v` sends a base vector `u` to the tangent of a section `σ` through `v`
+along `u`, minus the vertical lift of `∇_u σ`. In a trivialization `e` it differs from the
+tangent of the section through `v` constant in `e` by the vertical lift of the local connection
+form of `∇` in `e`. The regularity statements hold for vectors along the projection, such as the
+tautological vector field on the tangent bundle that defines the geodesic spray.
 
-The section through `p` constant in the frame at `π p` has tangent `a ↦ (a, 0)` there
-(`Bundle.hasMFDerivAt_mk_symmL_trivializationAt`), so a map out of the total space is
-differentiated along `(a, 0)` by restricting it to that section (`Bundle.mfderiv_apply_inl`); and
-the tangent of a section reads `∇σ` minus the connection form in its own frame
-(`CovariantDerivative.snd_mfderiv_section_eq`).
+## Main definitions
 
-Adapted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Lift.lean`.
-Pin adaptations: public modules and exposed data; reuse the existing flat-frame and connection
-form API; extract the finite-dimensional-fibre chart-free identity without adding bundle
-smoothness; generalize the regularity helpers from base fields to vectors along the projection.
+* `CovariantDerivative.horizontalLift`: the horizontal lift at a point of the total space.
+
+## Main statements
+
+* `CovariantDerivative.mfderiv_proj_horizontalLift`: the horizontal lift is a right inverse of the
+  tangent map of `π`.
+* `CovariantDerivative.horizontalLift_eq`: along a section `σ`, the horizontal lift is the tangent
+  of `σ` minus the vertical lift of `∇σ`.
+* `CovariantDerivative.horizontalLift_add_verticalAt_difference`: the horizontal lift in any
+  trivialization.
+* `CovariantDerivative.snd_mfderiv_section_eq`: the fibre component of the tangent of a section.
+
+## Implementation notes
+
+`CovariantDerivative.horizontalLift` is defined in the chart at `v`, as `u ↦ (u, -∇_u s)` for the
+section `s` through `v` constant in the trivialization at `π v`. That section has tangent
+`a ↦ (a, 0)` there (`Bundle.hasMFDerivAt_mk_symmL_trivializationAt`), so a map out of the total
+space is differentiated along `(a, 0)` by restricting it to `s` (`Bundle.mfderiv_apply_inl`).
+
+## References
+
+* Shoshichi Kobayashi, Katsumi Nomizu, *Foundations of Differential Geometry*, Volume I,
+  Interscience (1963), Chapter II §1 (horizontal lifts) and Chapter III §1 (connections in a
+  vector bundle).
 -/
 
 public noncomputable section
@@ -69,8 +85,8 @@ theorem continuousLinearMapAt_flatCovariantDerivative {x : M} (hx : x ∈ e.base
 
 end Bundle.Trivialization
 
-/-- The sections through the points of the total space that are constant in the preferred
-trivialization at `π v₀`, as one map `(v, y) ↦ s_v (y)`, are `C^n` at `(v₀, π v₀)`. -/
+/-- The sections through the points `v` of the total space that are constant in the
+trivialization at `π v₀`, as one function of `(v, y)`, are `C^n` at `(v₀, π v₀)`. -/
 theorem Bundle.contMDiffAt_uncurry_symmL_trivializationAt {n : ℕ∞ω} (v₀ : TotalSpace F V) :
     ContMDiffAt ((I.prod 𝓘(𝕜, F)).prod I) (I.prod 𝓘(𝕜, F)) n
       (Function.uncurry fun (v : TotalSpace F V) (y : M) => TotalSpace.mk' F y
@@ -87,8 +103,8 @@ theorem Bundle.contMDiffAt_uncurry_symmL_trivializationAt {n : ℕ∞ω} (v₀ :
           (Prod.ext_iff.mp ((trivializationAt F V v₀.proj).apply_mk_symm hp
             (trivializationAt F V v₀.proj p.1).2)).2)⟩
 
-/-- The tangent of the section through `v` constant in the preferred trivialization at `π v₀`,
-applied to a `C^n` vector along the projection, is a `C^n` field on the total space near `v₀`. -/
+/-- The tangent of the section through `v` constant in the trivialization at `π v₀`, applied to a
+`C^n` vector along the projection, is a `C^n` field on the total space near `v₀`. -/
 theorem Bundle.contMDiffAt_mfderiv_symmL_trivializationAt {n : ℕ∞ω} [IsManifold I 1 M]
     [ContMDiffVectorBundle 1 F V I] {U : Π v : TotalSpace F V, TangentSpace I v.proj}
     (v₀ : TotalSpace F V)
@@ -130,8 +146,8 @@ theorem Bundle.mk_symmL_trivializationAt_self (p : TotalSpace F V) :
       ((trivializationAt F V p.proj).symm_apply_apply_mk
         (mem_baseSet_trivializationAt F V p.proj) p.2))
 
-/-- **The section through `p` constant in the frame at `π p` has no fibre derivative there**: in
-the chart at `p` its tangent map at `π p` is `a ↦ (a, 0)`. -/
+/-- The section through `p` constant in the frame at `π p` has tangent map `a ↦ (a, 0)` at `π p`,
+in the chart at `p`. -/
 theorem Bundle.hasMFDerivAt_mk_symmL_trivializationAt
     [ContMDiffVectorBundle 1 F V I] (p : TotalSpace F V) :
     HasMFDerivAt I (I.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F y
@@ -154,9 +170,9 @@ theorem Bundle.hasMFDerivAt_mk_symmL_trivializationAt
   have h := Bundle.hasMFDerivAt_section (IB := I) hσ
   rwa [h0.mfderiv] at h
 
-/-- **Along `(a, 0)`, a map out of the total space is differentiated along the frame**: in the
-chart at `p`, `T_p f (a, 0) = T(f ∘ s_p)(a)`, with `s_p` the section through `p` constant in the
-frame at `π p`. -/
+/-- In the chart at `p`, the tangent map at `p` of a map `f` out of the total space sends
+`(a, 0)` to the tangent map of `f ∘ s` at `π p` applied to `a`, where `s` is the section through
+`p` constant in the frame at `π p`. -/
 theorem Bundle.mfderiv_apply_inl [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
@@ -176,9 +192,8 @@ namespace CovariantDerivative
 
 variable (cov : CovariantDerivative I F V)
 
-/-- **The horizontal lift at `v`** of a base vector along `∇`, read in the preferred chart at
-`v`: `u ↦ (u, -∇_u s_v)`, `s_v` the section through `v` constant in the preferred trivialization
-at `π v`. -/
+/-- The *horizontal lift* at `v` of a base vector for `∇`, in the chart at `v`: `u ↦ (u, -∇_u s)`,
+where `s` is the section through `v` constant in the trivialization at `π v`. -/
 @[expose] def horizontalLift (v : TotalSpace F V) : TangentSpace I v.proj →L[𝕜] TV v :=
   (ContinuousLinearMap.id 𝕜 (TangentSpace I v.proj)).prod
     (-((trivializationAt F V v.proj).continuousLinearMapAt 𝕜 v.proj ∘L
@@ -189,13 +204,13 @@ at `π v`. -/
     (cov.horizontalLift v u).1 = u :=
   rfl
 
-/-- **`T π ∘ h = id`**: the horizontal lift is a right inverse of the tangent map of `π`. -/
+/-- The horizontal lift is a right inverse of the tangent map of `π`. -/
 theorem mfderiv_proj_horizontalLift (v : TotalSpace F V) (u : TangentSpace I v.proj) :
     mfderiv (I.prod 𝓘(𝕜, F)) I (π F V) v (cov.horizontalLift v u) = u :=
   (DFunLike.congr_fun (Bundle.mfderiv_proj (IB := I) v) _).trans (cov.fst_horizontalLift v u)
 
-/-- **The horizontal lift, chart-free** (Kobayashi–Nomizu II.1, linear case): along a section `σ`
-differentiable at `x`, `h (u) = T σ u - (∇_u σ)^v` at `σ x`. -/
+/-- Along a section `σ` differentiable at `x`, the horizontal lift at `σ x` is the tangent of
+`σ` minus the vertical lift of `∇σ`: `h (u) = T σ u - (∇_u σ)^v`. -/
 theorem horizontalLift_eq [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] {σ : Π x : M, V x} {x : M}
     (hσ : MDiffAt (T% σ) x)
     (u : TangentSpace I x) :
@@ -231,9 +246,9 @@ section Difference
 variable [ContMDiffVectorBundle 1 F V I] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
   (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
 
-/-- **The horizontal lift in any trivialization** `e` over `π v` (mathlib#26221's `lift_vec_eq`):
-it differs from the tangent of the `e`-parallel section through `v` by the vertical lift of the
-Christoffel form of `∇` in `e`. -/
+/-- The horizontal lift in a trivialization `e` over `π v`: it differs from the tangent of the
+section through `v` constant in `e` by the vertical lift of the local connection form of `∇`
+in `e`. -/
 theorem horizontalLift_add_verticalAt_difference {v : TotalSpace F V} (hv : v.proj ∈ e.baseSet)
     (u : TangentSpace I v.proj) :
     cov.horizontalLift v u + verticalAt (IB := I) v
@@ -249,9 +264,8 @@ theorem horizontalLift_add_verticalAt_difference {v : TotalSpace F V} (hv : v.pr
     ).contMDiffAt (e.open_baseSet.mem_nhds hv)).mdifferentiableAt (by simp)) u)).trans
     (sub_add_cancel _ _)
 
-/-- **The fibre block of the tangent of a section, in its own frame**: for `σ` differentiable at
-`x`, in the chart at `σ x` the tangent `T σ (u)` has fibre block the readout of
-`∇_u σ - ∇_u s`, with `s` the section through `σ x` constant in the frame at `x`. -/
+/-- For `σ` differentiable at `x`, in the chart at `σ x` the fibre component of `T σ (u)` is the
+readout of `∇_u σ - ∇_u s`, where `s` is the section through `σ x` constant in the frame at `x`. -/
 theorem snd_mfderiv_section_eq {σ : Π x : M, V x} {x : M} (hσ : MDiffAt (T% σ) x)
     (u : TangentSpace I x) :
     (mfderiv I (I.prod 𝓘(𝕜, F)) (fun y => TotalSpace.mk' F y (σ y)) x u).2 =

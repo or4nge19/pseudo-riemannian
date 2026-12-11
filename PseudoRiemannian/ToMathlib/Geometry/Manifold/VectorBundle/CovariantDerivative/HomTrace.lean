@@ -17,18 +17,18 @@ section is the trace of its derivative for the induced connection on `End V`. In
 the induced derivative is the derivative of the coordinate matrix plus a commutator with the
 connection coefficients, and commutators are traceless. No metric is involved.
 
-This is the contraction rule `C ∘ ∇ = d ∘ C` that turns derivatives of Ricci and scalar
-curvature into contractions of the derivative of curvature.
+This is the rule `C ∘ ∇ = d ∘ C` for the contraction `C`, which turns derivatives of Ricci and
+scalar curvature into contractions of the derivative of curvature.
 
 ## Main statements
 
-* `CovariantDerivative.mvfderiv_trace`: `d (tr A) (u) = tr ((∇_u A))` for a differentiable
-  endomorphism section `A`.
+* `CovariantDerivative.mvfderiv_trace`: `d (tr A) (u) = tr (∇_u A)` for an endomorphism
+  section `A` differentiable at the point.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 2 (tensor derivations commute with contractions).
+  Press (1983), Definition 2.11 (tensor derivations commute with contractions).
 -/
 
 public section
@@ -48,9 +48,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
   [FiberBundle F V] [VectorBundle 𝕜 F V] [ContMDiffVectorBundle 1 F V I]
 
-/-- **The trace commutes with the induced connection on endomorphisms**:
-`d (tr A) (u) = tr (∇_u A)`, for every connection and every endomorphism section
-differentiable at the point. -/
+/-- The trace commutes with the induced connection on endomorphisms:
+`d (tr A) (u) = tr (∇_u A)` for an endomorphism section differentiable at the point. -/
 theorem mvfderiv_trace (cov : CovariantDerivative I F V) {A : Π x : M, V x →L[𝕜] V x}
     {x : M} (hA : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] F)
       (E := fun y ↦ V y →L[𝕜] V y) y (A y)) x) (u : TangentSpace I x) :

@@ -12,21 +12,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Divergence
 
-The divergence of a tensor with a `TM` slot is the contraction of the new derivative slot of its
-covariant derivative with that slot (O'Neill, after Definition 3.47). It needs no metric,
-orientation, volume form or torsion assumption. For a vector field it is the algebraic trace of
-its covariant derivative, `divergence`. For a section `A` of `Hom(V, TM)`, for any bundle `V`
-with a connection, it is the covector `(div A)(v) = tr (z ↦ (∇_z A) v)` of `V`,
-`divergenceHom`, with the induced connection on `Hom(V, TM)`: endomorphism fields, raised
-bilinear forms (`IsMetricCompatible.divergenceBilin_eq_divergenceHom` in `MetricDivergence.lean`)
-and every `(1, s)` tensor are cases. The two are one operator: a vector field is a section of
-`Hom(𝕜, TM)` (`divergenceHom_toSpanSingleton`), and evaluation obeys the Leibniz rule
-`div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)` (`divergence_clm_apply`).
-
-The Leibniz rule contracts the rank-one term in the connection's Leibniz rule; its
-finite-dimensional hypothesis is essential. On infinite-dimensional tangent spaces the vector
-field divergence inherits `LinearMap.trace`'s zero fallback; it does not define an
-infinite-dimensional analytic divergence.
+The divergence of a tensor with a `TM` slot contracts the derivative slot of its covariant
+derivative with that slot; no metric, orientation, volume form or torsion condition enters.
+For a vector field `X` it is the trace of `∇X`. For a section `A` of `Hom(V, TM)`, given a
+connection on `V`, it is the covector `(div A)(v) = tr (z ↦ (∇_z A) v)` on `V`, for the induced
+connection on `Hom(V, TM)`; endomorphism fields and raised bilinear forms
+(`CovariantDerivative.IsMetricCompatible.divergenceBilin_eq_divergenceHom`) are cases. A vector
+field is the case `V = 𝕜`, and evaluation obeys `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`.
 
 ## Main definitions
 
@@ -35,17 +27,23 @@ infinite-dimensional analytic divergence.
 
 ## Main statements
 
-* `CovariantDerivative.divergence_add`, `divergence_smul`, …: linearity and the Leibniz rule.
-* `CovariantDerivative.divergenceHom_add`, `divergenceHom_smul`, …: the same for `divergenceHom`.
-* `CovariantDerivative.divergence_clm_apply`: **`div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`**.
-* `CovariantDerivative.divergenceHom_toSpanSingleton`: vector fields are the case of the
-  trivial line.
-* `CovariantDerivative.contMDiff_divergence` and its local forms: regularity.
+* `CovariantDerivative.divergence_add`, `CovariantDerivative.divergence_smul`: linearity and the
+  Leibniz rule.
+* `CovariantDerivative.divergenceHom_add`, `CovariantDerivative.divergenceHom_smul`: the same for
+  `CovariantDerivative.divergenceHom`.
+* `CovariantDerivative.divergence_clm_apply`: `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`.
+* `CovariantDerivative.divergenceHom_toSpanSingleton`: a vector field is the case `V = 𝕜`.
+* `CovariantDerivative.contMDiff_divergence`: a `C^{n+1}` vector field has a `C^n` divergence.
+
+## Implementation notes
+
+The trace is `LinearMap.trace`, which is `0` on an infinite-dimensional space; the Leibniz rule
+`CovariantDerivative.divergence_smul` assumes `[FiniteDimensional 𝕜 E]`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (Definition 3.47: divergence as a contraction).
+  Press (1983), Chapter 3, p. 86 (the divergence, after Definition 3.47).
 -/
 
 open Bundle NormedSpace Filter
@@ -95,7 +93,8 @@ theorem divergence_sub (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
   funext x
   simp [divergence]
 
-/-- Divergence depends only on the differentiable germ of the vector field. -/
+/-- The divergence at `x` depends only on the germ at `x` of a vector field differentiable
+at `x`. -/
 theorem divergence_congr_of_eventuallyEq (hX : MDiffAt (T% X) x)
     (hY : MDiffAt (T% Y) x) (hXY : X =ᶠ[𝓝 x] Y) :
     cov.divergence X x = cov.divergence Y x := by
@@ -104,7 +103,7 @@ theorem divergence_congr_of_eventuallyEq (hX : MDiffAt (T% X) x)
 
 variable [FiniteDimensional 𝕜 E]
 
-/-- The divergence Leibniz rule follows from the trace of a rank-one map. -/
+/-- The Leibniz rule `div (f X) = f div X + df (X)`. -/
 theorem divergence_smul (hX : MDiffAt (T% X) x) {f : M → 𝕜}
     (hf : MDiffAt f x) :
     cov.divergence (f • X) x = f x * cov.divergence X x + mvfderiv I f x (X x) := by
@@ -116,7 +115,7 @@ theorem divergence_smul (hX : MDiffAt (T% X) x) {f : M → 𝕜}
 
 variable [CompleteSpace 𝕜] {n : ℕ∞ω}
 
-/-- Taking the trace preserves the regularity supplied by a connection on any set. -/
+/-- A vector field `C^{n+1}` on `s` has a `C^n` divergence on `s` for a connection `C^n` on `s`. -/
 theorem contMDiffOn_divergence {s : Set M}
     (hcov : ContMDiffCovariantDerivativeOn E n cov.toFun s)
     (hX : CMDiff[s] (n + 1) (T% X)) :
@@ -140,10 +139,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensio
   [FiberBundle F V] [VectorBundle 𝕜 F V] [ContMDiffVectorBundle 1 F V I]
   (covV : CovariantDerivative I F V)
 
-/-- **The divergence of a `TM`-valued tensor**: for a section `A` of `Hom(V, TM)`, the covector
-`(div A)(v) = tr (z ↦ (∇_z A) v)` of `V`, the contraction of the derivative slot with the `TM`
-slot (O'Neill, after Definition 3.47), for the connection induced on `Hom(V, TM)` by `covV` on `V`
-and `cov` on `TM`. No metric is used. -/
+/-- The *divergence* of a section `A` of `Hom(V, TM)`: the covector
+`(div A)(v) = tr (z ↦ (∇_z A) v)` on `V`, for the connection induced on `Hom(V, TM)` by `covV` on
+`V` and `cov` on `TM`. -/
 @[expose] def divergenceHom (A : Π x : M, V x →L[𝕜] TangentSpace I x) (x : M) :
     V x →L[𝕜] 𝕜 :=
   haveI : FiniteDimensional 𝕜 (V x) := VectorBundle.finiteDimensional 𝕜 F V x
@@ -211,7 +209,7 @@ theorem divergenceHom_sub (hA : MDiffAt (TA% A) x) (hB : MDiffAt (TA% B) x) :
   rw [sub_eq_add_neg, divergenceHom_add hA (mdifferentiableAt_neg_section hB),
     divergenceHom_neg hB, sub_eq_add_neg]
 
-/-- **The Leibniz rule** `div (f A)(v) = f div A (v) + df (A v)`. -/
+/-- The Leibniz rule `div (f A)(v) = f div A (v) + df (A v)`. -/
 theorem divergenceHom_smul {f : M → 𝕜} (hf : MDiffAt f x) (hA : MDiffAt (TA% A) x) (v : V x) :
     cov.divergenceHom covV (f • A) x v =
       f x * cov.divergenceHom covV A x v + mvfderiv I f x (A x v) := by
@@ -225,9 +223,8 @@ theorem divergenceHom_smul {f : M → 𝕜} (hf : MDiffAt f x) (hA : MDiffAt (TA
   simp [hl]
 
 omit [FiniteDimensional 𝕜 E] in
-/-- **The Leibniz rule for evaluation**: `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`, for a section `A`
-of `Hom(V, TM)` and a section `σ` of `V`, both differentiable at the point. With `σ` parallel at
-`x`, the divergence of `A σ` is `div A` evaluated on `σ`. -/
+/-- The Leibniz rule for evaluation, `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`, for sections `A` of
+`Hom(V, TM)` and `σ` of `V` differentiable at the point. -/
 theorem divergence_clm_apply (hA : MDiffAt (TA% A) x) {σ : Π x : M, V x}
     (hσ : MDiffAt (T% σ) x) :
     cov.divergence (fun y ↦ A y (σ y)) x = cov.divergenceHom covV A x (σ x) +
@@ -238,8 +235,8 @@ theorem divergence_clm_apply (hA : MDiffAt (TA% A) x) {σ : Π x : M, V x}
   simp [covV.homBundle_apply cov hA hσ z]
 
 omit [FiniteDimensional 𝕜 E] in
-/-- **Vector fields are the case of the trivial line**: a vector field `X` is the section
-`c ↦ c • X` of `Hom(𝕜, TM)`, whose divergence at `1` is `div X`. -/
+/-- A vector field `X` is the section `c ↦ c • X` of `Hom(𝕜, TM)`, whose divergence at `1` is
+`div X`. -/
 theorem divergenceHom_toSpanSingleton {X : Π x : M, TangentSpace I x} (hX : MDiffAt (T% X) x) :
     cov.divergenceHom (trivial I M 𝕜) (fun y ↦ ContinuousLinearMap.toSpanSingleton 𝕜 (X y)) x 1 =
       cov.divergence X x := by
@@ -267,7 +264,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [hcov : ContMDiffCovariantDerivative cov n] {X : (x : M) → TangentSpace I x}
 
-/-- Proved connection locality gives divergence regularity on an open domain. -/
+/-- A vector field `C^{n+1}` on an open set has a `C^n` divergence there, for a `C^n`
+connection. -/
 theorem contMDiffOn_divergence_of_isOpen {s : Set M} (hs : IsOpen s)
     (hX : CMDiff[s] (n + 1) (T% X)) (hn : n + 1 ≤ ∞) :
     ContMDiffOn I 𝓘(ℝ) n (cov.divergence X) s :=
@@ -275,7 +273,8 @@ theorem contMDiffOn_divergence_of_isOpen {s : Set M} (hs : IsOpen s)
     (cov.isCovariantDerivativeOnUniv.contMDiff_mono hcov.contMDiff
       (Set.subset_univ s) hs hn) hX
 
-/-- Finite-regularity vector-field germs have the expected divergence regularity. -/
+/-- A vector field `C^{n+1}` at `x`, with `n` finite, has a divergence `C^n` at `x`, for a `C^n`
+connection. -/
 theorem contMDiffAt_divergence [ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I]
     {x : M} (hX : CMDiffAt (n + 1) (T% X) x) (hn : n + 1 < ∞) :
     ContMDiffAt I 𝓘(ℝ) n (cov.divergence X) x :=

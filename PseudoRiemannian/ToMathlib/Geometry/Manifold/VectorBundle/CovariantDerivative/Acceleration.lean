@@ -10,11 +10,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Smooth
 
 /-!
-# Intrinsic acceleration of manifold curves
+# Acceleration of a curve
 
-Acceleration is the covariant derivative of the actual velocity section along the curve.
-Its reparametrization law has the squared-speed and second-parameter-derivative terms, including
-at zero speed. A fixed-frame formula gives the native second-order geodesic equation.
+Given a covariant derivative on the tangent bundle of `M`, the acceleration of a `C¹` curve
+`γ : 𝕜 → M` is the covariant derivative of its velocity along `γ`. Under a change of parameter
+`φ` it scales by `(φ')²` and gains `φ''` times the velocity, also where `φ'` vanishes. In a local
+trivialization of `TM` it is the derivative of the velocity's coordinates plus the local
+connection form applied twice to the velocity: the second-order geodesic equation.
+
+## Main definitions
+
+* `CovariantDerivative.acceleration`: the covariant derivative of the velocity along a curve.
+
+## Main statements
+
+* `CovariantDerivative.acceleration_comp`: the reparametrization law.
+* `CovariantDerivative.acceleration_eq_localConnectionForm`: the acceleration in a local
+  trivialization.
+* `CovariantDerivative.contMDiff_acceleration`: over `ℝ`, a `C^{n+2}` curve has a `C^n`
+  acceleration when the connection is `C^n`, `n + 1 ≤ ∞`.
+
+## Implementation notes
+
+A curve is a `C¹` map defined on all of `𝕜` (a `ContMDiffMap`); a curve on an interval has to be
+extended to the whole line before these results apply.
 -/
 
 public noncomputable section
@@ -31,13 +50,13 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 
 namespace CovariantDerivative
 
-/-- The covariant derivative of a curve's actual velocity in its native pullback tangent bundle. -/
+/-- The *acceleration* of a curve: the covariant derivative of its velocity along the curve. -/
 @[expose] def acceleration (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (t : 𝕜) : TangentSpace I (γ t) :=
   cov.covDerivAlong γ (fun u ↦ (velocity I γ u).2) t
 
-/-- **Acceleration under a parameter change.** The second derivative of the parameter
-contributes in the velocity direction; the original acceleration scales by squared speed. -/
+/-- Reparametrization law: under `γ ∘ φ` the acceleration scales by `(φ')²`, and the second
+derivative of `φ` contributes in the velocity direction. -/
 theorem acceleration_comp (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (φ : C^1⟮𝓘(𝕜), 𝕜; 𝓘(𝕜), 𝕜⟯) {t : 𝕜}
     (hγ : ContMDiffAt 𝓘(𝕜) I 2 γ (φ t)) (hφ : DifferentiableAt 𝕜 (deriv φ) t) :
@@ -72,8 +91,8 @@ theorem acceleration_comp (cov : CovariantDerivative I E (TangentSpace I : M →
     (deriv φ t) ^ 2 • cov.acceleration γ (φ t) + deriv (deriv φ) t • w
   rw [smul_smul, pow_two]
 
-/-- The second-order connection equation in a native frame requires only differentiability
-of the velocity lift at the parameter. -/
+/-- The acceleration in a local trivialization `e` of the tangent bundle, for a curve whose
+velocity is differentiable at `t`. -/
 theorem acceleration_eq_localConnectionForm_of_mdifferentiableAt_velocity
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯)
@@ -103,7 +122,8 @@ theorem acceleration_eq_localConnectionForm_of_mdifferentiableAt_velocity
   rw [Trivialization.pullback_symmL, mvfderiv_eq_fderiv]
   rfl
 
-/-- The second-order connection equation in any native frame along the curve. -/
+/-- The acceleration in a local trivialization `e` of the tangent bundle, for a curve that is
+`C²` at `t`. -/
 theorem acceleration_eq_localConnectionForm
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯)
@@ -129,7 +149,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative
 
-/-- Acceleration loses two curve derivatives, with the actual connection regularity as input. -/
+/-- A `C^{n+2}` curve has a `C^n` acceleration for a `C^n` connection, `n + 1 ≤ ∞`. -/
 theorem contMDiff_acceleration (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     [ContMDiffCovariantDerivative cov n] (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ContMDiff 𝓘(ℝ) I (n + 2) γ) (hn : n + 1 ≤ ∞) :

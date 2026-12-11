@@ -13,10 +13,12 @@ public import PseudoRiemannian.ToMathlib.Topology.FiberBundle.T2
 /-!
 # Local geodesic flow on the tangent bundle
 
-The native geodesic vector field has a local flow depending smoothly on time and initial
-position and velocity. Every orbit is the velocity lift of its projection. The family is
-defined and regular on the whole product by the manifold flow theorem's bump construction;
-the flow equation holds on the stated neighbourhood, with no completeness assumption.
+For a `C^n` connection, `1 ≤ n`, on a boundaryless Hausdorff `C^{n+2}` manifold, the geodesic
+vector field has a local flow near each `v₀ ∈ TM`
+(`CovariantDerivative.exists_contMDiff_geodVF_flow`): a map `F : ℝ × TM → TM`, `C^n` everywhere,
+with `F (0, v) = v`, whose orbits through a neighbourhood of `v₀` are integral curves of the
+geodesic field on `(-ε, ε)`. Each such orbit is the velocity of its projection. No completeness
+is assumed.
 -/
 
 public section
@@ -33,8 +35,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov n]
 
-/-- **The local geodesic flow on `TM`**, jointly `C^n` in time and initial velocity. Each orbit
-is the actual velocity of its projection on the whole flow interval. -/
+/-- The local geodesic flow on `TM`, jointly `C^n` in time and initial velocity. Each orbit is
+the velocity of its projection on the whole flow interval. -/
 theorem exists_contMDiff_geodVF_flow (hn : 1 ≤ n) (v₀ : TangentBundle I M) :
     ∃ ε > (0 : ℝ), ∃ U : Set (TangentBundle I M), IsOpen U ∧ v₀ ∈ U ∧
       ∃ F : ℝ × TangentBundle I M → TangentBundle I M,

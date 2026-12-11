@@ -14,46 +14,40 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # The difference tensor of two connections
 
 Two connections `∇`, `∇'` on a vector bundle `V` differ by a tensor: `∇'_X σ - ∇_X σ` is
-`C^∞(M)`-linear in `σ`, so it is a section of `Hom(V, Hom(TM, V))`. This is Mathlib's
-`CovariantDerivative.difference` (`IsCovariantDerivativeOn.difference` for connections on a set),
-whose argument order follows the connections themselves: `cov'.difference cov x σ₀ X₀` is
-`∇'_{X₀} σ - ∇_{X₀} σ` for any section `σ` through `σ₀`. On the tangent bundle the classical
-difference tensor is `D(X, Y) = ∇'_X Y - ∇_X Y = cov'.difference cov x Y X` (Sternberg §8.2); its
-symmetric part is the variation of a connection, its antisymmetric part the difference of the
-torsions. Conversely `∇' = ∇ + D` (`CovariantDerivative.addOneForm`), so the connections form an
-affine space over these tensors.
+linear over functions in `σ`, so it is a section of `Hom(V, Hom(TM, V))`, the one-form
+`CovariantDerivative.difference`. Its argument order follows the connections:
+`cov'.difference cov x σ₀ X₀` is `∇'_{X₀} σ - ∇_{X₀} σ` for any section `σ` through `σ₀`. On the
+tangent bundle the classical difference tensor is `D(X, Y) = ∇'_X Y - ∇_X Y`, that is
+`cov'.difference cov x Y X`; its antisymmetric part is the difference of the torsions.
+Conversely `∇' = ∇ + D` (`CovariantDerivative.addOneForm`), so the connections form an affine
+space over these tensors.
 
-This file is the API of that one carrier: evaluation, the affine-space laws, torsion, regularity,
-and the **Koszul formula for the difference**: if `∇'` makes a symmetric field of bilinear forms
-`B` parallel and `∇`, `∇'` have the same torsion, then
+This file proves the evaluation and affine-space laws of the difference, its relation to torsion
+and its regularity, and the **Koszul formula** for the difference: if `∇'` makes a symmetric
+field of bilinear forms `B` parallel and `∇`, `∇'` have the same torsion, then
 `B(D(u, v), w) = ((∇_u B)(v, w) + (∇_v B)(u, w) - (∇_w B)(u, v)) / 2`, where `∇B` is the
-derivative of `B` for the reference connection. `B` need not be nondegenerate: when it is, the
-formula determines `D`, so for the Levi-Civita connection of a second metric `g'` it is the exact
-difference of the two Levi-Civita connections, and for `g' = g + s h` it is the source of the
-first variation (`PseudoRiemannian/Variation.lean`).
+derivative of `B` for `∇`. When `B` is nondegenerate this determines `D`; for the Levi-Civita
+connections of a family of metrics it gives the first variation of the Levi-Civita connection
+(`CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_difference`).
 
 ## Main statements
 
-* `CovariantDerivative.difference_apply`, `difference_apply_eq_extend`, `apply_eq_add_difference`:
+* `CovariantDerivative.difference_apply`, `CovariantDerivative.apply_eq_add_difference`:
   `D(σ) = ∇σ - ∇'σ` on differentiable sections, and `∇ = ∇' + D`.
-* `CovariantDerivative.difference_self`, `difference_swap`, `difference_add_difference`,
-  `difference_addOneForm`: `D(∇, ∇) = 0`, antisymmetry, the cocycle law and `(∇ + A) - ∇ = A`.
+* `CovariantDerivative.difference_add_difference`, `CovariantDerivative.difference_addOneForm`:
+  the cocycle law and `(∇ + A) - ∇ = A`.
 * `ContMDiffCovariantDerivative.addOneForm`: a `C^n` connection plus a `C^n` tensor field is a
   `C^n` connection.
-* `CovariantDerivative.torsion_sub_torsion`: `T'(u, v) - T(u, v) = D(u, v) - D(v, u)`;
-  `torsion_addOneForm`: the torsion of `∇ + A`; `torsion_addOneForm_of_comm`: adding a symmetric
-  tensor keeps the torsion.
-* `CovariantDerivative.difference_comm_of_torsion_eq`, `difference_comm_of_torsion_eq_zero`:
-  **the difference of two torsion-free connections is symmetric**.
-* `CovariantDerivative.contMDiffAt_difference`, `mdifferentiableAt_difference`: the difference of
-  two `C^n` connections is a `C^n` section of `Hom(V, Hom(TM, V))`.
-* `CovariantDerivative.homBundle_bilin_eq_sub_difference`: the derivatives of a field of bilinear
-  forms for two connections differ by `B(D(u, v), w) + B(v, D(u, w))`.
-* `CovariantDerivative.apply_difference_eq_koszul`: **the Koszul formula for the difference**.
+* `CovariantDerivative.torsion_sub_torsion`: `T'(u, v) - T(u, v) = D(u, v) - D(v, u)`.
+* `CovariantDerivative.difference_comm_of_torsion_eq_zero`: the difference of two torsion-free
+  connections is symmetric.
+* `CovariantDerivative.contMDiffAt_difference`: the difference of two `C^n` connections is a
+  `C^n` section of `Hom(V, Hom(TM, V))`.
+* `CovariantDerivative.apply_difference_eq_koszul`: the Koszul formula for the difference.
 
 ## References
 
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003), §8.2.
+* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes.
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
   Press (1983), Chapter 3.
 -/
@@ -78,18 +72,18 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [FiberBundle F V] [VectorBundle 𝕜 F V] [ContMDiffVectorBundle 1 F V I]
   (cov cov' cov'' : CovariantDerivative I F V)
 
-/-- **The difference tensor on a differentiable section**: `D(σ) = ∇σ - ∇'σ`. -/
+/-- On a section differentiable at `x`, the difference is `∇σ - ∇'σ`. -/
 theorem difference_apply {σ : Π x : M, V x} {x : M} (hσ : MDiffAt (T% σ) x) :
     cov.difference cov' x (σ x) = cov σ x - cov' σ x :=
   IsCovariantDerivativeOn.difference_apply _ _ (mem_univ x) hσ
 
-/-- The difference tensor read through the preferred extension of a fibre vector. -/
+/-- The difference on a fibre vector `σ₀`, computed on the section `FiberBundle.extend F σ₀`. -/
 theorem difference_apply_eq_extend {x : M} (σ₀ : V x) :
     cov.difference cov' x σ₀ = cov (extend F σ₀) x - cov' (extend F σ₀) x := by
   simpa only [extend_apply_self] using
     cov.difference_apply cov' (mdifferentiableAt_extend I F σ₀)
 
-/-- **Connections form an affine space**: `∇σ = ∇'σ + D(σ)` on differentiable sections. -/
+/-- `∇σ = ∇'σ + D(σ)` on sections differentiable at the point. -/
 theorem apply_eq_add_difference {σ : Π x : M, V x} {x : M} (hσ : MDiffAt (T% σ) x) :
     cov σ x = cov' σ x + cov.difference cov' x (σ x) := by
   rw [cov.difference_apply cov' hσ, add_sub_cancel]
@@ -105,14 +99,14 @@ theorem difference_swap (x : M) : cov'.difference cov x = -cov.difference cov' x
   ext σ₀ : 1
   rw [neg_apply, difference_apply_eq_extend, difference_apply_eq_extend, neg_sub]
 
-/-- **The cocycle law** of differences: `(∇ - ∇') + (∇' - ∇'') = ∇ - ∇''`. -/
+/-- The cocycle law `(∇ - ∇') + (∇' - ∇'') = ∇ - ∇''`. -/
 theorem difference_add_difference (x : M) :
     cov.difference cov' x + cov'.difference cov'' x = cov.difference cov'' x := by
   ext σ₀ : 1
   rw [add_apply, difference_apply_eq_extend, difference_apply_eq_extend,
     difference_apply_eq_extend, sub_add_sub_cancel]
 
-/-- **Adding a one-form and taking the difference are inverse**: `(∇ + A) - ∇ = A`. -/
+/-- Adding a one-form and taking the difference are inverse: `(∇ + A) - ∇ = A`. -/
 @[simp]
 theorem difference_addOneForm (A : Π x : M, V x →L[𝕜] TangentSpace I x →L[𝕜] V x) :
     (cov.addOneForm A).difference cov = A := by
@@ -137,8 +131,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F V] [VectorBundle 𝕜 F V] {n : ℕ∞ω}
   (cov : CovariantDerivative I F V)
 
-/-- **A `C^n` connection plus a `C^n` tensor field is a `C^n` connection**: `∇ + A` sends a
-`C^{n+1}` section `σ` to the sum of the `C^n` sections `∇σ` and `A(σ)`. -/
+/-- A `C^n` connection plus a `C^n` tensor field is a `C^n` connection. -/
 theorem _root_.ContMDiffCovariantDerivative.addOneForm [hcov : ContMDiffCovariantDerivative cov n]
     {A : Π x : M, V x →L[𝕜] TangentSpace I x →L[𝕜] V x}
     (hA : ContMDiff I (I.prod 𝓘(𝕜, F →L[𝕜] E →L[𝕜] F)) n
@@ -159,7 +152,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   (cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- **The difference of the torsions is the antisymmetrized difference tensor**:
+/-- The difference of the torsions is the antisymmetrized difference tensor:
 `T'(u, v) - T(u, v) = D(u, v) - D(v, u)` with `D(X, Y) = ∇'_X Y - ∇_X Y`. -/
 theorem torsion_sub_torsion (x : M) (u v : TangentSpace I x) :
     cov'.torsion x u v - cov.torsion x u v =
@@ -170,7 +163,7 @@ theorem torsion_sub_torsion (x : M) (u v : TangentSpace I x) :
   abel
 
 variable {cov cov'} in
-/-- **Connections with the same torsion differ by a symmetric tensor**. -/
+/-- Connections with the same torsion at `x` differ by a tensor symmetric at `x`. -/
 theorem difference_comm_of_torsion_eq {x : M} (h : cov'.torsion x = cov.torsion x)
     (u v : TangentSpace I x) : cov'.difference cov x v u = cov'.difference cov x u v := by
   have := cov.torsion_sub_torsion cov' x u v
@@ -178,14 +171,13 @@ theorem difference_comm_of_torsion_eq {x : M} (h : cov'.torsion x = cov.torsion 
   exact (sub_eq_zero.mp this.symm)
 
 variable {cov cov'} in
-/-- **Two torsion-free connections differ by a symmetric tensor** (Sternberg §8.2). -/
+/-- Two torsion-free connections differ by a symmetric tensor. -/
 theorem difference_comm_of_torsion_eq_zero (h : cov.torsion = 0) (h' : cov'.torsion = 0)
     (x : M) (u v : TangentSpace I x) :
     cov'.difference cov x v u = cov'.difference cov x u v :=
   difference_comm_of_torsion_eq (by rw [h, h']) u v
 
-/-- **Adding a tensor that is symmetric at a point keeps the torsion there**: `∇ + A` and `∇`
-have the same torsion at `x` when `A(u, v) = A(v, u)` at `x`. -/
+/-- `∇ + A` and `∇` have the same torsion at `x` when `A(u, v) = A(v, u)` at `x`. -/
 theorem torsion_addOneForm_of_comm
     {A : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] TangentSpace I x} {x : M}
     (hA : ∀ u v, A x v u = A x u v) : (cov.addOneForm A).torsion x = cov.torsion x := by
@@ -194,8 +186,8 @@ theorem torsion_addOneForm_of_comm
   rw [difference_addOneForm, hA, sub_self] at h
   exact sub_eq_zero.mp h
 
-/-- **The torsion of `∇ + A`** is `T(u, v) + A(v, u) - A(u, v)`, with `A(σ, X)` in the slot order
-of `addOneForm` (section first, direction second), for every tensor field `A`. -/
+/-- The torsion of `∇ + A` is `T(u, v) + A(v, u) - A(u, v)`, with `A(σ, X)` in the slot order
+of `CovariantDerivative.addOneForm` (section first, direction second). -/
 theorem torsion_addOneForm
     (A : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] TangentSpace I x) (x : M)
     (u v : TangentSpace I x) :
@@ -216,9 +208,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V I]
   (cov cov' : CovariantDerivative I F V)
 
-/-- **The difference of two `C^n` connections is a `C^n` tensor field**, a section of
-`Hom(V, Hom(TM, V))`, for `n + 1 ≤ ∞`: it sends a `C^{n+1}` section `σ` on an open set to the
-`C^n` section `∇σ - ∇'σ`, and its values on the preferred frame decide. -/
+/-- The difference of two `C^n` connections is a `C^n` section of `Hom(V, Hom(TM, V))`, for
+`n + 1 ≤ ∞`. -/
 theorem contMDiffAt_difference {n : ℕ∞ω} [IsManifold I (n + 1) M]
     [ContMDiffVectorBundle (n + 1) F V I] [hcov : ContMDiffCovariantDerivative cov n]
     [hcov' : ContMDiffCovariantDerivative cov' n] (hn : n + 1 ≤ ∞) (x : M) :
@@ -260,7 +251,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " B => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (B y)
 
-/-- **Changing the connection on a field of bilinear forms**:
+/-- Changing the connection on a field of bilinear forms:
 `(∇'_u B)(v, w) = (∇_u B)(v, w) - B(D(u, v), w) - B(v, D(u, w))`, with `D(X, Y) = ∇'_X Y - ∇_X Y`.
 No symmetry, nondegeneracy or torsion condition is used. -/
 theorem homBundle_bilin_eq_sub_difference (hB : MDiffAt (TB% B) x) (u v w : TangentSpace I x) :
@@ -276,7 +267,7 @@ theorem homBundle_bilin_eq_sub_difference (hB : MDiffAt (TB% B) x) (u v w : Tang
   simp only [sub_apply, map_sub]
   abel
 
-/-- **The Koszul formula for the difference of two connections**: if `∇'` makes a field of
+/-- The **Koszul formula** for the difference of two connections: if `∇'` makes a field of
 bilinear forms `B`, symmetric at `x`, parallel at `x`, and `∇`, `∇'` have the same torsion at
 `x`, then `B(D(u, v), w) = ((∇_u B)(v, w) + (∇_v B)(u, w) - (∇_w B)(u, v)) / 2`, with
 `D(u, v) = ∇'_u v - ∇_u v = cov'.difference cov x v u` and `∇B` the derivative for `∇`.

@@ -12,9 +12,19 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheore
 /-!
 # The exponential map near the diagonal
 
-The differential of the joint exponential at the zero section is `(u, v) ↦ u + v`.
-Thus the endpoint map `(p, v) ↦ (p, expₚ v)` is locally invertible near each zero vector.
-No metric, torsion or completeness condition on the connection is involved.
+At the zero vector over `p`, the differential of the exponential map `TM → M` of a connection is
+`(u, v) ↦ u + v` in the chart of `TM` at `p`. Hence `v ↦ (π v, exp v)` is a local diffeomorphism
+at every zero vector, and a single partial diffeomorphism inverts it on `U × U` for a
+neighbourhood `U` of `p`, sending the diagonal to the zero section. Only a `C^n` connection on
+the tangent bundle (`1 ≤ n`) of a `C^{n+2}` boundaryless Hausdorff manifold is used, with no
+metric, torsion or completeness condition.
+
+## Main statements
+
+* `CovariantDerivative.mfderiv_exp_zeroSection`: the differential at the zero section.
+* `CovariantDerivative.isLocalDiffeomorphAt_proj_exp`: `v ↦ (π v, exp v)` is a local
+  diffeomorphism at every zero vector.
+* `CovariantDerivative.exists_partialDiffeomorph_proj_exp`: its local inverse on `U × U`.
 -/
 
 open Bundle Set Filter ContinuousLinearMap
@@ -34,8 +44,8 @@ section Differential
 
 variable [IsManifold I 3 M] [cov.ContMDiffCovariantDerivative 1]
 
-/-- **The joint differential at the zero section.** Moving the foot point and moving the
-initial velocity both contribute the identity. -/
+/-- At the zero vector over `p`, the differential of the exponential map is `(u, v) ↦ u + v`:
+moving the foot point and moving the initial velocity both contribute the identity. -/
 theorem mfderiv_exp_zeroSection (p : M) (u v : E) :
     mfderiv I.tangent I cov.exp ⟨p, 0⟩ (u, v) = u + v := by
   have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by norm_num; infer_instance
@@ -99,8 +109,7 @@ theorem mfderiv_exp_zeroSection (p : M) (u v : E) :
 
 end Differential
 
-/-- **The exponential map near the diagonal.** Recording the initial point together with the
-endpoint gives a local diffeomorphism at every zero vector. -/
+/-- The map `v ↦ (π v, exp v)` is a local diffeomorphism at every zero vector. -/
 theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) (p : M) :
     IsLocalDiffeomorphAt I.tangent (I.prod I) n
@@ -145,9 +154,9 @@ theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     hW hpW ((Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffOn.prodMk hexp)
     ⟨e, he⟩ hn0
 
-/-- **A smooth logarithm with both endpoints varying.** A single partial diffeomorphism covers
-`U × U`; its inverse takes the diagonal to the zero section. The source lies in the actual
-geodesic existence domain, so the endpoint formula never uses the fallback value of `exp`. -/
+/-- A partial diffeomorphism `Φ` agreeing with `v ↦ (π v, exp v)` on its source, whose target
+contains `U × U` for a neighbourhood `U` of `p`, and whose inverse sends the diagonal to the zero
+section. Its source lies in `expDomain`, so the junk value of `exp` does not occur. -/
 theorem exists_partialDiffeomorph_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) (p : M) :
     ∃ U : Set M, IsOpen U ∧ p ∈ U ∧

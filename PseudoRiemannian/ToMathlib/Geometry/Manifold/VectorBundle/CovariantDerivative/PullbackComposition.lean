@@ -10,10 +10,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Composition of pullback connections
 
-The preferred connection coefficients pull back by the manifold derivative. Consequently,
-successive pullbacks give the same covariant derivative as pullback along the composite.
-Both sides use Mathlib's native pullback fibres; no identification of total-space topologies
-is required to compare their values.
+The local connection form of a pullback connection, in the trivialization at a point, is the
+original local connection form composed with the derivative of the map. Hence pulling back along
+`f` and then along `g` gives the same covariant derivative as pulling back along `f ∘ g`, on
+every section; the fibres of the two pullback bundles agree, so no identification of their total
+spaces is needed.
+
+## Main statements
+
+* `CovariantDerivative.localConnectionForm_pullback`: the local connection form of a pullback.
+* `CovariantDerivative.pullback_comp_apply`: pullback along a composite.
+* `CovariantDerivative.pullback_comp_apply_section`: the chain rule along a composite.
 -/
 
 public noncomputable section
@@ -40,7 +47,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [∀ y, ContinuousSMul 𝕜 (V y)] [FiberBundle F V] [VectorBundle 𝕜 F V]
   [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [ContMDiffVectorBundle 1 F V I'']
 
-/-- The preferred connection coefficients transform by the derivative of the base map. -/
+/-- The local connection form of the pullback connection along `f` is the original one composed
+with the derivative of `f`. -/
 theorem localConnectionForm_pullback (cov : CovariantDerivative I'' F V)
     (f : C^1⟮I', M'; I'', M''⟯) (y : M') (v : ((f : M' → M'') *ᵖ V) y) :
     localConnectionForm I' (trivializationAt F ((f : M' → M'') *ᵖ V) y)
@@ -56,8 +64,8 @@ theorem localConnectionForm_pullback (cov : CovariantDerivative I'' F V)
   rw [pullback_apply]
   abel
 
-/-- Successive native pullbacks have identical preferred coordinate readouts, so their
-derivatives agree even on nondifferentiable sections for this specific construction. -/
+/-- Pulling back along `f ∘ g` agrees with pulling back along `f` and then along `g`, on every
+section, differentiable or not. -/
 theorem pullback_comp_apply (cov : CovariantDerivative I'' F V)
     (f : C^1⟮I', M'; I'', M''⟯) (g : C^1⟮I, M; I', M'⟯)
     (σ : Π x, (((f.comp g : C^1⟮I, M; I'', M''⟯) : M → M'') *ᵖ V) x) (x : M) :
@@ -85,7 +93,8 @@ theorem pullback_comp_apply (cov : CovariantDerivative I'' F V)
     (g.contMDiff.mdifferentiable (by simp) x)]
   rfl
 
-/-- Pullback by the identity preserves the connection on differentiable section germs. -/
+/-- Pulling back along the identity does not change the connection on sections differentiable
+at the point. -/
 theorem pullback_id_apply (cov : CovariantDerivative I'' F V) {σ : Π y, V y} {x : M''}
     (hσ : MDifferentiableAt I'' (I''.prod 𝓘(𝕜, F)) (T% σ) x) :
     cov.pullback (ContMDiffMap.id : C^1⟮I'', M''; I'', M''⟯) (fun y ↦ σ y) x =
@@ -95,8 +104,8 @@ theorem pullback_id_apply (cov : CovariantDerivative I'' F V) {σ : Π y, V y} {
       cov.pullback_apply_section (ContMDiffMap.id : C^1⟮I'', M''; I'', M''⟯) hσ
     _ = _ := by rw [mfderiv_id, ContinuousLinearMap.comp_id]
 
-/-- The composite pullback differentiates every differentiable section along the first map.
-No extension of the section to the final target manifold is needed. -/
+/-- The chain rule along `g` for a section of `f *ᵖ V` differentiable at `g x`, which need not be
+of the form `σ ∘ f`. -/
 theorem pullback_comp_apply_section (cov : CovariantDerivative I'' F V)
     (f : C^1⟮I', M'; I'', M''⟯) (g : C^1⟮I, M; I', M'⟯)
     {σ : Π y, ((f : M' → M'') *ᵖ V) y} {x : M}

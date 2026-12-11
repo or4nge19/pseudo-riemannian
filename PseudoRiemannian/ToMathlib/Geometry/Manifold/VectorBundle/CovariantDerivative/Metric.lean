@@ -45,17 +45,6 @@ is the generality they actually have. Riemannian bundles are included with no ad
   `Hom(V, W)`. When this induced connection has been defined in Mathlib, rephrase the definition of
   `CovariantDerivative.derivMetricTensor`, to be simply the covariant derivative of the
   metric tensor (considered as a section of `Hom(V, Hom(V, ℝ))`).
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Metric.lean`, under the
-fork's names (mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4.
-Adaptations to Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name
-their staged copies. `IsMetricCompatible` spells function zero as `fun _ ↦ 0` (definitionally
-equal), avoiding a typeclass-search timeout at the default 20000-heartbeat limit.
-`isMetricCompatible_iff` uses `funext` and explicit bundle, codomain and point arguments for the
-first `injective_eval_mdifferentiableAt_sec`, whose original `apply` does not unify at this pin.
 -/
 open Bundle NormedSpace PseudoInnerProductSpace
 open scoped Manifold ContDiff

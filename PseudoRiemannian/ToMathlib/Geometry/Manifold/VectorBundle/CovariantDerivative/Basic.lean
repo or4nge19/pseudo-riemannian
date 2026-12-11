@@ -10,16 +10,14 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 /-!
 # The difference of two covariant derivatives is tensorial
 
-At every point of `s`, the difference of two covariant derivatives on `s` is a tensorial operation
-on sections (`IsCovariantDerivativeOn.tensorialAt_sub`). Mathlib proves this as the private
-`differenceAux_tensorial` (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean`)
-and uses it only to build `IsCovariantDerivativeOn.difference`, under
-`[CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]`. The statement itself needs neither; it feeds any
-tensoriality criterion.
+At every point of `s`, the difference of two covariant derivatives on `s` is tensorial in the
+section (`IsCovariantDerivativeOn.tensorialAt_sub`), over any nontrivially normed field and for
+any model fibre, so it can feed any tensoriality criterion.
 
-Ported from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean`.
-Pin adaptations: public module and section.
+## Implementation notes
+
+This is the fact behind `IsCovariantDerivativeOn.difference`, which assumes
+`[CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]` only to turn it into a one-form.
 -/
 
 public section
@@ -36,8 +34,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] [FiberBundle F V]
 
-/-- **The difference of two covariant derivatives is tensorial** at every point of their common
-domain; Mathlib's `differenceAux_tensorial`, public. -/
+/-- The difference of two covariant derivatives on `s` is tensorial at every point of `s`. -/
 theorem IsCovariantDerivativeOn.tensorialAt_sub
     {cov cov' : (Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x)} {s : Set M}
     (hcov : IsCovariantDerivativeOn F cov s) (hcov' : IsCovariantDerivativeOn F cov' s)

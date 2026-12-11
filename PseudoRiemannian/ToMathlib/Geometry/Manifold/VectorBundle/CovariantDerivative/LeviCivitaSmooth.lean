@@ -14,21 +14,29 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Regularity of the pseudo-Riemannian Levi-Civita connection
 
-On a `C^{n+2}` manifold with a `C^{n+1}` nondegenerate metric, the constructed Levi-Civita
-connection is `C^n`. The exponent includes `∞` and `ω`, and the signature is unrestricted.
-The Koszul formula gives smooth pairings with a local frame. The smooth inverse metric recovers
-the vector field, and evaluation on that frame recovers the hom-bundle section.
+On a `C^{n+2}` manifold with a `C^{n+1}` metric of any signature, the Levi-Civita connection is
+`C^n`, for every `n` including `∞` and `ω`. By the Koszul formula its pairings with the vector
+fields of a local frame are `C^n`; the inverse metric recovers the vector field, and evaluation on
+the frame recovers the section of `Hom(TM, TM)`. Every Levi-Civita connection has the same
+regularity, and so does its geodesic spray, with no Hausdorff hypothesis.
 
-The proof adapts the frame argument in AutoFormalizer `e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivitaSmooth.lean`, to the
-pseudo-Riemannian fork's connection and musical isomorphisms. No second connection is defined.
-The degree-one metric and degree-two manifold instances are required to name the connection;
-the higher regularity hypotheses imply them mathematically. Two instances supply the regularity
-that names curvature: `C¹` for a `C²` metric on a `C³` manifold, and every `C^n`, `n ≤ ∞`, for
-smooth data. Regularity passes from one Levi-Civita connection to every other
-(`IsLeviCivitaConnection.contMDiffCovariantDerivative_of`). The geodesic spray of a Levi-Civita
-connection inherits its regularity, with no Hausdorff hypothesis
-(`IsLeviCivitaConnection.contMDiff_geodVF`).
+## Main statements
+
+* `CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection`: a `C^{n+1}` metric on
+  a `C^{n+2}` manifold has a `C^n` Levi-Civita connection.
+* `CovariantDerivative.IsLeviCivitaConnection.contMDiffCovariantDerivative_of`: regularity passes
+  between Levi-Civita connections.
+* `CovariantDerivative.IsLeviCivitaConnection.contMDiff_geodVF`: the geodesic spray is `C^n`.
+
+## Implementation notes
+
+The `C¹` metric and the `C²` manifold are separate instance arguments because
+`CovariantDerivative.leviCivitaConnection` needs them to be stated; the `C^{n+1}` and `C^{n+2}`
+hypotheses imply them. The instances
+`CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnection` and
+`CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectionOne` provide the
+regularity at which curvature is stated: every `C^n`, `n ≤ ∞`, for smooth data, and `C¹` for a
+`C²` metric on a `C³` manifold.
 -/
 
 public section
@@ -45,8 +53,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {m : ℕ∞ω} [IsContMDiffPseudoRiemannianBundle I m E (TangentSpace I : M → Type _)]
   {Y Z : ∀ x : M, TangentSpace I x} {x : M}
 
-/-- Pairing vector fields preserves regularity. Specifying the tangent bundle prevents
-unification from confusing its fibres with a trivial bundle over the model space. -/
+/-- The metric pairing of two vector fields `C^m` at `x` is `C^m` at `x`: `ContMDiffAt.inner_bundle`
+for the tangent bundle, whose fibres unification would otherwise take for those of a trivial
+bundle. -/
 theorem ContMDiffAt.inner_tangentSpace
     (hY : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Y) x)
     (hZ : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Z) x) :
@@ -65,8 +74,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {n : ℕ∞ω} [IsManifold I (n + 2) M]
   [IsContMDiffPseudoRiemannianBundle I (n + 1) E (TangentSpace I : M → Type _)]
 
-/-- The Koszul formula expresses the connection's metric pairings using one derivative
-of the metric and vector fields. This works on any open set, in every signature. -/
+/-- On an open set where `X`, `Y`, `Z` are `C^{n+1}`, the pairing `⟪∇_X Y, Z⟫` is `C^n`, by the
+Koszul formula. -/
 theorem contMDiffOn_leviCivitaConnection_apply_inner {s : Set M} (hs : IsOpen s)
     {X Y Z : ∀ x : M, TangentSpace I x}
     (hX : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% X) s)
@@ -114,8 +123,7 @@ theorem contMDiffOn_leviCivitaConnection_apply_inner {s : Set M} (hs : IsOpen s)
     ((hY.contMDiffAt (hs.mem_nhds hy)).mdifferentiableAt (by simp))
     ((hZ.contMDiffAt (hs.mem_nhds hy)).mdifferentiableAt (by simp))
 
-/-- **Local regularity of Levi-Civita**: a `C^{n+1}` metric yields a `C^n` connection.
-Two frame criteria recover first the vector section, then the linear-map section. -/
+/-- A `C^{n+1}` metric has a Levi-Civita connection that is `C^n` on every open set. -/
 theorem contMDiffCovariantDerivativeOn_leviCivitaConnection {s : Set M} (hs : IsOpen s) :
     ContMDiffCovariantDerivativeOn E n (leviCivitaConnection I M).toFun s where
   contMDiff {σ} hσ := by
@@ -146,15 +154,13 @@ theorem contMDiffCovariantDerivativeOn_leviCivitaConnection {s : Set M} (hs : Is
       ⟨hx, FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x⟩)).contMDiffWithinAt
 
 variable (I M) in
-/-- **Regularity of the Levi-Civita connection**, including the smooth and analytic exponents.
-Together with metric compatibility, vanishing torsion and uniqueness, this completes the
-fundamental theorem for a finite-dimensional pseudo-Riemannian manifold. -/
+/-- The Levi-Civita connection of a `C^{n+1}` metric on a `C^{n+2}` manifold is `C^n`, for every
+`n` including `∞` and `ω`. -/
 theorem contMDiffCovariantDerivative_leviCivitaConnection :
     ContMDiffCovariantDerivative (leviCivitaConnection I M) n :=
   ⟨contMDiffCovariantDerivativeOn_leviCivitaConnection isOpen_univ⟩
 
-/-- Every metric-compatible torsion-free connection has the expected local regularity.
-Uniqueness is only needed on differentiable fields, precisely the fields tested by smoothness. -/
+/-- Every Levi-Civita connection of a `C^{n+1}` metric is `C^n` on every open set. -/
 theorem IsLeviCivitaConnection.contMDiffCovariantDerivativeOn
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     (hcov : cov.IsLeviCivitaConnection) {s : Set M} (hs : IsOpen s) :
@@ -167,15 +173,14 @@ theorem IsLeviCivitaConnection.contMDiffCovariantDerivativeOn
     exact hcov.uniqueness I (isLeviCivitaConnection_leviCivitaConnection I)
       ((hσ.contMDiffAt (hs.mem_nhds hx)).mdifferentiableAt (by simp)) v
 
-/-- Regularity follows from the defining properties of a Levi-Civita connection. -/
+/-- Every Levi-Civita connection of a `C^{n+1}` metric on a `C^{n+2}` manifold is `C^n`. -/
 theorem IsLeviCivitaConnection.contMDiffCovariantDerivative
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     (hcov : cov.IsLeviCivitaConnection) : ContMDiffCovariantDerivative cov n :=
   ⟨hcov.contMDiffCovariantDerivativeOn isOpen_univ⟩
 
-/-- **The geodesic spray of a Levi-Civita connection is as regular as the connection**: `C^n` on
-`TM` for a `C^{n+1}` metric on a `C^{n+2}` manifold. No Hausdorff hypothesis: the connection is
-regular on every frame domain (`contMDiffAt_horizontalLift`). -/
+/-- The geodesic spray of a Levi-Civita connection is `C^n` on `TM`, for a `C^{n+1}` metric on a
+`C^{n+2}` manifold, with no Hausdorff hypothesis. -/
 theorem IsLeviCivitaConnection.contMDiff_geodVF
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     (hcov : cov.IsLeviCivitaConnection) :
@@ -201,9 +206,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **Regularity passes between Levi-Civita connections**, at every order and with no regularity
-of the metric beyond `C¹`: two of them agree on differentiable sections
-(`IsLeviCivitaConnection.uniqueness`), and a `C^{n+1}` section is differentiable. -/
+/-- Regularity passes between Levi-Civita connections, at every order and with no regularity of
+the metric beyond `C¹`, since two of them agree on differentiable sections
+(`CovariantDerivative.IsLeviCivitaConnection.uniqueness`). -/
 theorem CovariantDerivative.IsLeviCivitaConnection.contMDiffCovariantDerivative_of {n : ℕ∞ω}
     (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection)
     [hn : ContMDiffCovariantDerivative cov' n] : ContMDiffCovariantDerivative cov n where
@@ -236,8 +241,7 @@ theorem CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection_in
     infer_instance
   exact contMDiffCovariantDerivative_leviCivitaConnection I M
 
-/-- **The Levi-Civita connection of a smooth metric is `C^n` for every `n ≤ ∞`**, as an instance,
-so that its curvature, Ricci and scalar curvature are named without a regularity binder. -/
+/-- The Levi-Civita connection of a smooth metric is `C^n` for every `n ≤ ∞`. -/
 instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnection {n : ℕ∞ω}
     [ENat.LEInfty n] [IsManifold I ∞ M]
     [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] :
@@ -252,10 +256,7 @@ instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectio
     .of_le (n := ∞) (by exact_mod_cast hle 1)
   exact contMDiffCovariantDerivative_leviCivitaConnection I M
 
-/-- **The Levi-Civita connection of a `C²` metric on a `C³` manifold is `C¹`**, as an instance:
-the textbook class at which its curvature, Ricci and Einstein tensors are named. The case `n = 1`
-of `contMDiffCovariantDerivative_leviCivitaConnection`; the Christoffel symbols are one
-derivative below the metric and two below the charts. -/
+/-- The Levi-Civita connection of a `C²` metric on a `C³` manifold is `C¹`. -/
 instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectionOne
     [IsManifold I 3 M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] :
     ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 := by

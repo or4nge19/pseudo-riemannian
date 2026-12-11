@@ -11,19 +11,24 @@ public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 /-!
 # The trivial connection
 
-The native covariant derivative of a trivial bundle is the manifold derivative of its section.
-It satisfies the native connection regularity class at every degree, including analytic degree,
-on a `C¹` base manifold. No dimension or completeness hypothesis is needed on the base or fibre.
+The trivial connection on the trivial bundle `M × F` sends a section, a function `σ : M → F`, to
+its differential. On a `C¹` manifold it is `C^n` for every `n`, including `ω`, with no dimension
+or completeness hypothesis on the base or the fibre. Conversely, on a boundaryless manifold a
+function whose differential is `C^k` at `x`, for finite `k`, is `C^{k+1}` at `x`.
 
-The definition `CovariantDerivative.trivial` and the preferred-trivialization regularity theorem
-are extracted from
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Lift.lean`
-at `ab084e0d12e8c6be0377295f61d60416e26bc43a`. Pin adaptations: the definition uses Mathlib's
-`mvfderiv` directly, avoiding the surrounding horizontal-lift and flat-trivialization stack;
-regularity is proved directly through `ContMDiffAt.mfderiv_const`. The remaining evaluation and
-open-set regularity API is added here, with the converse `contMDiffAt_of_contMDiffAt_trivial` on a
-boundaryless manifold (a map whose differential is `C^k` is `C^(k+1)`) and the regularity of
-`y ↦ A y ∘ dσ_y` (`mdifferentiableAt_clm_comp_trivial`, `contMDiffAt_clm_comp_trivial`).
+## Main definitions
+
+* `CovariantDerivative.trivial`: the trivial connection.
+
+## Main statements
+
+* `CovariantDerivative.contMDiffAt_trivial`: the differential of a `C^{n+1}` function is `C^n`.
+* `CovariantDerivative.contMDiffAt_of_contMDiffAt_trivial`: a function whose differential is
+  `C^k` is `C^{k+1}`.
+* `CovariantDerivative.contMDiffAt_clm_comp_trivial`: `y ↦ A y ∘ dσ_y` is `C^n` for `A` `C^n`
+  and `σ` `C^{n+1}`.
+* `CovariantDerivative.contMDiffCovariantDerivative_trivial`: the trivial connection is `C^n`
+  for every `n`.
 -/
 
 open Bundle NormedSpace Filter
@@ -39,7 +44,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 namespace CovariantDerivative
 
-/-- **The trivial connection** differentiates the fibre-valued function defining its section. -/
+/-- The *trivial connection* on the trivial bundle: the differential of the function defining a
+section. -/
 @[expose] def trivial : CovariantDerivative I F (Bundle.Trivial M F) where
   toFun σ x := mvfderiv I σ x
   isCovariantDerivativeOnUniv :=
@@ -52,12 +58,12 @@ variable {I M F}
 @[simp] theorem trivial_apply (σ : M → F) (x : M) :
     trivial I M F σ x = mvfderiv I σ x := rfl
 
-/-- Constant sections are parallel, even without any regularity of the base atlas. -/
+/-- Constant sections are parallel. -/
 theorem trivial_const (v : F) (x : M) :
     trivial I M F (fun _ ↦ v) x = 0 :=
   mvfderiv_const v
 
-/-- A specified differential evaluates the connection without any choice of coordinates. -/
+/-- The trivial connection on a function with derivative `L` at `x` is `L`. -/
 theorem trivial_apply_of_hasMFDerivAt {σ : M → F} {x : M}
     {L : TangentSpace I x →L[𝕜] TangentSpace 𝓘(𝕜, F) (σ x)}
     (hσ : HasMFDerivAt I 𝓘(𝕜, F) σ x L) :
@@ -66,7 +72,8 @@ theorem trivial_apply_of_hasMFDerivAt {σ : M → F} {x : M}
 
 variable [IsManifold I 1 M] {n : ℕ∞ω}
 
-/-- Differentiating a `C^(n+1)` section gives a `C^n` section of the native Hom bundle. -/
+/-- The differential of a function `C^{n+1}` at `x` is a section of `Hom(TM, F)` that is `C^n`
+at `x`. -/
 theorem contMDiffAt_trivial {σ : M → F} {x : M}
     (hσ : ContMDiffAt I 𝓘(𝕜, F) (n + 1) σ x) :
     ContMDiffAt I (I.prod 𝓘(𝕜, E →L[𝕜] F)) n
@@ -82,11 +89,8 @@ theorem contMDiffAt_trivial {σ : M → F} {x : M}
     TangentBundle.continuousLinearMapAt_model_space, fromTangentSpace]
   rfl
 
-/-- **A differential composed with a differentiable family of linear maps is differentiable**:
-for `A` differentiable and `σ` `C²` at `x`, the section `y ↦ A y ∘ dσ_y` of `Hom(TM, M × F')` is
-differentiable at `x`. In the preferred trivialization its readout is `A y` composed with the
-readout of `dσ`. This evaluates Hessians of functions whose differential is known in closed form,
-such as `⟪Z, dι⟫`, without assuming the function is `C²`. -/
+/-- For `A` differentiable at `x` and `σ` `C²` at `x`, the section `y ↦ A y ∘ dσ_y` of
+`Hom(TM, M × F')` is differentiable at `x`. -/
 theorem mdifferentiableAt_clm_comp_trivial {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
     {A : M → F →L[𝕜] F'} {σ : M → F} {x : M} (hA : MDiffAt A x)
     (hσ : ContMDiffAt I 𝓘(𝕜, F) 2 σ x) :
@@ -100,9 +104,8 @@ theorem mdifferentiableAt_clm_comp_trivial {F' : Type*} [NormedAddCommGroup F'] 
   ext v
   simp [ContinuousLinearMap.inCoordinates]
 
-/-- **A differential composed with a `C^n` family of linear maps is `C^n`**: for `A` `C^n` and `σ`
-`C^(n+1)` at `x`, the section `y ↦ A y ∘ dσ_y` of `Hom(TM, M × F')` is `C^n` at `x`, its readout
-being `A y` composed with the readout of `dσ`. -/
+/-- For `A` `C^n` and `σ` `C^{n+1}` at `x`, the section `y ↦ A y ∘ dσ_y` of `Hom(TM, M × F')`
+is `C^n` at `x`. -/
 theorem contMDiffAt_clm_comp_trivial {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
     {A : M → F →L[𝕜] F'} {σ : M → F} {x : M} (hA : ContMDiffAt I 𝓘(𝕜, F →L[𝕜] F') n A x)
     (hσ : ContMDiffAt I 𝓘(𝕜, F) (n + 1) σ x) :
@@ -116,12 +119,8 @@ theorem contMDiffAt_clm_comp_trivial {F' : Type*} [NormedAddCommGroup F'] [Norme
   ext v
   simp [ContinuousLinearMap.inCoordinates]
 
-/-- **A map whose differential is `C^k` is `C^(k+1)`**, on a boundaryless manifold, for finite `k`:
-the converse of **`contMDiffAt_trivial`**. In the chart at `x` the derivative of the representative
-`σ ∘ φ⁻¹` is `dσ ∘ dφ⁻¹`, which is the readout of the differential in the preferred
-trivialization (`TangentBundle.symmL_trivializationAt`), and `contDiffAt_succ_iff_hasFDerivAt`
-concludes. A function can thus be shown `C²` from a closed form of its differential, without
-differentiating twice. -/
+/-- On a boundaryless manifold, a function differentiable near `x` whose differential is `C^k`
+at `x`, for finite `k`, is `C^{k+1}` at `x`: the converse of `contMDiffAt_trivial`. -/
 theorem contMDiffAt_of_contMDiffAt_trivial [I.Boundaryless] {k : ℕ}
     {σ : M → F} {x : M} (hσ : ∀ᶠ y in 𝓝 x, MDiffAt σ y)
     (hdσ : ContMDiffAt I (I.prod 𝓘(𝕜, E →L[𝕜] F)) k
@@ -164,7 +163,7 @@ theorem contMDiffAt_of_contMDiffAt_trivial [I.Boundaryless] {k : ℕ}
     simp
     rfl
 
-/-- On open sets, ordinary differentiation preserves the regularity of a connection. -/
+/-- The trivial connection is `C^n` on every open set. -/
 theorem contMDiffCovariantDerivativeOn_trivial_of_isOpen {s : Set M} (hs : IsOpen s) :
     ContMDiffCovariantDerivativeOn F n (trivial I M F).toFun s where
   contMDiff hσ x hx := by
@@ -172,12 +171,12 @@ theorem contMDiffCovariantDerivativeOn_trivial_of_isOpen {s : Set M} (hs : IsOpe
     apply contMDiffAt_trivial
     exact (contMDiffAt_section x).1 (hσ.contMDiffAt (hs.mem_nhds hx))
 
-/-- The trivial connection has every regularity, including analytic regularity. -/
+/-- The trivial connection is `C^n` for every `n`, including `ω`. -/
 instance contMDiffCovariantDerivative_trivial :
     ContMDiffCovariantDerivative (trivial I M F) n where
   contMDiff := contMDiffCovariantDerivativeOn_trivial_of_isOpen isOpen_univ
 
-/-- The preferred trivialization of a trivial bundle is global. -/
+/-- The trivial connection is `C^n` on the base set of the trivialization at any point. -/
 theorem contMDiffCovariantDerivativeOn_trivial (x : M) :
     ContMDiffCovariantDerivativeOn F n (trivial I M F).toFun
       (trivializationAt F (Bundle.Trivial M F) x).baseSet :=
