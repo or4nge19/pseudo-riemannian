@@ -6,7 +6,7 @@ is locally constant. We construct the Levi-Civita connection and identify its af
 parametrized geodesics with the Euler–Lagrange curves of *L(v) = g(v, v)/2*, whose fibre Hessian
 is *g*. We derive the Gauss–Codazzi equations and the contracted Bianchi identity.
 
-Let *g* be a C² metric on a smooth Hausdorff manifold *M* without boundary, of positive finite
+Let *g* be a C² metric on a Hausdorff C³ manifold *M* without boundary, of positive finite
 dimension, and let Λ be a constant. For a compactly supported symmetric C² covariant two-tensor
 *h*, put *gₛ = g + sh* for *s* near zero. The relative Einstein–Hilbert action
 *S(s)* = ∫<sub>*M*</sub> [(*R*<sub>*gₛ*</sub> − 2Λ) dμ<sub>*gₛ*</sub> − (*R*<sub>*g*</sub> − 2Λ)
@@ -17,23 +17,31 @@ dμ<sub>*g*</sub>] has first variation
 No integrability of *R*<sub>*g*</sub> is assumed; when *R*<sub>*g*</sub> dμ<sub>*g*</sub> is
 integrable, the same formula with Λ = 0 is the first variation of the total scalar curvature
 ∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub>. The formula holds on nonorientable manifolds.
+Four-dimensional de Sitter space has infinite volume, so its integrand
+(*R* − 2Λ) dμ is not integrable, while it is a critical point of the relative action with
+Λ = 3/ℓ².
 Let a matter action *S*<sub>m</sub> have first variation ½ ∫<sub>*M*</sub> ⟨*T*, *h*⟩<sub>*g*</sub>
 dμ<sub>*g*</sub> along *gₛ*, for a continuous symmetric *T*. Then *S* + 2κ*S*<sub>m</sub> is
 stationary under every such variation if and only if *g* solves Einstein's equation
 Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ.
-A C¹ scalar field φ with potential *V*, *V*(φ) continuous, is such a matter model: its relative action
+Matter variations ask less: the first variation of a relative Lagrangian
+∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(α, α) + *c*) dμ<sub>*G*</sub> − (½ |α♯|² + *c*) dμ<sub>*g*</sub>]
+along *G* = *g* + *sh* holds for a continuous metric, covector field α, function *c* and
+compactly supported field *h*, on manifolds with corners. A C¹ scalar field φ with potential *V*, *V*(φ)
+continuous, is such a matter model: its relative action
 −∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
 dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
 asks φ to be C² and adds the Klein–Gordon equation □φ = *V*′(φ), with *V* differentiable at φ;
 Einstein's equation implies it only where dφ ≠ 0. Varying the field instead, the first variation
 of the scalar action along φ + *s*ψ is ∫<sub>*M*</sub> ψ (□φ − *V*′(φ)) dμ<sub>*g*</sub> for
-compactly supported ψ, so for κ ≠ 0 the total action is stationary in the metric and in the field
-if and only if (*g*, φ) solves the Einstein–scalar system.
+compactly supported ψ, so for κ ≠ 0, φ of class C² and *V* of class C¹ the total action is
+stationary in the metric and in the field if and only if (*g*, φ) solves the Einstein–scalar
+system. Solutions: de Sitter space with a constant field at a critical point of *V*, and the
+coordinate φ(*x*) = *x* of the flat line.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
-Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
-with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the
-Jackiw–Teitelboim field equations are equivalent to stationarity of the relative bulk action under
-compactly supported variations.
+Einstein equations for four-dimensional de Sitter space and the Kottler metric in static
+coordinates. On surfaces without boundary, the Jackiw–Teitelboim field equations are equivalent
+to stationarity of the relative bulk action under compactly supported variations.
 
 ## Build
 
@@ -99,6 +107,20 @@ curved surface `dS₂` the tangential projection of the ambient time is one
 iff `η (p, q) > 1` with the time increasing, and orthochronous isometries of `ℝ^{1,2}` preserve
 both (`JT/CausalOrder`, `JT/Covariance`, `tests/DeSitterCausal.lean`). There is deliberately no
 bundled `Spacetime` structure: it would be a wrapper with no consumer.
+
+## Owed
+
+- A single dominating covariance statement: a C² metric from a C¹ Levi-Civita connection,
+  `IsManifold 3` from a C² tangent bundle, and the `fderivWithin` law at corners.
+- Calabi–Hartman: isometries of class C¹.
+- The contracted Bianchi identity at low regularity.
+- The Cauchy problem and global hyperbolicity.
+- The Kretschmann invariant.
+- A non-constant Einstein–scalar solution in dimension ≥ 2.
+- Compiled falsifiers for the remaining argued FORCED labels (the Levi-Civita hypothesis `hcov`
+  and the compact support of the action principle).
+- An audit of the DSO port (`scripts/CheckDSOPort.lean`) after the generalizations and cuts of
+  this round.
 
 ## Acknowledgments
 
