@@ -30,27 +30,39 @@ bootstraps: **a `C²` local isometry between `C^n` metrics is `C^(n + 1)`**, and
 metrics it is `C^∞`, at every interior point of the source and with no condition on the
 boundary of the target. In particular a `C²` local isometry of `C²` metrics is `C³`, which is
 the regularity the covariance theorems of `PseudoRiemannian/Covariance.lean` take; their
-`_of_two` forms here take a `C²` map. This is the integral-order regularity statement of
-Myers–Steenrod type (Kobayashi–Nomizu I, Theorem IV.3.10, for the smooth Riemannian case;
-corpus-verified) and Calabi–Hartman (not corpus-verified).
+`_of_two` forms here take a `C²` map. This is the differentiable step, at integral orders, of the
+regularity theorems of Myers–Steenrod (Kobayashi–Nomizu I, Theorem IV.3.10, for the smooth
+Riemannian case; corpus-verified) and Calabi–Hartman (not corpus-verified), which start from
+distance-preserving maps.
 
 **Hypotheses** (falsifiers compiled in `tests/IsometryRegularity.lean` where marked). Equal
 dimension: FORCED, compiled (the curve `t ↦ (t, t², 0)` into `ℝ ⊕ ℝ^{1,1}`, with the form
 `u₁v₁ + u₂v₃ + u₃v₂`, is isometric and has `D²F ≠ 0` with flat `g` and `h`; with a `C²` non-`C³`
 function in place of `t²` it is a `C²` isometric immersion that is not `C³`). `g` nondegenerate
 at the point: FORCED, compiled (`F(t) = t² / 2` on `ℝ` with `h = 1` pulls back to `t²`,
-degenerate at `0`, where `D²F = 1` and the right side is `0`). `h` symmetric at `F z`: FORCED by
-the computation (an antisymmetric part `ω` of a pulled-back form contributes `∂_a ω(b, c)` to the
-Koszul combination; UNPROBED). The isometry: FORCED (any `C²` map that is not `C³`, between flat
-metrics). `C^n` metrics for a `C^(n + 1)` conclusion: FORCED on both sides (`g = f^* dt²` for a
-`C^n` diffeomorphism `f` of `ℝ` that is not `C^(n + 1)` is `C^(n - 1)`). `f` of class `C²`:
-ROUTE (a `C¹` isometry of `C²` metrics is `C^(2, α)` by Calabi–Hartman, from harmonic
-coordinates and Hölder spaces that Mathlib does not have; it is then `C³` here). An interior
-point of the source: ROUTE (`christoffel` is an `fderiv` carrier; a corner point needs the
-`fderivWithin (range I)` form of the law). Finite dimension: ROUTE (`isInvertible_of_nondegenerate`;
-the metrics are only weakly nondegenerate). `IsManifold I 1 M` beside `IsManifold I (n + 1) M`:
-elaboration only, as for `contDiffOn_metricInChart` (instance search does not find the first from
-the second).
+degenerate at `0`, where `D²F = 1` and the right side is `0`). `h` symmetric at `F z`: FORCED,
+compiled (the shear `(x, t) ↦ (x, t + x²)` of `ℝ²` with the constant nonsymmetric nondegenerate
+form `u₁v₁ + u₁v₂ - u₂v₁ + u₂v₂`: the antisymmetric part leaves
+`½ (h(DF b, D²F(a, c)) - h(D²F(a, c), DF b))` in the Koszul combination, although `h` is
+constant). The isometry: FORCED (any `C²` map that is not `C³`, between flat metrics). `C^n`
+metrics for a `C^(n + 1)` conclusion: FORCED on both sides, by argument: for a `C^n`
+diffeomorphism `f` of `ℝ` that is not `C^(n + 1)`, `g = f^* dt²` is only `C^(n - 1)`; `f` from
+`g` to `dt²` falsifies the source side and `f⁻¹` from `dt²` to `g` the target side. `f` of class
+`C²`: ROUTE (a `C¹` isometry of `C²` metrics is `C^(2, α)` by Calabi–Hartman, from harmonic
+coordinates and Schauder estimates, neither in pinned Mathlib, which has Hölder seminorms
+(`HolderNorm.lean`) and Schauder bases only; it is then `C³` here). An interior point of the
+source: ROUTE (`christoffel` is an `fderiv` carrier; a corner point needs the
+`fderivWithin (range I)` form of the law). Finite dimension: ROUTE
+(`isInvertible_of_nondegenerate`; the metrics are only weakly nondegenerate). `IsManifold I 1 M`
+beside `IsManifold I (n + 1) M`: elaboration only, as for `contDiffOn_metricInChart` (instance
+search does not find the first from the second).
+
+**Owed.** A strict weakening of the `C³` covariance theorems to `C²` maps needs the `C²` metric
+from a `C¹` Levi-Civita connection, `IsManifold I 3` from `ContMDiffVectorBundle 2` of the tangent
+bundle, and the `fderivWithin` law at corners; until then both families stay. The duplications
+`ContDiffAt.christoffel` / `PseudoRiemannian.contDiffAt_christoffel` (its case `n = 1`) and
+`ContinuousLinearMap.IsInvertible.surjective_of_apply_eq_apply` / `isInvertible_of_inner_map_map`
+are to be merged; both cascade through upstream files.
 
 ## Main statements
 
@@ -461,8 +473,8 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covN 1]
 
 /-- **Curvature is natural under `C²` local isometries** of `C²` metrics, at interior points:
-`df (R(u, v) w) = R'(df u, df v)(df w)` (`mfderiv_curvatureTensor_of_isometry`, after the
-bootstrap `contMDiffAt_three_of_isometry`). -/
+`df (R(u, v) w) = R'(df u, df v)(df w)`. A corollary of `mfderiv_curvatureTensor_of_isometry` via
+`contMDiffAt_three_of_isometry`. -/
 theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
@@ -476,7 +488,8 @@ theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsLeviCivitaConne
     hdim hiso u v w
 
 /-- **Einstein's equation is covariant at a point under `C²` local isometries** of `C²` metrics:
-`G + Λ g = κ f^* T` holds at an interior point `x` iff `G + Λ g = κ T` holds at `f x`. -/
+`G + Λ g = κ f^* T` holds at an interior point `x` iff `G + Λ g = κ T` holds at `f x`. A corollary
+of `einsteinTensor_add_smul_eq_iff_of_isometry` via `contMDiffAt_three_of_isometry`. -/
 theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
@@ -491,7 +504,8 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsLeviCivi
     (contMDiffAt_three_of_isometry hx hf hdim hiso) hdim hiso
 
 /-- **Solutions of Einstein's equation pull back along `C²` local isometries** of `C²` metrics,
-on a manifold without boundary. -/
+on a manifold without boundary. A corollary of `satisfiesEinstein_mpullbackBilin` via
+`contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hcov : cov.IsLeviCivitaConnection) (hcovN : covN.IsLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
@@ -504,7 +518,8 @@ theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
 
 /-- **General covariance of Einstein's equation for `C²` local isometries** of `C²` metrics:
 along a surjective one, on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff
-`G + Λ g = κ T` holds on `N`. -/
+`G + Λ g = κ T` holds on `N`. A corollary of `satisfiesEinstein_mpullbackBilin_iff` via
+`contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hcov : cov.IsLeviCivitaConnection) (hcovN : covN.IsLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
@@ -524,28 +539,32 @@ namespace PseudoRiemannian
 
 open CovariantDerivative
 
-/-- **Solutions of Einstein's equation pull back along `C²` local isometries**, for the metrics:
-`G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`. -/
+/-- **Solutions of Einstein's equation pull back along `C²` local isometries**, for the metrics
+(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`.
+A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via
+`contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (h : (leviCivitaConnection J N).SatisfiesEinstein Λ κ T) :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
+    (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
+    PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_of_two
     (isLeviCivitaConnection_leviCivitaConnection J) hf hdim hiso h
 
-/-- **General covariance of Einstein's equation for `C²` local isometries**, for the metrics:
-along a surjective one, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`. -/
+/-- **General covariance of Einstein's equation for `C²` local isometries**, for the metrics
+(`PseudoRiemannian.SatisfiesEinstein`): along a surjective one, `G + Λ g = κ f^* T` holds on `M`
+iff `G + Λ g = κ T` holds on `N`. A corollary of
+`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` via `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔
-      (leviCivitaConnection J N).SatisfiesEinstein Λ κ T :=
+    PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
+      PseudoRiemannian.SatisfiesEinstein J N Λ κ T :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_iff_of_two
     (isLeviCivitaConnection_leviCivitaConnection J) hf hdim hiso hsurj
 

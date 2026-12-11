@@ -24,6 +24,11 @@ both sides, and `D²F = (0, 2, 0) ≠ 0`. The normal direction `(0, 1, 0)` is nu
 
 **Nondegeneracy of the pulled-back form is forced.** `t ↦ t² / 2` on `ℝ`, with `h = 1`, pulls back
 to `t²`, degenerate at `0`, where `D²F = 1` and the right side of the law is `0`.
+
+**Symmetry of `h` is forced.** The shear `(x, t) ↦ (x, t + x²)` of `ℝ²` pulls the constant
+nondegenerate form `u₁v₁ + u₁v₂ - u₂v₁ + u₂v₂` back; the law fails at `(e₁, e₁)`. The form is
+constant, so the defect is not a derivative of its antisymmetric part `ω`: it is
+`½ (h(DF b, D²F(a, c)) - h(D²F(a, c), DF b))`, `ω` against `D²F`.
 -/
 
 public noncomputable section
@@ -78,6 +83,18 @@ theorem fderiv_fderiv_shear (p v w : F × ℝ) :
     PartialEquiv.refl_coe, id_eq] at h
   rw [christoffel_metricInChart_minkowski, christoffel_shearMetric, fderiv_shear] at h
   simpa using h
+
+/-- **The bootstrap on the shear**: `σ`, taken as a `C²` isometry from `σ^* η` to `η`, is `C⁴`
+(`contMDiffAt_succ_of_isometry` at `n = 3`) and smooth (`contMDiffAt_infty_of_isometry`). -/
+theorem contMDiffAt_shear_of_two (p : F × ℝ) :
+    ContMDiffAt 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) ((3 : ℕ) + 1) (shear F) p ∧
+      ContMDiffAt 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) ∞ (shear F) p := by
+  let _ := (shearMetric F).toPseudoInnerProductSpace
+  exact ⟨contMDiffAt_succ_of_isometry (n := 3) (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    BoundarylessManifold.isInteriorPoint (((shear F).contMDiff p).of_le le_top) rfl
+    (.of_forall fun _ _ _ ↦ rfl), contMDiffAt_infty_of_isometry
+    (instN := tangentPseudoInnerProductSpace (F × ℝ)) BoundarylessManifold.isInteriorPoint
+    (((shear F).contMDiff p).of_le le_top) rfl (.of_forall fun _ _ _ ↦ rfl)⟩
 
 end Shear
 
@@ -179,6 +196,83 @@ theorem halfSquare_falsifies_nondegenerate :
     norm_num at this
   · rw [fderiv_fderiv_one_one hd, deriv_halfSquare, h0, christoffel_const]
     simp
+
+/-- The constant nondegenerate nonsymmetric form `u₁v₁ + u₁v₂ - u₂v₁ + u₂v₂` on `ℝ²`. -/
+@[expose] def skewForm : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
+  (mul ℝ ℝ).bilinearComp (fst ℝ ℝ ℝ) (fst ℝ ℝ ℝ) + (mul ℝ ℝ).bilinearComp (fst ℝ ℝ ℝ) (snd ℝ ℝ ℝ)
+    - (mul ℝ ℝ).bilinearComp (snd ℝ ℝ ℝ) (fst ℝ ℝ ℝ)
+    + (mul ℝ ℝ).bilinearComp (snd ℝ ℝ ℝ) (snd ℝ ℝ ℝ)
+
+/-- `skewForm` evaluated. -/
+theorem skewForm_apply (u v : ℝ × ℝ) :
+    skewForm u v = u.1 * v.1 + u.1 * v.2 - u.2 * v.1 + u.2 * v.2 := by
+  simp [skewForm]
+
+/-- The shear `(x, t) ↦ (x, t + x²)` of `ℝ²`. -/
+@[expose] def realShear : ℝ × ℝ → ℝ × ℝ := ⇑(CovarianceTest.shear ℝ)
+
+/-- The pullback of `skewForm` by `realShear`. -/
+@[expose] def skewPullback (y : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
+  skewForm.bilinearComp (fderiv ℝ realShear y) (fderiv ℝ realShear y)
+
+theorem contDiff_realShear : ContDiff ℝ ω realShear :=
+  contMDiff_iff_contDiff.1 (CovarianceTest.shear ℝ).contMDiff
+
+theorem fderiv_realShear_zero (v : ℝ × ℝ) : fderiv ℝ realShear 0 v = v := by
+  rw [realShear, CovarianceTest.fderiv_shear]
+  simp
+
+theorem fderiv_fderiv_realShear (v w : ℝ × ℝ) :
+    fderiv ℝ (fderiv ℝ realShear) 0 v w = (0, v.1 * w.1 + w.1 * v.1) := by
+  rw [realShear, fderiv_fderiv_shear]
+  simp only [RCLike.inner_apply, conj_trivial]
+  ring_nf
+
+/-- **Symmetry of `h` is forced** in `fderiv_fderiv_apply_eq_christoffel`: `realShear` pulls the
+constant nonsymmetric `skewForm` back to the nondegenerate `skewPullback`, every other hypothesis
+holds, and the law fails at `(e₁, e₁)`. -/
+theorem realShear_falsifies_symmetric :
+    (∀ᶠ y in 𝓝 (0 : ℝ × ℝ), DifferentiableAt ℝ realShear y) ∧
+      DifferentiableAt ℝ (fderiv ℝ realShear) 0 ∧
+      DifferentiableAt ℝ (fun _ : ℝ × ℝ ↦ skewForm) (realShear 0) ∧
+      (∀ᶠ y in 𝓝 (0 : ℝ × ℝ), ∀ a b,
+        skewPullback y a b = skewForm (fderiv ℝ realShear y a) (fderiv ℝ realShear y b)) ∧
+      (skewPullback 0).IsInvertible ∧ finrank ℝ (ℝ × ℝ) = finrank ℝ (ℝ × ℝ) ∧
+      ¬ (∀ a b, skewForm a b = skewForm b a) ∧
+      ¬ (∀ a b : ℝ × ℝ, fderiv ℝ (fderiv ℝ realShear) 0 a b =
+        fderiv ℝ realShear 0 (christoffel skewPullback 0 a b) -
+          christoffel (fun _ ↦ skewForm) (realShear 0) (fderiv ℝ realShear 0 a)
+            (fderiv ℝ realShear 0 b)) := by
+  have hF : ∀ᶠ y in 𝓝 (0 : ℝ × ℝ), DifferentiableAt ℝ realShear y :=
+    .of_forall fun y ↦ contDiff_realShear.differentiable (by simp) y
+  have hF' : DifferentiableAt ℝ (fderiv ℝ realShear) 0 :=
+    (contDiff_realShear.fderiv_right (m := 1) (by simp)).differentiable (by simp) 0
+  have hh : DifferentiableAt ℝ (fun _ : ℝ × ℝ ↦ skewForm) (realShear 0) :=
+    differentiableAt_const _
+  have hpull : ∀ᶠ y in 𝓝 (0 : ℝ × ℝ), ∀ a b,
+      skewPullback y a b = skewForm (fderiv ℝ realShear y a) (fderiv ℝ realShear y b) :=
+    .of_forall fun y a b ↦ by simp [skewPullback]
+  have hg0 : skewPullback 0 = skewForm :=
+    ext fun a ↦ ext fun b ↦ by simp [skewPullback, fderiv_realShear_zero]
+  have hg : (skewPullback 0).IsInvertible := by
+    rw [hg0]
+    refine isInvertible_of_nondegenerate fun v hv ↦ ?_
+    have h1 := hv (1, 0)
+    have h2 := hv (0, 1)
+    simp only [skewForm_apply] at h1 h2
+    ext <;> simp <;> linarith
+  refine ⟨hF, hF', hh, hpull, hg, rfl, fun hs ↦ ?_, fun hlaw ↦ ?_⟩
+  · have h := hs (1, 0) (0, 1)
+    simp only [skewForm_apply] at h
+    norm_num at h
+  · have hl := hlaw (1, 0) (1, 0)
+    rw [christoffel_const, Pi.zero_apply, zero_apply, zero_apply, sub_zero, fderiv_realShear_zero,
+      fderiv_fderiv_realShear] at hl
+    have hk := apply_christoffel hg (1, 0) (1, 0) (1, 0)
+    rw [← hl, fderiv_apply_eq_of_eventually_apply_eq hF.self_of_nhds hF' hh hpull] at hk
+    simp only [fderiv_const_apply, fderiv_realShear_zero, fderiv_fderiv_realShear, hg0,
+      skewForm_apply, zero_apply] at hk
+    norm_num at hk
 
 end Falsifiers
 
