@@ -12,9 +12,30 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Bas
 /-!
 # Exterior products with a continuous pairing
 
-The underlying alternating map is Mathlib's tensor-valued `AlternatingMap.domCoprod`, followed
-by the linear map induced by the pairing. Continuity follows termwise from joint continuity
-of that pairing. The source and coefficient spaces need no norms, and no factorial is inverted.
+Given continuous alternating maps `f` of degree `ι` and `g` of degree `κ` with values in `F` and
+`G`, and a jointly continuous bilinear pairing `B : F → G → W`, their exterior product is a
+continuous alternating map of degree `ι ⊕ κ` with values in `W`. Its underlying alternating map is
+Mathlib's tensor-valued `AlternatingMap.domCoprod` followed by the linear map induced by `B`, and
+it is a sum over the shuffles of the two blocks.
+
+## Main definitions
+
+* `ContinuousAlternatingMap.domCoprod`: the exterior product with a jointly continuous pairing.
+
+## Main statements
+
+* `ContinuousAlternatingMap.domCoprod_apply`: the exterior product as a sum over permutations
+  modulo permutations inside each block.
+* `ContinuousAlternatingMap.domCoprod_compContinuousLinearMap`: pullback commutes with the
+  exterior product.
+* `ContinuousAlternatingMap.domCoprod_apply_of_isEmpty_left`,
+  `ContinuousAlternatingMap.domCoprod_apply_of_isEmpty_right`: with an empty block the exterior
+  product is the pairing.
+
+## Implementation notes
+
+Continuity follows termwise from the joint continuity of the pairing. The source and coefficient
+spaces need no norms, and no factorial is inverted.
 -/
 
 @[expose] public section

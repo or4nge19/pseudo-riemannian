@@ -8,20 +8,19 @@ module
 public import Mathlib.Topology.VectorBundle.Basic
 
 /-!
-# Vanishing of continuous vector-bundle sections
+# Zero sets of continuous sections of a vector bundle
 
-`VectorBundle.eq_zero_of_frequently` gives the pointwise limit principle.
-`VectorBundle.isClosed_setOf_eq_zero`: a section `s` of a topological vector bundle that is
-continuous as a map into the total space vanishes on a closed subset of the base. On the base set
-of a linear trivialization `s b = 0` exactly when its fibre coordinate `(e ⟨b, s b⟩).2` is `0`
-(`Trivialization.continuousLinearEquivAt`), and that coordinate is continuous there. No separation
-axiom on the base and no hypothesis on the model fibre beyond the bundle's.
+A section `s` of a topological vector bundle that is continuous at `b`, as a map into the total
+space, vanishes at `b` as soon as it vanishes frequently near `b`; so a continuous section vanishes
+on a closed subset of the base. On the base set of a linear trivialization `s` vanishes exactly
+where its fibre coordinate does, and that coordinate is continuous. No separation axiom on the base
+is needed.
 
-Pin grep `IsClosed {` with `= 0}` under `Topology/`, `Geometry/`, and `zeroSection` with
-`isClosed`: no hit (2026-09-28).
+## Main statements
 
-Upstream target: `Mathlib/Topology/VectorBundle/Basic.lean`, after
-`Trivialization.continuousLinearEquivAt`.
+* `VectorBundle.eq_zero_of_frequently`: a section continuous at `b` that vanishes frequently near
+  `b` vanishes at `b`.
+* `VectorBundle.isClosed_setOf_eq_zero`: the zero set of a continuous section is closed.
 -/
 
 @[expose] public section
@@ -56,7 +55,7 @@ theorem eq_zero_of_frequently [VectorBundle R F E] {s : ∀ b, E b} {b : B}
       hp.2 (((trivializationAt F E b).continuousLinearEquivAt R p hp.1).map_eq_zero_iff.mpr hz)
 
 variable (R) in
-/-- **The zero set of a continuous section of a vector bundle is closed**: near a point where the
+/-- The zero set of a continuous section of a vector bundle is closed: near a point where the
 section is not `0`, its fibre coordinate in the trivialization there is continuous and not `0`,
 and on the base set that coordinate vanishes exactly where the section does. -/
 theorem isClosed_setOf_eq_zero [VectorBundle R F E] {s : ∀ b, E b}

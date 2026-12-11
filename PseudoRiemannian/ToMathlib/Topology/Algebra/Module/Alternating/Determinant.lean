@@ -13,30 +13,41 @@ public import Mathlib.Topology.Instances.Matrix
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 
 /-!
-# Top-degree continuous alternating maps, determinants, and densities
+# Determinants and top-degree continuous alternating maps
 
-* `Module.Basis.continuous_det`, `Module.Basis.detCLM`: over any complete nontrivially normed
-  field, a basis determinant of a finite-dimensional space is continuous, and is a continuous
-  alternating map (`Module.Basis.detCLM_apply`).
+A basis determinant of a finite-dimensional space over a complete nontrivially normed field is a
+continuous alternating map. On a finite-dimensional real normed space of dimension `n`, a
+top-degree continuous alternating map scales by `det L` under a linear map `L`; hence a frame sign
+scales by the sign of `det L`, and an _oriented top form_ `b ↦ o.frameSign b • φ b` by `|det L|`.
+Conversely, every function of frames that scales by `|det L|` is an oriented top form.
 
-On a finite-dimensional real normed space of dimension `n`:
+## Main definitions
 
+* `Module.Basis.detCLM`: a basis determinant as a continuous alternating map.
+
+## Main statements
+
+* `Module.Basis.continuous_det`: a basis determinant is continuous.
 * `ContinuousAlternatingMap.apply_comp_eq_det_smul`: a top-degree continuous alternating map with
-  values in any real normed space scales by `det L` under `L` (Hahn–Banach reduces it to the
-  scalar case, `AlternatingMap.apply_comp_eq_det_mul`).
-* `Orientation.frameSign_comp`: a frame sign transforms by the sign of the determinant;
-  `Orientation.frameSign_ite_comp`: transporting `o` by the sign of `det L` and the frame by an
-  invertible `L` keeps it; `Orientation.ite_frameSign_eq_frameSign_comp`: `o` transported by the
-  sign of `det L` signs a frame as `o` signs its image under `L`.
-* `Orientation.frameSign_comp_smul`, `Orientation.exists_eq_frameSign_smul`: an oriented top form
-  `b ↦ o.frameSign b • φ b` scales by `|det|`, and every `W`-valued function of frames that does
-  is one (Bourbaki, *Variétés* 10.3–10.4, pointwise). A density is a pair `(φ, o)` up to
-  `(-φ, -o)`; no density carrier is needed.
+  values in any real normed space scales by `det L` under `L`.
+* `Orientation.frameSign_comp`: a frame sign transforms by the sign of the determinant.
+* `Orientation.frameSign_ite_comp`, `Orientation.ite_frameSign_eq_frameSign_comp`: transporting `o`
+  by the sign of `det L` and the frame by an invertible `L` preserves the frame sign.
+* `Orientation.frameSign_comp_smul`, `Orientation.exists_eq_frameSign_smul`: the oriented top forms
+  are exactly the functions of frames that scale by `|det|`.
 * `Orientation.convex_setOf_frameSign_eq`: the continuous top forms whose sign is the frame sign
-  of `o` form a convex set (the gluing step of a volume form from a partition of unity).
+  of `o` form a convex set.
 
-Upstream target: `Mathlib/Topology/Algebra/Module/Alternating/Basic.lean` for the first two,
-`Mathlib/LinearAlgebra/Orientation.lean` (topological section) for the rest.
+## Implementation notes
+
+A density at a point is a pair `(φ, o)` up to `(-φ, -o)`, as Bourbaki's twisted forms are; by
+`Orientation.exists_eq_frameSign_smul` no separate density carrier is needed. The vector-valued
+scaling law reduces to the scalar `AlternatingMap.apply_comp_eq_det_mul` by Hahn–Banach
+separation.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.3 and 10.4.
 -/
 
 @[expose] public section
@@ -79,7 +90,7 @@ theorem ContinuousAlternatingMap.apply_comp_eq_det_smul [Fact (finrank ℝ E = n
     simpa using AlternatingMap.apply_comp_eq_det_mul
       (g.compContinuousAlternatingMap φ).toAlternatingMap (L : E →ₗ[ℝ] E) b
 
-/-- **An oriented top form is a density**: `b ↦ o.frameSign b • φ b` scales by `|det L|`. -/
+/-- An oriented top form is a density: `b ↦ o.frameSign b • φ b` scales by `|det L|`. -/
 theorem Orientation.frameSign_comp_smul [Fact (finrank ℝ E = n)] (o : Orientation ℝ E (Fin n))
     (φ : E [⋀^Fin n]→L[ℝ] W) (b : Fin n → E) (L : E →L[ℝ] E) :
     o.frameSign (⇑L ∘ b) • φ (⇑L ∘ b) = |L.det| • (o.frameSign b • φ b) := by
@@ -89,10 +100,10 @@ theorem Orientation.frameSign_comp_smul [Fact (finrank ℝ E = n)] (o : Orientat
     smul_smul, sign_mul, SignType.coe_mul, ← sign_mul_self L.det]
   ring_nf
 
-/-- **Every density is an oriented top form** (Bourbaki, *Variétés* 10.3–10.4, pointwise): a
+/-- Every density is an oriented top form (Bourbaki, *Variétés* 10.3–10.4, pointwise): a
 `W`-valued function of frames scaling by `|det|` is `o.frameSign • φ` for a continuous alternating
-`φ`, for any orientation `o`. With `frameSign_comp_smul`, densities are exactly the pairs
-`(φ, o)` up to `(-φ, -o)`: no density carrier is needed. -/
+`φ`, for any orientation `o`. With `Orientation.frameSign_comp_smul`, densities are exactly the
+pairs `(φ, o)` up to `(-φ, -o)`. -/
 theorem Orientation.exists_eq_frameSign_smul [Fact (finrank ℝ E = n)]
     (o : Orientation ℝ E (Fin n)) (ρ : (Fin n → E) → W)
     (hρ : ∀ (L : E →L[ℝ] E) b, ρ (⇑L ∘ b) = |L.det| • ρ b) :
@@ -128,7 +139,7 @@ theorem Orientation.frameSign_comp [Fact (finrank ℝ E = n)] (o : Orientation �
   simp only [ContinuousLinearMap.coe_coe] at h
   rw [Orientation.frameSign, Orientation.frameSign, h, sign_mul, SignType.coe_mul]
 
-/-- **Transport keeps the frame sign**: carrying `o` by the sign of `det L` and the frame by `L`,
+/-- Transport keeps the frame sign: carrying `o` by the sign of `det L` and the frame by `L`,
 for `L` invertible, leaves the frame sign unchanged; the transport of an orientation along a
 chart transition. -/
 theorem Orientation.frameSign_ite_comp [Fact (finrank ℝ E = n)] (o : Orientation ℝ E (Fin n))
@@ -141,7 +152,7 @@ theorem Orientation.frameSign_ite_comp [Fact (finrank ℝ E = n)] (o : Orientati
   · rw [ite_eq_left h, Orientation.frameSign_comp, sign_pos h]
     simp
 
-/-- **The orientation carried by an invertible map**: `o` transported by the sign of `det L`
+/-- The orientation carried by an invertible map: `o` transported by the sign of `det L`
 signs a frame as `o` signs its image under `L`. -/
 theorem Orientation.ite_frameSign_eq_frameSign_comp [Fact (finrank ℝ E = n)]
     (o : Orientation ℝ E (Fin n)) {L : E →L[ℝ] E} (hL : L.det ≠ 0) (b : Fin n → E) :
@@ -154,7 +165,7 @@ theorem Orientation.ite_frameSign_eq_frameSign_comp [Fact (finrank ℝ E = n)]
     simp
 
 omit [FiniteDimensional ℝ E] in
-/-- **The top forms orienting frames as `o` does form a convex set**: positive combinations of
+/-- The top forms orienting frames as `o` does form a convex set: positive combinations of
 continuous top forms whose sign is the frame sign of `o` on every frame keep that sign. This is
 the convexity a partition of unity needs to glue local volume forms of one orientation. -/
 theorem Orientation.convex_setOf_frameSign_eq (o : Orientation ℝ E (Fin n)) :

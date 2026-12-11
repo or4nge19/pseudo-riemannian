@@ -13,37 +13,36 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 /-!
 # Closed half-spaces of continuous linear forms
 
-For a continuous linear form `ℓ ≠ 0` on a real normed space, the closed half-space `{ℓ ≤ c}`,
-its hyperplane `{ℓ = c}`, and finite unions of finite intersections of such half-spaces (the
-germs of polyhedra, Bourbaki, *Variétés* 11.3.1):
+For a continuous linear form `ℓ ≠ 0` on a real normed space, this file studies the closed
+half-space `{ℓ ≤ c}`, its hyperplane `{ℓ = c}`, and the _polyhedral sets_, finite unions of finite
+intersections of closed half-spaces (Bourbaki, *Variétés* 11.3.1). A half-space is determined by
+its germ at a boundary point, a hyperplane of a `(k + 1)`-dimensional space is parametrized by any
+`k`-dimensional space, and near a point lying on at most one of its hyperplanes a polyhedral set
+lies in its interior, misses its interior, or is a half-space.
 
-* `ContinuousLinearMap.exists_apply_eq_one`, and `ContinuousLinearMap.exists_hyperplane_param`:
-  on a space of dimension `k + 1` the hyperplane `{ℓ = c}` is `p + L E₁` for an injective `L`
-  from any `k`-dimensional `E₁`, with a unit normal `n`, `ℓ n = 1`;
-  `ContinuousLinearMap.exists_hyperplane_data` adds a continuous left inverse of `L` and the
-  orientation of `E₁` induced by an orientation of `E` and the normal, and on `ker ℓ` that left
-  inverse is a right inverse (`ContinuousLinearMap.apply_leftInverse_eq`);
-* **a half-space is determined by its germ at a boundary point**
-  (`ContinuousLinearMap.setOf_le_eq_of_eventuallyEq`), and its interior is the open half-space
-  (`ContinuousLinearMap.interior_setOf_le`);
-* **hyperplanes**: equal hyperplanes have proportional forms
-  (`ContinuousLinearMap.eq_mul_of_setOf_eq_eq`), two distinct ones through a common point have
-  independent forms (`ContinuousLinearMap.linearIndependent_of_setOf_eq_ne`), and a form vanishing
-  on the kernel of `ℓ₀` is a multiple of it (`ContinuousLinearMap.apply_eq_mul_of_comp_eq_zero`);
-* **flat points**: where a set `P` agrees near `x` with `{ℓ ≤ c}`, `ℓ x = c`, the point lies in `P`,
-  not in its interior, and in the closure of its interior
-  (`mem_and_notMem_interior_of_eventuallyEq_setOf_le`), and every direction whose nearby rays
-  leave `P` has `ℓ > 0` (`ContinuousLinearMap.pos_of_eventually_notMem_of_eventuallyEq`);
-* **a polyhedron off its skeleton** (`exists_isOpen_polyhedron_trichotomy`): near a point lying on
-  at most one hyperplane of `⋃ i, ⋂ j, {ℓ i j ≤ c i j}`, the polyhedron fills an open set, misses
-  its interior, or is one of its constraint half-spaces (either orientation); membership near the
-  point depends only on the side of the one hyperplane, and the polyhedron is closed;
-* germs of sets: the points near which `P` agrees with `S` form an open set
-  (`isOpen_setOf_eventuallyEq_nhds`), and sets agreeing on an open set agree near its points
-  (`eventuallyEq_of_inter_eq`).
+## Main statements
 
-Upstream targets: `Mathlib/Analysis/Normed/Module/FiniteDimension.lean` (the parametrization),
-`Mathlib/Topology/Algebra/Module/...` (the rest).
+* `ContinuousLinearMap.exists_hyperplane_param`: on a space of dimension `k + 1` the hyperplane
+  `{ℓ = c}` is `p + L E₁` for an injective `L` from any `k`-dimensional `E₁`, with a unit normal
+  `n`, `ℓ n = 1`; `ContinuousLinearMap.exists_hyperplane_data` adds a continuous left inverse of
+  `L` and the orientation of `E₁` induced by an orientation of `E` and the normal.
+* `ContinuousLinearMap.apply_leftInverse_eq`: on `ker ℓ` that left inverse is a right inverse.
+* `ContinuousLinearMap.setOf_le_eq_of_eventuallyEq`: a half-space is determined by its germ at a
+  boundary point; `ContinuousLinearMap.interior_setOf_le`: its interior is the open half-space.
+* `ContinuousLinearMap.eq_mul_of_setOf_eq_eq`: equal hyperplanes have proportional forms;
+  `ContinuousLinearMap.linearIndependent_of_setOf_eq_ne`: two distinct hyperplanes through a common
+  point have independent forms; `ContinuousLinearMap.apply_eq_mul_of_comp_eq_zero`: a form
+  vanishing on the kernel of `ℓ₀` is a multiple of it.
+* `mem_and_notMem_interior_of_eventuallyEq_setOf_le`: where a set `P` agrees near `x` with
+  `{ℓ ≤ c}` and `ℓ x = c`, the point lies in `P`, not in its interior, and in the closure of its
+  interior; `ContinuousLinearMap.pos_of_eventually_notMem_of_eventuallyEq`: every direction whose
+  nearby rays leave `P` has `ℓ > 0`.
+* `exists_isOpen_polyhedron_trichotomy`: a point lying on at most one hyperplane of
+  `⋃ i, ⋂ j, {ℓ i j ≤ c i j}` has an open neighbourhood contained in the interior of the
+  polyhedral set, or disjoint from that interior, or on which the set agrees with one of its
+  constraint half-spaces (with either orientation).
+* `isOpen_setOf_eventuallyEq_nhds`, `eventuallyEq_of_inter_eq`: the points near which `P` agrees
+  with `S` form an open set, and sets agreeing on an open set agree near its points.
 -/
 
 @[expose] public section
@@ -79,7 +78,7 @@ theorem ContinuousLinearMap.exists_apply_eq_one {ℓ : E →L[ℝ] ℝ} (hℓ : 
   refine ⟨(ℓ v)⁻¹ • v, ?_⟩
   rw [map_smul, smul_eq_mul, inv_mul_cancel₀ (by simpa using hv)]
 
-/-- **A form vanishing on the kernel of `ℓ` is a multiple of `ℓ`**: `ℓ' = (ℓ' n) • ℓ` for any `n`
+/-- A form vanishing on the kernel of `ℓ` is a multiple of `ℓ`: `ℓ' = (ℓ' n) • ℓ` for any `n`
 with `ℓ n = 1`. -/
 theorem ContinuousLinearMap.apply_eq_mul_of_forall_eq_zero {ℓ ℓ' : E →L[ℝ] ℝ} {n : E}
     (hn : ℓ n = 1) (h : ∀ v, ℓ v = 0 → ℓ' v = 0) (y : E) : ℓ' y = ℓ' n * ℓ y := by
@@ -92,7 +91,7 @@ theorem Filter.EventuallyEqSet.eventually_add_smul_mem_iff {A B : Set E} {x : E}
     (h : A =ᶠ[𝓝 x] B) (v : E) : ∀ᶠ t in 𝓝 (0 : ℝ), (x + t • v ∈ A ↔ x + t • v ∈ B) :=
   ((by fun_prop : Continuous fun t : ℝ ↦ x + t • v).tendsto' 0 x (by simp)).eventually h.mem_iff
 
-/-- **A half-space is determined by its germ at a boundary point**: if `{ℓ ≤ c}` and
+/-- A half-space is determined by its germ at a boundary point: if `{ℓ ≤ c}` and
 `{ℓ' ≤ c'}` agree near a point of `{ℓ = c}`, `ℓ ≠ 0`, they are equal. -/
 theorem ContinuousLinearMap.setOf_le_eq_of_eventuallyEq {ℓ ℓ' : E →L[ℝ] ℝ} {c c' : ℝ} {x : E}
     (hℓ : ℓ ≠ 0) (hx : ℓ x = c) (h : {y | ℓ y ≤ c} =ᶠ[𝓝 x] {y | ℓ' y ≤ c'}) :
@@ -143,7 +142,7 @@ theorem ContinuousLinearMap.interior_setOf_le {ℓ : E →L[ℝ] ℝ} (hℓ : �
   exact lt_of_lt_of_le (by linarith [(ht0 : 0 < t)])
     (by simpa [hn] using (ht : ℓ (x + t • n) ≤ c) : ℓ x + t ≤ c)
 
-/-- **Equal hyperplanes have proportional forms**: if `{ℓ' = c'} = {ℓ = c}` and `y` lies on it,
+/-- Equal hyperplanes have proportional forms: if `{ℓ' = c'} = {ℓ = c}` and `y` lies on it,
 then `ℓ' = (ℓ' n) • ℓ` and `c' = ℓ' n * c` for any `n` with `ℓ n = 1`. -/
 theorem ContinuousLinearMap.eq_mul_of_setOf_eq_eq {ℓ ℓ' : E →L[ℝ] ℝ} {c c' : ℝ} {y n : E}
     (hy : ℓ y = c) (hn : ℓ n = 1) (h : {z | ℓ' z = c'} = {z | ℓ z = c}) :
@@ -173,7 +172,7 @@ theorem ContinuousLinearMap.linearIndependent_of_setOf_eq_ne {ℓ ℓ' : E →L[
       fun hy ↦ mul_left_cancel₀ hs (by
         linear_combination (hst' y) - (hst' x₀) - t * hy + s * h₀ + t * h₀')⟩
 
-/-- **A flat point** (`P` agrees near `x` with `{ℓ ≤ c}`, `ℓ x = c`) lies in `P`, not in its
+/-- A flat point (`P` agrees near `x` with `{ℓ ≤ c}`, `ℓ x = c`) lies in `P`, not in its
 interior, and in the closure of its interior. -/
 theorem mem_and_notMem_interior_of_eventuallyEq_setOf_le {P : Set E} {ℓ : E →L[ℝ] ℝ} {c : ℝ}
     {x : E} (hℓ : ℓ ≠ 0) (hx : ℓ x = c) (h : P =ᶠ[𝓝 x] {y | ℓ y ≤ c}) :
@@ -199,7 +198,7 @@ theorem mem_and_notMem_interior_of_eventuallyEq_setOf_le {P : Set E} {ℓ : E �
     rw [mem_ofPred_eq, hℓt]
     linarith [(ht0 : t < 0)]
 
-/-- **Outward at a flat point**: if `P` agrees near `x` with `{ℓ ≤ c}`, `ℓ x = c`, every `u` whose
+/-- Outward at a flat point: if `P` agrees near `x` with `{ℓ ≤ c}`, `ℓ x = c`, every `u` whose
 nearby rays from `x` leave `P` has `ℓ u > 0`. -/
 theorem ContinuousLinearMap.pos_of_eventually_notMem_of_eventuallyEq {P : Set E}
     {ℓ : E →L[ℝ] ℝ} {c : ℝ} {x u : E}
@@ -225,7 +224,7 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 theorem mul_sub_nonpos_iff_of_pos {μ a b : ℝ} (hμ : 0 < μ) : μ * (a - b) ≤ 0 ↔ ¬ b < a :=
   ⟨fun h hlt ↦ by nlinarith, fun h ↦ by nlinarith [not_lt.1 h]⟩
 
-/-- **A polyhedron off its skeleton** (Bourbaki, *Variétés* 11.3.1): near a point `y` lying on
+/-- A polyhedron off its skeleton (Bourbaki, *Variétés* 11.3.1): near a point `y` lying on
 at most one of the hyperplanes of `⋃ i, ⋂ j, {ℓ i j ≤ c i j}`, the polyhedron fills an open
 neighbourhood, misses its interior, or is the closed half-space of one of its constraints, with
 either orientation. -/
@@ -377,7 +376,7 @@ section Hyperplane
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] {k : ℕ}
 
-/-- **A parametrized hyperplane**: a nonzero form on a `(k + 1)`-dimensional space has a unit
+/-- A parametrized hyperplane: a nonzero form on a `(k + 1)`-dimensional space has a unit
 normal `n`, and its level set `{ℓ = c}` is `p + L E₁` for an injective `L` from any
 `k`-dimensional space. -/
 theorem ContinuousLinearMap.exists_hyperplane_param [FiniteDimensional ℝ E₁]
@@ -407,7 +406,7 @@ theorem ContinuousLinearMap.apply_eq_mul_of_comp_eq_zero (hk : finrank ℝ E = k
   linarith
 
 /-- On the kernel of `ℓ`, a left inverse of `L : E₁ → ker ℓ` is a right inverse. -/
-theorem ContinuousLinearMap.apply_leftInverse_eq [FiniteDimensional ℝ E₁]
+theorem ContinuousLinearMap.apply_leftInverse_eq
     (hk : finrank ℝ E = finrank ℝ E₁ + 1) {ℓ : E →L[ℝ] ℝ} (hℓ : ℓ ≠ 0) {L : E₁ →L[ℝ] E}
     (hL : Injective L) (hℓL : ∀ w, ℓ (L w) = 0) {Linv : E →L[ℝ] E₁}
     (hLinv : ∀ w, Linv (L w) = w) {v : E} (hv : ℓ v = 0) : L (Linv v) = v := by
@@ -415,7 +414,7 @@ theorem ContinuousLinearMap.apply_leftInverse_eq [FiniteDimensional ℝ E₁]
     (fun h0 ↦ hℓ (ContinuousLinearMap.coe_injective h0)) (L := (L : E₁ →ₗ[ℝ] E)) hL hℓL hv
   rw [ContinuousLinearMap.coe_coe, hLinv]
 
-/-- **Data of a parametrized hyperplane** `{ℓ = c}`: a unit normal `n`, an injective `L` from
+/-- Data of a parametrized hyperplane `{ℓ = c}`: a unit normal `n`, an injective `L` from
 `E₁` onto `ker ℓ` with a continuous left inverse, a base point `p`, and the orientation `ξ` of
 `E₁` induced by `ζ₀` and the normal. -/
 theorem ContinuousLinearMap.exists_hyperplane_data [FiniteDimensional ℝ E₁]

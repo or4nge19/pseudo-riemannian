@@ -13,10 +13,10 @@ public import Mathlib.Topology.Bases
 /-!
 # Countability, metrizability and local compactness of matrix spaces
 
-`Matrix m n R` carries the product topology of `m → n → R` (`Matrix.topologicalSpace`), but
-`Matrix` is a `def`, so instances of the function space are not found for it. This file transfers
-the three that make closed matrix groups such as `Matrix.indefiniteOrthogonalGroup` locally
-compact, second countable and metrizable, which is what Haar measure theory on them consumes.
+`Matrix m n R` carries the product topology of `m → n → R`, but `Matrix` is a `def`, so the
+instances of the function space are not found for it. This file transfers local compactness,
+second countability and pseudo-metrizability, which make closed matrix groups such as
+`Matrix.indefiniteOrthogonalGroup` amenable to Haar measure theory.
 -/
 
 @[expose] public section

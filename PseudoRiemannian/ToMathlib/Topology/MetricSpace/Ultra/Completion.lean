@@ -14,10 +14,13 @@ public import Mathlib.Topology.MetricSpace.Ultra.Basic
 The strong triangle inequality is a closed condition and the distance of
 `UniformSpace.Completion X` extends that of `X`, so it passes to the completion; it passes back
 because `X → Completion X` preserves distances. `X` is a pseudometric space, so this covers the
-completion of a seminormed group, whose norm is `dist · 0`. Mathlib has the uniform statement,
-`IsUltraUniformity.completion_iff`, and not the metric one.
+completion of a seminormed group, whose norm is `dist · 0`. This is the metric counterpart of
+the uniform statement `IsUltraUniformity.completion_iff`.
 
-Upstream target: a new `Mathlib/Topology/MetricSpace/Ultra/Completion.lean`.
+## Main statements
+
+* `IsUltrametricDist.completion`: the completion of an ultrametric space is ultrametric.
+* `IsUltrametricDist.completion_iff`: a pseudometric space is ultrametric iff its completion is.
 -/
 
 @[expose] public section

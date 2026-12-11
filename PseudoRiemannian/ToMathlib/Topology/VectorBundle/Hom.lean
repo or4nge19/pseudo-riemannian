@@ -18,7 +18,9 @@ form an open set (`ContinuousLinearMap.IsInvertible.eventually_nhds`). The fibre
 
 ## Main statements
 
-* `ContinuousAt.eventually_isInvertible_clm_bundle`.
+* `ContinuousAt.eventually_isInvertible_clm_bundle`: a family of fibrewise linear maps that is
+  continuous into the hom bundle and invertible at `x₀` is invertible near `x₀`, when the source
+  model fibre is complete.
 -/
 
 public section
@@ -34,8 +36,8 @@ variable {𝕜 B F₁ F₂ M : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F₁ E₁] [VectorBundle 𝕜 F₁ E₁] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
   [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
 
-/-- **Invertibility of a continuous family of fibrewise linear maps propagates from a point to a
-neighbourhood.** -/
+/-- Invertibility of a continuous family of fibrewise linear maps propagates from a point to a
+neighbourhood. -/
 theorem ContinuousAt.eventually_isInvertible_clm_bundle [CompleteSpace F₁] {b : M → B}
     {φ : ∀ x, E₁ (b x) →L[𝕜] E₂ (b x)} {x₀ : M}
     (hφ : ContinuousAt (fun x ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun y ↦ E₁ y →L[𝕜] E₂ y)

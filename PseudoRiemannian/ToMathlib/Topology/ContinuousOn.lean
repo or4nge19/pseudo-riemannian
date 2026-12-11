@@ -12,21 +12,20 @@ public import Mathlib.Topology.Separation.Hausdorff
 /-!
 # Germs within a set carried by a map
 
-Two readings of "`φ` carries the germ of `A` at `x` onto the germ of `P` at `φ x`",
-`map φ (𝓝[A] x) = 𝓝[P] (φ x)`, against the preimage reading `A =ᶠ[𝓝 x] φ ⁻¹' P`:
+This file compares two readings of "`φ` carries the germ of `A` at `x` onto the germ of `P` at
+`φ x`": the germ reading `map φ (𝓝[A] x) = 𝓝[P] (φ x)` and the preimage reading
+`A =ᶠ[𝓝 x] φ ⁻¹' P`. Mathlib has the special cases of embeddings and open embeddings
+(`Topology.IsInducing.map_nhdsWithin_eq`, `Topology.IsOpenEmbedding.map_nhdsWithin_preimage_eq`).
+
+## Main statements
 
 * `Set.InjOn.eventuallyEq_preimage_of_map_nhdsWithin_eq`: for `φ` injective on a neighbourhood of
-  `x` and continuous at `x`, the germ reading gives the preimage reading;
+  `x` and continuous at `x`, the germ reading gives the preimage reading.
 * `Filter.map_nhdsWithin_eq_of_map_nhds_eq`: for `φ` carrying `𝓝 x` onto `𝓝 (φ x)`, the preimage
-  reading gives the germ reading;
+  reading gives the germ reading.
 * `Set.InjOn.eventually_map_nhdsWithin_eq`: for `φ` injective and continuous on a neighbourhood of
   `x` in a locally compact space, into a Hausdorff space, the germ reading at `x` holds at every
-  point near `x` (on a compact neighbourhood `φ` is a closed embedding).
-
-The pin has the special cases of embeddings and open embeddings
-(`Topology.IsInducing.map_nhdsWithin_eq`, `Topology.IsOpenEmbedding.map_nhdsWithin_preimage_eq`,
-`Topology/ContinuousOn.lean`). Upstream target: `Mathlib/Topology/ContinuousOn.lean`, after
-`Topology.IsOpenEmbedding.map_nhdsWithin_preimage_eq`.
+  point near `x`, since `φ` is a closed embedding on a compact neighbourhood.
 -/
 
 @[expose] public section
@@ -37,7 +36,7 @@ open scoped Topology
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {φ : X → Y} {U A : Set X}
   {P : Set Y} {x : X}
 
-/-- **A germ carried onto a germ is a preimage germ**: a map injective on a neighbourhood `U` of
+/-- A germ carried onto a germ is a preimage germ: a map injective on a neighbourhood `U` of
 `x` and continuous at `x`, carrying the germ of `A` at `x` onto the germ of `P` at `φ x`, reads `A`
 near `x` as `φ ⁻¹' P`. -/
 theorem Set.InjOn.eventuallyEq_preimage_of_map_nhdsWithin_eq (hi : InjOn φ U) (hU : U ∈ 𝓝 x)
@@ -47,7 +46,7 @@ theorem Set.InjOn.eventuallyEq_preimage_of_map_nhdsWithin_eq (hi : InjOn φ U) (
       (h.ge (image_mem_map (inter_mem_nhdsWithin A hU))))] with p hpU hpA hpP
   exact propext ⟨hpA, fun hp ↦ let ⟨_, ⟨hqA, hqU⟩, hqp⟩ := hpP hp; hi hqU hpU hqp ▸ hqA⟩
 
-/-- **A map onto neighbourhoods carries preimage germs onto germs**: if `φ` maps `𝓝 x` onto
+/-- A map onto neighbourhoods carries preimage germs onto germs: if `φ` maps `𝓝 x` onto
 `𝓝 (φ x)`, a set that is `φ ⁻¹' P` near `x` has its germ at `x` carried onto the germ of `P` at
 `φ x`. -/
 theorem Filter.map_nhdsWithin_eq_of_map_nhds_eq (hφ : map φ (𝓝 x) = 𝓝 (φ x))
@@ -55,7 +54,7 @@ theorem Filter.map_nhdsWithin_eq_of_map_nhds_eq (hφ : map φ (𝓝 x) = 𝓝 (�
   rw [nhdsWithin_eq_iff_eventuallyEqSet.2 h]
   simp only [nhdsWithin, map_inf_principal_preimage, hφ]
 
-/-- **A germ carried onto a germ by a map injective near the point is carried at nearby points**:
+/-- A germ carried onto a germ by a map injective near the point is carried at nearby points:
 on a compact neighbourhood the map is a closed embedding, so the germ equality at `x` propagates
 to every point near `x`. -/
 theorem Set.InjOn.eventually_map_nhdsWithin_eq [LocallyCompactSpace X] [T2Space Y]

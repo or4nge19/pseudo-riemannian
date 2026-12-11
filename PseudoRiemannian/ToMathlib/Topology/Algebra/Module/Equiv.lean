@@ -13,17 +13,15 @@ public import Mathlib.Topology.Algebra.Module.Equiv
 
 A continuous linear map `D : E × F →L[R] E × F'` whose base block is the identity,
 `(D p).1 = p.1`, and whose vertical block `v ↦ (D (0, v)).2` is a continuous linear equivalence
-`e` is invertible: it is `ContinuousLinearEquiv.skewProd (ContinuousLinearEquiv.refl R E) e C`
-with `C = snd ∘ D ∘ inl` the cross block, and `skewProd` already carries the inverse. Only
-`IsTopologicalAddGroup F'` enters, through `skewProd`: no norm, no completeness, no hypothesis on
-`E` or `F` beyond the module structure. This is the derivative-level content of the inverse
-function theorem for a bundle map over the identity of the base; the criterion is
-AutoFormalizer's `Topology/Algebra/Module/Equiv/Triangular.lean:68`, whose `prodTriangular` is
-`skewProd`.
+`e` is invertible (`ContinuousLinearMap.isInvertible_of_fst_eq_fst`). It is
+`ContinuousLinearEquiv.skewProd (ContinuousLinearEquiv.refl R E) e C` with `C = snd ∘ D ∘ inl` the
+cross block, and `skewProd` already carries the inverse. This is the derivative-level content of
+the inverse function theorem for a bundle map over the identity of the base.
 
-## Main results
+## Implementation notes
 
-* `ContinuousLinearMap.isInvertible_of_fst_eq_fst` — the triangular invertibility criterion.
+Only `IsTopologicalAddGroup F'` enters, through `skewProd`: no norm, no completeness, and no
+hypothesis on `E` or `F` beyond a module structure and a topology.
 -/
 
 @[expose] public section
@@ -35,7 +33,7 @@ variable {R : Type*} [Semiring R] {E F F' : Type*}
   [AddCommGroup F] [Module R F] [TopologicalSpace F]
   [AddCommGroup F'] [Module R F'] [TopologicalSpace F'] [IsTopologicalAddGroup F']
 
-/-- **The triangular invertibility criterion**: a continuous linear map on a product whose first
+/-- The triangular invertibility criterion: a continuous linear map on a product whose first
 component is the first projection and whose vertical block is a continuous linear equivalence is
 invertible; the inverse is `ContinuousLinearEquiv.skewProd` of the identity, the vertical block
 and the cross block. -/

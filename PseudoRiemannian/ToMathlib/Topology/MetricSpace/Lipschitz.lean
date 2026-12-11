@@ -11,10 +11,11 @@ public import Mathlib.Topology.MetricSpace.Thickening
 /-!
 # Distance estimates near a compact level set
 
-Local Lipschitz estimates within a set become a uniform bound by distance to a compact subset
-on which the function is constant. The domain need not be proper or locally compact. The global
-form, a Lipschitz map on a closed thickening, is `LipschitzWith.dist_le_mul_of_mem_cthickening`
-(`Topology/MetricSpace/Thickening.lean`).
+If `f` is locally Lipschitz within `s` at every point of a compact set `F ⊆ s` on which it equals
+`b`, then `dist (f x) b ≤ C * infDist x F` for every `x ∈ s` in some thickening of `F`
+(`IsCompact.exists_dist_le_mul_infDist`). The space need not be proper or locally compact. The
+global form, for a Lipschitz map on a closed thickening, is
+`LipschitzWith.dist_le_mul_of_mem_cthickening`.
 -/
 
 @[expose] public section

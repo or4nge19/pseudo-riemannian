@@ -13,24 +13,32 @@ public import Mathlib.Topology.Separation.Hausdorff
 # Second countability through a continuous injection (Poincaré–Volterra)
 
 A weakly locally compact, locally connected space satisfying the countable chain condition is
-second countable if it injects continuously into a second countable Hausdorff space: Bourbaki's
-Poincaré–Volterra theorem in an injective form of *TG* I §11.7 Th. 1 (the general form of Cor. 3),
-the countable chain condition in place of connectedness.
+second countable if it injects continuously into a second countable Hausdorff space. The
+countable chain condition holds when the images of nonempty open sets have nonempty interior.
 
-Components of inverse images of basic sets give a countable open cover subordinate to compact
+## Main statements
+
+* `TopologicalSpace.secondCountableTopology_of_continuous_injective`: the injective
+  Poincaré–Volterra theorem.
+* `TopologicalSpace.secondCountableTopology_of_continuous_injective_of_interior_image`: the same,
+  with the countable chain condition derived from images with nonempty interior.
+
+## Implementation notes
+
+Components of preimages of basic sets give a countable open cover subordinate to compact
 neighbourhoods. Each compact neighbourhood embeds in the target, so its second countability is a
-conclusion, not a hypothesis. `…_of_interior_image` derives the chain condition when images of
-nonempty open sets have nonempty interior. Stokes uses it for boundary parameters over `interior K`.
+conclusion, not a hypothesis. Mathlib's `Topology.IsInducing.secondCountableTopology` and
+`Topology.IsEmbedding.secondCountableTopology` transfer second countability along inducing maps
+only.
 
-Pin census: `grep -rn "Poincar\|countable chain" Mathlib/Topology` finds only the chains of
-`Order/ScottTopology.lean:46`; octo (2026-10-18, Mathlib scope, k = 10, "a continuous injective map
-from a locally connected space with the countable chain condition into a second countable Hausdorff
-space makes the domain second countable"): `Topology.IsInducing.secondCountableTopology`
-(`Topology/Bases:1148`), `Topology.IsEmbedding.secondCountableTopology` (`:1153`),
-`secondCountableTopology_induced` (`:864`), all for inducing maps.
+Bourbaki's Theorem 1 asks a connected regular domain and a map with discrete fibres; here the
+domain need not be regular, the countable chain condition replaces connectedness, and the map is
+injective into a Hausdorff space.
 
-Upstream target: `Mathlib/Topology/Connected/LocallyConnected.lean` (with a `Topology.Bases`
-import).
+## References
+
+* N. Bourbaki, *General Topology*, Chapter I, §11.7, Theorem 1 and Corollary 3 (the
+  Poincaré–Volterra theorem).
 -/
 
 @[expose] public section
@@ -41,7 +49,7 @@ namespace TopologicalSpace
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- **A component of the preimage of a basic set inside a compact neighbourhood**: for `f`
+/-- A component of the preimage of a basic set inside a compact neighbourhood: for `f`
 continuous and injective into a Hausdorff space and `C` a compact neighbourhood of `x`, some basic
 set around `f x` has preimage whose component at `x` lies in `interior C` (it avoids the closed
 image of `frontier C`). -/

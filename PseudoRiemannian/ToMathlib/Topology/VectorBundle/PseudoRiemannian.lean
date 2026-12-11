@@ -13,31 +13,32 @@ public import Mathlib.Topology.VectorBundle.Hom
 /-!
 # The index of a pseudo-Riemannian vector bundle
 
-For a vector bundle whose fibres carry a `PseudoInnerProductSpace`, the fibrewise index — the
-`sigNeg` of the associated quadratic form — is locally constant as soon as the form depends
-continuously on the base point. This is Sylvester's law of inertia fibrewise: the form is
-everywhere nondegenerate, so its signature has no room to jump.
+Let `E` be a real topological vector bundle with finite-dimensional model fibre whose fibres carry
+a `PseudoInnerProductSpace` structure. If the fibrewise form is a continuous section of the bundle
+of bilinear forms, its index (the `sigNeg` of the associated quadratic form) is locally constant
+on the base: in a local trivialization the form is a continuous family of nondegenerate forms on
+the model fibre, whose signature cannot jump.
 
-No manifold structure and no smoothness are used, only continuity, which is why this lives at the
-topological level, next to `Mathlib/Topology/VectorBundle/Riemannian.lean`. The smooth corollary
-`Bundle.isLocallyConstant_index` is in
-`Mathlib/Geometry/Manifold/VectorBundle/PseudoRiemannian.lean`.
+## Main statements
 
-## Main results
+* `Bundle.isLocallyConstant_index_of_continuous`: the index of a continuous fibrewise
+  nondegenerate form is locally constant.
 
-* `Bundle.isLocallyConstant_index_of_continuous`
+## Implementation notes
+
+O'Neill requires a metric tensor to have constant index (Definition 3.1; Exercise 3.10(b) drops
+this on a connected manifold); here local constancy is a theorem, for a merely continuous form
+over any topological base. The fibrewise `PseudoInnerProductSpace` supplies only the index and
+nondegeneracy, and `g` represents its form.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press,
+  1983: Definition 3.1 and Exercise 3.10.
 
 ## Tags
 
 vector bundle, pseudo-Riemannian, signature, index, Sylvester
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Topology/VectorBundle/PseudoRiemannian.lean`, under the fork's names (mode K
-in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to Mathlib
-`d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged copies.
-Declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -47,11 +48,7 @@ open scoped Topology
 
 namespace Bundle
 
-/-! ## The index of a pseudo-Riemannian bundle
-
-Local constancy of the index needs no manifold structure and no smoothness: continuity of the
-fibrewise form is enough. It is therefore proved here for an arbitrary topological vector bundle,
-and specialized to the smooth setting afterwards. -/
+/-! ## The index of a pseudo-Riemannian bundle -/
 
 section Index
 
@@ -112,7 +109,7 @@ private lemma hom_trivialization_apply {x₀ x : B}
 
 variable [FiniteDimensional ℝ F]
 
-/-- **The index is locally constant**, for a merely continuous fibrewise form.
+/-- The index is locally constant, for a merely continuous fibrewise form.
 
 Sylvester's law of inertia fibrewise, transported to the model fibre by a local trivialization:
 the form varies continuously and is everywhere nondegenerate, so its signature cannot jump. -/

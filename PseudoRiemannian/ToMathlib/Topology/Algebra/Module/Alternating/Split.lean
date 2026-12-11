@@ -27,49 +27,45 @@ slots of `S` and `h` off `S`.  Grouping those terms by `#S` gives the decomposit
 into homogeneous components, and each component is again *alternating* — a transposition of two
 equal arguments is an involution of `Finset.powersetCard s` that reverses the sign of each term.
 When `h` and `v` are complete orthogonal idempotents of `M →L[R] M`, the components are complete
-orthogonal idempotents of `Module.End R (M [⋀^ι]→L[R] N)`.
-
-This is the algebra behind the contact bigrading of forms on a jet bundle: the vertical/horizontal
-splitting of the tangent bundle induces the splitting of forms by vertical degree, and `d_H`, `d_V`
-are the components of the exterior derivative for it.
+orthogonal idempotents of `Module.End R (M [⋀^ι]→L[R] N)`. On a jet bundle, the splitting of
+tangent vectors into horizontal and vertical parts induces in this way the bigrading of
+differential forms by vertical degree.
 
 ## Main definitions
 
 * `ContinuousMultilinearMap.mixedComp`: `v` in the slots of `S`, `h` off `S`.
 * `ContinuousAlternatingMap.splitProj`: the `s`-th homogeneous component, as a linear map.
 
-## Main results
+## Main statements
 
-* `ContinuousMultilinearMap.sum_mixedComp` — summing over all subsets recovers `θ ∘ (h + v)`.
-* `ContinuousAlternatingMap.sum_mixedComp_powersetCard_eq_zero` — a sum over subsets of a **fixed**
-  cardinality kills a repeated argument; this is what makes `splitProj` land in alternating maps.
-* `ContinuousAlternatingMap.sum_splitProj` — the components sum to `θ ∘ (h + v)`.
-* `ContinuousAlternatingMap.splitProj_eq_zero_of_card_lt` — no component above the top vertical
-  degree `card ι`.
+* `ContinuousMultilinearMap.sum_mixedComp`: summing over all subsets recovers `θ ∘ (h + v)`.
+* `ContinuousAlternatingMap.sum_mixedComp_powersetCard_eq_zero`: a sum over the subsets of a fixed
+  cardinality kills a repeated argument; this makes `splitProj` land in alternating maps.
+* `ContinuousAlternatingMap.sum_splitProj`: the components sum to `θ ∘ (h + v)`.
+* `ContinuousAlternatingMap.splitProj_eq_zero_of_card_lt`: there is no component above the top
+  vertical degree `card ι`.
 * `ContinuousAlternatingMap.splitProj_apply_eq_zero_of_lt_card`,
-  `ContinuousAlternatingMap.compContinuousLinearMap_add_apply_eq_zero_of_lt_card` — the degree-`s`
+  `ContinuousAlternatingMap.compContinuousLinearMap_add_apply_eq_zero_of_lt_card`: the degree-`s`
   component, and a form with no component above `s`, vanish on more than `s` slots killed by `h`.
-* `ContinuousAlternatingMap.splitProj_swap` — the degree-`s` component for `(v, h)` is the
-  degree-`(card ι - s)` component for `(h, v)`: complementing the subset of slots.
-* `ContinuousAlternatingMap.sum_right_slot_eq_sum_nsmul_splitProj` — **the number operator**:
+* `ContinuousAlternatingMap.splitProj_swap`: the degree-`s` component for `(v, h)` is the
+  degree-`(card ι - s)` component for `(h, v)`, by complementing the subset of slots.
+* `ContinuousAlternatingMap.sum_right_slot_eq_sum_nsmul_splitProj`: the number operator;
   replacing the split argument by its `v` half in one slot and summing over the slots multiplies
-  the component of degree `s` by `s`.  Anderson's `s ω = ∑ θ^α_I ∧ (∂^I_α ⌟ ω)`, division free.
+  the component of degree `s` by `s`.
 * `ContinuousAlternatingMap.splitProj_compContinuousLinearMap`,
-  `ContinuousAlternatingMap.splitProj_compContinuousAlternatingMap` — components commute with
+  `ContinuousAlternatingMap.splitProj_compContinuousAlternatingMap`: components commute with
   precomposition, which moves into the splitting, and with post-composition of values.
-* `ContinuousAlternatingMap.completeOrthogonalIdempotents_splitProj` — for `h`, `v` complete
+* `ContinuousAlternatingMap.completeOrthogonalIdempotents_splitProj`: for `h`, `v` complete
   orthogonal idempotents the components are complete orthogonal idempotents.
 * `ContinuousMultilinearMap.sum_mixedComp_powersetCard_succ_cons`,
-  `ContinuousAlternatingMap.splitProj_apply_cons` — a slot on which `h` vanishes drops the degree
-  by one: the subsets missing that slot die individually, the rest reindex.
-* `ContinuousAlternatingMap.splitProj_splitProj` — **the components of a component**, for a
-  splitting of the source intertwined with one of the target (`d ∘ a = 0`, `c ∘ b = 0`): the
-  `t`-th component of the `s`-th is the `s`-th component of the composite splitting when `t = s`,
-  and zero otherwise. This is what a tower of splittings — the jet tower — supplies, where the
-  components of one stage are read on the next.
-* `ContinuousAlternatingMap.eq_zero_of_splitProj_of_finrank_add_lt` — **top degree**: a form of
-  pure type `t` whose horizontal half factors through a module of finite rank vanishes once it has
-  more than `finrank E` horizontal slots, since those slots then carry a linearly dependent family.
+  `ContinuousAlternatingMap.splitProj_apply_cons`: a slot on which `h` vanishes drops the degree
+  by one.
+* `ContinuousAlternatingMap.splitProj_splitProj`: for a splitting of the source intertwined with
+  one of the target (`d ∘ a = 0`, `c ∘ b = 0`), the `t`-th component of the `s`-th component is
+  the `s`-th component of the composite splitting when `t = s`, and zero otherwise.
+* `ContinuousAlternatingMap.eq_zero_of_splitProj_of_finrank_add_lt`: a form of pure type `t`
+  whose horizontal half factors through a module `E` of finite rank vanishes once it has more than
+  `finrank E` horizontal slots.
 
 ## Implementation notes
 
@@ -78,19 +74,19 @@ fixed cardinality, not by interpolating the one-parameter family `θ ∘ (h + t 
 distinct scalars and inverting a Vandermonde matrix.  Consequently there is no hypothesis on the
 characteristic of `R`, and no finite-dimensionality, norm or completeness of the spaces anywhere
 in the construction; `R` is not even required to be a field. The one statement about rank,
-`eq_zero_of_splitProj_of_finrank_add_lt`, asks the rank of the module through which the
-horizontal half factors, a domain for scalars and a torsion-free target: the hypotheses of
-`AlternatingMap.map_linearDependent`.
+`ContinuousAlternatingMap.eq_zero_of_splitProj_of_finrank_add_lt`, asks the rank of the module
+through which the horizontal half factors, a domain for scalars and a torsion-free target: the
+hypotheses of `AlternatingMap.map_linearDependent`.
 
-`h` and `v` are allowed different source and target through `sum_splitProj`; only the idempotent
-statement specialises to endomorphisms.  The geometric instance needs that generality, because
-there the components of a form on one jet order are evaluated on vectors of the next.
+Except in the idempotent statements, `h` and `v` are maps `M' →L[R] M` whose source may differ
+from their target. On a tower of jet bundles this generality is used: the components of a form at
+one order are evaluated on vectors of the next.
 
 ## References
 
-* I. Anderson, *The Variational Bicomplex*, §1B.
-* D. J. Saunders, *The Geometry of Jet Bundles*, §6.3 — the same projectors, obtained there by
-  Lagrange interpolation in a scalar parameter.
+* I. Anderson, *The Variational Bicomplex*, §1C (the projections (1.22) onto forms of type
+  `(r, s)`).
+* D. J. Saunders, *The Geometry of Jet Bundles*, §6.3.
 -/
 
 @[expose] public section
@@ -126,7 +122,7 @@ theorem mixedComp_apply_piecewise (h v : M' →L[R] M) (S : Finset ι)
   rw [mixedComp_apply]
   congr 1 with j
 
-/-- Summing the mixed composites over **all** subsets of the slots expands `θ ∘ (h + v)`. -/
+/-- Summing the mixed composites over all subsets of the slots expands `θ ∘ (h + v)`. -/
 theorem sum_mixedComp [Fintype ι] (h v : M' →L[R] M)
     (θ : ContinuousMultilinearMap R (fun _ : ι => M) N) (X : ι → M') :
     ∑ S : Finset ι, mixedComp h v S θ X = θ fun j => h (X j) + v (X j) := by
@@ -178,7 +174,7 @@ theorem mixedComp_insert_zero_map_succ (h v : M' →L[R] M) (w : M')
   | zero => simp
   | succ i => simp [Fin.succ_ne_zero]
 
-/-- **Peeling a slot killed by `h`.**  The subsets missing slot `0` vanish one by one, and those
+/-- Peeling a slot killed by `h`.  The subsets missing slot `0` vanish one by one, and those
 containing it are `insert 0` of the `c`-subsets of the later slots, where they reindex. -/
 theorem sum_mixedComp_powersetCard_succ_cons (h v : M' →L[R] M) {w : M'} (hw : h w = 0)
     (θ : ContinuousMultilinearMap R (fun _ : Fin (r + 1) => M) N)
@@ -213,7 +209,7 @@ theorem mixedComp_map_succ (h v : M' →L[R] M) (w : M')
   | zero => simp [Fin.succ_ne_zero]
   | succ i => simp
 
-/-- **Peeling a slot killed by `v`.**  The subsets containing slot `0` vanish one by one, and those
+/-- Peeling a slot killed by `v`.  The subsets containing slot `0` vanish one by one, and those
 missing it are the `c`-subsets of the later slots, where they reindex: the degree is kept. -/
 theorem sum_mixedComp_powersetCard_cons (h v : M' →L[R] M) {w : M'} (hw : v w = 0)
     (θ : ContinuousMultilinearMap R (fun _ : Fin (r + 1) => M) N)
@@ -242,7 +238,7 @@ variable {R M M₁ M₂ N ι : Type*} [Semiring R]
   [AddCommMonoid N] [Module R N] [TopologicalSpace N]
   [DecidableEq ι]
 
-/-- Composites indexed by **distinct** subsets annihilate each other: some slot then carries
+/-- Composites indexed by distinct subsets annihilate each other: some slot then carries
 `h ∘ v` or `v ∘ h`. -/
 theorem mixedComp_mixedComp_of_ne {h v : M →L[R] M} (hhv : h ∘L v = 0) (hvh : v ∘L h = 0)
     {S T : Finset ι} (hST : S ≠ T) (θ : ContinuousMultilinearMap R (fun _ : ι => M) N) :
@@ -272,7 +268,7 @@ theorem mixedComp_mixedComp_self {h v : M →L[R] M} (hh : h ∘L h = h) (hv : v
   · simpa [hj] using congrArg (fun f : M →L[R] M => f (X j)) hv
   · simpa [hj] using congrArg (fun f : M →L[R] M => f (X j)) hh
 
-/-- Composites indexed by **distinct** subsets annihilate each other, for a splitting of the
+/-- Composites indexed by distinct subsets annihilate each other, for a splitting of the
 source intertwined with one of the target: some slot then carries `d ∘ a` or `c ∘ b`. -/
 theorem mixedComp_mixedComp_of_ne' {a b : M₂ →L[R] M₁} {c d : M₁ →L[R] M}
     (hda : d ∘L a = 0) (hcb : c ∘L b = 0) {S T : Finset ι} (hST : S ≠ T)
@@ -292,7 +288,7 @@ theorem mixedComp_mixedComp_of_ne' {a b : M₂ →L[R] M₁} {c d : M₁ →L[R]
       exact hj ⟨fun hi => absurd hi hS, fun hi => absurd hi hT⟩
     simpa [hS, hT] using congrArg (fun f : M₂ →L[R] M => f (X j)) hcb
 
-/-- Composites indexed by the **same** subset compose slotwise. -/
+/-- Composites indexed by the same subset compose slotwise. -/
 theorem mixedComp_mixedComp_self' (a b : M₂ →L[R] M₁) (c d : M₁ →L[R] M) (S : Finset ι)
     (θ : ContinuousMultilinearMap R (fun _ : ι => M) N) :
     mixedComp a b S (mixedComp c d S θ) = mixedComp (c ∘L a) (d ∘L b) S θ := by
@@ -347,7 +343,7 @@ theorem mixedComp_image_swap (h v : M' →L[R] M) (θ : M [⋀^ι]→L[R] N) (S 
   exact θ.toAlternatingMap.map_swap _ hab
 
 omit [ContinuousAdd N] [ContinuousConstSMul R N] in
-/-- **The alternating law of the homogeneous components.**  Summing the mixed composites over the
+/-- The alternating law of the homogeneous components.  Summing the mixed composites over the
 subsets of a *fixed* cardinality annihilates a repeated argument: the transposition of the two
 equal slots is a sign-reversing involution of `Finset.powersetCard s`, whose only fixed points are
 the subsets containing both or neither slot, where the form itself vanishes. -/
@@ -437,7 +433,7 @@ theorem splitProj_card (h v : M' →L[R] M) (θ : M [⋀^ι]→L[R] N) :
     ContinuousMultilinearMap.mixedComp_apply, compContinuousLinearMap_apply]
   simp [Function.comp_def]
 
-/-- **A splitting with no vertical half has no component of positive vertical degree**: each such
+/-- A splitting with no vertical half has no component of positive vertical degree: each such
 component feeds the `0` of the vertical half into some slot. -/
 theorem splitProj_zero_right_succ (h : M' →L[R] M) (s : ℕ) (θ : M [⋀^ι]→L[R] N) :
     splitProj h 0 (s + 1) θ = 0 := by
@@ -449,7 +445,7 @@ theorem splitProj_zero_right_succ (h : M' →L[R] M) (s : ℕ) (θ : M [⋀^ι]�
   rw [ContinuousMultilinearMap.mixedComp_apply]
   exact θ.toContinuousMultilinearMap.map_coord_zero j (by simp [hj])
 
-/-- **No component above the top vertical degree**: a component of vertical degree `s` chooses
+/-- No component above the top vertical degree: a component of vertical degree `s` chooses
 `s` slots among `card ι`, so there is none once `card ι < s`. -/
 theorem splitProj_eq_zero_of_card_lt (h v : M' →L[R] M) {s : ℕ} (hs : Fintype.card ι < s)
     (θ : M [⋀^ι]→L[R] N) : splitProj h v s θ = 0 := by
@@ -457,7 +453,7 @@ theorem splitProj_eq_zero_of_card_lt (h v : M' →L[R] M) {s : ℕ} (hs : Fintyp
   rw [splitProj_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply,
     Finset.powersetCard_eq_empty.mpr (by simpa using hs), Finset.sum_empty]
 
-/-- **A component sees at most its degree of `h`-null slots**: the degree-`s` component vanishes on
+/-- A component sees at most its degree of `h`-null slots: the degree-`s` component vanishes on
 an argument with more than `s` slots killed by `h`, since every subset of `s` slots misses one of
 them and that term vanishes by `ContinuousMultilinearMap.map_coord_zero`. -/
 theorem splitProj_apply_eq_zero_of_lt_card (h v : M' →L[R] M) {s : ℕ} (θ : M [⋀^ι]→L[R] N)
@@ -470,7 +466,7 @@ theorem splitProj_apply_eq_zero_of_lt_card (h v : M' →L[R] M) {s : ℕ} (θ : 
   rw [ContinuousMultilinearMap.mixedComp_apply]
   exact θ.toContinuousMultilinearMap.map_coord_zero i (by simp [hiS, hX i hiT])
 
-/-- **The swap law**: the degree-`s` component for the pair `(v, h)` is the degree-`(card ι - s)`
+/-- The swap law: the degree-`s` component for the pair `(v, h)` is the degree-`(card ι - s)`
 component for `(h, v)`, through the complement bijection of the subsets of `s` slots onto those of
 `card ι - s` slots. `s ≤ card ι` is forced: above the top degree the left side is `0` and the
 right side is the degree-`0` component. -/
@@ -577,7 +573,7 @@ theorem apply_right_slot_eq_sum_mixedComp (h v : M' →L[R] M) (θ : M [⋀^ι]�
       simp [hji]
   rw [Finset.sum_congr rfl hpos, hzero, add_zero]
 
-/-- **The number operator.**  Summing the one-slot replacements over the slots counts each mixed
+/-- The number operator.  Summing the one-slot replacements over the slots counts each mixed
 composite once for every slot of its subset, so the sum acts on the component of degree `s` by
 the scalar `s`.  This is Anderson's `s ω = ∑_{α,I} θ^α_I ∧ (∂^I_α ⌟ ω)`: the left-hand side is the
 radial contraction along the `v` half, which is division free, and the division by `s` that
@@ -605,7 +601,7 @@ theorem sum_right_slot_eq_sum_nsmul_splitProj (h v : M' →L[R] M) (θ : M [⋀^
 
 variable [ContinuousAdd M]
 
-/-- **The components are complete**: they sum to the pullback of `θ` along `h + v`. -/
+/-- The components are complete: they sum to the pullback of `θ` along `h + v`. -/
 theorem sum_splitProj (h v : M' →L[R] M) (θ : M [⋀^ι]→L[R] N) :
     ∑ s ∈ Finset.range (Fintype.card ι + 1), splitProj h v s θ
       = θ.compContinuousLinearMap (h + v) := by
@@ -624,7 +620,7 @@ theorem sum_splitProj (h v : M' →L[R] M) (θ : M [⋀^ι]→L[R] N) :
         rw [Finset.powerset_univ]
     _ = θ fun j => h (X j) + v (X j) := sum_mixedComp h v _ X
 
-/-- **A form of degree at most `s` kills more than `s` `h`-null slots**: if every component of `θ`
+/-- A form of degree at most `s` kills more than `s` `h`-null slots: if every component of `θ`
 above degree `s` vanishes, `θ ∘ (h + v)` vanishes on an argument with more than `s` slots killed
 by `h` — each component of degree `≤ s` does by `splitProj_apply_eq_zero_of_lt_card`. -/
 theorem compContinuousLinearMap_add_apply_eq_zero_of_lt_card (h v : M' →L[R] M) {s : ℕ}
@@ -660,7 +656,7 @@ variable {R M M' N : Type*} [CommSemiring R]
   [AddCommGroup N] [Module R N] [TopologicalSpace N] [ContinuousAdd N] [ContinuousConstSMul R N]
   {r c : ℕ}
 
-/-- **A slot killed by `h` drops the degree by one.**  Evaluating the degree-`(c + 1)` component
+/-- A slot killed by `h` drops the degree by one.  Evaluating the degree-`(c + 1)` component
 on `Fin.cons w X` with `h w = 0` is evaluating the degree-`c` component of any form `θ'` that
 restricts `θ` along `v w` in slot `0`.  The hypothesis on `θ'` replaces a currying operation,
 which for continuous alternating maps is available only over normed spaces. -/
@@ -671,7 +667,7 @@ theorem splitProj_apply_cons (h v : M' →L[R] M) {w : M'} (hw : h w = 0)
   rw [splitProj_apply, splitProj_apply]
   exact sum_mixedComp_powersetCard_succ_cons h v hw _ _ hθ' X
 
-/-- **A slot killed by `v` keeps the degree.**  Evaluating the degree-`c` component on
+/-- A slot killed by `v` keeps the degree.  Evaluating the degree-`c` component on
 `Fin.cons w X` with `v w = 0` is evaluating the degree-`c` component of any form `θ'` that
 restricts `θ` along `h w` in slot `0`: the slot is spent on the `h` side. -/
 theorem splitProj_apply_cons_left (h v : M' →L[R] M) {w : M'} (hw : v w = 0)
@@ -681,8 +677,8 @@ theorem splitProj_apply_cons_left (h v : M' →L[R] M) {w : M'} (hw : v w = 0)
   rw [splitProj_apply, splitProj_apply]
   exact sum_mixedComp_powersetCard_cons h v hw _ _ hθ' X
 
-/-- **The component of degree one vanishes when the form does on one `v`-slot followed by
-`h`-slots**: each term of `splitProj h v 1` takes `v` in one slot and `h` in the others, and a
+/-- The component of degree one vanishes when the form does on one `v`-slot followed by
+`h`-slots: each term of `splitProj h v 1` takes `v` in one slot and `h` in the others, and a
 transposition brings that slot to the front. -/
 theorem splitProj_one_eq_zero (h v : M' →L[R] M) {θ : M [⋀^Fin (r + 1)]→L[R] N}
     (hθ : ∀ (w : M') (X : Fin r → M'), θ (Fin.cons (v w) fun j => h (X j)) = 0) :
@@ -712,7 +708,7 @@ variable {K M M' N ι : Type*} [Field K]
   [AddCommGroup M'] [Module K M'] [TopologicalSpace M']
   [AddCommGroup N] [Module K N] [TopologicalSpace N] [Fintype ι]
 
-/-- **More slots than the rank kill an alternating map**: its arguments are linearly dependent,
+/-- More slots than the rank kill an alternating map: its arguments are linearly dependent,
 `AlternatingMap.map_linearDependent`, of which this is the continuous twin. -/
 theorem eq_zero_of_rank_lt (f : M [⋀^ι]→L[K] N) (h : Module.rank K M < Fintype.card ι) :
     f = 0 :=
@@ -724,7 +720,7 @@ theorem eq_zero_of_rank_lt (f : M [⋀^ι]→L[K] N) (h : Module.rank K M < Fint
 
 variable [ContinuousAdd N] [ContinuousConstSMul K N] [DecidableEq ι]
 
-/-- **A component whose horizontal slots outnumber the rank of the horizontal half vanishes**: the
+/-- A component whose horizontal slots outnumber the rank of the horizontal half vanishes: the
 `s`-th component fills `card ι - s` slots from the range of `h`, and if that range has smaller
 rank those slots are linearly dependent. -/
 theorem splitProj_eq_zero_of_rank_range_lt (h v : M' →L[K] M) (s : ℕ) (θ : M [⋀^ι]→L[K] N)
@@ -759,7 +755,7 @@ variable {R M M₁ M₂ N ι : Type*} [CommSemiring R]
   [AddCommGroup N] [Module R N] [TopologicalSpace N] [ContinuousAdd N] [ContinuousConstSMul R N]
   [DecidableEq ι] [Fintype ι]
 
-/-- **The components of a component.** For a splitting of the source intertwined with one of the
+/-- The components of a component. For a splitting of the source intertwined with one of the
 target — `d ∘ a = 0` and `c ∘ b = 0` — the `t`-th component of the `s`-th component is the `s`-th
 component of the composite splitting when `t = s`, and zero otherwise. -/
 theorem splitProj_splitProj {a b : M₂ →L[R] M₁} {c d : M₁ →L[R] M}
@@ -826,7 +822,7 @@ theorem splitProj_comp_splitProj_apply {h v : M →L[R] M} (hh : h ∘L h = h) (
     rw [Finset.mem_powersetCard] at hT hS
     rw [← hS.2, ← hT.2, hTS]
 
-/-- **The homogeneous components are complete orthogonal idempotents** of the endomorphism ring of
+/-- The homogeneous components are complete orthogonal idempotents of the endomorphism ring of
 alternating forms, indexed by the possible vertical degrees `0, …, #ι`.  This is the projector
 family a first-quadrant bigrading of forms is read off from; the degree bound is supplied as an
 equation so that the index type is the `Fin (r + 1)` such a bigrading uses.
@@ -869,7 +865,7 @@ variable {R M E N ι : Type*} [CommRing R] [IsDomain R]
   [AddCommGroup N] [Module R N] [TopologicalSpace N] [ContinuousAdd N] [ContinuousConstSMul R N]
   [Module.IsTorsionFree R N] [DecidableEq ι] [Fintype ι]
 
-/-- **Top degree.** A form of pure type `t` for a splitting `h + v = 1` whose horizontal half
+/-- Top degree. A form of pure type `t` for a splitting `h + v = 1` whose horizontal half
 factors through a module `E` of finite rank vanishes once it has more than `finrank E` horizontal
 slots: every mixed composite of the pure component evaluates the form on a family whose
 `#ι - t > finrank E` horizontal members lie in the image of `E`, hence is linearly dependent. -/

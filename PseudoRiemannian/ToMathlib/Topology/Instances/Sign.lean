@@ -11,17 +11,17 @@ public import Mathlib.Topology.Order.IntermediateValue
 /-!
 # The sign is locally constant off zero
 
-Mathlib's `Topology/Instances/Sign.lean` gives `SignType` the discrete topology and proves
-`continuousAt_sign_of_ne_zero` and `IsPreconnected.sign_eq_of_continuousOn`, under `OrderTopology`.
-This file owns two consequences (Stokes L7, where the sign of `det dh` orients the image of a
-polyhedron):
+`Mathlib.Topology.Instances.Sign` gives `SignType` the discrete topology and proves
+`continuousAt_sign_of_ne_zero` in an order topology. This file draws two consequences.
 
-* `continuousAt_sign_cast_of_ne_zero`: the sign read in any space carrying `0`, `1`, `-1` is
-  continuous away from `0` (the cast from the discrete `SignType` is continuous).
+## Main statements
+
+* `continuousAt_sign_cast_of_ne_zero`: the sign, cast to any type carrying `0`, `1` and `-1`, is
+  continuous away from `0`.
 * `IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology`: a continuous function without
-  zeros on a preconnected set has constant sign under `OrderClosedTopology` alone (the intermediate
-  value theorem). Mathlib's `IsPreconnected.sign_eq_of_continuousOn` is its `OrderTopology` case;
-  the upstream target is to weaken that lemma's hypothesis to this one.
+  zeros on a preconnected set has constant sign, in an order-closed topology (the intermediate
+  value theorem). `IsPreconnected.sign_eq_of_continuousOn` is the same statement under a shorter
+  name.
 -/
 
 @[expose] public section
@@ -30,14 +30,14 @@ open Set
 
 variable {α : Type*} [LinearOrder α] [Zero α] [TopologicalSpace α]
 
-/-- **The sign read in any space is continuous away from `0`**: `SignType` is discrete. -/
+/-- The sign read in any space is continuous away from `0`: `SignType` is discrete. -/
 theorem continuousAt_sign_cast_of_ne_zero [OrderTopology α] {β : Type*} [Zero β] [One β] [Neg β]
     [TopologicalSpace β] {a : α} (h : a ≠ 0) :
     ContinuousAt (fun s : α ↦ (SignType.sign s : β)) a :=
   ContinuousAt.comp (g := fun s : SignType ↦ (s : β)) continuous_of_discreteTopology.continuousAt
     (continuousAt_sign_of_ne_zero h)
 
-/-- **A continuous function without zeros on a preconnected set has constant sign** (the
+/-- A continuous function without zeros on a preconnected set has constant sign (the
 intermediate value theorem), in an order-closed topology. -/
 theorem IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology [OrderClosedTopology α]
     {X : Type*} [TopologicalSpace X] {s : Set X} {g : X → α} (hs : IsPreconnected s)
@@ -51,6 +51,8 @@ theorem IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology [OrderClos
     exact absurd hz0 (h0 z hz)
   · rw [sign_pos hxp, sign_pos hyp]
 
+/-- This is `IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology`, restated under a
+shorter name. -/
 theorem IsPreconnected.sign_eq_of_continuousOn [OrderClosedTopology α]
     {X : Type*} [TopologicalSpace X] {s : Set X} {g : X → α} (hs : IsPreconnected s)
     (hg : ContinuousOn g s) (h0 : ∀ x ∈ s, g x ≠ 0) {x y : X} (hx : x ∈ s) (hy : y ∈ s) :
