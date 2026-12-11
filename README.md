@@ -17,10 +17,14 @@ dμ<sub>*g*</sub>] has first variation
 No integrability of *R*<sub>*g*</sub> is assumed; when *R*<sub>*g*</sub> dμ<sub>*g*</sub> is
 integrable, the same formula with Λ = 0 is the first variation of the total scalar curvature
 ∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub>. The formula holds on nonorientable manifolds.
+Let a matter action *S*<sub>m</sub> have first variation ½ ∫<sub>*M*</sub> ⟨*T*, *h*⟩<sub>*g*</sub>
+dμ<sub>*g*</sub> along *gₛ*, for a continuous symmetric *T*. Then *S* + 2κ*S*<sub>m</sub> is
+stationary under every such variation if and only if *g* solves Einstein's equation
+Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
 Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
 with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the
-Jackiw–Teitelboim field equations are equivalent to stationarity of the bulk action under
+Jackiw–Teitelboim field equations are equivalent to stationarity of the relative bulk action under
 compactly supported variations.
 
 ## Build

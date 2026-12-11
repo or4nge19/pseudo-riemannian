@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinHilbert
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 
 /-!
 # Four-dimensional de Sitter space
@@ -33,6 +34,10 @@ action, which asks it to be integrable, does not apply; the relative one asks no
   signature, is `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g`.
 * `PseudoRiemannian.hasDerivAt_densityIntegral_sub_deSitter_four`: **four-dimensional de Sitter
   space is a critical point of the relative Einstein–Hilbert action with `Λ = 3 / ℓ²`**.
+* `PseudoRiemannian.action_stationary_vacuumEnergy_deSitter_four`: **de Sitter space is a critical
+  point of the action with vacuum energy** `ρ` whenever `Λ + κ ρ = 3 / ℓ²`, for instance with
+  `Λ = 0` and the vacuum energy alone
+  (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`).
 
 ## Main statements
 
@@ -216,5 +221,48 @@ theorem isEinsteinVacuum_leviCivitaConnection_deSitter_four [Fact (finrank ℝ (
 theorem satisfiesEinstein_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ] :
     SatisfiesEinstein (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) (3 / ℓ ^ 2) 1 0 :=
   isEinsteinVacuum_leviCivitaConnection_deSitter_four F
+
+
+/-- **Four-dimensional de Sitter space is a critical point of the action with vacuum energy**: for
+`Λ + κ ρ = 3 / ℓ²` (for instance `Λ = 0`, the curvature carried by the vacuum energy alone), the
+total action `S_rel + 2κ S_vac` with `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)` is stationary along every
+compactly supported variation (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`, with
+`satisfiesEinstein_deSitter_four`). -/
+theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+    {ℓ : ℝ} [NeZero ℓ]
+    {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {Λ κ ρ : ℝ}
+    (hΛ : Λ + κ * ρ = 3 / ℓ ^ 2)
+    {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
+    (hh : ContMDiff (𝓡 4) ((𝓡 4).prod
+      𝓘(ℝ, EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)) 2
+      fun y ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)
+        (E := fun y : pseudosphere (F × ℝ) (ℓ ^ (2 : ℕ)) ↦
+          TangentSpace (𝓡 4) y →L[ℝ] TangentSpace (𝓡 4) y →L[ℝ] ℝ) y (h y))
+    (hsymm : ∀ x a b, h x a b = h x b a)
+    {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric (𝓡 4) 2 (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 4) x) :
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+            (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b) +
+        2 * κ * Manifold.densityIntegral (𝓡 4) (fun x b ↦
+          -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+            -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+              (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b))
+      0 0 :=
+  (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).2
+    (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) h K hh hsymm hK hhK gs covs hgs hcovs
 
 end PseudoRiemannian

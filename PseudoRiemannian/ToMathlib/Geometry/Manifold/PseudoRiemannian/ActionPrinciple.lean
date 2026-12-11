@@ -19,8 +19,8 @@ Einstein–Hilbert action plus `2κ` times a matter action,
 `S(gₛ) = ∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_m(gₛ)`,
 along metrics `gₛ = g + s h`. The matter action enters only through its first variation, which
 defines the stress tensor: `d/ds S_m(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g` at `s = 0` (Hilbert's stress
-tensor, `T_{ab} = (2/√|g|) δS_m/δg^{ab}` up to the sign of the index position, in the
-`(-, +, …, +)` convention of `StressEnergy.lean`). The relative action asks nothing of `g` at
+tensor `T^{ab} = (2/√|g|) δS_m/δg_{ab}`; vacuum energy `ρ` has `T = -ρ g`, the perfect fluid of
+`StressEnergy.lean` with pressure `-ρ`). The relative action asks nothing of `g` at
 infinity, so noncompact solutions such as de Sitter space are covered.
 
 **The action is stationary under every compactly supported variation exactly when `g` solves
