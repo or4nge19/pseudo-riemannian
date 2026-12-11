@@ -14,12 +14,14 @@ public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
 # Normed bump convolutions stay in closed convex sets
 
 `(φ.normed μ ⋆ g) x₀` is an average of the values of `g` on `ball x₀ φ.rOut`, so it lies in any
-closed convex set containing them: the membership companion of
-`ContDiffBump.dist_normed_convolution_le`, through `Convex.integral_smul_mem`.
+closed convex set containing them (`ContDiffBump.normed_convolution_mem`, through
+`Convex.integral_smul_mem`). This is the membership companion of
+`ContDiffBump.dist_normed_convolution_le`.
 
-The measure need only be locally finite and positive on opens (what `integral_normed` uses): no
-invariance, since existence of the convolution at `x₀` is a hypothesis. Under a Haar measure it
-follows from local integrability (`HasCompactSupport.convolutionExists_left`).
+The measure need only be locally finite and positive on opens, which is what
+`ContDiffBump.integral_normed` uses: no invariance, since existence of the convolution at `x₀` is
+a hypothesis. Under a Haar measure it follows from local integrability
+(`HasCompactSupport.convolutionExists_left`).
 -/
 
 @[expose] public section
@@ -27,7 +29,7 @@ follows from local integrability (`HasCompactSupport.convolutionExists_left`).
 open Set Function Metric MeasureTheory ContinuousLinearMap
 open scoped Convolution
 
-/-- **A normed bump convolution is an average**: it lies in every closed convex set containing
+/-- A normed bump convolution is an average: it lies in every closed convex set containing
 the values of `g` on the ball of radius `φ.rOut`. -/
 theorem ContDiffBump.normed_convolution_mem {G E' : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] [FiniteDimensional ℝ G] [MeasurableSpace G] [BorelSpace G]

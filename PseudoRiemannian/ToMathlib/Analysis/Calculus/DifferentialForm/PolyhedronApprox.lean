@@ -16,62 +16,42 @@ public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn
 /-!
 # Stokes for polyhedra and approximable forms
 
-The weak form of `setIntegral_interior_extDeriv_eq_sum_sheets` (Bourbaki, *Variétés* 11.3.4 on a
-model space): a pair `(τ, ρ)` of a `k`-form and a `(k + 1)`-form, continuous on the points of `P`
-adherent to its interior, satisfies `∫_{int P} ρ = ∑ sheets ∫ τ` as soon as, near every point off
-the skeleton where `P` is convex with interior, `τ` is the bounded limit of forms `C¹` on `P`
-whose exterior derivatives tend boundedly to `ρ` on the interior. This is how Stokes reaches the
-`C¹` image of a polyhedron, where the pulled-back form is only continuous: its weak derivative is
-the pulled-back derivative, and the approximants are pull-backs along smooth approximations of the
-map on convex pieces.
+This file proves a weak form of `setIntegral_interior_extDeriv_eq_sum_sheets`. A pair `(τ, ρ)` of a
+`k`-form and a `(k + 1)`-form, continuous on the points of `P` adherent to its interior, satisfies
+`∫_{int P} ρ = ∑ sheets ∫ τ` as soon as, near every point off the skeleton where `P` is convex with
+interior, `τ` is the bounded limit of forms `C¹` on `P` whose exterior derivatives tend boundedly
+to `ρ` on the interior. This is the form that a `C¹` image of a polyhedron needs: a pulled-back
+form is only continuous, and its approximants are pull-backs along smooth approximations of the map
+on convex pieces. The file also describes the cells of a polyhedral germ, and the image of a
+polyhedron under a map `C¹` on it with invertible derivative.
 
-* `extDeriv_fun_smul_eq`: Leibniz, `d (χ • σ) = χ • dσ + dχ ∧ σ`.
-* `tendsto_integral_indicator_setOf_eventuallyEq_of_tendsto` and
-  `integrable_indicator_setOf_eventuallyEq_of_continuousOn`: sheet integrals of maps continuous
-  and bounded on a set containing the flat points, by dominated convergence;
-  `MeasureTheory.IntegrableOn.of_continuousOn_of_bound` on an open set.
+## Main statements
+
+* `setIntegral_interior_eq_sum_sheets_of_tendsto`: polyhedral Stokes for approximable forms.
 * `setIntegral_interior_smul_add_eq_sum_sheets_of_tendsto`: one piece of a partition of unity, in
-  the interior of `P` or on the half-space of a sheet, through the `C¹` approximants.
-* `setIntegral_interior_eq_sum_sheets_of_tendsto`: the statement above. Route: capacity cutoffs
-  `χ_m` at the skeleton, a partition of unity near `K \ Z` subordinate to the trichotomy cover
-  for each `m`, then `m → ∞` (`∫ ‖Dχ_m‖ → 0` kills `dχ_m ∧ τ`).
+  the interior of `P` or on the half-space of a sheet.
+* `extDeriv_fun_smul_eq`: Leibniz, `d (χ • σ) = χ • dσ + dχ ∧ σ`.
+* `tendsto_integral_indicator_setOf_eventuallyEq_of_tendsto`: sheet integrals pass to bounded
+  limits.
+* `exists_ball_cells_of_eventuallyEq_polyhedron`, `exists_convex_subset_of_mem_closure_interior`,
+  `uniqueDiffOn_inter_closure_interior`: the cells of a polyhedral germ; the part of `P` adherent
+  to its interior has unique derivatives.
+* `hausdorffMeasure_image_inter_eq_zero_of_contDiffOn`: a map `C¹` on a locally polyhedral set
+  carries `H^d`-null sets to `H^d`-null sets.
+* `exists_tendsto_pullback_of_convex`: the approximants of a pull-back `h^* σ` with `h` only `C¹`,
+  along the approximations of `ContDiffOn.exists_contDiff_approx_of_convex`.
+* `nhdsWithin_image_eq_map_of_continuousWithinAt_invFunOn`,
+  `mem_interior_image_of_hasFDerivWithinAt`, `exists_map_nhdsWithin_image_eq_halfSpace`,
+  `pos_of_eventually_notMem_image`: the germ of the image of `P` under a map `C¹` on it with
+  invertible derivative, where the inverse is continuous; interior points go to interior points,
+  and at a flat point a local inverse straightens the image onto the half-space.
 
-No smoothness of `τ` or `ρ`, no closedness of `P` (only of `P ∩ K`), no Whitney extension across
-the corners: the skeleton is where the cutoffs act; approximants are asked only at the points of
-`P`.
+## Implementation notes
 
-The cells of a polyhedral germ and the maps `C¹` on a locally polyhedral set:
-
-* `exists_ball_cells_of_eventuallyEq_polyhedron`: near `x`, every point of `P` lies in a cell
-  through `x`, and the cells lie in `P`.
-* `exists_convex_subset_of_mem_closure_interior`, `uniqueDiffOn_inter_closure_interior`: at a
-  point adherent to the interior some cell through it has interior (finitely many closed convex
-  cells cover an open set, so one has positive measure), so `P ∩ closure (interior P)` has unique
-  derivatives.
-* `exists_isCompact_subset_interior_eventuallyEq_polyhedron`: a compact part of `P` has a compact
-  neighbourhood near each point of which `P` is still a polyhedral germ.
-* `hausdorffMeasure_image_inter_eq_zero_of_contDiffOn`: a map `C¹` on `P` is Lipschitz on each
-  convex cell near each point (`ContDiffWithinAt.exists_lipschitzOnWith`), so it carries
-  `H^d`-null sets to `H^d`-null sets.
-* `exists_tendsto_pullback_of_convex`: the approximants the weak form asks, for a pull-back
-  `h^* σ` with `h` only `C¹`: pull-backs along the smooth approximations of `C¹ approximation on a
-  convex set` (`ContDiffOn.exists_contDiff_approx_of_convex`), whose `d` is the pull-back of `dσ`
-  by Mathlib's `extDerivWithin_pullback`.
-
-The image of a polyhedron under a map `C¹` on it with invertible derivatives, at a point where the
-inverse is continuous (`Stokes L7`):
-
-* `nhdsWithin_image_eq_map_of_continuousWithinAt_invFunOn`: the germ of `h '' P` at `h z` is the
-  image of the germ of `P` at `z`.
-* `mem_interior_image_of_hasFDerivWithinAt`: interior points go to interior points.
-* `uniqueDiffWithinAt_of_eventuallyEq_halfSpace`: a half-space germ has unique derivatives.
-* `exists_contDiffOn_eqOn_of_eventuallyEq_halfSpace`: across a half-space germ, `h` extends `C¹`
-  (the one-facet case of `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`).
-* `exists_map_nhdsWithin_image_eq_halfSpace`, `pos_of_eventually_notMem_image`: the local inverse
-  of that extension straightens `h '' P` at the image of a flat point onto the half-space, and the
-  outward directions there are those `u` with `ℓ (L⁻¹ u) > 0`.
-
-Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/`.
+No smoothness of `τ` or `ρ`, no closedness of `P` (only of `P ∩ K`) and no extension across the
+corners is asked: the cutoffs act at the skeleton, and the approximants are asked only at the
+points of `P`. The normed structures on linear maps into alternating maps are cached as local
+instances, since their synthesis fails at this library's default `maxSynthPendingDepth` of `1`.
 -/
 
 @[expose] public section
@@ -85,8 +65,8 @@ noncomputable section
 
 /-! The native normed structures on the linear maps into alternating maps, cached under stable
 names: `ContinuousLinearMap.smulRightL` is stated for a normable target, and reading its value in
-the operator norm at this nested operator space is too deep for instance search at the default
-`maxSynthPendingDepth`. Each is `inferInstance`. -/
+the operator norm at this nested operator space fails at this library's default
+`maxSynthPendingDepth` of `1`. Each is `inferInstance`. -/
 
 /-- The operator norm on linear maps into alternating maps, cached. -/
 local instance instNormedAddCommGroupCLMAlt {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -107,7 +87,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **Leibniz for `d` of a scalar multiple**: `d (χ • σ) = χ • dσ + dχ ∧ σ`. -/
+/-- Leibniz for `d` of a scalar multiple: `d (χ • σ) = χ • dσ + dχ ∧ σ`. -/
 theorem extDeriv_fun_smul_eq {n : ℕ} {χ : E → ℝ} {σ : E → E [⋀^Fin n]→L[ℝ] W} {x : E}
     (hχ : DifferentiableAt ℝ χ x) (hσ : DifferentiableAt ℝ σ x) :
     extDeriv (fun y ↦ χ y • σ y) x = χ x • extDeriv σ x +
@@ -118,7 +98,7 @@ theorem extDeriv_fun_smul_eq {n : ℕ} {χ : E → ℝ} {σ : E → E [⋀^Fin n
     ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply, map_add, map_smul]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The sheet integrals pass to the limit**: maps `F m`, continuous on a set `Q` containing the
+/-- The sheet integrals pass to the limit: maps `F m`, continuous on a set `Q` containing the
 flat points, uniformly bounded there, vanishing off a common compact `T`, and converging at almost
 every flat parameter, have converging sheet integrals. -/
 theorem tendsto_integral_indicator_setOf_eventuallyEq_of_tendsto (μ₁ : Measure E₁)
@@ -187,7 +167,7 @@ theorem MeasureTheory.IntegrableOn.of_continuousOn_of_bound {μ : Measure E}
     ((hf.mono inter_subset_left).aestronglyMeasurable hm) (fun x hx ↦ hB x hx.1) hm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The sheet integrand is integrable** for a map continuous and bounded on a set `Q` containing
+/-- The sheet integrand is integrable for a map continuous and bounded on a set `Q` containing
 the flat points and vanishing off a compact `T`. -/
 theorem integrable_indicator_setOf_eventuallyEq_of_continuousOn (μ₁ : Measure E₁)
     [IsFiniteMeasureOnCompacts μ₁] {n : ℕ} {P Q T : Set E} {F : E → E [⋀^Fin n]→L[ℝ] W}
@@ -359,13 +339,11 @@ theorem setIntegral_interior_smul_add_eq_sum_sheets_of_tendsto
       (⇑(L j) ∘ b₁) (o.frameSign (Fin.cons (nv j) (⇑(L j) ∘ b₁)))
   exact tendsto_nhds_unique (hlimL.congr heq) hlimB
 
-/-- **Polyhedral Stokes for approximable forms** (the weak form behind Stokes for a `C¹` image of
-a polyhedron): `τ` and `ρ`, continuous on the points of `P` adherent to its interior and vanishing
-off the interior of the compact `K`, satisfy `∫_{int P} ρ = ∑ sheets ∫ τ` when near each point of
-`K` off the skeleton `Z` where `P` is convex with interior, `τ` is the bounded limit of `C¹` forms
-whose `d` tend boundedly to `ρ` on the interior. Route: capacity cutoffs `χ_m` at `Z`; for each
-`m` a partition of unity near `K \ Z` subordinate to the trichotomy cover, each piece by
-`setIntegral_interior_smul_add_eq_sum_sheets_of_tendsto`; then `m → ∞`. -/
+/-- **Polyhedral Stokes for approximable forms**: `τ` and `ρ`, continuous on the points of `P`
+adherent to its interior and vanishing off the interior of the compact `K`, satisfy
+`∫_{int P} ρ = ∑ sheets ∫ τ` when near each point of `K` off the skeleton `Z` where `P` is convex
+with interior, `τ` is the bounded limit of `C¹` forms whose `d` tend boundedly to `ρ` on the
+interior. -/
 theorem setIntegral_interior_eq_sum_sheets_of_tendsto (o : Orientation ℝ E (Fin (k + 1)))
     {P K Z : Set E} (hK : IsCompact K) (hPK : IsClosed (P ∩ K))
     {τ : E → E [⋀^Fin k]→L[ℝ] W} {ρ : E → E [⋀^Fin (k + 1)]→L[ℝ] W}
@@ -578,8 +556,8 @@ theorem setIntegral_interior_eq_sum_sheets_of_tendsto (o : Orientation ℝ E (Fi
       (hL j) (hflat j) _ _
   -- for each cutoff, Stokes for `χ_m τ` with the weak derivative `χ_m ρ + dχ_m ∧ τ`
   choose O hOo hZO hO0 using fun m ↦ mem_nhdsSet_iff_exists.1 (hχ0 m)
-  choose s ψ hψ hψ1 using fun m ↦ Manifold.exists_finset_contMDiff_sum_eq_one 𝓘(ℝ, E) (n := 1) (by simp)
-    (hK.diff (hOo m)) U' fun y hy ↦ (hU'o y).mem_nhds (by
+  choose s ψ hψ hψ1 using fun m ↦ Manifold.exists_finset_contMDiff_sum_eq_one 𝓘(ℝ, E)
+    (n := 1) (by simp) (hK.diff (hOo m)) U' fun y hy ↦ (hU'o y).mem_nhds (by
       simp only [hU'def]
       rw [ite_eq_left (mem_sdiff_of_mem hy.1 fun hz ↦ hy.2 (hZO m hz))]
       exact hyU y (mem_sdiff_of_mem hy.1 fun hz ↦ hy.2 (hZO m hz)))
@@ -751,7 +729,7 @@ section Cells
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-/-- **The cells of a polyhedral germ**: if `P` agrees near `x` with `⋃ i, ⋂ j, {ℓ i j ≤ c i j}`,
+/-- The cells of a polyhedral germ: if `P` agrees near `x` with `⋃ i, ⋂ j, {ℓ i j ≤ c i j}`,
 then on a ball around `x` every cell meets `P`'s ball inside `P`, and every point of `P` in the
 ball lies in a cell containing `x`. -/
 theorem exists_ball_cells_of_eventuallyEq_polyhedron {P : Set E} {x : E} {a b : ℕ}
@@ -772,7 +750,7 @@ theorem exists_ball_cells_of_eventuallyEq_polyhedron {P : Set E} {x : E} {a b : 
   obtain ⟨i, hi⟩ := mem_iUnion.1 ((hball z hz.2).1.1 hz.1)
   exact ⟨i, not_not.1 fun hx ↦ (hball z hz.2).2 i hx hi, hi⟩
 
-/-- **A convex cell with interior at a point adherent to the interior** of a polyhedral germ: if
+/-- A convex cell with interior at a point adherent to the interior of a polyhedral germ: if
 `x ∈ closure (interior P)` and `P` agrees near `x` with a finite union of finite intersections of
 closed half-spaces, some convex `C ⊆ P` with nonempty interior contains `x`. -/
 theorem exists_convex_subset_of_mem_closure_interior {P : Set E} {x : E} {a b : ℕ}
@@ -810,7 +788,7 @@ theorem exists_convex_subset_of_mem_closure_interior {P : Set E} {x : E} {a b : 
   obtain ⟨w, hw⟩ := mem_closure_iff_nhds.1 hxc (ball x r) (ball_mem_nhds x hr)
   exact ⟨w, by rw [interior_inter, isOpen_ball.interior_eq]; exact ⟨hw.2, hw.1⟩⟩
 
-/-- **Unique derivatives on the adherent part of a locally polyhedral set**: if `P` is near each
+/-- Unique derivatives on the adherent part of a locally polyhedral set: if `P` is near each
 of its points a finite union of finite intersections of closed half-spaces, `P ∩ closure
 (interior P)` has unique derivatives. -/
 theorem uniqueDiffOn_inter_closure_interior {P : Set E}
@@ -825,7 +803,7 @@ theorem uniqueDiffOn_inter_closure_interior {P : Set E}
   exact subset_closure hz
 
 omit [FiniteDimensional ℝ E] in
-/-- **A map `C¹` on a polyhedral germ is piecewise Lipschitz near the point**: near `x ∈ P`, `h`
+/-- A map `C¹` on a polyhedral germ is piecewise Lipschitz near the point: near `x ∈ P`, `h`
 carries the `H^d`-null sets inside `P` to `H^d`-null sets (Lipschitz on each convex cell through
 `x`, `ContDiffWithinAt.exists_lipschitzOnWith`). -/
 theorem exists_mem_nhdsWithin_hausdorffMeasure_image_inter_eq_zero {P Z : Set E} {x : E}
@@ -858,7 +836,7 @@ theorem exists_mem_nhdsWithin_hausdorffMeasure_image_inter_eq_zero {P Z : Set E}
       |>.trans ?_) zero_le
     rw [measure_mono_null inter_subset_left hZ, mul_zero]
 
-/-- **Images of `H^d`-null sets under a map `C¹` on a locally polyhedral set** are `H^d`-null:
+/-- Images of `H^d`-null sets under a map `C¹` on a locally polyhedral set are `H^d`-null:
 near each point `h` is Lipschitz on each convex cell through it, and countably many such
 neighbourhoods cover `P`. -/
 theorem hausdorffMeasure_image_inter_eq_zero_of_contDiffOn {P Z : Set E}
@@ -880,7 +858,7 @@ theorem hausdorffMeasure_image_inter_eq_zero_of_contDiffOn {P Z : Set E}
   obtain ⟨x, hx, hzx⟩ := mem_iUnion₂.1 (hcov hzP)
   exact mem_biUnion hx (mem_image_of_mem h ⟨hzZ, hzx⟩)
 
-/-- **A compact neighbourhood on which a set stays polyhedral**: a compact `C` inside `P`, where
+/-- A compact neighbourhood on which a set stays polyhedral: a compact `C` inside `P`, where
 `P` is near each of its points a finite union of finite intersections of closed half-spaces, lies
 in the interior of a compact `Kw` near each point of which `P` is still such a germ (the points
 where `P` is a polyhedral germ form an open set). -/
@@ -906,10 +884,10 @@ section Pullback
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-/-- **Pullback approximants on a convex piece**: near a point `y` of `P` at which `P` is locally
+/-- Pullback approximants on a convex piece: near a point `y` of `P` at which `P` is locally
 closed and `P ∩ U` is convex with interior, for `h` `C¹` on `P` with values in a closed convex
 `R` with interior and in an open `O`, and `σ` `C¹` on `R ∩ O`, the pullbacks `a • g_m^* σ` along
-smooth approximations `g_m` of `h` (F4) are `C¹` on `P` near `y`, tend boundedly to the pullback
+smooth approximations `g_m` of `h` are `C¹` on `P` near `y`, tend boundedly to the pullback
 `a • h^* σ` read with `fderivWithin ℝ h P`, and their exterior derivatives tend boundedly to
 `a • h^* (dσ)` at interior points, `dσ` read within `R`. -/
 theorem exists_tendsto_pullback_of_convex {k : ℕ} {P U R O : Set E} {y : E} (hU : IsOpen U)
@@ -1066,7 +1044,7 @@ end Pullback
 
 section Image
 
-/-- **The germ of an image at a point where the inverse is continuous**: for `h` injective on
+/-- The germ of an image at a point where the inverse is continuous: for `h` injective on
 `P`, continuous within `P` at `z ∈ P`, with `invFunOn h P` continuous within `h '' P` at `h z`,
 the germ of `h '' P` at `h z` is the image of the germ of `P` at `z`. -/
 theorem nhdsWithin_image_eq_map_of_continuousWithinAt_invFunOn {α β : Type*}
@@ -1088,7 +1066,7 @@ theorem nhdsWithin_image_eq_map_of_continuousWithinAt_invFunOn {α β : Type*}
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Interior points go to interior points** under a map `C¹` on `P` with invertible derivative
+/-- Interior points go to interior points under a map `C¹` on `P` with invertible derivative
 (the inverse function theorem). -/
 theorem mem_interior_image_of_hasFDerivWithinAt [CompleteSpace E] {P : Set E} {h : E → F}
     {z : E} (hz : z ∈ interior P) (hh : ContDiffOn ℝ 1 h P) {L : E ≃L[ℝ] F}
@@ -1098,7 +1076,7 @@ theorem mem_interior_image_of_hasFDerivWithinAt [CompleteSpace E] {P : Set E} {h
   rw [mem_interior_iff_mem_nhds, ← hs.map_nhds_eq_of_equiv]
   exact image_mem_map hP
 
-/-- **Unique derivatives at a point of a half-space germ**: if `P` is near `z` the closed half-space
+/-- Unique derivatives at a point of a half-space germ: if `P` is near `z` the closed half-space
 `{ℓ ≤ c}`, `ℓ ≠ 0`, `ℓ z ≤ c`, then `P` has unique derivatives at `z`. -/
 theorem uniqueDiffWithinAt_of_eventuallyEq_halfSpace {P : Set E} {z : E} {ℓ : E →L[ℝ] ℝ}
     {c : ℝ} (hℓ : ℓ ≠ 0) (hz : P =ᶠ[𝓝 z] {y | ℓ y ≤ c}) (hzc : ℓ z ≤ c) :
@@ -1114,7 +1092,8 @@ theorem uniqueDiffWithinAt_of_eventuallyEq_halfSpace {P : Set E} {z : E} {ℓ : 
         (fun y (hy : ℓ y < c) ↦ hy.le) (isOpen_lt ℓ.continuous continuous_const) hw⟩
       (subset_closure hzc))
 
-/-- **Extension across a half-space** (the one-facet case of entry F5): a map `C¹` on `P`, which
+/-- Extension across a half-space (the one-facet case of
+`ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`): a map `C¹` on `P`, which
 near `z` is the closed half-space `{ℓ ≤ c}` with `z` on its boundary, agrees on `P` near `z` with
 a map `C¹` on a neighbourhood of `z`, whose derivative at `z` is the derivative of `h` within
 `P`. -/
@@ -1152,7 +1131,7 @@ theorem exists_contDiffOn_eqOn_of_eventuallyEq_halfSpace {P : Set E} {z : E}
   rw [(uniqueDiffWithinAt_of_eventuallyEq_halfSpace hℓ hz hzc.le).eq hd hD']
   exact hHd
 
-/-- **The image of a half-space germ is straightened by a local inverse**: if `P` is near `z` the
+/-- The image of a half-space germ is straightened by a local inverse: if `P` is near `z` the
 closed half-space `{ℓ ≤ c}` with `z` on its boundary, and `h`, `C¹` on `P` with invertible
 derivative `L` within `P` at `z`, is injective on `P` with `invFunOn h P` continuous within
 `h '' P` at `h z`, a map `φ`, `C¹` and injective near `h z` with derivative `L⁻¹` there and
@@ -1191,7 +1170,7 @@ theorem exists_map_nhdsWithin_image_eq_halfSpace [CompleteSpace E] {P : Set E} {
   rw [comp_apply, ← hHeq ⟨hyP, hyV⟩]
   exact Φ.left_inv hyΦ
 
-/-- **Outward directions at the image of a flat boundary point**: under the hypotheses of
+/-- Outward directions at the image of a flat boundary point: under the hypotheses of
 `exists_map_nhdsWithin_image_eq_halfSpace`, a direction `u` whose nearby rays from `h z` leave
 `h '' P` has `ℓ (L⁻¹ u) > 0`. -/
 theorem pos_of_eventually_notMem_image [CompleteSpace E] {P : Set E} {z : E}

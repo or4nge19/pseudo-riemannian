@@ -19,11 +19,17 @@ side written through `f`; the statement here substitutes the related fields. Mat
 invariance lemmas `pullbackWithin_lieBracketWithin_of_isSymmSndFDerivWithinAt` assume that `Df`
 is invertible; relatedness needs no such hypothesis, and no completeness.
 
-Ported from `Noether/FromMathlib/Analysis/Calculus/VectorField.lean` at
-`noether@0c6658be97fefc99e8fadcb08239fe88eb287601`. Pin adaptations: public modules
-and local import paths.
+## Main statements
 
-Upstream target: `Mathlib/Analysis/Calculus/VectorField.lean`.
+* `fderivWithin_apply_lieBracketWithin_related_of_isSymmSndFDerivWithinAt`,
+  `fderiv_apply_lieBracket_related_of_isSymmSndFDerivAt`: related fields have related brackets,
+  when the second derivative of `f` is symmetric.
+* `fderivWithin_apply_lieBracketWithin_related`, `fderiv_apply_lieBracket_related`: the same for
+  `f` of class `C^n` with `minSmoothness 𝕜 2 ≤ n`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.2.6 and 8.5.6.
 -/
 
 public section
@@ -38,7 +44,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {V W : E → E} {V' W' : F → F} {s : Set E} {t : Set F} {x : E} {f : E → F}
 
-/-- **The bracket of related fields is related** (Bourbaki, *Variétés* 8.5.6), within sets: if
+/-- The bracket of related fields is related (Bourbaki, *Variétés* 8.5.6), within sets: if
 `V, W` are `f`-related to `V', W'` near `x` within `s`, then `Df (x) [V, W] (x) = [V', W'] (f x)`.
 Only the symmetry of the second derivative of `f` at `x` enters. -/
 theorem fderivWithin_apply_lieBracketWithin_related_of_isSymmSndFDerivWithinAt
@@ -60,7 +66,7 @@ theorem fderivWithin_apply_lieBracketWithin_related_of_isSymmSndFDerivWithinAt
   rw [hmain, hVV'.self_of_nhdsWithin hxs, hWW'.self_of_nhdsWithin hxs]
   rfl
 
-/-- **The bracket of related fields is related** (Bourbaki, *Variétés* 8.5.6): if `V, W` are
+/-- The bracket of related fields is related (Bourbaki, *Variétés* 8.5.6): if `V, W` are
 `f`-related to `V', W'` near `x`, then `Df (x) [V, W] (x) = [V', W'] (f x)`. -/
 theorem fderiv_apply_lieBracket_related_of_isSymmSndFDerivAt
     (hf : ContDiffAt 𝕜 2 f x) (hsymm : IsSymmSndFDerivAt 𝕜 f x)

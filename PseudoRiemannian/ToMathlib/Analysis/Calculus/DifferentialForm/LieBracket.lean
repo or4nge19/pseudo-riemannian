@@ -20,20 +20,20 @@ and `v` enter, so the hypotheses are `DifferentiableWithinAt`, and no second der
 `minSmoothness`, characteristic or completeness assumption appears. The field `u` is not even
 assumed differentiable: its derivative occurs on both sides and cancels.
 
+## Main statements
+
+* `ContinuousAlternatingMap.curryLeft_fderivCompContinuousLinearMap`, and its `id` case
+  `ContinuousAlternatingMap.curryLeft_fderivCompContinuousLinearMap_id`: the slot-sum derivation
+  splits off slot `0`.
+* `fderivWithin_curryLeft_apply`: the product rule for slot-`0` insertion.
+* `curryLeft_lieBracketWithin`: Bourbaki, *Variétés* 8.5.7 (10), in a chart.
+
+## Implementation notes
+
 Two elementary facts carry it. Insertion is a continuous bilinear pairing, so it obeys a product
 rule; and the slot-sum derivation splits off slot `0`, the slot `0` summand becoming insertion of
 the derivative applied to the inserted vector. The two derivatives of `v` along `u` that survive
 are the two halves of the Lie bracket.
-
-Upstream targets: `Mathlib/Analysis/Normed/Module/Alternating/Curry.lean` for the algebraic
-splitting, `Mathlib/Analysis/Calculus/DifferentialForm/Basic.lean` for the two calculus results.
-
-## Main results
-
-* `ContinuousAlternatingMap.curryLeft_fderivCompContinuousLinearMap`, and its `id` case
-  `ContinuousAlternatingMap.curryLeft_fderivCompContinuousLinearMap_id`
-* `fderivWithin_curryLeft_apply`
-* `curryLeft_lieBracketWithin`
 -/
 
 @[expose] public section

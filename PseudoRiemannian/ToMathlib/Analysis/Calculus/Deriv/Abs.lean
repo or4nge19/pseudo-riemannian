@@ -15,13 +15,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Extend
 `x ↦ x |x|` has derivative `2 |x|` everywhere (`hasDerivAt_mul_abs`), at `0` included through
 `hasDerivAt_of_hasDerivAt_of_ne'`; so it is `C¹` (`contDiff_one_mul_abs`), with a derivative that
 is not differentiable at `0` (`not_differentiableAt_abs_zero`). It is the standard `C¹` function
-whose derivative has a corner, the witness that a `C¹` Lagrangian can have a non-differentiable
-fibre derivative (`Mechanics/Momentum.lean`).
-
-Upstream target: `Mathlib/Analysis/Calculus/Deriv/Abs.lean`, beside `hasDerivAt_abs` (the pin has
-no derivative of `x * |x|`: grep of `Deriv/Abs.lean` and `SpecialFunctions/` for `mul_abs`; the
-nearest, `hasDerivAt_abs_rpow` and `contDiff_norm_rpow` in `InnerProductSpace/NormPow.lean`, are
-about the even `|x| ^ p`, whose derivative at `p = 3` is `3 x |x|`, not this odd function).
+whose derivative has a corner. Mathlib's `hasDerivAt_abs_rpow` and `contDiff_norm_rpow` treat the
+even function `|x| ^ p`; `x |x|` is odd.
 -/
 
 @[expose] public section

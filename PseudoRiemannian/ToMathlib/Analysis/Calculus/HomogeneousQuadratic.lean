@@ -12,14 +12,26 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
-/-! # The second derivative of a degree-two homogeneous map
+/-!
+# The second derivative of a degree-two homogeneous map
 
-A quadratic scaling identity along an affine line determines the diagonal entry of the
-Hessian at its base point. Only the germ in the scalar parameter at zero is required.
-For a family `q (a, v)` that is quadratic in `v`, the Hessian at the zero section bounds
-differences uniformly on compact parameter sets: for a fixed parameter from `C²`
-(`IsCompact.exists_norm_sub_le_of_quadratic_lines`), and with the parameter varying too from
-`C³` (`IsCompact.exists_norm_sub_le_add_of_quadratic_lines`).
+A quadratic scaling identity along an affine line determines the diagonal entry of the Hessian at
+its base point; only the germ in the scalar parameter at zero is required. For a family `q (a, v)`
+that is quadratic in `v`, the Hessian at the zero section bounds differences uniformly on compact
+parameter sets, in normed spaces of any dimension.
+
+## Main statements
+
+* `ContDiffAt.sndFDeriv_apply_of_quadratic_line`: the diagonal entry of the Hessian from a
+  quadratic line.
+* `IsCompact.exists_norm_sub_le_of_quadratic_lines`: the uniform estimate at a fixed parameter,
+  from `C²` at the zero section.
+* `IsCompact.exists_norm_sub_le_add_of_quadratic_lines`: the estimate with the parameter varying
+  too, from `C³` at the zero section.
+
+## Implementation notes
+
+Compactness of the parameter set is needed: `q (a, v) = a v²` on `K = ℝ` has no common constant.
 -/
 
 public section
@@ -66,12 +78,9 @@ open Set
 variable {A V W : Type*} [NeZero (2 : 𝕜)] [NormedAddCommGroup A] [NormedSpace 𝕜 A]
   [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
 
-/-- A jointly `C²` family at the zero section whose restrictions to scalar lines are
-quadratic admits a uniform bilinear difference estimate on compact parameter sets.
-The normed spaces of arguments and values may be infinite dimensional. FORCED: compactness, since
-`q (a, v) = a v²` on `K = ℝ` has no common constant; the line condition, since `q (a, v) = v`
-violates the bound at small `v`. ROUTE: `C²` at the zero section, which makes the Hessian
-coefficient continuous, hence bounded on `K`. -/
+/-- A jointly `C²` family at the zero section whose restrictions to scalar lines are quadratic
+admits a uniform bilinear difference estimate on compact parameter sets: the Hessian coefficient
+is continuous, hence bounded on `K`. -/
 theorem IsCompact.exists_norm_sub_le_of_quadratic_lines {K : Set A} (hK : IsCompact K)
     {q : A × V → W} (hc : ∀ a ∈ K, ContDiffAt 𝕜 2 q (a, 0))
     (hq : ∀ a ∈ K, ∀ v : V, (fun t : 𝕜 ↦ q (a, t • v)) =ᶠ[𝓝 0] fun t ↦ t ^ 2 • q (a, v)) :
@@ -116,12 +125,9 @@ section RCLike
 
 variable {𝕂 : Type*} [RCLike 𝕂] [NormedSpace 𝕂 A] [NormedSpace 𝕂 V] [NormedSpace 𝕂 W]
 
-/-- A jointly `C³` family at the zero section whose restrictions to scalar lines are
-quadratic admits a uniform difference estimate on a compact parameter set `K` in which the
-parameter varies too: the second-derivative coefficient is Lipschitz on `K`. The normed
-spaces may be infinite dimensional and `K` may be disconnected. FORCED as in
-`IsCompact.exists_norm_sub_le_of_quadratic_lines`. ROUTE: `C³` at the zero section makes the
-Hessian coefficient `C¹`, hence Lipschitz on `K`; any Lipschitz Hessian coefficient would do. -/
+/-- A jointly `C³` family at the zero section whose restrictions to scalar lines are quadratic
+admits a uniform difference estimate on a compact parameter set `K` in which the parameter varies
+too: the Hessian coefficient is `C¹`, hence Lipschitz on `K`, which may be disconnected. -/
 theorem IsCompact.exists_norm_sub_le_add_of_quadratic_lines {K : Set A} (hK : IsCompact K)
     {q : A × V → W} (hc : ∀ a ∈ K, ContDiffAt 𝕂 3 q (a, 0))
     (hq : ∀ a ∈ K, ∀ v : V, (fun t : 𝕂 ↦ q (a, t • v)) =ᶠ[𝓝 0] fun t ↦ t ^ 2 • q (a, v)) :

@@ -12,20 +12,19 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Prod
 /-!
 # Arithmetic of `minSmoothness`, and Schwarz along a fibre
 
-`minSmoothness 𝕜 n` is `n` over `ℝ`- or `ℂ`-like fields and `ω` otherwise. Adding finitely many
-derivatives commutes with it up to `≤`, and over `ℝ`- or `ℂ`-like fields it is below `∞` at every
-finite order.
+`minSmoothness 𝕜 n` is `n` over `ℝ`- or `ℂ`-like fields and `ω` otherwise. This file records
+inequalities for it at natural orders, consequences of Mathlib's `minSmoothness_add` and
+`minSmoothness_of_isRCLikeNormedField`, and two applications of the symmetry of second derivatives
+within a set accumulated by its interior, so that corners are included.
 
-`fderivWithin_fderiv_comp_prodMk_apply_eq` differentiates an identity along one fibre of
-`s ×ˢ univ`, for `g : E × F → G` into any normed space: if `D g (y, w') (c, A w') = D w'` for
-every `w'`, the fibre derivative `∂_w g` moves in the direction `(c, A w)` by
-`-∂_w g (y, w) ∘ A + D` (Schwarz within `s ×ˢ univ`, the base `s` accumulated by its interior at
-`y`, so corners are included).
+## Main statements
 
-`hasDerivAt_fderivWithin_apply_of_hasDerivAt` exchanges a time derivative with a space derivative
-within `s`: if `∂_t K (t₀, y) = X y` near `y₀` in `s`, then `t ↦ ∂_y K (t, y₀) w` has derivative
-`D X (y₀) w` at `t₀` (Schwarz within `univ ×ˢ s`, corners included). It is the chart step of the
-flow relation for the complete lift.
+* `fderivWithin_fderiv_comp_prodMk_apply_eq`: differentiating an identity along one fibre of
+  `s ×ˢ univ`. If `D g (y, w') (c, A w') = D w'` for every `w'`, the fibre derivative `∂_w g`
+  moves in the direction `(c, A w)` by `-∂_w g (y, w) ∘ A + D`.
+* `hasDerivAt_fderivWithin_apply_of_hasDerivAt`: a time derivative through a space derivative
+  within `s`. If `∂_t K (t₀, y) = X y` near `y₀` in `s`, then `t ↦ ∂_y K (t, y₀) w` has derivative
+  `D X (y₀) w` at `t₀`.
 -/
 
 @[expose] public section
@@ -33,9 +32,8 @@ flow relation for the complete lift.
 open Set
 open scoped ContDiff
 
-/--
-The honest smoothness budget is monotone with respect to adding a finite number of derivatives.
--/
+/-- Adding `n` derivatives to the order `m` commutes with `minSmoothness` up to `≤`: Mathlib's
+`minSmoothness_add` at natural orders, as an inequality. -/
 theorem minSmoothness_nat_add_nat_le {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     (m n : ℕ) :
     minSmoothness 𝕜 m + n ≤ minSmoothness 𝕜 (m + n) := by
@@ -43,18 +41,15 @@ theorem minSmoothness_nat_add_nat_le {𝕜 : Type*} [NontriviallyNormedField �
   · simp
   · simp [minSmoothness, h]
 
-/--
-The `C²` smoothness budget needed after taking `n` iterated derivatives is already contained in the
-honest order-sensitive hypothesis for order `n + 2`.
--/
+/-- `minSmoothness 𝕜 2 + n ≤ minSmoothness 𝕜 (n + 2)`: Mathlib's `minSmoothness_add` at `2` and
+`n`, as an inequality. -/
 theorem minSmoothness_two_add_nat_le {𝕜 : Type*} [NontriviallyNormedField 𝕜] (n : ℕ) :
     minSmoothness 𝕜 2 + n ≤ minSmoothness 𝕜 (n + 2) := by
   simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm, add_assoc, add_comm, add_left_comm] using
     minSmoothness_nat_add_nat_le (𝕜 := 𝕜) 2 n
 
-/--
-Over `ℝ`- or `ℂ`-like fields the honest order-`k` smoothness budget is below `C^∞`.
--/
+/-- Over `ℝ`- or `ℂ`-like fields `minSmoothness 𝕜 k ≤ ∞` at every natural order: a consequence of
+Mathlib's `minSmoothness_of_isRCLikeNormedField`. -/
 theorem minSmoothness_natCast_le_infty
     (𝕜 : Type*) [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜] (k : ℕ) :
     minSmoothness 𝕜 k ≤ ∞ := by
@@ -68,7 +63,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **Differentiating an identity along one fibre.** If `D g (y, w') (c, A w') = D w'` for every
+/-- Differentiating an identity along one fibre. If `D g (y, w') (c, A w') = D w'` for every
 `w'`, then the derivative of the fibre derivative `∂_w g` in the direction `(c, A w)` is
 `-∂_w g (y, w) ∘ A + D` (Schwarz within `s ×ˢ univ`, `s` accumulated by its interior at `y`). -/
 theorem fderivWithin_fderiv_comp_prodMk_apply_eq {n : ℕ∞ω} {s : Set E} {g : E × F → G}
@@ -110,7 +105,7 @@ theorem fderivWithin_fderiv_comp_prodMk_apply_eq {n : ℕ∞ω} {s : Set E} {g :
   abel
 
 open Filter Topology in
-/-- **A time derivative through a space derivative.** If `K` is `C²` within `univ ×ˢ s` at
+/-- A time derivative through a space derivative. If `K` is `C²` within `univ ×ˢ s` at
 `(t₀, y₀)` and `t ↦ K (t, y)` has derivative `X y` at `t₀` for `y` near `y₀` in `s`, with `X`
 differentiable within `s` at `y₀`, then `t ↦ ∂_y K (t, y₀) w` has derivative `D X (y₀) w` at `t₀`
 (Schwarz within `univ ×ˢ s`, `s` accumulated by its interior at `y₀`). -/

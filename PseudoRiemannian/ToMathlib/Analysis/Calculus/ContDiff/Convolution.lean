@@ -13,7 +13,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 For the scalar convolution `f ⋆[lsmul 𝕜 𝕜, μ] g`, Mathlib's
 `HasCompactSupport.hasFDerivAt_convolution_right` writes the derivative with the bilinear map
 `(lsmul 𝕜 𝕜).precompR G`; that map is `lsmul 𝕜 𝕜` again, so the derivative is the scalar
-convolution of `f` with `fderiv 𝕜 g`, the form `ContDiffBump.dist_normed_convolution_le` reads.
+convolution of `f` with `fderiv 𝕜 g` (`HasCompactSupport.hasFDerivAt_lsmul_convolution_right`),
+the form `ContDiffBump.dist_normed_convolution_le` reads.
 -/
 
 @[expose] public section

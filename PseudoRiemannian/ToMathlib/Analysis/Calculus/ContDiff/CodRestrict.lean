@@ -20,15 +20,13 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.NormedSpace
 # Corestriction of `C^n` maps to a closed submodule, and to a complemented one
 
 A map into a normed space with values in a closed submodule `S` is as smooth into `S` as into the
-ambient space, for every `n ≤ ∞` and in every characteristic; Mathlib has the converse, since
-`S.subtypeL` is smooth. Closedness enters only through `HasFDerivAt.apply_mem_of_isClosed`
-(difference quotients lie in `S`), and a Taylor series corestricts termwise; the recursion is on
-the order at fixed types, so `E` and `F` keep independent universes. Without closedness the
-corestriction holds as soon as every iterated derivative of order `≤ n` lies in `S`. The order `ω`
-asks for power-series coefficients, which closedness does not reach; a complemented `S` reaches
-every order, through a continuous projection.
+ambient space, for every `n ≤ ∞` and in every characteristic; the converse holds since
+`Submodule.subtypeL` is smooth. Without closedness the corestriction holds as soon as every
+iterated derivative of order `≤ n` lies in `S`, and a complemented `S` is reached at every order,
+`ω` included, through a continuous projection. Accordingly an isometric embedding of the codomain
+with closed, or complemented, range reflects smoothness.
 
-## Main results
+## Main statements
 
 * `HasFDerivAt.apply_mem_of_isClosed`, `HasFDerivWithinAt.apply_mem_of_isClosed`: a derivative of
   an `S`-valued map is `S`-valued.
@@ -48,6 +46,13 @@ every order, through a continuous projection.
   `LinearIsometry.comp_contDiff_iff_of_closedComplemented` (complemented range, every `n`),
   `LinearIsometry.exists_leftInverse_of_closedComplemented`: reflection along an isometric
   embedding of the codomain.
+
+## Implementation notes
+
+Closedness enters only through `HasFDerivAt.apply_mem_of_isClosed`: difference quotients lie in
+`S`. The Taylor series corestricts termwise, by recursion on the order at fixed types, so `E` and
+`F` keep independent universes. The order `ω` asks for power-series coefficients, which closedness
+does not reach.
 -/
 
 @[expose] public section

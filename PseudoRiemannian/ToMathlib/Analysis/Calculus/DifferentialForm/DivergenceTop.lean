@@ -13,21 +13,24 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.TraceRankOne
 /-!
 # `d (i_V (m f)) = (Dm V + tr (DV) m) f` for a top form `f`
 
-`extDerivWithin_curryLeft_smulRight`: on a space of dimension at most `n + 1`, for a scalar top
-form `f`, a function `m` with values in any normed space and a vector field `V`, both
-differentiable within `s` at `z`,
-`extDerivWithin (w ↦ i_{V w} (f ⊗ m w)) s z = f ⊗ (Dm (V z) + tr (DV) • m z)`. The Leibniz rule
-(`ContinuousLinearMap.hasFDerivWithinAt_of_bilinear`) splits the derivative; the trace identity
-(`ContinuousAlternatingMap.alternatizeUncurryFin_curryLeft_comp_eq_trace_smul`) and its rank-one
-case (`ContinuousAlternatingMap.alternatizeUncurryFin_eq_smulRight`) evaluate the two parts. This is
-the chart formula of the divergence of a density; `differentiableWithinAt_curryLeft_smulRight` is
-the companion regularity. Helpers: `ContinuousAlternatingMap.smulRight_eq_toSpanSingleton_comp`
-(`f ⊗ ·` as a continuous linear map) and
-`ContinuousAlternatingMap.alternatizeUncurryFin_eq_trace_smul_of_apply` (the trace identity for a
-map given pointwise). Division-free; no completeness, any
-nontrivially normed field. The rank bound is the trace identity's (forced there).
+On a space of dimension at most `n + 1`, let `f` be a scalar top form, `m` a map into a normed
+space and `V` a vector field, both differentiable within `s` at `z`. Then
+`extDerivWithin (w ↦ i_{V w} (f ⊗ m w)) s z = f ⊗ (Dm (V z) + tr (DV) • m z)`: the Leibniz rule
+splits the derivative, and the trace identity
+`ContinuousAlternatingMap.alternatizeUncurryFin_curryLeft_comp_eq_trace_smul` evaluates the two
+parts. This is the chart formula for the divergence of a density.
 
-Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/Basic.lean`.
+## Main statements
+
+* `extDerivWithin_curryLeft_smulRight`: the formula above.
+* `differentiableWithinAt_curryLeft_smulRight`: the companion regularity.
+* `ContinuousAlternatingMap.alternatizeUncurryFin_eq_trace_smul_of_apply`: the trace identity
+  for a map given pointwise as `v ↦ i_{A v} g`.
+
+## Implementation notes
+
+The proof is division-free, over any nontrivially normed field, with no completeness. The
+dimension bound is that of the trace identity.
 -/
 
 @[expose] public section
@@ -79,7 +82,7 @@ theorem alternatizeUncurryFin_eq_trace_smul_of_apply {n : ℕ} (h : finrank 𝕜
 end ContinuousAlternatingMap
 
 open ContinuousAlternatingMap in
-/-- **`d (i_V (m f)) = (Dm V + tr (DV) m) f` for a top form `f`**: on a space of dimension at most
+/-- `d (i_V (m f)) = (Dm V + tr (DV) m) f` for a top form `f`: on a space of dimension at most
 `n + 1`, for `m` and `V` differentiable within `s` at `z`. -/
 theorem extDerivWithin_curryLeft_smulRight {n : ℕ} (h : finrank 𝕜 E ≤ n + 1)
     (f : E [⋀^Fin (n + 1)]→L[𝕜] 𝕜) {m : E → F} {V : E → E} {s : Set E} {z : E}

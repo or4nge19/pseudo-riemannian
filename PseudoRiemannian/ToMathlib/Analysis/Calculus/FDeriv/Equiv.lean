@@ -12,12 +12,9 @@ public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 
 `HasFDerivWithinAt.mapsTo_posTangentConeAt`: a derivative within `s` sends the positive tangent
 cone of `s` into that of any set `t` that `f` maps `s` into near the point. Mathlib's
-`HasFDerivWithinAt.mapsTo_tangent_cone` (`Analysis/Calculus/FDeriv/Equiv.lean`) carries the tangent
-cone over the scalar field into that of `f '' s`; over `ℝ` that cone is two-sided and cannot tell a
-half-space from its complement, and its target is the image, not a germ.
-
-Upstream target: `Mathlib/Analysis/Calculus/FDeriv/Equiv.lean`, after
-`HasFDerivWithinAt.mapsTo_tangent_cone`.
+`HasFDerivWithinAt.mapsTo_tangent_cone` carries the tangent cone over the scalar field into that of
+`f '' s`; over `ℝ` that cone is two-sided and cannot tell a half-space from its complement, and its
+target is the image, not a germ.
 -/
 
 @[expose] public section
@@ -28,7 +25,7 @@ open scoped Topology
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {f : E → F} {s : Set E} {t : Set F} {x : E}
 
-/-- **Derivatives within a set carry positive tangent cones into a target germ**: if `f` has the
+/-- Derivatives within a set carry positive tangent cones into a target germ: if `f` has the
 derivative `f'` within `s` at `x` and sends `s` into `t` near `x`, then `f'` sends the positive
 tangent cone of `s` at `x` into that of `t` at `f x`. -/
 theorem HasFDerivWithinAt.mapsTo_posTangentConeAt {f' : E →L[ℝ] F}

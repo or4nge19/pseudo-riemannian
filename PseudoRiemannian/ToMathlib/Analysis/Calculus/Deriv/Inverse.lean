@@ -22,7 +22,7 @@ antitone on `f '' U` with open image `U`, hence continuous
 (`StrictMonoOn.continuousAt_of_image_mem_nhds`, through `z ↦ -z` in the antitone case), and the easy
 half of the inverse function theorem (`HasDerivAt.of_local_left_inverse`) gives its derivative
 `1 / f'`. Mathlib has the local version (`HasStrictDerivAt.to_localInverse`); here the inverse is
-one function on the whole image, which is what a global reparametrization needs.
+one function on the whole image.
 
 ## Main statements
 
@@ -32,16 +32,10 @@ one function on the whole image, which is what a global reparametrization needs.
 * `hasDerivAt_invFunOn_of_hasDerivAt_ne_zero`: **the inverse is differentiable on the image, with
   derivative `(f' (g y))⁻¹`**, together with the two inverse identities.
 
-## Hypotheses
+## Implementation notes
 
-* `hU : IsOpen U`, in `isOpen_image_of_hasDerivAt_ne_zero` and
-  `hasDerivAt_invFunOn_of_hasDerivAt_ne_zero` only. FORCED there: on `U = [0, 1]` with `f = id`
-  the image `[0, 1]` is not open, and `invFunOn id [0, 1]` is the identity on `[0, 1]` and
-  constant (the junk value `Classical.choice`) on `(-∞, 0)`, so it has no derivative `1` at `0`.
-  The monotonicity statement holds on every convex set.
-* `hc : Convex ℝ U`. FORCED for injectivity: on `U = (0, 1) ∪ (2, 3)`, `f x = x` on `(0, 1)` and
-  `f x = x - 2` on `(2, 3)` has derivative `1` and is not injective.
-* `hf' : f' ≠ 0`. FORCED for injectivity: `f x = x²` on `(-1, 1)` is not injective.
+Convexity and `f' ≠ 0` are needed for injectivity: `x ↦ x²` on `(-1, 1)` is not injective, nor
+is the map equal to `x` on `(0, 1)` and to `x - 2` on `(2, 3)`.
 -/
 
 public section
@@ -51,7 +45,7 @@ open scoped Topology
 
 variable {f f' : ℝ → ℝ} {U : Set ℝ}
 
-/-- **A nonvanishing derivative on a convex set has constant sign** (Darboux), so the function is
+/-- A nonvanishing derivative on a convex set has constant sign (Darboux), so the function is
 strictly monotone or strictly antitone there. -/
 theorem strictMonoOn_or_strictAntiOn_of_hasDerivAt_ne_zero (hc : Convex ℝ U)
     (hf : ∀ x ∈ U, HasDerivAt f (f' x) x) (hf' : ∀ x ∈ U, f' x ≠ 0) :
@@ -67,7 +61,7 @@ theorem strictMonoOn_or_strictAntiOn_of_hasDerivAt_ne_zero (hc : Convex ℝ U)
     rw [(hf x (interior_subset hx)).deriv]
     exact hpos x (interior_subset hx)
 
-/-- **The image of an open convex set under a function with nonvanishing derivative is open**:
+/-- The image of an open convex set under a function with nonvanishing derivative is open:
 for `x ∈ U` pick `x₁ < x < x₂` in `U`; the intermediate value theorem puts the neighbourhood of
 `f x` between `f x₁` and `f x₂` in the image. -/
 theorem isOpen_image_of_hasDerivAt_ne_zero (hU : IsOpen U) (hc : Convex ℝ U)
@@ -88,8 +82,8 @@ theorem isOpen_image_of_hasDerivAt_ne_zero (hU : IsOpen U) (hc : Convex ℝ U)
   · exact mem_of_superset (Icc_mem_nhds (hanti hx h₂ (by linarith)) (hanti h₁ hx (by linarith)))
       ((intermediate_value_Icc' hle hcont).trans (image_mono hsub))
 
-/-- **A function with nonvanishing derivative on an open convex set has a differentiable inverse
-on its image**: `g = invFunOn f U` inverts `f` on both sides and `g' (y) = (f' (g y))⁻¹`. The
+/-- A function with nonvanishing derivative on an open convex set has a differentiable inverse
+on its image: `g = invFunOn f U` inverts `f` on both sides and `g' (y) = (f' (g y))⁻¹`. The
 inverse is continuous because it is strictly monotone or antitone with open image `U`. -/
 theorem hasDerivAt_invFunOn_of_hasDerivAt_ne_zero (hU : IsOpen U) (hc : Convex ℝ U)
     (hf : ∀ x ∈ U, HasDerivAt f (f' x) x) (hf' : ∀ x ∈ U, f' x ≠ 0) :

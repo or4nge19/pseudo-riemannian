@@ -13,29 +13,29 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Spl
 # The splitting projectors of alternating forms are bounded and smooth in the splitting
 
 `ContinuousAlternatingMap.splitProj h v s` is the `s`-th homogeneous component of the splitting of
-alternating forms induced by a splitting `h + v` of vectors
-(`Topology/Algebra/Module/Alternating/Split.lean`). On normed spaces it is bounded, and the family
-`(h, v) ↦ splitProj h v s` is `C^n` for every `n ≤ ∞`.
-
-Both facts are read off the ambient multilinear picture: `ambientSplitProj h v s` is the same sum
-of mixed composites, landing in multilinear maps, where it is visibly a continuous linear map
-depending continuous-multilinearly on the slot data. The inclusion of alternating into multilinear
-maps is an isometry with closed range, so the bound transfers and
-`LinearIsometry.postcomp_comp_contDiff_iff` reflects the smoothness back — the same
-projection-free device as `Precomp.lean`, and for the same reason: no characteristic, rank or
-completeness hypothesis enters, and nothing divides.
+alternating forms induced by a splitting `h + v` of vectors. On normed spaces it is bounded, and
+the family `(h, v) ↦ splitProj h v s` is `C^n` for every `n ≤ ∞`, with no characteristic, rank or
+completeness hypothesis.
 
 ## Main definitions
 
-* `ContinuousAlternatingMap.ambientMixedComp`, `ContinuousAlternatingMap.ambientSplitProj` — the
+* `ContinuousAlternatingMap.ambientMixedComp`, `ContinuousAlternatingMap.ambientSplitProj`: the
   mixed composite and the `s`-th component, bundled as continuous linear maps into multilinear
   maps.
-* `ContinuousAlternatingMap.splitProjL` — the `s`-th component as a continuous linear map.
+* `ContinuousAlternatingMap.splitProjL`: the `s`-th component as a continuous linear map.
 
-## Main results
+## Main statements
 
-* `ContinuousAlternatingMap.contDiff_splitProjL_of_le_infty` — the family of components is `C^n`
+* `ContinuousAlternatingMap.contDiff_splitProjL_of_le_infty`: the family of components is `C^n`
   in the pair `(h, v)`, for every `n ≤ ∞`.
+
+## Implementation notes
+
+Both facts are read off the ambient multilinear picture, where `ambientSplitProj h v s` is a
+continuous linear map depending continuous-multilinearly on the slot data. The inclusion of
+alternating into multilinear maps is an isometry with closed range, so the bound transfers and
+`LinearIsometry.postcomp_comp_contDiff_iff` reflects the smoothness back, as in
+`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM`; nothing divides.
 -/
 
 @[expose] public section
@@ -90,7 +90,7 @@ theorem ambientSplitProj_apply (h v : E →L[𝕜] F) (s : ℕ) (θ : F [⋀^ι]
   rw [toContinuousMultilinearMap_splitProj, ambientSplitProj, _root_.sum_apply]
   exact Finset.sum_congr rfl fun S _ ↦ ambientMixedComp_apply h v S θ
 
-/-- **The `s`-th component of the splitting as a continuous linear map.** Its bound is the operator
+/-- The `s`-th component of the splitting as a continuous linear map. Its bound is the operator
 norm of the ambient component, because the inclusion of alternating into multilinear maps is an
 isometry. -/
 noncomputable def splitProjL (h v : E →L[𝕜] F) (s : ℕ) :
@@ -136,7 +136,7 @@ theorem contDiff_ambientSplitProj {n : ℕ∞ω} (s : ℕ) :
     ContinuousLinearMap.contDiff _
   exact hpost.comp hslot
 
-/-- **The splitting projectors are `C^n` in the splitting**, for every `n ≤ ∞` and over an
+/-- The splitting projectors are `C^n` in the splitting, for every `n ≤ ∞` and over an
 arbitrary nontrivially normed field. -/
 theorem contDiff_splitProjL {n : ℕ∞} (s : ℕ) :
     ContDiff 𝕜 (n : ℕ∞ω) fun p : (E →L[𝕜] F) × (E →L[𝕜] F) ↦

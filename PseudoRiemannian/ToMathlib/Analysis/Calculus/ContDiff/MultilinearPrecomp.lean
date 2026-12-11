@@ -17,7 +17,8 @@ Precomposing a continuous multilinear map with continuous linear maps `f i` in t
 continuous multilinear map `compContinuousLinearMapContinuousMultilinear` evaluated at `f`, hence
 continuously polynomial in `f` (`cpolynomialAt_compContinuousLinearMapL`). On the diagonal
 `fun _ ↦ f` it is a homogeneous polynomial of degree `card ι` in `f`, so `C^n` for every `n`, `ω`
-included, over any nontrivially normed field (`contDiff_compContinuousLinearMapL`).
+included, over any nontrivially normed field (`contDiff_compContinuousLinearMapL`). The diagonal
+is the continuous linear map `ContinuousLinearMap.diagCLM`.
 -/
 
 @[expose] public section

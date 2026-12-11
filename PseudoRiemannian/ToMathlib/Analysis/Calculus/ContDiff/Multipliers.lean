@@ -16,29 +16,27 @@ public import Mathlib.Topology.Instances.Matrix
 
 Let `ℓ a y` (`a` in a finite type) and `m y` be linear forms on a vector space `X`, depending on a
 parameter `y`, with `m y` in the span of the `ℓ a y`. When the `ℓ a y` are linearly independent,
-the coefficients are read off by Cramer's rule on finitely many test vectors
-(`LinearIndependent.exists_det_ne_zero`, `Module.Dual.eq_sum_smul_of_det_ne_zero`), so they are
-as regular in `y` as the evaluations `y ↦ ℓ a y x`, `y ↦ m y x`:
+the coefficients are read off by Cramer's rule on finitely many test vectors, so they are as
+regular in `y` as the evaluations `y ↦ ℓ a y x` and `y ↦ m y x`. No topology on `X` is used.
 
-* `Module.Dual.exists_contDiffOn_eq_sum_smul` — `C^n` multipliers on any set where the family is
-  independent. No topology on `X`; only the evaluations are assumed `C^n`. Independence at every
-  point is forced: `ℓ y = y ^ 2 • id`, `m y = y • id` on `ℝ` admit no continuous multiplier
-  (`Counterexample.not_exists_continuous_smul_sq`).
-* `Module.Dual.mem_span_of_frequently` — membership in the span passes to limits at an
-  independent limit family. Independence of the limit is forced (by hand: `ℓ y = y • f`,
-  `m y = f`, `y → 0`), and so is `T2Space` of the field (by hand: the indiscrete topology).
-* `Module.Dual.dense_iUnion_interior_setOf_mem_span` — **Baire**: if every `m y` lies in the span
-  of one of countably many independent families, the points near which one family carries `m`
-  are dense, so multipliers exist near a dense open set of parameters. `BaireSpace` is forced (by
-  hand: on `ℚ`, `ℓ k y = e₁* + (y - q k) • e₂*` and `m = e₁*`, each set is `{q k}`).
+## Main statements
 
-The `C^n` determinant and Cramer map, `ContDiffWithinAt.matrix_det` and
-`ContDiffWithinAt.matrix_cramer`, are the smooth counterparts of `Continuous.matrix_det` and
-`Continuous.matrix_cramer`, over any normed commutative algebra.
+* `Module.Dual.exists_contDiffOn_eq_sum_smul`: `C^n` multipliers on any set where the family is
+  independent.
+* `Module.Dual.mem_span_of_frequently`: membership in the span passes to limits at an independent
+  limit family.
+* `Module.Dual.dense_iUnion_interior_setOf_mem_span`: if every `m y` lies in the span of one of
+  countably many independent families, the parameters near which one family carries `m` are
+  dense (Baire).
+* `ContDiffWithinAt.matrix_det`, `ContDiffWithinAt.matrix_cramer`: the smooth counterparts of
+  `Continuous.matrix_det` and `Continuous.matrix_cramer`, over any normed commutative algebra.
+* `LinearIndependent.exists_det_ne_zero`, `Module.Dual.eq_sum_smul_of_det_ne_zero`: Cramer's rule
+  on test vectors.
 
-Upstream targets: `Mathlib/Analysis/Calculus/ContDiff/Operations.lean` (the determinant and Cramer
-map), `Mathlib/LinearAlgebra/Matrix/Adjugate.lean` (the three algebraic lemmas),
-`Mathlib/Analysis/Calculus/ContDiff/Multipliers.lean` (the rest).
+## Implementation notes
+
+Independence at every point is needed: `ℓ y = y ^ 2 • id` and `m y = y • id` on `ℝ` admit no
+continuous multiplier.
 -/
 
 @[expose] public section
@@ -90,7 +88,7 @@ theorem Module.Dual.cramer_sum_smul (ℓ : ι → Module.Dual K X) (x : ι → X
     Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
     Matrix.smul_mulVec, Matrix.one_mulVec]
 
-/-- **Linearly independent forms have test vectors** on which they form an invertible matrix. -/
+/-- Linearly independent forms have test vectors on which they form an invertible matrix. -/
 theorem LinearIndependent.exists_det_ne_zero {ℓ : ι → Module.Dual K X}
     (hℓ : LinearIndependent K ℓ) : ∃ x : ι → X, (Matrix.of fun b a => ℓ a (x b)).det ≠ 0 := by
   choose x hx using fun b : ι => (LinearMap.range_eq_top (f := LinearMap.pi ℓ)).1 (by
@@ -101,7 +99,7 @@ theorem LinearIndependent.exists_det_ne_zero {ℓ : ι → Module.Dual K X}
     Matrix.det_one) one_ne_zero⟩
   simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using congrFun (hx b) a
 
-/-- **The coefficients of a form in the span**, by Cramer's rule on test vectors. -/
+/-- The coefficients of a form in the span, by Cramer's rule on test vectors. -/
 theorem Module.Dual.eq_sum_smul_of_det_ne_zero {ℓ : ι → Module.Dual K X} {m : Module.Dual K X}
     {x : ι → X} (hx : (Matrix.of fun b a => ℓ a (x b)).det ≠ 0)
     (hm : m ∈ span K (range ℓ)) :
@@ -117,7 +115,7 @@ section Closed
 variable {K : Type*} [Field K] [TopologicalSpace K] [IsTopologicalDivisionRing K] [T2Space K]
   {X : Type*} [AddCommGroup X] [Module K X] {ι : Type*} [Fintype ι]
 
-/-- **Membership in the span passes to limits** at an independent limit family, the forms
+/-- Membership in the span passes to limits at an independent limit family, the forms
 converging on each vector. -/
 theorem Module.Dual.mem_span_of_frequently {Y : Type*} {l : Filter Y}
     {ℓ : ι → Y → Module.Dual K X} {m : Y → Module.Dual K X} {ℓ₀ : ι → Module.Dual K X}
@@ -150,7 +148,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
   {X : Type*} [AddCommGroup X] [Module 𝕜 X] {ι : Type*} [Fintype ι] {n : WithTop ℕ∞}
 
-/-- **Smooth multipliers**: on a set where the forms `ℓ a y` are independent and carry `m y` in
+/-- Smooth multipliers: on a set where the forms `ℓ a y` are independent and carry `m y` in
 their span, the coefficients are `C^n` as soon as every evaluation `y ↦ ℓ a y x`, `y ↦ m y x`
 is. -/
 theorem Module.Dual.exists_contDiffOn_eq_sum_smul {s : Set Y} {ℓ : ι → Y → Module.Dual 𝕜 X}
@@ -178,7 +176,7 @@ section Baire
 variable {K : Type*} [Field K] [TopologicalSpace K] [IsTopologicalDivisionRing K] [T2Space K]
   {X : Type*} [AddCommGroup X] [Module K X]
 
-/-- **Baire for multipliers**: if every `m y` lies in the span of one of countably many
+/-- Baire for multipliers: if every `m y` lies in the span of one of countably many
 everywhere-independent families, the parameters near which a single family carries `m` are
 dense. -/
 theorem Module.Dual.dense_iUnion_interior_setOf_mem_span {Y : Type*} [TopologicalSpace Y]

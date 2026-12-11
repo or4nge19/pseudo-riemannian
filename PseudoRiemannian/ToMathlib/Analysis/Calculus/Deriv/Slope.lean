@@ -13,8 +13,7 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 
 If `f` has derivative `f'` at `x`, then `(f (x + h z) - f x) / h → f' z` as `h → 0`, `h ≠ 0`,
 for every fixed `z`: the difference quotient in the direction `z` at step `h`. This is the form in
-which a rescaled variable `x = x₀ + √λ z` meets a smooth function in a blow-up limit, as the
-energies `E_λ(u + √λ z)` do in I.thm:transition.
+which a rescaled variable `x = x₀ + √λ z` meets a smooth function in a blow-up limit.
 
 Conversely, **Carathéodory's criterion**: if `f s = f x + (s - x) • φ s` near `x` with `φ`
 continuous at `x`, then `f` has derivative `φ x` at `x`. It holds for every topological vector
@@ -39,9 +38,9 @@ public section
 
 open Filter Topology
 
-/-- **Difference quotients along a scaled direction**: if `f` has derivative `f'` at `x`, then
+/-- Difference quotients along a scaled direction: if `f` has derivative `f'` at `x`, then
 `(f (x + h z) - f x) / h → f' z` along any limit in which `h → 0` with `h ≠ 0`. For `z ≠ 0` it is
-the slope form of the derivative (**`hasDerivAt_iff_tendsto_slope_zero`**) at the step `h z`,
+the slope form of the derivative (`hasDerivAt_iff_tendsto_slope_zero`) at the step `h z`,
 times `z`; for `z = 0` both sides vanish. `h ≠ 0` is needed only through `𝓝[≠] 0`: at `h = 0` the
 quotient is the junk value `x / 0 = 0`. -/
 theorem HasDerivAt.tendsto_sub_div_of_tendsto {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f' x)
@@ -77,7 +76,7 @@ theorem hasDerivAt_of_eventuallyEq_add_sub_smul {𝕜 F : Type*} [NontriviallyNo
   rw [hs, ContinuousLinearMap.toSpanSingleton_apply, smul_sub]
   abel
 
-/-- **The slope of a differentiable function tends to its derivative**, in every topological vector
+/-- The slope of a differentiable function tends to its derivative, in every topological vector
 space (the converse of Carathéodory's criterion). -/
 theorem HasDerivAt.tendsto_slope' {𝕜 F : Type*} [NontriviallyNormedField 𝕜]
     [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F]
@@ -92,7 +91,7 @@ theorem HasDerivAt.tendsto_slope' {𝕜 F : Type*} [NontriviallyNormedField 𝕜
   have hs' : s - x ≠ 0 := sub_ne_zero.mpr hs
   simp only [smul_sub, smul_smul, inv_mul_cancel₀ hs', one_smul, sub_add_cancel, slope_def_module]
 
-/-- **A family of linear maps between finite-dimensional spaces is differentiable pointwise**: if
+/-- A family of linear maps between finite-dimensional spaces is differentiable pointwise: if
 each `s ↦ f s v` has derivative `f' v` at `x`, then `f` has derivative `f'` at `x`, for the native
 topology of the space of maps. -/
 theorem hasDerivAt_clm_of_forall_apply {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
@@ -122,7 +121,7 @@ theorem hasDerivAt_clm_of_forall_apply {𝕜 : Type*} [NontriviallyNormedField �
     simp only [φ, Function.update_of_ne hs, slope_def_module, smul_smul, mul_inv_cancel₀ hs',
       one_smul, add_sub_cancel]
 
-/-- **A continuous linear map preserves derivatives**, between topological vector spaces: if `f` has
+/-- A continuous linear map preserves derivatives, between topological vector spaces: if `f` has
 derivative `f'` at `x` then `L ∘ f` has derivative `L f'`. -/
 theorem ContinuousLinearMap.comp_hasDerivAt {𝕜 F G : Type*} [NontriviallyNormedField 𝕜]
     [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F]
@@ -142,7 +141,7 @@ theorem ContinuousLinearMap.comp_hasDerivAt {𝕜 F G : Type*} [NontriviallyNorm
     simp only [Function.comp_apply, φ, Function.update_of_ne hs, slope_def_module, map_smul,
       map_sub, smul_smul, mul_inv_cancel₀ hs', one_smul, add_sub_cancel]
 
-/-- **The derivative of a curve in a closed subspace lies in it**: if `f t ∈ S` for every `t` and
+/-- The derivative of a curve in a closed subspace lies in it: if `f t ∈ S` for every `t` and
 `S` is a closed submodule, then `f' ∈ S`, the limit of the slopes `(t - x)⁻¹ • (f t - f x) ∈ S`. It
 is how a closed operator absorbs a derivative: a curve in its graph has its derivative in the
 graph. -/

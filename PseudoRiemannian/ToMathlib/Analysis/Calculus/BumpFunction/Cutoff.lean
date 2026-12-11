@@ -16,34 +16,29 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Hausdorff
 /-!
 # Smooth cutoffs with derivative bounds
 
-On a real space of dimension `d`, a compact `Z` with `μH[d - 1] Z = 0` has smooth cutoffs `χ`,
-zero near `Z`, one off any given neighbourhood, with `Dχ` compactly supported and `∫ ‖Dχ‖` as
-small as wished (Stokes F8, the S5 brick): cover `Z` by finitely many balls with
-`∑ rᵢ ^ (d - 1)` small, a separate radius for each ball
-(`IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero`), and take the product of
-the complements of one rescaled `ContDiffBump` per doubled ball
-(`MeasureTheory.exists_contDiff_ball_cutoff`, `∫ ‖Dχ‖ ≤ C ∑ rᵢ ^ (d - 1)`). No Minkowski content
-is used. Compact support of `Dχ` keeps the Bochner integral off the junk value `0`.
+Let `μ` be a translation-invariant measure, finite on compacts, on a real normed space of
+dimension `d`. A compact set `Z` with `μH[d - 1] Z = 0` has `C^∞` cutoffs `χ` with values in
+`[0, 1]`, zero near `Z` and one off any given neighbourhood of `Z`, with `Dχ` compactly supported
+and `∫ ‖Dχ‖ dμ` arbitrarily small. Such a `χ` is a product of complements of rescaled
+`ContDiffBump`s over a finite cover of `Z` by balls with `∑ rᵢ ^ (d - 1)` small
+(`IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero`). Separately, every set has
+`C^∞` distance cutoffs whose derivative is bounded by the inverse of the transition width.
 
-`exists_contDiff_infDist_cutoff` gives a smooth cutoff at any set in a finite-dimensional real
-normed space: zero within distance `r`, one beyond `3r`, and derivative norm at most `1/r`.
-Convolving a clipped distance function with a normalized Haar bump preserves its Lipschitz bound.
-The set may be empty and need not be closed or bounded.
+## Main statements
 
-Hypotheses for the capacity cutoffs. The measure is translation-invariant and finite on compacts
-(a multiple of `addHaar`). The capacity theorem needs no finite dimension: off it, `finrank = 0` and
-`μH[-1] Z = 0` forces `Z = ∅` (`one_le_hausdorffMeasure_zero_of_nonempty`), where `χ = 1`.
-Forced: nullity (a segment of length `L` in `ℝ²` with `V` bounded gives `∫ ‖Dχ‖ ≥ 2L`, `χ`
-running `1 → 0 → 1` on each line crossing it); compactness (`Z = ℚ² ∩ [0, 1]²` is `μH[1]`-null,
-`χ` vanishes on the square by continuity, and a neighbourhood of `Z` of small area misses a point
-of it); translation invariance (`|x| ^ (-3/2) dx` on `ℝ²`, locally finite, `Z = {0}`,
-`V = ball 0 1`: along each ray `χ` climbs `0 → 1` where the weight times `|x|` is `≥ 1`, so
-`∫ ‖Dχ‖ ≥ 2π`); `C^∞` cannot rise to `C^ω` (with `Z` nonempty and `V ≠ univ`, an analytic `χ`
-vanishing near `Z` vanishes everywhere); finite dimension in `exists_contDiff_ball_cutoff` (in
-`ℓ²` with `c = {(0, 1)}`, `Dχ` is nonzero at some `tᵢ vᵢ`, `tᵢ ∈ [1, 2]`, along an orthonormal
-sequence, pairwise `≥ √2` apart). Owed: finiteness on compacts has no falsifier (the counting
-measure satisfies the conclusion through the junk value); dropping it needs the
-non-locally-finite invariant measures.
+* `MeasureTheory.exists_contDiff_ball_cutoff`: a cutoff zero on finitely many balls `ball cᵢ rᵢ`
+  and one off the doubled balls, with `∫ ‖Dχ‖ ≤ C ∑ rᵢ ^ (d - 1)` for a constant `C`.
+* `MeasureTheory.exists_contDiff_cutoff_of_hausdorffMeasure_eq_zero`: cutoffs at a compact
+  `μH[d - 1]`-null set with `∫ ‖Dχ‖` arbitrarily small.
+* `exists_contDiff_infDist_cutoff`: a cutoff zero within distance `r` of a set and one beyond
+  `3 * r`, with `‖Dχ‖ ≤ 1 / r`; the set may be empty, unbounded or not closed.
+
+## Implementation notes
+
+`Dχ` is compactly supported so that its Bochner integral is not the junk value `0`. No Minkowski
+content enters, and the null-set statement assumes no finite dimension, since otherwise
+`finrank = 0` and `μH[-1] Z = 0` force `Z = ∅`. Nullity and compactness of `Z` are needed: a
+segment in `ℝ²`, and the `μH[1]`-null set `ℚ² ∩ [0, 1]²`, admit no such cutoffs.
 -/
 
 @[expose] public section
@@ -51,7 +46,7 @@ non-locally-finite invariant measures.
 open Set Filter Metric MeasureTheory Measure Module
 open scoped ENNReal Topology ContDiff Convolution NNReal
 
-/-- **Capacity cutoff for finitely many balls**: one constant `C` such that every finite family
+/-- Capacity cutoff for finitely many balls: one constant `C` such that every finite family
 of balls `ball cᵢ rᵢ` has a smooth `χ ∈ [0, 1]`, zero on the balls, one off the doubled balls,
 with `Dχ` compactly supported and `∫ ‖Dχ‖ ≤ C ∑ rᵢ ^ (d - 1)`. -/
 theorem MeasureTheory.exists_contDiff_ball_cutoff {E : Type*} [NormedAddCommGroup E]
@@ -116,11 +111,9 @@ theorem MeasureTheory.exists_contDiff_ball_cutoff {E : Type*} [NormedAddCommGrou
           exact Finset.sum_congr rfl fun p hp ↦ by
             rw [integral_norm_fderiv_comp_inv_smul_sub μ ψ p.1 (hc p hp), mul_comm]
 
-/-- **Cutoffs at an `H^{d-1}`-null compact set** (F8, the S5 brick): a finite cover of `Z` by
-balls with `∑ rᵢ ^ (d - 1) < ε` (`H^{d-1} Z = 0` and compactness) and the product of the
-complements of `ContDiffBump`s on the doubled balls give `χ`, zero near `Z` and one off any given
-neighbourhood, with `∫ ‖Dχ‖ ≲ ∑ rᵢ ^ (d - 1)`; `Dχ` has compact support, so the Bochner integral
-is not the junk `0`. `H^{d-1}`-nullity is all it uses. -/
+/-- Cutoffs at a null compact set: a compact `Z` with `μH[d - 1] Z = 0` has `C^∞` cutoffs
+`χ ∈ [0, 1]`, zero near `Z` and one off a given neighbourhood of `Z`, with `Dχ` compactly supported
+and `∫ ‖Dχ‖ dμ < ε`. -/
 theorem MeasureTheory.exists_contDiff_cutoff_of_hausdorffMeasure_eq_zero {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
     (μ : Measure E) [IsFiniteMeasureOnCompacts μ] [μ.IsAddLeftInvariant] {Z V : Set E}
@@ -156,8 +149,8 @@ theorem MeasureTheory.exists_contDiff_cutoff_of_hausdorffMeasure_eq_zero {E : Ty
 
 open ContinuousLinearMap
 
-/-- A smooth distance cutoff with transition width `2r` and derivative norm at most `1/r`.
-The construction convolves a clipped distance function with a normalized bump of radius `r/2`. -/
+/-- A smooth distance cutoff with transition width `2 * r` and derivative norm at most `1 / r`,
+obtained by convolving a clipped distance function with a normed bump of radius `r / 2`. -/
 theorem exists_contDiff_infDist_cutoff {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (s : Set V) {r : ℝ} (hr : 0 < r) :
     ∃ c : V → ℝ, ContDiff ℝ ∞ c ∧ (∀ x, c x ∈ Icc 0 1) ∧

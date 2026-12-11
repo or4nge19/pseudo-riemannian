@@ -37,7 +37,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 namespace ContDiffAt
 
-/-- **The implicit function is `C^n` near its base point** whenever the implicit equation is
+/-- The implicit function is `C^n` near its base point whenever the implicit equation is
 `C^n` near the base point, for every `n` including `∞`. Near each graph point the implicit function
 theorem applies again, and local uniqueness identifies the two implicit functions. -/
 theorem eventually_contDiffAt_implicitFunction (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0)

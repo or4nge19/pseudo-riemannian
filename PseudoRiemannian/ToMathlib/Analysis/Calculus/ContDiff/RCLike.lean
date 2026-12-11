@@ -14,23 +14,20 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinea
 # Strict differentiability at the regularity `minSmoothness 𝕜 1`
 
 A map `C^n` at `x` with `minSmoothness 𝕜 1 ≤ n` is strictly differentiable at `x`, over any
-nontrivially normed field (`ContDiffAt.hasStrictFDerivAt_of_minSmoothness`): over `ℝ` or `ℂ`
-through Mathlib's `C¹` form, elsewhere through analyticity. Mathlib's
-`ContDiffAt.hasStrictFDerivAt` asks `RCLike`.
+nontrivially normed field: over `ℝ` or `ℂ` through Mathlib's `C¹` form, elsewhere through
+analyticity. A real map `C¹` within a convex set `s`, whose derivative within `s` at `x` is
+antilipschitz, is antilipschitz near `x` within `s`, corners included.
 
-Hypotheses. `minSmoothness 𝕜 1` is the route's: over `ℝ` or `ℂ` it is `1`; off `RCLike` it is
-`ω`, because the `C¹` proof is the mean value inequality. A falsifier at `C¹` off `RCLike` is owed.
+## Main statements
 
-A map `C¹` within a convex set `s` at `x ∈ s`, with an antilipschitz derivative within `s` at
-`x` where `s` has unique derivatives, is antilipschitz near `x` within `s`
-(`ContDiffWithinAt.exists_antilipschitzWith`): the injective companion of
-`ContDiffWithinAt.exists_lipschitzOnWith`, corners included (the mean value inequality on
-`s ∩ ball x δ` makes `f` approximate its derivative). Convexity is the mean value route's; the
-derivative need not be invertible.
+* `ContDiffAt.hasStrictFDerivAt_of_minSmoothness`: strict differentiability over any nontrivially
+  normed field; Mathlib's `ContDiffAt.hasStrictFDerivAt` asks `RCLike`.
+* `ContDiffWithinAt.exists_antilipschitzWith`: the injective companion of
+  `ContDiffWithinAt.exists_lipschitzOnWith`; the derivative need not be invertible.
 
-Upstream target: `Mathlib/Analysis/Calculus/ContDiff/RCLike.lean` (replacing the `RCLike`
-hypothesis of `ContDiffAt.hasStrictFDerivAt`; the antilipschitz companion beside
-`ContDiffWithinAt.exists_lipschitzOnWith`).
+## Implementation notes
+
+Off `RCLike`, `minSmoothness 𝕜 1` is `ω`, because the `C¹` proof is the mean value inequality.
 -/
 
 @[expose] public section

@@ -13,96 +13,65 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlte
 
 `ContinuousAlternatingMap.compContinuousLinearMapCLM` is a homogeneous polynomial of degree
 `card ι` in the precomposed operator, and it is `C^n` for every `n ≤ ∞` with no hypothesis
-(`Precomp.lean`). At `ω` the situation is different, and this file measures it exactly: the family
-is `C^ω` **iff** it is the diagonal of a continuous `card ι`-linear map with values in the
-alternating operators.
+(`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM`). This file shows that it is `C^ω`
+if and only if it is the diagonal of a continuous `card ι`-linear map with values in the
+alternating operators, a *polynomial lift*. On every line through `A₀`, multilinearity expands
+`θ ∘ (A₀ + t • A)` as a polynomial in `t` whose top coefficient is the family itself, so
+analyticity at a single operator identifies the family with the diagonal of the degree-`card ι`
+term of its power series. No completeness, finite dimension or characteristic hypothesis is used.
 
-The forward direction is the content. Expanding `θ ∘ (A₀ + t • A)` by multilinearity gives the
-exact polynomial identity `Φ (A₀ + t • A) = ∑ m ≤ card ι, tᵐ • splitProjL A₀ A m` on every line
-through `A₀`, whose top coefficient is `Φ` itself. Analyticity at the single point `A₀` therefore
-identifies `Φ` with the diagonal of the degree-`card ι` term of the expansion, by uniqueness of
-one-variable power series (`Analysis/Analytic/PolynomialOnLines.lean`). The converse is the
-composition of a continuous multilinear map with the diagonal, which is continuously polynomial,
-so analyticity at one point already gives `C^ω` everywhere.
+A complement of the alternating maps in the multilinear maps gives a lift, and so does a continuous
+linear section of the alternatization. When `(card ι)!` vanishes in `𝕜` these hypotheses differ,
+since the alternating maps then lie in the kernel of the alternatization; at two slots each is
+equivalent to a lift natural on its side. An algebraic lift always exists, so the question is only
+whether one can be chosen bounded: this is the membership of one element of a Banach space in the
+sum of two closed subspaces, and it passes to bounded retracts of the source and of the target.
 
-No completeness, finite dimensionality or characteristic hypothesis is used.
+Bourbaki, *Variétés* 7.8, records as open whether the functor α_d of 7.8.1 can be defined with no
+restriction on the field or the rank. In general it cannot: over a complete ultrametric field of
+characteristic `2` that is not spherically complete, McCarthy constructs spaces on which
+alternating precomposition is analytic at no operator (not formalised here). The sufficient
+conditions proved in this library, `(card ι)! ≠ 0`, a finite-dimensional source, and a bounded
+unconditional basis on either side with a complete ultrametric value space
+(`ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target`), are
+not necessary: over `K⸨X⸩` the first fails and precomposition is still analytic
+(`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`).
 
-Two hypotheses are known to produce such a lift. A complement of the alternating maps in the
-multilinear maps does (`cpolynomialAt_compContinuousLinearMapCLM_of_closedComplemented`). So does
-a continuous linear **section of the alternatization**, and that is a different hypothesis:
-alternatizing an alternating map multiplies it by `(card ι)!`
-(`ContinuousMultilinearMap.alternatizationCLM_toContinuousMultilinearMap`), so when that scalar
-vanishes in `𝕜` — for two slots in characteristic two, the smallest case — the alternating maps
-lie in the kernel of the alternatization and a section splits that kernel, not the alternating
-maps.
+## Main definitions
 
-Each of the two is *equivalent* to a lift natural on its side, at two slots, over any field and
-with no completeness hypothesis. A section of the alternatization on `F` is the same thing as a
-lift for the pair `(F × F, F)` commuting with the swap of `F × F`
-(`exists_swap_natural_lift_iff_exists_alternatization_section`); a bounded left inverse of the
-inclusion on `E` is the same thing as a lift compatible with `fst`, `snd` and `fst + snd` at the
-pair `(inl, inr)` (`exists_target_natural_lift_iff_exists_projection`). The lifts they produce are
-natural for every operator and at every arity (`liftOfSection_natural`, `liftOfProjection_natural`),
-so a lift obtained from neither hypothesis would be natural on neither side.
+* `ContinuousMultilinearMap.alternatizationCLM`: the undivided alternatization, as a continuous
+  linear map.
+* `ContinuousAlternatingMap.liftOfSection`, `ContinuousAlternatingMap.liftOfProjection`: the lifts
+  built from a section of the alternatization and from a bounded projection onto the alternating
+  maps.
+* `ContinuousAlternatingMap.PrecompCandidate`: the space of candidate lifts.
 
-What is left is purely topological. An algebraic lift always exists, at every arity and in every
-characteristic (`exists_multilinearMap_compContinuousLinearMapCLM`); the question is only whether
-one can be chosen bounded, and that is the membership of one explicit element of one Banach space
-in the sum of two explicit closed subspaces
-(`contDiff_omega_compContinuousLinearMapCLM_iff_ambient_mem_sup`,
-`PrecompCandidate.isClosed_altValued`, `PrecompCandidate.isClosed_diagVanishing`), equivalently
-the extension of one bounded multilinear map prescribed on the diagonal and on the degenerate
-tuples (`contDiff_omega_compContinuousLinearMapCLM_iff_exists_extension`). It passes to bounded
-retracts of the source and of the target (`contDiff_omega_compContinuousLinearMapCLM_of_retract`,
-`contDiff_omega_compContinuousLinearMapCLM_of_retract_target`), so a counterexample on a retract
-is a counterexample on every space retracting onto it.
+## Main statements
 
-Whether a lift exists with no hypothesis at all is the question Bourbaki, *Variétés* 7.8, records
-as open ("On ignore si la définition du foncteur `α_d` donnée dans 7.8.1 peut se faire sans aucune
-restriction"). In general it does not: over a complete ultrametric field of characteristic `2`
-that is not spherically complete, with `E = F = ℓ^∞(ℕ, 𝕜)`, `ι = Fin 2` and `G` the closed span of
-the `x ⊗ y + y ⊗ x` in `ℓ^∞(ℕ × ℕ, 𝕜)`, alternating precomposition is analytic at no operator
-and `C^n` exactly for `n ≤ ∞` (McCarthy, github.com/Deicyde/alternating-analytic-counterexample,
-2026; ported as `Counterexample.exists_charTwo_not_analyticAt_compContinuousLinearMapCLM` through
-`analyticAt_compContinuousLinearMapCLM_iff`), and then for every `ι` with `2 ≤ card ι` on every
-pair retracting onto `ℓ^∞` (`Counterexample.not_analyticAt_compContinuousLinearMapCLM_of_retract`,
-in `Counterexamples/AlternatingAnalytic/Consequences.lean`). Over every field of
-characteristic `p ≤ card ι` the lift fails for some `E`, `F` and a `G` whose norm is not
-equivalent to an ultrametric one (McCarthy,
-github.com/Deicyde/alternating-analytic-characteristic-p, 2026, Theorem 6.1(1), machine-checked
-there; not formalised in this tree). So `(card ι)! ≠ 0` is the exact condition on `𝕜` and `ι`
-alone over all normed spaces: sufficient by `contDiff_compContinuousLinearMapCLM_of_neZero`,
-necessary by that theorem. The cases this tree proves are `(card ι)! ≠ 0` in `𝕜`
-(`contDiff_compContinuousLinearMapCLM_of_neZero`), `E` finite-dimensional over a complete field
-(`contDiff_compContinuousLinearMapCLM_of_finiteDimensional`), and a bounded unconditional basis on
-either side over a complete ultrametric target
-(`contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target` and `_source`, in
-`Analysis/Normed/Module/Alternating/TriangularTruncation.lean`), together with everything these
-give by retraction. Each is sufficient and none is necessary: over `K⸨X⸩` the first fails and
-precomposition is still analytic (`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`).
-
-## Main results
-
-* `ContinuousAlternatingMap.compContinuousLinearMapCLM_add_smul` — the polynomial identity on a
+* `ContinuousAlternatingMap.compContinuousLinearMapCLM_add_smul`: the polynomial identity on a
   line.
-* `ContinuousAlternatingMap.analyticAt_compContinuousLinearMapCLM_iff` — the characterisation at
-  one point.
-* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff` — the global form.
-* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_iff` — every order at once: `C^n`
-  iff `n ≤ ∞` or the lift exists, with no hypothesis on the field or the spaces.
-* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_section` — a section of the
-  alternatization is enough, with no complement and nothing divided; the lift it produces is
-  `ContinuousAlternatingMap.liftOfSection`.
-* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff_exists_extension` — the
-  `ω` question as one bounded-extension problem, and
-  `..._iff_ambient_mem_sup` as membership in the sum of two closed subspaces.
-* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_of_retract` and
-  `..._of_retract_target` — heredity under bounded retracts of the source and of the target.
-* `ContinuousAlternatingMap.exists_multilinearMap_compContinuousLinearMapCLM` — the algebraic lift,
-  with no hypothesis at all: the obstruction is purely topological.
-* `ContinuousAlternatingMap.exists_swap_natural_lift_iff_exists_alternatization_section` and
-  `ContinuousAlternatingMap.exists_target_natural_lift_iff_exists_projection` — at two slots, each
-  of the two sufficient conditions is exactly a lift natural on its side.
+* `ContinuousAlternatingMap.analyticAt_compContinuousLinearMapCLM_iff`: the characterisation at
+  one operator.
+* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff`: the global form.
+* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_iff`: `C^n` iff `n ≤ ∞` or the lift
+  exists, with no hypothesis on the field or the spaces.
+* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_section`: a section of the
+  alternatization suffices, with no complement and nothing divided.
+* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff_exists_extension`,
+  `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff_ambient_mem_sup`: the `ω`
+  question as one bounded-extension problem, and as membership in the sum of two closed subspaces.
+* `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_of_retract`,
+  `ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_of_retract_target`: heredity
+  under bounded retracts of the source and of the target.
+* `ContinuousAlternatingMap.exists_multilinearMap_compContinuousLinearMapCLM`: the algebraic lift,
+  with no hypothesis.
+* `ContinuousAlternatingMap.exists_swap_natural_lift_iff_exists_alternatization_section`,
+  `ContinuousAlternatingMap.exists_target_natural_lift_iff_exists_projection`: at two slots, each
+  sufficient condition is exactly a lift natural on its side.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.
 -/
 
 @[expose] public section
@@ -120,8 +89,7 @@ variable {R M M' N ι : Type*} [CommSemiring R]
   [AddCommGroup N] [Module R N] [TopologicalSpace N] [ContinuousAdd N] [ContinuousConstSMul R N]
   [DecidableEq ι] [Fintype ι]
 
-/-- **The `s`-th component of a splitting is homogeneous of degree `s` in the second half.**
-Belongs beside `ContinuousAlternatingMap.splitProj`. -/
+/-- The `s`-th component of a splitting is homogeneous of degree `s` in the second half. -/
 theorem splitProj_smul_right_apply (h v : M' →L[R] M) (a : R) (s : ℕ) (θ : M [⋀^ι]→L[R] N)
     (X : ι → M') :
     splitProj h (a • v) s θ X = a ^ s • splitProj h v s θ X := by
@@ -143,7 +111,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **Alternating precomposition is a polynomial of degree `card ι` on every line**, with the
+/-- Alternating precomposition is a polynomial of degree `card ι` on every line, with the
 components of the splitting as coefficients and itself as the top one. -/
 theorem compContinuousLinearMapCLM_add_smul [DecidableEq ι] (A₀ A : E →L[𝕜] F) (t : 𝕜) :
     (compContinuousLinearMapCLM (ι := ι) (A₀ + t • A) :
@@ -159,7 +127,7 @@ theorem compContinuousLinearMapCLM_add_smul [DecidableEq ι] (A₀ A : E →L[�
     ContinuousAlternatingMap.sum_apply]
   exact Finset.sum_congr rfl fun m _ ↦ splitProj_smul_right_apply A₀ A t m θ X
 
-/-- **`C^ω` forces a polynomial lift**: analyticity at a single operator makes alternating
+/-- `C^ω` forces a polynomial lift: analyticity at a single operator makes alternating
 precomposition the diagonal of a continuous `card ι`-linear map into the alternating operators.
 The multilinear map is the degree-`card ι` term of the power series at that operator. -/
 theorem exists_continuousMultilinearMap_compContinuousLinearMapCLM {A₀ : E →L[𝕜] F}
@@ -198,7 +166,7 @@ theorem cpolynomialAt_compContinuousLinearMapCLM_of_exists
           ContinuousLinearMap.id 𝕜 (E →L[𝕜] F)) from funext fun f ↦ by simpa using hp f]
   exact (ContinuousMultilinearMap.cpolynomialAt _).comp (ContinuousLinearMap.cpolynomialAt _ _)
 
-/-- **The `ω` characterisation, at one operator**: alternating precomposition is analytic at some
+/-- The `ω` characterisation, at one operator: alternating precomposition is analytic at some
 operator iff it is the diagonal of a continuous `card ι`-linear map. -/
 theorem analyticAt_compContinuousLinearMapCLM_iff (A₀ : E →L[𝕜] F) :
     AnalyticAt 𝕜 (fun f : E →L[𝕜] F ↦
@@ -212,7 +180,7 @@ theorem analyticAt_compContinuousLinearMapCLM_iff (A₀ : E →L[𝕜] F) :
   ⟨exists_continuousMultilinearMap_compContinuousLinearMapCLM,
     fun h ↦ (cpolynomialAt_compContinuousLinearMapCLM_of_exists h A₀).analyticAt⟩
 
-/-- **Analytic at one operator, continuously polynomial at every operator.** -/
+/-- Analytic at one operator, continuously polynomial at every operator. -/
 theorem cpolynomialAt_compContinuousLinearMapCLM_of_analyticAt {A₀ : E →L[𝕜] F}
     (h : AnalyticAt 𝕜 (fun f : E →L[𝕜] F ↦
       (compContinuousLinearMapCLM (ι := ι) f :
@@ -223,7 +191,7 @@ theorem cpolynomialAt_compContinuousLinearMapCLM_of_analyticAt {A₀ : E →L[�
   cpolynomialAt_compContinuousLinearMapCLM_of_exists
     (exists_continuousMultilinearMap_compContinuousLinearMapCLM h) A
 
-/-- **The `ω` characterisation**: alternating precomposition is `C^ω` iff it is the diagonal of a
+/-- The `ω` characterisation: alternating precomposition is `C^ω` iff it is the diagonal of a
 continuous `card ι`-linear map into the alternating operators. -/
 theorem contDiff_omega_compContinuousLinearMapCLM_iff :
     ContDiff 𝕜 ω (fun f : E →L[𝕜] F ↦
@@ -239,7 +207,7 @@ theorem contDiff_omega_compContinuousLinearMapCLM_iff :
     fun h ↦ contDiff_iff_contDiffAt.2 fun A ↦
       (cpolynomialAt_compContinuousLinearMapCLM_of_exists h A).contDiffAt⟩
 
-/-- **The exact condition at every order**: alternating precomposition is `C^n` iff `n ≤ ∞` or it
+/-- The exact condition at every order: alternating precomposition is `C^n` iff `n ≤ ∞` or it
 is the diagonal of a continuous `card ι`-linear map into the alternating operators. The first
 holds over every nontrivially normed field; the second is what `ω` costs. -/
 theorem contDiff_compContinuousLinearMapCLM_iff {n : ℕ∞ω} :
@@ -267,8 +235,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
 variable (𝕜 ι E G) in
-/-- The undivided alternatization `μ ↦ ∑ σ, sign σ • μ ∘ σ`, bundled as a continuous linear map.
-Mathlib has it only as an `AddMonoidHom`. -/
+/-- The undivided alternatization `μ ↦ ∑ σ, sign σ • μ ∘ σ`: Mathlib's
+`ContinuousMultilinearMap.alternatization`, an `AddMonoidHom` there, as a continuous linear map. -/
 noncomputable def alternatizationCLM :
     ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) G →L[𝕜] (E [⋀^ι]→L[𝕜] G) :=
   ContinuousAlternatingMap.liftCLM
@@ -288,7 +256,7 @@ noncomputable def alternatizationCLM :
     _root_.smul_apply, LinearIsometry.coe_toContinuousLinearMap,
     LinearIsometryEquiv.coe_toLinearIsometry, hd, alternatization_apply_apply]
 
-/-- **Alternatizing an alternating map multiplies it by `(card ι)!`.** When that scalar vanishes
+/-- Alternatizing an alternating map multiplies it by `(card ι)!`. When that scalar vanishes
 in `𝕜` the alternating maps lie in the kernel of the alternatization. -/
 theorem alternatizationCLM_toContinuousMultilinearMap (θ : E [⋀^ι]→L[𝕜] G) :
     alternatizationCLM 𝕜 ι E G θ.toContinuousMultilinearMap = (Fintype.card ι).factorial • θ := by
@@ -298,8 +266,8 @@ theorem alternatizationCLM_toContinuousMultilinearMap (θ : E [⋀^ι]→L[𝕜]
   simpa [alternatization_apply_apply, MultilinearMap.alternatization_apply, Function.comp_def]
     using h
 
-/-- **When `(card ι)!` vanishes in `𝕜` the alternating maps lie in the kernel of the
-alternatization**, so a continuous linear section of the alternatization splits that kernel; it is
+/-- When `(card ι)!` vanishes in `𝕜` the alternating maps lie in the kernel of the
+alternatization, so a continuous linear section of the alternatization splits that kernel; it is
 not a projection onto the alternating maps. -/
 theorem alternatizationCLM_toContinuousMultilinearMap_eq_zero
     (h : ((Fintype.card ι).factorial : 𝕜) = 0) (θ : E [⋀^ι]→L[𝕜] G) :
@@ -324,7 +292,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **The lift built from a continuous linear section of the alternatization**: alternatize the
+/-- The lift built from a continuous linear section of the alternatization: alternatize the
 mixed composite of the section. It is the polynomial lift, and it is natural in the source. -/
 noncomputable def liftOfSection
     (s : (F [⋀^ι]→L[𝕜] G) →L[𝕜] ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G) :
@@ -349,7 +317,7 @@ theorem liftOfSection_apply
   rw [← ContinuousMultilinearMap.alternatizationCLM_apply]
   rfl
 
-/-- **On the diagonal the lift of a section is precomposition.** Alternatizing kills the failure
+/-- On the diagonal the lift of a section is precomposition. Alternatizing kills the failure
 of the mixed composite to be alternating; on the diagonal the alternatization is carried through
 the precomposition and cancels the section. Nothing divides, and no complement of the alternating
 maps in the multilinear maps is assumed. -/
@@ -363,7 +331,7 @@ theorem liftOfSection_diag
   rw [liftOfSection_apply, ContinuousMultilinearMap.alternatization_compContinuousLinearMap, hs θ]
   rfl
 
-/-- **The lift of a section is natural in the source**, for every operator and every arity. -/
+/-- The lift of a section is natural in the source, for every operator and every arity. -/
 theorem liftOfSection_natural
     (s : (F [⋀^ι]→L[𝕜] G) →L[𝕜] ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G)
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] (u : E' →L[𝕜] E)
@@ -374,7 +342,7 @@ theorem liftOfSection_natural
     ← ContinuousMultilinearMap.alternatization_compContinuousLinearMap]
   rfl
 
-/-- **A continuous linear section of the alternatization gives the polynomial lift.** -/
+/-- A continuous linear section of the alternatization gives the polynomial lift. -/
 theorem exists_continuousMultilinearMap_compContinuousLinearMapCLM_of_section
     (s : (F [⋀^ι]→L[𝕜] G) →L[𝕜] ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G)
     (hs : ∀ θ : F [⋀^ι]→L[𝕜] G, ContinuousMultilinearMap.alternatization (s θ) = θ) :
@@ -409,7 +377,7 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜] (ι : Type*) [Fintype ι]
   (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   (G : Type*) [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **The space of candidate lifts**: continuous `card ι`-linear maps in the operator, with
+/-- The space of candidate lifts: continuous `card ι`-linear maps in the operator, with
 values in the operators from alternating forms on `F` to *multilinear* forms on `E`. A polynomial
 lift is a candidate whose values are alternating and whose diagonal is precomposition. -/
 abbrev PrecompCandidate : Type _ :=
@@ -418,7 +386,7 @@ abbrev PrecompCandidate : Type _ :=
 
 namespace PrecompCandidate
 
-/-- **The ambient precomposition family**, as one continuous multilinear map: no alternating
+/-- The ambient precomposition family, as one continuous multilinear map: no alternating
 condition on its values, and it exists with no hypothesis. -/
 noncomputable def ambient : PrecompCandidate 𝕜 ι E F G :=
   (((ContinuousLinearMap.compL 𝕜 (F [⋀^ι]→L[𝕜] G)
@@ -509,8 +477,8 @@ noncomputable def ofDegenerate (P : PrecompCandidate 𝕜 ι E F G)
         ((F [⋀^ι]→L[𝕜] G) →L[𝕜] (E [⋀^ι]→L[𝕜] G)))
     C fun g ↦ norm_ofDegenerateApply_le P h C hC0 hC g
 
-/-- **The alternating-valued candidates are exactly those killed by the degeneracy
-evaluations.** This is what makes the criterion below an extension problem: `altValued` is an
+/-- The alternating-valued candidates are exactly those killed by the degeneracy
+evaluations. This is what makes the criterion below an extension problem: `altValued` is an
 intersection of kernels of bounded linear evaluations at degenerate tuples. -/
 theorem mem_altValued_iff (P : PrecompCandidate 𝕜 ι E F G) :
     P ∈ altValued 𝕜 ι E F G ↔
@@ -556,7 +524,7 @@ end PrecompCandidate
 variable {𝕜 ι E F G}
 
 open PrecompCandidate in
-/-- **The `ω` question is membership of one element in the sum of two closed subspaces.**
+/-- The `ω` question is membership of one element in the sum of two closed subspaces.
 Alternating precomposition is `C^ω` iff the ambient precomposition family differs from an
 alternating-valued candidate by one vanishing on the diagonal. -/
 theorem contDiff_omega_compContinuousLinearMapCLM_iff_ambient_mem_sup :
@@ -594,7 +562,7 @@ theorem contDiff_omega_compContinuousLinearMapCLM_iff_ambient_mem_sup :
     rfl
 
 open PrecompCandidate in
-/-- **The `ω` question is one bounded-extension problem.** Alternating precomposition is `C^ω`
+/-- The `ω` question is one bounded-extension problem. Alternating precomposition is `C^ω`
 iff the ambient precomposition family extends, off the diagonal, to a bounded family killing
 every degenerate tuple: `P` is prescribed on the diagonal and on the degenerate tuples, and free
 elsewhere. -/
@@ -621,7 +589,7 @@ theorem contDiff_omega_compContinuousLinearMapCLM_iff_exists_extension :
     ext θ v
     simp [hdiag f θ v]
 
-/-- **Heredity in the source.** If alternating precomposition is `C^ω` for the source `E`, it is
+/-- Heredity in the source. If alternating precomposition is `C^ω` for the source `E`, it is
 `C^ω` for every bounded retract of `E`, in particular for every complemented subspace:
 a counterexample on `E₀` is a counterexample on every `E` retracting onto it. -/
 theorem contDiff_omega_compContinuousLinearMapCLM_of_retract {E₀ : Type*} [NormedAddCommGroup E₀]
@@ -653,7 +621,7 @@ theorem contDiff_omega_compContinuousLinearMapCLM_of_retract {E₀ : Type*} [Nor
     rw [hdiag]
     simp [hπ]
 
-/-- **Heredity in the target.** If alternating precomposition is `C^ω` for the target `F`, it is
+/-- Heredity in the target. If alternating precomposition is `C^ω` for the target `F`, it is
 `C^ω` for every bounded retract of `F`. -/
 theorem contDiff_omega_compContinuousLinearMapCLM_of_retract_target {F₀ : Type*}
     [NormedAddCommGroup F₀] [NormedSpace 𝕜 F₀] (incl : F₀ →L[𝕜] F) (proj : F →L[𝕜] F₀)
@@ -728,7 +696,7 @@ theorem exists_linearMap_leftInverse_toContinuousMultilinearMapCLM :
       (toContinuousMultilinearMapLI (𝕜 := 𝕜) (ι := ι) (E := E) (F := G)).injective)
   exact ⟨π, fun θ ↦ congrArg (fun L : (E [⋀^ι]→L[𝕜] G) →ₗ[𝕜] (E [⋀^ι]→L[𝕜] G) ↦ L θ) hπ⟩
 
-/-- **The algebraic lift always exists**, at every arity and in every characteristic: alternating
+/-- The algebraic lift always exists, at every arity and in every characteristic: alternating
 precomposition is the diagonal of a `card ι`-linear map in the operator with values in the
 *linear*, not necessarily bounded, maps from alternating forms on `F` to alternating forms on `E`.
 Nothing divides by `(card ι)!`, so the obstruction at `ω` is purely topological. -/
@@ -797,7 +765,7 @@ theorem alternatization_fin_two_apply (m : ContinuousMultilinearMap 𝕜 (fun _ 
   simp [sub_eq_add_neg]
 
 variable (𝕜 X Y) in
-/-- **The mixed block** `m ↦ (((x, y), (x', y')) ↦ m (x, y') - m (x', y))`: the alternatization
+/-- The mixed block `m ↦ (((x, y), (x', y')) ↦ m (x, y') - m (x', y))`: the alternatization
 on `X × X` of the map read in the first coordinate of one slot and the second of the other. -/
 noncomputable def mixedProdCLM :
     ContinuousMultilinearMap 𝕜 (fun _ : Fin 2 ↦ X) Y →L[𝕜] ((X × X) [⋀^Fin 2]→L[𝕜] Y) :=
@@ -830,7 +798,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **A lift natural in the source gives a bounded section of the alternatization.** `p` is a
+/-- A lift natural in the source gives a bounded section of the alternatization. `p` is a
 lift for the pair `(F × F, F)` and naturality is asked only for the swap of `F × F`; the section
 comes out by polarizing at `(fst, snd)` and evaluating at `((x, 0), (0, y))`. -/
 theorem exists_alternatization_section_of_swap_natural_lift
@@ -906,8 +874,8 @@ theorem exists_alternatization_section_of_swap_natural_lift
   rw [e1, e2, hv]
   abel
 
-/-- **Two slots: a lift natural in the source exists iff the alternatization on `F` has a bounded
-linear section.** Naturality is tested on the swap of `F × F` only, and the lift it produces is
+/-- Two slots: a lift natural in the source exists iff the alternatization on `F` has a bounded
+linear section. Naturality is tested on the swap of `F × F` only, and the lift it produces is
 natural for every operator and every arity (`liftOfSection_natural`). -/
 theorem exists_swap_natural_lift_iff_exists_alternatization_section :
     (∃ p : ContinuousMultilinearMap 𝕜 (fun _ : Fin 2 ↦ (F × F →L[𝕜] F))
@@ -925,7 +893,7 @@ theorem exists_swap_natural_lift_iff_exists_alternatization_section :
     fun ⟨s, hs⟩ ↦ ⟨liftOfSection (E := F × F) s, liftOfSection_diag s hs,
       fun g θ ↦ liftOfSection_natural s _ g θ⟩⟩
 
-/-- **The lift built from a bounded left inverse of the alternating inclusion.** -/
+/-- The lift built from a bounded left inverse of the alternating inclusion. -/
 noncomputable def liftOfProjection
     (π : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) G →L[𝕜] (E [⋀^ι]→L[𝕜] G)) :
     ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ (E →L[𝕜] F))
@@ -946,7 +914,7 @@ theorem liftOfProjection_apply
     liftOfProjection (F := F) π g θ =
       π (θ.toContinuousMultilinearMap.compContinuousLinearMap g) := rfl
 
-/-- **The lift of a projection is natural in the target**, for every operator and every arity. -/
+/-- The lift of a projection is natural in the target, for every operator and every arity. -/
 theorem liftOfProjection_natural
     (π : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) G →L[𝕜] (E [⋀^ι]→L[𝕜] G))
     {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] (u : F →L[𝕜] F')
@@ -965,7 +933,7 @@ theorem liftOfProjection_diag
   rw [liftOfProjection_apply]
   exact congrArg (fun A : E [⋀^ι]→L[𝕜] G ↦ A v) (hπ (θ.compContinuousLinearMap f)).symm
 
-/-- **A lift natural in the target gives a bounded left inverse of the alternating inclusion.**
+/-- A lift natural in the target gives a bounded left inverse of the alternating inclusion.
 `pE` is a lift for `(E, E)` and `pE₂` any bounded bilinear family for `(E, E × E)`; naturality is
 asked only for `fst`, `snd` and `fst + snd` at the pair `(inl, inr)`. -/
 theorem exists_projection_of_target_natural_lift
@@ -1038,8 +1006,8 @@ theorem exists_projection_of_target_natural_lift
   rw [hid] at hsum
   exact hsum.symm
 
-/-- **Two slots: a lift natural in the target exists iff the alternating maps on `E` are the
-range of a bounded projection of the bilinear maps.** The lift it produces is natural for every
+/-- Two slots: a lift natural in the target exists iff the alternating maps on `E` are the
+range of a bounded projection of the bilinear maps. The lift it produces is natural for every
 operator and every arity (`liftOfProjection_natural`). -/
 theorem exists_target_natural_lift_iff_exists_projection :
     (∃ (pE : ContinuousMultilinearMap 𝕜 (fun _ : Fin 2 ↦ (E →L[𝕜] E))

@@ -14,37 +14,39 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Hausdorff
 /-!
 # Stokes for polyhedra in a finite-dimensional space
 
-Bourbaki, *Variétés* 11.3.4 on a model space, for sets that are near a compact `K` locally finite
-unions of finite intersections of closed half-spaces (11.3.1). The boundary is read on **sheets**:
-finitely many distinct closed half-spaces `{ℓ j ≤ c j}`, each with a unit normal `nv j` and a
-parametrization `w ↦ p j + L j w` of its hyperplane by a `k`-dimensional `E₁`; a parameter `w`
-counts on sheet `j` when the set agrees near `p j + L j w` with `{ℓ j ≤ c j}` (a *flat* point).
+Let `E` be an oriented real space of dimension `k + 1`, and `P ⊆ E` a set that near a compact `K`
+is locally a finite union of finite intersections of closed half-spaces (Bourbaki, *Variétés*
+11.3.1). Its boundary is read on *sheets*: finitely many distinct closed half-spaces `{ℓ j ≤ c j}`,
+each with a normal `nv j` and a parametrization `w ↦ p j + L j w` of its hyperplane by a
+`k`-dimensional `E₁`; a parameter `w` counts on sheet `j` when `P` agrees near `p j + L j w` with
+`{ℓ j ≤ c j}` (a *flat* point). Given the sheets, for a `k`-form `σ`, `C¹` on `P` and vanishing
+off `K`, the oriented integral of `dσ` over the interior of `P` is the sum over the sheets of the
+integrals of `σ` over their flat parameters, oriented outward-first. This is the model-space case
+of Bourbaki, *Variétés* 11.3.4, for a form on an oriented space, with the integral taken over the
+interior.
 
-* `exists_sheets_of_eventuallyEq_polyhedron`: such sheets exist, with a compact skeleton `Z` that
-  is `H^k`-null, Haar-null, and null on every sheet, off which the set near each point of `K` fills
-  an open set, misses its interior, or is one of the half-spaces
-  (`exists_isOpen_polyhedron_trichotomy` on finitely many local descriptions, transported by
-  `trichotomy_inter_of_inter_eq`); and `P ∩ K` is closed.
-* `setIntegral_interior_extDeriv_eq_sum_sheets`: for a `k`-form `σ`, `C¹` on `P` and vanishing off
-  `K`, the oriented integral of `dσ` over the interior of `P` is the sum over the sheets of the
-  integrals of `σ` over their flat parameters, oriented outward-first. Route: capacity cutoffs
-  `χ_m` at the skeleton (`MeasureTheory.exists_contDiff_cutoff_of_hausdorffMeasure_eq_zero`,
-  `∫ ‖Dχ_m‖ → 0`); for each `m`
-  (`setIntegral_interior_extDeriv_eq_sum_sheets_of_eventually_eq_zero`) a finite partition of
-  unity near `K \ Z` subordinate to the three kinds of neighbourhoods, where both sides vanish
-  (`sheets_integral_eq_zero_of_tsupport_subset_interior`,
-  `sheets_integral_eq_zero_of_inter_interior_eq_empty`) or agree by Stokes on a half-space
-  (`setIntegral_interior_extDeriv_eq_sum_sheets_of_inter_eq`, `setIntegral_extDeriv_halfSpace_eq`),
-  both sides being additive (`sheets_integral_finsetSum`); then `m → ∞` by dominated convergence
-  (`tendsto_setIntegral_interior_extDeriv_smul`, with the Leibniz bound
-  `norm_extDeriv_smul_apply_sub_le`, and `tendsto_integral_indicator_setOf_eventuallyEq_smul`).
-* Supporting bounds: a map `C¹` on `P` has bounded derivative on the interior of `P` when
-  `P ∩ tsupport` is compact (`ContDiffOn.exists_bound_fderiv_interior`), hence `dτ` is integrable
-  there (`ContDiffOn.integrableOn_interior_extDeriv_apply`) and the sheet integrands are
-  integrable (`ContinuousOn.integrable_indicator_setOf_eventuallyEq`).
+## Main statements
 
-`P` is asked nothing away from `K`; `σ` is asked `C¹` only on `P` (Hestenes or Whitney extension is
-not needed). Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/`.
+* `exists_sheets_of_eventuallyEq_polyhedron`: sheets exist, with a compact skeleton `Z` that is
+  `H^k`-null, Haar-null and null on every sheet, off which `P` near each point of `K` fills an open
+  set, misses its interior, or is one of the half-spaces; and `P ∩ K` is closed.
+* `setIntegral_interior_extDeriv_eq_sum_sheets`: polyhedral Stokes, read on sheets.
+* `setIntegral_interior_extDeriv_eq_sum_sheets_of_eventually_eq_zero`: the case of a form vanishing
+  near the skeleton.
+* `ContDiffOn.exists_bound_fderiv_interior`, `ContDiffOn.integrableOn_interior_extDeriv_apply`,
+  `ContinuousOn.integrable_indicator_setOf_eventuallyEq`: bounds, and integrability of both
+  integrands.
+
+## Implementation notes
+
+Capacity cutoffs at the skeleton
+(`MeasureTheory.exists_contDiff_cutoff_of_hausdorffMeasure_eq_zero`) reduce the statement to forms
+vanishing near it. Such a form splits, by a finite partition of unity near `K \ Z`, into pieces on
+which both sides vanish or agree by Stokes on a half-space (`setIntegral_extDeriv_halfSpace_eq`);
+the cutoffs are then removed by dominated convergence.
+
+Bourbaki asks the form to be `C¹` on the whole manifold; here `σ` is `C¹` only on `P`, with no
+extension across the corners, and `P` is asked nothing away from `K`.
 -/
 
 @[expose] public section
@@ -60,7 +62,7 @@ section Bounds
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Near a point of `P`, a map `C¹` within `P` has bounded derivative on the interior of `P`**:
+/-- Near a point of `P`, a map `C¹` within `P` has bounded derivative on the interior of `P`:
 the within derivative is continuous within `P` at the point and is the derivative at interior
 points. -/
 theorem ContDiffWithinAt.exists_isOpen_bound_fderiv_interior {τ : E → F} {P : Set E} {x₀ : E}
@@ -79,7 +81,7 @@ theorem ContDiffWithinAt.exists_isOpen_bound_fderiv_interior {τ : E → F} {P :
     ((isOpen_interior.inter isOpen_interior).mem_nhds hx) hsub)).fderiv]
   exact (hVu ⟨(interior_subset hx.2 : x ∈ V ∩ V').1, hsub hx⟩).le
 
-/-- **A map `C¹` on `P` has bounded derivative on the interior** when `P ∩ tsupport τ` is
+/-- A map `C¹` on `P` has bounded derivative on the interior when `P ∩ tsupport τ` is
 compact: finitely many of the neighbourhoods of
 `ContDiffWithinAt.exists_isOpen_bound_fderiv_interior` cover it, and off `tsupport τ` the
 derivative vanishes. -/
@@ -151,7 +153,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 omit [NormedSpace ℝ W] in
-/-- A bounded function, `AEStronglyMeasurable` on a set of finite measure, is integrable on it. -/
+/-- A bounded function, `AEStronglyMeasurable` on a set of finite measure, is integrable on it.
+This is Mathlib's `MeasureTheory.IntegrableOn.of_bound`, restated with `μ s ≠ ∞`, a bound at every
+point of a measurable `s`. -/
 theorem MeasureTheory.IntegrableOn.of_bound_of_measure_ne_top {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {s : Set α} {f : α → W} (hs : μ s ≠ ∞)
     (hf : AEStronglyMeasurable f (μ.restrict s)) {M : ℝ} (hM : ∀ x ∈ s, ‖f x‖ ≤ M)
@@ -183,7 +187,7 @@ theorem extDeriv_apply_eq_zero_of_notMem_tsupport {n : ℕ} {τ : E → E [⋀^F
     ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply, Pi.zero_apply, map_zero]
   rfl
 
-/-- **`dτ` is integrable on the interior of `P`** for `τ` `C¹` on `P` with `P ∩ tsupport τ`
+/-- `dτ` is integrable on the interior of `P` for `τ` `C¹` on `P` with `P ∩ tsupport τ`
 compact. -/
 theorem ContDiffOn.integrableOn_interior_extDeriv_apply (μ : Measure E)
     [IsFiniteMeasureOnCompacts μ] {n : ℕ} {τ : E → E [⋀^Fin n]→L[ℝ] W} {P : Set E}
@@ -211,7 +215,7 @@ theorem ContDiffOn.integrableOn_interior_extDeriv_apply (μ : Measure E)
         (mul_le_mul_of_nonneg_left (hC x hx.1) (by positivity))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The boundary integrand of a parametrized flat piece is integrable**: on the set of
+/-- The boundary integrand of a parametrized flat piece is integrable: on the set of
 parameters `w` at which `P` agrees near `p + L w` with `{ℓ ≤ c}`, a map continuous on `P` (with
 `P ∩ tsupport τ` compact) read along `w ↦ p + L w` is integrable. -/
 theorem ContinuousOn.integrable_indicator_setOf_eventuallyEq (μ₁ : Measure E₁)
@@ -252,7 +256,7 @@ theorem ContinuousOn.integrable_indicator_setOf_eventuallyEq (μ₁ : Measure E�
     simp
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **`d` of a scalar multiple**: `d (χ • σ) = χ • dσ` up to a term bounded by
+/-- `d` of a scalar multiple: `d (χ • σ) = χ • dσ` up to a term bounded by
 `(n + 1) ‖Dχ‖ ‖σ‖ ∏ ‖vᵢ‖`. -/
 theorem norm_extDeriv_smul_apply_sub_le {n : ℕ} {χ : E → ℝ} {σ : E → E [⋀^Fin n]→L[ℝ] W}
     {x : E} (hχ : DifferentiableAt ℝ χ x) (hσ : DifferentiableAt ℝ σ x) (v : Fin (n + 1) → E) :
@@ -285,7 +289,7 @@ theorem IsCompact.inter_tsupport_smul {n : ℕ} {P : Set E} {σ : E → E [⋀^F
   have h := hc.inter_right (isClosed_tsupport fun x ↦ χ x • σ x)
   rwa [inter_assoc, inter_eq_right.2 (tsupport_smul_subset_right χ σ)] at h
 
-/-- **The cutoff limit on the region side**: for cutoffs `χ_m ∈ [0, 1]` tending to `1` off a
+/-- The cutoff limit on the region side: for cutoffs `χ_m ∈ [0, 1]` tending to `1` off a
 null set with `∫ ‖Dχ_m‖ → 0`, `∫_{int P} d(χ_m σ) → ∫_{int P} dσ`. -/
 theorem tendsto_setIntegral_interior_extDeriv_smul (μ : Measure E) [IsFiniteMeasureOnCompacts μ]
     {n : ℕ} {P Z : Set E} {σ : E → E [⋀^Fin n]→L[ℝ] W} (hσ : ContDiffOn ℝ 1 σ P)
@@ -343,7 +347,7 @@ theorem tendsto_setIntegral_interior_extDeriv_smul (μ : Measure E) [IsFiniteMea
   exact congrArg _ (funext fun x ↦ add_sub_cancel _ _)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **The cutoff limit on a boundary sheet**: for cutoffs `χ_m ∈ [0, 1]` tending to `1` off a
+/-- The cutoff limit on a boundary sheet: for cutoffs `χ_m ∈ [0, 1]` tending to `1` off a
 set whose preimage in the sheet is null, the sheet integrals of `χ_m σ` tend to that of `σ`. -/
 theorem tendsto_integral_indicator_setOf_eventuallyEq_smul (μ₁ : Measure E₁)
     [IsFiniteMeasureOnCompacts μ₁] {n : ℕ} {P Z : Set E} {σ : E → E [⋀^Fin n]→L[ℝ] W}
@@ -388,7 +392,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {N : ℕ} {ℓ : Fin N → E →L[ℝ] ℝ} {c : Fin N → ℝ} {nv : Fin N → E} {L : Fin N → E₁ →L[ℝ] E}
   {p : Fin N → E}
 
-/-- **A piece inside the interior** of `P` contributes nothing to either side. -/
+/-- A piece inside the interior of `P` contributes nothing to either side. -/
 theorem sheets_integral_eq_zero_of_tsupport_subset_interior (o : Orientation ℝ E (Fin (k + 1)))
     {P : Set E} {τ : E → E [⋀^Fin k]→L[ℝ] W}
     (hτ : ContDiffOn ℝ 1 τ P) (hτc : HasCompactSupport τ) (hτP : tsupport τ ⊆ interior P)
@@ -418,7 +422,7 @@ theorem sheets_integral_eq_zero_of_tsupport_subset_interior (o : Orientation ℝ
     · rw [indicator_of_notMem hw]
       rfl
 
-/-- **A piece missing the interior** of `P` contributes nothing to either side. -/
+/-- A piece missing the interior of `P` contributes nothing to either side. -/
 theorem sheets_integral_eq_zero_of_inter_interior_eq_empty (o : Orientation ℝ E (Fin (k + 1)))
     {P U : Set E} (hU : IsOpen U) (hUP : U ∩ interior P = ∅) {τ : E → E [⋀^Fin k]→L[ℝ] W}
     (hτU : tsupport τ ⊆ U) (hn : ∀ j, ℓ j (nv j) = 1) (hpL : ∀ j w, ℓ j (p j + L j w) = c j) :
@@ -441,7 +445,7 @@ theorem sheets_integral_eq_zero_of_inter_interior_eq_empty (o : Orientation ℝ 
     · rw [indicator_of_notMem hw]
       rfl
 
-/-- **A half-space piece**: where `P` agrees on an open set containing the support of `τ` with
+/-- A half-space piece: where `P` agrees on an open set containing the support of `τ` with
 the half-space of the sheet `j₀`, the interior integral of `dτ` is the boundary sum. -/
 theorem setIntegral_interior_extDeriv_eq_sum_sheets_of_inter_eq
     (o : Orientation ℝ E (Fin (k + 1))) {P U : Set E} (hU : IsOpen U)
@@ -485,7 +489,7 @@ theorem setIntegral_interior_extDeriv_eq_sum_sheets_of_inter_eq
     · rw [indicator_of_notMem hw]
       rfl
 
-/-- **Both sides are additive** over finitely many forms `C¹` on `P` with `P ∩ tsupport` compact. -/
+/-- Both sides are additive over finitely many forms `C¹` on `P` with `P ∩ tsupport` compact. -/
 theorem sheets_integral_finsetSum (o : Orientation ℝ E (Fin (k + 1))) {P : Set E} {ι : Type*}
     (s : Finset ι) {τ : ι → E → E [⋀^Fin k]→L[ℝ] W} (hτ : ∀ i ∈ s, ContDiffOn ℝ 1 (τ i) P)
     (hc : ∀ i ∈ s, IsCompact (P ∩ tsupport (τ i))) {T : E → E [⋀^Fin k]→L[ℝ] W}
@@ -661,7 +665,7 @@ theorem setIntegral_interior_extDeriv_eq_sum_sheets (o : Orientation ℝ E (Fin 
       (⇑(L j) ∘ b₁) (o.frameSign (Fin.cons (nv j) (⇑(L j) ∘ b₁)))
   exact tendsto_nhds_unique (hlimL.congr heq) hlimB
 
-/-- **The trichotomy passes to a set agreeing on an open `V`**: if `Q` near `U` fills, misses, or
+/-- The trichotomy passes to a set agreeing on an open `V`: if `Q` near `U` fills, misses, or
 is cut out by some `S` with `R S`, and `P ∩ V = Q ∩ V`, the same holds for `P` on `U ∩ V`. -/
 theorem trichotomy_inter_of_inter_eq {X : Type*} [TopologicalSpace X] {P Q U V : Set X}
     {R : Set X → Prop} (hV : IsOpen V) (hPQ : P ∩ V = Q ∩ V)
@@ -694,7 +698,7 @@ theorem measure_inter_skeleton_eq_zero (ν : Measure E) {a b : ℕ}
   · exact measure_mono_null inter_subset_right (h i j i' j' hc.1 hc.2.1 hc.2.2)
   · simp only [hc, ofPred_false, empty_inter, measure_empty]
 
-/-- **Sheets of a locally polyhedral set** (Bourbaki, *Variétés* 11.3.1): near a compact `K` on
+/-- Sheets of a locally polyhedral set (Bourbaki, *Variétés* 11.3.1): near a compact `K` on
 which `P` is locally a finite union of finite intersections of closed half-spaces, there are
 finitely many distinct closed half-spaces `{ℓ j ≤ c j}` (each with a unit normal `nv j` and a
 parametrization `p j + L j` of its boundary by `E₁`) and a compact `Z`, `H^k`-null, Haar-null and
