@@ -329,4 +329,70 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
     ((satisfiesEinstein_scalarFieldStress_const_iff c V).2
       (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F)) h K hh hsymm hK hhK gs covs hgs hcovs
 
+/-- **Four-dimensional de Sitter space is not empty**: it contains `(ℓ u / ‖u‖, 0)` for every
+`u ≠ 0` in the four-dimensional space `F`. -/
+theorem nonempty_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] (ℓ : ℝ) :
+    Nonempty (pseudosphere (F × ℝ) (ℓ ^ 2)) := by
+  have : FiniteDimensional ℝ (F × ℝ) := .of_fact_finrank_eq_succ 4
+  have : FiniteDimensional ℝ F :=
+    Module.Finite.of_surjective (LinearMap.fst ℝ F ℝ) Prod.fst_surjective
+  have hF := (Module.finrank_prod (R := ℝ) (M := F) (M' := ℝ)).symm.trans
+    (Fact.out : finrank ℝ (F × ℝ) = 4 + 1)
+  rw [Module.finrank_self] at hF
+  have : Nontrivial F := Module.nontrivial_of_finrank_eq_succ (Nat.add_right_cancel hF)
+  obtain ⟨u, hu⟩ := exists_ne (0 : F)
+  refine ⟨⟨((ℓ / ‖u‖) • u, 0), ?_⟩⟩
+  rw [mem_pseudosphere, prodDiff_inner]
+  dsimp only
+  rw [_root_.real_inner_smul_left, _root_.real_inner_smul_right, real_inner_self_eq_norm_sq,
+    _root_.inner_zero_left, sub_zero]
+  field_simp [norm_ne_zero_iff.2 hu]
+
+/-- **The vacuum-energy readout of de Sitter space is an iff**: four-dimensional de Sitter space
+of radius `ℓ` is a critical point of `S_rel + 2κ S_vac`, `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)`,
+under every compactly supported variation exactly when `Λ + κ ρ = 3 / ℓ²`
+(`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff_eq` with
+`satisfiesEinstein_deSitter_four`; sufficiency is `action_stationary_vacuumEnergy_deSitter_four`).
+-/
+theorem action_stationary_vacuumEnergy_deSitter_four_iff [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+    {ℓ : ℝ} [NeZero ℓ]
+    {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) (Λ κ ρ : ℝ) :
+    (∀ (h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
+        TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ)
+      (K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))),
+      ContMDiff (𝓡 4) ((𝓡 4).prod
+        𝓘(ℝ, EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)) 2
+        (fun y ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)
+          (E := fun y : pseudosphere (F × ℝ) (ℓ ^ (2 : ℕ)) ↦
+            TangentSpace (𝓡 4) y →L[ℝ] TangentSpace (𝓡 4) y →L[ℝ] ℝ) y (h y)) →
+      (∀ x a b, h x a b = h x b a) → IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric (𝓡 4) 2 (EuclideanSpace ℝ (Fin 4))
+          (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+        (covs : ℝ → CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+          (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 4) x) :
+          TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+                Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+              (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+                (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+                  (E := TangentSpace (𝓡 4) y)) x b) +
+            2 * κ * Manifold.densityIntegral (𝓡 4) (fun x b ↦
+              -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+                -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+                  (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+                    (E := TangentSpace (𝓡 4) y)) x b))
+          0 0) ↔
+      Λ + κ * ρ = 3 / ℓ ^ 2 := by
+  obtain ⟨x⟩ := nonempty_deSitter_four F ℓ
+  obtain ⟨v, hv⟩ := exists_ne (0 : EuclideanSpace ℝ (Fin 4))
+  exact hcov.action_stationary_vacuumEnergy_iff_eq (satisfiesEinstein_deSitter_four F) (x := x)
+    (v := v) hv Λ κ ρ
+
 end PseudoRiemannian

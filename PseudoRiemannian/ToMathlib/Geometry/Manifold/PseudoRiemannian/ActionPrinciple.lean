@@ -48,7 +48,10 @@ action `(2κ)⁻¹ S_rel + S_m` is `(2κ)⁻¹` times it, and gives the same equ
 * `IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`: **vacuum energy**: the matter
   action `-ρ ∫ (dvol_G - dvol_g)` has `T = -ρ g`
   (`hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`), and the action is stationary
-  exactly at the solutions of `G + (Λ + κ ρ) g = 0`.
+  exactly at the solutions of `G + (Λ + κ ρ) g = 0`; on a solution of `G + Λ₀ g = 0` it is
+  stationary exactly when `Λ + κ ρ = Λ₀` (`action_stationary_vacuumEnergy_iff_eq`).
+* `CovariantDerivative.SatisfiesEinstein.cosmologicalConstant_eq`: the cosmological constant of a
+  solution is unique wherever a tangent space is nonzero.
 
 ## Hypotheses
 
@@ -81,6 +84,10 @@ Of `action_stationary_iff`.
 * No `κ ≠ 0`; in `action_stationary_iff_of_ne_zero` it is FORCED (`(2 · 0)⁻¹ = 0`: the action is
   `S_m`, stationary for `S_m = 0` and `T = 0` whatever the metric, while flat space fails
   `G + g = 0`).
+
+Of `SatisfiesEinstein.cosmologicalConstant_eq` and `action_stationary_vacuumEnergy_iff_eq`: the
+nonzero tangent vector is FORCED (on the empty manifold every `Λ` solves `G + Λ g = 0`, and every
+action is stationary).
 
 ## References
 
@@ -133,6 +140,35 @@ theorem hasDerivAt_densityIntegral_metricInner_sub_innerSL
   ring
 
 end PseudoRiemannian
+
+namespace CovariantDerivative
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+/-- **The cosmological constant of a solution is unique**: `G + Λ₁ g = κ T` and `G + Λ₂ g = κ T`
+force `Λ₁ = Λ₂` at a point with a nonzero tangent vector, where the metric pairs it nontrivially.
+On the empty manifold or in dimension zero every `Λ` solves the vacuum equation. -/
+theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (h₁ : cov.SatisfiesEinstein Λ₁ κ T) (h₂ : cov.SatisfiesEinstein Λ₂ κ T) {x : M}
+    {v : TangentSpace I x} (hv : v ≠ 0) : Λ₁ = Λ₂ := by
+  by_contra hΛ
+  refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  have e₁ := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) (h₁ x)
+  have e₂ := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) (h₂ x)
+  beta_reduce at e₁ e₂
+  rw [add_apply, add_apply] at e₁ e₂
+  simp only [smul_apply, smul_eq_mul] at e₁ e₂
+  rw [PseudoInnerProductSpace.innerSL_apply] at e₁ e₂
+  exact (mul_eq_zero.1 (by linear_combination e₁ - e₂ : (Λ₁ - Λ₂) * inner ℝ v w = 0)).resolve_left
+    (sub_ne_zero.2 hΛ)
+
+end CovariantDerivative
 
 namespace CovariantDerivative.IsLeviCivitaConnection
 
@@ -390,5 +426,35 @@ theorem action_stationary_vacuum_iff (hcov : cov.IsLeviCivitaConnection) (Λ : �
               (cov.scalarCurvature x - 2 * Λ) * dvol x b)) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ 1 0 := by
   simpa only [mul_zero, zero_mul, add_zero] using hcov.action_stationary_vacuumEnergy_iff Λ 0 0
+
+/-- **The action with vacuum energy reads off the cosmological constant**: on a solution of
+`G + Λ₀ g = 0` with a nonzero tangent vector, the action `S_rel + 2κ S_vac` is stationary under
+every compactly supported variation exactly when `Λ + κ ρ = Λ₀`
+(`action_stationary_vacuumEnergy_iff`; the cosmological constant of a solution is unique,
+`SatisfiesEinstein.cosmologicalConstant_eq`). -/
+theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsLeviCivitaConnection) {Λ₀ : ℝ}
+    (hvac : PseudoRiemannian.SatisfiesEinstein I M Λ₀ 1 0) {x : M} {v : TangentSpace I x}
+    (hv : v ≠ 0) (Λ κ ρ : ℝ) :
+    (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
+      IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+        (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+            s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+            2 * κ * Manifold.densityIntegral I (fun x b ↦
+              -ρ * Manifold.volumeDensity (n := k + 1) I (gs s).metric x b - -ρ * dvol x b))
+          0 0) ↔
+      Λ + κ * ρ = Λ₀ :=
+  (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).trans
+    ⟨fun h ↦ SatisfiesEinstein.cosmologicalConstant_eq h hvac hv, fun h ↦ by rw [h]; exact hvac⟩
 
 end CovariantDerivative.IsLeviCivitaConnection
