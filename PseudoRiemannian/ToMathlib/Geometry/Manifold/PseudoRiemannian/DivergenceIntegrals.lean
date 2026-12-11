@@ -63,6 +63,12 @@ and `h` of class `C²` make `grad f` and `(div h)♯` of class `C¹`, as the div
 (FORCED there). The metric is `C¹` for the Laplacian and `C²`, with a `C¹` connection, for the
 double divergence (the hypotheses of `IsMetricCompatible.contMDiffOn_divergenceBilin`).
 
+**Hypotheses** of `laplacian_eq`: `∇'` Levi-Civita FORCED (the connections below);
+the gradient differentiable at the point FORCED (a covariant derivative is unconstrained on
+sections not differentiable there, `IsLeviCivitaConnection.uniqueness`; argued); `IsManifold I 2 M`
+and a `C¹` metric: those of `eq_of_isMetricCompatible_of_torsion_eq_zero`. A vector-bundle binder
+`[ContMDiffVectorBundle 1 E TM I]` compiles away (implied by `IsManifold I 2 M`) and is not asked.
+
 **Hypotheses** of Green's identity.
 * `∇` Levi-Civita: FORCED (on flat `ℝ²` the metric connection `d + A`, `A(v) = ⟪v, e₂⟫ J`, and the
   torsion-free connection with `Γ(e₁, e₁) = e₁` both give `Δ_∇ x = 1`, so `∫ ψ Δ_∇ x = ∫ ψ ≠ 0 =

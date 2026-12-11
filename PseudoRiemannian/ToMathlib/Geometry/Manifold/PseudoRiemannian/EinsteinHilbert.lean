@@ -1288,7 +1288,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
 
 /-- **The first variation of the Einstein–Hilbert integral** (Hilbert; Wald, *General Relativity*,
 Appendix E.1; Besse, *Einstein Manifolds*, 4.C), in every signature and with no orientation of
-`M`: for a `C²` metric `g` on a smooth boundaryless manifold, a symmetric `C²` field of forms `h`
+`M`: for a `C²` metric `g` on a boundaryless `C³` manifold, a symmetric `C²` field of forms `h`
 vanishing off a compact set, metrics `gₛ = g + s h` for `s` near `0` with Levi-Civita connections
 `∇ˢ`, and `∫_M scal_g dvol_g` integrable,
 `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g dvol_g` at `s = 0`, `G = Ric - ½ scal g` the Einstein

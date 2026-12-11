@@ -23,6 +23,9 @@ As with `mfderiv`, the gradient is zero where the function is not differentiable
 product rules therefore carry the differentiability hypotheses needed by the differential.
 For every `n : ℕ∞ω`, a `C^(n+1)` function and a `C^n` metric give a `C^n` gradient, including the
 analytic case. The open-set variant concerns the ambient differential, so its domain is open.
+Along a line `f + s g` of functions the gradient is affine and the kinetic term `⟪∇f, ∇f⟫`
+quadratic in `s` (`gradient_add_smul`, `inner_gradient_add_smul`); at the metric,
+`df (g⁻¹ df) = ⟪∇f, ∇f⟫` (`mvfderiv_inverse_flatEquiv_apply`).
 -/
 
 open Bundle NormedSpace

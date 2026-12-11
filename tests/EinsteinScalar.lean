@@ -40,6 +40,10 @@ The action principle `IsLeviCivitaConnection.action_stationary_einsteinScalar_if
 (`hasDerivAt_scalarFieldAction_id_line`). In dimension one the Einstein tensor vanishes, so
 Einstein's equation reads `Λ g = κ T`.
 
+Two forced hypotheses of the field variation, compiled on the line: Green's identity without the
+compact support of `ψ` is false (`green_deleted_false`), and so is the Klein–Gordon readout at
+`r = ω`, where compactly supported analytic test fields vanish (`kleinGordon_readout_omega_false`).
+
 Non-vacuity of the coupled system: de Sitter space of radius `ℓ` with the constant field `φ ≡ 0`
 and the potential `V(φ) = 1 + φ²` solves it at `Λ = 0`, `κ = 3 / ℓ²`, the potential energy `V(0)`
 supplying the curvature (`isEinsteinScalarSolution_deSitter_four`).
@@ -275,6 +279,9 @@ open Module ContinuousLinearMap
 
 /-! A non-constant solution: the coordinate of the flat line. -/
 
+/-- The line is one-dimensional, the degree of its densities. -/
+local instance instFactFinrankLine : Fact (finrank ℝ ℝ = 0 + 1) := ⟨by simp⟩
+
 theorem inner_line (x : ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ) x) :
     inner ℝ u v =
       NormedSpace.fromTangentSpace (𝕜 := ℝ) x u * NormedSpace.fromTangentSpace (𝕜 := ℝ) x v :=
@@ -333,8 +340,8 @@ theorem isEinsteinScalarSolution_id_line (κ : ℝ) :
 `S_φ[g; x + s ψ]` with `V = 0` has derivative `0` at `s = 0` for every compactly supported `C¹`
 test field, the kinetic term moving with `ψ`
 (`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□φ = 0`). -/
-theorem hasDerivAt_scalarFieldAction_id_line [MeasurableSpace ℝ] [BorelSpace ℝ]
-    [Fact (finrank ℝ ℝ = 0 + 1)] {ψ : ℝ → ℝ} (hψ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ) {K : Set ℝ}
+theorem hasDerivAt_scalarFieldAction_id_line {ψ : ℝ → ℝ} (hψ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ)
+    {K : Set ℝ}
     (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
         (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) +
@@ -349,6 +356,108 @@ theorem hasDerivAt_scalarFieldAction_id_line [MeasurableSpace ℝ] [BorelSpace �
     𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num)
       contMDiff_id (contDiff_const (c := (0 : ℝ)))).2
     (fun x ↦ by rw [laplacian_id_line, deriv_const]) ψ K hψ hK hψK
+
+section Falsifiers
+
+open PseudoInnerProductSpace
+
+/-- `⟪∇x, ∇ψ⟫ = ψ'` on the flat line. -/
+theorem inner_gradient_id_gradient {ψ : ℝ → ℝ} {x a : ℝ} (hψ : HasDerivAt ψ a x) :
+    inner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) = a := by
+  rw [PseudoInnerProductSpace.inner_comm, inner_gradient_left, gradient_id_line]
+  exact (congrArg (fun A : TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] ℝ ↦
+    A ((NormedSpace.fromTangentSpace (𝕜 := ℝ) x).symm 1))
+      (mvfderiv_eq_fderiv (𝕜 := ℝ) (f := ψ) (x := x))).trans hψ.deriv
+
+/-- **Green's identity without compact support is false** on the flat line with `φ = x`: it would
+give `∫ h dvol = 0` for every test function `h` (take `ψ = ∫₀ˣ h`, `⟪∇x, ∇ψ⟫ = h`), and the
+fundamental lemma then `1 = 0`. -/
+theorem green_without_compact_support_false
+    (H : ∀ ψ : ℝ → ℝ, ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ →
+      Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
+        ψ x * (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (id : ℝ → ℝ) x *
+          Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+            (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
+        -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
+          inner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) *
+            Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
+    False := by
+  refine one_ne_zero (Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero
+    (n := 0 + 1) 𝓘(ℝ, ℝ) (r := ∞) le_rfl
+    (contMDiff_innerSL 𝓘(ℝ, ℝ) 0 ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _))
+    (f := fun _ : ℝ ↦ (1 : ℝ)) continuous_const (fun h hh _ ↦ ?_) (x := 0)
+    fun v hv ↦ innerSL_nondegenerate v hv)
+  have hc : Continuous h := hh.continuous
+  have hd (x : ℝ) : HasDerivAt (fun u ↦ ∫ t in (0 : ℝ)..u, h t) (h x) x :=
+    (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
+  have he : deriv (fun u ↦ ∫ t in (0 : ℝ)..u, h t) = h := funext fun x ↦ (hd x).deriv
+  have hψ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 (fun u ↦ ∫ t in (0 : ℝ)..u, h t) := by
+    rw [contMDiff_iff_contDiff, contDiff_one_iff_deriv, he]
+    exact ⟨fun x ↦ (hd x).differentiableAt, hc⟩
+  have hz : Manifold.densityIntegral 𝓘(ℝ, ℝ)
+      (fun (x : ℝ) (_ : Fin (0 + 1) → TangentSpace 𝓘(ℝ, ℝ) x) ↦ (0 : ℝ)) = 0 :=
+    Manifold.densityIntegral_zero 𝓘(ℝ, ℝ)
+  have HH := H _ hψ
+  simp only [laplacian_id_line, mul_zero, zero_mul, inner_gradient_id_gradient (hd _)] at HH
+  rw [hz] at HH
+  simp only [smul_eq_mul, mul_one]
+  linarith
+
+/-- **The compact support of `ψ` in Green's identity is forced**
+(`CovariantDerivative.IsLeviCivitaConnection.densityIntegral_mul_laplacian_mul_volumeDensity`):
+the statement with it deleted, already for a `C²` field `φ` and a `C¹` field `ψ` on the flat line,
+is false. -/
+theorem green_deleted_false
+    (Hgen : ∀ {cov : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _)},
+      cov.IsLeviCivitaConnection → ∀ {φ ψ : ℝ → ℝ}, ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 2 φ →
+      ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ →
+      Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦ ψ x * cov.laplacian φ x *
+          Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+            (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
+        -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
+          inner ℝ (gradient 𝓘(ℝ, ℝ) φ x) (gradient 𝓘(ℝ, ℝ) ψ x) *
+            Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
+    False :=
+  green_without_compact_support_false fun _ hψ ↦
+    Hgen (isLeviCivitaConnection_leviCivitaConnection _) contMDiff_id hψ
+
+/-- A compactly supported analytic function on `ℝ` vanishes. -/
+theorem eq_zero_of_contMDiff_omega {ψ : ℝ → ℝ} (hψ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) ω ψ) {K : Set ℝ}
+    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) : ψ = 0 := by
+  obtain ⟨z, hz⟩ := (Set.ne_univ_iff_exists_notMem K).1 hK.ne_univ
+  exact funext fun x ↦ ((contMDiff_iff_contDiff.1 hψ).analyticOnNhd (s := Set.univ))
+    |>.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ z)
+      (Filter.eventually_of_mem (hK.isClosed.isOpen_compl.mem_nhds hz) hψK) (Set.mem_univ x)
+
+/-- **The bound `r ≤ ∞` of the Klein–Gordon readout is forced**
+(`CovariantDerivative.IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`):
+at `r = ω` every compactly supported analytic test field on the line vanishes, so `φ ≡ 0` with
+`V = id` is stationary, while `□0 = 0 ≠ 1 = V'(0)`. -/
+theorem kleinGordon_readout_omega_false
+    (H : (∀ (ψ : ℝ → ℝ) (K : Set ℝ), ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) ω ψ → IsCompact K →
+      (∀ x ∉ K, ψ x = 0) →
+      HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
+        (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) ((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ) x)
+            (gradient 𝓘(ℝ, ℝ) ((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ) x) +
+            id (((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ : ℝ → ℝ) x)) *
+            Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b -
+          (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x)
+            (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x) + id ((fun _ : ℝ ↦ (0 : ℝ)) x)) *
+            Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
+              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0) ↔
+      ∀ x, (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) x =
+        deriv id ((fun _ : ℝ ↦ (0 : ℝ)) x)) :
+    False := by
+  have h := H.1 fun ψ K hψ hK hψK ↦ by
+    obtain rfl := eq_zero_of_contMDiff_omega hψ hK hψK
+    simp only [smul_zero, add_zero, sub_self]
+    exact hasDerivAt_const _ _
+  simpa using h 0
+
+end Falsifiers
 
 end Line
 

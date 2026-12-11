@@ -51,15 +51,13 @@ a cosmological constant; on de Sitter space this gives solutions with `Λ + κ V
 * `PseudoRiemannian.satisfiesEinstein_scalarFieldStress_const_iff`,
   `isEinsteinScalarSolution_const`, `isEinsteinScalarSolution_const_iff`: a constant field is
   vacuum energy `V(c)`, and solves the system exactly at a critical point of `V`.
-* Analytic bricks: `ContDiffAt.exists_eventually_norm_comp_sub_le` (increments of a `C¹` family
-  along a convergent parameter are `O(|s|)`, with no differentiability of the parameter);
-  `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram` (the
-  pointwise variation in a basis); `PseudoRiemannian.trace_inverse_comp_eq_trace_inChart`,
-  `apply_inverse_apply_eq_trace_inChart` (`tr (B⁻¹ ∘ k)` and `α (B⁻¹ α)` in coordinates, for any
-  field of forms `B`, invertible or not);
-  `densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le` (**differentiation
-  under the density integral from chart bounds `O(|s|)` on the increments**, with no
-  differentiability of the readouts in the coordinate and on manifolds with corners).
+* The analytic bricks live in their homes: the first variation is the case `α = dφ`, `c = V(φ)` of
+  `PseudoRiemannian.hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity`
+  (`WeightedEinsteinHilbert.lean`, with differentiation under the density integral from chart
+  bounds), whose pointwise variation in a basis is
+  `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`
+  (`Pseudo/Perturbation.lean`); `α (B⁻¹ α)` in coordinates is
+  `PseudoRiemannian.apply_inverse_apply_eq_trace_inChart` (`CurvatureInChart.lean`).
 
 ## Hypotheses
 
@@ -79,10 +77,11 @@ Of `hasDerivAt_scalarFieldAction` (every deletion fails to compile).
   derivative of `h`, so no boundary term appears.
 
 Of `action_stationary_scalarField_iff`: `hcov` FORCED, the families and the class binders as in
-`IsLeviCivitaConnection.action_stationary_iff`; `φ` of class `C¹` and `V(φ)` continuous: the
-inputs of
-`hasDerivAt_scalarFieldAction` and of the continuity of `T_φ` (whose continuity is FORCED there:
-`φ = |x|` on flat `ℝ` gives `T = (½ - V(|x|)) dx²` off `0` and `-V(0) dx²` at `0`). No `κ ≠ 0`.
+`IsLeviCivitaConnection.action_stationary_iff` (`IsManifold I 3 M`, the canonical predicate's
+class: at `2` the statement does not elaborate); `φ` of class `C¹` and `V(φ)` continuous: the
+inputs of `hasDerivAt_scalarFieldAction` and of the continuity of `T_φ` (whose continuity is FORCED
+there: `φ = |x|` on flat `ℝ` gives `T = (½ - V(|x|)) dx²` off `0` and `-V(0) dx²` at `0`). No
+`κ ≠ 0`.
 
 Of the readouts. `dφ ≠ 0`: FORCED, compiled (`tests/EinsteinScalar.lean`: flat space, `φ ≡ 0`,
 `V(φ) = φ`). `κ ≠ 0`: FORCED (at `κ = 0` Einstein's equation does not see `T`: flat space with

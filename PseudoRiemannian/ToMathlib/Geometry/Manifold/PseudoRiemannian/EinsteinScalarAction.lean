@@ -26,73 +26,68 @@ fundamental lemma, stationarity under every compactly supported `ψ` is the Klei
 ## Main statements
 
 * `PseudoRiemannian.hasDerivAt_scalarFieldAction_add_smul`: **the first variation in the field,
-  weak form**, `d/ds S_φ[g; φ + s ψ] = -∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g`, for `φ`, `ψ`, `V` of class
-  `C¹`, a continuous metric, on manifolds with corners.
-* `CovariantDerivative.IsLeviCivitaConnection.densityIntegral_mul_laplacian_mul_volumeDensity`:
-  **Green's first identity** `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, and its form with a potential
-  term `densityIntegral_mul_laplacian_sub_mul_volumeDensity`.
+  weak form**, `d/ds S_φ[g; φ + s ψ] = -∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g`, for `ψ` of class `C¹`
+  vanishing off a compact set `K`, `φ` of class `C¹` at the points of `K` and `V` of class `C¹` at
+  the points of `φ(K)`, a continuous metric, on manifolds with corners.
 * `IsLeviCivitaConnection.hasDerivAt_scalarFieldAction_add_smul_laplacian`: **the first
   variation in the field is the Klein–Gordon operator**,
-  `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`.
+  `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`, by Green's identity
+  (`IsLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`,
+  `DivergenceIntegrals.lean`).
 * `IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: **stationarity in
   the field is the Klein–Gordon equation** `□φ = V'(φ)`.
 * `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`: **the action principle of the
   Einstein–scalar system**: the total action `S_rel + 2κ S` is stationary in the metric under
   every compactly supported variation and in the field under every compactly supported test
   field exactly when `(g, φ)` solves `IsEinsteinScalarSolution`.
-* `IsLeviCivitaConnection.laplacian_eq`: all Levi-Civita connections give the same Laplacian.
-* Real-variable bricks: `hasDerivAt_mul_add_sq_div_two_mul_add_sub`,
-  `abs_mul_add_sq_div_two_mul_add_sub_le` (the Lagrangian along a line of fields and its
-  Lipschitz bound).
+* Bricks: `PseudoRiemannian.hasDerivAt_mul_add_sq_div_two_mul_add_sub`,
+  `abs_mul_add_sq_div_two_mul_add_sub_le` (the Lagrangian along a line of fields and its bound),
+  `IsCompact.exists_pos_forall_abs_sub_le_of_contDiffAt` (uniform increments of a function `C¹`
+  near a compact set of the line), `lagrangian_add_smul_eq_of_eventuallyEq` (locality). The line
+  `φ + s ψ` of gradients and kinetic terms is `PseudoRiemannian.gradient_add_smul`,
+  `inner_gradient_add_smul` (`Gradient.lean`).
 
 ## Hypotheses
 
-Each was deleted, and each class weakened one step, in a compiled census; every variant fails.
+Each was deleted, and each class weakened one step, in a compiled census; every variant fails
+(F2b's census, and F3's for the localized weak form and the class-`3` principle).
 
 Of `hasDerivAt_scalarFieldAction_add_smul`.
 * `ψ` vanishing off a compact set: FORCED. On flat `ℝ` with `φ = x`, `V = 0` and a `C¹` field `ψ`
   whose derivative is integrable and not square integrable (spikes of height `m` and width `m⁻³`)
   with `ψ(∞) - ψ(-∞) = 1`, the integrand `s ψ' + s²/2 ψ'²` is not integrable for `s ≠ 0`: the action
   is the junk `0`, while `-∫ ψ' dx = -1`. Argued, not compiled.
-* `V` of class `C¹`: continuity alone is FORCED (`φ ≡ 0`, `V = |·|`, `ψ ≥ 0` a nonzero bump: the
-  action `-(s²/2 ∫ ⟪∇ψ, ∇ψ⟫ + |s| ∫ ψ) dvol` is not differentiable at `0`; argued);
-  differentiability alone is ROUTE (the domination uses a Lipschitz constant of `V` on a compact
-  interval).
-* `φ` and `ψ` of class `C¹`: ROUTE (continuity of `⟪∇φ, ∇ψ⟫` and `⟪∇ψ, ∇ψ⟫` gives the uniform
-  bound).
+* `V` of class `C¹` at the points of `φ(K)`: continuity alone is FORCED (`φ ≡ 0`, `V = |·|`,
+  `ψ ≥ 0` a nonzero bump: the action `-(s²/2 ∫ ⟪∇ψ, ∇ψ⟫ + |s| ∫ ψ) dvol` is not differentiable at
+  `0`; argued); differentiability alone is FORCED too (flat `ℝ`, `φ = x`, `V(t) = t² sin (1/t²)`,
+  `ψ = 1` near `0`: `V'(φ) ψ` is not integrable, so the formula reads the junk `0`, while for
+  suitable `ψ` the action has a nonzero derivative; argued). The route is `V` differentiable and
+  locally Lipschitz near `φ(K)`; `C¹` is the classical case of it.
+* `φ` of class `C¹` at the points of `K`, `ψ` of class `C¹`: ROUTE (continuity of `⟪∇φ, ∇ψ⟫` and
+  `⟪∇ψ, ∇ψ⟫` on `K` gives the uniform bound); nothing is asked of `φ` or `V` off `K` and `φ(K)`.
 * The metric continuous, `T2Space M`, `IsManifold I 1 M`: ROUTE (the volume density and the
   signatures of the density integral). No boundarylessness: no derivative moves onto `ψ`.
 
-Of Green's identity and `hasDerivAt_scalarFieldAction_add_smul_laplacian`.
-* `∇` Levi-Civita: FORCED, both halves. On flat `ℝ²` the metric connection `∇ = d + A`,
-  `A(v) = ⟪v, e₂⟫ J` (`J` the rotation), has `div_∇ X = div X + ⟪X, e₁⟫`, so `φ = x` has
-  `Δ_∇ φ = 1` and `∫ ψ Δ_∇ φ = ∫ ψ ≠ 0 = -∫ ∂ₓψ`; the torsion-free connection with
-  `Γ(e₁, e₁) = e₁` does the same. Argued.
-* `ψ` vanishing off a compact set: FORCED (the flux at infinity: flat `ℝ`, `φ = x`, `ψ = tanh`,
-  `∫ ψ Δφ = 0` while `-∫ ⟪∇φ, ∇ψ⟫ = -2`; argued).
-* `I.Boundaryless`: FORCED (the half-line, `φ = x`, `ψ = 1` near `0`: `∫ ψ φ'' = 0` while
-  `-∫ φ' ψ' = ψ(0)`; argued). `IsManifold I 2 M` and a `C¹` metric: ROUTE (the divergence
-  theorem). `φ` of class `C²` and `ψ` of class `C¹`: ROUTE (`ψ ∇φ` of class `C¹` for the divergence
-  theorem). `f` continuous: ROUTE (integrability of `f ψ`).
+Of `hasDerivAt_scalarFieldAction_add_smul_laplacian`: those of Green's identity
+(`DivergenceIntegrals.lean`; the compact support of `ψ` FORCED, compiled,
+`EinsteinScalarTest.green_deleted_false`) and of the weak form, at their global form.
 
 Of `forall_hasDerivAt_scalarFieldAction_add_smul_iff`.
 * `1 ≤ r`: FORCED. At `r = 0`, a compactly supported `ψ` nowhere differentiable on `(0, 1)` makes
   `∇(φ + s ψ)` the junk `0` there for `s ≠ 0`; on flat `ℝ` with `φ = x`, `V = 0`, which solve
   `□φ = V'(φ)`, the action is `½` for `s ≠ 0` and `0` at `s = 0`. Argued.
-* `r ≤ ∞`: FORCED (at `r = ω` every compactly supported analytic test field on `ℝ` vanishes, so
-  `φ ≡ 0`, `V(φ) = φ` is stationary; argued, as for the fundamental lemma).
+* `r ≤ ∞`: FORCED, compiled (`EinsteinScalarTest.kleinGordon_readout_omega_false`: at `r = ω`
+  every compactly supported analytic test field on `ℝ` vanishes, so `φ ≡ 0`, `V(φ) = φ` is
+  stationary while `□φ = 0 ≠ 1 = V'(φ)`).
 * `IsManifold I r M`: ROUTE (bump functions of class `C^r` in the fundamental lemma). The rest as
   above.
 
 Of `action_stationary_einsteinScalar_iff`: those of `action_stationary_scalarField_iff`
-(`IsManifold I ∞ M` among them, ROUTE there) and of the Klein–Gordon readout, and `κ ≠ 0`: FORCED,
-compiled (`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the
-action does not see the field; a pseudo-Euclidean space with `φ ≡ 0`, `V(φ) = φ` is stationary in
-both while `□φ = 0 ≠ 1 = V'(φ)`).
-
-Of `laplacian_eq`: `∇'` Levi-Civita FORCED (the connections above); the gradient differentiable
-at the point FORCED (a covariant derivative is unconstrained on sections not differentiable
-there, `IsLeviCivitaConnection.uniqueness`; argued).
+(`IsManifold I 3 M`, the canonical predicate's class) and of the Klein–Gordon readout
+(`IsManifold I r M` for the test fields), and `κ ≠ 0`: FORCED, compiled
+(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the action does
+not see the field; a pseudo-Euclidean space with `φ ≡ 0`, `V(φ) = φ` is stationary in both while
+`□φ = 0 ≠ 1 = V'(φ)`).
 
 ## References
 
@@ -446,7 +441,7 @@ local notation "g%" => fun y : M ↦ (flatEquiv (TangentSpace I y) :
   TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
 
 /-- **The action principle of the Einstein–scalar system**, in every dimension and signature:
-for a `C²` metric `g` with Levi-Civita connection `∇` on a smooth boundaryless manifold, a
+for a `C²` metric `g` with Levi-Civita connection `∇` on a boundaryless `C³` manifold, a
 coupling `κ ≠ 0`, a field `φ` of class `C²` and a potential `V` of class `C¹`, the total action
 `A(G, φ') = ∫ ((scal_G - 2Λ) dvol_G - (scal_g - 2Λ) dvol_g) + 2κ S(G, φ')`, with the relative
 scalar action `S(G, φ') = -∫ ((½ G⁻¹(dφ', dφ') + V(φ')) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`, is
