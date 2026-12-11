@@ -44,7 +44,7 @@ For `η` Minkowski and `a = dt` it is the flat-slicing FLRW metric `e^{2t} (|dx|
 The general facts used here are library lemmas: the link theorem's contrapositives
 `CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein` and
 `torsion_ne_zero_of_satisfiesEinstein`, `CovariantDerivative.IsEinsteinVacuum.ricci_apply`, the
-conformal change `PseudoRiemannian.christoffel_smul`, and for `d + A` the torsion
+conformal rescaling `PseudoRiemannian.christoffel_smul`, and for `d + A` the torsion
 `CovariantDerivative.torsion_addOneForm`, the curvature
 `curvatureTensor_trivialTangent_addOneForm_const` and the regularity
 `PseudoRiemannian.contMDiff_tensor_iff_contDiff`.
