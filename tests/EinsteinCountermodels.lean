@@ -97,8 +97,10 @@ theorem hasFDerivAt_confForm_apply (x u v : V) :
     HasFDerivAt (fun y ↦ confForm η a y u v) (η u v • Real.exp (2 * a x) • (2 : ℝ) • a) x :=
   ((a.hasFDerivAt.const_mul 2).exp).mul_const (η u v)
 
-/-- **The bracket `a ⊗ a - |a|² η` vanishes only for `a = 0`** once `dim V ≥ 2`, for every
-form `η`. For null `a` the witness is any `u` with `a u ≠ 0`; otherwise `η` would have rank one. -/
+/-- **The bracket `a ⊗ a - |a|² η` vanishes only for `a = 0`** once `dim V ≥ 2`. The content is for
+nondegenerate `η`: for degenerate `η` the junk value `η.inverse = 0` gives `|a|² = 0`, and the
+statement is `a ≠ 0`. For null `a` the witness is any `u` with `a u ≠ 0`; otherwise `η` would have
+rank one. -/
 theorem exists_apply_mul_sub_ne_zero (ha : a ≠ 0) (hn : 2 ≤ finrank ℝ V) :
     ∃ u v, a u * a v - a (η.inverse a) * η u v ≠ 0 := by
   obtain ⟨u, hu⟩ := DFunLike.ne_iff.1 ha

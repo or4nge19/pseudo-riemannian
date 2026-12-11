@@ -22,12 +22,14 @@ relativity with a cosmological constant, spherical, planar and hyperbolic horizo
 statements hold for every Levi-Civita connection of the metric, so they are Einstein's vacuum
 equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
 (`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). The hypotheses force
-`F ≠ 0` on the base (`ne_zero_of_static_opens`), so for parameters with `F ≡ 0` only the empty
-base qualifies: `k = m = Λ = 0`, and for `n = 0` also `k = 2m`, `Λ = 0`.
+`F ≠ 0` on the base (`ne_zero_of_static_opens`), so for parameters with `F ≡ 0` on `r > 0`, which
+for the Kottler lapse are `k = m = Λ = 0` alone (`exists_kottler_ne_zero_iff`), only the empty
+base qualifies.
 
 The same holds in every spacetime dimension `n + 3 ≥ 3`, with an Einstein fibre of dimension
 `n + 1`, `Ric^F = n k g_F`, and the Tangherlini lapse
-`F(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`; for `n = 0` this is the static BTZ black hole.
+`F(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`; for `n = 0` this is the static BTZ black hole,
+whose lapse `k - 2m - Λ r²` vanishes identically for `k = 2m`, `Λ = 0`.
 
 The proof is the reduction of the vacuum equation over a two-dimensional base
 (`IsWarpedProduct.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`) evaluated on the
