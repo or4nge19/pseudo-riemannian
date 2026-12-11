@@ -30,6 +30,12 @@ pseudo-Riemannian manifold of any signature, with noether's volume density
   compact set, `div div h = div ((div h)♯)`; with the integrability statements
   `densityIntegrable_laplacian_mul_volumeDensity` and
   `densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity`.
+* `IsLeviCivitaConnection.laplacian_eq`: all Levi-Civita connections give the same Laplacian
+  where the gradient is differentiable.
+* `IsLeviCivitaConnection.densityIntegral_mul_laplacian_mul_volumeDensity`: **Green's first
+  identity** `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g` for `ψ` of class `C¹` vanishing off a compact set
+  `K` and `φ` of class `C²` at the points of `K`, and its form with a potential term
+  `densityIntegral_mul_laplacian_sub_mul_volumeDensity`.
 
 These are the two total divergences in the first variation of the scalar curvature,
 `δ scal = -⟨Ric, h⟩ + div div h - Δ (tr_g h)` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`).
@@ -56,6 +62,20 @@ These are the two total divergences in the first variation of the scalar curvatu
 and `h` of class `C²` make `grad f` and `(div h)♯` of class `C¹`, as the divergence theorem asks
 (FORCED there). The metric is `C¹` for the Laplacian and `C²`, with a `C¹` connection, for the
 double divergence (the hypotheses of `IsMetricCompatible.contMDiffOn_divergenceBilin`).
+
+**Hypotheses** of Green's identity.
+* `∇` Levi-Civita: FORCED (on flat `ℝ²` the metric connection `d + A`, `A(v) = ⟪v, e₂⟫ J`, and the
+  torsion-free connection with `Γ(e₁, e₁) = e₁` both give `Δ_∇ x = 1`, so `∫ ψ Δ_∇ x = ∫ ψ ≠ 0 =
+  -∫ ∂ₓψ`; argued).
+* `ψ` vanishing off a compact set: FORCED, compiled (`EinsteinScalarTest.green_deleted_false`,
+  `tests/EinsteinScalar.lean`: on the flat line with `φ = x` it would make every test function
+  integrate to zero).
+* `I.Boundaryless`: FORCED (the half-line, `φ = x`, `ψ = 1` near `0`: `∫ ψ φ'' = 0` while
+  `-∫ φ' ψ' = ψ(0)`; argued). `IsManifold I 2 M` and a `C¹` metric: ROUTE (the divergence
+  theorem).
+* `φ` of class `C²` and `f` continuous at the points of `K`, `ψ` of class `C¹`: ROUTE (`ψ ∇φ` of
+  class `C¹` for the divergence theorem, and the integrand continuous on `K`); nothing is asked of
+  `φ` or `f` off `K`.
 -/
 
 open Bundle Set Filter Module PseudoRiemannian PseudoInnerProductSpace
@@ -82,6 +102,24 @@ theorem gradient_eq_zero_of_isClosed {f : M → ℝ} {K : Set M} (hK : IsClosed 
 end PseudoRiemannian
 
 namespace CovariantDerivative
+
+omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
+/-- **The divergence vanishes off a closed set** off which the vector field vanishes: there the
+field is the zero section near the point. -/
+theorem divergence_eq_zero_of_isClosed [IsManifold I 1 M]
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {X : Π x : M, TangentSpace I x}
+    {K : Set M} (hK : IsClosed K) (hXK : ∀ x ∉ K, X x = 0) {x : M} (hx : x ∉ K) :
+    cov.divergence X x = 0 := by
+  have h0 : X =ᶠ[𝓝 x] 0 := by
+    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
+    exact hXK y hy
+  have hd : MDiffAt (T% X) x := by
+    refine (mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type _)).congr_of_eventuallyEq ?_
+    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
+    rw [hXK y hy]
+    rfl
+  rw [cov.divergence_congr_of_eventuallyEq hd (mdifferentiableAt_zeroSection ℝ _) h0]
+  exact congrFun cov.divergence_zero x
 
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
@@ -110,6 +148,16 @@ variable [I.Boundaryless] [IsManifold I 2 M]
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
+omit [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] [T2Space M] [MeasurableSpace E]
+  [BorelSpace E] in
+/-- **All Levi-Civita connections give the same Laplacian** at a point where the gradient is
+differentiable (`eq_of_isMetricCompatible_of_torsion_eq_zero`). -/
+theorem laplacian_eq {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection) {f : M → ℝ}
+    {x : M} (hf : MDiffAt (T% (gradient I f)) x) : cov.laplacian f x = cov'.laplacian f x := by
+  rw [laplacian_apply, laplacian_apply, eq_of_isMetricCompatible_of_torsion_eq_zero
+    hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hf]
+
 omit [I.Boundaryless] in
 /-- **`div X dvol_g` is integrable** for a Levi-Civita connection and a field `X` of class `C¹`
 vanishing off a compact set: `div X` is continuous (the connection of a `C¹` metric is `C⁰`) and
@@ -127,19 +175,10 @@ theorem densityIntegrable_divergence_mul_volumeDensity (hcov : cov.IsLeviCivitaC
   have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
     rw [zero_add]; infer_instance
   have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
-  refine Manifold.densityIntegrable_mul_volumeDensity I hK (fun x hx ↦ ?_)
+  exact Manifold.densityIntegrable_mul_volumeDensity I hK
+    (fun _ hx ↦ cov.divergence_eq_zero_of_isClosed hK.isClosed hXK hx)
     (fun x hx ↦ (cov.contMDiffAt_divergence (n := 0) (hX x hx) (by simp)).continuousAt)
     fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
-  have h0 : X =ᶠ[𝓝 x] 0 := by
-    filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy
-    exact hXK y hy
-  have hd : MDiffAt (T% X) x := by
-    refine (mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type _)).congr_of_eventuallyEq ?_
-    filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy
-    rw [hXK y hy]
-    rfl
-  rw [cov.divergence_congr_of_eventuallyEq hd (mdifferentiableAt_zeroSection ℝ _) h0]
-  exact congrFun cov.divergence_zero x
 
 omit [I.Boundaryless] in
 /-- **`Δ f dvol_g` is integrable** for `f` of class `C²` vanishing off a compact set. -/
@@ -166,6 +205,73 @@ theorem densityIntegral_laplacian_mul_volumeDensity_eq_zero (hcov : cov.IsLeviCi
   hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK
     (fun _ hx ↦ PseudoRiemannian.gradient_eq_zero_of_isClosed hK.isClosed hfK hx)
     fun x hx ↦ (hf x hx).gradient (n := 1)
+
+section Green
+
+/-- The volume density of the metric instance. -/
+local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
+  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+
+/-- **Green's first identity with a potential term**: for a Levi-Civita connection, `ψ` of class
+`C¹` vanishing off a compact set `K`, `φ` of class `C²` and `f` continuous at the points of `K`,
+`∫ ψ (Δφ - f) dvol_g = -∫ (⟪∇φ, ∇ψ⟫ + f ψ) dvol_g`, in every signature. The integrands differ by
+`div (ψ ∇φ) = ψ Δφ + ⟪∇φ, ∇ψ⟫` (`divergence_smul`), which integrates to zero
+(`densityIntegral_divergence_mul_volumeDensity_eq_zero`); off `K` both vanish. -/
+theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
+    {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
+    (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) {f : M → ℝ}
+    (hf : ∀ x ∈ K, ContinuousAt f x) :
+    Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.laplacian φ x - f x) * dvol x b) =
+      -Manifold.densityIntegral I (fun x b ↦
+        (inner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) * dvol x b) := by
+  have hlaw (g : M → ℝ) :
+      ∀ x (L : E →L[ℝ] E) b, g x * dvol x (⇑L ∘ b) = |L.det| • (g x * dvol x b) :=
+    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
+  have hXK : ∀ x ∉ K, (ψ • gradient I φ) x = 0 := fun x hx ↦ by
+    rw [Pi.smul_apply', hψK x hx, zero_smul]
+  have hX : ∀ x ∈ K, CMDiffAt 1 (T% (ψ • gradient I φ)) x := fun x hx ↦
+    (hψ x).smul_section ((hφ x hx).gradient (n := 1))
+  have hdiv (x : M) (hx : x ∈ K) : cov.divergence (ψ • gradient I φ) x =
+      ψ x * cov.laplacian φ x + inner ℝ (gradient I φ x) (gradient I ψ x) := by
+    rw [cov.divergence_smul ((hφ x hx).mdifferentiableAt_gradient)
+      ((hψ x).mdifferentiableAt one_ne_zero), laplacian, ← inner_gradient_left,
+      PseudoInnerProductSpace.inner_comm]
+  have hc : ∀ x ∈ K, ContinuousAt (fun x ↦ inner ℝ (gradient I φ x) (gradient I ψ x) +
+      f x * ψ x) x := fun x hx ↦
+    ((((hφ x hx).of_le one_le_two).gradient (n := 0)).inner_bundle
+      ((hψ x).gradient (n := 0))).continuousAt.add ((hf x hx).mul hψ.continuous.continuousAt)
+  have hcK : ∀ x ∉ K, inner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x = 0 := fun x hx ↦ by
+    rw [gradient_eq_zero_of_isClosed hK.isClosed hψK hx, PseudoInnerProductSpace.inner_zero_right,
+      hψK x hx, mul_zero, add_zero]
+  obtain ⟨-, h⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _) (hlaw _)
+    (hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hXK hX)
+    (Manifold.densityIntegrable_mul_volumeDensity (n := k + 1) I hK hcK hc
+      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
+  rw [hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK hXK hX, zero_sub] at h
+  rw [← h]
+  congr 1
+  funext x b
+  rw [Pi.sub_apply, Pi.sub_apply]
+  by_cases hx : x ∈ K
+  · rw [hdiv x hx]
+    ring
+  · rw [cov.divergence_eq_zero_of_isClosed hK.isClosed hXK hx, hψK x hx,
+      gradient_eq_zero_of_isClosed hK.isClosed hψK hx, PseudoInnerProductSpace.inner_zero_right]
+    ring
+
+/-- **Green's first identity** (O'Neill; the integrated product rule for `div (ψ ∇φ)`): for a
+Levi-Civita connection, `ψ` of class `C¹` vanishing off a compact set `K` and `φ` of class `C²` at
+the points of `K`, `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, in every signature. -/
+theorem densityIntegral_mul_laplacian_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
+    {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
+    (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
+    Manifold.densityIntegral I (fun x b ↦ ψ x * cov.laplacian φ x * dvol x b) =
+      -Manifold.densityIntegral I (fun x b ↦
+        inner ℝ (gradient I φ x) (gradient I ψ x) * dvol x b) := by
+  simpa using hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK
+    (f := 0) fun _ _ ↦ continuousAt_const
+
+end Green
 
 section DoubleDivergence
 

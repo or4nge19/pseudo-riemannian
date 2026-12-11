@@ -399,7 +399,7 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsLeviCivitaConnection) (
   · simp only [smul_apply, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ), smul_eq_mul]
     rw [PseudoInnerProductSpace.inner_comm a b]
   · refine (hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul (k := k)
-      (hh.of_le one_le_two) hK hhK (f := fun _ ↦ -ρ) continuous_const).congr_deriv ?_
+      (hh.of_le zero_le_two) hK hhK (f := fun _ ↦ -ρ) continuous_const).congr_deriv ?_
     rw [← smul_eq_mul (2⁻¹ : ℝ) (Manifold.densityIntegral I _),
       ← Manifold.densityIntegral_const_smul I (hlaw _)]
     congr 1

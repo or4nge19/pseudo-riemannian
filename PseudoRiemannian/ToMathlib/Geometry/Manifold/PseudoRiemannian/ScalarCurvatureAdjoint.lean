@@ -19,8 +19,6 @@ weight `φ`: `φ (div div h - Δ tr_g h) = ⟨h, Hess φ⟩ - (Δ φ) tr_g h + d
 theorem T3, `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ ⟨h, Hess φ - (Δ φ) g⟩ dvol_g` for `h` vanishing
 off a compact set. In every signature and with no orientation of `M`.
 
-* `CovariantDerivative.divergence_eq_zero_of_isClosed`: the divergence vanishes off a closed set
-  off which the field vanishes.
 * `IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`: the
   pointwise identity `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, for any
   metric connection (two product rules, `divergence_smul` and
@@ -56,24 +54,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 public section
 
 namespace CovariantDerivative
-
-omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
-/-- **The divergence vanishes off a closed set** off which the vector field vanishes: there the
-field is the zero section near the point. -/
-theorem divergence_eq_zero_of_isClosed [IsManifold I 1 M]
-    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {X : Π x : M, TangentSpace I x}
-    {K : Set M} (hK : IsClosed K) (hXK : ∀ x ∉ K, X x = 0) {x : M} (hx : x ∉ K) :
-    cov.divergence X x = 0 := by
-  have h0 : X =ᶠ[𝓝 x] 0 := by
-    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
-    exact hXK y hy
-  have hd : MDiffAt (T% X) x := by
-    refine (mdifferentiableAt_zeroSection ℝ (TangentSpace I : M → Type _)).congr_of_eventuallyEq ?_
-    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
-    rw [hXK y hy]
-    rfl
-  rw [cov.divergence_congr_of_eventuallyEq hd (mdifferentiableAt_zeroSection ℝ _) h0]
-  exact congrFun cov.divergence_zero x
 
 variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]

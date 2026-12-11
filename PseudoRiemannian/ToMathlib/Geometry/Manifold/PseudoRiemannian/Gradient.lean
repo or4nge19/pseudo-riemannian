@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Perturbation
 public import Mathlib.Analysis.Calculus.Deriv.Abs
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -142,6 +143,36 @@ theorem gradient_sqrt_abs (hf : MDifferentiableAt I 𝓘(ℝ) f x) (hx : f x ≠
   simpa only [Function.comp_def, div_eq_mul_inv, one_mul, mul_comm] using
     gradient_comp ((Real.hasDerivAt_sqrt (abs_ne_zero.mpr hx)).comp (f x)
       (hasDerivAt_abs hx)) hf
+
+/-- The gradient along `f + s g`, at a point where both are differentiable. -/
+theorem gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+    (hg : MDifferentiableAt I 𝓘(ℝ) g x) (s : ℝ) :
+    gradient I (f + s • g) x = gradient I f x + s • gradient I g x := by
+  rw [gradient_add hf (hg.const_smul s), gradient_smul]
+
+/-- **The kinetic term along `f + s g`** is a quadratic polynomial in `s`:
+`⟪∇(f + s g), ∇(f + s g)⟫ = ⟪∇f, ∇f⟫ + 2 s ⟪∇f, ∇g⟫ + s² ⟪∇g, ∇g⟫`. -/
+theorem inner_gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+    (hg : MDifferentiableAt I 𝓘(ℝ) g x) (s : ℝ) :
+    inner ℝ (gradient I (f + s • g) x) (gradient I (f + s • g) x) =
+      inner ℝ (gradient I f x) (gradient I f x) +
+        2 * s * inner ℝ (gradient I f x) (gradient I g x) +
+          s ^ 2 * inner ℝ (gradient I g x) (gradient I g x) := by
+  rw [gradient_add_smul hf hg, PseudoInnerProductSpace.inner_add_left,
+    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_add_right,
+    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.real_inner_smul_left,
+    PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right,
+    PseudoInnerProductSpace.inner_comm (gradient I g x) (gradient I f x)]
+  ring
+
+/-- At the metric, the inverse form on the differential is the square of the gradient:
+`df (g⁻¹ df) = ⟪∇f, ∇f⟫`. -/
+theorem mvfderiv_inverse_flatEquiv_apply (f : M → ℝ) (x : M) :
+    mvfderiv I f x (((PseudoInnerProductSpace.flatEquiv (TangentSpace I x) :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)).inverse (mvfderiv I f x)) =
+        inner ℝ (gradient I f x) (gradient I f x) := by
+  rw [PseudoInnerProductSpace.inverse_flatEquiv, inner_gradient_left]
+  rfl
 
 section Regularity
 

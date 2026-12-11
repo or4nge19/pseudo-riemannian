@@ -31,10 +31,12 @@ smooth manifold are kept for the corollaries without the suffix.
 
 * `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_family`: the chart scalar curvature of a
   `C^(m+2)` family is `C^m` (`continuousAt_scalarCurvatureInChart_family` is `m = 0`).
-* `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`,
-  `exists_eventually_abs_sub_le_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`: in a chart the
-  integrand `scal(G + s H) √|det (G + s H)|` is jointly `C¹` in `(s, z)`, so its increments are
-  `O(|s|) √|det G|` uniformly near `(0, z₀)`.
+* `PseudoRiemannian.contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`: in a chart the
+  integrand `scal(G + s H) √|det (G + s H)|` is jointly `C¹` in `(s, z)`;
+  `ContDiffAt.exists_eventually_norm_comp_sub_le`: increments of a `C¹` family along a convergent
+  parameter are `O(|s|)`, with no differentiability of the parameter;
+  `exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`: so the weighted increments of
+  the integrand are `O(|s|) √|det G|` uniformly near `(0, z₀)`.
 * `PseudoRiemannian.chartDensity_scalarCurvature_sub_mul_volumeDensity`: the chart density of
   `(scal - a) dvol_g` is `(scal(G) - a) √|det G|`, `G = metricInChart`.
 * `IsLeviCivitaConnection.hasDerivAt_scalarCurvature_mul_volumeDensity`: **the pointwise first
@@ -219,69 +221,35 @@ theorem contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul
   simp only [Real.norm_eq_abs] at h2
   exact h1.mul h2
 
-/-- **The local Lipschitz bound of the Einstein–Hilbert integrand in a chart**: for `G`, `H` of
-class `C³` on an open `U` and `G z₀` invertible, the increment of
-`F(s, z) = scal(G + s H)(z) · √|det (G + s H)(z)|` is `O(|s|) · √|det G(z)|` uniformly for
-`(s, z)` near `(0, z₀)`. `F` is `C¹` there
-(`contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul`), hence Lipschitz near `(0, z₀)`,
-and `√|det G|` is bounded below near `z₀`. -/
-theorem exists_eventually_abs_sub_le_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul
-    {G Hf : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hU : IsOpen U) (hG : ContDiffOn ℝ 3 G U)
-    (hH : ContDiffOn ℝ 3 Hf U) {z₀ : E} (hz₀ : z₀ ∈ U) (hinv : (G z₀).IsInvertible) {n : ℕ}
-    (e : Basis (Fin n) ℝ E) :
-    ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
-      |scalarCurvatureInChart (fun z ↦ G z + p.1 • Hf z) p.2 *
-          √|(Matrix.of fun i j ↦ (G p.2 + p.1 • Hf p.2) (e i) (e j)).det| -
-        (scalarCurvatureInChart (fun z ↦ G z + (0 : ℝ) • Hf z) p.2 *
-          √|(Matrix.of fun i j ↦ (G p.2 + (0 : ℝ) • Hf p.2) (e i) (e j)).det|)| ≤
-        C * |p.1| * √|(Matrix.of fun i j ↦ G p.2 (e i) (e j)).det| := by
-  have hinv0 : (G z₀ + (0 : ℝ) • Hf z₀).IsInvertible := by
-    have h0 : G z₀ + (0 : ℝ) • Hf z₀ = G z₀ := by
-      ext v w
-      simp
-    rwa [h0]
-  obtain ⟨L, t, ht, hL⟩ := (contDiffAt_scalarCurvatureInChart_mul_sqrt_abs_det_add_smul hU hG hH
-    hz₀ hinv0 e).exists_lipschitzOnWith
-  set D : E → ℝ := fun z ↦ √|(Matrix.of fun i j ↦ G z (e i) (e j)).det| with hD_def
-  have hd0 : (Matrix.of fun i j ↦ G z₀ (e i) (e j)).det ≠ 0 :=
-    (ContinuousLinearMap.det_gram_ne_zero_iff e).2 hinv
-  have hD0 : 0 < D z₀ := Real.sqrt_pos.2 (abs_pos.2 hd0)
-  have hdet : ContDiffAt ℝ 0 (fun z ↦ (Matrix.of fun i j ↦ G z (e i) (e j)).det) z₀ := by
-    rw [← contDiffWithinAt_univ]
-    exact ContDiffWithinAt.matrix_det fun i j ↦ ((((hG.contDiffAt (hU.mem_nhds hz₀)).of_le
-      (by norm_num)).clm_apply contDiffAt_const).clm_apply contDiffAt_const).contDiffWithinAt
-  have hDc : ContinuousAt D z₀ :=
-    (Real.continuous_sqrt.comp continuous_abs).continuousAt.comp hdet.continuousAt
-  have hDev : ∀ᶠ z in 𝓝 z₀, D z₀ / 2 ≤ D z :=
-    (hDc.eventually (eventually_gt_nhds (half_lt_self hD0))).mono fun _ hz ↦ hz.le
+/-- **Increments of a `C¹` family along a convergent parameter are `O(|s|)`**: for `Ψ` jointly
+`C¹` at `(0, q₀)` and `u` tending to `q₀` along `l`, `‖Ψ (s, u z) - Ψ (0, u z)‖ ≤ C |s|` for `s`
+near `0` and `z` eventually along `l`. Nothing is asked of `u` beyond the limit. -/
+theorem _root_.ContDiffAt.exists_eventually_norm_comp_sub_le {X Z : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {Ψ : ℝ × P → X} {u : Z → P} {l : Filter Z} {q₀ : P}
+    (hΨ : ContDiffAt ℝ 1 Ψ (0, q₀)) (hu : Tendsto u l (𝓝 q₀)) :
+    ∃ C : ℝ, ∀ᶠ p : ℝ × Z in 𝓝 0 ×ˢ l, ‖Ψ (p.1, u p.2) - Ψ (0, u p.2)‖ ≤ C * |p.1| := by
+  obtain ⟨L, t, ht, hL⟩ := hΨ.exists_lipschitzOnWith
   obtain ⟨ε, hε, hεt⟩ := Metric.mem_nhds_iff.1 ht
-  refine ⟨2 * L / D z₀, ?_⟩
-  filter_upwards [Metric.ball_mem_nhds ((0 : ℝ), z₀) hε,
-    (continuous_snd.continuousAt (x := ((0 : ℝ), z₀))).eventually hDev] with p hp hpD
-  have hp0 : ((0 : ℝ), p.2) ∈ Metric.ball ((0 : ℝ), z₀) ε := by
-    rw [Metric.mem_ball, Prod.dist_eq] at hp ⊢
-    exact lt_of_le_of_lt (max_le (by simp [dist_self]) (le_max_right _ _)) hp
-  have hLd := hL.dist_le_mul p (hεt hp) ((0 : ℝ), p.2) (hεt hp0)
-  have hdist : dist p ((0 : ℝ), p.2) = |p.1| := by
-    rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_zero]
-    exact max_eq_left (abs_nonneg _)
-  rw [hdist, Real.dist_eq] at hLd
-  have h1 : 1 ≤ 2 / D z₀ * D p.2 := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hD0]
-    linarith
-  calc _ ≤ (L : ℝ) * |p.1| := hLd
-    _ = (L : ℝ) * |p.1| * 1 := (mul_one _).symm
-    _ ≤ (L : ℝ) * |p.1| * (2 / D z₀ * D p.2) :=
-        mul_le_mul_of_nonneg_left h1 (mul_nonneg L.coe_nonneg (abs_nonneg _))
-    _ = 2 * L / D z₀ * |p.1| * D p.2 := by ring
+  refine ⟨L, ?_⟩
+  filter_upwards [prod_mem_prod (Metric.ball_mem_nhds (0 : ℝ) hε)
+    (hu (Metric.ball_mem_nhds q₀ hε))] with p hp
+  obtain ⟨hp1, hp2⟩ := mem_prod.1 hp
+  have hm (s : ℝ) (hs : |s| < ε) : ((s, u p.2) : ℝ × P) ∈ t := hεt (by
+    rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, sub_zero]
+    exact max_lt hs hp2)
+  have hLd := hL.dist_le_mul _ (hm p.1 (by simpa using hp1)) _ (hm 0 (by simpa using hε))
+  rw [dist_eq_norm, Prod.dist_eq, dist_self, Real.dist_eq, sub_zero,
+    max_eq_left (abs_nonneg _)] at hLd
+  exact hLd
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ E] in
 /-- **Weighted increments of an integrand that factors through a `C¹` map are `O(|s|)`**: if
 `F(s, z) = F̃(s, J z)` near `(0, z₀)` with `F̃` jointly `C¹` at `(0, J z₀)` and `J` continuous at
 `z₀`, then for weights `Φ`, `Ψ` and a density `D > 0` continuous at `z₀`, the increment
-`(Φ + s Ψ)(z) F(s, z) - Φ(z) F(0, z)` is bounded by `C |s| D(z)` near `(0, z₀)`: `F̃` is Lipschitz
-near `(0, J z₀)`, and `(s, J z)`, `(0, J z)` are at distance `|s|`. `J` is a `2`-jet, so that a
-`C²` field gives a `C¹` `F̃` (`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). -/
+`(Φ + s Ψ)(z) F(s, z) - Φ(z) F(0, z)` is bounded by `C |s| D(z)` near `(0, z₀)`: the increments of
+`F̃` along `J` are `O(|s|)` (`ContDiffAt.exists_eventually_norm_comp_sub_le`). `J` is a `2`-jet, so
+that a `C²` field gives a `C¹` `F̃`
+(`exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le`). -/
 theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] {F : ℝ × E → ℝ} {F' : ℝ × X → ℝ} {J : E → X}
     {Φ Ψ D : E → ℝ} {z₀ : E} (hF' : ContDiffAt ℝ 1 F' (0, J z₀)) (hJ : ContinuousAt J z₀)
@@ -289,11 +257,10 @@ theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Typ
     (hΨ : ContinuousAt Ψ z₀) (hD : ContinuousAt D z₀) (hD0 : 0 < D z₀) :
     ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 (0, z₀),
       |(Φ p.2 + p.1 * Ψ p.2) * F p - (Φ p.2 + 0 * Ψ p.2) * F (0, p.2)| ≤ C * |p.1| * D p.2 := by
-  obtain ⟨L, t, ht, hL⟩ := hF'.exists_lipschitzOnWith
+  obtain ⟨L, hL⟩ := hF'.exists_eventually_norm_comp_sub_le hJ
+  rw [← nhds_prod_eq] at hL
   have hK : ContinuousAt (fun p : ℝ × E ↦ (p.1, J p.2)) ((0 : ℝ), z₀) :=
     continuousAt_fst.prodMk (hJ.comp continuousAt_snd)
-  have hK0 : ContinuousAt (fun p : ℝ × E ↦ ((0 : ℝ), J p.2)) ((0 : ℝ), z₀) :=
-    continuousAt_const.prodMk (hJ.comp continuousAt_snd)
   have hZ : ContinuousAt (fun p : ℝ × E ↦ ((0 : ℝ), p.2)) ((0 : ℝ), z₀) :=
     continuousAt_const.prodMk continuousAt_snd
   set a := |Φ z₀| + 1
@@ -309,14 +276,9 @@ theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Typ
     (hD.eventually (eventually_gt_nhds (half_lt_self hD0))).mono fun _ hz ↦ hz.le
   have hsnd := continuous_snd.continuousAt (x := ((0 : ℝ), z₀))
   refine ⟨2 * (a * L + c * f) / D z₀, ?_⟩
-  filter_upwards [hK.eventually ht, hK0.eventually ht, hsnd.eventually hΦb,
-    hsnd.eventually hΨb, hK.eventually hFb, hsnd.eventually hDev, hFF,
-    hZ.eventually hFF] with p hpt hp0t hpΦ hpΨ hpF hpD hFp hF0
-  have hLd := hL.dist_le_mul _ hpt _ hp0t
-  have hdist : Dist.dist (p.1, J p.2) ((0 : ℝ), J p.2) = |p.1| := by
-    rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_zero]
-    exact max_eq_left (abs_nonneg _)
-  rw [hdist, Real.dist_eq] at hLd
+  filter_upwards [hL, hsnd.eventually hΦb, hsnd.eventually hΨb, hK.eventually hFb,
+    hsnd.eventually hDev, hFF, hZ.eventually hFF] with p hLd hpΦ hpΨ hpF hpD hFp hF0
+  rw [Real.norm_eq_abs] at hLd
   rw [hFp, hF0]
   have ha : 0 ≤ a := by positivity
   have hc : 0 ≤ c := by positivity
@@ -341,7 +303,7 @@ theorem _root_.ContDiffAt.exists_eventually_abs_add_mul_mul_comp_sub_le {X : Typ
   calc _ ≤ (a * L + c * f) * |p.1| := key
     _ = (a * L + c * f) * |p.1| * 1 := (mul_one _).symm
     _ ≤ (a * L + c * f) * |p.1| * (2 / D z₀ * D p.2) :=
-        mul_le_mul_of_nonneg_left h1 (mul_nonneg (by positivity) hs)
+        mul_le_mul_of_nonneg_left h1 ((abs_nonneg _).trans key)
     _ = 2 * (a * L + c * f) / D z₀ * |p.1| * D p.2 := by ring
 
 /-- **Weighted increments through a smooth family of jets**: if near `(0, z₀)` the scalar

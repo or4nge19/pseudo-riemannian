@@ -53,6 +53,8 @@ of the curvature of a perturbed metric `g + q h`.
 * `PseudoRiemannian.formInChart_apply`, `contDiffOn_formInChart`, `formInChart_add`,
   `formInChart_sub`, `formInChart_smul`, `formInChart_sum`, `formInChart_sum_smul`,
   `formInChart_add_sum_smul`: readout, regularity and linearity.
+* `PseudoRiemannian.trace_inverse_comp_eq_trace_inChart`, `apply_inverse_apply_eq_trace_inChart`:
+  `tr (B⁻¹ ∘ k)` and `α (B⁻¹ α)` in coordinates, for any field of forms `B`, invertible or not.
 * `PseudoRiemannian.continuousLinearMapAt_sharpL`, `metricTrace_eq_trace_inChart`,
   `metricNormSq_eq_trace_inChart`, `inner_sharpL_self_eq_inChart`: raised indices, traces and
   squares in coordinates.
@@ -476,6 +478,54 @@ theorem contDiffOn_formInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManif
     conv_lhs => rw [← (extChartAt I x₀).right_inv hz]
     exact formInChart_apply hzs v w
 
+/-- **A field of forms in a chart is its value conjugated by the frame**: on the chart source,
+`B_c = (· ∘ Φ⁻¹) ∘ B ∘ Φ⁻¹` for the frame isomorphism `Φ : T_x M ≃ E` of the chart at `x₀`. -/
+theorem formInChart_extChartAt_eq_comp
+    (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) {x : M}
+    (hx : x ∈ (chartAt H x₀).source) :
+    formInChart x₀ B (extChartAt I x₀ x) =
+      ((((trivializationAt E (TangentSpace I) x₀).continuousLinearEquivAt ℝ x
+          (by simpa using hx)).arrowCongr (ContinuousLinearEquiv.refl ℝ ℝ) :
+          (TangentSpace I x →L[ℝ] ℝ) ≃L[ℝ] (E →L[ℝ] ℝ)) : (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] _) ∘L
+        B x ∘L (((trivializationAt E (TangentSpace I) x₀).continuousLinearEquivAt ℝ x
+          (by simpa using hx)).symm : E →L[ℝ] TangentSpace I x) := by
+  ext v w
+  rw [formInChart_apply hx]
+  simp only [comp_apply, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.arrowCongr_apply,
+    ContinuousLinearEquiv.refl_apply, Trivialization.symm_continuousLinearEquivAt_eq]
+
+/-- **The trace of a form against the inverse of another, in coordinates**:
+`tr (B⁻¹ ∘ k) = tr (B_c⁻¹ ∘ k_c)` for any two fields of forms, `B` invertible or not (both inverses
+are then the junk `0`). With `B` the metric it is `metricTrace_eq_trace_inChart`. -/
+theorem trace_inverse_comp_eq_trace_inChart
+    (B k : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) {x : M}
+    (hx : x ∈ (chartAt H x₀).source) :
+    LinearMap.trace ℝ (TangentSpace I x) (((B x).inverse).comp (k x)).toLinearMap =
+      LinearMap.trace ℝ E (((formInChart x₀ B (extChartAt I x₀ x)).inverse).comp
+        (formInChart x₀ k (extChartAt I x₀ x))).toLinearMap := by
+  rw [formInChart_extChartAt_eq_comp B hx, formInChart_extChartAt_eq_comp k hx,
+    inverse_equiv_comp, inverse_comp_equiv]
+  set Φ := (trivializationAt E (TangentSpace I) x₀).continuousLinearEquivAt ℝ x
+    (by simpa using hx)
+  rw [← LinearMap.trace_conj' _ Φ.toLinearEquiv]
+  congr 1
+  ext v
+  simp
+  congr 1
+  ext w
+  simp
+
+/-- **The inverse form on a covector, in coordinates**: `α (B⁻¹ α) = tr (B_c⁻¹ ∘ (α ⊗ α)_c)`, for
+any field of forms `B` and covector field `α`. -/
+theorem apply_inverse_apply_eq_trace_inChart [FiniteDimensional ℝ E]
+    (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (α : Π x : M, TangentSpace I x →L[ℝ] ℝ) {x : M} (hx : x ∈ (chartAt H x₀).source) :
+    α x ((B x).inverse (α x)) =
+      LinearMap.trace ℝ E (((formInChart x₀ B (extChartAt I x₀ x)).inverse).comp
+        (formInChart x₀ (fun y ↦ (α y).smulRight (α y)) (extChartAt I x₀ x))).toLinearMap :=
+  (trace_inverse_comp_smulRight (B x) (α x)).symm.trans
+    (trace_inverse_comp_eq_trace_inChart B (fun y ↦ (α y).smulRight (α y)) hx)
+
 end Readout
 
 section Metric
@@ -490,6 +540,15 @@ omit [FiniteDimensional ℝ E] in
 theorem metricInChart_eq_formInChart (x₀ : M) :
     metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
       (E := TangentSpace I x)) := rfl
+
+/-- The readout of `g + s h` is `G + s h_c`, `G = metricInChart`. -/
+theorem formInChart_flatEquiv_add_smul
+    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (s : ℝ) (z : E) :
+    formInChart x₀ (fun y ↦ (flatEquiv (TangentSpace I y) :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) z =
+      metricInChart I x₀ z + s • formInChart x₀ h z := by
+  rw [formInChart_add, formInChart_smul (fun _ ↦ s), metricInChart_eq_formInChart]
+  congr 2
 
 /-- **The raised index in coordinates**: the readout of `♯ω` is `G⁻¹ (ω ∘ ∂)`. -/
 theorem continuousLinearMapAt_sharpL {x : M} (hx : x ∈ (chartAt H x₀).source)
@@ -523,25 +582,15 @@ theorem continuousLinearMapAt_sharpL_comp
   ext c
   exact (formInChart_apply hx b c).symm
 
-/-- **The metric trace in coordinates**: `tr_g h = tr (G⁻¹ h_c)`. -/
+/-- **The metric trace in coordinates**: `tr_g h = tr (G⁻¹ h_c)`
+(`trace_inverse_comp_eq_trace_inChart` with `B` the metric). -/
 theorem metricTrace_eq_trace_inChart
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) :
     metricTrace (h x) = LinearMap.trace ℝ E (((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
       (formInChart x₀ h (extChartAt I x₀ x))).toLinearMap := by
-  set e := trivializationAt E (TangentSpace I) x₀
-  have hxT : x ∈ e.baseSet := by simpa [e] using hx
-  set Φ := (e.continuousLinearEquivAt ℝ x hxT).toLinearEquiv
-  have hΦ (u : TangentSpace I x) : Φ u = e.continuousLinearMapAt ℝ x u := by
-    simp [Φ, ← e.coe_continuousLinearEquivAt_eq hxT]
-  have hΦs (a : E) : Φ.symm a = e.symmL ℝ x a := by
-    simp [Φ, ← e.symm_continuousLinearEquivAt_eq hxT]
-  rw [metricTrace, ← LinearMap.trace_conj' _ Φ]
-  congr 1
-  ext b
-  simp only [LinearEquiv.conj_apply_apply, ContinuousLinearMap.coe_coe,
-    ContinuousLinearMap.comp_apply, hΦ, hΦs]
-  exact continuousLinearMapAt_sharpL_comp hx b
+  rw [metricTrace, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
+  exact trace_inverse_comp_eq_trace_inChart (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) h hx
 
 /-- **The metric square in coordinates**: `|h|²_g = tr (G⁻¹ h_c G⁻¹ h_c)`. -/
 theorem metricNormSq_eq_trace_inChart

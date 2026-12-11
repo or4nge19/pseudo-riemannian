@@ -48,12 +48,14 @@ type over `ℝ` carries a trivial conjugation.
   inverse metric**.
 * `PseudoInnerProductSpace.hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`,
   `hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt`: **the first variation of a
-  metric trace**.
+  metric trace**; `trace_inverse_comp_smulRight`: `tr (B⁻¹ ∘ (α ⊗ α)) = α (B⁻¹ α)`.
 * `PseudoInnerProductSpace.sharpL_coord_eq_sum`, `trace_inv_gram_mul_gram_eq_metricTrace`: the
   inverse metric in a basis, and `tr_g h = tr (G⁻¹ H)`.
 * `PseudoInnerProductSpace.hasDerivAt_det_gram_flatEquiv_add_smul`,
   `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`: **Jacobi's formula for the metric and the first
-  variation of the volume density** `√|det g|` in a basis.
+  variation of the volume density** `√|det g|` in a basis;
+  `hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`: **the first variation of the
+  scalar-field Lagrangian density** `(½ g⁻¹(α, α) + c) √|det g|`.
 
 ## References
 
@@ -315,6 +317,17 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h : V �
   refine (hdiff.add hD).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
   simp [Q]
 
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [PseudoInnerProductSpace ℝ V] in
+/-- The trace of `B⁻¹ ∘ (α ⊗ α)` is `α (B⁻¹ α)`, for any form `B`. -/
+theorem trace_inverse_comp_smulRight (B : V →L[ℝ] V →L[ℝ] ℝ) (α : V →L[ℝ] ℝ) :
+    LinearMap.trace ℝ V ((B.inverse).comp (α.smulRight α)).toLinearMap = α (B.inverse α) := by
+  have h : ((B.inverse).comp (α.smulRight α)).toLinearMap =
+      α.toLinearMap.smulRight (B.inverse α) := by
+    ext v
+    simp
+  rw [h, LinearMap.trace_smulRight]
+  rfl
+
 section Gram
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
@@ -427,6 +440,33 @@ theorem hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[
   have hsq : √|D| * √|D| = |D| := Real.mul_self_sqrt (abs_nonneg D)
   rw [← mul_assoc, sign_mul_self, div_eq_iff (by positivity)]
   linear_combination (-metricTrace h) * hsq
+
+/-- **The first variation of a scalar-field Lagrangian density**, in every signature: in a basis,
+`(½ (g + s h)⁻¹(α, α) + c) √|det (g + s h)|` has derivative `-½ ⟨h, T⟩_g √|det g|` at `s = 0`,
+with `T = α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g`: the inverse metric varies by `-h(♯α, ♯α)`
+(`hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`) and the volume by `½ tr_g h`
+(`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`). -/
+theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram (h : V →L[ℝ] V →L[ℝ] ℝ)
+    (α : V →L[ℝ] ℝ) (c : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ (2⁻¹ * α (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse α) + c) *
+        √|(Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det|)
+      (-(2⁻¹ * metricInner h (α.smulRight α - ((inner ℝ (sharpL V α) (sharpL V α) / 2 + c) •
+          innerSL : V →L[ℝ] V →L[ℝ] ℝ)) *
+        √|(Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det|)) 0 := by
+  have hL := (hasDerivAt_trace_inverse_flatEquiv_add_smul_comp h (k := fun _ ↦ α.smulRight α)
+    (k' := 0) fun v w ↦ hasDerivAt_const _ _).const_mul 2⁻¹ |>.add_const c
+  have h0 : (fun s : ℝ ↦ 2⁻¹ * LinearMap.trace ℝ V
+      ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L α.smulRight α).toLinearMap + c) =
+      fun s ↦ 2⁻¹ * α (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse α) + c := by
+    funext s
+    rw [trace_inverse_comp_smulRight]
+  rw [h0] at hL
+  refine (hL.mul (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b h)).congr_deriv ?_
+  rw [flatEquiv_add_zero_smul, inverse_flatEquiv, metricInner_sub_right, metricInner_smul_right,
+    metricInner_innerSL, inner_sharpL_left]
+  simp only [metricTrace, map_zero, ContinuousLinearMap.toLinearMap_zero,
+    ContinuousLinearMap.comp_zero, coe_flatEquiv_apply]
+  ring
 
 end Gram
 

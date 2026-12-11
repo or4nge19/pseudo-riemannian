@@ -106,6 +106,34 @@ open scoped Manifold Topology ContDiff
 
 public section
 
+/-- **A function `C¹` near a compact set of the line has uniform increments from it**: if `V` is
+`C¹` at every point of a compact `S ⊆ ℝ`, there are `δ > 0` and `L` such that for `p ∈ S` and
+`|t| ≤ δ`, `V` is `C¹` at `p + t` and `|V (p + t) - V p| ≤ L |t|` (a closed thickening of `S` on
+which `V` is `C¹` is compact, so `V'` is bounded there, and the mean value inequality applies on
+each ball `[p - δ, p + δ]`). -/
+theorem IsCompact.exists_pos_forall_abs_sub_le_of_contDiffAt {V : ℝ → ℝ} {S : Set ℝ}
+    (hS : IsCompact S) (hV : ∀ p ∈ S, ContDiffAt ℝ 1 V p) :
+    ∃ δ > 0, ∃ L : ℝ, ∀ p ∈ S, ∀ t, |t| ≤ δ →
+      ContDiffAt ℝ 1 V (p + t) ∧ |V (p + t) - V p| ≤ L * |t| := by
+  obtain ⟨δ, hδ, hδU⟩ := hS.exists_cthickening_subset_open isOpen_interior
+    fun p hp ↦ mem_interior_iff_mem_nhds.2 ((hV p hp).eventually (by simp))
+  have hC (q : ℝ) (hq : q ∈ Metric.cthickening δ S) : ContDiffAt ℝ 1 V q :=
+    interior_subset (hδU hq)
+  obtain ⟨L, hL⟩ := (hS.cthickening (r := δ)).exists_bound_of_continuousOn fun q hq ↦
+    (((hC q hq).continuousAt_fderiv one_ne_zero).clm_apply continuousAt_const).continuousWithinAt
+  refine ⟨δ, hδ, L, fun p hp t ht ↦ ⟨hC _ (Metric.closedBall_subset_cthickening hp δ ?_), ?_⟩⟩
+  · rwa [Metric.mem_closedBall, Real.dist_eq, add_sub_cancel_left]
+  · have hm := (convex_closedBall p δ).norm_image_sub_le_of_norm_deriv_le
+      (fun q hq ↦ (hC q (Metric.closedBall_subset_cthickening hp δ hq)).differentiableAt
+        one_ne_zero)
+      (fun q hq ↦ hL q (Metric.closedBall_subset_cthickening hp δ hq))
+      (Metric.mem_closedBall_self hδ.le)
+      (by rwa [Metric.mem_closedBall, Real.dist_eq, add_sub_cancel_left] :
+        p + t ∈ Metric.closedBall p δ)
+    rwa [Real.norm_eq_abs, Real.norm_eq_abs, add_sub_cancel_left] at hm
+
+namespace PseudoRiemannian
+
 /-! ### The Lagrangian along a line of fields -/
 
 section Line
@@ -124,23 +152,13 @@ theorem hasDerivAt_mul_add_sq_div_two_mul_add_sub {V : ℝ → ℝ} {p : ℝ}
       (((hasDerivAt_pow 2 (0 : ℝ)).div_const 2).mul_const c)
   exact h2.fun_add ((hV.hasDerivAt.comp_of_eq 0 h1 (by ring)).sub_const (V p))
 
-/-- **A Lipschitz bound for the change of the scalar-field Lagrangian along a line**: for
-`|s| ≤ 1`, `|a| ≤ A`, `|c| ≤ B`, `|p| ≤ R`, `|q| ≤ P`, and `V` `L`-Lipschitz on the ball of
-radius `R + P`, `|s a + s²/2 c + (V (p + s q) - V p)| ≤ (A + B + L P) |s|`. -/
-theorem abs_mul_add_sq_div_two_mul_add_sub_le {V : ℝ → ℝ} {R P A B : ℝ} {L : NNReal}
-    (hL : LipschitzOnWith L V (Metric.closedBall 0 (R + P))) {s a c p q : ℝ} (hs : |s| ≤ 1)
-    (ha : |a| ≤ A) (hc : |c| ≤ B) (hp : |p| ≤ R) (hq : |q| ≤ P) :
+/-- **A bound for the change of the scalar-field Lagrangian along a line**: for `|s| ≤ 1`,
+`|a| ≤ A`, `|c| ≤ B`, `|q| ≤ P` and `|V (p + s q) - V p| ≤ L |s q|` with `L ≥ 0`,
+`|s a + s²/2 c + (V (p + s q) - V p)| ≤ (A + B + L P) |s|`. -/
+theorem abs_mul_add_sq_div_two_mul_add_sub_le {V : ℝ → ℝ} {P A B L s a c p q : ℝ}
+    (hs : |s| ≤ 1) (ha : |a| ≤ A) (hc : |c| ≤ B) (hq : |q| ≤ P) (hL : 0 ≤ L)
+    (hV : |V (p + s * q) - V p| ≤ L * |s * q|) :
     |s * a + s ^ 2 / 2 * c + (V (p + s * q) - V p)| ≤ (A + B + L * P) * |s| := by
-  have hm1 : p + s * q ∈ Metric.closedBall (0 : ℝ) (R + P) := by
-    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-    calc |p + s * q| ≤ |p| + |s| * |q| := by rw [← abs_mul]; exact abs_add_le _ _
-      _ ≤ R + 1 * P := by gcongr
-      _ = R + P := by ring
-  have hm2 : p ∈ Metric.closedBall (0 : ℝ) (R + P) := by
-    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-    linarith [abs_nonneg q]
-  have hV := hL.dist_le_mul _ hm1 _ hm2
-  rw [Real.dist_eq, Real.dist_eq, add_sub_cancel_left, abs_mul] at hV
   have hs2 : |s ^ 2 / 2| ≤ |s| := by
     rw [abs_div, abs_pow, abs_two]
     nlinarith [abs_nonneg s]
@@ -151,14 +169,13 @@ theorem abs_mul_add_sq_div_two_mul_add_sub_le {V : ℝ → ℝ} {R P A B : ℝ} 
           gcongr
         · rw [abs_mul]
           exact mul_le_mul hs2 hc (abs_nonneg _) (abs_nonneg _)
-        · gcongr
+        · rw [abs_mul]
+          gcongr
     _ = (A + B + L * P) * |s| := by ring
 
 end Line
 
-namespace PseudoRiemannian
-
-/-! ### The kinetic term along a line of fields -/
+/-! ### The Lagrangian along a line of fields is local -/
 
 section Gradient
 
@@ -166,26 +183,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-
-/-- The gradient along `φ + s ψ`, at a point where both are differentiable. -/
-theorem gradient_add_smul {φ ψ : M → ℝ} {x : M} (hφ : MDiffAt φ x) (hψ : MDiffAt ψ x) (s : ℝ) :
-    gradient I (φ + s • ψ) x = gradient I φ x + s • gradient I ψ x := by
-  rw [gradient_add hφ (hψ.const_smul s), gradient_smul]
-
-/-- **The kinetic term along `φ + s ψ`** is a quadratic polynomial in `s`:
-`⟪∇(φ + s ψ), ∇(φ + s ψ)⟫ = ⟪∇φ, ∇φ⟫ + 2 s ⟪∇φ, ∇ψ⟫ + s² ⟪∇ψ, ∇ψ⟫`. -/
-theorem inner_gradient_add_smul {φ ψ : M → ℝ} {x : M} (hφ : MDiffAt φ x) (hψ : MDiffAt ψ x)
-    (s : ℝ) :
-    inner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) =
-      inner ℝ (gradient I φ x) (gradient I φ x) +
-        2 * s * inner ℝ (gradient I φ x) (gradient I ψ x) +
-          s ^ 2 * inner ℝ (gradient I ψ x) (gradient I ψ x) := by
-  rw [gradient_add_smul hφ hψ, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.real_inner_smul_left,
-    PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_comm (gradient I ψ x) (gradient I φ x)]
-  ring
 
 /-- **The scalar-field Lagrangian along `φ + s ψ` is local**: it does not move at a point near
 which `ψ` vanishes. -/
@@ -197,15 +194,6 @@ theorem lagrangian_add_smul_eq_of_eventuallyEq {φ ψ : M → ℝ} {V : ℝ → 
     filter_upwards [hψ] with y hy
     rw [Pi.add_apply, Pi.smul_apply, hy, Pi.zero_apply, smul_zero, add_zero]
   rw [gradient, gradient, h.mvfderiv_eq, h.eq_of_nhds]
-
-/-- At the metric, the inverse form on the differential is the square of the gradient:
-`df (g⁻¹ df) = ⟪∇f, ∇f⟫`. -/
-theorem mvfderiv_inverse_flatEquiv_apply (f : M → ℝ) (x : M) :
-    mvfderiv I f x (((flatEquiv (TangentSpace I x) :
-      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)).inverse (mvfderiv I f x)) =
-        inner ℝ (gradient I f x) (gradient I f x) := by
-  rw [inverse_flatEquiv, inner_gradient_left]
-  rfl
 
 end Gradient
 
@@ -226,16 +214,18 @@ local notation "dvol" => Manifold.volumeDensity (n := n) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 /-- **The first variation of the scalar-field action in the field, weak form**, in every
-dimension and signature, on manifolds with corners, for a continuous metric: for `φ` and `ψ` of
-class `C¹`, `ψ` vanishing off a compact set, and `V` of class `C¹`, the relative action
+dimension and signature, on manifolds with corners, for a continuous metric: for `ψ` of class `C¹`
+vanishing off a compact set `K`, `φ` of class `C¹` at the points of `K` and `V` of class `C¹` at
+the points of `φ(K)`, the relative action
 `S_φ[g; φ + s ψ] = -∫ ((½ ⟪∇(φ + s ψ), ∇(φ + s ψ)⟫ + V(φ + s ψ)) - (½ ⟪∇φ, ∇φ⟫ + V(φ))) dvol_g`
 has derivative `-∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g` at `s = 0`. The integrand is
-`s ⟪∇φ, ∇ψ⟫ + s²/2 ⟪∇ψ, ∇ψ⟫ + (V(φ + s ψ) - V(φ))`, zero off the compact set and `O(|s|)` on it
-(`abs_mul_add_sq_div_two_mul_add_sub_le`), so the integral is differentiated under the sign
+`s ⟪∇φ, ∇ψ⟫ + s²/2 ⟪∇ψ, ∇ψ⟫ + (V(φ + s ψ) - V(φ))` on `K` and zero off it, and `O(|s|)` uniformly
+(`abs_mul_add_sq_div_two_mul_add_sub_le`, `IsCompact.exists_pos_forall_abs_sub_le_of_contDiffAt`),
+so the integral is differentiated under the sign
 (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`). -/
-theorem hasDerivAt_scalarFieldAction_add_smul {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ)
-    {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) {ψ : M → ℝ} (hψ : ContMDiff I 𝓘(ℝ) 1 ψ)
-    {K : Set M} (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
+theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → ℝ} {K : Set M}
+    (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 1 φ x) (hV : ∀ x ∈ K, ContDiffAt ℝ 1 V (φ x))
+    (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
         (2⁻¹ * inner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
             V ((φ + s • ψ) x)) * dvol x b -
@@ -247,43 +237,54 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ : M → ℝ} (hφ : ContMDiff 
     fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have hv (x : M) (b : Fin n → TangentSpace I x) : 0 ≤ dvol x b :=
     Manifold.volumeDensity_nonneg I _ x b
-  have hga : Continuous fun x ↦ inner ℝ (gradient I φ x) (gradient I ψ x) :=
-    ((hφ.gradient (n := 0)).inner_bundle (hψ.gradient (n := 0))).continuous
   have hgc : Continuous fun x ↦ inner ℝ (gradient I ψ x) (gradient I ψ x) :=
     ((hψ.gradient (n := 0)).inner_bundle (hψ.gradient (n := 0))).continuous
-  have hs1 (s : ℝ) : ContMDiff I 𝓘(ℝ) 1 (φ + s • ψ) := hφ.add (contMDiff_const.mul hψ)
+  obtain ⟨A, hA⟩ := hK.exists_bound_of_continuousOn fun x hx ↦
+    (((hφ x hx).gradient (n := 0)).inner_bundle ((hψ x).gradient (n := 0))).continuousAt
+      |>.continuousWithinAt
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hgc.continuousOn
+  obtain ⟨P, hP⟩ := hK.exists_bound_of_continuousOn hψ.continuous.continuousOn
+  obtain ⟨δ, hδ, L, hL⟩ := (hK.image_of_continuousOn fun x hx ↦
+    (hφ x hx).continuousAt.continuousWithinAt).exists_pos_forall_abs_sub_le_of_contDiffAt
+      (by rintro _ ⟨x, hx, rfl⟩; exact hV x hx)
+  set ε : ℝ := min 1 (δ / (|P| + 1)) with hε
+  have hε0 : 0 < ε := lt_min one_pos (div_pos hδ (by positivity))
+  have hsψ (s : ℝ) (hs : |s| ≤ ε) (x : M) (hx : x ∈ K) : |s * ψ x| ≤ δ := by
+    rw [abs_mul]
+    calc |s| * |ψ x| ≤ δ / (|P| + 1) * (|P| + 1) :=
+          mul_le_mul (hs.trans (min_le_right _ _)) ((hP x hx).trans (by linarith [le_abs_self P]))
+            (abs_nonneg _) (by positivity)
+      _ = δ := div_mul_cancel₀ δ (by positivity)
   set f : ℝ → M → ℝ := fun s x ↦
     2⁻¹ * inner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) + V ((φ + s • ψ) x) -
       (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) with hf
-  have hfe (s : ℝ) (x : M) : f s x = s * inner ℝ (gradient I φ x) (gradient I ψ x) +
-      s ^ 2 / 2 * inner ℝ (gradient I ψ x) (gradient I ψ x) + (V (φ x + s * ψ x) - V (φ x)) := by
-    simp only [hf, inner_gradient_add_smul ((hφ x).mdifferentiableAt one_ne_zero)
+  have hfe (s : ℝ) (x : M) (hx : x ∈ K) : f s x =
+      s * inner ℝ (gradient I φ x) (gradient I ψ x) +
+        s ^ 2 / 2 * inner ℝ (gradient I ψ x) (gradient I ψ x) + (V (φ x + s * ψ x) - V (φ x)) := by
+    simp only [hf, inner_gradient_add_smul ((hφ x hx).mdifferentiableAt one_ne_zero)
       ((hψ x).mdifferentiableAt one_ne_zero), Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have hfK (s : ℝ) (x : M) (hx : x ∉ K) : f s x = 0 := by
     simp only [hf, lagrangian_add_smul_eq_of_eventuallyEq
       (eventually_of_mem (hK.isClosed.isOpen_compl.mem_nhds hx) hψK) s, sub_self]
-  have hfc (s : ℝ) : Continuous (f s) :=
-    ((continuous_const.mul (((hs1 s).gradient (n := 0)).inner_bundle
-      ((hs1 s).gradient (n := 0))).continuous).add (hV.continuous.comp (hs1 s).continuous)).sub
-      ((continuous_const.mul ((hφ.gradient (n := 0)).inner_bundle
-        (hφ.gradient (n := 0))).continuous).add (hV.continuous.comp hφ.continuous))
-  have hf0 (x : M) : f 0 x = 0 := by
-    rw [hfe, zero_mul, zero_mul, add_zero, sub_self]
-    ring
-  -- One constant on the compact set: `|f s| ≤ C |s|` for `|s| ≤ 1`.
-  obtain ⟨A, hA⟩ := hK.exists_bound_of_continuousOn hga.continuousOn
-  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hgc.continuousOn
-  obtain ⟨P, hP⟩ := hK.exists_bound_of_continuousOn hψ.continuous.continuousOn
-  obtain ⟨R, hR⟩ := hK.exists_bound_of_continuousOn hφ.continuous.continuousOn
-  obtain ⟨L, hL⟩ := (hV.contDiffOn (s := Metric.closedBall 0 (|R| + |P|))).exists_lipschitzOnWith
-    one_ne_zero (convex_closedBall 0 _) (isCompact_closedBall 0 _)
-  have hbound (s : ℝ) (hs : |s| ≤ 1) (x : M) (hx : x ∈ K) :
-      |f s x| ≤ (|A| + |B| + L * |P|) * |s| := by
-    rw [hfe]
-    exact abs_mul_add_sq_div_two_mul_add_sub_le hL hs ((hA x hx).trans (le_abs_self A))
-      ((hB x hx).trans (le_abs_self B)) ((hR x hx).trans (le_abs_self R))
-      ((hP x hx).trans (le_abs_self P))
+  have hs1 (s : ℝ) (x : M) (hx : x ∈ K) : ContMDiffAt I 𝓘(ℝ) 1 (φ + s • ψ) x :=
+    (hφ x hx).add (contMDiffAt_const.mul (hψ x))
+  have hfc (s : ℝ) (hs : |s| ≤ ε) (x : M) (hx : x ∈ K) : ContinuousAt (f s) x :=
+    ((continuousAt_const.mul (((hs1 s x hx).gradient (n := 0)).inner_bundle
+      ((hs1 s x hx).gradient (n := 0))).continuousAt).add
+        (((hL _ ⟨x, hx, rfl⟩ _ (hsψ s hs x hx)).1.continuousAt).comp (f := φ + s • ψ)
+          (hs1 s x hx).continuousAt)).sub
+      ((continuousAt_const.mul (((hφ x hx).gradient (n := 0)).inner_bundle
+        ((hφ x hx).gradient (n := 0))).continuousAt).add
+          ((hV x hx).continuousAt.comp (hφ x hx).continuousAt))
+  have hbound (s : ℝ) (hs : |s| ≤ ε) (x : M) (hx : x ∈ K) :
+      |f s x| ≤ (|A| + |B| + |L| * |P|) * |s| := by
+    rw [hfe s x hx]
+    exact abs_mul_add_sq_div_two_mul_add_sub_le (hs.trans (min_le_left _ _))
+      ((hA x hx).trans (le_abs_self A)) ((hB x hx).trans (le_abs_self B))
+      ((hP x hx).trans (le_abs_self P)) (abs_nonneg L)
+      (((hL _ ⟨x, hx, rfl⟩ _ (hsψ s hs x hx)).2).trans
+        (mul_le_mul_of_nonneg_right (le_abs_self L) (abs_nonneg _)))
   -- The dominating density `χ dvol`, `χ = 1` on `K`.
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
@@ -292,9 +293,11 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ : M → ℝ} (hφ : ContMDiff 
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
       fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+  have hf0 (x : M) : f 0 x = 0 := by
+    simp only [hf, zero_smul, add_zero, sub_self]
   have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b, ‖f s x * dvol x b - f 0 x * dvol x b‖ ≤
-      (|A| + |B| + L * |P|) * |s - 0| * ‖χ x * dvol x b‖ := by
-    filter_upwards [Metric.closedBall_mem_nhds (0 : ℝ) one_pos] with s hs x b
+      (|A| + |B| + |L| * |P|) * |s - 0| * ‖χ x * dvol x b‖ := by
+    filter_upwards [Metric.closedBall_mem_nhds (0 : ℝ) hε0] with s hs x b
     rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at hs
     rw [hf0, zero_mul, sub_zero, sub_zero, norm_mul, norm_mul, Real.norm_eq_abs,
       Real.norm_eq_abs (dvol x b), abs_of_nonneg (hv x b)]
@@ -304,15 +307,23 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ : M → ℝ} (hφ : ContMDiff 
     · rw [hfK s x hx, abs_zero, zero_mul]
       exact mul_nonneg (mul_nonneg (by positivity) (abs_nonneg _))
         (mul_nonneg (norm_nonneg _) (hv x b))
+  have hderiv (x : M) (b : Fin n → TangentSpace I x) : HasDerivAt (fun s ↦ f s x * dvol x b)
+      ((inner ℝ (gradient I φ x) (gradient I ψ x) + deriv V (φ x) * ψ x) * dvol x b) 0 := by
+    by_cases hx : x ∈ K
+    · exact ((hasDerivAt_mul_add_sq_div_two_mul_add_sub ((hV x hx).differentiableAt one_ne_zero)
+        _ _ (ψ x)).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ hfe s x hx)).mul_const
+          (dvol x b)
+    · rw [gradient_eq_zero_of_isClosed hK.isClosed hψK hx, PseudoInnerProductSpace.inner_zero_right,
+        hψK x hx, mul_zero, add_zero, zero_mul]
+      exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq
+        (Eventually.of_forall fun s ↦ by beta_reduce; rw [hfK s x hx, zero_mul])
   obtain ⟨-, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
     (ρ := fun s x b ↦ f s x * dvol x b) (fun s ↦ hlaw (f s)) (hlaw _)
-    (Eventually.of_forall fun s ↦ Manifold.densityIntegrable_mul_volumeDensity I hK (hfK s)
-      (fun x _ ↦ (hfc s).continuousAt)
-      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
-    hρ₀ hdom (N := ∅) (fun _ ↦ by simp) fun x _ b ↦
-      ((hasDerivAt_mul_add_sq_div_two_mul_add_sub
-        ((hV.differentiable one_ne_zero) (φ x)) _ _ (ψ x)).congr_of_eventuallyEq
-          (Eventually.of_forall fun s ↦ hfe s x)).mul_const (dvol x b)
+    (Filter.mem_of_superset (Metric.closedBall_mem_nhds (0 : ℝ) hε0) fun s hs ↦
+      Manifold.densityIntegrable_mul_volumeDensity I hK (hfK s)
+        (hfc s (by rwa [Metric.mem_closedBall, Real.dist_eq, sub_zero] at hs))
+        fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
+    hρ₀ hdom (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b
   refine hD.neg.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
   beta_reduce
   congr 2
@@ -344,70 +355,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-omit [MeasurableSpace E] [BorelSpace E] [I.Boundaryless] [T2Space M]
-  [Fact (finrank ℝ E = k + 1)] in
-/-- **All Levi-Civita connections give the same Laplacian** at a point where the gradient is
-differentiable (`eq_of_isMetricCompatible_of_torsion_eq_zero`). -/
-theorem laplacian_eq [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
-    {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection) {f : M → ℝ}
-    {x : M} (hf : MDiffAt (T% (gradient I f)) x) : cov.laplacian f x = cov'.laplacian f x := by
-  rw [laplacian_apply, laplacian_apply, eq_of_isMetricCompatible_of_torsion_eq_zero
-    hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hf]
-
-/-- **Green's first identity with a potential term**: for a Levi-Civita connection, `φ` of class
-`C²`, `ψ` of class `C¹` vanishing off a compact set and `f` continuous,
-`∫ ψ (Δφ - f) dvol_g = -∫ (⟪∇φ, ∇ψ⟫ + f ψ) dvol_g`, in every signature. The integrands differ by
-`div (ψ ∇φ) = ψ Δφ + ⟪∇φ, ∇ψ⟫` (`divergence_smul`), which integrates to zero
-(`densityIntegral_divergence_mul_volumeDensity_eq_zero`). -/
-theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
-    {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) {K : Set M}
-    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) {f : M → ℝ} (hf : Continuous f) :
-    Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.laplacian φ x - f x) * dvol x b) =
-      -Manifold.densityIntegral I (fun x b ↦
-        (inner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) * dvol x b) := by
-  have hlaw (g : M → ℝ) :
-      ∀ x (L : E →L[ℝ] E) b, g x * dvol x (⇑L ∘ b) = |L.det| • (g x * dvol x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
-  have hXK : ∀ x ∉ K, (ψ • gradient I φ) x = 0 := fun x hx ↦ by
-    rw [Pi.smul_apply', hψK x hx, zero_smul]
-  have hX : ∀ x ∈ K, CMDiffAt 1 (T% (ψ • gradient I φ)) x := fun x _ ↦
-    (hψ x).smul_section ((hφ x).gradient (n := 1))
-  have hdiv (x : M) : cov.divergence (ψ • gradient I φ) x =
-      ψ x * cov.laplacian φ x + inner ℝ (gradient I φ x) (gradient I ψ x) := by
-    rw [cov.divergence_smul ((hφ x).mdifferentiableAt_gradient)
-      ((hψ x).mdifferentiableAt one_ne_zero), laplacian, ← inner_gradient_left,
-      PseudoInnerProductSpace.inner_comm]
-  have hc : Continuous fun x ↦ inner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x :=
-    (((hφ.of_le one_le_two).gradient (n := 0)).inner_bundle
-      (hψ.gradient (n := 0))).continuous.add (hf.mul hψ.continuous)
-  have hcK : ∀ x ∉ K, inner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x = 0 := fun x hx ↦ by
-    rw [gradient_eq_zero_of_isClosed hK.isClosed hψK hx, PseudoInnerProductSpace.inner_zero_right,
-      hψK x hx, mul_zero, add_zero]
-  obtain ⟨-, h⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _) (hlaw _)
-    (hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hXK hX)
-    (Manifold.densityIntegrable_mul_volumeDensity (n := k + 1) I hK hcK
-      (fun x _ ↦ hc.continuousAt)
-      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
-  rw [hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK hXK hX, zero_sub] at h
-  rw [← h]
-  congr 1
-  funext x b
-  rw [Pi.sub_apply, Pi.sub_apply, hdiv]
-  ring
-
-/-- **Green's first identity** (O'Neill; the integrated product rule for `div (ψ ∇φ)`): for a
-Levi-Civita connection, `φ` of class `C²` and `ψ` of class `C¹` vanishing off a compact set,
-`∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, in every signature. -/
-theorem densityIntegral_mul_laplacian_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
-    {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) {K : Set M}
-    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
-    Manifold.densityIntegral I (fun x b ↦ ψ x * cov.laplacian φ x * dvol x b) =
-      -Manifold.densityIntegral I (fun x b ↦
-        inner ℝ (gradient I φ x) (gradient I ψ x) * dvol x b) := by
-  simpa using hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK
-    continuous_zero
-
 /-- **The first variation of the scalar-field action in the field is the Klein–Gordon
 operator**, in every dimension and signature: for a Levi-Civita connection, `φ` of class `C²`,
 `V` of class `C¹` and `ψ` of class `C¹` vanishing off a compact set,
@@ -425,9 +372,11 @@ theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsLeviCivita
           (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
       (Manifold.densityIntegral I (fun x b ↦
         ψ x * (cov.laplacian φ x - deriv V (φ x)) * dvol x b)) 0 := by
-  refine (hasDerivAt_scalarFieldAction_add_smul (hφ.of_le one_le_two) hV hψ hK hψK).congr_deriv ?_
-  exact (hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK
-    (f := fun x ↦ deriv V (φ x)) ((hV.continuous_deriv le_rfl).comp hφ.continuous)).symm
+  refine (hasDerivAt_scalarFieldAction_add_smul (fun x _ ↦ (hφ.of_le one_le_two) x)
+    (fun x _ ↦ hV.contDiffAt) hψ hK hψK).congr_deriv ?_
+  exact (hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity (fun x _ ↦ hφ x) hψ hK hψK
+    (f := fun x ↦ deriv V (φ x)) fun x _ ↦
+      ((hV.continuous_deriv le_rfl).comp hφ.continuous).continuousAt).symm
 
 /-- **Stationarity of the scalar-field action in the field is the Klein–Gordon equation**, in
 every dimension and signature: for a Levi-Civita connection of a `C¹` metric, `φ` of class `C²`
@@ -478,7 +427,7 @@ section ActionPrinciple
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
@@ -509,7 +458,7 @@ the metric it is `action_stationary_scalarField_iff`; along `φ + s ψ` the grav
 the constant `∫ 0 = 0` (`S_rel` does not see the field) and the matter term is the Klein–Gordon
 variation (`forall_hasDerivAt_scalarFieldAction_add_smul_iff`). -/
 theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ)
-    {κ : ℝ} (hκ : κ ≠ 0) {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) {φ : M → ℝ}
+    {κ : ℝ} (hκ : κ ≠ 0) {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
     ((∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
@@ -539,7 +488,6 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection)
                   V ((φ + s • ψ) x)) * Manifold.volumeDensity (n := k + 1) I g% x b -
                 (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
       IsEinsteinScalarSolution I M Λ κ φ V := by
-  have : IsManifold I r M := IsManifold.of_le hr
   have h2κ : 2 * κ ≠ 0 := mul_ne_zero two_ne_zero hκ
   have hvol : Manifold.volumeDensity (n := k + 1) I g% = dvol := by
     simp only [coe_flatEquiv]

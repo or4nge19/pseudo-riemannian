@@ -339,7 +339,8 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
       (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F)) h K hh hsymm hK hhK gs covs hgs hcovs
 
 /-- **De Sitter space with a constant scalar field at a critical point is a critical point of the
-action in the field**: for `φ ≡ c`, a `C¹` potential with `V'(c) = 0`, and every `C¹` test field
+action in the field**: for `φ ≡ c`, a `C¹` potential critical at `c` (`V` has derivative `0`
+there), and every `C¹` test field
 `ψ` vanishing off a compact set, `d/ds S_φ[g; c + s ψ] = 0` at `s = 0`
 (`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□c = 0`). With
 `action_stationary_scalarField_const_deSitter_four` it is stationary in the metric and the field
@@ -349,7 +350,7 @@ theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
     (hcov : cov.IsLeviCivitaConnection) {c : ℝ} {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V)
-    (hc : deriv V c = 0) {ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ}
+    (hc : HasDerivAt V 0 c) {ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ}
     (hψ : ContMDiff (𝓡 4) 𝓘(ℝ) 1 ψ) {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))}
     (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral (𝓡 4) (fun x b ↦
@@ -363,7 +364,7 @@ theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
               (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b))
       0 0 :=
   (hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 3) le_rfl (by norm_num)
-    contMDiff_const hV).2 (fun x ↦ by rw [laplacian_const, Pi.zero_apply, hc]) ψ K hψ hK hψK
+    contMDiff_const hV).2 (fun x ↦ by rw [laplacian_const, Pi.zero_apply, hc.deriv]) ψ K hψ hK hψK
 
 /-- **A point of four-dimensional de Sitter space** with vanishing time coordinate:
 `(ℓ u / ‖u‖, 0)` for any `u ≠ 0` in the four-dimensional space `F`. -/
