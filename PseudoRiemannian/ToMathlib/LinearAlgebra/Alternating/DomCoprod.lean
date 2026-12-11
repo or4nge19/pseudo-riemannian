@@ -14,46 +14,59 @@ public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 public import Mathlib.LinearAlgebra.Alternating.DomCoprod
 public import PseudoRiemannian.ToMathlib.GroupTheory.Perm.Subgroup
 
-/-! # The exterior product of alternating maps: bilinearity, shuffles, and the graded algebra
+/-!
+# The exterior product of alternating maps: bilinearity, shuffles, and the graded algebra
 
-The tensor-valued exterior product is Mathlib's `AlternatingMap.domCoprod`. Its bilinearity
-follows from the existing linear map on the tensor product of alternating maps, and an empty block
-contributes a single shuffle, so the product is then the tensor of the two values.
-
-With a one-slot left factor the shuffles are the positions of that slot: the cosets in
-`Perm.ModSumCongr (Fin 1) (Fin k)` are represented by `Fin.cycleRange`, and the product is the
-alternating sum of Bourbaki, *Variétés* 7.8.2, in the determinant convention of 7.8.3 (2). This is
-the index bookkeeping behind the identification of `domCoprod` with `alternatizeUncurryFin`.
-
-The same sum gives the Koszul rule of 7.8.4 (6) at left degree one, for an arbitrary coefficient
-pairing: contracting splits off the value of the one-form and pushes the contraction into the
-right factor. No characteristic or rank hypothesis enters, where Bourbaki's 7.8 assumes one.
-That is `domCoprod_ofSubsingleton_curryLeft`, an **upstream candidate kept on purpose**: the
-general rule below now carries the in-tree consumers, so it is unreachable from this library and
-is nonetheless the mathlib-shaped one-slot statement. Do not cut it in a dead-code sweep.
+The tensor-valued exterior product is Mathlib's `AlternatingMap.domCoprod`. It is bilinear, and
+an empty block contributes a single shuffle, so the product is then the tensor of the two values.
+With a one-slot left factor the shuffles are the positions of that slot, represented by
+`Fin.cycleRange`, and the product is the alternating sum of Bourbaki, *Variétés* 7.8.2, in the
+determinant convention of 7.8.3 (2).
 
 On `Fin`-indexed maps with coefficients paired by a bilinear map `B`, the exterior product is
-`AlternatingMap.wedgeₗ`: `domCoprod` reindexed by `finSumFinEquiv` and paired by `B`, bundled
-once as a map linear in `B` and in each factor. Its laws are stated on it. At arbitrary degrees
-the cosets of `Perm.ModSumCongr (Fin a) (Fin b)` are the `a`-element subsets of `Fin (a + b)`
-(`Equiv.Perm.modSumCongrEquivFinsetCard`), each carrying the sign of the block-monotone
-`Finset.shufflePerm`. That is the shuffle expansion `domDomCongr_finCongr_wedgeₗ_apply`, and
-splitting its sum by whether slot `0` lands in the left block gives the Koszul rule
-`curryLeft_wedgeₗ` (7.8.4 (6)) and, by induction along `curryLeft`, the two graded Leibniz
-keystones `alternatizeUncurryFin_wedgeₗ_left` / `_right`, which alternatize partial applications
-of `wedgeₗ`. Those are the algebra of the exterior-derivative Leibniz rule
-`d (ω ∧ η) = d ω ∧ η + (-1) ^ a • ω ∧ d η`, Bourbaki 8.3.5 (10).
+`AlternatingMap.wedgeₗ`. At arbitrary degrees the cosets of `Equiv.Perm.ModSumCongr (Fin a) (Fin b)`
+are the `a`-element subsets of `Fin (a + b)`, each carrying the sign of the block-monotone
+permutation `Finset.shufflePerm`. Splitting the resulting shuffle expansion by whether slot `0`
+lands in the left block gives the Koszul rule (Bourbaki 7.8.4 (6)), the graded Leibniz identities
+behind `d (ω ∧ η) = d ω ∧ η + (-1) ^ a • ω ∧ d η` (Bourbaki 8.3.5 (10)), associativity, graded
+commutativity and the unit laws.
 
-The same expansion gives the graded algebra: `wedgeₗ_assoc` at the honest pairing generality
-(four pairings with `B₁₂₃ (B₁₂ x y) z = B₁₂₃' x (B₂₃ y z)`; no pairing is assumed associative),
-`wedgeₗ_comm` with the Koszul sign `(-1) ^ (a * b)`, and the two unit laws
-`wedgeₗ_fin_zero_left` / `_right`. Associativity is an induction on the total degree peeling
-slot `0` by the Koszul rule; commutativity pairs each shuffle with its complement, whose signs
-differ by `Finset.sign_shufflePerm_compl`.
+## Main definitions
 
-Everything stays division-free: the shuffle sum weights by a sign, so `CommSemiring` suffices for
-the product and its laws, and the keystones ask `CommRing` only because Mathlib defines
-`alternatizeUncurryFin` over a ring.
+* `AlternatingMap.wedgeₗ`: the exterior product of alternating maps on `Fin a` and `Fin b` with
+  coefficients paired by `B`, linear in `B` and in each factor.
+* `Finset.shufflePerm`: the block-monotone permutation of `Fin n` named by an `(a, b)`-shuffle.
+* `Equiv.Perm.modSumCongrEquivFinsetCard`: the cosets of `Equiv.Perm.ModSumCongr (Fin a) (Fin b)`
+  as the `a`-element subsets of `Fin n`.
+
+## Main statements
+
+* `AlternatingMap.domCoprod_ofSubsingleton_apply`: the `(1, k)`-shuffle sum.
+* `AlternatingMap.domCoprod_ofSubsingleton_curryLeft`: the Koszul rule at left degree one, for an
+  arbitrary coefficient pairing.
+* `AlternatingMap.domDomCongr_finCongr_wedgeₗ_apply`: the shuffle expansion of `wedgeₗ`.
+* `AlternatingMap.curryLeft_wedgeₗ`: the Koszul rule at arbitrary degrees.
+* `AlternatingMap.alternatizeUncurryFin_wedgeₗ_left`,
+  `AlternatingMap.alternatizeUncurryFin_wedgeₗ_right`: the graded Leibniz identities, which
+  alternatize partial applications of `wedgeₗ`.
+* `AlternatingMap.wedgeₗ_assoc`: associativity, for four pairings with
+  `B₁₂₃ (B₁₂ x y) z = B₁₂₃' x (B₂₃ y z)`; no pairing is assumed associative.
+* `AlternatingMap.wedgeₗ_comm`: graded commutativity with the Koszul sign `(-1) ^ (a * b)`.
+* `AlternatingMap.wedgeₗ_fin_zero_left`, `AlternatingMap.wedgeₗ_fin_zero_right`: the unit laws.
+
+## Implementation notes
+
+Everything is division-free: the shuffle sum weights by a sign, so `CommSemiring` suffices for the
+product and its laws, and the Leibniz identities ask `CommRing` only because Mathlib defines
+`alternatizeUncurryFin` over a ring. Bourbaki's 7.8 assumes characteristic `0` or finite rank;
+here neither enters. Associativity is an induction on the total degree, peeling slot `0` by the
+Koszul rule; commutativity pairs each shuffle with its complement, whose signs differ by
+`Finset.sign_shufflePerm_compl`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.2–7.8.4
+  and 8.3.5.
 -/
 
 @[expose] public section
@@ -995,7 +1008,7 @@ theorem curryLeft_wedgeₗ (f : M [⋀^Fin (a + 1)]→ₗ[R] N₁) (g : M [⋀^F
         Units.val_neg, Units.val_one]
       rfl
 
-/-- **Graded commutativity of the exterior product** (Bourbaki, *Variétés* 7.8.3): swapping the
+/-- Graded commutativity of the exterior product (Bourbaki, *Variétés* 7.8.3): swapping the
 factors, and the pairing with them, costs the Koszul sign `(-1) ^ (a * b)` and the reindexing
 `Fin (b + a) ≃ Fin (a + b)`. -/
 theorem wedgeₗ_comm (f : M [⋀^Fin a]→ₗ[R] N₁) (g : M [⋀^Fin b]→ₗ[R] N₂) :
@@ -1027,7 +1040,7 @@ variable {N₁₂ N₂₃ N₄ : Type*}
   [AddCommGroup N₁₂] [Module R N₁₂] [AddCommGroup N₂₃] [Module R N₂₃]
   [AddCommGroup N₄] [Module R N₄]
 
-/-- **Associativity of the exterior product** (Bourbaki, *Variétés* 7.8.3), at the honest
+/-- Associativity of the exterior product (Bourbaki, *Variétés* 7.8.3), at the honest
 pairing generality: four pairings whose two composites agree on elements give the two triple
 products, up to the reindexing `Fin (a + (b + c)) ≃ Fin ((a + b) + c)`. Proved by induction on the
 total degree, peeling slot `0` with the Koszul rule; no pairing is assumed associative, and
@@ -1094,7 +1107,7 @@ variable {R : Type*} [CommRing R] {M N₁ N₂ N₃ : Type*} [AddCommGroup M] [M
   [AddCommGroup N₁] [Module R N₁] [AddCommGroup N₂] [Module R N₂] [AddCommGroup N₃] [Module R N₃]
   {a b : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃)
 
-/-- **Graded Leibniz keystone, right factor.** Alternatizing the family `u ↦ f ∧ A u` gives
+/-- **Graded Leibniz rule**, right factor. Alternatizing the family `u ↦ f ∧ A u` gives
 `(-1) ^ a • f ∧ alternatizeUncurryFin A`: no reindexing, since `a + (b + 1)` is `(a + b) + 1`. -/
 theorem alternatizeUncurryFin_wedgeₗ_right (f : M [⋀^Fin a]→ₗ[R] N₁)
     (A : M →ₗ[R] M [⋀^Fin b]→ₗ[R] N₂) :
@@ -1159,7 +1172,7 @@ theorem alternatizeUncurryFin_wedgeₗ_right (f : M [⋀^Fin a]→ₗ[R] N₁)
       simp only [smul_add, smul_sub, smul_smul, hsq, one_smul, LinearMap.comp_apply]
       module
 
-/-- **Graded Leibniz keystone, left factor.** Alternatizing the family `u ↦ A u ∧ g` gives
+/-- **Graded Leibniz rule**, left factor. Alternatizing the family `u ↦ A u ∧ g` gives
 `alternatizeUncurryFin A ∧ g`, reindexed: the raised degree sits on the left summand, where
 `Nat.add` does not reduce. -/
 theorem alternatizeUncurryFin_wedgeₗ_left (A : M →ₗ[R] M [⋀^Fin a]→ₗ[R] N₁)

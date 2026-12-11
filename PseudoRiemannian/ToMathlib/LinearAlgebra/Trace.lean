@@ -27,11 +27,14 @@ An endomorphism `T` of `M × N` is a block matrix with diagonal blocks `fst ∘ 
 blocks do not contribute (`LinearMap.trace_prodMap'` is the block-diagonal case). This is the
 trace of a curvature or Ricci operator of a product or warped product.
 
+## Main definitions
+
+* `Module.Basis.mapₛₗ`: transport of a basis along a semilinear equivalence.
+
 ## Main statements
 
-* `LinearMap.trace_eq_trace_inl_add_trace_inr`: **block trace**,
+* `LinearMap.trace_eq_trace_inl_add_trace_inr`: the block trace,
   `tr T = tr (fst ∘ T ∘ inl) + tr (snd ∘ T ∘ inr)`.
-* `Module.Basis.mapₛₗ`: transport of a basis along a semilinear equivalence.
 * `LinearMap.trace_conjRingEquiv`: `trace (e.conjRingEquiv f) = σ (trace f)`.
 * `LinearEquiv.conjRingEquiv_conjRingEquiv_eq_self_iff`: conjugating twice by `e` fixes `f`
   exactly when `f` commutes with `e ∘ e`.
@@ -42,11 +45,8 @@ trace of a curvature or Ricci operator of a product or warped product.
 
 ## Implementation notes
 
-`Module.Basis.mapₛₗ` belongs next to `Module.Basis.map` (`Mathlib/LinearAlgebra/Basis/Defs.lean`)
-and the two `conjRingEquiv_conjRingEquiv` lemmas next to `LinearEquiv.conjRingEquiv`
-(`Mathlib/Algebra/Module/Equiv/Basic.lean`); they are staged here with their consumer.
-`Module.Free.of_equiv` (`Mathlib/LinearAlgebra/FreeModule/Basic.lean`) builds the same basis
-inline; upstream its proof becomes `of_basis ((chooseBasis R M).mapₛₗ e₂)`.
+`Module.Basis.mapₛₗ` extends `Module.Basis.map` from linear to semilinear equivalences;
+`Module.Free.of_equiv` builds the same basis inline.
 -/
 
 @[expose] public section
@@ -108,11 +108,11 @@ theorem toMatrix_mapₛₗ_conjRingEquiv [Fintype ι] [DecidableEq ι] (b : Basi
   ext i j
   simp [LinearMap.toMatrix_apply]
 
-/-- **The trace is semilinearly equivariant**: `trace (e ∘ f ∘ e⁻¹) = σ (trace f)` for every
+/-- The trace is semilinearly equivariant: `trace (e ∘ f ∘ e⁻¹) = σ (trace f)` for every
 semilinear equivalence `e`. With a finite basis `b` of `M₁`, the basis `b.mapₛₗ e` of `M₂` gives
-`e ∘ f ∘ e⁻¹` the matrix of `f` pushed along `σ` (**toMatrix_mapₛₗ_conjRingEquiv**), and `σ`
-commutes with the sum of the diagonal. Without one, `M₂` has none either (it would transport back
-along `e.symm`), and both traces are the junk value `0`. -/
+`e ∘ f ∘ e⁻¹` the matrix of `f` pushed along `σ` (`LinearMap.toMatrix_mapₛₗ_conjRingEquiv`), and
+`σ` commutes with the sum of the diagonal. Without one, `M₂` has none either (it would transport
+back along `e.symm`), and both traces are the junk value `0`. -/
 theorem trace_conjRingEquiv (e : M₁ ≃ₛₗ[σ] M₂) (f : Module.End R₁ M₁) :
     trace R₂ M₂ (e.conjRingEquiv f) = σ (trace R₁ M₁ f) := by
   classical
@@ -144,8 +144,8 @@ theorem conjRingEquiv_conjRingEquiv_eq_self_iff (e : M ≃ₛₗ[σ] M) (f : Mod
 
 /-- Conjugation by a semilinear automorphism `e` with `e ∘ e = c • id` (an antiunitary `Θ` with
 `Θ² = ±1`) is an involution of `Module.End R M`: `e ∘ e` is a scalar, hence commutes with every
-`R`-linear `f` (**conjRingEquiv_conjRingEquiv_eq_self_iff**), even over a noncommutative `R`. The
-scalar `c` is arbitrary: it need not be a unit of `R`. -/
+`R`-linear `f` (`LinearEquiv.conjRingEquiv_conjRingEquiv_eq_self_iff`), even over a
+noncommutative `R`. The scalar `c` is arbitrary: it need not be a unit of `R`. -/
 theorem conjRingEquiv_conjRingEquiv_of_apply_apply_eq_smul (e : M ≃ₛₗ[σ] M) (c : R)
     (h : ∀ v, e (e v) = c • v) (f : Module.End R M) : e.conjRingEquiv (e.conjRingEquiv f) = f :=
   (conjRingEquiv_conjRingEquiv_eq_self_iff e f).2 fun v ↦ by rw [h, h, f.map_smul]
@@ -157,7 +157,7 @@ namespace Matrix
 variable {m n R : Type*} [Fintype m] [Fintype n] [DecidableEq n] [CommSemiring R]
   [StarAddMonoid R]
 
-/-- Matrix form of **LinearMap.trace_conjRingEquiv** for `Θ = U ∘ star`, needing only a left
+/-- Matrix form of `LinearMap.trace_conjRingEquiv` for `Θ = U ∘ star`, needing only a left
 inverse `V` of `U` (for invertible `U`, `Θ X Θ⁻¹` is `U * X.map star * U⁻¹`); `U` may be
 rectangular, e.g. an isometric embedding with `V = Uᴴ`. Cycling the trace brings `V * U` together,
 and entrywise `star` commutes with the diagonal sum. -/
@@ -166,8 +166,8 @@ theorem trace_mul_map_star_mul_of_mul_eq_one {U : Matrix m n R} {V : Matrix n m 
   rw [trace_mul_cycle, h, Matrix.one_mul]
   simp [Matrix.trace, star_sum]
 
-/-- The antiunitary case `V = star U` of **trace_mul_map_star_mul_of_mul_eq_one**: `Θ = U ∘ star`
-with `star U * U = 1`. -/
+/-- The antiunitary case `V = star U` of `Matrix.trace_mul_map_star_mul_of_mul_eq_one`:
+`Θ = U ∘ star` with `star U * U = 1`. -/
 theorem trace_mul_map_star_mul_star {U : Matrix n n R} (hU : star U * U = 1)
     (X : Matrix n n R) : (U * X.map star * star U).trace = star X.trace :=
   trace_mul_map_star_mul_of_mul_eq_one hU X
@@ -179,7 +179,7 @@ namespace LinearMap
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
   [Module R N] [Module.Free R M] [Module.Finite R M] [Module.Free R N] [Module.Finite R N]
 
-/-- **Block trace.** The trace of an endomorphism of `M × N` is the sum of the traces of its two
+/-- Block trace. The trace of an endomorphism of `M × N` is the sum of the traces of its two
 diagonal blocks. The proof inserts `id = inl ∘ fst + inr ∘ snd` and cycles each term. -/
 theorem trace_eq_trace_inl_add_trace_inr (T : (M × N) →ₗ[R] M × N) :
     trace R (M × N) T =

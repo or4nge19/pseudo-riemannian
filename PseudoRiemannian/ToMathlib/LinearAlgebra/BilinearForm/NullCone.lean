@@ -12,56 +12,29 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Symmetric bilinear forms vanishing on a null cone
 
-Let `g` and `B` be symmetric bilinear forms on a vector space `V` over a field `K`, and suppose
-`B v v = 0` for every `g`-null vector `v` (`g v v = 0`). If `g` has a **hyperbolic pair**, two
-null vectors `k`, `l` with `g k l ≠ 0`, then `B = (B k l / g k l) • g`
-(`LinearMap.BilinForm.eq_smul_of_apply_self_eq_zero_of_hyperbolic`). A null vector `k` outside
-the radical (`g k ≠ 0`) completes to a hyperbolic pair, so the same holds with one such `k`
-(`LinearMap.BilinForm.exists_eq_smul_of_apply_self_eq_zero`).
+Let `g` and `B` be symmetric bilinear forms on a vector space `V` over a field `K` with `2 ≠ 0`
+other than `ZMod 3`, and suppose `B v v = 0` for every `g`-null vector `v` (`g v v = 0`). If `g`
+has a _hyperbolic pair_, two null vectors `k`, `l` with `g k l ≠ 0`, then
+`B = (B k l / g k l) • g` (`LinearMap.BilinForm.eq_smul_of_apply_self_eq_zero_of_hyperbolic`). A
+null vector `k` outside the radical (`g k ≠ 0`) completes to a hyperbolic pair, so the same holds
+with one such `k` (`LinearMap.BilinForm.exists_eq_smul_of_apply_self_eq_zero`).
 
-No nondegeneracy, signature or dimension is assumed. Over `ℝ` a hyperbolic pair exists exactly
-when `g` is indefinite; in particular the conclusion holds for a Lorentzian form in dimension `2`,
-where the null cone is two lines, and the dimension `≥ 3` of the usual textbook statement is not
-needed.
-
-## Proof
+## Implementation notes
 
 Write `V = span {k, l} ⊕ W` with `W = {k, l}ᗮ`; for `w ∈ W` and `s ≠ 0`,
-`s k - (g w w / (2 s g k l)) l + w` is null. Evaluating `B` on it at `s = 1`, `s = -1` and
-`s = t` with `t² ≠ 1` gives `B w w = c g w w`, `B k w = 0` and (exchanging `k` and `l`)
-`B l w = 0`, where `c = B k l / g k l`; expanding a general vector gives `B v v = c g v v`, and
-polarization (Mathlib's `LinearMap.BilinForm.ext_of_isSymm`) gives `B = c • g`.
+`s k - (g w w / (2 s g k l)) l + w` is null. Evaluating `B` on it at `s = ±1` and at `s = t` with
+`t² ≠ 1` gives `B w w = c g w w` and `B k w = B l w = 0` for `c = B k l / g k l`, and
+polarization (`LinearMap.BilinForm.ext_of_isSymm`) gives `B = c • g`. The value `t` is what
+excludes `ZMod 3`: there, for `g = x₁y₂ + x₂y₁ + x₃y₃`, the form `B = x₁y₃ + x₃y₁ - x₂y₃ - x₃y₂`
+vanishes on the null cone of `g` but `B e₁ e₃ = 1`.
 
-## Hypotheses
+O'Neill states the result for a nondegenerate indefinite real scalar product; here `g` may be
+degenerate, and neither signature, dimension nor the real field is assumed.
 
-Every hypothesis is FORCED.
+## References
 
-* `hg`, `g` symmetric: for `g = g₀ + A`, `g₀` symmetric with a hyperbolic pair `k`, `l` and
-  `A ≠ 0` alternating with `A k l ≠ -g₀ k l`, the form `B = g₀` vanishes on the null cone of `g`
-  (which is that of `g₀`) and is not a multiple of `g`. On `ℚ²`: `g₀ = x₁y₂ + x₂y₁`,
-  `A = x₁y₂ - x₂y₁`, `g = 2 x₁y₂`.
-* `hB`, `B` symmetric: on `ℚ²` with `g = x₁y₂ + x₂y₁`, the alternating `B = x₁y₂ - x₂y₁` vanishes
-  on every vector and is not a multiple of `g`.
-* `[NeZero (2 : K)]`, the hypothesis of Mathlib's polarization section: over any field of
-  characteristic two, for instance `GaloisField 2 2` (where `hK` holds), on `K³` with
-  `g = x₁y₂ + x₂y₁ + x₃y₃` (hyperbolic pair `e₁`, `e₂`), the form `B = x₁y₃ + x₃y₁` vanishes on
-  the diagonal, `B e₁ e₂ = 0 = g e₁ e₃` and `B e₁ e₃ = 1`.
-* `hK : ∃ t, t ≠ 0 ∧ t ^ 2 ≠ 1`, i.e. `K` is not `ZMod 3` (given `2 ≠ 0`). It enters only the
-  cross term `B k w = 0` of the screen step: `B w w = c g w w` uses `s = ±1` alone, and for a
-  `g`-null `w` the values `s = ±1` also give `B k w = 0`. So over `ZMod 3` only `B k w` and `B l w`
-  for anisotropic `w ∈ {k, l}ᗮ` can fail, and the conclusion still holds when `{k, l}ᗮ` is
-  spanned by `g`-null vectors. The witness: with the same `g` over `ZMod 3`, `{e₁, e₂}ᗮ = ⟨e₃⟩` is
-  anisotropic, the null cone is the four lines through `e₁`, `e₂`, `e₁ + e₂ ± e₃`, and
-  `B = x₁y₃ + x₃y₁ - x₂y₃ - x₃y₂` vanishes on it (`B v v = 2 v₃ (v₁ - v₂)`) but `B e₁ e₃ = 1`.
-* `hk`, `hl`, `hkl`, the hyperbolic pair, and `hk'`, a null `k` outside the radical: for
-  `g = x₁y₁` on `ℚ²` the null cone is the line through `e₂ = k`, which lies in the radical, and
-  `B = x₁y₂ + x₂y₁` vanishes on it with `B e₁ e₂ = 1`, `g e₁ e₂ = 0`. A definite real form in
-  dimension `≥ 2` has no nonzero null vector, and every `B` qualifies; over `ℝ` the sharp
-  dichotomy is `PseudoInnerProductSpace.forall_exists_eq_smul_innerSL_iff`.
-* `hnull`: the property under study; without it `B` is arbitrary.
-
-All five finite-dimensional counterexamples (`hg`, `hB`, characteristic two, `ZMod 3`, the
-radical) are compiled in `tests/Jacobson.lean`.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 2, Exercise 14 (after Dajczer and Nomizu).
 -/
 
 public section
@@ -82,7 +55,7 @@ theorem IsSymm.apply_add_add_self {F : BilinForm K V} (hF : F.IsSymm) (a b : K) 
 
 variable [NeZero (2 : K)]
 
-/-- The screen step: on `w ⊥ k, l`, a form vanishing on the null cone agrees with
+/-- The complement step: on `w ⊥ k, l`, a form vanishing on the null cone agrees with
 `(B k l / g k l) • g` on the diagonal and pairs trivially with `k`. -/
 theorem apply_self_eq_and_apply_eq_zero_of_hyperbolic (hg : g.IsSymm) (hB : B.IsSymm)
     (hK : ∃ t : K, t ≠ 0 ∧ t ^ 2 ≠ 1) {k l w : V}
@@ -121,8 +94,8 @@ theorem apply_self_eq_and_apply_eq_zero_of_hyperbolic (hg : g.IsSymm) (hB : B.Is
   · exact absurd ((mul_eq_zero.mp h).resolve_left two_ne_zero) (sub_ne_zero.mpr ht1)
   · exact h
 
-/-- **A symmetric form vanishing on the null cone of a form with a hyperbolic pair is a multiple
-of it**: if `g`, `B` are symmetric, `k`, `l` are `g`-null with `g k l ≠ 0`, and `B v v = 0`
+/-- A symmetric form vanishing on the null cone of a form with a hyperbolic pair is a multiple
+of it: if `g`, `B` are symmetric, `k`, `l` are `g`-null with `g k l ≠ 0`, and `B v v = 0`
 whenever `g v v = 0`, then `B = (B k l / g k l) • g`. Over a field with `2 ≠ 0` other than
 `ZMod 3`; no nondegeneracy, signature or dimension is assumed. -/
 theorem eq_smul_of_apply_self_eq_zero_of_hyperbolic (hg : g.IsSymm) (hB : B.IsSymm)
@@ -152,10 +125,10 @@ theorem eq_smul_of_apply_self_eq_zero_of_hyperbolic (hg : g.IsSymm) (hB : B.IsSy
     hg.apply_add_add_self, hnull k hk, hnull l hl, hk, hl, hkw, hlw, hBkw, hBlw, hww]
   linear_combination 2 * α * β * hc
 
-/-- **The null-cone rigidity of a symmetric form with a null vector outside its radical**: if
+/-- The null-cone rigidity of a symmetric form with a null vector outside its radical: if
 `k` is `g`-null and `g k ≠ 0`, every symmetric `B` vanishing on the null cone of `g` is a
 multiple of `g`. Completing `k` to a hyperbolic pair reduces this to
-**`eq_smul_of_apply_self_eq_zero_of_hyperbolic`**. -/
+`LinearMap.BilinForm.eq_smul_of_apply_self_eq_zero_of_hyperbolic`. -/
 theorem exists_eq_smul_of_apply_self_eq_zero (hg : g.IsSymm) (hB : B.IsSymm)
     (hK : ∃ t : K, t ≠ 0 ∧ t ^ 2 ≠ 1) {k : V} (hk : g k k = 0) (hk' : g k ≠ 0)
     (hnull : ∀ v, g v v = 0 → B v v = 0) : ∃ c : K, B = c • g := by

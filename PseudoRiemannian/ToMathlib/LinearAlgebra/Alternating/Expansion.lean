@@ -14,22 +14,23 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 On a vector space of dimension `k + 1`, an alternating map `μ` of degree `k` is determined by its
 values on the `k`-subtuples of any `(k + 1)`-tuple, through any form `τ` of top degree:
-`τ v • μ w = Σ_i (-1)^i τ (v_i, w) • μ (v with v_i removed)`
-(`AlternatingMap.smul_apply_eq_sum_neg_one_pow_smul`). At a basis `v` with `τ = det_v` this reads
-`μ = Σ_i (-1)^i μ(v without v_i) • i(v_i) det_v`: every `k`-form is a contraction of the volume,
-the identification `Hom(Λ^{k+1}, Λ^k) ≅ V` behind multipliers in top degree. Any target module;
-dependent `w` gives `0 = 0`, independent `w` extends to a basis on which both sides agree.
+`τ v • μ w = ∑ i, (-1)^i τ (v_i, w) • μ (v with v_i removed)`. At a basis `v` with `τ = det_v`
+this reads `μ = ∑ i, (-1)^i μ (v without v_i) • i(v_i) det_v`: every `k`-form is a contraction of
+the volume form. The target is any module.
 
-* `AlternatingMap.eq_smulRight_basis_det` — a top-degree alternating map with values in any
-  module is its value on a basis times the determinant (`AlternatingMap.eq_smul_basis_det` is the
-  scalar case);
-* `AlternatingMap.map_vecCons_sum` — additivity in the first slot over a finite sum
-  (`AlternatingMap.map_vecCons_add` for two summands).
+## Main statements
 
-Upstream targets: `Mathlib/LinearAlgebra/Determinant.lean` beside
-`AlternatingMap.eq_smul_basis_det`, `Mathlib/LinearAlgebra/Alternating/Basic.lean` beside
-`AlternatingMap.map_vecCons_add`, and `Mathlib/LinearAlgebra/Alternating/Uncurry/Fin.lean` beside
-`AlternatingMap.alternatizeUncurryFin_curryLeft`.
+* `AlternatingMap.smul_apply_eq_sum_neg_one_pow_smul`: the expansion along a top-degree form.
+* `AlternatingMap.eq_smulRight_basis_det`: a top-degree alternating map with values in any module
+  is its value on a basis times the determinant; `AlternatingMap.eq_smul_basis_det` is the scalar
+  case.
+* `AlternatingMap.map_vecCons_sum`: additivity in the first slot over a finite sum, extending
+  `AlternatingMap.map_vecCons_add`.
+
+## Implementation notes
+
+The expansion is proved by cases on `w`: for dependent `w` both sides vanish, and an independent
+`w` extends to a basis on which both sides agree.
 -/
 
 @[expose] public section
@@ -42,7 +43,7 @@ section CommRing
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 
-/-- **A top-degree alternating map is its value on a basis times the determinant**, with values
+/-- A top-degree alternating map is its value on a basis times the determinant, with values
 in any module. -/
 theorem eq_smulRight_basis_det {ι : Type*} [Fintype ι] [DecidableEq ι] (e : Module.Basis ι R M)
     (f : M [⋀^ι]→ₗ[R] N) : f = e.det.smulRight (f e) := by
@@ -52,7 +53,7 @@ theorem eq_smulRight_basis_det {ι : Type*} [Fintype ι] [DecidableEq ι] (e : M
     _ = (e.det.smulRight (f e)) (e ∘ σ) := by
       simp [AlternatingMap.map_perm, Module.Basis.det_self, Units.smul_def]
 
-/-- **Additivity in the first slot over a finite sum.** -/
+/-- Additivity in the first slot over a finite sum. -/
 theorem map_vecCons_sum {n : ℕ} {α : Type*} (f : M [⋀^Fin (n + 1)]→ₗ[R] N) (v : Fin n → M)
     (s : Finset α) (g : α → M) :
     f (Matrix.vecCons (∑ a ∈ s, g a) v) = ∑ a ∈ s, f (Matrix.vecCons (g a) v) := by
@@ -64,7 +65,7 @@ end CommRing
 variable {K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
   {k : ℕ}
 
-/-- **Expansion along a top-degree form**: for `τ` of degree `k + 1` and `μ` of degree `k` on a
+/-- Expansion along a top-degree form: for `τ` of degree `k + 1` and `μ` of degree `k` on a
 space of dimension `k + 1`, `τ v • μ w = Σ_i (-1)^i τ (v_i, w) • μ (v with v_i removed)`. -/
 theorem smul_apply_eq_sum_neg_one_pow_smul (hM : Module.finrank K M = k + 1)
     (τ : M [⋀^Fin (k + 1)]→ₗ[K] K) (μ : M [⋀^Fin k]→ₗ[K] N) (v : Fin (k + 1) → M)

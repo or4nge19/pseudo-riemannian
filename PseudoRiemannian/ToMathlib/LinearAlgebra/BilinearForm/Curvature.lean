@@ -14,10 +14,23 @@ public import Mathlib.Tactic.Module
 /-!
 # Algebraic curvature in dimension two
 
-An alternating curvature operator that is skew with respect to a nondegenerate symmetric form
-in its last two slots is a scalar multiple of the constant-curvature operator in dimension two.
-The field needs only invertible `2`. Over the reals this includes arbitrary signature,
-and no norm or positivity is used.
+Let `B` be a nondegenerate symmetric bilinear form on a two-dimensional vector space `V` over a
+field in which `2` is invertible. A trilinear map `R` that is alternating in its first two
+arguments and whose endomorphisms `R u v` are skew-adjoint for `B` is a multiple of the
+constant-curvature operator: `R u v w = κ • (B v w • u - B u w • v)` for some scalar `κ`
+(`LinearMap.BilinForm.exists_eq_constant_curvature_of_finrank_eq_two`). Over `ℝ` the form may
+have any signature; no norm or positivity is used.
+
+## Conventions
+
+With the sign `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` used in this library, which is minus
+O'Neill's (Lemma 3.35), `κ • (B v w • u - B u w • v)` is the curvature of constant sectional
+curvature `κ`; in O'Neill's sign it is `R_{uv} w = κ (B w u • v - B w v • u)` (Corollary 3.43).
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press,
+  1983, Lemma 3.35 and Corollary 3.43.
 -/
 
 public section

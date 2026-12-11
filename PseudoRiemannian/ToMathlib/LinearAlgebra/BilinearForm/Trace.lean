@@ -29,13 +29,11 @@ public import Mathlib.LinearAlgebra.Trace
 /-!
 # Trace of skew-adjoint endomorphisms
 
-An endomorphism skew-adjoint for a nondegenerate bilinear form is conjugate to the negative
-of its dual transpose, so its trace vanishes when the characteristic is not two.
-The form need not be symmetric.
-
-The dual-conjugation proof adapts `Poincare/CurvatureTensoriality.lean` at
-`mjkang-estrella/poincare-lean@55e4859b54acb9044d7966a12df7a12afa8b52fd`, using the native
-`LinearMap.IsSkewAdjoint` predicate and generalizing the scalar field from the reals.
+An endomorphism `f` of a finite-dimensional vector space, skew-adjoint for a nondegenerate
+bilinear form `B`, is conjugate through `LinearMap.BilinForm.toDual` to the negative of its dual
+transpose. Hence `trace f = -trace f`, and the trace vanishes when `2 ≠ 0`
+(`LinearMap.IsSkewAdjoint.trace_eq_zero`). The form need not be symmetric, and the scalars form
+any field.
 -/
 
 public section

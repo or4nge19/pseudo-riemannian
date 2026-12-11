@@ -17,16 +17,15 @@ For a quadratic form `Q` over a commutative ring in which `2` is invertible, the
 pairwise `Q`-orthogonal family `v` is diagonal, so in any basis `b` the norms satisfy
 `∏ Q (v i) = (det_b v)² · discr_b Q`. The sign of the discriminant thus constrains the signs of the
 norms of every orthogonal basis. In dimension `3` with `discr < 0` (as for `diag (-1, 1, 1)`; an
-orthogonal basis through a positive `x` then has signature `(2, 1)`) this decides the causal type
-of the plane sections `{Q = Q x} ∩ y^⊥`: a tangent `z` at a positive `x` has sign opposite to
-`Q y`, and when `y` is null the tangent line is `K ∙ y`. Independence of such frames only needs all
-vectors but one nonzero vector to be anisotropic, for any sesquilinear map.
+orthogonal basis through a positive `x` then has signature `(2, 1)`) this decides the sign of `Q`
+on the tangent line of the plane section `{Q = Q x} ∩ y^⊥` at a positive `x`: a tangent `z` has
+sign opposite to `Q y`, and when `y` is null the tangent line is `K ∙ y`. Independence of such
+frames only needs all vectors but one nonzero vector to be anisotropic, for any sesquilinear
+map.
 
 For a left-separating bilinear map `B`, `ker (B x) ≤ ker (B y)` forces `y ∈ K ∙ x`. For
 `B = associated Q` this locates the critical points of the polar functional `associated Q y` on
 the unit quadric `{Q = 1}`: `y = c • x` with `c ^ 2 = Q y`.
-
-These are the linear-algebra cores of II.thm:causal and of the critical value `√C` behind II.eq:C.
 
 ## Main statements
 
@@ -36,12 +35,15 @@ These are the linear-algebra cores of II.thm:causal and of the critical value `�
   possibly isotropic, vector and all others anisotropic is independent.
 * `QuadraticForm.prod_eq_det_sq_mul_discr`: norms of an orthogonal family and the discriminant.
 * `QuadraticForm.discr_weightedSumSquares`: the discriminant of `∑ wᵢ xᵢ²` is `∏ wᵢ`.
-* `QuadraticForm.toQuadraticMap_toBilin'_diagonal`, `associated_weightedSumSquares`: `∑ wᵢ xᵢ²` is
-  the quadratic form of the diagonal matrix `diag w`, and its polar form is `x ⬝ᵥ diag w *ᵥ y`.
-* `QuadraticForm.exists_eq_smul_of_discr_ne_zero`: null plane sections in dimension `3`.
+* `QuadraticForm.toQuadraticMap_toBilin'_diagonal`, `QuadraticForm.associated_weightedSumSquares`:
+  `∑ wᵢ xᵢ²` is the quadratic form of the diagonal matrix `diag w`, and its polar form is
+  `x ⬝ᵥ diag w *ᵥ y`.
+* `QuadraticForm.exists_eq_smul_of_discr_ne_zero`: in dimension `3`, the tangent line of a plane
+  section `{Q = Q x} ∩ y^⊥` with `y` null is `K ∙ y`.
 * `QuadraticForm.mul_mul_neg_of_discr_neg`: orthogonal triples have norms of negative product when
   `discr < 0` in dimension `3`.
-* `QuadraticForm.mul_neg_of_discr_neg`: causal type of plane sections in dimension `3`.
+* `QuadraticForm.mul_neg_of_discr_neg`: in dimension `3` with `discr < 0`, `Q` has opposite signs
+  on `y` and on the tangent line of `{Q = Q x} ∩ y^⊥` at a positive `x`.
 * `QuadraticForm.eq_smul_and_sq_eq_of_ker_le`: critical points of a polar functional on the unit
   quadric.
 -/
@@ -50,7 +52,7 @@ public section
 
 open Module Matrix QuadraticMap
 
-/-- **Kernel inclusion forces proportionality.** For a left-separating bilinear map `B`, if
+/-- Kernel inclusion forces proportionality. For a left-separating bilinear map `B`, if
 `B y` vanishes on the kernel of `B x`, then `y` is a multiple of `x`: `B y = c • B x` by
 `mem_span_of_iInf_ker_le_ker` (no finite dimension needed), and separation lifts this to `y`. -/
 theorem LinearMap.SeparatingLeft.mem_span_singleton_of_ker_le {K M₁ M₂ : Type*} [Field K]
@@ -67,7 +69,7 @@ theorem LinearMap.SeparatingLeft.mem_span_singleton_of_ker_le {K M₁ M₂ : Typ
     simp [this]
   exact (sub_eq_zero.1 this).symm
 
-/-- **Orthogonal families with one isotropic vector.** A `B`-orthogonal family is linearly
+/-- Orthogonal families with one isotropic vector. A `B`-orthogonal family is linearly
 independent if one vector `v i₀` is nonzero and every other `v i` is anisotropic: pairing a
 relation with `v i` kills its coefficient for `i ≠ i₀`, and then `v i₀ ≠ 0` kills the last one.
 This extends `LinearMap.linearIndependent_of_isOrthoᵢ`, where every `v i` is anisotropic. -/
@@ -99,11 +101,11 @@ section CommRing
 variable {R V n : Type*} [CommRing R] [Invertible (2 : R)] [AddCommGroup V] [Module R V]
   [Fintype n] [DecidableEq n]
 
-/-- **Orthogonal frames and the discriminant.** For a pairwise `Q`-orthogonal family `v`, the
+/-- Orthogonal frames and the discriminant. For a pairwise `Q`-orthogonal family `v`, the
 product of the norms `Q (v i)` is the discriminant of `Q` in the basis `b` times the square of
 the determinant of `v` in `b`: the Gram matrix of `v` is diagonal and equals `Pᵀ (Q.toMatrix b) P`
 for the coordinate matrix `P` of `v` (`QuadraticForm.discr_comp`). Over an ordered field this
-reads signature off the discriminant, as in **`mul_mul_neg_of_discr_neg`**. -/
+reads signature off the discriminant, as in `QuadraticForm.mul_mul_neg_of_discr_neg`. -/
 theorem prod_eq_det_sq_mul_discr (b : Basis n R V) (Q : QuadraticForm R V) {v : n → V}
     (hv : (associated Q).IsOrthoᵢ v) :
     ∏ i, Q (v i) = b.det v ^ 2 * Q.discr b := by
@@ -120,8 +122,8 @@ theorem prod_eq_det_sq_mul_discr (b : Basis n R V) (Q : QuadraticForm R V) {v : 
   rw [hd, _root_.sq]
 
 /-- The discriminant of a weighted sum of squares in the standard basis is the product of the
-weights: the standard basis is orthogonal with norms `w i` (**`prod_eq_det_sq_mul_discr`** with
-determinant `1`). So `diag (-1, 1, 1)` has discriminant `-1`. -/
+weights: the standard basis is orthogonal with norms `w i` (`QuadraticForm.prod_eq_det_sq_mul_discr`
+with determinant `1`). So `diag (-1, 1, 1)` has discriminant `-1`. -/
 theorem discr_weightedSumSquares (w : n → R) :
     QuadraticForm.discr (Pi.basisFun R n) (weightedSumSquares R w) = ∏ i, w i := by
   have := prod_eq_det_sq_mul_discr (Pi.basisFun R n) (weightedSumSquares R w)
@@ -144,7 +146,8 @@ theorem toQuadraticMap_toBilin'_diagonal (w : n → R) :
   exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- **The polar form of `∑ wᵢ xᵢ²` is `x ⬝ᵥ diag w *ᵥ y`**: the symmetric bilinear form of the
-diagonal matrix `diag w` (**`toQuadraticMap_toBilin'_diagonal`**, `associated_left_inverse`). -/
+diagonal matrix `diag w` (`QuadraticForm.toQuadraticMap_toBilin'_diagonal`,
+`QuadraticMap.associated_left_inverse`). -/
 theorem associated_weightedSumSquares (w : n → R) :
     associated (weightedSumSquares R w) = Matrix.toBilin' (Matrix.diagonal w) := by
   rw [← toQuadraticMap_toBilin'_diagonal]
@@ -152,7 +155,7 @@ theorem associated_weightedSumSquares (w : n → R) :
   simp only [Matrix.toBilin'_apply', dotProduct, mulVec_diagonal]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- **`prod_eq_det_sq_mul_discr`** for three pairwise orthogonal vectors. -/
+/-- `QuadraticForm.prod_eq_det_sq_mul_discr` for three pairwise orthogonal vectors. -/
 theorem mul_mul_eq_det_sq_mul_discr (b : Basis (Fin 3) R V) (Q : QuadraticForm R V) {x y z : V}
     (hxy : associated Q x y = 0) (hxz : associated Q x z = 0) (hyz : associated Q y z = 0) :
     Q x * Q y * Q z = b.det ![x, y, z] ^ 2 * Q.discr b := by
@@ -169,7 +172,7 @@ section Field
 variable {K V : Type*} [Field K] [Invertible (2 : K)] [AddCommGroup V] [Module K V]
 
 /-- Pairwise orthogonal `x, y, z` with `Q x ≠ 0`, `Q y ≠ 0` and `z ≠ 0` are linearly
-independent, and `z` may be null: **`LinearMap.linearIndependent_of_isOrthoᵢ_of_ne_zero`** for
+independent, and `z` may be null: `LinearMap.linearIndependent_of_isOrthoᵢ_of_ne_zero` for
 `associated Q`, whose diagonal is `Q`, with the possibly isotropic vector `z`. -/
 theorem linearIndependent_of_associated_eq_zero {Q : QuadraticForm K V} {x y z : V}
     (hxy : associated Q x y = 0) (hxz : associated Q x z = 0) (hyz : associated Q y z = 0)
@@ -182,8 +185,8 @@ theorem linearIndependent_of_associated_eq_zero {Q : QuadraticForm K V} {x y z :
   · fin_cases i <;> simp_all [associated_eq_self_apply]
 
 /-- In dimension `3`, pairwise orthogonal `x, y, z` with `Q x ≠ 0`, `Q y ≠ 0` and `z ≠ 0` form a
-basis (**`linearIndependent_of_associated_eq_zero`** and a dimension count), so their determinant
-in any basis is nonzero. -/
+basis (`QuadraticForm.linearIndependent_of_associated_eq_zero` and a dimension count), so their
+determinant in any basis is nonzero. -/
 theorem det_ne_zero_of_associated_eq_zero (b : Basis (Fin 3) K V) {Q : QuadraticForm K V}
     {x y z : V} (hxy : associated Q x y = 0) (hxz : associated Q x z = 0)
     (hyz : associated Q y z = 0) (hx : Q x ≠ 0) (hy : Q y ≠ 0) (hz : z ≠ 0) :
@@ -192,11 +195,11 @@ theorem det_ne_zero_of_associated_eq_zero (b : Basis (Fin 3) K V) {Q : Quadratic
   have hsp := hli.span_eq_top_of_card_eq_finrank (by simp [Module.finrank_eq_card_basis b])
   exact ((b.is_basis_iff_det).1 ⟨hli, hsp⟩).ne_zero
 
-/-- **Null sections.** In a nondegenerate `3`-dimensional space, if `y ≠ 0` is null and
+/-- Null sections. In a nondegenerate `3`-dimensional space, if `y ≠ 0` is null and
 orthogonal to a non-null `x`, every `z` orthogonal to both is a multiple of `y`: the tangent of
 `{Q = Q x} ∩ y^⊥` at `x` is the null line `K ∙ y`. The triple product of norms vanishes, so by
-**`mul_mul_eq_det_sq_mul_discr`** the vectors `x, y, z` are dependent, and pairing the relation
-with `x` removes `x` from it. -/
+`QuadraticForm.mul_mul_eq_det_sq_mul_discr` the vectors `x, y, z` are dependent, and pairing the
+relation with `x` removes `x` from it. -/
 theorem exists_eq_smul_of_discr_ne_zero (b : Basis (Fin 3) K V) {Q : QuadraticForm K V}
     (hQ : Q.discr b ≠ 0) {x y z : V} (hxy : associated Q x y = 0) (hxz : associated Q x z = 0)
     (hyz : associated Q y z = 0) (hx : Q x ≠ 0) (hy0 : y ≠ 0) (hy : Q y = 0) :
@@ -224,10 +227,10 @@ theorem exists_eq_smul_of_discr_ne_zero (b : Basis (Fin 3) K V) {Q : QuadraticFo
   have hz : g 2 • z = -(g 1 • y) := eq_neg_of_add_eq_zero_right hg
   rw [← inv_smul_smul₀ h2 z, hz, smul_neg, smul_smul, neg_mul, neg_smul]
 
-/-- **Critical points of a polar functional.** If `associated Q y` vanishes on the tangent
+/-- Critical points of a polar functional. If `associated Q y` vanishes on the tangent
 `ker (associated Q x)` of the unit quadric at `x` (`Q x = 1`), then `y = c • x` with critical
 value `c = associated Q y x` and `c ^ 2 = Q y`: the critical values are the square roots of
-`Q y` (**`LinearMap.SeparatingLeft.mem_span_singleton_of_ker_le`**). -/
+`Q y` (`LinearMap.SeparatingLeft.mem_span_singleton_of_ker_le`). -/
 theorem eq_smul_and_sq_eq_of_ker_le {Q : QuadraticForm K V}
     (hQ : (associated Q).SeparatingLeft) {x y : V} (hx : Q x = 1)
     (h : LinearMap.ker (associated Q x) ≤ LinearMap.ker (associated Q y)) :
@@ -245,10 +248,11 @@ section LinearOrderedField
 variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Invertible (2 : K)]
   [AddCommGroup V] [Module K V]
 
-/-- **Orthogonal triples when `discr < 0`.** In a `3`-dimensional space with `discr < 0`,
+/-- Orthogonal triples when `discr < 0`. In a `3`-dimensional space with `discr < 0`,
 pairwise orthogonal `x, y, z` with `Q x ≠ 0`, `Q y ≠ 0` and `z ≠ 0` have norms of negative
 product, so `z` is not null either: `Q x * Q y * Q z = det² * discr`
-(**`mul_mul_eq_det_sq_mul_discr`**) with `det ≠ 0` (**`det_ne_zero_of_associated_eq_zero`**). -/
+(`QuadraticForm.mul_mul_eq_det_sq_mul_discr`) with `det ≠ 0`
+(`QuadraticForm.det_ne_zero_of_associated_eq_zero`). -/
 theorem mul_mul_neg_of_discr_neg (b : Basis (Fin 3) K V) {Q : QuadraticForm K V}
     (hQ : Q.discr b < 0) {x y z : V} (hxy : associated Q x y = 0) (hxz : associated Q x z = 0)
     (hyz : associated Q y z = 0) (hx : Q x ≠ 0) (hy : Q y ≠ 0) (hz : z ≠ 0) :
@@ -257,11 +261,10 @@ theorem mul_mul_neg_of_discr_neg (b : Basis (Fin 3) K V) {Q : QuadraticForm K V}
   exact mul_neg_of_pos_of_neg
     (by positivity [det_ne_zero_of_associated_eq_zero b hxy hxz hyz hx hy hz]) hQ
 
-/-- **Causal type of a plane section.** In a `3`-dimensional space with `discr < 0` (as for
+/-- The sign of `Q` on a plane section. In a `3`-dimensional space with `discr < 0` (as for
 `diag (-1, 1, 1)`), let `x` be positive and `y` orthogonal to it. Every nonzero `z` orthogonal to
-both, i.e. tangent to `{Q = Q x} ∩ y^⊥` at `x`, has `Q z` of sign opposite to `Q y`: the section
-is timelike when `y` is spacelike and spacelike when `y` is timelike. This is
-**`mul_mul_neg_of_discr_neg`** divided by `Q x > 0`. -/
+both, i.e. tangent to `{Q = Q x} ∩ y^⊥` at `x`, has `Q z` of sign opposite to `Q y`. This is
+`QuadraticForm.mul_mul_neg_of_discr_neg` divided by `Q x > 0`. -/
 theorem mul_neg_of_discr_neg (b : Basis (Fin 3) K V) {Q : QuadraticForm K V}
     (hQ : Q.discr b < 0) {x y z : V} (hxy : associated Q x y = 0) (hxz : associated Q x z = 0)
     (hyz : associated Q y z = 0) (hx : 0 < Q x) (hy : Q y ≠ 0) (hz : z ≠ 0) : Q y * Q z < 0 := by

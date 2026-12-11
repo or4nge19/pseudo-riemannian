@@ -9,9 +9,10 @@ public import Mathlib.LinearAlgebra.Contraction
 
 /-! # Contraction of a vector-valued bilinear map with a contravariant tensor
 
-The identity of a finite projective module is canonically a tensor in its dual tensored
-with the module. Pairing it with a bilinear map and a map out of the dual contracts one
-pair of indices. For free modules this is the sum over any pair of dual bases.
+The identity of a finite projective module `E` is canonically a tensor in `Dual R E ⊗ E`.
+Pairing it with a bilinear map `B : E → F → W` and a map `A : Dual R E → F` contracts one pair
+of indices (`LinearMap.contractBilinear`). In a basis and its dual coordinate functionals this is
+the sum `∑ i, B (b i) (A (b.coord i))` (`LinearMap.contractBilinear_eq_sum`).
 -/
 
 public section

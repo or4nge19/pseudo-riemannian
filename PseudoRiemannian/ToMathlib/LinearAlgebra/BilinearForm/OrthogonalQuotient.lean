@@ -13,10 +13,23 @@ public import Mathlib.LinearAlgebra.Quotient.Bilinear
 /-!
 # The form induced on an orthogonal quotient
 
-For a nondegenerate reflexive form the radical of the restriction to `Lᗮ` is `L ∩ Lᗮ`.
-The quotient therefore carries a canonical nondegenerate form. For a null line this is
-the screen metric. The same construction works for totally isotropic subspaces and for
-alternating forms.
+A reflexive bilinear form `B`, restricted to the orthogonal `Lᗮ` of a subspace `L`, descends to
+the quotient `Lᗮ ⧸ (L ∩ Lᗮ)`. When `B` is nondegenerate on a finite-dimensional space, `L ∩ Lᗮ`
+is the radical of the restriction, so the induced form is nondegenerate; it is symmetric when `B`
+is. When `L` is totally isotropic the quotient is `Lᗮ ⧸ L`; for a null line `L` this is the
+screen space of null geometry. Alternating forms are reflexive, so they are covered.
+
+## Main definitions
+
+* `LinearMap.BilinForm.orthogonalQuotient`: the form induced on `Lᗮ ⧸ (L ∩ Lᗮ)`.
+
+## Main statements
+
+* `LinearMap.BilinForm.nondegenerate_orthogonalQuotient`: the induced form is nondegenerate when
+  `B` is.
+* `LinearMap.BilinForm.IsSymm.orthogonalQuotient`: the induced form is symmetric when `B` is.
+* `LinearMap.BilinForm.IsSymm.posDef_of_nondegenerate_of_nonneg`: over an ordered field, a
+  nondegenerate symmetric form that is nonnegative on the diagonal is positive definite.
 -/
 
 public section
@@ -67,8 +80,7 @@ theorem IsSymm.orthogonalQuotient {B : BilinForm K V} (h : B.IsSymm) :
     | _ y => exact h.eq x y
 
 /-- A nondegenerate symmetric form over an ordered field that is nonnegative on the diagonal is
-positive
-definite. If a vector has square zero, polarization against `(B(y,y)+1)x - 2B(x,y)y`
+positive definite. If a vector has square zero, polarization against `(A(y,y)+1)x - 2A(x,y)y`
 forces all its pairings to vanish. -/
 theorem IsSymm.posDef_of_nondegenerate_of_nonneg [LinearOrder K] [IsStrictOrderedRing K]
     {W : Type*} [AddCommGroup W] [Module K W]

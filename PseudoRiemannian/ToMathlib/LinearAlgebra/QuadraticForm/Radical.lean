@@ -13,8 +13,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 Over a field of characteristic not `2`, the radical of `∑ wᵢ xᵢ²` is spanned by the coordinate
 vectors of zero weight (`QuadraticForm.radical_weightedSumSquares`), so the form is nondegenerate
 exactly when no weight vanishes; since `2` is invertible, the same holds for its associated
-bilinear form. The Lorentzian form `diag (-1, 1, 1)`, whose level set `{η = 1}` is two-dimensional
-de Sitter space, is the motivating case.
+bilinear form. For example `-x₀² + x₁² + x₂²` is nondegenerate, and its level set `{Q = 1}` is a
+one-sheeted hyperboloid.
 
 ## Main statements
 
@@ -32,7 +32,7 @@ namespace QuadraticForm
 
 variable {𝕜 ι : Type*} [Field 𝕜] [Fintype ι] {w : ι → 𝕜}
 
-/-- **A weighted sum of squares is nondegenerate iff no weight vanishes**: its radical is spanned
+/-- A weighted sum of squares is nondegenerate iff no weight vanishes: its radical is spanned
 by the coordinate vectors of zero weight (`radical_weightedSumSquares`). -/
 theorem nondegenerate_weightedSumSquares_iff [NeZero (2 : 𝕜)] :
     (weightedSumSquares 𝕜 w).Nondegenerate ↔ ∀ i, w i ≠ 0 := by
@@ -46,8 +46,9 @@ theorem nondegenerate_weightedSumSquares_iff [NeZero (2 : 𝕜)] :
   · rw [show {i | w i = 0} = ∅ from Set.eq_empty_of_forall_notMem h]
     simp [Pi.spanSubset]
 
-/-- **The polar form of a weighted sum of squares is nondegenerate iff no weight vanishes**
-(**`nondegenerate_weightedSumSquares_iff`** through `nondegenerate_associated_iff`). -/
+/-- The polar form of a weighted sum of squares is nondegenerate iff no weight vanishes
+(`QuadraticForm.nondegenerate_weightedSumSquares_iff` through
+`QuadraticMap.nondegenerate_associated_iff`). -/
 theorem nondegenerate_associated_weightedSumSquares_iff [Invertible (2 : 𝕜)] :
     (associated (weightedSumSquares 𝕜 w)).Nondegenerate ↔ ∀ i, w i ≠ 0 := by
   have : NeZero (2 : 𝕜) := ⟨Invertible.ne_zero 2⟩

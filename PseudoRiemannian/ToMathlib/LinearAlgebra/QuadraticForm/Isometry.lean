@@ -14,23 +14,10 @@ An isometry `f : Q₁ →qᵢ Q₂` is additive and satisfies `Q₂ (f x) = Q₁
 `polar Q x y = Q (x + y) - Q x - Q y`, hence also `associatedHom S Q = ⅟2 • polar Q`. Mathlib
 states the composition forms `QuadraticMap.polarBilin_comp` and `QuadraticMap.associated_comp` for
 `Q.comp f`; this file gives the pointwise forms along an isometry and along an isometry
-equivalence. The latter need their own `simp` lemmas: `simp` does not see `⇑f` for
-`f : Q₁.IsometryEquiv Q₂` as the coercion of `f.toIsometry`.
-
-The polar lemmas need only a commutative semiring `R`, with the additive groups `M₁`, `M₂`, `N`
-that `polar` requires. The bilinear lemmas are stated, as Mathlib asks, for `associatedHom S`
-over any scalar tower `S → R → N`, with `R` a commutative ring and `⅟2` on `N`; they cover
-`associated` (`S = R`) and the `ℤ`-linear `associated'` (`S = ℤ`).
-
-This file owns polar-form invariance and its consequence for the sections
-`{x | Q x = c ∧ associated Q y x = d}` of a level set of `Q` by a level set of the linear
-functional `associated Q y`. An isometry pulls the section cut by `f y` back to the section
-cut by `y`, and an isometry equivalence maps the latter onto the former.
-
-For the Lorentzian form `η` on `ℝ³` and `Λ ∈ O(η)` this is `φ_{ΛY} (ΛX) = φ_Y X` for the linear
-dilaton `φ_Y = η (Y, ·)`: the coefficient `Y` of II.eq:phiout "transforms as a vector", the
-invariance of its norm II.eq:C is Mathlib's `QuadraticMap.IsometryEquiv.map_app`, and the proof
-of II.thm:causal moves the zero set `{η X = 1} ∩ Y^⊥` along `Λ` to rotate `Y` into a normal form.
+equivalence. Consequently isometries respect the sections `{x | Q x = c ∧ associated Q y x = d}`
+of a level set of `Q` by a level set of the linear functional `associated Q y`: an isometry pulls
+the section cut by `f y` back to the section cut by `y`, and an isometry equivalence maps the
+latter onto the former.
 
 ## Main statements
 
@@ -42,6 +29,16 @@ of II.thm:causal moves the zero set `{η X = 1} ∩ Y^⊥` along `Λ` to rotate 
   cut by `f y` back to the section cut by `y`.
 * `QuadraticMap.IsometryEquiv.image_setOf_eq_and_associated_eq`: an isometry equivalence maps
   the section cut by `y` onto the section cut by `f y`.
+
+## Implementation notes
+
+The polar lemmas need only a commutative semiring `R`, with the additive groups `M₁`, `M₂`, `N`
+that `polar` requires. The bilinear lemmas are stated, as Mathlib asks, for `associatedHom S`
+over any scalar tower `S → R → N`, with `R` a commutative ring and `⅟2` on `N`; they cover
+`associated` (`S = R`) and the `ℤ`-linear `associated'` (`S = ℤ`). The lemmas for an isometry
+equivalence need their own `simp` statements: `simp` does not see `⇑f` for
+`f : Q₁.IsometryEquiv Q₂` as the coercion of its underlying isometry
+(`QuadraticMap.IsometryEquiv.toIsometry`).
 -/
 
 public section
@@ -54,14 +51,14 @@ variable {R M₁ M₂ N : Type*} [CommSemiring R] [AddCommGroup M₁] [AddCommGr
   [AddCommGroup N] [Module R M₁] [Module R M₂] [Module R N]
   {Q₁ : QuadraticMap R M₁ N} {Q₂ : QuadraticMap R M₂ N}
 
-/-- **Polar-form invariance.** An isometry preserves the polar form: `polar` is built from
+/-- Polar-form invariance. An isometry preserves the polar form: `polar` is built from
 values of `Q` at `x`, `y` and `x + y`, and `f` is additive and preserves `Q`. -/
 @[simp]
 theorem Isometry.polar_map_map (f : Q₁ →qᵢ Q₂) (x y : M₁) :
     polar Q₂ (f x) (f y) = polar Q₁ x y := by
   simp only [polar, ← map_add, f.map_app]
 
-/-- **Polar-form invariance** for an isometry equivalence, via its underlying isometry. -/
+/-- Polar-form invariance for an isometry equivalence, via its underlying isometry. -/
 @[simp]
 theorem IsometryEquiv.polar_map_map (f : Q₁.IsometryEquiv Q₂) (x y : M₁) :
     polar Q₂ (f x) (f y) = polar Q₁ x y :=

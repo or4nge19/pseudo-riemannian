@@ -11,12 +11,36 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Trace decomposition on a transverse screen
+# Traces of a quotient block and the trace-free part of a matrix
 
-An endomorphism that kills a line and takes values in a hyperplane containing the line has
-the same first and second traces as its action on the hyperplane modulo the line. In an
-adapted basis the quotient action is the transverse submatrix. The trace-free part measures
-anisotropy; for symmetric real matrices its quadratic trace is the sum of squares of entries.
+An endomorphism that kills a line and takes values in a hyperplane containing the line has the
+same first and second traces as the map it induces on the hyperplane modulo the line. In an
+adapted basis, indexed by `Option (Option ι)` with `none` spanning the line and `some none`
+transverse to the hyperplane, the induced map is the submatrix on the indices `some (some i)`.
+For a real square matrix of size `n`, the trace of `B ^ 2` is `(trace B)² / n` plus the trace of
+the square of the trace-free part, and the latter is a sum of squares when `B` is symmetric.
+
+## Main definitions
+
+* `Matrix.screenBlock`: the submatrix on the indices `some (some i)`.
+* `Matrix.traceFreePart`: `B - (trace B / n) • 1`.
+
+## Main statements
+
+* `Matrix.trace_eq_trace_screenBlock`, `Matrix.trace_sq_eq_trace_screenBlock_sq`: `B` and `B ^ 2`
+  have the traces of the block and of its square.
+* `Matrix.trace_sq_eq_trace_sq_div_add`: `trace (B ^ 2) = (trace B)² / n + trace (B₀ ^ 2)` for the
+  trace-free part `B₀`.
+* `Matrix.IsSymm.traceFreePart_sq_nonneg_eq_zero_iff`: for symmetric `B`, `trace (B₀ ^ 2) ≥ 0`,
+  with equality exactly when `B₀ = 0`.
+* `Matrix.trace_sq_eq_selfAdjointPart_sub_skewAdjointPart`: `trace (B ^ 2)` is the difference of
+  the squared Frobenius norms of the symmetric and antisymmetric parts of `B`.
+
+## Implementation notes
+
+The quotient of the hyperplane by the line is the screen space of the geometry of null
+hypersurfaces, hence the name `Matrix.screenBlock`. The statements include `n = 0`, through the
+convention `x / 0 = 0`.
 -/
 
 public section
@@ -39,7 +63,8 @@ theorem trace_eq_trace_screenBlock {R : Type*} [AddCommMonoid R]
     B.trace = B.screenBlock.trace := by
   simp [trace, Fintype.sum_option, hc, hr, screenBlock]
 
-/-- Squaring commutes with taking the quotient block for a flag-preserving map of this shape. -/
+/-- For a matrix killing the line and taking values in the hyperplane, `B ^ 2` has the trace of
+the square of its quotient block. -/
 theorem trace_sq_eq_trace_screenBlock_sq {R : Type*} [Semiring R]
     (B : Matrix (Option (Option ι)) (Option (Option ι)) R)
     (hc : ∀ i, B i none = 0) (hr : ∀ j, B (some none) j = 0) :
@@ -50,7 +75,8 @@ theorem trace_sq_eq_trace_screenBlock_sq {R : Type*} [Semiring R]
 @[expose] noncomputable def traceFreePart (B : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   B - (B.trace / Fintype.card ι) • 1
 
-/-- **Expansion and anisotropy** in any screen dimension. -/
+/-- The trace of `B ^ 2` is `(trace B)² / n` plus the trace of the square of the trace-free
+part, in every size `n`. -/
 theorem trace_sq_eq_trace_sq_div_add (B : Matrix ι ι ℝ) :
     (B ^ 2).trace = B.trace ^ 2 / Fintype.card ι + (B.traceFreePart ^ 2).trace := by
   by_cases h : Fintype.card ι = 0
@@ -61,7 +87,8 @@ theorem trace_sq_eq_trace_sq_div_add (B : Matrix ι ι ℝ) :
     field_simp
     ring
 
-/-- For a twist-free deformation the quadratic shear is nonnegative and detects its vanishing. -/
+/-- For a symmetric matrix, the trace of the square of the trace-free part is nonnegative, and
+vanishes exactly when the trace-free part does. -/
 theorem IsSymm.traceFreePart_sq_nonneg_eq_zero_iff {B : Matrix ι ι ℝ} (hB : B.IsSymm) :
     0 ≤ (B.traceFreePart ^ 2).trace ∧
       ((B.traceFreePart ^ 2).trace = 0 ↔ B.traceFreePart = 0) := by
@@ -73,9 +100,8 @@ theorem IsSymm.traceFreePart_sq_nonneg_eq_zero_iff {B : Matrix ι ι ℝ} (hB : 
     (posSemidef_conjTranspose_mul_self B.traceFreePart).trace_nonneg
     (trace_conjTranspose_mul_self_eq_zero_iff (A := B.traceFreePart))
 
-/-- The quadratic contraction of any real matrix is the difference of the squared
-Hilbert–Schmidt norms of its self-adjoint and skew-adjoint parts. On the trace-free
-optical tensor these parts are the shear and twist in an orthonormal screen frame. -/
+/-- The trace of the square of a real matrix is the difference of the squared Frobenius norms of
+its self-adjoint and skew-adjoint parts. -/
 theorem trace_sq_eq_selfAdjointPart_sub_skewAdjointPart (B : Matrix ι ι ℝ) :
     let S : Matrix ι ι ℝ := selfAdjointPart ℝ B
     let W : Matrix ι ι ℝ := skewAdjointPart ℝ B
