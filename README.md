@@ -63,19 +63,21 @@ connections it is not Einstein's equation of the metric: a flat connection satis
 equation whatever the metric. Neither half of the Levi-Civita condition can be dropped:
 `tests/EinsteinCountermodels.lean` gives a flat torsion-free connection and a flat metric
 connection with torsion, both vacuum, for a conformally flat metric that is not. Einstein's
-equation of a metric is generally covariant: solutions pull back along local isometries, and
-the equation is invariant under surjective ones
+equation of a metric is generally covariant: solutions pull back along `C³` local isometries
+between manifolds of the same dimension, and the equation is invariant under surjective ones
 (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`); `tests/Covariance.lean` reads
-Minkowski space in a nonlinear chart. The static region of the Kottler metric is nonempty exactly
-when *m* ≤ 0 or 9*m*²Λ < 1 (`SdS.exists_lapse_pos_iff`), and for *m* ≠ 0 the Schwarzschild metric
-is Ricci-flat and flat at no point (`tests/Kottler.lean`). A relative Einstein–Hilbert action,
-whose first variation needs no integrable scalar curvature and so covers de Sitter space, is
-forthcoming (not yet in this tree).
+Minkowski space in a nonlinear chart. A `C²` local isometry of `C^n` metrics is `C^(n+1)` at
+interior points (`PseudoRiemannian.contMDiffAt_succ_of_isometry`, from the transformation law of
+the Christoffel symbols), so on manifolds without boundary covariance holds for `C²` maps between
+`C²` metrics (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`). The static region
+of the Kottler metric is nonempty exactly when *m* ≤ 0 or 9*m*²Λ < 1 (`SdS.exists_lapse_pos_iff`),
+and for *m* ≠ 0 the Schwarzschild metric is Ricci-flat and flat at no point (`tests/Kottler.lean`).
 
-Signature, dimension and time orientation are readouts, not structure. The general theorems hold
-in every signature and dimension; Lorentzian and four-dimensional statements are corollaries. A
-time orientation (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) exists
-only for Lorentzian metrics, and its causal relations depend only on its timecones. On the
+Signature, dimension and time orientation are readouts, not structure. The general theorems
+assume no signature and no dimension beyond the ones their statements force (trace reversal
+outside dimension two, for instance); Lorentzian and four-dimensional statements are corollaries.
+A time orientation (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is
+defined only for Lorentzian metrics, and its causal relations depend only on its timecones. On the
 curved surface `dS₂` the tangential projection of the ambient time is one
 (`PseudoRiemannian.JT.ambientTime`): `p ≤ q` iff `η (p, q) ≥ 1` with the time increasing, `p ≪ q`
 iff `η (p, q) > 1` with the time increasing, and orthochronous isometries of `ℝ^{1,2}` preserve
