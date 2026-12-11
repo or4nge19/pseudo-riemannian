@@ -371,12 +371,12 @@ theorem not_causalRel_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
   exact ⟨fun h ↦ h1 (PseudoRiemannian.CausalRel.trans h hN), h2⟩
 
 /-- **The causal future of the south boundary**, exactly: a point `X(u, v)` of the null patch with
-`v < v₋` is reached from the south boundary iff `u > 1/v₋`; `J⁺` of a branch is
-`{η (X, a - b) > 0}`, and `a - b ∝ -n(v₋)`. -/
+`v ≤ v₋` is reached from the south boundary iff `u > 1/v₋`; `J⁺` of a branch is
+`{η (X, a - b) > 0}`, and `a - b ∝ -n(v₋)`. At `v = v₋` both sides fail. -/
 theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
     (huv : u * v < 1)
-    (hv : v < zeroCurveRoot Y (-1)) :
+    (hv : v ≤ zeroCurveRoot Y (-1)) :
     (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
       1 < u * zeroCurveRoot Y (-1) := by
   obtain ⟨a, b, -, -, -, -, hb0, hℓ', he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
@@ -388,7 +388,7 @@ theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0
   have hμ : -4 / (zeroCurveRoot Y 1 - w') ^ 2 < 0 :=
     div_neg_of_neg_of_pos (by norm_num) (pow_pos (sub_pos.mpr hdata.2.1) 2)
   have h1 : 0 < 1 - u * v := by linarith
-  have h2 : 0 < w' - v := by linarith
+  have h2 : 0 ≤ w' - v := by linarith
   have hpair : associated η (dS2Null u v) (a - b) =
       -4 / (zeroCurveRoot Y 1 - w') ^ 2 * ((w' - v) * (1 - w' * u) / (1 - u * v)) := by
     rw [hℓ', map_smul, smul_eq_mul, associated_isSymm, associated_η_nullCharge_dS2Null]
@@ -403,16 +403,20 @@ theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0
       · nlinarith [h3.1]
   · intro h
     refine mul_pos_of_neg_of_neg hμ (div_neg_of_neg_of_pos ?_ h1)
-    exact mul_neg_of_pos_of_neg h2 (by linarith [mul_comm u w'])
+    refine mul_neg_of_pos_of_neg (lt_of_le_of_ne h2 fun e ↦ ?_) (by linarith [mul_comm u w'])
+    rw [eq_comm, sub_eq_zero] at e
+    rw [← e] at huv
+    linarith
 
 /-- **II.prop:causalcontact (i), in the paper's coordinates**: the north boundary before and
 inside the pulse has `v < 0` and `0 < u ≤ u_L`, with `u_L = u(v_e)` its value on the last ray; since
-`u_L < 1/v₋`, no causal curve reaches it from the south boundary. The proof needs only `v < v₋`;
-the source asks `v < 0`. -/
+`u_L < 1/v₋`, no causal curve reaches it from the south boundary. The proof needs only `v ≤ v₋`,
+which is sharp (`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`); the source asks
+`v < 0`. -/
 theorem not_causalRel_southBoundary_of_le (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
     (huv : u * v < 1)
-    (hv : v < zeroCurveRoot Y (-1)) (hu : u ≤ zeroCurveU Y ve) {q : dS₂}
+    (hv : v ≤ zeroCurveRoot Y (-1)) (hu : u ≤ zeroCurveU Y ve) {q : dS₂}
     (hq : q ∈ southBoundary Y ve) :
     ¬ ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩ := by
   obtain ⟨hm0, -, -, -, hum, -⟩ := southBoundary_data hα hβ hA hY hve

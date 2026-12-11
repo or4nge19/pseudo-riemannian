@@ -49,7 +49,7 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter vacuum |
 | `PseudoRiemannian/Mechanics/` | Symplectic and Lagrangian mechanics on the tangent and cotangent bundles |
 | `PseudoRiemannian/SdS/` | Schwarzschild–de Sitter lapse, horizons and the vacuum equation in the static chart |
-| `PseudoRiemannian/JT/` | Two-dimensional dilaton gravity and its bulk action principle on boundaryless surfaces; the time orientation, causal order and `SO⁺(2,1)` covariance of `dS₂` |
+| `PseudoRiemannian/JT/` | Two-dimensional dilaton gravity and its bulk action principle on boundaryless surfaces; the time orientation, causal order and `O⁺(2,1)` covariance of `dS₂` |
 | `tests/` | Examples that check the API |
 
 `import PseudoRiemannian` exposes the library on Mathlib’s manifold API. On each fibre,

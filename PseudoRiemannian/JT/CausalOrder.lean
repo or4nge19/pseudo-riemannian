@@ -805,8 +805,9 @@ theorem dS2Null_exp_neg_exp (t : ℝ) :
   fin_cases i <;> simp [dS2Null, Real.sinh_eq, Real.cosh_eq, h] <;> ring
 
 /-- On the incoming geodesic `G₀ : X(t) = (sinh t, 0, cosh t) = X(eᵗ, -e⁻ᵗ)`, the signalling
-criterion reads `eᵗ w < 1`, that is `t < t_* = -ln w` (II.eq:tstar). -/
-theorem exists_causalRel_nullBranch_iff_exp {w w' : ℝ} (hw : w ≠ w') (hw0 : 0 < w) (t : ℝ) :
+criterion reads `eᵗ w < 1`, that is `t < t_* = -ln w` for `w > 0` (II.eq:tstar); for `w = 0`
+every point of `G₀` signals. -/
+theorem exists_causalRel_nullBranch_iff_exp {w w' : ℝ} (hw : w ≠ w') (hw0 : 0 ≤ w) (t : ℝ) :
     (∃ s, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩
         ⟨nullBranch w w' s, nullBranch_mem hw s⟩) ↔ Real.exp t * w < 1 :=

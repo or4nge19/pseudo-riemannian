@@ -9,7 +9,7 @@ public import PseudoRiemannian.JT.CausalContact
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
 
 /-!
-# `SO⁺(2,1)` covariance of the causal order of `dS₂` and the lead time in a general frame
+# `O⁺(2,1)` covariance of the causal order of `dS₂` and the lead time in a general frame
 
 A linear isometry `f` of `(ℝ³, η)` is *orthochronous* when `f e₀` is future-directed,
 `⟪f e₀, e₀⟫ < 0`. It then maps future causal vectors to future causal vectors
@@ -19,8 +19,10 @@ into its own timecones: `dι(dφ(T x)) = f(e₀ + X⁰ x)` is future-directed
 (`inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg`). By the host invariance of the causal
 relations under time-orientation-preserving isometries
 (`PseudoRiemannian.causalRel_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
-`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`). Orthochronicity is needed: the antipodal map,
-the restriction of `-1`, does not preserve `≤` (`tests/DeSitterCausal.lean`).
+`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`). Orthochronicity is all that is used, so the
+group is the orthochronous `O⁺(2,1)`, reflections in spacelike directions included, not only
+`SO⁺(2,1)`. It is needed: the antipodal map, the restriction of `-1`, does not preserve `≤`
+(`tests/DeSitterCausal.lean`).
 
 Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
 `(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
@@ -39,7 +41,7 @@ pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal 
 ## Main statements
 
 * `isFutureCausal_of_isOrthogonal`: orthochronous isometries preserve the future cone.
-* `causalRel_diffeomorphOfIsOrthogonal_iff`: **`SO⁺(2,1)` acts on `dS₂` by causal automorphisms**.
+* `causalRel_diffeomorphOfIsOrthogonal_iff`: **`O⁺(2,1)` acts on `dS₂` by causal automorphisms**.
 * `exists_orthochronous_eq_smul_single`: the frame of a spacelike vector.
 * `associated_η_symm_diffeomorphOfIsOrthogonal_observer`: the observer's worldline in the frame.
 * `tanh_sub_eq_of_shock_frame`: **II.cor:leadtime, II.eq:shocklead in a general frame**.
@@ -239,7 +241,7 @@ theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
   exact (isFutureCausal_of_isOrthogonal hf horth hT).2
 
 include hf in
-/-- **`SO⁺(2,1)` acts on `dS₂` by causal automorphisms**: for an orthochronous isometry `f` of
+/-- **`O⁺(2,1)` acts on `dS₂` by causal automorphisms**: for an orthochronous isometry `f` of
 `(ℝ³, η)` with restriction `φ`, `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` for the time
 orientation `ambientTime` (host `PseudoRiemannian.causalRel_iff_of_isometry`). -/
 theorem causalRel_diffeomorphOfIsOrthogonal_iff
