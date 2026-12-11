@@ -14,22 +14,29 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 # Finite ball covers of Hausdorff-null compact sets
 
 A compact set with `μH[s] Z = 0` is covered by finitely many open balls centred in `Z`, of radii
-below any `δ > 0`, with `∑ rᵢ ^ s` below any `η > 0`: a countable cover of small `s`-content
-(`hausdorffMeasure_apply`), each piece swollen to an open ball at an `ε 2⁻ⁿ` price, then a finite
-subcover. Every real `s` is allowed.
+below any `δ > 0`, with `∑ rᵢ ^ s` below any `η > 0`, for every real `s`. In a real normed space
+of dimension `k + 1`, two distinct hyperplanes meet in an `H^k`-null set, so the skeleton of a
+polyhedron is `H^k`-null; and below the dimension, Hausdorff-null sets are null for every additive
+Haar measure.
 
-Every hypothesis is forced: `Z = ℚ ∩ [0, 1]` has `μH[1/2] Z = 0`, but open balls covering it cover
-`[0, 1]` up to finitely many points, so `∑ rᵢ ≥ 1/2` and `∑ rᵢ ^ (1/2) ≥ 1/2` when `rᵢ ≤ 1`;
-a point needs a positive radius below `δ`; `Z = ∅` needs `0 < η`.
+## Main statements
 
-`MeasureTheory.Measure.hausdorffMeasure_setOf_eq_inter_eq_zero`: in a real normed space of
-dimension `k + 1`, two distinct hyperplanes meet in an `H^k`-null set (empty, or convex of
-dimension `k - 1`, `Real.Convex.dimH_eq_finrank_vectorSpan`): the skeleton of a polyhedron is
-`H^k`-null (`MeasureTheory.Measure.hausdorffMeasure_polyhedron_skeleton_eq_zero`, the points on
-two distinct nonzero hyperplanes of a description `⋃ i, ⋂ j, {ℓ i j ≤ c i j}`).
+* `IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero`: finite ball covers of
+  an `s`-null compact set.
+* `MeasureTheory.Measure.hausdorffMeasure_setOf_eq_inter_eq_zero`: two distinct hyperplanes meet
+  in an `H^k`-null set.
+* `MeasureTheory.Measure.hausdorffMeasure_polyhedron_skeleton_eq_zero`: the points on two
+  distinct nonzero hyperplanes of a description `⋃ i, ⋂ j, {ℓ i j ≤ c i j}` form an `H^k`-null set.
+* `MeasureTheory.Measure.addHaar_eq_zero_of_hausdorffMeasure_eq_zero`: below the dimension,
+  `H^d`-null sets are null for every additive Haar measure.
 
-`MeasureTheory.Measure.addHaar_eq_zero_of_hausdorffMeasure_eq_zero`: below the dimension, `H^d`-null
-sets are null for every additive Haar measure (the Stokes exceptional sets).
+## Implementation notes
+
+The cover takes a countable cover of small `s`-content
+(`MeasureTheory.Measure.hausdorffMeasure_apply`), swells each piece to an open ball at an `ε 2⁻ⁿ`
+price, and extracts a finite subcover.
+Compactness is needed: `ℚ ∩ [0, 1]` is `H^(1/2)`-null, but open balls of radii at most `1`
+covering it cover `[0, 1]` up to finitely many points, so `∑ rᵢ ^ (1/2) ≥ 1/2`.
 -/
 
 @[expose] public section
@@ -38,7 +45,7 @@ open Set Filter Metric MeasureTheory Measure
 open scoped ENNReal NNReal Topology
 open Module
 
-/-- **Finite ball covers of an `s`-null compact set**: centres in `Z`, radii in `(0, δ)`, and
+/-- Finite ball covers of an `s`-null compact set: centres in `Z`, radii in `(0, δ)`, and
 `∑ rᵢ ^ s < η`. -/
 theorem IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero {X : Type*}
     [MetricSpace X] [MeasurableSpace X] [BorelSpace X] {Z : Set X} (hZ : IsCompact Z) {s : ℝ}
@@ -114,7 +121,7 @@ theorem IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero {X 
         _ = ENNReal.ofReal η := by
             rw [← ENNReal.ofReal_add (half_pos hη).le (half_pos hη).le, add_halves]
 
-/-- **Two distinct hyperplanes meet in an `H^k`-null set**, `k + 1` the dimension: they are
+/-- Two distinct hyperplanes meet in an `H^k`-null set, `k + 1` the dimension: they are
 empty or an affine subspace of dimension `k - 1`. -/
 theorem MeasureTheory.Measure.hausdorffMeasure_setOf_eq_inter_eq_zero {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
@@ -143,7 +150,7 @@ theorem MeasureTheory.Measure.hausdorffMeasure_setOf_eq_inter_eq_zero {E : Type*
       (by omega : finrank ℝ (LinearMap.ker φ) < k)
   simpa using hausdorffMeasure_of_dimH_lt hdim
 
-/-- **The skeleton of a polyhedron description is `H^k`-null**, `k + 1` the dimension: it lies
+/-- The skeleton of a polyhedron description is `H^k`-null, `k + 1` the dimension: it lies
 in finitely many intersections of two distinct hyperplanes. -/
 theorem MeasureTheory.Measure.hausdorffMeasure_polyhedron_skeleton_eq_zero {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
@@ -164,9 +171,10 @@ theorem MeasureTheory.Measure.hausdorffMeasure_polyhedron_skeleton_eq_zero {E : 
       (Measure.hausdorffMeasure_setOf_eq_inter_eq_zero hk hc.1 hc.2.1 hc.2.2)
   · exact measure_mono_null (fun w hw ↦ (hc ⟨hw.1, hw.2.1, hw.2.2.1⟩).elim) measure_empty
 
-/-- **`H^d`-null sets are Haar-null below the dimension**: for `d < finrank ℝ E`, `μH[d] s = 0`
-forces `μH[finrank ℝ E] s = 0` (`hausdorffMeasure_zero_or_top`), and `μH[finrank ℝ E]` is an
-additive Haar measure, absolutely continuous with respect to every other. -/
+/-- `H^d`-null sets are Haar-null below the dimension: for `d < finrank ℝ E`, `μH[d] s = 0`
+forces `μH[finrank ℝ E] s = 0` (`MeasureTheory.Measure.hausdorffMeasure_zero_or_top`), and
+`μH[finrank ℝ E]` is an additive Haar measure, absolutely continuous with respect to every other.
+-/
 theorem MeasureTheory.Measure.addHaar_eq_zero_of_hausdorffMeasure_eq_zero {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure] {d : ℝ} (hd : d < finrank ℝ E)

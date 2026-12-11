@@ -10,17 +10,19 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 /-!
 # Change of variables for densities
 
-A function of frames obeying the `|det|` law is integrated over an image by pulling the frame back
-along the derivative: `MeasureTheory.setIntegral_image_density`. The `|det|` law is exactly the
-interface of `integral_image_eq_integral_abs_det_fderiv_smul`; no orientation enters.
+A function of frames obeying the `|det|` law, `ρ y (L ∘ b) = |det L| • ρ y b`, is integrated over
+an image by pulling the frame back along the derivative. The `|det|` law is exactly the interface
+of `MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`; no orientation enters.
 
-`MeasureTheory.integrableOn_and_integral_norm_le_of_ae_eq_abs_det_smul`: a function a.e. equal to
-`|det Ψ'| • G` on a measurable set where `Ψ` is injective with derivative `Ψ'`, with `G`
-measurable and bounded by `C` and `Ψ '' s` of finite measure, is integrable there with
-`∫ ‖g‖ ≤ C * μ (Ψ '' s)`: the integrability half of
-`integrableOn_image_iff_integrableOn_abs_det_fderiv_smul` applied to the constant `1`.
+## Main statements
 
-Upstream target: `Mathlib/MeasureTheory/Function/Jacobian.lean`.
+* `MeasureTheory.setIntegral_image_density`: change of variables for a function of frames obeying
+  the `|det|` law.
+* `MeasureTheory.integrableOn_and_integral_norm_le_of_ae_eq_abs_det_smul`: a function a.e. equal
+  to `|det Ψ'| • G`, with `G` measurable and bounded by `C`, on a measurable set where `Ψ` is
+  injective and `Ψ '' s` has finite measure, is integrable there with `∫ ‖g‖ ≤ C * μ (Ψ '' s)`.
+  This is the integrability half of
+  `MeasureTheory.integrableOn_image_iff_integrableOn_abs_det_fderiv_smul` applied to `1`.
 -/
 
 @[expose] public section
@@ -30,8 +32,9 @@ open MeasureTheory Set Filter
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-/-- **Change of variables for densities**: the `|det|` law is exactly the interface of Mathlib's
-`integral_image_eq_integral_abs_det_fderiv_smul`; no orientation enters. -/
+/-- Change of variables for densities: a function `ρ` of frames obeying the `|det|` law
+integrates over `f '' s` as `ρ (f x)` of the frame pulled back along `f' x`. No orientation
+enters. -/
 theorem MeasureTheory.setIntegral_image_density [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
     [μ.IsAddHaarMeasure] {s : Set E} {f : E → E} {f' : E → E →L[ℝ] E} (hs : MeasurableSet s)
     (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) (hf : InjOn f s)
@@ -41,7 +44,7 @@ theorem MeasureTheory.setIntegral_image_density [MeasurableSpace E] [BorelSpace 
   rw [integral_image_eq_integral_abs_det_fderiv_smul μ hs hf' hf]
   exact setIntegral_congr_fun hs fun x _ ↦ (hρ (f x) (f' x) b).symm
 
-/-- **Integrable against a Jacobian**: on a measurable `s` on which `Ψ` is injective with
+/-- Integrable against a Jacobian: on a measurable `s` on which `Ψ` is injective with
 derivative `Ψ'` and `Ψ '' s` has finite measure, a function a.e. equal to `|det Ψ'| • G` with `G`
 measurable and bounded by `C` is integrable, with `∫ ‖g‖ ≤ C * μ (Ψ '' s)`. -/
 theorem MeasureTheory.integrableOn_and_integral_norm_le_of_ae_eq_abs_det_smul

@@ -16,14 +16,15 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 `∫ ‖D(ψ (r⁻¹ • (x - c)))‖ ∂μ = r ^ (d - 1) ∫ ‖Dψ‖ ∂μ` on a real space of dimension `d`, for every
 map `ψ` (both sides use the same `fderiv` junk value off differentiability,
 `fderiv_comp_smul`) and every translation-invariant `μ` finite on compacts (a multiple of
-`addHaar`, `isAddLeftInvariant_eq_smul`): the scaling behind cutoffs of small `(d - 1)`-content.
+`addHaar`, `MeasureTheory.Measure.isAddLeftInvariant_eq_smul`): the scaling behind cutoffs of
+small `(d - 1)`-content.
 -/
 
 @[expose] public section
 
 open MeasureTheory Measure Module
 
-/-- **Rescaled derivatives**: `x ↦ ψ (r⁻¹ • (x - c))` has `∫ ‖D·‖` equal to `r ^ (d - 1)` times
+/-- Rescaled derivatives: `x ↦ ψ (r⁻¹ • (x - c))` has `∫ ‖D·‖` equal to `r ^ (d - 1)` times
 that of `ψ`. -/
 theorem MeasureTheory.integral_norm_fderiv_comp_inv_smul_sub {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]

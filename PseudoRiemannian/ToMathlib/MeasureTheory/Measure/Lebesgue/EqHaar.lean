@@ -14,33 +14,36 @@ public import PseudoRiemannian.ToMathlib.Topology.MetricSpace.Thickening
 # Tubes around subspaces of codimension two are thin
 
 In a real normed space, the closed `δ`-tube around a submodule `S` of codimension `≥ 2`, cut to a
-ball, has measure `O(δ²)` for every translation-invariant measure finite on compacts. Split
-`E ≃ S × T` along a complement: the tube lies in the image of a fixed compact set under the map
-that is the identity on `S` and `max 0 δ` on `T`, of determinant `(max 0 δ) ^ finrank T`.
+ball, has measure `O(δ²)` for every translation-invariant measure finite on compacts. Level sets
+of nonzero linear maps are Haar-null, and the integral of a density, a function of frames obeying
+the `|det|` law, does not depend on the basis whose Haar measure it is integrated against.
 
-Finite dimension is not assumed: the codimension hypothesis forces it. The others are forced by
-hand-checked falsifiers: codimension one fails (a slab has measure of order `δ`), `volume + dirac 0`
-is finite on compacts but not invariant (the tube carries the atom), and `∞ • volume` is invariant
-but not finite on compacts. `BorelSpace` enters through `Measure.addHaar` and
-`isAddLeftInvariant_eq_smul`; under `OpensMeasurableSpace` alone those instances fail.
+## Main statements
 
-`Module.Basis.measurePreserving_addHaar`: a continuous linear equivalence carrying one basis to
-another carries the Haar measure of the first to that of the second (from `Basis.map_addHaar`).
+* `MeasureTheory.Measure.addHaar_cthickening_inter_closedBall_le`: tubes around codimension-two
+  subspaces are thin.
+* `Module.Basis.measurePreserving_addHaar`: a continuous linear equivalence carrying one basis to
+  another carries the Haar measure of the first to that of the second.
+* `MeasureTheory.Measure.addHaar_preimage_linearMap_singleton`: every level set of a nonzero linear
+  map is Haar-null.
+* `MeasureTheory.Measure.addHaar_preimage_setOf_eq_inter_eq_zero`: a parametrized hyperplane
+  `w ↦ p + L w` meets two distinct hyperplanes in a Haar-null set of parameters.
+* `Module.Basis.setIntegral_addHaar_eq_of_abs_det`: a density integrates to the same value against
+  the Haar measure of any basis.
 
-`MeasureTheory.Measure.addHaar_preimage_linearMap_singleton`: every level set of a nonzero linear
-map is Haar-null (a translate of the kernel, `addHaar_submodule`), hyperplanes included; and
-`MeasureTheory.Measure.addHaar_preimage_setOf_eq_inter_eq_zero`: a parametrized hyperplane
-`w ↦ p + L w` meets two distinct hyperplanes in a Haar-null set of parameters.
+## Implementation notes
 
-`Module.Basis.setIntegral_addHaar_eq_of_abs_det`: a function of frames obeying the `|det|` law (a
-density at each point) integrates to the same value against the Haar measure of any basis.
+For the tube, split `E ≃ S × T` along a complement: the tube lies in the image of a fixed compact
+set under the map that is the identity on `S` and `max 0 δ` on `T`, of determinant
+`(max 0 δ) ^ finrank T`. Finite dimension is not assumed, since the codimension hypothesis forces
+it. Codimension two is needed: a slab around a hyperplane has measure of order `δ`.
 -/
 
 @[expose] public section
 
 open Set Metric Module Function MeasureTheory
 
-/-- **Tubes around codimension-two subspaces are thin**: the closed `δ`-tube around `S`, cut to a
+/-- Tubes around codimension-two subspaces are thin: the closed `δ`-tube around `S`, cut to a
 ball, has measure `O(δ ^ 2)` for every `δ`. -/
 theorem MeasureTheory.Measure.addHaar_cthickening_inter_closedBall_le {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -125,8 +128,9 @@ theorem Module.Basis.measurePreserving_addHaar {ι E F : Type*} [Fintype ι]
     rw [b.map_addHaar f]
     exact congrArg Basis.addHaar (Basis.eq_of_apply_eq fun i ↦ (b.map_apply _ i).trans (hf i))⟩
 
-/-- **Level sets of a nonzero linear map are Haar-null**: each is empty or a translate of the
-kernel, a proper subspace (`addHaar_submodule`). A hyperplane `{y | ℓ y = c}`, `ℓ ≠ 0`, is one. -/
+/-- Level sets of a nonzero linear map are Haar-null: each is empty or a translate of the
+kernel, a proper subspace (`MeasureTheory.Measure.addHaar_submodule`). A hyperplane
+`{y | ℓ y = c}`, `ℓ ≠ 0`, is one. -/
 theorem MeasureTheory.Measure.addHaar_preimage_linearMap_singleton {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
     [FiniteDimensional ℝ E] [AddCommGroup F] [Module ℝ F] (μ : Measure E) [μ.IsAddHaarMeasure]
@@ -141,7 +145,7 @@ theorem MeasureTheory.Measure.addHaar_preimage_linearMap_singleton {E F : Type*}
   rw [h, measure_preimage_add_right]
   exact addHaar_submodule μ _ (by rwa [Ne, LinearMap.ker_eq_top])
 
-/-- **A parametrized hyperplane meets two distinct hyperplanes in a null set**: the preimage of
+/-- A parametrized hyperplane meets two distinct hyperplanes in a null set: the preimage of
 their intersection under `w ↦ p + L w` is Haar-null in `E₁`. -/
 theorem MeasureTheory.Measure.addHaar_preimage_setOf_eq_inter_eq_zero {E E₁ : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup E₁]
@@ -180,11 +184,11 @@ theorem MeasureTheory.Measure.addHaar_preimage_setOf_eq_inter_eq_zero {E E₁ : 
     simp only [mem_ofPred_eq, map_add] at this
     linarith
 
-/-- **The integral of a density does not depend on the basis**: a function of frames obeying the
+/-- The integral of a density does not depend on the basis: a function of frames obeying the
 `|det|` law integrates to the same value against the Haar measure of any basis, on any set. -/
 theorem Module.Basis.setIntegral_addHaar_eq_of_abs_det {E W : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ} [Fact (finrank ℝ E = n)]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
     {ρ : E → (Fin n → E) → W} (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
     (e e' : Basis (Fin n) ℝ E) (s : Set E) :
     ∫ x in s, ρ x e' ∂e'.addHaar = ∫ x in s, ρ x e ∂e.addHaar := by

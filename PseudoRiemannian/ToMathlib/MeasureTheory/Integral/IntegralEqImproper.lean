@@ -15,23 +15,32 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Inte
 /-!
 # The fundamental theorem of calculus on a half-space
 
-`∫_{t ≤ c} ∂ₜ F = F (c, ·)` integrated against any measure finite on compacts, for a compactly
-supported `C^1` map on `ℝ × E₀`: Fubini and `integral_Iic_of_hasDerivAt_of_tendsto`.
+For a compactly supported `C¹` map `F` on `ℝ × E₀` and a measure `μ₀` on `E₀` finite on compacts,
+`∫_{t ≤ c} ∂ₜ F = ∫ F (c, ·) ∂μ₀`, by Fubini and
+`MeasureTheory.integral_Iic_of_hasDerivAt_of_tendsto`. The same holds for a map `C¹` only on the
+closed half-space `Iic c ×ˢ univ`, such as a form `C¹` up to the boundary of a polyhedron and
+arbitrary outside it, and there the tangential derivatives integrate to zero, by integration by
+parts on each slice `t < c`.
 
-No finite dimension, Haar measure, `BorelSpace` or completeness is asked (`OpensMeasurableSpace`
-suffices): a compactly supported continuous map on an infinite-dimensional space is `0`
-(`eq_zero_or_finiteDimensional`), and Bochner integrals into an incomplete space are `0`.
-Finiteness on compacts is forced: for `μ₀ = δ₁ + ∞ • δ₀` on `ℝ` and
-`F (t, z) = φ t ψ₁ z + χ t ψ₀ z` (bumps, `ψᵢ` near `i` only, `φ c = 1`, `χ c = 0`, `χ' ≠ 0`
-below `c`) the left side is the junk `0` and the right side is `1`.
+## Main statements
 
-For a map `C¹` only on the closed half-space `Iic c ×ˢ univ` (a form `C¹` up to the boundary of a
-polyhedron and arbitrary outside it), `integral_Iic_prod_fderiv_eq_of_contDiffOn` is the same
-theorem, with its integrability `integrableOn_Iic_prod_fderiv_apply`, and the tangential
-derivatives integrate to zero (`integral_Iic_prod_fderiv_inr_eq_zero`, integration by parts on
-each slice `t < c`). These ask `FiniteDimensional ℝ E₀` (the route's: Fubini needs `μ₀`
-σ-finite, which compactly supported continuity no longer supplies off a global `C¹`), and the
-tangential one an additive Haar measure (integration by parts).
+* `MeasureTheory.integral_Iic_prod_fderiv_eq`: the fundamental theorem of calculus on a
+  half-space.
+* `MeasureTheory.integral_Iic_prod_fderiv_eq_of_contDiffOn`,
+  `MeasureTheory.integrableOn_Iic_prod_fderiv_apply`: the same, with its integrability, for a map
+  `C¹` only on the closed half-space.
+* `MeasureTheory.integral_Iic_prod_fderiv_inr_eq_zero`: tangential derivatives integrate to zero.
+
+## Implementation notes
+
+`MeasureTheory.integral_Iic_prod_fderiv_eq` asks no finite dimension, Haar measure, `BorelSpace`
+or completeness: a compactly supported continuous map on an infinite-dimensional space is `0`
+(`HasCompactSupport.eq_zero_or_finiteDimensional`), and Bochner integrals into an incomplete space
+are `0`. The half-space versions ask `FiniteDimensional ℝ E₀`, so that `μ₀` is σ-finite for
+Fubini, and the tangential one an additive Haar measure, for integration by parts. Finiteness on
+compacts is needed: for `μ₀ = δ₁ + ∞ • δ₀` on `ℝ` and `F (t, z) = φ t ψ₁ z + χ t ψ₀ z` (bumps,
+`ψᵢ` near `i` only, `φ c = 1`, `χ c = 0`, `χ' ≠ 0` below `c`) the left side is the junk `0` and
+the right side is `1`.
 -/
 
 @[expose] public section
@@ -119,7 +128,7 @@ theorem MeasureTheory.integral_Iic_prod_fderiv_eq_of_contDiffOn (μ₀ : Measure
       image_eq_zero_of_notMem_tsupport fun h ↦ ht ⟨(t, z), h, rfl⟩).is_zero_at_infty.mono_left
       atBot_le_cocompact)).trans (sub_zero _)
 
-/-- **Tangential derivatives integrate to zero on a half-space**: for a map `C¹` on the closed
+/-- Tangential derivatives integrate to zero on a half-space: for a map `C¹` on the closed
 half-space with compact support, `∫_{t ≤ c} D_{(0, w)} F = 0`. -/
 theorem MeasureTheory.integral_Iic_prod_fderiv_inr_eq_zero (μ₀ : Measure E₀)
     [μ₀.IsAddHaarMeasure] {F : ℝ × E₀ → W} {c : ℝ}
