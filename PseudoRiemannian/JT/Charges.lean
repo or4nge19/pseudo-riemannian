@@ -181,9 +181,8 @@ theorem integral_pulseStress_skewField_killingGen {ρ : ℝ → ℝ} (hρ : Cont
   rw [QuadraticMap.associated_isSymm ℝ η]
 
 /-- **The moments are Killing fluxes** (II.sec:JT): the Killing fields with `K^v = 1, v, v²` are
-`K_Y` for `Y = (-1, 0, 1)`, `e₁`, `(-1, 0, -1)`, and their fluxes are `M₀`, `M₁`, `M₂`. The
-source asks `ρ` continuous; integrability on `[a, b]` suffices, and is forced: for `ρ = 1/s` on
-`[0, 1]` the charge integral is `0` (not integrable) while `M₁ = 1`. -/
+`K_Y` for `Y = (-1, 0, 1)`, `e₁`, `(-1, 0, -1)`, and their fluxes are `M₀`, `M₁`, `M₂`.
+Integrability of `ρ` on `[a, b]` suffices (the source asks continuity). -/
 theorem killing_fluxes_eq_moments {ρ : ℝ → ℝ} {a b : ℝ}
     (hρ : IntervalIntegrable ρ MeasureTheory.volume a b) :
     associated η ![-1, 0, 1] (∫ s in a..b, ρ s • nullCharge s) = ∫ s in a..b, ρ s ∧

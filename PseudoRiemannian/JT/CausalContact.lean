@@ -26,7 +26,7 @@ negatively with `n(v₊)`, the south boundary is `nullBranch v₊ v₋` (`mem_so
 replaces the paper's continuity argument.
 
 Then (ii) holds for the south boundary itself (`exists_southBoundary_causalRel_iff`); (i) holds
-for every point of the causal past of `G`, which contains the observer's worldline, because a
+for every point of the causal past of `G` (where the paper's observer worldline lies), because a
 causal chain from the south boundary to it would join the antipodal branches
 (`not_causalRel_southBoundary`); exactly, `J⁺` of the south boundary is `{u > 1/v₋}`
 (`exists_southBoundary_causalRel_iff'`), which misses the north boundary before and inside the

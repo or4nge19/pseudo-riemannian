@@ -20,7 +20,7 @@ into its own timecones: `dι(dφ(T x)) = f(e₀ + X⁰ x)` is future-directed
 relations under time-orientation-preserving isometries
 (`PseudoRiemannian.causalRel_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
 `dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`). Orthochronicity is needed: the antipodal map,
-the restriction of `-1`, reverses both relations (`tests/DeSitterCausal.lean`).
+the restriction of `-1`, does not preserve `≤` (`tests/DeSitterCausal.lean`).
 
 Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
 `(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
