@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coordinates
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Covariance
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 
@@ -33,10 +34,11 @@ the regularity the covariance theorems of `PseudoRiemannian/Covariance.lean` tak
 Myers–Steenrod type (Kobayashi–Nomizu I, Theorem IV.3.10, for the smooth Riemannian case;
 corpus-verified) and Calabi–Hartman (not corpus-verified).
 
-**Hypotheses.** Equal dimension: FORCED (the curve `t ↦ (t, t², 0)` into `ℝ ⊕ ℝ^{1,1}`, with the
-form `u₁v₁ + u₂v₃ + u₃v₂`, is isometric and has `D²F ≠ 0` with flat `g` and `h`; with a `C²`
-non-`C³` function in place of `t²` it is a `C²` isometric immersion that is not `C³`). `g`
-nondegenerate at the point: FORCED (`F(t) = t² / 2` on `ℝ` with `h = 1` pulls back to `t²`,
+**Hypotheses** (falsifiers compiled in `tests/IsometryRegularity.lean` where marked). Equal
+dimension: FORCED, compiled (the curve `t ↦ (t, t², 0)` into `ℝ ⊕ ℝ^{1,1}`, with the form
+`u₁v₁ + u₂v₃ + u₃v₂`, is isometric and has `D²F ≠ 0` with flat `g` and `h`; with a `C²` non-`C³`
+function in place of `t²` it is a `C²` isometric immersion that is not `C³`). `g` nondegenerate
+at the point: FORCED, compiled (`F(t) = t² / 2` on `ℝ` with `h = 1` pulls back to `t²`,
 degenerate at `0`, where `D²F = 1` and the right side is `0`). `h` symmetric at `F z`: FORCED by
 the computation (an antisymmetric part `ω` of a pulled-back form contributes `∂_a ω(b, c)` to the
 Koszul combination; UNPROBED). The isometry: FORCED (any `C²` map that is not `C³`, between flat
@@ -54,8 +56,8 @@ the second).
 
 * `ContinuousLinearMap.IsInvertible.surjective_of_apply_eq_apply`, `isInvertible_of_apply_eq_apply`:
   a nondegenerate pullback `A = D^* B` of equal dimension makes `D` onto and `B` nondegenerate.
-* `PseudoRiemannian.contDiffAt_christoffel`: the Christoffel symbols of a `C^(n + 1)` form are
-  `C^n` at a nondegenerate point.
+* `ContDiffAt.christoffel`: the Christoffel symbols of a `C^(n + 1)` form are `C^n` at a
+  nondegenerate point.
 * `PseudoRiemannian.fderiv_fderiv_apply_eq_christoffel`: **the transformation law of the
   Christoffel symbols** for a twice differentiable map pulling `h` back to `g`.
 * `PseudoRiemannian.contDiffAt_succ_of_eventually_apply_eq`: **the bootstrap**, a `C²` map pulling
@@ -126,25 +128,13 @@ variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensi
   {g : V → V →L[ℝ] V →L[ℝ] ℝ} {h : W → W →L[ℝ] W →L[ℝ] ℝ} {F : V → W} {z : V}
 
 /-- **Regularity of the Christoffel symbols at a point**: where `g` is `C^(n + 1)` and
-nondegenerate, `Γ` is `C^n`. -/
-theorem contDiffAt_christoffel {n : ℕ∞ω} (hg : ContDiffAt ℝ (n + 1) g z)
-    (hz : (g z).IsInvertible) : ContDiffAt ℝ n (christoffel g) z := by
-  have hD := hg.fderiv_right (m := n) le_rfl
-  have hI : ContDiffAt ℝ n (fun y ↦ (g y).inverse) z :=
-    hz.contDiffAt_map_inverse.comp z (hg.of_le le_self_add)
-  have hD2 (a b : V) : ContDiffAt ℝ n (fun y ↦ fderiv ℝ g y a b) z :=
-    (hD.clm_apply contDiffAt_const).clm_apply contDiffAt_const
-  have hD3 (a b : V) : ContDiffAt ℝ n (fun y ↦ ((fderiv ℝ g y).flip a).flip b) z := by
-    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-    intro w
-    simpa only [flip_apply, contDiffWithinAt_univ] using
-      ((hD.clm_apply contDiffAt_const).clm_apply contDiffAt_const).clm_apply contDiffAt_const
-  rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-  intro u
-  rw [contDiffWithinAt_clm_apply]
-  intro v
-  simp_rw [christoffel_apply]
-  exact (hI.clm_apply ((((hD2 u v).add (hD2 v u)).sub (hD3 u v)).const_smul _)).contDiffWithinAt
+nondegenerate, `Γ` is `C^n`; the constant family of `contDiffAt_christoffel_family` (the case
+`n = 1` is `PseudoRiemannian.contDiffAt_christoffel`). -/
+theorem _root_.ContDiffAt.christoffel {n : ℕ∞ω} (hg : ContDiffAt ℝ (n + 1) g z)
+    (hz : (g z).IsInvertible) : ContDiffAt ℝ n (christoffel g) z :=
+  (contDiffAt_christoffel_family (P := ℝ) (G := fun p : ℝ × V ↦ g p.2) (p₀ := (0, z))
+    (hg.comp ((0 : ℝ), z) contDiffAt_snd) hz).comp z
+    ((contDiffAt_const (c := (0 : ℝ))).prodMk contDiffAt_id)
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
 /-- The derivative of a pulled-back form: `∂_c (F^* h)(a, b) = (∂_{DF c} h)(DF a, DF b) +
@@ -221,9 +211,8 @@ theorem contDiffAt_succ_of_eventually_apply_eq {n : ℕ} (hg : ContDiffAt ℝ n 
   · exact hF.of_le (by norm_num)
   have hg' : ContDiffAt ℝ (m + 1 + 1) g z := by exact_mod_cast hg
   have hh' : ContDiffAt ℝ (m + 1 + 1) h (F z) := by exact_mod_cast hh
-  have hΓg := contDiffAt_christoffel hg' hgz
-  have hΓh := contDiffAt_christoffel hh'
-    (hgz.isInvertible_of_apply_eq_apply hpull.self_of_nhds hdim)
+  have hΓg := hg'.christoffel hgz
+  have hΓh := hh'.christoffel (hgz.isInvertible_of_apply_eq_apply hpull.self_of_nhds hdim)
   have hF2 : ∀ᶠ y in 𝓝 z, ContDiffAt ℝ 2 F y := hF.eventually (by simp)
   have hgi : ∀ᶠ y in 𝓝 z, (g y).IsInvertible :=
     hg.continuousAt.eventually (ContinuousLinearEquiv.isOpen.mem_nhds hgz)
