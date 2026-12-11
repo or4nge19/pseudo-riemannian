@@ -15,12 +15,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 
 Let `∇` be a connection on a vector bundle `V → M`. In the chart `φ = extChartAt I x₀` of `M` and
 the frame `e = trivializationAt F V x₀` of `V`, both centred at `x₀`, the local connection form
-`Γ_e` of `∇` (`CovariantDerivative.localConnectionForm`) is read as a function of the chart
+$\Gamma_e$ of `∇` (`CovariantDerivative.localConnectionForm`) is read as a function of the chart
 coordinate `z = φ x`: its *connection coefficients* `Γ(z)(u, w) ∈ F` are the frame readout of
-`∇_{∂_u} σ_w` at `φ⁻¹ z`, for the coordinate field `∂_u` and the frame section `σ_w`. On the
-tangent bundle these are the Christoffel symbols of `∇` in the chart (O'Neill, Definition 3.12,
-here for any connection); for a Levi-Civita connection they are given by the Koszul formula
-(`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
+$\nabla_{\partial_u} \sigma_w$ at `φ⁻¹ z`, for the coordinate field $\partial_u$ and the frame
+section $\sigma_w$. On the tangent bundle these are the Christoffel symbols of `∇` in the chart
+(O'Neill, Definition 3.12, here for any connection); for a Levi-Civita connection they are given by
+the Koszul formula (`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
 
 The covariant derivative is the coordinate derivative plus the coefficients (O'Neill,
 Proposition 3.13(1)), and the curvature tensor is
@@ -166,7 +166,7 @@ theorem connectionCoeff_apply_eq_cov (hx : x ∈ (chartAt H x₀).source)
           ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x u)) := by
   rw [connectionCoeff_apply cov hx hxV, localConnectionForm_symmL I _ _ hxV]
 
-/-- The covariant derivative of the frame section `σ_w` along any `u` reads `Γ(u, w)`. -/
+/-- The covariant derivative of the frame section $\sigma_w$ along any `u` reads `Γ(u, w)`. -/
 theorem continuousLinearMapAt_apply_symmL (hx : x ∈ (chartAt H x₀).source)
     (hxV : x ∈ (trivializationAt F V x₀).baseSet) (w : F) (u : TangentSpace I x) :
     (trivializationAt F V x₀).continuousLinearMapAt ℝ x

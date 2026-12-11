@@ -14,8 +14,8 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 # The exponential map of a connection
 
 The exponential map of a connection `∇` on the tangent bundle sends a tangent vector `v` to
-`γ_v(1)`, where `γ_v` is a geodesic with initial velocity `v` (O'Neill, Definition 3.29). On
-`CovariantDerivative.expDomain`, the vectors `v` with such a geodesic on an open interval
+$\gamma_v(1)$, where $\gamma_v$ is a geodesic with initial velocity `v` (O'Neill, Definition 3.29).
+On `CovariantDerivative.expDomain`, the vectors `v` with such a geodesic on an open interval
 containing `[0, 1]`, `CovariantDerivative.exp v` evaluates at `1` a geodesic chosen with
 `Classical.choose`; elsewhere it is the foot point of `v`. No metric enters.
 
@@ -96,9 +96,9 @@ def geodesicDomain (v : TangentBundle I M) : Set ℝ :=
 
 open Classical in
 /-- The *exponential map* of a connection on the tangent bundle (O'Neill, Definition 3.29): on
-`expDomain`, `exp v = γ_v(1)` for a chosen geodesic `γ_v` with initial velocity `v` defined on an
-open interval containing `[0, 1]`; off `expDomain`, the foot point of `v`. For a `C¹` connection
-on a `C³` boundaryless Hausdorff manifold the choice does not matter (`exp_eq`). -/
+`expDomain`, $\exp v = \gamma_v(1)$ for a chosen geodesic $\gamma_v$ with initial velocity `v`
+defined on an open interval containing `[0, 1]`; off `expDomain`, the foot point of `v`. For a
+`C¹` connection on a `C³` boundaryless Hausdorff manifold the choice does not matter (`exp_eq`). -/
 noncomputable def exp (v : TangentBundle I M) : M :=
   if h : v ∈ cov.expDomain then (Classical.choose h) 1 else v.proj
 

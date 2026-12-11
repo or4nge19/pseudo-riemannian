@@ -26,7 +26,7 @@ Positivity is used nowhere. The two places one might expect it are
 * the duality step in the construction, which uses the musical isomorphism
   `PseudoInnerProductSpace.sharpL` rather than the Riesz representation.
 
-Riemannian geometry is therefore the special case: `RiemannianBundle` supplies
+Riemannian geometry is therefore the special case: `Bundle.RiemannianBundle` supplies
 `PseudoInnerProductSpace` through `InnerProductSpace.toPseudoInnerProductSpace`, so every statement
 below applies to a Riemannian manifold with no adapter, and Lorentzian and general
 pseudo-Riemannian signatures are covered at the same time.
@@ -49,9 +49,11 @@ on a `C^{n+2}` manifold gives a `C^n` connection) is
 
 * `CovariantDerivative.leviCivitaConnection`: a choice of Levi-Civita connection on the tangent
   bundle `TM` of a pseudo-Riemannian manifold `(M, g)`: this is unique up to the value on
-  non-differentiable vector fields. Together with `IsLeviCivitaConnection.uniqueness` this is the
+  non-differentiable vector fields. Together with
+  `CovariantDerivative.IsLeviCivitaConnection.uniqueness` this is the
   **fundamental theorem of pseudo-Riemannian geometry**.
-  If you know the Levi-Civita connection already, you can use `IsLeviCivitaConnection` instead.
+  If you know the Levi-Civita connection already, you can use
+  `CovariantDerivative.IsLeviCivitaConnection` instead.
 
 * `CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`:
   `leviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free)
