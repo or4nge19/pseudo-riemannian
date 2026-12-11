@@ -73,10 +73,8 @@ peels off one harmonic component at a time.
 
 ## References
 
-* S. Axler, P. Bourdon, W. Ramey, *Harmonic Function Theory*, 2nd ed., ch. 5 (not
-  corpus-verified).
-* E. M. Stein, G. Weiss, *Introduction to Fourier Analysis on Euclidean Spaces*, ch. IV §2 (not
-  corpus-verified).
+* S. Axler, P. Bourdon, W. Ramey, *Harmonic Function Theory*, 2nd ed., ch. 5.
+* E. M. Stein, G. Weiss, *Introduction to Fourier Analysis on Euclidean Spaces*, ch. IV §2.
 -/
 
 @[expose] public section

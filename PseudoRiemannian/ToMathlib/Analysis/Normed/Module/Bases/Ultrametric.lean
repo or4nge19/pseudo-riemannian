@@ -51,8 +51,7 @@ nor finite-dimensional, and the field is not assumed ultrametric (it is, as soon
 
 ## References
 
-* A. C. M. van Rooij, *Non-Archimedean Functional Analysis*, Dekker 1978, 3.16 and 5.5 (not
-  corpus-verified).
+* A. C. M. van Rooij, *Non-Archimedean Functional Analysis*, Dekker 1978.
 -/
 
 @[expose] public section

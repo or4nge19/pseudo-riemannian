@@ -59,9 +59,8 @@ type over `ℝ` carries a trivial conjugation.
 
 ## References
 
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003),
-  §8.1.2 and §8.4 (not corpus-verified).
-* Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174(e) (not corpus-verified).
+* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003).
+* Arthur L. Besse, *Einstein Manifolds*, Springer (1987).
 -/
 
 public section

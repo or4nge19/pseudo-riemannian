@@ -42,7 +42,7 @@ ultrametric field the completion of `𝕜` has no Schauder basis
 ## References
 
 * J.-P. Serre, *Endomorphismes complètement continus des espaces de Banach p-adiques*, Publ. Math.
-  IHÉS 12 (1962), 69–85, Proposition 1 and its Corollaire (not corpus-verified).
+  IHÉS 12 (1962), 69–85.
 -/
 
 @[expose] public section
