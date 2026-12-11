@@ -60,7 +60,9 @@ is complete. The Einstein tensor and the equation *G + Λg = κT* are defined on
 connection, `PseudoRiemannian.SatisfiesEinstein`, and every metric-compatible torsion-free
 connection gives the same equation (`IsLeviCivitaConnection.satisfiesEinstein_iff`). For other
 connections it is not Einstein's equation of the metric: a flat connection satisfies the vacuum
-equation whatever the metric.
+equation whatever the metric. Neither half of the Levi-Civita condition can be dropped:
+`tests/EinsteinCountermodels.lean` gives a flat torsion-free connection and a flat metric
+connection with torsion, both vacuum, for a conformally flat metric that is not.
 
 ## Acknowledgments
 

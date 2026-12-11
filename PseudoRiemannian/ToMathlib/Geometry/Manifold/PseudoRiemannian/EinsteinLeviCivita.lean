@@ -55,11 +55,22 @@ the vacuum equation: Minkowski spacetime in every dimension, in both signature c
 ## Hypotheses
 
 `IsLeviCivitaConnection.satisfiesEinstein_iff` needs both halves of `IsLeviCivitaConnection`:
-FORCED (countermodel (a)/(b), DESIGN §3; compiled in B2). For a curved conformally flat metric
-`e^{2a} η`, the flat coordinate connection is torsion-free but not metric and solves the vacuum
-equation with `Λ = 0`, and the flat Weitzenböck connection is metric with torsion; the metric does
-not solve it. `[ContMDiffCovariantDerivative cov 1]` and the `C¹` regularity of
-`leviCivitaConnection` name the two sides. Given `hcov`, each follows from the other
+FORCED by two countermodels in `tests/EinsteinCountermodels.lean`. Both live on the conformally
+flat metric `e^{2a(x)} η` on a vector space of dimension `n ≥ 3`, for any signature and any
+nonzero covector `a`. Its Ricci form is `(n - 2) (a ⊗ a - |a|² η)`, so it solves the vacuum
+equation for no `Λ`.
+* Metric compatibility: the flat coordinate connection is torsion-free and not metric, and solves
+  the vacuum equation of a connection with `Λ = 0`
+  (`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`).
+* Torsion-freeness: the flat Weitzenböck connection `d + a ⊗ id` is metric, with torsion
+  `a(u) v - a(v) u`, and solves the same equation
+  (`EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`).
+
+For `η` Minkowski and `a = dt` the metric is the flat-slicing FLRW metric `e^{2t} (|dx|² - dt²)`
+(`EinsteinCountermodelsTest.countermodels_minkowski`).
+
+`[ContMDiffCovariantDerivative cov 1]` and the `C¹` regularity of `leviCivitaConnection` name the
+two sides. Given `hcov`, each follows from the other
 (`IsLeviCivitaConnection.contMDiffCovariantDerivative_of`), but a statement needs both instances
 to elaborate. Without the second binder the right side is not named; instances supply it for a
 `C²` metric on a `C³` manifold and for smooth data. `T2Space`, `IsManifold I 2` and
@@ -216,7 +227,8 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- **Every Levi-Civita connection gives Einstein's equation of the metric**: for a
 metric-compatible torsion-free connection, `G^∇ + Λ g = κ T` is
-`PseudoRiemannian.SatisfiesEinstein`. Both halves of `hcov` are needed (module docstring). -/
+`PseudoRiemannian.SatisfiesEinstein`. Both halves of `hcov` are needed: neither metric
+compatibility nor torsion-freeness alone gives it (`tests/EinsteinCountermodels.lean`). -/
 theorem _root_.CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff
     (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
