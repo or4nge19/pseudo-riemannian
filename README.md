@@ -21,6 +21,11 @@ Let a matter action *S*<sub>m</sub> have first variation ½ ∫<sub>*M*</sub> �
 dμ<sub>*g*</sub> along *gₛ*, for a continuous symmetric *T*. Then *S* + 2κ*S*<sub>m</sub> is
 stationary under every such variation if and only if *g* solves Einstein's equation
 Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ.
+A C¹ scalar field φ with potential *V*, *V*(φ) continuous, is such a matter model: its relative action
+−∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
+dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
+adds the Klein–Gordon equation □φ = *V*′(φ), which Einstein's equation implies only where
+dφ ≠ 0.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
 Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
 with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the

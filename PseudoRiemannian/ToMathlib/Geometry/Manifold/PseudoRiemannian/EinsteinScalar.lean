@@ -37,7 +37,7 @@ de Sitter space this gives solutions with `Λ + κ V(c) = 3 / ℓ²`
 ## Main statements
 
 * `PseudoRiemannian.hasDerivAt_scalarFieldAction`: **the first variation of the scalar-field
-  action** is `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field, a continuous potential and a continuous
+  action** is `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field with `V(φ)` continuous and a continuous
   metric, on manifolds with corners.
 * `PseudoRiemannian.contMDiff_scalarFieldStress`: the stress tensor of a `C¹` field is continuous.
 * `CovariantDerivative.IsLeviCivitaConnection.action_stationary_scalarField_iff`: **the action
@@ -69,7 +69,7 @@ Of `hasDerivAt_scalarFieldAction` (every deletion fails to compile).
   kinetic part is `O(s)`; so the action is not differentiable at `0`, while
   `⟨h, T⟩ = x² (½ φ'² - V(φ)) ~ -|x|⁻¹` is not integrable and the formula reads the junk `0`.
   Argued, not compiled.
-* `φ` of class `C¹`, `V`, `h` and the metric continuous: ROUTE (the chart readouts of the
+* `φ` of class `C¹`, `V(φ)`, `h` and the metric continuous: ROUTE (the chart readouts of the
   integrand are continuous in the coordinate and `C¹` in `s`, which gives the domination; a
   measurable version would need a measurable readout of `(G + s h_c)⁻¹`).
 * `T2Space M`, `IsManifold I 1 M`: ROUTE (signatures of the density integral and of
@@ -77,7 +77,8 @@ Of `hasDerivAt_scalarFieldAction` (every deletion fails to compile).
   derivative of `h`, so no boundary term appears.
 
 Of `action_stationary_scalarField_iff`: `hcov` FORCED, the families and the class binders as in
-`IsLeviCivitaConnection.action_stationary_iff`; `φ` of class `C¹` and `V` continuous: the inputs of
+`IsLeviCivitaConnection.action_stationary_iff`; `φ` of class `C¹` and `V(φ)` continuous: the
+inputs of
 `hasDerivAt_scalarFieldAction` and of the continuity of `T_φ` (whose continuity is FORCED there:
 `φ = |x|` on flat `ℝ` gives `T = (½ - V(|x|)) dx²` off `0` and `-V(0) dx²` at `0`). No `κ ≠ 0`.
 
@@ -446,17 +447,18 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "TC% " α => fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)
 
-/-- **The stress tensor of a `C¹` scalar field is continuous**, for a continuous potential and a
-continuous metric of any signature: `dφ ⊗ dφ` and `⟪∇φ, ∇φ⟫` are continuous. -/
+/-- **The stress tensor of a `C¹` scalar field is continuous**, when `V(φ)` is continuous (for
+instance for a continuous potential), for a continuous metric of any signature: `dφ ⊗ dφ` and
+`⟪∇φ, ∇φ⟫` are continuous. -/
 theorem contMDiff_scalarFieldStress {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ}
-    (hV : Continuous V) :
+    (hV : Continuous fun x ↦ V (φ x)) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% scalarFieldStress I φ V) := by
   have hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% mvfderiv I φ) :=
     fun x ↦ contMDiffAt_trivial (n := 0) (hφ x)
   have hf : ContMDiff I 𝓘(ℝ) 0
       (fun y ↦ inner ℝ (gradient I φ y) (gradient I φ y) / 2 + V (φ y)) :=
     contMDiff_zero_iff.2 ((((hφ.gradient (n := 0)).inner_bundle
-      (hφ.gradient (n := 0))).continuous.div_const 2).add (hV.comp hφ.continuous))
+      (hφ.gradient (n := 0))).continuous.div_const 2).add hV)
   exact ContMDiff.sub_section (fun x ↦ (hα x).smulRight_bundle (hα x))
     (hf.smul_section (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)))
 
@@ -659,9 +661,9 @@ theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity_scalarFieldStres
 variable [T2Space M] [MeasurableSpace E] [BorelSpace E]
 
 /-- **The first variation of the scalar-field action**, in every dimension and signature, on
-manifolds with corners, with no integrability at infinity: for a `C¹` field `φ`, a continuous
-potential `V`, a continuous metric `g` and a continuous field of forms `h` vanishing off a compact
-set, the relative action
+manifolds with corners, with no integrability at infinity: for a `C¹` field `φ`, a potential `V`
+with `V(φ)` continuous (for instance a continuous potential), a continuous metric `g` and a
+continuous field of forms `h` vanishing off a compact set, the relative action
 `S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`
 has `d/ds S_φ(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g` at `s = 0`, with `T = scalarFieldStress I φ V`, the
 stress tensor `dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` (Hilbert's `T^{ab} = (2/√|g|) δS/δg_{ab}`). The
@@ -670,7 +672,7 @@ integrand moves only on the compact set, by `O(|s|) dvol_g`
 the integral (`densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le`) reduces
 it to the pointwise variation (`hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity`). -/
 theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ}
-    (hV : Continuous V) {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hV : Continuous fun x ↦ V (φ x)) {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
@@ -683,10 +685,9 @@ theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(�
         metricInner (h x) (scalarFieldStress I φ V x) * dvol x b)) 0 := by
   have hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% mvfderiv I φ) :=
     fun x ↦ contMDiffAt_trivial (n := 0) (hφ x)
-  have hVφ : Continuous fun x ↦ V (φ x) := hV.comp hφ.continuous
   have hbg : Continuous fun x ↦ 2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x) :=
     (continuous_const.mul ((hφ.gradient (n := 0)).inner_bundle
-      (hφ.gradient (n := 0))).continuous).add hVφ
+      (hφ.gradient (n := 0))).continuous).add hV
   have hsec (s : ℝ) : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% fun y ↦ (flatEquiv (TangentSpace I y) :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) :=
@@ -729,13 +730,13 @@ theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(�
       ContinuousWithinAt (Manifold.chartDensity I (ρ s) x) (range I) (extChartAt I x x) :=
     hq.mono fun s hs x hx ↦
       (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I
-        ((continuousAt_const.mul (hs x hx)).add hVφ.continuousAt) (hsec s x)).sub
+        ((continuousAt_const.mul (hs x hx)).add hV.continuousAt) (hsec s x)).sub
         (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I hbg.continuousAt
           (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
   have hC : ∀ x₀ ∈ K, ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 0 ×ˢ 𝓝[range I] (extChartAt I x₀ x₀),
       ‖Manifold.chartDensity I (ρ p.1) x₀ p.2 - Manifold.chartDensity I (ρ 0) x₀ p.2‖ ≤
         C * |p.1| := fun x₀ _ ↦
-    (exists_eventually_norm_chartDensity_inverse_flatEquiv_add_smul_sub_le hh hα hVφ x₀).imp
+    (exists_eventually_norm_chartDensity_inverse_flatEquiv_add_smul_sub_le hh hα hV x₀).imp
       fun C hC ↦ hC.mono fun p hp ↦
         (le_of_eq (congrArg norm (sub_sub_sub_cancel_right _ _ _))).trans hp
   have hρ'law : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b := fun x L b ↦ by
@@ -783,8 +784,8 @@ local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
 
 /-- **The action principle of the Einstein–scalar system in the metric**, in every dimension and
 signature, at every coupling, with no integrability at infinity: for a `C²` metric `g` with
-Levi-Civita connection `∇` on a smooth boundaryless manifold, a `C¹` field `φ` and a continuous
-potential `V`, the total action
+Levi-Civita connection `∇` on a smooth boundaryless manifold, a `C¹` field `φ` and a potential `V`
+with `V(φ)` continuous, the total action
 `∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_φ(gₛ)`, with the relative scalar
 action `S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`, is stationary
 at `s = 0` along every family of `C²` metrics `gₛ = g + s h` with Levi-Civita connections, for
@@ -793,7 +794,7 @@ equation `G + Λ g = κ T` with the scalar stress tensor `T = dφ ⊗ dφ - (½ 
 The matter variation is `hasDerivAt_scalarFieldAction`, `T` is continuous
 (`contMDiff_scalarFieldStress`) and symmetric, and `action_stationary_iff` applies. -/
 theorem action_stationary_scalarField_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
-    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ} (hV : Continuous V) :
+    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ} (hV : Continuous fun x ↦ V (φ x)) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       IsCompact K → (∀ x ∉ K, h x = 0) →

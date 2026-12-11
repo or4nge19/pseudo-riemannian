@@ -42,7 +42,8 @@ action, which asks it to be integrable, does not apply; the relative one asks no
 * `PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`,
   `action_stationary_scalarField_const_deSitter_four`: **de Sitter space with a constant scalar
   field at a critical point `c` of its potential solves the Einstein–scalar system**, and is a
-  critical point of the action with the scalar field, whenever `Λ + κ V(c) = 3 / ℓ²`
+  critical point of the action with the scalar field (for every potential), whenever
+  `Λ + κ V(c) = 3 / ℓ²`
   (`isEinsteinScalarSolution_const`, `IsLeviCivitaConnection.action_stationary_scalarField_iff`).
 
 ## Main statements
@@ -281,7 +282,7 @@ theorem isEinsteinScalarSolution_const_deSitter_four [Fact (finrank ℝ (F × �
   isEinsteinScalarSolution_const (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) hc
 
 /-- **De Sitter space with a constant scalar field is a critical point of the Einstein–scalar
-action**: for `φ ≡ c`, any continuous potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
+action**: for `φ ≡ c` and any potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
 `S_rel + 2κ S_φ` is stationary along every compactly supported variation of the metric
 (`IsLeviCivitaConnection.action_stationary_scalarField_iff` with
 `isEinsteinScalarSolution_const_deSitter_four`; criticality of `c` is not needed for the metric
@@ -291,7 +292,7 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {Λ κ c : ℝ}
-    {V : ℝ → ℝ} (hV : Continuous V) (hΛ : Λ + κ * V c = 3 / ℓ ^ 2)
+    {V : ℝ → ℝ} (hΛ : Λ + κ * V c = 3 / ℓ ^ 2)
     {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
       TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
     (hh : ContMDiff (𝓡 4) ((𝓡 4).prod
@@ -324,7 +325,7 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
                 (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y))
                   x b))
       0 0 :=
-  (hcov.action_stationary_scalarField_iff Λ κ contMDiff_const hV).2
+  (hcov.action_stationary_scalarField_iff Λ κ contMDiff_const continuous_const).2
     ((satisfiesEinstein_scalarFieldStress_const_iff c V).2
       (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F)) h K hh hsymm hK hhK gs covs hgs hcovs
 
