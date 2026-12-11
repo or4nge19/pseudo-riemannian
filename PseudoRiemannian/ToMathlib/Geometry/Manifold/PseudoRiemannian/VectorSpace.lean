@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Scalar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.TrivialTangent
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Difference
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian.Function
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
@@ -53,7 +54,11 @@ the statements do not rely on the definitional identification `TangentSpace 𝓘
   `TangentBundle.mdifferentiableAt_section_model_space_iff`, `TangentBundle.extend_model_space`:
   the tangent bundle of `V` is read through the identity chart.
 * `PseudoRiemannian.contMDiffAt_bilinearForm_iff_contDiffAt`: a field of bilinear forms on the
-  tangent bundle is `C^n` at a point exactly when its coordinate map is.
+  tangent bundle is `C^n` at a point exactly when its coordinate map is;
+  `contMDiffAt_tensor_iff_contDiffAt`, `contMDiff_tensor_iff_contDiff`: the same for
+  `(1, 2)`-tensors, over any nontrivially normed field.
+* `CovariantDerivative.curvatureTensor_trivialTangent_addOneForm_const`: **the flat connection
+  plus a constant tensor `A` has curvature `A ∧ A`**; its torsion is `torsion_addOneForm`.
 * `PseudoRiemannian.metricInChart_model_space`, `metricInChart_eq_of_inner_eq`,
   `inner_ofContDiff`: the metric of `V` in its charts.
 * `PseudoRiemannian.isContMDiffPseudoRiemannianBundle_iff_contDiff`, `symm_of_inner_eq`,
@@ -153,6 +158,47 @@ theorem contMDiffAt_bilinearForm_iff_contDiffAt {n : ℕ∞ω} {g : V → V →L
   exact Iff.of_eq (congrArg (ContDiffAt ℝ n · x₀) (funext fun x ↦ hread x (g x)))
 
 end
+
+section Tensor
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E]
+
+public section
+
+/-- **`(1, 2)`-tensors on the tangent bundle of `E` are read through the identity chart**: a
+field of them is `C^n` at a point exactly when its coordinate map is, over any field. -/
+theorem contMDiffAt_tensor_iff_contDiffAt {n : ℕ∞ω} {f : E → E →L[𝕜] E →L[𝕜] E} {x : E} :
+    ContMDiffAt 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[𝕜] E →L[𝕜] E)
+        (E := fun y : E ↦ TangentSpace 𝓘(𝕜, E) y →L[𝕜] TangentSpace 𝓘(𝕜, E) y →L[𝕜]
+          TangentSpace 𝓘(𝕜, E) y) y (f y)) x ↔ ContDiffAt 𝕜 n f x := by
+  have hread (y : E) (A : TangentSpace 𝓘(𝕜, E) y →L[𝕜] TangentSpace 𝓘(𝕜, E) y →L[𝕜]
+      TangentSpace 𝓘(𝕜, E) y) :
+      ContinuousLinearMap.inCoordinates E (TangentSpace 𝓘(𝕜, E)) (E →L[𝕜] E)
+        (fun b ↦ TangentSpace 𝓘(𝕜, E) b →L[𝕜] TangentSpace 𝓘(𝕜, E) b) x y x y A = A := by
+    ext v w
+    rw [inCoordinates_apply_eq₂ (by trivial) (by trivial) (by trivial),
+      ← Trivialization.symmL_apply (R := 𝕜) _ (by trivial),
+      ← Trivialization.symmL_apply (R := 𝕜) _ (by trivial), TangentBundle.symmL_model_space,
+      ← Trivialization.continuousLinearMapAt_apply, TangentBundle.continuousLinearMapAt_model_space]
+    rfl
+  refine (contMDiffAt_hom_bundle _).trans ((and_iff_right contMDiffAt_id).trans ?_)
+  refine contMDiffAt_iff_contDiffAt.trans ?_
+  exact Iff.of_eq (congrArg (ContDiffAt 𝕜 n · x) (funext fun y ↦ hread y (f y)))
+
+/-- **`(1, 2)`-tensors on the tangent bundle of `E`**: a field of them is `C^n` exactly when its
+coordinate map is. -/
+theorem contMDiff_tensor_iff_contDiff {n : ℕ∞ω} {f : E → E →L[𝕜] E →L[𝕜] E} :
+    ContMDiff 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] E)) n
+      (fun y ↦ TotalSpace.mk' (E →L[𝕜] E →L[𝕜] E)
+        (E := fun y : E ↦ TangentSpace 𝓘(𝕜, E) y →L[𝕜] TangentSpace 𝓘(𝕜, E) y →L[𝕜]
+          TangentSpace 𝓘(𝕜, E) y) y (f y)) ↔ ContDiff 𝕜 n f :=
+  (forall_congr' fun _ ↦ contMDiffAt_tensor_iff_contDiffAt).trans contDiff_iff_contDiffAt.symm
+
+end
+
+end Tensor
 
 end PseudoRiemannian
 
@@ -626,3 +672,103 @@ theorem contDiff_christoffel_metricInCoordinates {n : ℕ∞ω}
 end
 
 end PseudoRiemannian
+
+/-! ### The flat connection plus a constant tensor -/
+
+namespace CovariantDerivative
+
+section ConstantTensor
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E]
+
+public section
+
+/-- **`d + A` is a `C^n` connection** for a constant `(1, 2)`-tensor `A`, for every `n`, analytic
+included. -/
+instance contMDiffCovariantDerivative_trivialTangent_addOneForm_const (A : E →L[𝕜] E →L[𝕜] E)
+    {n : ℕ∞ω} : ContMDiffCovariantDerivative ((trivialTangent 𝕜 E).addOneForm fun _ ↦ A) n :=
+  _root_.ContMDiffCovariantDerivative.addOneForm (trivialTangent 𝕜 E)
+    (PseudoRiemannian.contMDiff_tensor_iff_contDiff.2 contDiff_const)
+
+end
+
+end ConstantTensor
+
+section ConstantField
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+public section
+
+/-- **The constant vector field** of `V` with coordinates `z`. -/
+@[expose] noncomputable def constField (z : V) : Π y : V, TangentSpace 𝓘(ℝ, V) y :=
+  fun y ↦ (fromTangentSpace (𝕜 := ℝ) y).symm z
+
+/-- The preferred extension of a tangent vector of `V` is the constant field. -/
+theorem extend_constField (x z : V) :
+    FiberBundle.extend V ((fromTangentSpace (𝕜 := ℝ) x).symm z) = constField z :=
+  TangentBundle.extend_model_space x z
+
+/-- The flat connection kills constant fields. -/
+theorem trivialTangent_constField (z y : V) : trivialTangent ℝ V (constField z) y = 0 := by
+  ext u
+  rw [trivialTangent_apply]
+  simp [constField]
+
+/-- `d + A` for a constant tensor `A`: `(d + A)_u σ = dσ(u) + A(σ, u)`. -/
+theorem trivialTangent_addOneForm_const_apply (A : V →L[ℝ] V →L[ℝ] V)
+    (σ : Π y : V, TangentSpace 𝓘(ℝ, V) y) (y : V) (u : TangentSpace 𝓘(ℝ, V) y) :
+    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) σ y u =
+      trivialTangent ℝ V σ y u + @id (TangentSpace 𝓘(ℝ, V) y) (A (σ y) u) :=
+  rfl
+
+/-- `d + A` sends a constant field to the field `A(z, ·)`. -/
+theorem trivialTangent_addOneForm_const_constField (A : V →L[ℝ] V →L[ℝ] V) (z y : V)
+    (u : TangentSpace 𝓘(ℝ, V) y) :
+    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y u = constField (A z u) y := by
+  rw [trivialTangent_addOneForm_const_apply, trivialTangent_constField, zero_apply, zero_add]
+  rfl
+
+/-- `d + A` sends two constant fields to the constant field `A(z, z')`. -/
+theorem trivialTangent_addOneForm_const_constField_comp (A : V →L[ℝ] V →L[ℝ] V) (z z' : V) :
+    (fun y ↦ (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y (constField z' y)) =
+      constField (A z z') :=
+  funext fun y ↦ trivialTangent_addOneForm_const_constField A z y _
+
+variable [FiniteDimensional ℝ V]
+
+/-- **Constant fields commute**: the flat connection is torsion-free and kills them. -/
+theorem mlieBracket_constField (z z' x : V) :
+    VectorField.mlieBracket 𝓘(ℝ, V) (constField z) (constField z') x = 0 := by
+  have h := (trivialTangent ℝ V).torsion_apply_eq_extend (x := x)
+    ((fromTangentSpace (𝕜 := ℝ) x).symm z) ((fromTangentSpace (𝕜 := ℝ) x).symm z')
+  rw [torsion_trivialTangent_eq_zero, extend_constField, extend_constField,
+    trivialTangent_constField, trivialTangent_constField, Pi.zero_apply, zero_apply, zero_apply,
+    zero_apply, zero_apply, sub_self, zero_sub] at h
+  exact neg_eq_zero.1 h.symm
+
+/-- **The curvature of `d + A`** for a constant tensor `A` is `A ∧ A`:
+`R(u, v) w = A(A(w, v), u) - A(A(w, u), v)`, proved on constant fields. On a manifold,
+`curvatureTensor_addOneForm` gives the curvature of `∇ + A` for every tensor field `A`; here `∇`
+is flat and torsion-free and the constant `A` is parallel (the last by inspection, not
+formalized). -/
+theorem curvatureTensor_trivialTangent_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
+    (u v w : TangentSpace 𝓘(ℝ, V) x) :
+    ((trivialTangent ℝ V).addOneForm fun _ ↦ A).curvatureTensor x u v w =
+      ((A (A w v) u - A (A w u) v : V) : TangentSpace 𝓘(ℝ, V) x) := by
+  obtain ⟨u, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective u
+  obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
+  obtain ⟨w, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective w
+  rw [curvatureTensor_apply_eq_extend, extend_constField, extend_constField, extend_constField,
+    curvature_apply, mlieBracket_constField, map_zero, sub_zero,
+    trivialTangent_addOneForm_const_constField_comp,
+    trivialTangent_addOneForm_const_constField_comp,
+    trivialTangent_addOneForm_const_constField, trivialTangent_addOneForm_const_constField]
+  rfl
+
+end
+
+end ConstantField
+
+end CovariantDerivative

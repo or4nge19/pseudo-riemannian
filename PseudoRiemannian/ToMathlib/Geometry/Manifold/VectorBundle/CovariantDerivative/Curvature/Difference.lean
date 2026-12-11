@@ -41,7 +41,8 @@ identity once `D` is the first variation of a Levi-Civita connection
 
 * `CovariantDerivative.curvature_eq_add_difference`: the formula for the commutators on regular
   germs.
-* `CovariantDerivative.curvatureTensor_eq_add_difference`: **the curvature of `∇ + D`**.
+* `CovariantDerivative.curvatureTensor_eq_add_difference`: **the curvature of `∇ + D`**;
+  `curvatureTensor_addOneForm`: the same for `cov.addOneForm A`, `A` any `C¹` tensor field.
 * `CovariantDerivative.curvatureTensor_eq_add_difference_of_torsion_eq_zero`,
   `ricci_eq_add_difference`: the tangent bundle with a torsion-free reference connection, and
   the Ricci contraction.
@@ -140,6 +141,18 @@ theorem curvatureTensor_eq_add_difference (x : M) (u v : TangentSpace I x) (w : 
   simp only [extend_apply_self] at h
   rw [cov'.curvatureTensor_apply_eq_extend, cov.curvatureTensor_apply_eq_extend]
   exact h
+
+/-- **The curvature of `∇ + A`** for a tensor field `A(σ, X)` (slot order of `addOneForm`):
+`R'(u, v)w = R(u, v)w + (∇_u A)(w, v) - (∇_v A)(w, u) + A(A(w, v), u) - A(A(w, u), v)
++ A(w, T(u, v))`, `curvatureTensor_eq_add_difference` with `D = A` (`difference_addOneForm`). -/
+theorem curvatureTensor_addOneForm (A : Π x : M, V x →L[ℝ] TangentSpace I x →L[ℝ] V x)
+    [ContMDiffCovariantDerivative (cov.addOneForm A) 1] (x : M) (u v : TangentSpace I x)
+    (w : V x) :
+    (cov.addOneForm A).curvatureTensor x u v w = cov.curvatureTensor x u v w +
+      (cov.homBundle (covTM.homBundle cov) A x u w v -
+        cov.homBundle (covTM.homBundle cov) A x v w u) +
+      (A x (A x w v) u - A x (A x w u) v) + A x w (covTM.torsion x u v) := by
+  rw [cov.curvatureTensor_eq_add_difference (cov.addOneForm A) covTM, difference_addOneForm]
 
 end Bundle
 

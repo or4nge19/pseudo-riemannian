@@ -41,6 +41,14 @@ For `η` Minkowski and `a = dt` it is the flat-slicing FLRW metric `e^{2t} (|dx|
 * `EinsteinCountermodelsTest.countermodels_minkowski`: both hold for the flat-slicing FLRW metric
   on `F × ℝ`, `dim F ≥ 2`.
 
+The general facts used here are library lemmas: the link theorem's contrapositives
+`CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein` and
+`torsion_ne_zero_of_satisfiesEinstein`, `CovariantDerivative.IsEinsteinVacuum.ricci_apply`, the
+conformal change `PseudoRiemannian.christoffel_smul`, and for `d + A` the torsion
+`CovariantDerivative.torsion_addOneForm`, the curvature
+`curvatureTensor_trivialTangent_addOneForm_const` and the regularity
+`PseudoRiemannian.contMDiff_tensor_iff_contDiff`.
+
 ## Hypotheses
 
 * `hs`, `hnd` (symmetry and nondegeneracy of `η`): what makes `e^{2a} η` a metric. A metric read
@@ -69,42 +77,6 @@ open Bundle ContinuousLinearMap NormedSpace CovariantDerivative PseudoRiemannian
 open scoped Manifold ContDiff
 
 namespace EinsteinCountermodelsTest
-
-section General
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
-  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
-
-/-- **The Ricci form of a vacuum connection** is `(2Λ / (n - 2)) g` outside dimension two. -/
-theorem ricci_apply_of_isEinsteinVacuum (hn : finrank ℝ E ≠ 2) {Λ : ℝ}
-    (h : cov.IsEinsteinVacuum Λ) (x : M) (u v : TangentSpace I x) :
-    cov.ricci x u v = 2 * Λ / ((finrank ℝ E : ℝ) - 2) * inner ℝ u v := by
-  rw [(isEinsteinVacuum_iff_isEinstein hn).1 h x, smul_apply, smul_apply, smul_eq_mul,
-    PseudoInnerProductSpace.innerSL_apply]
-
-variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
-
-/-- **A torsion-free connection that solves an equation the metric does not solve is not
-metric-compatible**: otherwise it would be Levi-Civita, and the link theorem applies. -/
-theorem not_isMetricCompatible_of_satisfiesEinstein (htor : cov.torsion = 0) {Λ κ : ℝ}
-    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ PseudoRiemannian.SatisfiesEinstein I M Λ κ T) :
-    ¬ cov.IsMetricCompatible :=
-  fun hm ↦ hg ((⟨hm, htor⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
-
-/-- **A metric connection that solves an equation the metric does not solve has torsion.** -/
-theorem torsion_ne_zero_of_satisfiesEinstein (hm : cov.IsMetricCompatible) {Λ κ : ℝ}
-    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ PseudoRiemannian.SatisfiesEinstein I M Λ κ T) :
-    cov.torsion ≠ 0 :=
-  fun ht ↦ hg ((⟨hm, ht⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
-
-end General
 
 section Form
 
@@ -182,15 +154,17 @@ theorem isInvertible_confForm (x : V) : (confForm η a x).IsInvertible :=
 
 include hnd in
 /-- **The Christoffel symbols of `e^{2a} η` are constant**:
-`Γ(u, v) = a(u) v + a(v) u - η(u, v) a♯`. -/
+`Γ(u, v) = a(u) v + a(v) u - η(u, v) a♯`, the conformal change `christoffel_smul` of the constant
+form `η`. -/
 theorem christoffel_confForm (x u v : V) :
     christoffel (confForm η a) x u v = a u • v + a v • u - η u v • η.inverse a := by
-  refine (isInvertible_confForm a hnd x).injective (ext fun w ↦ ?_)
-  rw [apply_christoffel (isInvertible_confForm a hnd x), fderiv_confForm_apply,
-    fderiv_confForm_apply, fderiv_confForm_apply]
-  simp only [confForm_apply, smul_apply, smul_eq_mul, map_add, map_sub, map_smul, add_apply,
-    sub_apply, apply_inverse_left a hnd]
-  ring
+  have h := christoffel_smul (g := fun _ ↦ η) (x := x)
+    (a.hasFDerivAt.const_mul 2).exp.differentiableAt (differentiableAt_const η)
+    (Real.exp_pos _).ne' (isInvertible_of_nondegenerate hnd) u v
+  rw [christoffel_const, ((a.hasFDerivAt.const_mul 2).exp).fderiv] at h
+  refine h.trans ?_
+  simp only [Pi.zero_apply, zero_apply, zero_add, smul_apply, smul_eq_mul, map_smul]
+  match_scalars <;> field_simp
 
 include hnd in
 theorem fderiv_christoffel_confForm (x : V) : fderiv ℝ (christoffel (confForm η a)) x = 0 := by
@@ -297,9 +271,9 @@ theorem not_isEinsteinVacuum (hcov : cov.IsLeviCivitaConnection) (ha : a ≠ 0)
   intro h
   obtain ⟨u, v, huv⟩ := exists_apply_mul_sub_ne_zero η a ha (by omega)
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 ha
-  have h0 := ricci_apply_of_isEinsteinVacuum (by omega) h 0 ((fromTangentSpace 0).symm u)
+  have h0 := h.ricci_apply (by omega) 0 ((fromTangentSpace 0).symm u)
     ((fromTangentSpace 0).symm v)
-  have h1 := ricci_apply_of_isEinsteinVacuum (by omega) h x ((fromTangentSpace x).symm u)
+  have h1 := h.ricci_apply (by omega) x ((fromTangentSpace x).symm u)
     ((fromTangentSpace x).symm v)
   rw [ricci_confForm hg hcov, hg, ContinuousLinearEquiv.apply_symm_apply,
     ContinuousLinearEquiv.apply_symm_apply, confForm_apply] at h0 h1
@@ -312,104 +286,6 @@ theorem not_isEinsteinVacuum (hcov : cov.IsLeviCivitaConnection) (ha : a ≠ 0)
   exact mul_ne_zero two_ne_zero hx
 
 end Metric
-
-section ConstantForm
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/-- The constant vector field with coordinate value `z`. -/
-@[expose] noncomputable def constField (z : V) : Π y : V, TangentSpace 𝓘(ℝ, V) y :=
-  fun y ↦ (fromTangentSpace (𝕜 := ℝ) y).symm z
-
-theorem fderiv_constField (z x : V) : fderiv ℝ (constField z : V → V) x = 0 :=
-  fderiv_const_apply z
-
-theorem extend_constField (x z : V) :
-    FiberBundle.extend V ((fromTangentSpace (𝕜 := ℝ) x).symm z) = constField z :=
-  TangentBundle.extend_model_space x z
-
-theorem trivialTangent_constField (z y : V) : trivialTangent ℝ V (constField z) y = 0 := by
-  ext u
-  rw [trivialTangent_apply]
-  simp [constField]
-
-/-- `d + A` for a constant tensor `A`: `(d + A)_u σ = dσ(u) + A(σ, u)`. -/
-theorem addOneForm_const_apply (A : V →L[ℝ] V →L[ℝ] V) (σ : Π y : V, TangentSpace 𝓘(ℝ, V) y)
-    (y : V) (u : TangentSpace 𝓘(ℝ, V) y) :
-    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) σ y u =
-      trivialTangent ℝ V σ y u + @id (TangentSpace 𝓘(ℝ, V) y) (A (σ y) u) :=
-  rfl
-
-theorem addOneForm_const_constField (A : V →L[ℝ] V →L[ℝ] V) (z y : V)
-    (u : TangentSpace 𝓘(ℝ, V) y) :
-    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y u = constField (A z u) y := by
-  rw [addOneForm_const_apply, trivialTangent_constField, zero_apply, zero_add]
-  rfl
-
-theorem addOneForm_const_constField_comp (A : V →L[ℝ] V →L[ℝ] V) (z z' : V) :
-    (fun y ↦ (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y (constField z' y)) =
-      constField (A z z') :=
-  funext fun y ↦ addOneForm_const_constField A z y _
-
-/-- A constant field of `(1, 2)`-tensors on `V` is analytic. -/
-theorem contMDiff_const_tensor (A : V →L[ℝ] V →L[ℝ] V) {n : ℕ∞ω} :
-    ContMDiff 𝓘(ℝ, V) (𝓘(ℝ, V).prod 𝓘(ℝ, V →L[ℝ] V →L[ℝ] V)) n
-      (fun x ↦ TotalSpace.mk' (V →L[ℝ] V →L[ℝ] V)
-        (E := fun x : V ↦ TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ]
-          TangentSpace 𝓘(ℝ, V) x) x A) := fun x₀ ↦ by
-  refine (contMDiffAt_hom_bundle _).2 ⟨contMDiffAt_id,
-    (contMDiffAt_const (c := A)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)⟩
-  ext v w
-  rw [inCoordinates_apply_eq₂ (by trivial) (by trivial) (by trivial)]
-  dsimp only
-  rw [TangentBundle.trivializationAt_symm_model_space,
-    TangentBundle.trivializationAt_symm_model_space, ← Trivialization.continuousLinearMapAt_apply,
-    TangentBundle.continuousLinearMapAt_model_space]
-  rfl
-
-/-- `d + A` is analytic for a constant `A`. -/
-instance (A : V →L[ℝ] V →L[ℝ] V) {n : ℕ∞ω} :
-    ContMDiffCovariantDerivative ((trivialTangent ℝ V).addOneForm fun _ ↦ A) n :=
-  _root_.ContMDiffCovariantDerivative.addOneForm (trivialTangent ℝ V) (contMDiff_const_tensor A)
-
-variable [FiniteDimensional ℝ V]
-
-/-- Constant fields commute: the flat connection is torsion-free and kills them. -/
-theorem mlieBracket_constField (z z' x : V) :
-    VectorField.mlieBracket 𝓘(ℝ, V) (constField z) (constField z') x = 0 := by
-  have h := (trivialTangent ℝ V).torsion_apply_eq_extend (x := x)
-    ((fromTangentSpace (𝕜 := ℝ) x).symm z) ((fromTangentSpace (𝕜 := ℝ) x).symm z')
-  rw [torsion_trivialTangent_eq_zero, extend_constField, extend_constField,
-    trivialTangent_constField, trivialTangent_constField, Pi.zero_apply, zero_apply, zero_apply,
-    zero_apply, zero_apply, sub_self, zero_sub] at h
-  exact neg_eq_zero.1 h.symm
-
-/-- **The curvature of `d + A`** for a constant `A` is `A ∧ A`:
-`R(u, v) w = A(A(w, v), u) - A(A(w, u), v)`. -/
-theorem curvatureTensor_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
-    (u v w : TangentSpace 𝓘(ℝ, V) x) :
-    ((trivialTangent ℝ V).addOneForm fun _ ↦ A).curvatureTensor x u v w =
-      ((A (A w v) u - A (A w u) v : V) : TangentSpace 𝓘(ℝ, V) x) := by
-  obtain ⟨u, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective u
-  obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
-  obtain ⟨w, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective w
-  rw [curvatureTensor_apply_eq_extend, extend_constField, extend_constField, extend_constField,
-    curvature_apply, mlieBracket_constField, map_zero, sub_zero, addOneForm_const_constField_comp,
-    addOneForm_const_constField_comp, addOneForm_const_constField, addOneForm_const_constField]
-  rfl
-
-/-- **The torsion of `d + A`** for a constant `A` is `A(v, u) - A(u, v)`. -/
-theorem torsion_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
-    (u v : TangentSpace 𝓘(ℝ, V) x) :
-    ((trivialTangent ℝ V).addOneForm fun _ ↦ A).torsion x u v =
-      ((A v u - A u v : V) : TangentSpace 𝓘(ℝ, V) x) := by
-  obtain ⟨u, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective u
-  obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
-  rw [torsion_apply_eq_extend, extend_constField, extend_constField, mlieBracket_constField,
-    sub_zero, addOneForm_const_constField, addOneForm_const_constField]
-  rfl
-
-end ConstantForm
 
 section Weitzenboeck
 
@@ -434,7 +310,8 @@ theorem fromTangentSpace_weitzenboeck (σ : Π y : V, TangentSpace 𝓘(ℝ, V) 
     fromTangentSpace x (weitzenboeck a σ x u) =
       fderiv ℝ (fun y ↦ fromTangentSpace y (σ y)) x (fromTangentSpace x u) +
         a (fromTangentSpace x u) • fromTangentSpace x (σ x) := by
-  rw [addOneForm_const_apply, map_add, trivialTangent_apply, ContinuousLinearEquiv.apply_symm_apply]
+  rw [trivialTangent_addOneForm_const_apply, map_add, trivialTangent_apply,
+    ContinuousLinearEquiv.apply_symm_apply]
   rfl
 
 variable [FiniteDimensional ℝ V]
@@ -442,13 +319,14 @@ variable [FiniteDimensional ℝ V]
 /-- **The Weitzenböck connection is flat.** -/
 theorem curvatureTensor_weitzenboeck (x : V) : (weitzenboeck a).curvatureTensor x = 0 := by
   ext u v w
-  rw [curvatureTensor_addOneForm_const]
+  rw [curvatureTensor_trivialTangent_addOneForm_const]
   exact smulRightL_smulRightL_sub a u v w
 
 /-- **The torsion of the Weitzenböck connection** is `a(u) v - a(v) u`. -/
 theorem torsion_weitzenboeck (x : V) (u v : TangentSpace 𝓘(ℝ, V) x) :
     (weitzenboeck a).torsion x u v = ((a u • v - a v • u : V) : TangentSpace 𝓘(ℝ, V) x) := by
-  rw [torsion_addOneForm_const]
+  refine ((trivialTangent ℝ V).torsion_addOneForm _ x u v).trans ?_
+  rw [torsion_trivialTangent_eq_zero, Pi.zero_apply, zero_apply, zero_apply, zero_add]
   rfl
 
 variable {η : V →L[ℝ] V →L[ℝ] ℝ} {a} [∀ x : V, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]

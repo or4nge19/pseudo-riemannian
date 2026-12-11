@@ -42,6 +42,7 @@ subsets read the metric through a field of forms in the identity chart
 * `PseudoRiemannian.isInvertible_of_nondegenerate`, `contDiffOn_christoffel`,
   `fderiv_christoffel_apply`, `Filter.EventuallyEq.christoffel_eq`: invertibility from
   nondegeneracy, regularity on an open set, derivatives read componentwise, and locality.
+* `PseudoRiemannian.christoffel_smul`: **the Christoffel symbols of a conformal change** `φ g`.
 * `PseudoRiemannian.christoffel_eq_zero_of_fderiv_eq_zero`, `christoffel_const`: a form with
   vanishing derivative has zero symbols; constant forms (O'Neill, Lemma 3.14).
 
@@ -171,6 +172,32 @@ theorem contDiffOn_christoffel [FiniteDimensional ℝ V] {n : ℕ∞ω} {s : Set
 theorem fderiv_christoffel_apply (hd : DifferentiableAt ℝ (christoffel g) x) (h u v : V) :
     fderiv ℝ (christoffel g) x h u v = fderiv ℝ (fun y ↦ christoffel g y u v) x h :=
   fderiv_apply₂ hd h u v
+
+/-- **The Christoffel symbols of a conformal change** `φ g`, at a point where `φ x ≠ 0`, `g x` is
+invertible and both are differentiable:
+`Γ^{φ g}(u, v) = Γ^g(u, v) + (dφ(u) v + dφ(v) u - g(u, v) dφ♯) / (2φ)`, with `dφ♯` raised through
+the first slot of `g` (`g(dφ♯, w) = dφ(w)`). Neither symmetry nor a sign of `φ` is used; for
+`φ = e^{2f}` the correction is `df(u) v + df(v) u - g(u, v) df♯`. -/
+theorem christoffel_smul {φ : V → ℝ} (hφ : DifferentiableAt ℝ φ x) (hg : DifferentiableAt ℝ g x)
+    (hφx : φ x ≠ 0) (hx : (g x).IsInvertible) (u v : V) :
+    christoffel (fun y ↦ φ y • g y) x u v = christoffel g x u v +
+      (2 * φ x)⁻¹ • (fderiv ℝ φ x u • v + fderiv ℝ φ x v • u -
+        g x u v • (g x).inverse (fderiv ℝ φ x)) := by
+  have hx' : (φ x • g x).IsInvertible := .of_inverse (g := (φ x)⁻¹ • (g x).inverse)
+    (by rw [smul_comp, comp_smul, smul_smul, mul_inv_cancel₀ hφx, one_smul,
+      hx.self_comp_inverse])
+    (by rw [smul_comp, comp_smul, smul_smul, inv_mul_cancel₀ hφx, one_smul,
+      hx.inverse_comp_self])
+  -- At the lakefile's `maxSynthPendingDepth` this instance is not found by search.
+  have : IsBoundedSMul ℝ (V →L[ℝ] V →L[ℝ] ℝ) :=
+    NormedSpace.toIsBoundedSMul (𝕜 := ℝ) (E := V →L[ℝ] V →L[ℝ] ℝ)
+  refine hx'.injective (ext fun w ↦ ?_)
+  rw [apply_christoffel (g := fun y ↦ φ y • g y) hx',
+    fderiv_fun_smul (F := V →L[ℝ] V →L[ℝ] ℝ) hφ hg]
+  simp only [smul_apply, add_apply, smulRight_apply, map_add, map_smul, map_sub, smul_eq_mul,
+    sub_apply, apply_christoffel hx, hx.self_apply_inverse]
+  field_simp
+  ring
 
 /-- A field of forms with vanishing derivative at `x` has vanishing Christoffel symbols there. -/
 theorem christoffel_eq_zero_of_fderiv_eq_zero (h : fderiv ℝ g x = 0) : christoffel g x = 0 := by

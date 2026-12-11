@@ -23,7 +23,13 @@ when `∇` is a Levi-Civita connection of `g`: all of them give the same equatio
 (`IsLeviCivitaConnection.satisfiesEinstein_iff`), the metric-level predicate
 `PseudoRiemannian.SatisfiesEinstein`. For other connections it is not Einstein's equation of `g`:
 a flat connection satisfies it with `Λ = 0` and `T = 0` whatever the metric
-(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). Nothing is assumed of `T`. For `κ ≠ 0` its
+(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). Neither half of the Levi-Civita condition
+can be dropped: on a vector space of dimension `≥ 3` with the conformally flat metric `e^{2a} η`,
+which solves the vacuum equation for no `Λ`, the flat torsion-free coordinate connection and the
+flat metric Weitzenböck connection `d + a ⊗ id` both solve it with `Λ = 0`
+(`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
+`EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`,
+`tests/EinsteinCountermodels.lean`). Nothing is assumed of `T`. For `κ ≠ 0` its
 conservation `div T = 0` is a theorem for torsion-free metric connections
 (`SatisfiesEinstein.divergenceBilin_eq_zero`, on a `C⁴` manifold with a `C²` metric and a `C²`
 connection); at `κ = 0` every `T` solves the equation of a vacuum connection. No equation of motion
@@ -74,7 +80,8 @@ equation with `Λ = 0` and `Λ = (n - 1)(n - 2)K / 2`.
 * `CovariantDerivative.einsteinTensor_eq_zero_of_curvatureTensor_eq_zero`,
   `isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`: flat connections solve the vacuum equation.
 * `CovariantDerivative.isEinsteinVacuum_iff_isEinstein`: the vacuum equation is the Einstein
-  condition `Ric = (2Λ / (n - 2)) g` for `n ≠ 2`.
+  condition `Ric = (2Λ / (n - 2)) g` for `n ≠ 2`; `IsEinstein.ricci_apply`,
+  `IsEinsteinVacuum.ricci_apply` evaluate it.
 * `CovariantDerivative.IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`,
   `IsMetricCompatible.isEinsteinVacuum_zero_of_finrank_eq_two`: `G = 0` in dimension two.
 * `CovariantDerivative.divergenceBilin_einsteinTensor`: **`div G = 0`** (O'Neill,
@@ -336,6 +343,17 @@ theorem isEinsteinVacuum_iff_isEinstein {Λ : ℝ} (hn : Module.finrank ℝ E �
     simp only [add_apply, smul_apply, smul_eq_mul, zero_apply]
     field_simp
     ring
+
+/-- **The Ricci form of an Einstein connection** is `c g`, in every dimension. -/
+theorem IsEinstein.ricci_apply {c : ℝ} (h : cov.IsEinstein c) (x : M) (u v : TangentSpace I x) :
+    cov.ricci x u v = c * inner ℝ u v := by
+  rw [h x, smul_apply, smul_apply, smul_eq_mul, PseudoInnerProductSpace.innerSL_apply]
+
+/-- **The Ricci form of a vacuum connection** is `(2Λ / (n - 2)) g` outside dimension two. -/
+theorem IsEinsteinVacuum.ricci_apply {Λ : ℝ} (h : cov.IsEinsteinVacuum Λ)
+    (hn : Module.finrank ℝ E ≠ 2) (x : M) (u v : TangentSpace I x) :
+    cov.ricci x u v = 2 * Λ / ((Module.finrank ℝ E : ℝ) - 2) * inner ℝ u v :=
+  ((isEinsteinVacuum_iff_isEinstein hn).1 h).ricci_apply x u v
 
 /-- **The vacuum equation is an Einstein condition on Ricci** outside dimension two. -/
 @[deprecated isEinsteinVacuum_iff_isEinstein (since := "2026-10-15")]

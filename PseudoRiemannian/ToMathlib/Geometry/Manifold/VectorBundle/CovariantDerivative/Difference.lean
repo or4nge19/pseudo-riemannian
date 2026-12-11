@@ -40,8 +40,9 @@ first variation (`PseudoRiemannian/Variation.lean`).
   `difference_addOneForm`: `D(∇, ∇) = 0`, antisymmetry, the cocycle law and `(∇ + A) - ∇ = A`.
 * `ContMDiffCovariantDerivative.addOneForm`: a `C^n` connection plus a `C^n` tensor field is a
   `C^n` connection.
-* `CovariantDerivative.torsion_sub_torsion`: `T'(u, v) - T(u, v) = D(u, v) - D(v, u)`, and
-  `torsion_addOneForm_of_comm`: adding a symmetric tensor keeps the torsion.
+* `CovariantDerivative.torsion_sub_torsion`: `T'(u, v) - T(u, v) = D(u, v) - D(v, u)`;
+  `torsion_addOneForm`: the torsion of `∇ + A`; `torsion_addOneForm_of_comm`: adding a symmetric
+  tensor keeps the torsion.
 * `CovariantDerivative.difference_comm_of_torsion_eq`, `difference_comm_of_torsion_eq_zero`:
   **the difference of two torsion-free connections is symmetric**.
 * `CovariantDerivative.contMDiffAt_difference`, `mdifferentiableAt_difference`: the difference of
@@ -192,6 +193,14 @@ theorem torsion_addOneForm_of_comm
   have h := cov.torsion_sub_torsion (cov.addOneForm A) x u v
   rw [difference_addOneForm, hA, sub_self] at h
   exact sub_eq_zero.mp h
+
+/-- **The torsion of `∇ + A`** is `T(u, v) + A(v, u) - A(u, v)`, with `A(σ, X)` in the slot order
+of `addOneForm` (section first, direction second), for every tensor field `A`. -/
+theorem torsion_addOneForm
+    (A : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] TangentSpace I x) (x : M)
+    (u v : TangentSpace I x) :
+    (cov.addOneForm A).torsion x u v = cov.torsion x u v + (A x v u - A x u v) := by
+  rw [← sub_eq_iff_eq_add', torsion_sub_torsion, difference_addOneForm]
 
 end Torsion
 
