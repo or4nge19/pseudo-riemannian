@@ -32,8 +32,9 @@ analysis it runs on beyond the Lipschitz readings and null sets of `Density.lean
 a locally polyhedral set in a model space (L4a) and for its `C¹` image (L7), the integrability of
 the boundary side (S2),
 Stokes on a manifold for a set polyhedral at every point of `A ∩ K` (L4b-i) and the main theorem
-off an `H^k`-null exceptional set (L4b-iii), each in its `T2Space M` form; the forms on a Hausdorff
-open `U ⊇ A ∩ K` and the corollaries (L4c) are in `StokesHausdorff.lean`:
+off an `H^k`-null exceptional set (L4b-iii), each in its `T2Space M` form. The forms on a
+Hausdorff open `U ⊇ A ∩ K` and the corollaries (L4c) are in `StokesHausdorff.lean`, beginning with
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback`:
 
 * The derivative of a factorization `f₁ ∘ g = f` through an immersion `f₁`, within the set where it
   holds (`Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm_of_comp_eq`): the overlap
@@ -52,10 +53,11 @@ open `U ⊇ A ∩ K` and the corollaries (L4c) are in `StokesHausdorff.lean`:
   form `DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable` and the matched chart
   partitions of `Density.lean` (`Manifold.densityIntegrable_and_densityIntegral_eq_of_matched`).
 
-Hypotheses of B0. Forced by a compiled falsifier (`StokesWitness.lean`): `IsLindelof (f ⁻¹' K)`
-(`DifferentialForm.BoundarySideWitness`, a non-Lindelöf parameter space carrying a chart-null copy
-of `K`; read on the support of the boundary density only it does not suffice, that support being
-empty there, `DifferentialForm.BoundarySideWitness.setOf_orientedDensity_f₁_ne_zero`); it is
+Hypotheses of B0. Forced by a compiled falsifier: `IsLindelof (f ⁻¹' K)`
+(`DifferentialForm.BoundarySideWitness.densityIntegral_pullback_ne` in
+`tests/Counterexamples/StokesWitness.lean`, a non-Lindelöf parameter space carrying a chart-null
+copy of `K`; read on the support of the boundary density only it does not suffice, that support
+being empty there, `DifferentialForm.BoundarySideWitness.setOf_orientedDensity_f₁_ne_zero`); it is
 `HereditarilyLindelofSpace.isLindelof _` whenever the parameter space is second countable, for
 instance `σ`-compact (`ChartedSpace.secondCountable_of_sigmaCompact`). Forced by
 paper falsifiers, not compiled: oddness of `η` (an even part integrates with the orientation the
@@ -121,10 +123,10 @@ Dropped from the design statement: compactness of `A ∩ K`, `T2Space M`, and cl
   (`Manifold.exists_isOpen_sheet`). Hypotheses of S2: dropped from the design statement,
   `IsClosed K` and class `2` on `M` (class `1` suffices); no Lindelöf hypothesis on `f ⁻¹' K`
   (the sheets are Lindelöf through the inverse function theorem at interior parameters, and
-  `∂M₀` is chart-null). `T2Space` on an open `U ⊇ A ∩ K`: not shown forced (the branching line,
-  `HausdorffWitness.lean`, has an empty boundary); not asked of `M` (the `_of_t2Space` forms here
-  are the route of the U-forms of `StokesHausdorff.lean`); here the compact straightening
-  neighbourhoods are closed.
+  `∂M₀` is chart-null). `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` asks
+  `T2Space` only of an open `U ⊇ A ∩ K`, not shown forced (the branching line
+  `Counterexample.BranchingLine` has an empty boundary); here `T2Space M` makes the compact
+  straightening neighbourhoods closed.
   Forced by paper falsifiers, as for B0: oddness of `η`, `η = 0` off `K`, injectivity, `hfr`,
   `hout`; compactness of `A ∩ K` (`A` a half-plane of `ℝ²`, `K = ℝ²`, `η` the twisted constant
   `dx`: its boundary integral diverges).
@@ -162,10 +164,10 @@ Dropped from the design statement: compactness of `A ∩ K`, `T2Space M`, and cl
   distance bound controls the cutoff Leibniz error. Hypotheses of L4b-i: `hA` at class `1`
   (Bourbaki's pièce; the design's class `2`, whose `C²` local inverse pushed the form, is lowered
   in place at L7-ii: the chart pushes the form and L7 takes the `C¹` image). The route's, not
-  shown forced: `IsClosed K`. `T2Space` on an open `U ⊇ A ∩ K`: forced by the branching line
-  (`HausdorffWitness.lean`, compiled against the boundaryless corollary, by hand here); not asked
-  of `M` (the `_of_t2Space` forms here are the route of the U-forms of `StokesHausdorff.lean`);
-  here it gives the partition of unity. As for S2 and B0:
+  shown forced: `IsClosed K`. `T2Space` on an open `U ⊇ A ∩ K` is forced
+  (`DifferentialForm.HausdorffWitness.not_t2Space_univ`, against the boundaryless corollary) and
+  is all that `DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null` asks;
+  here `T2Space M` gives the partition of unity. As for S2 and B0:
   compactness of `A ∩ K`, oddness, `η = 0` off `K`, injectivity, `hfr`, `hcov`, `hout`. The
   Lindelöf hypothesis stays forced in L4a, L7 and B0 (`DifferentialForm.PolyhedronWitness`, a
   form `C¹` only within the region; `DifferentialForm.BoundarySideWitness`).
@@ -194,9 +196,9 @@ Dropped from the design statement: compactness of `A ∩ K`, `T2Space M`, and cl
   boundary densities are dominated by that of `η`, which is how their integrability comes out of
   the local step. Hypotheses: those of L4b-i, with `hA` off `Z` and `hbi` (forced when `Z ≠ ∅` by
   the design's paper witness, not compiled). `IsClosed K` is the route's as in L4b-i, not shown
-  forced; `T2Space` on an open `U ⊇ A ∩ K`: forced by the branching line (`HausdorffWitness.lean`,
-  compiled against the boundaryless corollary, by hand here); not asked of `M` (the `_of_t2Space`
-  forms here are the route of the U-forms of `StokesHausdorff.lean`).
+  forced; `T2Space` on an open `U ⊇ A ∩ K` is forced
+  (`DifferentialForm.HausdorffWitness.not_t2Space_univ`) and is all that
+  `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks.
 * **L4c**, in `StokesHausdorff.lean`: the ordinary form
   (`DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback`, an orientation asked
   only on an open `U ⊇ A ∩ K`, `Manifold.IsOrientationOn`), the manifold without boundary
@@ -2794,8 +2796,9 @@ outward-first off a chart-null set of `M₀` and every orientation field `o₀`.
 compact straightening neighbourhoods cover `A ∩ K`; off the chart-null set, the skeleton and `∂M₀`,
 `f` reads on a sheet of one face hyperplane (`Manifold.exists_isOpen_sheet`), whose projection
 bounds each chart piece by the area of its image (`integrableOn_chartDensity_of_hyperplane`), and
-the images of one sheet are disjoint in a ball. No closedness of `K`, class `1` on `M`. It is the
-route of the U-form in `StokesHausdorff.lean`. -/
+the images of one sheet are disjoint in a ball. No closedness of `K`, class `1` on `M`.
+`DifferentialForm.densityIntegrable_pullback_of_regularBoundary` asks `T2Space` only of an open
+`U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space
     {A K : Set M}
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -3933,8 +3936,9 @@ open Classical in
 over `A` of the twisted `d η` is the boundary integral along any injective, outward-first `C¹`
 parametrization of `∂A ∩ K` up to `H^k`-null sets. A partition of unity reduces to straightening
 charts; frontier cutoffs reduce each piece to the second-countable parameter space over the
-interior of its support, where Stokes for the `C¹` image of a polyhedron (L7) applies. It is the
-route of the U-form in `StokesHausdorff.lean`. -/
+interior of its support, where Stokes for the `C¹` image of a polyhedron (L7) applies.
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null` asks `T2Space` only
+of an open `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space
     [T2Space M]
     {A K : Set M} (hK : IsClosed K)
@@ -4127,8 +4131,9 @@ form a compact set (polyhedrality is open) whose chart image is `H^k`-null; capa
 there (F8) make `χ_m η` polyhedral along its support, where L4b-i applies; then `m → ∞`: on the
 region side the Leibniz defect is bounded by `‖Dχ_m‖` in the one chart and the rest is dominated
 convergence, on the boundary side dominated convergence for the density integral, the cutoffs
-tending to `1` off the immersed preimage of an `H^k`-null set. It is the route of the U-form in
-`StokesHausdorff.lean`. -/
+tending to `1` off the immersed preimage of an `H^k`-null set.
+`DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source` drops
+`T2Space M`. -/
 theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space
     [T2Space M] {A K Z : Set M} {x₀ : M} (hK : IsClosed K)
     (hKs : K ⊆ (extChartAt I x₀).source)
@@ -4490,8 +4495,9 @@ function theorem, then the injective Poincaré–Volterra lemma), and a band cut
 (`PolyhedronWitness`, `BoundarySideWitness`). Route: a finite partition of unity into chart
 domains near `A ∩ K` (F3) splits both sides; each piece is Stokes in one chart domain off `Z`
 (`DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space`),
-its boundary side dominated by the boundary side of `η`. It is the route of the U-form in
-`StokesHausdorff.lean`. -/
+its boundary side dominated by the boundary side of `η`.
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks `T2Space` only
+of an open `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space
     [T2Space M]
     {A K Z : Set M} (hK : IsClosed K)
