@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Laplacian
 # Real powers of the norm away from the origin
 
 Mathlib differentiates `x ↦ ‖x‖ ^ p` on the whole space when `1 < p` (`hasFDerivAt_norm_rpow`).
-Negative powers are smooth only away from the origin. This file owns the local derivative, the
+Smaller powers are smooth only away from the origin. This file computes the derivative, the
 Hessian and the Laplacian of `x ↦ ‖x‖ ^ p` at `x ≠ 0`, for every real `p`.
 
 ## Main statements
@@ -21,15 +21,6 @@ Hessian and the Laplacian of `x ↦ ‖x‖ ^ p` at `x ≠ 0`, for every real `p
   `p ‖x‖ ^ (p - 2) ⟪x, ·⟫`.
 * `iteratedFDeriv_two_norm_rpow_apply`: the Hessian.
 * `laplacian_norm_rpow_of_ne`: `Δ ‖x‖ ^ p = p (p + dim E − 2) ‖x‖ ^ (p − 2)`.
-
-## Staging
-
-Staged copy of part of TauCetiProject/TauCeti `TauCeti/Analysis/InnerProductSpace/NormPow.lean`
-at commit `a65dead` (Apache 2.0, Lean `v4.35.0-rc3`), at its Mathlib target path: the four
-declarations above, verbatim. The origin's names `TauCeti.*` become root names, as for Mathlib's
-`hasFDerivAt_norm_rpow`, since the consumers are `ToMathlib` files, which may not import
-`ToTauCeti`. Not staged: the Hessian size and variation bounds (with their `private` helper), the
-dipole Laplacian and the harmonic corollaries; no declaration here uses them.
 -/
 
 public section

@@ -12,35 +12,29 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 A unit vector of `EuclideanSpace ℝ ι` has some coordinate with `|nᵢ| ≥ 1/√(card ι)`, since
 `∑ nᵢ² = 1`. So the `2 card ι` coordinate caps `{n | c < s nᵢ}`, `s = ±1`, cover the unit
-sphere as soon as `c √(card ι) < 1`; on `S²` this is `c < 1/√3`.
-
-An orthonormal family `u : Fin k → E` of a space of rank at least `n ≥ k`, finite-dimensional or
-not, extends to an orthonormal family `Fin n → E` (`Orthonormal.exists_orthonormal_fin_extension`,
-from `Orthonormal.exists_orthonormalBasis_extension_of_card_eq` in a finite-dimensional subspace).
-
-## Hypotheses
-
-* `hn : n ≤ Module.rank 𝕜 E`. FORCED: an orthonormal family is linearly independent, so its
-  cardinality is at most the rank.
-* `hk : k ≤ n`: part of the statement, which restricts `v` along `Fin.castLE hk`.
+sphere as soon as `c √(card ι) < 1`; on `S²` this is `c < 1/√3`. Separately, an orthonormal
+family `Fin k → E` extends to an orthonormal family `Fin n → E` whenever `k ≤ n ≤ rank E`, in any
+dimension.
 
 ## Main statements
 
 * `EuclideanSpace.sphere_subset_iUnion_caps`: the coordinate caps cover the unit sphere when
   `c √(card ι) < 1`.
-* `Orthonormal.exists_orthonormal_fin_extension`: orthonormal families extend.
+* `Orthonormal.exists_orthonormal_fin_extension`: orthonormal families extend, through
+  `Orthonormal.exists_orthonormalBasis_extension_of_card_eq` in a finite-dimensional subspace.
 
 ## Implementation notes
 
-Upstream this goes to `Mathlib/Analysis/InnerProductSpace/PiL2.lean`, next to
-`OrthonormalBasis.norm_le_card_mul_iSup_norm_inner`, the same counting in norm form.
+The bound `n ≤ Module.rank 𝕜 E` is necessary, since an orthonormal family is linearly
+independent. The cap covering is the counting of
+`OrthonormalBasis.norm_le_card_mul_iSup_norm_inner`, in coordinates.
 -/
 
 open Metric Module
 
 public section
 
-/-- **An orthonormal family extends to a longer orthonormal family**: in a space of rank at least
+/-- An orthonormal family extends to a longer orthonormal family: in a space of rank at least
 `n`, finite-dimensional or not, an orthonormal `u : Fin k → E` with `k ≤ n` is the restriction
 along `Fin.castLE` of an orthonormal `v : Fin n → E`. The span `W` of `u` and of `n` linearly
 independent vectors is finite-dimensional of dimension at least `n`, and an orthonormal basis of
@@ -83,7 +77,7 @@ theorem Orthonormal.exists_orthonormal_fin_extension {𝕜 E : Type*} [RCLike �
 
 namespace EuclideanSpace
 
-/-- **Coordinate caps cover the sphere**: some coordinate of a unit vector has
+/-- Coordinate caps cover the sphere: some coordinate of a unit vector has
 `|nᵢ| ≥ 1/√(card ι)`, since `∑ nᵢ² = 1`; so the caps `{c < s nᵢ}`, `s = ±1`, cover the unit
 sphere once `c √(card ι) < 1`. -/
 theorem sphere_subset_iUnion_caps {ι : Type*} [Fintype ι] {c : ℝ}

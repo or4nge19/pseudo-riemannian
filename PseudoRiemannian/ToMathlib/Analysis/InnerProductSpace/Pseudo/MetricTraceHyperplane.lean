@@ -23,8 +23,8 @@ is used. The metric trace of `⟪A ·, ·⟫` is the trace of `A`.
 
 * `PseudoInnerProductSpace.metricTrace_innerSL_comp`: `tr_g ⟪A ·, ·⟫ = tr A`.
 * `PseudoInnerProductSpace.sharpL_eq_adjoint_sharpL`: the raised restriction is `L^† (♯ h) L`.
-* `PseudoInnerProductSpace.metricTrace_eq_sub_of_isometry`: **the metric trace of a restriction
-  to a nondegenerate hyperplane**, `tr_U h (L ·, L ·) = tr_W h - h(n, n) / ⟪n, n⟫`.
+* `PseudoInnerProductSpace.metricTrace_eq_sub_of_isometry`: the metric trace of a restriction to a
+  nondegenerate hyperplane, `tr_U h (L ·, L ·) = tr_W h - h(n, n) / ⟪n, n⟫`.
 
 ## References
 
@@ -42,7 +42,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- **The metric trace of `⟪A ·, ·⟫` is the trace of `A`**: raising the second slot gives back
+/-- The metric trace of `⟪A ·, ·⟫` is the trace of `A`: raising the second slot gives back
 `A`. -/
 theorem metricTrace_innerSL_comp (A : V →L[ℝ] V) :
     metricTrace ((innerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A) = LinearMap.trace ℝ V A := by
@@ -55,7 +55,7 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
   [IsTopologicalAddGroup U] [ContinuousSMul ℝ U] [T2Space U] [FiniteDimensional ℝ U]
   [PseudoInnerProductSpace ℝ U]
 
-/-- **The raised restriction of a bilinear form** is `L^† (♯ h) L`: for `k = h (L ·, L ·)`,
+/-- The raised restriction of a bilinear form is `L^† (♯ h) L`: for `k = h (L ·, L ·)`,
 `♯ (k u) = L^† (♯ (h (L u)))`. -/
 theorem sharpL_eq_adjoint_sharpL {L : U →L[ℝ] V} {h : V →L[ℝ] V →L[ℝ] ℝ}
     {k : U →L[ℝ] U →L[ℝ] ℝ} (hk : ∀ u v, k u v = h (L u) (L v)) (u : U) :
@@ -65,7 +65,7 @@ theorem sharpL_eq_adjoint_sharpL {L : U →L[ℝ] V} {h : V →L[ℝ] V →L[ℝ
   ext v
   exact hk u v
 
-/-- **The metric trace of a restriction to a nondegenerate hyperplane**: if `L : U → V` is
+/-- The metric trace of a restriction to a nondegenerate hyperplane: if `L : U → V` is
 isometric with image `n^⊥`, `⟪n, n⟫ ≠ 0`, the restriction `k = h (L ·, L ·)` has
 `tr_U k = tr_V h - h(n, n) / ⟪n, n⟫`. -/
 theorem metricTrace_eq_sub_of_isometry {L : U →L[ℝ] V}

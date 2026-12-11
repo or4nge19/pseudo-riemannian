@@ -13,48 +13,62 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Pseudo-inner product spaces
 
-`PseudoInnerProductSpace 𝕜 E` equips a real or complex topological vector space with a
-continuous nondegenerate Hermitian form. Over the reals the form is symmetric bilinear.
-The topology of `E` is part of the input. The instance from `InnerProductSpace 𝕜 E`
-preserves Mathlib's `Inner` operation definitionally.
-
-The field `innerSL` maps each vector to its continuous metric covector. For a finite-dimensional
-Hausdorff real space, `flatEquiv` identifies the space with its continuous dual.
-For a positive inner product in arbitrary dimension, surjectivity is equivalent to completeness.
+A _pseudo-inner product space_ `PseudoInnerProductSpace 𝕜 E` is a real or complex topological
+vector space with a continuous Hermitian form that is nondegenerate: only `0` pairs to zero with
+every vector. Positivity is not assumed, so the topology of `E` is independent data. Every
+`InnerProductSpace` is one, with Mathlib's own `inner`. Over `ℝ` the form is symmetric bilinear;
+its negative and positive inertia indices are the `index` and the `coindex`, and in finite
+dimension `flatEquiv` identifies `E` with its continuous dual.
 
 ## Main definitions
 
-* `PseudoInnerProductSpace 𝕜 E`, `inner 𝕜 v w`, `PseudoInnerProductSpace.innerSL`
-* `PseudoInnerProductSpace.ofBilinForm`: build an instance from a symmetric nondegenerate
-  bilinear form, with no continuity obligation
-* `PseudoInnerProductSpace.flatEquiv`, `sharpEquiv`, `sharpL`: `♭ : E ≃L[ℝ] E⋆` and its inverse
-* `PseudoInnerProductSpace.dualInnerSL`: the induced form on `E⋆`, i.e. the inverse metric
-* `PseudoInnerProductSpace.index`, `coindex`: the negative and positive inertia indices
-  (`sigNeg`/`sigPos` of the associated quadratic form), related by `coindex_add_index_eq_finrank`
-* `PseudoInnerProductSpace.prodDiff`: the standard indefinite model `⟪f, f'⟫ - ⟪g, g'⟫` on `F × G`,
-  with `coindex_prodDiff` and `index_prodDiff` computing its signature; taking `G := ℝ` realises
-  the Lorentzian signature, so the class is non-vacuous in every signature
-* `PseudoInnerProductSpace.eq_zero_of_symm_of_antisymm`: the algebraic identity behind
-  uniqueness of the Levi-Civita connection, independent of signature
+* `PseudoInnerProductSpace 𝕜 E`: the class; `PseudoInnerProductSpace.innerSL` is the form as a
+  continuous sesquilinear map, sending a vector to its metric covector.
+* `PseudoInnerProductSpace.ofBilinForm`: the structure given by a symmetric nondegenerate bilinear
+  form on a finite-dimensional Hausdorff space.
+* `PseudoInnerProductSpace.flatEquiv`, `PseudoInnerProductSpace.sharpEquiv`,
+  `PseudoInnerProductSpace.sharpL`: the musical isomorphisms `♭ : E ≃L[ℝ] E⋆` and `♯`.
+* `PseudoInnerProductSpace.dualInnerSL`, `PseudoInnerProductSpace.dual`: the induced form on `E⋆`,
+  that is the inverse metric.
+* `PseudoInnerProductSpace.index`, `PseudoInnerProductSpace.coindex`: the negative and positive
+  inertia indices, `sigNeg` and `sigPos` of `PseudoInnerProductSpace.toQuadraticForm`.
+* `PseudoInnerProductSpace.prodDiff`: the indefinite form `⟪f, f'⟫ - ⟪g, g'⟫` on `F × G`.
 
-## Acknowledgements
+## Main statements
 
-The design follows Sébastien Gouëzel's proposal on Zulip: a fibrewise class for the bilinear
-form, an instance from `InnerProductSpace`, and a weakening of the smooth bundle-metric class to
-it, so that Riemannian geometry is subsumed rather than duplicated. See
+* `PseudoInnerProductSpace.coindex_add_index_eq_finrank`: in finite dimension the two inertia
+  indices add up to the dimension.
+* `PseudoInnerProductSpace.index_eq_zero_of_posDef`: a positive definite form has index `0`.
+* `PseudoInnerProductSpace.index_dual_eq`: the inverse metric has the same index.
+* `PseudoInnerProductSpace.coindex_prodDiff`, `PseudoInnerProductSpace.index_prodDiff`: `F × G`
+  has coindex `finrank ℝ F` and index `finrank ℝ G`, so every signature occurs.
+* `PseudoInnerProductSpace.eq_zero_of_symm_of_antisymm`: the algebraic identity behind the
+  uniqueness of the Levi-Civita connection, in every signature.
+
+## Implementation notes
+
+The class extends `Inner` and stores `innerSL` with the law `inner_eq_innerSL`, so the instance
+from `InnerProductSpace` keeps Mathlib's `inner` definitionally and every Mathlib `inner_*` lemma
+applies verbatim in the positive definite case. This follows Sébastien Gouëzel's proposal on
+Zulip:
 https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991
+
+Nondegeneracy is the kernel condition. In infinite dimension it is weaker than Lang's
+non-singularity (V, §6), which asks `♭` to be a topological isomorphism onto the dual; the class
+does not assume it, and the musical isomorphisms are built in finite dimension only. In infinite
+dimension `index` and `coindex` are `0`, since `sigNeg` and `sigPos` are bounded by
+`Module.finrank`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press,
+  1983, chapter 2.
+* Serge Lang, *Differential and Riemannian Manifolds*, Graduate Texts in Mathematics 160,
+  Springer, 1995, chapter V, §6.
 
 ## Tags
 
 pseudo-inner product, nondegenerate bilinear form, musical isomorphism, index raising, signature
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Analysis/InnerProductSpace/Pseudo.lean`, under the fork's names (mode K in
-`CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to Mathlib
-`d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged copies.
-Declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -70,14 +84,12 @@ Here `Pseudo` means *indefinite*, as in "pseudo-Riemannian", not the usual Mathl
 dropping a separation axiom: nondegeneracy is retained. -/
 class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] extends Inner 𝕜 E where
-  /-- The pairing as a continuous sesquilinear map: conjugate-linear in the first slot and linear
-  in the second, exactly like Mathlib's `innerSL`. It sends a vector to its metric covector `♭ v`. -/
+  /-- The pairing as a continuous sesquilinear map, conjugate-linear in the first slot like
+  Mathlib's `innerSL`. It sends a vector to its metric covector `♭ v`. -/
   innerSL : E →L⋆[𝕜] E →L[𝕜] 𝕜
-  /-- The `Inner` structure is the one carried by `innerSL`.
-
-  Both are stored, tied by this law, so that an `InnerProductSpace` supplies its *own* `Inner`
-  instance: the two are then definitionally equal, and every `inner_*` lemma of Mathlib applies
-  verbatim in the positive-definite case with no restatement and no bridging simp lemma. -/
+  /-- The `Inner` structure is the one carried by `innerSL`. Both are stored, so that an
+  `InnerProductSpace` supplies its own `Inner` instance and Mathlib's `inner_*` lemmas apply
+  verbatim in the positive definite case. -/
   inner_eq_innerSL : ∀ v w : E, inner v w = innerSL v w
   /-- The pairing is conjugate-symmetric. Over `ℝ` this is plain symmetry. -/
   innerSL_conj_symm : ∀ v w : E, conj (innerSL v w) = innerSL w v
@@ -118,7 +130,8 @@ lemma eq_zero_of_inner_right_eq_zero {w : E} (h : ∀ v : E, inner 𝕜 v w = 0)
 
 These generalise Mathlib's root-level `inner_add_left` and friends from `InnerProductSpace` to the
 present weaker class, so they live in this namespace (as `CStarModule.inner_add_right` does for
-`CStarModule`). Each is immediate from the continuous sesquilinear map underlying the pairing. -/
+`CStarModule`). Each is immediate from the continuous sesquilinear map underlying the pairing.
+With the namespace open, an unqualified `inner_add_left` is ambiguous with the root lemma. -/
 
 @[simp] lemma inner_zero_left (w : E) : inner 𝕜 (0 : E) w = 0 := by
   simp [← innerSL_apply]
@@ -199,19 +212,15 @@ variable [PseudoInnerProductSpace ℝ E]
 lemma inner_comm (v w : E) : inner ℝ v w = inner ℝ w v := by
   simpa using inner_conj_symm (𝕜 := ℝ) v w
 
-@[simp] lemma real_inner_smul_left (c : ℝ) (v w : E) :
+lemma real_inner_smul_left (c : ℝ) (v w : E) :
     inner ℝ (c • v) w = c * inner ℝ v w := by
   simp
 
 /-! ### The Levi-Civita rigidity identity -/
 
-/-- A map that is symmetric in its two arguments and antisymmetric against the form in its
-outer arguments vanishes.
-
-This is the algebraic content of the uniqueness of the Levi-Civita connection: the difference
-tensor `S` of two connections is symmetric when both are torsion-free, and satisfies
-`⟪S u v, w⟫ = -⟪S w v, u⟫` when both are metric, and these two together force `S = 0`. Only
-symmetry and nondegeneracy of the form are used, so the statement is insensitive to signature. -/
+/-- A map `S` symmetric in its two arguments with `⟪S u v, w⟫ = -⟪S w v, u⟫` vanishes; only
+symmetry and nondegeneracy of the form are used. Applied to the difference of two torsion-free
+metric connections, this is the uniqueness of the Levi-Civita connection in every signature. -/
 lemma eq_zero_of_symm_of_antisymm {S : E → E → E} (hsymm : ∀ u v, S u v = S v u)
     (hanti : ∀ u v w, inner ℝ (S u v) w = -inner ℝ (S w v) u) (u v : E) :
     S u v = 0 := by
@@ -367,18 +376,19 @@ end Musical
 variable (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
   [PseudoInnerProductSpace ℝ E]
 
-/-- The index, or negative inertia: the largest dimension of a subspace on which the form is
-negative definite. Index `0` is the Riemannian case.
+/-- The _index_, or negative inertia: the largest dimension of a subspace on which the form is
+negative definite; `0` when `E` is infinite-dimensional. A positive definite form has index `0`
+(`index_eq_zero_of_posDef`).
 
-Both inertia indices are provided, and `coindex_add_index_eq_finrank` relates them, so that a
-statement can be phrased in either signature convention without an adapter: a Lorentzian form has
-index `1` in the `(-, +, …, +)` convention and coindex `1` in the `(+, -, …, -)` one. -/
+With `coindex` and `coindex_add_index_eq_finrank`, a statement can be phrased in either signature
+convention: a Lorentzian form has index `1` in the `(-, +, …, +)` convention and coindex `1` in
+the `(+, -, …, -)` one. -/
 noncomputable def index : ℕ := sigNeg (toQuadraticForm E)
 
 lemma index_def : index E = sigNeg (toQuadraticForm E) := rfl
 
-/-- The coindex, or positive inertia: the largest dimension of a subspace on which the form is
-positive definite. See `index` for the relation between the two conventions. -/
+/-- The _coindex_, or positive inertia: the largest dimension of a subspace on which the form is
+positive definite; `0` when `E` is infinite-dimensional. -/
 noncomputable def coindex : ℕ := sigPos (toQuadraticForm E)
 
 lemma coindex_def : coindex E = sigPos (toQuadraticForm E) := rfl
@@ -398,7 +408,7 @@ lemma radical_toQuadraticForm_eq_bot : (toQuadraticForm E).radical = ⊥ := by
 
 variable {E} in
 /-- A form of positive coindex lives on a finite-dimensional space: in infinite dimension
-`Module.finrank` vanishes, and `QuadraticForm.sigPos` is bounded by it. -/
+`Module.finrank` vanishes, and `sigPos` is bounded by it. -/
 lemma finiteDimensional_of_coindex_pos (h : 0 < coindex E) : FiniteDimensional ℝ E :=
   Module.finite_of_finrank_pos (lt_of_lt_of_le h (sigPos_le_finrank (toQuadraticForm E)))
 
@@ -409,7 +419,7 @@ lemma finiteDimensional_of_index_pos (h : 0 < index E) : FiniteDimensional ℝ E
 
 variable [FiniteDimensional ℝ E]
 
-/-- **The two inertia indices add up to the dimension.** The form is nondegenerate, so its radical
+/-- The two inertia indices add up to the dimension. The form is nondegenerate, so its radical
 is trivial and Sylvester's law of inertia leaves nothing else. This is what lets a statement be
 translated between the `(+, -, …, -)` and `(-, +, …, +)` conventions. -/
 lemma coindex_add_index_eq_finrank : coindex E + index E = Module.finrank ℝ E := by
@@ -462,7 +472,7 @@ lemma index_dual_eq [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [T2Space E]
     (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := E)) (dualInnerSL E)
     (flatEquiv E).toLinearEquiv key).symm
 
-/-- Riemannian geometry is the index-zero case. -/
+/-- A finite-dimensional real inner product space has index `0`. -/
 @[simp]
 lemma index_eq_zero_of_innerProductSpace (F : Type*) [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] : index F = 0 :=
@@ -501,16 +511,13 @@ lemma prodDiffSL_nondegenerate (v : F × G) (hv : ∀ w, prodDiffSL F G v w = 0)
   have e2 : v.2 = 0 := inner_self_eq_zero (𝕜 := ℝ) |>.mp (by linarith)
   exact Prod.ext e1 e2
 
-/-- The pseudo-inner product on `F × G` given by `⟪(f, g), (f', g')⟫ = ⟪f, f'⟫ - ⟪g, g'⟫`.
+/-- The pseudo-inner product `⟪(f, g), (f', g')⟫ = ⟪f, f'⟫ - ⟪g, g'⟫` on `F × G`, of coindex
+`finrank ℝ F` and index `finrank ℝ G` (`coindex_prodDiff`, `index_prodDiff`). With `G := ℝ` it is
+Lorentzian; `F := EuclideanSpace ℝ (Fin 3)`, `G := ℝ` is Minkowski space in the `(-, +, +, +)`
+convention.
 
-This is the standard model of an indefinite form: by Sylvester's law of inertia every
-finite-dimensional pseudo-inner product space is isometric to one of these, with `F` of dimension
-the coindex and `G` of dimension the index (`coindex_prodDiff`, `index_prodDiff`). Taking
-`G := ℝ` produces the Lorentzian signature; `F := EuclideanSpace ℝ (Fin 3)` with `G := ℝ` is
-Minkowski spacetime in the `(-, +, +, +)` convention.
-
-Deliberately a `def` and not an instance: `F × G` already carries the *positive* inner product, so
-registering this globally would create a diamond. Use it through `letI`. -/
+A `def`, used through `letI`: as an instance it would impose this indefinite form on every product
+of inner product spaces. -/
 @[reducible] noncomputable def prodDiff : PseudoInnerProductSpace ℝ (F × G) where
   toInner := ⟨fun v w ↦ prodDiffSL F G v w⟩
   innerSL := prodDiffSL F G
@@ -546,7 +553,7 @@ private lemma posDef_restrict_snd :
 
 variable [FiniteDimensional ℝ F] [FiniteDimensional ℝ G]
 
-/-- **The model realises every signature.** The positive part of `F × G` has dimension
+/-- The model realises every signature. The positive part of `F × G` has dimension
 `finrank ℝ F`. -/
 lemma coindex_prodDiff :
     letI := prodDiff F G

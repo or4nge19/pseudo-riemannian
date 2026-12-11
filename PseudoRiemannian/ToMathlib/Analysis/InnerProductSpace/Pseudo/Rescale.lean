@@ -12,13 +12,10 @@ public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 # Rescaled and negated pseudo-inner products
 
 A nonzero multiple `c ⟪·, ·⟫` of a pseudo-inner product is again one. Raising an index with it is
-`c⁻¹` times raising with `⟪·, ·⟫`, so metric traces scale by `c⁻¹`. **The scaling rule**: `c > 0`
-keeps the inertia indices and `c < 0` exchanges them. For `c = -1` this is the linear algebra of
-the bridge between the `(-, +, …, +)` and `(+, -, …, -)` conventions for Lorentzian metrics
-(O'Neill, Chapter 3, homothetic metrics); for `c = f² > 0` it is the fibre of a warped product.
-
-The rescaled forms are `def`s, never instances: `V` already carries `⟪·, ·⟫`, and they are used
-through `letI`. Nonvanishing of `c` is the class `NeZero c`; `NeZero.neg` supplies it for `-1`.
+`c⁻¹` times raising with `⟪·, ·⟫`, so metric traces scale by `c⁻¹`. By the _scaling rule_, `c > 0`
+keeps the inertia indices and `c < 0` exchanges them. For `c = -1` this relates the
+`(-, +, …, +)` and `(+, -, …, -)` conventions for Lorentzian metrics; for `c = f² > 0` it is the
+fibre of a warped product.
 
 ## Main definitions
 
@@ -35,13 +32,13 @@ through `letI`. Nonvanishing of `c` is the class `NeZero c`; `NeZero.neg` suppli
 * `sigPos_smul_of_pos`, `sigNeg_smul_of_pos`, `sigPos_smul_of_neg`, `sigNeg_smul_of_neg`: the
   scaling rule for the inertia indices of a real quadratic form.
 * `PseudoInnerProductSpace.toQuadraticForm_rescale`, `index_rescale_of_pos`,
-  `index_rescale_of_neg`, `coindex_rescale_of_pos`, `coindex_rescale_of_neg`: **the scaling rule**
+  `index_rescale_of_neg`, `coindex_rescale_of_pos`, `coindex_rescale_of_neg`: the scaling rule
   for `c ⟪·, ·⟫`.
 
 ## Implementation notes
 
-The four scaling lemmas for `sigPos` and `sigNeg` belong to
-`Mathlib/LinearAlgebra/QuadraticForm/Signature.lean`; they are staged here with their consumer.
+The rescaled forms are `def`s used through `letI`, never instances, since `V` already carries
+`⟪·, ·⟫`. Nonvanishing of `c` is the class `NeZero c`, which `NeZero.neg` supplies for `-1`.
 
 ## References
 
@@ -58,7 +55,7 @@ section Signature
 variable {M : Type*} [AddCommGroup M] [Module ℝ M] [Module.Finite ℝ M] (Q : QuadraticForm ℝ M)
   {c : ℝ}
 
-/-- **A positive multiple of a real quadratic form has the same positive index**: a subspace is
+/-- A positive multiple of a real quadratic form has the same positive index: a subspace is
 positive definite for `c • Q`, `c > 0`, exactly when it is for `Q`. -/
 theorem sigPos_smul_of_pos (hc : 0 < c) : sigPos (c • Q) = sigPos Q := by
   have key (N : Submodule ℝ M) : ((c • Q).restrict N).PosDef ↔ (Q.restrict N).PosDef := by
@@ -76,7 +73,7 @@ theorem sigNeg_smul_of_pos (hc : 0 < c) : sigNeg (c • Q) = sigNeg Q := by
     simp
   rw [← sigPos_neg, ← sigPos_neg (Q := Q), h, sigPos_smul_of_pos _ hc]
 
-/-- **A negative multiple of a real quadratic form exchanges the inertia indices**: its positive
+/-- A negative multiple of a real quadratic form exchanges the inertia indices: its positive
 index is the negative index of the form. -/
 theorem sigPos_smul_of_neg (hc : c < 0) : sigPos (c • Q) = sigNeg Q := by
   have h : c • Q = (-c) • -Q := by
@@ -100,7 +97,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 
 @[expose] public section
 
-/-- **The rescaled pseudo-inner product** `c ⟪·, ·⟫` for `c ≠ 0`. Deliberately a `def`: use it
+/-- The rescaled pseudo-inner product `c ⟪·, ·⟫` for `c ≠ 0`. Deliberately a `def`: use it
 through `letI`. -/
 @[reducible] noncomputable def rescale (c : ℝ) [NeZero c] : PseudoInnerProductSpace ℝ V where
   toInner := ⟨fun v w ↦ c * inner ℝ v w⟩
@@ -116,7 +113,7 @@ through `letI`. -/
     simp only [smul_apply, smul_eq_mul, innerSL_apply] at this
     exact (mul_eq_zero.mp this).resolve_left (NeZero.ne c)
 
-/-- **The negated pseudo-inner product** `-⟪·, ·⟫`, exchanging the two signature conventions. -/
+/-- The negated pseudo-inner product `-⟪·, ·⟫`, exchanging the two signature conventions. -/
 @[reducible] noncomputable def neg : PseudoInnerProductSpace ℝ V :=
   rescale (-1)
 
@@ -176,7 +173,7 @@ theorem toQuadraticForm_neg :
   exact inner_neg v v
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-/-- **Negation exchanges index and coindex**, hence the two signature conventions. -/
+/-- Negation exchanges index and coindex, hence the two signature conventions. -/
 theorem index_neg : (letI := neg (V := V); index V) = coindex V := by
   rw [show (letI := neg (V := V); index V) = sigNeg (letI := neg (V := V); toQuadraticForm V)
     from rfl, toQuadraticForm_neg, sigNeg_neg]
@@ -201,7 +198,7 @@ theorem toQuadraticForm_rescale (c : ℝ) [NeZero c] :
 variable {c : ℝ} [NeZero c]
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
-/-- **The scaling rule**: a positive multiple of the form has the same index. -/
+/-- The scaling rule: a positive multiple of the form has the same index. -/
 theorem index_rescale_of_pos (hc : 0 < c) : (letI := rescale (V := V) c; index V) = index V := by
   rw [show (letI := rescale (V := V) c; index V) = sigNeg (letI := rescale (V := V) c;
     toQuadraticForm V) from rfl, toQuadraticForm_rescale, sigNeg_smul_of_pos _ hc]
@@ -216,7 +213,7 @@ theorem coindex_rescale_of_pos (hc : 0 < c) :
   rfl
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
-/-- **The scaling rule**: a negative multiple of the form has the coindex as index. -/
+/-- The scaling rule: a negative multiple of the form has the coindex as index. -/
 theorem index_rescale_of_neg (hc : c < 0) : (letI := rescale (V := V) c; index V) = coindex V := by
   rw [show (letI := rescale (V := V) c; index V) = sigNeg (letI := rescale (V := V) c;
     toQuadraticForm V) from rfl, toQuadraticForm_rescale, sigNeg_smul_of_neg _ hc]
@@ -229,14 +226,5 @@ theorem coindex_rescale_of_neg (hc : c < 0) :
   rw [show (letI := rescale (V := V) c; coindex V) = sigPos (letI := rescale (V := V) c;
     toQuadraticForm V) from rfl, toQuadraticForm_rescale, sigPos_smul_of_neg _ hc]
   rfl
-
-@[deprecated (since := "2026-10-14")] alias rescale_inner := inner_rescale
-@[deprecated (since := "2026-10-14")] alias rescale_innerSL := innerSL_rescale
-@[deprecated (since := "2026-10-14")] alias neg_inner := inner_neg
-@[deprecated (since := "2026-10-14")] alias rescale_sharpL := sharpL_rescale
-@[deprecated (since := "2026-10-14")] alias rescale_metricTrace := metricTrace_rescale
-@[deprecated (since := "2026-10-14")] alias neg_toQuadraticForm := toQuadraticForm_neg
-@[deprecated (since := "2026-10-14")] alias neg_index := index_neg
-@[deprecated (since := "2026-10-14")] alias neg_coindex := coindex_neg
 
 end PseudoInnerProductSpace

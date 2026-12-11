@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Trace
 # Adjoints of maps between pseudo-inner product spaces, and tangential and normal parts
 
 For a continuous linear map `L : U → W` between pseudo-inner product spaces, `U` of finite
-dimension, the **adjoint** `L^† : W → U` is characterized by `⟪L^† z, u⟫ = ⟪z, L u⟫`; it raises
+dimension, the _adjoint_ `L^† : W → U` is characterized by `⟪L^† z, u⟫ = ⟪z, L u⟫`; it raises
 the covector `z ↦ ⟪z, L ·⟫` with the inverse metric of `U`. No positivity is used.
 
 When `L` is isometric, `⟪L u, L v⟫ = ⟪u, v⟫`, it is injective, `L^† L = 1`, and every `z ∈ W`
@@ -38,8 +38,13 @@ endomorphism splits as `tr A = tr (L^† A L) + ⟪A n, n⟫ / ⟪n, n⟫`.
   maps of the form; `inner_self_apply_eq_zero_of_isSkewAdjoint`.
 * `PseudoInnerProductSpace.normalPart_eq_smul`: in codimension one, the normal part is the
   projection on the normal line.
-* `PseudoInnerProductSpace.trace_eq_trace_adjoint_comp_add`: **the trace splits into a tangential
-  trace and a normal term**.
+* `PseudoInnerProductSpace.trace_eq_trace_adjoint_comp_add`: in codimension one the trace splits
+  into a tangential trace and a normal term.
+
+## TODO
+
+In the positive definite case, `PseudoInnerProductSpace.adjoint` agrees with Mathlib's
+`ContinuousLinearMap.adjoint`; this is not proved here.
 
 ## References
 
@@ -60,7 +65,7 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
 
 @[expose] public section
 
-/-- **The adjoint** `L^† : W → U` of a continuous linear map `L : U → W` between pseudo-inner
+/-- The adjoint `L^† : W → U` of a continuous linear map `L : U → W` between pseudo-inner
 product spaces, `⟪L^† z, u⟫ = ⟪z, L u⟫`: the covector `⟪z, L ·⟫` raised by the inverse metric of
 `U`. -/
 noncomputable def adjoint (L : U →L[ℝ] W) : W →L[ℝ] U :=
@@ -72,7 +77,7 @@ theorem adjoint_apply (L : U →L[ℝ] W) (z : W) :
     adjoint L z = sharpL U ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) z ∘L L) :=
   rfl
 
-/-- **The defining identity of the adjoint**, `⟪L^† z, u⟫ = ⟪z, L u⟫`. -/
+/-- The defining identity of the adjoint, `⟪L^† z, u⟫ = ⟪z, L u⟫`. -/
 @[simp]
 theorem inner_adjoint_left (L : U →L[ℝ] W) (z : W) (u : U) :
     inner ℝ (adjoint L z) u = inner ℝ z (L u) := by
@@ -100,7 +105,7 @@ variable [IsTopologicalAddGroup W]
 
 @[expose] public section
 
-/-- **The normal part** relative to `L`, `z ↦ z - L (L^† z)`; for an isometric `L` it is the
+/-- The normal part relative to `L`, `z ↦ z - L (L^† z)`; for an isometric `L` it is the
 orthogonal projection onto `(L U)^⊥` (O'Neill's `nor`). -/
 noncomputable def normalPart (L : U →L[ℝ] W) : W →L[ℝ] W :=
   ContinuousLinearMap.id ℝ W - L ∘L adjoint L
@@ -118,7 +123,7 @@ theorem apply_adjoint_add_normalPart (L : U →L[ℝ] W) (z : W) :
 
 variable {L : U →L[ℝ] W}
 
-/-- **The normal part is normal**: `⟪nor z, L u⟫ = 0` for an isometry `L`. -/
+/-- The normal part is normal: `⟪nor z, L u⟫ = 0` for an isometry `L`. -/
 @[simp]
 theorem inner_normalPart_apply (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v) (z : W) (u : U) :
     inner ℝ (normalPart L z) (L u) = 0 := by
@@ -140,7 +145,7 @@ section Hyperplane
 
 variable [FiniteDimensional ℝ W] {n : W}
 
-/-- **The normal part in codimension one** is the projection on the normal line,
+/-- In codimension one the normal part is the projection on the normal line,
 `nor z = (⟪z, n⟫ / ⟪n, n⟫) n`. -/
 theorem normalPart_eq_smul (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
     (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
@@ -164,7 +169,7 @@ theorem apply_adjoint_add_smul (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ 
     L (adjoint L z) + (inner ℝ z n / inner ℝ n n) • n = z := by
   rw [← normalPart_eq_smul hL hn hnn hdim, apply_adjoint_add_normalPart]
 
-/-- **The trace splits into a tangential trace and a normal term**:
+/-- The trace splits into a tangential trace and a normal term:
 `tr A = tr (L^† A L) + ⟪A n, n⟫ / ⟪n, n⟫` in codimension one. -/
 theorem trace_eq_trace_adjoint_comp_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
     (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)

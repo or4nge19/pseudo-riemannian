@@ -13,60 +13,29 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 # Frames adapted to a null vector
 
 In a pseudo-inner product space `V`, a frame indexed by `Option (Option ι)` is adapted to a null
-vector `l` when `b none = l`, the vector `n = b (some none)` is transverse, `⟪l, n⟫ = -1`, and
-the remaining vectors `w i = b (some (some i))` are orthogonal to `l`. Then the coordinate along
-`n` is `-⟪l, ·⟫` (`PseudoInnerProductSpace.repr_some_none_eq_neg_inner`); if moreover the `w i`
-are orthonormal and orthogonal to `n`, their coordinates are the pairings `⟪w i, ·⟫`
-(`PseudoInnerProductSpace.repr_some_some_eq_inner`). Such a frame exists as soon as the Gram
-matrix of the `w i` is invertible, `⟪l, n⟫ ≠ 0` and `dim V = card ι + 2`
-(`PseudoInnerProductSpace.exists_basis_of_null_cut`): pairing a vanishing combination with `l`
-kills the coefficient of `n`, pairing with the `w j` kills those of the `w i`, and `l ≠ 0`.
+vector `l` when `b none = l`, the vector `n = b (some none)` satisfies `⟪l, n⟫ = -1`, and the
+_screen_ vectors `w i = b (some (some i))` are orthogonal to `l`. The coordinate along `n` is then
+`-⟪l, ·⟫`, and, for an orthonormal screen orthogonal to `n`, the screen coordinates are the
+pairings `⟪w i, ·⟫`. Such a frame exists when the Gram matrix of the `w i` is invertible and
+`dim V = card ι + 2`; conversely the screen of an adapted frame is nondegenerate. These are the
+frames of the null Raychaudhuri equation `CovariantDerivative.raychaudhuri_null`.
 
-Conversely the screen of an adapted frame is nondegenerate: its Gram matrix is invertible
-(`PseudoInnerProductSpace.det_gram_screen_ne_zero`), because a screen combination orthogonal to
-the screen and to `l` differs from a multiple of `l` by a vector orthogonal to the whole frame.
-Against a second adapted frame `o` with orthonormal screen the Gram matrix of any family
-orthogonal to `l` is `Mᵀ M`, `M` its screen coordinates in `o`
-(`PseudoInnerProductSpace.gram_eq_transpose_mul`), so its determinant is `(det M)² ≥ 0`
-(`PseudoInnerProductSpace.det_gram_nonneg`).
+## Main statements
 
-These are the frames of the null Raychaudhuri equation `CovariantDerivative.raychaudhuri_null`:
-`l` the generator, `w` connecting fields or an orthonormal screen frame.
+* `PseudoInnerProductSpace.repr_some_none_eq_neg_inner`,
+  `PseudoInnerProductSpace.repr_some_some_eq_inner`: the coordinates in an adapted frame.
+* `PseudoInnerProductSpace.exists_basis_of_null_cut`: `l`, `n` and a screen with invertible Gram
+  matrix form a basis when `dim V = card ι + 2`.
+* `PseudoInnerProductSpace.det_gram_screen_ne_zero`: the screen of an adapted frame has invertible
+  Gram matrix.
+* `PseudoInnerProductSpace.gram_eq_transpose_mul`, `PseudoInnerProductSpace.det_gram_nonneg`:
+  against an orthonormal screen, the Gram matrix of a family orthogonal to `l` is `Mᵀ M`, so its
+  determinant is nonnegative.
 
-## Hypotheses
+## Implementation notes
 
-Every hypothesis below is FORCED.
-
-* `repr_some_none_eq_neg_inner`: `hl`, `hln : ⟪l, n⟫ = -1`, `hlw`. The conclusion evaluated at
-  `v = l`, `v = n` and `v = w i` is `0 = -⟪l, l⟫`, `1 = -⟪l, n⟫` and `0 = -⟪l, w i⟫`.
-* `repr_some_some_eq_inner`: `h₁`, `h₂`, `h₃`. The conclusion at `v = l`, `n`, `w j` is
-  `0 = ⟪w i, l⟫`, `0 = ⟪w i, n⟫` and `δᵢⱼ = ⟪w i, w j⟫`.
-* `exists_basis_of_null_cut`:
-  * `hl`, `l` null: in the Euclidean plane (`ι` empty) `l = e₁`, `n = -e₁` have `⟪l, n⟫ = -1`
-    and are dependent.
-  * `hln : ⟪l, n⟫ ≠ 0` (the frame then has transverse coordinate `-⟪l, ·⟫ / ⟪l, n⟫`; the value
-    `-1` is only the normalization of `repr_some_none_eq_neg_inner`): for `n = l` the family is
-    dependent.
-  * `hlw`: in Minkowski 3-space (`η = diag(-1, 1, 1)`, `ι` a point) `l = (1, 1, 0)`,
-    `n = w = (1, 0, 0)` have `⟪l, n⟫ = -1` and Gram matrix `(-1)`, and the family is dependent.
-  * `hG`, invertible Gram matrix: for `w = 0` and `ι` nonempty the family is dependent.
-  * `hdim : finrank ℝ V = card ι + 2`: a basis indexed by `Option (Option ι)` has `card ι + 2`
-    elements.
-* `det_gram_screen_ne_zero`, `hn`: in Minkowski 3-space (`η = diag(-1, 1, 1)`, `ι` a point) the
-  basis `((0, 0, 1), (0, 1, 0), (1, 1, 0))` has null screen vector, so its screen Gram matrix
-  is `(0)`.
-* `gram_eq_transpose_mul` and `det_gram_nonneg`, in Minkowski 3-space with `ι` a point and
-  `o₁ = (0, 0, 1)`:
-  * `hw`: for `w = o (some none)` the right side is `0` and the left side `⟪n, n⟫`, which is `-1`
-    for `l = (1, 1, 0)`, `n = (1, 0, 0)`.
-  * `hs`: doubling the screen vector of an adapted orthonormal frame multiplies the right side by
-    `4`.
-  * `hn`: the frame `((1, 0, 0), (0, 1, 0), o₁)` satisfies `hs`, and `w = (0, 1, 0)` is orthogonal
-    to its first vector; the left side is `1`, the right side `0`.
-
-  For `det_gram_nonneg` the same hypotheses are FORCED by signature: in `ℝ^{2,2}` the screen of a
-  null vector has signature `(1, 1)`, no adapted frame has an orthonormal screen, and the screen
-  Gram determinant of every adapted frame is negative.
+The orthonormality of the screen in `det_gram_nonneg` is needed: in signature `(2, 2)` the screen
+of a null vector has signature `(1, 1)`, and every adapted screen has negative Gram determinant.
 -/
 
 public section
@@ -89,7 +58,7 @@ theorem inner_eq_sum_repr (b : Basis (Option (Option ι)) ℝ V) (l v : V) :
   ring
 
 omit [DecidableEq ι] in
-/-- **The transverse coordinate of a null-adapted frame**: if `b none = l` is null,
+/-- The transverse coordinate of a null-adapted frame: if `b none = l` is null,
 `⟪l, b (some none)⟫ = -1` and the remaining vectors are orthogonal to `l`, then the coordinate
 along `b (some none)` is `-⟪l, ·⟫`. -/
 theorem repr_some_none_eq_neg_inner (b : Basis (Option (Option ι)) ℝ V)
@@ -99,7 +68,7 @@ theorem repr_some_none_eq_neg_inner (b : Basis (Option (Option ι)) ℝ V)
   rw [inner_eq_sum_repr b (b none) v, hl, hln]
   simp [hlw]
 
-/-- **The screen coordinates of an orthonormal null-adapted frame** are the pairings with the
+/-- The screen coordinates of an orthonormal null-adapted frame are the pairings with the
 screen vectors, when these are orthonormal and orthogonal to the first two frame vectors. -/
 theorem repr_some_some_eq_inner (b : Basis (Option (Option ι)) ℝ V)
     (h₁ : ∀ i, inner ℝ (b (some (some i))) (b none) = 0)
@@ -109,7 +78,7 @@ theorem repr_some_some_eq_inner (b : Basis (Option (Option ι)) ℝ V)
   rw [inner_eq_sum_repr b (b (some (some i))) v, h₁, h₂]
   simp [h₃]
 
-/-- **A null vector, a transverse vector and a nondegenerate cut form a frame**: if `l` is null,
+/-- A null vector, a transverse vector and a nondegenerate cut form a frame: if `l` is null,
 `⟪l, n⟫ ≠ 0`, the `w i` are orthogonal to `l` with invertible Gram matrix, and
 `dim V = card ι + 2`, then `(l, n, w)` is a basis of `V`. -/
 theorem exists_basis_of_null_cut {l n : V} {w : ι → V} (hl : inner ℝ l l = 0)
@@ -149,7 +118,7 @@ theorem exists_basis_of_null_cut {l n : V} {w : ι → V} (hl : inner ℝ l l = 
     rw [coe_basisOfLinearIndependentOfCardEqFinrank]
   all_goals rfl
 
-/-- **The screen of a null-adapted frame is nondegenerate**: if the coordinate along
+/-- The screen of a null-adapted frame is nondegenerate: if the coordinate along
 `b (some none)` is `-⟪b none, ·⟫`, the Gram matrix of the screen vectors `b (some (some i))` is
 invertible. A screen combination `w` orthogonal to the screen has `w + ⟪w, b (some none)⟫ b none`
 orthogonal to the whole frame, so `w` is a multiple of `b none`, and its screen coordinates
@@ -185,10 +154,10 @@ theorem det_gram_screen_ne_zero (b : Basis (Option (Option ι)) ℝ V)
   simpa [hw, Finsupp.single_apply] using h
 
 omit [DecidableEq ι] in
-/-- **Gram matrices against an orthonormal null screen**: if `o` is adapted to the null vector
+/-- Gram matrices against an orthonormal null screen: if `o` is adapted to the null vector
 `o none` with orthonormal screen (`hn`, `hs`), the Gram matrix of a family orthogonal to `o none`
 is `Mᵀ M`, where `M k i = ⟪o (some (some k)), w i⟫` are its screen coordinates. -/
-theorem gram_eq_transpose_mul {κ : Type*} [Fintype κ] (o : Basis (Option (Option ι)) ℝ V)
+theorem gram_eq_transpose_mul {κ : Type*} (o : Basis (Option (Option ι)) ℝ V)
     (hn : ∀ v, o.repr v (some none) = -inner ℝ (o none) v)
     (hs : ∀ i v, o.repr v (some (some i)) = inner ℝ (o (some (some i))) v)
     {w : κ → V} (hw : ∀ i, inner ℝ (o none) (w i) = 0) :
@@ -200,7 +169,7 @@ theorem gram_eq_transpose_mul {κ : Type*} [Fintype κ] (o : Basis (Option (Opti
   simp only [hn, hs, hw, inner_comm (w i), neg_zero, zero_mul, add_zero, zero_add,
     Matrix.transpose_apply, Matrix.of_apply, mul_comm]
 
-/-- **The Gram determinant against an orthonormal null screen is nonnegative**: it is
+/-- The Gram determinant against an orthonormal null screen is nonnegative: it is
 `(det M)²` (`gram_eq_transpose_mul`). -/
 theorem det_gram_nonneg (o : Basis (Option (Option ι)) ℝ V)
     (hn : ∀ v, o.repr v (some none) = -inner ℝ (o none) v)

@@ -9,6 +9,18 @@ public import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 # Completeness and the Riesz map
+
+A real or complex inner product space is complete exactly when its Riesz map
+`InnerProductSpace.toDualMap` is surjective, that is when every continuous linear functional is
+represented by the inner product. For a Hilbert space the map is surjective by Mathlib's
+`InnerProductSpace.toDual`; that surjectivity forces completeness is proved here.
+
+## Main statements
+
+* `InnerProductSpace.surjective_toDualMap_iff_completeSpace`: the Riesz map is surjective iff the
+  space is complete.
+* `Submodule.surjective_toDualMap_iff_isClosed`: in a Hilbert space, the Riesz map of a subspace
+  is surjective iff the subspace is closed.
 -/
 
 public section
@@ -29,8 +41,8 @@ theorem InnerProductSpace.surjective_toDualMap_iff_completeSpace (𝕜 E : Type*
 
 /-- In a Hilbert space, precisely the closed subspaces represent every continuous functional
 by their inherited inner product. -/
-theorem Submodule.surjective_toDualMap_iff_isClosed (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
-    [CompleteSpace H] (V : Submodule 𝕜 H) :
+theorem Submodule.surjective_toDualMap_iff_isClosed (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H]
+    [InnerProductSpace 𝕜 H] [CompleteSpace H] (V : Submodule 𝕜 H) :
     Function.Surjective (toDualMap 𝕜 V) ↔ IsClosed (V : Set H) := by
   exact (surjective_toDualMap_iff_completeSpace 𝕜 V).trans
     ((completeSpace_coe_iff_isComplete (s := (V : Set H))).trans

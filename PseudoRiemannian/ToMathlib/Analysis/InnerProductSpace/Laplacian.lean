@@ -12,24 +12,13 @@ public import Mathlib.Analysis.InnerProductSpace.Laplacian
 /-!
 # The Leibniz rule for the Laplacian
 
-Mathlib's `Mathlib/Analysis/InnerProductSpace/Laplacian.lean` makes `Δ` additive and compatible
-with scalars and with continuous linear maps on the values. This file owns the product rule
-`Δ (f g) = f Δg + 2 ⟪∇f, ∇g⟫ + g Δf` for scalar functions twice differentiable at a point.
+Mathlib's Laplacian `Δ` is additive and compatible with scalars and with continuous linear maps on
+the values. This file proves the product rule `Δ (f g) = f Δg + 2 ⟪∇f, ∇g⟫ + g Δf` for scalar
+functions twice differentiable at a point.
 
 ## Main statements
 
 * `ContDiffAt.laplacian_fun_mul`: the **Leibniz rule** for `Δ`.
-
-## Staging
-
-Staged copy of `ContDiffAt.laplacian_fun_mul` from TauCetiProject/TauCeti
-`TauCeti/Analysis/InnerProductSpace/Laplacian/Basic.lean` at commit `a65dead` (Apache 2.0, Lean
-`v4.35.0-rc3`), verbatim and under its root name, at its Mathlib target path. It is staged here
-rather than under `ToTauCeti` because its consumers are `ToMathlib` files, which may not import
-`ToTauCeti`; the copy is deleted when Mathlib or the common TauCeti pin provides it. The rest of
-the origin file (isometry, translation and dilation invariance, `laplacian_eq_traceL`,
-`laplacian_norm_sq`, the radial chain rule, the vector-valued Leibniz rule, locality) is not
-staged: no declaration here uses it. mathlib4 PR #43604 (open) adds the dilation law only.
 -/
 
 public section
