@@ -12,32 +12,27 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 The hyperbolic addition formula `tanh (x + y) = (tanh x + tanh y) / (1 + tanh x tanh y)`, from the
 addition formulas for `sinh` and `cosh` divided by `cosh x cosh y > 0`, its subtraction form, and
-the logarithmic value `tanh (log x) = (x² - 1)/(x² + 1)`. Pinned Mathlib has `Real.sinh_add`,
-`Real.cosh_add`, `Real.sinh_log` and `Real.cosh_log`, and none of these (grep of
-`Mathlib/Analysis` for `tanh_add`, `tanh_sub`, `tanh_log`).
-
-Upstream target: `Mathlib/Analysis/Complex/Trigonometric.lean` (the addition formulas, next to
-`Real.tanh_eq_sinh_div_cosh`) and `Mathlib/Analysis/SpecialFunctions/Log/Basic.lean` (`tanh_log`,
-next to `Real.cosh_log`).
+the logarithmic value `tanh (log x) = (x² - 1)/(x² + 1)`. Mathlib has `Real.sinh_add`,
+`Real.cosh_add`, `Real.sinh_log` and `Real.cosh_log`, but not these.
 
 ## Main statements
 
 * `Real.tanh_add`, `Real.tanh_sub`: the addition formulas.
-* `Real.tanh_log`: `tanh (log x) = (x² - 1)/(x² + 1)` for `x ≠ 0` (the source asks `x > 0`).
+* `Real.tanh_log`: `tanh (log x) = (x² - 1)/(x² + 1)` for `x ≠ 0`.
 -/
 
 namespace Real
 
 public section
 
-/-- **The addition formula for `tanh`.** -/
+/-- The addition formula for `tanh`. -/
 theorem tanh_add (x y : ℝ) : tanh (x + y) = (tanh x + tanh y) / (1 + tanh x * tanh y) := by
   have hx := cosh_pos x
   have hy := cosh_pos y
   rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, sinh_add, cosh_add]
   field_simp
 
-/-- **The subtraction formula for `tanh`.** -/
+/-- The subtraction formula for `tanh`. -/
 theorem tanh_sub (x y : ℝ) : tanh (x - y) = (tanh x - tanh y) / (1 - tanh x * tanh y) := by
   rw [sub_eq_add_neg, tanh_add, tanh_neg]
   ring_nf

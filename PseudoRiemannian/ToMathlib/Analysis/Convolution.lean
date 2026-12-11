@@ -12,8 +12,8 @@ public import Mathlib.Topology.MetricSpace.Lipschitz
 # Lipschitz continuity of convolution
 
 Convolution against an integrable function multiplies a Lipschitz constant by its `L¹` norm and
-the norm of the continuous bilinear pairing. The measure is arbitrary, and the convolution is
-assumed to exist at every point.
+the norm of the continuous bilinear pairing (`LipschitzWith.convolution_right`). The measure is
+arbitrary, and the convolution is assumed to exist at every point.
 -/
 
 @[expose] public section

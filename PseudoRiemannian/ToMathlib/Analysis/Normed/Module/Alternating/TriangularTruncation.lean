@@ -17,8 +17,8 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Bas
 
 Let `F` carry an unconditional Schauder basis `b` indexed by a linearly ordered `β` whose
 coordinates are bounded, `‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖`, and let the target `G` be a complete
-ultrametric normed space. For a finite linearly ordered slot type `ι` the **triangular
-truncation** of a continuous multilinear map `μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G`
+ultrametric normed space. For a finite linearly ordered slot type `ι` the _triangular
+truncation_ of a continuous multilinear map `μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G`
 keeps only the strictly increasing basis tuples of its expansion,
 
 `triangularTruncation b hC μ y = ∑' i : {i : ι → β // StrictMono i},
@@ -26,29 +26,45 @@ keeps only the strictly increasing basis tuples of its expansion,
 
 The sum converges because its terms tend to `0` along the cofinite filter and `G` is complete
 ultrametric, and the strong triangle inequality bounds it by the supremum of the terms, so the
-truncation is a continuous linear operator of norm at most `C ^ card ι`
-(`norm_triangularTruncation_le`).
+truncation is a continuous linear operator of norm at most `C ^ card ι`.
 
-Its point is `alternatization_triangularTruncation`: alternatizing the truncation of a continuous
-alternating map returns that map, `alternatization (trunc w) = w`. The undivided alternatization
-`∑ σ, sign σ • μ ∘ σ` sends an alternating `w` to `(card ι)! • w`, so the usual section divides by
-`(card ι)!`; the truncation keeps one tuple per orbit instead and divides nothing, hence works in
-any characteristic. When `(card ι)!` vanishes in `𝕜` the two really differ:
-`triangularTruncation_ne_self_of_factorial_eq_zero` shows the truncation moves every nonzero
-alternating map there.
+Alternatizing the truncation of a continuous alternating map returns that map. The undivided
+alternatization `∑ σ, sign σ • μ ∘ σ` sends an alternating `w` to `(card ι)! • w`, so the usual
+section divides by `(card ι)!`; the truncation keeps one tuple per orbit instead and divides
+nothing, hence works in any characteristic.
 
-Consequences, with no characteristic, dimension or rank hypothesis:
+## Main definitions
 
-* `exists_section_alternatization`: the alternatization on `F` has a continuous linear section;
-* `closedComplemented_range_toContinuousMultilinearMapCLM`: the alternating maps are closed
-  complemented in the multilinear maps, when the **source** has the basis — Bourbaki's
-  sub-bundle claim, *Variétés* 7.8.1;
-* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target`
-  and `..._source`: alternating precomposition is `C^m` for every `m`, `ω` included, as soon as
-  either of the two spaces carries such a basis. Neither statement orders `β` or `ι`: the
-  truncation needs an order on both, none of its conclusions mention one, and every type has one.
+* `GeneralSchauderBasis.triangularTruncation`: the truncation, as a continuous linear operator on
+  continuous multilinear maps.
 
-Upstream target: `Mathlib/Analysis/Normed/Module/Alternating/TriangularTruncation.lean`.
+## Main statements
+
+* `GeneralSchauderBasis.norm_triangularTruncation_le`: the truncation has norm at most
+  `C ^ card ι`.
+* `GeneralSchauderBasis.alternatization_triangularTruncation`: alternatizing the truncation of an
+  alternating map returns it.
+* `GeneralSchauderBasis.exists_section_alternatization`: the alternatization on `F` has a
+  continuous linear section.
+* `GeneralSchauderBasis.closedComplemented_range_toContinuousMultilinearMapCLM`: the alternating
+  maps are closed complemented in the multilinear maps when the source carries the basis.
+* `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target`,
+  `ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_source`:
+  alternating precomposition is `C^m` for every `m`, `ω` included, as soon as either space
+  carries such a basis.
+* `GeneralSchauderBasis.triangularTruncation_ne_self_of_factorial_eq_zero`: when `(card ι)!`
+  vanishes in `𝕜`, the truncation moves every nonzero alternating map.
+
+## Implementation notes
+
+The truncation needs linear orders on `β` and `ι`; the `C^m` statements order neither, since none
+enters their conclusions. Bourbaki assumes characteristic `0` or finite rank for the alternating
+maps to form a sub-bundle of the multilinear maps (*Variétés* 7.8.1); no characteristic, dimension
+or rank hypothesis enters here.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.1.
 -/
 
 @[expose] public section
@@ -221,7 +237,7 @@ noncomputable def triangularTruncationAux
     ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G :=
   (b.triangularTruncationMultilinear hC μ).mkContinuous _ (b.norm_tsum_triangularTerm_le hC μ)
 
-/-- **The triangular truncation**: the continuous linear operator on continuous `ι`-linear maps
+/-- The triangular truncation: the continuous linear operator on continuous `ι`-linear maps
 `F → G` that keeps the strictly increasing basis tuples of the expansion. -/
 noncomputable def triangularTruncation (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖) :
     ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G →L[𝕜]
@@ -250,7 +266,7 @@ theorem triangularTruncation_apply (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ 
     b.triangularTruncation hC μ y
       = ∑' i : {i : ι → β // StrictMono i}, b.triangularTerm μ i y := rfl
 
-/-- **The triangular truncation has norm at most `C ^ card ι`.** -/
+/-- The triangular truncation has norm at most `C ^ card ι`. -/
 theorem norm_triangularTruncation_le (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖) :
     ‖(b.triangularTruncation hC : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G →L[𝕜]
       ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G)‖ ≤ (C : ℝ) ^ Fintype.card ι :=
@@ -283,7 +299,7 @@ theorem triangularTruncation_apply_basis_of_not_strictMono
 
 variable [DecidableEq ι]
 
-/-- **The key identity: alternatizing the truncation of an alternating map returns it.** The
+/-- The key identity: alternatizing the truncation of an alternating map returns it. The
 undivided alternatization `∑ σ, sign σ • μ ∘ σ` is used; nothing is divided by `(card ι)!`, so
 the identity holds in every characteristic. On a basis tuple all but one permutation give a
 tuple that is not strictly increasing, and the surviving one is undone by the alternation of
@@ -321,7 +337,7 @@ theorem alternatization_triangularTruncation (hC : ∀ i y, ‖b.coord i y‖ * 
     have h := hσ.injective (a₁ := σ.symm x) (a₂ := σ.symm x') (by simpa using hxx')
     simpa using h
 
-/-- **The alternatization on `F` has a continuous linear section**, the triangular truncation of
+/-- The alternatization on `F` has a continuous linear section, the triangular truncation of
 the underlying multilinear map. No characteristic, dimension or completeness hypothesis on `F`
 is used, and nothing is divided. -/
 theorem exists_section_alternatization (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖) :
@@ -330,10 +346,10 @@ theorem exists_section_alternatization (hC : ∀ i y, ‖b.coord i y‖ * ‖b i
   ⟨b.triangularTruncation hC ∘L ContinuousAlternatingMap.toContinuousMultilinearMapCLM 𝕜,
     b.alternatization_triangularTruncation hC⟩
 
-/-- **The alternating maps are closed complemented in the multilinear maps** when the source
+/-- The alternating maps are closed complemented in the multilinear maps when the source
 carries the basis: `alternatization ∘ triangularTruncation` is a continuous linear left inverse
-of the inclusion. This is the sub-bundle claim of Bourbaki, *Variétés* 7.8.1, with no
-restriction on the characteristic. -/
+of the inclusion. This is the fibrewise content of the sub-bundle claim of Bourbaki, *Variétés*
+7.8.1, there made in characteristic `0` or finite rank. -/
 theorem closedComplemented_range_toContinuousMultilinearMapCLM
     (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖) :
     Submodule.ClosedComplemented
@@ -343,7 +359,7 @@ theorem closedComplemented_range_toContinuousMultilinearMapCLM
     (ContinuousMultilinearMap.alternatizationCLM 𝕜 ι F G ∘L b.triangularTruncation hC)
     fun w ↦ by simpa using b.alternatization_triangularTruncation hC w
 
-/-- **The truncation does real work exactly where division is unavailable.** When `(card ι)!`
+/-- The truncation does real work exactly where division is unavailable. When `(card ι)!`
 vanishes in `𝕜` the alternating maps lie in the kernel of the alternatization, so the truncation
 cannot be the identity on any nonzero alternating map. -/
 theorem triangularTruncation_ne_self_of_factorial_eq_zero
@@ -371,8 +387,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {β : Type*}
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [IsUltrametricDist G] [CompleteSpace G]
   {C : ℝ≥0} {m : ℕ∞ω}
 
-/-- **Target side.** A bounded unconditional basis of `F` makes alternating precomposition `C^m`
-for every `m`, `ω` included, and for **every** source `E`: the truncation is a section of the
+/-- Target side. A bounded unconditional basis of `F` makes alternating precomposition `C^m`
+for every `m`, `ω` included, and for every source `E`: the truncation is a section of the
 alternatization on `F`. Neither index type is ordered here: the truncation needs an order on
 both, but which one is immaterial, so the conclusion has none. -/
 theorem contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target
@@ -387,8 +403,8 @@ theorem contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target
     (b.triangularTruncation hC ∘L toContinuousMultilinearMapCLM 𝕜)
     (b.alternatization_triangularTruncation hC)
 
-/-- **Source side.** A bounded unconditional basis of `E` makes alternating precomposition `C^m`
-for every `m`, `ω` included, and for **every** target `F`: the alternating maps on `E` are
+/-- Source side. A bounded unconditional basis of `E` makes alternating precomposition `C^m`
+for every `m`, `ω` included, and for every target `F`: the alternating maps on `E` are
 complemented in the multilinear maps. -/
 theorem contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_source
     (b : UnconditionalSchauderBasis β 𝕜 E) (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖) :

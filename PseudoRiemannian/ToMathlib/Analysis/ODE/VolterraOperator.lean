@@ -12,35 +12,28 @@ public import Mathlib.Analysis.ODE.PicardLindelof
 
 For a base point `t₀ ∈ Icc a b`, the Volterra operator sends a continuous curve
 `g : C(Icc a b, E)` to its primitive `t ↦ ∫ s in t₀..t, g s`, extended to a total integrand via
-`Set.projIcc` (the same composition pattern as `ODE.FunSpace.compProj` in
-`Mathlib/Analysis/ODE/PicardLindelof.lean`, so that the operator definitionally matches the Picard
-iteration `ODE.picard`).
+`Set.projIcc`. It is a continuous linear map of norm at most `max (b - t₀) (t₀ - a)`, and its
+values are primitives of `g`.
 
-## Main definitions and results
+## Main definitions
 
 * `ODE.volterraCLM`: the Volterra operator as a continuous linear map
   `C(Icc a b, E) →L[𝕜] C(Icc a b, E)`.
+
+## Main statements
+
 * `ODE.norm_volterraCLM_le`: the operator norm bound `‖volterraCLM 𝕜 t₀‖ ≤ max (b - t₀) (t₀ - a)`.
-* `ODE.hasDerivWithinAt_volterraCLM_apply`: the fundamental-theorem-of-calculus readout: the
-  primitive `volterraCLM 𝕜 t₀ g` has derivative `g t` within `Icc a b`.
-* `ODE.picard_eq_add_volterraCLM`: the glue to the Picard iteration:
-  `picard f t₀ x (γ ∘ projIcc a b _) t = x + volterraCLM 𝕜 t₀ (Nemytskii image of γ) t`.
+* `ODE.hasDerivWithinAt_volterraCLM_apply`: the primitive `volterraCLM 𝕜 t₀ g` has derivative
+  `g t` within `Icc a b`.
+* `ODE.picard_eq_add_volterraCLM`: the Picard iteration `ODE.picard` is `x` plus the Volterra
+  primitive of the Nemytskii image of the curve.
 
 ## Implementation notes
 
-The scalars are a general `NontriviallyNormedField 𝕜` acting compatibly with the real structure
-(`SMulCommClass ℝ 𝕜 E`); the interval-integral linearity lemmas support this generality, and only
-the fundamental theorem of calculus requires `CompleteSpace E`.
-
-Upstream home: `Mathlib/Analysis/ODE/` (next to `PicardLindelof.lean`), or
-`Mathlib/MeasureTheory/Integral/IntervalIntegral/` if stated independently of `ODE.picard`.
-
-## Provenance
-
-Ported from AutoFormalizer (`Axiomatic_AI`, Apache 2.0),
-`Noether/Mathlib/Analysis/ODE/VolterraOperator.lean` at commit `e6a5f970` (Lean v4.33.0, Mathlib
-`c92631ba`). Pin adaptations: module system (`public import`, `@[expose] public section`); no
-change of statement or proof.
+The integrand is made total by `Set.projIcc`, as in `ODE.FunSpace.compProj`, so that the operator
+matches the Picard iteration `ODE.picard`. The scalars are a general `NontriviallyNormedField 𝕜`
+acting compatibly with the real structure (`SMulCommClass ℝ 𝕜 E`); only the fundamental theorem
+of calculus requires `CompleteSpace E`.
 -/
 
 @[expose] public section
@@ -94,7 +87,6 @@ theorem volterraCLM_apply (t₀ : Icc a b) (g : C(Icc a b, E)) (t : Icc a b) :
       ∫ s in (t₀ : ℝ)..(t : ℝ), g (projIcc a b (le_trans t₀.2.1 t₀.2.2) s) :=
   rfl
 
-@[simp]
 theorem volterraCLM_apply₀ (t₀ : Icc a b) (g : C(Icc a b, E)) :
     volterraCLM 𝕜 t₀ g t₀ = 0 := by
   simp

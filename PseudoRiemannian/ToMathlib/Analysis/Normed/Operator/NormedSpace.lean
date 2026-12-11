@@ -10,8 +10,9 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 /-!
 # The range of post-composition with an isometric embedding
 
-`LinearIsometry.range_postcomp` identifies the range of `e.postcomp` with the operators valued in
-the range of `e`, and `LinearIsometry.isClosed_range_postcomp` makes it closed when that range is.
+`LinearIsometry.range_postcomp` identifies the range of `LinearIsometry.postcomp e` with the
+operators valued in the range of `e`, and `LinearIsometry.isClosed_range_postcomp` makes it closed
+when that range is.
 -/
 
 @[expose] public section

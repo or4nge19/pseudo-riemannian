@@ -13,43 +13,38 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.BoundedLinearM
 # Currying the alternatization of an uncurried alternating map
 
 Mathlib has `ContinuousAlternatingMap.alternatizeUncurryFin_curryLeft`, one of the two composites
-of `curryLeft` with `alternatizeUncurryFin`. This file owns the other one: inserting a vector into
+of `curryLeft` with `alternatizeUncurryFin`. This file proves the other one: inserting a vector into
 slot `0` of `alternatizeUncurryFin f` splits off the head term `f x` and leaves the alternatization
 of the curried tail. With `f = a.smulRight η` for a scalar linear form `a` this is the Koszul
-identity of Bourbaki, *Variétés* 7.8.4 (5)–(6), the anticommutation of `a ∧ ·` with insertion.
+identity, the anticommutation of `a ∧ ·` with insertion. The file also proves the naturality of
+`alternatizeUncurryFin` under precomposition, and the Leibniz rule for the derivative of
+precomposition across `a ∧ ·`, whose value at the identity is the fibre of the Leibniz rule for the
+Lie derivative.
 
-It also owns the naturality of `alternatizeUncurryFin` under precomposition by a continuous linear
-map, which is the fibre of the pullback rule for `a ∧ ·`; the antisymmetry of a twice-alternatized
-bilinear map, which is the companion of Mathlib's
-`alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_of_symmetric`; and the Leibniz rule for the
-slot-sum derivation `fderivCompContinuousLinearMap (.id 𝕜 E) A` across `a ∧ ·`, the fibre of the
-Lie-derivative Leibniz rule of Bourbaki, *Variétés* 8.4.8 (8).
+## Main statements
 
-Upstream target: `Mathlib/Analysis/Normed/Module/Alternating/Uncurry/Fin.lean`, next to
-`alternatizeUncurryFin_curryLeft`.
-
-## Main results
-
-* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin`
-* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_smulRight`
-* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_fin_zero`
-* `ContinuousAlternatingMap.alternatizeUncurryFin_compContinuousLinearMap`
-* `ContinuousAlternatingMap.alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip`
-* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight`:
-  the Leibniz rule in *every* degree and for every base map — the two degree branches are private,
-  since a caller has no reason to pick one;
+* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin`: insertion into slot `0` of an
+  alternatized uncurried map.
+* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_smulRight`: left exterior
+  multiplication by a scalar linear form anticommutes with insertion into slot `0`.
+* `ContinuousAlternatingMap.alternatizeUncurryFin_compContinuousLinearMap`: naturality of
+  `alternatizeUncurryFin` under precomposition by a continuous linear map.
+* `ContinuousAlternatingMap.alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip`: a
+  twice-alternatized bilinear map is antisymmetric in its two uncurried slots.
+* `ContinuousAlternatingMap.fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight`: the
+  Leibniz rule for the derivative of precomposition across `a ∧ ·`, in every degree and for every
+  base map.
 * `ContinuousAlternatingMap.fderivCompContinuousLinearMap_fin_one`: on a form of degree one the
-  derivative of precomposition is precomposition by the increment, whatever the base map.
-* `ContinuousAlternatingMap.alternatizeUncurryFin_smulRight_add_left` and `..._add_right`:
-  bilinearity of the fibre operation;
-* `ContinuousAlternatingMap.ofSubsingleton_symm_fderivCompContinuousLinearMap_id`: the same
-  precomposition at `g = .id 𝕜 E`, read through `ofSubsingleton`.
-* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_flipLinear` and
+  derivative of precomposition is precomposition by the increment.
+* `ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_flipLinear`,
   `ContinuousAlternatingMap.fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear`: the
-  Koszul rule and the Leibniz rule for a **vector-valued** one-form `A` paired with the values of
-  the coefficient form, which is the scalar pair above with `smulRight` replaced by
-  `flipLinear c ∘L A`. Nothing beyond a nontrivially normed field enters, and no pairing is
-  privileged: the coefficient form carries it.
+  Koszul and Leibniz rules for a vector-valued one-form `A` paired with the values of the
+  coefficient form, with `smulRight` replaced by `flipLinear c ∘L A`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.4 (5)–(6)
+  and 8.4.8 (8).
 -/
 
 @[expose] public section

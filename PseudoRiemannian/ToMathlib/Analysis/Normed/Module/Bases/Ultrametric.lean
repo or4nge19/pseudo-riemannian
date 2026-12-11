@@ -15,52 +15,44 @@ public import PseudoRiemannian.ToMathlib.Topology.MetricSpace.Ultra.Completion
 /-!
 # `t`-orthogonal families and Schauder bases of ultrametric normed spaces
 
-A family `e : ι → X` in a normed space over a normed field is `t`-orthogonal when every finite
+A family `e : ι → X` in a normed space over a normed field is _`t`-orthogonal_ when every finite
 linear combination dominates each of its terms up to the factor `t`:
-`t * (‖l i‖ * ‖e i‖) ≤ ‖∑ j, l j • e j‖`. For `t = 1` this is orthogonality in van Rooij's sense;
-over `ℝ` the construction below stops at `t ≤ 1/2` (`exists_riesz_chain_not_tOrthogonal`).
+`t * (‖l i‖ * ‖e i‖) ≤ ‖∑ j, l j • e j‖`. For `t = 1` this is orthogonality in van Rooij's sense.
 
 The file proves the non-archimedean Gram–Schmidt theorem: an ultrametric normed space with a
-countable set of dense span, over a **complete** field, has, for every `0 < t < 1`, a
+countable set of dense span, over a complete field, has, for every `0 < t < 1`, a
 `t`-orthogonal family with dense span, and hence an unconditional Schauder basis whose
-coordinates obey `‖coord i y‖ * ‖e i‖ ≤ t⁻¹ * ‖y‖`. The space itself is **not** assumed complete,
+coordinates obey `‖coord i y‖ * ‖e i‖ ≤ t⁻¹ * ‖y‖`. The space itself is not assumed complete,
 nor finite-dimensional, and the field is not assumed ultrametric (it is, as soon as `X ≠ 0`).
 
-## Main results
+## Main definitions
 
-* `exists_riesz_coset`: Riesz's lemma with the witness kept inside a prescribed coset `x + D`.
-  Mathlib's `riesz_lemma` proves the same bound for a point chosen by its proof; a greedy
-  orthogonalisation has to prescribe the point.
 * `TOrthogonal`: the `t`-orthogonality predicate, with its coefficient functionals
-  (`TOrthogonal.spanCoord` on the span, `TOrthogonal.coord` on the whole space).
-* `tOrthogonal_of_riesz`: a sequence obtained by successive Riesz steps over an increasing chain
-  of subspaces is `t`-orthogonal for `t` below all partial products of the rates. This is the one
-  place where `IsUltrametricDist X` is used.
+  `TOrthogonal.spanCoord` on the span and `TOrthogonal.coord` on the whole space.
 * `TOrthogonal.toUnconditionalSchauderBasis`: a `t`-orthogonal family of nonzero vectors with
-  dense span is an unconditional Schauder basis, with coordinate bound `t⁻¹`.
-* `exists_unconditionalSchauderBasis_of_countable_dense_span` and
-  `exists_unconditionalSchauderBasis_of_separableSpace`: the Gram–Schmidt theorem.
+  dense span, as an unconditional Schauder basis with coordinate bound `t⁻¹`.
 
-## Sharpness
+## Main statements
 
-Each hypothesis of the Gram–Schmidt theorem is refuted by a theorem, not by a failed compile:
-
+* `exists_riesz_coset`: Riesz's lemma with the witness kept inside a prescribed coset `x + D`;
+  Mathlib's `riesz_lemma` gives the same bound for a point chosen by its proof.
+* `tOrthogonal_of_riesz`: a sequence obtained by successive Riesz steps over an increasing chain
+  of subspaces is `t`-orthogonal for `t` below all partial products of the rates, in an
+  ultrametric space.
+* `exists_unconditionalSchauderBasis_of_countable_dense_span`,
+  `exists_unconditionalSchauderBasis_of_separableSpace`: **non-archimedean Gram–Schmidt**.
 * `exists_riesz_chain_not_tOrthogonal`: over `ℝ` a Riesz chain with all rates `1` is not
-  `t`-orthogonal for any `t > 1/2`, so `IsUltrametricDist X` cannot be dropped from
-  `tOrthogonal_of_riesz`;
-* `not_nonempty_unconditionalSchauderBasis_nat_of_finiteDimensional`: the `ℕ`-indexed form of
-  the conclusion is false in finite dimension, which is why the index set is a subset of `ℕ`;
+  `t`-orthogonal for any `t > 1/2`, so `tOrthogonal_of_riesz` needs the ultrametric inequality.
+* `not_nonempty_unconditionalSchauderBasis_nat_of_finiteDimensional`: in finite dimension there is
+  no `ℕ`-indexed basis, which is why Gram–Schmidt indexes its basis by a subset of `ℕ`.
 * `UniformSpace.Completion.isEmpty_unconditionalSchauderBasis_of_not_completeSpace`: over an
-  incomplete ultrametric field, `Completion 𝕜` is an ultrametric Banach space with a one-point
-  set of dense span and no Schauder basis at all, so `CompleteSpace 𝕜` cannot be dropped.
+  incomplete ultrametric field, the completion of `𝕜` has a one-point set of dense span and no
+  Schauder basis, so Gram–Schmidt needs a complete field.
 
 ## References
 
-A. C. M. van Rooij, *Non-Archimedean Functional Analysis*, Dekker 1978, 3.16 and 5.5, is the
-classical statement for spaces of countable type; it is cited here through Schikhof's survey,
-the book itself having not been consulted. The proof below is elementary and self-contained.
-
-Upstream target: a new `Mathlib/Analysis/Normed/Module/Bases/Ultrametric.lean`.
+* A. C. M. van Rooij, *Non-Archimedean Functional Analysis*, Dekker 1978, 3.16 and 5.5 (not
+  corpus-verified).
 -/
 
 @[expose] public section
@@ -220,7 +212,7 @@ theorem norm_coord_mul_norm_le (h : TOrthogonal 𝕜 t e) (ht : 0 < t) (he : ∀
     _ = t⁻¹ * ‖y‖ := by field_simp
 
 /-- The expansion of a vector in a `t`-orthogonal family with dense span converges to it,
-unconditionally. `X` is **not** assumed complete: the partial sums are compared with `y`
+unconditionally. `X` is not assumed complete: the partial sums are compared with `y`
 directly, and the comparison is where `IsUltrametricDist X` is used. -/
 theorem hasSum_coord [IsUltrametricDist X] (h : TOrthogonal 𝕜 t e) (ht : 0 < t) (ht1 : t ≤ 1)
     (he : ∀ i, e i ≠ 0) (hd : Dense (Submodule.span 𝕜 (Set.range e) : Set X)) (y : X) :
@@ -307,7 +299,7 @@ A sequence built by successive Riesz steps over an increasing chain of subspaces
 `t`-orthogonal as soon as the ambient norm is ultrametric.
 -/
 
-/-- **A Riesz chain is uniformly `t`-orthogonal.** If `e n` is `s n`-far from a subspace `D n`
+/-- A Riesz chain is uniformly `t`-orthogonal. If `e n` is `s n`-far from a subspace `D n`
 containing `e 0, …, e (n-1)`, then `e` is `t`-orthogonal for every `t` below all the partial
 products of the rates. Without `IsUltrametricDist X` this is false
 (`exists_riesz_chain_not_tOrthogonal`). -/
@@ -633,7 +625,7 @@ theorem span_range_restrict_ne_zero (e : ℕ → X) :
 
 variable [CompleteSpace 𝕜] [IsUltrametricDist X]
 
-/-- **Non-archimedean Gram–Schmidt.** In an ultrametric normed space with a countable set of
+/-- Non-archimedean Gram–Schmidt. In an ultrametric normed space with a countable set of
 dense span, over a complete field, every `0 < t < 1` is achieved by a `t`-orthogonal sequence
 with dense span. The sequence has a zero term only when `X` is finite-dimensional. -/
 theorem exists_tOrthogonal_of_countable_dense_span {t : ℝ} (ht : 0 < t) (ht1 : t < 1) {S : Set X}
@@ -649,7 +641,7 @@ theorem exists_tOrthogonal_of_countable_dense_span {t : ℝ} (ht : 0 < t) (ht1 :
       (le_prod_rieszRate ht ht1)
   · exact gramVec_ne_zero 𝕜 xs hs₁ n (gramSub_ne_top 𝕜 hfd xs _ n)
 
-/-- **Gram–Schmidt, as a basis.** An ultrametric normed space with a countable set of dense span,
+/-- Gram–Schmidt, as a basis. An ultrametric normed space with a countable set of dense span,
 over a complete field, has for every `0 < t < 1` an unconditional Schauder basis indexed by a
 subset of `ℕ` whose coordinates obey `‖coord i y‖ * ‖b i‖ ≤ t⁻¹ * ‖y‖`. `X` is not assumed
 complete, and `𝕜` is not assumed ultrametric — it is, as soon as `X ≠ 0`. -/
@@ -735,7 +727,7 @@ private theorem rieszChainVec_riesz :
     exact h2
   | (_ + 2) => simp [rieszChainVec]
 
-/-- **`IsUltrametricDist X` cannot be dropped from `tOrthogonal_of_riesz`.** Over `ℝ` there is a
+/-- `IsUltrametricDist X` cannot be dropped from `tOrthogonal_of_riesz`. Over `ℝ` there is a
 Riesz chain with every rate equal to `1` — so every partial product is `1` — whose family is not
 `t`-orthogonal for any `t > 1/2`. -/
 theorem exists_riesz_chain_not_tOrthogonal :
@@ -760,7 +752,7 @@ theorem exists_riesz_chain_not_tOrthogonal :
   norm_num at key
   linarith
 
-/-- **The `ℕ`-indexed conclusion is false in finite dimension**, which is why Gram–Schmidt
+/-- The `ℕ`-indexed conclusion is false in finite dimension, which is why Gram–Schmidt
 indexes its basis by a subset of `ℕ`: the basis vectors are linearly independent. -/
 theorem not_nonempty_unconditionalSchauderBasis_nat_of_finiteDimensional
     [FiniteDimensional 𝕜 X] : ¬ Nonempty (UnconditionalSchauderBasis ℕ 𝕜 X) := by
@@ -809,7 +801,7 @@ theorem isEmpty_generalSchauderBasis_of_not_completeSpace {β : Type*} {L : Summ
   have h2 : ((1 : 𝕜) : Completion 𝕜) = 0 := h1.unique hasSum_zero
   exact one_ne_zero (Completion.coe_injective 𝕜 (h2.trans Completion.coe_zero.symm))
 
-/-- **`CompleteSpace 𝕜` cannot be dropped from Gram–Schmidt.** Over an incomplete ultrametric
+/-- `CompleteSpace 𝕜` cannot be dropped from Gram–Schmidt. Over an incomplete ultrametric
 field, the completion of `𝕜` is an ultrametric Banach space with a one-point set of dense span
 — every hypothesis of `exists_unconditionalSchauderBasis_of_countable_dense_span` except
 completeness of the field — and it has no unconditional Schauder basis whatsoever. -/

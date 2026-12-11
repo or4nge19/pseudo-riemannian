@@ -11,28 +11,26 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Basi
 /-!
 # Bounded linearity of the alternating flip
 
-`Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean` records the unbundled bounded linearity
-of the multilinear operations calculus uses — `isBoundedLinearMap_prod_multilinear`,
-`isBoundedLinearMap_continuousMultilinearMap_comp_linear`. This file adds the alternating flip to
-that list.
+Mathlib records the unbundled bounded linearity of the multilinear operations that calculus uses,
+such as `isBoundedLinearMap_prod_multilinear` and
+`isBoundedLinearMap_continuousMultilinearMap_comp_linear`. This file adds the alternating flips,
+precomposition of an alternating map in every slot, and post-composition of its values.
 
-The unbundled form is what calculus consumes. A bundled operator fixes the additive structure of
-`E [⋀^ι]→L[𝕜] (F →L[𝕜] G)` to whichever of the topological and normed paths its construction
-chose, while `ContDiffWithinAt.continuousLinearMap_comp` asks for the normed one; the two agree by
-`rfl` but not by instance search. `IsBoundedLinearMap.contDiff` has no operator in it, so the
-question does not arise.
+## Main statements
 
-## Main results
-
-* `ContinuousAlternatingMap.isBoundedLinearMap_flipLinear`
-* `ContinuousLinearMap.isBoundedLinearMap_flipAlternating`
-* `ContinuousAlternatingMap.isBoundedLinearMap_compContinuousLinearMap` — the alternating
+* `ContinuousAlternatingMap.isBoundedLinearMap_flipLinear`,
+  `ContinuousLinearMap.isBoundedLinearMap_flipAlternating`: both flips are bounded linear.
+* `ContinuousAlternatingMap.isBoundedLinearMap_compContinuousLinearMap`: the alternating
   counterpart of `isBoundedLinearMap_continuousMultilinearMap_comp_linear`.
-* `ContinuousLinearMap.isBoundedLinearMap_compContinuousAlternatingMap` — the same for
+* `ContinuousLinearMap.isBoundedLinearMap_compContinuousAlternatingMap`: the same for
   post-composition of the values by a fixed operator.
 
-Upstream target: `Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean`, beside
-`isBoundedLinearMap_continuousMultilinearMap_comp_linear`.
+## Implementation notes
+
+The statements are unbundled, for `IsBoundedLinearMap.contDiff`. A bundled operator fixes the
+additive structure of `E [⋀^ι]→L[𝕜] (F →L[𝕜] G)` to the topological or the normed path, while
+`ContDiffWithinAt.continuousLinearMap_comp` asks for the normed one; the two agree by `rfl` but
+not by instance search.
 -/
 
 @[expose] public section
@@ -52,7 +50,7 @@ theorem isBoundedLinearMap_flipLinear :
   map_smul _ _ := ContinuousLinearMap.ext fun _ => ext fun _ => rfl
   bound := ⟨1, one_pos, fun f => by rw [norm_flipLinear, one_mul]⟩
 
-/-- The same for Mathlib's half of the flip. -/
+/-- `ContinuousLinearMap.flipAlternating` is a bounded linear operation. -/
 theorem _root_.ContinuousLinearMap.isBoundedLinearMap_flipAlternating :
     IsBoundedLinearMap 𝕜 fun f : F →L[𝕜] (E [⋀^ι]→L[𝕜] G) =>
       ContinuousLinearMap.flipAlternating f where

@@ -12,62 +12,37 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametri
 /-!
 # Orthogonal bases over a discretely normed field
 
-Over a complete field whose nonzero norms all lie in `ρ ^ ℤ` for some `1 < ρ`, **every**
-ultrametric normed space has an unconditional Schauder basis whose coordinates obey
+Over a complete field whose nonzero norms all lie in `ρ ^ ℤ` for some `1 < ρ`, every ultrametric
+normed space has an unconditional Schauder basis whose coordinates obey
 `‖b.coord i y‖ * ‖b i‖ ≤ ρ * ‖y‖`, with no restriction on its size, on its completeness, or on
 the characteristic. Applying this to `ρ ^ (1 / m)` pushes the constant down to any `C > 1`, and
-below `1` no basis at all can be bounded (`one_le_of_norm_coord_mul_norm_le`).
+below `1` no basis at all can be bounded.
+
+## Main statements
+
+* `exists_tOrthogonal_set_of_norm_mem_zpow`: a `ρ⁻¹`-orthogonal subset with dense span, indexed
+  by itself.
+* `exists_unconditionalSchauderBasis_of_norm_mem_zpow`: a form of **Serre's theorem**, the same
+  set as an unconditional Schauder basis, with the coordinate bound `ρ`.
+* `exists_unconditionalSchauderBasis_of_norm_mem_zpow_of_one_lt`: the constant improved to any
+  `C > 1`.
+* `one_le_of_norm_coord_mul_norm_le`: no Schauder basis obeys the bound with a constant `< 1`.
+* `isUltrametricDist_of_ne_zero`: an ultrametric normed space with a nonzero vector has an
+  ultrametric scalar field, so `𝕜` need not be assumed ultrametric.
+
+## Implementation notes
 
 The proof rounds the norm up to the next power of `ρ`, a gauge for which the triangle inequality
 is exact on the value group, and runs Zorn's lemma on the sets that are orthogonal for that
-gauge: discreteness makes the infimum of the gauge over a coset attained, which is what turns a
-maximal orthogonal set into one with dense span and loses no constant.
-
-## Main results
-
-* `exists_tOrthogonal_set_of_norm_mem_zpow`: a `ρ⁻¹`-orthogonal subset with dense span, indexed
-  by itself;
-* `exists_unconditionalSchauderBasis_of_norm_mem_zpow`: the same set as an unconditional
-  Schauder basis, with the coordinate bound `ρ`;
-* `exists_unconditionalSchauderBasis_of_norm_mem_zpow_of_one_lt`: the constant improved to any
-  `C > 1`;
-* `one_le_of_norm_coord_mul_norm_le`: no Schauder basis obeys the bound with a constant `< 1`,
-  so the two theorems above are sharp up to the endpoint `C = 1`;
-* `isUltrametricDist_of_ne_zero`: an ultrametric normed space with a nonzero vector has an
-  ultrametric scalar field.
-
-## Hypotheses
-
-`CompleteSpace 𝕜` cannot be dropped: over an incomplete ultrametric field the completion of `𝕜`
-is an ultrametric Banach space with no Schauder basis at all
+gauge: discreteness makes the infimum of the gauge over a coset attained, so a maximal orthogonal
+set has dense span and no constant is lost. Completeness of `𝕜` is needed: over an incomplete
+ultrametric field the completion of `𝕜` has no Schauder basis
 (`UniformSpace.Completion.isEmpty_unconditionalSchauderBasis_of_not_completeSpace`).
-Discreteness of the norm excludes `ℝ` and `ℂ` outright, and is not decoration either: over a
-complete ultrametric field of characteristic `2` that is not spherically complete, `ℓ^∞(ℕ, 𝕜)`
-carries no unconditional Schauder basis at all, since one would make alternating precomposition
-analytic (`contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_source`), against McCarthy,
-github.com/Deicyde/alternating-analytic-counterexample, 2026
-(`Counterexample.isEmpty_unconditionalSchauderBasis_boundedContinuousFunction`); over other
-densely valued fields that are not spherically complete it is expected, not shown.
-`X` is not assumed complete, and `𝕜` is not assumed ultrametric: by
-`isUltrametricDist_of_ne_zero` it is one as soon as `X` has a nonzero vector, which is also what
-makes the witness above — stated for an ultrametric `𝕜` — apply here.
 
 ## References
 
-J.-P. Serre, *Endomorphismes complètement continus des espaces de Banach p-adiques*, Publ. Math.
-IHÉS **12** (1962), 69–85, Proposition 1 and its Corollaire (p. 70): if the valuation of `K` is
-discrete then every Banach space over `K` satisfying condition (N) — every norm lies in the
-closure of the value group — is isometric to a space `c(I)`, and every Banach space over `K` is
-isomorphic as a topological vector space to such a space. Serre states Proposition 1 as
-"cf. Monna [8] et Fleischer [5]", so the discrete case is theirs and only its proof is his: he
-reduces modulo the maximal ideal and lifts a basis of the residue space `E₀ / m E₀` (Lemme 1),
-so his `E` is complete and his statement is isometric; the proof here is the Zorn argument on
-gauge-orthogonal sets, it does not mention the residue space, `X` is not assumed complete, and
-condition (N) is replaced by the distortion `ρ` of the rounding gauge — Serre's own renorming
-step in the Corollaire — which is why the conclusion is a bounded basis rather than an
-orthonormal one.
-
-Upstream target: a new `Mathlib/Analysis/Normed/Module/Bases/Discrete.lean`.
+* J.-P. Serre, *Endomorphismes complètement continus des espaces de Banach p-adiques*, Publ. Math.
+  IHÉS 12 (1962), 69–85, Proposition 1 and its Corollaire (not corpus-verified).
 -/
 
 @[expose] public section
@@ -210,7 +185,7 @@ private theorem gaugeOrth_empty {ρ : ℝ} (hρ : 1 < ρ) : GaugeOrth 𝕜 ρ (�
   rw [hl0, Finsupp.zero_apply, zero_smul, gaugeN_zero]
   exact gaugeN_nonneg hρ _
 
-/-- **The orthogonal step.** A vector whose gauge is minimal on its coset modulo the span can be
+/-- The orthogonal step. A vector whose gauge is minimal on its coset modulo the span can be
 added to a gauge-orthogonal set. No constant is lost: this is what discreteness buys. -/
 private theorem gaugeOrth_insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
     (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k) {S : Set X} (hS : GaugeOrth 𝕜 ρ S) {x' : X}
@@ -249,7 +224,7 @@ private theorem gaugeOrth_insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
     rw [h2]
     exact (hS (l.erase x') hl'S x).trans hwle
 
-/-- **Zorn plus discreteness.** A maximal gauge-orthogonal set has span dense for the gauge: a
+/-- Zorn plus discreteness. A maximal gauge-orthogonal set has span dense for the gauge: a
 point at gauge distance bounded below from the span would have a coset representative of least
 gauge, and that representative could be added to the set. -/
 private theorem exists_gaugeOrth_dense [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)

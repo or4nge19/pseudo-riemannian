@@ -15,32 +15,50 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 /-!
 # Bounded exterior multiplication
 
-Exterior multiplication is a bounded bilinear operation, with bound the number of shuffles
-times the norm of the coefficient pairing. No dimension or completeness hypothesis is needed.
+Exterior multiplication of continuous alternating maps, through a continuous coefficient pairing
+`B : F →L[𝕜] G →L[𝕜] W`, is a bounded operation, linear in the pairing and in each factor, with
+bound the number of shuffles. On `Fin`-indexed maps it is `AlternatingMap.wedgeₗ` on the underlying
+maps. This file proves the Koszul rule for contraction, the graded Leibniz rule for
+`alternatizeUncurryFin`, and the laws of a graded algebra.
 
-On `Fin`-indexed forms, `wedgeCLM E a b` bundles `domCoprodCLM` reindexed by `finSumFinEquiv`.
-On the underlying alternating maps it is `AlternatingMap.wedgeₗ` (`toAlternatingMap_wedgeCLM`,
-by `rfl`): one product, with continuity carried by the operation. It is the family the graded
-Leibniz keystones `alternatizeUncurryFin_domCoprodCLM_left` / `_right` alternatize and the map the
-chain rule differentiates; statements keep the unbundled spelling (`wedgeCLM_apply` is `rfl`).
-A scalar one-form on the left is the right wedge up to the Koszul sign
-(`alternatizeUncurryFin_smulRight_eq_neg_one_pow_smul_domCoprodCLM`): the keystone at an empty
-block.
+## Main definitions
 
-The continuous readings of the graded algebra live here too: `domCoprodCLM_assoc` at the honest
-pairing generality, `domCoprodCLM_comm`, and the two unit laws. They are the underlying
-`AlternatingMap` laws read back through `toAlternatingMap_injective`; continuity is carried by the
-operation, not re-proved.
+* `ContinuousAlternatingMap.domCoprodBilin`: exterior multiplication with a fixed pairing, as a
+  continuous bilinear map.
+* `ContinuousAlternatingMap.domCoprodCLM`: exterior multiplication, continuous and linear in the
+  pairing and in each factor.
+* `ContinuousAlternatingMap.wedgeCLM`: `domCoprodCLM` on `Fin`-indexed maps, reindexed by
+  `finSumFinEquiv`.
 
-`domCoprodCLM_ofSubsingleton_lsmul`, `domCoprodCLM_ofSubsingleton_flipLinear` and
-`domCoprodCLM_ofSubsingleton_curryLeft` are the left-degree-one readings, in the `ofSubsingleton`
-spelling that Mathlib's `alternatizeUncurryFin` surface uses. The middle one identifies this
-product, at an arbitrary pairing, with `alternatizeUncurryFin (flipLinear c ∘L a)` — the spelling
-the contact wedge is built in — so there is one wedge and two readings of it, never two wedges.
-They are **upstream candidates kept on purpose**: on forms a one-form factor sits on the
-right and the Koszul rule is the general `curryLeft_domCoprodCLM`, through
-`DifferentialForm.interiorProduct_wedge_apply_succ`, so the `ofSubsingleton` tower is unreachable
-from this library. Unreachable is not deletable here — it is the mathlib-shaped statement.
+## Main statements
+
+* `ContinuousAlternatingMap.norm_domCoprod_le`: the product is bounded by
+  `(card ι + card κ).choose (card ι) * ‖B‖ * ‖f‖ * ‖g‖`.
+* `ContinuousAlternatingMap.curryLeft_domCoprodCLM`: the Koszul rule, contraction of a product is
+  a graded derivation.
+* `ContinuousAlternatingMap.alternatizeUncurryFin_domCoprodCLM_left`,
+  `ContinuousAlternatingMap.alternatizeUncurryFin_domCoprodCLM_right`: the graded Leibniz rule for
+  `alternatizeUncurryFin`.
+* `ContinuousAlternatingMap.domCoprodCLM_assoc`, `ContinuousAlternatingMap.domCoprodCLM_comm`,
+  `ContinuousAlternatingMap.domCoprodCLM_fin_zero_left`,
+  `ContinuousAlternatingMap.domCoprodCLM_fin_zero_right`: associativity, graded commutativity and
+  the unit laws.
+* `ContinuousAlternatingMap.domCoprodCLM_ofSubsingleton_flipLinear`: at left degree one, the
+  product with a one-form `a` is the alternatization of `x ↦ B (a x) (g ·)`.
+
+## Implementation notes
+
+The algebraic laws are those of `AlternatingMap.wedgeₗ`, read back through
+`ContinuousAlternatingMap.toAlternatingMap_injective`. Bourbaki assumes characteristic `0` or
+finite rank (*Variétés* 7.8), and states associativity and anticommutativity for a commutative
+associative algebra of coefficients; here no characteristic, dimension or completeness hypothesis
+enters, and associativity holds for any four pairings satisfying
+`B₁₂₃ (B₁₂ x y) z = B₁₂₃' x (B₂₃ y z)`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 7.8.3,
+  7.8.4 (6) and 8.6.2 (2).
 -/
 
 @[expose] public section
@@ -59,9 +77,8 @@ variable {𝕜 E F G W ι κ : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup W] [NormedSpace 𝕜 W]
   [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
 
-/-! The native normed structures on the nested operator spaces, cached under stable names before
-the operator spaces are elaborated: instance search on them is too deep to run at every use. Each
-is `inferInstance`; the names are part of the comparator core (`comparator/core.txt`). -/
+/-! The normed structures on the nested operator spaces, cached as named local instances. Each is
+`inferInstance`; naming it spares instance search on these types at every use. -/
 
 /-- The operator norm on bilinear maps, cached. -/
 local instance instNormedAddCommGroupCLM₂ {𝕜 F G W : Type*} [NontriviallyNormedField 𝕜]
@@ -242,8 +259,7 @@ theorem norm_domCoprodCLM_le :
   LinearMap.mkContinuous_norm_le _ (by positivity) _
 
 /-- `domCoprodCLM` reindexed by `finSumFinEquiv`: exterior multiplication of `Fin`-indexed maps as
-one continuous trilinear map, the family `alternatizeUncurryFin` and the chain rule consume.
-Statements keep the unbundled spelling (`wedgeCLM_apply` is `rfl`). -/
+one continuous trilinear map. -/
 def wedgeCLM {𝕜 : Type*} (E : Type*) {F G W : Type*}
     [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -314,12 +330,10 @@ theorem domCoprodCLM_ofSubsingleton_curryLeft {k : ℕ} (B : F →L[𝕜] G →L
   rw [hgoal, hA, map_sub, TensorProduct.lift.tmul]
   rfl
 
-/-- **Left degree one for an arbitrary pairing, in the `alternatizeUncurryFin` spelling**:
+/-- Left degree one for an arbitrary pairing, in the `alternatizeUncurryFin` spelling:
 wedging a vector-valued one-form `a` onto a coefficient form `g` is the alternatization of the
 family `x ↦ B (a x) (g ·)`, after the degree identification `Fin (1 + k) ≃ Fin (k + 1)`. The
-scalar case is `domCoprodCLM_ofSubsingleton_lsmul`; through `flipLinear` this is the product
-`FiniteJetBundle.contactWedgeModel` and `FiniteJetBundle.contactWedge` use, so the `θ`-wedge is
-this one wedge at left degree one, not a second one. -/
+scalar case is `domCoprodCLM_ofSubsingleton_lsmul`. -/
 theorem domCoprodCLM_ofSubsingleton_flipLinear {k : ℕ} (B : F →L[𝕜] G →L[𝕜] W) (a : E →L[𝕜] F)
     (g : E [⋀^Fin k]→L[𝕜] G) :
     (domCoprodCLM E (Fin 1) (Fin k) B (ofSubsingleton 𝕜 E F (0 : Fin 1) a) g).domDomCongr
@@ -404,9 +418,9 @@ section Leibniz
 
 variable {a b : ℕ}
 
-/-- **Graded Leibniz keystone, right factor**, for continuous alternating maps: alternatizing the
-family `u ↦ f ∧ A u` gives `(-1) ^ a • f ∧ alternatizeUncurryFin A`. On the underlying maps the
-family is a partial application of `AlternatingMap.wedgeₗ`, whose keystone this is. -/
+/-- **Graded Leibniz rule, right factor**, for continuous alternating maps: alternatizing the
+family `u ↦ f ∧ A u` gives `(-1) ^ a • f ∧ alternatizeUncurryFin A`. On the underlying maps this is
+`AlternatingMap.alternatizeUncurryFin_wedgeₗ_right`. -/
 theorem alternatizeUncurryFin_domCoprodCLM_right (B : F →L[𝕜] G →L[𝕜] W)
     (f : E [⋀^Fin a]→L[𝕜] F) (A : E →L[𝕜] E [⋀^Fin b]→L[𝕜] G) :
     alternatizeUncurryFin (wedgeCLM E a b B f ∘L A) =
@@ -420,7 +434,7 @@ theorem alternatizeUncurryFin_domCoprodCLM_right (B : F →L[𝕜] G →L[𝕜] 
   rw [← toAlternatingMap_alternatizeUncurryFin]
   rfl
 
-/-- **Graded Leibniz keystone, left factor**, for continuous alternating maps: alternatizing the
+/-- **Graded Leibniz rule, left factor**, for continuous alternating maps: alternatizing the
 family `u ↦ A u ∧ g` gives `alternatizeUncurryFin A ∧ g`, reindexed because the raised degree
 sits on the left summand. -/
 theorem alternatizeUncurryFin_domCoprodCLM_left (B : F →L[𝕜] G →L[𝕜] W)
@@ -454,7 +468,7 @@ private theorem flip_toLinearMap₁₂ (B : F →L[𝕜] G →L[𝕜] W) :
     (B.flip).toLinearMap₁₂ = B.toLinearMap₁₂.flip :=
   LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
 
-/-- **Graded commutativity** for continuous alternating maps (Bourbaki, *Variétés* 7.8.3):
+/-- Graded commutativity for continuous alternating maps (Bourbaki, *Variétés* 7.8.3):
 swapping the factors and the pairing costs the Koszul sign and the reindexing
 `Fin (b + a) ≃ Fin (a + b)`. -/
 theorem domCoprodCLM_comm (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F)
@@ -489,9 +503,10 @@ theorem domCoprodCLM_fin_zero_left (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀
   toAlternatingMap_injective
     (AlternatingMap.wedgeₗ_fin_zero_left B.toLinearMap₁₂ f.toAlternatingMap g.toAlternatingMap)
 
-/-- **A scalar one-form on the left is the right wedge up to the Koszul sign**: alternatizing
+/-- A scalar one-form on the left is the right wedge up to the Koszul sign: alternatizing
 `u ↦ ξ u • f`, the product `ξ ∧ f`, is `(-1) ^ a` times `f ∧ ξ` in the `ofSubsingleton` spelling.
-It is the right keystone at an empty right block, `ξ` read through `constOfIsEmptyLIE`. -/
+It is `alternatizeUncurryFin_domCoprodCLM_right` at an empty right block, `ξ` read through
+`constOfIsEmptyLIE`. -/
 theorem alternatizeUncurryFin_smulRight_eq_neg_one_pow_smul_domCoprodCLM (ξ : E →L[𝕜] 𝕜)
     (f : E [⋀^Fin a]→L[𝕜] F) :
     alternatizeUncurryFin (ξ.smulRight f) =
@@ -511,8 +526,8 @@ section Assoc
 variable {F₁₂ G₂₃ F₃ : Type*} [NormedAddCommGroup F₁₂] [NormedSpace 𝕜 F₁₂]
   [NormedAddCommGroup G₂₃] [NormedSpace 𝕜 G₂₃] [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃]
 
-/-- **Associativity** for continuous alternating maps, at the honest pairing generality
-(Bourbaki, *Variétés* 7.8.3). -/
+/-- Associativity for continuous alternating maps, for any four pairings satisfying the
+associativity `hB` (Bourbaki, *Variétés* 7.8.3). -/
 theorem domCoprodCLM_assoc (B₁₂ : F →L[𝕜] G →L[𝕜] F₁₂) (B₁₂₃ : F₁₂ →L[𝕜] F₃ →L[𝕜] W)
     (B₂₃ : G →L[𝕜] F₃ →L[𝕜] G₂₃) (B₁₂₃' : F →L[𝕜] G₂₃ →L[𝕜] W)
     (hB : ∀ (x : F) (y : G) (z : F₃), B₁₂₃ (B₁₂ x y) z = B₁₂₃' x (B₂₃ y z))

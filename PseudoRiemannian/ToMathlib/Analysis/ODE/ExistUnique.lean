@@ -18,7 +18,8 @@ gives uniqueness in this setting too.
 
 ## Main statements
 
-* `ODE_solution_unique_of_mem_Icc_right_of_hasDerivAt`.
+* `ODE_solution_unique_of_mem_Icc_right_of_hasDerivAt`: two solutions on `(a, b)`, continuous
+  on `[a, b]` and equal at `a`, agree on `[a, b]`.
 -/
 
 public section
@@ -30,7 +31,7 @@ open scoped NNReal
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {v : ℝ → E → E} {s : ℝ → Set E} {K : ℝ≥0} {f g : ℝ → E} {a b : ℝ}
 
-/-- **Uniqueness of ODE solutions solving the equation in the interior**: two solutions of
+/-- Uniqueness of ODE solutions solving the equation in the interior: two solutions of
 `ẋ = v(t, x)` on `(a, b)`, continuous on `[a, b]` and equal at `a`, agree on `[a, b]`, provided
 the right-hand side is Lipschitz in `x` on `s t` for `t ∈ (a, b)`. -/
 theorem ODE_solution_unique_of_mem_Icc_right_of_hasDerivAt

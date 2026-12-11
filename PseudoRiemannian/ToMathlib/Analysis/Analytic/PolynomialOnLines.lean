@@ -12,21 +12,24 @@ public import Mathlib.Analysis.Analytic.Uniqueness
 /-!
 # Coefficients of a map that is polynomial on every line through a point
 
-A map `f : X → Y` whose restriction to every line through `x₀` is a polynomial with coefficients
-`c m v` has the coefficients of any power series of `f` at `x₀` pinned: the degree-`m` term has
-diagonal `c m`. The proof restricts both descriptions to the line `t ↦ x₀ + t • v` —
-`p.compContinuousLinearMap (toSpanSingleton 𝕜 v)` on one side, a finite power series on the other
-— and uses uniqueness of one-variable power series.
+Let `f : X → Y` restrict to every line through `x₀` as a polynomial of degree `< N` with
+coefficients `c m v`. Then any power series of `f` at `x₀` has degree-`m` term with diagonal `c m`
+for `m < N`, and `0` beyond. Consequently, if `f` is analytic at `x₀`, each coefficient function
+`c k` is the diagonal of a continuous `k`-linear map.
 
-The consequence is a *lifting* statement: if `f` is analytic at one point and polynomial on the
-lines through it with top coefficient `c k`, then `c k` is the diagonal of a continuous `k`-linear
-map. No completeness, finite dimensionality or characteristic hypothesis is used; the field is
-nontrivially normed, hence infinite, which is what one-variable uniqueness consumes.
+## Main statements
 
-## Main results
+* `HasFPowerSeriesAt.apply_diagonal_of_eq_sum_pow_smul`: the diagonal of the degree-`m` term of a
+  power series of `f` at `x₀` is `c m`.
+* `AnalyticAt.exists_continuousMultilinearMap_diagonal`: each `c k` is the diagonal of a
+  continuous `k`-linear map.
 
-* `HasFPowerSeriesAt.apply_diagonal_of_eq_sum_pow_smul`
-* `AnalyticAt.exists_continuousMultilinearMap_diagonal`
+## Implementation notes
+
+Both descriptions are restricted to the line `t ↦ x₀ + t • v`, where
+`p.compContinuousLinearMap (toSpanSingleton 𝕜 v)` and a finite power series agree by uniqueness of
+one-variable power series. Neither completeness, finite dimension nor a characteristic hypothesis
+enters; the field is nontrivially normed, hence infinite.
 -/
 
 @[expose] public section
@@ -37,7 +40,7 @@ open scoped ENNReal Topology
 variable {𝕜 X Y : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
 
-/-- **The diagonals of the coefficients of a power series are read off the restrictions to lines.**
+/-- The diagonals of the coefficients of a power series are read off the restrictions to lines.
 The hypothesis is an exact polynomial identity on every line through the centre. -/
 theorem HasFPowerSeriesAt.apply_diagonal_of_eq_sum_pow_smul
     {f : X → Y} {p : FormalMultilinearSeries 𝕜 X Y} {x₀ : X} {c : ℕ → X → Y} {N : ℕ}
@@ -80,8 +83,8 @@ theorem HasFPowerSeriesAt.apply_diagonal_of_eq_sum_pow_smul
     ContinuousLinearMap.toSpanSingleton_apply, one_smul] at key
   exact key.symm
 
-/-- **A map analytic at one point and polynomial on the lines through it has each coefficient
-function realised as the diagonal of a continuous multilinear map.** -/
+/-- A map analytic at one point and polynomial on the lines through it has each coefficient
+function realised as the diagonal of a continuous multilinear map. -/
 theorem AnalyticAt.exists_continuousMultilinearMap_diagonal
     {f : X → Y} {x₀ : X} {c : ℕ → X → Y} {N k : ℕ} (hf : AnalyticAt 𝕜 f x₀)
     (hpoly : ∀ (v : X) (t : 𝕜), f (x₀ + t • v) = ∑ m ∈ Finset.range N, t ^ m • c m v)

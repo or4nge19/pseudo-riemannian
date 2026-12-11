@@ -11,12 +11,13 @@ public import Mathlib.Analysis.Convex.Integral
 # Weighted averages in a closed convex set
 
 Jensen's membership `Convex.integral_mem` for a weight: if `f ≥ 0` has integral `1` and `g` lies in
-a closed convex set wherever `f ≠ 0`, then `∫ f • g` lies in it. Route: `Convex.integral_mem` for
-the probability measure `μ.withDensity f`.
+a closed convex set wherever `f ≠ 0`, then `∫ f • g` lies in it (`Convex.integral_smul_mem`). It is
+`Convex.integral_mem` for the probability measure `μ.withDensity f`.
 
-Every hypothesis is forced (hand-checked falsifiers): in an incomplete space the Bochner integral is
-the junk `0` (take `s = {v}`, `v ≠ 0`, and a Dirac mass); weights `2, -1` leave a segment; total
-weight `2` doubles a point; a non-integrable `f • g` integrates to `0 ∉ Ici 1`.
+## Implementation notes
+
+Completeness is needed: in an incomplete space the Bochner integral is the junk `0`, which a Dirac
+mass and a constant `g = v ≠ 0` put outside `{v}`.
 -/
 
 @[expose] public section
@@ -24,7 +25,7 @@ weight `2` doubles a point; a non-integrable `f • g` integrates to `0 ∉ Ici 
 open MeasureTheory
 open scoped ENNReal NNReal
 
-/-- **Weighted Jensen membership**: a closed convex set contains every `f`-weighted average of a
+/-- Weighted Jensen membership: a closed convex set contains every `f`-weighted average of a
 map into it, for a nonnegative weight `f` of integral `1`. -/
 theorem Convex.integral_smul_mem {α E : Type*} {m0 : MeasurableSpace α} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {μ : Measure α} {s : Set E} {f : α → ℝ} {g : α → E}

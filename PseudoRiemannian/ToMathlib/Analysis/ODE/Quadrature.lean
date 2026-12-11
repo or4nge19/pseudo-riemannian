@@ -19,13 +19,15 @@ solved by inverting the quadrature `S ↦ t₀ + ∫_a^S dσ / f(σ)`, a strictl
 with derivative `1 / f`. If the quadrature diverges as `S → ∞`, the solution through `(t₀, a)` is
 defined on an open half-line `(t₁, ∞)` and tends to infinity
 (`exists_hasDerivAt_eq_comp_of_pos`): there is no blow-up in finite time. Solutions of
-`s' = f ∘ s` are as regular as `f` (`contDiffOn_of_hasDerivAt_comp`). The local existence theorem
+`s' = f ∘ s` are smooth when `f` is (`contDiffOn_of_hasDerivAt_comp`). The local existence theorem
 (Picard–Lindelöf) gives no global solution; in one dimension quadrature does.
 
 ## Main statements
 
 * `exists_hasDerivAt_eq_comp_of_pos`: global solutions by quadrature.
 * `contDiffOn_of_hasDerivAt_comp`: smoothness of solutions of `s' = f ∘ s` for smooth `f`.
+  Mathlib's `ODE.contDiffOn_enat_Icc_of_hasDerivWithinAt` proves this on compact intervals for
+  time-dependent `C^n` fields on a normed space; here it is the scalar `C^∞` case on an open set.
 -/
 
 public section
@@ -33,7 +35,7 @@ public section
 open Set Filter Function
 open scoped Topology ContDiff
 
-/-- **Solutions of `s' = f ∘ s` are as regular as `f`, plus one**: bootstrap. -/
+/-- Solutions of `s' = f ∘ s` are smooth when `f` is, by bootstrapping the derivative. -/
 theorem contDiffOn_of_hasDerivAt_comp {f s : ℝ → ℝ} {U V : Set ℝ} (hU : IsOpen U)
     (hs : ∀ t ∈ U, HasDerivAt s (f (s t)) t) (hmaps : MapsTo s U V)
     (hf : ContDiffOn ℝ ∞ f V) : ContDiffOn ℝ ∞ s U := by
@@ -47,7 +49,7 @@ theorem contDiffOn_of_hasDerivAt_comp {f s : ℝ → ℝ} {U V : Set ℝ} (hU : 
     refine ⟨hd, by simp, ?_⟩
     exact ((hf.of_le (by exact_mod_cast le_top)).comp ih hmaps).congr hderiv
 
-/-- **Quadrature for an autonomous scalar ODE**: if `f` is continuous and positive on `(a₀, ∞)` and
+/-- Quadrature for an autonomous scalar ODE: if `f` is continuous and positive on `(a₀, ∞)` and
 `∫_a^S dσ / f(σ) → ∞`, the equation `s' = f(s)` has an increasing solution through `(t₀, a)`,
 defined on an open half-line `(t₁, ∞)`, `t₁ < t₀`, with values in `(a₀, ∞)` and `s → ∞`. It is
 the inverse of `S ↦ t₀ + ∫_a^S dσ / f(σ)`. -/

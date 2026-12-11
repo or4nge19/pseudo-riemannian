@@ -11,12 +11,24 @@ public import Mathlib.Analysis.Normed.Module.Alternating.Curry
 public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 
-/-! # Isometric reindexing and double currying of continuous alternating maps
+/-!
+# Isometric reindexing and double currying of continuous alternating maps
 
-Reindexing the arguments is an isometry, and two insertions into slot `0` anticommute. Currying
-the first argument, the isometry `curryLeftLI` read as a map, is continuous and `C^n`
-(`continuous_curryLeft`, `contDiff_curryLeft`; the latter upstreams beside
-`LinearIsometry.contDiff` in `Analysis/Calculus/ContDiff/Basic.lean`). -/
+Reindexing the arguments is an isometry, two insertions into slot `0` anticommute, and currying
+the first argument, the linear isometry `ContinuousAlternatingMap.curryLeftLI` read as a map, is
+continuous and `C^n`.
+
+## Main definitions
+
+* `ContinuousAlternatingMap.domDomCongrₗᵢ`: reindexing the arguments, as a linear isometry
+  equivalence.
+
+## Main statements
+
+* `ContinuousAlternatingMap.curryLeft_curryLeft_swap`: `f (x, y, ·) = -f (y, x, ·)`.
+* `ContinuousAlternatingMap.continuous_curryLeft`, `ContinuousAlternatingMap.contDiff_curryLeft`:
+  currying the first argument is continuous and `C^n` in the alternating map.
+-/
 
 @[expose] public section
 
@@ -30,7 +42,7 @@ variable {𝕜 E F ι κ : Type*} [NontriviallyNormedField 𝕜]
     ‖domDomCongr e f‖ = ‖f‖ :=
   ContinuousMultilinearMap.norm_domDomCongr 𝕜 E F e f.toContinuousMultilinearMap
 
-/-- Reindexing preserves the operator norm. -/
+/-- Reindexing the arguments, as a linear isometry equivalence. -/
 def domDomCongrₗᵢ {𝕜 E F ι κ : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι] [Fintype κ]

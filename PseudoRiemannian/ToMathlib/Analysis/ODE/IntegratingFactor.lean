@@ -12,11 +12,21 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Integrating factors for integrable scalar coefficients
 
-For a real normed space and an interval-integrable scalar coefficient, the homogeneous
-linear equation has an explicit evolution multiplier. The absolutely continuous formulation
-allows an almost-everywhere equation. For a continuous classical solution, testing against
-continuous linear functionals recovers absolute continuity of each scalar readout from
-the equation itself.
+For a real normed space and an interval-integrable scalar coefficient `k`, a solution of the
+homogeneous linear equation `f' = -k • f` is `f a` times the exponential of `-∫ k`. The absolutely
+continuous formulation allows an almost-everywhere equation. For a continuous classical
+solution, testing against continuous linear functionals recovers absolute continuity of each
+scalar readout from the equation itself.
+
+## Main statements
+
+* `absolutelyContinuousOnInterval_of_hasDerivAt_of_intervalIntegrable`: a continuous function
+  with an integrable interior derivative is absolutely continuous.
+* `AbsolutelyContinuousOnInterval.eq_exp_neg_integral_smul`: the integrating factor for an
+  absolutely continuous solution of an almost-everywhere equation.
+* `eq_exp_neg_integral_smul_of_differentiableOn_of_ae`,
+  `eq_exp_neg_integral_smul_of_hasDerivAt`: the same for a continuous solution, differentiable in
+  the interior.
 -/
 
 public section

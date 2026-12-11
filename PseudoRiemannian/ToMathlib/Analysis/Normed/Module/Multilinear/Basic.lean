@@ -10,6 +10,9 @@ public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
 /-!
 # Isometric post-composition of continuous multilinear maps
 
+Post-composition with a linear isometry is a linear isometry of spaces of continuous multilinear
+maps, and post-composition with the inclusion of a submodule undoes corestriction.
+
 * `LinearIsometry.compContinuousMultilinearMapₗᵢ`: post-composition with a linear isometry, as a
   linear isometry of continuous multilinear maps.
 * `Submodule.subtypeL_compContinuousMultilinearMap_codRestrict`: the inclusion undoes

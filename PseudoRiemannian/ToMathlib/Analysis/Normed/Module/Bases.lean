@@ -11,22 +11,26 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Module
 /-!
 # Schauder bases: coordinates, density, transport, and the rank one bound
 
-Additions to Mathlib's `GeneralSchauderBasis`:
+The span of a Schauder basis is dense, and a Schauder basis transports along a continuous linear
+equivalence, basis vectors pushed forward and coordinates pulled back. An unconditional basis has
+_bounded coordinates_ if `‖b.coord i x‖ * ‖b i‖ ≤ C * ‖x‖`; the constant transports with the norms
+of the equivalence, and in a complete space the bound holds with `C = b.nnnormProjBound`, since
+`‖b.coord i x‖ * ‖b i‖` is the norm of the rank one projection `b.proj {i} x`.
 
-* `coord_apply_self`, `coord_apply_of_ne`: biorthogonality read one pair at a time;
-* `dense_span_range`: the span of a Schauder basis is dense (any summation filter that is
-  `NeBot`);
-* `map`: transport along a continuous linear equivalence, basis vectors pushed forward and
-  coordinates pulled back.
+## Main definitions
 
-For an unconditional basis with **bounded coordinates**, `‖b.coord i x‖ * ‖b i‖ ≤ C * ‖x‖`,
-the constant transports with the norms of the equivalence (`norm_coord_map_mul_norm_le`), and
-in a complete space the bound holds with `C = b.nnnormProjBound`
-(`UnconditionalSchauderBasis.norm_coord_mul_norm_le`), since `‖b.coord i x‖ * ‖b i‖` is the norm
-of the rank one projection `b.proj {i} x`. It is this bound, not completeness, that the
-triangular truncation of alternating maps uses.
+* `GeneralSchauderBasis.map`: transport of a Schauder basis along a continuous linear
+  equivalence.
 
-Upstream target: `Mathlib/Analysis/Normed/Module/Bases.lean`.
+## Main statements
+
+* `GeneralSchauderBasis.coord_apply_self`, `GeneralSchauderBasis.coord_apply_of_ne`:
+  biorthogonality, one pair at a time.
+* `GeneralSchauderBasis.dense_span_range`: the span of a Schauder basis is dense, for any summation
+  filter that is `NeBot`.
+* `GeneralSchauderBasis.norm_coord_map_mul_norm_le`: a coordinate bound transports along `map`.
+* `UnconditionalSchauderBasis.norm_coord_mul_norm_le`: in a complete space the coordinates of an
+  unconditional basis are bounded by `b.nnnormProjBound`.
 -/
 
 @[expose] public section
