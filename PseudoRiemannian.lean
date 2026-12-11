@@ -88,6 +88,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Chri
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Constraints
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coordinates
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Covariance
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicci
