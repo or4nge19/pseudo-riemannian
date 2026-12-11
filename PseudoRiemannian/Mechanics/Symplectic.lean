@@ -11,53 +11,60 @@ public import Mathlib.Analysis.Normed.Module.Alternating.Curry
 /-!
 # Symplectic forms
 
-A symplectic structure is a closed nondegenerate `2`-form (McDuff–Salamon 3.1). It is stated here
-as a `Prop` on a term of the one form type, never as a class or a structure: the manifold does not
-determine the form, so instance search cannot pick the data, and a symplectic form induces no
-instance on any fibre, so there is no diamond for a data class to fix either. Mathlib's own pattern
-for exactly this is `IsRiemannianManifold`, a `Prop` on top of existing data.
+A symplectic form is a closed nondegenerate `2`-form, and nondegeneracy is injectivity of
+`v ↦ Ω(v, ·)` (McDuff–Salamon, §2.1 and §3.1). Surjectivity is strictly stronger and is a second
+predicate, `DifferentialForm.IsStronglyNondegenerate`. Hamilton's equations along a curve,
+`i(ċ) Ω = d f`, conserve `f`, using only that `Ω` is alternating, and they are transported along
+maps.
 
-Nondegeneracy is **injectivity** of `v ↦ Ω(v, ·)`, McDuff–Salamon 2.1 verbatim. Surjectivity is
-strictly stronger and is a second `Prop`, `DifferentialForm.IsStronglyNondegenerate`, spelled
-`ContinuousLinearMap.IsInvertible`. The two part company on the basic example: on `E × E^*` the
-constant form `Ω((v, β), (w, γ)) = γ(v) - β(w)`, which is the model of `-dθ` on `T^*E`, has
-`Ω♭(v, β) = (-β, ev_v) ∈ E^* × E^{**}`; it is injective whenever `E^*` separates points and
-surjective exactly when `E` is reflexive. Asking surjectivity in the definition would make `T^*ℓ¹`
-not symplectic. `IsInvertible` rather than `Function.Bijective` is the second half of the same
-discipline: a bounded bijection of normed spaces need not have a bounded inverse, and a field built
-from an unbounded inverse is not a continuous section at all.
+## Main definitions
 
-No musical isomorphism is defined at any level of bundling: `Ω♭` at `x` is
-`ContinuousAlternatingMap.curryLeft (Ω x)`, which `DifferentialForm.interiorProduct` is already
-built from.
+* `DifferentialForm.IsNondegenerate Ω`: `Ω♭_x = Ω_x(v, ·)` is injective at every point.
+* `DifferentialForm.IsSymplectic Ω`: `Ω` is closed and nondegenerate.
+* `DifferentialForm.IsStronglyNondegenerate Ω`: `Ω♭_x` is invertible at every point.
+* `DifferentialForm.IsHamiltonianCurve`: Hamilton's equations `i(ċ) Ω = d f` along a curve
+  `c : 𝕜 → M`.
 
-This file owns:
+## Main statements
 
-* `DifferentialForm.IsNondegenerate`, `DifferentialForm.IsSymplectic`,
-  `DifferentialForm.IsStronglyNondegenerate`, with `DifferentialForm.isNondegenerate_iff` and
-  `DifferentialForm.IsStronglyNondegenerate.isNondegenerate` relating them;
-* `DifferentialForm.IsSymplectic.extDerivₗ_eq_zero`, closedness read on bundled forms;
-* `DifferentialForm.curryLeft_pullback_of_related`, McDuff–Salamon 3.1.10 (ii) for merely
-  `φ`-related fields: no diffeomorphism, no nondegeneracy;
-* `DifferentialForm.IsHamiltonianCurve`, Hamilton's equations `i(ċ) Ω = d f` along a curve
-  `c : 𝕜 → M` (McDuff–Salamon (1.1.6) read on the pair `(Ω, f)`), with its two transport laws
-  `IsHamiltonianCurve.pullback` (along any `C^p` map) and `IsHamiltonianCurve.of_pullback`
-  (along a map whose tangent map is surjective on the curve, a forced hypothesis), and
-  conservation of `f` along it, `IsHamiltonianCurve.extDerivₗ_apply_eq_zero` (`d f (ċ) =
-  Ω(ċ, ċ) = 0`, alternation alone). Its relation to the field equation `IsHamiltonian` is in
-  `Mechanics/Hamiltonian.lean`.
+* `DifferentialForm.isNondegenerate_iff`: nondegeneracy as injectivity of `Ω♭`;
+  `DifferentialForm.IsStronglyNondegenerate.isNondegenerate`: strong nondegeneracy implies it.
+* `DifferentialForm.IsSymplectic.extDerivₗ_eq_zero`: closedness as an equation of bundled forms.
+* `DifferentialForm.curryLeft_pullback_of_related`: McDuff–Salamon, Proposition 3.1.10 (ii), for
+  `φ`-related fields, with no diffeomorphism and no nondegeneracy.
+* `DifferentialForm.IsHamiltonianCurve.extDerivₗ_apply_eq_zero`: **conservation of energy**,
+  `d f (ċ) = Ω(ċ, ċ) = 0`.
+* `DifferentialForm.IsHamiltonianCurve.pullback`, `IsHamiltonianCurve.of_pullback`: Hamiltonian
+  curves pull back along any `C^p` map, and push forward along a map whose tangent map is
+  surjective on the curve.
 
-The closedness conjunct is an equation on `DifferentialForm.extDeriv`, the unbundled operator, so
-the predicate carries no second regularity index and no manifold class beyond `C¹`. That operator
-is `extDerivWithin` of the chart representative, so at a regularity below `minSmoothness 𝕜 2` it
-reads a `fderivWithin` of a representative that need not be differentiable, and `IsSymplectic`
-records that equation as it stands, `IsSymplectic.extDerivₗ_eq_zero` included. Each declaration
-here and in `Mechanics/Hamiltonian.lean` states the regularity its own proof consumes and no more,
-so that bound is a hypothesis of exactly six declarations, each naming what needs it:
-`curryLeft_pullback_of_related` (`hr`, for `extDeriv_pullback`), `IsHamiltonianCurve.pullback`
-and `IsHamiltonianCurve.of_pullback` (`hp`, for the same lemma and for
-`extDerivₗ_comp_pullbackₗ`), `IsHamiltonian.lieDeriv_eq_zero` and `IsHamiltonian.bracket` (`hn`,
-for `d ∘ d = 0`), and `hamiltonianFields` (its `Fact`, through `minSmoothness_infty_le_iff`).
+## Implementation notes
+
+`IsSymplectic` is a `Prop` on a form, not a class: the manifold does not determine the form, and
+the form induces no instance on any fibre. The two nondegeneracies differ already on the model
+`E × E^*` with `Ω((v, β), (w, γ)) = γ(v) - β(w)`, the model of `-dθ` on `T^*E`: `Ω♭` is injective
+whenever `E^*` separates points and surjective exactly when `E` is reflexive. Strong
+nondegeneracy asks `ContinuousLinearMap.IsInvertible` rather than bijectivity, since a bounded
+bijection of normed spaces need not have a bounded inverse. No musical isomorphism is defined:
+`Ω♭` at `x` is `ContinuousAlternatingMap.curryLeft (Ω x)`, from which
+`DifferentialForm.interiorProduct` is built.
+
+The closedness conjunct is an equation on the unbundled `DifferentialForm.extDeriv`, so the
+predicate carries no second regularity index and no manifold class beyond `C¹`. The regularity
+`minSmoothness 𝕜 2`, at which `d` is chart-independent, is asked only by the declarations whose
+proofs use it.
+
+McDuff and Salamon work with finite-dimensional real manifolds; here the field is any
+nontrivially normed field, the model any normed space, and corners are allowed.
+
+## References
+
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), §2.1, §3.1, (1.1.6) and Proposition 3.1.10.
+
+## Tags
+
+symplectic form, nondegenerate form, Hamilton's equations
 -/
 
 @[expose] public section
@@ -76,12 +83,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 namespace DifferentialForm
 
-/-- Nondegeneracy of a `2`-form, McDuff–Salamon 2.1: a tangent vector annihilated by `Ω_x` in the
-first slot is zero. -/
+/-- Nondegeneracy of a `2`-form (McDuff–Salamon, §2.1): a tangent vector annihilated by `Ω_x` in
+the first slot is zero. -/
 def IsNondegenerate (Ω : DifferentialForm (M := M) I 𝕜 2 n) : Prop :=
   ∀ (x : M) (v : TangentSpace I x), (∀ w : TangentSpace I x, Ω x ![v, w] = 0) → v = 0
 
-/-- A symplectic form is a closed nondegenerate `2`-form (McDuff–Salamon 3.1). -/
+/-- A symplectic form is a closed nondegenerate `2`-form (McDuff–Salamon, §3.1). -/
 def IsSymplectic (Ω : DifferentialForm (M := M) I 𝕜 2 n) : Prop :=
   DifferentialForm.extDeriv I ⇑Ω = 0 ∧ IsNondegenerate I Ω
 
@@ -117,8 +124,8 @@ theorem IsSymplectic.extDerivₗ_eq_zero [IsManifold I (minSmoothness 𝕜 2) M]
     DifferentialForm.extDerivₗ I hmn Ω = 0 :=
   ContMDiffSection.ext fun x ↦ congrFun hΩ.1 x
 
-/-- **Hamilton's equations along a curve**: `i(ċ) Ω = d f` at every point of `c`, with time
-`t : 𝕜` and `ċ = T_t c (1)` — McDuff–Salamon (1.1.6) read on the pair `(Ω, f)`. No field, no
+/-- _Hamilton's equations_ along a curve: `i(ċ) Ω = d f` at every point of `c`, with time
+`t : 𝕜` and `ċ = T_t c (1)`; McDuff–Salamon (1.1.6) read on the pair `(Ω, f)`. No field, no
 flow, no nondegeneracy, no closedness. -/
 def IsHamiltonianCurve [IsManifold I (minSmoothness 𝕜 2) M] (hmn : m + 1 ≤ n)
     (Ω : DifferentialForm (M := M) I 𝕜 2 m) (f : DifferentialForm (M := M) I 𝕜 0 n)
@@ -127,7 +134,7 @@ def IsHamiltonianCurve [IsManifold I (minSmoothness 𝕜 2) M] (hmn : m + 1 ≤ 
     DifferentialForm.extDerivₗ I hmn f (c t)
 
 variable {I} in
-/-- **Conservation of energy along a Hamiltonian curve**: if `i(ċ) Ω = d f` along `c`, then
+/-- **Conservation of energy** along a Hamiltonian curve: if `i(ċ) Ω = d f` along `c`, then
 `d f (ċ) = Ω(ċ, ċ) = 0`. Only the alternation of `Ω` is used — no closedness, no nondegeneracy,
 and no field of which `c` is an integral curve (`IsHamiltonian.isHamiltonianCurve` makes one a
 Hamiltonian curve). -/
@@ -141,10 +148,10 @@ theorem IsHamiltonianCurve.extDerivₗ_apply_eq_zero [IsManifold I (minSmoothnes
       (Fin.cons (mfderiv 𝓘(𝕜) I c t (1 : 𝕜)) ![mfderiv 𝓘(𝕜) I c t (1 : 𝕜)])
       (i := 0) (j := 1) rfl (by decide))
 
-/-- McDuff–Salamon 3.1.10 (ii) for `φ`-related fields: if `X'` solves `i(X')Ω' = dH'` at `φ x` and
-`X` is `φ`-related to `X'` at `x`, then `X` solves the pulled-back equation at `x`. The map `φ` is
-not assumed invertible and `Ω'` is not assumed nondegenerate; the symplectomorphism statement is
-this together with uniqueness. -/
+/-- McDuff–Salamon, Proposition 3.1.10 (ii), for `φ`-related fields: if `X'` solves `i(X')Ω' = dH'`
+at `φ x` and `X` is `φ`-related to `X'` at `x`, then `X` solves the pulled-back equation at `x`. The
+map `φ` is not assumed invertible and `Ω'` is not assumed nondegenerate; the symplectomorphism
+statement is this together with uniqueness. -/
 theorem curryLeft_pullback_of_related
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
@@ -179,9 +186,9 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
   {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 1 M']
 
-/-- **Hamiltonian curves pull back** (McDuff–Salamon 3.1.10 (ii) along a curve): if `φ ∘ c`
-solves Hamilton's equations for `(Ω', f')`, then `c` solves them for `(φ^*Ω', φ^*f')`. The map
-`φ` is not assumed invertible: `curryLeft_pullback_of_related` at the constant fields `ċ` and
+/-- Hamiltonian curves pull back (McDuff–Salamon, Proposition 3.1.10 (ii), along a curve): if
+`φ ∘ c` solves Hamilton's equations for `(Ω', f')`, then `c` solves them for `(φ^*Ω', φ^*f')`. The
+map `φ` is not assumed invertible: `curryLeft_pullback_of_related` at the constant fields `ċ` and
 `T φ (ċ)`. -/
 theorem IsHamiltonianCurve.pullback [IsManifold I (minSmoothness 𝕜 2) M]
     [IsManifold I' (minSmoothness 𝕜 2) M'] {p : ℕ∞ω} (hp : minSmoothness 𝕜 2 ≤ p)
@@ -205,7 +212,7 @@ theorem IsHamiltonianCurve.pullback [IsManifold I (minSmoothness 𝕜 2) M]
     (fun _ ↦ mfderiv 𝓘(𝕜) I c t (1 : 𝕜)) (fun _ ↦ mfderiv 𝓘(𝕜) I' (φ ∘ c) t (1 : 𝕜)) hrel ⇑f'
     hHf (h t)
 
-/-- **Hamiltonian curves push forward along a submersion of the curve**: if `c` solves
+/-- Hamiltonian curves push forward along a submersion of the curve: if `c` solves
 Hamilton's equations for `(φ^*Ω', φ^*f')` and `T φ` is surjective along `c`, then `φ ∘ c` solves
 them for `(Ω', f')`. Surjectivity is forced: the pulled-back equation tests `Ω'(T φ ċ, ·)` on
 `range T φ` only. -/

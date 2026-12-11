@@ -13,45 +13,56 @@ public import PseudoRiemannian.Mechanics.Hamiltonian
 /-!
 # The canonical symplectic manifold
 
-`ω := -dθ` on `T*M` is a closed nondegenerate two-form (`isSymplectic_canonicalTwoForm`): the
-witness that `DifferentialForm.IsSymplectic` and the Hamiltonian layer above it are about
-something. It is the canonical structure, not a model-space example — `M` is an arbitrary
-manifold with corners over an arbitrary nontrivially normed field, at the regularity `d` needs.
+The canonical two-form `ω := -dθ` on the cotangent bundle `T*M` is closed and nondegenerate
+(`isSymplectic_canonicalTwoForm`), for an arbitrary manifold with corners `M` over a nontrivially
+normed field whose dual separates points. In the preferred chart at any point the tautological
+one-form `θ` is the constant-coefficient linear map `modelLiouville`, `w ↦ w.2 ∘ pr₁`
+(`chartRepr_tautologicalOneForm`), so its chartwise derivative is `modelLiouville` itself at
+every point of the chart target, and the value of `ω`, its nondegeneracy and its closedness are
+three readouts of that. In particular `ω_z((v, β), (w, γ)) = γ v - β w` at every point: Darboux's
+normal form, obtained rather than assumed.
 
-The whole computation is one identity. `chartRepr_tautologicalOneForm` says that in the preferred
-chart at any point `θ` is the *constant-coefficient* linear map `modelLiouville`, `w ↦ w.2 ∘ pr₁`;
-so its chartwise derivative is `modelLiouville` itself, at every point of the chart target
-(`fderivWithin_chartRepr_tautologicalOneForm_of_mem`), and the value of `ω`, its nondegeneracy and
-its closedness are three readouts of that. The value is read at the chart centre. Closedness is
-read off the whole target: there `chartRepr_extDeriv_eventuallyEq` makes the chart representative
-of `dθ` the *constant* `alternatizeUncurryFin modelLiouville`, so `d(dθ) = 0` is `fderivWithin` of
-a constant — it does **not** go through `d ∘ d = 0`, whose regularity hypothesis is the field
-class this file does not assume. In particular `ω_z((v, β), (w, γ)) = γ v - β w`, which is
-Darboux's normal form at every point, obtained rather than assumed.
+## Main definitions
 
-Hypotheses, and what each is for: `IsManifold I (minSmoothness 𝕜 ∞) M` is what `d` costs — `C^∞`
-over `ℝ` and `ℂ`, analytic otherwise, since `minSmoothness` is Mathlib's name for the regularity
-at which the second derivative is symmetric, which is what makes `d` chart-independent;
-`SeparatingDual 𝕜 E` is what nondegeneracy costs, and it sits on the nondegeneracy theorem and its
-consumers alone, never on a definition. There is **no** `IsRCLikeNormedField`, no finite dimension,
-no `ℝ`, no `CompleteSpace`, no boundarylessness and no reflexivity: nondegeneracy here is
-injectivity of `ω♭` (McDuff–Salamon), and only the `♯` direction would need more.
+* `modelLiouville 𝕜 E`: the constant model one-form `(q, p) ↦ p ∘ pr₁` on `E × E^*`.
+* `canonicalTwoForm I M`: the canonical two-form `ω = -dθ` on `T*M`.
 
-This file owns:
+## Main statements
 
-* `modelLiouville`, the constant model one-form on `E × E^*`, with its two `rfl` readouts;
-* `instIsManifoldMinSmoothnessTwoCotangentBundle`, the one place `IsRCLikeNormedField 𝕜` is
-  cased on, and `instIsManifoldInftyOfMinSmoothness`;
-* `fderivWithin_chartRepr_tautologicalOneForm_of_mem`, its value at the centre
-  `fderivWithin_chartRepr_tautologicalOneForm`, and `extDeriv_tautologicalOneForm_apply`;
-* `canonicalTwoForm` (`ω = -dθ`), `canonicalTwoForm_apply`,
-  `chartRepr_extDeriv_tautologicalOneForm_eventuallyEq` and
-  `extDeriv_extDeriv_tautologicalOneForm` (the chart route to closedness),
-  `extDeriv_canonicalTwoForm` and `extDerivₗ_canonicalTwoForm` (closedness),
-  `isNondegenerate_canonicalTwoForm`, and `isSymplectic_canonicalTwoForm`;
-* the consumers that stop being vacuous: `isHamiltonian_canonicalTwoForm_unique`
-  (`IsHamiltonian.unique` at `ω`, consuming nondegeneracy alone) and
-  `lieDeriv_canonicalTwoForm_eq_zero` (`θ_X ω = 0` at `ω`, consuming closedness alone).
+* `canonicalTwoForm_apply`: `ω_z((v, β), (w, γ)) = γ v - β w`.
+* `extDeriv_canonicalTwoForm`, `extDerivₗ_canonicalTwoForm`: `ω` is closed.
+* `isNondegenerate_canonicalTwoForm`: `ω` is nondegenerate.
+* `isSymplectic_canonicalTwoForm`: `T*M` is a symplectic manifold.
+* `isHamiltonian_canonicalTwoForm_unique`: a Hamiltonian field on `T*M` is unique.
+* `lieDeriv_canonicalTwoForm_eq_zero`: a Hamiltonian field preserves `ω` infinitesimally.
+
+## Implementation notes
+
+`IsManifold I (minSmoothness 𝕜 ∞) M` is what `d` costs: `C^∞` over `ℝ` and `ℂ`, analytic
+otherwise, since `minSmoothness` is the regularity at which second derivatives are symmetric.
+Closedness is read off the chart: the chart representative of `dθ` is the constant
+`alternatizeUncurryFin modelLiouville` on the chart target
+(`chartRepr_extDeriv_tautologicalOneForm_eventuallyEq`), so `d(dθ) = 0` does not go through
+`d ∘ d = 0`. `SeparatingDual 𝕜 E` is asked only for nondegeneracy and its consumers. Nondegeneracy
+is injectivity of `ω♭`; its surjectivity would need reflexivity.
+
+The usual statement is for a finite-dimensional real manifold without boundary; here no
+`IsRCLikeNormedField`, finite dimension, completeness, boundarylessness or reflexivity is asked.
+
+## TODO
+
+Liouville's theorem: a Hamiltonian flow preserves the phase volume (Arnold, §16).
+
+## References
+
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Springer (1989),
+  §16 and §38.
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), §3.1.
+
+## Tags
+
+cotangent bundle, canonical symplectic form, tautological one-form, Liouville form
 -/
 
 @[expose] public section
@@ -106,8 +117,8 @@ instance instIsManifoldMinSmoothnessTwoCotangentBundle :
     rw [hω 2]
     infer_instance
 
-/-- The chartwise derivative of `θ` is the constant model `modelLiouville` at **every** point of
-the chart target: there `θ` *is* that linear map, by `chartRepr_tautologicalOneForm`. -/
+/-- The chartwise derivative of `θ` is the constant model `modelLiouville` at every point of
+the chart target: there `θ` is that linear map, by `chartRepr_tautologicalOneForm`. -/
 theorem fderivWithin_chartRepr_tautologicalOneForm_of_mem (z₀ : CotangentBundle I M)
     {w : E × (E →L[𝕜] 𝕜)} (hw : w ∈ (extChartAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z₀).target) :
     fderivWithin 𝕜 (DifferentialForm.chartRepr (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))
@@ -160,7 +171,7 @@ theorem canonicalTwoForm_apply (z : CotangentBundle I M) (v w : E × (E →L[�
   rw [h, extDeriv_tautologicalOneForm_apply]
   ring
 
-/-- In the preferred chart at any centre, `dθ` is the **constant** alternating map
+/-- In the preferred chart at any centre, `dθ` is the constant alternating map
 `alternatizeUncurryFin (modelLiouville 𝕜 E)`: `chartRepr_extDeriv_eventuallyEq` reads the chart
 representative of `dθ` off the chartwise derivative of `θ`, which is that constant everywhere on
 the chart target. -/
@@ -183,7 +194,7 @@ theorem chartRepr_extDeriv_tautologicalOneForm_eventuallyEq (z₀ : CotangentBun
       (tautologicalOneForm I M) z₀) (range (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))) w) = _
   rw [fderivWithin_chartRepr_tautologicalOneForm_of_mem I M z₀ hwt]
 
-/-- `d(dθ) = 0`, pointwise and **through the chart identity**: the chart representative of `dθ` is
+/-- `d(dθ) = 0`, pointwise and through the chart identity: the chart representative of `dθ` is
 constant near the centre, and `fderivWithin` of a constant is `0`. No use is made of
 `extDerivₗ_comp_extDerivₗ`, whose regularity hypothesis `minSmoothness 𝕜 2 ≤ ∞` is exactly
 `IsRCLikeNormedField 𝕜`. -/
@@ -221,7 +232,7 @@ theorem extDerivₗ_canonicalTwoForm :
 
 /-- `ω` is nondegenerate: `ω♭` is injective. This is where `SeparatingDual 𝕜 E` is paid, and it is
 paid once — a vector killed by every `γ v - β w` has `v` killed by every `γ`, hence `v = 0`, and
-then `β` killed by every `w`. Surjectivity of `ω♭` is a different statement and would cost
+then `β` killed by every `w`. Surjectivity of `ω♭` is a different statement, which needs
 reflexivity. -/
 theorem isNondegenerate_canonicalTwoForm [SeparatingDual 𝕜 E] :
     DifferentialForm.IsNondegenerate (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) (canonicalTwoForm I M) := by
@@ -237,14 +248,14 @@ theorem isNondegenerate_canonicalTwoForm [SeparatingDual 𝕜 E] :
     simpa using hv' (u, 0)
   exact Prod.ext h1 h2
 
-/-- **`T*M` is a symplectic manifold.** The canonical two-form is closed and nondegenerate, over
+/-- `T*M` is a symplectic manifold: the canonical two-form is closed and nondegenerate, over
 any nontrivially normed field whose dual separates points, with corners allowed and no dimension,
 completeness or reflexivity hypothesis. -/
 theorem isSymplectic_canonicalTwoForm [SeparatingDual 𝕜 E] :
     DifferentialForm.IsSymplectic (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) (canonicalTwoForm I M) :=
   ⟨extDeriv_canonicalTwoForm I M, isNondegenerate_canonicalTwoForm I M⟩
 
-/-- **Uniqueness of a Hamiltonian field on `T*M`**: `DifferentialForm.IsHamiltonian.unique` at the
+/-- Uniqueness of a Hamiltonian field on `T*M`: `DifferentialForm.IsHamiltonian.unique` at the
 canonical form. It consumes nondegeneracy alone, so `SeparatingDual 𝕜 E` and nothing else. -/
 theorem isHamiltonian_canonicalTwoForm_unique [SeparatingDual 𝕜 E]
     {X Y : Cₛ^∞⟮I.prod 𝓘(𝕜, E →L[𝕜] 𝕜); E × (E →L[𝕜] 𝕜),
@@ -258,12 +269,11 @@ theorem isHamiltonian_canonicalTwoForm_unique [SeparatingDual 𝕜 E]
   DifferentialForm.IsHamiltonian.unique (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))
     (isNondegenerate_canonicalTwoForm I M) hX hY
 
-/-- **`θ_X ω = 0` on `T*M`, the infinitesimal invariance of the canonical form** (Arnold §38 A):
-a solution of `i(X) ω = d f` preserves `ω` infinitesimally; Liouville's theorem (Arnold §16, the
-flow preserves phase volume) is owed. It consumes closedness alone — no nondegeneracy, hence no
-`SeparatingDual`. The
-Hamiltonian function is of class `minSmoothness 𝕜 ∞`, which is `∞` over `ℝ` and `ℂ`, because
-`IsHamiltonian.lieDeriv_eq_zero` differentiates `f` twice. -/
+/-- `θ_X ω = 0` on `T*M`, the infinitesimal invariance of the canonical form (Arnold, §38 A): a
+solution of `i(X) ω = d f` preserves `ω` infinitesimally. It uses closedness alone, no
+nondegeneracy, hence no `SeparatingDual`. The Hamiltonian function is of class
+`minSmoothness 𝕜 ∞`, which is `∞` over `ℝ` and `ℂ`, because `IsHamiltonian.lieDeriv_eq_zero`
+differentiates `f` twice. -/
 theorem lieDeriv_canonicalTwoForm_eq_zero
     {X : Cₛ^∞⟮I.prod 𝓘(𝕜, E →L[𝕜] 𝕜); E × (E →L[𝕜] 𝕜),
       (TangentSpace (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) : CotangentBundle I M → Type _)⟯}
