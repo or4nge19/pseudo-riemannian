@@ -687,3 +687,166 @@ theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(�
 end ScalarField
 
 end PseudoRiemannian
+
+namespace CovariantDerivative.IsLeviCivitaConnection
+
+open PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- The volume density of the metric instance. -/
+local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
+  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+
+/-- **The action principle of the Einstein–scalar system in the metric**, in every dimension and
+signature, at every coupling, with no integrability at infinity: for a `C²` metric `g` with
+Levi-Civita connection `∇` on a smooth boundaryless manifold, a `C¹` field `φ` and a continuous
+potential `V`, the total action
+`∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_φ(gₛ)`, with the relative scalar
+action `S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`, is stationary
+at `s = 0` along every family of `C²` metrics `gₛ = g + s h` with Levi-Civita connections, for
+every symmetric `C²` field `h` vanishing off a compact set, exactly when `g` solves Einstein's
+equation `G + Λ g = κ T` with the scalar stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g`.
+The matter variation is `hasDerivAt_scalarFieldAction`, `T` is continuous
+(`contMDiff_scalarFieldStress`) and symmetric, and `action_stationary_iff` applies. -/
+theorem action_stationary_scalarField_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
+    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 1 φ) {V : ℝ → ℝ} (hV : Continuous V) :
+    (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
+      IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+        (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+            s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+            2 * κ * -Manifold.densityIntegral I (fun x b ↦
+              (2⁻¹ * mvfderiv I φ x (((gs s).metric x).inverse (mvfderiv I φ x)) + V (φ x)) *
+                  Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+                (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
+      PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) :=
+  hcov.action_stationary_iff Λ κ (contMDiff_scalarFieldStress hφ hV)
+    (fun _ a b ↦ scalarFieldStress_apply_comm a b)
+    (fun G ↦ -Manifold.densityIntegral I fun x b ↦
+      (2⁻¹ * mvfderiv I φ x ((G x).inverse (mvfderiv I φ x)) + V (φ x)) *
+          Manifold.volumeDensity (n := k + 1) I G x b -
+        (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)
+    fun _ hh _ _ hK hhK ↦ hasDerivAt_scalarFieldAction hφ hV (hh.of_le (by norm_num)) hK hhK
+
+end CovariantDerivative.IsLeviCivitaConnection
+
+namespace PseudoRiemannian
+
+/-! ### The coupled Einstein–scalar system -/
+
+section Coupled
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
+
+variable (I M) in
+/-- **The Einstein–scalar system**: the metric solves Einstein's equation `G + Λ g = κ T` with the
+stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` of the field `φ`, and `φ` solves the
+Klein–Gordon equation `□φ = V'(φ)` for the metric's Levi-Civita connection. The field equation is
+a conjunct of its own: Einstein's equation implies it only where `dφ ≠ 0`
+(`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`), and the flat metric with
+`φ ≡ 0`, `V(φ) = φ` solves Einstein's equation at every coupling while `□φ = 0 ≠ 1 = V'(φ)`
+(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`,
+`tests/EinsteinScalar.lean`). -/
+@[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
+  PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
+    ∀ x, (leviCivitaConnection I M).laplacian φ x = deriv V (φ x)
+
+omit [T2Space M] [IsManifold I 2 M] in
+/-- **The stress tensor of a constant field is vacuum energy**: `T = -V(c) g`. -/
+theorem scalarFieldStress_const (c : ℝ) (V : ℝ → ℝ) :
+    scalarFieldStress I (fun _ : M ↦ c) V = fun x ↦ ((-V c) • PseudoInnerProductSpace.innerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
+  funext x
+  ext u v
+  rw [scalarFieldStress_apply, gradient_const, Pi.zero_apply,
+    PseudoInnerProductSpace.inner_zero_left, mvfderiv_const, smul_apply, smul_apply,
+    PseudoInnerProductSpace.innerSL_apply, smul_eq_mul, zero_apply, zero_apply]
+  ring
+
+/-- **A constant field solves the Einstein–scalar system exactly at a critical point of the
+potential, where its potential is a cosmological constant**: `φ ≡ c` solves it iff
+`G + (Λ + κ V(c)) g = 0` and `V'(c) = 0`. -/
+theorem isEinsteinScalarSolution_const_iff [Nonempty M] {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
+    IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V ↔
+      PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 ∧ deriv V c = 0 := by
+  rw [IsEinsteinScalarSolution, scalarFieldStress_const, laplacian_const]
+  refine and_congr (satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add]))
+    ⟨fun h ↦ (h (Classical.arbitrary M)).symm, fun h _ ↦ h.symm⟩
+
+end Coupled
+
+section KleinGordon
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 2]
+  {Λ κ : ℝ} {φ : M → ℝ} {V : ℝ → ℝ}
+
+/-- **Einstein's equation with a scalar source gives Klein–Gordon where `dφ ≠ 0`**, for the
+metric: a solution of `G + Λ g = κ T_φ` with `κ ≠ 0` has `□φ = V'(φ)` at every point where `φ` is
+`C²`, `V` is differentiable at `φ x` and `dφ ≠ 0` (conservation of `T_φ`,
+`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`). The hypothesis `dφ ≠ 0` is FORCED
+(`tests/EinsteinScalar.lean`). -/
+theorem laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress
+    (h : PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
+    {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
+    (hdφ : mvfderiv I φ x ≠ 0) : (leviCivitaConnection I M).laplacian φ x = deriv V (φ x) :=
+  SatisfiesEinstein.kleinGordon_of_scalarFieldStress (isMetricCompatible_leviCivitaConnection I)
+    (torsion_leviCivitaConnection_eq_zero I) h hκ hφ hV hdφ
+
+/-- **Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation**: for a
+`C²` field and a `C¹` potential with `κ ≠ 0`, Klein–Gordon holds on the dense set
+(`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`) and both sides are continuous, so
+it holds everywhere. -/
+theorem isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
+    (hV : ContDiff ℝ 1 V) (hd : Dense {x | mvfderiv I φ x ≠ 0}) :
+    IsEinsteinScalarSolution I M Λ κ φ V ↔
+      PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) := by
+  have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
+    rw [zero_add]; infer_instance
+  have : IsManifold I (2 + 1) M := by norm_num; infer_instance
+  have : ContMDiffVectorBundle (2 + 1) E (TangentSpace I : M → Type _) I := by
+    norm_num; infer_instance
+  have : ContMDiffCovariantDerivative (leviCivitaConnection I M) 0 :=
+    ContMDiffCovariantDerivative.of_le _ (n := 2) (by norm_num) (by norm_num)
+  refine ⟨And.left, fun h ↦ ⟨h, congrFun (Continuous.ext_on hd
+    (contMDiff_zero_iff.1 ((leviCivitaConnection I M).contMDiff_laplacian
+      (hφ.of_le (by norm_num))))
+    ((hV.continuous_deriv le_rfl).comp hφ.continuous) fun x hx ↦
+      laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress h hκ (hφ x)
+        ((hV.differentiable one_ne_zero) (φ x)) hx)⟩⟩
+
+end KleinGordon
+
+end PseudoRiemannian
