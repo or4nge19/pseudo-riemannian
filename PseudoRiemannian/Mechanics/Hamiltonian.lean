@@ -15,52 +15,67 @@ public import PseudoRiemannian.Mechanics.Symplectic
 /-!
 # Hamiltonian vector fields
 
-`DifferentialForm.IsHamiltonian I hmn Ω X f` is the equation `i(X) Ω = d f` (McDuff–Salamon,
-*Hamiltonian flows*), a **relation** between a `2`-form, a vector field and a `0`-form — never a
-function `f ↦ X_f`. A function needs `Ω♭` invertible, which is
-`DifferentialForm.IsStronglyNondegenerate` and is strictly stronger than nondegeneracy; the
-relation needs neither, and no completeness, no finite dimension, no boundarylessness.
+`DifferentialForm.IsHamiltonian I hmn Ω X f` is Hamilton's equation `i(X) Ω = d f`, a relation
+between a `2`-form, a vector field and a `0`-form rather than a function `f ↦ X_f`: a function
+needs `Ω♭` invertible (`DifferentialForm.IsStronglyNondegenerate`), the relation needs no
+nondegeneracy, completeness, finite dimension or boundarylessness. Each theorem is stated on the
+equation and asks only the part of "symplectic" its proof uses: uniqueness of solutions asks
+injectivity of `Ω♭`, the infinitesimal invariance `θ_X Ω = 0` asks closedness, and the bracket of
+symplectic fields, Noether's theorem and conservation of energy ask neither.
 
-Every theorem below is stated on the equation rather than on `X = X_f`, so each names exactly the
-half of "symplectic" it consumes:
+## Main definitions
 
-* `DifferentialForm.IsHamiltonian.unique` consumes `IsNondegenerate` and nothing else — no
-  closedness, no surjectivity;
-* `DifferentialForm.IsHamiltonian.lieDeriv_eq_zero`, `θ_X Ω = 0`, the infinitesimal invariance of
-  `Ω` (Arnold §38 A), consumes closedness of `Ω` and `d ∘ d = 0` and **no** nondegeneracy of
-  either strength; Liouville's theorem (Arnold §16, the flow preserves phase volume) is owed;
-* `DifferentialForm.isHamiltonian_neg_mlieBracket_of_symplectic`, McDuff–Salamon Proposition 3.1.5,
-  consumes neither: it holds for merely *symplectic* fields `X`, `Y`, and it produces the
-  Hamiltonian `Ω(X, Y)` of `-⁅X, Y⁆` rather than choosing it;
-* `DifferentialForm.IsHamiltonian.lieDeriv_zeroForm` and `lieDeriv_eq_zero_iff`, the Hamiltonian
-  side of Noether's theorem, consume neither, and hold for an arbitrary `C^n` field `X`;
-* `DifferentialForm.IsHamiltonian.interiorProduct_self_eq_zero`, conservation of energy, consumes
-  only that `Ω` is alternating;
-* `DifferentialForm.IsHamiltonian.extDerivₗ_apply_eq_zero_of_isHamiltonianCurve`, the Hamiltonian
-  side of Noether along a Hamiltonian curve of `(Ω, f)`, consumes only that `Ω` is alternating;
-* `DifferentialForm.lieDeriv_eq_extDerivₗ_interiorProduct_sub`, Cartan for a primitive
-  `dθ = -Ω`, reads `θ_X θ = d (i(X) θ) - i(X) Ω` for every field `X`; for a solution of
-  `i(X) Ω = d g` it is `θ_X θ = d (i(X) θ - g)` (`IsHamiltonian.lieDeriv_eq_extDerivₗ_sub`), and
-  `θ_X θ = 0` when `i(X) θ = g` (`IsHamiltonian.lieDeriv_eq_zero_of_interiorProduct`); none
-  consumes closedness beyond `dθ = -Ω` or nondegeneracy;
-* `DifferentialForm.IsHamiltonian.isHamiltonianCurve` and
-  `DifferentialForm.IsHamiltonian.mfderiv_eq_of_isHamiltonianCurve` relate the field equation to
-  Hamilton's equations along a curve (`DifferentialForm.IsHamiltonianCurve`,
-  `Mechanics/Symplectic.lean`): an integral curve of a solution is a Hamiltonian curve, and for
-  nondegenerate `Ω` a Hamiltonian curve is an integral curve of every solution. Over `ℝ` the
-  integral-curve hypothesis is Mathlib's `IsMIntegralCurve`, through `IsMIntegralCurve.mfderiv_one`.
+* `DifferentialForm.IsHamiltonian`: the equation `i(X) Ω = d f`.
+* `DifferentialForm.hamiltonianFields Ω`: for a closed `Ω`, the Lie subalgebra of the vector
+  fields that solve `i(X) Ω = d f` for some `f`.
 
-The sign is McDuff–Salamon's `i(X_H) ω = dH`. Mathlib's `VectorField.mlieBracket` is the
-derivation bracket, which is minus theirs, so with it the composition law reads
-`X_{\{f, g\}} = -⁅X_f, X_g⁆` (`DifferentialForm.IsHamiltonian.bracket`).
+## Main statements
 
-`DifferentialForm.hamiltonianFields` is Arnold §40, sentence 1: the solutions of the equation, for
-a fixed closed `Ω`, are a Lie subalgebra of the vector fields. It consumes closedness of `Ω` and
-no nondegeneracy — the bracket's Hamiltonian is produced by Proposition 3.1.5, not chosen.
+* `DifferentialForm.IsHamiltonian.unique`: for nondegenerate `Ω`, two solutions for the same `f`
+  agree.
+* `DifferentialForm.IsHamiltonian.lieDeriv_eq_zero`: `θ_X Ω = 0` for closed `Ω`.
+* `DifferentialForm.isHamiltonian_neg_mlieBracket_of_symplectic`: for symplectic fields `X`, `Y`,
+  the bracket `-⁅X, Y⁆` solves Hamilton's equation with Hamiltonian `Ω(X, Y)`;
+  `DifferentialForm.IsHamiltonian.bracket`: `X_{f, g} = -⁅X_f, X_g⁆`.
+* `DifferentialForm.IsHamiltonian.lieDeriv_eq_zero_iff`: **Noether's theorem**, Hamiltonian
+  side: `g` is a first integral of `X` iff `Ω(X, X_g) = 0`;
+  `DifferentialForm.IsHamiltonian.extDerivₗ_apply_eq_zero_of_isHamiltonianCurve`: the same along a
+  Hamiltonian curve.
+* `DifferentialForm.IsHamiltonian.interiorProduct_self_eq_zero`: **conservation of energy**,
+  `d f (X) = Ω(X, X) = 0`.
+* `DifferentialForm.lieDeriv_eq_extDerivₗ_interiorProduct_sub`: Cartan's formula for a primitive
+  `dθ = -Ω`, `θ_X θ = d (i(X) θ) - i(X) Ω`.
+* `DifferentialForm.IsHamiltonian.isHamiltonianCurve`,
+  `DifferentialForm.IsHamiltonian.mfderiv_eq_of_isHamiltonianCurve`: an integral curve of a
+  solution is a Hamiltonian curve (`DifferentialForm.IsHamiltonianCurve`), and for nondegenerate
+  `Ω` a Hamiltonian curve is an integral curve of every solution.
 
-An observable is a `0`-form; `DifferentialForm.zeroFormEquiv` reads a function `H : M → 𝕜` as one
+## Conventions
+
+The sign is McDuff–Salamon's `i(X_H) ω = dH`. Mathlib's `VectorField.mlieBracket` is minus their
+bracket, so the composition law reads `X_{f, g} = -⁅X_f, X_g⁆`.
+
+## Implementation notes
+
+An observable is a `0`-form: `DifferentialForm.zeroFormEquiv` reads a function `H : M → 𝕜` as one,
 and `DifferentialForm.lieDeriv_zeroForm_apply` reads `θ_X g` as the derivative of `g` along `X`,
-which is what makes `lieDeriv_eq_zero_iff` a conservation statement.
+which makes `lieDeriv_eq_zero_iff` a conservation law. Over `ℝ` the integral-curve hypothesis is
+Mathlib's `IsMIntegralCurve`, through `IsMIntegralCurve.mfderiv_one`.
+
+## TODO
+
+Liouville's theorem: a Hamiltonian flow preserves the phase volume (Arnold, §16).
+
+## References
+
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Springer (1989),
+  §16, §38 and §40.
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), §3.1, Propositions 3.1.5 and 3.1.10.
+
+## Tags
+
+Hamiltonian vector field, Hamilton's equations, Poisson bracket, Noether's theorem
 -/
 
 @[expose] public section
@@ -86,8 +101,8 @@ def IsHamiltonian [IsManifold I (minSmoothness 𝕜 2) M] (hmn : m + 1 ≤ n)
     (f : DifferentialForm (M := M) I 𝕜 0 n) : Prop :=
   DifferentialForm.interiorProduct I X Ω = DifferentialForm.extDerivₗ I hmn f
 
-/-- Two solutions of `i(X) Ω = d f` for the same `f` agree. This is the one statement of the
-chapter that consumes nondegeneracy, and it consumes injectivity of `Ω♭` alone. -/
+/-- Two solutions of `i(X) Ω = d f` for the same `f` agree, for nondegenerate `Ω`. Nondegeneracy
+is used as injectivity of `Ω♭` alone. -/
 theorem IsHamiltonian.unique [IsManifold I (minSmoothness 𝕜 2) M] {hmn : m + 1 ≤ n}
     {Ω : DifferentialForm (M := M) I 𝕜 2 m}
     {X Y : Cₛ^m⟮I; E, (TangentSpace I : M → Type _)⟯}
@@ -127,11 +142,10 @@ theorem lieDeriv_eq_extDerivₗ_interiorProduct [IsManifold I (minSmoothness �
   rw [DifferentialForm.lieDeriv_succ, LinearMap.add_apply, LinearMap.comp_apply,
     LinearMap.comp_apply, hcl, _root_.map_zero, add_zero]
 
-/-- **`θ_X Ω = 0`, the infinitesimal invariance of `Ω`** (Arnold §38 A): a solution of
-`i(X) Ω = d f` preserves `Ω` infinitesimally. Liouville's theorem (Arnold §16, the flow preserves
-phase volume) is owed. It consumes closedness of `Ω` and `d ∘ d = 0`, and no nondegeneracy of
-either strength. Three regularities: `Ω`, `X` of class `m`, `f` of class `n`, the conclusion of
-class `p`. -/
+/-- `θ_X Ω = 0`, the infinitesimal invariance of `Ω` (Arnold, §38 A): a solution of
+`i(X) Ω = d f` preserves `Ω` infinitesimally. It uses closedness of `Ω` and `d ∘ d = 0`, and no
+nondegeneracy of either strength. Three regularities: `Ω`, `X` of class `m`, `f` of class `n`, the
+conclusion of class `p`. -/
 theorem IsHamiltonian.lieDeriv_eq_zero [IsManifold I (minSmoothness 𝕜 2) M]
     {p : ℕ∞ω} (hpm : p + 1 ≤ m) (hmn : m + 1 ≤ n) (hn : minSmoothness 𝕜 2 ≤ n)
     {Ω : DifferentialForm (M := M) I 𝕜 2 m}
@@ -143,11 +157,10 @@ theorem IsHamiltonian.lieDeriv_eq_zero [IsManifold I (minSmoothness 𝕜 2) M]
   exact congrFun (congrArg DFunLike.coe
     (DifferentialForm.extDerivₗ_comp_extDerivₗ I hmn hpm hn)) f
 
-/-- **McDuff–Salamon Proposition 3.1.5.** If `X` and `Y` are *symplectic* — `θ_X Ω = 0` and
-`i(Y) Ω` closed — then `-⁅X, Y⁆` solves Hamilton's equation with Hamiltonian `Ω(X, Y)`. Neither
-field is assumed Hamiltonian, `Ω` is assumed neither symplectic nor nondegenerate, and the
-Hamiltonian is produced rather than chosen. The `have key2` is load-bearing: `rw [key]` in the last
-step does not find its left side, which `congr 1` bridges (lane arnold-M3-polish, probe V2). -/
+/-- McDuff–Salamon, Proposition 3.1.5: if `X` and `Y` are symplectic, `θ_X Ω = 0` and `i(Y) Ω`
+closed, then `-⁅X, Y⁆` solves Hamilton's equation with Hamiltonian `Ω(X, Y)`. Neither field is
+assumed Hamiltonian, `Ω` is assumed neither symplectic nor nondegenerate, and the Hamiltonian is
+produced rather than chosen. -/
 theorem isHamiltonian_neg_mlieBracket_of_symplectic [IsManifold I (minSmoothness 𝕜 2) M]
     (hnn : n + 1 ≤ n) {Ω : DifferentialForm (M := M) I 𝕜 2 n}
     {X Y : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯}
@@ -194,7 +207,7 @@ theorem IsHamiltonian.lieDeriv_zeroForm [IsManifold I (minSmoothness 𝕜 2) M]
   rw [DifferentialForm.lieDeriv_zero, LinearMap.comp_apply, ← hY,
     ContMDiffSection.ofLe_self, DifferentialForm.interiorProduct_comm I X Y Ω]
 
-/-- **Noether's theorem, Hamiltonian side, infinitesimally**: `g` is a first integral of `X` if and
+/-- **Noether's theorem**, Hamiltonian side, infinitesimally: `g` is a first integral of `X` if and
 only if `Ω(X, X_g)` vanishes. With `X` a Hamiltonian field of `f` the right-hand side is the
 Poisson bracket `{f, g}`. -/
 theorem IsHamiltonian.lieDeriv_eq_zero_iff [IsManifold I (minSmoothness 𝕜 2) M]
@@ -215,8 +228,8 @@ theorem IsHamiltonian.interiorProduct_self_eq_zero [IsManifold I (minSmoothness 
   rw [← hX]
   exact DifferentialForm.interiorProduct_interiorProduct I X Ω
 
-/-- **Noether along a Hamiltonian curve, Hamiltonian side**: if `Y` solves `i(Y) Ω = d g` and
-annihilates `d f`, then `g` has zero derivative along every Hamiltonian curve `c` of `(Ω, f)`:
+/-- **Noether's theorem** along a Hamiltonian curve, Hamiltonian side: if `Y` solves `i(Y) Ω = d g`
+and annihilates `d f`, then `g` has zero derivative along every Hamiltonian curve `c` of `(Ω, f)`:
 `d g (ċ) = Ω(Y, ċ) = -Ω(ċ, Y) = -d f (Y) = 0`. Neither closedness nor nondegeneracy is used. -/
 theorem IsHamiltonian.extDerivₗ_apply_eq_zero_of_isHamiltonianCurve
     [IsManifold I (minSmoothness 𝕜 2) M] (hnn : n + 1 ≤ n) {Ω : DifferentialForm (M := M) I 𝕜 2 n}
@@ -234,8 +247,8 @@ theorem IsHamiltonian.extDerivₗ_apply_eq_zero_of_isHamiltonianCurve
       ((congrArg (fun φ : TangentSpace I (c t) [⋀^Fin 1]→L[𝕜] 𝕜 ↦ φ ![Y (c t)]) (hc t)).trans
         (congrArg (fun σ : DifferentialForm (M := M) I 𝕜 0 n ↦ σ (c t) ![]) hYf))))
 
-/-- **Cartan for a primitive**: if `dθ = -Ω`, then `θ_X θ = d (i(X) θ) - i(X) Ω` for every field
-`X`. No closedness of `Ω` beyond `dθ = -Ω`, no nondegeneracy. -/
+/-- **Cartan's formula** for a primitive: if `dθ = -Ω`, then `θ_X θ = d (i(X) θ) - i(X) Ω` for every
+field `X`. No closedness of `Ω` beyond `dθ = -Ω`, no nondegeneracy. -/
 theorem lieDeriv_eq_extDerivₗ_interiorProduct_sub [IsManifold I (minSmoothness 𝕜 2) M]
     (hnn : n + 1 ≤ n) {θ : DifferentialForm (M := M) I 𝕜 1 n}
     {Ω : DifferentialForm (M := M) I 𝕜 2 n} (hθ : DifferentialForm.extDerivₗ I hnn θ = -Ω)
@@ -246,7 +259,7 @@ theorem lieDeriv_eq_extDerivₗ_interiorProduct_sub [IsManifold I (minSmoothness
   rw [DifferentialForm.lieDeriv_succ, LinearMap.add_apply, LinearMap.comp_apply,
     LinearMap.comp_apply, hθ, map_neg, ContMDiffSection.ofLe_self, sub_eq_add_neg]
 
-/-- **Cartan for a primitive, Hamiltonian side**: if `dθ = -Ω` and `i(X) Ω = d g`, then
+/-- **Cartan's formula** for a primitive, Hamiltonian side: if `dθ = -Ω` and `i(X) Ω = d g`, then
 `θ_X θ = d (i(X) θ - g)`. -/
 theorem IsHamiltonian.lieDeriv_eq_extDerivₗ_sub [IsManifold I (minSmoothness 𝕜 2) M]
     (hnn : n + 1 ≤ n) {θ : DifferentialForm (M := M) I 𝕜 1 n}
@@ -271,9 +284,10 @@ section LieSub
 
 variable [IsManifold I n M] [hfact : Fact (minSmoothness 𝕜 ∞ ≤ n)]
 
-/-- **Arnold §40, sentence 1**: for a closed `Ω`, the vector fields that solve `i(X) Ω = d f` for
-some `f` form a Lie subalgebra of the `C^n` vector fields. The bracket's Hamiltonian is the one
-Proposition 3.1.5 produces, so no nondegeneracy of either strength is consumed. -/
+/-- The Hamiltonian vector fields of a closed `Ω` (Arnold, §40): the vector fields that solve
+`i(X) Ω = d f` for some `f`, as a Lie subalgebra of the `C^n` vector fields. The bracket's
+Hamiltonian is the one `isHamiltonian_neg_mlieBracket_of_symplectic` produces, so no
+nondegeneracy is used. -/
 def hamiltonianFields (Ω : DifferentialForm (M := M) I 𝕜 2 n)
     (hcl : haveI : IsManifold I (minSmoothness 𝕜 2) M :=
         .of_le (minSmoothness_infty_le_iff.1 hfact.out).2

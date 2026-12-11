@@ -10,70 +10,52 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PseudoRiemannian.Mechanics.Legendre
 
 /-!
-# The Euler–Lagrange readout on the model
+# The Euler–Lagrange equation on the model
 
 On the model `Q = F` every chart of `TF` is the identification `TotalSpace.toProd`, so the
-manifold calculus of `Legendre.lean` is the `fderiv` calculus on `F × F`. This file owns that
-dictionary and its consequence: along the canonical lift `c = (γ, γ̇) = T γ (·, 1)` of a curve
-with `γ` and `γ̇` differentiable, Hamilton's equation `i(ċ) Ω_L = d E_L` for the Lagrangian
-two-form and the energy of `Legendre.lean` is the Euler–Lagrange equation
-`d/dt ∂_v L(γ, γ̇) = ∂_q L(γ, γ̇)` (`isHamiltonianCurve_lagrangianTwoForm_iff_eulerLagrange`;
-Arnold §13, `13 Lagrange's equations.md:12`; McDuff–Salamon (1.1.2),
-`Legendre transformations.md:34`; Lang, integral curves of a second-order field are canonical lifts,
-`Second-order vector fields and differential equations.md:21`). The model is a corollary of the
-intrinsic statement, never the theorem.
+manifold calculus of `Mechanics/Legendre.lean` is the `fderiv` calculus on `F × F`. Along the
+canonical lift `c = (γ, γ̇) = T γ (·, 1)` of a curve with `γ` and `γ̇` differentiable, Hamilton's
+equation `i(ċ) Ω_L = d E_L` for the Lagrangian two-form and the energy is the Euler–Lagrange
+equation `d/dt ∂_v L(γ, γ̇) = ∂_q L(γ, γ̇)` (Arnold, §13; McDuff–Salamon (1.1.2)). The equivalence
+asks no symmetry of second derivatives and no nondegeneracy of `Ω_L`, so it holds over every
+nontrivially normed field. On any manifold `Q` the energy is conserved along a Hamiltonian curve
+of `(Ω_L, E_L)` wherever the curve is differentiable, so along the canonical lift of every
+Euler–Lagrange curve.
 
-* The dictionary: `extChartAt_tangentBundle_model_space_apply` and its inverse; the readouts
-  `hasMFDerivAt_tangentBundle_model_space_iff`, `contMDiffAt_tangentBundle_model_space_iff`,
-  `hasMFDerivAt_tangentBundle_model_space_iff_hasFDerivAt`, `mfderiv_model_space_apply`,
-  `contDiff_tangentBundle_model_space_of_contMDiff` and its converse
-  `contMDiff_tangentBundle_model_space_of_contDiff`; a vector field on the model is a `C^∞` map
-  `F → F` (`contDiff_section_model_space`) with `T ξ = (id, D ξ)`
-  (`hasMFDerivAt_section_model_space`); the cotangent chart
-  `extChartAt_cotangentBundle_model_space_apply`; the canonical lift `T γ (t, 1) = (γ t, γ̇ t)`
-  (`tangentMap_model_space_apply_one`) and its velocity `ċ = (γ̇, γ̈)`
-  (`mfderiv_curve_tangentBundle_model_space_one`).
-* `T𝔽L` on the model is `(a, b) ↦ (a, D𝔽L̃ (a, b))` for `𝔽L̃ (q, w) = ∂_w L (q, w)`
-  (`hasMFDerivAt_fiberDerivMap_model_space`). Its **cross block** is the mixed derivative
-  `(T_v 𝔽L (a, 0))_fib = ∂_q (∂_w L) (v) a` (`snd_mfderiv_fiberDerivMap_model_space_inl_apply`),
-  the one block `Legendre.lean` never computes; on a general manifold it is chart-dependent.
-  No prior art: AutoFormalizer never computes it (grep of its `Mechanics/` for `.comp inl`,
-  `(a, 0)`, `cross`, `mixed`: no hit), and its `LegendreHyperregular.lean:73` sidesteps it
-  through the triangular criterion (base block the identity at `:104`, vertical block at `:343`).
-* The two sides of Hamilton's equation on the model: `lagrangianTwoForm_model_space_apply`,
-  `mfderiv_energyFun_model_space_apply`, the chain rule `deriv_fiberDeriv_curve_model_space`, and
-  the splitting `fderiv_model_space_apply` of `D L̃` into `∂_q L` and `∂_w L`. At
-  `u = (v_fib, w₁)` they differ by `D𝔽L̃ (v) u a - ∂_q L (v) a` alone
-  (`lagrangianTwoForm_model_space_eq_extDerivₗ_energy_iff`): the readout needs no symmetry of a
-  second derivative and no nondegeneracy.
-* **Conservation of energy** on any manifold `Q`: `E_L` has derivative `0` along a Hamiltonian
-  curve of `(Ω_L, E_L)` wherever the curve is differentiable
-  (`hasDerivAt_energyFun_of_isHamiltonianCurve`, from `IsHamiltonianCurve.extDerivₗ_apply_eq_zero`,
-  alternation alone), so along the canonical lift of every Euler–Lagrange curve.
+## Main statements
 
-## Forced hypotheses
+* `extChartAt_tangentBundle_model_space_apply`, `hasMFDerivAt_tangentBundle_model_space_iff`,
+  `contMDiffAt_tangentBundle_model_space_iff`: the manifold calculus on `TF` is the calculus on
+  `F × F`.
+* `tangentMap_model_space_apply_one`, `mfderiv_curve_tangentBundle_model_space_one`: the canonical
+  lift `T γ (t, 1) = (γ t, γ̇ t)` and its velocity `ċ = (γ̇, γ̈)`.
+* `hasMFDerivAt_fiberDerivMap_model_space`: `T𝔽L` on the model;
+  `snd_mfderiv_fiberDerivMap_model_space_inl_apply`: its cross block, the mixed second derivative
+  `∂_q (∂_w L)`.
+* `hasDerivAt_energyFun_of_isHamiltonianCurve`: **conservation of energy** along a Hamiltonian
+  curve of `(Ω_L, E_L)`, on any manifold `Q`.
+* `isHamiltonianCurve_lagrangianTwoForm_iff_eulerLagrange`: Hamilton's equation along the
+  canonical lift is the **Euler–Lagrange equation**.
 
-* `hL : ContMDiff … ∞ L` is what `lagrangianTwoForm` and `energy` carry; the proofs use one
-  `fderiv_right` on `L̃` and differentiability of `𝔽L̃`.
-* `γ`, `γ̇` differentiable at `t`: the lift has velocity `ċ = (γ̇, γ̈)` at `t`
-  (`hasMFDerivAt_curve_tangentBundle_model_space`, `deriv_fiberDeriv_curve_model_space`) exactly
-  where both are, so these are forced: for `γ s = s |s| / 2` at `0` the lift `(γ, |·|)` is not
-  differentiable. The pointwise vortex-line readout (`Mechanics/VortexLine.lean`) is falsified
-  without them. For the readout along the whole curve, `γ` and `γ̇` differentiable everywhere are a
-  route: no falsifier is known in which the junk values `ċ = 0`, `γ̈ = 0` break the equivalence.
-  This is weaker than `C²`, which also asks `γ̈` to be continuous.
-* Absent: `minSmoothness 𝕜 2 ≤ ∞` (neither closedness of `Ω_L` nor Schwarz enters, so the readout
-  holds over every nontrivially normed field), the Legendre condition, `SeparatingDual`,
-  completeness, finite dimension.
+## Implementation notes
+
+The cross block of `T𝔽L` is not needed in `Mechanics/Legendre.lean`; on a general manifold it is
+chart-dependent. The pointwise statements ask `γ` and `γ̇` to be differentiable at `t` only: the
+lift has velocity `(γ̇, γ̈)` exactly where both are, and for `γ s = s |s| / 2` the lift `(γ, |·|)`
+is not differentiable at `0`. The equivalence along the whole curve asks both to be differentiable
+everywhere, which is weaker than `γ` being `C²`.
 
 ## References
 
-Corpus lines (`.axiomatic/reference_docs/`): Arnold, *Mathematical Methods of Classical
-Mechanics*, `ArnoldClassicalMechanics/sections/13 Lagrange's equations.md:12`,
-`A Equivalence of Lagrange's and Hamilton's equations.md:3`; McDuff–Salamon, *Introduction to
-Symplectic Topology*, `McDuffSalamonSymplectic/sections/Legendre transformations.md:34,54`; Lang,
-*Differential and Riemannian Manifolds*,
-`LangRiemannianManifolds/sections/Second-order vector fields and differential equations.md:21`.
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Springer (1989), §13
+  and §15.
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), (1.1.2) and (1.1.5).
+* S. Lang, *Differential and Riemannian Manifolds*, Springer (1995), IV §3.
+
+## Tags
+
+Euler–Lagrange equation, Lagrangian mechanics, Hamilton's equations, conservation of energy
 -/
 
 @[expose] public section
@@ -188,7 +170,7 @@ theorem extChartAt_cotangentBundle_model_space_apply (z w : CotangentBundle 𝓘
   exact Prod.ext rfl (ContinuousLinearMap.ext fun a ↦ congrArg w.snd
     (congrArg (fun T : F →L[𝕜] F ↦ T a) (TangentBundle.symmL_model_space z.proj w.proj)))
 
-/-- **The canonical lift of a curve** on the model: `T γ (t, 1) = (γ t, γ̇ t)`
+/-- The canonical lift of a curve on the model: `T γ (t, 1) = (γ t, γ̇ t)`
 (`mfderiv_eq_fderiv`; no differentiability is assumed). -/
 theorem tangentMap_model_space_apply_one (γ : 𝕜 → F) (t : 𝕜) :
     tangentMap 𝓘(𝕜) 𝓘(𝕜, F) γ ⟨t, (1 : 𝕜)⟩ = ⟨γ t, deriv γ t⟩ :=
@@ -213,7 +195,7 @@ theorem hasMFDerivAt_curve_tangentBundle_model_space (γ : 𝕜 → F) {t : 𝕜
         extChartAt_tangentBundle_model_space_apply]
       rfl))
 
-/-- **The velocity of the canonical lift** is `ċ = (γ̇, γ̈)`: the `hc` of `IsHamiltonianCurve`
+/-- The velocity of the canonical lift is `ċ = (γ̇, γ̈)`: the `hc` of `IsHamiltonianCurve`
 on the model. -/
 theorem mfderiv_curve_tangentBundle_model_space_one (γ : 𝕜 → F) {t : 𝕜}
     (hγ : DifferentiableAt 𝕜 γ t) (hγ' : DifferentiableAt 𝕜 (deriv γ) t) :
@@ -299,7 +281,7 @@ theorem contDiff_fiberDeriv_model_space {m n : ℕ∞ω}
         ((contDiff_tangentBundle_model_space_of_contMDiff hL).differentiable
           (zero_lt_one.trans_le (le_add_self.trans hmn)).ne' (p'.1, p'.2)))
 
-/-- **`T𝔽L` on the model**: `(a, b) ↦ (a, D𝔽L̃ (v) (a, b))`, read through the two model charts;
+/-- `T𝔽L` on the model: `(a, b) ↦ (a, D𝔽L̃ (v) (a, b))`, read through the two model charts;
 continuity is `contMDiff_fiberDerivMap`. -/
 theorem hasMFDerivAt_fiberDerivMap_model_space
     (hL : ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, F)) 𝓘(𝕜) ∞ L) (v : TangentBundle 𝓘(𝕜, F) F) :
@@ -334,9 +316,8 @@ theorem snd_mfderiv_fiberDerivMap_model_space_apply
   congrArg (fun T : F × F →L[𝕜] F × (F →L[𝕜] 𝕜) ↦ (T x).2)
     (hasMFDerivAt_fiberDerivMap_model_space L hL v).mfderiv
 
-/-- **The cross block of `T𝔽L`** on the model: `(T_v 𝔽L (a, 0))_fib = ∂_q (∂_w L) (v) a`, the
-mixed second derivative (`hasFDerivAt_prodMk_left` on `𝔽L̃`). The one block `Legendre.lean` never
-computes; no prior art (the module header). -/
+/-- The cross block of `T𝔽L` on the model: `(T_v 𝔽L (a, 0))_fib = ∂_q (∂_w L) (v) a`, the
+mixed second derivative (`hasFDerivAt_prodMk_left` on `𝔽L̃`). -/
 theorem snd_mfderiv_fiberDerivMap_model_space_inl_apply
     (hL : ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, F)) 𝓘(𝕜) ∞ L) (v : TangentBundle 𝓘(𝕜, F) F) (a : F) :
     (mfderiv (𝓘(𝕜, F).prod 𝓘(𝕜, F)) (𝓘(𝕜, F).prod 𝓘(𝕜, F →L[𝕜] 𝕜))
@@ -391,7 +372,7 @@ theorem mfderiv_energyFun_model_space_apply (hL : ContMDiff (𝓘(𝕜, F).prod 
       simp only [_root_.sub_apply, _root_.add_apply, ContinuousLinearMap.comp_apply]
       rfl)
 
-/-- **The chain rule along the canonical lift**: `d/dt ∂_w L (γ, γ̇) = D𝔽L̃ (γ, γ̇) (γ̇, γ̈)`. -/
+/-- The chain rule along the canonical lift: `d/dt ∂_w L (γ, γ̇) = D𝔽L̃ (γ, γ̇) (γ̇, γ̈)`. -/
 theorem deriv_fiberDeriv_curve_model_space (hL : ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, F)) 𝓘(𝕜) ∞ L)
     (γ : 𝕜 → F) {t : 𝕜} (hγ : DifferentiableAt 𝕜 γ t) (hγ' : DifferentiableAt 𝕜 (deriv γ) t) :
     deriv (fun s ↦ fderiv 𝕜 (fun w : F ↦ L ⟨γ s, w⟩) (deriv γ s)) t =
@@ -434,14 +415,10 @@ theorem extDerivₗ_energy_apply (L : TangentBundle I Q → 𝕜)
       ((DifferentialForm.zeroFormEquiv (I.prod 𝓘(𝕜, E)) 𝕜).apply_symm_apply
         ⟨energyFun I Q L, contMDiff_energyFun I Q (n := ∞) (hL.of_le (by simp))⟩))
 
-/-- **Conservation of energy** (Arnold §15; McDuff–Salamon (1.1.5)): along a Hamiltonian curve
+/-- **Conservation of energy** (Arnold, §15; McDuff–Salamon (1.1.5)): along a Hamiltonian curve
 `c` of `(Ω_L, E_L)` on `TQ`, `E_L ∘ c` has derivative `0` wherever `c` is differentiable
 (`IsHamiltonianCurve.extDerivₗ_apply_eq_zero`), over every nontrivially normed field, on any
-manifold `Q`, with no nondegeneracy of `Ω_L`. `hct` is forced (by hand, not compiled): on `ℝ` take
-`L = v²/2 - (q³/3 - q)`, so `E_L = v²/2 + q³/3 - q` has critical points `(±1, 0)`, and let `c` be
-constant at `(-1, 0)` except `c 0 = (1, 0)`; `ċ = 0` everywhere (`c` is locally constant off `0`
-and not differentiable at `0`), so `c` is a Hamiltonian curve, while `E_L ∘ c` jumps from `2/3`
-to `-2/3` at `0`. -/
+manifold `Q`, with no nondegeneracy of `Ω_L`. -/
 theorem hasDerivAt_energyFun_of_isHamiltonianCurve (L : TangentBundle I Q → 𝕜)
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L)
     {c : 𝕜 → TangentBundle I Q}
@@ -499,12 +476,11 @@ theorem curryLeft_lagrangianTwoForm_model_space_eq_extDerivₗ_energy_iff
     exact (lagrangianTwoForm_model_space_eq_extDerivₗ_energy_iff L hL v w₁ x₀).2
       (congrArg (fun T : F →L[𝕜] 𝕜 ↦ T x₀.1) h)
 
-/-- **The Euler–Lagrange readout** (Arnold §13, `13 Lagrange's equations.md:12`; McDuff–Salamon
-(1.1.2), `Legendre transformations.md:34`): on the model `Q = F`, the canonical lift
-`c = T γ (·, 1) = (γ, γ̇)` of a curve with `γ`, `γ̇` differentiable solves Hamilton's equation
-`i(ċ) Ω_L = d E_L` iff `d/dt ∂_v L (γ, γ̇) = ∂_q L (γ, γ̇)`. A corollary of the intrinsic
-`IsHamiltonianCurve`; it costs no closedness, no symmetry and no nondegeneracy, so it holds over
-every nontrivially normed field. -/
+/-- The **Euler–Lagrange equation** as Hamilton's equation (Arnold, §13; McDuff–Salamon (1.1.2)): on
+the model `Q = F`, the canonical lift `c = T γ (·, 1) = (γ, γ̇)` of a curve with `γ`, `γ̇`
+differentiable solves Hamilton's equation `i(ċ) Ω_L = d E_L` iff
+`d/dt ∂_v L (γ, γ̇) = ∂_q L (γ, γ̇)`. A corollary of the intrinsic `IsHamiltonianCurve`; it costs no
+closedness, no symmetry and no nondegeneracy, so it holds over every nontrivially normed field. -/
 theorem isHamiltonianCurve_lagrangianTwoForm_iff_eulerLagrange (γ : 𝕜 → F)
     (hγ : Differentiable 𝕜 γ) (hγ' : Differentiable 𝕜 (deriv γ)) :
     DifferentialForm.IsHamiltonianCurve (𝓘(𝕜, F).prod 𝓘(𝕜, F)) (by simp)

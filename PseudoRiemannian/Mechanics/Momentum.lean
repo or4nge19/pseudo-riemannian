@@ -13,221 +13,86 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.TangentC
 public import PseudoRiemannian.Mechanics.EulerLagrange
 
 /-!
-# The complete lift, symmetries up to a divergence, and the Noether current on `TQ`
+# The complete lift and Noether's theorem on `TQ`
 
-A vector field `ξ` on `Q` lifts to a vector field `ξ^T = κ ∘ Tξ` on `TQ`, the complete lift
-(Saunders Example 4.4.10, `4.4 Prolongations of Vector Fields.md:398-409`, on the cotangent side;
-Arnold's `d h^s / ds`, `A Formulation of the theorem.md:11-16`). This file owns it and
-Noether's theorem for an autonomous Lagrangian `L : TQ → 𝕜`:
+A vector field `ξ` on `Q` lifts to a vector field `ξ^T = κ ∘ Tξ` on `TQ`, its complete lift: in
+the chart at `π v` its base block is `ξ` and its fibre block is that of `Tξ`. It is smooth, over
+any nontrivially normed field and with corners, because the fibre block of the chart transition
+of `TQ` is symmetric in its two fibre arguments. The tangent-lifted curves `t ↦ T φ_t v` of a
+flow of `ξ` have velocity `ξ^T`; over `ℝ` they are integral curves of `ξ^T`.
 
-* **The tangent cocycle of `TQ`** is Mathlib-shaped and lives in
-  `FromMathlib/Geometry/Manifold/VectorBundle/TangentCoordChange.lean`: the fibre block of the
-  chart transition of `TQ` is `(a, b) ↦ D²φ (a, z) + Dφ b`, symmetric in the two fibre values
-  by Schwarz on the base transition, corners included
-  (`tangentCoordChange_tangentBundle_apply_snd_swap`).
-  Differentiating an identity along one fibre is `fderivWithin_fderiv_comp_prodMk_apply_eq`
-  (`FromMathlib/Analysis/Calculus/FDeriv/Symmetric.lean`).
-* **The complete lift.** `tangentLiftFun ξ v = (ξ q, (Tξ v)_fib)` in the chart at `q = π v`;
-  `T π ∘ ξ^T = ξ ∘ π` (`mfderiv_proj_tangentLiftFun`). Read in the chart at any `v₀` it is `ξ`
-  and the fibre block of `Tξ` read at `v₀` (`tangentCoordChange_tangentLiftFun`, the swap above
-  is the whole content), so it is `C^∞` (`contMDiff_tangentLiftFun`, through Mathlib's
-  `ContMDiffAt.mfderiv`) and is a smooth vector field `tangentLift`.
-* **The flow relation.** For a `C^{minSmoothness 𝕜 2}` family `φ` (`C²` over `ℝ` or `ℂ`,
-  analytic otherwise) whose curves `t ↦ φ_t x` are tangent to `ξ` at `t₀` for `x` near `π v`,
-  `t ↦ T φ_t v` has velocity `ξ^T (T φ_{t₀} v)` at `t₀` (`hasMFDerivAt_tangentMap_flow`, over any
-  nontrivially normed field; Arnold's `d h^s / ds`); over `ℝ`, where `IsMIntegralCurve` lives, it
-  is an integral curve of `ξ^T` (`isMIntegralCurve_tangentMap_flow`). In the charts at `π v` and
-  `φ_{t₀} (π v)` its fibre block is `∂_y φ̃ (t, y₀) w`, and `∂_t ∂_y φ̃ = ∂_y (ξ̃ ∘ φ̃)` is Schwarz
-  within `univ ×ˢ range I` (`hasDerivAt_fderivWithin_apply_of_hasDerivAt`,
-  `FromMathlib/Analysis/Calculus/FDeriv/Symmetric.lean`), corners included. Neither `φ₀ = id` nor
-  the group law is assumed. With `φ₀ = id`, invariance of `L` under `T φ_s` is a strict symmetry
-  (`isInfinitesimalSymmetry_of_tangentMap_flow`, any nontrivially normed field), Arnold's
-  hypothesis.
-* **`𝔽L` over one fibre.** Every point of the fibre over `q` is read in the chart at `q`
-  (`extChartAt_tangentBundle_mk`), where `𝔽L` reads as the fibre derivative of the chart readout
-  `L̃` of `L` (`snd_writtenInExtChartAt_fiberDerivMap`), and the pairing `v ↦ 𝔽L v (v_fib)` as the
-  pairing of the two fibre coordinates (`writtenInExtChartAt_fiberDeriv_apply_self`, pairing
-  invariance `Bundle.hom_trivializationAt_trivial_snd_apply_snd`); both on a `C¹` manifold, `L`
-  arbitrary. Hence the derivative `(T𝔽L x)_fib (v_fib) + 𝔽L v (x_fib)`
-  (`mfderiv_fiberDeriv_apply_self`, which consumes `Legendre.lean`'s pairing smoothness and so its
-  standing `[IsManifold I (minSmoothness 𝕜 ∞) Q]`).
-* **Symmetries up to a divergence.** `IsInfinitesimalSymmetry L ξ f` is `ξ^T L = (f ∘ π)˙`, read
-  chart-free as `T L (ξ^T v) = d f (v)`: Noether's integrand invariance is sufficient, not
-  necessary (Kosmann-Schwarzbach, `2.2 The First Theorem꞉ Conservation Laws.md:19` and
-  footnote 13 at `:45`). Strict symmetry is the case `f = 0` (`isInfinitesimalSymmetry_zero_iff`),
-  never a second definition.
-* **The defect formula.** Under a symmetry up to the divergence of `f`, the fibre block of
-  `T𝔽L (ξ^T v)` is `-𝔽L v ∘ (Tξ)_fib + d f` (`snd_mfderiv_fiberDerivMap_tangentLiftFun`; Saunders'
-  defect term `-p_i ∂X^i/∂q^j`, `4.4 Prolongations of Vector Fields.md:398-409`). The symmetry is
-  used on the fibre over `q` only, all of it read in the chart at `q`; differentiating it along
-  the fibre and Schwarz within `range I × E` (`fderivWithin_fderiv_comp_prodMk_apply_eq`) give the
-  formula, corners included and with no regularity of `ξ` or `f`.
-* **The energy.** Every symmetry up to a divergence preserves `E_L`: `ξ^T E_L = 0`
-  (`mfderiv_energyFun_tangentLiftFun`); the divergence term `d f (v_fib)` enters the pairing and
-  `ξ^T L` alike and cancels.
-* **The current.** `J_ξ = ⟨𝔽L, ξ ∘ π⟩ = i(ξ^T) θ_L` (`lagrangianOneForm_apply_tangentLiftFun`,
-  `interiorProduct_tangentLift_lagrangianOneForm`; Lang's momentum function,
-  `V, §7. THE CANONICAL 2-FORM.md:77-81`), with derivative
-  `d J_ξ (x) = (T𝔽L x)_fib (ξ q) + 𝔽L v ((Tξ x_base)_fib)` (`mfderiv_momentumFun_apply`).
-* **The Hamiltonian identity.** Under a symmetry up to the divergence of `f`,
-  `Ω_L (ξ^T, x) = d (J_ξ - f ∘ π) (x)` (`lagrangianTwoForm_tangentLiftFun_apply`: the defect
-  formula against `d J_ξ`), i.e. `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`
-  (`isHamiltonian_tangentLift_momentum`; `f = 0`: `isHamiltonian_tangentLift_momentum_of_zero`).
-* **The hard lemma, as an identity.** For every `ξ`, `θ_{ξ^T} θ_L` is the defect
-  `(T𝔽L (ξ^T v))_fib (x_base) + 𝔽L v ((Tξ x_base)_fib)`
-  (`lieDeriv_tangentLift_lagrangianOneForm_apply`, Cartan for the primitive `dθ_L = -Ω_L`,
-  `lieDeriv_eq_extDerivₗ_interiorProduct_sub`; on the model
-  `lieDeriv_tangentLift_lagrangianOneForm_model_space_apply`). Under a symmetry up to the
-  divergence of `f` it is `d (f ∘ π)` (`lieDeriv_tangentLift_lagrangianOneForm`), and `0` for a
-  strict one (`lieDeriv_tangentLift_lagrangianOneForm_eq_zero`).
-* **Noether on `TQ`.** `J_ξ - f ∘ π` is a first integral of every Lagrangian field
-  (`lieDeriv_momentum_sub_eq_zero`: the landed `IsHamiltonian.lieDeriv_eq_zero_iff` with
-  `i(ξ^T) d E_L = 0`, `interiorProduct_tangentLift_extDerivₗ_energy`) and has zero derivative along
-  every Hamiltonian curve of `(Ω_L, E_L)`
-  (`extDerivₗ_momentum_sub_apply_eq_zero_of_isHamiltonianCurve`);
-  for a strict symmetry `J_ξ` is (`lieDeriv_momentum_eq_zero`,
-  `extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve`). No nondegeneracy of `Ω_L`.
-* **The law on the model.** Along a solution of the Euler–Lagrange equation (the readout of
-  `EulerLagrange.lean`), `J_ξ - f ∘ γ` has derivative `0` for `L` of class `C^n`, `2 ≤ n`, over
-  any nontrivially normed field (`hasDerivAt_momentum_sub_eulerLagrange_model_space`; Arnold's
-  proof, `B Proof.md:1-30`); strict symmetry conserves `J_ξ`
-  (`hasDerivAt_momentum_eulerLagrange_model_space`).
-* **The plane.** For `L = |w|² / 2` on `T ℝ²` the rotation is a strict symmetry
-  (`isInfinitesimalSymmetry_planeKinetic_rotation`) whose current is the angular momentum
-  `q₁ w₂ - q₂ w₁` (`momentum_planeKinetic_rotation_apply`), conserved by every Lagrangian field
-  and along every Euler–Lagrange solution (`lieDeriv_momentum_planeKinetic_rotation_eq_zero`,
-  `hasDerivAt_angularMomentum_eulerLagrange`), with `θ_{R^T} θ_L = 0`; the dilation is a symmetry
-  up to no divergence (`not_isInfinitesimalSymmetry_planeKinetic_dilation`) and
-  `θ_{ξ^T} θ_L = 2 ⟨w, dq⟩ ≠ 0`
-  (`lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_apply`). The flat spray
-  `(q, w) ↦ (w, 0)` is the Lagrangian field (`isLagrangianField_planeKinetic_flatSpray`); the
-  dilation's current is the radial momentum `⟨w, q⟩` (`momentum_planeKinetic_dilation_apply`),
-  moved by it at rate `|w|²` (`lieDeriv_flatSpray_momentum_planeKinetic_dilation_apply`) and along
-  the straight lines, which are Hamiltonian curves of `(Ω_L, E_L)`
-  (`isHamiltonianCurve_planeKinetic_line`); the dilation moves the energy, `ξ^T E_L = |w|²`
-  (`mfderiv_energyFun_planeKinetic_apply` at `ξ^T (q, w) = (q, w)`), and `T𝔽L (ξ^T v)_fib = ⟨w, ·⟩`
-  (`snd_mfderiv_fiberDerivMap_planeKinetic_dilation_apply`).
+A vector field `ξ` is an infinitesimal symmetry of a Lagrangian `L : TQ → 𝕜` up to the
+divergence of `f` if `ξ^T L = (f ∘ π)˙`, chart-free `T L (ξ^T v) = d f (v)`; strict symmetry is
+`f = 0`. Under such a symmetry the complete lift preserves the energy and solves Hamilton's
+equation `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)` for the Lagrangian two-form and the Noether current
+`J_ξ = ⟨𝔽L, ξ ∘ π⟩ = i(ξ^T) θ_L`. Hence **Noether's theorem**: `J_ξ - f ∘ π` is a first integral
+of every Lagrangian field and is constant along every Hamiltonian curve of `(Ω_L, E_L)`, with no
+nondegeneracy of `Ω_L`; on the model `Q = F` it is constant along every solution of the
+Euler–Lagrange equation. For the kinetic Lagrangian `|w|² / 2` on `T ℝ²`, the rotation is a strict
+symmetry whose current is the angular momentum `q₁ w₂ - q₂ w₁`, and the dilation is a symmetry up
+to no divergence.
 
-## Forced hypotheses
+## Main definitions
 
-* `hsym` has a compiled falsifier at every statement that consumes it, save the one pointwise
-  statement named at the end of this item. The null Lagrangian refutes the law on the model, with
-  `f = 0` (`not_forall_hasDerivAt_momentum_sub_eulerLagrange`). The dilation of the plane, a
-  symmetry up to no divergence (`not_isInfinitesimalSymmetry_planeKinetic_dilation`), refutes the
-  rest, for every `f` (`C^∞` where `f ∘ π` is a `0`-form):
-  the defect formula, for every `f` with no regularity
-  (`not_forall_snd_mfderiv_fiberDerivMap_tangentLiftFun_planeKinetic_dilation`);
-  `ξ^T E_L = 0` (`not_forall_mfderiv_energyFun_tangentLiftFun_planeKinetic_dilation`) and
-  `i(ξ^T) d E_L = 0` (`interiorProduct_tangentLift_extDerivₗ_energy_planeKinetic_dilation_ne_zero`);
-  `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)` (`not_isHamiltonian_tangentLift_momentum_planeKinetic_dilation`);
-  `θ_{ξ^T} θ_L = d (f ∘ π)`
-  (`lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_ne_extDerivₗ`; `f = 0`:
-  `lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_ne_zero`); Noether along the
-  Lagrangian field, the free particle
-  (`lieDeriv_flatSpray_momentum_planeKinetic_dilation_sub_ne_zero`);
-  Noether along Hamiltonian curves, the straight lines
-  (`not_forall_isHamiltonianCurve_extDerivₗ_momentum_planeKinetic_dilation_sub`). The strict
-  variants (`_of_zero`, `_eq_zero`, `lieDeriv_momentum_eq_zero`,
-  `extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve`) are refuted by the `f = 0` instances,
-  up to `J_ξ - 0 ∘ π = J_ξ`. The pointwise `lagrangianTwoForm_tangentLiftFun_apply` has no
-  falsifier of its own: its `ContMDiffSection.ext` is `isHamiltonian_tangentLift_momentum`,
-  refuted above.
-* The divergence `f` is forced in the conserved quantity: `J_ξ` alone is not conserved
-  (`not_forall_isInfinitesimalSymmetry_hasDerivAt_momentum`).
-* `hf`, differentiability of `f` (`C^∞` where `f ∘ π` is a `0`-form), is forced:
-  `mfderiv` reads `0` where `f` is not differentiable
-  (`not_forall_isInfinitesimalSymmetry_hasDerivAt_momentum_sub`).
-* `hL : C^n` with `hn : minSmoothness 𝕜 2 ≤ n`, on the defect formula and the energy
-  (`snd_mfderiv_fiberDerivMap_tangentLiftFun`, `mfderiv_energyFun_tangentLiftFun`), is Schwarz on
-  the chart readout of `L`: `C²` over `ℝ` or `ℂ`, analytic otherwise. Over `ℝ` it is forced: at
-  `n = 1` the defect formula fails (`not_forall_snd_mfderiv_fiberDerivMap_tangentLiftFun_one`, the
-  `C¹` Lagrangian `q w + w |w| / 2` with `𝔽L = q + |w|`,
-  `not_mdifferentiableAt_fiberDerivMap_mulAbsLagrangian`). Off `ℝ` and `ℂ` the bound `ω` is the
-  route's (Schwarz for analytic `L`), with no falsifier.
-* `hL : C^n` with `hn : 2 ≤ n` on the law on the model, over any nontrivially normed field (no
-  Schwarz): forced, at `n = 1` it fails for the same `C¹` Lagrangian along `γ = s² / 2`
-  (`not_forall_hasDerivAt_momentum_sub_eulerLagrange_one`).
-* `hL : C^{minSmoothness 𝕜 ∞}` is the one smoothness hypothesis of the form-level statements
-  without `hp` (the Hamiltonian identity, `i(ξ^T) d E_L = 0`, Noether): `C^∞`, which types `Ω_L`,
-  `E_L`, `J_ξ` (`Legendre.lean`; `lagrangianTwoForm` does not typecheck at a
-  `C^{minSmoothness 𝕜 2}` binder), and the defect formula's bound, together
-  (`minSmoothness_infty_le_iff`): `C^∞` over `ℝ` or `ℂ`, analytic otherwise.
-* `hp : minSmoothness 𝕜 2 ≤ ∞` is `dθ_L = -Ω_L` (the hypothesis of the landed
-  `DifferentialForm.extDerivₗ_comp_pullbackₗ` that `extDerivₗ_lagrangianOneForm` consumes),
-  consumed by the three `θ_{ξ^T} θ_L` statements, which take `hL : C^∞` for `θ_L`. With
-  `∞ + 1 ≤ ∞` it is `minSmoothness 𝕜 ∞ ≤ ∞` (`minSmoothness_infty_le_iff`), i.e.
-  `minSmoothness 𝕜 ∞ = ∞` (`le_minSmoothness`), i.e. `IsRCLikeNormedField 𝕜`
-  (`minSmoothness_eq_infty`): those three are statements over `ℝ` or `ℂ`. Forced by the route
-  only; owed: `θ_L` typed at `C^{minSmoothness 𝕜 ∞}` with the pullback commuting with `d` there,
-  or a `C^∞` Lagrangian off `ℝ` and `ℂ` violating it.
-* The standing `[IsManifold I (minSmoothness 𝕜 ∞) Q]` is what Schwarz on the chart transitions
-  and `Legendre.lean`'s objects consume; the two chart readouts of `𝔽L` over one fibre take
-  `[IsManifold I 1 Q]`.
-* The flow relation: tangency on a neighbourhood of `π v` is forced; at `π v` alone it fails
-  (`not_forall_hasMFDerivAt_tangentMap_flow_of_proj`: `ξ = 0`, `φ_t x = (1 + t) x` on the line).
-  Differentiability of `ξ` at `φ_{t₀} (π v)` is forced
-  (`not_forall_hasMFDerivAt_tangentMap_flow_of_not_mdifferentiableAt`: on the plane
-  `ξ y = (1 + y₁ + |y₂|, 0)`, `φ_t x = ((1 + t) x₁ + t, 0)`, `v = (0, e₁)`; the fibre velocity is
-  `e₁`, the fibre block of `ξ^T` the junk `0`). `C^{minSmoothness 𝕜 2}` on `φ` is Schwarz's; over
-  `ℝ`, `C¹` does not suffice, at a single time (not compiled): `ξ = 0`,
-  `φ (t, x) = x + |t| x β (x / t²)` on the line with `β` a bump, `β 0 = 1`, is `C¹` and tangent to
-  `0` at `t = 0`, while `T φ_t (0, 1) = (0, 1 + |t|)`. The standing
-  `[IsManifold I (minSmoothness 𝕜 ∞) Q]` is `tangentLiftFun`'s; over `ℝ` it is `[IsManifold I ∞ Q]`.
-  In Arnold's corollary `L` carries no regularity; `φ₀ = id` is forced (not compiled): on the plane
-  `φ_s x = (x₁ + s, 0)`, `ξ y = (1 + y₂, y₂)` and `L (q, w) = w₁` satisfy the rest, while
-  `ξ^T L (q, w) = w₂`.
+* `tangentLiftFun ξ`, `tangentLift ξ`: the complete lift `ξ^T`, pointwise and as a smooth vector
+  field on `TQ`.
+* `IsInfinitesimalSymmetry L ξ f`: `ξ` is a symmetry of `L` up to the divergence of `f`.
+* `ContMDiffSection.flatSpray`: the free-particle field `(q, w) ↦ (w, 0)` on the model.
+* `planeKinetic`: the kinetic Lagrangian `|w|² / 2` on `T ℝ²`.
 
-The falsifiers of the law use the null Lagrangian `L (q, w) = q w` on the line with
-`ξ = 1`, a symmetry up to the divergence of `f = q` (`isInfinitesimalSymmetry_nullLagrangian`) and
-not a strict one (`not_isInfinitesimalSymmetry_nullLagrangian_zero`), along `γ = id`, and `L = 0`
-with the jump `f = 1_{0}`. `hγ : ContDiff 𝕜 2 γ` and the Euler–Lagrange hypothesis at the one time
-`t` are those of `EulerLagrange.lean`. Every statement without `hp` holds over any nontrivially
-normed field; the Euler–Lagrange law on the model carries neither `hp` nor `minSmoothness`.
-Absent: `CompleteSpace`, `Boundaryless`, finite dimension, `SeparatingDual`, nondegeneracy of
-`Ω_L`. The jet-side comparison is below.
+## Main statements
 
-## Prior art
+* `contMDiff_tangentLiftFun`: the complete lift is `C^∞`.
+* `hasMFDerivAt_tangentMap_flow`, `isMIntegralCurve_tangentMap_flow`: tangent-lifted flow curves
+  are integral curves of `ξ^T`.
+* `isInfinitesimalSymmetry_of_tangentMap_flow`: invariance of `L` under the lifted flow is a
+  strict symmetry.
+* `snd_mfderiv_fiberDerivMap_tangentLiftFun`: under a symmetry, the fibre block of
+  `T𝔽L (ξ^T v)` is `-𝔽L v ∘ (Tξ)_fib + d f`.
+* `mfderiv_energyFun_tangentLiftFun`: a symmetry preserves the energy, `ξ^T E_L = 0`.
+* `isHamiltonian_tangentLift_momentum`: `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`.
+* `lieDeriv_tangentLift_lagrangianOneForm`: `θ_{ξ^T} θ_L = d (f ∘ π)`, over `ℝ` or `ℂ`.
+* `lieDeriv_momentum_sub_eq_zero`, `extDerivₗ_momentum_sub_apply_eq_zero_of_isHamiltonianCurve`:
+  **Noether's theorem** on `TQ`; `lieDeriv_momentum_eq_zero` for a strict symmetry.
+* `hasDerivAt_momentum_sub_eulerLagrange_model_space`: Noether's theorem along solutions of the
+  Euler–Lagrange equation, on the model.
+* `momentum_planeKinetic_rotation_apply`, `hasDerivAt_angularMomentum_eulerLagrange`: conservation
+  of angular momentum in the plane.
 
-Mathlib has no complete lift and no canonical flip (grep of the pin for `tangentLift`,
-`completeLift`, `tangentMap_tangentMap`: no hit). AutoFormalizer has the finite cotangent lift
-(`Noether/Mathlib/Noether/Mechanics/Symplectic/CotangentLift.lean:56`, smooth at `:81`), the
-momentum observable of a translation (`SymplecticPairingPhaseSpace.lean:191`, `:423`), free-particle
-Noether with its falsifier (`NoetherClosureWitnesses.lean:112`, `:134`) and `p dq - H dt`
-(`Mechanics/Symplectic/PoincareCartanForm.lean:310`); none has the lift to `TQ` or a divergence
-term. The physical instance of a divergence symmetry is the magnetic pseudo-momentum (a charge in
-a constant magnetic field, symmetric gauge, under translation); it is not built here.
+## Implementation notes
 
-## The jet side
+The three statements about `θ_{ξ^T} θ_L` ask `hp : minSmoothness 𝕜 2 ≤ ∞`, that is
+`IsRCLikeNormedField 𝕜`, through `dθ_L = -Ω_L`; every other statement holds over any nontrivially
+normed field, and the law on the model asks no symmetry of second derivatives. The hypotheses are
+necessary, with counterexamples in this file: the null Lagrangian `q w` on the line and the
+dilation of the plane refute the statements without the symmetry or without the divergence
+(`not_forall_hasDerivAt_momentum_sub_eulerLagrange`,
+`not_isHamiltonian_tangentLift_momentum_planeKinetic_dilation`), and the Lagrangian
+`q w + w |w| / 2` shows that `C¹` does not suffice
+(`not_forall_snd_mfderiv_fiberDerivMap_tangentLiftFun_one`).
 
-The same theorem on jets is `FiniteJetBundle.extDerivₗ_holonomicPullbackInf_current_eq_zero`
-(conservation of a current on shell, `Contact/Readout.lean`), with a current for every Lagrangian
-from `FiniteJetBundle.exists_current_real` and Lepagean equivalents from
-`FiniteJetBundle.exists_isLepageEquivalent_iff_real` (`Contact/FirstVariation.lean`) and
-`FiniteJetBundle.IsCartanForm` (`Contact/PoincareCartan.lean`): there a current **exists**, over
-`ℝ`, at `Q = F`; here it is **explicit**, `J_ξ - f ∘ π`, on any `Q`, and the Euler–Lagrange law
-holds over any field. On the jet side the first-order reading is landed: the Poincaré–Cartan
-form `FiniteJetBundle.poincareCartan` with `Σ₁Λ = θ ∧ P_λ`, `P_λ = ∂L/∂u̇`
-(`FiniteJetBundle.contactProj_one_poincareCartan`), a Lepagean equivalent and a Cartan form
-(`FiniteJetBundle.isLepageEquivalent_poincareCartan`,
-`FiniteJetBundle.isCartanForm_poincareCartan`), with its explicit current conserved on shell
-(`FiniteJetBundle.extDerivₗ_holonomicPullbackInf_pcCurrent_eq_zero`, `Contact/PointSymmetry.lean`).
-The identification `J¹ ≅ 𝕜 × TF` is `FiniteJetBundle.JetReadout.jetOneDiffeomorph`
-(`Mechanics/JetReadout.lean`, with `λ_L = L dt` for a time-dependent `L`); through it a symmetry
-here is a divergence symmetry there
-(`FiniteJetBundle.JetReadout.isInfinitesimalSymmetry_iff_contactProj_lieDerivInfP`), the jet
-current reads as `J_ξ` and the current of `∂_t` as `-E_L`
-(`FiniteJetBundle.JetReadout.holonomicPullbackInf_timeCurrent_apply`).
+Arnold states Noether's theorem for a strict symmetry given by a one-parameter group of
+diffeomorphisms of a real manifold; here the symmetry is infinitesimal and up to a divergence, the
+field is any nontrivially normed field, and the flow relation assumes neither `φ₀ = id` nor the
+group law.
+
+## TODO
+
+The statements about `θ_{ξ^T} θ_L` off `ℝ` and `ℂ`, for `L` of class `minSmoothness 𝕜 ∞`.
 
 ## References
 
-Corpus lines (`.axiomatic/reference_docs/`): Arnold, *Mathematical Methods of Classical
-Mechanics*, `ArnoldClassicalMechanics/sections/A Formulation of the theorem.md:3-7,11,13-16`,
-`B Proof.md:1-30` (the converse is false, footnote at `:11`), `20 E. Noether's theorem.md:1`;
-Kosmann-Schwarzbach, *The Noether Theorems*,
-`KosmannNoetherTheorems/sections/2.2 The First Theorem꞉ Conservation Laws.md:19,45`; Saunders,
-*The Geometry of Jet Bundles*, `SaundersJetBundles/sections/4.4 Prolongations of Vector
-Fields.md:398-409`; McDuff–Salamon, `McDuffSalamonSymplectic/sections/Cotangent bundles.md:97-115`
-(Exercise 3.1.21); Lang, `LangRiemannianManifolds/sections/V, §7. THE CANONICAL 2-FORM.md:77-81`.
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Springer (1989), §20.
+* Y. Kosmann-Schwarzbach, *The Noether Theorems*, Springer (2011), §2.2.
+* D. J. Saunders, *The Geometry of Jet Bundles*, Cambridge University Press (1989),
+  Example 4.4.10.
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), Exercise 3.1.21.
+* S. Lang, *Differential and Riemannian Manifolds*, Springer (1995), V §7.
+
+## Tags
+
+Noether's theorem, complete lift, infinitesimal symmetry, conserved quantity, Lagrangian mechanics
 -/
 
 @[expose] public section
@@ -250,7 +115,7 @@ section One
 
 variable [IsManifold I 1 Q]
 
-/-- **`𝔽L` in the chart at `p₀`**: over the chart domain its fibre coordinate is the fibre
+/-- `𝔽L` in the chart at `p₀`: over the chart domain its fibre coordinate is the fibre
 derivative of the chart readout `L̃` of `L` (`trivializationAt_fiberDerivMap_snd`). -/
 theorem snd_writtenInExtChartAt_fiberDerivMap (L : TangentBundle I Q → 𝕜)
     (p₀ : TangentBundle I Q) {p : E × E} (hp : p.1 ∈ (extChartAt I p₀.proj).target) :
@@ -269,7 +134,7 @@ theorem snd_writtenInExtChartAt_fiberDerivMap (L : TangentBundle I Q → 𝕜)
   exact congrArg (fun φ : E → 𝕜 ↦ fderiv 𝕜 φ u₀) (funext fun u : E ↦
     (congrArg L (extChartAt_totalSpace_symm_apply p₀ hb u)).symm)
 
-/-- **The pairing `v ↦ 𝔽L v (v_fib)` in the chart at `v₀`**: over the chart domain it pairs the
+/-- The pairing `v ↦ 𝔽L v (v_fib)` in the chart at `v₀`: over the chart domain it pairs the
 fibre coordinate of `𝔽L` with that of `v` (`Bundle.hom_trivializationAt_trivial_snd_apply_snd`).
 -/
 theorem writtenInExtChartAt_fiberDeriv_apply_self (L : TangentBundle I Q → 𝕜)
@@ -294,7 +159,7 @@ theorem writtenInExtChartAt_fiberDeriv_apply_self (L : TangentBundle I Q → �
 end One
 
 variable [IsManifold I (minSmoothness 𝕜 ∞) Q] in
-/-- **The derivative of the pairing** `v ↦ 𝔽L v (v_fib)`: `T𝔽L` on the covector, the identity on
+/-- The derivative of the pairing `v ↦ 𝔽L v (v_fib)`: `T𝔽L` on the covector, the identity on
 the vector, `d (𝔽L v (v_fib)) x = (T𝔽L x)_fib (v_fib) + 𝔽L v (x_fib)`. -/
 theorem mfderiv_fiberDeriv_apply_self {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (1 + 1) L) (v : TangentBundle I Q) (x : E × E) :
@@ -336,7 +201,7 @@ section General
 variable (I : ModelWithCorners 𝕜 E H)
   (Q : Type*) [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I (minSmoothness 𝕜 ∞) Q]
 
-/-- **The complete lift** `ξ^T = κ ∘ Tξ` of a vector field on `Q`, pointwise: in the chart at
+/-- The _complete lift_ `ξ^T = κ ∘ Tξ` of a vector field on `Q`, pointwise: in the chart at
 `π v`, the base block is `ξ` and the fibre block is that of `Tξ` at `v`. -/
 def tangentLiftFun (ξ : Π q : Q, TangentSpace I q) (v : TangentBundle I Q) :
     TangentSpace (I.prod 𝓘(𝕜, E)) v :=
@@ -349,7 +214,7 @@ theorem mfderiv_proj_tangentLiftFun (ξ : Π q : Q, TangentSpace I q) (v : Tange
   DFunLike.congr_fun (Bundle.mfderiv_proj (IB := I) v) (tangentLiftFun I Q ξ v)
 
 variable {I Q} in
-/-- **The complete lift in the chart at `v₀`**: its base block is `ξ` read at `q₀`, its fibre block
+/-- The complete lift in the chart at `v₀`: its base block is `ξ` read at `q₀`, its fibre block
 is the fibre block of `Tξ` read at `q₀` (`inTangentCoordinates`). -/
 theorem tangentCoordChange_tangentLiftFun {ξ : Π q : Q, TangentSpace I q} {v₀ v : TangentBundle I Q}
     (hξ : MDifferentiableAt I (I.prod 𝓘(𝕜, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) v.proj)
@@ -390,7 +255,7 @@ theorem tangentCoordChange_tangentLiftFun {ξ : Π q : Q, TangentSpace I q} {v�
       (fun v ↦ mfderiv I (I.prod 𝓘(𝕜, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) v.proj)
       (x₀ := v₀) (x := v) hv ((TangentBundle.mem_chart_source_iff _ _).2 hv)) :).symm
 
-/-- **The complete lift is `C^∞`**, over any nontrivially normed field and with corners: near
+/-- The complete lift is `C^∞`, over any nontrivially normed field and with corners: near
 `v₀` its readout is `tangentCoordChange_tangentLiftFun`, whose blocks are `ξ` and `Tξ` read at
 `v₀`, `C^∞` by `contMDiffAt_section` and Mathlib's `ContMDiffAt.mfderiv`. -/
 theorem contMDiff_tangentLiftFun (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
@@ -413,7 +278,7 @@ theorem contMDiff_tangentLiftFun (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → 
   exact tangentCoordChange_tangentLiftFun
     ((ξ.contMDiff v.proj).mdifferentiableAt (by simp)) hv
 
-/-- **The complete lift as a smooth vector field** on `TQ`. -/
+/-- The complete lift as a smooth vector field on `TQ`. -/
 def tangentLift (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     Cₛ^∞⟮I.prod 𝓘(𝕜, E); E × E,
       (TangentSpace (I.prod 𝓘(𝕜, E)) : TangentBundle I Q → Type _)⟯ :=
@@ -423,9 +288,10 @@ def tangentLift (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     (v : TangentBundle I Q) : tangentLift I Q ξ v = tangentLiftFun I Q ξ v :=
   rfl
 
-/-- **Infinitesimal symmetry up to a divergence**: `ξ^T L = (f ∘ π)˙`, chart-free
-`T L (ξ^T v) = d f (v)`. Strict symmetry is `f = 0` (`isInfinitesimalSymmetry_zero_iff`).
-`mfderiv` reads `0` where `f` is not differentiable, so theorems consuming `f` carry that. -/
+/-- `ξ` is an _infinitesimal symmetry_ of `L` up to the divergence of `f`: `ξ^T L = (f ∘ π)˙`,
+chart-free `T L (ξ^T v) = d f (v)`. Strict symmetry is `f = 0`
+(`isInfinitesimalSymmetry_zero_iff`). `mfderiv` reads `0` where `f` is not differentiable, so the
+theorems that use `f` ask it to be differentiable. -/
 def IsInfinitesimalSymmetry (L : TangentBundle I Q → 𝕜) (ξ : Π q : Q, TangentSpace I q)
     (f : Q → 𝕜) : Prop :=
   ∀ v : TangentBundle I Q,
@@ -440,7 +306,7 @@ theorem isInfinitesimalSymmetry_zero_iff (L : TangentBundle I Q → 𝕜)
     ((congrArg (fun g : Q → 𝕜 ↦ mfderiv I 𝓘(𝕜) g v.proj v.2) Pi.zero_def).trans
       (DFunLike.congr_fun (mfderiv_const (I := I) (I' := 𝓘(𝕜)) (x := v.proj) (c := (0 : 𝕜))) _))
 
-/-- **The defect formula**: under a symmetry up to the divergence of `f`, the fibre block of
+/-- The defect formula: under a symmetry up to the divergence of `f`, the fibre block of
 `T𝔽L (ξ^T v)` is `-𝔽L v ∘ (Tξ)_fib + d f (π v)`, so `ξ^T` is `𝔽L`-related to the cotangent lift up
 to `d f`. Only the fibre over `π v` is used, read in the chart at `π v`; `hn` is Schwarz on the
 chart readout of `L`. No regularity of `ξ` or `f`: both sides read `mfderiv`. -/
@@ -493,7 +359,7 @@ theorem snd_mfderiv_fiberDerivMap_tangentLiftFun {n : ℕ∞ω} {L : TangentBund
     (congrArg (fun φ : E → 𝕜 ↦ fderiv 𝕜 φ (@id E w)) (funext fun u : E ↦
       congrArg L (extChartAt_tangentBundle_symm_mk (I := I) q w u)))
 
-/-- **The energy is invariant under every symmetry up to a divergence**: `ξ^T E_L = 0`. With
+/-- The energy is invariant under every symmetry up to a divergence: `ξ^T E_L = 0`. With
 `A = (Tξ)_fib`, the pairing rule (`mfderiv_fiberDeriv_apply_self`) and the defect formula give
 `ξ^T (𝔽L v (v_fib)) = -𝔽L v (A v_fib) + d f (v_fib) + 𝔽L v (A v_fib)`, and `ξ^T L = d f (v_fib)`:
 the divergence term is fibre-linear and cancels. `hn` is that of the defect formula. -/
@@ -518,7 +384,7 @@ theorem mfderiv_energyFun_tangentLiftFun {n : ℕ∞ω} {L : TangentBundle I Q �
     (mfderiv I (I.prod 𝓘(𝕜, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) v.proj v.2).2)
     (mfderiv I 𝓘(𝕜) f v.proj v.2))
 
-/-- **`J_ξ = θ_L (ξ^T)`**, pointwise: the Noether current is the contraction of the Lagrangian
+/-- `J_ξ = θ_L (ξ^T)`, pointwise: the Noether current is the contraction of the Lagrangian
 one-form with the complete lift. -/
 theorem lagrangianOneForm_apply_tangentLiftFun (L : TangentBundle I Q → 𝕜)
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯)
@@ -526,7 +392,7 @@ theorem lagrangianOneForm_apply_tangentLiftFun (L : TangentBundle I Q → 𝕜)
     lagrangianOneForm I Q L hL v ![tangentLiftFun I Q ξ v] = momentum I Q L hL ξ v ![] :=
   lagrangianOneForm_apply I Q L hL v _
 
-/-- **`J_ξ = i(ξ^T) θ_L`** as `0`-forms. -/
+/-- `J_ξ = i(ξ^T) θ_L` as `0`-forms. -/
 theorem interiorProduct_tangentLift_lagrangianOneForm (L : TangentBundle I Q → 𝕜)
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     DifferentialForm.interiorProduct (I.prod 𝓘(𝕜, E)) (tangentLift I Q ξ)
@@ -535,7 +401,7 @@ theorem interiorProduct_tangentLift_lagrangianOneForm (L : TangentBundle I Q →
     obtain rfl := Subsingleton.elim w ![]
     exact lagrangianOneForm_apply_tangentLiftFun I Q L hL ξ v
 
-/-- **The derivative of the Noether current**:
+/-- The derivative of the Noether current:
 `d J_ξ (x) = (T𝔽L x)_fib (ξ q) + 𝔽L v ((Tξ x_base)_fib)` with `q = π v`, `J_ξ = P_ξ ∘ 𝔽L`
 differentiated through `mfderiv_phaseMomentumFun_apply`. No symmetry, over any nontrivially
 normed field, corners included. -/
@@ -556,7 +422,7 @@ theorem mfderiv_momentumFun_apply {L : TangentBundle I Q → 𝕜}
       ((mfderiv I (I.prod 𝓘(𝕜, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) v.proj a : E × E).2))
     (Bundle.fst_mfderiv_fiberDerivMap_apply L hT x)
 
-/-- **`Ω_L (ξ^T, x) = d (J_ξ - f ∘ π) (x)`** under a symmetry up to the divergence of `f`: the
+/-- `Ω_L (ξ^T, x) = d (J_ξ - f ∘ π) (x)` under a symmetry up to the divergence of `f`: the
 defect formula and `mfderiv_momentumFun_apply`, with `f` differentiable at `π v`. The one
 smoothness hypothesis, `C^{minSmoothness 𝕜 ∞}` (`C^∞` over `ℝ` or `ℂ`, analytic otherwise), is
 the conjunction of `C^∞`, which types `Ω_L`, and the defect formula's `C^{minSmoothness 𝕜 2}`
@@ -592,7 +458,7 @@ theorem lagrangianTwoForm_tangentLiftFun_apply {L : TangentBundle I Q → 𝕜}
     (1 : ℕ∞ω) + 1 = 2).le.trans (le_minSmoothness.trans (minSmoothness_infty_le_iff.1 le_rfl).2)))
       ξ v x).symm
 
-/-- **`i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`**: under a symmetry up to the divergence of a `C^∞` `f`, the
+/-- `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`: under a symmetry up to the divergence of a `C^∞` `f`, the
 complete lift solves Hamilton's equation for `(Ω_L, J_ξ - f ∘ π)`. Over any nontrivially normed
 field (`hL` as in `lagrangianTwoForm_tangentLiftFun_apply`); no nondegeneracy. -/
 theorem isHamiltonian_tangentLift_momentum {L : TangentBundle I Q → 𝕜}
@@ -613,7 +479,7 @@ theorem isHamiltonian_tangentLift_momentum {L : TangentBundle I Q → 𝕜}
     exact lagrangianTwoForm_tangentLiftFun_apply I Q hL ξ hsym v
       ((hf v.proj).mdifferentiableAt (by simp)) x₀
 
-/-- **`i(ξ^T) Ω_L = d J_ξ`** for a strict symmetry: `isHamiltonian_tangentLift_momentum` at
+/-- `i(ξ^T) Ω_L = d J_ξ` for a strict symmetry: `isHamiltonian_tangentLift_momentum` at
 `f = 0`. -/
 theorem isHamiltonian_tangentLift_momentum_of_zero {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (minSmoothness 𝕜 ∞) L)
@@ -626,10 +492,10 @@ theorem isHamiltonian_tangentLift_momentum_of_zero {L : TangentBundle I Q → �
     (congrArg (DifferentialForm.extDerivₗ (I.prod 𝓘(𝕜, E)) ENat.coe_top_add_one.le) (sub_eq_self.2
       (ContMDiffSection.ext fun _ ↦ ContinuousAlternatingMap.ext fun _ ↦ rfl)))
 
-/-- **`θ_{ξ^T} θ_L` is the defect**: `θ_{ξ^T} θ_L (x) = (T𝔽L (ξ^T v))_fib (x_base) +
+/-- `θ_{ξ^T} θ_L` is the defect: `θ_{ξ^T} θ_L (x) = (T𝔽L (ξ^T v))_fib (x_base) +
 𝔽L v ((Tξ x_base)_fib)`, for every vector field `ξ`, by Cartan
 (`lieDeriv_eq_extDerivₗ_interiorProduct_sub`): it vanishes exactly where `ξ^T` is `𝔽L`-related
-to the cotangent lift (Saunders' defect term, `4.4 Prolongations of Vector Fields.md:398-409`).
+to the cotangent lift (the defect term of Saunders, Example 4.4.10).
 Over `ℝ` or `ℂ` only: `hp`, which `dθ_L = -Ω_L` consumes, is `IsRCLikeNormedField 𝕜`
 (`minSmoothness_infty_le_iff`, `minSmoothness_eq_infty`). -/
 theorem lieDeriv_tangentLift_lagrangianOneForm_apply (hp : minSmoothness 𝕜 2 ≤ ∞)
@@ -659,8 +525,8 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_apply (hp : minSmoothness 𝕜 2 
         (Bundle.fst_mfderiv_fiberDerivMap_apply L hT x))))).trans ?_
   exact (add_sub_sub_cancel _ _ _).trans (add_comm _ _)
 
-/-- **The hard lemma, as an identity**: under a symmetry up to the divergence of a `C^∞` `f`,
-`θ_{ξ^T} θ_L = d (f ∘ π)` (Cartan with `i(ξ^T) θ_L = J_ξ` and `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`).
+/-- The Lie derivative of `θ_L` along a symmetry: under a symmetry up to the divergence of a `C^∞`
+`f`, `θ_{ξ^T} θ_L = d (f ∘ π)` (Cartan with `i(ξ^T) θ_L = J_ξ` and `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)`).
 Over `ℝ` or `ℂ` only: `hp`, which `dθ_L = -Ω_L` consumes, is `IsRCLikeNormedField 𝕜`
 (`minSmoothness_infty_le_iff`, `minSmoothness_eq_infty`). -/
 theorem lieDeriv_tangentLift_lagrangianOneForm (hp : minSmoothness 𝕜 2 ≤ ∞)
@@ -679,7 +545,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm (hp : minSmoothness 𝕜 2 ≤ �
     _ ENat.coe_top_add_one.le (extDerivₗ_lagrangianOneForm_of_minSmoothness_le I Q hp L hL),
     interiorProduct_tangentLift_lagrangianOneForm, sub_sub_cancel]
 
-/-- **A strict symmetry preserves `θ_L`**: `θ_{ξ^T} θ_L = 0`. Over `ℝ` or `ℂ` only: `hp`, which
+/-- A strict symmetry preserves `θ_L`: `θ_{ξ^T} θ_L = 0`. Over `ℝ` or `ℂ` only: `hp`, which
 `dθ_L = -Ω_L` consumes, is `IsRCLikeNormedField 𝕜` (`minSmoothness_infty_le_iff`,
 `minSmoothness_eq_infty`). -/
 theorem lieDeriv_tangentLift_lagrangianOneForm_eq_zero (hp : minSmoothness 𝕜 2 ≤ ∞)
@@ -693,7 +559,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_eq_zero (hp : minSmoothness 𝕜 
       (extDerivₗ_lagrangianOneForm_of_minSmoothness_le I Q hp L hL)
     (interiorProduct_tangentLift_lagrangianOneForm I Q L hL ξ)
 
-/-- **`i(ξ^T) d E_L = 0`**: `mfderiv_energyFun_tangentLiftFun` as `0`-forms. -/
+/-- `i(ξ^T) d E_L = 0`: `mfderiv_energyFun_tangentLiftFun` as `0`-forms. -/
 theorem interiorProduct_tangentLift_extDerivₗ_energy {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (minSmoothness 𝕜 ∞) L)
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) {f : Q → 𝕜}
@@ -706,8 +572,8 @@ theorem interiorProduct_tangentLift_extDerivₗ_energy {L : TangentBundle I Q �
     exact (extDerivₗ_energy_apply I Q L _ v _).trans
       (mfderiv_energyFun_tangentLiftFun I Q hL (minSmoothness_infty_le_iff.1 le_rfl).2 hsym v)
 
-/-- **Noether's theorem on `TQ`**: for a symmetry up to the divergence of a `C^∞` `f`,
-`J_ξ - f ∘ π` is a first integral of every Lagrangian field, `θ_X (J_ξ - f ∘ π) = 0`: the landed
+/-- **Noether's theorem** on `TQ`: for a symmetry up to the divergence of a `C^∞` `f`,
+`J_ξ - f ∘ π` is a first integral of every Lagrangian field, `θ_X (J_ξ - f ∘ π) = 0`:
 `IsHamiltonian.lieDeriv_eq_zero_iff` with `i(ξ^T) d E_L = 0`. Over any nontrivially normed field
 (`hL` as above), with no nondegeneracy of `Ω_L`. -/
 theorem lieDeriv_momentum_sub_eq_zero {L : TangentBundle I Q → 𝕜}
@@ -726,8 +592,8 @@ theorem lieDeriv_momentum_sub_eq_zero {L : TangentBundle I Q → 𝕜}
     ((congrArg (DifferentialForm.interiorProduct (I.prod 𝓘(𝕜, E)) (tangentLift I Q ξ)) hX).trans
       (interiorProduct_tangentLift_extDerivₗ_energy I Q hL ξ hsym))
 
-/-- **Noether's theorem on `TQ`, strict symmetry** (Arnold, `A Formulation of the
-theorem.md:11-16`): `J_ξ` is a first integral of every Lagrangian field. -/
+/-- **Noether's theorem** on `TQ` for a strict symmetry (Arnold, §20 A): `J_ξ` is a first
+integral of every Lagrangian field. -/
 theorem lieDeriv_momentum_eq_zero {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (minSmoothness 𝕜 ∞) L)
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯)
@@ -742,7 +608,7 @@ theorem lieDeriv_momentum_eq_zero {L : TangentBundle I Q → 𝕜}
     ((congrArg (DifferentialForm.interiorProduct (I.prod 𝓘(𝕜, E)) (tangentLift I Q ξ)) hX).trans
       (interiorProduct_tangentLift_extDerivₗ_energy I Q hL ξ hsym))
 
-/-- **Noether along a Hamiltonian curve of `(Ω_L, E_L)`**: `d (J_ξ - f ∘ π) (ċ) = 0`, by
+/-- **Noether's theorem** along a Hamiltonian curve of `(Ω_L, E_L)`: `d (J_ξ - f ∘ π) (ċ) = 0`, by
 `IsHamiltonian.extDerivₗ_apply_eq_zero_of_isHamiltonianCurve`; no closedness, no nondegeneracy. -/
 theorem extDerivₗ_momentum_sub_apply_eq_zero_of_isHamiltonianCurve {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (minSmoothness 𝕜 ∞) L)
@@ -761,7 +627,7 @@ theorem extDerivₗ_momentum_sub_apply_eq_zero_of_isHamiltonianCurve {L : Tangen
     ).extDerivₗ_apply_eq_zero_of_isHamiltonianCurve _ ENat.coe_top_add_one.le
     (interiorProduct_tangentLift_extDerivₗ_energy I Q hL ξ hsym) hc t
 
-/-- **Noether along a Hamiltonian curve, strict symmetry**: `d J_ξ (ċ) = 0`. -/
+/-- **Noether's theorem** along a Hamiltonian curve, for a strict symmetry: `d J_ξ (ċ) = 0`. -/
 theorem extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve {L : TangentBundle I Q → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (minSmoothness 𝕜 ∞) L)
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯)
@@ -777,7 +643,7 @@ theorem extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve {L : TangentBun
     ).extDerivₗ_apply_eq_zero_of_isHamiltonianCurve _ ENat.coe_top_add_one.le
     (interiorProduct_tangentLift_extDerivₗ_energy I Q hL ξ hsym) hc t
 
-/-- **`d (f ∘ π) (x) = d f (x_base)`**: `extDerivₗ_zeroForm_apply` and the chain rule through
+/-- `d (f ∘ π) (x) = d f (x_base)`: `extDerivₗ_zeroForm_apply` and the chain rule through
 `T π`. -/
 theorem extDerivₗ_zeroForm_comp_proj_apply {f : Q → 𝕜} (hf : ContMDiff I 𝓘(𝕜) ∞ f)
     (v : TangentBundle I Q) (x : E × E) :
@@ -790,7 +656,7 @@ theorem extDerivₗ_zeroForm_comp_proj_apply {f : Q → 𝕜} (hf : ContMDiff I 
     (DFunLike.congr_fun ((((hf v.proj).mdifferentiableAt (by simp)).hasMFDerivAt.comp v
       (Bundle.hasMFDerivAt_proj v)).mfderiv) x)
 
-/-- **`θ_X (f ∘ π) = d f (X_base)`** for every field `X` on `TQ`. -/
+/-- `θ_X (f ∘ π) = d f (X_base)` for every field `X` on `TQ`. -/
 theorem lieDeriv_zeroForm_comp_proj_apply {f : Q → 𝕜} (hf : ContMDiff I 𝓘(𝕜) ∞ f)
     (X : Cₛ^∞⟮I.prod 𝓘(𝕜, E); E × E,
       (TangentSpace (I.prod 𝓘(𝕜, E)) : TangentBundle I Q → Type _)⟯) (v : TangentBundle I Q) :
@@ -810,7 +676,7 @@ section Flow
 variable {I : ModelWithCorners 𝕜 E H} {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q]
   [IsManifold I (minSmoothness 𝕜 ∞) Q]
 
-/-- **The flow relation at one time**: for a `C^{minSmoothness 𝕜 2}` family `φ` (`C²` over `ℝ`
+/-- The flow relation at one time: for a `C^{minSmoothness 𝕜 2}` family `φ` (`C²` over `ℝ`
 or `ℂ`, analytic otherwise) whose curves `t ↦ φ t x` are tangent to `ξ` at `t₀` for every `x`
 near `π v`, the curve `t ↦ T φ_t v` has velocity
 `ξ^T (T φ_{t₀} v)` at `t₀`, `ξ` differentiable at `φ_{t₀} (π v)`. In the charts at `π v` and
@@ -883,10 +749,10 @@ theorem hasMFDerivAt_tangentMap_flow {φ : 𝕜 → Q → Q} {ξ : Π x : Q, Tan
   rw [extChartAt_to_inv]
   exact TangentBundle.trivializationAt_self_snd ⟨φ t₀ q, ξ (φ t₀ q)⟩
 
-/-- **Arnold's hypothesis is a strict symmetry** (`A Formulation of the theorem.md:3-7`): if the
-tangent-lifted flow `T φ_s` of `ξ`, with `φ₀ = id`, preserves `L` near `s = 0`, then
-`ξ^T L = 0`, so `lieDeriv_momentum_eq_zero` is Arnold's form of Noether's theorem. `L` is
-arbitrary: where it is not differentiable both sides read `0`. -/
+/-- Arnold's hypothesis is a strict symmetry (Arnold, §20 A): if the tangent-lifted flow `T φ_s` of
+`ξ`, with `φ₀ = id`, preserves `L` near `s = 0`, then `ξ^T L = 0`, so `lieDeriv_momentum_eq_zero` is
+Arnold's form of Noether's theorem. `L` is arbitrary: where it is not differentiable both sides read
+`0`. -/
 theorem isInfinitesimalSymmetry_of_tangentMap_flow {L : TangentBundle I Q → 𝕜}
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) {φ : 𝕜 → Q → Q}
     (hφ : ∀ x, ContMDiffAt (𝓘(𝕜, 𝕜).prod I) I (minSmoothness 𝕜 2) (Function.uncurry φ)
@@ -915,10 +781,10 @@ section FlowReal
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F H}
   {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I ∞ Q]
 
-/-- **The flow relation** (Arnold's `d h^s / ds`, `A Formulation of the theorem.md:11-16`): the
-tangent-lifted curves `t ↦ T φ_t v` of a `C²` flow family of `ξ` are integral curves of the
-complete lift `ξ^T`. Over `ℝ` because `IsMIntegralCurve` is: the one-time statement it reads,
-`hasMFDerivAt_tangentMap_flow`, holds over any nontrivially normed field. -/
+/-- The flow relation (Arnold's `d h^s / ds`, §20 A): the tangent-lifted curves `t ↦ T φ_t v` of a
+`C²` flow family of `ξ` are integral curves of the complete lift `ξ^T`. Over `ℝ` because
+`IsMIntegralCurve` is: the one-time statement it reads, `hasMFDerivAt_tangentMap_flow`, holds over
+any nontrivially normed field. -/
 theorem isMIntegralCurve_tangentMap_flow {φ : ℝ → Q → Q} {ξ : Π x : Q, TangentSpace I x}
     {v : TangentBundle I Q}
     (hφ : ∀ t, ContMDiffAt (𝓘(ℝ, ℝ).prod I) I 2 (Function.uncurry φ) (t, v.proj))
@@ -946,7 +812,7 @@ theorem tangentLiftFun_model_space
 
 namespace ContMDiffSection
 
-/-- **The free-particle field** `(q, w) ↦ (w, 0)` on `TF`, the flat spray. -/
+/-- The _free-particle field_ `(q, w) ↦ (w, 0)` on `TF`, the flat spray. -/
 def flatSpray : Cₛ^∞⟮𝓘(𝕜, F).prod 𝓘(𝕜, F); F × F,
       (TangentSpace (𝓘(𝕜, F).prod 𝓘(𝕜, F)) : TangentBundle 𝓘(𝕜, F) F → Type _)⟯ :=
   ⟨fun v ↦ ((v.2 : F), (0 : F)), fun p₀ ↦
@@ -993,10 +859,10 @@ theorem isInfinitesimalSymmetry_model_space_iff {n : ℕ∞ω}
     fun h v ↦ (mfderiv_tangentLiftFun_model_space hL hn ξ v).trans ((h v.proj v.2).trans
       (DFunLike.congr_fun (mfderiv_eq_fderiv (f := f) (x := v.proj)) v.2).symm)⟩
 
-/-- **Noether's law up to a divergence, on the model**: along a solution `γ` of the
-Euler–Lagrange equation at `t`, `J_ξ - f ∘ γ` has derivative `0` at `t` (Arnold `B Proof.md:26-30`
-with the divergence of Kosmann-Schwarzbach footnote 13), for `L` of class `C^n`, `2 ≤ n`, over any
-nontrivially normed field. No Schwarz, so no `hp`; `2 ≤ n` is forced
+/-- **Noether's theorem** up to a divergence, on the model: along a solution `γ` of the
+Euler–Lagrange equation at `t`, `J_ξ - f ∘ γ` has derivative `0` at `t` (Arnold, §20 B, with the
+divergence of Kosmann-Schwarzbach, §2.2), for `L` of class `C^n`, `2 ≤ n`, over any nontrivially
+normed field. No Schwarz, so no `hp`; `2 ≤ n` is necessary
 (`not_forall_hasDerivAt_momentum_sub_eulerLagrange_one`). -/
 theorem hasDerivAt_momentum_sub_eulerLagrange_model_space {n : ℕ∞ω}
     (hL : ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, F)) 𝓘(𝕜) n L) (hn : 2 ≤ n)
@@ -1025,8 +891,8 @@ theorem hasDerivAt_momentum_sub_eulerLagrange_model_space {n : ℕ∞ω}
     ((isInfinitesimalSymmetry_model_space_iff hL (lt_of_lt_of_le (by norm_num) hn).ne').1 hsym
       (γ t) (deriv γ t)))
 
-/-- **Noether's law for a strict symmetry, on the model**: `J_ξ` has derivative `0` along a
-solution of the Euler–Lagrange equation (Arnold, `A Formulation of the theorem.md:11-16`). -/
+/-- **Noether's theorem** for a strict symmetry, on the model: `J_ξ` has derivative `0` along a
+solution of the Euler–Lagrange equation (Arnold, §20 A). -/
 theorem hasDerivAt_momentum_eulerLagrange_model_space {n : ℕ∞ω}
     (hL : ContMDiff (𝓘(𝕜, F).prod 𝓘(𝕜, F)) 𝓘(𝕜) n L) (hn : 2 ≤ n)
     {ξ : Cₛ^∞⟮𝓘(𝕜, F); F, (TangentSpace 𝓘(𝕜, F) : F → Type _)⟯}
@@ -1037,7 +903,7 @@ theorem hasDerivAt_momentum_eulerLagrange_model_space {n : ℕ∞ω}
   (hasDerivAt_momentum_sub_eulerLagrange_model_space hL hn hsym hγ (differentiableAt_const 0)
     hEL).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ (sub_zero _).symm)
 
-/-- **The defect on the model**: `θ_{ξ^T} θ_L (x) = D𝔽L̃ (v) (ξ q, D ξ q w) (x_base) +
+/-- The defect on the model: `θ_{ξ^T} θ_L (x) = D𝔽L̃ (v) (ξ q, D ξ q w) (x_base) +
 ∂_w L (v) (D ξ q x_base)` (`lieDeriv_tangentLift_lagrangianOneForm_apply` through the model
 charts). Over `ℝ` or `ℂ` only: `hp`, which `dθ_L = -Ω_L` consumes, is `IsRCLikeNormedField 𝕜`
 (`minSmoothness_infty_le_iff`, `minSmoothness_eq_infty`). -/
@@ -1062,7 +928,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_model_space_apply
 
 end Model
 
-/-! ### Falsifiers -/
+/-! ### Counterexamples -/
 
 section Falsifier
 
@@ -1126,7 +992,7 @@ theorem not_isInfinitesimalSymmetry_nullLagrangian_zero :
       (WithTop.coe_le_coe.2 le_top) h contDiff_id
       ((eulerLagrange_nullLagrangian_id (𝕜 := 𝕜)).1 0)).deriv)
 
-/-- **The symmetry hypothesis is forced** in `hasDerivAt_momentum_sub_eulerLagrange_model_space`:
+/-- The symmetry hypothesis is necessary in `hasDerivAt_momentum_sub_eulerLagrange_model_space`:
 `L = q w`, `ξ = 1`, `f = 0`, `γ = id`. -/
 theorem not_forall_hasDerivAt_momentum_sub_eulerLagrange :
     ¬ ∀ (L : TangentBundle 𝓘(𝕜, 𝕜) 𝕜 → 𝕜) (_ : ContMDiff (𝓘(𝕜, 𝕜).prod 𝓘(𝕜, 𝕜)) 𝓘(𝕜) ∞ L)
@@ -1141,7 +1007,7 @@ theorem not_forall_hasDerivAt_momentum_sub_eulerLagrange :
       ((eulerLagrange_nullLagrangian_id (𝕜 := 𝕜)).1 0)).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun _ ↦ (sub_zero _).symm)).deriv)
 
-/-- **The divergence term is forced**: under a symmetry up to a divergence, `J_ξ` alone is not
+/-- The divergence term is necessary: under a symmetry up to a divergence, `J_ξ` alone is not
 conserved (`L = q w`, `ξ = 1`, `f = q`, `γ = id`). -/
 theorem not_forall_isInfinitesimalSymmetry_hasDerivAt_momentum :
     ¬ ∀ (L : TangentBundle 𝓘(𝕜, 𝕜) 𝕜 → 𝕜) (_ : ContMDiff (𝓘(𝕜, 𝕜).prod 𝓘(𝕜, 𝕜)) 𝓘(𝕜) ∞ L)
@@ -1177,7 +1043,7 @@ theorem fderiv_indicator_singleton_zero (q : 𝕜) :
         Set.indicator {(0 : 𝕜)} (1 : 𝕜 → 𝕜) =ᶠ[𝓝 q] fun _ ↦ (0 : 𝕜))).trans
       (fderiv_const_apply 0)
 
-/-- **Differentiability of `f` is forced**: `L = 0` is a symmetry up to the divergence of the jump
+/-- Differentiability of `f` is necessary: `L = 0` is a symmetry up to the divergence of the jump
 `f = 1_{0}` (its `mfderiv` vanishes), and `J_ξ - f` is not differentiable at `0`. -/
 theorem not_forall_isInfinitesimalSymmetry_hasDerivAt_momentum_sub :
     ¬ ∀ (L : TangentBundle 𝓘(𝕜, 𝕜) 𝕜 → 𝕜) (_ : ContMDiff (𝓘(𝕜, 𝕜).prod 𝓘(𝕜, 𝕜)) 𝓘(𝕜) ∞ L)
@@ -1236,7 +1102,7 @@ theorem fiberDeriv_mulAbsLagrangian_apply (q w a : ℝ) :
     ((DFunLike.congr_fun (hasDerivAt_fiber_mulAbsLagrangian q w).hasFDerivAt.fderiv a).trans
       (by simp))
 
-/-- **The Legendre map of a `C¹` Lagrangian need not be differentiable**: `𝔽L = q + |w|` for
+/-- The Legendre map of a `C¹` Lagrangian need not be differentiable: `𝔽L = q + |w|` for
 `L = q w + w |w| / 2`, so `T𝔽L` does not exist at `w = 0`. -/
 theorem not_mdifferentiableAt_fiberDerivMap_mulAbsLagrangian (q : ℝ) :
     ¬ MDifferentiableAt (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ →L[ℝ] ℝ))
@@ -1252,7 +1118,7 @@ theorem not_mdifferentiableAt_fiberDerivMap_mulAbsLagrangian (q : ℝ) :
     (Filter.Eventually.of_forall fun w ↦ (neg_add_cancel_left q |w|).symm.trans
       (congrArg (-q + ·) (hasDerivAt_fiber_mulAbsLagrangian q w).deriv.symm)))
 
-/-- **`hn` is forced in the defect formula** (`snd_mfderiv_fiberDerivMap_tangentLiftFun`): at
+/-- `hn` is necessary in the defect formula (`snd_mfderiv_fiberDerivMap_tangentLiftFun`): at
 `n = 1` it fails. `L = q w + w |w| / 2` is `C¹` with the symmetry `ξ = 1` up to the divergence of
 `f = q`, and at `v = (0, 0)` the fibre block of `T𝔽L (ξ^T v)` reads `0` (`T𝔽L` does not exist)
 while `-𝔽L v ∘ (Tξ)_fib + d f` is the identity. Over `ℝ`, `minSmoothness ℝ 2 ≤ n` is `2 ≤ n`. -/
@@ -1284,7 +1150,7 @@ theorem fderiv_fiber_mulAbsLagrangian_halfSq_sub (s : ℝ) :
       (hasDerivAt_fiber_mulAbsLagrangian _ _), one_mul, mul_one, add_sub_cancel_left, ← two_mul,
     mul_div_cancel_left₀ _ two_ne_zero]
 
-/-- **`2 ≤ n` is forced** in `hasDerivAt_momentum_sub_eulerLagrange_model_space`: at `n = 1` it
+/-- `2 ≤ n` is necessary in `hasDerivAt_momentum_sub_eulerLagrange_model_space`: at `n = 1` it
 fails. For the `C¹` Lagrangian `L = q w + w |w| / 2`, `ξ = 1`, `f = q` and `γ = s² / 2`, the
 Euler–Lagrange equation holds at `t = 0` (both sides `0`: `∂_w L (γ, γ̇) = γ + |γ̇|` is not
 differentiable there), while `J_ξ - f ∘ γ = |γ̇|` has no derivative at `0`. -/
@@ -1311,7 +1177,7 @@ theorem not_forall_hasDerivAt_momentum_sub_eulerLagrange_one :
     ).differentiableAt.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun s ↦ (fderiv_fiber_mulAbsLagrangian_halfSq_sub s).symm))
 
-/-- **The neighbourhood in the flow relation is forced**: tangency of `t ↦ φ_t (π v)` alone does
+/-- The neighbourhood in the flow relation is necessary: tangency of `t ↦ φ_t (π v)` alone does
 not suffice. On the line, `ξ = 0` and `φ_t x = (1 + t) x` fix `0`, while `T φ_t (0, 1) = (0, 1 + t)`
 moves at unit speed and `ξ^T = 0`. -/
 theorem not_forall_hasMFDerivAt_tangentMap_flow_of_proj :
@@ -1347,7 +1213,7 @@ theorem not_forall_hasMFDerivAt_tangentMap_flow_of_proj :
   exact one_ne_zero (((one_smul ℝ (1 : ℝ)).symm.trans h2.symm).trans
     ((DFunLike.congr_fun (hasFDerivAt_const (0 : ℝ) _).fderiv _).trans (zero_apply _)))
 
-/-- **Differentiability of `ξ` in the flow relation is forced**: on the plane, `φ_t x =
+/-- Differentiability of `ξ` in the flow relation is necessary: on the plane, `φ_t x =
 ((1 + t) x₁ + t, 0)` has velocity `ξ (φ_0 x)` for every `x`, where `ξ y = (1 + y₁ + |y₂|, 0)`,
 since `φ_0` lands on `y₂ = 0`; `T φ_t (0, e₁) = ((t, 0), (1 + t, 0))` has fibre velocity `e₁`,
 while `ξ` is not differentiable at `0`, so the fibre block of `ξ^T` reads `0` there. -/
@@ -1498,7 +1364,7 @@ end ContinuousLinearMap
 
 open ContinuousLinearMap (planeRotation)
 
-/-- **The rotation is a strict symmetry of `|w|² / 2`**: `⟨w, R w⟩ = 0`. -/
+/-- The rotation is a strict symmetry of `|w|² / 2`: `⟨w, R w⟩ = 0`. -/
 theorem isInfinitesimalSymmetry_planeKinetic_rotation :
     IsInfinitesimalSymmetry 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) planeKinetic (linearField planeRotation) 0 :=
   (isInfinitesimalSymmetry_model_space_iff contMDiff_planeKinetic (by simp)).2 fun q w ↦
@@ -1507,7 +1373,7 @@ theorem isInfinitesimalSymmetry_planeKinetic_rotation :
       simp [planeRotation]
       ring)
 
-/-- **Its current is the angular momentum** `q₁ w₂ - q₂ w₁`. -/
+/-- Its current is the angular momentum `q₁ w₂ - q₂ w₁`. -/
 theorem momentum_planeKinetic_rotation_apply (v : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) :
     momentum 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) planeKinetic contMDiff_planeKinetic (linearField planeRotation)
       v ![] = v.proj.1 * (@id (ℝ × ℝ) v.2).2 - v.proj.2 * (@id (ℝ × ℝ) v.2).1 :=
@@ -1516,7 +1382,7 @@ theorem momentum_planeKinetic_rotation_apply (v : TangentBundle 𝓘(ℝ, ℝ ×
     ((fderiv_fiber_planeKinetic_apply v.proj (@id (ℝ × ℝ) v.2) _).trans
       (by simp [planeRotation]; ring))
 
-/-- **The angular momentum is conserved** by every Lagrangian field of `|w|² / 2`. -/
+/-- The angular momentum is conserved by every Lagrangian field of `|w|² / 2`. -/
 theorem lieDeriv_momentum_planeKinetic_rotation_eq_zero
     {X : Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ); (ℝ × ℝ) × (ℝ × ℝ),
       (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) →
@@ -1529,7 +1395,7 @@ theorem lieDeriv_momentum_planeKinetic_rotation_eq_zero
     (contMDiff_planeKinetic.of_le minSmoothness_of_isRCLikeNormedField.le) _
     isInfinitesimalSymmetry_planeKinetic_rotation hX
 
-/-- **The angular momentum is conserved along Euler–Lagrange solutions** of `|w|² / 2`:
+/-- The angular momentum is conserved along Euler–Lagrange solutions of `|w|² / 2`:
 `hasDerivAt_momentum_eulerLagrange_model_space` read through `fderiv_fiber_planeKinetic_apply`. -/
 theorem hasDerivAt_angularMomentum_eulerLagrange {γ : ℝ → ℝ × ℝ} (hγ : ContDiff ℝ 2 γ) {t : ℝ}
     (hEL : deriv (fun s ↦ fderiv ℝ (fun w : ℝ × ℝ ↦ planeKinetic ⟨γ s, w⟩) (deriv γ s)) t =
@@ -1541,7 +1407,7 @@ theorem hasDerivAt_angularMomentum_eulerLagrange {γ : ℝ → ℝ × ℝ} (hγ 
     (Filter.Eventually.of_forall fun s ↦ ((fderiv_fiber_planeKinetic_apply _ _ _).trans
       (by simp [planeRotation]; ring)).symm)
 
-/-- **A strict symmetry preserves `θ_L`**, instance: `θ_{R^T} θ_L = 0` for the rotation. -/
+/-- A strict symmetry preserves `θ_L`: `θ_{R^T} θ_L = 0` for the rotation. -/
 theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_rotation :
     DifferentialForm.lieDeriv (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) ENat.coe_top_add_one.le
       (tangentLift 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (linearField planeRotation)) 1
@@ -1549,7 +1415,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_rotation :
   lieDeriv_tangentLift_lagrangianOneForm_eq_zero _ _ (minSmoothness_natCast_le_infty ℝ 2)
     contMDiff_planeKinetic _ isInfinitesimalSymmetry_planeKinetic_rotation
 
-/-- **The dilation is a symmetry of `|w|² / 2` up to no divergence**: `ξ^T L = |w|²` is even in
+/-- The dilation is a symmetry of `|w|² / 2` up to no divergence: `ξ^T L = |w|²` is even in
 `w`, `d f (w)` is odd. -/
 theorem not_isInfinitesimalSymmetry_planeKinetic_dilation (f : ℝ × ℝ → ℝ) :
     ¬ IsInfinitesimalSymmetry 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) planeKinetic
@@ -1559,7 +1425,7 @@ theorem not_isInfinitesimalSymmetry_planeKinetic_dilation (f : ℝ × ℝ → �
   linarith [h' 0 (1, 0), h' 0 (-1, 0), (by simpa using map_neg (fderiv ℝ f 0) ((1 : ℝ), (0 : ℝ)) :
     fderiv ℝ f 0 (-1, 0) = -fderiv ℝ f 0 (1, 0))]
 
-/-- **The defect of the dilation**: `θ_{ξ^T} θ_L = 2 ⟨w, d q⟩`. -/
+/-- The defect of the dilation: `θ_{ξ^T} θ_L = 2 ⟨w, d q⟩`. -/
 theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_apply
     (v : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ))
     (x : (ℝ × ℝ) × (ℝ × ℝ)) :
@@ -1575,7 +1441,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_apply
         simp only [ContinuousLinearMap.coe_id', id_eq]
         ring))
 
-/-- **The symmetry hypothesis is forced** in `lieDeriv_tangentLift_lagrangianOneForm_eq_zero`: for
+/-- The symmetry hypothesis is necessary in `lieDeriv_tangentLift_lagrangianOneForm_eq_zero`: for
 the dilation of the plane `θ_{ξ^T} θ_L ≠ 0`. -/
 theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_ne_zero :
     DifferentialForm.lieDeriv (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) ENat.coe_top_add_one.le
@@ -1587,7 +1453,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_ne_zero :
         (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) ℝ 1 ∞ ↦
           σ ⟨0, ((1 : ℝ), (0 : ℝ))⟩ ![(((1 : ℝ), (0 : ℝ)), ((0 : ℝ), (0 : ℝ)))]) h)) (by norm_num)
 
-/-- **The flat spray is the Lagrangian field of `|w|² / 2`**: `i(X) Ω_L = d E_L` for
+/-- The flat spray is the Lagrangian field of `|w|² / 2`: `i(X) Ω_L = d E_L` for
 `X (q, w) = (w, 0)`, since `D𝔽L̃ (v) (w, 0) = 0 = ∂_q L`. -/
 theorem isLagrangianField_planeKinetic_flatSpray :
     IsLagrangianField 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) planeKinetic contMDiff_planeKinetic flatSpray :=
@@ -1601,7 +1467,7 @@ theorem isLagrangianField_planeKinetic_flatSpray :
           (congrArg (fun T : (ℝ × ℝ) →L[ℝ] ℝ ↦ T x₀.1)
             (fderiv_const_apply (planeKinetic ⟨0, v.2⟩)).symm)))
 
-/-- **The current of the dilation is the radial momentum** `⟨w, q⟩`. -/
+/-- The current of the dilation is the radial momentum `⟨w, q⟩`. -/
 theorem momentum_planeKinetic_dilation_apply (v : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) :
     momentum 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) planeKinetic contMDiff_planeKinetic
       (linearField (ContinuousLinearMap.id ℝ (ℝ × ℝ))) v ![] =
@@ -1629,7 +1495,7 @@ theorem mfderiv_momentum_planeKinetic_dilation_apply (v : TangentBundle 𝓘(ℝ
         ((hasFDerivAt_snd (p := (v.proj, @id (ℝ × ℝ) v.2))).snd.mul
         (hasFDerivAt_fst (p := (v.proj, @id (ℝ × ℝ) v.2))).snd))).mfderiv x)
 
-/-- **The free particle moves the radial momentum**: `X ⟨w, q⟩ = |w|²` along the flat spray. -/
+/-- The free particle moves the radial momentum: `X ⟨w, q⟩ = |w|²` along the flat spray. -/
 theorem lieDeriv_flatSpray_momentum_planeKinetic_dilation_apply
     (v : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) :
     DifferentialForm.lieDeriv (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) ENat.coe_top_add_one.le flatSpray 0
@@ -1640,7 +1506,7 @@ theorem lieDeriv_flatSpray_momentum_planeKinetic_dilation_apply
   (DifferentialForm.lieDeriv_zeroForm_apply _ ℝ ENat.coe_top_add_one.le flatSpray _ v).trans
     (mfderiv_momentum_planeKinetic_dilation_apply v (flatSpray v))
 
-/-- **The symmetry hypothesis is forced** in `lieDeriv_tangentLift_lagrangianOneForm`: for the
+/-- The symmetry hypothesis is necessary in `lieDeriv_tangentLift_lagrangianOneForm`: for the
 dilation `θ_{ξ^T} θ_L = 2 ⟨w, dq⟩` is `d (f ∘ π)` for no `C^∞` `f`. A fibre argument, neither
 closedness nor a period: `d (f ∘ π)` on `(e₁, 0)` reads `d f (0) e₁` at every point of the fibre
 over `0`, while `2 ⟨w, dq⟩` reads `0` at `w = 0` and `2` at `w = e₁`. -/
@@ -1661,7 +1527,7 @@ theorem lieDeriv_tangentLift_lagrangianOneForm_planeKinetic_dilation_ne_extDeriv
         (extDerivₗ_zeroForm_comp_proj_apply 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) hf ⟨0, w⟩ _))
   exact absurd ((key 0).trans (key (1, 0)).symm) (by norm_num)
 
-/-- **The symmetry hypothesis is forced** in `isHamiltonian_tangentLift_momentum`: for the dilation
+/-- The symmetry hypothesis is necessary in `isHamiltonian_tangentLift_momentum`: for the dilation
 `i(ξ^T) Ω_L = d (J_ξ - f ∘ π)` holds for no `C^∞` `f` (Cartan would make
 `θ_{ξ^T} θ_L = d (f ∘ π)`). -/
 theorem not_isHamiltonian_tangentLift_momentum_planeKinetic_dilation {f : ℝ × ℝ → ℝ}
@@ -1680,7 +1546,7 @@ theorem not_isHamiltonian_tangentLift_momentum_planeKinetic_dilation {f : ℝ ×
       (minSmoothness_natCast_le_infty ℝ 2) _ _),
       interiorProduct_tangentLift_lagrangianOneForm, sub_sub_cancel])
 
-/-- **The symmetry hypothesis is forced** in `lieDeriv_momentum_sub_eq_zero`: the free particle
+/-- The symmetry hypothesis is necessary in `lieDeriv_momentum_sub_eq_zero`: the free particle
 (`isLagrangianField_planeKinetic_flatSpray`) does not conserve `⟨w, q⟩ - f (q)` for any `C^∞` `f`;
 at `q = 0` the derivative `|w|² - d f (0) w` is even in `|w|²` and odd in `d f (0) w`. -/
 theorem lieDeriv_flatSpray_momentum_planeKinetic_dilation_sub_ne_zero {f : ℝ × ℝ → ℝ}
@@ -1748,7 +1614,7 @@ theorem defect_planeKinetic_dilation_apply (f : ℝ × ℝ → ℝ)
   exact congrArg₂ (fun x y : ℝ ↦ -x + y)
     (fderiv_fiber_planeKinetic_apply v.proj (@id (ℝ × ℝ) v.2) a) rfl
 
-/-- **The symmetry hypothesis is forced** in the defect formula
+/-- The symmetry hypothesis is necessary in the defect formula
 (`snd_mfderiv_fiberDerivMap_tangentLiftFun`), for every `f`, no regularity asked: at `q = 0` it
 would read `⟨w, a⟩ = -⟨w, a⟩ + d f (0) a` for every `w`. -/
 theorem not_forall_snd_mfderiv_fiberDerivMap_tangentLiftFun_planeKinetic_dilation
@@ -1770,7 +1636,7 @@ theorem not_forall_snd_mfderiv_fiberDerivMap_tangentLiftFun_planeKinetic_dilatio
         (defect_planeKinetic_dilation_apply f ⟨0, (a, b)⟩ (1, 0)))
   linarith [key 0 0, key 1 0]
 
-/-- **The symmetry hypothesis is forced** in `mfderiv_energyFun_tangentLiftFun`: the dilation
+/-- The symmetry hypothesis is necessary in `mfderiv_energyFun_tangentLiftFun`: the dilation
 moves the energy, `ξ^T E_L = |w|²`, which is `1` at `(0, e₁)`; it is a symmetry up to no
 divergence (`not_isInfinitesimalSymmetry_planeKinetic_dilation`). -/
 theorem not_forall_mfderiv_energyFun_tangentLiftFun_planeKinetic_dilation :
@@ -1782,7 +1648,7 @@ theorem not_forall_mfderiv_energyFun_tangentLiftFun_planeKinetic_dilation :
     norm_num [tangentLiftFun_model_space]
     exact (one_ne_zero : (1 : ℝ) ≠ 0))
 
-/-- **The symmetry hypothesis is forced** in `interiorProduct_tangentLift_extDerivₗ_energy`: read
+/-- The symmetry hypothesis is necessary in `interiorProduct_tangentLift_extDerivₗ_energy`: read
 pointwise (`extDerivₗ_energy_apply`) it is the conclusion refuted in
 `not_forall_mfderiv_energyFun_tangentLiftFun_planeKinetic_dilation`. -/
 theorem interiorProduct_tangentLift_extDerivₗ_energy_planeKinetic_dilation_ne_zero :
@@ -1795,7 +1661,7 @@ theorem interiorProduct_tangentLift_extDerivₗ_energy_planeKinetic_dilation_ne_
       (congrArg (fun σ : DifferentialForm (M := TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ))
         (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, ℝ × ℝ)) ℝ 0 ∞ ↦ σ v ![]) h)
 
-/-- **Straight lines are Hamiltonian curves** of `(Ω_L, E_L)` for `L = |w|² / 2`: the canonical
+/-- Straight lines are Hamiltonian curves of `(Ω_L, E_L)` for `L = |w|² / 2`: the canonical
 lift `s ↦ (s w, d (s w) / ds)` of `s ↦ s w` is an integral curve of the flat spray
 (`isLagrangianField_planeKinetic_flatSpray`, `IsHamiltonian.isHamiltonianCurve`). -/
 theorem isHamiltonianCurve_planeKinetic_line (w : ℝ × ℝ) :
@@ -1852,7 +1718,7 @@ theorem extDerivₗ_momentum_planeKinetic_dilation_sub_line_apply
   exact congrArg (fun p : ℝ × ℝ ↦ p.1 * p.1 + p.2 * p.2 - fderiv ℝ f 0 p)
     (((hasDerivAt_id' (0 : ℝ)).smul_const ((a, b) : ℝ × ℝ)).deriv.trans (one_smul ℝ (a, b)))
 
-/-- **The symmetry hypothesis is forced** in
+/-- The symmetry hypothesis is necessary in
 `extDerivₗ_momentum_sub_apply_eq_zero_of_isHamiltonianCurve` (`f = 0`: in
 `extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve`): for the dilation, `⟨w, q⟩ - f (q)` is
 moved along a Hamiltonian curve of `(Ω_L, E_L)` for every `C^∞` `f` — along `s ↦ ±s e₁` at

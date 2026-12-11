@@ -11,116 +11,77 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDer
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.VerticalBracket
 
 /-!
-# The Legendre bridge between `TQ` and `T*Q`
+# The Legendre transform between `TQ` and `T*Q`
 
-The Legendre map of a `C^∞` Lagrangian `L : TQ → 𝕜` is the fibre derivative `𝔽L : TQ → T*Q`
-(`legendreMap`, M1's `fiberDerivMap` bundled as a `C^∞` map). Everything Lagrangian on `TQ` is
-then read through `𝔽L` from the canonical objects on `T*Q`, with no coordinate on `Q`:
+The Legendre map of a `C^∞` Lagrangian `L : TQ → 𝕜` is its fibre derivative `𝔽L : TQ → T*Q`.
+The Lagrangian objects on `TQ` are pullbacks along `𝔽L` of the canonical objects on `T*Q`, with no
+coordinate on `Q`: the Lagrangian two-form `Ω_L = 𝔽L^* ω`, which is closed, the one-form
+`θ_L = 𝔽L^* θ` with `dθ_L = -Ω_L`, and the momentum `J_ξ = 𝔽L^* P_ξ` of a vector field `ξ` on
+`Q`, where `P_ξ z = ⟨z, ξ (π z)⟩` is its phase momentum (Arnold, §20). The energy is
+`E_L v = ⟨𝔽L v, v⟩ - L v` (Arnold, §15 A; McDuff–Salamon (1.1.5)), and a Lagrangian vector field
+is a solution of `i(X) Ω_L = d E_L`.
 
-* `lagrangianTwoForm` is `Ω_L := 𝔽L^* ω`, the linear pullback of `canonicalTwoForm`; it is
-  closed (`extDerivₗ_lagrangianTwoForm`) and its two-by-two block structure is read from the
-  base and vertical blocks of `T𝔽L` (`lagrangianTwoForm_apply_inr`, `lagrangianTwoForm_inr_apply`),
-  with the cross block never computed.
-* `lagrangianOneForm` is `θ_L := 𝔽L^* θ`, the pullback of `tautologicalForm`; it reads
-  `θ_L v (u) = 𝔽L v (u_base)` (`lagrangianOneForm_apply`) and is a primitive of `-Ω_L`
-  (`extDerivₗ_lagrangianOneForm`).
-* `energy` is the `0`-form `E_L v = ⟨𝔽L v, v⟩ - L v` (Arnold §15.A, `H = p q̇ - L`;
-  McDuff–Salamon (1.1.5)); its smoothness is derived from that of `L`
-  (`contMDiff_energyFun`), so no hypothesis on `E_L` appears anywhere.
-* `IsLagrangianField L hL X` is the equation `i(X) Ω_L = d E_L`, the tree's `IsHamiltonian` at
-  `(Ω_L, E_L)`; `IsSecondOrder` is `T π ∘ X = id` (Lang; Saunders 1.4.4), and a Lagrangian field
-  is second order as soon as the transpose of the fibre Hessian is injective
-  (`IsLagrangianField.isSecondOrder`).
-* `momentum L hL ξ := 𝔽L^* P_ξ` where `P_ξ z = ⟨z, ξ (π z)⟩` is the phase momentum of a vector
-  field `ξ` on `Q` (`phaseMomentum`, Arnold §20): one object, read through `𝔽L`
-  (`momentum_apply`, by `rfl`). In the chart at `z` the phase momentum pairs the two fibre
-  coordinates (`writtenInExtChartAt_phaseMomentumFun`, by pairing invariance
-  `Bundle.hom_trivializationAt_trivial_snd_apply_snd`), so
-  `d P_ξ z (a, β) = β (ξ q) + z ((T ξ a)_fib)` (`mfderiv_phaseMomentumFun_apply`, the computation
-  in McDuff–Salamon Exercise 3.1.21 (ii), `Cotangent bundles.md:111-115`), over any nontrivially
-  normed field, corners included.
-* Nondegeneracy of `Ω_L` against the fibre Hessian `Hess_v L` (in the preferred trivialization,
-  `fiberHessianIn_tangentBundle` makes it the plain second `fderiv`): nondegenerate `Ω_L` forces
-  an injective Hessian (`IsNondegenerate.injective_fiberHessianIn`); an injective Hessian with
-  injective transpose gives nondegenerate `Ω_L` (`isNondegenerate_lagrangianTwoForm_of_forall`);
-  with a symmetric Hessian the two clauses are one
-  (`isNondegenerate_lagrangianTwoForm_iff_of_symm`),
-  and symmetry is free from `hL` where the second derivative is symmetric
-  (`fiberHessianIn_symm`, `isNondegenerate_lagrangianTwoForm_iff`); the Legendre condition
-  `IsRegular L` gives nondegeneracy when the dual of `E` separates points
-  (`isNondegenerate_lagrangianTwoForm_of_isRegular`); `Ω_L` is symplectic iff the Hessian is
-  injective (`isSymplectic_lagrangianTwoForm_iff_of_symm`, `isSymplectic_lagrangianTwoForm_iff`).
-  `L = 0` is the witness that a hypothesis on the Hessian is forced
-  (`not_isNondegenerate_lagrangianTwoForm_zero`).
-* Hamilton's equations along a curve transfer both ways across `𝔽L` (McDuff–Salamon Lemma 1.1.3;
-  Arnold §15.A, the Theorem): a Hamiltonian `Hm` on `T*Q` with `Hm ∘ 𝔽L = E_L` has
-  `E_L = 𝔽L^* Hm` (`energy_eq_pullbackₗ`); `𝔽L ∘ c` Hamiltonian for `(ω, Hm)` makes `c`
-  Hamiltonian for `(Ω_L, E_L)` (`isHamiltonianCurve_lagrangianTwoForm_of_canonicalTwoForm`), and
-  the converse costs surjectivity of `T𝔽L` along `c`
-  (`isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm`), which the Legendre condition
-  supplies (`isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm_of_isRegular`, through
-  `Bundle.isInvertible_mfderiv_fiberDerivMap`).
+The two-form `Ω_L` is nondegenerate exactly when the fibre Hessian of `L` is injective, if the
+Hessian is symmetric, which is automatic over `ℝ` and `ℂ`; the Legendre condition
+`Bundle.IsRegular L` gives nondegeneracy when the dual of `E` separates points. A Lagrangian field
+is second order as soon as the transpose of the fibre Hessian is injective. Hamilton's equations
+along a curve transfer across `𝔽L` both ways (McDuff–Salamon, Lemma 1.1.3; Arnold, §15 A): from
+`T*Q` to `TQ` always, and back where `T𝔽L` is surjective along the curve, which the Legendre
+condition supplies.
 
-The Euler–Lagrange readout of `i(ċ) Ω_L = d E_L` on the model `Q = F` is a corollary owed to
-`Mechanics/EulerLagrange.lean`; the model is not the theorem.
+## Main definitions
 
-## Forced hypotheses
+* `legendreMap L hL`: the Legendre map `𝔽L : TQ → T*Q`, as a `C^∞` map.
+* `lagrangianTwoForm L hL`, `lagrangianOneForm L hL`: `Ω_L = 𝔽L^* ω` and `θ_L = 𝔽L^* θ`.
+* `energyFun L`, `energy L hL`: the energy `E_L`, as a function and as a `0`-form.
+* `IsSecondOrder X`: the base component of `X v` is `v`.
+* `IsLagrangianField L hL X`: `i(X) Ω_L = d E_L`.
+* `phaseMomentum ξ`: `P_ξ z = ⟨z, ξ (π z)⟩` on `T*Q`; `momentum L hL ξ`: `J_ξ = 𝔽L^* P_ξ`.
 
-* `[IsManifold I (minSmoothness 𝕜 ∞) Q]` is what `canonicalTwoForm` carries, and
-  `instIsManifoldMinSmoothnessTwoTangentBundle` gives `TQ` the regularity `d` asks for by the case
-  split of `instIsManifoldMinSmoothnessTwoCotangentBundle`.
-* `hL : ContMDiff … ∞ L`: `pullbackₗ` needs a `C^p` map with `∞ + 1 ≤ p`, and
-  `contMDiff_fiberDerivMap` needs `C^{n+1}`; `∞ + 1 = ∞` makes both the one binder.
-* `hp : minSmoothness 𝕜 2 ≤ ∞`, i.e. `IsRCLikeNormedField 𝕜`, on closedness of `Ω_L`, on
-  `dθ_L = -Ω_L` for a `C^∞` `L` (`extDerivₗ_lagrangianOneForm_of_minSmoothness_le`; for `L` of the
-  class `minSmoothness 𝕜 ∞` of `Q`, analytic off `RCLike`, it is `extDerivₗ_lagrangianOneForm`,
-  over every field), on the two curve theorems and on
-  `isSymplectic_…`: it is the `hp` of `extDerivₗ_comp_pullbackₗ`, i.e. the `hr`
-  of `extDeriv_pullback`, the symmetry of the second derivative of the chart representative of
-  `𝔽L`. `T*Q` dodged it because `ω` has a constant chart representative; `𝔽L^* ω` has none. Off
-  `RCLike` the bound reads `ω ≤ ∞` and the statements are vacuous, which is where they are
-  stated to be.
-* `SeparatingDual 𝕜 E` on `isNondegenerate_lagrangianTwoForm_of_isRegular` only: at an
-  invertible Hessian the transpose clause `∀ a, (∀ b, Hess b a = 0) → a = 0` reads
-  `∀ φ ∈ E^*, φ a = 0 → a = 0`, which is `SeparatingDual 𝕜 E` verbatim (the binder
-  `isNondegenerate_canonicalTwoForm` carries; Mathlib's instance discharges it over `RCLike`).
-* The transpose clause `∀ a, (∀ b, Hess b a = 0) → a = 0` alone drives the vertical test
-  (`isNondegenerate_lagrangianTwoForm_of_forall`, `IsLagrangianField.isSecondOrder`). For a
-  bilinear `H` with `H (·) a = 0` the model form `((a, b), w) ↦ H w.2 a - H b w.1` annihilates
-  `(a, 0)` whatever the injectivity of `H`, so the two clauses are independent at the bilinear
-  level; a Lagrangian realising this needs a non-symmetric Hessian, which
-  `ContDiffAt.isSymmSndFDerivAt` forbids exactly where `hp` holds. So the iff with injectivity
-  alone is stated under symmetry, and unconditionally under `hp`.
-* `hsurj` on `isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm`: the pulled-back
-  equation tests `ω(T𝔽L ċ, ·)` on `range T𝔽L` only.
+## Main statements
 
-Absent: `CompleteSpace`, `Boundaryless`, `IsManifold 2`, `RCLike` as a binder, finite dimension.
+* `extDerivₗ_lagrangianTwoForm`: `Ω_L` is closed; `extDerivₗ_lagrangianOneForm`: `dθ_L = -Ω_L`.
+* `mfderiv_phaseMomentumFun_apply`: `d P_ξ z (a, β) = β (ξ q) + z ((T ξ a)_fib)`
+  (McDuff–Salamon, Exercise 3.1.21 (ii)).
+* `DifferentialForm.IsNondegenerate.injective_fiberHessianIn`,
+  `isNondegenerate_lagrangianTwoForm_of_forall`, `isNondegenerate_lagrangianTwoForm_iff`,
+  `isNondegenerate_lagrangianTwoForm_of_isRegular`: nondegeneracy of `Ω_L` against the fibre
+  Hessian.
+* `isSymplectic_lagrangianTwoForm_iff`: `Ω_L` is symplectic iff the fibre Hessian is injective.
+* `IsLagrangianField.isSecondOrder`: a Lagrangian field is second order.
+* `isHamiltonianCurve_lagrangianTwoForm_of_canonicalTwoForm`,
+  `isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm_of_isRegular`: Hamilton's equations
+  along a curve, from `T*Q` to `TQ` and back.
 
-## Provenance
+## Implementation notes
 
-The energy is AutoFormalizer's `legendreEnergy`
-(`Noether/Mathlib/Noether/Mechanics/Symplectic/FiberDerivative.lean:239`, there under
-`IsManifold I 2 M`, dropped here); its `mfderiv_tangentFiberDerivative_isInvertible`
-(`Mechanics/Symplectic/LegendreHyperregular.lean:73`) is superseded by
-`Bundle.isInvertible_mfderiv_fiberDerivMap`. AutoFormalizer has no `IsSecondOrder`, no
-`lagrangianTwoForm`, no curve carrier for Hamilton's equations (grep of its `Mechanics/`).
-Its cotangent lift of a diffeomorphism (`Mechanics/Symplectic/CotangentLift.lean:56`, smooth at
-`:81`; McDuff–Salamon Exercise 3.1.21 (i)) is the finite counterpart of `d P_ξ`; it has no
-derivative of a phase momentum (`git grep mfderiv` over its `Mechanics/` at `e6a5f970`: the only
-momentum hit is the abstract momentum-map law, `Hamiltonian/Momentum/FundamentalMomentum.lean:143`).
+The bound `hp : minSmoothness 𝕜 2 ≤ ∞`, that is `IsRCLikeNormedField 𝕜`, is asked by the
+statements that commute `d` with `𝔽L^*`, which needs the second derivative of the chart
+representative of `𝔽L` to be symmetric; `T*Q` itself needs no such bound because `ω` has a
+constant chart representative. Over every field, `dθ_L = -Ω_L` holds for `L` of class
+`minSmoothness 𝕜 ∞` (`extDerivₗ_lagrangianOneForm`). Some hypothesis on the fibre Hessian is
+needed for nondegeneracy: `Ω_0` is degenerate (`not_isNondegenerate_lagrangianTwoForm_zero`).
+Without symmetry, injectivity of the Hessian and of its transpose are independent conditions, so
+the iff is stated for a symmetric Hessian. The Lagrangian is autonomous; Arnold and McDuff–Salamon
+allow `L(t, q, q̇)`.
+
+Arnold and McDuff–Salamon work in coordinates on finite-dimensional real manifolds; here the
+field is any nontrivially normed field, corners are allowed, and no completeness or finite
+dimension is asked.
 
 ## References
 
-Corpus lines (`.axiomatic/reference_docs/`): Arnold, *Mathematical Methods of Classical
-Mechanics*, `ArnoldClassicalMechanics/sections/A Equivalence of Lagrange's and Hamilton's
-equations.md:1,3,35`, `15 Hamilton's equations.md:1`, `20 E. Noether's theorem.md:1`;
-McDuff–Salamon, *Introduction to Symplectic Topology*,
-`McDuffSalamonSymplectic/sections/Legendre transformations.md:52,54,58,78,90,94,96–102`,
-`Hamiltonian flows.md:53`, `Cotangent bundles.md:97,111-115` (Exercise 3.1.21); Lang,
-*Differential and Riemannian Manifolds*,
-`LangRiemannianManifolds/sections/Second-order vector fields and differential equations.md:7,21`;
-Saunders, *The Geometry of Jet Bundles*, `SaundersJetBundles/sections/4.7 Vertical
-Lifts.md:182–192` (Exercise 4.7.3), `1.4 New Bundles From Old.md:156` (Exercise 1.4.4).
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd edition, Springer (1989), §15
+  and §20.
+* D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd edition, Oxford University
+  Press (2017), (1.1.2), (1.1.5), Lemma 1.1.3, Remark 1.1.4 and Exercise 3.1.21.
+* S. Lang, *Differential and Riemannian Manifolds*, Springer (1995), IV §3 and V §7.
+* D. J. Saunders, *The Geometry of Jet Bundles*, Cambridge University Press (1989), Exercises
+  1.4.4 and 4.7.3.
+
+## Tags
+
+Legendre transform, Lagrangian mechanics, fibre derivative, Lagrangian two-form, energy, momentum
 -/
 
 @[expose] public section
@@ -151,10 +112,9 @@ instance instIsManifoldMinSmoothnessTwoTangentBundle :
 
 section Objects
 
-/-- **The Legendre map** `𝔽L : TQ → T*Q` of a `C^∞` Lagrangian, as a `C^∞` map: M1's
-`contMDiff_fiberDerivMap` at `n = ∞` (`∞ + 1 = ∞`). Autonomous: Arnold §15.A
-(`A Equivalence of Lagrange's and Hamilton's equations.md:1`) and McDuff–Salamon (1.1.2) allow
-`L(t, q, q̇)`; the time-dependent case is out of radius here. -/
+/-- The _Legendre map_ `𝔽L : TQ → T*Q` of a `C^∞` Lagrangian, as a `C^∞` map:
+`Bundle.contMDiff_fiberDerivMap` at `n = ∞` (`∞ + 1 = ∞`). The Lagrangian is autonomous; Arnold
+(§15 A) and McDuff–Salamon (1.1.2) allow `L(t, q, q̇)`. -/
 def legendreMap (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) :
     C^∞⟮I.prod 𝓘(𝕜, E), TangentBundle I Q; I.prod 𝓘(𝕜, E →L[𝕜] 𝕜), CotangentBundle I Q⟯ :=
   ⟨Bundle.fiberDerivMap L, Bundle.contMDiff_fiberDerivMap (n := ∞) (hL.of_le (by simp))⟩
@@ -163,8 +123,8 @@ theorem legendreMap_apply (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.pr
     (v : TangentBundle I Q) : legendreMap I Q L hL v = Bundle.fiberDerivMap L v :=
   rfl
 
-/-- **The Lagrangian two-form** `Ω_L := 𝔽L^* ω`: the linear pullback of the canonical form
-(Saunders, Exercise 4.7.3, `4.7 Vertical Lifts.md:182`, on the time-dependent side). -/
+/-- The _Lagrangian two-form_ `Ω_L := 𝔽L^* ω`: the linear pullback of the canonical form
+(Saunders, Exercise 4.7.3, in the time-dependent setting). -/
 def lagrangianTwoForm (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) :
     DifferentialForm (M := TangentBundle I Q) (I.prod 𝓘(𝕜, E)) 𝕜 2 ∞ :=
   DifferentialForm.pullbackₗ le_rfl (by simp) (legendreMap I Q L hL) (canonicalTwoForm I Q)
@@ -184,7 +144,7 @@ theorem lagrangianTwoForm_apply (L : TangentBundle I Q → 𝕜)
   exact congrArg (canonicalTwoForm I Q (Bundle.fiberDerivMap L v))
     (funext fun i ↦ by fin_cases i <;> rfl)
 
-/-- **`Ω_L` is closed**: `d ∘ 𝔽L^* = 𝔽L^* ∘ d` and `dω = 0`. The bound `minSmoothness 𝕜 2 ≤ ∞`
+/-- `Ω_L` is closed: `d ∘ 𝔽L^* = 𝔽L^* ∘ d` and `dω = 0`. The bound `minSmoothness 𝕜 2 ≤ ∞`
 (`IsRCLikeNormedField 𝕜`) is the `hp` of `extDerivₗ_comp_pullbackₗ`. -/
 theorem extDerivₗ_lagrangianTwoForm (hp : minSmoothness 𝕜 2 ≤ ∞) (L : TangentBundle I Q → 𝕜)
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) :
@@ -197,9 +157,8 @@ theorem extDerivₗ_lagrangianTwoForm (hp : minSmoothness 𝕜 2 ≤ ∞) (L : T
     _root_.map_zero] at h
   exact h
 
-/-- **The Lagrangian one-form** `θ_L := 𝔽L^* θ`: the linear pullback of the tautological form
-(Lang, the momentum function, `V, §7. THE CANONICAL 2-FORM.md:77`; the Cartan one-form
-`∂L/∂q̇ dq` of the autonomous case). -/
+/-- The _Lagrangian one-form_ `θ_L := 𝔽L^* θ`: the linear pullback of the tautological form
+(Lang, V §7; the Cartan one-form `∂L/∂q̇ dq` of the autonomous case). -/
 def lagrangianOneForm (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) :
     DifferentialForm (M := TangentBundle I Q) (I.prod 𝓘(𝕜, E)) 𝕜 1 ∞ :=
   DifferentialForm.pullbackₗ le_rfl (by simp) (legendreMap I Q L hL) (tautologicalForm I Q)
@@ -215,7 +174,7 @@ theorem lagrangianOneForm_apply (L : TangentBundle I Q → 𝕜)
       (Bundle.fst_mfderiv_fiberDerivMap_apply L
         (Bundle.mdifferentiableAt_fiberDerivMap (n := ∞) (hL.of_le (by simp)) (by simp) v) u))
 
-/-- **`dθ_L = -Ω_L`**: `d ∘ 𝔽L^* = 𝔽L^* ∘ d` and `ω = -dθ`, over every field, for `L` of the class
+/-- `dθ_L = -Ω_L`: `d ∘ 𝔽L^* = 𝔽L^* ∘ d` and `ω = -dθ`, over every field, for `L` of the class
 `minSmoothness 𝕜 ∞` of `Q` (`C^∞` over `ℝ` or `ℂ`, analytic otherwise): `𝔽L` is then of that class,
 and `minSmoothness 𝕜 2 ≤ minSmoothness 𝕜 ∞` is the `hp` of `extDerivₗ_comp_pullbackₗ`. The forms
 are the `C^∞` ones. -/
@@ -234,7 +193,7 @@ theorem extDerivₗ_lagrangianOneForm (L : TangentBundle I Q → 𝕜)
     (tautologicalForm I Q)).trans
     (by rw [LinearMap.comp_apply, lagrangianTwoForm, canonicalTwoForm, map_neg, neg_neg]; rfl)
 
-/-- **`dθ_L = -Ω_L` for a `C^∞` `L` over `ℝ` or `ℂ`**: `minSmoothness 𝕜 2 ≤ ∞` is
+/-- `dθ_L = -Ω_L` for a `C^∞` `L` over `ℝ` or `ℂ`: `minSmoothness 𝕜 2 ≤ ∞` is
 `IsRCLikeNormedField 𝕜`, where `minSmoothness 𝕜 ∞ = ∞` (`extDerivₗ_lagrangianOneForm`). -/
 theorem extDerivₗ_lagrangianOneForm_of_minSmoothness_le (hp : minSmoothness 𝕜 2 ≤ ∞)
     (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L) :
@@ -244,9 +203,8 @@ theorem extDerivₗ_lagrangianOneForm_of_minSmoothness_le (hp : minSmoothness �
   extDerivₗ_lagrangianOneForm I Q L (hL.of_le (minSmoothness_infty_le_iff.2
       ⟨ENat.coe_top_add_one.le, hp⟩))
 
-/-- **The energy** `E_L v = ⟨𝔽L v, v⟩ - L v` (Arnold §15.A, `H = p q̇ - L`; McDuff–Salamon (1.1.5),
-`Legendre transformations.md:78`; AutoFormalizer `legendreEnergy`,
-`Mechanics/Symplectic/FiberDerivative.lean:239`). -/
+/-- The _energy_ `E_L v = ⟨𝔽L v, v⟩ - L v` (Arnold, §15 A, `H = p q̇ - L`;
+McDuff–Salamon (1.1.5)). -/
 def energyFun (L : TangentBundle I Q → 𝕜) (v : TangentBundle I Q) : 𝕜 :=
   Bundle.fiberDeriv L v v.2 - L v
 
@@ -275,16 +233,16 @@ def energy (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E
   (DifferentialForm.zeroFormEquiv (I.prod 𝓘(𝕜, E)) 𝕜).symm
     ⟨energyFun I Q L, contMDiff_energyFun I Q (n := ∞) (hL.of_le (by simp))⟩
 
-/-- **Second-order fields** (Lang, `Second-order vector fields and differential equations.md:7`:
-`π_* ∘ F = id`; Saunders, Exercise 1.4.4, `1.4 New Bundles From Old.md:156`): the base component
-of `X v` is `v` itself, spelled through `mfderiv π`. -/
+/-- A _second-order_ vector field on `TQ` (Lang, IV §3, `π_* ∘ F = id`; Saunders,
+Exercise 1.4.4): the base component of `X v` is `v` itself, spelled through `mfderiv π`. -/
 def IsSecondOrder
     (X : Cₛ^∞⟮I.prod 𝓘(𝕜, E); E × E,
       (TangentSpace (I.prod 𝓘(𝕜, E)) : TangentBundle I Q → Type _)⟯) : Prop :=
   ∀ v : TangentBundle I Q, mfderiv (I.prod 𝓘(𝕜, E)) I (π E (TangentSpace I)) v (X v) = v.2
 
-/-- **The Lagrangian vector field, as a relation**: `i(X) Ω_L = d E_L`, the tree's `IsHamiltonian`
-at `(Ω_L, E_L)` (Saunders, Exercise 4.7.3: `X_L ⌟ ω_L = 0` on the time-dependent side). -/
+/-- A _Lagrangian vector field_, as a relation: `i(X) Ω_L = d E_L`, that is
+`DifferentialForm.IsHamiltonian` at `(Ω_L, E_L)` (Saunders, Exercise 4.7.3, `X_L ⌟ ω_L = 0` in the
+time-dependent setting). -/
 def IsLagrangianField (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L)
     (X : Cₛ^∞⟮I.prod 𝓘(𝕜, E); E × E,
       (TangentSpace (I.prod 𝓘(𝕜, E)) : TangentBundle I Q → Type _)⟯) : Prop :=
@@ -315,7 +273,7 @@ theorem extChartAt_cotangentBundle_self (z : CotangentBundle I Q) :
         (by rw [TangentBundle.symmL_trivializationAt_self]; rfl)))
 
 variable {I Q} in
-/-- **`P_ξ` in the chart at `z`**: over the chart domain it pairs the fibre coordinate with the
+/-- `P_ξ` in the chart at `z`: over the chart domain it pairs the fibre coordinate with the
 fibre coordinate of `ξ` read in the chart at `π z`. No regularity of `ξ`. -/
 theorem writtenInExtChartAt_phaseMomentumFun (ξ : Π q : Q, TangentSpace I q)
     (z : CotangentBundle I Q) {p : E × (E →L[𝕜] 𝕜)} (hp : p.1 ∈ (extChartAt I z.proj).target) :
@@ -338,11 +296,10 @@ theorem writtenInExtChartAt_phaseMomentumFun (ξ : Π q : Q, TangentSpace I q)
     (by rw [TangentBundle.trivializationAt_baseSet]; exact hs) _ _).symm.trans ?_
   rw [Trivialization.apply_mk_symm _ hb]
 
-/-- **The derivative of the phase momentum** (McDuff–Salamon, Exercise 3.1.21 (ii),
-`Cotangent bundles.md:111-115`): `d P_ξ z (a, β) = β (ξ q) + z ((T ξ a)_fib)` with `q = π z`, the
-fibre block of `T ξ` read in the chart at `q`. Over any nontrivially normed field, corners
-included: in the chart at `z` it is the derivative of the pairing
-`writtenInExtChartAt_phaseMomentumFun`. -/
+/-- The derivative of the phase momentum (McDuff–Salamon, Exercise 3.1.21 (ii)):
+`d P_ξ z (a, β) = β (ξ q) + z ((T ξ a)_fib)` with `q = π z`, the fibre block of `T ξ` read in the
+chart at `q`. Over any nontrivially normed field, corners included: in the chart at `z` it is the
+derivative of the pairing `writtenInExtChartAt_phaseMomentumFun`. -/
 theorem mfderiv_phaseMomentumFun_apply (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯)
     (z : CotangentBundle I Q) (w : E × (E →L[𝕜] 𝕜)) :
     mfderiv (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝓘(𝕜) (fun z : CotangentBundle I Q ↦ z.2 (ξ z.proj)) z w =
@@ -373,14 +330,14 @@ theorem mfderiv_phaseMomentumFun_apply (ξ : Cₛ^∞⟮I; E, (TangentSpace I : 
     (⟨q, ξ q⟩ : TangentBundle I Q) ⟨x, ξ x⟩).2) (extChartAt_to_inv q)).trans
     ((extChartAt_totalSpace_apply_snd _ _).trans (TangentBundle.trivializationAt_self_snd _)))
 
-/-- **The phase momentum** `P_ξ z = ⟨z, ξ (π z)⟩` of a vector field `ξ` on `Q`, a `0`-form on `T*Q`
-(Arnold §20, `20 E. Noether's theorem.md:1`: the momentum of a one-parameter group). -/
+/-- The _phase momentum_ `P_ξ z = ⟨z, ξ (π z)⟩` of a vector field `ξ` on `Q`, a `0`-form on `T*Q`
+(Arnold, §20: the momentum of a one-parameter group). -/
 def phaseMomentum (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     DifferentialForm (M := CotangentBundle I Q) (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜 0 ∞ :=
   (DifferentialForm.zeroFormEquiv (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜).symm
     ⟨fun z ↦ z.2 (ξ z.proj), contMDiff_phaseMomentumFun I Q ξ⟩
 
-/-- **The Lagrangian momentum is the pullback** `J_ξ = 𝔽L^* P_ξ`: one object, read through `𝔽L`. -/
+/-- The _Lagrangian momentum_ `J_ξ = 𝔽L^* P_ξ` of a vector field `ξ` on `Q`. -/
 def momentum (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L)
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     DifferentialForm (M := TangentBundle I Q) (I.prod 𝓘(𝕜, E)) 𝕜 0 ∞ :=
@@ -432,7 +389,7 @@ theorem lagrangianTwoForm_inr_apply (v : TangentBundle I Q) (b : E) (w : E × E)
 
 variable {L hL}
 
-/-- **Nondegenerate `Ω_L` forces an injective fibre Hessian**: a vertical vector `(0, b)`
+/-- Nondegenerate `Ω_L` forces an injective fibre Hessian: a vertical vector `(0, b)`
 with `Hess b = 0` is annihilated by `Ω_L`. -/
 theorem DifferentialForm.IsNondegenerate.injective_fiberHessianIn
     (hnd : DifferentialForm.IsNondegenerate (I.prod 𝓘(𝕜, E)) (lagrangianTwoForm I Q L hL))
@@ -446,7 +403,7 @@ theorem DifferentialForm.IsNondegenerate.injective_fiberHessianIn
       simp
   exact (congrArg Prod.snd h0 : b = 0)
 
-/-- **An injective Hessian with injective transpose gives nondegenerate `Ω_L`**:
+/-- An injective Hessian with injective transpose gives nondegenerate `Ω_L`:
 test `(a, b)` against the verticals `(0, b')` to kill `a`, then `(0, b)` against `(a', 0)` to kill
 `b`. The cross block `∂_q 𝔽L` is never computed. -/
 theorem isNondegenerate_lagrangianTwoForm_of_forall
@@ -468,10 +425,10 @@ theorem isNondegenerate_lagrangianTwoForm_of_forall
   rw [hb]
   rfl
 
-/-- **The Legendre condition gives a nondegenerate `Ω_L`** when the dual of `E` separates
+/-- The Legendre condition gives a nondegenerate `Ω_L` when the dual of `E` separates
 points: an invertible Hessian is injective and surjective onto `E^*`, so the transpose clause
-`∀ a, (∀ b, Hess b a = 0) → a = 0` is `∀ φ ∈ E^*, φ a = 0 → a = 0`, i.e. `SeparatingDual 𝕜 E`
-(Mathlib's instance over `RCLike`; the binder `isNondegenerate_canonicalTwoForm` carries). -/
+`∀ a, (∀ b, Hess b a = 0) → a = 0` is `∀ φ ∈ E^*, φ a = 0 → a = 0`, i.e. `SeparatingDual 𝕜 E`,
+an instance over `RCLike`. -/
 theorem isNondegenerate_lagrangianTwoForm_of_isRegular [SeparatingDual 𝕜 E]
     (hreg : Bundle.IsRegular L) :
     DifferentialForm.IsNondegenerate (I.prod 𝓘(𝕜, E)) (lagrangianTwoForm I Q L hL) := by
@@ -482,9 +439,9 @@ theorem isNondegenerate_lagrangianTwoForm_of_isRegular [SeparatingDual 𝕜 E]
   obtain ⟨b, hb⟩ := (hreg v).surjective φ
   exact hφ (hb ▸ ha b)
 
-/-- **With a symmetric Hessian the two clauses are one**: `Ω_L` is nondegenerate iff the
+/-- With a symmetric Hessian the two clauses are one: `Ω_L` is nondegenerate iff the
 fibre Hessian is injective at every point. Without symmetry the clauses are independent at the
-bilinear level (the module header), so the iff is not stated bare. -/
+bilinear level, so the iff is stated for a symmetric Hessian. -/
 theorem isNondegenerate_lagrangianTwoForm_iff_of_symm
     (hsymm : ∀ (v : TangentBundle I Q) (a b : E),
       Bundle.fiberHessianIn (trivializationAt E (TangentSpace I) v.proj) L v a b =
@@ -518,7 +475,7 @@ theorem isNondegenerate_lagrangianTwoForm_iff (hp : minSmoothness 𝕜 2 ≤ ∞
   isNondegenerate_lagrangianTwoForm_iff_of_symm I Q fun v ↦
     fiberHessianIn_symm I Q v (Bundle.contDiffAt_fiber_of_contMDiff hL v.proj v.2) hp
 
-/-- **`Ω_L` is symplectic iff `L` is fibrewise nondegenerate**, for a symmetric Hessian:
+/-- `Ω_L` is symplectic iff `L` is fibrewise nondegenerate, for a symmetric Hessian:
 closedness is `extDerivₗ_lagrangianTwoForm`. -/
 theorem isSymplectic_lagrangianTwoForm_iff_of_symm (hp : minSmoothness 𝕜 2 ≤ ∞)
     (hsymm : ∀ (v : TangentBundle I Q) (a b : E),
@@ -532,7 +489,7 @@ theorem isSymplectic_lagrangianTwoForm_iff_of_symm (hp : minSmoothness 𝕜 2 �
       (extDerivₗ_lagrangianTwoForm I Q hp L hL)) x,
       (isNondegenerate_lagrangianTwoForm_iff_of_symm I Q hsymm).2 h⟩⟩
 
-/-- **`Ω_L` is symplectic iff `L` is fibrewise nondegenerate**, under `hp` alone. -/
+/-- `Ω_L` is symplectic iff `L` is fibrewise nondegenerate, under `hp` alone. -/
 theorem isSymplectic_lagrangianTwoForm_iff (hp : minSmoothness 𝕜 2 ≤ ∞) :
     DifferentialForm.IsSymplectic (I.prod 𝓘(𝕜, E)) (lagrangianTwoForm I Q L hL) ↔
       ∀ v : TangentBundle I Q, Function.Injective
@@ -540,8 +497,8 @@ theorem isSymplectic_lagrangianTwoForm_iff (hp : minSmoothness 𝕜 2 ≤ ∞) :
   isSymplectic_lagrangianTwoForm_iff_of_symm I Q hp fun v ↦
     fiberHessianIn_symm I Q v (Bundle.contDiffAt_fiber_of_contMDiff hL v.proj v.2) hp
 
-/-- **The falsifier**: for `L = 0` the fibre Hessian is `0`, so `Ω_0` is degenerate
-(`IsNondegenerate.injective_fiberHessianIn`): a hypothesis on the Hessian is forced in every
+/-- For `L = 0` the fibre Hessian is `0`, so `Ω_0` is degenerate
+(`IsNondegenerate.injective_fiberHessianIn`): a hypothesis on the Hessian is needed in every
 nondegeneracy statement above. -/
 theorem not_isNondegenerate_lagrangianTwoForm_zero [Nontrivial E] (q : Q) :
     ¬ DifferentialForm.IsNondegenerate (I.prod 𝓘(𝕜, E))
@@ -615,11 +572,10 @@ theorem mfderiv_energyFun_inr (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) 
     (congrArg (fun T : E →L[𝕜] E →L[𝕜] 𝕜 ↦ T b v.2)
       (Bundle.fiberHessianIn_tangentBundle L v).symm)))
 
-/-- **A Lagrangian field is second order** when the transpose of the Hessian is
+/-- A Lagrangian field is second order when the transpose of the Hessian is
 injective: testing `i(X) Ω_L = d E_L` on verticals gives `Hess b ((X v)_base - v_fib) = 0` for all
-`b` (`lagrangianTwoForm_apply_inr`, `mfderiv_energyFun_inr`). Only the transpose clause is
-consumed. Lang, `Second-order vector fields and differential equations.md:7`; Saunders, Exercise
-4.7.3. -/
+`b` (`lagrangianTwoForm_apply_inr`, `mfderiv_energyFun_inr`). Only the transpose clause is used
+(Lang, IV §3; Saunders, Exercise 4.7.3). -/
 theorem IsLagrangianField.isSecondOrder
     (hnd : ∀ (v : TangentBundle I Q) (a : E), (∀ b : E,
       Bundle.fiberHessianIn (trivializationAt E (TangentSpace I) v.proj) L v b a = 0) → a = 0)
@@ -659,7 +615,7 @@ section Curves
 
 variable (L : TangentBundle I Q → 𝕜) (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) ∞ L)
 
-/-- **A Hamiltonian descending the energy is the pullback of it**: `Hm ∘ 𝔽L = E_L` as functions
+/-- A Hamiltonian descending the energy is the pullback of it: `Hm ∘ 𝔽L = E_L` as functions
 makes `E_L = 𝔽L^* Hm` as `0`-forms (a `0`-form pulls back by its value). -/
 theorem energy_eq_pullbackₗ
     (Hm : DifferentialForm (M := CotangentBundle I Q) (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜 0 ∞)
@@ -673,11 +629,10 @@ theorem energy_eq_pullbackₗ
   exact (hH v).symm.trans (congrArg (fun b ↦ Hm (Bundle.fiberDerivMap L v) b)
     (Subsingleton.elim _ _))
 
-/-- **Hamilton ⇒ Lagrange along a curve** (McDuff–Salamon Lemma 1.1.3,
-`Legendre transformations.md:94`, one direction; Arnold §15.A, the Theorem at
-`A Equivalence of Lagrange's and Hamilton's equations.md:3`): if `Hm ∘ 𝔽L = E_L` and `𝔽L ∘ c`
-solves Hamilton's equations for `(ω, Hm)`, then `c` solves them for `(Ω_L, E_L)`. Costs only the
-closedness bound `hp` of `extDerivₗ_comp_pullbackₗ`. -/
+/-- Hamilton ⇒ Lagrange along a curve (McDuff–Salamon, Lemma 1.1.3, one direction; Arnold,
+§15 A): if `Hm ∘ 𝔽L = E_L` and `𝔽L ∘ c` solves Hamilton's equations for `(ω, Hm)`, then `c`
+solves them for `(Ω_L, E_L)`. Only the closedness bound `hp` of `extDerivₗ_comp_pullbackₗ` is
+asked. -/
 theorem isHamiltonianCurve_lagrangianTwoForm_of_canonicalTwoForm (hp : minSmoothness 𝕜 2 ≤ ∞)
     (Hm : DifferentialForm (M := CotangentBundle I Q) (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜 0 ∞)
     (hH : ∀ v, Hm (Bundle.fiberDerivMap L v) ![] = energyFun I Q L v)
@@ -690,9 +645,9 @@ theorem isHamiltonianCurve_lagrangianTwoForm_of_canonicalTwoForm (hp : minSmooth
   exact h.pullback (I.prod 𝓘(𝕜, E)) hp (by simp) le_rfl (by simp) le_rfl (by simp)
     (legendreMap I Q L hL) hc
 
-/-- **Lagrange ⇒ Hamilton along a curve** costs surjectivity of `T𝔽L` on the curve: the
-pulled-back equation tests `ω(T𝔽L ċ, ·)` on `range T𝔽L` only (McDuff–Salamon Remark 1.1.4,
-`Legendre transformations.md:96–102`, the inverse Legendre condition). -/
+/-- Lagrange ⇒ Hamilton along a curve, where `T𝔽L` is surjective on the curve: the
+pulled-back equation tests `ω(T𝔽L ċ, ·)` on `range T𝔽L` only (McDuff–Salamon, Remark 1.1.4,
+the inverse Legendre condition). -/
 theorem isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm (hp : minSmoothness 𝕜 2 ≤ ∞)
     (Hm : DifferentialForm (M := CotangentBundle I Q) (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜 0 ∞)
     (hH : ∀ v, Hm (Bundle.fiberDerivMap L v) ![] = energyFun I Q L v)
@@ -707,7 +662,7 @@ theorem isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm (hp : minSmooth
   exact DifferentialForm.IsHamiltonianCurve.of_pullback (I.prod 𝓘(𝕜, E)) hp (by simp) le_rfl
     (by simp) le_rfl (by simp) (legendreMap I Q L hL) hc hsurj h
 
-/-- **Lagrange ⇒ Hamilton under the Legendre condition**: `IsRegular L` makes `T𝔽L` invertible
+/-- Lagrange ⇒ Hamilton under the Legendre condition: `IsRegular L` makes `T𝔽L` invertible
 (`Bundle.isInvertible_mfderiv_fiberDerivMap`), hence surjective along every curve. -/
 theorem isHamiltonianCurve_canonicalTwoForm_of_lagrangianTwoForm_of_isRegular
     (hp : minSmoothness 𝕜 2 ≤ ∞)
