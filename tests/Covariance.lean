@@ -211,6 +211,47 @@ theorem christoffel_shearMetric (x₀ p v w : F × ℝ) :
   rw [h0, zero_apply, zero_add] at h
   exact h.symm.trans (leviCivitaConnection_shearMetric_const F p v w)
 
+/-- **Curvature is natural on the shear**: `σ^* η` is flat, read off from Minkowski space through
+`mfderiv_curvatureTensor_of_isometry` and the invertible `dσ`, although its Christoffel symbols
+do not vanish (`christoffel_shearMetric_ne_zero`). -/
+theorem curvatureTensor_shearMetric (p : F × ℝ) (u v w : TangentSpace 𝓘(ℝ, F × ℝ) p) :
+    letI := (shearMetric F).toPseudoInnerProductSpace
+    leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ) |>.curvatureTensor p u v w = 0 := by
+  let _ := (shearMetric F).toPseudoInnerProductSpace
+  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
+    ).mfderiv_curvatureTensor_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    isLeviCivitaConnection_trivialTangent (((shear F).contMDiff p).of_le le_top) rfl
+    (.of_forall fun _ _ _ ↦ rfl) u v w
+  rw [CovariantDerivative.curvatureTensor_trivialTangent] at h
+  exact ((shear F).isInvertible_mfderiv (by simp) (x := p)).injective (h.trans (map_zero _).symm)
+
+/-- **Ricci, scalar curvature and the Einstein tensor are natural on the shear**: those of
+`σ^* η` are the pullbacks of those of Minkowski space (`ricci_eq_mpullbackBilin_of_isometry`,
+`scalarCurvature_eq_of_isometry`, `einsteinTensor_eq_mpullbackBilin_of_isometry`). -/
+theorem ricci_scalarCurvature_einsteinTensor_shearMetric (p : F × ℝ) :
+    letI := (shearMetric F).toPseudoInnerProductSpace
+    (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).ricci p =
+        mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
+          (letI := tangentPseudoInnerProductSpace (F × ℝ); (trivialTangent ℝ (F × ℝ)).ricci) p ∧
+      (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).scalarCurvature p =
+        (letI := tangentPseudoInnerProductSpace (F × ℝ);
+          (trivialTangent ℝ (F × ℝ)).scalarCurvature (shear F p)) ∧
+      (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).einsteinTensor p =
+        mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
+          (letI := tangentPseudoInnerProductSpace (F × ℝ);
+            (trivialTangent ℝ (F × ℝ)).einsteinTensor) p := by
+  let _ := (shearMetric F).toPseudoInnerProductSpace
+  have hcov := isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ) (M := F × ℝ)
+  have hf : ContMDiffAt 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) 3 (shear F) p :=
+    ((shear F).contMDiff p).of_le le_top
+  exact ⟨hcov.ricci_eq_mpullbackBilin_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
+    hcov.scalarCurvature_eq_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
+    hcov.einsteinTensor_eq_mpullbackBilin_of_isometry
+    (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl)⟩
+
 /-- **The sheared chart is not the trivial one**: the Christoffel symbols of `σ^* η` do not
 vanish at any point as soon as `F ≠ 0`. -/
 theorem christoffel_shearMetric_ne_zero [Nontrivial F] (x₀ p : F × ℝ) :
