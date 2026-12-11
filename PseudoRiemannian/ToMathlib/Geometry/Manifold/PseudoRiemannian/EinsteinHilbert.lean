@@ -42,7 +42,8 @@ at infinity: the integrand vanishes off the support of `h`. The variation of the
 * `Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`: `f' dvol_{g'} - f dvol_g`
   is integrable when `f' = f` and `g' = g` off a compact set, all continuous;
   `IsLeviCivitaConnection.scalarCurvature_eq_of_eventuallyEq`: the scalar curvature is local in
-  the metric; `IsLeviCivitaConnection.continuous_scalarCurvature_of_two`: it is continuous.
+  the metric; `IsLeviCivitaConnection.continuous_scalarCurvature_of_two`: it is continuous, as are
+  the Ricci and Einstein tensors (`contMDiff_ricci_of_two`, `contMDiff_einsteinTensor_of_two`).
 * `IsLeviCivitaConnection.densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two`:
   **the relative action is an integral**: `(scal_{g'} - 2Λ) dvol_{g'} - (scal_g - 2Λ) dvol_g` is
   integrable for every `C²` metric `g'` equal to `g` off a compact set.
@@ -909,6 +910,40 @@ theorem continuous_scalarCurvature_of_two (hcov : cov.IsLeviCivitaConnection) :
         (by simpa [extChartAt_source] using hy)).symm
   exact (hsc.comp (continuousAt_extChartAt x₀)).congr hev
 
+omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
+/-- **The Ricci tensor of a `C²` metric is continuous**: in the chart at `x₀` it is the chart Ricci
+tensor of the `C²` form `metricInChart I x₀` (`ricci_symmL_eq_ricciInChart`), continuous by
+`contDiffAt_ricciInChart_family`. -/
+theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.ricci) := fun x₀ ↦ by
+  have : IsManifold I (2 + 1) M := by norm_num; infer_instance
+  refine (contMDiffAt_hom_bundle _).2 ⟨contMDiffAt_id, ContMDiffOn.contMDiffAt
+    (contMDiffOn_zero_iff.2 (ContinuousOn.congr (f := fun x ↦ ricciInChart (metricInChart I x₀)
+      (extChartAt I x₀ x)) (fun x hx ↦ ?_) fun x hx ↦ ?_))
+    ((chartAt H x₀).open_source.mem_nhds (mem_chart_source H x₀))⟩
+  · have hz : extChartAt I x₀ x ∈ (extChartAt I x₀).target :=
+      (extChartAt I x₀).map_source (by simpa using hx)
+    exact ((contDiffAt_ricciInChart_family (P := ℝ)
+      (G := fun p : ℝ × E ↦ metricInChart I x₀ p.2)
+      (((contDiffOn_metricInChart (n := 2) x₀).contDiffAt
+        ((isOpen_extChartAt_target (I := I) x₀).mem_nhds hz)).comp ((0 : ℝ), extChartAt I x₀ x)
+          contDiffAt_snd)
+      (isInvertible_metricInChart (I := I) hz)).continuousAt.comp (x := extChartAt I x₀ x)
+        (continuous_const.prodMk continuous_id).continuousAt |>.comp
+          (continuousAt_extChartAt' (by simpa using hx))).continuousWithinAt
+  · ext v w
+    rw [← ricci_symmL_eq_ricciInChart hcov hx, ← formInChart_apply hx, formInChart,
+      (extChartAt I x₀).left_inv (by simpa using hx)]
+
+omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
+/-- **The Einstein tensor of a `C²` metric is continuous**: Ricci and the scalar curvature are
+(`contMDiff_ricci_of_two`, `continuous_scalarCurvature_of_two`). -/
+theorem contMDiff_einsteinTensor_of_two (hcov : cov.IsLeviCivitaConnection) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.einsteinTensor) :=
+  hcov.contMDiff_ricci_of_two.sub_section ((contMDiff_zero_iff.2
+    ((continuous_scalarCurvature_of_two hcov).div_const 2)).smul_section
+      (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)))
+
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
 /-- **The scalar curvature is local in the metric**: a Levi-Civita connection of a `C¹` metric
@@ -1224,25 +1259,18 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
     with hρ'_def
   have hρ'law : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b := hlaw _ g₀
   have hderiv (x : M) (b : Fin (k + 1) → E) : HasDerivAt (fun s ↦ ρ s x b) (ρ' x b) 0 := by
-    have he := hcov.hasDerivAt_scalarCurvature_mul_volumeDensity_sub (covs := covs)
-      (Eventually.of_forall fun y ↦ (hh y).of_le (by norm_num))
-      (Eventually.of_forall fun y ↦ hsymm y) (hcovs' x) Λ (e : Basis (Fin (k + 1)) ℝ E)
-    have hev : (fun s ↦ ρ s x e) =ᶠ[𝓝 (0 : ℝ)] fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
-        ((((flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
-          s • h x).inverse) ∘L (covs s).ricci x).toLinearMap *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
-          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x e -
-        2 * Λ * Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
-          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x e := by
-      filter_upwards [hS₀] with s hs
-      rw [hρ_def]
-      dsimp only
-      rw [hsc s hs x, funext hs.1, sub_mul]
-    have hde : HasDerivAt (fun s ↦ ρ s x e) (ρ' x e) 0 := he.congr_of_eventuallyEq hev
-    have hb (s : ℝ) := Manifold.apply_eq_abs_det_smul_apply_finBasis I (hρlaw s) x b
-    rw [funext hb, Manifold.apply_eq_abs_det_smul_apply_finBasis I hρ'law x b]
+    rw [funext fun s ↦ Manifold.apply_eq_abs_det_smul_apply_finBasis I (hρlaw s) x b,
+      Manifold.apply_eq_abs_det_smul_apply_finBasis I hρ'law x b]
     simp only [smul_eq_mul]
-    exact hde.const_mul _
+    refine ((hcov.hasDerivAt_scalarCurvature_mul_volumeDensity_sub (covs := covs)
+      (Eventually.of_forall fun y ↦ (hh y).of_le (by norm_num))
+      (Eventually.of_forall fun y ↦ hsymm y) (hcovs' x) Λ
+      (e : Basis (Fin (k + 1)) ℝ E)).congr_of_eventuallyEq ?_).const_mul _
+    filter_upwards [hS₀] with s hs
+    rw [hρ_def]
+    dsimp only
+    rw [hsc s hs x, funext hs.1, sub_mul]
+    rfl
   obtain ⟨hρ'i, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
     (ρ := fun s x b ↦ ρ s x b - ρ 0 x b) hdlaw hρ'law hi hρ₀ hdom (N := ∅) (fun _ ↦ by simp)
     fun x _ b ↦ (hderiv x b).sub_const _
