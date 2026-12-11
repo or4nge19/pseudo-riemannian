@@ -791,15 +791,30 @@ theorem scalarFieldStress_const (c : ℝ) (V : ℝ → ℝ) :
     PseudoInnerProductSpace.innerSL_apply, smul_eq_mul, zero_apply, zero_apply]
   ring
 
+/-- **Einstein's equation with the stress tensor of a constant field** `φ ≡ c` is the vacuum
+equation with cosmological constant `Λ + κ V(c)`. -/
+theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
+    PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I (fun _ ↦ c) V) ↔
+      PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 := by
+  rw [scalarFieldStress_const]
+  exact satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
+
+/-- **A constant field at a critical point of the potential solves the Einstein–scalar system**
+when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`. -/
+theorem isEinsteinScalarSolution_const {Λ κ c : ℝ} {V : ℝ → ℝ}
+    (h : PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0) (hc : deriv V c = 0) :
+    IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V :=
+  ⟨(satisfiesEinstein_scalarFieldStress_const_iff c V).2 h, fun x ↦ by
+    rw [laplacian_const, Pi.zero_apply, hc]⟩
+
 /-- **A constant field solves the Einstein–scalar system exactly at a critical point of the
 potential, where its potential is a cosmological constant**: `φ ≡ c` solves it iff
 `G + (Λ + κ V(c)) g = 0` and `V'(c) = 0`. -/
 theorem isEinsteinScalarSolution_const_iff [Nonempty M] {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V ↔
       PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 ∧ deriv V c = 0 := by
-  rw [IsEinsteinScalarSolution, scalarFieldStress_const, laplacian_const]
-  refine and_congr (satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add]))
-    ⟨fun h ↦ (h (Classical.arbitrary M)).symm, fun h _ ↦ h.symm⟩
+  rw [IsEinsteinScalarSolution, satisfiesEinstein_scalarFieldStress_const_iff, laplacian_const]
+  exact and_congr_right fun _ ↦ ⟨fun h ↦ (h (Classical.arbitrary M)).symm, fun h _ ↦ h.symm⟩
 
 end Coupled
 
