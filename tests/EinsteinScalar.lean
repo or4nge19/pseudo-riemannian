@@ -86,6 +86,16 @@ theorem satisfiesEinstein_and_not_isEinsteinScalarSolution (κ : ℝ) :
   ⟨(satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).1,
     fun h ↦ (satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).2 (h.2 0)⟩
 
+/-- **The density hypothesis of `isEinsteinScalarSolution_iff_of_dense` is forced**: the flat
+metric with the smooth field `φ ≡ 0`, `dφ = 0` everywhere, and the smooth potential `V(φ) = φ`, at
+`κ = 1`, solves Einstein's equation with the scalar source and not the Einstein–scalar system. -/
+theorem not_isEinsteinScalarSolution_iff_satisfiesEinstein :
+    ContMDiff 𝓘(ℝ, V) 𝓘(ℝ) 2 (fun _ : V ↦ (0 : ℝ)) ∧ ContDiff ℝ 1 (id : ℝ → ℝ) ∧
+      ¬ (IsEinsteinScalarSolution 𝓘(ℝ, V) V 0 1 (fun _ ↦ 0) id ↔
+        SatisfiesEinstein 𝓘(ℝ, V) V 0 1 (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id)) :=
+  ⟨contMDiff_const, contDiff_id, fun h ↦ (satisfiesEinstein_and_not_isEinsteinScalarSolution 1).2
+    (h.2 (satisfiesEinstein_and_not_isEinsteinScalarSolution 1).1)⟩
+
 end EinsteinScalarTest
 
 namespace EinsteinScalarDeSitterTest

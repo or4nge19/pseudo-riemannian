@@ -11,20 +11,92 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 /-!
 # The Einstein–scalar system
 
-The metric variation of the scalar-field action, in every dimension and signature, with no
-integrability at infinity. This part supplies its analytic bricks.
+A real scalar field `φ` with potential `V` on a pseudo-Riemannian manifold of any dimension and
+signature has the relative action
+`S_φ(G) = -∫ ((½ G⁻¹(dφ, dφ) + V(φ)) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`,
+for fields of forms `G` that agree with the metric `g` off a compact set. It asks nothing of `φ`,
+`V` or `g` at infinity: no integrability hypothesis is needed. Its first variation in the metric is
+`d/ds S_φ(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g`, with `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` the
+stress tensor `scalarFieldStress` (Hilbert's `T^{ab} = (2/√|g|) δS/δg_{ab}`): the inverse metric
+varies by `-h(♯dφ, ♯dφ)` and the volume by `½ tr_g h dvol_g`. So the scalar field is a matter
+model of `IsLeviCivitaConnection.action_stationary_iff`, and stationarity of the total action in
+the metric is Einstein's equation with the scalar source.
 
-* `ContDiffAt.exists_eventually_norm_comp_sub_le`: a `C¹` family evaluated along a convergent
-  parameter has increments `O(|s|)`; no differentiability of the parameter is asked.
-* `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`: **the
-  first variation of a scalar-field Lagrangian density** at a point,
-  `d/ds (½ (g + s h)⁻¹(α, α) + c) √|det (g + s h)| = -½ ⟨h, α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g⟩ √|det g|`.
-* `PseudoRiemannian.trace_inverse_comp_eq_trace_inChart`,
-  `apply_inverse_apply_eq_trace_inChart`: `tr (B⁻¹ ∘ k)` and `α (B⁻¹ α)` in coordinates, for any
-  field of forms `B`.
-* `PseudoRiemannian.densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le`:
-  **differentiation under the density integral from chart bounds** `O(|s|)` on the increments,
-  on manifolds with corners and with no differentiability of the readouts in the coordinate.
+The coupled system `IsEinsteinScalarSolution` adds the Klein–Gordon equation `□φ = V'(φ)` as a
+conjunct of its own. Einstein's equation implies it only where `dφ ≠ 0`
+(`tests/EinsteinScalar.lean`); on a dense such set it implies it everywhere. A constant field is
+a solution exactly at a critical point `c` of `V`, where `V(c)` is a cosmological constant; on
+de Sitter space this gives solutions with `Λ + κ V(c) = 3 / ℓ²`
+(`PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`).
+
+## Main definitions
+
+* `PseudoRiemannian.IsEinsteinScalarSolution I M Λ κ φ V`: **the Einstein–scalar system**,
+  `G + Λ g = κ T_φ` for the metric and `□φ = V'(φ)` for its Levi-Civita connection.
+
+## Main statements
+
+* `PseudoRiemannian.hasDerivAt_scalarFieldAction`: **the first variation of the scalar-field
+  action** is `½ ∫ ⟨h, T_φ⟩ dvol_g`, for a `C¹` field, a continuous potential and a continuous
+  metric, on manifolds with corners.
+* `PseudoRiemannian.contMDiff_scalarFieldStress`: the stress tensor of a `C¹` field is continuous.
+* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_scalarField_iff`: **the action
+  principle of the Einstein–scalar system in the metric**: `S_rel + 2κ S_φ` is stationary under
+  every compactly supported variation of the metric exactly when `G + Λ g = κ T_φ`.
+* `PseudoRiemannian.laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`: Einstein's
+  equation gives Klein–Gordon where `dφ ≠ 0`; `isEinsteinScalarSolution_iff_of_dense`: **if
+  `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation**.
+* `PseudoRiemannian.satisfiesEinstein_scalarFieldStress_const_iff`,
+  `isEinsteinScalarSolution_const`, `isEinsteinScalarSolution_const_iff`: a constant field is
+  vacuum energy `V(c)`, and solves the system exactly at a critical point of `V`.
+* Analytic bricks: `ContDiffAt.exists_eventually_norm_comp_sub_le` (increments of a `C¹` family
+  along a convergent parameter are `O(|s|)`, with no differentiability of the parameter);
+  `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram` (the
+  pointwise variation in a basis); `PseudoRiemannian.trace_inverse_comp_eq_trace_inChart`,
+  `apply_inverse_apply_eq_trace_inChart` (`tr (B⁻¹ ∘ k)` and `α (B⁻¹ α)` in coordinates, for any
+  field of forms `B`, invertible or not);
+  `densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le` (**differentiation
+  under the density integral from chart bounds `O(|s|)` on the increments**, with no
+  differentiability of the readouts in the coordinate and on manifolds with corners).
+
+## Hypotheses
+
+Of `hasDerivAt_scalarFieldAction` (every deletion fails to compile).
+* `h` vanishing off a compact set: FORCED. On flat `ℝ` with `φ = (1 + x²)⁻¹`, `V(t) = |t|^{3/2}`
+  and `h = x² dx²`, the potential part of the relative action is the relative weighted volume
+  `∫ V(φ) (√(1 + s x²) - 1) dx`, `V(φ) ~ |x|⁻³`, which is at least of order `s log (1/s)` for small
+  `s > 0` (the falsifier of `hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`), while the
+  kinetic part is `O(s)`; so the action is not differentiable at `0`, while
+  `⟨h, T⟩ = x² (½ φ'² - V(φ)) ~ -|x|⁻¹` is not integrable and the formula reads the junk `0`.
+  Argued, not compiled.
+* `φ` of class `C¹`, `V`, `h` and the metric continuous: ROUTE (the chart readouts of the
+  integrand are continuous in the coordinate and `C¹` in `s`, which gives the domination; a
+  measurable version would need a measurable readout of `(G + s h_c)⁻¹`).
+* `T2Space M`, `IsManifold I 1 M`: ROUTE (signatures of the density integral and of
+  `Manifold.densityIntegrable_of_continuousWithinAt`). No boundarylessness: the variation moves no
+  derivative of `h`, so no boundary term appears.
+
+Of `action_stationary_scalarField_iff`: `hcov` FORCED, the families and the class binders as in
+`IsLeviCivitaConnection.action_stationary_iff`; `φ` of class `C¹` and `V` continuous: the inputs of
+`hasDerivAt_scalarFieldAction` and of the continuity of `T_φ` (whose continuity is FORCED there:
+`φ = |x|` on flat `ℝ` gives `T = (½ - V(|x|)) dx²` off `0` and `-V(0) dx²` at `0`). No `κ ≠ 0`.
+
+Of the readouts. `dφ ≠ 0`: FORCED, compiled (`tests/EinsteinScalar.lean`: flat space, `φ ≡ 0`,
+`V(φ) = φ`). `κ ≠ 0`: FORCED (at `κ = 0` Einstein's equation does not see `T`: flat space with
+`φ = x²` on `ℝ`, `V = 0`, has `□φ = 2 ≠ 0`; argued). The dense set in
+`isEinsteinScalarSolution_iff_of_dense`: FORCED, compiled
+(`EinsteinScalarTest.not_isEinsteinScalarSolution_iff_satisfiesEinstein`). `φ` of class `C²`, `V`
+of class `C¹`, a `C²` Levi-Civita connection: ROUTE (the conservation identity
+`IsMetricCompatible.divergenceBilin_scalarFieldStress` and contracted Bianchi). `Nonempty M` in
+`isEinsteinScalarSolution_const_iff`: FORCED (on an empty manifold both equations hold while
+`V'(c) = 0` may fail).
+
+## References
+
+* D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Stephen W. Hawking and George F. R. Ellis, *The Large Scale Structure of Space-Time*,
+  Cambridge University Press (1973), §3.3.
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
