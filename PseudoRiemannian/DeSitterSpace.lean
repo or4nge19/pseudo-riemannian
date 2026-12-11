@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinHilbert
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
 
 /-!
@@ -17,6 +18,20 @@ This is the case `n = 4`, `c = ℓ²` of the host theorem
 `PseudoRiemannian.isEinsteinVacuum_coe_pseudosphere` (`Λ = (n - 1)(n - 2) / (2c)`), for every
 Levi-Civita connection of the induced metric (the global instance `pseudosphere.metric`). That the
 induced metric is Lorentzian is `PseudoRiemannian.isLorentzian_deSitter`.
+
+## The relative action
+
+De Sitter space is a critical point of the relative Einstein–Hilbert action
+`∫ ((scal_{g + s h} - 2Λ) dvol_{g + s h} - (scal_g - 2Λ) dvol_g)`, `Λ = 3 / ℓ²`, under every
+compactly supported variation `h`. The action `∫ (scal - 2Λ) dvol = (6 / ℓ²) vol` itself diverges
+(de Sitter space has infinite volume; not formalized here), so the first variation of the absolute
+action, which asks it to be integrable, does not apply; the relative one asks nothing at infinity.
+
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_pseudosphere`: **the first variation of the
+  relative Einstein–Hilbert action of a pseudosphere** of `c`, in dimension `k + 1` and every
+  signature, is `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g`.
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_deSitter_four`: **four-dimensional de Sitter
+  space is a critical point of the relative Einstein–Hilbert action with `Λ = 3 / ℓ²`**.
 
 ## Main statements
 
@@ -32,10 +47,106 @@ induced metric is Lorentzian is `PseudoRiemannian.isLorentzian_deSitter`.
 
 public section
 
-open Module CovariantDerivative PseudoRiemannian
-open scoped Manifold ContDiff
+open Bundle Filter Module CovariantDerivative PseudoRiemannian PseudoInnerProductSpace
+open scoped Manifold ContDiff Topology
 
 namespace PseudoRiemannian
+
+/-- The model of an `(k + 1)`-dimensional pseudosphere has dimension `k + 1`, the degree of
+noether's densities on it. -/
+scoped instance instFactFinrankEuclideanSpaceFinSucc (k : ℕ) :
+    Fact (finrank ℝ (EuclideanSpace ℝ (Fin (k + 1))) = k + 1) :=
+  ⟨finrank_euclideanSpace_fin⟩
+
+section Pseudosphere
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProductSpace ℝ V]
+  {c : ℝ} [NeZero c] {k : ℕ} [Fact (finrank ℝ V = k + 1 + 1)]
+
+/-- **The first variation of the relative Einstein–Hilbert action of a pseudosphere**: on the
+pseudosphere `⟪v, v⟫ = c` of a `(k + 2)`-dimensional pseudo-inner product space, of any signature
+and any `c ≠ 0`, for every symmetric `C²` variation `h` vanishing off a compact set and every
+family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
+`d/ds ∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g)` is
+`(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g` at `s = 0`: the relative first variation
+(`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two` in
+`IsLeviCivitaConnection`) with `G = -(k (k - 1) / (2c)) g` (`isEinsteinVacuum_coe_pseudosphere`).
+No integrability of `(scal - 2Λ) dvol_g` is asked, so noncompact pseudospheres are covered. -/
+theorem hasDerivAt_densityIntegral_sub_pseudosphere
+    {cov : CovariantDerivative (𝓡 (k + 1)) (EuclideanSpace ℝ (Fin (k + 1)))
+      (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _)}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    {h : Π x : pseudosphere V c,
+      TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ}
+    (hh : ContMDiff (𝓡 (k + 1)) ((𝓡 (k + 1)).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ]
+      EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ] ℝ)) 2 fun y ↦ TotalSpace.mk'
+        (EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ] ℝ)
+        (E := fun y : pseudosphere V c ↦
+          TangentSpace (𝓡 (k + 1)) y →L[ℝ] TangentSpace (𝓡 (k + 1)) y →L[ℝ] ℝ) y (h y))
+    {K : Set (pseudosphere V c)} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (Λ : ℝ)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric (𝓡 (k + 1)) 2 (EuclideanSpace ℝ (Fin (k + 1)))
+      (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 (k + 1)) x) :
+      TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative (𝓡 (k + 1)) (EuclideanSpace ℝ (Fin (k + 1)))
+      (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+            Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (gs s).metric x b -
+          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1))
+            (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+              (E := TangentSpace (𝓡 (k + 1)) y)) x b))
+      ((k * (k - 1) / (2 * c) - Λ) * Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦
+        metricTrace (h x) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x b)) 0 := by
+  have hG (x : pseudosphere V c) : metricInner (h x) (cov.einsteinTensor x +
+      (Λ • PseudoInnerProductSpace.innerSL :
+        TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) =
+      (Λ - k * (k - 1) / (2 * c)) * metricTrace (h x) :=
+    calc metricInner (h x) (cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.innerSL :
+          TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ))
+        = metricInner (h x) (cov.einsteinTensor x +
+            (((((k + 1 : ℕ) : ℝ) - 1) * (((k + 1 : ℕ) : ℝ) - 2) / (2 * c)) •
+              PseudoInnerProductSpace.innerSL :
+            TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) +
+          (Λ - (((k + 1 : ℕ) : ℝ) - 1) * (((k + 1 : ℕ) : ℝ) - 2) / (2 * c)) *
+            metricTrace (h x) := by
+          rw [metricInner_add_right, metricInner_add_right, metricInner_smul_right,
+            metricInner_smul_right, metricInner_innerSL]
+          ring
+      _ = metricInner (h x) ((1 : ℝ) • (0 : Π x : pseudosphere V c,
+            TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ) x) +
+          (Λ - (((k + 1 : ℕ) : ℝ) - 1) * (((k + 1 : ℕ) : ℝ) - 2) / (2 * c)) *
+            metricTrace (h x) := by
+          rw [isEinsteinVacuum_coe_pseudosphere hcov x]
+      _ = (Λ - k * (k - 1) / (2 * c)) * metricTrace (h x) := by
+          rw [Pi.zero_apply, metricInner_smul_right]
+          simp only [metricInner, ContinuousLinearMap.comp_zero,
+            ContinuousLinearMap.toLinearMap_zero, map_zero]
+          push_cast
+          ring
+  refine (hcov.hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two
+    hh hK hhK Λ gs hgs covs hcovs).congr_deriv ?_
+  calc -Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦ metricInner (h x)
+          (cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.innerSL :
+            TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) *
+        Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x b)
+      = -Manifold.densityIntegral (𝓡 (k + 1)) ((Λ - k * (k - 1) / (2 * c)) • fun x b ↦
+        metricTrace (h x) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
+          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x b) := by
+        congr 2
+        funext x b
+        rw [hG x, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, mul_assoc]
+    _ = _ := by
+        rw [Manifold.densityIntegral_const_smul (𝓡 (k + 1)) (fun x L b ↦ by
+          rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]), smul_eq_mul]
+        ring
+
+end Pseudosphere
 
 variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
@@ -51,6 +162,43 @@ theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {
   convert isEinsteinVacuum_coe_pseudosphere (V := F × ℝ) (c := ℓ ^ 2) (n := 4) hcov using 1
   field_simp
   norm_num
+
+/-- **Four-dimensional de Sitter space is a critical point of the relative Einstein–Hilbert
+action with `Λ = 3 / ℓ²`**: for every symmetric `C²` variation `h` vanishing off a compact set
+and every family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ` (they exist,
+`exists_leviCivitaConnection_family_add_smul_of_two`),
+`d/ds ∫ ((scal_{gₛ} - 6 / ℓ²) dvol_{gₛ} - (scal_g - 6 / ℓ²) dvol_g) = 0` at `s = 0`. The case
+`k = 3`, `c = ℓ²` of `hasDerivAt_densityIntegral_sub_pseudosphere`. -/
+theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+    {ℓ : ℝ} [NeZero ℓ]
+    {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
+    (hh : ContMDiff (𝓡 4) ((𝓡 4).prod
+      𝓘(ℝ, EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)) 2
+      fun y ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ)
+        (E := fun y : pseudosphere (F × ℝ) (ℓ ^ (2 : ℕ)) ↦
+          TangentSpace (𝓡 4) y →L[ℝ] TangentSpace (𝓡 4) y →L[ℝ] ℝ) y (h y))
+    {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (gs : ℝ → ContMDiffPseudoRiemannianMetric (𝓡 4) 2 (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 4) x) :
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x)
+    (covs : ℝ → CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
+      (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
+    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
+    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) -
+              2 * (3 / ℓ ^ 2)) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
+          (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+            (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b))
+      0 0 :=
+  (hasDerivAt_densityIntegral_sub_pseudosphere (k := 3) hcov hh hK hhK (3 / ℓ ^ 2) gs hgs covs
+    hcovs).congr_deriv (mul_eq_zero_of_left (by field_simp; norm_num) _)
 
 /-- **Four-dimensional de Sitter space of radius `ℓ` solves `G + (3 / ℓ²) g = 0`**, for its
 Levi-Civita connection. -/
