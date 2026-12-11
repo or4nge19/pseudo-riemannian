@@ -1,0 +1,357 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.JT.CausalContact
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
+
+/-!
+# `SO⁺(2,1)` covariance of the causal order of `dS₂` and the lead time in a general frame
+
+A linear isometry `f` of `(ℝ³, η)` is *orthochronous* when `f e₀` is future-directed,
+`⟪f e₀, e₀⟫ < 0`. It then maps future causal vectors to future causal vectors
+(`isFutureCausal_of_isOrthogonal`), and its restriction `φ` to `dS₂`
+(`pseudosphere.diffeomorphOfIsOrthogonal`, an isometry) carries the time orientation `ambientTime`
+into its own timecones: `dι(dφ(T x)) = f(e₀ + X⁰ x)` is future-directed
+(`inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg`). By the host invariance of the causal
+relations under time-orientation-preserving isometries
+(`PseudoRiemannian.causalRel_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
+`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`). Orthochronicity is needed: the antipodal map,
+the restriction of `-1`, reverses both relations (`tests/DeSitterCausal.lean`).
+
+Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
+`(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
+`exists_orthochronous_eq_smul_single`). This is the `SO(2,1)` rotation with which II.cor:leadtime
+reduces a general incoming vacuum `Y_b` to `(0, |Y_b|, 0)`: in the frame `f` the observer's
+pre-shock worldline is `φ⁻¹(G₀)`, on the zero set of `Y_b`, the antipodal boundary is the image
+`φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a single shock is
+`tanh Δ = 2r/(1 + r²)`, `r = |Y_a|/|Y_b|` (`tanh_sub_eq_of_shock_frame`).
+
+## Main definitions
+
+* `planeRotation c s`, `planeBoost ch sh`: a rotation in the `(X¹, X²)`-plane and a boost in the
+  `(X⁰, X¹)`-plane.
+* `frameBoost Y`: the orthochronous isometry carrying a spacelike `Y` to `√(η Y) e₁`.
+
+## Main statements
+
+* `isFutureCausal_of_isOrthogonal`: orthochronous isometries preserve the future cone.
+* `causalRel_diffeomorphOfIsOrthogonal_iff`: **`SO⁺(2,1)` acts on `dS₂` by causal automorphisms**.
+* `exists_orthochronous_eq_smul_single`: the frame of a spacelike vector.
+* `associated_η_symm_diffeomorphOfIsOrthogonal_observer`: the observer's worldline in the frame.
+* `tanh_sub_eq_of_shock_frame`: **II.cor:leadtime, II.eq:shocklead in a general frame**.
+
+## References
+
+* HorizonAlgebras §6.3 (II.prop:causalcontact, II.cor:leadtime).
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Ch. 4 (hyperquadrics), Ch. 9 (their isometries) and Ch. 14 (time orientation)
+  (numbering as cited in the repo, not corpus-verified).
+-/
+
+open QuadraticMap PseudoRiemannian PseudoInnerProductSpace Set
+open scoped Manifold ContDiff
+
+namespace PseudoRiemannian.JT
+
+@[expose] public section
+
+/-- The rotation `(x⁰, x¹, x²) ↦ (x⁰, c x¹ + s x², −s x¹ + c x²)` in the `(X¹, X²)`-plane. -/
+noncomputable def planeRotation (c s : ℝ) : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ ![x 0, c * x 1 + s * x 2, -(s * x 1) + c * x 2]
+      map_add' := fun a b ↦ by ext i; fin_cases i <;> simp <;> ring
+      map_smul' := fun r a ↦ by ext i; fin_cases i <;> simp <;> ring }
+
+/-- The boost `(x⁰, x¹, x²) ↦ (ch x⁰ − sh x¹, −sh x⁰ + ch x¹, x²)` in the `(X⁰, X¹)`-plane. -/
+noncomputable def planeBoost (ch sh : ℝ) : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ ![ch * x 0 - sh * x 1, -(sh * x 0) + ch * x 1, x 2]
+      map_add' := fun a b ↦ by ext i; fin_cases i <;> simp <;> ring
+      map_smul' := fun r a ↦ by ext i; fin_cases i <;> simp <;> ring }
+
+/-- **The frame of a spacelike vector**: the rotation by `(Y¹, Y²)/ρ`, `ρ = √((Y¹)² + (Y²)²)`,
+followed by the boost of rapidity `artanh (Y⁰/ρ)`, carries `Y` to `√(η Y) e₁`. -/
+noncomputable def frameBoost (Y : Fin 3 → ℝ) : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
+  (planeBoost (√(Y 1 ^ 2 + Y 2 ^ 2) / √(η Y)) (Y 0 / √(η Y))).comp
+    (planeRotation (Y 1 / √(Y 1 ^ 2 + Y 2 ^ 2)) (Y 2 / √(Y 1 ^ 2 + Y 2 ^ 2)))
+
+end
+
+public section
+
+attribute [local instance] tangentPseudoInnerProductSpace
+
+theorem planeRotation_apply (c s : ℝ) (x : Fin 3 → ℝ) :
+    planeRotation c s x = ![x 0, c * x 1 + s * x 2, -(s * x 1) + c * x 2] :=
+  rfl
+
+theorem planeBoost_apply (ch sh : ℝ) (x : Fin 3 → ℝ) :
+    planeBoost ch sh x = ![ch * x 0 - sh * x 1, -(sh * x 0) + ch * x 1, x 2] :=
+  rfl
+
+/-- `η`-orthogonality, read on the pairing. -/
+theorem isOrthogonal_iff_associated {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)} :
+    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ↔
+      ∀ x y, associated η (f x) (f y) = associated η x y :=
+  Iff.rfl
+
+theorem isOrthogonal_planeRotation {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) :
+    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeRotation c s) := by
+  rw [isOrthogonal_iff_associated]
+  intro x y
+  simp only [associated_η_apply, planeRotation_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  linear_combination (x 1 * y 1 + x 2 * y 2) * h
+
+theorem isOrthogonal_planeBoost {ch sh : ℝ} (h : ch ^ 2 - sh ^ 2 = 1) :
+    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeBoost ch sh) := by
+  rw [isOrthogonal_iff_associated]
+  intro x y
+  simp only [associated_η_apply, planeBoost_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  linear_combination (-(x 0 * y 0) + x 1 * y 1) * h
+
+theorem frameBoost_apply (Y x : Fin 3 → ℝ) :
+    frameBoost Y x = planeBoost (√(Y 1 ^ 2 + Y 2 ^ 2) / √(η Y)) (Y 0 / √(η Y))
+      (planeRotation (Y 1 / √(Y 1 ^ 2 + Y 2 ^ 2)) (Y 2 / √(Y 1 ^ 2 + Y 2 ^ 2)) x) :=
+  rfl
+
+/-- **The frame of a spacelike vector** (II.cor:leadtime): for `η Y > 0`, `frameBoost Y` is an
+orthochronous isometry of `(ℝ³, η)` carrying `Y` to `√(η Y) e₁`. -/
+theorem exists_orthochronous_eq_smul_single {Y : Fin 3 → ℝ} (hY : 0 < η Y) :
+    ∃ f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ),
+      (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ∧
+      associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0 ∧
+      f Y = √(η Y) • Pi.single 1 1 := by
+  have hC : η Y = -Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2 := η_apply Y
+  set ρ := √(Y 1 ^ 2 + Y 2 ^ 2)
+  set N := √(η Y)
+  have hρ2 : ρ ^ 2 = Y 1 ^ 2 + Y 2 ^ 2 := Real.sq_sqrt (by positivity)
+  have hN2 : N ^ 2 = η Y := Real.sq_sqrt hY.le
+  have hN : 0 < N := Real.sqrt_pos.mpr hY
+  have hρ : 0 < ρ := Real.sqrt_pos.mpr (by nlinarith [sq_nonneg (Y 0)])
+  have hr := isOrthogonal_planeRotation (c := Y 1 / ρ) (s := Y 2 / ρ) (by
+    field_simp; linarith)
+  have hb := isOrthogonal_planeBoost (ch := ρ / N) (sh := Y 0 / N) (by
+    field_simp; linarith)
+  rw [isOrthogonal_iff_associated] at hr hb
+  have hRY : planeRotation (Y 1 / ρ) (Y 2 / ρ) Y = ![Y 0, ρ, 0] := by
+    ext i
+    fin_cases i <;>
+      simp only [planeRotation_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
+        Fin.reduceFinMk]
+    · field_simp
+      linarith
+    · field_simp
+      ring
+  have hNρ : 0 < ρ / N := div_pos hρ hN
+  refine ⟨frameBoost Y, ?_, ?_, ?_⟩
+  · rw [isOrthogonal_iff_associated]
+    intro x y
+    rw [frameBoost_apply, frameBoost_apply, hb, hr]
+  · rw [frameBoost_apply]
+    simp only [planeRotation_apply, planeBoost_apply, associated_η_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+      Pi.single_eq_same, ne_eq, one_ne_zero, not_false_eq_true, Pi.single_eq_of_ne,
+      Fin.reduceEq]
+    nlinarith
+  · rw [frameBoost_apply, hRY]
+    ext i
+    fin_cases i <;>
+      simp only [planeBoost_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one,
+        Fin.reduceFinMk, Pi.smul_apply, smul_eq_mul, Pi.single_apply, Fin.reduceEq, ite_false,
+        ite_true]
+    · field_simp
+      ring
+    · field_simp
+      nlinarith
+    · simp
+
+/-! ### Orthochronous isometries act on `dS₂` by causal automorphisms -/
+
+section Action
+
+variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
+  (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
+
+include hf in
+/-- **Orthochronous isometries preserve the future cone**: if `⟪f e₀, e₀⟫ < 0`, `f` maps future
+causal vectors to future causal vectors. -/
+theorem isFutureCausal_of_isOrthogonal
+    (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) {w : Fin 3 → ℝ}
+    (hw : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) w) :
+    IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) (f w) := by
+  rw [isOrthogonal_iff_associated] at hf
+  have hfe : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) (f (Pi.single 0 1)) := by
+    refine ⟨?_, horth⟩
+    rw [IsTimelike, inner_eq_associated_η, hf]
+    exact isTimelike_single
+  have hwt : associated η w (Pi.single 0 1) < 0 := hw.2
+  refine (isFutureCausal_congr index_eq_one isTimelike_single hfe).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
+  · rw [inner_eq_associated_η, hf]
+    exact hw.1.1
+  · have h' := hf w (Pi.single 0 1)
+    rw [h, map_zero, LinearMap.zero_apply] at h'
+    linarith
+  · rw [inner_eq_associated_η, hf]
+    exact hw.2
+
+/-- **The derivative of the action, read in `ℝ³`**: `dι(dφ v) = f(dι v)` for the restriction `φ` of
+`f` to `dS₂`. -/
+theorem mvfderiv_coe_diffeomorphOfIsOrthogonal (x : dS₂) (v : TangentSpace (𝓡 2) x) :
+    mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)
+        (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x v) =
+      f (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x v) := by
+  have hcoe (y : dS₂) : MDifferentiableAt (𝓡 2) 𝓘(ℝ, Fin 3 → ℝ) ((↑) : dS₂ → Fin 3 → ℝ) y :=
+    (contMDiff_coe_pseudosphere (m := 1) y).mdifferentiableAt one_ne_zero
+  have hφ : MDifferentiableAt (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x :=
+    ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).contMDiff x).mdifferentiableAt (by simp)
+  have h1 := mvfderiv_comp_apply x (hcoe (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) hφ v
+  have hcomp : ((↑) : dS₂ → Fin 3 → ℝ) ∘ pseudosphere.diffeomorphOfIsOrthogonal 2 f hf =
+      f ∘ ((↑) : dS₂ → Fin 3 → ℝ) := funext fun _ ↦ rfl
+  rw [hcomp] at h1
+  have h2 := mvfderiv_comp_apply x (f.contMDiff.mdifferentiableAt (n := 1) one_ne_zero) (hcoe x) v
+  rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv] at h2
+  rw [← h1, h2]
+  rfl
+
+include hf in
+/-- **The action preserves the ambient time orientation**: for orthochronous `f`,
+`⟪dφ(T x), T(φ x)⟫ = ⟪f(e₀ + X⁰ x), e₀⟫ < 0`. -/
+theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
+    (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) (x : dS₂) :
+    inner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
+      (ambientTime x)) (ambientTime (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) < 0 := by
+  rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal hf, ambientTime_apply,
+    mvfderiv_coe_ambientTimeField]
+  have hT : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ)
+      (Pi.single 0 1 + (x : Fin 3 → ℝ) 0 • (x : Fin 3 → ℝ)) := by
+    rw [isFutureCausal_single_iff, η_single_add_smul]
+    refine ⟨by nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)], ?_⟩
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same]
+    nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)]
+  exact (isFutureCausal_of_isOrthogonal hf horth hT).2
+
+include hf in
+/-- **`SO⁺(2,1)` acts on `dS₂` by causal automorphisms**: for an orthochronous isometry `f` of
+`(ℝ³, η)` with restriction `φ`, `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` for the time
+orientation `ambientTime` (host `PseudoRiemannian.causalRel_iff_of_isometry`). -/
+theorem causalRel_diffeomorphOfIsOrthogonal_iff
+    (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) {p q : dS₂} :
+    (ambientTime.CausalRel (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
+        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔ ambientTime.CausalRel p q) ∧
+      (ambientTime.ChronoRel (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
+        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔ ambientTime.ChronoRel p q) :=
+  causalRel_iff_of_isometry (isIsometricImmersion_diffeomorphOfIsOrthogonal f hf)
+    ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm.contMDiff.of_le le_top)
+    (fun y ↦ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).apply_symm_apply y)
+    (fun x ↦ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm_apply_apply x)
+    (fun y ↦ IsLorentzian.index_eq_one y) ambientTime.isTimelike ambientTime.isTimelike
+    (inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg hf horth)
+
+end Action
+
+/-! ### II.cor:leadtime in a general frame -/
+
+section Frame
+
+variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
+  (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
+
+/-- **The observer's pre-shock worldline in the frame `f`**: with `f Y_b = |Y_b| e₁`, the curve
+`φ⁻¹(G₀(t))`, `G₀(t) = X(eᵗ, −e⁻ᵗ) = (sinh t, 0, cosh t)`, lies on the zero set of `Y_b`. -/
+theorem associated_η_symm_diffeomorphOfIsOrthogonal_observer {Yb : Fin 3 → ℝ}
+    (hfb : f Yb = √(η Yb) • Pi.single 1 1) (t : ℝ) :
+    associated η Yb ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
+      ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ :
+        Fin 3 → ℝ) = 0 := by
+  have hx : f ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
+      ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ :
+        Fin 3 → ℝ) = dS2Null (Real.exp t) (-Real.exp (-t)) :=
+    congrArg Subtype.val ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).apply_symm_apply
+      ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩)
+  rw [← (isOrthogonal_iff_associated.mp hf), hx, hfb, dS2Null_exp_neg_exp]
+  simp [associated_η_apply]
+
+include hf in
+/-- **II.cor:leadtime, II.eq:shocklead in a general frame** (HorizonAlgebras §6.3): let
+`η Y_b > 0`, and let `f` be an orthochronous isometry of `(ℝ³, η)` with `f Y_b = |Y_b| e₁` (it
+exists, `exists_orthochronous_eq_smul_single`), so that the observer's pre-shock worldline is
+`φ⁻¹(G₀)` (`associated_η_symm_diffeomorphOfIsOrthogonal_observer`). Let the pulse be a single
+shock, `f Y_a = f Y_b + g q Q(v̄)` with `g q > 0` and `v̄ < 0`, with `η Y_a > 0`, and let the
+antipodal boundary be `φ⁻¹(S)`, the south boundary of `f Y_a` carried back. If `φ⁻¹(G₀)` meets the
+zero set of `Y_a` at `t_H` and `t_*` is its last time of signalling to the antipodal boundary, then
+`tanh (t_H − t_*) = 2r/(1 + r²)` with `r = |Y_a|/|Y_b| = 𝒮_a/𝒮_b`, that is `t_H − t_* = Δ`. -/
+theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
+    (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0)
+    (hfb : f Yb = √(η Yb) • Pi.single 1 1) {g q v : ℝ} (hgq : 0 < g * q) (hv : v < 0)
+    (hfa : f Ya = f Yb + (g * q) • nullCharge v) (hYa : 0 < η Ya) {tH tS : ℝ}
+    (hH : associated η Ya ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
+      ⟨dS2Null (Real.exp tH) (-Real.exp (-tH)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one tH)⟩ :
+        Fin 3 → ℝ) = 0)
+    (hS : ∀ t, (∃ p ∈ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm ''
+        southBoundary (f Ya) v,
+      ambientTime.CausalRel ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
+        ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩) p) ↔
+          t < tS) :
+    Real.tanh (tH - tS) = 2 * (√(η Ya) / √(η Yb)) / (1 + (√(η Ya) / √(η Yb)) ^ 2) := by
+  have hΦ : 0 < √(η Yb) := Real.sqrt_pos.mpr hYb
+  have hfo := isOrthogonal_iff_associated.mp hf
+  have hYe : f Ya = √(η Yb) • Pi.single 1 1 + (g * q) • nullCharge v := by rw [hfa, hfb]
+  have hηY : η (f Ya) = η Ya := by
+    rw [← associated_eq_self_apply ℝ η (f Ya), ← associated_eq_self_apply ℝ η Ya]
+    exact hfo Ya Ya
+  have h0 : f Ya 0 = g * q * ((1 + v ^ 2) / 2) := by rw [hYe]; simp [nullCharge]
+  have h1 : f Ya 1 = √(η Yb) + g * q * v := by rw [hYe]; simp [nullCharge]
+  have h2 : f Ya 2 = g * q * ((1 - v ^ 2) / 2) := by rw [hYe]; simp [nullCharge]
+  have hηe : η (f Ya) = √(η Yb) * (√(η Yb) + 2 * (g * q) * v) := by
+    rw [η_apply, h0, h1, h2]
+    ring
+  have hY : 0 < η (f Ya) := hηY ▸ hYa
+  have hgqv : g * q * v < 0 := mul_neg_of_pos_of_neg hgq hv
+  have hpos : 0 < √(η Yb) + 2 * (g * q) * v := pos_of_mul_pos_right (hηe ▸ hY) hΦ.le
+  have hY1 : 0 < f Ya 1 := by
+    rw [h1]
+    linarith
+  have hY0 : 0 < f Ya 0 := by rw [h0]; positivity
+  have hY2 : f Ya 2 ^ 2 < f Ya 0 ^ 2 := by
+    rw [h0, h2]
+    nlinarith [mul_pos (mul_pos hgq hgq) (pow_pos (neg_pos.mpr hv) 2)]
+  have hshock : η (f Ya - √(η Yb) • Pi.single 1 1) = 0 := by
+    rw [hYe, add_sub_cancel_left, QuadraticMap.map_smul, η_nullCharge, smul_zero]
+  have hG (t : ℝ) : ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf
+      ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm ⟨dS2Null (Real.exp t)
+        (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩)) : Fin 3 → ℝ) =
+        dS2Null (Real.exp t) (-Real.exp (-t)) := by
+    rw [Diffeomorph.apply_symm_apply]
+  have hH' : associated η (f Ya) ![Real.sinh tH, 0, Real.cosh tH] = 0 := by
+    rw [← dS2Null_exp_neg_exp, ← hG tH, pseudosphere.coe_diffeomorphOfIsOrthogonal_apply, hfo]
+    exact hH
+  have hcausal (a b : dS₂) := (causalRel_diffeomorphOfIsOrthogonal_iff hf horth (p := a) (q := b)).1
+  have hS' (t : ℝ) : (∃ p ∈ southBoundary (f Ya) v, ambientTime.CausalRel
+      ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ p) ↔
+        t < tS := by
+    rw [← hS t]
+    constructor
+    · rintro ⟨p, hp, hpt⟩
+      refine ⟨(pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm p, ⟨p, hp, rfl⟩, ?_⟩
+      rw [← hcausal, Diffeomorph.apply_symm_apply, Diffeomorph.apply_symm_apply]
+      exact hpt
+    · rintro ⟨_, ⟨p, hp, rfl⟩, hpt⟩
+      refine ⟨p, hp, ?_⟩
+      rw [← hcausal, Diffeomorph.apply_symm_apply, Diffeomorph.apply_symm_apply] at hpt
+      exact hpt
+  rw [← hηY]
+  exact tanh_sub_eq_of_shock hY0 hY1 hY2 hY hv hΦ hshock hH' hS'
+
+end Frame
+
+end
+
+end PseudoRiemannian.JT
