@@ -122,7 +122,10 @@ identity, the Einstein vacuum solutions and the Levi-Civita divergence theorem r
 `PseudoInnerProductSpace` and declarations the co-importability work renames
 (`IsLeviCivitaConnection`, `IsMetricCompatible`, `leviCivitaConnection`, `derivMetricTensor`,
 `inner_bundle`). They are certified once the class and its names are final, so that the Challenge
-holds the final definitions. A class is shared as itself, like any definition.
+holds the final definitions. A class is shared as itself, like any definition: the closure of
+`PseudoRiemannian.isLocallyConstant_index`, two classes and four definitions in four mirrors, already
+passes the judge's walk. The Hausdorff witness of `tests/Counterexamples` (26 definitions, one
+inductive type, 13 rows) follows with them.
 
 ## Local checks
 

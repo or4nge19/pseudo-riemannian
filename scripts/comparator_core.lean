@@ -11,8 +11,9 @@ import PseudoRiemannian
 Run from the repository root as `lake env lean scripts/comparator_core.lean`, with the library's
 `leanOptions` as `-D` flags (as `scripts/check_comparator_core.sh` passes them) and the environment
 variable `COMPARATOR_CORE_OUT` set to a directory. Reads `comparator/core.txt` (or the file
-`COMPARATOR_CORE_FILE` names): the library definitions under `== definitions` and the certified
-theorems under `== rows`. Writes into that directory:
+`COMPARATOR_CORE_FILE` names): the library definitions under `== definitions` (structures, classes
+and inductive types included: such a command is copied whole, with what it declares) and the
+certified theorems under `== rows`. Writes into that directory:
 
 * `Challenge/…/X.lean`, listed in `mirrors.txt`: the **mirror** of every library module
   `PseudoRiemannian.….X` that declares a listed declaration, the module
@@ -776,6 +777,9 @@ partial def directDeps (env : Environment) (n : Name) (withValue : Bool) :
     let mut used := ci.type.getUsedConstants
     if c != n || withValue then
       if let some v := ci.value? (allowOpaque := true) then used := used ++ v.getUsedConstants
+    if let .inductInfo iv := ci then
+      for k in iv.ctors do
+        if let some kc := env.find? k then used := used ++ kc.type.getUsedConstants
     for u in used do
       if isLibrary env u && !seen.contains u then stack := stack.push u
   return (out, proofs)
@@ -849,16 +853,24 @@ elab "#comparator_core" : command => do
     let isRow := rows.contains x.name
     if isRow && !(ci matches .thmInfo _) then
       throwError "comparator core: row {x.name} is not a theorem"
-    if !isRow && !(ci matches .defnInfo _) then
-      throwError "comparator core: {x.name} is not a definition"
+    if !isRow && !(ci matches .defnInfo _) && !(ci matches .inductInfo _) then
+      throwError "comparator core: {x.name} is neither a definition nor a structure, class or \
+        inductive type"
+    -- what the command of a listed structure, class or inductive type declares with it
+    let generated (u : Name) : Bool := Id.run do
+      let mut q := u.getPrefix
+      while !q.isAnonymous do
+        if listed.contains q && env.find? q matches some (.inductInfo _) then return true
+        q := q.getPrefix
+      return false
     for s in x.siblings do
-      unless listed.contains s do
+      unless listed.contains s || generated s do
         logError m!"comparator core: the command declaring {x.name} also declares {s}; list it"
     let (deps, ps) := directDeps env x.name (!isRow)
     for p in ps do
       unless proofs.contains p do proofs := proofs.push p
     for u in deps do
-      unless listed.contains u do
+      unless listed.contains u || generated u do
         logError m!"comparator core: {x.name} uses {u}, which core.txt does not list"
   -- mirrors, in the library's module order, declarations in source order
   let modIdx : Std.HashMap Name Nat := env.header.moduleNames.foldl (init := {}) fun acc n =>
