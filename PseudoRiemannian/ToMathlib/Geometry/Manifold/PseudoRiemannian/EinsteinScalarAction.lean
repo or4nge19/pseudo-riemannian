@@ -36,6 +36,10 @@ fundamental lemma, stationarity under every compactly supported `ψ` is the Klei
   `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`.
 * `IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: **stationarity in
   the field is the Klein–Gordon equation** `□φ = V'(φ)`.
+* `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`: **the action principle of the
+  Einstein–scalar system**: the total action `S_rel + 2κ S` is stationary in the metric under
+  every compactly supported variation and in the field under every compactly supported test
+  field exactly when `(g, φ)` solves `IsEinsteinScalarSolution`.
 * `IsLeviCivitaConnection.laplacian_eq`: all Levi-Civita connections give the same Laplacian.
 * Real-variable bricks: `hasDerivAt_mul_add_sq_div_two_mul_add_sub`,
   `abs_mul_add_sq_div_two_mul_add_sub_le` (the Lagrangian along a line of fields and its
@@ -52,6 +56,12 @@ Of `hasDerivAt_scalarFieldAction_add_smul`.
 Of the Klein–Gordon statements: those of the divergence theorem (`I.Boundaryless`,
 `IsManifold I 2 M`, a `C¹` metric, a Levi-Civita connection), `φ` of class `C²` (so that `ψ ∇φ` is
 `C¹`), and for the fundamental lemma test fields of class `C^r`, `1 ≤ r ≤ ∞`.
+
+Of `action_stationary_einsteinScalar_iff`: those of `action_stationary_scalarField_iff` and of
+the Klein–Gordon statements, and `κ ≠ 0`: FORCED, compiled
+(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the action does
+not see the field, and the flat line with `φ ≡ 0`, `V(φ) = φ` is stationary in both while
+`□φ = 0 ≠ 1 = V'(φ)`).
 
 ## References
 
@@ -432,5 +442,104 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsLeviCivit
     exact Manifold.densityIntegral_zero I
 
 end FieldEquation
+
+/-! ### The action principle in the metric and the field -/
+
+section ActionPrinciple
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- The volume density of the metric instance. -/
+local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
+  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+
+/-- The metric instance as a field of forms. -/
+local notation "g%" => fun y : M ↦ (flatEquiv (TangentSpace I y) :
+  TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+
+/-- **The action principle of the Einstein–scalar system**, in every dimension and signature:
+for a `C²` metric `g` with Levi-Civita connection `∇` on a smooth boundaryless manifold, a
+coupling `κ ≠ 0`, a field `φ` of class `C²` and a potential `V` of class `C¹`, the total action
+`A(G, φ') = ∫ ((scal_G - 2Λ) dvol_G - (scal_g - 2Λ) dvol_g) + 2κ S(G, φ')`, with the relative
+scalar action `S(G, φ') = -∫ ((½ G⁻¹(dφ', dφ') + V(φ')) dvol_G - (½ ⟪∇φ, ∇φ⟫ + V(φ)) dvol_g)`, is
+stationary along every family `gₛ = g + s h` of `C²` metrics with Levi-Civita connections, for
+every symmetric `C²` field `h` vanishing off a compact set, and along every line `φ + s ψ` at the
+metric, for every test field `ψ` of class `C^r` (`1 ≤ r ≤ ∞`) vanishing off a compact set, exactly
+when `(g, φ)` solves the Einstein–scalar system (`PseudoRiemannian.IsEinsteinScalarSolution`). In
+the metric it is `action_stationary_scalarField_iff`; along `φ + s ψ` the gravitational term is
+the constant `∫ 0 = 0` (`S_rel` does not see the field) and the matter term is the Klein–Gordon
+variation (`forall_hasDerivAt_scalarFieldAction_add_smul_iff`). -/
+theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ)
+    {κ : ℝ} (hκ : κ ≠ 0) {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) {φ : M → ℝ}
+    (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
+    ((∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
+      IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+        (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
+          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+            s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
+                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+            2 * κ * -Manifold.densityIntegral I (fun x b ↦
+              (2⁻¹ * mvfderiv I φ x (((gs s).metric x).inverse (mvfderiv I φ x)) + V (φ x)) *
+                  Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+                (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ∧
+      ∀ (ψ : M → ℝ) (K : Set M), ContMDiff I 𝓘(ℝ) r ψ → IsCompact K → (∀ x ∉ K, ψ x = 0) →
+        HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦
+            (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I g% x b -
+              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+            2 * κ * -Manifold.densityIntegral I (fun x b ↦
+              (2⁻¹ * mvfderiv I (φ + s • ψ) x ((g% x).inverse (mvfderiv I (φ + s • ψ) x)) +
+                  V ((φ + s • ψ) x)) * Manifold.volumeDensity (n := k + 1) I g% x b -
+                (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
+      IsEinsteinScalarSolution I M Λ κ φ V := by
+  have : IsManifold I r M := IsManifold.of_le hr
+  have h2κ : 2 * κ ≠ 0 := mul_ne_zero two_ne_zero hκ
+  have hvol : Manifold.volumeDensity (n := k + 1) I g% = dvol := by
+    simp only [coe_flatEquiv]
+  have hrel : Manifold.densityIntegral I (fun x b ↦
+      (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I g% x b -
+        (cov.scalarCurvature x - 2 * Λ) * dvol x b) = 0 := by
+    simp only [hvol, sub_self]
+    exact Manifold.densityIntegral_zero I
+  have key (F : ℝ → ℝ) : HasDerivAt (fun s ↦ 0 + 2 * κ * F s) 0 0 ↔ HasDerivAt F 0 0 :=
+    ⟨fun hd ↦ ((hd.const_mul (2 * κ)⁻¹).congr_deriv (mul_zero _)).congr_of_eventuallyEq
+      (Eventually.of_forall fun s ↦ by beta_reduce; rw [zero_add, inv_mul_cancel_left₀ h2κ]),
+      fun hd ↦ ((hd.const_mul (2 * κ)).const_add 0).congr_deriv (by rw [mul_zero])⟩
+  have hKG := hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := k) hr₁ hr hφ hV
+  have hLC (x : M) : cov.laplacian φ x = (leviCivitaConnection I M).laplacian φ x :=
+    hcov.laplacian_eq (isLeviCivitaConnection_leviCivitaConnection I)
+      (hφ x).mdifferentiableAt_gradient
+  rw [hcov.action_stationary_scalarField_iff Λ κ (hφ.of_le one_le_two)
+    (hV.continuous.comp hφ.continuous), hrel]
+  simp only [mvfderiv_inverse_flatEquiv_apply, hvol]
+  refine (and_congr_right fun _ ↦ (forall_congr' fun ψ ↦ forall_congr' fun K ↦
+    forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ key _).trans hKG).trans ?_
+  rw [IsEinsteinScalarSolution]
+  refine and_congr_right fun _ ↦ ⟨fun h x ↦ ⟨hφ x, ?_⟩, fun h x ↦ ?_⟩
+  · rw [← hLC, h x]
+    exact (hV.differentiable one_ne_zero (φ x)).hasDerivAt
+  · rw [hLC]
+    exact (h x).2.deriv.symm
+
+end ActionPrinciple
 
 end CovariantDerivative.IsLeviCivitaConnection
