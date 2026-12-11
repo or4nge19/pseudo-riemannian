@@ -174,7 +174,7 @@ theorem Manifold.smul_density_comp {W : Type*} [NormedAddCommGroup W] [NormedSpa
 
 /-- **The Riemannian readout**: for a Mathlib Riemannian metric on `TM` (no continuity asked) the
 volume density is positive on every basis. -/
-theorem Manifold.volumeDensity_pos [IsManifold I 1 M] [FiniteDimensional ℝ E]
+theorem Manifold.volumeDensity_pos [FiniteDimensional ℝ E]
     [Fact (finrank ℝ E = n)] (G : Bundle.RiemannianMetric (TangentSpace I : M → Type _))
     (x : M) {b : Fin n → TangentSpace I x} (hb : LinearIndependent ℝ b) :
     0 < Manifold.volumeDensity I G.inner x b :=

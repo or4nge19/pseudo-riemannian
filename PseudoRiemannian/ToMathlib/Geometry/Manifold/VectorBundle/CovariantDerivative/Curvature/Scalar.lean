@@ -122,25 +122,6 @@ theorem HasConstantCurvatureAt.scalarCurvature_eq {x : M} {K : ℝ}
   rw [cov.scalarCurvature_eq_mul_finrank h.ricci_eq]
   ring
 
-variable (cov) in
-/-- The constant-curvature tensor contracts to `(dim M - 1) K g` in every signature. -/
-@[deprecated HasConstantCurvatureAt.ricci_eq (since := "2026-10-14")]
-theorem ricci_eq_smul_of_constant_curvature {x : M} {K : ℝ}
-    (hR : ∀ u v w, cov.curvatureTensor x u v w =
-      K • (inner ℝ v w • u - inner ℝ u w • v)) :
-    cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) •
-      PseudoInnerProductSpace.innerSL :=
-  HasConstantCurvatureAt.ricci_eq hR
-
-variable (cov) in
-/-- The curvature convention gives scalar curvature `K n (n - 1)` in dimension `n`. -/
-@[deprecated HasConstantCurvatureAt.scalarCurvature_eq (since := "2026-10-14")]
-theorem scalarCurvature_eq_of_constant_curvature {x : M} {K : ℝ}
-    (hR : ∀ u v w, cov.curvatureTensor x u v w =
-      K • (inner ℝ v w • u - inner ℝ u w • v)) :
-    cov.scalarCurvature x = K * Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) :=
-  HasConstantCurvatureAt.scalarCurvature_eq hR
-
 variable (cov)
 
 /-- Flat curvature has zero scalar curvature, including indefinite metrics. -/

@@ -132,7 +132,7 @@ theorem Bundle.mk_symmL_trivializationAt_self (p : TotalSpace F V) :
 
 /-- **The section through `p` constant in the frame at `π p` has no fibre derivative there**: in
 the chart at `p` its tangent map at `π p` is `a ↦ (a, 0)`. -/
-theorem Bundle.hasMFDerivAt_mk_symmL_trivializationAt [IsManifold I 1 M]
+theorem Bundle.hasMFDerivAt_mk_symmL_trivializationAt
     [ContMDiffVectorBundle 1 F V I] (p : TotalSpace F V) :
     HasMFDerivAt I (I.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F y
       ((trivializationAt F V p.proj).symmL 𝕜 y (trivializationAt F V p.proj p).2)) p.proj

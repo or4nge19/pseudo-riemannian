@@ -136,8 +136,4 @@ theorem curvatureTensor_firstBianchi (ht : cov.torsion = 0) (x : M) (u v w : Tan
     cov.curvature_firstBianchi ht (contMDiffAt_extend I E u) (contMDiffAt_extend I E v)
       (contMDiffAt_extend I E w)
 
-@[deprecated (since := "2026-10-14")] alias curvature_bianchi := curvature_firstBianchi
-@[deprecated (since := "2026-10-14")] alias curvatureTensor_bianchi :=
-  curvatureTensor_firstBianchi
-
 end CovariantDerivative

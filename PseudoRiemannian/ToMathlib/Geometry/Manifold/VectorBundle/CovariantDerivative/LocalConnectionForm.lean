@@ -53,7 +53,7 @@ as a one-form valued in the endomorphisms of `V`.  These are the connection coef
 (Christoffel data) of `∇` in the frame `e`; outside `e.baseSet` it is `0` by convention, inherited
 from `IsCovariantDerivativeOn.difference`. -/
 @[expose]
-def localConnectionForm (e : Trivialization F (π F V)) [e.IsLinear 𝕜] [MemTrivializationAtlas e]
+def localConnectionForm (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     (hcov : IsCovariantDerivativeOn F cov e.baseSet) (x : M) :
     V x →L[𝕜] TangentSpace I x →L[𝕜] V x :=
   hcov.difference (e.isCovariantDerivativeOn_flatCovariantDerivative (I := I)) x
@@ -90,7 +90,6 @@ theorem localConnectionForm_apply_eq_zero_iff (e : Trivialization F (π F V)) [e
 /-- The flat connection of a trivialization has vanishing connection coefficients in that same
 trivialization — the frame `e` is parallel for its own flat derivative.  This is the base case of
 the transformation law and the sanity check that the normalisation is right. -/
-@[simp]
 theorem localConnectionForm_flatCovariantDerivative (e : Trivialization F (π F V)) [e.IsLinear 𝕜]
     [MemTrivializationAtlas e] {x : M} (hx : x ∈ e.baseSet := by trivial)
     {σ : Π x, V x} (hσ : MDiffAt (T% σ) x) :

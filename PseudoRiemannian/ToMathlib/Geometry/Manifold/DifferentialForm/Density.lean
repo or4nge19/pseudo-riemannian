@@ -1617,7 +1617,7 @@ theorem Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero [IsManifold I 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E']
   [MeasurableSpace E'] [BorelSpace E'] in
 /-- The pullback of a density along a `C^1` diffeomorphism obeys the `|det|` law. -/
-theorem Manifold.comp_diffeomorph_abs_det_smul [IsManifold I 1 M] [IsManifold J 1 N]
+theorem Manifold.comp_diffeomorph_abs_det_smul
     (Φ : Diffeomorph I J M N 1) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
     (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) (x : M) (L : E →L[ℝ] E)
     (b : Fin n → E) :
@@ -1634,7 +1634,7 @@ theorem Manifold.comp_diffeomorph_abs_det_smul [IsManifold I 1 M] [IsManifold J 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup W]
   [NormedSpace ℝ W] [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] in
 /-- Pulling back along `Φ` and then along `Φ⁻¹` returns the density. -/
-theorem Manifold.comp_diffeomorph_symm_comp [IsManifold I 1 M] [IsManifold J 1 N]
+theorem Manifold.comp_diffeomorph_symm_comp
     (Φ : Diffeomorph I J M N 1) (ρ : Π y : N, (Fin n → TangentSpace J y) → W) :
     (fun y b ↦ ρ (Φ (Φ.symm y)) (⇑(mfderiv I J Φ (Φ.symm y)) ∘ ⇑(mfderiv J I Φ.symm y) ∘ b)) =
       ρ := by

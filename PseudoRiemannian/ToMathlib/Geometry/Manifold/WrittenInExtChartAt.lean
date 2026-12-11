@@ -128,7 +128,7 @@ theorem extChartTransitionSource_mem_nhdsWithin_range {x₀ x₁ p : M}
   exact Filter.inter_mem htarget (mem_nhdsWithin_of_mem_nhds hpre)
 
 /-- At the center of the source chart, chart transition evaluates to the destination coordinate. -/
-@[simp] theorem extChartTransition_apply_self (x₀ x₁ : M) :
+theorem extChartTransition_apply_self (x₀ x₁ : M) :
     extChartTransition (𝕜 := 𝕜) I x₀ x₁ (extChartAt I x₀ x₀) = extChartAt I x₁ x₀ := by
   simp [extChartTransition]
 

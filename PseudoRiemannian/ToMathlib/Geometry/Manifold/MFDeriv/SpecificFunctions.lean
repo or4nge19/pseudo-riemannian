@@ -13,8 +13,6 @@ public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mul
 
-public section
-
 /-!
 # Derivatives of specific functions on manifolds
 
@@ -33,6 +31,8 @@ public section
   unconditionally (`mfderiv_clm_apply_const_of_eventually_eq`): the derivative of the coordinate
   change of a vector bundle that is only continuous.
 -/
+
+public section
 
 open Filter Set TopologicalSpace
 

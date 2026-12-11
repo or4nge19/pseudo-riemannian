@@ -52,7 +52,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- **A chart of the maximal atlas has invertible derivative**: Mathlib's
 `isInvertible_mfderiv_extChartAt` for the maximal atlas. -/
 theorem OpenPartialHomeomorph.isInvertible_mfderiv_extend {n : WithTop ℕ∞} (hn : 1 ≤ n)
-    [IsManifold I n M] {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M)
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M)
     {x : M} (hx : x ∈ e.source) : (mfderiv I 𝓘(𝕜, E) (e.extend I) x).IsInvertible := by
   have he1 := StructureGroupoid.maximalAtlas_mono (contDiffGroupoid_le hn) he
   have hmd : e.MDifferentiable I I :=

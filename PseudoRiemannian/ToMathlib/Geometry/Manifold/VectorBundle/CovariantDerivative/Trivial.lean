@@ -53,7 +53,7 @@ variable {I M F}
     trivial I M F σ x = mvfderiv I σ x := rfl
 
 /-- Constant sections are parallel, even without any regularity of the base atlas. -/
-@[simp] theorem trivial_const (v : F) (x : M) :
+theorem trivial_const (v : F) (x : M) :
     trivial I M F (fun _ ↦ v) x = 0 :=
   mvfderiv_const v
 
@@ -122,7 +122,7 @@ the converse of **`contMDiffAt_trivial`**. In the chart at `x` the derivative of
 trivialization (`TangentBundle.symmL_trivializationAt`), and `contDiffAt_succ_iff_hasFDerivAt`
 concludes. A function can thus be shown `C²` from a closed form of its differential, without
 differentiating twice. -/
-theorem contMDiffAt_of_contMDiffAt_trivial [I.Boundaryless] {k : ℕ} [IsManifold I k M]
+theorem contMDiffAt_of_contMDiffAt_trivial [I.Boundaryless] {k : ℕ}
     {σ : M → F} {x : M} (hσ : ∀ᶠ y in 𝓝 x, MDiffAt σ y)
     (hdσ : ContMDiffAt I (I.prod 𝓘(𝕜, E →L[𝕜] F)) k
       (fun y ↦ TotalSpace.mk' (E →L[𝕜] F)

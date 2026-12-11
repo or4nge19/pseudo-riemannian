@@ -29,6 +29,7 @@ noncomputable section
 open Bundle
 open scoped Manifold ContDiff
 
+/-- A `C^n` map `f : M → F`, as a `C^n` section of the trivial bundle `M × F`. -/
 noncomputable def trivialContMDiffSection
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

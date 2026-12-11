@@ -70,7 +70,7 @@ variable
 
 /-- **A metric plus a symmetric field of forms**, given that the sum is nondegenerate: the
 `C^n` metric `b ↦ g b + h b` for a `C^n` symmetric `h`. -/
-noncomputable def add [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul ℝ (E x)]
+noncomputable def add
     (g : ContMDiffPseudoRiemannianMetric IB n F E)
     (h : Π b : B, E b →L[ℝ] E b →L[ℝ] ℝ) (hsymm : ∀ b v w, h b v w = h b w v)
     (hh : ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n

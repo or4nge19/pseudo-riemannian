@@ -164,7 +164,7 @@ namespace Bundle
 
 variable (I F₁ V₁) in
 /-- The identity endomorphism is smooth because its matrix in every local frame is constant. -/
-theorem contMDiffAt_id_section {n : ℕ∞ω} [ContMDiffVectorBundle n F₁ V₁ I] (x : M) :
+theorem contMDiffAt_id_section {n : ℕ∞ω} (x : M) :
     ContMDiffAt I (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₁)) n
       (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₁) (E := fun z ↦ V₁ z →L[𝕜] V₁ z) y
         (ContinuousLinearMap.id 𝕜 (V₁ y))) x := by

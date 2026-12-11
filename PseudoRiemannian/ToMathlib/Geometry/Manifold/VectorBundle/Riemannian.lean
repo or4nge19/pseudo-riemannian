@@ -20,8 +20,8 @@ Mathlib's *own* `Inner` instance. So a Riemannian bundle satisfies that class wi
 `inner ℝ` denotes the same function on the nose.
 
 Consequently the smoothness results for the scalar product — `ContMDiffWithinAt.inner_bundle` and
-friends — are not restated here: they *are* the general statements proved in
-`Mathlib/Geometry/Manifold/VectorBundle/PseudoRiemannian.lean`, under exactly these names.
+friends — are not restated here: they are the general statements of the pseudo-Riemannian bundle
+file, under exactly these names.
 
 If the fibers of a bundle `E` have a preexisting topology (like the tangent bundle), one cannot
 assume additionally `[∀ b, InnerProductSpace ℝ (E b)]` as this would create diamonds. Instead,
@@ -43,14 +43,6 @@ variable
   [IsManifold IB n B] [ContMDiffVectorBundle n F E IB]
   [IsContMDiffPseudoRiemannianBundle IB n F E]
 ```
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean`, under the fork's names
-(mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged
-copies. Declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -58,28 +50,6 @@ copies. Declaration bodies are unchanged.
 open Bundle ContinuousLinearMap ENat Bornology PseudoInnerProductSpace
 
 open scoped Manifold ContDiff Topology
-
-section
-
-variable
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n n' : ℕ∞ω}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ x, NormedAddCommGroup (E x)]
-  [∀ x, InnerProductSpace ℝ (E x)]
-  [FiberBundle F E] [VectorBundle ℝ F E]
-
-local notation "⟪" x ", " y "⟫" => inner ℝ x y
-
-/-- `IsContMDiffRiemannianBundle` has been weakened to `IsContMDiffPseudoRiemannianBundle`, which
-does not assume positivity; a bundle with inner-product fibres satisfies it through
-`InnerProductSpace.toPseudoInnerProductSpace`, so uses of the old name need only be renamed. -/
-@[deprecated IsContMDiffPseudoRiemannianBundle (since := "2026-08-31")]
-abbrev IsContMDiffRiemannianBundle := @IsContMDiffPseudoRiemannianBundle
-
-
-end
 
 namespace Bundle
 

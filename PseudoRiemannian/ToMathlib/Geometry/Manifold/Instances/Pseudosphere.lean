@@ -127,7 +127,6 @@ lemma hasFDerivAt_inner_self (v : V) :
   simp [innerSL_apply (𝕜 := ℝ), inner_comm w v, two_smul]
 
 /-- Membership in the kernel of `⟪x, ·⟫`, the tangent hyperplane of a pseudosphere at `x`. -/
-@[simp]
 lemma mem_ker_innerSL {x u : V} : u ∈ (innerSL (𝕜 := ℝ) x).ker ↔ ⟪x, u⟫ = 0 := by
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, innerSL_apply]
 
@@ -509,11 +508,6 @@ theorem injective_mvfderiv_subtypeVal_pseudosphere (x : pseudosphere V c) :
     Injective (mvfderiv (𝓡 n) ((↑) : pseudosphere V c → V) x) := by
   rw [mvfderiv_coe_pseudosphere]
   exact injective_tangentEmbedding n x
-
-@[deprecated (since := "2026-10-14")] alias range_mfderiv_coe_pseudosphere :=
-  range_mvfderiv_subtypeVal_pseudosphere
-@[deprecated (since := "2026-10-14")] alias mfderiv_coe_pseudosphere_injective :=
-  injective_mvfderiv_subtypeVal_pseudosphere
 
 /-! ### Scaling and spheres -/
 
