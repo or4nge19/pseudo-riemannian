@@ -11,10 +11,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Cons
 # Closed FLRW initial data
 
 The initial data of a closed (`k = +1`) Friedmann–Lemaître–Robertson–Walker cosmology with
-cosmological constant `Λ` and dust, as in II.prop:hidden: the round three-sphere of radius `a`,
-`γ̄ = a² h_{S³}`, with extrinsic curvature `K_ij = K₀ γ̄_ij / 3`, `K₀ = -3H₀`, that is
-`K = -H₀ γ̄`, homogeneous normal energy density `ρ₀` and no momentum density. They satisfy the
-Einstein constraint equations exactly when `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`.
+cosmological constant `Λ` and dust are the round three-sphere of radius `a`, `γ̄ = a² h_{S³}`,
+with extrinsic curvature `K_ij = K₀ γ̄_ij / 3`, `K₀ = -3H₀`, that is `K = -H₀ γ̄`, homogeneous
+normal energy density `ρ₀` and no momentum density. They satisfy the Einstein constraint equations
+exactly when `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`.
 
 The three-sphere is Mathlib's unit sphere of `EuclideanSpace ℝ (Fin 4)` with the metric induced
 by `p ↦ a • p`, and the theorem holds for every Levi-Civita connection of that metric, for
@@ -23,19 +23,27 @@ instance `leviCivitaConnection`. It is the case `n = 3`, `c = a²`, `k = -H₀`,
 is `6 / a²`, `|K|² = 3H₀²` and `(tr K)² = 9H₀²`, and the momentum constraint holds because `K` is
 a constant multiple of the parallel metric.
 
-Only the constraint data of the background are formalized here. The compactly supported
-transverse-traceless deformation of II.prop:hidden is `FLRW/TransverseTraceless.lean`, and the
-deformed constraint data with strictly positive timelike dust (step 2) are
-`FLRW/DeformedData.lean`. The FLRW spacetime developing these data and the central observer's
-causal past (the causal half of step 4) are `FLRW/Spacetime.lean`; that these data are the ones
-the spacetime induces on its slice `t = t₀` is `FLRW/InitialSlice.lean`. The symplectic form of
-the deformed family (step 3) is `FLRW/SymplecticForm.lean`; the uniqueness of Einstein–dust
-developments is not formalized.
+These are the background data of [CR], Proposition 1.1. Its compactly supported
+transverse-traceless deformation is `FLRW/TransverseTraceless.lean`, the deformed constraint data
+with positive timelike dust are `FLRW/DeformedData.lean`, and their gravitational symplectic form
+is `FLRW/SymplecticForm.lean`. The spacetime developing the background data and the causal past of
+its central observer are `FLRW/Spacetime.lean`; that it induces these data on its slice `t = t₀`
+is `FLRW/InitialSlice.lean`.
 
 ## Main statements
 
-* `PseudoRiemannian.FLRW.closedFLRW_initialData_iff`: **closed FLRW data satisfy the
-  constraint equations iff `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`**.
+* `PseudoRiemannian.FLRW.closedFLRW_initialData_iff`: closed FLRW data satisfy the constraint
+  equations iff `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`.
+
+## References
+
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+* R. M. Wald, *General Relativity*, University of Chicago Press (1984).
+
+## Tags
+
+FLRW, initial data, constraint equations, cosmological constant
 -/
 
 public section
@@ -45,7 +53,7 @@ open scoped Manifold EuclideanSpace Real
 
 namespace PseudoRiemannian.FLRW
 
-/-- **Closed FLRW initial data** (II.prop:hidden): the round three-sphere of radius `a`, with
+/-- Closed FLRW initial data ([CR], Proposition 1.1): the round three-sphere of radius `a`, with
 `K = -H₀ γ̄` (that is `K_ij = K₀ γ̄_ij / 3`, `K₀ = -3H₀`), energy density `ρ₀` and no momentum
 density, satisfies the Einstein constraint equations with cosmological constant `Λ` and coupling
 `8πG` iff `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`. -/
@@ -74,7 +82,3 @@ theorem closedFLRW_initialData_iff {a : ℝ} (ha : a ≠ 0) (Λ G H₀ ρ₀ : �
     linear_combination 6 * H
 
 end PseudoRiemannian.FLRW
-
-@[deprecated PseudoRiemannian.FLRW.closedFLRW_initialData_iff (since := "2026-10-14")]
-alias PseudoRiemannian.Cosmology.closedFLRW_initialData_iff :=
-  PseudoRiemannian.FLRW.closedFLRW_initialData_iff

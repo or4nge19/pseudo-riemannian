@@ -15,57 +15,54 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 /-!
 # Four-dimensional de Sitter space
 
-The background spacetime of the papers: de Sitter space of radius `ℓ`, the pseudosphere
-`⟪x, x⟫ = ℓ²` in five-dimensional Minkowski space `F × ℝ` (`PseudoInnerProductSpace.prodDiff`,
-signature `(-, +, +, +, +)`), solves the vacuum Einstein equation `G + Λ g = 0` with `Λ = 3 / ℓ²`.
-This is the case `n = 4`, `c = ℓ²` of the host theorem
+De Sitter space of radius `ℓ` is the pseudosphere `⟪x, x⟫ = ℓ²` in five-dimensional Minkowski
+space `F × ℝ` (`PseudoInnerProductSpace.prodDiff`, signature `(-, +, +, +, +)`). It solves the
+vacuum Einstein equation `G + Λ g = 0` with `Λ = 3 / ℓ²`: this is the case `n = 4`, `c = ℓ²` of
 `PseudoRiemannian.isEinsteinVacuum_coe_pseudosphere` (`Λ = (n - 1)(n - 2) / (2c)`), for every
 Levi-Civita connection of the induced metric (the global instance `pseudosphere.metric`). That the
 induced metric is Lorentzian is `PseudoRiemannian.isLorentzian_deSitter`.
 
-## The relative action
-
 De Sitter space is a critical point of the relative Einstein–Hilbert action
 `∫ ((scal_{g + s h} - 2Λ) dvol_{g + s h} - (scal_g - 2Λ) dvol_g)`, `Λ = 3 / ℓ²`, under every
-compactly supported variation `h`. The action `∫ (scal - 2Λ) dvol = (6 / ℓ²) vol` itself diverges
-(de Sitter space has infinite volume, `not_densityIntegrable_mul_volumeDensity_deSitter_four`; the
-density is not integrable,
-`not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_four`), so the first
-variation of the absolute action, which asks it to be integrable, does not apply; the relative one
-asks nothing at infinity.
-
-* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_pseudosphere`: **the first variation of the
-  relative Einstein–Hilbert action of a pseudosphere** of `c`, in dimension `k + 1` and every
-  signature, is `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g`.
-* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_deSitter_four`: **four-dimensional de Sitter
-  space is a critical point of the relative Einstein–Hilbert action with `Λ = 3 / ℓ²`**.
-* `PseudoRiemannian.action_stationary_vacuumEnergy_deSitter_four`: **de Sitter space is a critical
-  point of the action with vacuum energy** `ρ` whenever `Λ + κ ρ = 3 / ℓ²`, for instance with
-  `Λ = 0` and the vacuum energy alone
-  (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`).
-* `PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`,
-  `action_stationary_scalarField_const_deSitter_four`: **de Sitter space with a constant scalar
-  field at a critical point `c` of its potential solves the Einstein–scalar system**, and is a
-  critical point of the action with the scalar field in the metric (for every potential), whenever
-  `Λ + κ V(c) = 3 / ℓ²`
-  (`isEinsteinScalarSolution_const`, `IsLeviCivitaConnection.action_stationary_scalarField_iff`).
-  `hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four`: the action is stationary in the
-  field too, for a `C¹` potential critical at `c`
-  (`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`).
+compactly supported variation `h`. The action `∫ (scal - 2Λ) dvol = (6 / ℓ²) vol` itself diverges,
+since de Sitter space has infinite volume, so the first variation of the absolute action, which
+asks it to be integrable, does not apply; the relative one asks nothing at infinity. With a
+vacuum energy `ρ`, or a constant scalar field at a critical point `c` of its potential `V`, de
+Sitter space is a critical point of the full action whenever `Λ + κ ρ = 3 / ℓ²`, respectively
+`Λ + κ V(c) = 3 / ℓ²`.
 
 ## Main statements
 
-* `PseudoRiemannian.satisfiesEinstein_deSitter_four`: **four-dimensional de Sitter space of
-  radius `ℓ` solves Einstein's equation `G + (3 / ℓ²) g = 0`**, as a statement about its metric
+* `PseudoRiemannian.satisfiesEinstein_deSitter_four`: four-dimensional de Sitter space of
+  radius `ℓ` solves Einstein's equation `G + (3 / ℓ²) g = 0`, as a statement about its metric
   (`PseudoRiemannian.SatisfiesEinstein`).
 * `PseudoRiemannian.isEinsteinVacuum_deSitter_four`,
   `isEinsteinVacuum_leviCivitaConnection_deSitter_four`: the same equation for every Levi-Civita
-  connection of the induced metric, and for the library's.
+  connection of the induced metric, and for `leviCivitaConnection`.
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_pseudosphere`: the first variation of the
+  relative Einstein–Hilbert action of a pseudosphere of `c`, in dimension `k + 1` and every
+  signature, is `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g`.
+* `PseudoRiemannian.hasDerivAt_densityIntegral_sub_deSitter_four`: four-dimensional de Sitter
+  space is a critical point of the relative Einstein–Hilbert action with `Λ = 3 / ℓ²`.
+* `PseudoRiemannian.not_densityIntegrable_mul_volumeDensity_deSitter_four`,
+  `not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_four`: de Sitter space
+  has infinite volume, and the Einstein–Hilbert density is not integrable.
+* `PseudoRiemannian.action_stationary_vacuumEnergy_deSitter_four_iff`: de Sitter space is a
+  critical point of the action with vacuum energy `ρ` iff `Λ + κ ρ = 3 / ℓ²`.
+* `PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`,
+  `action_stationary_scalarField_const_deSitter_four`,
+  `hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four`: de Sitter space with a constant
+  scalar field at a critical point `c` of its potential solves the Einstein–scalar system, and the
+  action is stationary in the metric and in the field, whenever `Λ + κ V(c) = 3 / ℓ²`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
   Press (1983), Proposition 4.29 and Definition 12.1.
+
+## Tags
+
+de Sitter space, pseudosphere, Einstein equation, Einstein–Hilbert action, cosmological constant
 -/
 
 public section
@@ -75,8 +72,8 @@ open scoped Manifold ContDiff Topology
 
 namespace PseudoRiemannian
 
-/-- The model of an `(k + 1)`-dimensional pseudosphere has dimension `k + 1`, the degree of
-noether's densities on it. -/
+/-- The model of a `(k + 1)`-dimensional pseudosphere has dimension `k + 1`, the degree of the
+densities on it. -/
 scoped instance instFactFinrankEuclideanSpaceFinSucc (k : ℕ) :
     Fact (finrank ℝ (EuclideanSpace ℝ (Fin (k + 1))) = k + 1) :=
   ⟨finrank_euclideanSpace_fin⟩
@@ -86,7 +83,7 @@ section Pseudosphere
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProductSpace ℝ V]
   {c : ℝ} [NeZero c] {k : ℕ} [Fact (finrank ℝ V = k + 1 + 1)]
 
-/-- **The first variation of the relative Einstein–Hilbert action of a pseudosphere**: on the
+/-- The first variation of the relative Einstein–Hilbert action of a pseudosphere: on the
 pseudosphere `⟪v, v⟫ = c` of a `(k + 2)`-dimensional pseudo-inner product space, of any signature
 and any `c ≠ 0`, for every symmetric `C²` variation `h` vanishing off a compact set and every
 family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
@@ -175,8 +172,8 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 attribute [local instance] PseudoInnerProductSpace.prodDiff
 
-/-- **Four-dimensional de Sitter space of radius `ℓ` solves the vacuum Einstein equation with
-`Λ = 3 / ℓ²`**, for every Levi-Civita connection of the pseudosphere of `ℓ²` in five-dimensional
+/-- Four-dimensional de Sitter space of radius `ℓ` solves the vacuum Einstein equation with
+`Λ = 3 / ℓ²`, for every Levi-Civita connection of the pseudosphere of `ℓ²` in five-dimensional
 Minkowski space; for the metric, `satisfiesEinstein_deSitter_four`. -/
 theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
@@ -187,8 +184,8 @@ theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {
   field_simp
   norm_num
 
-/-- **Four-dimensional de Sitter space is a critical point of the relative Einstein–Hilbert
-action with `Λ = 3 / ℓ²`**: for every symmetric `C²` variation `h` vanishing off a compact set
+/-- Four-dimensional de Sitter space is a critical point of the relative Einstein–Hilbert
+action with `Λ = 3 / ℓ²`: for every symmetric `C²` variation `h` vanishing off a compact set
 and every family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ` (they exist,
 `exists_leviCivitaConnection_family_add_smul_of_two`),
 `d/ds ∫ ((scal_{gₛ} - 6 / ℓ²) dvol_{gₛ} - (scal_g - 6 / ℓ²) dvol_g) = 0` at `s = 0`. The case
@@ -224,21 +221,21 @@ theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × �
   (hasDerivAt_densityIntegral_sub_pseudosphere (k := 3) hcov hh hK hhK (3 / ℓ ^ 2) gs hgs covs
     hcovs).congr_deriv (mul_eq_zero_of_left (by field_simp; norm_num) _)
 
-/-- **Four-dimensional de Sitter space of radius `ℓ` solves `G + (3 / ℓ²) g = 0`**, for its
+/-- Four-dimensional de Sitter space of radius `ℓ` solves `G + (3 / ℓ²) g = 0`, for its
 Levi-Civita connection. -/
 theorem isEinsteinVacuum_leviCivitaConnection_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ] :
     (leviCivitaConnection (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2))).IsEinsteinVacuum (3 / ℓ ^ 2) :=
   isEinsteinVacuum_deSitter_four F (isLeviCivitaConnection_leviCivitaConnection _)
 
-/-- **Four-dimensional de Sitter space of radius `ℓ` solves Einstein's equation** with
+/-- Four-dimensional de Sitter space of radius `ℓ` solves Einstein's equation with
 `Λ = 3 / ℓ²` and no matter, as a statement about its metric. -/
 theorem satisfiesEinstein_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ] :
     SatisfiesEinstein (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) (3 / ℓ ^ 2) 1 0 :=
   isEinsteinVacuum_leviCivitaConnection_deSitter_four F
 
 
-/-- **Four-dimensional de Sitter space is a critical point of the action with vacuum energy**: for
+/-- Four-dimensional de Sitter space is a critical point of the action with vacuum energy: for
 `Λ + κ ρ = 3 / ℓ²` (for instance `Λ = 0`, the curvature carried by the vacuum energy alone), the
 total action `S_rel + 2κ S_vac` with `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)` is stationary along every
 compactly supported variation (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`, with
@@ -280,7 +277,7 @@ theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × �
   (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).2
     (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) h K hh hsymm hK hhK gs covs hgs hcovs
 
-/-- **De Sitter space with a constant scalar field solves the Einstein–scalar system**: `φ ≡ c`
+/-- De Sitter space with a constant scalar field solves the Einstein–scalar system: `φ ≡ c`
 at a critical point of the potential (`V` has derivative `0` at `c`), with
 `Λ + κ V(c) = 3 / ℓ²`; the potential energy `V(c)` acts as a cosmological constant
 (`isEinsteinScalarSolution_const`). -/
@@ -290,8 +287,8 @@ theorem isEinsteinScalarSolution_const_deSitter_four [Fact (finrank ℝ (F × �
     IsEinsteinScalarSolution (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) Λ κ (fun _ ↦ c) V :=
   isEinsteinScalarSolution_const (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) hc
 
-/-- **De Sitter space with a constant scalar field is a critical point of the Einstein–scalar
-action**: for `φ ≡ c` and any potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
+/-- De Sitter space with a constant scalar field is a critical point of the Einstein–scalar
+action: for `φ ≡ c` and any potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
 `S_rel + 2κ S_φ` is stationary along every compactly supported variation of the metric
 (`IsLeviCivitaConnection.action_stationary_scalarField_iff` with
 `isEinsteinScalarSolution_const_deSitter_four`; criticality of `c` is not needed for the metric
@@ -338,10 +335,9 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
     ((satisfiesEinstein_scalarFieldStress_const_iff c V).2
       (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F)) h K hh hsymm hK hhK gs covs hgs hcovs
 
-/-- **De Sitter space with a constant scalar field at a critical point is a critical point of the
-action in the field**: for `φ ≡ c`, a `C¹` potential critical at `c` (`V` has derivative `0`
-there), and every `C¹` test field
-`ψ` vanishing off a compact set, `d/ds S_φ[g; c + s ψ] = 0` at `s = 0`
+/-- De Sitter space with a constant scalar field at a critical point is a critical point of the
+action in the field: for `φ ≡ c`, a `C¹` potential critical at `c` (`V` has derivative `0` there),
+and every `C¹` test field `ψ` vanishing off a compact set, `d/ds S_φ[g; c + s ψ] = 0` at `s = 0`
 (`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□c = 0`). With
 `action_stationary_scalarField_const_deSitter_four` it is stationary in the metric and the field
 (`IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`). -/
@@ -366,7 +362,7 @@ theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
   (hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 3) le_rfl (by norm_num)
     contMDiff_const hV).2 (fun x ↦ by rw [laplacian_const, Pi.zero_apply, hc.deriv]) ψ K hψ hK hψK
 
-/-- **A point of four-dimensional de Sitter space** with vanishing time coordinate:
+/-- A point of four-dimensional de Sitter space with vanishing time coordinate:
 `(ℓ u / ‖u‖, 0)` for any `u ≠ 0` in the four-dimensional space `F`. -/
 theorem exists_mem_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] (ℓ : ℝ) :
     ∃ u : F, ((u, 0) : F × ℝ) ∈ pseudosphere (F × ℝ) (ℓ ^ 2) := by
@@ -385,15 +381,14 @@ theorem exists_mem_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] (ℓ : 
     _root_.inner_zero_left, sub_zero]
   field_simp [norm_ne_zero_iff.2 hu]
 
-/-- **Four-dimensional de Sitter space is not empty** (`exists_mem_deSitter_four`). -/
+/-- Four-dimensional de Sitter space is not empty (`exists_mem_deSitter_four`). -/
 theorem nonempty_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] (ℓ : ℝ) :
     Nonempty (pseudosphere (F × ℝ) (ℓ ^ 2)) :=
   ⟨⟨_, (exists_mem_deSitter_four F ℓ).choose_spec⟩⟩
 
-/-- **The vacuum-energy readout of de Sitter space is an iff**: four-dimensional de Sitter space
-of radius `ℓ` is a critical point of `S_rel + 2κ S_vac`, `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)`,
-under every compactly supported variation exactly when `Λ + κ ρ = 3 / ℓ²`
-(`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff_eq` with
+/-- Four-dimensional de Sitter space of radius `ℓ` is a critical point of `S_rel + 2κ S_vac`,
+`S_vac(G) = -ρ ∫ (dvol_G - dvol_g)`, under every compactly supported variation exactly when
+`Λ + κ ρ = 3 / ℓ²` (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff_eq` with
 `satisfiesEinstein_deSitter_four`; sufficiency is `action_stationary_vacuumEnergy_deSitter_four`).
 -/
 theorem action_stationary_vacuumEnergy_deSitter_four_iff [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
@@ -449,7 +444,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 local notation "𝐛" => finBasisOfFinrankEq ℝ (EuclideanSpace ℝ (Fin n))
   (Fact.out : finrank ℝ (EuclideanSpace ℝ (Fin n)) = n)
 
-/-- **The derivative of the inverse graph chart** of a pseudosphere at a point `w` of the chart
+/-- The derivative of the inverse graph chart of a pseudosphere at a point `w` of the chart
 target: `u ↦ eₓ u - (⟪eₓ w, eₓ u⟫ / (c s)) x`, `s = √(1 - ⟪eₓ w, eₓ w⟫ / c)`. -/
 theorem _root_.pseudosphere.hasFDerivAt_graphChartInvFun_of_pos (x : pseudosphere V c)
     {w : EuclideanSpace ℝ (Fin n)}
@@ -483,7 +478,7 @@ theorem _root_.pseudosphere.pos_of_mem_extChartAt_target (x : pseudosphere V c)
   simp only [mfld_simps] at hw
   exact hw
 
-/-- **The inclusion read in the graph chart**: at the point of chart coordinate `w`, the
+/-- The inclusion read in the graph chart: at the point of chart coordinate `w`, the
 differential of the inclusion after `tangentCoordChange` from the chart at `x` is the derivative
 of the inverse graph chart. -/
 theorem _root_.pseudosphere.mvfderiv_coe_tangentCoordChange (x : pseudosphere V c)
@@ -509,7 +504,7 @@ theorem _root_.pseudosphere.mvfderiv_coe_tangentCoordChange (x : pseudosphere V 
   simp only [mfld_simps] at hz ⊢
   exact coe_graphChart_symm_apply n x hz
 
-/-- **The induced metric in the graph chart**: on the tangent coordinate changes from the chart at
+/-- The induced metric in the graph chart: on the tangent coordinate changes from the chart at
 `x`, the metric of the pseudosphere at the point of chart coordinate `w` is
 `⟪eₓ u, eₓ v⟫ + ⟪eₓ w, eₓ u⟫ ⟪eₓ w, eₓ v⟫ / (c - ⟪eₓ w, eₓ w⟫)`. -/
 theorem _root_.pseudosphere.innerSL_tangentCoordChange (x : pseudosphere V c)
@@ -548,7 +543,7 @@ theorem _root_.pseudosphere.innerSL_tangentCoordChange (x : pseudosphere V c)
   field_simp
   ring
 
-/-- **The volume density of a pseudosphere in its graph chart** at `x`: at chart coordinate `w`
+/-- The volume density of a pseudosphere in its graph chart at `x`: at chart coordinate `w`
 it is `√|det A| √((1 - ⟪eₓ w, eₓ w⟫ / c)⁻¹)`, `A` the Gram matrix of `⟪eₓ ·, eₓ ·⟫` on the model
 basis (`innerSL_tangentCoordChange` and the matrix determinant lemma). -/
 theorem _root_.pseudosphere.chartDensity_volumeDensity
@@ -655,7 +650,7 @@ theorem _root_.pseudosphere.inner_eq_inner_tangentEmbedding (x : pseudosphere V 
   rw [← mvfderiv_coe_pseudosphere x]
   exact (isQuadricImmersion_coe_pseudosphere.of_le (m := ∞) le_top).inner_metric x v w
 
-/-- **A pseudosphere has infinite volume** in dimension at least two as soon as one tangent vector
+/-- A pseudosphere has infinite volume in dimension at least two as soon as one tangent vector
 `v` has `⟪v, v⟫ / c < 0` (a timelike vector of de Sitter space; every nonzero vector of a sheet
 of hyperbolic space): no nonzero constant multiple of its volume density is integrable. In the
 graph chart at the foot of `v` the density is `K √((1 - ⟪eₓ w, eₓ w⟫ / c)⁻¹)`, `K > 0`
@@ -751,7 +746,7 @@ theorem not_densityIntegrable_mul_volumeDensity_pseudosphere
 
 end PseudosphereVolume
 
-/-- **Four-dimensional de Sitter space has infinite volume**: no nonzero constant multiple of
+/-- Four-dimensional de Sitter space has infinite volume: no nonzero constant multiple of
 its volume density is integrable (`not_densityIntegrable_mul_volumeDensity_pseudosphere` at a point
 `(u, 0)`, whose tangent hyperplane holds the timelike vector `(0, 1)`). -/
 theorem not_densityIntegrable_mul_volumeDensity_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
@@ -776,7 +771,7 @@ theorem not_densityIntegrable_mul_volumeDensity_deSitter_four [Fact (finrank ℝ
   simp only [_root_.inner_zero_left, zero_sub]
   exact div_neg_of_neg_of_pos (by simp) (by positivity)
 
-/-- **The Einstein–Hilbert action of four-dimensional de Sitter space is not an integral**: with
+/-- The Einstein–Hilbert action of four-dimensional de Sitter space is not an integral: with
 `Λ = 3 / ℓ²` the density `(scal - 2Λ) dvol` is `(6 / ℓ²) dvol` (`scal = 12 / ℓ²`,
 `scalarCurvature_coe_pseudosphere`), and de Sitter space has infinite volume
 (`not_densityIntegrable_mul_volumeDensity_deSitter_four`). So the first variation of the absolute

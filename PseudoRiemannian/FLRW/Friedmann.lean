@@ -13,36 +13,54 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # The scale factor of the closed Λ–dust universe
 
-The closed FLRW background of II.prop:hidden has scale factor `s(t)` with `s(t₀) = a`, dust of
-density `ρ = ρ₀ (a / s)³` and Friedmann equation
+A closed Friedmann–Lemaître–Robertson–Walker (FLRW) universe with cosmological constant `Λ` and
+dust of density `ρ = ρ₀ (a / s)³` has a scale factor `s(t)` obeying the Friedmann equation
 `ṡ² = Λ s² / 3 - 1 + 8πG ρ₀ a³ / (3 s)`, that is `H(s)² = Λ / 3 - s⁻² + (8πG ρ₀ / 3) (a / s)³`
-for `H = ṡ / s`. On the expanding branch, for `a > √(3 / Λ)` (and `G ρ₀ ≥ 0`), the solution exists
-for all future time and tends to infinity (`exists_isFriedmannScale`, by quadrature,
-`exists_hasDerivAt_eq_comp_of_pos`); it is smooth (`IsFriedmannScale.contDiffOn`); it satisfies
-both Friedmann equations of a pressureless perfect fluid (`IsFriedmannScale.friedmann`,
-`IsFriedmannScale.friedmann_accel`), the conditions of Einstein's equation on a closed
-Robertson–Walker spacetime; and `ṡ(t₀) = a H₀` for `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`, `H₀ > 0`
-(`IsFriedmannScale.deriv_init`), the initial data of `FLRW/InitialData.lean`.
+for the Hubble rate `H = ṡ / s`. On the expanding branch with `s(t₀) = a > √(3 / Λ)` and
+`G ρ₀ ≥ 0`, the solution exists for all future time and tends to infinity; it is smooth, it
+satisfies both Friedmann equations of a pressureless perfect fluid, which are Einstein's equation
+on a closed Robertson–Walker spacetime, and `ṡ(t₀) = a H₀` with `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`,
+the initial data of `FLRW/InitialData.lean`.
 
-**Conformal time.** Since `H(s) ≥ √(Λ / 3 - a⁻²)` for `s ≥ a`, the entire future conformal time is
-`∫_{t₀}^∞ dt / s ≤ [a √(Λ / 3 - a⁻²)]⁻¹ = r_*` (`IsFriedmannScale.integral_inv_le`), the bound of
-step 4 of II.prop:hidden: light from the central observer's worldline reaches back on the initial
-slice only to polar angle `r_*`.
+Since `H(s) ≥ √(Λ / 3 - a⁻²)` for `s ≥ a`, the whole future conformal time `∫_{t₀}^∞ dt / s` is
+at most the conformal horizon `r_* = [a √(Λ / 3 - a⁻²)]⁻¹`: the past light cone of the comoving
+observer at the pole meets the initial slice within polar angle `r_*` (`FLRW/Spacetime.lean`).
 
 ## Main definitions
 
 * `PseudoRiemannian.FLRW.friedmannRHS Λ G ρ₀ a`: the right side `ṡ²` of the Friedmann equation.
 * `PseudoRiemannian.FLRW.conformalHorizon Λ a`: `r_* = [a √(Λ / 3 - a⁻²)]⁻¹`.
-* `PseudoRiemannian.FLRW.IsFriedmannScale Λ G ρ₀ a t₀ t₁ s`: an expanding scale factor on
-  `(t₁, ∞)` with `s(t₀) = a`.
+* `PseudoRiemannian.FLRW.IsFriedmannScale Λ G ρ₀ a t₀ t₁ s`: `s` is positive on `(t₁, ∞)`,
+  `s(t₀) = a`, and `ṡ = √(friedmannRHS Λ G ρ₀ a s) > 0`: the expanding branch of the Friedmann
+  equation, written as a first-order equation.
 
 ## Main statements
 
-* `PseudoRiemannian.FLRW.exists_isFriedmannScale`: **global existence**, with `s → ∞`.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.friedmann`, `friedmann_accel`: Friedmann's equations
-  for dust.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.integral_inv_le`: **the future conformal time is at
-  most `r_*`**.
+* `PseudoRiemannian.FLRW.exists_isFriedmannScale`: global existence, with `s → ∞`, by quadrature.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.contDiffOn`: the scale factor is smooth.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.friedmann`, `friedmann_accel`: **Friedmann's
+  equations** for dust.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.deriv_init`: `ṡ(t₀) = a H₀`.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.integral_inv_le`: the future conformal time is at most
+  `r_*`.
+
+## Implementation notes
+
+`IsFriedmannScale` is defined by the first-order Friedmann equation, not by Einstein's equation:
+both Friedmann equations are theorems about it, and Einstein's equation for the spacetime it
+defines is `IsFriedmannScale.satisfiesEinstein_flrwMetric`. O'Neill's Friedmann equation
+(Lemma 12.20) has `Λ = 0` and `G = 1`; here both are parameters.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.7, Theorem 12.11 and Lemma 12.20.
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+
+## Tags
+
+Friedmann equation, FLRW, scale factor, conformal time, cosmological constant
 -/
 
 public section
@@ -54,17 +72,18 @@ namespace PseudoRiemannian.FLRW
 
 @[expose] public section
 
-/-- **The right side of the Friedmann equation** `ṡ² = Λ s² / 3 - 1 + 8πG ρ₀ a³ / (3 s)` of the
-closed Λ–dust universe whose dust has density `ρ₀` at radius `a`, so `ρ = ρ₀ (a / s)³`. -/
+/-- The right side of the Friedmann equation `ṡ² = Λ s² / 3 - 1 + 8πG ρ₀ a³ / (3 s)` of the
+closed Λ–dust universe whose dust has density `ρ₀` at radius `a`, so that `ρ = ρ₀ (a / s)³`. -/
 noncomputable def friedmannRHS (Λ G ρ₀ a σ : ℝ) : ℝ :=
   Λ * σ ^ 2 / 3 - 1 + 8 * π * G * ρ₀ * a ^ 3 / (3 * σ)
 
-/-- **The conformal horizon** `r_* = [a √(Λ / 3 - a⁻²)]⁻¹` of II.prop:hidden: a bound for the
-future conformal time of the expanding closed Λ–dust universe from radius `a`. -/
+/-- The _conformal horizon_ `r_* = [a √(Λ / 3 - a⁻²)]⁻¹`, which bounds the future conformal time
+of the expanding closed Λ–dust universe from radius `a` (`IsFriedmannScale.integral_inv_le`). -/
 noncomputable def conformalHorizon (Λ a : ℝ) : ℝ := (a * √(Λ / 3 - (a ^ 2)⁻¹))⁻¹
 
-/-- **A scale factor of the expanding closed Λ–dust universe** on `(t₁, ∞)` with `s(t₀) = a`:
-positive, solving `ṡ = √(Λ s² / 3 - 1 + 8πG ρ₀ a³ / (3 s))` with positive right side. -/
+/-- `s` is a _Friedmann scale factor_ of the expanding closed Λ–dust universe on `(t₁, ∞)` with
+`s(t₀) = a`: it is positive and solves `ṡ = √(Λ s² / 3 - 1 + 8πG ρ₀ a³ / (3 s))` with positive
+right side. -/
 structure IsFriedmannScale (Λ G ρ₀ a t₀ t₁ : ℝ) (s : ℝ → ℝ) : Prop where
   lt : t₁ < t₀
   init : s t₀ = a
@@ -140,7 +159,7 @@ theorem upper_bound_friedmannRHS (ha : 0 < a) (hGρ : 0 ≤ G * ρ₀) {σ : ℝ
   unfold friedmannRHS
   nlinarith
 
-/-- **The expanding closed Λ–dust universe exists for all future time**: for `a > √(3 / Λ)` and
+/-- The expanding closed Λ–dust universe exists for all future time: for `a > √(3 / Λ)` and
 `G ρ₀ ≥ 0` there is a scale factor with `s(t₀) = a` on an open half-line `(t₁, ∞)`, `t₁ < t₀`, and
 `s → ∞`. It is obtained by quadrature (`exists_hasDerivAt_eq_comp_of_pos`): the right side is
 positive for `s > √(3 / Λ)` and at most `(Λ / 3 + 8πG ρ₀ / 3) s²` for `s ≥ a`. -/
@@ -268,7 +287,7 @@ theorem friedmann_accel {t : ℝ} (ht : t ∈ Ioi t₁) :
   field_simp
   ring
 
-/-- **The Hubble rate at `t₀`**: `ṡ(t₀) = a H₀` on the expanding branch `H₀ > 0`, for
+/-- The Hubble rate at `t₀`: `ṡ(t₀) = a H₀` on the expanding branch `H₀ > 0`, for
 `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`. -/
 theorem deriv_init (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 < H₀)
     (hH : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) : deriv s t₀ = a * H₀ := by
@@ -278,7 +297,7 @@ theorem deriv_init (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 < H₀)
     field_simp
   rw [this, Real.sqrt_sq (mul_pos ha hH₀).le]
 
-/-- **The future conformal time is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹`** (II.prop:hidden, step 4):
+/-- The future conformal time is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹` ([CR], Proposition 1.1):
 `∫_{t₀}^t dt / s ≤ r_*` for every `t ≥ t₀`, since `ṡ ≥ s √(Λ/3 - a⁻²)` once `s ≥ a`. -/
 theorem integral_inv_le (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 ≤ G * ρ₀) {t : ℝ}
     (ht : t₀ ≤ t) : ∫ u in t₀..t, (s u)⁻¹ ≤ conformalHorizon Λ a := by

@@ -11,9 +11,36 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # Exact causal cuts of a closed dust spacetime
 
-In conformal time the causal cut on every spatial slice is the closed angular ball
-of radius equal to the conformal time difference. A great-circle segment traversed
-at constant conformal speed realizes every pair in this ball, including antipodes.
+In the closed Λ–dust FLRW spacetime, two events are causally related exactly when their angular
+distance on the unit three-sphere is at most their conformal time difference: the causal cut on
+every spatial slice is the closed angular ball of that radius. A great-circle segment traversed
+at constant conformal speed realizes every pair in this ball, including antipodes. Consequently
+the domain of dependence of radial initial data is decided by inclusion of one closed interval of
+polar angles, and the deformed constraint data of `FLRW/DeformedData.lean` agree with the FLRW
+data on every past cut that misses the deformation annulus.
+
+## Main statements
+
+* `PseudoRiemannian.FLRW.IsFriedmannScale.causalRel_iff_arccos_inner_le`: causal order is
+  angular distance at most elapsed conformal time.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.angle_image_causalCut`,
+  `isGreatest_angle_causalCut`: the polar angles of a past cut form a closed interval, and its
+  largest value is attained.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.causalCut_subset_openCap_iff`,
+  `causalCut_subset_closedCap_iff`: when a past cut lies in a cap.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.forall_maxChain_meets_radial_iff`: the domain of
+  dependence of radial initial data, tested on inextendible causal chains.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.deformedData_eq_of_causalCut_disjoint_annulus`: the
+  deformed data are the FLRW data on every past cut disjoint from the annulus.
+
+## References
+
+* [CR] M. Cipollina, *Causal Domains and Global Reconstruction: A Supplementary Note*,
+  manuscript (October 2026), Proposition 1.1.
+
+## Tags
+
+FLRW, causal relation, conformal time, domain of dependence
 -/
 
 public section

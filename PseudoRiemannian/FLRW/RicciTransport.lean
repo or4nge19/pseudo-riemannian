@@ -10,11 +10,29 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Divergence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerNull
 
-/-! # Material Ricci transport on the closed dust FLRW spacetime
+/-!
+# Material Ricci transport on the closed dust FLRW spacetime
 
-The three spherical directions contribute the expansion `3 ṡ/s` of comoving observers.
-The covariant derivative of `Ric − Λg` along their velocity is its negative expansion times
-the same tensor, also when the initial dust density vanishes.
+On the closed Λ–dust FLRW spacetime `-dt² + s(t)² h_{S³}`, the comoving dust velocity `U = ∂_t`
+has expansion `div U = 3 ṡ / s`, one `ṡ / s` from each spherical direction, and the Ricci tensor
+is transported along it by `∇_U Ric = -(3 ṡ / s) (Ric - Λ g)`: the term `Λ g` is parallel and the
+matter part dilutes at the comoving volume rate. No sign is asked of the dust density; the
+statement holds also for `ρ₀ = 0`.
+
+## Main statements
+
+* `PseudoRiemannian.FLRW.IsFriedmannScale.divergence_unitTime`: `div ∂_t = 3 ṡ / s`.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.homBundle_ricci`:
+  `∇_U Ric = -(3 ṡ / s) (Ric - Λ g)`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Corollaries 12.10 and 12.13.
+
+## Tags
+
+FLRW, Ricci tensor, dust, expansion
 -/
 
 public section
@@ -52,8 +70,9 @@ theorem divergence_unitTime (x : timeAxis t₁ × S³) :
     RobertsonWalker.mvfderiv_unitTime, finrank_euclideanSpace_fin]
   simp
 
-/-- **Ricci transport in the Paper II background.** The constant-curvature term is parallel
-and the matter part dilutes at the comoving volume rate. -/
+/-- Ricci transport on the closed Λ–dust FLRW spacetime: along the dust velocity `U = ∂_t`,
+`∇_U Ric = -(3 ṡ / s) (Ric - Λ g)`, so the matter part of the Ricci tensor dilutes at the
+comoving volume rate. -/
 theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let D := leviCivitaConnection Iₘ (timeAxis t₁ × S³)
