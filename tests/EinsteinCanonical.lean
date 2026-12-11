@@ -57,8 +57,8 @@ section Kottler
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Fact (finrank ℝ V = 2 + 1)]
 
 /-- **A metric presented at class `C²` solves Einstein's equation**: the Schwarzschild–de Sitter
-metric of `tests/Kottler.lean` is a `PseudoRiemannianMetric … 2`, and on the lapse region, nonempty for
-every `m` and `Λ`, it satisfies `G + Λ g = 0`. -/
+metric of `tests/Kottler.lean` is a `PseudoRiemannianMetric … 2`, and on the lapse region,
+nonempty for every `m` and `Λ`, it satisfies `G + Λ g = 0`. -/
 theorem satisfiesEinstein_kottler (m Λ : ℝ) :
     (KottlerTest.lapseRegion m Λ : Set (ℝ × ℝ)).Nonempty ∧
       letI := (KottlerTest.metric (le_refl (KottlerTest.lapseRegion m Λ))
