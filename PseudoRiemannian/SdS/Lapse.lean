@@ -42,6 +42,7 @@ these are the black-hole and cosmological horizons `r_b`, `r_c`, and `η(r_c) �
 * `add_add_eq_zero_of_lapse_eq_zero`: three distinct roots of `F` sum to zero.
 * `exists_horizons`: for `m, Λ > 0` and `9m²Λ < 1`, exactly two positive roots,
   `r_b ∈ (2m, 3m)` and `r_c > 3m`, and `η(r_c) ∈ (0, 2)`.
+* `exists_lapse_ne_zero`: the lapse is nonzero somewhere on `r > 0`, for every `m` and `Λ`.
 * `lapse_nonpos`, `exists_lapse_pos_iff`: **the static region `{r > 0, F(r) > 0}` is nonempty
   exactly when `m ≤ 0` or `9m²Λ < 1`**; at and beyond the Nariai bound it is empty.
 * `recoilCoupling_eq`, `recoilCoupling_eq_of_lapse_eq_zero`: the recoil coupling
@@ -253,6 +254,13 @@ theorem exists_horizons {m Λ : ℝ} (hm : 0 < m) (hΛ : 0 < Λ) (hsub : 9 * m ^
   · rintro (rfl | rfl)
     · exact ⟨by linarith, hFb⟩
     · exact ⟨by linarith, hFc⟩
+
+/-- **The lapse vanishes identically on `r > 0` for no `m` and `Λ`**: it is nonzero at one of
+`r = 1, 2, 3`, since three distinct roots sum to zero (`add_add_eq_zero_of_lapse_eq_zero`). -/
+theorem exists_lapse_ne_zero (m Λ : ℝ) : ∃ r, 0 < r ∧ lapse m Λ r ≠ 0 := by
+  by_contra! h
+  exact absurd (add_add_eq_zero_of_lapse_eq_zero (by norm_num) (by norm_num) (by norm_num)
+    (h 1 (by norm_num)) (h 2 (by norm_num)) (h 3 (by norm_num))) (by norm_num)
 
 /-- **No static region at or beyond the Nariai bound**: for `m > 0` and `9m²Λ ≥ 1` the lapse is
 nowhere positive on `r > 0`, by the extremal factorization `mul_mul_lapse`. Each hypothesis is

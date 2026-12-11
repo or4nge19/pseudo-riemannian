@@ -50,6 +50,8 @@ Tangherlini lapse solves, and a second-order equation that its mass terms satisf
   dimension `≥ 3`.
 * `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_kottler`: the four-dimensional case,
   Schwarzschild–(anti-)de Sitter with spherical, planar or hyperbolic horizon.
+* `PseudoRiemannian.exists_kottler_ne_zero_iff`: the Kottler lapse vanishes identically on
+  `r > 0` only for `k = m = Λ = 0`.
 
 ## References
 
@@ -163,6 +165,30 @@ end
 end CovariantDerivative.IsLeviCivitaConnection
 
 end StaticBase
+
+/-! ### The Kottler lapse -/
+
+namespace PseudoRiemannian
+
+public section
+
+/-- **The Kottler lapse `F(r) = k - 2m / r - Λ r² / 3` vanishes on all of `r > 0` only for
+`k = m = Λ = 0`**: its values at `r = 1, 2, 3` are three independent linear forms in `(k, m, Λ)`.
+So the region `{r > 0, F(r) ≠ 0}` of `IsWarpedProduct.isEinsteinVacuum_of_kottler` is nonempty
+for all other parameters. -/
+theorem exists_kottler_ne_zero_iff {k m Λ : ℝ} :
+    (∃ r, 0 < r ∧ k - 2 * m / r - Λ * r ^ 2 / 3 ≠ 0) ↔ ¬(k = 0 ∧ m = 0 ∧ Λ = 0) := by
+  refine ⟨fun ⟨r, _, hr⟩ ⟨hk, hm, hΛ⟩ ↦ hr (by simp [hk, hm, hΛ]), fun h ↦ ?_⟩
+  by_contra! hF
+  have h1 := hF 1 (by norm_num)
+  have h2 := hF 2 (by norm_num)
+  have h3 := hF 3 (by norm_num)
+  norm_num at h1 h2 h3
+  exact h ⟨by linarith, by linarith, by linarith⟩
+
+end
+
+end PseudoRiemannian
 
 /-! ### The Kottler spacetime -/
 
@@ -287,10 +313,8 @@ the static base `-F(r) dt² + dr² / F(r)` on `U ⊆ {r > 0}` with a surface `F`
 (`PseudoRiemannian.SatisfiesEinstein`). For `k = 1` and the unit sphere this is
 Schwarzschild–de Sitter (`Λ > 0`), Schwarzschild (`Λ = 0`) and Schwarzschild–anti-de Sitter
 (`Λ < 0`); `k = 0, -1` give the planar and hyperbolic black holes. At `k = m = Λ = 0` the lapse
-vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for `k = 1` the region
-`{r > 0, F(r) ≠ 0}` is nonempty for every `m` and `Λ` (`KottlerTest.lapseRegion_nonempty`,
-`tests/Kottler.lean`), and the static part `F > 0` exactly when `m ≤ 0` or `9 m² Λ < 1`
-(`SdS.exists_lapse_pos_iff`). -/
+vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for all other
+parameters the region `{r > 0, F(r) ≠ 0}` is nonempty (`exists_kottler_ne_zero_iff`). -/
 theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))

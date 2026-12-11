@@ -64,7 +64,7 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
 `U ⊆ {r > 0}` with a surface `F` of Ricci curvature `g_F` (the unit sphere), warped by `r`,
 solves `G + Λ g = 0` for every Levi-Civita connection, for every mass `m`: Einstein's vacuum
 equation of the metric (`PseudoRiemannian.SatisfiesEinstein`). The region `{r > 0, F(r) ≠ 0}`
-is nonempty for every `m` and `Λ` (`KottlerTest.lapseRegion_nonempty`, `tests/Kottler.lean`). -/
+is nonempty for every `m` and `Λ` (`SdS.exists_lapse_ne_zero`). -/
 theorem isEinsteinVacuum_of_lapse {m Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))

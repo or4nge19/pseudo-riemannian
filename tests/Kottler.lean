@@ -90,16 +90,10 @@ theorem lapse_ne_zero {p : ℝ × ℝ} (hp : p ∈ lapseRegion m Λ) :
 /-- The static region lies in the lapse region. -/
 theorem staticRegion_le : staticRegion m Λ ≤ lapseRegion m Λ := fun _ hp ↦ ⟨hp.1, ne_of_gt hp.2⟩
 
-/-- **The lapse region is nonempty for every `m` and `Λ`**: by Vieta
-(`SdS.add_add_eq_zero_of_lapse_eq_zero`) the lapse does not vanish at all of `r = 1, 2, 3`. -/
-theorem lapseRegion_nonempty : (lapseRegion m Λ : Set (ℝ × ℝ)).Nonempty := by
-  by_cases h1 : PseudoRiemannian.SdS.lapse m Λ 1 = 0
-  · by_cases h2 : PseudoRiemannian.SdS.lapse m Λ 2 = 0
-    · refine ⟨(0, 3), by norm_num, fun h3 ↦ absurd
-        (PseudoRiemannian.SdS.add_add_eq_zero_of_lapse_eq_zero (by norm_num) (by norm_num)
-          (by norm_num) h1 h2 h3) (by norm_num)⟩
-    · exact ⟨(0, 2), by norm_num, h2⟩
-  · exact ⟨(0, 1), by norm_num, h1⟩
+/-- **The lapse region is nonempty for every `m` and `Λ`** (`SdS.exists_lapse_ne_zero`). -/
+theorem lapseRegion_nonempty : (lapseRegion m Λ : Set (ℝ × ℝ)).Nonempty :=
+  let ⟨r, hr, hF⟩ := PseudoRiemannian.SdS.exists_lapse_ne_zero m Λ
+  ⟨(0, r), hr, hF⟩
 
 /-- **The static region is nonempty exactly when `m ≤ 0` or `9m²Λ < 1`**
 (`SdS.exists_lapse_pos_iff`): for `m > 0` and `9m²Λ ≥ 1` the lapse is nowhere positive. -/
