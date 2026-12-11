@@ -49,7 +49,7 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter vacuum |
 | `PseudoRiemannian/Mechanics/` | Symplectic and Lagrangian mechanics on the tangent and cotangent bundles |
 | `PseudoRiemannian/SdS/` | Schwarzschild–de Sitter lapse, horizons and the vacuum equation in the static chart |
-| `PseudoRiemannian/JT/` | Two-dimensional dilaton gravity and its bulk action principle on boundaryless surfaces |
+| `PseudoRiemannian/JT/` | Two-dimensional dilaton gravity and its bulk action principle on boundaryless surfaces; the time orientation, causal order and `SO⁺(2,1)` covariance of `dS₂` |
 | `tests/` | Examples that check the API |
 
 `import PseudoRiemannian` exposes the library on Mathlib’s manifold API. On each fibre,
@@ -75,8 +75,12 @@ forthcoming (not yet in this tree).
 Signature, dimension and time orientation are readouts, not structure. The general theorems hold
 in every signature and dimension; Lorentzian and four-dimensional statements are corollaries. A
 time orientation (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) exists
-only for Lorentzian metrics, and its causal relations depend only on its timecones. There is
-deliberately no bundled `Spacetime` structure: it would be a wrapper with no consumer.
+only for Lorentzian metrics, and its causal relations depend only on its timecones. On the
+curved surface `dS₂` the tangential projection of the ambient time is one
+(`PseudoRiemannian.JT.ambientTime`): `p ≤ q` iff `η (p, q) ≥ 1` with the time increasing, `p ≪ q`
+iff `η (p, q) > 1` with the time increasing, and orthochronous isometries of `ℝ^{1,2}` preserve
+both (`JT/CausalOrder`, `JT/Covariance`, `tests/DeSitterCausal.lean`). There is deliberately no
+bundled `Spacetime` structure: it would be a wrapper with no consumer.
 
 ## Acknowledgments
 
