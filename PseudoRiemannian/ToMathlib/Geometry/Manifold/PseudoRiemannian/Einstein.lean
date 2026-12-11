@@ -32,8 +32,9 @@ flat metric Weitzenböck connection `d + a ⊗ id` both solve it with `Λ = 0`
 `tests/EinsteinCountermodels.lean`). Nothing is assumed of `T`. For `κ ≠ 0` its
 conservation `div T = 0` is a theorem for torsion-free metric connections
 (`SatisfiesEinstein.divergenceBilin_eq_zero`, on a `C⁴` manifold with a `C²` metric and a `C²`
-connection); at `κ = 0` every `T` solves the equation of a vacuum connection. No equation of motion
-of the matter beyond conservation is implied (`tests/EinsteinScalar.lean`).
+connection); at `κ = 0` every `T` solves the equation of a vacuum connection. In particular it
+does not imply the Klein–Gordon equation where `dφ = 0` (`tests/EinsteinScalar.lean`); a coupled
+Einstein–scalar solution states it separately.
 
 **Conventions.** Ricci and scalar curvature agree with O'Neill's (Definitions 3.51 and 3.53;
 the library's `R` is `-R^{O'Neill}`, and O'Neill's Remark 3.55 notes that `Ric` and `scal` do not

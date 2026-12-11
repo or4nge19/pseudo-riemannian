@@ -16,10 +16,11 @@ A pseudo-Euclidean space `V`, with its constant metric and its flat Levi-Civita 
 this source at every coupling, while `□φ = 0 ≠ 1 = V'(φ)`.
 
 Every hypothesis of `CovariantDerivative.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`
-other than `dφ ≠ 0` holds, and its conclusion fails: Einstein's equation constrains the matter only
-through conservation, which is the Klein–Gordon equation only where `dφ ≠ 0`. A solution of the
-coupled Einstein–scalar system states the Klein–Gordon equation as an equation of its own. The
-same holds for Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`.
+other than `dφ ≠ 0` holds, and its conclusion fails: in particular Einstein's equation does not
+imply the Klein–Gordon equation where `dφ = 0`, where conservation, `div T = (□φ - V'(φ)) dφ`, says
+nothing of `□φ`. A solution of the coupled Einstein–scalar system states the Klein–Gordon equation
+as an equation of its own. The same holds for Einstein's equation of the metric,
+`PseudoRiemannian.SatisfiesEinstein`.
 -/
 
 public section

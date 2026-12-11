@@ -41,9 +41,9 @@ derivative with the second slot. For a metric connection `div (X♭ ⊗ Y♭) = 
 
 Every solution of Einstein's equation with `κ ≠ 0` has divergence-free `T`
 (`CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero`), so these equations of motion are
-theorems about its solutions. They are all that Einstein's equation imposes on the matter: where
-`dφ = 0` it imposes no Klein–Gordon equation (the constant field with `V(φ) = φ` on flat space,
-`tests/EinsteinScalar.lean`), so a coupled Einstein–scalar solution states it separately. Only
+theorems about its solutions. In particular Einstein's equation does not imply the Klein–Gordon
+equation where `dφ = 0` (the constant field with `V(φ) = φ` on flat space,
+`tests/EinsteinScalar.lean`); a coupled Einstein–scalar solution states it separately. Only
 differentiability at the point is assumed of `ρ`, `p`, `U` and of `V` at `φ x`, and `C²` of `φ`
 at the point.
 
