@@ -16,28 +16,28 @@ public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 /-!
 # Inverse function theorem within a convex set
 
-Stokes F6, the corner inverse function theorem: a map `C^r` (`1 ≤ r`, `r = ω` included) within a
-convex set `s` near `x`, with invertible derivative within `s` at `x`, is injective on `s` near
-`x`, with a left inverse `C^r` within the image
-(`ContDiffOn.exists_contDiffOn_localInverse_of_convex`; over any `IsRCLikeNormedField` and for
-any `s` with unique derivatives, `…_of_convex_of_uniqueDiffOn`). The mean value inequality makes
-`f` approximate its derivative at `x` on `s ∩ ball x ε`, whence injectivity and a continuous
-inverse (`ApproximatesLinearOn.toPartialEquiv`). Regularity of a continuous right inverse is a
-separate statement with no convexity (`ContDiffOn.contDiffOn_of_rightInvOn`): at finite order by
-bootstrap through `ContinuousLinearMap.inverse`, at `ω` through an analytic extension and its
-analytic local inverse (`AnalyticWithinAt.of_local_left_inverse`).
+A map `C^r` (`1 ≤ r`, `r = ω` included) within a convex set `s` of a Banach space near `x`, with
+invertible derivative within `s` at `x`, is injective on `s` near `x`, with a left inverse `C^r`
+within the image; corners are included. The mean value inequality makes `f` approximate its
+derivative at `x` on `s ∩ ball x ε`, whence injectivity and a continuous inverse
+(`ApproximatesLinearOn.toPartialEquiv`). Regularity of a continuous right inverse needs no
+convexity: at finite order it bootstraps through `ContinuousLinearMap.inverse`, at `ω` it goes
+through an analytic extension and its analytic local inverse.
 
-Hypotheses. Forced, by paper falsifiers (not compiled): `1 ≤ r` (`r = 0`: `x + 2 x² sin (1 / x)`
-has derivative `1` at `0` and is not injective near `0`); `IsOpen U` (`s = univ`, `U = {0}` makes
-`hf` void, and the same map fails); convexity (the complement of the cusp `{0 < a, |b| < a²}` in
-`ℝ²` has unique derivatives, and `(a, b) ↦ (a, b - sign b · max a 0 ^ 2)` is `C¹` within it with
-derivative `1` at `0` while it identifies `(a, ± a²)`). The route's, not shown forced:
-`CompleteSpace E` (Neumann series: invertibles are open, `ContinuousLinearMap.inverse` is smooth;
-Mathlib's inverse function theorem asks it too), a falsifier owed. `(interior s).Nonempty` is one
-way to unique derivatives; the general form asks `UniqueDiffOn 𝕜 s`, weaker in infinite
-dimensions. `ContDiffOn.contDiffOn_of_rightInvOn` holds at every `n`, `n = 0` included.
+## Main statements
 
-Upstream target: `Mathlib/Analysis/Calculus/InverseFunctionTheorem/ContDiff.lean`.
+* `ContDiffOn.exists_contDiffOn_localInverse_of_convex`: the inverse function theorem within a
+  convex set with interior, over `ℝ`.
+* `ContDiffOn.exists_contDiffOn_localInverse_of_convex_of_uniqueDiffOn`: the same over any
+  `IsRCLikeNormedField`, for a convex set with unique derivatives.
+* `ContDiffOn.contDiffOn_of_rightInvOn`: regularity of a continuous right inverse, at every order.
+* `AnalyticWithinAt.of_local_left_inverse`: an analytic inverse within sets.
+
+## Implementation notes
+
+Convexity cannot be weakened to unique derivatives: on the complement of the cusp
+`{0 < a, |b| < a²}` in `ℝ²`, `(a, b) ↦ (a, b - sign b · max a 0 ^ 2)` is `C¹` with derivative `1`
+at `0` but identifies `(a, a²)` and `(a, -a²)`.
 -/
 
 @[expose] public section
@@ -50,7 +50,7 @@ section RightInverse
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace E]
 
-/-- **Analytic inverse within sets**: if `f (g y) = y` near `a` within `t`, `g` tends to `g a`
+/-- Analytic inverse within sets: if `f (g y) = y` near `a` within `t`, `g` tends to `g a`
 within `s`, and `f` is analytic within `s` at `g a` with invertible derivative there, then `g` is
 analytic within `t` at `a`. -/
 theorem AnalyticWithinAt.of_local_left_inverse {f : E → F} {g : F → E} {s : Set E} {t : Set F}
@@ -75,7 +75,7 @@ theorem AnalyticWithinAt.of_local_left_inverse {f : E → F} {g : F → E} {s : 
     hfg.self_of_nhdsWithin ha] at hinv
   exact hinv.analyticWithinAt.congr_of_eventuallyEq hEv (hEv.eq_of_nhdsWithin ha)
 
-/-- **Regularity of a continuous right inverse**: if `f` is `C^n` within `s` with unique
+/-- Regularity of a continuous right inverse: if `f` is `C^n` within `s` with unique
 derivatives, and `g` is continuous on `t`, maps `t` into `s`, and satisfies `f ∘ g = id` on `t`
 with the derivative of `f` invertible along `g '' t`, then `g` is `C^n` within `t`. -/
 theorem ContDiffOn.contDiffOn_of_rightInvOn {f : E → F} {s : Set E} {n : WithTop ℕ∞}
@@ -156,7 +156,7 @@ theorem ContDiffOn.exists_contDiffOn_localInverse_of_convex_of_uniqueDiffOn {s U
 
 end Convex
 
-/-- **Inverse function theorem within a convex set** (Stokes F6): a map `C^r` within a convex set
+/-- **Inverse function theorem within a convex set**: a map `C^r` within a convex set
 with interior, with invertible derivative within it at `x`, is injective on it near `x` with an
 inverse `C^r` within the image, corners and `r = ω` included. -/
 theorem ContDiffOn.exists_contDiffOn_localInverse_of_convex {E F : Type*} [NormedAddCommGroup E]

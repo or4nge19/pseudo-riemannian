@@ -13,17 +13,22 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.DomC
 
 On a normed space `E`, a one-form `ω y = Σᵢ θᵢ(y) αᵢ` with constant covectors `αᵢ`
 (`ContinuousAlternatingMap.ofSubsingleton`) and coefficients `θᵢ` differentiable at `x` is
-differentiable at `x`, and its exterior derivative (Mathlib's `extDeriv`,
-`alternatizeUncurryFin (fderiv ω)`) is `dω x = Σᵢ dθᵢ(x) ∧ αᵢ`, the wedge of noether's
-`ContinuousAlternatingMap.wedgeCLM` with the scalar pairing
-(`ContinuousAlternatingMap.extDeriv_sum_smul_ofSubsingleton`). On a pair of vectors the wedge of two
-covectors is `(α ∧ β)(v₀, v₁) = α v₀ β v₁ - α v₁ β v₀`
-(`ContinuousAlternatingMap.wedgeCLM_ofSubsingleton_apply`; noether's normalization, no `½`), and
-`α ∧ β` is the alternatization of `u ↦ α u • β` (`wedgeCLM_ofSubsingleton_eq_alternatizeUncurryFin`,
-noether's `domCoprodCLM_ofSubsingleton_lsmul` at degree one).
+differentiable at `x`, and its exterior derivative (Mathlib's `extDeriv`) is
+`dω x = Σᵢ dθᵢ(x) ∧ αᵢ`, for the wedge `ContinuousAlternatingMap.wedgeCLM` with the scalar
+pairing. On a pair of vectors the wedge of two covectors is
+`(α ∧ β)(v₀, v₁) = α v₀ β v₁ - α v₁ β v₀`, with no factor `½`.
 
-**Hypotheses.** Differentiability of the `θᵢ` at `x`: FORCED (on `𝕜`, `ω y = |y| dy` is not
-differentiable at `0`; `extDeriv` is then the junk `alternatizeUncurryFin 0`).
+## Main statements
+
+* `ContinuousAlternatingMap.extDeriv_sum_smul_ofSubsingleton`: `dω x = Σᵢ dθᵢ(x) ∧ αᵢ`.
+* `ContinuousAlternatingMap.wedgeCLM_ofSubsingleton_apply`: the wedge of two covectors on a pair
+  of vectors.
+* `ContinuousAlternatingMap.wedgeCLM_ofSubsingleton_eq_alternatizeUncurryFin`: `α ∧ β` is the
+  alternatization of `u ↦ α u • β`.
+
+## Implementation notes
+
+Differentiability of the `θᵢ` at `x` is needed: `ω y = |y| dy` is not differentiable at `0`.
 -/
 
 open Filter
@@ -35,9 +40,8 @@ namespace ContinuousAlternatingMap
 
 variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/-- **The wedge of a covector with a one-form is the alternatized product**:
-`α ∧ g = alternatizeUncurryFin (u ↦ α u • g)`, noether's `domCoprodCLM_ofSubsingleton_lsmul` at
-degree one. -/
+/-- The wedge of a covector with a one-form is the alternatized product:
+`α ∧ g = alternatizeUncurryFin (u ↦ α u • g)`. -/
 theorem wedgeCLM_ofSubsingleton_eq_alternatizeUncurryFin (α : E →L[𝕜] 𝕜)
     (g : E [⋀^Fin 1]→L[𝕜] 𝕜) :
     wedgeCLM E 1 1 (ContinuousLinearMap.lsmul 𝕜 𝕜) (ofSubsingleton 𝕜 E 𝕜 (0 : Fin 1) α) g =
@@ -45,7 +49,7 @@ theorem wedgeCLM_ofSubsingleton_eq_alternatizeUncurryFin (α : E →L[𝕜] 𝕜
   rw [← domCoprodCLM_ofSubsingleton_lsmul, wedgeCLM_apply]
   rfl
 
-/-- **The wedge of two covectors on a pair of vectors**:
+/-- The wedge of two covectors on a pair of vectors:
 `(α ∧ β)(v₀, v₁) = α v₀ β v₁ - α v₁ β v₀`. -/
 theorem wedgeCLM_ofSubsingleton_apply (α β : E →L[𝕜] 𝕜) (v : Fin 2 → E) :
     wedgeCLM E 1 1 (ContinuousLinearMap.lsmul 𝕜 𝕜) (ofSubsingleton 𝕜 E 𝕜 (0 : Fin 1) α)
@@ -58,9 +62,9 @@ theorem wedgeCLM_ofSubsingleton_apply (α β : E →L[𝕜] 𝕜) (v : Fin 2 →
     one_smul, neg_smul, ← sub_eq_add_neg, smul_apply, ofSubsingleton_apply_apply, h0, h1,
     smul_eq_mul]
 
-/-- **The exterior derivative of a one-form in a constant coframe**: for coefficients `θᵢ` with
-derivatives `θ'ᵢ` at `x` and constant covectors `αᵢ`, `ω = Σᵢ θᵢ αᵢ` is differentiable at `x` and
-`dω x = Σᵢ θ'ᵢ ∧ αᵢ`. -/
+/-- The exterior derivative of a one-form in a constant coframe: for coefficients `θᵢ` with
+derivatives `θ' i` at `x` and constant covectors `αᵢ`, `ω = Σᵢ θᵢ αᵢ` is differentiable at `x` and
+`dω x = Σᵢ θ' i ∧ αᵢ`. -/
 theorem extDeriv_sum_smul_ofSubsingleton {ι : Type*} [Fintype ι] {θ : ι → E → 𝕜}
     {θ' : ι → E →L[𝕜] 𝕜} (α : ι → E →L[𝕜] 𝕜) {x : E} (h : ∀ i, HasFDerivAt (θ i) (θ' i) x) :
     DifferentiableAt 𝕜 (fun y ↦ ∑ i, θ i y • ofSubsingleton 𝕜 E 𝕜 (0 : Fin 1) (α i)) x ∧

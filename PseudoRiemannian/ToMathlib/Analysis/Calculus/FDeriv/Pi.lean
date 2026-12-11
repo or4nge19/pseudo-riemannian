@@ -15,13 +15,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 A function `f` on `ι → 𝕜` that near `x` depends on the `i`-th coordinate only,
 `f y = f (x + (y i - x i) eᵢ)`, and is differentiable along `eᵢ` at `x` is Fréchet
 differentiable at `x`, with derivative `v ↦ v i • f'`
-(`hasFDerivAt_of_eventually_eq_add_smul_single`). Mathlib has the converse direction
-(restriction of a Fréchet derivative to a line) but not this one (searched at `d13f23b7`:
-`hasFDerivAt_apply`, `HasFDerivAt.comp_hasDerivAt`, `hasFDerivAt_pi`).
+(`hasFDerivAt_of_eventually_eq_add_smul_single`). This is a converse to the restriction of a
+Fréchet derivative to a line.
 
-**Hypotheses.** The local dependence on one coordinate: FORCED (`f y = |y₁|` on `𝕜²` at `0`,
-`i = 0`: `t ↦ f (t e₀)` has derivative `0`, but `f` is not differentiable at `0`).
-Differentiability along `eᵢ`: FORCED (it is the restriction of the conclusion to the line).
+## Implementation notes
+
+The local dependence on one coordinate is needed: `f y = |y₁|` on `𝕜²` has derivative `0` along
+`e₀` at `0` but is not differentiable there.
 -/
 
 open Filter
@@ -32,7 +32,7 @@ public section
 variable {𝕜 ι F : Type*} [NontriviallyNormedField 𝕜] [Fintype ι] [DecidableEq ι]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- **A function of one coordinate is Fréchet differentiable**: if near `x` the function `f` on
+/-- A function of one coordinate is Fréchet differentiable: if near `x` the function `f` on
 `ι → 𝕜` depends on the `i`-th coordinate only, `f y = f (x + (y i - x i) eᵢ)`, and
 `t ↦ f (x + t eᵢ)` has derivative `f'` at `0`, then `f` has Fréchet derivative `v ↦ v i • f'`. -/
 theorem hasFDerivAt_of_eventually_eq_add_smul_single {f : (ι → 𝕜) → F} {x : ι → 𝕜} {i : ι}

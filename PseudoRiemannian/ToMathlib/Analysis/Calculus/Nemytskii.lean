@@ -25,19 +25,22 @@ This operator is the fundamental nonlinearity of ODE/PDE solution operators: smo
 `γ ↦ f ∘ γ` is the key step in proving smooth dependence of ODE solutions on initial conditions
 via the implicit function theorem.
 
-## Main results
+## Main definitions
 
 * `ContinuousMap.nemytskii`: the operator itself, sending `γ` to `f ∘ γ` bundled as a continuous
   map whenever `f ∘ γ` is continuous (and to the junk value `0` otherwise).
+* `ContinuousMap.clmApplyL`: pointwise application
+  `C(K, E →L[𝕜] F) →L[𝕜] C(K, E) →L[𝕜] C(K, F)`, `(clmApplyL g) h = fun t => g t (h t)`.
+
+## Main statements
+
 * `IsCompact.exists_forall_dist_lt_of_continuousAt`: uniform continuity *near* a compact set: a
   map continuous at every point of a compact set `s` admits, for every `ε > 0`, a single `δ > 0`
   such that `dist (f x) (f y) < ε` whenever `x ∈ s` and `dist x y < δ` (note `y` need not lie
   in `s`).
 * `ContinuousMap.continuousOn_nemytskii`: if `f` is continuous on an open `U`, then `nemytskii f`
-  is continuous on `{γ | range γ ⊆ U}`; this set is open in `C(K, E)` by the (preexisting)
+  is continuous on `{γ | range γ ⊆ U}`; this set is open in `C(K, E)` by
   `ContinuousMap.isOpen_setOfPred_range_subset`.
-* `ContinuousMap.clmApplyL`: pointwise application
-  `C(K, E →L[𝕜] F) →L[𝕜] C(K, E) →L[𝕜] C(K, F)`, `(clmApplyL g) h = fun t => g t (h t)`.
 * `ContDiffOn.exists_forall_norm_sub_fderiv_le`: **uniform first-order Taylor estimate** on a
   compact subset of an open set on which `f` is `C¹`.
 * `ContinuousMap.hasFDerivAt_nemytskii`: if `f` is `C¹` on `U`, then `nemytskii f` is Fréchet
@@ -66,14 +69,6 @@ instead obtained from `IsCompact.uniformContinuousAt_of_continuousAt`.
 ## Tags
 
 Nemytskii operator, superposition operator, composition operator
-
-## Provenance
-
-Ported from AutoFormalizer (`Axiomatic_AI`, Apache 2.0),
-`Noether/Mathlib/Analysis/Calculus/Nemytskii.lean` at commit `e6a5f970` (Lean v4.33.0, Mathlib
-`c92631ba`). Pin adaptations: module system (`public import`, `@[expose] public section`);
-`ContinuousMap.isOpen_setOf_range_subset` renamed `isOpen_setOfPred_range_subset` at this pin;
-`nemytskii_apply` closes by `simp` (`dif_pos` is deprecated). Statements unchanged.
 -/
 
 @[expose] public section
@@ -85,7 +80,7 @@ section UniformContinuity
 
 variable {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
 
-/-- **Uniform continuity near a compact set**, metric version: if `f` is continuous at every
+/-- Uniform continuity near a compact set, metric version: if `f` is continuous at every
 point of a compact set `s`, then for every `ε > 0` there is a single `δ > 0` such that
 `dist (f x) (f y) < ε` whenever `x ∈ s` and `dist x y < δ`.  The point `y` is *not* assumed to
 lie in `s`, so this is stronger than uniform continuity on `s`. -/
@@ -104,7 +99,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- **Uniform first-order Taylor estimate on compact sets.**  If `f` is `C¹` on an open set `U`
+/-- Uniform first-order Taylor estimate on compact sets.  If `f` is `C¹` on an open set `U`
 and `s ⊆ U` is compact, then for every `ε > 0` there is `δ > 0` such that for all `x ∈ s` and all
 increments `v` with `‖v‖ < δ` the point `x + v` stays in `U` and
 `‖f (x + v) - f x - fderiv 𝕜 f x v‖ ≤ ε * ‖v‖`.
@@ -198,7 +193,7 @@ section Continuity
 
 variable [CompactSpace K] {E F : Type*} [PseudoMetricSpace E] [PseudoMetricSpace F] [Zero F]
 
-/-- **Continuity of the Nemytskii operator.**  If `f` is continuous on an open set `U`, then the
+/-- Continuity of the Nemytskii operator.  If `f` is continuous on an open set `U`, then the
 Nemytskii operator is continuous on the set of continuous maps with range inside `U` (an open
 subset of `C(K, E)` by `ContinuousMap.isOpen_setOfPred_range_subset`). -/
 theorem continuousOn_nemytskii {f : E → F} {U : Set E} (hU : IsOpen U) (hf : ContinuousOn f U) :
@@ -256,7 +251,7 @@ variable [CompactSpace K] {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLik
   {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
   {F : Type uF} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {U : Set E} {γ₀ : C(K, E)}
 
-/-- **Differentiability of the Nemytskii operator.**  If `f` is `C¹` on an open set `U`, then the
+/-- Differentiability of the Nemytskii operator.  If `f` is `C¹` on an open set `U`, then the
 Nemytskii operator of `f` is Fréchet differentiable at every `γ₀` with range inside `U`, with
 derivative the pointwise application of `fderiv 𝕜 f` along `γ₀`:
 `(fderiv 𝕜 (nemytskii f) γ₀ h) t = fderiv 𝕜 f (γ₀ t) (h t)`. -/
@@ -334,7 +329,7 @@ theorem contDiffOn_nemytskii_aux (hU : IsOpen U) (n : ℕ) :
     exact_mod_cast contDiffOn_succ_nemytskii hU hf'
       (ih (hf'.fderiv_of_isOpen hU le_rfl))
 
-/-- **`C^n` smoothness of the Nemytskii operator**, finite order: if `f` is `C^n` on an open set
+/-- `C^n` smoothness of the Nemytskii operator, finite order: if `f` is `C^n` on an open set
 `U`, then the Nemytskii operator of `f` is `C^n` on `{γ | range γ ⊆ U}`. -/
 theorem contDiffOn_nemytskii_nat {n : ℕ} (hU : IsOpen U) (hf : ContDiffOn 𝕜 n f U) :
     ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
@@ -347,14 +342,14 @@ theorem contDiffOn_nemytskii_nat {n : ℕ} (hU : IsOpen U) (hf : ContDiffOn 𝕜
     exact_mod_cast contDiffOn_succ_nemytskii hU hf'
       (contDiffOn_nemytskii_aux hU n (hf'.fderiv_of_isOpen hU le_rfl))
 
-/-- **`C^∞` smoothness of the Nemytskii operator**: if `f` is `C^∞` on an open set `U`, then the
+/-- `C^∞` smoothness of the Nemytskii operator: if `f` is `C^∞` on an open set `U`, then the
 Nemytskii operator of `f` is `C^∞` on `{γ | range γ ⊆ U}`. -/
 theorem contDiffOn_nemytskii_infty (hU : IsOpen U) (hf : ContDiffOn 𝕜 ∞ f U) :
     ContDiffOn 𝕜 ∞ (nemytskii f) {γ : C(K, E) | range γ ⊆ U} :=
   contDiffOn_infty.2 fun n =>
     contDiffOn_nemytskii_nat hU (hf.of_le (by exact_mod_cast le_top))
 
-/-- **`C^n` smoothness of the Nemytskii operator** for any non-analytic smoothness exponent:
+/-- `C^n` smoothness of the Nemytskii operator for any non-analytic smoothness exponent:
 if `f` is `C^n` on an open set `U` with `n ≠ ω`, then the Nemytskii operator of `f` is `C^n` on
 the open set `{γ | range γ ⊆ U}` of continuous maps with range inside `U`. -/
 theorem contDiffOn_nemytskii {n : ℕ∞ω} (hn : n ≠ ω) (hU : IsOpen U)

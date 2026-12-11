@@ -12,11 +12,15 @@ public import Mathlib.Topology.MetricSpace.Thickening
 /-!
 # Vanishing of cutoff derivative errors
 
-For a finite measure, a function bounded by distance to a set near that set cancels the inverse
-radius bound on the derivative of a shrinking cutoff. The products tend to zero in integral:
-they vanish on the closure of the set and eventually vanish at every exterior point, while a
-fixed constant dominates them. Measurability and distance bounds are only required almost
-everywhere. Neither finite dimension nor completeness nor Borel measurability is needed.
+Let `χᵢ ≤ 1` be cutoffs equal to `1` off the `rᵢ`-thickening of a set `s`, with
+`‖Dχᵢ‖ ≤ D / rᵢ` and `rᵢ → 0`. A function `g` vanishing on `closure s` and bounded by a multiple of
+the distance to `s` near `s` cancels the inverse radius:
+`∫ ‖Dχᵢ‖ ‖g‖ dμ → 0` for every finite measure `μ`
+(`MeasureTheory.tendsto_integral_norm_fderiv_mul_of_le_infDist`). The integrands vanish on
+`closure s`, eventually vanish at every other point, and are bounded by a constant.
+
+Measurability and the bounds on `g` are asked only almost everywhere; neither finite dimension,
+completeness nor a Borel structure enters.
 -/
 
 @[expose] public section

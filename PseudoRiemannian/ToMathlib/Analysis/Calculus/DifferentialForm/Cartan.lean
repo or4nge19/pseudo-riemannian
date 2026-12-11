@@ -14,29 +14,34 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Uncu
 /-!
 # Cartan's formula on a set, without second derivatives
 
-On an open-enough subset of a normed space, and **in positive degree**, the Cartan combination
-`d (i(X) η) + i(X) (d η)` of Mathlib's `extDerivWithin` equals the slot-sum expression
-`(∂η)(X) + θ_{∂X} η`, where `θ_A = fderivCompContinuousLinearMap (.id 𝕜 E) A`. In degree `0` the
-left side has no `i(X) (d η)` term to curry and the identity is
-`ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_fin_zero` instead.
+On a subset of a normed space with unique derivatives at `x`, and in positive degree, the Cartan
+combination `d (i(X) η) + i(X) (d η)` of Mathlib's `extDerivWithin` equals the chart expression
+`(∂η)(X) + θ_{∂X} η` of the Lie derivative, where
+`θ_A = fderivCompContinuousLinearMap (.id 𝕜 E) A`. In degree `0` the identity is
+`ContinuousAlternatingMap.curryLeft_alternatizeUncurryFin_fin_zero`. The file also proves the
+graded Leibniz rule for `extDerivWithin` and the product rule for left multiplication by a scalar
+one-form.
 
-The left side is Bourbaki, *Variétés* 8.4.7 (3), the definition of the Lie derivative; the right
-side is 8.4.2 (1), its chart formula. Both sides use only first derivatives of `η` and of `X`, so
-the hypotheses are `DifferentiableWithinAt`, not `ContDiffWithinAt`: no second derivative and no
-`minSmoothness` appear. This is the fibre engine for `DifferentialForm.lieDeriv` on a
-manifold in positive degree; its
-degree-`0` branch uses the companion named above.
+## Main statements
 
-Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/Basic.lean`.
+* `extDerivWithin_curryLeft_add_curryLeft_extDerivWithin`: **Cartan's formula**, Bourbaki,
+  *Variétés* 8.4.7 (3), with the Lie derivative written by its chart formula 8.4.2 (1).
+* `extDerivWithin_curryLeft_eq_zero`: `d (i(X) η)` vanishes at a common zero of `η` and `X`.
+* `fderivWithin_alternatizeUncurryFin_smulRight`: the product rule for left multiplication by a
+  scalar one-form, the derivative half of Bourbaki 8.4.8 (8).
+* `extDerivWithin_domCoprodCLM`: the graded Leibniz rule `d (ω ∧ η) = dω ∧ η + (-1)^a ω ∧ dη`,
+  Bourbaki 8.3.5 (10).
 
-It also owns the product rule for left exterior multiplication by a scalar one-form: the fibre
-operation is bilinear and continuous, so a differentiable pair of fields differentiates by
-Leibniz. This is the derivative half of Bourbaki, *Variétés* 8.4.8 (8).
+## Implementation notes
 
-## Main results
+Bourbaki states these identities for forms and fields of class `C^r` on a manifold; here only
+differentiability at the point, within a set with unique derivatives, is asked, and no
+characteristic, rank or completeness hypothesis enters.
 
-* `extDerivWithin_curryLeft_add_curryLeft_extDerivWithin`
-* `fderivWithin_alternatizeUncurryFin_smulRight`
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.3.5, 8.4.2,
+  8.4.7 and 8.4.8.
 -/
 
 @[expose] public section
@@ -85,13 +90,17 @@ theorem extDerivWithin_curryLeft_eq_zero {s : Set E} {x : E} {X : E → E}
     fderivCompContinuousLinearMap_eq_alternatizeUncurryFin, curryLeft_zero] at h
   exact h.trans (ext fun v => by simp [alternatizeUncurryFin_apply])
 
--- Cache the native normed structures before elaborating the nested operator spaces.
-local instance : NormedAddCommGroup (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F)) := inferInstance
-local instance : NormedSpace 𝕜 (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F)) := inferInstance
-local instance : NormedAddCommGroup
-    ((E [⋀^Fin n]→L[𝕜] F) →L[𝕜] (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F))) := inferInstance
-local instance : NormedSpace 𝕜
-    ((E [⋀^Fin n]→L[𝕜] F) →L[𝕜] (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F))) := inferInstance
+/-! Instance search on the operator spaces below fails at this library's default
+`maxSynthPendingDepth` of `1` and succeeds at Mathlib's `3`, so their normed structures are cached
+under stable names. Each is `inferInstance`. -/
+
+/-- The operator norm on linear maps into alternating maps, cached. -/
+local instance instNormedAddCommGroupCLMAltFin :
+    NormedAddCommGroup (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F)) := inferInstance
+
+/-- The normed-space structure on linear maps into alternating maps, cached. -/
+local instance instNormedSpaceCLMAltFin : NormedSpace 𝕜 (E →L[𝕜] (E [⋀^Fin n]→L[𝕜] F)) :=
+  inferInstance
 
 /-- Product rule for left exterior multiplication by a scalar one-form: the fibre operation is
 bilinear and continuous, so it differentiates by Leibniz. -/
@@ -125,13 +134,12 @@ section Leibniz
 variable {G W : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
   [NormedAddCommGroup W] [NormedSpace 𝕜 W] {a b : ℕ}
 
--- Cache the native normed structures before elaborating the nested operator spaces.
-local instance : NormedAddCommGroup (E [⋀^Fin b]→L[𝕜] G) := inferInstance
-local instance : NormedSpace 𝕜 (E [⋀^Fin b]→L[𝕜] G) := inferInstance
-local instance : NormedAddCommGroup (E [⋀^Fin a ⊕ Fin b]→L[𝕜] W) := inferInstance
-local instance : NormedSpace 𝕜 (E [⋀^Fin a ⊕ Fin b]→L[𝕜] W) := inferInstance
-local instance : NormedAddCommGroup (E [⋀^Fin (a + b)]→L[𝕜] W) := inferInstance
-local instance : NormedSpace 𝕜 (E [⋀^Fin (a + b)]→L[𝕜] W) := inferInstance
+/-- The operator norm on alternating maps, cached for the same reason. -/
+local instance instNormedAddCommGroupAltFin : NormedAddCommGroup (E [⋀^Fin b]→L[𝕜] G) :=
+  inferInstance
+
+/-- The normed-space structure on alternating maps, cached for the same reason. -/
+local instance instNormedSpaceAltFin : NormedSpace 𝕜 (E [⋀^Fin b]→L[𝕜] G) := inferInstance
 
 /-- **Graded Leibniz rule for the exterior derivative on a set** (Bourbaki, *Variétés* 8.3.5 (10)):
 `d (ω ∧ η) = d ω ∧ η + (-1) ^ a • ω ∧ d η`. Only first derivatives of the factors enter, and no

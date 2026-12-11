@@ -11,18 +11,18 @@ public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
 # The integral of an exact form over a finite-dimensional model vanishes
 
-Model Stokes without boundary, in integrable form: on a finite-dimensional real normed space with
-an additive Haar measure, a differentiable form `η` with `η` and every directional derivative
-`D_w η` integrable has `∫ dη = 0` (`integral_extDeriv_apply_eq_zero_of_integrable`). This is
-strictly stronger than the compactly supported `C¹` statement. The degree-zero engine is
-`integral_fderiv_apply_eq_zero_of_integrable`, from Mathlib's
-`integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable`. Integrability of `dη` itself
-(`integrable_extDeriv_apply`) asks only that every `D_w η` be integrable, over any nontrivially
-normed field and any measure: `dη` is the alternation of `Dη` by definition, so no
-differentiability enters.
+On a finite-dimensional real normed space with an additive Haar measure, a differentiable form `η`
+with `η` and every directional derivative `D_w η` integrable has `∫ dη = 0`. This contains the
+compactly supported `C¹` case. Integrability of `dη` itself asks only that every `D_w η` be
+integrable, over any nontrivially normed field and any measure, since `dη` is by definition the
+alternation of `Dη`.
 
-Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/Basic.lean`, or a new
-`DifferentialForm/IntegrationByParts.lean` beside it.
+## Main statements
+
+* `integral_extDeriv_apply_eq_zero_of_integrable`: Stokes without boundary, `∫ dη = 0`.
+* `integral_fderiv_apply_eq_zero_of_integrable`: the degree-zero case `∫ D_v g = 0`, from Mathlib's
+  `integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable`.
+* `integrable_extDeriv_apply`: integrability of `dη`, with no differentiability of `η`.
 -/
 
 @[expose] public section
@@ -55,8 +55,8 @@ theorem integral_fderiv_apply_eq_zero_of_integrable {g : E → F} (hg : Differen
     (f := fun _ ↦ (1 : ℝ)) (g := g) (v := v) (by simp) (by simpa using hd) (by simpa using hi)
     (fun _ _ ↦ differentiableAt_const _) (fun x _ ↦ hg x)
 
-/-- **Model Stokes, integrable form**: strictly stronger than the compactly supported `C¹` P1:
-differentiable `η` with `η` and every directional derivative `D_w η` integrable. -/
+/-- **Stokes without boundary, integrable form**: `∫ dη = 0` for a differentiable form `η` with `η`
+and every directional derivative `D_w η` integrable. -/
 theorem integral_extDeriv_apply_eq_zero_of_integrable {n : ℕ}
     {η : E → E [⋀^Fin n]→L[ℝ] F} (hη : Differentiable ℝ η) (hi : Integrable η μ)
     (hd : ∀ w, Integrable (fun x ↦ fderiv ℝ η x w) μ) (v : Fin (n + 1) → E) :

@@ -22,18 +22,10 @@ the Leibniz expansion of the determinant term by term; each term of the result i
 with one column replaced by the corresponding column of `A'`, which Cramer's rule identifies with
 an entry of `adj A · A'`. No invertibility is needed for the adjugate form.
 
-This is the derivative of the pseudo-Riemannian volume density `√|det g|` in a chart, along a
-variation of the metric (`PseudoRiemannian/Variation.lean`).
-
 ## Main statements
 
 * `Matrix.hasDerivAt_det`: **Jacobi's formula** `d/ds det A = tr (adj A · A')`.
 * `Matrix.hasDerivAt_det_of_isUnit`: `d/ds det A = det A · tr (A⁻¹ A')`.
-
-## References
-
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003),
-  §8.1.2, (8.10).
 -/
 
 public section

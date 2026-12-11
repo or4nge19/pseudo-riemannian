@@ -8,8 +8,6 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 
-public section
-
 /-!
 # A continuous family of linear maps against a frozen vector
 
@@ -21,6 +19,8 @@ eventually, and a bounded factor times `o(y - z)` is `o(y - z)`
 two trivializations of a vector bundle whose coordinate changes are only continuous.
 -/
 
+public section
+
 open Filter Asymptotics
 open scoped Topology
 
@@ -29,7 +29,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- **Differentiating a continuous family of linear maps against a frozen vector.** If
+/-- Differentiating a continuous family of linear maps against a frozen vector. If
 `K y (φ y)` is constant near `z`, `K` is continuous within `s` at `z` and `φ` has derivative `D`
 within `s` at `z`, then `y ↦ K y (φ z)` has derivative `-(K z ∘ D)` there: no derivative of `K`
 is asked. -/

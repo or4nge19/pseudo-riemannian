@@ -11,22 +11,13 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 /-!
 # Second-order Taylor expansion with Peano remainder
 
-This file owns **Taylor's theorem to second order with Peano remainder** on normed spaces over
+This file proves **Taylor's theorem to second order with Peano remainder** on normed spaces over
 `ℝ` or `ℂ` (`IsRCLikeNormedField`): if `f` is differentiable near `x` and its derivative is
 differentiable at `x`, then `f y = f x + f' x (y - x) + ½ f'' (y - x) (y - x) + o(‖y - x‖²)`.
 Mathlib has the one-variable `taylor_isLittleO` (`ContDiffOn` on a convex set, stated with
 `taylorWithinEval`), the segment estimate `Convex.taylor_approx_two_segment` behind the symmetry
-of second derivatives and the first-order `isLittleO_sub_sub_fderiv`, but no second-order
-expansion at a point of a normed space (searched at `c92631ba`: `isLittleO` under
-`Mathlib/Analysis/Calculus` and `Mathlib/Analysis/Analytic`).
-
-The proof applies the mean value inequality `Convex.isLittleO_pow_succ` to the remainder on a
-ball around `x`. The remainder's derivative is `f' y - f' x - f'' (y - x)` only because `f''` is
-symmetric (`second_derivative_symmetric_of_eventually`), and that is `o(‖y - x‖)` by
-differentiability of `f'` at `x`.
-
-The `C²` and one-variable forms turn a `C²` phase into the Peano hypothesis of Laplace's method
-(`I.app:laplace`, used in `I.thm:prefactor`, `I.thm:Ua`, `I.thm:UV`).
+of second derivatives and first-order expansions, but no second-order expansion at a point of a
+normed space.
 
 ## Main definitions
 
@@ -44,13 +35,13 @@ The `C²` and one-variable forms turn a `C²` phase into the Peano hypothesis of
   `tendsto_inv_sub_sq_smul_sub_sub_smul_of_eventually_hasDerivAt`, its limit form
   `(f x - f a - (x - a) • f' a) / (x - a)² → c / 2`.
 
-## Hypotheses
+## Implementation notes
 
-In `isLittleO_sub_sub_smul_sub_smul_of_eventually_hasDerivAt`, each hypothesis is FORCED (on `ℝ`,
-`a = 0`): `hf'` by `f x = x |x|`, `f' x = 2 |x|`, which is not differentiable at `0`
-(`(f x - f 0 - x f' 0) / x² = sign x` has no limit); `hf`, differentiability near `a` rather than
-at `a` only, by `f x = x² 1_ℚ(x)`, `f' = 0`, `c = 0` (`f` is differentiable at `0` only, and
-`f x / x² = 1_ℚ(x)`).
+The proof applies the mean value inequality `Convex.isLittleO_pow_succ` to the remainder on a
+ball around `x`. The remainder's derivative is `f' y - f' x - f'' (y - x)` only because `f''` is
+symmetric (`second_derivative_symmetric_of_eventually`), and that is `o(‖y - x‖)` by
+differentiability of `f'` at `x`. Differentiability of `f` near the point, not only at it, is
+needed: `f x = x² 1_ℚ(x)` is differentiable only at `0`, and `f x / x²` has no limit there.
 -/
 
 public section
@@ -62,7 +53,7 @@ section Definition
 variable (𝕜 : Type*) {E F : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- **The second Fréchet derivative in curried bilinear form**, `D²f(z) u v = D(Df)(z) u v`. It
+/-- The second Fréchet derivative in curried bilinear form, `D²f(z) u v = D(Df)(z) u v`. It
 carries the junk value of `fderiv`: it is `0` where `fderiv 𝕜 f` is not differentiable. -/
 noncomputable abbrev secondFDeriv (f : E → F) (z : E) : E →L[𝕜] E →L[𝕜] F :=
   fderiv 𝕜 (fderiv 𝕜 f) z
@@ -123,8 +114,8 @@ theorem ContDiffAt.isLittleO_sub_sub_sub_half {n : WithTop ℕ∞} {f : E → F}
 /-- **Taylor's theorem to second order** in one variable, `f : 𝕜 → F` of class `C^n`, `2 ≤ n`,
 at `x`: the pointwise companion of `taylor_isLittleO` at `n = 2`, which asks for `ContDiffOn` on
 a convex set and is stated with `taylorWithinEval`. The scalar shape
-`deriv f x * (y - x) + iteratedDeriv 2 f x / 2 * (y - x) ^ 2` follows by `congr_left` with
-`smul_eq_mul` and `ring`. -/
+`deriv f x * (y - x) + iteratedDeriv 2 f x / 2 * (y - x) ^ 2` follows by
+`Asymptotics.IsLittleO.congr_left` with `smul_eq_mul` and `ring`. -/
 theorem ContDiffAt.isLittleO_sub_sub_smul_deriv_sub_smul_iteratedDeriv_two {n : WithTop ℕ∞}
     {f : 𝕜 → F} {x : 𝕜} (hf : ContDiffAt 𝕜 n f x) (hn : 2 ≤ n) :
     (fun y ↦ f y - f x - (y - x) • deriv f x - ((y - x) ^ 2 / 2) • iteratedDeriv 2 f x)
@@ -142,7 +133,7 @@ theorem ContDiffAt.isLittleO_sub_sub_smul_deriv_sub_smul_iteratedDeriv_two {n : 
 /-- **Taylor's theorem to second order in one variable (Peano remainder)**, with the derivatives as
 data: if `f : 𝕜 → F` has derivative `f' x` near `a` and `f'` has derivative `c` at `a`, then
 `f x = f a + (x - a) • f' a + ((x - a) ^ 2 / 2) • c + o((x - a) ^ 2)`. It is the one-variable case
-of **`isLittleO_sub_sub_sub_half_of_eventually_hasFDerivAt`**, where `f'' h h = h ^ 2 • c`; unlike
+of `isLittleO_sub_sub_sub_half_of_eventually_hasFDerivAt`, where `f'' h h = h ^ 2 • c`; unlike
 `taylor_isLittleO` and `ContDiffAt.isLittleO_sub_sub_smul_deriv_sub_smul_iteratedDeriv_two`, no
 `C²` hypothesis is needed. -/
 theorem isLittleO_sub_sub_smul_sub_smul_of_eventually_hasDerivAt {f f' : 𝕜 → F} {a : 𝕜} {c : F}
@@ -160,10 +151,10 @@ theorem isLittleO_sub_sub_smul_sub_smul_of_eventually_hasDerivAt {f f' : 𝕜 �
     rw [div_eq_inv_mul, sq]
   · exact IsBigO.of_bound 1 (Eventually.of_forall fun x ↦ by simp)
 
-/-- **The second-order difference quotient at a point**: if `f : 𝕜 → F` has derivative `f' x`
+/-- The second-order difference quotient at a point: if `f : 𝕜 → F` has derivative `f' x`
 near `a` and `f'` has derivative `c` at `a`, then
 `((x - a) ^ 2)⁻¹ • (f x - f a - (x - a) • f' a) → 2⁻¹ • c` as `x → a`, `x ≠ a`. The limit form of
-**`isLittleO_sub_sub_smul_sub_smul_of_eventually_hasDerivAt`**. -/
+`isLittleO_sub_sub_smul_sub_smul_of_eventually_hasDerivAt`. -/
 theorem tendsto_inv_sub_sq_smul_sub_sub_smul_of_eventually_hasDerivAt {f f' : 𝕜 → F} {a : 𝕜}
     {c : F} (hf : ∀ᶠ x in 𝓝 a, HasDerivAt f (f' x) x) (hf' : HasDerivAt f' c a) :
     Tendsto (fun x ↦ ((x - a) ^ 2)⁻¹ • (f x - f a - (x - a) • f' a)) (𝓝[≠] a)

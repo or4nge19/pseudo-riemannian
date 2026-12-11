@@ -18,20 +18,33 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlte
 
 `ContinuousAlternatingMap.compContinuousLinearMapCLM f` precomposes an alternating map with `f` in
 every slot. In the multilinear picture the family `f ↦ compContinuousLinearMapCLM f` is the
-diagonal of a continuous multilinear map (`ContDiff/MultilinearPrecomp`), hence continuously
-polynomial of degree `card ι`. Precomposing distinct slots with distinct maps leaves the
+diagonal of a continuous multilinear map
+(`ContinuousMultilinearMap.contDiff_compContinuousLinearMapL`), hence continuously polynomial of
+degree `card ι`. Precomposing distinct slots with distinct maps leaves the
 alternating category, so the alternating family is such a diagonal only after the isometric
 inclusion into multilinear maps, and regularity has to descend along that inclusion.
+
+All declarations below are in the namespace `ContinuousAlternatingMap`.
+
+## Main definitions
+
+* `ambientCompContinuousLinearMap`: multilinear precomposition with `f`, after the inclusion of
+  alternating into multilinear maps.
+
+## Main statements
 
 * `contDiff_compContinuousLinearMapCLM`: `C^n` for every `n ≤ ∞`, over any nontrivially normed
   field, through the closed range of the inclusion (`LinearIsometry.postcomp_comp_contDiff_iff`).
   Nothing divides by `(card ι)!`.
-* `cpolynomialAt_compContinuousLinearMapCLM_of_closedComplemented` and
+* `cpolynomialAt_compContinuousLinearMapCLM_of_closedComplemented`,
   `contDiff_compContinuousLinearMapCLM_of_closedComplemented`: continuously polynomial, hence
   `C^n` for every `n`, `ω` included, once the alternating maps are complemented in the
-  multilinear maps: a continuous left inverse of the inclusion carries the ambient family to the
-  alternating one. `_of_neZero` and `_of_finiteDimensional` supply the complements of
-  `FDeriv/ContinuousAlternatingMap/Complemented`.
+  multilinear maps.
+* `contDiff_compContinuousLinearMapCLM_of_neZero`,
+  `contDiff_compContinuousLinearMapCLM_of_finiteDimensional`: the two cases in which
+  `closedComplemented_range_toContinuousMultilinearMapCLM_of_neZero` and
+  `closedComplemented_range_toContinuousMultilinearMapCLM_of_finiteDimensional` supply the
+  complement.
 -/
 
 @[expose] public section

@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 /-!
 # Derivatives of polynomial functions
 
-Pinned Mathlib differentiates univariate polynomial functions (`Polynomial.hasStrictDerivAt`) and
+Mathlib differentiates univariate polynomial functions (`Polynomial.hasStrictDerivAt`) and
 knows that multivariate ones are analytic (`AnalyticAt.aeval_mvPolynomial`), but does not
 identify the Fréchet derivative of `x ↦ eval x p` with the formal partial derivatives. This file
 does so on `σ → 𝕜` for finite `σ`.
@@ -31,7 +31,7 @@ namespace MvPolynomial
 
 variable {𝕜 σ : Type*} [NontriviallyNormedField 𝕜] [Fintype σ]
 
-/-- The **derivative of a polynomial function** is given by the formal partial derivatives:
+/-- The derivative of a polynomial function is given by the formal partial derivatives:
 induction through `p * Xⱼ`, where the product rule produces `p(x) • projⱼ`, the `i = j` term of
 `∂ᵢ (p * Xⱼ) = ∂ᵢ p * Xⱼ + p * δᵢⱼ`. -/
 theorem hasStrictFDerivAt_eval (p : MvPolynomial σ 𝕜) (x : σ → 𝕜) :

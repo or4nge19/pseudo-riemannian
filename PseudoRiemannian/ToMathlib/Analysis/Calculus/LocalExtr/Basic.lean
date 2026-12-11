@@ -15,9 +15,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 `HasFDerivWithinAt.eventually_add_smul_lt`: a real function with derivative `f'` within `s` at `x`
 decreases strictly along every direction `v` with `f' v < 0` whose small forward ray stays in `s`.
 This is the strict converse half of Fermat's `IsLocalMaxOn.hasFDerivWithinAt_nonpos`.
-
-Upstream target: `Mathlib/Analysis/Calculus/LocalExtr/Basic.lean`, beside
-`IsLocalMaxOn.hasFDerivWithinAt_nonpos`.
 -/
 
 @[expose] public section
@@ -27,7 +24,7 @@ open scoped Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **A direction of negative derivative is a strict descent direction**: if `f` has derivative
+/-- A direction of negative derivative is a strict descent direction: if `f` has derivative
 `f'` within `s` at `x`, `f' v < 0`, and `x + t • v ∈ s` for small `t > 0`, then
 `f (x + t • v) < f x` for small `t > 0`. -/
 theorem HasFDerivWithinAt.eventually_add_smul_lt {f : E → ℝ} {f' : E →L[ℝ] ℝ} {s : Set E}

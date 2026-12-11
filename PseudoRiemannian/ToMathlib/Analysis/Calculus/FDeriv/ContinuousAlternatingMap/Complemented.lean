@@ -28,10 +28,14 @@ is, the inclusion has a continuous linear left inverse, in two situations.
   right-hand side, applied to a multilinear map, is the left inverse. Completeness of `𝕜` makes
   the coordinate functionals of `E` continuous (`LinearMap.continuous_of_finiteDimensional`).
 
-## Main results
+## Main statements
 
-* `ContinuousAlternatingMap.closedComplemented_range_toContinuousMultilinearMapCLM_of_neZero`
-  and its `_of_finiteDimensional` sibling: the two complements.
+In the namespace `ContinuousAlternatingMap`:
+
+* `closedComplemented_range_toContinuousMultilinearMapCLM_of_neZero`: the complement when
+  `(card ι)!` is nonzero in `𝕜`.
+* `closedComplemented_range_toContinuousMultilinearMapCLM_of_finiteDimensional`: the complement on
+  a finite-dimensional `E` over a complete field.
 -/
 
 @[expose] public section

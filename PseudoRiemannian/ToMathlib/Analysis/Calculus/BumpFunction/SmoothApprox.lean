@@ -14,28 +14,28 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Convolution
 /-!
 # `C¹` approximation by smooth maps
 
-Mathlib's `Analysis/Calculus/BumpFunction/SmoothApprox.lean` approximates in `C⁰` only. Here a map
-`C¹` on an open set, or within a convex set with interior, is approximated on a compact set together
-with its derivative by `C^∞` maps whose values stay in the closed convex hull of its own values.
+`Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox` approximates in `C⁰` only. Here a map `C¹`
+on an open set of a finite-dimensional real space, or within a convex set with interior, is
+approximated on a compact set together with its derivative by `C^∞` maps whose values stay in the
+closed convex hull of its own values.
+
+## Main statements
 
 * `ContDiffOn.exists_contDiff_hasCompactSupport_eqOn`: a `C^n` map on an open set agrees near a
-  compact subset with a compactly supported `C^n` map on the whole space (a cutoff from
-  `exists_contMDiff_support_eq_eq_one_iff`, as in `Analysis/Distribution/AEEqOfIntegralContDiff`).
-* `ContDiffOn.exists_contDiff_approx_of_isOpen`: convolve that extension with a normed bump of
-  radius below the moduli of uniform continuity of the map and its derivative
-  (`ContDiffBump.dist_normed_convolution_le`, `HasCompactSupport.hasFDerivAt_convolution_right`);
-  values are averages (`ContDiffBump.normed_convolution_mem`).
-* `ContDiffOn.exists_contDiff_approx_of_convex`: first push into the interior by the homothety
-  `x ↦ (1 - t) • a + t • x` towards an interior point `a`, uniformly close for `t` near `1` on the
-  compact set (`IsCompact.eventually_forall_of_forall_eventually`), then the open case.
+  compact subset with a compactly supported `C^n` map on the whole space.
+* `ContDiffOn.exists_contDiff_approx_of_isOpen`: `C¹` approximation on an open set, by convolving
+  that extension with a normed bump of small radius.
+* `ContDiffOn.exists_contDiff_approx_of_convex`: `C¹` approximation within a convex set with
+  interior, after pushing into the interior by a homothety towards an interior point.
 
-Forced in the extension lemma: finite dimension (in infinite dimension compact sets have empty
-interior, so a continuous compactly supported map vanishes and `h = 1` has no such extension) and
-`n : ℕ∞` rather than `ω` (on a nonzero space an analytic compactly supported map vanishes). In the
-approximations, finite dimension and `CompleteSpace F` enter through the convolution (Haar measure,
-Bochner integral) with no falsifier on record: owed, as is `C^r` approximation in the `C^r` norm.
-Convexity with nonempty interior is the homothety route and makes `fderivWithin` unique
-(`uniqueDiffOn_convex`).
+## Implementation notes
+
+In the extension lemma `n : ℕ∞` cannot rise to `ω`: on a nonzero space an analytic compactly
+supported map vanishes.
+
+## TODO
+
+* Approximation in the `C^r` norm for `r ≥ 2`.
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ open scoped Topology ContDiff Convolution Manifold
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Compactly supported extension**: a `C^n` map on an open set `W` agrees on a thickening of a
+/-- Compactly supported extension: a `C^n` map on an open set `W` agrees on a thickening of a
 compact `K ⊆ W` with a compactly supported `C^n` map on the whole space. -/
 theorem ContDiffOn.exists_contDiff_hasCompactSupport_eqOn {n : ℕ∞} {W K : Set E} {h : E → F}
     (hh : ContDiffOn ℝ n h W) (hW : IsOpen W) (hK : IsCompact K) (hKW : K ⊆ W) :
@@ -72,7 +72,7 @@ theorem ContDiffOn.exists_contDiff_hasCompactSupport_eqOn {n : ℕ∞} {W K : Se
 
 variable [CompleteSpace F]
 
-/-- **`C¹` approximation on an open set**: a map `C¹` on an open `W` is approximated with its
+/-- `C¹` approximation on an open set: a map `C¹` on an open `W` is approximated with its
 derivative on a compact `K ⊆ W` by `C^∞` maps with values in the closed convex hull of `h '' W`. -/
 theorem ContDiffOn.exists_contDiff_approx_of_isOpen {W K : Set E} {h : E → F}
     (hh : ContDiffOn ℝ 1 h W) (hW : IsOpen W) (hK : IsCompact K) (hKW : K ⊆ W) {ε : ℝ}
@@ -109,7 +109,7 @@ theorem ContDiffOn.exists_contDiff_approx_of_isOpen {W K : Set E} {h : E → F}
       fun y hy ↦ (h₂ ((mem_ball.1 hy).trans_le
         ((min_le_right _ _).trans (min_le_right _ _)))).le).trans_lt (half_lt_self hε)
 
-/-- **`C¹` approximation on a convex set** (F4): a map `C¹` within a convex set with interior is
+/-- `C¹` approximation on a convex set: a map `C¹` within a convex set with interior is
 approximated, with its derivative, on compacts by `C^∞` maps whose values stay in the closed convex
 hull of its values. -/
 theorem ContDiffOn.exists_contDiff_approx_of_convex {s U K : Set E} (hs : Convex ℝ s)

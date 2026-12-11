@@ -13,25 +13,24 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Det
 /-!
 # Stokes on a closed half-space
 
-`setIntegral_extDeriv_halfSpace_eq` (Bourbaki, *Variétés* 11.2.1, the model case): on a real
-space of dimension `k + 1`, for a compactly supported `k`-form `τ` that is `C¹` on the closed
-half-space `{ℓ ≤ c}`, the oriented integral of `dτ` over the open half-space is the integral of
-`τ` over the hyperplane `{ℓ = c}`, parametrized by `w ↦ p + L w` from any `k`-dimensional space
-and oriented outward-first by a unit normal `n`, `ℓ n = 1`. The integrals are against the Haar
-measures of the model bases `finBasisOfFinrankEq`, the readings of the density integral of
-`DifferentialForm/Density.lean` on a model space.
+On an oriented real space of dimension `k + 1`, let `τ` be a compactly supported `k`-form that is
+`C¹` on the closed half-space `{ℓ ≤ c}`. The oriented integral of `dτ` over the open half-space is
+the integral of `τ` over the hyperplane `{ℓ = c}`, parametrized by `w ↦ p + L w` from any
+`k`-dimensional space and oriented outward-first by a normal `n` with `ℓ n = 1`
+(`setIntegral_extDeriv_halfSpace_eq`). This is the model case of Bourbaki, *Variétés* 11.2.3, with
+the boundary orientation of 11.2.1. The integrals are against the Haar measures of the bases
+`Module.finBasisOfFinrankEq`.
 
-Route: the oriented density does not depend on the basis
-(`Module.Basis.setIntegral_addHaar_eq_of_abs_det`); in the basis `(n, L ∘ b₁)` the linear
-isomorphism `(t, w) ↦ t • n + L w` carries `volume.prod μ₁` to the Haar measure; `dτ` on that frame
-is the alternating sum of the directional derivatives of the coefficient maps
-(`extDeriv_apply`); the normal one integrates to the boundary values
+## Implementation notes
+
+The oriented density does not depend on the basis
+(`Module.Basis.setIntegral_addHaar_eq_of_abs_det`). In the frame `(n, L ∘ b₁)`, `dτ` is the
+alternating sum of directional derivatives: the normal one integrates to the boundary values
 (`MeasureTheory.integral_Iic_prod_fderiv_eq_of_contDiffOn`), the tangential ones to `0`
-(`MeasureTheory.integral_Iic_prod_fderiv_inr_eq_zero`); a translation in `E₁` moves `c • n` to `p`.
+(`MeasureTheory.integral_Iic_prod_fderiv_inr_eq_zero`).
 
-`τ` is asked `C¹` only on the closed half-space (a form `C¹` up to the boundary of a polyhedron and
-arbitrary outside it). Upstream target: `Mathlib/Analysis/Calculus/DifferentialForm/`, beside the
-boundaryless `integral_extDeriv_apply_eq_zero_of_integrable`.
+Bourbaki asks the form to be `C¹` on the whole space; here `τ` is `C¹` only on the closed
+half-space, as a form `C¹` up to the boundary of a polyhedron is.
 -/
 
 @[expose] public section
@@ -48,7 +47,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E₁] [BorelSpace E₁] {k : ℕ} [Fact (finrank ℝ E = k + 1)]
   [Fact (finrank ℝ E₁ = k)]
 
-/-- **Stokes on a closed half-space** (Bourbaki, *Variétés* 11.2.1, the model case): for a
+/-- **Stokes on a closed half-space** (the model case of Bourbaki, *Variétés* 11.2.3): for a
 compactly supported `k`-form `τ` on `E`, `C¹` on `{ℓ ≤ c}`, the oriented integral of `dτ` over
 the half-space is the integral of `τ` over the hyperplane `{ℓ = c}`, parametrized by
 `w ↦ p + L w` and oriented outward-first by `n` (`ℓ n = 1`). -/

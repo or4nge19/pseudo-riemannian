@@ -13,31 +13,32 @@ public import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # `C^r` extension across a polyhedral cone
 
-Hestenes reflection (Stokes F5): a map `C^r` within `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`, `r : ℕ`, `U`
-open, the cone with nonempty interior, is the restriction of a map `C^r` on an open set
-containing it (`ContDiffOn.exists_isOpen_contDiffOn_extension`); for linearly independent `ℓ`
-this is the local form `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`. One facet at
-a time: the oblique reflections `y ↦ y + (cᵢ - 1) ℓ(y) v` (`cᵢ < 0`, `ℓ v = 1`) fix the facet,
-map `{ℓ ≤ 0}` into `{ℓ ≥ 0}`, and keep the other constraints when `v` is interior; the weights
-`aᵢ` solve the Vandermonde system `∑ aᵢ cᵢ ^ k = 1`, `k ≤ r`
-(`Matrix.exists_sum_mul_pow_eq_of_injective`), which is exactly the matching of the two Taylor
-series on the facet (`ContinuousMultilinearMap.sum_smul_compContinuousLinearMap_id_add_smulRight`);
-the pieces glue by `HasFTaylorSeriesUpToOn.union`.
+Let `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` be a polyhedral cone with nonempty interior in a real normed
+space, and `U` an open set. A map `C^r` within `C ∩ U`, `r : ℕ`, is the restriction of a map `C^r`
+on an open set containing `C ∩ U`. This is Hestenes reflection, one facet at a time: the oblique
+reflections `y ↦ y + (cᵢ - 1) ℓ(y) v` (`cᵢ < 0`, `ℓ v = 1`) fix the facet and map `{ℓ ≤ 0}` into
+`{ℓ ≥ 0}`, and weights solving a Vandermonde system match the two Taylor series on the facet.
 
-Hypotheses. No completeness and no finite dimensionality (Final6's `FiniteDimensional ℝ E` on
-the local form is cut): only uniqueness of derivatives within the convex cone, which its interior
-point gives. Forced: `IsOpen U` (`s = ∅`, `r = 1`, `U = {0} ∪ {1 / n}`, `f (1 / n) = (-1) ^ n / n²`
-is `C¹` within `U` with derivative `0`, while a `C¹` extension has slopes near `±2` on
-`[1 / (n + 1), 1 / n]`). The route's, not shown forced: nonempty interior (cones with empty
-interior are Whitney's problem, owed); `r : ℕ` (`r + 1` moments; `r = ∞` needs Seeley's infinite
-family, owed, with whether `CompleteSpace F` is then forced); in the facet step, the stability of
-`A` along `v` and `0 < ℓ v`. Linear independence in the local form is one way to an interior
-point, not forced (a repeated functional).
+## Main statements
 
-Upstream target: a new `Mathlib/Analysis/Calculus/ContDiff/Extension.lean`;
-`HasFTaylorSeriesUpToOn.union` beside `HasFTaylorSeriesUpToOn.mono`, the multilinear identity in
-`Topology/Algebra/Module/Multilinear/Basic.lean`, the Vandermonde solution in
-`LinearAlgebra/Vandermonde.lean`.
+* `ContDiffOn.exists_isOpen_contDiffOn_extension`: extension across a polyhedral cone with
+  nonempty interior.
+* `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`: its local form for linearly
+  independent `ℓ`.
+* `HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg`: extension across one facet.
+* `HasFTaylorSeriesUpToOn.union`: Taylor series glue across relatively closed pieces.
+* `ContinuousMultilinearMap.sum_smul_compContinuousLinearMap_id_add_smulRight`: the matching of
+  Taylor series, given weights from `Matrix.exists_sum_mul_pow_eq_of_injective`.
+
+## Implementation notes
+
+Neither completeness nor finite dimension is assumed: the interior point of the convex cone makes
+derivatives within it unique. Openness of `U` is needed: with `s = ∅`, `U = {0} ∪ {1 / n}` and
+`f (1 / n) = (-1) ^ n / n²`, `f` is `C¹` within `U` but has no `C¹` extension.
+
+## TODO
+
+* Extension for `r = ∞` (Seeley), and across cones with empty interior (Whitney).
 -/
 
 @[expose] public section
@@ -57,7 +58,7 @@ theorem Matrix.exists_sum_mul_pow_eq_of_injective {K : Type*} [Field K] {n : ℕ
         (isUnit_iff_ne_zero.2 (det_vandermonde_ne_zero_iff.2 hc)), Matrix.vecMul_one] :
       b ᵥ* (vandermonde c)⁻¹ ᵥ* vandermonde c = b) k⟩
 
-/-- **Hestenes matching**: if `∑ aᵢ cᵢ ^ k = 1` for `k ≤ r`, the average of a multilinear map of
+/-- Hestenes matching: if `∑ aᵢ cᵢ ^ k = 1` for `k ≤ r`, the average of a multilinear map of
 arity `m ≤ r` over the maps `id + (cᵢ - 1) • (ℓ ⬝ v)` is the map itself (for `ℓ v = 1` these are
 the oblique reflections scaling `ℓ` by `cᵢ`; the identity does not need it). -/
 theorem ContinuousMultilinearMap.sum_smul_compContinuousLinearMap_id_add_smulRight
@@ -98,7 +99,7 @@ theorem ContinuousMultilinearMap.sum_smul_compContinuousLinearMap_id_add_smulRig
         ext k
         simp
 
-/-- **Gluing Taylor series** across relatively closed pieces: a series of `f` on `s` and on `t` is
+/-- Gluing Taylor series across relatively closed pieces: a series of `f` on `s` and on `t` is
 one on `s ∪ t` when neither piece accumulates at a point of the other outside it. Without that
 (`s = {0}`, `t = (0, 1]`, `f = 1` at `0` and `0` on `t`) continuity fails at the seam. -/
 theorem HasFTaylorSeriesUpToOn.union {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
@@ -144,7 +145,7 @@ theorem HasFTaylorSeriesUpToOn.sum {𝕜 E F : Type*} [NontriviallyNormedField �
     simp only [Finset.sum_insert hi]
     exact (h i (Finset.mem_insert_self i u)).add (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
 
-/-- **Hestenes extension across one facet**: a map with a Taylor series up to order `r : ℕ` on
+/-- Hestenes extension across one facet: a map with a Taylor series up to order `r : ℕ` on
 `A ∩ {0 ≤ ℓ} ∩ U`, `U` open, `A` stable under `y ↦ y + t • v` (`t ≥ 0`, `0 < ℓ v`), is the
 restriction to `{0 ≤ ℓ}` of a map `C^r` within `A ∩ W`, `W` an open set containing
 `{0 ≤ ℓ} ∩ U`: on `{ℓ < 0}` it is `∑ aᵢ f (y + (cᵢ - 1) ℓ(y) (ℓ v)⁻¹ v)`, `cᵢ = -(i + 1)`. -/
@@ -226,7 +227,7 @@ theorem HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg {E F : Type
           exact ⟨⟨hz.1.1, hz.2.2.out.le⟩, hz.2.1⟩) |>.congr (fun z hz ↦ by simp [hG, hz.2.2.out.le])
           (by simp [hG, hyU.2.out.le]))
 
-/-- **Hestenes extension across a polyhedral cone**: a map `C^r` (`r : ℕ`) within
+/-- Hestenes extension across a polyhedral cone: a map `C^r` (`r : ℕ`) within
 `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`, `U` open, the cone with nonempty interior, is the restriction of
 a map `C^r` on an open set containing `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`; one facet at a time by
 `HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg`, reflecting along an interior
@@ -274,10 +275,10 @@ theorem ContDiffOn.exists_isOpen_contDiffOn_extension {E F : Type*} [NormedAddCo
         hsub₁ ⟨hy.1 k (Finset.mem_insert_self k T), hy.2⟩⟩).trans
         (hEq₁ (hy.1 k (Finset.mem_insert_self k T)))⟩
 
-/-- **Extension across a simplicial cone** (F5, the L3a corner brick; Hestenes reflection in each
-active facet): a map `C^r` within `{∀ j, 0 ≤ ℓ j}`, `ℓ` independent, extends `C^r` near a point.
-The local form of `ContDiffOn.exists_isOpen_contDiffOn_extension`: independence gives `v` with
-`ℓ j v = 1` for all `j`, an interior point of the cone. -/
+/-- Extension across a simplicial cone: a map `C^r` within `{∀ j, 0 ≤ ℓ j}`, `ℓ` linearly
+independent, extends `C^r` near each point. This is the local form of
+`ContDiffOn.exists_isOpen_contDiffOn_extension`: independence gives `v` with `ℓ j v = 1` for all
+`j`, an interior point of the cone. -/
 theorem ContDiffOn.exists_contDiffOn_extension_of_linearIndependent {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
     [NormedSpace ℝ F] {d : ℕ} {ℓ : Fin d → E →L[ℝ] ℝ} (hℓ : LinearIndependent ℝ ℓ) {r : ℕ}

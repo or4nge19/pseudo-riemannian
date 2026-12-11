@@ -16,10 +16,8 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
   intersections of closed half-spaces) is conic at each of its points: near `p` it is `p` plus its
   positive tangent cone at `p`.
 
-The pin computes the positive tangent cone of `univ` only (`posTangentConeAt_univ`,
-`Analysis/Calculus/LocalExtr/Basic.lean`). Upstream target:
-`Mathlib/Analysis/Calculus/TangentCone/Real.lean` (its segment lemmas live in
-`LocalExtr/Basic.lean`, which is the import here).
+Mathlib computes the positive tangent cone of `univ` (`posTangentConeAt_univ`) but not of a
+half-space.
 -/
 
 @[expose] public section
@@ -29,7 +27,7 @@ open scoped Topology NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **The positive tangent cone of a closed half-space at a point of its bounding hyperplane** is
+/-- The positive tangent cone of a closed half-space at a point of its bounding hyperplane is
 the half-space through `0`. -/
 theorem posTangentConeAt_setOf_le (ℓ : E →L[ℝ] ℝ) (p : E) :
     posTangentConeAt {y | ℓ y ≤ ℓ p} p = {v | ℓ v ≤ 0} := by
@@ -42,7 +40,7 @@ theorem posTangentConeAt_setOf_le (ℓ : E →L[ℝ] ℝ) (p : E) :
   simpa [NNReal.smul_def] using
     mul_nonpos_of_nonneg_of_nonpos (c n).coe_nonneg (by simpa using hn : ℓ (d n) ≤ 0)
 
-/-- **A polyhedron is conic at each point**: near `p`, a finite union of finite intersections of
+/-- A polyhedron is conic at each point: near `p`, a finite union of finite intersections of
 closed half-spaces is `p` plus its positive tangent cone at `p` (only the pieces through `p`, and
 in them the half-spaces whose bounding hyperplane passes through `p`, matter). -/
 theorem eventuallyEq_setOf_sub_mem_posTangentConeAt {a b : ℕ} (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)

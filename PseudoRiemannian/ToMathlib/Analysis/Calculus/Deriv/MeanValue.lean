@@ -11,28 +11,25 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # Monotonicity criteria on a closed interval
 
-`antitoneOn_of_deriv_nonpos` on `D = [a, c]`, with the derivative given by `HasDerivAt` on the
-closed interval (which supplies continuity) and its sign required only on the interior `(a, c)`.
-This is the form in which ODE comparison arguments use it. A continuous function that
-decreases arbitrarily close to the initial point and has no critical point below its initial
-value is strictly decreasing on the whole interval; this uses a compact minimum and Fermat's
-theorem, with no continuity assumption on the derivative.
-
-The upstream home is `Mathlib/Analysis/Calculus/Deriv/MeanValue.lean`, next to
-`antitoneOn_of_hasDerivWithinAt_nonpos`.
+A function with a derivative at every point of `[a, c]`, nonpositive on `(a, c)`, is antitone on
+`[a, c]`. A continuous function that drops below its initial value arbitrarily close to the left
+endpoint, and has no critical point below that value, is strictly antitone on the whole interval;
+the proof uses a compact minimum and Fermat's theorem, with no continuity of the derivative.
 
 ## Main statements
 
-* `antitoneOn_Icc_of_hasDerivAt`.
-* `strictAntiOn_of_deriv_ne_zero_of_frequently_lt`.
+* `antitoneOn_Icc_of_hasDerivAt`: Mathlib's `antitoneOn_of_hasDerivWithinAt_nonpos` on `[a, c]`,
+  with `HasDerivAt` on the closed interval.
+* `strictAntiOn_of_deriv_ne_zero_of_frequently_lt`: no turning below the initial value.
 -/
 
 public section
 
 open Set
 
-/-- A function with nonpositive derivative on `(a, c)` is antitone on `[a, c]`
-(**`antitoneOn_of_deriv_nonpos`**). -/
+/-- A function with a derivative at every point of `[a, c]`, nonpositive on `(a, c)`, is antitone
+on `[a, c]`. This is Mathlib's `antitoneOn_of_hasDerivWithinAt_nonpos` for `D = Icc a c`, restated
+with `HasDerivAt` on the closed interval, which supplies continuity. -/
 theorem antitoneOn_Icc_of_hasDerivAt {f f' : ℝ → ℝ} {a c : ℝ}
     (hf : ∀ x ∈ Icc a c, HasDerivAt f (f' x) x) (hneg : ∀ x ∈ Ioo a c, f' x ≤ 0) :
     AntitoneOn f (Icc a c) := by
@@ -44,7 +41,7 @@ theorem antitoneOn_Icc_of_hasDerivAt {f f' : ℝ → ℝ} {a c : ℝ}
     rw [(hf x (Ioo_subset_Icc_self hx)).deriv]
     exact hneg x hx
 
-/-- **No turning below the initial value.** If a continuous function decreases arbitrarily
+/-- No turning below the initial value. If a continuous function decreases arbitrarily
 close to the left endpoint and has no critical point below its initial value, it strictly
 decreases on the whole interval. Differentiability is needed only below that value. -/
 theorem strictAntiOn_of_deriv_ne_zero_of_frequently_lt {f f' : ℝ → ℝ} {a b : ℝ}

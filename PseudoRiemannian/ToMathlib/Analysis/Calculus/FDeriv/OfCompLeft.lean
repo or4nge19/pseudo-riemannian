@@ -17,9 +17,6 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Equiv
 `HasFDerivWithinAt.mapsTo_posTangentConeAt`; for `⊆`, a local inverse of `f` on `s` is continuous
 at `f x` by Mathlib's lower bound `HasFDerivWithinAt.isTheta_sub` and differentiable there by the
 easy half of the inverse function theorem (`HasFDerivWithinAt.of_local_left_inverse`).
-
-Upstream target: `Mathlib/Analysis/Calculus/FDeriv/OfCompLeft.lean`, after
-`HasFDerivWithinAt.of_local_left_inverse` (with `mapsTo_posTangentConeAt` imported from `Equiv`).
 -/
 
 @[expose] public section
@@ -30,7 +27,7 @@ open scoped Topology
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {f : E → F} {s : Set E} {t : Set F} {x : E}
 
-/-- **A map carrying a germ onto a germ carries positive tangent cones onto each other**: if `f`
+/-- A map carrying a germ onto a germ carries positive tangent cones onto each other: if `f`
 has the invertible derivative `f'` within `s` at `x ∈ s` and carries the germ of `s` at `x` onto
 the germ of `t` at `f x`, then `f'` carries the positive tangent cone of `s` at `x` onto that of
 `t` at `f x`. -/

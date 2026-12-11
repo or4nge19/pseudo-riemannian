@@ -16,19 +16,20 @@ Finitely many functions `F k` with derivatives `ℓ k` at `a` are carried to the
 `y ↦ y - a + R (fun k ↦ F k y - ℓ k (y - a))`, `R` any continuous linear map into `E` from the
 coordinates: when `R` is a right inverse of `(ℓ k)_k` (independent `ℓ`,
 `LinearIndependent.exists_continuousLinearMap_apply_eq`), `ℓ k` of the map is `F k`, and its
-derivative at `a` is the identity whatever `R` is. This file owns:
+derivative at `a` is the identity whatever `R` is. A map `C^n` within a curved corner is then
+extended by straightening the corner with the inverse function theorem, extending across the
+polyhedral cone (`ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`) and pulling back.
+
+## Main statements
 
 * `hasStrictFDerivAt_sub_add_pi_sub`, `contDiffAt_sub_add_pi_sub`: the derivative of the
   straightening is the identity, and it is as smooth as the `F k`.
 * `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv`: a map `C^n` (`n : ℕ`,
   `1 ≤ n`) within a curved corner `{∀ j, h j ≤ 0}` near `a`, the `h j` continuous at `a` and the
   active ones `C^n` there with independent derivatives, is near `a` the restriction of a map
-  `C^n` on a neighbourhood. At the vertex (`..._of_eq_zero`, every `h j a = 0`): straighten the
-  corner by the inverse function theorem, extend across the polyhedral cone
-  (`ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`), pull back; inactive
-  constraints are strictly signed near `a`.
-
-`1 ≤ n` is the route's: the straightening needs `C¹` constraints.
+  `C^n` on a neighbourhood.
+* `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv_of_eq_zero`: the same at
+  the vertex, where every `h j` vanishes.
 -/
 
 @[expose] public section
@@ -58,7 +59,7 @@ theorem contDiffAt_sub_add_pi_sub {𝕜 E ι : Type*} [NontriviallyNormedField �
     (contDiffAt_pi.2 fun k ↦ (hF k).sub ((ℓ k).contDiff.contDiffAt.comp a
       (contDiffAt_id.sub contDiffAt_const))))
 
-/-- **Extension across a transversal corner at its vertex**: a map `C^n` (`n : ℕ`, `1 ≤ n`)
+/-- Extension across a transversal corner at its vertex: a map `C^n` (`n : ℕ`, `1 ≤ n`)
 within `{y | ∀ j, h j y ≤ 0} ∩ U`, `U` open, at a point `a ∈ U` where every `h j` vanishes, is
 `C^n` and has independent derivatives, is near `a` the restriction of a map `C^n` on a
 neighbourhood. -/
@@ -107,7 +108,7 @@ theorem ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv_of_eq
   rw [comp_apply, hGf ⟨hcone ▸ fun j ↦ (hℓΨ y j).trans_le (hy.1 j), hy.2.1.1⟩, comp_apply]
   exact congrArg f (e.left_inv hy.2.1.2)
 
-/-- **Extension across a transversal corner** (Hestenes, through the inverse function theorem): a
+/-- Extension across a transversal corner (Hestenes, through the inverse function theorem): a
 map `C^n` (`n : ℕ`, `1 ≤ n`) within `{y | ∀ j, h j y ≤ 0}` on a neighbourhood of `a`, every `h j`
 continuous at `a`, the active ones (`h j a = 0`) `C^n` at `a` with independent derivatives, is
 near `a` the restriction of a map `C^n` on a neighbourhood. Inactive constraints are strictly

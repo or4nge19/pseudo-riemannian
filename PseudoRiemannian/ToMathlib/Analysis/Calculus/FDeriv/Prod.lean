@@ -14,9 +14,7 @@ On a set of the form `s ×ˢ univ`, the derivative of a map within the set in a 
 is the derivative of its slice `b ↦ f (a, b)`, which is unrestricted: the slice maps `univ` into
 `s ×ˢ univ`. This is the partial derivative in the fibre variable of a map read in a product chart
 of a bundle, whose base variable ranges over a model with corners while the fibre variable is
-free.
-
-Upstream target: `Mathlib/Analysis/Calculus/FDeriv/Prod.lean`.
+free (`DifferentiableWithinAt.hasFDerivAt_curry_prod_univ`, `fderivWithin_prod_univ_apply_inr`).
 -/
 
 @[expose] public section
