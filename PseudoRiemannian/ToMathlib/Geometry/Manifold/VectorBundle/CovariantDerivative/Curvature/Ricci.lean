@@ -28,6 +28,7 @@ Levi-Civita connection Ricci is symmetric (`IsMetricCompatible.ricci_symm`).
 
 * `CovariantDerivative.ricci_apply`: the defining trace.
 * `CovariantDerivative.ricci_eq_zero_of_curvatureTensor_eq_zero`: flat connections are Ricci flat.
+* `CovariantDerivative.ricci_congr`: Ricci depends on the connection only through its curvature.
 
 ## References
 
@@ -81,5 +82,16 @@ theorem ricci_eq_zero_of_curvatureTensor_eq_zero {x : M} (hR : cov.curvatureTens
     ext w
     simp [hR]
   simpa using! congrArg (LinearMap.trace ℝ (TangentSpace I x)) hzero
+
+variable {cov} in
+/-- Ricci curvature depends on the connection only through its curvature tensor. -/
+theorem ricci_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    [ContMDiffCovariantDerivative cov' 1] (hR : cov.curvatureTensor = cov'.curvatureTensor) :
+    cov.ricci = cov'.ricci := by
+  funext x
+  ext u v
+  rw [ricci_apply, ricci_apply]
+  exact congrArg (LinearMap.trace ℝ (TangentSpace I x))
+    (LinearMap.ext fun w ↦ by simp only [LinearMap.coe_mk, AddHom.coe_mk, hR])
 
 end CovariantDerivative

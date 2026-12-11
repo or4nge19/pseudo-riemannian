@@ -16,6 +16,8 @@ warped product of the static base with the unit sphere, warped by the radial coo
 records that it solves `G + Λ g = 0`, wherever `r > 0` and `F(r) ≠ 0`, so that the horizon algebra
 of `SdS.lapse` (`SdS.exists_horizons`) is the horizon algebra of a vacuum of general relativity.
 It is the case `k = 1` of the host theorem `IsWarpedProduct.isEinsteinVacuum_of_kottler`.
+The static region `{r > 0, F(r) > 0}` is nonempty exactly when `m ≤ 0` or `9m²Λ < 1`
+(`SdS.exists_lapse_pos_iff`).
 
 The fibre enters only through `Ric^F = g_F`, which the unit two-sphere satisfies
 (`IsQuadricImmersion.ricci_eq` for `isQuadricImmersion_coe_sphere`).

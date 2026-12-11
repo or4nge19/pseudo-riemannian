@@ -33,6 +33,8 @@ and every signature; the unit sphere has `K = 1`.
   `HasConstantCurvatureAt.scalarCurvature_eq`: **constant curvature `K` has `Ric = (n - 1) K g`
   and `scal = n (n - 1) K`**.
 * `CovariantDerivative.scalarCurvature_eq_zero_of_curvatureTensor_eq_zero`: flat connections.
+* `CovariantDerivative.scalarCurvature_congr`: scalar curvature depends on the connection only
+  through its curvature.
 
 ## References
 
@@ -145,5 +147,13 @@ variable (cov)
 theorem scalarCurvature_eq_zero_of_curvatureTensor_eq_zero {x : M}
     (hR : cov.curvatureTensor x = 0) : cov.scalarCurvature x = 0 := by
   simp [scalarCurvature, cov.ricci_eq_zero_of_curvatureTensor_eq_zero hR]
+
+variable {cov} in
+/-- Scalar curvature depends on the connection only through its curvature tensor. -/
+theorem scalarCurvature_congr {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    [ContMDiffCovariantDerivative cov' 1] (hR : cov.curvatureTensor = cov'.curvatureTensor) :
+    cov.scalarCurvature = cov'.scalarCurvature := by
+  funext x
+  rw [scalarCurvature, scalarCurvature, ricci_congr hR]
 
 end CovariantDerivative

@@ -31,6 +31,8 @@ these are the black-hole and cosmological horizons `r_b`, `r_c`, and `η(r_c) �
 ## Main statements
 
 * `mul_lapse`: off the pole, `r F(r) = r − 2m − Λr³/3`.
+* `mul_mul_lapse`: the extremal factorization
+  `27m² r F(r) = −(r − 3m)²(r + 6m) − (9m²Λ − 1) r³`.
 * `two_sub_eq_of_lapse_eq_zero`: `2 − η = 6m/r` at every root (II.sec:4d).
 * `hasDerivAt_lapse`: `F'(r) = 2m/r² − 2Λr/3` off the pole.
 * `sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero`, `sub_one_mem_Ioo_iff_of_lapse_eq_zero`: at a
@@ -39,6 +41,8 @@ these are the black-hole and cosmological horizons `r_b`, `r_c`, and `η(r_c) �
 * `add_add_eq_zero_of_lapse_eq_zero`: three distinct roots of `F` sum to zero.
 * `exists_horizons`: for `m, Λ > 0` and `9m²Λ < 1`, exactly two positive roots,
   `r_b ∈ (2m, 3m)` and `r_c > 3m`, and `η(r_c) ∈ (0, 2)`.
+* `lapse_nonpos`, `exists_lapse_pos_iff`: **the static region `{r > 0, F(r) > 0}` is nonempty
+  exactly when `m ≤ 0` or `9m²Λ < 1`**; at and beyond the Nariai bound it is empty.
 * `recoilCoupling_eq`, `recoilCoupling_eq_of_lapse_eq_zero`: the recoil coupling
   `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}`, with `δ = 6GM/r_c`, resp. `δ = 2 − η` at a root.
 
@@ -77,6 +81,16 @@ theorem mul_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     r * lapse m Λ r = r - 2 * m - Λ * r ^ 3 / 3 := by
   unfold lapse
   field_simp
+
+/-- **The extremal factorization**: off the pole,
+`27m² r F(r) = −(r − 3m)²(r + 6m) − (9m²Λ − 1) r³`. At the Nariai value `9m²Λ = 1` the cubic
+`r F(r)` has the double root `3m` and the root `−6m`. `r ≠ 0` is needed when `m ≠ 0`: at the pole
+the left side is `0` and the right side `−54m³`. -/
+theorem mul_mul_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    27 * m ^ 2 * (r * lapse m Λ r) =
+      -((r - 3 * m) ^ 2 * (r + 6 * m)) - (9 * m ^ 2 * Λ - 1) * r ^ 3 := by
+  rw [mul_lapse m Λ hr]
+  ring
 
 /-- At a horizon, `2 − η = 6m/r` with `η = Λr² − 1` (II.sec:4d): `F(r) = 0` reads
 `Λr² = 3 − 6m/r`. -/
@@ -224,6 +238,40 @@ theorem exists_horizons {m Λ : ℝ} (hm : 0 < m) (hΛ : 0 < Λ) (hsub : 9 * m ^
   · rintro (rfl | rfl)
     · exact ⟨by linarith, hFb⟩
     · exact ⟨by linarith, hFc⟩
+
+/-- **No static region at or beyond the Nariai bound**: for `m > 0` and `9m²Λ ≥ 1` the lapse is
+nowhere positive on `r > 0`, by the extremal factorization `mul_mul_lapse`. Each hypothesis is
+needed: `F(1) > 0` for `m = −1`, `Λ = 1`; `F(3) > 0` for `m = 1`, `Λ = 0`; `F(−1) > 0` for
+`m = Λ = 1`. -/
+theorem lapse_nonpos {m Λ r : ℝ} (hm : 0 < m) (hΛ : 1 ≤ 9 * m ^ 2 * Λ) (hr : 0 < r) :
+    lapse m Λ r ≤ 0 := by
+  nlinarith [mul_mul_lapse m Λ hr.ne',
+    mul_nonneg (sq_nonneg (r - 3 * m)) (by positivity : (0 : ℝ) ≤ r + 6 * m),
+    mul_nonneg (sub_nonneg.2 hΛ) (by positivity : (0 : ℝ) ≤ r ^ 3),
+    (by positivity : (0 : ℝ) < 27 * m ^ 2 * r)]
+
+/-- **The static region `{r > 0, F(r) > 0}` is nonempty exactly when `m ≤ 0` or `9m²Λ < 1`**.
+For `m ≤ 0` the lapse is positive at `r = 1 / (1 + |Λ|)`; for `m > 0`, `9m²Λ < 1` at `r = 3m`,
+where `F(3m) = (1 − 9m²Λ) / 3`; for `m > 0`, `9m²Λ ≥ 1` it is nowhere positive
+(`lapse_nonpos`). -/
+theorem exists_lapse_pos_iff {m Λ : ℝ} :
+    (∃ r, 0 < r ∧ 0 < lapse m Λ r) ↔ m ≤ 0 ∨ 9 * m ^ 2 * Λ < 1 := by
+  refine ⟨fun ⟨r, hr, hF⟩ ↦ ?_, fun h ↦ ?_⟩
+  · by_contra! h
+    exact (lapse_nonpos h.1 h.2 hr).not_gt hF
+  rcases le_or_gt m 0 with hm | hm
+  · refine ⟨1 / (1 + |Λ|), by positivity, ?_⟩
+    have hΛr : Λ * (1 / (1 + |Λ|)) ^ 2 ≤ 1 := by
+      rw [div_pow, one_pow, ← div_eq_mul_one_div, div_le_one (by positivity)]
+      nlinarith [le_abs_self Λ, abs_nonneg Λ]
+    have hm' : 0 ≤ -(2 * m / (1 / (1 + |Λ|))) :=
+      neg_nonneg.2 (div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity))
+    rw [lapse]
+    linarith
+  · refine ⟨3 * m, by positivity, ?_⟩
+    rw [lapse]
+    field_simp
+    nlinarith [h.resolve_left hm.not_ge]
 
 /-- The **recoil coupling** (II.sec:4d, Cui–Kolchmeyer (2.32)): with `γ = 16πG e^{2πt₀/β_c}` and
 `δ = 2 − η = 6GM/r_c`, `κ = 3γ/(4πδ) = (2r_c/M) e^{2πt₀/β_c}`, independent of `G`. For `M = 0`

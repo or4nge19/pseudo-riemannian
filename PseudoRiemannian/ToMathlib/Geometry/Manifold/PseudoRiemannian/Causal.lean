@@ -15,7 +15,8 @@ The time orientation is a vector field `T` taken as data: a tangent vector `v` a
 future-directed causal when it is causal with `⟪v, T x⟫ < 0`
 (`PseudoInnerProductSpace.IsFutureCausal`), the causal cone of `T x` (O'Neill, §5). For `T`
 timelike this is O'Neill's time orientation determined by `T` (Lemma 5.32), with no quotient by the
-choice of `T`.
+choice of `T`. Nothing in the definitions makes `T` timelike: for `T = 0`, `≪` is empty and `≤` is
+equality on every manifold (`not_chronoRel_zero`, `causalRel_zero_iff`).
 
 A **future-directed causal curve** on `[a, b]` is a `C¹` curve `γ : ℝ → M`, `a < b`, with
 future-directed causal velocity on `[a, b]`; timelike curves likewise. The causal relations of
@@ -46,6 +47,8 @@ future of a point of a Lorentz vector space is the point together with its futur
 
 * `CausalRel.trans`, `ChronoRel.trans`, `ChronoRel.causalRel`,
   `chronologicalFuture_subset_causalFuture`: the relations (O'Neill, §14).
+* `not_chronoRel_zero`, `causalRel_zero_iff`: for the zero field `≪` is empty and `≤` is
+  equality.
 * `CausalRel.le_of_mvfderiv_nonneg`, `CausalRel.eq_or_lt_of_mvfderiv_pos`: time functions.
 * `IsFutureCausalCurve.lorentzianLength_eq_integral_sqrt_abs`,
   `IsFutureTimelikeCurve.lorentzianLength_pos`: the Lorentzian length of causal curves.
@@ -188,6 +191,28 @@ theorem mem_chronologicalPast_iff : q ∈ chronologicalPast I T p ↔ p ∈ chro
 theorem chronologicalFuture_subset_causalFuture (p : M) :
     chronologicalFuture I T p ⊆ causalFuture I T p :=
   fun _ h ↦ ChronoRel.causalRel h
+
+/-! ### The zero field
+
+The relations take `T` as data, and nothing forces it to be timelike. For `T = 0` no vector has
+`⟪v, T⟫ < 0`: there are no future causal curves, `≪` is empty and `≤` is equality, on every
+manifold, Minkowski space included. The relations are O'Neill's for a timelike `T`. -/
+
+/-- No curve is future causal for the zero field. -/
+theorem not_isFutureCausalCurve_zero : ¬ IsFutureCausalCurve I 0 γ a b := fun ⟨hab, _, hγ⟩ ↦
+  (hγ a ⟨le_rfl, hab.le⟩).2.ne (PseudoInnerProductSpace.inner_zero_right _)
+
+/-- **For the zero field, `≪` is empty**, on every manifold. -/
+theorem not_chronoRel_zero : ¬ ChronoRel I (0 : Π x : M, TangentSpace I x) p q := fun h ↦ by
+  obtain ⟨_, ⟨_, _, _, hγ, -⟩, -⟩ := Relation.TransGen.head'_iff.mp h
+  exact not_isFutureCausalCurve_zero hγ.isFutureCausalCurve
+
+/-- **For the zero field, `≤` is equality**, on every manifold. -/
+theorem causalRel_zero_iff : CausalRel I (0 : Π x : M, TangentSpace I x) p q ↔ p = q := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ CausalRel.refl p⟩
+  obtain rfl | ⟨_, ⟨_, _, _, hγ, -⟩, -⟩ := Relation.ReflTransGen.cases_head_iff.mp h
+  · rfl
+  · exact absurd hγ not_isFutureCausalCurve_zero
 
 /-! ### Time functions -/
 
