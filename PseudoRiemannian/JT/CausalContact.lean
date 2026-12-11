@@ -106,39 +106,45 @@ theorem associated_η_dS2Null_eq_zero_iff (Y : Fin 3 → ℝ) {u v : ℝ} (huv :
   rw [associated_η_dS2Null_eq Y huv, div_eq_zero_iff, or_iff_left (sub_ne_zero.2 (Ne.symm huv)),
     sub_eq_zero, zeroCurveU, eq_div_iff hD]
 
-/-- **Lead time from the crossing point** (II.eq:leadtime). With `C = Y₁² + Y₂² − Y₀² > 0` and
+/-- **Lead time from the crossing point** (II.eq:leadtime). With `C = Y₁² + Y₂² − Y₀² ≥ 0` and
 `s = √C`, the hyperbolic subtraction of `tanh t_* = (Y₀Y₂ − Y₁ s)/(Y₁² + Y₂²)` from
-`tanh t_H = Y₂/Y₀` is `s / Y₁`. The crossing point exists iff `Y₂² < Y₀²`. -/
-theorem tanh_sub_eq_sqrt_div {Y₀ Y₁ Y₂ : ℝ} (h₀ : 0 < Y₀) (h₁ : 0 < Y₁) (h₂ : Y₂ ^ 2 < Y₀ ^ 2)
-    (hC : 0 < Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2) :
+`tanh t_H = Y₂/Y₀` is `s / Y₁`. The crossing point exists iff `Y₂² < Y₀²`, which forces `Y₀ ≠ 0`
+and `Y₀ Y₁ + Y₂ s ≠ 0`; the source's `Y₀, Y₁, C > 0` are not needed. At `Y₁ = 0` both sides are
+`0` only through `x / 0 = 0`; the statement has content for `Y₁ ≠ 0`. -/
+theorem tanh_sub_eq_sqrt_div {Y₀ Y₁ Y₂ : ℝ} (h₂ : Y₂ ^ 2 < Y₀ ^ 2)
+    (hC : 0 ≤ Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2) :
     (Y₂ / Y₀ - (Y₀ * Y₂ - Y₁ * √(Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2)) / (Y₁ ^ 2 + Y₂ ^ 2)) /
         (1 - Y₂ / Y₀ * ((Y₀ * Y₂ - Y₁ * √(Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2)) / (Y₁ ^ 2 + Y₂ ^ 2))) =
       √(Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2) / Y₁ := by
   set s := √(Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2)
-  have hs : s ^ 2 = Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2 := Real.sq_sqrt hC.le
-  have hspos : 0 < s := Real.sqrt_pos.2 hC
-  have hD : 0 < Y₁ ^ 2 + Y₂ ^ 2 := by positivity
+  have hs : s ^ 2 = Y₁ ^ 2 + Y₂ ^ 2 - Y₀ ^ 2 := Real.sq_sqrt hC
+  have hY0 : Y₀ ≠ 0 := by
+    rintro rfl
+    nlinarith [sq_nonneg Y₂]
+  have hD : 0 < Y₁ ^ 2 + Y₂ ^ 2 := by nlinarith [sq_nonneg Y₂, sq_pos_of_ne_zero hY0]
   have hdiff : (Y₀ * Y₁) ^ 2 - (Y₂ * s) ^ 2 = (Y₁ ^ 2 + Y₂ ^ 2) * (Y₀ ^ 2 - Y₂ ^ 2) := by
     rw [mul_pow Y₂ s, hs]
     ring
-  have hsq : (Y₂ * s) ^ 2 < (Y₀ * Y₁) ^ 2 := by nlinarith [mul_pos hD (sub_pos.2 h₂)]
-  have hK : 0 < Y₀ * Y₁ + Y₂ * s := by
-    linarith [(abs_lt_of_sq_lt_sq' hsq (by positivity)).1]
+  have hK : Y₀ * Y₁ + Y₂ * s ≠ 0 := fun hK ↦ (mul_pos hD (sub_pos.2 h₂)).ne' <| by
+    rw [← hdiff, eq_neg_of_add_eq_zero_left hK]
+    ring
   have h1 : 1 - Y₂ / Y₀ * ((Y₀ * Y₂ - Y₁ * s) / (Y₁ ^ 2 + Y₂ ^ 2)) =
       Y₁ * (Y₀ * Y₁ + Y₂ * s) / (Y₀ * (Y₁ ^ 2 + Y₂ ^ 2)) := by
-    rw [div_mul_div_comm, one_sub_div (by positivity)]
-    congr 1
+    field_simp
     ring
   have h2 : Y₂ / Y₀ - (Y₀ * Y₂ - Y₁ * s) / (Y₁ ^ 2 + Y₂ ^ 2) =
       s * (Y₀ * Y₁ + Y₂ * s) / (Y₀ * (Y₁ ^ 2 + Y₂ ^ 2)) := by
-    rw [div_sub_div _ _ h₀.ne' hD.ne']
-    congr 1
+    field_simp
     linear_combination (-Y₂) * hs
-  rw [h1, h2, div_div_div_cancel_right₀ (by positivity), mul_div_mul_right _ _ hK.ne']
+  rw [h1, h2]
+  rcases eq_or_ne Y₁ 0 with h | h
+  · simp [h]
+  · rw [div_div_div_cancel_right₀ (mul_ne_zero hY0 hD.ne'), mul_div_mul_right _ _ hK]
 
 /-- `tanh (2 artanh r) = 2r/(1 + r²)` in the rational form of II.eq:shocklead: for a null charge
 `2 η(Y_b, Y_a) = |Y_b|² + |Y_a|²`, so `|Y_b| |Y_a| / η(Y_b, Y_a) = 2r/(1 + r²)` with
-`r = |Y_a|/|Y_b|`. Both sides vanish at `b = 0`, so the source's hypothesis `0 < b` is dropped. -/
+`r = |Y_a|/|Y_b|`. At `b = 0` the left side vanishes and the right side is `0` through
+`a / 0 = 0`, so the source's hypothesis `0 < b` is dropped; it has content for `b ≠ 0`. -/
 theorem two_mul_div_one_add_sq (a b : ℝ) :
     a * b / ((a ^ 2 + b ^ 2) / 2) = 2 * (a / b) / (1 + (a / b) ^ 2) := by
   rcases eq_or_ne b 0 with rfl | hb
@@ -429,22 +435,32 @@ theorem exists_southBoundary_causalRel_exp_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < 
     Real.log_mul (Real.exp_pos t).ne' hw.ne', Real.log_exp, Real.log_one]
   constructor <;> intro h <;> linarith
 
-/-- **II.prop:causalcontact (iii), II.eq:leadtime** (HorizonAlgebras §6.3): let `Y⁰, Y¹ > 0`,
-`(Y²)² < (Y⁰)²` and `C = η (Y) > 0`. If the incoming geodesic `G₀ : t ↦ (sinh t, 0, cosh t)` meets
-the zero set at proper time `t_H`, and `t_*` is the last time on `G₀` from which a signal reaches
-the south boundary, then `tanh (t_H - t_*) = √C / Y¹`. Here `tanh t_H = Y²/Y⁰`, and by the
-signalling criterion `t_* = -ln v₊`, so `tanh t_* = (Y⁰Y² - Y¹√C)/((Y¹)² + (Y²)²)`
-(II.eq:tstar); the subtraction is **`tanh_sub_eq_sqrt_div`**. -/
+/-- **II.prop:causalcontact (iii), II.eq:leadtime** (HorizonAlgebras §6.3): let `Y⁰, Y¹ > 0` and
+`C = η (Y) > 0`. If the incoming geodesic `G₀ : t ↦ (sinh t, 0, cosh t)` meets the zero set at
+proper time `t_H`, and `t_*` is the last time on `G₀` from which a signal reaches the south
+boundary, then `tanh (t_H - t_*) = √C / Y¹`. Here `tanh t_H = Y²/Y⁰`, so the source's
+`(Y²)² < (Y⁰)²` follows from `|tanh| < 1`, and by the signalling criterion `t_* = -ln v₊`, so
+`tanh t_* = (Y⁰Y² - Y¹√C)/((Y¹)² + (Y²)²)` (II.eq:tstar); the subtraction is
+**`tanh_sub_eq_sqrt_div`**. -/
 theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
-    (hY2 : Y 2 ^ 2 < Y 0 ^ 2) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {tH tS : ℝ}
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {tH tS : ℝ}
     (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < tS) :
     Real.tanh (tH - tS) = √(η Y) / Y 1 := by
-  have habs : |Y 2| < Y 0 := abs_lt_of_sq_lt_sq hY2 hY0.le
-  have hα : 0 < Y 0 + Y 2 := by linarith [neg_abs_le (Y 2)]
-  have hβ : 0 < Y 0 - Y 2 := by linarith [le_abs_self (Y 2)]
+  rw [associated_η_apply] at hH
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons, mul_zero, add_zero] at hH
+  have htH : Real.tanh tH = Y 2 / Y 0 := by
+    rw [Real.tanh_eq_sinh_div_cosh, div_eq_div_iff (Real.cosh_pos tH).ne' hY0.ne']
+    linarith
+  have hlt : Y 2 < Y 0 := (div_lt_one hY0).1 (htH ▸ Real.tanh_lt_one tH)
+  have hgt : -Y 0 < Y 2 := by
+    rw [← neg_one_mul, ← lt_div_iff₀ hY0, ← htH]
+    exact Real.neg_one_lt_tanh tH
+  have hα : 0 < Y 0 + Y 2 := by linarith
+  have hβ : 0 < Y 0 - Y 2 := by linarith
   have hw : 0 < zeroCurveRoot Y 1 :=
     (southBoundary_data hα hβ hY1 hY hve).1.trans (southBoundary_data hα hβ hY1 hY hve).2.1
   have key (t : ℝ) : t < tS ↔ t < -Real.log (zeroCurveRoot Y 1) := by
@@ -452,12 +468,6 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
   have htS : tS = -Real.log (zeroCurveRoot Y 1) :=
     le_antisymm (le_of_forall_lt fun t ht ↦ (key t).mp ht)
       (le_of_forall_lt fun t ht ↦ (key t).mpr ht)
-  rw [associated_η_apply] at hH
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons, mul_zero, add_zero] at hH
-  have htH : Real.tanh tH = Y 2 / Y 0 := by
-    rw [Real.tanh_eq_sinh_div_cosh, div_eq_div_iff (Real.cosh_pos tH).ne' hY0.ne']
-    linarith
   have hs : √(η Y) ^ 2 = -Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2 := by rw [Real.sq_sqrt hY.le, η_apply]
   have hC : η Y = Y 1 ^ 2 + Y 2 ^ 2 - Y 0 ^ 2 := by rw [η_apply]; ring
   have htS' : Real.tanh tS = (Y 0 * Y 2 - Y 1 * √(η Y)) / (Y 1 ^ 2 + Y 2 ^ 2) := by
@@ -466,27 +476,27 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
     field_simp
     linear_combination (-(Y 0 * Y 2) + Y 1 ^ 2 + Y 1 * √(η Y) - Y 2 ^ 2) * hs
   rw [Real.tanh_sub, htH, htS', hC]
-  exact tanh_sub_eq_sqrt_div hY0 hY1 hY2 (by rw [← hC]; exact hY)
+  exact tanh_sub_eq_sqrt_div (sq_lt_sq' hgt hlt) (by rw [← hC]; exact hY.le)
 
 /-- **II.cor:leadtime, II.eq:shocklead** (HorizonAlgebras §6.3): for a single shock,
-`Y - Φ e₁` null with `Φ > 0`, the lead time `Δ = t_H - t_*` of
-`tanh_sub_eq_sqrt_div_of_signalling` has `tanh Δ = 2r/(1 + r²)` with `r = √C/Φ`, the ratio
-`𝒮_a/𝒮_b` of the dynamical entropies after and before the shock: `Δ = 2 artanh r`. The null charge
-gives `2 Φ Y¹ = Φ² + C` (**`two_mul_div_one_add_sq`**). -/
-theorem tanh_sub_eq_of_shock (hY0 : 0 < Y 0) (hY1 : 0 < Y 1) (hY2 : Y 2 ^ 2 < Y 0 ^ 2)
-    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {Φ : ℝ} (hΦ : 0 < Φ)
+`Y - Φ e₁` null, the lead time `Δ = t_H - t_*` of `tanh_sub_eq_sqrt_div_of_signalling` has
+`tanh Δ = 2r/(1 + r²)` with `r = √C/Φ`, the ratio `𝒮_a/𝒮_b` of the dynamical entropies after and
+before the shock: `Δ = 2 artanh r`. The null charge gives `2 Φ Y¹ = Φ² + C`
+(**`two_mul_div_one_add_sq**`), which with `Y¹, C > 0` forces the source's `Φ > 0`. -/
+theorem tanh_sub_eq_of_shock (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
+    (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {Φ : ℝ}
     (hshock : η (Y - Φ • Pi.single 1 1) = 0)
     {tH tS : ℝ} (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < tS) :
     Real.tanh (tH - tS) = 2 * (√(η Y) / Φ) / (1 + (√(η Y) / Φ) ^ 2) := by
-  rw [tanh_sub_eq_sqrt_div_of_signalling hY0 hY1 hY2 hY hve hH hS,
-    ← two_mul_div_one_add_sq]
+  rw [tanh_sub_eq_sqrt_div_of_signalling hY0 hY1 hY hve hH hS, ← two_mul_div_one_add_sq]
   have hs : √(η Y) ^ 2 = η Y := Real.sq_sqrt hY.le
   rw [η_apply] at hshock
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply] at hshock
   simp at hshock
+  have hΦ : 0 < Φ := by nlinarith [η_apply Y]
   have hY1' : Y 1 = (√(η Y) ^ 2 + Φ ^ 2) / 2 / Φ := by
     rw [hs, η_apply]
     field_simp

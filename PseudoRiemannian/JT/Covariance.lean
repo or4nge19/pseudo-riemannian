@@ -280,15 +280,16 @@ theorem associated_η_symm_diffeomorphOfIsOrthogonal_observer {Yb : Fin 3 → �
   simp [associated_η_apply]
 
 include hf in
-/-- **II.cor:leadtime, II.eq:shocklead in a general frame** (HorizonAlgebras §6.3): let
-`η Y_b > 0`, and let `f` be an orthochronous isometry of `(ℝ³, η)` with `f Y_b = |Y_b| e₁` (it
-exists, `exists_orthochronous_eq_smul_single`), so that the observer's pre-shock worldline is
+/-- **II.cor:leadtime, II.eq:shocklead in a general frame** (HorizonAlgebras §6.3): let `f` be an
+orthochronous isometry of `(ℝ³, η)` with `f Y_b = |Y_b| e₁` (it exists for `η Y_b > 0`,
+`exists_orthochronous_eq_smul_single`; the theorem does not assume `η Y_b > 0`, which follows
+from the single shock with `η Y_a > 0`), so that the observer's pre-shock worldline is
 `φ⁻¹(G₀)` (`associated_η_symm_diffeomorphOfIsOrthogonal_observer`). Let the pulse be a single
 shock, `f Y_a = f Y_b + g q Q(v̄)` with `g q > 0` and `v̄ < 0`, with `η Y_a > 0`, and let the
 antipodal boundary be `φ⁻¹(S)`, the south boundary of `f Y_a` carried back. If `φ⁻¹(G₀)` meets the
 zero set of `Y_a` at `t_H` and `t_*` is its last time of signalling to the antipodal boundary, then
 `tanh (t_H − t_*) = 2r/(1 + r²)` with `r = |Y_a|/|Y_b| = 𝒮_a/𝒮_b`, that is `t_H − t_* = Δ`. -/
-theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
+theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ}
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0)
     (hfb : f Yb = √(η Yb) • Pi.single 1 1) {g q v : ℝ} (hgq : 0 < g * q) (hv : v < 0)
     (hfa : f Ya = f Yb + (g * q) • nullCharge v) (hYa : 0 < η Ya) {tH tS : ℝ}
@@ -301,7 +302,6 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩) p) ↔
           t < tS) :
     Real.tanh (tH - tS) = 2 * (√(η Ya) / √(η Yb)) / (1 + (√(η Ya) / √(η Yb)) ^ 2) := by
-  have hΦ : 0 < √(η Yb) := Real.sqrt_pos.mpr hYb
   have hfo := isOrthogonal_iff_associated.mp hf
   have hYe : f Ya = √(η Yb) • Pi.single 1 1 + (g * q) • nullCharge v := by rw [hfa, hfb]
   have hηY : η (f Ya) = η Ya := by
@@ -315,14 +315,12 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
     ring
   have hY : 0 < η (f Ya) := hηY ▸ hYa
   have hgqv : g * q * v < 0 := mul_neg_of_pos_of_neg hgq hv
-  have hpos : 0 < √(η Yb) + 2 * (g * q) * v := pos_of_mul_pos_right (hηe ▸ hY) hΦ.le
+  have hpos : 0 < √(η Yb) + 2 * (g * q) * v :=
+    pos_of_mul_pos_right (hηe ▸ hY) (Real.sqrt_nonneg _)
   have hY1 : 0 < f Ya 1 := by
     rw [h1]
     linarith
   have hY0 : 0 < f Ya 0 := by rw [h0]; positivity
-  have hY2 : f Ya 2 ^ 2 < f Ya 0 ^ 2 := by
-    rw [h0, h2]
-    nlinarith [mul_pos (mul_pos hgq hgq) (pow_pos (neg_pos.mpr hv) 2)]
   have hshock : η (f Ya - √(η Yb) • Pi.single 1 1) = 0 := by
     rw [hYe, add_sub_cancel_left, QuadraticMap.map_smul, η_nullCharge, smul_zero]
   have hG (t : ℝ) : ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf
@@ -354,8 +352,8 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ} (hYb : 0 < η Yb)
     rw [h0, h2]
     nlinarith [mul_pos hgq (pow_pos (neg_pos.mpr hv) 2)]
   rw [← hηY]
-  exact tanh_sub_eq_of_shock hY0 hY1 hY2 hY (hv.trans (zeroCurveRoot_pos_lt hα hβ hY1 hY).1) hΦ
-    hshock hH' hS'
+  exact tanh_sub_eq_of_shock hY0 hY1 hY (hv.trans (zeroCurveRoot_pos_lt hα hβ hY1 hY).1) hshock
+    hH' hS'
 
 end Frame
 
