@@ -273,10 +273,11 @@ theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × �
     (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) h K hh hsymm hK hhK gs covs hgs hcovs
 
 /-- **De Sitter space with a constant scalar field solves the Einstein–scalar system**: `φ ≡ c`
-at a critical point of the potential, `V'(c) = 0`, with `Λ + κ V(c) = 3 / ℓ²`; the potential
-energy `V(c)` acts as a cosmological constant (`isEinsteinScalarSolution_const`). -/
+at a critical point of the potential (`V` has derivative `0` at `c`), with
+`Λ + κ V(c) = 3 / ℓ²`; the potential energy `V(c)` acts as a cosmological constant
+(`isEinsteinScalarSolution_const`). -/
 theorem isEinsteinScalarSolution_const_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
-    {ℓ : ℝ} [NeZero ℓ] {Λ κ c : ℝ} {V : ℝ → ℝ} (hc : deriv V c = 0)
+    {ℓ : ℝ} [NeZero ℓ] {Λ κ c : ℝ} {V : ℝ → ℝ} (hc : HasDerivAt V 0 c)
     (hΛ : Λ + κ * V c = 3 / ℓ ^ 2) :
     IsEinsteinScalarSolution (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) Λ κ (fun _ ↦ c) V :=
   isEinsteinScalarSolution_const (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F) hc

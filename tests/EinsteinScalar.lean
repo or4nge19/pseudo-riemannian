@@ -25,6 +25,11 @@ same holds for Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEin
 coupled system `PseudoRiemannian.IsEinsteinScalarSolution` is strictly stronger than Einstein's
 equation with a scalar source (`satisfiesEinstein_and_not_isEinsteinScalarSolution`).
 
+The coupled system asks for classical solutions: a `C²` field and a true derivative of the
+potential. The equations read with Mathlib's junk derivatives are satisfied by the discontinuous
+step field `1_{x > 0}` with `V = 0` and by `φ ≡ 0` at the kink of `V = |·|`, neither a solution
+(`step_not_isEinsteinScalarSolution`, `abs_not_isEinsteinScalarSolution`).
+
 Non-vacuity of the coupled system: de Sitter space of radius `ℓ` with the constant field `φ ≡ 0`
 and the potential `V(φ) = 1 + φ²` solves it at `Λ = 0`, `κ = 3 / ℓ²`, the potential energy `V(0)`
 supplying the curvature (`isEinsteinScalarSolution_deSitter_four`).
@@ -84,7 +89,8 @@ theorem satisfiesEinstein_and_not_isEinsteinScalarSolution (κ : ℝ) :
     SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
       ¬ IsEinsteinScalarSolution 𝓘(ℝ, V) V 0 κ (fun _ ↦ 0) id :=
   ⟨(satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).1,
-    fun h ↦ (satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).2 (h.2 0)⟩
+    fun h ↦ (satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).2
+      ((h.2 0).2.deriv).symm⟩
 
 /-- **The density hypothesis of `isEinsteinScalarSolution_iff_of_dense` is forced**: the flat
 metric with the smooth field `φ ≡ 0`, `dφ = 0` everywhere, and the smooth potential `V(φ) = φ`, at
@@ -95,6 +101,89 @@ theorem not_isEinsteinScalarSolution_iff_satisfiesEinstein :
         SatisfiesEinstein 𝓘(ℝ, V) V 0 1 (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id)) :=
   ⟨contMDiff_const, contDiff_id, fun h ↦ (satisfiesEinstein_and_not_isEinsteinScalarSolution 1).2
     (h.2 (satisfiesEinstein_and_not_isEinsteinScalarSolution 1).1)⟩
+
+section Junk
+
+open Filter Topology
+
+/-- The step field `1_{x > 0}` on the line. -/
+noncomputable def step (x : ℝ) : ℝ := if 0 < x then 1 else 0
+
+theorem not_continuousAt_step : ¬ ContinuousAt step 0 := by
+  intro h
+  have h1 : Tendsto step (𝓝[>] (0 : ℝ)) (𝓝 1) :=
+    tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun x (hx : 0 < x) ↦ by
+      simp [step, hx])
+  have h0 : Tendsto step (𝓝[>] (0 : ℝ)) (𝓝 (step 0)) := h.tendsto.mono_left nhdsWithin_le_nhds
+  have := tendsto_nhds_unique h1 h0
+  simp [step] at this
+
+/-- The junk differential of the step field is `0` everywhere, the jump included. -/
+theorem mvfderiv_step (x : ℝ) : mvfderiv 𝓘(ℝ, ℝ) step x = 0 := by
+  rw [mvfderiv_eq_fderiv]
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · have hev : step =ᶠ[𝓝 x] fun _ ↦ 0 := by
+      filter_upwards [eventually_lt_nhds hx] with y hy
+      simp [step, not_lt.2 hy.le]
+    rw [hev.fderiv_eq, fderiv_const_apply]
+    rfl
+  · exact fderiv_zero_of_not_differentiableAt fun h ↦ not_continuousAt_step h.continuousAt
+  · have hev : step =ᶠ[𝓝 x] fun _ ↦ 1 := by
+      filter_upwards [eventually_gt_nhds hx] with y hy
+      simp [step, hy]
+    rw [hev.fderiv_eq, fderiv_const_apply]
+    rfl
+
+theorem gradient_step : gradient 𝓘(ℝ, ℝ) step = gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) := by
+  funext x
+  simp only [gradient, mvfderiv_step, mvfderiv_const]
+
+theorem scalarFieldStress_step :
+    scalarFieldStress 𝓘(ℝ, ℝ) step (fun _ ↦ 0) =
+      scalarFieldStress 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) (fun _ ↦ 0) := by
+  funext x
+  simp only [scalarFieldStress, mvfderiv_step, mvfderiv_const, ← gradient_step]
+
+/-- The flat line solves the vacuum equation. -/
+theorem satisfiesEinstein_line : SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 1 0 :=
+  isLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1
+    ((isEinsteinVacuum_iff_satisfiesEinstein_zero 0 1).1 isEinsteinVacuum_trivialTangent)
+
+/-- **The `C²` conjunct of `IsEinsteinScalarSolution` is forced**: on the flat line, the
+discontinuous step field `1_{x > 0}` with `V = 0` satisfies Einstein's equation with its stress
+tensor and `□φ = V'(φ)`, both read with junk derivatives (`mvfderiv` is `0` at the jump), at every
+coupling; it is not a solution. -/
+theorem step_not_isEinsteinScalarSolution (κ : ℝ) :
+    ¬ ContinuousAt step 0 ∧
+      SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 κ (scalarFieldStress 𝓘(ℝ, ℝ) step fun _ ↦ 0) ∧
+      (∀ x, (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian step x =
+        deriv (fun _ : ℝ ↦ (0 : ℝ)) (step x)) ∧
+      ¬ IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ 0 κ step fun _ ↦ 0 := by
+  refine ⟨not_continuousAt_step, ?_, fun x ↦ ?_, fun h ↦
+    not_continuousAt_step ((h.2 0).1.continuousAt)⟩
+  · rw [scalarFieldStress_step, satisfiesEinstein_scalarFieldStress_const_iff]
+    simpa using satisfiesEinstein_line
+  · have hl : (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian step =
+        (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) := by
+      simp only [laplacian, gradient_step]
+    rw [hl, laplacian_const]
+    simp
+
+/-- **The true derivative in `IsEinsteinScalarSolution` is forced**: on the flat line, `φ ≡ 0`
+with the potential `V = |·|` satisfies Einstein's equation with its stress tensor and
+`□φ = deriv V (φ)`, `deriv V 0` being the junk `0` at the kink, at every coupling; it is not a
+solution. -/
+theorem abs_not_isEinsteinScalarSolution (κ : ℝ) :
+    SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 κ (scalarFieldStress 𝓘(ℝ, ℝ) (fun _ ↦ 0) fun t ↦ |t|) ∧
+      (∀ x, (leviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) x =
+        deriv (fun t : ℝ ↦ |t|) 0) ∧
+      ¬ IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ 0 κ (fun _ ↦ 0) fun t ↦ |t| := by
+  refine ⟨?_, fun x ↦ by rw [laplacian_const, deriv_abs_zero]; rfl, fun h ↦
+    not_differentiableAt_abs_zero (h.2 0).2.differentiableAt⟩
+  rw [satisfiesEinstein_scalarFieldStress_const_iff]
+  simpa using satisfiesEinstein_line
+
+end Junk
 
 end EinsteinScalarTest
 
@@ -113,6 +202,7 @@ theorem isEinsteinScalarSolution_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4
     [NeZero ℓ] :
     IsEinsteinScalarSolution (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) 0 (3 / ℓ ^ 2) (fun _ ↦ 0)
       (fun t ↦ 1 + t ^ 2) :=
-  isEinsteinScalarSolution_const_deSitter_four F (by simp) (by ring)
+  isEinsteinScalarSolution_const_deSitter_four F
+    (by simpa using ((hasDerivAt_id (0 : ℝ)).pow 2).const_add 1) (by ring)
 
 end EinsteinScalarDeSitterTest

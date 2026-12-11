@@ -24,8 +24,8 @@ Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupli
 A C¹ scalar field φ with potential *V*, *V*(φ) continuous, is such a matter model: its relative action
 −∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
 dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
-adds the Klein–Gordon equation □φ = *V*′(φ), which Einstein's equation implies only where
-dφ ≠ 0.
+asks φ to be C² and adds the Klein–Gordon equation □φ = *V*′(φ), with *V* differentiable at φ;
+Einstein's equation implies it only where dφ ≠ 0.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
 Einstein equations for four-dimensional de Sitter space, a critical point of the relative action
 with Λ = 3/ℓ², and the Kottler metric in static coordinates. On surfaces without boundary, the
