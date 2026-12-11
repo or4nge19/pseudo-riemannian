@@ -82,6 +82,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
