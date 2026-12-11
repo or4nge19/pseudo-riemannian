@@ -17,10 +17,10 @@ This file identifies the Euclidean Laplacian of a polynomial function on `Euclid
 with the polynomial Laplacian `MvPolynomial.laplacian`, and computes the Laplacian of the
 `0`-homogeneous extension `y ↦ p (y / ‖y‖)` of a harmonic homogeneous polynomial `p` of degree
 `ℓ` in `n = card ι` variables: away from the origin it is `−ℓ (ℓ + n − 2) ‖y‖⁻² p (y / ‖y‖)`.
-Classically the Laplace–Beltrami operator of the unit sphere acts on a function `f` as the
-Euclidean Laplacian of its `0`-homogeneous extension, restricted to the sphere, so this is the
-eigenvalue equation `−Δ_{Sⁿ⁻¹} Y = ℓ (ℓ + n − 2) Y` of spherical harmonics. No Laplace–Beltrami
-operator is defined here: statements use the extension.
+The Laplace–Beltrami operator of the unit sphere acts on a function as the Euclidean Laplacian
+of its `0`-homogeneous extension, restricted to the sphere, so this is the eigenvalue equation
+`−Δ_{Sⁿ⁻¹} Y = ℓ (ℓ + n − 2) Y` of spherical harmonics; no Laplace–Beltrami operator is defined
+here, and the statements use the extension.
 
 ## Main statements
 
@@ -84,13 +84,9 @@ theorem laplacian_eval_ofLp (p : MvPolynomial ι ℝ) :
   simp [PiLp.single_apply]
 
 open Filter Gradient Topology in
-/-- **Spherical harmonics are eigenfunctions of the spherical Laplacian**: for `p` harmonic and
+/-- Spherical harmonics are eigenfunctions of the spherical Laplacian: for `p` harmonic and
 homogeneous of degree `ℓ` in `n = card ι` variables, its `0`-homogeneous extension
-`y ↦ p (y / ‖y‖)` has Euclidean Laplacian `−ℓ (ℓ + n − 2) / ‖x‖² · p (x / ‖x‖)` at `x ≠ 0`. On
-the unit sphere this is the eigenvalue `−ℓ (ℓ + n − 2)` of the Laplace–Beltrami operator, which
-is the Euclidean Laplacian of the `0`-homogeneous extension. Near `x` the extension is
-`‖y‖^(−ℓ) p(y)`; the **Leibniz rule** combines `Δ p = 0`, `Δ ‖y‖^(−ℓ)` and **Euler's identity**
-`⟪y, ∇p⟫ = ℓ p`. -/
+`y ↦ p (y / ‖y‖)` has Euclidean Laplacian `−ℓ (ℓ + n − 2) / ‖x‖² · p (x / ‖x‖)` at `x ≠ 0`. -/
 theorem laplacian_comp_normalize {ℓ : ℕ} {p : MvPolynomial ι ℝ}
     (hp : p ∈ harmonicSubmodule ι ℝ ℓ) {x : EuclideanSpace ℝ ι} (hx : x ≠ 0) :
     Δ (fun y : EuclideanSpace ℝ ι => eval (⇑(‖y‖⁻¹ • y)) p) x =

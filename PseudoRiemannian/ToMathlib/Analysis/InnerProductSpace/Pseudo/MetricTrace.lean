@@ -15,16 +15,17 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 On a finite-dimensional pseudo-inner product space `V`, of any signature, the musical isomorphism
 `♯ = sharpL V` raises the second slot of a bilinear form `h : V →L[ℝ] V →L[ℝ] ℝ` to an endomorphism
-`♯ ∘ h`. Its trace is the metric trace `tr_g h = g^{ab} h_{ab}`, and the trace of the composite of
-two raised forms is the metric pairing `⟨h, k⟩_g = g^{ac} g^{bd} h_{ab} k_{dc}`. These are
-O'Neill's metric contractions (Chapter 2): `tr_g` of Ricci is scalar curvature (O'Neill,
-Definition 3.53), and the pairing gives the `|K|²` of the constraint equations. No positivity is
-used, so `|h|²_g` may have either sign.
+`♯ ∘ h`. Its trace is the metric trace `tr_g h = g^{ab} h_{ab}`, O'Neill's metric contraction
+(Chapter 2), and the trace of the composite of two raised forms is the pairing
+`⟨h, k⟩_g = g^{ac} g^{bd} h_{ab} k_{dc} = h_{ab} k^{ba}`. For symmetric `k` this is the scalar
+product induced on bilinear forms; in general it pairs `h` with the transpose of `k`. No
+positivity is used, so `|h|²_g` may have either sign.
 
 ## Main definitions
 
 * `PseudoInnerProductSpace.metricTrace`: the metric trace `tr_g h`.
-* `PseudoInnerProductSpace.metricInner`, `metricNormSq`: the metric pairing and square `|h|²_g`.
+* `PseudoInnerProductSpace.metricInner`, `metricNormSq`: the pairing `h_{ab} k^{ba}` and the square
+  `|h|²_g`.
 
 ## Main statements
 
@@ -46,18 +47,30 @@ used, so `|h|²_g` may have either sign.
 * `PseudoInnerProductSpace.trace_eq_of_inner_apply_eq`, `metricTrace_eq_of_apply_eq`,
   `metricTrace_eq_sum_swap`: metric adjoints have the same trace, so the metric trace does not see
   transposition.
-* `PseudoInnerProductSpace.metricTrace_eq_of_isometry`: **the metric trace is invariant under
-  isometries**, `tr_g (L^* h) = tr_g h` for a surjective isometric `L`.
-* `PseudoInnerProductSpace.metricTrace_eq_of_isotropic_pair`: **the metric trace in a null frame**
+* `PseudoInnerProductSpace.metricTrace_eq_of_isometry`: the metric trace is invariant under
+  isometries, `tr_g (L^* h) = tr_g h` for a surjective isometric `L`.
+* `PseudoInnerProductSpace.metricTrace_eq_of_isotropic_pair`: the metric trace in a null frame
   of a plane, `tr_g h = (h(a, b) + h(b, a)) / ⟪a, b⟫` for null `a`, `b` with `⟪a, b⟫ ≠ 0`.
 * `PseudoInnerProductSpace.exists_basis_inner_eq_zero`,
   `metricNormSq_eq_sum_of_inner_eq_zero`: on an orthogonal basis `v` (which exists, by Mathlib's
   `LinearMap.BilinForm.exists_orthogonal_basis`), the square of a symmetric form is
   `|h|²_g = ∑ᵢ ⟪(h vᵢ)♯, (h vᵢ)♯⟫ / ⟪vᵢ, vᵢ⟫`.
 * `PseudoInnerProductSpace.metricNormSq_nonneg`, `metricNormSq_eq_zero_iff`, `metricNormSq_pos`:
-  **in a positive definite metric the square of a symmetric form is nonnegative and vanishes only
-  at `0`**. Both hypotheses are forced: in `ℝ^{1,1}` the symmetric `dt ⊗ dx + dx ⊗ dt` has square
-  `-2`, and in Euclidean `ℝ²` the antisymmetric `dx ⊗ dy - dy ⊗ dx` has square `-2`.
+  in a positive definite metric the square of a symmetric form is nonnegative and vanishes only
+  at `0`.
+
+## Implementation notes
+
+Positivity and symmetry are both needed for `metricNormSq_nonneg`: in `ℝ^{1,1}` the symmetric
+`dt ⊗ dx + dx ⊗ dt` has square `-2`, and in Euclidean `ℝ²` the antisymmetric
+`dx ⊗ dy - dy ⊗ dx` has square `-2`.
+
+## TODO
+
+* The scalar product induced on bilinear forms, `trace (♯ ∘ h ∘ ♯ ∘ flip k)`, which agrees with
+  `metricInner` on symmetric forms and is positive definite for a positive definite metric.
+* Identify `metricTrace h` with the trace of Mathlib's
+  `LinearMap.BilinForm.symmCompOfNondegenerate`.
 
 ## References
 
@@ -73,7 +86,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- **A trace is the pairing of a basis with its metric dual basis**, in every signature: the
+/-- A trace is the pairing of a basis with its metric dual basis, in every signature: the
 dual vectors `(b.coord i)♯` satisfy `⟪(b.coord i)♯, w⟫ = b.coord i w`. -/
 theorem trace_eq_sum_inner {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
     (f : V →ₗ[ℝ] V) :
@@ -93,17 +106,18 @@ theorem real_innerSL_apply (v w : V) : (innerSL : V →L[ℝ] V →L[ℝ] ℝ) v
 
 @[expose] public section
 
-/-- **The metric trace** `tr_g h = g^{ab} h_{ab}` of a bilinear form: the trace after raising the
+/-- The metric trace `tr_g h = g^{ab} h_{ab}` of a bilinear form: the trace after raising the
 second slot. Positivity is not used. -/
 noncomputable def metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ) : ℝ :=
   LinearMap.trace ℝ V ((sharpL V).comp h).toLinearMap
 
-/-- **The metric pairing** `⟨h, k⟩_g = g^{ac} g^{bd} h_{ab} k_{dc}` of bilinear forms, the trace of
-the composite of the raised forms. For symmetric forms it is `h_{ab} k^{ab}`. -/
+/-- The pairing `⟨h, k⟩_g = h_{ab} k^{ba}` of bilinear forms, the trace of the composite of the
+raised forms. For symmetric `k` it is the induced scalar product `h_{ab} k^{ab}`; in general it
+pairs `h` with the transpose of `k`. -/
 noncomputable def metricInner (h k : V →L[ℝ] V →L[ℝ] ℝ) : ℝ :=
   LinearMap.trace ℝ V (((sharpL V).comp h).comp ((sharpL V).comp k)).toLinearMap
 
-/-- **The metric square** `|h|²_g = ⟨h, h⟩_g` of a bilinear form, of any sign in indefinite
+/-- The metric square `|h|²_g = ⟨h, h⟩_g` of a bilinear form, of any sign in indefinite
 signature. -/
 noncomputable def metricNormSq (h : V →L[ℝ] V →L[ℝ] ℝ) : ℝ := metricInner h h
 
@@ -223,7 +237,7 @@ theorem metricNormSq_smul (a : ℝ) (S : V →L[ℝ] V →L[ℝ] ℝ) :
   rw [metricNormSq, metricInner_smul_left, metricInner_smul_right, metricNormSq]
   ring
 
-/-- **A self-adjoint map composed with a skew-adjoint one is traceless**, in every signature:
+/-- A self-adjoint map composed with a skew-adjoint one is traceless, in every signature:
 the transpose of `S A` is conjugate, through `♭`, to `(S A)^† = -A S`, and a map and its transpose
 have the same trace. -/
 theorem trace_comp_eq_zero_of_symm_of_skew {S A : V →ₗ[ℝ] V}
@@ -247,7 +261,7 @@ theorem trace_comp_eq_zero_of_symm_of_skew {S A : V →ₗ[ℝ] V}
   rw [key, LinearMap.trace_conj', map_neg, LinearMap.trace_comp_comm'] at h
   linarith
 
-/-- **The metric pairing of a symmetric and an antisymmetric form vanishes**, in every
+/-- The metric pairing of a symmetric and an antisymmetric form vanishes, in every
 signature. -/
 theorem metricInner_eq_zero_of_symm_of_antisymm {h k : V →L[ℝ] V →L[ℝ] ℝ}
     (hh : ∀ u w, h u w = h w u) (hk : ∀ u w, k u w = -k w u) : metricInner h k = 0 :=
@@ -261,7 +275,7 @@ theorem metricInner_eq_zero_of_symm_of_antisymm {h k : V →L[ℝ] V →L[ℝ] �
         inner_sharpL_right]
       exact hk u w)
 
-/-- **Metric adjoints have the same trace**, in every signature: if `⟪A u, w⟫ = ⟪u, B w⟫` then
+/-- Metric adjoints have the same trace, in every signature: if `⟪A u, w⟫ = ⟪u, B w⟫` then
 `tr A = tr B`, since the transpose of `A` is `B` conjugated by `♭`. -/
 theorem trace_eq_of_inner_apply_eq {A B : V →ₗ[ℝ] V}
     (h : ∀ u w, inner ℝ (A u) w = inner ℝ u (B w)) :
@@ -282,7 +296,7 @@ theorem trace_eq_of_inner_apply_eq {A B : V →ₗ[ℝ] V}
   rw [key, LinearMap.trace_conj'] at ht
   exact ht.symm
 
-/-- **The metric trace does not see transposition**: if `k(a, d) = h(d, a)` then
+/-- The metric trace does not see transposition: if `k(a, d) = h(d, a)` then
 `tr_g k = tr_g h`, in every signature. -/
 theorem metricTrace_eq_of_apply_eq {h k : V →L[ℝ] V →L[ℝ] ℝ} (hk : ∀ a d, k a d = h d a) :
     metricTrace k = metricTrace h :=
@@ -305,7 +319,7 @@ theorem metricTrace_eq_sum_swap {ι : Type*} [Fintype ι] [DecidableEq ι] (b : 
   rw [← metricTrace_eq_of_apply_eq (h := h) (k := k) fun a d ↦ rfl, metricTrace_eq_sum b]
   rfl
 
-/-- **The metric trace is invariant under isometries**, in every signature: if `L : U → V` is onto
+/-- The metric trace is invariant under isometries, in every signature: if `L : U → V` is onto
 and `⟪L u, L v⟫ = ⟪u, v⟫`, a form `k = h (L ·, L ·)` has `tr_g k = tr_g h`. Nondegeneracy makes `L`
 injective, and the raised forms are conjugate, `♯ k = L⁻¹ (♯ h) L`. Surjectivity is forced: in
 codimension one the trace splits off a normal term (`trace_eq_trace_adjoint_comp_add`). -/
@@ -328,7 +342,7 @@ theorem metricTrace_eq_of_isometry {U : Type*} [AddCommGroup U] [Module ℝ U] [
     exact hsharp u
   rw [metricTrace, metricTrace, key, LinearMap.trace_conj']
 
-/-- **The metric trace in a null frame of a plane**: if `⟪a, a⟫ = ⟪b, b⟫ = 0` and `⟪a, b⟫ ≠ 0` in a
+/-- The metric trace in a null frame of a plane: if `⟪a, a⟫ = ⟪b, b⟫ = 0` and `⟪a, b⟫ ≠ 0` in a
 two-dimensional space, then `tr_g h = (h(a, b) + h(b, a)) / ⟪a, b⟫`. The pair is a basis, with
 metric dual basis `(b / ⟪a, b⟫, a / ⟪a, b⟫)` (`metricTrace_eq_sum`). In Lorentzian signature these
 are the light-cone frames of null coordinates. -/
@@ -367,7 +381,7 @@ theorem metricTrace_eq_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : 
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_smul, smul_eq_mul]
   field_simp
 
-/-- **The metric square on an orthogonal basis**, in every signature: for a symmetric form `h`
+/-- The metric square on an orthogonal basis, in every signature: for a symmetric form `h`
 and a basis `v` with `⟪vᵢ, vⱼ⟫ = 0` for `i ≠ j`,
 `|h|²_g = ∑ᵢ ⟪(h vᵢ)♯, (h vᵢ)♯⟫ / ⟪vᵢ, vᵢ⟫`. The coordinates of `u` are `⟪vᵢ, u⟫ / ⟪vᵢ, vᵢ⟫`,
 nonzero denominators by nondegeneracy, and `⟪vᵢ, (♯h)² vᵢ⟫ = |(♯h) vᵢ|²` by symmetry. -/
@@ -394,7 +408,7 @@ theorem metricNormSq_eq_sum_of_inner_eq_zero {ι : Type*} [Fintype ι] [Decidabl
   rw [hh]
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
-/-- **Every metric has an orthogonal basis**, in every signature (Mathlib's
+/-- Every metric has an orthogonal basis, in every signature (Mathlib's
 `LinearMap.BilinForm.exists_orthogonal_basis` for the symmetric form `⟪·, ·⟫`). -/
 theorem exists_basis_inner_eq_zero :
     ∃ v : Module.Basis (Fin (Module.finrank ℝ V)) ℝ V,
@@ -403,7 +417,7 @@ theorem exists_basis_inner_eq_zero :
     (LinearMap.BilinForm.isSymm_iff.1 (toBilinForm_isSymm (E := V)))
   exact ⟨v, fun i j hij ↦ by simpa [Function.onFun, innerSL_apply (𝕜 := ℝ)] using hv hij⟩
 
-/-- **The square of a symmetric form is nonnegative in a positive definite metric**: on an
+/-- The square of a symmetric form is nonnegative in a positive definite metric: on an
 orthogonal basis it is a sum of squares over positive weights
 (`metricNormSq_eq_sum_of_inner_eq_zero`). -/
 theorem metricNormSq_nonneg (hpos : ∀ v : V, v ≠ 0 → 0 < inner ℝ v v)
@@ -415,7 +429,7 @@ theorem metricNormSq_nonneg (hpos : ∀ v : V, v ≠ 0 → 0 < inner ℝ v v)
   · rw [h0, inner_zero_left]
   · exact (hpos _ h0).le
 
-/-- **A symmetric form of zero square vanishes in a positive definite metric**: every term of the
+/-- A symmetric form of zero square vanishes in a positive definite metric: every term of the
 sum of `metricNormSq_eq_sum_of_inner_eq_zero` vanishes, so `h` kills a basis. -/
 theorem metricNormSq_eq_zero_iff (hpos : ∀ v : V, v ≠ 0 → 0 < inner ℝ v v)
     {h : V →L[ℝ] V →L[ℝ] ℝ} (hh : ∀ a b, h a b = h b a) : metricNormSq h = 0 ↔ h = 0 := by
@@ -441,7 +455,7 @@ theorem metricNormSq_eq_zero_iff (hpos : ∀ v : V, v ≠ 0 → 0 < inner ℝ v 
   rw [← v.sum_repr a, map_sum]
   simp [hi]
 
-/-- **A nonzero symmetric form has positive square in a positive definite metric**. -/
+/-- A nonzero symmetric form has positive square in a positive definite metric. -/
 theorem metricNormSq_pos (hpos : ∀ v : V, v ≠ 0 → 0 < inner ℝ v v)
     {h : V →L[ℝ] V →L[ℝ] ℝ} (hh : ∀ a b, h a b = h b a) (h0 : h ≠ 0) : 0 < metricNormSq h :=
   (metricNormSq_nonneg hpos hh).lt_of_ne fun he ↦ h0 ((metricNormSq_eq_zero_iff hpos hh).1 he.symm)

@@ -39,7 +39,7 @@ spacelike (O'Neill, Lemma 5.26), whence the Cauchy–Schwarz inequality on it. F
 ## Main statements
 
 * `isCausal_iff`, `isSpacelike_iff_not_isCausal`: the trichotomy.
-* `inner_self_pos_of_inner_eq_zero`: **`t^⊥` is spacelike** for timelike `t` (O'Neill 5.26).
+* `inner_self_pos_of_inner_eq_zero`: `t^⊥` is spacelike for timelike `t` (O'Neill 5.26).
 * `inner_sq_le_of_inner_eq_zero`: Cauchy–Schwarz on `t^⊥`.
 * `inner_self_mul_inner_self_le`: the **reversed Cauchy–Schwarz inequality** (O'Neill 5.30).
 * `IsFutureCausal.inner_nonpos`, `IsFutureCausal.inner_neg_of_isTimelike`: the timecones
@@ -65,23 +65,23 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
 @[expose] public section
 
-/-- A **timelike** vector: `⟪v, v⟫ < 0` (O'Neill, Definition 3.3). -/
+/-- A timelike vector: `⟪v, v⟫ < 0` (O'Neill, Definition 3.3). -/
 def IsTimelike (v : E) : Prop := inner ℝ v v < 0
 
-/-- A **null** (lightlike) vector: `⟪v, v⟫ = 0` and `v ≠ 0` (O'Neill, Definition 3.3). -/
+/-- A null (lightlike) vector: `⟪v, v⟫ = 0` and `v ≠ 0` (O'Neill, Definition 3.3). -/
 def IsNull (v : E) : Prop := inner ℝ v v = 0 ∧ v ≠ 0
 
-/-- A **spacelike** vector: `⟪v, v⟫ > 0` or `v = 0` (O'Neill, Definition 3.3). -/
+/-- A spacelike vector: `⟪v, v⟫ > 0` or `v = 0` (O'Neill, Definition 3.3). -/
 def IsSpacelike (v : E) : Prop := 0 < inner ℝ v v ∨ v = 0
 
-/-- A **causal** (nonspacelike) vector: timelike or null (O'Neill, §5). -/
+/-- A causal (nonspacelike) vector: timelike or null (O'Neill, §5). -/
 def IsCausal (v : E) : Prop := inner ℝ v v ≤ 0 ∧ v ≠ 0
 
-/-- A causal vector **future-directed relative to `t`**: `⟪v, t⟫ < 0`, the causal cone of a
+/-- A causal vector future-directed relative to `t`: `⟪v, t⟫ < 0`, the causal cone of a
 timelike `t` (O'Neill, §5). -/
 def IsFutureCausal (t v : E) : Prop := IsCausal v ∧ inner ℝ v t < 0
 
-/-- A timelike vector **future-directed relative to `t`**: in the timecone of `t` (O'Neill, §5). -/
+/-- A timelike vector future-directed relative to `t`: in the timecone of `t` (O'Neill, §5). -/
 def IsFutureTimelike (t v : E) : Prop := IsTimelike v ∧ inner ℝ v t < 0
 
 end
@@ -127,7 +127,7 @@ theorem IsTimelike.isFutureTimelike_self (h : IsTimelike t) : IsFutureTimelike t
 
 /-! ### Lorentz vector spaces -/
 
-/-- **No two orthogonal timelike vectors** in a Lorentz vector space: they would span a negative
+/-- No two orthogonal timelike vectors in a Lorentz vector space: they would span a negative
 definite plane, of dimension `2 > index E`. -/
 theorem not_isTimelike_of_inner_eq_zero (hE : index E = 1) (hu : IsTimelike u)
     (huv : inner ℝ u v = 0) : ¬ IsTimelike v := by
@@ -165,7 +165,7 @@ theorem not_isTimelike_of_inner_eq_zero (hE : index E = 1) (hu : IsTimelike u)
   rw [finrank_span_eq_card hli, Fintype.card_fin, hE] at h
   omega
 
-/-- **The orthogonal complement of a timelike vector is spacelike** (O'Neill, Lemma 5.26). A
+/-- The orthogonal complement of a timelike vector is spacelike (O'Neill, Lemma 5.26). A
 null `v ⊥ u` is perturbed inside `u^⊥` to a timelike vector, using nondegeneracy. -/
 theorem inner_self_pos_of_inner_eq_zero (hE : index E = 1) (hu : IsTimelike u)
     (huv : inner ℝ u v = 0) (hv : v ≠ 0) : 0 < inner ℝ v v := by
@@ -219,7 +219,7 @@ theorem IsTimelike.dualInnerSL_pos_of_annihilates [IsTopologicalAddGroup E] [Con
   apply hξ
   rw [← innerSL_sharpL ξ, h, map_zero]
 
-/-- **Cauchy–Schwarz on `u^⊥`**, a spacelike subspace for timelike `u`. -/
+/-- Cauchy–Schwarz on `u^⊥`, a spacelike subspace for timelike `u`. -/
 theorem inner_sq_le_of_inner_eq_zero (hE : index E = 1) (hu : IsTimelike u)
     (hx : inner ℝ u x = 0) (hy : inner ℝ u y = 0) :
     inner ℝ x y ^ 2 ≤ inner ℝ x x * inner ℝ y y := by
@@ -286,7 +286,7 @@ theorem IsFutureCausal.exists_decomp (ht : IsTimelike t) (hv : IsFutureCausal t 
     ring
   linarith [hv.1.1]
 
-/-- **Future causal vectors pair non-positively** (O'Neill, Lemma 5.29 and Exercise 5.3). -/
+/-- Future causal vectors pair non-positively (O'Neill, Lemma 5.29 and Exercise 5.3). -/
 theorem IsFutureCausal.inner_nonpos (hE : index E = 1) (ht : IsTimelike t)
     (hv : IsFutureCausal t v) (hw : IsFutureCausal t w) : inner ℝ v w ≤ 0 := by
   obtain ⟨a, v', ha, hv0, rfl, hva⟩ := hv.exists_decomp ht
@@ -315,7 +315,7 @@ theorem IsFutureCausal.inner_nonpos (hE : index E = 1) (ht : IsTimelike t)
   rw [e]
   linarith
 
-/-- **A future timelike and a future causal vector pair negatively** (O'Neill, Lemma 5.29). -/
+/-- A future timelike and a future causal vector pair negatively (O'Neill, Lemma 5.29). -/
 theorem IsFutureCausal.inner_neg_of_isTimelike (hE : index E = 1) (ht : IsTimelike t)
     (hv : IsFutureCausal t v) (hv' : IsTimelike v) (hw : IsFutureCausal t w) :
     inner ℝ v w < 0 := by
@@ -325,7 +325,7 @@ theorem IsFutureCausal.inner_neg_of_isTimelike (hE : index E = 1) (ht : IsTimeli
     -- `w ⊥ v` with `v` timelike forces `w` spacelike
     exact hv'.inner_ne_zero hE hw.1 h
 
-/-- **The future causal cone is convex**: sums of future causal vectors are future causal. -/
+/-- The future causal cone is convex: sums of future causal vectors are future causal. -/
 theorem IsFutureCausal.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFutureCausal t v)
     (hw : IsFutureCausal t w) : IsFutureCausal t (v + w) := by
   have hvw := hv.inner_nonpos hE ht hw
@@ -340,7 +340,7 @@ theorem IsFutureCausal.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFuture
   rw [e]
   linarith [hv.1.1, hw.1.1]
 
-/-- **The future timecone is convex**: sums of future timelike vectors are future timelike. -/
+/-- The future timecone is convex: sums of future timelike vectors are future timelike. -/
 theorem IsFutureTimelike.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFutureTimelike t v)
     (hw : IsFutureTimelike t w) : IsFutureTimelike t (v + w) := by
   have hvw := hv.isFutureCausal.inner_nonpos hE ht hw.isFutureCausal
@@ -353,7 +353,7 @@ theorem IsFutureTimelike.add (hE : index E = 1) (ht : IsTimelike t) (hv : IsFutu
   exact add_neg_of_neg_of_nonpos
     (add_neg_of_neg_of_nonpos hv.1 (mul_nonpos_of_nonneg_of_nonpos zero_le_two hvw)) hw.1.le
 
-/-- **Change of reference vector**: the time orientation of `t` is that of every future timelike
+/-- Change of reference vector: the time orientation of `t` is that of every future timelike
 `t'`. -/
 theorem isFutureCausal_congr (hE : index E = 1) (ht : IsTimelike t)
     (ht' : IsFutureTimelike t t') : IsFutureCausal t v ↔ IsFutureCausal t' v := by
@@ -364,7 +364,7 @@ theorem isFutureCausal_congr (hE : index E = 1) (ht : IsTimelike t)
   · rw [inner_comm]
     exact htt'.isFutureCausal.inner_neg_of_isTimelike hE ht'.1 ht h
 
-/-- **A causal vector is future- or past-directed.** -/
+/-- A causal vector is future- or past-directed. -/
 theorem IsCausal.isFutureCausal_or_neg (hE : index E = 1) (ht : IsTimelike t) (hv : IsCausal v) :
     IsFutureCausal t v ∨ IsFutureCausal t (-v) := by
   have h : inner ℝ v t ≠ 0 := by rw [inner_comm]; exact ht.inner_ne_zero hE hv
@@ -376,7 +376,7 @@ theorem IsCausal.isFutureCausal_or_neg (hE : index E = 1) (ht : IsTimelike t) (h
     · rw [inner_neg_left]
       linarith
 
-/-- **Change of reference vector for timelike vectors**: the timelike vectors future-directed for
+/-- Change of reference vector for timelike vectors: the timelike vectors future-directed for
 a causal `t` are those future-directed for every future timelike `t'`. The reference `t` may be
 null; for causal vectors it must be timelike (`isFutureCausal_congr`). -/
 theorem isFutureTimelike_congr (hE : index E = 1) (ht : IsCausal t)
@@ -393,7 +393,7 @@ theorem isFutureTimelike_congr (hE : index E = 1) (ht : IsCausal t)
       linarith [h.2]
   · exact IsFutureCausal.inner_neg_of_isTimelike hE ht'.1 ⟨h.1.isCausal, h.2⟩ h.1 htf
 
-/-- **The future causal cone is self-dual**: a vector pairing non-positively with every future
+/-- The future causal cone is self-dual: a vector pairing non-positively with every future
 causal vector is causal or zero. If `Δ = α t + δ` were spacelike, the future null vector
 `μ t + δ`, `μ² (-⟪t, t⟫) = ⟪δ, δ⟫`, would pair positively with it. No signature is assumed. -/
 theorem inner_self_nonpos_of_forall_inner_nonpos (ht : IsTimelike t)
@@ -446,7 +446,7 @@ theorem inner_self_nonpos_of_forall_inner_nonpos (ht : IsTimelike t)
   rw [hΔw, ← hμ2] at this
   nlinarith
 
-/-- **Reversed Cauchy–Schwarz in square-root form**, including null vectors in the same cone. -/
+/-- Reversed Cauchy–Schwarz in square-root form, including null vectors in the same cone. -/
 theorem IsFutureCausal.sqrt_mul_sqrt_le_neg_inner (hE : index E = 1) (ht : IsTimelike t)
     (hv : IsFutureCausal t v) (hw : IsFutureCausal t w) :
     √(-inner ℝ v v) * √(-inner ℝ w w) ≤ -inner ℝ v w := by
@@ -459,7 +459,7 @@ theorem IsFutureCausal.sqrt_mul_sqrt_le_neg_inner (hE : index E = 1) (ht : IsTim
   refine Real.sqrt_le_iff.mpr ⟨neg_nonneg.mpr (hv.inner_nonpos hE ht hw), ?_⟩
   nlinarith
 
-/-- **Dual characterization of proper time** by future timelike supporting covectors.
+/-- Dual characterization of proper time by future timelike supporting covectors.
 The null case follows by testing against `v + ε t`; it needs no timelike endpoint assumption. -/
 theorem IsFutureCausal.le_sqrt_neg_inner_of_forall (ht : IsTimelike t)
     (hv : IsFutureCausal t v) {L : ℝ}

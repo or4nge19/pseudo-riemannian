@@ -19,7 +19,7 @@ with `η = LieAlgebra.Orthogonal.indefiniteDiagonal p q ℝ`: `Matrix.toBilin' �
 `PseudoInnerProductSpace.ofBilinForm`. It is the model space of the indefinite orthogonal group:
 `A ∈ Matrix.indefiniteOrthogonalGroup p q ℝ` exactly when `x ↦ A x` preserves the form, and
 `X ∈ LieAlgebra.Orthogonal.so' p q ℝ` exactly when `x ↦ X x` is skew-adjoint for it, both in
-Mathlib's language of bilinear forms (`LinearMap.BilinForm.IsOrthogonal`,
+Mathlib's language of bilinear forms (`LinearMap.IsOrthogonal`,
 `LinearMap.IsSkewAdjoint`). Its signature is `(card p, card q)`, so `q = Unit` is Minkowski space
 in the convention `(-, +, …, +)`, the ambient space of de Sitter space.
 
@@ -38,9 +38,9 @@ but a global instance would attach this signature to every function space on a s
   the weighted sum of squares with weights `+1` on `p` and `-1` on `q`.
 * `PseudoInnerProductSpace.coindex_ofIndefiniteDiagonal`,
   `PseudoInnerProductSpace.index_ofIndefiniteDiagonal`: the signature is `(card p, card q)`.
-* `Matrix.mem_indefiniteOrthogonalGroup_iff_isOrthogonal`: **`O(p, q)` is the group of linear
-  isometries of the form**.
-* `Matrix.mem_so'_iff_isSkewAdjoint`: **`so' p q` is the Lie algebra of skew-adjoint maps**.
+* `Matrix.mem_indefiniteOrthogonalGroup_iff_isOrthogonal`: `O(p, q)` is the group of linear
+  isometries of the form.
+* `Matrix.mem_so'_iff_isSkewAdjoint`: `so' p q` is the Lie algebra of skew-adjoint maps.
 -/
 
 @[expose] public section
@@ -51,7 +51,7 @@ namespace PseudoInnerProductSpace
 
 variable (p q : Type*) [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
 
-/-- **The pseudo-inner product of signature `(p, q)`** on `p ⊕ q → ℝ`: `⟪x, y⟫ = x ⬝ᵥ η y` with
+/-- The pseudo-inner product of signature `(p, q)` on `p ⊕ q → ℝ`: `⟪x, y⟫ = x ⬝ᵥ η y` with
 `η = indefiniteDiagonal p q ℝ` (`ofIndefiniteDiagonal_inner`), so `p` coordinates are positive and
 `q` negative. Use it through `letI`, as `prodDiff`. -/
 @[reducible] noncomputable def ofIndefiniteDiagonal : PseudoInnerProductSpace ℝ (p ⊕ q → ℝ) :=
@@ -84,7 +84,7 @@ theorem indefiniteDiagonal_weight_ne_zero (i : p ⊕ q) :
     (Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) : p ⊕ q → ℝ) i ≠ 0 := by
   rcases i with i | i <;> simp
 
-/-- **The form of signature `(p, q)` is the quadratic-form metric** of `∑_p xᵢ² - ∑_q xⱼ²`:
+/-- The form of signature `(p, q)` is the quadratic-form metric of `∑_p xᵢ² - ∑_q xⱼ²`:
 `ofIndefiniteDiagonal p q = ofQuadraticForm (weightedSumSquares ℝ (±1))`, since the polar form of a
 weighted sum of squares is its diagonal matrix (`QuadraticForm.associated_weightedSumSquares`). -/
 theorem ofIndefiniteDiagonal_eq_ofQuadraticForm :
@@ -97,8 +97,8 @@ theorem ofIndefiniteDiagonal_eq_ofQuadraticForm :
 attribute [local instance] ofIndefiniteDiagonal
 
 variable (p q) in
-/-- **The form of signature `(p, q)` has coindex `card p` and index `card q`**: the positive and
-negative weights of **`ofIndefiniteDiagonal_eq_ofQuadraticForm`** sit on `p` and on `q`
+/-- The form of signature `(p, q)` has coindex `card p` and index `card q`: the positive and
+negative weights of `ofIndefiniteDiagonal_eq_ofQuadraticForm` sit on `p` and on `q`
 (`index_ofQuadraticForm_weightedSumSquares`). -/
 theorem coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal :
     coindex (p ⊕ q → ℝ) = Fintype.card p ∧ index (p ⊕ q → ℝ) = Fintype.card q := by
@@ -117,12 +117,12 @@ theorem coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal :
   · rw [hneg, Set.ncard_range_of_injective Sum.inr_injective, Nat.card_eq_fintype_card]
 
 variable (p q) in
-/-- **The form of signature `(p, q)` has coindex `card p`.** -/
+/-- The form of signature `(p, q)` has coindex `card p`. -/
 theorem coindex_ofIndefiniteDiagonal : coindex (p ⊕ q → ℝ) = Fintype.card p :=
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).1
 
 variable (p q) in
-/-- **The form of signature `(p, q)` has index `card q`**; for `q = Unit` it is Lorentzian. -/
+/-- The form of signature `(p, q)` has index `card q`; for `q = Unit` it is Lorentzian. -/
 theorem index_ofIndefiniteDiagonal : index (p ⊕ q → ℝ) = Fintype.card q :=
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).2
 
@@ -136,7 +136,7 @@ variable {p q : Type*} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
 
 attribute [local instance] PseudoInnerProductSpace.ofIndefiniteDiagonal
 
-/-- **`O(p, q)` is the group of linear isometries of the form of signature `(p, q)`**, in
+/-- `O(p, q)` is the group of linear isometries of the form of signature `(p, q)`, in
 Mathlib's language of bilinear forms: `A ∈ O(p, q)` iff `x ↦ A x` preserves `⟪·, ·⟫`. -/
 theorem mem_indefiniteOrthogonalGroup_iff_isOrthogonal {A : Matrix (p ⊕ q) (p ⊕ q) ℝ} :
     A ∈ indefiniteOrthogonalGroup p q ℝ ↔
@@ -146,7 +146,7 @@ theorem mem_indefiniteOrthogonalGroup_iff_isOrthogonal {A : Matrix (p ⊕ q) (p 
     PseudoInnerProductSpace.ofIndefiniteDiagonal_toBilinForm]
   simp only [LinearMap.IsOrthogonal, Matrix.toBilin'_apply']
 
-/-- **`so' p q` is the Lie algebra of skew-adjoint maps** of the form of signature `(p, q)`:
+/-- `so' p q` is the Lie algebra of skew-adjoint maps of the form of signature `(p, q)`:
 `X ∈ so' p q ℝ` iff `⟪X x, y⟫ = -⟪x, X y⟫`. -/
 theorem mem_so'_iff_isSkewAdjoint {X : Matrix (p ⊕ q) (p ⊕ q) ℝ} :
     X ∈ so' p q ℝ ↔

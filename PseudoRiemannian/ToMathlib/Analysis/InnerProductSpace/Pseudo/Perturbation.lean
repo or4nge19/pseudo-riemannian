@@ -23,7 +23,7 @@ the second slot of `h`. Hence:
   invertibility is an open condition in finite dimension, for the native topology of `V`;
 * its inverse `(g + s h)⁻¹ : V⋆ →L V` depends continuously on `s` and has derivative
   `-♯ h ♯` at `0` (`hasDerivAt_inverse_flatEquiv_add_smul`): the first variation of the inverse
-  metric is `-h^{ab}` (Sternberg §8.4);
+  metric is `-h^{ab}`;
 * the trace of a family of forms `k(s)` with respect to `g + s h` has first variation
   `-⟨h, k(0)⟩_g + tr_g k'(0)` (`hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`);
 * in a basis, the Gram determinant has first variation `det G · tr_g h` and the volume density
@@ -42,26 +42,26 @@ type over `ℝ` carries a trivial conjugation.
 * `PseudoInnerProductSpace.coe_flatEquiv`, `inverse_flatEquiv`: the metric as a real bilinear map
   is `♭`, and `♭⁻¹ = ♯`.
 * `PseudoInnerProductSpace.flatEquiv_add_smul_eq_comp`: `g + s h = g ∘ (1 + s ♯h)`.
-* `PseudoInnerProductSpace.eventually_isInvertible_flatEquiv_add_smul`: **nondegeneracy of
-  `g + s h` for small `|s|`**.
-* `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul`: **the first variation of the
-  inverse metric**.
+* `PseudoInnerProductSpace.eventually_isInvertible_flatEquiv_add_smul`: nondegeneracy of
+  `g + s h` for small `|s|`.
+* `PseudoInnerProductSpace.hasDerivAt_inverse_flatEquiv_add_smul`: the first variation of the
+  inverse metric.
 * `PseudoInnerProductSpace.hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`,
-  `hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt`: **the first variation of a
-  metric trace**; `trace_inverse_comp_smulRight`: `tr (B⁻¹ ∘ (α ⊗ α)) = α (B⁻¹ α)`.
+  `hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt`: the first variation of a
+  metric trace; `trace_inverse_comp_smulRight`: `tr (B⁻¹ ∘ (α ⊗ α)) = α (B⁻¹ α)`.
 * `PseudoInnerProductSpace.sharpL_coord_eq_sum`, `trace_inv_gram_mul_gram_eq_metricTrace`: the
   inverse metric in a basis, and `tr_g h = tr (G⁻¹ H)`.
 * `PseudoInnerProductSpace.hasDerivAt_det_gram_flatEquiv_add_smul`,
-  `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`: **Jacobi's formula for the metric and the first
-  variation of the volume density** `√|det g|` in a basis;
-  `hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`: **the first variation of the
-  scalar-field Lagrangian density** `(½ g⁻¹(α, α) + c) √|det g|`.
+  `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`: **Jacobi's formula** for the metric and the
+  first variation of the volume density `√|det g|` in a basis;
+  `hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram`: the first variation of
+  `(½ g⁻¹(α, α) + c) √|det g|`.
 
 ## References
 
 * Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003),
-  §8.1.2 (8.10) and §8.4.
-* Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174(e).
+  §8.1.2 and §8.4 (not corpus-verified).
+* Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174(e) (not corpus-verified).
 -/
 
 public section
@@ -81,7 +81,7 @@ theorem coe_flatEquiv :
   ext v w
   exact (flatEquiv_apply v w).trans (innerSL_apply v w).symm
 
-@[simp]
+/-- The metric read as a real bilinear map, evaluated. -/
 theorem coe_flatEquiv_apply (v w : V) : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) v w = inner ℝ v w :=
   flatEquiv_apply v w
 
@@ -95,7 +95,7 @@ theorem coe_flatEquiv_symm :
 theorem isInvertible_flatEquiv : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ).IsInvertible :=
   ⟨flatEquiv V, rfl⟩
 
-/-- **The inverse of the metric is the musical isomorphism** `♯`. -/
+/-- The inverse of the metric is the musical isomorphism `♯`. -/
 theorem inverse_flatEquiv : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ).inverse = sharpL V := by
   rw [ContinuousLinearMap.inverse_equiv]
   rfl
@@ -106,7 +106,7 @@ theorem flatEquiv_comp_sharpL : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) ∘L
   ext ω v
   simp [inner_sharpL_left]
 
-/-- **A perturbed form factors through the metric**: `g + s h = g ∘ (1 + s ♯h)`. -/
+/-- A perturbed form factors through the metric: `g + s h = g ∘ (1 + s ♯h)`. -/
 theorem flatEquiv_add_smul_eq_comp (h : V →L[ℝ] V →L[ℝ] ℝ) (s : ℝ) :
     (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h = (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) ∘L
       (ContinuousLinearMap.id ℝ V + s • (sharpL V ∘L h)) := by
@@ -128,7 +128,7 @@ theorem flatEquiv_add_zero_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
   ext v w
   simp
 
-/-- **Small perturbations of a nondegenerate form are nondegenerate**: `g + s h` is invertible as a
+/-- Small perturbations of a nondegenerate form are nondegenerate: `g + s h` is invertible as a
 map `V →L V⋆` for all `s` near `0`, in every signature. -/
 theorem eventually_isInvertible_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible := by
@@ -144,7 +144,7 @@ theorem continuousAt_inverse_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ
   rw [flatEquiv_add_zero_smul]
   exact isInvertible_flatEquiv
 
-/-- **The resolvent identity for the inverse metric**: when `g + s h` is invertible,
+/-- The resolvent identity for the inverse metric: when `g + s h` is invertible,
 `(g + s h)⁻¹ = ♯ - s (g + s h)⁻¹ ∘ h ∘ ♯`. -/
 theorem inverse_flatEquiv_add_smul_eq {h : V →L[ℝ] V →L[ℝ] ℝ} {s : ℝ}
     (hs : ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible) :
@@ -166,7 +166,7 @@ theorem inverse_flatEquiv_add_smul_eq {h : V →L[ℝ] V →L[ℝ] ℝ} {s : ℝ
     ContinuousLinearMap.comp_apply]
   exact eq_sub_of_add_eq hω
 
-/-- **The first variation of the inverse metric**: `d/ds (g + s h)⁻¹ = -♯ h ♯` at `s = 0`, i.e.
+/-- The first variation of the inverse metric: `d/ds (g + s h)⁻¹ = -♯ h ♯` at `s = 0`, i.e.
 `δ g^{ab} = -h^{ab}`, in every signature. -/
 theorem hasDerivAt_inverse_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
     HasDerivAt (fun s : ℝ ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse)
@@ -192,7 +192,7 @@ theorem continuous_trace : Continuous fun A : V →L[ℝ] V ↦ LinearMap.trace 
   LinearMap.continuous_of_finiteDimensional
     ((LinearMap.trace ℝ V).comp (ContinuousLinearMap.coeLM ℝ))
 
-/-- **The first variation of a metric trace**: if `k(s)` is a family of bilinear forms whose values
+/-- The first variation of a metric trace: if `k(s)` is a family of bilinear forms whose values
 `k(s)(v, w)` have derivatives `k'(v, w)` at `0`, its trace with respect to `g + s h` has derivative
 `-⟨h, k(0)⟩_g + tr_g k'` at `0`. With `k(s)` the Ricci tensor of `g + s h` this is the first
 variation of scalar curvature. -/
@@ -269,7 +269,7 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L
   rw [hQ0, sub_zero, hend, ContinuousLinearMap.toLinearMap_add, map_add,
     ContinuousLinearMap.toLinearMap_smul, map_smul]
 
-/-- **The first variation of a metric trace**, from the variation of the fixed trace: if `k(s)` is
+/-- The first variation of a metric trace, from the variation of the fixed trace: if `k(s)` is
 a family of bilinear forms continuous at `0` (on each pair of vectors) and `tr_g k(s)` has
 derivative `D` at `0`, then the trace of `k(s)` with respect to `g + s h` has derivative
 `-⟨h, k(0)⟩_g + D`. -/
@@ -344,7 +344,7 @@ theorem isUnit_det_gram :
     rw [Matrix.of_apply, LinearMap.BilinForm.toMatrix_apply]
     exact (innerSL_apply (𝕜 := ℝ) _ _).symm)
 
-/-- **The inverse metric in a basis**: the metric dual of the coordinate functional `bⁱ` is
+/-- The inverse metric in a basis: the metric dual of the coordinate functional `bⁱ` is
 `♯ bⁱ = ∑ⱼ (G⁻¹)ᵢⱼ bⱼ`, with `G` the Gram matrix. -/
 theorem sharpL_coord_eq_sum (i : ι) :
     sharpL V (LinearMap.toContinuousLinearMap (b.coord i)) =
@@ -371,7 +371,7 @@ theorem sharpL_coord_eq_sum (i : ι) :
   refine Finset.sum_eq_zero fun k _ ↦ ?_
   rw [map_smul, innerSL_apply, hk k, smul_zero]
 
-/-- **The metric trace in a basis**: `tr_g h = tr (G⁻¹ H)`, with `G` and `H` the Gram matrices of
+/-- The metric trace in a basis: `tr_g h = tr (G⁻¹ H)`, with `G` and `H` the Gram matrices of
 the metric and of `h`. -/
 theorem trace_inv_gram_mul_gram_eq_metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ) :
     ((Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ)⁻¹ *
@@ -411,7 +411,7 @@ theorem hasDerivAt_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ)
   rw [h0, trace_inv_gram_mul_gram_eq_metricTrace] at h'
   exact h'
 
-/-- **The first variation of the volume density** `√|det g|`: in a basis, `√|det G(s)|` for
+/-- The first variation of the volume density `√|det g|`: in a basis, `√|det G(s)|` for
 `G(s)` the Gram matrix of `g + s h` has derivative `½ tr_g h · √|det G|` at `s = 0`, in every
 signature (Sternberg (8.10): `∂G/∂g_{ij} = ½ G g^{ij}`). -/
 theorem hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
@@ -441,7 +441,7 @@ theorem hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[
   rw [← mul_assoc, sign_mul_self, div_eq_iff (by positivity)]
   linear_combination (-metricTrace h) * hsq
 
-/-- **The first variation of a scalar-field Lagrangian density**, in every signature: in a basis,
+/-- The first variation of a scalar-field Lagrangian density, in every signature: in a basis,
 `(½ (g + s h)⁻¹(α, α) + c) √|det (g + s h)|` has derivative `-½ ⟨h, T⟩_g √|det g|` at `s = 0`,
 with `T = α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g`: the inverse metric varies by `-h(♯α, ♯α)`
 (`hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`) and the volume by `½ tr_g h`

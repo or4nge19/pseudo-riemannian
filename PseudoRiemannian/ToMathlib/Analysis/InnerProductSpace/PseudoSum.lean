@@ -47,7 +47,7 @@ Orthogonal complements and nondegenerate subspaces are Mathlib's: `B.orthogonal 
   preserving a form up to a nonzero factor is injective, and a positive factor carries definite
   subspaces to definite subspaces.
 * `PseudoInnerProductSpace.index_eq_add_of_inner_eq_add`, `coindex_eq_add_of_inner_eq_add`:
-  **index additivity for orthogonal sums**, `index (E₁ ⊕ E₂) = index E₁ + index E₂`. With the
+  index additivity for orthogonal sums, `index (E₁ ⊕ E₂) = index E₁ + index E₂`. With the
   scaling rule (`index_rescale_of_pos`, `index_rescale_of_neg`: `c < 0` exchanges index and
   coindex) this gives the index of any weighted sum `Q₁ ∘ fst + c • Q₂ ∘ snd`.
 * `PseudoInnerProductSpace.mem_orthogonal`, `mem_orthogonal_span_singleton`,
@@ -56,8 +56,8 @@ Orthogonal complements and nondegenerate subspaces are Mathlib's: `B.orthogonal 
 * `PseudoInnerProductSpace.range_eq_orthogonal_span_singleton`,
   `exists_eq_smul_add_of_injective`: an injective map of codimension one with image orthogonal to
   a non-null `x` has image `x^⊥`, and every vector splits along `x`.
-* `PseudoInnerProductSpace.index_eq_add_of_isometry`: **an isometric hyperplane orthogonal to
-  `x` has index `index E - [⟪x, x⟫ < 0]`**.
+* `PseudoInnerProductSpace.index_eq_add_of_isometry`: an isometric hyperplane orthogonal to `x`
+  has index `index E - [⟪x, x⟫ < 0]`.
 * `PseudoInnerProductSpace.index_eq_index_orthogonal_add`: `index E = index x^⊥ + [⟪x, x⟫ < 0]`.
 
 ## References
@@ -109,7 +109,7 @@ theorem finrank_le_coindex {P : Submodule ℝ E} (hP : ∀ v ∈ P, v ≠ 0 → 
     finrank ℝ P ≤ coindex E :=
   le_sigPos_of_posDef (toQuadraticForm E) (posDef_iff.mpr hP)
 
-/-- **Complementary definite subspaces compute the index.** A negative definite and a positive
+/-- Complementary definite subspaces compute the index. A negative definite and a positive
 definite subspace of complementary dimensions are maximal, by Sylvester's law. -/
 theorem index_eq_finrank_of_neg_of_pos {N P : Submodule ℝ E}
     (hN : ∀ v ∈ N, v ≠ 0 → inner ℝ v v < 0) (hP : ∀ v ∈ P, v ≠ 0 → 0 < inner ℝ v v)
@@ -125,7 +125,7 @@ end Definite
 
 section Sum
 
-/-- **An orthogonal sum of definite subspaces of the same sign is definite.** The sign is the
+/-- An orthogonal sum of definite subspaces of the same sign is definite. The sign is the
 factor `ε`: `ε = -1` for negative and `ε = 1` for positive definiteness. -/
 theorem inner_self_pos_of_mem_sup {ε : ℝ} {N₁ N₂ : Submodule ℝ E}
     (h₁ : ∀ v ∈ N₁, v ≠ 0 → 0 < ε * inner ℝ v v) (h₂ : ∀ v ∈ N₂, v ≠ 0 → 0 < ε * inner ℝ v v)
@@ -206,7 +206,7 @@ variable {E₁ E₂ P : Type*} [AddCommGroup E₁] [Module ℝ E₁] [Topologica
   [PseudoInnerProductSpace ℝ E₂] [FiniteDimensional ℝ E₂]
   [AddCommGroup P] [Module ℝ P] [TopologicalSpace P] [PseudoInnerProductSpace ℝ P]
 
-/-- **Index additivity for orthogonal sums.** A form on `P ≅ E₁ × E₂` reading
+/-- Index additivity for orthogonal sums. A form on `P ≅ E₁ × E₂` reading
 `⟪v, w⟫ = ⟪v₁, w₁⟫ + ⟪v₂, w₂⟫`, the orthogonal sum `Q₁ ∘ fst + Q₂ ∘ snd`, has index
 `index E₁ + index E₂`: maximal definite subspaces of the summands add up to maximal definite
 subspaces of the sum. The identification `φ` lets `P` be a tangent space of a product rather
@@ -265,7 +265,7 @@ theorem index_eq_add_of_inner_eq_add (φ : P ≃ₗ[ℝ] E₁ × E₂)
     ← coindex_add_index_eq_finrank E₂]
   ring
 
-/-- **Coindex additivity for orthogonal sums**, the companion of `index_eq_add_of_inner_eq_add`. -/
+/-- Coindex additivity for orthogonal sums, the companion of `index_eq_add_of_inner_eq_add`. -/
 theorem coindex_eq_add_of_inner_eq_add (φ : P ≃ₗ[ℝ] E₁ × E₂)
     (h : ∀ v w : P, inner ℝ v w = inner ℝ (φ v).1 (φ w).1 + inner ℝ (φ v).2 (φ w).2) :
     coindex P = coindex E₁ + coindex E₂ := by
@@ -277,22 +277,6 @@ theorem coindex_eq_add_of_inner_eq_add (φ : P ≃ₗ[ℝ] E₁ × E₂)
   rw [φ.finrank_eq, Module.finrank_prod] at hP
   lia
 
-/-- Index additivity for a weighted product `⟪v₁, w₁⟫ + c ⟪v₂, w₂⟫`, `c > 0`: the orthogonal sum
-with the rescaled form on `E₂`, which has the index of `E₂` by the scaling rule. -/
-@[deprecated index_eq_add_of_inner_eq_add (since := "2026-10-15")]
-theorem index_eq_add_of_inner_eq (φ : P ≃ₗ[ℝ] E₁ × E₂) {c : ℝ} (hc : 0 < c)
-    (h : ∀ v w : P, inner ℝ v w = inner ℝ (φ v).1 (φ w).1 + c * inner ℝ (φ v).2 (φ w).2) :
-    index P = index E₁ + index E₂ := by
-  have : NeZero c := ⟨hc.ne'⟩
-  have h' (v w : P) : inner ℝ v w = inner ℝ (φ v).1 (φ w).1 +
-      (letI := rescale (V := E₂) c; inner ℝ (φ v).2 (φ w).2) := by
-    rw [inner_rescale]
-    exact h v w
-  have key : index P = index E₁ + (letI := rescale (V := E₂) c; index E₂) :=
-    letI := rescale (V := E₂) c
-    index_eq_add_of_inner_eq_add φ h'
-  rwa [index_rescale_of_pos hc] at key
-
 end Product
 
 /-! ### Hyperplanes orthogonal to a non-null vector -/
@@ -301,7 +285,7 @@ section Hyperplane
 
 variable {K : Submodule ℝ E}
 
-/-- **Orthogonality for a pseudo-inner product**: `v` lies in the orthogonal complement
+/-- Orthogonality for a pseudo-inner product: `v` lies in the orthogonal complement
 `K^⊥` of Mathlib's `LinearMap.BilinForm.orthogonal`, for the bilinear form `⟪·, ·⟫`, exactly when
 `⟪u, v⟫ = 0` for all `u ∈ K`. -/
 theorem mem_orthogonal {v : E} :
@@ -316,13 +300,7 @@ theorem mem_orthogonal_span_singleton {x v : E} :
   simp [h]
 
 variable (K) in
-/-- The orthogonal complement `K^⊥ = {v | ∀ u ∈ K, ⟪u, v⟫ = 0}`. -/
-@[deprecated LinearMap.BilinForm.orthogonal (since := "2026-10-15")]
-noncomputable def orthogonal : Submodule ℝ E :=
-  LinearMap.BilinForm.orthogonal (innerSL (𝕜 := ℝ) (E := E)).toBilinForm K
-
-variable (K) in
-/-- **The restricted pseudo-inner product** on a subspace `K` on which the form is nondegenerate,
+/-- The restricted pseudo-inner product on a subspace `K` on which the form is nondegenerate,
 `(B.restrict K).Nondegenerate` for the bilinear form `B = ⟪·, ·⟫`: the pullback of the form along
 the inclusion. Deliberately a `def`, used through `letI`. -/
 @[reducible] noncomputable def restrict
@@ -335,19 +313,12 @@ the inclusion. Deliberately a `def`, used through `letI`. -/
   innerSL_conj_symm v w := innerSL_conj_symm (v : E) (w : E)
   innerSL_nondegenerate v hv := hK.1 v hv
 
-/-- **The orthogonal complement of a non-null vector is nondegenerate.** -/
+/-- The orthogonal complement of a non-null vector is nondegenerate. -/
 theorem restrict_nondegenerate_orthogonal_span_singleton {x : E} (hx : inner ℝ x x ≠ 0) :
     ((innerSL (𝕜 := ℝ) (E := E)).toBilinForm.restrict
       ((innerSL (𝕜 := ℝ) (E := E)).toBilinForm.orthogonal (ℝ ∙ x))).Nondegenerate :=
   LinearMap.BilinForm.restrict_nondegenerate_orthogonal_spanSingleton _ toBilinForm_nondegenerate
     toBilinForm_isSymm.isRefl (by simpa [PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] using hx)
-
-/-- The orthogonal complement of a non-null vector is nondegenerate, read on the pairing. -/
-@[deprecated restrict_nondegenerate_orthogonal_span_singleton (since := "2026-10-15")]
-theorem nondegenerate_orthogonal_span_singleton {x : E} (hx : inner ℝ x x ≠ 0) :
-    ∀ v ∈ orthogonal (ℝ ∙ x), (∀ w ∈ orthogonal (ℝ ∙ x), inner ℝ v w = 0) → v = 0 :=
-  fun v hv h ↦ congrArg Subtype.val <| (restrict_nondegenerate_orthogonal_span_singleton hx).1
-    ⟨v, hv⟩ fun w ↦ (innerSL_apply (v : E) (w : E)).trans (h w w.2)
 
 /-- `x^⊥` is a hyperplane when `⟪x, x⟫ ≠ 0`. -/
 theorem finrank_orthogonal_span_singleton [FiniteDimensional ℝ E] {x : E}
@@ -364,10 +335,10 @@ theorem finrank_orthogonal_span_singleton [FiniteDimensional ℝ E] {x : E}
   rw [finrank_span_singleton hx0] at this
   rw [← this, add_comm]
 
-/-- **An injective map of codimension one with image orthogonal to a non-null vector `x` has
-image `x^⊥`.** -/
+/-- An injective map of codimension one with image orthogonal to a non-null vector `x` has
+image `x^⊥`. -/
 theorem range_eq_orthogonal_span_singleton {F : Type*} [AddCommGroup F] [Module ℝ F]
-    [FiniteDimensional ℝ F] [FiniteDimensional ℝ E] {A : F →ₗ[ℝ] E} (hA : Function.Injective A)
+    [FiniteDimensional ℝ E] {A : F →ₗ[ℝ] E} (hA : Function.Injective A)
     {x : E} (hx : ∀ u, inner ℝ x (A u) = 0) (hxx : inner ℝ x x ≠ 0)
     (hdim : finrank ℝ E = finrank ℝ F + 1) :
     LinearMap.range A = (innerSL (𝕜 := ℝ) (E := E)).toBilinForm.orthogonal (ℝ ∙ x) := by
@@ -378,10 +349,10 @@ theorem range_eq_orthogonal_span_singleton {F : Type*} [AddCommGroup F] [Module 
     have := finrank_orthogonal_span_singleton hxx
     lia
 
-/-- **Every vector splits along a non-null normal line**: if `A` is injective of codimension one
+/-- Every vector splits along a non-null normal line: if `A` is injective of codimension one
 with image orthogonal to `x`, then `z = (⟪x, z⟫ / ⟪x, x⟫) x + A u` for some `u`. -/
 theorem exists_eq_smul_add_of_injective {F : Type*} [AddCommGroup F] [Module ℝ F]
-    [FiniteDimensional ℝ F] [FiniteDimensional ℝ E] {A : F →ₗ[ℝ] E} (hA : Function.Injective A)
+    [FiniteDimensional ℝ E] {A : F →ₗ[ℝ] E} (hA : Function.Injective A)
     {x : E} (hx : ∀ u, inner ℝ x (A u) = 0) (hxx : inner ℝ x x ≠ 0)
     (hdim : finrank ℝ E = finrank ℝ F + 1) (z : E) :
     ∃ u, z = (inner ℝ x z / inner ℝ x x) • x + A u := by
@@ -396,7 +367,7 @@ theorem exists_eq_smul_add_of_injective {F : Type*} [AddCommGroup F] [Module ℝ
 variable {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
   [PseudoInnerProductSpace ℝ F] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E]
 
-/-- **Index of a hypersurface.** If `A` embeds `F` isometrically as a hyperplane orthogonal to `x`,
+/-- Index of a hypersurface. If `A` embeds `F` isometrically as a hyperplane orthogonal to `x`,
 with `⟪x, x⟫ ≠ 0`, then `index E = index F + 1` when `x` is timelike (`⟪x, x⟫ < 0`), and
 `index E = index F` otherwise. -/
 theorem index_eq_add_of_isometry (A : F →ₗ[ℝ] E) (hA : ∀ u v, inner ℝ (A u) (A v) = inner ℝ u v)
@@ -460,7 +431,7 @@ theorem index_eq_add_of_isometry (A : F →ₗ[ℝ] E) (hA : ∀ u v, inner ℝ 
       change index F + (coindex F + 1) = _
       lia
 
-/-- **The index of `x^⊥`.** For `⟪x, x⟫ ≠ 0`, the orthogonal complement carries the restricted
+/-- The index of `x^⊥`. For `⟪x, x⟫ ≠ 0`, the orthogonal complement carries the restricted
 nondegenerate form, and `index E = index x^⊥ + 1` exactly when `x` is timelike. -/
 theorem index_eq_index_orthogonal_add {x : E} (hx : inner ℝ x x ≠ 0) :
     letI := restrict _ (restrict_nondegenerate_orthogonal_span_singleton hx)

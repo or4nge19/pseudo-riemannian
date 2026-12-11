@@ -51,7 +51,7 @@ many forms. Install it with `letI` or as a scoped instance; the pairing then unf
   `coindex_ofQuadraticForm_weightedSumSquares`: for `∑ wᵢ xᵢ²` they count the negative and the
   positive weights.
 * `PseudoInnerProductSpace.associated_toQuadraticForm`: the polar form of `⟪v, v⟫` is the pairing.
-* `PseudoInnerProductSpace.exists_linearEquiv_inner_eq`: **Sylvester's classification**: spaces of
+* `PseudoInnerProductSpace.exists_linearEquiv_inner_eq`: **Sylvester's classification**, spaces of
   the same finite dimension and index are linearly isometric.
 -/
 
@@ -65,7 +65,7 @@ namespace PseudoInnerProductSpace
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [IsTopologicalAddGroup E]
   [ContinuousSMul ℝ E] [T2Space E] [FiniteDimensional ℝ E]
 
-/-- **The pseudo-inner product of a quadratic form**: `⟪x, y⟫ = associated Q x y`, by `rfl`, for a
+/-- The pseudo-inner product of a quadratic form: `⟪x, y⟫ = associated Q x y`, by `rfl`, for a
 real quadratic form whose polar form is nondegenerate. This is `ofBilinForm (associated Q)`;
 continuity is automatic in finite dimension. -/
 @[reducible] noncomputable def ofQuadraticForm (Q : QuadraticForm ℝ E)
@@ -101,7 +101,7 @@ theorem ofQuadraticForm_eq_ofBilinForm {B : LinearMap.BilinForm ℝ E} (hs : B.I
   subst hQB
   rfl
 
-/-- **`ofBilinForm B` is `ofQuadraticForm` of the quadratic form of `B`**: a symmetric `B` is the
+/-- `ofBilinForm B` is `ofQuadraticForm` of the quadratic form of `B`: a symmetric `B` is the
 polar form of `x ↦ B x x` (`associated_left_inverse`). -/
 theorem ofBilinForm_eq_ofQuadraticForm (B : LinearMap.BilinForm ℝ E) (hs : B.IsSymm)
     (hn : B.Nondegenerate) :
@@ -110,13 +110,13 @@ theorem ofBilinForm_eq_ofQuadraticForm (B : LinearMap.BilinForm ℝ E) (hs : B.I
   (ofQuadraticForm_eq_ofBilinForm _ _ hs hn
     (associated_left_inverse ℝ (LinearMap.BilinForm.isSymm_def.mp hs))).symm
 
-/-- **The index of `ofQuadraticForm Q` is the negative inertia `sigNeg Q`.** -/
+/-- The index of `ofQuadraticForm Q` is the negative inertia `sigNeg Q`. -/
 theorem index_ofQuadraticForm :
     letI := ofQuadraticForm Q hQ
     index E = sigNeg Q :=
   congrArg sigNeg (toQuadraticForm_ofQuadraticForm Q hQ)
 
-/-- **The coindex of `ofQuadraticForm Q` is the positive inertia `sigPos Q`.** -/
+/-- The coindex of `ofQuadraticForm Q` is the positive inertia `sigPos Q`. -/
 theorem coindex_ofQuadraticForm :
     letI := ofQuadraticForm Q hQ
     coindex E = sigPos Q :=
@@ -127,14 +127,14 @@ section WeightedSumSquares
 variable {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : ∀ i, w i ≠ 0)
 
 /-- The pairing of `∑ wᵢ xᵢ²` is `x ⬝ᵥ diag w *ᵥ y`
-(**`QuadraticForm.associated_weightedSumSquares`**). -/
+(`QuadraticForm.associated_weightedSumSquares`). -/
 theorem ofQuadraticForm_weightedSumSquares_inner [DecidableEq ι] (x y : ι → ℝ) :
     letI := ofQuadraticForm (weightedSumSquares ℝ w)
       (QuadraticForm.nondegenerate_associated_weightedSumSquares_iff.mpr hw)
     inner ℝ x y = x ⬝ᵥ (Matrix.diagonal w *ᵥ y) := by
   rw [ofQuadraticForm_inner, QuadraticForm.associated_weightedSumSquares, Matrix.toBilin'_apply']
 
-/-- **The index of `∑ wᵢ xᵢ²` counts the negative weights** (Mathlib's
+/-- The index of `∑ wᵢ xᵢ²` counts the negative weights (Mathlib's
 `QuadraticForm.sigNeg_weightedSumSquares`). -/
 theorem index_ofQuadraticForm_weightedSumSquares :
     letI := ofQuadraticForm (weightedSumSquares ℝ w)
@@ -142,7 +142,7 @@ theorem index_ofQuadraticForm_weightedSumSquares :
     index (ι → ℝ) = {i | w i < 0}.ncard :=
   (index_ofQuadraticForm _ _).trans (QuadraticForm.sigNeg_weightedSumSquares (𝕜 := ℝ))
 
-/-- **The coindex of `∑ wᵢ xᵢ²` counts the positive weights** (Mathlib's
+/-- The coindex of `∑ wᵢ xᵢ²` counts the positive weights (Mathlib's
 `QuadraticForm.sigPos_weightedSumSquares`). -/
 theorem coindex_ofQuadraticForm_weightedSumSquares :
     letI := ofQuadraticForm (weightedSumSquares ℝ w)
