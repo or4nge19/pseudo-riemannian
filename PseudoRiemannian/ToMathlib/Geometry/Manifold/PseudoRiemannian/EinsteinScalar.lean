@@ -23,16 +23,18 @@ model of `IsLeviCivitaConnection.action_stationary_iff`, and stationarity of the
 the metric is Einstein's equation with the scalar source.
 
 The coupled system `IsEinsteinScalarSolution` adds the Klein–Gordon equation `□φ = V'(φ)` as a
-conjunct of its own. Einstein's equation implies it only where `dφ ≠ 0`
-(`tests/EinsteinScalar.lean`); on a dense such set it implies it everywhere. A constant field is
-a solution exactly at a critical point `c` of `V`, where `V(c)` is a cosmological constant; on
-de Sitter space this gives solutions with `Λ + κ V(c) = 3 / ℓ²`
+conjunct of its own, for a field of class `C²` at every point and a true derivative `V'(φ)` (the
+equations read with junk derivatives are satisfied by a step field). Einstein's equation implies
+it only where `dφ ≠ 0` (`tests/EinsteinScalar.lean`); on a dense such set it implies it
+everywhere. A constant field is a solution exactly at a critical point `c` of `V`, where `V(c)` is
+a cosmological constant; on de Sitter space this gives solutions with `Λ + κ V(c) = 3 / ℓ²`
 (`PseudoRiemannian.isEinsteinScalarSolution_const_deSitter_four`).
 
 ## Main definitions
 
 * `PseudoRiemannian.IsEinsteinScalarSolution I M Λ κ φ V`: **the Einstein–scalar system**,
-  `G + Λ g = κ T_φ` for the metric and `□φ = V'(φ)` for its Levi-Civita connection.
+  `G + Λ g = κ T_φ` for the metric, `φ` of class `C²`, and `V` with derivative `□φ` at `φ` for
+  its Levi-Civita connection.
 
 ## Main statements
 
@@ -840,17 +842,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
 
 variable (I M) in
-/-- **The Einstein–scalar system**: the metric solves Einstein's equation `G + Λ g = κ T` with the
-stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` of the field `φ`, and `φ` solves the
-Klein–Gordon equation `□φ = V'(φ)` for the metric's Levi-Civita connection. The field equation is
-a conjunct of its own: Einstein's equation implies it only where `dφ ≠ 0`
+/-- **The Einstein–scalar system**, classical solutions: the metric solves Einstein's equation
+`G + Λ g = κ T` with the stress tensor `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` of the field `φ`, the
+field is `C²` at every point, and `V` has derivative `□φ` at `φ` there: the Klein–Gordon
+equation `□φ = V'(φ)` for the metric's Levi-Civita connection, with `V'(φ)` a true derivative
+(the convention of `JT.IsSolutionOn`). Junk derivatives do not count: the step field
+`1_{x > 0}` and the kink of `|·|` satisfy the equations read with `mvfderiv` and `deriv`, which
+are `0` where they are not differentiable (`EinsteinScalarTest.step_not_isEinsteinScalarSolution`,
+`abs_not_isEinsteinScalarSolution`). The field equation is a conjunct of its own: Einstein's
+equation implies it only where `dφ ≠ 0`
 (`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`), and the flat metric with
 `φ ≡ 0`, `V(φ) = φ` solves Einstein's equation at every coupling while `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`,
 `tests/EinsteinScalar.lean`). -/
 @[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
   PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
-    ∀ x, (leviCivitaConnection I M).laplacian φ x = deriv V (φ x)
+    ∀ x, ContMDiffAt I 𝓘(ℝ) 2 φ x ∧ HasDerivAt V ((leviCivitaConnection I M).laplacian φ x) (φ x)
 
 omit [T2Space M] [IsManifold I 2 M] in
 /-- **The stress tensor of a constant field is vacuum energy**: `T = -V(c) g`. -/
@@ -873,21 +880,24 @@ theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V
   exact satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
 
 /-- **A constant field at a critical point of the potential solves the Einstein–scalar system**
-when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`. -/
+when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`: `V` has
+derivative `0` at `c`. -/
 theorem isEinsteinScalarSolution_const {Λ κ c : ℝ} {V : ℝ → ℝ}
-    (h : PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0) (hc : deriv V c = 0) :
+    (h : PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0) (hc : HasDerivAt V 0 c) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V :=
-  ⟨(satisfiesEinstein_scalarFieldStress_const_iff c V).2 h, fun x ↦ by
-    rw [laplacian_const, Pi.zero_apply, hc]⟩
+  ⟨(satisfiesEinstein_scalarFieldStress_const_iff c V).2 h, fun x ↦ ⟨contMDiffAt_const, by
+    rw [laplacian_const, Pi.zero_apply]
+    exact hc⟩⟩
 
 /-- **A constant field solves the Einstein–scalar system exactly at a critical point of the
 potential, where its potential is a cosmological constant**: `φ ≡ c` solves it iff
-`G + (Λ + κ V(c)) g = 0` and `V'(c) = 0`. -/
+`G + (Λ + κ V(c)) g = 0` and `V` has derivative `0` at `c`. -/
 theorem isEinsteinScalarSolution_const_iff [Nonempty M] {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V ↔
-      PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 ∧ deriv V c = 0 := by
+      PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 ∧ HasDerivAt V 0 c := by
   rw [IsEinsteinScalarSolution, satisfiesEinstein_scalarFieldStress_const_iff, laplacian_const]
-  exact and_congr_right fun _ ↦ ⟨fun h ↦ (h (Classical.arbitrary M)).symm, fun h _ ↦ h.symm⟩
+  exact and_congr_right fun _ ↦
+    ⟨fun h ↦ (h (Classical.arbitrary M)).2, fun h _ ↦ ⟨contMDiffAt_const, h⟩⟩
 
 end Coupled
 
@@ -928,12 +938,14 @@ theorem isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff 
     norm_num; infer_instance
   have : ContMDiffCovariantDerivative (leviCivitaConnection I M) 0 :=
     ContMDiffCovariantDerivative.of_le _ (n := 2) (by norm_num) (by norm_num)
-  refine ⟨And.left, fun h ↦ ⟨h, congrFun (Continuous.ext_on hd
+  refine ⟨And.left, fun h ↦ ⟨h, fun x ↦ ⟨hφ x, ?_⟩⟩⟩
+  rw [congrFun (Continuous.ext_on hd
     (contMDiff_zero_iff.1 ((leviCivitaConnection I M).contMDiff_laplacian
       (hφ.of_le (by norm_num))))
     ((hV.continuous_deriv le_rfl).comp hφ.continuous) fun x hx ↦
       laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress h hκ (hφ x)
-        ((hV.differentiable one_ne_zero) (φ x)) hx)⟩⟩
+        ((hV.differentiable one_ne_zero) (φ x)) hx) x, Function.comp_apply]
+  exact ((hV.differentiable one_ne_zero) (φ x)).hasDerivAt
 
 end KleinGordon
 
