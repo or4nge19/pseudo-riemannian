@@ -35,6 +35,7 @@ these are the black-hole and cosmological horizons `r_b`, `r_c`, and `η(r_c) �
   `27m² r F(r) = −(r − 3m)²(r + 6m) − (9m²Λ − 1) r³`.
 * `two_sub_eq_of_lapse_eq_zero`: `2 − η = 6m/r` at every root (II.sec:4d).
 * `hasDerivAt_lapse`: `F'(r) = 2m/r² − 2Λr/3` off the pole.
+* `hasDerivAt_deriv_lapse`: `F''(r) = −4m/r³ − 2Λ/3` off the pole.
 * `sub_one_mem_Ioo_iff_lt_of_lapse_eq_zero`, `sub_one_mem_Ioo_iff_of_lapse_eq_zero`: at a
   positive root, `η ∈ (0, 2)` iff `m > 0` and `3m < r`, iff `m > 0` and `F'(r) < 0`.
 * `sub_one_eq_zero_iff_of_lapse_eq_zero`: `η = 0` exactly at the Nariai radius `r = 3m`.
@@ -112,6 +113,20 @@ theorem hasDerivAt_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
     simp only [lapse, div_eq_mul_inv]
   · field_simp
     ring
+
+/-- **The second derivative of the lapse**: off the pole, `F''(r) = −4m/r³ − 2Λ/3`, so the
+curvature `−F''/2 = 2m/r³ + Λ/3` of the static base `−F dt² + dr²/F` is not identically zero
+unless `m = Λ = 0`. `r ≠ 0` is needed when `m ≠ 0` (pole of `F' = 2m/r² − 2Λr/3`). -/
+theorem hasDerivAt_deriv_lapse (m Λ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (deriv (lapse m Λ)) (-(4 * m / r ^ 3) - 2 * Λ / 3) r := by
+  have h : HasDerivAt (fun y : ℝ ↦ 2 * m * (y ^ 2)⁻¹ - 2 * Λ / 3 * y)
+      (2 * m * (-((2 : ℕ) * r ^ (2 - 1)) / (r ^ 2) ^ 2) - 2 * Λ / 3 * 1) r :=
+    (((hasDerivAt_pow 2 r).inv (pow_ne_zero 2 hr)).const_mul (2 * m)).sub
+      ((hasDerivAt_id r).const_mul (2 * Λ / 3))
+  refine (h.congr_deriv (by field_simp; ring)).congr_of_eventuallyEq ?_
+  filter_upwards [isOpen_ne.mem_nhds hr] with y hy
+  rw [(hasDerivAt_lapse m Λ hy).deriv]
+  ring
 
 /-- At a positive horizon, `η ∈ (0, 2)` iff `m > 0` and `3m < r`: by `2 − η = 6m/r`, `η < 2`
 is `m > 0` and `η > 0` is `3m < r`. -/
