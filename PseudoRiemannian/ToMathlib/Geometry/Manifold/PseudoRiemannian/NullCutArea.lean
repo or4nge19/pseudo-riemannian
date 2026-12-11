@@ -15,31 +15,40 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The area density of a transported cut
 
-The connecting fields are Lie transported along the generators. Differentiating their Gram
-matrix gives `G' = Bᵀ G + G B`; Jacobi's determinant formula in its adjugate form then gives
-`(det G)' = 2 θ det G` with no invertibility (`CovariantDerivative.hasDerivAt_det_cutGram`, from
-`Matrix.hasDerivAt_det_of_deformation`, over any nontrivially normed field), and
-`(√det G)' = θ √det G` (`CovariantDerivative.hasDerivAt_cutArea`, from
-`Matrix.hasDerivAt_sqrt_det_of_deformation`). Both identities allow arbitrary bases of the cut.
-A cut read in an adapted frame is nondegenerate, `det G ≠ 0`
-(`CovariantDerivative.det_cutGram_ne_zero`), so the area identity needs no sign of `det G`:
-where `det G < 0` both sides are `0`, since `√` of a negative number is `0`.
+Let `G` be the Gram matrix of connecting fields `e₁, …, eₙ` along a generator of a null geodesic
+field `X`, Lie transported (`[X, eᵢ] = 0`). Differentiating gives `G' = Bᵀ G + G B`, with `B` the
+screen block of `∇X`, and Jacobi's formula in its adjugate form gives `(det G)' = 2 θ det G`,
+with no invertibility of `G`, and `(√det G)' = θ √det G`, where `θ = div X`. Both hold for
+arbitrary bases of the cut. The areal radius `ρ = (det G)^{1/(2n)}` is the `n`-th root of the area
+density `√det G`.
 
-**The areal radius** of a cut with `n = card ι` connecting fields is
-`ρ = (det G)^{1/(2n)}` (`CovariantDerivative.arealRadius`, a `Real.rpow`): the `n`-th root of the
-area density. In dimension four (`n = 2`) it is `√√det G` wherever `det G ≥ 0`
-(`CovariantDerivative.arealRadius_eq_sqrt_sqrt`). Junk values: for `det G < 0` the `Real.rpow` is
-`|det G|^{1/(2n)} cos (π / (2n))`, and for `n = 0` the exponent is `1 / 0 = 0` and `ρ = 1`.
+## Main definitions
 
-## Hypotheses
+* `CovariantDerivative.cutGram e x`: the Gram matrix of the connecting fields `e` at `x`.
+* `CovariantDerivative.arealRadius e x`: the areal radius `(det G)^{1/(2n)}`, `n = card ι`.
 
-* `hd`, the deformation equation `G' = Bᵀ G + G B`: data, it is what the identities transport.
-* `hg : det G ≠ 0` in `Matrix.hasDerivAt_sqrt_det_of_deformation`. FORCED: for `G s = s² • 1`
-  on `ι = Fin 1` and `B = 0` at `t = 0`, `G' (0) = 0 = Bᵀ G + G B`, while `√det G = |s|` has no
-  derivative at `0`.
-* The hypotheses of `CovariantDerivative.hasDerivAt_det_cutGram` and `hasDerivAt_cutArea` are
-  those of the Raychaudhuri equation and of Lie transport, classified in
-  `PseudoRiemannian/NullFocusing.lean`; no condition on `det G` is assumed.
+## Main statements
+
+* `Matrix.hasDerivAt_det_of_deformation`: `(det G)' = 2 det G tr B` if `G' = Bᵀ G + G B`, over
+  any nontrivially normed field.
+* `Matrix.hasDerivAt_sqrt_det_of_deformation`: `(√det G)' = √det G tr B` if moreover
+  `det G ≠ 0`.
+* `CovariantDerivative.det_cutGram_ne_zero`: a cut read in an adapted frame is nondegenerate.
+* `CovariantDerivative.hasDerivAt_det_cutGram`, `CovariantDerivative.hasDerivAt_cutArea`:
+  transport of the determinant and of the area density along a generator.
+* `CovariantDerivative.arealRadius_eq_sqrt_sqrt`: with two connecting fields the areal radius is
+  `√√det G`.
+
+## Implementation notes
+
+The area identity needs no sign of `det G`: a cut read in an adapted frame has `det G ≠ 0`, and
+where `det G < 0` both sides are `0`, since `√` of a negative number is `0`. `arealRadius` is a
+`Real.rpow`: for `det G < 0` it is the junk value `|det G|^{1/(2n)} cos (π / (2n))`, and for
+`n = 0` the exponent is `1 / 0 = 0` and `ρ = 1`.
+
+## Tags
+
+null congruence, area density, Jacobi formula, areal radius
 -/
 
 public section
@@ -51,7 +60,7 @@ namespace Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Determinant transport by an arbitrary deformation matrix**, over any nontrivially normed
+/-- Determinant transport by an arbitrary deformation matrix, over any nontrivially normed
 field: if `G' = Bᵀ G + G B`, then `(det G)' = 2 det G tr B`. No invertibility is assumed:
 Jacobi's formula in the adjugate form `Matrix.hasDerivAt_det` and
 `adj G G = G adj G = det G • 1`. -/
@@ -65,7 +74,7 @@ theorem hasDerivAt_det_of_deformation {𝕜 : Type*} [NontriviallyNormedField �
     one_mul, trace_smul, trace_smul, trace_transpose, smul_eq_mul]
   ring
 
-/-- **Volume transport by an arbitrary deformation matrix**: if `G' = Bᵀ G + G B` and
+/-- Volume transport by an arbitrary deformation matrix: if `G' = Bᵀ G + G B` and
 `det G ≠ 0`, then `(√det G)' = √det G tr B`. Where `det G < 0` both sides are `0`. -/
 theorem hasDerivAt_sqrt_det_of_deformation {G : ℝ → Matrix ι ι ℝ} {t : ℝ} (B : Matrix ι ι ℝ)
     (hg : (G t).det ≠ 0)
@@ -96,11 +105,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {X : Π x : M, TangentSpace I x} {γ : ℝ → M} {t : ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Gram matrix of connecting fields on a cut. -/
+/-- The Gram matrix `⟪eᵢ x, eⱼ x⟫` of connecting fields on a cut. -/
 @[expose] noncomputable def cutGram (e : ι → Π x : M, TangentSpace I x) (x : M) :
     Matrix ι ι ℝ := fun i j ↦ inner ℝ (e i x) (e j x)
 
-/-- **The areal radius** `ρ = (det G)^{1/(2n)}` of a cut with `n = card ι` connecting fields
+/-- The _areal radius_ `ρ = (det G)^{1/(2n)}` of a cut with `n = card ι` connecting fields
 `e`, `G = cutGram e`: the `n`-th root of the area density `√det G`. It is a `Real.rpow`; for
 `det G < 0` it is the junk value `|det G|^{1/(2n)} cos (π / (2n))`, and for `n = 0` it is `1`. -/
 @[expose] noncomputable def arealRadius (e : ι → Π x : M, TangentSpace I x) (x : M) : ℝ :=
@@ -121,7 +130,7 @@ omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative cov 1] in
-/-- **A cut read in an adapted frame is nondegenerate**: if the screen of a frame `c` adapted to
+/-- A cut read in an adapted frame is nondegenerate: if the screen of a frame `c` adapted to
 `X x` (`c none = X x`, transverse coordinate `-⟪X x, ·⟫`) consists of the connecting fields, their
 Gram matrix is invertible (`PseudoInnerProductSpace.det_gram_screen_ne_zero`). -/
 theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
@@ -134,7 +143,7 @@ theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
     simp only [cutGram, Matrix.of_apply, he]
   rwa [hG]
 
-/-- **Determinant transport** for Lie-transported connecting fields of a null geodesic congruence:
+/-- Determinant transport for Lie-transported connecting fields of a null geodesic congruence:
 `(det G)' = 2 θ det G` along the generator, with no condition on `det G`. The frame need only
 agree with the connecting fields at the evaluation point. -/
 theorem hasDerivAt_det_cutGram (hm : cov.IsMetricCompatible) (ht : cov.torsion (γ t) = 0)
@@ -190,7 +199,7 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsMetricCompatible) (ht : cov.torsion (
   rw [PseudoInnerProductSpace.inner_comm (e k (γ t)) (e i (γ t)), mul_comm]
   rfl
 
-/-- **Area transport** for Lie-transported connecting fields of a null geodesic congruence:
+/-- Area transport for Lie-transported connecting fields of a null geodesic congruence:
 `(√det G)' = θ √det G`. The frame need only agree with the connecting fields at the evaluation
 point. No sign of `det G` is assumed: `det G ≠ 0` because `b` is adapted
 (`det_cutGram_ne_zero`), and where `det G < 0` both sides are `0`. -/

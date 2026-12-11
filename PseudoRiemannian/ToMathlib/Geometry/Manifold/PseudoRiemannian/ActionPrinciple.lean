@@ -13,93 +13,59 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 /-!
 # The action principle of general relativity with matter
 
-On a boundaryless manifold of any dimension `k + 1`, with a `C²` pseudo-Riemannian metric `g` of
-any signature, a cosmological constant `Λ` and a coupling `κ`, the total action is the relative
-Einstein–Hilbert action plus `2κ` times a matter action,
-`S(gₛ) = ∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_m(gₛ)`,
-along metrics `gₛ = g + s h`. The matter action enters only through its first variation, which
-defines the stress tensor: `d/ds S_m(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g` at `s = 0` (Hilbert's stress
-tensor `T^{ab} = (2/√|g|) δS_m/δg_{ab}`; vacuum energy `ρ` has `T = -ρ g`, the perfect fluid of
-`StressEnergy.lean` with pressure `-ρ`). The relative action asks nothing of `g` at
-infinity, so noncompact solutions such as de Sitter space are covered.
+Let `g` be a `C²` pseudo-Riemannian metric of any signature on a boundaryless `C³` manifold `M` of
+dimension `k + 1`, `Λ` a cosmological constant and `κ` a coupling (`κ = 8πG` in physical units).
+A matter action enters as any function `S_m` of the metric whose first variation is
+`d/ds S_m(g + s h) = ½ ∫ ⟨h, T⟩_g dvol_g` at `s = 0`, for every symmetric `C²` field `h` vanishing
+off a compact set: this hypothesis makes `T` the Hilbert stress tensor of `S_m`. With
+`S_rel(gₛ) = ∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g)` the relative
+Einstein–Hilbert integral along `gₛ = g + s h`, we prove that `S_rel + 2κ S_m` is stationary at
+`s = 0` for every such `h` exactly when `g` solves Einstein's equation `G + Λ g = κ T`
+(`PseudoRiemannian.SatisfiesEinstein`). The relative integral asks nothing of `g` at infinity, so
+noncompact solutions such as de Sitter space are covered.
 
-**The action is stationary under every compactly supported variation exactly when `g` solves
-Einstein's equation `G + Λ g = κ T`** (`PseudoRiemannian.SatisfiesEinstein`). The first variation
-of the total action is `-∫ ⟨h, G + Λ g⟩ dvol + κ ∫ ⟨h, T⟩ dvol` (Hilbert's variation,
-`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two`); it vanishes on a
-solution, and conversely the fundamental lemma for symmetric two-tensors
-(`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`, localized rank-one tests and
-polarization, valid in every signature) recovers the equation from the integrals.
-
-The normalization `S_rel + 2κ S_m` needs no `κ ≠ 0`: at `κ = 0` it is pure gravity. The textbook
-action `(2κ)⁻¹ S_rel + S_m` is `(2κ)⁻¹` times it, and gives the same equation for `κ ≠ 0`.
+The normalization `S_rel + 2κ S_m` needs no `κ ≠ 0`, and at `κ = 0` it is pure gravity; the
+textbook normalization `(2κ)⁻¹ S_rel + S_m` gives the same equation for `κ ≠ 0`.
 
 ## Main statements
 
-* `PseudoRiemannian.hasDerivAt_densityIntegral_metricInner_sub_innerSL`: **every field `T` is the
-  stress tensor of a matter action**, `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g`: the matter hypothesis is
-  never vacuous.
-* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_iff`: **the action principle**,
+* `PseudoRiemannian.hasDerivAt_densityIntegral_metricInner_sub_innerSL`: every field `T` is the
+  stress tensor of a matter action, `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g`, so the matter hypothesis
+  is satisfiable.
+* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_iff`: the action principle,
   `δ (S_rel + 2κ S_m) = 0 ↔ G + Λ g = κ T`, at every `κ`.
 * `IsLeviCivitaConnection.action_stationary_iff_of_ne_zero`: the textbook normalization
   `(2κ)⁻¹ S_rel + S_m`, for `κ ≠ 0`.
-* `IsLeviCivitaConnection.action_stationary_vacuum_iff`: **without matter, the relative
-  Einstein–Hilbert action is stationary exactly at the solutions of `G + Λ g = 0`**.
-* `IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`: **vacuum energy**: the matter
-  action `-ρ ∫ (dvol_G - dvol_g)` has `T = -ρ g`
-  (`hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`), and the action is stationary
-  exactly at the solutions of `G + (Λ + κ ρ) g = 0`; on a solution of `G + Λ₀ g = 0` it is
-  stationary exactly when `Λ + κ ρ = Λ₀` (`action_stationary_vacuumEnergy_iff_eq`).
+* `IsLeviCivitaConnection.action_stationary_vacuum_iff`: without matter, the relative
+  Einstein–Hilbert integral is stationary exactly at the solutions of `G + Λ g = 0`.
+* `IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`: the matter action
+  `-ρ ∫ (dvol_G - dvol_g)` of a vacuum energy `ρ` has `T = -ρ g`, and the action is stationary
+  exactly at the solutions of `G + (Λ + κ ρ) g = 0`; `action_stationary_vacuumEnergy_iff_eq`
+  reads off `Λ + κ ρ` on a solution.
 * `CovariantDerivative.SatisfiesEinstein.cosmologicalConstant_eq`: the cosmological constant of a
   solution is unique wherever a tangent space is nonzero.
 
-## Hypotheses
+## Implementation notes
 
-Of `action_stationary_iff`.
-* `∇` a Levi-Civita connection (`hcov`): FORCED. It names the background term `scal_g` of the
-  relative action. For the Levi-Civita connection `∇` of the conformally flat metric `e^{2a} η`
-  on a pseudo-Euclidean space of dimension `n ≥ 3`, `a` a covector with `η(a, a) ≠ 0` (the
-  carrier of `tests/EinsteinCountermodels.lean`), the scalar curvature of `∇` against `η` is the
-  constant `-(n - 1)(n - 2) η(a, a) ≠ 0`; every relative integrand is then `(n - 1)(n - 2) η(a, a)
-  dvol` off a compact set, not integrable, so every relative action is `0` and the action is
-  stationary, while flat space fails `G + g = 0` (`Λ = 1`, `S_m = 0`, `T = 0`).
-* `T` continuous (`hTc`): FORCED, compiled (`ActionPrincipleTest.Flat.hTc_forced_flat`,
-  `tests/ActionPrinciple.lean`). A symmetric field nonzero at one point only pairs to zero with
-  every `h`, so `S_m = 0` satisfies `hT`; flat space with `Λ = 0` is stationary, while `0 ≠ κ T`
-  for `κ ≠ 0`.
-* `T` symmetric (`hTs`): FORCED, compiled (`ActionPrincipleTest.hTs_forced` on every vacuum
-  solution, closed on the Euclidean plane by `ActionPrincipleTest.Flat.hTs_forced_flat`). An
-  antisymmetric continuous `T ≠ 0` pairs to zero with every symmetric `h`
-  (`metricInner_eq_zero_of_symm_of_antisymm`), with the same conclusion.
-* `hT`: the definition of the stress tensor (model data), satisfiable for every `T`
-  (`hasDerivAt_densityIntegral_metricInner_sub_innerSL`).
-* The variations `h` vanish off a compact set: FORCED. On flat `ℝ³`, which solves `G = 0`, the
-  conformal variation `h = f g` with `f = 1/|x|` off a ball has relative action `∫ scal_{gₛ}
-  dvol_{gₛ}`, of derivative `-2 ∫ Δf dvol = 8π`, the flux at infinity
-  (`EinsteinHilbert.lean`, hypotheses of the relative variation).
-* The variations and the metric of class `C²`: the textbook regularity, at which the curvature of
-  `g + s h` is named and the test fields `X♭ ⊗ X♭` of the fundamental lemma are admissible.
-* `IsManifold I 3 M`: the class of the canonical predicate, whose `C¹` Levi-Civita connection of
-  a `C²` metric lives there (at `IsManifold I 2 M` the statement does not elaborate). The families
-  `g + s h` (`exists_leviCivitaConnection_family_add_smul_of_two`) and the fundamental lemma (at
-  `IsManifold I (2 + 1) M`) ask no more: bump functions are `C^n` at class `n`.
-* `I.Boundaryless`, `T2Space M`: ROUTE (the divergence theorem in Hilbert's variation; the density
-  integral and the fundamental lemma).
-* No `κ ≠ 0`; in `action_stationary_iff_of_ne_zero` it is FORCED, compiled
-  (`ActionPrincipleTest.textbook_kappa_forced`: `(2 · 0)⁻¹ = 0`, so the action is `S_m`,
-  stationary for `S_m = 0` and `T = 0` whatever the metric, which would solve `G + Λ g = 0` for
-  both `Λ = 0` and `Λ = 1` on every nonempty manifold of positive dimension).
-
-Of `SatisfiesEinstein.cosmologicalConstant_eq` and `action_stationary_vacuumEnergy_iff_eq`: the
-nonzero tangent vector is FORCED (on the empty manifold every `Λ` solves `G + Λ g = 0`, and every
-action is stationary).
+The first variation of the total action is `-∫ ⟨h, G + Λ g⟩ dvol + κ ∫ ⟨h, T⟩ dvol`
+(Hilbert's variation,
+`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two`), and the
+fundamental lemma for symmetric two-tensors
+(`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`, valid in every signature)
+recovers the equation from the integrals. The stress tensor must be continuous and symmetric, and
+the textbook normalization needs `κ ≠ 0` (`ActionPrincipleTest.Flat.hTc_forced_flat`,
+`ActionPrincipleTest.Flat.hTs_forced_flat`, `ActionPrincipleTest.textbook_kappa_forced`).
 
 ## References
 
 * D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)*, Göttinger Nachrichten (1915).
-* Robert M. Wald, *General Relativity*, University of Chicago Press (1984), Appendix E.1.
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Stephen W. Hawking and George F. R. Ellis, *The Large Scale Structure of Space-Time*,
-  Cambridge University Press (1973), §3.3.
+  Cambridge University Press (1973).
+
+## Tags
+
+action principle, Einstein–Hilbert action, stress-energy tensor, cosmological constant
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
@@ -116,7 +82,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
 
-/-- **Every field of bilinear forms is the stress tensor of a matter action**: the linear action
+/-- Every field of bilinear forms is the stress tensor of a matter action: the linear action
 `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g` has first variation `½ ∫ ⟨h, T⟩_g dvol_g` along `g + s h`, for
 every `T` and every `h`; it is `s` times that integral. So the matter hypothesis of
 `IsLeviCivitaConnection.action_stationary_iff` is satisfiable for every stress tensor. -/
@@ -155,7 +121,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
 
-/-- **The cosmological constant of a solution is unique**: `G + Λ₁ g = κ T` and `G + Λ₂ g = κ T`
+/-- The cosmological constant of a solution is unique: `G + Λ₁ g = κ T` and `G + Λ₂ g = κ T`
 force `Λ₁ = Λ₂` at a point with a nonzero tangent vector, where the metric pairs it nontrivially.
 On the empty manifold or in dimension zero every `Λ` solves the vacuum equation. -/
 theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
@@ -196,11 +162,11 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- **The action principle of general relativity with matter** (Hilbert; Wald, *General
-Relativity*, Appendix E.1), in every dimension and signature and at every coupling `κ`: for a `C²`
-metric `g` with Levi-Civita connection `∇` on a `C³` boundaryless manifold, a cosmological
-constant `Λ`, and a continuous symmetric stress tensor `T` defined by a matter action `S_m` (its
-first variation along `g + s h` is `½ ∫ ⟨h, T⟩_g dvol_g`), the total action
+/-- The action principle of general relativity with matter (Hilbert; Wald, *General
+Relativity*), in every dimension and signature and at every coupling `κ`: for a `C²` metric `g`
+with Levi-Civita connection `∇` on a `C³` boundaryless manifold, a cosmological constant `Λ`, a
+continuous symmetric field `T` and a function `S_m` of the metric whose first variation along
+`g + s h` is `½ ∫ ⟨h, T⟩_g dvol_g` (so that `T` is its stress tensor), the total action
 `∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_m(gₛ)` is stationary at `s = 0`
 along every family of `C²` metrics `gₛ = g + s h` with Levi-Civita connections, for every
 symmetric `C²` field `h` vanishing off a compact set, exactly when `g` solves Einstein's equation
@@ -315,7 +281,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
     simp only [hG, hκ]
     ring
 
-/-- **The action principle in the textbook normalization** `(2κ)⁻¹ S_rel + S_m`, for `κ ≠ 0`: it
+/-- The action principle in the textbook normalization `(2κ)⁻¹ S_rel + S_m`, for `κ ≠ 0`: it
 is `(2κ)⁻¹` times the action of `action_stationary_iff`, so it is stationary exactly at the
 solutions of `G + Λ g = κ T`. -/
 theorem action_stationary_iff_of_ne_zero (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ) {κ : ℝ}
@@ -359,7 +325,7 @@ theorem action_stationary_iff_of_ne_zero (hcov : cov.IsLeviCivitaConnection) (Λ
     forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun gs ↦ forall_congr' fun covs ↦
       forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ key _ _
 
-/-- **The action principle with vacuum energy**: the matter action `S_m(G) = -ρ ∫ (dvol_G - dvol_g)`
+/-- The action principle with vacuum energy: the matter action `S_m(G) = -ρ ∫ (dvol_G - dvol_g)`
 of a vacuum energy density `ρ` has stress tensor `T = -ρ g` (the relative weighted volume,
 `hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul`), a perfect fluid with pressure `-ρ`,
 so the total action is stationary under every compactly supported variation exactly when `g`
@@ -409,7 +375,7 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsLeviCivitaConnection) (
     ring
   · exact satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
 
-/-- **The vacuum action principle**: without matter, the relative Einstein–Hilbert action with
+/-- The vacuum action principle: without matter, the relative Einstein–Hilbert action with
 cosmological constant `Λ` is stationary under every compactly supported variation exactly when
 `g` solves the vacuum equation `G + Λ g = 0`: `action_stationary_vacuumEnergy_iff` at `κ = 0`,
 `ρ = 0`. -/
@@ -432,7 +398,7 @@ theorem action_stationary_vacuum_iff (hcov : cov.IsLeviCivitaConnection) (Λ : �
       PseudoRiemannian.SatisfiesEinstein I M Λ 1 0 := by
   simpa only [mul_zero, zero_mul, add_zero] using hcov.action_stationary_vacuumEnergy_iff Λ 0 0
 
-/-- **The action with vacuum energy reads off the cosmological constant**: on a solution of
+/-- The action with vacuum energy reads off the cosmological constant: on a solution of
 `G + Λ₀ g = 0` with a nonzero tangent vector, the action `S_rel + 2κ S_vac` is stationary under
 every compactly supported variation exactly when `Λ + κ ρ = Λ₀`
 (`action_stationary_vacuumEnergy_iff`; the cosmological constant of a solution is unique,

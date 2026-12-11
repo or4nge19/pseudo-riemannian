@@ -26,13 +26,13 @@ base data of a Robertson–Walker spacetime. Nothing depends on the sign of the 
 
 ## Main statements
 
-* `CovariantDerivative.curvatureTensor_eq_zero_of_finrank_eq_one`: **a connection over a
-  one-dimensional base is flat**; `ricci_eq_zero_of_finrank_eq_one`,
+* `CovariantDerivative.curvatureTensor_eq_zero_of_finrank_eq_one`: a connection over a
+  one-dimensional base is flat; `ricci_eq_zero_of_finrank_eq_one`,
   `scalarCurvature_eq_zero_of_finrank_eq_one`.
 * `CovariantDerivative.hessian_trivial_eq_smul_innerSL_of_finrank_eq_one`:
   `H^f = (H^f(t, t) / ⟪t, t⟫) g`.
 * `CovariantDerivative.IsMetricCompatible.laplacian_eq_of_finrank_eq_one`:
-  **`Δf = H^f(t, t) / ⟪t, t⟫`**.
+  `Δf = H^f(t, t) / ⟪t, t⟫`.
 * `PseudoRiemannian.inner_gradient_self_of_finrank_eq_one`: `⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫`.
 -/
 
@@ -55,7 +55,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 2 F V I]
   {cov : CovariantDerivative I F V} [ContMDiffCovariantDerivative cov 1]
 
-/-- **A connection over a one-dimensional base is flat**, on any vector bundle: the curvature
+/-- A connection over a one-dimensional base is flat, on any vector bundle: the curvature
 `R(u, v)` is alternating in `u, v`, and on a line `v` is a multiple of `u`. -/
 theorem curvatureTensor_eq_zero_of_finrank_eq_one (hE : finrank ℝ E = 1) (x : M) :
     cov.curvatureTensor x = 0 := by
@@ -99,7 +99,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} {f : M → ℝ} {x : M}
 
-/-- **The Hessian on a line is a multiple of the metric**: `H^f = (H^f(t, t) / ⟪t, t⟫) g` for any
+/-- The Hessian on a line is a multiple of the metric: `H^f = (H^f(t, t) / ⟪t, t⟫) g` for any
 nonzero `t`, whatever the connection. -/
 theorem hessian_trivial_eq_smul_innerSL_of_finrank_eq_one (hE : finrank ℝ E = 1)
     {t : TangentSpace I x} (ht : t ≠ 0) :
@@ -109,7 +109,7 @@ theorem hessian_trivial_eq_smul_innerSL_of_finrank_eq_one (hE : finrank ℝ E = 
   PseudoInnerProductSpace.eq_smul_innerSL_of_finrank_eq_one
     (show finrank ℝ (TangentSpace I x) = 1 from hE) ht _
 
-/-- **The Laplacian on a line**: `Δf = H^f(t, t) / ⟪t, t⟫` for a metric-compatible connection
+/-- The Laplacian on a line: `Δf = H^f(t, t) / ⟪t, t⟫` for a metric-compatible connection
 and any nonzero `t`; on a time axis with `⟪t, t⟫ = -1`, `Δf = -f̈`. -/
 theorem IsMetricCompatible.laplacian_eq_of_finrank_eq_one
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -124,9 +124,6 @@ theorem IsMetricCompatible.laplacian_eq_of_finrank_eq_one
   rw [PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_innerSL, hx]
   simp
 
-@[deprecated (since := "2026-10-15")] alias IsMetricCompatible.waveOperator_eq_of_finrank_eq_one :=
-  IsMetricCompatible.laplacian_eq_of_finrank_eq_one
-
 end Hessian
 
 end CovariantDerivative
@@ -138,7 +135,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **The square of a gradient on a line**: `⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫` for any nonzero
+/-- The square of a gradient on a line: `⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫` for any nonzero
 `t`; on a time axis with `⟪t, t⟫ = -1`, `⟪grad f, grad f⟫ = -ḟ²`. -/
 theorem inner_gradient_self_of_finrank_eq_one (hE : finrank ℝ E = 1) (f : M → ℝ) {x : M}
     {t : TangentSpace I x} (ht : t ≠ 0) :

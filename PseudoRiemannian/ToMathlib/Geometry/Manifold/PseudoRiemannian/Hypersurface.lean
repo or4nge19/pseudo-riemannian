@@ -10,27 +10,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricDivergence
 
 /-!
-# Semi-Riemannian hypersurfaces: the second fundamental form, Gauss and Codazzi
+# Semi-Riemannian hypersurfaces
 
-A hypersurface `ι : M → N` with a unit normal `ν` of sign `ε = ⟪ν, ν⟫ = ±1` (O'Neill 4.16, 4.18)
-is two-sided: `ν` is a smooth section of `ι^* TN` orthogonal to `dι (TM)`. The **shape operator**
-`S u = -D̄_u ν` is tangent (O'Neill 4.19), and the **second fundamental form**
-`B(u, v) = ⟪S u, v⟫ = -⟪D̄_u ν, dι v⟫ = ⟪II(u, v), ν⟫` is symmetric; the shape tensor is
-`II = ε B ν`. The Gauss formula becomes `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y) ν`, the Gauss
-equation (O'Neill 4.5, 4.20)
+A hypersurface `ι : M → N` with a unit normal `ν` of sign `ε = ⟪ν, ν⟫ = ±1` (O'Neill,
+Definitions 4.16 and 4.18) is two-sided: `ν` is a smooth section of `ι^* TN` orthogonal to
+`dι (TM)`. The shape operator `S u = -D̄_u ν` is tangent (O'Neill, Lemma 4.19), and the second
+fundamental form `B(u, v) = ⟪S u, v⟫ = -⟪D̄_u ν, dι v⟫ = ⟪II(u, v), ν⟫` is symmetric; the shape
+tensor is `II = ε B ν`. The Gauss formula becomes `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y) ν`, the
+**Gauss equation** (O'Neill, Theorem 4.5 and Corollary 4.20)
 `⟪R(u, v) w, t⟫ = ⟪R̄(dι u, dι v) dι w, dι t⟫ + ε (B(u, t) B(v, w) - B(u, w) B(v, t))`, and the
-**Codazzi equation** (O'Neill 4.33) `⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`.
-Curvature follows the host convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the negative of
-O'Neill's `R_{XY}`; both equations are stated in it.
-
-**Sign of `B`.** `B` is O'Neill's `⟨S u, v⟩` with `S = -D̄ ν`. For the future unit normal of a
-spacelike slice of an expanding FLRW spacetime `-dt² + a(t)² γ̄`, `D̄_X ν = H X`, so `B = -H γ`:
-the convention `K_{ij} = -∇_i n_j` of Misner–Thorne–Wheeler (Wald's `K_{ab} = ∇_a n_b` is the
-opposite). The momentum density then is `j = -T(ν, dι ·)`.
-
-The definitions of `B` and `S` need no structure; theorems take
-`hν : IsUnitNormal ι ν ε` and, when the metric of `M` enters, `h : IsIsometricImmersion ι`.
-`IsUnitNormal.metric` installs the induced metric, nondegenerate because `ν` is not null.
+**Codazzi equation** (O'Neill, Proposition 4.33)
+`⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`. In general relativity `B` is the
+extrinsic curvature, in the sign convention of Misner, Thorne and Wheeler.
 
 ## Main definitions
 
@@ -46,23 +37,36 @@ The definitions of `B` and `S` need no structure; theorems take
   induced metric.
 * `CovariantDerivative.secondFundamentalForm_apply`, `inner_shapeOperator`: `⟪S u, v⟫ = B(u, v)`.
 * `PseudoRiemannian.IsUnitNormal.inner_pullback_self`, `inner_pullback_mfderivAlong`,
-  `mfderivAlong_shapeOperator`: the Weingarten identities (O'Neill 4.19).
+  `mfderivAlong_shapeOperator`: the Weingarten identities (O'Neill, Lemma 4.19).
 * `PseudoRiemannian.IsUnitNormal.secondFundamentalForm_comm`: `B` is symmetric.
 * `PseudoRiemannian.IsUnitNormal.neg`, `secondFundamentalForm_neg`: `-ν` is a unit normal, and
   `B` changes sign with the normal.
 * `PseudoRiemannian.IsUnitNormal.shapeTensor_eq`, `inner_shapeTensor_normal`: `II = ε B ν` and
-  `⟪II(u, v), ν⟫ = B(u, v)` (O'Neill 4.18).
-* `PseudoRiemannian.IsUnitNormal.pullback_mfderivAlong`: **the Gauss formula**.
-* `PseudoRiemannian.IsUnitNormal.inner_curvatureTensor`: **the Gauss equation**.
+  `⟪II(u, v), ν⟫ = B(u, v)` (O'Neill, Definition 4.18).
+* `PseudoRiemannian.IsUnitNormal.pullback_mfderivAlong`: the **Gauss formula**.
+* `PseudoRiemannian.IsUnitNormal.inner_curvatureTensor`: the **Gauss equation**.
 * `PseudoRiemannian.IsUnitNormal.contMDiff_secondFundamentalForm`,
   `homBundle_secondFundamentalForm_apply`: `B` is `C¹`, and its covariant derivative.
-* `PseudoRiemannian.IsUnitNormal.inner_curvatureTensor_normal`: **the Codazzi equation**.
+* `PseudoRiemannian.IsUnitNormal.inner_curvatureTensor_normal`: the **Codazzi equation**.
+
+## Conventions
+
+The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the negative of O'Neill's
+`R_{XY}` (O'Neill, Lemma 3.35 and Remark 3.55); both equations are stated in it. The second
+fundamental form is O'Neill's `⟨S u, v⟩` with `S = -D̄ ν`, so `B(u, v) = -⟪D̄_u ν, dι v⟫`.
+
+## Implementation notes
+
+The definitions of `B` and `S` need no hypothesis; theorems take `hν : IsUnitNormal ι ν ε` and,
+when the metric of `M` enters, `h : IsIsometricImmersion ι`. `IsUnitNormal.metric` provides the
+induced metric, nondegenerate because `ν` is not null.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4.
-* Charles W. Misner, Kip S. Thorne and John A. Wheeler, *Gravitation*, Freeman (1973), §21.5.
+  Press (1983), chapter 4 (Theorem 4.5, Definitions 4.16 and 4.18, Lemma 4.19,
+  Corollary 4.20, Proposition 4.33).
+* Charles W. Misner, Kip S. Thorne and John A. Wheeler, *Gravitation*, Freeman (1973).
 -/
 
 public section
@@ -80,10 +84,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
   [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
-/-- **A unit normal field of sign `ε`** along a map `ι : M → N` of codimension one
-(O'Neill 4.16, 4.18): a smooth section `ν` of `ι^* TN` orthogonal to the image of `dι`, with
-`⟪ν, ν⟫ = ε = ±1`. A hypersurface with a global unit normal is two-sided; a spacelike hypersurface
-of a Lorentzian manifold has `ε = -1`, a timelike one `ε = 1`. -/
+/-- A _unit normal field_ of sign `ε` along a map `ι : M → N` of codimension one
+(O'Neill, Definitions 4.16 and 4.18): a smooth section `ν` of `ι^* TN` orthogonal to the image of
+`dι`, with `⟪ν, ν⟫ = ε = ±1`. A hypersurface with a global unit normal is two-sided; a spacelike
+hypersurface of a Lorentzian manifold has `ε = -1`, a timelike one `ε = 1`. -/
 structure IsUnitNormal (ι : C^1⟮I, M; J, N⟯) (ν : Π x, ((ι : M → N) *ᵖ (TangentSpace J)) x)
     (ε : ℝ) : Prop where
   /-- The normal is orthogonal to the tangent space. -/
@@ -124,7 +128,7 @@ theorem mdifferentiableAt (hν : IsUnitNormal ι ν ε) (x : M) :
       (fun x ↦ (⟨x, ν x⟩ : TotalSpace E' ((ι : M → N) *ᵖ (TangentSpace J)))) x :=
   (hν.contMDiff x).mdifferentiableAt (by simp)
 
-/-- **The opposite normal** is a unit normal of the same sign. -/
+/-- The opposite normal is a unit normal of the same sign. -/
 theorem neg (hν : IsUnitNormal ι ν ε) : IsUnitNormal ι (-ν) ε where
   inner_mfderivAlong x u := by
     rw [Pi.neg_apply, PseudoInnerProductSpace.inner_neg_left, hν.inner_mfderivAlong, neg_zero]
@@ -141,7 +145,7 @@ section Metric
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
 
-/-- **The metric induced on a hypersurface with a unit normal is nondegenerate**: the tangent
+/-- The metric induced on a hypersurface with a unit normal is nondegenerate: the tangent
 space is the orthogonal complement of the non-null normal. -/
 theorem pullbackForm_nondegenerate (hν : IsUnitNormal ι ν ε)
     (hinj : ∀ x, Function.Injective (mfderiv I J ι x)) (x : M) (v : TangentSpace I x)
@@ -165,7 +169,7 @@ variable [IsManifold I ∞ M] [IsContMDiffPseudoRiemannianBundle J ∞ E' (Tange
 
 @[expose] public section
 
-/-- **The metric induced on a hypersurface** with a unit normal, the pullback `ι^* g` of the
+/-- The _induced metric_ on a hypersurface with a unit normal, the pullback `ι^* g` of the
 ambient metric. -/
 noncomputable def metric (hν : IsUnitNormal ι ν ε) (hι : ContMDiff I J ∞ ι)
     (hinj : ∀ x, Function.Injective (mfderiv I J ι x)) : PseudoRiemannianMetric I ∞ M :=
@@ -177,7 +181,7 @@ noncomputable def metric (hν : IsUnitNormal ι ν ε) (hι : ContMDiff I J ∞ 
 
 end
 
-/-- **The induced metric makes `ι` an isometric immersion.** -/
+/-- The induced metric makes `ι` an isometric immersion. -/
 theorem isIsometricImmersion_metric (hν : IsUnitNormal ι ν ε) (hι : ContMDiff I J ∞ ι)
     (hinj : ∀ x, Function.Injective (mfderiv I J ι x)) :
     letI := (hν.metric hι hinj).toPseudoInnerProductSpace
@@ -199,10 +203,9 @@ variable [FiniteDimensional ℝ E'] [IsManifold J 2 N]
 
 @[expose] public section
 
-/-- **The second fundamental form** of a hypersurface with unit normal `ν` (O'Neill 4.18, 4.19):
-`B(u, v) = ⟪S u, v⟫ = -⟪D̄_u ν, dι v⟫`, with `S u = -D̄_u ν` the shape operator and `D̄` the
-induced connection. With the future normal of a spacelike slice of an expanding FLRW spacetime,
-`B = -H γ`. -/
+/-- The _second fundamental form_ of a hypersurface with unit normal `ν` (O'Neill,
+Definition 4.18 and Lemma 4.19): `B(u, v) = ⟪S u, v⟫ = -⟪D̄_u ν, dι v⟫`, with `S u = -D̄_u ν` the
+shape operator and `D̄` the induced connection. -/
 noncomputable def _root_.CovariantDerivative.secondFundamentalForm (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   -(ContinuousLinearMap.precomp ℝ (mfderivAlong I J ι x) ∘L
@@ -221,8 +224,8 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
 
 @[expose] public section
 
-/-- **The shape operator** `S u = -tan D̄_u ν` of a hypersurface with unit normal `ν`
-(O'Neill 4.18, 4.19), the endomorphism with `⟪S u, v⟫ = B(u, v)`. -/
+/-- The _shape operator_ `S u = -tan D̄_u ν` of a hypersurface with unit normal `ν`
+(O'Neill, Definition 4.18 and Lemma 4.19), the endomorphism with `⟪S u, v⟫ = B(u, v)`. -/
 noncomputable def _root_.CovariantDerivative.shapeOperator (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x :=
   -(adjoint (mfderivAlong I J ι x) ∘L covN.pullback ι ν x)
@@ -233,7 +236,7 @@ theorem _root_.CovariantDerivative.shapeOperator_apply (x : M) (u : TangentSpace
     covN.shapeOperator ι ν x u = -adjoint (mfderivAlong I J ι x) (covN.pullback ι ν x u) :=
   rfl
 
-/-- **The shape operator represents the second fundamental form**: `⟪S u, v⟫ = B(u, v)`. -/
+/-- The shape operator represents the second fundamental form: `⟪S u, v⟫ = B(u, v)`. -/
 theorem _root_.CovariantDerivative.inner_shapeOperator (x : M) (u v : TangentSpace I x) :
     inner ℝ (covN.shapeOperator ι ν x u) v = covN.secondFundamentalForm ι ν x u v := by
   rw [CovariantDerivative.shapeOperator_apply, PseudoInnerProductSpace.inner_neg_left,
@@ -253,7 +256,7 @@ variable [FiniteDimensional ℝ E'] [IsManifold I 2 M] [IsManifold J 2 N]
   {ι : C^1⟮I, M; J, N⟯} {ν : Π x, ((ι : M → N) *ᵖ (TangentSpace J)) x} {ε : ℝ}
 
 omit [IsManifold I 2 M] in
-/-- **The derivative of a unit normal is tangent**: `⟪D̄_u ν, ν⟫ = 0`, since `⟪ν, ν⟫` is
+/-- The derivative of a unit normal is tangent: `⟪D̄_u ν, ν⟫ = 0`, since `⟪ν, ν⟫` is
 constant. -/
 theorem inner_pullback_self (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetricCompatible)
     (x : M) (u : TangentSpace I x) : inner ℝ (covN.pullback ι ν x u) (ν x) = 0 := by
@@ -264,8 +267,8 @@ theorem inner_pullback_self (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetric
   rw [hconst, mvfderiv_const, zero_apply, PseudoInnerProductSpace.inner_comm (ν x)] at hd
   linarith
 
-/-- **The normal component of the induced derivative is the second fundamental form**:
-`⟪D̄_u (dι V), ν⟫ = B(u, V x)` (O'Neill 4.19). -/
+/-- The normal component of the induced derivative is the second fundamental form:
+`⟪D̄_u (dι V), ν⟫ = B(u, V x)` (O'Neill, Lemma 4.19). -/
 theorem inner_pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetricCompatible)
     {x : M} (hι : ContMDiffAt I J 2 ι x) {V : Π y, TangentSpace I y} (hV : MDiffAt (T% V) x)
     (u : TangentSpace I x) :
@@ -281,8 +284,8 @@ theorem inner_pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (hcovN : covN.
     PseudoInnerProductSpace.inner_comm (covN.pullback ι ν x u)]
   linarith
 
-/-- **The second fundamental form is symmetric** (O'Neill 4.19), by the torsion identity of the
-induced connection. -/
+/-- The second fundamental form is symmetric (O'Neill, Lemma 4.19), by the torsion identity of
+the induced connection. -/
 theorem secondFundamentalForm_comm (hν : IsUnitNormal ι ν ε)
     (hcovN : covN.IsLeviCivitaConnection) {x : M} (hι : ContMDiffAt I J 2 ι x)
     (u v : TangentSpace I x) :
@@ -299,7 +302,8 @@ theorem secondFundamentalForm_comm (hν : IsUnitNormal ι ν ε)
 
 variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **The shape tensor of a hypersurface** is `II(u, v) = ε B(u, v) ν` (O'Neill, after 4.19). -/
+/-- The shape tensor of a hypersurface is `II(u, v) = ε B(u, v) ν` (O'Neill, proof of
+Corollary 4.20). -/
 theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsMetricCompatible) (x : M) (u v : TangentSpace I x) :
     h.shapeTensor covN x u v = (ε * covN.secondFundamentalForm ι ν x u v) • ν x := by
@@ -315,8 +319,8 @@ theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion �
     hν.inner_pullback_mfderivAlong hcovN hι hV, hν.inner_self, div_eq_mul_inv, hν.inv_eq,
     mul_comm]
 
-/-- **The second fundamental form is the normal component of the shape tensor** (O'Neill 4.18):
-`⟪II(u, v), ν⟫ = B(u, v)`. -/
+/-- The second fundamental form is the normal component of the shape tensor (O'Neill,
+Definition 4.18): `⟪II(u, v), ν⟫ = B(u, v)`. -/
 theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsMetricCompatible) (x : M) (u v : TangentSpace I x) :
     inner ℝ (h.shapeTensor covN x u v) (ν x) = covN.secondFundamentalForm ι ν x u v := by
@@ -325,7 +329,7 @@ theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricI
 
 omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)] in
-/-- **The second fundamental form changes sign with the normal** (O'Neill, after 4.19). -/
+/-- The second fundamental form changes sign with the normal (O'Neill, after Lemma 4.19). -/
 theorem secondFundamentalForm_neg (hν : IsUnitNormal ι ν ε) (x : M) :
     covN.secondFundamentalForm ι (-ν) x = -covN.secondFundamentalForm ι ν x := by
   have hneg : -ν = (-1 : ℝ) • ν := by
@@ -339,7 +343,7 @@ theorem secondFundamentalForm_neg (hν : IsUnitNormal ι ν ε) (x : M) :
   simp
 
 omit [IsManifold I 2 M] in
-/-- **The shape operator** `S u = -D̄_u ν` (O'Neill 4.19) is tangent: `dι (S u) = -D̄_u ν`. -/
+/-- The shape operator `S u = -D̄_u ν` (O'Neill, Lemma 4.19) is tangent: `dι (S u) = -D̄_u ν`. -/
 theorem mfderivAlong_shapeOperator (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsMetricCompatible) (x : M) (u : TangentSpace I x) :
     mfderivAlong I J ι x (covN.shapeOperator ι ν x u) = -covN.pullback ι ν x u := by
@@ -359,7 +363,7 @@ theorem mfderivAlong_shapeOperator (hν : IsUnitNormal ι ν ε) (h : IsIsometri
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **The Gauss formula of a hypersurface**: `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y x) ν`. -/
+/-- The **Gauss formula** of a hypersurface: `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y x) ν`. -/
 theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
@@ -387,7 +391,7 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [T2Space M] [IsMan
   [ContMDiffCovariantDerivative cov 1]
   {ι : C^1⟮I, M; J, N⟯} {ν : Π x, ((ι : M → N) *ᵖ (TangentSpace J)) x} {ε : ℝ}
 
-/-- **The Gauss equation of a hypersurface** (O'Neill 4.5 and 4.20):
+/-- The **Gauss equation** of a hypersurface (O'Neill, Theorem 4.5 and Corollary 4.20):
 `⟪R(u, v) w, t⟫ = ⟪R̄(dι u, dι v) dι w, dι t⟫ + ε (B(u, t) B(v, w) - B(u, w) B(v, t))`, in the
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`. -/
 theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
@@ -409,7 +413,7 @@ theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImme
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative cov 1] in
-/-- **The second fundamental form is a `C¹` field** of bilinear forms. -/
+/-- The second fundamental form is a `C¹` field of bilinear forms. -/
 theorem contMDiff_secondFundamentalForm (hν : IsUnitNormal ι ν ε) (hι : ContMDiff I J ∞ ι) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 1
       (fun x ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -449,7 +453,7 @@ theorem contMDiff_secondFundamentalForm (hν : IsUnitNormal ι ν ε) (hι : Con
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative cov 1] in
-/-- **The covariant derivative of the second fundamental form**:
+/-- The covariant derivative of the second fundamental form:
 `(∇_X B)(Y, Z) = X (B(Y, Z)) - B(∇_X Y, Z) - B(Y, ∇_X Z)` on differentiable fields. -/
 theorem homBundle_secondFundamentalForm_apply (hν : IsUnitNormal ι ν ε)
     (hι : ContMDiff I J ∞ ι) {X Y Z : Π y, TangentSpace I y} {x : M}
@@ -466,9 +470,9 @@ theorem homBundle_secondFundamentalForm_apply (hν : IsUnitNormal ι ν ε)
   ring
 
 omit [ContMDiffCovariantDerivative cov 1] in
-/-- **The Codazzi equation of a hypersurface** (O'Neill 4.33): the normal component of the ambient
-curvature on tangent vectors is the antisymmetrized derivative of the second fundamental form,
-`⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`, in the convention
+/-- The **Codazzi equation** of a hypersurface (O'Neill, Proposition 4.33): the normal component
+of the ambient curvature on tangent vectors is the antisymmetrized derivative of the second
+fundamental form, `⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`, in the convention
 `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (O'Neill's `R_{XY}` is its negative). -/
 theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) (x : M)

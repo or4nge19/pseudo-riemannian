@@ -11,48 +11,44 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # Radial null congruences of generalized Robertson–Walker spacetimes
 
-On the time axis `(J, -dt²)` the unit field `∂_t` is parallel for every metric connection
-(`RobertsonWalker.cov_unitTime`): `⟪∇ ∂_t, ∂_t⟫ = 0` and the axis is one-dimensional. The gradient
-of a scale factor is `-ȧ ∂_t` (`RobertsonWalker.gradient_comp_val`).
-
-So on every warped product `J ×_a F` over the time axis, with any fibre `F`, the null lift
-`k = a⁻¹ ∂̃_t + a⁻² P̃` of a unit field `P` of `F` is null (`RobertsonWalker.inner_nullLift`), and
-it is geodesic exactly where `P` is: `∇_k k = a⁻⁴ (∇^F_P P)~`
-(`RobertsonWalker.cov_nullLift_self`). Across the fibre its derivative is
-`∇_w k = -(a⁻¹ ⟪w, P⟫) (grad a)~ + a⁻² (∇^F_w P + ȧ w)~` (`RobertsonWalker.cov_nullLift_inrT`),
-and `a⁻² (∇^F_w P + ȧ w)~` for `w ⊥ P` (`cov_nullLift_inrT_of_inner_eq_zero`).
-With `P` the polar field of a round sphere these are the radial light cones of a closed
-Robertson–Walker spacetime, parametrized by the affine parameter `dλ = a dt`.
+On the time axis `(J, -dt²)` the unit field `∂_t` is parallel for every metric connection, since
+`⟪∇ ∂_t, ∂_t⟫ = 0` and the axis is one-dimensional, and the gradient of a scale factor `a` is
+`-ȧ ∂_t`. So on every warped product `J ×_a F` over the time axis, with any fibre `F`, the null
+lift `k = a⁻¹ ∂̃_t + a⁻² P̃` of a unit field `P` of `F` is null, and `∇_k k = a⁻⁴ (∇^F_P P)~`: `k`
+is an affinely parametrized null geodesic field exactly where `P` is geodesic. Across the fibre,
+`∇_w k = -(a⁻¹ ⟪w, P⟫) (grad a)~ + a⁻² (∇^F_w P + ȧ w)~`. With `P` the polar field of a round
+sphere, `k` generates the radial light cones of a closed Robertson–Walker spacetime, in the affine
+parameter `dλ = a dt` (`PseudoRiemannian.RobertsonWalker.radialNull`).
 
 ## Main statements
 
 * `PseudoRiemannian.RobertsonWalker.velocity_eq_smul_unitTime`: the velocity of a curve of the
   time axis is its ordinary derivative times `∂_t`.
-* `PseudoRiemannian.RobertsonWalker.cov_unitTime`, `gradient_comp_val`.
-* `PseudoRiemannian.RobertsonWalker.inner_nullLift`, `cov_nullLift_self`, `cov_nullLift_inrT`,
-  `cov_nullLift_inrT_of_inner_eq_zero`.
+* `PseudoRiemannian.RobertsonWalker.cov_unitTime`: `∂_t` is parallel.
+* `PseudoRiemannian.RobertsonWalker.gradient_comp_val`: `grad a = -ȧ ∂_t`.
+* `PseudoRiemannian.RobertsonWalker.inner_nullLift`: the null lift of a unit field is null.
+* `PseudoRiemannian.RobertsonWalker.cov_nullLift_self`: `∇_k k = a⁻⁴ (∇^F_P P)~`.
+* `PseudoRiemannian.RobertsonWalker.cov_nullLift_inrT`,
+  `PseudoRiemannian.RobertsonWalker.cov_nullLift_inrT_of_inner_eq_zero`: the derivative of `k`
+  across the fibre.
 * `PseudoRiemannian.RobertsonWalker.contDiffOn_two_of_contMDiffCovariantDerivative`: a `C¹`
-  metric with a regular Levi-Civita connection has a `C²` scale factor.
+  warped metric over the time axis whose Levi-Civita connection is `C¹` has a `C²` scale factor,
+  given a `C¹` field of the fibre that is non-null at one point.
 
-## Hypotheses
+## TODO
 
-* `hg`, the base metric is `-dt²`. FORCED for nullity: with `+dt²` the lift of a unit field has
-  `⟪k, k⟫ = 2 / a²`.
-* `hP : ⟪P, P⟫ = 1`. FORCED: `⟪k, k⟫ = (-1 + ⟪P, P⟫) / a²` (`IsWarpedProduct.inner_nullLift`).
-* `hw : ⟪w, P⟫ = 0` in `cov_nullLift_inrT_of_inner_eq_zero`. FORCED where `ȧ ≠ 0`: it removes
-  the horizontal term `-(a⁻¹ ⟪w, P⟫) (grad a)~ = (ȧ / a) ⟪w, P⟫ ∂̃_t` of `cov_nullLift_inrT`.
-* `ha`, differentiability of the scale factor at the point, and the Levi-Civita hypotheses:
-  ROUTE, as in `IsWarpedProduct.cov_nullLift_self`.
-* `hp : ⟪V p, V p⟫ ≠ 0` in `contDiffOn_two_of_contMDiffCovariantDerivative`. FORCED: over a
-  fibre of dimension `0` every `V` vanishes and the metric is `-dt²` for every positive `a`, so a
-  positive `a` that is not `C²` meets the other hypotheses. `hV`, the regularity of `V` at `p`,
-  is ROUTE: a vector `v` with `⟪v, v⟫ ≠ 0` extends to a smooth field near `p`, so the statement
-  should hold with `hV` deleted; `docs/FidelityAudit.md` records it.
-* `[ContMDiffCovariantDerivative cov 1]` there. FORCED: for `a = 1 + t |t|` on `(-1/2, 1/2)` the
-  metric is `C¹` (`a²` is) and has a Levi-Civita connection, but `a` is not `C²` at `0`. The
-  regularity class is applied to the global smooth section `∂̃_t` itself, so the statement takes
-  no Hausdorff or `C²`-bundle hypothesis (the germ form `CovariantDerivative.contMDiffAt` would ask
-  `[T2Space F]` and `[ContMDiffVectorBundle 2 …]`).
+Remove the regularity hypothesis on the field `V` in
+`contDiffOn_two_of_contMDiffCovariantDerivative`: a vector `v` with `⟪v, v⟫ ≠ 0` extends to a
+smooth field near `p`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35 and Definition 12.7.
+
+## Tags
+
+Robertson–Walker spacetime, null geodesic, warped product
 -/
 
 public section
@@ -62,7 +58,7 @@ open scoped Manifold ContDiff Topology
 
 namespace PseudoRiemannian.RobertsonWalker
 
-/-- **The velocity of a curve of the time axis** is its ordinary derivative times `∂_t`. -/
+/-- The velocity of a curve of the time axis is its ordinary derivative times `∂_t`. -/
 theorem velocity_eq_smul_unitTime {J : Opens ℝ} {τ : ℝ → J} {t d : ℝ}
     (hτ : HasDerivAt (fun s ↦ (τ s : ℝ)) d t) :
     (velocity 𝓘(ℝ, ℝ) τ t).2 = d • unitTime J (τ t) := by
@@ -75,7 +71,7 @@ variable {J : Opens ℝ} [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace �
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
 include hg
 
-/-- **`∂_t` is parallel** for every metric connection of the time axis: `⟪∇_a ∂_t, ∂_t⟫` is half the
+/-- `∂_t` is parallel for every metric connection of the time axis: `⟪∇_a ∂_t, ∂_t⟫` is half the
 derivative of `⟪∂_t, ∂_t⟫ = -1`, and the axis is one-dimensional. -/
 theorem cov_unitTime [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ
       (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
@@ -95,7 +91,7 @@ theorem cov_unitTime [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ
   have h0 : tangentSpaceCastModel 𝓘(ℝ, ℝ) b (cov (unitTime J) b a) = 0 := by linarith
   simpa using congrArg (tangentSpaceCastModel 𝓘(ℝ, ℝ) b).symm h0
 
-/-- **The gradient of a scale factor** on the time axis is `-ȧ ∂_t`. -/
+/-- The gradient of a scale factor on the time axis is `-ȧ ∂_t`. -/
 theorem gradient_comp_val {a : ℝ → ℝ} {b : J} (hb : DifferentiableAt ℝ a b) :
     gradient 𝓘(ℝ, ℝ) (a ∘ Subtype.val) b = -deriv a b • unitTime J b := by
   refine gradient_eq_iff.mpr fun w ↦ ?_
@@ -114,7 +110,7 @@ variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimens
 include hW
 
 omit [FiniteDimensional ℝ EF] [IsManifold IF 2 F] in
-/-- **The null lift of a unit field is null** in every warped product over the time axis. -/
+/-- The null lift of a unit field is null in every warped product over the time axis. -/
 theorem inner_nullLift (hP : inner ℝ (P x.2) (P x.2) = 1) :
     inner ℝ (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x)
       (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x) = 0 := by
@@ -134,7 +130,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace �
 include hcov hcovB hcovF
 
 omit hg in
-/-- **The scale factor is `C²`** on every warped product `J ×_a F` over the time axis whose metric
+/-- The scale factor is `C²` on every warped product `J ×_a F` over the time axis whose metric
 is `C¹` and whose Levi-Civita connection is regular (`ContMDiffCovariantDerivative cov 1`), given
 one point `p` of the fibre and a `C¹` field `V` of `F` with `⟪V p, V p⟫ ≠ 0`. Along `t ↦ (t, p)`,
 `⟪Ṽ, Ṽ⟫ = a² ⟪V p, V p⟫` makes `a` `C¹`, and `⟪∇_Ṽ ∂̃_t, Ṽ⟫ = a ȧ ⟪V p, V p⟫` (O'Neill 7.35,
@@ -206,7 +202,7 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative
     ⟨fun t ht ↦ ((hC1 t ht).differentiableAt one_ne_zero).differentiableWithinAt, by simp,
       fun t ht ↦ (hD t ht).contDiffWithinAt⟩
 
-/-- **The radial null congruence**: `∇_k k = a⁻⁴ (∇^F_P P)~` for the null lift of a unit field `P`,
+/-- The radial null congruence: `∇_k k = a⁻⁴ (∇^F_P P)~` for the null lift of a unit field `P`,
 so `k` is an affinely parametrized null geodesic field where `P` is geodesic. The horizontal terms
 cancel because `∂_t` is parallel and `grad a = -ȧ ∂_t`. -/
 theorem cov_nullLift_self (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P) x.2)
@@ -230,7 +226,7 @@ theorem cov_nullLift_self (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P)
   rw [h0, smul_zero, map_zero, zero_add]
 
 omit hg in
-/-- **The derivative of the radial null congruence across the fibre**: for every vertical `w`,
+/-- The derivative of the radial null congruence across the fibre: for every vertical `w`,
 `∇_w k = -(a⁻¹ ⟪w, P⟫) (grad a)~ + a⁻² (∇^F_w P + ȧ w)~`, the instance of
 `IsWarpedProduct.cov_nullLift_inrT` with `U = ∂_t`. With the base metric `-dt²` the gradient is
 `-ȧ ∂_t` (`gradient_comp_val`). -/
@@ -251,7 +247,7 @@ theorem cov_nullLift_inrT (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P)
     ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul, Function.comp_apply]
 
 omit hg in
-/-- **The derivative of the radial null congruence across `P`**: for `w ⊥ P`,
+/-- The derivative of the radial null congruence across `P`: for `w ⊥ P`,
 `∇_w k = a⁻² (∇^F_w P + ȧ w)~`. -/
 theorem cov_nullLift_inrT_of_inner_eq_zero (ha : DifferentiableAt ℝ a x.1)
     (hP : MDiffAt (T% P) x.2) (w : TangentSpace IF x.2) (hw : inner ℝ w (P x.2) = 0) :

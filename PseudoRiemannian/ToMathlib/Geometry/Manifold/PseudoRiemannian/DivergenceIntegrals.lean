@@ -13,75 +13,47 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
 
 /-!
-# Laplacians and double divergences integrate to zero; transverse Lie derivatives vanish
+# Integral identities for the divergence
 
-Corollaries of the divergence theorem T3
-(`IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`) on a boundaryless
-pseudo-Riemannian manifold of any signature, with noether's volume density
-`μ_g = Manifold.volumeDensity I g`:
+On a pseudo-Riemannian manifold without boundary, of any signature, with volume density
+`dvol_g = Manifold.volumeDensity I g`, the divergence theorem
+(`CovariantDerivative.IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`)
+gives `∫_M Δf dvol_g = 0` for `f` of class `C²` and compact support, Green's first identity
+`∫ ψ Δφ dvol_g = -∫ ⟪grad φ, grad ψ⟫ dvol_g`, and `∫_M div div h dvol_g = 0` for a field of
+bilinear forms `h` of class `C²` and compact support, `div div h = div ((div h)♯)`. The integrands
+`Δ f` and `div div h` are the total divergences in the first variation of the scalar curvature,
+`δ scal = -⟨Ric, h⟩ + div div h - Δ (tr_g h)`
+(`CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_scalarCurvature`).
 
-* `IsLeviCivitaConnection.densityIntegrable_divergence_mul_volumeDensity`: `div X dvol_g` is
-  integrable for `X` of class `C¹` vanishing off a compact set (it is continuous and compactly
-  supported).
-* `IsLeviCivitaConnection.densityIntegral_laplacian_mul_volumeDensity_eq_zero`:
-  **`∫_M Δ f dvol_g = 0`** for `f` of class `C²` vanishing off a compact set, `Δ = div grad`.
-* `densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`:
-  **`∫_M div div h dvol_g = 0`** for a field of bilinear forms `h` of class `C²` vanishing off a
-  compact set, `div div h = div ((div h)♯)`; with the integrability statements
-  `densityIntegrable_laplacian_mul_volumeDensity` and
+On a compact Riemannian manifold without boundary, a divergence-free Lie derivative of the metric
+vanishes: if `h = 𝓛_X g` and `div h = 0`, the field `(h(X, ·))♯` has divergence `½ |h|² ≥ 0`
+(`PseudoRiemannian.divergence_sharpL_eq_add_metricInner_lieDerivativeMetric`) and integral `0`, so
+`h = 0`.
+
+## Main statements
+
+In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
+
+* `densityIntegrable_divergence_mul_volumeDensity`: `div X dvol_g` is integrable for `X` of class
+  `C¹` vanishing off a compact set; likewise `densityIntegrable_laplacian_mul_volumeDensity` and
   `densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity`.
-* `IsLeviCivitaConnection.laplacian_eq`: all Levi-Civita connections give the same Laplacian
-  where the gradient is differentiable.
-* `IsLeviCivitaConnection.densityIntegral_mul_laplacian_mul_volumeDensity`: **Green's first
-  identity** `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g` for `ψ` of class `C¹` vanishing off a compact set
-  `K` and `φ` of class `C²` at the points of `K`, and its form with a potential term
-  `densityIntegral_mul_laplacian_sub_mul_volumeDensity`.
+* `densityIntegral_laplacian_mul_volumeDensity_eq_zero`: `∫_M Δf dvol_g = 0` for `f` of class `C²`
+  vanishing off a compact set.
+* `densityIntegral_mul_laplacian_mul_volumeDensity`: **Green's first identity**, for `ψ` of class
+  `C¹` vanishing off a compact set `K` and `φ` of class `C²` at the points of `K`;
+  `densityIntegral_mul_laplacian_sub_mul_volumeDensity` adds a potential term.
+* `densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`:
+  `∫_M div div h dvol_g = 0` for `h` of class `C²` vanishing off a compact set.
+* `laplacian_eq`: all Levi-Civita connections give the same Laplacian where the gradient is
+  differentiable.
+* `eq_zero_of_eq_lieDerivativeMetric`: a divergence-free Lie derivative of a Riemannian metric on
+  a compact manifold without boundary vanishes.
 
-These are the two total divergences in the first variation of the scalar curvature,
-`δ scal = -⟨Ric, h⟩ + div div h - Δ (tr_g h)` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`).
+## Implementation notes
 
-* `IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`: **a divergence-free Lie derivative of
-  a Riemannian metric on a closed manifold vanishes** (York): if `h = 𝓛_X g` with `div h = 0`, the
-  current `(h(X, ·))♯` has divergence `½ |h|² ≥ 0`
-  (`divergence_sharpL_eq_add_metricInner_lieDerivativeMetric`) and integral `0`, so `h = 0`. On a
-  closed Riemannian manifold, transverse-traceless tensors are thus never infinitesimal
-  diffeomorphisms.
-
-**Hypotheses** of the rigidity theorem.
-* `CompactSpace M`: FORCED (flat `ℝ`, `X = x ∂ₓ`: `h = 𝓛_X g = 2 dx²` is divergence-free and
-  nonzero).
-* `I.Boundaryless`: FORCED (the segment `[0, 1]` with the same `X` and `h`).
-* Positive definiteness: FORCED (the flat Lorentzian torus `-dt² + dx²`,
-  `X♭ = sin (2π (t + x)) (dt + dx)`: `h = 𝓛_X g = 4π cos (2π (t + x)) (dt + dx) ⊗ (dt + dx)` is
-  divergence-free and nonzero, of square `0`).
-* `div h = 0`: FORCED (the round `S²`, `X = grad z`: `𝓛_X g = 2 Hess z = -2z g ≠ 0`).
-* `h` and `X` of class `C¹`: ROUTE (the divergence theorem for the current `(h(X, ·))♯`). `h` is
-  symmetric, being a Lie derivative of the metric (`lieDerivativeMetric_symm`).
-
-**Hypotheses.** Those of the divergence theorem, with their verdicts there; `f` of class `C²`
-and `h` of class `C²` make `grad f` and `(div h)♯` of class `C¹`, as the divergence theorem asks
-(FORCED there). The metric is `C¹` for the Laplacian and `C²`, with a `C¹` connection, for the
-double divergence (the hypotheses of `IsMetricCompatible.contMDiffOn_divergenceBilin`).
-
-**Hypotheses** of `laplacian_eq`: `∇'` Levi-Civita FORCED (the connections below);
-the gradient differentiable at the point FORCED (a covariant derivative is unconstrained on
-sections not differentiable there, `IsLeviCivitaConnection.uniqueness`; argued); `IsManifold I 2 M`
-and a `C¹` metric: those of `eq_of_isMetricCompatible_of_torsion_eq_zero`. A vector-bundle binder
-`[ContMDiffVectorBundle 1 E TM I]` compiles away (implied by `IsManifold I 2 M`) and is not asked.
-
-**Hypotheses** of Green's identity.
-* `∇` Levi-Civita: FORCED (on flat `ℝ²` the metric connection `d + A`, `A(v) = ⟪v, e₂⟫ J`, and the
-  torsion-free connection with `Γ(e₁, e₁) = e₁` both give `Δ_∇ x = 1`, so `∫ ψ Δ_∇ x = ∫ ψ ≠ 0 =
-  -∫ ∂ₓψ`; argued).
-* `ψ` vanishing off a compact set: FORCED, compiled (`EinsteinScalarTest.green_deleted_false`,
-  `tests/EinsteinScalar.lean`: on the flat line with `φ = x` it would make every test function
-  integrate to zero).
-* `I.Boundaryless`: FORCED (the half-line, `φ = x`, `ψ = 1` near `0`: `∫ ψ φ'' = 0` while
-  `-∫ φ' ψ' = ψ(0)`; argued). `IsManifold I 2 M` and a `C¹` metric: ROUTE (the divergence
-  theorem).
-* `φ` of class `C²` and `f` continuous at the points of `K`, `ψ` of class `C¹`: ROUTE (`ψ ∇φ` of
-  class `C¹` for the divergence theorem, and the integrand continuous on `K`); nothing is asked of
-  `φ` or `f` off `K`.
+The metric is `C¹`, and `C²` with a `C¹` connection for the double divergence, so that the field
+`(div h)♯` is `C¹` (`CovariantDerivative.IsMetricCompatible.contMDiffOn_divergenceBilin`). Compact
+support of `ψ` cannot be dropped from Green's identity (`EinsteinScalarTest.green_deleted_false`).
 -/
 
 open Bundle Set Filter Module PseudoRiemannian PseudoInnerProductSpace
@@ -110,7 +82,7 @@ end PseudoRiemannian
 namespace CovariantDerivative
 
 omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
-/-- **The divergence vanishes off a closed set** off which the vector field vanishes: there the
+/-- The divergence vanishes off a closed set off which the vector field vanishes: there the
 field is the zero section near the point. -/
 theorem divergence_eq_zero_of_isClosed [IsManifold I 1 M]
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {X : Π x : M, TangentSpace I x}
@@ -156,7 +128,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 omit [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] [T2Space M] [MeasurableSpace E]
   [BorelSpace E] in
-/-- **All Levi-Civita connections give the same Laplacian** at a point where the gradient is
+/-- All Levi-Civita connections give the same Laplacian at a point where the gradient is
 differentiable (`eq_of_isMetricCompatible_of_torsion_eq_zero`). -/
 theorem laplacian_eq {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
     (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection) {f : M → ℝ}
@@ -165,7 +137,7 @@ theorem laplacian_eq {cov' : CovariantDerivative I E (TangentSpace I : M → Typ
     hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hf]
 
 omit [I.Boundaryless] in
-/-- **`div X dvol_g` is integrable** for a Levi-Civita connection and a field `X` of class `C¹`
+/-- `div X dvol_g` is integrable for a Levi-Civita connection and a field `X` of class `C¹`
 vanishing off a compact set: `div X` is continuous (the connection of a `C¹` metric is `C⁰`) and
 vanishes off the compact set, where `X` vanishes near every point. -/
 theorem densityIntegrable_divergence_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
@@ -187,7 +159,7 @@ theorem densityIntegrable_divergence_mul_volumeDensity (hcov : cov.IsLeviCivitaC
     fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
 
 omit [I.Boundaryless] in
-/-- **`Δ f dvol_g` is integrable** for `f` of class `C²` vanishing off a compact set. -/
+/-- `Δ f dvol_g` is integrable for `f` of class `C²` vanishing off a compact set. -/
 theorem densityIntegrable_laplacian_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
@@ -198,10 +170,10 @@ theorem densityIntegrable_laplacian_mul_volumeDensity (hcov : cov.IsLeviCivitaCo
     (fun _ hx ↦ PseudoRiemannian.gradient_eq_zero_of_isClosed hK.isClosed hfK hx)
     fun x hx ↦ (hf x hx).gradient (n := 1)
 
-/-- **The Laplacian integrates to zero** (O'Neill, Definition 3.50; Bourbaki, *Variétés* 11.3.4):
-`∫_M Δ f dvol_g = 0` for a Levi-Civita connection and `f` of class `C²` vanishing off a compact
-set, in every signature, with `Δ f = div (grad f)`. The divergence theorem for `X = grad f`, of
-class `C¹` and vanishing off the compact set. -/
+/-- The Laplacian integrates to zero: `∫_M Δ f dvol_g = 0` for a Levi-Civita connection and `f`
+of class `C²` vanishing off a compact set, in every signature, with `Δ f = div (grad f)` (O'Neill,
+Definition 3.50). The divergence theorem for `X = grad f`, of class `C¹` and vanishing off the
+compact set. -/
 theorem densityIntegral_laplacian_mul_volumeDensity_eq_zero (hcov : cov.IsLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
@@ -218,7 +190,7 @@ section Green
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
   (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- **Green's first identity with a potential term**: for a Levi-Civita connection, `ψ` of class
+/-- **Green's first identity** with a potential term: for a Levi-Civita connection, `ψ` of class
 `C¹` vanishing off a compact set `K`, `φ` of class `C²` and `f` continuous at the points of `K`,
 `∫ ψ (Δφ - f) dvol_g = -∫ (⟪∇φ, ∇ψ⟫ + f ψ) dvol_g`, in every signature. The integrands differ by
 `div (ψ ∇φ) = ψ Δφ + ⟪∇φ, ∇ψ⟫` (`divergence_smul`), which integrates to zero
@@ -265,7 +237,7 @@ theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity (hcov : cov.IsLeviCi
       gradient_eq_zero_of_isClosed hK.isClosed hψK hx, PseudoInnerProductSpace.inner_zero_right]
     ring
 
-/-- **Green's first identity** (O'Neill; the integrated product rule for `div (ψ ∇φ)`): for a
+/-- **Green's first identity**, the integrated product rule for `div (ψ ∇φ)`: for a
 Levi-Civita connection, `ψ` of class `C¹` vanishing off a compact set `K` and `φ` of class `C²` at
 the points of `K`, `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, in every signature. -/
 theorem densityIntegral_mul_laplacian_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
@@ -295,7 +267,7 @@ theorem contMDiffAt_sharpL_divergenceBilin (hcov : cov.IsLeviCivitaConnection)
     (mem_univ x)).contMDiffAt univ_mem).sharpL_bundle
 
 omit [I.Boundaryless] in
-/-- **`div div h dvol_g` is integrable** for `h` of class `C²` vanishing off a compact set. -/
+/-- `div div h dvol_g` is integrable for `h` of class `C²` vanishing off a compact set. -/
 theorem densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity
     (hcov : cov.IsLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h)) :
@@ -308,7 +280,7 @@ theorem densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity
       ((hh x).mdifferentiableAt (by norm_num)) hx)
     fun x _ ↦ contMDiffAt_sharpL_divergenceBilin hcov hh x
 
-/-- **The double divergence integrates to zero**: `∫_M div div h dvol_g = 0` for a Levi-Civita
+/-- The double divergence integrates to zero: `∫_M div div h dvol_g = 0` for a Levi-Civita
 connection of a `C²` metric and a field of bilinear forms `h` of class `C²` vanishing off a compact
 set, in every signature, with `div div h = div ((div h)♯)`. The divergence theorem for
 `X = (div h)♯`, of class `C¹` (`IsMetricCompatible.contMDiffOn_divergenceBilin`) and vanishing off
@@ -340,8 +312,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **A divergence-free Lie derivative of a Riemannian metric on a closed manifold vanishes**
-(York): if `h = 𝓛_X g` is of class `C¹` and divergence-free, `X` of class `C¹`, then `h = 0`. The
+/-- A divergence-free Lie derivative of a Riemannian metric on a closed manifold vanishes:
+if `h = 𝓛_X g` is of class `C¹` and divergence-free, `X` of class `C¹`, then `h = 0`. The
 current `Y = (h(X, ·))♯` has `div Y = (div h)(X) + ½ ⟨h, 𝓛_X g⟩ = ½ |h|² ≥ 0`
 (`divergence_sharpL_eq_add_metricInner_lieDerivativeMetric`, `metricNormSq_nonneg`) and
 `∫ div Y dvol_g = 0` (the divergence theorem), so `|h|²` vanishes, and with it `h`

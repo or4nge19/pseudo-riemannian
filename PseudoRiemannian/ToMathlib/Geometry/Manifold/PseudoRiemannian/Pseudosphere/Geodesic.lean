@@ -15,38 +15,42 @@ public import Mathlib.Tactic.Module
 # Geodesics of pseudospheres
 
 A curve `γ` in `pseudosphere V c = {⟪x, x⟫ = c}`, `c ≠ 0`, is a geodesic exactly when its ambient
-acceleration is normal, `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`
-(`pseudosphere.acceleration_eq_zero_iff`, the quadric geodesic equation). The plane sections through
-the origin solve it: for `x` on the pseudosphere and `w ⊥ x`,
+acceleration is normal, `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`, the geodesic equation of a
+quadric (O'Neill, Corollary 4.9 with Lemma 4.27). The plane sections through `0` solve it: for `x`
+on the pseudosphere and `w ⊥ x`,
 * `cos (a t) x + sin (a t) w` if `⟪w, w⟫ = c` (an ellipse; spacelike in de Sitter space),
 * `cosh (a t) x + sinh (a t) w` if `⟪w, w⟫ = -c` (a branch of a hyperbola; timelike in de Sitter
   space),
 * `x + t w` if `⟪w, w⟫ = 0` (a null line of `V`),
 so every initial velocity is attained by a geodesic defined on all of `ℝ`, with values in the plane
-spanned by its initial position and velocity: **pseudospheres are geodesically complete**
-(`pseudosphere.exists_acceleration_eq_zero`). By uniqueness of geodesics
-(`CovariantDerivative.eqOn_of_acceleration_eq_zero`), **every geodesic is a plane section**: on a
-connected parameter domain it stays in the plane spanned by its position and velocity at any time
-(`pseudosphere.coe_mem_span_of_acceleration_eq_zero`), O'Neill's Proposition 4.28 in every signature
-and for both signs of `c`. The causal character is that of `⟪w, w⟫ / c`; for `c < 0` the words
-spacelike and timelike are exchanged, as O'Neill notes after 4.28.
+spanned by its initial position and velocity: pseudospheres are geodesically complete. By
+uniqueness of geodesics (`CovariantDerivative.eqOn_of_acceleration_eq_zero`), every geodesic is a
+plane section: on a connected parameter domain it stays in the plane spanned by its position and
+velocity at any time. This is O'Neill's Proposition 4.28 in every signature and for both signs of
+`c`. The causal character is that of `⟪w, w⟫ / c`; for `c < 0` the words spacelike and timelike
+are exchanged, as O'Neill notes after 4.28.
 
 ## Main statements
 
-In `PseudoRiemannian.pseudosphere`:
-* `acceleration_eq_zero_iff`: **the geodesic equation of a pseudosphere**.
-* `acceleration_eq_zero_of_coe_eq`: a curve given by an ambient solution of it is a geodesic.
-* `acceleration_eq_zero_of_coe_eq_cos_sin`, `acceleration_eq_zero_of_coe_eq_cosh_sinh`,
-  `acceleration_eq_zero_of_coe_eq_add_smul`: **the plane geodesics**, by causal type.
-* `velocity_eq_iff`: velocities of curves in a pseudosphere are read in `V`.
-* `exists_acceleration_eq_zero`: **completeness**, with every geodesic in a plane section.
-* `coe_mem_span_of_acceleration_eq_zero`: **every geodesic is a plane section** (O'Neill,
-  Proposition 4.28).
+* `PseudoRiemannian.pseudosphere.acceleration_eq_zero_iff`: the geodesic equation of a
+  pseudosphere.
+* `PseudoRiemannian.pseudosphere.acceleration_eq_zero_of_coe_eq`: a curve given by an ambient
+  solution of it is a geodesic.
+* `PseudoRiemannian.pseudosphere.acceleration_eq_zero_of_coe_eq_cos_sin`,
+  `PseudoRiemannian.pseudosphere.acceleration_eq_zero_of_coe_eq_cosh_sinh`,
+  `PseudoRiemannian.pseudosphere.acceleration_eq_zero_of_coe_eq_add_smul`: the plane geodesics,
+  by causal type.
+* `PseudoRiemannian.pseudosphere.velocity_eq_iff`: velocities of curves in a pseudosphere are
+  read in `V`.
+* `PseudoRiemannian.pseudosphere.exists_acceleration_eq_zero`: completeness, with every geodesic
+  in a plane section.
+* `PseudoRiemannian.pseudosphere.coe_mem_span_of_acceleration_eq_zero`: every geodesic is a plane
+  section (O'Neill, Proposition 4.28).
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Proposition 4.28 and Proposition 4.38.
+  Press (1983), Corollary 4.9, Lemma 4.27 and Proposition 4.28.
 -/
 
 public section
@@ -63,7 +67,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **The geodesic equation of a pseudosphere**: for every Levi-Civita connection of the induced
+/-- The geodesic equation of a pseudosphere: for every Levi-Civita connection of the induced
 metric, a curve has zero acceleration at `t` exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`. -/
 theorem acceleration_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
@@ -76,7 +80,7 @@ theorem acceleration_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
     (ι := (⟨(↑), contMDiff_coe_pseudosphere⟩ : C^1⟮(𝓡 n), pseudosphere V c; 𝓘(ℝ, V), V⟯))
     isIsometricImmersion_coe_pseudosphere le_top hcov γ hγ
 
-/-- **A curve given by an ambient solution of the geodesic equation is a geodesic**: if
+/-- A curve given by an ambient solution of the geodesic equation is a geodesic: if
 `ι ∘ γ = σ` with `σ` of class `C²` and `σ'' = -(⟪σ', σ'⟫ / c) σ`, then `γ` has zero acceleration
 everywhere. -/
 theorem acceleration_eq_zero_of_coe_eq (hcov : cov.IsLeviCivitaConnection)
@@ -95,7 +99,7 @@ theorem acceleration_eq_zero_of_coe_eq (hcov : cov.IsLeviCivitaConnection)
   exact hode t
 
 omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
-/-- The ellipse `cos (a (u - t₀)) x + sin (a (u - t₀)) w` lies on the pseudosphere of `c` when
+/-- The ellipse `cos θ x + sin θ w` lies on the pseudosphere of `c` when
 `⟪x, x⟫ = ⟪w, w⟫ = c` and `w ⊥ x`. -/
 theorem cos_smul_add_sin_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0)
     (hw : ⟪w, w⟫ = c) (θ : ℝ) : Real.cos θ • x + Real.sin θ • w ∈ pseudosphere V c := by
@@ -130,7 +134,7 @@ theorem add_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0) (hw 
     hxw, hwx, hw]
   ring
 
-/-- **Ellipses are geodesics** (O'Neill, Proposition 4.28, case of a definite plane): through
+/-- Ellipses are geodesics (O'Neill, Proposition 4.28, case of a definite plane): through
 `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = c`, the curve
 `u ↦ cos (a (u - t₀)) x + sin (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared speed
 `a² c`. In de Sitter space (`c > 0`) these are the spacelike geodesics. -/
@@ -167,7 +171,7 @@ theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsLeviCivitaConnectio
   rw [hk, show a ^ 2 * c / c = a ^ 2 by field_simp [NeZero.ne c]]
   module
 
-/-- **Hyperbolas are geodesics** (O'Neill, Proposition 4.28, case of an indefinite plane):
+/-- Hyperbolas are geodesics (O'Neill, Proposition 4.28, case of an indefinite plane):
 through `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = -c`, the curve
 `u ↦ cosh (a (u - t₀)) x + sinh (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared
 speed `-a² c`. In de Sitter space (`c > 0`) these are the timelike geodesics. -/
@@ -204,7 +208,7 @@ theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsLeviCivitaConnect
   rw [hk, show -(-(a ^ 2 * c) / c) = a ^ 2 by field_simp [NeZero.ne c]]
   module
 
-/-- **Null lines are geodesics** (O'Neill, Proposition 4.28, case of a degenerate plane): through
+/-- Null lines are geodesics (O'Neill, Proposition 4.28, case of a degenerate plane): through
 `x` in the direction of a null `w ⊥ x`, the line `u ↦ x + (u - t₀) w` lies on the pseudosphere
 and is a geodesic. -/
 theorem acceleration_eq_zero_of_coe_eq_add_smul (hcov : cov.IsLeviCivitaConnection)
@@ -217,7 +221,7 @@ theorem acceleration_eq_zero_of_coe_eq_add_smul (hcov : cov.IsLeviCivitaConnecti
   refine acceleration_eq_zero_of_coe_eq hcov γ hγ (by fun_prop) (fun u ↦ ?_) t
   rw [hd, deriv_const, hw, zero_div, neg_zero, zero_smul]
 
-/-- **Velocities of curves in a pseudosphere are read in `V`**: the velocity of `γ` at `t` is the
+/-- Velocities of curves in a pseudosphere are read in `V`: the velocity of `γ` at `t` is the
 tangent vector `v` exactly when `γ t` is its foot and `(ι ∘ γ)'(t) = dι v`. -/
 theorem velocity_eq_iff {γ : ℝ → pseudosphere V c} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) (𝓡 n) γ t) (v : TangentBundle (𝓡 n) (pseudosphere V c)) :
@@ -239,8 +243,8 @@ theorem velocity_eq_iff {γ : ℝ → pseudosphere V c} {t : ℝ}
     have hinj := injective_mvfderiv_subtypeVal_pseudosphere (γ t) (hd.symm.trans hw)
     exact congrArg (TotalSpace.mk (γ t)) hinj
 
-/-- **Pseudospheres are geodesically complete, and their geodesics are plane sections** (O'Neill,
-Proposition 4.28): for every tangent vector `v` at `x` and every time `t₀` there is an analytic
+/-- Pseudospheres are geodesically complete, and their geodesics are plane sections (O'Neill,
+Proposition 4.28): for every tangent vector `v` at `x` and every time `t₀` there is a smooth
 curve defined on all of `ℝ`, of velocity `v` at `t₀` and zero acceleration everywhere, with values
 in the plane spanned by `x` and `dι v`. It is an ellipse, a hyperbola or a null line according as
 `⟪dι v, dι v⟫ / c` is positive, negative or zero. -/
@@ -339,8 +343,8 @@ theorem exists_acceleration_eq_zero (hcov : cov.IsLeviCivitaConnection)
 
 variable [ContMDiffCovariantDerivative cov 1]
 
-/-- **Every geodesic of a pseudosphere is a plane section** (O'Neill, Proposition 4.28): on a
-connected open parameter domain, a curve of zero acceleration stays in the plane through the origin
+/-- Every geodesic of a pseudosphere is a plane section (O'Neill, Proposition 4.28): on a
+connected open parameter domain, a curve of zero acceleration stays in the plane through `0`
 spanned by its position `γ t₀` and its velocity `(ι ∘ γ)'(t₀)` at any time `t₀` of the domain. By
 uniqueness it agrees there with the plane geodesic of `exists_acceleration_eq_zero`. -/
 theorem coe_mem_span_of_acceleration_eq_zero (hcov : cov.IsLeviCivitaConnection)

@@ -13,45 +13,42 @@ public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 /-!
 # Transverse-traceless tensors of axial type on a quadric
 
-A symmetric field `h` of bilinear forms is **transverse-traceless** (TT) for a metric with
+A symmetric field `h` of bilinear forms is _transverse-traceless_ (TT) for a metric with
 connection `∇` when it is trace-free and divergence-free, `tr_g h = 0` and `div h = 0`
 (`CovariantDerivative.IsTransverseTraceless`). On a quadric `⟪ι, ι⟫ = c ≠ 0` of a pseudo-inner
-product space `W`, isometrically immersed with its Levi-Civita connection, this file writes down
-TT tensors of axial (odd-parity, vector) type that are supported in any prescribed band of a
-height function, the closed-form construction behind compactly supported TT data on the round
-three-sphere.
+product space `W`, isometrically immersed with its Levi-Civita connection, this file constructs TT
+tensors from an axis `e` and a function `ψ` of the height `u = ⟪e, ι⟫`; they vanish wherever `ψ`
+and `ψ'` do, so a bump `ψ` gives a TT tensor vanishing outside a band of heights, for instance on
+the round three-sphere.
 
-**Data.** An axis `e ∈ W`, with height `u = ⟪e, ι⟫`, and a linear family `𝒜 : W → so(W)` of
-infinitesimal isometries which is traceless in its first slot, `tr (Z ↦ 𝒜 Z w) = 0`, and
-annihilates the axis, `𝒜 e = 0 = 𝒜 Z e` (`PseudoRiemannian.IsAxialFamily`). The ambient field
-`ξ(p) = 𝒜 p p` is orthogonal to `p` and to `e` (`IsAxialFamily.inner_apply_self`,
-`IsAxialFamily.inner_apply_axis`). The wedge families `𝒜 Z = (a Z) ∧ b` are examples
-(`PseudoRiemannian.isAxialFamily_axialWedge`); for `a = e₁ ⊗ e₁ - e₂ ⊗ e₂`, `b = e₃` and
-`x = (p₁, p₂, p₃)`, `ξ = (p₁² - p₂²) e₃ - p₃ (p₁ e₁ - p₂ e₂) = x × ∇(x₁ x₂)`, which on the unit
-`S²` is the `ℓ = 2` vector harmonic `ε_A^B D_B Y` of `Y = x₁ x₂`.
+The data are the axis `e ∈ W` and a linear family `𝒜 : W → so(W)` of infinitesimal isometries
+which is traceless in its first slot, `tr (Z ↦ 𝒜 Z w) = 0`, and annihilates the axis,
+`𝒜 e = 0 = 𝒜 Z e` (`PseudoRiemannian.IsAxialFamily`). The ambient field `ξ(p) = 𝒜 p p` is
+orthogonal to `p` and to `e` (`IsAxialFamily.inner_apply_self`, `IsAxialFamily.inner_apply_axis`).
+The wedge families `𝒜 Z = (a Z) ∧ b` are examples (`PseudoRiemannian.isAxialFamily_axialWedge`):
+for `a = e₁ ⊗ e₁ - e₂ ⊗ e₂`, `b = e₃` and `x = (p₁, p₂, p₃)`,
+`ξ = (p₁² - p₂²) e₃ - p₃ (p₁ e₁ - p₂ e₂) = x × ∇(x₁ x₂)`, which on the unit sphere `S²` is the
+rotated gradient of the spherical harmonic `x₁ x₂`.
 
-**The tensor.** For functions `F`, `Φ` of the height,
+For functions `F`, `Φ` of the height, the tensor is the restriction to the quadric
+(`PseudoRiemannian.pullbackBilin`) of
 `T(p)(V, V') = F(u) (⟪e, V⟫ ⟪ξ, V'⟫ + ⟪ξ, V⟫ ⟪e, V'⟫) + Φ(u) (⟪𝒜 V p, V'⟫ + ⟪𝒜 V' p, V⟫)`
-(`PseudoRiemannian.axialForm`), restricted to the quadric (`PseudoRiemannian.pullbackBilin`). On
-tangent vectors the first bracket is `du ⊙ ξ♭`; by skewness the second is the symmetrized
-ambient derivative `⟪dξ V, V'⟫ + ⟪V, dξ V'⟫`, that is, the Lie derivative of the metric along the
-tangential part of `ξ` (this reading is not used). The restriction is trace-free for every `F`,
-`Φ`, and its divergence is `div T = c⁻¹ ((cε - u²) F' - (n + 3) u F - u Φ' - (n + 2) Φ) ⟪ξ, dι ·⟫`,
-`ε = ⟪e, e⟫`, in dimension `n` (`IsQuadricImmersion.divergenceBilin_pullbackBilin_axialForm`).
-The computation is the Gauss formula for bilinear forms
-(`IsQuadricImmersion.divergenceBilin_pullbackBilin`) and two traces over `W`: the traceless and
-skew hypotheses kill every term except `ε F' ⟪ξ, ·⟫` and the normal terms.
+(`PseudoRiemannian.axialForm`). On tangent vectors the first bracket is `du ⊙ ξ♭`; by skewness
+the second is the symmetrized ambient derivative `⟪dξ V, V'⟫ + ⟪V, dξ V'⟫`. The restriction is
+trace-free for every `F`, `Φ`, and its divergence is
+`div T = c⁻¹ ((cε - u²) F' - (n + 3) u F - u Φ' - (n + 2) Φ) ⟪ξ, dι ·⟫`, `ε = ⟪e, e⟫`, in
+dimension `n` (`IsQuadricImmersion.divergenceBilin_pullbackBilin_axialForm`). The computation is
+the Gauss formula for bilinear forms (`IsQuadricImmersion.divergenceBilin_pullbackBilin`) and two
+traces over `W`: the traceless and skew hypotheses kill every term except `ε F' ⟪ξ, ·⟫` and the
+normal terms.
 
-**The seed.** For `ε ≠ 0` and any function `ψ`, the choice `F = c ψ + u (s ψ' - (n + 3) u ψ) /
-((n + 1) ε)`, `Φ = s (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`, `s = cε - u²`, makes the bracket vanish
-identically (`PseudoRiemannian.axialRadial`, `axialAngular`, `axialRadial_bracket`): the tensor
-is TT for every `C²` seed, and vanishes wherever `ψ` and `ψ'` do, so a bump `ψ` gives a TT tensor
-supported in a band of heights. On the tangential part `e^⊤ = e - (u / c) ι` of the axis, the
-gradient of the height, `T(e^⊤, e^⊤) = 0` and `T(e^⊤, w) = s ψ ⟪ξ, dι w⟫`
-(`IsAxialFamily.axialForm_apply_tangential_tangential`, `IsAxialFamily.axialForm_apply_tangential`,
-`axialRadial_sub_axialAngular`). On the round three-sphere `dχ² + sin²χ q` with `u = cos χ` these
-are the components `T_χχ = 0` and `T_χA = f X_A` of an axial TT tensor in polar coordinates, with
-`T_AB = h X_AB` forced by the divergence.
+For `ε ≠ 0` and any function `ψ`, the choice `F = c ψ + u (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`,
+`Φ = s (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`, `s = cε - u²`, makes the bracket vanish identically
+(`PseudoRiemannian.axialRadial`, `axialAngular`, `axialRadial_bracket`), so the tensor is TT for
+every `C²` seed `ψ`. On the tangential part `e^⊤ = e - (u / c) ι` of the axis, the gradient of the
+height (`IsQuadricImmersion.mvfderiv_gradient_inner`), `T(e^⊤, e^⊤) = 0` and
+`T(e^⊤, w) = s ψ ⟪ξ, dι w⟫` (`IsAxialFamily.axialForm_apply_tangential_tangential`,
+`IsAxialFamily.axialForm_apply_tangential`, `axialRadial_sub_axialAngular`).
 
 ## Main definitions
 
@@ -70,12 +67,12 @@ are the components `T_χχ = 0` and `T_χA = f X_A` of an axial TT tensor in pol
 * `PseudoRiemannian.contDiff_axialForm`, `fderiv_axialForm_apply`: regularity and derivative.
 * `PseudoRiemannian.IsAxialFamily.metricTrace_axialForm`,
   `IsAxialFamily.metricTrace_fderiv_axialForm`: the two ambient traces.
-* `PseudoRiemannian.IsQuadricImmersion.metricTrace_pullbackBilin_axialForm`: **trace-free**.
-* `PseudoRiemannian.IsQuadricImmersion.divergenceBilin_pullbackBilin_axialForm`: **the
-  divergence**.
+* `PseudoRiemannian.IsQuadricImmersion.metricTrace_pullbackBilin_axialForm`: the restriction is
+  trace-free.
+* `PseudoRiemannian.IsQuadricImmersion.divergenceBilin_pullbackBilin_axialForm`: its divergence.
 * `PseudoRiemannian.axialRadial_bracket`: the seed solves the TT equation identically.
-* `PseudoRiemannian.IsQuadricImmersion.isTransverseTraceless_axialForm`: **for every `C²` seed
-  the restricted tensor is TT**.
+* `PseudoRiemannian.IsQuadricImmersion.isTransverseTraceless_axialForm`: for every `C²` seed the
+  restricted tensor is TT.
 * `PseudoRiemannian.pullbackBilin_axialForm_eq_zero`, `contMDiff_pullbackBilin_axialForm`,
   `IsQuadricImmersion.pullbackBilin_axialForm_ne_zero`: support in the band of the seed,
   smoothness, and nonvanishing where the seed, `s` and `ξ` are nonzero.
@@ -84,9 +81,6 @@ are the components `T_χχ = 0` and `T_χA = f X_A` of an axial TT tensor in pol
 
 * James W. York, Jr., *Covariant decompositions of symmetric tensors in the theory of
   gravitation*, Ann. Inst. H. Poincaré A 21 (1974) 319.
-* Hideo Kodama and Akihiro Ishibashi, *A master equation for gravitational perturbations of
-  maximally symmetric black holes in higher dimensions*, Prog. Theor. Phys. 110 (2003) 701
-  (vector-type harmonics and perturbations).
 -/
 
 open Bundle NormedSpace PseudoInnerProductSpace CovariantDerivative
@@ -104,7 +98,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **A transverse-traceless field** of bilinear forms for the metric and the connection `cov`:
+/-- A _transverse-traceless_ field of bilinear forms for the metric and the connection `cov`:
 symmetric, trace-free and divergence-free (York's TT tensors). -/
 structure IsTransverseTraceless (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop where
@@ -129,7 +123,7 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProd
 
 @[expose] public section
 
-/-- **A linear family of infinitesimal isometries adapted to an axis** `e`: each `𝒜 Z` is
+/-- A linear family of infinitesimal isometries adapted to an axis `e`: each `𝒜 Z` is
 skew-adjoint, the contraction `Z ↦ 𝒜 Z w` is traceless, and `e` is annihilated in both slots.
 The ambient field `ξ(p) = 𝒜 p p` is then orthogonal to `p` and to `e`. -/
 structure IsAxialFamily (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) : Prop where
@@ -142,7 +136,7 @@ structure IsAxialFamily (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) : Prop where
   /-- Every generator fixes the axis. -/
   apply_apply_axis : ∀ Z, 𝒜 Z e = 0
 
-/-- **The axial form** of an axis `e`, a family `𝒜` and two functions `F`, `Φ` of the height
+/-- The _axial form_ of an axis `e`, a family `𝒜` and two functions `F`, `Φ` of the height
 `⟪e, p⟫`: `F (e♭ ⊙ ξ♭) + Φ (⟪𝒜 · p, ·⟫ + ⟪𝒜 · p, ·⟫ᵀ)`, with `ξ = 𝒜 p p`
 (`axialForm_apply`). -/
 noncomputable def axialForm (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : ℝ → ℝ) (p : W) :
@@ -152,19 +146,19 @@ noncomputable def axialForm (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : �
     Φ (inner ℝ e p) • ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p +
       ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p).flip)
 
-/-- **Rotation generators in planes `(a Z) ∧ b`**: `𝒜 Z V = ⟪a Z, V⟫ b - ⟪b, V⟫ a Z`, an axial
+/-- Rotation generators in planes `(a Z) ∧ b`: `𝒜 Z V = ⟪a Z, V⟫ b - ⟪b, V⟫ a Z`, an axial
 family when `a b = 0`, `tr a = 0` and `a`, `b` avoid the axis (`isAxialFamily_axialWedge`). For
 `a = e₁ ⊗ e₁ - e₂ ⊗ e₂` and `b = e₃` the field `ξ(p) = 𝒜 p p` is `x × ∇(x₁ x₂)`. -/
 noncomputable def axialWedge (a : W →L[ℝ] W) (b : W) : W →L[ℝ] W →L[ℝ] W :=
   (ContinuousLinearMap.smulRightL ℝ W W).flip b ∘L (innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L a -
     ContinuousLinearMap.smulRightL ℝ W W (innerSL (𝕜 := ℝ) b) ∘L a
 
-/-- **The radial coefficient of a seed** `ψ`: `F = c ψ + u (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`
+/-- The radial coefficient of a seed `ψ`: `F = c ψ + u (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`
 with `s = cε - u²`, on a quadric `⟪ι, ι⟫ = c` of dimension `n` with `⟪e, e⟫ = ε`. -/
 noncomputable def axialRadial (c ε : ℝ) (n : ℕ) (ψ : ℝ → ℝ) (u : ℝ) : ℝ :=
   c * ψ u + u * ((c * ε - u ^ 2) * deriv ψ u - (n + 3) * u * ψ u) / ((n + 1) * ε)
 
-/-- **The angular coefficient of a seed** `ψ`: `Φ = s (s ψ' - (n + 3) u ψ) / ((n + 1) ε)` with
+/-- The angular coefficient of a seed `ψ`: `Φ = s (s ψ' - (n + 3) u ψ) / ((n + 1) ε)` with
 `s = cε - u²`. -/
 noncomputable def axialAngular (c ε : ℝ) (n : ℕ) (ψ : ℝ → ℝ) (u : ℝ) : ℝ :=
   (c * ε - u ^ 2) * ((c * ε - u ^ 2) * deriv ψ u - (n + 3) * u * ψ u) / ((n + 1) * ε)
@@ -191,7 +185,7 @@ theorem axialForm_comm (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : ℝ �
   simp only [axialForm_apply]
   ring
 
-/-- **The axial form vanishes where both coefficients do.** -/
+/-- The axial form vanishes where both coefficients do. -/
 theorem axialForm_eq_zero {p : W} (hF : F (inner ℝ e p) = 0) (hΦ : Φ (inner ℝ e p) = 0) :
     axialForm e 𝒜 F Φ p = 0 := by
   ext V V'
@@ -230,7 +224,7 @@ theorem axialWedge_apply (a : W →L[ℝ] W) (b Z V : W) :
   have hip (x y : W) : (innerSL : W →L[ℝ] W →L[ℝ] ℝ) x y = inner ℝ x y := innerSL_apply x y
   simp [axialWedge, hip]
 
-/-- **Wedge families are axial**: `(a Z) ∧ b` is skew-adjoint, its contraction has trace
+/-- Wedge families are axial: `(a Z) ∧ b` is skew-adjoint, its contraction has trace
 `⟪w, a b⟫ - ⟪b, w⟫ tr a = 0`, and it annihilates an axis `e` with `a e = 0`, `a Z ⊥ e`, `b ⊥ e`. -/
 theorem isAxialFamily_axialWedge [FiniteDimensional ℝ W] {a : W →L[ℝ] W} {b e : W}
     (hab : a b = 0) (htr : LinearMap.trace ℝ W (a : W →ₗ[ℝ] W) = 0) (hae : a e = 0)
@@ -267,9 +261,9 @@ theorem axialRadial_sub_axialAngular {c ε : ℝ} (hε : ε ≠ 0) (n : ℕ) (ψ
   field_simp
   ring
 
-/-- **The axial form on the tangential axis** `e^⊤ = e - (u / c) p`: `T(e^⊤, w)` is
-`((cε - u²) F - u Φ) / c · ⟪ξ, w⟫`, the polar components `T_χA` (`e^⊤` is the gradient of the
-height on the quadric `⟪p, p⟫ = c`). -/
+/-- The axial form on the tangential axis `e^⊤ = e - (u / c) p`: `T(e^⊤, w)` is
+`((cε - u²) F - u Φ) / c · ⟪ξ, w⟫` (`e^⊤` is the gradient of the height on the quadric
+`⟪p, p⟫ = c`). -/
 theorem IsAxialFamily.axialForm_apply_tangential (hA : IsAxialFamily e 𝒜) {c : ℝ} (hc : c ≠ 0)
     (p w : W) :
     axialForm e 𝒜 F Φ p (e - (inner ℝ e p / c) • p) w =
@@ -281,8 +275,7 @@ theorem IsAxialFamily.axialForm_apply_tangential (hA : IsAxialFamily e 𝒜) {c 
   field_simp
   ring
 
-/-- **The axial form vanishes on the tangential axis twice**, `T(e^⊤, e^⊤) = 0`: the
-polar component `T_χχ = 0`. -/
+/-- The axial form vanishes on the tangential axis twice, `T(e^⊤, e^⊤) = 0`. -/
 theorem IsAxialFamily.axialForm_apply_tangential_tangential (hA : IsAxialFamily e 𝒜) {c : ℝ}
     (hc : c ≠ 0) (p : W) :
     axialForm e 𝒜 F Φ p (e - (inner ℝ e p / c) • p) (e - (inner ℝ e p / c) • p) = 0 := by
@@ -303,7 +296,7 @@ theorem contDiff_inner_comp {k : ℕ∞ω} {f g : W → W} (hf : ContDiff ℝ k 
   have := (((innerSL : W →L[ℝ] W →L[ℝ] ℝ).contDiff.comp hf).clm_apply hg)
   simpa only [Function.comp_def, hip] using this
 
-/-- **The axial form is `C^k`** for `C^k` coefficients. -/
+/-- The axial form is `C^k` for `C^k` coefficients. -/
 theorem contDiff_axialForm {k : ℕ∞ω} (hF : ContDiff ℝ k F) (hΦ : ContDiff ℝ k Φ) :
     ContDiff ℝ k (axialForm e 𝒜 F Φ) := by
   refine contDiff_clm_apply_iff.mpr fun V ↦ contDiff_clm_apply_iff.mpr fun V' ↦ ?_
@@ -316,7 +309,7 @@ theorem contDiff_axialForm {k : ℕ∞ω} (hF : ContDiff ℝ k F) (hΦ : ContDif
     ((hΦ.comp hu).mul ((contDiff_inner_comp (hL V) contDiff_const).add
       (contDiff_inner_comp (hL V') contDiff_const)))
 
-/-- **The derivative of the axial form**, evaluated: with `u = ⟪e, p⟫` and
+/-- The derivative of the axial form, evaluated: with `u = ⟪e, p⟫` and
 `dξ(Z) = 𝒜 Z p + 𝒜 p Z`, `DT(Z)(V, V')` is `F'(u) ⟪e, Z⟫ (e ⊙ ξ)(V, V') + F(u) (e ⊙ dξ(Z))(V, V')`
 plus `Φ'(u) ⟪e, Z⟫ (⟪𝒜 V p, V'⟫ + ⟪𝒜 V' p, V⟫) + Φ(u) (⟪𝒜 V Z, V'⟫ + ⟪𝒜 V' Z, V⟫)`. -/
 theorem fderiv_axialForm_apply (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (p Z V V' : W) :
@@ -383,7 +376,7 @@ namespace IsAxialFamily
 variable (h : IsAxialFamily e 𝒜)
 include h
 
-/-- **The axial form is trace-free in `W`**: the first part pairs `e` with `ξ ⊥ e`, the second is
+/-- The axial form is trace-free in `W`: the first part pairs `e` with `ξ ⊥ e`, the second is
 twice the trace of `Z ↦ 𝒜 Z p`. -/
 theorem metricTrace_axialForm (p : W) : metricTrace (axialForm e 𝒜 F Φ p) = 0 := by
   set ip : W →L[ℝ] W →L[ℝ] ℝ := innerSL
@@ -399,7 +392,7 @@ theorem metricTrace_axialForm (p : W) : metricTrace (axialForm e 𝒜 F Φ p) = 
     hsharp, hsharp, hip, hip, h.inner_axis_apply, h.inner_apply_axis]
   ring
 
-/-- **The trace of the derivative of the axial form**, contracting the derivative slot with the
+/-- The trace of the derivative of the axial form, contracting the derivative slot with the
 last slot: `tr (Z, Z' ↦ DT(Z)(V, Z')) = F'(u) ε ⟪ξ, V⟫`. The skew and traceless hypotheses kill the
 other terms; the transpose `(Z, Z') ↦ ⟪𝒜 Z' Z, V⟫` traces to `-tr (Z ↦ 𝒜 Z V) = 0`. -/
 theorem metricTrace_fderiv_axialForm (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (p V : W)
@@ -452,7 +445,7 @@ end IsAxialFamily
 
 /-! ### The seed -/
 
-/-- **The seed solves the TT equation identically**:
+/-- The seed solves the TT equation identically:
 `(cε - u²) F' - (n + 3) u F - u Φ' - (n + 2) Φ = 0` for `F = axialRadial`, `Φ = axialAngular`
 and any `C²` seed, when `ε ≠ 0`. Writing `P = (s F - u Φ) / c = s ψ`, the equation reads
 `s P' - (n + 1) u P = (n + 1) ε Φ`, which defines `Φ`. -/
@@ -484,13 +477,13 @@ theorem axialRadial_bracket {c ε : ℝ} (hε : ε ≠ 0) (n : ℕ) {ψ : ℝ �
   ring
 
 omit [FiniteDimensional ℝ W] in
-/-- **The axial form of a seed vanishes where the seed and its derivative do.** -/
+/-- The axial form of a seed vanishes where the seed and its derivative do. -/
 theorem axialForm_eq_zero_of_seed {c ε : ℝ} {n : ℕ} {ψ : ℝ → ℝ} {p : W}
     (hψ : ψ (inner ℝ e p) = 0) (hψ' : deriv ψ (inner ℝ e p) = 0) :
     axialForm e 𝒜 (axialRadial c ε n ψ) (axialAngular c ε n ψ) p = 0 :=
   axialForm_eq_zero (by simp [axialRadial, hψ, hψ']) (by simp [axialAngular, hψ, hψ'])
 
-/-- **The seed coefficients are `C^k`** for a `C^(k+1)` seed. -/
+/-- The seed coefficients are `C^k` for a `C^(k+1)` seed. -/
 theorem contDiff_axialRadial {c ε : ℝ} {n : ℕ} {k : ℕ∞ω} {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ (k + 1) ψ) : ContDiff ℝ k (axialRadial c ε n ψ) := by
   have hd : ContDiff ℝ k (deriv ψ) := hψ.deriv'
@@ -521,14 +514,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 public section
 
-/-- **The restricted tensor of a seed vanishes where the seed and its derivative do.** -/
+/-- The restricted tensor of a seed vanishes where the seed and its derivative do. -/
 theorem pullbackBilin_axialForm_eq_zero {x : M} (hψ : ψ (inner ℝ e (ι x)) = 0)
     (hψ' : deriv ψ (inner ℝ e (ι x)) = 0) :
     pullbackBilin I ι (axialForm e 𝒜 (axialRadial c ε m ψ) (axialAngular c ε m ψ) ∘ ι) x = 0 := by
   ext u v
   simp [Function.comp_apply, axialForm_eq_zero_of_seed (𝒜 := 𝒜) (c := c) (ε := ε) (n := m) hψ hψ']
 
-/-- **The restricted tensor of a smooth seed along a smooth map is smooth.** -/
+/-- The restricted tensor of a smooth seed along a smooth map is smooth. -/
 theorem contMDiff_pullbackBilin_axialForm [FiniteDimensional ℝ E] [FiniteDimensional ℝ W]
     [IsManifold I ∞ M] (hι : ContMDiff I 𝓘(ℝ, W) ∞ ι) (hψ : ContDiff ℝ ∞ ψ) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
@@ -562,7 +555,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiniteDimensional ℝ W] {n : ℕ∞ω} {c : ℝ} [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} {e : W} {𝒜 : W →L[ℝ] W →L[ℝ] W} {F Φ : ℝ → ℝ}
 
-/-- **The restricted axial form is trace-free**, for every `F` and `Φ`: the ambient trace vanishes
+/-- The restricted axial form is trace-free, for every `F` and `Φ`: the ambient trace vanishes
 (`IsAxialFamily.metricTrace_axialForm`) and so does the normal term `T(ι, ι)`. -/
 theorem metricTrace_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hA : IsAxialFamily e 𝒜) (x : M) :
@@ -572,7 +565,7 @@ theorem metricTrace_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
   ring
 
 omit [FiniteDimensional ℝ W] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
-/-- **The restricted tensor of a seed is nonzero** where the seed is, away from the poles
+/-- The restricted tensor of a seed is nonzero where the seed is, away from the poles
 `s = cε - u² = 0` of the height and from the zeros of `ξ`: on the tangential axis `e^⊤` and on
 `ξ` itself it takes the value `s ψ(u) ⟪ξ, ξ⟫`. -/
 theorem pullbackBilin_axialForm_ne_zero (h : IsQuadricImmersion I n ι c) (hA : IsAxialFamily e 𝒜)
@@ -603,7 +596,7 @@ theorem pullbackBilin_axialForm_ne_zero (h : IsQuadricImmersion I n ι c) (hA : 
 variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **The divergence of the restricted axial form**:
+/-- The divergence of the restricted axial form:
 `div T = c⁻¹ ((cε - u²) F' - (n + 3) u F - u Φ' - (n + 2) Φ) ⟪ξ, dι ·⟫` in dimension `n`, with
 `u = ⟪e, ι⟫` and `ε = ⟪e, e⟫`. By the Gauss formula for bilinear forms
 (`IsQuadricImmersion.divergenceBilin_pullbackBilin`) it is the trace over `W` of `DT(·)(V, ·)`
@@ -660,10 +653,10 @@ theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
   field_simp [h.ne_zero]
   ring
 
-/-- **Axial TT tensors on a quadric**: for every `C²` seed `ψ` and `⟪e, e⟫ ≠ 0`, the restriction
+/-- Axial TT tensors on a quadric: for every `C²` seed `ψ` and `⟪e, e⟫ ≠ 0`, the restriction
 of the axial form with coefficients `axialRadial`, `axialAngular` is transverse-traceless for every
-Levi-Civita connection: trace-free by **`metricTrace_pullbackBilin_axialForm`**, divergence-free
-by **`divergenceBilin_pullbackBilin_axialForm`** and **`axialRadial_bracket`**. -/
+Levi-Civita connection: trace-free by `metricTrace_pullbackBilin_axialForm`, divergence-free
+by `divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
 theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hA : IsAxialFamily e 𝒜)
     (hε : inner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :

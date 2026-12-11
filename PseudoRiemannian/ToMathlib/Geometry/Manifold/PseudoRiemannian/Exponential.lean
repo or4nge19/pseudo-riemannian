@@ -11,32 +11,40 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coor
 /-!
 # The Gauss lemma
 
-For the Levi-Civita connection of a pseudo-Riemannian manifold, of any signature, the differential
-of `exp_p` preserves the pairing with the radial direction (O'Neill, Lemma 5.1): on a ball around
-the origin of `T_pM`, `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`
-(`IsLeviCivitaConnection.exists_inner_mfderiv_exp`). In particular `exp_p` preserves the length of
-radial vectors, in every causal character.
+For the Levi-Civita connection of a pseudo-Riemannian manifold of any signature, the differential
+of `exp_p` preserves the pairing with the radial direction on a ball around `0` in `T_pM`:
+`⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`
+(`CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`). In particular `exp_p`
+preserves the length of radial vectors, in every causal character.
 
 The proof is O'Neill's two-parameter variation `exp_p (t (v + s w))`, read in the chart at `p`,
 where `exp_p` is `G = X(φ p, ·)` (`CovariantDerivative.exists_exp_eq_extChartAt_symm`) and the
-metric is `g = metricInChart I p` with Christoffel symbols `Γ`: the coordinate statement
-`apply_fderiv_self_fderiv_eq` needs only that the rays `t ↦ G(t y)` solve the geodesic equations,
-`d²G(y)(y, y) = -Γ(dG(y) y, dG(y) y)`, that `dG(0) = id`, and metric compatibility of `Γ`,
-`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))` (`fderiv_apply_eq_apply_christoffel_add`). Along a
-ray the speed `g(dG(t y) y, dG(t y) y)` is constant; differentiating that identity across rays, and
-using the symmetry of `Γ` and of `d²G` (Schwarz), the derivative of
-`t ↦ t g(dG(t y) y, dG(t y) w)` is `g(y, w)`.
+metric is `g = metricInChart I p` with Christoffel symbols `Γ`. The coordinate statement
+`PseudoRiemannian.apply_fderiv_self_fderiv_eq` needs only that the rays `t ↦ G(t y)` solve the
+geodesic equations `d²G(y)(y, y) = -Γ(dG(y) y, dG(y) y)`, that `dG(0) = id`, and metric
+compatibility of `Γ`, `∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Along a ray the speed
+`g(dG(t y) y, dG(t y) y)` is constant; differentiating that identity across rays, and using the
+symmetry of `Γ` and of `d²G`, the derivative of `t ↦ t g(dG(t y) y, dG(t y) w)` is `g(y, w)`.
 
 ## Main statements
 
-* `PseudoRiemannian.hasDerivAt_apply_apply`, `fderiv_apply_eq_apply_christoffel_add`,
-  `hasDerivAt_apply_apply_christoffel` (metric compatibility along a curve).
-* `PseudoRiemannian.apply_fderiv_self_fderiv_eq`: **the Gauss lemma in coordinates**.
+* `PseudoRiemannian.hasDerivAt_apply_apply`,
+  `PseudoRiemannian.fderiv_apply_eq_apply_christoffel_add`,
+  `PseudoRiemannian.hasDerivAt_apply_apply_christoffel`: metric compatibility of the Christoffel
+  symbols, pointwise and along a curve.
+* `PseudoRiemannian.apply_fderiv_self_fderiv_eq`: the **Gauss lemma** in coordinates.
 * `CovariantDerivative.IsLeviCivitaConnection.exists_extChartAt_exp`: `exp_p` read in the chart at
-  `p`, with its geodesic equations and the readout of `d(exp_p)`;
+  `p` on a ball, with its geodesic equations and the readout of `d(exp_p)`;
   `exists_extChartAt_exp_of_mem_nhds` on a ball mapped into a given neighbourhood of `p`.
-* `CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`: **the Gauss lemma**
-  (O'Neill, Lemma 5.1).
+* `CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`: the **Gauss lemma**
+  (O'Neill, Lemma 5.1) on a ball around `0` in `T_pM`.
+
+## Implementation notes
+
+Normal neighbourhoods and their radius have no definition here: the statements provide some
+`r > 0` and hold on `ball 0 r`. O'Neill proves Lemma 5.1 on the whole domain of `exp_p`; here it
+is proved only on a ball on which `exp_p` is read in the chart at `p`. O'Neill's metric is smooth;
+here the connection is `C^n`, `2 ≤ n`, on a `C^(n + 2)` manifold, and the metric `C¹`.
 
 ## References
 
@@ -70,7 +78,7 @@ theorem hasDerivAt_apply_apply {W : Type*} [NormedAddCommGroup W] [NormedSpace �
   · rfl
   · rw [Function.comp_apply, add_apply]
 
-/-- **Metric compatibility of the Christoffel symbols**: for `g` symmetric near `x` and invertible
+/-- Metric compatibility of the Christoffel symbols: for `g` symmetric near `x` and invertible
 at `x`, `∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. -/
 theorem fderiv_apply_eq_apply_christoffel_add {g : V → V →L[ℝ] V →L[ℝ] ℝ} {x : V}
     (hs : ∀ᶠ y in 𝓝 x, ∀ u v, g y u v = g y v u) (hx : (g x).IsInvertible) (u a b : V) :
@@ -79,7 +87,7 @@ theorem fderiv_apply_eq_apply_christoffel_add {g : V → V →L[ℝ] V →L[ℝ]
     fderiv_comm_of_eventually_symm hs u b a]
   ring
 
-/-- **Metric compatibility along a curve**: for fields `X`, `Y` along a curve `c` in the domain of
+/-- Metric compatibility along a curve: for fields `X`, `Y` along a curve `c` in the domain of
 a field of forms `g`, symmetric near `c t` and invertible at `c t`, the derivative of
 `g(X, Y)` is `g(∇X, Y) + g(X, ∇Y)` with `∇X = X' + Γ(c', X)`. -/
 theorem hasDerivAt_apply_apply_christoffel {g : V → V →L[ℝ] V →L[ℝ] ℝ} {c X Y : ℝ → V}
@@ -93,7 +101,7 @@ theorem hasDerivAt_apply_apply_christoffel {g : V → V →L[ℝ] V →L[ℝ] �
   rw [fderiv_apply_eq_apply_christoffel_add hs hi, map_add, add_apply, map_add]
   ring
 
-/-- **The Gauss lemma in coordinates**: let `G` be `C²` on a ball around `0`, with `dG(0) = id`,
+/-- The **Gauss lemma** in coordinates: let `G` be `C²` on a ball around `0`, with `dG(0) = id`,
 whose rays `t ↦ G(t y)` solve the geodesic equations `d²G(y)(y, y) = -Γ(dG(y) y, dG(y) y)` of a
 field of forms `g`, symmetric and invertible along `G`. Then `g(dG(y) y, dG(y) a) = g(G 0)(y, a)`
 on the ball. This is O'Neill's variation argument (Lemma 5.1) with the variation
@@ -262,7 +270,7 @@ open PseudoRiemannian
 
 public section
 
-/-- **`exp_p` read in the chart at `p`**: for the Levi-Civita connection of a pseudo-Riemannian
+/-- `exp_p` read in the chart at `p`: for the Levi-Civita connection of a pseudo-Riemannian
 manifold, `C^n` on a `C^(n+2)` manifold (`2 ≤ n`), there are `r > 0` and a `C^n` map `G` on
 `ball 0 r ⊆ T_pM = E`, with values in the chart target, such that `exp_p = φ⁻¹ ∘ G` on the ball,
 `G 0 = φ p` and `dG(0) = id`; the rays of `G` solve the geodesic equations
@@ -401,7 +409,7 @@ theorem exists_extChartAt_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n)
   rw [← VectorField.mfderiv_extChartAt_apply_eq_trivializationAt hxs]
   exact (ContinuousLinearMap.ext_iff.mp hc u).symm
 
-/-- **`exp_p` read in the chart at `p`, on a small ball**: `exists_extChartAt_exp` with the ball
+/-- `exp_p` read in the chart at `p`, on a small ball: `exists_extChartAt_exp` with the ball
 shrunk so that `exp_p` maps it into a prescribed neighbourhood `s` of `p`. -/
 theorem exists_extChartAt_exp_of_mem_nhds (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n)
     (p : M) {s : Set M} (hs : s ∈ 𝓝 p) :
@@ -427,10 +435,11 @@ theorem exists_extChartAt_exp_of_mem_nhds (hcov : cov.IsLeviCivitaConnection) (h
     ⟨(hGT y (hρs hy).1).1, (hGT y (hρs hy).1).2, (hρs hy).2⟩, hGz, hG0,
     fun y hy ↦ hray y (hρs hy).1, fun v hv ↦ hread v (hρs hv).1⟩
 
-/-- **The Gauss lemma** (O'Neill, Lemma 5.1): for the Levi-Civita connection of a `C²` metric, of
-any signature, on a ball around the origin of `T_pM = E` the differential of `exp_p` preserves the
-pairing with the radial direction, `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`, for a `C^n`
-connection on a `C^(n+2)` manifold (`2 ≤ n`). It is the coordinate statement
+/-- The **Gauss lemma** (O'Neill, Lemma 5.1, on a ball): for a `C^n` Levi-Civita connection,
+`2 ≤ n`, of a metric of any signature on a `C^(n+2)` manifold, there is a ball around `0` in
+`T_pM = E` on which the differential of `exp_p` preserves the pairing with the radial direction,
+`⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`. O'Neill states it on the whole domain of `exp_p`. It is
+the coordinate statement
 `PseudoRiemannian.apply_fderiv_self_fderiv_eq` for `exp_p` read in the chart at `p`, whose rays are
 geodesics (`CovariantDerivative.exp_smul_velocity`). -/
 theorem exists_inner_mfderiv_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :

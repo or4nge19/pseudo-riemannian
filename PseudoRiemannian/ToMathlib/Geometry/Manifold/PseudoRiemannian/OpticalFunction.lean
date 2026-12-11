@@ -12,9 +12,23 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Optical functions
 
-Symmetry of the scalar Hessian makes a gradient congruence twist-free. Differentiating
-the eikonal equation then gives the affinely parametrized geodesic equation. These are
-pointwise tensor identities and use the metric in its native signature.
+For a metric connection whose torsion vanishes at `x`, the covariant derivative of the gradient
+of a `C²` function is symmetric at `x`, as its Hessian is: a gradient congruence is twist-free. If
+moreover `grad f` is null near `x` (the eikonal equation `⟪grad f, grad f⟫ = 0`, which makes `f` an
+optical function), differentiating the eikonal equation gives `∇_{grad f} grad f = 0` at `x`: the
+integral curves of `grad f` are affinely parametrized null geodesics. Both are pointwise
+identities, in every signature.
+
+## Main statements
+
+* `CovariantDerivative.IsMetricCompatible.cov_gradient_symmetric`:
+  `⟪∇_v grad f, w⟫ = ⟪∇_w grad f, v⟫`.
+* `CovariantDerivative.IsMetricCompatible.cov_gradient_self_eq_zero_of_eikonal`: a null gradient
+  field is affinely geodesic.
+
+## Tags
+
+optical function, eikonal equation, null geodesic, twist
 -/
 
 public section
@@ -32,7 +46,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {f : M → ℝ} {x : M}
 
-/-- **Vanishing twist of a gradient**. The sign of the metric does not enter. -/
+/-- The covariant derivative of a gradient is symmetric: a gradient congruence has no twist. The
+signature of the metric does not enter. -/
 theorem cov_gradient_symmetric (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
     (hf : CMDiffAt 2 f x) (v w : TangentSpace I x) :
     inner ℝ (cov (gradient I f) x v) w = inner ℝ (cov (gradient I f) x w) v := by
@@ -40,7 +55,8 @@ theorem cov_gradient_symmetric (hm : cov.IsMetricCompatible) (ht : cov.torsion x
   have h := cov.hessian_trivial_sub_hessian_trivial hf v w
   simpa [ht, sub_eq_zero] using h
 
-/-- **Null gradients are affinely geodesic**. Only the eikonal germ at the point is used. -/
+/-- A null gradient field is affinely geodesic. Only the eikonal equation near the point is
+used. -/
 theorem cov_gradient_self_eq_zero_of_eikonal (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
     (hf : CMDiffAt 2 f x)
     (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (gradient I f y) (gradient I f y) = 0) :

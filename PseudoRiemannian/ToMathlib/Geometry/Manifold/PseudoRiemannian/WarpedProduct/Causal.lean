@@ -11,23 +11,27 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # Causality of warped products
 
-On a warped product `B ×_f F` (O'Neill, Definition 7.33) time-oriented by the horizontal lift of a
-time orientation `T_B` of `B`, with `F` Riemannian, a causal curve moves in `F` at most at speed
-`√(-g_B(ȧ, ȧ)) / f`: the vertical part `w` of a future causal vector `a + w` has
-`f² g_F(w, w) ≤ -g_B(a, a)`. A function `τ` on `B` growing at least like this bound and a
-`1`-Lipschitz function `ζ` on `F` therefore give a function `τ + ζ` that does not decrease along the
-causal relation (`IsWarpedProduct.causalRel_le`). For a Robertson–Walker spacetime
-`-dt² + s(t)² g_F`, `τ` is the conformal time `∫ dt / s` and `ζ` any `1`-Lipschitz function of the
-fibre: a causal curve travels in `F` no farther than the conformal time it uses.
+On a warped product `B ×_f F` with `F` Riemannian, time-oriented by the horizontal lift of a time
+orientation `TB` of `B`, a causal curve moves in `F` at most at speed `√(-g_B(ȧ, ȧ)) / f`: the
+vertical part `w` of a future causal vector `a + w` has `f² g_F(w, w) ≤ -g_B(a, a)`. Hence, for a
+function `τ` on `B` growing at least like this bound and a `1`-Lipschitz function `ζ` on `F`,
+`τ ∘ π_B + ζ ∘ π_F` does not decrease along the causal relation. For a Robertson–Walker spacetime
+`-dt² + s(t)² g_F`, `τ` is the conformal time `∫ dt / s`: a causal curve travels in `F` no farther
+than the conformal time it uses (`PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalRel`).
 
 ## Main statements
 
-* `PseudoRiemannian.IsWarpedProduct.causalRel_le`: time functions `τ ∘ π_B + ζ ∘ π_F`.
+* `PseudoRiemannian.IsWarpedProduct.causalRel_le`: `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along
+  the causal relation.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7 and §14.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 7.33 (warped products) and chapter 14 (causality).
+
+## Tags
+
+warped product, causal relation, conformal time
 -/
 
 public section
@@ -48,8 +52,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   [∀ x : B × F, PseudoInnerProductSpace ℝ (TangentSpace (IB.prod IF) x)]
   {f : B → ℝ}
 
-/-- **Time functions of warped products**: on `B ×_f F`, time-oriented by the horizontal lift of
-`T_B`, the function `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along the causal relation when the
+/-- Monotone functions of warped products: on `B ×_f F`, time-oriented by the horizontal lift of
+`TB`, the function `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along the causal relation when the
 metric of `F` is positive semidefinite, `ζ` is `1`-Lipschitz for it (`(dζ w)² ≤ g_F(w, w)`), and
 `τ` grows at least like proper length over `f` on future causal vectors of `B`
 (`dτ(v) ≥ 0` and `-g_B(v, v) ≤ f² (dτ v)²`). A future causal `u = a + w` has `a` future causal

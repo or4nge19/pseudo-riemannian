@@ -8,7 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
 
 /-!
-# The scalar curvature in a chart is a smooth function of the 2-jet
+# The scalar curvature in a chart and the 2-jet of the metric
 
 For a field of forms `g : E → (E →L E →L ℝ)` of class `C²` near `z`, invertible at `z`, the
 derivative of the Christoffel symbols at `z` is read off the Koszul formula: differentiating
@@ -16,19 +16,30 @@ derivative of the Christoffel symbols at `z` is read off the Koszul formula: dif
 `g(∂_u Γ(v, w), c) = (∂_u ∂_v g(w, c) + ∂_u ∂_w g(v, c) - ∂_u ∂_c g(v, w)) / 2 - ∂_u g(Γ(v, w), c)`
 (`apply_fderiv_christoffel_apply`). So `Γ`, `∂Γ`, the Riemann and Ricci tensors and the scalar
 curvature at `z` depend only on the 2-jet `(g z, ∂g z, ∂∂g z)`
-(`scalarCurvatureInChart_eq_of_jet`); the second derivatives enter through the scalar functions
-`y ↦ g y a b`, so no tower of more than two continuous linear maps is formed.
+(`scalarCurvatureInChart_eq_of_jet`), and the scalar curvature of `g` at `z` is that of the
+quadratic form with the same 2-jet, a polynomial in the jet (`scalarCurvatureInChart_eq_jetForm`).
 
-**Hypotheses.** `C²` at `z`: FORCED (the scalar curvature involves `∂∂g`; for `g` merely `C¹` the
-junk `fderiv = 0` decouples it from the jet). `g z` invertible: ROUTE (the inverse is smooth
-there; at a degenerate point both sides use the junk inverse `0` but `∂Γ` is not read off the
-Koszul identity).
+## Main definitions
+
+* `PseudoRiemannian.formJet e g z`: the 2-jet of `g` at `z` in the coordinates of a basis `e`.
+* `PseudoRiemannian.jetForm e a z`: the quadratic field of forms with prescribed 2-jet `a` at `z`.
 
 ## Main statements
 
 * `PseudoRiemannian.apply_fderiv_christoffel_apply`: the derivative of the Christoffel symbols.
-* `PseudoRiemannian.scalarCurvatureInChart_eq_of_jet`: **the scalar curvature in a chart depends
-  only on the 2-jet of the form**.
+* `PseudoRiemannian.fderiv_christoffel_eq_of_jet`, `scalarCurvatureInChart_eq_of_jet`: `∂Γ` and
+  the scalar curvature at `z` depend only on the 2-jet of the form.
+* `PseudoRiemannian.scalarCurvatureInChart_eq_jetForm`,
+  `scalarCurvatureInChart_add_smul_eq_jetForm`: a `C²` form, or a linear family `G + s H` of them,
+  has the scalar curvature of the quadratic form with its 2-jet.
+* `PseudoRiemannian.contDiff_jetForm`, `contDiffAt_formJet`: `jetForm` is polynomial in the jet,
+  the centre and the point, and the 2-jet of a `C²` form is continuous.
+
+## Implementation notes
+
+The second derivatives enter through the scalar functions `y ↦ g y a b`, so no tower of more than
+two continuous linear maps is formed. Invertibility of `g z` is what lets `∂Γ` be read off the
+Koszul formula.
 -/
 
 open ContinuousLinearMap Module
@@ -40,7 +51,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- **The Christoffel symbols of a `C²` form are `C¹` at a point of invertibility.** -/
+/-- The Christoffel symbols of a `C²` form are `C¹` at a point of invertibility. -/
 theorem contDiffAt_christoffel {g : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hg : ContDiffAt ℝ 2 g z)
     (hinv : (g z).IsInvertible) : ContDiffAt ℝ 1 (christoffel g) z := by
   have hg' : ContDiffAt ℝ (1 + 1) (fun p : ℝ × E ↦ g p.2) ((0 : ℝ), z) := by
@@ -64,7 +75,7 @@ theorem differentiableAt_fderiv_apply_apply {g : E → E →L[ℝ] E →L[ℝ] �
   (((contDiffAt_apply_apply hg a b).fderiv_right (m := 1) (by norm_num)).clm_apply
     contDiffAt_const).differentiableAt one_ne_zero
 
-/-- **The derivative of the Christoffel symbols**, from the Koszul formula: for `g` of class `C²`
+/-- The derivative of the Christoffel symbols, from the Koszul formula: for `g` of class `C²`
 at `z` and invertible there, `g(∂_u Γ(v, w), c)` is
 `(∂_u ∂_v g(w, c) + ∂_u ∂_w g(v, c) - ∂_u ∂_c g(v, w)) / 2 - ∂_u g(Γ(v, w), c)`. -/
 theorem apply_fderiv_christoffel_apply {g : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
@@ -99,7 +110,7 @@ theorem apply_fderiv_christoffel_apply {g : E → E →L[ℝ] E →L[ℝ] ℝ} {
   rw [div_eq_mul_inv]
   linarith
 
-/-- **The derivative of the Christoffel symbols depends on the 2-jet**: two `C²` forms with the
+/-- The derivative of the Christoffel symbols depends on the 2-jet: two `C²` forms with the
 same value, first derivative and second partial derivatives at `z`, invertible there, have the
 same `∂Γ` at `z`. -/
 theorem fderiv_christoffel_eq_of_jet {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
@@ -119,7 +130,7 @@ theorem fderiv_christoffel_eq_of_jet {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] 
   rw [apply_fderiv_christoffel_apply h₁ hinv, h0, apply_fderiv_christoffel_apply h₂ hinv₂,
     h2, h2, h2, h1, hΓ]
 
-/-- **The scalar curvature in a chart depends only on the 2-jet of the form**: two `C²` forms with
+/-- The scalar curvature in a chart depends only on the 2-jet of the form: two `C²` forms with
 the same value, first derivative and second partial derivatives at `z`, invertible there, have the
 same `scalarCurvatureInChart` at `z`. -/
 theorem scalarCurvatureInChart_eq_of_jet {g₁ g₂ : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
@@ -150,7 +161,7 @@ variable {n : ℕ} (e : Basis (Fin n) ℝ E)
 
 @[expose] public section
 
-/-- **The quadratic field of forms with a prescribed 2-jet** `a = (a₀, (a₁ᵢ), (a₂ᵢⱼ))` at `z`, in
+/-- The quadratic field of forms with a prescribed 2-jet `a = (a₀, (a₁ᵢ), (a₂ᵢⱼ))` at `z`, in
 the coordinates `cᵢ` of the basis `e`: `a₀ + Σᵢ cᵢ(y - z) a₁ᵢ + ½ Σᵢⱼ cᵢ(y - z) cⱼ(y - z) a₂ᵢⱼ`. It
 is polynomial in `(a, z, y)`. -/
 noncomputable def jetForm (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E →L[ℝ] E →L[ℝ] ℝ) ×
@@ -158,7 +169,7 @@ noncomputable def jetForm (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E →
   a.1 + ∑ i, e.equivFunL (y - z) i • a.2.1 i +
     (2⁻¹ : ℝ) • ∑ i, ∑ j, (e.equivFunL (y - z) i * e.equivFunL (y - z) j) • a.2.2 i j
 
-/-- **The 2-jet of a field of forms** at `z`, in the coordinates of the basis `e`:
+/-- The 2-jet of a field of forms at `z`, in the coordinates of the basis `e`:
 `(g z, (∂ᵢ g z), (∂ᵢ ∂ⱼ g z))`. -/
 noncomputable def formJet (g : E → E →L[ℝ] E →L[ℝ] ℝ) (z : E) :
     (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → Fin n → E →L[ℝ] E →L[ℝ] ℝ) :=
@@ -218,7 +229,7 @@ theorem contDiff_jetForm {m : ℕ∞ω} :
   · exact ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦ ((hc i).mul (hc j)).mul
       (((h2 i j).clm_apply contDiff_const).clm_apply contDiff_const)
 
-/-- **`jetForm` read on a pair of vectors is a quadratic polynomial**
+/-- `jetForm` read on a pair of vectors is a quadratic polynomial
 `α + ℓ(y - z) + ½ β(y - z, y - z)`, with `ℓ = Σᵢ a₁ᵢ(w₁, w₂) cᵢ` and
 `β = Σᵢⱼ a₂ᵢⱼ(w₁, w₂) cᵢ ⊗ cⱼ`. -/
 theorem jetForm_apply_eq_quadratic (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E →L[ℝ] E →L[ℝ] ℝ) ×
@@ -241,7 +252,7 @@ theorem jetForm_apply_eq_quadratic (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n 
     · exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
     · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **The derivative of `jetForm`**, read on a pair of vectors. -/
+/-- The derivative of `jetForm`, read on a pair of vectors. -/
 theorem fderiv_jetForm_apply_apply (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E →L[ℝ] E →L[ℝ] ℝ) ×
     (Fin n → Fin n → E →L[ℝ] E →L[ℝ] ℝ)) (z y w₁ w₂ v : E) :
     fderiv ℝ (fun y ↦ jetForm e a z y w₁ w₂) y v =
@@ -267,7 +278,7 @@ theorem fderiv_jetForm_apply_apply (a : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n 
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **The second derivative of `jetForm`** at its centre is the symmetrized prescribed one. -/
+/-- The second derivative of `jetForm` at its centre is the symmetrized prescribed one. -/
 theorem fderiv_fderiv_jetForm_apply_apply (a : (E →L[ℝ] E →L[ℝ] ℝ) ×
     (Fin n → E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → Fin n → E →L[ℝ] E →L[ℝ] ℝ)) (z w₁ w₂ u v : E) :
     fderiv ℝ (fun y ↦ fderiv ℝ (fun y' ↦ jetForm e a z y' w₁ w₂) y v) z u =
@@ -305,7 +316,7 @@ theorem fderiv_fderiv_jetForm_apply_apply (a : (E →L[ℝ] E →L[ℝ] ℝ) ×
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **A `C²` form and the quadratic form with its 2-jet have the same scalar curvature** at `z`,
+/-- A `C²` form and the quadratic form with its 2-jet have the same scalar curvature at `z`,
 where the form is invertible (`scalarCurvatureInChart_eq_of_jet`; the second partial derivatives
 of a `C²` function are symmetric, `ContDiffAt.isSymmSndFDerivAt`). -/
 theorem scalarCurvatureInChart_eq_jetForm {g : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
@@ -387,7 +398,7 @@ theorem jetForm_add_smul (a b : (E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → E �
   ring_nf
 
 omit [FiniteDimensional ℝ E] in
-/-- **The 2-jet of a linear family of `C²` forms is linear**:
+/-- The 2-jet of a linear family of `C²` forms is linear:
 `j²(G + s H)(z) = j²G(z) + s j²H(z)`. -/
 theorem formJet_add_smul {G H : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hG : ContDiffAt ℝ 2 G z)
     (hH : ContDiffAt ℝ 2 H z) (s : ℝ) :
@@ -441,7 +452,7 @@ theorem formJet_add_smul {G H : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hG :
 
 
 omit [FiniteDimensional ℝ E] in
-/-- **The 2-jet of a `C²` field of forms is continuous.** -/
+/-- The 2-jet of a `C²` field of forms is continuous. -/
 theorem contDiffAt_formJet {K : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hK : ContDiffAt ℝ 2 K z) :
     ContDiffAt ℝ 0 (formJet e K) z := by
   have hK1 := hK.fderiv_right (m := 1) (by norm_num)
@@ -451,8 +462,8 @@ theorem contDiffAt_formJet {K : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hK :
   have hKj : ContDiffAt ℝ 1 (fun y ↦ fderiv ℝ K y (e j)) z := hK1.clm_apply contDiffAt_const
   exact (hKj.fderiv_right (m := 0) (by norm_num)).clm_apply contDiffAt_const
 
-/-- **The scalar curvature of a `C²` linear family is that of the polynomial family of its
-jets**: `scal(G + s H)(z) = scal(jetForm (j²G z) z + s jetForm (j²H z) z)(z)` where
+/-- The scalar curvature of a `C²` linear family is that of the polynomial family of its
+jets: `scal(G + s H)(z) = scal(jetForm (j²G z) z + s jetForm (j²H z) z)(z)` where
 `G z + s H z` is invertible (`scalarCurvatureInChart_eq_jetForm`, `formJet_add_smul`). -/
 theorem scalarCurvatureInChart_add_smul_eq_jetForm {G H : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E}
     (hG : ContDiffAt ℝ 2 G z) (hH : ContDiffAt ℝ 2 H z) {s : ℝ}

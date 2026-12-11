@@ -11,7 +11,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Rescale
 
 /-!
-# Rescaled and negated metrics: the sign bridge
+# Rescaled and negated metrics
 
 A nonzero constant multiple `c g` of a pseudo-Riemannian metric has the same Levi-Civita
 connection, by uniqueness: metric compatibility is invariant and torsion does not involve the
@@ -20,11 +20,12 @@ Einstein tensor is invariant. The cosmological term `Λ (c g)` is `(c Λ) g`.
 
 For `c = -1` this is the bridge between the `(-, +, …, +)` convention of `IsLorentzian` (index
 one) and the `(+, -, …, -)` convention (coindex one): negation exchanges index and coindex,
-`G(-g) = G(g)`, and `G + Λ (-g) = κ T` is `G - Λ g = κ T`. One carrier serves both conventions.
+`G(-g) = G(g)`, and `G + Λ (-g) = κ T` is `G - Λ g = κ T`. The same definitions serve both
+conventions.
 
-The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and `neg` with their pairings,
-musical maps, traces and inertia indices, is
-`Mathlib/Analysis/InnerProductSpace/Pseudo/Rescale.lean`.
+The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
+`PseudoInnerProductSpace.neg` with their pairings, musical maps, traces and inertia indices, is in
+`InnerProductSpace/Pseudo/Rescale.lean`.
 
 ## Main definitions
 
@@ -52,7 +53,7 @@ musical maps, traces and inertia indices, is
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (homothetic metrics).
+  Press (1983), Definition 3.63, Lemma 3.64 and Remark 3.65 (homotheties).
 -/
 
 public section
@@ -70,13 +71,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 @[expose] public section
 
 variable (I M) in
-/-- **The rescaled metric** `c g`, `c ≠ 0`, as a family of fibrewise pseudo-inner products. -/
+/-- The rescaled metric `c g`, `c ≠ 0`, as a family of fibrewise pseudo-inner products. -/
 @[reducible] noncomputable def rescaleMetric (c : ℝ) [NeZero c] :
     ∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x) :=
   fun _ ↦ PseudoInnerProductSpace.rescale c
 
 variable (I M) in
-/-- **The negated metric** `-g`, which exchanges the `(-, +, …, +)` and `(+, -, …, -)`
+/-- The negated metric `-g`, which exchanges the `(-, +, …, +)` and `(+, -, …, -)`
 conventions. -/
 @[reducible] noncomputable def negMetric : ∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x) :=
   rescaleMetric I M (-1)
@@ -93,7 +94,7 @@ theorem coindex_negMetric (x : M) :
     (letI := negMetric I M; coindex I x) = index I x :=
   PseudoInnerProductSpace.coindex_neg
 
-/-- **The two Lorentzian conventions agree**: `-g` is Lorentzian in the `(-, +, …, +)` sense
+/-- The two Lorentzian conventions agree: `-g` is Lorentzian in the `(-, +, …, +)` sense
 exactly when `g` has coindex one, the `(+, -, …, -)` sense. -/
 theorem isLorentzian_negMetric_iff :
     (letI := negMetric I M; IsLorentzian I M) ↔ ∀ x : M, coindex I x = 1 := by
@@ -135,7 +136,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (c : ℝ) [NeZero c]
 
-/-- **Metric compatibility is invariant under constant rescaling** of the metric. -/
+/-- Metric compatibility is invariant under constant rescaling of the metric. -/
 theorem isMetricCompatible_rescaleMetric_iff :
     (letI := rescaleMetric I M c; cov.IsMetricCompatible) ↔ cov.IsMetricCompatible := by
   have h₁ := (letI := rescaleMetric I M c; isMetricCompatible_iff (I := I) cov)
@@ -159,8 +160,8 @@ theorem isMetricCompatible_rescaleMetric_iff :
     change c * _ = c * _ + c * _
     rw [← mul_add, h hX hσ hτ]
 
-/-- **The Levi-Civita property is invariant under constant rescaling**, since torsion does not
-involve the metric. -/
+/-- The Levi-Civita property is invariant under constant rescaling, since torsion does not
+involve the metric (O'Neill, Lemma 3.64). -/
 theorem isLeviCivitaConnection_rescaleMetric_iff :
     (letI := rescaleMetric I M c; cov.IsLeviCivitaConnection) ↔
       cov.IsLeviCivitaConnection := by
@@ -172,7 +173,7 @@ theorem isLeviCivitaConnection_rescaleMetric_iff :
     let _ := rescaleMetric I M c
     exact ⟨h₃, h₂⟩
 
-/-- **The Levi-Civita connection of `c g` is that of `g`**, on differentiable fields. -/
+/-- The Levi-Civita connection of `c g` is that of `g`, on differentiable fields. -/
 theorem leviCivitaConnection_rescaleMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
     (hY : MDiffAt (T% Y) x) (v : TangentSpace I x) :
     (letI := rescaleMetric I M c; leviCivitaConnection I M) Y x v =
@@ -182,7 +183,7 @@ theorem leviCivitaConnection_rescaleMetric_apply {Y : Π x : M, TangentSpace I x
   exact ((isLeviCivitaConnection_rescaleMetric_iff _ c).1 h₁).uniqueness I
     (isLeviCivitaConnection_leviCivitaConnection I) hY v
 
-/-- **The Levi-Civita connection of `-g` is that of `g`**, on differentiable fields: the two
+/-- The Levi-Civita connection of `-g` is that of `g`, on differentiable fields: the two
 signature conventions have the same connection. -/
 theorem leviCivitaConnection_negMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
     (hY : MDiffAt (T% Y) x) (v : TangentSpace I x) :
@@ -193,11 +194,6 @@ theorem leviCivitaConnection_negMetric_apply {Y : Π x : M, TangentSpace I x} {x
 theorem isLeviCivitaConnection_negMetric_iff :
     (letI := negMetric I M; cov.IsLeviCivitaConnection) ↔ cov.IsLeviCivitaConnection :=
   cov.isLeviCivitaConnection_rescaleMetric_iff (-1)
-
-@[deprecated (since := "2026-10-14")] alias leviCivita_neg_metric :=
-  leviCivitaConnection_negMetric_apply
-@[deprecated (since := "2026-10-14")] alias isLeviCivitaConnection_neg_metric_iff :=
-  isLeviCivitaConnection_negMetric_iff
 
 end Compatibility
 
@@ -211,12 +207,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1] (c : ℝ) [NeZero c]
 
-/-- Ricci does not see the metric; **scalar curvature of `c g` is `c⁻¹` times that of `g`**. -/
+/-- Ricci does not see the metric, so the scalar curvature of `c g` is `c⁻¹` times that of `g`
+(O'Neill, Remark 3.65). -/
 theorem scalarCurvature_rescaleMetric (x : M) :
     (letI := rescaleMetric I M c; cov.scalarCurvature x) = c⁻¹ * cov.scalarCurvature x :=
   PseudoInnerProductSpace.metricTrace_rescale c (cov.ricci x)
 
-/-- **The Einstein tensor is invariant under constant rescaling of the metric.** -/
+/-- The Einstein tensor is invariant under constant rescaling of the metric. -/
 theorem einsteinTensor_rescaleMetric (x : M) :
     (letI := rescaleMetric I M c; cov.einsteinTensor x) = cov.einsteinTensor x := by
   ext u v
@@ -242,14 +239,14 @@ theorem smul_innerSL_rescaleMetric (Λ : ℝ) (x : M) :
   rw [h₁, h₂, PseudoInnerProductSpace.inner_rescale]
   ring
 
-/-- **The cosmological constant of `c g` is `c⁻¹` times that of `g`**: the vacuum equation
+/-- The cosmological constant of `c g` is `c⁻¹` times that of `g`: the vacuum equation
 `G + Λ (c g) = 0` is `G + (c Λ) g = 0`. -/
 theorem isEinsteinVacuum_rescaleMetric_iff (Λ : ℝ) :
     (letI := rescaleMetric I M c; cov.IsEinsteinVacuum Λ) ↔ cov.IsEinsteinVacuum (c * Λ) := by
   refine forall_congr' fun x ↦ ?_
   rw [einsteinTensor_rescaleMetric, smul_innerSL_rescaleMetric]
 
-/-- **Einstein's equation under rescaling**: `G + Λ (c g) = κ T` is `G + (c Λ) g = κ T`, for the
+/-- Einstein's equation under rescaling: `G + Λ (c g) = κ T` is `G + (c Λ) g = κ T`, for the
 same stress-energy form `T`. -/
 theorem satisfiesEinstein_rescaleMetric_iff (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
@@ -258,36 +255,28 @@ theorem satisfiesEinstein_rescaleMetric_iff (Λ κ : ℝ)
   refine forall_congr' fun x ↦ ?_
   rw [einsteinTensor_rescaleMetric, smul_innerSL_rescaleMetric]
 
-/-- **The sign bridge for scalar curvature**: `scal(-g) = -scal(g)`. -/
+/-- Negating the metric negates the scalar curvature: `scal(-g) = -scal(g)`. -/
 theorem scalarCurvature_negMetric (x : M) :
     (letI := negMetric I M; cov.scalarCurvature x) = -cov.scalarCurvature x := by
   rw [negMetric, scalarCurvature_rescaleMetric, inv_neg, inv_one, neg_one_mul]
 
-/-- **The sign bridge**: the Einstein tensor of `-g` is that of `g`. This relates the
+/-- The Einstein tensor of `-g` is that of `g`. This relates the
 `(-, +, …, +)` and `(+, -, …, -)` conventions on the same connection. -/
 theorem einsteinTensor_negMetric (x : M) :
     (letI := negMetric I M; cov.einsteinTensor x) = cov.einsteinTensor x :=
   einsteinTensor_rescaleMetric cov (-1) x
 
-/-- **The vacuum equation in the opposite convention** flips the cosmological constant. -/
+/-- The vacuum equation in the opposite convention flips the cosmological constant. -/
 theorem isEinsteinVacuum_negMetric_iff (Λ : ℝ) :
     (letI := negMetric I M; cov.IsEinsteinVacuum Λ) ↔ cov.IsEinsteinVacuum (-Λ) := by
   rw [negMetric, isEinsteinVacuum_rescaleMetric_iff, neg_one_mul]
 
-/-- **Einstein's equation in the opposite convention**: `G + Λ (-g) = κ T` is
+/-- Einstein's equation in the opposite convention: `G + Λ (-g) = κ T` is
 `G - Λ g = κ T`, with the same Einstein tensor and stress-energy form. -/
 theorem satisfiesEinstein_negMetric_iff (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     (letI := negMetric I M; cov.SatisfiesEinstein Λ κ T) ↔ cov.SatisfiesEinstein (-Λ) κ T := by
   rw [negMetric, satisfiesEinstein_rescaleMetric_iff, neg_one_mul]
-
-@[deprecated (since := "2026-10-14")] alias scalarCurvature_neg_metric :=
-  scalarCurvature_negMetric
-@[deprecated (since := "2026-10-14")] alias einsteinTensor_neg_metric := einsteinTensor_negMetric
-@[deprecated (since := "2026-10-14")] alias isEinsteinVacuum_neg_metric_iff :=
-  isEinsteinVacuum_negMetric_iff
-@[deprecated (since := "2026-10-14")] alias satisfiesEinstein_neg_metric_iff :=
-  satisfiesEinstein_negMetric_iff
 
 end Einstein
 

@@ -11,49 +11,38 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # Static vacua: Schwarzschild, Kottler, Tangherlini and topological black holes
 
-The Kottler spacetime (Schwarzschild–de Sitter for `Λ > 0`, Schwarzschild–anti-de Sitter for
-`Λ < 0`) is the warped product of the static base `-F(r) dt² + dr² / F(r)` with a surface `F`,
-warped by the radial coordinate `r`, with
-`F(r) = k - 2m / r - Λ r² / 3`.
-When the surface is Einstein, `Ric^F = k g_F` (the unit sphere for `k = 1`; flat and hyperbolic
-surfaces for `k = 0, -1`), it solves the vacuum equation `G + Λ g = 0` for every mass `m`,
-wherever `r > 0` and `F(r) ≠ 0`. This is the classical family of static black holes of general
-relativity with a cosmological constant, spherical, planar and hyperbolic horizons included. The
-statements hold for every Levi-Civita connection of the metric, so they are Einstein's vacuum
-equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
-(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). The hypotheses force
-`F ≠ 0` on the base (`ne_zero_of_static_opens`), so for parameters with `F ≡ 0` on `r > 0`, which
-for the Kottler lapse are `k = m = Λ = 0` alone (`exists_kottler_ne_zero_iff`), only the empty
-base qualifies.
-
-The same holds in every spacetime dimension `n + 3 ≥ 3`, with an Einstein fibre of dimension
-`n + 1`, `Ric^F = n k g_F`, and the Tangherlini lapse
-`F(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`; for `n = 0` this is the static BTZ black hole,
-whose lapse `k - 2m - Λ r²` vanishes identically for `k = 2m`, `Λ = 0`.
-
-The proof is the reduction of the vacuum equation over a two-dimensional base
-(`IsWarpedProduct.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`) evaluated on the
-static base, where the radial coordinate has, for any lapse `f`,
-* `H^r = (f' / 2) g`: `r` is concircular;
-* `Δr = f'` and `⟪grad r, grad r⟫ = f`;
-and `scal = -f''` (`IsLeviCivitaConnection.scalarCurvature_of_static_opens`). The three
-conditions of the reduction then read `f' = n (k - f) / r - 2Λ r / (n + 1)`, which the
-Tangherlini lapse solves, and a second-order equation that its mass terms satisfy through
-`-n(n - 1) + 2n² - n(n + 1) = 0`.
+Let `U ⊆ {r > 0}` be an open set of the `(t, r)`-plane carrying the static metric
+`-f(r) dt² + dr² / f(r)`, and `F` an Einstein manifold of dimension `n + 1` with
+`Ric^F = n k g_F`. We prove that every warped product of `U` and `F` with warping function `r`
+solves the vacuum equation `G + Λ g = 0` when `f` is the Tangherlini lapse
+`f(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`. In dimension four (`n = 1`) this is the Kottler
+lapse `f(r) = k - 2m / r - Λ r² / 3`: Schwarzschild–de Sitter for `Λ > 0`, Schwarzschild for
+`Λ = 0` and Schwarzschild–anti-de Sitter for `Λ < 0`, with spherical, planar or hyperbolic
+horizon for `k = 1, 0, -1`; for `n = 0` it is the static BTZ black hole. The metric is a
+hypothesis of these theorems, which construct no spacetime. They hold for every Levi-Civita
+connection, so they are Einstein's vacuum equation of the metric
+(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`).
 
 ## Main statements
 
-* `PseudoRiemannian.gradient_snd_of_static_opens`, `inner_gradient_snd_of_static_opens`: the
-  gradient of the radial coordinate is `f ∂_r`, of square `f`.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_snd_of_static_opens`: **`H^r = (f' / 2) g`**;
+* `PseudoRiemannian.gradient_snd_of_static_opens`, `inner_gradient_snd_of_static_opens`: on the
+  static base the radial coordinate has gradient `f ∂_r`, of square `f`.
+* `CovariantDerivative.IsLeviCivitaConnection.hessian_snd_of_static_opens`: `H^r = (f' / 2) g`;
   `laplacian_snd_of_static_opens`: `Δr = f'`.
-* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_tangherlini`: **the static black hole with
-  an Einstein horizon solves the vacuum equation with cosmological constant `Λ`**, in every
-  dimension `≥ 3`.
-* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_kottler`: the four-dimensional case,
-  Schwarzschild–(anti-)de Sitter with spherical, planar or hyperbolic horizon.
+* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_tangherlini`: the static black hole with
+  an Einstein horizon solves the vacuum equation with cosmological constant `Λ`, in every
+  dimension `n + 3 ≥ 3`.
+* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_kottler`: the four-dimensional case.
 * `PseudoRiemannian.exists_kottler_ne_zero_iff`: the Kottler lapse vanishes identically on
   `r > 0` only for `k = m = Λ = 0`.
+
+## Implementation notes
+
+The proof evaluates the reduction of the vacuum equation over a two-dimensional base
+(`IsWarpedProduct.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`) on the static base,
+where the radial coordinate is concircular and `scal = -f''`
+(`IsLeviCivitaConnection.scalarCurvature_of_static_opens`). The hypotheses force `f ≠ 0` on `U`
+(`ne_zero_of_static_opens`), so for a lapse that vanishes identically only `U = ∅` qualifies.
 
 ## References
 
@@ -64,7 +53,11 @@ Tangherlini lapse solves, and a second-order equation that its mass terms satisf
 * Danny Birmingham, *Topological black holes in anti-de Sitter space*, Classical and Quantum
   Gravity 16 (1999) 1197–1205.
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 13 (Schwarzschild spacetime as a warped product).
+  Press (1983), Definition 13.2 (Schwarzschild spacetime as a warped product).
+
+## Tags
+
+Schwarzschild, Kottler, Schwarzschild–de Sitter, Tangherlini, black hole, warped product
 -/
 
 open NormedSpace PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative PseudoRiemannian
@@ -87,7 +80,7 @@ namespace PseudoRiemannian
 
 public section
 
-/-- **The gradient of the radial coordinate** of `-f(r) dt² + dr² / f(r)` is `f ∂_r`. -/
+/-- The gradient of the radial coordinate of `-f(r) dt² + dr² / f(r)` is `f ∂_r`. -/
 theorem gradient_snd_of_static_opens (p : U) :
     gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p =
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm (0, f p.1.2) := by
@@ -98,7 +91,7 @@ theorem gradient_snd_of_static_opens (p : U) :
   simp only [mul_zero, zero_mul, neg_zero, zero_add, coe_snd']
   field_simp
 
-/-- **The radial coordinate has gradient square `f`**: `⟪grad r, grad r⟫ = f(r)`. -/
+/-- The radial coordinate has gradient square `f`: `⟪grad r, grad r⟫ = f(r)`. -/
 theorem inner_gradient_snd_of_static_opens (p : U) :
     inner ℝ (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p)
         (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p) = f p.1.2 := by
@@ -123,7 +116,7 @@ namespace CovariantDerivative.IsLeviCivitaConnection
 
 public section
 
-/-- **The radial coordinate of `-f(r) dt² + dr² / f(r)` is concircular**: `H^r = (f' / 2) g`. -/
+/-- The radial coordinate of `-f(r) dt² + dr² / f(r)` is concircular: `H^r = (f' / 2) g`. -/
 theorem hessian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
     (cov.hessian (trivial 𝓘(ℝ, ℝ × ℝ) U ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :
         TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) =
@@ -143,7 +136,7 @@ theorem hessian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) 
   field_simp
   ring
 
-/-- **The Laplacian of the radial coordinate** of `-f(r) dt² + dr² / f(r)` is `Δr = f'`. -/
+/-- The Laplacian of the radial coordinate of `-f(r) dt² + dr² / f(r)` is `Δr = f'`. -/
 theorem laplacian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
     cov.laplacian (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p = deriv f p.1.2 := by
   have hr : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ) 2 (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :=
@@ -159,9 +152,6 @@ theorem laplacian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U
   push_cast
   ring
 
-@[deprecated (since := "2026-10-15")] alias waveOperator_snd_of_static_opens :=
-  laplacian_snd_of_static_opens
-
 end
 
 end CovariantDerivative.IsLeviCivitaConnection
@@ -174,8 +164,8 @@ namespace PseudoRiemannian
 
 public section
 
-/-- **The Kottler lapse `F(r) = k - 2m / r - Λ r² / 3` vanishes on all of `r > 0` only for
-`k = m = Λ = 0`**: its values at `r = 1, 2, 3` are three independent linear forms in `(k, m, Λ)`.
+/-- The Kottler lapse `F(r) = k - 2m / r - Λ r² / 3` vanishes on all of `r > 0` only for
+`k = m = Λ = 0`: its values at `r = 1, 2, 3` are three independent linear forms in `(k, m, Λ)`.
 So the region `{r > 0, F(r) ≠ 0}` of `IsWarpedProduct.isEinsteinVacuum_of_kottler` is nonempty
 for all other parameters. -/
 theorem exists_kottler_ne_zero_iff {k m Λ : ℝ} :
@@ -222,18 +212,17 @@ namespace PseudoRiemannian.IsWarpedProduct
 
 public section
 
-/-- **The static black holes of general relativity are vacua with cosmological constant `Λ`**, in
-every spacetime dimension `n + 3 ≥ 3`: the warped product of the static base
-`-F(r) dt² + dr² / F(r)` on `U ⊆ {r > 0}` with an Einstein manifold `F` of dimension `n + 1`,
-`Ric^F = n k g_F`, warped by `r`, with lapse
-`F(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`, solves `G + Λ g = 0` for every Levi-Civita
-connection, which is Einstein's vacuum equation of the metric
-(`PseudoRiemannian.SatisfiesEinstein`). For the unit sphere (`k = 1`) this is the
+/-- The static black holes of general relativity are vacua with cosmological constant `Λ`, in
+every spacetime dimension `n + 3 ≥ 3`: every warped product, warped by `r`, of an open
+`U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with an Einstein manifold `F`
+of dimension `n + 1`, `Ric^F = n k g_F`, where `f(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`,
+solves `G + Λ g = 0` for every Levi-Civita connection, which is Einstein's vacuum equation of the
+metric (`PseudoRiemannian.SatisfiesEinstein`). For the unit sphere (`k = 1`) this is the
 Schwarzschild–Tangherlini black hole with cosmological constant; any Einstein horizon is
 allowed, flat and hyperbolic ones included. For `n = 0` the fibre is a line or a circle, its
-Ricci curvature vanishes for every `k`, and the lapse `F(r) = (k - 2m) - Λ r²` is the static BTZ
-black hole for `Λ < 0`. The hypotheses force `F ≠ 0` on `U` (`ne_zero_of_static_opens`): where
-`F ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
+Ricci curvature vanishes for every `k`, and the lapse `f(r) = (k - 2m) - Λ r²` is the static BTZ
+black hole for `Λ < 0`. The hypotheses force `f ≠ 0` on `U` (`ne_zero_of_static_opens`): where
+`f ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
 statement is vacuous. -/
 theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
@@ -308,15 +297,15 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     hcovB.scalarCurvature_of_static_opens hg hgs' hLC x.1, (hL1 _ hx0).deriv, hL2 _ hx0, hd]
   refine ⟨rfl, ?_, ?_⟩ <;> · simp only [Function.comp_apply, hL]; push_cast; field_simp; ring
 
-/-- **The Kottler spacetime is a vacuum with cosmological constant `Λ`**: the warped product of
-the static base `-F(r) dt² + dr² / F(r)` on `U ⊆ {r > 0}` with a surface `F` satisfying
-`Ric^F = k g_F`, warped by `r`, with lapse `F(r) = k - 2m / r - Λ r² / 3`, solves
+/-- The Kottler spacetime is a vacuum with cosmological constant `Λ`: every warped product,
+warped by `r`, of an open `U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with
+a surface `F` satisfying `Ric^F = k g_F`, where `f(r) = k - 2m / r - Λ r² / 3`, solves
 `G + Λ g = 0` for every Levi-Civita connection, Einstein's vacuum equation of the metric
 (`PseudoRiemannian.SatisfiesEinstein`). For `k = 1` and the unit sphere this is
 Schwarzschild–de Sitter (`Λ > 0`), Schwarzschild (`Λ = 0`) and Schwarzschild–anti-de Sitter
 (`Λ < 0`); `k = 0, -1` give the planar and hyperbolic black holes. At `k = m = Λ = 0` the lapse
 vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for all other
-parameters the region `{r > 0, F(r) ≠ 0}` is nonempty (`exists_kottler_ne_zero_iff`). -/
+parameters the region `{r > 0, f(r) ≠ 0}` is nonempty (`exists_kottler_ne_zero_iff`). -/
 theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))

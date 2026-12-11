@@ -13,10 +13,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 /-!
 # Causality in spatially closed Robertson–Walker metrics
 
-For a positive scale on an open interval of cosmic time and a round spatial sphere of
-positive dimension, causal order is exactly angular distance bounded by elapsed conformal
-time. The statement uses only the metric and a conformal time primitive. It applies to
-expanding, contracting and static metrics on bounded or unbounded time intervals.
+Let `J ×_f Sⁿ` be the warped product of a time axis `(J, -dt²)` and the round sphere `Sⁿ`,
+time-oriented by `∂_t`, with `η` a conformal time (`η' = 1 / f`). Along the causal relation the
+angular separation is bounded by the elapsed conformal time, and when `J` is an interval and
+`n ≥ 1` this bound characterizes the causal relation: `(u, x)` causally precedes `(v, y)` iff
+`arccos ⟪x, y⟫ ≤ η v - η u`. Nothing is assumed of the scale `f` beyond positivity, so the
+statement covers expanding, contracting and static metrics on bounded or unbounded intervals.
+
+## Main statements
+
+* `PseudoRiemannian.RobertsonWalker.strictMonoOn_conformalParameter`: a primitive of `1 / f` is
+  strictly increasing.
+* `PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalRel`: angular separation is bounded
+  by elapsed conformal time along the causal relation.
+* `PseudoRiemannian.RobertsonWalker.causalRel_iff_arccos_inner_le`: the causal relation of a round
+  Robertson–Walker metric.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.7 (Robertson–Walker spacetimes).
+
+## Tags
+
+Robertson–Walker spacetime, causal relation, conformal time
 -/
 
 public section
@@ -33,8 +53,8 @@ local notation "Iₜ" => 𝓘(ℝ, ℝ)
 local notation "Iₛ" => 𝓡 n
 local notation "Iₘ" => (ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 n))
 
-/-- **A primitive of an inverse positive scale is a strictly increasing conformal-time
-coordinate** on a convex time set. Only positivity of the scale is used; for a warped product it
+/-- A primitive of an inverse positive scale is a strictly increasing conformal-time
+coordinate on a convex time set. Only positivity of the scale is used; for a warped product it
 is `IsWarpedProduct.pos`. -/
 theorem strictMonoOn_conformalParameter {f : J → ℝ} (hf : ∀ b, 0 < f b) {η : ℝ → ℝ}
     (hη : ∀ b : J, HasDerivAt η (f b)⁻¹ b) (hJ : Convex ℝ (J : Set ℝ)) :

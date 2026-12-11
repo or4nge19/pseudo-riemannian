@@ -23,17 +23,17 @@ with the metric:
 `CovariantDerivative.difference` (section first, direction second):
 `cov.leviCivitaVariation h x Y X = δΓ(X, Y)`. It has two readings.
 
-* **Two metrics.** If the metric of the bundle is `g'` with Levi-Civita connection `∇'`, and `∇`
+* Two metrics. If the metric of the bundle is `g'` with Levi-Civita connection `∇'`, and `∇`
   is any torsion-free connection (for instance the Levi-Civita connection of another metric `g`),
   then `∇' - ∇ = δΓ` for `h = g'` (`IsLeviCivitaConnection.difference_eq_leviCivitaVariation`):
   `g'(D(X, Y), Z) = ½ ((∇_X g')(Y, Z) + (∇_Y g')(X, Z) - (∇_Z g')(X, Y))`, the Koszul formula of
   `CovariantDerivative.apply_difference_eq_koszul` with `B = g'`. The curvatures and Ricci tensors
-  of the two connections then differ by the exact formulas of `Curvature/Difference.lean`
+  of the two connections then differ by exact formulas
   (`IsLeviCivitaConnection.curvatureTensor_eq_add_leviCivitaVariation`,
   `IsLeviCivitaConnection.ricci_eq_add_leviCivitaVariation`).
-* **First variation.** If `∇` is the Levi-Civita connection of the metric `g`, then `δΓ` is the
+* First variation. If `∇` is the Levi-Civita connection of the metric `g`, then `δΓ` is the
   derivative at `s = 0` of the Levi-Civita connection of `g + s h` (Besse, 1.174(a);
-  `PseudoRiemannian/Variation.lean`).
+  `CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_difference`).
 
 The trace of `δΓ` is half the differential of the metric trace of `h`:
 `tr (u ↦ δΓ(u, w)) = ½ d(tr_g h)(w)` for a metric connection and `h` symmetric near the point
@@ -48,7 +48,7 @@ The trace of `δΓ` is half the differential of the metric trace of `h`:
 * `CovariantDerivative.inner_leviCivitaVariation`: the defining Koszul pairing.
 * `CovariantDerivative.homBundle_bilin_comm`, `leviCivitaVariation_comm`: symmetry for `h`
   symmetric near the point.
-* `CovariantDerivative.homBundle_bilin_eq_zero_of_koszul`: **the converse of the Koszul formula**,
+* `CovariantDerivative.homBundle_bilin_eq_zero_of_koszul`: the converse of the **Koszul formula**,
   a difference satisfying it makes a symmetric field of forms parallel.
 * `CovariantDerivative.IsMetricCompatible.leviCivitaVariation_innerSL`: the metric itself has
   `δΓ = 0` for a metric connection.
@@ -56,21 +56,25 @@ The trace of `δΓ` is half the differential of the metric trace of `h`:
   `tr δΓ(·, w) = ½ d(tr_g h)(w)`.
 * `CovariantDerivative.contMDiffOn_leviCivitaVariation`, `contMDiffAt_leviCivitaVariation`: a
   `C²` symmetric tensor has a `C¹` Koszul tensor, for a `C¹` connection and metric.
-* `CovariantDerivative.IsLeviCivitaConnection.difference_eq_leviCivitaVariation`: **the
-  difference of a Levi-Civita connection and a torsion-free connection**.
+* `CovariantDerivative.IsLeviCivitaConnection.difference_eq_leviCivitaVariation`: the
+  difference of a Levi-Civita connection and a torsion-free connection.
 * `CovariantDerivative.IsLeviCivitaConnection.difference_eq_zero_of_eventuallyEq`,
-  `IsLeviCivitaConnection.apply_eq_of_eventuallyEq`: **locality**: the Levi-Civita connections of
+  `IsLeviCivitaConnection.apply_eq_of_eventuallyEq`: locality, the Levi-Civita connections of
   two metrics agree where the metrics do.
 * `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_eq_add_leviCivitaVariation`,
-  `IsLeviCivitaConnection.ricci_eq_add_leviCivitaVariation`: **the exact curvature and Ricci
-  tensors of a second metric**.
+  `IsLeviCivitaConnection.ricci_eq_add_leviCivitaVariation`: the exact curvature and Ricci
+  tensors of a second metric.
 
 ## References
 
 * Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174.
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003), §8.2.
+* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003).
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
   Press (1983), Theorem 3.11 (the Koszul formula).
+
+## Tags
+
+Koszul formula, Levi-Civita connection, first variation, difference tensor
 -/
 
 public section
@@ -89,7 +93,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The Koszul tensor of a field of bilinear forms**, raised with the metric:
+/-- The _Koszul tensor_ of a field of bilinear forms, raised with the metric:
 `δΓ(X, Y) = ½ ♯((∇_X h)(Y, ·) + (∇_Y h)(X, ·) - (∇_· h)(X, Y))`, in the slot order of
 `CovariantDerivative.difference`: `cov.leviCivitaVariation h x Y X = δΓ(X, Y)`. For a
 Levi-Civita connection `cov` it is the first variation of the Levi-Civita connection in the
@@ -144,7 +148,7 @@ end
 
 variable {cov}
 
-/-- **The Koszul pairing defining `δΓ`**:
+/-- The Koszul pairing defining `δΓ`:
 `⟪δΓ(X, Y), Z⟫ = ((∇_X h)(Y, Z) + (∇_Y h)(X, Z) - (∇_Z h)(X, Y)) / 2`. -/
 theorem inner_leviCivitaVariation (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (x : M) (X Y Z : TangentSpace I x) :
@@ -179,7 +183,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
 variable (cov) in
-/-- **The derivative of a field of symmetric bilinear forms is symmetric**: if `h` is symmetric
+/-- The derivative of a field of symmetric bilinear forms is symmetric: if `h` is symmetric
 near `x` then `(∇_Z h)(a, b) = (∇_Z h)(b, a)`, for every connection. -/
 theorem homBundle_bilin_comm {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     {x : M} (hh : MDiffAt (TB% h) x) (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
@@ -201,7 +205,7 @@ theorem homBundle_bilin_comm {h : Π x : M, TangentSpace I x →L[ℝ] TangentSp
   rw [h₁, h₂, hfun, hx a, hx (cov (extend E a) x Z) b]
   abel
 
-/-- **`δΓ` is symmetric** when `h` is symmetric near the point. -/
+/-- `δΓ` is symmetric when `h` is symmetric near the point. -/
 theorem leviCivitaVariation_comm
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hh : MDiffAt (TB% h) x) (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
@@ -214,7 +218,7 @@ theorem leviCivitaVariation_comm
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] in
 variable [IsManifold I 2 M] (cov) in
-/-- **The converse of the Koszul formula for the difference**
+/-- The converse of the Koszul formula for the difference
 (`CovariantDerivative.apply_difference_eq_koszul`): if `B` is symmetric near `x` and the
 difference `D = ∇' - ∇` satisfies `B(D(u, v), w) = ½((∇_u B)(v, w) + (∇_v B)(u, w) - (∇_w B)(u, v))`
 at `x`, then `∇'` makes `B` parallel at `x`. Neither nondegeneracy of `B` nor a torsion condition
@@ -241,7 +245,7 @@ section Metric
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
-/-- **The metric has no Koszul tensor** for a metric connection: `δΓ = 0` for `h = g`, since `g`
+/-- The metric has no Koszul tensor for a metric connection: `δΓ = 0` for `h = g`, since `g`
 is parallel. -/
 theorem IsMetricCompatible.leviCivitaVariation_innerSL (hcov : cov.IsMetricCompatible) (x : M) :
     cov.leviCivitaVariation
@@ -251,7 +255,7 @@ theorem IsMetricCompatible.leviCivitaVariation_innerSL (hcov : cov.IsMetricCompa
   intro Z
   simp [hcov.homBundle_innerSL x]
 
-/-- **The trace of `δΓ` is half the differential of the metric trace**:
+/-- The trace of `δΓ` is half the differential of the metric trace:
 `tr (u ↦ δΓ(u, w)) = ½ d(tr_g h)(w)`, for a metric connection and `h` symmetric near the point,
 in every signature. -/
 theorem IsMetricCompatible.trace_leviCivitaVariation (hcov : cov.IsMetricCompatible)
@@ -311,7 +315,7 @@ variable [T2Space M] [IsManifold I 3 M]
 local notation "Tη% " η => fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (η y)
 
-/-- **A `C²` symmetric tensor has a `C¹` Koszul tensor** on an open set, for a `C¹` connection and
+/-- A `C²` symmetric tensor has a `C¹` Koszul tensor on an open set, for a `C¹` connection and
 metric on a `C³` manifold: on `C²` vector fields `δΓ(X, Y) = ½ ♯(α + β - γ)` with
 `α = ∇_X(h(Y, ·)) - h(∇_X Y, ·)`, `β` the same with `X`, `Y` exchanged and
 `γ = d(h(X, Y)) - h(Y, ∇_· X) - h(X, ∇_· Y)`, each a `C¹` covector field. -/
@@ -397,7 +401,7 @@ theorem contMDiffOn_leviCivitaVariation
   simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, e3 Z,
     sub_apply, ContinuousLinearMap.comp_apply, trivial_apply, hsymm y hyU (cov b y Z) (a y)]
 
-/-- **A tensor that is `C²` and symmetric near a point has a `C¹` Koszul tensor there**: the
+/-- A tensor that is `C²` and symmetric near a point has a `C¹` Koszul tensor there: the
 germ form of `contMDiffOn_leviCivitaVariation`. -/
 theorem contMDiffAt_leviCivitaVariation
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -418,7 +422,7 @@ section TwoMetrics
 variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **The difference of the Levi-Civita connection from a torsion-free connection**: if `∇'` is a
+/-- The difference of the Levi-Civita connection from a torsion-free connection: if `∇'` is a
 Levi-Civita connection of the metric `g'` of the bundle and `∇` is torsion-free at `x`, then
 `∇' - ∇ = δΓ` with `δΓ(X, Y) = ½ g'^{-1}((∇_X g')(Y, ·) + (∇_Y g')(X, ·) - (∇_· g')(X, Y))`, the
 derivatives of `g'` taken with `∇`. For two metrics `g`, `g'`, take `∇` the Levi-Civita connection
@@ -439,7 +443,7 @@ theorem IsLeviCivitaConnection.difference_eq_leviCivitaVariation
   rw [PseudoInnerProductSpace.innerSL_apply] at h
   exact h
 
-/-- **Locality of the Levi-Civita connection**: if `∇'` is a Levi-Civita connection of the metric
+/-- Locality of the Levi-Civita connection: if `∇'` is a Levi-Civita connection of the metric
 `g'` of the bundle, and `∇` is torsion-free at `x` and parallelizes at `x` a field of forms `B` that
 agrees with `g'` near `x`, then `∇' = ∇` at `x`. The Koszul tensor of `g'` for `∇`
 (`IsLeviCivitaConnection.difference_eq_leviCivitaVariation`) is built from `∇g' = ∇B = 0` at `x`.
@@ -464,7 +468,7 @@ theorem IsLeviCivitaConnection.difference_eq_zero_of_eventuallyEq
   rw [inner_leviCivitaVariation, hD]
   simp
 
-/-- **Locality of the Levi-Civita connection**, on differentiable fields: under the hypotheses of
+/-- Locality of the Levi-Civita connection, on differentiable fields: under the hypotheses of
 `IsLeviCivitaConnection.difference_eq_zero_of_eventuallyEq`, `∇'σ = ∇σ` at `x`. -/
 theorem IsLeviCivitaConnection.apply_eq_of_eventuallyEq
     (hcov' : cov'.IsLeviCivitaConnection) {x : M} (hT : cov.torsion x = 0)
@@ -480,7 +484,7 @@ theorem IsLeviCivitaConnection.apply_eq_of_eventuallyEq
 variable [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative cov' 1]
 
-/-- **The curvature of a second metric**: if `∇'` is the Levi-Civita connection of the metric `g'`
+/-- The curvature of a second metric: if `∇'` is the Levi-Civita connection of the metric `g'`
 of the bundle and `∇` is a torsion-free `C¹` connection (the Levi-Civita connection of another
 metric), then with `δΓ` the Koszul tensor of `g'` for `∇`,
 `R'(u, v)w = R(u, v)w + (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w) + δΓ(u, δΓ(v, w)) - δΓ(v, δΓ(u, w))`. -/
@@ -498,7 +502,7 @@ theorem IsLeviCivitaConnection.curvatureTensor_eq_add_leviCivitaVariation
     funext fun y ↦ hcov'.difference_eq_leviCivitaVariation (congrFun hT y)
   rw [cov.curvatureTensor_eq_add_difference_of_torsion_eq_zero cov' hT x u v w, hD]
 
-/-- **The Ricci tensor of a second metric**: with `δΓ` as in
+/-- The Ricci tensor of a second metric: with `δΓ` as in
 `IsLeviCivitaConnection.curvatureTensor_eq_add_leviCivitaVariation`,
 `Ric'(v, w) = Ric(v, w) + tr (u ↦ (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w))
   + tr (u ↦ δΓ(u, δΓ(v, w)) - δΓ(v, δΓ(u, w)))`. -/

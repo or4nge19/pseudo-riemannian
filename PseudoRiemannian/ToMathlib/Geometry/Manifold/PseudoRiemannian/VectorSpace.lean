@@ -25,12 +25,10 @@ of a field of bilinear forms is ordinary smoothness of that map. Conversely, eve
 pointwise symmetric and nondegenerate map is a metric. Neither positivity nor constancy is
 assumed: Minkowski space and globally nondegenerate FLRW metrics are instances.
 
-The connection and curvature statements are the chart theorems of
-`Mathlib/Geometry/Manifold/PseudoRiemannian/Coordinates.lean` read in the identity chart, with the
-Christoffel symbols `christoffel g` of
-`Mathlib/Geometry/Manifold/PseudoRiemannian/Christoffel.lean`:
+The connection and curvature statements are the chart theorems of `Coordinates.lean` read in the
+identity chart, with the Christoffel symbols `PseudoRiemannian.christoffel g`:
 `∇_u Y = DY(u) + Γ(u, Y)` (O'Neill, Proposition 3.13(1)), so every Levi-Civita connection of `V` is
-the flat connection plus `Γ`, the existing `(trivialTangent ℝ V).addOneForm (christoffel g)`, and
+the flat connection plus `Γ`, the connection `(trivialTangent ℝ V).addOneForm (christoffel g)`, and
 `R(u, v)w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))` in the convention
 `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` of `CovariantDerivative.curvature`, the negative of
 O'Neill's `R_{XY}` (Lemma 3.35); this is O'Neill's Lemma 3.38 with that sign. Ricci is its trace
@@ -57,18 +55,18 @@ the statements do not rely on the definitional identification `TangentSpace 𝓘
   tangent bundle is `C^n` at a point exactly when its coordinate map is;
   `contMDiffAt_tensor_iff_contDiffAt`, `contMDiff_tensor_iff_contDiff`: the same for
   `(1, 2)`-tensors, over any nontrivially normed field.
-* `CovariantDerivative.curvatureTensor_trivialTangent_addOneForm_const`: **the flat connection
-  plus a constant tensor `A` has curvature `A ∧ A`**; its torsion is `torsion_addOneForm`.
+* `CovariantDerivative.curvatureTensor_trivialTangent_addOneForm_const`: the flat connection plus
+  a constant tensor `A` has curvature `A ∧ A`; its torsion is `torsion_addOneForm`.
 * `PseudoRiemannian.metricInChart_model_space`, `metricInChart_eq_of_inner_eq`,
   `inner_ofContDiff`: the metric of `V` in its charts.
 * `PseudoRiemannian.isContMDiffPseudoRiemannianBundle_iff_contDiff`, `symm_of_inner_eq`,
   `isInvertible_of_inner_eq`: regularity, symmetry and nondegeneracy of the coordinate form.
 * `PseudoRiemannian.isLeviCivitaConnection_addOneForm_christoffel` and
   `CovariantDerivative.IsLeviCivitaConnection.eq_addOneForm_christoffel`,
-  `IsLeviCivitaConnection.fromTangentSpace_apply`: **every Levi-Civita connection of `V` is the
-  flat connection plus `Γ`** (O'Neill, Theorem 3.11 and Proposition 3.13).
-* `CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`: **the curvature
-  tensor in coordinates** (O'Neill, Lemma 3.38); `ricci_eq_trace` and
+  `IsLeviCivitaConnection.fromTangentSpace_apply`: every Levi-Civita connection of `V` is the
+  flat connection plus `Γ` (O'Neill, Theorem 3.11 and Proposition 3.13).
+* `CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`: the curvature
+  tensor in coordinates (O'Neill, Lemma 3.38); `ricci_eq_trace` and
   `PseudoRiemannian.scalarCurvature_eq_trace` are its contractions.
 * `CovariantDerivative.IsLeviCivitaConnection.hessian_coord`:
   `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`.
@@ -136,7 +134,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 public section
 
-/-- **Bilinear forms on the tangent bundle of `V` are read through the identity chart.** The
+/-- Bilinear forms on the tangent bundle of `V` are read through the identity chart. The
 regularity of a field of bilinear forms as a section is the regularity of its coordinate map. -/
 theorem contMDiffAt_bilinearForm_iff_contDiffAt {n : ℕ∞ω} {g : V → V →L[ℝ] V →L[ℝ] ℝ}
     {x₀ : V} :
@@ -166,7 +164,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 
 public section
 
-/-- **`(1, 2)`-tensors on the tangent bundle of `E` are read through the identity chart**: a
+/-- `(1, 2)`-tensors on the tangent bundle of `E` are read through the identity chart: a
 field of them is `C^n` at a point exactly when its coordinate map is, over any field. -/
 theorem contMDiffAt_tensor_iff_contDiffAt {n : ℕ∞ω} {f : E → E →L[𝕜] E →L[𝕜] E} {x : E} :
     ContMDiffAt 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] E)) n
@@ -187,7 +185,7 @@ theorem contMDiffAt_tensor_iff_contDiffAt {n : ℕ∞ω} {f : E → E →L[𝕜]
   refine contMDiffAt_iff_contDiffAt.trans ?_
   exact Iff.of_eq (congrArg (ContDiffAt 𝕜 n · x) (funext fun y ↦ hread y (f y)))
 
-/-- **`(1, 2)`-tensors on the tangent bundle of `E`**: a field of them is `C^n` exactly when its
+/-- `(1, 2)`-tensors on the tangent bundle of `E`: a field of them is `C^n` exactly when its
 coordinate map is. -/
 theorem contMDiff_tensor_iff_contDiff {n : ℕ∞ω} {f : E → E →L[𝕜] E →L[𝕜] E} :
     ContMDiff 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] E)) n
@@ -208,7 +206,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 @[expose] public section
 
-/-- **The metric on `V` given by a field of forms**: a `C^n` map `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`
+/-- The metric on `V` given by a field of forms: a `C^n` map `g : V → (V →L[ℝ] V →L[ℝ] ℝ)`
 of symmetric nondegenerate forms, `g x` acting on the tangent space at `x`. -/
 noncomputable def ofContDiff {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] ℝ)
     (symm : ∀ x v w, g x v w = g x w v) (nondegenerate : ∀ x v, (∀ w, g x v w = 0) → v = 0)
@@ -222,7 +220,6 @@ noncomputable def ofContDiff {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] �
 end
 
 end Bundle.ContMDiffPseudoRiemannianMetric
-
 
 /-! ### The metric of `V` in its charts -/
 
@@ -250,7 +247,7 @@ theorem metricInChart_model_space (x₀ x u v : V) :
     TangentBundle.symmL_trivializationAt_model_space,
     TangentBundle.symmL_trivializationAt_model_space]
 
-/-- **A field of forms reading the metric is its expression in every chart of `V`.** -/
+/-- A field of forms reading the metric is its expression in every chart of `V`. -/
 theorem metricInChart_eq_of_inner_eq {g : V → V →L[ℝ] V →L[ℝ] ℝ}
     (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
       inner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v)) (x₀ : V) :
@@ -289,7 +286,7 @@ theorem isInvertible_of_inner_eq [FiniteDimensional ℝ V] (x : V) : (g x).IsInv
   rw [← metricInChart_eq_of_inner_eq hg x]
   exact isInvertible_metricInChart (by simp [chartAt_self_eq])
 
-/-- **Metric regularity is coordinate regularity.** -/
+/-- Metric regularity is coordinate regularity. -/
 theorem isContMDiffPseudoRiemannianBundle_iff_contDiff {n : ℕ∞ω} :
     IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) n V (TangentSpace 𝓘(ℝ, V) : V → Type _) ↔
       ContDiff ℝ n g := by
@@ -320,7 +317,7 @@ theorem fromTangentSpace_sharpL (x : V) (η : TangentSpace 𝓘(ℝ, V) x →L[�
   conv_rhs => rw [← (fromTangentSpace (𝕜 := ℝ) x).apply_symm_apply w]
   rw [← hg, inner_sharpL_left]
 
-/-- **Scalar curvature in coordinates** is the trace of `g⁻¹ Ric`, with the Ricci form read on
+/-- Scalar curvature in coordinates is the trace of `g⁻¹ Ric`, with the Ricci form read on
 `V`. Neither torsion-freeness nor metric compatibility is used. -/
 theorem scalarCurvature_eq_trace
     {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _)}
@@ -338,7 +335,7 @@ theorem scalarCurvature_eq_trace
 /-! ### The Levi-Civita connection -/
 
 omit [FiniteDimensional ℝ V] in
-/-- **The coordinate connection** `∇_u Y = DY(u) + Γ(u, Y)`, read in the chart. -/
+/-- The coordinate connection `∇_u Y = DY(u) + Γ(u, Y)`, read in the chart. -/
 theorem fromTangentSpace_addOneForm_christoffel (Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y) (x : V)
     (u : TangentSpace 𝓘(ℝ, V) x) :
     fromTangentSpace x ((trivialTangent ℝ V).addOneForm (christoffel g) Y x u) =
@@ -400,7 +397,7 @@ theorem isMetricCompatible_addOneForm_christoffel :
     fderiv_comm_of_eventually_symm hs τ' X' σ',
     symm_of_inner_eq hg x σ' (fderiv ℝ (fun y ↦ fromTangentSpace y (τ y)) x X')]
 
-/-- **The coordinate connection `∇_u Y = DY(u) + Γ(u, Y)` is Levi-Civita.** -/
+/-- The coordinate connection `∇_u Y = DY(u) + Γ(u, Y)` is Levi-Civita. -/
 theorem isLeviCivitaConnection_addOneForm_christoffel :
     ((trivialTangent ℝ V).addOneForm (christoffel g)).IsLeviCivitaConnection :=
   ⟨isMetricCompatible_addOneForm_christoffel hg, torsion_addOneForm_christoffel hg⟩
@@ -427,7 +424,7 @@ include hg
 
 public section
 
-/-- **The Levi-Civita connection in coordinates**: `∇_u Y = DY(u) + Γ(u, Y)`, the chart formula
+/-- The Levi-Civita connection in coordinates: `∇_u Y = DY(u) + Γ(u, Y)`, the chart formula
 `IsLeviCivitaConnection.continuousLinearMapAt_apply` in the identity chart. -/
 theorem fromTangentSpace_apply (hcov : cov.IsLeviCivitaConnection)
     {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y} {x : V} (hY : MDiffAt (T% Y) x)
@@ -440,7 +437,7 @@ theorem fromTangentSpace_apply (hcov : cov.IsLeviCivitaConnection)
     metricInChart_eq_of_inner_eq hg] at h
   exact h
 
-/-- **Every Levi-Civita connection of `V` is the flat connection plus the Christoffel symbols**,
+/-- Every Levi-Civita connection of `V` is the flat connection plus the Christoffel symbols,
 on fields differentiable at the point. -/
 theorem eq_addOneForm_christoffel (hcov : cov.IsLeviCivitaConnection)
     {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y} {x : V} (hY : MDiffAt (T% Y) x) :
@@ -448,7 +445,7 @@ theorem eq_addOneForm_christoffel (hcov : cov.IsLeviCivitaConnection)
   ext u
   exact hcov.uniqueness 𝓘(ℝ, V) (isLeviCivitaConnection_addOneForm_christoffel hg) hY u
 
-/-- **The Hessian of a function on `V` in coordinates**,
+/-- The Hessian of a function on `V` in coordinates,
 `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`. -/
 theorem hessian_coord (hcov : cov.IsLeviCivitaConnection) {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {φ : V → F} {x : V} (hφ : ContDiffAt ℝ 2 φ x) (u w : V) :
@@ -485,7 +482,7 @@ variable [ContMDiffCovariantDerivative cov 1]
 
 public section
 
-/-- **The curvature tensor in coordinates**,
+/-- The curvature tensor in coordinates,
 `R(u, v)w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, with the library's sign
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`: the chart formula
 `IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the identity chart. -/
@@ -500,7 +497,7 @@ theorem fromTangentSpace_curvatureTensor (hcov : cov.IsLeviCivitaConnection) (x 
     PartialEquiv.refl_coe, id_eq, metricInChart_eq_of_inner_eq hg] at h
   exact h
 
-/-- **Ricci curvature in coordinates**, the trace of `w ↦ R(w, u)v`:
+/-- Ricci curvature in coordinates, the trace of `w ↦ R(w, u)v`:
 `Ric(u, v) = ∂_k Γ^k_{uv} - ∂_u Γ^k_{kv} + Γ^k_{kl} Γ^l_{uv} - Γ^k_{ul} Γ^l_{kv}`. -/
 theorem ricci_eq_trace (hcov : cov.IsLeviCivitaConnection) (x u v : V) :
     cov.ricci x ((fromTangentSpace x).symm u) ((fromTangentSpace x).symm v) =
@@ -546,132 +543,18 @@ namespace PseudoRiemannian
 
 public section
 
-/-- **A constant form has vanishing Christoffel symbols** in every chart of `V` (O'Neill,
+/-- A constant form has vanishing Christoffel symbols in every chart of `V` (O'Neill,
 Lemma 3.14). -/
 theorem christoffel_vectorSpace (x₀ : V) : christoffel (metricInChart 𝓘(ℝ, V) x₀) = 0 := by
   rw [metricInChart_eq_of_inner_eq (g := fun _ ↦ innerSL (𝕜 := ℝ) (E := V))
     (fun _ _ _ ↦ (innerSL_apply _ _).symm)]
   exact christoffel_const _
 
-@[deprecated CovariantDerivative.curvatureTensor_trivialTangent (since := "2026-10-14")]
-alias curvatureTensor_trivialTangent := CovariantDerivative.curvatureTensor_trivialTangent
-
 end
 
 end PseudoRiemannian
 
 end Flat
-
-/-! ### Deprecated: the global-chart form `metricInCoordinates` -/
-
-namespace PseudoRiemannian
-
-variable (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
-  [∀ x : V, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
-
-@[expose] public section
-
-/-- The metric of `V` in its global chart, `g x u v = ⟪u, v⟫` at `x`. -/
-@[deprecated "use `metricInChart 𝓘(ℝ, V) x₀` (`metricInChart_model_space`)" (since := "2026-10-15")]
-noncomputable def metricInCoordinates (x : V) : V →L[ℝ] V →L[ℝ] ℝ :=
-  innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) x)
-
-end
-
-variable {V}
-
-public section
-
-@[deprecated metricInChart_model_space (since := "2026-10-15")]
-theorem metricInCoordinates_apply (x u v : V) :
-    metricInCoordinates V x u v = @inner ℝ (TangentSpace 𝓘(ℝ, V) x) _ u v :=
-  innerSL_apply (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) x) u v
-
-@[deprecated metricInChart_comm (since := "2026-10-15")]
-theorem metricInCoordinates_comm (x u v : V) :
-    metricInCoordinates V x u v = metricInCoordinates V x v u :=
-  (metricInCoordinates_apply x u v).trans
-    ((inner_comm (E := TangentSpace 𝓘(ℝ, V) x) _ _).trans (metricInCoordinates_apply x v u).symm)
-
-omit [∀ x : V, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)] in
-@[deprecated inner_ofContDiff (since := "2026-10-15")]
-theorem metricInCoordinates_ofContDiff {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] ℝ)
-    (symm : ∀ x v w, g x v w = g x w v) (nondegenerate : ∀ x v, (∀ w, g x v w = 0) → v = 0)
-    (hg : ContDiff ℝ n g) :
-    letI := (ContMDiffPseudoRiemannianMetric.ofContDiff g symm nondegenerate
-      hg).toPseudoInnerProductSpace
-    metricInCoordinates V = g :=
-  rfl
-
-@[deprecated contDiffOn_metricInChart (since := "2026-10-15")]
-theorem contDiff_metricInCoordinates {n : ℕ∞ω}
-    [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) n V (TangentSpace 𝓘(ℝ, V) : V → Type _)] :
-    ContDiff ℝ n (metricInCoordinates V) :=
-  (isContMDiffPseudoRiemannianBundle_iff_contDiff (g := metricInCoordinates V)
-    fun x u v ↦ (metricInCoordinates_apply x u v).symm).mp inferInstance
-
-@[deprecated inner_eq_metricInChart (since := "2026-10-15")]
-theorem inner_eq_metricInCoordinates (x : V) (u v : TangentSpace 𝓘(ℝ, V) x) :
-    inner ℝ u v = metricInCoordinates V x (fromTangentSpace x u) (fromTangentSpace x v) :=
-  (metricInCoordinates_apply x u v).symm
-
-@[deprecated fderiv_apply₂ (since := "2026-10-15")]
-theorem fderiv_metricInCoordinates_apply {x : V}
-    (hd : DifferentiableAt ℝ (metricInCoordinates V) x) (h u v : V) :
-    fderiv ℝ (metricInCoordinates V) x h u v =
-      fderiv ℝ (fun y ↦ metricInCoordinates V y u v) x h :=
-  fderiv_apply₂ hd h u v
-
-@[deprecated fderiv_comm_of_eventually_symm (since := "2026-10-15")]
-theorem fderiv_metricInCoordinates_comm (x h u v : V) :
-    fderiv ℝ (metricInCoordinates V) x h u v = fderiv ℝ (metricInCoordinates V) x h v u :=
-  fderiv_comm_of_eventually_symm (Filter.Eventually.of_forall fun y ↦ metricInCoordinates_comm y)
-    h u v
-
-@[deprecated christoffel_comm (since := "2026-10-15")]
-theorem christoffel_metricInCoordinates_comm (x u v : V) :
-    christoffel (metricInCoordinates V) x u v = christoffel (metricInCoordinates V) x v u :=
-  christoffel_comm (Filter.Eventually.of_forall fun y ↦ metricInCoordinates_comm y) u v
-
-variable [FiniteDimensional ℝ V]
-
-@[deprecated isInvertible_metricInChart (since := "2026-10-15")]
-theorem isInvertible_metricInCoordinates (x : V) : (metricInCoordinates V x).IsInvertible :=
-  ⟨flatEquiv (TangentSpace 𝓘(ℝ, V) x), rfl⟩
-
-@[deprecated isInvertible_metricInChart (since := "2026-10-15")]
-theorem eq_of_metricInCoordinates_eq {x u v : V}
-    (h : ∀ w, metricInCoordinates V x u w = metricInCoordinates V x v w) : u = v :=
-  (isInvertible_metricInCoordinates x).injective (ext h)
-
-@[deprecated apply_christoffel (since := "2026-10-15")]
-theorem metricInCoordinates_christoffel (x u v w : V) :
-    metricInCoordinates V x (christoffel (metricInCoordinates V) x u v) w =
-      (fderiv ℝ (metricInCoordinates V) x u v w + fderiv ℝ (metricInCoordinates V) x v u w -
-        fderiv ℝ (metricInCoordinates V) x w u v) / 2 :=
-  apply_christoffel (isInvertible_metricInCoordinates x) u v w
-
-omit [FiniteDimensional ℝ V] in
-@[deprecated christoffel_const (since := "2026-10-15")]
-theorem christoffel_eq_zero_of_const {B : V →L[ℝ] V →L[ℝ] ℝ}
-    (h : metricInCoordinates V = fun _ ↦ B) : christoffel (metricInCoordinates V) = 0 := by
-  rw [h]
-  exact christoffel_const B
-
-@[deprecated contDiffOn_christoffel (since := "2026-10-15")]
-theorem contDiff_christoffel_metricInCoordinates {n : ℕ∞ω}
-    [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) (n + 1) V (TangentSpace 𝓘(ℝ, V) : V → Type _)] :
-    ContDiff ℝ n (christoffel (metricInCoordinates V)) :=
-  contDiffOn_univ.mp (contDiffOn_christoffel isOpen_univ
-    (contDiff_metricInCoordinates (n := n + 1)).contDiffOn
-    fun x _ ↦ isInvertible_metricInCoordinates x)
-
-@[deprecated (since := "2026-10-14")] alias contDiff_christoffel :=
-  contDiff_christoffel_metricInCoordinates
-
-end
-
-end PseudoRiemannian
 
 /-! ### The flat connection plus a constant tensor -/
 
@@ -684,7 +567,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 
 public section
 
-/-- **`d + A` is a `C^n` connection** for a constant `(1, 2)`-tensor `A`, for every `n`, analytic
+/-- `d + A` is a `C^n` connection for a constant `(1, 2)`-tensor `A`, for every `n`, analytic
 included. -/
 instance contMDiffCovariantDerivative_trivialTangent_addOneForm_const (A : E →L[𝕜] E →L[𝕜] E)
     {n : ℕ∞ω} : ContMDiffCovariantDerivative ((trivialTangent 𝕜 E).addOneForm fun _ ↦ A) n :=
@@ -701,7 +584,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 public section
 
-/-- **The constant vector field** of `V` with coordinates `z`. -/
+/-- The constant vector field of `V` with coordinates `z`. -/
 @[expose] noncomputable def constField (z : V) : Π y : V, TangentSpace 𝓘(ℝ, V) y :=
   fun y ↦ (fromTangentSpace (𝕜 := ℝ) y).symm z
 
@@ -738,7 +621,7 @@ theorem trivialTangent_addOneForm_const_constField_comp (A : V →L[ℝ] V →L[
 
 variable [FiniteDimensional ℝ V]
 
-/-- **Constant fields commute**: the flat connection is torsion-free and kills them. -/
+/-- Constant fields commute: the flat connection is torsion-free and kills them. -/
 theorem mlieBracket_constField (z z' x : V) :
     VectorField.mlieBracket 𝓘(ℝ, V) (constField z) (constField z') x = 0 := by
   have h := (trivialTangent ℝ V).torsion_apply_eq_extend (x := x)
@@ -748,11 +631,9 @@ theorem mlieBracket_constField (z z' x : V) :
     zero_apply, zero_apply, sub_self, zero_sub] at h
   exact neg_eq_zero.1 h.symm
 
-/-- **The curvature of `d + A`** for a constant tensor `A` is `A ∧ A`:
-`R(u, v) w = A(A(w, v), u) - A(A(w, u), v)`, proved on constant fields. On a manifold,
-`curvatureTensor_addOneForm` gives the curvature of `∇ + A` for every tensor field `A`; here `∇`
-is flat and torsion-free and the constant `A` is parallel (the last by inspection, not
-formalized). -/
+/-- The curvature of `d + A` for a constant tensor `A` is `A ∧ A`:
+`R(u, v) w = A(A(w, v), u) - A(A(w, u), v)`, computed on constant fields. On a manifold,
+`curvatureTensor_addOneForm` gives the curvature of `∇ + A` for every tensor field `A`. -/
 theorem curvatureTensor_trivialTangent_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
     (u v w : TangentSpace 𝓘(ℝ, V) x) :
     ((trivialTangent ℝ V).addOneForm fun _ ↦ A).curvatureTensor x u v w =

@@ -17,173 +17,78 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral
 /-!
 # The light cones of a closed Robertson–Walker spacetime
 
-On a warped product `J ×_a S^m` over the time axis, with the round unit sphere of an inner
-product space `V` as fibre, the **radial null field** from a pole `e ∈ V`, `‖e‖ = 1`, is the
-null lift `k = a⁻¹ ∂̃_t + a⁻² P̃` of the polar field `P = grad arccos ⟪e, ·⟫` (`radialNull`). Off
-the poles `±e`:
+On the warped product `J ×_a S^m` of the time axis `(J, -dt²)` and the round unit sphere of an
+inner product space `V`, the radial null field from a pole `e` is the null lift
+`k = a⁻¹ ∂̃_t + a⁻² P̃` of the polar field `P = grad arccos ⟪e, ·⟫`. Off the poles `±e` it is null
+and geodesic in the affine parameter `dλ = a dt`, it commutes with the lifted rotations fixing
+`e`, and on them `∇_K̃ k = a⁻² (cot χ + ȧ) K̃`, `χ` the polar angle. The generators of the light
+cone of an event `(u, e)`, at cosmic time `t` at polar angle `χ = ∫_u^t a⁻¹` on a great circle
+through `e`, are integral curves of `k` up to the first antipode.
 
-* `k` is null and geodesic, `∇_k k = 0`, in the affine parametrization `dλ = a dt`
-  (`inner_radialNull`, `cov_radialNull_self`); its comoving frequency is `⟪∂̃_t, k⟫ = -1 / a`
-  (`inner_liftB_unitTime_radialNull`); it is as regular as `a` (`contMDiffAt_radialNull`);
-* `k` commutes with the vertical lifts of the rotations fixing `e`
-  (`mlieBracket_radialNull_liftF_rotationField`), and on them `∇_K̃ k = a⁻² (cot χ + ȧ) K̃`
-  (`cov_radialNull_liftF_rotationField`): the cuts of the cone are umbilic;
-* a curve with sphere component `cos χ • e + sin χ • n`, `dt/dλ = 1 / a` and `dχ/dλ = 1 / a²` is
-  an integral curve of `k` (`velocity_eq_radialNull`).
-
-So `k` is the congruence of the future light cones of the worldline `t ↦ (t, e)`.
-
-**The generators** (convex `J`, continuous positive `a`, `e`, `n` orthonormal). `coneTime J a u`
-inverts the affine parameter `λ(t) = ∫_u^t a` (`coneTime_integral`, `coneTime_mem_Icc`, through
-`hasDerivAt_invFunOn_of_hasDerivAt_ne_zero`), and `coneGenerator J a x₀ n` is at cosmic time
-`coneTime` and polar angle `χ = ∫_u^t a⁻¹` on the great circle `cos χ • e + sin χ • n`. It starts
-at the event `x₀ = (u, e)` (`coneGenerator_zero`) and is an integral curve of `k` up to the first
-antipode (`velocity_coneGenerator`). The angle is a conformal parameter
-(`strictMonoOn_conformalAngle`, an instance of `strictMonoOn_conformalParameter`).
-
-**The cone** of `J ×_a S^{m+1}` (`m` connecting fields; dimension `m + 2`). For an orthonormal
-family `v : Fin (m + 2) → V`, pole `v 0` and generator direction `v 1`, the lifted rotations of
-the planes `(v 1, v (i + 2))` (`radialCutField`) are Lie-transported connecting fields. Along the
-generator their Gram matrix is `(a sin χ)²` times the identity (`cutGram_radialCutField`), so
-**the areal radius of the cone is `a sin χ`** (`arealRadius_radialCutField`). With the frames of
-`exists_basis_radialNull` the optical deformation is scalar on the screen
-(`cov_radialNull_smul_radialCutField`): the cone is shear- and twist-free. Along a generator
-these are all the hypotheses of the optical theorems (`exists_frames_radialNull`). A curve
-`cos χ • e + sin χ • n` of the sphere with `dχ/dλ ≠ 0` has `e`, `n` orthonormal, and they extend
-to such a family `v` (`exists_orthonormal_of_generator`). Hence, for any pole `e` and direction
-`n`:
-
-* the per-ray Jacobi equation `d²r/dλ² = -r Ric(k, k) / m` for `r = a sin χ`
-  (`hasDerivAt_deriv_mul_sin_radialNull_sphere`), with no curvature hypothesis;
-* `CovariantDerivative.clock_comparison_arealRadius` (`clock_comparison_radialNull_sphere`):
-  under null convergence along the generator, `r(l₁) - r(l₀) ≤ r'(l₀) (l₁ - l₀)`, with equality
-  iff the null Ricci curvature vanishes on the segment;
-* on the cone of an event (`clock_comparison_coneGenerator`): for `χ(T) ≤ 2π`, under null
-  convergence along the generator before the first antipode,
-  `a(T) sin χ(T) ≤ (∫_u^T a) / a(u)`, with equality iff `Ric(k, k) = 0` there. Up to the first
-  antipode (`χ(T) ≤ π`) it is the clock inequality of the cone; between `π` and `2π` the
-  inequality is `sin χ(T) ≤ 0`, and the clock inequality enters only the equality clause: the
-  null Ricci curvature cannot vanish up to the antipode, where `a sin χ = 0` would contradict
-  `r = λ / a(u)`. Nothing is asked from the antipode on: every generator passes the antipode `-e`
-  at `χ = π` and the pole `e` at `χ = 2π`, where `radialNull` is the junk value `a⁻¹ ∂̃_t`. The
-  areal radius along `coneGenerator` is `a sin χ` up to the first antipode
-  (`arealRadius_coneGenerator`). The kinematics `d(a sin χ)/dt = ȧ sin χ + cos χ` is
-  `hasDerivAt_mul_sin_conformalAngle`.
-
-In dimension four (`m = 2`, `S³`) the statements `sqrt_sqrt_det_cutGram_radialCutField`
-(`√√det G = a sin χ`), `hasDerivAt_deriv_mul_sin_radialNull` (`/ 2`) and
-`clock_comparison_radialNull` are corollaries; the other cone statements are uniform in `m`.
-
-## Hypotheses
-
-Of the cone statements; `exists_frames_radialNull` takes `hg`, `hW`, `hv`, `hcov`, `hγ`, `ha`,
-`hτ`, `hχ`, `hsin`. The witnesses use `Ric(k, k) = m (ȧ² + 1 - a ä) / a⁴` for the radial null
-field of `J ×_a S^{m+1}`: the Ricci tensor of a Robertson–Walker metric (O'Neill, chapter 12;
-proposition number not checked against the source) has `Ric(∂_t, ∂_t) = -(m + 1) ä / a` and
-vertical part `(ä / a + m (ȧ² + 1) / a²) g`, evaluated on `k = a⁻¹ ∂̃_t + a⁻² P̃`.
-
-* `hg`, the base metric is `-dt²`. FORCED: with `+dt²` the lift of a unit field has
-  `⟪k, k⟫ = 2 / a²` (`RobertsonWalkerNull.lean`).
-* `hW`, the warped product; `hW.pos`, a positive scale, is part of it. Data: it is the metric the
-  statements are about.
-* `hv`, `v` orthonormal, where the conclusion is about the connecting fields `radialCutField J v`
-  (`cutGram_radialCutField`, `arealRadius_radialCutField`, `arealRadius_coneGenerator`,
-  `exists_basis_radialNull`, `cov_radialNull_smul_radialCutField`, `exists_frames_radialNull`,
-  `sqrt_sqrt_det_cutGram_radialCutField`). FORCED: `v` is the data of the conclusion. With
-  `v 2 = v 1` the first connecting field vanishes, so its Gram matrix has a zero entry where
-  `(a sin χ)² > 0` is claimed, the areal radius is `0`, and no basis contains it; with
-  `v 2 = v 0` the rotation of the plane `(v 1, v 0)` moves the pole, its lift is `± P̃` at the
-  point, and `∇ k` on it has the horizontal component `a⁻¹ ȧ ⟪P, P⟫ ∂̃_t ≠ 0` where `ȧ ≠ 0`
-  (`IsWarpedProduct.cov_nullLift_inrT`), not a multiple of `K̃`. In `exists_frames_radialNull`
-  the part of `hv` about `v 0`, `v 1` follows from `hγ` and `hχ` on a nonempty segment
-  (`exists_orthonormal_of_generator`); the part about the partners is FORCED as above.
-* `hasDerivAt_deriv_mul_sin_radialNull_sphere`, `clock_comparison_radialNull_sphere` and their
-  dimension-four corollaries assume nothing of `e`, `n`: `hγ` and `hχ` make them orthonormal, and
-  the partners are chosen in the proof (`exists_orthonormal_of_generator`).
-* `hn : ‖n‖ = 1`, `hen : ⟪x₀.2, n⟫ = 0` in `clock_comparison_coneGenerator`. FORCED, through the
-  junk value of `coneGenerator`: for `n = e` (or `n = 0`) the generator stays at the pole, where
-  `radialNull = a⁻¹ ∂̃_t` (the gradient of `arccos ⟪e, ·⟫` at `e` is the junk value `0`) and
-  `Ric(k, k) = -(m + 1) ä / a³`. With `J = (0, ∞)`, `a = t` this is `0`, so `hRic` and the
-  right side of the `↔` hold, while `T sin (log (T / u)) < (T² - u²) / (2 u)` for `T > u`.
-* `hcov`, the Levi-Civita connection. ROUTE: the statements are about the Ricci curvature of
-  `cov`, and the optical theorems are proved for metric, torsion-free connections
-  (`CovariantDerivative.raychaudhuri_null`); recorded with those.
-* `hγ`, the two components of the curve on `(l₀, l₁)`; data. The time component `τ` and the
-  angle `χ` are functions of the parameter; nothing is assumed about them outside the open
-  segment, where they enter only through the continuity `hrc` of `a (τ s) sin (χ s)`.
-* `hτ`, `hχ`, the equations `dτ/dλ = 1 / a`, `dχ/dλ = 1 / a²` of a generator in its affine
-  parameter. FORCED: they make `γ` the affinely parametrized integral curve of `k`. On
-  `ℝ ×_1 S^{m+1}` (`Ric(k, k) = m > 0`) the curve with `τ(s) = s`, `χ(s) = s²` keeps `hτ` and
-  breaks `hχ`: `r = sin (s²)` has `r'' = 2 cos (s²) - 4 s² sin (s²) > 0` near `0`. On
-  `ℝ ×_{e^t} S^{m+1}` (`Ric(k, k) = m e^{-4t} > 0`) the curve with `χ' = a(τ)⁻²`, `χ(0) = 0`
-  and `τ(s) = c s`, `c > 1`, keeps `hχ` and breaks `hτ`: `r = e^{cs} sin χ` has
-  `r'' = (c² e^{cs} - e^{-3cs}) sin χ > 0` for small `s > 0`. In both `r` is strictly convex on
-  `(0, ε)` and the clock inequality fails.
-* `ha`, the `C²` scale, `ContDiffAt ℝ 2 a (τ s)` at the points of the curve, in
-  `exists_frames_radialNull` only.
-  FORCED in `exists_frames_radialNull`: its conclusion asserts `CMDiffAt 2 (T% radialNull …)`,
-  whose `∂̃_t` component `a⁻¹` is `C²` only where `a` is (for `a = 1 + t |t|` on `(-1/2, 1/2)`
-  it fails at time `0`). Not assumed in `hasDerivAt_deriv_mul_sin_radialNull_sphere`,
-  `clock_comparison_radialNull_sphere`, `clock_comparison_coneGenerator` and the dimension-four
-  corollaries: their `[IsContMDiffPseudoRiemannianBundle Iₘ 1 …]` with `hW` make `a²`, hence `a`,
-  `C¹`, and `[ContMDiffCovariantDerivative cov 1]` applied to `liftB (unitTime J)` makes
-  `∇_Ṽ ∂̃_t = (ȧ / a) Ṽ` a `C¹` section (O'Neill 7.35, `IsWarpedProduct.cov_liftB_inrT`), so `a`
-  is `C²` (`contDiffOn_two_of_contMDiffCovariantDerivative_sphere`, from
-  `contDiffOn_two_of_contMDiffCovariantDerivative`).
-* `hsin`, `0 < sin χ` inside. FORCED in the clock inequalities: on `ℝ ×_1 S^{m+1}`
-  (`Ric(k, k) = m > 0`) the curve with `τ(s) = s`, `χ(s) = s` on `(π, 2π)` satisfies `hτ`, `hχ`,
-  and `r = sin s` is strictly convex there. FORCED in `exists_frames_radialNull`: for `sin χ < 0`
-  the curve moves towards the pole `e`, and its velocity is `a⁻¹ ∂̃_t - a⁻² P̃ ≠ k`. ROUTE in
-  `hasDerivAt_deriv_mul_sin_radialNull_sphere` and its dimension-four corollary: where
-  `sin χ < 0` the curve is the generator from `-e` in the direction `-n`, whose null field
-  `a⁻¹ ∂̃_t - a⁻² P̃` has the same null Ricci curvature (the mixed Ricci term of a warped product
-  vanishes), so the equation should hold wherever `sin χ ≠ 0`; `docs/FidelityAudit.md` records
-  the owed statement.
-* `hRic`, null convergence. FORCED, as in the general theorem: with `Ric(k, k) < 0` on the
-  segment the shear-free ray has `r'' > 0`. In `clock_comparison_coneGenerator` it is asked only
-  where `χ < π`, before the first antipode, where the generator is off the poles; the proof uses
-  it there and nowhere else. FORCED in that form: for `J = ℝ` and `a = 2 e^{t²}`,
-  `Ric(k, k) = m (ȧ² + 1 - a ä) / a⁴ = m (1 - 8 e^{2t²}) / a⁴ < 0`, so `r = a sin χ` is strictly
-  convex in the affine parameter and the inequality fails at every `T > u` with `χ(T) ≤ π`.
-  Asked at the pole crossings `χ = π`, `2π`, it would be a condition on the junk value
-  `radialNull = a⁻¹ ∂̃_t`, `Ric(a⁻¹ ∂̃_t, a⁻¹ ∂̃_t) = -(m + 1) ä / a³ ≥ 0`: the timelike condition
-  `ä ≤ 0` at the crossing times, not null convergence.
-* `hl : l₀ ≤ l₁`. FORCED, as in the general theorem.
-* `hm : m ≠ 0`. FORCED for the areal radius: for `m = 0` (`J ×_a S¹`) the cut is empty, its areal
-  radius is `1`, and `r = a sin χ` obeys `r'' = sin χ (a ä - ȧ² - 1) / a³` in the affine
-  parameter, which for `a = e^{t²}` is positive while `Ric(k, k) = 0` in dimension two.
-* `hrc`, `hpc`, `hp`: `r` and `p` continuous on `[l₀, l₁]` and `p = r'` inside. FORCED: `τ`, `χ`
-  and `p` are free at the endpoints, and each fails the inequality for some endpoint value.
-* `hJ`, `J` convex. FORCED for the inverse `coneTime` (`hasDerivAt_invFunOn_of_hasDerivAt_ne_zero`):
-  on two intervals the affine parameter need not be injective.
-* `hT : T ∈ J` in `clock_comparison_coneGenerator`. FORCED: `a` is unconstrained off `J`; with
-  `J = (0, 1)`, `a = 1` except `a 1 = 10`, `u = 1/2`, `T = 1`, the left side is
-  `10 sin (1/2) > 1/2`.
-* `huT : u ≤ T`. FORCED: for `T < u` with `a ≡ 1` the left side is `sin (T - u) > T - u`, and the
-  segment of `hRic` is empty. At `T = u` both sides are `0`.
-* `hπ : χ(T) ≤ 2π`. FORCED and sharp. FORCED: in conformal time `η = χ` the scale `a = 1 / g`,
-  `g(η) = 4 + η cos η`, is smooth and positive on `[0, η*)`, `η* ≈ 8.3533 ∈ (5π/2, 3π)` the first
-  zero of `g`, with `Ric(k, k) = m g³ (g'' + g) = m g³ (4 - 2 sin η) > 0` off the poles, so it
-  meets `hRic`. Its clock deficit `g(0) ∫_0^χ g⁻² - sin χ / g(χ)` is `∫_0^χ W / g²`,
-  `W = g(0) - g cos η + g' sin η`, and `W(η*) ≈ -2.86 < 0`, so it tends to `-∞` at `η*`: at
-  `χ(T) = η* - 10⁻³` the left side exceeds the right by `≈ 38.9` (numerical quadrature). Sharp:
-  for every `δ ∈ (0, π)` the statement fails at `χ(T) = 2π + δ`. Take `J = ℝ` and, in conformal
-  time from the vertex (`η = 0`), `a ≡ 1` for `η ≤ 2π + δ - w`, rising smoothly and monotonically
-  to `a = M` at `η = 2π + δ` (and `a ≡ M` after), with `M > 2 (2π + δ) / sin δ` and
-  `w < (2π + δ) / M²`. Before the antipode `a ≡ 1` and `Ric(k, k) = m > 0`, so `hRic` holds; the
-  left side is `M sin δ`, and the right side is
-  `L = ∫_0^{2π+δ} a² dη < 2π + δ + M² w < 2 (2π + δ) < M sin δ`.
+On `J ×_a S^{m+1}` the lifted rotations of the planes `(n, vᵢ)`, for an orthonormal family
+`e, n, v₁, …, vₘ`, are Lie-transported connecting fields along the generator in the direction
+`n`, with Gram matrix `(a sin χ)²` times the identity. So the areal radius of the cone is
+`r = a sin χ`, the cone is shear- and twist-free, and every hypothesis of
+`CovariantDerivative.hasDerivAt_arealRadius_velocity` and
+`CovariantDerivative.clock_comparison_arealRadius` holds along a generator. This gives the per-ray
+Jacobi equation `d²r/dλ² = -r Ric(k, k) / m` and, under null convergence, the clock inequality
+`r(l₁) - r(l₀) ≤ r'(l₀) (l₁ - l₀)`, with equality iff the null Ricci curvature vanishes on the
+segment. On the cone of an event `(u, e)` it reads `a(T) sin χ(T) ≤ (∫_u^T a) / a(u)` whenever
+`χ(T) ≤ 2π`.
 
 ## Main definitions
 
-* `PseudoRiemannian.RobertsonWalker.radialNull J m a e`: the radial null field.
-* `PseudoRiemannian.RobertsonWalker.coneTime J a u`, `coneGenerator J a x₀ n`: the generators.
+* `PseudoRiemannian.RobertsonWalker.radialNull J m a e`: the radial null field from the pole `e`.
+* `PseudoRiemannian.RobertsonWalker.coneTime J a u`: cosmic time along the generators, as a
+  function of the affine parameter.
+* `PseudoRiemannian.RobertsonWalker.coneGenerator J a x₀ n`: the generator of the light cone of
+  `x₀` in the direction `n`.
 * `PseudoRiemannian.RobertsonWalker.radialCutField J v`: the `m` connecting fields.
+
+## Main statements
+
+* `PseudoRiemannian.RobertsonWalker.inner_radialNull`,
+  `PseudoRiemannian.RobertsonWalker.cov_radialNull_self`: `k` is null and geodesic off the poles.
+* `PseudoRiemannian.RobertsonWalker.mlieBracket_radialNull_liftF_rotationField`,
+  `PseudoRiemannian.RobertsonWalker.cov_radialNull_liftF_rotationField`: `k` commutes with the
+  lifted rotations fixing the pole, and its cuts are umbilic.
+* `PseudoRiemannian.RobertsonWalker.velocity_coneGenerator`: the generators are integral curves of
+  `k`.
+* `PseudoRiemannian.RobertsonWalker.arealRadius_radialCutField`: the areal radius of the cone is
+  `a sin χ`.
+* `PseudoRiemannian.RobertsonWalker.exists_frames_radialNull`: along a generator, the cone is a
+  regular, shear- and twist-free null geodesic congruence with adapted frames.
+* `PseudoRiemannian.RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull_sphere`: the **per-ray
+  Jacobi equation** on the cone.
+* `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull_sphere`,
+  `PseudoRiemannian.RobertsonWalker.clock_comparison_coneGenerator`: the clock inequality on the
+  cone, and on the cone of an event.
+* `PseudoRiemannian.RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField`,
+  `PseudoRiemannian.RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull`,
+  `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull`: the same in dimension four.
+
+## Implementation notes
+
+Nothing is asked of the scale beyond positivity: a `C¹` warped metric whose Levi-Civita connection
+is `C¹` has a `C²` scale (`contDiffOn_two_of_contMDiffCovariantDerivative_sphere`). At the poles
+`radialNull` is the junk value `a⁻¹ ∂̃_t`, since the gradient of `arccos ⟪e, ·⟫` vanishes there;
+`clock_comparison_coneGenerator` asks null convergence only before the first antipode, where the
+generator is off the poles. Up to the first antipode (`χ(T) ≤ π`) it is the clock inequality of
+the cone; for `π < χ(T) ≤ 2π` its left side is nonpositive.
+
+## TODO
+
+Prove `hasDerivAt_deriv_mul_sin_radialNull_sphere` wherever `sin χ ≠ 0`: where `sin χ < 0` the
+curve is the generator from `-e` in the direction `-n`.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7 (warped products) and chapter 12 (Robertson–Walker spacetimes).
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 7.35 (warped products) and Definition 12.7 (Robertson–Walker spacetimes).
+
+## Tags
+
+Robertson–Walker spacetime, light cone, null geodesic, areal radius, Raychaudhuri equation
 -/
 
 public section
@@ -201,10 +106,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 @[expose] public section
 
-/-- **The radial null field** of a Robertson–Walker spacetime `J ×_a S^m` from the pole `e`: the
+/-- The _radial null field_ of a Robertson–Walker spacetime `J ×_a S^m` from the pole `e`: the
 null lift `a⁻¹ ∂̃_t + a⁻² P̃` of the polar field `P = grad arccos ⟪e, ·⟫` of the round sphere. Off
-the poles `±e` it is the affinely parametrized null geodesic field tangent to the future light
-cones of the worldline `t ↦ (t, e)` (`inner_radialNull`, `cov_radialNull_self`). -/
+the poles `±e` it is an affinely parametrized null geodesic field (`inner_radialNull`,
+`cov_radialNull_self`), whose integral curves include the generators of the future light cones of
+the worldline `t ↦ (t, e)` (`velocity_coneGenerator`). At the poles it is the junk value
+`a⁻¹ ∂̃_t`. -/
 noncomputable def radialNull (J : Opens ℝ) (m : ℕ) [Fact (Module.finrank ℝ V = m + 1)]
     (a : ℝ → ℝ) (e : V) :
     Π x : ↥J × Metric.sphere (0 : V) 1, TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 m)) x :=
@@ -215,7 +122,7 @@ end
 
 variable {m : ℕ} [Fact (Module.finrank ℝ V = m + 1)]
 
-/-- **The radial null field is `C^n`** off the poles, for a `C^n` scale factor, `n ≤ ∞`. -/
+/-- The radial null field is `C^n` off the poles, for a `C^n` scale factor, `n ≤ ∞`. -/
 theorem contMDiffAt_radialNull {n : ℕ∞ω} (hn : n ≤ ∞) {a : ℝ → ℝ} {e : V}
     {x : ↥J × Metric.sphere (0 : V) 1} (ha : ContDiffAt ℝ n a x.1) (ha0 : a x.1 ≠ 0)
     (hx : inner ℝ e (x.2 : V) ^ 2 < 1) : CMDiffAt n (T% (radialNull J m a e)) x :=
@@ -224,7 +131,7 @@ theorem contMDiffAt_radialNull {n : ℕ∞ω} (hn : n ≤ ∞) {a : ℝ → ℝ}
     (((contMDiff_unitTime J) x.1).of_le hn)
     ((contMDiffAt_gradient_arccos_inner_sphere e hx).of_le hn)
 
-/-- **The radial null field commutes with the lifted rotations fixing the pole**, off the
+/-- The radial null field commutes with the lifted rotations fixing the pole, off the
 poles: `[k, K̃_{u v}] = 0` for `⟪e, u⟫ = ⟪e, v⟫ = 0`. -/
 theorem mlieBracket_radialNull_liftF_rotationField {a : ℝ → ℝ} {e u v : V}
     {x : ↥J × Metric.sphere (0 : V) 1} (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0)
@@ -245,7 +152,7 @@ theorem mlieBracket_radialNull_liftF_rotationField {a : ℝ → ℝ} {e u v : V}
       (isLeviCivitaConnection_leviCivitaConnection (𝓡 m) (M := Metric.sphere (0 : V) 1)) hu hv hx,
     map_zero, smul_zero]
 
-/-- **The generators of the cone**: a curve of `J × S^m` whose sphere component near `t` is
+/-- The generators of the cone: a curve of `J × S^m` whose sphere component near `t` is
 `cos (χ s) • e + sin (χ s) • n`, with `e`, `n` orthonormal and `sin (χ t) > 0`, and whose
 components have `dt/dλ = 1 / a`, `dχ/dλ = 1 / a²`, is differentiable at `t` with velocity the
 radial null field. -/
@@ -288,12 +195,12 @@ theorem inner_radialNull_liftF (K : Π p : Metric.sphere (0 : V) 1, TangentSpace
 
 include hg
 
-/-- **The radial field is null** off the poles. -/
+/-- The radial field is null off the poles. -/
 theorem inner_radialNull (he : ‖e‖ = 1) (hx : inner ℝ e (x.2 : V) ^ 2 < 1) :
     inner ℝ (radialNull J m a e x) (radialNull J m a e x) = 0 :=
   inner_nullLift hg hW (inner_gradient_arccos_inner_sphere (m := m) he hx)
 
-/-- **The comoving frequency of the radial null field** is `1 / a`: `⟪∂̃_t, k⟫ = -1 / a`. -/
+/-- The pairing of the radial null field with `∂̃_t` is `⟪∂̃_t, k⟫ = -1 / a`. -/
 theorem inner_liftB_unitTime_radialNull :
     inner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 m) (F := Metric.sphere (0 : V) 1) (unitTime J) x)
       (radialNull J m a e x) = -(a x.1)⁻¹ := by
@@ -310,7 +217,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace �
   (hcov : cov.IsLeviCivitaConnection)
 include hcov
 
-/-- **The radial null field is geodesic** off the poles: `∇_k k = 0`, in the affine
+/-- The radial null field is geodesic off the poles: `∇_k k = 0`, in the affine
 parametrization `dλ = a dt`. -/
 theorem cov_radialNull_self (he : ‖e‖ = 1) (ha : DifferentiableAt ℝ a x.1)
     (hx : inner ℝ e (x.2 : V) ^ 2 < 1) :
@@ -325,7 +232,7 @@ theorem cov_radialNull_self (he : ‖e‖ = 1) (ha : DifferentiableAt ℝ a x.1)
     cov_gradient_arccos_inner_sphere_self hcovF he hx, smul_zero, map_zero]
 
 omit hg in
-/-- **The optical deformation on the lifted rotations**: off the poles,
+/-- The optical deformation on the lifted rotations: off the poles,
 `∇_K̃ k = a⁻² (cot χ + ȧ) K̃` for a rotation `K = K_{u v}` fixing the pole, with
 `cot χ = ⟪e, x⟫ / √(1 - ⟪e, x⟫²)`. The cuts are umbilic, so the cone is shear-free. -/
 theorem cov_radialNull_liftF_rotationField {u v : V} (hu : inner ℝ e u = 0)
@@ -356,7 +263,7 @@ variable {J : Opens ℝ} {a : ℝ → ℝ} {V : Type*} [NormedAddCommGroup V] [I
 
 @[expose] public section
 
-/-- **Cosmic time along the radial null generators** of `J ×_a S^m` from a vertex at cosmic time
+/-- Cosmic time along the radial null generators of `J ×_a S^m` from a vertex at cosmic time
 `u`, as a function of the affine parameter `λ = ∫_u^t a` (`dλ = a dt`): the inverse of
 `t ↦ ∫_u^t a` on `J` (`coneTime_integral`). Outside the range of the affine parameter it is the
 junk value of `Function.invFunOn`. -/
@@ -364,7 +271,7 @@ noncomputable def coneTime (J : Opens ℝ) (a : ℝ → ℝ) (u : ℝ) : ℝ →
   Function.invFunOn (fun t ↦ ∫ z in u..t, a z) J
 
 open scoped Classical in
-/-- **The generator of the future light cone of the event `x₀ = (u, e)` in the direction `n`**, in
+/-- The generator of the future light cone of the event `x₀ = (u, e)` in the direction `n`, in
 its affine parameter `λ`: at cosmic time `t = coneTime J a u λ` it is at polar angle
 `χ = ∫_u^t a⁻¹` (the conformal time elapsed since `u`) on the great circle
 `cos χ • e + sin χ • n`. Junk values: where `coneTime` leaves `J` the time component is `u`;
@@ -399,7 +306,7 @@ theorem hasDerivAt_conformalAngle {u t : ℝ} (hu : u ∈ J) (ht : t ∈ J) :
   (ha.inv₀ fun z hz ↦ (ha0 z hz).ne').hasDerivAt_primitive_of_isOpen J.isOpen hJ.ordConnected hu
     ht
 
-/-- **Kinematics of the areal radius in cosmic time**: for `χ(t) = ∫_u^t a⁻¹`, the radius
+/-- Kinematics of the areal radius in cosmic time: for `χ(t) = ∫_u^t a⁻¹`, the radius
 `r = a sin χ` has `dr/dt = ȧ sin χ + cos χ = a p`, with `p = (ȧ sin χ + cos χ) / a` its slope in the
 affine parameter `dλ = a dt`. No field equation is used. -/
 theorem hasDerivAt_mul_sin_conformalAngle {u t : ℝ} (hu : u ∈ J) (ht : t ∈ J)
@@ -442,7 +349,7 @@ theorem coneTime_integral {u t : ℝ} (hu : u ∈ J) (ht : t ∈ J) :
   (hasDerivAt_invFunOn_of_hasDerivAt_ne_zero J.isOpen hJ
     (fun _ hx ↦ hasDerivAt_affineParameter hJ ha hu hx) fun x hx ↦ (ha0 x hx).ne').1 t ht
 
-/-- **The generator in its affine parameter**: on the segment `[0, ∫_u^v a]` the cosmic time
+/-- The generator in its affine parameter: on the segment `[0, ∫_u^v a]` the cosmic time
 `coneTime` lies in `[u, v]`, inverts the affine parameter, and has `dt/dλ = 1 / a`. -/
 theorem coneTime_mem_Icc {u v l : ℝ} (hu : u ∈ J) (hv : v ∈ J) (huv : u ≤ v)
     (hl : l ∈ Icc 0 (∫ z in u..v, a z)) :
@@ -482,7 +389,7 @@ theorem hasDerivAt_conformalAngle_coneTime {u v l : ℝ} (hu : u ∈ J) (hv : v 
   exact ((hasDerivAt_conformalAngle hJ ha ha0 hu (hJ.ordConnected.out hu hv ht)).comp l
     hτ).congr_deriv (by rw [pow_two, mul_inv])
 
-/-- **The cone starts at the vertex**: the generator at `λ = 0` is `x₀`. -/
+/-- The cone starts at the vertex: the generator at `λ = 0` is `x₀`. -/
 theorem coneGenerator_zero (x₀ : ↥J × Metric.sphere (0 : V) 1) (n : V) :
     coneGenerator J a x₀ n 0 = x₀ := by
   have h0 : coneTime J a x₀.1 0 = x₀.1 := by
@@ -491,7 +398,7 @@ theorem coneGenerator_zero (x₀ : ↥J × Metric.sphere (0 : V) 1) (n : V) :
   · simp [coneGenerator, h0]
   · by_cases hn : ‖n‖ = 1 ∧ inner ℝ (x₀.2 : V) n = 0 <;> simp [coneGenerator, h0, hn]
 
-/-- **The components of the generator** on the segment `[0, ∫_u^v a]`, for a unit direction `n`
+/-- The components of the generator on the segment `[0, ∫_u^v a]`, for a unit direction `n`
 orthogonal to the pole: cosmic time `coneTime` and the point `cos χ • e + sin χ • n` of the great
 circle at the conformal angle `χ = ∫_u^t a⁻¹`. -/
 theorem coneGenerator_apply {x₀ : ↥J × Metric.sphere (0 : V) 1} {n : V} (hn : ‖n‖ = 1)
@@ -507,7 +414,7 @@ theorem coneGenerator_apply {x₀ : ↥J × Metric.sphere (0 : V) 1} {n : V} (hn
 
 variable {m : ℕ} [Fact (Module.finrank ℝ V = m + 1)]
 
-/-- **The generators are integral curves of the radial null field**: inside the segment, before
+/-- The generators are integral curves of the radial null field: inside the segment, before
 the first antipode, the velocity of `coneGenerator` in its affine parameter is `radialNull` from
 the pole. -/
 theorem velocity_coneGenerator {x₀ : ↥J × Metric.sphere (0 : V) 1} {n : V} (hn : ‖n‖ = 1)
@@ -545,7 +452,7 @@ local notation "Iₘ" => ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 (m + 1))
 
 @[expose] public section
 
-/-- **The connecting fields of the light cone** of `J ×_a S^{m+1}` from the pole `v 0`, along the
+/-- The connecting fields of the light cone of `J ×_a S^{m+1}` from the pole `v 0`, along the
 generator in the direction `v 1`: the vertical lifts of the `m` rotations of the planes
 `(v 1, v (i + 2))`, which fix the pole. -/
 noncomputable def radialCutField (J : Opens ℝ) (v : Fin (m + 2) → V) (i : Fin m) :
@@ -566,7 +473,7 @@ variable [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)
 
 include hW hv
 
-/-- **The Gram matrix of the connecting fields along a generator** is `(a sin χ)²` times the
+/-- The Gram matrix of the connecting fields along a generator is `(a sin χ)²` times the
 identity. -/
 theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) :
     cutGram (radialCutField J v) x = ((a x.1 * sin θ) ^ 2) • (1 : Matrix (Fin m) (Fin m) ℝ) := by
@@ -586,7 +493,7 @@ theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Fin.succ_inj]
   split_ifs <;> ring
 
-/-- **The areal radius of the light cone** of `J ×_a S^{m+1}` is `a sin χ`: the `2m`-th root
+/-- The areal radius of the light cone of `J ×_a S^{m+1}` is `a sin χ`: the `2m`-th root
 (`CovariantDerivative.arealRadius`) of the Gram determinant of the `m` connecting fields at the
 point `cos χ • v 0 + sin χ • v 1` of the generator, `0 ≤ sin χ`. -/
 theorem arealRadius_radialCutField (hm : m ≠ 0) (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
@@ -599,7 +506,7 @@ theorem arealRadius_radialCutField (hm : m ≠ 0) (hx : (x.2 : V) = cos θ • v
 
 /-! #### The cone of an event -/
 
-/-- **The areal radius along the generator of the cone of an event** `x₀ = (u, v 0)` of
+/-- The areal radius along the generator of the cone of an event `x₀ = (u, v 0)` of
 `J ×_a S^{m+1}`, `m ≠ 0`, in the direction `v 1`: up to the first antipode, at the affine
 parameter `λ`, it is `a sin χ` at the cosmic time `coneTime` of `λ`. -/
 theorem arealRadius_coneGenerator (hm : m ≠ 0) (hJ : Convex ℝ (J : Set ℝ))
@@ -618,7 +525,7 @@ theorem arealRadius_coneGenerator (hm : m ≠ 0) (hJ : Convex ℝ (J : Set ℝ))
     (coneTime_mem_Icc hJ ha ha0 x₀.1.2 hT huT hl).1), h1]
 
 omit hv in
-/-- **The pole and the direction of a generator extend to an orthonormal frame**: if on
+/-- The pole and the direction of a generator extend to an orthonormal frame: if on
 `(l₀, l₁)` a curve has time component `τ`, sphere component `cos χ • e + sin χ • n` and
 `dχ/dλ = 1 / a(τ)²`, then `e`, `n` are orthonormal, since the angle is continuous and not
 locally constant
@@ -655,7 +562,7 @@ theorem exists_orthonormal_of_generator {e n : V} {γ : ℝ → ↥J × Metric.s
   · simpa [h1] using hv' 1
 
 omit hv in
-/-- **The scale of `J ×_a S^{m+1}` is `C²`** when the metric is `C¹` and its Levi-Civita
+/-- The scale of `J ×_a S^{m+1}` is `C²` when the metric is `C¹` and its Levi-Civita
 connection is regular: `contDiffOn_two_of_contMDiffCovariantDerivative` with the rotation field
 of a plane `(e, n)` at the pole `e`, where it is the unit vector `n`. -/
 theorem contDiffOn_two_of_contMDiffCovariantDerivative_sphere
@@ -684,7 +591,7 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative_sphere
 
 include hg
 
-/-- **Adapted frames along a generator of the light cone**: at the point `cos χ • v 0 +
+/-- Adapted frames along a generator of the light cone: at the point `cos χ • v 0 +
 sin χ • v 1` with `sin χ > 0`, the radial null field `k`, the transverse vector `a ∂̃_t` and the
 connecting fields form a frame `c`, and with the normalized connecting fields `(a sin χ)⁻¹ K̃ᵢ`
 an orthonormal screen frame `o`. Their transverse coordinate is `-⟪k, ·⟫`, and the screen
@@ -765,7 +672,7 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
       exact hww i j
 
 omit hg in
-/-- **The optical deformation on the screen of the light cone** is the scalar
+/-- The optical deformation on the screen of the light cone is the scalar
 `a⁻² (cot χ + ȧ)`: on every multiple of a connecting field at the point
 `cos χ • v 0 + sin χ • v 1` of the generator, `sin χ > 0`. So the cone is shear- and
 twist-free. -/
@@ -792,7 +699,7 @@ theorem cov_radialNull_smul_radialCutField
   rw [map_smul, radialCutField, cov_radialNull_liftF_rotationField hW hcov (by simp [hvv])
     (by simp [hvv, (Fin.succ_ne_zero i.succ).symm]) ha hx', h0, hsq, smul_comm]
 
-/-- **The light cone as a regular null geodesic congruence along a generator.** Let `γ` be a
+/-- The light cone as a regular null geodesic congruence along a generator. Let `γ` be a
 curve of `J × S^{m+1}` which on `(l₀, l₁)` has time component `τ` and sphere component
 `cos χ • v 0 + sin χ • v 1`, with `dτ/dλ = 1 / a`, `dχ/dλ = 1 / a²` and `sin χ > 0` inside. At
 every interior parameter: the radial null field `k` is a `C²` null geodesic field near `γ s`
@@ -936,7 +843,7 @@ theorem exists_frames_radialNull
     rw [this, Matrix.traceFreePart_smul_one]
 
 omit hv in
-/-- **The per-ray Jacobi equation on the light cone** of `J ×_a S^{m+1}`, `m ≠ 0`: along a
+/-- The **per-ray Jacobi equation** on the light cone of `J ×_a S^{m+1}`, `m ≠ 0`: along a
 generator `cos χ • e + sin χ • n` the affine slope `p = dr/dλ` of the areal radius `r = a sin χ`
 has `dp/dλ = -r Ric(k, k) / m`. This is `CovariantDerivative.hasDerivAt_arealRadius_velocity` on
 the shear-free cone, with `CovariantDerivative.hasDerivAt_arealRadius` identifying `p` with
@@ -981,7 +888,7 @@ theorem hasDerivAt_deriv_mul_sin_radialNull_sphere (hm : m ≠ 0)
   rw [h3.deriv_eq, h2.deriv, Fintype.card_fin]
 
 omit hv in
-/-- **The clock inequality on the light cone** of `J ×_a S^{m+1}`, `m ≠ 0`. Let `γ` be a curve
+/-- The clock inequality on the light cone of `J ×_a S^{m+1}`, `m ≠ 0`. Let `γ` be a curve
 which on `(l₀, l₁)` has time component `τ` and sphere component `cos χ • e + sin χ • n`, with
 `dτ/dλ = 1 / a`, `dχ/dλ = 1 / a²` and `sin χ > 0`. Then `e`, `n` are orthonormal
 (`exists_orthonormal_of_generator`), `γ` is a generator of the radial null geodesic congruence
@@ -1033,7 +940,7 @@ theorem clock_comparison_radialNull_sphere (hm : m ≠ 0)
   exact ⟨h.1, h.2.trans ⟨fun H' s hs ↦ (H' s hs).2, fun H' s hs ↦ ⟨(H s hs).2.2.2.2, H' s hs⟩⟩⟩
 
 omit hv in
-/-- **The clock inequality on the light cone of an event** of `J ×_a S^{m+1}`, `m ≠ 0`, `J`
+/-- The clock inequality on the light cone of an event of `J ×_a S^{m+1}`, `m ≠ 0`, `J`
 convex (the scale is then `C²`, `contDiffOn_two_of_contMDiffCovariantDerivative_sphere`): for the
 future light cone of `x₀ = (u, e)` and its generator in a unit direction `n ⊥ e`, at a time
 `T ≥ u` with `χ(T) ≤ 2π`, null convergence along the generator before the first antipode
@@ -1042,9 +949,9 @@ future light cone of `x₀ = (u, e)` and its generator in a unit direction `n �
 the first antipode (`χ(T) ≤ π`) it is `clock_comparison_radialNull_sphere` on `coneGenerator`,
 where the areal radius vanishes at the vertex and its affine slope there is `1 / a(u)`. For
 `π < χ(T) ≤ 2π` the left side is `≤ 0 < L / a(u)`, and the null Ricci curvature cannot vanish
-before the antipode: on the segment up to the first antipode `T_π` (`χ(T_π) = π`) equality would
-give `a(T_π) sin π = L_π / a(u) > 0`. Nothing is asked at the poles `-e` (`χ = π`) and `e`
-(`χ = 2π`), where `radialNull` is the junk value `a⁻¹ ∂̃_t`. -/
+before the antipode: on the segment up to the first antipode, where `χ = π`, equality would give
+`a sin π = L_π / a(u) > 0`, with `L_π` the affine length up to the antipode. Nothing is asked at
+the poles `-e` (`χ = π`) and `e` (`χ = 2π`), where `radialNull` is the junk value `a⁻¹ ∂̃_t`. -/
 theorem clock_comparison_coneGenerator (hm : m ≠ 0)
     [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
     [IsContMDiffPseudoRiemannianBundle Iₘ 1 (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
@@ -1199,7 +1106,7 @@ variable [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)
 
 include hW hv
 
-/-- **The areal radius of the light cone in dimension four** is `a sin χ`: the fourth root of the
+/-- The areal radius of the light cone in dimension four is `a sin χ`: the fourth root of the
 Gram determinant of the two connecting fields at the point `cos χ • v 0 + sin χ • v 1` of the
 generator, `0 ≤ sin χ`. It is `arealRadius_radialCutField` for `m = 2`. -/
 theorem sqrt_sqrt_det_cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
@@ -1213,7 +1120,7 @@ theorem sqrt_sqrt_det_cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + 
 include hg
 
 omit hv in
-/-- **The per-ray Jacobi equation on the light cone in dimension four**: for `r = a sin χ`,
+/-- The **per-ray Jacobi equation** on the light cone in dimension four: for `r = a sin χ`,
 `dp/dλ = -r Ric(k, k) / 2`. It is `hasDerivAt_deriv_mul_sin_radialNull_sphere` for `m = 2`. -/
 theorem hasDerivAt_deriv_mul_sin_radialNull
     [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
@@ -1236,7 +1143,7 @@ theorem hasDerivAt_deriv_mul_sin_radialNull
   rwa [Nat.cast_ofNat] at h
 
 omit hv in
-/-- **The clock inequality on the light cone in dimension four**: `r(l₁) - r(l₀) ≤ p(l₀) (l₁ - l₀)`
+/-- The clock inequality on the light cone in dimension four: `r(l₁) - r(l₀) ≤ p(l₀) (l₁ - l₀)`
 for `r = a sin χ` under null convergence along the generator, with equality iff the null Ricci
 curvature vanishes on the segment. It is `clock_comparison_radialNull_sphere` for `m = 2`. -/
 theorem clock_comparison_radialNull

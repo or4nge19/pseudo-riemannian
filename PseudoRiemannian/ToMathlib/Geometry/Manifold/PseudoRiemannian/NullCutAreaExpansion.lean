@@ -15,30 +15,32 @@ Along a generator `γ` of an affinely parametrized null geodesic field `X`, the 
 `A = √det G` of Lie-transported connecting fields satisfies `A' = θ A`
 (`CovariantDerivative.hasDerivAt_cutArea`), and the expansion satisfies the Raychaudhuri equation
 `θ' = -θ² / n - tr σ² - Ric(X, X)` (`CovariantDerivative.raychaudhuri_null`). Hence `A` has the
-second-order expansion
+second-order expansion `A(t) = A(0) + A(0) θ t + A(0) (θ² + θ') t² / 2 + o(t²)`, with no `C²`
+hypothesis on `A`. Where the screen block of `∇X` vanishes (expansion, shear and twist zero), the
+area deficit is the null Ricci curvature: `(A(t) - A(0)) / t² → -A(0) Ric(X, X) / 2`. In general
+relativity this is the area deficit of Jacobson's local Rindler horizons.
 
-  `A(t) = A(0) + A(0) θ t + A(0) (θ² + θ') t² / 2 + o(t²)`
+## Main statements
 
-(`CovariantDerivative.tendsto_cutArea_sub_div_sq`), with no `C²` hypothesis on `A` beyond what
-the optical equations provide. At a point where the whole screen block of `∇X` vanishes
-(expansion, shear and twist zero: a cut **in equilibrium**, as on Jacobson's local Rindler
-horizons) the area deficit is the null Ricci curvature:
+* `CovariantDerivative.tendsto_cutArea_sub_div_sq`: the second-order area expansion.
+* `CovariantDerivative.tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero`: the area deficit of a
+  cut whose screen block vanishes.
 
-  `(A(t) - A(0)) / t² → -A(0) Ric(X, X) / 2`
+## Implementation notes
 
-(`CovariantDerivative.tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero`). This is the
-`δA = -½ λ² Ric(k, k) A` of T. Jacobson, Phys. Rev. Lett. 75 (1995) 1260, as a limit.
+The hypotheses of `hasDerivAt_cutArea` and `raychaudhuri_null` are asked on a neighbourhood of
+`t = 0`, since `A'` must exist near `0`. The vanishing of the screen block cannot be dropped: on
+the converging light cone of Minkowski space `Ric = 0` while `det G = (R - t)⁴`
+(`MinkowskiConeTest.det_cutGram_gen`), so `A(t) = (R - t)²` and `(A(t) - A(0)) / t²` diverges.
 
-## Hypotheses
+## References
 
-The conditions on `hfields`, `hcut`, `hframe` are those of `hasDerivAt_cutArea` and
-`raychaudhuri_null`, classified in `PseudoRiemannian/NullFocusing.lean`, now required on a
-neighbourhood of `t = 0` (`A'` must exist near `0` for a second-order statement).
-`hB`, the equilibrium condition, is FORCED in the second statement: in Minkowski space the
-converging light cone of `tests/MinkowskiCone.lean` has `Ric = 0` and areal radius `R - t`, so
-`A = (R - t)²` (four dimensions) and `(A(t) - A(0)) / t² → ∞`. Only the vanishing of the whole
-screen block gives `-A(0) Ric / 2`: with expansion and shear zero but twist `ω ≠ 0`, the
-Raychaudhuri source has the extra `+ 2ω²` (Robinson's congruence, `NullFocusing.lean`).
+* T. Jacobson, *Thermodynamics of spacetime: the Einstein equation of state*, Phys. Rev. Lett.
+  75 (1995), 1260.
+
+## Tags
+
+null congruence, area density, Raychaudhuri equation
 -/
 
 public section
@@ -58,12 +60,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative cov 1] {X : Π x : M, TangentSpace I x} {γ : ℝ → M}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **The second-order area expansion along a null generator**: for Lie-transported connecting
+/-- The second-order area expansion along a null generator: for Lie-transported connecting
 fields of an affine null geodesic congruence, the area density `A = √det G` satisfies
 `(A(t) - A(0) - A(0) θ t) / t² → A(0) (θ² - θ² / n - tr σ² - Ric(X, X)) / 2`, with `θ`, `σ` the
-expansion and the trace-free screen block at `γ 0` in any adapted frame `o`.
-**`hasDerivAt_cutArea`**, **`raychaudhuri_null`** and the one-variable Peano form
-**`tendsto_inv_sub_sq_smul_sub_sub_smul_of_eventually_hasDerivAt`**. -/
+expansion and the trace-free screen block at `γ 0` in any adapted frame `o`. The proof combines
+`hasDerivAt_cutArea`, `raychaudhuri_null` and the one-variable Peano form
+`tendsto_inv_sub_sq_smul_sub_sub_smul_of_eventually_hasDerivAt`. -/
 theorem tendsto_cutArea_sub_div_sq (hm : cov.IsMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
     (c : ∀ t : ℝ, Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
@@ -101,10 +103,10 @@ theorem tendsto_cutArea_sub_div_sq (hm : cov.IsMetricCompatible)
   · ring
   · ring
 
-/-- **The area deficit of a cut in equilibrium is the null Ricci curvature**: if the screen block
-of `∇X` vanishes at `γ 0` (expansion, shear and twist zero), then
+/-- The area deficit of a cut with vanishing screen block is the null Ricci curvature: if the
+screen block of `∇X` vanishes at `γ 0` (expansion, shear and twist zero), then
 `(A(t) - A(0)) / t² → -A(0) Ric(X, X) / 2` for the area density `A = √det G` of Lie-transported
-connecting fields. **`tendsto_cutArea_sub_div_sq`** with `θ = 0`, `σ = 0`. -/
+connecting fields. This is `tendsto_cutArea_sub_div_sq` with `θ = 0`, `σ = 0`. -/
 theorem tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero (hm : cov.IsMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
     (c : ∀ t : ℝ, Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))

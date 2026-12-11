@@ -13,20 +13,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-! # Closed Robertson–Walker spacetimes
 
 The closed Robertson–Walker spacetime `-dt² + a(t)² g_{S³}` on `J × S³`, for an open time set
-`J ⊆ ℝ` and a `C^n` scale factor `a > 0` on `J`, a `C^n` metric (`n ≥ 2` for curvature): the
-warped product (`warpedMetric`, `isWarpedProduct_metric`) of the time axis `(J, -dt²)` (`base`)
-and the round unit sphere `S³` of a four-dimensional inner product space (its global instance
-`PseudoRiemannian.sphere.metric`), time-oriented by `∂_t` (`unitTime`).
-Einstein's equation of the metric (for its Levi-Civita connection `leviCivitaConnection`, the
-body of `PseudoRiemannian.SatisfiesEinstein`) for a perfect fluid comoving with `∂_t` is the pair
-of classical Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
-`-2 a'' / a - (a'² + 1) / a² + Λ = κ p` in the ordinary derivatives of `a`
-(`satisfiesEinstein_perfectFluid_iff`), through the general Robertson–Walker theorem
-`IsWarpedProduct.einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three`.
-`tests/RobertsonWalker.lean` checks the same statements end to end.
+`J ⊆ ℝ` and a positive `C^n` scale factor `a` on `J`, is the warped product of the time axis
+`(J, -dt²)` (`base`) and the round unit sphere `S³` of a four-dimensional inner product space,
+whose metric `PseudoRiemannian.sphere.metric` is a global instance (O'Neill, Definition 12.7,
+`k = 1`). It is a `C^n` metric, time-oriented by the unit timelike field `∂_t` (`unitTime`). On
+the time axis `da(∂_t)` and the Hessian `H^a(∂_t, ∂_t)` are the ordinary derivatives `a'` and
+`a''`. In general relativity, Einstein's equation of this metric for a perfect fluid comoving with
+`∂_t` is the pair of Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
+`-2 a'' / a - (a'² + 1) / a² + Λ = κ p`.
 
 ## Main definitions
 
+* `PseudoRiemannian.RobertsonWalker.timeForm`: the form `-dt²` on the line.
 * `PseudoRiemannian.RobertsonWalker.base J`: the time axis `(J, -dt²)`.
 * `PseudoRiemannian.RobertsonWalker.unitTime J`: the unit timelike field `∂_t`.
 * `PseudoRiemannian.RobertsonWalker.metric J ha ha0`: the metric `-dt² + a(t)² g_{S³}`.
@@ -34,9 +32,26 @@ of classical Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
 ## Main statements
 
 * `PseudoRiemannian.RobertsonWalker.contMDiff_unitTime`: `∂_t` is smooth.
-* `PseudoRiemannian.RobertsonWalker.isWarpedProduct_metric`: the metric is the warped product.
-* `PseudoRiemannian.RobertsonWalker.satisfiesEinstein_perfectFluid_iff`: **Friedmann's equations
-  are Einstein's equation** for a comoving perfect fluid.
+* `PseudoRiemannian.RobertsonWalker.mvfderiv_unitTime`,
+  `PseudoRiemannian.RobertsonWalker.hessian_unitTime`: `da(∂_t) = a'` and `H^a(∂_t, ∂_t) = a''`.
+* `PseudoRiemannian.RobertsonWalker.isWarpedProduct_metric`: the metric is the warped product
+  `J ×_a S³`.
+* `PseudoRiemannian.RobertsonWalker.satisfiesEinstein_perfectFluid_iff`: the Friedmann equations.
+
+## Implementation notes
+
+The metric is built by `warpedMetric` and enters statements through `letI`. The Friedmann
+equations are the case `d = 3`, `λ = 2` of
+`IsWarpedProduct.einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three`.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 12.7 and Theorem 12.11.
+
+## Tags
+
+Robertson–Walker spacetime, warped product, Friedmann equations
 -/
 
 public section
@@ -66,7 +81,7 @@ variable (J : Opens ℝ)
 @[expose] noncomputable def unitTime (b : J) : TangentSpace 𝓘(ℝ, ℝ) b :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ) b).symm 1
 
-/-- **`∂_t` is a smooth vector field** of the time axis: it is the frame section
+/-- `∂_t` is a smooth vector field of the time axis: it is the frame section
 `FiberBundle.extend` of its value at any point. -/
 theorem contMDiff_unitTime :
     ContMDiff 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) ∞
@@ -150,8 +165,8 @@ theorem contMDiff_scale : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) n (a ∘ (Subtype.v
 include ha0
 
 variable (J) in
-/-- **The closed Robertson–Walker spacetime** `-dt² + a(t)² g_{S³}` on `J × S³`, of class `C^n`
-for a `C^n` scale factor. -/
+/-- The _closed Robertson–Walker spacetime_ `-dt² + a(t)² g_{S³}` on `J × S³`, of class `C^n` for
+a `C^n` scale factor. -/
 @[expose] noncomputable def metric :
     PseudoRiemannianMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) n (J × Metric.sphere (0 : V) 1) :=
   letI := (base J).toPseudoInnerProductSpace
@@ -160,7 +175,7 @@ for a `C^n` scale factor. -/
   warpedMetric 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1) (a ∘ Subtype.val) (contMDiff_scale ha)
     fun b ↦ ha0 b b.2
 
-/-- **The Robertson–Walker spacetime is the warped product** `J ×_a S³`. -/
+/-- The Robertson–Walker spacetime is the warped product `J ×_a S³`. -/
 theorem isWarpedProduct_metric :
     letI := (base J).toPseudoInnerProductSpace
     letI := (metric J ha ha0 (V := V)).toPseudoInnerProductSpace
@@ -173,7 +188,7 @@ theorem isWarpedProduct_metric :
 
 /-! ### Friedmann's equations -/
 
-/-- **Friedmann's equations for the closed universe**: on the constructed spacetime, for a `C^n`
+/-- **Friedmann's equations** for `k = 1`: on the closed Robertson–Walker spacetime, for a `C^n`
 scale factor with `n ≥ 2`, Einstein's equation `G + Λ g = κ T` of the metric (stated for the
 library's Levi-Civita connection, as `PseudoRiemannian.SatisfiesEinstein` is) for a perfect fluid
 comoving with `∂_t` holds iff `3 (a'² + 1) / a² - Λ = κ ρ` and

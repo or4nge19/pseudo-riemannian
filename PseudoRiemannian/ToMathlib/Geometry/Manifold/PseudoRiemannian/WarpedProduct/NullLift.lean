@@ -16,23 +16,18 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 # Null lifts in a warped product
 
 On a warped product `B ×_f F`, a field `Ỹ + φ̃ Ṽ` with a coefficient `φ̃ = φ ∘ π_B` from the base is
-differentiated by O'Neill 7.35 and the Leibniz rule
-(`IsWarpedProduct.cov_liftB_add_comp_fst_smul_liftF`): since `φ̃` is constant along `F`, only
-`(a φ) Ṽ` is added. Its bracket with a vertical lift is `φ̃ [V, W]~`
-(`mlieBracket_liftB_add_comp_fst_smul_liftF_liftF`).
+differentiated by O'Neill's Proposition 7.35 and the Leibniz rule: since `φ̃` is constant along
+`F`, only `(a φ) Ṽ` is added. Its bracket with a vertical lift is `φ̃ [V, W]~`.
 
-The **null lift** `k = f⁻¹ Ũ + f⁻² P̃` of a field `U` on `B` and a field `P` on `F` (`nullLift`) has
-`⟪k, k⟫ = (⟪U, U⟫ + ⟪P, P⟫_F) / f²` (`IsWarpedProduct.inner_nullLift`) and
+The null lift `k = f⁻¹ Ũ + f⁻² P̃` of a field `U` on `B` and a field `P` on `F` (`nullLift`) has
+`⟪k, k⟫ = (⟪U, U⟫ + ⟪P, P⟫_F) / f²` and
 `∇_k k = f⁻² (∇^B_U U - (U f / f) U - (⟪P, P⟫_F / f) grad f)~ + f⁻⁴ (∇^F_P P)~`
-(`IsWarpedProduct.cov_nullLift_self`): the vertical terms of `k (f⁻²)` and of O'Neill's
-`∇_Ũ P̃ = (U f / f) P̃` cancel, for any `U`, `P` and `f`. In a Robertson–Walker spacetime with
-`U = ∂_t` and a unit geodesic field `P` of the fibre, `k` is the affinely parametrized radial null
-congruence (`dt / dλ = 1 / f`, the conserved momentum `f² dP / dλ = 1`). Its derivative across
-`F` is `∇_w k = f⁻² (∇^F_w P + (U f) w)~ - (f⁻¹ ⟪w, P⟫_F) (grad f)~`
-(`IsWarpedProduct.cov_nullLift_inrT`) and its bracket with a vertical lift is
-`f⁻² [P, W]~` (`mlieBracket_nullLift_liftF`). The null lift is as regular as `f`, `U`, `P`
-(`contMDiffAt_nullLift`), and a curve whose components have velocities `f⁻¹ U` and `f⁻² P` is one
-of its integral curves (`velocity_eq_nullLift`).
+for any `U`, `P` and `f`: the vertical terms of `k (f⁻²)` and of O'Neill's
+`∇_Ũ P̃ = (U f / f) P̃` cancel. In a Robertson–Walker spacetime with `U = ∂_t` and a unit
+geodesic field `P` of the fibre, `k` is therefore an affinely parametrized null geodesic field
+(`PseudoRiemannian.RobertsonWalker.cov_nullLift_self`), with `dt / dλ = 1 / f`. Its derivative
+across `F` is `∇_w k = f⁻² (∇^F_w P + (U f) w)~ - (f⁻¹ ⟪w, P⟫_F) (grad f)~`, and its bracket with
+a vertical lift is `f⁻² [P, W]~`.
 
 ## Main definitions
 
@@ -44,25 +39,22 @@ of its integral curves (`velocity_eq_nullLift`).
   base coefficient.
 * `PseudoRiemannian.mlieBracket_liftB_add_comp_fst_smul_liftF_liftF`,
   `PseudoRiemannian.mlieBracket_nullLift_liftF`: brackets with vertical lifts.
-* `PseudoRiemannian.IsWarpedProduct.inner_nullLift`, `cov_nullLift_self`, `cov_nullLift_inrT`:
-  the norm, the geodesic curvature and the vertical derivative of the null lift.
-* `PseudoRiemannian.contMDiffAt_nullLift`, `PseudoRiemannian.velocity_eq_nullLift`: regularity
-  and integral curves.
-
-## Hypotheses
-
-* `IsWarpedProduct.pos`, a positive warping function, and `hf0 : f x.1 ≠ 0` where no metric is
-  in play. ROUTE: `nullLift` divides by `f`, and the proofs differentiate `f⁻¹` and `f⁻²` at the
-  point.
-* Differentiability of `f`, `U`, `P`, `φ`, `V`, `W` at the point. ROUTE: the Leibniz rule and
-  O'Neill 7.35; without it `cov` and `mlieBracket` take junk values.
-* `hcov`, `hcovB`, `hcovF`, Levi-Civita connections. ROUTE: O'Neill 7.35
-  (`IsWarpedProduct.cov_liftB_add_liftF`).
+* `PseudoRiemannian.IsWarpedProduct.inner_nullLift`,
+  `PseudoRiemannian.IsWarpedProduct.cov_nullLift_self`,
+  `PseudoRiemannian.IsWarpedProduct.cov_nullLift_inrT`: the norm, the geodesic curvature and the
+  vertical derivative of the null lift.
+* `PseudoRiemannian.contMDiffAt_nullLift`, `PseudoRiemannian.velocity_eq_nullLift`: the null lift
+  is as regular as its data, and a curve whose components have velocities `f⁻¹ U` and `f⁻² P` is
+  one of its integral curves.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7, Propositions 35 and 38.
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Propositions 7.35 and 7.38.
+
+## Tags
+
+warped product, null geodesic, null lift
 -/
 
 open Bundle NormedSpace VectorField FiberBundle
@@ -82,11 +74,11 @@ section Lift
 @[expose] public section
 
 variable (IB IF) in
-/-- **The null lift** `f⁻¹ Ũ + f⁻² P̃` of a field `U` on the base and a field `P` on the fibre of
+/-- The _null lift_ `f⁻¹ Ũ + f⁻² P̃` of a field `U` on the base and a field `P` on the fibre of
 `B × F`. In a warped product `B ×_f F` it is null when `⟪U, U⟫ = -⟪P, P⟫_F`
 (`IsWarpedProduct.inner_nullLift`); with `U = ∂_t` on a time axis and `P` a unit geodesic field
-of the fibre it is the affinely parametrized radial null congruence
-(`IsWarpedProduct.cov_nullLift_self`). -/
+of the fibre it is an affinely parametrized null geodesic field
+(`PseudoRiemannian.RobertsonWalker.cov_nullLift_self`). -/
 noncomputable def nullLift (f : B → ℝ) (U : Π b : B, TangentSpace IB b)
     (P : Π p : F, TangentSpace IF p) : Π x : B × F, TangentSpace (IB.prod IF) x :=
   liftB IB IF (fun b ↦ (f b)⁻¹ • U b) + (fun x : B × F ↦ (f x.1 ^ 2)⁻¹) • liftF IB IF P
@@ -115,7 +107,7 @@ section Regularity
 
 variable [IsManifold IB 1 B] [IsManifold IF 1 F]
 
-/-- **The null lift is as regular as its data**, where the warping function does not vanish. -/
+/-- The null lift is as regular as its data, where the warping function does not vanish. -/
 theorem contMDiffAt_nullLift {n : ℕ∞ω} {f : B → ℝ} {U : Π b : B, TangentSpace IB b}
     {P : Π p : F, TangentSpace IF p} {x : B × F} (hf : ContMDiffAt IB 𝓘(ℝ) n f x.1)
     (hf0 : f x.1 ≠ 0) (hU : CMDiffAt n (T% U) x.1) (hP : CMDiffAt n (T% P) x.2) :
@@ -130,7 +122,7 @@ end Regularity
 variable [CompleteSpace EB] [CompleteSpace EF] [IsManifold IB 2 B] [IsManifold IF 2 F]
   {x : B × F} {Y : Π b : B, TangentSpace IB b} {φ : B → ℝ} {V W : Π p : F, TangentSpace IF p}
 
-/-- **The bracket of `Ỹ + φ̃ Ṽ` with a vertical lift** is `φ̃ [V, W]~`: horizontal and vertical
+/-- The bracket of `Ỹ + φ̃ Ṽ` with a vertical lift is `φ̃ [V, W]~`: horizontal and vertical
 lifts commute, and `W̃ φ̃ = 0` since `φ̃ = φ ∘ π_B`. -/
 theorem mlieBracket_liftB_add_comp_fst_smul_liftF_liftF (hY : MDiffAt (T% Y) x.1)
     (hφ : MDiffAt φ x.1) (hV : MDiffAt (T% V) x.2) (hW : MDiffAt (T% W) x.2) :
@@ -143,7 +135,7 @@ theorem mlieBracket_liftB_add_comp_fst_smul_liftF_liftF (hY : MDiffAt (T% Y) x.1
     mlieBracket_smul_left hφ' hV', mlieBracket_liftB_liftF hY hW, mlieBracket_liftF_liftF hV hW,
     mvfderiv_comp_fst, mfderiv_fst_liftF, map_zero, neg_zero, zero_smul, zero_add, zero_add]
 
-/-- **The bracket of the null lift with a vertical lift** is `f⁻² [P, W]~`. -/
+/-- The bracket of the null lift with a vertical lift is `f⁻² [P, W]~`. -/
 theorem mlieBracket_nullLift_liftF {f : B → ℝ} {U : Π b : B, TangentSpace IB b}
     {P : Π p : F, TangentSpace IF p} (hf : MDiffAt f x.1) (hf0 : f x.1 ≠ 0)
     (hU : MDiffAt (T% U) x.1) (hP : MDiffAt (T% P) x.2) (hW : MDiffAt (T% W) x.2) :
@@ -184,7 +176,7 @@ omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] [IsManifold IB 2 B] [
   [IsContMDiffPseudoRiemannianBundle (IB.prod IF) 1 (EB × EF)
     (TangentSpace (IB.prod IF) : B × F → Type _)] in
 include hW in
-/-- **The norm of the null lift**: `⟪k, k⟫ = (⟪U, U⟫ + ⟪P, P⟫_F) / f²`. -/
+/-- The norm of the null lift: `⟪k, k⟫ = (⟪U, U⟫ + ⟪P, P⟫_F) / f²`. -/
 theorem inner_nullLift (U : Π b : B, TangentSpace IB b) (P : Π p : F, TangentSpace IF p)
     (x : B × F) :
     inner ℝ (nullLift IB IF f U P x) (nullLift IB IF f U P x) =
@@ -197,7 +189,7 @@ theorem inner_nullLift (U : Π b : B, TangentSpace IB b) (P : Π p : F, TangentS
 
 include hW hcov hcovB hcovF
 
-/-- **O'Neill 7.35 with a base coefficient**: for `φ` on `B`,
+/-- O'Neill's Proposition 7.35 with a base coefficient: for `φ` on `B`,
 `∇_(a + v) (Ỹ + φ̃ Ṽ) = (∇^B_a Y - φ f ⟪v, V⟫_F grad f)~ +
   (φ ∇^F_v V + (φ (a f) / f + a φ) V + (Y f / f) v)~`.
 The Leibniz rule adds `(a φ) Ṽ` to O'Neill's formula, since `φ̃ = φ ∘ π_B` is constant along
@@ -228,7 +220,7 @@ theorem cov_liftB_add_comp_fst_smul_liftF (hf : MDiffAt f x.1) (hY : MDiffAt (T%
     add_zero]
   module
 
-/-- **The geodesic curvature of the null lift**:
+/-- The geodesic curvature of the null lift:
 `∇_k k = f⁻² (∇^B_U U - (U f / f) U - (⟪P, P⟫_F / f) grad f)~ + f⁻⁴ (∇^F_P P)~` for any fields `U`
 on `B` and `P` on `F`. The vertical terms of `k (f⁻²)` and of `∇_Ũ P̃ = (U f / f) P̃` cancel. -/
 theorem cov_nullLift_self (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}
@@ -283,7 +275,7 @@ theorem cov_nullLift_self (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}
       ring
     linear_combination (norm := module) e • P x.2
 
-/-- **The vertical derivative of the null lift**:
+/-- The vertical derivative of the null lift:
 `∇_w k = f⁻² (∇^F_w P + (U f) w)~ - (f⁻¹ ⟪w, P⟫_F) (grad f)~`. On vectors `w ⊥ P` only the
 vertical part remains: the second fundamental form of the fibres times the radial speed. -/
 theorem cov_nullLift_inrT (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}

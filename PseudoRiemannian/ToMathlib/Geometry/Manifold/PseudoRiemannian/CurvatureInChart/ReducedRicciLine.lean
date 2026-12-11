@@ -8,11 +8,19 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.Mul
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicci
 
-/-! # Harmonic reduction on the real line
+/-! # The reduced Ricci operator on the real line
 
-The intrinsic Ricci tensor vanishes on a line. In an arbitrary coordinate the reduced
-operator records both the second derivative of the metric and the square of its first
-derivative. This gives exact checks on the wave coefficient and the index convention.
+On a line the Ricci tensor in any chart vanishes, while the reduced Ricci operator records both
+the second derivative of the metric coefficient `f = g(1, 1)` and the square of its first
+derivative: its sole component is `−f″/(2 f) + (f′/f)²`. This checks the coefficient `-½` of the
+second-order part and the placement of indices in `reducedRicciInChart`.
+
+## Main statements
+
+* `PseudoRiemannian.ricciInChart_line`: the Ricci tensor of a line vanishes in every chart.
+* `PseudoRiemannian.waveGaugeVectorInChart_line`: the contracted Christoffel vector is
+  `f′/(2 f²)`.
+* `PseudoRiemannian.reducedRicciInChart_line`: the reduced Ricci tensor is `−f″/(2 f) + (f′/f)²`.
 -/
 
 public section
@@ -47,8 +55,7 @@ theorem ricciInChart_line (g : ℝ → Form) (x : ℝ) : ricciInChart g x = 0 :=
     Matrix.diag_apply, LinearMap.toMatrix_apply]
   simp [riemannInChartLM, Basis.singleton_apply]
 
-/-- For a line element `f(x) dx²` the contravariant harmonic coordinate source is
-`f′/(2 f²)`. -/
+/-- For a line element `f(x) dx²` the contracted Christoffel vector is `f′/(2 f²)`. -/
 theorem waveGaugeVectorInChart_line {g : ℝ → Form} {x : ℝ}
     (hg : DifferentiableAt ℝ g x) (hi : (g x).IsInvertible) :
     waveGaugeVectorInChart g x = deriv (fun y ↦ g y 1 1) x / (2 * (g x 1 1) ^ 2) := by
@@ -60,7 +67,7 @@ theorem waveGaugeVectorInChart_line {g : ℝ → Form} {x : ℝ}
   field_simp [hn] at h ⊢
   nlinarith
 
-/-- The sole component of harmonic-reduced Ricci in the coordinate of a line with metric
+/-- The sole component of the reduced Ricci tensor in the coordinate of a line with metric
 coefficient `f = g(1,1)` is `−f″/(2 f) + (f′/f)²`. -/
 theorem reducedRicciInChart_line {g : ℝ → Form} {x : ℝ}
     (hg : ContDiffAt ℝ 2 g x) (hi : (g x).IsInvertible) :

@@ -16,68 +16,65 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # The kinetic Lagrangian of a pseudo-Riemannian metric
 
-The relativistic particle of energy `½ g(v, v)` is noether's autonomous Lagrangian mechanics on
-`TM` at `L v = ⟪v, v⟫ / 2`. This file identifies the objects each library already owns; it
-defines nothing. For a `C^∞` metric of any signature:
+The kinetic Lagrangian of a pseudo-Riemannian metric is `L v = ⟪v, v⟫ / 2` on `TM`. For a `C^∞`
+metric of any signature, this file computes the objects of autonomous Lagrangian mechanics on
+`TM` (`legendreMap`, `lagrangianTwoForm`, `energyFun`, `IsLagrangianField`) at `L`: the Legendre
+map is the flat map, the energy is `L`, `Ω_L` is symplectic, and the Lagrangian field of `L` is
+the geodesic spray of the Levi-Civita connection, so that the Euler–Lagrange equations of `L` are
+the geodesic equation. A Killing field `ξ` is a symmetry of `L`, so the Hamiltonian Noether
+theorem makes `⟪ξ, γ'⟫` a first integral of geodesics, and energy conservation makes `⟪γ', γ'⟫`
+one. The file defines nothing.
 
-* `L` is `C^∞` (`contMDiff_inner_self_div_two`), its fibre derivative is the flat map, so the
-  Legendre map `𝔽L` is `v ↦ ⟪v, ·⟫` (`fiberDeriv_inner_self_div_two`,
-  `legendreMap_inner_self_div_two`), its fibre Hessian is the metric
-  (`fiberHessianIn_inner_self_div_two`), and its energy `⟨𝔽L v, v⟩ - L v` is `L` itself
-  (`energyFun_inner_self_div_two`; Arnold §15);
-* `Ω_L = 𝔽L^* ω` is symplectic, the fibre Hessian being nondegenerate in every signature
-  (`isSymplectic_lagrangianTwoForm_inner_self_div_two`);
-* **the geodesic spray of the Levi-Civita connection is the Lagrangian field of `L`**,
-  `i(S) Ω_L = d E_L`, and the only one (`IsLeviCivitaConnection.isLagrangianField_geodVF`,
-  `isLagrangianField_inner_self_div_two_iff`; Lang VII, Theorem 7.1 defines the canonical spray
-  this way and VIII, Theorem 4.2 identifies it with the spray of the metric derivative);
-* hence the Euler–Lagrange equations of `L` are the geodesic equation: a curve with
-  differentiable velocity is a geodesic exactly when its velocity lift is a Hamiltonian curve of
-  `(Ω_L, E_L)` (`IsLeviCivitaConnection.isHamiltonianCurve_velocity_iff`);
-* noether's momentum of a vector field `ξ` is `⟪ξ, v⟫` (`momentum_inner_self_div_two_apply`), a
-  Killing field is a strict symmetry of `L`
-  (`IsKilling.isInfinitesimalSymmetry_inner_self_div_two`), and Hamiltonian Noether conserves
-  `⟪ξ, c⟫` and `⟪c, c⟫` along every Hamiltonian curve
-  (`IsKilling.inner_eq_of_isHamiltonianCurve`, `inner_eq_of_isHamiltonianCurve`). Through the
-  geodesic equation these are the first integrals of `PseudoRiemannian/FirstIntegrals.lean`
-  (`IsKilling.inner_velocity_eq_of_forall_acceleration_eq_zero`,
-  `IsLeviCivitaConnection.inner_velocity_eq_of_forall_acceleration_eq_zero`).
+## Main statements
 
-## Route
+* `PseudoRiemannian.contMDiff_inner_self_div_two`,
+  `PseudoRiemannian.fiberDeriv_inner_self_div_two`,
+  `PseudoRiemannian.legendreMap_inner_self_div_two`,
+  `PseudoRiemannian.fiberHessianIn_inner_self_div_two`: `L` is as regular as the metric, its
+  Legendre map `𝔽L` is `v ↦ ⟪v, ·⟫`, and its fibre Hessian is the metric.
+* `PseudoRiemannian.energyFun_inner_self_div_two`: the energy `⟨𝔽L v, v⟩ - L v` is `L` itself
+  (Arnold, §15).
+* `PseudoRiemannian.isSymplectic_lagrangianTwoForm_inner_self_div_two`: `Ω_L = 𝔽L^* ω` is
+  symplectic, the fibre Hessian being nondegenerate in every signature.
+* `CovariantDerivative.IsLeviCivitaConnection.isLagrangianField_geodVF`,
+  `CovariantDerivative.IsLeviCivitaConnection.isLagrangianField_inner_self_div_two_iff`: the
+  geodesic spray `S` is the Lagrangian field of `L`, `i(S) Ω_L = d E_L`, and the only one. Lang
+  defines the canonical spray this way (VII, Theorem 7.1) and identifies it with the spray of the
+  metric derivative (VIII, Theorem 4.2).
+* `CovariantDerivative.IsLeviCivitaConnection.isHamiltonianCurve_velocity_iff`: the Euler–Lagrange
+  equations of `L` are the geodesic equation: a curve with differentiable velocity is a geodesic
+  exactly when its velocity lift is a Hamiltonian curve of `(Ω_L, E_L)`.
+* `PseudoRiemannian.momentum_inner_self_div_two_apply`,
+  `PseudoRiemannian.IsKilling.isInfinitesimalSymmetry_inner_self_div_two`: the momentum of a field
+  `ξ` is `⟪ξ, v⟫`, and a Killing field is a strict symmetry of `L`.
+* `PseudoRiemannian.IsKilling.inner_eq_of_isHamiltonianCurve`: by **Noether's theorem**,
+  `⟪ξ, c⟫` is constant along every Hamiltonian curve `c`;
+  `PseudoRiemannian.inner_eq_of_isHamiltonianCurve`: so is `⟪c, c⟫`, by energy conservation.
+* `PseudoRiemannian.IsKilling.inner_velocity_eq_of_forall_acceleration_eq_zero`,
+  `CovariantDerivative.IsLeviCivitaConnection.inner_velocity_eq_of_forall_acceleration_eq_zero`:
+  the same first integrals along geodesics (O'Neill, Lemma 9.26 for the first).
 
-noether reads `T𝔽L` through its base and vertical blocks and never computes the cross block
-`(T𝔽L (a, 0))_fib`. Here it is computed in the chart at `v` along the section `s_v` through `v`
-constant in the tangent frame at `π v` (`Bundle.mfderiv_apply_inl`): the readout of `𝔽L ∘ s_v` is
-`y ↦ ⟪s_v y, ∂_·⟫`, so metric compatibility differentiates it
-(`IsMetricCompatible.mvfderiv_inner_symmL_trivializationAt`). The spray reads `(v, -∇_v s_v)`
-(`CovariantDerivative.snd_geodVF`), and `i(S) Ω_L - d E_L` tested on `(a, b)` is
+## Implementation notes
+
+The mechanics objects take a `C^∞` Lagrangian; the metric is the fibre Hessian of `L`, so `L` is
+`C^∞` exactly when the metric is. The cross block `(T𝔽L (a, 0))_fib` of the tangent map of `𝔽L`
+is computed in the chart at `v`, along the section `s_v` through `v` that is constant in the
+tangent frame at `π v` (`Bundle.mfderiv_apply_inl`): the readout of `𝔽L ∘ s_v` is
+`y ↦ ⟪s_v y, ∂_·⟫`, which metric compatibility differentiates
+(`CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivializationAt`). The spray reads
+`(v, -∇_v s_v)` (`CovariantDerivative.snd_geodVF`), and `i(S) Ω_L - d E_L` tested on `(a, b)` is
 `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which vanishes because a torsion-free connection is symmetric on frame
 fields at the centre (`CovariantDerivative.apply_symmL_trivializationAt_comm`). The Killing
 computation is the same: `T L (ξ^T v) = ⟪∇_v ξ, v⟫` (`CovariantDerivative.snd_mfderiv_section_eq`).
 
-## Hypotheses
-
-* `C^∞` manifold and metric: FORCED by noether's carriers (`legendreMap`, `lagrangianTwoForm` and
-  `energy` take `hL : C^∞ L`, `IsLagrangianField` a `C^∞` field); the metric is the fibre Hessian
-  of `L`, so `L` is `C^∞` exactly when the metric is.
-* `FiniteDimensional ℝ E`: ROUTE (the flat map as an isomorphism, the Levi-Civita connection).
-* Levi-Civita (`IsMetricCompatible` and `torsion = 0`): FORCED, by hand. On `ℝ` with `∇_∂ ∂ = ∂`
-  (torsion-free, not metric) `log (1 + t)` is a geodesic but not a line; on Euclidean `ℝ²` the
-  metric connection `∇_u w = D_u w + ⟪u, w⟫ a - ⟪a, w⟫ u` (Cartan's vectorial torsion) has
-  geodesics `x'' + |x'|² a - ⟪a, x'⟩ x' = 0`, not lines.
-* Velocity differentiable: ROUTE (`mfderiv_velocity_eq_geodVF_iff`, pointwise); a `C²` curve has
-  it.
-* Killing field smooth (`Cₛ^∞`): FORCED by noether's carrier (`momentum` takes a smooth section);
-  `IsKilling` already carries differentiability.
-* Hamiltonian curve differentiable: FORCED (noether, `hasDerivAt_energyFun_of_isHamiltonianCurve`).
-
 ## References
 
-* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, §15 (Legendre transformation),
-  §20 (Noether's theorem).
-* S. Lang, *Fundamentals of Differential Geometry*, VII §7 (the canonical spray, Theorem 7.1),
-  VIII §4 (Theorem 4.2).
-* B. O'Neill, *Semi-Riemannian Geometry*, Chapter 3 (geodesics), Chapter 9 (Killing fields).
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Springer (1989), §14
+  (Legendre transformations), §15 (Hamilton's equations), §20 (E. Noether's theorem).
+* Serge Lang, *Differential and Riemannian Manifolds*, Springer (1995), VII §7 (the canonical
+  spray, Theorem 7.1) and VIII §4 (Theorem 4.2).
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), chapter 3 (geodesics) and Lemma 9.26.
 -/
 
 public section
@@ -94,7 +91,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 section Fibre
 
-/-- **The kinetic Lagrangian is as regular as the metric**: `v ↦ ⟪v, v⟫ / 2` pairs the identity
+/-- The kinetic Lagrangian is as regular as the metric: `v ↦ ⟪v, v⟫ / 2` pairs the identity
 section of `TM` with itself (`ContMDiff.inner_bundle`). -/
 theorem contMDiff_inner_self_div_two [IsManifold I 1 M] {n : ℕ∞ω}
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
@@ -115,13 +112,13 @@ theorem hasFDerivAt_inner_self_div_two {x : M} (w₀ : TangentSpace I x) :
 
 variable [IsManifold I 1 M]
 
-/-- **The fibre derivative of the kinetic Lagrangian is the flat map**: `𝔽L v = ⟪v, ·⟫`. -/
+/-- The fibre derivative of the kinetic Lagrangian is the flat map: `𝔽L v = ⟪v, ·⟫`. -/
 theorem fiberDeriv_inner_self_div_two (v : TangentBundle I M) :
     Bundle.fiberDeriv (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) v =
       PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) v.2 :=
   Bundle.fiberDeriv_inner_self_div_two v
 
-/-- **The fibre Hessian of the kinetic Lagrangian is the metric**, at every `v`. -/
+/-- The fibre Hessian of the kinetic Lagrangian is the metric, at every `v`. -/
 theorem fiberHessianIn_inner_self_div_two (v : TangentBundle I M) :
     Bundle.fiberHessianIn (trivializationAt E (TangentSpace I) v.proj)
         (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) v =
@@ -142,8 +139,8 @@ section Legendre
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
   [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)]
 
-/-- **The Legendre map of the kinetic Lagrangian is the flat map** `v ↦ ⟪v, ·⟫`, into noether's
-cotangent bundle. -/
+/-- The Legendre map of the kinetic Lagrangian is the flat map `v ↦ ⟪v, ·⟫`, into the cotangent
+bundle. -/
 theorem legendreMap_inner_self_div_two (v : TangentBundle I M) :
     legendreMap I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two v =
@@ -151,8 +148,8 @@ theorem legendreMap_inner_self_div_two (v : TangentBundle I M) :
   rw [legendreMap_apply, Bundle.fiberDerivMap, fiberDeriv_inner_self_div_two]
 
 omit [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] in
-/-- **The energy of the kinetic Lagrangian is the Lagrangian** (Arnold §15:
-`E = ⟨p, q̇⟩ - L = ⟪v, v⟫ - ⟪v, v⟫ / 2`). -/
+/-- The energy of the kinetic Lagrangian is the Lagrangian:
+`E = ⟨p, q̇⟩ - L = ⟪v, v⟫ - ⟪v, v⟫ / 2` (Arnold, §15). -/
 theorem energyFun_inner_self_div_two :
     energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) =
       fun v ↦ inner ℝ v.2 v.2 / 2 := by
@@ -160,7 +157,7 @@ theorem energyFun_inner_self_div_two :
   rw [energyFun, fiberDeriv_inner_self_div_two, PseudoInnerProductSpace.flatEquiv_apply]
   ring
 
-/-- **`Ω_L` is symplectic in every signature**: it is closed (`extDerivₗ_lagrangianTwoForm`) and
+/-- `Ω_L` is symplectic in every signature: it is closed (`extDerivₗ_lagrangianTwoForm`) and
 its fibre Hessian is the metric, injective by nondegeneracy; positivity is never used. -/
 theorem isSymplectic_lagrangianTwoForm_inner_self_div_two :
     DifferentialForm.IsSymplectic (I.prod 𝓘(ℝ, E)) (lagrangianTwoForm I M
@@ -170,9 +167,9 @@ theorem isSymplectic_lagrangianTwoForm_inner_self_div_two :
       rw [fiberHessianIn_inner_self_div_two]
       exact (PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj)).injective
 
-/-- **The fibre block of `T𝔽L`** in the chart at `v`: along `(a, b)` and tested on `d`, the
+/-- The fibre block of `T𝔽L` in the chart at `v`: along `(a, b)` and tested on `d`, the
 derivative along `a` of the pairing of the frame sections `s_v`, `∂_d`, plus `⟪b, d⟫`; the
-vertical block is noether's Hessian, the cross block is read along `s_v`
+vertical block is the fibre Hessian, and the cross block is read along `s_v`
 (`Bundle.mfderiv_apply_inl`). -/
 theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply (v : TangentBundle I M) (w : E × E)
     (d : E) :
@@ -238,7 +235,7 @@ theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply (v : TangentBundle I 
     rfl
   exact hsum.trans (congrArg₂ (· + ·) h1 h2)
 
-/-- **`d E_L` of the kinetic Lagrangian** in the chart at `v`: along `(a, b)`, the derivative along
+/-- `d E_L` of the kinetic Lagrangian in the chart at `v`: along `(a, b)`, the derivative along
 `a` of half the squared frame section `s_v`, plus `⟪b, v⟫`. -/
 theorem mvfderiv_energyFun_inner_self_div_two_apply (v : TangentBundle I M) (w : E × E) :
     mvfderiv (I.prod 𝓘(ℝ, E))
@@ -273,7 +270,7 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply (v : TangentBundle I M) (w :
 
 variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **Metric compatibility on frame fields at the centre**: with `∂_a` the field constant `a` in
+/-- Metric compatibility on frame fields at the centre: with `∂_a` the field constant `a` in
 the tangent frame at `x`, `d⟪∂_b, ∂_d⟫(a) = ⟪∇_a ∂_b, d⟫ + ⟪b, ∇_a ∂_d⟫` at `x`. -/
 theorem _root_.CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivializationAt
     (hcov : cov.IsMetricCompatible) (x : M) (b d a : E) :
@@ -293,7 +290,7 @@ theorem _root_.CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivi
   simp only [TangentBundle.symmL_trivializationAt_self] at h
   exact h
 
-/-- **`d E_L` for a metric connection**: in the chart at `v`,
+/-- `d E_L` for a metric connection: in the chart at `v`,
 `d E_L (a, b) = ⟪∇_a s_v, v⟫ + ⟪b, v⟫`, with `s_v` the section through `v` constant in the tangent
 frame at `π v`. -/
 theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompatible)
@@ -322,7 +319,7 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompa
   dsimp only
   linarith
 
-/-- **The fibre block of `T𝔽L` for a metric connection**, in the chart at `v`:
+/-- The fibre block of `T𝔽L` for a metric connection, in the chart at `v`:
 `(T𝔽L (a, b))_fib d = ⟪∇_a s_v, d⟫ + ⟪v, ∇_a ∂_d⟫ + ⟪b, d⟫`. -/
 theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompatible)
     (v : TangentBundle I M) (w : E × E) (d : E) :
@@ -335,7 +332,7 @@ theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsMetr
   rw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply,
     hcov.mvfderiv_inner_symmL_trivializationAt v.proj v.2 d w.1]
 
-/-- **`i(S) Ω_L = d E_L` pointwise** for the spray `S` of a torsion-free metric connection: in the
+/-- `i(S) Ω_L = d E_L` pointwise for the spray `S` of a torsion-free metric connection: in the
 chart at `v` the two sides differ by `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which torsion-freeness kills
 (`CovariantDerivative.apply_symmL_trivializationAt_comm`). -/
 theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsMetricCompatible)
@@ -375,8 +372,8 @@ section Noether
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
   [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)]
 
-/-- **noether's momentum of a vector field is its metric pairing with the velocity**:
-`J_ξ v = ⟨𝔽L v, ξ⟩ = ⟪ξ, v⟫`, DSO's Killing momentum. -/
+/-- The momentum of a vector field is its metric pairing with the velocity:
+`J_ξ v = ⟨𝔽L v, ξ⟩ = ⟪ξ, v⟫`. -/
 theorem momentum_inner_self_div_two_apply (ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (v : TangentBundle I M) :
     momentum I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) contMDiff_inner_self_div_two ξ
@@ -384,7 +381,7 @@ theorem momentum_inner_self_div_two_apply (ξ : Cₛ^∞⟮I; E, (TangentSpace I
   rw [momentum_apply, fiberDeriv_inner_self_div_two, PseudoInnerProductSpace.flatEquiv_apply,
     PseudoInnerProductSpace.inner_comm]
 
-/-- **Killing fields are strict symmetries of the kinetic Lagrangian**: the complete lift kills
+/-- Killing fields are strict symmetries of the kinetic Lagrangian: the complete lift kills
 `L`. In the chart at `v`, `T L (ξ^T v) = ⟪∇_v ξ, v⟫` for any torsion-free metric connection (the
 Levi-Civita connection, which exists), and the Killing equation makes `∇ξ` skew. -/
 theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, TangentSpace I x}
@@ -416,9 +413,9 @@ theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, Tan
   rw [PseudoInnerProductSpace.inner_comm (v.2 : TangentSpace I v.proj)] at hskew
   linarith
 
-/-- **Energy conservation, by noether's mechanics**: along every differentiable Hamiltonian curve
-`c` of the kinetic Lagrangian, `⟪c, c⟫` is constant (`hasDerivAt_energyFun_of_isHamiltonianCurve`,
-with `E_L = L`). -/
+/-- Energy conservation: along every differentiable Hamiltonian curve `c` of the kinetic
+Lagrangian, `⟪c, c⟫` is constant (`hasDerivAt_energyFun_of_isHamiltonianCurve`, with
+`E_L = L`). -/
 theorem inner_eq_of_isHamiltonianCurve {c : ℝ → TangentBundle I M}
     (hc : DifferentialForm.IsHamiltonianCurve (I.prod 𝓘(ℝ, E)) ENat.coe_top_add_one.le
       (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
@@ -432,9 +429,9 @@ theorem inner_eq_of_isHamiltonianCurve {c : ℝ → TangentBundle I M}
   rw [energyFun_inner_self_div_two] at h
   linarith
 
-/-- **Killing momentum is conserved, by Noether's theorem**: along every differentiable
+/-- Killing momentum is conserved, by **Noether's theorem**: along every differentiable
 Hamiltonian curve `c` of the kinetic Lagrangian, `⟪ξ, c⟫` is constant for a smooth Killing field:
-noether's Hamiltonian Noether (`extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve`) at the
+the Hamiltonian Noether theorem (`extDerivₗ_momentum_apply_eq_zero_of_isHamiltonianCurve`) at the
 symmetry `IsKilling.isInfinitesimalSymmetry_inner_self_div_two`. -/
 theorem IsKilling.inner_eq_of_isHamiltonianCurve {ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     (hξ : IsKilling I ξ) {c : ℝ → TangentBundle I M}
@@ -469,7 +466,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- **The geodesic spray is the Lagrangian field of the kinetic Lagrangian**: `i(S) Ω_L = d E_L`
+/-- The geodesic spray is the Lagrangian field of the kinetic Lagrangian: `i(S) Ω_L = d E_L`
 for the spray `S` of a Levi-Civita connection, in every signature. -/
 theorem isLagrangianField_geodVF
     (hcov : cov.IsLeviCivitaConnection) :
@@ -481,7 +478,7 @@ theorem isLagrangianField_geodVF
   exact (lagrangianTwoForm_inner_self_div_two_geodVF hcov.isMetricCompatible hcov.torsion v
     (u 0)).trans (extDerivₗ_energy_apply I M _ _ v (u 0)).symm
 
-/-- **The Lagrangian field of the kinetic Lagrangian is the geodesic spray, and only it**: `Ω_L`
+/-- The Lagrangian field of the kinetic Lagrangian is the geodesic spray, and only it: `Ω_L`
 is nondegenerate, so `i(X) Ω_L = d E_L` has one solution
 (`DifferentialForm.IsHamiltonian.unique`). -/
 theorem isLagrangianField_inner_self_div_two_iff
@@ -499,7 +496,7 @@ theorem isLagrangianField_inner_self_div_two_iff
     have : X = ⟨cov.geodVF, hcov.contMDiff_geodVF⟩ := ContMDiffSection.ext hX
     exact this ▸ hcov.isLagrangianField_geodVF
 
-/-- **The Euler–Lagrange equations of `⟪v, v⟫ / 2` are the geodesic equation**: a curve with
+/-- The Euler–Lagrange equations of `⟪v, v⟫ / 2` are the geodesic equation: a curve with
 differentiable velocity is a geodesic of the Levi-Civita connection exactly when its velocity lift
 is a Hamiltonian curve of `(Ω_L, E_L)`; a `C²` curve has differentiable velocity. -/
 theorem isHamiltonianCurve_velocity_iff
@@ -520,9 +517,9 @@ theorem isHamiltonianCurve_velocity_iff
     exact hcov.isLagrangianField_geodVF.isHamiltonianCurve _ fun t ↦
       (cov.mfderiv_velocity_eq_geodVF_iff γ (hγ t)).2 (ha t)
 
-/-- **The energy first integral of geodesics, by noether's route**: along a geodesic of a
-Levi-Civita connection with differentiable velocity, `⟪γ̇, γ̇⟫` is constant; the curvature-side
-proof is `inner_velocity_eq_of_acceleration_eq_zero`. -/
+/-- The energy first integral of geodesics, by energy conservation: along a geodesic of a
+Levi-Civita connection with differentiable velocity, `⟪γ̇, γ̇⟫` is constant. The direct proof from
+metric compatibility is `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`. -/
 theorem inner_velocity_eq_of_forall_acceleration_eq_zero
     (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t)
@@ -530,9 +527,10 @@ theorem inner_velocity_eq_of_forall_acceleration_eq_zero
     inner ℝ (velocity I γ a).2 (velocity I γ a).2 = inner ℝ (velocity I γ b).2 (velocity I γ b).2 :=
   inner_eq_of_isHamiltonianCurve ((hcov.isHamiltonianCurve_velocity_iff γ hγ).2 ha) hγ a b
 
-/-- **The Killing first integral of geodesics, by Noether's theorem**: along a geodesic of a
+/-- The Killing first integral of geodesics, by **Noether's theorem**: along a geodesic of a
 Levi-Civita connection with differentiable velocity, `⟪ξ, γ̇⟫` is constant for a smooth Killing
-field; the curvature-side proof is `IsKilling.inner_velocity_eq_of_acceleration_eq_zero`. -/
+field (O'Neill, Lemma 9.26). The direct proof from the Killing equation is
+`PseudoRiemannian.IsKilling.inner_velocity_eq_of_acceleration_eq_zero`. -/
 theorem _root_.PseudoRiemannian.IsKilling.inner_velocity_eq_of_forall_acceleration_eq_zero
     {ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} (hξ : IsKilling I ξ)
     (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)

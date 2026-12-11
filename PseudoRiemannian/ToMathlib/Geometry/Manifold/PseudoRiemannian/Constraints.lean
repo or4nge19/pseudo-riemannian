@@ -14,39 +14,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 Initial data for Einstein's equation are a manifold `Σ` with a metric `γ`, its Levi-Civita
 connection `D`, and a field `K` of symmetric bilinear forms, the second fundamental form of `Σ`
 in the spacetime to be developed. By the Gauss and Codazzi equations, Einstein's equation
-`G + Λ g = κ T` restricts on `Σ` to the **constraint equations**
-* `scal γ - |K|²_γ + (tr_γ K)² = 2Λ + 2κ ρ` (Hamiltonian constraint),
-* `div_γ K - d (tr_γ K) = κ j` (momentum constraint),
+`G + Λ g = κ T` restricts on `Σ` to the constraint equations
 
-where `ρ` and `j` are the energy and momentum densities measured by the unit normal, and
-`κ = 8πG`. In index notation these are `R + K² - K_ij K^ij = 16πG ρ + 2Λ` and
-`D^j (K_ij - K γ_ij) = 8πG j_i`.
+* `scal γ - |K|²_γ + (tr_γ K)² = 2Λ + 2κ ρ` (the Hamiltonian constraint),
+* `div_γ K - d (tr_γ K) = κ j` (the momentum constraint),
 
-**Signs.** `K` is O'Neill's second fundamental form `K(u, v) = ⟪S u, v⟫`, `S u = -D̄_u ν`, for the
-future unit normal `ν` (O'Neill, Definition 4.18 and Lemma 4.19; this is
-`CovariantDerivative.secondFundamentalForm` of `PseudoRiemannian/Hypersurface.lean`, for an
-`IsIsometricImmersion` with `IsUnitNormal ι ν (-1)`). It is Misner–Thorne–Wheeler's
-`K_ij = -∇_i n_j`, the opposite of Wald's `K_ab = ∇_a n_b`: an expanding FLRW slice of
-`-dt² + a(t)² γ̄` has `D̄_u ν = H u` and `K = -H γ`. The densities are `ρ = T(ν, ν)` and
-`j = -T(ν, dι ·)`, the momentum density measured by the normal observer:
-with this sign of `K` the normal-tangential component of `G + Λ g = κ T` is
-`div K - d (tr K) = κ j`. Only the momentum constraint sees the sign of `K`; the Hamiltonian
-constraint involves `|K|²` and `(tr K)²`. Reversing the normal changes the sign of both `K`
-and `j`.
-
-The constraint functions are defined for any connection on the tangent bundle and any
-nondegenerate `γ`; they are the constraints of Einstein's equation when `γ` is Riemannian
-(a spacelike slice of a Lorentzian spacetime) and `D` is its Levi-Civita connection. That
-derivation, through the Gauss–Codazzi equations, is
-`PseudoRiemannian.IsUnitNormal.satisfiesConstraints` (`PseudoRiemannian/Hypersurface/
-Constraints.lean`); here the constraints are stated directly on `(γ, K)`.
-
-**Umbilic data** `K = f γ` give `tr K = n f`, `|K|² = n f²`, so the Hamiltonian constraint
-function is `scal + n (n - 1) f²` and, for a metric connection, the momentum constraint function
-is `(1 - n) df`. On a quadric `⟪y, y⟫ = c` of dimension `n` with constant `K = k γ` (`k` is
-the umbilic coefficient, not the spatial curvature index of Robertson–Walker), constant `ρ₀`
-and `j = 0`, the constraints therefore reduce to the single equation
-`n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`: for the round three-sphere of radius `a` and `K = -H₀ γ`
+where `ρ` and `j` are the energy and momentum densities measured by the unit normal and
+`κ = 8πG` in physical units. This file states them directly on `(γ, K)`, for any connection and
+any nondegenerate `γ`; their derivation from Einstein's equation on a hypersurface with a unit
+normal of square `-1` is `PseudoRiemannian.IsUnitNormal.satisfiesConstraints`. For umbilic data
+`K = f γ` the constraint functions are `scal + n (n - 1) f²` and `(1 - n) df`, so on a quadric
+`⟪y, y⟫ = c` of dimension `n` with `K = k γ`, constant `ρ₀` and `j = 0`, the constraints reduce to
+`n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`; for the round three-sphere of radius `a` and `K = -H₀ γ`
 this is the Friedmann equation `H₀² = Λ / 3 - a⁻² + κ ρ₀ / 3`.
 
 ## Main definitions
@@ -61,30 +40,45 @@ this is the Friedmann equation `H₀² = Λ / 3 - a⁻² + κ ρ₀ / 3`.
 * `CovariantDerivative.IsMetricCompatible.momentumConstraint_eq_divergenceBilin`: the momentum
   constraint function is `div (K - (tr K) γ)`.
 * `CovariantDerivative.hamiltonianConstraint_smul_innerSL`,
-  `IsMetricCompatible.momentumConstraint_smul_innerSL`: **umbilic data**.
+  `IsMetricCompatible.momentumConstraint_smul_innerSL`: umbilic data.
 * `CovariantDerivative.IsMetricCompatible.satisfiesConstraints_smul_innerSL_iff`: constant
   umbilic data with constant density and no current satisfy the constraints iff
   `scal + n (n - 1) k² = 2Λ + 2κ ρ₀` everywhere.
 * `CovariantDerivative.hamiltonianConstraint_smul_innerSL_add`,
-  `IsMetricCompatible.momentumConstraint_smul_innerSL_add`: **constant mean curvature data**
+  `IsMetricCompatible.momentumConstraint_smul_innerSL_add`: constant mean curvature data
   `K = f γ + S`, `S` trace-free, have constraint functions `scal + n (n - 1) f² - |S|²` and `div S`.
-* `CovariantDerivative.IsMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`: **constraint
-  completion**: `K = f γ + p S` is exact constraint data for
+* `CovariantDerivative.IsMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`:
+  `K = f γ + p S` satisfies the constraints for
   `ρ = (scal + n (n - 1) f² - p² |S|² - 2Λ) / (2κ)` and `j = (p / κ) div S`.
 * `CovariantDerivative.contMDiff_sub_metricTrace_div_smul_innerSL`: trace-free parts of smooth
   fields are smooth.
-* `PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_innerSL_iff`: **on a quadric of
-  dimension `n` the constraints reduce to `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`**.
+* `PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_innerSL_iff`: on a quadric of
+  dimension `n` the constraints reduce to `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`.
+
+## Conventions
+
+`K(u, v) = ⟪S u, v⟫` with O'Neill's shape operator `S u = -D̄_u ν` for the future unit normal `ν`
+(O'Neill, Definition 4.18 and Lemma 4.19), as in `CovariantDerivative.secondFundamentalForm`. This
+is Misner–Thorne–Wheeler's `K_ij = -∇_i n_j`, the opposite of Wald's `K_ab = ∇_a n_b`: an
+expanding FLRW slice has `K = -H γ`. The densities are `ρ = T(ν, ν)` and `j = -T(ν, dι ·)`. Only
+the momentum constraint sees the sign of `K`, and reversing the normal changes the sign of both
+`K` and `j`.
 
 ## References
 
+* Robert M. Wald, *General Relativity*, University of Chicago Press (1984).
 * Yvonne Choquet-Bruhat, *General Relativity and the Einstein Equations*, Oxford University
-  Press (2009), chapter VI.
+  Press (2009).
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4 (shape operator) and chapter 12.
-* Charles W. Misner, Kip S. Thorne and John A. Wheeler, *Gravitation*, Freeman (1973), §21.5.
+  Press (1983), Definition 4.18 and Lemma 4.19.
+* Charles W. Misner, Kip S. Thorne and John A. Wheeler, *Gravitation*, Freeman (1973).
 * Robert Bartnik and James Isenberg, *The constraint equations*, in *The Einstein Equations and
   the Large Scale Behavior of Gravitational Fields*, Birkhäuser (2004).
+
+## Tags
+
+constraint equations, Hamiltonian constraint, momentum constraint, initial data, second
+fundamental form
 -/
 
 public section
@@ -107,7 +101,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The momentum constraint function** `div_γ K - d (tr_γ K)` of a field `K` of bilinear forms,
+/-- The _momentum constraint function_ `div_γ K - d (tr_γ K)` of a field `K` of bilinear forms,
 the left side of `D^j (K_ij - K γ_ij) = 8πG j_i`. -/
 noncomputable def momentumConstraint
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
@@ -118,7 +112,7 @@ end
 
 variable {cov} [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
-/-- **The momentum constraint is a divergence**, `div K - d (tr K) = div (K - (tr K) γ)`, for a
+/-- The momentum constraint is a divergence, `div K - d (tr K) = div (K - (tr K) γ)`, for a
 metric connection: the metric is parallel. This is the form `D^j (K_ij - K γ_ij)`. -/
 theorem IsMetricCompatible.momentumConstraint_eq_divergenceBilin (hcov : cov.IsMetricCompatible)
     {K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -133,7 +127,7 @@ theorem IsMetricCompatible.momentumConstraint_eq_divergenceBilin (hcov : cov.IsM
   rw [momentumConstraint, ← hcov.divergenceBilin_smul_innerSL htr]
   exact h1.symm
 
-/-- **The momentum constraint of umbilic data** `K = f γ` is `(1 - n) df`, for a metric
+/-- The momentum constraint of umbilic data `K = f γ` is `(1 - n) df`, for a metric
 connection: umbilic data with no current have constant mean curvature (`n ≠ 1`). -/
 theorem IsMetricCompatible.momentumConstraint_smul_innerSL (hcov : cov.IsMetricCompatible)
     {f : M → ℝ} {x : M} (hf : MDiffAt f x) :
@@ -151,7 +145,7 @@ theorem IsMetricCompatible.momentumConstraint_smul_innerSL (hcov : cov.IsMetricC
     smul_zero, zero_add, sub_smul, one_smul]
   exact congrArg (· - _) hdiv
 
-/-- **The momentum constraint of constant-mean-curvature data** `K = f γ + S`, with `f` constant
+/-- The momentum constraint of constant-mean-curvature data `K = f γ + S`, with `f` constant
 and `S` trace-free near the point, is `div S`, for a metric connection: the metric is parallel and
 the mean curvature `n f` is constant. -/
 theorem IsMetricCompatible.momentumConstraint_smul_innerSL_add (hcov : cov.IsMetricCompatible)
@@ -196,14 +190,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The Hamiltonian constraint function** `scal - |K|²_γ + (tr_γ K)²` of a field `K` of
+/-- The _Hamiltonian constraint function_ `scal - |K|²_γ + (tr_γ K)²` of a field `K` of
 bilinear forms, the left side of `R + K² - K_ij K^ij = 16πG ρ + 2Λ`. -/
 noncomputable def hamiltonianConstraint
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) : ℝ :=
   cov.scalarCurvature x - metricNormSq (K x) + metricTrace (K x) ^ 2
 
-/-- **The Einstein constraint equations** for initial data `(γ, K)`, with cosmological constant
-`Λ`, coupling `κ` (`8πG` in physical units), energy density `ρ` and momentum density `j`:
+/-- The _Einstein constraint equations_ for initial data `(γ, K)`, with cosmological constant
+`Λ`, coupling `κ` (`κ = 8πG` in physical units), energy density `ρ` and momentum density `j`:
 `scal - |K|² + (tr K)² = 2Λ + 2κ ρ` and `div K - d (tr K) = κ j`. -/
 structure SatisfiesConstraints
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (Λ κ : ℝ) (ρ : M → ℝ)
@@ -217,7 +211,7 @@ end
 
 variable {cov}
 
-/-- **The Hamiltonian constraint of umbilic data** `K = f γ` is `scal + n (n - 1) f²`: the
+/-- The Hamiltonian constraint of umbilic data `K = f γ` is `scal + n (n - 1) f²`: the
 trace is `n f` and the square `n f²`. -/
 theorem hamiltonianConstraint_smul_innerSL (f : M → ℝ) (x : M) :
     cov.hamiltonianConstraint
@@ -229,7 +223,7 @@ theorem hamiltonianConstraint_smul_innerSL (f : M → ℝ) (x : M) :
   change cov.scalarCurvature x - f x ^ 2 * Module.finrank ℝ E + (f x * Module.finrank ℝ E) ^ 2 = _
   ring
 
-/-- **The Hamiltonian constraint of constant-mean-curvature data** `K = f γ + S` with `S`
+/-- The Hamiltonian constraint of constant-mean-curvature data `K = f γ + S` with `S`
 trace-free at the point is `scal + n (n - 1) f² - |S|²`: the cross term pairs `γ` with `S`. -/
 theorem hamiltonianConstraint_smul_innerSL_add (f : ℝ)
     {S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
@@ -247,7 +241,7 @@ theorem hamiltonianConstraint_smul_innerSL_add (f : ℝ)
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
-/-- **Constant umbilic data**: for a metric connection, `K = k γ` with constant `k`, constant
+/-- Constant umbilic data: for a metric connection, `K = k γ` with constant `k`, constant
 energy density `ρ₀` and no current satisfy the constraint equations iff
 `scal + n (n - 1) k² = 2Λ + 2κ ρ₀` everywhere; the momentum constraint holds identically. -/
 theorem IsMetricCompatible.satisfiesConstraints_smul_innerSL_iff (hcov : cov.IsMetricCompatible)
@@ -264,12 +258,12 @@ theorem IsMetricCompatible.satisfiesConstraints_smul_innerSL_iff (hcov : cov.IsM
   · rw [hcov.momentumConstraint_smul_innerSL (f := fun _ ↦ k) mdifferentiableAt_const,
       mvfderiv_const, smul_zero, Pi.zero_apply, smul_zero]
 
-/-- **Constraint completion of constant-mean-curvature data**: for a metric connection, constants
+/-- Constraint completion of constant-mean-curvature data: for a metric connection, constants
 `f`, `p` and a differentiable trace-free field `S`, the data `K = f γ + p S` (mean curvature `n f`,
 trace-free part `p S`) satisfy the constraint equations exactly for the energy and momentum
 densities `ρ = (scal + n (n - 1) f² - p² |S|² - 2Λ) / (2κ)` and `j = (p / κ) div S`
-(**`hamiltonianConstraint_smul_innerSL_add`**,
-**`IsMetricCompatible.momentumConstraint_smul_innerSL_add`**). In dimension three with `f = K₀ / 3`
+(`hamiltonianConstraint_smul_innerSL_add`,
+`IsMetricCompatible.momentumConstraint_smul_innerSL_add`). In dimension three with `f = K₀ / 3`
 and `κ = 8πG` these are `ρ = (R - 2Λ + 2K₀² / 3 - p² |S|²) / (16πG)` and
 `j_i = (p / 8πG) D^j S_ij`. -/
 theorem IsMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul
@@ -307,7 +301,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
-/-- **Trace-free parts of smooth fields are smooth**: for a `C^n` metric and a `C^n` field `h` of
+/-- Trace-free parts of smooth fields are smooth: for a `C^n` metric and a `C^n` field `h` of
 bilinear forms, `h - (tr_g h / c) g` is `C^n`. For `c = n` it is the trace-free part of `h`, the
 `S` of `IsMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`. -/
 theorem contMDiff_sub_metricTrace_div_smul_innerSL {n : ℕ∞ω}
@@ -347,7 +341,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **Constant umbilic data on a quadric**: on a nonempty quadric `⟪y, y⟫ = c` of dimension `n`,
+/-- Constant umbilic data on a quadric: on a nonempty quadric `⟪y, y⟫ = c` of dimension `n`,
 isometrically immersed, with its Levi-Civita connection, `K = k γ`, constant energy density `ρ₀`
 and no current satisfy the constraint equations iff `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`. -/
 theorem satisfiesConstraints_smul_innerSL_iff [Nonempty M] (hι : IsIsometricImmersion ι)

@@ -14,45 +14,55 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Finr
 # Einstein's equation on warped products
 
 The Einstein tensor `G = Ric - (scal / 2) g` of a warped product `B ×_f F` splits along horizontal
-and vertical vectors by O'Neill 7.43. With `d = dim F`,
+and vertical vectors by O'Neill's Corollary 7.43. With `d = dim F`,
 * `G(X, Y) = Ric^B(X, Y) - (d / f) H^f(X, Y) - (scal / 2) ⟪X, Y⟫` on horizontal vectors;
 * `G(X, V) = G(V, X) = 0`;
 * `G(V, W) = Ric^F(V, W) - (f^# + scal / 2) ⟪V, W⟫` on vertical vectors, with
   `f^# = Δf / f + (d - 1) ⟪grad f, grad f⟫ / f²` and the warped pairing `⟪V, W⟫`.
-An Einstein fibre, `Ric^F = λ g_F`, makes the vertical block a multiple of the metric.
 
-**One-dimensional bases.** Over a base of dimension one the base is flat and its data at a point
-are two numbers along any nonzero `t`, `ȧ = df(t)` and `ä = H^f(t, t)` (`FinrankOne.lean`). With
-`ε = ⟪t, t⟫` and an Einstein fibre, `G(t, t) = d ((d - 1) ȧ² - ε λ) / (2 f²)`, which contains no
-second derivative (it is the Hamiltonian constraint), and the vertical block is
+An Einstein fibre, `Ric^F = λ g_F`, makes the vertical block a multiple of the metric. A base of
+dimension one is flat, and its data at a point are two numbers along any nonzero `t`, `ȧ = df(t)`
+and `ä = H^f(t, t)`. With `ε = ⟪t, t⟫` and an Einstein fibre,
+`G(t, t) = d ((d - 1) ȧ² - ε λ) / (2 f²)` contains no second derivative, and the vertical block is
 `((d - 1) ä / (ε f) + (2 - d) λ / (2 f²) + (d - 1)(d - 2) ȧ² / (2 ε f²)) ⟪V, W⟫`.
 
-**Robertson–Walker spacetimes.** For a Lorentzian base (`ε = -1`) and a perfect fluid comoving with
-`t`, Einstein's equation `G + Λ g = κ T` at a point is equivalent to the two **Friedmann
-equations**
+For a Lorentzian base (`ε = -1`) and a perfect fluid comoving with `t`, Einstein's equation
+`G + Λ g = κ T` at a point is equivalent to the two **Friedmann equations**
 * `d (λ + (d - 1) ȧ²) / (2 f²) - Λ = κ ρ`,
 * `-(d - 1) ä / f + (2 - d) (λ + (d - 1) ȧ²) / (2 f²) + Λ = κ p`,
-for every fibre dimension `d ≥ 1` and every Einstein fibre, not only space forms. For spatial
-sections of dimension three and constant curvature `k` (`λ = 2k`) these are
-`3 (ȧ² + k) / f² - Λ = κ ρ` and `-2 ä / f - (ȧ² + k) / f² + Λ = κ p`. No coordinates enter: on an
-interval with `t = ∂_t`, `ȧ` and `ä` are `f'` and `f''`.
+
+for every fibre dimension `d ≥ 1` and every Einstein fibre. For spatial sections of dimension
+three and constant curvature `k` (`λ = 2k`) these are `3 (ȧ² + k) / f² - Λ = κ ρ` and
+`-2 ä / f - (ȧ² + k) / f² + Λ = κ p`. No coordinates enter: on an interval with `t = ∂_t`, `ȧ`
+and `ä` are `f'` and `f''`.
 
 ## Main statements
 
 In `PseudoRiemannian.IsWarpedProduct`:
 * `einsteinTensor_inlT_inlT`, `einsteinTensor_inlT_inrT`, `einsteinTensor_inrT_inlT`,
-  `einsteinTensor_inrT_inrT`: **the Einstein tensor of a warped product**;
+  `einsteinTensor_inrT_inrT`: the Einstein tensor of a warped product;
   `einsteinTensor_inrT_inrT_of_ricci_eq` for an Einstein fibre.
 * `einsteinTensor_inlT_inlT_of_finrank_eq_one`, `einsteinTensor_inrT_inrT_of_finrank_eq_one`: the
   two blocks over a one-dimensional base.
-* `einsteinTensor_add_smul_eq_smul_perfectFluid_iff`: **Einstein's equation for a comoving perfect
-  fluid on a Robertson–Walker spacetime is the pair of Friedmann equations**.
+* `einsteinTensor_add_smul_eq_smul_perfectFluid_iff`: Einstein's equation for a comoving perfect
+  fluid on a Robertson–Walker spacetime is the pair of Friedmann equations.
 * `satisfiesEinstein_perfectFluid_iff`: the same, at every point.
+* `einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`: the vacuum equation over a
+  two-dimensional base.
+
+## Implementation notes
+
+O'Neill derives the Friedmann equations for `d = 3`, a fibre of constant curvature and `Λ = 0`
+(Theorem 12.11); here `d ≥ 1`, the fibre is any Einstein manifold, and `Λ` and `κ` are arbitrary.
 
 ## References
 
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 7 (Corollary 43) and chapter 12 (Robertson–Walker spacetimes).
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Corollary 7.43, Definition 12.7 and Theorem 12.11.
+
+## Tags
+
+warped product, Einstein tensor, Friedmann equations, Robertson–Walker spacetime
 -/
 
 open Bundle Module NormedSpace VectorField FiberBundle Filter CovariantDerivative
@@ -72,7 +82,7 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 
 public section
 
-/-- **A bilinear form on a product tangent space is determined by its four blocks**: its values on
+/-- A bilinear form on a product tangent space is determined by its four blocks: its values on
 horizontal and vertical vectors (`inlT_add_inrT`). -/
 theorem ext_inlT_inrT {x : B × F}
     {h k : TangentSpace (IB.prod IF) x →L[ℝ] TangentSpace (IB.prod IF) x →L[ℝ] W}
@@ -128,7 +138,7 @@ variable {x : B × F}
 
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
-/-- **The horizontal block of the Einstein tensor**:
+/-- The horizontal block of the Einstein tensor:
 `G(X, Y) = Ric^B(X, Y) - (d / f) H^f(X, Y) - (scal / 2) ⟪X, Y⟫`. -/
 theorem einsteinTensor_inlT_inlT (hf : CMDiffAt 2 f x.1) (a b : TangentSpace IB x.1) :
     cov.einsteinTensor x (inlT IB IF x a) (inlT IB IF x b) =
@@ -157,7 +167,7 @@ theorem einsteinTensor_inrT_inlT (hf : CMDiffAt 2 f x.1) (v : TangentSpace IF x.
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **The vertical block of the Einstein tensor**:
+/-- The vertical block of the Einstein tensor:
 `G(V, W) = Ric^F(V, W) - (f^# + scal / 2) ⟪V, W⟫`, with
 `f^# = Δf / f + (d - 1) ⟪grad f, grad f⟫ / f²` and the warped pairing `⟪V, W⟫`. -/
 theorem einsteinTensor_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
@@ -171,7 +181,7 @@ theorem einsteinTensor_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF 
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
-/-- **The vertical block over an Einstein fibre** `Ric^F = λ g_F`:
+/-- The vertical block over an Einstein fibre `Ric^F = λ g_F`:
 `G(V, W) = (λ / f² - f^# - scal / 2) ⟪V, W⟫`. -/
 theorem einsteinTensor_inrT_inrT_of_ricci_eq (hf : CMDiffAt 2 f x.1) {lam : ℝ}
     (hRicF : covF.ricci x.2 = lam • PseudoInnerProductSpace.innerSL)
@@ -218,7 +228,7 @@ theorem scalarCurvature_eq_of_finrank_eq_one (hf : CMDiffAt 2 f x.1) :
   field_simp
   ring
 
-/-- **The horizontal block over a one-dimensional base** with an Einstein fibre:
+/-- The horizontal block over a one-dimensional base with an Einstein fibre:
 `G(t, t) = d ((d - 1) ȧ² - ε λ) / (2 f²)` with `ε = ⟪t, t⟫` and `ȧ = df(t)`. It contains no
 second derivative of `f`: it is the Hamiltonian constraint. -/
 theorem einsteinTensor_inlT_inlT_of_finrank_eq_one (hf : CMDiffAt 2 f x.1) :
@@ -233,7 +243,7 @@ theorem einsteinTensor_inlT_inlT_of_finrank_eq_one (hf : CMDiffAt 2 f x.1) :
   field_simp
   ring
 
-/-- **The vertical block over a one-dimensional base** with an Einstein fibre:
+/-- The vertical block over a one-dimensional base with an Einstein fibre:
 `G(V, W) = ((d - 1) ä / (ε f) + (2 - d) λ / (2 f²) + (d - 1)(d - 2) ȧ² / (2 ε f²)) ⟪V, W⟫`. -/
 theorem einsteinTensor_inrT_inrT_of_finrank_eq_one (hf : CMDiffAt 2 f x.1)
     (v w : TangentSpace IF x.2) :
@@ -264,7 +274,7 @@ variable [Nontrivial EF] (hB : finrank ℝ EB = 1) {lam : ℝ}
   {T : Π b : B, TangentSpace IB b} (hT : inner ℝ (T x.1) (T x.1) = -1)
 include hB hRicF hT
 
-/-- **Friedmann's equations are Einstein's equation on a Robertson–Walker spacetime**: on a
+/-- **Friedmann's equations** are Einstein's equation on a Robertson–Walker spacetime: on a
 warped product over a one-dimensional base with a unit timelike field `T` and an Einstein fibre
 `Ric^F = λ g_F` of dimension `d ≥ 1`, Einstein's equation `G + Λ g = κ T` at `x` for a perfect
 fluid comoving with `T` holds iff
@@ -339,7 +349,7 @@ theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff (hf : CMDiffAt 2 f x.1)
 
 end RobertsonWalker
 
-/-- **Friedmann's equations in dimension `1 + 3`**: for spatial sections of constant curvature `k`
+/-- **Friedmann's equations** in dimension `1 + 3`: for spatial sections of constant curvature `k`
 (`Ric^F = 2k g_F`), Einstein's equation for a comoving perfect fluid holds at `x` iff
 `3 (ȧ² + k) / a² - Λ = κ ρ` and `-2 ä / a - (ȧ² + k) / a² + Λ = κ p`. -/
 theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three
@@ -359,7 +369,7 @@ theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three
   constructor <;> rintro ⟨h1, h2⟩ <;>
     exact ⟨by linear_combination h1, by linear_combination h2⟩
 
-/-- **Friedmann's equations are Einstein's equation**, at every point of a Robertson–Walker
+/-- **Friedmann's equations** are Einstein's equation, at every point of a Robertson–Walker
 spacetime: a warped product over a one-dimensional base with a unit timelike field `T` and an
 Einstein fibre `Ric^F = λ g_F` of dimension `d ≥ 1`, with a perfect fluid comoving with `T`. -/
 theorem satisfiesEinstein_perfectFluid_iff [Nontrivial EF] (hB : finrank ℝ EB = 1) {lam : ℝ}
@@ -385,7 +395,7 @@ variable [IsContMDiffPseudoRiemannianBundle IB 2 EB (TangentSpace IB : B → Typ
   (hRicF : covF.ricci x.2 = lam • PseudoInnerProductSpace.innerSL)
 include hB hRicF
 
-/-- **Vacuum warped products over a surface**: for a two-dimensional base and an Einstein fibre
+/-- Vacuum warped products over a surface: for a two-dimensional base and an Einstein fibre
 `Ric^F = λ g_F` of dimension `d ≥ 1`, the vacuum equation `G + Λ g = 0` holds at `x` iff the
 warping function is concircular there, `H^f = (Δf / 2) g_B`, with
 `Δf = (λ - (d - 1) ⟪grad f, grad f⟫) / f - 2Λ f / d`, and the fibre equation

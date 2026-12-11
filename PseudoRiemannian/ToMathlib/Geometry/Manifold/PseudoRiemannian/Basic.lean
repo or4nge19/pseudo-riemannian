@@ -10,61 +10,57 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemanni
 /-!
 # Pseudo-Riemannian manifolds
 
-A pseudo-Riemannian metric on `M` is a pseudo-Riemannian structure on its tangent bundle, so this
-file only specializes `Mathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian`. To say "let
-`M` be a pseudo-Riemannian manifold", write
+A pseudo-Riemannian metric on `M` is a pseudo-Riemannian structure on its tangent bundle: a
+fibrewise symmetric nondegenerate form depending `C^n` on the point
+(`IsContMDiffPseudoRiemannianBundle`, `Bundle.ContMDiffPseudoRiemannianMetric`). Its index, the
+number of negative directions, is locally constant, hence constant on a connected manifold, and
+Riemannian geometry is the case of index `0`.
+
+The following code block is the standard way to say "Let `M` be a pseudo-Riemannian manifold with
+a `C^n` metric":
 ```
 variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
 ```
-For Riemannian geometry, `[RiemannianBundle (TangentSpace I : M → Type _)]` supplies
-fibrewise pseudo-inner products through `InnerProductSpace.toPseudoInnerProductSpace`, while
-`[IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]` records smoothness.
-No
-`ofCoreOfTopology` detour is needed, since an indefinite form determines no norm.
+For a Riemannian metric, `[RiemannianBundle (TangentSpace I : M → Type _)]` supplies the fibrewise
+pseudo-inner products through `InnerProductSpace.toPseudoInnerProductSpace`, and
+`IsContMDiffPseudoRiemannianBundle` records their smoothness. An indefinite form determines no
+norm, so no `InnerProductSpace.ofCoreOfTopology` construction is involved.
 
-The musical isomorphisms are inherited: at `x` they are
-`PseudoInnerProductSpace.flatEquiv (TangentSpace I x)` and `sharpEquiv (TangentSpace I x)`, with
-inverse metric `PseudoInnerProductSpace.dualInnerSL (TangentSpace I x)`.
+The musical isomorphisms at `x` are `PseudoInnerProductSpace.flatEquiv (TangentSpace I x)` and
+`PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)`, with inverse metric
+`PseudoInnerProductSpace.dualInnerSL (TangentSpace I x)`.
 
 ## Main definitions
 
-* `PseudoRiemannianMetric I n M`: metric data on `M`; theorems are stated with the typeclasses.
+* `PseudoRiemannianMetric I n M`: a `C^n` metric on `M` as data, from which the instances that
+  theorems are stated with are produced.
 * `PseudoRiemannian.index I x`, `PseudoRiemannian.coindex I x`: the numbers of negative and of
-  positive directions at `x`, related by `coindex_add_index_eq_finrank`;
-  `index_eq_zero_of_riemannianBundle` identifies Riemannian geometry as the index-zero case.
+  positive directions at `x`.
+* `PseudoRiemannian.pseudoRiemannianMetricVectorSpace V`: the constant metric on a vector space
+  carrying a pseudo-inner product.
 
-## Main results
+## Main statements
 
-* `PseudoRiemannian.isLocallyConstant_index` and `index_eq_of_preconnectedSpace`: signature
-  constancy is a theorem, so no metric carries it as data.
+* `PseudoRiemannian.isLocallyConstant_index`, `index_eq_of_preconnectedSpace`: the index is
+  locally constant, hence constant on a connected manifold; likewise `isLocallyConstant_coindex`.
+* `PseudoRiemannian.coindex_add_index_eq_finrank`: index and coindex add up to the dimension.
+* `PseudoRiemannian.index_eq_zero_of_riemannianBundle`: a Riemannian metric has index `0`.
 
-## Acknowledgements
+## Implementation notes
 
-The design follows Sébastien Gouëzel's proposal on Zulip, see [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
-
-## Tags
-
-pseudo-Riemannian, Lorentzian, metric tensor, index, musical isomorphisms
+O'Neill asks for a smooth metric of constant index (Definition 3.1); here the metric is `C^n` for
+any `n`, continuous included, and local constancy of the index is a theorem.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983).
+  Press (1983), Definitions 3.1 and 3.2.
+* Sébastien Gouëzel, the design of pseudo-Riemannian bundles, [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
 
-## Port
+## Tags
 
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/PseudoRiemannian/Basic.lean`, under the fork's names (mode
-K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged
-copies. The smoothness field of `pseudoRiemannianMetricVectorSpace` is re-proved without the
-origin's local `backward.isDefEq.respectTransparency false` override, through
-`contMDiffAt_hom_bundle` and the identity chart of the model space
-(`TangentBundle.symmL_model_space`). The origin's `rw [contMDiffAt_section]` needs the override
-because `innerSL` is semilinear over `starRingEnd ℝ`, which agrees with `RingHom.id ℝ` only at
-default transparency. Documentation corrects the inverse-metric name and
-distinguishes fibrewise Riemannian data from metric smoothness.
+pseudo-Riemannian, Lorentzian, metric tensor, index, musical isomorphisms
 -/
 
 @[expose] public section
@@ -101,8 +97,8 @@ noncomputable def coindex (x : M) : ℕ := PseudoInnerProductSpace.coindex (Tang
 
 variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
 
-/-- **The index is locally constant.** Smoothness and pointwise nondegeneracy already force
-signature constancy, so it is nowhere assumed.
+/-- The index is locally constant: continuity and pointwise nondegeneracy of the metric force
+it, so constancy of the signature is nowhere assumed.
 
 The smoothness exponent `n` is explicit throughout this section: it occurs only in the instance
 argument, so it cannot be inferred from the conclusion. -/
@@ -124,12 +120,12 @@ lemma index_eq_of_preconnectedSpace (n : ℕ∞ω) [PreconnectedSpace M]
   (isLocallyConstant_index (I := I) n).apply_eq_of_preconnectedSpace x y
 
 omit [IsManifold I 1 M] in
-/-- **The two inertia indices add up to the dimension**, so either one determines the other and a
+/-- The two inertia indices add up to the dimension, so either one determines the other and a
 statement may be phrased in whichever signature convention the application uses. -/
 lemma coindex_add_index_eq_finrank (x : M) : coindex I x + index I x = Module.finrank ℝ E :=
   PseudoInnerProductSpace.coindex_add_index_eq_finrank (TangentSpace I x)
 
-/-- **The coindex is locally constant**, being the dimension minus the index. -/
+/-- The coindex is locally constant, being the dimension minus the index. -/
 theorem isLocallyConstant_coindex (n : ℕ∞ω)
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
     IsLocallyConstant (coindex I : M → ℕ) := by
@@ -201,8 +197,8 @@ omit [IsManifold I 1 M] in
 The fibrewise form is the one supplied by `RiemannianBundle`, through
 `InnerProductSpace.toPseudoInnerProductSpace`, so no adapter is involved.
 
-There is deliberately no `IsRiemannian` class: Mathlib's `IsRiemannianManifold` already covers
-it. -/
+The Riemannian case needs no class of its own: it is
+`[RiemannianBundle (TangentSpace I : M → Type _)]`. -/
 @[simp]
 lemma index_eq_zero_of_riemannianBundle (x : M) : index I x = 0 :=
   PseudoInnerProductSpace.index_eq_zero_of_innerProductSpace (TangentSpace I x)

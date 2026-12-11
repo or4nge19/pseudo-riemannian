@@ -23,13 +23,13 @@ is `A`.
 
 ## Main statements
 
-* `PseudoRiemannian.IsKilling.of_isIsometricImmersion`: **restriction of tangent Killing fields**.
-* `PseudoRiemannian.isKilling_of_isSkewAdjoint`: **infinitesimal linear isometries are Killing**.
+* `PseudoRiemannian.IsKilling.of_isIsometricImmersion`: restriction of tangent Killing fields.
+* `PseudoRiemannian.isKilling_of_isSkewAdjoint`: infinitesimal linear isometries are Killing.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 9 (Example 29, Exercise 7).
+  Press (1983), Example 9.29(2) and Exercise 9.7(a).
 -/
 
 public section
@@ -52,7 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)]
 
-/-- **A Killing field tangent to a semi-Riemannian submanifold restricts to a Killing field**
+/-- A Killing field tangent to a semi-Riemannian submanifold restricts to a Killing field
 (O'Neill, Exercise 9.7(a)): if `ι` is an isometric immersion, `X` is Killing on `N` and the
 differentiable field `K` on `M` satisfies `dι K = X ∘ ι`, then `K` is Killing. -/
 theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIsometricImmersion ι)
@@ -84,7 +84,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **Infinitesimal linear isometries are Killing** (O'Neill, Example 9.29(2)): for a
+/-- Infinitesimal linear isometries are Killing (O'Neill, Example 9.29(2)): for a
 skew-adjoint `A`, the linear field `y ↦ A y` of `V` is Killing for the constant metric, in every
 signature. Its flat covariant derivative is `A`. -/
 theorem isKilling_of_isSkewAdjoint {A : V →L[ℝ] V}

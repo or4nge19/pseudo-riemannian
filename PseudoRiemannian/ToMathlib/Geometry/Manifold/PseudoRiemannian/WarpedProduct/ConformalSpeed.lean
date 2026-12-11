@@ -10,6 +10,19 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 
 /-!
 # The causal speed bound in a round Robertson–Walker metric
+
+On the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)` and the round sphere `Sⁿ ⊆ V`,
+time-oriented by `∂_t`, the velocity of a differentiable curve `(t(s), x(s))` is future causal iff
+`t' > 0` and `f(t)² ‖x'‖² ≤ t'²`, where `x'` is computed in `V`: in conformal time `η` the angular
+speed is at most one.
+
+## Main statements
+
+* `PseudoRiemannian.RobertsonWalker.isFutureCausal_velocity_iff`: the causal speed bound.
+
+## Tags
+
+Robertson–Walker spacetime, causal curve, conformal time
 -/
 
 public section

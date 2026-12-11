@@ -11,8 +11,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDer
 /-!
 # Fibre derivative of kinetic energy
 
-On a real vector bundle the fibre derivative of `g(v,v)/2` is the covector `g(v,·)`.
-The metric may vary arbitrarily with the base point because the derivative is taken in one fibre.
+On a real vector bundle with a pseudo-inner product on each fibre, the fibre derivative of the
+kinetic energy `v ↦ ⟪v, v⟫ / 2` is the covector `⟪v, ·⟫`. The pseudo-inner products may vary
+arbitrarily with the base point, since the derivative is taken in one fibre.
+
+## Main statements
+
+* `PseudoInnerProductSpace.hasFDerivAt_inner_self_div_two`: in a pseudo-inner product space, the
+  derivative of `w ↦ ⟪w, w⟫ / 2` at `v` is `⟪v, ·⟫`.
+* `Bundle.fiberDeriv_inner_self_div_two`: the fibre derivative of `v ↦ ⟪v, v⟫ / 2` is `⟪v, ·⟫`.
 -/
 
 public section

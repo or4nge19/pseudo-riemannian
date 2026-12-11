@@ -26,27 +26,22 @@ normal part is the second fundamental form `-(g / c) ι`: this is the **Gauss fo
 `D_u (dι Y) = dι (∇_u Y) - (⟪u, Y⟫ / c) ι`. Pairing the curvature with a tangent vector and
 applying the Gauss formula at nearby points, the ambient second derivatives cancel by the
 derivation identity of the Lie bracket (`VectorField.mvfderiv_mlieBracket`), and what remains is
-**constant curvature `1 / c`**: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`. Ricci and scalar
-curvature follow from `Curvature/Scalar.lean`.
+constant curvature `1 / c`: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`. Ricci and scalar curvature
+follow (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
+`CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`).
 
 Nothing depends on the signature of `W` or on the sign of `c`. Round spheres of radius `a`
-(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c = ℓ²` in
-Minkowski space), anti-de Sitter space and hyperbolic space (`c = -ℓ²`) are all instances; the
-pseudosphere manifolds of the last three are constructed separately.
-
-Theorems about the induced metric take the fibrewise instance
-`[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` with the hypothesis that `ι` is an isometric
-immersion (`PseudoRiemannian.IsIsometricImmersion`, O'Neill 4.42) into `W` with its constant
-metric; `IsQuadricImmersion.metric` installs the pullback metric and
-`IsQuadricImmersion.isIsometricImmersion_metric` discharges the hypothesis. Such a theorem takes
-the isometric immersion before the quadric hypothesis, so that `h.curvatureTensor_eq hι` reads the
-bundled map from `hι`.
+(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c > 0` in
+Minkowski space), anti-de Sitter space and hyperbolic space (`c < 0`) are all instances; the last
+three are pseudospheres `pseudosphere V c`.
 
 ## Main definitions
 
 * `PseudoRiemannian.IsQuadricImmersion I n ι c`: `ι : M → W` is a `C^n` immersion of codimension
   one into the quadric `⟪y, y⟫ = c`, `c ≠ 0`.
 * `PseudoRiemannian.IsQuadricImmersion.metric`: the induced metric of a smooth quadric.
+* `PseudoRiemannian.sphere.metric`: the metric of the round unit sphere, a global instance on the
+  tangent spaces of `Metric.sphere (0 : V) 1`.
 
 ## Main statements
 
@@ -54,34 +49,52 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `finiteDimensional`, `inner_self_ne_zero`, `contMDiffAt`, `mdifferentiableAt`, `injective`,
   `of_le`: basic API; `of_injective` builds a quadric from injectivity of `dι`.
 * `inner_mvfderiv`: the position vector is normal, `⟪ι x, dι u⟫ = 0`.
-* `range_mvfderiv`: **the image of `dι` is `(ι x)^⊥`**; `exists_mvfderiv_eq`,
+* `range_mvfderiv`: the image of `dι` is `(ι x)^⊥`; `exists_mvfderiv_eq`,
   `exists_eq_smul_add_mvfderiv` split `W` into normal and tangent parts.
 * `eq_zero_of_inner_mvfderiv`: the induced form is nondegenerate.
 * `inner_mvfderiv_mvfderiv`: the normal part of `D_u (dι Y)` is `-⟪dι Y, dι u⟫`.
 * `smul`: `a • ι` is a quadric immersion into `⟪y, y⟫ = a² c`.
 * `inner_metric`, `isIsometricImmersion_metric`: the installed metric makes `ι` isometric.
-* `index_add_ite`: **`index M + [c < 0] = index W`**.
-* `mvfderiv_cov`: **the Gauss formula**.
+* `index_add_ite`: `index M + [c < 0] = index W`.
+* `mvfderiv_cov`: the **Gauss formula**.
 * `inner_cov_cov`: second covariant derivatives paired with a tangent vector.
-* `curvatureTensor_eq`, `hasConstantCurvature`: **`R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`**,
+* `curvatureTensor_eq`, `hasConstantCurvature`: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`,
   constant curvature `1 / c` (O'Neill, Proposition 4.29).
 * `ricci_eq`, `scalarCurvature_eq`: `Ric = ((n - 1) / c) g` and `scal = n (n - 1) / c`.
 
 Round spheres, in `PseudoRiemannian`:
 * `isQuadricImmersion_coe_sphere`, `isQuadricImmersion_smul_coe_sphere`: the unit sphere and
   the sphere of radius `a` are quadrics, `c = 1` and `c = a²`.
-* `sphere.metric`: the metric of the unit sphere, a global instance;
-  `isIsometricImmersion_coe_sphere`, `index_coe_sphere`,
+* `isIsometricImmersion_coe_sphere`, `index_coe_sphere`,
   `hasConstantCurvature_leviCivitaConnection_sphere`,
-  `scalarCurvature_leviCivitaConnection_sphere`: it is Riemannian, of constant curvature `1` and
-  scalar curvature `n (n - 1)`.
+  `scalarCurvature_leviCivitaConnection_sphere`: the unit sphere is Riemannian, of constant
+  curvature `1` and scalar curvature `n (n - 1)`.
 * `index_smul_coe_sphere`, `scalarCurvature_smul_coe_sphere`: the metric of the sphere of radius
   `a` is Riemannian, with scalar curvature `n (n - 1) / a²`.
+
+## Implementation notes
+
+Theorems about the induced metric take the fibrewise instance
+`[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` with the hypothesis that `ι` is an isometric
+immersion (`PseudoRiemannian.IsIsometricImmersion`, O'Neill, Definition 4.42) into `W` with its
+constant metric; `IsQuadricImmersion.metric` installs the pullback metric and
+`IsQuadricImmersion.isIsometricImmersion_metric` discharges the hypothesis. The isometric
+immersion comes before the quadric hypothesis, so that `h.curvatureTensor_eq hι` reads the
+bundled map from `hι`.
+
+The unit sphere of a Euclidean space `V` has two carriers, Mathlib's `Metric.sphere (0 : V) 1` with
+the instance `PseudoRiemannian.sphere.metric` and `pseudosphere V 1` with
+`PseudoRiemannian.pseudosphere.metric`, and the analytic diffeomorphism
+`pseudosphere.diffeomorphSphere` between them is not shown to be an isometry.
+
+O'Neill states Lemma 4.27 and Proposition 4.29 for the hyperquadrics of `ℝ^{n+1}_ν`; here `ι` is
+any isometric immersion of codimension one into a level set `⟪y, y⟫ = c`, not necessarily
+injective.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), chapter 4 (semi-Riemannian submanifolds and hyperquadrics).
+  Press (1983), Lemma 4.27, Proposition 4.29 and Definition 4.42.
 -/
 
 open Bundle NormedSpace PseudoInnerProductSpace
@@ -96,7 +109,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[expose] public section
 
-/-- **A quadric immersion** `ι : M → W` onto a level set `⟪y, y⟫ = c ≠ 0` of a pseudo-inner
+/-- A _quadric immersion_ `ι : M → W` into a level set `⟪y, y⟫ = c ≠ 0` of a pseudo-inner
 product space: a `C^n` map which is an immersion in the sense of differentials, of codimension
 one, taking values in the quadric. The round sphere of radius `a` (`c = a²`), de Sitter space
 (`c = ℓ²` in a Lorentzian `W`), anti-de Sitter and hyperbolic space (`c = -ℓ²`) are the examples.
@@ -126,7 +139,7 @@ public section
 theorem finiteDimensional (h : IsQuadricImmersion I n ι c) : FiniteDimensional ℝ W :=
   Module.finite_of_finrank_pos (by rw [h.finrank_eq]; exact Nat.succ_pos _)
 
-/-- **A quadric from an injective differential**: in finite dimension an injective `dι` has a
+/-- A quadric from an injective differential: in finite dimension an injective `dι` has a
 continuous left inverse. -/
 theorem of_injective (hι : ContMDiff I 𝓘(ℝ, W) n ι) (hc : c ≠ 0)
     (hself : ∀ x, inner ℝ (ι x) (ι x) = c) (hinj : ∀ x, Function.Injective (mvfderiv I ι x))
@@ -157,12 +170,12 @@ theorem contMDiffAt (h : IsQuadricImmersion I n ι c) (x : M) (hm : m ≤ n) :
 theorem mdifferentiableAt (h : IsQuadricImmersion I n ι c) (x : M) : MDiffAt ι x :=
   (h.isDiffImmersionAt x).mdifferentiableAt
 
-/-- **The differential of a quadric immersion is injective.** -/
+/-- The differential of a quadric immersion is injective. -/
 theorem injective (h : IsQuadricImmersion I n ι c) (x : M) :
     Function.Injective (mvfderiv I ι x) := fun u v huv ↦
   (h.isDiffImmersionAt x).mfderiv_injective (by simpa [mvfderiv] using huv)
 
-/-- **The position vector is normal**: differentiating `⟪ι, ι⟫ = c` gives `⟪ι x, dι u⟫ = 0`. -/
+/-- The position vector is normal: differentiating `⟪ι, ι⟫ = c` gives `⟪ι x, dι u⟫ = 0`. -/
 theorem inner_mvfderiv (h : IsQuadricImmersion I n ι c) (x : M) (u : TangentSpace I x) :
     inner ℝ (ι x) (mvfderiv I ι x u) = 0 := by
   have hconst : (fun y ↦ inner ℝ (ι y) (ι y)) = fun _ ↦ c := funext h.inner_self
@@ -171,7 +184,7 @@ theorem inner_mvfderiv (h : IsQuadricImmersion I n ι c) (x : M) (u : TangentSpa
     PseudoInnerProductSpace.inner_comm (mvfderiv I ι x u)] at hd
   linarith
 
-/-- **The tangent space is the orthogonal complement of the position vector**: the image of
+/-- The tangent space is the orthogonal complement of the position vector: the image of
 `dι` is `(ι x)^⊥`, by codimension one. -/
 theorem range_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c) (x : M) :
     (mvfderiv I ι x).range = (innerSL (𝕜 := ℝ) (E := W)).toBilinForm.orthogonal (ℝ ∙ ι x) := by
@@ -198,7 +211,7 @@ theorem exists_eq_smul_add_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImme
     (by rw [h.finrank_eq]; rfl) z
   rwa [h.inner_self] at key
 
-/-- **The induced form is nondegenerate**: `x^⊥` is a nondegenerate hyperplane. -/
+/-- The induced form is nondegenerate: `x^⊥` is a nondegenerate hyperplane. -/
 theorem eq_zero_of_inner_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c)
     {x : M} {v : TangentSpace I x}
     (hv : ∀ w, inner ℝ (mvfderiv I ι x v) (mvfderiv I ι x w) = 0) : v = 0 := by
@@ -222,7 +235,7 @@ theorem inner_mvfderiv_mvfderiv [IsManifold I 1 M] (h : IsQuadricImmersion I n �
   rw [hzero, mvfderiv_const, zero_apply] at hd
   linarith
 
-/-- **Rescaling a quadric**: `a • ι` lies on `⟪y, y⟫ = a² c`. -/
+/-- Rescaling a quadric: `a • ι` lies on `⟪y, y⟫ = a² c`. -/
 theorem smul (h : IsQuadricImmersion I n ι c) {a : ℝ} (ha : a ≠ 0) :
     IsQuadricImmersion I n (fun x ↦ a • ι x) (a ^ 2 * c) :=
   .of_injective ((a • ContinuousLinearMap.id ℝ W).contMDiff.comp h.contMDiff)
@@ -250,7 +263,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 
 @[expose] public section
 
-/-- **The metric induced on a smooth quadric**, the pullback `⟪u, v⟫ = ⟪dι u, dι v⟫` of the
+/-- The metric induced on a smooth quadric, the pullback `⟪u, v⟫ = ⟪dι u, dι v⟫` of the
 metric of `W`. -/
 noncomputable def metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) :
     PseudoRiemannianMetric I ∞ M :=
@@ -275,7 +288,7 @@ theorem inner_metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) (x
     infer_instance
   Bundle.ContMDiffPseudoRiemannianMetric.inner_pullback_vectorSpace _ _ x u v
 
-/-- **The installed metric makes a smooth quadric an isometric immersion**: the hypothesis of the
+/-- The installed metric makes a smooth quadric an isometric immersion: the hypothesis of the
 theorems below. -/
 theorem isIsometricImmersion_metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) :
     letI := h.metric.toPseudoInnerProductSpace
@@ -300,7 +313,7 @@ variable {I} {n : ℕ∞ω} {c : ℝ} [FiniteDimensional ℝ E]
 
 public section
 
-/-- **The index of a quadric**: `index M + [c < 0] = index W`. A spacelike quadric (`c > 0`,
+/-- The index of a quadric: `index M + [c < 0] = index W`. A spacelike quadric (`c > 0`,
 e.g. de Sitter space in Minkowski space) keeps the index of `W`; a timelike one (`c < 0`, e.g.
 anti-de Sitter or hyperbolic space) loses one negative direction. -/
 theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
@@ -397,7 +410,7 @@ theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
     ContinuousLinearMap.smulRight_apply, PseudoInnerProductSpace.inner_add_left,
     PseudoInnerProductSpace.real_inner_smul_left, h.inner_mvfderiv, mul_zero, add_zero, ← hg]
 
-/-- **A quadric has constant curvature `1 / c`** (O'Neill, Proposition 4.29, through the Gauss
+/-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29, through the Gauss
 equation): `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`, for every Levi-Civita connection of the induced
 metric and in every signature. Pairing with a tangent vector `t`, the Gauss formula reduces each
 term to `⟪D D (dι Z), dι t⟫` plus a multiple of the metric; the second derivatives cancel by the
@@ -424,18 +437,18 @@ theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
     X, Y, Z, extend_apply_self]
   ring
 
-/-- **A quadric has constant curvature `1 / c`** (O'Neill, Proposition 4.29), as a predicate. -/
+/-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29), as a predicate. -/
 theorem hasConstantCurvature (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) : cov.HasConstantCurvature c⁻¹ :=
   fun x ↦ h.curvatureTensor_eq hι hcov x
 
-/-- **Ricci curvature of a quadric**: `Ric = ((n - 1) / c) g` in dimension `n`. -/
+/-- Ricci curvature of a quadric: `Ric = ((n - 1) / c) g` in dimension `n`. -/
 theorem ricci_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (x : M) :
     cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.innerSL :=
   (h.hasConstantCurvature hι hcov x).ricci_eq
 
-/-- **Scalar curvature of a quadric**: `scal = n (n - 1) / c` in dimension `n`. -/
+/-- Scalar curvature of a quadric: `scal = n (n - 1) / c` in dimension `n`. -/
 theorem scalarCurvature_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsLeviCivitaConnection) (x : M) :
     cov.scalarCurvature x =
@@ -458,7 +471,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
 
 public section
 
-/-- **The unit sphere is a quadric**, `⟪p, p⟫ = 1`, through Mathlib's inclusion. -/
+/-- The unit sphere is a quadric, `⟪p, p⟫ = 1`, through Mathlib's inclusion. -/
 theorem isQuadricImmersion_coe_sphere :
     IsQuadricImmersion (𝓡 n) ∞ ((↑) : Metric.sphere (0 : V) 1 → V) 1 :=
   .of_injective contMDiff_coe_sphere one_ne_zero
@@ -467,17 +480,19 @@ theorem isQuadricImmersion_coe_sphere :
     (by rw [Fact.out (p := Module.finrank ℝ V = n + 1), finrank_euclideanSpace_fin])
 
 variable (V n) in
-/-- **The metric of the round unit sphere**, induced by its inclusion in `V`; it is the global
+/-- The metric of the round unit sphere, induced by its inclusion in `V`; it is the global
 instance on the tangent spaces of `Metric.sphere (0 : V) 1`, so that
 `leviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)` is its Levi-Civita connection. -/
 @[expose] noncomputable def sphere.metric :
     PseudoRiemannianMetric (𝓡 n) ∞ (Metric.sphere (0 : V) 1) :=
   isQuadricImmersion_coe_sphere.metric
 
+/-- The metric `sphere.metric` on each tangent space of the round unit sphere. -/
 noncomputable instance sphere.instPseudoInnerProductSpaceTangentSpace
     (p : Metric.sphere (0 : V) 1) : PseudoInnerProductSpace ℝ (TangentSpace (𝓡 n) p) :=
   (sphere.metric V n).toPseudoInnerProductSpace p
 
+/-- The metric of the round unit sphere is smooth. -/
 instance sphere.instIsContMDiffPseudoRiemannianBundle :
     IsContMDiffPseudoRiemannianBundle (𝓡 n) ∞ (EuclideanSpace ℝ (Fin n))
       (TangentSpace (𝓡 n) : Metric.sphere (0 : V) 1 → Type _) :=
@@ -487,7 +502,7 @@ section Isometric
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **The inclusion of the round unit sphere is an isometric immersion.** -/
+/-- The inclusion of the round unit sphere is an isometric immersion. -/
 theorem isIsometricImmersion_coe_sphere :
     IsIsometricImmersion (⟨(↑), contMDiff_coe_sphere (n := n)⟩ :
       C^1⟮(𝓡 n), Metric.sphere (0 : V) 1; 𝓘(ℝ, V), V⟯) :=
@@ -495,21 +510,21 @@ theorem isIsometricImmersion_coe_sphere :
 
 end Isometric
 
-/-- **The round unit sphere is Riemannian.** -/
+/-- The round unit sphere is Riemannian. -/
 theorem index_coe_sphere (p : Metric.sphere (0 : V) 1) : index (𝓡 n) p = 0 := by
   have : FiniteDimensional ℝ V := Module.finite_of_finrank_eq_succ (n := n) Fact.out
   have key := (isQuadricImmersion_coe_sphere (V := V) (n := n)).index_add_ite
     isIsometricImmersion_coe_sphere p
   simpa [PseudoInnerProductSpace.index_eq_zero_of_innerProductSpace] using key
 
-/-- **The round unit sphere has constant curvature `1`** (O'Neill, Proposition 4.29). -/
+/-- The round unit sphere has constant curvature `1` (O'Neill, Proposition 4.29). -/
 theorem hasConstantCurvature_leviCivitaConnection_sphere :
     (CovariantDerivative.leviCivitaConnection (𝓡 n)
       (Metric.sphere (0 : V) 1)).HasConstantCurvature 1 := by
   simpa using isQuadricImmersion_coe_sphere.hasConstantCurvature isIsometricImmersion_coe_sphere
     (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection _)
 
-/-- **The round unit `n`-sphere has scalar curvature `n (n - 1)`.** -/
+/-- The round unit `n`-sphere has scalar curvature `n (n - 1)`. -/
 theorem scalarCurvature_leviCivitaConnection_sphere (p : Metric.sphere (0 : V) 1) :
     (CovariantDerivative.leviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)).scalarCurvature p =
       n * (n - 1) := by
@@ -517,12 +532,12 @@ theorem scalarCurvature_leviCivitaConnection_sphere (p : Metric.sphere (0 : V) 1
     isIsometricImmersion_coe_sphere
     (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection _) p
 
-/-- **The sphere of radius `a` is a quadric**, `⟪p, p⟫ = a²`. -/
+/-- The sphere of radius `a` is a quadric, `⟪p, p⟫ = a²`. -/
 theorem isQuadricImmersion_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
     IsQuadricImmersion (𝓡 n) ∞ (fun p : Metric.sphere (0 : V) 1 ↦ a • (p : V)) (a ^ 2) := by
   simpa using isQuadricImmersion_coe_sphere.smul ha
 
-/-- The metric induced on a round sphere is Riemannian. -/
+/-- The metric induced on the round sphere of radius `a` is Riemannian. -/
 theorem index_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) (p : Metric.sphere (0 : V) 1) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric
       |>.toPseudoInnerProductSpace
@@ -534,7 +549,7 @@ theorem index_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) (p : Metric.sphere (0 : V
   have ha2 : ¬a ^ 2 < 0 := not_lt.mpr (sq_nonneg a)
   simpa [ha2] using key
 
-/-- **The round `n`-sphere of radius `a` has scalar curvature `n (n - 1) / a²`**, for every
+/-- The round `n`-sphere of radius `a` has scalar curvature `n (n - 1) / a²`, for every
 Levi-Civita connection of the induced metric (for instance `leviCivitaConnection`). -/
 theorem scalarCurvature_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric

@@ -11,33 +11,29 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lore
 # Vector spaces as pseudo-Riemannian manifolds, and Minkowski spacetime
 
 A vector space carrying a pseudo-inner product is a pseudo-Riemannian manifold over itself, with
-the constant metric `PseudoRiemannian.pseudoRiemannianMetricVectorSpace`. Its index at every point is the
-index of the form, so it is Lorentzian exactly when that index is `1`.
+the constant metric `PseudoRiemannian.pseudoRiemannianMetricVectorSpace`. Its index at every point
+is the index of the form, so it is Lorentzian exactly when that index is `1`.
 
-Applied to `PseudoInnerProductSpace.prodDiff F ℝ` — the form `⟪x, x'⟫ - t t'` on `F × ℝ` — this
-produces **Minkowski spacetime** over an arbitrary Euclidean space part `F`, in the
-`(-, +, …, +)` convention. Taking `F := EuclideanSpace ℝ (Fin 3)` gives the physical case.
+Applied to `PseudoInnerProductSpace.prodDiff F ℝ`, the form `⟪x, x'⟫ - t t'` on `F × ℝ`, this
+gives Minkowski spacetime over an arbitrary finite-dimensional inner product space `F`, of
+signature `(-, +, …, +)`; `F := EuclideanSpace ℝ (Fin 3)` gives four-dimensional Minkowski
+spacetime. These are the witnesses that `PseudoRiemannian.IsLorentzian` is inhabited.
 
-These are the witnesses that make `PseudoRiemannian.IsLorentzian` non-vacuous.
+## Main definitions
 
-## Main results
+* `PseudoRiemannian.tangentPseudoInnerProductSpace V`: the fibrewise pseudo-inner products of the
+  constant metric on the tangent spaces of `V`.
 
-* `PseudoRiemannian.index_vectorSpace`: the index of the constant metric is the index of the form
-* `PseudoRiemannian.isLorentzian_vectorSpace`: index `1` makes the vector space Lorentzian
-* `PseudoRiemannian.isLorentzian_prodDiff`: Minkowski spacetime `F × ℝ` is Lorentzian
+## Main statements
+
+* `PseudoRiemannian.index_vectorSpace`: the index of the constant metric is the index of the form.
+* `PseudoRiemannian.isLorentzian_vectorSpace`: a form of index `1` makes the vector space
+  Lorentzian.
+* `PseudoRiemannian.isLorentzian_prodDiff`: Minkowski spacetime `F × ℝ` is Lorentzian.
 
 ## Tags
 
 Minkowski, Lorentzian, pseudo-Riemannian, spacetime, signature
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/PseudoRiemannian/Minkowski.lean`, under the fork's names
-(mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged
-copies. The module docstring corrects the namespace of `pseudoRiemannianMetricVectorSpace`;
-declaration bodies are unchanged.
 -/
 
 @[expose] public section
@@ -62,7 +58,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 the index of the form. -/
 lemma index_vectorSpace (x : V) : index 𝓘(ℝ, V) x = PseudoInnerProductSpace.index V := rfl
 
-/-- **A vector space whose pseudo-inner product has index one is a Lorentzian manifold.** -/
+/-- A vector space whose pseudo-inner product has index one is a Lorentzian manifold. -/
 lemma isLorentzian_vectorSpace (h : PseudoInnerProductSpace.index V = 1) :
     IsLorentzian 𝓘(ℝ, V) V :=
   ⟨fun x ↦ (index_vectorSpace V x).trans h⟩
@@ -75,7 +71,7 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
-/-- **Minkowski spacetime is a Lorentzian manifold.**
+/-- Minkowski spacetime is a Lorentzian manifold.
 
 The underlying vector space is `F × ℝ` with the form `⟪x, x'⟫ - t t'`, whose index is
 `Module.finrank ℝ ℝ = 1` by `PseudoInnerProductSpace.index_prodDiff`. Taking

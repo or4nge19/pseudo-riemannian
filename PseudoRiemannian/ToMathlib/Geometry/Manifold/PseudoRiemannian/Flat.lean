@@ -12,9 +12,16 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # The Levi-Civita connection of a constant nondegenerate form
 
-The flat connection on the native tangent bundle preserves every constant pseudo-inner product
-and has zero torsion. Consequently it agrees with the constructed Levi-Civita connection on
-differentiable section germs, for every signature.
+On a finite-dimensional vector space `V` with a pseudo-inner product of any signature, the flat
+connection `CovariantDerivative.trivialTangent ℝ V` of the tangent bundle preserves the constant
+metric and has zero torsion, so it is a Levi-Civita connection. By uniqueness
+(`CovariantDerivative.IsLeviCivitaConnection.uniqueness`) every Levi-Civita connection of `V`
+agrees with it on differentiable fields.
+
+## Main statements
+
+* `PseudoRiemannian.isMetricCompatible_trivialTangent`: the flat connection preserves the metric.
+* `PseudoRiemannian.isLeviCivitaConnection_trivialTangent`: it is a Levi-Civita connection.
 -/
 
 public noncomputable section

@@ -12,34 +12,31 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 /-!
 # The fundamental lemma for symmetric two-tensors
 
-noether's integral fundamental lemma
-(`Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`) recovers a continuous
-function from its integrals against test functions. The variation of a metric is a symmetric
-two-tensor, so an action principle needs the tensor form: a continuous symmetric field of bilinear
-forms `S` is determined by the integrals `∫ ⟨h, S⟩_g dvol_g` against
-the compactly supported symmetric fields `h` of class `C^n`, in every signature.
+The fundamental lemma of the calculus of variations
+(`Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`) recovers a continuous function
+from its integrals against test functions. This file proves its tensor form, in every signature:
+a continuous symmetric field of bilinear forms `S` on a pseudo-Riemannian manifold is determined by
+the integrals `∫ ⟨h, S⟩_g dvol_g` against the symmetric fields `h` of class `C^n` vanishing off a
+compact set. The variation of a metric is such a field, so this is the form an action principle
+for metrics needs.
+
+## Main statements
 
 * `PseudoInnerProductSpace.metricInner_smulRight_innerSL`: `⟨v♭ ⊗ v♭, S⟩_g = S(v, v)`.
-* `PseudoRiemannian.eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`: **two
-  continuous symmetric fields with the same integrals against every test field agree**, and
-  `eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero`.
+* `PseudoRiemannian.eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`: the
+  **fundamental lemma** for symmetric two-tensors: two continuous symmetric fields with the same
+  integrals against every test field agree.
+* `PseudoRiemannian.eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero`: the
+  homogeneous form.
 
-**Route.** At `x₀` and `v`, a global `C^n` vector field `X` with `X x₀ = v`
-(`FiberBundle.extend` cut off by a bump, `ContMDiffOn.exists_contMDiff_section_eq_nhds`) gives the
-test fields `χ X♭ ⊗ X♭`, whose pairing with `S` is `χ S(X, X)`; noether's lemma kills `S(X, X)`, so
-`S(v, v) = 0`, and polarization (symmetry of `S`) gives `S x₀ = 0`.
+## Implementation notes
 
-**Hypotheses.**
-* `S` (or `A`, `B`) symmetric: FORCED (an antisymmetric continuous `S ≠ 0` pairs to zero with every
-  symmetric `h`, `metricInner_eq_zero_of_symm_of_antisymm`).
-* `S` continuous: FORCED (`S` nonzero at one point only: every integral vanishes).
-* `T2Space M`: ROUTE (noether's continuous fundamental lemma and integrability criterion, and the
-  bump-function extension of a tangent vector).
-* The metric of class `C^n`: ROUTE (it makes the test fields `X♭ ⊗ X♭` of class `C^n`).
-* `IsManifold I (n + 1) M`, `n : ℕ`: ROUTE (the tangent bundle is of class `C^n`,
-  `TangentBundle.contMDiffVectorBundle`, so `v` extends to a `C^n` field; bump functions are `C^n`
-  already at class `n`, `SmoothBumpFunction.contMDiff_of_le`). `IsManifold I 1 M`, which it implies,
-  is stated for elaboration: it gives the tangent bundle the topology the metric's binder needs.
+At `x₀` and `v`, a global `C^n` vector field `X` with `X x₀ = v`
+(`ContMDiffOn.exists_contMDiff_section_eq_nhds`, from `FiberBundle.extend` and a bump function)
+gives the test fields `χ X♭ ⊗ X♭`, whose pairing with `S` is `χ S(X, X)`; the scalar lemma kills
+`S(X, X)`, so `S(v, v) = 0`, and polarization gives `S x₀ = 0`. Symmetry of `S` cannot be dropped:
+an antisymmetric `S` pairs to zero with every symmetric `h`
+(`PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm`).
 -/
 
 open Bundle Set Filter Module PseudoInnerProductSpace
@@ -53,7 +50,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- **The pairing with a square**: `⟨v♭ ⊗ v♭, S⟩_g = S(v, v)` for every bilinear form `S`, in
+/-- The pairing with a square: `⟨v♭ ⊗ v♭, S⟩_g = S(v, v)` for every bilinear form `S`, in
 every signature. The composite `♯ ∘ (v♭ ⊗ v♭) ∘ ♯ ∘ S` is the rank-one map `u ↦ S(u, v) v`. -/
 theorem metricInner_smulRight_innerSL (v : V) (S : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner ((innerSL (𝕜 := ℝ) v).smulRight (innerSL (𝕜 := ℝ) v)) S = S v v := by
@@ -80,11 +77,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-/-- **The fundamental lemma for symmetric two-tensors** (du Bois-Reymond, tensor form), in every
+/-- The **fundamental lemma** for symmetric two-tensors (du Bois-Reymond, tensor form), in every
 signature: two continuous symmetric fields of bilinear forms `A`, `B` with
 `∫ ⟨h, A⟩_g dvol_g = ∫ ⟨h, B⟩_g dvol_g` for every symmetric field `h` of class `C^n` vanishing off
 a compact set are equal. At `x₀`, the test fields `χ X♭ ⊗ X♭` with `X x₀ = v` reduce it to
-noether's scalar lemma for `(A - B)(X, X)`
+the scalar lemma for `(A - B)(X, X)`
 (`Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`), and symmetry recovers
 `A x₀ - B x₀` from its diagonal. -/
 theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
@@ -183,7 +180,7 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
   simp only [Pi.sub_apply, hpair, hf_def, smul_eq_mul]
   ring
 
-/-- **The fundamental lemma for symmetric two-tensors, homogeneous form**: a continuous
+/-- The **fundamental lemma** for symmetric two-tensors, homogeneous form: a continuous
 symmetric field of bilinear forms with `∫ ⟨h, S⟩_g dvol_g = 0` for every symmetric test field `h`
 of class `C^n` is zero (`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`). -/
 theorem eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero

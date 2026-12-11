@@ -13,14 +13,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # Velocities of curves in products
 
-* `PseudoRiemannian.velocity_prod`: the velocity of a curve in a product manifold is the sum of
-  the horizontal and vertical lifts (`inlT`, `inrT`) of the velocities of its components.
+The velocity of a curve `γ` in a product manifold `B × F` is the sum of the horizontal and
+vertical lifts of the velocities of its components `Prod.fst ∘ γ` and `Prod.snd ∘ γ`.
 
-It is a statement about manifolds, with no metric. It sits in `PseudoRiemannian/` because its
-carriers do: `inlT`, `inrT` and `inlT_add_inrT` (`PseudoRiemannian/WarpedProduct/Basic.lean`). Its
-other carrier, `velocity_comp_left`, and the open-subset statement
-`TopologicalSpace.Opens.tangentSpaceCastModel_velocity` are in `IntegralCurve/Basic.lean`; the
-owed move of `inlT`, `inrT`, `inlT_add_inrT` and of this file is in `docs/FidelityAudit.md`.
+## Main statements
+
+* `PseudoRiemannian.velocity_prod`: the velocity of a curve in a product is
+  `inlT (velocity (Prod.fst ∘ γ)) + inrT (velocity (Prod.snd ∘ γ))`.
+
+## Implementation notes
+
+The statement involves no metric; it is stated with the lifts `PseudoRiemannian.inlT` and
+`PseudoRiemannian.inrT` of `WarpedProduct/Basic.lean` and with `velocity_comp_left`.
 -/
 
 public section
@@ -37,8 +41,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
   {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
 
-/-- **The velocity of a curve in a product** is the sum of the lifts of the velocities of its
-two components. -/
+/-- The velocity of a curve in a product is the sum of the lifts of the velocities of its two
+components. -/
 theorem velocity_prod {γ : ℝ → B × F} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) (IB.prod IF) γ t) :
     (velocity (IB.prod IF) γ t).2 = inlT IB IF (γ t) (velocity IB (Prod.fst ∘ γ) t).2 +

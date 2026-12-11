@@ -12,11 +12,32 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 /-!
 # Radial geometry in normal coordinates
 
-The signed squared radius in normal coordinates has gradient twice the radial vector,
-in every signature, including null directions. The normal coordinates and the radial pairing
-identity are obtained from the exponential map and the Gauss lemma. Its squared gradient is
-`4 Q`, and its only critical point is the centre. Off the null cone, `ρ = √|Q|` is as regular as
-the exponential map and satisfies the signed eikonal equation `⟪∇ρ, ∇ρ⟫ = sign(Q)`.
+Let `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on which it is a partial
+diffeomorphism, and `Q = ⟪Φ⁻¹ ·, Φ⁻¹ ·⟫` the signed squared radius on its image. In every
+signature, null directions included, the gradient of `Q` is twice the radial vector field,
+`grad Q (Φ v) = 2 dΦ_v v` (O'Neill, Corollary 5.3), its square is `⟪grad Q, grad Q⟫ = 4 Q`, and
+its only zero is `p`. Off the null cone the radius `ρ = √|Q|` is as regular as `exp_p` and
+satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
+
+## Main statements
+
+* `CovariantDerivative.IsLeviCivitaConnection.exists_partialDiffeomorph_exp_gradient`:
+  `grad Q = 2 P` for the radial field `P` (O'Neill, Corollary 5.3), `⟪grad Q, grad Q⟫ = 4 Q`, and
+  `grad Q` vanishes only at `p`.
+* `CovariantDerivative.IsLeviCivitaConnection.exists_partialDiffeomorph_exp_radius`: the radial
+  eikonal equation off the null cone.
+
+## Implementation notes
+
+Normal coordinates have no definition here: both statements provide `r > 0` and a partial
+diffeomorphism `Φ` defined on `ball 0 r` that agrees with `exp_p`, and hold on that ball, where
+the Gauss lemma (`CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`) holds.
+O'Neill states Corollary 5.3 on every normal neighbourhood.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Lemma 5.1 and Corollary 5.3.
 -/
 
 open Set Filter Metric ContinuousLinearMap NormedSpace PseudoRiemannian
@@ -34,8 +55,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace CovariantDerivative.IsLeviCivitaConnection
 
-/-- **The gradient of the signed squared radius** is twice the radial vector in normal
-coordinates. This holds on a normal neighbourhood in every signature, including its null cone. -/
+/-- The gradient of the signed squared radius `Q` is twice the radial vector (O'Neill,
+Corollary 5.3, on a ball): `exp_p` is a partial diffeomorphism `Φ` on some `ball 0 r`, and on it
+`grad Q (Φ v) = 2 dΦ_v v`, `⟪grad Q, grad Q⟫ = 4 Q` and `grad Q (Φ v) = 0 ↔ v = 0`, in every
+signature, null cone included. -/
 theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
@@ -138,9 +161,10 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsLeviCivitaConnectio
     simp only [OfNat.ofNat_ne_zero, false_or]
     exact he.map_eq_zero_iff
 
-/-- **The radial eikonal equation**: off the null cone, the absolute radius `ρ = √|Q|` has
-gradient `sign(Q) / ρ` times the radial vector and squared norm `sign(Q)`. Thus the unit radial
-normal is spacelike on `Q > 0` and timelike on `Q < 0`. -/
+/-- The radial **eikonal equation**: off the null cone, the absolute radius `ρ = √|Q|` has
+gradient `sign(Q) / ρ` times the radial vector and `⟪grad ρ, grad ρ⟫ = sign(Q)`, on the same
+ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is spacelike on
+`Q > 0` and timelike on `Q < 0`. -/
 theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
