@@ -11,14 +11,11 @@ public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 /-!
 # Pointwise tensoriality without bundle smoothness
 
-The preferred trivialization is a differentiable coordinate system at its centre even on a
-continuous vector bundle. Expanding in its frame proves pointwise dependence without a
-smoothness hypothesis on the bundle or a finite-dimensionality hypothesis on the base.
-
-Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/Tensoriality.lean`.
-Pin adaptations: public modules; only the finite-dimensional-fibre branch is extracted;
-its pointwise corollary is named separately from the source's two-branch criterion.
+The preferred trivialization of a vector bundle is a differentiable coordinate system at its
+centre even when the bundle is only continuous. Expanding a section in its frame shows that, over a
+complete field and on a finite-rank bundle, an operation satisfying `TensorialAt` depends only on
+the value at the point of a section differentiable there. Unlike `TensorialAt.pointwise`, this
+asks no smoothness of the bundle; the model of the base need not be finite-dimensional either.
 -/
 
 public section
@@ -37,9 +34,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 namespace TensorialAt
 
-/-- **Tensoriality over a finite-dimensional fibre**, in the preferred trivialization at `x`: an
-operation tensorial at `x` vanishes on a section differentiable at `x` that vanishes at `x`, with
-no smoothness of the bundle. -/
+/-- Over a finite-dimensional fibre, an operation tensorial at `x` vanishes on a section
+differentiable at `x` that vanishes at `x`, with no smoothness of the bundle: expand the section in
+the frame of the preferred trivialization at `x`. -/
 theorem eq_zero_of_finiteDimensional_fibre [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
     {Φ : (Π x : M, V x) → A} {x : M} (hΦ : TensorialAt I F Φ x) {τ : Π x : M, V x}
     (hτ : MDiffAt (T% τ) x) (hτx : τ x = 0) : Φ τ = 0 := by

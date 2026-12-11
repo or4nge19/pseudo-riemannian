@@ -13,39 +13,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 
 /-!
-# Tangent-bundle trivialization coordinate changes
+# Coordinate changes of the tangent bundle
 
-Two identifications of the tangent bundle's trivialization coordinate change with the manifold's
-`tangentCoordChange`. Both are statements about an arbitrary charted space and its tangent bundle:
-no jets, no local jet coordinates, no first-order cocycle.
+The coordinate changes between the trivializations of the tangent bundle are the tangent coordinate
+changes `tangentCoordChange` of the manifold. The tangent bundle is itself a manifold: its chart
+transition is $(y, z) \mapsto (\varphi(y), D\varphi(y)\,z)$ for the base transition $\varphi$, so
+its tangent coordinate change at $(y, z)$ sends $(a, b)$ to
+$(D\varphi(y)\,a, D^2\varphi(y)(a, z) + D\varphi(y)\,b)$. By the symmetry of the second derivative
+of $\varphi$, corners included, the fibre block of this coordinate change is symmetric in the two
+fibre values: this is the canonical flip of the double tangent bundle, read in charts.
 
-## Main results
+## Main statements
 
-* `TangentBundle.tangentCoordChange_eq_tangentBundleCore_coordChange` —
-  `tangentCoordChange` *is* `(tangentBundleCore I M).coordChange` between the preferred charts.
-* `TangentBundle.coordChangeL_trivializationAt_eq_tangentCoordChange`
-  — at an overlap point, the tangent trivializations' `coordChangeL` is `tangentCoordChange`.
-
-These live in Mathlib's `TangentBundle` namespace. The `coordChangeL` rewrite lemmas they use
-are on `Trivialization` (`FromMathlib.Topology.VectorBundle.CoordChange`).
-
-## The tangent cocycle of `TM`
-
-The chart transition of the manifold `TM` is `(y, z) ↦ (φ y, Dφ y z)` for the base transition
-`φ` (`extChartAt_tangentBundle_comp_symm_apply`), so its derivative sends `(a, b)` to
-`(Dφ a, D²φ (a, z) + Dφ b)` (`tangentCoordChange_tangentBundle_apply`, `C²` transitions). Schwarz
-on the base transition (`isSymmSndFDerivWithinAt_extChartAt_comp_symm`, corners included through
-`range_subset_closure_interior`) makes the fibre block symmetric in the two fibre values
-(`tangentCoordChange_tangentBundle_apply_snd_swap`): the canonical flip of `TTM`, in charts. Every
-point of the fibre over `x` is read in the chart at any point of that fibre as `(φ_x x, w)`
-(`extChartAt_tangentBundle_mk`, `extChartAt_tangentBundle_symm_mk`), and the chart of `TM` at
-`p₀` depends on `p₀.proj` alone (`tangentCoordChange_tangentBundle_congr`). Mathlib has neither
-`D²φ` in the tangent cocycle nor the flip (grep of the pin for `tangentMap_tangentMap`,
-`canonicalFlip`, `tangentCoordChange (I.prod`: no hit).
+* `TangentBundle.coordChangeL_trivializationAt_eq_tangentCoordChange`: the coordinate change
+  between two tangent trivializations is `tangentCoordChange`.
+* `extChartAt_tangentBundle_comp_symm_apply`: the chart transition of the tangent bundle.
+* `tangentCoordChange_tangentBundle_apply`: the tangent coordinate change of the tangent bundle.
+* `isSymmSndFDerivWithinAt_extChartAt_comp_symm`: the chart transitions of a manifold of class
+  `minSmoothness 𝕜 2` have symmetric second derivatives, corners included.
+* `tangentCoordChange_tangentBundle_apply_snd_swap`: the fibre block of the tangent coordinate
+  change of the tangent bundle is symmetric in the two fibre values.
 
 ## References
 
-* [J. M. Lee, *Introduction to Smooth Manifolds*][lee2013], Ch. 3 (the tangent bundle).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][lee2012]
 -/
 
 @[expose] public section
@@ -62,8 +53,8 @@ variable {I : ModelWithCorners 𝕜 E H}
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 variable [IsManifold I 1 M]
 
-/-- The manifold tangent coordinate change is the tangent bundle core's `coordChange` between the
-preferred atlas charts. -/
+/-- The tangent coordinate change of the manifold is the coordinate change
+`VectorBundleCore.coordChange` of `tangentBundleCore I M` between the preferred atlas charts. -/
 theorem tangentCoordChange_eq_tangentBundleCore_coordChange {x₀ x₁ x : M} :
     tangentCoordChange I x₀ x₁ x =
       (tangentBundleCore I M).coordChange (achart H x₀) (achart H x₁) x := by
@@ -119,7 +110,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners 𝕜 E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- The chart transition of `TM` is `(y, z) ↦ (φ y, Dφ y z)` for the base transition `φ`. -/
+/-- The chart transition of the tangent bundle is $(y, z) \mapsto (\varphi(y), D\varphi(y)\,z)$
+for the base transition $\varphi$. -/
 theorem extChartAt_tangentBundle_comp_symm_apply [IsManifold I 1 M] {p p₀ : TangentBundle I M}
     {y : E} (hy : y ∈ (extChartAt I p.proj).target)
     (hy₀ : (extChartAt I p.proj).symm y ∈ (chartAt H p₀.proj).source) (z : E) :
@@ -131,8 +123,9 @@ theorem extChartAt_tangentBundle_comp_symm_apply [IsManifold I 1 M] {p p₀ : Ta
     (congrArg (fun x ↦ fderivWithin 𝕜 (extChartAt I p₀.proj ∘ (extChartAt I p.proj).symm)
       (range I) x z) ((extChartAt I p.proj).right_inv hy)))
 
-/-- **The tangent cocycle of `TM`**: the derivative of the chart transition `(y, z) ↦ (φ y, Dφ y z)`
-at `p` sends `(a, b)` to `(Dφ a, D²φ (a, p) + Dφ b)`. -/
+/-- The tangent coordinate change of the tangent bundle: the derivative at `p` of the chart
+transition $(y, z) \mapsto (\varphi(y), D\varphi(y)\,z)$ sends $(a, b)$ to
+$(D\varphi\,a, D^2\varphi(a, v) + D\varphi\,b)$, where $v$ is the fibre component `p.2`. -/
 theorem tangentCoordChange_tangentBundle_apply [IsManifold I 2 M] {p p₀ : TangentBundle I M}
     (hp : p.proj ∈ (chartAt H p₀.proj).source) (a b : E) :
     tangentCoordChange (I.prod 𝓘(𝕜, E)) p p₀ p (a, b) =
@@ -169,8 +162,9 @@ theorem tangentCoordChange_tangentBundle_apply [IsManifold I 2 M] {p p₀ : Tang
     (Prod.ext rfl ((add_comm _ _).trans (congrArg₂ HAdd.hAdd (congrArg _
       (tangentCoordChange_self (I := I) (mem_extChartAt_source p.proj))) rfl)))
 
-/-- Schwarz for a chart transition of a `C^{minSmoothness 𝕜 2}` manifold: corners are accumulated
-by interior points (`range_subset_closure_interior`). -/
+/-- The chart transitions of a manifold of class `minSmoothness 𝕜 2` have symmetric second
+derivatives within the model range, corners included: the range of the model lies in the closure
+of its interior (`ModelWithCorners.range_subset_closure_interior`). -/
 theorem isSymmSndFDerivWithinAt_extChartAt_comp_symm [IsManifold I (minSmoothness 𝕜 2) M]
     {x x₀ : M} (hx : x ∈ (chartAt H x₀).source) :
     IsSymmSndFDerivWithinAt 𝕜 (extChartAt I x₀ ∘ (extChartAt I x).symm) (range I)
@@ -180,8 +174,9 @@ theorem isSymmSndFDerivWithinAt_extChartAt_comp_symm [IsManifold I (minSmoothnes
     (I.range_subset_closure_interior (extChartAt_target_subset_range _ (mem_extChartAt_target _)))
     (extChartAt_target_subset_range _ (mem_extChartAt_target _))
 
-/-- **The flip symmetry of the tangent cocycle of `TM`**: at two points of one fibre, the fibre
-block of the transition swaps the two fibre values (Schwarz on the base transition). -/
+/-- The flip symmetry of the tangent coordinate changes of the tangent bundle: at two points
+`⟨x, u⟩` and `⟨x, u'⟩` of one fibre, the fibre blocks agree after exchanging `u` and `u'`, by the
+symmetry of the second derivative of the base transition. -/
 theorem tangentCoordChange_tangentBundle_apply_snd_swap [IsManifold I (minSmoothness 𝕜 2) M]
     {p₀ : TangentBundle I M} {x : M} (hx : x ∈ (chartAt H p₀.proj).source) (u u' b : E) :
     (tangentCoordChange (I.prod 𝓘(𝕜, E)) (⟨x, u⟩ : TangentBundle I M) p₀ ⟨x, u⟩ (u', b)).2 =
@@ -189,7 +184,8 @@ theorem tangentCoordChange_tangentBundle_apply_snd_swap [IsManifold I (minSmooth
   rw [tangentCoordChange_tangentBundle_apply hx, tangentCoordChange_tangentBundle_apply hx]
   exact congrArg (· + _) (isSymmSndFDerivWithinAt_extChartAt_comp_symm hx u' u)
 
-/-- The chart of `TM` at `p₀` depends on `p₀.proj` alone. -/
+/-- The tangent coordinate change of the tangent bundle into the chart at `p₀` depends only on the
+base point of `p₀`. -/
 theorem tangentCoordChange_tangentBundle_congr [IsManifold I 2 M] {p₀ p₀' : TangentBundle I M}
     (h : p₀.proj = p₀'.proj) (p : TangentBundle I M) :
     tangentCoordChange (I.prod 𝓘(𝕜, E)) p p₀ = tangentCoordChange (I.prod 𝓘(𝕜, E)) p p₀' := by
@@ -198,15 +194,16 @@ theorem tangentCoordChange_tangentBundle_congr [IsManifold I 2 M] {p₀ p₀' : 
   obtain rfl : x = x' := h
   rfl
 
-/-- A point of the fibre over `x` is read in the chart at any point of that fibre as
-`(φ_x x, w')`. -/
+/-- In the chart of the tangent bundle at a point of the fibre over `x`, a point `⟨x, w'⟩` of that
+fibre reads as `(extChartAt I x x, w')`. -/
 theorem extChartAt_tangentBundle_mk [IsManifold I 1 M] (x : M) (w w' : E) :
     extChartAt (I.prod 𝓘(𝕜, E)) (⟨x, w⟩ : TangentBundle I M) ⟨x, w'⟩ = (extChartAt I x x, w') :=
   Prod.ext (by rw [FiberBundle.extChartAt]; simp)
     ((extChartAt_totalSpace_apply_snd _ _).trans
       (TangentBundle.trivializationAt_self_snd (⟨x, w'⟩ : TangentBundle I M)))
 
-/-- The inverse chart of `TM` at a point over `x` sends `(φ_x x, u)` to `⟨x, u⟩`. -/
+/-- The inverse chart of the tangent bundle at a point over `x` sends `(extChartAt I x x, u)` to
+`⟨x, u⟩`. -/
 theorem extChartAt_tangentBundle_symm_mk [IsManifold I 1 M] (x : M) (w u : E) :
     (extChartAt (I.prod 𝓘(𝕜, E)) (⟨x, w⟩ : TangentBundle I M)).symm (extChartAt I x x, u) =
       ⟨x, u⟩ :=

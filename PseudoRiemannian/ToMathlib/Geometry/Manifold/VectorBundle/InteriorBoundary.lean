@@ -9,10 +9,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
-# Interior points of vector bundles
+# Interior points of the total space of a fibre bundle
 
-A point of a bundle with vector-space model fibre is interior exactly when its base point is.
-The fibre contributes no boundary; this follows directly from the native total-space chart.
+A point of the total space of a fibre bundle whose model fibre is a normed space is an interior
+point exactly when its base point is: in the charts of the total space the fibre coordinate ranges
+over the whole model fibre. Hence the total space over a boundaryless base is boundaryless.
 -/
 
 public section

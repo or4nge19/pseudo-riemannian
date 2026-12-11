@@ -10,29 +10,39 @@ public import Mathlib.Geometry.Manifold.VectorField.LieBracket
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Pullback
 
 /-!
-# The Lie bracket of related vector fields on manifolds
+# The Lie bracket of related vector fields
 
-A vector field `V` on `M` is *`f`-related* to `V'` on `M'` when `T f (V y) = V' (f y)`
-(Bourbaki, *Variétés* 8.2.6). Related fields have related brackets (Bourbaki 8.5.6):
-`T_x f [V, W] = [V', W'] (f x)` whenever `V, W` are related to `V', W'` near `x` and `f` is
-`C^2` at `x`. Mathlib's `mpullback_mlieBracket` is the special case of a map whose derivative is
-invertible, over a complete model space; relatedness needs neither. Both brackets are read at
-their own chart centres (`mpullbackWithin_extChartAt_symm_mlieBracket`), so only `C^1` charts
-enter: the manifolds are asked to be `C^1`, and the map `C^2` at the point with a symmetric second
-derivative in charts (`mfderiv_apply_mlieBracket_of_related_of_isSymmSndFDerivWithinAt`), which
-class `minSmoothness 𝕜 2` provides (`mfderiv_apply_mlieBracket_of_related`).
+A vector field `V` on `M` is *`f`-related* to a vector field `V'` on `M'` when
+`mfderiv I I' f y (V y) = V' (f y)` for all `y` (Bourbaki, *Variétés* 8.2.6). Related fields have
+related brackets: if `V` and `W` are related to `V'` and `W'` near `x`, the tangent map of `f` at
+`x` carries `mlieBracket I V W x` to `mlieBracket I' V' W' (f x)`
+(`VectorField.mfderiv_apply_mlieBracket_of_related`). In particular fields with values in the
+kernel of the tangent map of `f` have their bracket in that kernel
+(`VectorField.mfderiv_apply_mlieBracket_eq_zero`); this makes the vertical fields of a bundle a
+Lie subalgebra.
 
-The kernel form: fields related to `0`, i.e. with values in `ker (T f)`, have their bracket in
-`ker (T f)`. This is what makes the vertical fields of a bundle a Lie subalgebra.
+## Main statements
 
-Ported from `Noether/FromMathlib/Geometry/Manifold/VectorField/Related.lean` at
-`noether@0c6658be97fefc99e8fadcb08239fe88eb287601`. Pin adaptations: public modules
-and local import paths. Chart-centre identities are proved directly using pinned Mathlib;
-the two inverse-chart helpers are extracted from the same commit's
-`Geometry/Manifold/VectorField/LieBracket.lean`, without option overrides.
-Native differentiability corollaries use the existing tangent-bundle API.
+* `VectorField.mfderiv_apply_mlieBracket_of_related_of_isSymmSndFDerivWithinAt`: related fields
+  have related brackets, for `f` that is `C²` at `x` with a symmetric second derivative in charts.
+* `VectorField.mfderiv_apply_mlieBracket_of_related`: the same for `f` of class
+  `minSmoothness 𝕜 2` at `x`.
+* `VectorField.mfderiv_apply_mlieBracket_eq_zero`: the kernel form.
+* `VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`: the bracket at `x₀` is the model-space
+  bracket of the chart representatives at the centre.
 
-Upstream target: `Mathlib/Geometry/Manifold/VectorField/LieBracket.lean`.
+## Implementation notes
+
+Both brackets are read at their own chart centres, so only the `C¹` charts of the two manifolds
+enter, and neither completeness of the model spaces nor invertibility of the tangent map of `f` is
+needed; `VectorField.mpullback_mlieBracket` is the case of a map with invertible derivative over a
+complete model space. Bourbaki (*Variétés* 8.5.6) asks for Banach model spaces, a morphism of class
+`C^{r+1}` and fields of class `C^r` related everywhere; here `f` is `C²` at `x` only, and the
+fields are differentiable at `x` and at `f x` and related near `x`.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques*, 8.2.6 and 8.5.6.
 -/
 
 public section
@@ -104,11 +114,12 @@ theorem mlieBracket_eq_lieBracketWithin_extChartAt (V W : Π p : M, TangentSpace
   simp only [ContinuousLinearMap.inverse_id, ContinuousLinearMap.id_apply,
     preimage_univ, univ_inter]
 
-/-- **The bracket of related fields is related** (Bourbaki, *Variétés* 8.5.6). If `V, W` on `M`
-are `f`-related to `V', W'` on `M'` near `x`, then `T_x f [V, W] (x) = [V', W'] (f x)`. The
-manifolds are `C^1`; `f` is `C^2` at `x`, with a symmetric second derivative of its chart
-representative at the chart point of `x`; the fields are differentiable in the charts at `x` and
-`f x`. No completeness, no invertibility of `T f`. -/
+/-- Related fields have related brackets (Bourbaki, *Variétés* 8.5.6): if `V` and `W` on `M` are
+`f`-related to `V'` and `W'` on `M'` near `x`, the tangent map of `f` at `x` carries
+`mlieBracket I V W x` to `mlieBracket I' V' W' (f x)`. Here `f` is `C²` at `x`, with a symmetric
+second derivative of its chart representative at the chart point of `x`, and the fields are
+differentiable in the charts at `x` and at `f x`; neither completeness nor invertibility of the
+tangent map of `f` is needed. -/
 theorem mfderiv_apply_mlieBracket_of_related_of_isSymmSndFDerivWithinAt {f : M → M'} {x : M}
     (hf : ContMDiffAt I I' 2 f x)
     (hsymm : IsSymmSndFDerivWithinAt 𝕜 (extChartAt I' (f x) ∘ f ∘ (extChartAt I x).symm)
@@ -205,10 +216,10 @@ theorem mfderiv_apply_mlieBracket_of_related_of_isSymmSndFDerivWithinAt {f : M �
     I.uniqueDiffOn hc hmaps hV hW (by rw [hτx]; exact hV') (by rw [hτx]; exact hW')
     (hrel V V' hVV') (hrel W W' hWW')).trans (by rw [hτx])
 
-/-- **The bracket of related fields is related** (Bourbaki, *Variétés* 8.5.6), for `f` of class
-`C^n` at `x` with `minSmoothness 𝕜 2 ≤ n`, whose chart representative then has a symmetric second
-derivative on the model range. The manifolds are `C^1`; the fields are differentiable in the
-charts at `x` and `f x`. No completeness, no invertibility of `T f`. -/
+/-- Related fields have related brackets (Bourbaki, *Variétés* 8.5.6), for `f` of class `C^n` at
+`x` with `minSmoothness 𝕜 2 ≤ n`, whose chart representative then has a symmetric second
+derivative on the model range. The fields are differentiable in the charts at `x` and at `f x`;
+neither completeness nor invertibility of the tangent map of `f` is needed. -/
 theorem mfderiv_apply_mlieBracket_of_related {n : ℕ∞ω} {f : M → M'} {x : M}
     (hf : ContMDiffAt I I' n f x) (hn : minSmoothness 𝕜 2 ≤ n)
     {V W : Π p : M, TangentSpace I p} {V' W' : Π p : M', TangentSpace I' p}
@@ -231,8 +242,8 @@ theorem mfderiv_apply_mlieBracket_of_related {n : ℕ∞ω} {f : M → M'} {x : 
       (I.range_subset_closure_interior (mem_range_self _)) (mem_range_self _))
     hV hW hV' hW' hVV' hWW'
 
-/-- **Fields with values in `ker (T f)` have their bracket in `ker (T f)`**: the kernel form of
-`mfderiv_apply_mlieBracket_of_related`, with `V' = W' = 0`. -/
+/-- Fields killed by the tangent map of `f` near `x` have their bracket at `x` killed by it: the
+case `V' = W' = 0` of `mfderiv_apply_mlieBracket_of_related`. -/
 theorem mfderiv_apply_mlieBracket_eq_zero {n : ℕ∞ω} {f : M → M'} {x : M}
     (hf : ContMDiffAt I I' n f x) (hn : minSmoothness 𝕜 2 ≤ n)
     {V W : Π p : M, TangentSpace I p}
@@ -253,7 +264,7 @@ theorem mfderiv_apply_mlieBracket_eq_zero {n : ℕ∞ω} {f : M → M'} {x : M}
   rw [h, mlieBracket_zero_left]
   rfl
 
-/-- Related brackets from native differentiability of the four tangent-bundle sections. -/
+/-- Related fields have related brackets, for vector fields differentiable at `x` and at `f x`. -/
 theorem mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt
     {n : ℕ∞ω} {f : M → M'} {x : M}
     (hf : ContMDiffAt I I' n f x) (hn : minSmoothness 𝕜 2 ≤ n)
@@ -269,7 +280,8 @@ theorem mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt
     (hV'.differentiableWithinAt_mpullbackWithin_vectorField I')
     (hW'.differentiableWithinAt_mpullbackWithin_vectorField I') hVV' hWW'
 
-/-- Native differentiable sections tangent to the fibres have a vertical bracket. -/
+/-- Differentiable vector fields killed by the tangent map of `f` near `x` have their bracket at `x`
+killed by it. -/
 theorem mfderiv_apply_mlieBracket_eq_zero_of_mdifferentiableAt
     {n : ℕ∞ω} {f : M → M'} {x : M}
     (hf : ContMDiffAt I I' n f x) (hn : minSmoothness 𝕜 2 ≤ n)

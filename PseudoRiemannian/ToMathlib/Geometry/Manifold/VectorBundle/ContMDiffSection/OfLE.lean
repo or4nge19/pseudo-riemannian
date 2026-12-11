@@ -10,10 +10,19 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 /-!
 # Lowering the regularity of a bundled section
 
-`ContMDiffSection` stores the regularity in the type, so `ContMDiff.of_le` does not by itself
-relate two of them. `ContMDiffSection.ofLe` is that map, and `ContMDiffSection.ofLeₗ` is it as a
-linear map; neither touches the underlying function. `ContMDiffSection.contDiff_trivial` reads a
-section of the trivial bundle over a normed space as a `C^n` map.
+A `C^n` section of a vector bundle is a `C^m` section for every `m ≤ n`. Since `ContMDiffSection`
+records the regularity in its type, this is a map between two types; it does not change the
+underlying function.
+
+## Main definitions
+
+* `ContMDiffSection.ofLe`: a `C^n` section read as a `C^m` section, for `m ≤ n`.
+* `ContMDiffSection.ofLeₗ`: the same map, as a linear map.
+
+## Main statements
+
+* `ContMDiffSection.contDiff_trivial`: a `C^n` section of the trivial bundle over a normed space
+  is a `C^n` map.
 -/
 
 @[expose] public section

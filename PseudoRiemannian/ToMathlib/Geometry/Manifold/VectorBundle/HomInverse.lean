@@ -10,39 +10,31 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Smooth inversion of fibrewise-invertible bundle morphisms
+# Smooth inversion of fibrewise invertible bundle maps
 
-If a `C^n` family of continuous linear maps between the fibres of two vector bundles is invertible
-at a point, the family of pointwise inverses is `C^n` at that point; if it is invertible
-everywhere, the inverse family is globally `C^n`. The same holds for differentiability.
+Let `φ` be a `C^n` family of continuous linear maps between the fibres of two vector bundles,
+with complete model fibre `F₁`. If `φ` is invertible at a point, the family of pointwise inverses
+is `C^n` at that point; if it is invertible everywhere, the inverse family is `C^n`. The same holds
+for differentiability, and for families of continuous linear equivalences.
 
-This is the bundle-level packaging of `ContMDiffWithinAt.clm_inverse`: in the trivialization
-coordinates provided by `contMDiffWithinAt_hom_bundle`, the family reads as a smooth map into
-`F₁ →L[𝕜] F₂` that is invertible at the base point, so its pointwise inverse is smooth there. The
-coordinate representative of the inverse family agrees with that pointwise inverse near the base
-point by `ContinuousLinearMap.inCoordinates_inverse`.
-
-The pointwise versions only assume invertibility **at the base point**: smoothness is local, and
-invertibility of the coordinate representative propagates to a neighbourhood on its own.
-
-## Main results
+## Main statements
 
 * `ContMDiffWithinAt.clm_bundle_inverse`, with `ContMDiffAt`, `ContMDiffOn`, `ContMDiff` and
-  `MDifferentiable*` versions
+  `MDifferentiable` versions: pointwise inversion preserves regularity.
 * `ContMDiffWithinAt.clm_bundle_symm`: a bundle map that is fibrewise a continuous linear
-  equivalence has an inverse of the same regularity
+  equivalence has an inverse of the same regularity.
+
+## Implementation notes
+
+In the coordinates given by `contMDiffWithinAt_hom_bundle`, the family is a `C^n` map into
+`F₁ →L[𝕜] F₂` that is invertible at the base point, so `ContMDiffWithinAt.clm_inverse` applies;
+near the base point the coordinates of the inverse family are the pointwise inverse of the
+coordinates (`ContinuousLinearMap.inCoordinates_inverse`). Invertibility is asked only at the base
+point: in coordinates it propagates to a neighbourhood.
 
 ## Tags
 
 vector bundle, continuous linear equivalence, inverse, smoothness
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/HomInverse.lean`, under the fork's names
-(mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name their staged
-copies. Declaration bodies are unchanged.
 -/
 
 public section

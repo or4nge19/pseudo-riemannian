@@ -19,8 +19,8 @@ The pseudosphere `pseudosphere V c = {v | ⟪v, v⟫ = c}` of a finite-dimension
 space `V` is, for `c ≠ 0`, an analytic manifold modelled on `EuclideanSpace ℝ (Fin n)`, where
 `finrank ℝ V = n + 1`. In a Lorentzian space it is de Sitter space for `c > 0` and the two-sheeted
 hyperboloid for `c < 0`; anti-de Sitter space is the case `c < 0` of index `2`. In an inner product
-space it is the sphere of radius `√c`, and the unit pseudosphere is Mathlib's unit sphere as an
-analytic manifold.
+space it is the sphere of radius `√c`, and the unit pseudosphere is analytically diffeomorphic to
+the unit sphere.
 
 The chart at `x` is the graph chart over the tangent hyperplane `ker ⟪x, ·⟫`. Since
 `⟪x, x⟫ = c ≠ 0`, `V = ker ⟪x, ·⟫ ⊕ ℝ x`; the projection `y ↦ y - (⟪x, y⟫ / c) • x` along `x`
@@ -41,7 +41,7 @@ transitions are analytic.
 * `pseudosphere.smulDiffeomorph`: scaling by `a ≠ 0` is an analytic diffeomorphism from
   `pseudosphere V c` onto `pseudosphere V (a ^ 2 * c)`.
 * `pseudosphere.diffeomorphSphere`: for an inner product space and `0 < c`, `pseudosphere E c` is
-  analytically diffeomorphic to Mathlib's unit sphere.
+  analytically diffeomorphic to the unit sphere.
 * `pseudosphere.sheet e`: the open subset `{x | ⟪x, e⟫ < 0}`.
 * `pseudosphere.diffeomorphOfIsOrthogonal n f hf`: a linear map preserving the form restricts to an
   analytic diffeomorphism of the pseudosphere.
@@ -65,11 +65,12 @@ transitions are analytic.
   space is connected in dimension at least `2`, and the Lorentzian hyperboloid of `c < 0` is not.
 * `PseudoInnerProductSpace.exists_posDef_add_orthogonal_nonpos`: a maximal positive subspace
   splits off orthogonally, with a nonpositive complement.
-* `pseudosphere.mapsTo_of_isOrthogonal`, `contMDiff_mapsTo_restrict`: maps preserving the form
-  (Mathlib's `LinearMap.IsOrthogonal`) preserve pseudospheres, analytically.
+* `pseudosphere.mapsTo_of_isOrthogonal`, `pseudosphere.contMDiff_mapsTo_restrict`: maps
+  preserving the form (`LinearMap.IsOrthogonal`) preserve pseudospheres, analytically.
 * `pseudosphere.mvfderiv_coe_graphChartFun`: the graph chart at `x` is the tangential projection
-  `w ↦ w - (⟪x, w⟫ / c) • x`; `contMDiff_graphChartFun_section`: the tangential projection of a
-  `C^m` map is a `C^m` vector field; `mvfderiv_coe_skewField`, `contMDiff_skewField`.
+  `w ↦ w - (⟪x, w⟫ / c) • x`; `pseudosphere.contMDiff_graphChartFun_section`: the tangential
+  projection of a `C^m` map is a `C^m` vector field; `pseudosphere.mvfderiv_coe_skewField`,
+  `pseudosphere.contMDiff_skewField`: the restricted linear fields.
 
 ## Implementation notes
 
@@ -78,6 +79,11 @@ The nonvanishing of `c` is the class `NeZero c` and the dimension is fixed by
 of `ker ⟪x, ·⟫` with `EuclideanSpace ℝ (Fin n)` is an arbitrary continuous linear equivalence,
 chosen by dimension count. Off the target of a chart the inverse formula leaves the pseudosphere
 (the radicand is negative), so the inverse chart takes the junk value `x` there.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Proposition 4.30, Example 9.29 and Exercise 9.7.
 
 ## Tags
 
@@ -540,7 +546,7 @@ lemma coe_smulDiffeomorph_apply {c' : ℝ} [NeZero c'] {a : ℝ} (ha : a ≠ 0) 
 /-! ### Linear isometries -/
 
 omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
-/-- **A map preserving the form maps each pseudosphere to itself.** -/
+/-- A map preserving the form maps each pseudosphere to itself. -/
 theorem mapsTo_of_isOrthogonal {f : V → V}
     (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     MapsTo f (pseudosphere V c) (pseudosphere V c) := fun v hv ↦ by
@@ -548,7 +554,7 @@ theorem mapsTo_of_isOrthogonal {f : V → V}
   rw [← PseudoInnerProductSpace.innerSL_apply, ← hv, ← PseudoInnerProductSpace.innerSL_apply]
   exact hf v v
 
-/-- **The restriction of a linear isometry to a pseudosphere is analytic.** -/
+/-- The restriction of a linear isometry to a pseudosphere is analytic. -/
 theorem contMDiff_mapsTo_restrict {f : V →L[ℝ] V}
     (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f)
     {m : ℕ∞ω} :
@@ -570,10 +576,10 @@ theorem injective_of_isOrthogonal {f : V →ₗ[ℝ] V}
       exact h.symm
 
 variable (n) in
-/-- **A linear isometry restricts to an analytic diffeomorphism of each pseudosphere** (the
-diffeomorphism part of O'Neill, Proposition 4.30). A linear map preserving the nondegenerate form is
-injective, hence invertible in finite dimension, and its inverse preserves the form as well. It is
-an isometry of the induced metric
+/-- A linear isometry restricts to an analytic diffeomorphism of each pseudosphere (the
+restriction step in the proof of O'Neill, Proposition 4.30). A linear map preserving the
+nondegenerate form is injective, hence invertible in finite dimension, and its inverse preserves
+the form as well. It is an isometry of the induced metric
 (`PseudoRiemannian.isIsometricImmersion_diffeomorphOfIsOrthogonal`). -/
 def diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
     (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
@@ -603,7 +609,7 @@ lemma coe_diffeomorphOfIsOrthogonal_apply (f : V →L[ℝ] V)
 
 /-! ### Tangential projections and vector fields -/
 
-/-- **The graph chart at `x` is the tangential projection at `x`**: the inclusion carries
+/-- The graph chart at `x` is the tangential projection at `x`: the inclusion carries
 `graphChartFun n x w` to the projection `w - (⟪x, w⟫ / c) • x` of `w` along the normal `x`. -/
 theorem mvfderiv_coe_graphChartFun (x : pseudosphere V c) (w : V) :
     mvfderiv (𝓡 n) ((↑) : pseudosphere V c → V) x (graphChartFun n x w) =
@@ -641,7 +647,7 @@ theorem trivializationAt_snd_eq_graphChartFun {x₀ y : pseudosphere V c}
 /-! ### Killing fields of `so(V)` -/
 
 variable (n) in
-/-- **The restriction to the pseudosphere of the linear vector field `A`** of `V`: at `x` it is the
+/-- The restriction to the pseudosphere of the linear vector field `A` of `V`: at `x` it is the
 tangential projection `graphChartFun n x (A x)` of `A x`. For `A` skew-adjoint (`A ∈ so(V)`),
 `A x ⊥ x`, so it is the tangent field carried to `A x` by the inclusion (`mvfderiv_coe_skewField`);
 it is analytic for every `A` (`contMDiff_skewField`), and Killing for skew-adjoint `A`
@@ -653,7 +659,7 @@ lemma skewField_apply (A : V →L[ℝ] V) (x : pseudosphere V c) :
     skewField n A x = graphChartFun n x (A x) :=
   rfl
 
-/-- **The field `skewField n A` is `A`**: for skew-adjoint `A`, the inclusion carries it to
+/-- The field `skewField n A` is `A`: for skew-adjoint `A`, the inclusion carries it to
 `x ↦ A x`. -/
 theorem mvfderiv_coe_skewField {A : V →L[ℝ] V}
     (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm A)
@@ -662,7 +668,7 @@ theorem mvfderiv_coe_skewField {A : V →L[ℝ] V}
   mvfderiv_coe_graphChartFun_of_inner_eq_zero
     (PseudoInnerProductSpace.inner_self_apply_eq_zero_of_isSkewAdjoint hA x)
 
-/-- **Tangential projections of a `C^m` map are `C^m` vector fields**: for `Z` of class `C^m`, the
+/-- Tangential projections of a `C^m` map are `C^m` vector fields: for `Z` of class `C^m`, the
 field `x ↦ graphChartFun n x (Z x)` is `C^m`. In the chart at `x₀` its coordinates are
 `graphChartFun n x₀ (Z y - (⟪y, Z y⟫ / c) • y)`. When `Z` is tangent, `⟪x, Z x⟫ = 0`, this field is
 the unique one with `dι K = Z` (`mvfderiv_coe_graphChartFun_of_inner_eq_zero`). -/
@@ -687,7 +693,7 @@ theorem contMDiff_graphChartFun_section {m : ℕ∞ω} {Z : pseudosphere V c →
     (mem_chart_source _ x₀)] with y hy
   rw [trivializationAt_snd_eq_graphChartFun hy, mvfderiv_coe_graphChartFun]
 
-/-- **The restricted linear field `skewField n A` is analytic.** -/
+/-- The restricted linear field `skewField n A` is analytic. -/
 theorem contMDiff_skewField (A : V →L[ℝ] V) {m : ℕ∞ω} :
     ContMDiff (𝓡 n) (𝓡 n).tangent m (T% (skewField (c := c) n A)) :=
   contMDiff_graphChartFun_section (A.contDiff.contMDiff.comp contMDiff_coe_pseudosphere)
@@ -725,8 +731,7 @@ variable [Fact (finrank ℝ E = n + 1)]
 namespace pseudosphere
 
 variable (n) in
-/-- In an inner product space the unit pseudosphere is Mathlib's unit sphere, as analytic
-manifolds. -/
+/-- In an inner product space the unit pseudosphere is the unit sphere, as analytic manifolds. -/
 def oneDiffeomorphSphere :
     Diffeomorph (𝓡 n) (𝓡 n) (pseudosphere E 1) (sphere (0 : E) 1) ω where
   toFun := codRestrict (fun y : pseudosphere E 1 ↦ (y : E)) _ fun y ↦ by
@@ -746,8 +751,8 @@ lemma coe_oneDiffeomorphSphere_apply (y : pseudosphere E 1) :
   rfl
 
 variable (n) in
-/-- In an inner product space the pseudosphere of `c > 0` is analytically diffeomorphic to
-Mathlib's unit sphere, by scaling with `(√c)⁻¹`. -/
+/-- In an inner product space the pseudosphere of `c > 0` is analytically diffeomorphic to the
+unit sphere, by scaling with `(√c)⁻¹`. -/
 def diffeomorphSphere {c : ℝ} [NeZero c] (hc : 0 < c) :
     Diffeomorph (𝓡 n) (𝓡 n) (pseudosphere E c) (sphere (0 : E) 1) ω :=
   (smulDiffeomorph n (inv_ne_zero (Real.sqrt_pos.mpr hc).ne') (by
@@ -769,7 +774,7 @@ namespace PseudoInnerProductSpace
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProductSpace ℝ V]
   [FiniteDimensional ℝ V]
 
-/-- **Splitting along a maximal positive subspace.** Some subspace `P` of dimension `coindex V`
+/-- Splitting along a maximal positive subspace: some subspace `P` of dimension `coindex V`
 carries a positive definite form, and every vector is `u + w` with `u ∈ P` and `w` orthogonal to
 `P` with `⟪w, w⟫ ≤ 0`. -/
 lemma exists_posDef_add_orthogonal_nonpos :
@@ -919,7 +924,7 @@ open pseudosphere
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] {c : ℝ}
 
-/-- **The pseudosphere of `c > 0` is path-connected when the coindex is at least `2`.** For
+/-- The pseudosphere of `c > 0` is path-connected when the coindex is at least `2`. For
 de Sitter space, coindex `2` means spatial dimension at least `1`. -/
 theorem isPathConnected_pseudosphere (hc : 0 < c) (hV : 2 ≤ PseudoInnerProductSpace.coindex V) :
     IsPathConnected (pseudosphere V c) := by
@@ -966,7 +971,7 @@ theorem isPathConnected_pseudosphere (hc : 0 < c) (hV : 2 ≤ PseudoInnerProduct
   exact ((hSP _ (hnorm heP he0) _ (hnorm hu hu0)).mono inter_subset_left).trans
     (joinedIn_smul_of_inner_eq_zero hc (hw u hu) hww hx).symm
 
-/-- **The pseudosphere of `c > 0` is connected exactly from coindex `2`.** At coindex `1` the
+/-- The pseudosphere of `c > 0` is connected exactly from coindex `2`. At coindex `1` the
 sign of `⟪x, e⟫`, for `e` spanning a maximal positive line, separates it; at coindex `0` it is
 empty. -/
 theorem isConnected_pseudosphere_iff (hc : 0 < c) :
@@ -1015,7 +1020,7 @@ theorem isConnected_pseudosphere_iff (hc : 0 < c) :
           exact ⟨by positivity, by positivity⟩)
     exact hg x hx hx0
 
-/-- **The pseudosphere of `c < 0` is connected exactly from index `2`**: the case `c > 0` for the
+/-- The pseudosphere of `c < 0` is connected exactly from index `2`: the case `c > 0` for the
 form `-⟪·, ·⟫`, whose coindex is the index. In a Lorentzian space it is disconnected; the
 anti-de Sitter pseudosphere, of index `2`, is connected. -/
 theorem isConnected_pseudosphere_iff_of_neg (hc : c < 0) :

@@ -11,10 +11,10 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 /-!
 # Chart representatives of vector fields
 
-The inverse-chart pullback is the tangent trivialization readout, so its differentiability
-requires no completeness of the model space. The readout identities are adapted from
-`Noether/FromMathlib/Geometry/Manifold/VectorField/Pullback.lean` at
-`ab084e0d12e8c6be0377295f61d60416e26bc43a`; local elaboration options are unnecessary here.
+On the target of a chart, the chart representative `VectorField.mpullbackWithin` of a vector field
+along the inverse chart is its reading in the preferred tangent trivialization. Hence the chart
+representative of a differentiable vector field is differentiable within the range of the model,
+with no completeness of the model space.
 -/
 
 public section
@@ -27,9 +27,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- On the chart target, Mathlib's pullback representative of a vector field is its readout
-through the preferred tangent trivialization: the inverse of the derivative of the inverse chart
-is the trivialization. -/
+/-- On the chart target, the chart representative of a vector field is its reading in the
+preferred tangent trivialization: the inverse of the derivative of the inverse chart is the
+trivialization. -/
 theorem mpullbackWithin_extChartAt_symm_apply (X : Π y : M, TangentSpace I y) {x₀ y : M}
     (hy : y ∈ (chartAt H x₀).source) :
     VectorField.mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x₀).symm X (range I)
@@ -53,7 +53,7 @@ theorem mpullbackWithin_extChartAt_symm_apply (X : Π y : M, TangentSpace I y) {
   exact DFunLike.congr_fun hinv (X y)
 
 /-- The tangent trivialization readout of a vector field, as a map on the model space, is the
-`writtenInExtChartAt` form used by `contMDiffAt_section`. -/
+`writtenInExtChartAt` form used by `Bundle.contMDiffAt_section`. -/
 theorem mpullbackWithin_extChartAt_symm_eqOn (X : Π y : M, TangentSpace I y) (x₀ : M) :
     EqOn (VectorField.mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x₀).symm X (range I))
       (fun z ↦ (trivializationAt E (TangentSpace I) x₀
@@ -69,8 +69,8 @@ theorem mpullbackWithin_extChartAt_symm_eqOn (X : Π y : M, TangentSpace I y) (x
   rw [mpullbackWithin_extChartAt_symm_apply I X hy]
   exact Trivialization.continuousLinearMapAt_apply_of_mem (R := 𝕜) _ hyT _
 
-/-- The inverse-chart pullback of a differentiable vector field is differentiable in the
-model range. The inverse derivative is the tangent trivialization, even for incomplete models. -/
+/-- The chart representative of a vector field differentiable at `x` is differentiable within the
+range of the model at the chart point of `x`, with no completeness of the model space. -/
 theorem MDifferentiableAt.differentiableWithinAt_mpullbackWithin_vectorField
     {X : Π y : M, TangentSpace I y} {x : M} (hX : MDiffAt (T% X) x) :
     DifferentiableWithinAt 𝕜

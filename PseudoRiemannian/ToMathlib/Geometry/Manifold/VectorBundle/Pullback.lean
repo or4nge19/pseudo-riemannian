@@ -14,21 +14,30 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 /-!
 # Regularity and differentiation of sections of a pullback bundle
 
-A section of the native pullback `f *ᵖ V` is regular precisely when its lift into `V` is
-regular, provided the base map is regular at the point. This gives composition of sections
-and the chain rule for their preferred coordinate readouts. The base map need only be
-continuous globally; differentiability hypotheses are local.
+A section of the pullback `f *ᵖ V` is `C^n`, or differentiable, at a point exactly when its lift
+into `V` is, provided the base map is `C^n`, or differentiable, at that point. This gives the
+composition of a section of `V` with the base map as a section of `f *ᵖ V`, and the chain rule for
+their preferred fibre coordinates. The base map need only be continuous; its differentiability
+hypotheses are local.
 
-The `contMDiffAt_section_pullback_iff` and `ContMDiffSection.pullback` declarations are extracted
-from `Noether/FromMathlib/Geometry/Manifold/VectorBundle/Pullback.lean` at
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`, retaining their names. Pin adaptations:
-public modules, local prerequisite imports and explicit exposure of the section constructor.
-The within-set and differentiability variants and coordinate chain rule extend this API.
+## Main definitions
 
-`ContMDiffVectorBundle.pullback_of_contMDiff` generalizes the instance proof in Mathlib
-`d13f23b7`, `Mathlib/Geometry/Manifold/VectorBundle/Pullback.lean`: the base map may belong to
-any continuous map class, with regularity supplied explicitly instead of its bundled degree.
-It uses the existing pullback topology and atlas without constructing another map.
+* `ContMDiffSection.pullback`: a `C^n` section of `V` composed with a `C^p` map, `n ≤ p`, as a
+  `C^n` section of the pullback bundle.
+
+## Main statements
+
+* `ContMDiffVectorBundle.pullback_of_contMDiff`: the pullback of a `C^n` vector bundle along a
+  `C^n` map is a `C^n` vector bundle.
+* `contMDiffAt_section_pullback_iff`, `mdifferentiableAt_section_pullback_iff`: a section of the
+  pullback is `C^n`, or differentiable, exactly when its lift is.
+* `mvfderiv_pullback_section_trivializationAt`: the chain rule in the preferred coordinates.
+
+## Implementation notes
+
+The instance `ContMDiffVectorBundle.pullback` takes the base map as a bundled `C^n` map;
+`ContMDiffVectorBundle.pullback_of_contMDiff` takes it in any continuous map class, with its
+regularity as a hypothesis.
 -/
 
 public section
@@ -49,8 +58,8 @@ variable {𝕜 B B' : Type*} {F : Type*} {V : B → Type*} {n : ℕ∞ω}
   [VectorBundle 𝕜 F V] [ContMDiffVectorBundle n F V IB]
   {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] {f : K}
 
-/-- **Pullback regularity depends on the map's actual regularity**, independently of the
-regularity degree carried by its bundled type. -/
+/-- The pullback of a `C^n` vector bundle along a map of any continuous map class is a `C^n`
+vector bundle as soon as the map is `C^n`. -/
 theorem ContMDiffVectorBundle.pullback_of_contMDiff (hf : ContMDiff IB' IB n f) :
     ContMDiffVectorBundle n F ((f : B' → B) *ᵖ V) IB' where
   contMDiffOn_coordChangeL := by
@@ -78,7 +87,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {K : Type*} [FunLike K M M'] [ContinuousMapClass K M M']
   {n : ℕ∞ω} {f : K} {s : Set M} {x : M}
 
-/-- A pullback section is regular within a set iff its lift into the original bundle is. -/
+/-- A section of a pullback bundle is `C^n` within a set iff its lift into the original bundle is.
+-/
 theorem contMDiffWithinAt_section_pullback_iff
     {σ : Π y : M, ((f : M → M') *ᵖ V) y} (hf : ContMDiffWithinAt I I' n f s x) :
     ContMDiffWithinAt I (I.prod 𝓘(𝕜, F)) n
@@ -88,7 +98,7 @@ theorem contMDiffWithinAt_section_pullback_iff
   rw [Bundle.contMDiffWithinAt_section, Bundle.contMDiffWithinAt_totalSpace]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
-/-- A pullback section is regular at a point iff its lift into the original bundle is. -/
+/-- A section of a pullback bundle is `C^n` at a point iff its lift into the original bundle is. -/
 theorem contMDiffAt_section_pullback_iff
     {σ : Π y : M, ((f : M → M') *ᵖ V) y} (hf : ContMDiffAt I I' n f x) :
     ContMDiffAt I (I.prod 𝓘(𝕜, F)) n (fun y ↦ TotalSpace.mk' F y (σ y)) x ↔
@@ -97,7 +107,8 @@ theorem contMDiffAt_section_pullback_iff
   rw [Bundle.contMDiffAt_section, Bundle.contMDiffAt_totalSpace]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
-/-- Differentiability within a set can be read in the original bundle, including boundary points. -/
+/-- A section of a pullback bundle is differentiable within a set iff its lift into the original
+bundle is, boundary points included. -/
 theorem mdifferentiableWithinAt_section_pullback_iff
     {σ : Π y : M, ((f : M → M') *ᵖ V) y} (hf : MDifferentiableWithinAt I I' f s x) :
     MDifferentiableWithinAt I (I.prod 𝓘(𝕜, F))
@@ -107,7 +118,7 @@ theorem mdifferentiableWithinAt_section_pullback_iff
   rw [mdifferentiableWithinAt_section, mdifferentiableWithinAt_totalSpace]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
-/-- Differentiability of a pullback section equals differentiability of its lift. -/
+/-- A section of a pullback bundle is differentiable at a point iff its lift is. -/
 theorem mdifferentiableAt_section_pullback_iff
     {σ : Π y : M, ((f : M → M') *ᵖ V) y} (hf : MDifferentiableAt I I' f x) :
     MDifferentiableAt I (I.prod 𝓘(𝕜, F)) (fun y ↦ TotalSpace.mk' F y (σ y)) x ↔
@@ -116,7 +127,7 @@ theorem mdifferentiableAt_section_pullback_iff
   rw [mdifferentiableAt_section, mdifferentiableAt_totalSpace]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
-/-- Composition with the base map gives a regular section of the native pullback bundle. -/
+/-- Composition with the base map gives a `C^n` section of the pullback bundle. -/
 theorem ContMDiffAt.pullback_section {σ : Π y : M', V y}
     (hσ : ContMDiffAt I' (I'.prod 𝓘(𝕜, F)) n
       (fun y ↦ TotalSpace.mk' F y (σ y)) (f x)) (hf : ContMDiffAt I I' n f x) :
@@ -134,7 +145,8 @@ theorem MDifferentiableAt.pullback_section {σ : Π y : M', V y}
 
 namespace ContMDiffSection
 
-/-- A regular section composed with the base map, as a section of its native pullback bundle. -/
+/-- A `C^n` section composed with a `C^p` base map, `n ≤ p`, as a `C^n` section of the pullback
+bundle. -/
 @[expose] noncomputable def pullback {p : ℕ∞ω} (hnp : n ≤ p)
     (f : C^p⟮I, M; I', M'⟯) (σ : Cₛ^n⟮I'; F, V⟯) :
     Cₛ^n⟮I; F, (f : M → M') *ᵖ V⟯ where
@@ -146,8 +158,8 @@ namespace ContMDiffSection
 
 end ContMDiffSection
 
-/-- **The pullback chain rule in preferred bundle coordinates.** The coordinate derivative
-is composed with the actual manifold derivative of the base map. -/
+/-- The chain rule in preferred bundle coordinates: the derivative of the fibre coordinate of a
+pulled-back section is that of the section composed with the tangent map of the base map. -/
 theorem mvfderiv_pullback_section_trivializationAt {σ : Π y : M', V y}
     (hσ : MDifferentiableAt I' (I'.prod 𝓘(𝕜, F))
       (fun y ↦ TotalSpace.mk' F y (σ y)) (f x)) (hf : MDifferentiableAt I I' f x) :

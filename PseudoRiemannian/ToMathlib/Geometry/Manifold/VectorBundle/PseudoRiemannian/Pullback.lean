@@ -11,9 +11,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 /-!
 # Pseudo-Riemannian metrics on pullback bundles
 
-The native pullback bundle inherits the pseudo-inner product of each original fibre.
-A `C^n` base map preserves the regularity of this metric, including smooth and analytic
-regularity. No norm on the fibres or finite-dimensionality assumption is required.
+The fibres of a pullback bundle `f *ᵖ V` carry the pseudo-inner products of the fibres of `V`, and
+pulling back along a `C^n` map preserves a `C^n` pseudo-Riemannian structure, for every `n`, `∞`
+and `ω` included. The fibres need not be normed or finite-dimensional.
 -/
 
 public section
@@ -45,7 +45,8 @@ variable
   [∀ y, PseudoInnerProductSpace ℝ (V y)] [FiberBundle F V] [VectorBundle ℝ F V]
   {n : ℕ∞ω} [h : IsContMDiffPseudoRiemannianBundle I' n F V]
 
-/-- Pulling back a pseudo-Riemannian metric along a regular map preserves its regularity. -/
+/-- Pulling back along a `C^n` map, in any continuous map class, preserves a `C^n`
+pseudo-Riemannian structure. -/
 theorem IsContMDiffPseudoRiemannianBundle.pullback_of_contMDiff
     {K : Type*} [FunLike K M M'] [ContinuousMapClass K M M'] (f : K)
     (hf : ContMDiff I I' n f) :
@@ -76,7 +77,7 @@ theorem IsContMDiffPseudoRiemannianBundle.pullback_of_contMDiff
   simp [gp, Trivial.trivialization]
   rfl
 
-/-- A `C^n` map pulls back a `C^n` pseudo-Riemannian metric on the native bundle. -/
+/-- Pulling back along a `C^n` map preserves a `C^n` pseudo-Riemannian structure. -/
 instance IsContMDiffPseudoRiemannianBundle.pullback (f : C^n⟮I, M; I', M'⟯) :
     IsContMDiffPseudoRiemannianBundle I n F ((f : M → M') *ᵖ V) :=
   IsContMDiffPseudoRiemannianBundle.pullback_of_contMDiff f f.contMDiff

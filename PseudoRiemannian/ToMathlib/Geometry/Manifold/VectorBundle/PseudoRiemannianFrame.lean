@@ -10,26 +10,28 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Topology.VectorBundle.FiniteDimensional
 
 /-!
-# Detecting smoothness by metric pairings
+# Smoothness detected by metric pairings with a frame
 
-Pairings with a local frame determine smoothness in every signature: they give a smooth
-covector section, and the smooth inverse metric recovers the vector section.
-This extends the positive-definite frame criterion in AutoFormalizer
-`e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivitaSmooth.lean`,
-using the pseudo-Riemannian fork's index-raising API.
-
-A bundled smooth metric `g : ContMDiffPseudoRiemannianMetric IB n F E` installs its fibrewise
-structure `g.toPseudoInnerProductSpace`; `isContMDiffPseudoRiemannianBundle` names the resulting
-smoothness class, which instance search cannot find because `g` does not appear in its goal.
+Let `E` be a real vector bundle of finite rank with a `C^n` pseudo-Riemannian metric, of any
+signature. A section of `E` is `C^n` on an open subset of a frame domain exactly when its metric
+pairings with the local frame are: the pairings give a `C^n` covector section, and the inverse
+metric recovers the section. A bundled `C^n` metric `g : ContMDiffPseudoRiemannianMetric IB n F E`
+makes `E` a `C^n` pseudo-Riemannian bundle for the fibrewise pseudo-inner products it defines.
 
 ## Main statements
 
 * `Bundle.Trivialization.contMDiffOn_section_iff_inner_symmL`,
-  `contMDiffOn_section_iff_inner_symmL_of_subset`: a section is `C^n` on a frame domain exactly
-  when its pairings with the frame are.
+  `Bundle.Trivialization.contMDiffOn_section_iff_inner_symmL_of_subset`: a section is `C^n` on a
+  frame domain exactly when its pairings with the frame are.
 * `Bundle.ContMDiffPseudoRiemannianMetric.isContMDiffPseudoRiemannianBundle`: a bundled `C^n`
   metric is a `C^n` pseudo-Riemannian bundle structure.
+
+## Implementation notes
+
+`Bundle.ContMDiffPseudoRiemannianMetric.isContMDiffPseudoRiemannianBundle` is a theorem and not an
+instance: it is stated for the fibrewise structure
+`Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace`, and `g` does not appear in its
+conclusion, so instance search cannot find it.
 -/
 
 public section
@@ -50,7 +52,7 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {n : ℕ∞ω} [ContMDiffVectorBundle n F E IB]
   [IsContMDiffPseudoRiemannianBundle IB n F E]
 
-/-- **Metric pairings detect smoothness** on an open subset of a frame domain.
+/-- Metric pairings with the frame detect smoothness on an open subset of a frame domain.
 Nondegeneracy suffices: the inverse metric recovers the section from its metric dual. -/
 theorem contMDiffOn_section_iff_inner_symmL_of_subset (e : Trivialization F (π F E))
     [MemTrivializationAtlas e] {s : Set B} (hs : IsOpen s) (hse : s ⊆ e.baseSet)
@@ -71,7 +73,8 @@ theorem contMDiffOn_section_iff_inner_symmL_of_subset (e : Trivialization F (π 
       simpa [PseudoInnerProductSpace.innerSL_apply] using h w x hx⟩
   simpa only [PseudoInnerProductSpace.sharpL_innerSL] using hflat.sharpL_bundle
 
-/-- **Metric pairings with a local frame detect smoothness**, in every signature. -/
+/-- Metric pairings with a local frame detect smoothness on the frame domain, in every signature.
+-/
 theorem contMDiffOn_section_iff_inner_symmL (e : Trivialization F (π F E))
     [MemTrivializationAtlas e] (V : ∀ x, E x) :
     ContMDiffOn IB (IB.prod 𝓘(ℝ, F)) n (fun x ↦ TotalSpace.mk' F x (V x)) e.baseSet ↔
@@ -91,9 +94,9 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
   [FiberBundle F E] [VectorBundle ℝ F E]
 
-/-- **A bundled `C^n` metric is a `C^n` pseudo-Riemannian bundle** for the fibrewise structure it
-installs. Use it after `letI := g.toPseudoInnerProductSpace`; instance search cannot find it,
-since `g` is not determined by the goal. -/
+/-- A bundled `C^n` metric is a `C^n` pseudo-Riemannian bundle for the fibrewise pseudo-inner
+products it defines. Use it after `letI := g.toPseudoInnerProductSpace`: instance search cannot
+find it, since `g` is not determined by the goal. -/
 theorem isContMDiffPseudoRiemannianBundle (g : ContMDiffPseudoRiemannianMetric IB n F E) :
     letI : ∀ b : B, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace
     IsContMDiffPseudoRiemannianBundle IB n F E :=

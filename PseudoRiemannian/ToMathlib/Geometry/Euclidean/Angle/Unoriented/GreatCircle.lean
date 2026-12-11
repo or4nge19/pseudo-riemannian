@@ -11,36 +11,36 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 
 /-!
-# Great circles joining two points of a round sphere
+# Great circles joining two points of a sphere
 
-An orthonormal two-frame realizes the angle between two unit vectors by a unit speed
-great circle, including coincident and antipodal endpoints.
-
-For an orthonormal pair `e, n` the great circle `θ ↦ cos θ • e + sin θ • n` lies on the unit
-sphere (`InnerProductGeometry.cos_smul_add_sin_smul_mem_sphere`); its height above `e` is
-`cos θ` (`InnerProductGeometry.inner_cos_smul_add_sin_smul_of_orthonormal`), so it is off the
-poles `±e` exactly where `sin θ ≠ 0` (`InnerProductGeometry.inner_cos_smul_add_sin_smul_sq_lt_one`).
+For orthonormal vectors `e`, `n` of a real inner product space, `θ ↦ cos θ • e + sin θ • n` is a
+unit speed great circle of the unit sphere. In dimension at least `2` it joins any two unit vectors
+`x` and `y`, equal or antipodal endpoints included, and reaches `y` at the angle between them.
 Conversely, `e`, `n` are orthonormal as soon as `cos θ • e + sin θ • n` is a unit vector for three
-angles pairwise distinct mod `π`
-(`InnerProductGeometry.orthonormal_of_norm_cos_smul_add_sin_smul_eq_one`); so a curve
-`cos (χ s) • e + sin (χ s) • n` of the unit sphere whose angle is continuous and not locally
-constant forces them to be orthonormal
-(`InnerProductGeometry.orthonormal_of_eventually_norm_cos_smul_add_sin_smul_eq_one`).
+angles pairwise distinct mod `π`. On the unit sphere the chord distance is at most the angle, and
+two closed balls for the angle meet exactly at the triangle-inequality threshold.
 
-## Hypotheses
+## Main statements
 
-* `h₁₂`, `h₁₃`, `h₂₃` (`sin (θᵢ - θⱼ) ≠ 0`) and `h₁`, `h₂`, `h₃` in
-  `orthonormal_of_norm_cos_smul_add_sin_smul_eq_one`. FORCED: two angles do not suffice. For a
-  unit `e` and `n = e` the point `cos θ • e + sin θ • e` is a unit vector at `θ = 0` and at
-  `θ = π / 2` (and has norm `√2` at `π / 4`), and `![e, e]` is not orthonormal. So with
-  `θ₁ = θ₂ = 0`, `θ₃ = π / 2` every hypothesis but `h₁₂` holds, and with the angles `0`, `π / 2`,
-  `π / 4` every hypothesis but the norm condition at `π / 4` holds; the roles are symmetric.
-* `hc : ContinuousAt χ s₀` in `orthonormal_of_eventually_norm_cos_smul_add_sin_smul_eq_one`.
-  FORCED: for `χ = 0` on `ℚ` and `χ = π / 2` off `ℚ`, a unit `e` and `n = e`, the other two
-  hypotheses hold at every `s₀` and `![e, e]` is not orthonormal. The proof uses `hc` and `hne`
-  only to find three angles pairwise distinct mod `π`; the three-angle statement is the sharp form.
-* `hne : ∃ᶠ s in 𝓝 s₀, χ s ≠ χ s₀`. FORCED: for `χ ≡ 0`, `n = 0` and a unit `e`, the curve is
-  the point `e` of the sphere, and `![e, 0]` is not orthonormal.
+* `InnerProductGeometry.cos_smul_add_sin_smul_mem_sphere`: great circles lie on the unit sphere.
+* `InnerProductGeometry.orthonormal_of_norm_cos_smul_add_sin_smul_eq_one`: three unit points of
+  `θ ↦ cos θ • e + sin θ • n`, at angles pairwise distinct mod `π`, make `e`, `n` orthonormal;
+  `InnerProductGeometry.orthonormal_of_eventually_norm_cos_smul_add_sin_smul_eq_one` is the
+  version for a curve whose angle is continuous and not locally constant.
+* `InnerProductGeometry.exists_unitSpeed_greatCircle`: a smooth unit speed great circle through
+  two points of the unit sphere.
+* `InnerProductGeometry.dist_le_angle_sphere`: the chord distance is at most the angle.
+* `InnerProductGeometry.angle_image_closedBall`,
+  `InnerProductGeometry.isGreatest_angle_closedBall`,
+  `InnerProductGeometry.exists_angle_le_and_angle_le_iff`: the angles from a point attained on a
+  closed ball for the angle, and when two such balls meet.
+
+## Implementation notes
+
+Two angles do not suffice in
+`InnerProductGeometry.orthonormal_of_norm_cos_smul_add_sin_smul_eq_one`: for a unit vector `e`,
+the point `cos θ • e + sin θ • e` is a unit vector at `θ = 0` and at `θ = π / 2`, yet `![e, e]` is
+not orthonormal.
 -/
 
 public section
@@ -52,8 +52,8 @@ namespace InnerProductGeometry
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- **Great circles lie on the unit sphere**: for `e`, `n` orthonormal, every point
-`cos θ • e + sin θ • n` has norm one. -/
+/-- For `e`, `n` orthonormal, every point `cos θ • e + sin θ • n` of the great circle they span
+lies on the unit sphere. -/
 theorem cos_smul_add_sin_smul_mem_sphere {e n : V} (he : ‖e‖ = 1) (hn : ‖n‖ = 1)
     (hen : ⟪e, n⟫_ℝ = 0) (θ : ℝ) : cos θ • e + sin θ • n ∈ Metric.sphere (0 : V) 1 := by
   have hsq := norm_add_sq_real (cos θ • e) (sin θ • n)
@@ -62,9 +62,8 @@ theorem cos_smul_add_sin_smul_mem_sphere {e n : V} (he : ‖e‖ = 1) (hn : ‖n
   rw [mem_sphere_zero_iff_norm]
   nlinarith [norm_nonneg (cos θ • e + sin θ • n), cos_sq_add_sin_sq θ]
 
-/-- **The heights of a great circle of an orthonormal family**: for `v` orthonormal and
-`i ≠ j`, the point `cos θ • v i + sin θ • v j` has height `cos θ` above `v i`, `sin θ` above `v j`,
-and `0` above every other `v k`. -/
+/-- For an orthonormal family `v` and `i ≠ j`, the point `cos θ • v i + sin θ • v j` has height
+`cos θ` above `v i`, `sin θ` above `v j`, and `0` above every other `v k`. -/
 theorem inner_cos_smul_add_sin_smul_of_orthonormal {ι : Type*} [DecidableEq ι] {v : ι → V}
     (hv : Orthonormal ℝ v) {i j : ι} (hij : i ≠ j) (θ : ℝ) (k : ι) :
     ⟪v k, cos θ • v i + sin θ • v j⟫_ℝ =
@@ -79,16 +78,16 @@ theorem inner_cos_smul_add_sin_smul_of_orthonormal {ι : Type*} [DecidableEq ι]
       simp [hki]
     · simp [hki, hkj]
 
-/-- **A great circle through `e` leaves the poles `±e` where `sin θ ≠ 0`**: for `e` a unit
-vector orthogonal to `n`, the height `⟪e, cos θ • e + sin θ • n⟫ = cos θ` has square `< 1`. -/
+/-- Where `sin θ ≠ 0`, the great circle through a unit vector `e` in a direction `n` orthogonal
+to `e` stays off the poles `±e`: its height `⟪e, cos θ • e + sin θ • n⟫ = cos θ` has square
+`< 1`. -/
 theorem inner_cos_smul_add_sin_smul_sq_lt_one {e n : V} (he : ‖e‖ = 1) (hen : ⟪e, n⟫_ℝ = 0)
     {θ : ℝ} (hθ : sin θ ≠ 0) : ⟪e, cos θ • e + sin θ • n⟫_ℝ ^ 2 < 1 := by
   rw [inner_add_right, real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
     he, hen]
   nlinarith [sin_sq_add_cos_sq θ, pow_pos (sq_pos_of_ne_zero hθ) 1]
 
-/-- **Three points of a great-circle parametrization on the unit sphere make it orthonormal**: if
-`‖cos θᵢ • e + sin θᵢ • n‖ = 1` at three angles pairwise distinct mod `π`, then `e`, `n` are
+/-- If `‖cos θᵢ • e + sin θᵢ • n‖ = 1` at three angles pairwise distinct mod `π`, then `e`, `n` are
 orthonormal. The binary quadratic form `(⟪e, e⟫ - 1) x² + 2 ⟪e, n⟫ x y + (⟪n, n⟫ - 1) y²`
 vanishes at the three vectors `(cos θᵢ, sin θᵢ)`, which are pairwise independent
 (`cos θᵢ sin θⱼ - sin θᵢ cos θⱼ = sin (θⱼ - θᵢ) ≠ 0`); by Lagrange interpolation it is zero. -/
@@ -145,8 +144,7 @@ theorem orthonormal_of_norm_cos_smul_add_sin_smul_eq_one {e n : V} {θ₁ θ₂ 
     nlinarith [norm_nonneg w, sq_nonneg (‖w‖ - 1)]
   simp [orthonormal_vecCons_iff, hnorm1 e hA', hnorm1 n hC', hB']
 
-/-- **A great-circle parametrization of a curve of the unit sphere is orthonormal**: if
-`‖cos (χ s) • e + sin (χ s) • n‖ = 1` near `s₀`, `χ` is continuous at `s₀` and not eventually
+/-- If `‖cos (χ s) • e + sin (χ s) • n‖ = 1` near `s₀`, `χ` is continuous at `s₀` and not eventually
 equal to `χ s₀`, then `e`, `n` are orthonormal. Near `s₀` the angle takes two values `χ s₁`,
 `χ s₂` distinct from `χ s₀` and from each other, all within `π / 2` of `χ s₀`, and
 `orthonormal_of_norm_cos_smul_add_sin_smul_eq_one` applies to the three. -/

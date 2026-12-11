@@ -17,50 +17,56 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 /-!
 # The bundle of continuous alternating maps is a `C^n` vector bundle
 
-Mathlib's `Mathlib.Geometry.Manifold.VectorBundle.Hom` makes the bundle of continuous linear maps
-a `C^n` vector bundle. Mathlib's `Mathlib.Topology.VectorBundle.ContinuousAlternatingMap` makes
-the bundle of continuous alternating maps a *topological* vector bundle, and stops there.
+Let `E₁` and `E₂` be `C^n` vector bundles with model fibres `F₁` and `F₂`. The coordinate changes
+of the bundle `x ↦ E₁ x [⋀^ι]→L[𝕜] E₂ x` of continuous alternating maps are post-composition with
+those of `E₂` after alternating precomposition with those of `E₁`. So this bundle is `C^n` as soon
+as alternating precomposition `ContinuousAlternatingMap.compContinuousLinearMapCLM` is `C^n` on
+`F₁ →L[𝕜] F₁`, which is the condition that the functor of `ι`-alternating maps be a vector
+functor of class `C^n`, and this condition is also necessary. It holds for every `n ≤ ∞`; at
+`n = ω` it holds when `(card ι)!` is nonzero in `𝕜`, when `F₁` is finite-dimensional over a
+complete field, and in several ultrametric cases.
 
-This file is the smooth cell, at its exact hypothesis. A coordinate change of
-`x ↦ E₁ x [⋀^ι]→L[𝕜] E₂ x` is post-composition with one of `E₂`, which is continuous linear,
-after alternating precomposition `Φ g = compContinuousLinearMapCLM g` with one of `E₁`. So the
-bundle is `C^n` whenever `E₁`, `E₂` are and `Φ` is `C^n` on `F₁ →L[𝕜] F₁`
-(`ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff`), Bourbaki's condition that `Alt^ι`
-be a vector functor of class `C^n` (*Variétés* 7.6.1–7.6.2).
+## Main definitions
 
-The condition is exact. For a complete `F₁`, `unitGluingCore` glues two charts over the operator
-algebra along the invertible operators by `b ↦ b`; its alternating bundle against a trivial value
-bundle has `Φ` itself among its coordinate changes
-(`coordChangeL_continuousAlternatingMap_unitGluingCore`), so `ContMDiffVectorBundle` for that one
-pair already forces `Φ` to be `C^n`
-(`contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`).
+* `unitGluingCore`: two charts over the operator algebra of `F₁`, glued along the invertible
+  operators by `b ↦ b`.
 
-`Φ` is a homogeneous polynomial of degree `card ι`, and it is:
+## Main statements
 
-* `C^n` for every `n ≤ ∞`, over every nontrivially normed field, because the alternating maps are
-  closed in the multilinear maps (`continuousAlternatingMap_of_leInfty`);
-* `C^ω` **exactly** when it is the diagonal of a continuous `card ι`-linear map with values in
-  alternating operators (`contDiff_omega_compContinuousLinearMapCLM_iff`), and analyticity at a
-  single operator already forces that. Two hypotheses are known to supply the lift: the
-  alternating maps on `F₁` being complemented in the multilinear maps, which they are when
-  `(card ι)!` is nonzero in `𝕜` (`continuousAlternatingMap_of_neZero`) and, in every
-  characteristic, when `F₁` is finite-dimensional over a complete field
-  (`continuousAlternatingMap_of_finiteDimensional`); and a continuous linear section of the
-  alternatization (`contDiff_compContinuousLinearMapCLM_of_section`). The lift does not exist in
-  general (McCarthy, github.com/Deicyde/alternating-analytic-counterexample, 2026, in
-  characteristic `2` with `F₁ = ℓ^∞` and `ι = Fin 2`;
-  `Counterexample.exists_charTwo_not_analyticAt_compContinuousLinearMapCLM`), so by
-  `contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle` no instance at `ω` holds for
-  every model fibre
-  (`Counterexample.exists_charTwo_not_contMDiffVectorBundle_continuousAlternatingMap`) — see the
-  header of
-  `Analysis/Calculus/FDeriv/ContinuousAlternatingMap/Omega.lean`.
+* `ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff`: the bundle of continuous
+  alternating maps is `C^n` when alternating precomposition is `C^n`.
+* `contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`: conversely, the bundle built
+  from `unitGluingCore` and a trivial value bundle is `C^n` only if alternating precomposition is.
+* `ContMDiffVectorBundle.continuousAlternatingMap_of_leInfty`: the instance for `n ≤ ∞`, over every
+  nontrivially normed field.
+* `ContMDiffVectorBundle.continuousAlternatingMap_of_neZero`,
+  `ContMDiffVectorBundle.continuousAlternatingMap_of_finiteDimensional`: the instances for every
+  `n`, `ω` included, when `(card ι)!` is nonzero in `𝕜`, and when `F₁` is finite-dimensional over a
+  complete field.
+* `ContMDiffVectorBundle.continuousAlternatingMap_of_unconditionalBasis`,
+  `ContMDiffVectorBundle.continuousAlternatingMap_of_countable_dense_span`,
+  `ContMDiffVectorBundle.continuousAlternatingMap_of_separableSpace`,
+  `ContMDiffVectorBundle.continuousAlternatingMap_of_norm_mem_zpow`: the case `ω` on ultrametric
+  model fibres, in every characteristic.
 
-The section *Analytic cases in positive characteristic* adds the infinite-dimensional `ω` cases
-the triangular truncation opens, for a complete ultrametric value fibre `F₂`:
-`continuousAlternatingMap_of_unconditionalBasis`, `..._of_countable_dense_span`,
-`..._of_separableSpace` and `..._of_norm_mem_zpow`. They are theorems, not instances, because
-their hypotheses are not classes.
+## Implementation notes
+
+At `ω`, alternating precomposition is analytic exactly when it is the diagonal of a continuous
+`card ι`-linear map (`ContinuousAlternatingMap.contDiff_omega_compContinuousLinearMapCLM_iff`).
+Such a lift need not exist: McCarthy gives a counterexample in characteristic `2` with
+$F_1 = \ell^\infty$ and `ι = Fin 2`, so no instance at `ω` holds for every model fibre. Bourbaki
+defines vector functors on Banach spaces over a complete valued field; here neither the field nor
+the model fibres need be complete.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques*, 7.6.1–7.6.2.
+* McCarthy, *alternating-analytic-counterexample* (2026),
+  github.com/Deicyde/alternating-analytic-counterexample.
+
+## Tags
+
+vector bundle, alternating map, differential form
 -/
 
 @[expose] public section
@@ -122,12 +128,11 @@ theorem Pretrivialization.contMDiffOn_continuousAlternatingMapCoordChange
 
 variable [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
 
-/-- **The bundle of continuous alternating maps between `C^n` vector bundles is `C^n` whenever
-alternating precomposition `g ↦ compContinuousLinearMapCLM g` on `F₁ →L[𝕜] F₁` is `C^n`**: the
-condition that `Alt^ι` be a vector functor of class `C^n` (Bourbaki, *Variétés* 7.6.1–7.6.2).
-It is the exact condition: `contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`
-recovers it from the conclusion for the single pair built from `unitGluingCore` and a trivial
-value bundle over a complete `F₁`. -/
+/-- The bundle of continuous alternating maps between `C^n` vector bundles is `C^n` whenever
+alternating precomposition `ContinuousAlternatingMap.compContinuousLinearMapCLM` is `C^n` on
+`F₁ →L[𝕜] F₁`: the condition that the functor of `ι`-alternating maps be a vector functor of
+class `C^n` (Bourbaki, *Variétés* 7.6.1–7.6.2). The condition is necessary
+(`contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`). -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff
     (hΦ : ContDiff 𝕜 n fun g : F₁ →L[𝕜] F₁ ↦
       (ContinuousAlternatingMap.compContinuousLinearMapCLM g : AF →L[𝕜] AF))
@@ -154,12 +159,10 @@ instance ContMDiffVectorBundle.continuousAlternatingMap_of_finiteDimensional [Co
 
 open ContinuousAlternatingMap in
 /-- When `(card ι)!` is nonzero in `𝕜`, in particular in characteristic zero, the bundle of
-continuous alternating maps between `C^n` vector bundles is `C^n` for every `n`, `ω` included:
-the normalised alternatization complements the alternating maps in the multilinear maps. As a
-condition on `𝕜` and `ι` alone it is the exact one over all normed fibres: necessary by McCarthy,
-github.com/Deicyde/alternating-analytic-characteristic-p, 2026, Theorem 6.1(1) (machine-checked
-there, not formalised in this tree); for given fibres it is not necessary
-(`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`). -/
+continuous alternating maps between `C^n` vector bundles is `C^n` for every `n`, `ω` included: the
+normalised alternatization complements the alternating maps in the multilinear maps. For given
+fibres the condition is not necessary (`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`).
+-/
 instance ContMDiffVectorBundle.continuousAlternatingMap_of_neZero [NeZero ((Fintype.card ι)! : 𝕜)]
     [ContMDiffVectorBundle n F₁ E₁ IB] [ContMDiffVectorBundle n F₂ E₂ IB] :
     ContMDiffVectorBundle n AF AE IB :=
@@ -176,18 +179,16 @@ instance ContMDiffVectorBundle.continuousAlternatingMap_of_leInfty [ENat.LEInfty
 
 /-! ### Analytic cases in positive characteristic
 
-Over `ℝ` and `ℂ` the case `n = ω` is `continuousAlternatingMap_of_neZero`. In characteristic
-`p ≤ card ι` that instance is unavailable and `continuousAlternatingMap_of_finiteDimensional` is
-the only one left, so the bundle was known to be `C^ω` only on a finite-dimensional model fibre.
-The four theorems below are the infinite-dimensional cases the triangular truncation opens:
-each supplies the hypothesis of `continuousAlternatingMap_of_contDiff` from a bounded
-unconditional basis of `F₁`, with no restriction on the characteristic. They are theorems and not
-instances because their hypotheses are not classes. The value fibre `F₂` is complete ultrametric
-throughout: that is what makes the truncating series converge. -/
+In characteristic `p ≤ card ι` the instance
+`ContMDiffVectorBundle.continuousAlternatingMap_of_neZero` does not apply. The theorems below give
+the case `ω` on infinite-dimensional ultrametric model fibres, in every characteristic, from a
+bounded section of the alternatization built by triangular truncation of a basis of `F₁`. The value
+fibre `F₂` is complete and ultrametric throughout, which makes the truncating series converge.
+They are theorems and not instances because their hypotheses are not classes. -/
 
 open ContinuousAlternatingMap in
-/-- **A bounded unconditional basis of the model fibre makes the alternating Hom-bundle `C^n` for
-every `n`, `ω` included**, in every characteristic: the triangular truncation of that basis is a
+/-- A bounded unconditional basis of the model fibre makes the alternating Hom-bundle `C^n` for
+every `n`, `ω` included, in every characteristic: the triangular truncation of that basis is a
 bounded section of the alternatization. -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_unconditionalBasis
     [IsUltrametricDist F₂] [CompleteSpace F₂] {β : Type*} {C : ℝ≥0}
@@ -198,9 +199,9 @@ theorem ContMDiffVectorBundle.continuousAlternatingMap_of_unconditionalBasis
     (contDiff_compContinuousLinearMapCLM_of_unconditionalBasis_target b hC)
 
 open ContinuousAlternatingMap in
-/-- **Model fibre of countable type.** Over a complete field, an ultrametric model fibre with a
-countable set of dense span makes the alternating Hom-bundle `C^n` for every `n`, `ω` included,
-in every characteristic. `F₁` is not assumed complete. -/
+/-- Over a complete field, an ultrametric model fibre with a countable subset of dense span makes
+the alternating Hom-bundle `C^n` for every `n`, `ω` included, in every characteristic. The model
+fibre `F₁` need not be complete. -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_countable_dense_span [CompleteSpace 𝕜]
     [IsUltrametricDist F₁] [IsUltrametricDist F₂] [CompleteSpace F₂] {S : Set F₁}
     (hS : S.Countable) (hd : Dense (Submodule.span 𝕜 S : Set F₁))
@@ -210,8 +211,8 @@ theorem ContMDiffVectorBundle.continuousAlternatingMap_of_countable_dense_span [
     (contDiff_compContinuousLinearMapCLM_of_countable_dense_span_target hS hd)
 
 open ContinuousAlternatingMap in
-/-- **Separable model fibre**, over a complete field: the same conclusion with no set to exhibit.
-This is the case a manifold modelled on a separable ultrametric space is in. -/
+/-- Over a complete field, a separable ultrametric model fibre makes the alternating Hom-bundle
+`C^n` for every `n`, `ω` included, in every characteristic. -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_separableSpace [CompleteSpace 𝕜]
     [IsUltrametricDist F₁] [TopologicalSpace.SeparableSpace F₁] [IsUltrametricDist F₂]
     [CompleteSpace F₂] [ContMDiffVectorBundle n F₁ E₁ IB] [ContMDiffVectorBundle n F₂ E₂ IB] :
@@ -220,14 +221,11 @@ theorem ContMDiffVectorBundle.continuousAlternatingMap_of_separableSpace [Comple
     contDiff_compContinuousLinearMapCLM_of_separableSpace_target
 
 open ContinuousAlternatingMap in
-/-- **Discretely valued base field.** If `𝕜` is complete with `‖𝕜ˣ‖ ⊆ ρ ^ ℤ`, `ρ > 1`, an
-ultrametric model fibre of *any* size makes the alternating Hom-bundle `C^n` for every `n`, `ω`
-included (Serre). Over `K⸨X⸩` with `K` of characteristic `p`,
-`contDiff_omega_compContinuousLinearMapCLM_laurentSeries` supplies the base-field side —
-`hρ`, `hdisc`, and `CompleteSpace 𝕜` by `inferInstance` — at `C^ω` with no division by
-`(card ι)!`. The fibre and bundle data are still asked for here: `IsUltrametricDist F₁`,
-`IsUltrametricDist F₂`, `CompleteSpace F₂` and the two `ContMDiffVectorBundle n` inputs; no
-`DifferentialForm` over such a field is exhibited in this tree. -/
+/-- Over a complete field whose nonzero norms are the integer powers of some `ρ > 1`, an
+ultrametric model fibre of any size makes the alternating Hom-bundle `C^n` for every `n`, `ω`
+included, in every characteristic. Over the Laurent series field `K⸨X⸩` in characteristic
+`p ≤ card ι`, `(card ι)!` vanishes and alternating precomposition is still analytic
+(`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`). -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_norm_mem_zpow [CompleteSpace 𝕜]
     [IsUltrametricDist F₁] [IsUltrametricDist F₂] [CompleteSpace F₂] {ρ : ℝ} (hρ : 1 < ρ)
     (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k)
@@ -236,10 +234,9 @@ theorem ContMDiffVectorBundle.continuousAlternatingMap_of_norm_mem_zpow [Complet
   continuousAlternatingMap_of_contDiff
     (contDiff_compContinuousLinearMapCLM_of_norm_mem_zpow_target hρ hdisc)
 
-/-! Inverse of `inCoordinates` at a preferred trivialization centre. This is the fibrewise
-`Trivialization.symm` of the CAM bundle, not a parallel coordinate constructor. -/
+/-! ### Preferred coordinates of continuous alternating maps -/
 
-/-- Fibrewise inverse of a CAM trivialization, as the `Pretrivialization` formula promoted. -/
+/-- The inverse of a trivialization of the bundle of continuous alternating maps, on a fibre. -/
 theorem Trivialization.continuousAlternatingMap_symm_apply
     (e₁ : Trivialization F₁ (π F₁ E₁)) (e₂ : Trivialization F₂ (π F₂ E₂))
     [MemTrivializationAtlas e₁] [MemTrivializationAtlas e₂]
@@ -249,7 +246,8 @@ theorem Trivialization.continuousAlternatingMap_symm_apply
         (L.compContinuousLinearMap (e₁.continuousLinearMapAt 𝕜 b)) :=
   Pretrivialization.continuousAlternatingMap_symm_apply' (e₁ := e₁) (e₂ := e₂) hb L
 
-/-- Preferred CAM trivialization at `x`, inverted on the model fibre. -/
+/-- The inverse of the preferred trivialization of the bundle of continuous alternating maps at
+`x`, on the fibre over `x`. -/
 theorem FiberBundle.trivializationAt_continuousAlternatingMap_symm (x : B) (L : AF) :
     (trivializationAt AF AE x).symm x L =
       ((trivializationAt F₂ E₂ x).symmL 𝕜 x).compContinuousAlternatingMap
@@ -270,7 +268,8 @@ theorem ContinuousAlternatingMap.inCoordinates_trivializationAt_symm (x : B) (L 
     (E₁ := E₁) (E₂ := E₂) x ⟨x, e.symm x L⟩
   exact (congrArg Prod.snd h₂).symm.trans (congrArg Prod.snd h)
 
-/-- Preferred coordinates of a fibre map are inverted by `Trivialization.symm`. -/
+/-- The preferred coordinates of a continuous alternating map are inverted by
+`Bundle.Trivialization.symm`. -/
 theorem ContinuousAlternatingMap.trivializationAt_symm_inCoordinates (x : B)
     (ϕ : E₁ x [⋀^ι]→L[𝕜] E₂ x) :
     (trivializationAt AF AE x).symm x
@@ -284,9 +283,8 @@ theorem ContinuousAlternatingMap.trivializationAt_symm_inCoordinates (x : B)
   exact h
 
 omit [Fintype ι] [∀ (x : B), IsTopologicalAddGroup (E₂ x)] [∀ (x : B), ContinuousSMul 𝕜 (E₂ x)] in
-/-- Relating CAM coordinates at two preferred trivialization centres, via the underlying
-vector-bundle coordinate changes. This is the CAM analogue of rewriting Hom `inCoordinates`
-through `coordChangeL`. -/
+/-- The coordinates of a continuous alternating map in the preferred trivializations at two
+points differ by the coordinate changes of `E₁` and of `E₂`. -/
 theorem ContinuousAlternatingMap.inCoordinates_coordChange
     {x₀ x : B} (hx₁ : x ∈ (trivializationAt F₁ E₁ x₀).baseSet)
     (hx₂ : x ∈ (trivializationAt F₂ E₂ x₀).baseSet)
@@ -328,8 +326,8 @@ theorem ContinuousAlternatingMap.inCoordinates_coordChange
 
 end
 
-/-! When the value bundle is trivial, postcomposition by `coordChangeL` is `1`, so two-centre
-CAM coordinates reduce to precomposition by the domain `coordChangeL`. -/
+/-! When the value bundle is trivial, the coordinates of a continuous alternating map at two
+points differ by precomposition with the coordinate change of `E₁`. -/
 
 section InCoordinatesTrivial
 
@@ -385,8 +383,9 @@ variable {𝕜 ι : Type*} [NontriviallyNormedField 𝕜] [Subsingleton ι]
   [TopologicalSpace (TotalSpace F₂ E₂)] [∀ x, TopologicalSpace (E₂ x)]
   [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
 
-/-- **`inCoordinates` commutes with `ofSubsingleton`**: a one-slot alternating map is read in the
-frames as the linear map it wraps. -/
+/-- `ContinuousAlternatingMap.inCoordinates` commutes with
+`ContinuousAlternatingMap.ofSubsingleton`: a one-slot alternating map is read in coordinates as
+the linear map it wraps. -/
 theorem ContinuousAlternatingMap.inCoordinates_ofSubsingleton (i : ι) {x₀ x : B₁} {y₀ y : B₂}
     (ϕ : E₁ x →L[𝕜] E₂ y) :
     inCoordinates F₁ F₂ (E₁ := E₁) (E₂ := E₂) x₀ x y₀ y
@@ -470,8 +469,8 @@ instance memTrivializationAtlas_localTriv_unitGluingCore (i : Bool) :
 instance memTrivializationAtlas_trivial_trivialization :
     MemTrivializationAtlas (Trivial.trivialization (F₁ →L[𝕜] F₁) F₂) := ⟨rfl⟩
 
-/-- **Alternating precomposition is itself a coordinate change** of the alternating bundle built
-from `unitGluingCore` and a trivial value bundle. -/
+/-- Alternating precomposition by `b` is a coordinate change of the bundle of continuous
+alternating maps built from `unitGluingCore` and a trivial value bundle. -/
 theorem coordChangeL_continuousAlternatingMap_unitGluingCore (b : F₁ →L[𝕜] F₁) (hb : IsUnit b) :
     ((((unitGluingCore 𝕜 F₁).localTriv true).continuousAlternatingMap 𝕜 ι
           (Trivial.trivialization (F₁ →L[𝕜] F₁) F₂)).coordChangeL 𝕜
@@ -497,11 +496,11 @@ theorem coordChangeL_continuousAlternatingMap_unitGluingCore (b : F₁ →L[𝕜
     ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.compContinuousLinearMapCLM_apply]
   rfl
-/-- **The `C^n` hypothesis on alternating precomposition is necessary.** If the bundle of
-continuous alternating maps is `C^n` for every `C^n` pair — even only for the pair built from
-`unitGluingCore` and a trivial value bundle over a complete `F₁` — then alternating precomposition
-is `C^n` on the whole operator algebra. Below `ω` this is unconditional; at `ω` the hypothesis
-supplies analyticity on the units, and the polynomial lift carries it everywhere. -/
+/-- The hypothesis of `ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff` is necessary:
+if the bundle of continuous alternating maps built from `unitGluingCore` and a trivial value
+bundle over a complete `F₁` is `C^n`, then alternating precomposition is `C^n` on all of
+`F₁ →L[𝕜] F₁`. Below `ω` this holds unconditionally; at `ω` the hypothesis gives analyticity on
+the units, and the polynomial lift carries it everywhere. -/
 theorem contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle {n : ℕ∞ω}
     [ContMDiffVectorBundle n (F₁ [⋀^ι]→L[𝕜] F₂)
       (fun b ↦ (unitGluingCore 𝕜 F₁).Fiber b [⋀^ι]→L[𝕜] Bundle.Trivial (F₁ →L[𝕜] F₁) F₂ b)

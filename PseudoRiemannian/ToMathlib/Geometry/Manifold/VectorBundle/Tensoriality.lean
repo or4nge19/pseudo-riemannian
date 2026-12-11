@@ -14,17 +14,34 @@ public import Mathlib.Geometry.Manifold.Notation
 /-!
 # Tensoriality on sections of prescribed regularity
 
-An operation which is additive and linear over scalar functions on `C^n` section germs factors
-uniquely through evaluation into a continuous linear map on the fibre. The degree `n : ℕ∞ω`
-includes zero, smoothness and analyticity. No regularity of the bundle transition functions or
-of the manifold is required: everything is computed in the preferred trivialization at the point.
+Over a complete field, an operation on sections of a finite-rank vector bundle which is additive
+and linear over scalar functions on `C^n` section germs at `x` depends only on the value of the
+section at `x`, and factors uniquely through a continuous linear map on the fibre. The regularity
+`n : ℕ∞ω` is arbitrary, `0`, `∞` and `ω` included. Neither the bundle nor the manifold needs any
+regularity: everything is computed in the preferred trivialization at the point. Operations of two
+and three arguments, with a regularity for each argument, factor in the same way.
 
-This extends the proof of Mathlib `TensorialAt.pointwise` at `d13f23b7` to operations whose laws
-are only available on more regular sections, as needed for curvature. The preferred-frame argument
-is adapted from noether `ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/Tensoriality.lean`,
-`TensorialAt.eq_zero_of_finiteDimensional_fibre`. Unlike that result, the laws themselves are only
-required on `C^n` germs. We keep the existing section and continuous-linear-map carriers.
+## Main definitions
+
+* `TensorialAt.mkHomOfContMDiff`: the continuous linear map on the fibre defined by an operation
+  tensorial on `C^n` germs.
+* `TensorialAt.mkHom₂OfContMDiff`, `TensorialAt.mkHom₃OfContMDiff`: the same for operations of two
+  and three arguments.
+
+## Main statements
+
+* `TensorialAt.pointwise_of_contMDiff`: an operation tensorial on `C^n` germs depends only on the
+  value of the section at the point.
+* `TensorialAt.mkHomOfContMDiff_apply`, `TensorialAt.eq_mkHomOfContMDiff`: the factorization
+  agrees with the operation on `C^n` germs, and is unique.
+* `TensorialAt.mkHomOfContMDiff_eq_mkHom`: for an operation satisfying `TensorialAt`, it is
+  `TensorialAt.mkHom`.
+
+## Implementation notes
+
+`TensorialAt` asks the two laws on all differentiable germs and `TensorialAt.pointwise` asks for a
+`C¹` bundle; here the laws are asked only on `C^n` germs, which is what curvature satisfies, and the
+bundle need not be smooth.
 -/
 
 public section
@@ -143,7 +160,8 @@ variable [TopologicalSpace A] [IsTopologicalAddGroup A] [ContinuousSMul 𝕜 A]
 
 @[expose] public section
 
-/-- Factor a tensorial operation on `C^n` germs through the fibre, using the native extension. -/
+/-- The continuous linear map on the fibre through which an operation tensorial on `C^n` germs
+factors, evaluated on the extensions `FiberBundle.extend`. -/
 noncomputable def mkHomOfContMDiff (Φ : (Π x : M, V x) → A) (x : M)
     (hsmul : ∀ {f : M → 𝕜} {σ : Π x : M, V x},
       CMDiffAt n f x → CMDiffAt n (T% σ) x → Φ (f • σ) = f x • Φ σ)
@@ -188,7 +206,7 @@ theorem eq_mkHomOfContMDiff (L : V x →L[𝕜] A)
   simpa only [extend_apply_self, mkHomOfContMDiff_apply_eq_extend] using
     hL (extend F v) (contMDiffAt_extend ..)
 
-/-- Compatibility with the first-derivative tensoriality construction. -/
+/-- For an operation satisfying `TensorialAt`, the factorization is `TensorialAt.mkHom`. -/
 theorem mkHomOfContMDiff_eq_mkHom [ContMDiffVectorBundle 1 F V I]
     (hΦ : TensorialAt I F Φ x) :
     mkHomOfContMDiff Φ x hsmul hadd = mkHom Φ x hΦ := by

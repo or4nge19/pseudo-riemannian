@@ -12,9 +12,10 @@ public import Mathlib.LinearAlgebra.Trace
 /-!
 # Regularity of the trace of a bundle endomorphism
 
-In a local trivialization, the trace agrees with the ordinary finite-dimensional trace by
-conjugation invariance. Thus taking the trace preserves regularity. The fibres retain their
-native topologies; neither a fibre norm nor smooth bundle transitions are required.
+In a trivialization, the trace of an endomorphism of a fibre is the trace of its coordinate
+expression, by conjugation invariance. So, over a complete field and on a finite-rank bundle, the
+trace of a `C^n`, or differentiable, section of the endomorphism bundle is `C^n`, or
+differentiable. The fibres need not be normed, and the bundle need not be smooth.
 -/
 
 public section

@@ -9,42 +9,38 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Related
 
 /-!
-# The Lie bracket read in a chart, without a complete model space
+# Regularity of the Lie bracket of vector fields, without a complete model space
 
-`VectorField.mlieBracketWithin I V W s x₀` is *defined* by transporting the model-space bracket
-through `extChartAt I x₀`. Pulling it back along that same chart therefore returns the
-model-space bracket on the nose, with no hypothesis beyond the manifold being `C^1`: no
-smoothness of the fields, no `UniqueMDiffOn`, no completeness of `E`
-(`mpullbackWithin_extChartAt_symm_mlieBracketWithin`).
+`VectorField.mlieBracketWithin I V W s x₀` is defined by transporting the model-space bracket
+through `extChartAt I x₀`, so pulling it back along that chart returns the model-space bracket, on
+any `C¹` manifold (`VectorField.mpullbackWithin_extChartAt_symm_mlieBracketWithin`). Comparing
+different charts is the substantial statement: on a manifold of class `minSmoothness 𝕜 2`, the
+bracket read in the chart at `x`, at any point of that chart, is the model-space bracket of the
+chart representatives (`VectorField.mfderiv_extChartAt_apply_mlieBracket`). Consequently the
+bracket of `C^n` vector fields is `C^m` whenever `m + 1 ≤ n`.
 
-Comparing *different* charts is the substantial statement, and Mathlib proves it only over a
-complete model space. The completeness is not intrinsic: it enters through
-`exists_continuousLinearEquiv_fderivWithin_symm_eq`, which produces a `C^1` family of inverses
-of `fderivWithin f` from `contDiffAt_map_inverse`, the analyticity of operator inversion. For a
-chart transition the inverse family is explicit — it is the derivative of the inverse chart — so
-no such input is needed. `mfderiv_extChartAt_apply_mlieBracket` is the resulting chart
-invariance, at every point of one chart, on any manifold of class `minSmoothness 𝕜 2`; the only
-analytic input is the symmetry of the second derivative of the transition, which is itself
-completeness-free. `contMDiffAt_mlieBracket` and `ContMDiffSection.mlieBracket` are the
-consequence: the bracket of `C^n` vector fields is `C^m` whenever `m + 1 ≤ n`, where Mathlib's
-`ContMDiffWithinAt.mlieBracketWithin_vectorField` assumes `[CompleteSpace E]` and a `C^(n+1)`
-manifold. Regularity of the fields is asked for only eventually along `𝓝 x`, which is all the
-chart at `x` sees.
+## Main definitions
 
-The class `minSmoothness 𝕜 2` of this file is Mathlib's own binder for the bracket. It is a class,
-not an index, so `ContMDiffSection.mlieBracket I hmn` is one term whatever supplied it, and it
-provides the `C^1` class of the tangent bundle by Mathlib's instances. Over `ℝ` or `ℂ` it is `2`,
-so a `C^∞` manifold has it: `instLEInftyMinSmoothness` registers `minSmoothness 𝕜 n ≤ ∞` for
-Mathlib's `[IsManifold I ∞ M] [LEInfty a] : IsManifold I a M`.
+* `ContMDiffSection.mlieBracket`: the Lie bracket of two `C^n` vector fields, as a `C^m` vector
+  field for `m + 1 ≤ n`.
 
-Adapted from `Noether/FromMathlib/Geometry/Manifold/VectorField/LieBracket.lean` and the
-regularity lemmas of `VectorField/Pullback.lean` at
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`. Pin adaptations: public modules,
-local imports, explicit exposure of the native section constructor, and removal of
-local elaboration options. The two inverse-chart helpers already provided by `Related`
-are reused rather than duplicated.
+## Main statements
 
-Upstream target: `Mathlib/Geometry/Manifold/VectorField/LieBracket.lean`.
+* `VectorField.mfderiv_extChartAt_apply_mlieBracket`: chart invariance of the Lie bracket.
+* `VectorField.contMDiffAt_mlieBracket`: the bracket of `C^n` vector fields is `C^m` for
+  `m + 1 ≤ n`.
+* `contDiffWithinAt_mpullbackWithin_extChartAt_symm_of_contMDiffAt`: the chart representative of a
+  vector field `C^n` at the centre of the chart is `C^n` there.
+
+## Implementation notes
+
+`ContMDiffWithinAt.mlieBracketWithin_vectorField` compares charts through the invariance of the
+bracket under pullback, which inverts the derivative of a `C²` map through the analyticity of
+operator inversion, and so assumes a complete model space and a `C^{n+1}` manifold. Here the map is
+a chart transition, whose derivative is inverted by the inverse chart: the only analytic input is
+the symmetry of the second derivative of the transition, and neither completeness nor more than
+class `minSmoothness 𝕜 2` is needed. That class provides the `C¹` structure of the tangent bundle;
+over `ℝ` or `ℂ` it is `2`, and `instLEInftyMinSmoothness` lets a `C^∞` manifold supply it.
 -/
 
 public section
@@ -60,9 +56,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {n : ℕ∞ω}
 
-/-- Mathlib's pullback representative of a `C^n` vector field is `C^n` within `range I` at its
-own chart centre: same-centre `contMDiffAt_section`, then the readout identity. No completeness
-assumption enters, since at the centre the inverse derivative is the trivialization. -/
+/-- The chart representative of a vector field that is `C^n` at `x₀` is `C^n` within `range I` at
+the centre of the chart at `x₀`. No completeness is needed: at the centre the inverse derivative
+of the chart is the tangent trivialization. -/
 theorem contDiffWithinAt_mpullbackWithin_extChartAt_symm_of_contMDiffAt
     {X : Π y : M, TangentSpace I y} (x₀ : M)
     (hX : ContMDiffAt I I.tangent n (fun y ↦ (⟨y, X y⟩ : TangentBundle I M)) x₀) :
@@ -84,8 +80,8 @@ theorem contDiffWithinAt_mpullbackWithin_extChartAt_symm_of_contMDiffAt
   exact ((mpullbackWithin_extChartAt_symm_eqOn I X x₀).eventuallyEq_of_mem
     (extChartAt_target_mem_nhdsWithin x₀))
 
-/-- Mathlib's pullback representative of a `C^n` section of the tangent bundle is `C^n` within
-`range I` at its own chart centre. -/
+/-- The chart representative of a `C^n` section of the tangent bundle is `C^n` within `range I`
+at the centre of the chart. -/
 theorem contDiffWithinAt_mpullbackWithin_extChartAt_symm
     (X : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) (x₀ : M) :
     ContDiffWithinAt 𝕜 n
@@ -182,12 +178,10 @@ variable [IsManifold I (minSmoothness 𝕜 2) M]
 
 section ChartInvariance
 
-/-- **Chart invariance of the Lie bracket.** Read in the chart at `x`, the bracket of two vector
-fields at any point `y` of that chart is the model-space bracket of the chart representatives.
-Mathlib proves this through its general pullback invariance, which inverts the derivative of a
-`C^2` map abstractly and therefore assumes a complete model space; here the map is a chart
-transition, whose derivative is inverted by the inverse chart, so completeness is not needed.
-Only the symmetry of the second derivative of the transition enters, which is completeness-free. -/
+/-- Chart invariance of the Lie bracket: read in the chart at `x`, the bracket of two vector fields
+at any point `y` of that chart is the model-space bracket of the chart representatives. The chart
+transition is inverted by the inverse chart, so no completeness of the model space is needed; the
+only analytic input is the symmetry of the second derivative of the transition. -/
 theorem mfderiv_extChartAt_apply_mlieBracket (V W : Π p : M, TangentSpace I p) {x y : M}
     (hy : y ∈ (chartAt H x).source)
     (hVy : DifferentiableWithinAt 𝕜
@@ -291,17 +285,10 @@ section Smoothness
 
 variable {m n : ℕ∞ω}
 
-/-- **The Lie bracket of `C^n` vector fields is `C^m` for `m + 1 ≤ n`, without completeness.**
-Mathlib's `ContMDiffWithinAt.mlieBracketWithin_vectorField` sits in a `[CompleteSpace E]`
-section, because it compares charts through the general pullback invariance, which inverts the
-derivative of a `C^2` map abstractly. Here the comparison is
-`mfderiv_extChartAt_apply_mlieBracket`, whose transition map is inverted by the inverse chart,
-and the chart representatives are read off the tangent trivialization; so completeness is not
-used. The manifold need only be of class `minSmoothness 𝕜 2`, where Mathlib asks for `C^(n+1)`.
-
-The bracket at `x` is read in the chart at `x`, so the fields are only ever differentiated near
-`x`: the hypotheses are eventual along `𝓝 x`, and `Filter.Eventually.self_of_nhds` recovers the
-value at `x` itself. Global fields pass `Filter.Eventually.of_forall`. -/
+/-- The Lie bracket of `C^n` vector fields is `C^m` for `m + 1 ≤ n`, on a manifold of class
+`minSmoothness 𝕜 2` with any model space. The bracket at `x` is read in the chart at `x`
+(`mfderiv_extChartAt_apply_mlieBracket`), so the fields are only differentiated near `x`: the
+hypotheses are eventual along `𝓝 x`, and global fields pass `Filter.Eventually.of_forall`. -/
 theorem contMDiffAt_mlieBracket {V W : Π p : M, TangentSpace I p} (hmn : m + 1 ≤ n) (x : M)
     (hV : ∀ᶠ p in 𝓝 x, ContMDiffAt I I.tangent n (fun q ↦ (⟨q, V q⟩ : TangentBundle I M)) p)
     (hW : ∀ᶠ p in 𝓝 x, ContMDiffAt I I.tangent n (fun q ↦ (⟨q, W q⟩ : TangentBundle I M)) p) :
@@ -356,7 +343,7 @@ theorem contMDiffAt_mlieBracket {V W : Π p : M, TangentSpace I p} (hmn : m + 1 
 
 variable (I) in
 /-- The Lie bracket of two `C^n` sections of the tangent bundle, as a `C^m` section, for
-`m + 1 ≤ n`. No completeness assumption on the model space enters. -/
+`m + 1 ≤ n`. The model space need not be complete. -/
 @[expose]
 noncomputable def _root_.ContMDiffSection.mlieBracket (hmn : m + 1 ≤ n)
     (V W : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯) :

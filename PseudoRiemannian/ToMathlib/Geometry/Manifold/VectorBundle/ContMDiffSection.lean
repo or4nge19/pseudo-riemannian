@@ -11,10 +11,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 /-!
 # Extending regular section germs
 
-Cutting off a section on an open set by a coordinate bump produces a global section which
-agrees near the chosen point and vanishes outside the open set. The prescribed nonanalytic
-regularity is proved, not supplied as extension data. No finite-rank or completeness assumption
-on the fibre is needed. Finite regularity at a point first gives regularity on a neighborhood.
+Cutting off a `C^n` section on an open set by a smooth bump function, for `n ≤ ∞`, gives a global
+`C^n` section which agrees with it near a chosen point and vanishes outside the open set. A
+section which is `C^n` at a point, for finite `n`, is `C^n` on a neighborhood of it, so its germ
+also has a global `C^n` representative. The fibre need not be finite-dimensional or complete.
 -/
 
 public section
@@ -31,8 +31,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiberBundle F V] [VectorBundle ℝ F V]
   {n : ℕ∞ω} [IsManifold I n M] {x : M} {s : Set M} {σ : Π x : M, V x}
 
-/-- A regular section on an open set has a global representative of its germ,
-zero outside the set. -/
+/-- A `C^n` section on an open set, `n ≤ ∞`, has a global `C^n` representative of its germ at a
+point of the set, zero outside the set. -/
 theorem ContMDiffOn.exists_contMDiff_section_eq_nhds (hσ : CMDiff[s] n (T% σ))
     (hs : IsOpen s) (hx : x ∈ s) (hn : n ≤ ∞) :
     ∃ τ : Π x : M, V x, CMDiff n (T% τ) ∧ (∀ y ∉ s, τ y = 0) ∧
@@ -47,7 +47,8 @@ theorem ContMDiffOn.exists_contMDiff_section_eq_nhds (hσ : CMDiff[s] n (T% σ))
   · filter_upwards [f.eventuallyEq_one] with y hy
     simp [hy]
 
-/-- A section of finite regularity at a point has a global representative of the same germ. -/
+/-- A section that is `C^n` at a point, for finite `n`, has a global `C^n` representative of its
+germ there. -/
 theorem ContMDiffAt.exists_contMDiff_section_eq_nhds [ContMDiffVectorBundle n F V I]
     (hσ : CMDiffAt n (T% σ) x) (hn : n < ∞) :
     ∃ τ : Π x : M, V x, CMDiff n (T% τ) ∧ ∀ᶠ y in 𝓝 x, τ y = σ y := by

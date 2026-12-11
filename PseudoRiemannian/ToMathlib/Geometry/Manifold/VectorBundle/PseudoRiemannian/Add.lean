@@ -13,24 +13,25 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 A `C^n` metric `g` on a vector bundle plus a symmetric `C^n` field `h` of bilinear forms is again a
 `C^n` metric wherever the sum stays nondegenerate (`Bundle.ContMDiffPseudoRiemannianMetric.add`).
-For a positive definite `g` with `|h(v, v)| ≤ C g(v, v)`, the sum `g + q h` is positive definite, so
-nondegenerate, for `|q| C < 1` (`ContMDiffPseudoRiemannianMetric.add_smul_pos`); on a compact
-base such a `C` exists for every continuous `h`. This is how the deformed metrics `g + q h` of
-gluing and of perturbation theory are installed as metrics.
+For a positive definite `g` with `|h(v, v)| ≤ C g(v, v)`, the sum `g + q h` is positive definite,
+hence nondegenerate, for `|q| C < 1` (`Bundle.ContMDiffPseudoRiemannianMetric.add_smul_pos`). On a
+compact space, a continuous family of bilinear forms on a fixed normed space is bounded by
+`C ‖v‖²` (`ContinuousLinearMap.exists_abs_apply_self_le`).
 
 ## Main definitions
 
-* `Bundle.ContMDiffPseudoRiemannianMetric.add g h`: the metric `g + h`, given its nondegeneracy.
+* `Bundle.ContMDiffPseudoRiemannianMetric.add`: the metric `g + h`, given its nondegeneracy.
 
 ## Main statements
 
-* `Bundle.ContMDiffPseudoRiemannianMetric.add_metric`: `(g + h)(v, w) = g(v, w) + h(v, w)`.
+* `Bundle.ContMDiffPseudoRiemannianMetric.add_metric`: the form of the metric `g + h` is the sum
+  of the forms.
 * `Bundle.ContMDiffPseudoRiemannianMetric.nondegenerate_of_pos`: positive definite forms are
   nondegenerate.
 * `Bundle.ContMDiffPseudoRiemannianMetric.add_smul_pos`: `g + q h` is positive definite for
   `|q| C < 1`.
-* `ContinuousLinearMap.exists_abs_apply_self_le`: a continuous family of bilinear forms on a
-  compact space has such a bound `|T x (v, v)| ≤ C ‖v‖²`.
+* `ContinuousLinearMap.exists_abs_apply_self_le`: a continuous family `T` of bilinear forms on a
+  compact space satisfies `|T x v v| ≤ C * ‖v‖ ^ 2` for some `C`.
 -/
 
 public section
@@ -38,9 +39,8 @@ public section
 open Bundle
 open scoped Manifold ContDiff
 
-/-- **A continuous family of bilinear forms on a compact space is uniformly bounded**:
-`|T x (v, v)| ≤ C ‖v‖²`. Through a norm `‖dι v‖² = g(v, v)` this is the constant `C` of
-`Bundle.ContMDiffPseudoRiemannianMetric.add_smul_pos`. -/
+/-- A continuous family of bilinear forms on a compact space is uniformly bounded:
+`|T x v v| ≤ C * ‖v‖ ^ 2`. -/
 theorem ContinuousLinearMap.exists_abs_apply_self_le {X V : Type*} [TopologicalSpace X]
     [CompactSpace X] [NormedAddCommGroup V] [NormedSpace ℝ V]
     {T : X → V →L[ℝ] V →L[ℝ] ℝ} (hT : Continuous T) :
@@ -68,8 +68,8 @@ variable
 
 @[expose] public section
 
-/-- **A metric plus a symmetric field of forms**, given that the sum is nondegenerate: the
-`C^n` metric `b ↦ g b + h b` for a `C^n` symmetric `h`. -/
+/-- The `C^n` metric `b ↦ g.metric b + h b`, for a symmetric `C^n` field `h` of bilinear forms
+such that the sum is nondegenerate. -/
 noncomputable def add
     (g : ContMDiffPseudoRiemannianMetric IB n F E)
     (h : Π b : B, E b →L[ℝ] E b →L[ℝ] ℝ) (hsymm : ∀ b v w, h b v w = h b w v)
@@ -97,16 +97,16 @@ theorem add_metric [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul �
     (g.add h hsymm hh hnd).metric b = g.metric b + h b :=
   rfl
 
-/-- **A positive definite form is nondegenerate.** -/
+/-- A positive definite form is nondegenerate. -/
 theorem nondegenerate_of_pos {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     {A : V →L[ℝ] V →L[ℝ] ℝ} (hA : ∀ v, v ≠ 0 → 0 < A v v) (v : V) (hv : ∀ w, A v w = 0) :
     v = 0 := by
   by_contra h0
   exact (hA v h0).ne' (hv v)
 
-/-- **A small multiple of a bounded symmetric field keeps a metric positive definite**: if
-`0 < g(v, v)` for `v ≠ 0` and `|h(v, v)| ≤ C g(v, v)`, then `g + q h` is positive definite for
-`|q| C < 1`. -/
+/-- A small multiple of a bounded field of forms keeps a metric positive definite: if `g` is
+positive definite at `b` and `|h b v v| ≤ C * g.metric b v v`, then `g.metric b + q • h b` is
+positive definite for `|q| * C < 1`. -/
 theorem add_smul_pos {b : B} (hg : ∀ v : E b, v ≠ 0 → 0 < g.metric b v v) {C q : ℝ}
     (hC : ∀ v : E b, |h b v v| ≤ C * g.metric b v v) (hq : |q| * C < 1) (v : E b) (hv : v ≠ 0) :
     0 < (g.metric b + q • h b) v v := by

@@ -16,102 +16,65 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Equiv
 /-!
 # The fibre derivative of a function on a vector bundle
 
-Let `E → B` be a vector bundle with model fibre `F` over a nontrivially normed field and
-`L : TotalSpace F E → 𝕜`. The *fibre derivative* `𝔽L p ∈ E_{π p}^*` of `L` at `p` is the
-derivative at `p` of the restriction of `L` to the fibre through `p`: Saunders, *The Geometry of
-Jet Bundles*, Exercise 2.3.3 — "the map `a ↦ d(L ∘ ι_{π(a)}) ∈ T_a^* E_{π(a)} ≅ E_{π(a)}^*`
-defines a bundle morphism `(𝔽L, id_M) : π → π^*` called the fibre derivative of `L`". On the
-tangent bundle it is the Legendre transformation `p = ∂L/∂q̇` of Arnold §15.A (Kosmann-Schwarzbach,
-*The Noether Theorems*, 2.2 n. 15: "the Legendre transform which is also called the fiber
-derivative of the Lagrangian").
+Let `E` be a vector bundle over `B` with model fibre `F`, over a nontrivially normed field `𝕜`, and
+let `L` be a function on its total space. The *fibre derivative* of `L` at `p` is the derivative at
+`p` of the restriction of `L` to the fibre through `p`, a continuous linear form on that fibre; on
+the tangent bundle it is the Legendre transformation $\dot q \mapsto \partial L/\partial \dot q$.
+It is defined through a linear trivialization, for every `L`, and does not depend on the
+trivialization; for `L` differentiable at `p` it is the differential of `L` restricted to the
+vertical subspace. The fibre derivative of a `C^{n+1}` function is a `C^n` bundle map from `E`
+to its dual, whose tangent map is invertible wherever the fibre Hessian of `L` is.
 
-It is spelled through a linear trivialization (`fiberDerivIn`; `fiberDeriv` in the preferred
-one), so that it exists with no regularity of `L` and is independent of the trivialization for
-every `L` (`fiberDerivIn_eq`, the chain rule through the transition map). For `L` differentiable
-at `p` it is characterised intrinsically as the differential of `L` restricted to the vertical
-subspace `E (π p) ≃ ker (T π)`:
+## Main definitions
 
-`fiberDeriv L p = mfderiv L p ∘ verticalAt p` (`fiberDeriv_eq_mfderiv_comp_verticalAt`).
+* `Bundle.fiberDerivIn`, `Bundle.fiberDeriv`: the fibre derivative, read in a linear
+  trivialization and in the preferred one.
+* `Bundle.fiberDerivMap`: the fibre derivative as a bundle map from `E` to its dual, over the
+  identity of `B`.
+* `Bundle.fiberHessianIn`: the fibre Hessian, read in a trivialization.
+* `Bundle.IsFiberNondegenerateAt`: the fibre Hessian at a point is injective.
+* `Bundle.IsRegularAt`, `Bundle.IsRegular`: the Legendre condition, at a point and everywhere.
 
-So the fibre derivative is a derived object of `mfderiv` and `Bundle.verticalAt`, not a new
-primitive. The tangent map of the fibre inclusion `w ↦ ⟨x, e.symm x w⟩` is the vertical
-injection (`hasMFDerivAt_fiberInclusion`), and a map over the identity of the base has base
-block the identity (`fst_mfderiv_apply_of_proj_eq`); both are chart computations.
+## Main statements
 
-*The bundle map.* `fiberDerivMap L : E → E^*` is `p ↦ ⟨π p, 𝔽L p⟩` into Mathlib's hom bundle
-`E →L Trivial B 𝕜` — Saunders' "bundle morphism `(𝔽L, id_M) : π → π^*`". In the frame at `x₀` it
-reads as the parametric `fderiv` of `L ∘ e₀.symm` (`trivializationAt_fiberDerivMap_snd`, by
-naturality), so **`𝔽L` of a `C^{n+1}` function is a `C^n` bundle map**
-(`contMDiff_fiberDerivMap`): the parametric-derivative theorem `ContMDiffAt.mfderiv` applied to
-the two-variable family `(p, w) ↦ L ⟨π p, e₀.symm (π p) w⟩`. The `C^1` structure on the total
-space that theorem asks (`IsManifold IB 1 B`, `ContMDiffVectorBundle 1 F E IB`) is its only
-hypothesis beyond the definitions; no `RCLike` or completeness enters. Its base block is the
-identity (`fst_mfderiv_fiberDerivMap_apply`). Saunders' second sentence — fibrewise quadratic `L`
-gives a *vector* bundle morphism — is `fiberDeriv_quadratic_apply`: for `L ⟨x, v⟩ = Q x v v`,
-`𝔽L ⟨x, v⟩ = Q x v + (Q x)ᵀ v`, linear in `v`.
+* `Bundle.fiberDerivIn_eq`: the fibre derivative does not depend on the trivialization.
+* `Bundle.fiberDeriv_eq_mfderiv_comp_verticalAt`: for `L` differentiable at `p`, the fibre
+  derivative is the tangent map of `L` at `p` composed with `Bundle.verticalAt`.
+* `Bundle.contMDiff_fiberDerivMap`: the fibre derivative of a `C^{n+1}` function is a `C^n`
+  bundle map.
+* `Bundle.mfderiv_fiberDerivMap_comp_inr`: the vertical block of the tangent map of the fibre
+  derivative is the fibre Hessian.
+* `Bundle.isInvertible_mfderiv_fiberDerivMap`: under the Legendre condition the tangent map of the
+  fibre derivative is invertible; `Bundle.isFiberNondegenerateAt_of_isInvertible` is a partial
+  converse.
+* `Bundle.fiberDeriv_quadratic_apply`: the fibre derivative of a fibrewise quadratic function is
+  linear on each fibre.
+* `Bundle.fiberDeriv_tangentBundle`: on the tangent bundle the fibre derivative is the derivative
+  of `L` along the fibre.
 
-*The vertical block.* `𝔽L` carries the fibre inclusion of `E` at `x` to the fibre inclusion of
-`E^*` at `x` through the parametric `fderiv` of `L ∘ e.symm x` (`fiberDerivMap_mk_symm`), so the
-chain rule through the two fibre inclusions reads the vertical block of `T_p 𝔽L` as the fibre
-Hessian: `T_p 𝔽L ∘ inr = inr ∘ Hess_p L` (`mfderiv_fiberDerivMap_comp_inr`). With the base block
-this is `T_p 𝔽L (a, b) = (a, A a + Hess_p L b)`, the cross block `A` never computed, so `T_p 𝔽L`
-is invertible exactly when the Hessian is (`isInvertible_mfderiv_fiberDerivMap`,
-`isFiberNondegenerateAt_of_isInvertible`): the derivative-level content of AutoFormalizer's
-`mfderiv_tangentFiberDerivative_isInvertible` (`Mechanics/Symplectic/LegendreHyperregular.lean:73`)
-at any vector bundle, and without its `CompleteSpace`, `Boundaryless` and `C²` hypotheses — the
-only one is differentiability of `𝔽L` at `p`.
+## Implementation notes
 
-*Regularity.* `IsRegularAt L p` asks the fibre Hessian of `L` at `p` to be invertible: the
-Legendre condition `det (∂²L/∂v_j ∂v_k) ≠ 0` of McDuff–Salamon, *Introduction to Symplectic
-Topology*, (1.1.3), which is what the local inversion of `v ↦ ∂L/∂v` uses there, and strictly
-weaker than the convexity Arnold §15.A assumes (its n. 30). `IsRegular L` asks it at every point.
-The Hessian is read in the preferred trivialization; its transformation law under a change of
-trivialization is not stated here.
+The definition through a trivialization makes the fibre derivative exist with no regularity of
+`L`. The invertibility criterion asks only that the fibre derivative be differentiable at the
+point: no completeness, boundarylessness or `C²` structure. Arnold assumes `L` convex in the
+velocities; the Legendre condition here is the weaker invertibility of the fibre Hessian, on any
+vector bundle over any nontrivially normed field.
 
-On the tangent bundle the preferred trivialization at `π v` is the identity on its own fibre, so
-`fiberDeriv L v` is the plain `fderiv` of `w ↦ L ⟨π v, w⟩` (`fiberDeriv_tangentBundle`) — the
-`tangentFiberDerivative` of AutoFormalizer (`Mechanics/Symplectic/FiberDerivative.lean:58`), whose
-carrier is `TangentBundle`, with the smoothness route of its `contMDiff_tangentFiberDerivative`
-(`:102`) transcribed here at any vector bundle and without its transparency option; no
-`IsManifold` enters the definitions.
+## TODO
 
-## Main declarations
-
-* `Bundle.fiberDerivIn`, `Bundle.fiberDeriv` — the fibre derivative, in a linear trivialization
-  and in the preferred one.
-* `Bundle.fiberDerivIn_eq` — independence of the trivialization, for every `L`.
-* `Bundle.hasMFDerivAt_fiberInclusion`, `Bundle.mfderiv_fiberInclusion` — the tangent map of the
-  fibre inclusion is `ContinuousLinearMap.inr`.
-* `Bundle.fiberDeriv_eq_mfderiv_comp_verticalAt`,
-  `Bundle.fiberDerivIn_eq_mfderiv_comp_verticalAt` — the intrinsic characterisation.
-* `Bundle.fst_mfderiv_apply_of_proj_eq` — the base block of a map over the identity.
-* `Bundle.hom_trivializationAt_trivial_snd_apply_snd` — frame readouts of a covector and a
-  vector pair to the covector applied to the vector.
-* `Bundle.fiberDerivMap`, `Bundle.trivializationAt_fiberDerivMap_snd`,
-  `Bundle.contMDiff_fiberDerivMap`, `Bundle.mdifferentiableAt_fiberDerivMap`,
-  `Bundle.fst_mfderiv_fiberDerivMap_apply` — the bundle map `E → E^*`, its frame readout, its
-  smoothness, its base block.
-* `Bundle.fiberDerivMap_mk_symm`, `Bundle.mfderiv_fiberDerivMap_comp_inr`,
-  `Bundle.mfderiv_fiberDerivMap_inr_apply` — `𝔽L` on a fibre inclusion, and the vertical block
-  of `T𝔽L` is the fibre Hessian.
-* `Bundle.isInvertible_mfderiv_fiberDerivMap`, `Bundle.isFiberNondegenerateAt_of_isInvertible` —
-  the Legendre condition makes `T𝔽L` invertible, and an invertible `T𝔽L` has an injective
-  Hessian.
-* `Bundle.fiberDeriv_quadratic_apply` — fibrewise quadratic `L` has `𝔽L` linear in the fibre.
-* `Bundle.fiberHessianIn`, `Bundle.IsFiberNondegenerateAt`, `Bundle.IsRegularAt`,
-  `Bundle.IsRegular` — the fibre Hessian and the Legendre condition.
-* `Bundle.fiberDeriv_tangentBundle`, `Bundle.fiberHessianIn_tangentBundle`,
-  `Bundle.not_isRegularAt_zero`, `Bundle.isRegularAt_tangentBundle`,
-  `Bundle.contMDiffAt_fiberInclusion_tangentBundle`, `Bundle.contDiffAt_fiber_of_contMDiff` —
-  the tangent-bundle instance, where the fibre inclusion is `w ↦ ⟨x, w⟩` and a `C^n` Lagrangian
-  is `C^n` on each fibre.
+* The transformation law of the fibre Hessian under a change of trivialization.
+* Hyperregularity: the fibre derivative as a global diffeomorphism.
 
 ## References
 
-* D. J. Saunders, *The Geometry of Jet Bundles*, §2.3, Exercise 2.3.3.
+* D. J. Saunders, *The Geometry of Jet Bundles*, Exercise 2.3.3.
 * D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, §1.1, (1.1.3).
-* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, §14, §15.A.
-* Y. Kosmann-Schwarzbach, *The Noether Theorems*, §2.2, n. 15.
+* V. I. Arnold, *Mathematical Methods of Classical Mechanics*, §15.A.
+* Y. Kosmann-Schwarzbach, *The Noether Theorems*, §2.2, note 15.
+
+## Tags
+
+fibre derivative, Legendre transformation, Lagrangian, vector bundle
 -/
 
 @[expose] public section
@@ -135,44 +98,42 @@ namespace Bundle
 section Definitions
 
 omit [VectorBundle 𝕜 F E] in
-/-- The fibre derivative of `L` at `p`, read through the linear trivialization `e`:
-`D(L ∘ e.symm (π p))((e p).2) ∘ e_{π p}`. -/
+/-- The fibre derivative of `L` at `p`, read through the linear trivialization `e`: the derivative
+of `w ↦ L ⟨p.proj, e.symm p.proj w⟩` at the coordinate of `p`, composed with `e` on the fibre. -/
 def fiberDerivIn (e : Trivialization F (π F E)) [e.IsLinear 𝕜] (L : TotalSpace F E → 𝕜)
     (p : TotalSpace F E) : E p.proj →L[𝕜] 𝕜 :=
   (fderiv 𝕜 (fun w : F ↦ L ⟨p.proj, e.symm p.proj w⟩) (e p).2).comp
     (e.continuousLinearMapAt 𝕜 p.proj)
 
-/-- **The fibre derivative** `𝔽L p ∈ E_{π p}^*` (Saunders, Exercise 2.3.3): the derivative of
-`L` along the fibre through `p`, read in the preferred trivialization. Independent of the
-trivialization (`fiberDerivIn_eq`); for `L` differentiable at `p` it is `T_p L ∘ verticalAt p`
-(`fiberDeriv_eq_mfderiv_comp_verticalAt`). -/
+/-- The *fibre derivative* of `L` at `p` (Saunders, Exercise 2.3.3): the derivative of `L` along
+the fibre through `p`, read in the preferred trivialization. It does not depend on the
+trivialization (`fiberDerivIn_eq`); for `L` differentiable at `p` it is the tangent map of `L`
+composed with `verticalAt p` (`fiberDeriv_eq_mfderiv_comp_verticalAt`). -/
 def fiberDeriv (L : TotalSpace F E → 𝕜) (p : TotalSpace F E) : E p.proj →L[𝕜] 𝕜 :=
   fiberDerivIn (trivializationAt F E p.proj) L p
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
 /-- The fibre Hessian of `L` at `p`, read through the trivialization `e`: the second derivative
-of `L ∘ e.symm (π p)` at `(e p).2`. Linearity of `e` is not used. -/
+of `w ↦ L ⟨p.proj, e.symm p.proj w⟩` at `(e p).2`. Linearity of `e` is not used. -/
 def fiberHessianIn (e : Trivialization F (π F E)) (L : TotalSpace F E → 𝕜)
     (p : TotalSpace F E) : F →L[𝕜] (F →L[𝕜] 𝕜) :=
   fderiv 𝕜 (fun w : F ↦ fderiv 𝕜 (fun u : F ↦ L ⟨p.proj, e.symm p.proj u⟩) w) (e p).2
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- The fibre Hessian of `L` at `p`, in the preferred trivialization, is injective. -/
+/-- `L` is *fibre-nondegenerate* at `p` if its fibre Hessian at `p`, in the preferred
+trivialization, is injective. -/
 def IsFiberNondegenerateAt (L : TotalSpace F E → 𝕜) (p : TotalSpace F E) : Prop :=
   Function.Injective (fiberHessianIn (trivializationAt F E p.proj) L p)
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- **The Legendre condition at a point** (McDuff–Salamon (1.1.3)): the fibre Hessian of `L` at
-`p`, in the preferred trivialization, is invertible. This is regularity (Marsden–Ratiu §7.2,
-cited from memory, unverified; Arnold §15 A, footnote 30, the convex case); hyperregularity, `𝔽L`
-a global diffeomorphism, is owed. On `TM` it is the pointwise predicate of AutoFormalizer's
-`Mechanics/Symplectic/LegendreHyperregular.lean:58` (named `IsHyperregularAt` there, although it
-is regularity), by `isRegularAt_tangentBundle`. -/
+/-- The *Legendre condition* at `p` (McDuff–Salamon (1.1.3)): the fibre Hessian of `L` at `p`, in
+the preferred trivialization, is invertible. On the tangent bundle it is the invertibility of the
+second derivative of `L` along the fibre (`isRegularAt_tangentBundle`). -/
 def IsRegularAt (L : TotalSpace F E → 𝕜) (p : TotalSpace F E) : Prop :=
   (fiberHessianIn (trivializationAt F E p.proj) L p).IsInvertible
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- **A regular Lagrangian**: the Legendre condition holds at every point. -/
+/-- `L` is *regular* if the Legendre condition holds at every point. -/
 def IsRegular (L : TotalSpace F E → 𝕜) : Prop :=
   ∀ p, IsRegularAt L p
 
@@ -186,9 +147,9 @@ end Definitions
 section Naturality
 
 omit [VectorBundle 𝕜 F E] in
-/-- **The fibre derivative does not depend on the trivialization**, for every `L`: the two
-readouts differ by the transition map `coordChangeL`, a continuous linear equivalence of `F`,
-through which `fderiv` transforms by the chain rule. -/
+/-- The fibre derivative does not depend on the trivialization: the two readouts differ by the
+transition map `Trivialization.coordChangeL`, through which `fderiv` transforms by the chain
+rule. -/
 theorem fiberDerivIn_eq (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜] [e'.IsLinear 𝕜]
     (L : TotalSpace F E → 𝕜) {p : TotalSpace F E} (hp : p.proj ∈ e.baseSet)
     (hp' : p.proj ∈ e'.baseSet) : fiberDerivIn e L p = fiberDerivIn e' L p := by
@@ -213,9 +174,9 @@ end Naturality
 section Bridges
 
 omit [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- **A map over the identity of the base has base block the identity**: if `π ∘ f = π` and `f`
-is differentiable at `p`, the base component of `T_p f w` is that of `w`, since `T π = fst` on
-both sides (`mfderiv_proj`). -/
+/-- A map between total spaces commuting with the projections has base block the identity: if it
+is differentiable at `p`, the base component of its tangent map at `p` is the identity
+(`mfderiv_proj`). -/
 theorem fst_mfderiv_apply_of_proj_eq {F' : Type*} {E' : B → Type*} [NormedAddCommGroup F']
     [NormedSpace 𝕜 F'] [TopologicalSpace (TotalSpace F' E')] [∀ x, TopologicalSpace (E' x)]
     [FiberBundle F' E'] {f : TotalSpace F E → TotalSpace F' E'}
@@ -230,9 +191,9 @@ theorem fst_mfderiv_apply_of_proj_eq {F' : Type*} {E' : B → Type*} [NormedAddC
   exact (congrArg (fun T : TangentSpace (IB.prod 𝓘(𝕜, F)) p →L[𝕜] EB ↦ T w) h).symm
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- **The tangent map of the fibre inclusion `w ↦ ⟨x, e.symm x w⟩` is the vertical injection
-`inr`**, read in the preferred charts; with `verticalAt_apply` it is
-`verticalAt ⟨x, e.symm x w₀⟩ ∘ e.symmL x`. A chart computation: no regularity is assumed. -/
+/-- The tangent map of the fibre inclusion `w ↦ ⟨x, (trivializationAt F E x).symm x w⟩` is the
+vertical injection `ContinuousLinearMap.inr`, read in the preferred charts. This is a chart
+computation: no regularity is assumed. -/
 theorem hasMFDerivAt_fiberInclusion (x : B) (w₀ : F) :
     HasMFDerivAt 𝓘(𝕜, F) (IB.prod 𝓘(𝕜, F))
       (fun w : F ↦ (⟨x, (trivializationAt F E x).symm x w⟩ : TotalSpace F E)) w₀
@@ -260,10 +221,9 @@ theorem mfderiv_fiberInclusion (x : B) (w₀ : F) :
       ContinuousLinearMap.inr 𝕜 EB F :=
   (hasMFDerivAt_fiberInclusion (IB := IB) x w₀).mfderiv
 
-/-- **The intrinsic characterisation: `𝔽L p = T_p L ∘ verticalAt p`**, for `L` differentiable at
-`p`. The fibre derivative is the differential of `L` restricted to the vertical subspace
-`E (π p) ≃ ker (T_p π)` (`range_verticalAt`); the chain rule through the fibre inclusion
-(`hasMFDerivAt_fiberInclusion`) reads it in the preferred trivialization. -/
+/-- For `L` differentiable at `p`, the fibre derivative is the tangent map of `L` at `p` composed
+with `verticalAt p`: the differential of `L` restricted to the vertical subspace, which is the
+kernel of the tangent map of the projection (`range_verticalAt`). -/
 theorem fiberDeriv_eq_mfderiv_comp_verticalAt (L : TotalSpace F E → 𝕜) (p : TotalSpace F E)
     (hL : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜) L p) :
     fiberDeriv L p = (mfderiv (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜) L p).comp (verticalAt (IB := IB) p) := by
@@ -282,7 +242,8 @@ theorem fiberDeriv_eq_mfderiv_comp_verticalAt (L : TotalSpace F E → 𝕜) (p :
   rw [h2, hcomp]
   rfl
 
-/-- The intrinsic characterisation read in any linear trivialization over `π p`. -/
+/-- The intrinsic characterisation of the fibre derivative, read in any linear trivialization
+over `p.proj`. -/
 theorem fiberDerivIn_eq_mfderiv_comp_verticalAt (e : Trivialization F (π F E)) [e.IsLinear 𝕜]
     (L : TotalSpace F E → 𝕜) {p : TotalSpace F E} (hp : p.proj ∈ e.baseSet)
     (hL : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜) L p) :
@@ -294,8 +255,8 @@ end Bridges
 
 section BundleMap
 
-/-- **The fibre derivative as a bundle map `𝔽L : E → E^*` over `id_B`** (Saunders, Exercise
-2.3.3: "a bundle morphism `(𝔽L, id_M) : π → π^*`"), into the hom bundle `E →L Trivial B 𝕜`. -/
+/-- The fibre derivative as a bundle map from `E` to its dual
+`fun x ↦ E x →L[𝕜] Trivial B 𝕜 x`, over the identity of `B` (Saunders, Exercise 2.3.3). -/
 def fiberDerivMap (L : TotalSpace F E → 𝕜) (p : TotalSpace F E) :
     TotalSpace (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) :=
   ⟨p.proj, fiberDeriv L p⟩
@@ -304,8 +265,8 @@ def fiberDerivMap (L : TotalSpace F E → 𝕜) (p : TotalSpace F E) :
     (fiberDerivMap L p).proj = p.proj :=
   rfl
 
-/-- The frame readout of the hom bundle `E →L Trivial B 𝕜`: a covector `φ ∈ E_y^*` reads in the
-frame at `x₀` as `φ ∘ e₀.symmL y` (`hom_trivializationAt_apply` with the trivial target). -/
+/-- A covector `φ` on the fibre over `y` reads in the trivialization of the dual bundle at `x₀` as
+`φ` composed with the inverse of the trivialization of `E` at `x₀`. -/
 theorem hom_trivializationAt_trivial_snd (x₀ y : B) (φ : E y →L[𝕜] 𝕜) :
     (trivializationAt (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) x₀ ⟨y, φ⟩).2 =
       φ.comp ((trivializationAt F E x₀).symmL 𝕜 y) := by
@@ -313,8 +274,8 @@ theorem hom_trivializationAt_trivial_snd (x₀ y : B) (φ : E y →L[𝕜] 𝕜)
   simp [hom_trivializationAt_apply, ContinuousLinearMap.inCoordinates,
     Trivialization.continuousLinearMapAt]
 
-/-- **Pairing invariance**: over the base set of the frame at `x₀`, the frame readouts of a
-covector `ψ ∈ E_x^*` and a vector `u ∈ E_x` pair to `ψ u` (`hom_trivializationAt_trivial_snd`). -/
+/-- Over the base set of the trivialization at `x₀`, the coordinates of a covector `ψ` and of a
+vector `u` of the same fibre pair to `ψ u`. -/
 theorem hom_trivializationAt_trivial_snd_apply_snd (x₀ : B) {x : B}
     (hx : x ∈ (trivializationAt F E x₀).baseSet) (ψ : E x →L[𝕜] 𝕜) (u : E x) :
     (trivializationAt (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) x₀ ⟨x, ψ⟩).2
@@ -322,8 +283,9 @@ theorem hom_trivializationAt_trivial_snd_apply_snd (x₀ : B) {x : B}
   rw [hom_trivializationAt_trivial_snd, ContinuousLinearMap.comp_apply,
     Trivialization.symmL_apply _ hx, Trivialization.symm_apply_apply_mk _ hx]
 
-/-- The readout of `𝔽L` in the frame at `x₀`, over its base set: the parametric `fderiv` of
-`L ∘ e₀.symm`, by naturality (`fiberDerivIn_eq`). -/
+/-- Over the base set of the trivialization at `x₀`, the fibre derivative read in the dual
+trivialization at `x₀` is the derivative of `L` along the fibre read in the trivialization at
+`x₀` (`fiberDerivIn_eq`). -/
 theorem trivializationAt_fiberDerivMap_snd (L : TotalSpace F E → 𝕜) (x₀ : B)
     {p : TotalSpace F E} (hp : p.proj ∈ (trivializationAt F E x₀).baseSet) :
     (trivializationAt (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) x₀
@@ -337,17 +299,17 @@ theorem trivializationAt_fiberDerivMap_snd (L : TotalSpace F E → 𝕜) (x₀ :
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
     Trivialization.continuousLinearMapAt_symmL (R := 𝕜) _ hp]
 
-/-- The base block of `T𝔽L` is the identity: `𝔽L` is a map over `id_B`
-(`fst_mfderiv_apply_of_proj_eq`). -/
+/-- The base block of the tangent map of `fiberDerivMap L` is the identity, since
+`fiberDerivMap L` lies over the identity of `B` (`fst_mfderiv_apply_of_proj_eq`). -/
 theorem fst_mfderiv_fiberDerivMap_apply (L : TotalSpace F E → 𝕜) {p : TotalSpace F E}
     (hf : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p)
     (w : TangentSpace (IB.prod 𝓘(𝕜, F)) p) :
     (mfderiv (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p w).1 = w.1 :=
   fst_mfderiv_apply_of_proj_eq (f := fiberDerivMap L) (fun _ ↦ rfl) hf w
 
-/-- `𝔽L` carries the fibre inclusion of `E` at `x` to the fibre inclusion of `E^*` at `x`,
-through the parametric `fderiv` of `L ∘ e.symm x`:
-`𝔽L ⟨x, e.symm x w⟩ = ⟨x, e'.symm x (D(L ∘ e.symm x) w)⟩`. -/
+/-- `fiberDerivMap L` carries the fibre inclusion of `E` at `x` to the fibre inclusion of the dual
+bundle at `x`, through the derivative of `L` along the fibre over `x`, both read in the preferred
+trivializations. -/
 theorem fiberDerivMap_mk_symm (L : TotalSpace F E → 𝕜) (x : B) (w : F) :
     fiberDerivMap L ⟨x, (trivializationAt F E x).symm x w⟩ =
       ⟨x, (trivializationAt (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) x).symm x
@@ -367,10 +329,9 @@ theorem fiberDerivMap_mk_symm (L : TotalSpace F E → 𝕜) (x : B) (w : F) :
     ((trivializationAt (F →L[𝕜] 𝕜) (fun x : B ↦ E x →L[𝕜] Trivial B 𝕜 x) x).symm_apply_apply_mk
       hb' (fiberDeriv L ⟨x, (trivializationAt F E x).symm x w⟩)).symm
 
-/-- **The vertical block of `T𝔽L` is the fibre Hessian**: `T_p 𝔽L ∘ inr = inr ∘ Hess_p L`, both
-read in the preferred trivializations at `π p`. The chain rule through the two fibre inclusions
-(`hasMFDerivAt_fiberInclusion`) and `fiberDerivMap_mk_symm`; the only hypothesis is
-differentiability of `𝔽L` at `p`. -/
+/-- The vertical block of the tangent map of `fiberDerivMap L` at `p` is the fibre Hessian of `L`
+at `p`, both read in the preferred trivializations over the base point of `p`. The only
+hypothesis is the differentiability of `fiberDerivMap L` at `p`. -/
 theorem mfderiv_fiberDerivMap_comp_inr (L : TotalSpace F E → 𝕜) {p : TotalSpace F E}
     (hf : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p) :
     (mfderiv (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p).comp
@@ -416,7 +377,7 @@ theorem mfderiv_fiberDerivMap_comp_inr (L : TotalSpace F E → 𝕜) {p : TotalS
   rw [hpt]
   exact h1.symm.trans h2
 
-/-- The vertical block, applied: `T_p 𝔽L (0, b) = (0, Hess_p L b)`. -/
+/-- The vertical block of the tangent map of `fiberDerivMap L`, applied to a vector `(0, b)`. -/
 theorem mfderiv_fiberDerivMap_inr_apply (L : TotalSpace F E → 𝕜) {p : TotalSpace F E}
     (hf : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p)
     (b : F) :
@@ -429,14 +390,10 @@ end BundleMap
 
 section Invertible
 
-/-- **The Legendre condition makes `T𝔽L` invertible** (the derivative-level content of
-AutoFormalizer's `mfderiv_tangentFiberDerivative_isInvertible`,
-`Mechanics/Symplectic/LegendreHyperregular.lean:73`, at any vector bundle):
-`T_p 𝔽L (a, b) = (a, A a + Hess_p L b)` is triangular with identity base block
-(`fst_mfderiv_fiberDerivMap_apply`) and vertical block the Hessian
-(`mfderiv_fiberDerivMap_inr_apply`), so `ContinuousLinearMap.isInvertible_of_fst_eq_fst`
-applies. No completeness, no boundarylessness, no `C²` structure: only differentiability of
-`𝔽L` at `p`. -/
+/-- Under the Legendre condition at `p`, the tangent map of `fiberDerivMap L` at `p` is
+invertible: it is block triangular, with identity base block (`fst_mfderiv_fiberDerivMap_apply`)
+and vertical block the fibre Hessian (`mfderiv_fiberDerivMap_inr_apply`). Besides the Legendre
+condition, the only hypothesis is the differentiability of `fiberDerivMap L` at `p`. -/
 theorem isInvertible_mfderiv_fiberDerivMap (L : TotalSpace F E → 𝕜) {p : TotalSpace F E}
     (hf : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p)
     (hreg : IsRegularAt L p) :
@@ -450,8 +407,8 @@ theorem isInvertible_mfderiv_fiberDerivMap (L : TotalSpace F E → 𝕜) {p : To
     congrArg Prod.snd (mfderiv_fiberDerivMap_inr_apply L hf b)
   exact h.trans (congrArg (fun T : F →L[𝕜] (F →L[𝕜] 𝕜) ↦ T b) hA).symm
 
-/-- Conversely, an invertible `T_p 𝔽L` has an injective Hessian: the vertical block of an
-injective map is injective. -/
+/-- Conversely, if the tangent map of `fiberDerivMap L` at `p` is invertible, the fibre Hessian of
+`L` at `p` is injective. -/
 theorem isFiberNondegenerateAt_of_isInvertible (L : TotalSpace F E → 𝕜) {p : TotalSpace F E}
     (hf : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p)
     (h : (mfderiv (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p).IsInvertible) :
@@ -469,12 +426,10 @@ section Smooth
 
 variable [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F E IB]
 
-/-- **`𝔽L` of a `C^{n+1}` function is a `C^n` bundle map** (AutoFormalizer's
-`contMDiff_tangentFiberDerivative`, `Mechanics/Symplectic/FiberDerivative.lean:102`, at any vector
-bundle). In the frame at `π p₀` the fibre readout is `p ↦ D(L ∘ e₀.symm (π p))((e₀ p).2)`, the
-parametric derivative of the `C^{n+1}` family `(p, w) ↦ L ⟨π p, e₀.symm (π p) w⟩` along
-`p ↦ (e₀ p).2`: `ContMDiffAt.mfderiv` on the model fibre. That theorem asks a `C^1` total space,
-which is the one use of `IsManifold IB 1 B` and `ContMDiffVectorBundle 1 F E IB`. -/
+/-- The fibre derivative of a `C^{n+1}` function is a `C^n` bundle map. In a trivialization it is
+the derivative along the fibre of a `C^{n+1}` family of functions, which is `C^n` by
+`ContMDiffAt.mfderiv`; that theorem asks a `C¹` total space, which is the one use of
+`IsManifold IB 1 B` and `ContMDiffVectorBundle 1 F E IB`. -/
 theorem contMDiff_fiberDerivMap {n : ℕ∞ω} {L : TotalSpace F E → 𝕜}
     (hL : ContMDiff (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜) (n + 1) L) :
     ContMDiff (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) n (fiberDerivMap L) := by
@@ -514,8 +469,7 @@ theorem contMDiff_fiberDerivMap {n : ℕ∞ω} {L : TotalSpace F E → 𝕜}
   refine ((congrFun (inTangentCoordinates_model_space _ _ _ p₀) p).trans ?_).symm
   exact mfderiv_eq_fderiv
 
-/-- `𝔽L` of a `C^{n+1}` function, `n ≠ 0`, is differentiable at every point: the hypothesis the
-vertical block and the invertibility criterion consume. -/
+/-- The fibre derivative of a `C^{n+1}` function, `n ≠ 0`, is differentiable at every point. -/
 theorem mdifferentiableAt_fiberDerivMap {n : ℕ∞ω} {L : TotalSpace F E → 𝕜}
     (hL : ContMDiff (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜) (n + 1) L) (hn : n ≠ 0) (p : TotalSpace F E) :
     MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F →L[𝕜] 𝕜)) (fiberDerivMap L) p :=
@@ -525,12 +479,9 @@ end Smooth
 
 section Quadratic
 
-/-- **Fibrewise quadratic `L` has fibre derivative linear in the fibre** (Saunders, Exercise
-2.3.3, second sentence: "if each `L ∘ ι_p` is a quadratic function on `E_p` … then `𝔽L` is
-actually a vector bundle morphism"): for `L ⟨x, v⟩ = Q x v v`, `𝔽L ⟨x, v⟩ w = Q x v w + Q x w v`,
-so `v ↦ 𝔽L ⟨x, v⟩` is the linear map `Q x + (Q x)ᵀ`. Read in the preferred frame, where `Q x`
-transports to the bounded bilinear `(w, w') ↦ Q x (e.symmL w) (e.symmL w')` on `F` through
-`ContinuousLinearMap.precomp`, and the diagonal derivative is `hasFDerivAt_apply_self`. -/
+/-- The fibre derivative of a fibrewise quadratic function is linear on each fibre (Saunders,
+Exercise 2.3.3): for `L ⟨x, v⟩ = Q x v v`, the fibre derivative at `⟨x, v⟩` sends `w` to
+`Q x v w + Q x w v`. -/
 theorem fiberDeriv_quadratic_apply (Q : ∀ x, E x →L[𝕜] E x →L[𝕜] 𝕜) (p : TotalSpace F E)
     (v : E p.proj) :
     fiberDeriv (fun q : TotalSpace F E ↦ Q q.proj q.2 q.2) p v =
@@ -562,11 +513,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- **The Lagrangian case is the instance `E = TM`**: on the tangent bundle the preferred
-trivialization at `π v` is the identity on its own fibre, so the fibre derivative is the plain
-`fderiv` on `TangentSpace I q = E`; this is AutoFormalizer's `tangentFiberDerivative` on the nose
-(`Mechanics/Symplectic/FiberDerivative.lean:58`). `IsManifold I 1 M` is what makes `TM` a vector
-bundle. -/
+/-- On the tangent bundle the preferred trivialization at a point is the identity on the fibre over
+that point, so the fibre derivative is the derivative of `L` along the fibre. -/
 theorem Bundle.fiberDeriv_tangentBundle (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     Bundle.fiberDeriv L v = fderiv 𝕜 (fun w : TangentSpace I v.proj ↦ L ⟨v.proj, w⟩) v.2 := by
   simp only [Bundle.fiberDeriv, Bundle.fiberDerivIn, TangentBundle.symm_trivializationAt_self,
@@ -574,8 +522,8 @@ theorem Bundle.fiberDeriv_tangentBundle (L : TangentBundle I M → 𝕜) (v : Ta
     TangentBundle.continuousLinearMapAt_trivializationAt_self]
   exact ContinuousLinearMap.comp_id _
 
-/-- On `TM` the fibre Hessian in the preferred trivialization is the plain second `fderiv` on
-`TangentSpace I (π v) = E`. -/
+/-- On the tangent bundle the fibre Hessian in the preferred trivialization is the second
+derivative of `L` along the fibre. -/
 theorem Bundle.fiberHessianIn_tangentBundle (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     Bundle.fiberHessianIn (trivializationAt E (TangentSpace I) v.proj) L v =
       fderiv 𝕜 (fun w : TangentSpace I v.proj ↦
@@ -584,17 +532,17 @@ theorem Bundle.fiberHessianIn_tangentBundle (L : TangentBundle I M → 𝕜) (v 
     TangentBundle.trivializationAt_self_snd]
   rfl
 
-/-- On `TM` the Legendre condition is the invertibility of the fibre Hessian of `L` — regularity,
-the pointwise predicate of AutoFormalizer's `Mechanics/Symplectic/LegendreHyperregular.lean:58`
-(named `IsHyperregularAt` there) — on the nose. -/
+/-- On the tangent bundle the Legendre condition is the invertibility of the second derivative of
+`L` along the fibre. -/
 theorem Bundle.isRegularAt_tangentBundle (L : TangentBundle I M → 𝕜) (v : TangentBundle I M) :
     Bundle.IsRegularAt L v ↔ (fderiv 𝕜 (fun w : TangentSpace I v.proj ↦
       fderiv 𝕜 (fun u : TangentSpace I v.proj ↦ L ⟨v.proj, u⟩) w) v.2).IsInvertible := by
   rw [Bundle.IsRegularAt, Bundle.fiberHessianIn_tangentBundle]
   exact Iff.rfl
 
-/-- On `TM` the fibre inclusion at `x` is `w ↦ ⟨x, w⟩`, and it is `C^n` for every `n`: in the
-trivialization at `x` it is the identity (`TangentBundle.trivializationAt_self_snd`). -/
+/-- On the tangent bundle the fibre inclusion at `x` is `w ↦ ⟨x, w⟩`, and it is `C^n` for every
+`n`: in the trivialization at `x` it is the identity (`TangentBundle.trivializationAt_self_snd`).
+-/
 theorem Bundle.contMDiffAt_fiberInclusion_tangentBundle {n : ℕ∞ω} (x : M) (u : E) :
     ContMDiffAt 𝓘(𝕜, E) (I.prod 𝓘(𝕜, E)) n (fun w : E ↦ (⟨x, w⟩ : TangentBundle I M)) u := by
   rw [Bundle.contMDiffAt_totalSpace]
@@ -602,15 +550,15 @@ theorem Bundle.contMDiffAt_fiberInclusion_tangentBundle {n : ℕ∞ω} (x : M) (
   exact contMDiffAt_id.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
     TangentBundle.trivializationAt_self_snd (I := I) (⟨x, w⟩ : TangentBundle I M))
 
-/-- A `C^n` function on `TM` is `C^n` on each fibre `TangentSpace I x = E`. -/
+/-- A `C^n` function on the tangent bundle is `C^n` on each fibre. -/
 theorem Bundle.contDiffAt_fiber_of_contMDiff {n : ℕ∞ω} {L : TangentBundle I M → 𝕜}
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) n L) (x : M) (u : E) :
     ContDiffAt 𝕜 n (fun w : E ↦ L ⟨x, w⟩) u :=
   contMDiffAt_iff_contDiffAt.1
     ((hL _).comp u (Bundle.contMDiffAt_fiberInclusion_tangentBundle x u))
 
-/-- The Legendre condition is a genuine hypothesis: the zero Lagrangian on `TM` is regular
-nowhere, its fibre Hessian being `0`. -/
+/-- The Legendre condition is a genuine hypothesis: the zero Lagrangian on the tangent bundle is
+regular nowhere, its fibre Hessian being `0`. -/
 theorem Bundle.not_isRegularAt_zero [Nontrivial E] (v : TangentBundle I M) :
     ¬ Bundle.IsRegularAt (fun _ : TangentBundle I M ↦ (0 : 𝕜)) v := by
   intro h

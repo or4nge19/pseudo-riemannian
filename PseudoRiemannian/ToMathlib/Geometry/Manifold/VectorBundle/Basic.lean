@@ -8,23 +8,12 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 
 /-!
-# Lowering bundle regularity from four to two
+# Lowering the regularity of a vector bundle from `C⁴` to `C²`
 
-Pinned Mathlib lowers vector-bundle regularity from `2` to `1` by an instance. The derivative of
-curvature reads a `C³` bundle through frames, while the curvature tensor is named on a `C²`
-bundle; lowering the regularity of a connection tests it on frames of a bundle one degree more
-regular. These instances continue the pinned pattern, as `instIsManifoldThreeOfFour` does for
-manifolds.
-
-## Main statements
-
-* `instContMDiffVectorBundleTwoOfThree`: a `C³` vector bundle is `C²`.
-* `instContMDiffVectorBundleThreeOfFour`: a `C⁴` vector bundle is `C³`.
-
-## References
-
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 1 (smoothness classes of manifolds and bundles).
+A `C⁴` vector bundle is `C³`, and a `C³` vector bundle is `C²`. These instances continue the
+instance lowering a `C²` vector bundle to `C¹`, as `instIsManifoldThreeOfFour` does for manifolds,
+so that a statement about a `C²` or a `C³` bundle applies to a more regular bundle with no further
+hypothesis.
 -/
 
 public section

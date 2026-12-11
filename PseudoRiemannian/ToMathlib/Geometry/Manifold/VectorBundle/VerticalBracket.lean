@@ -12,42 +12,56 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.LieAlgebr
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Prod
 
 /-!
-# The vertical fields of a vector bundle are a Lie subalgebra
+# The vertical fields of a vector bundle form a Lie subalgebra
 
-Vertical vector fields on the total space of `E → B` are the fields with values in
-`ker (T π)`, i.e. the fields `π`-related to `0`. The bracket of related fields is related
-(`VectorField.mfderiv_apply_mlieBracket_eq_zero`, Bourbaki *Variétés* 8.5.6), so the bracket of two
-vertical fields is vertical (Saunders, *The Geometry of Jet Bundles*, Lemma 3.2.4), and
-`Bundle.verticalSection` — the identification of vertical fields with sections of the pullback
-`π *ᵖ E` — carries a bracket on those sections: the *vertical bracket* `Bundle.verticalBracket`,
-whose value at `p` is the fibre part of the bracket of the two vertical fields. `verticalSection`
-is then a Lie algebra map (`Bundle.verticalSection_verticalBracket`). At a regularity closed under
-the bracket, `[Fact (minSmoothness 𝕜 ∞ ≤ n)]`, the vertical sections are a Lie algebra
-(`Bundle.instLieAlgebraVertical`, transported along the injective `verticalSection`), and
-`Bundle.verticalSectionLieHom` embeds them in the Lie algebra of vector fields of the total space;
-its range is the Lie subalgebra of the fields with values in `ker (T π)`
-(`Bundle.verticalLieSubalgebra`, `Bundle.coe_verticalLieSubalgebra`).
+Vertical vector fields on the total space of a vector bundle `E` are the fields with values in the
+kernel of the tangent map of the projection, that is the fields related to `0` by the projection.
+Related fields have related brackets, so the bracket of two vertical fields is vertical, and the
+identification `Bundle.verticalSection` of vertical fields with sections of the pullback `π *ᵖ E`
+carries a bracket on those sections: the *vertical bracket*. In a linear trivialization `e` it is
+the bracket of the fibre coefficients, $D_f \Psi_e[\Phi_e] - D_f \Phi_e[\Psi_e]$, with derivatives
+in the fibre variable at a fixed base point, as for the characteristic of the bracket of
+evolutionary vector fields. The vertical bracket of two `C^n` sections is `C^m` for `m + 1 ≤ n`,
+on a `C¹` bundle over a `C¹` base, and at a regularity closed under the bracket the vertical
+sections form a Lie algebra, embedded in the Lie algebra of vector fields on the total space.
 
-In any linear trivialization `e` the vertical bracket is the bracket of the fibre coefficients:
-at the point over `y` with fibre coordinate `f`, it is
-`D_f Ψ_e (y, f) [Φ_e (y, f)] - D_f Φ_e (y, f) [Ψ_e (y, f)]`, the derivative in the fibre variable
-at fixed base point (`Bundle.trivialization_verticalBracket_snd`, at every `y` of the base set of
-`e`; the characteristic of the bracket of evolutionary fields, Olver, *Applications of Lie Groups
-to Differential Equations*, Proposition 5.15). The bracket at `p` is read in the chart at `p`
-itself (`VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`), where only the `C^1` charts of
-the total space enter; the formula is then carried to `e` by the coordinate change of `E` at the
-single base point `π p` (`Bundle.Trivialization.fderiv_fibre_eq_coordChangeL`), which is linear, so
-no derivative of the transition enters. Consequently the bracket of two `C^n` vertical fields is
-`C^m` for `m + 1 ≤ n` on a `C^1` bundle over a `C^1` base
-(`Bundle.contMDiffAt_mlieBracket_verticalSection`), where `VectorField.contMDiffAt_mlieBracket`
-asks for a manifold of class `minSmoothness 𝕜 2`. The pullback `π *ᵖ E` is along the projection
-as a `C^n` map, so a section read at a lower class is a section of another pullback:
-`Bundle.verticalOfLe`.
+## Main definitions
 
-Upstream target: `Mathlib/Geometry/Manifold/VectorBundle/Vertical.lean` (with `Vertical.lean`);
-the coordinate-change identities `Bundle.Trivialization.symm_apply_coordChangeL`,
-`snd_apply_mk_eq_coordChangeL`, `snd_apply_fibre_eq_coordChangeL` and
-`fderiv_fibre_eq_coordChangeL` to `Mathlib/Topology/VectorBundle/Basic.lean`.
+* `Bundle.verticalOfLe`: a `C^n` section of `π *ᵖ E` read as a `C^m` section, for `m ≤ n`.
+* `Bundle.verticalBracket`: the vertical bracket of two sections of `π *ᵖ E`.
+* `Bundle.verticalSectionLieHom`: `Bundle.verticalSection` as a morphism of Lie algebras.
+* `Bundle.verticalLieSubalgebra`: the Lie subalgebra of vertical vector fields.
+
+## Main statements
+
+* `Bundle.mfderiv_proj_mlieBracket_verticalSection`: the bracket of two vertical fields is
+  vertical.
+* `Bundle.trivialization_verticalBracket_snd`: the vertical bracket in a linear trivialization.
+* `Bundle.contMDiffAt_mlieBracket_verticalSection`: the bracket of two `C^n` vertical fields is
+  `C^m` for `m + 1 ≤ n`.
+* `Bundle.verticalSection_verticalBracket`: `Bundle.verticalSection` carries the vertical bracket
+  to the bracket of vector fields.
+* `Bundle.coe_verticalLieSubalgebra`: the vertical Lie subalgebra is the set of `C^n` vector
+  fields with values in the kernel of the tangent map of the projection.
+
+## Implementation notes
+
+The bracket at `p` is read in the chart of the total space at `p` itself
+(`VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`), where only the `C¹` charts of the total
+space enter, and it is carried to any linear trivialization by the coordinate change of `E` at the
+single base point of `p` (`Bundle.Trivialization.fderiv_fibre_eq_coordChangeL`), which is linear.
+So the regularity of the bracket does not ask the total space to be of class `minSmoothness 𝕜 2`,
+as `VectorField.contMDiffAt_mlieBracket` does.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques*, 8.5.6.
+* D. J. Saunders, *The Geometry of Jet Bundles*, Lemma 3.2.4.
+* P. J. Olver, *Applications of Lie Groups to Differential Equations*, Proposition 5.15.
+
+## Tags
+
+vertical vector field, Lie bracket, Lie subalgebra, vector bundle
 -/
 
 @[expose] public section
@@ -87,9 +101,8 @@ theorem snd_apply_mk_eq_coordChangeL (e e' : Trivialization F (π F E)) [e.IsLin
   rw [Trivialization.coordChangeL_apply e e' hb, e.symm_apply_apply_mk hb.1]
 
 omit [∀ x, TopologicalSpace (E x)] [FiberBundle F E] [VectorBundle 𝕜 F E] in
-/-- **A fibre coefficient in two frames.** The coefficient `f ↦ (e' ⟨b, Θ ⟨b, e'⁻¹ f⟩⟩).2` of a
-map into the fibres, read in `e'`, is its coefficient in `e` conjugated by the coordinate change
-from `e` to `e'` at `b`. -/
+/-- The coefficient `f ↦ (e' ⟨b, Θ ⟨b, e'.symm b f⟩⟩).2` of a map `Θ` into the fibres, read in
+`e'`, is its coefficient in `e` conjugated by the coordinate change from `e` to `e'` at `b`. -/
 theorem snd_apply_fibre_eq_coordChangeL (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜]
     [e'.IsLinear 𝕜] {b : B} (hb : b ∈ e.baseSet ∩ e'.baseSet)
     (Θ : ∀ p : TotalSpace F E, E p.proj) :
@@ -102,10 +115,10 @@ theorem snd_apply_fibre_eq_coordChangeL (e e' : Trivialization F (π F E)) [e.Is
     ContinuousLinearEquiv.apply_symm_apply]
 
 omit [∀ x, TopologicalSpace (E x)] [FiberBundle F E] [VectorBundle 𝕜 F E] in
-/-- **The fibre derivative of a coefficient along another is frame-covariant.** At `p`, the
-derivative in the fibre variable of the coefficient of `Θ`, in the direction of the coefficient of
-`Φ`, read in `e'`, is the coordinate change from `e` to `e'` of the same expression read in `e`:
-the coordinate change at the single base point `π p` is linear. -/
+/-- The derivative in the fibre variable of the coefficient of `Θ`, in the direction of the
+coefficient of `Φ`, read in `e'`, is the image under the coordinate change from `e` to `e'` of the
+same expression read in `e`: the coordinate change at the single base point `p.proj` is linear.
+-/
 theorem fderiv_fibre_eq_coordChangeL (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜]
     [e'.IsLinear 𝕜] {p : TotalSpace F E} (hp : p.proj ∈ e.baseSet ∩ e'.baseSet)
     (Θ Φ : ∀ p : TotalSpace F E, E p.proj) :
@@ -141,7 +154,7 @@ theorem extChartAt_totalSpace_symm_apply (p₀ : TotalSpace F E) {c : EB}
 
 omit [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
 /-- A point lies in the chart domain of `p₀` iff it lies over the base set of the trivialization
-at `π p₀` and the chart domain of `π p₀`. -/
+at `p₀.proj` and over the chart domain of `p₀.proj`. -/
 theorem mem_chartAt_totalSpace_source_iff (p₀ : TotalSpace F E) {p : TotalSpace F E} :
     p ∈ (chartAt (ModelProd HB F) p₀).source ↔
       p.proj ∈ (trivializationAt F E p₀.proj).baseSet ∩ (chartAt HB p₀.proj).source := by
@@ -161,9 +174,9 @@ theorem mem_chartAt_totalSpace_source_iff (p₀ : TotalSpace F E) {p : TotalSpac
     exact ⟨hp.2, mem_univ _⟩
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- Read in the chart of the total space at `p₀`, a fibre coefficient in the frame at `π p₀`
-is, at the chart point of `(y, f)`, the coefficient at the point over `y` with fibre coordinate
-`f`. -/
+/-- Read in the chart of the total space at `p₀`, a fibre coefficient in the trivialization at
+`p₀.proj` is, at the chart point of `(y, f)`, the coefficient at the point over `y` with fibre
+coordinate `f`. -/
 theorem trivializationAt_snd_comp_extChartAt_symm (Θ : ∀ p : TotalSpace F E, E p.proj)
     (p₀ : TotalSpace F E) {y : B}
     (hy : y ∈ (trivializationAt F E p₀.proj).baseSet ∩ (chartAt HB p₀.proj).source) (f : F) :
@@ -180,8 +193,8 @@ theorem trivializationAt_snd_comp_extChartAt_symm (Θ : ∀ p : TotalSpace F E, 
         ((extChartAt IB p₀.proj).left_inv hy')))
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
-/-- **A vertical derivative in the chart is a fibre derivative.** In the chart of the total space
-at `p₀`, the derivative of the chart reading of a fibre coefficient in a direction `(0, g)`, at the
+/-- A vertical derivative in the chart is a fibre derivative: in the chart of the total space at
+`p₀`, the derivative of the chart reading of a fibre coefficient in a direction `(0, g)`, at the
 chart point of `p`, is the derivative of the coefficient along the fibre through `p`. -/
 theorem fderivWithin_trivializationAt_comp_extChartAt_symm_inr
     (Θ : ∀ p : TotalSpace F E, E p.proj) {p₀ p : TotalSpace F E}
@@ -208,9 +221,9 @@ section Readout
 
 variable [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F E IB]
 
-/-- **A vertical vector reads as `(0, fibre coordinate)`** in the tangent frame at `p₀`, at every
-point of the chart domain of `p₀`: the tangent cocycle has no cross term on verticals
-(`tangentCoordChange_totalSpace_inr`). -/
+/-- In the tangent trivialization at `p₀`, at every point of the chart domain of `p₀`, a vertical
+vector reads as `(0, w)` with `w` its fibre coordinate: the tangent coordinate changes have no
+cross term on vertical vectors (`tangentCoordChange_totalSpace_inr`). -/
 theorem trivializationAt_tangent_verticalAt {p₀ p : TotalSpace F E}
     (hp : p ∈ (chartAt (ModelProd HB F) p₀).source) (v : E p.proj) :
     (trivializationAt (EB × F) (TangentSpace (IB.prod 𝓘(𝕜, F))) p₀
@@ -227,8 +240,8 @@ theorem trivializationAt_tangent_verticalAt {p₀ p : TotalSpace F E}
   rw [Trivialization.coordChangeL_apply _ _ ⟨hpp, hpp₀⟩,
     Trivialization.symm_apply_apply_mk _ hpp v]
 
-/-- The chart representative at `p₀` of a vertical field, on the chart target: `(0, coordinate)`
-in the frame at `π p₀`. -/
+/-- The chart representative at `p₀` of a vertical field, on the chart target: `(0, w)` with `w`
+the coordinate of the field in the trivialization at `p₀.proj`. -/
 theorem mpullbackWithin_extChartAt_symm_verticalAt {p₀ : TotalSpace F E}
     (Φ : ∀ p : TotalSpace F E, E p.proj) {z : EB × F}
     (hz : z ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p₀).target) :
@@ -283,8 +296,8 @@ theorem verticalAt_symm_snd {p : TotalSpace F E} (w : TangentSpace (IB.prod 𝓘
   rw [verticalAt_apply, Trivialization.apply_mk_symm _ (mem_baseSet_trivializationAt F E p.proj)]
   exact Prod.ext hw.symm rfl
 
-/-- **The bracket of two vertical fields is vertical**: vertical fields are `π`-related to `0`,
-and the bracket of related fields is related (Bourbaki, *Variétés* 8.5.6). -/
+/-- The bracket of two vertical fields is vertical: vertical fields are related to `0` by the
+projection, and the bracket of related fields is related (Bourbaki, *Variétés* 8.5.6). -/
 theorem mfderiv_proj_mlieBracket_verticalSection (hn : n ≠ 0)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) (p : TotalSpace F E) :
     mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p
@@ -311,7 +324,7 @@ theorem mlieBracket_verticalSection_fst (hn : n ≠ 0)
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] [IsManifold IB 1 B]
   [ContMDiffVectorBundle 1 F E IB] in
 /-- The chart reading at `p₀` of the fibre coefficient of a `C^n` section of `π *ᵖ E`, in the
-frame at `π p₀`, is `C^n` at the centre of the chart, within the model range. -/
+trivialization at `p₀.proj`, is `C^n` at the centre of the chart, within the model range. -/
 theorem contDiffWithinAt_trivializationAt_comp_extChartAt_symm
     (Θ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) (p₀ : TotalSpace F E) :
     ContDiffWithinAt 𝕜 n
@@ -323,9 +336,9 @@ theorem contDiffWithinAt_trivializationAt_comp_extChartAt_symm
       (Θ.contMDiff p₀))).contDiffWithinAt
 
 omit [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F E IB] in
-/-- **The fibre coefficients of a `C^n` section of `π *ᵖ E` are `C^n` along the fibres**, in every
-linear trivialization and over every point of its base set: this is what makes the fibre
-derivatives of the frame formula genuine derivatives. -/
+/-- The fibre coefficients of a `C^n` section of `π *ᵖ E` are `C^n` along the fibres, in every
+linear trivialization and over every point of its base set; so the fibre derivatives in the
+trivialization formula for the vertical bracket are genuine derivatives. -/
 theorem contDiffAt_trivialization_fibre
     (Θ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯)
     (e : Trivialization F (π F E)) [e.IsLinear 𝕜] {y : B} (hy : y ∈ e.baseSet) (f : F) :
@@ -351,11 +364,11 @@ theorem contDiffAt_trivialization_fibre
   exact (e₀.coordChangeL 𝕜 e y).contDiff.contDiffAt.comp f
     (hslice.comp f (e₀.coordChangeL 𝕜 e y).symm.contDiff.contDiffAt)
 
-/-- **The bracket of two vertical fields, at the centre of its chart.** The fibre part of
-`[Φ, Ψ] (p)`, read in the frame at `π p`, is
-`D_f Ψ_e (p) [Φ_e (p)] - D_f Φ_e (p) [Ψ_e (p)]`. The bracket at `p` is the model-space bracket of
-the chart representatives at `p` (`mlieBracket_eq_lieBracketWithin_extChartAt`), which are
-`(0, coefficient)`; only the `C^1` charts of the total space enter.
+/-- The fibre part of the bracket of two vertical fields at `p`, read in the trivialization at
+`p.proj`, is $D_f \Psi_e[\Phi_e] - D_f \Phi_e[\Psi_e]$ at `p`. The bracket at `p` is the model-space
+bracket of the chart representatives at `p`
+(`VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`), whose base components vanish; only the
+`C¹` charts of the total space enter.
 
 Use with care as it abuses the defeq `TangentSpace (IB.prod 𝓘(𝕜, F)) p = EB × F`. -/
 theorem mlieBracket_verticalSection_snd (hn : n ≠ 0)
@@ -410,10 +423,10 @@ theorem mlieBracket_verticalSection_snd (hn : n ≠ 0)
   rw [hval Φ, hval Ψ, hD Ψ, hD Φ] at key
   exact congrArg Prod.snd key
 
-/-- **The bracket of two vertical fields in any linear frame.** Over the base set of a linear
-trivialization `e`, the bracket of the vertical fields of `Φ` and `Ψ` is the vertical vector whose
-coordinate in `e` is `D_f Ψ_e [Φ_e] - D_f Φ_e [Ψ_e]`: the centre formula
-`mlieBracket_verticalSection_snd`, moved to `e` by the linear coordinate change at `π p`. -/
+/-- Over the base set of a linear trivialization `e`, the bracket of the vertical fields of `Φ` and
+`Ψ` is the vertical vector whose coordinate in `e` is $D_f \Psi_e[\Phi_e] - D_f \Phi_e[\Psi_e]$: the
+formula `mlieBracket_verticalSection_snd` at the centre, moved to `e` by the linear coordinate
+change at `p.proj`. -/
 theorem mlieBracket_verticalSection_eq_verticalAt (hn : n ≠ 0)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯)
     (e : Trivialization F (π F E)) [e.IsLinear 𝕜] {p : TotalSpace F E}
@@ -435,8 +448,8 @@ theorem mlieBracket_verticalSection_eq_verticalAt (hn : n ≠ 0)
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] [IsManifold IB 1 B]
   [ContMDiffVectorBundle 1 F E IB] in
-/-- The fibre derivative of the coefficient of `Ψ` in the direction of the coefficient of `Φ`,
-in the frame at `π p₀`, is `C^m` at `p₀` for `m + 1 ≤ n`: in the chart at `p₀` it is the
+/-- The fibre derivative of the coefficient of `Ψ` in the direction of the coefficient of `Φ`, in
+the trivialization at `p₀.proj`, is `C^m` at `p₀` for `m + 1 ≤ n`: in the chart at `p₀` it is the
 derivative of a `C^n` map in a `C^n` direction
 (`fderivWithin_trivializationAt_comp_extChartAt_symm_inr`). -/
 theorem contMDiffAt_fderiv_trivializationAt_fibre (hmn : m + 1 ≤ n)
@@ -485,11 +498,11 @@ theorem contMDiffAt_fderiv_trivializationAt_fibre (hmn : m + 1 ≤ n)
   exact congrArg (fderiv 𝕜 _ (e p).2) (congrArg (fun q : TotalSpace F E =>
     (e ⟨q.proj, (Φ q : E q.proj)⟩).2) ((extChartAt Mk p₀).left_inv hps')).symm
 
-/-- **The bracket of two `C^n` vertical fields is `C^m` for `m + 1 ≤ n`, on a `C^1` bundle over a
-`C^1` base.** In the frame at `π p₀` the bracket is the vertical vector of the difference of two
-fibre derivatives (`mlieBracket_verticalSection_eq_verticalAt`), each `C^m`
-(`contMDiffAt_fderiv_trivializationAt_fibre`). No class `minSmoothness 𝕜 2` of the total space
-enters, which `VectorField.contMDiffAt_mlieBracket` asks for. -/
+/-- The bracket of two `C^n` vertical fields is `C^m` for `m + 1 ≤ n`, on a `C¹` bundle over a `C¹`
+base: in a trivialization it is the vertical vector of the difference of two fibre derivatives
+(`mlieBracket_verticalSection_eq_verticalAt`), each `C^m`
+(`contMDiffAt_fderiv_trivializationAt_fibre`). The total space need not be of class
+`minSmoothness 𝕜 2`. -/
 theorem contMDiffAt_mlieBracket_verticalSection (hmn : m + 1 ≤ n)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) (p₀ : TotalSpace F E) :
     ContMDiffAt (IB.prod 𝓘(𝕜, F)) ((IB.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, EB × F)) m
@@ -513,9 +526,9 @@ theorem contMDiffAt_mlieBracket_verticalSection (hmn : m + 1 ≤ n)
   · filter_upwards [hU] with p hp
     exact congrArg (TotalSpace.mk p) (mlieBracket_verticalSection_eq_verticalAt hn Φ Ψ e hp)
 
-/-- **The vertical bracket** of two `C^n` sections of `π *ᵖ E`: the section whose value at `p`
-is the fibre part of the bracket of the corresponding vertical vector fields. It is `C^m` for
-`m + 1 ≤ n` (`contMDiffAt_mlieBracket_verticalSection`), on a `C^1` bundle over a `C^1` base. -/
+/-- The *vertical bracket* of two `C^n` sections of `π *ᵖ E`: the section whose value at `p` is
+the fibre part of the bracket of the corresponding vertical vector fields. It is `C^m` for
+`m + 1 ≤ n` (`contMDiffAt_mlieBracket_verticalSection`), on a `C¹` bundle over a `C¹` base. -/
 def verticalBracket (hmn : m + 1 ≤ n)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) :
     Cₛ^m⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E m *ᵖ E⟯ where
@@ -544,11 +557,10 @@ theorem verticalAt_verticalBracket (hmn : m + 1 ≤ n)
         (fun q => verticalSection F E IB n Ψ q) p :=
   verticalAt_symm_snd _ (mlieBracket_verticalSection_fst (fun h => by simp [h] at hmn) Φ Ψ p)
 
-/-- **The vertical bracket in a trivialization.** In any linear trivialization `e`, at the point
-over `y` with fibre coordinate `f`, the coordinate of the vertical bracket is the bracket of
-the fibre coefficients, `D_f Ψ_e (y, f) [Φ_e (y, f)] - D_f Φ_e (y, f) [Ψ_e (y, f)]`, with the
-derivative in the fibre variable at fixed base point (a genuine derivative,
-`contDiffAt_trivialization_fibre`). The identity holds at every `y` of the base set of `e`. -/
+/-- In a linear trivialization `e`, at the point over `y` with fibre coordinate `f`, the
+coordinate of the vertical bracket is the bracket of the fibre coefficients,
+$D_f \Psi_e[\Phi_e] - D_f \Phi_e[\Psi_e]$ at `(y, f)`, with derivatives in the fibre variable at the
+fixed base point `y` (`contDiffAt_trivialization_fibre`). -/
 theorem trivialization_verticalBracket_snd (hmn : m + 1 ≤ n)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯)
     (e : Trivialization F (π F E)) [e.IsLinear 𝕜] {y : B} (hy : y ∈ e.baseSet) (f : F) :
@@ -561,10 +573,10 @@ theorem trivialization_verticalBracket_snd (hmn : m + 1 ≤ n)
   rw [verticalAt_injective _ h, e.apply_mk_symm hy]
   simp only [e.apply_mk_symm hy]
 
-/-- **`verticalSection` is a Lie algebra map**: the vertical field of the vertical bracket is the
+/-- `verticalSection` is a Lie algebra map: the vertical field of the vertical bracket is the
 bracket of the vertical fields, as `C^m` sections of the tangent bundle of the total space. The
-class `minSmoothness 𝕜 2` of the total space is what `ContMDiffSection.mlieBracket` asks of it;
-the pointwise identity `verticalAt_verticalBracket` needs none of it. -/
+class `minSmoothness 𝕜 2` of the total space is what `ContMDiffSection.mlieBracket` asks; the
+pointwise identity `verticalAt_verticalBracket` needs none of it. -/
 theorem verticalSection_verticalBracket
     [IsManifold (IB.prod 𝓘(𝕜, F)) (minSmoothness 𝕜 2) (TotalSpace F E)] (hmn : m + 1 ≤ n)
     (Φ Ψ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) :
@@ -623,8 +635,8 @@ instance instLieAlgebraVertical :
     simp only [verticalSection_lie, map_smul, lie_smul])
 
 variable (IB F E n) in
-/-- **The vertical fields are a Lie subalgebra**: `verticalSection` as a morphism of Lie algebras
-from the sections of `π *ᵖ E` to the vector fields on the total space (Saunders, *The Geometry of
+/-- `verticalSection` as a morphism of Lie algebras from the sections of `π *ᵖ E` to the vector
+fields on the total space: the vertical fields form a Lie subalgebra (Saunders, *The Geometry of
 Jet Bundles*, Lemma 3.2.4). -/
 def verticalSectionLieHom :
     Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯ →ₗ⁅𝕜⁆
@@ -644,7 +656,8 @@ def verticalLieSubalgebra : LieSubalgebra 𝕜
     Cₛ^n⟮IB.prod 𝓘(𝕜, F); EB × F, TangentSpace (IB.prod 𝓘(𝕜, F)) (M := TotalSpace F E)⟯ :=
   (verticalSectionLieHom F E IB n).range
 
-/-- The vertical Lie subalgebra is the `C^n` vector fields with values in `ker (T π)`. -/
+/-- The vertical Lie subalgebra is the set of `C^n` vector fields with values in the kernel of the
+tangent map of the projection. -/
 theorem coe_verticalLieSubalgebra :
     (verticalLieSubalgebra F E IB n : Set
       Cₛ^n⟮IB.prod 𝓘(𝕜, F); EB × F, TangentSpace (IB.prod 𝓘(𝕜, F)) (M := TotalSpace F E)⟯) =

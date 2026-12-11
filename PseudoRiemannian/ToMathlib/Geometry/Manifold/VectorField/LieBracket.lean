@@ -31,10 +31,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Pullback
 /-!
 # Lie brackets act by commutators of directional derivatives
 
-The chart transport argument follows `Poincare/ChartIdentification.lean` at
-`mjkang-estrella/poincare-lean@55e4859b54acb9044d7966a12df7a12afa8b52fd`.
-The proof here uses derivatives within the model range, allowing corners,
-and the native `mvfderiv` rather than the deprecated exterior-derivative API.
+On a real `C¹` manifold, possibly with boundary or corners, the Lie bracket of two vector fields
+`X` and `Y` differentiable at `x` acts on a function `f` that is `C²` at `x` by the commutator of
+directional derivatives: $df([X, Y]) = X(df(Y)) - Y(df(X))$ at `x`
+(`VectorField.mvfderiv_mlieBracket`). Both sides are read in the chart at `x`, with derivatives
+within the range of the model.
 -/
 
 public section
@@ -82,8 +83,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {f : M → F} {X Y : Π y : M, TangentSpace I y} {x : M}
 
-/-- **The derivation identity:** the Lie bracket acts on functions by the commutator
-of their directional derivatives. Derivatives within the model range include boundary points. -/
+/-- The Lie bracket acts on functions by the commutator of their directional derivatives.
+Derivatives within the range of the model include boundary points. -/
 theorem mvfderiv_mlieBracket
     (hf : CMDiffAt 2 f x) (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
     d% f x (mlieBracket I X Y x) =

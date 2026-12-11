@@ -9,19 +9,21 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 
 /-!
-# Regularity of the tangent bundle of a `C³` and of a `C⁴` manifold
+# The tangent bundle of a `C³` and of a `C⁴` manifold
 
 The tangent bundle of a `C^{n+1}` manifold is a `C^n` vector bundle
-(`TangentBundle.contMDiffVectorBundle`). Pinned Mathlib installs this as an instance at the
-degrees `∞`, `ω` and `2 ⇒ 1` (`Mathlib/Geometry/Manifold/VectorBundle/Tangent.lean`). Curvature
-is named on a `C²` tangent bundle and differentiated on a `C³` one, so the next two finite
-degrees are instances too: a theorem stated on a `C³` (or `C⁴`) manifold needs no separate
-tangent-bundle binder.
+(`TangentBundle.contMDiffVectorBundle`). This file registers the cases `n = 2` and `n = 3` as
+instances, so that a theorem stated on a `C³` or a `C⁴` manifold needs no separate hypothesis on
+its tangent bundle. It also shows that the tangent trivialization at a point is the identity on the
+fibre over that point, and that the tangent trivializations of a normed space are the identity.
 
 ## Main statements
 
 * `TangentBundle.instContMDiffVectorBundleTwo`: the tangent bundle of a `C³` manifold is `C²`.
 * `TangentBundle.instContMDiffVectorBundleThree`: the tangent bundle of a `C⁴` manifold is `C³`.
+* `TangentBundle.continuousLinearMapAt_trivializationAt_self`,
+  `TangentBundle.symmL_trivializationAt_self`: read at its own centre, the tangent trivialization
+  is the identity.
 
 ## References
 
@@ -111,7 +113,8 @@ end TangentBundle
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- The second component of every trivialization of `T(TF)` is the identity on the fibre. -/
+/-- Every trivialization of the tangent bundle of the tangent bundle of a normed space `F` reads a
+tangent vector as itself. -/
 theorem snd_trivializationAt_tangentBundle_model_space_apply (p₀ p : TangentBundle 𝓘(𝕜, F) F)
     (u : F × F) :
     (trivializationAt (F × F) (TangentSpace (𝓘(𝕜, F).prod 𝓘(𝕜, F))) p₀ ⟨p, u⟩).2 = u := by

@@ -10,34 +10,29 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.BracketRe
 /-!
 # The Jacobi identity for vector fields, without a complete model space
 
-The Lie bracket of vector fields on a manifold satisfies the Leibniz identity
-`[U, [V, W]] = [[U, V], W] + [V, [U, W]]` (`VectorField.leibniz_identity_mlieBracket_apply'`).
-Mathlib proves it (`VectorField.leibniz_identity_mlieBracket_apply`) in a section with
-`[IsManifold I (minSmoothness 𝕜 3) M] [CompleteSpace E]`. Its model-space form
-`VectorField.leibniz_identity_lieBracketWithin` assumes neither; the completeness enters only in
-the transfer, where `VectorField.mpullback_mlieBracketWithin` and
-`VectorField.contMDiffWithinAt_mpullbackWithin_extChartAt_symm` invert a derivative abstractly,
-through `contDiffAt_map_inverse` (the analyticity of operator inversion).
-
-Here the transfer is the chart invariance `VectorField.mfderiv_extChartAt_apply_mlieBracket`, where
-the transition is inverted by the inverse chart, and the representatives keep the regularity of the
-fields because at the centre the inverse chart derivative is the tangent trivialization
-(`contDiffWithinAt_mpullbackWithin_extChartAt_symm_of_contMDiffAt`). At `x` the bracket is the
-model-space bracket of the chart representatives at the centre, with no hypothesis
-(`VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`); near the centre, chart invariance
+The Lie bracket of vector fields on a manifold of class `minSmoothness 𝕜 2` satisfies the Leibniz
+identity `[U, [V, W]] = [[U, V], W] + [V, [U, W]]` at every point where the fields are of class
+`minSmoothness 𝕜 2` (`VectorField.leibniz_identity_mlieBracket_apply'`). At `x` the bracket is the
+model-space bracket of the chart representatives at the centre
+(`VectorField.mlieBracket_eq_lieBracketWithin_extChartAt`). Near the centre, chart invariance
 identifies the representative of an inner bracket with the model-space bracket of the
 representatives (`VectorField.mpullbackWithin_extChartAt_symm_mlieBracket_eventuallyEq`), so the
-model-space identity at the centre is the identity at `x`. The manifold need only be of class
-`minSmoothness 𝕜 2`, Mathlib's class for the bracket: the fields are asked to be `minSmoothness 𝕜 2`
-at `x`, and class `2` spreads their first-order regularity to a neighbourhood through the `C^1`
-tangent bundle.
+model-space identity `VectorField.leibniz_identity_lieBracketWithin` at the centre is the identity
+at `x`.
 
-Upstream target: `Mathlib/Geometry/Manifold/VectorField/LieBracket.lean`, where these replace
-`section Leibniz`; until then the primed names avoid the Mathlib declarations they generalize.
+## Main statements
 
-Adapted from `Noether/FromMathlib/Geometry/Manifold/VectorField/Leibniz.lean` at
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`. Pin adaptations: public modules
-and local imports. The native declarations and completeness-free proofs are unchanged.
+* `VectorField.leibniz_identity_mlieBracket_apply'`: the Leibniz identity at a point.
+* `VectorField.leibniz_identity_mlieBracket'`: the Leibniz identity for `C^n` vector fields.
+
+## Implementation notes
+
+`VectorField.leibniz_identity_mlieBracket_apply` assumes a complete model space and a manifold of
+class `minSmoothness 𝕜 3`, because it transfers the model-space identity through the invariance of
+the bracket under pullback, which inverts a derivative through the analyticity of operator
+inversion. Here the transfer is the chart invariance
+`VectorField.mfderiv_extChartAt_apply_mlieBracket`, where the transition is inverted by the inverse
+chart, so neither assumption is needed. The primed names avoid the declarations they generalize.
 -/
 
 public section
@@ -100,11 +95,10 @@ theorem mpullbackWithin_extChartAt_symm_mlieBracket_eventuallyEq
     Filter.eventually_map.2 key
   rwa [map_extChartAt_nhds x] at hmap
 
-/-- **The Leibniz (Jacobi) identity for the Lie bracket of vector fields**,
+/-- The **Leibniz identity** (Jacobi identity) for the Lie bracket of vector fields,
 `[U, [V, W]] = [[U, V], W] + [V, [U, W]]`, at a point where the fields are `C^n` with
-`minSmoothness 𝕜 2 ≤ n`, on a manifold of class `minSmoothness 𝕜 2`. Mathlib's
-`leibniz_identity_mlieBracket_apply` asks for a complete model space and class
-`minSmoothness 𝕜 3`; the transfer from the model space is chart invariance, so neither enters. -/
+`minSmoothness 𝕜 2 ≤ n`, on a manifold of class `minSmoothness 𝕜 2`. The model space need not be
+complete. -/
 theorem leibniz_identity_mlieBracket_apply' (hn : minSmoothness 𝕜 2 ≤ n)
     {U V W : Π p : M, TangentSpace I p} {x : M}
     (hU : ContMDiffAt I I.tangent n (fun p ↦ (⟨p, U p⟩ : TangentBundle I M)) x)
@@ -133,8 +127,8 @@ theorem leibniz_identity_mlieBracket_apply' (hn : minSmoothness 𝕜 2 ≤ n)
         (mpullbackWithin_extChartAt_symm_mlieBracket U W x)).symm.trans
         (mlieBracket_eq_lieBracketWithin_extChartAt V (mlieBracket I U W) x).symm)
 
-/-- **The Leibniz (Jacobi) identity for `C^n` vector fields**, `minSmoothness 𝕜 2 ≤ n`, on a
-manifold of class `minSmoothness 𝕜 2`, without completeness. -/
+/-- The **Leibniz identity** (Jacobi identity) for `C^n` vector fields, `minSmoothness 𝕜 2 ≤ n`, on
+a manifold of class `minSmoothness 𝕜 2`. The model space need not be complete. -/
 theorem leibniz_identity_mlieBracket' (hn : minSmoothness 𝕜 2 ≤ n)
     {U V W : Π p : M, TangentSpace I p}
     (hU : ContMDiff I I.tangent n (fun p ↦ (⟨p, U p⟩ : TangentBundle I M)))

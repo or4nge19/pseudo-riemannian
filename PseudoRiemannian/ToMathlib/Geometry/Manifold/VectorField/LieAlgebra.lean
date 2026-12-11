@@ -11,41 +11,31 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Leibniz
 /-!
 # The Lie algebra of vector fields
 
-The `C^n` vector fields on a manifold form a Lie algebra over `𝕜` under
+The `C^n` vector fields on a manifold of class `n` form a Lie algebra over `𝕜` under
 `VectorField.mlieBracket` (`ContMDiffSection.instLieRing`, `ContMDiffSection.instLieAlgebra`)
-when the bracket keeps the regularity, `n + 1 ≤ n`, and the fields have symmetric second
-derivatives, `minSmoothness 𝕜 2 ≤ n`. The two conditions together are
-`minSmoothness 𝕜 ∞ ≤ n` (`minSmoothness_infty_le_iff`): `n` is `∞` or `ω` over `ℝ` or `ℂ`, and
-`ω` otherwise. The manifold is taken of class `n`, which is at least `minSmoothness 𝕜 2`, the
-class `ContMDiffSection.mlieBracket` asks for; so `[IsManifold I ∞ M]` or `[IsManifold I ω M]`
-provides it.
+when the bracket preserves the regularity, `n + 1 ≤ n`, and the fields have symmetric second
+derivatives, `minSmoothness 𝕜 2 ≤ n`. The two conditions together are `minSmoothness 𝕜 ∞ ≤ n`
+(`minSmoothness_infty_le_iff`): `n` is `∞` or `ω` over `ℝ` or `ℂ`, and `ω` over other fields. The
+model space need not be complete.
+
+## Main statements
+
+* `minSmoothness_infty_le_iff`: `minSmoothness 𝕜 ∞ ≤ n` iff `n + 1 ≤ n` and
+  `minSmoothness 𝕜 2 ≤ n`.
+* `VectorField.mlieBracket_add_left'`, `VectorField.mlieBracket_add_right'`,
+  `VectorField.mlieBracket_const_smul_right'`: bilinearity of the bracket at a point.
+* `ContMDiffSection.instLieRing`, `ContMDiffSection.instLieAlgebra`: the Lie algebra of `C^n`
+  vector fields.
+
+## Implementation notes
 
 The condition is the instance argument `[Fact (minSmoothness 𝕜 ∞ ≤ n)]`, with instances at `∞`
-over `ℝ` or `ℂ` and at `ω`. This is the use `Fact` is documented for (`ZMod p` is a field iff
-`p` is prime), and the shape of `[Fact (1 ≤ p)]` for `MeasureTheory.Lp`, with the global
-instance `fact_one_le_top_ennreal`. A class of its own, like `ENat.LEInfty`, pays when a family
-of exponents needs instances (every numeral); here there are two exponents, `∞` and `ω`, and
-separate instances at each would state every declaration below twice. `Fact (n + 1 ≤ n)` alone
-is not enough: over a field other than `ℝ`, `ℂ` the Jacobi identity uses the symmetry of second
-derivatives, which is available only at class `ω`.
-
-The laws are completeness-free: bilinearity (`VectorField.mlieBracket_add_left'`,
-`mlieBracket_add_right'`, `mlieBracket_const_smul_right'`) reads the bracket at the centre of its
-chart, where the representative of a differentiable field is differentiable without inverting a
-derivative (`differentiableWithinAt_mpullbackWithin_extChartAt_symm_of_mdifferentiableAt`);
-Mathlib's versions sit in a `[CompleteSpace E]` section with `[IsManifold I 2 M]`. Antisymmetry is
-`VectorField.mlieBracket_self`, and the Jacobi identity is
-`VectorField.leibniz_identity_mlieBracket_apply'`.
-
-Upstream target: `Mathlib/Geometry/Manifold/VectorField/LieBracket.lean` for the bracket laws and
-the instances; `minSmoothness_infty_le_iff` and the two `Fact` instances beside `minSmoothness`
-in `Mathlib/Analysis/Calculus/FDeriv/Symmetric.lean`; the differentiability readout in
-`Mathlib/Geometry/Manifold/VectorField/Pullback.lean`.
-
-Adapted from `Noether/FromMathlib/Geometry/Manifold/VectorField/LieAlgebra.lean` at
-`noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`. Pin adaptations: public modules,
-local imports, and the pinned `ite_eq_left` / `ite_eq_right` names. The native declarations
-and completeness-free proofs are unchanged.
+over `ℝ` or `ℂ` and at `ω`, as `[Fact (1 ≤ p)]` is for `MeasureTheory.Lp`; a class of its own, like
+`ENat.LEInfty`, pays only for a family of exponents. `Fact (n + 1 ≤ n)` alone is not enough: over a
+field other than `ℝ` or `ℂ` the Jacobi identity uses the symmetry of second derivatives, which is
+available only at class `ω`. The bilinearity laws read the bracket at the centre of its chart, where
+the representative of a differentiable field is differentiable without inverting a derivative;
+`VectorField.mlieBracket_add_left` and its companions assume a complete model space.
 -/
 
 public section
@@ -88,12 +78,12 @@ theorem ne_zero_of_minSmoothness_infty_le (h : minSmoothness 𝕜 ∞ ≤ n) : n
 
 end minSmoothness
 
-/-- Over `ℝ` or `ℂ`, the smooth vector fields are a Lie algebra. -/
+/-- Over `ℝ` or `ℂ`, `minSmoothness 𝕜 ∞ ≤ ∞`, so the smooth vector fields form a Lie algebra. -/
 instance fact_minSmoothness_infty_le_infty {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     [IsRCLikeNormedField 𝕜] : Fact (minSmoothness 𝕜 ∞ ≤ ∞) :=
   ⟨by simp⟩
 
-/-- Over any field, the analytic vector fields are a Lie algebra. -/
+/-- Over any field, `minSmoothness 𝕜 ∞ ≤ ω`, so the analytic vector fields form a Lie algebra. -/
 instance fact_minSmoothness_infty_le_omega {𝕜 : Type*} [NontriviallyNormedField 𝕜] :
     Fact (minSmoothness 𝕜 ∞ ≤ ω) :=
   ⟨le_top⟩
@@ -127,7 +117,7 @@ theorem differentiableWithinAt_mpullbackWithin_extChartAt_symm_of_mdifferentiabl
 variable {V V₁ W W₁ : Π p : M, TangentSpace I p} {x : M}
 
 /-- The bracket is additive in its first argument at a point where both summands are
-differentiable. Mathlib's `mlieBracket_add_left` asks for a complete model space. -/
+differentiable. -/
 theorem mlieBracket_add_left'
     (hV : MDifferentiableAt I I.tangent (fun p ↦ (⟨p, V p⟩ : TangentBundle I M)) x)
     (hV₁ : MDifferentiableAt I I.tangent (fun p ↦ (⟨p, V₁ p⟩ : TangentBundle I M)) x) :
@@ -139,7 +129,7 @@ theorem mlieBracket_add_left'
     (I.uniqueDiffOn _ (mem_range_self _))
 
 /-- The bracket is additive in its second argument at a point where both summands are
-differentiable. Mathlib's `mlieBracket_add_right` asks for a complete model space. -/
+differentiable. -/
 theorem mlieBracket_add_right'
     (hW : MDifferentiableAt I I.tangent (fun p ↦ (⟨p, W p⟩ : TangentBundle I M)) x)
     (hW₁ : MDifferentiableAt I I.tangent (fun p ↦ (⟨p, W₁ p⟩ : TangentBundle I M)) x) :
@@ -151,7 +141,7 @@ theorem mlieBracket_add_right'
     (I.uniqueDiffOn _ (mem_range_self _))
 
 /-- The bracket is homogeneous in its second argument at a point where that argument is
-differentiable. Mathlib's `mlieBracket_const_smul_right` asks for a complete model space. -/
+differentiable. -/
 theorem mlieBracket_const_smul_right' {c : 𝕜}
     (hW : MDifferentiableAt I I.tangent (fun p ↦ (⟨p, W p⟩ : TangentBundle I M)) x) :
     mlieBracket I V (c • W) x = c • mlieBracket I V W x := by

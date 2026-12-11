@@ -10,38 +10,26 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 /-!
 # The vertical transition law of a vector bundle
 
-Let `E → B` be a `C^n` vector bundle with model fibre `F` over a base modelled on `IB`.  Its total
-space is a manifold modelled on `IB.prod 𝓘(𝕜, F)`, so a tangent vector at `p : TotalSpace F E`
-is a pair `(b, f) : EB × F` read in the chart at `p`.  A tangent vector is **vertical** when its
-base component vanishes.
+Let `E` be a `C¹` vector bundle with model fibre `F` over a base modelled on `IB`. Its total space
+is a manifold modelled on `IB.prod 𝓘(𝕜, F)`, so a tangent vector at `p : TotalSpace F E` is a pair
+`(b, f) : EB × F` read in the chart at `p`; it is *vertical* when its base component vanishes. The
+tangent coordinate changes of the total space carry a vertical vector `(0, w)` to `(0, w')`, where
+`w'` is the image of `w` under the coordinate change of `E`: there is no cross term on vertical
+vectors.
 
-## Main results
+## Main statements
 
-* `extChartAt_totalSpace_apply` — Mathlib's `FiberBundle.extChartAt` at a point over the base set
-  of the chart: (base chart, fibre coordinate), with no cross term; its fibre coordinate at every
-  point (`extChartAt_totalSpace_apply_snd`).
-* `tangentCoordChange_totalSpace_inr` — **the vertical-transition law**, which Mathlib lacks: the
-  tangent coordinate change of the total space carries a vertical vector `(0, w)` to
-  `(0, coordChangeL … w)`.  The tangent cocycle has *no cross term on verticals*; equivalently, the
-  vertical subbundle of `T(TotalSpace F E)` is canonically the pullback `π^* E`.
-
-The vertical vector with a given fibre value, and the smoothness of vertical fields, are
-`Bundle.verticalAt` and `Bundle.contMDiffAt_verticalAt_iff_trivializationAt` in `Vertical.lean`.
+* `extChartAt_totalSpace_apply`: the extended chart of the total space reads a point as the chart
+  value of its base point and its fibre coordinate; `extChartAt_totalSpace_apply_snd` gives the
+  fibre coordinate at every point.
+* `tangentCoordChange_totalSpace_inr`: the vertical transition law.
 
 ## Implementation notes
 
-The proof of the transition law differentiates the *affine vertical slice*
-`u ↦ ζ₀ + (0, u)` through the chart transition.  Written in charts, that slice is exactly affine
-with linear part the bundle's own coordinate change (`Trivialization.coordChangeL`), because the
-base coordinate is constant along it; so the derivative is computed with no analysis, and
-uniqueness of the derivative concludes.
-## Port
-
-Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/VerticalLift.lean`.
-Pin adaptations: public modules and staged imports, explicit exposed data definitions;
-The original native bundle constructions and theorem statements are retained.
-
+The proof differentiates the affine vertical slice through the chart point along the chart
+transition. Written in charts that slice is exactly affine, with linear part the coordinate change
+`Bundle.Trivialization.coordChangeL` of the bundle, because the base coordinate is constant along
+it; so the derivative is computed with no analysis, and uniqueness of the derivative concludes.
 -/
 
 public noncomputable section
@@ -65,9 +53,8 @@ variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup F] [NormedSpace 𝕜
 
 omit [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] [IsManifold IB 1 B]
   [ContMDiffVectorBundle 1 F E IB] in
-/-- The extended chart of the total space reads a point as the base chart value of its
-projection together with its trivialization fibre coordinate — no cross term.  The general form
-of the chart identity underlying every vertical computation. -/
+/-- The extended chart of the total space reads a point as the chart value of its base point
+together with its fibre coordinate in the trivialization. -/
 theorem extChartAt_totalSpace_apply {p x : TotalSpace F E}
     (hx : x.proj ∈ (trivializationAt F E p.proj).baseSet) :
     extChartAt (IB.prod 𝓘(𝕜, F)) p x =
@@ -82,24 +69,17 @@ theorem extChartAt_totalSpace_apply {p x : TotalSpace F E}
 omit [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] [IsManifold IB 1 B]
   [ContMDiffVectorBundle 1 F E IB] in
 /-- The fibre coordinate of the extended chart of the total space at `p` is that of the
-trivialization at `π p`, at every point: unlike the base coordinate, it asks no base set. -/
+trivialization at `p.proj`, at every point: unlike the base coordinate, it asks no base set. -/
 theorem extChartAt_totalSpace_apply_snd (p x : TotalSpace F E) :
     (extChartAt (IB.prod 𝓘(𝕜, F)) p x).2 = (trivializationAt F E p.proj x).2 := by
   rw [FiberBundle.extChartAt]
   rfl
 
-/-- **The vertical-transition law for a vector bundle.**  The tangent coordinate change of the
-total space between the frames at `q` and `p` reads a vertical vector `(0, w)` as the *bundle's
-own* coordinate change of `w`: the tangent cocycle has no cross term on verticals.
-
-Equivalently: the vertical subbundle of `T(TotalSpace F E)` is canonically the pullback `π^* E`.
-This is what makes a vertical vector field `C^n` exactly when its fibre part is, even though a
-constant section of a tangent bundle is not smooth.
-
-The proof differentiates the affine vertical slice `u ↦ ζ₀ + (0, u)` through the chart
-transition: along that slice the base coordinate is constant, so the written map is exactly
-affine with linear part `Trivialization.coordChangeL`, and uniqueness of the derivative
-concludes. -/
+/-- The vertical transition law: the tangent coordinate change of the total space between the
+charts at `q` and `p` reads a vertical vector `(0, w)` as `(0, w')`, where `w'` is the image of `w`
+under the coordinate change of the bundle itself. The proof differentiates the affine vertical
+slice through the chart point, along which the chart transition is affine with linear part
+`Bundle.Trivialization.coordChangeL`. -/
 theorem tangentCoordChange_totalSpace_inr {p q : TotalSpace F E}
     (hq : q ∈ (chartAt (ModelProd HB F) p).source) (w : F) :
     tangentCoordChange (IB.prod 𝓘(𝕜, F)) q p q ((0 : EB), w) =

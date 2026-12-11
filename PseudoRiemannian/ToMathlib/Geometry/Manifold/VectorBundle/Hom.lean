@@ -10,24 +10,31 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimen
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 
 /-!
-# Smoothness detected by a local frame
+# Smoothness of sections of hom bundles, detected on frames
 
-A family of linear maps from a finite-rank bundle is smooth if its values on the frame are.
-The source frame and resulting sections can have different regularities.
-Adapted from AutoFormalizer `e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LocalConnectionFormSmooth.lean`
-and `Noether/Mathlib/Geometry/Manifold/VectorBundle/PointwiseOfSMulLinear.lean`.
-Mathlib PR #43042 instead tests all local sections of the same regularity.
-Identity-section smoothness is adapted from `CovariantDerivative/Hom.lean` at the same
-AutoFormalizer commit; it needs neither finite rank nor a connection.
+Over a complete field, a family `ϕ` of continuous linear maps `V₁ x →L[𝕜] V₂ x` out of a
+finite-rank bundle `V₁` is a `C^n` section of the hom bundle as soon as its values on the local
+frame of a trivialization are `C^n` sections of `V₂`. Hence such a family is `C^n` as soon as it
+sends `C^m` sections to `C^n` sections on open sets, for any `m`. The file also shows that the
+identity endomorphism, the tensor product `α ⊗ σ` of a covector field and a section, and the
+composition of hom sections are differentiable, or `C^n`, when their inputs are.
 
-Two original criteria close the file: a hom section is `C^n` when it maps `C^m` sections to
-`C^n` sections on open sets (`contMDiffAt_hom_section_of_apply`,
-`contMDiffOn_hom_section_of_apply`, and for two-slot tensors
-`contMDiffOn_hom_hom_section_of_apply`), which never synthesizes the model of the hom bundle and so
-applies to iterated hom bundles such as the curvature section; a tensor product `α ⊗ σ` of
-differentiable sections is differentiable (`MDifferentiableAt.smulRight_bundle`); and so is a
-composition of differentiable hom sections (`MDifferentiableAt.clm_comp_bundle`).
+## Main statements
+
+* `Bundle.Trivialization.contMDiffOn_symmL_const`: the local frame of a trivialization is `C^n`.
+* `Bundle.Trivialization.contMDiffOn_hom_section_of_symmL`: a hom section is `C^n` on a frame
+  domain when its values on the frame are.
+* `contMDiffAt_hom_section_of_apply`, `contMDiffOn_hom_section_of_apply`: a hom section is `C^n`
+  when it sends `C^m` sections to `C^n` sections on open sets;
+  `contMDiffOn_hom_hom_section_of_apply` is the version for two-slot tensors.
+* `Bundle.contMDiffAt_id_section`: the identity endomorphism is `C^n`, with no finite rank.
+* `MDifferentiableAt.smulRight_bundle`, `ContMDiffAt.smulRight_bundle`,
+  `MDifferentiableAt.clm_comp_bundle`: tensor products and compositions of hom sections.
+
+## Implementation notes
+
+The criteria `contMDiffAt_hom_section_of_apply` and its variants never synthesize the model of the
+hom bundle, so they apply to iterated hom bundles such as the curvature tensor.
 -/
 
 public section
@@ -44,9 +51,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [FiberBundle F V] [VectorBundle 𝕜 F V]
   {n : WithTop ℕ∞} [ContMDiffVectorBundle n F V I]
 
-/-- **The local frame of a trivialization is smooth**: for a fixed model vector `w`, the
-`e`-parallel section `x ↦ e.symmL 𝕜 x w` is `C^n` on `e.baseSet` (its principal part in `e` is
-the constant `w`).  The `C^n` upgrade of `Bundle.Trivialization.mdifferentiableAt_symmL_const`. -/
+/-- The local frame of a trivialization is `C^n`: for a fixed model vector `w`, the section
+`x ↦ e.symmL 𝕜 x w` is `C^n` on `e.baseSet`, since its coordinate in `e` is the constant `w`. -/
 theorem contMDiffOn_symmL_const (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     (w : F) :
     ContMDiffOn I (I.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F x (e.symmL 𝕜 x w))
@@ -74,9 +80,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F₁ E₁] [VectorBundle 𝕜 F₁ E₁] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
   {n : ℕ∞ω} [ContMDiffVectorBundle n F₁ E₁ IB] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F₁]
 
-/-- **Frame evaluations detect smoothness** of a hom section on an open frame domain.
-Finite rank turns the smooth evaluations into a smooth operator in coordinates;
-no smoothness assumption on the target bundle is needed. -/
+/-- The values on a frame detect smoothness of a hom section on an open subset of the frame
+domain: finite rank turns `C^n` values on the frame into a `C^n` map in coordinates. No regularity
+of the target bundle is needed. -/
 theorem contMDiffOn_hom_section_of_symmL_of_subset (e : Trivialization F₁ (π F₁ E₁))
     [MemTrivializationAtlas e] {t : Set B} (ht : IsOpen t) (hte : t ⊆ e.baseSet)
     (ϕ : ∀ x, E₁ x →L[𝕜] E₂ x)
@@ -126,10 +132,8 @@ theorem contMDiffOn_hom_section_of_symmL_of_subset (e : Trivialization F₁ (π 
   rw [ContinuousLinearMap.inCoordinates, ← hsymm]
   simp only [← ContinuousLinearMap.comp_assoc]
 
-/-- **A fibrewise family of continuous linear maps is a `C^n` section of the hom bundle as soon as
-its readouts against a trivialization frame are `C^n` sections.**
-
-The case `t = e.baseSet` of `contMDiffOn_hom_section_of_symmL_of_subset`. -/
+/-- A family of continuous linear maps is a `C^n` section of the hom bundle on the base set of a
+trivialization as soon as its values on the frame of that trivialization are `C^n`. -/
 theorem contMDiffOn_hom_section_of_symmL (e : Trivialization F₁ (π F₁ E₁))
     [MemTrivializationAtlas e] (ϕ : ∀ x, E₁ x →L[𝕜] E₂ x)
     (h : ∀ w : F₁, ContMDiffOn IB (IB.prod 𝓘(𝕜, F₂)) n
@@ -207,10 +211,10 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
   {m n : ℕ∞ω} [ContMDiffVectorBundle m F₁ V₁ I] [ContMDiffVectorBundle n F₁ V₁ I]
 
-/-- **A hom section is `C^n` at a point if it sends `C^m` sections to `C^n` sections on every
-open set.** The preferred frame at the point is such a section, so finite rank concludes.
-The model of the target may itself be a space of linear maps: nothing is synthesized for the
-resulting model of the hom bundle. -/
+/-- A hom section is `C^n` at a point if it sends `C^m` sections to `C^n` sections on every open
+set: the preferred frame at the point is such a section, and finite rank concludes. The model of
+the target may itself be a space of linear maps, since no model of the hom bundle is synthesized.
+-/
 theorem contMDiffAt_hom_section_of_apply {ϕ : ∀ x, V₁ x →L[𝕜] V₂ x} (x : M)
     (h : ∀ s : Set M, IsOpen s → ∀ σ : ∀ x, V₁ x, CMDiff[s] m (T% σ) →
       ContMDiffOn I (I.prod 𝓘(𝕜, F₂)) n (fun y ↦ TotalSpace.mk' F₂ y (ϕ y (σ y))) s) :
@@ -221,8 +225,8 @@ theorem contMDiffAt_hom_section_of_apply {ϕ : ∀ x, V₁ x →L[𝕜] V₂ x} 
     (e.contMDiffOn_symmL_const w)).contMDiffAt
       (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt F₁ V₁ x))
 
-/-- **A hom section is `C^n` on an open set if it sends `C^m` sections to `C^n` sections on
-every open subset.** Preferred frames on the subsets cut by trivializations conclude. -/
+/-- A hom section is `C^n` on an open set if it sends `C^m` sections to `C^n` sections on every
+open subset. -/
 theorem contMDiffOn_hom_section_of_apply {ϕ : ∀ x, V₁ x →L[𝕜] V₂ x} {s : Set M} (hs : IsOpen s)
     (h : ∀ s' ⊆ s, IsOpen s' → ∀ σ : ∀ x, V₁ x, CMDiff[s'] m (T% σ) →
       ContMDiffOn I (I.prod 𝓘(𝕜, F₂)) n (fun y ↦ TotalSpace.mk' F₂ y (ϕ y (σ y))) s') :
@@ -236,10 +240,8 @@ theorem contMDiffOn_hom_section_of_apply {ϕ : ∀ x, V₁ x →L[𝕜] V₂ x} 
       (hse.mem_nhds ⟨hx, FiberBundle.mem_baseSet_trivializationAt F₁ V₁ x⟩)).contMDiffWithinAt
 
 omit [∀ x, IsTopologicalAddGroup (V₂ x)] [∀ x, ContinuousSMul 𝕜 (V₂ x)] in
-/-- **A two-slot tensor field is `C^n` on an open set if it sends pairs of `C^m` sections to `C^n`
-sections on every open subset.** The criterion `contMDiffOn_hom_section_of_apply` applied to the
-outer and then to the inner slot; as there, the models of the hom bundles are never synthesized
-beyond `F₁ →L F₂ →L F₃`. -/
+/-- A two-slot tensor field is `C^n` on an open set if it sends pairs of `C^m` sections to `C^n`
+sections on every open subset: `contMDiffOn_hom_section_of_apply` applied to each slot in turn. -/
 theorem contMDiffOn_hom_hom_section_of_apply [FiniteDimensional 𝕜 F₂]
     [ContMDiffVectorBundle m F₂ V₂ I] [ContMDiffVectorBundle n F₂ V₂ I]
     {F₃ : Type*} [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃]
@@ -277,9 +279,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
   {α : Π x, V₁ x →L[𝕜] 𝕜} {σ : Π x, V₂ x} {x : M}
 
-/-- **A tensor product of differentiable sections is differentiable**: the section
-`α ⊗ σ = x ↦ (α x).smulRight (σ x)` of `Hom(V₁, V₂)`, for a covector field `α` of `V₁` and a
-section `σ` of `V₂`. In coordinates it is the bounded bilinear `smulRightL` of the two readouts. -/
+/-- The tensor product `α ⊗ σ = fun x ↦ (α x).smulRight (σ x)` of a covector field `α` of `V₁` and
+a section `σ` of `V₂`, a section of the hom bundle from `V₁` to `V₂`, is differentiable when both
+factors are. -/
 theorem MDifferentiableAt.smulRight_bundle
     (hα : MDiffAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] 𝕜) (E := fun y ↦ V₁ y →L[𝕜] 𝕜) y (α y)) x)
     (hσ : MDiffAt (T% σ) x) :
@@ -323,11 +325,10 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F₃ V₃] [VectorBundle 𝕜 F₃ V₃]
   {ϕ : Π x, V₁ x →L[𝕜] V₂ x} {ψ : Π x, V₂ x →L[𝕜] V₃ x} {x : M}
 
-/-- **A composition of differentiable hom sections is differentiable**: `ψ ∘ ϕ` is a
-differentiable section of `Hom(V₁, V₃)` when `ϕ` and `ψ` are differentiable sections of
-`Hom(V₁, V₂)` and `Hom(V₂, V₃)`. In coordinates the readout of `ψ ∘ ϕ` is the composition of the
-readouts (`ContinuousLinearMap.inCoordinates_comp`). Raising an index of a bilinear form,
-`♯ ∘ h`, is the motivating case. -/
+/-- The composition `ψ ∘ ϕ` of a differentiable section `ϕ` of the hom bundle from `V₁` to `V₂`
+and a differentiable section `ψ` of the hom bundle from `V₂` to `V₃` is differentiable: in
+coordinates it is the composition of the coordinates (`ContinuousLinearMap.inCoordinates_comp`).
+-/
 theorem MDifferentiableAt.clm_comp_bundle
     (hψ : MDiffAt (fun y ↦ TotalSpace.mk' (F₂ →L[𝕜] F₃) (E := fun y ↦ V₂ y →L[𝕜] V₃ y) y
       (ψ y)) x)
@@ -360,9 +361,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
   {α : Π x, V₁ x →L[𝕜] 𝕜} {σ : Π x, V₂ x} {x : M} {n : ℕ∞ω}
 
-/-- **A tensor product of `C^n` sections is `C^n`**: the section `α ⊗ σ = x ↦ (α x).smulRight (σ x)`
-of `Hom(V₁, V₂)`, for a covector field `α` of `V₁` and a section `σ` of `V₂`. In coordinates it
-is the bounded bilinear `smulRightL` of the two readouts. -/
+/-- The tensor product `α ⊗ σ = fun x ↦ (α x).smulRight (σ x)` of a `C^n` covector field `α` and a
+`C^n` section `σ` is `C^n`. -/
 theorem ContMDiffAt.smulRight_bundle
     (hα : CMDiffAt n (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] 𝕜) (E := fun y ↦ V₁ y →L[𝕜] 𝕜) y (α y)) x)
     (hσ : CMDiffAt n (T% σ) x) :

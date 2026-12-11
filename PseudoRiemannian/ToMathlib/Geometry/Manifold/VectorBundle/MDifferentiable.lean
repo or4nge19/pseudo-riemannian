@@ -13,37 +13,29 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
 /-!
 # The tangent map of a fibre bundle projection
 
-Mathlib knows that the projection `π F E` of a fibre bundle is `MDifferentiable`
-(`Bundle.mdifferentiable_proj`) but never computes its derivative. In the preferred charts a
-point of the total space is read as `(base chart, trivialization fibre coordinate)` with no cross
-term (`extChartAt_totalSpace_apply`), so the projection is written as `Prod.fst`, and its tangent
-map is the constant continuous linear map `ContinuousLinearMap.fst`.
+In the preferred charts a point of the total space of a fibre bundle is read as the pair of the
+chart value of its base point and of its fibre coordinate, with no cross term
+(`extChartAt_totalSpace_apply`). So the projection `π F E` is written as `Prod.fst`, its tangent
+map is `ContinuousLinearMap.fst`, and the kernel of that tangent map is the vertical subspace. The
+same computation gives the tangent map of a section and of any map into the total space.
 
-This is the statement that makes `ker (T π)` the vertical subspace of `T(TotalSpace F E)`, and it
-is what a right inverse of `T π` — a horizontal lift — has to be tested against.
+## Main statements
 
-## Main results
+* `Bundle.writtenInExtChartAt_proj`: the projection written in the preferred charts is `Prod.fst`.
+* `Bundle.hasMFDerivAt_proj`, `Bundle.mfderiv_proj`: the tangent map of the projection is
+  `ContinuousLinearMap.fst`.
+* `Bundle.inTangentCoordinates_mfderiv_proj`: the same in tangent coordinates, at every point of a
+  chart domain.
+* `Bundle.hasMFDerivAt_section`, `Bundle.mfderiv_section_eq`: the tangent map of a section
+  differentiable at a point, in the preferred charts.
+* `Bundle.mfderiv_totalSpace`: the tangent map of a map into the total space is the pair of the
+  tangent maps of its projection and of its preferred fibre coordinate.
 
-* `Bundle.writtenInExtChartAt_proj` — `π` written in the preferred charts is `Prod.fst`.
-* `Bundle.hasMFDerivAt_proj` — `T π = fst` in the preferred charts.
-* `Bundle.mfderiv_proj` — the same, as an equation for `mfderiv`.
-* `Bundle.hasMFDerivAt_section`, `Bundle.mfderiv_section_eq` — the tangent map of a section
-  differentiable at `x`, in the preferred charts: `u ↦ (u, T(fibre readout) u)`, the readout being
-  taken in the trivialization at `x`.
+## Implementation notes
 
-The projection, section, preferred fibre-readout and general total-space derivative formulas
-need only a continuous bundle over a charted base: they compute in the preferred chart at the
-point. No smooth atlas or vector-space structure on the individual fibres is used.
-
-## Port
-
-Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/MDifferentiable.lean`.
-Pin adaptations: public modules and staged imports, explicit exposed data definitions;
-The projection formula in tangent coordinates is from Noether `a44342eb`.
-The projection and section derivative portion is extracted; the preferred fibre-readout
-derivative and the tangent formula for arbitrary maps into a bundle are additions.
-
+Except `Bundle.inTangentCoordinates_mfderiv_proj`, these formulas compute in the preferred chart at
+the point, so they need only a fibre bundle over a charted base: no smooth atlas and no vector
+space structure on the fibres.
 -/
 
 public noncomputable section
@@ -59,8 +51,8 @@ variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup F] [NormedSpace 𝕜
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB}
   [TopologicalSpace B] [ChartedSpace HB B] [FiberBundle F E]
 
-/-- **`π` written in the preferred charts is `Prod.fst`.** A point of the total space is read
-there as a pair `(base chart value, fibre coordinate)`, with no cross term. -/
+/-- The projection written in the preferred charts is `Prod.fst`: a point of the total space is
+read there as the pair of the chart value of its base point and of its fibre coordinate. -/
 theorem Bundle.writtenInExtChartAt_proj {p : TotalSpace F E} {z : EB × F}
     (hz : z ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) p).target) :
     writtenInExtChartAt (IB.prod 𝓘(𝕜, F)) IB p (π F E) z = z.1 := by
@@ -74,9 +66,8 @@ theorem Bundle.writtenInExtChartAt_proj {p : TotalSpace F E} {z : EB × F}
   rw [hx, (extChartAt Mk p).right_inv hz] at hchart
   exact (congrArg Prod.fst hchart).symm
 
-/-- **The tangent map of a fibre bundle projection is the first projection.** Read in the
-preferred chart at `p` a point of the total space is a pair `(base chart value, fibre
-coordinate)`, so `π` is written as `Prod.fst`, whose derivative is `ContinuousLinearMap.fst`. -/
+/-- The tangent map of a fibre bundle projection is `ContinuousLinearMap.fst`: in the preferred
+chart at `p` the projection is written as `Prod.fst`. -/
 theorem Bundle.hasMFDerivAt_proj (p : TotalSpace F E) :
     HasMFDerivAt (IB.prod 𝓘(𝕜, F)) IB (π F E) p (ContinuousLinearMap.fst 𝕜 EB F) := by
   set Mk := IB.prod 𝓘(𝕜, F) with hMk
@@ -96,8 +87,9 @@ theorem Bundle.mfderiv_proj (p : TotalSpace F E) :
     mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p = ContinuousLinearMap.fst 𝕜 EB F :=
   HasMFDerivAt.mfderiv (Bundle.hasMFDerivAt_proj (IB := IB) p)
 
-/-- **The tangent map of a section** differentiable at `x`, in the preferred charts:
-`u ↦ (u, T(fibre readout in the trivialization at x) u)`. -/
+/-- The tangent map at `x` of a section differentiable at `x`, in the preferred charts: it sends `u`
+to `u` paired with the derivative at `x` of the fibre coordinate of the section in the
+trivialization at `x`. -/
 theorem Bundle.hasMFDerivAt_section {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ) x) :
     HasMFDerivAt IB (IB.prod 𝓘(𝕜, F)) (fun y => TotalSpace.mk' F y (σ y)) x
       ((ContinuousLinearMap.id 𝕜 EB).prod
@@ -116,7 +108,7 @@ theorem Bundle.hasMFDerivAt_section {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% 
       (hS.self_of_nhdsWithin (extChartAt_target_subset_range x
         ((extChartAt IB x).map_source (mem_extChartAt_source x))))⟩
 
-/-- **The tangent map of a section** in the preferred charts, applied to a vector. -/
+/-- The tangent map of a section in the preferred charts, applied to a vector. -/
 theorem Bundle.mfderiv_section_eq {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ) x)
     (u : TangentSpace IB x) :
     mfderiv IB (IB.prod 𝓘(𝕜, F)) (fun y => TotalSpace.mk' F y (σ y)) x u =
@@ -124,10 +116,9 @@ theorem Bundle.mfderiv_section_eq {σ : Π x, E x} {x : B} (hσ : MDiffAt (T% σ
   rw [(Bundle.hasMFDerivAt_section hσ).mfderiv]
   rfl
 
-/-- **The tangent map of a fibre bundle projection, in tangent coordinates.** At any point `z`
-of the chart domain of `z₀` — not only at `z₀` itself — reading `T π` through the preferred
-trivializations of `T(TotalSpace F E)` at `z₀` and of `TB` at `z₀.proj` again gives
-`ContinuousLinearMap.fst`. This is the form the chart proofs call. -/
+/-- The tangent map of a fibre bundle projection in tangent coordinates: at every point `z` of the
+chart domain of `z₀`, not only at `z₀`, reading it through the preferred trivializations of the
+tangent bundles at `z₀` and at its base point gives `ContinuousLinearMap.fst`. -/
 theorem Bundle.inTangentCoordinates_mfderiv_proj [IsManifold IB 1 B]
     [IsManifold (IB.prod 𝓘(𝕜, F)) 1 (TotalSpace F E)] {z₀ z : TotalSpace F E}
     (hz : z ∈ (chartAt (ModelProd HB F) z₀).source) :
@@ -153,7 +144,7 @@ theorem Bundle.inTangentCoordinates_mfderiv_proj [IsManifold IB 1 B]
   rw [heq.fderivWithin_eq (Bundle.writtenInExtChartAt_proj hzt)]
   exact fderivWithin_fst (Mk.uniqueDiffOn _ (extChartAt_target_subset_range z₀ hzt))
 
-/-- The derivative of the preferred fibre-coordinate readout is the second projection. -/
+/-- The tangent map of the preferred fibre coordinate is `ContinuousLinearMap.snd`. -/
 theorem Bundle.hasMFDerivAt_trivializationAt_snd (p : TotalSpace F E) :
     HasMFDerivAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜, F)
       (fun v ↦ (trivializationAt F E p.proj v).2) p (ContinuousLinearMap.snd 𝕜 EB F) := by
@@ -176,8 +167,8 @@ variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN]
   {HN : Type*} [TopologicalSpace HN] {IN : ModelWithCorners 𝕜 EN HN}
   {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
 
-/-- The tangent of a map to a bundle consists of the tangent of its projection and the
-derivative of its preferred fibre readout. No smooth bundle atlas is needed. -/
+/-- The tangent map of a map into the total space is the pair of the tangent maps of its projection
+and of its fibre coordinate in the preferred trivialization. No smooth bundle atlas is needed. -/
 theorem Bundle.mfderiv_totalSpace {f : N → TotalSpace F E} {x : N}
     (hf : MDifferentiableAt IN (IB.prod 𝓘(𝕜, F)) f x) (u : TangentSpace IN x) :
     mfderiv IN (IB.prod 𝓘(𝕜, F)) f x u =

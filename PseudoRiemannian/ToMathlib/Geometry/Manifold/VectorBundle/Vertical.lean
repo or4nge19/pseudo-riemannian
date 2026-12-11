@@ -13,36 +13,32 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 /-!
 # The vertical subbundle of a vector bundle is the pullback of the bundle
 
-Let `E → B` be a vector bundle with model fibre `F`. A tangent vector to the total space at `p`
-is *vertical* when the tangent map of the projection kills it. The vertical tangent vectors at
-`p` are the fibre `E (π p)` — the fibre at `p` of the pullback bundle `π *ᵖ E` — and the vertical
-`C^n` vector fields on the total space are the `C^n` sections of `π *ᵖ E`. Mathlib has the
-pullback bundle and its `C^n` structure; this file is the identification.
+Let `E` be a vector bundle over `B` with model fibre `F`. A tangent vector to the total space at
+`p` is *vertical* when the tangent map of the projection kills it. The vertical tangent vectors at
+`p` are identified with the fibre `E p.proj`, which is the fibre at `p` of the pullback bundle
+`π *ᵖ E`, and the vertical `C^n` vector fields on the total space are the `C^n` sections of
+`π *ᵖ E`.
 
-## Main results
+## Main definitions
 
-* `Bundle.verticalAt p : E p.proj →L[𝕜] TangentSpace (IB.prod 𝓘(𝕜, F)) p` — the vertical
-  tangent vector with a given fibre value; the vertical lift of a section `s` is
-  `p ↦ verticalAt p (s p.proj)`.
-* `Bundle.range_verticalAt`, `Bundle.verticalAt_injective`, `Bundle.verticalEquiv` — its range is
-  `ker (mfderiv π p)` and it is injective, so `E p.proj ≃ₗ[𝕜] ker (mfderiv π p)`;
-  `Bundle.eq_verticalAt_of_fst_eq_zero` writes a vector with vanishing base component as the
-  vertical vector of its fibre component.
-* `Bundle.trivializationAt_verticalAt` — read in the tangent frame at `p₀`, the vertical vector
-  with fibre value `v` at `p` is `(0, v read in the frame of `E` at `π p₀`)`.
-* `Bundle.contMDiffAt_verticalAt_iff_trivializationAt`, `Bundle.contMDiffAt_verticalAt_iff` —
-  `p ↦ verticalAt p (Φ p)` is `C^n` at `p₀` iff the readout of `Φ` in the frame at `π p₀` is, iff
-  `Φ` is `C^n` at `p₀` as a section of `π *ᵖ E`.
-* `Bundle.verticalSection` — the injective linear map from `C^n` sections of `π *ᵖ E` to `C^n`
-  vector fields on the total space, with range the fields with values in `ker (mfderiv π)`
-  (`Bundle.range_verticalSection`).
-## Port
+* `Bundle.verticalAt`: the vertical tangent vector at `p` with a given fibre value.
+* `Bundle.verticalEquiv`: the linear equivalence between `E p.proj` and the kernel of the tangent
+  map of the projection at `p`.
+* `Bundle.projCMDiff`: the projection as a bundled `C^n` map, along which `E` is pulled back.
+* `Bundle.verticalSection`: the injective linear map from `C^n` sections of `π *ᵖ E` to `C^n`
+  vector fields on the total space.
 
-Extracted from `noether@ab084e0d12e8c6be0377295f61d60416e26bc43a`,
-`Noether/FromMathlib/Geometry/Manifold/VectorBundle/Vertical.lean`.
-Pin adaptations: public modules and staged imports, explicit exposed data definitions;
-The original native bundle constructions and theorem statements are retained.
+## Main statements
 
+* `Bundle.range_verticalAt`, `Bundle.verticalAt_injective`: the vertical vectors at `p` are the
+  kernel of the tangent map of the projection at `p`, injectively parametrized by `E p.proj`.
+* `Bundle.trivializationAt_verticalAt`: read in a tangent trivialization, the vertical vector with
+  fibre value `v` is `(0, w)`, with `w` the reading of `v` in the corresponding trivialization of
+  `E`.
+* `Bundle.contMDiffAt_verticalAt_iff`: a vertical vector field is `C^n` exactly when its fibre
+  part is a `C^n` section of `π *ᵖ E`.
+* `Bundle.range_verticalSection`: the vertical sections are the `C^n` vector fields with values in
+  the kernel of the tangent map of the projection.
 -/
 
 public noncomputable section
@@ -61,8 +57,8 @@ variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup F] [NormedSpace 𝕜
 
 namespace Bundle
 
-/-- The vertical tangent vector at `p` with fibre value `v`, read in the trivialization at
-`π p`. -/
+/-- The vertical tangent vector at `p` with a given fibre value, read in the trivialization at
+`p.proj`. -/
 @[expose] def verticalAt (p : TotalSpace F E) : E p.proj →L[𝕜] TangentSpace (IB.prod 𝓘(𝕜, F)) p :=
   (ContinuousLinearMap.inr 𝕜 EB F).comp
     ((trivializationAt F E p.proj).continuousLinearMapAt 𝕜 p.proj)
@@ -85,7 +81,7 @@ theorem verticalAt_injective (p : TotalSpace F E) :
   exact congrArg ((trivializationAt F E p.proj).symmL 𝕜 p.proj) (congrArg Prod.snd h)
 
 /-- A tangent vector to the total space with vanishing base component is the vertical vector of
-its fibre component, read back through the trivialization at `π p`. -/
+its fibre component, read back through the trivialization at `p.proj`. -/
 theorem eq_verticalAt_of_fst_eq_zero {p : TotalSpace F E} {w : TangentSpace (IB.prod 𝓘(𝕜, F)) p}
     (hw : w.1 = 0) :
     w = verticalAt (IB := IB) p ((trivializationAt F E p.proj).symm p.proj w.2) := by
@@ -105,8 +101,8 @@ theorem mem_ker_mfderiv_proj_iff (p : TotalSpace F E) (w : TangentSpace (IB.prod
   rfl
 
 omit [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F E IB] in
-/-- **The vertical vectors at `p` are the fibre `E (π p)`**: `verticalAt p` has range
-`ker (mfderiv π p)`. -/
+/-- The vertical vectors at `p` are the fibre over `p.proj`: the range of `verticalAt p` is the
+kernel of the tangent map of the projection at `p`. -/
 theorem range_verticalAt (p : TotalSpace F E) :
     LinearMap.range (verticalAt (IB := IB) p).toLinearMap =
       LinearMap.ker (mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p).toLinearMap := by
@@ -121,7 +117,8 @@ theorem range_verticalAt (p : TotalSpace F E) :
       Trivialization.apply_mk_symm _ (mem_baseSet_trivializationAt F E p.proj)]
     exact Prod.ext hw.symm rfl
 
-/-- The fibre of the pullback `π *ᵖ E` at `p` is the vertical subspace `ker (mfderiv π p)`. -/
+/-- The fibre of the pullback `π *ᵖ E` at `p` is the vertical subspace, the kernel of the tangent
+map of the projection at `p`. -/
 @[expose] def verticalEquiv (p : TotalSpace F E) :
     E p.proj ≃ₗ[𝕜] LinearMap.ker (mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p).toLinearMap :=
   (LinearEquiv.ofInjective (verticalAt (IB := IB) p).toLinearMap
@@ -137,7 +134,7 @@ end Kernel
 section Smoothness
 
 variable (F E) in
-/-- The bundle projection as a `C^n` map, so that Mathlib's pullback bundle `π *ᵖ E` is a `C^n`
+/-- The bundle projection as a bundled `C^n` map, so that the pullback bundle `π *ᵖ E` is a `C^n`
 vector bundle over the total space. -/
 @[expose] def projCMDiff (n : ℕ∞ω) : C^n⟮IB.prod 𝓘(𝕜, F), TotalSpace F E; IB, B⟯ :=
   ⟨π F E, contMDiff_proj E⟩
@@ -151,16 +148,16 @@ variable {n : ℕ∞ω} [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F E IB]
 
 omit [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] [IsManifold IB 1 B]
   [ContMDiffVectorBundle 1 F E IB] in
-/-- A point of the total space in the chart at `p₀` projects into the base set of the frame of `E`
-at `π p₀`. -/
+/-- A point of the total space in the chart at `p₀` projects into the base set of the
+trivialization of `E` at `p₀.proj`. -/
 theorem proj_mem_baseSet_trivializationAt_of_mem_chart_source {p₀ p : TotalSpace F E}
     (hp : p ∈ (chartAt (ModelProd HB F) p₀).source) :
     p.proj ∈ (trivializationAt F E p₀.proj).baseSet := by
   rw [FiberBundle.chartedSpace_chartAt] at hp
   exact (trivializationAt F E p₀.proj).mem_source.mp hp.1
 
-/-- **The vertical vector with fibre value `v` at `p`, read in the tangent frame at `p₀`**, is
-`(0, v read in the frame of `E` at `π p₀`)`: the tangent cocycle has no cross term on verticals
+/-- Read in the tangent trivialization at `p₀`, the vertical vector at `p` with fibre value `v` is
+`(0, w)`, where `w` is `v` read in the trivialization of `E` at the base point of `p₀`
 (`tangentCoordChange_totalSpace_inr`). -/
 theorem trivializationAt_verticalAt {p₀ p : TotalSpace F E}
     (hp : p ∈ (chartAt (ModelProd HB F) p₀).source) (v : E p.proj) :
@@ -177,9 +174,9 @@ theorem trivializationAt_verticalAt {p₀ p : TotalSpace F E}
     ⟨hpp, proj_mem_baseSet_trivializationAt_of_mem_chart_source hp⟩,
     Trivialization.symm_apply_apply_mk _ hpp v]
 
-/-- **A vertical vector field is `C^n` iff its readout in the frame at `π p₀` is.** The tangent
-cocycle has no cross term on verticals (`tangentCoordChange_totalSpace_inr`), so the readout of the
-field in the tangent frame at `p₀` is `(0, readout of `Φ` in the frame of `E` at `π p₀`)`. -/
+/-- A vertical vector field is `C^n` at `p₀` exactly when its fibre part, read in the trivialization
+of `E` at the base point of `p₀`, is: the tangent coordinate changes have no cross term on vertical
+vectors (`tangentCoordChange_totalSpace_inr`). -/
 theorem contMDiffAt_verticalAt_iff_trivializationAt {Φ : ∀ p : TotalSpace F E, E p.proj}
     (p₀ : TotalSpace F E) :
     ContMDiffAt (IB.prod 𝓘(𝕜, F)) ((IB.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, EB × F)) n
@@ -187,7 +184,7 @@ theorem contMDiffAt_verticalAt_iff_trivializationAt {Φ : ∀ p : TotalSpace F E
       ContMDiffAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜, F) n
         (fun p => (trivializationAt F E p₀.proj ⟨p.proj, Φ p⟩).2) p₀ := by
   refine (contMDiffAt_section (E := TangentSpace (IB.prod 𝓘(𝕜, F))) p₀).trans ?_
-  -- the readout of the field in the frame at `p₀` is `(0, readout of `Φ`)` near `p₀`
+  -- near `p₀`, the readout of the field in the frame at `p₀` is `(0, w)`, `w` the readout of `Φ`
   have hread : ∀ᶠ p in 𝓝 p₀,
       (trivializationAt (EB × F) (TangentSpace (IB.prod 𝓘(𝕜, F))) p₀
           ⟨p, verticalAt (IB := IB) p (Φ p)⟩).2 =
@@ -209,7 +206,8 @@ theorem contMDiffAt_verticalAt_iff_trivializationAt {Φ : ∀ p : TotalSpace F E
     rw [hp]
     rfl
 
-/-- **A vertical vector field is `C^n` iff its fibre part is a `C^n` section of `π *ᵖ E`.** -/
+/-- A vertical vector field is `C^n` exactly when its fibre part is a `C^n` section of `π *ᵖ E`.
+-/
 theorem contMDiffAt_verticalAt_iff {Φ : ∀ p : TotalSpace F E, E p.proj}
     (p₀ : TotalSpace F E) :
     ContMDiffAt (IB.prod 𝓘(𝕜, F)) ((IB.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, EB × F)) n
@@ -221,9 +219,9 @@ theorem contMDiffAt_verticalAt_iff {Φ : ∀ p : TotalSpace F E, E p.proj}
       (s := fun p => Φ p) p₀).symm
 
 variable (IB F E n) in
-/-- **Vertical vector fields are the sections of `π *ᵖ E`.** A `C^n` section `Φ` of the pullback
-bundle is the vector field `p ↦ verticalAt p (Φ p)` on the total space. Linear and injective;
-its range is the fields with values in `ker (mfderiv π)` (`range_verticalSection`). -/
+/-- The vertical vector field `p ↦ verticalAt p (Φ p)` of a `C^n` section `Φ` of the pullback
+bundle `π *ᵖ E`. This map is linear and injective, with range the vector fields with values in the
+kernel of the tangent map of the projection (`range_verticalSection`). -/
 @[expose] def verticalSection :
     Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯ →ₗ[𝕜]
       Cₛ^n⟮IB.prod 𝓘(𝕜, F); EB × F, TangentSpace (IB.prod 𝓘(𝕜, F)) (M := TotalSpace F E)⟯ where
@@ -246,7 +244,7 @@ theorem verticalSection_injective : Function.Injective (verticalSection F E IB n
     verticalAt_injective (IB := IB) p (congrArg (fun X => X p) h)
 
 /-- The vertical sections are exactly the `C^n` vector fields on the total space with values in
-`ker (mfderiv π)`. -/
+the kernel of the tangent map of the projection. -/
 theorem range_verticalSection :
     Set.range (verticalSection F E IB n) =
       {X | ∀ p, X p ∈ LinearMap.ker (mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F E) p).toLinearMap} := by

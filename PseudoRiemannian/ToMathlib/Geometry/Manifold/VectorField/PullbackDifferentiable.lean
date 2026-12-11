@@ -9,17 +9,15 @@ public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Pullback
 
 /-!
-# Differentiability of the chart representative of a vector field at a chart point
+# Differentiability of the chart representative of a vector field
 
-`differentiableWithinAt_mpullbackWithin_extChartAt_symm_iff`: at every point `z` of the chart
-target, not only at the centre, the representative
-`VectorField.mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x₀).symm V (range I)` is differentiable
-within `range I` at `z` iff the field is differentiable at `(extChartAt I x₀).symm z`
-(`Trivialization.mdifferentiableAt_section_iff` in the tangent trivialization at `x₀`, which is the
-representative on the target, `mpullbackWithin_extChartAt_symm_eqOn`). The class `2` of `M` makes
-the tangent bundle `C¹`, as the trivialization criterion asks.
-
-Upstream target: `Mathlib/Geometry/Manifold/VectorField/Pullback.lean`.
+On a `C²` manifold, at every point `z` of the target of the chart at `x₀`, not only at its centre,
+the chart representative of a vector field `V` is differentiable within `range I` at `z` iff `V`
+is differentiable at `(extChartAt I x₀).symm z`
+(`differentiableWithinAt_mpullbackWithin_extChartAt_symm_iff`). On the chart target the
+representative is the reading of `V` in the tangent trivialization at `x₀`
+(`mpullbackWithin_extChartAt_symm_eqOn`), and the class `2` of the manifold makes the tangent
+bundle `C¹`, as `Bundle.Trivialization.mdifferentiableAt_section_iff` asks.
 -/
 
 @[expose] public section
@@ -32,8 +30,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
 
-/-- **The chart representative of a vector field is differentiable at a chart point iff the field
-is**, at every point of the chart target. -/
+/-- The chart representative of a vector field is differentiable within `range I` at a point of the
+chart target iff the field is differentiable at the corresponding point of the manifold. -/
 theorem differentiableWithinAt_mpullbackWithin_extChartAt_symm_iff
     {V : Π y : M, TangentSpace I y} {x₀ : M} {z : E} (hz : z ∈ (extChartAt I x₀).target) :
     DifferentiableWithinAt 𝕜

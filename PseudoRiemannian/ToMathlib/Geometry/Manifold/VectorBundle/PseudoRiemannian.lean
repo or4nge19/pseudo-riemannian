@@ -16,12 +16,10 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.PseudoRiemannian
 A vector bundle whose fibres carry a `PseudoInnerProductSpace` is *pseudo-Riemannian* when that
 form varies smoothly with the base point.
 
-This is the smoothness class for bundle metrics; it does **not** assume positivity, so fibres need
-only be topological vector spaces and the API also serves normal, gauge and spinor bundles.
-Riemannian bundles are the special case: `InnerProductSpace.toPseudoInnerProductSpace` supplies the
-fibrewise structure, so a bundle with inner-product fibres satisfies this class with no adapter and
-`Mathlib/Geometry/Manifold/VectorBundle/Riemannian.lean` restates the consequences in terms of
-`inner`.
+This is the smoothness class for real bundle metrics; it does not assume positivity, so fibres need
+only be topological vector spaces. Riemannian bundles are the special case:
+`InnerProductSpace.toPseudoInnerProductSpace` supplies the fibrewise structure, so a bundle with
+inner-product fibres satisfies this class with no adapter.
 
 The standard variable block is
 ```
@@ -42,7 +40,7 @@ variable
 * `IsContMDiffPseudoRiemannianBundle IB n F E`: the fibrewise form is `C^n`.
 * `Bundle.ContMDiffPseudoRiemannianMetric IB n F E`: metric data, used to build instances.
 
-## Main results
+## Main statements
 
 * `ContMDiffWithinAt.inner_bundle`, `ContMDiffWithinAt.innerSL_bundle`: pairing two smooth
   sections and lowering an index preserve smoothness — the inputs to the Koszul formula.
@@ -50,7 +48,7 @@ variable
   construction uses — a fibre vector is determined by its pairings with differentiable sections.
 * `Bundle.isLocallyConstant_index`: the fibrewise index is locally constant. This is the smooth
   corollary of `Bundle.isLocallyConstant_index_of_continuous`, which is proved with no manifold
-  structure and no smoothness in `Mathlib/Topology/VectorBundle/PseudoRiemannian.lean`.
+  structure and no smoothness.
 
 ## Acknowledgements
 
@@ -59,15 +57,6 @@ The design follows Sébastien Gouëzel's proposal on Zulip, see [Zulip](https://
 ## Tags
 
 pseudo-Riemannian, vector bundle, signature, index, Levi-Civita
-
-## Port
-
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/VectorBundle/PseudoRiemannian.lean`, under the fork's
-names (mode K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4.
-Adaptations to Mathlib `d13f23b7` (Lean v4.34.1): imports of fork modules and supporting deltas name
-their staged copies. The original `backward.isDefEq.respectTransparency` override for the
-trivial-bundle instance is removed: its proof checks with the default setting at this pin.
 -/
 
 @[expose] public section
