@@ -12,9 +12,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 # General covariance of Einstein's equation
 
 A map `f : M → N` pulls a field `T` of bilinear forms on `N` back to `f^* T`,
-`(f^* T)_x (u, v) = T_{f x} (df u, df v)` (`PseudoRiemannian.pullbackBilin`); the pullback of the
-metric is the case `T = g` (`pullbackForm_eq_pullbackBilin`), and it is nondegenerate where `df` is
-invertible, so the pullback metric along a local diffeomorphism needs no further hypothesis
+`(f^* T)_x (u, v) = T_{f x} (df u, df v)` (`PseudoRiemannian.mpullbackBilin`, the manifold form of
+`PseudoRiemannian.pullbackBilin` along a map into a vector space, as Mathlib's
+`VectorField.mpullback` is of `VectorField.pullback`). The pullback of the metric is the case
+`T = g` (`pullbackForm_eq_mpullbackBilin`); it is nondegenerate where `df` is invertible, so the
+pullback metric along a local diffeomorphism needs no further hypothesis
 (`pullbackForm_nondegenerate`).
 
 A local isometry is here a map `f`, of class `C³` near `x`, between manifolds of the same
@@ -32,26 +34,27 @@ Hence Einstein's equation is generally covariant: `G + Λ g = κ f^* T` holds at
 `G + Λ g = κ T` holds at `f x`. Solutions pull back along every local isometry, and along a
 surjective one (a diffeomorphism, or a covering map such as `ℝ → S¹`) the equation for `f^* T` is
 equivalent to the equation for `T`. The statements are made for every Levi-Civita connection, and
-for `leviCivitaConnection` as `PseudoRiemannian.satisfiesEinstein_pullbackBilin` and
-`satisfiesEinstein_pullbackBilin_iff`. No Gauss equation is used, so no smoothness: the binders are
+for `leviCivitaConnection` as `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` and
+`satisfiesEinstein_mpullbackBilin_iff`. No Gauss equation is used, so no smoothness: the binders are
 those of the Einstein tensor, met by a `C²` metric on a `C³` manifold.
 
 **Hypotheses.** Both connections Levi-Civita: FORCED (take `f = id` on a curved metric: a flat
 connection that is not Levi-Civita solves the vacuum equation,
-`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`, and the Levi-Civita connection does not). The metric is preserved: FORCED (the shear
-`(x, t) ↦ (x, t + ⟪x, x⟫)` of Minkowski space, `tests/Covariance.lean`). Equal dimension: FORCED
-(the round `S³ ⊂ ℝ⁴`, an isometric immersion of a curved hypersurface into flat space,
-`tests/Covariance.lean`); in the equivalence it follows from surjectivity by Sard's theorem when
-`M` is second countable, and fails without it (an uncountable discrete set onto `ℝ`). Surjectivity
-in the equivalence: FORCED (the inclusion of `V \ {0}` into a pseudo-Euclidean space,
-`tests/Covariance.lean`). The map is `C³`: ROUTE (the test field `mpullback f Z'` must be `C²`; a
-`C²` local isometry of `C²` metrics is `C³` by `∂²f = df Γ_M - Γ_N (df, df)`, which the tree does
-not have). `IsManifold 2`, `ContMDiffVectorBundle 2`, `T2Space`, a `C¹` metric and `C¹`
-connections: ROUTE (the signatures of `curvatureTensor` and `mfderiv_apply_eq_of_related`).
+`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`, and the Levi-Civita connection does not). The
+metric is preserved: FORCED (the shear `(x, t) ↦ (x, t + ⟪x, x⟫)` of Minkowski space,
+`tests/Covariance.lean`). Equal dimension: FORCED (the round `S³ ⊂ ℝ⁴`, an isometric immersion of
+a curved hypersurface into flat space, `tests/Covariance.lean`); in the equivalence it follows
+from surjectivity by Sard's theorem when `M` is second countable, and fails without it (an
+uncountable discrete set onto `ℝ`). Surjectivity in the equivalence: FORCED (the inclusion of
+`V \ {0}` into a pseudo-Euclidean space, `tests/Covariance.lean`). The map is `C³`: ROUTE (the test
+field `mpullback f Z'` must be `C²`; a `C²` local isometry of `C²` metrics is `C³` by
+`∂²f = df Γ_M - Γ_N (df, df)`, which the tree does not have). `IsManifold 2`,
+`ContMDiffVectorBundle 2`, `T2Space`, a `C¹` metric and `C¹` connections: ROUTE (the signatures of
+`curvatureTensor` and `mfderiv_apply_eq_of_related`).
 
 ## Main definitions
 
-* `PseudoRiemannian.pullbackBilin I J f T`: the pullback `f^* T` of a field of bilinear forms.
+* `PseudoRiemannian.mpullbackBilin I J f T`: the pullback `f^* T` of a field of bilinear forms.
 
 ## Main statements
 
@@ -63,14 +66,14 @@ connections: ROUTE (the signatures of `curvatureTensor` and `mfderiv_apply_eq_of
 * `CovariantDerivative.IsLeviCivitaConnection.mfderiv_curvature_of_related`,
   `mfderiv_curvatureTensor_of_isometry`: **curvature is natural**,
   `df (R(u, v) w) = R'(df u, df v)(df w)`.
-* `CovariantDerivative.IsLeviCivitaConnection.ricci_eq_pullbackBilin_of_isometry`,
-  `scalarCurvature_eq_of_isometry`, `einsteinTensor_eq_pullbackBilin_of_isometry`:
+* `CovariantDerivative.IsLeviCivitaConnection.ricci_eq_mpullbackBilin_of_isometry`,
+  `scalarCurvature_eq_of_isometry`, `einsteinTensor_eq_mpullbackBilin_of_isometry`:
   `Ric_M = f^* Ric_N`, `scal_M = scal_N ∘ f`, `G_M = f^* G_N`.
 * `CovariantDerivative.IsLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry`:
   **Einstein's equation holds at `x` for `f^* T` iff it holds at `f x` for `T`**.
-* `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_pullbackBilin`,
-  `satisfiesEinstein_pullbackBilin_iff`, and `PseudoRiemannian.satisfiesEinstein_pullbackBilin`,
-  `satisfiesEinstein_pullbackBilin_iff` for `leviCivitaConnection`: **general covariance**.
+* `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`,
+  `satisfiesEinstein_mpullbackBilin_iff`, and `PseudoRiemannian.satisfiesEinstein_mpullbackBilin`,
+  `satisfiesEinstein_mpullbackBilin_iff` for `leviCivitaConnection`: **general covariance**.
 
 ## References
 
@@ -98,7 +101,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The pullback of a field of bilinear forms** along `f`,
 `(f^* T)_x (u, v) = T_{f x} (df u, df v)`. -/
-noncomputable def pullbackBilin (f : M → N)
+noncomputable def mpullbackBilin (f : M → N)
     (T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   ContinuousLinearMap.precomp ℝ (mfderiv I J f x) ∘L (T (f x) ∘L mfderiv I J f x)
@@ -106,15 +109,15 @@ noncomputable def pullbackBilin (f : M → N)
 end
 
 @[simp]
-theorem pullbackBilin_apply (f : M → N)
+theorem mpullbackBilin_apply (f : M → N)
     (T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ) (x : M)
     (u v : TangentSpace I x) :
-    pullbackBilin I J f T x u v = T (f x) (mfderiv I J f x u) (mfderiv I J f x v) :=
+    mpullbackBilin I J f T x u v = T (f x) (mfderiv I J f x u) (mfderiv I J f x v) :=
   rfl
 
 /-- The pullback of the zero field is zero. -/
 @[simp]
-theorem pullbackBilin_zero (f : M → N) : pullbackBilin I J f 0 = 0 := by
+theorem mpullbackBilin_zero (f : M → N) : mpullbackBilin I J f 0 = 0 := by
   funext x
   ext u v
   rfl
@@ -122,8 +125,8 @@ theorem pullbackBilin_zero (f : M → N) : pullbackBilin I J f 0 = 0 := by
 variable [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
 /-- The pullback form of the metric is the pullback of the metric. -/
-theorem pullbackForm_eq_pullbackBilin (f : M → N) :
-    pullbackForm I J f = pullbackBilin I J f fun _ ↦ PseudoInnerProductSpace.innerSL :=
+theorem pullbackForm_eq_mpullbackBilin (f : M → N) :
+    pullbackForm I J f = mpullbackBilin I J f fun _ ↦ PseudoInnerProductSpace.innerSL :=
   rfl
 
 variable {I J} in
@@ -286,17 +289,17 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsLeviCivitaConnection)
 
 /-- **Ricci curvature is natural under local isometries**, `Ric_M = f^* Ric_N`: the traces of
 `w ↦ R(w, u) v` and of its conjugate `w' ↦ R'(w', df u)(df v)` by the invertible `df` agree. -/
-theorem ricci_eq_pullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
+theorem ricci_eq_mpullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
-    cov.ricci x = pullbackBilin I J f covN.ricci x := by
+    cov.ricci x = mpullbackBilin I J f covN.ricci x := by
   obtain ⟨e, he⟩ := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds
   have hR := hcov.mfderiv_curvatureTensor_of_isometry hcovN hf hn hdim hiso
   rw [← he] at hR
   ext u v
-  rw [pullbackBilin_apply, ← he, ricci_apply, ricci_apply,
+  rw [mpullbackBilin_apply, ← he, ricci_apply, ricci_apply,
     ← LinearMap.trace_conj' _ e.symm.toLinearEquiv]
   congr 1
   ext w
@@ -317,18 +320,18 @@ theorem scalarCurvature_eq_of_isometry (hcov : cov.IsLeviCivitaConnection)
     cov.scalarCurvature x = covN.scalarCurvature (f x) :=
   PseudoInnerProductSpace.metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap
     hiso.self_of_nhds (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
-    fun u v ↦ by rw [hcov.ricci_eq_pullbackBilin_of_isometry hcovN hf hn hdim hiso]; rfl
+    fun u v ↦ by rw [hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso]; rfl
 
 /-- **The Einstein tensor is natural under local isometries**, `G_M = f^* G_N`. -/
-theorem einsteinTensor_eq_pullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
+theorem einsteinTensor_eq_mpullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
-    cov.einsteinTensor x = pullbackBilin I J f covN.einsteinTensor x := by
+    cov.einsteinTensor x = mpullbackBilin I J f covN.einsteinTensor x := by
   ext u v
-  rw [pullbackBilin_apply, einsteinTensor_apply, einsteinTensor_apply,
-    hcov.ricci_eq_pullbackBilin_of_isometry hcovN hf hn hdim hiso, pullbackBilin_apply,
+  rw [mpullbackBilin_apply, einsteinTensor_apply, einsteinTensor_apply,
+    hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso, mpullbackBilin_apply,
     hcov.scalarCurvature_eq_of_isometry hcovN hf hn hdim hiso, hiso.self_of_nhds]
 
 /-! ### Einstein's equation -/
@@ -344,52 +347,52 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsLeviCivitaConne
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.innerSL :
-        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • pullbackBilin I J f T x ↔
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • mpullbackBilin I J f T x ↔
       covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.innerSL :
         TangentSpace J (f x) →L[ℝ] TangentSpace J (f x) →L[ℝ] ℝ) = κ • T (f x) := by
   have hs := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
-  rw [hcov.einsteinTensor_eq_pullbackBilin_of_isometry hcovN hf hn hdim hiso]
+  rw [hcov.einsteinTensor_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso]
   constructor
   · intro h
     ext a b
     obtain ⟨u, rfl⟩ := hs a
     obtain ⟨v, rfl⟩ := hs b
     have h' := congr($h u v)
-    simp only [add_apply, smul_apply, smul_eq_mul, pullbackBilin_apply] at h' ⊢
+    simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
     rw [PseudoInnerProductSpace.innerSL_apply] at h' ⊢
     rwa [hiso.self_of_nhds]
   · intro h
     ext u v
     have h' := congr($h (mfderiv I J f x u) (mfderiv I J f x v))
-    simp only [add_apply, smul_apply, smul_eq_mul, pullbackBilin_apply] at h' ⊢
+    simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
     rw [PseudoInnerProductSpace.innerSL_apply] at h' ⊢
     rwa [hiso.self_of_nhds] at h'
 
 /-- **Solutions of Einstein's equation pull back along local isometries**: for a `C³` map whose
 differential preserves the metric, between manifolds of the same dimension, a solution
 `G + Λ g = κ T` on `N` gives the solution `G + Λ g = κ f^* T` on `M`. -/
-theorem satisfiesEinstein_pullbackBilin (hcov : cov.IsLeviCivitaConnection)
+theorem satisfiesEinstein_mpullbackBilin (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (pullbackBilin I J f T) :=
+    (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hn hdim
     (.of_forall hiso)).2 (h (f x))
 
 /-- **General covariance of Einstein's equation**: along a surjective local isometry of class
 `C³` (a diffeomorphism, or a covering map), `G + Λ g = κ f^* T` holds on `M` iff
 `G + Λ g = κ T` holds on `N`. -/
-theorem satisfiesEinstein_pullbackBilin_iff (hcov : cov.IsLeviCivitaConnection)
+theorem satisfiesEinstein_mpullbackBilin_iff (hcov : cov.IsLeviCivitaConnection)
     (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    cov.SatisfiesEinstein Λ κ (pullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
-  refine ⟨fun h y ↦ ?_, hcov.satisfiesEinstein_pullbackBilin hcovN hf hn hdim hiso⟩
+    cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
+  refine ⟨fun h y ↦ ?_, hcov.satisfiesEinstein_mpullbackBilin hcovN hf hn hdim hiso⟩
   obtain ⟨x, rfl⟩ := hsurj y
   exact (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hn hdim
     (.of_forall hiso)).1 (h x)
@@ -422,29 +425,29 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **Solutions of Einstein's equation pull back along local isometries**, for the metrics:
 `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`
-(`IsLeviCivitaConnection.satisfiesEinstein_pullbackBilin`). -/
-theorem satisfiesEinstein_pullbackBilin (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+(`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`). -/
+theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : (leviCivitaConnection J N).SatisfiesEinstein Λ κ T) :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (pullbackBilin I J f T) :=
-  (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_pullbackBilin
+    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
+  (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin
     (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso h
 
 /-- **General covariance of Einstein's equation**, for the metrics: along a surjective local
 isometry of class `C³`, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`
-(`IsLeviCivitaConnection.satisfiesEinstein_pullbackBilin_iff`). -/
-theorem satisfiesEinstein_pullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+(`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`). -/
+theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (pullbackBilin I J f T) ↔
+    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔
       (leviCivitaConnection J N).SatisfiesEinstein Λ κ T :=
-  (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_pullbackBilin_iff
+  (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_iff
     (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso hsurj
 
 end PseudoRiemannian
