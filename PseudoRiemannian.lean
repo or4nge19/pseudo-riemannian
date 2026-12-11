@@ -17,7 +17,7 @@ public import PseudoRiemannian.FLRW.Spacetime
 public import PseudoRiemannian.FLRW.SymplecticForm
 public import PseudoRiemannian.FLRW.TransverseTraceless
 public import PseudoRiemannian.JT.Action
-public import PseudoRiemannian.JT.CausalOrder
+public import PseudoRiemannian.JT.CausalContact
 public import PseudoRiemannian.SdS.Vacuum
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
