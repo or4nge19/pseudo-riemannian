@@ -15,8 +15,12 @@ The relations take a vector field `T` as data: a tangent vector `v` at `x` is fu
 causal when it is causal with `⟪v, T x⟫ < 0` (`PseudoInnerProductSpace.IsFutureCausal`), the
 causal cone of `T x` (O'Neill, §5). Nothing in these definitions makes `T` timelike: for `T = 0`,
 `≪` is empty and `≤` is equality on every manifold (`not_chronoRel_zero`, `causalRel_zero_iff`).
-For `T` timelike this is O'Neill's time orientation determined by `T` (Lemma 5.32): on a Lorentzian
-manifold the relations depend only on the timecones of `T` (`causalRel_congr`, `chronoRel_congr`).
+A **time orientation** of a Lorentzian manifold (`TimeOrientation`) is a continuous timelike field
+`τ`, O'Neill's time orientation determined by `τ` (Lemma 5.32). Its relations
+(`TimeOrientation.CausalRel`, `TimeOrientation.ChronoRel`) are those of `T = τ`, and they depend
+only on the timecones of `τ`: every timelike field in the same cones gives the same relations
+(`TimeOrientation.causalRel_iff_of_isFutureTimelike`). In index `≥ 2` there is no cone to choose,
+so time orientations are defined for `IsLorentzian` only.
 
 A **future-directed causal curve** on `[a, b]` is a `C¹` curve `γ : ℝ → M`, `a < b`, with
 future-directed causal velocity on `[a, b]`; timelike curves likewise. The causal relations of
@@ -43,6 +47,9 @@ its chronological future is its open future timecone.
 * `PseudoRiemannian.CausalRel I T p q` (`p ≤ q`), `ChronoRel I T p q` (`p ≪ q`).
 * `PseudoRiemannian.causalFuture`, `causalPast`, `chronologicalFuture`, `chronologicalPast`:
   `J^±(p)` and `I^±(p)`.
+* `PseudoRiemannian.TimeOrientation I M`: a continuous timelike vector field of a Lorentzian
+  metric; `IsTimeOrientable I M`; the relations `TimeOrientation.CausalRel`,
+  `TimeOrientation.ChronoRel`.
 
 ## Main statements
 
@@ -51,7 +58,9 @@ its chronological future is its open future timecone.
 * `not_chronoRel_zero`, `causalRel_zero_iff`: for the zero field `≪` is empty and `≤` is
   equality.
 * `causalRel_congr`, `chronoRel_congr`: on a Lorentzian manifold, two timelike fields in the same
-  timecones give the same relations.
+  timecones give the same relations; `TimeOrientation.causalRel_iff_of_isFutureTimelike`,
+  `TimeOrientation.causalRel_congr`: **the relations of a time orientation depend only on its
+  cones**.
 * `CausalRel.le_of_mvfderiv_nonneg`, `CausalRel.eq_or_lt_of_mvfderiv_pos`: time functions.
 * `IsFutureCausalCurve.lorentzianLength_eq_integral_sqrt_abs`,
   `IsFutureTimelikeCurve.lorentzianLength_pos`: the Lorentzian length of causal curves.
@@ -332,6 +341,117 @@ theorem chronoRel_congr (hT : ∀ x, IsTimelike (T x))
 end
 
 end Congr
+
+/-! ### Time orientations -/
+
+section Orientations
+
+variable [IsManifold I 1 M]
+
+public section
+
+variable (I M) in
+/-- **A time orientation** of a Lorentzian manifold (O'Neill, Lemma 5.32): a continuous timelike
+vector field `τ`, which selects at each point `x` the timecone of `τ x`. A causal vector `v` at `x`
+is future-directed when `⟪v, τ x⟫ < 0`. The relations of this file take any field `T`, and for
+`T = 0` the chronological relation is empty on every manifold (`not_chronoRel_zero`): this
+structure is the data for which they are O'Neill's (`TimeOrientation.CausalRel`,
+`TimeOrientation.ChronoRel`), and they depend only on its cones
+(`TimeOrientation.causalRel_iff_of_isFutureTimelike`).
+
+The field is `C⁰`, the weakest class in which the cone varies continuously; O'Neill's is smooth.
+Continuity is the content: a timelike vector exists at every point of a Lorentzian manifold, so
+without it every Lorentzian manifold would be time-orientable (`tests/TimeOrientation.lean`).
+Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` the timelike vectors at a point form a
+connected set, there is no cone to choose, and a timelike field in the timecones of another has
+other causal curves (`tests/TimeOrientation.lean`, on `ℝ × ℂ`). -/
+structure TimeOrientation [IsLorentzian I M] extends
+    Cₛ^0⟮I; E, (TangentSpace I : M → Type _)⟯ where
+  /-- The field is timelike at every point. -/
+  isTimelike_toFun : ∀ x, IsTimelike (toFun x)
+
+end
+
+variable [IsLorentzian I M]
+
+@[expose] public section
+
+variable (I M) in
+/-- **A time-orientable Lorentzian manifold** (O'Neill, Lemma 5.32): one with a time
+orientation. -/
+def IsTimeOrientable : Prop := Nonempty (TimeOrientation I M)
+
+namespace TimeOrientation
+
+instance : DFunLike (TimeOrientation I M) M (TangentSpace I : M → Type _) where
+  coe τ := τ.toContMDiffSection
+  coe_injective τ τ' h := by
+    cases τ
+    cases τ'
+    congr
+    exact DFunLike.coe_injective h
+
+variable (τ : TimeOrientation I M)
+
+/-- **The causal relation of a time orientation** `p ≤ q` (O'Neill, §14): the relation `CausalRel`
+of its field. -/
+def CausalRel (p q : M) : Prop := PseudoRiemannian.CausalRel I τ p q
+
+/-- **The chronological relation of a time orientation** `p ≪ q` (O'Neill, §14): the relation
+`ChronoRel` of its field. -/
+def ChronoRel (p q : M) : Prop := PseudoRiemannian.ChronoRel I τ p q
+
+end TimeOrientation
+
+end
+
+public section
+
+namespace TimeOrientation
+
+variable {τ τ' : TimeOrientation I M}
+
+@[simp]
+theorem coe_mk (s : Cₛ^0⟮I; E, (TangentSpace I : M → Type _)⟯) (h : ∀ x, IsTimelike (s x)) :
+    ⇑(⟨s, h⟩ : TimeOrientation I M) = ⇑s :=
+  rfl
+
+variable (τ) in
+/-- A time orientation is timelike at every point. -/
+theorem isTimelike (x : M) : IsTimelike (τ x) := τ.isTimelike_toFun x
+
+variable (τ) in
+/-- A time orientation is a continuous section of the tangent bundle. -/
+theorem contMDiff : CMDiff 0 (T% fun x ↦ τ x) := ContMDiffSection.contMDiff τ.toContMDiffSection
+
+/-- **The causal relation of a time orientation is that of every timelike field in its cones**;
+for `T = τ` it is the definition. -/
+theorem causalRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (T x)) :
+    PseudoRiemannian.CausalRel I T p q ↔ τ.CausalRel p q :=
+  (PseudoRiemannian.causalRel_congr τ.isTimelike hT).symm
+
+/-- **The chronological relation of a time orientation is that of every timelike field in its
+cones**; for `T = τ` it is the definition. -/
+theorem chronoRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (T x)) :
+    PseudoRiemannian.ChronoRel I T p q ↔ τ.ChronoRel p q :=
+  (PseudoRiemannian.chronoRel_congr τ.isTimelike hT).symm
+
+/-- **Time orientations with the same cones have the same causal relation**: `⟪τ' x, τ x⟫ < 0`
+says that `τ' x` lies in the timecone of `τ x`. -/
+theorem causalRel_congr (h : ∀ x, inner ℝ (τ' x) (τ x) < 0) :
+    τ.CausalRel p q ↔ τ'.CausalRel p q :=
+  (causalRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
+
+/-- **Time orientations with the same cones have the same chronological relation.** -/
+theorem chronoRel_congr (h : ∀ x, inner ℝ (τ' x) (τ x) < 0) :
+    τ.ChronoRel p q ↔ τ'.ChronoRel p q :=
+  (chronoRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
+
+end TimeOrientation
+
+end
+
+end Orientations
 
 /-! ### Causal maps and isometries -/
 
