@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LocalIsometry
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 
 /-!
 # General covariance of Einstein's equation
@@ -34,7 +34,8 @@ Hence Einstein's equation is generally covariant: `G + Λ g = κ f^* T` holds at
 `G + Λ g = κ T` holds at `f x`. Solutions pull back along every local isometry, and along a
 surjective one (a diffeomorphism, or a covering map such as `ℝ → S¹`) the equation for `f^* T` is
 equivalent to the equation for `T`. The statements are made for every Levi-Civita connection, and
-for `leviCivitaConnection` as `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` and
+for the metrics, Einstein's equation `PseudoRiemannian.SatisfiesEinstein` of their Levi-Civita
+connections, as `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` and
 `satisfiesEinstein_mpullbackBilin_iff`. No Gauss equation is used, so no smoothness: the binders are
 those of the Einstein tensor, met by a `C²` metric on a `C³` manifold.
 
@@ -73,7 +74,8 @@ field `mpullback f Z'` must be `C²`; a `C²` local isometry of `C²` metrics is
   **Einstein's equation holds at `x` for `f^* T` iff it holds at `f x` for `T`**.
 * `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`,
   `satisfiesEinstein_mpullbackBilin_iff`, and `PseudoRiemannian.satisfiesEinstein_mpullbackBilin`,
-  `satisfiesEinstein_mpullbackBilin_iff` for `leviCivitaConnection`: **general covariance**.
+  `satisfiesEinstein_mpullbackBilin_iff` for the metrics (`PseudoRiemannian.SatisfiesEinstein`):
+  **general covariance**.
 
 ## References
 
@@ -423,21 +425,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (leviCivitaConnection J N) 1]
   {f : M → N} {n : ℕ∞ω}
 
-/-- **Solutions of Einstein's equation pull back along local isometries**, for the metrics:
-`G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`
+/-- **Solutions of Einstein's equation pull back along local isometries**, for the metrics
+(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`
 (`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`). -/
 theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (h : (leviCivitaConnection J N).SatisfiesEinstein Λ κ T) :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
+    (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
+    PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin
     (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso h
 
-/-- **General covariance of Einstein's equation**, for the metrics: along a surjective local
-isometry of class `C³`, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`
+/-- **General covariance of Einstein's equation**, for the metrics
+(`PseudoRiemannian.SatisfiesEinstein`): along a surjective local isometry of class `C³`,
+`G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`
 (`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`). -/
 theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
@@ -445,8 +448,8 @@ theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 �
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    (leviCivitaConnection I M).SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔
-      (leviCivitaConnection J N).SatisfiesEinstein Λ κ T :=
+    PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
+      PseudoRiemannian.SatisfiesEinstein J N Λ κ T :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_iff
     (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso hsurj
 
