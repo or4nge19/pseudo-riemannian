@@ -2,9 +2,10 @@
 
 We formalize in Lean 4 the geometry of pseudo-Riemannian metrics of arbitrary signature.
 The index of a continuous nondegenerate symmetric form on a real vector bundle of finite rank
-is locally constant. We construct the Levi-Civita connection and identify its affinely
-parametrized geodesics with the Euler–Lagrange curves of *L(v) = g(v, v)/2*, whose fibre Hessian
-is *g*. We derive the Gauss–Codazzi equations and the contracted Bianchi identity.
+is locally constant, so signature is a theorem rather than data. We construct the Levi-Civita
+connection and identify its affinely parametrized geodesics with the Euler–Lagrange curves of
+*L(v) = g(v, v)/2*, whose fibre Hessian is *g*. We derive the Gauss–Codazzi equations and the
+contracted Bianchi identity.
 
 Let *g* be a C² metric on a Hausdorff C³ manifold *M* without boundary, of positive finite
 dimension, and let Λ be a constant. For a compactly supported symmetric C² covariant two-tensor
@@ -14,34 +15,32 @@ dμ<sub>*g*</sub>] has first variation
 
 > *S*′(0) = −∫<sub>*M*</sub> ⟨Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g*, *h*⟩<sub>*g*</sub> dμ<sub>*g*</sub>.
 
-No integrability of *R*<sub>*g*</sub> is assumed; when *R*<sub>*g*</sub> dμ<sub>*g*</sub> is
-integrable, the same formula with Λ = 0 is the first variation of the total scalar curvature
-∫<sub>*M*</sub> *R*<sub>*gₛ*</sub> dμ<sub>*gₛ*</sub>. The formula holds on nonorientable manifolds.
-Four-dimensional de Sitter space has infinite volume, so its integrand
-(*R* − 2Λ) dμ is not integrable, while it is a critical point of the relative action with
-Λ = 3/ℓ².
+No integrability of *R*<sub>*g*</sub> is assumed, and *M* need not be orientable or compact;
+when *R*<sub>*g*</sub> dμ<sub>*g*</sub> is integrable, the same formula with Λ = 0 is the first
+variation of the total scalar curvature. Four-dimensional de Sitter space has infinite volume, so
+its integrand (*R* − 2Λ) dμ is not integrable, yet it is a critical point of the relative action
+with Λ = 3/ℓ².
 Let a matter action *S*<sub>m</sub> have first variation ½ ∫<sub>*M*</sub> ⟨*T*, *h*⟩<sub>*g*</sub>
 dμ<sub>*g*</sub> along *gₛ*, for a continuous symmetric *T*. Then *S* + 2κ*S*<sub>m</sub> is
 stationary under every such variation if and only if *g* solves Einstein's equation
-Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ.
-Matter variations ask less: the first variation of a relative Lagrangian
+Ric<sub>*g*</sub> − ½ *R*<sub>*g*</sub> *g* + Λ*g* = κ*T*, for every coupling κ (κ = 8π*G* in
+physical units). The first variation of a relative matter Lagrangian
 ∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(α, α) + *c*) dμ<sub>*G*</sub> − (½ |α♯|² + *c*) dμ<sub>*g*</sub>]
 along *G* = *g* + *sh* holds for a continuous metric, covector field α, function *c* and
-compactly supported field *h*, on manifolds with corners. A C¹ scalar field φ with potential *V*, *V*(φ)
-continuous, is such a matter model: its relative action
-−∫<sub>*M*</sub> [(½ *G*<sup>−1</sup>(dφ, dφ) + *V*(φ)) dμ<sub>*G*</sub> − (½ |∇φ|² + *V*(φ))
-dμ<sub>*g*</sub>] has *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled Einstein–scalar system
-asks φ to be C² and adds the Klein–Gordon equation □φ = *V*′(φ), with *V* differentiable at φ;
-Einstein's equation implies it only where dφ ≠ 0. Varying the field instead, the first variation
-of the scalar action along φ + *s*ψ is ∫<sub>*M*</sub> ψ (□φ − *V*′(φ)) dμ<sub>*g*</sub> for
-compactly supported ψ, so for κ ≠ 0, φ of class C² and *V* of class C¹ the total action is
-stationary in the metric and in the field if and only if (*g*, φ) solves the Einstein–scalar
-system. Solutions: de Sitter space with a constant field at a critical point of *V*, and the
-coordinate φ(*x*) = *x* of the flat line.
+compactly supported *h*, on manifolds with corners. A C¹ scalar field φ with continuous potential
+*V*(φ) is such a matter model, with *T* = dφ ⊗ dφ − (½ |∇φ|² + *V*(φ)) *g*. The coupled
+Einstein–scalar system asks φ to be C² and adds the Klein–Gordon equation □φ = *V*′(φ), which
+Einstein's equation implies only where dφ ≠ 0. Varying the field, the first variation of the
+scalar action along φ + *s*ψ is ∫<sub>*M*</sub> ψ (□φ − *V*′(φ)) dμ<sub>*g*</sub> for compactly
+supported ψ; so for κ ≠ 0, φ of class C² and *V* of class C¹, the total action is stationary in
+the metric and in the field if and only if (*g*, φ) solves the Einstein–scalar system. Solutions:
+de Sitter space with a constant field at a critical point of *V*, and the coordinate φ(*x*) = *x*
+of the flat line.
 Applications include the Friedmann constraint for closed Robertson–Walker data and the vacuum
-Einstein equations for four-dimensional de Sitter space and the Kottler metric in static
-coordinates. On surfaces without boundary, the Jackiw–Teitelboim field equations are equivalent
-to stationarity of the relative bulk action under compactly supported variations.
+Einstein equations for four-dimensional de Sitter space and, in static coordinates, for every
+warped product carrying the Kottler metric. On surfaces without boundary, the Jackiw–Teitelboim
+field equations are equivalent to stationarity of the relative bulk action under compactly
+supported variations.
 
 ## Build
 
@@ -55,8 +54,9 @@ python3 check-types.py --imports
 python3 check-types.py --test-axioms
 ```
 
-The reference audit compares the public declaration types against an already-built checkout
-of DSO at the extraction revision. It follows the original geometry module imports.
+`import PseudoRiemannian` imports every library module. The reference audit compares the public
+declaration types against an already-built checkout of DSO at the extraction revision, following
+the original geometry module imports.
 
 ```bash
 DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
@@ -66,61 +66,93 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 
 | Path | Contents |
 | --- | --- |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metric, curvature, Einstein tensor, stress-energy, warped products |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, pullbacks |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, densities and their integrals, Stokes |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products |
-| `PseudoRiemannian/FLRW/` | Closed FLRW data and causal structure |
-| `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter vacuum |
+| `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
+| `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter space |
 | `PseudoRiemannian/Mechanics/` | Symplectic and Lagrangian mechanics on the tangent and cotangent bundles |
-| `PseudoRiemannian/SdS/` | Schwarzschild–de Sitter lapse, horizons and the vacuum equation in the static chart |
-| `PseudoRiemannian/JT/` | Two-dimensional dilaton gravity and its bulk action principle on boundaryless surfaces; the time orientation, causal order and `O⁺(2,1)` covariance of `dS₂` |
-| `tests/` | Examples that check the API |
+| `PseudoRiemannian/SdS/` | Schwarzschild–de Sitter: lapse, horizons and the vacuum equation in the static chart |
+| `PseudoRiemannian/JT/` | Jackiw–Teitelboim gravity on `dS₂`: field equations, bulk action principle, time orientation, causal order and `O⁺(2,1)` covariance |
+| `tests/` | Examples, countermodels and checks of the API |
 
-`import PseudoRiemannian` exposes the library on Mathlib’s manifold API. On each fibre,
-`PseudoInnerProductSpace` gives the metric map to the continuous dual. This map is invertible
-in finite dimension. For a positive inner product it is surjective precisely when the space
-is complete. The Einstein tensor and the equation *G + Λg = κT* are defined on a
-`CovariantDerivative`. Einstein's equation of a metric is the case of its Levi-Civita
-connection, `PseudoRiemannian.SatisfiesEinstein`, and every metric-compatible torsion-free
-connection gives the same equation (`IsLeviCivitaConnection.satisfiesEinstein_iff`). For other
+On each fibre, `PseudoInnerProductSpace` is a symmetric bilinear form whose musical map to the
+continuous dual is injective; in finite dimension it is an isomorphism
+(`PseudoInnerProductSpace.flatEquiv`). For positive inner products, Mathlib's Riesz map
+`InnerProductSpace.toDualMap` is surjective exactly when the space is complete
+(`InnerProductSpace.surjective_toDualMap_iff_completeSpace`).
+
+The Einstein tensor and the equation *G + Λg = κT* are defined for a `CovariantDerivative`.
+Einstein's equation of a metric is the case of its Levi-Civita connection,
+`PseudoRiemannian.SatisfiesEinstein`, and every metric-compatible torsion-free connection gives
+the same equation (`CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`). For other
 connections it is not Einstein's equation of the metric: a flat connection satisfies the vacuum
-equation whatever the metric. Neither half of the Levi-Civita condition can be dropped:
-`tests/EinsteinCountermodels.lean` gives a flat torsion-free connection and a flat metric
-connection with torsion, both vacuum, for a conformally flat metric that is not. Einstein's
-equation of a metric is generally covariant: solutions pull back along `C³` local isometries
+equation whatever the metric. Neither half of the Levi-Civita condition can be dropped: the
+tests give a flat torsion-free connection and a flat metric connection with torsion, both vacuum,
+for a conformally flat metric that is not
+(`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
+`EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`).
+Einstein's equation of a metric is natural: solutions pull back along `C³` local isometries
 between manifolds of the same dimension, and the equation is invariant under surjective ones
-(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`); `tests/Covariance.lean` reads
-Minkowski space in a nonlinear chart. A `C²` local isometry of `C^n` metrics is `C^(n+1)` at
-interior points (`PseudoRiemannian.contMDiffAt_succ_of_isometry`, from the transformation law of
-the Christoffel symbols), so on manifolds without boundary covariance holds for `C²` maps between
-`C²` metrics (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`). The static region
-of the Kottler metric is nonempty exactly when *m* ≤ 0 or 9*m*²Λ < 1 (`SdS.exists_lapse_pos_iff`),
-and for *m* ≠ 0 the Schwarzschild metric is Ricci-flat and flat at no point (`tests/Kottler.lean`).
+(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`). A `C²` local isometry of `C^n`
+metrics is `C^(n+1)` at interior points (`PseudoRiemannian.contMDiffAt_succ_of_isometry`, from
+the transformation law of the Christoffel symbols), so on manifolds without boundary the same
+holds for `C²` maps between `C²` metrics
+(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`). The static region of the
+Kottler metric is nonempty exactly when *m* ≤ 0 or 9*m*²Λ < 1
+(`PseudoRiemannian.SdS.exists_lapse_pos_iff`). The test suite builds Schwarzschild–de Sitter end
+to end and checks that for *m* ≠ 0 the Schwarzschild metric is Ricci-flat and flat at no point.
 
 Signature, dimension and time orientation are readouts, not structure. The general theorems
 assume no signature and no dimension beyond the ones their statements force (trace reversal
 outside dimension two, for instance); Lorentzian and four-dimensional statements are corollaries.
-A time orientation (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is
-defined only for Lorentzian metrics, and its causal relations depend only on its timecones. On the
-curved surface `dS₂` the tangential projection of the ambient time is one
-(`PseudoRiemannian.JT.ambientTime`): `p ≤ q` iff `η (p, q) ≥ 1` with the time increasing, `p ≪ q`
-iff `η (p, q) > 1` with the time increasing, and orthochronous isometries of `ℝ^{1,2}` preserve
-both (`JT/CausalOrder`, `JT/Covariance`, `tests/DeSitterCausal.lean`). There is deliberately no
+The curvature tensor is *R*(*X*, *Y*) = ∇<sub>*X*</sub>∇<sub>*Y*</sub> −
+∇<sub>*Y*</sub>∇<sub>*X*</sub> − ∇<sub>[*X*, *Y*]</sub>, the negative of O'Neill's; Ricci and
+scalar curvature agree with his. The Laplacian is div grad, the d'Alembertian in Lorentzian
+signature. Lorentzian means index one, signature (−, +, …, +). A time orientation
+(`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is defined only for
+Lorentzian metrics, and its causal relations depend only on its timecones. On the curved surface
+`dS₂` the tangential projection of the ambient time is one (`PseudoRiemannian.JT.ambientTime`):
+`p ≤ q` iff `η (p, q) ≥ 1` with the time increasing, `p ≪ q` iff `η (p, q) > 1` with the time
+increasing, and orthochronous isometries of `ℝ^{1,2}` preserve both. There is deliberately no
 bundled `Spacetime` structure: it would be a wrapper with no consumer.
+
+The library generalizes declarations of Mathlib's `Mathlib.Geometry.Manifold.VectorBundle.Riemannian`,
+`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric` and
+`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita` to indefinite signature
+under the same names, so it cannot be imported together with them (`check-types.py --imports`
+enforces this).
 
 ## Owed
 
+- Co-importability with Mathlib: generalize its Riemannian bundle, metric-connection and
+  Levi-Civita files to indefinite signature in place of the 39 clashing declarations.
+- The identification of the musical map of `PseudoInnerProductSpace` with Mathlib's
+  `InnerProductSpace.toDualMap` for positive inner products.
 - A single dominating covariance statement: a C² metric from a C¹ Levi-Civita connection,
   `IsManifold 3` from a C² tangent bundle, and the `fderivWithin` law at corners.
 - Calabi–Hartman: isometries of class C¹.
 - The contracted Bianchi identity at low regularity.
-- The Cauchy problem and global hyperbolicity.
+- The exponential map and normal coordinates as definitions; the Gauss lemma on the domain of
+  exp (O'Neill 5.1), which is proved here on a ball; uniqueness of the extremal curves of
+  O'Neill 5.34; existence of isometries with prescribed frames (O'Neill 4.30).
+- Causality: O'Neill's piecewise-smooth causal relations and their equivalence with the C¹ ones
+  used here; the preorder structure of the relations of a time orientation; Cauchy hypersurfaces
+  (O'Neill 14.28), the Cauchy problem and global hyperbolicity.
+- Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
+- A measure on manifolds from a density: the density integral is a sum of chart integrals, not
+  the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved
+  here for boundaryless manifolds).
+- Definitions of the Einstein–Hilbert and matter actions behind the variational statements, and
+  a constructed Kottler metric (the library theorems take it as a hypothesis).
 - The Kretschmann invariant.
 - A non-constant Einstein–scalar solution in dimension ≥ 2.
-- Compiled falsifiers for the remaining argued FORCED labels (the Levi-Civita hypothesis `hcov`
-  and the compact support of the action principle).
-- An audit of the DSO port (`scripts/CheckDSOPort.lean`) after the generalizations and cuts of
-  this round.
+- Compiled countermodels for the hypotheses whose necessity no test yet witnesses: the
+  variational, divergence-theorem, null-focusing and Robertson–Walker light-cone statements, and
+  the Levi-Civita hypothesis and compact support in the action principle.
+- The DSO port audit (`scripts/CheckDSOPort.lean`) after the generalizations, and after the
+  removal of the deprecated aliases that kept the original names.
 
 ## Acknowledgments
 
@@ -141,17 +173,24 @@ The package builds with Mathlib as its sole direct dependency.
 
 The fibrewise metric follows [Sébastien Gouëzel’s proposal](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
 [Physlib PR 968](https://github.com/leanprover-community/physlib/pull/968) develops the same approach.
-The package generalizes declarations from the positive-definite connection
-modules at the pinned Mathlib revision. Importing both versions in one
-environment gives declaration-name conflicts.
 
 File headers and [NOTICE](NOTICE) record the upstream contributions.
 
 ## References
 
-- Serge Lang, [*Fundamentals of Differential Geometry*](https://doi.org/10.1007/978-1-4612-0541-8)
-  (1999). Theorem 7.1 of Chapter VII constructs the canonical spray from the kinetic energy.
-  Theorem 4.2 of Chapter VIII identifies it with the spray of the metric connection.
+- Barrett O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Academic Press
+  (1983). The main reference for the geometry; module docs cite it by number.
+- Serge Lang, *Differential and Riemannian Manifolds*, Springer GTM 160 (1995). Theorem 7.1 of
+  Chapter VII constructs the canonical spray from the kinetic energy; Theorem 4.2 of Chapter VIII
+  identifies it with the spray of the metric connection.
+- N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.2.3 and
+  11.3.4 (the Stokes formula).
 - Arthur L. Besse, [*Einstein Manifolds*](https://doi.org/10.1007/978-3-540-74311-8) (1987).
   Theorem 1.174(d) gives the variation of the Ricci tensor and 1.174(e) that of scalar curvature.
-  Proposition 4.17 gives the first variation of total scalar curvature on a compact Riemannian manifold.
+  Proposition 4.17 gives the first variation of total scalar curvature on a compact Riemannian
+  manifold.
+- Robert M. Wald, *General Relativity*, University of Chicago Press (1984), for the constraint
+  equations.
+- W. Cui and D. K. Kolchmeyer, *A de Sitter anti-scrambling algebra*, arXiv:2607.13665 (2026),
+  and M. Cipollina, *Gravitational Time Advances, Horizon Algebras, and JT Backreaction*,
+  manuscript (2026), for the Jackiw–Teitelboim and Schwarzschild–de Sitter files.
