@@ -46,6 +46,8 @@ the vacuum equation: Minkowski spacetime in every dimension, in both signature c
 * `PseudoRiemannian.satisfiesEinstein_vectorSpace`, `satisfiesEinstein_minkowski`:
   pseudo-Euclidean spaces and Minkowski spacetime solve the vacuum Einstein equation;
   `not_satisfiesEinstein_vectorSpace`: a nonzero one does with no `Λ ≠ 0`.
+* `PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero`: **matter is conserved** for
+  Einstein's equation of the metric, `κ ≠ 0`.
 * `CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein`,
   `torsion_ne_zero_of_satisfiesEinstein`: a torsion-free (metric) connection solving an equation
   the metric does not solve is not metric (has torsion).
@@ -77,11 +79,13 @@ For `η` Minkowski and `a = dt` the metric is the flat-slicing FLRW metric `e^{2
 
 `[ContMDiffCovariantDerivative cov 1]` and the `C¹` regularity of `leviCivitaConnection` name the
 two sides. Given `hcov`, each follows from the other
-(`IsLeviCivitaConnection.contMDiffCovariantDerivative_of`), but a statement needs both instances
-to elaborate. Without the second binder the right side is not named; instances supply it for a
-`C²` metric on a `C³` manifold and for smooth data. `T2Space`, `IsManifold I 2` and
-`ContMDiffVectorBundle 2` are the signature of `curvatureTensor`, and the `C¹` metric that of the
-uniqueness theorem.
+(`IsLeviCivitaConnection.contMDiffCovariantDerivative_of`), so `cov`'s instance alone suffices
+mathematically: the right side is then named by
+`letI := (isLeviCivitaConnection_leviCivitaConnection I).contMDiffCovariantDerivative_of hcov`.
+The library states the link with both binders, since instance search does not derive the second
+from `hcov`; instances supply it for a `C²` metric on a `C³` manifold and for smooth data.
+`T2Space`, `IsManifold I 2` and `ContMDiffVectorBundle 2` are the signature of `curvatureTensor`,
+and the `C¹` metric that of the uniqueness theorem.
 
 ## References
 
@@ -262,6 +266,29 @@ theorem _root_.CovariantDerivative.torsion_ne_zero_of_satisfiesEinstein
   fun ht ↦ hg ((⟨hm, ht⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
 
 end Canonical
+
+section Conservation
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 2]
+
+/-- **Matter is conserved**, for Einstein's equation of the metric: a solution with `κ ≠ 0` has a
+divergence-free `T` for the Levi-Civita connection
+(`CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero`). The binder is a `C²`
+Levi-Civita connection: smooth metrics supply it by instance, a `C³` metric on a `C⁴` manifold by
+`contMDiffCovariantDerivative_leviCivitaConnection`. -/
+theorem SatisfiesEinstein.divergenceBilin_eq_zero {Λ κ : ℝ}
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (h : SatisfiesEinstein I M Λ κ T) (hκ : κ ≠ 0) (x : M) :
+    (leviCivitaConnection I M).divergenceBilin T x = 0 :=
+  CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero
+    (isMetricCompatible_leviCivitaConnection I) (torsion_leviCivitaConnection_eq_zero I) h hκ x
+
+end Conservation
 
 section VectorSpace
 
