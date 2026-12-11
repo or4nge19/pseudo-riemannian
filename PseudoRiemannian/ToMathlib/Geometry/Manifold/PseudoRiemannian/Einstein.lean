@@ -25,8 +25,8 @@ when `∇` is a Levi-Civita connection of `g`: all of them give the same equatio
 a flat connection satisfies it with `Λ = 0` and `T = 0` whatever the metric
 (`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). Neither half of the Levi-Civita condition
 can be dropped: on a vector space of dimension `≥ 3` with the conformally flat metric `e^{2a} η`,
-which solves the vacuum equation for no `Λ`, the flat torsion-free coordinate connection and the
-flat metric Weitzenböck connection `d + a ⊗ id` both solve it with `Λ = 0`
+`a ≠ 0`, which solves the vacuum equation for no `Λ`, the flat torsion-free coordinate connection
+and the flat metric Weitzenböck connection `d + a ⊗ id` both solve it with `Λ = 0`
 (`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
 `EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`,
 `tests/EinsteinCountermodels.lean`). Nothing is assumed of `T`. For `κ ≠ 0` its
