@@ -73,9 +73,13 @@ restricted metric (one exists, `leviCivitaConnection`); `Φ` the dilaton in null
 definition. The variations are compactly supported in the patch: on `dS₂` itself the statement
 is `components_of_action_stationary_dS2`.
 * `φ` of class `C²`: ROUTE (Green's formula; the dilaton equation is classical, `IsSolutionOn`).
-* `φ (scal - 2) dvol_g` integrable: FORCED (hyperbolic plane, `φ = 1`, `I_matter = 0`, `T = 0`:
-  every action along every compactly supported variation is the junk `0`, so the total action is
-  stationary, while `scal = -2`); automatic on `dS₂`.
+* `φ (scal - 2) dvol_g` integrable: FORCED for this absolute action (hyperbolic plane, `φ = 1`,
+  `I_matter = 0`, `T = 0`: every action along every compactly supported variation is the junk `0`,
+  so the total action is stationary, while `scal = -2`); automatic on `dS₂`. The relative action
+  `∫ ((φ + s ψ)(scal_{gₛ} - 2) dvol_{gₛ} - φ (scal_g - 2) dvol_g)` needs no integrability: its
+  first variation is
+  `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two` at
+  `Λ = 1`.
 * `G ≠ 0`: FORCED (`G = 0`: `(16πG)⁻¹ = 0`, the action is `I_matter`, stationary for
   `I_matter = 0`, `T = 0` whatever `scal`).
 * `T` continuous: FORCED (changing `T` at one point changes no integral).
