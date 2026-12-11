@@ -70,6 +70,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChartAt
@@ -78,7 +79,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmo
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Inclusion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
@@ -278,11 +281,13 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.TangentCone
 public import PseudoRiemannian.ToMathlib.RingTheory.MvPolynomial.Harmonic
 public import PseudoRiemannian.ToMathlib.RingTheory.MvPolynomial.Homogeneous
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Matrix
 public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
+public import PseudoRiemannian.ToMathlib.Topology.Separation.HausdorffSubspace
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Hom
