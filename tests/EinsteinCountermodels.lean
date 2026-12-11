@@ -7,23 +7,27 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Difference
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-! # Einstein's equation of a metric needs metric compatibility
+/-! # Einstein's equation of a metric needs both halves of the Levi-Civita condition
 
 `IsLeviCivitaConnection.satisfiesEinstein_iff` turns the equation `G^∇ + Λ g = κ T` of a
 metric-compatible torsion-free connection into Einstein's equation of the metric,
-`PseudoRiemannian.SatisfiesEinstein`. Torsion-freeness alone does not suffice. The carrier is a
-finite-dimensional real vector space `V` with the conformally flat metric `g_x = e^{2 a(x)} η`,
-for a symmetric nondegenerate form `η` of any signature and a nonzero covector `a`. An affine
-exponent `a + c` gives the same family, with `e^{2c} η` in place of `η`.
+`PseudoRiemannian.SatisfiesEinstein`. Neither half of the hypothesis can be dropped. One carrier
+shows both: a finite-dimensional real vector space `V` with the conformally flat metric
+`g_x = e^{2 a(x)} η`, for a symmetric nondegenerate form `η` of any signature and a nonzero
+covector `a`. An affine exponent `a + c` gives the same family, with `e^{2c} η` in place of `η`.
+For `η` Minkowski and `a = dt` it is the flat-slicing FLRW metric `e^{2t} (|dx|² - dt²)`.
 
 * The Christoffel symbols are constant, `Γ(u, v) = a(u) v + a(v) u - η(u, v) a♯` with
   `η(a♯, ·) = a`, and the Ricci form is `(n - 2) (a ⊗ a - |a|² η)` with `|a|² = a(a♯)`. For
   `n ≥ 3` it vanishes at no point, null `a` included, and the metric solves Einstein's vacuum
   equation for no cosmological constant.
-* The flat connection `trivialTangent` is torsion-free and flat, so it solves the vacuum equation
-  of a connection with `Λ = 0`. It is not metric-compatible.
+* (a) The flat connection `trivialTangent` is torsion-free and flat, so it solves the vacuum
+  equation of a connection with `Λ = 0`. It is not metric-compatible.
+* (b) The Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so it solves the same
+  equation. Its torsion is `a(u) v - a(v) u`.
 
 ## Main statements
 
@@ -32,6 +36,10 @@ exponent `a + c` gives the same family, with `e^{2c} η` in place of `η`.
 * `EinsteinCountermodelsTest.not_isEinsteinVacuum`: `e^{2a} η` is not an Einstein metric.
 * `EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`:
   **metric compatibility is forced**.
+* `EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`:
+  **torsion-freeness is forced**.
+* `EinsteinCountermodelsTest.countermodels_minkowski`: both hold for the flat-slicing FLRW metric
+  on `F × ℝ`, `dim F ≥ 2`.
 
 ## Hypotheses
 
@@ -45,7 +53,7 @@ exponent `a + c` gives the same family, with `e^{2c} η` in place of `η`.
 * `hcov`: FORCED. Ricci curvature is that of the metric only for its Levi-Civita connections; the
   flat connection of (a) has `Ric = 0`.
 * `[ContMDiffCovariantDerivative cov 1]` and `[IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V _]`:
-  ROUTE, the signatures of `ricci` and of `IsLeviCivitaConnection`. Both follow from the other
+  ROUTE, the signatures of `ricci` and of `IsMetricCompatible`. Both follow from the other
   hypotheses here, but a statement needs them to elaborate.
 * `[FiniteDimensional ℝ V]`: FORCED through `η.inverse` (a nondegenerate form need not be onto
   the dual), ROUTE elsewhere: smoothness of `e^{2a} η` is read componentwise
@@ -88,6 +96,13 @@ theorem not_isMetricCompatible_of_satisfiesEinstein (htor : cov.torsion = 0) {Λ
     (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ PseudoRiemannian.SatisfiesEinstein I M Λ κ T) :
     ¬ cov.IsMetricCompatible :=
   fun hm ↦ hg ((⟨hm, htor⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
+
+/-- **A metric connection that solves an equation the metric does not solve has torsion.** -/
+theorem torsion_ne_zero_of_satisfiesEinstein (hm : cov.IsMetricCompatible) {Λ κ : ℝ}
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ PseudoRiemannian.SatisfiesEinstein I M Λ κ T) :
+    cov.torsion ≠ 0 :=
+  fun ht ↦ hg ((⟨hm, ht⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
 
 end General
 
@@ -236,6 +251,15 @@ include hg
 theorem symm_of_inner_eq_confForm (u v : V) : η u v = η v u := by
   simpa [confForm_apply] using symm_of_inner_eq hg 0 u v
 
+/-- The derivative of the metric along a field, read by `e^{2a} η`. -/
+theorem mvfderiv_inner_apply (σ τ X : Π y : V, TangentSpace 𝓘(ℝ, V) y) (x : V) :
+    mvfderiv 𝓘(ℝ, V) (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
+      fderiv ℝ (fun y ↦ confForm η a y (fromTangentSpace y (σ y)) (fromTangentSpace y (τ y))) x
+        (fromTangentSpace x (X x)) := by
+  rw [mvfderiv_eq_fderiv]
+  simp only [hg]
+  rfl
+
 variable [FiniteDimensional ℝ V]
 
 /-- A metric read by `e^{2a} η` makes `η` nondegenerate. -/
@@ -289,6 +313,167 @@ theorem not_isEinsteinVacuum (hcov : cov.IsLeviCivitaConnection) (ha : a ≠ 0)
 
 end Metric
 
+section ConstantForm
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- The constant vector field with coordinate value `z`. -/
+@[expose] noncomputable def constField (z : V) : Π y : V, TangentSpace 𝓘(ℝ, V) y :=
+  fun y ↦ (fromTangentSpace (𝕜 := ℝ) y).symm z
+
+theorem fderiv_constField (z x : V) : fderiv ℝ (constField z : V → V) x = 0 :=
+  fderiv_const_apply z
+
+theorem extend_constField (x z : V) :
+    FiberBundle.extend V ((fromTangentSpace (𝕜 := ℝ) x).symm z) = constField z :=
+  TangentBundle.extend_model_space x z
+
+theorem trivialTangent_constField (z y : V) : trivialTangent ℝ V (constField z) y = 0 := by
+  ext u
+  rw [trivialTangent_apply]
+  simp [constField]
+
+/-- `d + A` for a constant tensor `A`: `(d + A)_u σ = dσ(u) + A(σ, u)`. -/
+theorem addOneForm_const_apply (A : V →L[ℝ] V →L[ℝ] V) (σ : Π y : V, TangentSpace 𝓘(ℝ, V) y)
+    (y : V) (u : TangentSpace 𝓘(ℝ, V) y) :
+    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) σ y u =
+      trivialTangent ℝ V σ y u + @id (TangentSpace 𝓘(ℝ, V) y) (A (σ y) u) :=
+  rfl
+
+theorem addOneForm_const_constField (A : V →L[ℝ] V →L[ℝ] V) (z y : V)
+    (u : TangentSpace 𝓘(ℝ, V) y) :
+    (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y u = constField (A z u) y := by
+  rw [addOneForm_const_apply, trivialTangent_constField, zero_apply, zero_add]
+  rfl
+
+theorem addOneForm_const_constField_comp (A : V →L[ℝ] V →L[ℝ] V) (z z' : V) :
+    (fun y ↦ (trivialTangent ℝ V).addOneForm (fun _ ↦ A) (constField z) y (constField z' y)) =
+      constField (A z z') :=
+  funext fun y ↦ addOneForm_const_constField A z y _
+
+/-- A constant field of `(1, 2)`-tensors on `V` is analytic. -/
+theorem contMDiff_const_tensor (A : V →L[ℝ] V →L[ℝ] V) {n : ℕ∞ω} :
+    ContMDiff 𝓘(ℝ, V) (𝓘(ℝ, V).prod 𝓘(ℝ, V →L[ℝ] V →L[ℝ] V)) n
+      (fun x ↦ TotalSpace.mk' (V →L[ℝ] V →L[ℝ] V)
+        (E := fun x : V ↦ TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ]
+          TangentSpace 𝓘(ℝ, V) x) x A) := fun x₀ ↦ by
+  refine (contMDiffAt_hom_bundle _).2 ⟨contMDiffAt_id,
+    (contMDiffAt_const (c := A)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)⟩
+  ext v w
+  rw [inCoordinates_apply_eq₂ (by trivial) (by trivial) (by trivial)]
+  dsimp only
+  rw [TangentBundle.trivializationAt_symm_model_space,
+    TangentBundle.trivializationAt_symm_model_space, ← Trivialization.continuousLinearMapAt_apply,
+    TangentBundle.continuousLinearMapAt_model_space]
+  rfl
+
+/-- `d + A` is analytic for a constant `A`. -/
+instance (A : V →L[ℝ] V →L[ℝ] V) {n : ℕ∞ω} :
+    ContMDiffCovariantDerivative ((trivialTangent ℝ V).addOneForm fun _ ↦ A) n :=
+  _root_.ContMDiffCovariantDerivative.addOneForm (trivialTangent ℝ V) (contMDiff_const_tensor A)
+
+variable [FiniteDimensional ℝ V]
+
+/-- Constant fields commute: the flat connection is torsion-free and kills them. -/
+theorem mlieBracket_constField (z z' x : V) :
+    VectorField.mlieBracket 𝓘(ℝ, V) (constField z) (constField z') x = 0 := by
+  have h := (trivialTangent ℝ V).torsion_apply_eq_extend (x := x)
+    ((fromTangentSpace (𝕜 := ℝ) x).symm z) ((fromTangentSpace (𝕜 := ℝ) x).symm z')
+  rw [torsion_trivialTangent_eq_zero, extend_constField, extend_constField,
+    trivialTangent_constField, trivialTangent_constField, Pi.zero_apply, zero_apply, zero_apply,
+    zero_apply, zero_apply, sub_self, zero_sub] at h
+  exact neg_eq_zero.1 h.symm
+
+/-- **The curvature of `d + A`** for a constant `A` is `A ∧ A`:
+`R(u, v) w = A(A(w, v), u) - A(A(w, u), v)`. -/
+theorem curvatureTensor_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
+    (u v w : TangentSpace 𝓘(ℝ, V) x) :
+    ((trivialTangent ℝ V).addOneForm fun _ ↦ A).curvatureTensor x u v w =
+      ((A (A w v) u - A (A w u) v : V) : TangentSpace 𝓘(ℝ, V) x) := by
+  obtain ⟨u, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective u
+  obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
+  obtain ⟨w, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective w
+  rw [curvatureTensor_apply_eq_extend, extend_constField, extend_constField, extend_constField,
+    curvature_apply, mlieBracket_constField, map_zero, sub_zero, addOneForm_const_constField_comp,
+    addOneForm_const_constField_comp, addOneForm_const_constField, addOneForm_const_constField]
+  rfl
+
+/-- **The torsion of `d + A`** for a constant `A` is `A(v, u) - A(u, v)`. -/
+theorem torsion_addOneForm_const (A : V →L[ℝ] V →L[ℝ] V) (x : V)
+    (u v : TangentSpace 𝓘(ℝ, V) x) :
+    ((trivialTangent ℝ V).addOneForm fun _ ↦ A).torsion x u v =
+      ((A v u - A u v : V) : TangentSpace 𝓘(ℝ, V) x) := by
+  obtain ⟨u, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective u
+  obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
+  rw [torsion_apply_eq_extend, extend_constField, extend_constField, mlieBracket_constField,
+    sub_zero, addOneForm_const_constField, addOneForm_const_constField]
+  rfl
+
+end ConstantForm
+
+section Weitzenboeck
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- **The Weitzenböck connection** `d + a ⊗ id`, `D_u σ = dσ(u) + a(u) σ`
+(`fromTangentSpace_weitzenboeck`). -/
+noncomputable abbrev weitzenboeck (a : V →L[ℝ] ℝ) :
+    CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _) :=
+  (trivialTangent ℝ V).addOneForm fun _ ↦ smulRightL ℝ V V a
+
+variable (a : V →L[ℝ] ℝ)
+
+theorem smulRightL_smulRightL_sub (p q r : V) :
+    smulRightL ℝ V V a (smulRightL ℝ V V a r q) p -
+      smulRightL ℝ V V a (smulRightL ℝ V V a r p) q = 0 := by
+  simp [smul_smul, mul_comm]
+
+/-- The Weitzenböck connection in coordinates. -/
+theorem fromTangentSpace_weitzenboeck (σ : Π y : V, TangentSpace 𝓘(ℝ, V) y) (x : V)
+    (u : TangentSpace 𝓘(ℝ, V) x) :
+    fromTangentSpace x (weitzenboeck a σ x u) =
+      fderiv ℝ (fun y ↦ fromTangentSpace y (σ y)) x (fromTangentSpace x u) +
+        a (fromTangentSpace x u) • fromTangentSpace x (σ x) := by
+  rw [addOneForm_const_apply, map_add, trivialTangent_apply, ContinuousLinearEquiv.apply_symm_apply]
+  rfl
+
+variable [FiniteDimensional ℝ V]
+
+/-- **The Weitzenböck connection is flat.** -/
+theorem curvatureTensor_weitzenboeck (x : V) : (weitzenboeck a).curvatureTensor x = 0 := by
+  ext u v w
+  rw [curvatureTensor_addOneForm_const]
+  exact smulRightL_smulRightL_sub a u v w
+
+/-- **The torsion of the Weitzenböck connection** is `a(u) v - a(v) u`. -/
+theorem torsion_weitzenboeck (x : V) (u v : TangentSpace 𝓘(ℝ, V) x) :
+    (weitzenboeck a).torsion x u v = ((a u • v - a v • u : V) : TangentSpace 𝓘(ℝ, V) x) := by
+  rw [torsion_addOneForm_const]
+  rfl
+
+variable {η : V →L[ℝ] V →L[ℝ] ℝ} {a} [∀ x : V, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
+  [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(ℝ, V) : V → Type _)]
+
+/-- **The Weitzenböck connection preserves `e^{2a} η`**: the derivative `2 a(X) e^{2a} η` of the
+conformal factor is absorbed by the two terms `a(X) σ`, `a(X) τ`. -/
+theorem isMetricCompatible_weitzenboeck
+    (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
+      inner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v)) :
+    (weitzenboeck a).IsMetricCompatible := by
+  rw [isMetricCompatible_iff]
+  intro x X σ τ _ hσ hτ
+  beta_reduce
+  rw [mvfderiv_inner_apply hg, (((contDiff_confForm η a (n := 1)).differentiable one_ne_zero
+    x).hasFDerivAt.clm_apply (TangentBundle.mdifferentiableAt_section_model_space_iff.mp
+      hσ).hasFDerivAt |>.clm_apply (TangentBundle.mdifferentiableAt_section_model_space_iff.mp
+        hτ).hasFDerivAt).fderiv, hg, hg, fromTangentSpace_weitzenboeck,
+    fromTangentSpace_weitzenboeck]
+  simp only [add_apply, comp_apply, flip_apply, map_add, map_smul, fderiv_confForm_apply,
+    confForm_apply, smul_apply, smul_eq_mul]
+  ring
+
+end Weitzenboeck
+
 section Countermodels
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -338,6 +523,28 @@ theorem isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein (ha : a ≠ 0)
         CovariantDerivative.curvatureTensor_trivialTangent)
       (not_satisfiesEinstein_confMetric hs hnd a ha hn 0)⟩
 
+/-- **Countermodel (b): torsion-freeness is forced.** For `e^{2a} η`, `n ≥ 3`, `a ≠ 0`, the
+Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so it solves the vacuum
+equation of a connection with `Λ = 0`, while the metric solves Einstein's vacuum equation for no
+`Λ`. So `IsLeviCivitaConnection.satisfiesEinstein_iff` fails for metric connections, and the
+Weitzenböck connection has torsion (`torsion_weitzenboeck`). -/
+theorem isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein (ha : a ≠ 0)
+    (hn : 3 ≤ finrank ℝ V) :
+    letI := (confMetric hs hnd a).toPseudoInnerProductSpace
+    (weitzenboeck a).IsMetricCompatible ∧ (∀ x, (weitzenboeck a).curvatureTensor x = 0) ∧
+      (weitzenboeck a).IsEinsteinVacuum 0 ∧
+      (∀ Λ, ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0) ∧
+      (weitzenboeck a).torsion ≠ 0 := by
+  let _ := (confMetric hs hnd a).toPseudoInnerProductSpace
+  exact ⟨isMetricCompatible_weitzenboeck (inner_confMetric hs hnd a),
+    curvatureTensor_weitzenboeck a,
+    isEinsteinVacuum_zero_of_curvatureTensor_eq_zero (curvatureTensor_weitzenboeck a),
+    not_satisfiesEinstein_confMetric hs hnd a ha hn,
+    torsion_ne_zero_of_satisfiesEinstein
+      (isMetricCompatible_weitzenboeck (inner_confMetric hs hnd a))
+      (isEinsteinVacuum_zero_of_curvatureTensor_eq_zero (curvatureTensor_weitzenboeck a))
+      (not_satisfiesEinstein_confMetric hs hnd a ha hn 0)⟩
+
 /-- **`a ≠ 0` is forced**: at `a = 0` the metric is the constant `η`, which is flat and vacuum. -/
 theorem satisfiesEinstein_confMetric_zero :
     letI := (confMetric hs hnd 0).toPseudoInnerProductSpace
@@ -358,5 +565,35 @@ theorem satisfiesEinstein_confMetric_of_finrank_eq_two (h2 : finrank ℝ V = 2) 
     V)).isMetricCompatible.isEinsteinVacuum_zero_of_finrank_eq_two h2
 
 end Countermodels
+
+section Minkowski
+
+variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+
+/-- **Both countermodels on the flat-slicing FLRW metric** `e^{2t} (|dx|² - dt²)` on `F × ℝ`,
+`dim F ≥ 2`: Minkowski `η` and `a = dt` satisfy every hypothesis. -/
+theorem countermodels_minkowski (hF : 2 ≤ finrank ℝ F) :
+    letI := (confMetric (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
+      (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ)
+      (snd ℝ F ℝ)).toPseudoInnerProductSpace
+    ((trivialTangent ℝ (F × ℝ)).IsEinsteinVacuum 0 ∧
+        ¬ (trivialTangent ℝ (F × ℝ)).IsMetricCompatible) ∧
+      ((weitzenboeck (snd ℝ F ℝ)).IsEinsteinVacuum 0 ∧
+        (weitzenboeck (snd ℝ F ℝ)).IsMetricCompatible ∧
+        (weitzenboeck (snd ℝ F ℝ)).torsion ≠ 0) ∧
+      ∀ Λ, ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) Λ 1 0 := by
+  have ha : snd ℝ F ℝ ≠ 0 := DFunLike.ne_iff.2 ⟨(0, 1), by simp⟩
+  have hn : 3 ≤ finrank ℝ (F × ℝ) := by
+    rw [finrank_prod, finrank_self]
+    omega
+  obtain ⟨-, -, hva, hΛ, hma⟩ := isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein
+    (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
+    (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ) _ ha hn
+  obtain ⟨hmb, -, hvb, -, htb⟩ := isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein
+    (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
+    (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ) _ ha hn
+  exact ⟨⟨hva, hma⟩, ⟨hvb, hmb, htb⟩, hΛ⟩
+
+end Minkowski
 
 end EinsteinCountermodelsTest
