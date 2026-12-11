@@ -24,200 +24,88 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.Jacobian
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Lindelof
 
 /-!
-# Stokes for locally polyhedral sets
+# The Stokes formula for locally polyhedral sets
 
-Bourbaki, *Variétés* 11.3.4 reads the boundary term of Stokes as one integral over `∂A`. This file
-owns the independence of that integral from the parametrization of `∂A ∩ K`, the chart
-analysis it runs on beyond the Lipschitz readings and null sets of `Density.lean`, Stokes for
-a locally polyhedral set in a model space and for its `C¹` image, the integrability of
-the boundary side,
-Stokes on a manifold for a set polyhedral at every point of `A ∩ K` and the main theorem
-off an `H^k`-null exceptional set, each in its `T2Space M` form. The forms on a
-Hausdorff open `U ⊇ A ∩ K` and the corollaries are in `StokesHausdorff.lean`, beginning with
-`DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback`:
+Let `M` be a Hausdorff real manifold with corners, of class `C²` and dimension `k + 1`, `K ⊆ M`
+closed, `A ⊆ M` with `A ∩ K` compact, and `η` a twisted `k`-form vanishing off `K` and `C¹` at the
+points of `A ∩ K`. If `A` is locally polyhedral at the points of `A ∩ K` off a set whose chart
+images are `H^k`-null, and the boundary density is integrable, then the integral of `d η` over `A`
+is the integral of `η` pulled back along any map `f : M₀ → M` from a `k`-manifold, injective and
+`C¹` over `K`, mapping `f ⁻¹' K` into the regular boundary `∂A` and covering `∂A ∩ K` up to an
+`H^k`-null set, with its orientation outward-first off a chart-null set (Bourbaki, *Variétés*
+11.3.4). The boundary density is integrable when `A` is polyhedral at every point of `A ∩ K`, and
+the boundary integral does not depend on `f` as long as `f ⁻¹' K` is Lindelöf. The formula is
+proved first for a polyhedron in a model space, then for the `C¹` image of one, and then on `M` by
+partitions of unity and cutoffs.
 
-* The derivative of a factorization `f₁ ∘ g = f` through an immersion `f₁`, within the set where it
-  holds (`Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm_of_comp_eq`): the overlap
-  `g = f₁⁻¹ ∘ f` of two parametrizations is differentiable within matched pieces, with no
-  differentiability of `g` asked elsewhere.
-* Outward-first orientations: the pulled-back oriented density of a twisted form is the boundary
-  density read through one outward vector
-  (`DifferentialForm.orientedDensity_pullback_eq_frameSign_cons`), and an outward-first
-  orientation forces `mfderiv f` to be injective with range the boundary hyperplane
-  (`Manifold.injective_mfderiv_and_mem_range_iff`).
-* Chart partitions along an immersed parametrization
-  (`Manifold.exists_isChartPartition_antilipschitz`) and the chart-nullness of the part one
-  parametrization does not match with the other
-  (`Manifold.addHaar_extChartAt_target_inter_preimage_sdiff_eq_zero`).
-* `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`, from its one-direction
-  form `DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable` and the matched chart
-  partitions of `Density.lean` (`Manifold.densityIntegrable_and_densityIntegral_eq_of_matched`).
+## Main statements
 
-Hypotheses of `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`. Forced by a
-compiled falsifier: `IsLindelof (f ⁻¹' K)`
-(`DifferentialForm.BoundarySideWitness.densityIntegral_pullback_ne` in
-`tests/Counterexamples/StokesWitness.lean`, a non-Lindelöf parameter space carrying a chart-null
-copy of `K`; read on the support of the boundary density only it does not suffice, that support
-being empty there, `DifferentialForm.BoundarySideWitness.setOf_orientedDensity_f₁_ne_zero`); it is
-`HereditarilyLindelofSpace.isLindelof _` whenever the parameter space is second countable, for
-instance `σ`-compact (`ChartedSpace.secondCountable_of_sigmaCompact`). Forced by
-paper falsifiers, not compiled: oddness of `η` (an even part integrates with the orientation the
-parametrization induces), `η = 0` off `K`, injectivity (a double cover counts twice), `hfr` (off
-`∂A` there is no outward vector and `hout` is void), `hcov` (a parametrization missing half of
-`∂A ∩ K`), `hout`. The route's, not shown forced: `IsClosed K` (measurability of `f ⁻¹' K`).
-Dropped from the design statement: compactness of `A ∩ K`, `T2Space M`, and class `2` on `M`.
+* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space`: the
+  Stokes formula, `A` polyhedral off an `H^k`-null set and the boundary density integrable.
+* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space`: the
+  Stokes formula when `A` is polyhedral at every point of `A ∩ K`.
+* `DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space`: then the boundary
+  density is integrable, already for `M` of class `C¹`.
+* `DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space`: the
+  Stokes formula and the integrability of the boundary density when `K` lies in one chart domain
+  and the boundary density is dominated by an integrable one.
+* `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`: two parametrizations of
+  `∂A ∩ K` give the same boundary integral.
+* `DifferentialForm.densityIntegral_extDeriv_polyhedron_eq`: the Stokes formula for a locally
+  polyhedral set in a model space and a form `C¹` within it.
+* `DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq`: the Stokes formula for the image
+  of a locally polyhedral set under a map `C¹` on it, injective with invertible derivative.
+* `Manifold.secondCountable_preimage_interior`: the parameters over `interior K` form a second
+  countable space once `∂A ∩ interior K` is second countable and Hausdorff.
+* `DifferentialForm.exists_norm_apply_le_infDist`,
+  `DifferentialForm.tendsto_integral_norm_extDeriv_smul_sub`: a `C¹` form vanishing on a compact
+  set is bounded in a chart by the distance to it, so the Leibniz error of shrinking cutoffs tends
+  to zero in integral.
 
-* `DifferentialForm.densityIntegral_extDeriv_polyhedron_eq`: for `P` near the compact `K` a
-  finite union of finite intersections of closed half-spaces of `E` and a `k`-form `σ`, `C¹` within
-  `P` along `P ∩ K` and vanishing off `K`, the integral of `dσ` over `P` is the integral of `σ`
-  pulled back along any parametrization `f` of the regular boundary of `P` near `K`, oriented
-  outward-first. Route: the region side on the model is the interior Haar integral
-  (`DifferentialForm.densityIntegral_ite_extDeriv_modelSpace`), equal to a sum over
-  sheets (`setIntegral_interior_extDeriv_eq_sum_sheets` of `Polyhedron.lean`); the sheets' flat
-  points are a canonical parametrization `Fin N × E₀ → E` of the regular boundary (charts of
-  `Fin N × E₀` in `DiscreteProd.lean`, integrals by
-  `Manifold.densityIntegral_discrete_prod_eq_sum`), oriented outward-first
-  (`Orientation.exists_frameSign_eq_frameSign_cons`), and
-  `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary` compares it with `f`. Its
-  hypothesis
-  `IsLindelof (f ⁻¹' K)` (absent from the design statement) is forced by a compiled falsifier
-  (`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_polyhedron_ne`): in `E = ℝ²`,
-  `P = {y₂ ≤ 0}`, `K = [0, 1] × [-1, 0]`, `M₀ = D × ℝ` with `D` an uncountable discrete copy of
-  `ℝ` and `f (d, s) = (d, s²)`; then `f ⁻¹' K = [0, 1] × {0}` is chart-null (it serves as the
-  exceptional set of `hout`), so the right side is `0` while the left is `∫ σ` over `[0, 1] × {0}`,
-  nonzero for a `σ` that is `C¹` within `P` only. The rest is the design
-  statement's: `hP` (Bourbaki 11.3.1 at the points of `K`), `σ` `C¹` only within `P` and only along
-  `P ∩ K`, no smoothness of `P`, no compactness of `P`.
+## Implementation notes
 
-* `DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq`: Stokes for `h '' P`,
-  `P` locally polyhedral and `h` only `C¹` on `P`, injective with invertible derivative, an
-  embedding at the points of `h '' P ∩ K` (`invFunOn h P` continuous there), `σ` `C¹` within a
-  closed convex `R ⊇ h '' P`. `h^* σ` is not `C¹`, so the route is weak: the region side changes
-  variables to the interior of `P` signed by `det dh`
-  (`DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_interior`), the weak
-  polyhedral Stokes of `PolyhedronApprox.lean` integrates the pair `(h^* σ, h^* dσ)` through
-  pull-backs along smooth approximations of `h` on convex cells, and the sheets of `P` read through
-  `h` parametrize the regular boundary of `h '' P` outward-first, equivalent to `f`
-  (`DifferentialForm.sum_sheets_image_eq_densityIntegral_pullback`): a flat point maps to a
-  regular boundary point (`Manifold.image_mem_regularBoundary_of_eventuallyEq_setOf_le`, the
-  local inverse of a `C¹` extension of `h` across the half-space), the regular boundary of
-  `h '' P` near `K` is `h '' ∂P` up to the `H^k`-null image of the skeleton
-  (`Manifold.regularBoundary_image_inter_subset`). Hypotheses: as
-  `DifferentialForm.densityIntegral_extDeriv_polyhedron_eq`, with `hhe` and `hPK`
-  forced (a fold at `K` and a strip glued to a line; the open `P = (-1, 0)`), and
-  `IsLindelof (f ⁻¹' K)` forced by the polyhedral compiled falsifier at `h = id`
-  (`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_image_polyhedron_ne`); `R` closed
-  convex and the invertible derivative are the route's. A continuous `invFunOn h P` on all of
-  `h '' P`, the design's form of `hhe`, is the corollary
-  `DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq_of_continuousOn`.
+The form is twisted, a function of the orientation that is odd in it, so no orientation of `M` is
+asked and both sides may be read against arbitrary orientation fields
+(`DifferentialForm.orientedDensity_eq_of_odd`). The regular boundary `Manifold.regularBoundary`
+carries no manifold structure: the boundary integral is the density integral on `M₀` of the
+pullback along `f`, the orientation of `f` being outward-first in the sense of 11.2.1.
 
-* `DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space` (Bourbaki
-  11.3.4: the boundary form is integrable on `∂A`): `A` polyhedral at the points of the compact
-  `A ∩ K`, the pullback density along an injective outward-first `C¹` parametrization of the
-  regular boundary is integrable. Its chart analysis: the density read through a tangent
-  coordinate change
-  (`DifferentialForm.orientedDensity_pullback_eq_smul_of_tangentCoordChange`,
-  `DifferentialForm.chartDensity_orientedDensity_pullback_eq`); a parametrization landing in one
-  face hyperplane of a straightening has invertible projected derivative
-  (`Manifold.isInvertible_mfderiv_of_hyperplane`) and chart pieces bounded by the area of their
-  projection (`DifferentialForm.integrableOn_chartDensity_of_hyperplane`); the density lives on
-  the parameters mapped into `interior K`
-  (`DifferentialForm.mem_interior_of_orientedDensity_pullback_ne_zero`); off the skeleton and the
-  exceptional set, each such parameter has an open sheet on one face
-  (`Manifold.exists_isOpen_sheet`). Hypotheses: dropped from the design statement,
-  `IsClosed K` and class `2` on `M` (class `1` suffices); no Lindelöf hypothesis on `f ⁻¹' K`
-  (the sheets are Lindelöf through the inverse function theorem at interior parameters, and
-  `∂M₀` is chart-null). `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` asks
-  `T2Space` only of an open `U ⊇ A ∩ K`, not shown forced (the branching line
-  `Counterexample.BranchingLine` has an empty boundary); here `T2Space M` makes the compact
-  straightening neighbourhoods closed.
-  Forced by paper falsifiers, as for
-  `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`: oddness of `η`, `η = 0` off
-  `K`, injectivity, `hfr`,
-  `hout`; compactness of `A ∩ K` (`A` a half-plane of `ℝ²`, `K = ℝ²`, `η` the twisted constant
-  `dx`: its boundary integral diverges).
+The hypothesis `IsLindelof (f ⁻¹' K)` of the comparison of parametrizations and of the model-space
+and image theorems is forced: a parametrization by `D × ℝ`, `D` an uncountable discrete set, can
+have `f ⁻¹' K` chart-null and so a vanishing boundary integral
+(`DifferentialForm.BoundarySideWitness.densityIntegral_pullback_ne`,
+`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_polyhedron_ne`,
+`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_image_polyhedron_ne`). The Stokes
+formula on `M` does not ask it: the parameters over `interior K` are second countable by an
+injective form of the Poincaré–Volterra theorem (`Manifold.secondCountable_preimage_interior`),
+with no invariance of domain, and cutoffs near `A ∩ frontier K`, where `η` vanishes, reduce the
+formula to them.
 
-* **Parameter countability** (an injective form of *TG* I §11.7 Th. 1 (the general form of
-  Cor. 3), the countable chain condition in place of connectedness):
-  the parameters over `interior K` are second countable with no Lindelöf hypothesis on
-  `f ⁻¹' K` (`Manifold.secondCountable_preimage_interior`; `M` Hausdorff and `A ∩ interior K` in a
-  Lindelöf set, `Manifold.secondCountable_preimage_interior_of_isLindelof`; `interior K` in one
-  chart domain, `Manifold.secondCountable_preimage_interior_of_subset_source`). The chain condition
-  comes from `hout` and the inverse function theorem: at an immersive interior parameter `f`
-  covers a neighbourhood in `∂A` (`Manifold.exists_isOpen_inter_regularBoundary_subset_image`).
-  Every set of such parameters is Lindelöf (`Manifold.isLindelof_of_subset_preimage_interior`),
-  and `f` carries those in a chart-null set or in `∂M₀`, critical or not, to an `H^k`-null set
-  (`Manifold.hausdorffMeasure_image_exceptional_eq_zero`). No invariance of domain: this closes
-  the question of the exceptional parameters that the Lindelöf hypothesis used to leave open.
-* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space`
-  (Bourbaki 11.3.4 with `A` polyhedral at every point of the compact `A ∩ K`): the integral of the
-  twisted `d η` over `A` is the boundary integral along any injective `C¹` parametrization `f` of
-  `∂A ∩ K` up to an `H^k`-null set, outward-first off a chart-null set; no countability hypothesis
-  on the parameter space. Route: a finite `C¹` partition of unity near `A ∩ K` subordinate
-  to open straightening charts (`Manifold.IsLocallyPolyhedralAt.exists_isOpen_straightening`)
-  splits both sides (`Manifold.densityIntegrable_finset_sum_and_densityIntegral_finset_sum`, the
-  pieces integrable). On one piece, cutoffs vanishing near the chart image of the
-  frontier of its support reduce to the parameters over the interior of the support, second
-  countable (`Manifold.secondCountable_preimage_interior_of_subset_source`), hence Lindelöf.
-  There the local step (`DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq`)
-  pushes the form to the model along the `C²` chart `ψ` at the point, `A` near the piece reads as
-  the `C¹` image `ψ ∘ g` of the polyhedral piece under the left inverse `g` of the straightening,
-  and `DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq` applies, the region side
-  coming back by the change of variables across `ψ` off the
-  chart-null `∂M`, the boundary side pointwise along `ψ ∘ f`. The cutoffs converge
-  (`DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nhds`): `η` is `C¹`
-  near `A ∩ K`, so it and its twisted derivative vanish on `A ∩ frontier K`, and the compact
-  distance bound controls the cutoff Leibniz error. Hypotheses: `hA` at class `1`
-  (Bourbaki's pièce; the design's class `2`, whose `C²` local inverse pushed the form, is lowered
-  in place: the chart pushes the form and the image theorem takes the `C¹` image). The route's, not
-  shown forced: `IsClosed K`. `T2Space` on an open `U ⊇ A ∩ K` is forced
-  (`DifferentialForm.HausdorffWitness.not_t2Space_univ`, against the boundaryless corollary) and
-  is all that `DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null` asks;
-  here `T2Space M` gives the partition of unity. As for the boundary integrability and
-  `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`:
-  compactness of `A ∩ K`, oddness, `η = 0` off `K`, injectivity, `hfr`, `hcov`, `hout`. The
-  Lindelöf hypothesis stays forced in the polyhedral, image and boundary comparison theorems
-  (`DifferentialForm.PolyhedronWitness`, a
-  form `C¹` only within the region; `DifferentialForm.BoundarySideWitness`).
-* **Frontier cutoff estimates**: `DifferentialForm.exists_norm_apply_le_infDist` bounds a
-  `C¹` form vanishing on a compact set by chart distance to that set;
-  `DifferentialForm.tendsto_integral_norm_extDeriv_smul_sub` makes the resulting cutoff Leibniz
-  error tend to zero in integral on compact sets. These estimates require no finite dimension
-  or completeness.
-* `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space`
-  (Bourbaki 11.3.4): as the previous theorem with `A` polyhedral only off a set `Z` whose chart
-  images are
-  `H^k`-null, the boundary density asked integrable (`hbi`). Route: a finite partition of unity
-  into chart domains near `A ∩ K`; on one chart domain
-  (`DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space`)
-  the points where `A` is not polyhedral form a compact set (polyhedrality is open,
-  `Manifold.IsLocallyPolyhedralAt.eventually`) with `H^k`-null chart image, so capacity cutoffs
-  `χ_m` there make `χ_m η` polyhedral along its support and the previous theorem applies; as
-  `m → ∞` the
-  region side converges because the Leibniz defect is bounded by `‖Dχ_m‖` in the one chart
-  (`DifferentialForm.norm_extDeriv_smul_extChartAt_sub_le`, from
-  `DifferentialForm.extDeriv_fun_smul_apply`), whose integral tends to `0`, and the boundary side
-  by dominated convergence for the density integral
-  (`Manifold.densityIntegrable_and_tendsto_densityIntegral`): the cutoffs tend to `1` off the
-  preimage of an `H^k`-null set along the immersion `f` (injective derivative off the chart-null
-  set of `hout`), chart-null by
-  `Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero_of_hausdorffMeasure`. The pieces'
-  boundary densities are dominated by that of `η`, which is how their integrability comes out of
-  the local step. Hypotheses: those of the previous theorem, with `hA` off `Z` and `hbi` (forced
-  when `Z ≠ ∅` by
-  the design's paper witness, not compiled). `IsClosed K` is the route's as before, not shown
-  forced; `T2Space` on an open `U ⊇ A ∩ K` is forced
-  (`DifferentialForm.HausdorffWitness.not_t2Space_univ`) and is all that
-  `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks.
-* In `StokesHausdorff.lean`: the ordinary form
-  (`DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback`, an orientation asked
-  only on an open `U ⊇ A ∩ K`, `Manifold.IsOrientationOn`), the manifold without boundary
-  (`DifferentialForm.densityIntegral_extDeriv_eq_zero`: `∫ dσ = 0`, compact support, no
-  exceptional set and no parametrization), a region cut by constraints transverse off `Z`
-  (`DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback_of_linearIndependent`,
-  finitely many constraints on `M` and on the model, `C¹` where active) and a
-  sublevel set off `∂M`
-  (`DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback_of_sublevel`).
+The Stokes formulas on `M` take `M` of class `C²`, since the local step pushes the form to the
+model along a chart, whose inverse must be `C²` for the pushed form to be `C¹`. `T2Space M`
+provides the finite partitions of unity and closed compact straightening neighbourhoods;
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks it only of an
+open `U ⊇ A ∩ K`, and Hausdorffness of `U` cannot be dropped already for the boundaryless
+corollary `DifferentialForm.densityIntegral_extDeriv_eq_zero`
+(`DifferentialForm.HausdorffWitness.not_t2Space_univ`).
+
+Bourbaki (11.2.3, 11.3.4) takes `M` without boundary, `A` locally polyhedral through charts at
+every point of `M`, and the form `C¹` on all of `M`, and integrates over `∂A` as a manifold; here
+`M` may have corners, `A` need only be polyhedral through `C¹` straightenings at the points of
+`A ∩ K` off an `H^k`-null set (the boundary density then being asked integrable), the form need
+only be `C¹` at the points of `A ∩ K`, the boundary density is integrable already for `M` of class
+`C¹`, and the boundary integral is read along any injective `C¹` parametrization of `∂A ∩ K` up to
+an `H^k`-null set.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 11.2.1, 11.2.3,
+  11.3.2 and 11.3.4.
+* N. Bourbaki, *General Topology*, Chapters 1–4, I §11.7 (the Poincaré–Volterra theorem).
+
+## Tags
+
+Stokes formula, locally polyhedral set, regular boundary, twisted differential form, density
 -/
 
 @[expose] public section
@@ -239,8 +127,8 @@ variable {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- **Derivative of a factorization through an immersion**: if `f₁ ∘ g = f` on `Q`, `f` and `f₁`
-are differentiable at `p` and `g p`, `mfderiv f₁ (g p)` is injective and `D` factors
+/-- Let `f₁ ∘ g = f` on `Q` and `p = (extChartAt I₀ y).symm z`. If `f` and `f₁` are
+differentiable at `p` and `g p`, `mfderiv f₁ (g p)` is injective and `D` factors
 `mfderiv f p` through it, and the reading of `g` between the charts at `y` and `a` is continuous
 within the reading of `Q`, then that reading has derivative `D` (read in the charts) within the
 reading of `Q`. No differentiability of `g` off `Q` is asked. -/
@@ -326,7 +214,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] [FiniteDimensional ℝ E₀]
   [MeasurableSpace E₀] [BorelSpace E₀] [IsManifold I₀ 1 M₀] [Fact (finrank ℝ E₀ = k)] in
-/-- **The boundary density read through an outward vector**: where the orientation `ĩ` of `f` is
+/-- The boundary density read through an outward vector: where the orientation `ĩ` of `f` is
 outward-first along `u`, the pulled-back oriented density of a twisted form `η` on a frame `b` is
 `ζ.frameSign (u, T f b) • η ζ (T f b)` for every orientation `ζ` of the model. -/
 theorem DifferentialForm.orientedDensity_pullback_eq_frameSign_cons
@@ -352,9 +240,9 @@ theorem DifferentialForm.orientedDensity_pullback_eq_frameSign_cons
 
 omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] [MeasurableSpace E₀] [BorelSpace E₀]
   [IsManifold I₀ 1 M₀] in
-/-- **An outward-first orientation forces an immersion onto the boundary hyperplane**: if every
-`u` with `l u > 0` makes `ĩ` outward-first for `f` at `y`, then `mfderiv f y` is injective with
-range `ker l`. -/
+/-- An outward-first orientation forces an immersion onto the boundary hyperplane: if every `u`
+with `l u > 0` makes `ĩ` outward-first for `f` at `y`, then `mfderiv f y` is injective with range
+`ker l`. -/
 theorem Manifold.injective_mfderiv_and_mem_range_iff {f : M₀ → M} {y : M₀}
     {ĩ : Orientation ℝ E₀ (Fin k) → Orientation ℝ E (Fin (k + 1))} {l : E →L[ℝ] ℝ} (hl : l ≠ 0)
     (hy : ∀ u, 0 < l u → ∀ ξ (w : Fin k → E₀),
@@ -375,7 +263,7 @@ theorem Manifold.injective_mfderiv_and_mem_range_iff {f : M₀ → M} {y : M₀}
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [Fact (finrank ℝ E = k + 1)]
   [Fact (finrank ℝ E₀ = k)] in
-/-- **Chart partitions along an immersed parametrization**: for `f` `C¹` at the points of the
+/-- Chart partitions along an immersed parametrization: for `f` `C¹` at the points of the
 Lindelöf set `f ⁻¹' K`, `K` closed, with injective derivative off a chart-null set `N`, there are
 a measurable chart-null hull `N' ⊇ N ∩ f ⁻¹' K` and a chart partition of `f ⁻¹' K \ N'` whose
 pieces lie in open sets `V y` on which `f`, read between the charts at `y` and `f y`, is `C¹` and
@@ -426,7 +314,7 @@ theorem Manifold.exists_isChartPartition_antilipschitz {K : Set M} (hK : IsClose
     hVs y (htG y hy), hVc y (htG y hy), hVK y (htG y hy)⟩⟩
 
 omit [FiniteDimensional ℝ E] [Fact (finrank ℝ E = k + 1)] in
-/-- **Where two parametrizations fail to match, the first is chart-null**: the points of
+/-- Where two parametrizations fail to match, the first is chart-null: the points of
 `f ⁻¹' K` off `N'` whose image is not the image of a point of `f₁ ⁻¹' K` off `N₁'` land in
 `∂A ∩ K \ range f₁` (`H^k`-null, `hcov₁`) or in `f₁ '' (N₁' ∩ f₁ ⁻¹' K)` (`H^k`-null: `f₁` is
 `C¹`, `N₁'` chart-null, `f₁ ⁻¹' K` Lindelöf), and `f` pulls `H^k`-null sets back to chart-null
@@ -478,12 +366,13 @@ theorem Manifold.addHaar_extChartAt_target_inter_preimage_sdiff_eq_zero {A K : S
     (Manifold.addHaar_extChartAt_target_inter_inter_preimage_eq_zero I₀ I
       (Fact.out : finrank ℝ E₀ = k) hVs hC (hZ (f y))) y₀
 
-/-- **One direction of boundary independence**: if the boundary density of `f₁` is integrable,
-so is that of `f`, with the same integral. The overlap `g = f₁⁻¹ ∘ f` is differentiable within
-matched chart pieces (`hasFDerivWithinAt_extChartAt_comp_comp_symm_of_comp_eq`), both densities
-are the boundary density read through one outward vector
-(`orientedDensity_pullback_eq_frameSign_cons`), and the unmatched parts are chart-null
-(`addHaar_extChartAt_target_inter_preimage_sdiff_eq_zero`). -/
+/-- If the boundary density of `f₁` is integrable, so is that of `f`, with the same integral: one
+direction of `DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary`. The overlap
+`g = f₁⁻¹ ∘ f` is differentiable within matched chart pieces
+(`Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm_of_comp_eq`), both densities are the
+boundary density read through one outward vector
+(`DifferentialForm.orientedDensity_pullback_eq_frameSign_cons`), and the unmatched parts are
+chart-null (`Manifold.addHaar_extChartAt_target_inter_preimage_sdiff_eq_zero`). -/
 theorem DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable
     {A K : Set M} (hK : IsClosed K)
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -775,14 +664,13 @@ theorem DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable
       (fun p ↦ Dp a p) (hQs y hy a ha) (hQm y hy a ha) (hd y hy a ha) (hinjg y hy a ha)]
     exact setIntegral_congr_fun (hQm y hy a ha) fun z hz ↦ hpt y hy a ha _ hz.2 _
 
-/-- **The boundary side does not depend on the parametrization** (B0, the brick the model and
-polyhedral Stokes theorems use): two outward-first `H^k`-a.e. parametrizations `f`, `f₁` of
-`∂A ∩ K` give the same boundary integral, integrable or not. No polyhedrality: `∂A` is locally a
-`C¹` hypersurface by the definition of `regularBoundary`; no compactness, no Hausdorff `M`, class
-`C¹`. `IsLindelof (f ⁻¹' K)` is forced
-(`DifferentialForm.BoundarySideWitness.not_isLindelof_preimage_f₁`: a non-Lindelöf parameter space
-carries a chart-null copy of `K`), and is
-`HereditarilyLindelofSpace.isLindelof _` whenever the parameter space is second countable. -/
+/-- The boundary side of the Stokes formula does not depend on the parametrization: two
+parametrizations `f`, `f₁` of `∂A ∩ K` up to an `H^k`-null set, injective and `C¹` over `K` with
+Lindelöf preimages of `K` and outward-first off chart-null sets, give the same boundary integral,
+integrable or not. No polyhedrality is asked, `∂A` being locally a `C¹` hypersurface by the
+definition of `Manifold.regularBoundary`, nor compactness or Hausdorffness, and `M` is of class
+`C¹`. `IsLindelof (f ⁻¹' K)` holds whenever `M₀` is second countable
+(`HereditarilyLindelofSpace.isLindelof`). -/
 theorem DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary
     {A K : Set M} (hK : IsClosed K)
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -833,8 +721,8 @@ section ModelStokes
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
 
-/-- **A form `C¹` within `P` along `P ∩ K`, vanishing off the closed `K`, is `C¹` on `P`** (on a
-model space a form is a map into the model fibre). -/
+/-- On a model space, a form `C¹` within `P` at the points of `P ∩ K` and vanishing off the closed
+`K` is `C¹` on `P` as a map into the model fibre. -/
 theorem DifferentialForm.contDiffOn_of_contMDiffWithinAt {P K : Set E} (hK : IsClosed K)
     {σ : Π x : E, TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] Trivial E W x} (hσK : ∀ x ∉ K, σ x = 0)
     (hσ : ∀ x ∈ P ∩ K, ContMDiffWithinAt 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] W)) 1
@@ -858,9 +746,9 @@ theorem DifferentialForm.contDiffOn_of_contMDiffWithinAt {P K : Set E} (hK : IsC
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)]
 
 open Classical in
-/-- **The region side on the model** is the integral of `dσ` over the interior of `P`, against
-the Haar measure of the model basis, when `P` is polyhedral at its points of `K` and `σ`
-vanishes off the closed `K`. -/
+/-- On a model space, the region side of the Stokes formula is the integral of `dσ` over the
+interior of `P`, against the Haar measure of the model basis, when `P` is polyhedral at its points
+of `K` and `σ` vanishes off the closed `K`. -/
 theorem DifferentialForm.densityIntegral_ite_extDeriv_modelSpace {P K : Set E} (hK : IsClosed K)
     (hPp : ∀ x ∈ P ∩ K, Manifold.IsLocallyPolyhedralAt 𝓘(ℝ, E) 1 P x)
     {σ : Π x : E, TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] Trivial E W x} (hσK : ∀ x ∉ K, σ x = 0)
@@ -921,8 +809,8 @@ variable {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [Finite
   {D : Type*} [TopologicalSpace D] [DiscreteTopology D] [Fintype D]
   [IsManifold 𝓘(ℝ, Fin 0 → ℝ) 1 D]
 
-/-- **The integral of a density on finitely many sheets** `D × E₀` (`D` finite and discrete) is
-the sum over the sheets of its readings on the model basis, when each reading is integrable. -/
+/-- The integral of a density on finitely many sheets `D × E₀` (`D` finite and discrete) is the
+sum over the sheets of its readings on the model basis, when each reading is integrable. -/
 theorem Manifold.densityIntegral_discrete_prod_eq_sum
     {ρ : Π x : D × E₀, (Fin k → TangentSpace (𝓘(ℝ, Fin 0 → ℝ).prod 𝓘(ℝ, E₀)) x) → W}
     (hρ : ∀ x (L : (Fin 0 → ℝ) × E₀ →L[ℝ] (Fin 0 → ℝ) × E₀) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
@@ -969,7 +857,7 @@ theorem Manifold.densityIntegral_discrete_prod_eq_sum
 
 end SheetManifold
 
-section L4a
+section ModelPolyhedralStokes
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -982,11 +870,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in
 open Classical in
-/-- **Stokes for a locally polyhedral set in a model space** (Bourbaki, *Variétés* 11.3.4): if `P`
-is near the compact `K` a finite union of finite intersections of closed half-spaces and the
-`k`-form `σ` is `C¹` within `P` and vanishes off `K`, the integral of `dσ` over `P` is the integral
-of `σ` pulled back along any parametrization `f` of the regular boundary of `P` near `K` (`C¹`,
-injective, covering it up to an `H^k`-null set), oriented outward-first. -/
+/-- **The Stokes formula for a locally polyhedral set in a model space** (Bourbaki, *Variétés*
+11.3.4): if `P` is near the compact `K` a finite union of finite intersections of closed
+half-spaces and the `k`-form `σ` is `C¹` within `P` at the points of `P ∩ K` and vanishes off `K`,
+the integral of `dσ` over `P` is the integral of `σ` pulled back along any parametrization `f` of
+the regular boundary of `P` near `K` (`C¹` and injective over `K`, with `f ⁻¹' K` Lindelöf,
+covering it up to an `H^k`-null set), oriented outward-first. -/
 theorem DifferentialForm.densityIntegral_extDeriv_polyhedron_eq {P K : Set E} (hK : IsCompact K)
     (hP : ∀ x ∈ K, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
       P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -1210,9 +1099,9 @@ theorem DifferentialForm.densityIntegral_extDeriv_polyhedron_eq {P K : Set E} (h
     rw [hf₁w, hσK q₀ hq₀]
     simp
 
-end L4a
+end ModelPolyhedralStokes
 
-section L7
+section ImagePolyhedronStokes
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
@@ -1228,9 +1117,9 @@ theorem Manifold.isLocallyPolyhedralAt_of_eventuallyEq {n : WithTop ℕ∞} {P :
     rw [map_id]
     exact nhdsWithin_eq_iff_eventuallyEqSet.2 h⟩
 
-/-- **A regular boundary point of a polyhedral germ is flat**: where `P` is near `z` a finite
-union of finite intersections of closed half-spaces and `z ∈ ∂P`, `P` is near `z` a closed
-half-space through `z` (L2c through the identity). -/
+/-- A regular boundary point of a polyhedral germ is flat: where `P` is near `z` a finite union of
+finite intersections of closed half-spaces and `z ∈ ∂P`, `P` is near `z` a closed half-space
+through `z` (`Manifold.exists_eventuallyEq_setOf_le_of_map_nhdsWithin_eq` at the identity). -/
 theorem Manifold.exists_eventuallyEq_setOf_le_of_mem_regularBoundary {P : Set E} {z : E}
     (hz : z ∈ Manifold.regularBoundary 𝓘(ℝ, E) 1 P)
     (hP : ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
@@ -1245,8 +1134,8 @@ theorem Manifold.exists_eventuallyEq_setOf_le_of_mem_regularBoundary {P : Set E}
       exact nhdsWithin_eq_iff_eventuallyEqSet.2 h)
   exact ⟨l, hl, h.trans hQ⟩
 
-/-- **A form `C¹` within `R` at `x` is `C¹` within `R` at `x` as a map into the model fibre** (on
-a model space a form is a map into the model fibre). -/
+/-- On a model space, a form `C¹` within `R` at `x` is `C¹` within `R` at `x` as a map into the
+model fibre. -/
 theorem DifferentialForm.contDiffWithinAt_of_contMDiffWithinAt {R : Set E} {x : E}
     {σ : Π x : E, TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] Trivial E W x}
     (hσ : ContMDiffWithinAt 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] W)) 1
@@ -1262,8 +1151,8 @@ theorem DifferentialForm.contDiffWithinAt_of_contMDiffWithinAt {R : Set E} {x : 
   rw [← hread]
   exact (contMDiffWithinAt_section.1 hσ).contDiffWithinAt
 
-/-- **A form `C¹` within `R` at the points of `S ∩ K` and vanishing off the closed `K` is `C¹` on
-`R ∩ O`** for some open `O ⊇ S` (on a model space a form is a map into the model fibre). -/
+/-- On a model space, a form `C¹` within `R` at the points of `S ∩ K` and vanishing off the closed
+`K` is `C¹` on `R ∩ O`, as a map into the model fibre, for some open `O ⊇ S`. -/
 theorem DifferentialForm.exists_isOpen_contDiffOn_of_contMDiffWithinAt {S K R : Set E}
     (hK : IsClosed K)
     {σ : Π x : E, TangentSpace 𝓘(ℝ, E) x [⋀^Fin k]→L[ℝ] Trivial E W x} (hσK : ∀ x ∉ K, σ x = 0)
@@ -1285,10 +1174,10 @@ theorem DifferentialForm.exists_isOpen_contDiffOn_of_contMDiffWithinAt {S K R : 
 
 variable [FiniteDimensional ℝ E]
 
-/-- **The image of a flat boundary point is a regular boundary point** of `h '' P` (Bourbaki
-11.2.1), when `h` is `C¹` on `P` with invertible derivative there, injective on `P`, and
-`invFunOn h P` is continuous within `h '' P` at `h z`: the local inverse of a `C¹` extension of
-`h` across the half-space straightens `h '' P`. -/
+/-- The image of a flat boundary point `z` is a regular boundary point of `h '' P` (Bourbaki
+11.3.2), when `h` is `C¹` on `P` with invertible derivative within `P` at `z`, injective on `P`,
+and `invFunOn h P` is continuous within `h '' P` at `h z`: the local inverse of a `C¹` extension
+of `h` across the half-space straightens `h '' P`. -/
 theorem Manifold.image_mem_regularBoundary_of_eventuallyEq_setOf_le {P : Set E} {z : E}
     {l : E →L[ℝ] ℝ} (hl : l ≠ 0) (hz : P =ᶠ[𝓝 z] {y | l y ≤ l z}) {h : E → E}
     (hh : ContDiffOn ℝ 1 h P) {L : E ≃L[ℝ] E} (hd : HasFDerivWithinAt h (L : E →L[ℝ] E) P z)
@@ -1303,7 +1192,7 @@ theorem Manifold.image_mem_regularBoundary_of_eventuallyEq_setOf_le {P : Set E} 
 
 variable [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)]
 
-/-- **No regular boundary point of the image over a part of `P` without interior**: if `P`
+/-- No point of the image over a part of `P` without interior is a regular boundary point: if `P`
 misses its interior on an open `U ∋ z`, is a polyhedral germ at `z`, and `invFunOn h P` is
 continuous within `h '' P` at `h z`, then near `h z` the image `h '' P` is the image of a Haar-null
 part of `P`, so `h z` is not adherent to the interior of `h '' P`. -/
@@ -1334,8 +1223,8 @@ theorem Manifold.image_notMem_regularBoundary_of_inter_interior_eq_empty {P U : 
   exact ((hTo.inter isOpen_interior).measure_pos Measure.addHaar ⟨y, hyT, hyI⟩).ne'
     (measure_mono_null (fun w hw ↦ hTS ⟨hw.1, interior_subset hw.2⟩) hS)
 
-/-- **The regular boundary of the image is the image of the regular boundary**, up to the image
-of the skeleton: at a point of `h '' P ∩ K` regular for `h '' P`, the preimage is a regular
+/-- The regular boundary of the image is the image of the regular boundary, up to the image of
+the skeleton: at a point of `h '' P ∩ K` regular for `h '' P`, the preimage is a regular
 boundary point of `P` or lies in `Z`, when near each point of `Kw ⊇ P ∩ h ⁻¹' K` off `Z` the set
 `P` fills an open set, misses its interior, or is a half-space. Interior points go to interior
 points (the inverse function theorem); where `P` has empty interior its image is Haar-null near
@@ -1374,10 +1263,10 @@ theorem Manifold.regularBoundary_image_inter_subset {P K Kw Z : Set E}
         (eventuallyEq_of_inter_eq hU hj hzU), rfl⟩
 
 open Classical in
-/-- **The region side over the image of a polyhedron**: the integral of `dσ` over `h '' P` is the
-integral over the interior of `P` of the pulled-back `h^* (dσ)`, signed by the determinant, `dσ`
-read within any `R ⊇ h '' P` (change of variables: the boundary of `P` near the compact
-`P ∩ h ⁻¹' K` is Haar-null and so is its image). -/
+/-- The region side of the Stokes formula over the image of a polyhedron: the integral of `dσ`
+over `h '' P` is the integral over the interior of `P` of the pulled-back `h^* (dσ)`, signed by
+the determinant, `dσ` read within any `R ⊇ h '' P` (change of variables: the boundary of `P` near
+the compact `P ∩ h ⁻¹' K` is Haar-null and so is its image). -/
 theorem DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_interior
     {P K R : Set E} (hK : IsClosed K)
     (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
@@ -1490,9 +1379,10 @@ variable {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [Finite
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in
 open Classical in
-/-- **The sheets of `P` read through `h` are the boundary of `h '' P`**: the sum over the sheets
-of `P` of the integrals of `h^* σ`, signed by `det dh`, read outward-first, is the boundary
-integral of `σ` along any parametrization `f` of the regular boundary of `h '' P`. -/
+/-- The sheets of `P` read through `h` are the boundary of `h '' P`: the sum over the sheets of
+`P` of the integrals of `h^* σ`, signed by `det dh`, read outward-first, is the boundary integral
+of `σ` along any parametrization `f` of the regular boundary of `h '' P` as in
+`DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq`. -/
 theorem DifferentialForm.sum_sheets_image_eq_densityIntegral_pullback
     [Fact (finrank ℝ ((Fin 0 → ℝ) × E₀) = k)] {P K Kw Z : Set E} (hK : IsCompact K)
     (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
@@ -1796,27 +1686,18 @@ theorem DifferentialForm.sum_sheets_image_eq_densityIntegral_pullback
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in
 open Classical in
-/-- **Stokes for the `C¹` image of a polyhedron** (Bourbaki, *Variétés* 11.3.4; L7, the class-`1`
-brick): `h`, `C¹` on `P` (near each of its points a finite union of finite intersections of closed
-half-spaces) with an invertible derivative within `P` at each point, injective on `P`, with
-`invFunOn h P` continuous within `h '' P` at the points of `h '' P ∩ K`, maps `P` into a closed
-convex `R` within which `σ` is `C¹` at the points of `h '' P ∩ K`, and `h '' P ∩ K` is compact;
-then the integral of `dσ` over `h '' P` is the integral of `σ` pulled back along any
-parametrization `f` of `h '' ∂P` near `K` (`C¹`, injective, covering it up to an `H^k`-null set),
-oriented outward-first. Forced: `hhe` (refute 6: the fold `P = Iio 0 ∪ Ici 1`, `h t = t` or
-`t - 1`, carries the edge `1 ∈ ∂P` to the interior point `0` of `h '' P = ℝ`, where no vector is
-outward and both orientations pass `hout`; the strip glued to a line `P = (0,1) × ℝ ∪ {2} × ℝ`,
-`h (2, b) = (1, b)`, forces it at `K`; global `hhe` is stronger than forced, the fold outside `K`),
-`hPK` (the open `P = (-1, 0)`), `IsLindelof (f ⁻¹' K)` (L4a's compiled falsifier at `h = id`,
-`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_image_polyhedron_ne`). The
-route's, not shown forced: `R` closed and convex (the smooth approximations of `h` stay in the
-closed convex hull of its values), the invertible derivative (outward vectors transport). Route:
-the region side is the interior integral of `h^* dσ` signed by `det dh`
-(`DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_interior`); the weak
-polyhedral Stokes of `PolyhedronApprox.lean` for the pair `h^* σ`, `h^* dσ`, with approximants
-pulled back along smooth approximations of `h` on convex cells
-(`exists_tendsto_pullback_of_convex`); the sheets of `P` read through `h` are B0-equivalent to `f`
-(`DifferentialForm.sum_sheets_image_eq_densityIntegral_pullback`). -/
+/-- **The Stokes formula for the `C¹` image of a polyhedron** (Bourbaki, *Variétés* 11.3.4): let
+`P` be near each of its points a finite union of finite intersections of closed half-spaces, and
+let `h` be `C¹` on `P`, injective there with invertible derivative within `P` at each point, with
+`invFunOn h P` continuous within `h '' P` at the points of `h '' P ∩ K`, mapping `P` into a closed
+convex `R` within which `σ` is `C¹` at the points of `h '' P ∩ K`, with `h '' P ∩ K` compact. Then
+the integral of `dσ` over `h '' P` is the integral of `σ` pulled back along any parametrization
+`f` of `h '' ∂P` near `K` (`C¹` and injective over `K`, with `f ⁻¹' K` Lindelöf, covering it up to
+an `H^k`-null set), oriented outward-first. Since `h^* σ` need not be `C¹`, the proof applies
+the polyhedral Stokes formula for approximable forms
+(`setIntegral_interior_eq_sum_sheets_of_tendsto`) to the pair `(h^* σ, h^* dσ)`, approximated by
+pull-backs along smooth approximations of `h` on convex cells
+(`exists_tendsto_pullback_of_convex`). -/
 theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
     {P R K : Set E} (hK : IsCompact K) (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
       (c : Fin a → Fin b → ℝ), P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -1997,9 +1878,9 @@ theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
     hcov hout
 
 open Classical in
-/-- **Stokes for the `C¹` image of a polyhedron, `h` an embedding of `P`** (the design's L7): L7
-with `invFunOn h P` continuous on all of `h '' P`, which gives L7's `hhe` at the points of
-`h '' P ∩ K`. -/
+/-- **The Stokes formula for the `C¹` image of a polyhedron, `h` an embedding of `P`**:
+`DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq` with `invFunOn h P` continuous on
+all of `h '' P`. -/
 theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq_of_continuousOn
     {P R K : Set E} (hK : IsCompact K) (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
       (c : Fin a → Fin b → ℝ), P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -2029,7 +1910,7 @@ theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq_of_continu
   DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq hK hP hR hRc hh hhd hhi
     (fun y hy ↦ hhe y hy.1) hhR hPK hσK hσ o hf hfi hL hfr hcov hout
 
-end L7
+end ImagePolyhedronStokes
 
 section BoundaryIntegrability
 
@@ -2043,7 +1924,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
 omit [FiniteDimensional ℝ E₀] [Fact (finrank ℝ E₀ = k)] in
-/-- **The boundary density through a straightening, read in the chart at `x`** (pointwise): at a
+/-- The boundary density through a straightening, read in the chart at `x`, pointwise: at a
 parameter `q` where the orientation of `f` is outward-first, `φ` carries `A` near `f q` into
 `{ℓ ≤ ℓ (φ (f q))}` with derivative `D₀` read from the chart at `x`, and a frame `b` reads in
 that chart as `F` with `D₀ ∘ F = L ∘ a` (`L` into `ker ℓ`, unit normal `n`), the boundary density
@@ -2092,7 +1973,7 @@ theorem DifferentialForm.orientedDensity_pullback_eq_smul_of_tangentCoordChange
     Orientation.frameSign_ite_comp ζ₀ (Manifold.det_tangentCoordChange_ne_zero I hq),
     Orientation.frameSign_comp, ContinuousLinearEquiv.det_coe_symm, sign_inv, ← hξ, hDf]
 
-/-- **The boundary density read in a chart of the parameter space** (pointwise): at `z` in the
+/-- The boundary density read in a chart of the parameter space, pointwise: at `z` in the
 chart at `c`, where `f` reads in the chart at `x` with derivative `F'` and `L ∘ Ψ' = D₀ ∘ F'`
 (`D₀` the chart derivative of the straightening, `L` into `ker ℓ`), the chart density is
 `|det Ψ'|` times `± ξ.frameSign e` times the straightened form on `L ∘ e`. -/
@@ -2160,9 +2041,9 @@ theorem DifferentialForm.chartDensity_orientedDensity_pullback_eq [IsManifold I�
         (congrArg ContinuousLinearMap.det hD₀) hinv)))))
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E₀] in
-/-- **The sheet map in charts** (S2): where `f` is `C¹` into the domain `C` of a straightening `φ`
-and `φ ∘ f` lies in the hyperplane `{ℓ = c'}`, the map `Linv (φ ∘ f - p)` read in the chart at
-`c` has derivative `Linv ∘ dφ ∘ df` within the model range, and `dφ ∘ df` lands in `ker ℓ`. -/
+/-- The sheet map in charts: where `f` is `C¹` into the domain `C` of a straightening `φ` and
+`φ ∘ f` lies in the hyperplane `{ℓ = c'}`, the map `Linv (φ ∘ f - p)` read in the chart at `c` has
+derivative `Linv ∘ dφ ∘ df` within the model range, and `dφ ∘ df` lands in `ker ℓ`. -/
 theorem Manifold.hasFDerivWithinAt_comp_extChartAt_symm_of_hyperplane [IsManifold I₀ 1 M₀]
     {f : M₀ → M} {c : M₀} {V : Set M₀} (hVo : IsOpen V) (hf : ∀ q ∈ V, ContMDiffAt I₀ I 1 f q)
     {x : M} {C : Set M} (hCs : C ⊆ (extChartAt I x).source) (hfC : ∀ q ∈ V, f q ∈ C)
@@ -2212,9 +2093,9 @@ theorem Manifold.hasFDerivWithinAt_comp_extChartAt_symm_of_hyperplane [IsManifol
           (hev.mono fun z' hz' ↦ (congrArg ℓ hz'.1).trans hz'.2)
           ((congrArg ℓ (hev.self_of_nhdsWithin hzr).1).trans (hev.self_of_nhdsWithin hzr).2))) w⟩
 
-/-- **The sheet map is a local isomorphism at an immersed point** (S2): at `q ∈ V` with
-`mfderiv f q` injective, the map `Linv (φ ∘ f - p)` into the model of the hyperplane has
-invertible derivative. -/
+/-- The sheet map is a local isomorphism at an immersed point: at `q ∈ V` with `mfderiv f q`
+injective, the map `Linv (φ ∘ f - p)` into the model of the hyperplane has invertible
+derivative. -/
 theorem Manifold.isInvertible_mfderiv_of_hyperplane [IsManifold I₀ 1 M₀]
     {f : M₀ → M} {c : M₀} {V : Set M₀} (hVo : IsOpen V) (hVs : V ⊆ (extChartAt I₀ c).source)
     (hf : ∀ q ∈ V, ContMDiffAt I₀ I 1 f q)
@@ -2268,10 +2149,10 @@ theorem Manifold.isInvertible_mfderiv_of_hyperplane [IsManifold I₀ 1 M₀]
   exact (DFunLike.congr_fun (hd.fderivWithin (I₀.uniqueDiffOn _
     (extChartAt_target_subset_range c hz.1))) w).trans (DFunLike.congr_fun he w).symm
 
-/-- **A piece of the boundary parametrization is integrable** (S2, one sheet): on a measurable
-`S` inside an open `V` of the chart domain at `c` on which `f` is `C¹` and injective and lands in
-a domain `C` where the straightening `φ` is injective with invertible chart derivative and
-carries `f` into the hyperplane `{ℓ = c'}` with `A` on the side `{ℓ ≤ c'}`, the chart density is
+/-- A piece of the boundary parametrization on one sheet is integrable: on a measurable `S`
+inside an open `V` of the chart domain at `c` on which `f` is `C¹` and injective and lands in a
+domain `C` where the straightening `φ` is injective with invertible chart derivative and carries
+`f` into the hyperplane `{ℓ = c'}` with `A` on the side `{ℓ ≤ c'}`, the chart density is
 integrable, with integral of its norm at most `Cb` times the measure of the image of `S` in the
 hyperplane (`Cb` a bound for the straightened form). -/
 theorem DifferentialForm.integrableOn_chartDensity_of_hyperplane [IsManifold I₀ 1 M₀]
@@ -2462,9 +2343,9 @@ theorem DifferentialForm.orientedDensity_pullback_eq_zero_of_eq_zero
   simp [DifferentialForm.orientedDensity, DifferentialForm.pullback_apply, h]
 
 omit [FiniteDimensional ℝ E₀] [Fact (finrank ℝ E₀ = k)] in
-/-- **The boundary density lives over the interior of `K`**: where it is nonzero, the form is
-nonzero at the image point, which therefore lies in the interior of `K` (the form is `C¹` along
-`A ∩ K` and vanishes off `K`). -/
+/-- The boundary density lives over the interior of `K`: where it is nonzero, the form is nonzero
+at the image point, which therefore lies in the interior of `K` (the form is `C¹` along `A ∩ K`
+and vanishes off `K`). -/
 theorem DifferentialForm.mem_interior_of_orientedDensity_pullback_ne_zero
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
     (hodd : ∀ x o, η x (-o) = -η x o) {A K : Set M} (hηK : ∀ x ∉ K, η x = 0)
@@ -2484,7 +2365,7 @@ theorem DifferentialForm.mem_interior_of_orientedDensity_pullback_ne_zero
       (hη (f q) ⟨Manifold.regularBoundary_subset I 1 A (hfr q hK), hK⟩).choose_spec h
   · exact hηK _ hK
 
-/-- **A sheet of the boundary parametrization near a point** (S2): at `q` where `f q` lies in
+/-- A sheet of the boundary parametrization near a point: at `q` where `f q` lies in
 the interior of `K` and of a compact domain `C` of a polyhedral straightening, off the skeleton,
 with `mfderiv f q` injective, one face `{s ℓ i j ≤ s c i j}` of the polyhedron is the half-space
 of every point of an open `V ∋ q`, on which `f` stays over `interior K ∩ C`, lands in the face's
@@ -2564,7 +2445,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {k : ℕ} [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
 omit [IsManifold I 1 M] [IsManifold I₀ 1 M₀] in
-/-- **An outward-first orientation at a regular boundary point makes `mfderiv f` injective**
+/-- An outward-first orientation at a regular boundary point makes `mfderiv f` injective
 (`Manifold.injective_mfderiv_and_mem_range_iff` at the outward functional of the point). -/
 theorem Manifold.injective_mfderiv_of_frameSign_eq {A : Set M} {f : M₀ → M} {y : M₀}
     (hy : f y ∈ Manifold.regularBoundary I 1 A)
@@ -2579,7 +2460,7 @@ theorem Manifold.injective_mfderiv_of_frameSign_eq {A : Set M} {f : M₀ → M} 
       hout ξ u w ((Manifold.exists_outward_of_mem_regularBoundary I hy).choose_spec.2 u hu)).1
 
 include k in
-/-- **An immersive interior parameter over `interior K` covers a neighbourhood in `∂A`**: `f u`
+/-- An immersive interior parameter over `interior K` covers a neighbourhood in `∂A`: `f '' u`
 contains `O ∩ ∂A` for an open `O ∋ f y`, whenever `u ∈ 𝓝 y`. The straightening of `∂A` at `f y`,
 read as a one-face polyhedron, gives a sheet (`Manifold.exists_isOpen_sheet`) on which `f` lands
 in the face hyperplane with invertible projected derivative, hence covers a neighbourhood there
@@ -2645,7 +2526,7 @@ variable [MeasurableSpace E₀] [BorelSpace E₀]
 
 include k
 
-/-- **The parameters over `interior K` form a second countable space** once `∂A ∩ interior K`
+/-- The parameters over `interior K` form a second countable space once `∂A ∩ interior K`
 does and is Hausdorff: for `f` `C¹`, injective and into `∂A` over `interior K`, immersive off a
 chart-null `N`. Its continuous injection into `∂A ∩ interior K` carries open sets to sets with
 nonempty interior (`Manifold.exists_isOpen_inter_regularBoundary_subset_image` at an interior
@@ -2687,7 +2568,7 @@ theorem Manifold.secondCountable_preimage_interior {A K : Set M}
   obtain ⟨_, ⟨w, hwu, rfl⟩, hwz⟩ := hOs ⟨hz, z.2.1⟩
   exact ⟨w, hwu, Subtype.ext hwz⟩
 
-/-- **The parameters over `interior K` are second countable** when `M` is Hausdorff and
+/-- The parameters over `interior K` are second countable when `M` is Hausdorff and
 `A ∩ interior K` lies in a Lindelöf set `S` (for instance the compact `A ∩ K`), with `f`
 outward-first off a chart-null set: `Manifold.secondCountable_preimage_interior`, the outward
 orientation making `f` immersive (`Manifold.injective_mfderiv_of_frameSign_eq`). -/
@@ -2711,7 +2592,7 @@ theorem Manifold.secondCountable_preimage_interior_of_isLindelof [T2Space M] {A 
   exact Manifold.secondCountable_preimage_interior I (k := k) hf hfi hfr (fun y₀ _ ↦ hN y₀)
     fun y hy hyN ↦ Manifold.injective_mfderiv_of_frameSign_eq I (hfr y hy) (hNo y hy hyN)
 
-/-- **The parameters over `interior K` are second countable** when `interior K` lies in one chart
+/-- The parameters over `interior K` are second countable when `interior K` lies in one chart
 domain, with no Hausdorff or compactness hypothesis: the chart domain is second countable and
 Hausdorff (`Manifold.secondCountable_preimage_interior`). -/
 theorem Manifold.secondCountable_preimage_interior_of_subset_source {A K : Set M} {x₀ : M}
@@ -2739,7 +2620,7 @@ theorem Manifold.secondCountable_preimage_interior_of_subset_source {A K : Set M
   exact Manifold.secondCountable_preimage_interior I (k := k) hf hfi hfr (fun y₀ _ ↦ hN y₀)
     fun y hy hyN ↦ Manifold.injective_mfderiv_of_frameSign_eq I (hfr y hy) (hNo y hy hyN)
 
-/-- **Every set of parameters over `interior K` is Lindelöf**, under the hypotheses of
+/-- Every set of parameters over `interior K` is Lindelöf, under the hypotheses of
 `Manifold.secondCountable_preimage_interior`. -/
 theorem Manifold.isLindelof_of_subset_preimage_interior {A K : Set M}
     [SecondCountableTopology (Manifold.regularBoundary I 1 A ∩ interior K : Set M)]
@@ -2756,9 +2637,9 @@ theorem Manifold.isLindelof_of_subset_preimage_interior {A K : Set M}
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- **`f` carries the exceptional parameters over `interior K` to an `H^k`-null set**: for every
-chart-null `N'`, the parameters over `interior K` in `N'` or in `∂M₀` (critical or not) have an
-image whose reading in every chart of `M` is `H^k`-null. The parameters are Lindelöf
+/-- The map `f` carries the exceptional parameters over `interior K` to an `H^k`-null set: for
+every chart-null `N'`, the parameters over `interior K` in `N'` or in `∂M₀` (critical or not) have
+an image whose reading in every chart of `M` is `H^k`-null. The parameters are Lindelöf
 (`Manifold.isLindelof_of_subset_preimage_interior`) and `f` is `C¹` there
 (`Manifold.hausdorffMeasure_extChartAt_image_eq_zero`); no invariance of domain. -/
 theorem Manifold.hausdorffMeasure_image_exceptional_eq_zero {A K : Set M}
@@ -2799,14 +2680,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
-/-- **The boundary side is integrable** (S2, Bourbaki 11.3.4: "`ω|∂A` est intégrable dans
-`∂A`"): with `A` polyhedral at every point of the compact `A ∩ K`, the pullback density along an
-injective `C¹` parametrization `f` of the regular boundary is integrable, for every `ĩ`
-outward-first off a chart-null set of `M₀` and every orientation field `o₀`. Route: finitely many
-compact straightening neighbourhoods cover `A ∩ K`; off the chart-null set, the skeleton and `∂M₀`,
+/-- **The boundary side of the Stokes formula is integrable** (Bourbaki, *Variétés* 11.3.4:
+"`ω|∂A` est intégrable dans `∂A`"): with `A` polyhedral at every point of the compact `A ∩ K`, the
+pullback density along an injective `C¹` parametrization `f` of the regular boundary is
+integrable, for every `ĩ` outward-first off a chart-null set of `M₀` and every orientation field
+`o₀`; `K` need not be closed, and `M` is of class `C¹`. In the proof, finitely many compact
+straightening neighbourhoods cover `A ∩ K`, and off the chart-null set, the skeleton and `∂M₀`,
 `f` reads on a sheet of one face hyperplane (`Manifold.exists_isOpen_sheet`), whose projection
-bounds each chart piece by the area of its image (`integrableOn_chartDensity_of_hyperplane`), and
-the images of one sheet are disjoint in a ball. No closedness of `K`, class `1` on `M`.
+bounds each chart piece by the area of its image
+(`DifferentialForm.integrableOn_chartDensity_of_hyperplane`).
 `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` asks `T2Space` only of an open
 `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space
@@ -3089,9 +2971,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-/-- **`d (χ τ) - χ dτ` in a chart**: for `χ` on the model, differentiable at the chart image of
-`p`, and `τ` differentiable at `p`, the defect of `d` on `(χ ∘ chart) • τ`, on a frame carried
-from the chart, is bounded by `‖Dχ‖` times the values of `τ` on the faces of the frame. -/
+/-- The Leibniz defect `d (χ τ) - χ dτ` in a chart: for `χ` on the model, differentiable at the
+chart image of `p`, and `τ` differentiable at `p`, the defect of `d` on `(χ ∘ chart) • τ`, on a
+frame carried from the chart, is bounded by `‖Dχ‖` times the values of `τ` on the faces of the
+frame. -/
 theorem DifferentialForm.norm_extDeriv_smul_extChartAt_sub_le {k : ℕ} {x₀ p : M}
     (hp : p ∈ (extChartAt I x₀).source) {χ : E → ℝ}
     (hχ : DifferentiableAt ℝ χ (extChartAt I x₀ p))
@@ -3271,19 +3154,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
 open Classical in
-/-- **Stokes near one polyhedral point** (the local step of L4b-i): at a point where `A` is
-polyhedral through a `C¹` straightening there is an open `V`, inside the chart domain at the point,
-such that Stokes holds for every twisted form vanishing off a compact closed `K ⊆ V` with
-`f ⁻¹' K` Lindelöf (L4b-i discharges this at its frontier cutoffs by
-`Manifold.secondCountable_preimage_interior_of_subset_source`). Route: push the form forward along
-the chart `ψ` at `x₀` (`σ = η ∘ (dψ)⁻¹` at the orientation `dψ` carries from a fixed one of the
-model, `C¹` within the model range through the `C²` chart inverse), so that `A` near `K` reads as
-the `C¹` image `ψ ∘ g` of the polyhedral piece `φ (A ∩ V)` under the left inverse `g` of the
-straightening `φ`; apply Stokes for the `C¹` image of a polyhedron (L7) with the parametrization
-`ψ ∘ f`, and come back: the region side by the change of variables across `ψ` off the chart-null
-boundary of `M` (`extDeriv_pullback`), the boundary side pointwise (`pullback_comp`), the
-outward-first orientation through `dψ` (an outward direction of the image increases the
-half-space form of the straightened piece, `pos_of_eventually_notMem_image`). -/
+/-- **The Stokes formula near one polyhedral point**: at a point `x₀` where `A` is polyhedral
+through a `C¹` straightening there is an open `V ∋ x₀`, inside the chart domain at `x₀`, such that
+the Stokes formula holds for every twisted form vanishing off a compact closed `K ⊆ V`, with
+`f ⁻¹' K` Lindelöf. This is the local step of
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space`, which
+discharges the Lindelöf hypothesis by `Manifold.secondCountable_preimage_interior_of_subset_source`.
+The proof pushes the form to the model along the chart `ψ` at `x₀`, `C¹` within the model range
+since the chart inverse is `C²`, where `A` near `K` is the `C¹` image `ψ ∘ g` of a polyhedral piece
+under the left inverse `g` of the straightening, and applies
+`DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq` along `ψ ∘ f`. -/
 theorem DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq {A : Set M} {x₀ : M}
     (hx₀ : Manifold.IsLocallyPolyhedralAt I 1 A x₀) :
     ∃ V : Set M, IsOpen V ∧ x₀ ∈ V ∧ V ⊆ (extChartAt I x₀).source ∧
@@ -3942,11 +3822,12 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nh
     (hst (χ m) (hχs m) (hχn m)).symm.trans (hread _ (hηKm m))))
 
 open Classical in
-/-- **Stokes with `A` polyhedral at every point of `A ∩ K`** (L4b-i, Bourbaki 11.3.4): the integral
-over `A` of the twisted `d η` is the boundary integral along any injective, outward-first `C¹`
-parametrization of `∂A ∩ K` up to `H^k`-null sets. A partition of unity reduces to straightening
-charts; frontier cutoffs reduce each piece to the second-countable parameter space over the
-interior of its support, where Stokes for the `C¹` image of a polyhedron (L7) applies.
+/-- **The Stokes formula with `A` polyhedral at every point of `A ∩ K`** (Bourbaki, *Variétés*
+11.3.4): the integral over `A` of the twisted `d η` is the boundary integral along any injective,
+outward-first `C¹` parametrization of `∂A ∩ K` up to `H^k`-null sets. The proof reduces by a
+partition of unity to straightening charts, and by frontier cutoffs to the second countable
+parameter space over the interior of the support of each piece, where
+`DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq` applies.
 `DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null` asks `T2Space` only
 of an open `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space
@@ -4133,15 +4014,15 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_
       (hcov x₁)) ⟨N, hN, fun y hy ↦ hNo y hy.1.2⟩ o o₀
 
 open Classical in
-/-- **Stokes in one chart domain off an `H^k`-null set** (the local step of L4b-iii): for `η`
-vanishing off a closed `K` inside the domain of the chart at `x₀`, with `A` polyhedral at the
-points of `A ∩ K` off `Z`, and a boundary density dominated by an integrable one, the boundary
-density is integrable and Stokes holds. Route: the points of `A ∩ K` where `A` is not polyhedral
-form a compact set (polyhedrality is open) whose chart image is `H^k`-null; capacity cutoffs `χ_m`
-there (F8) make `χ_m η` polyhedral along its support, where L4b-i applies; then `m → ∞`: on the
-region side the Leibniz defect is bounded by `‖Dχ_m‖` in the one chart and the rest is dominated
-convergence, on the boundary side dominated convergence for the density integral, the cutoffs
-tending to `1` off the immersed preimage of an `H^k`-null set.
+/-- **The Stokes formula in one chart domain off an `H^k`-null set**: for `η` vanishing off a
+closed `K` inside the domain of the chart at `x₀`, with `A` polyhedral at the points of `A ∩ K`
+off `Z`, and a boundary density dominated by an integrable one, the boundary density is
+integrable and the Stokes formula holds. The points of `A ∩ K` where `A` is not polyhedral form a
+compact set with `H^k`-null chart image, so the proof applies
+`DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_hausdorffMeasure_null_of_t2Space` to
+`χ_m η` for capacity cutoffs `χ_m` there and lets `m → ∞`: on the region side the Leibniz defect
+is bounded by `‖Dχ_m‖` in the one chart, and on the boundary side the cutoffs tend to `1` off the
+preimage of an `H^k`-null set.
 `DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source` drops
 `T2Space M`. -/
 theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space
@@ -4257,7 +4138,7 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
     (Fact.out : finrank ℝ E = k + 1)).orientation, trivial⟩
   obtain ⟨oc, hoc⟩ : ∃ oc : M → Orientation ℝ E (Fin (k + 1)),
       oc = fun p ↦ if 0 < (tangentCoordChange I x₀ p p).det then o₁ else -o₁ := ⟨_, rfl⟩
-  -- Stokes for each `χ_m η` (L4b-i)
+  -- Stokes for each `χ_m η`
   have hstokes : ∀ m, Manifold.densityIntegral I (DifferentialForm.orientedDensity I oc fun x ↦
       if x ∈ A then DifferentialForm.twistedExtDeriv I
         (fun x o' ↦ χ m (extChartAt I x₀ x) • η x o') x (oc x) else 0) =
@@ -4487,25 +4368,21 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
   · simp only [ite_eq_right hx, neg_zero]
 
 open Classical in
-/-- **Stokes for a locally polyhedral set** (Bourbaki, *Variétés* 11.3.4), for a TWISTED
-`k`-form `η` (odd in the orientation): no orientation of `M` is asked. `A` is locally polyhedral
-through `C^1` straightenings at the points of the compact `A ∩ K` off an exceptional set `Z` whose
-chart images are `H^k`-null (`K` closed, `K ⊇ Supp η`, `η` `C^1` along `A ∩ K`). The boundary term
-is ONE integral over any `f : M₀ → M`, `C^1` and injective over `K`, meeting `K` inside `∂A`,
-missing only an `H^k`-null part of `∂A ∩ K`, and pulled back by the orientation `ĩ` of `f` that is
-outward-first (11.2.1) off a chart-null set of `M₀`; `hout` is chart-invariant. The boundary
+/-- **The Stokes formula for a locally polyhedral set** (Bourbaki, *Variétés* 11.3.4), for a
+twisted `k`-form `η`, odd in the orientation, so that no orientation of `M` is asked. `A` is
+locally polyhedral through `C¹` straightenings at the points of the compact `A ∩ K` off a set `Z`
+whose chart images are `H^k`-null (`K` closed, `η` zero off `K` and `C¹` along `A ∩ K`). The
+boundary term is one integral along any `f : M₀ → M`, `C¹` and injective over `K`, mapping
+`f ⁻¹' K` into `∂A`, missing only an `H^k`-null part of `∂A ∩ K`, and pulled back by the
+orientation `ĩ` of `f` that is outward-first (11.2.1) off a chart-null set of `M₀`. The boundary
 density is asked integrable (`hbi`); at `Z = ∅` this is
-`densityIntegrable_pullback_of_regularBoundary_of_t2Space`. Both sides are read against ANY
-orientation fields `o`, `o₀` (`orientedDensity_eq_of_odd`).
+`DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space`. Both sides are read
+against arbitrary orientation fields `o`, `o₀` (`DifferentialForm.orientedDensity_eq_of_odd`), and
+no Lindelöf hypothesis on `f ⁻¹' K` is asked (`Manifold.secondCountable_preimage_interior`).
 
-`IsLindelof (f ⁻¹' K)` is not a hypothesis. The parameters over `interior K` are second countable
-under the others (`Manifold.secondCountable_preimage_interior`: ccc from `hout` and the inverse
-function theorem, then the injective Poincaré–Volterra lemma), and a band cutoff at
-`A ∩ frontier K`, where `η` vanishes, reduces to them. It stays forced in L4a, L7 and B0
-(`PolyhedronWitness`, `BoundarySideWitness`). Route: a finite partition of unity into chart
-domains near `A ∩ K` (F3) splits both sides; each piece is Stokes in one chart domain off `Z`
-(`DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space`),
-its boundary side dominated by the boundary side of `η`.
+The proof splits `η` by a finite partition of unity into chart domains near `A ∩ K` and applies
+`DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space` to
+each piece, whose boundary density is dominated by that of `η`.
 `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks `T2Space` only
 of an open `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space
