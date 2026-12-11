@@ -473,7 +473,7 @@ theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsLeviCivitaConne
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
         (mfderiv I J f x w) :=
   hcov.mfderiv_curvatureTensor_of_isometry hcovN (contMDiffAt_three_of_isometry hx hf hdim hiso)
-    le_rfl hdim hiso u v w
+    hdim hiso u v w
 
 /-- **Einstein's equation is covariant at a point under `C²` local isometries** of `C²` metrics:
 `G + Λ g = κ f^* T` holds at an interior point `x` iff `G + Λ g = κ T` holds at `f x`. -/
@@ -488,7 +488,7 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsLeviCivi
       covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.innerSL :
         TangentSpace J (f x) →L[ℝ] TangentSpace J (f x) →L[ℝ] ℝ) = κ • T (f x) :=
   hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN
-    (contMDiffAt_three_of_isometry hx hf hdim hiso) le_rfl hdim hiso
+    (contMDiffAt_three_of_isometry hx hf hdim hiso) hdim hiso
 
 /-- **Solutions of Einstein's equation pull back along `C²` local isometries** of `C²` metrics,
 on a manifold without boundary. -/
@@ -500,7 +500,7 @@ theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   hcov.satisfiesEinstein_mpullbackBilin hcovN (fun x ↦ contMDiffAt_three_of_isometry
-    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) le_rfl hdim hiso h
+    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso h
 
 /-- **General covariance of Einstein's equation for `C²` local isometries** of `C²` metrics:
 along a surjective one, on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff
@@ -514,7 +514,7 @@ theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T :=
   hcov.satisfiesEinstein_mpullbackBilin_iff hcovN (fun x ↦ contMDiffAt_three_of_isometry
-    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) le_rfl hdim hiso hsurj
+    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso hsurj
 
 end IsLeviCivitaConnection
 

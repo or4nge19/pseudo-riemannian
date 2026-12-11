@@ -31,6 +31,14 @@ pulled-back equation.
 a pseudo-Euclidean space `V ≠ 0` is an analytic local isometry. For the source `T` equal to the
 metric at the origin and zero elsewhere, `V \ {0}` solves `G = f^* T`, while `V` does not solve
 `G = T`.
+
+**Equal dimension is forced in the equivalence too.** `ℝ` with the discrete topology is a
+`0`-dimensional analytic manifold, and the identity onto `ℝ` is an analytic surjective isometry:
+every form vanishes on the `0`-dimensional side, so it solves the pulled-back equation `G + g = 0`,
+which `ℝ` does not solve.
+
+**General covariance on one manifold.** The metric-level equivalence applies to the two metrics
+`σ^* η` and `η` of `F × ℝ` (`satisfiesEinstein_shearMetric`).
 -/
 
 public noncomputable section
@@ -142,7 +150,20 @@ theorem isEinsteinVacuum_shearMetric :
   have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).satisfiesEinstein_mpullbackBilin (instN := tangentPseudoInnerProductSpace (F × ℝ))
     isLeviCivitaConnection_trivialTangent
-    (shear F).contMDiff le_top rfl (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
+    ((shear F).contMDiff.of_le le_top) rfl (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
+  rwa [mpullbackBilin_zero] at h
+
+/-- **General covariance on one manifold, for the metrics**: `σ^* η` solves Einstein's vacuum
+equation of the metric, by `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` for the two
+metrics `σ^* η` and `η` of `F × ℝ`, told apart by naming the instance argument. -/
+theorem satisfiesEinstein_shearMetric :
+    letI := (shearMetric F).toPseudoInnerProductSpace
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 0 1 0 := by
+  let _ := (shearMetric F).toPseudoInnerProductSpace
+  have h := (PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff
+    (instN := tangentPseudoInnerProductSpace (F × ℝ)) ((shear F).contMDiff.of_le le_top) rfl
+    (fun _ _ _ ↦ rfl) (shear F).surjective (Λ := 0) (κ := 1) (T := 0)).2
+    (satisfiesEinstein_minkowski F)
   rwa [mpullbackBilin_zero] at h
 
 /-- **The Levi-Civita connection of `σ^* η` on constant fields** is
@@ -162,7 +183,7 @@ theorem leviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
   have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).mfderiv_apply_eq_apply_mfderiv (instN := tangentPseudoInnerProductSpace (F × ℝ))
     isLeviCivitaConnection_trivialTangent
-    ((shear F).contMDiff p) le_top rfl (.of_forall fun _ _ _ ↦ rfl) hY hY'
+    (((shear F).contMDiff p).of_le le_top) rfl (.of_forall fun _ _ _ ↦ rfl) hY hY'
     (.of_forall fun y ↦ mfderiv_shear F y w) v
   apply ((shear F).isInvertible_mfderiv (by simp) (x := p)).injective
   refine h.trans ((trivialTangent_apply (shearField F w) (shear F p) _).trans ?_)
@@ -318,7 +339,7 @@ theorem satisfiesEinstein_punctured_and_not [Nontrivial V] :
   refine ⟨fun x ↦ ?_, fun h ↦ ?_⟩
   · refine ((isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, V)
       ).einsteinTensor_add_smul_eq_iff_of_isometry isLeviCivitaConnection_trivialTangent
-      (contMDiff_subtype_val (n := ω) x) le_top rfl
+      (contMDiff_subtype_val x) rfl
       (.of_forall (Opens.isIsometricImmersion_subtypeVal (punctured V)).inner_mfderiv)).2 ?_
     have hx : (x : V) ≠ 0 := x.2
     simp only [pointSource, hx, ↓reduceIte]
@@ -333,5 +354,76 @@ theorem satisfiesEinstein_punctured_and_not [Nontrivial V] :
     linarith
 
 end Punctured
+
+/-! ### Equal dimension is forced in the equivalence -/
+
+section Discrete
+
+/-- `ℝ` with the discrete topology, a `0`-dimensional analytic manifold. -/
+@[expose] def DiscreteReal : Type := ℝ
+
+instance : TopologicalSpace DiscreteReal := ⊥
+
+instance : DiscreteTopology DiscreteReal := ⟨rfl⟩
+
+local notation "E₀" => EuclideanSpace ℝ (Fin 0)
+
+instance : ChartedSpace E₀ DiscreteReal := ChartedSpace.ofDiscreteTopology
+
+instance : IsManifold 𝓘(ℝ, E₀) ω DiscreteReal := IsManifold.of_discreteTopology _
+
+instance (x : DiscreteReal) : PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, E₀) x) :=
+  inferInstanceAs (PseudoInnerProductSpace ℝ E₀)
+
+instance : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, E₀) ω E₀
+    (TangentSpace 𝓘(ℝ, E₀) : DiscreteReal → Type _) :=
+  ⟨⟨fun _ ↦ PseudoInnerProductSpace.innerSL, contMDiff_of_discreteTopology, fun _ _ _ ↦ rfl⟩⟩
+
+/-- The identity of `ℝ`, from the discrete topology to the usual one. -/
+@[expose] def discreteRealId : DiscreteReal → ℝ := fun x ↦ (x : ℝ)
+
+attribute [local instance] tangentPseudoInnerProductSpace
+
+/-- Every form on a tangent space of `DiscreteReal` vanishes. -/
+theorem form_eq_of_discreteReal (x : DiscreteReal)
+    (A B : TangentSpace 𝓘(ℝ, E₀) x →L[ℝ] TangentSpace 𝓘(ℝ, E₀) x →L[ℝ] ℝ) : A = B := by
+  ext u v
+  have hu : u = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
+  rw [hu, map_zero, map_zero]
+
+/-- **Equal dimension is forced in the equivalence**
+`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`: the identity onto `ℝ` from the
+`0`-dimensional `DiscreteReal` is analytic, surjective and isometric, the pulled-back equation
+`G + g = 0` holds on `DiscreteReal`, where every form vanishes, and `G + g = 0` fails on `ℝ`. -/
+theorem satisfiesEinstein_discreteReal_and_not :
+    ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) ω discreteRealId ∧
+      (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
+        inner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x u)
+          (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x w) = inner ℝ u w) ∧
+      Function.Surjective discreteRealId ∧ Module.finrank ℝ E₀ ≠ Module.finrank ℝ ℝ ∧
+      PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
+        (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId 0) ∧
+      ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 1 1 0 := by
+  refine ⟨contMDiff_of_discreteTopology, fun x u w ↦ ?_, fun y ↦ ⟨y, rfl⟩, by simp,
+    fun x ↦ form_eq_of_discreteReal x _ _, not_satisfiesEinstein_vectorSpace ℝ one_ne_zero⟩
+  have hu : u = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
+  have hw : w = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
+  rw [hu, hw, map_zero, PseudoInnerProductSpace.inner_zero_left,
+    PseudoInnerProductSpace.inner_zero_left]
+
+/-- **`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` without equal dimension is
+false.** -/
+theorem not_forall_satisfiesEinstein_mpullbackBilin_iff :
+    ¬ ∀ f : DiscreteReal → ℝ, ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) 3 f →
+      (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
+        inner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x u) (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x w) =
+          inner ℝ u w) → Function.Surjective f →
+      (PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
+          (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f 0) ↔
+        PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 1 1 0) := fun h ↦
+  let ⟨hf, hiso, hs, _, hL, hR⟩ := satisfiesEinstein_discreteReal_and_not
+  hR ((h discreteRealId (hf.of_le le_top) hiso hs).1 hL)
+
+end Discrete
 
 end CovarianceTest

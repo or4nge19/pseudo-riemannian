@@ -43,15 +43,24 @@ those of the Einstein tensor, met by a `C²` metric on a `C³` manifold.
 connection that is not Levi-Civita solves the vacuum equation,
 `isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`, and the Levi-Civita connection does not). The
 metric is preserved: FORCED (the shear `(x, t) ↦ (x, t + ⟪x, x⟫)` of Minkowski space,
-`tests/Covariance.lean`). Equal dimension: FORCED (the round `S³ ⊂ ℝ⁴`, an isometric immersion of
-a curved hypersurface into flat space, `tests/Covariance.lean`); in the equivalence it follows
-from surjectivity by Sard's theorem when `M` is second countable, and fails without it (an
-uncountable discrete set onto `ℝ`). Surjectivity in the equivalence: FORCED (the inclusion of
-`V \ {0}` into a pseudo-Euclidean space, `tests/Covariance.lean`). The map is `C³`: ROUTE (the test
-field `mpullback f Z'` must be `C²`; a `C²` local isometry of `C²` metrics is `C³` by
-`∂²f = df Γ_M - Γ_N (df, df)`, which the tree does not have). `IsManifold 2`,
-`ContMDiffVectorBundle 2`, `T2Space`, a `C¹` metric and `C¹` connections: ROUTE (the signatures of
-`curvatureTensor` and `mfderiv_apply_eq_of_related`).
+`tests/Covariance.lean`). Equal dimension: FORCED, compiled (the round `S³ ⊂ ℝ⁴`, an isometric
+immersion of a curved hypersurface into flat space, `tests/Covariance.lean`); in the equivalence
+it follows from surjectivity by Sard's theorem when `M` is second countable (argued), and fails
+without it, compiled: `ℝ` with the discrete topology is a `0`-dimensional analytic manifold, and
+the identity onto `ℝ` is an analytic surjective isometry
+(`CovarianceTest.not_forall_satisfiesEinstein_mpullbackBilin_iff`). Surjectivity in the
+equivalence: FORCED, compiled (the inclusion of `V \ {0}` into a pseudo-Euclidean space, with a
+source discontinuous at the origin, `tests/Covariance.lean`). The map is `C³`: ROUTE. It is
+needed only at corner points, where the transformation law of the Christoffel symbols needs its
+`fderivWithin` form, or with a `C¹` metric: at interior points of `C²` metrics on `C³` manifolds a
+`C²` map suffices (`contMDiffAt_three_of_isometry` and the `_of_two` forms,
+`PseudoRiemannian/IsometryRegularity.lean`). `IsManifold 2`, `ContMDiffVectorBundle 2`,
+`T2Space`, a `C¹` metric and `C¹` connections: ROUTE (the signatures of `curvatureTensor` and
+`mfderiv_apply_eq_of_related`).
+
+**Owed.** Surjectivity in the equivalence for continuous `T`: `DenseRange f` should suffice, since
+both sides are closed conditions; the falsifier's source is discontinuous. `pullbackForm` is
+`mpullbackBilin … innerSL` by `rfl` (`pullbackForm_eq_mpullbackBilin`); one of the two is to go.
 
 ## Main definitions
 
@@ -163,7 +172,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
-  {f : M → N} {x : M} {n : ℕ∞ω}
+  {f : M → N} {x : M}
 
 /-- **Levi-Civita connections of related fields are related** (O'Neill, Proposition 3.59, local
 form): for a `C²` map `f` whose differential preserves the metric near `x`, between manifolds of
@@ -171,7 +180,7 @@ the same dimension, and a field `Y` that is `f`-related to `Y'` near `x`,
 `df (∇_v Y) = ∇'_{df v} Y'` for every `v`. The direction is the value of the pullback
 `mpullback f X'` of a field extending `df v` (`mfderiv_apply_eq_of_related`). -/
 theorem mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -185,15 +194,15 @@ theorem mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsLeviCivitaConnection)
   have hX' : MDiffAt (T% X') (f x) := mdifferentiableAt_extend J E' _
   have hXX' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (mpullback I J f X' y) = X' (f y) :=
     hinv.mono fun y hy ↦ by rw [mpullback_apply, hy.self_apply_inverse]
-  have h := mfderiv_apply_eq_of_related hcov hcovN hf hn hiso hinv
-    (hX'.mpullback_vectorField hf hinv.self_of_nhds hn) hY hX' hY' hXX' hYY'
+  have h := mfderiv_apply_eq_of_related hcov hcovN hf le_rfl hiso hinv
+    (hX'.mpullback_vectorField hf hinv.self_of_nhds le_rfl) hY hX' hY' hXX' hYY'
   rwa [mpullback_apply, hX'def, extend_apply_self, hinv.self_of_nhds.inverse_apply_self] at h
 
 /-- **The covariant derivatives of related fields are related near `x`**: if `f` is `C²` and
 isometric near `x` and `Y`, `Y'` are related and differentiable near `x` and `f x`, then
 `df (∇_v Y) = ∇'_{df v} Y'` at every point near `x`. -/
 theorem eventually_mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -202,11 +211,10 @@ theorem eventually_mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsLeviCivitaConnec
     (hYY' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Y y) = Y' (f y)) :
     ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y,
       mfderiv I J f y (cov Y y v) = covN Y' (f y) (mfderiv I J f y v) := by
-  have hf2 : ContMDiffAt I J 2 f x := hf.of_le hn
-  filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hf2,
-    hiso.eventually_nhds, hY, hf2.continuousAt.tendsto.eventually hY',
+  filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hf,
+    hiso.eventually_nhds, hY, hf.continuousAt.tendsto.eventually hY',
     hYY'.eventually_nhds] with y h1 h2 h3 h4 h5 v
-  exact mfderiv_apply_eq_apply_mfderiv hcov hcovN h1 le_rfl hdim h2 h3 h4 h5 v
+  exact mfderiv_apply_eq_apply_mfderiv hcov hcovN h1 hdim h2 h3 h4 h5 v
 
 section Curvature
 
@@ -220,7 +228,7 @@ differential preserves the metric near `x`, between manifolds of the same dimens
 fields `∇_Y Z` and `∇'_{Y'} Z'` are related near `x`
 (`eventually_mfderiv_apply_eq_apply_mfderiv`), and so are the brackets. -/
 theorem mfderiv_curvature_of_related (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -233,7 +241,7 @@ theorem mfderiv_curvature_of_related (hcov : cov.IsLeviCivitaConnection)
     (hZZ' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Z y) = Z' (f y)) :
     mfderiv I J f x (cov.curvature X Y Z x) = covN.curvature X' Y' Z' (f x) := by
   have h2 : (2 : ℕ∞ω) ≠ ∞ := by norm_num
-  have hrel := eventually_mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hn hdim hiso
+  have hrel := eventually_mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hdim hiso
     (((contMDiffAt_iff_contMDiffAt_nhds h2).mp hZ).mono fun _ hy ↦
       hy.mdifferentiableAt two_ne_zero)
     (((contMDiffAt_iff_contMDiffAt_nhds h2).mp hZ').mono fun _ hy ↦
@@ -243,13 +251,13 @@ theorem mfderiv_curvature_of_related (hcov : cov.IsLeviCivitaConnection)
       (hAA' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (A y) = A' (f y)) (v : TangentSpace I x) :
       mfderiv I J f x (cov (fun y ↦ cov Z y (A y)) x v) =
         covN (fun z ↦ covN Z' z (A' z)) (f x) (mfderiv I J f x v) :=
-    mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hn hdim hiso (cov.mdifferentiableAt_apply hZ hA)
+    mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hdim hiso (cov.mdifferentiableAt_apply hZ hA)
       (covN.mdifferentiableAt_apply hZ' hA')
       (by filter_upwards [hrel, hAA'] with y h1 h2 using by rw [h1, h2]) v
   rw [curvature_apply, curvature_apply, map_sub, map_sub, hW hY hY' hYY', hW hX hX' hXX',
-    mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hn hdim hiso (hZ.mdifferentiableAt two_ne_zero)
+    mfderiv_apply_eq_apply_mfderiv hcov hcovN hf hdim hiso (hZ.mdifferentiableAt two_ne_zero)
       (hZ'.mdifferentiableAt two_ne_zero) hZZ',
-    mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt hf (by simpa using hn) hX hY hX'
+    mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt hf (by simp) hX hY hX'
       hY' hXX' hYY', hXX'.self_of_nhds, hYY'.self_of_nhds]
 
 /-- **Curvature is natural under local isometries**: for a `C³` map `f` whose differential
@@ -257,7 +265,7 @@ preserves the metric near `x`, between manifolds of the same dimension,
 `df (R(u, v) w) = R'(df u, df v)(df w)`. The vectors are the values at `x` of the pullbacks of
 fields extending `df u`, `df v`, `df w`; the third pullback is `C²` because `f` is `C³`. -/
 theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -265,7 +273,7 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsLeviCivitaConnection)
     mfderiv I J f x (cov.curvatureTensor x u v w) =
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
         (mfderiv I J f x w) := by
-  have hn2 : (2 : ℕ∞ω) ≤ n := le_trans (by norm_num) hn
+  have hf2 : ContMDiffAt I J 2 f x := hf.of_le (by norm_num)
   have hinv := eventually_isInvertible_mfderiv hdim hiso
   have hrel (a : TangentSpace I x) : ∀ᶠ y in 𝓝 x,
       mfderiv I J f y (mpullback I J f (extend E' (mfderiv I J f x a : TangentSpace J (f x))) y) =
@@ -276,12 +284,11 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsLeviCivitaConnection)
     rw [mpullback_apply, extend_apply_self, hinv.self_of_nhds.inverse_apply_self]
   have hd (a : TangentSpace I x) :
       MDiffAt (T% (mpullback I J f (extend E' (mfderiv I J f x a : TangentSpace J (f x))))) x :=
-    (mdifferentiableAt_extend J E' _).mpullback_vectorField hf hinv.self_of_nhds hn2
+    (mdifferentiableAt_extend J E' _).mpullback_vectorField hf2 hinv.self_of_nhds le_rfl
   have hc : CMDiffAt 2
       (T% (mpullback I J f (extend E' (mfderiv I J f x w : TangentSpace J (f x))))) x :=
-    (contMDiffAt_extend J E' _).mpullback_vectorField_preimage hf hinv.self_of_nhds
-      (le_trans (by norm_num) hn)
-  have h := mfderiv_curvature_of_related hcov hcovN hf hn2 hdim hiso (hd u) (hd v) hc
+    (contMDiffAt_extend J E' _).mpullback_vectorField_preimage hf hinv.self_of_nhds (by norm_num)
+  have h := mfderiv_curvature_of_related hcov hcovN hf2 hdim hiso (hd u) (hd v) hc
     (mdifferentiableAt_extend J E' _) (mdifferentiableAt_extend J E' _)
     (contMDiffAt_extend J E' _) (hrel u) (hrel v) (hrel w)
   rwa [← cov.curvatureTensor_apply (hd u) (hd v) hc,
@@ -292,13 +299,13 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsLeviCivitaConnection)
 /-- **Ricci curvature is natural under local isometries**, `Ric_M = f^* Ric_N`: the traces of
 `w ↦ R(w, u) v` and of its conjugate `w' ↦ R'(w', df u)(df v)` by the invertible `df` agree. -/
 theorem ricci_eq_mpullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
     cov.ricci x = mpullbackBilin I J f covN.ricci x := by
   obtain ⟨e, he⟩ := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds
-  have hR := hcov.mfderiv_curvatureTensor_of_isometry hcovN hf hn hdim hiso
+  have hR := hcov.mfderiv_curvatureTensor_of_isometry hcovN hf hdim hiso
   rw [← he] at hR
   ext u v
   rw [mpullbackBilin_apply, ← he, ricci_apply, ricci_apply,
@@ -315,26 +322,26 @@ theorem ricci_eq_mpullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
 /-- **Scalar curvature is natural under local isometries**, `scal_M = scal_N ∘ f`: metric traces
 of forms related by an isometry agree (`PseudoInnerProductSpace.metricTrace_eq_of_isometry`). -/
 theorem scalarCurvature_eq_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
     cov.scalarCurvature x = covN.scalarCurvature (f x) :=
   PseudoInnerProductSpace.metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap
     hiso.self_of_nhds (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
-    fun u v ↦ by rw [hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso]; rfl
+    fun u v ↦ by rw [hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hdim hiso]; rfl
 
 /-- **The Einstein tensor is natural under local isometries**, `G_M = f^* G_N`. -/
 theorem einsteinTensor_eq_mpullbackBilin_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
     cov.einsteinTensor x = mpullbackBilin I J f covN.einsteinTensor x := by
   ext u v
   rw [mpullbackBilin_apply, einsteinTensor_apply, einsteinTensor_apply,
-    hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso, mpullbackBilin_apply,
-    hcov.scalarCurvature_eq_of_isometry hcovN hf hn hdim hiso, hiso.self_of_nhds]
+    hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hdim hiso, mpullbackBilin_apply,
+    hcov.scalarCurvature_eq_of_isometry hcovN hf hdim hiso, hiso.self_of_nhds]
 
 /-! ### Einstein's equation -/
 
@@ -343,7 +350,7 @@ preserves the metric near `x`, between manifolds of the same dimension,
 `G + Λ g = κ f^* T` holds at `x` iff `G + Λ g = κ T` holds at `f x`, for every field `T`. The
 pullback by the invertible `df` is injective on bilinear forms. -/
 theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) {Λ κ : ℝ}
@@ -353,7 +360,7 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsLeviCivitaConne
       covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.innerSL :
         TangentSpace J (f x) →L[ℝ] TangentSpace J (f x) →L[ℝ] ℝ) = κ • T (f x) := by
   have hs := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
-  rw [hcov.einsteinTensor_eq_mpullbackBilin_of_isometry hcovN hf hn hdim hiso]
+  rw [hcov.einsteinTensor_eq_mpullbackBilin_of_isometry hcovN hf hdim hiso]
   constructor
   · intro h
     ext a b
@@ -374,29 +381,29 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsLeviCivitaConne
 differential preserves the metric, between manifolds of the same dimension, a solution
 `G + Λ g = κ T` on `N` gives the solution `G + Λ g = κ f^* T` on `M`. -/
 theorem satisfiesEinstein_mpullbackBilin (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
-  fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hn hdim
+  fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
     (.of_forall hiso)).2 (h (f x))
 
 /-- **General covariance of Einstein's equation**: along a surjective local isometry of class
 `C³` (a diffeomorphism, or a covering map), `G + Λ g = κ f^* T` holds on `M` iff
 `G + Λ g = κ T` holds on `N`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
-  refine ⟨fun h y ↦ ?_, hcov.satisfiesEinstein_mpullbackBilin hcovN hf hn hdim hiso⟩
+  refine ⟨fun h y ↦ ?_, hcov.satisfiesEinstein_mpullbackBilin hcovN hf hdim hiso⟩
   obtain ⟨x, rfl⟩ := hsurj y
-  exact (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hn hdim
+  exact (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
     (.of_forall hiso)).1 (h x)
 
 end Curvature
@@ -413,22 +420,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [instM : ∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [T2Space N] [IsManifold J 2 N]
   [ContMDiffVectorBundle 2 E' (TangentSpace J : N → Type _) J]
-  [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
+  [instN : ∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
   [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)]
   [ContMDiffCovariantDerivative (leviCivitaConnection J N) 1]
-  {f : M → N} {n : ℕ∞ω}
+  {f : M → N}
 
 /-- **Solutions of Einstein's equation pull back along local isometries**, for the metrics
 (`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`
 (`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`). -/
-theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
@@ -436,13 +443,13 @@ theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J n f) (hn : 3 ≤ n)
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin
-    (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso h
+    (isLeviCivitaConnection_leviCivitaConnection J) hf hdim hiso h
 
 /-- **General covariance of Einstein's equation**, for the metrics
 (`PseudoRiemannian.SatisfiesEinstein`): along a surjective local isometry of class `C³`,
 `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`
 (`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`). -/
-theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 ≤ n)
+theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
       inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
@@ -451,6 +458,6 @@ theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J n f) (hn : 3 �
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
       PseudoRiemannian.SatisfiesEinstein J N Λ κ T :=
   (isLeviCivitaConnection_leviCivitaConnection I).satisfiesEinstein_mpullbackBilin_iff
-    (isLeviCivitaConnection_leviCivitaConnection J) hf hn hdim hiso hsurj
+    (isLeviCivitaConnection_leviCivitaConnection J) hf hdim hiso hsurj
 
 end PseudoRiemannian
