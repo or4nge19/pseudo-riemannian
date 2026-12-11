@@ -47,21 +47,52 @@ fundamental lemma, stationarity under every compactly supported `ψ` is the Klei
 
 ## Hypotheses
 
+Each was deleted, and each class weakened one step, in a compiled census; every variant fails.
+
 Of `hasDerivAt_scalarFieldAction_add_smul`.
-* `ψ` vanishing off a compact set: FORCED (see the census in the F2b record).
-* `φ`, `ψ` of class `C¹`, `V` of class `C¹`, the metric continuous: ROUTE (continuity of the
-  integrand and a uniform Lipschitz constant of `V` on the compact range of `φ ± ψ`).
-* `T2Space M`, `IsManifold I 1 M`: ROUTE (signatures of the density integral).
+* `ψ` vanishing off a compact set: FORCED. On flat `ℝ` with `φ = x`, `V = 0` and a `C¹` field `ψ`
+  whose derivative is integrable and not square integrable (spikes of height `m` and width `m⁻³`)
+  with `ψ(∞) - ψ(-∞) = 1`, the integrand `s ψ' + s²/2 ψ'²` is not integrable for `s ≠ 0`: the action
+  is the junk `0`, while `-∫ ψ' dx = -1`. Argued, not compiled.
+* `V` of class `C¹`: continuity alone is FORCED (`φ ≡ 0`, `V = |·|`, `ψ ≥ 0` a nonzero bump: the
+  action `-(s²/2 ∫ ⟪∇ψ, ∇ψ⟫ + |s| ∫ ψ) dvol` is not differentiable at `0`; argued);
+  differentiability alone is ROUTE (the domination uses a Lipschitz constant of `V` on a compact
+  interval).
+* `φ` and `ψ` of class `C¹`: ROUTE (continuity of `⟪∇φ, ∇ψ⟫` and `⟪∇ψ, ∇ψ⟫` gives the uniform
+  bound).
+* The metric continuous, `T2Space M`, `IsManifold I 1 M`: ROUTE (the volume density and the
+  signatures of the density integral). No boundarylessness: no derivative moves onto `ψ`.
 
-Of the Klein–Gordon statements: those of the divergence theorem (`I.Boundaryless`,
-`IsManifold I 2 M`, a `C¹` metric, a Levi-Civita connection), `φ` of class `C²` (so that `ψ ∇φ` is
-`C¹`), and for the fundamental lemma test fields of class `C^r`, `1 ≤ r ≤ ∞`.
+Of Green's identity and `hasDerivAt_scalarFieldAction_add_smul_laplacian`.
+* `∇` Levi-Civita: FORCED, both halves. On flat `ℝ²` the metric connection `∇ = d + A`,
+  `A(v) = ⟪v, e₂⟫ J` (`J` the rotation), has `div_∇ X = div X + ⟪X, e₁⟫`, so `φ = x` has
+  `Δ_∇ φ = 1` and `∫ ψ Δ_∇ φ = ∫ ψ ≠ 0 = -∫ ∂ₓψ`; the torsion-free connection with
+  `Γ(e₁, e₁) = e₁` does the same. Argued.
+* `ψ` vanishing off a compact set: FORCED (the flux at infinity: flat `ℝ`, `φ = x`, `ψ = tanh`,
+  `∫ ψ Δφ = 0` while `-∫ ⟪∇φ, ∇ψ⟫ = -2`; argued).
+* `I.Boundaryless`: FORCED (the half-line, `φ = x`, `ψ = 1` near `0`: `∫ ψ φ'' = 0` while
+  `-∫ φ' ψ' = ψ(0)`; argued). `IsManifold I 2 M` and a `C¹` metric: ROUTE (the divergence
+  theorem). `φ` of class `C²` and `ψ` of class `C¹`: ROUTE (`ψ ∇φ` of class `C¹` for the divergence
+  theorem). `f` continuous: ROUTE (integrability of `f ψ`).
 
-Of `action_stationary_einsteinScalar_iff`: those of `action_stationary_scalarField_iff` and of
-the Klein–Gordon statements, and `κ ≠ 0`: FORCED, compiled
-(`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the action does
-not see the field, and the flat line with `φ ≡ 0`, `V(φ) = φ` is stationary in both while
-`□φ = 0 ≠ 1 = V'(φ)`).
+Of `forall_hasDerivAt_scalarFieldAction_add_smul_iff`.
+* `1 ≤ r`: FORCED. At `r = 0`, a compactly supported `ψ` nowhere differentiable on `(0, 1)` makes
+  `∇(φ + s ψ)` the junk `0` there for `s ≠ 0`; on flat `ℝ` with `φ = x`, `V = 0`, which solve
+  `□φ = V'(φ)`, the action is `½` for `s ≠ 0` and `0` at `s = 0`. Argued.
+* `r ≤ ∞`: FORCED (at `r = ω` every compactly supported analytic test field on `ℝ` vanishes, so
+  `φ ≡ 0`, `V(φ) = φ` is stationary; argued, as for the fundamental lemma).
+* `IsManifold I r M`: ROUTE (bump functions of class `C^r` in the fundamental lemma). The rest as
+  above.
+
+Of `action_stationary_einsteinScalar_iff`: those of `action_stationary_scalarField_iff`
+(`IsManifold I ∞ M` among them, ROUTE there) and of the Klein–Gordon readout, and `κ ≠ 0`: FORCED,
+compiled (`EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling`: at `κ = 0` the
+action does not see the field; a pseudo-Euclidean space with `φ ≡ 0`, `V(φ) = φ` is stationary in
+both while `□φ = 0 ≠ 1 = V'(φ)`).
+
+Of `laplacian_eq`: `∇'` Levi-Civita FORCED (the connections above); the gradient differentiable
+at the point FORCED (a covariant derivative is unconstrained on sections not differentiable
+there, `IsLeviCivitaConnection.uniqueness`; argued).
 
 ## References
 
