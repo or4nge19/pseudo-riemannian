@@ -29,14 +29,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Curvature of metric connections
 
-The curvature endomorphism of a metric connection is skew with respect to the fibre metric.
-The two differentiated compatibility identities cancel their mixed terms, leaving the scalar
-Lie bracket commutator. This argument needs no torsion condition or metric positivity.
+The curvature endomorphisms of a metric connection on a finite-rank vector bundle are skew with
+respect to the fibre metric (`CovariantDerivative.IsMetricCompatible.inner_curvatureTensor`). The
+two differentiated compatibility identities cancel their mixed terms, leaving the scalar Lie
+bracket commutator. No torsion condition and no positivity of the metric are needed.
 
-The cancellation proof adapts `Poincare/CurvatureTensoriality.lean` at
-`mjkang-estrella/poincare-lean@55e4859b54acb9044d7966a12df7a12afa8b52fd`, replacing the
-source's auxiliary compatibility and pairing-regularity assumptions with the native metric
-connection and bundle regularity classes. Sections lie in an arbitrary finite-rank bundle.
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 3 (Proposition 3.36(2)).
 -/
 
 public section

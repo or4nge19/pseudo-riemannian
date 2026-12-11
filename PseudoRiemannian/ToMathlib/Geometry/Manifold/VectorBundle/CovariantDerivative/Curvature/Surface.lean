@@ -17,21 +17,25 @@ curvature tensor and Ricci is half the scalar curvature times the metric. The fi
 may have any signature. These identities require no torsion condition: alternation of the
 direction slots and metric skew-adjointness already determine the two-dimensional tensor.
 The coefficient varies with the point; constant scalar curvature is not assumed. In the
-language of `Curvature/Sectional.lean`, a surface has constant curvature `scal / 2` at every
-point, which is its Gaussian curvature (O'Neill, Chapter 3, Definition 3.53 for `n = 2`).
+language of `CovariantDerivative.HasConstantCurvatureAt`, a surface has constant curvature
+`scal / 2` at every point, which is its Gaussian curvature: O'Neill's sectional curvature of the
+one tangent plane, with `S = 2K` by the frame formula after his Definition 3.53.
 
 ## Main statements
 
-In `CovariantDerivative.IsMetricCompatible`:
-* `hasConstantCurvatureAt_of_finrank_eq_two`, `curvatureTensor_eq_of_finrank_eq_two`:
-  **`R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`** in dimension two.
-* `ricci_eq_smul_of_finrank_eq_two`: `Ric = (scal / 2) g`.
-* `scalarCurvature_eq_zero_iff_of_finrank_eq_two`: flat exactly when `scal = 0`.
+For a metric connection on a surface:
+* `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two`,
+  `CovariantDerivative.IsMetricCompatible.curvatureTensor_eq_of_finrank_eq_two`:
+  `R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`.
+* `CovariantDerivative.IsMetricCompatible.ricci_eq_smul_of_finrank_eq_two`:
+  `Ric = (scal / 2) g`.
+* `CovariantDerivative.IsMetricCompatible.scalarCurvature_eq_zero_iff_of_finrank_eq_two`: flat
+  exactly when `scal = 0`.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3.
+  Press (1983), Chapter 3 (Definition 3.53; Gaussian curvature).
 -/
 
 public section
@@ -52,7 +56,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 include hcov
 
-/-- **On a surface the scalar curvature determines the entire curvature tensor**, in every
+/-- On a surface the scalar curvature determines the entire curvature tensor, in every
 signature: the curvature at `x` is that of constant curvature `scal / 2`. -/
 theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
     cov.HasConstantCurvatureAt (cov.scalarCurvature x / 2) x := by
@@ -85,7 +89,7 @@ theorem curvatureTensor_eq_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2)
       (inner ℝ v w • u - inner ℝ u w • v) :=
   hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x u v w
 
-/-- **The two-dimensional Ricci identity**, without a positivity or torsion assumption. -/
+/-- On a surface `Ric = (scal / 2) g`, without a positivity or torsion assumption. -/
 theorem ricci_eq_smul_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
     cov.ricci x = (cov.scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL := by
   have h := (hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x).ricci_eq

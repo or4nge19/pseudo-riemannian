@@ -9,11 +9,19 @@ public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 
 /-!
-# Smooth paths through a compact segment of an open subset of the line
+# Smooth bumps on segments and finite partitions of unity on compact sets
 
 A smooth bump function equal to one on `[u, v]` and supported in an open convex `J ⊆ ℝ` turns
 the identity of `[u, v]` into a global smooth path with values in `J`
-(`TopologicalSpace.Opens.exists_contDiff_eqOn_Icc`).
+(`TopologicalSpace.Opens.exists_contDiff_eqOn_Icc`). On a finite-dimensional Hausdorff `C^n`
+manifold, `n ≤ ∞`, finitely many `C^n` bumps subordinate to given neighbourhoods of the points of
+a compact set sum to `1` on it (`Manifold.exists_finset_contMDiff_sum_eq_one`).
+
+## Implementation notes
+
+`Manifold.exists_finset_contMDiff_sum_eq_one` needs neither σ-compactness nor a partition of unity
+of the whole manifold: the bumps `b x` of a finite subcover are made to sum to `1` by the
+products `b x * ∏ (1 - b j)` over the earlier points `j`.
 -/
 
 public section

@@ -64,7 +64,7 @@ theorem curvature_trivialTangent {X Y σ : Π x : V, TangentSpace 𝓘(ℝ, V) x
   simp only [trivialTangent_apply_eq_mvfderiv]
   exact h
 
-/-- **A vector space is flat**: its flat connection has zero curvature tensor. -/
+/-- A vector space is flat: its flat connection has zero curvature tensor. -/
 theorem curvatureTensor_trivialTangent (x : V) : (trivialTangent ℝ V).curvatureTensor x = 0 :=
   ((trivialTangent ℝ V).curvatureTensor_eq_zero_iff x).2 fun _ _ _ hX hY hσ ↦
     curvature_trivialTangent hX hY hσ

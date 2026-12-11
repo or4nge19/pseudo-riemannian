@@ -13,28 +13,14 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 # The second Bianchi identity
 
 The covariant derivative `∇R` of the curvature of a connection on a vector bundle `V` is the
-native induced Hom connection applied to the curvature tensor, a section of
-`Hom(TM, Hom(TM, End V))`. A torsion-free connection on the tangent bundle differentiates the two
-direction slots. Then the cyclic sum of `(∇_X R)(Y, Z)` vanishes.
+induced connection on `Hom(TM, Hom(TM, End V))` applied to the curvature tensor; a connection on
+the tangent bundle differentiates the two direction slots. When that connection is torsion-free,
+the cyclic sum of `(∇_X R)(Y, Z)` vanishes.
 
 The proof expands curvature as the commutator `[∇_Y, ∇_Z] - ∇_[Y,Z]`: the operator Jacobi
 identity cancels the triple derivatives, the Jacobi identity for Lie brackets removes the
 iterated bracket, and vanishing torsion turns the derivatives of the direction fields into
-brackets. No metric is used. This is the cancellation of the standard textbook proof, carried
-out on the actual commutator of regular germs. No source file was copied from the quarries
-named in the gate design (korbonits/ricci-flow-blueprint, qinz1yang/differential-geometry,
-mjkang-estrella/poincare-lean).
-
-The hypotheses: a `C³` manifold, a `C³` bundle `V` and a `C²` connection on `V` (hence also
-`C¹`), so that its curvature is a `C¹` section. The connection on the tangent bundle needs no
-regularity, only zero torsion. For `V = TM` the bundle hypothesis follows from a `C⁴` manifold.
-
-The regularity of the curvature section itself, a section of `Hom(TM, Hom(TM, End V))` with model
-`E →L E →L F →L F`, is produced by `contMDiffAt_hom_section_of_apply` from
-`contMDiffOn_curvatureTensor_apply` and is not stated on its own: at this pin instance search does
-not find the norm on the three-fold space of continuous linear maps, so that model cannot be
-written in a statement. Its two consumers are `mdifferentiableAt_curvatureTensor_apply` and
-`homBundle_curvatureTensor_apply`; everything else goes through the former.
+brackets. No metric is used.
 
 ## Main statements
 
@@ -47,13 +33,22 @@ written in a statement. Its two consumers are `mdifferentiableAt_curvatureTensor
   section `R(Y, Z)σ` is differentiating the commutator section.
 * `CovariantDerivative.curvature_secondBianchi`: the cyclic identity for the commutator on
   `C²` direction fields and a `C³` section.
-* `CovariantDerivative.curvatureTensor_secondBianchi`: **the second Bianchi identity**
+* `CovariantDerivative.curvatureTensor_secondBianchi`: the **second Bianchi identity**
   `(∇_u R)(v, w) + (∇_v R)(w, u) + (∇_w R)(u, v) = 0`.
+
+## Implementation notes
+
+The base is a `C³` manifold, `V` a `C³` bundle and `∇` a `C²` connection on `V` (hence `C¹`, by
+`CovariantDerivative.ContMDiffCovariantDerivative.instOfTwo`), so that its curvature is a `C¹`
+section. The connection on the tangent bundle needs no regularity, only zero torsion. For
+`V = TM` the bundle hypothesis follows from a `C⁴` manifold. O'Neill states the identity for the
+Levi-Civita connection of a smooth metric; here `∇` is any `C²` connection on any finite-rank
+`C³` vector bundle over a manifold with corners, and no metric is involved.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (the second Bianchi identity).
+  Press (1983), Chapter 3 (Proposition 3.37).
 -/
 
 public section
@@ -83,8 +78,8 @@ theorem mdifferentiableAt_curvatureTensor_apply {Y Z : Π x : M, TangentSpace I 
     fun _ hs _ hY ↦ cov.contMDiffOn_curvatureTensor_apply hs hY).mdifferentiableAt one_ne_zero
   exact ((hR.clm_bundle_apply hY).clm_bundle_apply hZ).clm_bundle_apply hσ
 
-/-- **The Leibniz expansion of `∇R`.** The Hom connections peel off the three slots in turn;
-the curvature of a `C²` connection is a differentiable section, so no junk value occurs. -/
+/-- The Leibniz expansion of `∇R`: the Hom connections peel off the three slots in turn. The
+curvature of a `C²` connection is a differentiable section, so no junk value occurs. -/
 theorem homBundle_curvatureTensor_apply {Y Z : Π x : M, TangentSpace I x} {σ : Π x : M, V x}
     {x : M} (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) (hσ : MDiffAt (T% σ) x)
     (u : TangentSpace I x) :
@@ -105,7 +100,7 @@ theorem homBundle_curvatureTensor_apply {Y Z : Π x : M, TangentSpace I x} {σ :
   rw [cov.homBundle_apply cov hRYZ hσ u]
   abel
 
-/-- **`∇R` is alternating in its direction slots**, as `R` is. -/
+/-- `∇R` is alternating in its direction slots, as `R` is. -/
 theorem homBundle_curvatureTensor_swap (x : M) (u v w : TangentSpace I x) :
     covT.homBundle (covT.homBundle (cov.homBundle cov)) cov.curvatureTensor x u v w =
       -covT.homBundle (covT.homBundle (cov.homBundle cov)) cov.curvatureTensor x u w v := by
@@ -129,7 +124,7 @@ theorem homBundle_curvatureTensor_swap (x : M) (u v w : TangentSpace I x) :
   abel
 
 /-- **The second Bianchi identity for the commutator**, on `C²` direction germs and a `C³`
-section germ. Here `∇_X (R(Y, Z) σ)` differentiates the actual commutator section. -/
+section germ. Here `∇_X (R(Y, Z) σ)` differentiates the commutator section. -/
 theorem curvature_secondBianchi (ht : covT.torsion = 0) {X Y Z : Π x : M, TangentSpace I x}
     {σ : Π x : M, V x} {x : M} (hX : CMDiffAt 2 (T% X) x) (hY : CMDiffAt 2 (T% Y) x)
     (hZ : CMDiffAt 2 (T% Z) x) (hσ : CMDiffAt 3 (T% σ) x) :

@@ -12,15 +12,11 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 /-!
 # Scalar curvature in arbitrary signature
 
-Raising one Ricci index with the nondegenerate metric gives an endomorphism of the tangent
-space. Its trace is scalar curvature, `scal = g^{ij} R_{ij}`: O'Neill's Definition 3.53, with the
-same sign, since Ricci agrees with O'Neill's (`Curvature/Ricci.lean`). The pointwise contraction
-requires no metric regularity or positivity; regularity is required when the connection is
-constructed from the metric.
-
-Constant curvature `K` (`HasConstantCurvatureAt K x`, `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)`)
-contracts to `Ric = (n - 1) K g` and `scal = n (n - 1) K` in dimension `n`, for every connection
-and every signature; the unit sphere has `K = 1`.
+Raising one index of Ricci curvature with the nondegenerate metric gives an endomorphism of the
+tangent space; its trace is the scalar curvature `scal = g^{ij} R_{ij}`. The pointwise contraction
+needs no regularity or positivity of the metric. Constant curvature `K`
+(`CovariantDerivative.HasConstantCurvatureAt`) contracts to `Ric = (n - 1) K g` and
+`scal = n (n - 1) K` in dimension `n`, for every connection and every signature.
 
 ## Main definitions
 
@@ -30,11 +26,16 @@ and every signature; the unit sphere has `K = 1`.
 
 * `CovariantDerivative.scalarCurvature_eq_mul_finrank`: `Ric = c g` gives `scal = c n`.
 * `CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
-  `HasConstantCurvatureAt.scalarCurvature_eq`: **constant curvature `K` has `Ric = (n - 1) K g`
-  and `scal = n (n - 1) K`**.
+  `CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`: constant curvature `K` has
+  `Ric = (n - 1) K g` and `scal = n (n - 1) K`.
 * `CovariantDerivative.scalarCurvature_eq_zero_of_curvatureTensor_eq_zero`: flat connections.
 * `CovariantDerivative.scalarCurvature_congr`: scalar curvature depends on the connection only
   through its curvature.
+
+## Conventions
+
+Scalar curvature is O'Neill's `S` (Definition 3.53), with his sign, since Ricci curvature is his
+(see `CovariantDerivative.curvature` for the conventions).
 
 ## References
 
@@ -59,7 +60,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **Scalar curvature** is the metric trace of Ricci, using the actual inverse metric. -/
+/-- The *scalar curvature*, the metric trace of Ricci curvature through the inverse metric. -/
 noncomputable def scalarCurvature (x : M) : ℝ :=
   LinearMap.trace ℝ (TangentSpace I x)
     ((PseudoInnerProductSpace.sharpL (TangentSpace I x)) ∘L cov.ricci x).toLinearMap
@@ -84,7 +85,7 @@ theorem scalarCurvature_eq_mul_finrank {x : M} {c : ℝ}
 
 variable {cov}
 
-/-- **Constant curvature `K` contracts to `Ric = (n - 1) K g`**, for every connection and every
+/-- Constant curvature `K` contracts to `Ric = (n - 1) K g`, for every connection and every
 signature. -/
 theorem HasConstantCurvatureAt.ricci_eq {x : M} {K : ℝ} (h : cov.HasConstantCurvatureAt K x) :
     cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.innerSL := by
@@ -114,8 +115,7 @@ theorem HasConstantCurvatureAt.ricci_eq {x : M} {K : ℝ} (h : cov.HasConstantCu
       rw [show Module.finrank ℝ (TangentSpace I x) = Module.finrank ℝ E from rfl]
       ring
 
-/-- **Constant curvature `K` has scalar curvature `n (n - 1) K`** in dimension `n`; the unit
-`n`-sphere has `scal = n (n - 1)`. -/
+/-- Constant curvature `K` has scalar curvature `n (n - 1) K` in dimension `n`. -/
 theorem HasConstantCurvatureAt.scalarCurvature_eq {x : M} {K : ℝ}
     (h : cov.HasConstantCurvatureAt K x) :
     cov.scalarCurvature x = K * Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) := by

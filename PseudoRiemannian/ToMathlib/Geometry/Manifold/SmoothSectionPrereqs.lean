@@ -11,15 +11,23 @@ public import Mathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
-# Regularity lowering and trivial-bundle sections
+# Sections of a trivial bundle
 
-Generic constructions on Mathlib's `ContMDiffSection` that the jet surface uses:
+A `C^n` map `f : M → F` into a normed space is a `C^n` section of the trivial bundle `M × F`, and
+conversely. Precomposition with a `C^n` map of the base and postcomposition with a continuous
+linear map of the fibres act on these sections, linearly.
 
-* regularity lowering on smooth sections,
-* bundling `ContMDiff` maps as sections of trivial bundles.
+## Main definitions
 
-`Mathlib.Geometry.Manifold.VectorBundle.SmoothSection` was deprecated on 2026-05-12 in favour of
-`ContMDiffSection`.
+* `trivialContMDiffSection`: a `C^n` map as a `C^n` section of the trivial bundle.
+* `trivialContMDiffSectionPrecomp`, `trivialContMDiffSectionPrecompLinearMap`: precomposition
+  with a `C^n` map of the base, as a map and as a linear map.
+* `trivialContMDiffSectionPostcomp`, `trivialContMDiffSectionPostcompLinearMap`: postcomposition
+  with a continuous linear map of the fibres, as a map and as a linear map.
+
+## Main statements
+
+* `ContMDiffSection.contMDiff_trivial`: a `C^n` section of a trivial bundle is a `C^n` map.
 -/
 
 @[expose] public section
@@ -57,7 +65,7 @@ noncomputable def trivialContMDiffSection
     trivialContMDiffSection f hf x = f x :=
   rfl
 
-/-- A smooth section of a trivial bundle is just a `ContMDiff` map to the fiber. -/
+/-- The underlying map of a `C^n` section of the trivial bundle `M × F` is `C^n`. -/
 theorem ContMDiffSection.contMDiff_trivial
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -74,7 +82,7 @@ theorem ContMDiffSection.contMDiff_trivial
     (x₀ := x) (mem_baseSet_trivializationAt F (Bundle.Trivial M F) x)).mp (σ.contMDiff x)
 
 /--
-Precompose a smooth section of a trivial bundle by a smooth map on the base.
+The precomposition of a `C^n` section of a trivial bundle with a `C^n` map of the base.
 -/
 noncomputable def trivialContMDiffSectionPrecomp
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -115,7 +123,7 @@ noncomputable def trivialContMDiffSectionPrecomp
   rfl
 
 /--
-Precomposition by a smooth map on the base, as a linear map on smooth sections of trivial bundles.
+Precomposition with a `C^n` map of the base, as a linear map on `C^n` sections of trivial bundles.
 -/
 noncomputable def trivialContMDiffSectionPrecompLinearMap
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -163,7 +171,8 @@ noncomputable def trivialContMDiffSectionPrecompLinearMap
   rfl
 
 /--
-Postcompose a smooth section of a trivial bundle by a continuous linear map between the fibers.
+The postcomposition of a `C^n` section of a trivial bundle with a continuous linear map of the
+fibres.
 -/
 noncomputable def trivialContMDiffSectionPostcomp
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -198,7 +207,8 @@ noncomputable def trivialContMDiffSectionPostcomp
   rfl
 
 /--
-Postcomposition by a continuous linear map, as a linear map on smooth sections of trivial bundles.
+Postcomposition with a continuous linear map of the fibres, as a linear map on `C^n` sections of
+trivial bundles.
 -/
 noncomputable def trivialContMDiffSectionPostcompLinearMap
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]

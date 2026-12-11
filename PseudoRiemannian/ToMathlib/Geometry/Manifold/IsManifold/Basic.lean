@@ -8,22 +8,19 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 
 /-!
-# Lowering manifold regularity from four to three
+# Lowering manifold regularity; ranges of product models
 
-Pinned Mathlib lowers manifold regularity from `3` to `2` and from `2` to `1` by instances.
-Differentiating curvature needs one more step: a `C⁴` manifold has a `C³` tangent frame, while
-the curvature tensor is named on a `C²` manifold. This instance continues the pinned pattern.
-
-The product-range lemmas are from Noether `a44342eb`.
+A `C⁴` manifold is `C³`, by an instance, as Mathlib lowers `3` to `2` and `2` to `1`.
+Differentiating curvature needs this step: a `C⁴` manifold has a `C³` tangent frame, while the
+curvature tensor is defined on a `C²` manifold. The file also shows that the model of a manifold
+with corners is locally path-connected, and reads the range of a product model componentwise.
 
 ## Main statements
 
 * `instIsManifoldThreeOfFour`: a `C⁴` manifold is `C³`.
-
-## References
-
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 1 (smoothness classes of manifolds and bundles).
+* `ModelWithCorners.locallyPathConnectedSpace`: the model of a manifold with corners is locally
+  path-connected.
+* `ModelWithCorners.mem_range_prod`: membership in the range of a product model, componentwise.
 -/
 
 public section

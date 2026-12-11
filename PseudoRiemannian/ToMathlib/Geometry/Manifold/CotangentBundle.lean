@@ -14,35 +14,40 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Pull
 /-!
 # The cotangent bundle and its tautological one-form
 
-`CotangentBundle I M` is Mathlib's hom bundle `Hom(TM, M × 𝕜)`: the total space of
-`fun x : M ↦ TangentSpace I x →L[𝕜] Trivial M 𝕜 x`, a manifold modelled on
-`I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)`. There is no new carrier: `T_x M →L[𝕜] 𝕜` **is** the cotangent space,
-so the hom bundle is the object, not a bundle canonically isomorphic to it. The bundle of
-`1`-forms is a different bundle, isomorphic by `ofSubsingleton`, and choosing it would define
-`T*M` by a theorem.
+The cotangent bundle `CotangentBundle I M` is the hom bundle `Hom(TM, M × 𝕜)`, whose fibre at `x`
+is `TangentSpace I x →L[𝕜] 𝕜`; it is a manifold modelled on `I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)`. Its
+tautological one-form is $\theta_z = z.2 \circ T_z\pi$, with $\pi$ the projection to `M`. In the
+preferred chart at any point, $\theta$ is the constant-coefficient model form `w ↦ w.2 ∘ pr₁`:
+this is $\theta = p\,dq$, a theorem about the intrinsic definition rather than the definition.
 
-`instTopologicalSpaceCotangentBundle` is the file's one named shortcut instance, and it is
-load-bearing: without it the *second*-level search fails, on the bundle of one-forms over `T*M`,
-which is an alternating bundle whose base is itself a hom bundle. Delete-tested: the
-`FiberBundle`, `VectorBundle`, `ChartedSpace`, `IsManifold` and `ContMDiffVectorBundle` shortcuts
-are found without help, so they are not here, and no `set_option synthInstance.maxSize` is used or
-needed. The fibre family is written out as a lambda wherever an instance is involved; a named
-`abbrev` for it also resolves once the manifold class is in scope, so that is a choice of
-spelling and not a workaround.
+## Main definitions
 
-This file owns:
+* `CotangentBundle I M`: the hom bundle `Hom(TM, M × 𝕜)`.
+* `tautologicalOneForm`: the tautological one-form $\theta_z = z.2 \circ T_z\pi$, fibrewise.
+* `tautologicalForm`: $\theta$ as a `C^∞` differential one-form on $T^*M$.
 
-* `CotangentBundle`, with the shortcut instance for its topology;
-* `tautologicalOneForm`, `θ_z = z.2 ∘ T_z π`, with `tautologicalOneForm_apply` (`rfl`);
-* `chartRepr_tautologicalOneForm`, "`θ = p dq`" **as a theorem**: in the preferred chart at any
-  point, `θ` is the constant-coefficient model form `w ↦ w.2 ∘ pr₁`. Canonical coordinates are a
-  readout of the intrinsic definition, never the definition;
-* `contMDiffAt_tautologicalOneForm` and the bundled `tautologicalForm`.
+## Main statements
 
-Each declaration carries the regularity its own proof consumes: `θ` and its defining identity need
-`IsManifold I 1 M`, which is what Mathlib's tangent-bundle instance costs; the chart theorem needs
-`IsManifold I 2 M`; only the `C^∞` statements need `IsManifold I ∞ M`. No finite dimension, no
-`ℝ`, no completeness, no boundarylessness, no reflexivity.
+* `tautologicalOneForm_apply`: the defining identity, by definition.
+* `chartRepr_tautologicalOneForm`: $\theta = p\,dq$ in the preferred chart.
+* `contMDiffAt_tautologicalOneForm`: $\theta$ is `C^∞`.
+
+## Implementation notes
+
+The fibre `TangentSpace I x →L[𝕜] 𝕜` is the cotangent space itself, so the hom bundle is the
+object; the bundle of one-forms is isomorphic to it by `ContinuousAlternatingMap.ofSubsingleton`.
+`instTopologicalSpaceCotangentBundle` is a shortcut instance: without it, instance search fails
+on the bundle of one-forms over $T^*M$, an alternating bundle whose base is itself a hom bundle.
+
+Each declaration carries the regularity its own proof uses: $\theta$ and its defining identity
+need `IsManifold I 1 M`, the chart theorem `IsManifold I 2 M`, and only the `C^∞` statements
+`IsManifold I ∞ M`. Lang constructs $\theta$ on a real Banach manifold (Chapter V,
+Proposition 7.1); here the base field is any nontrivially normed field, the model need not be
+complete, and the manifold may have boundary or corners.
+
+## References
+
+* Serge Lang, *Differential and Riemannian Manifolds*, Springer (1995), Chapter V, §7.
 -/
 
 @[expose] public section
@@ -57,7 +62,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {HM : Type*} [TopologicalSpace HM]
 
 /-- The cotangent bundle of `M`: the hom bundle `Hom(TM, M × 𝕜)`, whose fibre at `x` is
-`T_x M →L[𝕜] 𝕜`. -/
+`TangentSpace I x →L[𝕜] 𝕜`. -/
 abbrev CotangentBundle (I : ModelWithCorners 𝕜 E HM) (M : Type*) [TopologicalSpace M]
     [ChartedSpace HM M] : Type _ :=
   TotalSpace (E →L[𝕜] 𝕜) (fun x : M ↦ TangentSpace I x →L[𝕜] Trivial M 𝕜 x)
@@ -72,7 +77,7 @@ instance instTopologicalSpaceCotangentBundle :
       (fun x : M ↦ TangentSpace I x →L[𝕜] Trivial M 𝕜 x)) :=
   inferInstance
 
-/-- The tautological one-form of `T*M`, fibrewise: `θ_z = z.2 ∘ T_z π`. -/
+/-- The tautological one-form of $T^*M$, fibrewise: $\theta_z = z.2 \circ T_z\pi$. -/
 def tautologicalOneForm (z : CotangentBundle I M) :
     TangentSpace (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z [⋀^Fin 1]→L[𝕜]
       Trivial (CotangentBundle I M) 𝕜 z :=
@@ -81,7 +86,7 @@ def tautologicalOneForm (z : CotangentBundle I M) :
     (mfderiv (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) I
       (π (E →L[𝕜] 𝕜) (fun x : M ↦ TangentSpace I x →L[𝕜] Trivial M 𝕜 x)) z)
 
-/-- The defining identity of `θ`, on the nose. -/
+/-- The defining identity of $\theta$, on the nose. -/
 theorem tautologicalOneForm_apply (z : CotangentBundle I M)
     (v : Fin 1 → TangentSpace (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z) :
     tautologicalOneForm I M z v =
@@ -96,9 +101,9 @@ section TwoOrder
 variable (I : ModelWithCorners 𝕜 E HM) (M : Type*) [TopologicalSpace M] [ChartedSpace HM M]
   [IsManifold I 2 M]
 
-/-- **`θ = p dq`, as a theorem.** In the preferred chart at any `z₀` the representative of `θ` is
-the constant-coefficient model one-form `w ↦ w.2 ∘ pr₁` on `E × E^*`. The canonical coordinates
-are read off the intrinsic definition; they are not part of it. -/
+/-- $\theta = p\,dq$, as a theorem: in the preferred chart at any `z₀` the representative of
+$\theta$ is the constant-coefficient model one-form `w ↦ w.2 ∘ pr₁` on `E × (E →L[𝕜] 𝕜)`. The
+canonical coordinates are read off the intrinsic definition; they are not part of it. -/
 theorem chartRepr_tautologicalOneForm (z₀ : CotangentBundle I M) {w : E × (E →L[𝕜] 𝕜)}
     (hw : w ∈ (extChartAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) z₀).target) :
     DifferentialForm.chartRepr (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) (tautologicalOneForm I M) z₀ w =
@@ -161,9 +166,9 @@ section Smooth
 variable (I : ModelWithCorners 𝕜 E HM) (M : Type*) [TopologicalSpace M] [ChartedSpace HM M]
   [IsManifold I ∞ M]
 
-/-- `θ` is `C^∞`. The lift `z ↦ z.2` along `π` is the identity of `T*M`, so the fibre half of
-`Bundle.contMDiffAt_totalSpace` for the identity is already the coordinate expression of `θ`:
-no chart computation is needed. -/
+/-- $\theta$ is `C^∞`. The lift `z ↦ z.2` along $\pi$ is the identity of $T^*M$, so the fibre
+half of `Bundle.contMDiffAt_totalSpace` for the identity is already the coordinate expression of
+$\theta$: no chart computation is needed. -/
 theorem contMDiffAt_tautologicalOneForm (z₀ : CotangentBundle I M) :
     ContMDiffAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))
         ((I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)).prod 𝓘(𝕜, (E × (E →L[𝕜] 𝕜)) [⋀^Fin 1]→L[𝕜] 𝕜)) ∞
@@ -194,7 +199,7 @@ theorem contMDiffAt_tautologicalOneForm (z₀ : CotangentBundle I M) :
     (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := 𝕜) (E := E) (F := 𝕜)
       (0 : Fin 1)).toLinearIsometry.toContinuousLinearMap).contMDiffAt.comp z₀ hsnd
 
-/-- The tautological one-form as a bundled `C^∞` one-form on `T*M`. -/
+/-- The tautological one-form as a bundled `C^∞` one-form on $T^*M$. -/
 def tautologicalForm : DifferentialForm (M := CotangentBundle I M)
     (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝕜 1 ∞ :=
   ⟨tautologicalOneForm I M, fun z₀ ↦ contMDiffAt_tautologicalOneForm I M z₀⟩

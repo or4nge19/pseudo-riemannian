@@ -9,25 +9,21 @@ public import Mathlib.Analysis.Convex.Measure
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
-# The boundary of a manifold is chart-null; interior points off chart-null sets
+# The boundary of a manifold is chart-null
 
-`ModelWithCorners.addHaar_extChartAt_target_inter_preimage_boundary_eq_zero`: on a real
-finite-dimensional model, every chart reads the boundary `I.boundary M` of a manifold of class
-`n ≠ 0` inside the frontier of the convex model range, which is null for every additive Haar
-measure (`Convex.addHaar_frontier`). Consumed by Stokes S2 (boundary points of the parameter space
-are discarded before the inverse function theorem is applied at interior points).
+On a real finite-dimensional model, every chart reads the boundary `I.boundary M` of a manifold of
+class `n ≠ 0` inside the frontier of the convex model range, which is null for every additive Haar
+measure (`Convex.addHaar_frontier`). Since the convex model range lies in the closure of its
+interior (`ModelWithCorners.range_subset_closure_interior`) and nonempty open sets have positive
+Haar measure, every nonempty open set of such a manifold contains an interior point off any set
+that is Haar-null in the charts at its points.
 
-`ModelWithCorners.exists_isInteriorPoint_notMem`: every nonempty open set of such a manifold holds
-an interior point off any set that is Haar-null in the charts at its points, since the convex
-model range lies in the closure of its interior (`ModelWithCorners.range_subset_closure_interior`)
-and nonempty open sets have positive Haar measure. Consumed by Stokes (the countable chain
-condition of the parameters over `interior K`). Octo (2026-10-18, Mathlib scope, k = 10, "every
-nonempty open set of a manifold with corners contains an interior point"): the `IsInteriorPoint`
-API of `IsManifold/InteriorBoundary.lean` (`isInteriorPoint_iff:106`, `isOpen_interior:321`,
-`interior_open:471`); no density statement.
+## Main statements
 
-Upstream target: `Mathlib/Geometry/Manifold/IsManifold/InteriorBoundary.lean` (with a measure
-import), after `ModelWithCorners.isBoundaryPoint_iff_of_mem_atlas`.
+* `ModelWithCorners.addHaar_extChartAt_target_inter_preimage_boundary_eq_zero`: the boundary is
+  Haar-null in every chart.
+* `ModelWithCorners.exists_isInteriorPoint_notMem`: interior points off a chart-null set exist in
+  every nonempty open set.
 -/
 
 @[expose] public section
@@ -35,7 +31,7 @@ import), after `ModelWithCorners.isBoundaryPoint_iff_of_mem_atlas`.
 open Set MeasureTheory
 open scoped Topology
 
-/-- **The boundary of a manifold is chart-null**: a chart reads it in the frontier of the convex
+/-- The boundary of a manifold is chart-null: a chart reads it in the frontier of the convex
 model range, which is Haar-null. -/
 theorem ModelWithCorners.addHaar_extChartAt_target_inter_preimage_boundary_eq_zero
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -55,7 +51,7 @@ theorem ModelWithCorners.addHaar_extChartAt_target_inter_preimage_boundary_eq_ze
   exact mem_interior_iff_mem_nhds.2 ((nhdsWithin_eq_nhds.2 (mem_interior_iff_mem_nhds.1 hint)) ▸
     extChartAt_target_mem_nhdsWithin_of_mem hz)
 
-/-- **Every nonempty open set holds an interior point off a chart-null set**: the model range lies
+/-- Every nonempty open set holds an interior point off a chart-null set: the model range lies
 in the closure of its interior, which meets the chart reading of the open set in a set of positive
 Haar measure, while the set and the boundary are null in the chart. -/
 theorem ModelWithCorners.exists_isInteriorPoint_notMem

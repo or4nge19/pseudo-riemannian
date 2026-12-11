@@ -13,13 +13,13 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 # Differentiability of maps into an open subset
 
 A map into an open subset `U` of a manifold is differentiable at a point iff its composition
-with the inclusion is (`mdifferentiableAt_subtypeVal_comp_iff`). Mathlib has the `C^∞` form
+with the inclusion is (`mdifferentiableAt_subtypeVal_comp_iff`), the differentiable analogue of
 `ContMDiffAt.subtypeVal_comp_iff`; both are `ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff`.
 
 For an open subset `U` of a normed space `V`, the inclusion read in charts is the identity near
 every point (`TopologicalSpace.Opens.writtenInExtChartAt_val`), so its derivative is the
-canonical identification `tangentSpaceCastModel` followed by `fromTangentSpace`
-(`TopologicalSpace.Opens.mfderiv_val`).
+canonical identification `tangentSpaceCastModel` followed by the inverse of
+`NormedSpace.fromTangentSpace` (`TopologicalSpace.Opens.mfderiv_val`).
 -/
 
 public section
@@ -52,8 +52,8 @@ theorem writtenInExtChartAt_val (x : U) :
   filter_upwards [U.chartAt_subtype_val_symm_eventuallyEq (H := V) (x := x)] with y hy
   exact hy.symm
 
-/-- **The inclusion of an open subset of a normed space has the identity derivative**, read
-through `tangentSpaceCastModel` and `fromTangentSpace`. -/
+/-- The inclusion of an open subset of a normed space has the identity derivative, read through
+`tangentSpaceCastModel` and the inverse of `NormedSpace.fromTangentSpace`. -/
 theorem mfderiv_val (x : U) :
     mfderiv 𝓘(𝕜, V) 𝓘(𝕜, V) (Subtype.val : U → V) x =
       ((tangentSpaceCastModel 𝓘(𝕜, V) x).trans (NormedSpace.fromTangentSpace (x : V)).symm :

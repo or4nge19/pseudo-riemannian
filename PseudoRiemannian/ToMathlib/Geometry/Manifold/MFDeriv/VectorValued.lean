@@ -13,12 +13,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 # Calculus rules for derivatives of vector-valued maps on manifolds
 
 For a map `f : M → F` into a normed space, `mvfderiv I f x : TangentSpace I x →L F` reads the
-manifold derivative directly in `F`. These are additions to
-`Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean`, whose staged copy in this repository holds
-only the owner fork's `clm_inverse` delta: locality, the derivative of a pair, the product rule
-for a field of continuous linear maps applied to a field of vectors (the manifold form of
-`fderiv_clm_apply`), the product rule for a pseudo-inner product, and the chain rule through a
-scalar function.
+manifold derivative directly in `F`. This file proves its locality, the derivative of a pair, the
+product rule for a field of continuous linear maps applied to a field of vectors (the manifold
+form of `fderiv_clm_apply`), the product rule for a pseudo-inner product, and the chain rule
+through a scalar function.
 
 ## Main statements
 
@@ -67,7 +65,7 @@ theorem mvfderiv_prodMk_apply {f : M → F₁} {g : M → F₂} (hf : MDiffAt f 
   simp only [mvfderiv_eq_fderiv, fderiv_fst, fderiv_snd] at h1 h2
   exact Prod.ext h1.symm h2.symm
 
-/-- **Product rule** for a field of continuous linear maps applied to a field of vectors, the
+/-- The product rule for a field of continuous linear maps applied to a field of vectors, the
 manifold form of `fderiv_clm_apply`. -/
 theorem mvfderiv_clm_apply {L : M → F₁ →L[𝕜] F₂} {f : M → F₁} (hL : MDiffAt L x)
     (hf : MDiffAt f x) (u : TangentSpace I x) :
@@ -85,7 +83,7 @@ theorem mvfderiv_clm_apply {L : M → F₁ →L[𝕜] F₂} {f : M → F₁} (hL
   rw [← mvfderiv_prodMk_apply hL hf u]
   rfl
 
-/-- **Differentiating a field of linear maps at a fixed vector**: `d (L · f₀) = (dL) f₀`. -/
+/-- Differentiating a field of linear maps at a fixed vector: `d (L · f₀) = (dL) f₀`. -/
 theorem mvfderiv_clm_apply_const {L : M → F₁ →L[𝕜] F₂} (hL : MDiffAt L x) (f₀ : F₁)
     (u : TangentSpace I x) :
     mvfderiv I (fun y ↦ L y f₀) x u = mvfderiv I L x u f₀ := by
@@ -93,7 +91,7 @@ theorem mvfderiv_clm_apply_const {L : M → F₁ →L[𝕜] F₂} (hL : MDiffAt 
   rw [mvfderiv_const] at h
   exact h.trans (by simp)
 
-/-- **The chain rule for a scalar function of a scalar-valued function**: `d(g ∘ f) = g'(f) df`. -/
+/-- The chain rule for a scalar function of a scalar-valued function: `d(g ∘ f) = g'(f) df`. -/
 theorem mvfderiv_comp_apply_eq_deriv_mul {g : 𝕜 → 𝕜} {f : M → 𝕜}
     (hg : DifferentiableAt 𝕜 g (f x)) (hf : MDiffAt f x) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ g (f y)) x v = deriv g (f x) * mvfderiv I f x v := by
@@ -111,7 +109,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProductSpace ℝ W] {x : M}
 
-/-- **Product rule for the pairing** of two maps into a pseudo-inner product space. -/
+/-- The product rule for the pairing of two maps into a pseudo-inner product space. -/
 theorem PseudoInnerProductSpace.mvfderiv_inner_apply {f g : M → W} (hf : MDiffAt f x)
     (hg : MDiffAt g x) (u : TangentSpace I x) :
     mvfderiv I (fun y ↦ inner ℝ (f y) (g y)) x u =

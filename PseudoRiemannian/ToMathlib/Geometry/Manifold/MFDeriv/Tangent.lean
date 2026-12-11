@@ -10,14 +10,16 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 /-!
 # The derivative in tangent coordinates is the chart derivative
 
-Off the chart centre, `inTangentCoordinates I I' id f (mfderiv I I' f) x₀ x` is the
-`fderivWithin (range I)` of `writtenInExtChartAt I I' x₀ f` at `extChartAt I x₀ x`. Mathlib has
-this only at the centre (`MDifferentiableAt.mfderiv`) and inside the proof of
-`ContMDiffWithinAt.mfderivWithin`.
+On the chart domain, not only at its centre, `inTangentCoordinates I I' id f (mfderiv I I' f) x₀ x`
+is the `fderivWithin (range I)` of `writtenInExtChartAt I I' x₀ f` at `extChartAt I x₀ x`; at the
+centre this is `MDifferentiableAt.mfderiv`. The inverse of the chart at `x` has derivative
+`tangentCoordChange I x w w` at `w`, the companion of `mfderiv_chartAt_eq_tangentCoordChange`.
 
-`mfderivWithin_extChartAt_symm`: the inverse of the chart at `x` has derivative
-`tangentCoordChange I x w w` at `w`, the companion of Mathlib's
-`mfderiv_chartAt_eq_tangentCoordChange`.
+## Main statements
+
+* `inTangentCoordinates_mfderiv_eq_fderivWithin`: the derivative in tangent coordinates is the
+  chart derivative.
+* `mfderivWithin_extChartAt_symm`: the derivative of the inverse chart.
 -/
 
 @[expose] public section

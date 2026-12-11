@@ -20,42 +20,46 @@ trace commutes with the induced connection on `End(TM)`, so `∇Ric` is the cont
 and a torsion-free connection satisfies `tr (z ↦ (∇_z R)(v, u) w) = (∇_v Ric)(u, w) -
 (∇_u Ric)(v, w)`. The second contraction uses the inverse metric of a metric connection, for
 which `∇R` is skew. The result is `d scal = 2 div Ric`, so `Ric - (scal / 2) g` is
-divergence-free. Every signature is allowed; nothing is positive.
+divergence-free. Every signature is allowed.
 
-All objects are the existing ones: `curvatureTensor`, `ricci`, `scalarCurvature`, the native
-induced Hom connections and `divergenceBilin`. The traces are evaluated in a basis paired with
-its metric dual basis, so the double contraction is a finite sum swap.
+The objects are `CovariantDerivative.curvatureTensor`, `CovariantDerivative.ricci`,
+`CovariantDerivative.scalarCurvature`, the induced Hom connections and
+`CovariantDerivative.divergenceBilin`. The traces are evaluated in a basis paired with its metric
+dual basis, so the double contraction is a swap of finite sums.
 
 ## Main statements
 
 * `CovariantDerivative.contMDiffOn_curvatureTensor_flip`: the endomorphism `z ↦ R(z, σ)τ` is
   `C¹` for `C²` fields.
 * `CovariantDerivative.contMDiff_ricci`: Ricci of a `C²` connection is a `C¹` section.
-* `CovariantDerivative.homBundle_ricci_apply_of_contMDiffOn`, `homBundle_ricci_apply`:
-  `(∇_a Ric)(c, d) = tr (z ↦ (∇_a R)(z, c) d)`.
+* `CovariantDerivative.homBundle_ricci_apply_of_contMDiffOn`,
+  `CovariantDerivative.homBundle_ricci_apply`: `(∇_a Ric)(c, d) = tr (z ↦ (∇_a R)(z, c) d)`.
 * `CovariantDerivative.trace_homBundle_curvatureTensor`: the once-contracted second Bianchi
   identity, without a metric.
 * `CovariantDerivative.IsMetricCompatible.inner_homBundle_curvatureTensor`: `∇R` is skew.
 * `CovariantDerivative.mdifferentiableAt_sharpL_comp_ricci`,
-  `IsMetricCompatible.homBundle_sharpL_comp_ricci`: raising an index of Ricci commutes with `∇`.
-* `CovariantDerivative.IsMetricCompatible.mvfderiv_scalarCurvature`: **`d scal = 2 div Ric`**.
+  `CovariantDerivative.IsMetricCompatible.homBundle_sharpL_comp_ricci`: raising an index of
+  Ricci commutes with `∇`.
+* `CovariantDerivative.IsMetricCompatible.mvfderiv_scalarCurvature`: `d scal = 2 div Ric`.
 * `CovariantDerivative.mdifferentiableAt_scalarCurvature`: scalar curvature is differentiable.
 * `CovariantDerivative.IsMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul`:
-  **`div (Ric - (scal / 2) g) = 0`**.
+  `div (Ric - (scal / 2) g) = 0`.
 
 ## Implementation notes
 
 The base is a `C⁴` manifold, so that the tangent frames are `C³` and the curvature of a `C²`
 connection is a `C¹` section; the `C³` tangent bundle and the `C¹` class of the connection are
 instances (`TangentBundle.instContMDiffVectorBundleThree`,
-`ContMDiffCovariantDerivative.instOfTwo`). The metric statements use a `C²` metric, for the
-skewness of curvature. For the Levi-Civita connection of a smooth metric every hypothesis is a
-theorem.
+`CovariantDerivative.ContMDiffCovariantDerivative.instOfTwo`). The metric statements use a `C²`
+metric, for the skewness of curvature. O'Neill proves `dS = 2 div Ric` for the Levi-Civita
+connection of a smooth metric; here any torsion-free metric connection of class `C²` on a `C⁴`
+manifold with corners, with a `C²` metric of any signature, suffices.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (Bianchi identities, `d scal = 2 div Ric`).
+  Press (1983): Proposition 3.37 and Corollary 3.54 (`dS = 2 div Ric`), Lemma 12.2 (the
+  divergence of the Einstein tensor).
 -/
 
 public section
@@ -88,7 +92,7 @@ theorem contMDiffOn_curvatureTensor_flip {s : Set M} (hs : IsOpen s)
   refine h.congr fun y _ ↦ ?_
   simp only [hA]
 
-/-- **Ricci curvature of a `C²` connection is a `C¹` section** of `Hom(TM, Hom(TM, ℝ))`. -/
+/-- Ricci curvature of a `C²` connection is a `C¹` section of `Hom(TM, Hom(TM, ℝ))`. -/
 theorem contMDiff_ricci :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 1
       (fun x ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -168,7 +172,7 @@ theorem homBundle_ricci_apply_of_contMDiffOn {C D : Π x : M, TangentSpace I x} 
     ring
   exact key _ _ _ _ _ hr1 hr2
 
-/-- **The derivative of Ricci is the contraction of the derivative of curvature**:
+/-- The derivative of Ricci is the contraction of the derivative of curvature:
 `(∇_a Ric)(c, d) = tr (z ↦ (∇_a R)(z, c) d)`. The trace commutes with the induced
 connection, so no metric is needed. -/
 theorem homBundle_ricci_apply (x : M) (a c d : TangentSpace I x) :
@@ -228,7 +232,7 @@ variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 variable {cov}
 
-/-- **`∇R` is skew for the metric** in its endomorphism slot, for a metric connection: the
+/-- `∇R` is skew for the metric in its endomorphism slot, for a metric connection: the
 skewness of `R` is differentiated with the parallel metric. Every signature is allowed. -/
 theorem IsMetricCompatible.inner_homBundle_curvatureTensor (hcov : cov.IsMetricCompatible)
     (x : M) (z a b c d : TangentSpace I x) :
@@ -268,7 +272,7 @@ theorem mdifferentiableAt_sharpL_comp_ricci (x : M) :
       ((PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp (cov.ricci y))) x :=
   mdifferentiableAt_sharpL_comp ((cov.contMDiff_ricci x).mdifferentiableAt one_ne_zero)
 
-/-- **Raising an index commutes with differentiating Ricci** for a metric connection. -/
+/-- Raising an index commutes with differentiating Ricci, for a metric connection. -/
 theorem IsMetricCompatible.homBundle_sharpL_comp_ricci (hcov : cov.IsMetricCompatible) (x : M)
     (u v : TangentSpace I x) :
     (cov.homBundle cov) (fun y ↦ (PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp

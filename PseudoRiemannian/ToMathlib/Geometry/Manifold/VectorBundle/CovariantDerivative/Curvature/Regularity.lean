@@ -14,17 +14,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Regularity of the curvature tensor
 
-A `C²` connection on a `C³` bundle over a `C³` manifold has a `C¹` curvature tensor (the
-connection is then also `C¹`, `ContMDiffCovariantDerivative.instOfTwo`). Local
-frames read the tensor as the actual commutator of frame fields, whose regularity follows from
-the native connection regularity class on open sets. A `C¹` curvature section is exactly what
-the induced Hom connections need to differentiate curvature.
-
-The regularity of a hom section is stated through its action on regular sections
-(`contMDiffAt_hom_section_of_apply` in `Mathlib/Geometry/Manifold/VectorBundle/Hom.lean`). At this
-pin, the norm on a three-fold nested space of continuous linear maps is not found by instance
-search, so the model `E →L E →L F →L F` of the curvature section is never written: the frame
-criteria build it generically, and the induced Hom connections accept the result.
+A `C²` connection on a finite-rank `C³` bundle over a `C³` manifold has a `C¹` curvature tensor
+(the connection is then also `C¹`, by
+`CovariantDerivative.ContMDiffCovariantDerivative.instOfTwo`). Local frames read the tensor as
+the commutator of frame fields, whose regularity follows from that of the connection on open
+sets. A `C¹` curvature section is what the induced Hom connections need to differentiate
+curvature.
 
 ## Main statements
 
@@ -57,11 +52,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov 2]
 
 omit [FiniteDimensional ℝ F] [ContMDiffVectorBundle 3 F V I] in
-/-- **The curvature commutator is `C¹`** for `C²` direction fields and a `C³` section, on any
+/-- The curvature commutator is `C¹` for `C²` direction fields and a `C³` section, on any
 open set. The two inner derivatives use the `C²` connection and the outer one its `C¹` class;
 the bracket of `C²` fields on a `C³` manifold is `C¹`. Fibres of any rank are allowed, so the
 `C¹` class is a hypothesis here (on a finite-rank `C³` bundle it follows from the `C²` one,
-`ContMDiffCovariantDerivative.instOfTwo`). -/
+`CovariantDerivative.ContMDiffCovariantDerivative.instOfTwo`). -/
 theorem contMDiffOn_curvature [ContMDiffCovariantDerivative cov 1] {t : Set M} (ht : IsOpen t)
     {X Y : Π x : M, TangentSpace I x}
     {σ : Π x : M, V x} (hX : CMDiff[t] 2 (T% X)) (hY : CMDiff[t] 2 (T% Y))
@@ -95,8 +90,8 @@ theorem contMDiffOn_curvature [ContMDiffCovariantDerivative cov 1] {t : Set M} (
     (hDσ.of_le (by norm_num)).clm_bundle_apply hbr
   exact (hA.sub_section hB).sub_section hC
 
-/-- **Inserting a `C²` field into curvature gives a `C¹` section** of `Hom(TM, End V)`, on any
-open set. Frames read the section as the commutator of the field with frame fields. -/
+/-- Inserting a `C²` field into curvature gives a `C¹` section of `Hom(TM, End V)`, on any open
+set. Frames read the section as the commutator of the field with frame fields. -/
 theorem contMDiffOn_curvatureTensor_apply {t : Set M} (ht : IsOpen t)
     {Y : Π x : M, TangentSpace I x} (hY : CMDiff[t] 2 (T% Y)) :
     ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] F →L[ℝ] F)) 1

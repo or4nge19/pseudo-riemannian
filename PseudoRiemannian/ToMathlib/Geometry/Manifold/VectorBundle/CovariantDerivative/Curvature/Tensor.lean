@@ -11,15 +11,30 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoria
 /-!
 # The curvature tensor of a connection
 
-The covariant-derivative commutator factors through the values of its two direction fields
-and its section. Its tensorial laws, proved from the connection axioms and regularity, produce
-a native curried continuous trilinear map. The direction germs need only be differentiable;
-the section germ needs two continuous derivatives. The construction is independent of their choice
-of extension.
+The commutator `R(X, Y)σ` of a `C¹` connection factors through the values of its two direction
+fields and its section at the point. Its tensorial laws make it a curried continuous trilinear
+map, `CovariantDerivative.curvatureTensor`. The direction germs need only be differentiable and
+the section germ `C²`; the value does not depend on the extensions chosen.
 
 The tensor sees the connection only on sections differentiable at the point: two connections that
-agree there have the same curvature tensor (`curvatureTensor_congr`). This is the form in which
-uniqueness of the Levi-Civita connection applies to curvature.
+agree there have the same curvature tensor (`CovariantDerivative.curvatureTensor_congr`). This is
+the form in which uniqueness of the Levi-Civita connection applies to curvature.
+
+## Main definitions
+
+* `CovariantDerivative.curvatureTensor x`: the curvature at `x`, a continuous trilinear map
+  `TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] V x →L[ℝ] V x`.
+
+## Main statements
+
+* `CovariantDerivative.curvatureTensor_apply`: the tensor evaluates the commutator on
+  differentiable direction fields and a `C²` section.
+* `CovariantDerivative.curvatureTensor_swap`, `CovariantDerivative.curvatureTensor_self`:
+  alternation.
+* `CovariantDerivative.curvatureTensor_eq_zero_iff`: the tensor vanishes exactly when the
+  commutator does on such germs.
+* `CovariantDerivative.curvatureTensor_congr`: curvature sees a connection only on sections
+  differentiable at the point.
 -/
 
 public section
@@ -41,7 +56,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **Curvature** as a continuous trilinear tensor, obtained from the connection commutator. -/
+/-- The *curvature tensor* at `x`, the continuous trilinear map through which the commutator
+`R(X, Y)σ` factors at `x`. -/
 noncomputable def curvatureTensor (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] V x →L[ℝ] V x := by
   refine TensorialAt.mkHom₃OfContMDiff (I := I) (F := E) (F' := E) (F'' := F)
@@ -67,7 +83,8 @@ noncomputable def curvatureTensor (x : M) :
 
 end
 
-/-- The defining extensions are a computational choice; evaluation holds for every regular germ. -/
+/-- The defining formula, through fixed extensions of the three vectors; the value is the same
+for every regular extension (`CovariantDerivative.curvatureTensor_apply`). -/
 theorem curvatureTensor_apply_eq_extend (x : M) (u v : TangentSpace I x) (w : V x) :
     cov.curvatureTensor x u v w = cov.curvature (extend E u) (extend E v) (extend F w) x :=
   rfl
@@ -131,7 +148,7 @@ theorem curvature_congr_of_value_eq
   rw [← cov.curvatureTensor_apply hX hY hσ, ← cov.curvatureTensor_apply hX' hY' hσ',
     hXX', hYY', hσσ']
 
-/-- Vanishing of the tensor is equivalent to vanishing of the actual commutator on regular germs. -/
+/-- The tensor vanishes exactly when the commutator vanishes on regular germs. -/
 theorem curvatureTensor_eq_zero_iff (x : M) : cov.curvatureTensor x = 0 ↔
     ∀ X Y σ, MDiffAt (T% X) x → MDiffAt (T% Y) x → CMDiffAt 2 (T% σ) x →
       cov.curvature X Y σ x = 0 := by
@@ -170,8 +187,8 @@ theorem curvature_congr (h : ∀ {σ : Π x : M, V x} {x : M}, MDiffAt (T% σ) x
       h (cov'.mdifferentiableAt_apply hσ hZ)]
   rw [curvature_apply, curvature_apply, hZ Y hY, hZ X hX, h (hσ.mdifferentiableAt two_ne_zero)]
 
-/-- **Curvature sees a connection only on differentiable sections**: two connections that agree
-on every section differentiable at a point have the same curvature tensor. -/
+/-- Curvature sees a connection only on differentiable sections: two connections that agree on
+every section differentiable at a point have the same curvature tensor. -/
 theorem curvatureTensor_congr
     (h : ∀ {σ : Π x : M, V x} {x : M}, MDiffAt (T% σ) x → cov σ x = cov' σ x) :
     cov.curvatureTensor = cov'.curvatureTensor := by

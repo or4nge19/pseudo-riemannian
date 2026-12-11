@@ -11,25 +11,20 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # Sectional curvature and constant curvature
 
 For a connection on the tangent bundle of a manifold whose tangent spaces carry nondegenerate
-metrics of any signature, the **sectional curvature** of two tangent vectors is
-`K(v, w) = ⟪R(v, w)w, v⟫ / Q(v, w)`, `Q(v, w) = ⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²`. The denominator is
+metrics of any signature, the sectional curvature of two tangent vectors is
+`K(v, w) = ⟪R(v, w)w, v⟫ / Q(v, w)`, with `Q(v, w) = ⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²`. The denominator is
 nonzero exactly when `v, w` span a nondegenerate plane (O'Neill, Lemma 2.19); on a degenerate
-pair the junk value `x / 0 = 0` makes `K(v, w) = 0`. The library's curvature is
-`R = -R^{O'Neill}` (see `Curvature/Basic.lean`), so `⟪R(v, w)w, v⟫ = ⟪R^{O'Neill}_{vw} v, w⟫` and
-this is O'Neill's sectional curvature (Lemma 3.39), which O'Neill's Remark 3.55 notes is
-independent of the sign convention: the round sphere has `K > 0`.
+pair `K(v, w)` takes the junk value `0`. For a metric connection it depends only on the plane.
 
-The curvature at `x` **has constant curvature `K`** when
-`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)`, the form that O'Neill's Corollary 3.43 gives for constant
-sectional curvature `K` (with `R = -R^{O'Neill}`). In `HasConstantCurvatureAt K x` the
-coefficient may depend on the point, as for the 2-dimensional metrics `-dt² + a(t)² dx²`;
-`HasConstantCurvature K` asks the formula with one `K` everywhere. The predicate is the curvature
-formula, not a condition on planes, so that its contractions (`HasConstantCurvatureAt.ricci_eq`,
-`HasConstantCurvatureAt.scalarCurvature_eq`) and the Einstein condition hold for every
-connection. For a metric connection it gives sectional curvature `K` on every nondegenerate
-plane, and the sectional curvature of a metric connection depends only on the plane. The
-converse for Levi-Civita connections, that constant sectional curvature forces the formula
-(O'Neill, Corollaries 3.42 and 3.43), is `Curvature/ConstantCurvature.lean`.
+The curvature at `x` has constant curvature `K` when `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)`. The
+coefficient of `CovariantDerivative.HasConstantCurvatureAt` may depend on the point, as for the
+2-dimensional metrics `-dt² + a(t)² dx²`; `CovariantDerivative.HasConstantCurvature` asks one `K`
+everywhere. The predicate is the curvature formula, not a condition on planes, so for every
+connection it gives sectional curvature `K` on every nondegenerate plane and contracts to Ricci
+and scalar curvature (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
+`CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`). For a torsion-free metric
+connection the converse holds
+(`CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`).
 
 ## Main definitions
 
@@ -40,16 +35,22 @@ converse for Levi-Civita connections, that constant sectional curvature forces t
 ## Main statements
 
 * `CovariantDerivative.HasConstantCurvatureAt.curvatureTensor_apply`: the curvature formula.
-* `CovariantDerivative.HasConstantCurvatureAt.sectionalCurvature_eq`: **constant curvature `K`
-  has sectional curvature `K` on every nondegenerate plane**.
+* `CovariantDerivative.HasConstantCurvatureAt.sectionalCurvature_eq`: constant curvature `K` has
+  sectional curvature `K` on every nondegenerate plane.
 * `CovariantDerivative.IsMetricCompatible.inner_curvatureTensor_smul_add_smul`,
-  `IsMetricCompatible.sectionalCurvature_smul_add_smul`: **sectional curvature depends only on
-  the plane** (O'Neill, Lemma 3.39).
+  `CovariantDerivative.IsMetricCompatible.sectionalCurvature_smul_add_smul`: sectional curvature
+  depends only on the plane (O'Neill, Lemma 3.39).
+
+## Conventions
+
+With `R = -R^{O'Neill}` (see `CovariantDerivative.curvature`),
+`⟪R(v, w)w, v⟫ = ⟪R^{O'Neill}_{vw} v, w⟫`: this is O'Neill's sectional curvature (Lemma 3.39),
+with his sign, and the formula above is his Corollary 3.43 with the sign of `R` changed.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (sectional curvature).
+  Press (1983), Chapter 3 (Lemma 3.39, Corollary 3.43).
 -/
 
 public section
@@ -69,20 +70,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **The sectional curvature** `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` of two tangent vectors
+/-- The *sectional curvature* `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` of two tangent vectors
 (O'Neill, Lemma 3.39). It depends only on the plane spanned by `v, w` for a metric connection;
 on a degenerate pair it takes the junk value `0`. -/
 noncomputable def sectionalCurvature (x : M) (v w : TangentSpace I x) : ℝ :=
   inner ℝ (cov.curvatureTensor x v w w) v / (inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2)
 
-/-- **Constant curvature `K` at `x`**: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` for all tangent
-vectors at `x`, the curvature of constant sectional curvature `K` (O'Neill, Corollary 3.43, with
-`R = -R^{O'Neill}`). -/
+/-- The curvature at `x` has *constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` for
+all tangent vectors at `x`, the curvature of constant sectional curvature `K` (O'Neill,
+Corollary 3.43, with `R = -R^{O'Neill}`). -/
 def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
   ∀ u v w : TangentSpace I x,
     cov.curvatureTensor x u v w = K • (inner ℝ v w • u - inner ℝ u w • v)
 
-/-- **Constant curvature `K`**: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
+/-- *Constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
 def HasConstantCurvature (K : ℝ) : Prop :=
   ∀ x, cov.HasConstantCurvatureAt K x
 
@@ -119,7 +120,7 @@ theorem HasConstantCurvatureAt.inner_curvatureTensor_apply_self
   rw [PseudoInnerProductSpace.inner_comm w v]
   ring
 
-/-- **Constant curvature `K` has sectional curvature `K`** on every nondegenerate plane, for any
+/-- Constant curvature `K` gives sectional curvature `K` on every nondegenerate plane, for any
 connection. -/
 theorem HasConstantCurvatureAt.sectionalCurvature_eq (h : cov.HasConstantCurvatureAt K x)
     {v w : TangentSpace I x} (hvw : inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0) :
@@ -162,7 +163,7 @@ theorem IsMetricCompatible.inner_curvatureTensor_smul_add_smul (hcov : cov.IsMet
     PseudoInnerProductSpace.real_inner_smul_left, s1, s2, s3]
   ring
 
-/-- **Sectional curvature depends only on the plane** (O'Neill, Lemma 3.39): replacing `v, w` by
+/-- Sectional curvature depends only on the plane (O'Neill, Lemma 3.39): replacing `v, w` by
 `a v + b w, c v + d w` with `a d - b c ≠ 0` does not change it, for a metric connection in every
 signature. Numerator and `Q` both scale by `(a d - b c)²`, so this holds on degenerate planes as
 well, where both sides are the junk value `0`. -/

@@ -11,15 +11,20 @@ public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 /-!
 # Smooth directional derivatives
 
-Missing declarations from `Mathlib/Geometry/Manifold/ContMDiffMFDeriv.lean`:
-Mathlib PR #44710 at `7954f5aaa38121cdbbe0559729b5b257a2bf7276` and
-PR #44711 at `4475f82aba32aa51cf890a13692412574b9c926c`.
-The first extracts the local tangent-map theorem from the pinned global proof;
-the second composes it with a vector field. Names and hypotheses match upstream.
-Only missing declarations are staged; an unused commented proof is omitted, and
-declaration docs and explanatory comments are clarified. The final original theorems apply the
-tangent-map derivative to a merely differentiable direction field, and to a differentiable family
-of tangent vectors (a field along a map).
+If `f` is `C^n` at a point and `m + 1 ≤ n`, its tangent map is `C^m` at every tangent vector over
+that point, within sets with unique derivatives as well. Composed with a vector field `X`, this
+makes the directional derivative `x ↦ df_x (X x)` of a `C^n` map into a normed space `C^m` when
+`X` is `C^m`. Along a differentiable field, or a differentiable family of tangent vectors, the
+directional derivative of a `C²` function is differentiable.
+
+## Main statements
+
+* `ContMDiffWithinAt.contMDiffWithinAt_tangentMapWithin`, `ContMDiffAt.contMDiffAt_tangentMap`:
+  the tangent map of a `C^n` map is `C^m`, `m + 1 ≤ n`, at a point.
+* `ContMDiffWithinAt.mvfderivWithin`, `ContMDiffAt.mvfderiv`, `ContMDiffOn.mvfderivWithin`,
+  `ContMDiff.mvfderiv`: a directional derivative loses one derivative.
+* `ContMDiffAt.mdifferentiableAt_mvfderiv`, `ContMDiffAt.mdifferentiableAt_mvfderiv_comp`: the
+  directional derivative of a `C²` function along a differentiable field is differentiable.
 -/
 
 public section

@@ -30,24 +30,22 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 /-!
 # The first Bianchi identity
 
-A torsion-free connection has zero cyclic curvature sum. The proof differentiates the
-native torsion identity on regular germs and applies the Jacobi identity for Lie brackets.
-It adapts the cancellation argument in `Poincare/CurvatureTensoriality.lean` at
-`55e4859b54acb9044d7966a12df7a12afa8b52fd`, replacing its torsion and regularity predicates
-by native torsion and the proved local connection regularity theorem. Corners are allowed.
+A torsion-free connection on the tangent bundle has zero cyclic curvature sum. The proof
+differentiates the torsion identity on `C²` germs and applies the Jacobi identity for Lie
+brackets. No metric is involved, and manifolds with corners are allowed.
 
 ## Main statements
 
 * `CovariantDerivative.curvature_firstBianchi`: the cyclic identity for the commutator on `C²`
   vector-field germs.
-* `CovariantDerivative.curvatureTensor_firstBianchi`: **the first Bianchi identity**
+* `CovariantDerivative.curvatureTensor_firstBianchi`: the **first Bianchi identity**
   `R(u, v)w + R(v, w)u + R(w, u)v = 0` (O'Neill, Proposition 3.36(3); the sign of `R` does not
   enter).
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3.
+  Press (1983), Chapter 3 (Proposition 3.36).
 -/
 
 public section
@@ -63,7 +61,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1]
 
-/-- The **first Bianchi identity** for the actual commutator on C² vector-field germs. -/
+/-- The **first Bianchi identity** for the commutator, on `C²` vector-field germs. -/
 theorem curvature_firstBianchi (ht : cov.torsion = 0)
     {X Y Z : ∀ x : M, TangentSpace I x} {x : M}
     (hX : CMDiffAt 2 (T% X) x) (hY : CMDiffAt 2 (T% Y) x)

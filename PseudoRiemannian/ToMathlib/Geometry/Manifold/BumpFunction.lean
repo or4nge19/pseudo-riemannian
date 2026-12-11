@@ -11,10 +11,12 @@ public import Mathlib.Geometry.Manifold.BumpFunction
 /-!
 # Bump functions on manifolds of finite regularity
 
-A smooth bump in coordinates has the regularity of the manifold's chart transitions.
-This is the proof of Mathlib's `SmoothBumpFunction.contMDiff`, with the regularity exposed.
-Proof source: `Mathlib/Geometry/Manifold/BumpFunction.lean` at `d13f23b7`,
-copyright 2021 Yury Kudryashov, Apache 2.0.
+A smooth bump in coordinates has the regularity of the manifold's chart transitions: on a `C^n`
+manifold, `n ≤ ∞`, it is `C^n` (`SmoothBumpFunction.contMDiff_of_le`; the proof is that of
+`SmoothBumpFunction.contMDiff`, with the regularity exposed). Over any nontrivially normed field,
+a compactly supported `C^n` function on the model whose support meets `range I` inside the target
+of an extended chart, pulled back by that chart and extended by zero, is `C^n` on a Hausdorff
+manifold (`contMDiff_indicator_comp_extChartAt`).
 -/
 
 public section
@@ -41,6 +43,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] {x₀ : M}
 
+/-- If `ψ` has compact support and `tsupport ψ ∩ range I` lies in the target of the extended chart
+at `x₀`, the pullback of `ψ` by that chart, extended by zero, is supported in the chart preimage
+of this set. -/
 theorem tsupport_indicator_comp_extChartAt_subset {G : Type*} [Zero G] {ψ : E → G}
     (hψ : HasCompactSupport ψ) (hψt : tsupport ψ ∩ range I ⊆ (extChartAt I x₀).target) :
     tsupport ((extChartAt I x₀).source.indicator (ψ ∘ extChartAt I x₀)) ⊆
@@ -53,6 +58,8 @@ theorem tsupport_indicator_comp_extChartAt_subset {G : Type*} [Zero G] {ψ : E �
     ((hψ.isCompact.inter_right I.isClosed_range).image_of_continuousOn
       ((continuousOn_extChartAt_symm x₀).mono hψt)).isClosed
 
+/-- If `ψ` has compact support and `tsupport ψ ∩ range I` lies in the target of the extended chart
+at `x₀`, the pullback of `ψ` by that chart, extended by zero, has compact support. -/
 theorem hasCompactSupport_indicator_comp_extChartAt {G : Type*} [Zero G] {ψ : E → G}
     (hψ : HasCompactSupport ψ) (hψt : tsupport ψ ∩ range I ⊆ (extChartAt I x₀).target) :
     HasCompactSupport ((extChartAt I x₀).source.indicator (ψ ∘ extChartAt I x₀)) :=
@@ -60,6 +67,8 @@ theorem hasCompactSupport_indicator_comp_extChartAt {G : Type*} [Zero G] {ψ : E
       ((continuousOn_extChartAt_symm x₀).mono hψt)).of_isClosed_subset (isClosed_tsupport _)
     (tsupport_indicator_comp_extChartAt_subset hψ hψt)
 
+/-- If `ψ` is `C^n` with compact support and `tsupport ψ ∩ range I` lies in the target of the
+extended chart at `x₀`, the pullback of `ψ` by that chart, extended by zero, is `C^n`. -/
 theorem contMDiff_indicator_comp_extChartAt {G : Type*} [NormedAddCommGroup G]
     [NormedSpace 𝕜 G] {ψ : E → G} {n : ℕ∞ω} [IsManifold I n M] (hψ : ContDiff 𝕜 n ψ)
     (hψc : HasCompactSupport ψ) (hψt : tsupport ψ ∩ range I ⊆ (extChartAt I x₀).target) :

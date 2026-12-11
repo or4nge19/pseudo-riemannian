@@ -13,19 +13,18 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 # The inverse function theorem on manifolds
 
 An invertible differential of a `C^n` map at an interior point gives a local `C^n`
-diffeomorphism. The source model is a real or complex Banach space. Regularity is assumed on
-an open neighbourhood, including for `C^∞`; the target point is proved to be interior.
+diffeomorphism, for every `n ≠ 0`, analytic included. The source model is a real or complex
+Banach space. Regularity is assumed on an open neighbourhood of the point; the target point is
+proved to be interior.
 
-## Port
+## Main definitions
 
-Adapted from Matthew Spillman's Mathlib PR #34005 at
-`3cc96e02733c2a2a050bc4d83499dc2286aff55d`,
-`Mathlib/Geometry/Manifold/InverseFunctionTheorem.lean`.
-This extracts the real/complex theorem and the interior chart construction. Pin adaptations:
-use the pinned definition of interior point and the existing real/complex strict inverse
-function theorem; compute the coordinate derivative directly from `HasMFDerivAt`; replace
-the composite's forward function on its source because this pin does not expose the definition
-of `IsLocalDiffeomorphAt`. No upstream calculus dependency or manifold carrier is copied.
+* `extChartAtPartialDiffeomorph I n p`: the extended chart at `p`, restricted to the preimage of
+  the interior of the model, as a partial diffeomorphism.
+
+## Main statements
+
+* `isLocalDiffeomorphAt_of_isInvertible_mfderiv'`: the **inverse function theorem**.
 -/
 
 open Set Filter

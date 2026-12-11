@@ -16,15 +16,20 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
 The restriction `Φ.restrOpen s hs` of a partial diffeomorphism `Φ` to an open set `s` has source
 `Φ.source ∩ s` and the same maps, as `OpenPartialHomeomorph.restrOpen` does for partial
 homeomorphisms. Composition with a `C^n` partial diffeomorphism preserves `C^m` regularity,
-`m ≤ n`, at points of its source (`PartialDiffeomorph.contMDiffAt_comp_iff`).
+`m ≤ n`, at points of its source. On a Banach manifold, a map that is `C^n` at an interior point,
+`minSmoothness 𝕜 1 ≤ n`, with invertible derivative there, maps the neighbourhood filter of the
+point onto that of its image.
 
 ## Main definitions
 
-* `PartialDiffeomorph.restrOpen`.
+* `PartialDiffeomorph.restrOpen`: the restriction of a partial diffeomorphism to an open set.
 
 ## Main statements
 
 * `PartialDiffeomorph.contMDiffAt_comp_iff`: `f ∘ Φ` is `C^m` at `x` iff `f` is `C^m` at `Φ x`.
+* `ContMDiffAt.map_nhds_eq_of_isInvertible_mfderiv`,
+  `Manifold.image_mem_nhds_of_isInvertible_mfderiv`: a map with invertible derivative at an
+  interior point maps neighbourhoods onto neighbourhoods.
 -/
 
 open Set Filter
@@ -42,7 +47,7 @@ namespace PartialDiffeomorph
 
 public section
 
-/-- **The restriction of a partial diffeomorphism to an open set** `s`: source `Φ.source ∩ s`,
+/-- The restriction of a partial diffeomorphism to an open set `s`: source `Φ.source ∩ s`,
 target `Φ.target ∩ Φ.symm ⁻¹' s`, and the same maps. -/
 @[expose]
 def restrOpen (Φ : PartialDiffeomorph I J M N n) (s : Set M) (hs : IsOpen s) :
@@ -65,7 +70,7 @@ theorem coe_restrOpen : ⇑(Φ.restrOpen s hs) = Φ := rfl
 @[simp]
 theorem coe_restrOpen_symm : ⇑(Φ.restrOpen s hs).symm = Φ.symm := rfl
 
-/-- **Regularity through a partial diffeomorphism**: for `x` in the source of a `C^n` partial
+/-- Regularity through a partial diffeomorphism: for `x` in the source of a `C^n` partial
 diffeomorphism `Φ` and `m ≤ n`, `f ∘ Φ` is `C^m` at `x` exactly when `f` is `C^m` at `Φ x`. -/
 theorem contMDiffAt_comp_iff {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
     {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners 𝕜 E'' H''}

@@ -18,20 +18,28 @@ modelled on a Banach space has a local flow which is `C^n` jointly in time and i
 `F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral curve
 of `v` on `(-ε, ε)` for `y ∈ U`. It is the chart transfer of the model-space flow
 `ContDiffOn.exists_contDiffOn_isIntegralCurveOn` of the chart field
-`VectorField.writtenInExtChartAt I x₀ v`, through the reverse chart bridge
-`isMIntegralCurveOn_extChartAt_symm_comp`; no completeness of `v` is assumed.
+`VectorField.writtenInExtChartAt I x₀ v`, carried back to `M` by
+`isMIntegralCurveOn_extChartAt_symm_comp`; `v` need not be complete.
 
 On a finite-dimensional Hausdorff manifold, a bump function in time and space globalizes it
 (`exists_contMDiff_isMIntegralCurveOn`): `F` can be taken `C^n` on all of `ℝ × M`, still with
-`F (0, ·) = id` and still a flow of `v` on `(-ε, ε) × U`. This is the form taken by the families
-of `PseudoRiemannian.IsKilling.inner_mfderiv_slice`, whose pullback connections are defined along
-`C¹` maps of the whole product.
+`F (0, ·) = id` and still a flow of `v` on `(-ε, ε) × U`.
 
 ## Main statements
 
 * `IsMIntegralCurveOn.congr`: integral curves are local in the curve.
-* `exists_contMDiffOn_isMIntegralCurveOn`: **the smooth local flow**.
+* `exists_contMDiffOn_isMIntegralCurveOn`: the smooth local flow.
 * `exists_contMDiff_isMIntegralCurveOn`: the smooth local flow, globalized by a bump function.
+
+## Implementation notes
+
+The globalized form is the one the families of `PseudoRiemannian.IsKilling.inner_mfderiv_slice`
+need, since their pullback connections are defined along `C¹` maps of the whole product.
+
+## References
+
+* Serge Lang, *Differential and Riemannian Manifolds*, Springer (1995), Chapter IV, §2
+  (Theorem 2.6).
 -/
 
 public section
@@ -52,7 +60,7 @@ theorem IsMIntegralCurveOn.congr {γ γ' : ℝ → M} {s : Set ℝ} (h : IsMInte
   rw [hγ ht]
   exact (h t ht).congr_of_eventuallyEq (eventually_nhdsWithin_of_forall hγ) (hγ ht)
 
-/-- **The smooth local flow of a vector field** of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀`, on a
+/-- The smooth local flow of a vector field of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀`, on a
 boundaryless manifold modelled on a Banach space: there are `ε > 0`, an open `U ∋ x₀` and
 `F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral curve
 of `v` on `(-ε, ε)` for every `y ∈ U`. The chart transfer of the model-space flow of the chart
@@ -116,7 +124,7 @@ theorem exists_contMDiffOn_isMIntegralCurveOn [CompleteSpace E] [BoundarylessMan
     have h := (hΦc _ hy.2 t ht).hasDerivAt (isOpen_Ioo.mem_nhds ht)
     exact h
 
-/-- **The smooth local flow, globalized**: on a finite-dimensional Hausdorff boundaryless
+/-- The smooth local flow, globalized: on a finite-dimensional Hausdorff boundaryless
 manifold, a vector field of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀` has a family `F : ℝ × M → M`,
 `C^n` on all of `ℝ × M`, with `F (0, ·) = id`, which is a flow of `v` on `(-ε, ε) × U` for some
 `ε > 0` and open `U ∋ x₀`. It is `(t, y) ↦ φ (b (t, y) t, y)` for the local flow `φ` and a bump

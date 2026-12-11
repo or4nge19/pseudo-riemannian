@@ -11,17 +11,15 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations
 /-!
 # Inversion of a `C^n` family of continuous linear maps on a manifold
 
-`ContMDiff{WithinAt,At,On,}.clm_inverse`: the manifold-parameter form of
-`ContDiffWithinAt.clm_inverse`, assuming invertibility only at the base point. These are the
-fork's additions to `Mathlib/Geometry/Manifold/ContMDiff/NormedSpace.lean`.
+Pointwise inversion (`ContinuousLinearMap.inverse`) of a `C^n` family `A : M → F →L[𝕜] F'` of
+continuous linear maps, with `F` complete, is `C^n` wherever the family is invertible; within a
+set and at a point only invertibility at the base point is assumed. This is the
+manifold-parameter form of `ContDiffWithinAt.clm_inverse`.
 
-## Port
+## Main statements
 
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/ContMDiff/NormedSpace.lean`, under the fork's names (mode
-K in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to
-Mathlib `d13f23b7` (Lean v4.34.1): the fork additions are extracted beside the upstream module, with
-explicit context.
+* `ContMDiffWithinAt.clm_inverse`, `ContMDiffAt.clm_inverse`, `ContMDiffOn.clm_inverse`,
+  `ContMDiff.clm_inverse`.
 -/
 
 public section

@@ -33,18 +33,20 @@ isolated and continuity concludes. Two polarizations and the first Bianchi ident
 
 ## Main statements
 
-In `CovariantDerivative.IsMetricCompatible`, for a torsion-free metric connection:
-* `hasConstantCurvatureAt_of_sectionalCurvature_eq`,
-  `hasConstantCurvatureAt_iff_sectionalCurvature_eq`,
-  `hasConstantCurvature_iff_sectionalCurvature_eq`: **constant sectional curvature `K` on the
-  nondegenerate planes is constant curvature `K`** (O'Neill, Corollary 3.43).
-* `curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero`: **flat exactly when every
-  nondegenerate plane has zero sectional curvature** (O'Neill, Proposition 3.41).
+For a torsion-free metric connection:
+* `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_of_sectionalCurvature_eq`,
+  `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`,
+  `CovariantDerivative.IsMetricCompatible.hasConstantCurvature_iff_sectionalCurvature_eq`:
+  constant sectional curvature `K` on the nondegenerate planes is constant curvature `K`
+  (O'Neill, Corollary 3.43).
+* `CovariantDerivative.IsMetricCompatible.curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero`:
+  flat exactly when every nondegenerate plane has zero sectional curvature (O'Neill,
+  Proposition 3.41).
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (sectional curvature).
+  Press (1983), Chapter 3 (Propositions 3.36 and 3.41, Lemma 3.40, Corollaries 3.42 and 3.43).
 -/
 
 public section
@@ -62,7 +64,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **Constant sectional curvature is constant curvature** (O'Neill, Corollary 3.43): for a
+/-- Constant sectional curvature is constant curvature (O'Neill, Corollary 3.43): for a
 torsion-free metric connection, if every nondegenerate plane at `x` has sectional curvature `K`,
 then `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`, in every signature. -/
 theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
@@ -196,7 +198,7 @@ theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsMetricComp
   simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.real_inner_smul_left]
   linear_combination h4
 
-/-- **Constant curvature is constant sectional curvature** (O'Neill, Corollary 3.43): for a
+/-- Constant curvature is constant sectional curvature (O'Neill, Corollary 3.43): for a
 torsion-free metric connection, the curvature at `x` is that of constant curvature `K` exactly
 when every nondegenerate plane at `x` has sectional curvature `K`. -/
 theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
@@ -206,16 +208,16 @@ theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsMetricCom
   ⟨fun hK _ _ hvw ↦ hK.sectionalCurvature_eq hvw,
     hcov.hasConstantCurvatureAt_of_sectionalCurvature_eq ht⟩
 
-/-- **A space of constant curvature `K`** is one whose nondegenerate planes all have sectional
-curvature `K`, for a torsion-free metric connection (O'Neill, Corollary 3.43). -/
+/-- For a torsion-free metric connection, constant curvature `K` everywhere means sectional
+curvature `K` on every nondegenerate plane (O'Neill, Corollary 3.43). -/
 theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} :
     cov.HasConstantCurvature K ↔ ∀ (x : M) (v w : TangentSpace I x),
       inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = K :=
   forall_congr' fun _ ↦ hcov.hasConstantCurvatureAt_iff_sectionalCurvature_eq ht
 
-/-- **Flat exactly when every nondegenerate plane is flat** (O'Neill, Proposition 3.41), for a
-torsion-free metric connection in every signature. -/
+/-- A torsion-free metric connection is flat at a point exactly when every nondegenerate plane
+there has zero sectional curvature (O'Neill, Proposition 3.41), in every signature. -/
 theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsMetricCompatible)
     (ht : cov.torsion = 0) {x : M} :
     cov.curvatureTensor x = 0 ↔ ∀ v w : TangentSpace I x,

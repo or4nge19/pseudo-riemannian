@@ -13,32 +13,26 @@ public import Mathlib.Geometry.Manifold.Notation
 
 `VectorField.writtenInExtChartAt I p v` is the vector field `v` read in the extended chart at `p`:
 at `z`, the value of `v` at the chart preimage of `z`, transported into the chart by
-`tangentCoordChange`. Mathlib inlines exactly this expression (as a local `v'`) in
-`exists_isMIntegralCurveAt_of_contMDiffAt`. A solution of the chart ODE `ġ = v_p (g)` staying in
-the interior of the chart target transports back to an integral curve of `v`
-(`isMIntegralCurveOn_extChartAt_symm_comp`), and the chart field is as regular as `v`
-(`VectorField.contDiffAt_writtenInExtChartAt`), at every point of the chart when `v` is `C^n`
-near the base point (`VectorField.eventually_contDiffAt_writtenInExtChartAt`).
+`tangentCoordChange`. A solution of the chart equation `ġ = v_p (g)` that stays in the interior
+of the chart target is carried back by the inverse chart to an integral curve of `v`
+(`isMIntegralCurveOn_extChartAt_symm_comp`). On a manifold without boundary the chart field is as
+regular as `v` at the chart point of `p` (`VectorField.contDiffAt_writtenInExtChartAt`), and near
+it when `v` is `C^n` near `p` (`VectorField.eventually_contDiffAt_writtenInExtChartAt`).
+
+## Main definitions
+
+* `VectorField.writtenInExtChartAt`: the chart representative of a vector field.
 
 ## Main statements
 
-* `VectorField.writtenInExtChartAt`: the chart representative of a vector field.
-* `hasMFDerivAt_extChartAt_symm_comp`, `isMIntegralCurveOn_extChartAt_symm_comp`: **the reverse
-  chart bridge**: chart solutions are integral curves.
+* `hasMFDerivAt_extChartAt_symm_comp`, `isMIntegralCurveOn_extChartAt_symm_comp`: solutions of
+  the chart equation are integral curves.
 * `VectorField.contDiffAt_writtenInExtChartAt`,
   `VectorField.eventually_contDiffAt_writtenInExtChartAt`: regularity of the chart field.
 
-## Provenance
+## TODO
 
-Partial port from AutoFormalizer (`Axiomatic_AI`, Apache 2.0),
-`Noether/Mathlib/Geometry/Manifold/IntegralCurve/ContinuousDependence.lean` at commit `e6a5f970`
-(Lean v4.33.0, Mathlib `c92631ba`): `VectorField.writtenInExtChartAt`,
-`writtenInExtChartAt_extChartAt`, the reverse bridge and `contDiffAt_writtenInExtChartAt`. Pin
-adaptations: module system; the reverse bridge is re-proved through `HasMFDerivAt.comp` and the
-chart derivative lemmas, since its origin proof (like Mathlib's
-`exists_isMIntegralCurveAt_of_contMDiffAt`) needs `backward.isDefEq.respectTransparency false`.
-`eventually_contDiffAt_writtenInExtChartAt` is new. Not ported: the forward bridge in an
-arbitrary chart and the Grönwall estimate, which nothing here uses.
+* The converse: an integral curve of `v`, read in the chart at `p`, solves the chart equation.
 -/
 
 @[expose] public section
@@ -53,7 +47,8 @@ variable
   {v : (x : M) → TangentSpace I x} [IsManifold I 1 M]
 
 /-- The fibre coordinate of the extended chart of the tangent bundle at `q₀` is the coordinate
-change from the chart at the base point to the chart at `q₀.1`. -/
+change `tangentCoordChange` from the chart at the base point of `q` to the chart at the base
+point of `q₀`. -/
 theorem TangentBundle.extChartAt_apply_snd (q₀ q : TangentBundle I M) :
     (extChartAt I.tangent q₀ q).2 = tangentCoordChange I q.1 q₀.1 q.1 q.2 := by
   rw [FiberBundle.extChartAt]
@@ -65,10 +60,10 @@ theorem TangentBundle.extChartAt_apply_snd (q₀ q : TangentBundle I M) :
 namespace VectorField
 
 variable (I) in
-/-- The vector field `v` **written in the extended chart** around `p`: at `z`, the value of `v` at
-the chart preimage of `z`, transported into the chart by `tangentCoordChange`. Integral curves of
-`v`, read in the chart at `p`, solve `ẏ = writtenInExtChartAt I p v y`, and conversely
-(`isMIntegralCurveOn_extChartAt_symm_comp`). -/
+/-- The vector field `v` *written in the extended chart* around `p`: at `z`, the value of `v` at
+the chart preimage of `z`, transported into the chart by `tangentCoordChange`. Solutions of
+`ẏ = writtenInExtChartAt I p v y` in the interior of the chart target are integral curves of `v`
+read in the chart (`isMIntegralCurveOn_extChartAt_symm_comp`). -/
 noncomputable def writtenInExtChartAt (p : M) (v : (x : M) → TangentSpace I x) (z : E) : E :=
   tangentCoordChange I ((extChartAt I p).symm z) p ((extChartAt I p).symm z)
     (v ((extChartAt I p).symm z))
@@ -88,7 +83,7 @@ lemma writtenInExtChartAt_eq_extChartAt_snd (p : M) :
 
 end VectorField
 
-/-- **Reverse chart bridge**: if `g : ℝ → E` solves the chart ODE `ġ = v_p (g)` at `t` and stays
+/-- If `g : ℝ → E` solves the chart equation `ġ = v_p (g)` at `t` and stays
 in the interior of the chart target, then `(extChartAt I p).symm ∘ g` is tangent to `v` at `t`.
 The derivative of the inverse chart undoes the coordinate change `tangentCoordChange`. -/
 lemma hasMFDerivAt_extChartAt_symm_comp {g : ℝ → E} {p : M} {t : ℝ}
@@ -121,8 +116,8 @@ lemma hasMFDerivAt_extChartAt_symm_comp {g : ℝ → E} {p : M} {t : ℝ}
   rw [one_apply_eq_self, one_smul, one_smul]
   exact hinv
 
-/-- **The chart preimage of a chart ODE solution is an integral curve of `v`** on any set where
-the solution stays in the interior of the chart target. -/
+/-- The chart preimage of a solution of the chart equation is an integral curve of `v` on any set
+where the solution stays in the interior of the chart target. -/
 lemma isMIntegralCurveOn_extChartAt_symm_comp {g : ℝ → E} {p : M} {s : Set ℝ}
     (hg : ∀ t ∈ s, HasDerivAt g (VectorField.writtenInExtChartAt I p v (g t)) t)
     (hmem : ∀ t ∈ s, g t ∈ interior (extChartAt I p).target) :
@@ -131,8 +126,9 @@ lemma isMIntegralCurveOn_extChartAt_symm_comp {g : ℝ → E} {p : M} {s : Set �
 
 namespace VectorField
 
-/-- **The chart field of a `C^n` vector field is `C^n`** at the base point of the chart, for every
-`n`: the second component of the tangent bundle chart readout of the section `x ↦ (x, v x)`. -/
+/-- The chart field of a vector field `C^n` at the base point `p` of the chart is `C^n` at the
+chart point of `p`, for every `n`: it is the second component of the tangent bundle chart readout
+of the section `x ↦ (x, v x)`. -/
 theorem contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : WithTop ℕ∞} {p : M}
     (hv : CMDiffAt n (T% v) p) :
     ContDiffAt ℝ n (writtenInExtChartAt I p v) (extChartAt I p p) := by
@@ -141,7 +137,7 @@ theorem contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : WithTop �
   rw [writtenInExtChartAt_eq_extChartAt_snd]
   exact (hv.contDiffAt (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)).snd
 
-/-- **The chart field of a vector field `C^n` near `p` is `C^n` near the chart point of `p`**, for
+/-- The chart field of a vector field `C^n` near `p` is `C^n` near the chart point of `p`, for
 every `n : ℕ∞`: for finite `n` from the base point, and for `n = ∞` from the chart readout of the
 section at each nearby point, the tangent bundle of a smooth manifold being smooth. -/
 theorem eventually_contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : ℕ∞}

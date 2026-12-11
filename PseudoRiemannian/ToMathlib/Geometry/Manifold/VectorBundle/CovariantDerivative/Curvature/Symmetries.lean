@@ -31,10 +31,14 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 # Pair symmetry of metric curvature
 
 For a torsion-free metric connection the two index pairs of the lowered curvature tensor
-may be exchanged. This combines the proved first Bianchi identity and the two pair
-antisymmetries. The algebraic cancellation adapts `Poincare/CurvatureTensoriality.lean` at
-`55e4859b54acb9044d7966a12df7a12afa8b52fd`; no metric-regularity or torsion predicates from
-that source are retained.
+may be exchanged, in every signature
+(`CovariantDerivative.IsMetricCompatible.inner_curvatureTensor_pair_swap`). The proof combines
+the first Bianchi identity with the antisymmetry in each pair.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 3 (Proposition 3.36(4)).
 -/
 
 public section
@@ -54,7 +58,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 include hcov
 
-/-- The **pair symmetry** of curvature holds in every metric signature. -/
+/-- Symmetry by pairs of the lowered curvature tensor, in every signature (O'Neill,
+Proposition 3.36(4)). -/
 theorem inner_curvatureTensor_pair_swap (ht : cov.torsion = 0) (x : M)
     (a b c d : TangentSpace I x) :
     inner ℝ (cov.curvatureTensor x a b c) d = inner ℝ (cov.curvatureTensor x c d a) b := by

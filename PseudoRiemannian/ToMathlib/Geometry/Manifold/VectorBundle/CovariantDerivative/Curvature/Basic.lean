@@ -30,25 +30,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 /-!
 # Curvature of a covariant derivative
 
-The curvature commutator is alternating in its direction arguments and tensorial in each slot.
-Its regularity follows from the native connection class on section germs.
-
-**Sign conventions.** The library's curvature is
-`R(X, Y)σ = ∇_X ∇_Y σ - ∇_Y ∇_X σ - ∇_[X, Y] σ`, Sternberg's (3.15). It is the negative of
-O'Neill's `R_{XY} = D_{[X, Y]} - [D_X, D_Y]` (*Semi-Riemannian Geometry*, Lemma 3.35):
-`R = -R^{O'Neill}`, so O'Neill's formulas for `R` and its components change sign (his
-Remark 3.55). The contractions do not: Ricci curvature `Ric(u, v) = tr (w ↦ R(w, u)v)`
-(`Curvature/Ricci.lean`) is O'Neill's (Definition 3.51, Lemma 3.52), scalar curvature
-(`Curvature/Scalar.lean`) is his `S` (Definition 3.53), sectional curvature
-`⟪R(v, w)w, v⟫ / Q(v, w)` (`Curvature/Sectional.lean`) is his `K` (Lemma 3.39), and the Einstein
-tensor `Ric - (scal / 2) g` is his `G` (Definition 12.1). Constant curvature `K` reads
-`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` (O'Neill, Corollary 3.43, with the sign of `R` changed), and
-the unit sphere has `K = 1`, `Ric = (n - 1) g`, `scal = n (n - 1)`.
-
-The cancellation proofs adapt `Poincare/RiemannCurvatureOperator.lean` and
-`Poincare/CurvatureTensoriality.lean` at `55e4859b54acb9044d7966a12df7a12afa8b52fd`,
-generalizing from tangent sections to arbitrary vector bundles and removing the boundaryless
-and additional derivative-regularity hypotheses.
+The curvature of a covariant derivative `∇` on a vector bundle `V` is the commutator
+`R(X, Y)σ = ∇_X ∇_Y σ - ∇_Y ∇_X σ - ∇_[X, Y] σ`. It is alternating in the two direction fields.
+At a point it is additive and linear over functions in each argument: in the directions for
+differentiable fields and functions, in the section for a `C²` section and a `C²` function. This
+makes it a tensor, `CovariantDerivative.curvatureTensor`.
 
 ## Main definitions
 
@@ -56,16 +42,48 @@ and additional derivative-regularity hypotheses.
 
 ## Main statements
 
-* `CovariantDerivative.curvature_swap`, `curvature_self`: alternation.
-* `CovariantDerivative.curvature_smul_left`, `curvature_add_left`, `curvature_smul_right`,
-  `curvature_add_right`, `curvature_add_section`, `curvature_smul_section`: tensoriality on
-  regular germs.
+* `CovariantDerivative.curvature_swap`, `CovariantDerivative.curvature_self`: alternation.
+* `CovariantDerivative.curvature_smul_left`, `CovariantDerivative.curvature_add_left`,
+  `CovariantDerivative.curvature_smul_right`, `CovariantDerivative.curvature_add_right`,
+  `CovariantDerivative.curvature_add_section`, `CovariantDerivative.curvature_smul_section`:
+  tensoriality at a point.
+
+## Conventions
+
+* `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` is the sign of Kobayashi–Nomizu (Chapter III,
+  Theorem 5.1) and of Lang (Chapter IX, §1). It is the negative of O'Neill's curvature
+  `R_{XY} = ∇_[X, Y] - [∇_X, ∇_Y]` (Lemma 3.35): `R = -R^{O'Neill}`, so O'Neill's formulas for
+  `R` and its components change sign (his Remark 3.55).
+* Ricci, scalar and sectional curvature are O'Neill's, with his signs. Ricci curvature
+  `Ric(u, v) = tr (w ↦ R(w, u)v)` (`CovariantDerivative.ricci`) is his `Ric` (Definition 3.51,
+  Lemma 3.52), scalar curvature (`CovariantDerivative.scalarCurvature`) is his `S`
+  (Definition 3.53), and sectional curvature `⟪R(v, w)w, v⟫ / Q(v, w)`
+  (`CovariantDerivative.sectionalCurvature`) is his `K` (Lemma 3.39). The Einstein tensor
+  `Ric - (scal / 2) g` is his `G` (Definition 12.1). Constant curvature `K` reads
+  `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` (his Corollary 3.43, with the sign of `R` changed), and
+  the round unit `n`-sphere has `K = 1` and `scal = n (n - 1)`
+  (`PseudoRiemannian.hasConstantCurvature_leviCivitaConnection_sphere`,
+  `PseudoRiemannian.scalarCurvature_leviCivitaConnection_sphere`).
+* The Laplacian is `Δf = div (grad f)` (`CovariantDerivative.laplacian`, from
+  `CovariantDerivative.divergence` and `PseudoRiemannian.gradient`), O'Neill's Definition 3.50.
+  The geometer's Laplacian is its negative.
+* A Lorentzian metric has index `1`: signature `(-, +, …, +)`, "mostly plus", as in O'Neill
+  (`PseudoRiemannian.IsLorentzian`).
+
+## Implementation notes
+
+The commutator needs no metric and no regularity, over any nontrivially normed field. Its
+tensoriality is proved for a `C¹` connection on a `C²` bundle over a finite-dimensional Hausdorff
+`C²` manifold with corners, where O'Neill and Kobayashi–Nomizu work on smooth manifolds without
+boundary.
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
   Press (1983), Chapter 3.
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003), §3.7.
+* Shoshichi Kobayashi and Katsumi Nomizu, *Foundations of Differential Geometry*, Volume I,
+  Interscience (1963), Chapter III.
+* Serge Lang, *Differential and Riemannian Manifolds*, Springer (1995), Chapter IX.
 -/
 
 public section

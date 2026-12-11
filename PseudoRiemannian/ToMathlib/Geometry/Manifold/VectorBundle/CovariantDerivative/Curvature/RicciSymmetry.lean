@@ -37,9 +37,19 @@ of the curvature endomorphism. For metric connections this endomorphism is skew 
 nondegenerate metric, hence traceless. Thus torsion-free metric connections have symmetric Ricci
 in every signature.
 
-The trace argument follows `Poincare/CurvatureTensoriality.lean` at
-`mjkang-estrella/poincare-lean@55e4859b54acb9044d7966a12df7a12afa8b52fd`, with the actual
-native curvature tensor, metric compatibility and torsion replacing its auxiliary predicates.
+## Main statements
+
+* `CovariantDerivative.IsMetricCompatible.trace_curvatureTensor`: curvature endomorphisms of a
+  metric connection are traceless.
+* `CovariantDerivative.ricci_sub_swap`: for a torsion-free connection, the antisymmetric part of
+  Ricci is a trace of curvature.
+* `CovariantDerivative.IsMetricCompatible.ricci_symm`: Ricci curvature of a torsion-free metric
+  connection is symmetric.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 3 (Lemma 3.52).
 -/
 
 public section

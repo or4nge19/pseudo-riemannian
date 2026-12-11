@@ -8,6 +8,30 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.SmoothSectionPrereqs
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 
+/-!
+# Chart transitions and chart readouts of maps into a normed space
+
+The transition `extChartTransition I x₀ x₁ = extChartAt I x₁ ∘ (extChartAt I x₀).symm` maps the
+coordinates centred at `x₀` to those centred at `x₁`. On its natural overlap domain
+`extChartTransitionSource I x₀ x₁`, a neighbourhood within `range I` of every point where the two
+charts overlap, it lands in the target chart and is `C^n` on a `C^n` manifold. Changing the
+preferred source chart of `writtenInExtChartAt` precomposes it with this transition, and a map
+that is `C^n` on a set is `C^n` in chart coordinates.
+
+## Main definitions
+
+* `extChartTransition I x₀ x₁`: the chart transition between the extended charts at `x₀`, `x₁`.
+* `extChartTransitionSource I x₀ x₁`: its natural overlap domain.
+
+## Main statements
+
+* `extChartTransitionSource_mem_nhdsWithin_range`: the overlap domain is a neighbourhood within
+  `range I` of every point of the overlap of the two charts.
+* `contDiffOn_extChartTransition`: the chart transition is `C^n` on its overlap domain.
+* `writtenInExtChartAt_eqOn_comp_extChartTransition`: changing the preferred source chart.
+* `ContMDiffOn.contDiffOn_writtenInExtChartAt`: a `C^n` map is `C^n` in chart coordinates.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -239,8 +263,8 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 namespace ContMDiffOn
 
 /--
-Any manifold `C^n` map into the model fiber becomes a `C^n` map in chart coordinates on the
-natural source where both the chart and the domain set are visible.
+A `C^n` map on a set, into a normed space, is `C^n` in the coordinates of the extended chart at
+`x₀`, on the part of `range I` that the chart and the set both reach.
 -/
 theorem contDiffOn_writtenInExtChartAt
     {n : ℕ∞ω} [IsManifold I n M]

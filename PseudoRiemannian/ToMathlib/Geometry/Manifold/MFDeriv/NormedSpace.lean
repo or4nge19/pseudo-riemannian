@@ -12,17 +12,15 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 /-!
 # Inversion of a differentiable family of continuous linear maps on a manifold
 
-`MDifferentiable{WithinAt,At,On,}.clm_inverse`: the differentiability analogue of
-`ContMDiffWithinAt.clm_inverse`. These are the fork's additions to
-`Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean`.
+Pointwise inversion of a differentiable family `A : M → F₁ →L[𝕜] F₂` of continuous linear maps,
+with `F₁` complete, is differentiable wherever the family is invertible; within a set and at a
+point only invertibility at the base point is assumed. This is the differentiability analogue of
+`ContMDiffWithinAt.clm_inverse`.
 
-## Port
+## Main statements
 
-Staged from the owner's Mathlib fork `cipollina/pseudo-riemannian-levi-civita@4267689a16` (base
-`9b198489ca`), `Mathlib/Geometry/Manifold/MFDeriv/NormedSpace.lean`, under the fork's names (mode K
-in `CLAUDE.md`). Delete this staging when the stack is merged into mathlib4. Adaptations to Mathlib
-`d13f23b7` (Lean v4.34.1): the fork additions are extracted beside the upstream module, with
-explicit context.
+* `MDifferentiableWithinAt.clm_inverse`, `MDifferentiableAt.clm_inverse`,
+  `MDifferentiableOn.clm_inverse`, `MDifferentiable.clm_inverse`.
 -/
 
 public section

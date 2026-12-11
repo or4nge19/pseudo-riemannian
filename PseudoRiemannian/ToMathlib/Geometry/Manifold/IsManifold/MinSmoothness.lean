@@ -11,6 +11,10 @@ public import Mathlib.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Manifold regularity at the minimum smoothness order
+
+These instances record facts about smoothness exponents for instance search: the numeral `1`
+against the cast `((1 : ℕ) : ℕ∞ω)`, sums of exponents at most `∞`, `∞` and `ω` being nonzero,
+and `minSmoothness 𝕜 n`, which is `n` over `ℝ` or `ℂ`.
 -/
 
 public section

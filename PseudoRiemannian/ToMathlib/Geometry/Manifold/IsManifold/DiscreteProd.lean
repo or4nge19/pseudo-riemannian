@@ -15,7 +15,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 # Charts of a product with a discrete factor
 
 A discrete space `D` is a charted space over any one-point model `F₀`
-(`ChartedSpace.ofDiscreteTopology`, a `def`, used here as a local instance), so `D × E₀` is
+(`ChartedSpace.ofDiscreteTopology`, a definition, used here as a local instance), so `D × E₀` is
 charted over `ModelProd F₀ E₀` and is a disjoint union of copies `{j} × E₀` of the model `E₀`.
 Its extended charts are the sheets: the chart at `(j, z)` does not depend on `z`
 (`chartAt_discrete_prod_eq`), reads all of `F₀ × E₀` (`extChartAt_discrete_prod_target`) on the
@@ -26,8 +26,6 @@ the identity (`tangentCoordChange_discrete_prod`). A map reading only the second
 an affine map `z ↦ p + L (0, z)` is smooth with derivative `L` (`hasMFDerivAt_discrete_prod_add`,
 `contMDiff_discrete_prod_add`): the tangent space `F₀ × E₀` meets `F₀` only in `0`. With
 `F₀ = Fin 0 → ℝ` these are the parameter manifolds of finitely many hyperplanes.
-
-Upstream target: `Mathlib/Geometry/Manifold/IsManifold/ExtChartAt.lean`.
 -/
 
 @[expose] public section
@@ -87,7 +85,7 @@ theorem tangentCoordChange_discrete_prod [IsManifold 𝓘(𝕜, F₀) 1 D] (j : 
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- **The sheet map** `(j, z) ↦ p + L (0, z)` of `D × E₀` has derivative `L`. -/
+/-- The sheet map `(j, z) ↦ p + L (0, z)` of `D × E₀` has derivative `L`. -/
 theorem hasMFDerivAt_discrete_prod_add (p : F) (L : F₀ × E₀ →L[𝕜] F) (q : D × E₀) :
     HasMFDerivAt (𝓘(𝕜, F₀).prod 𝓘(𝕜, E₀)) 𝓘(𝕜, F) (fun q : D × E₀ ↦ p + L (0, q.2)) q L := by
   have hA : HasMFDerivAt 𝓘(𝕜, E₀) 𝓘(𝕜, F) (fun z : E₀ ↦ p + L (0, z)) q.2

@@ -12,29 +12,28 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 /-!
 # Derivatives read in charts
 
-* `OpenPartialHomeomorph.isInvertible_mfderiv_extend`: the extension `e.extend I` of a chart `e`
-  of the maximal `C^n` atlas, `1 ≤ n`, has invertible manifold derivative at every point of its
-  source. The pin has this for the preferred charts only (`isInvertible_mfderiv_extChartAt`).
-* `HasMFDerivAt.hasFDerivWithinAt_comp_extChartAt_symm`: a manifold derivative of a map into a
-  normed space is the derivative within the model range of its reading through the inverse
-  preferred chart; no `IsManifold` hypothesis.
+The extension `e.extend I` of a chart `e` of the maximal `C^n` atlas, `1 ≤ n`, has invertible
+manifold derivative at every point of its source, as the preferred charts do
+(`isInvertible_mfderiv_extChartAt`). A manifold derivative of a map into a normed space is the
+derivative, within the model range, of the map read through the inverse preferred chart. A map
+with tangent map `f'` at `p`, read in the extended charts at any `x₀` and `y₀` whose sources
+contain `p` and `f p`, has derivative
+`tangentCoordChange I' (f p) y₀ (f p) ∘ f' ∘ tangentCoordChange I x₀ p p` within `range I`.
 
-`HasMFDerivAt.hasFDerivWithinAt_extChartAt_comp`: a map with tangent map `f'` at `p` reads, in the
-extended charts at any `x₀` and `y₀` whose sources contain `p` and `f p`, with derivative
-`tangentCoordChange I' (f p) y₀ (f p) ∘ f' ∘ tangentCoordChange I x₀ p p` within `range I`. The
-tangent map is taken as a continuous linear map of the models, so the statement involves no
-`TangentSpace`: two maps with the same value and the same tangent map at `p` have the same
-derivative in every pair of fixed charts.
+## Main statements
 
-`octo` (2026-10-08, Mathlib scope, k = 10: "derivative of a map read in arbitrary fixed extended
-charts given its manifold derivative, chain rule with tangent coordinate change") returns
-`mfderiv_chartAt_eq_tangentCoordChange` (`MFDeriv/Tangent:62`),
-`inTangentCoordinates_eq_mfderiv_comp` (`MFDeriv/Tangent:74`, a family of linear maps, no
-derivative) and `hasFDerivWithinAt_tangentCoordChange` (`VectorBundle/Tangent:162`), but no
-derivative statement in a fixed pair of charts.
+* `OpenPartialHomeomorph.isInvertible_mfderiv_extend`: charts of the maximal atlas have invertible
+  derivative.
+* `HasMFDerivAt.hasFDerivWithinAt_comp_extChartAt_symm`: a manifold derivative into a normed space
+  is a derivative in the chart; no `IsManifold` hypothesis is needed.
+* `HasMFDerivAt.hasFDerivWithinAt_extChartAt_comp`: the derivative of a map read in a fixed pair
+  of extended charts.
 
-Upstream target: `Mathlib/Geometry/Manifold/MFDeriv/Atlas.lean`, beside `hasMFDerivAt_extChartAt`
-and after `isInvertible_mfderiv_extChartAt`.
+## Implementation notes
+
+In `HasMFDerivAt.hasFDerivWithinAt_extChartAt_comp` the tangent map is a continuous linear map of
+the models, so the statement involves no `TangentSpace`: two maps with the same value and the
+same tangent map at `p` have the same derivative in every pair of fixed charts.
 -/
 
 @[expose] public section
@@ -49,8 +48,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- **A chart of the maximal atlas has invertible derivative**: Mathlib's
-`isInvertible_mfderiv_extChartAt` for the maximal atlas. -/
+/-- A chart of the maximal atlas has invertible derivative: `isInvertible_mfderiv_extChartAt`
+for the maximal atlas. -/
 theorem OpenPartialHomeomorph.isInvertible_mfderiv_extend {n : WithTop ℕ∞} (hn : 1 ≤ n)
     {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M)
     {x : M} (hx : x ∈ e.source) : (mfderiv I 𝓘(𝕜, E) (e.extend I) x).IsInvertible := by
@@ -64,7 +63,7 @@ theorem OpenPartialHomeomorph.isInvertible_mfderiv_extend {n : WithTop ℕ∞} (
 
 variable {I}
 
-/-- **A manifold derivative into a normed space is a derivative in the chart**: the reading
+/-- A manifold derivative into a normed space is a derivative in the chart: the reading
 `f ∘ (extChartAt I x).symm` has derivative `f'` within `range I` at the chart image of `x`. -/
 theorem HasMFDerivAt.hasFDerivWithinAt_comp_extChartAt_symm {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F} {x : M} {f' : E →L[𝕜] F}
@@ -85,7 +84,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
   [IsManifold I 1 M] [IsManifold I' 1 M']
 
-/-- **The derivative of a map read in fixed extended charts**: the chain rule through the
+/-- The derivative of a map read in fixed extended charts: the chain rule through the
 coordinate changes of the charts at `x₀` and `y₀` to the preferred charts at `p` and `f p`. -/
 theorem HasMFDerivAt.hasFDerivWithinAt_extChartAt_comp {f : M → M'} {p x₀ : M} {y₀ : M'}
     {f' : E →L[𝕜] E'} (hf : HasMFDerivAt I I' f p f') (hp : p ∈ (chartAt H x₀).source)

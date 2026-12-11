@@ -8,10 +8,13 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 
-/-! # Flatness of the trivial connection
+/-!
+# Flatness of the trivial connection
 
-The derivation identity for the Lie bracket proves that ordinary differentiation has
-zero curvature on `C²` germs, including boundary points and arbitrary normed targets.
+Ordinary differentiation of maps into a real normed space, the trivial connection, has zero
+curvature on `C²` germs (`CovariantDerivative.curvature_trivial`), by the derivation identity
+for the Lie bracket. Manifolds with corners and infinite-dimensional models and targets are
+allowed.
 -/
 
 public noncomputable section

@@ -16,20 +16,18 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mul
 /-!
 # Derivatives of specific functions on manifolds
 
-* **The inclusion of an open set.** An open subset `U` of a charted space carries the restricted
-  charts, so `Subtype.val : U → M` is the identity when it is written in them:
-  `writtenInExtChartAt_subtype_val`. Its tangent map is therefore the identity of the model space
-  at every point (`mfderiv_subtype_val`). Mathlib has `contMDiff_subtype_val` but no derivative
-  for it, which is what a statement about a bundle restricted to a base open needs.
-* **Continuous linear maps.** Mathlib has `HasFDerivAt.clm_comp`, `HasFDerivAt.clm_apply` and
-  `MDifferentiableAt.clm_apply`; `HasMFDerivAt.clm_comp` and `HasMFDerivAt.clm_apply` are the
-  explicit manifold derivatives.
-* **A continuous family against a frozen vector.** If `K y (φ y)` is constant near `x` and `K` is
+* The inclusion of an open set. An open subset `U` of a charted space carries the restricted
+  charts, so `Subtype.val : U → M` is the identity when it is written in them
+  (`writtenInExtChartAt_subtype_val`), and its tangent map is the identity of the model space at
+  every point (`mfderiv_subtype_val`).
+* Continuous linear maps. `HasMFDerivAt.clm_comp` and `HasMFDerivAt.clm_apply` are the manifold
+  forms of `HasFDerivAt.clm_comp` and `HasFDerivAt.clm_apply`.
+* A continuous family against a frozen vector. If `K y (φ y)` is constant near `x` and `K` is
   continuous at `x`, then `y ↦ K y (φ x)` has derivative `-(K x ∘ T φ)` wherever `φ` has one
-  (`HasMFDerivAt.clm_apply_const_of_eventually_eq`, no derivative of `K` asked). With a continuous
-  left inverse of `K`, the two maps are differentiable together, so the formula holds for `mfderiv`
-  unconditionally (`mfderiv_clm_apply_const_of_eventually_eq`): the derivative of the coordinate
-  change of a vector bundle that is only continuous.
+  (`HasMFDerivAt.clm_apply_const_of_eventually_eq`; no derivative of `K` is asked). With a
+  continuous left inverse of `K` the two maps are differentiable together, so the formula holds
+  for `mfderiv` unconditionally (`mfderiv_clm_apply_const_of_eventually_eq`). This computes the
+  derivative of the coordinate change of a vector bundle that is only continuous.
 -/
 
 public section
@@ -65,7 +63,7 @@ theorem hasMFDerivAt_subtype_val {U : Opens M} (x : U) :
         fun _ hy => writtenInExtChartAt_subtype_val x hy)
       (writtenInExtChartAt_subtype_val x (mem_extChartAt_target (I := I) x))⟩
 
-/-- **The tangent map of the inclusion of an open set is the identity.** -/
+/-- The tangent map of the inclusion of an open set is the identity. -/
 theorem mfderiv_subtype_val {U : Opens M} (x : U) :
     mfderiv I I (Subtype.val : U → M) x = ContinuousLinearMap.id 𝕜 E :=
   (hasMFDerivAt_subtype_val x).mfderiv
@@ -143,9 +141,9 @@ theorem HasMFDerivAt.clm_apply
   ext v
   rfl
 
-/-- **Differentiating a continuous family of linear maps against a frozen vector, on a manifold.**
-If `K y (φ y)` is constant near `x`, `K` is continuous at `x` and `φ` has derivative `D` at `x`,
-then `y ↦ K y (φ x)` has derivative `-(K x ∘ D)` at `x`. -/
+/-- Differentiating a continuous family of linear maps against a frozen vector: if `K y (φ y)` is
+constant near `x`, `K` is continuous at `x` and `φ` has derivative `D` at `x`, then
+`y ↦ K y (φ x)` has derivative `-(K x ∘ D)` at `x`. -/
 theorem HasMFDerivAt.clm_apply_const_of_eventually_eq {K : M → F₁ →L[𝕜] F₂} {φ : M → F₁} {x : M}
     {D : TangentSpace I x →L[𝕜] F₁} (hK : ContinuousAt K x) (hφ : HasMFDerivAt I 𝓘(𝕜, F₁) φ x D)
     (hKφ : ∀ᶠ y in 𝓝 x, K y (φ y) = K x (φ x)) :
@@ -164,7 +162,7 @@ theorem HasMFDerivAt.clm_apply_const_of_eventually_eq {K : M → F₁ →L[𝕜]
       Function.comp_apply, id_eq, extChartAt_to_inv]
 
 
-/-- **The derivative of a continuous family of isomorphisms against a frozen vector**: if `L` is
+/-- The derivative of a continuous family of isomorphisms against a frozen vector: if `L` is
 a left inverse of `K` near `x`, both continuous at `x`, and `K y (φ y)` is constant near `x`, then
 `y ↦ K y (φ x)` has derivative `-(K x ∘ T φ)` at `x`, whether `φ` is differentiable there or not:
 the two maps are differentiable together. -/

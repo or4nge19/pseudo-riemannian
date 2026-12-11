@@ -11,9 +11,11 @@ public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 /-!
 # Smooth families of linear maps from finite-dimensional spaces
 
-Evaluation on each source vector detects smoothness, including analyticity.
-Adapted from AutoFormalizer `e6a5f970c556ae61c99c185707630ee983eb3065`,
-`Noether/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LocalConnectionFormSmooth.lean`.
+Over a complete field, a family `Φ : M → F₁ →L[𝕜] F₂` of continuous linear maps out of a
+finite-dimensional space is `C^n` exactly when each evaluation `y ↦ Φ y w` is, for every
+`n : ℕ∞ω`, analytic included: `contMDiffWithinAt_clm_apply`, with its `ContMDiffAt`,
+`ContMDiffOn` and global forms `contMDiffAt_clm_apply`, `contMDiffOn_clm_apply` and
+`contMDiff_clm_apply_iff`.
 -/
 
 public section
@@ -30,8 +32,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F₂ : Type*} [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
   {n : ℕ∞ω} [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F₁] {Φ : M → F₁ →L[𝕜] F₂} {s : Set M} {x : M}
 
-/-- **A family of continuous linear maps out of a finite-dimensional space is `C^n` iff all its
-evaluations are.** In a chart this is `contDiffWithinAt_clm_apply`; continuity is detected by
+/-- A family of continuous linear maps out of a finite-dimensional space is `C^n` iff all its
+evaluations are. In a chart this is `contDiffWithinAt_clm_apply`; continuity is detected by
 the same finite-dimensional evaluation criterion. -/
 theorem contMDiffWithinAt_clm_apply :
     ContMDiffWithinAt I 𝓘(𝕜, F₁ →L[𝕜] F₂) n Φ s x ↔
@@ -47,7 +49,7 @@ theorem contMDiffAt_clm_apply :
       ∀ w, ContMDiffAt I 𝓘(𝕜, F₂) n (fun y ↦ Φ y w) x :=
   contMDiffWithinAt_clm_apply
 
-/-- The `ContMDiffOn` form of `contMDiffWithinAt_clm_apply`, matching the shape of Mathlib's
+/-- The `ContMDiffOn` form of `contMDiffWithinAt_clm_apply`, in the shape of
 `contDiffOn_clm_apply`. -/
 theorem contMDiffOn_clm_apply :
     ContMDiffOn I 𝓘(𝕜, F₁ →L[𝕜] F₂) n Φ s ↔

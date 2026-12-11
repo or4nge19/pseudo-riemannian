@@ -10,39 +10,31 @@ public import Mathlib.Topology.Compactness.Lindelof
 public import Mathlib.Topology.Compactness.LocallyCompact
 
 /-!
-# Countability and local compactness of product model spaces; second countable Lindelöf sets;
-Hausdorff neighbourhoods from chart-subordinate weights
+# Charted spaces: product models, Lindelöf sets and Hausdorff neighbourhoods
 
-`ModelProd H H'` is a `def` for `H × H'`, so instance search does not reach the product instances
-through it: `ModelProd.secondCountableTopology` and `ModelProd.locallyCompactSpace` restate them,
-what `ChartedSpace.secondCountable_of_countable_cover` and `ChartedSpace.locallyCompactSpace` ask
-of the model of a fibred manifold.
+`ModelProd H H'` is a definition for `H × H'`, so instance search does not see the product instances
+through it; `ModelProd.secondCountableTopology` and `ModelProd.locallyCompactSpace` restate them.
+Over a second countable model, every subset of a Lindelöf set (a compact set, say) is second
+countable. Weights with closed supports in the domains of partial homeomorphisms into a Hausdorff
+space, locally finite and summing to `1` near the points of a set `S`, make an open neighbourhood
+of `S` Hausdorff: two points that cannot be separated share a support, which lies in one chart
+domain.
 
-`ChartedSpace.secondCountable_of_subset_isLindelof`: over a second countable model, every subset
-of a Lindelöf set (a compact one, say) is second countable, the set form of Mathlib's
-`ChartedSpace.secondCountable_of_countable_cover`: countably many chart domains cover the
-Lindelöf set, and each is homeomorphic to a subset of the model
-(`OpenPartialHomeomorph.secondCountableTopology_source`). Consumed by Stokes (the boundary
-points of a compact `A ∩ K`). Octo (2026-10-18, Mathlib scope, k = 10, "subset of a charted space
-over a second countable model that is Lindelof is second countable"):
-`SecondCountableTopology.toHereditarilyLindelof` (`Topology/Compactness/Lindelof:739`, the
-converse), `ChartedSpace.secondCountable_of_countable_cover` (`ChartedSpace:223`, the whole
-space), `TopologicalSpace.Subtype.secondCountableTopology` (`Topology/Bases:875`); none for a
-subset.
+## Main statements
 
-`exists_isOpen_t2Space_of_sum_eq_one`: weights `ρ i` (any codomain with `0 ≠ 1`, no continuity)
-with closed supports in the domains of partial homeomorphisms into a Hausdorff space, locally
-finite at the points of `S` and summing (`∑ᶠ`) to `1` near each of them, make an open
-neighbourhood of `S` Hausdorff: two non-separated points share a support, which lies in one
-Hausdorff chart domain. Stokes on a Hausdorff open `U ⊇ A ∩ K` reads AutoFormalizer's partitions
-of unity through it (`PartitionOfUnity.exists_isOpen_t2Space`). Local finiteness is forced: on
-the line with two origins `0, 0'`, the indicators of `{0}`, `{0'}`, `[1, ∞)`, `(-∞, -1]` and of
-`[1/(n+1), 1/n)`, `(-1/n, -1/(n+1)]` have closed supports in one of the two standard charts and sum
-to `1` everywhere, while no Hausdorff open set contains both origins. Octo (2026-10-21, Mathlib
-scope, k = 10, "a partition of unity subordinate to chart domains gives a Hausdorff open
-neighbourhood"): `SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source`
-(`Geometry/Manifold/PartitionOfUnity:574`), `PartitionOfUnity.exists_finset_nhds_support_subset`
-(`Topology/PartitionOfUnity:298`), existence and support results only.
+* `ChartedSpace.secondCountable_of_subset_isLindelof`: a subset of a Lindelöf set of a charted
+  space over a second countable model is second countable; the set form of
+  `ChartedSpace.secondCountable_of_countable_cover`.
+* `exists_isOpen_t2Space_of_sum_eq_one`: weights subordinate to Hausdorff chart domains give a
+  Hausdorff open neighbourhood.
+
+## Implementation notes
+
+The weights of `exists_isOpen_t2Space_of_sum_eq_one` take values in any additive commutative
+monoid with a `1 ≠ 0` and need no continuity. Local finiteness cannot be dropped: on the line with
+two origins `0, 0'`, the indicators of `{0}`, `{0'}`, `[1, ∞)`, `(-∞, -1]`, `[1/(n+1), 1/n)` and
+`(-1/n, -1/(n+1)]` have closed supports in one of the two standard charts and sum to `1`, while
+no Hausdorff open set contains both origins.
 -/
 
 @[expose] public section
@@ -56,8 +48,8 @@ instance ModelProd.locallyCompactSpace {H H' : Type*} [TopologicalSpace H] [Topo
     [LocallyCompactSpace H] [LocallyCompactSpace H'] : LocallyCompactSpace (ModelProd H H') :=
   inferInstanceAs (LocallyCompactSpace (H × H'))
 
-/-- **A subset of a Lindelöf set of a charted space over a second countable model is second
-countable**: countably many chart domains cover the Lindelöf set, each homeomorphic to a subset of
+/-- A subset of a Lindelöf set of a charted space over a second countable model is second
+countable: countably many chart domains cover the Lindelöf set, each homeomorphic to a subset of
 the model. -/
 theorem ChartedSpace.secondCountable_of_subset_isLindelof (H : Type*) [TopologicalSpace H]
     [SecondCountableTopology H] {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {S T : Set M}
@@ -78,7 +70,7 @@ theorem ChartedSpace.secondCountable_of_subset_isLindelof (H : Type*) [Topologic
       exact Set.mem_iUnion.2 ⟨⟨i, hi⟩, hz⟩)
 
 open Filter Topology in
-/-- **Weights supported in Hausdorff chart domains make a Hausdorff neighbourhood**: weights
+/-- Weights supported in Hausdorff chart domains make a Hausdorff neighbourhood: weights
 `ρ i` with closed supports in the domains of partial homeomorphisms into a Hausdorff space,
 locally finite at the points of `S` and summing to `1` near each of them, make an open set
 `U ⊇ S` Hausdorff; `hlf` is `fun x _ ↦ h x` for `h : LocallyFinite fun i ↦ tsupport (ρ i)`. Two

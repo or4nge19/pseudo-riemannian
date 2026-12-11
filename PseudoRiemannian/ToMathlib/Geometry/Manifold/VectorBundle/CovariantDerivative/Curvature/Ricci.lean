@@ -11,14 +11,9 @@ public import Mathlib.LinearAlgebra.Trace
 /-!
 # Ricci curvature of an affine connection
 
-Ricci is the trace of `w ↦ R(w, u)v`. It contracts the first input of the curvature tensor
-with its output. This construction does not require a metric or a torsion-free connection.
-
-**Sign conventions.** With the library's `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the negative of
-O'Neill's `R_{XY}` (see `Curvature/Basic.lean`), `Ric(u, v) = tr (w ↦ R(w, u)v)` equals O'Neill's
-`tr (w ↦ R^{O'Neill}_{u w} v)` (Definition 3.51, Lemma 3.52): Ricci curvature has the same sign in
-both conventions (O'Neill, Remark 3.55), and the unit `n`-sphere has `Ric = (n - 1) g`. For the
-Levi-Civita connection Ricci is symmetric (`IsMetricCompatible.ricci_symm`).
+Ricci curvature `Ric(u, v) = tr (w ↦ R(w, u)v)` contracts the first input of the curvature tensor
+with its output. It needs neither a metric nor a torsion-free connection. For a torsion-free
+metric connection it is symmetric (`CovariantDerivative.IsMetricCompatible.ricci_symm`).
 
 ## Main definitions
 
@@ -29,6 +24,12 @@ Levi-Civita connection Ricci is symmetric (`IsMetricCompatible.ricci_symm`).
 * `CovariantDerivative.ricci_apply`: the defining trace.
 * `CovariantDerivative.ricci_eq_zero_of_curvatureTensor_eq_zero`: flat connections are Ricci flat.
 * `CovariantDerivative.ricci_congr`: Ricci depends on the connection only through its curvature.
+
+## Conventions
+
+With `R = -R^{O'Neill}` (see `CovariantDerivative.curvature`), `tr (w ↦ R(w, u)v)` is O'Neill's
+`tr (w ↦ R^{O'Neill}_{u w} v)`: Ricci curvature is O'Neill's, with his sign (Definition 3.51,
+Lemma 3.52, Remark 3.55).
 
 ## References
 
@@ -52,8 +53,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 @[expose] public section
 
-/-- **Ricci curvature**, the trace in the first and output slots of the curvature tensor:
-`Ric(u, v) = tr (w ↦ R(w, u)v)`, O'Neill's Definition 3.51 with his sign. -/
+/-- The *Ricci curvature* `Ric(u, v) = tr (w ↦ R(w, u)v)`, the trace in the first and output
+slots of the curvature tensor: O'Neill's Definition 3.51, with his sign. -/
 noncomputable def ricci (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   let R₂ := ContinuousLinearMap.coeLM ℝ ∘ₗ (cov.curvatureTensor x).toLinearMap
   let R₃ := R₂.compr₂ (ContinuousLinearMap.coeLM ℝ)

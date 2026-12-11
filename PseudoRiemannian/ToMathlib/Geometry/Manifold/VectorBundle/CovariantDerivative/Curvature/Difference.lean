@@ -22,35 +22,36 @@ where `D(X, σ) = ∇'_X σ - ∇_X σ` is the difference tensor (`CovariantDeri
 `∇D` is its covariant derivative for the connection induced on `Hom(V, Hom(TM, V))` by `∇` on `V`
 and an arbitrary connection `∇^{TM}` on `TM`, and `T` is the torsion of `∇^{TM}`. In the language of
 connection forms this is `R' = R + d^∇ D + D ∧ D`. The formula is exact, not a first-order
-expansion; it needs no metric and holds on every vector bundle.
-
-**Signs.** The library's curvature is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the negative of
-O'Neill's `R_{XY}` (`Curvature/Basic.lean`); in O'Neill's or Sternberg's §8.2 convention every
-term after `R` changes sign. In the slot order of `difference` (section first, direction second)
-`D(u, w)` is `cov'.difference cov x w u` and `(∇_u D)(v, w)` is
-`cov.homBundle (covTM.homBundle cov) (cov'.difference cov) x u w v`.
+expansion; it needs no metric and holds on every finite-rank vector bundle.
 
 For two torsion-free connections on `TM` the torsion term drops and the Ricci contraction
 `Ric(v, w) = tr (u ↦ R(u, v)w)` gives
 `Ric'(v, w) = Ric(v, w) + tr (u ↦ (∇_u D)(v, w)) - tr (u ↦ (∇_v D)(u, w))
   + tr (u ↦ D(u, D(v, w))) - tr (u ↦ D(v, D(u, w)))`. The first-order part is the Palatini
 identity once `D` is the first variation of a Levi-Civita connection
-(`PseudoRiemannian/Variation.lean`).
+(`CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_ricci`).
 
 ## Main statements
 
 * `CovariantDerivative.curvature_eq_add_difference`: the formula for the commutators on regular
   germs.
-* `CovariantDerivative.curvatureTensor_eq_add_difference`: **the curvature of `∇ + D`**;
-  `curvatureTensor_addOneForm`: the same for `cov.addOneForm A`, `A` any `C¹` tensor field.
+* `CovariantDerivative.curvatureTensor_eq_add_difference`: the curvature of `∇ + D`;
+  `CovariantDerivative.curvatureTensor_addOneForm`: the same for `cov.addOneForm A`, `A` any `C¹`
+  tensor field.
 * `CovariantDerivative.curvatureTensor_eq_add_difference_of_torsion_eq_zero`,
-  `ricci_eq_add_difference`: the tangent bundle with a torsion-free reference connection, and
-  the Ricci contraction.
+  `CovariantDerivative.ricci_eq_add_difference`: the tangent bundle with a torsion-free reference
+  connection, and the Ricci contraction.
+
+## Conventions
+
+With `R = -R^{O'Neill}` (see `CovariantDerivative.curvature`), in O'Neill's convention every term
+after `R` changes sign. In the slot order of `CovariantDerivative.difference` (section first,
+direction second), `D(u, w)` is `cov'.difference cov x w u` and `(∇_u D)(v, w)` is
+`cov.homBundle (covTM.homBundle cov) (cov'.difference cov) x u w v`.
 
 ## References
 
-* Shlomo Sternberg, *Semi-Riemann Geometry and General Relativity*, lecture notes (2003), §8.2.
-* Arthur L. Besse, *Einstein Manifolds*, Springer (1987), 1.174.
+* Arthur L. Besse, *Einstein Manifolds*, Springer (1987).
 -/
 
 public section
@@ -75,7 +76,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimension
   [ContMDiffCovariantDerivative cov' 1]
   (covTM : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- **The curvature commutator of `∇ + D`** on differentiable directions and a `C²` section. -/
+/-- The curvature commutator of `∇ + D` on differentiable directions and a `C²` section. -/
 theorem curvature_eq_add_difference {X Y : Π x : M, TangentSpace I x} {σ : Π x : M, V x}
     {x : M} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hσ : CMDiffAt 2 (T% σ) x) :
     cov'.curvature X Y σ x = cov.curvature X Y σ x +
@@ -124,7 +125,7 @@ theorem curvature_eq_add_difference {X Y : Π x : M, TangentSpace I x} {σ : Π 
   simp only [add_apply]
   abel
 
-/-- **The curvature of `∇ + D`**: `R'(u, v)w = R(u, v)w + (∇_u D)(v, w) - (∇_v D)(u, w)
+/-- The curvature of `∇ + D`: `R'(u, v)w = R(u, v)w + (∇_u D)(v, w) - (∇_v D)(u, w)
 + D(u, D(v, w)) - D(v, D(u, w)) + D(T(u, v), w)`, with `D(X, σ) = cov'.difference cov x σ X`, `∇D`
 induced by `∇` and an arbitrary connection on `TM`, and `T` the torsion of the latter. -/
 theorem curvatureTensor_eq_add_difference (x : M) (u v : TangentSpace I x) (w : V x) :
@@ -142,7 +143,7 @@ theorem curvatureTensor_eq_add_difference (x : M) (u v : TangentSpace I x) (w : 
   rw [cov'.curvatureTensor_apply_eq_extend, cov.curvatureTensor_apply_eq_extend]
   exact h
 
-/-- **The curvature of `∇ + A`** for a tensor field `A(σ, X)` (slot order of `addOneForm`):
+/-- The curvature of `∇ + A` for a tensor field `A(σ, X)` (slot order of `addOneForm`):
 `R'(u, v)w = R(u, v)w + (∇_u A)(w, v) - (∇_v A)(w, u) + A(A(w, v), u) - A(A(w, u), v)
 + A(w, T(u, v))`, `curvatureTensor_eq_add_difference` with `D = A` (`difference_addOneForm`). -/
 theorem curvatureTensor_addOneForm (A : Π x : M, V x →L[ℝ] TangentSpace I x →L[ℝ] V x)
@@ -162,7 +163,7 @@ variable [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   (cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative cov' 1]
 
-/-- **The curvature of `∇ + D` on the tangent bundle**, for a torsion-free reference connection:
+/-- The curvature of `∇ + D` on the tangent bundle, for a torsion-free reference connection:
 `R'(u, v)w = R(u, v)w + (∇_u D)(v, w) - (∇_v D)(u, w) + D(u, D(v, w)) - D(v, D(u, w))`. -/
 theorem curvatureTensor_eq_add_difference_of_torsion_eq_zero (hT : cov.torsion = 0) (x : M)
     (u v w : TangentSpace I x) :
@@ -174,7 +175,7 @@ theorem curvatureTensor_eq_add_difference_of_torsion_eq_zero (hT : cov.torsion =
   rw [cov.curvatureTensor_eq_add_difference cov' cov x u v w, hT]
   simp
 
-/-- **The Ricci curvature of `∇ + D`**, for a torsion-free reference connection on `TM`:
+/-- The Ricci curvature of `∇ + D`, for a torsion-free reference connection on `TM`:
 `Ric'(v, w) = Ric(v, w) + tr (u ↦ (∇_u D)(v, w) - (∇_v D)(u, w))
   + tr (u ↦ D(u, D(v, w)) - D(v, D(u, w)))`. -/
 theorem ricci_eq_add_difference (hT : cov.torsion = 0) (x : M) (v w : TangentSpace I x) :

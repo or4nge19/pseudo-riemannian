@@ -17,9 +17,7 @@ Over `ℝ` or `ℂ`, a map `f : M → F` from a manifold to a normed space whose
 vanishes near `x`, where it is differentiable, agrees with `f x` near `x`; so it is locally
 constant if this holds everywhere, constant on every preconnected open set on which it holds, and
 constant on a preconnected manifold. This is the manifold analogue of
-`is_const_of_fderiv_eq_zero` and `IsOpen.is_const_of_fderiv_eq_zero`. Mathlib has the model-space
-versions and, on manifolds, only the holomorphic maximum-principle version
-(`MDifferentiable.isLocallyConstant`, compact `M`).
+`is_const_of_fderiv_eq_zero` and `IsOpen.is_const_of_fderiv_eq_zero`.
 
 The local statement transports the mean value theorem through the extended chart `φ` at `x`: the
 representative `f ∘ φ.symm` has vanishing `fderivWithin` on `range I` near `φ x` (chain rule), and
@@ -36,16 +34,6 @@ with corners are allowed, since `range I` is convex for every model with corners
 * `is_const_of_mfderiv_eq_zero`: constancy on a preconnected manifold.
 * `mvfderiv_eq_zero_iff`: the vector-valued derivative `mvfderiv` vanishes iff `mfderiv` does, so
   each statement applies to `mvfderiv`.
-
-## Provenance
-
-`isLocallyConstant_of_mfderiv_eq_zero` and `is_const_of_mfderiv_eq_zero` are ported from
-`AxiomaticX/AutoFormalizer`,
-`Noether/Mathlib/Noether/Geometry/Manifold/MFDeriv/ConstOfMFDerivZero.lean` (introduced in
-`146f8a9fce98eb33a697c044a42602971bf35387`, read at `e6a5f970c556ae61c99c185707630ee983eb3065`;
-Lean v4.33.0). Adaptations: the chart argument is
-localized to a neighbourhood on which the hypotheses hold (`eventuallyEq_of_mfderiv_eq_zero`), from
-which the global form and the new open-set forms follow; `module` header at Mathlib `d13f23b7`.
 -/
 
 public section
@@ -70,7 +58,7 @@ theorem mvfderiv_eq_zero_iff {f : M → F} {x : M} :
 
 variable [IsManifold I 1 M] [IsRCLikeNormedField 𝕜]
 
-/-- **A map with vanishing derivative near a point is constant near it**: if `f` is differentiable
+/-- A map with vanishing derivative near a point is constant near it: if `f` is differentiable
 with `mfderiv f = 0` on a neighbourhood of `x`, then `f = f x` near `x`. In the extended chart at
 `x` the representative has vanishing derivative on the convex set `range I ∩ ball (φ x) ε`. -/
 theorem eventuallyEq_of_mfderiv_eq_zero {f : M → F} {x : M}
@@ -118,14 +106,14 @@ theorem eventuallyEq_of_mfderiv_eq_zero {f : M → F} {x : M}
   have hy' : (f ∘ φ.symm) (φ y) = (f ∘ φ.symm) (φ x) := hconst (φ y) hy
   simpa only [comp_apply, φ.left_inv hysrc, φ.left_inv (mem_extChartAt_source x)] using hy'
 
-/-- **A map with vanishing manifold derivative is locally constant.** -/
+/-- A map with vanishing manifold derivative is locally constant. -/
 theorem isLocallyConstant_of_mfderiv_eq_zero {f : M → F} (hf : MDifferentiable I 𝓘(𝕜, F) f)
     (hf' : ∀ x, mfderiv I 𝓘(𝕜, F) f x = 0) : IsLocallyConstant f :=
   (IsLocallyConstant.iff_eventually_eq f).2 fun _ ↦
     eventuallyEq_of_mfderiv_eq_zero (.of_forall hf) (.of_forall hf')
 
-/-- **A map with vanishing derivative on a preconnected open set is constant there**: its
-restriction to the set is locally constant (**`eventuallyEq_of_mfderiv_eq_zero`**). -/
+/-- A map with vanishing derivative on a preconnected open set is constant there: its restriction
+to the set is locally constant, by `eventuallyEq_of_mfderiv_eq_zero`. -/
 theorem IsOpen.exists_is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs : IsOpen s)
     (hs' : IsPreconnected s) (hf : MDifferentiableOn I 𝓘(𝕜, F) f s)
     (hf' : ∀ x ∈ s, mfderiv I 𝓘(𝕜, F) f x = 0) : ∃ a, ∀ x ∈ s, f x = a := by
@@ -141,7 +129,7 @@ theorem IsOpen.exists_is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs 
     exact continuous_subtype_val.continuousAt.tendsto.eventually key
   exact ⟨f y, fun x hx ↦ hloc.apply_eq_of_preconnectedSpace ⟨x, hx⟩ ⟨y, hy⟩⟩
 
-/-- **A map with vanishing derivative on a preconnected open set takes equal values there.** -/
+/-- A map with vanishing derivative on a preconnected open set takes equal values there. -/
 theorem IsOpen.is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs : IsOpen s)
     (hs' : IsPreconnected s) (hf : MDifferentiableOn I 𝓘(𝕜, F) f s)
     (hf' : ∀ x ∈ s, mfderiv I 𝓘(𝕜, F) f x = 0) {x y : M} (hx : x ∈ s) (hy : y ∈ s) :
@@ -149,7 +137,7 @@ theorem IsOpen.is_const_of_mfderiv_eq_zero {f : M → F} {s : Set M} (hs : IsOpe
   obtain ⟨a, ha⟩ := hs.exists_is_const_of_mfderiv_eq_zero hs' hf hf'
   rw [ha x hx, ha y hy]
 
-/-- **A map with vanishing manifold derivative on a preconnected manifold is constant.** -/
+/-- A map with vanishing manifold derivative on a preconnected manifold is constant. -/
 theorem is_const_of_mfderiv_eq_zero [PreconnectedSpace M] {f : M → F}
     (hf : MDifferentiable I 𝓘(𝕜, F) f) (hf' : ∀ x, mfderiv I 𝓘(𝕜, F) f x = 0) (x y : M) :
     f x = f y :=

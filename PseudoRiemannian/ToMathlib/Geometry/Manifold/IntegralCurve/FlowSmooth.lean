@@ -12,45 +12,38 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFl
 # Smooth dependence of the flow of a complete vector field
 
 The flow `(t, x) ↦ φ_t x` of a complete vector field of class `C^n` (`1 ≤ n ≤ ∞`) on a Hausdorff
-boundaryless manifold modelled on a Banach space is jointly `C^n`
-(`IsMComplete.contMDiffAt_uncurry_flow`), and its time-`t` maps form a one-parameter group of
-`C^n` diffeomorphisms (`IsMComplete.flowDiffeomorph`). By uniqueness of integral curves the flow
-agrees near `{0} × M` with the smooth local flow `exists_contMDiffOn_isMIntegralCurveOn`, so it is
-jointly `C^n` there (`IsMComplete.exists_forall_contMDiffAt_uncurry_flow`); the connectedness
-("clopen") argument on `ℝ` with the group law makes every time-`t` map `C^n`
-(`IsMComplete.contMDiffAt_flow`), and `φ (t, x) = φ_{t₀} (φ (t - t₀, x))` transports joint
-smoothness from `{0} × M` to every time.
+manifold without boundary, modelled on a Banach space, is jointly `C^n`
+(`IsMComplete.contMDiff_uncurry_flow`), and its time-`t` maps are `C^n` diffeomorphisms
+(`IsMComplete.flowDiffeomorph`) obeying the group law `IsMComplete.flow_add`. By uniqueness of
+integral curves the flow agrees near `{0} × M` with the smooth local flow
+`exists_contMDiffOn_isMIntegralCurveOn`, so it is jointly `C^n` there. A connectedness argument
+on `ℝ` with the group law makes every time-`t` map `C^n`, and `φ (t, x) = φ_{t₀} (φ (t - t₀, x))`
+transports joint smoothness from `{0} × M` to every time.
+
+## Main definitions
+
+* `IsMComplete.flowDiffeomorph`: the time-`t` flow map as a `C^n` diffeomorphism.
 
 ## Main statements
 
 * `IsMComplete.exists_forall_contMDiffAt_uncurry_flow`: joint smoothness near `{0} × M`.
 * `IsMComplete.eventually_forall_contMDiffAt_flow`: locally uniform smooth dependence on the
   initial point.
-* `IsMComplete.contMDiffAt_flow`, `IsMComplete.contMDiff_flow_apply`: **every time-`t` flow map is
-  `C^n`**.
-* `IsMComplete.flowDiffeomorph`: **the flow as a one-parameter group of `C^n` diffeomorphisms**.
+* `IsMComplete.contMDiffAt_flow`, `IsMComplete.contMDiff_flow_apply`: every time-`t` flow map is
+  `C^n`.
 * `IsMComplete.mfderiv_flow_apply_generator`: the flow preserves its generator.
-* `IsMComplete.contMDiffAt_uncurry_flow`, `IsMComplete.contMDiff_uncurry_flow`: **joint
-  smoothness of the flow**.
+* `IsMComplete.contMDiffAt_uncurry_flow`, `IsMComplete.contMDiff_uncurry_flow`: joint smoothness
+  of the flow.
 
-## Provenance
+## TODO
 
-Port of the complete-field API of AutoFormalizer (`Axiomatic_AI`, Apache 2.0),
-`Noether/Mathlib/Geometry/Manifold/IntegralCurve/FlowSmooth.lean` at commit `e6a5f970` (Lean
-v4.33.0, Mathlib `c92631ba`): `eventually_forall_contMDiffAt_flow` (generalized from `n : ℕ` to
-`n : ℕ∞`), `contMDiffAt_flow`, `contMDiff_flow_apply`, `flowDiffeomorph`, `flowDiffeomorph_apply`,
-`mfderiv_flow_apply_generator`, `contMDiffAt_uncurry_flow`, `contMDiff_uncurry_flow`. Pin
-adaptations: module system; the proofs are re-routed through the local flow of
-`IntegralCurve/LocalFlow` (which works without completeness) instead of the origin's
-identification of each orbit's chart representative with `ODE.localFlow` (the hinge lemma
-`picardFunctional_extChartAt_flow_eq_zero`) and the time-rescaling suspension of the complete field
-on `ℝ × M` (`VectorField.prod`, `VectorField.timeSmulSuspension`,
-`IsMComplete.timeSmulSuspension`, `flow_timeSmulSuspension`), which are therefore not ported: the
-suspension now runs once, in the model space (`ContDiffOn.exists_contDiffOn_isIntegralCurveOn`).
-The clopen argument of `contMDiffAt_flow` and the proof of `mfderiv_flow_apply_generator` are the
-origin's. Not ported: the variational-equation section (`contMDiffAt_mfderiv_flow`,
-`hasDerivAt_fderiv_of_eventually_hasDerivAt`, `hasDerivAt_fderiv_extChartAt_flow`), which no target
-here uses.
+* The variational equation: the derivative of the flow in the initial point solves the
+  linearized equation.
+
+## References
+
+* Serge Lang, *Differential and Riemannian Manifolds*, Springer (1995), Chapter IV, §2
+  (Theorems 2.6 and 2.9).
 -/
 
 @[expose] public section
@@ -68,7 +61,7 @@ namespace IsMComplete
 
 variable [BoundarylessManifold I M] [CompleteSpace E] [T2Space M] {n : ℕ∞} [IsManifold I n M]
 
-/-- **The flow of a complete `C^n` vector field is jointly `C^n` near `{0} × M`**: by uniqueness of
+/-- The flow of a complete `C^n` vector field is jointly `C^n` near `{0} × M`: by uniqueness of
 integral curves it agrees there with the smooth local flow. -/
 theorem exists_forall_contMDiffAt_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ n)
     (hv : CMDiff n (T% v)) (x₀ : M) :
@@ -86,7 +79,7 @@ theorem exists_forall_contMDiffAt_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ 
   have hD : Ioo (-ε) ε ×ˢ U ∈ 𝓝 q := (isOpen_Ioo.prod hUo).mem_nhds hq
   exact (hF.contMDiffAt hD).congr_of_eventuallyEq (eventuallyEq_of_mem hD heq)
 
-/-- **Smooth dependence of the flow on initial conditions, locally uniformly**: for a complete
+/-- Smooth dependence of the flow on initial conditions, locally uniformly: for a complete
 `C^n` vector field (`1 ≤ n ≤ ∞`) there is, at each point, a time window `(-ε, ε)` and a
 neighbourhood on which every time-`t` flow map is `C^n`. -/
 theorem eventually_forall_contMDiffAt_flow (hc : IsMComplete v) (hn : 1 ≤ n)
@@ -98,9 +91,9 @@ theorem eventually_forall_contMDiffAt_flow (hc : IsMComplete v) (hn : 1 ≤ n)
   filter_upwards [hUo.mem_nhds hx₀U] with y hy t ht
   exact (h (t, y) ⟨ht, hy⟩).comp y (contMDiffAt_const.prodMk contMDiffAt_id)
 
-/-- **The time-`t` flow map of a complete `C^n` vector field is `C^n`, for every `t`** and every
-order `1 ≤ n ≤ ∞` — smooth dependence on initial conditions, globalized in time by the
-connectedness ("clopen") argument on `ℝ` from the group law. -/
+/-- The time-`t` flow map of a complete `C^n` vector field is `C^n`, for every `t` and every
+order `1 ≤ n ≤ ∞`: smooth dependence on initial conditions, globalized in time by a
+connectedness argument on `ℝ` and the group law. -/
 theorem contMDiffAt_flow (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v)) (t : ℝ)
     (x₀ : M) : ContMDiffAt I I n (fun x => hc.flow t x) x₀ := by
   have hv1 : CMDiff 1 (T% v) := hv.of_le (by exact_mod_cast hn)
@@ -161,8 +154,8 @@ theorem contMDiff_flow_apply (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n 
     ContMDiff I I n (fun x => hc.flow t x) :=
   fun x₀ => hc.contMDiffAt_flow hn hv t x₀
 
-/-- **The flow of a complete `C^n` vector field is a one-parameter group of `C^n`
-diffeomorphisms**, all orders `1 ≤ n ≤ ∞`. -/
+/-- The time-`t` flow map of a complete `C^n` vector field (`1 ≤ n ≤ ∞`), as a `C^n`
+diffeomorphism with inverse the time-`(-t)` map. -/
 noncomputable def flowDiffeomorph (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v))
     (t : ℝ) : M ≃ₘ^n⟮I, I⟯ M where
   toEquiv := hc.flowEquiv (hv.of_le (by exact_mod_cast hn)) t
@@ -172,9 +165,10 @@ noncomputable def flowDiffeomorph (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDi
 @[simp] theorem flowDiffeomorph_apply (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v))
     (t : ℝ) (x : M) : hc.flowDiffeomorph hn hv t x = hc.flow t x := rfl
 
-/-- **The flow preserves its own generator**: `dφ_s (v x) = v (φ_s x)`. Both sides are the
-`t`-derivative at `0` of the shifted orbit `t ↦ φ_{t+s} x`, once as an integral curve and once by
-the chain rule through the group law. -/
+/-- The flow preserves its own generator: the derivative of `hc.flow s` at `x` maps `v x` to
+`v (hc.flow s x)`. Both sides are the `t`-derivative at `0` of the shifted orbit
+`t ↦ hc.flow (t + s) x`, once as an integral curve and once by the chain rule through the group
+law. -/
 theorem mfderiv_flow_apply_generator (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v))
     (s : ℝ) (x : M) : mfderiv I I (fun y => hc.flow s y) x (v x) = v (hc.flow s x) := by
   have hγ := hc.isMIntegralCurve_flow x
@@ -201,7 +195,7 @@ theorem mfderiv_flow_apply_generator (hc : IsMComplete v) (hn : 1 ≤ n) (hv : C
     _ = ((1 : ℝ →L[ℝ] ℝ).smulRight (v (hc.flow s (hc.flow 0 x)))) 1 := happ.symm
     _ = v (hc.flow s (hc.flow 0 x)) := by simp
 
-/-- **Joint smoothness of the flow map**: for a complete `C^n` vector field, `(t, x) ↦ φ_t x` is
+/-- Joint smoothness of the flow map: for a complete `C^n` vector field, `(t, x) ↦ φ_t x` is
 `C^n` on `ℝ × M`, all orders `1 ≤ n ≤ ∞`. Near `(t₀, x₀)` it is `φ_{t₀} ∘ φ ∘ (t - t₀, x)`, the
 composite of a `C^n` time-`t₀` map with the flow near `{0} × M`. -/
 theorem contMDiffAt_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v))
@@ -222,7 +216,7 @@ theorem contMDiffAt_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDif
   congr 1
   ring
 
-/-- **Joint smoothness of the flow map**, function form: `(t, x) ↦ φ_t x` is `C^n` on `ℝ × M`. -/
+/-- Joint smoothness of the flow map, function form: `(t, x) ↦ φ_t x` is `C^n` on `ℝ × M`. -/
 theorem contMDiff_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v)) :
     ContMDiff (𝓘(ℝ, ℝ).prod I) I n (fun q : ℝ × M => hc.flow q.1 q.2) :=
   fun p => hc.contMDiffAt_uncurry_flow hn hv p
