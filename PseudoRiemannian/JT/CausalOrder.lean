@@ -56,6 +56,11 @@ it iff `u w < 1` (`exists_causalRel_nullBranch_iff`).
 * `eq_branch_or_eq_neg_branch`: a plane section is the union of two antipodal branches.
 * `exists_causalRel_nullBranch_iff`: the signalling criterion `u w < 1` (II.eq:tstar).
 
+## Owed
+
+`cosh_smul_add_sinh_smul_mem_dS2` duplicates `pseudosphere.cosh_smul_add_sinh_smul_mem`; one of
+the two is to go.
+
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic

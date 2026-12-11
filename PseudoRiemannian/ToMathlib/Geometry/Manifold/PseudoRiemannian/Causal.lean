@@ -79,6 +79,15 @@ its chronological future is its open future timecone.
   `image_causalFuture_of_isometry`: **the causal relations and `J^±`, `I^±` are invariant under
   time-orientation-preserving isometries**.
 
+## Owed
+
+* A negative instance of `IsTimeOrientable`: a Lorentzian Möbius band, whose time and space
+  directions are exchanged around the core (`exists_isTimelike` is not one).
+* For a time orientation, `TimeOrientation.CausalRel` and `ChronoRel` reflexivity and transitivity
+  and the sets `J^±`, `I^±`, as the host relations have them.
+* `JT.isFutureTimelikeCurve_of_hasDerivAt` (`JT/CausalOrder.lean`) in host form here, beside
+  `isFutureCausalCurve_of_hasDerivAt`.
+
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
