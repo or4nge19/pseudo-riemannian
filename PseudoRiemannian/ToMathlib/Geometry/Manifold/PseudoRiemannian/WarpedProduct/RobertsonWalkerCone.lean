@@ -63,7 +63,7 @@ segment. On the cone of an event `(u, e)` it reads `a(T) sin χ(T) ≤ (∫_u^T 
 * `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull_sphere`,
   `PseudoRiemannian.RobertsonWalker.clock_comparison_coneGenerator`: the clock inequality on the
   cone, and on the cone of an event.
-* `PseudoRiemannian.RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField`,
+* `PseudoRiemannian.RobertsonWalker.sqrt_sqrt_det_gram_radialCutField`,
   `PseudoRiemannian.RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull`,
   `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull`: the same in dimension four.
 
@@ -477,8 +477,10 @@ include hW hv
 
 /-- The Gram matrix of the connecting fields along a generator is `(a sin χ)²` times the
 identity. -/
-theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) :
-    cutGram (radialCutField J v) x = ((a x.1 * sin θ) ^ 2) • (1 : Matrix (Fin m) (Fin m) ℝ) := by
+theorem gram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ
+        (radialCutField J v i x)
+        (radialCutField J v j x)) = ((a x.1 * sin θ) ^ 2) • (1 : Matrix (Fin m) (Fin m) ℝ) := by
   have h01 : (0 : Fin (m + 2)) ≠ 1 := by simp
   have hh := InnerProductGeometry.inner_cos_smul_add_sin_smul_of_orthonormal hv h01 θ
   have h1 : inner ℝ (v 1) (x.2 : V) = sin θ := by
@@ -489,7 +491,7 @@ theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1
     simp [Fin.succ_ne_zero, Fin.succ_succ_ne_one]
   have hvv := orthonormal_iff_ite.mp hv
   ext i j
-  simp only [cutGram, radialCutField, liftF_apply, hW.inner_inrT_inrT,
+  simp only [Matrix.of_apply, radialCutField, liftF_apply, hW.inner_inrT_inrT,
     inner_rotationField_rotationField_sphere, h1, h2, zero_smul, sub_zero,
     _root_.real_inner_smul_left, _root_.real_inner_smul_right, hvv, Function.comp_apply,
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Fin.succ_inj]
@@ -501,7 +503,7 @@ point `cos χ • v 0 + sin χ • v 1` of the generator, `0 ≤ sin χ`. -/
 theorem arealRadius_radialCutField (hm : m ≠ 0) (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
     (hθ : 0 ≤ sin θ) : arealRadius (radialCutField J v) x = a x.1 * sin θ := by
   have hr : 0 ≤ a x.1 * sin θ := mul_nonneg (hW.pos x.1).le hθ
-  rw [arealRadius, cutGram_radialCutField hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one,
+  rw [arealRadius, gram_radialCutField hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one,
     Fintype.card_fin, ← pow_mul, ← Real.rpow_natCast, ← Real.rpow_mul hr]
   have hm' : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm
   rw [show ((2 * m : ℕ) : ℝ) * (1 / (2 * m : ℝ)) = 1 by push_cast; field_simp, Real.rpow_one]
@@ -630,7 +632,7 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
   have hnw (i : Fin m) : pseudoInner ℝ (radialCutField J v i x) n = 0 := by
     rw [hn, radialCutField, liftF_apply, liftB_apply, pseudoInner_smul_right,
       hW.inner_inrT_inlT, mul_zero]
-  have hG := cutGram_radialCutField hW hv hx
+  have hG := gram_radialCutField hW hv hx
   have hdim : Module.finrank ℝ (TangentSpace Iₘ x) = Fintype.card (Fin m) + 2 := by
     change Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin (m + 1))) = _
     simp only [Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin,
@@ -639,7 +641,6 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
   obtain ⟨c, hc0, hc1, hc2⟩ := PseudoInnerProductSpace.exists_basis_of_null_cut hkk
     (by rw [hkn]; norm_num) hkw
     (by
-      change (cutGram (radialCutField J v) x).det ≠ 0
       rw [hG, Matrix.det_smul, Matrix.det_one, mul_one]
       exact pow_ne_zero _ (pow_ne_zero 2 hr)) hdim
   have hkw' (i : Fin m) : pseudoInner ℝ k ((a x.1 * sin θ)⁻¹ • radialCutField J v i x) = 0 := by
@@ -647,7 +648,7 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
   have hww (i j : Fin m) : pseudoInner ℝ ((a x.1 * sin θ)⁻¹ • radialCutField J v i x)
       ((a x.1 * sin θ)⁻¹ • radialCutField J v j x) = if i = j then 1 else 0 := by
     have h := congrFun (congrFun hG i) j
-    simp only [cutGram, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
+    simp only [Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
     rw [real_pseudoInner_smul_left, pseudoInner_smul_right, h]
     split_ifs <;> field_simp
   obtain ⟨o, ho0, ho1, ho2⟩ := PseudoInnerProductSpace.exists_basis_of_null_cut hkk
@@ -1112,12 +1113,13 @@ include hW hv
 /-- The areal radius of the light cone in dimension four is `a sin χ`: the fourth root of the
 Gram determinant of the two connecting fields at the point `cos χ • v 0 + sin χ • v 1` of the
 generator, `0 ≤ sin χ`. It is `arealRadius_radialCutField` for `m = 2`. -/
-theorem sqrt_sqrt_det_cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
+theorem sqrt_sqrt_det_gram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
     (hθ : 0 ≤ sin θ) :
-    √(√((cutGram (radialCutField J v) x).det)) = a x.1 * sin θ := by
+    √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (radialCutField J v i x) (radialCutField J v j x)).det)) = a x.1 * sin θ := by
   have h := arealRadius_radialCutField (m := 2) hW hv two_ne_zero hx hθ
   rwa [arealRadius_eq_sqrt_sqrt (Fintype.card_fin 2) (by
-    rw [cutGram_radialCutField (m := 2) hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one]
+    rw [gram_radialCutField (m := 2) hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one]
     positivity)] at h
 
 include hg

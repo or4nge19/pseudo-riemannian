@@ -24,7 +24,6 @@ density `√det G`.
 
 ## Main definitions
 
-* `CovariantDerivative.cutGram e x`: the Gram matrix of the connecting fields `e` at `x`.
 * `CovariantDerivative.arealRadius e x`: the areal radius `(det G)^{1/(2n)}`, `n = card ι`.
 
 ## Main statements
@@ -33,8 +32,8 @@ density `√det G`.
   any nontrivially normed field.
 * `Matrix.hasDerivAt_sqrt_det_of_deformation`: `(√det G)' = √det G tr B` if moreover
   `det G ≠ 0`.
-* `CovariantDerivative.det_cutGram_ne_zero`: a cut read in an adapted frame is nondegenerate.
-* `CovariantDerivative.hasDerivAt_det_cutGram`, `CovariantDerivative.hasDerivAt_cutArea`:
+* `CovariantDerivative.det_gram_ne_zero`: a cut read in an adapted frame is nondegenerate.
+* `CovariantDerivative.hasDerivAt_det_gram`, `CovariantDerivative.hasDerivAt_cutArea`:
   transport of the determinant and of the area density along a generator.
 * `CovariantDerivative.arealRadius_eq_sqrt_sqrt`: with two connecting fields the areal radius is
   `√√det G`.
@@ -105,15 +104,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {X : Π x : M, TangentSpace I x} {γ : ℝ → M} {t : ℝ}
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The Gram matrix `⟪eᵢ x, eⱼ x⟫` of connecting fields on a cut. -/
-@[expose] noncomputable def cutGram (e : ι → Π x : M, TangentSpace I x) (x : M) :
-    Matrix ι ι ℝ := fun i j ↦ pseudoInner ℝ (e i x) (e j x)
-
 /-- The _areal radius_ `ρ = (det G)^{1/(2n)}` of a cut with `n = card ι` connecting fields
-`e`, `G = cutGram e`: the `n`-th root of the area density `√det G`. It is a `Real.rpow`; for
-`det G < 0` it is the junk value `|det G|^{1/(2n)} cos (π / (2n))`, and for `n = 0` it is `1`. -/
+`e`, with Gram matrix `G = (⟪eᵢ, eⱼ⟫)`: the `n`-th root of the area density `√det G`. It is a
+`Real.rpow`; for `det G < 0` it is the junk value `|det G|^{1/(2n)} cos (π / (2n))`, and for
+`n = 0` it is `1`. -/
 @[expose] noncomputable def arealRadius (e : ι → Π x : M, TangentSpace I x) (x : M) : ℝ :=
-  (cutGram e x).det ^ (1 / (2 * Fintype.card ι : ℝ))
+  (Matrix.of fun i j ↦ pseudoInner ℝ (e i x) (e j x)).det ^ (1 / (2 * Fintype.card ι : ℝ))
 
 omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
@@ -121,8 +117,8 @@ omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
 /-- In dimension four, with two connecting fields, the areal radius is the fourth root
 `√√det G` wherever `det G ≥ 0`. -/
 theorem arealRadius_eq_sqrt_sqrt (hι : Fintype.card ι = 2) {e : ι → Π x : M, TangentSpace I x}
-    {x : M} (hG : 0 ≤ (cutGram e x).det) :
-    arealRadius e x = √(√((cutGram e x).det)) := by
+    {x : M} (hG : 0 ≤ (Matrix.of fun i j ↦ pseudoInner ℝ (e i x) (e j x)).det) :
+    arealRadius e x = √(√((Matrix.of fun i j ↦ pseudoInner ℝ (e i x) (e j x)).det)) := by
   rw [arealRadius, hι, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hG]
   norm_num
 
@@ -133,22 +129,23 @@ omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
 /-- A cut read in an adapted frame is nondegenerate: if the screen of a frame `c` adapted to
 `X x` (`c none = X x`, transverse coordinate `-⟪X x, ·⟫`) consists of the connecting fields, their
 Gram matrix is invertible (`PseudoInnerProductSpace.det_gram_screen_ne_zero`). -/
-theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
+theorem det_gram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
     (c : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hl : c none = X x)
     (hn : ∀ v, c.repr v (some none) = -pseudoInner ℝ (X x) v) (he : ∀ i,
       c (some (some i)) = e i x) :
-    (cutGram e x).det ≠ 0 := by
+    (Matrix.of fun i j ↦ pseudoInner ℝ (e i x) (e j x)).det ≠ 0 := by
   have h := PseudoInnerProductSpace.det_gram_screen_ne_zero c fun v ↦ by rw [hl]; exact hn v
-  have hG : cutGram e x = Matrix.of fun i j ↦ pseudoInner ℝ (c (some (some i)))
+  have hG : (Matrix.of fun i j ↦ pseudoInner ℝ
+      (e i x) (e j x)) = Matrix.of fun i j ↦ pseudoInner ℝ (c (some (some i)))
     (c (some (some j))) := by
     ext i j
-    simp only [cutGram, Matrix.of_apply, he]
+    simp only [Matrix.of_apply, he]
   rwa [hG]
 
 /-- Determinant transport for Lie-transported connecting fields of a null geodesic congruence:
 `(det G)' = 2 θ det G` along the generator, with no condition on `det G`. The frame need only
 agree with the connecting fields at the evaluation point. -/
-theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
+theorem hasDerivAt_det_gram (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0)
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) (hv : (velocity I γ t).2 = X (γ t))
@@ -157,11 +154,13 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.tor
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t))) (hℓ : b none = X (γ t))
     (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X (γ t)) v)
     (hb : ∀ i, b (some (some i)) = e i (γ t)) :
-    HasDerivAt (fun s ↦ (cutGram e (γ s)).det)
-      (2 * (cutGram e (γ t)).det * cov.divergence X (γ t)) t := by
+    HasDerivAt (fun s ↦ (Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ s)) (e j (γ s))).det)
+      (2 * (Matrix.of fun i j ↦ pseudoInner ℝ
+          (e i (γ t)) (e j (γ t))).det * cov.divergence X (γ t)) t := by
   let B := (LinearMap.toMatrix b b (cov X (γ t)).toLinearMap).screenBlock
   rw [(cov.raychaudhuri_null hm ht hX hgeo hnull b hℓ hn).1]
-  apply Matrix.hasDerivAt_det_of_deformation (G := fun s ↦ cutGram e (γ s)) B
+  apply Matrix.hasDerivAt_det_of_deformation (G := fun s ↦ (Matrix.of fun i j ↦ pseudoInner ℝ
+      (e i (γ s)) (e j (γ s)))) B
   intro i j
   have hd := hX.mdifferentiableAt two_ne_zero
   have htpt (l : ι) : cov (e l) (γ t) (X (γ t)) = cov X (γ t) (e l (γ t)) := by
@@ -194,7 +193,7 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.tor
   have hperp := hm.inner_cov_eq_zero_of_null hd hnull
   rw [hcol _ j (hperp _), real_pseudoInner_comm _ (e i (γ t)), hcol _ i (hperp _)]
   simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
-    B, Matrix.screenBlock, Matrix.submatrix_apply, LinearMap.toMatrix_apply, hb, cutGram]
+    B, Matrix.screenBlock, Matrix.submatrix_apply, LinearMap.toMatrix_apply, hb, Matrix.of_apply]
   congr 1
   apply Finset.sum_congr rfl
   intro k _
@@ -204,7 +203,7 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.tor
 /-- Area transport for Lie-transported connecting fields of a null geodesic congruence:
 `(√det G)' = θ √det G`. The frame need only agree with the connecting fields at the evaluation
 point. No sign of `det G` is assumed: `det G ≠ 0` because `b` is adapted
-(`det_cutGram_ne_zero`), and where `det G < 0` both sides are `0`. -/
+(`det_gram_ne_zero`), and where `det G < 0` both sides are `0`. -/
 theorem hasDerivAt_cutArea (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0)
@@ -214,10 +213,11 @@ theorem hasDerivAt_cutArea (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t))) (hℓ : b none = X (γ t))
     (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X (γ t)) v)
     (hb : ∀ i, b (some (some i)) = e i (γ t)) :
-    HasDerivAt (fun s ↦ √((cutGram e (γ s)).det))
-      (√((cutGram e (γ t)).det) * cov.divergence X (γ t)) t := by
-  have hD := hasDerivAt_det_cutGram hm ht hX hgeo hnull hγ hv e he hLie b hℓ hn hb
-  rcases (det_cutGram_ne_zero e b hℓ hn hb).lt_or_gt with hneg | hpos
+    HasDerivAt (fun s ↦ √((Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ s)) (e j (γ s))).det))
+      (√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (e i (γ t)) (e j (γ t))).det) * cov.divergence X (γ t)) t := by
+  have hD := hasDerivAt_det_gram hm ht hX hgeo hnull hγ hv e he hLie b hℓ hn hb
+  rcases (det_gram_ne_zero e b hℓ hn hb).lt_or_gt with hneg | hpos
   · rw [Real.sqrt_eq_zero'.mpr hneg.le, zero_mul]
     refine (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq ?_
     filter_upwards [hD.continuousAt.eventually (gt_mem_nhds hneg)] with s hs

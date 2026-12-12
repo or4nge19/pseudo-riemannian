@@ -131,6 +131,92 @@ theorem IsFutureCausal.smul (h : IsFutureCausal t v) {c : ℝ} (hc : 0 < c) :
 /-- A timelike vector is future-directed relative to itself. -/
 theorem IsTimelike.isFutureTimelike_self (h : IsTimelike t) : IsFutureTimelike t t := ⟨h, h⟩
 
+/-! ### Unfolding, the zero vector and scaling -/
+
+/-- The defining condition of `IsTimelike`. -/
+theorem isTimelike_def : IsTimelike v ↔ 0 < pseudoInner ℝ v v := Iff.rfl
+
+/-- The defining condition of `IsNull`. -/
+theorem isNull_def : IsNull v ↔ pseudoInner ℝ v v = 0 ∧ v ≠ 0 := Iff.rfl
+
+/-- The defining condition of `IsSpacelike`. -/
+theorem isSpacelike_def : IsSpacelike v ↔ pseudoInner ℝ v v < 0 ∨ v = 0 := Iff.rfl
+
+/-- The defining condition of `IsCausal`. -/
+theorem isCausal_def : IsCausal v ↔ 0 ≤ pseudoInner ℝ v v ∧ v ≠ 0 := Iff.rfl
+
+/-- The defining condition of `IsFutureCausal`. -/
+theorem isFutureCausal_def : IsFutureCausal t v ↔ IsCausal v ∧ 0 < pseudoInner ℝ v t := Iff.rfl
+
+/-- The defining condition of `IsFutureTimelike`. -/
+theorem isFutureTimelike_def : IsFutureTimelike t v ↔ IsTimelike v ∧ 0 < pseudoInner ℝ v t :=
+  Iff.rfl
+
+/-- The zero vector is not timelike. -/
+@[simp] theorem not_isTimelike_zero : ¬ IsTimelike (0 : E) := fun h ↦ h.ne_zero rfl
+
+/-- The zero vector is not null. -/
+@[simp] theorem not_isNull_zero : ¬ IsNull (0 : E) := fun h ↦ h.2 rfl
+
+/-- The zero vector is spacelike. -/
+@[simp] theorem isSpacelike_zero : IsSpacelike (0 : E) := .inr rfl
+
+/-- The zero vector is not causal. -/
+@[simp] theorem not_isCausal_zero : ¬ IsCausal (0 : E) := fun h ↦ h.2 rfl
+
+/-- The zero vector is not future causal. -/
+@[simp] theorem not_isFutureCausal_zero : ¬ IsFutureCausal t (0 : E) := fun h ↦ h.ne_zero rfl
+
+/-- The zero vector is not future timelike. -/
+@[simp] theorem not_isFutureTimelike_zero : ¬ IsFutureTimelike t (0 : E) :=
+  fun h ↦ h.1.ne_zero rfl
+
+/-- The square of `c • v` is `c * c` times that of `v`. -/
+theorem pseudoInner_smul_self (c : ℝ) (v : E) :
+    pseudoInner ℝ (c • v) (c • v) = c * c * pseudoInner ℝ v v := by
+  rw [real_pseudoInner_smul_left, pseudoInner_smul_right, ← mul_assoc]
+
+/-- Scaling by a nonzero real preserves timelike vectors. -/
+theorem isTimelike_smul_iff {c : ℝ} (hc : c ≠ 0) : IsTimelike (c • v) ↔ IsTimelike v := by
+  rw [isTimelike_def, isTimelike_def, pseudoInner_smul_self,
+    mul_pos_iff_of_pos_left (mul_self_pos.mpr hc)]
+
+/-- Scaling by a nonzero real preserves null vectors. -/
+theorem isNull_smul_iff {c : ℝ} (hc : c ≠ 0) : IsNull (c • v) ↔ IsNull v := by
+  rw [isNull_def, isNull_def, pseudoInner_smul_self, mul_eq_zero_iff_left (mul_self_ne_zero.mpr hc),
+    smul_ne_zero_iff_right hc]
+
+/-- Scaling by a nonzero real preserves causal vectors. -/
+theorem isCausal_smul_iff {c : ℝ} (hc : c ≠ 0) : IsCausal (c • v) ↔ IsCausal v := by
+  rw [isCausal_iff, isCausal_iff, isTimelike_smul_iff hc, isNull_smul_iff hc]
+
+/-- Scaling by a nonzero real preserves spacelike vectors. -/
+theorem isSpacelike_smul_iff {c : ℝ} (hc : c ≠ 0) : IsSpacelike (c • v) ↔ IsSpacelike v := by
+  rw [isSpacelike_iff_not_isCausal, isSpacelike_iff_not_isCausal, isCausal_smul_iff hc]
+
+/-- `-v` is timelike iff `v` is. -/
+@[simp] theorem isTimelike_neg_iff : IsTimelike (-v) ↔ IsTimelike v := by
+  rw [← neg_one_smul ℝ v, isTimelike_smul_iff (neg_ne_zero.mpr one_ne_zero)]
+
+/-- `-v` is null iff `v` is. -/
+@[simp] theorem isNull_neg_iff : IsNull (-v) ↔ IsNull v := by
+  rw [← neg_one_smul ℝ v, isNull_smul_iff (neg_ne_zero.mpr one_ne_zero)]
+
+/-- `-v` is causal iff `v` is. -/
+@[simp] theorem isCausal_neg_iff : IsCausal (-v) ↔ IsCausal v := by
+  rw [← neg_one_smul ℝ v, isCausal_smul_iff (neg_ne_zero.mpr one_ne_zero)]
+
+/-- `-v` is spacelike iff `v` is. -/
+@[simp] theorem isSpacelike_neg_iff : IsSpacelike (-v) ↔ IsSpacelike v := by
+  rw [← neg_one_smul ℝ v, isSpacelike_smul_iff (neg_ne_zero.mpr one_ne_zero)]
+
+/-- A positive multiple of a future timelike vector is future timelike. -/
+theorem IsFutureTimelike.smul (h : IsFutureTimelike t v) {c : ℝ} (hc : 0 < c) :
+    IsFutureTimelike t (c • v) :=
+  ⟨(isTimelike_smul_iff hc.ne').mpr h.1, by
+    rw [real_pseudoInner_smul_left]
+    exact mul_pos hc h.2⟩
+
 /-! ### Lorentz vector spaces -/
 
 /-- No two orthogonal timelike vectors in a Lorentz vector space: they would span a positive
@@ -558,6 +644,15 @@ theorem isTimelike_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsTimelike v) ↔ pseudoInner ℝ v v < 0 :=
   Iff.trans (b := 0 < (letI := rescale (V := E) (-1); pseudoInner ℝ v v)) Iff.rfl
     (by rw [inner_rescale, neg_one_mul, neg_pos])
+
+/-- Null vectors do not depend on the sign convention. -/
+theorem isNull_rescale_neg_iff : (letI := rescale (V := E) (-1); IsNull v) ↔ IsNull v :=
+  and_congr_left' (by rw [inner_rescale, neg_one_mul, neg_eq_zero])
+
+/-- `v` is spacelike for `-⟪·, ·⟫` iff `0 < ⟪v, v⟫` or `v = 0`. -/
+theorem isSpacelike_rescale_neg_iff :
+    (letI := rescale (V := E) (-1); IsSpacelike v) ↔ 0 < pseudoInner ℝ v v ∨ v = 0 :=
+  or_congr_left (by rw [inner_rescale, neg_one_mul, neg_lt_zero])
 
 /-- `v` is causal for `-⟪·, ·⟫` iff `⟪v, v⟫ ≤ 0` and `v ≠ 0`. -/
 theorem isCausal_rescale_neg_iff :

@@ -59,6 +59,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] [IsManifold I 1 M]
 
+omit [IsManifold I 1 M] in
+/-- The index at `x` is the index of the tangent space, `QuadraticForm.sigNeg` of its quadratic
+form (`PseudoInnerProductSpace.index_def`). -/
+lemma index_def (x : M) : index I x = PseudoInnerProductSpace.index (TangentSpace I x) :=
+  rfl
+
+omit [IsManifold I 1 M] in
+/-- The coindex at `x` is the coindex of the tangent space, `QuadraticForm.sigPos` of its quadratic
+form (`PseudoInnerProductSpace.coindex_def`). -/
+lemma coindex_def (x : M) : coindex I x = PseudoInnerProductSpace.coindex (TangentSpace I x) :=
+  rfl
+
 /-- The index is constant on preconnected subsets of the manifold. -/
 lemma index_eq_of_isPreconnected (n : ℕ∞ω)
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] {s : Set M}
