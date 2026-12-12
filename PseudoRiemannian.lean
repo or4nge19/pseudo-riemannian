@@ -66,6 +66,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.MeanValue
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Slope
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Cartan
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Codifferential
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.DivergenceTop
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.HalfSpace
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.IntegrationByParts
@@ -100,6 +101,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
 public import PseudoRiemannian.ToMathlib.Analysis.Convolution
+public import PseudoRiemannian.ToMathlib.Analysis.Distribution.SchwartzSpace.Codifferential
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Dual
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Laplacian
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.NormPow
@@ -108,6 +110,8 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTraceHyperplane
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical

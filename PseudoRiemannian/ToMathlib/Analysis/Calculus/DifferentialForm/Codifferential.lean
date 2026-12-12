@@ -1,0 +1,479 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
+public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Curry
+
+/-!
+# The codifferential of differential forms on a pseudo-inner product space
+
+On a finite-dimensional real pseudo-inner product space `E`, of any signature, the codifferential
+of a differential `(n+1)`-form `ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F` with values in a real normed
+space `F` is the `n`-form
+`δω(x) = -g^{ab} ι_{eₐ} (∂_{e_b} ω)(x)`,
+minus the metric contraction (`PseudoInnerProductSpace.metricContraction`) of the bilinear map
+`(u, v) ↦ ι_u (Dω(x) v)`, where `ι_u η = η.curryLeft u` is insertion into the first slot. The
+definition takes neither a frame nor an orientation. In a basis `bᵢ` with metric dual basis `bⁱ` it
+is `δω = -∑ᵢ ι_{bⁱ} ∂_{bᵢ} ω` (`codifferential_eq_sum`); in a pseudo-orthonormal basis,
+`⟪bᵢ, bⱼ⟫ = εᵢ δᵢⱼ` with `εᵢ = ±1`, it is `δω = -∑ᵢ εᵢ ι_{bᵢ} ∂_{bᵢ} ω`
+(`codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one`). Degrees follow Mathlib's `extDeriv`, which
+raises `n` to `n + 1`; `δ` lowers `n + 1` to `n`, and `δ ∘ δ = 0` at `C²` regularity
+(`codifferential_codifferential_apply`). With the pairing of forms induced by the metric, `δ` is the
+formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
+
+## Main definitions
+
+* `ContinuousAlternatingMap.traceCurryLeft`: the metric contraction `g^{ab} ι_{eₐ} f(e_b)` of a
+  linear map `f` into `(n+1)`-forms; `traceCurryLeftL` and `traceCurryLeftCLM` bundle it as a
+  continuous map linear over the scalars of the values.
+* `codifferentialWithin`, `codifferential`: the codifferential within a set and at a point.
+
+## Main statements
+
+* `codifferential_eq_sum`, `codifferential_eq_sum_dualBasis_left`: the codifferential in any basis.
+* `codifferential_eq_sum_of_isOrthoᵢ`: in an orthogonal basis, `-∑ᵢ ⟪bᵢ, bᵢ⟫⁻¹ ι_{bᵢ} ∂_{bᵢ} ω`.
+* `codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one`: in a pseudo-orthonormal basis,
+  `-∑ᵢ εᵢ ι_{bᵢ} ∂_{bᵢ} ω` with `εᵢ = ⟪bᵢ, bᵢ⟫`.
+* `codifferential_eq_sum_orthonormalBasis`: on an inner product space, `-∑ᵢ ι_{bᵢ} ∂_{bᵢ} ω`.
+* `codifferential_eq_inl_add_sum_inr`, `codifferential_minkowski`: a Lorentzian frame indexed by
+  `Fin 1 ⊕ Fin d`, and Minkowski space `ℝ^{1,d}` in its standard frame:
+  `δω = -ι_{e₀} ∂₀ ω + ∑ⱼ ι_{eⱼ} ∂ⱼ ω`.
+* `codifferentialWithin_codifferentialWithin_apply`, `codifferential_codifferential`: `δ ∘ δ = 0`.
+
+## Implementation notes
+
+The sign makes `δ` the formal adjoint of Mathlib's `extDeriv`, which carries no factor `1/(n+1)`,
+for the Gram pairing of forms (`ContinuousAlternatingMap.metricPairing`); with `+` in front the
+adjoint relation fails
+(`Counterexample.Codifferential.not_integral_metricPairing_extDeriv_eq_neg_codifferential` in
+`tests/Counterexamples`). A frame enters only through the metric dual basis: the pseudo-orthonormal
+formula fails for an orthogonal frame that is not normalized
+(`Counterexample.Codifferential.codifferential_ne_sum_of_not_normalized`), and the Euclidean
+weights fail in Lorentzian signature
+(`Counterexample.Codifferential.codifferential_minkowski_ne_euclidean`).
+Beats lgt's `SchwartzMap.formCodifferential e s`, a frame sum with free weights, by a frame-free
+definition valid for every signature and every basis, with no regularity in the definition.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
+  Press (1983), Chapter 3, p. 86: the divergence, a contraction of the covariant differential,
+  and its frame formula `div V = ∑ᵢ εᵢ ⟨D_{Eᵢ} V, Eᵢ⟩`.
+-/
+
+@[expose] public section
+
+open Filter Set Module PseudoInnerProductSpace
+open scoped Topology
+
+noncomputable section
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [PseudoInnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ}
+
+namespace ContinuousAlternatingMap
+
+/-- The metric contraction `g^{ab} ι_{eₐ} f(e_b)` of the interior products of a linear map `f` into
+`(n+1)`-forms: the contraction of `(v, u) ↦ ι_u (f v)`. -/
+def traceCurryLeft (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) : E [⋀^Fin n]→L[ℝ] F :=
+  metricContractionCLM ℝ E (E [⋀^Fin n]→L[ℝ] F)
+    ((curryLeftLI (𝕜 := ℝ) (E := E) (F := F) (n := n)).toContinuousLinearMap ∘L f)
+
+/-- `traceCurryLeft` in a basis `bᵢ` and its metric dual basis `bⁱ`: `∑ᵢ ι_{bⁱ} f(bᵢ)`. -/
+theorem traceCurryLeft_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℝ E)
+    (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft f =
+      ∑ i, (f (b i)).curryLeft (metricForm.dualBasis toBilinForm_nondegenerate b i) := by
+  rw [traceCurryLeft, metricContractionCLM_eq_sum b]
+  rfl
+
+/-- `traceCurryLeft` in a basis `bᵢ` and its metric dual basis `bⁱ`, in the other order:
+`∑ᵢ ι_{bᵢ} f(bⁱ)`. -/
+theorem traceCurryLeft_eq_sum_dualBasis_left {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℝ E) (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft f =
+      ∑ i, (f (metricForm.dualBasis toBilinForm_nondegenerate b i)).curryLeft (b i) := by
+  rw [traceCurryLeft, metricContractionCLM_apply, metricContraction_eq_sum_dualBasis_left b]
+  rfl
+
+/-- `traceCurryLeft` in an orthogonal basis: `∑ᵢ ⟪bᵢ, bᵢ⟫⁻¹ ι_{bᵢ} f(bᵢ)`. -/
+theorem traceCurryLeft_eq_sum_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Basis ι ℝ E}
+    (hb : metricForm.IsOrthoᵢ b) (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft f = ∑ i, (pseudoInner ℝ (b i) (b i))⁻¹ • (f (b i)).curryLeft (b i) := by
+  rw [traceCurryLeft, metricContractionCLM_apply, metricContraction_eq_sum_of_isOrthoᵢ hb]
+  rfl
+
+/-- `traceCurryLeft` in a pseudo-orthonormal basis: `∑ᵢ εᵢ ι_{bᵢ} f(bᵢ)` with `εᵢ = ⟪bᵢ, bᵢ⟫`. -/
+theorem traceCurryLeft_eq_sum_of_isOrthoᵢ_of_abs_eq_one {ι : Type*} [Fintype ι] {b : Basis ι ℝ E}
+    (hb : metricForm.IsOrthoᵢ b) (hn : ∀ i, |pseudoInner ℝ (b i) (b i)| = 1)
+    (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft f = ∑ i, pseudoInner ℝ (b i) (b i) • (f (b i)).curryLeft (b i) := by
+  rw [traceCurryLeft, metricContractionCLM_apply,
+    metricContraction_eq_sum_of_sq_eq_one hb fun i ↦ by rw [← sq_abs, hn i, one_pow]]
+  rfl
+
+@[simp]
+theorem traceCurryLeft_zero : traceCurryLeft (0 : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) = 0 := by
+  rw [traceCurryLeft, ContinuousLinearMap.comp_zero]
+  exact (metricContractionCLM ℝ E (E [⋀^Fin n]→L[ℝ] F)).map_zero
+
+theorem traceCurryLeft_add (f g : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft (f + g) = traceCurryLeft f + traceCurryLeft g := by
+  simp only [traceCurryLeft, ContinuousLinearMap.comp_add, map_add]
+
+theorem traceCurryLeft_smul {S : Type*} [Monoid S] [DistribMulAction S F] [SMulCommClass ℝ S F]
+    [ContinuousConstSMul S F] (c : S) (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft (c • f) = c • traceCurryLeft f := by
+  ext v
+  simp [traceCurryLeft_eq_sum (Module.finBasis ℝ E), Finset.smul_sum]
+
+theorem traceCurryLeft_neg (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft (-f) = -traceCurryLeft f := by
+  simp only [traceCurryLeft, ContinuousLinearMap.comp_neg, map_neg]
+
+theorem traceCurryLeft_sub (f g : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeft (f - g) = traceCurryLeft f - traceCurryLeft g := by
+  simp only [traceCurryLeft, ContinuousLinearMap.comp_sub, map_sub]
+
+variable (E F n) in
+/-- `traceCurryLeft` as a real continuous linear map. -/
+def traceCurryLeftL : (E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) →L[ℝ] E [⋀^Fin n]→L[ℝ] F where
+  toFun := traceCurryLeft
+  map_add' := traceCurryLeft_add
+  map_smul' := traceCurryLeft_smul
+  cont := (metricContractionCLM ℝ E (E [⋀^Fin n]→L[ℝ] F)).continuous.comp
+    (ContinuousLinearMap.compL ℝ E _ _
+      (curryLeftLI (𝕜 := ℝ) (E := E) (F := F) (n := n)).toContinuousLinearMap).continuous
+
+@[simp]
+theorem traceCurryLeftL_apply (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeftL E F n f = traceCurryLeft f :=
+  rfl
+
+variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
+
+variable (E F n) in
+/-- `traceCurryLeft` as a continuous map, linear over the scalars `𝕜` of the values. -/
+def traceCurryLeftCLM : (E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) →L[𝕜] E [⋀^Fin n]→L[ℝ] F where
+  toFun := traceCurryLeft
+  map_add' := traceCurryLeft_add
+  map_smul' := traceCurryLeft_smul
+  cont := (metricContractionCLM ℝ E (E [⋀^Fin n]→L[ℝ] F)).continuous.comp
+    (ContinuousLinearMap.compL ℝ E _ _
+      (curryLeftLI (𝕜 := ℝ) (E := E) (F := F) (n := n)).toContinuousLinearMap).continuous
+
+@[simp]
+theorem traceCurryLeftCLM_apply (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    traceCurryLeftCLM E F n 𝕜 f = traceCurryLeft f :=
+  rfl
+
+/-- `traceCurryLeft` of `traceCurryLeftL ∘ f` vanishes for a symmetric bilinear `f`: the
+contraction pairs the antisymmetric `ι_u ι_v` with the symmetric `f(u, v)`. -/
+theorem traceCurryLeft_traceCurryLeftL_comp_of_symmetric
+    {f : E →L[ℝ] E →L[ℝ] E [⋀^Fin (n + 2)]→L[ℝ] F} (hf : ∀ u v, f u v = f v u) :
+    traceCurryLeft (traceCurryLeftL E F (n + 1) ∘L f) = 0 := by
+  set b := Module.finBasis ℝ E
+  set d := metricForm.dualBasis (V := E) toBilinForm_nondegenerate b with hd
+  set T : Fin (finrank ℝ E) → Fin (finrank ℝ E) → E [⋀^Fin n]→L[ℝ] F :=
+    fun i j ↦ ((f (b i) (b j)).curryLeft (d j)).curryLeft (d i) with hT
+  have hexp : traceCurryLeft (traceCurryLeftL E F (n + 1) ∘L f) = ∑ i, ∑ j, T i j := by
+    rw [traceCurryLeft_eq_sum b]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [ContinuousLinearMap.comp_apply, traceCurryLeftL_apply, traceCurryLeft_eq_sum b]
+    ext v
+    simp only [hT, ← hd, curryLeft_apply_apply, ContinuousAlternatingMap.sum_apply]
+  have hanti (i j : Fin (finrank ℝ E)) : T j i = -T i j := by
+    simp only [hT]
+    rw [hf (b j) (b i), curryLeft_curryLeft_swap]
+  have hS : ∑ i, ∑ j, T i j = -∑ i, ∑ j, T i j := by
+    conv_lhs => rw [Finset.sum_comm]
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ hanti j i
+  have h2 : (2 : ℝ) • ∑ i, ∑ j, T i j = 0 := by
+    rw [two_smul]
+    nth_rewrite 2 [hS]
+    exact add_neg_cancel _
+  rw [hexp]
+  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+
+end ContinuousAlternatingMap
+
+open ContinuousAlternatingMap
+
+variable {ω ω₁ ω₂ : E → E [⋀^Fin (n + 1)]→L[ℝ] F} {s t : Set E} {x : E}
+
+/-- The codifferential within a set: `δω(x) = -g^{ab} ι_{eₐ} (∂_{e_b} ω)(x)`, minus the metric
+contraction of `(u, v) ↦ ι_u (Dω(x) v)` for the derivative within `s`. -/
+def codifferentialWithin (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) (s : Set E) (x : E) :
+    E [⋀^Fin n]→L[ℝ] F :=
+  -traceCurryLeft (fderivWithin ℝ ω s x)
+
+/-- The codifferential `δω(x) = -g^{ab} ι_{eₐ} (∂_{e_b} ω)(x)` of a differential `(n+1)`-form:
+minus the metric contraction of `(u, v) ↦ ι_u (Dω(x) v)`. It takes no frame and no orientation. -/
+def codifferential (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) (x : E) : E [⋀^Fin n]→L[ℝ] F :=
+  -traceCurryLeft (fderiv ℝ ω x)
+
+theorem codifferentialWithin_def :
+    codifferentialWithin ω s x = -traceCurryLeft (fderivWithin ℝ ω s x) :=
+  rfl
+
+theorem codifferential_def : codifferential ω x = -traceCurryLeft (fderiv ℝ ω x) :=
+  rfl
+
+@[simp]
+theorem codifferentialWithin_univ (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    codifferentialWithin ω univ = codifferential ω := by
+  ext1 x
+  rw [codifferentialWithin, codifferential, fderivWithin_univ]
+
+/-! ### The codifferential in a frame -/
+
+/-- The codifferential within a set in a basis `bᵢ` with metric dual basis `bⁱ`:
+`δω = -∑ᵢ ι_{bⁱ} ∂_{bᵢ} ω`. -/
+theorem codifferentialWithin_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℝ E) :
+    codifferentialWithin ω s x = -∑ i, (fderivWithin ℝ ω s x (b i)).curryLeft
+      (metricForm.dualBasis toBilinForm_nondegenerate b i) := by
+  rw [codifferentialWithin, traceCurryLeft_eq_sum b]
+
+/-- The codifferential in a basis `bᵢ` with metric dual basis `bⁱ`: `δω = -∑ᵢ ι_{bⁱ} ∂_{bᵢ} ω`. -/
+theorem codifferential_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℝ E) :
+    codifferential ω x = -∑ i, (fderiv ℝ ω x (b i)).curryLeft
+      (metricForm.dualBasis toBilinForm_nondegenerate b i) := by
+  rw [codifferential, traceCurryLeft_eq_sum b]
+
+/-- The codifferential in a basis, with the metric dual basis differentiated:
+`δω = -∑ᵢ ι_{bᵢ} ∂_{bⁱ} ω`. -/
+theorem codifferential_eq_sum_dualBasis_left {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℝ E) :
+    codifferential ω x = -∑ i,
+      (fderiv ℝ ω x (metricForm.dualBasis toBilinForm_nondegenerate b i)).curryLeft (b i) := by
+  rw [codifferential, traceCurryLeft_eq_sum_dualBasis_left b]
+
+/-- The codifferential in an orthogonal basis: `δω = -∑ᵢ ⟪bᵢ, bᵢ⟫⁻¹ ι_{bᵢ} ∂_{bᵢ} ω`. -/
+theorem codifferential_eq_sum_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Basis ι ℝ E}
+    (hb : metricForm.IsOrthoᵢ b) :
+    codifferential ω x =
+      -∑ i, (pseudoInner ℝ (b i) (b i))⁻¹ • (fderiv ℝ ω x (b i)).curryLeft (b i) := by
+  rw [codifferential, traceCurryLeft_eq_sum_of_isOrthoᵢ hb]
+
+/-- **Frame independence.** In every pseudo-orthonormal basis, `⟪bᵢ, bⱼ⟫ = 0` for `i ≠ j` and
+`|⟪bᵢ, bᵢ⟫| = 1`, the codifferential is `δω = -∑ᵢ εᵢ ι_{bᵢ} ∂_{bᵢ} ω` with `εᵢ = ⟪bᵢ, bᵢ⟫`. -/
+theorem codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one {ι : Type*} [Fintype ι] {b : Basis ι ℝ E}
+    (hb : metricForm.IsOrthoᵢ b) (hn : ∀ i, |pseudoInner ℝ (b i) (b i)| = 1) :
+    codifferential ω x =
+      -∑ i, pseudoInner ℝ (b i) (b i) • (fderiv ℝ ω x (b i)).curryLeft (b i) := by
+  rw [codifferential, traceCurryLeft_eq_sum_of_isOrthoᵢ_of_abs_eq_one hb hn]
+
+/-- **Frame independence, Lorentzian frame.** For a basis indexed by `Fin 1 ⊕ Fin d`, orthogonal,
+with `⟪b₀, b₀⟫ = 1` and `⟪bⱼ, bⱼ⟫ = -1`: `δω = -ι_{b₀} ∂_{b₀} ω + ∑ⱼ ι_{bⱼ} ∂_{bⱼ} ω`. -/
+theorem codifferential_eq_inl_add_sum_inr {d : ℕ} {b : Basis (Fin 1 ⊕ Fin d) ℝ E}
+    (hb : metricForm.IsOrthoᵢ b) (h₀ : pseudoInner ℝ (b (.inl 0)) (b (.inl 0)) = 1)
+    (hj : ∀ j, pseudoInner ℝ (b (.inr j)) (b (.inr j)) = -1) :
+    codifferential ω x = -(fderiv ℝ ω x (b (.inl 0))).curryLeft (b (.inl 0)) +
+      ∑ j, (fderiv ℝ ω x (b (.inr j))).curryLeft (b (.inr j)) := by
+  have hn : ∀ i, |pseudoInner ℝ (b i) (b i)| = 1 := by
+    rintro (i | j)
+    · rw [Subsingleton.elim i 0, h₀, abs_one]
+    · rw [hj, abs_neg, abs_one]
+  rw [codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one hb hn, Fintype.sum_sum_type,
+    Fin.sum_univ_one, h₀, one_smul, neg_add]
+  simp only [hj, neg_smul, one_smul, Finset.sum_neg_distrib, neg_neg]
+
+/-! ### The codifferential on model spaces -/
+
+section InnerProductSpace
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- On a Euclidean space every orthonormal basis computes the codifferential:
+`δω = -∑ᵢ ι_{bᵢ} ∂_{bᵢ} ω`. -/
+theorem codifferential_eq_sum_orthonormalBasis {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (ω : V → V [⋀^Fin (n + 1)]→L[ℝ] F) (x : V) :
+    codifferential ω x = -∑ i, (fderiv ℝ ω x (b i)).curryLeft (b i) := by
+  have hb : metricForm.IsOrthoᵢ b.toBasis := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
+    rw [metricForm_apply, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
+      b.orthonormal.inner_eq_zero hij]
+  have hn (i : ι) : pseudoInner ℝ (b i) (b i) = 1 := by
+    rw [pseudoInner_eq_inner, real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow]
+  rw [codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one hb fun i ↦ by
+    rw [OrthonormalBasis.coe_toBasis, hn, abs_one]]
+  simp only [OrthonormalBasis.coe_toBasis, hn, one_smul]
+
+end InnerProductSpace
+
+section Minkowski
+
+attribute [local instance] PseudoInnerProductSpace.ofIndefiniteDiagonal
+
+variable (p q : Type*) [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
+
+/-- The standard frame of `ℝ^{p,q}` is orthogonal. -/
+theorem isOrthoᵢ_basisFun_ofIndefiniteDiagonal :
+    metricForm.IsOrthoᵢ (Pi.basisFun ℝ (p ⊕ q)) := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
+  rw [metricForm_apply, ofIndefiniteDiagonal_inner, Pi.basisFun_apply, Pi.basisFun_apply,
+    Matrix.mulVec_single_one, single_dotProduct, one_mul]
+  simp [LieAlgebra.Orthogonal.indefiniteDiagonal, hij]
+
+/-- The standard frame of `ℝ^{p,q}` has `⟪eᵢ, eᵢ⟫ = 1` on `p` and `-1` on `q`. -/
+theorem pseudoInner_basisFun_ofIndefiniteDiagonal (i : p ⊕ q) :
+    pseudoInner ℝ (Pi.basisFun ℝ (p ⊕ q) i) (Pi.basisFun ℝ (p ⊕ q) i) =
+      Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) i := by
+  rw [ofIndefiniteDiagonal_inner, Pi.basisFun_apply, Matrix.mulVec_single_one, single_dotProduct,
+    one_mul]
+  rcases i with i | i <;> simp [LieAlgebra.Orthogonal.indefiniteDiagonal]
+
+/-- The standard frame of `ℝ^{p,q}` is pseudo-orthonormal. -/
+theorem abs_pseudoInner_basisFun_ofIndefiniteDiagonal (i : p ⊕ q) :
+    |pseudoInner ℝ (Pi.basisFun ℝ (p ⊕ q) i) (Pi.basisFun ℝ (p ⊕ q) i)| = 1 := by
+  rw [pseudoInner_basisFun_ofIndefiniteDiagonal]
+  rcases i with i | i <;> simp
+
+variable {p q}
+
+/-- **The Minkowski codifferential.** On `ℝ^{1,d} = Fin 1 ⊕ Fin d → ℝ` with the metric
+`diag(1, -1, …, -1)` and its standard frame `eₘ = Pi.single m 1`:
+`δω = -ι_{e₀} ∂₀ ω + ∑ⱼ ι_{eⱼ} ∂ⱼ ω`. -/
+theorem codifferential_minkowski {d : ℕ}
+    (ω : (Fin 1 ⊕ Fin d → ℝ) → (Fin 1 ⊕ Fin d → ℝ) [⋀^Fin (n + 1)]→L[ℝ] F)
+    (x : Fin 1 ⊕ Fin d → ℝ) :
+    codifferential ω x =
+      -(fderiv ℝ ω x (Pi.single (.inl 0) 1)).curryLeft (Pi.single (.inl 0) 1) +
+        ∑ j, (fderiv ℝ ω x (Pi.single (.inr j) 1)).curryLeft (Pi.single (.inr j) 1) := by
+  have h := codifferential_eq_inl_add_sum_inr (ω := ω) (x := x)
+    (isOrthoᵢ_basisFun_ofIndefiniteDiagonal (Fin 1) (Fin d))
+    (pseudoInner_basisFun_ofIndefiniteDiagonal _ _ _)
+    fun j ↦ pseudoInner_basisFun_ofIndefiniteDiagonal _ _ _
+  simpa only [Pi.basisFun_apply] using h
+
+end Minkowski
+
+/-! ### Algebra and congruence -/
+
+theorem codifferentialWithin_add (hsx : UniqueDiffWithinAt ℝ s x)
+    (hω₁ : DifferentiableWithinAt ℝ ω₁ s x) (hω₂ : DifferentiableWithinAt ℝ ω₂ s x) :
+    codifferentialWithin (ω₁ + ω₂) s x =
+      codifferentialWithin ω₁ s x + codifferentialWithin ω₂ s x := by
+  rw [codifferentialWithin, fderivWithin_add hsx hω₁ hω₂, traceCurryLeft_add, neg_add,
+    codifferentialWithin, codifferentialWithin]
+
+theorem codifferential_add (hω₁ : DifferentiableAt ℝ ω₁ x) (hω₂ : DifferentiableAt ℝ ω₂ x) :
+    codifferential (ω₁ + ω₂) x = codifferential ω₁ x + codifferential ω₂ x := by
+  rw [codifferential, fderiv_add hω₁ hω₂, traceCurryLeft_add, neg_add, codifferential,
+    codifferential]
+
+theorem codifferential_fun_add (hω₁ : DifferentiableAt ℝ ω₁ x) (hω₂ : DifferentiableAt ℝ ω₂ x) :
+    codifferential (fun y ↦ ω₁ y + ω₂ y) x = codifferential ω₁ x + codifferential ω₂ x :=
+  codifferential_add hω₁ hω₂
+
+theorem codifferential_smul (c : ℝ) (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    codifferential (c • ω) x = c • codifferential ω x := by
+  have h := fderiv_const_smul_field (𝕜 := ℝ) (f := ω) c
+  rw [codifferential, h, Pi.smul_apply, traceCurryLeft_smul, codifferential, smul_neg]
+
+theorem codifferentialWithin_smul (c : ℝ) (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F)
+    (hsx : UniqueDiffWithinAt ℝ s x) :
+    codifferentialWithin (c • ω) s x = c • codifferentialWithin ω s x := by
+  have h := fderivWithin_const_smul_field (𝕜 := ℝ) (f := ω) c hsx
+  rw [codifferentialWithin, h, traceCurryLeft_smul, codifferentialWithin, smul_neg]
+
+theorem codifferential_fun_smul (c : ℝ) (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    codifferential (fun y ↦ c • ω y) x = c • codifferential ω x :=
+  codifferential_smul c ω
+
+theorem codifferential_neg (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    codifferential (-ω) x = -codifferential ω x := by
+  rw [codifferential, fderiv_neg, traceCurryLeft_neg, codifferential]
+
+theorem codifferential_sub (hω₁ : DifferentiableAt ℝ ω₁ x) (hω₂ : DifferentiableAt ℝ ω₂ x) :
+    codifferential (ω₁ - ω₂) x = codifferential ω₁ x - codifferential ω₂ x := by
+  rw [codifferential, fderiv_sub hω₁ hω₂, traceCurryLeft_sub, codifferential, codifferential]
+  abel
+
+/-- A constant form is coclosed. -/
+@[simp]
+theorem codifferential_const (η : E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    codifferential (fun _ : E ↦ η) = 0 := by
+  ext1 x
+  rw [codifferential, fderiv_const_apply, traceCurryLeft_zero, neg_zero, Pi.zero_apply]
+
+@[simp]
+theorem codifferential_zero : codifferential (0 : E → E [⋀^Fin (n + 1)]→L[ℝ] F) = 0 :=
+  codifferential_const 0
+
+theorem Filter.EventuallyEq.codifferentialWithin_eq (hs : ω₁ =ᶠ[𝓝[s] x] ω₂) (hx : ω₁ x = ω₂ x) :
+    codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x := by
+  rw [codifferentialWithin, codifferentialWithin, hs.fderivWithin_eq hx]
+
+theorem Filter.EventuallyEq.codifferentialWithin_eq_of_mem (hs : ω₁ =ᶠ[𝓝[s] x] ω₂)
+    (hx : x ∈ s) : codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
+  hs.codifferentialWithin_eq (hs.eq_of_nhdsWithin hx)
+
+theorem codifferentialWithin_congr (hs : EqOn ω₁ ω₂ s) (hx : ω₁ x = ω₂ x) :
+    codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
+  (eventuallyEq_nhdsWithin_of_eqOn hs).codifferentialWithin_eq hx
+
+theorem Filter.EventuallyEq.codifferential_eq (h : ω₁ =ᶠ[𝓝 x] ω₂) :
+    codifferential ω₁ x = codifferential ω₂ x := by
+  rw [codifferential, codifferential, h.fderiv_eq]
+
+protected theorem Filter.EventuallyEq.codifferential (h : ω₁ =ᶠ[𝓝 x] ω₂) :
+    codifferential ω₁ =ᶠ[𝓝 x] codifferential ω₂ :=
+  h.eventuallyEq_nhds.mono fun _ h ↦ h.codifferential_eq
+
+/-! ### `δ ∘ δ = 0` -/
+
+/-- The derivative within `s` of `codifferentialWithin ω s` is `-traceCurryLeft` of the second
+derivative within `s`, when the first derivative is differentiable. -/
+theorem fderivWithin_codifferentialWithin
+    (hω : DifferentiableWithinAt ℝ (fderivWithin ℝ ω s) s x) (hs : UniqueDiffWithinAt ℝ s x) :
+    fderivWithin ℝ (codifferentialWithin ω s) s x =
+      -(traceCurryLeftL E F n ∘L fderivWithin ℝ (fderivWithin ℝ ω s) s x) := by
+  have h := (HasFDerivAt.comp_hasFDerivWithinAt (𝕜 := ℝ) (g := traceCurryLeftL E F n)
+    (f := fderivWithin ℝ ω s) x (traceCurryLeftL E F n).hasFDerivAt hω.hasFDerivWithinAt).neg
+  have heq : codifferentialWithin ω s =
+      fun y ↦ -(⇑(traceCurryLeftL E F n) ∘ fderivWithin ℝ ω s) y :=
+    rfl
+  rw [heq]
+  exact h.fderivWithin hs
+
+/-- **`δ ∘ δ = 0` within a set**, at a point where `ω` is `C²` within `s`, under the hypotheses of
+Mathlib's `extDerivWithin_extDerivWithin_apply`. -/
+theorem codifferentialWithin_codifferentialWithin_apply
+    {ω : E → E [⋀^Fin (n + 2)]→L[ℝ] F} {r : WithTop ℕ∞} (hω : ContDiffWithinAt ℝ r ω s x)
+    (hr : 2 ≤ r) (hs : UniqueDiffOn ℝ s) (hx : x ∈ closure (interior s)) (h'x : x ∈ s) :
+    codifferentialWithin (codifferentialWithin ω s) s x = 0 := by
+  have hr' : minSmoothness ℝ 2 ≤ r := by rwa [minSmoothness_of_isRCLikeNormedField]
+  have hd : DifferentiableWithinAt ℝ (fderivWithin ℝ ω s) s x :=
+    (hω.fderivWithin_right hs (le_minSmoothness.trans hr') h'x).differentiableWithinAt
+      one_ne_zero
+  rw [codifferentialWithin, fderivWithin_codifferentialWithin hd (hs x h'x), traceCurryLeft_neg,
+    neg_neg]
+  exact traceCurryLeft_traceCurryLeftL_comp_of_symmetric
+    (hω.isSymmSndFDerivWithinAt hr' hs hx h'x)
+
+/-- **`δ ∘ δ = 0` within a set**, on the points of `s` in the closure of its interior. -/
+theorem codifferentialWithin_codifferentialWithin_eqOn {ω : E → E [⋀^Fin (n + 2)]→L[ℝ] F}
+    {r : WithTop ℕ∞} (hω : ContDiffOn ℝ r ω s) (hr : 2 ≤ r) (hs : UniqueDiffOn ℝ s) :
+    EqOn (codifferentialWithin (codifferentialWithin ω s) s) 0 (s ∩ closure (interior s)) := by
+  rintro x ⟨h'x, hx⟩
+  exact codifferentialWithin_codifferentialWithin_apply (hω.contDiffWithinAt h'x) hr hs hx h'x
+
+/-- **`δ ∘ δ = 0`** at a point where `ω` is `C²`. -/
+theorem codifferential_codifferential_apply {ω : E → E [⋀^Fin (n + 2)]→L[ℝ] F} {r : WithTop ℕ∞}
+    (hω : ContDiffAt ℝ r ω x) (hr : 2 ≤ r) : codifferential (codifferential ω) x = 0 := by
+  simp only [← codifferentialWithin_univ]
+  exact codifferentialWithin_codifferentialWithin_apply hω.contDiffWithinAt hr uniqueDiffOn_univ
+    (by simp) (mem_univ x)
+
+/-- **`δ ∘ δ = 0`** for a `C²` form. -/
+theorem codifferential_codifferential {ω : E → E [⋀^Fin (n + 2)]→L[ℝ] F} {r : WithTop ℕ∞}
+    (hω : ContDiff ℝ r ω) (hr : 2 ≤ r) : codifferential (codifferential ω) = 0 :=
+  funext fun _ ↦ codifferential_codifferential_apply hω.contDiffAt hr
