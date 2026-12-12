@@ -20,10 +20,11 @@ the horizontal lift of `v` at `v`. It is a second-order vector field: its tangen
 `v` is `v`. It is homogeneous: the tangent map of fibre scaling by `a` carries `a` times the spray
 at `v` to the spray at `a v`, which is how affine changes of parameter act on geodesics. Along a
 curve `γ`, within any parameter set `s`, the derivative of the velocity within `s` is the spray
-plus the vertical lift of the acceleration within `s`. So the velocity within `s` has the spray as derivative exactly where the
-acceleration within `s` vanishes; this is how the geodesics `CovariantDerivative.IsGeodesicOn`
-are the curves of zero acceleration (O'Neill, Proposition 3.28). In the chart at `v` the spray is
-`(v, -∇_v s)`, for the section `s` through `v` constant in the tangent frame at `π v`.
+plus the vertical lift of the acceleration within `s`. So the velocity within `s` has the spray
+as derivative exactly where the acceleration within `s` vanishes; this is how the geodesics
+`CovariantDerivative.IsGeodesicOn` are the curves of zero acceleration (O'Neill, Proposition
+3.28). In the chart at `v` the spray is `(v, -∇_v s)`, for the section `s` through `v` constant
+in the tangent frame at `π v`.
 
 ## Main definitions
 
@@ -82,6 +83,11 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   cov.horizontalLift v v.2
 
 @[deprecated (since := "2026-12-12")] alias geodVF := geodesicSpray
+
+/-- The spray at `v` is the horizontal lift of `v` at `v`. -/
+theorem geodesicSpray_def (v : TangentBundle I M) :
+    cov.geodesicSpray v = cov.horizontalLift v v.2 :=
+  rfl
 
 /-- The spray is a second-order vector field: its tangent projection is the vector at which it is
 evaluated. -/

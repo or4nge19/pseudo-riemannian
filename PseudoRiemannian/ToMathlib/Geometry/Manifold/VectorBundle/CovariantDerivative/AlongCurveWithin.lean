@@ -38,7 +38,9 @@ differentiability. On a neighbourhood of `t` it is `covDerivAlong`, and the acce
   (O'Neill, Exercise 3.3 (a)).
 * `CovariantDerivative.covDerivWithin_eq_covDerivAlong`,
   `CovariantDerivative.accelerationWithin_eq_acceleration`: the bridges on neighbourhoods.
-* `CovariantDerivative.covDerivWithin_of_not_accPt`: at a parameter isolated in `s` the
+* `CovariantDerivative.covDerivWithin_univ`, `CovariantDerivative.accelerationWithin_univ`:
+  within `univ` these operators are `covDerivAlong` and `acceleration`.
+* `CovariantDerivative.covDerivWithin_zero_of_not_accPt`: at a parameter isolated in `s` the
   covariant derivative within `s` is zero.
 
 ## Implementation notes
@@ -102,14 +104,14 @@ theorem covDerivWithin_congr_of_mem (hL : ∀ u ∈ s, σ u = τ u) (ht : t ∈ 
   simp [covDerivWithin]
 
 /-- At a parameter isolated in `s`, the derivative within `s` of a vector-valued map is zero. -/
-theorem _root_.mvfderivWithin_of_not_accPt {g : 𝕜 → F} (h : ¬AccPt t (𝓟 s)) :
+theorem _root_.mvfderivWithin_zero_of_not_accPt {g : 𝕜 → F} (h : ¬AccPt t (𝓟 s)) :
     mvfderivWithin 𝓘(𝕜) g s t = 0 := by
-  simp only [mvfderivWithin, mfderivWithin_of_not_accPt h, ContinuousLinearMap.comp_zero]
+  simp only [mvfderivWithin, mfderivWithin_zero_of_not_accPt h, ContinuousLinearMap.comp_zero]
 
 /-- At a parameter isolated in `s`, the covariant derivative within `s` is zero. -/
-theorem covDerivWithin_of_not_accPt (h : ¬AccPt t (𝓟 s)) : cov.covDerivWithin γ s σ t = 0 := by
-  simp only [covDerivWithin, pullbackWithin, mvfderivWithin_of_not_accPt h,
-    mfderivWithin_of_not_accPt h, ContinuousLinearMap.comp_zero, add_zero,
+theorem covDerivWithin_zero_of_not_accPt (h : ¬AccPt t (𝓟 s)) : cov.covDerivWithin γ s σ t = 0 := by
+  simp only [covDerivWithin, pullbackWithin, mvfderivWithin_zero_of_not_accPt h,
+    mfderivWithin_zero_of_not_accPt h, ContinuousLinearMap.comp_zero, add_zero,
     zero_apply]
 
 /-- Covariant differentiation within `s` is additive on sections differentiable within `s`. -/
@@ -246,10 +248,10 @@ theorem covDerivWithin_eq_covDerivAlong (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (
   rw [cov.pullbackWithin_eq_pullback γ hs σ]
   rfl
 
-/-- Within `univ`, covariant differentiation along a `C¹` curve is `covDerivAlong`. -/
-theorem covDerivWithin_univ (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (σ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t) :
-    cov.covDerivWithin γ univ σ t = cov.covDerivAlong γ σ t :=
-  cov.covDerivWithin_eq_covDerivAlong γ univ_mem σ
+/-- Along a `C¹` curve, covariant differentiation within `univ` is `covDerivAlong`. -/
+@[simp] theorem covDerivWithin_univ (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) :
+    cov.covDerivWithin γ univ = cov.covDerivAlong γ :=
+  funext fun σ ↦ funext fun _ ↦ cov.covDerivWithin_eq_covDerivAlong γ Filter.univ_mem σ
 
 end FiniteRank
 
@@ -288,10 +290,10 @@ theorem accelerationWithin_of_mem_nhds (cov : CovariantDerivative I E (TangentSp
       (σ := fun u ↦ (velocityWithin I γ s u).2) (τ := fun u ↦ (velocityWithin I γ univ u).2) hev ht)
 
 /-- At a parameter isolated in `s`, the acceleration within `s` is zero. -/
-theorem accelerationWithin_of_not_accPt
+theorem accelerationWithin_zero_of_not_accPt
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (h : ¬AccPt t (𝓟 s)) :
     cov.accelerationWithin γ s t = 0 :=
-  cov.covDerivWithin_of_not_accPt h
+  cov.covDerivWithin_zero_of_not_accPt h
 
 /-- On a neighbourhood of `t`, the acceleration within `s` of a `C¹` curve is its acceleration. -/
 theorem accelerationWithin_eq_acceleration [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
@@ -309,6 +311,12 @@ theorem accelerationWithin_eq_acceleration [CompleteSpace 𝕜] [FiniteDimension
   exact (cov.covDerivWithin_congr_of_eventuallyEq (γ := γ)
     (σ := fun u ↦ (velocityWithin I γ s u).2) (τ := fun u ↦ (velocity I γ u).2) hev ht).trans
     (cov.covDerivWithin_eq_covDerivAlong γ hs _)
+
+/-- Along a `C¹` curve, the acceleration within `univ` is the acceleration. -/
+@[simp] theorem accelerationWithin_univ [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+    [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) : cov.accelerationWithin γ univ = cov.acceleration γ :=
+  funext fun _ ↦ cov.accelerationWithin_eq_acceleration γ Filter.univ_mem
 
 end Acceleration
 

@@ -13,11 +13,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # Native geodesic regressions
 
 Affine Minkowski lines follow the native spray, for every causal character of velocity: they are
-geodesics on `ℝ`, on closed intervals, after affine changes of parameter, and geodesics with given
-initial velocity exist. Their maximal geodesics are defined for all time and read through `exp`,
-whose domain is star-shaped and open, and `exp` is smooth on it. A cubic curve has zero
-acceleration at zero but its velocity is not an integral-curve germ there: the neighbourhood
-quantifier is essential even for analytic curves on the flat line.
+geodesics on `ℝ`, on closed intervals, after affine changes of parameter and reversal, and
+geodesics with given initial velocity exist. Their maximal geodesics are defined for all time,
+rescale with the initial velocity and read through `exp`, whose domain is star-shaped and open,
+and `exp` is smooth on it. A cubic curve has zero acceleration at zero but its velocity is not an
+integral-curve germ there: the neighbourhood quantifier is essential even for analytic curves on
+the flat line.
 -/
 
 public noncomputable section
@@ -46,6 +47,14 @@ example (p v : P) : (trivialTangent ℝ P).IsGeodesicOn (line p v) (Set.Icc 0 1)
 /-- Affine changes of parameter carry the line to a geodesic, here `t ↦ p + (2 t + 3) v`. -/
 example (p v : P) : (trivialTangent ℝ P).IsGeodesicOn (fun t ↦ line p v (2 * t + 3)) Set.univ :=
   (line_isGeodesicOn p v).comp_mul_add 2 3
+
+/-- Reversing the parameter carries the line to a geodesic. -/
+example (p v : P) : (trivialTangent ℝ P).IsGeodesicOn (fun t ↦ line p v (-t)) Set.univ := by
+  simpa using (line_isGeodesicOn p v).comp_neg
+
+/-- A constant curve is a geodesic near every parameter. -/
+example (p : P) (t : ℝ) : (trivialTangent ℝ P).IsGeodesicAt (fun _ ↦ p) t :=
+  isGeodesicAt_const p
 
 /-- Geodesics with any initial velocity exist, here in the plane. -/
 example (v₀ : TangentBundle I P) :
@@ -82,6 +91,12 @@ example (p v : P) (t : ℝ) :
     line p v t = (trivialTangent ℝ P).expAt (line p v 0) (t • (velocity I (line p v) 0).2) := by
   have h := (line_isGeodesicOn p v).eq_expAt isPreconnected_univ (Set.mem_univ 0) (Set.mem_univ t)
   rwa [velocityWithin_univ] at h
+
+/-- Rescaling the initial velocity rescales the maximal geodesic: `γ_{2 v}(t) = γ_v(2 t)`. -/
+example (v : TangentBundle I P) (t : ℝ) :
+    (trivialTangent ℝ P).maximalGeodesic ⟨v.proj, (2 : ℝ) • v.2⟩ t =
+      (trivialTangent ℝ P).maximalGeodesic v (2 * t) :=
+  (trivialTangent ℝ P).maximalGeodesic_smul_apply two_ne_zero t
 
 /-- The domain of `exp_p` is star-shaped and open. -/
 example (p : P) :
