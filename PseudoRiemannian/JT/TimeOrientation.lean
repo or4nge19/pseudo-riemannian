@@ -86,18 +86,18 @@ theorem associated_η_single_left (x : Fin 3 → ℝ) :
   simp
 
 /-- The spacetime pairing is `-η`: `-⟪x, y⟫ = -associated η x y`. -/
-theorem inner_negη (x y : Fin 3 → ℝ) :
+theorem pseudoInner_negη (x y : Fin 3 → ℝ) :
     (letI := negη; pseudoInner ℝ x y) = -associated η x y := by
-  rw [inner_rescale, inner_eq_associated_η, neg_one_mul]
+  rw [pseudoInner_rescale, inner_eq_associated_η, neg_one_mul]
 
 /-- `-η (v, e₀) = v⁰`. -/
-theorem inner_negη_single (v : Fin 3 → ℝ) :
+theorem pseudoInner_negη_single (v : Fin 3 → ℝ) :
     (letI := negη; pseudoInner ℝ v (Pi.single 0 1 : Fin 3 → ℝ)) = v 0 := by
-  rw [inner_negη, associated_isSymm, associated_η_single_left, neg_neg]
+  rw [pseudoInner_negη, associated_isSymm, associated_η_single_left, neg_neg]
 
 /-- `-η (v, v) = -η v`. -/
-theorem inner_negη_self (v : Fin 3 → ℝ) : (letI := negη; pseudoInner ℝ v v) = -η v := by
-  rw [inner_negη, associated_eq_self_apply]
+theorem pseudoInner_negη_self (v : Fin 3 → ℝ) : (letI := negη; pseudoInner ℝ v v) = -η v := by
+  rw [pseudoInner_negη, associated_eq_self_apply]
 
 /-- `-η` has coindex one: `(ℝ³, -η)` is a Lorentz vector space. -/
 theorem coindex_negη : (letI := negη; PseudoInnerProductSpace.coindex (Fin 3 → ℝ)) = 1 :=

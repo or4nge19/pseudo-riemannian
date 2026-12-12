@@ -23,7 +23,7 @@ fibre of a warped product.
 
 ## Main statements
 
-* `PseudoInnerProductSpace.inner_rescale`, `pseudoInnerSL_rescale`: the rescaled pairing.
+* `PseudoInnerProductSpace.pseudoInner_rescale`, `pseudoInnerSL_rescale`: the rescaled pairing.
 * `PseudoInnerProductSpace.sharpL_rescale`, `metricTrace_rescale`: raising with `c g` is `c⁻¹`
   times raising with `g`.
 * `sigPos_smul_of_pos`, `sigNeg_smul_of_pos`, `sigPos_smul_of_neg`, `sigNeg_smul_of_neg`: the
@@ -110,7 +110,7 @@ end
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
 @[simp]
-theorem inner_rescale (c : ℝ) [NeZero c] (v w : V) :
+theorem pseudoInner_rescale (c : ℝ) [NeZero c] (v w : V) :
     (letI := rescale (V := V) c; pseudoInner ℝ v w) = c * pseudoInner ℝ v w :=
   rfl
 
@@ -135,7 +135,7 @@ theorem sharpL_rescale (c : ℝ) [NeZero c] (η : V →L[ℝ] ℝ) :
     (letI := rescale (V := V) c; sharpL V η) = c⁻¹ • sharpL V η := by
   have hc : c ≠ 0 := NeZero.ne c
   have h (w : V) : c * pseudoInner ℝ (letI := rescale (V := V) c; sharpL V η) w = η w := by
-    rw [← inner_rescale c]
+    rw [← pseudoInner_rescale c]
     let _ := rescale (V := V) c
     exact pseudoInner_sharpL_left _ _
   refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
@@ -160,7 +160,7 @@ theorem toQuadraticForm_rescale (c : ℝ) [NeZero c] :
   ext v
   have h₁ := (letI := rescale (V := V) c; toQuadraticForm_apply (E := V) v)
   rw [smul_apply, h₁, toQuadraticForm_apply, smul_eq_mul]
-  exact inner_rescale c v v
+  exact pseudoInner_rescale c v v
 
 variable {c : ℝ} [NeZero c]
 

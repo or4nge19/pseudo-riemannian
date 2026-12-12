@@ -434,7 +434,7 @@ theorem raychaudhuri_gen {t : ℝ} (ht : t < R) :
   have hm := (isPseudoMetricCompatible_rescaleMetric_iff (trivialTangent ℝ V) (-1)).mpr
     isPseudoMetricCompatible_trivialTangent
   have hn' : ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
-    hn.mono fun y hy ↦ by rw [PseudoInnerProductSpace.inner_rescale, hy, mul_zero]
+    hn.mono fun y hy ↦ by rw [PseudoInnerProductSpace.pseudoInner_rescale, hy, mul_zero]
   have hind : (letI := negMetric I V;
       PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
     (coindex_negMetric _).trans (index_tangent _)
@@ -475,7 +475,7 @@ theorem affine_duration_gen (hab : a ≤ b) (hb : b < R) :
   have hn' (t : ℝ) (ht : t < R) :
       ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
     (fields_gen ht).2.2.2.2.2.mono fun y hy ↦ by
-      rw [PseudoInnerProductSpace.inner_rescale, hy, mul_zero]
+      rw [PseudoInnerProductSpace.pseudoInner_rescale, hy, mul_zero]
   have hind (t : ℝ) : (letI := negMetric I V;
       PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
     (coindex_negMetric _).trans (index_tangent _)

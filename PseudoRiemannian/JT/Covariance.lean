@@ -204,19 +204,19 @@ theorem isFutureCausal_of_isOrthogonal
   rw [isOrthogonal_iff_associated] at hf
   let _ := negη
   have hfe : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) (f (Pi.single 0 1)) := by
-    refine ⟨?_, by rw [inner_negη]; linarith⟩
-    rw [IsTimelike, inner_negη, hf, ← inner_negη]
+    refine ⟨?_, by rw [pseudoInner_negη]; linarith⟩
+    rw [IsTimelike, pseudoInner_negη, hf, ← pseudoInner_negη]
     exact isTimelike_single
   have hwt : 0 < -associated η w (Pi.single 0 1) := by
-    rw [← inner_negη]
+    rw [← pseudoInner_negη]
     exact hw.2
   refine (isFutureCausal_congr coindex_negη isTimelike_single hfe).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
-  · rw [inner_negη, hf, ← inner_negη]
+  · rw [pseudoInner_negη, hf, ← pseudoInner_negη]
     exact hw.1.1
   · have h' := hf w (Pi.single 0 1)
     rw [h, map_zero, LinearMap.zero_apply] at h'
     linarith
-  · rw [inner_negη, hf, ← inner_negη]
+  · rw [pseudoInner_negη, hf, ← pseudoInner_negη]
     exact hw.2
 
 /-- The derivative of the action, read in `ℝ³`: `dι(dφ v) = f(dι v)` for the restriction `φ` of
@@ -255,7 +255,7 @@ theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same]
     nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)]
   have h := (isFutureCausal_of_isOrthogonal hf horth hT).2
-  rw [inner_negη, ← inner_eq_associated_η] at h
+  rw [pseudoInner_negη, ← inner_eq_associated_η] at h
   linarith
 
 include hf in
@@ -276,7 +276,7 @@ theorem causalRel_diffeomorphOfIsOrthogonal_iff
   have horient (x : dS₂) : 0 < (letI := negMetric (𝓡 2) dS₂
       pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
         (ambientTime x)) (ambientTime (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x))) := by
-    rw [inner_rescale]
+    rw [pseudoInner_rescale]
     linarith [inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg hf horth x]
   let _ := negMetric (𝓡 2) dS₂
   exact causalRel_iff_of_isometry ⟨hc, hi⟩

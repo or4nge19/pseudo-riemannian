@@ -7,7 +7,6 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Tensor
 public import Mathlib.LinearAlgebra.Trace
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!

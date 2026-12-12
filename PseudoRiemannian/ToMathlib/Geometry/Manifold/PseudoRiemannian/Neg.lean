@@ -233,7 +233,7 @@ theorem einsteinTensor_rescaleMetric (x : M) :
     (letI := rescaleMetric I M c; cov.einsteinTensor x) = cov.einsteinTensor x := by
   ext u v
   have h₁ := (letI := rescaleMetric I M c; einsteinTensor_apply (cov := cov) x u v)
-  rw [h₁, scalarCurvature_rescaleMetric, PseudoInnerProductSpace.inner_rescale,
+  rw [h₁, scalarCurvature_rescaleMetric, PseudoInnerProductSpace.pseudoInner_rescale,
     einsteinTensor_apply]
   have hc : c ≠ 0 := NeZero.ne c
   field_simp
@@ -252,7 +252,7 @@ theorem smul_pseudoInnerSL_rescaleMetric (Λ : ℝ) (x : M) :
     PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v)
   have h₂ := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
   simp only [smul_apply, smul_eq_mul]
-  rw [h₁, h₂, PseudoInnerProductSpace.inner_rescale]
+  rw [h₁, h₂, PseudoInnerProductSpace.pseudoInner_rescale]
   ring
 
 /-- The cosmological constant of `c g` is `c⁻¹` times that of `g`: the vacuum equation

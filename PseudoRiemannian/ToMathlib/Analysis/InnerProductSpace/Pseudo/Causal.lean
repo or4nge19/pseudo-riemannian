@@ -643,34 +643,34 @@ of `⟪·, ·⟫`, of signature `(-, +, …, +)`. -/
 theorem isTimelike_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsTimelike v) ↔ pseudoInner ℝ v v < 0 :=
   Iff.trans (b := 0 < (letI := rescale (V := E) (-1); pseudoInner ℝ v v)) Iff.rfl
-    (by rw [inner_rescale, neg_one_mul, neg_pos])
+    (by rw [pseudoInner_rescale, neg_one_mul, neg_pos])
 
 /-- Null vectors do not depend on the sign convention. -/
 theorem isNull_rescale_neg_iff : (letI := rescale (V := E) (-1); IsNull v) ↔ IsNull v :=
-  and_congr_left' (by rw [inner_rescale, neg_one_mul, neg_eq_zero])
+  and_congr_left' (by rw [pseudoInner_rescale, neg_one_mul, neg_eq_zero])
 
 /-- `v` is spacelike for `-⟪·, ·⟫` iff `0 < ⟪v, v⟫` or `v = 0`. -/
 theorem isSpacelike_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsSpacelike v) ↔ 0 < pseudoInner ℝ v v ∨ v = 0 :=
-  or_congr_left (by rw [inner_rescale, neg_one_mul, neg_lt_zero])
+  or_congr_left (by rw [pseudoInner_rescale, neg_one_mul, neg_lt_zero])
 
 /-- `v` is causal for `-⟪·, ·⟫` iff `⟪v, v⟫ ≤ 0` and `v ≠ 0`. -/
 theorem isCausal_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsCausal v) ↔ pseudoInner ℝ v v ≤ 0 ∧ v ≠ 0 :=
-  and_congr_left' (by rw [inner_rescale, neg_one_mul, neg_nonneg])
+  and_congr_left' (by rw [pseudoInner_rescale, neg_one_mul, neg_nonneg])
 
 /-- `v` is future causal relative to `t` for `-⟪·, ·⟫` iff it is causal for `-⟪·, ·⟫` and
 `⟪v, t⟫ < 0`. -/
 theorem isFutureCausal_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsFutureCausal t v) ↔
       (pseudoInner ℝ v v ≤ 0 ∧ v ≠ 0) ∧ pseudoInner ℝ v t < 0 :=
-  and_congr isCausal_rescale_neg_iff (by rw [inner_rescale, neg_one_mul, neg_pos])
+  and_congr isCausal_rescale_neg_iff (by rw [pseudoInner_rescale, neg_one_mul, neg_pos])
 
 /-- `v` is future timelike relative to `t` for `-⟪·, ·⟫` iff `⟪v, v⟫ < 0` and `⟪v, t⟫ < 0`. -/
 theorem isFutureTimelike_rescale_neg_iff :
     (letI := rescale (V := E) (-1); IsFutureTimelike t v) ↔
       pseudoInner ℝ v v < 0 ∧ pseudoInner ℝ v t < 0 :=
-  and_congr isTimelike_rescale_neg_iff (by rw [inner_rescale, neg_one_mul, neg_pos])
+  and_congr isTimelike_rescale_neg_iff (by rw [pseudoInner_rescale, neg_one_mul, neg_pos])
 
 end
 

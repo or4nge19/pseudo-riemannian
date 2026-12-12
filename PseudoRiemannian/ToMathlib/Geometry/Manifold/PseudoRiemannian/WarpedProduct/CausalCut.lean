@@ -94,7 +94,7 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
     have h1 : pseudoInner ℝ w w = inner ℝ (mvfderiv Iₛ ((↑) : S → V) p w)
         (mvfderiv Iₛ ((↑) : S → V) p w) :=
       (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_metric p w w
-    rw [PseudoInnerProductSpace.inner_rescale, h1, neg_one_mul, neg_nonpos]
+    rw [PseudoInnerProductSpace.pseudoInner_rescale, h1, neg_one_mul, neg_nonpos]
     exact real_inner_self_nonneg
   have hdτ (b : J) (v : TangentSpace 𝓘(ℝ, ℝ) b)
       (hv : letI := negMetric Iₜ J; PseudoInnerProductSpace.IsFutureCausal (unitTime J b) v) :
@@ -107,10 +107,10 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
       rw [Opens.mvfderiv_comp_val, (hη b).hasFDerivAt.fderiv]
       simp [cv, mul_comm]
     have hvT := hv.2
-    rw [PseudoInnerProductSpace.inner_rescale, inner_base, unitTime,
+    rw [PseudoInnerProductSpace.pseudoInner_rescale, inner_base, unitTime,
       ContinuousLinearEquiv.apply_symm_apply, timeForm_apply] at hvT
     have hcv : 0 < cv := by simpa [cv] using hvT
-    rw [hd, PseudoInnerProductSpace.inner_rescale, inner_base, timeForm_apply]
+    rw [hd, PseudoInnerProductSpace.pseudoInner_rescale, inner_base, timeForm_apply]
     refine ⟨mul_nonneg (inv_pos.mpr hsb).le hcv.le, le_of_eq ?_⟩
     rw [mul_pow, ← mul_assoc, inv_pow, mul_inv_cancel₀ (pow_ne_zero 2 hsb.ne')]
     ring
@@ -121,7 +121,7 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
     have hdζ (p : S) (w : TangentSpace Iₛ p) :
         mvfderiv Iₛ (fun z : S ↦ arccos (c * inner ℝ (y : V) (z : V))) p w ^ 2 ≤
           -(letI := negMetric Iₛ S; pseudoInner ℝ w w) := by
-      simpa only [PseudoInnerProductSpace.inner_rescale, neg_one_mul, neg_neg] using
+      simpa only [PseudoInnerProductSpace.pseudoInner_rescale, neg_one_mul, neg_neg] using
         mvfderiv_arccos_inner_sphere_sq_le (y : V) hy hc' p w
     have key := (letI := negMetric Iₜ J; letI := negMetric Iₛ S; letI := negMetric Iₘ (J × S)
       hW'.causalRel_le (TB := unitTime J) (τ := η ∘ Subtype.val)

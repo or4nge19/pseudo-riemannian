@@ -79,7 +79,7 @@ theorem IsWarpedProduct.negMetric (hW : IsWarpedProduct IB IF F f) :
         f x.1 ^ 2 * (letI := PseudoRiemannian.negMetric IF F;
           pseudoInner ℝ (mfderiv (IB.prod IF) IF Prod.snd x u)
             (mfderiv (IB.prod IF) IF Prod.snd x v)) := by
-    simp only [inner_rescale]
+    simp only [pseudoInner_rescale]
     rw [hW.inner_eq x u v]
     ring
   let _ := PseudoRiemannian.negMetric IB B

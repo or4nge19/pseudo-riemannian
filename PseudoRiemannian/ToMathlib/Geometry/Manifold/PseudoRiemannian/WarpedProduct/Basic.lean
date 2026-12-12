@@ -684,7 +684,7 @@ theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
   have : NeZero (f x.1 ^ 2) := ⟨hf.ne'⟩
   have h (u v : TangentSpace (IB.prod IF) x) : pseudoInner ℝ u v = pseudoInner ℝ (φ u).1 (φ v).1 +
       (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); pseudoInner ℝ (φ u).2 (φ v).2) := by
-    rw [inner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
+    rw [pseudoInner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
     rfl
   have key : index (IB.prod IF) x = index IB x.1 +
       (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2);
@@ -705,7 +705,7 @@ theorem coindex_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
   have : NeZero (f x.1 ^ 2) := ⟨hf.ne'⟩
   have h (u v : TangentSpace (IB.prod IF) x) : pseudoInner ℝ u v = pseudoInner ℝ (φ u).1 (φ v).1 +
       (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); pseudoInner ℝ (φ u).2 (φ v).2) := by
-    rw [inner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
+    rw [pseudoInner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
     rfl
   have key : coindex (IB.prod IF) x = coindex IB x.1 +
       (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2);

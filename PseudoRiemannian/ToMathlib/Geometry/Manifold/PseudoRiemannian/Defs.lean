@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 public import Mathlib.LinearAlgebra.Trace
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
@@ -17,20 +18,16 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoria
 /-!
 # Pseudo-Riemannian metrics and curvature: definitions
 
-This file defines index raising on a pseudo-inner product space; the curvature tensor of a
-connection on a vector bundle; on a manifold whose tangent spaces carry a pseudo-inner product, the
-Ricci and scalar curvatures, constant curvature, the Einstein tensor and Einstein's equation of a
-connection; the connections compatible with a pseudo-Riemannian bundle metric, the Levi-Civita
-connections of a pseudo-Riemannian manifold, a choice of one, and Einstein's equation of the
-metric, the equation of its Levi-Civita connection. Positivity is assumed nowhere: the metric is a
-fibrewise `PseudoInnerProductSpace`, and Riemannian metrics are the special case. The theory is in
-the files that import it.
+This file defines the curvature tensor of a connection on a vector bundle; on a manifold whose
+tangent spaces carry a pseudo-inner product, the Ricci and scalar curvatures, constant curvature,
+the Einstein tensor and Einstein's equation of a connection; the connections compatible with a
+pseudo-Riemannian bundle metric, the Levi-Civita connections of a pseudo-Riemannian manifold, a
+choice of one, and Einstein's equation of the metric, the equation of its Levi-Civita
+connection. Positivity is assumed nowhere: the metric is a fibrewise `PseudoInnerProductSpace`, and
+Riemannian metrics are the special case. The theory is in the files that import it.
 
 ## Main definitions
 
-* `PseudoInnerProductSpace.sharpEquiv`, `PseudoInnerProductSpace.sharpL`: index raising
-  `♯ : E⋆ ≃L[ℝ] E`, the inverse of `PseudoInnerProductSpace.flatEquiv ℝ E`, as a real-linear
-  equivalence and as a continuous linear map.
 * `CovariantDerivative.curvatureTensor`: the continuous trilinear map through which `R(X, Y)σ`
   factors at a point.
 * `CovariantDerivative.ricci`: `Ric(u, v) = tr (w ↦ R(w, u)v)`.
@@ -53,7 +50,8 @@ the files that import it.
 ## Implementation notes
 
 These definitions share one module, in dependency order, so that the module states Einstein's
-equation of a metric by itself; the lemmas about them are in the files that import it.
+equation of a metric by itself; the lemmas about them are in the files that import it. Indices are
+raised with `PseudoInnerProductSpace.sharpL`.
 
 ## Conventions
 
@@ -67,61 +65,6 @@ scalar curvatures agree with his.
 -/
 
 @[expose] public section
-
-/-! ## Index raising -/
-
-section Musical
-
-namespace PseudoInnerProductSpace
-
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-  [T2Space E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
-  [PseudoInnerProductSpace ℝ E]
-
-variable (E) in
-/-- The musical isomorphism `♯ : E⋆ ≃L[ℝ] E`, inverse to `flatEquiv ℝ E`. -/
-noncomputable def sharpEquiv : (E →L[ℝ] ℝ) ≃L[ℝ] E :=
-  (flatEquiv ℝ E).symm
-
-variable (E) in
-/-- Index raising `♯ : E⋆ →L[ℝ] E`, as a continuous linear map. -/
-noncomputable def sharpL : (E →L[ℝ] ℝ) →L[ℝ] E :=
-  (sharpEquiv E).toContinuousLinearMap
-
-/-- `sharpL` applies `sharpEquiv`. -/
-lemma sharpL_apply (η : E →L[ℝ] ℝ) : sharpL E η = sharpEquiv E η :=
-  rfl
-
-/-- Lowering an index with `(sharpEquiv E).symm` is pairing. -/
-@[simp]
-lemma sharpEquiv_symm_apply (v w : E) : (sharpEquiv E).symm v w = pseudoInner ℝ v w :=
-  rfl
-
-/-- Raising the index of `⟪v, ·⟫` gives back `v`. -/
-@[simp]
-lemma sharpL_pseudoInnerSL (v : E) : sharpL E (pseudoInnerSL (𝕜 := ℝ) (E := E) v) = v :=
-  (sharpEquiv E).apply_symm_apply v
-
-/-- Lowering the index of a raised covector gives it back. -/
-@[simp]
-lemma pseudoInnerSL_sharpL (η : E →L[ℝ] ℝ) :
-    pseudoInnerSL (𝕜 := ℝ) (E := E) (sharpL E η) = η :=
-  (sharpEquiv E).symm_apply_apply η
-
-/-- Pairing with a raised covector is evaluation. -/
-@[simp]
-lemma pseudoInner_sharpL_left (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ (sharpL E η) v = η v :=
-  pseudoInner_flatEquiv_symm_left η v
-
-/-- Pairing with a raised covector is evaluation. -/
-@[simp]
-lemma pseudoInner_sharpL_right (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ v (sharpL E η) = η v := by
-  rw [real_pseudoInner_comm, pseudoInner_sharpL_left]
-
-
-end PseudoInnerProductSpace
-
-end Musical
 
 /-! ## Curvature -/
 

@@ -6,7 +6,6 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!
 # Index raising and the inverse metric
@@ -18,12 +17,27 @@ covectors gives the inverse metric on `E⋆`, a pseudo-inner product of the same
 
 ## Main definitions
 
+* `PseudoInnerProductSpace.sharpEquiv`, `PseudoInnerProductSpace.sharpL`: index raising
+  `♯ : E⋆ ≃L[ℝ] E`, as an equivalence and as a continuous linear map.
 * `PseudoInnerProductSpace.dualPseudoInnerSL`, `PseudoInnerProductSpace.dual`: the induced form
   on `E⋆`, that is the inverse metric.
 
 ## Main statements
 
+* `PseudoInnerProductSpace.pseudoInner_sharpL_right`, `pseudoInner_sharpL_left`: pairing with a
+  raised covector is evaluation.
 * `PseudoInnerProductSpace.index_dual_eq`: the inverse metric has the same index.
+
+## Implementation notes
+
+`sharpEquiv` and `sharpL` are elaborated with four short-circuit instance proofs on `ℝ` as local
+instances: Mathlib's `instIsTopologicalAddGroupReal`, and `continuousAdd_real`,
+`continuousConstSMul_real` and `smulCommClass_real`, stated here because Mathlib has no named
+instance of these types. `sharpEquiv` reads `flatEquiv ℝ E` at that real type through a `let`.
+Their values then contain no auxiliary proof (`_proof_n`). Lean shares an auxiliary proof
+between the definitions of one file; without one here, the definitions that raise indices with
+these maps, such as the Ricci and scalar curvatures, have the same constants in this library as in
+a single-file copy of their definitions.
 
 ## References
 
@@ -44,6 +58,71 @@ namespace PseudoInnerProductSpace
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
   [T2Space E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
   [PseudoInnerProductSpace ℝ E]
+
+/-! ### Index raising -/
+
+section Musical
+
+/-! Short-circuit instances for the two definitions of this section, next to Mathlib's
+`instIsTopologicalAddGroupReal`; see the implementation notes. -/
+
+/-- Short-circuit instance: addition on `ℝ` is continuous. -/
+theorem continuousAdd_real : ContinuousAdd ℝ :=
+  inferInstance
+
+/-- Short-circuit instance: multiplication by a constant on `ℝ` is continuous. -/
+theorem continuousConstSMul_real : ContinuousConstSMul ℝ ℝ :=
+  inferInstance
+
+/-- Short-circuit instance: the actions of `ℝ` on itself commute. -/
+theorem smulCommClass_real : SMulCommClass ℝ ℝ ℝ :=
+  inferInstance
+
+attribute [local instance high] continuousAdd_real instIsTopologicalAddGroupReal
+  continuousConstSMul_real smulCommClass_real
+
+variable (E) in
+/-- The musical isomorphism `♯ : E⋆ ≃L[ℝ] E`, inverse to `flatEquiv ℝ E`. -/
+noncomputable def sharpEquiv : (E →L[ℝ] ℝ) ≃L[ℝ] E :=
+  let flat : E ≃L⋆[ℝ] (E →L[ℝ] ℝ) := flatEquiv ℝ E
+  flat.symm
+
+variable (E) in
+/-- Index raising `♯ : E⋆ →L[ℝ] E`, as a continuous linear map. -/
+noncomputable def sharpL : (E →L[ℝ] ℝ) →L[ℝ] E :=
+  (sharpEquiv E).toContinuousLinearMap
+
+end Musical
+
+/-- `sharpL` applies `sharpEquiv`. -/
+lemma sharpL_apply (η : E →L[ℝ] ℝ) : sharpL E η = sharpEquiv E η :=
+  rfl
+
+/-- Lowering an index with `(sharpEquiv E).symm` is pairing. -/
+@[simp]
+lemma sharpEquiv_symm_apply (v w : E) : (sharpEquiv E).symm v w = pseudoInner ℝ v w :=
+  rfl
+
+/-- Raising the index of `⟪v, ·⟫` gives back `v`. -/
+@[simp]
+lemma sharpL_pseudoInnerSL (v : E) : sharpL E (pseudoInnerSL (𝕜 := ℝ) (E := E) v) = v :=
+  (sharpEquiv E).apply_symm_apply v
+
+/-- Lowering the index of a raised covector gives it back. -/
+@[simp]
+lemma pseudoInnerSL_sharpL (η : E →L[ℝ] ℝ) :
+    pseudoInnerSL (𝕜 := ℝ) (E := E) (sharpL E η) = η :=
+  (sharpEquiv E).symm_apply_apply η
+
+/-- Pairing with a raised covector is evaluation. -/
+@[simp]
+lemma pseudoInner_sharpL_left (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ (sharpL E η) v = η v :=
+  pseudoInner_flatEquiv_symm_left η v
+
+/-- Pairing with a raised covector is evaluation. -/
+@[simp]
+lemma pseudoInner_sharpL_right (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ v (sharpL E η) = η v := by
+  rw [real_pseudoInner_comm, pseudoInner_sharpL_left]
 
 /-! ### The induced form on the dual -/
 
