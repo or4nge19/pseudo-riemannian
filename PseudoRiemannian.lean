@@ -52,6 +52,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.CodRestrict
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Extension
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Gluing
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearPrecomp
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations

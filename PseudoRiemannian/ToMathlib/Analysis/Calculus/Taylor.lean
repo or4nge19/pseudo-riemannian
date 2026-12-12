@@ -24,6 +24,7 @@ statement for the derivatives, as Whitney's extension theorem uses it.
 ## Main statements
 
 * `HasFTaylorSeriesUpToOn.norm_sub_iteratedFDeriv_partialSum_le`: the estimate above.
+* `ContDiffOn.norm_iteratedFDeriv_le_of_flat`: its form for a map flat to order `n` at `x`.
 
 The estimate beats Mathlib's `map_add_eq_sum_add_integral_iteratedFDeriv` (integral remainder,
 complete target, a map `C^(n+1)` near the segment) by needing only a Taylor series of order `n`
@@ -115,3 +116,27 @@ theorem HasFTaylorSeriesUpToOn.norm_sub_iteratedFDeriv_partialSum_le {s : Set E}
       calc _ ≤ C * ‖y' - x‖ ^ i * ‖y' - x‖ := h
         _ = C * ‖y' - x‖ ^ (i + 1) := by ring
   exact key (n - k) k (by omega) y (right_mem_segment ℝ x y)
+
+/-- A map `C^n` on an open convex set `s` and **flat** to order `n` at `x ∈ s` (its derivatives of
+order at most `n` vanish at `x`) satisfies `‖D^k f z‖ ≤ C * ‖z - x‖ ^ (n - k)` for `k ≤ n` and
+`z ∈ s`, where `C` bounds `‖D^n f‖` on the segment `[x, z]`. -/
+theorem ContDiffOn.norm_iteratedFDeriv_le_of_flat {s : Set E} {n k : ℕ} {f : E → F} {x z : E}
+    {C : ℝ} (hf : ContDiffOn ℝ n f s) (hs : Convex ℝ s) (hso : IsOpen s) (hx : x ∈ s) (hz : z ∈ s)
+    (hflat : ∀ j ≤ n, iteratedFDeriv ℝ j f x = 0)
+    (hC : ∀ w ∈ segment ℝ x z, ‖iteratedFDeriv ℝ n f w‖ ≤ C) (hk : k ≤ n) :
+    ‖iteratedFDeriv ℝ k f z‖ ≤ C * ‖z - x‖ ^ (n - k) := by
+  have hpe : ∀ j, ∀ w ∈ s, ftaylorSeriesWithin ℝ f s w j = iteratedFDeriv ℝ j f w := fun j w hw ↦
+    iteratedFDerivWithin_of_isOpen j hso hw
+  have hpx : ∀ j ≤ n, ftaylorSeriesWithin ℝ f s x j = 0 := fun j hj ↦ by
+    rw [hpe j x hx, hflat j hj]
+  have hT : FormalMultilinearSeries.partialSum
+      (fun j ↦ (j ! : ℝ)⁻¹ • ftaylorSeriesWithin ℝ f s x j) (n + 1) = 0 := by
+    funext y
+    simp only [FormalMultilinearSeries.partialSum, Pi.zero_apply]
+    refine Finset.sum_eq_zero fun j hj ↦ ?_
+    rw [hpx j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), smul_zero, zero_apply]
+  have key := (hf.ftaylorSeriesWithin hso.uniqueDiffOn).norm_sub_iteratedFDeriv_partialSum_le hs
+    hx hz (fun j hj σ ↦ by rw [hpx j hj]; rfl) (C := C) (fun w hw ↦ by
+      rw [hpx n le_rfl, sub_zero, hpe n w (hs.segment_subset hx hz hw)]
+      exact hC w hw) hk
+  rwa [hT, iteratedFDeriv_zero, Pi.zero_apply, sub_zero, hpe k z hz] at key

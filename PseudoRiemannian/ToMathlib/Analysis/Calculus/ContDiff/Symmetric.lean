@@ -12,14 +12,16 @@ public import PseudoRiemannian.ToMathlib.Logic.Equiv.Fin.Basic
 /-!
 # Symmetry of the iterated derivatives of a `C^n` map
 
-If `f` is `C^n` at `x` over `ℝ` or `ℂ` and `j ≤ n`, then `iteratedFDeriv 𝕜 j f x` is symmetric.
-Mathlib has this for analytic maps over any field (`ContDiffAt.domDomCongr_iteratedFDeriv`) and,
-at finite smoothness, for `j = 2` (`ContDiffAt.isSymmSndFDerivAt`). Derivatives within a set are
-symmetric at the points of `closure (interior s)`.
+If `f` is `C^n` at `x` and `minSmoothness 𝕜 j ≤ n` (`j ≤ n` over `ℝ` or `ℂ`, `n = ω` over other
+fields), then `iteratedFDeriv 𝕜 j f x` is symmetric. This contains Mathlib's two cases: analytic
+maps over any field (`ContDiffAt.domDomCongr_iteratedFDeriv`) and `j = 2`
+(`ContDiffAt.isSymmSndFDerivAt`, with the same hypothesis `minSmoothness 𝕜 2 ≤ n`). Derivatives
+within a set are symmetric at the points of `closure (interior s)`.
 
 ## Main statements
 
 * `ContDiffAt.iteratedFDeriv_comp_perm_of_le`: `D^j f(x) (v ∘ σ) = D^j f(x) v`.
+* `eq_omega_of_minSmoothness_le`: off `ℝ` and `ℂ`, `minSmoothness 𝕜 j ≤ n` forces `n = ω`.
 * `ContDiffAt.domDomCongr_iteratedFDeriv_of_le`: the same, as an equality of maps.
 * `ContDiffOn.domDomCongr_iteratedFDerivWithin_of_le` and its `ContDiffWithinAt` version, at
   points of `closure (interior s)`.
@@ -31,7 +33,9 @@ The induction on the order replaces `F` by `E →L[𝕜] F`, so it runs in
 `contDiffOn_convolution_right_with_param_aux`; the two `_aux` theorems are the only statements
 with named universes. Transpositions generate the symmetric group, and a transposition of two
 slots is either one avoiding the last slot (the induction hypothesis for `fderiv f`) or the last
-two slots (`ContDiffAt.isSymmSndFDerivAt` applied under `D^j`).
+two slots (`ContDiffAt.isSymmSndFDerivAt` applied under `D^j`). Over other fields the hypothesis
+forces `n = ω` (`eq_omega_of_minSmoothness_le`, from the public lemmas on `minSmoothness`), where
+Mathlib's analytic statement applies.
 
 ## References
 
@@ -142,31 +146,58 @@ end Carrier
 
 section Public
 
-variable [IsRCLikeNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {s : Set E} {x : E}
   {n : ℕ∞ω} {j : ℕ}
 
-/-- If `f` is `C^n` at `x` over `ℝ` or `ℂ` and `j ≤ n`, then `iteratedFDeriv 𝕜 j f x` is invariant
-under permuting its arguments. Over other fields this needs `n = ω`
-(`ContDiffAt.iteratedFDeriv_comp_perm`). -/
-theorem ContDiffAt.iteratedFDeriv_comp_perm_of_le (hf : ContDiffAt 𝕜 n f x) (hj : j ≤ n)
-    (σ : Equiv.Perm (Fin j)) (v : Fin j → E) :
-    iteratedFDeriv 𝕜 j f x (v ∘ σ) = iteratedFDeriv 𝕜 j f x v :=
-  iteratedFDeriv_comp_perm_aux (hf.of_le hj) σ v
+variable (𝕜) in
+/-- Off `ℝ` and `ℂ`, `minSmoothness 𝕜 j ≤ n` forces `n = ω`. -/
+theorem eq_omega_of_minSmoothness_le (h𝕜 : ¬ IsRCLikeNormedField 𝕜)
+    (hj : minSmoothness 𝕜 j ≤ n) : n = ω := by
+  have hω : ∀ a : ℕ∞ω, a + ∞ = ω → a = ω := fun a ha ↦ by
+    induction a using WithTop.recTopCoe with
+    | top => rfl
+    | coe b => exact absurd ha (by rw [← WithTop.coe_add, add_top]; exact WithTop.coe_ne_top)
+  have hinf : minSmoothness 𝕜 ∞ = ω := by
+    have h1 : minSmoothness 𝕜 ∞ ≠ ∞ := fun h ↦ h𝕜 (minSmoothness_eq_infty.1 h).2
+    induction h : minSmoothness 𝕜 ∞ using WithTop.recTopCoe with
+    | top => rfl
+    | coe b =>
+      have h2 : ∞ ≤ minSmoothness 𝕜 ∞ := le_minSmoothness
+      rw [h] at h1 h2
+      exact absurd (congrArg WithTop.some (top_le_iff.1 (WithTop.coe_le_coe.1 h2))) h1
+  have hjω : minSmoothness 𝕜 j = ω := hω _ (by
+    rw [← minSmoothness_add, ← hinf]
+    congr 1)
+  exact top_le_iff.1 (hjω ▸ hj)
+
+/-- If `f` is `C^n` at `x` and `minSmoothness 𝕜 j ≤ n` (that is, `j ≤ n` over `ℝ` or `ℂ`, and
+`n = ω` otherwise), then `iteratedFDeriv 𝕜 j f x` is invariant under permuting its arguments. This
+is Mathlib's `ContDiffAt.iteratedFDeriv_comp_perm` for `n = ω`, and
+`ContDiffAt.isSymmSndFDerivAt` for `j = 2`. -/
+theorem ContDiffAt.iteratedFDeriv_comp_perm_of_le (hf : ContDiffAt 𝕜 n f x)
+    (hj : minSmoothness 𝕜 j ≤ n) (σ : Equiv.Perm (Fin j)) (v : Fin j → E) :
+    iteratedFDeriv 𝕜 j f x (v ∘ σ) = iteratedFDeriv 𝕜 j f x v := by
+  by_cases h𝕜 : IsRCLikeNormedField 𝕜
+  · rw [minSmoothness_of_isRCLikeNormedField] at hj
+    exact iteratedFDeriv_comp_perm_aux (hf.of_le hj) σ v
+  · rw [eq_omega_of_minSmoothness_le 𝕜 h𝕜 hj] at hf
+    exact hf.iteratedFDeriv_comp_perm v σ
 
 /-- The `domDomCongr` form of `ContDiffAt.iteratedFDeriv_comp_perm_of_le`. -/
-theorem ContDiffAt.domDomCongr_iteratedFDeriv_of_le (hf : ContDiffAt 𝕜 n f x) (hj : j ≤ n)
-    (σ : Equiv.Perm (Fin j)) :
+theorem ContDiffAt.domDomCongr_iteratedFDeriv_of_le (hf : ContDiffAt 𝕜 n f x)
+    (hj : minSmoothness 𝕜 j ≤ n) (σ : Equiv.Perm (Fin j)) :
     (iteratedFDeriv 𝕜 j f x).domDomCongr σ = iteratedFDeriv 𝕜 j f x :=
   ContinuousMultilinearMap.ext (hf.iteratedFDeriv_comp_perm_of_le hj σ)
 
 /-- At a point of `closure (interior s)`, the derivative within `s` is the limit of derivatives at
 interior points, where symmetry holds. -/
 theorem ContDiffOn.domDomCongr_iteratedFDerivWithin_of_le (hf : ContDiffOn 𝕜 n f s)
-    (hs : UniqueDiffOn 𝕜 s) (hj : j ≤ n) (hx : x ∈ s) (hxi : x ∈ closure (interior s))
-    (σ : Equiv.Perm (Fin j)) :
+    (hs : UniqueDiffOn 𝕜 s) (hj : minSmoothness 𝕜 j ≤ n) (hx : x ∈ s)
+    (hxi : x ∈ closure (interior s)) (σ : Equiv.Perm (Fin j)) :
     (iteratedFDerivWithin 𝕜 j f s x).domDomCongr σ = iteratedFDerivWithin 𝕜 j f s x := by
-  have hc := (hf.continuousOn_iteratedFDerivWithin hj hs x hx).mono interior_subset
+  have hj' : (j : ℕ∞ω) ≤ n := le_minSmoothness.trans hj
+  have hc := (hf.continuousOn_iteratedFDerivWithin hj' hs x hx).mono interior_subset
   have : NeBot (𝓝[interior s] x) := mem_closure_iff_nhdsWithin_neBot.mp hxi
   ext v
   apply tendsto_nhds_unique_of_eventuallyEq
@@ -175,18 +206,19 @@ theorem ContDiffOn.domDomCongr_iteratedFDerivWithin_of_le (hf : ContDiffOn 𝕜 
   filter_upwards [self_mem_nhdsWithin] with y hy
   have hyf := hf.contDiffAt (mem_of_superset (isOpen_interior.mem_nhds hy) interior_subset)
   simp only [Function.comp_apply,
-    iteratedFDerivWithin_eq_iteratedFDeriv hs (hyf.of_le hj) (interior_subset hy)]
+    iteratedFDerivWithin_eq_iteratedFDeriv hs (hyf.of_le hj') (interior_subset hy)]
   exact hyf.iteratedFDeriv_comp_perm_of_le hj σ v
 
 /-- The `ContDiffWithinAt` version of `ContDiffOn.domDomCongr_iteratedFDerivWithin_of_le`. -/
 theorem ContDiffWithinAt.domDomCongr_iteratedFDerivWithin_of_le (hf : ContDiffWithinAt 𝕜 n f s x)
-    (hs : UniqueDiffOn 𝕜 s) (hj : j ≤ n) (hx : x ∈ s) (hxi : x ∈ closure (interior s))
-    (σ : Equiv.Perm (Fin j)) :
+    (hs : UniqueDiffOn 𝕜 s) (hj : minSmoothness 𝕜 j ≤ n) (hx : x ∈ s)
+    (hxi : x ∈ closure (interior s)) (σ : Equiv.Perm (Fin j)) :
     (iteratedFDerivWithin 𝕜 j f s x).domDomCongr σ = iteratedFDerivWithin 𝕜 j f s x := by
-  obtain ⟨U, hU, hxU, hfU⟩ := hf.contDiffOn' hj (by simp)
+  obtain ⟨n', hjn', hn'n, hn'⟩ := exist_minSmoothness_le_ne_infty hj
+  obtain ⟨U, hU, hxU, hfU⟩ := (hf.of_le hn'n).contDiffOn' le_rfl (by simp [hn'])
   rw [Set.insert_eq_of_mem hx] at hfU
   simpa only [iteratedFDerivWithin_inter_open hU hxU] using
-    hfU.domDomCongr_iteratedFDerivWithin_of_le (hs.inter hU) le_rfl ⟨hx, hxU⟩
+    hfU.domDomCongr_iteratedFDerivWithin_of_le (hs.inter hU) hjn' ⟨hx, hxU⟩
       (by simpa only [interior_inter, hU.interior_eq] using hU.closure_inter ⟨hxi, hxU⟩) σ
 
 end Public
