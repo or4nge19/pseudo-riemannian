@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Curry
@@ -45,6 +46,10 @@ formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
   `Fin 1 ⊕ Fin d`, and Minkowski space `ℝ^{1,d}` in its standard frame:
   `δω = -ι_{e₀} ∂₀ ω + ∑ⱼ ι_{eⱼ} ∂ⱼ ω`.
 * `codifferentialWithin_codifferentialWithin_apply`, `codifferential_codifferential`: `δ ∘ δ = 0`.
+* `codifferential_extDeriv_constOfIsEmpty`,
+  `codifferential_extDeriv_constOfIsEmpty_eq_neg_laplacian`: on functions
+  `δ d f = -g^{ab} ∂ₐ ∂_b f` in every signature, and `δ d = -Δ` for Mathlib's Laplacian in a
+  Euclidean space.
 
 ## Implementation notes
 
@@ -427,6 +432,33 @@ theorem Filter.EventuallyEq.codifferential_eq (h : ω₁ =ᶠ[𝓝 x] ω₂) :
 protected theorem Filter.EventuallyEq.codifferential (h : ω₁ =ᶠ[𝓝 x] ω₂) :
     codifferential ω₁ =ᶠ[𝓝 x] codifferential ω₂ :=
   h.eventuallyEq_nhds.mono fun _ h ↦ h.codifferential_eq
+
+/-! ### `δ d` on functions -/
+
+/-- **`δ d` on functions** is minus the metric trace of the Hessian: for a function `f`, read as a
+`0`-form, `δ(df) = -g^{ab} ∂ₐ ∂_b f`, in every signature. No regularity is assumed: both sides are
+read through `fderiv`. -/
+theorem codifferential_extDeriv_constOfIsEmpty (f : E → F) (x : E) :
+    codifferential (extDeriv fun y ↦ constOfIsEmpty ℝ E (Fin 0) (f y)) x =
+      -constOfIsEmpty ℝ E (Fin 0) (metricContraction (fderiv ℝ (fderiv ℝ f) x).toLinearMap₁₂) := by
+  have hd : (extDeriv fun y ↦ constOfIsEmpty ℝ E (Fin 0) (f y)) =
+      ⇑(ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := F) (ι := Fin 1) 0) ∘ fderiv ℝ f :=
+    funext fun y ↦ extDeriv_constOfIsEmpty f y
+  rw [codifferential, hd, LinearIsometryEquiv.comp_fderiv,
+    traceCurryLeft_eq_sum (Module.finBasis ℝ E), metricContraction_eq_sum (Module.finBasis ℝ E)]
+  ext v
+  simp
+
+open Laplacian in
+/-- **`δ d = -Δ` on functions** in a Euclidean space, with Mathlib's Laplacian. -/
+theorem codifferential_extDeriv_constOfIsEmpty_eq_neg_laplacian {V : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (f : V → F) (x : V) :
+    codifferential (extDeriv fun y ↦ constOfIsEmpty ℝ V (Fin 0) (f y)) x =
+      -constOfIsEmpty ℝ V (Fin 0) (Δ f x) := by
+  rw [codifferential_extDeriv_constOfIsEmpty,
+    metricContraction_eq_sum_orthonormalBasis (stdOrthonormalBasis ℝ V),
+    congrFun (InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis f) x]
+  simp [iteratedFDeriv_two_apply]
 
 /-! ### `δ ∘ δ = 0` -/
 

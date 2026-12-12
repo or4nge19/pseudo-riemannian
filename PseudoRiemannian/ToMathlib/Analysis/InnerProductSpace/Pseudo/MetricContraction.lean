@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import Mathlib.LinearAlgebra.Coevaluation
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The metric contraction of vector-valued bilinear maps
@@ -34,8 +35,8 @@ metric trace (`metricContraction_toLinearMap₁₂`).
 * `PseudoInnerProductSpace.metricContraction_eq_sum`, `metricContraction_eq_sum_dualBasis_left`:
   the contraction in any basis and its metric dual basis, in either order.
 * `PseudoInnerProductSpace.metricContraction_eq_sum_of_isOrthoᵢ`,
-  `metricContraction_eq_sum_of_sq_eq_one`: the contraction in an orthogonal and in a
-  pseudo-orthonormal basis.
+  `metricContraction_eq_sum_of_sq_eq_one`, `metricContraction_eq_sum_orthonormalBasis`: the
+  contraction in an orthogonal, a pseudo-orthonormal and a Euclidean orthonormal basis.
 * `PseudoInnerProductSpace.map_metricContraction`: contraction commutes with linear maps of `W`.
 * `PseudoInnerProductSpace.metricContraction_flip`: contraction does not see the order of the two
   slots.
@@ -213,6 +214,32 @@ theorem metricContraction_metricForm : metricContraction (metricForm (V := V)) =
   rw [metricContraction_eq_sum (Module.finBasis ℝ V)]
   simp only [LinearMap.BilinForm.apply_dualBasis_right toBilinForm_nondegenerate toBilinForm_isSymm,
     ↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+
+section InnerProductSpace
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- The metric dual basis of an orthonormal basis is the basis itself. -/
+theorem dualBasis_toBasis_orthonormalBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : OrthonormalBasis ι ℝ V) :
+    metricForm.dualBasis toBilinForm_nondegenerate b.toBasis = b.toBasis := by
+  have hb : metricForm.IsOrthoᵢ b.toBasis := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
+    rw [metricForm_apply, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
+      b.orthonormal.inner_eq_zero hij]
+  refine Basis.eq_of_apply_eq fun i ↦ ?_
+  rw [dualBasis_eq_inv_smul_of_isOrthoᵢ hb, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
+    real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow, inv_one, one_smul]
+
+/-- On a Euclidean space the metric contraction is the sum over any orthonormal basis:
+`g^{ab} h(eₐ, e_b) = ∑ᵢ h(bᵢ, bᵢ)`. -/
+theorem metricContraction_eq_sum_orthonormalBasis [FiniteDimensional ℝ V] {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (h : V →ₗ[ℝ] V →ₗ[ℝ] W) :
+    metricContraction h = ∑ i, h (b i) (b i) := by
+  classical
+  rw [metricContraction_eq_sum b.toBasis, dualBasis_toBasis_orthonormalBasis,
+    OrthonormalBasis.coe_toBasis]
+
+end InnerProductSpace
 
 section Topological
 

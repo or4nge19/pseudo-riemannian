@@ -8,7 +8,6 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Curry
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Uncurry.Fin
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The pairing of alternating forms induced by a pseudo-inner product
@@ -235,18 +234,6 @@ section InnerProductSpace
 
 variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [NormedAddCommGroup W] [InnerProductSpace ℝ W]
-
-omit [FiniteDimensional ℝ V] in
-/-- The metric dual basis of an orthonormal basis is the basis itself. -/
-theorem dualBasis_toBasis_orthonormalBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (b : OrthonormalBasis ι ℝ V) :
-    metricForm.dualBasis toBilinForm_nondegenerate b.toBasis = b.toBasis := by
-  have hb : metricForm.IsOrthoᵢ b.toBasis := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
-    rw [metricForm_apply, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
-      b.orthonormal.inner_eq_zero hij]
-  refine Basis.eq_of_apply_eq fun i ↦ ?_
-  rw [dualBasis_eq_inv_smul_of_isOrthoᵢ hb, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
-    real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow, inv_one, one_smul]
 
 /-- In an orthonormal basis, the pairing of forms by the inner product of the values is
 `(n!)⁻¹ ∑_I ⟪α(b_I), β(b_I)⟫`. -/
