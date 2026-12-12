@@ -119,8 +119,7 @@ open Module
 /-- A `W`-valued *density* on the real vector space `V`, read on frames `ι → V`: a function of
 frames that scales by `|det L|` under every linear endomorphism `L` of `V` (Bourbaki, *Variétés*
 10.1.5, 10.3.3; Lang, XI §4). For `finrank ℝ V = card ι` the densities form a line, and they vanish
-on degenerate frames. Beats Bourbaki's real densities by values in any real vector space and frames
-indexed by any type. -/
+on degenerate frames. -/
 structure Module.Density (V W ι : Type*) [AddCommGroup V] [Module ℝ V] [AddCommGroup W]
     [Module ℝ W] where
   /-- The value on a frame. -/
@@ -256,7 +255,7 @@ def norm (ρ : Module.Density V W ι) : Module.Density V ℝ ι :=
 
 open Classical in
 /-- The *direction* of a density: `ρ b / ‖ρ b‖` on a frame where `ρ` does not vanish, `0` if
-`ρ = 0`. When `finrank ℝ V = card ι` it does not depend on the frame and `ρ = ‖ρ‖ • unit`
+`ρ = 0`. When `finrank ℝ V = card ι` it does not depend on the frame and `ρ b = ρ.norm b • unit`
 (Bourbaki's polar decomposition of the vector measure, *Variétés* 10.4.3). -/
 def unit (ρ : Module.Density V W ι) : W :=
   if h : ∃ b, ρ b ≠ 0 then ‖ρ h.choose‖⁻¹ • ρ h.choose else 0

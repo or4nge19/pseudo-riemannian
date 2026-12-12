@@ -81,6 +81,26 @@ noncomputable def flowDiffeomorph (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDi
 @[simp] theorem flowDiffeomorph_apply (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v))
     (t : ℝ) (x : M) : hc.flowDiffeomorph hn hv t x = maximalIntegralCurve v x t := rfl
 
+@[simp] theorem flowDiffeomorph_symm_apply (hc : IsMComplete v) (hn : 1 ≤ n)
+    (hv : CMDiff n (T% v)) (t : ℝ) (x : M) :
+    (hc.flowDiffeomorph hn hv t).symm x = maximalIntegralCurve v x (-t) := rfl
+
+/-- The underlying bijection of the time-`t` diffeomorphism is the time-`t` bijection. -/
+@[simp] theorem toEquiv_flowDiffeomorph (hc : IsMComplete v) (hn : 1 ≤ n)
+    (hv : CMDiff n (T% v)) (t : ℝ) :
+    (hc.flowDiffeomorph hn hv t).toEquiv = hc.flowEquiv (hv.of_le (by exact_mod_cast hn)) t :=
+  rfl
+
+@[simp] theorem flowDiffeomorph_zero (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v)) :
+    hc.flowDiffeomorph hn hv 0 = Diffeomorph.refl I M n :=
+  Diffeomorph.ext (maximalIntegralCurve_zero v)
+
+/-- The group law `φ_{s + t} = φ_s ∘ φ_t` for the time-`t` diffeomorphisms. -/
+theorem flowDiffeomorph_add (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v)) (s t : ℝ) :
+    hc.flowDiffeomorph hn hv (s + t) =
+      (hc.flowDiffeomorph hn hv t).trans (hc.flowDiffeomorph hn hv s) :=
+  Diffeomorph.ext (hc.maximalIntegralCurve_add (hv.of_le (by exact_mod_cast hn)) s t)
+
 /-- The flow preserves its own generator: the derivative of `φ_s` at `x` maps `v x` to
 `v (φ_s x)`. Both sides are the `t`-derivative at `0` of the shifted orbit `t ↦ φ_{t + s} x`, once
 as an integral curve and once by the chain rule through the group law. -/

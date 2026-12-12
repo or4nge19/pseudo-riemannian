@@ -190,12 +190,6 @@ theorem not_isPastInextendibleIn_empty {D : Set M} (hD : D.Nonempty) :
 
 /-! ### Velocities within parameter sets -/
 
-/-- The velocity within `s` only depends on the curve on `s`. -/
-theorem velocityWithin_congr {t : ℝ} (hs : EqOn γ' γ s) (ht : t ∈ s) :
-    velocityWithin I γ' s t = velocityWithin I γ s t := by
-  rw [velocityWithin, velocityWithin, mfderivWithin_congr (fun x hx ↦ hs hx) (hs ht), hs ht]
-  rfl
-
 /-- The chain rule for velocities within parameter sets: a change of parameter `φ` with derivative
 `φ'` within `s` multiplies the velocity by `φ'`. -/
 theorem velocityWithin_comp_of_hasDerivWithinAt {φ : ℝ → ℝ} {t φ' : ℝ}
@@ -488,7 +482,7 @@ theorem congr (h : IsPiecewiseConeCurveOn I n S γ s) (hγ : EqOn γ γ' s) :
   have hv := h.velocityWithin_mem c d hcd hsub
     (hγ'.congr fun u hu ↦ hγ (hsub hu)) t ht
   exact (congrArg (fun v : TangentBundle I M ↦ v.2 ∈ S v.1)
-    (velocityWithin_congr (fun u hu ↦ (hγ (hsub hu)).symm) ht)).mpr hv
+    (velocityWithin_congr_of_mem (fun u hu ↦ (hγ (hsub hu)).symm) ht)).mpr hv
 
 /-- Gluing on `[a, b] ∪ [b, c]`. -/
 theorem union_Icc (hab : IsPiecewiseConeCurveOn I n S γ (Icc a b))
@@ -648,7 +642,8 @@ theorem IsCausalCurveOn.congr (h : C.IsCausalCurveOn γ s) (hγ : EqOn γ γ' s)
   refine ⟨h.ordConnected, h.isLocallyLipschitzCurveOn.congr hγ, ?_⟩
   filter_upwards [h.ae_mem_cone, ae_restrict_mem h.ordConnected.measurableSet] with t ht hts
   exact ⟨ht.1.congr (fun x hx ↦ (hγ hx).symm) (hγ hts).symm,
-    (congrArg (· ∈ C.totalSet) (velocityWithin_congr (fun x hx ↦ (hγ hx).symm) hts)).mpr ht.2⟩
+    (congrArg (· ∈ C.totalSet) (velocityWithin_congr_of_mem (fun x hx ↦ (hγ hx).symm) hts)).mpr
+      ht.2⟩
 
 /-- A causal curve stays causal for wider cones. -/
 theorem IsCausalCurveOn.mono_cone {C' : ConeStructure I M} (h : C.IsCausalCurveOn γ s)
