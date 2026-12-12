@@ -23,14 +23,14 @@ causal paths in `K` whose endpoints converge to `p ≠ q` have a subsequence tha
 reparametrization, converges uniformly to a causal path from `p` to `q`
 (`exists_tendsto_isCausalPath`). O'Neill's Lemma 14.14 only produces a broken geodesic
 (quasi-limit) and needs a smooth metric; Minguzzi's Theorem 2.14 (case (i)) produces the limit
-curve for closed cone structures with a complete Riemannian metric in the statement. On a
-`σ`-compact manifold, future inextendible causal rays from points converging to `p` have a
-subsequence converging locally uniformly, after increasing homeomorphic reparametrizations, to a
-future inextendible causal ray from `p` (`exists_tendsto_isFutureInextendible`; Minguzzi's
-Lemma 2.1, for the future half).
+curve for closed cone structures with a complete Riemannian metric in the statement. As in
+Minguzzi, the cone condition passes to limits of curves causal for closed cone structures `Cn n`
+decreasing to `C` (`isCausalCurveOn_of_tendsto_iInf`, Theorem 2.12), and the limit curve of paths
+of bounded length is proved in that form (`exists_tendsto_isCausalPath_of_eVariationOn_le`). The
+inextendible case is in `Causality/InextendibleLimit.lean`.
 
-The statements mention no auxiliary metric: convergence is in `C(unitInterval, M)` and
-`C(Ici 0, M)` with the compact-open topology. Inside the proofs, a bump-covering embedding in
+The statements mention no auxiliary metric: convergence is in `C(unitInterval, M)` with the
+compact-open topology. Inside the proofs, a bump-covering embedding in
 `ℓ^∞` (`SmoothBumpCovering.lpEmbedding`, of a neighbourhood of `K`, or proper on all of `M`) stands
 in for Minguzzi's complete Riemannian metric `h` (Nomizu–Ozeki): it gives the arc-length
 reparametrizations, a uniform Lipschitz bound for Arzelà–Ascoli, and the comparison with the
@@ -45,11 +45,12 @@ charts. The cone condition passes to the limit through local time functions in c
   structure, without any regularity.
 * `ConeStructure.IsClosed.exists_eVariationOn_le`: under strong causality on a compact set, the
   causal curves contained in it have uniformly bounded length.
-* `ConeStructure.IsClosed.isCausalCurveOn_of_tendsto`: a limit of reparametrized causal curves,
-  with speed bounded below, is causal.
+* `ConeStructure.IsClosed.isCausalCurveOn_of_tendsto`,
+  `ConeStructure.isCausalCurveOn_of_tendsto_iInf`: a limit of reparametrized causal curves, with
+  speed bounded below, is causal.
+* `ConeStructure.exists_tendsto_isCausalPath_of_eVariationOn_le`: limit curves of causal paths of
+  bounded length, for closed cone structures decreasing to `C`.
 * `ConeStructure.exists_tendsto_isCausalPath`: the limit curve theorem for causal paths.
-* `ConeStructure.exists_tendsto_isFutureInextendible`: the limit curve theorem for future
-  inextendible causal rays.
 * `exists_strictMono_eVariationOn_eq`, `exists_strictMono_eVariationOn_eq_Ici`: arc-length
   reparametrizations on `[0, 1]` and `[0, ∞)`, as increasing homeomorphisms.
 
@@ -240,6 +241,22 @@ theorem IsLocallyLipschitzCurveOn.locallyLipschitzOn_comp {F : Type*} [PseudoMet
     _ ≤ A * (K * dist u v) := by gcongr; exact hlip.dist_le_mul u hu.1 v hv.1
     _ = (A * K : ℝ≥0) * dist u v := by push_cast; ring
 
+/-- A map locally Lipschitz in charts is continuous. -/
+theorem continuous_of_forall_exists_dist_le {F : Type*} [PseudoMetricSpace F] {Ψ : M → F}
+    (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z)) : Continuous Ψ := by
+  refine continuous_iff_continuousAt.2 fun x ↦ ?_
+  obtain ⟨N, hN, A, hA⟩ := hΨ x
+  have hφ : Tendsto (fun y ↦ (A : ℝ) * dist (extChartAt I x y) (extChartAt I x x)) (𝓝 x)
+      (𝓝 0) := by
+    have h := ((continuousAt_extChartAt (I := I) x).tendsto.dist
+      (tendsto_const_nhds (x := extChartAt I x x))).const_mul (A : ℝ)
+    rwa [dist_self, mul_zero] at h
+  refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero' (Eventually.of_forall fun _ ↦
+    dist_nonneg) ?_ hφ)
+  filter_upwards [hN] with y hy
+  exact hA y hy x (mem_of_mem_nhds hN)
+
 namespace Manifold.ConeStructure
 
 variable {C : ConeStructure I M} {p : M} {γ : ℝ → M} {s : Set ℝ}
@@ -383,23 +400,25 @@ section Limit
 
 variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
 
-/-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12, for a closed cone structure).
-Let `Ψ` be a map into a normed space, locally Lipschitz in charts, and locally antilipschitz in
-charts near `K`. If causal curves `γ n` on `s`, reparametrized by increasing continuous maps `σ n`
-of `s`, converge locally uniformly to a curve `Γ` in `K` with `Ψ ∘ Γ` Lipschitz, and their speeds
-measured by `Ψ` are eventually bounded below by `κ > 0`, then `Γ` is a causal curve on `s`. -/
+/-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12, for one closed cone
+structure). Let `Ψ` be a map into a normed space, locally Lipschitz in charts, and locally
+antilipschitz in charts near `K`. If curves `γ n`, eventually causal on `s'`, reparametrized by
+increasing continuous maps `σ n : s → s'`, converge locally uniformly on `s` to a curve `Γ` in `K`
+with `Ψ ∘ Γ` Lipschitz, and on each compact parameter interval their speeds measured by `Ψ` are
+eventually bounded below by `κ > 0`, then `Γ` is a causal curve on `s`. -/
 theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (hC : C.IsClosed)
     {Ψ : M → F} {K : Set M}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
       dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
     (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
       dist (extChartAt I x y) (extChartAt I x z) ≤ A * dist (Ψ y) (Ψ z))
-    (hs : s.OrdConnected) {γ : ℕ → ℝ → M} (hγ : ∀ n, C.IsCausalCurveOn (γ n) s)
+    (hs : s.OrdConnected) {s' : Set ℝ} {γ : ℕ → ℝ → M}
+    (hγ : ∀ᶠ n in atTop, C.IsCausalCurveOn (γ n) s')
     {σ : ℕ → ℝ → ℝ} (hσ : ∀ n, MonotoneOn (σ n) s) (hσc : ∀ n, ContinuousOn (σ n) s)
-    (hσs : ∀ n, MapsTo (σ n) s s) {Γ : ℝ → M} (hΓ : ContinuousOn Γ s) (hΓK : MapsTo Γ s K)
+    (hσs : ∀ n, MapsTo (σ n) s s') {Γ : ℝ → M} (hΓ : ContinuousOn Γ s) (hΓK : MapsTo Γ s K)
     {L : ℝ≥0} (hL : ∀ a ∈ s, ∀ b ∈ s, dist (Ψ (Γ a)) (Ψ (Γ b)) ≤ L * dist a b)
     {κ : ℝ} (hκ : 0 < κ)
-    (hspeed : ∀ᶠ n in atTop, ∀ a ∈ s, ∀ b ∈ s, a ≤ b →
+    (hspeed : ∀ a ∈ s, ∀ b ∈ s, a ≤ b → ∀ᶠ n in atTop,
       ENNReal.ofReal (κ * (b - a)) ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n a) (σ n b)))
     (hpt : ∀ t ∈ s, Tendsto (fun n ↦ γ n (σ n t)) atTop (𝓝 (Γ t)))
     (hloc : ∀ a b, Icc a b ⊆ s → ∀ W, IsOpen W → MapsTo Γ (Icc a b) W →
@@ -444,9 +463,9 @@ theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (
     have hmaps : MapsTo Γ (Icc t u) W := fun r hr ↦ (hball r (hmem r hr)).2
     have hus : u ∈ s := hsub ⟨hu.1.le, le_rfl⟩
     refine ⟨hus, hmaps ⟨hu.1.le, le_rfl⟩, ?_⟩
-    filter_upwards [hloc t u hsub W hW hmaps] with n hn
-    refine ⟨hσ n hts hus hu.1.le, (hγ n).mono (hs.out (hσs n hts) (hσs n hus)) ordConnected_Icc,
-      fun r hr ↦ ?_⟩
+    filter_upwards [hloc t u hsub W hW hmaps, hγ] with n hn hγn
+    refine ⟨hσ n hts hus hu.1.le,
+      hγn.mono (hγn.ordConnected.out (hσs n hts) (hσs n hus)) ordConnected_Icc, fun r hr ↦ ?_⟩
     obtain ⟨r', hr', rfl⟩ := intermediate_value_Icc hu.1.le ((hσc n).mono hsub) hr
     exact hn hr'
   -- chords of the approximants pass to the limit
@@ -494,7 +513,7 @@ theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (
     refine hgd.le_of_forall_Ioc ω hδ fun u hut ↦ ?_
     obtain ⟨hus, hΓu, hn⟩ := hu u hut
     refine hlim ω u hus (hWP _ hΓu).1.1 _
-      ((hn.and hspeed).mono fun n ⟨⟨hle, hcaus, hmaps⟩, hsp⟩ ↦ ?_)
+      ((hn.and (hspeed t hts u hus hut.1.le)).mono fun n ⟨⟨hle, hcaus, hmaps⟩, hsp⟩ ↦ ?_)
     have hvarφ := hcaus.eVariationOn_le hc (fun y hy ↦ (hWP y hy).1.1)
       (fun y hy ↦ (hWP y hy).1.2) hle hmaps
     have hvarΨ : eVariationOn (Ψ ∘ γ n) (Icc (σ n t) (σ n u)) ≤
@@ -510,7 +529,7 @@ theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (
     have hchain : ENNReal.ofReal (κ * (u - t)) ≤ ENNReal.ofReal (((A : ℝ) + 1) *
         ((ω (extChartAt I (Γ t) (γ n (σ n u))) - ω (extChartAt I (Γ t) (γ n (σ n t)))) / c)) := by
       calc ENNReal.ofReal (κ * (u - t))
-          ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n t) (σ n u)) := hsp t hts u hus hut.1.le
+          ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n t) (σ n u)) := hsp
         _ ≤ ENNReal.ofReal ((A : ℝ) + 1) *
             eVariationOn (extChartAt I (Γ t) ∘ γ n) (Icc (σ n t) (σ n u)) := hvarΨ
         _ ≤ ENNReal.ofReal ((A : ℝ) + 1) * ENNReal.ofReal
@@ -632,33 +651,65 @@ theorem IsClosed.exists_eVariationOn_le [T2Space M] {F : Type*} [NormedAddCommGr
     rw [Icc_eq_empty (not_le.2 (by linarith)), eVariationOn.subsingleton _ subsingleton_empty]
     exact zero_le
 
-variable (C) in
-/-- **Limit curve theorem for causal paths** (O'Neill, Lemma 14.14, with a genuine limit curve;
-Minguzzi, Theorem 2.14 (i)). In a closed cone structure, let causal paths `c n` lie in a compact set
-`K` on which strong causality holds, with initial points converging to `p` and final points to
-`q ≠ p`. Then a subsequence, after increasing reparametrizations `σ n` of `[0, 1]`, converges
-uniformly to a causal path from `p` to `q`.
+/-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12). As
+`IsClosed.isCausalCurveOn_of_tendsto`, for curves causal for closed cone structures `Cn n`
+decreasing to `C`: the limit is a causal curve of `C`. Closedness of `C` follows and is not
+assumed. -/
+theorem isCausalCurveOn_of_tendsto_iInf {Cn : ℕ → ConeStructure I M}
+    (hCn : ∀ n, (Cn n).IsClosed) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
+    (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x) {F : Type*} [NormedAddCommGroup F]
+    {Ψ : M → F} {K : Set M}
+    (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
+    (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (extChartAt I x y) (extChartAt I x z) ≤ A * dist (Ψ y) (Ψ z))
+    (hs : s.OrdConnected) {s' : Set ℝ} {γ : ℕ → ℝ → M}
+    (hγ : ∀ n, (Cn n).IsCausalCurveOn (γ n) s')
+    {σ : ℕ → ℝ → ℝ} (hσ : ∀ n, MonotoneOn (σ n) s) (hσc : ∀ n, ContinuousOn (σ n) s)
+    (hσs : ∀ n, MapsTo (σ n) s s') {Γ : ℝ → M} (hΓ : ContinuousOn Γ s) (hΓK : MapsTo Γ s K)
+    {L : ℝ≥0} (hL : ∀ a ∈ s, ∀ b ∈ s, dist (Ψ (Γ a)) (Ψ (Γ b)) ≤ L * dist a b)
+    {κ : ℝ} (hκ : 0 < κ)
+    (hspeed : ∀ a ∈ s, ∀ b ∈ s, a ≤ b → ∀ᶠ n in atTop,
+      ENNReal.ofReal (κ * (b - a)) ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n a) (σ n b)))
+    (hpt : ∀ t ∈ s, Tendsto (fun n ↦ γ n (σ n t)) atTop (𝓝 (Γ t)))
+    (hloc : ∀ a b, Icc a b ⊆ s → ∀ W, IsOpen W → MapsTo Γ (Icc a b) W →
+      ∀ᶠ n in atTop, MapsTo (fun t ↦ γ n (σ n t)) (Icc a b) W) :
+    C.IsCausalCurveOn Γ s := by
+  have hk : ∀ k, (Cn k).IsCausalCurveOn Γ s := fun k ↦
+    (hCn k).isCausalCurveOn_of_tendsto hΨ hΨK hs
+      (eventually_atTop.2 ⟨k, fun n hn ↦ (hγ n).mono_cone fun x ↦ hanti x hn⟩) hσ hσc hσs hΓ hΓK
+      hL hκ hspeed hpt hloc
+  refine ⟨hs, (hk 0).isLocallyLipschitzCurveOn, ?_⟩
+  filter_upwards [ae_all_iff.2 fun k ↦ (hk k).ae_mem_cone] with t ht
+  refine ⟨(ht 0).1, ?_⟩
+  rw [hC]
+  exact ConvexCone.mem_iInf.2 fun k ↦ (ht k).2
 
-O'Neill only obtains a broken geodesic and a length inequality, for a smooth metric; Minguzzi needs
-a complete Riemannian metric `h` and `h`-arc-length parametrizations in the statement. Here the
-convergence is in `C(unitInterval, M)` with the compact-open topology, and only the closedness of
-the cone structure is used. -/
-theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (hK : IsCompact K)
-    (hSC : C.IsStronglyCausalOn K) {c : ℕ → C(unitInterval, M)} (hc : ∀ n, C.IsCausalPath (c n))
-    (hcK : ∀ n t, c n t ∈ K) {p q : M} (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p))
+/-- **Limit curves of causal paths of bounded length**, the core of O'Neill's Lemma 14.14 and of
+Minguzzi's Theorems 2.13 and 2.14 (i). Let `Cn` be closed cone structures decreasing to `C`, and
+`Ψ` a map into a normed space, locally Lipschitz in charts everywhere, and injective and locally
+antilipschitz in charts on a compact set `K`. Causal paths of the `Cn n` in `K`, of lengths
+measured by `Ψ` bounded by `Lb`, with endpoints converging to `p ≠ q`, have a subsequence that,
+after increasing homeomorphic reparametrizations of `[0, 1]`, converges uniformly to a causal path
+of `C` from `p` to `q`. -/
+theorem exists_tendsto_isCausalPath_of_eVariationOn_le [T2Space M] {Cn : ℕ → ConeStructure I M}
+    (hCn : ∀ n, (Cn n).IsClosed) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
+    (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x) {F : Type*} [NormedAddCommGroup F] {Ψ : M → F}
+    (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
+    {K : Set M} (hK : IsCompact K) (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (extChartAt I x y) (extChartAt I x z) ≤ A * dist (Ψ y) (Ψ z)) (hΨinj : InjOn Ψ K)
+    {c : ℕ → C(unitInterval, M)} (hc : ∀ n, (Cn n).IsCausalPath (c n)) (hcK : ∀ n t, c n t ∈ K)
+    {Lb : ℝ} (hLb : ∀ n, eVariationOn (Ψ ∘ IccExtend zero_le_one (c n)) (Icc 0 1) ≤
+      ENNReal.ofReal Lb)
+    {p q : M} (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p))
     (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q)) (hpq : p ≠ q) :
     ∃ (φ : ℕ → ℕ) (σ : ℕ → C(unitInterval, unitInterval)) (Γ : C(unitInterval, M)),
       StrictMono φ ∧ (∀ n, StrictMono (σ n) ∧ σ n 0 = 0 ∧ σ n 1 = 1) ∧
       C.IsCausalPath Γ ∧ Γ 0 = p ∧ Γ 1 = q ∧
       Tendsto (fun n ↦ (c (φ n)).comp (σ n)) atTop (𝓝 Γ) := by
   classical
-  -- a bump-covering embedding of a neighbourhood of `K`
-  obtain ⟨t, ⟨fs⟩⟩ := SmoothBumpCovering.exists_of_isCompact (I := I) hK
-  set w : t → ℝ := fun _ ↦ 1
-  have hw : ∀ i, w i ≠ 0 := fun _ ↦ one_ne_zero
-  set Ψ := fs.lpEmbedding w
-  have hΨc : Continuous Ψ := fs.continuous_lpEmbedding w
-  have hΨinj : InjOn Ψ K := fs.injOn_lpEmbedding w hw
+  have hΨc : Continuous Ψ := continuous_of_forall_exists_dist_le hΨ
   have hpK : p ∈ K := hK.isClosed.mem_of_tendsto hp (Eventually.of_forall fun n ↦ hcK n 0)
   have hqK : q ∈ K := hK.isClosed.mem_of_tendsto hq (Eventually.of_forall fun n ↦ hcK n 1)
   -- the curves on `ℝ`
@@ -668,9 +719,8 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
   have hγval : ∀ n (x : unitInterval), γ n x = c n x := fun n x ↦ IccExtend_val _ _ x
   have hγ0 : ∀ n, γ n 0 = c n 0 := fun n ↦ hγval n 0
   have hγ1 : ∀ n, γ n 1 = c n 1 := fun n ↦ hγval n 1
-  obtain ⟨Lb, hLb⟩ := hC.exists_eVariationOn_le hK hSC (fs.exists_dist_lpEmbedding_le w)
   have hvarL : ∀ n, eVariationOn (Ψ ∘ γ n) (Icc 0 1) ≤ ENNReal.ofReal (max Lb 0) := fun n ↦
-    (hLb (γ n) 0 1 (hc n) (hγK n)).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+    (hLb n).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))
   have hbv : ∀ n, BoundedVariationOn (Ψ ∘ γ n) (Icc 0 1) := fun n ↦
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hvarL n)
   have hpause : ∀ n, ∀ a ∈ Icc (0 : ℝ) 1, ∀ b ∈ Icc (0 : ℝ) 1, a < b →
@@ -687,8 +737,8 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
     ENNReal.toReal_le_of_le_ofReal (le_max_right _ _) (hvarL n)
   set L : ℝ≥0 := ⟨max Lb 0, le_max_right _ _⟩
   -- the reparametrized curves, read through `Ψ`
-  set G : ℕ → C(unitInterval, lp (fun _ : t ↦ E × ℝ) ⊤) := fun n ↦
-    (⟨Ψ, hΨc⟩ : C(M, lp (fun _ : t ↦ E × ℝ) ⊤)).comp ((c n).comp (σ n))
+  set G : ℕ → C(unitInterval, F) := fun n ↦
+    (⟨Ψ, hΨc⟩ : C(M, F)).comp ((c n).comp (σ n))
   have hdist : ∀ n (a b : unitInterval), a ≤ b → dist (G n a) (G n b) ≤ ℓ n * (b - a) := by
     intro n a b hab
     have hab' : 0 ≤ (b : ℝ) - a := sub_nonneg.2 (Subtype.coe_le_coe.2 hab)
@@ -697,7 +747,7 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
     rw [hσspeed n a b hab, edist_dist, Function.comp_apply, Function.comp_apply, hγval, hγval,
       ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg hab')] at h
     exact h
-  have hGS : ∀ n, G n ∈ {g : C(unitInterval, lp (fun _ : t ↦ E × ℝ) ⊤) |
+  have hGS : ∀ n, G n ∈ {g : C(unitInterval, F) |
       LipschitzWith L g ∧ ∀ x, g x ∈ Ψ '' K} := by
     intro n
     refine ⟨LipschitzWith.of_dist_le_mul fun a b ↦ ?_, fun x ↦ ⟨_, hcK n _, rfl⟩⟩
@@ -714,7 +764,7 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
     (ContinuousMap.isCompact_setOf_lipschitzWith L fun _ ↦ hK.image hΨc).tendsto_subseq hGS
   -- the limit curve, through the embedding of `K`
   have : CompactSpace K := isCompact_iff_compactSpace.1 hK
-  set ΨK : C(K, lp (fun _ : t ↦ E × ℝ) ⊤) := ⟨fun x ↦ Ψ x, hΨc.comp continuous_subtype_val⟩
+  set ΨK : C(K, F) := ⟨fun x ↦ Ψ x, hΨc.comp continuous_subtype_val⟩
   have : Nonempty K := ⟨⟨p, hpK⟩⟩
   have hemb : Topology.IsClosedEmbedding ΨK :=
     ΨK.continuous.isClosedEmbedding fun a b h ↦ Subtype.ext (hΨinj a.2 b.2 h)
@@ -762,9 +812,9 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
   set σ' : ℕ → ℝ → ℝ := fun n r ↦ (σ (φ n) (projIcc 0 1 zero_le_one r) : ℝ)
   have hσ'val : ∀ n r (hr : r ∈ Icc (0 : ℝ) 1), γ (φ n) (σ' n r) = c (φ n) (σ (φ n) ⟨r, hr⟩) :=
     fun n r hr ↦ by simp only [σ', projIcc_of_mem _ hr, hγval]
-  refine hC.isCausalCurveOn_of_tendsto (γ := fun n ↦ γ (φ n)) (σ := σ')
-    (Γ := IccExtend zero_le_one Γ) (fs.exists_dist_lpEmbedding_le w)
-    (fun x hx ↦ fs.exists_dist_extChartAt_le w hw hx) ordConnected_Icc (fun n ↦ hc (φ n))
+  refine isCausalCurveOn_of_tendsto_iInf hCn hanti hC (γ := fun n ↦ γ (φ n)) (σ := σ')
+    (Γ := IccExtend zero_le_one Γ) hΨ hΨK ordConnected_Icc
+    (fun n ↦ (hc (φ n)).mono_cone fun x ↦ hanti x (hφ.id_le n))
     (fun n a _ b _ hab ↦ Subtype.coe_le_coe.2 ((hσmono (φ n)).monotone
       (monotone_projIcc (h := zero_le_one) hab)))
     (fun n ↦ (continuous_subtype_val.comp ((σ (φ n)).continuous.comp
@@ -775,7 +825,8 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
     have h := hGlimS.1.dist_le_mul ⟨a, ha⟩ ⟨b, hb⟩
     rw [← hΨΓ, ← hΨΓ] at h
     simpa only [IccExtend_of_mem _ _ ha, IccExtend_of_mem _ _ hb, Subtype.dist_eq] using h
-  · filter_upwards [hev] with n hn a ha b hb hab
+  · intro a ha b hb hab
+    filter_upwards [hev] with n hn
     have hab' : (⟨a, ha⟩ : unitInterval) ≤ ⟨b, hb⟩ := hab
     have h := hσspeed (φ n) ⟨a, ha⟩ ⟨b, hb⟩ hab'
     simp only [σ', projIcc_of_mem _ ha, projIcc_of_mem _ hb]
@@ -795,243 +846,34 @@ theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (h
     simp only [hσ'val n r (hsub hr)]
     exact hn (x := ⟨r, hsub hr⟩) hr
 
-variable (C) in
-/-- **Limit curve theorem for future inextendible causal curves** (Minguzzi, Lemma 2.1, p. 28, for
-the future half). In a closed cone structure on a `σ`-compact manifold, future inextendible causal
-rays from points converging to `p` have a subsequence that, after increasing homeomorphic
-reparametrizations `σ n` of `[0, ∞)`, converges locally uniformly to a future inextendible causal
-ray from `p`.
 
-Minguzzi assumes a complete Riemannian metric `h` and `h`-arc-length parametrizations in the
-statement; here the convergence is in `C(Ici 0, M)` with the compact-open topology, and a proper
-bump-covering embedding in `ℓ^∞` replaces `h` in the proof. -/
-theorem exists_tendsto_isFutureInextendible [T2Space M] [SigmaCompactSpace M] (hC : C.IsClosed)
-    {c : ℕ → C(Ici (0 : ℝ), M)} (hc : ∀ n, C.IsCausalCurveOn (IciExtend (c n)) (Ici 0))
-    (hinext : ∀ n, IsFutureInextendibleOn (IciExtend (c n)) (Ici 0)) {p : M}
-    (hp : Tendsto (fun n ↦ c n ⟨0, mem_Ici.2 le_rfl⟩) atTop (𝓝 p)) :
-    ∃ (φ : ℕ → ℕ) (σ : ℕ → C(Ici (0 : ℝ), Ici (0 : ℝ))) (Γ : C(Ici (0 : ℝ), M)),
-      StrictMono φ ∧
-      (∀ n, StrictMono (σ n) ∧ Function.Surjective (σ n) ∧
-        σ n ⟨0, mem_Ici.2 le_rfl⟩ = ⟨0, mem_Ici.2 le_rfl⟩) ∧
-      C.IsCausalCurveOn (IciExtend Γ) (Ici 0) ∧ IsFutureInextendibleOn (IciExtend Γ) (Ici 0) ∧
-      Γ ⟨0, mem_Ici.2 le_rfl⟩ = p ∧ Tendsto (fun n ↦ (c (φ n)).comp (σ n)) atTop (𝓝 Γ) := by
-  classical
-  have : LocallyCompactSpace H := I.locallyCompactSpace
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
-  have : LocallyCompactSpace (Ici (0 : ℝ)) := isClosed_Ici.locallyCompactSpace
-  -- a proper bump-covering embedding of `M`
-  obtain ⟨ι, fs, -⟩ := SmoothBumpCovering.exists_isSubordinate (M := M) I isClosed_univ
-    (U := fun _ ↦ univ) fun _ _ ↦ univ_mem
-  obtain ⟨w, hw1, hwf⟩ := fs.exists_weight
-  have hw : ∀ i, w i ≠ 0 := fun i ↦ (zero_lt_one.trans_le (hw1 i)).ne'
-  set Ψ := fs.lpEmbedding w
-  have hΨc : Continuous Ψ := fs.continuous_lpEmbedding w
-  have hΨinj : Function.Injective Ψ := fs.injective_lpEmbedding w hw
-  have hΨemb : Topology.IsClosedEmbedding Ψ :=
-    .of_continuous_injective_isClosedMap hΨc hΨinj (fs.isProperMap_lpEmbedding w hwf).isClosedMap
-  have hΨU := fs.exists_dist_lpEmbedding_le w
-  have h0 : (0 : ℝ) ∈ Ici (0 : ℝ) := mem_Ici.2 le_rfl
-  -- the curves on `ℝ`
-  set γ : ℕ → ℝ → M := fun n ↦ IciExtend (c n)
-  have hγc : ∀ n, Continuous (γ n) := fun n ↦ continuous_IciExtend_iff.2 (c n).continuous
-  have hγval : ∀ n (x : Ici (0 : ℝ)), γ n x = c n x := fun n x ↦ IciExtend_of_mem _ x.2
-  have hbv : ∀ n, LocallyBoundedVariationOn (Ψ ∘ γ n) (Ici 0) := by
-    intro n a b ha hb
-    obtain ⟨K, hK⟩ := (((hc n).isLocallyLipschitzCurveOn.locallyLipschitzOn_comp hΨU).mono
-      inter_subset_left).exists_lipschitzOnWith_of_compact (isCompact_Icc.inter_left isClosed_Ici)
-    refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ?_)
-      (hK.comp_eVariationOn_le (g := id) (mapsTo_id _))
-    exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-      ((eVariationOn.mono id inter_subset_right).trans_eq (eVariationOn_id_Icc a b))
-  have hpause : ∀ n, ∀ a ∈ Ici (0 : ℝ), ∀ b ∈ Ici (0 : ℝ), a < b →
-      eVariationOn (Ψ ∘ γ n) (Icc a b) ≠ 0 := by
-    intro n a ha b hb hab h0'
-    obtain ⟨u, hu, hne⟩ := ((hc n).mono (Icc_subset_Ici_iff hab.le |>.2 ha)
-      ordConnected_Icc).exists_ne hab
-    exact hne (hΨinj (edist_eq_zero.1 ((eVariationOn.eq_zero_iff _).1 h0' u hu a
-      ⟨le_rfl, hab.le⟩)))
-  have htop : ∀ n, eVariationOn (Ψ ∘ γ n) (Ici 0) = ⊤ := by
-    intro n
-    by_contra hfin
-    obtain ⟨l, hl⟩ := BoundedVariationOn.exists_tendsto_atTop (f := Ψ ∘ γ n) hfin
-    rw [inf_eq_right.2 (le_principal_iff.2 (Ici_mem_atTop 0))] at hl
-    have hl' : Tendsto (fun t : Ici (0 : ℝ) ↦ Ψ (γ n t)) atTop (𝓝 l) :=
-      tendsto_comp_val_Ici_atTop.2 hl
-    obtain ⟨x, rfl⟩ := hΨemb.isClosed_range.mem_of_tendsto hl'
-      (Eventually.of_forall fun t ↦ mem_range_self _)
-    exact hinext n x (mem_univ x)
-      ((hΨemb.isInducing.tendsto_nhds_iff (f := fun t : Ici (0 : ℝ) ↦ γ n t)).2 hl')
-  choose σ hσmono hσsurj hσ0 hσspeed using fun n ↦ exists_strictMono_eVariationOn_eq_Ici
-    (hΨc.comp (hγc n)).continuousOn (hbv n) (htop n) (hpause n)
-  -- the reparametrized curves, read through `Ψ`
-  set G : ℕ → C(Ici (0 : ℝ), lp (fun _ : ι ↦ E × ℝ) ⊤) := fun n ↦
-    (⟨Ψ, hΨc⟩ : C(M, lp (fun _ : ι ↦ E × ℝ) ⊤)).comp ((c n).comp (σ n))
-  have hdist : ∀ n (a b : Ici (0 : ℝ)), a ≤ b → dist (G n a) (G n b) ≤ b - a := by
-    intro n a b hab
-    have hab' : 0 ≤ (b : ℝ) - a := sub_nonneg.2 (Subtype.coe_le_coe.2 hab)
-    have h := eVariationOn.edist_le (Ψ ∘ γ n) (s := Icc (σ n a : ℝ) (σ n b))
-      (left_mem_Icc.2 ((hσmono n).monotone hab)) (right_mem_Icc.2 ((hσmono n).monotone hab))
-    rw [hσspeed n a b hab, edist_dist, Function.comp_apply, Function.comp_apply, hγval, hγval,
-      ENNReal.ofReal_le_ofReal_iff hab'] at h
-    exact h
-  have hlip : ∀ n, LipschitzWith 1 (G n) := by
-    intro n
-    refine LipschitzWith.of_dist_le_mul fun a b ↦ ?_
-    have hL : ∀ a b : Ici (0 : ℝ), a ≤ b → dist (G n a) (G n b) ≤ (1 : ℝ≥0) * dist a b := by
-      intro a b hab
-      rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm,
-        abs_of_nonneg (sub_nonneg.2 (Subtype.coe_le_coe.2 hab)), NNReal.coe_one, one_mul]
-      exact hdist n a b hab
-    rcases le_total a b with hab | hba
-    · exact hL a b hab
-    · rw [dist_comm, dist_comm a]
-      exact hL b a hba
-  set Q : Ici (0 : ℝ) → Set (lp (fun _ : ι ↦ E × ℝ) ⊤) := fun x ↦
-    Ψ '' (Ψ ⁻¹' Metric.closedBall (Ψ p) ((x : ℝ) + 1))
-  have hQ : ∀ x, IsCompact (Q x) := fun x ↦
-    (fs.isCompact_preimage_closedBall w hwf _ _).image hΨc
-  have hGQ : ∀ᶠ n in atTop, G n ∈ {g : C(Ici (0 : ℝ), lp (fun _ : ι ↦ E × ℝ) ⊤) |
-      LipschitzWith 1 g ∧ ∀ x, g x ∈ Q x} := by
-    filter_upwards [((hΨc.tendsto p).comp hp).eventually (Metric.ball_mem_nhds (Ψ p) one_pos)]
-      with n hn
-    refine ⟨hlip n, fun x ↦ ⟨c n (σ n x), ?_, rfl⟩⟩
-    have h1 : dist (G n ⟨0, h0⟩) (G n x) ≤ (x : ℝ) := by
-      simpa using hdist n ⟨0, h0⟩ x (Subtype.coe_le_coe.1 x.2)
-    have h2 : G n ⟨0, h0⟩ = Ψ (c n ⟨0, h0⟩) := by
-      simp only [G, ContinuousMap.comp_apply, ContinuousMap.coe_mk, hσ0]
-    rw [h2] at h1
-    have h3 : dist (Ψ (c n ⟨0, h0⟩)) (Ψ p) < 1 := hn
-    rw [mem_preimage, Metric.mem_closedBall]
-    calc dist (Ψ (c n (σ n x))) (Ψ p) ≤ dist (G n x) (Ψ (c n ⟨0, h0⟩)) +
-          dist (Ψ (c n ⟨0, h0⟩)) (Ψ p) := dist_triangle _ _ _
-      _ ≤ (x : ℝ) + 1 := by rw [dist_comm] at h1; linarith
-  obtain ⟨Glim, hGlimS, φ, hφ, hlim⟩ :=
-    (ContinuousMap.isCompact_setOf_lipschitzWith 1 hQ).tendsto_subseq' hGQ.frequently
-  -- the limit curve
-  have : Nonempty M := ⟨p⟩
-  set Γ₀ : Ici (0 : ℝ) → M := fun x ↦ Function.invFun Ψ (Glim x)
-  have hΓ₀ : ∀ x, Ψ (Γ₀ x) = Glim x := fun x ↦ Function.invFun_eq (by
-    obtain ⟨y, -, hxy⟩ := hGlimS.2 x
-    exact ⟨y, hxy⟩)
-  have hcomp : Ψ ∘ Γ₀ = ⇑Glim := funext hΓ₀
-  have hΓ₀c : Continuous Γ₀ := hΨemb.isInducing.continuous_iff.2 (hcomp ▸ Glim.continuous)
-  set Γ : C(Ici (0 : ℝ), M) := ⟨Γ₀, hΓ₀c⟩
-  have hconv : Tendsto (fun n ↦ (c (φ n)).comp (σ (φ n))) atTop (𝓝 Γ) := by
-    rw [(ContinuousMap.isInducing_postcomp ⟨Ψ, hΨc⟩ hΨemb.isInducing).tendsto_nhds_iff]
-    have hfun : (ContinuousMap.comp ⟨Ψ, hΨc⟩ ∘ fun n ↦ (c (φ n)).comp (σ (φ n))) = G ∘ φ :=
-      funext fun n ↦ ContinuousMap.ext fun x ↦ rfl
-    have hΓG : (⟨Ψ, hΨc⟩ : C(M, lp (fun _ : ι ↦ E × ℝ) ⊤)).comp Γ = Glim := ContinuousMap.ext hΓ₀
-    rw [hfun, hΓG]
-    exact hlim
-  have heval : ∀ x : Ici (0 : ℝ), Tendsto (fun n ↦ c (φ n) (σ (φ n) x)) atTop (𝓝 (Γ x)) :=
-    fun x ↦ ((continuous_eval_const x).tendsto Γ).comp hconv
-  have heval0 : Tendsto (fun n ↦ c (φ n) ⟨0, h0⟩) atTop (𝓝 (Γ ⟨0, h0⟩)) := by
-    simpa [hσ0] using heval ⟨0, h0⟩
-  have hΓp : Γ ⟨0, h0⟩ = p := tendsto_nhds_unique heval0 (hp.comp hφ.tendsto_atTop)
-  set σ' : ℕ → ℝ → ℝ := fun n r ↦ (σ (φ n) (projIci 0 r) : ℝ)
-  have hσ'val : ∀ n r (hr : r ∈ Ici (0 : ℝ)), γ (φ n) (σ' n r) = c (φ n) (σ (φ n) ⟨r, hr⟩) :=
-    fun n r hr ↦ by simp only [σ', projIci_of_mem hr, hγval]
-  have hloc : ∀ a b, Icc a b ⊆ Ici (0 : ℝ) → ∀ W, IsOpen W → MapsTo (IciExtend Γ) (Icc a b) W →
-      ∀ᶠ n in atTop, MapsTo (fun t ↦ γ (φ n) (σ' n t)) (Icc a b) W := by
-    intro a b hsub W hW hmaps
-    have hQ' : IsCompact {x : Ici (0 : ℝ) | (x : ℝ) ∈ Icc a b} :=
-      isClosed_Ici.isClosedEmbedding_subtypeVal.isCompact_preimage isCompact_Icc
-    have hopen := ContinuousMap.isOpen_setOfPred_mapsTo hQ' hW
-    have hΓmem : MapsTo Γ {x : Ici (0 : ℝ) | (x : ℝ) ∈ Icc a b} W := fun x hx ↦ by
-      have h := hmaps hx
-      rwa [IciExtend_of_mem _ x.2] at h
-    filter_upwards [hconv (hopen.mem_nhds hΓmem)] with n hn r hr
-    simp only [hσ'val n r (hsub hr)]
-    exact hn (x := ⟨r, hsub hr⟩) hr
-  refine ⟨φ, fun n ↦ σ (φ n), Γ, hφ, fun n ↦ ⟨hσmono _, hσsurj _, hσ0 _⟩, ?_, ?_, hΓp, hconv⟩
-  · -- the limit is causal
-    refine hC.isCausalCurveOn_of_tendsto (γ := fun n ↦ γ (φ n)) (σ := σ') (Γ := IciExtend Γ)
-      (K := univ) hΨU (fun x _ ↦ fs.exists_dist_extChartAt_le w hw (mem_univ x)) ordConnected_Ici
-      (fun n ↦ hc (φ n))
-      (fun n a _ b _ hab ↦ Subtype.coe_le_coe.2 ((hσmono (φ n)).monotone (monotone_projIci hab)))
-      (fun n ↦ (continuous_subtype_val.comp ((σ (φ n)).continuous.comp
-        continuous_projIci)).continuousOn) (fun n r _ ↦ (σ (φ n) _).2)
-      (continuous_IciExtend_iff.2 Γ.continuous).continuousOn (mapsTo_univ _ _) (L := 1)
-      ?_ one_pos ?_ ?_ hloc
-    · intro a ha b hb
-      have hΨΓ : ∀ x, Ψ (Γ x) = Glim x := hΓ₀
-      have h := (hGlimS.1).dist_le_mul ⟨a, ha⟩ ⟨b, hb⟩
-      rw [← hΨΓ, ← hΨΓ] at h
-      simpa only [IciExtend_of_mem _ ha, IciExtend_of_mem _ hb, Subtype.dist_eq] using h
-    · refine Eventually.of_forall fun n a ha b hb hab ↦ ?_
-      have hab' : (⟨a, ha⟩ : Ici (0 : ℝ)) ≤ ⟨b, hb⟩ := hab
-      simp only [σ', projIci_of_mem ha, projIci_of_mem hb]
-      rw [one_mul, hσspeed (φ n) ⟨a, ha⟩ ⟨b, hb⟩ hab']
-    · intro r hr
-      simp only [hσ'val _ _ hr, IciExtend_of_mem _ hr]
-      exact heval ⟨r, hr⟩
-  · -- the limit is future inextendible
-    intro x _ htend
-    obtain ⟨ω, hω⟩ := (C.cone x).exists_pos (E := E) (C.blunt x) (hC.isClosed_insert_zero_cone x)
-    obtain ⟨c₀, hc₀, hev⟩ := hC.exists_eventually_mul_norm_le hω
-    obtain ⟨N, hN, A, hA⟩ := hΨU x
-    have hN' : ∀ᶠ y in 𝓝 x, y ∈ N := hN
-    have hsrc : ∀ᶠ y in 𝓝 x, y ∈ (chartAt H x).source := chart_source_mem_nhds H x
-    have hωc : ∀ᶠ y in 𝓝 x, dist (ω (extChartAt I x y)) (ω (extChartAt I x x)) < 1 :=
-      Metric.tendsto_nhds.1 (ω.continuous.continuousAt.comp (continuousAt_extChartAt x)) 1 one_pos
-    obtain ⟨W, hWP, hWo, hxW⟩ := eventually_nhds_iff.1 (((hsrc.and hev).and hN').and hωc)
-    obtain ⟨T, hT⟩ := eventually_atTop.1 (htend (hWo.mem_nhds hxW))
-    set b : ℝ := T + 2 * ((A : ℝ) + 1) / c₀ + 1
-    have hTb : (T : ℝ) ≤ b := by
-      have : 0 ≤ 2 * ((A : ℝ) + 1) / c₀ := by positivity
-      linarith
-    have hb0 : b ∈ Ici (0 : ℝ) := le_trans T.2 hTb
-    have hsub : Icc (T : ℝ) b ⊆ Ici (0 : ℝ) := fun r hr ↦ le_trans T.2 hr.1
-    have hmapsΓ : MapsTo (IciExtend Γ) (Icc (T : ℝ) b) W := fun r hr ↦ by
-      exact hT ⟨r, hsub hr⟩ (Subtype.coe_le_coe.1 hr.1)
-    obtain ⟨n, hn⟩ := (hloc T b hsub W hWo hmapsΓ).exists
-    -- the approximant on `[σ T, σ b]` is a causal curve in `W`
-    have hle : σ' n T ≤ σ' n b :=
-      Subtype.coe_le_coe.2 ((hσmono (φ n)).monotone (monotone_projIci hTb))
-    have hcaus : C.IsCausalCurveOn (γ (φ n)) (Icc (σ' n T) (σ' n b)) :=
-      (hc (φ n)).mono (Icc_subset_Ici_iff hle |>.2 (σ (φ n) _).2) ordConnected_Icc
-    have hmaps : MapsTo (γ (φ n)) (Icc (σ' n T) (σ' n b)) W := by
-      intro r hr
-      have hσc : ContinuousOn (σ' n) (Icc (T : ℝ) b) := (continuous_subtype_val.comp
-        ((σ (φ n)).continuous.comp continuous_projIci)).continuousOn
-      obtain ⟨r', hr', rfl⟩ := intermediate_value_Icc hTb hσc hr
-      exact hn hr'
-    have hvarφ := hcaus.eVariationOn_le hc₀ (fun y hy ↦ (hWP y hy).1.1.1)
-      (fun y hy ↦ (hWP y hy).1.1.2) hle hmaps
-    have hvarΨ : eVariationOn (Ψ ∘ γ (φ n)) (Icc (σ' n T) (σ' n b)) ≤
-        ENNReal.ofReal ((A : ℝ) + 1) *
-          eVariationOn (extChartAt I x ∘ γ (φ n)) (Icc (σ' n T) (σ' n b)) := by
-      refine eVariationOn.le_mul_of_edist_le fun y hy z hz ↦ ?_
-      simp only [Function.comp_apply]
-      rw [edist_dist, edist_dist, ← ENNReal.ofReal_mul (by positivity)]
-      refine ENNReal.ofReal_le_ofReal ((hA _ (hWP _ (hmaps hy)).1.2 _
-        (hWP _ (hmaps hz)).1.2).trans ?_)
-      gcongr
-      linarith
-    have hspeedn : eVariationOn (Ψ ∘ γ (φ n)) (Icc (σ' n T) (σ' n b)) =
-        ENNReal.ofReal (b - T) := by
-      have hTb' : T ≤ (⟨b, hb0⟩ : Ici (0 : ℝ)) := Subtype.coe_le_coe.1 hTb
-      simp only [σ', projIci_of_mem T.2, projIci_of_mem hb0]
-      exact hσspeed (φ n) T ⟨b, hb0⟩ hTb'
-    have hω1 := (hWP _ (hmaps (right_mem_Icc.2 hle))).2
-    have hω2 := (hWP _ (hmaps (left_mem_Icc.2 hle))).2
-    rw [Real.dist_eq, abs_lt] at hω1 hω2
-    have hchain : ENNReal.ofReal (b - T) ≤ ENNReal.ofReal (((A : ℝ) + 1) * (2 / c₀)) := by
-      calc ENNReal.ofReal (b - T) = eVariationOn (Ψ ∘ γ (φ n)) (Icc (σ' n T) (σ' n b)) :=
-            hspeedn.symm
-        _ ≤ ENNReal.ofReal ((A : ℝ) + 1) *
-            eVariationOn (extChartAt I x ∘ γ (φ n)) (Icc (σ' n T) (σ' n b)) := hvarΨ
-        _ ≤ ENNReal.ofReal ((A : ℝ) + 1) * ENNReal.ofReal (2 / c₀) := by
-          gcongr
-          refine hvarφ.trans (ENNReal.ofReal_le_ofReal ?_)
-          gcongr
-          linarith
-        _ = _ := (ENNReal.ofReal_mul (by positivity)).symm
-    rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at hchain
-    have : (b : ℝ) - T = 2 * ((A : ℝ) + 1) / c₀ + 1 := by simp only [b]; ring
-    rw [this] at hchain
-    have h2 : ((A : ℝ) + 1) * (2 / c₀) = 2 * ((A : ℝ) + 1) / c₀ := by ring
-    linarith
+variable (C) in
+/-- **Limit curve theorem for causal paths** (O'Neill, Lemma 14.14, with a genuine limit curve;
+Minguzzi, Theorem 2.14 (i)). In a closed cone structure, let causal paths `c n` lie in a compact set
+`K` on which strong causality holds, with initial points converging to `p` and final points to
+`q ≠ p`. Then a subsequence, after increasing reparametrizations `σ n` of `[0, 1]`, converges
+uniformly to a causal path from `p` to `q`.
+
+O'Neill only obtains a broken geodesic and a length inequality, for a smooth metric; Minguzzi needs
+a complete Riemannian metric `h` and `h`-arc-length parametrizations in the statement. Here the
+convergence is in `C(unitInterval, M)` with the compact-open topology, and only the closedness of
+the cone structure is used. -/
+theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (hK : IsCompact K)
+    (hSC : C.IsStronglyCausalOn K) {c : ℕ → C(unitInterval, M)} (hc : ∀ n, C.IsCausalPath (c n))
+    (hcK : ∀ n t, c n t ∈ K) {p q : M} (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p))
+    (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q)) (hpq : p ≠ q) :
+    ∃ (φ : ℕ → ℕ) (σ : ℕ → C(unitInterval, unitInterval)) (Γ : C(unitInterval, M)),
+      StrictMono φ ∧ (∀ n, StrictMono (σ n) ∧ σ n 0 = 0 ∧ σ n 1 = 1) ∧
+      C.IsCausalPath Γ ∧ Γ 0 = p ∧ Γ 1 = q ∧
+      Tendsto (fun n ↦ (c (φ n)).comp (σ n)) atTop (𝓝 Γ) := by
+  obtain ⟨t, ⟨fs⟩⟩ := SmoothBumpCovering.exists_of_isCompact (I := I) hK
+  have hw : ∀ i : t, (fun _ ↦ (1 : ℝ)) i ≠ 0 := fun _ ↦ one_ne_zero
+  obtain ⟨Lb, hLb⟩ := hC.exists_eVariationOn_le hK hSC (fs.exists_dist_lpEmbedding_le fun _ ↦ 1)
+  exact exists_tendsto_isCausalPath_of_eVariationOn_le (C := C) (fun _ ↦ hC)
+    (fun _ ↦ antitone_const)
+    (fun _ ↦ iInf_const.symm) (fs.exists_dist_lpEmbedding_le _) hK
+    (fun x hx ↦ fs.exists_dist_extChartAt_le _ hw hx) (fs.injOn_lpEmbedding _ hw) hc hcK
+    (fun n ↦ hLb _ 0 1 (hc n) fun _ _ ↦ hcK n _) hp hq hpq
 
 end Limit
 

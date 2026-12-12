@@ -155,6 +155,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.InextendibleLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LimitCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
