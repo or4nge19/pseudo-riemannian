@@ -20,8 +20,8 @@ inner-product fibres it is supplied by `InnerProductSpace.toPseudoInnerProductSp
 Mathlib's *own* `Inner` instance. So a Riemannian bundle satisfies that class with no adapter, and
 `inner ℝ` denotes the same function on the nose.
 
-Consequently the smoothness results for the scalar product — `ContMDiffWithinAt.inner_bundle` and
-friends — are not restated here: they are the general statements of the pseudo-Riemannian bundle
+Consequently the smoothness results for the scalar product — `ContMDiffWithinAt.pseudoInner_bundle`
+and friends — are not restated here: they are the general statements of the pseudo-Riemannian bundle
 file, under exactly these names.
 
 If the fibers of a bundle `E` have a preexisting topology (like the tangent bundle), one cannot

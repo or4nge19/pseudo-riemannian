@@ -28,7 +28,7 @@ field of bilinear forms `B` parallel and `∇`, `∇'` have the same torsion, th
 `B(D(u, v), w) = ((∇_u B)(v, w) + (∇_v B)(u, w) - (∇_w B)(u, v)) / 2`, where `∇B` is the
 derivative of `B` for `∇`. When `B` is nondegenerate this determines `D`; for the Levi-Civita
 connections of a family of metrics it gives the first variation of the Levi-Civita connection
-(`CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_difference`).
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.hasDerivAt_difference`).
 
 ## Main statements
 

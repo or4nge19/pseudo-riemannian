@@ -205,7 +205,7 @@ of density `ρ = ρ₀ (a / s)³` and pressure `0`. -/
 theorem satisfiesEinstein_flrwMetric :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    (CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
         (timeAxis t₁ × S³)).SatisfiesEinstein Λ (8 * π * G)
       (perfectFluid (fun x ↦ ρ₀ * (a / s x.1) ^ 3) 0
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁)))) :=

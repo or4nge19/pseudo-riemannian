@@ -125,8 +125,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covB 1]
   [ContMDiffCovariantDerivative covF 1]
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 
 include hW hcov hcovB hcovF
 
@@ -223,7 +223,7 @@ theorem scalarCurvature_eq_of_finrank_eq_one (hf : CMDiffAt 2 f x.1) :
   have hf0 := hW.ne_zero x.1
   rw [hW.scalarCurvature_eq hcov hcovB hcovF hf, scalarCurvature_eq_zero_of_finrank_eq_one hB,
     covF.scalarCurvature_eq_mul_finrank hRicF,
-    hcovB.isMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
+    hcovB.isPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
     inner_gradient_self_of_finrank_eq_one hB f ht0]
   field_simp
   ring
@@ -258,7 +258,7 @@ theorem einsteinTensor_inrT_inrT_of_finrank_eq_one (hf : CMDiffAt 2 f x.1)
   have hf0 := hW.ne_zero x.1
   rw [hW.einsteinTensor_inrT_inrT_of_ricci_eq hcov hcovB hcovF hf hRicF,
     hW.scalarCurvature_eq_of_finrank_eq_one hcov hcovB hcovF hB hRicF ht hf,
-    hcovB.isMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
+    hcovB.isPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
     inner_gradient_self_of_finrank_eq_one hB f ht0]
   field_simp
   ring
@@ -418,7 +418,7 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
           covB.scalarCurvature x.1 / 2 + Λ = 0 := by
   have hf0 := hW.ne_zero x.1
   have hd : (finrank ℝ EF : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
-  have hRicB := hcovB.isMetricCompatible.ricci_eq_smul_of_finrank_eq_two hB x.1
+  have hRicB := hcovB.isPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two hB x.1
   have hscal := hW.scalarCurvature_eq hcov hcovB hcovF hf
   rw [covF.scalarCurvature_eq_mul_finrank hRicF] at hscal
   have hiB : ∀ a b : TangentSpace IB x.1, (PseudoInnerProductSpace.innerSL :
@@ -435,7 +435,7 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
       TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
         k • PseudoInnerProductSpace.innerSL → covB.laplacian f x.1 = 2 * k := by
     intro k hk
-    rw [hcovB.isMetricCompatible.laplacian_eq_trace_hessian hf]
+    rw [hcovB.isPseudoMetricCompatible.laplacian_eq_trace_hessian hf]
     change PseudoInnerProductSpace.metricTrace (covB.hessian (trivial IB B ℝ) f x.1 :
       TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) = _
     rw [hk, PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_innerSL,

@@ -70,7 +70,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 /-- The geodesic equation of a pseudosphere: for every Levi-Civita connection of the induced
 metric, a curve has zero acceleration at `t` exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`. -/
-theorem acceleration_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
+theorem acceleration_eq_zero_iff (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {t : ℝ}
     (hγ : ContMDiffAt 𝓘(ℝ) (𝓡 n) 2 γ t) :
     cov.acceleration γ t = 0 ↔
@@ -83,7 +83,7 @@ theorem acceleration_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
 /-- A curve given by an ambient solution of the geodesic equation is a geodesic: if
 `ι ∘ γ = σ` with `σ` of class `C²` and `σ'' = -(⟪σ', σ'⟫ / c) σ`, then `γ` has zero acceleration
 everywhere. -/
-theorem acceleration_eq_zero_of_coe_eq (hcov : cov.IsLeviCivitaConnection)
+theorem acceleration_eq_zero_of_coe_eq (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {σ : ℝ → V} (hγσ : ∀ u, (γ u : V) = σ u)
     (hσ : ContDiff ℝ 2 σ)
     (hode : ∀ u, deriv (deriv σ) u = -(⟪deriv σ u, deriv σ u⟫ / c) • σ u) (t : ℝ) :
@@ -138,7 +138,7 @@ theorem add_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0) (hw 
 `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = c`, the curve
 `u ↦ cos (a (u - t₀)) x + sin (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared speed
 `a² c`. In de Sitter space (`c > 0`) these are the spacelike geodesics. -/
-theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsLeviCivitaConnection)
+theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = c) (a t₀ : ℝ)
     (hγ : ∀ u, (γ u : V) = Real.cos (a * (u - t₀)) • (x : V) + Real.sin (a * (u - t₀)) • w)
@@ -175,7 +175,7 @@ theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsLeviCivitaConnectio
 through `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = -c`, the curve
 `u ↦ cosh (a (u - t₀)) x + sinh (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared
 speed `-a² c`. In de Sitter space (`c > 0`) these are the timelike geodesics. -/
-theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsLeviCivitaConnection)
+theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = -c) (a t₀ : ℝ)
     (hγ : ∀ u, (γ u : V) = Real.cosh (a * (u - t₀)) • (x : V) + Real.sinh (a * (u - t₀)) • w)
@@ -211,7 +211,7 @@ theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsLeviCivitaConnect
 /-- Null lines are geodesics (O'Neill, Proposition 4.28, case of a degenerate plane): through
 `x` in the direction of a null `w ⊥ x`, the line `u ↦ x + (u - t₀) w` lies on the pseudosphere
 and is a geodesic. -/
-theorem acceleration_eq_zero_of_coe_eq_add_smul (hcov : cov.IsLeviCivitaConnection)
+theorem acceleration_eq_zero_of_coe_eq_add_smul (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hw : ⟪w, w⟫ = 0) (t₀ : ℝ) (hγ : ∀ u, (γ u : V) = (x : V) + (u - t₀) • w) (t : ℝ) :
     cov.acceleration γ t = 0 := by
@@ -248,7 +248,7 @@ Proposition 4.28): for every tangent vector `v` at `x` and every time `t₀` the
 curve defined on all of `ℝ`, of velocity `v` at `t₀` and zero acceleration everywhere, with values
 in the plane spanned by `x` and `dι v`. It is an ellipse, a hyperbola or a null line according as
 `⟪dι v, dι v⟫ / c` is positive, negative or zero. -/
-theorem exists_acceleration_eq_zero (hcov : cov.IsLeviCivitaConnection)
+theorem exists_acceleration_eq_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     (v : TangentBundle (𝓡 n) (pseudosphere V c)) (t₀ : ℝ) :
     ∃ γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯, ContMDiff 𝓘(ℝ) (𝓡 n) ∞ γ ∧
       velocity (𝓡 n) γ t₀ = v ∧ (∀ t, cov.acceleration γ t = 0) ∧
@@ -347,7 +347,7 @@ variable [ContMDiffCovariantDerivative cov 1]
 connected open parameter domain, a curve of zero acceleration stays in the plane through `0`
 spanned by its position `γ t₀` and its velocity `(ι ∘ γ)'(t₀)` at any time `t₀` of the domain. By
 uniqueness it agrees there with the plane geodesic of `exists_acceleration_eq_zero`. -/
-theorem coe_mem_span_of_acceleration_eq_zero (hcov : cov.IsLeviCivitaConnection)
+theorem coe_mem_span_of_acceleration_eq_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     {γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯} {s : Set ℝ} (hs : IsOpen s)
     (hsc : IsPreconnected s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) (𝓡 n) 2 γ t)
     (ha : ∀ t ∈ s, cov.acceleration γ t = 0) {t₀ : ℝ} (ht₀ : t₀ ∈ s) :

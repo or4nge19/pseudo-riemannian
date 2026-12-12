@@ -296,7 +296,7 @@ variable {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
 
 /-- **Weingarten's identity** for a normal section `ξ` along `ι`:
 `⟪D̄_u ξ, dι v⟫ = -⟪ξ, II(u, v)⟫`. -/
-theorem inner_pullback_normal (h : IsIsometricImmersion ι) (hcovN : covN.IsMetricCompatible)
+theorem inner_pullback_normal (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoMetricCompatible)
     {ξ : Π y, ((ι : M → N) *ᵖ (TangentSpace J)) y}
     (hξ : ∀ y (w : TangentSpace I y), inner ℝ (ξ y) (mfderivAlong I J ι y w) = 0) {x : M}
     (hξx : MDifferentiableAt I (I.prod 𝓘(ℝ, E'))
@@ -347,7 +347,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 connection of `N`. The Koszul formula of `M` is evaluated in `N`, where the brackets are the
 torsion of `D̄` along `ι`. -/
 theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u v : TangentSpace I x) :
     inner ℝ (cov Y x u) v =
       inner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u)
@@ -359,7 +359,7 @@ theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
   have hXx : X x = u := extend_apply_self _ u
   have hZx : Z x = v := extend_apply_self _ v
   have hι : ContMDiffAt I J 2 ι x := h.contMDiffAt x (by simp)
-  have hD := hcovN.isMetricCompatible.pullback ι
+  have hD := hcovN.isPseudoMetricCompatible.pullback ι
   have K := hcov.apply_eq I hX hY hZ
   have hpair (A B : Π y, TangentSpace I y) :
       (fun y ↦ inner ℝ (A y) (B y)) =
@@ -398,7 +398,7 @@ theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
 /-- The tangential part of the induced derivative is the Levi-Civita connection of `M`
 (O'Neill, Lemma 4.3): `D_u Y = tan D̄_u (dι Y)`, read through the adjoint of `dι`. -/
 theorem adjoint_pullback_apply (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     PseudoInnerProductSpace.adjoint (mfderivAlong I J ι x)
         (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u) = cov Y x u := by
@@ -410,7 +410,7 @@ theorem adjoint_pullback_apply (h : IsIsometricImmersion ι)
 into its tangential part, the pushforward of the Levi-Civita derivative of `M`, and its normal
 part, the shape tensor: `D̄_u (dι Y) = dι (∇_u Y) + II(u, Y x)`. -/
 theorem pullback_mfderivAlong (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u =
       mfderivAlong I J ι x (cov Y x u) + h.shapeTensor covN x u (Y x) := by
@@ -439,7 +439,7 @@ curvature of `N` corrected by the shape tensor,
 in the curvature convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (O'Neill's `R_{XY}` is its
 negative). -/
 theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) (x : M)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w t : TangentSpace I x) :
     inner ℝ (cov.curvatureTensor x u v w) t =
       inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
@@ -493,7 +493,7 @@ theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
       rw [← add_apply, ← (covN.pullback ι).isCovariantDerivativeOnUniv.add hdιW hS,
         (covN.pullback ι).isCovariantDerivativeOnUniv.congr_of_eventuallyEq
           (mdifferentiableAt_add_section hdιW hS) hDZ univ_mem hev]
-    have hwein := h.inner_pullback_normal hcovN.isMetricCompatible (ξ := S)
+    have hwein := h.inner_pullback_normal hcovN.isPseudoMetricCompatible (ξ := S)
       (fun y w ↦ h.inner_shapeTensor_mfderivAlong covN y (B y) (Z y) w) hS (A x) t
     rw [h.inner_apply_eq_inner_pullback hcovN hcov hW, eq_sub_of_add_eq hsum,
       PseudoInnerProductSpace.inner_sub_left, hwein]

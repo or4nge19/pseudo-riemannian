@@ -28,7 +28,7 @@ Let `M` be a boundaryless manifold, `φ = extChartAt I x₀` a chart, `x` a poin
   `div X = |g|^{-1/2} ∂_i (|g|^{1/2} X^i)`.
 
 The Levi-Civita case is the general one with `Γ` the Christoffel symbols of the metric in the
-chart (`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`), whose
+chart (`CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`), whose
 contraction is the logarithmic derivative of `m` (`PseudoRiemannian.trace_christoffel_flip_eq_div`).
 Since `tr (D (m • X̂)) = D m (X̂) + m tr (D X̂)`, it says that the Levi-Civita divergence is the
 divergence of the volume density, `θ_X (m dx) = (div X) m dx` in the chart (O'Neill, Lemma 7.21
@@ -38,9 +38,9 @@ and Exercise 7.5).
 
 * `CovariantDerivative.divergence_eq_trace_fderiv_add_trace_connectionCoeff`: the divergence
   in a chart, for any connection on `TM`.
-* `CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_add_fderiv_sqrt_div`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_eq_trace_fderiv_add_fderiv_sqrt_div`:
   the Levi-Civita divergence in a chart, `div X = tr (D X̂) + D m (X̂) / m`.
-* `CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`: the
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`: the
   divergence of the volume density, `div X = tr (D (m • X̂)) / m`.
 
 ## Implementation notes
@@ -113,7 +113,7 @@ theorem divergence_eq_trace_fderiv_add_trace_connectionCoeff
 
 end CovariantDerivative
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -124,7 +124,7 @@ variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 `div X = tr (D X̂) + D m (X̂) / m` with `m = √|det G|` the volume density of the metric in the
 chart, read on any basis `b`. The Christoffel symbols contract to `D m / m`
 (`trace_christoffel_flip_eq_div`). -/
-theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsLeviCivitaConnection)
+theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsPseudoLeviCivitaConnection)
     (hx : x ∈ (chartAt H x₀).source) (hX : MDiffAt (T% X) x) :
     cov.divergence X x =
       LinearMap.trace ℝ E (fderiv ℝ
@@ -153,7 +153,7 @@ theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsLeviCivitaC
 signature: `div X = tr (D (m • X̂)) / m`, i.e. `div X = |g|^{-1/2} ∂_i (|g|^{1/2} X^i)`, by the
 Leibniz rule `tr (D (m • X̂)) = m tr (D X̂) + D m (X̂)`; `m ≠ 0` since the metric is
 nondegenerate. -/
-theorem divergence_eq_trace_fderiv_sqrt_smul_div (hcov : cov.IsLeviCivitaConnection)
+theorem divergence_eq_trace_fderiv_sqrt_smul_div (hcov : cov.IsPseudoLeviCivitaConnection)
     (hx : x ∈ (chartAt H x₀).source) (hX : MDiffAt (T% X) x) :
     cov.divergence X x =
       LinearMap.trace ℝ E (fderiv ℝ
@@ -209,4 +209,4 @@ theorem divergence_eq_trace_fderiv_sqrt_smul_div (hcov : cov.IsLeviCivitaConnect
   rw [hD, toLinearMap_add, toLinearMap_smul, map_add, map_smul, htr, smul_eq_mul]
   field_simp
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

@@ -115,7 +115,7 @@ theorem isTransverseTraceless_axialTT {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ
       |>.metric |>.toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓡 3) : S³ → Type _)},
-      cov.IsLeviCivitaConnection → cov.IsTransverseTraceless (axialTT a ψ) := by
+      cov.IsPseudoLeviCivitaConnection → cov.IsTransverseTraceless (axialTT a ψ) := by
   let h := isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha
   let _ := h.metric.toPseudoInnerProductSpace
   intro cov hcov

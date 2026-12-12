@@ -31,7 +31,7 @@ base data of a Robertson–Walker spacetime. Nothing depends on the sign of the 
   `scalarCurvature_eq_zero_of_finrank_eq_one`.
 * `CovariantDerivative.hessian_trivial_eq_smul_innerSL_of_finrank_eq_one`:
   `H^f = (H^f(t, t) / ⟪t, t⟫) g`.
-* `CovariantDerivative.IsMetricCompatible.laplacian_eq_of_finrank_eq_one`:
+* `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one`:
   `Δf = H^f(t, t) / ⟪t, t⟫`.
 * `PseudoRiemannian.inner_gradient_self_of_finrank_eq_one`: `⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫`.
 -/
@@ -111,9 +111,9 @@ theorem hessian_trivial_eq_smul_innerSL_of_finrank_eq_one (hE : finrank ℝ E = 
 
 /-- The Laplacian on a line: `Δf = H^f(t, t) / ⟪t, t⟫` for a metric-compatible connection
 and any nonzero `t`; on a time axis with `⟪t, t⟫ = -1`, `Δf = -f̈`. -/
-theorem IsMetricCompatible.laplacian_eq_of_finrank_eq_one
+theorem IsPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-    (hcov : cov.IsMetricCompatible) (hE : finrank ℝ E = 1) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+    (hcov : cov.IsPseudoMetricCompatible) (hE : finrank ℝ E = 1) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     {t : TangentSpace I x} (ht : t ≠ 0) :
     cov.laplacian f x = (cov.hessian (trivial I M ℝ) f x t t : ℝ) / inner ℝ t t := by
   have hx : finrank ℝ (TangentSpace I x) = 1 := hE

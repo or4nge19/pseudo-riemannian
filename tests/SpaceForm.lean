@@ -15,9 +15,10 @@ locally homogeneous, any two points having isometric neighbourhoods, through a `
 diffeomorphism `exp_p' ∘ L ∘ exp_p⁻¹`. All instance hypotheses of the general statements are
 discharged by the library's instances on the pseudosphere and its Levi-Civita connection, and
 Sylvester's classification supplies `L`. The local forms are checked too: the Hessian of a
-function pulls back along such a `Ψ` (`IsLeviCivitaConnection.hessian_comp_partialDiffeomorph`),
-and the vacuum dilatons near any point are `η (Y, Ψ ·)` for a unique `Y` (Cui–Kolchmeyer (4.62)
-through V6, `exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`).
+function pulls back along such a `Ψ`
+(`IsPseudoLeviCivitaConnection.hessian_comp_partialDiffeomorph`), and the vacuum dilatons near any
+point are `η (Y, Ψ ·)` for a unique `Y` (Cui–Kolchmeyer (4.62) through V6,
+`exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`).
 -/
 
 public noncomputable section
@@ -34,7 +35,7 @@ theorem dS2_locally_homogeneous (p p' : dS₂) :
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
         inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w :=
   exists_isometric_partialDiffeomorph_dS2 (finrank_euclideanSpace_fin)
-    (isLeviCivitaConnection_leviCivitaConnection _) le_rfl scalarCurvature_dS2 p p'
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) le_rfl scalarCurvature_dS2 p p'
 
 /-- **The Hessian pulls back along the local isometries of `dS₂`**: for the isometric partial
 diffeomorphisms of `dS2_locally_homogeneous` and any `C²` function `φ` near `Ψ x`. -/
@@ -43,11 +44,11 @@ theorem hessian_comp_dS2 {Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ 
       inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w)
     {x : dS₂} (hx : x ∈ Ψ.source) {φ : dS₂ → ℝ} (hφ : ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ (Ψ x))
     (a b : TangentSpace (𝓡 2) x) :
-    (leviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) (φ ∘ Ψ) x a b =
-      (leviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) φ (Ψ x)
+    (pseudoLeviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) (φ ∘ Ψ) x a b =
+      (pseudoLeviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) φ (Ψ x)
         (mfderiv (𝓡 2) (𝓡 2) Ψ x a) (mfderiv (𝓡 2) (𝓡 2) Ψ x b) :=
-  (isLeviCivitaConnection_leviCivitaConnection _).hessian_comp_partialDiffeomorph
-    (isLeviCivitaConnection_leviCivitaConnection _) (by norm_num) rfl hΨ hx hφ a b
+  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _).hessian_comp_partialDiffeomorph
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (by norm_num) rfl hΨ hx hφ a b
 
 /-- **Vacuum dilatons near a point, through V6** (CK (4.62) for abstract surfaces), on `dS₂`
 itself: around every `p`, the vacuum solutions on connected open subsets of the source of the
@@ -57,11 +58,11 @@ theorem dS2_vacuum_near (p p' : dS₂) :
       (∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
         inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w) ∧
       ∀ V ⊆ Ψ.source, IsOpen V → IsPreconnected V → V.Nonempty → ∀ (κ : ℝ) (φ : dS₂ → ℝ),
-        (IsSolutionOn (leviCivitaConnection (𝓡 2) dS₂) 1 κ 0 V φ ↔
+        (IsSolutionOn (pseudoLeviCivitaConnection (𝓡 2) dS₂) 1 κ 0 V φ ↔
           (∀ x ∈ V, ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ x) ∧
             ∃! Y : Fin 3 → ℝ, ∀ x ∈ V, φ x = QuadraticMap.associated η Y (Ψ x)) :=
   exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff finrank_euclideanSpace_fin
-    (isLeviCivitaConnection_leviCivitaConnection _) le_rfl
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) le_rfl
     (Filter.Eventually.of_forall scalarCurvature_dS2) p'
 
 end SpaceFormTest

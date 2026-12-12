@@ -62,8 +62,8 @@ makes it a tensor, `CovariantDerivative.curvatureTensor`.
   `Ric - (scal / 2) g` is his `G` (Definition 12.1). Constant curvature `K` reads
   `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` (his Corollary 3.43, with the sign of `R` changed), and
   the round unit `n`-sphere has `K = 1` and `scal = n (n - 1)`
-  (`PseudoRiemannian.hasConstantCurvature_leviCivitaConnection_sphere`,
-  `PseudoRiemannian.scalarCurvature_leviCivitaConnection_sphere`).
+  (`PseudoRiemannian.hasConstantCurvature_pseudoLeviCivitaConnection_sphere`,
+  `PseudoRiemannian.scalarCurvature_pseudoLeviCivitaConnection_sphere`).
 * The Laplacian is `Δf = div (grad f)` (`CovariantDerivative.laplacian`, from
   `CovariantDerivative.divergence` and `PseudoRiemannian.gradient`), O'Neill's Definition 3.50.
   The geometer's Laplacian is its negative.

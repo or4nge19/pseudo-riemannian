@@ -54,8 +54,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {cov : CovariantDerivative (IB.prod IF) (EB × EF) (TangentSpace (IB.prod IF) : B × F → Type _)}
   {covB : CovariantDerivative IB EB (TangentSpace IB : B → Type _)}
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 
 include hW hcov hcovB hcovF
 
@@ -102,7 +102,7 @@ theorem divergence_liftB {x : B × F} (hf : MDiffAt f x.1)
     cov.divergence (liftB IB IF (F := F) X) x = covB.divergence X x.1 +
       Module.finrank ℝ EF * (mvfderiv IB f x.1 (X x.1) / f x.1) := by
   simpa using hW.divergence_liftB_add_liftF hcov hcovB
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection IF) hf (V := 0) hX
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection IF) hf (V := 0) hX
     (mdifferentiableAt_zeroSection ..)
 
 end

@@ -117,13 +117,13 @@ example (p v : P) (n : ℕ∞ω) (hn : n + 1 ≤ ∞) :
   (trivialTangent ℝ P).contMDiff_acceleration (line p v) (line_smooth p v (n + 2)) hn
 
 -- Constant-form compatibility is proved for the actual flat tangent connection.
-example : (trivialTangent ℝ P).IsLeviCivitaConnection :=
-  isLeviCivitaConnection_trivialTangent
+example : (trivialTangent ℝ P).IsPseudoLeviCivitaConnection :=
+  isPseudoLeviCivitaConnection_trivialTangent
 
 example (p v : P) (a b : ℝ) :
     inner ℝ (velocity I (line p v) a).2 (velocity I (line p v) a).2 =
       inner ℝ (velocity I (line p v) b).2 (velocity I (line p v) b).2 :=
-  inner_velocity_eq_of_acceleration_eq_zero isMetricCompatible_trivialTangent
+  inner_velocity_eq_of_acceleration_eq_zero isPseudoMetricCompatible_trivialTangent
     isOpen_univ isPreconnected_univ (fun t _ ↦ line_smooth p v 2 t)
     (fun t _ ↦ acceleration_line p v t) (Set.mem_univ a) (Set.mem_univ b)
 
@@ -133,7 +133,7 @@ example (p v : P) (a b : ℝ) :
       inner ℝ (KillingRegression.boost (line p v b))
         (show TangentSpace I (line p v b) from (velocity I (line p v) b).2) :=
   KillingRegression.boost_isKilling.inner_velocity_eq_of_acceleration_eq_zero
-    isMetricCompatible_trivialTangent torsion_trivialTangent_eq_zero
+    isPseudoMetricCompatible_trivialTangent torsion_trivialTangent_eq_zero
     isOpen_univ isPreconnected_univ (fun t _ ↦ line_smooth p v 2 t)
     (fun t _ ↦ acceleration_line p v t) (Set.mem_univ a) (Set.mem_univ b)
 

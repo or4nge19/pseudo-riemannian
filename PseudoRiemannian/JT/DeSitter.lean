@@ -124,15 +124,15 @@ scoped instance connectedSpace_dS2 : ConnectedSpace dS₂ :=
 
 /-- `dS₂` has constant curvature `1`, for its Levi-Civita connection. -/
 theorem hasConstantCurvature_dS2 :
-    (CovariantDerivative.leviCivitaConnection (𝓡 2) dS₂).HasConstantCurvature 1 := by
-  simpa using hasConstantCurvature_leviCivitaConnection_pseudosphere (V := Fin 3 → ℝ) (c := 1)
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 2) dS₂).HasConstantCurvature 1 := by
+  simpa using hasConstantCurvature_pseudoLeviCivitaConnection_pseudosphere (V := Fin 3 → ℝ) (c := 1)
     (n := 2)
 
 /-- The scalar curvature of `dS₂` is `R = 2`, the equation of motion of the dilaton
 ([CK], (4.59)): `n (n - 1) / c` with `n = 2`, `c = 1`. -/
 theorem scalarCurvature_dS2 (x : dS₂) :
-    (CovariantDerivative.leviCivitaConnection (𝓡 2) dS₂).scalarCurvature x = 2 := by
-  rw [scalarCurvature_leviCivitaConnection_pseudosphere]
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 2) dS₂).scalarCurvature x = 2 := by
+  rw [scalarCurvature_pseudoLeviCivitaConnection_pseudosphere]
   norm_num
 
 end
@@ -161,19 +161,19 @@ surface, `C^n` with `3 ≤ n` on a `C^(n+2)` manifold, of scalar curvature `2` n
 neighbourhood mapped onto a neighbourhood of any prescribed `p' ∈ dS₂` by a `C^n` isometric
 partial diffeomorphism sending `p` to `p'`. The curvature is then constant `1` near `p`
 (`R = (scal / 2)(…)` in dimension two), as is that of `dS₂`, and both have dimension two and index
-one, so O'Neill's Corollary 8.15 applies (`IsLeviCivitaConnection`'s
+one, so O'Neill's Corollary 8.15 applies (`IsPseudoLeviCivitaConnection`'s
 `exists_isometric_partialDiffeomorph_of_index_eq_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph_dS2_of_eventually [IsLorentzian I M]
-    (hdim : finrank ℝ E = 2) (hcov : cov.IsLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
+    (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
         inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w := by
   have hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt 1 x := hscal.mono fun x hx ↦ by
-    have h := hcov.isMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two hdim x
+    have h := hcov.isPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two hdim x
     rwa [hx, div_self two_ne_zero] at h
   exact hcov.exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
-    (isLeviCivitaConnection_leviCivitaConnection _) hn hK
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hn hK
     (.of_forall hasConstantCurvature_dS2) (by rw [hdim, finrank_euclideanSpace_fin])
     (by rw [PseudoRiemannian.index_eq_one, PseudoRiemannian.index_eq_one])
 
@@ -181,7 +181,7 @@ theorem exists_isometric_partialDiffeomorph_dS2_of_eventually [IsLorentzian I M]
 `exists_isometric_partialDiffeomorph_dS2_of_eventually` at every point `p`, from a
 neighbourhood of `p` onto a neighbourhood of any prescribed `p' ∈ dS₂`. -/
 theorem exists_isometric_partialDiffeomorph_dS2 [IsLorentzian I M]
-    (hdim : finrank ℝ E = 2) (hcov : cov.IsLeviCivitaConnection) (hn : 3 ≤ n)
+    (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n)
     (hscal : ∀ x, cov.scalarCurvature x = 2) (p : M) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,

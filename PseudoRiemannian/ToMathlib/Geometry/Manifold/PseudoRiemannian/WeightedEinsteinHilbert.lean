@@ -21,7 +21,7 @@ set, we prove
 with `G` the Einstein tensor and no condition on `φ` or `g` at infinity; the same formula is the
 variation of `∫ φₛ (scal_{gₛ} - 2Λ) dvol_{gₛ}` when `φ (scal - 2Λ) dvol_g` is integrable. For
 `φ = 1`, `ψ = 0` and `Λ = 0` it is Hilbert's variation
-(`IsLeviCivitaConnection.hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`). In
+(`IsPseudoLeviCivitaConnection.hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`). In
 dimension two `G = 0`, and the operator is the dilaton operator of Jackiw–Teitelboim gravity.
 
 The file also proves the first variations of the relative volume and of a relative
@@ -45,10 +45,10 @@ and a criterion for differentiating a density integral under the integral sign f
   variation of the relative weighted volume, `d/ds ∫ f (dvol_{g + s h} - dvol_g) = ∫ ½ f tr_g h
   dvol_g`; `hasDerivAt_densityIntegral_mul_volumeDensity_add_smul` for `∫ f dvol_{g + s h}` when
   `f dvol_g` is integrable.
-* `CovariantDerivative.IsLeviCivitaConnection.continuous_scalarCurvature`: the scalar curvature
-  of a `C³` metric is continuous.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.continuous_scalarCurvature`: the scalar
+  curvature of a `C³` metric is continuous.
 
-In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
+In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 
 * `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`: the
   first variation of the relative weighted integral.
@@ -645,7 +645,7 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
     fun x ↦ (hα x).sharpL_bundle
   have hbg : Continuous fun x ↦
       2⁻¹ * inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) + c x :=
-    (continuous_const.mul (hsα.inner_bundle hsα).continuous).add hc
+    (continuous_const.mul (hsα.pseudoInner_bundle hsα).continuous).add hc
   have hsec (s : ℝ) : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% fun y ↦ (flatEquiv (TangentSpace I y) :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) :=
@@ -822,7 +822,7 @@ end Volume
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 section IntegralTwo
 
@@ -856,7 +856,7 @@ differentiation under the integral is dominated as for Hilbert's variation, and 
 (`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) moves the
 divergences onto `φ`. -/
 theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
@@ -866,7 +866,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
           Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -916,7 +916,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
       Manifold.volumeDensity (n := k + 1) I (gs s).metric x b with hρ_def
   set S₀ : Set ℝ := {s | (∀ x, (gs s).metric x = (flatEquiv (TangentSpace I x) :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) ∧
-    (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)} with hS₀_def
+    (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)} with hS₀_def
   have hS₀ : S₀ ∈ 𝓝 (0 : ℝ) := hgs.and hcovs
   have h0S : (0 : ℝ) ∈ S₀ := mem_of_mem_nhds hS₀
   have hρlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b :=
@@ -1147,7 +1147,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     let _ := (gs s).toPseudoInnerProductSpace
     have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
-    exact ⟨congrFun hs.2.torsion y, hs.2.isMetricCompatible.homBundle_innerSL y⟩
+    exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_innerSL y⟩
   set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
     (ψ x * (cov.scalarCurvature x - 2 * Λ) + φ x * (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
@@ -1268,7 +1268,7 @@ relative variation
 the constant `∫ φ (scal - 2Λ) dvol_g`, the increments being integrable
 (`Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`). -/
 theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
@@ -1278,7 +1278,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
@@ -1354,7 +1354,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 omit [MeasurableSpace E] [BorelSpace E] [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] in
 /-- The scalar curvature of a `C³` metric is continuous: it is the trace of the `C¹` Ricci
 tensor of the `C²` Levi-Civita connection (`contMDiff_ricci`, `contMDiffOn_metricTrace`). -/
-theorem continuous_scalarCurvature (hcov : cov.IsLeviCivitaConnection) :
+theorem continuous_scalarCurvature (hcov : cov.IsPseudoLeviCivitaConnection) :
     Continuous cov.scalarCurvature := by
   have : IsManifold I (2 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (2 + 1) E (TangentSpace I : M → Type _) := by
@@ -1378,7 +1378,7 @@ differentiation under the integral is dominated as for Hilbert's variation, and 
 (`densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity`) moves the
 divergences onto `φ`. -/
 theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
@@ -1388,7 +1388,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
@@ -1414,4 +1414,4 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
 
 end Integral
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

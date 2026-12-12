@@ -105,7 +105,7 @@ affine duration of `(dim M - 2) / |θ(a)|` under null convergence. This is an up
 on a regular segment, with endpoint continuity of expansion. For `b < a` the bound holds
 because its right side is positive. -/
 theorem affine_duration_lt_of_negative_expansion (hDim : 2 < Module.finrank ℝ E)
-    (hm : cov.IsMetricCompatible) (hc : ContinuousOn (cov.divergence X ∘ γ) (Icc a b))
+    (hm : cov.IsPseudoMetricCompatible) (hc : ContinuousOn (cov.divergence X ∘ γ) (Icc a b))
     (ha : cov.divergence X (γ a) < 0)
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
@@ -142,7 +142,7 @@ theorem affine_duration_lt_of_negative_expansion (hDim : 2 < Module.finrank ℝ 
 Lie-transported connecting fields of an affine null geodesic congruence, the areal radius
 `ρ = (det G)^{1/(2n)}` satisfies `ρ' = ρ θ / n` along the generator. No sign of `det G` is assumed;
 `det G ≠ 0` because `c` is adapted (`det_cutGram_ne_zero`). For `n = 0` both sides are `0`. -/
-theorem hasDerivAt_arealRadius (hm : cov.IsMetricCompatible) {t : ℝ}
+theorem hasDerivAt_arealRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (e : ι → Π x : M, TangentSpace I x)
     (c : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
@@ -170,7 +170,7 @@ theorem hasDerivAt_arealRadius (hm : cov.IsMetricCompatible) {t : ℝ}
 matrix in any frame `o` adapted to the generator; it is the geometric shear when the screen
 vectors of `o` are orthonormal. With `hasDerivAt_arealRadius` this is the equation
 `ρ'' = -ρ (tr σ² + Ric(X, X)) / n` of each ray. For `n = 0` both sides are `0`. -/
-theorem hasDerivAt_arealRadius_velocity (hm : cov.IsMetricCompatible) {t : ℝ}
+theorem hasDerivAt_arealRadius_velocity (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (e : ι → Π x : M, TangentSpace I x)
     (c o : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
@@ -205,7 +205,7 @@ curvature vanish everywhere inside the segment; in vacuum only the shear conditi
 values of `r` and `p` at the endpoints are their continuous extensions, so a vertex may sit there.
 The cut is positive inside, `det G > 0`: it is nondegenerate (`det_cutGram_ne_zero`) and equal to
 `(det M)²` against the orthonormal screen of `o` (`PseudoInnerProductSpace.det_gram_nonneg`). -/
-theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsMetricCompatible)
+theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsPseudoMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
     (c o : ∀ t : ℝ, Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧
@@ -302,7 +302,7 @@ theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsMetricCompatibl
 fields of an affine null geodesic congruence, `ρ = (det G)^{1/4}` satisfies `ρ' = ρ θ / 2` along
 the generator. It is `hasDerivAt_arealRadius` where `det G > 0`; where `det G < 0` both sides
 vanish (`√` of a negative number is `0`). -/
-theorem hasDerivAt_cutRadius (hm : cov.IsMetricCompatible) {t : ℝ}
+theorem hasDerivAt_cutRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (e : Fin 2 → Π x : M, TangentSpace I x)
     (c : Basis (Option (Option (Fin 2))) ℝ (TangentSpace I (γ t)))
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
@@ -336,7 +336,7 @@ with `σ` the trace-free screen block of the optical matrix in any frame `o` ada
 generator: `hasDerivAt_arealRadius_velocity` for `ι = Fin 2`, where `det G > 0`, and `0 = 0` where
 `det G < 0`. With `hasDerivAt_cutRadius` this is the equation `ρ'' = -ρ (tr σ² + Ric(X, X)) / 2`
 of each ray. -/
-theorem hasDerivAt_cutRadius_velocity (hm : cov.IsMetricCompatible) {t : ℝ}
+theorem hasDerivAt_cutRadius_velocity (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (e : Fin 2 → Π x : M, TangentSpace I x)
     (c o : Basis (Option (Option (Fin 2))) ℝ (TangentSpace I (γ t)))
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
@@ -375,7 +375,7 @@ for `ι = Fin 2` and `r = √√det G`. With `ρ(a) = ε ρ(b)` the LHS is `(1-�
 convergence equality requires vanishing shear and null Ricci curvature everywhere inside the
 segment. In vacuum only the shear condition remains. The initial slope can be prescribed by its
 continuous extension at a vertex. -/
-theorem clock_comparison_of_null_congruence (hab : a ≤ b) (hm : cov.IsMetricCompatible)
+theorem clock_comparison_of_null_congruence (hab : a ≤ b) (hm : cov.IsPseudoMetricCompatible)
     (e : Fin 2 → Π x : M, TangentSpace I x)
     (c o : ∀ t : ℝ, Basis (Option (Option (Fin 2))) ℝ (TangentSpace I (γ t)))
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧

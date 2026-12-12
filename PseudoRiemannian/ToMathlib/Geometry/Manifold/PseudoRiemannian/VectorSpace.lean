@@ -61,14 +61,14 @@ the statements do not rely on the definitional identification `TangentSpace 𝓘
   `inner_ofContDiff`: the metric of `V` in its charts.
 * `PseudoRiemannian.isContMDiffPseudoRiemannianBundle_iff_contDiff`, `symm_of_inner_eq`,
   `isInvertible_of_inner_eq`: regularity, symmetry and nondegeneracy of the coordinate form.
-* `PseudoRiemannian.isLeviCivitaConnection_addOneForm_christoffel` and
-  `CovariantDerivative.IsLeviCivitaConnection.eq_addOneForm_christoffel`,
-  `IsLeviCivitaConnection.fromTangentSpace_apply`: every Levi-Civita connection of `V` is the
+* `PseudoRiemannian.isPseudoLeviCivitaConnection_addOneForm_christoffel` and
+  `CovariantDerivative.IsPseudoLeviCivitaConnection.eq_addOneForm_christoffel`,
+  `IsPseudoLeviCivitaConnection.fromTangentSpace_apply`: every Levi-Civita connection of `V` is the
   flat connection plus `Γ` (O'Neill, Theorem 3.11 and Proposition 3.13).
-* `CovariantDerivative.IsLeviCivitaConnection.fromTangentSpace_curvatureTensor`: the curvature
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.fromTangentSpace_curvatureTensor`: the curvature
   tensor in coordinates (O'Neill, Lemma 3.38); `ricci_eq_trace` and
   `PseudoRiemannian.scalarCurvature_eq_trace` are its contractions.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_coord`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_coord`:
   `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`.
 * `PseudoRiemannian.christoffel_vectorSpace`: a constant form has zero symbols.
 
@@ -368,9 +368,9 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(
 
 /-- The coordinate connection preserves the metric: the two Christoffel terms add up to the
 derivative of the metric, by the Koszul formula and symmetry of `∂g`. -/
-theorem isMetricCompatible_addOneForm_christoffel :
-    ((trivialTangent ℝ V).addOneForm (christoffel g)).IsMetricCompatible := by
-  rw [isMetricCompatible_iff]
+theorem isPseudoMetricCompatible_addOneForm_christoffel :
+    ((trivialTangent ℝ V).addOneForm (christoffel g)).IsPseudoMetricCompatible := by
+  rw [isPseudoMetricCompatible_iff]
   intro x X σ τ _ hσ hτ
   have hs : ∀ᶠ y in 𝓝 x, ∀ u v, g y u v = g y v u :=
     Filter.Eventually.of_forall fun y ↦ symm_of_inner_eq hg y
@@ -398,9 +398,9 @@ theorem isMetricCompatible_addOneForm_christoffel :
     symm_of_inner_eq hg x σ' (fderiv ℝ (fun y ↦ fromTangentSpace y (τ y)) x X')]
 
 /-- The coordinate connection `∇_u Y = DY(u) + Γ(u, Y)` is Levi-Civita. -/
-theorem isLeviCivitaConnection_addOneForm_christoffel :
-    ((trivialTangent ℝ V).addOneForm (christoffel g)).IsLeviCivitaConnection :=
-  ⟨isMetricCompatible_addOneForm_christoffel hg, torsion_addOneForm_christoffel hg⟩
+theorem isPseudoLeviCivitaConnection_addOneForm_christoffel :
+    ((trivialTangent ℝ V).addOneForm (christoffel g)).IsPseudoLeviCivitaConnection :=
+  ⟨isPseudoMetricCompatible_addOneForm_christoffel hg, torsion_addOneForm_christoffel hg⟩
 
 end Field
 
@@ -408,7 +408,7 @@ end
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -425,8 +425,8 @@ include hg
 public section
 
 /-- The Levi-Civita connection in coordinates: `∇_u Y = DY(u) + Γ(u, Y)`, the chart formula
-`IsLeviCivitaConnection.continuousLinearMapAt_apply` in the identity chart. -/
-theorem fromTangentSpace_apply (hcov : cov.IsLeviCivitaConnection)
+`IsPseudoLeviCivitaConnection.continuousLinearMapAt_apply` in the identity chart. -/
+theorem fromTangentSpace_apply (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y} {x : V} (hY : MDiffAt (T% Y) x)
     (u : TangentSpace 𝓘(ℝ, V) x) :
     fromTangentSpace x (cov Y x u) =
@@ -439,15 +439,15 @@ theorem fromTangentSpace_apply (hcov : cov.IsLeviCivitaConnection)
 
 /-- Every Levi-Civita connection of `V` is the flat connection plus the Christoffel symbols,
 on fields differentiable at the point. -/
-theorem eq_addOneForm_christoffel (hcov : cov.IsLeviCivitaConnection)
+theorem eq_addOneForm_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y} {x : V} (hY : MDiffAt (T% Y) x) :
     cov Y x = (trivialTangent ℝ V).addOneForm (christoffel g) Y x := by
   ext u
-  exact hcov.uniqueness 𝓘(ℝ, V) (isLeviCivitaConnection_addOneForm_christoffel hg) hY u
+  exact hcov.uniqueness 𝓘(ℝ, V) (isPseudoLeviCivitaConnection_addOneForm_christoffel hg) hY u
 
 /-- The Hessian of a function on `V` in coordinates,
 `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`. -/
-theorem hessian_coord (hcov : cov.IsLeviCivitaConnection) {F : Type*} [NormedAddCommGroup F]
+theorem hessian_coord (hcov : cov.IsPseudoLeviCivitaConnection) {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {φ : V → F} {x : V} (hφ : ContDiffAt ℝ 2 φ x) (u w : V) :
     cov.hessian (trivial 𝓘(ℝ, V) V F) φ x ((fromTangentSpace x).symm u)
         ((fromTangentSpace x).symm w) =
@@ -485,8 +485,8 @@ public section
 /-- The curvature tensor in coordinates,
 `R(u, v)w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, with the library's sign
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`: the chart formula
-`IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the identity chart. -/
-theorem fromTangentSpace_curvatureTensor (hcov : cov.IsLeviCivitaConnection) (x u v w : V) :
+`IsPseudoLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the identity chart. -/
+theorem fromTangentSpace_curvatureTensor (hcov : cov.IsPseudoLeviCivitaConnection) (x u v w : V) :
     fromTangentSpace x (cov.curvatureTensor x ((fromTangentSpace x).symm u)
       ((fromTangentSpace x).symm v) ((fromTangentSpace x).symm w)) =
       fderiv ℝ (christoffel g) x u v w - fderiv ℝ (christoffel g) x v u w +
@@ -499,7 +499,7 @@ theorem fromTangentSpace_curvatureTensor (hcov : cov.IsLeviCivitaConnection) (x 
 
 /-- Ricci curvature in coordinates, the trace of `w ↦ R(w, u)v`:
 `Ric(u, v) = ∂_k Γ^k_{uv} - ∂_u Γ^k_{kv} + Γ^k_{kl} Γ^l_{uv} - Γ^k_{ul} Γ^l_{kv}`. -/
-theorem ricci_eq_trace (hcov : cov.IsLeviCivitaConnection) (x u v : V) :
+theorem ricci_eq_trace (hcov : cov.IsPseudoLeviCivitaConnection) (x u v : V) :
     cov.ricci x ((fromTangentSpace x).symm u) ((fromTangentSpace x).symm v) =
       LinearMap.trace ℝ V (((fderiv ℝ (christoffel g) x).flip u).flip v).toLinearMap -
         LinearMap.trace ℝ V ((fderiv ℝ (christoffel g) x u).flip v).toLinearMap +
@@ -515,7 +515,7 @@ theorem ricci_eq_trace (hcov : cov.IsLeviCivitaConnection) (x u v : V) :
   simp
 
 /-- Vanishing Christoffel symbols give zero curvature. -/
-theorem curvatureTensor_eq_zero_of_christoffel_eq_zero (hcov : cov.IsLeviCivitaConnection)
+theorem curvatureTensor_eq_zero_of_christoffel_eq_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     (hΓ : christoffel g = 0) (x : V) : cov.curvatureTensor x = 0 := by
   ext u v w
   apply (fromTangentSpace x).injective
@@ -529,7 +529,7 @@ end
 
 end Riemann
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 /-! ### Constant metrics -/
 

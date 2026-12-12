@@ -32,13 +32,13 @@ textbook normalization `(2κ)⁻¹ S_rel + S_m` gives the same equation for `κ 
 * `PseudoRiemannian.hasDerivAt_densityIntegral_metricInner_sub_innerSL`: every field `T` is the
   stress tensor of a matter action, `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g`, so the matter hypothesis
   is satisfiable.
-* `CovariantDerivative.IsLeviCivitaConnection.action_stationary_iff`: the action principle,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_iff`: the action principle,
   `δ (S_rel + 2κ S_m) = 0 ↔ G + Λ g = κ T`, at every `κ`.
-* `IsLeviCivitaConnection.action_stationary_iff_of_ne_zero`: the textbook normalization
+* `IsPseudoLeviCivitaConnection.action_stationary_iff_of_ne_zero`: the textbook normalization
   `(2κ)⁻¹ S_rel + S_m`, for `κ ≠ 0`.
-* `IsLeviCivitaConnection.action_stationary_vacuum_iff`: without matter, the relative
+* `IsPseudoLeviCivitaConnection.action_stationary_vacuum_iff`: without matter, the relative
   Einstein–Hilbert integral is stationary exactly at the solutions of `G + Λ g = 0`.
-* `IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`: the matter action
+* `IsPseudoLeviCivitaConnection.action_stationary_vacuumEnergy_iff`: the matter action
   `-ρ ∫ (dvol_G - dvol_g)` of a vacuum energy `ρ` has `T = -ρ g`, and the action is stationary
   exactly at the solutions of `G + (Λ + κ ρ) g = 0`; `action_stationary_vacuumEnergy_iff_eq`
   reads off `Λ + κ ρ` on a solution.
@@ -85,7 +85,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Every field of bilinear forms is the stress tensor of a matter action: the linear action
 `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g` has first variation `½ ∫ ⟨h, T⟩_g dvol_g` along `g + s h`, for
 every `T` and every `h`; it is `s` times that integral. So the matter hypothesis of
-`IsLeviCivitaConnection.action_stationary_iff` is satisfiable for every stress tensor. -/
+`IsPseudoLeviCivitaConnection.action_stationary_iff` is satisfiable for every stress tensor. -/
 theorem hasDerivAt_densityIntegral_metricInner_sub_innerSL
     (T h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     HasDerivAt (fun s : ℝ ↦ 2⁻¹ * Manifold.densityIntegral I (fun x b ↦
@@ -141,7 +141,7 @@ theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
 
 end CovariantDerivative
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -172,10 +172,10 @@ along every family of `C²` metrics `gₛ = g + s h` with Levi-Civita connection
 symmetric `C²` field `h` vanishing off a compact set, exactly when `g` solves Einstein's equation
 `G + Λ g = κ T`. The first variation is `-∫ ⟨h, G + Λ g⟩ dvol_g + κ ∫ ⟨h, T⟩ dvol_g`
 (`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two`); the families
-exist (`exists_leviCivitaConnection_family_add_smul_of_two`), and the fundamental lemma for
+exist (`exists_pseudoLeviCivitaConnection_family_add_smul_of_two`), and the fundamental lemma for
 symmetric two-tensors (`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`) applies
 to the continuous symmetric fields `G + Λ g` (`contMDiff_einsteinTensor_of_two`) and `κ T`. -/
-theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
+theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
     (hTs : ∀ x a b, T x a b = T x b a)
@@ -197,7 +197,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -228,7 +228,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -256,7 +256,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
           Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (κ • T x) * dvol x b) := by
       intro h hh hsymm K hK hhK
       obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
-        exists_leviCivitaConnection_family_add_smul_of_two hh hsymm hK hhK
+        exists_pseudoLeviCivitaConnection_family_add_smul_of_two hh hsymm hK hhK
       rw [hκ]
       linarith [(htot h K hh hsymm hK hhK gs covs hgs (Eventually.of_forall hLC)).unique
         (hst h K hh hsymm hK hhK gs covs hgs (Eventually.of_forall hLC))]
@@ -270,7 +270,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
         (hTc.const_smul_section (a := κ)) (fun x a b ↦ ?_) (fun x a b ↦ ?_) hEq) x
     · simp only [add_apply, smul_apply, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ),
         smul_eq_mul]
-      rw [hcov.isMetricCompatible.einsteinTensor_comm hcov.torsion x a b,
+      rw [hcov.isPseudoMetricCompatible.einsteinTensor_comm hcov.torsion x a b,
         PseudoInnerProductSpace.inner_comm a b]
     · simp only [Pi.smul_apply, smul_apply, smul_eq_mul, hTs x a b]
   · intro hE h K hh hsymm hK hhK gs covs _ hgs hcovs
@@ -284,7 +284,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
 /-- The action principle in the textbook normalization `(2κ)⁻¹ S_rel + S_m`, for `κ ≠ 0`: it
 is `(2κ)⁻¹` times the action of `action_stationary_iff`, so it is stationary exactly at the
 solutions of `G + Λ g = κ T`. -/
-theorem action_stationary_iff_of_ne_zero (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ) {κ : ℝ}
+theorem action_stationary_iff_of_ne_zero (hcov : cov.IsPseudoLeviCivitaConnection) (Λ : ℝ) {κ : ℝ}
     (hκ : κ ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
     (hTs : ∀ x a b, T x a b = T x b a)
@@ -306,7 +306,7 @@ theorem action_stationary_iff_of_ne_zero (hcov : cov.IsLeviCivitaConnection) (Λ
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -331,7 +331,7 @@ of a vacuum energy density `ρ` has stress tensor `T = -ρ g` (the relative weig
 so the total action is stationary under every compactly supported variation exactly when `g`
 solves the vacuum equation with the effective cosmological constant `Λ + κ ρ`
 (`satisfiesEinstein_smul_innerSL_iff`). -/
-theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ ρ : ℝ) :
+theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ ρ : ℝ) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       IsCompact K → (∀ x ∉ K, h x = 0) →
@@ -342,7 +342,7 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsLeviCivitaConnection) (
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -379,7 +379,7 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsLeviCivitaConnection) (
 cosmological constant `Λ` is stationary under every compactly supported variation exactly when
 `g` solves the vacuum equation `G + Λ g = 0`: `action_stationary_vacuumEnergy_iff` at `κ = 0`,
 `ρ = 0`. -/
-theorem action_stationary_vacuum_iff (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ) :
+theorem action_stationary_vacuum_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ : ℝ) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       IsCompact K → (∀ x ∉ K, h x = 0) →
@@ -390,7 +390,7 @@ theorem action_stationary_vacuum_iff (hcov : cov.IsLeviCivitaConnection) (Λ : �
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -403,7 +403,7 @@ theorem action_stationary_vacuum_iff (hcov : cov.IsLeviCivitaConnection) (Λ : �
 every compactly supported variation exactly when `Λ + κ ρ = Λ₀`
 (`action_stationary_vacuumEnergy_iff`; the cosmological constant of a solution is unique,
 `SatisfiesEinstein.cosmologicalConstant_eq`). -/
-theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsLeviCivitaConnection) {Λ₀ : ℝ}
+theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : ℝ}
     (hvac : PseudoRiemannian.SatisfiesEinstein I M Λ₀ 1 0) {x : M} {v : TangentSpace I x}
     (hv : v ≠ 0) (Λ κ ρ : ℝ) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
@@ -416,7 +416,7 @@ theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsLeviCivitaConnection
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -428,4 +428,4 @@ theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsLeviCivitaConnection
   (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).trans
     ⟨fun h ↦ SatisfiesEinstein.cosmologicalConstant_eq h hvac hv, fun h ↦ by rw [h]; exact hvac⟩
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

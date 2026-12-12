@@ -111,8 +111,8 @@ theorem inner_model (x : P) (u v : TM x) : inner ℝ u v =
     (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v) = _
   simp only [PseudoInnerProductSpace.prodDiffSL_apply, Real.inner_apply]
 
-theorem metric_compatible : connection.IsMetricCompatible := by
-  rw [CovariantDerivative.isMetricCompatible_iff]
+theorem metric_compatible : connection.IsPseudoMetricCompatible := by
+  rw [CovariantDerivative.isPseudoMetricCompatible_iff]
   intro x X σ τ _ hσ hτ
   have hs := model_mdiff hσ
   have ht := model_mdiff hτ

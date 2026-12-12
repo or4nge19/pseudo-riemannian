@@ -58,7 +58,7 @@ is `δg_{ab} = h_{ab}`. The stress tensor `T` of the matter action is defined by
 ## Implementation notes
 
 In dimension two the Einstein tensor vanishes
-(`IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so the metric variation of
+(`IsPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so the metric variation of
 `φ (R - 2) dvol_g` is the weighted Einstein–Hilbert variation at `Λ = 1`
 (`hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity`), and two
 fundamental lemmas (`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`) recover the
@@ -102,7 +102,7 @@ local notation "dvol" => Manifold.volumeDensity (n := 1 + 1) I
 
 /-- Independent scalar and symmetric tensor tests recover the two JT field equations.
 The order of the tensor tests can be chosen independently of the C² dilaton. -/
-private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsLeviCivitaConnection)
+private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hcurv : Continuous cov.scalarCurvature)
     {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
@@ -237,7 +237,7 @@ with `D φ = (□φ + φ) g - Hess φ` the dilaton operator. The weighted Einste
 (`hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity`) at `Λ = 1`, where
 the Einstein tensor of a surface vanishes. -/
 theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0)
@@ -247,7 +247,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
@@ -261,7 +261,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
           Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
             PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   have hG0 (x : M) : cov.einsteinTensor x = 0 :=
-    hcov.isMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
+    hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
       (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.innerSL :
@@ -287,7 +287,7 @@ weighted Einstein–Hilbert variation
 (`hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) at
 `Λ = 1`, where the Einstein tensor of a surface vanishes. -/
 theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0)
@@ -297,7 +297,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
           Manifold.volumeDensity (n := 1 + 1) I (gs s).metric x b -
@@ -312,7 +312,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
   have : IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := 3) (by norm_num)
   have hG0 (x : M) : cov.einsteinTensor x = 0 :=
-    hcov.isMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
+    hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
       (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.innerSL :
@@ -339,10 +339,10 @@ stationary under every compactly supported `C³` variation `(g + s h, φ + s ψ)
 `scal = 2` and `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` everywhere. The first
 variation is
 `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity`;
-the families exist (`exists_leviCivitaConnection_family_add_smul`), and the two fundamental
+the families exist (`exists_pseudoLeviCivitaConnection_family_add_smul`), and the two fundamental
 lemmas recover the field equations
 (`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`). -/
-theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ}
+theorem relativeAction_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
@@ -367,7 +367,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : 
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -403,7 +403,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : 
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -427,7 +427,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : 
     exact fieldEquations_of_firstVariation_zero (n := 3) hcov hφ
       hcov.continuous_scalarCurvature hG hTc hTs fun h ψ K hh hsymm hψ hK hhK hψK ↦ by
         obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
-          exists_leviCivitaConnection_family_add_smul hh hsymm hK hhK
+          exists_pseudoLeviCivitaConnection_family_add_smul hh hsymm hK hhK
         exact (htot h ψ K hh hsymm hψ hK hhK hψK gs covs hgs (Eventually.of_forall hLC)).unique
           (hst h ψ K hh hsymm hψ hK hhK hψK gs covs hgs (Eventually.of_forall hLC))
   · rintro ⟨hscal, hsol⟩ h ψ K hh hsymm hψ hK hhK hψK gs covs _ hgs hcovs
@@ -452,7 +452,7 @@ equation `(□φ + φ) g - Hess φ = 8πG T` everywhere. Forward: the first vari
 `h = 0`, so `∫ ψ (scal - 2) dvol_g = 0` for every test function (the fundamental lemma), and
 for `ψ = 0`, so `∫ ⟨h, D φ⟩ = ∫ ⟨h, 8πG T⟩` for every symmetric test field (its tensor form,
 `eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`). -/
-theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ}
+theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
@@ -480,7 +480,7 @@ theorem action_stationary_iff (hcov : cov.IsLeviCivitaConnection) {φ : M → �
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -532,7 +532,7 @@ with `D φ = (□φ + φ) g - Hess φ` the dilaton operator. The weighted Einste
 (`hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) at
 `Λ = 1`, where the Einstein tensor of a surface vanishes. -/
 theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0)
@@ -542,7 +542,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
@@ -556,7 +556,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
           Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
             PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   have hG0 (x : M) : cov.einsteinTensor x = 0 :=
-    hcov.isMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
+    hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
       (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.innerSL :
@@ -582,7 +582,7 @@ weighted Einstein–Hilbert variation
 (`hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two`) at
 `Λ = 1`, where the Einstein tensor of a surface vanishes. -/
 theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0)
@@ -592,7 +592,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
           Manifold.volumeDensity (n := 1 + 1) I (gs s).metric x b -
@@ -605,7 +605,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
           Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
             PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   have hG0 (x : M) : cov.einsteinTensor x = 0 :=
-    hcov.isMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
+    hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
       (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.innerSL :
@@ -631,10 +631,10 @@ stationary under every compactly supported `C²` variation `(g + s h, φ + s ψ)
 `scal = 2` and `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` everywhere. The first
 variation is
 `hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity_of_two`;
-the families exist (`exists_leviCivitaConnection_family_add_smul_of_two`), and the two fundamental
-lemmas recover the field equations
+the families exist (`exists_pseudoLeviCivitaConnection_family_add_smul_of_two`), and the two
+fundamental lemmas recover the field equations
 (`eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq`). -/
-theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ}
+theorem relativeAction_stationary_iff_of_two (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
@@ -659,7 +659,7 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection)
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -695,7 +695,7 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection)
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -719,7 +719,7 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection)
     exact fieldEquations_of_firstVariation_zero (n := 2) hcov hφ
       hcov.continuous_scalarCurvature_of_two hG hTc hTs fun h ψ K hh hsymm hψ hK hhK hψK ↦ by
         obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
-          exists_leviCivitaConnection_family_add_smul_of_two hh hsymm hK hhK
+          exists_pseudoLeviCivitaConnection_family_add_smul_of_two hh hsymm hK hhK
         exact (htot h ψ K hh hsymm hψ hK hhK hψK gs covs hgs (Eventually.of_forall hLC)).unique
           (hst h ψ K hh hsymm hψ hK hhK hψK gs covs hgs (Eventually.of_forall hLC))
   · rintro ⟨hscal, hsol⟩ h ψ K hh hsymm hψ hK hhK hψK gs covs _ hgs hcovs
@@ -742,9 +742,9 @@ is stationary under every compactly supported `C²` variation `(g + s h, φ + s 
 `scal = 2` and `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` everywhere. The
 proof of `action_stationary_iff` at `C²`: the first variation is
 `hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volumeDensity_of_two`, the
-families exist (`exists_leviCivitaConnection_family_add_smul_of_two`) and the test fields of the
-fundamental lemma are `C²`. -/
-theorem action_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ}
+families exist (`exists_pseudoLeviCivitaConnection_family_add_smul_of_two`) and the test fields of
+the fundamental lemma are `C²`. -/
+theorem action_stationary_iff_of_two (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) I (fun y ↦
@@ -772,7 +772,7 @@ theorem action_stationary_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : M
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -820,13 +820,14 @@ local notation "TB₂% " h => fun y ↦ TotalSpace.mk'
 
 /-- `R = 2` on `dS₂` for every Levi-Civita connection: the scalar curvature of a Levi-Civita
 connection is read in a chart from the metric alone (`scalarCurvature_eq_scalarCurvatureInChart`),
-so it is that of `leviCivitaConnection`, which is `2` (`scalarCurvature_dS2`). -/
-theorem scalarCurvature_eq_two_of_isLeviCivitaConnection (hcov : cov.IsLeviCivitaConnection)
+so it is that of `pseudoLeviCivitaConnection`, which is `2` (`scalarCurvature_dS2`). -/
+theorem scalarCurvature_eq_two_of_isPseudoLeviCivitaConnection
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (x : dS₂) : cov.scalarCurvature x = 2 := by
   have hx := mem_chart_source (EuclideanSpace ℝ (Fin 2)) x
   rw [scalarCurvature_eq_scalarCurvatureInChart hcov hx, ← scalarCurvature_dS2 x,
     scalarCurvature_eq_scalarCurvatureInChart
-      (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2)) hx]
+      (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2)) hx]
 
 /-- **The JT action principle** on `dS₂` ([CK], (4.59)–(4.60)): for a `C²` dilaton, `G ≠ 0` and a
 continuous symmetric stress tensor `T` defined by the matter action, the total action
@@ -834,7 +835,7 @@ continuous symmetric stress tensor `T` defined by the matter action, the total a
 exactly when `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` on all of `dS₂`
 (`action_stationary_iff`; `R = 2` is a theorem, `scalarCurvature_dS2`, and the action density
 `φ (R - 2) dvol` vanishes, so it is integrable). -/
-theorem action_stationary_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem action_stationary_dS2_iff (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hTc : ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -863,14 +864,14 @@ theorem action_stationary_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS�
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
               Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (gs s).metric x b) +
           Imatter (gs s).metric) 0 0) ↔
       IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
-  have hscal := scalarCurvature_eq_two_of_isLeviCivitaConnection hcov
+  have hscal := scalarCurvature_eq_two_of_isPseudoLeviCivitaConnection hcov
   have hint : Manifold.DensityIntegrable (𝓡 2) (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 2) y)) x b) := by
@@ -890,7 +891,7 @@ with `Φ = φ ∘ X` in the null chart `ds² = -4 du dv/(1 - uv)²`, `κ = 8πG`
 `-∂²_u Φ + 2v/(1 - uv) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - uv) ∂_v Φ = κ T_vv` and
 `∂_u ∂_v Φ - 2/(1 - uv)² Φ = κ T_uv`. The null patch is the half `X¹ > -1` of `dS₂`; the action
 principle gives the dilaton equation on all of `dS₂`. -/
-theorem components_of_action_stationary_dS2 (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem components_of_action_stationary_dS2 (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hTc : ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -919,7 +920,7 @@ theorem components_of_action_stationary_dS2 (hcov : cov.IsLeviCivitaConnection) 
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -941,7 +942,7 @@ theorem components_of_action_stationary_dS2 (hcov : cov.IsLeviCivitaConnection) 
 /-- The source-free JT action on `dS₂` is stationary exactly at the vacuum dilatons
 `φ = η (Y, X)`, `Y` unique ([CK], (4.62)): `action_stationary_dS2_iff` with
 `I_matter = 0`, `T = 0`, and `isSolutionOn_univ_zero_iff`. -/
-theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0) :
     (∀ (h : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) (ψ : dS₂ → ℝ)
       (K : Set dS₂), ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -956,7 +957,7 @@ theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsLeviCivitaConnection) {φ
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -997,7 +998,7 @@ continuous symmetric stress tensor `T` defined by the matter action, the total a
 exactly when `φ` solves the dilaton equation `(□φ + φ) g - Hess φ = 8πG T` on all of `dS₂`
 (`action_stationary_iff_of_two`; `R = 2` is a theorem, `scalarCurvature_dS2`, and the action density
 `φ (R - 2) dvol` vanishes, so it is integrable). -/
-theorem action_stationary_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem action_stationary_dS2_iff_of_two (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hTc : ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -1026,14 +1027,14 @@ theorem action_stationary_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
               Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (gs s).metric x b) +
           Imatter (gs s).metric) 0 0) ↔
       IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
-  have hscal := scalarCurvature_eq_two_of_isLeviCivitaConnection hcov
+  have hscal := scalarCurvature_eq_two_of_isPseudoLeviCivitaConnection hcov
   have hint : Manifold.DensityIntegrable (𝓡 2) (fun x b ↦ φ x * (cov.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 2) y)) x b) := by
@@ -1055,7 +1056,7 @@ equation on the null patch `uv < 1` (`action_stationary_dS2_iff_of_two`,
 `κ = 8πG`, `-∂²_u Φ + 2v/(1 - uv) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - uv) ∂_v Φ = κ T_vv` and
 `∂_u ∂_v Φ - 2/(1 - uv)² Φ = κ T_uv`. The null patch is the half `X¹ > -1` of `dS₂`; the action
 principle gives the dilaton equation on all of `dS₂`. -/
-theorem components_of_action_stationary_dS2_of_two (hcov : cov.IsLeviCivitaConnection)
+theorem components_of_action_stationary_dS2_of_two (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
@@ -1085,7 +1086,7 @@ theorem components_of_action_stationary_dS2_of_two (hcov : cov.IsLeviCivitaConne
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -1108,7 +1109,8 @@ theorem components_of_action_stationary_dS2_of_two (hcov : cov.IsLeviCivitaConne
 The source-free JT action on `dS₂` is stationary exactly at the vacuum dilatons
 `φ = η (Y, X)`, `Y` unique ([CK], (4.62)): `action_stationary_dS2_iff_of_two` with
 `I_matter = 0`, `T = 0`, and `isSolutionOn_univ_zero_iff`. -/
-theorem action_stationary_vacuum_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem action_stationary_vacuum_dS2_iff_of_two (hcov : cov.IsPseudoLeviCivitaConnection)
+    {φ : dS₂ → ℝ}
     (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0) :
     (∀ (h : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) (ψ : dS₂ → ℝ)
       (K : Set dS₂), ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -1123,7 +1125,7 @@ theorem action_stationary_vacuum_dS2_iff_of_two (hcov : cov.IsLeviCivitaConnecti
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -1181,9 +1183,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [T2Space M] in
 /-- The dilaton operator of an open submanifold is that of `M`: `D_U (φ|_U) = D_M φ` at
 points of `U` where `φ` is `C²`, for Levi-Civita connections of `U` and `M`
-(`IsLeviCivitaConnection.laplacian_restrict`, `hessian_restrict`). -/
-theorem dilatonOperator_restrict (hcovU : covU.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) {Λ : ℝ} {φ : M → ℝ} {x : U}
+(`IsPseudoLeviCivitaConnection.laplacian_restrict`, `hessian_restrict`). -/
+theorem dilatonOperator_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Λ : ℝ} {φ : M → ℝ} {x : U}
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (a b : TangentSpace I x) :
     dilatonOperator covU Λ (φ ∘ Subtype.val) x a b = dilatonOperator cov Λ φ x a b := by
   have hU : dilatonOperator covU Λ (φ ∘ Subtype.val) x a b =
@@ -1195,16 +1197,16 @@ theorem dilatonOperator_restrict (hcovU : covU.IsLeviCivitaConnection)
       (cov.laplacian φ x + Λ * φ x) * inner ℝ a' b' - cov.hessian (trivial I M ℝ) φ x a' b' := by
     simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul,
       PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
-  rw [hU, hM a b, IsLeviCivitaConnection.laplacian_restrict hcovU hcov hφ,
-    IsLeviCivitaConnection.hessian_restrict hcovU hcov hφ a b]
+  rw [hU, hM a b, IsPseudoLeviCivitaConnection.laplacian_restrict hcovU hcov hφ,
+    IsPseudoLeviCivitaConnection.hessian_restrict hcovU hcov hφ a b]
   rfl
 
 omit [T2Space M] in
 /-- Solutions restrict to open submanifolds, and only there: `φ|_U` solves the dilaton
 equation of `U` with source `T|_U` exactly when `φ` solves that of `M` on `U`
 (`dilatonOperator_restrict`; `C²` is local, `contMDiffAt_subtype_iff`). -/
-theorem isSolutionOn_restrict_iff (hcovU : covU.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
+theorem isSolutionOn_restrict_iff (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {φ : M → ℝ} :
     IsSolutionOn covU Λ κ (fun x : U ↦ T x) univ (φ ∘ Subtype.val) ↔
       IsSolutionOn cov Λ κ T U φ := by
@@ -1256,14 +1258,14 @@ local notation "TBU% " h => fun y ↦ TotalSpace.mk'
 
 /-- `R = 2` on the null patch for every Levi-Civita connection of the restricted metric: the
 scalar curvature of an open submanifold is that of `dS₂`
-(`IsLeviCivitaConnection.scalarCurvature_restrict`,
-`scalarCurvature_eq_two_of_isLeviCivitaConnection`). -/
-theorem scalarCurvature_nullPatchOpens (hcovU : covU.IsLeviCivitaConnection)
+(`IsPseudoLeviCivitaConnection.scalarCurvature_restrict`,
+`scalarCurvature_eq_two_of_isPseudoLeviCivitaConnection`). -/
+theorem scalarCurvature_nullPatchOpens (hcovU : covU.IsPseudoLeviCivitaConnection)
     (x : nullPatchOpens) : covU.scalarCurvature x = 2 := by
-  rw [IsLeviCivitaConnection.scalarCurvature_restrict hcovU
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2)) x]
-  exact scalarCurvature_eq_two_of_isLeviCivitaConnection
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2)) x
+  rw [IsPseudoLeviCivitaConnection.scalarCurvature_restrict hcovU
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2)) x]
+  exact scalarCurvature_eq_two_of_isPseudoLeviCivitaConnection
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2)) x
 
 /-- **The JT action principle** on the null patch: on the null
 patch `u v < 1` of `dS₂` as an open submanifold, for a `C²` dilaton `φ`, `G ≠ 0` and a continuous
@@ -1275,7 +1277,7 @@ the patch exactly when, at every `(u, v)` with `u v < 1`, with `Φ = φ ∘ X` a
 (`action_stationary_iff`, with `R = 2` by `scalarCurvature_nullPatchOpens`) is the dilaton
 equation of the patch, which is that of `dS₂` on the patch (`isSolutionOn_restrict_iff`) and so
 the component equations (`isSolutionOn_nullPatch_iff`). -/
-theorem action_stationary_nullPatch_iff (hcovU : covU.IsLeviCivitaConnection)
+theorem action_stationary_nullPatch_iff (hcovU : covU.IsPseudoLeviCivitaConnection)
     {φ : nullPatchOpens → ℝ} (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : nullPatchOpens, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hTc : ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -1307,7 +1309,7 @@ theorem action_stationary_nullPatch_iff (hcovU : covU.IsLeviCivitaConnection)
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -1326,7 +1328,8 @@ theorem action_stationary_nullPatch_iff (hcovU : covU.IsLeviCivitaConnection)
           8 * Real.pi * G * T ⟨nullChart p, nullChart_mem_nullPatch p⟩ (nullFrame p (1, 0))
             (nullFrame p (0, 1)) := by
   classical
-  have hcov := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2) (M := dS₂)
+  have hcov := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    (𝓡 2) (M := dS₂)
   have hscal := scalarCurvature_nullPatchOpens hcovU
   have hint : Manifold.DensityIntegrable (𝓡 2) (fun x b ↦ φ x * (covU.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
@@ -1369,7 +1372,7 @@ theorem action_stationary_nullPatch_iff (hcovU : covU.IsLeviCivitaConnection)
     rfl
   have hTf : (fun x : nullPatchOpens ↦ T' x) = T := funext hTT'
   have key : IsSolutionOn covU 1 (8 * Real.pi * G) T univ φ ↔
-      IsSolutionOn (leviCivitaConnection (𝓡 2) dS₂) 1 (8 * Real.pi * G) T' nullPatch φ' := by
+      IsSolutionOn (pseudoLeviCivitaConnection (𝓡 2) dS₂) 1 (8 * Real.pi * G) T' nullPatch φ' := by
     have h := isSolutionOn_restrict_iff (U := nullPatchOpens) hcovU hcov (Λ := 1)
       (κ := 8 * Real.pi * G) (T := T') (φ := φ')
     rwa [hφφ', hTf] at h
@@ -1393,7 +1396,7 @@ the patch exactly when, at every `(u, v)` with `u v < 1`, with `Φ = φ ∘ X` a
 (`action_stationary_iff_of_two`, with `R = 2` by `scalarCurvature_nullPatchOpens`) is the dilaton
 equation of the patch, which is that of `dS₂` on the patch (`isSolutionOn_restrict_iff`) and so
 the component equations (`isSolutionOn_nullPatch_iff`). -/
-theorem action_stationary_nullPatch_iff_of_two (hcovU : covU.IsLeviCivitaConnection)
+theorem action_stationary_nullPatch_iff_of_two (hcovU : covU.IsPseudoLeviCivitaConnection)
     {φ : nullPatchOpens → ℝ} (hφ : ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ) {G : ℝ} (hG : G ≠ 0)
     {T : Π x : nullPatchOpens, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hTc : ContMDiff (𝓡 2) ((𝓡 2).prod
@@ -1425,7 +1428,7 @@ theorem action_stationary_nullPatch_iff_of_two (hcovU : covU.IsLeviCivitaConnect
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 2) x) :
             TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (16 * Real.pi * G)⁻¹ * Manifold.densityIntegral (𝓡 2) (fun x b ↦
             (φ x + s * ψ x) *
               ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2) *
@@ -1444,7 +1447,8 @@ theorem action_stationary_nullPatch_iff_of_two (hcovU : covU.IsLeviCivitaConnect
           8 * Real.pi * G * T ⟨nullChart p, nullChart_mem_nullPatch p⟩ (nullFrame p (1, 0))
             (nullFrame p (0, 1)) := by
   classical
-  have hcov := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 2) (M := dS₂)
+  have hcov := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    (𝓡 2) (M := dS₂)
   have hscal := scalarCurvature_nullPatchOpens hcovU
   have hint : Manifold.DensityIntegrable (𝓡 2) (fun x b ↦ φ x * (covU.scalarCurvature x - 2) *
       Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
@@ -1487,7 +1491,7 @@ theorem action_stationary_nullPatch_iff_of_two (hcovU : covU.IsLeviCivitaConnect
     rfl
   have hTf : (fun x : nullPatchOpens ↦ T' x) = T := funext hTT'
   have key : IsSolutionOn covU 1 (8 * Real.pi * G) T univ φ ↔
-      IsSolutionOn (leviCivitaConnection (𝓡 2) dS₂) 1 (8 * Real.pi * G) T' nullPatch φ' := by
+      IsSolutionOn (pseudoLeviCivitaConnection (𝓡 2) dS₂) 1 (8 * Real.pi * G) T' nullPatch φ' := by
     have h := isSolutionOn_restrict_iff (U := nullPatchOpens) hcovU hcov (Λ := 1)
       (κ := 8 * Real.pi * G) (T := T') (φ := φ')
     rwa [hφφ', hTf] at h

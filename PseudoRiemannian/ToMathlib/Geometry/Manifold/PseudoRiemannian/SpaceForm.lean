@@ -33,9 +33,9 @@ makes `g(T, J_a) = t g₀(v, a)` linear (`PseudoRiemannian.exists_hasDerivAt_jac
 formulas) shows that the metric in normal coordinates depends only on `C` and `g₀`
 (`PseudoRiemannian.apply_fderiv_fderiv_eq_of_curvature`), null directions `v` included and with no
 parallel frame. On manifolds, read through `exp_p` in the chart at `p`
-(`CovariantDerivative.IsLeviCivitaConnection.exists_extChartAt_exp`), this is O'Neill's Theorem
-8.14 for constant curvature: the polar map `exp_p' ∘ L ∘ exp_p⁻¹` of a linear isometry is a local
-isometry, and space forms of the same dimension, index and curvature are locally isometric
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.exists_extChartAt_exp`), this is O'Neill's
+Theorem 8.14 for constant curvature: the polar map `exp_p' ∘ L ∘ exp_p⁻¹` of a linear isometry is a
+local isometry, and space forms of the same dimension, index and curvature are locally isometric
 (Corollary 8.15). Constant curvature is only needed near `p` and `p'`, with the normal ball mapped
 into the constant-curvature neighbourhood; the statements for constant curvature everywhere are
 corollaries.
@@ -47,7 +47,7 @@ corollaries.
 * `PseudoRiemannian.apply_fderiv_fderiv_eq_of_curvature`: constant curvature determines the
   metric in normal coordinates.
 
-In `CovariantDerivative.IsLeviCivitaConnection`:
+In `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 * `christoffel_curvature_eq_of_hasConstantCurvatureAt`,
   `christoffel_curvature_eq_of_hasConstantCurvature`: constant curvature in a chart.
 * `exists_inner_mfderiv_exp_eq_of_eventually`, `exists_inner_mfderiv_exp_eq`: `exp_p^* g` and
@@ -447,7 +447,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {n : ℕ∞} [IsManifold I (n + 2) M] [cov.ContMDiffCovariantDerivative n]
   [cov.ContMDiffCovariantDerivative 1]
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -457,7 +457,7 @@ public section
 the point `φ⁻¹ z` of the chart `φ` at `p`, the curvature of the chart at `z`, in terms of the
 Christoffel symbols `Γ` of the metric `g` in the chart, is `R(u, w) x = K (g(w, x) u - g(u, x) w)`.
 -/
-theorem christoffel_curvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsLeviCivitaConnection)
+theorem christoffel_curvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoLeviCivitaConnection)
     {K : ℝ} (p : M) {z : E} (hK : cov.HasConstantCurvatureAt K ((extChartAt I p).symm z))
     (hz : z ∈ (extChartAt I p).target) (u w x : E) :
     fderiv ℝ (christoffel (metricInChart I p)) z u w x -
@@ -483,7 +483,7 @@ theorem christoffel_curvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsLeviCiv
 
 /-- Constant curvature in a chart, for constant curvature everywhere
 (`christoffel_curvature_eq_of_hasConstantCurvatureAt`). -/
-theorem christoffel_curvature_eq_of_hasConstantCurvature (hcov : cov.IsLeviCivitaConnection)
+theorem christoffel_curvature_eq_of_hasConstantCurvature (hcov : cov.IsPseudoLeviCivitaConnection)
     {K : ℝ} (hK : cov.HasConstantCurvature K) (p : M) {z : E}
     (hz : z ∈ (extChartAt I p).target) (u w x : E) :
     fderiv ℝ (christoffel (metricInChart I p)) z u w x -
@@ -513,8 +513,9 @@ signature, null radial directions included. It is
 at `p` and `p'`, on balls mapped into the constant-curvature neighbourhoods
 (`exists_extChartAt_exp_of_mem_nhds`): Jacobi fields are compared through their Gram functions,
 with no parallel frame. -/
-theorem exists_inner_mfderiv_exp_eq_of_eventually (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ} {p : M} {p' : M'}
+theorem exists_inner_mfderiv_exp_eq_of_eventually (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ}
+    {p : M} {p' : M'}
     (hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt K x)
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (L : E →ₗ[ℝ] E') (hL : ∀ u w : E,
@@ -603,8 +604,8 @@ theorem exists_inner_mfderiv_exp_eq_of_eventually (hcov : cov.IsLeviCivitaConnec
 
 /-- Constant curvature determines the metric in normal coordinates, for constant curvature
 everywhere (`exists_inner_mfderiv_exp_eq_of_eventually`). -/
-theorem exists_inner_mfderiv_exp_eq (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ}
+theorem exists_inner_mfderiv_exp_eq (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ}
     (hK : cov.HasConstantCurvature K) (hK' : cov'.HasConstantCurvature K) (p : M) (p' : M')
     (L : E →ₗ[ℝ] E') (hL : ∀ u w : E,
       inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
@@ -623,8 +624,8 @@ with `C²` metrics, and a linear isometry `L : T_pM ≃ T_p'M'`, `exp_p' ∘ L �
 partial diffeomorphism from a neighbourhood of `p` onto a neighbourhood of `p'`, sending `p` to
 `p'`, which preserves the metric. -/
 theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2) M']
-    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ} {p : M} {p' : M'}
+    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ} {p : M} {p' : M'}
     (hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt K x)
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (L : E ≃L[ℝ] E') (hL : ∀ u w : E,
@@ -699,8 +700,8 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
 /-- The polar map of a linear isometry between space forms is a local isometry, for constant
 curvature everywhere (`exists_isometric_partialDiffeomorph_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph [IsManifold I' (n + 2) M']
-    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ}
+    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ}
     (hK : cov.HasConstantCurvature K) (hK' : cov'.HasConstantCurvature K) (p : M) (p' : M')
     (L : E ≃L[ℝ] E') (hL : ∀ u w : E,
       inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
@@ -720,7 +721,8 @@ diffeomorphism sending `p` to `p'`: Sylvester's classification gives a linear is
 local isometry (`exists_isometric_partialDiffeomorph_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
     [IsManifold I' (n + 2) M'] [cov'.ContMDiffCovariantDerivative n]
-    (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcov' : cov'.IsPseudoLeviCivitaConnection)
+    (hn : 3 ≤ n)
     {K : ℝ} {p : M} {p' : M'} (hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt K x)
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (hdim : Module.finrank ℝ E = Module.finrank ℝ E') (hidx : index I p = index I' p') :
@@ -736,8 +738,8 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
 Corollary 8.15), for constant curvature everywhere
 (`exists_isometric_partialDiffeomorph_of_index_eq_of_eventually`). -/
 theorem exists_isometric_partialDiffeomorph_of_index_eq [IsManifold I' (n + 2) M']
-    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ}
+    [cov'.ContMDiffCovariantDerivative n] (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ}
     (hK : cov.HasConstantCurvature K) (hK' : cov'.HasConstantCurvature K)
     (hdim : Module.finrank ℝ E = Module.finrank ℝ E') {p : M} {p' : M'}
     (hidx : index I p = index I' p') :
@@ -749,6 +751,6 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq [IsManifold I' (n + 2) M
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 end Manifold

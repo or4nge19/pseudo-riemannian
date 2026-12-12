@@ -124,7 +124,7 @@ theorem ricci_null_flrw {x : timeAxis t₁ × S³} (v : TangentSpace I₄ x) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
-    inner ℝ v v = 0 → (CovariantDerivative.leviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci
+    inner ℝ v v = 0 → (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci
       x v v = 8 * π * G * (ρ₀ * (a / s x.1) ^ 3) * inner ℝ (U x) v ^ 2 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -203,8 +203,10 @@ theorem hasDerivAt_roundCutVelocity_ricci {u : ℝ} (hu : t₁ < u) {x : timeAxi
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
     inner ℝ k k = 0 → inner ℝ (U x) k = -(s x.1)⁻¹ →
-    HasDerivAt (roundCutVelocity s u) (s x.1 * (-roundCutRadius s u x.1 *
-      (CovariantDerivative.leviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x k k / 2)) x.1 := by
+    HasDerivAt (roundCutVelocity s u)
+      (s x.1 * (-roundCutRadius s u x.1 *
+        (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x k k / 2))
+      x.1 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   intro U hk hU
@@ -319,7 +321,7 @@ theorem isNull_and_cov_radialNull_self {x : timeAxis t₁ × S³}
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let k := RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴)
-    inner ℝ (k x) (k x) = 0 ∧ leviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) = 0 := by
+    inner ℝ (k x) (k x) = 0 ∧ pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) = 0 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) S³ (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) :=
@@ -327,7 +329,7 @@ theorem isNull_and_cov_radialNull_self {x : timeAxis t₁ × S³}
   have he : ‖(EuclideanSpace.single 0 1 : ℝ⁴)‖ = 1 := by simp
   exact ⟨RobertsonWalker.inner_radialNull (RobertsonWalker.inner_base _) hW he hx,
     RobertsonWalker.cov_radialNull_self (RobertsonWalker.inner_base _) hW
-      (isLeviCivitaConnection_leviCivitaConnection _) he
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) he
       ((h.hasDerivAt x.1 x.1.2).differentiableAt) hx⟩
 
 /-- The areal radius of the round light cone is `s sin χ`: along the
@@ -366,7 +368,7 @@ theorem ricci_radialNull {x : timeAxis t₁ × S³}
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let k := RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴)
-    (leviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x (k x) (k x) =
+    (pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x (k x) (k x) =
       8 * π * G * (ρ₀ * (a / s x.1) ^ 3) / s x.1 ^ 2 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -438,8 +440,9 @@ theorem hasDerivAt_roundCutVelocity_of_cone {t : ℝ} (hu : t₁ < u)
   have hτ₁ (r : ℝ) (hr : r ∈ Icc 0 L) : t₁ < RobertsonWalker.coneTime (timeAxis t₁) s u r :=
     hu.trans_le (hτ r hr).1.1
   have key := RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull (RobertsonWalker.inner_base _)
-    hW (cov := leviCivitaConnection I₄ (timeAxis t₁ × S³))
-    (isLeviCivitaConnection_leviCivitaConnection _) (e := (EuclideanSpace.single 0 1 : ℝ⁴))
+    hW (cov := pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      (e := (EuclideanSpace.single 0 1 : ℝ⁴))
     (n := (EuclideanSpace.single 1 1 : ℝ⁴))
     (γ := RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole) (EuclideanSpace.single 1 1))
     (τ := RobertsonWalker.coneTime (timeAxis t₁) s u)
@@ -660,7 +663,7 @@ theorem round_clock_comparison_of_cone (hu : t₁ < u) (huv : u < v)
   -- before the first antipode the generator is off the poles, where `Ric(k, k) = 8πG ρ / s²`
   have hRic (l : ℝ) (hl : l ∈ Ioo 0 L)
       (hχ : conformalTime s u (RobertsonWalker.coneTime (timeAxis t₁) s u l) < π) :
-      (leviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci (γ l)
+      (pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci (γ l)
         (RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴) (γ l))
         (RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴) (γ l)) =
       8 * π * G * (ρ₀ * (a / s (γ l).1) ^ 3) / s (γ l).1 ^ 2 := by
@@ -676,8 +679,8 @@ theorem round_clock_comparison_of_cone (hu : t₁ < u) (huv : u < v)
       (Real.sin_pos_of_pos_of_lt_pi hχ0 hχ).ne'
   have key := RobertsonWalker.clock_comparison_coneGenerator (m := 2)
     (RobertsonWalker.inner_base _) hW two_ne_zero
-    (cov := leviCivitaConnection I₄ (timeAxis t₁ × S³))
-    (isLeviCivitaConnection_leviCivitaConnection _) hJ (x₀ := (⟨u, hu⟩, pole)) (hv.1 1)
+    (cov := pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hJ (x₀ := (⟨u, hu⟩, pole)) (hv.1 1)
     (hv.2 (by decide)) hv' huv.le hπ
     (fun l hl hχ ↦ by
       have := hs l
@@ -709,7 +712,7 @@ theorem round_clock_comparison_of_cone (hu : t₁ < u) (huv : u < v)
     have hχl : conformalTime s u (RobertsonWalker.coneTime (timeAxis t₁) s u l) < π := by
       rw [hτ]
       exact hχt₂
-    have h2 : (leviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci (γ l)
+    have h2 : (pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci (γ l)
         (RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴) (γ l))
         (RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴) (γ l)) =
         0 := H l hl hχl

@@ -32,8 +32,8 @@ connection is natural under them, read through the Koszul formula, whose pairing
 brackets of related fields are natural (`VectorField.mfderiv_apply_mlieBracket_of_related`); the
 test fields are pullbacks `mpullback f Z'` of fields of `N`. Read in the inclusion
 chart of an open subset of a vector space
-(`CovariantDerivative.IsLeviCivitaConnection.hessian_coord_opens`), this computes the Hessian of `N`
-in a local isometric chart by the Christoffel symbols of the pulled-back metric.
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_coord_opens`), this computes the Hessian
+of `N` in a local isometric chart by the Christoffel symbols of the pulled-back metric.
 
 ## Main statements
 
@@ -49,10 +49,10 @@ in a local isometric chart by the Christoffel symbols of the pulled-back metric.
   tensor, pulls back the Hessian and commutes with the Laplacian.
 * `PseudoRiemannian.IsIsometricImmersion.hessian_coord_opens`: the Hessian in a local isometric
   chart, `Hess φ (df u, df w) = D²Φ(u, w) - DΦ(Γ(u, w))` for `φ ∘ f = Φ`.
-* `CovariantDerivative.IsLeviCivitaConnection.mfderiv_apply_eq_of_related`: Levi-Civita
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.mfderiv_apply_eq_of_related`: Levi-Civita
   connections are natural under local isometries, `df (∇_X Y) = ∇'_{X'} Y'` for related fields
   (O'Neill, Proposition 3.59, local form), through the Koszul formula.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_comp_of_isometry`,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_comp_of_isometry`,
   `laplacian_comp_of_isometry`: a map that is isometric near `x` (no global map, no
   immersion of the whole manifold) pulls back the Hessian and commutes with the Laplacian at `x`;
   `hessian_comp_partialDiffeomorph`, `laplacian_comp_partialDiffeomorph` on the source of an
@@ -220,8 +220,8 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I 2 M]
 /-- The Hessian under an isometric immersion: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b) +
 dφ (II(a, b))`. The Gauss formula (`pullback_mfderivAlong`) identifies the second covariant
 derivative of `ι` with the shape tensor. -/
-theorem hessian_comp (h : IsIsometricImmersion ι) (hcovN : covN.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
+theorem hessian_comp (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ ι) x a b =
       covN.hessian (trivial J N F) φ (ι x) (mfderiv I J ι x a) (mfderiv I J ι x b) +
         mvfderiv J φ (ι x) (h.shapeTensor covN x a b) := by
@@ -250,8 +250,8 @@ theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion ι)
 /-- A local isometry pulls back the Hessian: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b)` when
 `dim M = dim N`. -/
 theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
-    (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
+    (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ ι) x a b =
       covN.hessian (trivial J N F) φ (ι x) (mfderiv I J ι x a) (mfderiv I J ι x b) := by
   rw [h.hessian_comp hcovN hcov hφ, h.shapeTensor_eq_zero_of_finrank_eq hdim,
@@ -263,11 +263,12 @@ theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
 `dim M = dim N`, in every signature (the d'Alembertian `□` in Lorentzian signature): the metric
 traces of `Hess (φ ∘ ι) = ι^* Hess φ` and `Hess φ` agree (`metricTrace_eq_of_isometry`). -/
 theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion ι)
-    (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (ι x)) :
+    (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (ι x)) :
     cov.laplacian (φ ∘ ι) x = covN.laplacian φ (ι x) := by
-  rw [hcov.isMetricCompatible.laplacian_eq_trace_hessian (hφ.comp x (h.contMDiffAt x (by simp))),
-    hcovN.isMetricCompatible.laplacian_eq_trace_hessian hφ]
+  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian
+    (hφ.comp x (h.contMDiffAt x (by simp))),
+    hcovN.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
   exact metricTrace_eq_of_isometry (mfderiv I J ι x).toLinearMap (h.inner_mfderiv x)
     ((LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim
       (f := (mfderiv I J ι x).toLinearMap)).mp (h.injective x))
@@ -299,7 +300,8 @@ theorem hessian_coord_opens
     (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
       inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
     (h : IsIsometricImmersion ι) (hdim : finrank ℝ V = finrank ℝ E')
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) {Φ : V → F}
+    (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Φ : V → F}
     (hΦ : φ ∘ ι = Φ ∘ Subtype.val) {x : U} (hφ : CMDiffAt 2 φ (ι x)) (u w : V) :
     covN.hessian (trivial J N F) φ (ι x)
         (mfderiv 𝓘(ℝ, V) J ι x ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u))
@@ -317,7 +319,7 @@ end PseudoRiemannian.IsIsometricImmersion
 
 /-! ### Local isometries -/
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open VectorField
 
@@ -365,8 +367,8 @@ natural: the pairings by the isometry, their derivatives by the chain rule, and 
 the bracket of related fields
 (`VectorField.mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt`); the third field is the
 pullback `mpullback f Z'` of an arbitrary field of `N`. -/
-theorem mfderiv_apply_eq_of_related (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
     (hinv : ∀ᶠ y in 𝓝 x, (mfderiv I J f y).IsInvertible)
@@ -393,7 +395,7 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsLeviCivitaConnection)
       mvfderiv I (fun y ↦ inner ℝ (A y) (B y)) x (C x) =
         mvfderiv J (fun z ↦ inner ℝ (A' z) (B' z)) (f x) (C' (f x)) := by
     rw [(hpair hAA' hBB').mvfderiv_eq,
-      mvfderiv_comp_apply x (MDifferentiableAt.inner_bundle hA' hB') hfd, hCC'.self_of_nhds]
+      mvfderiv_comp_apply x (MDifferentiableAt.pseudoInner_bundle hA' hB') hfd, hCC'.self_of_nhds]
   have hbracket {A B C : Π y : M, TangentSpace I y} {A' B' C' : Π z : N, TangentSpace J z}
       (hB : MDiffAt (T% B) x) (hC : MDiffAt (T% C) x) (hB' : MDiffAt (T% B') (f x))
       (hC' : MDiffAt (T% C') (f x))
@@ -429,8 +431,8 @@ the metric near `x`, between manifolds of the same dimension,
 `PseudoRiemannian.IsIsometricImmersion.hessian_comp_of_finrank_eq`: `b` is the value of the
 pullback `mpullback f Y'` of a field `Y'` of `N`, and the connections are natural
 (`mfderiv_apply_eq_of_related`). -/
-theorem hessian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+theorem hessian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -486,15 +488,15 @@ theorem hessian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
 preserves the metric near `x`, between manifolds of the same dimension,
 `Δ (φ ∘ f) = (Δ φ) ∘ f` at `x`, in every signature (`□` in Lorentzian signature): the metric traces
 of `Hess (φ ∘ f) = f^* Hess φ` (`hessian_comp_of_isometry`) and `Hess φ` agree. -/
-theorem laplacian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
+theorem laplacian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
     {φ : N → ℝ} (hφ : CMDiffAt 2 φ (f x)) :
     cov.laplacian (φ ∘ f) x = covN.laplacian φ (f x) := by
-  rw [hcov.isMetricCompatible.laplacian_eq_trace_hessian (hφ.comp x (hf.of_le hn)),
-    hcovN.isMetricCompatible.laplacian_eq_trace_hessian hφ]
+  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian (hφ.comp x (hf.of_le hn)),
+    hcovN.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
   exact metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap hiso.self_of_nhds
     (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
     (h := covN.hessian (trivial J N ℝ) φ (f x)) (k := cov.hessian (trivial I M ℝ) (φ ∘ f) x)
@@ -504,8 +506,8 @@ theorem laplacian_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
 diffeomorphism `Ψ`, `2 ≤ n`, whose differential preserves the metric on its source,
 `Hess (φ ∘ Ψ)(a, b) = Hess φ (dΨ a, dΨ b)` at every point of the source
 (`hessian_comp_of_isometry`). -/
-theorem hessian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
+theorem hessian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
@@ -518,8 +520,8 @@ theorem hessian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
 
 /-- An isometric partial diffeomorphism commutes with the Laplacian on its source
 (`laplacian_comp_of_isometry`). -/
-theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
+theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
@@ -529,4 +531,4 @@ theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsLeviCivitaConnection)
     (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hx)) hn hdim
     (Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ) hφ
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

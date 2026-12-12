@@ -148,7 +148,7 @@ metric connection: `d/dt ⟪dF_t u, dF_t v⟫ = ⟪D_u (∂_t F), dF_t v⟫ + �
 `D = F^* ∇` the pullback connection and `D_u = D_(0, u)`. The torsion identity of `D` exchanges
 `D_{∂_t} (dF_t u)` with `D_u (∂_t F)`, the coordinate fields of `ℝ × M` commuting. Only `F` of class
 `C²` at `(t, x)` is needed. -/
-theorem hasDerivAt_inner_mfderiv_slice (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+theorem hasDerivAt_inner_mfderiv_slice (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {F : C^1⟮𝓘(ℝ).prod I, ℝ × M; I, M⟯} {t : ℝ} {x : M}
     (hF : ContMDiffAt (𝓘(ℝ).prod I) I 2 F (t, x)) (u v : TangentSpace I x) :
     HasDerivAt (fun τ ↦ inner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
@@ -168,7 +168,7 @@ theorem hasDerivAt_inner_mfderiv_slice (hcov : cov.IsMetricCompatible) (hT : cov
     (mdifferentiableAt_extend I E v)
   have hσU := hF.mdifferentiableAt_mfderiv_section hU
   have hσW := hF.mdifferentiableAt_mfderiv_section hW
-  have hG := hσU.inner_bundle hσW
+  have hG := hσU.pseudoInner_bundle hσW
   -- near `t`, the stage pairing is the pairing of the pushed-forward lifts along `τ ↦ (τ, x)`
   have hFev : ∀ᶠ τ in 𝓝 t, MDifferentiableAt (𝓘(ℝ).prod I) I F (τ, x) := by
     have h := ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hF).mono
@@ -233,12 +233,12 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
     (hsD : ∀ t ∈ s, (t, x) ∈ D) {t : ℝ} (ht : t ∈ s) (u v : TangentSpace I x) :
     inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
       inner ℝ u v := by
-  have hcov := isLeviCivitaConnection_leviCivitaConnection I (M := M)
-  have hskew := ((isKilling_iff_cov hcov.isMetricCompatible hcov.torsion).mp hX).2
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
+  have hskew := ((isKilling_iff_cov hcov.isPseudoMetricCompatible hcov.torsion).mp hX).2
   -- along the flow, the time derivative of `F` is `X ∘ F`
   have hpush {y : ℝ × M} (hy : y ∈ D) (w : TangentSpace I y.2) :
-      (leviCivitaConnection I M).pullback F (∂ₜ F) y (inrT 𝓘(ℝ) I y w) =
-        leviCivitaConnection I M X (F y) (mfderiv (𝓘(ℝ).prod I) I F y (inrT 𝓘(ℝ) I y w)) := by
+      (pseudoLeviCivitaConnection I M).pullback F (∂ₜ F) y (inrT 𝓘(ℝ) I y w) =
+        pseudoLeviCivitaConnection I M X (F y) (mfderiv (𝓘(ℝ).prod I) I F y (inrT 𝓘(ℝ) I y w)) := by
     have hFy := hF y hy
     have hσT := hFy.mdifferentiableAt_mfderiv_section
       (mdifferentiableAt_liftB (F := M) (mdifferentiableAt_fromTangentSpace_symm_one y.1))
@@ -247,16 +247,17 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
       filter_upwards [hD.mem_nhds hy] with z hz
       exact mfderiv_inlT_eq_of_hasMFDerivAt ((hF z hz).mdifferentiableAt two_ne_zero)
         (hflow z hz).self_of_nhds
-    rw [((leviCivitaConnection I M).pullback F).isCovariantDerivativeOnUniv.congr_of_eventuallyEq
-      hσT hXF univ_mem hev, (leviCivitaConnection I M).pullback_apply_section F
-        (hX.mdifferentiable (F y))]
+    rw [((pseudoLeviCivitaConnection I M).pullback F).isCovariantDerivativeOnUniv
+      |>.congr_of_eventuallyEq hσT hXF univ_mem hev,
+      (pseudoLeviCivitaConnection I M).pullback_apply_section F (hX.mdifferentiable (F y))]
     rfl
   -- the stage metric is constant along the slice
   have key (w : TangentSpace I x) :
       inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x w) (mfderiv I I (fun x' ↦ F (t, x')) x w) =
         inner ℝ w w := by
     have hderiv (τ : ℝ) (hτ : τ ∈ s) :=
-      hasDerivAt_inner_mfderiv_slice hcov.isMetricCompatible hcov.torsion (hF _ (hsD τ hτ)) w w
+      hasDerivAt_inner_mfderiv_slice hcov.isPseudoMetricCompatible hcov.torsion
+        (hF _ (hsD τ hτ)) w w
     have hconst := hs.is_const_of_deriv_eq_zero (f := fun τ ↦ inner ℝ
       (mfderiv I I (fun x' ↦ F (τ, x')) x w) (mfderiv I I (fun x' ↦ F (τ, x')) x w)) hsc
       (fun τ hτ ↦ (hderiv τ hτ).differentiableAt.differentiableWithinAt) (fun τ hτ ↦ by
@@ -314,7 +315,7 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
     (hX : ∀ᶠ y in 𝓝 x,
       HasMFDerivAt 𝓘(ℝ) I (fun t ↦ F (t, y)) 0 ((1 : ℝ →L[ℝ] ℝ).smulRight (X y))) :
     lieDerivativeMetric I X x = 0 := by
-  have hcov := isLeviCivitaConnection_leviCivitaConnection I (M := M)
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   have hXd := mdifferentiableAt_of_hasMFDerivAt_slice hF h0 hX
   have hunit := mdifferentiableAt_liftB (IF := I) (F := M) (x := ((0 : ℝ), x))
     (mdifferentiableAt_fromTangentSpace_symm_one 0)
@@ -325,15 +326,15 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
   have hFι : F.comp ι₀ = ContMDiffMap.id := ContMDiffMap.ext h0
   -- at `t = 0`, the derivative of `F` along `y ↦ (0, y)` is the covariant derivative of `X`
   have hpush (w : TangentSpace I x) :
-      (leviCivitaConnection I M).pullback F (∂ₜ F) (0, x) (inrT 𝓘(ℝ) I (0, x) w) =
-        leviCivitaConnection I M X x w := by
+      (pseudoLeviCivitaConnection I M).pullback F (∂ₜ F) (0, x) (inrT 𝓘(ℝ) I (0, x) w) =
+        pseudoLeviCivitaConnection I M X x w := by
     have hσT := hF.self_of_nhds.mdifferentiableAt_mfderiv_section hunit
-    have h := (leviCivitaConnection I M).pullback_comp_apply_section F ι₀ (x := x) hσT
+    have h := (pseudoLeviCivitaConnection I M).pullback_comp_apply_section F ι₀ (x := x) hσT
     have hι : mfderiv I (𝓘(ℝ).prod I) ι₀ x w = inrT 𝓘(ℝ) I (0, x) w := by
       change mfderiv I (𝓘(ℝ).prod I) (fun x' : M ↦ (((0 : ℝ), x).1, x')) x w = _
       rw [mfderiv_prodMk_right_eq_inrT (IB := 𝓘(ℝ)) (IF := I) ((0 : ℝ), x)]
-    have h' : (leviCivitaConnection I M).pullback (F.comp ι₀) (fun y ↦ (∂ₜ F) (ι₀ y)) x w =
-        (leviCivitaConnection I M).pullback F (∂ₜ F) (0, x) (inrT 𝓘(ℝ) I (0, x) w) := by
+    have h' : (pseudoLeviCivitaConnection I M).pullback (F.comp ι₀) (fun y ↦ (∂ₜ F) (ι₀ y)) x w =
+        (pseudoLeviCivitaConnection I M).pullback F (∂ₜ F) (0, x) (inrT 𝓘(ℝ) I (0, x) w) := by
       rw [DFunLike.congr_fun h w, ← hι]
       rfl
     rw [← h']
@@ -353,14 +354,14 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
         Bundle.TotalSpace.ext (h0 y) HEq.rfl)
     have hσ₂ := (mdifferentiableAt_section_pullback_iff (f := F.comp ι₀) (V := TangentSpace I)
       (σ := fun y ↦ X y) hFι').mpr hσ₂'
-    have hloc := ((leviCivitaConnection I M).pullback (F.comp ι₀)).isCovariantDerivativeOnUniv
+    have hloc := ((pseudoLeviCivitaConnection I M).pullback (F.comp ι₀)).isCovariantDerivativeOnUniv
     rw [hloc.congr_of_eventuallyEq hσ₁ hσ₂ Filter.univ_mem hgen, hFι,
-      (leviCivitaConnection I M).pullback_id_apply hXd]
+      (pseudoLeviCivitaConnection I M).pullback_id_apply hXd]
     rfl
   -- the stage metric is constant near `t = 0`
   ext u v
-  rw [lieDerivativeMetric_eq_cov hcov.isMetricCompatible hcov.torsion hXd]
-  have hderiv := hasDerivAt_inner_mfderiv_slice hcov.isMetricCompatible hcov.torsion
+  rw [lieDerivativeMetric_eq_cov hcov.isPseudoMetricCompatible hcov.torsion hXd]
+  have hderiv := hasDerivAt_inner_mfderiv_slice hcov.isPseudoMetricCompatible hcov.torsion
     hF.self_of_nhds u v
   have hconst : HasDerivAt (fun τ ↦ inner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
       (mfderiv I I (fun x' ↦ F (τ, x')) x v)) 0 0 :=
@@ -368,8 +369,8 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
       (hiso.mono fun τ hτ ↦ hτ u v)
   have h0' := hderiv.unique hconst
   have hid : (fun x' ↦ F (0, x')) = id := funext h0
-  have e1 := inner_tangentSpace_congr (I := I) (h0 x) (leviCivitaConnection I M X x u) v
-  have e2 := inner_tangentSpace_congr (I := I) (h0 x) u (leviCivitaConnection I M X x v)
+  have e1 := inner_tangentSpace_congr (I := I) (h0 x) (pseudoLeviCivitaConnection I M X x u) v
+  have e2 := inner_tangentSpace_congr (I := I) (h0 x) u (pseudoLeviCivitaConnection I M X x v)
   rw [hpush, hpush, hid, mfderiv_id] at h0'
   rw [← e1, ← e2]
   exact h0'

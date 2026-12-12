@@ -24,26 +24,26 @@ is the generality they actually have. Riemannian bundles are included with no ad
 
 ## Main definitions and results
 
-* `CovariantDerivative.derivMetricTensor`: the tensor
+* `CovariantDerivative.derivPseudoMetricTensor`: the tensor
   `(X, σ, τ) ↦ 𝓛_X g(σ, τ) - g(∇_X σ, τ) - g(σ, ∇_X τ)` defining when a connection `∇` on a
   pseudo-Riemannian vector bundle `(V, g)` is compatible with the metric `g`.
-* `CovariantDerivative.derivMetricTensor_apply` and
-  `CovariantDerivative.derivMetricTensor_apply_eq_extend` give formulas for applying
+* `CovariantDerivative.derivPseudoMetricTensor_apply` and
+  `CovariantDerivative.derivPseudoMetricTensor_apply_eq_extend` give formulas for applying
   the compatibility tensor at `x` to vector fields and sections which are differentiable at `x`,
   resp. to extensions of tangent vectors and sections at `x` to differentiable vector fields and
   sections near `x`.
-* `CovariantDerivative.IsMetricCompatible`: predicate for a connection to be metric, namely that
-  `∇` is metric iff its `derivMetricTensor` vanishes
+* `CovariantDerivative.IsPseudoMetricCompatible`: predicate for a connection to be metric, namely
+  that `∇` is metric iff its `derivPseudoMetricTensor` vanishes
 
 ## TODO
 
 * When Mathlib has a notion of parallel transport, prove the equivalence of
-  `CovariantDerivative.IsMetricCompatible` with the characterisation that parallel transport be an
-  isometry.
+  `CovariantDerivative.IsPseudoMetricCompatible` with the characterisation that parallel transport
+  be an isometry.
 
 * Given connections on bundles `V` and `W`, there is an induced connection on the bundle
   `Hom(V, W)`. When this induced connection has been defined in Mathlib, rephrase the definition of
-  `CovariantDerivative.derivMetricTensor`, to be simply the covariant derivative of the
+  `CovariantDerivative.derivPseudoMetricTensor`, to be simply the covariant derivative of the
   metric tensor (considered as a section of `Hom(V, Hom(V, ℝ))`).
 -/
 open Bundle NormedSpace PseudoInnerProductSpace
@@ -87,101 +87,103 @@ local syntax "∇" term:arg term : term
 local macro_rules | `(∇ $X $σ) => `(fun (x : M) ↦ cov $σ x ($X x))
 
 /-- The function defining the compatibility tensor for `∇` w.r.t. `g`:
-prefer using `derivMetricTensor` instead -/
-noncomputable def derivMetricTensorAux (σ τ : Π x : M, V x) (x : M) : TangentSpace I x →L[ℝ] ℝ :=
+prefer using `derivPseudoMetricTensor` instead -/
+noncomputable def derivPseudoMetricTensorAux (σ τ : Π x : M, V x) (x : M) : TangentSpace I
+    x →L[ℝ] ℝ :=
   d% ⟪σ, τ⟫ x - innerSL (E := (V x)) (τ x) ∘L cov σ x - innerSL (E := (V x)) (σ x) ∘L cov τ x
 
 @[simp]
-lemma derivMetricTensorAux_apply (σ τ : Π x : M, V x) {x : M} (X₀ : TangentSpace I x) :
-    derivMetricTensorAux I cov σ τ x X₀ =
+lemma derivPseudoMetricTensorAux_apply (σ τ : Π x : M, V x) {x : M} (X₀ : TangentSpace I x) :
+    derivPseudoMetricTensorAux I cov σ τ x X₀ =
       d% ⟪σ, τ⟫ x X₀ - inner ℝ (cov σ x X₀) (τ x) - inner ℝ (σ x) (cov τ x X₀) := by
   rw [PseudoInnerProductSpace.inner_comm (cov σ x X₀) (τ x)]
-  simp [derivMetricTensorAux, PseudoInnerProductSpace.inner_eq_innerSL]
+  simp [derivPseudoMetricTensorAux, PseudoInnerProductSpace.inner_eq_innerSL]
 
 -- From now on, assume `V` is a vector bundle endowed with a `C¹` pseudo-Riemannian metric.
 variable [VectorBundle ℝ F V] [IsContMDiffPseudoRiemannianBundle I 1 F V] {x : M}
 
-theorem tensorial_derivMetricTensorAux₁ (τ : Π x, V x) (hτ : MDiffAt (T% τ) x) :
-    TensorialAt I F (derivMetricTensorAux I cov · τ x) x where
+theorem tensorial_derivPseudoMetricTensorAux₁ (τ : Π x, V x) (hτ : MDiffAt (T% τ) x) :
+    TensorialAt I F (derivPseudoMetricTensorAux I cov · τ x) x where
   smul hf hσ := by
     ext X₀
-    simp [mvfderiv_fun_mul hf (hσ.inner_bundle hτ),
+    simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
       cov.isCovariantDerivativeOn.leibniz hσ hf, PseudoInnerProductSpace.inner_add_left]
     ring
   add hσ hσ' := by
     ext X₀
-    simp [mvfderiv_fun_add (hσ.inner_bundle hτ) (hσ'.inner_bundle hτ),
+    simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ'.pseudoInner_bundle hτ),
       cov.isCovariantDerivativeOn.add hσ hσ', PseudoInnerProductSpace.inner_add_left]
     abel
 
-theorem tensorial_derivMetricTensorAux₂ (σ : Π x, V x) (hσ : MDiffAt (T% σ) x) :
-    TensorialAt I F (derivMetricTensorAux I cov σ · x) x where
+theorem tensorial_derivPseudoMetricTensorAux₂ (σ : Π x, V x) (hσ : MDiffAt (T% σ) x) :
+    TensorialAt I F (derivPseudoMetricTensorAux I cov σ · x) x where
   smul hf hτ := by
     ext X₀
-    simp [mvfderiv_fun_mul hf (hσ.inner_bundle hτ),
+    simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
       cov.isCovariantDerivativeOn.leibniz hτ hf, PseudoInnerProductSpace.inner_add_right,
       PseudoInnerProductSpace.inner_smul_right]
     ring
   add hτ hτ' := by
     ext X₀
-    simp [mvfderiv_fun_add (hσ.inner_bundle hτ) (hσ.inner_bundle hτ'),
+    simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ.pseudoInner_bundle hτ'),
       cov.isCovariantDerivativeOn.add hτ hτ', PseudoInnerProductSpace.inner_add_right]
     abel
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
 /-- The tensor `(X, σ, τ) ↦ X g(σ, τ) - g(∇_X σ, τ) - g(σ, ∇_X τ)` defining when a connection
 `∇` on a pseudo-Riemannian bundle `(M, V)` is compatible with the metric `g`. -/
-public noncomputable def derivMetricTensor [FiniteDimensional ℝ F] (x : M) :
+public noncomputable def derivPseudoMetricTensor [FiniteDimensional ℝ F] (x : M) :
     V x →L[ℝ] V x →L[ℝ] (TangentSpace I x →L[ℝ] ℝ) :=
-  TensorialAt.mkHom₂ (derivMetricTensorAux I cov · · x) _
-    (tensorial_derivMetricTensorAux₁ I cov) (tensorial_derivMetricTensorAux₂ I cov)
+  TensorialAt.mkHom₂ (derivPseudoMetricTensorAux I cov · · x) _
+    (tensorial_derivPseudoMetricTensorAux₁ I cov) (tensorial_derivPseudoMetricTensorAux₂ I cov)
 
 variable {X : Π x : M, TangentSpace I x}
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
-public theorem derivMetricTensor_apply [FiniteDimensional ℝ F] (x : M)
+public theorem derivPseudoMetricTensor_apply [FiniteDimensional ℝ F] (x : M)
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
-    cov.derivMetricTensor x (σ x) (τ x) (X x) =
+    cov.derivPseudoMetricTensor x (σ x) (τ x) (X x) =
     d% ⟪σ, τ⟫ x (X x) - ⟪∇ X σ, τ⟫ x - ⟪σ, ∇ X τ⟫ x := by
-  unfold derivMetricTensor
-  rw [TensorialAt.mkHom₂_apply _ _ hσ hτ, derivMetricTensorAux_apply]
+  unfold derivPseudoMetricTensor
+  rw [TensorialAt.mkHom₂_apply _ _ hσ hτ, derivPseudoMetricTensorAux_apply]
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
-public theorem derivMetricTensor_apply_eq_extend [FiniteDimensional ℝ F]
+public theorem derivPseudoMetricTensor_apply_eq_extend [FiniteDimensional ℝ F]
     (X₀ : TangentSpace I x) (σ₀ τ₀ : V x) :
-    cov.derivMetricTensor x σ₀ τ₀ X₀ =
+    cov.derivPseudoMetricTensor x σ₀ τ₀ X₀ =
       d% ⟪(FiberBundle.extend F σ₀), (FiberBundle.extend F τ₀)⟫ x X₀
         - inner ℝ (cov (FiberBundle.extend F σ₀) x X₀) τ₀
         - inner ℝ σ₀ (cov (FiberBundle.extend F τ₀) x X₀) := by
-  simp [derivMetricTensor, TensorialAt.mkHom₂_apply_eq_extend]
+  simp [derivPseudoMetricTensor, TensorialAt.mkHom₂_apply_eq_extend]
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
 /-- Predicate saying that a connection `∇` on a pseudo-Riemannian bundle `(V, g)` is compatible
 with the ambient metric, i.e. for all differentiable vector fields `X` on `M` and sections `σ` and
 `τ` of `V`, we have `X ⟨σ, τ⟩ = ⟨∇_X σ, τ⟩ + ⟨σ, ∇_X τ⟩`. -/
-public def IsMetricCompatible [FiniteDimensional ℝ F] : Prop :=
-  derivMetricTensor cov = fun _ ↦ 0
+public def IsPseudoMetricCompatible [FiniteDimensional ℝ F] : Prop :=
+  derivPseudoMetricTensor cov = fun _ ↦ 0
 
 variable {I} [ContMDiffVectorBundle 1 F V I]
 
 /-- Metric compatibility is precisely the vanishing of the native covariant metric tensor.
 This interface needs no regularity assumption on the base manifold. -/
-public theorem isMetricCompatible_iff_derivMetricTensor_eq_zero [FiniteDimensional ℝ F] :
-    cov.IsMetricCompatible ↔ cov.derivMetricTensor = fun _ ↦ 0 := Iff.rfl
+public theorem isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero
+    [FiniteDimensional ℝ F] :
+    cov.IsPseudoMetricCompatible ↔ cov.derivPseudoMetricTensor = fun _ ↦ 0 := Iff.rfl
 
 variable {cov} in
-public lemma IsMetricCompatible.mvfderiv_inner_eq [FiniteDimensional ℝ F]
-    (hcov : cov.IsMetricCompatible) {x : M} (X : Π x, TangentSpace I x) {σ τ : (x : M) → V x}
+public lemma IsPseudoMetricCompatible.mvfderiv_inner_eq [FiniteDimensional ℝ F]
+    (hcov : cov.IsPseudoMetricCompatible) {x : M} (X : Π x, TangentSpace I x) {σ τ : (x : M) → V x}
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
     d% ⟪σ, τ⟫ x (X x) = ⟪∇ X σ, τ⟫ x + ⟪σ, ∇ X τ⟫ x := by
   have H := congr($hcov x (σ x) (τ x) (X x))
-  simp [derivMetricTensor_apply _ _ hσ hτ] at H
+  simp [derivPseudoMetricTensor_apply _ _ hσ hτ] at H
   linear_combination H
 
 variable [IsManifold I 1 M]
 
-public lemma isMetricCompatible_iff [FiniteDimensional ℝ F] :
-    cov.IsMetricCompatible ↔ ∀ {x : M} {X : Π x, TangentSpace I x} {σ τ : (x : M) → V x},
+public lemma isPseudoMetricCompatible_iff [FiniteDimensional ℝ F] :
+    cov.IsPseudoMetricCompatible ↔ ∀ {x : M} {X : Π x, TangentSpace I x} {σ τ : (x : M) → V x},
       MDiffAt (T% X) x → MDiffAt (T% σ) x → MDiffAt (T% τ) x →
       d% ⟪σ, τ⟫ x (X x) = ⟪∇ X σ, τ⟫ x + ⟪σ, ∇ X τ⟫ x := by
   refine ⟨fun hcov x X σ τ hX ↦ hcov.mvfderiv_inner_eq X, fun h ↦ ?_⟩
@@ -191,7 +193,7 @@ public lemma isMetricCompatible_iff [FiniteDimensional ℝ F] :
   ext1 σ; ext1 hσ
   apply VectorBundle.injective_eval_mdifferentiableAt_sec I F; ext1 τ; ext1 hτ
   apply VectorBundle.injective_eval_mdifferentiableAt_sec I E (TangentSpace I); ext X hX
-  simp (disch := assumption) [derivMetricTensor_apply]
+  simp (disch := assumption) [derivPseudoMetricTensor_apply]
   linear_combination h hX hσ hτ
 
 end CovariantDerivative

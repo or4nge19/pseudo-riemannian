@@ -75,8 +75,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covB 1]
   [ContMDiffCovariantDerivative covF 1]
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 
 include hW hcov hcovB hcovF
 
@@ -270,7 +270,7 @@ theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
           PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (covB (gradient IB f) x.1 a) := by
       ext b
       rw [ContinuousLinearMap.comp_apply, hW.ricci_inlT_inlT hcov hcovB hcovF hf,
-        hcovB.isMetricCompatible.hessian_eq_inner_cov_gradient hf, sub_apply, smul_apply,
+        hcovB.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient hf, sub_apply, smul_apply,
         PseudoInnerProductSpace.innerSL_apply, smul_eq_mul]
     simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
       LinearMap.sub_apply, LinearMap.smul_apply]

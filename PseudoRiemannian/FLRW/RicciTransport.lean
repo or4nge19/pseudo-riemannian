@@ -53,7 +53,7 @@ include h
 /-- The comoving matter expands at three times the Hubble rate. -/
 theorem divergence_unitTime (x : timeAxis t₁ × S³) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    (leviCivitaConnection Iₘ (timeAxis t₁ × S³)).divergence
+    (pseudoLeviCivitaConnection Iₘ (timeAxis t₁ × S³)).divergence
       (liftB Iₜ (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) x =
         3 * (deriv s x.1 / s x.1) := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
@@ -63,10 +63,10 @@ theorem divergence_unitTime (x : timeAxis t₁ × S³) :
     RobertsonWalker.isWarpedProduct_metric h.contDiffAt h.pos
   have hf := ((RobertsonWalker.contMDiff_scale h.contDiffAt) x.1).mdifferentiableAt (by simp)
   have hU := ((RobertsonWalker.contMDiff_unitTime J) x.1).mdifferentiableAt (by simp)
-  have hB := isLeviCivitaConnection_leviCivitaConnection Iₜ (M := J)
-  rw [hW.divergence_liftB (isLeviCivitaConnection_leviCivitaConnection Iₘ) hB hf hU,
+  have hB := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection Iₜ (M := J)
+  rw [hW.divergence_liftB (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection Iₘ) hB hf hU,
     CovariantDerivative.divergence, RobertsonWalker.cov_unitTime
-      (RobertsonWalker.inner_base J) hB.isMetricCompatible,
+      (RobertsonWalker.inner_base J) hB.isPseudoMetricCompatible,
     RobertsonWalker.mvfderiv_unitTime, finrank_euclideanSpace_fin]
   simp
 
@@ -75,7 +75,7 @@ theorem divergence_unitTime (x : timeAxis t₁ × S³) :
 comoving volume rate. -/
 theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    let D := leviCivitaConnection Iₘ (timeAxis t₁ × S³)
+    let D := pseudoLeviCivitaConnection Iₘ (timeAxis t₁ × S³)
     let U := liftB Iₜ (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
     D.homBundle (D.homBundle (trivial Iₘ (timeAxis t₁ × S³) ℝ)) D.ricci x (U x) =
       -(3 * (deriv s x.1 / s x.1)) • (D.ricci x -
@@ -97,11 +97,11 @@ theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     hs.comp x mdifferentiableAt_fst
   have hρ : MDifferentiableAt Iₘ 𝓘(ℝ) (fun y : J × S³ ↦ ρ₀ * (a / s y.1) ^ 3) x :=
     mdifferentiableAt_const.mul ((mdifferentiableAt_const.div hsx (h.pos _ x.1.2).ne').pow 3)
-  have hLC := isLeviCivitaConnection_leviCivitaConnection Iₘ (M := J × S³)
+  have hLC := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection Iₘ (M := J × S³)
   have hE := h.satisfiesEinstein_flrwMetric
   have hn : Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin 3)) = 4 := by
     rw [Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin]
-  have hRic := SatisfiesEinstein.homBundle_ricci_of_dust hE hLC.isMetricCompatible hLC.torsion
+  have hRic := SatisfiesEinstein.homBundle_ricci_of_dust hE hLC.isPseudoMetricCompatible hLC.torsion
     (by rw [hn]; decide) hρ hU (.of_forall hUU)
   rw [h.divergence_unitTime x, hn] at hRic
   convert hRic using 1

@@ -190,7 +190,7 @@ theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 
     (hH : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) (x : S³)
     (u v : TangentSpace (𝓡 3) x) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    (CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
         (timeAxis t₁ × S³)).secondFundamentalForm (initialSlice h) (sliceNormal h) x u v =
       -H₀ * (roundMetric ha.ne').metric x u v := by
   have hin := h.inner_mfderiv_initialSlice x u v
@@ -203,21 +203,22 @@ theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 
   have hσ := mdifferentiableAt_liftB (IB := 𝓘(ℝ, ℝ)) (IF := 𝓡 3) (F := S³) (x := ι x) hX
   have hf : MDiffAt (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) (ι x).1 :=
     (RobertsonWalker.contMDiff_scale h.contDiffAt (ι x).1).mdifferentiableAt (by simp)
-  have hp := (CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  have hp := (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (timeAxis t₁ × S³)).pullback_apply_section ι hσ
-  have hcov := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection
+  have hcov := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     (𝓘(ℝ, ℝ).prod (𝓡 3)) (M := timeAxis t₁ × S³)
-  have hcovB := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ)
+  have hcovB := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ)
     (M := timeAxis t₁)
-  have hcovF := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3) (M := S³)
+  have hcovF := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    (𝓡 3) (M := S³)
   have hc := hW.cov_liftB_inrT hcov hcovB hcovF hf hX u
   rw [CovariantDerivative.secondFundamentalForm_apply]
-  change -inner ℝ ((CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  change -inner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (timeAxis t₁ × S³)).pullback ι (fun y ↦ liftB 𝓘(ℝ, ℝ) (𝓡 3)
       (RobertsonWalker.unitTime (timeAxis t₁)) (ι y)) x u)
     (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x v) = _
   rw [hp]
-  change -inner ℝ ((CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  change -inner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (timeAxis t₁ × S³)) (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (ι x)
       (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x u))
     (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x v) = _
@@ -274,7 +275,7 @@ theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 <
     letI := (roundMetric ha.ne').toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓡 3) : S³ → Type _)}
-      [CovariantDerivative.ContMDiffCovariantDerivative cov 1], cov.IsLeviCivitaConnection →
+      [CovariantDerivative.ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
       cov.SatisfiesConstraints
         (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))
@@ -289,8 +290,8 @@ theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 <
   let _ := (roundMetric ha.ne').toPseudoInnerProductSpace
   intro cov _ hcov
   have hc := hν.satisfiesConstraints hiso
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection _) hcov hE
-  have hBf : (CovariantDerivative.leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcov hE
+  have hBf : (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (timeAxis t₁ × S³)).secondFundamentalForm (initialSlice h) (sliceNormal h) =
       fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
         TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) := by

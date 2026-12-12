@@ -43,7 +43,7 @@ variable
 
 ## Main statements
 
-* `ContMDiffWithinAt.inner_bundle`, `ContMDiffWithinAt.innerSL_bundle`: pairing two smooth
+* `ContMDiffWithinAt.pseudoInner_bundle`, `ContMDiffWithinAt.innerSL_bundle`: pairing two smooth
   sections and lowering an index preserve smoothness — the inputs to the Koszul formula.
 * `injective_inner_mdifferentiableAt_section`: nondegeneracy in the form the Levi-Civita
   construction uses — a fibre vector is determined by its pairings with differentiable sections.
@@ -53,7 +53,8 @@ variable
 
 ## Acknowledgements
 
-The design follows Sébastien Gouëzel's proposal on Zulip, see [Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
+The design follows Sébastien Gouëzel's proposal on Zulip, see
+[Zulip](https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/The.20future.20of.20pseudo-Riemannian.20manifolds/near/619490991).
 
 ## Tags
 
@@ -200,7 +201,7 @@ variable
   {b : M → B} {v w : ∀ x, E (b x)} {s : Set M} {x : M}
 
 /-- The pairing of two smooth maps into the fibres is smooth. -/
-lemma _root_.ContMDiffWithinAt.inner_bundle
+lemma _root_.ContMDiffWithinAt.pseudoInner_bundle
     (hv : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) s x)
     (hw : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (w m : TotalSpace F E)) s x) :
     ContMDiffWithinAt IM 𝓘(ℝ) n (fun m ↦ inner ℝ (v m) (w m)) s x := by
@@ -219,25 +220,25 @@ lemma _root_.ContMDiffWithinAt.inner_bundle
   exact key.2
 
 /-- The pairing of two smooth maps into the fibres is smooth. -/
-lemma _root_.ContMDiffAt.inner_bundle
+lemma _root_.ContMDiffAt.pseudoInner_bundle
     (hv : ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) x)
     (hw : ContMDiffAt IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (w m : TotalSpace F E)) x) :
     ContMDiffAt IM 𝓘(ℝ) n (fun m ↦ inner ℝ (v m) (w m)) x :=
-  ContMDiffWithinAt.inner_bundle hv hw
+  ContMDiffWithinAt.pseudoInner_bundle hv hw
 
 /-- The pairing of two smooth maps into the fibres is smooth. -/
-lemma _root_.ContMDiffOn.inner_bundle
+lemma _root_.ContMDiffOn.pseudoInner_bundle
     (hv : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)) s)
     (hw : ContMDiffOn IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (w m : TotalSpace F E)) s) :
     ContMDiffOn IM 𝓘(ℝ) n (fun m ↦ inner ℝ (v m) (w m)) s :=
-  fun x hx ↦ (hv x hx).inner_bundle (hw x hx)
+  fun x hx ↦ (hv x hx).pseudoInner_bundle (hw x hx)
 
 /-- The pairing of two smooth maps into the fibres is smooth. -/
-lemma _root_.ContMDiff.inner_bundle
+lemma _root_.ContMDiff.pseudoInner_bundle
     (hv : ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (v m : TotalSpace F E)))
     (hw : ContMDiff IM (IB.prod 𝓘(ℝ, F)) n (fun m ↦ (w m : TotalSpace F E))) :
     ContMDiff IM 𝓘(ℝ) n (fun m ↦ inner ℝ (v m) (w m)) :=
-  fun x ↦ (hv x).inner_bundle (hw x)
+  fun x ↦ (hv x).pseudoInner_bundle (hw x)
 
 end ContMDiff
 
@@ -259,7 +260,7 @@ variable
   {b : M → B} {v w : ∀ x, E (b x)} {s : Set M} {x : M}
 
 /-- The pairing of two differentiable maps into the fibres is differentiable. -/
-lemma _root_.MDifferentiableWithinAt.inner_bundle
+lemma _root_.MDifferentiableWithinAt.pseudoInner_bundle
     (hv : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) s x)
     (hw : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F E)) s x) :
     MDifferentiableWithinAt IM 𝓘(ℝ) (fun m ↦ inner ℝ (v m) (w m)) s x := by
@@ -279,25 +280,25 @@ lemma _root_.MDifferentiableWithinAt.inner_bundle
   exact key.2
 
 /-- The pairing of two differentiable maps into the fibres is differentiable. -/
-lemma _root_.MDifferentiableAt.inner_bundle
+lemma _root_.MDifferentiableAt.pseudoInner_bundle
     (hv : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) x)
     (hw : MDifferentiableAt IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F E)) x) :
     MDifferentiableAt IM 𝓘(ℝ) (fun m ↦ inner ℝ (v m) (w m)) x :=
-  MDifferentiableWithinAt.inner_bundle hv hw
+  MDifferentiableWithinAt.pseudoInner_bundle hv hw
 
 /-- The pairing of two differentiable maps into the fibres is differentiable. -/
-lemma _root_.MDifferentiableOn.inner_bundle
+lemma _root_.MDifferentiableOn.pseudoInner_bundle
     (hv : MDifferentiableOn IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)) s)
     (hw : MDifferentiableOn IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F E)) s) :
     MDifferentiableOn IM 𝓘(ℝ) (fun m ↦ inner ℝ (v m) (w m)) s :=
-  fun x hx ↦ (hv x hx).inner_bundle (hw x hx)
+  fun x hx ↦ (hv x hx).pseudoInner_bundle (hw x hx)
 
 /-- The pairing of two differentiable maps into the fibres is differentiable. -/
-lemma _root_.MDifferentiable.inner_bundle
+lemma _root_.MDifferentiable.pseudoInner_bundle
     (hv : MDifferentiable IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (v m : TotalSpace F E)))
     (hw : MDifferentiable IM (IB.prod 𝓘(ℝ, F)) (fun m ↦ (w m : TotalSpace F E))) :
     MDifferentiable IM 𝓘(ℝ) (fun m ↦ inner ℝ (v m) (w m)) :=
-  fun x ↦ (hv x).inner_bundle (hw x)
+  fun x ↦ (hv x).pseudoInner_bundle (hw x)
 
 end MDifferentiable
 

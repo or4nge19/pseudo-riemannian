@@ -35,10 +35,10 @@ it is on a compact manifold.
 * `ContDiffAt.exists_eventually_norm_comp_sub_le`: increments of a `C¹` family along a
   convergent parameter are `O(|s|)`.
 * `PseudoRiemannian.exists_contMDiffPseudoRiemannianMetric_add_smul`,
-  `PseudoRiemannian.exists_leviCivitaConnection_family_add_smul`: the metrics `g + s h` and their
-  Levi-Civita connections exist for `s` near `0`.
+  `PseudoRiemannian.exists_pseudoLeviCivitaConnection_family_add_smul`: the metrics `g + s h` and
+  their Levi-Civita connections exist for `s` near `0`.
 
-In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
+In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 
 * `hasDerivAt_scalarCurvature_mul_volumeDensity`: the pointwise first variation of the
   Einstein–Hilbert density, `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`.
@@ -423,7 +423,7 @@ on the target of the chart at `x₀` the chart density of `(scal - a) dvol_g` is
 model basis (`scalarCurvature_eq_scalarCurvatureInChart`, `chartDensity_volumeDensity_innerSL`). -/
 theorem chartDensity_scalarCurvature_sub_mul_volumeDensity
     {c : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative c 1]
-    (hc : c.IsLeviCivitaConnection) (a : ℝ) {n : ℕ} [Fact (finrank ℝ E = n)] {x₀ : M} {z : E}
+    (hc : c.IsPseudoLeviCivitaConnection) (a : ℝ) {n : ℕ} [Fact (finrank ℝ E = n)] {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
     Manifold.chartDensity I (fun x b ↦ (c.scalarCurvature x - a) *
         Manifold.volumeDensity (n := n) I (fun y ↦
@@ -445,7 +445,7 @@ end Readout
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 /-! ### The first variation of the Einstein–Hilbert density at a point -/
 
@@ -471,7 +471,7 @@ near `x`, `d/ds (scalˢ · √|det (g + s h)(bᵢ, bⱼ)|)` at `s = 0` is
 tensor, in every signature. The product of the first variations of the scalar curvature
 (`hasDerivAt_scalarCurvature`) and of the volume
 (`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`), with `⟨Ric, h⟩ - ½ scal tr_g h = ⟨G, h⟩`. -/
-theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsLeviCivitaConnection)
+theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
@@ -544,7 +544,7 @@ point and on any basis `b`: along Levi-Civita connections `∇ˢ` of `g + s h` n
 `(-⟨G, h⟩_g + div div h - Δ (tr_g h) - Λ tr_g h) · √|det g(bᵢ, bⱼ)|`
 (`hasDerivAt_scalarCurvature_mul_volumeDensity`, and Jacobi's formula
 `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul` for the cosmological term). -/
-theorem hasDerivAt_scalarCurvature_mul_volumeDensity_sub (hcov : cov.IsLeviCivitaConnection)
+theorem hasDerivAt_scalarCurvature_mul_volumeDensity_sub (hcov : cov.IsPseudoLeviCivitaConnection)
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
@@ -609,46 +609,48 @@ theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.scalarCurvature_eq_trace_i
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
 /-- A Levi-Civita connection of an installed `C³` metric is torsion-free and makes the
 metric's form parallel, read with no ambient pseudo-inner product: the hypothesis of the first
-variations along `g + s h` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`). -/
+variations along `g + s h` (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`). -/
 theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.torsion_eq_zero_and_homBundle_metric_eq_zero
     (g' : ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
     {c : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hc : letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection) (y : M) :
+    (hc : letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection) (y : M) :
     c.torsion y = 0 ∧ c.homBundle (c.homBundle (trivial I M ℝ)) g'.metric y = 0 := by
   let _ := g'.toPseudoInnerProductSpace
-  exact ⟨congrFun hc.torsion y, hc.isMetricCompatible.homBundle_innerSL y⟩
+  exact ⟨congrFun hc.torsion y, hc.isPseudoMetricCompatible.homBundle_innerSL y⟩
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- An installed `C³` metric has a `C¹` Levi-Civita connection (`leviCivitaConnection`, of
-class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
+/-- An installed `C³` metric has a `C¹` Levi-Civita connection (`pseudoLeviCivitaConnection`, of
+class `C¹` by `contMDiffCovariantDerivative_pseudoLeviCivitaConnection`), read with no ambient
 pseudo-inner product. -/
-theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_pseudoLeviCivitaConnection
     [IsManifold I 3 M] (g' : ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _)) :
     ∃ c : CovariantDerivative I E (TangentSpace I : M → Type _),
       ContMDiffCovariantDerivative c 1 ∧
-        letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection := by
+        letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection := by
   let _ := g'.toPseudoInnerProductSpace
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num; infer_instance
-  exact ⟨leviCivitaConnection I M, contMDiffCovariantDerivative_leviCivitaConnection I M,
-    isLeviCivitaConnection_leviCivitaConnection I⟩
+  exact ⟨pseudoLeviCivitaConnection I M,
+    contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M,
+    isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I⟩
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- An installed `C²` metric has a `C¹` Levi-Civita connection (`leviCivitaConnection`, of
-class `C¹` by `contMDiffCovariantDerivative_leviCivitaConnection`), read with no ambient
+/-- An installed `C²` metric has a `C¹` Levi-Civita connection (`pseudoLeviCivitaConnection`, of
+class `C¹` by `contMDiffCovariantDerivative_pseudoLeviCivitaConnection`), read with no ambient
 pseudo-inner product. -/
-theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.exists_pseudoLeviCivitaConnection_of_two
     [IsManifold I 3 M] (g' : ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _)) :
     ∃ c : CovariantDerivative I E (TangentSpace I : M → Type _),
       ContMDiffCovariantDerivative c 1 ∧
-        letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection := by
+        letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection := by
   let _ := g'.toPseudoInnerProductSpace
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num; infer_instance
-  exact ⟨leviCivitaConnection I M, contMDiffCovariantDerivative_leviCivitaConnection I M,
-    isLeviCivitaConnection_leviCivitaConnection I⟩
+  exact ⟨pseudoLeviCivitaConnection I M,
+    contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M,
+    isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I⟩
 
 end MetricObject
 
@@ -818,7 +820,7 @@ omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
 scalar curvature of the `C²` form `metricInChart I x₀`
 (`scalarCurvature_eq_scalarCurvatureInChart`), continuous by
 `continuousAt_scalarCurvatureInChart_family`. -/
-theorem continuous_scalarCurvature_of_two (hcov : cov.IsLeviCivitaConnection) :
+theorem continuous_scalarCurvature_of_two (hcov : cov.IsPseudoLeviCivitaConnection) :
     Continuous cov.scalarCurvature := by
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
   refine continuous_iff_continuousAt.2 fun x₀ ↦ ?_
@@ -841,7 +843,7 @@ omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
 /-- The Ricci tensor of a `C²` metric is continuous: in the chart at `x₀` it is the chart Ricci
 tensor of the `C²` form `metricInChart I x₀` (`ricci_symmL_eq_ricciInChart`), continuous by
 `contDiffAt_ricciInChart_family` at `m = 0`. -/
-theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
+theorem contMDiff_ricci_of_two (hcov : cov.IsPseudoLeviCivitaConnection) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.ricci) := fun x₀ ↦ by
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
   refine (contMDiffAt_hom_bundle _).2 ⟨contMDiffAt_id, ContMDiffOn.contMDiffAt
@@ -865,7 +867,7 @@ theorem contMDiff_ricci_of_two (hcov : cov.IsLeviCivitaConnection) :
 omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)] in
 /-- The Einstein tensor of a `C²` metric is continuous: Ricci and the scalar curvature are
 (`contMDiff_ricci_of_two`, `continuous_scalarCurvature_of_two`). -/
-theorem contMDiff_einsteinTensor_of_two (hcov : cov.IsLeviCivitaConnection) :
+theorem contMDiff_einsteinTensor_of_two (hcov : cov.IsPseudoLeviCivitaConnection) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% cov.einsteinTensor) :=
   hcov.contMDiff_ricci_of_two.sub_section ((contMDiff_zero_iff.2
     ((continuous_scalarCurvature_of_two hcov).div_const 2)).smul_section
@@ -878,10 +880,10 @@ omit [MeasurableSpace E] [BorelSpace E] [Fact (finrank ℝ E = k + 1)]
 the chart scalar curvature of the same form (`scalarCurvature_eq_scalarCurvatureInChart`). -/
 theorem scalarCurvature_eq_of_eventuallyEq
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (g' : ContMDiffPseudoRiemannianMetric I 1 E (TangentSpace I : M → Type _))
     {c : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative c 1]
-    (hc : letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection) {x : M}
+    (hc : letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection) {x : M}
     (hx : ∀ᶠ y in 𝓝 x, g'.metric y = PseudoInnerProductSpace.innerSL) :
     (letI := g'.toPseudoInnerProductSpace; c.scalarCurvature x) = cov.scalarCurvature x := by
   have hy : x ∈ (chartAt H x).source := mem_chart_source H x
@@ -923,10 +925,10 @@ integrable, with no condition on `g` at infinity: it vanishes off the compact se
 (`scalarCurvature_eq_of_eventuallyEq`) and is continuous
 (`Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity`). -/
 theorem densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (g' : ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
     {c : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative c 1]
-    (hc : letI := g'.toPseudoInnerProductSpace; c.IsLeviCivitaConnection) {K : Set M}
+    (hc : letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection) {K : Set M}
     (hK : IsCompact K) (hgK : ∀ x ∉ K, g'.metric x = PseudoInnerProductSpace.innerSL) (Λ : ℝ) :
     Manifold.DensityIntegrable I (fun x b ↦
       ((letI := g'.toPseudoInnerProductSpace; c.scalarCurvature x) - 2 * Λ) *
@@ -962,7 +964,7 @@ two-jets gives a uniform bound for the difference quotients along the affine met
 (`densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`,
 `densityIntegral_laplacian_mul_volumeDensity_eq_zero`). -/
 theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (Λ : ℝ)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
@@ -971,7 +973,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
             Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -1006,7 +1008,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
       Manifold.volumeDensity (n := k + 1) I (gs s).metric x b with hρ_def
   set S₀ : Set ℝ := {s | (∀ x, (gs s).metric x = (flatEquiv (TangentSpace I x) :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) ∧
-    (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)} with hS₀_def
+    (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)} with hS₀_def
   have hS₀ : S₀ ∈ 𝓝 (0 : ℝ) := hgs.and hcovs
   have h0S : (0 : ℝ) ∈ S₀ := mem_of_mem_nhds hS₀
   -- The `|det|` laws.
@@ -1178,7 +1180,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
     let _ := (gs s).toPseudoInnerProductSpace
     have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
-    exact ⟨congrFun hs.2.torsion y, hs.2.isMetricCompatible.homBundle_innerSL y⟩
+    exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_innerSL y⟩
   set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
     (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
@@ -1255,7 +1257,7 @@ tensor (`einsteinTensor`). The relative variation at `Λ = 0`
 `∫_M scal_g dvol_g`: for `s` near `0` the action is the relative action plus that constant
 (`densityIntegrable_sub_scalarCurvature_sub_mul_volumeDensity_of_two`). -/
 theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
@@ -1264,7 +1266,7 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
@@ -1322,9 +1324,9 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 /-- The `C²` metrics `g + s h` and their `C¹` Levi-Civita connections exist for `s` near `0`,
 for a `C²` symmetric field `h` vanishing off a compact set
 (`exists_contMDiffPseudoRiemannianMetric_add_smul`,
-`ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection_of_two`): the family hypotheses of
-`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two` are never vacuous. -/
-theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul_of_two
+`ContMDiffPseudoRiemannianMetric.exists_pseudoLeviCivitaConnection_of_two`): the family hypotheses
+of `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two` are never vacuous. -/
+theorem _root_.PseudoRiemannian.exists_pseudoLeviCivitaConnection_family_add_smul_of_two
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K)
     (hhK : ∀ x ∉ K, h x = 0) :
@@ -1334,9 +1336,9 @@ theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul_of_t
       (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
         (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
           s • h x) ∧
-      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection := by
+      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection := by
   obtain ⟨gs, hgs⟩ := exists_contMDiffPseudoRiemannianMetric_add_smul (n := 2) hh hsymm hK hhK
-  choose covs hc hLC using fun s ↦ (gs s).exists_leviCivitaConnection_of_two
+  choose covs hc hLC using fun s ↦ (gs s).exists_pseudoLeviCivitaConnection_of_two
   exact ⟨gs, covs, hc, hgs, hLC⟩
 
 end FamilyTwo
@@ -1374,7 +1376,7 @@ derivative is `(-⟨G, h⟩ + div div h - Δ tr_g h) dvol_g`
 `densityIntegral_laplacian_mul_volumeDensity_eq_zero`). The case `C³` of
 `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_two`. -/
 theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
@@ -1383,7 +1385,7 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection)
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
@@ -1405,9 +1407,9 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
 omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
 /-- The metrics `g + s h` and their Levi-Civita connections exist for `s` near `0`, for a `C³`
 symmetric field `h` vanishing off a compact set (`exists_contMDiffPseudoRiemannianMetric_add_smul`,
-`ContMDiffPseudoRiemannianMetric.exists_leviCivitaConnection`): the family hypotheses of
+`ContMDiffPseudoRiemannianMetric.exists_pseudoLeviCivitaConnection`): the family hypotheses of
 `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity` are never vacuous. -/
-theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul
+theorem _root_.PseudoRiemannian.exists_pseudoLeviCivitaConnection_family_add_smul
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K)
     (hhK : ∀ x ∉ K, h x = 0) :
@@ -1417,9 +1419,9 @@ theorem _root_.PseudoRiemannian.exists_leviCivitaConnection_family_add_smul
       (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
         (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
           s • h x) ∧
-      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection := by
+      ∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection := by
   obtain ⟨gs, hgs⟩ := exists_contMDiffPseudoRiemannianMetric_add_smul hh hsymm hK hhK
-  choose covs hc hLC using fun s ↦ (gs s).exists_leviCivitaConnection
+  choose covs hc hLC using fun s ↦ (gs s).exists_pseudoLeviCivitaConnection
   exact ⟨gs, covs, hc, hgs, hLC⟩
 
 /-- The first variation of the Einstein–Hilbert integral, with its family constructed: for a
@@ -1429,7 +1431,7 @@ exist, and along them `d/ds ∫_M scal_{gₛ} dvol_{gₛ} = -∫_M ⟨G, h⟩_g 
 (`hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`, which holds for every such
 family). -/
 theorem exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     (hsymm : ∀ x a b, h x a b = h x b a) {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
@@ -1441,7 +1443,7 @@ theorem exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
       (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
         (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
           s • h x) ∧
-      (∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) ∧
+      (∀ s, letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) ∧
       HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
           (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
             Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
@@ -1449,7 +1451,7 @@ theorem exists_hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
             PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
-    PseudoRiemannian.exists_leviCivitaConnection_family_add_smul hh hsymm hK hhK
+    PseudoRiemannian.exists_pseudoLeviCivitaConnection_family_add_smul hh hsymm hK hhK
   exact ⟨gs, covs, hc, hgs, hLC, hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity hcov
     hh hK hhK gs hgs covs (Eventually.of_forall hLC) hint⟩
 
@@ -1458,7 +1460,7 @@ omit [I.Boundaryless] in
 the Levi-Civita connection of a `C³` metric is continuous (the trace of the `C¹` Ricci tensor of a
 `C²` connection, `contMDiff_ricci`). -/
 theorem densityIntegrable_scalarCurvature_mul_volumeDensity [CompactSpace M]
-    (hcov : cov.IsLeviCivitaConnection) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) :
     Manifold.DensityIntegrable I (fun x b ↦ cov.scalarCurvature x *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
         PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) := by
@@ -1481,7 +1483,7 @@ near `0` with Levi-Civita connections `∇ˢ`,
 `hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity`, the integrability of the action
 being a theorem (`densityIntegrable_scalarCurvature_mul_volumeDensity`). -/
 theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactSpace
-    [CompactSpace M] (hcov : cov.IsLeviCivitaConnection)
+    [CompactSpace M] (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 3 (TB% h))
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
     (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
@@ -1489,7 +1491,7 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactS
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
         (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) *
           Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
@@ -1502,4 +1504,4 @@ theorem hasDerivAt_densityIntegral_scalarCurvature_mul_volumeDensity_of_compactS
 
 end Integral
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

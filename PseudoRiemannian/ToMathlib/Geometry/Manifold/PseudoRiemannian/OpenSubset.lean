@@ -47,15 +47,15 @@ planarly or hyperbolically symmetric spacetimes.
   is the metric version and `inner_metricOfContDiffOn` reads the constructed metric.
 * `TopologicalSpace.Opens.metricInChart_eq_of_inner_eq`, `christoffel_metricInChart_eventuallyEq`:
   the metric of `U` in its charts.
-* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_opens`: the curvature tensor on
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.curvatureTensor_opens`: the curvature tensor on
   `U` in coordinates (O'Neill, Lemma 3.38); `ricci_eq_trace_opens` and
   `PseudoRiemannian.scalarCurvature_eq_trace_opens` are the contractions.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_coord_opens`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_coord_opens`:
   `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`.
 * The static form `-f(r) dt² + dr² / f(r)`: `PseudoRiemannian.contDiffOn_of_static`,
   `isInvertible_of_static`, `christoffel_of_static`, `fderiv_christoffel_of_static`,
   `curvature_christoffel_of_static`, `ne_zero_of_static_opens`, and on `U`
-  `CovariantDerivative.IsLeviCivitaConnection.hasConstantCurvatureAt_of_static_opens`,
+  `CovariantDerivative.IsPseudoLeviCivitaConnection.hasConstantCurvatureAt_of_static_opens`,
   `curvatureTensor_of_static_opens`, `ricci_of_static_opens`, `scalarCurvature_of_static_opens`:
   constant curvature `-f'' / 2`.
 
@@ -353,7 +353,7 @@ end
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(ℝ, V) : U → Type _)]
   {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : U → Type _)}
@@ -362,7 +362,7 @@ public section
 
 /-- The Hessian of a function on `U` in coordinates,
 `Hess φ (u, w) = D²φ(u, w) - Dφ(Γ(u, w))`. -/
-theorem hessian_coord_opens (hcov : cov.IsLeviCivitaConnection) {F : Type*}
+theorem hessian_coord_opens (hcov : cov.IsPseudoLeviCivitaConnection) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : V → F} {x : U} (hφ : ContDiffAt ℝ 2 φ x)
     (u w : V) :
     cov.hessian (trivial 𝓘(ℝ, V) U F) (φ ∘ Subtype.val) x
@@ -403,8 +403,8 @@ variable [ContMDiffCovariantDerivative cov 1]
 /-- The curvature tensor on `U` in coordinates,
 `R(u, v)w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, with the library's sign
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`: the chart formula
-`IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the inclusion chart. -/
-theorem curvatureTensor_opens (hcov : cov.IsLeviCivitaConnection) (x : U) (u v w : V) :
+`IsPseudoLeviCivitaConnection.continuousLinearMapAt_curvatureTensor` in the inclusion chart. -/
+theorem curvatureTensor_opens (hcov : cov.IsPseudoLeviCivitaConnection) (x : U) (u v w : V) :
     tangentSpaceCastModel 𝓘(ℝ, V) x (cov.curvatureTensor x
       ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u) ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm v)
         ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm w)) =
@@ -420,7 +420,7 @@ theorem curvatureTensor_opens (hcov : cov.IsLeviCivitaConnection) (x : U) (u v w
 
 /-- Ricci curvature on `U` in coordinates, the trace of `w ↦ R(w, u)v`:
 `Ric(u, v) = ∂_k Γ^k_{uv} - ∂_u Γ^k_{kv} + Γ^k_{kl} Γ^l_{uv} - Γ^k_{ul} Γ^l_{kv}`. -/
-theorem ricci_eq_trace_opens (hcov : cov.IsLeviCivitaConnection) (x : U) (u v : V) :
+theorem ricci_eq_trace_opens (hcov : cov.IsPseudoLeviCivitaConnection) (x : U) (u v : V) :
     cov.ricci x ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u)
         ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm v) =
       LinearMap.trace ℝ V (((fderiv ℝ (christoffel g) x).flip u).flip v).toLinearMap -
@@ -443,7 +443,7 @@ end Riemann
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 end Opens
 
@@ -602,7 +602,7 @@ variable (hf : ∀ p ∈ U, ContDiffAt ℝ 2 f p.2)
 
 include hf
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
     (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)]
@@ -613,7 +613,7 @@ public section
 
 /-- The curvature of `-f(r) dt² + dr² / f(r)` on `U` is that of constant curvature
 `K = -f'' / 2` at each point. -/
-theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
+theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.HasConstantCurvatureAt (-(deriv (deriv f) p.1.2 / 2)) p := by
   have h0 (q : ℝ × ℝ) (hq : q ∈ U) : f q.2 ≠ 0 := ne_zero_of_static_opens hg hgs ⟨q, hq⟩
   intro u v w
@@ -625,26 +625,26 @@ theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsLeviCivitaConnectio
     map_smul, hg, hg]
 
 /-- The curvature formula of `-f(r) dt² + dr² / f(r)` on `U`, with `K = -f'' / 2`. -/
-theorem curvatureTensor_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U)
+theorem curvatureTensor_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U)
     (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
     cov.curvatureTensor p u v w =
       (-(deriv (deriv f) p.1.2 / 2)) • (inner ℝ v w • u - inner ℝ u w • v) :=
   hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p u v w
 
 /-- The Ricci curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-(f'' / 2) g`. -/
-theorem ricci_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
+theorem ricci_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.ricci p = (-(deriv (deriv f) p.1.2 / 2)) • PseudoInnerProductSpace.innerSL := by
   rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).ricci_eq]
   norm_num [Module.finrank_prod]
 
 /-- The scalar curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-f''`. -/
-theorem scalarCurvature_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
+theorem scalarCurvature_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.scalarCurvature p = -deriv (deriv f) p.1.2 := by
   rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).scalarCurvature_eq]
   norm_num [Module.finrank_prod]
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 end StaticOpens

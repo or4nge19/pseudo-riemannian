@@ -215,7 +215,7 @@ theorem contMDiffAt_nullFluxDilaton (hn : Continuous n) (Y₀ : Fin 3 → ℝ) (
 formula (`IsQuadricImmersion.hessian_inner_apply`) and the frame fact
 `η (n(w), dι b) = -dw(b)`. -/
 theorem hessian_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection)
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : Continuous n) (Y₀ : Fin 3 → ℝ) (s₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {x : dS₂}
     (hw : ∀ᶠ y in 𝓝 x, ContMDiffAt (𝓡 2) 𝓘(ℝ) 1 w y)
     (horth : ∀ᶠ y in 𝓝 x, associated η (n (w y)) y = 0)
@@ -253,7 +253,7 @@ traceless (`metricTrace_nullFluxStress`), so in dimension two the equation is `H
 (`hessian_nullFluxDilaton`). The retarded `v`-pulse (`isSolutionOn_pulseDilaton`) and the
 reflected `u`-flux of an observer are instances. -/
 theorem isSolutionOn_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection) (hU : IsOpen U)
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection) (hU : IsOpen U)
     (hn : Continuous n) (hnull : ∀ s, η (n s) = 0)
     (hw : ∀ y ∈ U, ContMDiffAt (𝓡 2) 𝓘(ℝ) 1 w y)
     (horth : ∀ y ∈ U, associated η (n (w y)) y = 0)
@@ -267,7 +267,7 @@ theorem isSolutionOn_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (Euclid
   have ho' : ∀ᶠ y in 𝓝 x, associated η (n (w y)) y = 0 :=
     eventually_of_mem (hU.mem_nhds hx) horth
   have hφ := contMDiffAt_nullFluxDilaton hn Y₀ s₀ κ hρ hw' ho'
-  refine ⟨hφ, (dilatonOperator_eq_iff_of_finrank_eq_two hcov.isMetricCompatible
+  refine ⟨hφ, (dilatonOperator_eq_iff_of_finrank_eq_two hcov.isPseudoMetricCompatible
     finrank_euclideanSpace_fin hφ).mpr ?_⟩
   ext a b
   rw [hessian_nullFluxDilaton hcov hn Y₀ s₀ κ hρ hw' ho' (hframe x hx)]
@@ -329,7 +329,7 @@ theorem contMDiffAt_pulseDilaton (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : �
 Duhamel formula (`IsQuadricImmersion.hessian_inner_apply`) and the frame fact
 `η (n(v), dι b) = -dv(b)`. -/
 theorem hessian_pulseDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection)
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection)
     (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {x : dS₂} (hx : x ∈ nullPatch)
     (a b : TangentSpace (𝓡 2) x) :
     cov.hessian (trivial (𝓡 2) dS₂ ℝ) (pulseDilaton Y₀ v₀ κ ρ) x a b =
@@ -346,7 +346,7 @@ null patch of `dS₂`, for continuous `ρ` and every dressing `Y₀`, `v₀`: th
 equation is `Hess φ = -κ T - φ g` (`dilatonOperator_eq_iff_of_finrank_eq_two`), which is
 `hessian_pulseDilaton`. -/
 theorem isSolutionOn_pulseDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection)
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection)
     (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) :
     IsSolutionOn cov 1 κ (pulseStress ρ) nullPatch (pulseDilaton Y₀ v₀ κ ρ) :=
   isSolutionOn_nullFluxDilaton (w := fun y : dS₂ ↦ nullV y) hcov isOpen_nullPatch
@@ -527,7 +527,7 @@ theorem η_futureFixed_eq_postPulseInvariant (Φ κ : ℝ) {ρ : ℝ → ℝ} (h
 `dS₂`, with the same source, that agree on a nonempty open subset of the patch agree on the whole
 patch (`IsSolutionOn.eqOn_of_eqOn`; the patch is preconnected). -/
 theorem isSolutionOn_nullPatch_eqOn {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection) {κ : ℝ}
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection) {κ : ℝ}
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ} {V : Set dS₂}
     (hV : IsOpen V) (hVne : V.Nonempty) (hVU : V ⊆ nullPatch) {φ ψ : dS₂ → ℝ}
     (hφ : IsSolutionOn cov 1 κ T nullPatch φ) (hψ : IsSolutionOn cov 1 κ T nullPatch ψ)
@@ -555,7 +555,7 @@ theorem isSolutionOn_nullPatch_eqOn {cov : CovariantDerivative (𝓡 2) (Euclide
 a solution with the pulse source that is the incoming vacuum `η (Φ e₁, X)`
 on a nonempty open set before the pulse (`v < a`) is the retarded dilaton on the whole patch. -/
 theorem eqOn_pulseDilaton_retarded {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection) {Φ κ : ℝ}
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection) {Φ κ : ℝ}
     {ρ : ℝ → ℝ} (hρ : Continuous ρ) {a b v₀ : ℝ} (hsupp : ∀ s ∉ Icc a b, ρ s = 0) (h₀ : v₀ < a)
     {V : Set dS₂} (hV : IsOpen V) (hVne : V.Nonempty) (hVU : V ⊆ nullPatch)
     (hVa : ∀ x ∈ V, nullV x < a) {φ : dS₂ → ℝ}
@@ -576,7 +576,7 @@ theorem eqOn_pulseDilaton_retarded {cov : CovariantDerivative (𝓡 2) (Euclidea
 `dS₂` is connected, so this is
 `isSolutionOn_zero_iff_existsUnique_inner` with `U = dS₂`. -/
 theorem isSolutionOn_univ_zero_iff {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection) {κ : ℝ}
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection) {κ : ℝ}
     {φ : dS₂ → ℝ} :
     IsSolutionOn cov 1 κ 0 univ φ ↔ ContMDiff (𝓡 2) 𝓘(ℝ) 2 φ ∧
       ∃! Y : Fin 3 → ℝ, ∀ x : dS₂, φ x = associated η Y x := by
@@ -599,7 +599,7 @@ theorem isSolutionOn_univ_zero_iff {cov : CovariantDerivative (𝓡 2) (Euclidea
 ([CK], (4.62)): `isSolutionOn_zero_iff_existsUnique_inner` on `U`. -/
 theorem isSolutionOn_zero_iff_existsUnique_dS2
     {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
-      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsLeviCivitaConnection) {κ : ℝ}
+      (TangentSpace (𝓡 2) : dS₂ → Type _)} (hcov : cov.IsPseudoLeviCivitaConnection) {κ : ℝ}
     {U : Set dS₂} (hU : IsOpen U) (hU' : IsPreconnected U) (hne : U.Nonempty) {φ : dS₂ → ℝ} :
     IsSolutionOn cov 1 κ 0 U φ ↔ (∀ x ∈ U, ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ x) ∧
       ∃! Y : Fin 3 → ℝ, ∀ x ∈ U, φ x = associated η Y x := by
@@ -638,21 +638,21 @@ source, the classical vacuum solutions on `V` are the `C²` functions `φ = η (
 a unique `Y`. The equation is transported by `Ψ` (`isSolutionOn_zero_comp_iff`) to `Ψ '' V`, where
 `isSolutionOn_zero_iff_existsUnique_dS2` applies. -/
 theorem isSolutionOn_zero_iff_existsUnique_comp (hdim : finrank ℝ E = 2)
-    (hcov : cov.IsLeviCivitaConnection) {n : ℕ∞ω} {Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n}
+    (hcov : cov.IsPseudoLeviCivitaConnection) {n : ℕ∞ω} {Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n}
     (hn : 2 ≤ n) (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I (𝓡 2) Ψ y u) (mfderiv I (𝓡 2) Ψ y w) = inner ℝ u w)
     {V : Set M} (hV : V ⊆ Ψ.source) (hVo : IsOpen V) (hV' : IsPreconnected V)
     (hne : V.Nonempty) {κ : ℝ} {φ : M → ℝ} :
     IsSolutionOn cov 1 κ 0 V φ ↔ (∀ x ∈ V, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧
       ∃! Y : Fin 3 → ℝ, ∀ x ∈ V, φ x = associated η Y (Ψ x) := by
-  have hcovS := isLeviCivitaConnection_leviCivitaConnection (𝓡 2) (M := dS₂)
+  have hcovS := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2) (M := dS₂)
   have hdim' : finrank ℝ E = finrank ℝ (EuclideanSpace ℝ (Fin 2)) := by
     rw [hdim, finrank_euclideanSpace_fin]
   set ψ : dS₂ → ℝ := φ ∘ Ψ.symm with hψ
   have hEq : EqOn φ (ψ ∘ Ψ) V := fun x hx ↦ (congrArg φ (Ψ.left_inv (hV hx))).symm
   have hW : IsOpen (Ψ '' V) := Ψ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hVo hV
   have hW' : IsPreconnected (Ψ '' V) := hV'.image _ (Ψ.contMDiffOn.continuousOn.mono hV)
-  rw [isSolutionOn_congr hcov.isMetricCompatible hVo hEq,
+  rw [isSolutionOn_congr hcov.isPseudoMetricCompatible hVo hEq,
     isSolutionOn_zero_comp_iff hcov hcovS hn hdim' hΨ hV,
     isSolutionOn_zero_iff_existsUnique_dS2 hcovS hW hW' (hne.image _)]
   simp only [forall_mem_image]
@@ -687,7 +687,7 @@ partial diffeomorphism `Ψ` onto a neighbourhood of any prescribed `p' ∈ dS₂
 open `V` in its source, the classical vacuum solutions are exactly the `C²` functions
 `φ = η (Y, Ψ ·)`, with `Y` unique (`isSolutionOn_zero_iff_existsUnique_comp`). -/
 theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff [IsLorentzian I M]
-    (hdim : finrank ℝ E = 2) (hcov : cov.IsLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
+    (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       (∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,

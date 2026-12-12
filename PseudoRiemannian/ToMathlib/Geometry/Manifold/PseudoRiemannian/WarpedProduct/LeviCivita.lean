@@ -36,7 +36,7 @@ In `PseudoRiemannian.IsWarpedProduct`, for Levi-Civita connections `cov`, `covB`
 ## Implementation notes
 
 No candidate connection is built. The warped Koszul formula evaluates the Koszul formula
-(`CovariantDerivative.IsLeviCivitaConnection.apply_eq`) on three lifted fields `X̃ᵢ + Ṽᵢ`: the
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.apply_eq`) on three lifted fields `X̃ᵢ + Ṽᵢ`: the
 warped pairings and the brackets of lifts reduce it to the Koszul formulas of `B` and `F` plus the
 derivatives of `f²`. Nondegeneracy then gives `∇` on every tangent vector, and O'Neill's four
 cases are its specializations. O'Neill takes the warping function and the metrics smooth; here
@@ -74,8 +74,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {cov : CovariantDerivative (IB.prod IF) (EB × EF) (TangentSpace (IB.prod IF) : B × F → Type _)}
   {covB : CovariantDerivative IB EB (TangentSpace IB : B → Type _)}
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 
 include hW hcov hcovB hcovF
 

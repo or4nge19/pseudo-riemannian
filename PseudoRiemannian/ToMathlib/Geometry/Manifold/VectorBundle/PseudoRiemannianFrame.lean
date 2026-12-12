@@ -60,7 +60,7 @@ theorem contMDiffOn_section_iff_inner_symmL_of_subset (e : Trivialization F (π 
     ContMDiffOn IB (IB.prod 𝓘(ℝ, F)) n (fun x ↦ TotalSpace.mk' F x (V x)) s ↔
       ∀ w : F, ContMDiffOn IB 𝓘(ℝ, ℝ) n
         (fun x ↦ inner ℝ (V x) (e.symmL ℝ x w)) s := by
-  refine ⟨fun h w ↦ h.inner_bundle ((e.contMDiffOn_symmL_const w).mono hse), fun h ↦ ?_⟩
+  refine ⟨fun h w ↦ h.pseudoInner_bundle ((e.contMDiffOn_symmL_const w).mono hse), fun h ↦ ?_⟩
   have : ∀ x, T2Space (E x) := fun x ↦ FiberBundle.t2Space F E x
   have : ∀ x, FiniteDimensional ℝ (E x) := fun x ↦ VectorBundle.finiteDimensional ℝ F E x
   have hflat : ContMDiffOn IB (IB.prod 𝓘(ℝ, F →L[ℝ] ℝ)) n

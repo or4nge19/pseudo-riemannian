@@ -129,7 +129,7 @@ continuous: the velocity is a continuous section along the curve. -/
 theorem continuous_sqrt_neg_inner_velocity (hγ : ContMDiff 𝓘(ℝ) I 1 γ) :
     Continuous fun t ↦ √(-inner ℝ (velocity I γ t).2 (velocity I γ t).2) := by
   have hv := hγ.velocity (m := 0) (by norm_num)
-  have h := (ContMDiff.inner_bundle (b := γ) (v := fun t ↦ (velocity I γ t).2)
+  have h := (ContMDiff.pseudoInner_bundle (b := γ) (v := fun t ↦ (velocity I γ t).2)
     (w := fun t ↦ (velocity I γ t).2) hv hv).continuous
   exact h.neg.sqrt
 

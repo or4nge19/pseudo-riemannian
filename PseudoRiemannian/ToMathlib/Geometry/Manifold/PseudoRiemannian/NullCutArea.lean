@@ -146,7 +146,7 @@ theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
 /-- Determinant transport for Lie-transported connecting fields of a null geodesic congruence:
 `(det G)' = 2 θ det G` along the generator, with no condition on `det G`. The frame need only
 agree with the connecting fields at the evaluation point. -/
-theorem hasDerivAt_det_cutGram (hm : cov.IsMetricCompatible) (ht : cov.torsion (γ t) = 0)
+theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0)
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) (hv : (velocity I γ t).2 = X (γ t))
@@ -166,7 +166,7 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsMetricCompatible) (ht : cov.torsion (
     have h := cov.torsion_apply hd (he l)
     simpa [ht, hLie, sub_eq_zero] using h.symm
   have hpair := hm.mvfderiv_inner_eq X (he i) (he j)
-  have h := hasDerivAt_comp_velocity ((he i).inner_bundle (he j)) hγ
+  have h := hasDerivAt_comp_velocity ((he i).pseudoInner_bundle (he j)) hγ
   apply h.congr_deriv
   rw [hv, hpair]
   change inner ℝ (cov (e i) (γ t) (X (γ t))) (e j (γ t)) +
@@ -203,7 +203,7 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsMetricCompatible) (ht : cov.torsion (
 `(√det G)' = θ √det G`. The frame need only agree with the connecting fields at the evaluation
 point. No sign of `det G` is assumed: `det G ≠ 0` because `b` is adapted
 (`det_cutGram_ne_zero`), and where `det G < 0` both sides are `0`. -/
-theorem hasDerivAt_cutArea (hm : cov.IsMetricCompatible) (ht : cov.torsion (γ t) = 0)
+theorem hasDerivAt_cutArea (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0)
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) (hv : (velocity I γ t).2 = X (γ t))

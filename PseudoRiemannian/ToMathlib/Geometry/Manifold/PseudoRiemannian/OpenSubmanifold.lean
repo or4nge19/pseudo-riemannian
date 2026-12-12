@@ -22,12 +22,12 @@ regularity is that of `M`, read through the pullback form of the inclusion
 The inclusion is then an isometric immersion of the same dimension
 (`TopologicalSpace.Opens.isIsometricImmersion_subtypeVal`), so every Levi-Civita object of `U` is
 that of `M`: the connection by its naturality under local isometries
-(`IsLeviCivitaConnection.mfderiv_apply_eq_of_related`), the curvature by the Gauss equation with
-vanishing shape tensor (`IsIsometricImmersion.inner_curvatureTensor`,
+(`IsPseudoLeviCivitaConnection.mfderiv_apply_eq_of_related`), the curvature by the Gauss equation
+with vanishing shape tensor (`IsIsometricImmersion.inner_curvatureTensor`,
 `shapeTensor_eq_zero_of_finrank_eq`), and the Hessian and Laplacian by
 `IsIsometricImmersion.hessian_comp_of_finrank_eq` and `laplacian_comp_of_finrank_eq`. These are
 theorems about the existing objects of `U` (any Levi-Civita connection of the restricted metric,
-for instance `leviCivitaConnection I U`); no restricted connection is defined.
+for instance `pseudoLeviCivitaConnection I U`); no restricted connection is defined.
 
 ## Main definitions
 
@@ -42,11 +42,11 @@ for instance `leviCivitaConnection I U`); no restricted connection is defined.
 * `TopologicalSpace.Opens.inner_tangentSpace`, `isIsometricImmersion_subtypeVal`,
   `mpullback_subtypeVal_apply`, `mdifferentiableAt_mpullback_subtypeVal`: the metric, the
   inclusion, and restricted fields.
-* `CovariantDerivative.IsLeviCivitaConnection.apply_restrict`: the Levi-Civita connection
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.apply_restrict`: the Levi-Civita connection
   restricts, `∇^U_v (Y|_U) = ∇_v Y`.
-* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_restrict`, `ricci_restrict`,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.curvatureTensor_restrict`, `ricci_restrict`,
   `scalarCurvature_restrict`: naturality of curvature.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_restrict`, `laplacian_restrict`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_restrict`, `laplacian_restrict`:
   naturality of the Hessian and Laplacian, `Hess_U (φ|_U) = Hess_M φ` on `U`.
 
 ## Implementation notes
@@ -157,7 +157,7 @@ end TopologicalSpace.Opens
 
 /-! ### Levi-Civita objects of an open submanifold -/
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open TopologicalSpace TopologicalSpace.Opens FiberBundle
 open scoped TopologicalSpace.Opens
@@ -176,7 +176,8 @@ omit [T2Space M] in
 `∇` of `M` and `∇^U` of `U` and a field `Y` differentiable at `x`, `∇^U_v (Y|_U) = ∇_v Y` at `x`,
 with `Y|_U = mpullback Subtype.val Y` (`mpullback_subtypeVal_apply`). This is
 `mfderiv_apply_eq_of_related` along the inclusion, whose differential is the identity. -/
-theorem apply_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+theorem apply_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y : M, TangentSpace I y} {x : U} (hY : MDiffAt (T% Y) (x : M))
     (v : TangentSpace I x) :
     covU (VectorField.mpullback I I (Subtype.val : U → M) Y) x v = cov Y x v := by
@@ -203,8 +204,8 @@ variable [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU
 
 /-- The curvature of an open submanifold is that of `M`: the Gauss equation for the inclusion,
 whose shape tensor vanishes in equal dimension. -/
-theorem curvatureTensor_restrict (hcovU : covU.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) (x : U) (u v w : TangentSpace I x) :
+theorem curvatureTensor_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : U) (u v w : TangentSpace I x) :
     covU.curvatureTensor x u v w = cov.curvatureTensor x u v w := by
   have hι := isIsometricImmersion_subtypeVal (I := I) U
   have key (t : TangentSpace I x) : inner ℝ (covU.curvatureTensor x u v w) t =
@@ -219,7 +220,8 @@ theorem curvatureTensor_restrict (hcovU : covU.IsLeviCivitaConnection)
     ((key t).trans (flatEquiv_apply _ _).symm)
 
 /-- The Ricci tensor of an open submanifold is that of `M`. -/
-theorem ricci_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+theorem ricci_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (x : U) (u v : TangentSpace I x) : covU.ricci x u v = cov.ricci x u v := by
   rw [ricci_apply]
   refine Eq.trans ?_ (ricci_apply cov (x : M) u v).symm
@@ -227,8 +229,8 @@ theorem ricci_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviC
     (LinearMap.ext fun w ↦ curvatureTensor_restrict hcovU hcov x w u v)
 
 /-- The scalar curvature of an open submanifold is that of `M`. -/
-theorem scalarCurvature_restrict (hcovU : covU.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) (x : U) :
+theorem scalarCurvature_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : U) :
     covU.scalarCurvature x = cov.scalarCurvature x := by
   have h : covU.ricci x = (cov.ricci (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
     ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ricci_restrict hcovU hcov x u v
@@ -239,7 +241,8 @@ theorem scalarCurvature_restrict (hcovU : covU.IsLeviCivitaConnection)
 omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
 /-- The Hessian of an open submanifold is that of `M`: `Hess_U (φ|_U) = Hess_M φ` at points
 of `U` where `φ` is `C²` (`IsIsometricImmersion.hessian_comp_of_finrank_eq`). -/
-theorem hessian_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+theorem hessian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : M → F} {x : U}
     (hφ : ContMDiffAt I 𝓘(ℝ, F) 2 φ x) (a b : TangentSpace I x) :
     covU.hessian (trivial I U F) (φ ∘ Subtype.val) x a b =
@@ -252,9 +255,9 @@ theorem hessian_restrict (hcovU : covU.IsLeviCivitaConnection) (hcov : cov.IsLev
 omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
 /-- The Laplacian of an open submanifold is that of `M`: `Δ_U (φ|_U) = Δ_M φ` at points of `U`
 where `φ` is `C²`. -/
-theorem laplacian_restrict (hcovU : covU.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) {φ : M → ℝ} {x : U} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
+theorem laplacian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ} {x : U} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
     covU.laplacian (φ ∘ Subtype.val) x = cov.laplacian φ x :=
   (isIsometricImmersion_subtypeVal (I := I) U).laplacian_comp_of_finrank_eq rfl hcov hcovU hφ
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

@@ -23,14 +23,14 @@ metric, symmetric and pointwise invertible there.
 Its Christoffel symbols are `christoffel (metricInChart I x₀)`, given by the Koszul formula
 (O'Neill, Proposition 3.13(2)). The theorem of this file is that they are the connection
 coefficients of *every* Levi-Civita connection in that chart
-(`IsLeviCivitaConnection.connectionCoeff_eq_christoffel`): the local connection form of the
+(`IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`): the local connection form of the
 connection side (`CovariantDerivative.localConnectionForm`) and the Koszul formula of the metric
 side are one object. The proof is O'Neill's: the coefficients are symmetric because the
 connection is torsion-free (`CovariantDerivative.localConnectionForm_comm`), and metric
 compatibility on coordinate fields gives `∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`; together
 they force the Koszul formula. Consequently the curvature of a Levi-Civita connection in any chart
 is O'Neill's Lemma 3.38 with these symbols
-(`IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`).
+(`IsPseudoLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`).
 
 Vector spaces and their open subsets are the cases where the chart is the identity or an
 inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
@@ -45,15 +45,15 @@ inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
   pairings of coordinate vectors.
 * `PseudoRiemannian.metricInChart_comm`, `isInvertible_metricInChart`,
   `contDiffOn_metricInChart`: symmetry, nondegeneracy and regularity on the chart target.
-* `CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`: the connection
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`: the connection
   coefficients of a Levi-Civita connection are the Christoffel symbols of the metric in the
   chart (O'Neill, Definition 3.12 and Proposition 3.13(2)).
-* `CovariantDerivative.IsLeviCivitaConnection.continuousLinearMapAt_apply`,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.continuousLinearMapAt_apply`,
   `continuousLinearMapAt_apply_symmL`: `∇_u Y = DY(u) + Γ(u, Y)` in the chart (O'Neill,
   Proposition 3.13(1)).
-* `CovariantDerivative.IsLeviCivitaConnection.acceleration_eq_zero_iff`: the geodesic
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.acceleration_eq_zero_iff`: the geodesic
   equations `z'' + Γ(z', z') = 0` in the chart (O'Neill, Corollary 3.21).
-* `CovariantDerivative.IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`: the
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`: the
   curvature tensor in the chart (O'Neill, Lemma 3.38, with the sign `R = -R^{O'Neill}`).
 
 ## References
@@ -157,7 +157,7 @@ theorem contDiffOn_metricInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsMan
   intro w
   have h : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ inner ℝ (eT.symmL ℝ y v) (eT.symmL ℝ y w))
       (chartAt H x₀).source :=
-    ((eT.contMDiffOn_symmL_const v).inner_bundle (eT.contMDiffOn_symmL_const w)).mono
+    ((eT.contMDiffOn_symmL_const v).pseudoInner_bundle (eT.contMDiffOn_symmL_const w)).mono
       (by simp [eT])
   rw [← contMDiffOn_iff_contDiffOn]
   refine (h.comp (contMDiffOn_extChartAt_symm x₀) fun z hz ↦ ?_).congr fun z hz ↦ ?_
@@ -170,7 +170,7 @@ end PseudoRiemannian
 
 /-! ### The Levi-Civita connection in a chart -/
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -185,7 +185,7 @@ variable [I.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I 2 M]
 metric in every chart (O'Neill, Definition 3.12 and Proposition 3.13(2)): torsion-freeness makes
 the coefficients symmetric, and metric compatibility on coordinate fields,
 `∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`, then forces the Koszul formula. -/
-theorem connectionCoeff_eq_christoffel (hcov : cov.IsLeviCivitaConnection) {z : E}
+theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
     cov.connectionCoeff x₀ z = christoffel (metricInChart I x₀) z := by
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
@@ -216,7 +216,7 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsLeviCivitaConnection) {z : 
     rw [← hzx]
     exact (metricInChart_apply hx p q).symm
   have hmet (a b c : E) : fderiv ℝ G z a b c = G z (Γ z a b) c + G z b (Γ z a c) := by
-    have h := hcov.isMetricCompatible.mvfderiv_inner_eq (fun y ↦ eT.symmL ℝ y a) (hc b) (hc c)
+    have h := hcov.isPseudoMetricCompatible.mvfderiv_inner_eq (fun y ↦ eT.symmL ℝ y a) (hc b) (hc c)
     have hev : (fun y ↦ inner ℝ (eT.symmL ℝ y b) (eT.symmL ℝ y c)) =ᶠ[𝓝 x]
         (fun w ↦ G w b c) ∘ extChartAt I x₀ := by
       filter_upwards [(chartAt H x₀).open_source.mem_nhds hx] with y hy
@@ -236,7 +236,7 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsLeviCivitaConnection) {z : 
 
 /-- Near a chart point, the connection coefficients of a Levi-Civita connection are the
 Christoffel symbols. -/
-theorem connectionCoeff_eventuallyEq_christoffel (hcov : cov.IsLeviCivitaConnection) {z : E}
+theorem connectionCoeff_eventuallyEq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
     cov.connectionCoeff x₀ =ᶠ[𝓝 z] christoffel (metricInChart I x₀) := by
   filter_upwards [(isOpen_extChartAt_target x₀).mem_nhds hz] with y hy
@@ -245,7 +245,7 @@ theorem connectionCoeff_eventuallyEq_christoffel (hcov : cov.IsLeviCivitaConnect
 /-- The Levi-Civita connection in a chart (O'Neill, Proposition 3.13): the readout of `∇_u Y`
 is the derivative of the readout of `Y` along the readout of `u`, plus `Γ(u, Y)` with `Γ` the
 Christoffel symbols of the metric in the chart. -/
-theorem continuousLinearMapAt_apply (hcov : cov.IsLeviCivitaConnection) {x : M}
+theorem continuousLinearMapAt_apply (hcov : cov.IsPseudoLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) {Y : Π x : M, TangentSpace I x} (hY : MDiffAt (T% Y) x)
     (u : TangentSpace I x) :
     (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x (cov Y x u) =
@@ -261,7 +261,7 @@ theorem continuousLinearMapAt_apply (hcov : cov.IsLeviCivitaConnection) {x : M}
 
 /-- Coordinate fields in a chart: `∇_u ∂_w` reads `Γ(u, w)`, with `Γ` the Christoffel symbols
 of the metric in the chart, for every direction `u`. -/
-theorem continuousLinearMapAt_apply_symmL (hcov : cov.IsLeviCivitaConnection) {x : M}
+theorem continuousLinearMapAt_apply_symmL (hcov : cov.IsPseudoLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) (w : E) (u : TangentSpace I x) :
     (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x
         (cov (fun y ↦ (trivializationAt E (TangentSpace I) x₀).symmL ℝ y w) x u) =
@@ -273,7 +273,7 @@ theorem continuousLinearMapAt_apply_symmL (hcov : cov.IsLeviCivitaConnection) {x
 /-- The **geodesic equations** (O'Neill, Corollary 3.21): a curve has zero acceleration at `t`
 for a Levi-Civita connection exactly when its chart representative solves
 `z'' + Γ(z', z') = 0` with `Γ` the Christoffel symbols of the metric in the chart. -/
-theorem acceleration_eq_zero_iff (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
+theorem acceleration_eq_zero_iff (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     {t : ℝ} (ht : γ t ∈ (chartAt H x₀).source) (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     cov.acceleration γ t = 0 ↔
       deriv (deriv (extChartAt I x₀ ∘ γ)) t +
@@ -289,7 +289,7 @@ variable [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) 
 sign `R = -R^{O'Neill}` of `CovariantDerivative.curvature`):
 `R(∂_u, ∂_v)∂_w = ∂_u Γ(v, w) - ∂_v Γ(u, w) + Γ(u, Γ(v, w)) - Γ(v, Γ(u, w))`, with `Γ` the
 Christoffel symbols of the metric in the chart. -/
-theorem continuousLinearMapAt_curvatureTensor (hcov : cov.IsLeviCivitaConnection) {x : M}
+theorem continuousLinearMapAt_curvatureTensor (hcov : cov.IsPseudoLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) (u v w : E) :
     (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x
         (cov.curvatureTensor x ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x u)
@@ -308,4 +308,4 @@ theorem continuousLinearMapAt_curvatureTensor (hcov : cov.IsLeviCivitaConnection
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

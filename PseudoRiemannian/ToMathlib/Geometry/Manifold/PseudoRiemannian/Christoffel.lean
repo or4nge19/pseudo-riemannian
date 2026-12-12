@@ -24,8 +24,8 @@ forms: `christoffel g x` depends only on the germ of `g` at `x`; the Koszul iden
 They describe the Levi-Civita connection in coordinates. The metric of a pseudo-Riemannian
 manifold in the chart at `x₀` is the field `PseudoRiemannian.metricInChart I x₀`, and the connection
 coefficients of every Levi-Civita connection in that chart are `christoffel (metricInChart I x₀)`
-(`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`); vector spaces and
-their open subsets read the metric through a field of forms in the identity chart
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`); vector spaces
+and their open subsets read the metric through a field of forms in the identity chart
 (`VectorSpace.lean`, `OpenSubset.lean`).
 
 ## Main definitions

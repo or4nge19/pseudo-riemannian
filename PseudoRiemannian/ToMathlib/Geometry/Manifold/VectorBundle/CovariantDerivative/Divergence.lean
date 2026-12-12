@@ -17,8 +17,8 @@ derivative with that slot; no metric, orientation, volume form or torsion condit
 For a vector field `X` it is the trace of `∇X`. For a section `A` of `Hom(V, TM)`, given a
 connection on `V`, it is the covector `(div A)(v) = tr (z ↦ (∇_z A) v)` on `V`, for the induced
 connection on `Hom(V, TM)`; endomorphism fields and raised bilinear forms
-(`CovariantDerivative.IsMetricCompatible.divergenceBilin_eq_divergenceHom`) are cases. A vector
-field is the case `V = 𝕜`, and evaluation obeys `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`.
+(`CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_divergenceHom`) are cases. A
+vector field is the case `V = 𝕜`, and evaluation obeys `div (A σ) = (div A)(σ) + tr (A ∘ ∇σ)`.
 
 ## Main definitions
 

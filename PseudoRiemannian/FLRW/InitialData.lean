@@ -18,7 +18,7 @@ exactly when `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`.
 
 The three-sphere is Mathlib's unit sphere of `EuclideanSpace ℝ (Fin 4)` with the metric induced
 by `p ↦ a • p`, and the theorem holds for every Levi-Civita connection of that metric, for
-instance `leviCivitaConnection`. It is the case `n = 3`, `c = a²`, `k = -H₀`, `κ = 8πG` of
+instance `pseudoLeviCivitaConnection`. It is the case `n = 3`, `c = a²`, `k = -H₀`, `κ = 8πG` of
 `PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_innerSL_iff`: the scalar curvature
 is `6 / a²`, `|K|² = 3H₀²` and `(tr K)² = 9H₀²`, and the momentum constraint holds because `K` is
 a constant multiple of the parallel metric.
@@ -60,7 +60,7 @@ theorem closedFLRW_initialData_iff {a : ℝ} (ha : a ≠ 0) (Λ G H₀ ρ₀ : �
       |>.metric |>.toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓡 3) : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → Type _)}
-      [ContMDiffCovariantDerivative cov 1], cov.IsLeviCivitaConnection →
+      [ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
       (cov.SatisfiesConstraints
           (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))

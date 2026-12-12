@@ -26,8 +26,8 @@ is the same `pullbackForm I 𝓘(ℝ, W) ι`, read in `W` through `mvfderiv` by
 The Levi-Civita connection of an induced metric is the tangential part of the ambient
 derivative: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` for every Levi-Civita connection, in every
 signature and codimension (O'Neill, Lemma 4.3, for a flat ambient space). The proof evaluates the
-Koszul formula of `CovariantDerivative.IsLeviCivitaConnection.apply_eq` in `W`, where the brackets
-are commutators of directional derivatives (`VectorField.mvfderiv_mlieBracket`).
+Koszul formula of `CovariantDerivative.IsPseudoLeviCivitaConnection.apply_eq` in `W`, where the
+brackets are commutators of directional derivatives (`VectorField.mvfderiv_mlieBracket`).
 
 ## Main definitions
 
@@ -42,7 +42,7 @@ are commutators of directional derivatives (`VectorField.mvfderiv_mlieBracket`).
   `C^n` field of forms, by evaluating on a local frame twice.
 * `Bundle.ContMDiffPseudoRiemannianMetric.inner_pullback`, `inner_pullback_vectorSpace`: the
   pullback metric satisfies `⟪u, v⟫ = ⟪dφ u, dφ v⟫`.
-* `CovariantDerivative.IsLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`: the Levi-Civita
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`: the Levi-Civita
   connection of an induced metric is the tangential part of the ambient derivative
   (O'Neill, Lemma 4.3).
 
@@ -153,7 +153,7 @@ theorem contMDiff_pullbackForm {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (
   rw [contMDiffWithinAt_totalSpace]
   refine ⟨contMDiffWithinAt_id, ?_⟩
   simp only [pullbackForm_apply]
-  exact (hpush w x hx).inner_bundle (hpush w' x hx)
+  exact (hpush w x hx).pseudoInner_bundle (hpush w' x hx)
 
 end
 
@@ -222,7 +222,7 @@ end Bundle.ContMDiffPseudoRiemannianMetric
 
 /-! ### The Levi-Civita connection of an induced metric -/
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open FiberBundle VectorField
 
@@ -240,7 +240,7 @@ public section
 derivative: `⟪∇_u Y, v⟫ = ⟪D_u (dι Y), dι v⟫` whenever the metric is `⟪dι ·, dι ·⟫`. This holds
 in every signature and codimension, and needs `ι` to be `C²` at the point only. The Koszul
 formula is evaluated in `W`, where Lie brackets are commutators of directional derivatives. -/
-theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsLeviCivitaConnection)
+theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hg : ∀ y (u v : TangentSpace I y),
       inner ℝ u v = inner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
     {x : M} (hι : ContMDiffAt I 𝓘(ℝ, W) 2 ι x) {Y : Π y, TangentSpace I y}
@@ -287,4 +287,4 @@ theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsLeviCivitaConnection)
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

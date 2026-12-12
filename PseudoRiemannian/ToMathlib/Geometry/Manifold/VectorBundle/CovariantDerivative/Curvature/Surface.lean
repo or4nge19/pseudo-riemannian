@@ -24,12 +24,12 @@ one tangent plane, with `S = 2K` by the frame formula after his Definition 3.53.
 ## Main statements
 
 For a metric connection on a surface:
-* `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two`,
-  `CovariantDerivative.IsMetricCompatible.curvatureTensor_eq_of_finrank_eq_two`:
+* `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two`,
+  `CovariantDerivative.IsPseudoMetricCompatible.curvatureTensor_eq_of_finrank_eq_two`:
   `R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`.
-* `CovariantDerivative.IsMetricCompatible.ricci_eq_smul_of_finrank_eq_two`:
+* `CovariantDerivative.IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`:
   `Ric = (scal / 2) g`.
-* `CovariantDerivative.IsMetricCompatible.scalarCurvature_eq_zero_iff_of_finrank_eq_two`: flat
+* `CovariantDerivative.IsPseudoMetricCompatible.scalarCurvature_eq_zero_iff_of_finrank_eq_two`: flat
   exactly when `scal = 0`.
 
 ## References
@@ -43,7 +43,7 @@ public section
 open Bundle PseudoInnerProductSpace
 open scoped Manifold ContDiff
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -52,7 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsMetricCompatible)
+  [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoMetricCompatible)
 
 include hcov
 
@@ -106,4 +106,4 @@ theorem scalarCurvature_eq_zero_iff_of_finrank_eq_two (hdim : Module.finrank ℝ
     simp [hcov.curvatureTensor_eq_of_finrank_eq_two hdim x, h]
   · exact cov.scalarCurvature_eq_zero_of_curvatureTensor_eq_zero
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

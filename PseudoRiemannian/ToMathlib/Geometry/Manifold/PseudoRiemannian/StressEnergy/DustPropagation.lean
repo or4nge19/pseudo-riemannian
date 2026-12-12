@@ -21,10 +21,10 @@ proof of Theorem 2.1 of Choquet-Bruhat and Friedrich that recovers their equatio
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.eq_dust_source_along`: equality to the dust source at
-  one time propagates along any parametrization tangent to the matter velocity.
-* `CovariantDerivative.IsMetricCompatible.eq_dust_source_of_isMIntegralCurveOn`: the same along
-  an integral curve of the velocity, which may have a finite endpoint.
+* `CovariantDerivative.IsPseudoMetricCompatible.eq_dust_source_along`: equality to the dust source
+  at one time propagates along any parametrization tangent to the matter velocity.
+* `CovariantDerivative.IsPseudoMetricCompatible.eq_dust_source_of_isMIntegralCurveOn`: the same
+  along an integral curve of the velocity, which may have a finite endpoint.
 
 ## Implementation notes
 
@@ -70,7 +70,7 @@ local notation:max "D₂" A:max => CovariantDerivative.homBundle A
 to the matter velocity. Conservation and the differentiated tensor equation are tested
 almost everywhere in the interior. The mass density may vanish, and the parameter speed may
 change sign. -/
-theorem IsMetricCompatible.eq_dust_source_along (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.eq_dust_source_along (hcov : cov.IsPseudoMetricCompatible)
     {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
     {R S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {b c : ℝ}
     {γ : ℝ → M} {s : Set ℝ} (hs : IsPreconnected s) {v : Π t, TangentSpace I (γ t)}
@@ -102,7 +102,8 @@ theorem IsMetricCompatible.eq_dust_source_along (hcov : cov.IsMetricCompatible)
 
 /-- Initial equality to the prescribed dust source recovers the undifferentiated equation
 along a dust worldline. The integral curve may have a finite endpoint. -/
-theorem IsMetricCompatible.eq_dust_source_of_isMIntegralCurveOn (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.eq_dust_source_of_isMIntegralCurveOn
+    (hcov : cov.IsPseudoMetricCompatible)
     {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
     {R S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {b c : ℝ}
     {γ : ℝ → M} {s : Set ℝ} (hs : IsPreconnected s) (hγ : IsMIntegralCurveOn γ U s)

@@ -47,8 +47,8 @@ The traces of `N` split along `T N = dι (T M) ⊕ ℝ ν`
 (`PseudoInnerProductSpace.trace_eq_sum_inner_add`, `metricTrace_eq_sum_add`) and are evaluated in
 a basis of `T M` and its metric dual basis; pair symmetry of the ambient curvature moves the
 normal into the slots of the Gauss and Codazzi equations, and
-`CovariantDerivative.IsMetricCompatible.mvfderiv_metricTrace`, `d (tr_g h) = tr_g (∇ h)`, gives the
-trace term of the contracted Codazzi equation.
+`CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_metricTrace`, `d (tr_g h) = tr_g (∇ h)`,
+gives the trace term of the contracted Codazzi equation.
 
 ## References
 
@@ -206,8 +206,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 Einstein tensor of `N` on the unit normal is
 `2 G(ν, ν) = -ε scal + (tr_γ B)² - |B|²_γ`, in every signature and for both signs `ε = ±1`. -/
 theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
-    (h : IsIsometricImmersion ι) (hcovN : covN.IsLeviCivitaConnection)
-    (hcov : cov.IsLeviCivitaConnection) (x : M) :
+    (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     2 * covN.einsteinTensor (ι x) (ν x) (ν x) =
       -ε * cov.scalarCurvature x + metricTrace (covN.secondFundamentalForm ι ν x) ^ 2 -
         metricNormSq (covN.secondFundamentalForm ι ν x) := by
@@ -226,7 +226,7 @@ theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
   have hdim : finrank ℝ (TangentSpace J (ι x)) = finrank ℝ (TangentSpace I x) + 1 :=
     hν.finrank_eq
   have hε := hν.mul_self
-  have hpair := hcovN.isMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
+  have hpair := hcovN.isPseudoMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
   -- the normal Ricci curvature
   have hA : covN.ricci (ι x) n n = ∑ i, inner ℝ (R (L (b i)) n n) (L (d i)) := by
     rw [ricci_apply, trace_eq_sum_inner_add b hL hn hnn0 hdim]
@@ -286,7 +286,7 @@ omit [ContMDiffCovariantDerivative cov 1] in
 Einstein tensor of `N` on the unit normal and a tangent vector is
 `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)`, in every signature and for both signs `ε = ±1`. -/
 theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) (x : M)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u : TangentSpace I x) :
     covN.einsteinTensor (ι x) (ν x) (mfderiv I J ι x u) =
       -cov.momentumConstraint (covN.secondFundamentalForm ι ν) x u := by
@@ -304,7 +304,7 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   have hnn0 : inner ℝ n n ≠ 0 := hν.inner_self_ne_zero x
   have hdim : finrank ℝ (TangentSpace J (ι x)) = finrank ℝ (TangentSpace I x) + 1 :=
     hν.finrank_eq
-  have hpair := hcovN.isMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
+  have hpair := hcovN.isPseudoMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
   have hcod (v w : TangentSpace I x) := hν.inner_curvatureTensor_normal h hcovN hcov x u v w
   -- the mixed Ricci curvature, by the Codazzi equation
   have hric : covN.ricci (ι x) n (L u) = ∑ i, (C u (d i) (b i) - C (d i) u (b i)) := by
@@ -317,7 +317,7 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   -- the two contractions
   have htrC : ∑ i, C u (d i) (b i) =
       mvfderiv I (fun y ↦ metricTrace (covN.secondFundamentalForm ι ν y)) x u := by
-    rw [hcov.isMetricCompatible.mvfderiv_metricTrace
+    rw [hcov.isPseudoMetricCompatible.mvfderiv_metricTrace
       ((hν.contMDiff_secondFundamentalForm h.contMDiff x).mdifferentiableAt one_ne_zero) u,
       metricTrace_eq_sum b]
     exact sum_apply_sharpL_coord_comm b ((ContinuousLinearMap.coeLM ℝ).comp (C u).toLinearMap)
@@ -338,7 +338,7 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
 of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and momentum density
 `j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
 theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (hE : covN.SatisfiesEinstein Λ κ T) :
     cov.SatisfiesConstraints (covN.secondFundamentalForm ι ν) Λ κ

@@ -30,10 +30,10 @@ the vacuum dilatons `φ = η (Y, X)`.
 Solutions are classical: `IsSolutionOn` asks for `C²` regularity at each point, so that the Hessian
 is not a junk value. The dilaton equation is the JT field equation of the metric when the connection
 is Levi-Civita; every theorem below about solutions on quadrics or under isometries takes
-`hcov : cov.IsLeviCivitaConnection`, as does every theorem of `PseudoRiemannian/JT/Components.lean`
-and `PseudoRiemannian/JT/Dilaton.lean` that names a connection. JT gravity is not Einstein's
-equation: in dimension two the Einstein tensor vanishes for every metric connection
-(`IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so
+`hcov : cov.IsPseudoLeviCivitaConnection`, as does every theorem of
+`PseudoRiemannian/JT/Components.lean` and `PseudoRiemannian/JT/Dilaton.lean` that names a
+connection. JT gravity is not Einstein's equation: in dimension two the Einstein tensor vanishes for
+every metric connection (`IsPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so
 `PseudoRiemannian.SatisfiesEinstein` reduces to `Λ g = κ T` and carries no JT content.
 
 ## Main definitions
@@ -99,9 +99,9 @@ public section
 
 /-- The dilaton equation in terms of the Hessian, away from dimension one: for a metric
 connection, `(□φ + Λφ) g - Hess φ = S` exactly when `Hess φ = ((tr_g S - Λφ) / (n - 1)) g - S`,
-since `□φ = tr_g Hess φ` (`IsMetricCompatible.laplacian_eq_trace_hessian`) and trace reversal is
-invertible (`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`). -/
-theorem dilatonOperator_eq_iff (hcov : cov.IsMetricCompatible) (hn : finrank ℝ E ≠ 1) {Λ : ℝ}
+since `□φ = tr_g Hess φ` (`IsPseudoMetricCompatible.laplacian_eq_trace_hessian`) and trace reversal
+is invertible (`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`). -/
+theorem dilatonOperator_eq_iff (hcov : cov.IsPseudoMetricCompatible) (hn : finrank ℝ E ≠ 1) {Λ : ℝ}
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     {S : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
@@ -111,7 +111,7 @@ theorem dilatonOperator_eq_iff (hcov : cov.IsMetricCompatible) (hn : finrank ℝ
   exact add_smul_innerSL_sub_eq_iff (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)
 
 /-- The dilaton equation in dimension two: `Hess φ = (tr_g S - Λφ) g - S`. -/
-theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsMetricCompatible)
+theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsPseudoMetricCompatible)
     (hn : finrank ℝ E = 2) {Λ : ℝ} {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     {S : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
@@ -124,7 +124,7 @@ theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsMetricCompatible)
 /-- The Hessian of a solution in dimension two is `(tr_g (κ T) - Λφ) g - κ T`. -/
 theorem IsSolutionOn.hessian_eq {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} {φ : M → ℝ}
-    (h : IsSolutionOn cov Λ κ T U φ) (hcov : cov.IsMetricCompatible) (hn : finrank ℝ E = 2)
+    (h : IsSolutionOn cov Λ κ T U φ) (hcov : cov.IsPseudoMetricCompatible) (hn : finrank ℝ E = 2)
     {x : M} (hx : x ∈ U) :
     cov.hessian (trivial I M ℝ) φ x =
       ((metricTrace (κ • T x) - Λ * φ x) • PseudoInnerProductSpace.innerSL :
@@ -192,7 +192,8 @@ on a preconnected open subset `U` of an isometric quadric `⟪ι, ι⟫ = c` of 
 `⟪Z, ι⟫` on `U`. The equation says `Hess φ = -(φ / c) g` (trace reversal), whose solutions
 are characterized by `IsQuadricImmersion.exists_eq_inner_of_hessian_eq`. -/
 theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1)
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) {φ : M → ℝ} :
     IsSolutionOn cov ((finrank ℝ E - 1) / c) κ 0 U φ ↔
       (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧ ∃ Z : W, ∀ x ∈ U, φ x = inner ℝ Z (ι x) := by
@@ -205,7 +206,7 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
     have h0 : κ • (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x = 0 := by
       ext u v
       simp
-    rw [h0, dilatonOperator, hcov.isMetricCompatible.laplacian_eq_trace_hessian hφ]
+    rw [h0, dilatonOperator, hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
     refine (add_smul_innerSL_sub_eq_zero_iff
       (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)).trans ?_
     refine Eq.congr_right ?_
@@ -227,7 +228,8 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
 unique `Z` (`isSolutionOn_zero_iff_exists_inner`, `IsQuadricImmersion.eq_of_inner_eq_inner`).
 -/
 theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1)
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) (hne : U.Nonempty)
     {φ : M → ℝ} :
     IsSolutionOn cov ((finrank ℝ E - 1) / c) κ 0 U φ ↔
@@ -242,7 +244,7 @@ source that agree on a nonempty open subset of `U` agree on `U`: their differenc
 solution `⟪Z, ι⟫` (`isSolutionOn_zero_iff_exists_inner`) vanishing on an open set, so `Z = 0`
 (`IsQuadricImmersion.eq_of_inner_eq_inner`). -/
 theorem IsSolutionOn.eqOn_of_eqOn (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (hn : finrank ℝ E ≠ 1) {κ : ℝ}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hn : finrank ℝ E ≠ 1) {κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U V : Set M}
     (hU : IsOpen U) (hU' : IsPreconnected U) (hV : IsOpen V) (hVne : V.Nonempty) (hVU : V ⊆ U)
     {φ ψ : M → ℝ} (hφ : IsSolutionOn cov ((finrank ℝ E - 1) / c) κ T U φ)
@@ -276,7 +278,7 @@ public section
 
 /-- The dilaton operator is local: for a metric connection it depends only on the germ of a
 `C²` function. -/
-theorem dilatonOperator_congr (hcov : cov.IsMetricCompatible) {Λ : ℝ} {φ ψ : M → ℝ} {x : M}
+theorem dilatonOperator_congr (hcov : cov.IsPseudoMetricCompatible) {Λ : ℝ} {φ ψ : M → ℝ} {x : M}
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (h : φ =ᶠ[𝓝 x] ψ) :
     dilatonOperator cov Λ φ x = dilatonOperator cov Λ ψ x := by
   have hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x := hφ.congr_of_eventuallyEq h.symm
@@ -286,7 +288,7 @@ theorem dilatonOperator_congr (hcov : cov.IsMetricCompatible) {Λ : ℝ} {φ ψ 
 
 /-- Solutions are local: on an open set, functions that agree there solve the dilaton equation
 together. -/
-theorem isSolutionOn_congr (hcov : cov.IsMetricCompatible) {Λ κ : ℝ}
+theorem isSolutionOn_congr (hcov : cov.IsPseudoMetricCompatible) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} (hU : IsOpen U)
     {φ ψ : M → ℝ} (h : Set.EqOn φ ψ U) :
     IsSolutionOn cov Λ κ T U φ ↔ IsSolutionOn cov Λ κ T U ψ := by
@@ -300,9 +302,9 @@ theorem isSolutionOn_congr (hcov : cov.IsMetricCompatible) {Λ κ : ℝ}
 /-- The dilaton operator is natural under local isometries: for a `C²` map `f` whose
 differential preserves the metric near `x`, between manifolds of the same dimension,
 `D(ψ ∘ f)(a, b) = D ψ (df a, df b)` with `D = (□ + Λ) g - Hess`
-(`IsLeviCivitaConnection.laplacian_comp_of_isometry`, `hessian_comp_of_isometry`). -/
-theorem dilatonOperator_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) {f : M → N} {x : M} (hf : ContMDiffAt I J n f x)
+(`IsPseudoLeviCivitaConnection.laplacian_comp_of_isometry`, `hessian_comp_of_isometry`). -/
+theorem dilatonOperator_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {f : M → N} {x : M} (hf : ContMDiffAt I J n f x)
     (hn : 2 ≤ n) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
@@ -319,8 +321,8 @@ theorem dilatonOperator_comp_of_isometry (hcov : cov.IsLeviCivitaConnection)
 diffeomorphism `Ψ`, `2 ≤ n`, between manifolds of the same dimension whose differential preserves
 the metric on its source, and `V` in the source, `ψ ∘ Ψ` solves the vacuum dilaton equation on `V`
 exactly when `ψ` solves it on `Ψ '' V`. -/
-theorem isSolutionOn_zero_comp_iff (hcov : cov.IsLeviCivitaConnection)
-    (hcovN : covN.IsLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
+theorem isSolutionOn_zero_comp_iff (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
       inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
@@ -342,7 +344,7 @@ theorem isSolutionOn_zero_comp_iff (hcov : cov.IsLeviCivitaConnection)
         dilatonOperator covN Λ ψ (Ψ x) = κ • (0 : Π y : N,
           TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ) (Ψ x) := by
     have hs : Function.Surjective (mfderiv I J Ψ x) :=
-      (IsLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
+      (IsPseudoLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
         (hiso x hx)).self_of_nhds.surjective
     simp only [Pi.zero_apply]
     constructor

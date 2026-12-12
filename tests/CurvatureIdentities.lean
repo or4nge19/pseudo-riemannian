@@ -40,40 +40,41 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
 
-local instance : ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 := by
+local instance : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num
     infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 example (x : M) (u v w : TangentSpace I x) :
-    (leviCivitaConnection I M).curvatureTensor x u v w +
-      (leviCivitaConnection I M).curvatureTensor x v w u +
-      (leviCivitaConnection I M).curvatureTensor x w u v = 0 :=
-  (leviCivitaConnection I M).curvatureTensor_firstBianchi
-    (torsion_leviCivitaConnection_eq_zero I) x u v w
+    (pseudoLeviCivitaConnection I M).curvatureTensor x u v w +
+      (pseudoLeviCivitaConnection I M).curvatureTensor x v w u +
+      (pseudoLeviCivitaConnection I M).curvatureTensor x w u v = 0 :=
+  (pseudoLeviCivitaConnection I M).curvatureTensor_firstBianchi
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) x u v w
 
 example (x : M) (u v w z : TangentSpace I x) :
-    inner ℝ ((leviCivitaConnection I M).curvatureTensor x u v w) z =
-      inner ℝ ((leviCivitaConnection I M).curvatureTensor x w z u) v :=
-  (isMetricCompatible_leviCivitaConnection I).inner_curvatureTensor_pair_swap
-    (torsion_leviCivitaConnection_eq_zero I) x u v w z
+    inner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x u v w) z =
+      inner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x w z u) v :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).inner_curvatureTensor_pair_swap
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) x u v w z
 
 example (x : M) (u v : TangentSpace I x) :
-    (leviCivitaConnection I M).ricci x u v = (leviCivitaConnection I M).ricci x v u :=
-  (isMetricCompatible_leviCivitaConnection I).ricci_symm
-    (torsion_leviCivitaConnection_eq_zero I) x u v
+    (pseudoLeviCivitaConnection I M).ricci x u v = (pseudoLeviCivitaConnection I M).ricci x v u :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).ricci_symm
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) x u v
 
 example (hdim : Module.finrank ℝ E = 2) (x : M) :
-    (leviCivitaConnection I M).ricci x =
-      ((leviCivitaConnection I M).scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL :=
-  (isMetricCompatible_leviCivitaConnection I).ricci_eq_smul_of_finrank_eq_two hdim x
+    (pseudoLeviCivitaConnection I M).ricci x =
+      ((pseudoLeviCivitaConnection I M).scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).ricci_eq_smul_of_finrank_eq_two hdim x
 
 example (hdim : Module.finrank ℝ E = 2) (x : M) :
-    (leviCivitaConnection I M).scalarCurvature x = 0 ↔
-      (leviCivitaConnection I M).curvatureTensor x = 0 :=
-  (isMetricCompatible_leviCivitaConnection I).scalarCurvature_eq_zero_iff_of_finrank_eq_two hdim x
+    (pseudoLeviCivitaConnection I M).scalarCurvature x = 0 ↔
+      (pseudoLeviCivitaConnection I M).curvatureTensor x = 0 :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    |>.scalarCurvature_eq_zero_iff_of_finrank_eq_two hdim x
 
 end FiniteRegularity
 

@@ -36,13 +36,13 @@ dual basis, so the double contraction is a swap of finite sums.
   `CovariantDerivative.homBundle_ricci_apply`: `(∇_a Ric)(c, d) = tr (z ↦ (∇_a R)(z, c) d)`.
 * `CovariantDerivative.trace_homBundle_curvatureTensor`: the once-contracted second Bianchi
   identity, without a metric.
-* `CovariantDerivative.IsMetricCompatible.inner_homBundle_curvatureTensor`: `∇R` is skew.
+* `CovariantDerivative.IsPseudoMetricCompatible.inner_homBundle_curvatureTensor`: `∇R` is skew.
 * `CovariantDerivative.mdifferentiableAt_sharpL_comp_ricci`,
-  `CovariantDerivative.IsMetricCompatible.homBundle_sharpL_comp_ricci`: raising an index of
+  `CovariantDerivative.IsPseudoMetricCompatible.homBundle_sharpL_comp_ricci`: raising an index of
   Ricci commutes with `∇`.
-* `CovariantDerivative.IsMetricCompatible.mvfderiv_scalarCurvature`: `d scal = 2 div Ric`.
+* `CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_scalarCurvature`: `d scal = 2 div Ric`.
 * `CovariantDerivative.mdifferentiableAt_scalarCurvature`: scalar curvature is differentiable.
-* `CovariantDerivative.IsMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul`:
+* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul`:
   `div (Ric - (scal / 2) g) = 0`.
 
 ## Implementation notes
@@ -234,7 +234,8 @@ variable {cov}
 
 /-- `∇R` is skew for the metric in its endomorphism slot, for a metric connection: the
 skewness of `R` is differentiated with the parallel metric. Every signature is allowed. -/
-theorem IsMetricCompatible.inner_homBundle_curvatureTensor (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.inner_homBundle_curvatureTensor
+    (hcov : cov.IsPseudoMetricCompatible)
     (x : M) (z a b c d : TangentSpace I x) :
     inner ℝ (cov.homBundle (cov.homBundle (cov.homBundle cov)) cov.curvatureTensor x z a b c) d =
       -inner ℝ c
@@ -273,7 +274,8 @@ theorem mdifferentiableAt_sharpL_comp_ricci (x : M) :
   mdifferentiableAt_sharpL_comp ((cov.contMDiff_ricci x).mdifferentiableAt one_ne_zero)
 
 /-- Raising an index commutes with differentiating Ricci, for a metric connection. -/
-theorem IsMetricCompatible.homBundle_sharpL_comp_ricci (hcov : cov.IsMetricCompatible) (x : M)
+theorem IsPseudoMetricCompatible.homBundle_sharpL_comp_ricci
+    (hcov : cov.IsPseudoMetricCompatible) (x : M)
     (u v : TangentSpace I x) :
     (cov.homBundle cov) (fun y ↦ (PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp
       (cov.ricci y)) x u v =
@@ -285,7 +287,7 @@ theorem IsMetricCompatible.homBundle_sharpL_comp_ricci (hcov : cov.IsMetricCompa
 connection in every signature. The second Bianchi identity is traced twice: once through the
 contraction rule for `∇Ric`, once with the inverse metric, where the skewness of `∇R` turns
 the remaining term into `div Ric`. -/
-theorem IsMetricCompatible.mvfderiv_scalarCurvature (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.mvfderiv_scalarCurvature (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (x : M) :
     mvfderiv I cov.scalarCurvature x = (2 : ℝ) • cov.divergenceBilin cov.ricci x := by
   ext u
@@ -345,8 +347,8 @@ theorem mdifferentiableAt_scalarCurvature (x : M) :
 
 /-- **The contracted Bianchi identity** `div (Ric - (scal / 2) g) = 0`, for a torsion-free metric
 connection in every signature. -/
-theorem IsMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul
-    (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0) (x : M) :
+theorem IsPseudoMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (x : M) :
     cov.divergenceBilin (fun y ↦ cov.ricci y - ((cov.scalarCurvature y / 2) •
       PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x =
         0 := by

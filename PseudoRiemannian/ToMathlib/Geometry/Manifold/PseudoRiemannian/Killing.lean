@@ -97,7 +97,7 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- The Killing equation is the skew-adjointness of the covariant derivative for any
 torsion-free metric connection (O'Neill, Proposition 9.25). -/
-theorem isKilling_iff_cov (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0) :
+theorem isKilling_iff_cov (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0) :
     IsKilling I X ↔ MDifferentiable I I.tangent (T% X) ∧
       ∀ x (u v : TangentSpace I x),
         inner ℝ (cov X x u) v + inner ℝ u (cov X x v) = 0 := by
@@ -114,7 +114,7 @@ theorem isKilling_iff_cov (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
 
 /-- Killing fields have zero divergence for a torsion-free metric connection in every signature. -/
 theorem IsKilling.divergence_eq_zero (hX : IsKilling I X)
-    (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0) : cov.divergence X = 0 := by
+    (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0) : cov.divergence X = 0 := by
   funext x
   have h := ((isKilling_iff_cov hcov hT).mp hX).2 x
   have hskew :
@@ -129,9 +129,9 @@ theorem IsKilling.divergence_eq_zero (hX : IsKilling I X)
 
 /-- The current of a Killing field: for a symmetric field `T` of bilinear forms and a Killing
 field `X`, `div ((T(X, ·))♯) = (div T)(X)` for a torsion-free metric connection, in every
-signature; the term `⟨T, ∇X♭⟩` of `IsMetricCompatible.divergence_sharpL` pairs a symmetric with
-an antisymmetric form. -/
-theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsMetricCompatible)
+signature; the term `⟨T, ∇X♭⟩` of `IsPseudoMetricCompatible.divergence_sharpL` pairs a symmetric
+with an antisymmetric form. -/
+theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hsymm : ∀ x u v, T x u v = T x v u) {x : M}
     (hTd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -149,7 +149,8 @@ theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsMetricCom
 
 /-- A Killing field makes a divergence-free symmetric field of bilinear forms into a
 divergence-free current: `div T = 0` at `x` gives `div ((T(X, ·))♯) = 0` at `x`. -/
-theorem IsKilling.divergence_sharpL_eq_zero (hX : IsKilling I X) (hcov : cov.IsMetricCompatible)
+theorem IsKilling.divergence_sharpL_eq_zero (hX : IsKilling I X)
+    (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hsymm : ∀ x u v, T x u v = T x v u) {x : M}
     (hTd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -162,11 +163,11 @@ theorem IsKilling.divergence_sharpL_eq_zero (hX : IsKilling I X) (hcov : cov.IsM
 /-- The divergence of the current of a symmetric tensor along any field: for a symmetric field
 `T` of bilinear forms and a field `X`, both differentiable at `x`,
 `div ((T(X, ·))♯) = (div T)(X) + ½ ⟨T, 𝓛_X g⟩` for a torsion-free metric connection, in every
-signature. The term `⟨T, ∇X♭⟩` of `IsMetricCompatible.divergence_sharpL` sees only the symmetric
-part `½ 𝓛_X g` of `∇X♭` (`lieDerivativeMetric_eq_cov`). For a Killing field it vanishes
+signature. The term `⟨T, ∇X♭⟩` of `IsPseudoMetricCompatible.divergence_sharpL` sees only the
+symmetric part `½ 𝓛_X g` of `∇X♭` (`lieDerivativeMetric_eq_cov`). For a Killing field it vanishes
 (`IsKilling.divergence_sharpL`); for `T = 𝓛_X g` it is `½ |T|²`. -/
 theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
-    (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+    (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hsymm : ∀ x u v, T x u v = T x v u) {x : M}
     (hTd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -199,7 +200,7 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
 /-- The metric Lie derivative along a gradient is twice its Hessian,
 `𝓛_{grad f} g = 2 Hess f`, for a torsion-free metric connection and `f` of class `C²` at the
 point. -/
-theorem lieDerivativeMetric_gradient (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+theorem lieDerivativeMetric_gradient (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (u v : TangentSpace I x) :
     lieDerivativeMetric I (gradient I f) x u v =
       2 * cov.hessian (CovariantDerivative.trivial I M ℝ) f x u v := by
@@ -211,7 +212,7 @@ theorem lieDerivativeMetric_gradient (hcov : cov.IsMetricCompatible) (hT : cov.t
   ring
 
 /-- A gradient is Killing precisely when its covariant Hessian vanishes. -/
-theorem isKilling_gradient_iff (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+theorem isKilling_gradient_iff (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) :
     IsKilling I (gradient I f) ↔ cov.hessian (CovariantDerivative.trivial I M ℝ) f = 0 := by
   constructor

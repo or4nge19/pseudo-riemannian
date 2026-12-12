@@ -399,7 +399,8 @@ theorem hasDerivAt_cutArea_gen {t : ℝ} (ht : t < R) :
       (√((cutGram conn (gen R t)).det) * (trivialTangent ℝ V).divergence ℓT (gen R t)) t := by
   obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := fields_gen ht
   obtain ⟨hl, hnormal, hE⟩ := cut_gen ht
-  exact (trivialTangent ℝ V).hasDerivAt_cutArea isMetricCompatible_trivialTangent htor hx hg hn
+  exact (trivialTangent ℝ V).hasDerivAt_cutArea isPseudoMetricCompatible_trivialTangent
+    htor hx hg hn
     hγ hv conn (fun i ↦ (hE i).2.1) (fun i ↦ (hE i).2.2) (cutFrame R t) hl hnormal
     (fun i ↦ (hE i).1)
 
@@ -408,7 +409,7 @@ with no condition on the Gram determinant: `ρ' = ρ θ / 2`. -/
 theorem hasDerivAt_arealRadius_gen {t : ℝ} (ht : t < R) :
     HasDerivAt (fun s ↦ arealRadius conn (gen R s))
       (arealRadius conn (gen R t) * (trivialTangent ℝ V).divergence ℓT (gen R t) / 2) t := by
-  have h := (trivialTangent ℝ V).hasDerivAt_arealRadius isMetricCompatible_trivialTangent conn
+  have h := (trivialTangent ℝ V).hasDerivAt_arealRadius isPseudoMetricCompatible_trivialTangent conn
     (cutFrame R t) (fields_gen ht) (cut_gen ht)
   rwa [Fintype.card_fin, Nat.cast_ofNat] at h
 
@@ -418,10 +419,11 @@ theorem raychaudhuri_gen {t : ℝ} (ht : t < R) :
     mvfderiv I ((trivialTangent ℝ V).divergence ℓT) (gen R t) (ℓT (gen R t)) ≤
       -((trivialTangent ℝ V).divergence ℓT (gen R t) ^ 2 / 2) := by
   obtain ⟨hx, -, -, htor, hg, hn⟩ := fields_gen ht
-  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le isMetricCompatible_trivialTangent
+  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le isPseudoMetricCompatible_trivialTangent
     htor hx hg hn (ℓT_ne_zero _) (index_tangent _)
     (by rw [ricci_trivialTangent]; exact le_rfl)
-    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff isMetricCompatible_trivialTangent
+    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff
+      isPseudoMetricCompatible_trivialTangent
       (hx.mdifferentiableAt two_ne_zero) hn _).mpr fun v w ↦ twist_gen ht v w)
   have hd : Module.finrank ℝ (PseudoInnerProductSpace.NullScreen (ℓT (gen R t))) = 2 := by
     rw [PseudoInnerProductSpace.finrank_nullScreen ⟨hn.self_of_nhds, ℓT_ne_zero _⟩]
@@ -450,7 +452,7 @@ theorem affine_duration_gen (hab : a ≤ b) (hb : b < R) :
   have hθa : (trivialTangent ℝ V).divergence ℓT (gen R a) = -2 / (R - a) :=
     hdiv a (left_mem_Icc.mpr hab)
   refine ⟨affine_duration_lt_of_negative_expansion (cov := trivialTangent ℝ V) (X := ℓT)
-    (γ := gen R) (by rw [finrank_V]; norm_num) isMetricCompatible_trivialTangent hc
+    (γ := gen R) (by rw [finrank_V]; norm_num) isPseudoMetricCompatible_trivialTangent hc
     (by rw [hθa]; exact div_neg_of_neg_of_pos (by norm_num) (sub_pos.mpr ha))
     (fun t ht ↦ by
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := fields_gen (ht.2.trans hb)
@@ -479,7 +481,7 @@ theorem shear_eq_zero_gen (hab : a ≤ b) (hb : b < R) :
     rw [hev.deriv_eq]
     simp
   have h := clock_comparison_of_null_congruence (cov := trivialTangent ℝ V) (X := ℓT)
-    (γ := gen R) hab isMetricCompatible_trivialTangent conn (cutFrame R)
+    (γ := gen R) hab isPseudoMetricCompatible_trivialTangent conn (cutFrame R)
     (fun _ ↦ frame 1 one_ne_zero) (fun t ht ↦ fields_gen (ht.2.trans hb))
     (fun t ht ↦ cut_gen (ht.2.trans hb))
     (fun t ht ↦ ⟨(frame_none 1 one_ne_zero).trans (ℓ_gen (ht.2.trans hb)).symm,

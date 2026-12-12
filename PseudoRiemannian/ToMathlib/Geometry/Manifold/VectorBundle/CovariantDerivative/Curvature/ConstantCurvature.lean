@@ -34,12 +34,12 @@ isolated and continuity concludes. Two polarizations and the first Bianchi ident
 ## Main statements
 
 For a torsion-free metric connection:
-* `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_of_sectionalCurvature_eq`,
-  `CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`,
-  `CovariantDerivative.IsMetricCompatible.hasConstantCurvature_iff_sectionalCurvature_eq`:
+* `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_of_sectionalCurvature_eq`,
+  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`,
+  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvature_iff_sectionalCurvature_eq`:
   constant sectional curvature `K` on the nondegenerate planes is constant curvature `K`
   (O'Neill, Corollary 3.43).
-* `CovariantDerivative.IsMetricCompatible.curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero`:
+* `IsPseudoMetricCompatible.curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero`:
   flat exactly when every nondegenerate plane has zero sectional curvature (O'Neill,
   Proposition 3.41).
 
@@ -54,7 +54,7 @@ public section
 open Bundle Filter Topology
 open scoped Manifold ContDiff
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -67,7 +67,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Constant sectional curvature is constant curvature (O'Neill, Corollary 3.43): for a
 torsion-free metric connection, if every nondegenerate plane at `x` has sectional curvature `K`,
 then `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`, in every signature. -/
-theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
+theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} {x : M}
     (h : ∀ v w : TangentSpace I x, inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 →
       cov.sectionalCurvature x v w = K) :
@@ -201,7 +201,7 @@ theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsMetricComp
 /-- Constant curvature is constant sectional curvature (O'Neill, Corollary 3.43): for a
 torsion-free metric connection, the curvature at `x` is that of constant curvature `K` exactly
 when every nondegenerate plane at `x` has sectional curvature `K`. -/
-theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
+theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} {x : M} :
     cov.HasConstantCurvatureAt K x ↔ ∀ v w : TangentSpace I x,
       inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = K :=
@@ -210,7 +210,7 @@ theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsMetricCom
 
 /-- For a torsion-free metric connection, constant curvature `K` everywhere means sectional
 curvature `K` on every nondegenerate plane (O'Neill, Corollary 3.43). -/
-theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsMetricCompatible)
+theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} :
     cov.HasConstantCurvature K ↔ ∀ (x : M) (v w : TangentSpace I x),
       inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = K :=
@@ -218,7 +218,7 @@ theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsMetricCompa
 
 /-- A torsion-free metric connection is flat at a point exactly when every nondegenerate plane
 there has zero sectional curvature (O'Neill, Proposition 3.41), in every signature. -/
-theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsMetricCompatible)
+theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {x : M} :
     cov.curvatureTensor x = 0 ↔ ∀ v w : TangentSpace I x,
       inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = 0 := by
@@ -230,4 +230,4 @@ theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsMet
     ext u v w
     simp [h0 u v w]
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

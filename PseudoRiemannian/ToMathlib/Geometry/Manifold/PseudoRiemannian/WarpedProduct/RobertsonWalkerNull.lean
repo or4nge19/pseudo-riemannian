@@ -76,7 +76,7 @@ derivative of `⟪∂_t, ∂_t⟫ = -1`, and the axis is one-dimensional. -/
 theorem cov_unitTime [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ
       (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
     {cov : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)}
-    (hcov : cov.IsMetricCompatible) (b : J) : cov (unitTime J) b = 0 := by
+    (hcov : cov.IsPseudoMetricCompatible) (b : J) : cov (unitTime J) b = 0 := by
   refine ContinuousLinearMap.ext fun a ↦ ?_
   have hU : MDiffAt (T% (unitTime J)) b :=
     ((contMDiff_unitTime J) b).mdifferentiableAt (by simp)
@@ -125,8 +125,8 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace �
     (TangentSpace (𝓘(ℝ, ℝ).prod IF) : ↥J × F → Type _)}
   {covB : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)}
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 include hcov hcovB hcovF
 
 omit hg in
@@ -215,7 +215,8 @@ theorem cov_nullLift_self (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P)
       one_ne_zero)
   have hU : MDiffAt (T% (unitTime J)) x.1 :=
     ((contMDiff_unitTime J) x.1).mdifferentiableAt (by simp)
-  rw [hW.cov_nullLift_self hcov hcovB hcovF hf hU hP, cov_unitTime hg hcovB.isMetricCompatible,
+  rw [hW.cov_nullLift_self hcov hcovB hcovF hf hU hP,
+    cov_unitTime hg hcovB.isPseudoMetricCompatible,
     gradient_comp_val hg ha, hPP, Opens.mvfderiv_comp_val, ha.hasDerivAt.hasFDerivAt.fderiv]
   simp only [_root_.zero_apply, unitTime, ContinuousLinearEquiv.apply_symm_apply,
     ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul, Function.comp_apply]

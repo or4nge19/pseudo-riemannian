@@ -25,7 +25,7 @@ with a causal velocity.
 
 ## Main statements
 
-* `IsLeviCivitaConnection.exists_partialDiffeomorph_exp_length_le_of_isTimelike`: the radial
+* `IsPseudoLeviCivitaConnection.exists_partialDiffeomorph_exp_length_le_of_isTimelike`: the radial
   geodesic is at least as long as every initially timelike causal curve from `p` in the image of
   the ball.
 
@@ -57,7 +57,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [cov.ContMDiffCovariantDerivative n]
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 /-- Proper time in a normal neighbourhood (O'Neill, Lemma 5.33 and the inequality of
 Proposition 5.34, for `C¹` curves on a ball). `exp_p` is a partial diffeomorphism `Φ` on some
@@ -65,7 +65,7 @@ Proposition 5.34, for `C¹` curves on a ball). `exp_p` is a partial diffeomorphi
 `p` in the image of `Φ`, timelike at `a` and causal on `(a, b)`, has `Φ⁻¹ (γ s)` timelike for
 `s ∈ (a, b]` and is no longer than the radial geodesic to `γ b`. -/
 theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
-    (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n) (p : M)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M)
     (hp : PseudoInnerProductSpace.index (TangentSpace I p) = 1) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
@@ -280,4 +280,4 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
       exact (hanti.antitoneOn.mono Ioo_subset_Icc_self).derivWithin_nonpos
     exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (inv_nonneg.mpr (by positivity))) hder
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

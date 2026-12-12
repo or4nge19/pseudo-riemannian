@@ -12,22 +12,23 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hess
 # Green's formula for the linearized scalar curvature
 
 The first variation of the scalar curvature along `g + s h` is
-`δ scal = -⟨Ric, h⟩ + div div h - Δ tr_g h` (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`).
-Its formal adjoint (Fischer–Marsden) moves the two derivatives of the divergence terms onto a
-weight `φ`: `φ (div div h - Δ tr_g h) = ⟨h, Hess φ⟩ - (Δ φ) tr_g h + div J` for the explicit
-current `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ`. By the divergence
-theorem, `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ ⟨h, Hess φ - (Δ φ) g⟩ dvol_g` for `h` vanishing
-off a compact set, in every signature and with no orientation of `M`.
+`δ scal = -⟨Ric, h⟩ + div div h - Δ tr_g h`
+(`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`). Its formal adjoint (Fischer–Marsden)
+moves the two derivatives of the divergence terms onto a weight `φ`:
+`φ (div div h - Δ tr_g h) = ⟨h, Hess φ⟩ - (Δ φ) tr_g h + div J` for the explicit current
+`J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ`. By the divergence theorem,
+`∫ φ (div div h - Δ tr_g h) dvol_g = ∫ ⟨h, Hess φ - (Δ φ) g⟩ dvol_g` for `h` vanishing off a compact
+set, in every signature and with no orientation of `M`.
 
 ## Main statements
 
 In the namespace `CovariantDerivative`:
 
-* `IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`: the
+* `IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`: the
   pointwise identity `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, for any
   metric connection.
 
-In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
+In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 
 * `densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity`:
   `φ (div div h - Δ tr_g h) dvol_g` is integrable.
@@ -38,10 +39,11 @@ In the namespace `CovariantDerivative.IsLeviCivitaConnection`:
 ## Implementation notes
 
 The integral theorem asks a boundaryless model (`ModelWithCorners.Boundaryless`), as the
-divergence theorem `IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`
-does, and `h` of class `C²` vanishing off a compact set, which makes `(div h)♯` and
-`grad (tr_g h)` of class `C¹`. The weight `φ` is `C²`, so that `J` is `C¹` and `Hess φ` is the
-classical Hessian, and needs no support condition, since `J` vanishes with `h`.
+divergence theorem
+`IsPseudoLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero` does, and `h` of
+class `C²` vanishing off a compact set, which makes `(div h)♯` and `grad (tr_g h)` of class `C¹`.
+The weight `φ` is `C²`, so that `J` is `C¹` and `Hess φ` is the classical Hessian, and needs no
+support condition, since `J` vanishes with `h`.
 
 ## References
 
@@ -79,9 +81,10 @@ metric connection, a field of bilinear forms `h` and a function `φ`, the curren
 `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ` has
 `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, in every signature. The two
 cross terms `(div h)(grad φ)` and `⟪grad φ, grad tr_g h⟫` cancel; `∇ (grad φ)♭ = Hess φ`
-(`IsMetricCompatible.hessian_eq_inner_cov_gradient`). -/
-theorem IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
-    (hcov : cov.IsMetricCompatible) {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+(`IsPseudoMetricCompatible.hessian_eq_inner_cov_gradient`). -/
+theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
+    (hcov : cov.IsPseudoMetricCompatible)
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hh : MDiffAt (TB% h) x)
     (hdh : MDiffAt (T% fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x)
     (htr : ContMDiffAt I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) x) :
@@ -121,7 +124,7 @@ theorem IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metric
 
 end CovariantDerivative
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 variable [I.Boundaryless] [IsManifold I 3 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
@@ -138,7 +141,7 @@ omit [I.Boundaryless] in
 vanishing off a compact set: the integrand is continuous and vanishes off the compact set
 (`divergence_eq_zero_of_isClosed`). -/
 theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h)) (hφ : Continuous φ) :
     Manifold.DensityIntegrable I (fun x b ↦ φ x *
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
@@ -178,11 +181,11 @@ connection of a `C²` metric, a field of bilinear forms `h` of class `C²` vanis
 set and `φ` of class `C²`, `⟨h, Hess φ⟩ - (Δ φ) tr_g h` is integrable against the volume density and
 `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ (⟨h, Hess φ⟩ - (Δ φ) tr_g h) dvol_g`, in every signature.
 The integrands differ by the divergence of the current `J`
-(`IsMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`), of
+(`IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`), of
 class `C¹` and vanishing off the compact set, which integrates to zero by the divergence theorem
 (`densityIntegral_divergence_mul_volumeDensity_eq_zero`). -/
 theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity
-    (hcov : cov.IsLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) :
     Manifold.DensityIntegrable I (fun x b ↦
@@ -238,7 +241,7 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
           cov.laplacian (fun y ↦ metricTrace (h y)) x) -
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
           cov.laplacian φ x * metricTrace (h x)) :=
-    hcov.isMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
+    hcov.isPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
       (hφ x) ((hh x).mdifferentiableAt (by norm_num))
       ((contMDiffAt_sharpL_divergenceBilin hcov hh x).mdifferentiableAt one_ne_zero) (htr2 x)
   have hJi := hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hJK hJ
@@ -258,4 +261,4 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
   rw [hR, hJ0, sub_zero] at h1
   exact ⟨h1.1, h1.2.symm⟩
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

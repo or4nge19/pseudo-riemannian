@@ -9,9 +9,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Acti
 
 /-! # The hypotheses of the action principle are forced
 
-`CovariantDerivative.IsLeviCivitaConnection.action_stationary_iff` and its textbook normalization
-`action_stationary_iff_of_ne_zero` (`PseudoRiemannian/ActionPrinciple.lean`), each with one
-hypothesis deleted, are false:
+`CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_iff` and its textbook
+normalization `action_stationary_iff_of_ne_zero` (`PseudoRiemannian/ActionPrinciple.lean`), each
+with one hypothesis deleted, are false:
 
 * `textbook_kappa_forced`: without `κ ≠ 0` the textbook action `(2κ)⁻¹ S_rel + S_m` is `S_m` at
   `κ = 0`; with `S_m = 0` and `T = 0` it is stationary for both `Λ = 0` and `Λ = 1`, which no
@@ -63,7 +63,7 @@ def LHSText (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] Tange
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -83,7 +83,7 @@ def LHS (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSp
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -127,7 +127,7 @@ theorem matterHyp_zero_zero :
     simp [metricInner]
 
 /-- The library theorem matches `LHS` (a check of the restatement). -/
-theorem lhs_iff (hcov : cov.IsLeviCivitaConnection) (Λ κ : ℝ)
+theorem lhs_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
     (hTs : ∀ x a b, T x a b = T x b a) (Smatter) (hT : MatterHyp (k := k) T Smatter) :
@@ -162,7 +162,7 @@ theorem textbook_kappa_forced [Nonempty M]
 /-- On a vacuum solution, a field `T` that is the stress tensor of the zero matter action and
 solves the deleted action principle vanishes: the action is stationary (`lhs_iff` at `T = 0`), so
 `G + Λ₀ g = T` and `G + Λ₀ g = 0`. -/
-theorem eq_zero_of_lhs_imp (hcov : cov.IsLeviCivitaConnection) {Λ₀ : ℝ}
+theorem eq_zero_of_lhs_imp (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : ℝ}
     (hvac : PseudoRiemannian.SatisfiesEinstein I M Λ₀ 1 0)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (H : LHS (k := k) (cov := cov) Λ₀ 1 (fun _ ↦ 0) → PseudoRiemannian.SatisfiesEinstein I M Λ₀ 1 T)
@@ -185,7 +185,7 @@ theorem eq_zero_of_lhs_imp (hcov : cov.IsLeviCivitaConnection) {Λ₀ : ℝ}
 field `T` with `T x₀ ≠ 0`, the matter action `S_m = 0` has stress tensor `T` in the sense of `hT`
 (`⟨h, T⟩ = 0` for symmetric `h`), so `action_stationary_iff` without `hTs` would give
 `G + Λ₀ g = T`, whence `T = 0`. -/
-theorem hTs_forced (hcov : cov.IsLeviCivitaConnection) {Λ₀ : ℝ}
+theorem hTs_forced (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : ℝ}
     (hvac : PseudoRiemannian.SatisfiesEinstein I M Λ₀ 1 0)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
@@ -257,7 +257,8 @@ theorem hTs_forced_flat :
   have h1 : ((ℓ 0).smulRight (ℓ 1) - (ℓ 1).smulRight (ℓ 0) : V2 →L[ℝ] V2 →L[ℝ] ℝ)
       (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1) = 1 := by
     simp [ℓ]
-  refine hTs_forced isLeviCivitaConnection_trivialTangent (satisfiesEinstein_vectorSpace V2) hTc
+  refine hTs_forced isPseudoLeviCivitaConnection_trivialTangent
+    (satisfiesEinstein_vectorSpace V2) hTc
     (fun x a b ↦ by simp only [wedge01, sub_apply, smulRight_apply, smul_apply, smul_eq_mul]; ring)
     (x₀ := 0) (fun h ↦ by rw [hw] at h; rw [h] at h1; exact zero_ne_one h1) Hdel
 
@@ -297,7 +298,7 @@ theorem hTc_forced_flat :
   have h1 : pointForm 0 (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1) = 1 := by
     simp only [pointForm, ↓reduceIte, mvfderiv_ℓ]
     exact h1'
-  have h0 := eq_zero_of_lhs_imp isLeviCivitaConnection_trivialTangent
+  have h0 := eq_zero_of_lhs_imp isPseudoLeviCivitaConnection_trivialTangent
     (satisfiesEinstein_vectorSpace V2) (Hdel 0 1 pointForm hs _ hT).1 0
   rw [h0] at h1
   exact zero_ne_one h1

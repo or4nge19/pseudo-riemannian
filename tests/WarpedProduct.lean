@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 
 The first section installs `warpedMetric` on `B × F` for smooth pseudo-Riemannian `B`, `F` and a
 smooth positive warping function, and applies O'Neill 7.35 and 7.43 to the library's
-`leviCivitaConnection`: these are the instance-plumbing regressions (the metric instance is a
+`pseudoLeviCivitaConnection`: these are the instance-plumbing regressions (the metric instance is a
 `letI`, never a global instance).
 
 The second section is the FLRW sanity check, for a general Levi-Civita connection of a warped
@@ -65,13 +65,13 @@ theorem isWarpedProduct_smoothWarpedMetric :
 example (x : B × F) (a : TangentSpace IB x.1) {Y : Π b : B, TangentSpace IB b}
     (hY : MDiffAt (T% Y) x.1) :
     letI := (smoothWarpedMetric (IF := IF) (F := F) hf hf0).toPseudoInnerProductSpace
-    leviCivitaConnection (IB.prod IF) (B × F) (liftB IB IF Y) x (inlT IB IF x a) =
-      inlT IB IF x (leviCivitaConnection IB B Y x.1 a) := by
+    pseudoLeviCivitaConnection (IB.prod IF) (B × F) (liftB IB IF Y) x (inlT IB IF x a) =
+      inlT IB IF x (pseudoLeviCivitaConnection IB B Y x.1 a) := by
   let _ := (smoothWarpedMetric (IF := IF) (F := F) hf hf0).toPseudoInnerProductSpace
   exact (isWarpedProduct_smoothWarpedMetric hf hf0).cov_liftB_inlT
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection (M := F) _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := F) _)
     ((hf x.1).mdifferentiableAt (by simp)) hY a
 
 omit [FiniteDimensional ℝ EB] [IsManifold IB ∞ B]
@@ -83,11 +83,11 @@ theorem contMDiffCovariantDerivative_one {E : Type*} [NormedAddCommGroup E] [Nor
     (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
     [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 := by
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num; infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 /-- O'Neill 7.43, scalar curvature, for the constructed Levi-Civita connections. -/
 example [T2Space B] [T2Space F] (x : B × F) :
@@ -95,10 +95,10 @@ example [T2Space B] [T2Space F] (x : B × F) :
     letI := contMDiffCovariantDerivative_one (IB.prod IF) (B × F)
     letI := contMDiffCovariantDerivative_one IB B
     letI := contMDiffCovariantDerivative_one IF F
-    (leviCivitaConnection (IB.prod IF) (B × F)).scalarCurvature x =
-      (leviCivitaConnection IB B).scalarCurvature x.1 -
-        2 * Module.finrank ℝ EF * (leviCivitaConnection IB B).laplacian f x.1 / f x.1 +
-        (leviCivitaConnection IF F).scalarCurvature x.2 / f x.1 ^ 2 -
+    (pseudoLeviCivitaConnection (IB.prod IF) (B × F)).scalarCurvature x =
+      (pseudoLeviCivitaConnection IB B).scalarCurvature x.1 -
+        2 * Module.finrank ℝ EF * (pseudoLeviCivitaConnection IB B).laplacian f x.1 / f x.1 +
+        (pseudoLeviCivitaConnection IF F).scalarCurvature x.2 / f x.1 ^ 2 -
         Module.finrank ℝ EF * (Module.finrank ℝ EF - 1) *
           inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
   let _ := (smoothWarpedMetric (IF := IF) (F := F) hf hf0).toPseudoInnerProductSpace
@@ -106,9 +106,9 @@ example [T2Space B] [T2Space F] (x : B × F) :
   have := contMDiffCovariantDerivative_one IB B
   have := contMDiffCovariantDerivative_one IF F
   exact (isWarpedProduct_smoothWarpedMetric hf hf0).scalarCurvature_eq
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection (M := F) _) ((hf x.1).of_le (by simp))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := F) _) ((hf x.1).of_le (by simp))
 
 end Installed
 
@@ -131,8 +131,8 @@ variable [T2Space B] [IsManifold IB 2 B]
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covB 1]
   [ContMDiffCovariantDerivative covF 1]
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection) {x : B × F} (ha : CMDiffAt 2 a x.1)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection) {x : B × F} (ha : CMDiffAt 2 a x.1)
   {a' a'' K : ℝ}
 
 include hW hcov hcovB hcovF ha

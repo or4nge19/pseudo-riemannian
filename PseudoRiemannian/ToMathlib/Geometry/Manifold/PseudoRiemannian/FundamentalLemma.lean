@@ -129,7 +129,7 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
   have hdiag (C : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
       (hC : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% C)) :
       Continuous fun y ↦ C y (X y) (X y) := by
-    have h := ((hC.clm_bundle_apply hX0).sharpL_bundle).inner_bundle hX0
+    have h := ((hC.clm_bundle_apply hX0).sharpL_bundle).pseudoInner_bundle hX0
     refine (h.continuous).congr fun y ↦ ?_
     exact inner_sharpL_left _ _
   set f : M → ℝ := fun y ↦ A y (X y) (X y) - B y (X y) (X y) with hf_def

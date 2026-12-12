@@ -107,12 +107,12 @@ theorem IsKilling.lieDerivativeMetric_mlieBracket_apply (hX : IsKilling I X)
     have hDτ : MDiffAt (T% (mlieBracket I W τ)) x :=
       (hW₂.mlieBracket_vectorField (m := 1) hτ (by norm_num)).mdifferentiableAt one_ne_zero
     rw [hcongr _ _ (heq W hW),
-      mvfderiv_fun_add (hDσ.inner_bundle hτx) (hσx.inner_bundle hDτ),
+      mvfderiv_fun_add (hDσ.pseudoInner_bundle hτx) (hσx.pseudoInner_bundle hDτ),
       add_apply, hU.mvfderiv_inner_eq hDσ hτx,
       hU.mvfderiv_inner_eq hσx hDτ]
   have hXY := houter X Y hX hY hY₂
   have hYX := houter Y X hY hX hX₂
-  have hbr := VectorField.mvfderiv_mlieBracket (hσ.inner_bundle hτ)
+  have hbr := VectorField.mvfderiv_mlieBracket (hσ.pseudoInner_bundle hτ)
     (hX.mdifferentiable x) (hY.mdifferentiable x)
   have hJσ := leibniz_identity_mlieBracket_apply' (by simp : minSmoothness ℝ 2 ≤ 2)
     hX₂ hY₂ hσ

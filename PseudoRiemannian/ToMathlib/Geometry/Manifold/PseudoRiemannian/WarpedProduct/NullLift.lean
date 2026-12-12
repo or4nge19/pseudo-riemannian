@@ -164,8 +164,8 @@ variable [FiniteDimensional ℝ EB] [IsManifold IB 2 B] [FiniteDimensional ℝ E
   {cov : CovariantDerivative (IB.prod IF) (EB × EF) (TangentSpace (IB.prod IF) : B × F → Type _)}
   {covB : CovariantDerivative IB EB (TangentSpace IB : B → Type _)}
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
   {x : B × F} {Y : Π b : B, TangentSpace IB b} {φ : B → ℝ} {V : Π p : F, TangentSpace IF p}
 
 public section

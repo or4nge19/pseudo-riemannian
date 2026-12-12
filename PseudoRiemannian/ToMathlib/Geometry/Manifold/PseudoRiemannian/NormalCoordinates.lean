@@ -21,17 +21,17 @@ satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
 
 ## Main statements
 
-* `CovariantDerivative.IsLeviCivitaConnection.exists_partialDiffeomorph_exp_gradient`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_partialDiffeomorph_exp_gradient`:
   `grad Q = 2 P` for the radial field `P` (O'Neill, Corollary 5.3), `⟪grad Q, grad Q⟫ = 4 Q`, and
   `grad Q` vanishes only at `p`.
-* `CovariantDerivative.IsLeviCivitaConnection.exists_partialDiffeomorph_exp_radius`: the radial
-  eikonal equation off the null cone.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_partialDiffeomorph_exp_radius`: the
+  radial eikonal equation off the null cone.
 
 ## Implementation notes
 
 Normal coordinates have no definition here: both statements provide `r > 0` and a partial
 diffeomorphism `Φ` defined on `ball 0 r` that agrees with `exp_p`, and hold on that ball, where
-the Gauss lemma (`CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`) holds.
+the Gauss lemma (`CovariantDerivative.IsPseudoLeviCivitaConnection.exists_inner_mfderiv_exp`) holds.
 O'Neill states Corollary 5.3 on every normal neighbourhood.
 
 ## References
@@ -53,13 +53,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {n : ℕ∞} [IsManifold I (n + 2) M] [cov.ContMDiffCovariantDerivative n]
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 /-- The gradient of the signed squared radius `Q` is twice the radial vector (O'Neill,
 Corollary 5.3, on a ball): `exp_p` is a partial diffeomorphism `Φ` on some `ball 0 r`, and on it
 `grad Q (Φ v) = 2 dΦ_v v`, `⟪grad Q, grad Q⟫ = 4 Q` and `grad Q (Φ v) = 0 ↔ v = 0`, in every
 signature, null cone included. -/
-theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsLeviCivitaConnection)
+theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
@@ -165,7 +165,7 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsLeviCivitaConnectio
 gradient `sign(Q) / ρ` times the radial vector and `⟪grad ρ, grad ρ⟫ = sign(Q)`, on the same
 ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is spacelike on
 `Q > 0` and timelike on `Q < 0`. -/
-theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsLeviCivitaConnection)
+theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
@@ -216,4 +216,4 @@ theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsLeviCivitaConnection)
       field_simp
       nlinarith
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

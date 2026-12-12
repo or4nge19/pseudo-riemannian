@@ -23,8 +23,8 @@ screen block and `n` the screen dimension. In an orthonormal screen frame the sy
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.inner_cov_eq_zero_of_null`: the covariant derivative of
-  a null field lies in its orthogonal hyperplane.
+* `CovariantDerivative.IsPseudoMetricCompatible.inner_cov_eq_zero_of_null`: the covariant derivative
+  of a null field lies in its orthogonal hyperplane.
 * `CovariantDerivative.raychaudhuri_null`: the **null Raychaudhuri equation**.
 * `CovariantDerivative.raychaudhuri_null_shear_twist`: the same equation with the symmetric and
   antisymmetric parts of the trace-free optical matrix.
@@ -69,7 +69,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- A null field has covariant derivative in its orthogonal hyperplane. -/
-theorem IsMetricCompatible.inner_cov_eq_zero_of_null (hm : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.inner_cov_eq_zero_of_null (hm : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (v : TangentSpace I x) : inner ℝ (X x) (cov X x v) = 0 := by
   have h := hm.mvfderiv_inner_eq (extend E v) hX hX
@@ -86,7 +86,7 @@ on the screen in the remaining coordinates. The identity also retains twist when
 matrix is asymmetric, in which case its trace-free quadratic trace may be negative. For an
 empty screen (`card ι = 0`) the term `θ² / card ι` is Lean's junk value `θ² / 0 = 0`; the identity
 then holds because `θ` is the trace of an empty matrix. -/
-theorem raychaudhuri_null (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+theorem raychaudhuri_null (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hgeo : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hℓ : b none = X x)
@@ -115,7 +115,7 @@ theorem raychaudhuri_null (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
 the trace-free optical matrix. These are the geometric shear and twist only when the screen
 vectors `b (some (some i))` are orthonormal; in a general screen basis they are just the two parts
 of the matrix, and only their difference, the quadratic trace, is frame-independent. -/
-theorem raychaudhuri_null_shear_twist (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+theorem raychaudhuri_null_shear_twist (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hgeo : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hℓ : b none = X x)

@@ -19,8 +19,8 @@ set `U` through `Opens`. The static form `-f(r) dt² + dr² / f(r)` is the host'
 (`PseudoRiemannian.christoffel_of_static`).
 
 The metrics are then built with `Opens.metricOfContDiffOn` and the curvature of the library's
-`leviCivitaConnection` is evaluated: flat FLRW on a slab `I × ℝ` has scalar curvature `2 ä / a`,
-and the static de Sitter base `-(1 - r²) dt² + dr² / (1 - r²)` on `|r| < 1` has scalar
+`pseudoLeviCivitaConnection` is evaluated: flat FLRW on a slab `I × ℝ` has scalar curvature
+`2 ä / a`, and the static de Sitter base `-(1 - r²) dt² + dr² / (1 - r²)` on `|r| < 1` has scalar
 curvature `2`.
 -/
 
@@ -185,7 +185,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
 /-- **The curvature of `-dt² + a(t)² dx²`** is that of constant curvature `ä / a` at each point,
 computed from the coordinate formula. -/
 theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
-    (hcov : cov.IsLeviCivitaConnection) (p : ℝ × ℝ) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) :
     cov.HasConstantCurvatureAt (deriv (deriv a) p.1 / a p.1) p := by
   intro u v w
   apply (fromTangentSpace p).injective
@@ -197,13 +197,14 @@ theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
     map_smul, map_sub, map_smul, map_smul, hg, hg]
 
 /-- **The Ricci curvature of `-dt² + a(t)² dx²`** is `(ä / a) g`. -/
-theorem ricci_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsLeviCivitaConnection) (p : ℝ × ℝ) :
+theorem ricci_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
+    (p : ℝ × ℝ) :
     cov.ricci p = (deriv (deriv a) p.1 / a p.1) • PseudoInnerProductSpace.innerSL := by
   rw [(hasConstantCurvatureAt_of_warped hg hgw ha hcov p).ricci_eq]
   norm_num [Module.finrank_prod]
 
 /-- The Ricci components of `-dt² + a(t)² dx²`: `R_tt = -ä / a` and `R_xx = a ä`. -/
-theorem ricci_apply_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsLeviCivitaConnection)
+theorem ricci_apply_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
     (p u v : ℝ × ℝ) :
     cov.ricci p ((fromTangentSpace p).symm u) ((fromTangentSpace p).symm v) =
       deriv (deriv a) p.1 / a p.1 * (-(u.1 * v.1) + a p.1 ^ 2 * (u.2 * v.2)) := by
@@ -212,16 +213,16 @@ theorem ricci_apply_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsLeviCivitaCo
     smul_eq_mul]
 
 /-- **The scalar curvature of `-dt² + a(t)² dx²`** is `2 ä / a`. -/
-theorem scalarCurvature_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsLeviCivitaConnection)
+theorem scalarCurvature_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
     (p : ℝ × ℝ) : cov.scalarCurvature p = 2 * (deriv (deriv a) p.1 / a p.1) := by
   rw [(hasConstantCurvatureAt_of_warped hg hgw ha hcov p).scalarCurvature_eq]
   norm_num [Module.finrank_prod]
   ring
 
 /-- The coordinate values satisfy the surface identity `Ric = (scal / 2) g` of
-`IsMetricCompatible.ricci_eq_smul_of_finrank_eq_two`. -/
+`IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`. -/
 theorem ricci_eq_scalarCurvature_div_two_smul_of_warped (ha : ContDiff ℝ 2 a)
-    (hcov : cov.IsLeviCivitaConnection) (p : ℝ × ℝ) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) :
     cov.ricci p = (cov.scalarCurvature p / 2) • PseudoInnerProductSpace.innerSL := by
   rw [ricci_of_warped hg hgw ha hcov, scalarCurvature_of_warped hg hgw ha hcov]
   congr 1
@@ -257,7 +258,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
 /-- **The curvature of `-dt² + a(t)² dx²` on `U`** is that of constant curvature `ä / a` at each
 point. On `U = I × ℝ` this is flat FLRW in `1 + 1` dimensions on a time interval `I`. -/
 theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
-    (hcov : cov.IsLeviCivitaConnection) (p : U) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.HasConstantCurvatureAt (deriv (deriv a) p.1.1 / a p.1.1) p := by
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 2 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
@@ -273,14 +274,14 @@ theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ
 
 /-- **The Ricci curvature of `-dt² + a(t)² dx²` on `U`** is `(ä / a) g`. -/
 theorem ricci_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
-    (hcov : cov.IsLeviCivitaConnection) (p : U) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.ricci p = (deriv (deriv a) p.1.1 / a p.1.1) • PseudoInnerProductSpace.innerSL := by
   rw [(hasConstantCurvatureAt_of_warped_opens hg hgw ha hcov p).ricci_eq]
   norm_num [Module.finrank_prod]
 
 /-- **The scalar curvature of `-dt² + a(t)² dx²` on `U`** is `2 ä / a`. -/
 theorem scalarCurvature_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
-    (hcov : cov.IsLeviCivitaConnection) (p : U) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.scalarCurvature p = 2 * (deriv (deriv a) p.1.1 / a p.1.1) := by
   rw [(hasConstantCurvatureAt_of_warped_opens hg hgw ha hcov p).scalarCurvature_eq]
   norm_num [Module.finrank_prod]
@@ -322,8 +323,8 @@ example (p : slab hI) :
     letI : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) (1 + 1) (ℝ × ℝ)
         (TangentSpace 𝓘(ℝ, ℝ × ℝ) : slab hI → Type _) :=
       (flrw hI ha h0).isContMDiffPseudoRiemannianBundle
-    letI := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI) (n := 1)
-    (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI)).scalarCurvature p =
+    letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI) (n := 1)
+    (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI)).scalarCurvature p =
       2 * (deriv (deriv a) p.1.1 / a p.1.1) := by
   let _ := (flrw hI ha h0).toPseudoInnerProductSpace
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) (1 + 1) (ℝ × ℝ)
@@ -331,11 +332,11 @@ example (p : slab hI) :
     (flrw hI ha h0).isContMDiffPseudoRiemannianBundle
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : slab hI → Type _) := .of_le (n := 1 + 1) (by norm_num)
-  have := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI) (n := 1)
-  exact scalarCurvature_of_warped_opens (cov := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI))
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI) (n := 1)
+  exact scalarCurvature_of_warped_opens (cov := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (slab hI))
     (Opens.inner_metricOfContDiffOn _ _ _ _ _) (fun q _ ↦ warpedForm_apply a q)
     (fun (q : ℝ × ℝ) (hq : q ∈ slab hI) ↦ ha q.1 hq.1)
-    (isLeviCivitaConnection_leviCivitaConnection _) p
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) p
 
 end Slab
 
@@ -388,20 +389,20 @@ example (p : staticPatch) :
     letI : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) (1 + 1) (ℝ × ℝ)
         (TangentSpace 𝓘(ℝ, ℝ × ℝ) : staticPatch → Type _) :=
       deSitterBase.isContMDiffPseudoRiemannianBundle
-    letI := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch (n := 1)
-    (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch).scalarCurvature p = 2 := by
+    letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch (n := 1)
+    (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch).scalarCurvature p = 2 := by
   let _ := deSitterBase.toPseudoInnerProductSpace
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) (1 + 1) (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : staticPatch → Type _) :=
     deSitterBase.isContMDiffPseudoRiemannianBundle
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : staticPatch → Type _) := .of_le (n := 1 + 1) (by norm_num)
-  have := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch (n := 1)
-  refine (IsLeviCivitaConnection.scalarCurvature_of_static_opens
-    (cov := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch)
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch (n := 1)
+  refine (IsPseudoLeviCivitaConnection.scalarCurvature_of_static_opens
+    (cov := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) staticPatch)
     (Opens.inner_metricOfContDiffOn _ _ _ _ _) (fun q _ ↦ staticForm_apply lapse q)
     (fun q _ ↦ contDiffAt_lapse q)
-    (isLeviCivitaConnection_leviCivitaConnection _) p).trans ?_
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) p).trans ?_
   rw [deriv_deriv_lapse]
   norm_num
 

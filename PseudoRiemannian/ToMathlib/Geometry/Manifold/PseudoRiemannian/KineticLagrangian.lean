@@ -36,14 +36,14 @@ one. The file defines nothing.
   (Arnold, §15).
 * `PseudoRiemannian.isSymplectic_lagrangianTwoForm_inner_self_div_two`: `Ω_L = 𝔽L^* ω` is
   symplectic, the fibre Hessian being nondegenerate in every signature.
-* `CovariantDerivative.IsLeviCivitaConnection.isLagrangianField_geodVF`,
-  `CovariantDerivative.IsLeviCivitaConnection.isLagrangianField_inner_self_div_two_iff`: the
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.isLagrangianField_geodVF`,
+  `CovariantDerivative.IsPseudoLeviCivitaConnection.isLagrangianField_inner_self_div_two_iff`: the
   geodesic spray `S` is the Lagrangian field of `L`, `i(S) Ω_L = d E_L`, and the only one. Lang
   defines the canonical spray this way (VII, Theorem 7.1) and identifies it with the spray of the
   metric derivative (VIII, Theorem 4.2).
-* `CovariantDerivative.IsLeviCivitaConnection.isHamiltonianCurve_velocity_iff`: the Euler–Lagrange
-  equations of `L` are the geodesic equation: a curve with differentiable velocity is a geodesic
-  exactly when its velocity lift is a Hamiltonian curve of `(Ω_L, E_L)`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.isHamiltonianCurve_velocity_iff`: the
+  Euler–Lagrange equations of `L` are the geodesic equation: a curve with differentiable velocity is
+  a geodesic exactly when its velocity lift is a Hamiltonian curve of `(Ω_L, E_L)`.
 * `PseudoRiemannian.momentum_inner_self_div_two_apply`,
   `PseudoRiemannian.IsKilling.isInfinitesimalSymmetry_inner_self_div_two`: the momentum of a field
   `ξ` is `⟪ξ, v⟫`, and a Killing field is a strict symmetry of `L`.
@@ -51,7 +51,7 @@ one. The file defines nothing.
   `⟪ξ, c⟫` is constant along every Hamiltonian curve `c`;
   `PseudoRiemannian.inner_eq_of_isHamiltonianCurve`: so is `⟪c, c⟫`, by energy conservation.
 * `PseudoRiemannian.IsKilling.inner_velocity_eq_of_forall_acceleration_eq_zero`,
-  `CovariantDerivative.IsLeviCivitaConnection.inner_velocity_eq_of_forall_acceleration_eq_zero`:
+  `IsPseudoLeviCivitaConnection.inner_velocity_eq_of_forall_acceleration_eq_zero`:
   the same first integrals along geodesics (O'Neill, Lemma 9.26 for the first).
 
 ## Implementation notes
@@ -61,9 +61,9 @@ The mechanics objects take a `C^∞` Lagrangian; the metric is the fibre Hessian
 is computed in the chart at `v`, along the section `s_v` through `v` that is constant in the
 tangent frame at `π v` (`Bundle.mfderiv_apply_inl`): the readout of `𝔽L ∘ s_v` is
 `y ↦ ⟪s_v y, ∂_·⟫`, which metric compatibility differentiates
-(`CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivializationAt`). The spray reads
-`(v, -∇_v s_v)` (`CovariantDerivative.snd_geodVF`), and `i(S) Ω_L - d E_L` tested on `(a, b)` is
-`⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which vanishes because a torsion-free connection is symmetric on frame
+(`CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_inner_symmL_trivializationAt`). The spray
+reads `(v, -∇_v s_v)` (`CovariantDerivative.snd_geodVF`), and `i(S) Ω_L - d E_L` tested on `(a, b)`
+is `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which vanishes because a torsion-free connection is symmetric on frame
 fields at the centre (`CovariantDerivative.apply_symmL_trivializationAt_comm`). The Killing
 computation is the same: `T L (ξ^T v) = ⟪∇_v ξ, v⟫` (`CovariantDerivative.snd_mfderiv_section_eq`).
 
@@ -92,11 +92,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 section Fibre
 
 /-- The kinetic Lagrangian is as regular as the metric: `v ↦ ⟪v, v⟫ / 2` pairs the identity
-section of `TM` with itself (`ContMDiff.inner_bundle`). -/
+section of `TM` with itself (`ContMDiff.pseudoInner_bundle`). -/
 theorem contMDiff_inner_self_div_two [IsManifold I 1 M] {n : ℕ∞ω}
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
     ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) n (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) :=
-  (ContMDiff.inner_bundle (F := E) (E := TangentSpace I) (IM := I.prod 𝓘(ℝ, E)) (n := n)
+  (ContMDiff.pseudoInner_bundle (F := E) (E := TangentSpace I) (IM := I.prod 𝓘(ℝ, E)) (n := n)
     (b := fun v : TangentBundle I M ↦ v.proj) (v := fun v ↦ v.2) (w := fun v ↦ v.2)
     contMDiff_id contMDiff_id).div_const 2
 
@@ -272,8 +272,8 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- Metric compatibility on frame fields at the centre: with `∂_a` the field constant `a` in
 the tangent frame at `x`, `d⟪∂_b, ∂_d⟫(a) = ⟪∇_a ∂_b, d⟫ + ⟪b, ∇_a ∂_d⟫` at `x`. -/
-theorem _root_.CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivializationAt
-    (hcov : cov.IsMetricCompatible) (x : M) (b d a : E) :
+theorem _root_.CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_inner_symmL_trivializationAt
+    (hcov : cov.IsPseudoMetricCompatible) (x : M) (b d a : E) :
     mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) x).symmL ℝ y b)
       ((trivializationAt E (TangentSpace I) x).symmL ℝ y d)) x a =
       inner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) x).symmL ℝ y b) x a)
@@ -293,7 +293,7 @@ theorem _root_.CovariantDerivative.IsMetricCompatible.mvfderiv_inner_symmL_trivi
 /-- `d E_L` for a metric connection: in the chart at `v`,
 `d E_L (a, b) = ⟪∇_a s_v, v⟫ + ⟪b, v⟫`, with `s_v` the section through `v` constant in the tangent
 frame at `π v`. -/
-theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompatible)
+theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetricCompatible)
     (v : TangentBundle I M) (w : E × E) :
     mvfderiv (I.prod 𝓘(ℝ, E))
       (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w =
@@ -307,7 +307,7 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompa
       v.2).contMDiffAt ((trivializationAt E (TangentSpace I) v.proj).open_baseSet.mem_nhds
         hx)).mdifferentiableAt one_ne_zero
   have hC := mvfderiv_comp_apply_eq_deriv_mul (g := fun r : ℝ ↦ r / 2)
-    (differentiableAt_id.div_const 2) (hσ.inner_bundle hσ) w.1
+    (differentiableAt_id.div_const 2) (hσ.pseudoInner_bundle hσ) w.1
   simp only [deriv_div_const, deriv_id''] at hC
   have hA := hcov.mvfderiv_inner_symmL_trivializationAt v.proj v.2 v.2 w.1
   have hsym : inner ℝ v.2 (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
@@ -321,7 +321,7 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompa
 
 /-- The fibre block of `T𝔽L` for a metric connection, in the chart at `v`:
 `(T𝔽L (a, b))_fib d = ⟪∇_a s_v, d⟫ + ⟪v, ∇_a ∂_d⟫ + ⟪b, d⟫`. -/
-theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsMetricCompatible)
+theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetricCompatible)
     (v : TangentBundle I M) (w : E × E) (d : E) :
     (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
       (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w).2 d =
@@ -335,7 +335,7 @@ theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsMetr
 /-- `i(S) Ω_L = d E_L` pointwise for the spray `S` of a torsion-free metric connection: in the
 chart at `v` the two sides differ by `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which torsion-freeness kills
 (`CovariantDerivative.apply_symmL_trivializationAt_comm`). -/
-theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsMetricCompatible)
+theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) (v : TangentBundle I M) (w : E × E) :
     lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two v ![cov.geodVF v, w] =
@@ -387,29 +387,31 @@ Levi-Civita connection, which exists), and the Killing equation makes `∇ξ` sk
 theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, TangentSpace I x}
     (hξ : IsKilling I ξ) :
     IsInfinitesimalSymmetry I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) ξ 0 := by
-  have hcov := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection I (M := M)
+  have hcov :=
+    CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   rw [isInfinitesimalSymmetry_zero_iff]
   intro v
   rw [← energyFun_inner_self_div_two]
-  refine (mvfderiv_energyFun_inner_self_div_two_apply_eq hcov.isMetricCompatible v
+  refine (mvfderiv_energyFun_inner_self_div_two_apply_eq hcov.isPseudoMetricCompatible v
     (tangentLiftFun I M ξ v)).trans ?_
-  change inner ℝ (CovariantDerivative.leviCivitaConnection I M (fun y ↦
+  change inner ℝ (CovariantDerivative.pseudoLeviCivitaConnection I M (fun y ↦
       (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj (ξ v.proj)) v.2 +
     @inner ℝ (TangentSpace I v.proj) _ (mfderiv I (I.prod 𝓘(ℝ, E))
       (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I M)) v.proj v.2).2 v.2 = 0
-  have hsec := (CovariantDerivative.leviCivitaConnection I M).snd_mfderiv_section_eq
+  have hsec := (CovariantDerivative.pseudoLeviCivitaConnection I M).snd_mfderiv_section_eq
     (hξ.mdifferentiable v.proj) v.2
   have hself : (trivializationAt E (TangentSpace I) v.proj ⟨v.proj, ξ v.proj⟩).2 = ξ v.proj :=
     TangentBundle.trivializationAt_self_snd (⟨v.proj, ξ v.proj⟩ : TangentBundle I M)
   rw [TangentBundle.continuousLinearMapAt_trivializationAt_self, hself] at hsec
   have hsec' : (mfderiv I (I.prod 𝓘(ℝ, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I M)) v.proj
-      v.2).2 = CovariantDerivative.leviCivitaConnection I M ξ v.proj v.2 -
-        CovariantDerivative.leviCivitaConnection I M (fun y ↦
+      v.2).2 = CovariantDerivative.pseudoLeviCivitaConnection I M ξ v.proj v.2 -
+        CovariantDerivative.pseudoLeviCivitaConnection I M (fun y ↦
           (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y (ξ v.proj)) v.proj v.2 :=
     hsec
-  rw [hsec', (CovariantDerivative.leviCivitaConnection I M).apply_symmL_trivializationAt_comm
+  rw [hsec', (CovariantDerivative.pseudoLeviCivitaConnection I M).apply_symmL_trivializationAt_comm
     hcov.torsion v.proj v.2 (ξ v.proj), PseudoInnerProductSpace.inner_sub_left]
-  have hskew := ((isKilling_iff_cov hcov.isMetricCompatible hcov.torsion).mp hξ).2 v.proj v.2 v.2
+  have hskew := ((isKilling_iff_cov hcov.isPseudoMetricCompatible hcov.torsion).mp hξ).2
+    v.proj v.2 v.2
   rw [PseudoInnerProductSpace.inner_comm (v.2 : TangentSpace I v.proj)] at hskew
   linarith
 
@@ -455,7 +457,7 @@ end Noether
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -469,20 +471,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The geodesic spray is the Lagrangian field of the kinetic Lagrangian: `i(S) Ω_L = d E_L`
 for the spray `S` of a Levi-Civita connection, in every signature. -/
 theorem isLagrangianField_geodVF
-    (hcov : cov.IsLeviCivitaConnection) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) :
     IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two ⟨cov.geodVF, hcov.contMDiff_geodVF⟩ := by
   refine ContMDiffSection.ext fun v ↦ ContinuousAlternatingMap.ext fun u ↦ ?_
   have hu : u = ![u 0] := funext fun i ↦ by fin_cases i; rfl
   rw [hu]
-  exact (lagrangianTwoForm_inner_self_div_two_geodVF hcov.isMetricCompatible hcov.torsion v
+  exact (lagrangianTwoForm_inner_self_div_two_geodVF hcov.isPseudoMetricCompatible hcov.torsion v
     (u 0)).trans (extDerivₗ_energy_apply I M _ _ v (u 0)).symm
 
 /-- The Lagrangian field of the kinetic Lagrangian is the geodesic spray, and only it: `Ω_L`
 is nondegenerate, so `i(X) Ω_L = d E_L` has one solution
 (`DifferentialForm.IsHamiltonian.unique`). -/
 theorem isLagrangianField_inner_self_div_two_iff
-    (hcov : cov.IsLeviCivitaConnection) (X : Cₛ^∞⟮I.prod 𝓘(ℝ, E); E × E,
+    (hcov : cov.IsPseudoLeviCivitaConnection) (X : Cₛ^∞⟮I.prod 𝓘(ℝ, E); E × E,
       (TangentSpace (I.prod 𝓘(ℝ, E)) : TangentBundle I M → Type _)⟯) :
     IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two X ↔ ∀ v, X v = cov.geodVF v := by
@@ -500,7 +502,7 @@ theorem isLagrangianField_inner_self_div_two_iff
 differentiable velocity is a geodesic of the Levi-Civita connection exactly when its velocity lift
 is a Hamiltonian curve of `(Ω_L, E_L)`; a `C²` curve has differentiable velocity. -/
 theorem isHamiltonianCurve_velocity_iff
-    (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     DifferentialForm.IsHamiltonianCurve (I.prod 𝓘(ℝ, E)) ENat.coe_top_add_one.le
         (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
@@ -521,7 +523,7 @@ theorem isHamiltonianCurve_velocity_iff
 Levi-Civita connection with differentiable velocity, `⟪γ̇, γ̇⟫` is constant. The direct proof from
 metric compatibility is `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`. -/
 theorem inner_velocity_eq_of_forall_acceleration_eq_zero
-    (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t)
     (ha : ∀ t, cov.acceleration γ t = 0) (a b : ℝ) :
     inner ℝ (velocity I γ a).2 (velocity I γ a).2 = inner ℝ (velocity I γ b).2 (velocity I γ b).2 :=
@@ -533,10 +535,10 @@ field (O'Neill, Lemma 9.26). The direct proof from the Killing equation is
 `PseudoRiemannian.IsKilling.inner_velocity_eq_of_acceleration_eq_zero`. -/
 theorem _root_.PseudoRiemannian.IsKilling.inner_velocity_eq_of_forall_acceleration_eq_zero
     {ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} (hξ : IsKilling I ξ)
-    (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t)
     (ha : ∀ t, cov.acceleration γ t = 0) (a b : ℝ) :
     inner ℝ (ξ (γ a)) (velocity I γ a).2 = inner ℝ (ξ (γ b)) (velocity I γ b).2 :=
   hξ.inner_eq_of_isHamiltonianCurve ((hcov.isHamiltonianCurve_velocity_iff γ hγ).2 ha) hγ a b
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

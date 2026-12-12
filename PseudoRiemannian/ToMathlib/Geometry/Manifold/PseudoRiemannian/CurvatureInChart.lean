@@ -26,8 +26,9 @@ On a pseudo-Riemannian manifold these are the readouts of the intrinsic objects 
 the scalar curvature of every Levi-Civita connection is `scalarCurvatureInChart`
 (`scalarCurvature_eq_scalarCurvatureInChart`), and likewise the divergence, the metric trace, the
 metric square and the dual square of a covector. This rests on the curvature tensor in
-coordinates (O'Neill, Lemma 3.38, `IsLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`)
-and the Christoffel symbols (`IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
+coordinates (O'Neill, Lemma 3.38,
+`IsPseudoLeviCivitaConnection.continuousLinearMapAt_curvatureTensor`) and the Christoffel symbols
+(`IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`).
 
 The coordinate expressions are continuous in families of metrics. For a family `G(q, z)` of forms
 that is `C²` jointly in the parameter and the point, with `G(q₀, z₀)` invertible,
@@ -652,7 +653,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 /-- The covariant derivative of a field of bilinear forms in coordinates (O'Neill, Exercise 3.2,
 for a `(0, 2)` field): `(∇_{∂_a} h)(∂_v, ∂_w) = ∂_a h_c(v, w) - h_c(Γ(a, v), w) - h_c(v, Γ(a, w))`,
 with `Γ` the Christoffel symbols of the metric in the chart. -/
-theorem homBundle_symmL_eq_covDerivInChart (hcov : cov.IsLeviCivitaConnection)
+theorem homBundle_symmL_eq_covDerivInChart (hcov : cov.IsPseudoLeviCivitaConnection)
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) (hh : MDiffAt (TB% h) x)
     (hhc : DifferentiableAt ℝ (formInChart x₀ h) (extChartAt I x₀ x)) (a v w : E) :
@@ -685,7 +686,7 @@ theorem homBundle_symmL_eq_covDerivInChart (hcov : cov.IsLeviCivitaConnection)
 
 /-- The divergence of a field of bilinear forms in coordinates:
 `(div h)(∂_v) = tr (a ↦ G⁻¹ (∇_a h)(v, ·))`. -/
-theorem divergenceBilin_symmL_eq_divergenceInChart (hcov : cov.IsLeviCivitaConnection)
+theorem divergenceBilin_symmL_eq_divergenceInChart (hcov : cov.IsPseudoLeviCivitaConnection)
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) (hh : MDiffAt (TB% h) x)
     (hhc : DifferentiableAt ℝ (formInChart x₀ h) (extChartAt I x₀ x)) (v : E) :
@@ -714,7 +715,7 @@ variable [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) 
 
 /-- The Ricci tensor in coordinates of a Levi-Civita connection: on coordinate vectors it is
 `ricciInChart` of the metric in the chart, the trace of the curvature tensor in coordinates. -/
-theorem ricci_symmL_eq_ricciInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
+theorem ricci_symmL_eq_ricciInChart (hcov : cov.IsPseudoLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) (b c : E) :
     cov.ricci x ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x b)
         ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x c) =
@@ -736,7 +737,7 @@ theorem ricci_symmL_eq_ricciInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
 /-- The scalar curvature in coordinates: for every Levi-Civita connection,
 `scal = tr (G⁻¹ Ric_c)` with `G = metricInChart I x₀` and `Ric_c = ricciInChart G` at the chart
 point. -/
-theorem scalarCurvature_eq_scalarCurvatureInChart (hcov : cov.IsLeviCivitaConnection) {x : M}
+theorem scalarCurvature_eq_scalarCurvatureInChart (hcov : cov.IsPseudoLeviCivitaConnection) {x : M}
     (hx : x ∈ (chartAt H x₀).source) :
     cov.scalarCurvature x = scalarCurvatureInChart (metricInChart I x₀) (extChartAt I x₀ x) := by
   set e := trivializationAt E (TangentSpace I) x₀

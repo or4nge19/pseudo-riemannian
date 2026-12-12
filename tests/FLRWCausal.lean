@@ -59,7 +59,7 @@ theorem exists_flrw_material_ricci_ne_zero :
       letI := (flrwMetric h).toPseudoInnerProductSpace
       let I := ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 3)
       let X := timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
-      let D := leviCivitaConnection I X
+      let D := pseudoLeviCivitaConnection I X
       let x : X := ((⟨0, h.lt⟩ : timeAxis t₁), pole)
       let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
         (RobertsonWalker.unitTime (timeAxis t₁))
@@ -72,7 +72,7 @@ theorem exists_flrw_material_ricci_ne_zero :
   let I := ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 3)
   let X := timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
   let x : X := ((⟨0, h.lt⟩ : timeAxis t₁), pole)
-  let D := leviCivitaConnection I X
+  let D := pseudoLeviCivitaConnection I X
   let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
     (RobertsonWalker.unitTime (timeAxis t₁))
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
@@ -213,8 +213,8 @@ run_cmd do
     ``CovariantDerivative.eqOn_of_covariantDerivative_eq_of_eventually_le,
     ``CovariantDerivative.eqOn_of_covariantDerivative_eq,
     ``CovariantDerivative.eqOn_of_covDerivAlong_eq,
-    ``CovariantDerivative.IsMetricCompatible.eq_dust_source_along,
-    ``CovariantDerivative.IsMetricCompatible.eq_dust_source_of_isMIntegralCurveOn,
+    ``CovariantDerivative.IsPseudoMetricCompatible.eq_dust_source_along,
+    ``CovariantDerivative.IsPseudoMetricCompatible.eq_dust_source_of_isMIntegralCurveOn,
     ``IsMIntegralCurveAt.hasDerivAt_comp_divergence_smul,
     ``IsMIntegralCurveOn.eq_exp_neg_integral_divergence_mul,
     ``IsMIntegralCurveOn.tendsto_density_atTop_iff,
@@ -222,10 +222,10 @@ run_cmd do
     ``PseudoRiemannian.metricTrace_dust,
     ``PseudoRiemannian.mdifferentiableAt_dust,
     ``PseudoRiemannian.mdifferentiableAt_of_dust_source,
-    ``CovariantDerivative.IsMetricCompatible.homBundle_dust_apply,
-    ``CovariantDerivative.IsMetricCompatible.homBundle_dust_of_continuity,
-    ``CovariantDerivative.IsMetricCompatible.homBundle_of_dust_source,
-    ``CovariantDerivative.IsMetricCompatible.homBundle_sub_dust_source_eq_zero_iff,
+    ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_dust_apply,
+    ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_dust_of_continuity,
+    ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_of_dust_source,
+    ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff,
     ``CovariantDerivative.SatisfiesEinstein.homBundle_ricci_of_dust,
     ``PseudoRiemannian.IsWarpedProduct.divergence_liftB_add_liftF,
     ``PseudoRiemannian.IsWarpedProduct.divergence_liftB,

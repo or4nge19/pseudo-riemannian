@@ -42,12 +42,12 @@ conservation is Klein–Gordon where `dφ ≠ 0`. Since every solution of Einste
 * `PseudoRiemannian.perfectFluid_apply_self`, `perfectFluid_apply_of_inner_eq_zero`,
   `metricTrace_perfectFluid`, `metricTrace_scalarFieldStress`: `T(U, U) = ρ`, isotropic pressure,
   `tr_g T = (n - 1) p - ρ` and `(1 - n / 2) ⟪∇φ, ∇φ⟫ - n V(φ)`.
-* `CovariantDerivative.IsMetricCompatible.divergenceBilin_perfectFluid`,
+* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_perfectFluid`,
   `divergenceBilin_perfectFluid_eq_zero_iff`: the energy and relativistic Euler equations
   (O'Neill, Proposition 12.5).
-* `CovariantDerivative.IsMetricCompatible.divergenceBilin_dust_eq_zero_iff`,
+* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_dust_eq_zero_iff`,
   `cov_self_eq_zero_of_divergenceBilin_dust_eq_zero`: dust moves on geodesics.
-* `CovariantDerivative.IsMetricCompatible.divergenceBilin_scalarFieldStress`,
+* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress`,
   `divergenceBilin_scalarFieldStress_eq_zero`, `divergenceBilin_scalarFieldStress_eq_zero_iff`:
   `div T = (□φ - V'(φ)) dφ` and the Klein–Gordon equation.
 * `CovariantDerivative.SatisfiesEinstein.energy_and_euler_of_perfectFluid`,
@@ -233,7 +233,7 @@ variable {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x} {x : M}
 /-- The divergence of a perfect fluid, for a metric connection in every signature:
 `div T = ((ρ + p) ∇_U U + grad p + U(p) U)♭ + (U(ρ) + (ρ + p) div U) U♭`. No normalization of
 `U` is used; for unit timelike `U` the two terms are the components along `U^⟂` and `U`. -/
-theorem IsMetricCompatible.divergenceBilin_perfectFluid (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.divergenceBilin_perfectFluid (hcov : cov.IsPseudoMetricCompatible)
     (hρ : MDiffAt ρ x) (hp : MDiffAt p x) (hU : MDiffAt (T% U) x) :
     cov.divergenceBilin (perfectFluid ρ p U) x =
       PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
@@ -266,8 +266,8 @@ theorem IsMetricCompatible.divergenceBilin_perfectFluid (hcov : cov.IsMetricComp
 equation (O'Neill, Proposition 12.5): for unit timelike `U`, `div T = 0` if and only if
 `U(ρ) + (ρ + p) div U = 0` and `(ρ + p) ∇_U U = -(grad p + U(p) U)`, the pressure gradient
 projected orthogonally to `U`. -/
-theorem IsMetricCompatible.divergenceBilin_perfectFluid_eq_zero_iff
-    (hcov : cov.IsMetricCompatible) (hρ : MDiffAt ρ x) (hp : MDiffAt p x)
+theorem IsPseudoMetricCompatible.divergenceBilin_perfectFluid_eq_zero_iff
+    (hcov : cov.IsPseudoMetricCompatible) (hρ : MDiffAt ρ x) (hp : MDiffAt p x)
     (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
     cov.divergenceBilin (perfectFluid ρ p U) x = 0 ↔
       mvfderiv I ρ x (U x) + (ρ x + p x) * cov.divergence U x = 0 ∧
@@ -299,7 +299,8 @@ theorem IsMetricCompatible.divergenceBilin_perfectFluid_eq_zero_iff
 
 /-- Conservation of dust is conservation of mass and geodesic flow: for unit timelike `U`,
 `div T = 0` if and only if `div (ρ U) = 0` and `ρ ∇_U U = 0`. -/
-theorem IsMetricCompatible.divergenceBilin_dust_eq_zero_iff (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.divergenceBilin_dust_eq_zero_iff
+    (hcov : cov.IsPseudoMetricCompatible)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
     cov.divergenceBilin (dust ρ U) x = 0 ↔
       cov.divergence (ρ • U) x = 0 ∧ ρ x • cov U x (U x) = 0 := by
@@ -312,8 +313,8 @@ theorem IsMetricCompatible.divergenceBilin_dust_eq_zero_iff (hcov : cov.IsMetric
 
 /-- Dust moves on geodesics where it has mass: a conserved dust has `∇_U U = 0` wherever
 `ρ ≠ 0`. -/
-theorem IsMetricCompatible.cov_self_eq_zero_of_divergenceBilin_dust_eq_zero
-    (hcov : cov.IsMetricCompatible) (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x)
+theorem IsPseudoMetricCompatible.cov_self_eq_zero_of_divergenceBilin_dust_eq_zero
+    (hcov : cov.IsPseudoMetricCompatible) (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x)
     (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1)
     (h : cov.divergenceBilin (dust ρ U) x = 0) (hρ0 : ρ x ≠ 0) : cov U x (U x) = 0 :=
   (smul_eq_zero.1 ((hcov.divergenceBilin_dust_eq_zero_iff hρ hU hUU).1 h).2).resolve_left hρ0
@@ -327,7 +328,8 @@ variable [IsManifold I 2 M] {φ : M → ℝ} {V : ℝ → ℝ} {x : M}
 /-- The divergence of a scalar field is `div T = (□φ - V'(φ)) dφ`, for a torsion-free
 metric connection in every signature: `div (dφ ⊗ dφ) = Hess φ(∇φ, ·) + (□φ) dφ`, and
 `d(½ ⟪∇φ, ∇φ⟫) = Hess φ(·, ∇φ)` cancels the Hessian term by its symmetry. -/
-theorem IsMetricCompatible.divergenceBilin_scalarFieldStress (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
+    (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x =
       (cov.laplacian φ x - deriv V (φ x)) • mvfderiv I φ x := by
@@ -338,7 +340,7 @@ theorem IsMetricCompatible.divergenceBilin_scalarFieldStress (hcov : cov.IsMetri
   have hK := hdφ.smulRight_bundle hdφ
   have hφ1 : MDiffAt φ x := hφ.mdifferentiableAt two_ne_zero
   have ha : MDiffAt (fun y ↦ inner ℝ (gradient I φ y) (gradient I φ y)) x :=
-    hgrad.inner_bundle hgrad
+    hgrad.pseudoInner_bundle hgrad
   have hhalf : DifferentiableAt ℝ (fun t : ℝ ↦ t / 2)
       (inner ℝ (gradient I φ x) (gradient I φ x)) :=
     differentiableAt_id.div_const 2
@@ -387,8 +389,8 @@ theorem IsMetricCompatible.divergenceBilin_scalarFieldStress (hcov : cov.IsMetri
   ring
 
 /-- The Klein–Gordon equation conserves a scalar field: `□φ = V'(φ)` gives `div T = 0`. -/
-theorem IsMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
-    (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
+theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hV : DifferentiableAt ℝ V (φ x)) (hKG : cov.laplacian φ x = deriv V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, hKG, sub_self, zero_smul]
@@ -396,8 +398,8 @@ theorem IsMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
 /-- Conservation of a scalar field is the Klein–Gordon equation `□φ = V'(φ)` where
 `dφ ≠ 0`. That hypothesis is needed: `φ ≡ 0` with `V(φ) = φ` has `T = 0` and `□φ ≠ V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
-theorem IsMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
-    (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
+theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hV : DifferentiableAt ℝ V (φ x)) (hdφ : mvfderiv I φ x ≠ 0) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 ↔
       cov.laplacian φ x = deriv V (φ x) := by
@@ -422,7 +424,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Einstein's equation moves a perfect fluid by the relativistic Euler equations: a solution
 with a perfect-fluid source and `κ ≠ 0` obeys the energy equation `U(ρ) + (ρ + p) div U = 0` and
 the Euler equation `(ρ + p) ∇_U U = -(grad p + U(p) U)`. -/
-theorem SatisfiesEinstein.energy_and_euler_of_perfectFluid (hcov : cov.IsMetricCompatible)
+theorem SatisfiesEinstein.energy_and_euler_of_perfectFluid (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
     (h : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
     (hp : MDiffAt p x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
@@ -433,7 +435,7 @@ theorem SatisfiesEinstein.energy_and_euler_of_perfectFluid (hcov : cov.IsMetricC
 
 /-- Einstein's equation conserves dust mass and moves dust on geodesics: a solution with a
 dust source and `κ ≠ 0` has `div (ρ U) = 0` and `ρ ∇_U U = 0`. -/
-theorem SatisfiesEinstein.continuity_and_geodesic_of_dust (hcov : cov.IsMetricCompatible)
+theorem SatisfiesEinstein.continuity_and_geodesic_of_dust (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
     (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
     (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
@@ -443,7 +445,7 @@ theorem SatisfiesEinstein.continuity_and_geodesic_of_dust (hcov : cov.IsMetricCo
 
 /-- Einstein's equation moves dust on geodesics where it has mass: `∇_U U = 0` where
 `ρ ≠ 0`. -/
-theorem SatisfiesEinstein.cov_self_eq_zero_of_dust (hcov : cov.IsMetricCompatible)
+theorem SatisfiesEinstein.cov_self_eq_zero_of_dust (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
     (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
     (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) (hρ0 : ρ x ≠ 0) :
@@ -455,7 +457,7 @@ theorem SatisfiesEinstein.cov_self_eq_zero_of_dust (hcov : cov.IsMetricCompatibl
 source, wherever `dφ ≠ 0`. That hypothesis is forced: flat space with `φ ≡ 0`, `V(φ) = φ`
 satisfies every other hypothesis, at every coupling, and `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
-theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress (hcov : cov.IsMetricCompatible)
+theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {φ : M → ℝ} {V : ℝ → ℝ}
     (h : cov.SatisfiesEinstein Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))

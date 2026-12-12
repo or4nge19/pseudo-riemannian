@@ -37,8 +37,8 @@ Sitter space is a critical point of the full action whenever `Λ + κ ρ = 3 / �
   radius `ℓ` solves Einstein's equation `G + (3 / ℓ²) g = 0`, as a statement about its metric
   (`PseudoRiemannian.SatisfiesEinstein`).
 * `PseudoRiemannian.isEinsteinVacuum_deSitter_four`,
-  `isEinsteinVacuum_leviCivitaConnection_deSitter_four`: the same equation for every Levi-Civita
-  connection of the induced metric, and for `leviCivitaConnection`.
+  `isEinsteinVacuum_pseudoLeviCivitaConnection_deSitter_four`: the same equation for every
+  Levi-Civita connection of the induced metric, and for `pseudoLeviCivitaConnection`.
 * `PseudoRiemannian.hasDerivAt_densityIntegral_sub_pseudosphere`: the first variation of the
   relative Einstein–Hilbert action of a pseudosphere of `c`, in dimension `k + 1` and every
   signature, is `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g`.
@@ -90,12 +90,13 @@ family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
 `d/ds ∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g)` is
 `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g` at `s = 0`: the relative first variation
 (`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two` in
-`IsLeviCivitaConnection`) with `G = -(k (k - 1) / (2c)) g` (`isEinsteinVacuum_coe_pseudosphere`).
-No integrability of `(scal - 2Λ) dvol_g` is asked, so noncompact pseudospheres are covered. -/
+`IsPseudoLeviCivitaConnection`) with `G = -(k (k - 1) / (2c)) g`
+(`isEinsteinVacuum_coe_pseudosphere`). No integrability of `(scal - 2Λ) dvol_g` is asked, so
+noncompact pseudospheres are covered. -/
 theorem hasDerivAt_densityIntegral_sub_pseudosphere
     {cov : CovariantDerivative (𝓡 (k + 1)) (EuclideanSpace ℝ (Fin (k + 1)))
       (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
     {h : Π x : pseudosphere V c,
       TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ}
     (hh : ContMDiff (𝓡 (k + 1)) ((𝓡 (k + 1)).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ]
@@ -112,7 +113,7 @@ theorem hasDerivAt_densityIntegral_sub_pseudosphere
       (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
             Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (gs s).metric x b -
@@ -178,7 +179,7 @@ Minkowski space; for the metric, `satisfiesEinstein_deSitter_four`. -/
 theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) :
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) :
     cov.IsEinsteinVacuum (3 / ℓ ^ 2) := by
   convert isEinsteinVacuum_coe_pseudosphere (V := F × ℝ) (c := ℓ ^ 2) (n := 4) hcov using 1
   field_simp
@@ -187,14 +188,14 @@ theorem isEinsteinVacuum_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {
 /-- Four-dimensional de Sitter space is a critical point of the relative Einstein–Hilbert
 action with `Λ = 3 / ℓ²`: for every symmetric `C²` variation `h` vanishing off a compact set
 and every family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ` (they exist,
-`exists_leviCivitaConnection_family_add_smul_of_two`),
+`exists_pseudoLeviCivitaConnection_family_add_smul_of_two`),
 `d/ds ∫ ((scal_{gₛ} - 6 / ℓ²) dvol_{gₛ} - (scal_g - 6 / ℓ²) dvol_g) = 0` at `s = 0`. The case
 `k = 3`, `c = ℓ²` of `hasDerivAt_densityIntegral_sub_pseudosphere`. -/
 theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
     {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
       TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
     (hh : ContMDiff (𝓡 4) ((𝓡 4).prod
@@ -211,7 +212,7 @@ theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × �
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) -
               2 * (3 / ℓ ^ 2)) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
@@ -223,28 +224,29 @@ theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × �
 
 /-- Four-dimensional de Sitter space of radius `ℓ` solves `G + (3 / ℓ²) g = 0`, for its
 Levi-Civita connection. -/
-theorem isEinsteinVacuum_leviCivitaConnection_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
+theorem isEinsteinVacuum_pseudoLeviCivitaConnection_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ] :
-    (leviCivitaConnection (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2))).IsEinsteinVacuum (3 / ℓ ^ 2) :=
-  isEinsteinVacuum_deSitter_four F (isLeviCivitaConnection_leviCivitaConnection _)
+    (pseudoLeviCivitaConnection (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2))).IsEinsteinVacuum
+    (3 / ℓ ^ 2) :=
+  isEinsteinVacuum_deSitter_four F (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
 
 /-- Four-dimensional de Sitter space of radius `ℓ` solves Einstein's equation with
 `Λ = 3 / ℓ²` and no matter, as a statement about its metric. -/
 theorem satisfiesEinstein_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ] :
     SatisfiesEinstein (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) (3 / ℓ ^ 2) 1 0 :=
-  isEinsteinVacuum_leviCivitaConnection_deSitter_four F
+  isEinsteinVacuum_pseudoLeviCivitaConnection_deSitter_four F
 
 
 /-- Four-dimensional de Sitter space is a critical point of the action with vacuum energy: for
 `Λ + κ ρ = 3 / ℓ²` (for instance `Λ = 0`, the curvature carried by the vacuum energy alone), the
 total action `S_rel + 2κ S_vac` with `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)` is stationary along every
-compactly supported variation (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff`, with
-`satisfiesEinstein_deSitter_four`). -/
+compactly supported variation (`IsPseudoLeviCivitaConnection.action_stationary_vacuumEnergy_iff`,
+with `satisfiesEinstein_deSitter_four`). -/
 theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {Λ κ ρ : ℝ}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ ρ : ℝ}
     (hΛ : Λ + κ * ρ = 3 / ℓ ^ 2)
     {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
       TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
@@ -263,7 +265,7 @@ theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × �
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
             Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
@@ -290,14 +292,14 @@ theorem isEinsteinScalarSolution_const_deSitter_four [Fact (finrank ℝ (F × �
 /-- De Sitter space with a constant scalar field is a critical point of the Einstein–scalar
 action: for `φ ≡ c` and any potential with `Λ + κ V(c) = 3 / ℓ²`, the total action
 `S_rel + 2κ S_φ` is stationary along every compactly supported variation of the metric
-(`IsLeviCivitaConnection.action_stationary_scalarField_iff` with
+(`IsPseudoLeviCivitaConnection.action_stationary_scalarField_iff` with
 `isEinsteinScalarSolution_const_deSitter_four`; criticality of `c` is not needed for the metric
 variation). -/
 theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {Λ κ c : ℝ}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ c : ℝ}
     {V : ℝ → ℝ} (hΛ : Λ + κ * V c = 3 / ℓ ^ 2)
     {h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
       TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ}
@@ -316,7 +318,7 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
-      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) :
+      letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
             Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
@@ -338,14 +340,14 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
 /-- De Sitter space with a constant scalar field at a critical point is a critical point of the
 action in the field: for `φ ≡ c`, a `C¹` potential critical at `c` (`V` has derivative `0` there),
 and every `C¹` test field `ψ` vanishing off a compact set, `d/ds S_φ[g; c + s ψ] = 0` at `s = 0`
-(`IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□c = 0`). With
+(`IsPseudoLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`, `□c = 0`). With
 `action_stationary_scalarField_const_deSitter_four` it is stationary in the metric and the field
-(`IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`). -/
+(`IsPseudoLeviCivitaConnection.action_stationary_einsteinScalar_iff`). -/
 theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
     [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) {c : ℝ} {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {c : ℝ} {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V)
     (hc : HasDerivAt V 0 c) {ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ}
     (hψ : ContMDiff (𝓡 4) 𝓘(ℝ) 1 ψ) {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))}
     (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
@@ -388,14 +390,14 @@ theorem nonempty_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)] (ℓ : �
 
 /-- Four-dimensional de Sitter space of radius `ℓ` is a critical point of `S_rel + 2κ S_vac`,
 `S_vac(G) = -ρ ∫ (dvol_G - dvol_g)`, under every compactly supported variation exactly when
-`Λ + κ ρ = 3 / ℓ²` (`IsLeviCivitaConnection.action_stationary_vacuumEnergy_iff_eq` with
+`Λ + κ ρ = 3 / ℓ²` (`IsPseudoLeviCivitaConnection.action_stationary_vacuumEnergy_iff_eq` with
 `satisfiesEinstein_deSitter_four`; sufficiency is `action_stationary_vacuumEnergy_deSitter_four`).
 -/
 theorem action_stationary_vacuumEnergy_deSitter_four_iff [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) (Λ κ ρ : ℝ) :
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ ρ : ℝ) :
     (∀ (h : Π x : pseudosphere (F × ℝ) (ℓ ^ 2),
         TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ)
       (K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))),
@@ -413,7 +415,7 @@ theorem action_stationary_vacuumEnergy_deSitter_four_iff [Fact (finrank ℝ (F �
         (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace (𝓡 4) x) :
           TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).metric x b -
@@ -780,7 +782,7 @@ theorem not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_fou
     [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) :
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) :
     ¬ Manifold.DensityIntegrable (𝓡 4) (fun x b ↦ (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) *
       Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
         (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b) := by

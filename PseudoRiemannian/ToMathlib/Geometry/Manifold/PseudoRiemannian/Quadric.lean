@@ -21,8 +21,8 @@ of `dι` is `(ι x)^⊥`, which is nondegenerate: the induced form `⟪dι u, d�
 index `index W - [c < 0]`.
 
 Every Levi-Civita connection of the induced metric is the tangential part of the ambient
-derivative (`CovariantDerivative.IsLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`), and the
-normal part is the second fundamental form `-(g / c) ι`: this is the **Gauss formula**
+derivative (`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`), and
+the normal part is the second fundamental form `-(g / c) ι`: this is the **Gauss formula**
 `D_u (dι Y) = dι (∇_u Y) - (⟪u, Y⟫ / c) ι`. Pairing the curvature with a tangent vector and
 applying the Gauss formula at nearby points, the ambient second derivatives cancel by the
 derivation identity of the Lie bracket (`VectorField.mvfderiv_mlieBracket`), and what remains is
@@ -66,8 +66,8 @@ Round spheres, in `PseudoRiemannian`:
 * `isQuadricImmersion_coe_sphere`, `isQuadricImmersion_smul_coe_sphere`: the unit sphere and
   the sphere of radius `a` are quadrics, `c = 1` and `c = a²`.
 * `isIsometricImmersion_coe_sphere`, `index_coe_sphere`,
-  `hasConstantCurvature_leviCivitaConnection_sphere`,
-  `scalarCurvature_leviCivitaConnection_sphere`: the unit sphere is Riemannian, of constant
+  `hasConstantCurvature_pseudoLeviCivitaConnection_sphere`,
+  `scalarCurvature_pseudoLeviCivitaConnection_sphere`: the unit sphere is Riemannian, of constant
   curvature `1` and scalar curvature `n (n - 1)`.
 * `index_smul_coe_sphere`, `scalarCurvature_smul_coe_sphere`: the metric of the sphere of radius
   `a` is Riemannian, with scalar curvature `n (n - 1) / a²`.
@@ -336,7 +336,7 @@ variable [IsManifold I 2 M]
 position vector (O'Neill, Lemma 4.27: the hyperquadric is totally umbilic). Here `∇` is any
 Levi-Civita connection of the induced metric. -/
 theorem mvfderiv_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) {Y : Π y, TangentSpace I y} {x : M}
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Y : Π y, TangentSpace I y} {x : M}
     (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     mvfderiv I ι x (cov Y x u) =
       mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u + (inner ℝ u (Y x) / c) • ι x := by
@@ -375,7 +375,7 @@ public section
 formula at nearby points, `⟪∇_X ∇_V Z, t⟫ = ⟪D_X D_V (dι Z), dι t⟫ + (⟪V, Z⟫ / c) ⟪X, t⟫`. The
 derivative of the coefficient `⟪V, Z⟫ / c` multiplies the normal `ι x` and drops out. -/
 theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) {X V Z : Π y, TangentSpace I y} {x : M}
+    (hcov : cov.IsPseudoLeviCivitaConnection) {X V Z : Π y, TangentSpace I y} {x : M}
     (hV : MDiffAt (T% V) x) (hZ : CMDiffAt 2 (T% Z) x) (t : TangentSpace I x) :
     inner ℝ (cov (fun y ↦ cov Z y (V y)) x (X x)) t =
       inner ℝ (mvfderiv I (fun y ↦ mvfderiv I (fun z ↦ mvfderiv I ι z (Z z)) y (V y)) x (X x))
@@ -393,7 +393,7 @@ theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
       funext y
       simp [div_eq_inv_mul]
     rw [this]
-    exact (hV.inner_bundle hZ1).const_smul c⁻¹
+    exact (hV.pseudoInner_bundle hZ1).const_smul c⁻¹
   have hsι : MDiffAt (fun y ↦ (inner ℝ (V y) (Z y) / c) • ι y) x :=
     hs.smul (h.mdifferentiableAt x)
   have hZev : ∀ᶠ y in 𝓝 x, MDiffAt (T% Z) y :=
@@ -416,7 +416,7 @@ metric and in every signature. Pairing with a tangent vector `t`, the Gauss form
 term to `⟪D D (dι Z), dι t⟫` plus a multiple of the metric; the second derivatives cancel by the
 derivation identity of the Lie bracket. -/
 theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (x : M) (u v w : TangentSpace I x) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) (u v w : TangentSpace I x) :
     cov.curvatureTensor x u v w = c⁻¹ • (inner ℝ v w • u - inner ℝ u w • v) := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
   set X : Π y, TangentSpace I y := extend E u
@@ -439,18 +439,18 @@ theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
 
 /-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29), as a predicate. -/
 theorem hasConstantCurvature (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) : cov.HasConstantCurvature c⁻¹ :=
+    (hcov : cov.IsPseudoLeviCivitaConnection) : cov.HasConstantCurvature c⁻¹ :=
   fun x ↦ h.curvatureTensor_eq hι hcov x
 
 /-- Ricci curvature of a quadric: `Ric = ((n - 1) / c) g` in dimension `n`. -/
 theorem ricci_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (x : M) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.innerSL :=
   (h.hasConstantCurvature hι hcov x).ricci_eq
 
 /-- Scalar curvature of a quadric: `scal = n (n - 1) / c` in dimension `n`. -/
 theorem scalarCurvature_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (x : M) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.scalarCurvature x =
       Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) / c := by
   rw [(h.hasConstantCurvature hι hcov x).scalarCurvature_eq]
@@ -482,7 +482,7 @@ theorem isQuadricImmersion_coe_sphere :
 variable (V n) in
 /-- The metric of the round unit sphere, induced by its inclusion in `V`; it is the global
 instance on the tangent spaces of `Metric.sphere (0 : V) 1`, so that
-`leviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)` is its Levi-Civita connection. -/
+`pseudoLeviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)` is its Levi-Civita connection. -/
 @[expose] noncomputable def sphere.metric :
     PseudoRiemannianMetric (𝓡 n) ∞ (Metric.sphere (0 : V) 1) :=
   isQuadricImmersion_coe_sphere.metric
@@ -518,19 +518,19 @@ theorem index_coe_sphere (p : Metric.sphere (0 : V) 1) : index (𝓡 n) p = 0 :=
   simpa [PseudoInnerProductSpace.index_eq_zero_of_innerProductSpace] using key
 
 /-- The round unit sphere has constant curvature `1` (O'Neill, Proposition 4.29). -/
-theorem hasConstantCurvature_leviCivitaConnection_sphere :
-    (CovariantDerivative.leviCivitaConnection (𝓡 n)
+theorem hasConstantCurvature_pseudoLeviCivitaConnection_sphere :
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 n)
       (Metric.sphere (0 : V) 1)).HasConstantCurvature 1 := by
   simpa using isQuadricImmersion_coe_sphere.hasConstantCurvature isIsometricImmersion_coe_sphere
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection _)
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
 
 /-- The round unit `n`-sphere has scalar curvature `n (n - 1)`. -/
-theorem scalarCurvature_leviCivitaConnection_sphere (p : Metric.sphere (0 : V) 1) :
-    (CovariantDerivative.leviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)).scalarCurvature p =
-      n * (n - 1) := by
+theorem scalarCurvature_pseudoLeviCivitaConnection_sphere (p : Metric.sphere (0 : V) 1) :
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 n)
+      (Metric.sphere (0 : V) 1)).scalarCurvature p = n * (n - 1) := by
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_sphere.scalarCurvature_eq
     isIsometricImmersion_coe_sphere
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection _) p
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) p
 
 /-- The sphere of radius `a` is a quadric, `⟪p, p⟫ = a²`. -/
 theorem isQuadricImmersion_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
@@ -550,14 +550,14 @@ theorem index_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) (p : Metric.sphere (0 : V
   simpa [ha2] using key
 
 /-- The round `n`-sphere of radius `a` has scalar curvature `n (n - 1) / a²`, for every
-Levi-Civita connection of the induced metric (for instance `leviCivitaConnection`). -/
+Levi-Civita connection of the induced metric (for instance `pseudoLeviCivitaConnection`). -/
 theorem scalarCurvature_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric
       |>.toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
         (TangentSpace (𝓡 n) : Metric.sphere (0 : V) 1 → Type _)}
       [CovariantDerivative.ContMDiffCovariantDerivative cov 1],
-      cov.IsLeviCivitaConnection → ∀ p, cov.scalarCurvature p = n * (n - 1) / a ^ 2 := by
+      cov.IsPseudoLeviCivitaConnection → ∀ p, cov.scalarCurvature p = n * (n - 1) / a ^ 2 := by
   let h := isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha
   let _ := h.metric.toPseudoInnerProductSpace
   intro cov _ hcov p

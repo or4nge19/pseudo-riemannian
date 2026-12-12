@@ -14,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Indu
 For a quadric `ι : M → W`, `⟪ι, ι⟫ = c ≠ 0`, isometrically immersed, the Gauss formula holds along
 curves: `dι (∇_t γ') = (ι ∘ γ)'' + (⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ` for every Levi-Civita
 connection of the induced metric. The tangential part of `(ι ∘ γ)''` is the acceleration
-(`IsLeviCivitaConnection.inner_acceleration_eq_inner_deriv_deriv`), and its normal part is
+(`IsPseudoLeviCivitaConnection.inner_acceleration_eq_inner_deriv_deriv`), and its normal part is
 `-(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι`, by differentiating `⟪(ι ∘ γ)', ι ∘ γ⟫ = 0`. So a curve is a
 geodesic exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ` (O'Neill, Corollary 4.9 with Lemma 4.27). Nothing
@@ -110,7 +110,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 Lemma 4.27): `dι (∇_t γ') = (ι ∘ γ)'' + (⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`, for every Levi-Civita
 connection of the induced metric. -/
 theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I m ι c)
-    (hm : 2 ≤ m) (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+    (hm : 2 ≤ m) (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     mvfderiv I ι (γ t) (cov.acceleration γ t) =
       deriv (deriv (ι ∘ γ)) t +
@@ -135,7 +135,7 @@ theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImme
 zero acceleration at `t` exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`. -/
 theorem acceleration_eq_zero_iff (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I m ι c)
-    (hm : 2 ≤ m) (hcov : cov.IsLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+    (hm : 2 ≤ m) (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     cov.acceleration γ t = 0 ↔
       deriv (deriv (ι ∘ γ)) t =

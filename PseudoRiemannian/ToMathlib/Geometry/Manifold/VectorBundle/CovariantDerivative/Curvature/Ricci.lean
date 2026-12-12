@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.Trace
 
 Ricci curvature `Ric(u, v) = tr (w ↦ R(w, u)v)` contracts the first input of the curvature tensor
 with its output. It needs neither a metric nor a torsion-free connection. For a torsion-free
-metric connection it is symmetric (`CovariantDerivative.IsMetricCompatible.ricci_symm`).
+metric connection it is symmetric (`CovariantDerivative.IsPseudoMetricCompatible.ricci_symm`).
 
 ## Main definitions
 

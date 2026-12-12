@@ -431,11 +431,11 @@ point, the intrinsic Ricci tensor on coordinate vectors is the reduced Ricci ten
 in the chart. The context is a `C¹` metric on a `C²` manifold, where the regularity instance
 `ContMDiffCovariantDerivative cov 1`, under which `CovariantDerivative.ricci` is stated, is a
 genuine binder: `hcov` implies it only for a `C²` metric on a `C³` manifold
-(`IsLeviCivitaConnection.contMDiffCovariantDerivative` at `n = 1`). For such a metric
+(`IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative` at `n = 1`). For such a metric
 `ricci_symmL_eq_wave_add_firstOrder` composes this with the quasilinear decomposition. -/
 theorem ricci_symmL_eq_reducedRicciInChart
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
     {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
     (hh : ∀ᶠ y in 𝓝 (extChartAt I x₀ x), waveGaugeVectorInChart (metricInChart I x₀) y = 0)
     (v w : E) :
@@ -470,12 +470,12 @@ manifold, where the contracted Christoffel vector vanishes near the point, the i
 tensor on coordinate vectors is `−½ g⁻¹∂²g + Q(g, ∂g)` of the chart metric `g`, with
 `Q = reducedRicciFirstOrder`: `ricci_symmL_eq_reducedRicciInChart` composed with
 `reducedRicciInChart_metricInChart_eq_wave_add_firstOrder`. At this regularity the instance on
-`cov` is implied by `hcov` (`IsLeviCivitaConnection.contMDiffCovariantDerivative`); it is a
+`cov` is implied by `hcov` (`IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative`); it is a
 binder because `CovariantDerivative.ricci` is stated under it. -/
 theorem ricci_symmL_eq_wave_add_firstOrder [IsManifold I 3 M]
     [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
     {x₀ x : M} (hx : x ∈ (chartAt H x₀).source)
     (hh : ∀ᶠ y in 𝓝 (extChartAt I x₀ x), waveGaugeVectorInChart (metricInChart I x₀) y = 0)
     (v w : E) :

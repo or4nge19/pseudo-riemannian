@@ -37,7 +37,7 @@ Einstein's equation that passes from the null–null equation to the full equati
 The theorems are about a connection. For a torsion-free metric connection, the equation
 `CovariantDerivative.SatisfiesEinstein` is Einstein's equation of the metric,
 `PseudoRiemannian.SatisfiesEinstein`
-(`CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`).
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`).
 The null-vector hypothesis is sharp pointwise: on a space of rank at least two without nonzero
 null vectors, some symmetric form vanishing on the null cone is not a multiple of the metric
 (`PseudoInnerProductSpace.forall_exists_eq_smul_innerSL_iff`).
@@ -95,7 +95,8 @@ null vectors at every point (or of dimension at most one), for a torsion-free me
 `G + Λ g = κ T` holds for some locally constant `Λ : M → ℝ` if and only if
 `Ric(k, k) = κ T(k, k)` for all null `k` and `κ T` is symmetric, differentiable and
 divergence-free. `Λ` is the integration constant of `d (tr_g (G - κ T) / n) = 0`. -/
-theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff (hcov : cov.IsMetricCompatible)
+theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
+    (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     (∃ Λ : M → ℝ, IsLocallyConstant Λ ∧ ∀ x, cov.einsteinTensor x +
@@ -193,7 +194,7 @@ most one), `G + Λ g = κ T` holds for some constant `Λ` if and only if `Ric(k,
 all null `k` and `κ T` is symmetric, differentiable and divergence-free. A locally constant
 function on a preconnected space is constant
 (`IsLocallyConstant.apply_eq_of_preconnectedSpace`). -/
-theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsMetricCompatible)
+theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     (∃ Λ : ℝ, cov.SatisfiesEinstein Λ κ T) ↔
@@ -216,7 +217,7 @@ classical step of Jacobson's derivation): for a symmetric, differentiable, diver
 stress-energy field `T`, `Ric(k, k) = κ T(k, k)` for every null `k` gives `G + Λ g = κ T` for a
 constant `Λ`. -/
 theorem exists_satisfiesEinstein_of_ricci_null [PreconnectedSpace M]
-    (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0)
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0)
     (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k) {κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTs : ∀ x (u v : TangentSpace I x), T x u v = T x v u) (hTd : ∀ x, MDiffAt (TB% T) x)

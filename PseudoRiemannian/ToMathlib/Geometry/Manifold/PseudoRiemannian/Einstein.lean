@@ -18,8 +18,8 @@ pseudo-Riemannian manifold is a field of bilinear forms of the same type as `ric
 `CovariantDerivative.SatisfiesEinstein Λ κ T` is the equation `G^∇ + Λ g = κ T` of the
 connection, for a field `T` of bilinear forms, a cosmological constant `Λ` and a coupling `κ`
 (`κ = 8πG` in physical units). For a Levi-Civita connection it is Einstein's equation of the
-metric (`IsLeviCivitaConnection.satisfiesEinstein_iff`); for other connections it is not, and a
-flat connection solves the vacuum equation with `Λ = 0` whatever the metric
+metric (`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`); for other connections it is not, and
+a flat connection solves the vacuum equation with `Λ = 0` whatever the metric
 (`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`).
 
 In every signature, `G` is symmetric and divergence-free for a torsion-free metric connection,
@@ -40,7 +40,7 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
 
 * `CovariantDerivative.scalarCurvature_eq_metricTrace`, `metricTrace_einsteinTensor`:
   `scal = tr_g Ric` and `tr_g G = (1 - n / 2) scal`.
-* `CovariantDerivative.IsMetricCompatible.einsteinTensor_comm`: `G` is symmetric for a
+* `CovariantDerivative.IsPseudoMetricCompatible.einsteinTensor_comm`: `G` is symmetric for a
   torsion-free metric connection (O'Neill, Lemma 12.2(1)).
 * `CovariantDerivative.divergenceBilin_einsteinTensor`: `div G = 0`, the twice-contracted
   **Bianchi identity** (O'Neill, Lemma 12.2(1)).
@@ -62,8 +62,8 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
   `G + ((n - 1)(n - 2)K / 2) g = 0` and `Ric = (n - 1) K g`.
 * `CovariantDerivative.IsEinstein.isEinsteinVacuum`: Einstein connections solve the vacuum
   equation with `Λ = (n - 2) c / 2`.
-* `CovariantDerivative.IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`: `G = 0` in
-  dimension two.
+* `CovariantDerivative.IsPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`: `G = 0`
+  in dimension two.
 
 ## Conventions
 
@@ -123,9 +123,10 @@ noncomputable def einsteinTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpa
 /-- The equation `G^∇ + Λ g = κ T` of a connection `∇`, for a field `T` of bilinear forms
 (the stress-energy tensor), a cosmological constant `Λ` and a coupling `κ` (`κ = 8πG` in physical
 units). For a Levi-Civita connection it is _Einstein's equation_ (O'Neill 12.3, with `Λ`), the
-metric-level `PseudoRiemannian.SatisfiesEinstein` (`IsLeviCivitaConnection.satisfiesEinstein_iff`).
-For other connections it is an equation on the connection, which a flat connection satisfies with
-`Λ = 0` and `T = 0` whatever the metric (`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). -/
+metric-level `PseudoRiemannian.SatisfiesEinstein`
+(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other connections it is an equation on
+the connection, which a flat connection satisfies with `Λ = 0` and `T = 0` whatever the metric
+(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). -/
 def SatisfiesEinstein (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
   ∀ x : M, cov.einsteinTensor x +
@@ -134,10 +135,10 @@ def SatisfiesEinstein (Λ κ : ℝ)
 
 /-- The _vacuum equation_ `G^∇ + Λ g = 0` of a connection, with cosmological constant `Λ`: the
 connection's equation without matter. For the metric this is the case of a Levi-Civita connection
-(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). It is an abbreviation, so every
-theorem about `SatisfiesEinstein` applies to it. The coupling multiplies the zero source and plays
-no role (`isEinsteinVacuum_iff_satisfiesEinstein_zero`); the abbreviation fixes `κ = 1`. Outside
-dimension two the vacuum equation is the Einstein condition `Ric = (2Λ / (n - 2)) g`
+(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). It is an abbreviation, so
+every theorem about `SatisfiesEinstein` applies to it. The coupling multiplies the zero source and
+plays no role (`isEinsteinVacuum_iff_satisfiesEinstein_zero`); the abbreviation fixes `κ = 1`.
+Outside dimension two the vacuum equation is the Einstein condition `Ric = (2Λ / (n - 2)) g`
 (`isEinsteinVacuum_iff_isEinstein`); in dimension two it forces `Λ = 0` and says nothing about
 the metric. -/
 abbrev IsEinsteinVacuum (Λ : ℝ) : Prop :=
@@ -268,7 +269,7 @@ theorem HasConstantCurvatureAt.einsteinTensor_add_smul {x : M} {K : ℝ}
 
 /-- Spaces of constant curvature are Einstein, with cosmological constant
 `(n - 1)(n - 2)K / 2`. For a Levi-Civita connection this is the vacuum Einstein equation of the
-metric (`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). -/
+metric (`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). -/
 theorem HasConstantCurvature.isEinsteinVacuum {K : ℝ} (h : cov.HasConstantCurvature K) :
     cov.IsEinsteinVacuum
       (((Module.finrank ℝ E : ℝ) - 1) * ((Module.finrank ℝ E : ℝ) - 2) * K / 2) :=
@@ -462,8 +463,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Einstein tensor vanishes in dimension two, for every metric connection and every
 signature: Ricci is `(scal / 2) g`. -/
-theorem IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
-    (hcov : cov.IsMetricCompatible) (hdim : Module.finrank ℝ E = 2) (x : M) :
+theorem IsPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
+    (hcov : cov.IsPseudoMetricCompatible) (hdim : Module.finrank ℝ E = 2) (x : M) :
     cov.einsteinTensor x = 0 := by
   rw [einsteinTensor_eq_smul_of_ricci_eq_smul (hcov.ricci_eq_smul_of_finrank_eq_two hdim x),
     hdim]
@@ -472,8 +473,8 @@ theorem IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
 
 /-- In dimension two every metric connection solves the vacuum equation with `Λ = 0`, and no
 other: Einstein's equation carries no dynamics. -/
-theorem IsMetricCompatible.isEinsteinVacuum_zero_of_finrank_eq_two
-    (hcov : cov.IsMetricCompatible) (hdim : Module.finrank ℝ E = 2) :
+theorem IsPseudoMetricCompatible.isEinsteinVacuum_zero_of_finrank_eq_two
+    (hcov : cov.IsPseudoMetricCompatible) (hdim : Module.finrank ℝ E = 2) :
     cov.IsEinsteinVacuum 0 :=
   isEinsteinVacuum_iff.2 fun x ↦ by
     rw [hcov.einsteinTensor_eq_zero_of_finrank_eq_two hdim x]
@@ -494,7 +495,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Einstein tensor is symmetric for a torsion-free metric connection, in every signature
 (O'Neill, Lemma 12.2(1)): Ricci and the metric are. -/
-theorem IsMetricCompatible.einsteinTensor_comm (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.einsteinTensor_comm (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (x : M) (u v : TangentSpace I x) :
     cov.einsteinTensor x u v = cov.einsteinTensor x v u := by
   rw [einsteinTensor_apply, einsteinTensor_apply, hcov.ricci_symm ht x u v,
@@ -514,7 +515,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Einstein tensor is divergence-free for a torsion-free metric connection, in every
 signature: the twice-contracted second Bianchi identity. -/
-theorem divergenceBilin_einsteinTensor (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0)
+theorem divergenceBilin_einsteinTensor (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0)
     (x : M) : cov.divergenceBilin cov.einsteinTensor x = 0 :=
   hcov.divergenceBilin_ricci_sub_scalarCurvature_smul ht x
 
@@ -535,7 +536,7 @@ theorem mdifferentiableAt_einsteinTensor (x : M) :
 /-- Matter is conserved: a solution of Einstein's equation with nonzero coupling has a
 divergence-free stress-energy tensor. Nothing is assumed of `T`; its regularity is forced by the
 equation. -/
-theorem SatisfiesEinstein.divergenceBilin_eq_zero (hcov : cov.IsMetricCompatible)
+theorem SatisfiesEinstein.divergenceBilin_eq_zero (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : cov.SatisfiesEinstein Λ κ T) (hκ : κ ≠ 0) (x : M) :

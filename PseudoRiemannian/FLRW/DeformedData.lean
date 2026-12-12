@@ -28,7 +28,7 @@ take smooth seeds `ψ₁, …, ψ_k` with transverse-traceless deformations `U�
 
 They satisfy the Einstein constraint equations exactly for every `(q, p)`
 (`satisfiesConstraints_deformed`, the constraint completion
-`CovariantDerivative.IsMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`). At
+`CovariantDerivative.IsPseudoMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`). At
 `(q, p) = 0` they are the FLRW data, with `ρ = ρ₀` by `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3` and
 `j = 0`. The scalar curvature, `|S|²` and `|div S|²` are continuous in `((q, p), x)`
 (`PseudoRiemannian.continuousAt_perturbation`), so by the tube lemma on the compact `S³`, for
@@ -291,7 +291,7 @@ theorem deformedShear_of_axialSum_eq_zero (q : Fin k → ℝ) {p : Fin k → ℝ
 Hamiltonian constraint. -/
 noncomputable def deformedDensity (Λ G H₀ : ℝ) (q p : Fin k → ℝ) (x : S³) : ℝ :=
   letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-  ((CovariantDerivative.leviCivitaConnection (𝓡 3) S³).scalarCurvature x + 6 * H₀ ^ 2 -
+  ((CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).scalarCurvature x + 6 * H₀ ^ 2 -
     PseudoInnerProductSpace.metricNormSq (deformedShear ha hψ q p x) - 2 * Λ) / (16 * π * G)
 
 /-- The dust momentum density `j = div_{γ(q)} S(q, p) / (8πG)`: the momentum density for which
@@ -300,7 +300,8 @@ noncomputable def deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
     TangentSpace (𝓡 3) x →L[ℝ] ℝ :=
   letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   (8 * π * G)⁻¹ •
-    (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).divergenceBilin (deformedShear ha hψ q p) x
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).divergenceBilin
+      (deformedShear ha hψ q p) x
 
 end
 
@@ -309,14 +310,14 @@ end
 constant `Λ`, coupling `8πG` and the dust densities `ρ`, `j`. -/
 theorem satisfiesConstraints_deformed {G : ℝ} (hG : G ≠ 0) (Λ H₀ : ℝ) (q p : Fin k → ℝ) :
     letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-    (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
+    (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
       (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
         TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) + deformedShear ha hψ q p x)
       Λ (8 * π * G) (deformedDensity ha hψ Λ G H₀ q p) (deformedCurrent ha hψ G q p) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   have hκ : 8 * π * G ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hG
-  have h := (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3)
-    (M := S³)).isMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul hκ (-H₀) 1 Λ
+  have h := (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3)
+    (M := S³)).isPseudoMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul hκ (-H₀) 1 Λ
     (S := deformedShear ha hψ q p) (metricTrace_deformedShear ha hψ q p)
     (fun x ↦ (contMDiff_deformedShear ha hψ q p x).mdifferentiableAt (by simp))
   simp only [one_smul, finrank_euclideanSpace_fin, one_pow, one_mul, one_div] at h
@@ -333,12 +334,12 @@ near `x`. -/
 theorem scalarCurvature_deformedMetric {q : Fin k → ℝ} {x : S³}
     (hx : ∀ᶠ y in 𝓝 x, axialSum a ψ q y = 0) :
     (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-      (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).scalarCurvature x) = 6 / a ^ 2 := by
+      (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).scalarCurvature x) = 6 / a ^ 2 := by
   refine (scalarCurvature_congr_of_eventuallyEq (g₂ := roundMetric ha)
     (hx.mono fun y hy ↦ deformedMetric_metric_of_axialSum_eq_zero ha hψ hy)).trans ?_
   let _ := (roundMetric ha).toPseudoInnerProductSpace
   have := scalarCurvature_smul_coe_sphere (V := ℝ⁴) (n := 3) ha
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3)) x
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3)) x
   rw [this]
   norm_num
 
@@ -368,7 +369,7 @@ theorem deformedCurrent_of_eventually (G : ℝ) (q : Fin k → ℝ) {p : Fin k �
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   have hS := (contMDiff_deformedShear ha hψ q p x).mdifferentiableAt (by simp)
   have h0 := CovariantDerivative.divergenceBilin_eq_zero_of_eventually
-    (cov := CovariantDerivative.leviCivitaConnection (𝓡 3) S³) hS
+    (cov := CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³) hS
     (hp.mono fun y hy ↦ deformedShear_of_axialSum_eq_zero ha hψ q hy)
   simp only [deformedCurrent]
   rw [h0, smul_zero]
@@ -410,10 +411,10 @@ theorem inner_sharpL_deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
         (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x) (deformedCurrent ha hψ G q p x))) =
       (8 * π * G)⁻¹ ^ 2 * (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
         inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
-            ((CovariantDerivative.leviCivitaConnection (𝓡 3) S³).divergenceBilin
+            ((CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).divergenceBilin
               (deformedShear ha hψ q p) x))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
-            ((CovariantDerivative.leviCivitaConnection (𝓡 3) S³).divergenceBilin
+            ((CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).divergenceBilin
               (deformedShear ha hψ q p) x))) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   simp only [deformedCurrent, map_smul, PseudoInnerProductSpace.inner_smul_left,
@@ -497,7 +498,7 @@ theorem eventually_deformedData {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (hρ₀ :
       letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace
       (∀ x, (deformedMetric ha hψ qp.1).metric x =
         (roundMetric ha).metric x + axialSum a ψ qp.1 x) ∧
-      (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
+      (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
         (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
             deformedShear ha hψ qp.1 qp.2 x)
@@ -535,14 +536,14 @@ theorem exists_deformedData_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (
     ∃ ψ : Fin k → ℝ → ℝ, ∃ hψ : ∀ i, ContDiff ℝ ∞ (ψ i),
       (∀ i, ∃ p : S³, axialTT a (ψ i) p ≠ 0) ∧
       (letI := (roundMetric ha.ne').toPseudoInnerProductSpace
-        ∀ i, (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).IsTransverseTraceless
+        ∀ i, (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).IsTransverseTraceless
           (axialTT a (ψ i))) ∧
       (∀ i j (p : S³), i ≠ j → axialTT a (ψ i) p = 0 ∨ axialTT a (ψ j) p = 0) ∧
       (∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
         letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
         (∀ x, (deformedMetric ha.ne' hψ qp.1).metric x =
           (roundMetric ha.ne').metric x + axialSum a ψ qp.1 x) ∧
-        (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
+        (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
           (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
               deformedShear ha.ne' hψ qp.1 qp.2 x)
@@ -569,7 +570,7 @@ theorem exists_deformedData_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (
       hx (arccos_mem_Ioo_of_mul_mem_Ioo ha h₀ h₀₁ h₁ (hsupp i hi))⟩
   · let _ := (roundMetric ha.ne').toPseudoInnerProductSpace
     exact fun i ↦ isTransverseTraceless_axialTT ha.ne' ((hψ i).of_le (by simp))
-      (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3))
+      (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3))
   · by_contra hcon
     obtain ⟨hpi, hpj⟩ := not_or.mp hcon
     exact Set.disjoint_left.mp (hdisj i j hij) (hmem i p hpi) (hmem j p hpj)

@@ -19,9 +19,9 @@ derivative of `⟪σ, τ⟫` is `⟪∇σ, τ⟫ + ⟪σ, ∇τ⟫` for the cova
 
 ## Main statements
 
-* `CovariantDerivative.derivMetricTensor_pullback`: the derivative of the metric pulls back.
-* `CovariantDerivative.IsMetricCompatible.pullback`: metric connections pull back.
-* `CovariantDerivative.IsMetricCompatible.deriv_inner_covDerivAlong`: the product rule along a
+* `CovariantDerivative.derivPseudoMetricTensor_pullback`: the derivative of the metric pulls back.
+* `CovariantDerivative.IsPseudoMetricCompatible.pullback`: metric connections pull back.
+* `CovariantDerivative.IsPseudoMetricCompatible.deriv_inner_covDerivAlong`: the product rule along a
   curve.
 -/
 
@@ -48,21 +48,21 @@ variable
 
 /-- The covariant derivative of the metric for the pullback connection along `f` is that of the
 original connection in the direction of the derivative of `f`. -/
-theorem derivMetricTensor_pullback (cov : CovariantDerivative I' F V)
+theorem derivPseudoMetricTensor_pullback (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (x : M) (v w : ((f : M → M') *ᵖ V) x)
     (u : TangentSpace I x) :
-    (cov.pullback f).derivMetricTensor x v w u =
-      cov.derivMetricTensor (f x) v w (mfderiv I I' f x u) := by
+    (cov.pullback f).derivPseudoMetricTensor x v w u =
+      cov.derivPseudoMetricTensor (f x) v w (mfderiv I I' f x u) := by
   change V (f x) at v w
   let σ := extend F (show V (f x) from v)
   let τ := extend F (show V (f x) from w)
   have hσ : MDiffAt (T% σ) (f x) := mdifferentiableAt_extend I' F _
   have hτ : MDiffAt (T% τ) (f x) := mdifferentiableAt_extend I' F _
   have hf := f.contMDiff.mdifferentiable (by simp) x
-  have hl := (cov.pullback f).derivMetricTensor_apply (X := fun _ ↦ u) x
+  have hl := (cov.pullback f).derivPseudoMetricTensor_apply (X := fun _ ↦ u) x
     (hσ.pullback_section hf) (hτ.pullback_section hf)
-  have hr := cov.derivMetricTensor_apply (X := fun _ ↦ mfderiv I I' f x u) (f x) hσ hτ
-  have hd := mvfderiv_comp x (hσ.inner_bundle hτ) hf
+  have hr := cov.derivPseudoMetricTensor_apply (X := fun _ ↦ mfderiv I I' f x u) (f x) hσ hτ
+  have hd := mvfderiv_comp x (hσ.pseudoInner_bundle hτ) hf
   have hσc := cov.pullback_apply_section f hσ
   have hτc := cov.pullback_apply_section f hτ
   simp only [σ, τ, extend_apply_self] at hl hr
@@ -73,20 +73,20 @@ theorem derivMetricTensor_pullback (cov : CovariantDerivative I' F V)
   rfl
 
 /-- A metric-compatible connection pulls back to a metric-compatible connection. -/
-theorem IsMetricCompatible.pullback {cov : CovariantDerivative I' F V}
-    (hcov : cov.IsMetricCompatible) (f : C^1⟮I, M; I', M'⟯) :
-    (cov.pullback f).IsMetricCompatible := by
-  rw [isMetricCompatible_iff_derivMetricTensor_eq_zero] at hcov ⊢
+theorem IsPseudoMetricCompatible.pullback {cov : CovariantDerivative I' F V}
+    (hcov : cov.IsPseudoMetricCompatible) (f : C^1⟮I, M; I', M'⟯) :
+    (cov.pullback f).IsPseudoMetricCompatible := by
+  rw [isPseudoMetricCompatible_iff_derivPseudoMetricTensor_eq_zero] at hcov ⊢
   funext x
   ext v w u
-  rw [derivMetricTensor_pullback]
-  change cov.derivMetricTensor (f x) v w (mfderiv I I' f x u) = 0
+  rw [derivPseudoMetricTensor_pullback]
+  change cov.derivPseudoMetricTensor (f x) v w (mfderiv I I' f x u) = 0
   rw [hcov]
   rfl
 
 /-- The product rule for the metric pairing of two sections along a curve. -/
-theorem IsMetricCompatible.deriv_inner_covDerivAlong {cov : CovariantDerivative I' F V}
-    (hcov : cov.IsMetricCompatible) (γ : C^1⟮𝓘(ℝ), ℝ; I', M'⟯)
+theorem IsPseudoMetricCompatible.deriv_inner_covDerivAlong {cov : CovariantDerivative I' F V}
+    (hcov : cov.IsPseudoMetricCompatible) (γ : C^1⟮𝓘(ℝ), ℝ; I', M'⟯)
     {σ τ : Π t, ((γ : ℝ → M') *ᵖ V) t} {t : ℝ}
     (hσ : MDifferentiableAt 𝓘(ℝ) (𝓘(ℝ).prod 𝓘(ℝ, F))
       (fun t ↦ (⟨t, σ t⟩ : TotalSpace F ((γ : ℝ → M') *ᵖ V))) t)

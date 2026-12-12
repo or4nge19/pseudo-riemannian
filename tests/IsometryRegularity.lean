@@ -50,11 +50,11 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff
 shear taken only as a `C²` map. -/
 theorem isEinsteinVacuum_shearMetric_of_two :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
+    (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
+  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).satisfiesEinstein_mpullbackBilin_of_two (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent ((shear F).contMDiff.of_le le_top) rfl
+    isPseudoLeviCivitaConnection_trivialTangent ((shear F).contMDiff.of_le le_top) rfl
     (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
   rwa [mpullbackBilin_zero] at h
 

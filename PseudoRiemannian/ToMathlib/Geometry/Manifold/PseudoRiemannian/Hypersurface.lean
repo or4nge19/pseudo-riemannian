@@ -258,7 +258,7 @@ variable [FiniteDimensional ℝ E'] [IsManifold I 2 M] [IsManifold J 2 N]
 omit [IsManifold I 2 M] in
 /-- The derivative of a unit normal is tangent: `⟪D̄_u ν, ν⟫ = 0`, since `⟪ν, ν⟫` is
 constant. -/
-theorem inner_pullback_self (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetricCompatible)
+theorem inner_pullback_self (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsPseudoMetricCompatible)
     (x : M) (u : TangentSpace I x) : inner ℝ (covN.pullback ι ν x u) (ν x) = 0 := by
   have hd := (hcovN.pullback ι).mvfderiv_inner_eq (fun _ ↦ u) (hν.mdifferentiableAt x)
     (hν.mdifferentiableAt x)
@@ -269,7 +269,8 @@ theorem inner_pullback_self (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetric
 
 /-- The normal component of the induced derivative is the second fundamental form:
 `⟪D̄_u (dι V), ν⟫ = B(u, V x)` (O'Neill, Lemma 4.19). -/
-theorem inner_pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (hcovN : covN.IsMetricCompatible)
+theorem inner_pullback_mfderivAlong (hν : IsUnitNormal ι ν ε)
+    (hcovN : covN.IsPseudoMetricCompatible)
     {x : M} (hι : ContMDiffAt I J 2 ι x) {V : Π y, TangentSpace I y} (hV : MDiffAt (T% V) x)
     (u : TangentSpace I x) :
     inner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (V y)) x u) (ν x) =
@@ -287,14 +288,14 @@ theorem inner_pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (hcovN : covN.
 /-- The second fundamental form is symmetric (O'Neill, Lemma 4.19), by the torsion identity of
 the induced connection. -/
 theorem secondFundamentalForm_comm (hν : IsUnitNormal ι ν ε)
-    (hcovN : covN.IsLeviCivitaConnection) {x : M} (hι : ContMDiffAt I J 2 ι x)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {x : M} (hι : ContMDiffAt I J 2 ι x)
     (u v : TangentSpace I x) :
     covN.secondFundamentalForm ι ν x u v = covN.secondFundamentalForm ι ν x v u := by
   have hU := mdifferentiableAt_extend I E u
   have hV := mdifferentiableAt_extend I E v
   have key := covN.pullback_mfderivAlong_sub hcovN.torsion ι hι hU hV
-  have h1 := hν.inner_pullback_mfderivAlong hcovN.isMetricCompatible hι hV u
-  have h2 := hν.inner_pullback_mfderivAlong hcovN.isMetricCompatible hι hU v
+  have h1 := hν.inner_pullback_mfderivAlong hcovN.isPseudoMetricCompatible hι hV u
+  have h2 := hν.inner_pullback_mfderivAlong hcovN.isPseudoMetricCompatible hι hU v
   simp only [extend_apply_self] at key h1 h2
   have h3 := congrArg (fun z ↦ inner ℝ z (ν x)) key
   simp only [PseudoInnerProductSpace.inner_sub_left, h1, h2, hν.inner_mfderivAlong_left] at h3
@@ -305,7 +306,7 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
 /-- The shape tensor of a hypersurface is `II(u, v) = ε B(u, v) ν` (O'Neill, proof of
 Corollary 4.20). -/
 theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsMetricCompatible) (x : M) (u v : TangentSpace I x) :
+    (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     h.shapeTensor covN x u v = (ε * covN.secondFundamentalForm ι ν x u v) • ν x := by
   have : FiniteDimensional ℝ (((ι : M → N) *ᵖ (TangentSpace J)) x) :=
     inferInstanceAs (FiniteDimensional ℝ E')
@@ -322,7 +323,7 @@ theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion �
 /-- The second fundamental form is the normal component of the shape tensor (O'Neill,
 Definition 4.18): `⟪II(u, v), ν⟫ = B(u, v)`. -/
 theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsMetricCompatible) (x : M) (u v : TangentSpace I x) :
+    (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     inner ℝ (h.shapeTensor covN x u v) (ν x) = covN.secondFundamentalForm ι ν x u v := by
   rw [hν.shapeTensor_eq h hcovN, PseudoInnerProductSpace.real_inner_smul_left, hν.inner_self]
   linear_combination covN.secondFundamentalForm ι ν x u v * hν.mul_self
@@ -345,7 +346,7 @@ theorem secondFundamentalForm_neg (hν : IsUnitNormal ι ν ε) (x : M) :
 omit [IsManifold I 2 M] in
 /-- The shape operator `S u = -D̄_u ν` (O'Neill, Lemma 4.19) is tangent: `dι (S u) = -D̄_u ν`. -/
 theorem mfderivAlong_shapeOperator (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsMetricCompatible) (x : M) (u : TangentSpace I x) :
+    (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u : TangentSpace I x) :
     mfderivAlong I J ι x (covN.shapeOperator ι ν x u) = -covN.pullback ι ν x u := by
   have : FiniteDimensional ℝ (((ι : M → N) *ᵖ (TangentSpace J)) x) :=
     inferInstanceAs (FiniteDimensional ℝ E')
@@ -365,12 +366,12 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 
 /-- The **Gauss formula** of a hypersurface: `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y x) ν`. -/
 theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u =
       mfderivAlong I J ι x (cov Y x u) +
         (ε * covN.secondFundamentalForm ι ν x u (Y x)) • ν x := by
-  rw [h.pullback_mfderivAlong hcovN hcov hY u, hν.shapeTensor_eq h hcovN.isMetricCompatible]
+  rw [h.pullback_mfderivAlong hcovN hcov hY u, hν.shapeTensor_eq h hcovN.isPseudoMetricCompatible]
 
 end Weingarten
 
@@ -395,7 +396,7 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [T2Space M] [IsMan
 `⟪R(u, v) w, t⟫ = ⟪R̄(dι u, dι v) dι w, dι t⟫ + ε (B(u, t) B(v, w) - B(u, w) B(v, t))`, in the
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`. -/
 theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) (x : M)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w t : TangentSpace I x) :
     inner ℝ (cov.curvatureTensor x u v w) t =
       inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
@@ -403,7 +404,7 @@ theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImme
         ε * (covN.secondFundamentalForm ι ν x u t * covN.secondFundamentalForm ι ν x v w -
           covN.secondFundamentalForm ι ν x u w * covN.secondFundamentalForm ι ν x v t) := by
   rw [h.inner_curvatureTensor hcovN hcov]
-  simp only [hν.shapeTensor_eq h hcovN.isMetricCompatible,
+  simp only [hν.shapeTensor_eq h hcovN.isPseudoMetricCompatible,
     PseudoInnerProductSpace.real_inner_smul_left,
     PseudoInnerProductSpace.inner_smul_right, hν.inner_self]
   linear_combination (covN.secondFundamentalForm ι ν x u t * covN.secondFundamentalForm ι ν x v w -
@@ -442,7 +443,7 @@ theorem contMDiff_secondFundamentalForm (hν : IsUnitNormal ι ν ε) (hι : Con
   have hWy := (hW y hy).contMDiffAt (hs'.mem_nhds hy)
   have h1 := (hDν y).clm_bundle_apply hVy
   have h2 := (hι y).contMDiffAt_mfderiv_section (f := ι) (m := 1) hWy (by norm_num)
-  have h3 := (h1.inner_bundle h2).neg
+  have h3 := (h1.pseudoInner_bundle h2).neg
   rw [contMDiffWithinAt_totalSpace]
   refine ⟨contMDiffWithinAt_id, ?_⟩
   refine h3.contMDiffWithinAt.congr_of_eventuallyEq_of_mem ?_ hy
@@ -475,7 +476,7 @@ of the ambient curvature on tangent vectors is the antisymmetrized derivative of
 fundamental form, `⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`, in the convention
 `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (O'Neill's `R_{XY}` is its negative). -/
 theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
-    (hcovN : covN.IsLeviCivitaConnection) (hcov : cov.IsLeviCivitaConnection) (x : M)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w : TangentSpace I x) :
     inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
         (mfderiv I J ι x w)) (ν x) =
@@ -508,23 +509,26 @@ theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsomet
           (fun z ↦ mfderivAlong I J ι z (Z z)) y (C y)) x (A x)) (ν x) =
         mvfderiv I (fun y ↦ B y (C y) (Z y)) x (A x) + B x (A x) (cov Z x (C x)) := by
     have hDZC := (covN.pullback ι).mdifferentiableAt_apply hιZ hC
-    have hd := (hcovN.isMetricCompatible.pullback ι).mvfderiv_inner_eq A hDZC
+    have hd := (hcovN.isPseudoMetricCompatible.pullback ι).mvfderiv_inner_eq A hDZC
       (hν.mdifferentiableAt x)
     have hev : (fun y ↦ inner ℝ ((covN.pullback ι) (fun z ↦ mfderivAlong I J ι z (Z z)) y (C y))
         (ν y)) =ᶠ[𝓝 x] fun y ↦ B y (C y) (Z y) := by
       filter_upwards [hZev] with y hy
-      exact hν.inner_pullback_mfderivAlong hcovN.isMetricCompatible (h.contMDiffAt y (by simp))
+      exact hν.inner_pullback_mfderivAlong hcovN.isPseudoMetricCompatible
+        (h.contMDiffAt y (by simp))
         hy (C y)
     simp only at hd
     rw [hev.mvfderiv_eq, hν.pullback_mfderivAlong h hcovN hcov hZ1 (C x),
       PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.real_inner_smul_left,
-      PseudoInnerProductSpace.inner_comm (ν x), hν.inner_pullback_self hcovN.isMetricCompatible,
+      PseudoInnerProductSpace.inner_comm (ν x),
+        hν.inner_pullback_self hcovN.isPseudoMetricCompatible,
       mul_zero, add_zero, PseudoInnerProductSpace.inner_comm (mfderivAlong I J ι x _)] at hd
     rw [show B x (A x) (cov Z x (C x)) =
       -inner ℝ (covN.pullback ι ν x (A x)) (mfderivAlong I J ι x (cov Z x (C x))) from
       CovariantDerivative.secondFundamentalForm_apply covN ι ν x _ _]
     linarith
-  have hbr := hν.inner_pullback_mfderivAlong hcovN.isMetricCompatible (h.contMDiffAt x (by simp))
+  have hbr := hν.inner_pullback_mfderivAlong hcovN.isPseudoMetricCompatible
+    (h.contMDiffAt x (by simp))
     hZ1 (mlieBracket I X Y x)
   have hR := (covN.pullback ι).curvatureTensor_apply hX hY hιZ
   have hbridge : inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)

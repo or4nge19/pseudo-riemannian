@@ -603,7 +603,8 @@ variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpa
 (`IsAxialFamily.metricTrace_fderiv_axialForm`, `F'(u) ε ⟪ξ, V⟫`) minus the normal terms
 `DT(ι)(V, ι) = (F' u² + 2uF + uΦ' + Φ) ⟪ξ, V⟫` and `T(ι, V) = T(V, ι) = (uF + Φ) ⟪ξ, V⟫`. -/
 theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hA : IsAxialFamily e 𝒜)
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hA : IsAxialFamily e 𝒜)
     (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (x : M) (v : TangentSpace I x) :
     cov.divergenceBilin (pullbackBilin I ι (axialForm e 𝒜 F Φ ∘ ι)) x v =
       ((c * inner ℝ e e - inner ℝ e (ι x) ^ 2) * deriv F (inner ℝ e (ι x)) -
@@ -658,7 +659,8 @@ of the axial form with coefficients `axialRadial`, `axialAngular` is transverse-
 Levi-Civita connection: trace-free by `metricTrace_pullbackBilin_axialForm`, divergence-free
 by `divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
 theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) (hA : IsAxialFamily e 𝒜)
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hA : IsAxialFamily e 𝒜)
     (hε : inner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
     cov.IsTransverseTraceless (pullbackBilin I ι
       (axialForm e 𝒜 (axialRadial c (inner ℝ e e) (Module.finrank ℝ E) ψ)

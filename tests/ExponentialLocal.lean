@@ -31,16 +31,16 @@ among the nearby initial vectors. No two-point chart is supplied as input. -/
 example (p : dS₂) :
     ∃ U : Set dS₂, IsOpen U ∧ p ∈ U ∧
       ∃ V : Set (TangentBundle (𝓡 2) dS₂), IsOpen V ∧
-        V ⊆ (leviCivitaConnection (𝓡 2) dS₂).expDomain ∧
+        V ⊆ (pseudoLeviCivitaConnection (𝓡 2) dS₂).expDomain ∧
         ∃ L : dS₂ × dS₂ → TangentBundle (𝓡 2) dS₂,
           ContMDiffOn ((𝓡 2).prod (𝓡 2)) (𝓡 2).tangent 2 L (U ×ˢ U) ∧
           (∀ q ∈ U, L (q, q) = ⟨q, 0⟩) ∧
           ∀ q ∈ U, ∀ r ∈ U,
             L (q, r) ∈ V ∧ (L (q, r)).proj = q ∧
-            (leviCivitaConnection (𝓡 2) dS₂).exp (L (q, r)) = r ∧
+            (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp (L (q, r)) = r ∧
             ∀ v ∈ V, v.proj = q →
-              (leviCivitaConnection (𝓡 2) dS₂).exp v = r → v = L (q, r) := by
-  let cov := leviCivitaConnection (𝓡 2) dS₂
+              (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp v = r → v = L (q, r) := by
+  let cov := pseudoLeviCivitaConnection (𝓡 2) dS₂
   obtain ⟨U, hU, hpU, Φ, -, hVD, hUT, heq, hdiag⟩ :=
     cov.exists_partialDiffeomorph_proj_exp (n := 2) (by norm_num) p
   refine ⟨U, hU, hpU, Φ.source, Φ.open_source, hVD, Φ.symm,

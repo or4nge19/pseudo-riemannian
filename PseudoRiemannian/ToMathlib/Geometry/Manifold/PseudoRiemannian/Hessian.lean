@@ -19,10 +19,10 @@ torsion assumption is made, and the identities hold in every signature.
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.cov_gradient`: `∇ grad f = (H^f)♯`.
-* `CovariantDerivative.IsMetricCompatible.hessian_eq_inner_cov_gradient`:
+* `CovariantDerivative.IsPseudoMetricCompatible.cov_gradient`: `∇ grad f = (H^f)♯`.
+* `CovariantDerivative.IsPseudoMetricCompatible.hessian_eq_inner_cov_gradient`:
   `H^f(u, v) = ⟪∇_u grad f, v⟫`.
-* `CovariantDerivative.IsMetricCompatible.laplacian_eq_trace_hessian`: `Δf = tr (H^f)♯`.
+* `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_trace_hessian`: `Δf = tr (H^f)♯`.
 
 ## References
 
@@ -35,7 +35,7 @@ public section
 open Bundle NormedSpace PseudoRiemannian
 open scoped Manifold ContDiff
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -44,7 +44,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  (hcov : cov.IsMetricCompatible) {f : M → ℝ} {x : M}
+  (hcov : cov.IsPseudoMetricCompatible) {f : M → ℝ} {x : M}
 
 include hcov
 
@@ -70,4 +70,4 @@ theorem laplacian_eq_trace_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
         (cov.hessian (trivial I M ℝ) f x)).toLinearMap := by
   rw [laplacian_apply, hcov.cov_gradient hf]
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

@@ -21,10 +21,10 @@ identities, in every signature.
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.cov_gradient_symmetric`:
+* `CovariantDerivative.IsPseudoMetricCompatible.cov_gradient_symmetric`:
   `⟪∇_v grad f, w⟫ = ⟪∇_w grad f, v⟫`.
-* `CovariantDerivative.IsMetricCompatible.cov_gradient_self_eq_zero_of_eikonal`: a null gradient
-  field is affinely geodesic.
+* `CovariantDerivative.IsPseudoMetricCompatible.cov_gradient_self_eq_zero_of_eikonal`: a null
+  gradient field is affinely geodesic.
 
 ## Tags
 
@@ -36,7 +36,7 @@ public section
 open Bundle PseudoRiemannian PseudoInnerProductSpace Filter
 open scoped Manifold ContDiff Topology
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -48,7 +48,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The covariant derivative of a gradient is symmetric: a gradient congruence has no twist. The
 signature of the metric does not enter. -/
-theorem cov_gradient_symmetric (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+theorem cov_gradient_symmetric (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hf : CMDiffAt 2 f x) (v w : TangentSpace I x) :
     inner ℝ (cov (gradient I f) x v) w = inner ℝ (cov (gradient I f) x w) v := by
   rw [← hm.hessian_eq_inner_cov_gradient hf, ← hm.hessian_eq_inner_cov_gradient hf]
@@ -57,7 +57,8 @@ theorem cov_gradient_symmetric (hm : cov.IsMetricCompatible) (ht : cov.torsion x
 
 /-- A null gradient field is affinely geodesic. Only the eikonal equation near the point is
 used. -/
-theorem cov_gradient_self_eq_zero_of_eikonal (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+theorem cov_gradient_self_eq_zero_of_eikonal (hm : cov.IsPseudoMetricCompatible)
+    (ht : cov.torsion x = 0)
     (hf : CMDiffAt 2 f x)
     (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (gradient I f y) (gradient I f y) = 0) :
     cov (gradient I f) x (gradient I f x) = 0 := by
@@ -65,4 +66,4 @@ theorem cov_gradient_self_eq_zero_of_eikonal (hm : cov.IsMetricCompatible) (ht :
   rw [hm.cov_gradient_symmetric ht hf, inner_comm]
   exact hm.inner_cov_eq_zero_of_null hf.mdifferentiableAt_gradient hnull w
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

@@ -138,7 +138,7 @@ theorem hessian_unitTime [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace �
       timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
     [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
     {cov : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) {a : ℝ → ℝ} (b : J) (hb : ContDiffAt ℝ 2 a b) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) {a : ℝ → ℝ} (b : J) (hb : ContDiffAt ℝ 2 a b) :
     (cov.hessian (trivial 𝓘(ℝ, ℝ) J ℝ) (a ∘ Subtype.val) b (unitTime J b)
       (unitTime J b) : ℝ) = deriv (deriv a) b := by
   have hda : DifferentiableAt ℝ (fderiv ℝ a) b :=
@@ -208,9 +208,10 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
       ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
         fun _ _ _ ↦ rfl⟩
-    letI := contMDiffCovariantDerivative_leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+    letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)
-    (leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+      (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
         Λ κ (perfectFluid ρ p (liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : V) 1) (unitTime J))) ↔
       ∀ x : J × Metric.sphere (0 : V) 1,
         3 * (deriv a x.1 ^ 2 + 1) / a x.1 ^ 2 - Λ = κ * ρ x ∧
@@ -222,7 +223,7 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
     ⟨(base J).metric, (base J).contMDiff.of_le (by simp), fun _ _ _ ↦ rfl⟩
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _) :=
     .of_le (n := 1 + 1) (by norm_num)
-  have := contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ) J (n := 1)
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) J (n := 1)
   have : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) (1 + 1)
       (ℝ × EuclideanSpace ℝ (Fin 3))
       (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
@@ -233,24 +234,25 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
       (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
     ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
       fun _ _ _ ↦ rfl⟩
-  have := contMDiffCovariantDerivative_leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (J × Metric.sphere (0 : V) 1) (n := 1)
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1) (a ∘ Subtype.val) :=
     isWarpedProduct_metric ha ha0
-  have hcovB := isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ) (M := J)
+  have hcovB := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) (M := J)
   have hRicF (q : Metric.sphere (0 : V) 1) :
-      (leviCivitaConnection (𝓡 3) (Metric.sphere (0 : V) 1)).ricci q =
+      (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : V) 1)).ricci q =
         (2 * 1 : ℝ) • PseudoInnerProductSpace.innerSL := by
     rw [isQuadricImmersion_coe_sphere.ricci_eq isIsometricImmersion_coe_sphere
-      (isLeviCivitaConnection_leviCivitaConnection _) q,
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) q,
       finrank_euclideanSpace_fin]
     norm_num
   refine forall_congr' fun x ↦
     (hW.einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three
-      (cov := leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1))
-      (covF := leviCivitaConnection (𝓡 3) (Metric.sphere (0 : V) 1))
-      (isLeviCivitaConnection_leviCivitaConnection _) hcovB
-      (isLeviCivitaConnection_leviCivitaConnection _) (finrank_self ℝ) finrank_euclideanSpace_fin
+      (cov := pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1))
+      (covF := pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : V) 1))
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (finrank_self ℝ)
+        finrank_euclideanSpace_fin
       (hRicF x.2) (inner_unitTime_self (inner_base J) x.1) ((contMDiff_scale ha).of_le hn x.1) Λ κ
       ρ p).trans ?_
   rw [mvfderiv_unitTime, hessian_unitTime J (inner_base J) hcovB x.1 ((ha x.1 x.1.2).of_le hn)]

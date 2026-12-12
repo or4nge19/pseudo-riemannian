@@ -19,10 +19,10 @@ The proof pairs with an arbitrary vector and uses nondegeneracy.
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.cov_sharpL`: `∇(η♯) = (∇η)♯`.
-* `CovariantDerivative.IsMetricCompatible.homBundle_flat`: `∇(σ♭) = (∇σ)♭`.
-* `CovariantDerivative.IsMetricCompatible.inner_cov_self_eq_zero`: a section of locally constant
-  length is orthogonal to its covariant derivatives.
+* `CovariantDerivative.IsPseudoMetricCompatible.cov_sharpL`: `∇(η♯) = (∇η)♯`.
+* `CovariantDerivative.IsPseudoMetricCompatible.homBundle_flat`: `∇(σ♭) = (∇σ)♭`.
+* `CovariantDerivative.IsPseudoMetricCompatible.inner_cov_self_eq_zero`: a section of locally
+  constant length is orthogonal to its covariant derivatives.
 -/
 
 public section
@@ -30,7 +30,7 @@ public section
 open Bundle FiberBundle
 open scoped Manifold ContDiff Topology
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -41,7 +41,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [∀ x, PseudoInnerProductSpace ℝ (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
   [ContMDiffVectorBundle 1 F V I] [IsContMDiffPseudoRiemannianBundle I 1 F V]
-  {cov : CovariantDerivative I F V} (hcov : cov.IsMetricCompatible)
+  {cov : CovariantDerivative I F V} (hcov : cov.IsPseudoMetricCompatible)
 
 variable [∀ x, T2Space (V x)] [∀ x, FiniteDimensional ℝ (V x)]
 
@@ -110,4 +110,4 @@ theorem inner_cov_self_eq_zero {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T%
   rw [PseudoInnerProductSpace.inner_comm (σ x)] at h
   linarith
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

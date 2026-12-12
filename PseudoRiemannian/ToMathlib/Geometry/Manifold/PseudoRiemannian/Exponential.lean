@@ -14,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coor
 For the Levi-Civita connection of a pseudo-Riemannian manifold of any signature, the differential
 of `exp_p` preserves the pairing with the radial direction on a ball around `0` in `T_pM`:
 `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`
-(`CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`). In particular `exp_p`
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.exists_inner_mfderiv_exp`). In particular `exp_p`
 preserves the length of radial vectors, in every causal character.
 
 The proof is O'Neill's two-parameter variation `exp_p (t (v + s w))`, read in the chart at `p`,
@@ -33,10 +33,10 @@ symmetry of `Γ` and of `d²G`, the derivative of `t ↦ t g(dG(t y) y, dG(t y) 
   `PseudoRiemannian.hasDerivAt_apply_apply_christoffel`: metric compatibility of the Christoffel
   symbols, pointwise and along a curve.
 * `PseudoRiemannian.apply_fderiv_self_fderiv_eq`: the **Gauss lemma** in coordinates.
-* `CovariantDerivative.IsLeviCivitaConnection.exists_extChartAt_exp`: `exp_p` read in the chart at
-  `p` on a ball, with its geodesic equations and the readout of `d(exp_p)`;
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_extChartAt_exp`: `exp_p` read in the
+  chart at `p` on a ball, with its geodesic equations and the readout of `d(exp_p)`;
   `exists_extChartAt_exp_of_mem_nhds` on a ball mapped into a given neighbourhood of `p`.
-* `CovariantDerivative.IsLeviCivitaConnection.exists_inner_mfderiv_exp`: the **Gauss lemma**
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_inner_mfderiv_exp`: the **Gauss lemma**
   (O'Neill, Lemma 5.1) on a ball around `0` in `T_pM`.
 
 ## Implementation notes
@@ -264,7 +264,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {n : ℕ∞} [IsManifold I (n + 2) M] [cov.ContMDiffCovariantDerivative n]
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -277,7 +277,7 @@ manifold, `C^n` on a `C^(n+2)` manifold (`2 ≤ n`), there are `r > 0` and a `C^
 `d²G(y)(y, y) = -Γ(dG(y) y, dG(y) y)` of the metric in the chart, and the chart readout of
 `d(exp_p)_v` is `dG(v)`. Here `G = X(φ p, ·)` (`CovariantDerivative.exists_exp_eq_extChartAt_symm`)
 and the rays are geodesics (`CovariantDerivative.exp_smul_velocity`). -/
-theorem exists_extChartAt_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :
+theorem exists_extChartAt_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ G : E → E, ContDiffOn ℝ n G (ball 0 r) ∧
       (∀ y ∈ ball (0 : E) r, G y ∈ (extChartAt I p).target ∧
         cov.exp ⟨p, y⟩ = (extChartAt I p).symm (G y)) ∧
@@ -411,7 +411,7 @@ theorem exists_extChartAt_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n)
 
 /-- `exp_p` read in the chart at `p`, on a small ball: `exists_extChartAt_exp` with the ball
 shrunk so that `exp_p` maps it into a prescribed neighbourhood `s` of `p`. -/
-theorem exists_extChartAt_exp_of_mem_nhds (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n)
+theorem exists_extChartAt_exp_of_mem_nhds (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n)
     (p : M) {s : Set M} (hs : s ∈ 𝓝 p) :
     ∃ r > (0 : ℝ), ∃ G : E → E, ContDiffOn ℝ n G (ball 0 r) ∧
       (∀ y ∈ ball (0 : E) r, G y ∈ (extChartAt I p).target ∧
@@ -442,7 +442,7 @@ theorem exists_extChartAt_exp_of_mem_nhds (hcov : cov.IsLeviCivitaConnection) (h
 the coordinate statement
 `PseudoRiemannian.apply_fderiv_self_fderiv_eq` for `exp_p` read in the chart at `p`, whose rays are
 geodesics (`CovariantDerivative.exp_smul_velocity`). -/
-theorem exists_inner_mfderiv_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :
+theorem exists_inner_mfderiv_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∀ v ∈ ball (0 : E) r, ∀ w : E,
       inner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v v)
           (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v w) =
@@ -479,6 +479,6 @@ theorem exists_inner_mfderiv_exp (hcov : cov.IsLeviCivitaConnection) (hn : 2 ≤
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 end Manifold

@@ -66,7 +66,7 @@ fields of an affine null geodesic congruence, the area density `A = √det G` sa
 expansion and the trace-free screen block at `γ 0` in any adapted frame `o`. The proof combines
 `hasDerivAt_cutArea`, `raychaudhuri_null` and the one-variable Peano form
 `tendsto_inv_sub_sq_smul_sub_sub_smul_of_eventually_hasDerivAt`. -/
-theorem tendsto_cutArea_sub_div_sq (hm : cov.IsMetricCompatible)
+theorem tendsto_cutArea_sub_div_sq (hm : cov.IsPseudoMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
     (c : ∀ t : ℝ, Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
     (o : Basis (Option (Option ι)) ℝ (TangentSpace I (γ 0)))
@@ -107,7 +107,7 @@ theorem tendsto_cutArea_sub_div_sq (hm : cov.IsMetricCompatible)
 screen block of `∇X` vanishes at `γ 0` (expansion, shear and twist zero), then
 `(A(t) - A(0)) / t² → -A(0) Ric(X, X) / 2` for the area density `A = √det G` of Lie-transported
 connecting fields. This is `tendsto_cutArea_sub_div_sq` with `θ = 0`, `σ = 0`. -/
-theorem tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero (hm : cov.IsMetricCompatible)
+theorem tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero (hm : cov.IsPseudoMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
     (c : ∀ t : ℝ, Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
     (o : Basis (Option (Option ι)) ℝ (TangentSpace I (γ 0)))

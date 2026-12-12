@@ -20,7 +20,8 @@ coordinate `z = φ x`: its *connection coefficients* `Γ(z)(u, w) ∈ F` are the
 $\nabla_{\partial_u} \sigma_w$ at `φ⁻¹ z`, for the coordinate field $\partial_u$ and the frame
 section $\sigma_w$. On the tangent bundle these are the Christoffel symbols of `∇` in the chart
 (O'Neill, Definition 3.12, here for any connection); for a Levi-Civita connection they are given by
-the Koszul formula (`CovariantDerivative.IsLeviCivitaConnection.connectionCoeff_eq_christoffel`).
+the Koszul formula
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`).
 
 The covariant derivative is the coordinate derivative plus the coefficients (O'Neill,
 Proposition 3.13(1)), and the curvature tensor is

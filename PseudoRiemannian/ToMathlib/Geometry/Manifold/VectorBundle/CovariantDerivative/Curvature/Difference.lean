@@ -29,7 +29,7 @@ For two torsion-free connections on `TM` the torsion term drops and the Ricci co
 `Ric'(v, w) = Ric(v, w) + tr (u ↦ (∇_u D)(v, w)) - tr (u ↦ (∇_v D)(u, w))
   + tr (u ↦ D(u, D(v, w))) - tr (u ↦ D(v, D(u, w)))`. The first-order part is the Palatini
 identity once `D` is the first variation of a Levi-Civita connection
-(`CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_ricci`).
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.hasDerivAt_ricci`).
 
 ## Main statements
 

@@ -35,29 +35,30 @@ Any two such connections are equal (on differentiable vector fields), which is w
 *the* Levi-Civita connection on `TM`. We prove this uniqueness, construct a Levi-Civita connection
 and prove that it defines a compatible torsion-free connection. Its regularity (a `C^{n+1}` metric
 on a `C^{n+2}` manifold gives a `C^n` connection) is
-`CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection`.
+`CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection`.
 
 ## Main definitions and results
 
-* `CovariantDerivative.IsLeviCivitaConnection`: a covariant derivative `∇` on `(M, g)` is a
+* `CovariantDerivative.IsPseudoLeviCivitaConnection`: a covariant derivative `∇` on `(M, g)` is a
   Levi-Civita connection if and only if it is both torsion-free and compatible with `g`
 
-* `CovariantDerivative.IsLeviCivitaConnection.apply_eq`: the **Koszul formula**, expressing the term
-  `⟨∇ X Y, Z⟩` for all differentiable vector fields `X`, `Y` and `Z`, without reference to `∇`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.apply_eq`: the **Koszul formula**, expressing
+  the term `⟨∇ X Y, Z⟩` for all differentiable vector fields `X`, `Y` and `Z`, without reference to
+  `∇`.
 
-* `CovariantDerivative.IsLeviCivitaConnection.uniqueness`: a Levi-Civita connection on `(M, g)` is
-  uniquely determined on differentiable vector fields
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness`: a Levi-Civita connection on
+  `(M, g)` is uniquely determined on differentiable vector fields
 
-* `CovariantDerivative.leviCivitaConnection`: a choice of Levi-Civita connection on the tangent
-  bundle `TM` of a pseudo-Riemannian manifold `(M, g)`: this is unique up to the value on
+* `CovariantDerivative.pseudoLeviCivitaConnection`: a choice of Levi-Civita connection on the
+  tangent bundle `TM` of a pseudo-Riemannian manifold `(M, g)`: this is unique up to the value on
   non-differentiable vector fields. Together with
-  `CovariantDerivative.IsLeviCivitaConnection.uniqueness` this is the
+  `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness` this is the
   **fundamental theorem of pseudo-Riemannian geometry**.
   If you know the Levi-Civita connection already, you can use
-  `CovariantDerivative.IsLeviCivitaConnection` instead.
+  `CovariantDerivative.IsPseudoLeviCivitaConnection` instead.
 
-* `CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`:
-  `leviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free)
+* `CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection`:
+  `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free)
 
 ## Implementation notes
 
@@ -168,20 +169,21 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (fun (x : M) ↦ TangentSpace 
 -- with `open scoped RealInnerProductSpace`.
 local notation "⟪" X ", " Y "⟫" => fun x ↦ inner ℝ (X x) (Y x)
 
-/- TODO: The next two lemmas are workarounds for some version of https://github.com/leanprover/lean4/issues/9077
-(Instance synthesis sees through type synonyms).
+/- TODO: The next two lemmas are workarounds for some version of
+https://github.com/leanprover/lean4/issues/9077 (Instance synthesis sees through type synonyms).
 They should be removed when that issue will be fully solved. -/
 
 variable {I} in
-@[fun_prop] lemma _root_.MDifferentiable.inner_bundle' {X Y : Π x : M, TangentSpace I x}
+@[fun_prop] lemma _root_.MDifferentiable.pseudoInner_bundle' {X Y : Π x : M, TangentSpace I x}
     (hX : MDiff (T% X)) (hY : MDiff (T% Y)) : MDiff ⟪X, Y⟫ :=
-  MDifferentiable.inner_bundle hX hY
+  MDifferentiable.pseudoInner_bundle hX hY
 
 variable {I} in
-@[fun_prop] lemma _root_.MDifferentiableAt.inner_bundle' {x : M} {X Y : Π x : M, TangentSpace I x}
+@[fun_prop] lemma _root_.MDifferentiableAt.pseudoInner_bundle' {x : M}
+    {X Y : Π x : M, TangentSpace I x}
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
     MDiffAt ⟪X, Y⟫ x :=
-  MDifferentiableAt.inner_bundle hX hY
+  MDifferentiableAt.pseudoInner_bundle hX hY
 
 namespace CovariantDerivative
 variable {x : M}
@@ -190,8 +192,8 @@ variable {x : M}
 **Levi-Civita connection** if it is torsion-free and compatible with `g`.
 Note that the bundle metric on `TM` is implicitly hidden in this definition.
 -/
-public structure IsLeviCivitaConnection [FiniteDimensional ℝ E] : Prop where
-  isMetricCompatible : cov.IsMetricCompatible (M := M) (V := TangentSpace I)
+public structure IsPseudoLeviCivitaConnection [FiniteDimensional ℝ E] : Prop where
+  isPseudoMetricCompatible : cov.IsPseudoMetricCompatible (M := M) (V := TangentSpace I)
   torsion : cov.torsion = 0
 
 variable [FiniteDimensional ℝ E]
@@ -203,8 +205,8 @@ variable {cov cov'}
 /-- The **Koszul formula**, expressing the term `⟨∇ X Y, Z⟩` for all differentiable vector fields
 `X`, `Y` and `Z`, without reference to `∇`.
 This is the key insight to prove uniqueness of the Levi-Civita connection. -/
-public lemma IsLeviCivitaConnection.apply_eq
-    (h : cov.IsLeviCivitaConnection)
+public lemma IsPseudoLeviCivitaConnection.apply_eq
+    (h : cov.IsPseudoLeviCivitaConnection)
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
     ⟪∇ X Y, Z⟫ x =
       (d% ⟪Y, Z⟫ x (X x) + d% ⟪Z, X⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
@@ -212,9 +214,9 @@ public lemma IsLeviCivitaConnection.apply_eq
       - ⟪Z, VectorField.mlieBracket I Y X⟫ x
       + ⟪X, VectorField.mlieBracket I Z Y⟫ x) / 2 := by
   -- use the compatibility in three ways
-  have eq1a := h.isMetricCompatible.mvfderiv_inner_eq X hY hZ
-  have eq2a := h.isMetricCompatible.mvfderiv_inner_eq Y hZ hX
-  have eq3a := h.isMetricCompatible.mvfderiv_inner_eq Z hX hY
+  have eq1a := h.isPseudoMetricCompatible.mvfderiv_inner_eq X hY hZ
+  have eq2a := h.isPseudoMetricCompatible.mvfderiv_inner_eq Y hZ hX
+  have eq3a := h.isPseudoMetricCompatible.mvfderiv_inner_eq Z hX hY
   -- use the torsion-freeness in three ways
   have eq1b := congr(inner ℝ  (Y x) ($(h.2) x (X x) (Z x)))
   have eq2b := congr(inner ℝ  (Z x) ($(h.2) x (Y x) (X x)))
@@ -226,10 +228,10 @@ public lemma IsLeviCivitaConnection.apply_eq
 /-- The **Koszul formula**, expressing the term `⟨∇ X Y, Z⟩` for all differentiable vector fields
 `X`, `Y` and `Z`, without reference to `∇`.
 This is the key insight to prove uniqueness of the Levi-Civita connection.
-This version of `IsLeviCivitaConnection.apply_eq` does not require the direction in which we are
-differentiating to be coming from a differentiable vector field. -/
-public lemma IsLeviCivitaConnection.apply_eq_extend
-    (h : cov.IsLeviCivitaConnection) {x : M}
+This version of `IsPseudoLeviCivitaConnection.apply_eq` does not require the direction in which we
+are differentiating to be coming from a differentiable vector field. -/
+public lemma IsPseudoLeviCivitaConnection.apply_eq_extend
+    (h : cov.IsPseudoLeviCivitaConnection) {x : M}
     (X₀ : TangentSpace I x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
     inner ℝ (cov Y x X₀) (Z x) =
       (d% ⟪Y, Z⟫ x X₀ + d% ⟪Z, extend E X₀⟫ x (Y x) - d% ⟪extend E X₀, Y⟫ x (Z x)
@@ -246,14 +248,14 @@ Note that the differentiability hypothesis on `Y` is required, since `CovariantD
 are unconstrained in their behaviour on non-differentiable vector fields.
 
 This is the pointwise evaluation of
-`CovariantDerivative.eq_of_isMetricCompatible_of_torsion_eq_zero`, which holds for any
+`CovariantDerivative.eq_of_isPseudoMetricCompatible_of_torsion_eq_zero`, which holds for any
 nondegenerate fibrewise form. -/
-public theorem IsLeviCivitaConnection.uniqueness
-    (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection)
+public theorem IsPseudoLeviCivitaConnection.uniqueness
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcov' : cov'.IsPseudoLeviCivitaConnection)
     (hY : MDiffAt (T% Y) x) (X₀ : TangentSpace% x) :
     cov Y x X₀ = cov' Y x X₀ :=
-  DFunLike.congr_fun (eq_of_isMetricCompatible_of_torsion_eq_zero
-    hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hY) X₀
+  DFunLike.congr_fun (eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
+    hcov.isPseudoMetricCompatible hcov'.isPseudoMetricCompatible hcov.torsion hcov'.torsion hY) X₀
 
 end uniqueness
 
@@ -350,24 +352,25 @@ lemma isCovariantDerivativeOn_leviCivitaAux :
 variable (M) in
 /-- A choice of Levi-Civita connection on the tangent bundle `TM` of a pseudo-Riemannian manifold
 `(M, g)`: this is unique up to the value on non-differentiable vector fields.
-If you know the Levi-Civita connection already, you can use `IsLeviCivitaConnection` instead. -/
-public noncomputable def leviCivitaConnection :
+If you know the Levi-Civita connection already, you can use `IsPseudoLeviCivitaConnection` instead.
+-/
+public noncomputable def pseudoLeviCivitaConnection :
     CovariantDerivative I E (TangentSpace I : M → Type _) where
   toFun := leviCivitaAux I
   isCovariantDerivativeOnUniv := isCovariantDerivativeOn_leviCivitaAux I
 
-public theorem leviCivitaConnection_apply_inner
+public theorem pseudoLeviCivitaConnection_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (leviCivitaConnection I M Y x (X x)) (Z x) =
+    inner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x) =
       (d% ⟪Y, Z⟫ x (X x) + d% ⟪Z, X⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
       - ⟪Y, VectorField.mlieBracket I X Z⟫ x
       - ⟪Z, VectorField.mlieBracket I Y X⟫ x
       + ⟪X, VectorField.mlieBracket I Z Y⟫ x) / 2 :=
   leviCivitaAux_apply_inner _ hX hY hZ
 
-public theorem leviCivitaConnection_apply_inner_right
+public theorem pseudoLeviCivitaConnection_apply_inner_right
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (X x) (leviCivitaConnection I M Y x (Z x)) =
+    inner ℝ (X x) (pseudoLeviCivitaConnection I M Y x (Z x)) =
       (d% ⟪Y, X⟫ x (Z x) + d% ⟪X, Z⟫ x (Y x) - d% ⟪Z, Y⟫ x (X x)
       - ⟪Y ,VectorField.mlieBracket I Z X⟫ x
       - ⟪X, VectorField.mlieBracket I Y Z⟫ x
@@ -375,35 +378,36 @@ public theorem leviCivitaConnection_apply_inner_right
   rw [PseudoInnerProductSpace.inner_comm]
   exact leviCivitaAux_apply_inner _ hZ hY hX
 
-public lemma isMetricCompatible_leviCivitaConnection :
-    (leviCivitaConnection I M).IsMetricCompatible (M := M) (V := TangentSpace I) := by
-  rw [isMetricCompatible_iff]
+public lemma isPseudoMetricCompatible_pseudoLeviCivitaConnection :
+    (pseudoLeviCivitaConnection I M).IsPseudoMetricCompatible (M := M) (V := TangentSpace I) := by
+  rw [isPseudoMetricCompatible_iff]
   intro x X Y Z hX hY hZ
   -- Normalise the expressions by swapping arguments for inner product and mlieBracket,
   -- until the swappable arguments are in order X < Y < Z.
-  simp (disch := fun_prop) [leviCivitaConnection_apply_inner,
-    leviCivitaConnection_apply_inner_right,
+  simp (disch := fun_prop) [pseudoLeviCivitaConnection_apply_inner,
+    pseudoLeviCivitaConnection_apply_inner_right,
     fun x ↦ PseudoInnerProductSpace.inner_comm (Z x),
     fun x ↦ PseudoInnerProductSpace.inner_comm (Y x) (X x),
     mlieBracket_swap (V := Z),
     mlieBracket_swap (V := Y) (W := X)]
   ring
 
-public lemma torsion_leviCivitaConnection_eq_zero :
-    (leviCivitaConnection I M).torsion = 0 := by
+public lemma torsion_pseudoLeviCivitaConnection_eq_zero :
+    (pseudoLeviCivitaConnection I M).torsion = 0 := by
   rw [CovariantDerivative.torsion_eq_zero_iff]
   intro X Y x hX hY
   apply injective_inner_mdifferentiableAt_vectorField; ext Z hZ
   -- The pairing may end up with the connection on either side, so supply both rewrites.
-  simp (disch := fun_prop) [leviCivitaConnection_apply_inner_right I,
+  simp (disch := fun_prop) [pseudoLeviCivitaConnection_apply_inner_right I,
     mlieBracket_swap (V := Y) (W := X), mlieBracket_swap (V := Z) (W := X),
     mlieBracket_swap (V := Z) (W := Y), PseudoInnerProductSpace.inner_comm]
   ring
 
-/-- `leviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free) -/
-public lemma isLeviCivitaConnection_leviCivitaConnection :
-    (leviCivitaConnection I M).IsLeviCivitaConnection :=
-  ⟨isMetricCompatible_leviCivitaConnection I, torsion_leviCivitaConnection_eq_zero I⟩
+/-- `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free) -/
+public lemma isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection :
+    (pseudoLeviCivitaConnection I M).IsPseudoLeviCivitaConnection :=
+  ⟨isPseudoMetricCompatible_pseudoLeviCivitaConnection I,
+    torsion_pseudoLeviCivitaConnection_eq_zero I⟩
 
 end existence
 

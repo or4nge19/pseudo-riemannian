@@ -17,9 +17,9 @@ warped product with the Kottler data. This file builds one and discharges every 
 open set `U` of the lapse region `{r > 0, F(r) ≠ 0}` of `F = SdS.lapse m Λ`, the base
 `-F dt² + dr²/F` (`Opens.metricOfContDiffOn`), the round unit sphere `S² ⊆ V` with its induced
 metric (the global instance `PseudoRiemannian.sphere.metric`), the warped metric `warpedMetric`
-with warping function `r`, and the library's `leviCivitaConnection` on all three. The conclusion
-is that this spacetime solves `G + Λ g = 0`, for every `m`, `Λ` and `U`; the base and warped
-metrics are `letI`s.
+with warping function `r`, and the library's `pseudoLeviCivitaConnection` on all three. The
+conclusion is that this spacetime solves `G + Λ g = 0`, for every `m`, `Λ` and `U`; the base and
+warped metrics are `letI`s.
 
 The statement has content for every `m` and `Λ`: the lapse region is nonempty
 (`lapseRegion_nonempty`). Its part `F > 0`, the static region between the horizons, is nonempty
@@ -161,16 +161,17 @@ theorem satisfiesEinstein_metric (hU : U ≤ lapseRegion m Λ) :
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   refine PseudoRiemannian.SdS.isEinsteinVacuum_of_lapse
-    (covB := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
-    (covF := leviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
+    (covB := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
+    (covF := pseudoLeviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
     (Opens.inner_metricOfContDiffOn _ _ _ _ _) (fun q _ ↦ staticForm_apply _ q)
     (isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1) (radius U)
       (contMDiff_radius U) (radius_pos hU))
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _) finrank_euclideanSpace_fin fun q ↦ ?_
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      finrank_euclideanSpace_fin fun q ↦ ?_
   rw [isQuadricImmersion_coe_sphere.ricci_eq isIsometricImmersion_coe_sphere
-    (isLeviCivitaConnection_leviCivitaConnection _) q,
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) q,
     finrank_euclideanSpace_fin]
   norm_num
 
@@ -181,7 +182,7 @@ outside dimension two the vacuum equation is the Einstein condition
 (`isEinsteinVacuum_iff_isEinstein`), with constant `2Λ / (4 - 2) = Λ`. -/
 theorem ricci_metric (hU : U ≤ lapseRegion m Λ) (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
-    (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x =
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x =
       Λ • PseudoInnerProductSpace.innerSL := by
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   rw [(isEinsteinVacuum_iff_isEinstein (by simp)).1 (satisfiesEinstein_metric hU (V := V)) x]
@@ -191,7 +192,8 @@ theorem ricci_metric (hU : U ≤ lapseRegion m Λ) (x : U × Metric.sphere (0 : 
 theorem ricci_eq_zero_schwarzschild (hU : U ≤ lapseRegion m 0)
     (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
-    (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x = 0 := by
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+    (U × Metric.sphere (0 : V) 1)).ricci x = 0 := by
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   rw [ricci_metric hU x]
   ext u v
@@ -202,21 +204,21 @@ is the lift of the curvature of the base (O'Neill 7.42 (1)). -/
 theorem curvatureTensor_base_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m Λ)
     {x : U × Metric.sphere (0 : V) 1}
     (h : letI := (metric hU (V := V)).toPseudoInnerProductSpace
-      (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+      (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
         (U × Metric.sphere (0 : V) 1)).curvatureTensor x = 0) :
     letI := (base hU).toPseudoInnerProductSpace
-    (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U).curvatureTensor x.1 = 0 := by
+    (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U).curvatureTensor x.1 = 0 := by
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   ext a b c
   have e := (isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1)
     (radius U) (contMDiff_radius U) (radius_pos hU)).curvatureTensor_inlT_inlT_inlT
-    (cov := leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1))
-    (covB := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
-    (covF := leviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _)
-    (isLeviCivitaConnection_leviCivitaConnection _) (contMDiff_radius U x.1) a b c
+    (cov := pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1))
+    (covB := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
+    (covF := pseudoLeviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (contMDiff_radius U x.1) a b c
   rw [h] at e
   exact congrArg (ContinuousLinearMap.fst ℝ _ _) e.symm
 
@@ -225,11 +227,11 @@ theorem curvatureTensor_base_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ laps
 theorem deriv_deriv_lapse_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m Λ)
     {x : U × Metric.sphere (0 : V) 1}
     (h : letI := (metric hU (V := V)).toPseudoInnerProductSpace
-      (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+      (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
         (U × Metric.sphere (0 : V) 1)).curvatureTensor x = 0) :
     deriv (deriv (PseudoRiemannian.SdS.lapse m Λ)) (x.1 : ℝ × ℝ).2 = 0 := by
   let _ := (base hU).toPseudoInnerProductSpace
-  have hs := (isLeviCivitaConnection_leviCivitaConnection (I := 𝓘(ℝ, ℝ × ℝ)) (M := U)
+  have hs := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (I := 𝓘(ℝ, ℝ × ℝ)) (M := U)
     ).scalarCurvature_of_static_opens (Opens.inner_metricOfContDiffOn _ _ _ _ _)
     (fun q _ ↦ staticForm_apply _ q) (fun _ hp ↦ contDiffAt_lapse (pos_of_mem (hU hp)).ne') x.1
   exact neg_eq_zero.1 (hs.symm.trans (scalarCurvature_eq_zero_of_curvatureTensor_eq_zero _
@@ -240,22 +242,23 @@ theorem deriv_deriv_lapse_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRe
 theorem hessian_radius_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m Λ)
     {x : U × Metric.sphere (0 : V) 1}
     (h : letI := (metric hU (V := V)).toPseudoInnerProductSpace
-      (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+      (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
         (U × Metric.sphere (0 : V) 1)).curvatureTensor x = 0)
     (a b : TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1) :
     letI := (base hU).toPseudoInnerProductSpace
-    ((leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U).hessian (CovariantDerivative.trivial 𝓘(ℝ, ℝ × ℝ) U ℝ)
+    ((pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U).hessian
+    (CovariantDerivative.trivial 𝓘(ℝ, ℝ × ℝ) U ℝ)
       (radius U) x.1 a b : ℝ) = 0 := by
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   have e := (isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1)
       (radius U) (contMDiff_radius U) (radius_pos hU)).curvatureTensor_inrT_inlT_inlT
-      (cov := leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1))
-      (covB := leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
-      (covF := leviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
-      (isLeviCivitaConnection_leviCivitaConnection _)
-      (isLeviCivitaConnection_leviCivitaConnection _)
-      (isLeviCivitaConnection_leviCivitaConnection _) (contMDiff_radius U x.1)
+      (cov := pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1))
+      (covB := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
+      (covF := pseudoLeviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (contMDiff_radius U x.1)
       (EuclideanSpace.single 0 1) a b
   rw [h] at e
   simp only [zero_apply] at e
@@ -272,11 +275,11 @@ warping function vanishes, and the metric is nondegenerate. -/
 theorem deriv_lapse_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m Λ)
     {x : U × Metric.sphere (0 : V) 1}
     (h : letI := (metric hU (V := V)).toPseudoInnerProductSpace
-      (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+      (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
         (U × Metric.sphere (0 : V) 1)).curvatureTensor x = 0) :
     deriv (PseudoRiemannian.SdS.lapse m Λ) (x.1 : ℝ × ℝ).2 = 0 := by
   let _ := (base hU).toPseudoInnerProductSpace
-  have hH := (isLeviCivitaConnection_leviCivitaConnection (I := 𝓘(ℝ, ℝ × ℝ)) (M := U)
+  have hH := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (I := 𝓘(ℝ, ℝ × ℝ)) (M := U)
     ).hessian_snd_of_static_opens (Opens.inner_metricOfContDiffOn _ _ _ _ _)
     (fun q _ ↦ staticForm_apply _ q) (fun _ hp ↦ contDiffAt_lapse (pos_of_mem (hU hp)).ne') x.1
   have hL (a b : TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1) :
@@ -295,7 +298,8 @@ theorem deriv_lapse_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m
 theorem curvatureTensor_ne_zero (hU : U ≤ lapseRegion m Λ) (hmΛ : m ≠ 0 ∨ Λ ≠ 0)
     (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
-    (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).curvatureTensor
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+    (U × Metric.sphere (0 : V) 1)).curvatureTensor
       x ≠ 0 := fun h ↦ by
   have hr := pos_of_mem (hU x.1.2)
   have h1 := deriv_lapse_eq_zero_of_curvatureTensor_eq_zero hU h
@@ -319,8 +323,9 @@ is one (`staticRegion_le`), nonempty for every `m` (`staticRegion_nonempty_schwa
 theorem ricci_eq_zero_and_curvatureTensor_ne_zero_schwarzschild (hm : m ≠ 0)
     (hU : U ≤ lapseRegion m 0) (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
-    (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x = 0 ∧
-      (leviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
+    (U × Metric.sphere (0 : V) 1)).ricci x = 0 ∧
+      (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2))
         (U × Metric.sphere (0 : V) 1)).curvatureTensor x ≠ 0 :=
   ⟨ricci_eq_zero_schwarzschild hU x, curvatureTensor_ne_zero hU (.inl hm) x⟩
 

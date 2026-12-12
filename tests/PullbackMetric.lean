@@ -59,18 +59,18 @@ example : inner ℝ (radialAlong 2) (radialAlong 2) = -12 := by
   norm_num
 
 -- Metric compatibility comes from the actual constructed Levi-Civita connection.
-example : ((leviCivitaConnection I P).pullback (parabola 1)).IsMetricCompatible :=
-  (isMetricCompatible_leviCivitaConnection I).pullback (parabola 1)
+example : ((pseudoLeviCivitaConnection I P).pullback (parabola 1)).IsPseudoMetricCompatible :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).pullback (parabola 1)
 
 -- This checks the nonconstant base velocity, the native along-curve operator and Lorentzian sign.
 example : 2 * inner ℝ
-    ((leviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2)
+    ((pseudoLeviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2)
     (radialAlong 2) = -28 := by
   have hS : MDifferentiableAt 𝓘(ℝ) (𝓘(ℝ).prod 𝓘(ℝ, P))
       (fun t ↦ (⟨t, radialAlong t⟩ : TotalSpace P ((parabola 1 : ℝ → P) *ᵖ TM))) 2 :=
     ((contMDiff_radial 1).mdifferentiable one_ne_zero (parabola 1 2)).pullback_section
       ((parabola 1).contMDiff 2 |>.mdifferentiableAt one_ne_zero)
-  have hpair := (isMetricCompatible_leviCivitaConnection I).deriv_inner_covDerivAlong
+  have hpair := (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).deriv_inner_covDerivAlong
     (parabola 1) hS hS
   have hfun : (fun t ↦ inner ℝ (radialAlong t) (radialAlong t)) =
       (fun t : ℝ ↦ t * t - (t * t) * (t * t)) := funext radialAlong_inner
@@ -81,9 +81,9 @@ example : 2 * inner ℝ
       first | rfl | norm_num
   rw [hfun, hd.deriv] at hpair
   change -28 = inner ℝ
-    ((leviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2) (radialAlong 2) +
+    ((pseudoLeviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2) (radialAlong 2) +
     inner ℝ (radialAlong 2)
-      ((leviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2) at hpair
+      ((pseudoLeviCivitaConnection I P).covDerivAlong (parabola 1) radialAlong 2) at hpair
   rw [PseudoInnerProductSpace.inner_comm (radialAlong 2)] at hpair
   linarith
 

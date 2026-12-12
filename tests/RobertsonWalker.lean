@@ -13,9 +13,9 @@ The Friedmann theorems of `PseudoRiemannian/WarpedProduct/Einstein.lean` quantif
 product over a one-dimensional base. The library builds the closed Robertson–Walker spacetime
 `-dt² + a(t)² g_{S³}` on `J × S³` (`PseudoRiemannian.RobertsonWalker.metric`); this file checks,
 for an open time set `J ⊆ ℝ` and a `C²` scale factor `a > 0` on `J`, with the library's
-`leviCivitaConnection` on base, fibre and product, that the time axis has `⟪∂_t, ∂_t⟫ = -1`, that
-`ȧ` and `ä` are the ordinary derivatives, and that Einstein's equation for a comoving perfect fluid
-reads as the classical Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
+`pseudoLeviCivitaConnection` on base, fibre and product, that the time axis has `⟪∂_t, ∂_t⟫ = -1`,
+that `ȧ` and `ä` are the ordinary derivatives, and that Einstein's equation for a comoving perfect
+fluid reads as the classical Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
 `-2 a'' / a - (a'² + 1) / a² + Λ = κ p`. Every hypothesis of the host theorem is discharged; the
 sphere carries its global instance `PseudoRiemannian.sphere.metric`, the base and warped metrics
 are `letI`s.
@@ -47,10 +47,11 @@ theorem mvfderiv_unitTime_eq (J : Opens ℝ) (a : ℝ → ℝ) (b : J) :
 time axis. -/
 theorem hessian_unitTime_eq (J : Opens ℝ) {a : ℝ → ℝ} (b : J) (hb : ContDiffAt ℝ 2 a b) :
     letI := (base J).toPseudoInnerProductSpace
-    (leviCivitaConnection 𝓘(ℝ, ℝ) J).hessian (trivial 𝓘(ℝ, ℝ) J ℝ) (a ∘ Subtype.val) b
+    (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) J).hessian (trivial 𝓘(ℝ, ℝ) J ℝ) (a ∘ Subtype.val) b
         (unitTime J b) (unitTime J b) = deriv (deriv a) b := by
   let _ := (base J).toPseudoInnerProductSpace
-  exact hessian_unitTime J (inner_base J) (isLeviCivitaConnection_leviCivitaConnection _) b hb
+  exact hessian_unitTime J (inner_base J)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) b hb
 
 /-! ### Friedmann's equations -/
 
@@ -74,9 +75,10 @@ theorem satisfiesEinstein_perfectFluid_iff {J : Opens ℝ} {a : ℝ → ℝ}
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
       ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le one_le_two,
         fun _ _ _ ↦ rfl⟩
-    letI := contMDiffCovariantDerivative_leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+    letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)
-    (leviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
+    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+      (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
         Λ κ (perfectFluid ρ p (liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : V) 1) (unitTime J))) ↔
       ∀ x : J × Metric.sphere (0 : V) 1,
         3 * (deriv a x.1 ^ 2 + 1) / a x.1 ^ 2 - Λ = κ * ρ x ∧

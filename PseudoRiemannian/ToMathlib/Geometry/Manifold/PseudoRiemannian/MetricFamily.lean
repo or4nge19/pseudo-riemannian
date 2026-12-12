@@ -23,7 +23,7 @@ everywhere into one for all `p` near `p₀`, uniformly in `x`.
 
 ## Main statements
 
-* `PseudoRiemannian.leviCivitaConnection_congr_of_eventuallyEq`: Levi-Civita connections of
+* `PseudoRiemannian.pseudoLeviCivitaConnection_congr_of_eventuallyEq`: Levi-Civita connections of
   metrics agreeing near `x` agree at `x`.
 * `PseudoRiemannian.scalarCurvature_congr_of_eventuallyEq`: so do their scalar curvatures.
 * `PseudoRiemannian.continuousAt_scalarCurvature_family`: the scalar curvature of a `C²` family
@@ -66,32 +66,35 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 /-- Locality of the Levi-Civita connection: if two smooth metrics agree near `x`, their
 Levi-Civita connections agree at `x` on every field differentiable at `x`. -/
-theorem leviCivitaConnection_congr_of_eventuallyEq
+theorem pseudoLeviCivitaConnection_congr_of_eventuallyEq
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
     (h : ∀ᶠ y in 𝓝 x, g₁.metric y = g₂.metric y) {σ : Π x : M, TangentSpace I x}
     (hσ : MDiffAt (T% σ) x) :
-    (letI := g₁.toPseudoInnerProductSpace; leviCivitaConnection I M σ x) =
-      (letI := g₂.toPseudoInnerProductSpace; leviCivitaConnection I M σ x) := by
-  have hT : (letI := g₁.toPseudoInnerProductSpace; leviCivitaConnection I M).torsion x = 0 := by
+    (letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M σ x) =
+      (letI := g₂.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M σ x) := by
+  have hT :
+      (letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).torsion x = 0 := by
     let _ := g₁.toPseudoInnerProductSpace
-    rw [(isLeviCivitaConnection_leviCivitaConnection I).torsion]
+    rw [(isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).torsion]
     rfl
-  have hpar : (letI := g₁.toPseudoInnerProductSpace; leviCivitaConnection I M).homBundle
-      ((letI := g₁.toPseudoInnerProductSpace; leviCivitaConnection I M).homBundle
+  have hpar : (letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).homBundle
+      ((letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).homBundle
         (trivial I M ℝ)) g₁.metric x = 0 := by
     let _ := g₁.toPseudoInnerProductSpace
-    exact (isLeviCivitaConnection_leviCivitaConnection I).isMetricCompatible.homBundle_innerSL x
+    exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).isPseudoMetricCompatible
+      |>.homBundle_innerSL x
   let _ := g₂.toPseudoInnerProductSpace
-  exact ((isLeviCivitaConnection_leviCivitaConnection I).apply_eq_of_eventuallyEq hT h hpar
-    hσ).symm
+  exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    |>.apply_eq_of_eventuallyEq hT h hpar hσ).symm
 
 /-- Locality of the scalar curvature: if two smooth metrics agree near `x`, their scalar
 curvatures agree at `x`. -/
 theorem scalarCurvature_congr_of_eventuallyEq [I.Boundaryless] [T2Space M]
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
     (h : ∀ᶠ y in 𝓝 x, g₁.metric y = g₂.metric y) :
-    (letI := g₁.toPseudoInnerProductSpace; (leviCivitaConnection I M).scalarCurvature x) =
-      (letI := g₂.toPseudoInnerProductSpace; (leviCivitaConnection I M).scalarCurvature x) := by
+    (letI := g₁.toPseudoInnerProductSpace; (pseudoLeviCivitaConnection I M).scalarCurvature x) =
+      (letI := g₂.toPseudoInnerProductSpace;
+        (pseudoLeviCivitaConnection I M).scalarCurvature x) := by
   have hx : x ∈ (chartAt H x).source := mem_chart_source H x
   have hev : formInChart x g₁.metric =ᶠ[𝓝 (extChartAt I x x)] formInChart x g₂.metric := by
     have hmem : (extChartAt I x).symm ⁻¹' {y | g₁.metric y = g₂.metric y} ∈
@@ -103,10 +106,10 @@ theorem scalarCurvature_congr_of_eventuallyEq [I.Boundaryless] [T2Space M]
     rw [hz]
   have e1 := (letI := g₁.toPseudoInnerProductSpace
     scalarCurvature_eq_scalarCurvatureInChart (x₀ := x)
-      (isLeviCivitaConnection_leviCivitaConnection I) hx)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hx)
   have e2 := (letI := g₂.toPseudoInnerProductSpace
     scalarCurvature_eq_scalarCurvatureInChart (x₀ := x)
-      (isLeviCivitaConnection_leviCivitaConnection I) hx)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hx)
   rw [e1, e2]
   exact scalarCurvatureInChart_congr hev
 
@@ -171,7 +174,7 @@ theorem continuousAt_scalarCurvature_family [I.Boundaryless] [T2Space M]
     (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).metric) (fun z ↦ G (p, z))
       (extChartAt I x₀).target) :
     ContinuousAt (fun px : P × M ↦ letI := (g px.1).toPseudoInnerProductSpace
-      (leviCivitaConnection I M).scalarCurvature px.2) (p₀, x₀) := by
+      (pseudoLeviCivitaConnection I M).scalarCurvature px.2) (p₀, x₀) := by
   have hz₀ : extChartAt I x₀ x₀ ∈ (extChartAt I x₀).target := mem_extChartAt_target x₀
   have hinv : (G (p₀, extChartAt I x₀ x₀)).IsInvertible := by
     let _ := (g p₀).toPseudoInnerProductSpace
@@ -194,7 +197,8 @@ theorem continuousAt_scalarCurvature_family [I.Boundaryless] [T2Space M]
   have hz : extChartAt I x₀ px.2 ∈ (extChartAt I x₀).target :=
     (extChartAt I x₀).map_source (by simpa using hx)
   simp only [Function.comp_apply]
-  rw [scalarCurvature_eq_scalarCurvatureInChart (isLeviCivitaConnection_leviCivitaConnection I) hx]
+  rw [scalarCurvature_eq_scalarCurvatureInChart
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hx]
   exact (scalarCurvatureInChart_congr
     (Filter.eventuallyEq_of_mem ((isOpen_extChartAt_target x₀).mem_nhds hz) hp)).symm
 
@@ -216,9 +220,9 @@ theorem continuousAt_inner_sharpL_divergenceBilin_family [I.Boundaryless]
     (hh : ∀ᶠ px : P × M in 𝓝 (p₀, x₀), MDiffAt (TB% (h px.1)) px.2) :
     ContinuousAt (fun px : P × M ↦ letI := (g px.1).toPseudoInnerProductSpace
       inner ℝ (sharpL (TangentSpace I px.2)
-          ((leviCivitaConnection I M).divergenceBilin (h px.1) px.2))
+          ((pseudoLeviCivitaConnection I M).divergenceBilin (h px.1) px.2))
         (sharpL (TangentSpace I px.2)
-          ((leviCivitaConnection I M).divergenceBilin (h px.1) px.2))) (p₀, x₀) := by
+          ((pseudoLeviCivitaConnection I M).divergenceBilin (h px.1) px.2))) (p₀, x₀) := by
   have hz₀ : extChartAt I x₀ x₀ ∈ (extChartAt I x₀).target := mem_extChartAt_target x₀
   have hinv : (G (p₀, extChartAt I x₀ x₀)).IsInvertible := by
     let _ := (g p₀).toPseudoInnerProductSpace
@@ -267,11 +271,13 @@ theorem continuousAt_inner_sharpL_divergenceBilin_family [I.Boundaryless]
       (ContDiffAt.comp (g := Hh) (f := fun z : E ↦ (px.1, z)) (extChartAt I x₀ px.2) hHx
         (hι.contDiffAt.of_le le_top)).differentiableAt one_ne_zero
     exact h2.congr_of_eventuallyEq hHe
-  have hom : ((leviCivitaConnection I M).divergenceBilin (h px.1) px.2).comp (e.symmL ℝ px.2) =
+  have hom : ((pseudoLeviCivitaConnection I M).divergenceBilin (h px.1) px.2).comp
+    (e.symmL ℝ px.2) =
       divergenceInChart (fun z ↦ G (px.1, z)) (fun z ↦ Hh (px.1, z)) (extChartAt I x₀ px.2) := by
     ext v
     rw [ContinuousLinearMap.comp_apply,
-      divergenceBilin_symmL_eq_divergenceInChart (isLeviCivitaConnection_leviCivitaConnection I)
+      divergenceBilin_symmL_eq_divergenceInChart
+        (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
         hx hhx hdiff, divergenceInChart_congr hGe hHe]
   simp only [Function.comp_apply]
   have e1 : metricInChart I x₀ (extChartAt I x₀ px.2) = G (px.1, extChartAt I x₀ px.2) := hp hz
@@ -298,13 +304,14 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
     (hSd : ∀ qp x, MDiffAt (TB% S qp) x) (p₀ : ι → ℝ) (x₀ : M) :
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
-      (leviCivitaConnection I M).scalarCurvature y.2) ((q₀, p₀), x₀) ∧
+      (pseudoLeviCivitaConnection I M).scalarCurvature y.2) ((q₀, p₀), x₀) ∧
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
       metricNormSq (S y.1 y.2)) ((q₀, p₀), x₀) ∧
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
-      inner ℝ (sharpL (TangentSpace I y.2) ((leviCivitaConnection I M).divergenceBilin (S y.1) y.2))
+      inner ℝ (sharpL (TangentSpace I y.2)
+        ((pseudoLeviCivitaConnection I M).divergenceBilin (S y.1) y.2))
         (sharpL (TangentSpace I y.2)
-          ((leviCivitaConnection I M).divergenceBilin (S y.1) y.2))) ((q₀, p₀), x₀) := by
+          ((pseudoLeviCivitaConnection I M).divergenceBilin (S y.1) y.2))) ((q₀, p₀), x₀) := by
   have : IsManifold I (∞ + 1) M := by
     rw [show (∞ : ℕ∞ω) + 1 = ∞ by simp]
     infer_instance

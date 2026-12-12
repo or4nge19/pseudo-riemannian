@@ -166,9 +166,9 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner (hι : IsIs
 
 /-- The Hessian of a height with one index raised: `∇_a grad ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) a`. -/
 theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (Z : W) (x : M) (a : TangentSpace I x) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) (a : TangentSpace I x) :
     cov (gradient I (fun y ↦ inner ℝ Z (ι y))) x a = -(inner ℝ Z (ι x) / c) • a := by
-  rw [hcov.isMetricCompatible.cov_gradient ((hι.contMDiff_inner Z (by simp)).contMDiffAt),
+  rw [hcov.isPseudoMetricCompatible.cov_gradient ((hι.contMDiff_inner Z (by simp)).contMDiffAt),
     ContinuousLinearMap.comp_apply, h.hessian_inner_const hι hcov, smul_apply, map_smul,
     sharpL_innerSL]
 
@@ -176,7 +176,7 @@ theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
 `∇_a = φ'(h_Z) ⟪Z, dι a⟫ grad h_Z - (φ(h_Z) h_Z / c) a`, by the Leibniz rule and
 `cov_gradient_inner`. -/
 theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (Z : W) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
     (hφ : HasDerivAt φ φ' (inner ℝ Z (ι x))) (a : TangentSpace I x) :
     cov ((fun y ↦ φ (inner ℝ Z (ι y))) • gradient I (fun y ↦ inner ℝ Z (ι y))) x a =
       (φ' * inner ℝ Z (mvfderiv I ι x a)) • gradient I (fun y ↦ inner ℝ Z (ι y)) x -
@@ -215,7 +215,7 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_rotationField
 /-- The covariant derivative of a rotation: `∇_a K_{u v} = (a h_u) grad h_v - (a h_v) grad h_u`.
 The terms `∓ (h_u h_v / c) a` from `cov_gradient_inner` cancel. -/
 theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) (u v : W) (x : M) (a : TangentSpace I x) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) (u v : W) (x : M) (a : TangentSpace I x) :
     cov (rotationField I ι u v) x a =
       inner ℝ u (mvfderiv I ι x a) • gradient I (fun y ↦ inner ℝ v (ι y)) x -
         inner ℝ v (mvfderiv I ι x a) • gradient I (fun y ↦ inner ℝ u (ι y)) x := by
@@ -251,7 +251,7 @@ theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion ι)
 derivatives are `-(φ h_e / c) K`: `∇_X K` by `cov_rotationField` and `⟪u, e⟫ = ⟪v, e⟫ = 0`, `∇_K X`
 by `cov_smul_gradient_inner` and `K h_e = 0`. -/
 theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection) {e u v : W}
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {e u v : W}
     (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
     (hφ : HasDerivAt φ φ' (inner ℝ e (ι x))) :
     VectorField.mlieBracket I ((fun y ↦ φ (inner ℝ e (ι y))) • gradient I (fun y ↦ inner ℝ e (ι y)))
@@ -412,7 +412,7 @@ theorem cov_gradient_arccos_inner_sphere_eq (e : V)
 
 /-- The polar field across the geodesic spheres: for `a` tangent to the sphere `χ = const`
 through `x` (`⟪e, dι a⟫ = 0`), `∇_a P = (h / √(1 - h²)) a = cot χ a`. -/
-theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsLeviCivitaConnection) (e : V)
+theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsPseudoLeviCivitaConnection) (e : V)
     {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) (a : TangentSpace (𝓡 m) x)
     (ha : inner ℝ e (mvfderiv (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) x a) = 0) :
     cov (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V)))) x a =
@@ -428,7 +428,7 @@ theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsLeviCivitaConnection) (e 
   field_simp
 
 /-- The polar field is geodesic: `∇_P P = 0` off `±e`, for a unit vector `e`. -/
-theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsLeviCivitaConnection) {e : V}
+theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsPseudoLeviCivitaConnection) {e : V}
     (he : ‖e‖ = 1) {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) :
     cov (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V)))) x
       (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x) = 0 := by
@@ -452,7 +452,8 @@ theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsLeviCivitaConnection
 
 /-- The polar field commutes with the rotations fixing `e`: `[P, K_{u v}] = 0` off `±e` for
 `⟪e, u⟫ = ⟪e, v⟫ = 0`. -/
-theorem mlieBracket_gradient_arccos_inner_sphere_rotationField (hcov : cov.IsLeviCivitaConnection)
+theorem mlieBracket_gradient_arccos_inner_sphere_rotationField
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {e u v : V} (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
     VectorField.mlieBracket (𝓡 m)
@@ -496,7 +497,7 @@ theorem inner_rotationField_gradient_arccos_inner_sphere {e u v : V} (hu : inner
 theorem cov_gradient_arccos_inner_sphere_rotationField
     {cov : CovariantDerivative (𝓡 m) (EuclideanSpace ℝ (Fin m))
       (TangentSpace (𝓡 m) : Metric.sphere (0 : V) 1 → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) {e u v : V} (hu : inner ℝ e u = 0)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {e u v : V} (hu : inner ℝ e u = 0)
     (hv : inner ℝ e v = 0) {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) :
     cov (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V)))) x
         (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x) =

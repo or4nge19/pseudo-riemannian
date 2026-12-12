@@ -86,7 +86,7 @@ continuous dual is injective; in finite dimension it is an isomorphism
 The Einstein tensor and the equation *G + Λg = κT* are defined for a `CovariantDerivative`.
 Einstein's equation of a metric is the case of its Levi-Civita connection,
 `PseudoRiemannian.SatisfiesEinstein`, and every metric-compatible torsion-free connection gives
-the same equation (`CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`). For other
+the same equation (`CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other
 connections it is not Einstein's equation of the metric: a flat connection satisfies the vacuum
 equation whatever the metric. Neither half of the Levi-Civita condition can be dropped: the
 tests give a flat torsion-free connection and a flat metric connection with torsion, both vacuum,

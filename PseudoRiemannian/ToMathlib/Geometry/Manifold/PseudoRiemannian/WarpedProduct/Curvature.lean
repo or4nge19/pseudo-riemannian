@@ -89,8 +89,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covB 1]
   [ContMDiffCovariantDerivative covF 1]
-  (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-  (hcovF : covF.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+  (hcovF : covF.IsPseudoLeviCivitaConnection)
 
 include hW hcov hcovB hcovF
 
@@ -369,7 +369,7 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
   set ψ : B × F → ℝ := fun y ↦ -(f y.1 * inner ℝ (V y.2) (W y.2))
   have hψ : MDiffAt ψ x :=
     ((hf1.comp x mdifferentiableAt_fst).mul
-      ((hV1.inner_bundle hW1).comp x mdifferentiableAt_snd)).neg
+      ((hV1.pseudoInner_bundle hW1).comp x mdifferentiableAt_snd)).neg
   set φX : B → ℝ := fun b' ↦ mvfderiv IB f b' (X b') / f b'
   have hφX' : MDiffAt (fun y : B × F ↦ φX y.1) x :=
     ((hf.mdifferentiableAt_mvfderiv hX1).div hf1 hf0).comp x mdifferentiableAt_fst
@@ -394,7 +394,8 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
     simp only [ψ]
     rw [mvfderiv_fun_neg, neg_apply,
       mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (V p) (W p)) hf1
-        (hV1.inner_bundle hW1), mfderiv_fst_inlT, mfderiv_snd_inlT, map_zero, mul_zero, add_zero]
+        (hV1.pseudoInner_bundle hW1), mfderiv_fst_inlT, mfderiv_snd_inlT, map_zero,
+          mul_zero, add_zero]
   rw [← extend_apply_self (F := EB) a, ← extend_apply_self (F := EF) v,
     ← extend_apply_self (F := EF) w]
   change cov.curvatureTensor x (liftB IB IF X x) (liftF IB IF V x) (liftF IB IF W x) =
@@ -465,10 +466,10 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
   set ψU : B × F → ℝ := fun y ↦ -(f y.1 * inner ℝ (U y.2) (W y.2))
   have hψV : MDiffAt ψV x :=
     ((hf1.comp x mdifferentiableAt_fst).mul
-      ((hV1.inner_bundle hW1).comp x mdifferentiableAt_snd)).neg
+      ((hV1.pseudoInner_bundle hW1).comp x mdifferentiableAt_snd)).neg
   have hψU : MDiffAt ψU x :=
     ((hf1.comp x mdifferentiableAt_fst).mul
-      ((hU1.inner_bundle hW1).comp x mdifferentiableAt_snd)).neg
+      ((hU1.pseudoInner_bundle hW1).comp x mdifferentiableAt_snd)).neg
   have hW'2 := contMDiffAt_liftF (IB := IB) (B := B) (x := x) hW'
   have hU'1 := mdifferentiableAt_liftF (IB := IB) (B := B) (x := x) hU1
   have hV'1 := mdifferentiableAt_liftF (IB := IB) (B := B) (x := x) hV1
@@ -494,15 +495,17 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
     simp only [ψV]
     rw [mvfderiv_fun_neg, neg_apply,
       mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (V p) (W p)) hf1
-        (hV1.inner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero, zero_mul, zero_add]
+        (hV1.pseudoInner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero,
+          zero_mul, zero_add]
   have hdψU : mvfderiv (IB.prod IF) ψU x (inrT IB IF x (V x.2)) =
       -(f x.1 * mvfderiv IF (fun p ↦ inner ℝ (U p) (W p)) x.2 (V x.2)) := by
     simp only [ψU]
     rw [mvfderiv_fun_neg, neg_apply,
       mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (U p) (W p)) hf1
-        (hU1.inner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero, zero_mul, zero_add]
-  have hmV := hcovF.isMetricCompatible.mvfderiv_inner_eq U hV1 hW1
-  have hmU := hcovF.isMetricCompatible.mvfderiv_inner_eq V hU1 hW1
+        (hU1.pseudoInner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero,
+          zero_mul, zero_add]
+  have hmV := hcovF.isPseudoMetricCompatible.mvfderiv_inner_eq U hV1 hW1
+  have hmU := hcovF.isPseudoMetricCompatible.mvfderiv_inner_eq V hU1 hW1
   simp only at hmV hmU
   have htor := covF.torsion_apply hU1 hV1
   rw [hcovF.torsion, Pi.zero_apply, zero_apply, zero_apply] at htor

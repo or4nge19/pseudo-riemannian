@@ -56,7 +56,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The derivative of the energy: `d/dt ⟪γ', γ'⟫ = 2 ⟪∇_t γ', γ'⟫` for a metric connection, in
 every signature, stationary and null curves included. -/
-theorem deriv_inner_velocity (hcov : cov.IsMetricCompatible)
+theorem deriv_inner_velocity (hcov : cov.IsPseudoMetricCompatible)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     deriv (fun u ↦ inner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
       2 * inner ℝ (cov.acceleration γ t)
@@ -73,7 +73,7 @@ theorem deriv_inner_velocity (hcov : cov.IsMetricCompatible)
 /-- The derivative of the Killing momentum: `d/dt ⟪X, γ'⟫ = ⟪X, ∇_t γ'⟫` for a Killing field `X`
 and a torsion-free metric connection. The Killing equation cancels the term `⟪∇_{γ'} X, γ'⟫`. -/
 theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
-    (hX : IsKilling I X) (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+    (hX : IsKilling I X) (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     deriv (fun u ↦ inner ℝ (X (γ u))
       (show TangentSpace I (γ u) from (velocity I γ u).2)) t =
@@ -98,7 +98,7 @@ theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
 
 /-- `⟪γ', γ'⟫` is constant on a preconnected open set of parameters on which the acceleration
 vanishes, for a metric connection. -/
-theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsMetricCompatible)
+theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsPseudoMetricCompatible)
     {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s)
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
     (ha : ∀ t ∈ s, cov.acceleration γ t = 0)
@@ -109,7 +109,8 @@ theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsMetricCompatible
     inner ℝ (velocity I γ u).2 (velocity I γ u).2) hsc ?_ ?_ haS hbS
   · intro t ht
     have hv := ((hγ t ht).velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
-    exact (mdifferentiableAt_iff_differentiableAt.mp (hv.inner_bundle hv)).differentiableWithinAt
+    exact (mdifferentiableAt_iff_differentiableAt.mp
+      (hv.pseudoInner_bundle hv)).differentiableWithinAt
   · intro t ht
     rw [deriv_inner_velocity hcov (hγ t ht), ha t ht]
     change 2 * inner ℝ (0 : TangentSpace I (γ t))
@@ -122,7 +123,7 @@ metric connection, `⟪X, γ'⟫` is constant on a preconnected open set of para
 acceleration of `γ` vanishes. -/
 theorem IsKilling.inner_velocity_eq_of_acceleration_eq_zero
     {X : ∀ x : M, TangentSpace I x} (hX : IsKilling I X)
-    (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+    (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s)
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
     (ha : ∀ t ∈ s, cov.acceleration γ t = 0)
@@ -136,7 +137,7 @@ theorem IsKilling.inner_velocity_eq_of_acceleration_eq_zero
     have hXt := (hX.mdifferentiable (γ t)).comp t
       ((γ.contMDiff t).mdifferentiableAt one_ne_zero)
     exact (mdifferentiableAt_iff_differentiableAt.mp
-      (hXt.inner_bundle hv)).differentiableWithinAt
+      (hXt.pseudoInner_bundle hv)).differentiableWithinAt
   · intro t ht
     rw [hX.deriv_inner_velocity hcov hT (hγ t ht), ha t ht]
     simp

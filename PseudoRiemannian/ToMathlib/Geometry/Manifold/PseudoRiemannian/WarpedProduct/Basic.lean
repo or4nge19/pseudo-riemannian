@@ -575,9 +575,11 @@ theorem mvfderiv_inner_liftB_add_liftF [IsManifold IB 1 B] [IsManifold IF 1 F]
           (mfderiv (IB.prod IF) IF Prod.snd x u) := by
   set φ : B → ℝ := fun b ↦ inner ℝ (X b) (X' b)
   set ψ : F → ℝ := fun p ↦ inner ℝ (V p) (V' p)
-  have h₁ : MDiffAt (fun y : B × F ↦ φ y.1) x := (hX.inner_bundle hX').comp x mdifferentiableAt_fst
+  have h₁ : MDiffAt (fun y : B × F ↦ φ y.1) x := (hX.pseudoInner_bundle hX').comp x
+    mdifferentiableAt_fst
   have h₂ : MDiffAt (fun y : B × F ↦ f y.1) x := hf.comp x mdifferentiableAt_fst
-  have h₃ : MDiffAt (fun y : B × F ↦ ψ y.2) x := (hV.inner_bundle hV').comp x mdifferentiableAt_snd
+  have h₃ : MDiffAt (fun y : B × F ↦ ψ y.2) x := (hV.pseudoInner_bundle hV').comp x
+    mdifferentiableAt_snd
   have hfun : (fun y ↦ inner ℝ (liftB IB IF X y + liftF IB IF V y)
       (liftB IB IF X' y + liftF IB IF V' y)) = fun y ↦ φ y.1 + f y.1 * f y.1 * ψ y.2 := by
     funext y

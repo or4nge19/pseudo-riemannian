@@ -22,19 +22,19 @@ regularity, and so does its geodesic spray, with no Hausdorff hypothesis.
 
 ## Main statements
 
-* `CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection`: a `C^{n+1}` metric on
-  a `C^{n+2}` manifold has a `C^n` Levi-Civita connection.
-* `CovariantDerivative.IsLeviCivitaConnection.contMDiffCovariantDerivative_of`: regularity passes
-  between Levi-Civita connections.
-* `CovariantDerivative.IsLeviCivitaConnection.contMDiff_geodVF`: the geodesic spray is `C^n`.
+* `CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection`: a `C^{n+1}` metric
+  on a `C^{n+2}` manifold has a `C^n` Levi-Civita connection.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative_of`: regularity
+  passes between Levi-Civita connections.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiff_geodVF`: the geodesic spray is `C^n`.
 
 ## Implementation notes
 
 The `C¹` metric and the `C²` manifold are separate instance arguments because
-`CovariantDerivative.leviCivitaConnection` needs them to be stated; the `C^{n+1}` and `C^{n+2}`
-hypotheses imply them. The instances
-`CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnection` and
-`CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectionOne` provide the
+`CovariantDerivative.pseudoLeviCivitaConnection` needs them to be stated; the `C^{n+1}` and
+`C^{n+2}` hypotheses imply them. The instances
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnection` and
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionOne` provide the
 regularity at which curvature is stated: every `C^n`, `n ≤ ∞`, for smooth data, and `C¹` for a
 `C²` metric on a `C³` manifold.
 -/
@@ -53,14 +53,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {m : ℕ∞ω} [IsContMDiffPseudoRiemannianBundle I m E (TangentSpace I : M → Type _)]
   {Y Z : ∀ x : M, TangentSpace I x} {x : M}
 
-/-- The metric pairing of two vector fields `C^m` at `x` is `C^m` at `x`: `ContMDiffAt.inner_bundle`
-for the tangent bundle, whose fibres unification would otherwise take for those of a trivial
-bundle. -/
+/-- The metric pairing of two vector fields `C^m` at `x` is `C^m` at `x`:
+`ContMDiffAt.pseudoInner_bundle` for the tangent bundle, whose fibres unification would otherwise
+take for those of a trivial bundle. -/
 theorem ContMDiffAt.inner_tangentSpace
     (hY : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Y) x)
     (hZ : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Z) x) :
     ContMDiffAt I 𝓘(ℝ, ℝ) m (fun y ↦ inner ℝ (Y y) (Z y)) x :=
-  ContMDiffAt.inner_bundle (F := E) (E := TangentSpace I) (b := id) hY hZ
+  ContMDiffAt.pseudoInner_bundle (F := E) (E := TangentSpace I) (b := id) hY hZ
 
 end Pairing
 
@@ -76,13 +76,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- On an open set where `X`, `Y`, `Z` are `C^{n+1}`, the pairing `⟪∇_X Y, Z⟫` is `C^n`, by the
 Koszul formula. -/
-theorem contMDiffOn_leviCivitaConnection_apply_inner {s : Set M} (hs : IsOpen s)
+theorem contMDiffOn_pseudoLeviCivitaConnection_apply_inner {s : Set M} (hs : IsOpen s)
     {X Y Z : ∀ x : M, TangentSpace I x}
     (hX : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% X) s)
     (hY : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% Y) s)
     (hZ : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% Z) s) :
     ContMDiffOn I 𝓘(ℝ, ℝ) n
-      (fun x ↦ inner ℝ (leviCivitaConnection I M Y x (X x)) (Z x)) s := by
+      (fun x ↦ inner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x)) s := by
   have : IsManifold I (n + 1 + 1) M := by
     rw [add_assoc, show (1 : ℕ∞ω) + 1 = 2 by norm_num]
     infer_instance
@@ -118,14 +118,14 @@ theorem contMDiffOn_leviCivitaConnection_apply_inner {s : Set M} (hs : IsOpen s)
   have hK := ((((h1.add h2).sub h3).sub h4).sub h5).add h6
   refine (hK.div_const 2).congr_of_eventuallyEq ?_
   filter_upwards [hs.mem_nhds hx] with y hy
-  exact leviCivitaConnection_apply_inner I
+  exact pseudoLeviCivitaConnection_apply_inner I
     ((hX.contMDiffAt (hs.mem_nhds hy)).mdifferentiableAt (by simp))
     ((hY.contMDiffAt (hs.mem_nhds hy)).mdifferentiableAt (by simp))
     ((hZ.contMDiffAt (hs.mem_nhds hy)).mdifferentiableAt (by simp))
 
 /-- A `C^{n+1}` metric has a Levi-Civita connection that is `C^n` on every open set. -/
-theorem contMDiffCovariantDerivativeOn_leviCivitaConnection {s : Set M} (hs : IsOpen s) :
-    ContMDiffCovariantDerivativeOn E n (leviCivitaConnection I M).toFun s where
+theorem contMDiffCovariantDerivativeOn_pseudoLeviCivitaConnection {s : Set M} (hs : IsOpen s) :
+    ContMDiffCovariantDerivativeOn E n (pseudoLeviCivitaConnection I M).toFun s where
   contMDiff {σ} hσ := by
     have : IsManifold I (n + 1 + 1) M := by
       rw [add_assoc, show (1 : ℕ∞ω) + 1 = 2 by norm_num]
@@ -142,11 +142,11 @@ theorem contMDiffCovariantDerivativeOn_leviCivitaConnection {s : Set M} (hs : Is
     have hconn : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E)) n
         (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
           (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) y
-          (leviCivitaConnection I M σ y)) (s ∩ e.baseSet) := by
+          (pseudoLeviCivitaConnection I M σ y)) (s ∩ e.baseSet) := by
       refine e.contMDiffOn_hom_section_of_symmL_of_subset ht inter_subset_right _ fun w ↦ ?_
       rw [e.contMDiffOn_section_iff_inner_symmL_of_subset ht inter_subset_right]
       intro w'
-      exact contMDiffOn_leviCivitaConnection_apply_inner ht
+      exact contMDiffOn_pseudoLeviCivitaConnection_apply_inner ht
         ((e.contMDiffOn_symmL_const w).mono inter_subset_right)
         (hσ.mono inter_subset_left)
         ((e.contMDiffOn_symmL_const w').mono inter_subset_right)
@@ -156,34 +156,34 @@ theorem contMDiffCovariantDerivativeOn_leviCivitaConnection {s : Set M} (hs : Is
 variable (I M) in
 /-- The Levi-Civita connection of a `C^{n+1}` metric on a `C^{n+2}` manifold is `C^n`, for every
 `n` including `∞` and `ω`. -/
-theorem contMDiffCovariantDerivative_leviCivitaConnection :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) n :=
-  ⟨contMDiffCovariantDerivativeOn_leviCivitaConnection isOpen_univ⟩
+theorem contMDiffCovariantDerivative_pseudoLeviCivitaConnection :
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) n :=
+  ⟨contMDiffCovariantDerivativeOn_pseudoLeviCivitaConnection isOpen_univ⟩
 
 /-- Every Levi-Civita connection of a `C^{n+1}` metric is `C^n` on every open set. -/
-theorem IsLeviCivitaConnection.contMDiffCovariantDerivativeOn
+theorem IsPseudoLeviCivitaConnection.contMDiffCovariantDerivativeOn
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) {s : Set M} (hs : IsOpen s) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) {s : Set M} (hs : IsOpen s) :
     ContMDiffCovariantDerivativeOn E n cov.toFun s where
   contMDiff {σ} hσ := by
-    have h := (contMDiffCovariantDerivativeOn_leviCivitaConnection hs).contMDiff hσ
+    have h := (contMDiffCovariantDerivativeOn_pseudoLeviCivitaConnection hs).contMDiff hσ
     refine h.congr fun x hx ↦ ?_
     congr 1
     ext v
-    exact hcov.uniqueness I (isLeviCivitaConnection_leviCivitaConnection I)
+    exact hcov.uniqueness I (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
       ((hσ.contMDiffAt (hs.mem_nhds hx)).mdifferentiableAt (by simp)) v
 
 /-- Every Levi-Civita connection of a `C^{n+1}` metric on a `C^{n+2}` manifold is `C^n`. -/
-theorem IsLeviCivitaConnection.contMDiffCovariantDerivative
+theorem IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) : ContMDiffCovariantDerivative cov n :=
+    (hcov : cov.IsPseudoLeviCivitaConnection) : ContMDiffCovariantDerivative cov n :=
   ⟨hcov.contMDiffCovariantDerivativeOn isOpen_univ⟩
 
 /-- The geodesic spray of a Levi-Civita connection is `C^n` on `TM`, for a `C^{n+1}` metric on a
 `C^{n+2}` manifold, with no Hausdorff hypothesis. -/
-theorem IsLeviCivitaConnection.contMDiff_geodVF
+theorem IsPseudoLeviCivitaConnection.contMDiff_geodVF
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) :
+    (hcov : cov.IsPseudoLeviCivitaConnection) :
     ContMDiff I.tangent I.tangent.tangent n (T% cov.geodVF) := fun v₀ ↦ by
   have : IsManifold I (n + 1 + 1) M := by
     rw [add_assoc, one_add_one_eq_two]
@@ -208,9 +208,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- Regularity passes between Levi-Civita connections, at every order and with no regularity of
 the metric beyond `C¹`, since two of them agree on differentiable sections
-(`CovariantDerivative.IsLeviCivitaConnection.uniqueness`). -/
-theorem CovariantDerivative.IsLeviCivitaConnection.contMDiffCovariantDerivative_of {n : ℕ∞ω}
-    (hcov : cov.IsLeviCivitaConnection) (hcov' : cov'.IsLeviCivitaConnection)
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness`). -/
+theorem CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative_of {n : ℕ∞ω}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcov' : cov'.IsPseudoLeviCivitaConnection)
     [hn : ContMDiffCovariantDerivative cov' n] : ContMDiffCovariantDerivative cov n where
   contMDiff := ⟨fun {σ} hσ ↦ (hn.contMDiff.contMDiff hσ).congr fun x hx ↦ by
     congr 1
@@ -228,10 +228,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 /-- A smooth nondegenerate metric has a smooth Levi-Civita connection. -/
-theorem CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection_infty
+theorem CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection_infty
     [IsManifold I ∞ M]
     [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) ∞ := by
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) ∞ := by
   have h2 : (∞ : ℕ∞ω) + 2 = ∞ := by
     rw [show (2 : ℕ∞ω) = 1 + 1 by norm_num, ← add_assoc]
     simp
@@ -239,13 +239,13 @@ theorem CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection_in
   have : IsContMDiffPseudoRiemannianBundle I (∞ + 1) E (TangentSpace I : M → Type _) := by
     rw [show (∞ : ℕ∞ω) + 1 = ∞ by simp]
     infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 /-- The Levi-Civita connection of a smooth metric is `C^n` for every `n ≤ ∞`. -/
-instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnection {n : ℕ∞ω}
+instance CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnection {n : ℕ∞ω}
     [ENat.LEInfty n] [IsManifold I ∞ M]
     [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) n := by
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) n := by
   have hle (k : ℕ) : n + k ≤ ∞ := by
     have hn : n ≤ ∞ := ENat.LEInfty.out
     induction n with
@@ -254,26 +254,26 @@ instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectio
   have : IsManifold I (n + 2) M := IsManifold.of_le (n := ∞) (by exact_mod_cast hle 2)
   have : IsContMDiffPseudoRiemannianBundle I (n + 1) E (TangentSpace I : M → Type _) :=
     .of_le (n := ∞) (by exact_mod_cast hle 1)
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 /-- The Levi-Civita connection of a `C²` metric on a `C³` manifold is `C¹`. -/
-instance CovariantDerivative.instContMDiffCovariantDerivativeLeviCivitaConnectionOne
+instance CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionOne
     [IsManifold I 3 M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 := by
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num; infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 /-- An analytic nondegenerate metric has an analytic Levi-Civita connection. -/
-theorem CovariantDerivative.contMDiffCovariantDerivative_leviCivitaConnection_analytic
+theorem CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection_analytic
     [IsManifold I ω M]
     [IsContMDiffPseudoRiemannianBundle I ω E (TangentSpace I : M → Type _)] :
-    ContMDiffCovariantDerivative (leviCivitaConnection I M) ω := by
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) ω := by
   have : IsManifold I (ω + 2) M := by simp; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (ω + 1) E (TangentSpace I : M → Type _) := by
     simp
     infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 end InfiniteRegularity

@@ -35,7 +35,7 @@ example (p : dS₂) :
         (EuclideanSpace ℝ (Fin 2)) dS₂ 2,
       Φ.source = ball 0 r ∧
       (Φ : EuclideanSpace ℝ (Fin 2) → dS₂) =
-        (fun w ↦ (leviCivitaConnection (𝓡 2) dS₂).exp ⟨p, w⟩) ∧
+        (fun w ↦ (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp ⟨p, w⟩) ∧
       ∀ (T : Π x : dS₂, TangentSpace (𝓡 2) x) (γ : ℝ → dS₂) (a b : ℝ),
         IsFutureTimelikeCurve (𝓡 2) T γ a b → γ a = p →
         MapsTo γ (Icc a b) Φ.target →
@@ -43,7 +43,7 @@ example (p : dS₂) :
           (show TangentSpace (𝓡 2) p from Φ.symm (γ b)) ∧
         lorentzianLength (𝓡 2) γ a b ≤
           lorentzianLength (𝓡 2) (fun t : ℝ ↦ Φ (t • Φ.symm (γ b))) 0 1 := by
-  have hcov := isLeviCivitaConnection_leviCivitaConnection (M := dS₂) (𝓡 2)
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := dS₂) (𝓡 2)
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
     hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike (n := 2) (by norm_num) p
       (PseudoRiemannian.index_eq_one p)
@@ -69,22 +69,22 @@ theorem inner_model (x : P) (u v : TangentSpace I x) :
 example :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph I I P P 2,
       Φ.source = ball 0 r ∧
-      (Φ : P → P) = (fun w ↦ (leviCivitaConnection I P).exp ⟨(0 : P), w⟩) ∧
+      (Φ : P → P) = (fun w ↦ (pseudoLeviCivitaConnection I P).exp ⟨(0 : P), w⟩) ∧
       ∃ c > (0 : ℝ),
         let γ : ℝ → P := fun s ↦ c • (s ^ 2 / 2, s)
         MapsTo γ (Icc 0 1) Φ.target ∧
         inner ℝ (velocity I γ 1).2 (velocity I γ 1).2 = 0 ∧
         lorentzianLength I γ 0 1 ≤
           lorentzianLength I (fun t : ℝ ↦ Φ (t • Φ.symm (γ 1))) 0 1 := by
-  have := contMDiffCovariantDerivative_leviCivitaConnection I P (n := 2)
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
   have hp : PseudoInnerProductSpace.index (TangentSpace I (0 : P)) = 1 := by
     change PseudoInnerProductSpace.index P = 1
     rw [PseudoInnerProductSpace.index_prodDiff]
     simp
-  have hcov := isLeviCivitaConnection_leviCivitaConnection (M := P) I
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := P) I
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
     hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike (n := 2) (by norm_num) 0 hp
-  have hΦ0 : Φ 0 = (0 : P) := (congrFun hΦ 0).trans ((leviCivitaConnection I P).exp_zero 0)
+  have hΦ0 : Φ 0 = (0 : P) := (congrFun hΦ 0).trans ((pseudoLeviCivitaConnection I P).exp_zero 0)
   have h0 : (0 : P) ∈ Φ.source := by rw [hΦs]; exact mem_ball_self hr
   have htarget : (0 : P) ∈ Φ.target := hΦ0 ▸ Φ.map_source h0
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp Φ.open_target 0 htarget

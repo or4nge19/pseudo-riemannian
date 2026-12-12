@@ -31,7 +31,7 @@ against the symmetric form `g⁻¹` does not see transposition
 `tr (adj G · ∂_v G) = det G · tr (g⁻¹ ∘ ∂_v g)` (`ContinuousLinearMap.trace_adjugate_mul_gram`).
 In a chart, it identifies the divergence of a Levi-Civita connection with the divergence of the
 volume density
-(`CovariantDerivative.IsLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`);
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_eq_trace_fderiv_sqrt_smul_div`);
 `√|det G|` on frames is the shape of the volume density of a field of forms.
 
 No nondegeneracy is assumed in the contracted identities. At a degenerate form the junk value

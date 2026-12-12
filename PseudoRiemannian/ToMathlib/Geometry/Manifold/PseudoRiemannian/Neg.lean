@@ -37,10 +37,10 @@ The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
   Lorentzian conventions.
 * `PseudoRiemannian.isContMDiffPseudoRiemannianBundle_rescaleMetric`: `c g` is as smooth as `g`
   (an instance).
-* `CovariantDerivative.isMetricCompatible_rescaleMetric_iff`,
-  `isLeviCivitaConnection_rescaleMetric_iff`, `leviCivitaConnection_rescaleMetric_apply`,
-  `leviCivitaConnection_negMetric_apply`, `isLeviCivitaConnection_negMetric_iff`: one
-  Levi-Civita connection.
+* `CovariantDerivative.isPseudoMetricCompatible_rescaleMetric_iff`,
+  `isPseudoLeviCivitaConnection_rescaleMetric_iff`,
+  `pseudoLeviCivitaConnection_rescaleMetric_apply`, `pseudoLeviCivitaConnection_negMetric_apply`,
+  `isPseudoLeviCivitaConnection_negMetric_iff`: one Levi-Civita connection.
 * `CovariantDerivative.scalarCurvature_rescaleMetric`, `scalarCurvature_negMetric`:
   `scal ↦ scal / c`.
 * `CovariantDerivative.einsteinTensor_rescaleMetric`, `einsteinTensor_negMetric`: `G` is
@@ -137,16 +137,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (c : ℝ) [NeZero c]
 
 /-- Metric compatibility is invariant under constant rescaling of the metric. -/
-theorem isMetricCompatible_rescaleMetric_iff :
-    (letI := rescaleMetric I M c; cov.IsMetricCompatible) ↔ cov.IsMetricCompatible := by
-  have h₁ := (letI := rescaleMetric I M c; isMetricCompatible_iff (I := I) cov)
-  rw [h₁, isMetricCompatible_iff]
+theorem isPseudoMetricCompatible_rescaleMetric_iff :
+    (letI := rescaleMetric I M c; cov.IsPseudoMetricCompatible) ↔ cov.IsPseudoMetricCompatible := by
+  have h₁ := (letI := rescaleMetric I M c; isPseudoMetricCompatible_iff (I := I) cov)
+  rw [h₁, isPseudoMetricCompatible_iff]
   have key : ∀ {x : M} {X σ τ : Π y : M, TangentSpace I y},
       MDiffAt (T% σ) x → MDiffAt (T% τ) x →
       mvfderiv I (fun y ↦ (letI := rescaleMetric I M c; inner ℝ (σ y) (τ y))) x (X x) =
         c * mvfderiv I (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) := by
     intro x X σ τ hσ hτ
-    have h := const_smul_mfderiv (hσ.inner_bundle hτ) c
+    have h := const_smul_mfderiv (hσ.pseudoInner_bundle hτ) c
     exact congrArg (fun L ↦ L (X x)) h
   constructor
   · intro h x X σ τ hX hσ hτ
@@ -162,38 +162,40 @@ theorem isMetricCompatible_rescaleMetric_iff :
 
 /-- The Levi-Civita property is invariant under constant rescaling, since torsion does not
 involve the metric (O'Neill, Lemma 3.64). -/
-theorem isLeviCivitaConnection_rescaleMetric_iff :
-    (letI := rescaleMetric I M c; cov.IsLeviCivitaConnection) ↔
-      cov.IsLeviCivitaConnection := by
+theorem isPseudoLeviCivitaConnection_rescaleMetric_iff :
+    (letI := rescaleMetric I M c; cov.IsPseudoLeviCivitaConnection) ↔
+      cov.IsPseudoLeviCivitaConnection := by
   constructor
   · rintro ⟨h₁, h₂⟩
-    exact ⟨(cov.isMetricCompatible_rescaleMetric_iff c).1 h₁, h₂⟩
+    exact ⟨(cov.isPseudoMetricCompatible_rescaleMetric_iff c).1 h₁, h₂⟩
   · rintro ⟨h₁, h₂⟩
-    have h₃ := (cov.isMetricCompatible_rescaleMetric_iff c).2 h₁
+    have h₃ := (cov.isPseudoMetricCompatible_rescaleMetric_iff c).2 h₁
     let _ := rescaleMetric I M c
     exact ⟨h₃, h₂⟩
 
 /-- The Levi-Civita connection of `c g` is that of `g`, on differentiable fields. -/
-theorem leviCivitaConnection_rescaleMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
+theorem pseudoLeviCivitaConnection_rescaleMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
     (hY : MDiffAt (T% Y) x) (v : TangentSpace I x) :
-    (letI := rescaleMetric I M c; leviCivitaConnection I M) Y x v =
-      leviCivitaConnection I M Y x v := by
-  have h₁ : (letI := rescaleMetric I M c; (leviCivitaConnection I M).IsLeviCivitaConnection) :=
-    (letI := rescaleMetric I M c; isLeviCivitaConnection_leviCivitaConnection I)
-  exact ((isLeviCivitaConnection_rescaleMetric_iff _ c).1 h₁).uniqueness I
-    (isLeviCivitaConnection_leviCivitaConnection I) hY v
+    (letI := rescaleMetric I M c; pseudoLeviCivitaConnection I M) Y x v =
+      pseudoLeviCivitaConnection I M Y x v := by
+  have h₁ : (letI := rescaleMetric I M c;
+    (pseudoLeviCivitaConnection I M).IsPseudoLeviCivitaConnection) :=
+    (letI := rescaleMetric I M c; isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
+  exact ((isPseudoLeviCivitaConnection_rescaleMetric_iff _ c).1 h₁).uniqueness I
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hY v
 
 /-- The Levi-Civita connection of `-g` is that of `g`, on differentiable fields: the two
 signature conventions have the same connection. -/
-theorem leviCivitaConnection_negMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
+theorem pseudoLeviCivitaConnection_negMetric_apply {Y : Π x : M, TangentSpace I x} {x : M}
     (hY : MDiffAt (T% Y) x) (v : TangentSpace I x) :
-    (letI := negMetric I M; leviCivitaConnection I M) Y x v = leviCivitaConnection I M Y x v :=
-  leviCivitaConnection_rescaleMetric_apply (-1) hY v
+    (letI := negMetric I M; pseudoLeviCivitaConnection I M) Y x v =
+      pseudoLeviCivitaConnection I M Y x v :=
+  pseudoLeviCivitaConnection_rescaleMetric_apply (-1) hY v
 
 /-- A connection is Levi-Civita for `-g` exactly when it is Levi-Civita for `g`. -/
-theorem isLeviCivitaConnection_negMetric_iff :
-    (letI := negMetric I M; cov.IsLeviCivitaConnection) ↔ cov.IsLeviCivitaConnection :=
-  cov.isLeviCivitaConnection_rescaleMetric_iff (-1)
+theorem isPseudoLeviCivitaConnection_negMetric_iff :
+    (letI := negMetric I M; cov.IsPseudoLeviCivitaConnection) ↔ cov.IsPseudoLeviCivitaConnection :=
+  cov.isPseudoLeviCivitaConnection_rescaleMetric_iff (-1)
 
 end Compatibility
 

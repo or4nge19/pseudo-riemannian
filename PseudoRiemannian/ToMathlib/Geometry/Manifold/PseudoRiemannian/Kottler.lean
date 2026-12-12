@@ -21,14 +21,14 @@ lapse `f(r) = k - 2m / r - Λ r² / 3`: Schwarzschild–de Sitter for `Λ > 0`, 
 horizon for `k = 1, 0, -1`; for `n = 0` it is the static BTZ black hole. The metric is a
 hypothesis of these theorems, which construct no spacetime. They hold for every Levi-Civita
 connection, so they are Einstein's vacuum equation of the metric
-(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`).
+(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`).
 
 ## Main statements
 
 * `PseudoRiemannian.gradient_snd_of_static_opens`, `inner_gradient_snd_of_static_opens`: on the
   static base the radial coordinate has gradient `f ∂_r`, of square `f`.
-* `CovariantDerivative.IsLeviCivitaConnection.hessian_snd_of_static_opens`: `H^r = (f' / 2) g`;
-  `laplacian_snd_of_static_opens`: `Δr = f'`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_snd_of_static_opens`:
+  `H^r = (f' / 2) g`; `laplacian_snd_of_static_opens`: `Δr = f'`.
 * `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_tangherlini`: the static black hole with
   an Einstein horizon solves the vacuum equation with cosmological constant `Λ`, in every
   dimension `n + 3 ≥ 3`.
@@ -41,8 +41,8 @@ connection, so they are Einstein's vacuum equation of the metric
 The proof evaluates the reduction of the vacuum equation over a two-dimensional base
 (`IsWarpedProduct.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`) on the static base,
 where the radial coordinate is concircular and `scal = -f''`
-(`IsLeviCivitaConnection.scalarCurvature_of_static_opens`). The hypotheses force `f ≠ 0` on `U`
-(`ne_zero_of_static_opens`), so for a lapse that vanishes identically only `U = ∅` qualifies.
+(`IsPseudoLeviCivitaConnection.scalarCurvature_of_static_opens`). The hypotheses force `f ≠ 0` on
+`U` (`ne_zero_of_static_opens`), so for a lapse that vanishes identically only `U = ∅` qualifies.
 
 ## References
 
@@ -112,12 +112,12 @@ variable (hf : ∀ p ∈ U, ContDiffAt ℝ 2 f p.2)
 
 include hf
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 public section
 
 /-- The radial coordinate of `-f(r) dt² + dr² / f(r)` is concircular: `H^r = (f' / 2) g`. -/
-theorem hessian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
+theorem hessian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     (cov.hessian (trivial 𝓘(ℝ, ℝ × ℝ) U ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :
         TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) =
       (deriv f p.1.2 / 2) • PseudoInnerProductSpace.innerSL := by
@@ -137,11 +137,11 @@ theorem hessian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) 
   ring
 
 /-- The Laplacian of the radial coordinate of `-f(r) dt² + dr² / f(r)` is `Δr = f'`. -/
-theorem laplacian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U) :
+theorem laplacian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.laplacian (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p = deriv f p.1.2 := by
   have hr : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ) 2 (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :=
     contMDiffAt_subtype_iff.mpr (contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd)
-  rw [hcov.isMetricCompatible.laplacian_eq_trace_hessian hr]
+  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hr]
   change PseudoInnerProductSpace.metricTrace (cov.hessian (trivial 𝓘(ℝ, ℝ × ℝ) U ℝ)
     (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p : TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ]
       TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) = _
@@ -154,7 +154,7 @@ theorem laplacian_snd_of_static_opens (hcov : cov.IsLeviCivitaConnection) (p : U
 
 end
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
 
 end StaticBase
 
@@ -231,8 +231,8 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
       -((k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-    (hcovF : covF.IsLeviCivitaConnection) (hd : finrank ℝ EF = n + 1)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+    (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = n + 1)
     (hRicF : ∀ q : F, covF.ricci q = (n * k) • PseudoInnerProductSpace.innerSL) :
     cov.IsEinsteinVacuum Λ := by
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
@@ -313,8 +313,8 @@ theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
       -((k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-    (hcovF : covF.IsLeviCivitaConnection) (hd : finrank ℝ EF = 2)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+    (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = 2)
     (hRicF : ∀ q : F, covF.ricci q = k • PseudoInnerProductSpace.innerSL) :
     cov.IsEinsteinVacuum Λ := by
   have e (r : ℝ) : k - 2 * m / r - Λ * r ^ 2 / 3 =

@@ -183,7 +183,7 @@ The Leibniz rule (`CovariantDerivative.homBundle_homBundle_apply`) and the Gauss
 `D_z (dι Y) = dι (∇_z Y) - (⟪z, Y⟫ / c) ι` (`IsQuadricImmersion.mvfderiv_cov`) leave only the
 normal terms. -/
 theorem homBundle_pullbackBilin (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsLeviCivitaConnection) {B : M → W →L[ℝ] W →L[ℝ] ℝ} {x : M} (hB : MDiffAt B x)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {B : M → W →L[ℝ] W →L[ℝ] ℝ} {x : M} (hB : MDiffAt B x)
     (hBs : MDiffAt (TB% pullbackBilin I ι B) x) (z u v : TangentSpace I x) :
     cov.homBundle (cov.homBundle (trivial I M ℝ)) (pullbackBilin I ι B) x z u v =
       mvfderiv I B x z (mvfderiv I ι x u) (mvfderiv I ι x v) -
@@ -213,7 +213,7 @@ form `D` with `D(z, w) = (D_z B)(dι v, dι w)`,
 trace (`CovariantDerivative.divergenceBilin_eq_metricTrace`) of the Gauss formula
 `homBundle_pullbackBilin`: the two normal terms trace to `B(ι, dι v)` and `n B(dι v, ι)`. -/
 theorem divergenceBilin_pullbackBilin (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsLeviCivitaConnection)
+    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     {B : M → W →L[ℝ] W →L[ℝ] ℝ} (hB : ContMDiff I 𝓘(ℝ, W →L[ℝ] W →L[ℝ] ℝ) 1 B) {x : M}
     (v : TangentSpace I x) {D : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hD : ∀ z w, D z w = mvfderiv I B x z (mvfderiv I ι x v) (mvfderiv I ι x w)) :

@@ -97,8 +97,8 @@ theorem model_mdiff {σ : ∀ x : P, TM x} {x : P}
       ext v
       simp [-mvfderiv_eq_fderiv, model, deriv_model]
 
-theorem flat_metric_compatible : flatConnection.IsMetricCompatible := by
-  rw [isMetricCompatible_iff]
+theorem flat_metric_compatible : flatConnection.IsPseudoMetricCompatible := by
+  rw [isPseudoMetricCompatible_iff]
   intro x X σ τ _ hσ hτ
   have hs := model_mdiff hσ
   have ht := model_mdiff hτ
@@ -157,7 +157,7 @@ example (x : P) : LinearMap.trace ℝ (TM x)
         (mvfderiv I (fun y : P ↦ y.2 * y.2)) x)).toLinearMap = -2 := by
   have ht : ContMDiffAt I 𝓘(ℝ) 2 (fun y : P ↦ y.2 * y.2) x :=
     contMDiffAt_iff_contDiffAt.mpr (contDiffAt_snd.mul contDiffAt_snd)
-  rw [← IsMetricCompatible.laplacian_eq_trace flatConnection flat_metric_compatible ht]
+  rw [← IsPseudoMetricCompatible.laplacian_eq_trace flatConnection flat_metric_compatible ht]
   exact wave_time_square x
 
 end Lorentzian
@@ -172,10 +172,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 -- Compatibility is supplied by the Levi-Civita construction, with no assumed connection laws.
 example {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    (leviCivitaConnection I M).laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
+    (pseudoLeviCivitaConnection I M).laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
-        ((leviCivitaConnection I M).hessian (trivial I M ℝ) f x)).toLinearMap :=
-  (isMetricCompatible_leviCivitaConnection I).laplacian_eq_trace_hessian hf
+        ((pseudoLeviCivitaConnection I M).hessian (trivial I M ℝ) f x)).toLinearMap :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).laplacian_eq_trace_hessian hf
 
 end LeviCivita
 

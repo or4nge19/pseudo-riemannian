@@ -15,8 +15,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 
 Two connections that agree on differentiable sections have the same curvature tensor, and two
 Levi-Civita connections of one metric agree there. So every metric-compatible torsion-free
-connection has the curvature, Ricci, scalar and Einstein tensors of `leviCivitaConnection`, and
-_Einstein's equation of the metric_, `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`, is the
+connection has the curvature, Ricci, scalar and Einstein tensors of `pseudoLeviCivitaConnection`,
+and _Einstein's equation of the metric_, `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`, is the
 equation `G + Λ g = κ T` of any of them. Solutions have divergence-free `T` when `κ ≠ 0`, and
 pseudo-Euclidean spaces, Minkowski spacetime among them, solve the vacuum equation in both
 signature conventions.
@@ -28,19 +28,19 @@ signature conventions.
 
 ## Main statements
 
-* `CovariantDerivative.IsLeviCivitaConnection.curvatureTensor_eq`: all Levi-Civita connections of
-  a metric have the same curvature tensor.
-* `CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff`,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.curvatureTensor_eq`: all Levi-Civita connections
+  of a metric have the same curvature tensor.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`,
   `isEinsteinVacuum_iff_satisfiesEinstein`: every Levi-Civita connection gives Einstein's equation
   of the metric.
-* `CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein`,
+* `CovariantDerivative.not_isPseudoMetricCompatible_of_satisfiesEinstein`,
   `torsion_ne_zero_of_satisfiesEinstein`: a torsion-free (metric) connection solving an equation
   the metric does not solve is not metric (has torsion).
 * `PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero`: a solution with `κ ≠ 0` has
   `div T = 0`.
-* `CovariantDerivative.mvfderiv_scalarCurvature_leviCivitaConnection`: `d scal = 2 div Ric`
+* `CovariantDerivative.mvfderiv_scalarCurvature_pseudoLeviCivitaConnection`: `d scal = 2 div Ric`
   (O'Neill, Corollary 3.54).
-* `CovariantDerivative.divergenceBilin_einsteinTensor_leviCivitaConnection`: `div G = 0`.
+* `CovariantDerivative.divergenceBilin_einsteinTensor_pseudoLeviCivitaConnection`: `div G = 0`.
 * `PseudoRiemannian.satisfiesEinstein_vectorSpace`, `satisfiesEinstein_minkowski`:
   pseudo-Euclidean spaces and Minkowski spacetime `F × ℝ` solve the vacuum equation;
   `not_satisfiesEinstein_vectorSpace`: a nonzero one does so with no `Λ ≠ 0`.
@@ -53,7 +53,7 @@ signature conventions.
 `PseudoRiemannian.SatisfiesEinstein` asks for a `C¹` Levi-Civita connection, the weakest binder
 that names its curvature; instances supply it for a `C²` metric on a `C³` manifold and for smooth
 data. Both halves of the Levi-Civita condition are needed in
-`IsLeviCivitaConnection.satisfiesEinstein_iff`: on the conformally flat metric `e^{2a} η`,
+`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`: on the conformally flat metric `e^{2a} η`,
 `a ≠ 0`, in dimension `≥ 3`, a flat torsion-free connection and a flat metric connection solve the
 vacuum equation while the metric does not
 (`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
@@ -86,17 +86,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- `d scal = 2 div Ric` for the Levi-Civita connection of a smooth metric of any
 signature. -/
-theorem mvfderiv_scalarCurvature_leviCivitaConnection (x : M) :
-    mvfderiv I (leviCivitaConnection I M).scalarCurvature x =
-      (2 : ℝ) • (leviCivitaConnection I M).divergenceBilin (leviCivitaConnection I M).ricci x :=
-  (isMetricCompatible_leviCivitaConnection I).mvfderiv_scalarCurvature
-    (torsion_leviCivitaConnection_eq_zero I) x
+theorem mvfderiv_scalarCurvature_pseudoLeviCivitaConnection (x : M) :
+    mvfderiv I (pseudoLeviCivitaConnection I M).scalarCurvature x =
+      (2 : ℝ) • (pseudoLeviCivitaConnection I M).divergenceBilin
+        (pseudoLeviCivitaConnection I M).ricci x :=
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).mvfderiv_scalarCurvature
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) x
 
 /-- The Einstein tensor of a smooth metric is divergence-free, in every signature. -/
-theorem divergenceBilin_einsteinTensor_leviCivitaConnection (x : M) :
-    (leviCivitaConnection I M).divergenceBilin (leviCivitaConnection I M).einsteinTensor x = 0 :=
-  divergenceBilin_einsteinTensor (isMetricCompatible_leviCivitaConnection I)
-    (torsion_leviCivitaConnection_eq_zero I) x
+theorem divergenceBilin_einsteinTensor_pseudoLeviCivitaConnection (x : M) :
+    (pseudoLeviCivitaConnection I M).divergenceBilin
+    (pseudoLeviCivitaConnection I M).einsteinTensor x = 0 :=
+  divergenceBilin_einsteinTensor (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) x
 
 end LeviCivita
 
@@ -113,10 +115,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- All Levi-Civita connections of a metric have the same curvature tensor: they agree on
 sections differentiable at the point, which is all that curvature reads. -/
-theorem IsLeviCivitaConnection.curvatureTensor_eq (hcov : cov.IsLeviCivitaConnection)
-    (hcov' : cov'.IsLeviCivitaConnection) : cov.curvatureTensor = cov'.curvatureTensor :=
-  curvatureTensor_congr fun hσ ↦ eq_of_isMetricCompatible_of_torsion_eq_zero
-    hcov.isMetricCompatible hcov'.isMetricCompatible hcov.torsion hcov'.torsion hσ
+theorem IsPseudoLeviCivitaConnection.curvatureTensor_eq (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcov' : cov'.IsPseudoLeviCivitaConnection) : cov.curvatureTensor = cov'.curvatureTensor :=
+  curvatureTensor_congr fun hσ ↦ eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
+    hcov.isPseudoMetricCompatible hcov'.isPseudoMetricCompatible hcov.torsion hcov'.torsion hσ
 
 end Uniqueness
 
@@ -129,7 +131,7 @@ attribute [local instance] PseudoRiemannian.tangentPseudoInnerProductSpace
 
 /-- A pseudo-Euclidean space solves the vacuum equation: the flat connection, which is the
 Levi-Civita connection of the constant form
-(`PseudoRiemannian.isLeviCivitaConnection_trivialTangent`), has zero Einstein tensor in every
+(`PseudoRiemannian.isPseudoLeviCivitaConnection_trivialTangent`), has zero Einstein tensor in every
 signature. -/
 theorem isEinsteinVacuum_trivialTangent : (trivialTangent ℝ V).IsEinsteinVacuum 0 :=
   isEinsteinVacuum_zero_of_curvatureTensor_eq_zero fun x ↦ curvatureTensor_trivialTangent x
@@ -172,18 +174,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 1]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 variable (I M) in
 /-- _Einstein's equation of the metric_ `G + Λ g = κ T`, for a field `T` of bilinear forms, a
 cosmological constant `Λ` and a coupling `κ`: the equation of its Levi-Civita connection. Every
 metric-compatible torsion-free connection gives the same equation
-(`IsLeviCivitaConnection.satisfiesEinstein_iff`). The binder is the weakest that names it, a `C¹`
-Levi-Civita connection; instances supply it for a `C²` metric on a `C³` manifold and for smooth
+(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). The binder is the weakest that names it, a
+`C¹` Levi-Civita connection; instances supply it for a `C²` metric on a `C³` manifold and for smooth
 data. -/
 abbrev SatisfiesEinstein (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  (leviCivitaConnection I M).SatisfiesEinstein Λ κ T
+  (pseudoLeviCivitaConnection I M).SatisfiesEinstein Λ κ T
 
 variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]
@@ -194,37 +196,57 @@ metric-compatible torsion-free connection, `G^∇ + Λ g = κ T` is
 compatibility nor torsion-freeness alone gives it
 (`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
 `EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`). -/
-theorem _root_.CovariantDerivative.IsLeviCivitaConnection.satisfiesEinstein_iff
-    (hcov : cov.IsLeviCivitaConnection) {Λ κ : ℝ}
+theorem _root_.CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ T ↔ SatisfiesEinstein I M Λ κ T :=
-  satisfiesEinstein_congr (hcov.curvatureTensor_eq (isLeviCivitaConnection_leviCivitaConnection I))
-
-/-- Every Levi-Civita connection gives the vacuum Einstein equation of the metric. -/
-theorem _root_.CovariantDerivative.IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein
-    (hcov : cov.IsLeviCivitaConnection) {Λ : ℝ} :
-    cov.IsEinsteinVacuum Λ ↔ SatisfiesEinstein I M Λ 1 0 :=
-  hcov.satisfiesEinstein_iff
+  satisfiesEinstein_congr
+    (hcov.curvatureTensor_eq (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I))
 
 /-- A torsion-free connection that solves an equation the metric does not solve is not
 metric-compatible: otherwise it would be Levi-Civita
-(`IsLeviCivitaConnection.satisfiesEinstein_iff`). -/
-theorem _root_.CovariantDerivative.not_isMetricCompatible_of_satisfiesEinstein
+(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). -/
+theorem _root_.CovariantDerivative.not_isPseudoMetricCompatible_of_satisfiesEinstein
     (htor : cov.torsion = 0) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ SatisfiesEinstein I M Λ κ T) :
-    ¬ cov.IsMetricCompatible :=
-  fun hm ↦ hg ((⟨hm, htor⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
+    ¬ cov.IsPseudoMetricCompatible :=
+  fun hm ↦ hg ((⟨hm, htor⟩ : cov.IsPseudoLeviCivitaConnection).satisfiesEinstein_iff.1 h)
 
 /-- A metric connection that solves an equation the metric does not solve has torsion:
-otherwise it would be Levi-Civita (`IsLeviCivitaConnection.satisfiesEinstein_iff`). -/
+otherwise it would be Levi-Civita (`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). -/
 theorem _root_.CovariantDerivative.torsion_ne_zero_of_satisfiesEinstein
-    (hm : cov.IsMetricCompatible) {Λ κ : ℝ}
+    (hm : cov.IsPseudoMetricCompatible) {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : cov.SatisfiesEinstein Λ κ T) (hg : ¬ SatisfiesEinstein I M Λ κ T) : cov.torsion ≠ 0 :=
-  fun ht ↦ hg ((⟨hm, ht⟩ : cov.IsLeviCivitaConnection).satisfiesEinstein_iff.1 h)
+  fun ht ↦ hg ((⟨hm, ht⟩ : cov.IsPseudoLeviCivitaConnection).satisfiesEinstein_iff.1 h)
 
 end Canonical
+
+end PseudoRiemannian
+
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- Every Levi-Civita connection gives the vacuum Einstein equation of the metric. -/
+theorem isEinsteinVacuum_iff_satisfiesEinstein (hcov : cov.IsPseudoLeviCivitaConnection) {Λ : ℝ} :
+    cov.IsEinsteinVacuum Λ ↔ PseudoRiemannian.SatisfiesEinstein I M Λ 1 0 :=
+  hcov.satisfiesEinstein_iff
+
+end CovariantDerivative.IsPseudoLeviCivitaConnection
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
 
 section Conservation
 
@@ -233,19 +255,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (leviCivitaConnection I M) 2]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
 
 /-- Matter is conserved, for Einstein's equation of the metric: a solution with `κ ≠ 0` has a
 divergence-free `T` for the Levi-Civita connection
 (`CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero`). The binder is a `C²`
 Levi-Civita connection: smooth metrics supply it by instance, a `C³` metric on a `C⁴` manifold by
-`contMDiffCovariantDerivative_leviCivitaConnection`. -/
+`contMDiffCovariantDerivative_pseudoLeviCivitaConnection`. -/
 theorem SatisfiesEinstein.divergenceBilin_eq_zero {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : SatisfiesEinstein I M Λ κ T) (hκ : κ ≠ 0) (x : M) :
-    (leviCivitaConnection I M).divergenceBilin T x = 0 :=
+    (pseudoLeviCivitaConnection I M).divergenceBilin T x = 0 :=
   CovariantDerivative.SatisfiesEinstein.divergenceBilin_eq_zero
-    (isMetricCompatible_leviCivitaConnection I) (torsion_leviCivitaConnection_eq_zero I) h hκ x
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+      (torsion_pseudoLeviCivitaConnection_eq_zero I) h hκ x
 
 end Conservation
 
@@ -259,7 +282,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 /-- A pseudo-Euclidean space solves the vacuum Einstein equation, in every signature: its flat
 connection is Levi-Civita. -/
 theorem satisfiesEinstein_vectorSpace : SatisfiesEinstein 𝓘(ℝ, V) V 0 1 0 :=
-  isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.1
+  isPseudoLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.1
     isEinsteinVacuum_trivialTangent
 
 /-- A nonzero pseudo-Euclidean space solves the vacuum Einstein equation with no `Λ ≠ 0`: its
@@ -269,7 +292,7 @@ theorem not_satisfiesEinstein_vectorSpace [Nontrivial V] {Λ : ℝ} (hΛ : Λ �
     ¬ SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0 := fun h ↦ by
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   exact hΛ (eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero (x := 0) (v := v)
-    (isLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.2 h)
+    (isPseudoLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.2 h)
     (CovariantDerivative.curvatureTensor_trivialTangent 0) hv)
 
 end VectorSpace

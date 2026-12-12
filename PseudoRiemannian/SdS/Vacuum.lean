@@ -15,9 +15,9 @@ The Schwarzschild–de Sitter spacetime is `-F(r) dt² + dr² / F(r) + r² dΩ²
 `F = SdS.lapse m Λ`: the warped product of the static base with the unit sphere, warped by the
 radial coordinate. It solves `G + Λ g = 0` for every Levi-Civita connection, wherever `r > 0` and
 `F(r) ≠ 0`: Einstein's vacuum equation of the metric, `PseudoRiemannian.SatisfiesEinstein _ _ Λ 1 0`
-(`IsLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). So the horizons of `SdS.lapse`
-(`SdS.exists_horizons`) are horizons of a vacuum of general relativity. This is the case `k = 1`
-of the Kottler metrics, `IsWarpedProduct.isEinsteinVacuum_of_kottler`. The fibre enters only
+(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). So the horizons of
+`SdS.lapse` (`SdS.exists_horizons`) are horizons of a vacuum of general relativity. This is the case
+`k = 1` of the Kottler metrics, `IsWarpedProduct.isEinsteinVacuum_of_kottler`. The fibre enters only
 through `Ric^F = g_F`, which the unit two-sphere satisfies (`IsQuadricImmersion.ricci_eq` for
 `isQuadricImmersion_coe_sphere`). The static region `{r > 0, F(r) > 0}` is nonempty exactly when
 `m ≤ 0` or `9m²Λ < 1` (`SdS.exists_lapse_pos_iff`).
@@ -78,8 +78,8 @@ theorem isEinsteinVacuum_of_lapse {m Λ : ℝ}
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ,
       g p u v = -(lapse m Λ p.2 * (u.1 * v.1)) + u.2 * v.2 / lapse m Λ p.2)
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcov : cov.IsLeviCivitaConnection) (hcovB : covB.IsLeviCivitaConnection)
-    (hcovF : covF.IsLeviCivitaConnection) (hd : finrank ℝ EF = 2)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
+    (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = 2)
     (hRicF : ∀ q : F, covF.ricci q = PseudoInnerProductSpace.innerSL) :
     cov.IsEinsteinVacuum Λ :=
   IsWarpedProduct.isEinsteinVacuum_of_kottler (k := 1) hg hgs hW hcov hcovB hcovF hd

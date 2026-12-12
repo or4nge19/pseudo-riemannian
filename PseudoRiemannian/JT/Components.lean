@@ -145,21 +145,21 @@ variable {cov : CovariantDerivative (𝓡 2) (EuclideanSpace ℝ (Fin 2))
 
 /-- The Hessian in the null frame (`IsIsometricImmersion.hessian_coord_opens`):
 `Hess φ (∂_a, ∂_b) = D²Φ(a, b) - DΦ(Γ(a, b))` for `Φ` agreeing with `φ ∘ X` on the null domain. -/
-theorem hessian_nullFrame (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ} {Φ : ℝ × ℝ → ℝ}
+theorem hessian_nullFrame (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ} {Φ : ℝ × ℝ → ℝ}
     (hΦ : ∀ p : nullDomain, φ (nullChart p) = Φ p) {p : nullDomain}
     (hφ : ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ (nullChart p)) (a b : ℝ × ℝ) :
     cov.hessian (trivial (𝓡 2) dS₂ ℝ) φ (nullChart p) (nullFrame p a) (nullFrame p b) =
       fderiv ℝ (fderiv ℝ Φ) p a b - fderiv ℝ Φ p (christoffel nullForm p a b) := by
   exact IsIsometricImmersion.hessian_coord_opens (g := nullForm) inner_nullDomain
     isIsometricImmersion_nullChart (by simp) hcov
-    (isLeviCivitaConnection_leviCivitaConnection _) (funext hΦ) hφ a b
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (funext hΦ) hφ a b
 
 /-- The dilaton equation at a point of the null patch, in components: for a symmetric source
 `S`, `(□φ + φ) g - Hess φ = S` at `X p` exactly when `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = S_uu`,
 `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = S_vv` and `∂_u ∂_v Φ - 2/(1 - u v)² Φ = S_uv`,
 with `∂_u Φ = DΦ(1, 0)`, `∂_v Φ = DΦ(0, 1)` and `S_ab = S(∂_a, ∂_b)`. The trace of `S` is
 `2 S_uv / g_uv` in the null frame, and `Γ(∂_u, ∂_v) = 0`. -/
-theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsLeviCivitaConnection) {φ : dS₂ → ℝ}
+theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsPseudoLeviCivitaConnection) {φ : dS₂ → ℝ}
     {Φ : ℝ × ℝ → ℝ} (hΦ : ∀ p : nullDomain, φ (nullChart p) = Φ p) {p : nullDomain}
     (hφ : ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ (nullChart p))
     {S : TangentSpace (𝓡 2) (nullChart p) →L[ℝ] TangentSpace (𝓡 2) (nullChart p) →L[ℝ] ℝ}
@@ -211,7 +211,8 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsLeviCivitaConnection) {φ
   have hi (a b : TangentSpace (𝓡 2) (nullChart p)) : (PseudoInnerProductSpace.innerSL :
       TangentSpace (𝓡 2) (nullChart p) →L[ℝ] TangentSpace (𝓡 2) (nullChart p) →L[ℝ] ℝ) a b =
         inner ℝ a b := innerSL_apply a b
-  rw [dilatonOperator_eq_iff_of_finrank_eq_two hcov.isMetricCompatible finrank_euclideanSpace_fin
+  rw [dilatonOperator_eq_iff_of_finrank_eq_two hcov.isPseudoMetricCompatible
+    finrank_euclideanSpace_fin
     hφ]
   constructor
   · intro h
@@ -249,7 +250,7 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsLeviCivitaConnection) {φ
 every `(u, v)` with `u v < 1`, with `Φ = φ ∘ X`,
 `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = κ T_uu`, `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = κ T_vv` and
 `∂_u ∂_v Φ - 2/(1 - u v)² Φ = κ T_uv`. -/
-theorem isSolutionOn_nullPatch_iff (hcov : cov.IsLeviCivitaConnection) {κ : ℝ}
+theorem isSolutionOn_nullPatch_iff (hcov : cov.IsPseudoLeviCivitaConnection) {κ : ℝ}
     {T : Π x : dS₂, TangentSpace (𝓡 2) x →L[ℝ] TangentSpace (𝓡 2) x →L[ℝ] ℝ}
     (hT : ∀ x a b, T x a b = T x b a) {φ : dS₂ → ℝ} {Φ : ℝ × ℝ → ℝ}
     (hΦ : ∀ p : nullDomain, φ (nullChart p) = Φ p)
@@ -306,7 +307,7 @@ theorem pulseStress_nullFrame (ρ : ℝ → ℝ) (p : nullDomain) (a b : ℝ × 
 `-∂²_u Φ + 2v/(1 - u v) ∂_u Φ = 0`, `-∂²_v Φ + 2u/(1 - u v) ∂_v Φ = κ ρ(v)` and
 `∂_u ∂_v Φ - 2/(1 - u v)² Φ = 0` on `u v < 1` (by `isSolutionOn_pulseDilaton`
 and `isSolutionOn_nullPatch_iff`). -/
-theorem pulseDilaton_components (hcov : cov.IsLeviCivitaConnection) (Y₀ : Fin 3 → ℝ)
+theorem pulseDilaton_components (hcov : cov.IsPseudoLeviCivitaConnection) (Y₀ : Fin 3 → ℝ)
     (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {Φ : ℝ × ℝ → ℝ}
     (hΦ : ∀ q : nullDomain, pulseDilaton Y₀ v₀ κ ρ (nullChart q) = Φ q) (p : nullDomain) :
     -fderiv ℝ (fderiv ℝ Φ) p (1, 0) (1, 0) +

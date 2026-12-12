@@ -32,7 +32,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 example {X σ : ∀ x : M, TangentSpace I x} {x : M}
     (hX : MDiffAt (T% X) x) (hσ : CMDiffAt 2 (T% σ) x) :
-    MDiffAt (T% (fun y ↦ leviCivitaConnection I M σ y (X y))) x := by
+    MDiffAt (T% (fun y ↦ pseudoLeviCivitaConnection I M σ y (X y))) x := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
@@ -41,9 +41,9 @@ example {X σ : ∀ x : M, TangentSpace I x} {x : M}
   have : IsManifold I ((1 + 1) + 1) M := by norm_num; infer_instance
   have : ContMDiffVectorBundle (1 + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  let : ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 :=
-    contMDiffCovariantDerivative_leviCivitaConnection I M
-  have hcov := (leviCivitaConnection I M).contMDiffAt (n := 1) hσ
+  let : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 :=
+    contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
+  have hcov := (pseudoLeviCivitaConnection I M).contMDiffAt (n := 1) hσ
     (by exact WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top 2))
   exact (hcov.mdifferentiableAt (by simp)).clm_bundle_apply hX
 
@@ -57,10 +57,10 @@ example {X σ : ∀ x : ℝ × ℝ, TangentSpace 𝓘(ℝ, ℝ × ℝ) x}
     (hX : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent (T% X) 0)
     (hσ : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent 2 (T% σ) 0) :
     MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent
-      (T% (fun y ↦ leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) σ y (X y))) 0 := by
-  let : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) 1 :=
-    contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)
-  have hcov := (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).contMDiffAt (n := 1) hσ
+      (T% (fun y ↦ pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) σ y (X y))) 0 := by
+  let : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) 1 :=
+    contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)
+  have hcov := (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).contMDiffAt (n := 1) hσ
     (by exact WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top 2))
   exact (hcov.mdifferentiableAt (by simp)).clm_bundle_apply hX
 
@@ -69,10 +69,11 @@ example {X σ : ∀ x : ℝ × ℝ, TangentSpace 𝓘(ℝ, ℝ × ℝ) x}
     (hX : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent ∞ (T% X) (Metric.ball 0 1))
     (hσ : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent ∞ (T% σ) (Metric.ball 0 1)) :
     ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent ∞
-      (T% (fun y ↦ leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) σ y (X y))) (Metric.ball 0 1) := by
-  have h := (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).isCovariantDerivativeOnUniv
+      (T% (fun y ↦ pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) σ y (X y)))
+        (Metric.ball 0 1) := by
+  have h := (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).isCovariantDerivativeOnUniv
     |>.contMDiff_mono
-      (contMDiffCovariantDerivative_leviCivitaConnection_infty 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).contMDiff
+      (contMDiffCovariantDerivative_pseudoLeviCivitaConnection_infty 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)).contMDiff
       (subset_univ (Metric.ball 0 1)) Metric.isOpen_ball (by simp)
   exact (h.contMDiff (by simpa using hσ)).clm_bundle_apply hX
 

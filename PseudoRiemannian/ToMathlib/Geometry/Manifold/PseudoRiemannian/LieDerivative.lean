@@ -64,12 +64,12 @@ theorem tensorial_lieDerivativeMetricAux₁ (X V : ∀ x : M, TangentSpace I x)
     (hV : MDiffAt (T% V) x) :
     TensorialAt I E (lieDerivativeMetricAux X · V x) x where
   smul hf hU := by
-    simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.inner_bundle hV),
+    simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.pseudoInner_bundle hV),
       VectorField.mlieBracket_smul_right hf hU, PseudoInnerProductSpace.inner_add_left]
     ring
   add hU hU' := by
     simp [lieDerivativeMetricAux,
-      mvfderiv_fun_add (hU.inner_bundle hV) (hU'.inner_bundle hV),
+      mvfderiv_fun_add (hU.pseudoInner_bundle hV) (hU'.pseudoInner_bundle hV),
       VectorField.mlieBracket_add_right hU hU', PseudoInnerProductSpace.inner_add_left]
     abel
 
@@ -77,13 +77,13 @@ theorem tensorial_lieDerivativeMetricAux₂ (X U : ∀ x : M, TangentSpace I x)
     (hU : MDiffAt (T% U) x) :
     TensorialAt I E (lieDerivativeMetricAux X U · x) x where
   smul hf hV := by
-    simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.inner_bundle hV),
+    simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.pseudoInner_bundle hV),
       VectorField.mlieBracket_smul_right hf hV, PseudoInnerProductSpace.inner_add_right,
       PseudoInnerProductSpace.inner_smul_right]
     ring
   add hV hV' := by
     simp [lieDerivativeMetricAux,
-      mvfderiv_fun_add (hU.inner_bundle hV) (hU.inner_bundle hV'),
+      mvfderiv_fun_add (hU.pseudoInner_bundle hV) (hU.pseudoInner_bundle hV'),
       VectorField.mlieBracket_add_right hV hV', PseudoInnerProductSpace.inner_add_right]
     abel
 
@@ -146,7 +146,7 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- Metric compatibility expresses the intrinsic Lie derivative through the connection and its
 torsion, with one torsion term in each slot. -/
-theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsMetricCompatible)
+theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (u v : TangentSpace I x) :
     lieDerivativeMetric I X x u v =
       inner ℝ (cov X x u) v + inner ℝ u (cov X x v) +
@@ -175,7 +175,7 @@ theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsMetricCompatible)
 
 /-- For a torsion-free metric connection, the metric Lie derivative is the symmetrized
 covariant derivative of the field, in every signature. -/
-theorem lieDerivativeMetric_eq_cov (hcov : cov.IsMetricCompatible) (hT : cov.torsion = 0)
+theorem lieDerivativeMetric_eq_cov (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     (hX : MDiffAt (T% X) x) (u v : TangentSpace I x) :
     lieDerivativeMetric I X x u v = inner ℝ (cov X x u) v + inner ℝ u (cov X x v) := by
   simpa [hT] using lieDerivativeMetric_eq_cov_add_torsion hcov hX u v

@@ -125,7 +125,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- The optical derivative takes its values in the orthogonal hyperplane. -/
-theorem IsMetricCompatible.cov_mem_orthogonal (hm : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.cov_mem_orthogonal (hm : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (v : TangentSpace I x) : cov X x v ∈ orthogonalHyperplane (X x) := by
   rw [mem_orthogonal_span_singleton]
@@ -133,7 +133,7 @@ theorem IsMetricCompatible.cov_mem_orthogonal (hm : cov.IsMetricCompatible)
 
 /-- The optical endomorphism of the null screen, acting on the quotient class of `v`
 by the class of `∇ᵥ X`. The acceleration may be any multiple of the generator. -/
-@[expose] noncomputable def opticalEndomorphism (hm : cov.IsMetricCompatible)
+@[expose] noncomputable def opticalEndomorphism (hm : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) ∈ ℝ ∙ X x) : Module.End ℝ (NullScreen (X x)) :=
   let P := orthogonalHyperplane (X x)
@@ -147,7 +147,7 @@ omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- Symmetry of the null second fundamental form on the orthogonal hyperplane is equivalent
 to self-adjointness of the induced endomorphism on the quotient. -/
-theorem isSelfAdjoint_opticalEndomorphism_iff (hm : cov.IsMetricCompatible)
+theorem isSelfAdjoint_opticalEndomorphism_iff (hm : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) ∈ ℝ ∙ X x) :
     (screenMetric (X x)).IsSelfAdjoint (opticalEndomorphism hm hX hn ha) ↔
@@ -167,7 +167,7 @@ theorem isSelfAdjoint_opticalEndomorphism_iff (hm : cov.IsMetricCompatible)
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- All positive trace moments of the deformation are intrinsic to the screen. -/
-theorem trace_pow_opticalEndomorphism (hm : cov.IsMetricCompatible)
+theorem trace_pow_opticalEndomorphism (hm : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) = 0) (n : ℕ) :
     LinearMap.trace ℝ _ ((cov X x).toLinearMap ^ (n + 1)) =
@@ -186,7 +186,7 @@ theorem trace_pow_opticalEndomorphism (hm : cov.IsMetricCompatible)
 
 /-- The frame-free **null Raychaudhuri equation** on the screen `Xᗮ / ℝ X`: the expansion is the
 trace of the optical endomorphism `B`, and `X θ = -tr B² - Ric(X, X)`. -/
-theorem raychaudhuri_nullScreen (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+theorem raychaudhuri_nullScreen (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn

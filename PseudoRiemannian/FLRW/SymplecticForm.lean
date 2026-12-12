@@ -38,7 +38,7 @@ disjoint supports each `Θᵢ` depends on `(qᵢ, pᵢ)` only, so the pulled-bac
 The deformation is not a coordinate artefact: no `C¹` field `ξ` has `U = 𝓛_ξ γ̄`, since `U` is
 transverse-traceless and on the closed Riemannian `S³` a divergence-free Lie derivative of the
 metric vanishes, by the divergence theorem
-(`CovariantDerivative.IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`).
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`).
 
 ## Main definitions
 
@@ -440,7 +440,7 @@ theorem eq_zero_of_axialTT_eq_smul {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ 
     c = 0 := by
   let _ := (roundMetric ha).toPseudoInnerProductSpace
   have hTT := isTransverseTraceless_axialTT ha hψ₁
-    (CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3))
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3))
   have h3 : (Module.finrank ℝ (TangentSpace (𝓡 3) x) : ℝ) = 3 := by
     rw [show Module.finrank ℝ (TangentSpace (𝓡 3) x) =
       Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) from rfl, finrank_euclideanSpace_fin]
@@ -530,7 +530,7 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
 deformation `U` is no Lie derivative `𝓛_ξ γ̄` along a `C¹` field `ξ` of `S³`. It is
 transverse-traceless (`isTransverseTraceless_axialTT`), and on the closed Riemannian `S³` a
 divergence-free Lie derivative of the metric vanishes
-(`IsLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`; integrating by parts,
+(`IsPseudoLeviCivitaConnection.eq_zero_of_eq_lieDerivativeMetric`; integrating by parts,
 `‖U‖² = 2 ∫ U^{ij} ∇̄_i ξ_j = -2 ∫ (∇̄_i U^{ij}) ξ_j = 0`). -/
 theorem not_exists_lieDerivativeMetric_eq_axialTT {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ ∞ ψ₁)
     (hne : ∃ x, axialTT a ψ₁ x ≠ 0) :
@@ -539,7 +539,8 @@ theorem not_exists_lieDerivativeMetric_eq_axialTT {ψ₁ : ℝ → ℝ} (hψ₁ 
       ∀ x, axialTT a ψ₁ x = lieDerivativeMetric (𝓡 3) ξ x := by
   let _ := (roundMetric ha).toPseudoInnerProductSpace
   rintro ⟨ξ, hξ, hU⟩
-  have hcov := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection (𝓡 3) (M := S³)
+  have hcov := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    (𝓡 3) (M := S³)
   have hTT := isTransverseTraceless_axialTT ha (hψ₁.of_le (by simp)) hcov
   have h0 := hcov.eq_zero_of_eq_lieDerivativeMetric (fun x v hv ↦ roundMetric_pos ha x hv)
     ((contMDiff_axialTT a hψ₁).of_le (by simp)) hTT.divergenceBilin_eq_zero hξ hU
@@ -666,14 +667,14 @@ theorem exists_deformedData_annulus_admPotential {a : ℝ} (ha : 0 < a) {χ₀ �
     ∃ ψ : Fin k → ℝ → ℝ, ∃ hψ : ∀ i, ContDiff ℝ ∞ (ψ i),
       (∀ i, ∃ p : S³, axialTT a (ψ i) p ≠ 0) ∧
       (letI := (roundMetric ha.ne').toPseudoInnerProductSpace
-        ∀ i, (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).IsTransverseTraceless
+        ∀ i, (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).IsTransverseTraceless
           (axialTT a (ψ i))) ∧
       (∀ i j (p : S³), i ≠ j → axialTT a (ψ i) p = 0 ∨ axialTT a (ψ j) p = 0) ∧
       (∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
         letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
         (∀ x, (deformedMetric ha.ne' hψ qp.1).metric x =
           (roundMetric ha.ne').metric x + axialSum a ψ qp.1 x) ∧
-        (CovariantDerivative.leviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
+        (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
           (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
               deformedShear ha.ne' hψ qp.1 qp.2 x)

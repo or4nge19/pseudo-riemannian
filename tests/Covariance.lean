@@ -15,10 +15,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseu
 **A nonlinear coordinate change of Minkowski space.** On `F × ℝ` with `⟪x, x'⟫ - t t'` the shear
 `σ (x, t) = (x, t + ⟪x, x⟫)` is an analytic diffeomorphism, not affine. The pulled-back metric
 `σ^* η`, `⟪u, v⟫_p = ⟪u₁, v₁⟫ - (u₂ + 2⟪p₁, u₁⟫)(v₂ + 2⟪p₁, v₁⟫)`, is Minkowski space read in the
-chart `σ`. General covariance (`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`) makes the
-library's `leviCivitaConnection` of `σ^* η` solve the vacuum equation. The chart is not the trivial
-one: the Christoffel symbols of `σ^* η` in the identity chart are `Γ(v, w) = (0, 2⟪v₁, w₁⟫)`, read
-off the connection on constant fields through naturality, and they are nonzero as soon as `F ≠ 0`.
+chart `σ`. General covariance (`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`)
+makes the library's `pseudoLeviCivitaConnection` of `σ^* η` solve the vacuum equation. The chart is
+not the trivial one: the Christoffel symbols of `σ^* η` in the identity chart are
+`Γ(v, w) = (0, 2⟪v₁, w₁⟫)`, read off the connection on constant fields through naturality, and they
+are nonzero as soon as `F ≠ 0`.
 
 **Preserving the metric is forced.** The shear is not an isometry of `η`: Minkowski space solves
 `G + η = η` and not `G + η = σ^* η`.
@@ -145,11 +146,11 @@ theorem inner_shearMetric (p : F × ℝ) (u v : TangentSpace 𝓘(ℝ, F × ℝ)
 of `σ^* η` solves `G = 0`, by general covariance from the flat connection of Minkowski space. -/
 theorem isEinsteinVacuum_shearMetric :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
+    (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
+  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).satisfiesEinstein_mpullbackBilin (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent
+    isPseudoLeviCivitaConnection_trivialTangent
     ((shear F).contMDiff.of_le le_top) rfl (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
   rwa [mpullbackBilin_zero] at h
 
@@ -169,9 +170,9 @@ theorem satisfiesEinstein_shearMetric :
 /-- **The Levi-Civita connection of `σ^* η` on constant fields** is
 `∇_v w = (0, ⟪v₁, w₁⟫ + ⟪w₁, v₁⟫)`: the field `w` is `σ`-related to `shearField w`, and the
 connection of Minkowski space is the flat derivative. -/
-theorem leviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
+theorem pseudoLeviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ) (fun _ ↦ w) p v =
+    pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ) (fun _ ↦ w) p v =
       ((0, inner ℝ v.1 w.1 + inner ℝ w.1 v.1) : F × ℝ) := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
   have hY := (TangentBundle.mdifferentiableAt_section_model_space_iff (Y := fun _ ↦ w)
@@ -180,9 +181,9 @@ theorem leviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
     (x := shear F p)).mpr ((differentiableAt_const _).prodMk ((differentiableAt_const _).add
       ((differentiableAt_fst.inner ℝ (differentiableAt_const _)).add
         ((differentiableAt_const _).inner ℝ differentiableAt_fst))))
-  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
+  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).mfderiv_apply_eq_apply_mfderiv (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent
+    isPseudoLeviCivitaConnection_trivialTangent
     (((shear F).contMDiff p).of_le le_top) rfl (.of_forall fun _ _ _ ↦ rfl) hY hY'
     (.of_forall fun y ↦ mfderiv_shear F y w) v
   apply ((shear F).isInvertible_mfderiv (by simp) (x := p)).injective
@@ -192,7 +193,7 @@ theorem leviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
 
 /-- **The Christoffel symbols of `σ^* η` in the identity chart** are
 `Γ(v, w) = (0, ⟪v₁, w₁⟫ + ⟪w₁, v₁⟫)`: `∇_v w = Dw(v) + Γ(v, w)` for the constant field `w`
-(`IsLeviCivitaConnection.fromTangentSpace_apply`). -/
+(`IsPseudoLeviCivitaConnection.fromTangentSpace_apply`). -/
 theorem christoffel_shearMetric (x₀ p v w : F × ℝ) :
     letI := (shearMetric F).toPseudoInnerProductSpace
     christoffel (metricInChart 𝓘(ℝ, F × ℝ) x₀) p v w = (0, inner ℝ v.1 w.1 + inner ℝ w.1 v.1) := by
@@ -202,25 +203,26 @@ theorem christoffel_shearMetric (x₀ p v w : F × ℝ) :
         (NormedSpace.fromTangentSpace x u') := by
     rw [metricInChart_model_space]
     rfl
-  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)).fromTangentSpace_apply hg
+  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    𝓘(ℝ, F × ℝ)).fromTangentSpace_apply hg
     ((TangentBundle.mdifferentiableAt_section_model_space_iff (Y := fun _ ↦ w) (x := p)).mpr
       (differentiableAt_const w)) v
   have h0 : fderiv ℝ (fun y ↦ NormedSpace.fromTangentSpace (𝕜 := ℝ) y w) p = 0 :=
     (hasFDerivAt_const w p).fderiv
   beta_reduce at h
   rw [h0, zero_apply, zero_add] at h
-  exact h.symm.trans (leviCivitaConnection_shearMetric_const F p v w)
+  exact h.symm.trans (pseudoLeviCivitaConnection_shearMetric_const F p v w)
 
 /-- **Curvature is natural on the shear**: `σ^* η` is flat, read off from Minkowski space through
 `mfderiv_curvatureTensor_of_isometry` and the invertible `dσ`, although its Christoffel symbols
 do not vanish (`christoffel_shearMetric_ne_zero`). -/
 theorem curvatureTensor_shearMetric (p : F × ℝ) (u v w : TangentSpace 𝓘(ℝ, F × ℝ) p) :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ) |>.curvatureTensor p u v w = 0 := by
+    pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ) |>.curvatureTensor p u v w = 0 := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have h := (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ)
+  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
     ).mfderiv_curvatureTensor_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent (((shear F).contMDiff p).of_le le_top) rfl
+    isPseudoLeviCivitaConnection_trivialTangent (((shear F).contMDiff p).of_le le_top) rfl
     (.of_forall fun _ _ _ ↦ rfl) u v w
   rw [CovariantDerivative.curvatureTensor_trivialTangent] at h
   exact ((shear F).isInvertible_mfderiv (by simp) (x := p)).injective (h.trans (map_zero _).symm)
@@ -230,27 +232,27 @@ theorem curvatureTensor_shearMetric (p : F × ℝ) (u v w : TangentSpace 𝓘(�
 `scalarCurvature_eq_of_isometry`, `einsteinTensor_eq_mpullbackBilin_of_isometry`). -/
 theorem ricci_scalarCurvature_einsteinTensor_shearMetric (p : F × ℝ) :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).ricci p =
+    (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).ricci p =
         mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
           (letI := tangentPseudoInnerProductSpace (F × ℝ); (trivialTangent ℝ (F × ℝ)).ricci) p ∧
-      (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).scalarCurvature p =
+      (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).scalarCurvature p =
         (letI := tangentPseudoInnerProductSpace (F × ℝ);
           (trivialTangent ℝ (F × ℝ)).scalarCurvature (shear F p)) ∧
-      (leviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).einsteinTensor p =
+      (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).einsteinTensor p =
         mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
           (letI := tangentPseudoInnerProductSpace (F × ℝ);
             (trivialTangent ℝ (F × ℝ)).einsteinTensor) p := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have hcov := isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, F × ℝ) (M := F × ℝ)
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (M := F × ℝ)
   have hf : ContMDiffAt 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) 3 (shear F) p :=
     ((shear F).contMDiff p).of_le le_top
   exact ⟨hcov.ricci_eq_mpullbackBilin_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
+    isPseudoLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
     hcov.scalarCurvature_eq_of_isometry (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
+    isPseudoLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl),
     hcov.einsteinTensor_eq_mpullbackBilin_of_isometry
     (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl)⟩
+    isPseudoLeviCivitaConnection_trivialTangent hf rfl (.of_forall fun _ _ _ ↦ rfl)⟩
 
 /-- **The sheared chart is not the trivial one**: the Christoffel symbols of `σ^* η` do not
 vanish at any point as soon as `F ≠ 0`. -/
@@ -278,8 +280,8 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 /-- **Preserving the metric is forced** in
-`IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`: the shear is an analytic diffeomorphism
-of Minkowski space onto itself, not an isometry of `η`.
+`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`: the shear is an analytic
+diffeomorphism of Minkowski space onto itself, not an isometry of `η`.
 With `Λ = κ = 1` Minkowski space solves `G + η = η` but not `G + η = σ^* η`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_shear [Nontrivial F] :
     (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1 (fun _ ↦ PseudoInnerProductSpace.innerSL) ∧
@@ -321,16 +323,17 @@ instance : Fact (Module.finrank ℝ W = 3 + 1) := ⟨by simp⟩
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-/-- **Equal dimension is forced** in `IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`:
-the round `S³ ⊂ ℝ⁴` is an analytic isometric immersion of codimension one, `ℝ⁴` solves `G = 0`,
-and `S³`, which solves `G + g = 0`, does not solve the pulled-back equation `G = 0`. -/
+/-- **Equal dimension is forced** in
+`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`: the round `S³ ⊂ ℝ⁴` is an analytic
+isometric immersion of codimension one, `ℝ⁴` solves `G = 0`, and `S³`, which solves `G + g = 0`,
+does not solve the pulled-back equation `G = 0`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
     ContMDiff (𝓡 3) 𝓘(ℝ, W) ω (Subtype.val : Metric.sphere (0 : W) 1 → W) ∧
       (∀ (x : Metric.sphere (0 : W) 1) (u w : TangentSpace (𝓡 3) x),
         inner ℝ (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x u)
           (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x w) = inner ℝ u w) ∧
       (trivialTangent ℝ W).SatisfiesEinstein 0 1 0 ∧
-      ¬ (leviCivitaConnection (𝓡 3) (Metric.sphere (0 : W) 1)).SatisfiesEinstein 0 1
+      ¬ (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : W) 1)).SatisfiesEinstein 0 1
         (mpullbackBilin (𝓡 3) 𝓘(ℝ, W) Subtype.val 0) := by
   refine ⟨contMDiff_coe_sphere, isIsometricImmersion_coe_sphere.inner_mfderiv,
     isEinsteinVacuum_trivialTangent, fun h ↦ ?_⟩
@@ -340,7 +343,7 @@ theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
     exists_ne (0 : EuclideanSpace ℝ (Fin 3))
   refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   have h0 := congr($(h x₀) v w)
-  have h1 := congr($(isEinsteinVacuum_leviCivitaConnection_sphere (V := W) (n := 3) x₀) v w)
+  have h1 := congr($(isEinsteinVacuum_pseudoLeviCivitaConnection_sphere (V := W) (n := 3) x₀) v w)
   simp only [add_apply, smul_apply, smul_eq_mul, Pi.zero_apply, zero_apply] at h0 h1
   rw [PseudoInnerProductSpace.innerSL_apply] at h0 h1
   have hc : (((3 : ℕ) : ℝ) - 1) * (((3 : ℕ) : ℝ) - 2) / 2 = 1 := by norm_num
@@ -370,16 +373,17 @@ attribute [local instance] tangentPseudoInnerProductSpace
   classical
   exact if y = 0 then PseudoInnerProductSpace.innerSL else 0
 
-/-- **Surjectivity is forced** in `IsLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`: the
-inclusion of `V \ {0}` is an analytic local isometry onto a proper open subset, the source
-`pointSource V` pulls back to zero, `V \ {0}` solves `G = f^* T` and `V` does not solve `G = T`. -/
+/-- **Surjectivity is forced** in
+`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`: the inclusion of `V \ {0}` is
+an analytic local isometry onto a proper open subset, the source `pointSource V` pulls back to zero,
+`V \ {0}` solves `G = f^* T` and `V` does not solve `G = T`. -/
 theorem satisfiesEinstein_punctured_and_not [Nontrivial V] :
-    (leviCivitaConnection 𝓘(ℝ, V) (punctured V)).SatisfiesEinstein 0 1
+    (pseudoLeviCivitaConnection 𝓘(ℝ, V) (punctured V)).SatisfiesEinstein 0 1
         (mpullbackBilin 𝓘(ℝ, V) 𝓘(ℝ, V) Subtype.val (pointSource V)) ∧
       ¬ (trivialTangent ℝ V).SatisfiesEinstein 0 1 (pointSource V) := by
   refine ⟨fun x ↦ ?_, fun h ↦ ?_⟩
-  · refine ((isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, V)
-      ).einsteinTensor_add_smul_eq_iff_of_isometry isLeviCivitaConnection_trivialTangent
+  · refine ((isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, V)
+      ).einsteinTensor_add_smul_eq_iff_of_isometry isPseudoLeviCivitaConnection_trivialTangent
       (contMDiff_subtype_val x) rfl
       (.of_forall (Opens.isIsometricImmersion_subtypeVal (punctured V)).inner_mfderiv)).2 ?_
     have hx : (x : V) ≠ 0 := x.2

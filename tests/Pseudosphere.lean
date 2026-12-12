@@ -18,7 +18,7 @@ Lorentzian; the boost generator of `so' 2 1` restricts to a Killing field; the h
 `cosh u e₁ + sinh u e_t` is a timelike geodesic of the constructed Levi-Civita connection, defined
 on all of `ℝ`; and a geodesic through `e₁` stays in the plane of its initial position and velocity.
 The instances `Fact (finrank = 2 + 1)`, `NeZero 1` and the `C¹` regularity of
-`leviCivitaConnection` are found, so the host statements apply without extra binders.
+`pseudoLeviCivitaConnection` are found, so the host statements apply without extra binders.
 
 On the round `S² = pseudosphere (EuclideanSpace ℝ (Fin 3)) 1` the intrinsic Laplace–Beltrami
 operator of the library's Levi-Civita connection acts on the first spherical harmonics, the
@@ -90,9 +90,10 @@ theorem contMDiff_hyperbola : ContMDiff 𝓘(ℝ) (𝓡 2) ∞ (Set.codRestrict 
 
 /-- The hyperbola is a geodesic of de Sitter space, timelike and defined on all of `ℝ`. -/
 theorem acceleration_hyperbola (t : ℝ) :
-    (leviCivitaConnection (𝓡 2) (pseudosphere V 1)).acceleration hyperbola t = 0 :=
+    (pseudoLeviCivitaConnection (𝓡 2) (pseudosphere V 1)).acceleration hyperbola t = 0 :=
   pseudosphere.acceleration_eq_zero_of_coe_eq_cosh_sinh
-    (isLeviCivitaConnection_leviCivitaConnection _) hyperbola inner_e₁_eₜ inner_eₜ_eₜ 1 0
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hyperbola inner_e₁_eₜ
+      inner_eₜ_eₜ 1 0
     (fun u ↦ Set.val_codRestrict_apply _ _ hyperbola_mem u) t
 
 /-- A geodesic of de Sitter space through `e₁` stays in the plane of its position and velocity:
@@ -100,14 +101,14 @@ the hyperbola stays in `span {e₁, e_t}`. -/
 example (t : ℝ) : (hyperbola t : V) ∈
     Submodule.span ℝ {(hyperbola 0 : V), deriv (fun u ↦ (hyperbola u : V)) 0} :=
   pseudosphere.coe_mem_span_of_acceleration_eq_zero
-    (isLeviCivitaConnection_leviCivitaConnection _) isOpen_univ isPreconnected_univ
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) isOpen_univ isPreconnected_univ
     (fun t _ ↦ (contMDiff_hyperbola t).of_le (by norm_num))
     (fun t _ ↦ acceleration_hyperbola t) (Set.mem_univ 0) t (Set.mem_univ t)
 
 /-- **The coordinates are eigenfunctions of the round `S²`**: `Δ_{S²} x₀ = −2 x₀`, the degree-one
 case `ℓ(ℓ + 1) = 2` of `laplacian_eval_coe_of_mem_harmonicSubmodule`. -/
 theorem laplacian_coord_sphere (x : pseudosphere (EuclideanSpace ℝ (Fin 3)) 1) :
-    (leviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1)).laplacian
+    (pseudoLeviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1)).laplacian
         (fun y : pseudosphere (EuclideanSpace ℝ (Fin 3)) 1 ↦ (y : EuclideanSpace ℝ (Fin 3)) 0) x =
       -2 * (x : EuclideanSpace ℝ (Fin 3)) 0 := by
   have hp : (MvPolynomial.X 0 : MvPolynomial (Fin 3) ℝ) ∈
@@ -115,8 +116,8 @@ theorem laplacian_coord_sphere (x : pseudosphere (EuclideanSpace ℝ (Fin 3)) 1)
     rw [MvPolynomial.harmonicSubmodule_of_lt_two (by norm_num)]
     exact MvPolynomial.isHomogeneous_X ℝ 0
   have h := laplacian_eval_coe_of_mem_harmonicSubmodule (n := 2)
-    (cov := leviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1))
-    (isLeviCivitaConnection_leviCivitaConnection _) hp x
+    (cov := pseudoLeviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hp x
   simp only [MvPolynomial.eval_X] at h
   rw [h]
   norm_num

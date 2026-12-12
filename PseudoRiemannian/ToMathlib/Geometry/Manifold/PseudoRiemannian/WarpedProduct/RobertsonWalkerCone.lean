@@ -149,7 +149,8 @@ theorem mlieBracket_radialNull_liftF_rotationField {a : ℝ → ℝ} {e u v : V}
   have hK := ((contMDiff_rotationField_sphere (m := m) u v) x.2).mdifferentiableAt (by simp)
   rw [radialNull, mlieBracket_nullLift_liftF hf ha0 hU hP hK, liftF_apply,
     mlieBracket_gradient_arccos_inner_sphere_rotationField
-      (isLeviCivitaConnection_leviCivitaConnection (𝓡 m) (M := Metric.sphere (0 : V) 1)) hu hv hx,
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 m)
+        (M := Metric.sphere (0 : V) 1)) hu hv hx,
     map_zero, smul_zero]
 
 /-- The generators of the cone: a curve of `J × S^m` whose sphere component near `t` is
@@ -214,7 +215,7 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace �
     (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 m)) : ↥J × Metric.sphere (0 : V) 1 → Type _)]
   {cov : CovariantDerivative (𝓘(ℝ, ℝ).prod (𝓡 m)) (ℝ × EuclideanSpace ℝ (Fin m))
     (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 m)) : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-  (hcov : cov.IsLeviCivitaConnection)
+  (hcov : cov.IsPseudoLeviCivitaConnection)
 include hcov
 
 /-- The radial null field is geodesic off the poles: `∇_k k = 0`, in the affine
@@ -224,10 +225,10 @@ theorem cov_radialNull_self (he : ‖e‖ = 1) (ha : DifferentiableAt ℝ a x.1)
     cov (radialNull J m a e) x (radialNull J m a e x) = 0 := by
   have hP := (contMDiffAt_gradient_arccos_inner_sphere (m := m) e hx).mdifferentiableAt
     (by simp)
-  have hcovF := isLeviCivitaConnection_leviCivitaConnection (𝓡 m)
+  have hcovF := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 m)
     (M := Metric.sphere (0 : V) 1)
   rw [radialNull, cov_nullLift_self hg hW hcov
-    (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ) (M := J)) hcovF ha hP
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) (M := J)) hcovF ha hP
     (inner_gradient_arccos_inner_sphere he hx),
     cov_gradient_arccos_inner_sphere_self hcovF he hx, smul_zero, map_zero]
 
@@ -245,10 +246,10 @@ theorem cov_radialNull_liftF_rotationField {u v : V} (hu : inner ℝ e u = 0)
           (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v) x := by
   have hP := (contMDiffAt_gradient_arccos_inner_sphere (m := m) e hx).mdifferentiableAt
     (by simp)
-  have hcovF := isLeviCivitaConnection_leviCivitaConnection (𝓡 m)
+  have hcovF := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 m)
     (M := Metric.sphere (0 : V) 1)
   rw [liftF_apply, radialNull, cov_nullLift_inrT_of_inner_eq_zero hW hcov
-    (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ) (M := J)) hcovF ha hP _
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) (M := J)) hcovF ha hP _
     (inner_rotationField_gradient_arccos_inner_sphere hu hv hx),
     cov_gradient_arccos_inner_sphere_rotationField hcovF hu hv hx, ← add_smul, smul_smul,
     map_smul]
@@ -571,7 +572,7 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative_sphere
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) :
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) :
     ContDiffOn ℝ 2 a J := by
   have hdim : Module.finrank ℝ V = m + 2 := Fact.out
   have : FiniteDimensional ℝ V := Module.finite_of_finrank_pos (by omega)
@@ -582,8 +583,9 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative_sphere
   have h01 : (0 : Fin (m + 2)) ≠ 1 := by simp
   let p : Metric.sphere (0 : V) 1 := ⟨v 0, mem_sphere_zero_iff_norm.mpr (hv.1 0)⟩
   refine contDiffOn_two_of_contMDiffCovariantDerivative hW hcov
-    (isLeviCivitaConnection_leviCivitaConnection 𝓘(ℝ, ℝ) (M := J))
-    (isLeviCivitaConnection_leviCivitaConnection (𝓡 (m + 1)) (M := Metric.sphere (0 : V) 1))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) (M := J))
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 (m + 1))
+      (M := Metric.sphere (0 : V) 1))
     (V := rotationField (𝓡 (m + 1)) ((↑) : Metric.sphere (0 : V) 1 → V) (v 0) (v 1)) (p := p)
     (((contMDiff_rotationField_sphere (m := m + 1) (v 0) (v 1)) p).of_le (by simp)) ?_
   rw [inner_rotationField_rotationField_sphere]
@@ -682,7 +684,7 @@ theorem cov_radialNull_smul_radialCutField
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    (hcov : cov.IsLeviCivitaConnection) (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
     (hθ : 0 < sin θ) (ha : DifferentiableAt ℝ a x.1) (i : Fin m) (r : ℝ) :
     cov (radialNull J (m + 1) a (v 0)) x (r • radialCutField J v i x) =
       ((a x.1 ^ 2)⁻¹ * (cos θ / sin θ + deriv a x.1)) • (r • radialCutField J v i x) := by
@@ -714,7 +716,7 @@ theorem exists_frames_radialNull
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    (hcov : cov.IsLeviCivitaConnection)
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {γ : ℝ → ↥J × Metric.sphere (0 : V) 1} {τ χ : ℝ → ℝ} {l₀ l₁ : ℝ}
     (hγ : ∀ s ∈ Ioo l₀ l₁, ((γ s).1 : ℝ) = τ s ∧
       ((γ s).2 : V) = cos (χ s) • v 0 + sin (χ s) • v 1)
@@ -855,7 +857,7 @@ theorem hasDerivAt_deriv_mul_sin_radialNull_sphere (hm : m ≠ 0)
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {e n : V}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {e n : V}
     {γ : ℝ → ↥J × Metric.sphere (0 : V) 1} {τ χ : ℝ → ℝ} {l₀ l₁ : ℝ}
     (hγ : ∀ s ∈ Ioo l₀ l₁, ((γ s).1 : ℝ) = τ s ∧
       ((γ s).2 : V) = cos (χ s) • e + sin (χ s) • n)
@@ -874,7 +876,7 @@ theorem hasDerivAt_deriv_mul_sin_radialNull_sphere (hm : m ≠ 0)
   have hρ : ∀ s ∈ Ioo l₀ l₁,
       arealRadius (radialCutField J v) (γ s) = a (τ s) * sin (χ s) := fun s hs ↦ by
     rw [arealRadius_radialCutField hW hv hm (hγ s hs).2 (hsin s hs).le, (hγ s hs).1]
-  have hm' := hcov.isMetricCompatible
+  have hm' := hcov.isPseudoMetricCompatible
   have h1 := hasDerivAt_arealRadius_velocity hm' (radialCutField J v) (c t) (o t) (H t ht).1
     (H t ht).2.1 ⟨(H t ht).2.2.1.1, (H t ht).2.2.1.2.1⟩
   simp only [(H t ht).2.2.2.2, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
@@ -905,7 +907,7 @@ theorem clock_comparison_radialNull_sphere (hm : m ≠ 0)
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {e n : V}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {e n : V}
     {γ : ℝ → ↥J × Metric.sphere (0 : V) 1} {τ χ : ℝ → ℝ} {l₀ l₁ : ℝ} (hl : l₀ ≤ l₁)
     (hγ : ∀ s ∈ Ioo l₀ l₁, ((γ s).1 : ℝ) = τ s ∧
       ((γ s).2 : V) = cos (χ s) • e + sin (χ s) • n)
@@ -934,7 +936,7 @@ theorem clock_comparison_radialNull_sphere (hm : m ≠ 0)
       a (τ s) * sin (χ s) = arealRadius (radialCutField J v) (γ s) := fun s hs ↦ by
     rw [arealRadius_radialCutField hW hv hm (hγ s hs).2 (hsin s hs).le, (hγ s hs).1]
   have h := clock_comparison_arealRadius (cov := cov) (X := radialNull J (m + 1) a (v 0))
-    (γ := γ) hl hcov.isMetricCompatible (radialCutField J v) c o (fun s hs ↦ (H s hs).1)
+    (γ := γ) hl hcov.isPseudoMetricCompatible (radialCutField J v) c o (fun s hs ↦ (H s hs).1)
     (fun s hs ↦ (H s hs).2.1) (fun s hs ↦ (H s hs).2.2.1) (fun s hs ↦ (H s hs).2.2.2.1) hRic
     (fun s ↦ a (τ s) * sin (χ s)) p hρ hrc hpc hp
   exact ⟨h.1, h.2.trans ⟨fun H' s hs ↦ (H' s hs).2, fun H' s hs ↦ ⟨(H s hs).2.2.2.2, H' s hs⟩⟩⟩
@@ -958,7 +960,7 @@ theorem clock_comparison_coneGenerator (hm : m ≠ 0)
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative Iₘ (ℝ × EuclideanSpace ℝ (Fin (m + 1)))
       (TangentSpace Iₘ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
     (hJ : Convex ℝ (J : Set ℝ))
     {x₀ : ↥J × Metric.sphere (0 : V) 1} {n : V} (hn : ‖n‖ = 1) (hen : inner ℝ (x₀.2 : V) n = 0)
     {T : ℝ} (hT : T ∈ J) (huT : (x₀.1 : ℝ) ≤ T) (hπ : ∫ z in (x₀.1 : ℝ)..T, (a z)⁻¹ ≤ 2 * π)
@@ -1128,7 +1130,7 @@ theorem hasDerivAt_deriv_mul_sin_radialNull
       (TangentSpace I₄ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative I₄ (ℝ × EuclideanSpace ℝ (Fin 3))
       (TangentSpace I₄ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {e n : V}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {e n : V}
     {γ : ℝ → ↥J × Metric.sphere (0 : V) 1} {τ χ : ℝ → ℝ} {l₀ l₁ : ℝ}
     (hγ : ∀ s ∈ Ioo l₀ l₁, ((γ s).1 : ℝ) = τ s ∧
       ((γ s).2 : V) = cos (χ s) • e + sin (χ s) • n)
@@ -1152,7 +1154,7 @@ theorem clock_comparison_radialNull
       (TangentSpace I₄ : ↥J × Metric.sphere (0 : V) 1 → Type _)]
     {cov : CovariantDerivative I₄ (ℝ × EuclideanSpace ℝ (Fin 3))
       (TangentSpace I₄ : ↥J × Metric.sphere (0 : V) 1 → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsLeviCivitaConnection) {e n : V}
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) {e n : V}
     {γ : ℝ → ↥J × Metric.sphere (0 : V) 1} {τ χ : ℝ → ℝ} {l₀ l₁ : ℝ} (hl : l₀ ≤ l₁)
     (hγ : ∀ s ∈ Ioo l₀ l₁, ((γ s).1 : ℝ) = τ s ∧
       ((γ s).2 : V) = cos (χ s) • e + sin (χ s) • n)

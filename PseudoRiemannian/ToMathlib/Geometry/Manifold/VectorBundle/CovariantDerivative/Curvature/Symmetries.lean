@@ -32,7 +32,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 
 For a torsion-free metric connection the two index pairs of the lowered curvature tensor
 may be exchanged, in every signature
-(`CovariantDerivative.IsMetricCompatible.inner_curvatureTensor_pair_swap`). The proof combines
+(`CovariantDerivative.IsPseudoMetricCompatible.inner_curvatureTensor_pair_swap`). The proof combines
 the first Bianchi identity with the antisymmetry in each pair.
 
 ## References
@@ -46,7 +46,7 @@ public section
 open Bundle PseudoInnerProductSpace
 open scoped Manifold ContDiff
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -54,7 +54,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsMetricCompatible)
+  [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoMetricCompatible)
 
 include hcov
 
@@ -89,4 +89,4 @@ theorem inner_curvatureTensor_pair_swap (ht : cov.torsion = 0) (x : M)
     hA1 a d c b, hA1 d c a b, hA1 c a d b,
     hA1 b a c d, hA1 a c d b]
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

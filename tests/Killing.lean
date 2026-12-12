@@ -120,9 +120,9 @@ example : ¬ IsKilling I dilation := by
   rw [h.lieDerivativeMetric_eq_zero] at hd
   norm_num at hd
 
-example : (leviCivitaConnection I P).divergence boost = 0 :=
-  boost_isKilling.divergence_eq_zero (isMetricCompatible_leviCivitaConnection I)
-    (torsion_leviCivitaConnection_eq_zero I)
+example : (pseudoLeviCivitaConnection I P).divergence boost = 0 :=
+  boost_isKilling.divergence_eq_zero (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    (torsion_pseudoLeviCivitaConnection_eq_zero I)
 
 @[expose] def translation (a : P) (x : P) : TM x :=
   (fromTangentSpace (𝕜 := ℝ) x).symm a

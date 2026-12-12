@@ -30,8 +30,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # Curvature of metric connections
 
 The curvature endomorphisms of a metric connection on a finite-rank vector bundle are skew with
-respect to the fibre metric (`CovariantDerivative.IsMetricCompatible.inner_curvatureTensor`). The
-two differentiated compatibility identities cancel their mixed terms, leaving the scalar Lie
+respect to the fibre metric (`CovariantDerivative.IsPseudoMetricCompatible.inner_curvatureTensor`).
+The two differentiated compatibility identities cancel their mixed terms, leaving the scalar Lie
 bracket commutator. No torsion condition and no positivity of the metric are needed.
 
 ## References
@@ -45,7 +45,7 @@ public section
 open Bundle FiberBundle Filter Set
 open scoped Manifold ContDiff Topology
 
-namespace CovariantDerivative.IsMetricCompatible
+namespace CovariantDerivative.IsPseudoMetricCompatible
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -58,7 +58,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 2 F V I]
   [IsContMDiffPseudoRiemannianBundle I 2 F V]
   {cov : CovariantDerivative I F V} [ContMDiffCovariantDerivative cov 1]
-  (hcov : cov.IsMetricCompatible)
+  (hcov : cov.IsPseudoMetricCompatible)
 
 include hcov
 
@@ -77,7 +77,7 @@ theorem inner_curvature_add {X Y : Π x : M, TangentSpace I x} {σ τ : Π x : M
   have hτd : ∀ᶠ y in 𝓝 x, MDiffAt (T% τ) y :=
     ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hτ).mono
       fun y hy ↦ hy.mdifferentiableAt two_ne_zero
-  have hpair := hσ.inner_bundle hτ
+  have hpair := hσ.pseudoInner_bundle hτ
   have hbr := VectorField.mvfderiv_mlieBracket hpair hX hY
   have hcongr (f g : M → ℝ) (hfg : f =ᶠ[𝓝 x] g) : d% f x = d% g x := by
     unfold mvfderiv
@@ -97,7 +97,7 @@ theorem inner_curvature_add {X Y : Π x : M, TangentSpace I x} {σ τ : Π x : M
     have hDσ := cov.mdifferentiableAt_apply hσ hW
     have hDτ := cov.mdifferentiableAt_apply hτ hW
     rw [hcongr _ _ (heq W),
-      mvfderiv_fun_add (hDσ.inner_bundle hτx) (hσx.inner_bundle hDτ),
+      mvfderiv_fun_add (hDσ.pseudoInner_bundle hτx) (hσx.pseudoInner_bundle hDτ),
       add_apply, hcov.mvfderiv_inner_eq U hDσ hτx, hcov.mvfderiv_inner_eq U hσx hDτ]
   have hXY := houter X Y hY
   have hYX := houter Y X hX
@@ -116,4 +116,4 @@ theorem inner_curvatureTensor (x : M) (u v : TangentSpace I x) (w z : V x) :
   simpa only [curvatureTensor_apply_eq_extend, FiberBundle.extend_apply_self] using
     eq_neg_of_add_eq_zero_left h
 
-end CovariantDerivative.IsMetricCompatible
+end CovariantDerivative.IsPseudoMetricCompatible

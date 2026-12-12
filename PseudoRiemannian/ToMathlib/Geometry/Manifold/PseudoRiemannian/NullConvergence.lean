@@ -145,7 +145,7 @@ and vanishing null Ricci curvature there. At screen dimension `d = 0` both `θ²
 are Lean's junk value `x / 0 = 0`; the statement then holds because `θ = 0`. -/
 theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
     (TangentSpace I : M → Type _)]
-    {X : Π y : M, TangentSpace I y} (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0)
+    {X : Π y : M, TangentSpace I y} (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) (hx : X x ≠ 0)
     (hind : PseudoInnerProductSpace.index (TangentSpace I x) = 1)
@@ -220,7 +220,7 @@ theorem SatisfiesEinstein.raychaudhuri_perfectFluid
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     {ρ p : M → ℝ} {U X : Π x : M, TangentSpace I x}
     (he : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U))
-    (hm : cov.IsMetricCompatible) (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x)
+    (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x)
     (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
       (hg.self_of_nhds ▸ Submodule.zero_mem _)

@@ -74,16 +74,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
 
-local instance : ContMDiffCovariantDerivative (leviCivitaConnection I M) 1 := by
+local instance : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
     norm_num
     infer_instance
-  exact contMDiffCovariantDerivative_leviCivitaConnection I M
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
 -- A C² pseudo-metric on a C³ manifold supplies a C¹ connection on the actual cotangent bundle.
 example : ContMDiffCovariantDerivative
-    ((leviCivitaConnection I M).homBundle (trivial I M ℝ)) 1 := by
+    ((pseudoLeviCivitaConnection I M).homBundle (trivial I M ℝ)) 1 := by
   have : ContMDiffVectorBundle (1 + 1) E (TangentSpace I : M → Type _) I := by
     norm_num
     infer_instance

@@ -21,8 +21,8 @@ A geodesic of a connection `∇` on the tangent bundle is a curve of zero accele
 a geodesic exists near any parameter with any initial velocity, and two geodesics with the same
 velocity at one parameter agree on every open preconnected parameter set on which both are
 geodesics. For a Levi-Civita connection `Γ` is given by the Christoffel symbols of the metric
-(`CovariantDerivative.IsLeviCivitaConnection.acceleration_eq_zero_iff`), and the geodesic first
-integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero` and
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.acceleration_eq_zero_iff`), and the geodesic
+first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero` and
 `PseudoRiemannian.IsKilling.inner_velocity_eq_of_acceleration_eq_zero`.
 
 ## Main statements

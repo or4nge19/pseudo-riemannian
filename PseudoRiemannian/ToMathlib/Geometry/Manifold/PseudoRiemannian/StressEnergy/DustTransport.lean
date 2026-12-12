@@ -19,9 +19,9 @@ the transport equation `∇_U Ric = -(div U) (Ric - (2Λ / (n - 2)) g)` outside 
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.homBundle_dust_of_continuity`: conserved mass and
+* `CovariantDerivative.IsPseudoMetricCompatible.homBundle_dust_of_continuity`: conserved mass and
   density-weighted geodesic motion transport the dust tensor.
-* `CovariantDerivative.IsMetricCompatible.homBundle_sub_dust_source_eq_zero_iff`: the
+* `CovariantDerivative.IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff`: the
   differentiated equation of a candidate tensor is transport of its defect from the dust source.
 * `CovariantDerivative.SatisfiesEinstein.homBundle_ricci_of_dust`: material transport of Ricci for
   Einstein dust.
@@ -32,8 +32,8 @@ This is the third-order equation (2.8) of Choquet-Bruhat and Friedrich, which co
 derivative of the density; here that derivative is eliminated by the continuity equation. The
 hypothesis `finrank ℝ E ≠ 2` is that of
 trace reversal: in dimension two the Einstein tensor vanishes
-(`CovariantDerivative.IsMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so Einstein's
-equation does not determine Ricci.
+(`CovariantDerivative.IsPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two`), so
+Einstein's equation does not determine Ricci.
 
 ## References
 
@@ -89,7 +89,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I 1 M]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- The covariant derivative of dust in any direction, for any metric-compatible connection. -/
-theorem IsMetricCompatible.homBundle_dust_apply (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.homBundle_dust_apply (hcov : cov.IsPseudoMetricCompatible)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (z v w : TangentSpace I x) :
     D₂ cov (dust ρ U) x z v w =
       mvfderiv I ρ x z * (inner ℝ (U x) v * inner ℝ (U x) w) +
@@ -105,7 +105,7 @@ theorem IsMetricCompatible.homBundle_dust_apply (hcov : cov.IsMetricCompatible)
 
 /-- Conserved mass and density-weighted geodesic motion transport the stress tensor through
 vacuum as well as through positive density. No velocity normalization enters this implication. -/
-theorem IsMetricCompatible.homBundle_dust_of_continuity (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.homBundle_dust_of_continuity (hcov : cov.IsPseudoMetricCompatible)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hm : cov.divergence (ρ • U) x = 0)
     (ha : ρ x • cov U x (U x) = 0) :
     D₂ cov (dust ρ U) x (U x) = -cov.divergence U x • dust ρ U x := by
@@ -142,7 +142,7 @@ theorem _root_.PseudoRiemannian.mdifferentiableAt_of_dust_source
 /-- A tensor locally equal to a dust source and a metric shift obeys a homogeneous transport
 equation after subtraction of the constant metric term. This applies equally to the source
 of a reduced equation and to the Ricci tensor of a solution. -/
-theorem IsMetricCompatible.homBundle_of_dust_source (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.homBundle_of_dust_source (hcov : cov.IsPseudoMetricCompatible)
     {R : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ} {b c : ℝ}
     (hR : ∀ᶠ y in 𝓝 x, R y = dust ρ U y + metricTerm(b * ρ y + c, y))
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hm : cov.divergence (ρ • U) x = 0)
@@ -181,7 +181,8 @@ theorem IsMetricCompatible.homBundle_of_dust_source (hcov : cov.IsMetricCompatib
 /-- The differentiated equation for a candidate tensor is exactly parallel transport of its
 defect from the dust source. The right side uses the prescribed source at the point; the
 candidate need not satisfy the undifferentiated equation, even at that point. -/
-theorem IsMetricCompatible.homBundle_sub_dust_source_eq_zero_iff (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff
+    (hcov : cov.IsPseudoMetricCompatible)
     {R S : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ} {b c : ℝ}
     (hR : MDiffAt (TB% R) x)
     (hS : ∀ᶠ y in 𝓝 x, S y = dust ρ U y + metricTerm(b * ρ y + c, y))
@@ -206,7 +207,7 @@ variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 4 M]
 parallel. Trace reversal, the contracted Bianchi identity and the dust transport identity
 give the equation in every spacetime dimension other than two, including at zero density. -/
 theorem SatisfiesEinstein.homBundle_ricci_of_dust {Λ κ : ℝ}
-    (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hcov : cov.IsMetricCompatible)
+    (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hn : Module.finrank ℝ E ≠ 2)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
     D₂ cov cov.ricci x (U x) = -cov.divergence U x •

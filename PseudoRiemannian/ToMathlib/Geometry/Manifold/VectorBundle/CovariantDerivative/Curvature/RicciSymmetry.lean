@@ -39,12 +39,12 @@ in every signature.
 
 ## Main statements
 
-* `CovariantDerivative.IsMetricCompatible.trace_curvatureTensor`: curvature endomorphisms of a
+* `CovariantDerivative.IsPseudoMetricCompatible.trace_curvatureTensor`: curvature endomorphisms of a
   metric connection are traceless.
 * `CovariantDerivative.ricci_sub_swap`: for a torsion-free connection, the antisymmetric part of
   Ricci is a trace of curvature.
-* `CovariantDerivative.IsMetricCompatible.ricci_symm`: Ricci curvature of a torsion-free metric
-  connection is symmetric.
+* `CovariantDerivative.IsPseudoMetricCompatible.ricci_symm`: Ricci curvature of a torsion-free
+  metric connection is symmetric.
 
 ## References
 
@@ -74,7 +74,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I F V} [ContMDiffCovariantDerivative cov 1]
 
 /-- Curvature endomorphisms of metric connections are traceless in every signature. -/
-theorem IsMetricCompatible.trace_curvatureTensor (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.trace_curvatureTensor (hcov : cov.IsPseudoMetricCompatible)
     (x : M) (u v : TangentSpace I x) :
     LinearMap.trace ℝ (V x) (cov.curvatureTensor x u v).toLinearMap = 0 := by
   have : FiniteDimensional ℝ (V x) := VectorBundle.finiteDimensional ℝ F V x
@@ -126,7 +126,8 @@ variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 variable {cov} in
 /-- Ricci is symmetric for torsion-free metric connections, without a positivity assumption. -/
-theorem IsMetricCompatible.ricci_symm (hcov : cov.IsMetricCompatible) (ht : cov.torsion = 0)
+theorem IsPseudoMetricCompatible.ricci_symm (hcov : cov.IsPseudoMetricCompatible)
+    (ht : cov.torsion = 0)
     (x : M) (u v : TangentSpace I x) : cov.ricci x u v = cov.ricci x v u := by
   apply sub_eq_zero.mp
   rw [cov.ricci_sub_swap ht, hcov.trace_curvatureTensor, neg_zero]

@@ -144,7 +144,7 @@ sphere: on the unit sphere of `EuclideanSpace ℝ ι`, `card ι = n + 1`, for an
 connection, the restriction of a harmonic homogeneous polynomial `p` of degree `ℓ` has intrinsic
 Laplacian `−ℓ (ℓ + n − 1) p`; on `S²`, `−Δ_{S²} Y = ℓ (ℓ + 1) Y`. It is
 `IsQuadricImmersion.laplacian_comp` with `Δ p = 0` and Euler's identities. -/
-theorem laplacian_eval_coe_of_mem_harmonicSubmodule (hcov : cov.IsLeviCivitaConnection)
+theorem laplacian_eval_coe_of_mem_harmonicSubmodule (hcov : cov.IsPseudoLeviCivitaConnection)
     {ℓ : ℕ} {p : MvPolynomial ι ℝ} (hp : p ∈ harmonicSubmodule ι ℝ ℓ)
     (x : pseudosphere (EuclideanSpace ℝ ι) 1) :
     cov.laplacian (fun y : pseudosphere (EuclideanSpace ℝ ι) 1 ↦

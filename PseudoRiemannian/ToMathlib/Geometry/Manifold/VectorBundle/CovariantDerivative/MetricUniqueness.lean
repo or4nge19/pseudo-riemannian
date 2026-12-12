@@ -13,17 +13,17 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 
 A torsion-free connection on the tangent bundle that is compatible with a fibrewise
 nondegenerate symmetric form is unique on differentiable vector fields. Positivity plays no role,
-so this covers every signature; `CovariantDerivative.IsLeviCivitaConnection.uniqueness` is its
+so this covers every signature; `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness` is its
 pointwise form.
 
 The difference of two connections is a tensor (`IsCovariantDerivativeOn.difference`); equal
 torsions make it symmetric, metric compatibility makes it antisymmetric against the form, and
 `PseudoInnerProductSpace.eq_zero_of_symm_of_antisymm` forces it to vanish. Existence, at the same
-generality, is `CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`.
+generality, is `CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection`.
 
 ## Main statements
 
-* `CovariantDerivative.eq_of_isMetricCompatible_of_torsion_eq_zero`: two torsion-free metric
+* `CovariantDerivative.eq_of_isPseudoMetricCompatible_of_torsion_eq_zero`: two torsion-free metric
   connections agree on differentiable vector fields.
 
 ## Implementation notes
@@ -103,8 +103,8 @@ private lemma diffAt_symm (ht : cov.torsion = 0) (ht' : cov'.torsion = 0) {x : M
 
 omit [IsManifold I 2 M] in
 /-- Two metric connections have a difference tensor that is antisymmetric against the form. -/
-private lemma diffAt_antisymm (hm : cov.IsMetricCompatible)
-    (hm' : cov'.IsMetricCompatible) {x : M} (u v w : TangentSpace I x) :
+private lemma diffAt_antisymm (hm : cov.IsPseudoMetricCompatible)
+    (hm' : cov'.IsPseudoMetricCompatible) {x : M} (u v w : TangentSpace I x) :
     inner ℝ (diffAt cov cov' x u v) w = -inner ℝ (diffAt cov cov' x w v) u := by
   have hu := mdifferentiableAt_extend I E u
   have hw := mdifferentiableAt_extend I E w
@@ -123,8 +123,8 @@ private lemma diffAt_antisymm (hm : cov.IsMetricCompatible)
 
 /-- Uniqueness of the Levi-Civita connection: two torsion-free connections on the tangent bundle
 that are compatible with the metric agree on differentiable vector fields, in every signature. -/
-theorem eq_of_isMetricCompatible_of_torsion_eq_zero
-    (hm : cov.IsMetricCompatible) (hm' : cov'.IsMetricCompatible)
+theorem eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
+    (hm : cov.IsPseudoMetricCompatible) (hm' : cov'.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (ht' : cov'.torsion = 0)
     {x : M} {Y : Π y : M, TangentSpace I y} (hY : MDiffAt (T% Y) x) :
     cov Y x = cov' Y x := by

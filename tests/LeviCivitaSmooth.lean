@@ -23,14 +23,14 @@ variable (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
 attribute [local instance] tangentPseudoInnerProductSpace
 
 -- The connection produced by Koszul is analytic, smooth, and continuous in degree zero.
-example : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, V) V) ω :=
-  contMDiffCovariantDerivative_leviCivitaConnection_analytic 𝓘(ℝ, V) V
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, V) V) ω :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection_analytic 𝓘(ℝ, V) V
 
-example : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, V) V) ∞ :=
-  contMDiffCovariantDerivative_leviCivitaConnection_infty 𝓘(ℝ, V) V
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, V) V) ∞ :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection_infty 𝓘(ℝ, V) V
 
-example : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, V) V) 0 :=
-  contMDiffCovariantDerivative_leviCivitaConnection 𝓘(ℝ, V) V
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, V) V) 0 :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, V) V
 
 end ConstantMetric
 
@@ -44,8 +44,8 @@ example : inner ℝ ((0, 1) : ℝ × ℝ) ((0, 1) : ℝ × ℝ) = -1 := by
 
 example : IsLorentzian 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) := isLorentzian_prodDiff ℝ
 
-example : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) ω :=
-  contMDiffCovariantDerivative_leviCivitaConnection_analytic 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) ω :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection_analytic 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)
 
 end Minkowski
 
@@ -55,8 +55,8 @@ variable (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
-example : ContMDiffCovariantDerivative (leviCivitaConnection 𝓘(ℝ, V) V) ω :=
-  contMDiffCovariantDerivative_leviCivitaConnection_analytic 𝓘(ℝ, V) V
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, V) V) ω :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection_analytic 𝓘(ℝ, V) V
 
 end Positive
 
@@ -69,7 +69,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)]
 
 -- A Riemannian bundle supplies the existing inner product without an extra adapter.
-example : ContMDiffCovariantDerivative (leviCivitaConnection I M) ∞ :=
-  contMDiffCovariantDerivative_leviCivitaConnection_infty I M
+example : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) ∞ :=
+  contMDiffCovariantDerivative_pseudoLeviCivitaConnection_infty I M
 
 end RiemannianBundle

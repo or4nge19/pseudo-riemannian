@@ -24,7 +24,7 @@ connection it gives sectional curvature `K` on every nondegenerate plane and con
 and scalar curvature (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
 `CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`). For a torsion-free metric
 connection the converse holds
-(`CovariantDerivative.IsMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`).
+(`CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`).
 
 ## Main definitions
 
@@ -37,9 +37,9 @@ connection the converse holds
 * `CovariantDerivative.HasConstantCurvatureAt.curvatureTensor_apply`: the curvature formula.
 * `CovariantDerivative.HasConstantCurvatureAt.sectionalCurvature_eq`: constant curvature `K` has
   sectional curvature `K` on every nondegenerate plane.
-* `CovariantDerivative.IsMetricCompatible.inner_curvatureTensor_smul_add_smul`,
-  `CovariantDerivative.IsMetricCompatible.sectionalCurvature_smul_add_smul`: sectional curvature
-  depends only on the plane (O'Neill, Lemma 3.39).
+* `CovariantDerivative.IsPseudoMetricCompatible.inner_curvatureTensor_smul_add_smul`,
+  `CovariantDerivative.IsPseudoMetricCompatible.sectionalCurvature_smul_add_smul`: sectional
+  curvature depends only on the plane (O'Neill, Lemma 3.39).
 
 ## Conventions
 
@@ -134,7 +134,8 @@ variable [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _
 /-- The sectional numerator scales by the square of the determinant under a change of basis of
 the plane: `⟪R(a v + b w, c v + d w)(c v + d w), a v + b w⟫ = (a d - b c)² ⟪R(v, w)w, v⟫`. Only
 alternation and the skew-adjointness of a metric connection's curvature are used. -/
-theorem IsMetricCompatible.inner_curvatureTensor_smul_add_smul (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.inner_curvatureTensor_smul_add_smul
+    (hcov : cov.IsPseudoMetricCompatible)
     (x : M) (a b c d : ℝ) (v w : TangentSpace I x) :
     inner ℝ (cov.curvatureTensor x (a • v + b • w) (c • v + d • w) (c • v + d • w))
         (a • v + b • w) =
@@ -167,7 +168,8 @@ theorem IsMetricCompatible.inner_curvatureTensor_smul_add_smul (hcov : cov.IsMet
 `a v + b w, c v + d w` with `a d - b c ≠ 0` does not change it, for a metric connection in every
 signature. Numerator and `Q` both scale by `(a d - b c)²`, so this holds on degenerate planes as
 well, where both sides are the junk value `0`. -/
-theorem IsMetricCompatible.sectionalCurvature_smul_add_smul (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.sectionalCurvature_smul_add_smul
+    (hcov : cov.IsPseudoMetricCompatible)
     (x : M) {a b c d : ℝ} (hdet : a * d - b * c ≠ 0) (v w : TangentSpace I x) :
     cov.sectionalCurvature x (a • v + b • w) (c • v + d • w) = cov.sectionalCurvature x v w := by
   have hQ : inner ℝ (a • v + b • w) (a • v + b • w) * inner ℝ (c • v + d • w) (c • v + d • w) -

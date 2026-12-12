@@ -16,8 +16,8 @@ The Laplacian `Δf = div (grad f)` (O'Neill, Definition 3.50) is the divergence 
 gradient, relative to the given connection. Its linearity and product rule hold for `C²` germs in
 every signature, without torsion or compatibility assumptions. For a metric-compatible connection
 it is also the trace of the raised covariant differential, and so the metric contraction of the
-Hessian (`IsMetricCompatible.laplacian_eq_trace_hessian`). For the Levi-Civita connection it is
-the Laplace–Beltrami operator in positive signature and the d'Alembertian `□` in Lorentzian
+Hessian (`IsPseudoMetricCompatible.laplacian_eq_trace_hessian`). For the Levi-Civita connection it
+is the Laplace–Beltrami operator in positive signature and the d'Alembertian `□` in Lorentzian
 signature: one operator, whatever the signature.
 
 ## Main definitions
@@ -30,8 +30,8 @@ signature: one operator, whatever the signature.
   linearity on `C²` germs.
 * `CovariantDerivative.laplacian_mul`: `Δ(fg) = f Δg + g Δf + 2 ⟪grad f, grad g⟫` (O'Neill,
   Exercise 3.9(e)).
-* `CovariantDerivative.IsMetricCompatible.laplacian_eq_trace`: the trace of the raised covariant
-  differential.
+* `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_trace`: the trace of the raised
+  covariant differential.
 * `CovariantDerivative.contMDiff_laplacian` and its local forms: two derivatives of the function
   and one of the metric are lost.
 
@@ -155,7 +155,7 @@ variable [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
 
 /-- Metric compatibility identifies the Laplacian with the trace of the raised
 covariant differential. No symmetry of the covariant differential is required. -/
-theorem IsMetricCompatible.laplacian_eq_trace (hcov : cov.IsMetricCompatible)
+theorem IsPseudoMetricCompatible.laplacian_eq_trace (hcov : cov.IsPseudoMetricCompatible)
     (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
     cov.laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp

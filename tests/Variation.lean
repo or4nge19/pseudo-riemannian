@@ -20,7 +20,7 @@ The pointwise variational layer (`PseudoRiemannian/Variation.lean`,
   `tr_g h = g^{tt} h_{tt} = -1` is that of the inverse metric. Both the formula and a direct
   computation are given.
 * **The conformal variation of scalar curvature** is a corollary of the first variation of scalar
-  curvature (`IsLeviCivitaConnection.hasDerivAt_scalarCurvature`): along `h = f g`,
+  curvature (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`): along `h = f g`,
   `δ scal = -f scal - (n - 1) Δf`, in every signature and dimension. For `f = c` constant the
   Levi-Civita connection of `g` is Levi-Civita for every `(1 + s c) g`, so the family hypothesis
   holds, and the derivative `-c scal` is checked against the direct computation
@@ -116,7 +116,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The conformal variation of scalar curvature**: along `h = f g`, with `∇ˢ` Levi-Civita for
 `(1 + s f) g` near `x`, `δ scal = -f scal - (n - 1) Δf` with `Δ = div ∘ grad`. -/
-theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ}
+theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
     (hf : ContMDiff I 𝓘(ℝ) 2 f) {x : M}
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
@@ -164,7 +164,7 @@ theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsLeviCivitaConnection)
         TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) y)) =
       PseudoRiemannian.gradient I f := by
     funext y
-    rw [hfg, hcov.isMetricCompatible.divergenceBilin_smul_innerSL
+    rw [hfg, hcov.isPseudoMetricCompatible.divergenceBilin_smul_innerSL
       ((hf y).mdifferentiableAt (by norm_num))]
     rfl
   -- `tr_g (f g) = n f`.
@@ -183,7 +183,7 @@ omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M �
   [ContMDiffCovariantDerivative cov 1] in
 /-- **The family hypothesis is satisfiable**: the Levi-Civita connection of `g` is Levi-Civita
 for every constant rescaling `(1 + s c) g`, since it makes `g` parallel. -/
-theorem eventually_leviCivita_const (hcov : cov.IsLeviCivitaConnection) (c : ℝ) (x : M) :
+theorem eventually_leviCivita_const (hcov : cov.IsPseudoLeviCivitaConnection) (c : ℝ) (x : M) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, cov.torsion y = 0 ∧
       cov.homBundle (cov.homBundle (trivial I M ℝ))
         (fun z ↦ (flatEquiv (TangentSpace I z) :
@@ -202,12 +202,12 @@ theorem eventually_leviCivita_const (hcov : cov.IsLeviCivitaConnection) (c : ℝ
       Pi.smul_apply, smul_eq_mul]
     ring
   rw [hfun, (cov.homBundle (cov.homBundle (trivial I M ℝ))).isCovariantDerivativeOnUniv.smul_const
-    _ (mdifferentiableAt_innerSL y), hcov.isMetricCompatible.homBundle_innerSL y]
+    _ (mdifferentiableAt_innerSL y), hcov.isPseudoMetricCompatible.homBundle_innerSL y]
   ext u v w
   simp
 
 /-- The constant rescaling through the Palatini chain: `δ scal = -c scal`. -/
-example (hcov : cov.IsLeviCivitaConnection) (c : ℝ) (x : M) :
+example (hcov : cov.IsPseudoLeviCivitaConnection) (c : ℝ) (x : M) :
     HasDerivAt (fun s : ℝ ↦ LinearMap.trace ℝ (TangentSpace I x)
         ((((flatEquiv (TangentSpace I x) :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
@@ -284,7 +284,7 @@ theorem contMDiffAt_smul_flatEquiv {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2
 /-- **The conformal variation of scalar curvature with no family hypothesis**: for every `C²`
 function `f`, along `h = f g` the Levi-Civita connections of `(1 + s f) g` near `x`
 (`leviCivitaFamily`) have `δ scal = -f scal - (n - 1) Δf`. -/
-example (hcov : cov.IsLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) (x : M) :
+example (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) (x : M) :
     HasDerivAt (fun s : ℝ ↦ LinearMap.trace ℝ (TangentSpace I x)
         ((((flatEquiv (TangentSpace I x) :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +

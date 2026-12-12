@@ -28,12 +28,12 @@ solutions of the Einstein–scalar system.
   weak form, `d/ds S_φ[g; φ + s ψ] = -∫ (⟪∇φ, ∇ψ⟫ + V'(φ) ψ) dvol_g`, for `ψ` of class `C¹`
   vanishing off a compact set `K`, `φ` of class `C¹` at the points of `K` and `V` of class `C¹` at
   the points of `φ(K)`, a continuous metric, on manifolds with corners.
-* `CovariantDerivative.IsLeviCivitaConnection.hasDerivAt_scalarFieldAction_add_smul_laplacian`:
+* `IsPseudoLeviCivitaConnection.hasDerivAt_scalarFieldAction_add_smul_laplacian`:
   the first variation in the field is the Klein–Gordon operator,
   `d/ds S_φ[g; φ + s ψ] = ∫ ψ (□φ - V'(φ)) dvol_g`.
-* `IsLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: stationarity in the
-  field is the Klein–Gordon equation `□φ = V'(φ)`.
-* `IsLeviCivitaConnection.action_stationary_einsteinScalar_iff`: the action principle of the
+* `IsPseudoLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff`: stationarity in
+  the field is the Klein–Gordon equation `□φ = V'(φ)`.
+* `IsPseudoLeviCivitaConnection.action_stationary_einsteinScalar_iff`: the action principle of the
   Einstein–scalar system: the relative Einstein–Hilbert integral plus `2κ` times the scalar-field
   action is stationary in the metric and in the field exactly at the solutions of
   `PseudoRiemannian.IsEinsteinScalarSolution`, for `κ ≠ 0`.
@@ -43,7 +43,7 @@ solutions of the Einstein–scalar system.
 ## Implementation notes
 
 The weak form moves no derivative onto `ψ`, so it needs no boundarylessness; Green's identity
-(`IsLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`) then needs the
+(`IsPseudoLeviCivitaConnection.densityIntegral_mul_laplacian_sub_mul_volumeDensity`) then needs the
 compact support of `ψ` (`EinsteinScalarTest.green_deleted_false`). The coupling must be nonzero,
 and the test fields of class at most `C^∞`: at `κ = 0` the action does not see the field, and every
 compactly supported analytic test field on `ℝ` vanishes
@@ -198,9 +198,9 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → �
   have hv (x : M) (b : Fin n → TangentSpace I x) : 0 ≤ dvol x b :=
     Manifold.volumeDensity_nonneg I _ x b
   have hgc : Continuous fun x ↦ inner ℝ (gradient I ψ x) (gradient I ψ x) :=
-    ((hψ.gradient (n := 0)).inner_bundle (hψ.gradient (n := 0))).continuous
+    ((hψ.gradient (n := 0)).pseudoInner_bundle (hψ.gradient (n := 0))).continuous
   obtain ⟨A, hA⟩ := hK.exists_bound_of_continuousOn fun x hx ↦
-    (((hφ x hx).gradient (n := 0)).inner_bundle ((hψ x).gradient (n := 0))).continuousAt
+    (((hφ x hx).gradient (n := 0)).pseudoInner_bundle ((hψ x).gradient (n := 0))).continuousAt
       |>.continuousWithinAt
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hgc.continuousOn
   obtain ⟨P, hP⟩ := hK.exists_bound_of_continuousOn hψ.continuous.continuousOn
@@ -230,11 +230,11 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → �
   have hs1 (s : ℝ) (x : M) (hx : x ∈ K) : ContMDiffAt I 𝓘(ℝ) 1 (φ + s • ψ) x :=
     (hφ x hx).add (contMDiffAt_const.mul (hψ x))
   have hfc (s : ℝ) (hs : |s| ≤ ε) (x : M) (hx : x ∈ K) : ContinuousAt (f s) x :=
-    ((continuousAt_const.mul (((hs1 s x hx).gradient (n := 0)).inner_bundle
+    ((continuousAt_const.mul (((hs1 s x hx).gradient (n := 0)).pseudoInner_bundle
       ((hs1 s x hx).gradient (n := 0))).continuousAt).add
         (((hL _ ⟨x, hx, rfl⟩ _ (hsψ s hs x hx)).1.continuousAt).comp (f := φ + s • ψ)
           (hs1 s x hx).continuousAt)).sub
-      ((continuousAt_const.mul (((hφ x hx).gradient (n := 0)).inner_bundle
+      ((continuousAt_const.mul (((hφ x hx).gradient (n := 0)).pseudoInner_bundle
         ((hφ x hx).gradient (n := 0))).continuousAt).add
           ((hV x hx).continuousAt.comp (hφ x hx).continuousAt))
   have hbound (s : ℝ) (hs : |s| ≤ ε) (x : M) (hx : x ∈ K) :
@@ -294,7 +294,7 @@ end FieldVariation
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 open PseudoRiemannian
 
@@ -322,7 +322,7 @@ operator, in every dimension and signature: for a Levi-Civita connection, `φ` o
 `S_φ[g; φ'] = -∫ ((½ ⟪∇φ', ∇φ'⟫ + V(φ')) - (½ ⟪∇φ, ∇φ⟫ + V(φ))) dvol_g` the relative scalar action
 at the metric. The weak form (`hasDerivAt_scalarFieldAction_add_smul`) and Green's identity
 (`densityIntegral_mul_laplacian_sub_mul_volumeDensity`). -/
-theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsLeviCivitaConnection)
+theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V)
     {ψ : M → ℝ} (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) {K : Set M} (hK : IsCompact K)
     (hψK : ∀ x ∉ K, ψ x = 0) :
@@ -346,7 +346,7 @@ test field `ψ` of class `C^r` (`1 ≤ r ≤ ∞`) vanishing off a compact set e
 (`hasDerivAt_scalarFieldAction_add_smul_laplacian`), and the fundamental lemma
 (`Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero`) applies to the continuous
 `□φ - V'(φ)`. -/
-theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsLeviCivitaConnection)
+theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLeviCivitaConnection)
     {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
     (∀ (ψ : M → ℝ) (K : Set M), ContMDiff I 𝓘(ℝ) r ψ → IsCompact K → (∀ x ∉ K, ψ x = 0) →
@@ -418,7 +418,7 @@ the metric it is `action_stationary_scalarField_iff`; along `φ + s ψ` the grav
 the constant `∫ 0 = 0`, since the relative Einstein–Hilbert integral does not see the field, and
 the matter term is the Klein–Gordon variation (`forall_hasDerivAt_scalarFieldAction_add_smul_iff`).
 -/
-theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection) (Λ : ℝ)
+theorem action_stationary_einsteinScalar_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ : ℝ)
     {κ : ℝ} (hκ : κ ≠ 0) {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
     ((∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
@@ -431,7 +431,7 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection)
           (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
-          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsLeviCivitaConnection) →
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
                 Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
@@ -462,8 +462,8 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection)
       (Eventually.of_forall fun s ↦ by beta_reduce; rw [zero_add, inv_mul_cancel_left₀ h2κ]),
       fun hd ↦ ((hd.const_mul (2 * κ)).const_add 0).congr_deriv (by rw [mul_zero])⟩
   have hKG := hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := k) hr₁ hr hφ hV
-  have hLC (x : M) : cov.laplacian φ x = (leviCivitaConnection I M).laplacian φ x :=
-    hcov.laplacian_eq (isLeviCivitaConnection_leviCivitaConnection I)
+  have hLC (x : M) : cov.laplacian φ x = (pseudoLeviCivitaConnection I M).laplacian φ x :=
+    hcov.laplacian_eq (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
       (hφ x).mdifferentiableAt_gradient
   rw [hcov.action_stationary_scalarField_iff Λ κ (hφ.of_le one_le_two)
     (hV.continuous.comp hφ.continuous), hrel]
@@ -479,4 +479,4 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsLeviCivitaConnection)
 
 end ActionPrinciple
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection

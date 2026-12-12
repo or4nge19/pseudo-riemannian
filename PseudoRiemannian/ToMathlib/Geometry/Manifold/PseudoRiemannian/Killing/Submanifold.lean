@@ -59,17 +59,18 @@ theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIs
     {X : Π y : N, TangentSpace J y} (hX : IsKilling J X) {K : Π x : M, TangentSpace I x}
     (hK : ∀ x, mfderiv I J ι x (K x) = X (ι x)) (hKd : MDifferentiable I I.tangent (T% K)) :
     IsKilling I K := by
-  have hcov := isLeviCivitaConnection_leviCivitaConnection I (M := M)
-  have hcovN := isLeviCivitaConnection_leviCivitaConnection J (M := N)
-  refine (isKilling_iff_cov hcov.isMetricCompatible hcov.torsion).mpr ⟨hKd, fun x u v ↦ ?_⟩
-  have hXN := ((isKilling_iff_cov hcovN.isMetricCompatible hcovN.torsion).mp hX).2 (ι x)
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
+  have hcovN := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J (M := N)
+  refine (isKilling_iff_cov hcov.isPseudoMetricCompatible hcov.torsion).mpr ⟨hKd, fun x u v ↦ ?_⟩
+  have hXN := ((isKilling_iff_cov hcovN.isPseudoMetricCompatible hcovN.torsion).mp hX).2 (ι x)
     (mfderiv I J ι x u) (mfderiv I J ι x v)
   have hpush : (fun y ↦ mfderivAlong I J ι y (K y)) = fun y ↦ X (ι y) := funext hK
   have hD (w z : TangentSpace I x) :
-      inner ℝ (leviCivitaConnection I M K x w) z =
-        inner ℝ (leviCivitaConnection J N X (ι x) (mfderiv I J ι x w)) (mfderiv I J ι x z) := by
+      inner ℝ (pseudoLeviCivitaConnection I M K x w) z =
+        inner ℝ (pseudoLeviCivitaConnection J N X (ι x) (mfderiv I J ι x w))
+          (mfderiv I J ι x z) := by
     rw [hι.inner_apply_eq_inner_pullback hcovN hcov (hKd x), hpush,
-      (leviCivitaConnection J N).pullback_apply_section ι (hX.mdifferentiable (ι x))]
+      (pseudoLeviCivitaConnection J N).pullback_apply_section ι (hX.mdifferentiable (ι x))]
     rfl
   rw [PseudoInnerProductSpace.inner_comm u, hD, hD,
     PseudoInnerProductSpace.inner_comm _ (mfderiv I J ι x u)]
@@ -91,7 +92,7 @@ theorem isKilling_of_isSkewAdjoint {A : V →L[ℝ] V}
     (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm
       A) :
     IsKilling 𝓘(ℝ, V) (fun y : V ↦ (fromTangentSpace (𝕜 := ℝ) y).symm (A y)) := by
-  refine (isKilling_iff_cov isMetricCompatible_trivialTangent
+  refine (isKilling_iff_cov isPseudoMetricCompatible_trivialTangent
     torsion_trivialTangent_eq_zero).mpr ⟨?_, fun x u v ↦ ?_⟩
   · refine (contMDiff_vectorSpace_iff_contDiff.mpr ?_).mdifferentiable one_ne_zero
     change ContDiff ℝ 1 (fun y : V ↦ A y)

@@ -15,13 +15,14 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 On a finite-dimensional vector space `V` with a pseudo-inner product of any signature, the flat
 connection `CovariantDerivative.trivialTangent ℝ V` of the tangent bundle preserves the constant
 metric and has zero torsion, so it is a Levi-Civita connection. By uniqueness
-(`CovariantDerivative.IsLeviCivitaConnection.uniqueness`) every Levi-Civita connection of `V`
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness`) every Levi-Civita connection of `V`
 agrees with it on differentiable fields.
 
 ## Main statements
 
-* `PseudoRiemannian.isMetricCompatible_trivialTangent`: the flat connection preserves the metric.
-* `PseudoRiemannian.isLeviCivitaConnection_trivialTangent`: it is a Levi-Civita connection.
+* `PseudoRiemannian.isPseudoMetricCompatible_trivialTangent`: the flat connection preserves the
+  metric.
+* `PseudoRiemannian.isPseudoLeviCivitaConnection_trivialTangent`: it is a Levi-Civita connection.
 -/
 
 public noncomputable section
@@ -37,8 +38,9 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 attribute [local instance] tangentPseudoInnerProductSpace
 
 /-- The flat tangent connection preserves a constant form of arbitrary signature. -/
-theorem isMetricCompatible_trivialTangent : (trivialTangent ℝ V).IsMetricCompatible := by
-  rw [isMetricCompatible_iff]
+theorem isPseudoMetricCompatible_trivialTangent :
+    (trivialTangent ℝ V).IsPseudoMetricCompatible := by
+  rw [isPseudoMetricCompatible_iff]
   intro x X σ τ _ hσ hτ
   have hread {Y : ∀ y : V, TangentSpace 𝓘(ℝ, V) y}
       (hY : MDifferentiableAt 𝓘(ℝ, V) (𝓘(ℝ, V)).tangent (T% Y) x) :
@@ -62,8 +64,8 @@ theorem isMetricCompatible_trivialTangent : (trivialTangent ℝ V).IsMetricCompa
   exact heval.trans (add_comm _ _)
 
 /-- The flat tangent connection is Levi-Civita for every constant nondegenerate form. -/
-theorem isLeviCivitaConnection_trivialTangent :
-    (trivialTangent ℝ V).IsLeviCivitaConnection :=
-  ⟨isMetricCompatible_trivialTangent, torsion_trivialTangent_eq_zero⟩
+theorem isPseudoLeviCivitaConnection_trivialTangent :
+    (trivialTangent ℝ V).IsPseudoLeviCivitaConnection :=
+  ⟨isPseudoMetricCompatible_trivialTangent, torsion_trivialTangent_eq_zero⟩
 
 end PseudoRiemannian

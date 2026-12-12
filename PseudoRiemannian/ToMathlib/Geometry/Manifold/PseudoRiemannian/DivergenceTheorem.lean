@@ -26,13 +26,13 @@ integral of `div X` is the flux of `X` through the regular boundary of `A`.
   of `μ_g` is `√|det G|`, with `G = metricInChart I x₀` on the model basis.
 * `PseudoRiemannian.sqrt_abs_det_metricInChart_eq_abs_det_mul_chartDensity`: on any frame `b`,
   `√|det G_b| = |det_e b| · m`, so the constant cancels in `D m / m`.
-* `CovariantDerivative.IsLeviCivitaConnection.orientedDensity_divergence_volumeDensity`:
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.orientedDensity_divergence_volumeDensity`:
   `d̃ (i_X μ_g) = div X • μ_g` at every point where `X` is differentiable, for every orientation
   field.
-* `CovariantDerivative.IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`:
+* `IsPseudoLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero`:
   the **divergence theorem** `∫_M div X dvol_g = 0`, for a `C¹` field `X` vanishing off a compact
   set.
-* `CovariantDerivative.IsLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_flux`:
+* `IsPseudoLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_flux`:
   the **divergence theorem** on a region `A`: `∫_A div X dvol_g` is the flux of `X` through the
   regular boundary of `A`, read along any admissible parametrization.
 
@@ -106,7 +106,7 @@ theorem sqrt_abs_det_metricInChart_eq_abs_det_mul_chartDensity
 
 end PseudoRiemannian
 
-namespace CovariantDerivative.IsLeviCivitaConnection
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 variable [I.Boundaryless] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -120,7 +120,7 @@ orientation field `o`. In the chart at `x` the formula `(D m (X̂) + tr (D X̂) 
 `m = √|det G|`
 (`chartDensity_volumeDensity_innerSL`), which is `div X`
 (`divergence_eq_trace_fderiv_add_fderiv_sqrt_div`); `m ≠ 0` since `g` is nondegenerate. -/
-theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsLeviCivitaConnection)
+theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     (o : M → Orientation ℝ E (Fin (k + 1))) {x : M} (hX : MDiffAt (T% X) x) :
     DifferentialForm.orientedDensity I o (fun y ↦ DifferentialForm.twistedExtDeriv I
         (fun y o' ↦ curryLeft (E := E) (F := ℝ) (DifferentialForm.ofDensity I
@@ -174,7 +174,8 @@ compact set. It is `Manifold.densityIntegral_smul_volumeDensity_eq_zero_of_diver
 instance of the Stokes formula (Bourbaki, *Variétés* 11.3.4), with its `hdiv` discharged by
 `orientedDensity_divergence_volumeDensity`: `X` is differentiable on `K` and zero near any point
 off the closed set `K`. -/
-theorem densityIntegral_divergence_mul_volumeDensity_eq_zero (hcov : cov.IsLeviCivitaConnection)
+theorem densityIntegral_divergence_mul_volumeDensity_eq_zero
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {K : Set M} (hK : IsCompact K) (hXK : ∀ x ∉ K, X x = 0)
     (hX : ∀ x ∈ K, CMDiffAt 1 (T% X) x) :
     Manifold.densityIntegral I (fun x b ↦ cov.divergence X x *
@@ -207,7 +208,8 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_flux
     [MeasurableSpace E₀] [BorelSpace E₀] {H₀ : Type*} [TopologicalSpace H₀]
     {I₀ : ModelWithCorners ℝ E₀ H₀} {M₀ : Type*} [TopologicalSpace M₀] [ChartedSpace H₀ M₀]
     [IsManifold I₀ 1 M₀] [Fact (finrank ℝ E₀ = k)]
-    (hcov : cov.IsLeviCivitaConnection) {A K Z : Set M} (hK : IsClosed K) (hXK : ∀ x ∉ K, X x = 0)
+    (hcov : cov.IsPseudoLeviCivitaConnection) {A K Z : Set M} (hK : IsClosed K)
+    (hXK : ∀ x ∉ K, X x = 0)
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x) (hc : IsCompact (A ∩ K))
     (hZ : ∀ x₀ : M, MeasureTheory.Measure.hausdorffMeasure (k : ℝ)
       (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
@@ -254,4 +256,4 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_flux
     (fun _ ↦ (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)).orientation) o₀ hbi
     fun x hx ↦ hcov.orientedDensity_divergence_volumeDensity _ (hXd x hx)
 
-end CovariantDerivative.IsLeviCivitaConnection
+end CovariantDerivative.IsPseudoLeviCivitaConnection
