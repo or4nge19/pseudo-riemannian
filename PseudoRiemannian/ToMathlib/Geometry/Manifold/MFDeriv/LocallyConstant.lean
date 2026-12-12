@@ -89,12 +89,14 @@ theorem eventuallyEq_of_mfderiv_eq_zero {f : M → F} {x : M}
           (mdifferentiableWithinAt_extChartAt_symm (hsub w hw).2)
       exact mdifferentiableWithinAt_iff_differentiableWithinAt.1 (hcomp.mono inter_subset_left)
     · obtain ⟨⟨hdw, hdw'⟩, hwt⟩ := hsub w hw
-      rw [hs, fderivWithin_inter (Metric.isOpen_ball.mem_nhds hw.2),
-        ← mfderivWithin_eq_fderivWithin,
-        mfderiv_comp_mfderivWithin_of_eq (I' := I) hdw
+      rw [hs, fderivWithin_inter (Metric.isOpen_ball.mem_nhds hw.2)]
+      refine ContinuousLinearMap.ext fun v ↦ (DFunLike.congr_fun (mfderivWithin_eq_fderivWithin
+        (f := f ∘ φ.symm) (s := range I) (x := w)) v).symm.trans ?_
+      rw [mfderiv_comp_mfderivWithin_of_eq (I' := I) hdw
           (mdifferentiableWithinAt_extChartAt_symm hwt)
-          (I.uniqueMDiffOn _ (extChartAt_target_subset_range x hwt)) rfl, hdw']
-      exact ContinuousLinearMap.zero_comp _
+          (I.uniqueMDiffOn _ (extChartAt_target_subset_range x hwt)) rfl, hdw',
+        ContinuousLinearMap.zero_comp]
+      rfl
   -- push the constancy back to `M` through `φ`
   have hpre : φ ⁻¹' s ∈ 𝓝 x := by
     rw [hs, preimage_inter]

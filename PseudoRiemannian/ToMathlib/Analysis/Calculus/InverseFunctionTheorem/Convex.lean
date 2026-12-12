@@ -129,7 +129,7 @@ theorem ContDiffOn.exists_contDiffOn_localInverse_of_convex_of_uniqueDiffOn {s U
   obtain ⟨A, hA⟩ := hd
   obtain ⟨c, hc0, hc⟩ : ∃ c : ℝ≥0, 0 < c ∧
       (Subsingleton E ∨ c < ‖(A.symm : F →L[𝕜] E)‖₊⁻¹) :=
-    ⟨_, by positivity, A.subsingleton_or_nnnorm_symm_pos.imp id fun h ↦
+    ⟨_, by positivity, A.subsingleton_or_nnNorm_symm_pos.imp id fun h ↦
       inv_strictAnti₀ h (lt_add_one _)⟩
   have hW : fderivWithin 𝕜 f (s ∩ U) ⁻¹' (ball (A : E →L[𝕜] F) c ∩
       range ((↑) : (E ≃L[𝕜] F) → E →L[𝕜] F)) ∈ 𝓝[s] x := by

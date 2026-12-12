@@ -75,7 +75,7 @@ theorem ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv_of_eq
   have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn
   set Ψ : E → E := fun y ↦ y - a + R fun j ↦ h j y - fderiv ℝ (h j) a (y - a)
   have hΨd : HasFDerivAt Ψ (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) a :=
-    (hasStrictFDerivAt_sub_add_pi_sub (fun j ↦ (hh j).hasStrictFDerivAt hn0) R).hasFDerivAt
+    (hasStrictFDerivAt_sub_add_pi_sub (fun j ↦ (hh j).hasStrictFDerivAt_fderiv hn0) R).hasFDerivAt
   have hΨc : ContDiffAt ℝ n Ψ a := contDiffAt_sub_add_pi_sub _ hh R
   have hℓΨ : ∀ y j, fderiv ℝ (h j) a (Ψ y) = h j y := fun y j ↦ by
     simp only [Ψ, map_add]

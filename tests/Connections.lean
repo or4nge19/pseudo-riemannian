@@ -122,7 +122,7 @@ theorem cdiff_hom_iff (σ : ℝ → ℝ →L[ℝ] ℝ) (x : ℝ) (n : ℕ∞ω) 
       (fun y ↦ (⟨y, σ y ∘L (fromTangentSpace (𝕜 := ℝ) y).toContinuousLinearMap⟩ :
         TotalSpace (ℝ →L[ℝ] ℝ) (fun z ↦ TangentSpace I z →L[ℝ] L z))) x ↔
       ContDiffAt ℝ n σ x := by
-  rw [contMDiffAt_section (IB := I) (F := ℝ →L[ℝ] ℝ)
+  rw [contMDiffAt_section_iff (IB := I) (F := ℝ →L[ℝ] ℝ)
     (E := fun z ↦ TangentSpace I z →L[ℝ] L z)]
   simp only [hom_trivializationAt_apply, ContinuousLinearMap.inCoordinates,
     TangentBundle.symmL_model_space]
@@ -139,7 +139,7 @@ instance regularity (a : ℝ) (n : ℕ∞ω) : ContMDiffCovariantDerivative (con
       apply contDiff_iff_contDiffAt.mpr
       intro y
       apply contMDiffAt_iff_contDiffAt.mp
-      exact (contMDiffAt_section y).1
+      exact (contMDiffAt_section_iff y).1
         ((hσ y (mem_univ y)).contMDiffAt Filter.univ_mem)
     have hc : ContDiff ℝ n (fun y ↦ fderiv ℝ σ y +
         σ y • (a • ContinuousLinearMap.id ℝ ℝ)) :=

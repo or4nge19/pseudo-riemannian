@@ -106,7 +106,7 @@ theorem contMDiffOn_hom_section_of_symmL_of_subset (e : Trivialization F₁ (π 
     rw [contMDiffAt_clm_apply]
     intro w
     have hσ := (h w).contMDiffAt (ht.mem_nhds hx₀t)
-    rw [contMDiffAt_section] at hσ
+    rw [Bundle.contMDiffAt_section_iff] at hσ
     refine hσ.congr_of_eventuallyEq ?_
     filter_upwards [(trivializationAt F₂ E₂ x₀).open_baseSet.mem_nhds ht₂] with y hy
     exact (trivializationAt F₂ E₂ x₀).continuousLinearMapAt_apply_of_mem 𝕜 hy _
@@ -371,7 +371,7 @@ theorem ContMDiffAt.smulRight_bundle
   rw [contMDiffAt_hom_bundle] at hα ⊢
   refine ⟨hα.1, ?_⟩
   have key := ((ContinuousLinearMap.smulRightL 𝕜 F₁ F₂).contMDiff.contMDiffAt.comp x
-    hα.2).clm_apply ((contMDiffAt_section x).1 hσ)
+    hα.2).clm_apply ((contMDiffAt_section_iff x).1 hσ)
   refine key.congr_of_eventuallyEq ?_
   filter_upwards [(trivializationAt F₂ V₂ x).open_baseSet.mem_nhds
     (FiberBundle.mem_baseSet_trivializationAt F₂ V₂ x)] with y hy

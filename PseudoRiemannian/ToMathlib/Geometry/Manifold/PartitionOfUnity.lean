@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
+public import Mathlib.Geometry.Manifold.Algebra.Structures
 
 /-!
 # Smooth bumps on segments and finite partitions of unity on compact sets

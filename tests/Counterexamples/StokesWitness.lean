@@ -331,7 +331,7 @@ theorem rhs_eq_zero : Manifold.densityIntegral I₁
   simp
 
 theorem contMDiff_f₁ : ContMDiff I₁ 𝓘(ℝ, Fin 2 → ℝ) 1 f₁ := by
-  refine contMDiff_pi_space.2 fun i ↦ ?_
+  refine contMDiff_pi_module_iff.2 fun i ↦ ?_
   fin_cases i
   · have hg : ContMDiff 𝓘(ℝ, Fin 0 → ℝ) 𝓘(ℝ, ℝ) 1 (fun r : D ↦ @id ℝ r) :=
       contMDiff_of_discreteTopology
@@ -479,15 +479,15 @@ theorem contMDiffWithinAt_σ (x : Fin 2 → ℝ) (hx : x ∈ A) :
   have hg : ContDiff ℝ 1 fun y : Fin 2 → ℝ ↦ (φ (y 0) * ψ (y 1)) •
       ContinuousAlternatingMap.ofSubsingleton ℝ (Fin 2 → ℝ) ℝ (0 : Fin 1)
         (ContinuousLinearMap.proj 0) :=
-    ((φ.contDiff.comp (contDiff_apply ℝ ℝ 0)).mul
-      (ψ.contDiff.comp (contDiff_apply ℝ ℝ 1))).smul contDiff_const
+    ((φ.contDiff.comp (contDiff_apply ℝ (fun _ ↦ ℝ) 0)).mul
+      (ψ.contDiff.comp (contDiff_apply ℝ (fun _ ↦ ℝ) 1))).smul contDiff_const
   have hread : (fun y ↦ (trivializationAt ((Fin 2 → ℝ) [⋀^Fin 1]→L[ℝ] ℝ)
       (fun y : Fin 2 → ℝ ↦ TangentSpace 𝓘(ℝ, Fin 2 → ℝ) y [⋀^Fin 1]→L[ℝ]
         Trivial (Fin 2 → ℝ) ℝ y) x ⟨y, σ y⟩).2) = σ := by
     funext y
     simp only [FiberBundle.trivializationAt_continuousAlternatingMap_apply]
     exact inCoordinates_tangent_trivial_modelSpace x y (σ y)
-  refine contMDiffWithinAt_section.2 ?_
+  refine contMDiffWithinAt_section_iff.2 ?_
   rw [hread]
   exact (hg.contDiffWithinAt.congr (fun y hy ↦ by simp [σ, ite_eq_left (mem_A.1 hy)])
     (by simp [σ, ite_eq_left (mem_A.1 hx)])).contMDiffWithinAt
@@ -579,7 +579,7 @@ theorem not_isLindelof_preimage_fsq : ¬ IsLindelof (fsq ⁻¹' Ksq) :=
   preimage_fsq ▸ not_isLindelof_preimage_f₁
 
 theorem contMDiff_fsq : ContMDiff I₁ 𝓘(ℝ, Fin 2 → ℝ) 1 fsq := by
-  refine contMDiff_pi_space.2 fun i ↦ ?_
+  refine contMDiff_pi_module_iff.2 fun i ↦ ?_
   fin_cases i
   · have hg : ContMDiff 𝓘(ℝ, Fin 0 → ℝ) 𝓘(ℝ, ℝ) 1 (fun r : D ↦ @id ℝ r) :=
       contMDiff_of_discreteTopology

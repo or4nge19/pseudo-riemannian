@@ -56,7 +56,7 @@ theorem fderivWithin_apply_lieBracketWithin_related_of_isSymmSndFDerivWithinAt
     (hWW' : ∀ᶠ y in 𝓝[s] x, fderivWithin 𝕜 f s y (W y) = W' (f y)) :
     fderivWithin 𝕜 f s x (lieBracketWithin 𝕜 V W s x) = lieBracketWithin 𝕜 V' W' t (f x) := by
   have hdf : DifferentiableWithinAt 𝕜 f s x := hf.differentiableWithinAt (by simp)
-  have hmain := fderivWithin_apply_lieBracket_of_isSymmSndFDerivWithinAt hf hsymm hs hxs hW hV
+  have hmain := fderivWithin_apply_lieBracket_of_isSymmSndFDerivWithinAt hf hsymm hs hxs hV hW
   have heqV : (fun y ↦ fderivWithin 𝕜 f s y (V y)) =ᶠ[𝓝[s] x] V' ∘ f := hVV'
   have heqW : (fun y ↦ fderivWithin 𝕜 f s y (W y)) =ᶠ[𝓝[s] x] W' ∘ f := hWW'
   rw [heqV.fderivWithin_eq_of_mem hxs, heqW.fderivWithin_eq_of_mem hxs,

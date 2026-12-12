@@ -439,14 +439,14 @@ theorem contMDiff_fiberDerivMap {n : ℕ∞ω} {L : TotalSpace F E → 𝕜}
   have hev : ∀ᶠ p : TotalSpace F E in 𝓝 p₀, p.proj ∈ (trivializationAt F E p₀.proj).baseSet :=
     (FiberBundle.continuous_proj F E).continuousAt.eventually_mem
       ((trivializationAt F E p₀.proj).open_baseSet.mem_nhds hb)
-  rw [Bundle.contMDiffAt_totalSpace]
+  rw [Bundle.contMDiffAt_totalSpace_iff]
   refine ⟨Bundle.contMDiff_proj (E := E) p₀, ?_⟩
   simp only [fiberDerivMap_proj]
   have hΨ : ContMDiffAt ((IB.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F)) (n + 1)
       (fun q : TotalSpace F E × F ↦
         (⟨q.1.proj, (trivializationAt F E p₀.proj).symm q.1.proj q.2⟩ : TotalSpace F E))
       (p₀, (trivializationAt F E p₀.proj p₀).2) := by
-    rw [Bundle.contMDiffAt_totalSpace]
+    rw [Bundle.contMDiffAt_totalSpace_iff]
     refine ⟨((Bundle.contMDiff_proj (E := E)).comp contMDiff_fst) _, ?_⟩
     refine contMDiffAt_snd.congr_of_eventuallyEq ?_
     filter_upwards [hev.prod_inl_nhds (trivializationAt F E p₀.proj p₀).2] with q hq
@@ -458,7 +458,7 @@ theorem contMDiff_fiberDerivMap {n : ℕ∞ω} {L : TotalSpace F E → 𝕜}
     hL.contMDiffAt.comp _ hΨ
   have hg : ContMDiffAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜, F) n
       (fun p : TotalSpace F E ↦ (trivializationAt F E p₀.proj p).2) p₀ :=
-    (Bundle.contMDiffAt_totalSpace.mp (contMDiffAt_id (I := IB.prod 𝓘(𝕜, F)) (x := p₀))).2
+    (Bundle.contMDiffAt_totalSpace_iff.mp (contMDiffAt_id (I := IB.prod 𝓘(𝕜, F)) (x := p₀))).2
   refine (ContMDiffAt.mfderiv
     (f := fun (p : TotalSpace F E) (w : F) ↦
       L ⟨p.proj, (trivializationAt F E p₀.proj).symm p.proj w⟩)
@@ -545,7 +545,7 @@ theorem Bundle.isRegularAt_tangentBundle (L : TangentBundle I M → 𝕜) (v : T
 -/
 theorem Bundle.contMDiffAt_fiberInclusion_tangentBundle {n : ℕ∞ω} (x : M) (u : E) :
     ContMDiffAt 𝓘(𝕜, E) (I.prod 𝓘(𝕜, E)) n (fun w : E ↦ (⟨x, w⟩ : TangentBundle I M)) u := by
-  rw [Bundle.contMDiffAt_totalSpace]
+  rw [Bundle.contMDiffAt_totalSpace_iff]
   refine ⟨contMDiffAt_const, ?_⟩
   exact contMDiffAt_id.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
     TangentBundle.trivializationAt_self_snd (I := I) (⟨x, w⟩ : TangentBundle I M))

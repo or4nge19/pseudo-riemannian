@@ -376,6 +376,8 @@ theorem exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le
       (continuousAt_snd (p := ((0 : ℝ), z₀))).eventually (hU.mem_nhds hz₀)] with p hp hpU
     exact scalarCurvatureInChart_add_smul_eq_jetForm b (hG.contDiffAt (hU.mem_nhds hpU))
       (hH.contDiffAt (hU.mem_nhds hpU)) hp
+  let : NormedAddCommGroup ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
+      (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)) := inferInstance
   refine exists_eventually_abs_add_mul_mul_scalarCurvatureInChart_sub_le_of_family
     (X := ((E →L[ℝ] E →L[ℝ] ℝ) × (Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ) ×
         (Fin (finrank ℝ E) → Fin (finrank ℝ E) → E →L[ℝ] E →L[ℝ] ℝ)) ×

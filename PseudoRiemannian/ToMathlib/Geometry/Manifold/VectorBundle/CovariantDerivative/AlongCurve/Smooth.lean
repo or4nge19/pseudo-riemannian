@@ -58,7 +58,7 @@ theorem contMDiffOn_covDerivAlong (cov : CovariantDerivative I F V)
   have hunit : ContMDiff 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜)) n
       (fun t ↦ (⟨t, (fromTangentSpace (𝕜 := 𝕜) t).symm 1⟩ : TangentBundle 𝓘(𝕜) 𝕜)) := by
     intro t
-    rw [contMDiffAt_section]
+    rw [contMDiffAt_section_iff]
     simp only [trivializationAt_model_space_apply]
     change ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) n (fun _ : 𝕜 ↦ (1 : 𝕜)) t
     exact contMDiffAt_const

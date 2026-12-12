@@ -163,6 +163,6 @@ theorem ContMDiffAt.contDiffWithinAt_bilin_trivializationAt {k : WithTop ℕ∞}
         ⟨(extChartAt I x).symm z, φ ((extChartAt I x).symm z)⟩).2) (range I)
       (extChartAt I x x) := by
   simpa [extChartAt_model_space_eq_id, chartAt_self_eq, Function.comp_def] using
-    (contMDiffAt_iff.1 ((contMDiffAt_section x).1 hφ)).2
+    (contMDiffAt_iff.1 ((contMDiffAt_section_iff x).1 hφ)).2
 
 end BilinearForm

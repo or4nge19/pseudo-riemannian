@@ -97,7 +97,7 @@ theorem ContMDiffAt.velocity {γ : 𝕜 → M} {t : 𝕜} {m n : ℕ∞ω}
     ContMDiffAt 𝓘(𝕜) I.tangent m (_root_.velocity I γ) t := by
   have hunit : ContMDiffAt 𝓘(𝕜) (𝓘(𝕜).tangent) m
       (fun u ↦ (⟨u, (fromTangentSpace (𝕜 := 𝕜) u).symm 1⟩ : TangentBundle 𝓘(𝕜) 𝕜)) t := by
-    rw [contMDiffAt_section]
+    rw [contMDiffAt_section_iff]
     simp only [trivializationAt_model_space_apply]
     change ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) m (fun _ : 𝕜 ↦ (1 : 𝕜)) t
     exact contMDiffAt_const

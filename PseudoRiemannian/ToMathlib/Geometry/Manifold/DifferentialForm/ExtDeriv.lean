@@ -464,12 +464,12 @@ theorem DifferentialForm.inCoordinates_extDeriv_of_mem_source
   rw [hdext, hpull, hf0, htcc]
 
 /-- A form field is `C^n` at `x` iff its preferred-chart representative is `C^n` within `range I`
-at the chart centre (`Bundle.contMDiffAt_section`, `contMDiffAt_iff_source`). -/
+at the chart centre (`Bundle.contMDiffAt_section_iff`, `contMDiffAt_iff_source`). -/
 theorem DifferentialForm.contMDiffAt_iff_contDiffWithinAt_chartRepr
     {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x} {x : M} :
     ContMDiffAt I (I.prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)) x ↔
       ContDiffWithinAt 𝕜 n (DifferentialForm.chartRepr I σ x) (range I) (extChartAt I x x) :=
-  (contMDiffAt_section (F := AF) (E := AE) x).trans
+  (contMDiffAt_section_iff (F := AF) (E := AE) x).trans
     (contMDiffAt_iff_source.trans contMDiffWithinAt_iff_contDiffWithinAt)
 
 alias ⟨DifferentialForm.contDiffWithinAt_chartRepr,
@@ -557,7 +557,7 @@ theorem DifferentialForm.contMDiffAt_extDeriv [IsManifold I (minSmoothness 𝕜 
     (hσ : ContMDiffAt I (I.prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)) x₀) :
     ContMDiffAt I (I.prod 𝓘(𝕜, AF')) m
       (fun y ↦ TotalSpace.mk' AF' y (DifferentialForm.extDeriv I σ y)) x₀ :=
-  (contMDiffAt_section (s := DifferentialForm.extDeriv I σ) x₀).mpr
+  (contMDiffAt_section_iff (s := DifferentialForm.extDeriv I σ) x₀).mpr
     (contMDiffAt_iff_source.mpr (contMDiffWithinAt_iff_contDiffWithinAt.mpr
       ((DifferentialForm.contDiffWithinAt_extDerivChart I hσ hmn).congr_of_eventuallyEq_of_mem
         (DifferentialForm.chartRepr_extDeriv_eventuallyEq I (hσ.of_le (le_add_self.trans hmn)))
@@ -700,7 +700,8 @@ theorem DifferentialForm.extDeriv_modelSpace
   exact DifferentialForm.coord_modelSpace σ x y
 
 /-- On a model space, a `C^n` form field is a `C^n` map into the model fibre: the preferred
-trivialization of the alternating bundle is the identity there (`Bundle.contMDiffAt_section`). -/
+trivialization of the alternating bundle is the identity there
+(`Bundle.contMDiffAt_section_iff`). -/
 theorem DifferentialForm.contDiff_coord_modelSpace
     {σ : Π x : E, TangentSpace 𝓘(𝕜, E) x [⋀^Fin k]→L[𝕜] Trivial E F x}
     (hσ : ContMDiff 𝓘(𝕜, E) (𝓘(𝕜, E).prod 𝓘(𝕜, AF)) n (fun y ↦ TotalSpace.mk' AF y (σ y)))
@@ -714,7 +715,7 @@ theorem DifferentialForm.contDiff_coord_modelSpace
       inCoordinates_tangent_trivial_modelSpace, DifferentialForm.coord_modelSpace]
     rfl
   rw [hread]
-  exact (contMDiffAt_section (E := AE) (F := AF) (s := σ) x).mp (hσ x)
+  exact (contMDiffAt_section_iff (E := AE) (F := AF) (s := σ) x).mp (hσ x)
 
 /-- On a model space a form field is `C^n` within a set `P` at `x` iff it is so as a map into the
 model fibre. -/
@@ -724,7 +725,7 @@ theorem DifferentialForm.contMDiffWithinAt_section_modelSpace_iff
         (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[𝕜] F) x (σ x)) P x ↔
       ContMDiffWithinAt (M' := E [⋀^Fin k]→L[𝕜] F) 𝓘(𝕜, E) 𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F) n
         (fun y ↦ σ y) P x := by
-  rw [contMDiffWithinAt_section]
+  rw [contMDiffWithinAt_section_iff]
   refine Iff.of_eq (congrArg (fun g ↦ ContMDiffWithinAt (M' := E [⋀^Fin k]→L[𝕜] F) 𝓘(𝕜, E)
     𝓘(𝕜, E [⋀^Fin k]→L[𝕜] F) n g P x) (funext fun y ↦ ?_))
   simp only [FiberBundle.trivializationAt_continuousAlternatingMap_apply,

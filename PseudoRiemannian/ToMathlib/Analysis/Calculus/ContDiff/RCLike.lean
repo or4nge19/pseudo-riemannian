@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mixed
 
 /-!
 # Strict differentiability at the regularity `minSmoothness 𝕜 1`
@@ -21,7 +22,7 @@ antilipschitz, is antilipschitz near `x` within `s`, corners included.
 ## Main statements
 
 * `ContDiffAt.hasStrictFDerivAt_of_minSmoothness`: strict differentiability over any nontrivially
-  normed field; Mathlib's `ContDiffAt.hasStrictFDerivAt` asks `RCLike`.
+  normed field; Mathlib's `ContDiffAt.hasStrictFDerivAt_fderiv` asks `RCLike`.
 * `ContDiffWithinAt.exists_antilipschitzWith`: the injective companion of
   `ContDiffWithinAt.exists_lipschitzOnWith`; the derivative need not be invertible.
 
@@ -44,8 +45,8 @@ theorem ContDiffAt.hasStrictFDerivAt_of_minSmoothness {𝕜 E F : Type*}
   by_cases hRC : IsRCLikeNormedField 𝕜
   · let _ := IsRCLikeNormedField.rclike 𝕜
     rw [minSmoothness_of_isRCLikeNormedField] at hn
-    exact hf.hasStrictFDerivAt (one_pos.trans_le hn).ne'
-  · rw [minSmoothness, ite_eq_right hRC] at hn
+    exact hf.hasStrictFDerivAt_fderiv (one_pos.trans_le hn).ne'
+  · rw [minSmoothness_of_not_isRCLikeNormedField hRC] at hn
     exact (hf.of_le hn).analyticAt.hasStrictFDerivAt
 
 /-- A map `C¹` within a convex set `s` at `x ∈ s`, with an antilipschitz derivative within `s` at
@@ -89,5 +90,5 @@ theorem ContDiffWithinAt.exists_antilipschitzWith {E F : Type*} [NormedAddCommGr
       hb ha
   exact ⟨((K + 1)⁻¹ - c)⁻¹, _, inter_mem_nhdsWithin s
     (inter_mem (ball_mem_nhds x δ0) (ball_mem_nhds x ε0)), by
-      convert! (hK1.domRestrict _).add_lipschitzWith happ.lipschitz_sub hcK
+      convert! (hK1.domRestrict _).add_lipschitzWith happ.lipschitzWith_sub hcK
       simp⟩

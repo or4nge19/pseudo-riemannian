@@ -96,7 +96,7 @@ theorem Orientation.frameSign_neg (o : Orientation ℝ E (Fin n)) (v : Fin n →
       exact (congrArg Neg.neg (Module.Ray.someVector_ray o)).symm)).exists_pos
     (Module.Ray.someVector_ne_zero (-o)) (neg_ne_zero.2 (Module.Ray.someVector_ne_zero o))
   have hv := congrArg (fun a : E [⋀^Fin n]→ₗ[ℝ] ℝ ↦ a v) h
-  simp only [AlternatingMap.smul_apply, AlternatingMap.neg_apply, smul_eq_mul] at hv
+  simp only [smul_apply, neg_apply, smul_eq_mul] at hv
   have e₁ := sign_mul r₁ (Module.Ray.someVector (-o) v)
   have e₂ := sign_mul r₂ (-Module.Ray.someVector o v)
   rw [sign_pos h₁, one_mul] at e₁
@@ -130,7 +130,7 @@ theorem Orientation.frameSign_rayOfNeZero (a : E [⋀^Fin n]→ₗ[ℝ] ℝ) (h 
     (rayOfNeZero ℝ a h : Orientation ℝ E (Fin n))) h).1
       (by rw [Module.Ray.someVector_ray])).exists_pos (Module.Ray.someVector_ne_zero _) h
   have hv := congrArg (fun b : E [⋀^Fin n]→ₗ[ℝ] ℝ ↦ b v) hr
-  simp only [AlternatingMap.smul_apply, smul_eq_mul] at hv
+  simp only [smul_apply, smul_eq_mul] at hv
   have e₁ := sign_mul r₁ (Module.Ray.someVector (rayOfNeZero ℝ a h : Orientation ℝ E (Fin n)) v)
   have e₂ := sign_mul r₂ (a v)
   rw [sign_pos h₁, one_mul] at e₁
@@ -171,7 +171,7 @@ theorem Orientation.frameSign_cons_eq_sign_mul (hk : finrank ℝ E = k + 1)
   have hsplit : ℓ u • n + L w' = u := by rw [hw']; abel
   have h1 := (Module.Ray.someVector o).toMultilinearMap.cons_add (⇑L ∘ w) (ℓ u • n) (L w')
   have h2 := (Module.Ray.someVector o).toMultilinearMap.cons_smul (⇑L ∘ w) (ℓ u) n
-  simp only [AlternatingMap.coe_multilinearMap] at h1 h2
+  simp only [AlternatingMap.coe_multilinearMap, RingHom.id_apply] at h1 h2
   rw [hsplit, h2, (Module.Ray.someVector o).map_linearDependent _ hdep, add_zero, smul_eq_mul]
     at h1
   rw [Orientation.frameSign, Orientation.frameSign, h1, sign_mul, SignType.coe_mul]
@@ -195,13 +195,13 @@ theorem Orientation.exists_frameSign_eq_frameSign_cons (hk : finrank ℝ E = k +
       Submodule.span ℝ (Set.range (⇑L ∘ b₁)) ≤ LinearMap.ker ℓ) hspan
   have hne : a ≠ 0 := fun h0 ↦ o.someVector_apply_basis_ne_zero
     (basisOfLinearIndependentOfCardEqFinrank hli (by simp [hk])) (by
-      rw [coe_basisOfLinearIndependentOfCardEqFinrank, ← ha, h0, AlternatingMap.zero_apply])
+      rw [coe_basisOfLinearIndependentOfCardEqFinrank, ← ha, h0, zero_apply])
   refine ⟨rayOfNeZero ℝ a hne, fun w ↦ ?_⟩
   obtain ⟨r₁, r₂, h₁, h₂, h⟩ := ((ray_eq_iff (Module.Ray.someVector_ne_zero
     (rayOfNeZero ℝ a hne)) hne).1 (by rw [Module.Ray.someVector_ray])).exists_pos
     (Module.Ray.someVector_ne_zero _) hne
   have hv := congrArg (fun f : E₁ [⋀^Fin k]→ₗ[ℝ] ℝ ↦ f w) h
-  simp only [AlternatingMap.smul_apply, smul_eq_mul] at hv
+  simp only [smul_apply, smul_eq_mul] at hv
   have e₁ := sign_mul r₁ (Module.Ray.someVector (rayOfNeZero ℝ a hne) w)
   have e₂ := sign_mul r₂ (a w)
   rw [sign_pos h₁, one_mul] at e₁

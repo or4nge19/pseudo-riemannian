@@ -186,8 +186,10 @@ theorem mfderiv_apply_mlieBracket_of_related_of_isSymmSndFDerivWithinAt {f : M �
         (mfderiv I' 𝓘(𝕜, E') (extChartAt I' (f x)) (f ((extChartAt I x).symm z))).comp
           ((mfderiv I I' f ((extChartAt I x).symm z)).comp
             (mfderivWithin 𝓘(𝕜, E) I (extChartAt I x).symm (range I) z)) := by
-      rw [← mfderivWithin_eq_fderivWithin,
-        mfderiv_comp_mfderivWithin z (mdifferentiableAt_extChartAt hys)
+      refine ContinuousLinearMap.ext fun v ↦ (DFunLike.congr_fun (mfderivWithin_eq_fderivWithin
+        (f := extChartAt I' (f x) ∘ f ∘ (extChartAt I x).symm) (s := range I) (x := z))
+        v).symm.trans ?_
+      rw [mfderiv_comp_mfderivWithin z (mdifferentiableAt_extChartAt hys)
           (hyd.comp_mdifferentiableWithinAt z (mdifferentiableWithinAt_extChartAt_symm hz)) huniq,
         mfderiv_comp_mfderivWithin z hyd (mdifferentiableWithinAt_extChartAt_symm hz) huniq]
       rfl

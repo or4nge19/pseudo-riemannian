@@ -63,8 +63,9 @@ theorem fderivWithin_apply_mpullbackWithin_extChartAt_symm
     fderivWithin 𝕜 (f ∘ (extChartAt I x).symm) (range I) z
         (mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x).symm U (range I) z) =
       d% f ((extChartAt I x).symm z) (U ((extChartAt I x).symm z)) := by
-  rw [← mfderivWithin_eq_fderivWithin,
-    mfderiv_comp_mfderivWithin z hf (mdifferentiableWithinAt_extChartAt_symm hz)
+  refine (DFunLike.congr_fun (mfderivWithin_eq_fderivWithin (f := f ∘ (extChartAt I x).symm)
+    (s := range I) (x := z)) _).symm.trans ?_
+  rw [mfderiv_comp_mfderivWithin z hf (mdifferentiableWithinAt_extChartAt_symm hz)
       (I.uniqueMDiffOn z (extChartAt_target_subset_range x hz))]
   change (mfderiv% f ((extChartAt I x).symm z))
       ((mfderiv[range I] (extChartAt I x).symm z)
@@ -136,7 +137,7 @@ theorem mvfderiv_mlieBracket
       (lieBracketWithin ℝ (pull X) (pull Y) (range I) (e x)) = _
   rw [fderivWithin_apply_lieBracket hf' (by simp) I.uniqueDiffOn
     (I.range_subset_closure_interior (mem_range_self _)) (mem_range_self _)
-    (hpull Y hY) (hpull X hX), hpull_self X, hpull_self Y,
+    (hpull X hX) (hpull Y hY), hpull_self X, hpull_self Y,
     hterm Y hY, hterm X hX]
 
 end Real

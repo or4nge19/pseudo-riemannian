@@ -81,7 +81,7 @@ theorem cdiff_hom_iff (σ : P → P →L[ℝ] P) (x : P) (n : ℕ∞ω) :
         σ y ∘L (NormedSpace.fromTangentSpace (𝕜 := ℝ) y).toContinuousLinearMap⟩ :
         TotalSpace (P →L[ℝ] P) (fun z ↦ TM z →L[ℝ] TM z))) x ↔
       ContDiffAt ℝ n σ x := by
-  rw [contMDiffAt_section (IB := I) (F := P →L[ℝ] P) (E := fun z ↦ TM z →L[ℝ] TM z)]
+  rw [contMDiffAt_section_iff (IB := I) (F := P →L[ℝ] P) (E := fun z ↦ TM z →L[ℝ] TM z)]
   simp only [hom_trivializationAt_apply, ContinuousLinearMap.inCoordinates,
     TangentBundle.symmL_model_space, TangentBundle.continuousLinearMapAt_model_space]
   change ContMDiffAt I 𝓘(ℝ, P →L[ℝ] P) n σ x ↔ _

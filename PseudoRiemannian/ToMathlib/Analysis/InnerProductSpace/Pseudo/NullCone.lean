@@ -213,7 +213,7 @@ theorem exists_eq_smul_innerSL_of_rank_le_one (h : Module.rank ℝ V ≤ 1)
   · refine ⟨0, ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
     obtain ⟨a, rfl⟩ := hv₀ u
     simp [h0]
-  · exact ⟨_, eq_smul_innerSL_of_finrank_eq_one ((finrank_eq_one_iff_of_nonzero' v₀ h0).mpr hv₀)
+  · exact ⟨_, eq_smul_innerSL_of_finrank_eq_one ((finrank_eq_one_iff_of_ne_zero' v₀ h0).mpr hv₀)
       h0 B⟩
 
 /-- The sharp form of null-cone rigidity: every continuous symmetric bilinear form vanishing

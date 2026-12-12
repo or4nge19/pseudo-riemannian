@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Analysis.Calculus.FDeriv.Congr
 
 /-!
 # The derivative of a quadratic form

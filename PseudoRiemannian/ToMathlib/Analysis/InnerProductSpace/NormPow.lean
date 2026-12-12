@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.NormPow
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Laplacian
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Real powers of the norm away from the origin

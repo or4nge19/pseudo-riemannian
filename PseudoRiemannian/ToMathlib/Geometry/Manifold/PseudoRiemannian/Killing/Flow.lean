@@ -132,7 +132,7 @@ theorem mdifferentiableAt_fromTangentSpace_symm_one (s : ℝ) :
       (fun s : ℝ ↦ (⟨s, (fromTangentSpace (𝕜 := ℝ) s).symm 1⟩ : TangentBundle 𝓘(ℝ) ℝ)) s := by
   have h : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ).tangent 1
       (fun s : ℝ ↦ (⟨s, (fromTangentSpace (𝕜 := ℝ) s).symm 1⟩ : TangentBundle 𝓘(ℝ) ℝ)) s := by
-    rw [contMDiffAt_section]
+    rw [contMDiffAt_section_iff]
     simp only [trivializationAt_model_space_apply]
     change ContMDiffAt 𝓘(ℝ) 𝓘(ℝ) 1 (fun _ : ℝ ↦ (1 : ℝ)) s
     exact contMDiffAt_const

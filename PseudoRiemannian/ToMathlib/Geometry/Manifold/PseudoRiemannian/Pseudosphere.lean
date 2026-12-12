@@ -107,7 +107,7 @@ theorem restrict [IsManifold I 1 M] {ι : M → W} (h : IsQuadricImmersion I n �
       change Function.Injective (mvfderiv I (ι ∘ Subtype.val) x)
       rw [mvfderiv_comp x (h.mdifferentiableAt x) hval]
       exact (h.injective x).comp
-        ((Manifold.IsImmersion.of_opens (n := 1) U).injective_mfderiv one_ne_zero x))
+        ((Manifold.IsImmersion.of_opens (n := 1) U).mfderiv_injective one_ne_zero x))
     h.finrank_eq
 
 attribute [local instance] tangentPseudoInnerProductSpace

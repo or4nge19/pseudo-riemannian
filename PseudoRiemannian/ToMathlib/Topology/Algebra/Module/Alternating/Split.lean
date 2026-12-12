@@ -843,14 +843,14 @@ theorem completeOrthogonalIdempotents_splitProj {n : ℕ} (hn : Fintype.card ι 
   · refine LinearMap.ext fun θ => ?_
     have hdiag := splitProj_comp_splitProj_apply hh hv hhv hvh t.val s.val θ
     rw [ite_eq_right fun hc => hst (Fin.val_injective hc.symm)] at hdiag
-    simpa [Module.End.mul_apply] using hdiag
+    simpa [mul_apply_eq_comp] using hdiag
   · refine LinearMap.ext fun θ => ?_
     have hone : ∑ s : Fin (n + 1), splitProj h v s.val θ
         = ∑ s ∈ Finset.range (n + 1), splitProj h v s θ :=
       Fin.sum_univ_eq_sum_range (fun k => splitProj h v k θ) (n + 1)
     have hfull := sum_splitProj (N := N) (ι := ι) h v θ
     rw [hsum] at hfull
-    simp only [LinearMap.sum_apply, Module.End.one_apply]
+    simp only [LinearMap.sum_apply, one_apply_eq_self]
     rw [hone, ← hn, hfull]
     ext X
     simp [compContinuousLinearMap_apply]

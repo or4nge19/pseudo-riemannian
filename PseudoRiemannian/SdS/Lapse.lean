@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The Schwarzschild–de Sitter lapse and its horizons

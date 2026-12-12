@@ -477,7 +477,7 @@ theorem contDiffOn_formInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManif
   have h1 : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ h y (eT.symmL ℝ y v) (eT.symmL ℝ y w))
       (chartAt H x₀).source := by
     intro y hy
-    exact contMDiffWithinAt_section.mp ((hh.clm_bundle_apply₂ (hS v) (hS w)) y hy)
+    exact contMDiffWithinAt_section_iff.mp ((hh.clm_bundle_apply₂ (hS v) (hS w)) y hy)
   rw [← contMDiffOn_iff_contDiffOn]
   refine (h1.comp (contMDiffOn_extChartAt_symm x₀) fun z hz ↦ ?_).congr fun z hz ↦ ?_
   · simpa using (extChartAt I x₀).map_target hz

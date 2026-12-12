@@ -61,7 +61,7 @@ def ofLe {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 theorem contDiff_trivial (s : Cₛ^n⟮𝓘(𝕜, E); F, Bundle.Trivial E F⟯) :
     ContDiff 𝕜 n fun x ↦ (s x : F) :=
   contMDiff_iff_contDiff.mp fun x₀ ↦
-    (contMDiffAt_section (F := F) (E := Bundle.Trivial E F) (s := fun x ↦ s x) x₀).mp
+    (contMDiffAt_section_iff (F := F) (E := Bundle.Trivial E F) (s := fun x ↦ s x) x₀).mp
       (s.contMDiff x₀)
 
 section Module

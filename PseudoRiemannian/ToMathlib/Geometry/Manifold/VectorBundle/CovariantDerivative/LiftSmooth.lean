@@ -60,7 +60,7 @@ theorem contMDiffAt_verticalAt_apply (v₀ : TotalSpace F V)
     ContMDiffAt (I.prod 𝓘(𝕜, F)) ((I.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, E × F)) n
       (fun v ↦ TotalSpace.mk' (E × F) (E := TV) v
         (verticalAt (IB := I) v (Γ v.proj v.2 (U v)))) v₀ :=
-  (Bundle.contMDiffAt_verticalAt_iff_trivializationAt v₀).mpr (contMDiffAt_totalSpace.mp
+  (Bundle.contMDiffAt_verticalAt_iff_trivializationAt v₀).mpr (contMDiffAt_totalSpace_iff.mp
     ((hΓ.comp v₀ (contMDiffAt_proj V)).clm_bundle_apply contMDiffAt_id |>.clm_bundle_apply
       hU)).2
 

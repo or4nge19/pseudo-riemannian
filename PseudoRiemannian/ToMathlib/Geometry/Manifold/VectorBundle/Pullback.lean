@@ -95,7 +95,7 @@ theorem contMDiffWithinAt_section_pullback_iff
       (fun y ↦ TotalSpace.mk' F y (σ y)) s x ↔
     ContMDiffWithinAt I (I'.prod 𝓘(𝕜, F)) n
       (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) s x := by
-  rw [Bundle.contMDiffWithinAt_section, Bundle.contMDiffWithinAt_totalSpace]
+  rw [Bundle.contMDiffWithinAt_section_iff, Bundle.contMDiffWithinAt_totalSpace_iff]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
 /-- A section of a pullback bundle is `C^n` at a point iff its lift into the original bundle is. -/
@@ -104,7 +104,7 @@ theorem contMDiffAt_section_pullback_iff
     ContMDiffAt I (I.prod 𝓘(𝕜, F)) n (fun y ↦ TotalSpace.mk' F y (σ y)) x ↔
       ContMDiffAt I (I'.prod 𝓘(𝕜, F)) n
         (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) x := by
-  rw [Bundle.contMDiffAt_section, Bundle.contMDiffAt_totalSpace]
+  rw [Bundle.contMDiffAt_section_iff, Bundle.contMDiffAt_totalSpace_iff]
   exact ⟨fun h ↦ ⟨hf, h⟩, fun h ↦ h.2⟩
 
 /-- A section of a pullback bundle is differentiable within a set iff its lift into the original

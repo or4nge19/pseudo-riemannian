@@ -183,7 +183,7 @@ theorem contMDiffAt_verticalAt_iff_trivializationAt {Φ : ∀ p : TotalSpace F E
         (fun p => TotalSpace.mk' (EB × F) p (verticalAt (IB := IB) p (Φ p))) p₀ ↔
       ContMDiffAt (IB.prod 𝓘(𝕜, F)) 𝓘(𝕜, F) n
         (fun p => (trivializationAt F E p₀.proj ⟨p.proj, Φ p⟩).2) p₀ := by
-  refine (contMDiffAt_section (E := TangentSpace (IB.prod 𝓘(𝕜, F))) p₀).trans ?_
+  refine (contMDiffAt_section_iff (E := TangentSpace (IB.prod 𝓘(𝕜, F))) p₀).trans ?_
   -- near `p₀`, the readout of the field in the frame at `p₀` is `(0, w)`, `w` the readout of `Φ`
   have hread : ∀ᶠ p in 𝓝 p₀,
       (trivializationAt (EB × F) (TangentSpace (IB.prod 𝓘(𝕜, F))) p₀
@@ -215,7 +215,7 @@ theorem contMDiffAt_verticalAt_iff {Φ : ∀ p : TotalSpace F E, E p.proj}
       ContMDiffAt (IB.prod 𝓘(𝕜, F)) ((IB.prod 𝓘(𝕜, F)).prod 𝓘(𝕜, F)) n
         (fun p => TotalSpace.mk' F (E := projCMDiff (IB := IB) F E n *ᵖ E) p (Φ p)) p₀ :=
   (contMDiffAt_verticalAt_iff_trivializationAt p₀).trans
-    (contMDiffAt_section (F := F) (E := projCMDiff (IB := IB) F E n *ᵖ E)
+    (contMDiffAt_section_iff (F := F) (E := projCMDiff (IB := IB) F E n *ᵖ E)
       (s := fun p => Φ p) p₀).symm
 
 variable (IB F E n) in

@@ -110,7 +110,7 @@ theorem isFutureTimelike_and_not_isFutureCausal :
   refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, fun h ↦ ?_⟩
   all_goals simp [IsTimelike, IsFutureCausal, Complex.inner, ← Complex.normSq_eq_norm_sq,
     Complex.normSq_apply] at *
-  all_goals norm_num at *
+  norm_num at *
 
 /-- **The curve congruence fails in index two**: on the manifold `ℝ × ℂ`, the straight line along
 `v = (0, 1 - 2i)` is a future timelike curve for the constant field `t = (0, 1)` and not a future

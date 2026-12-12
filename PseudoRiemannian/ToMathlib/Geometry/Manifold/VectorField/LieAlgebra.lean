@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Lie.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Leibniz
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mixed
 
 /-!
 # The Lie algebra of vector fields
@@ -61,14 +62,14 @@ theorem minSmoothness_infty_le_iff :
       obtain rfl : m = ⊤ := top_le_iff.1 (WithTop.coe_le_coe.1 hn)
       exact ENat.coe_top_add_one.le
   · by_cases hk : IsRCLikeNormedField 𝕜
-    · rw [minSmoothness, ite_eq_left hk]
+    · rw [minSmoothness_of_isRCLikeNormedField (h := hk)]
       induction n using WithTop.recTopCoe with
       | top => exact le_top
       | coe m =>
         refine WithTop.coe_le_coe.2 (top_le_iff.2 (by_contra fun hm ↦ ?_))
         have h1' : m + 1 ≤ m := by exact_mod_cast h1
         exact lt_irrefl m ((ENat.add_one_le_iff hm).1 h1')
-    · rw [minSmoothness, ite_eq_right hk] at h2 ⊢
+    · rw [minSmoothness_of_not_isRCLikeNormedField hk] at h2 ⊢
       exact h2
 
 /-- An exponent at least `minSmoothness 𝕜 ∞` is nonzero, so its `C^n` maps are differentiable. -/

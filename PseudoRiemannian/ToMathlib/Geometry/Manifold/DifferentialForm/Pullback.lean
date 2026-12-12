@@ -164,7 +164,7 @@ theorem DifferentialForm.contMDiffAt_compContinuousLinearMap_mfderiv {m p : ℕ�
   have hP := (((contDiff_compContinuousLinearMapCLM (𝕜 := 𝕜) (ι := Fin k) (E := E) (F := E')
     (G := F) (n := ⊤)).of_le hm).contMDiff.contMDiffAt.comp x₀
     (hf.mfderiv_const hmp)).clm_apply hψ
-  refine (contMDiffAt_section x₀).mpr (hP.congr_of_eventuallyEq ?_)
+  refine (contMDiffAt_section_iff x₀).mpr (hP.congr_of_eventuallyEq ?_)
   filter_upwards [hf.continuousAt.preimage_mem_nhds
     ((chartAt H' (f x₀)).open_source.mem_nhds (mem_chart_source H' (f x₀)))] with x hx
   exact DifferentialForm.coord_compContinuousLinearMap_mfderiv f ψ hx
@@ -179,7 +179,7 @@ theorem DifferentialForm.contMDiffAt_pullback {m p : ℕ∞ω} (hm : m ≤ ∞) 
     ContMDiffAt I (I.prod 𝓘(𝕜, AF)) m
       (fun x ↦ TotalSpace.mk' AF x (DifferentialForm.pullback I I' f σ x)) x₀ :=
   have hσ' : ContMDiffAt I' 𝓘(𝕜, AF') m (DifferentialForm.coord I' σ (f x₀)) (f x₀) :=
-    (contMDiffAt_section (f x₀)).mp hσ
+    (contMDiffAt_section_iff (f x₀)).mp hσ
   DifferentialForm.contMDiffAt_compContinuousLinearMap_mfderiv hm hmp hf
     (ψ := fun x ↦ σ (f x)) (hσ'.comp x₀ (hf.of_le (le_self_add.trans hmp)))
 

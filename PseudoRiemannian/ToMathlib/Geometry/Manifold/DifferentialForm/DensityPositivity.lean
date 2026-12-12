@@ -327,11 +327,14 @@ end Positivity
 
 /-! ### A point mass -/
 
+/-- `ℝ` is a line over itself. -/
+local instance : Fact (finrank ℝ ℝ = 1) := ⟨finrank_self ℝ⟩
+
 /-- A counterexample: on `ℝ`, the density `ρ x b = |det b|` at `x = 0` and `0` elsewhere obeys the
 `|det|` law, is nonnegative, integrable and nonzero at `0`, and `h • ρ` integrates to `0` for
 every function `h`. So continuity of the chart density cannot be dropped from
 `Manifold.densityIntegral_pos`. -/
-theorem Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero [Fact (finrank ℝ ℝ = 1)] :
+theorem Manifold.exists_densityIntegral_smul_eq_zero_of_ne_zero :
     ∃ ρ : Π x : ℝ, (Fin 1 → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ,
       (∀ x (L : ℝ →L[ℝ] ℝ) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) ∧ (∀ x b, 0 ≤ ρ x b) ∧
         Manifold.DensityIntegrable 𝓘(ℝ, ℝ) ρ ∧ ρ 0 ≠ 0 ∧

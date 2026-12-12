@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Scalar
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-! # First variations, end to end
 

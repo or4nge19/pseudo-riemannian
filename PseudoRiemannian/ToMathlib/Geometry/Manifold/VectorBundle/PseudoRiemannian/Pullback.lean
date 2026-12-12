@@ -56,8 +56,8 @@ theorem IsContMDiffPseudoRiemannianBundle.pullback_of_contMDiff
     fun x ↦ g (f x)
   refine ⟨gp, fun x ↦ ?_, fun x v w ↦ hg_inner (f x) v w⟩
   have hs := (hg (f x)).comp x (hf x)
-  rw [contMDiffAt_totalSpace] at hs
-  rw [contMDiffAt_section]
+  rw [contMDiffAt_totalSpace_iff] at hs
+  rw [contMDiffAt_section_iff]
   refine hs.2.congr_of_eventuallyEq ?_
   filter_upwards [(hf x).continuousAt.preimage_mem_nhds
     ((trivializationAt F V (f x)).open_baseSet.mem_nhds

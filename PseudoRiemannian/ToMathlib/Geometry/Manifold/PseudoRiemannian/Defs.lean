@@ -85,12 +85,12 @@ theorem tensorial_derivPseudoMetricTensorAux₁ (τ : Π x, V x) (hτ : MDiffAt 
   smul hf hσ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOn.leibniz hσ hf, PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.leibniz hσ hf, PseudoInnerProductSpace.inner_add_left]
     ring
   add hσ hσ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ'.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOn.add hσ hσ', PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.add hσ hσ', PseudoInnerProductSpace.inner_add_left]
     ring
 
 /-- `derivPseudoMetricTensorAux` is tensorial in the second section. -/
@@ -99,13 +99,13 @@ theorem tensorial_derivPseudoMetricTensorAux₂ (σ : Π x, V x) (hσ : MDiffAt 
   smul hf hτ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOn.leibniz hτ hf, PseudoInnerProductSpace.inner_add_right,
+      cov.isCovariantDerivativeOnUniv.leibniz hτ hf, PseudoInnerProductSpace.inner_add_right,
       PseudoInnerProductSpace.inner_smul_right]
     ring
   add hτ hτ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ.pseudoInner_bundle hτ'),
-      cov.isCovariantDerivativeOn.add hτ hτ', PseudoInnerProductSpace.inner_add_right]
+      cov.isCovariantDerivativeOnUniv.add hτ hτ', PseudoInnerProductSpace.inner_add_right]
     ring
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in

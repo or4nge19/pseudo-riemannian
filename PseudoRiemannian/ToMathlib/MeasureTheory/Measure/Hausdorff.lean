@@ -71,7 +71,7 @@ theorem IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero {X 
   have hD : ∀ n, ediam (t n) ≠ ⊤ := fun n ↦ ne_top_of_le_ne_top ENNReal.ofReal_ne_top (htδ n)
   have hDs : ∀ n, (Z ∩ t n).Nonempty → ediam (t n) ^ s < ediam (t n) ^ s + ε' n := fun n hn ↦
     ENNReal.lt_add_right (ne_top_of_lt ((le_iSup_of_le (hn.mono inter_subset_right)
-      le_rfl).trans_lt ((ENNReal.le_tsum n).trans_lt hts))) (hε'0 n).ne'
+      le_rfl).trans_lt ((le_tsum _ n).trans_lt hts))) (hε'0 n).ne'
   have hr : ∀ n, (Z ∩ t n).Nonempty → ∃ r : ℝ, ediam (t n) < ENNReal.ofReal r ∧ r < δ ∧
       ENNReal.ofReal r ^ s < ediam (t n) ^ s + ε' n := by
     intro n hn
@@ -116,7 +116,7 @@ theorem IsCompact.exists_finset_ball_sum_rpow_lt_of_hausdorffMeasure_eq_zero {X 
                 inter_subset_right) le_rfl) le_rfl)
         _ ≤ (∑' n, ⨆ _ : (t n).Nonempty, ediam (t n) ^ s) + ∑' n, ε' n := by
             rw [Finset.sum_add_distrib]
-            exact add_le_add (ENNReal.sum_le_tsum _) (ENNReal.sum_le_tsum _)
+            exact add_le_add (sum_le_tsum _) (sum_le_tsum _)
         _ < ENNReal.ofReal (η / 2) + ENNReal.ofReal (η / 2) := ENNReal.add_lt_add hts hε'
         _ = ENNReal.ofReal η := by
             rw [← ENNReal.ofReal_add (half_pos hη).le (half_pos hη).le, add_halves]

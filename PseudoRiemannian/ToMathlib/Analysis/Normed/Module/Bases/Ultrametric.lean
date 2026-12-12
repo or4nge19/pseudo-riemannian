@@ -518,7 +518,7 @@ variable (𝕜) in
 private theorem gramSub_isClosed [CompleteSpace 𝕜] (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
     IsClosed ((gramSub 𝕜 xs s n : Submodule 𝕜 X) : Set X) :=
   have := gramSub_finiteDimensional 𝕜 xs s n
-  Submodule.closed_of_finiteDimensional _
+  Submodule.isClosed_of_finiteDimensional _
 
 variable (𝕜) in
 private theorem gramSub_ne_top (hX : ¬ FiniteDimensional 𝕜 X) (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :

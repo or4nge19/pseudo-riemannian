@@ -947,7 +947,7 @@ theorem curryLeft_wedgeₗ (f : M [⋀^Fin (a + 1)]→ₗ[R] N₁) (g : M [⋀^F
     add_apply,
     domDomCongr_finCongr_wedgeₗ_apply B (f.curryLeft x) g
       (by omega : a + (b + 1) = (a + 1) + b) v,
-    AlternatingMap.smul_apply,
+    smul_apply,
     show wedgeₗ B f (g.curryLeft x) v = _ from
       domDomCongr_finCongr_wedgeₗ_apply B f (g.curryLeft x) rfl v, Finset.smul_sum,
     ← Finset.sum_filter_add_sum_filter_not Finset.univ

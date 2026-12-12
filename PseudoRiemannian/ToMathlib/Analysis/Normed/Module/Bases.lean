@@ -14,7 +14,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Module
 The span of a Schauder basis is dense, and a Schauder basis transports along a continuous linear
 equivalence, basis vectors pushed forward and coordinates pulled back. An unconditional basis has
 _bounded coordinates_ if `‖b.coord i x‖ * ‖b i‖ ≤ C * ‖x‖`; the constant transports with the norms
-of the equivalence, and in a complete space the bound holds with `C = b.nnnormProjBound`, since
+of the equivalence, and in a complete space the bound holds with `C = b.nnNormProjBound`, since
 `‖b.coord i x‖ * ‖b i‖` is the norm of the rank one projection `b.proj {i} x`.
 
 ## Main definitions
@@ -30,7 +30,7 @@ of the equivalence, and in a complete space the bound holds with `C = b.nnnormPr
   filter that is `NeBot`.
 * `GeneralSchauderBasis.norm_coord_map_mul_norm_le`: a coordinate bound transports along `map`.
 * `UnconditionalSchauderBasis.norm_coord_mul_norm_le`: in a complete space the coordinates of an
-  unconditional basis are bounded by `b.nnnormProjBound`.
+  unconditional basis are bounded by `b.nnNormProjBound`.
 -/
 
 @[expose] public section
@@ -102,8 +102,8 @@ variable (b : UnconditionalSchauderBasis β 𝕜 X)
 /-- In a complete space the coordinates of an unconditional Schauder basis are bounded by the
 basis constant: `‖b.coord i x‖ * ‖b i‖` is the norm of the rank one projection `b.proj {i} x`. -/
 theorem norm_coord_mul_norm_le [CompleteSpace X] (i : β) (x : X) :
-    ‖b.coord i x‖ * ‖b i‖ ≤ b.nnnormProjBound * ‖x‖ := by
+    ‖b.coord i x‖ * ‖b i‖ ≤ b.nnNormProjBound * ‖x‖ := by
   rw [← norm_smul, ← GeneralSchauderBasis.proj_singleton]
-  exact (b.proj {i}).le_of_opNorm_le (b.norm_proj_le_nnnormProjBound {i}) x
+  exact (b.proj {i}).le_of_opNorm_le (b.norm_proj_le_nnNormProjBound {i}) x
 
 end UnconditionalSchauderBasis

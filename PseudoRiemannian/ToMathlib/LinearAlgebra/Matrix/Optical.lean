@@ -69,7 +69,7 @@ theorem trace_sq_eq_trace_screenBlock_sq {R : Type*} [Semiring R]
     (B : Matrix (Option (Option ι)) (Option (Option ι)) R)
     (hc : ∀ i, B i none = 0) (hr : ∀ j, B (some none) j = 0) :
     (B ^ 2).trace = (B.screenBlock ^ 2).trace := by
-  simp [sq, trace, mul_apply, Fintype.sum_option, hc, hr, screenBlock]
+  simp [sq, trace, Matrix.mul_apply, Fintype.sum_option, hc, hr, screenBlock]
 
 /-- The trace-free part in dimension `card ι`, including the empty matrix. -/
 @[expose] noncomputable def traceFreePart (B : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
@@ -107,7 +107,7 @@ theorem trace_sq_eq_selfAdjointPart_sub_skewAdjointPart (B : Matrix ι ι ℝ) :
     let W : Matrix ι ι ℝ := skewAdjointPart ℝ B
     (B ^ 2).trace = (Sᵀ * S).trace - (Wᵀ * W).trace := by
   intro S W
-  simp only [sq, trace, diag_apply, mul_apply, ← Finset.sum_sub_distrib]
+  simp only [sq, trace, diag_apply, Matrix.mul_apply, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl

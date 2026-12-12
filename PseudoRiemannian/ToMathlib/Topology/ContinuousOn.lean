@@ -44,7 +44,7 @@ theorem Set.InjOn.eventuallyEq_preimage_of_map_nhdsWithin_eq (hi : InjOn φ U) (
   filter_upwards [hU, mem_nhdsWithin_iff_eventually.1 (mem_map.1 (h.le self_mem_nhdsWithin)),
     hc.preimage_mem_nhds (mem_nhdsWithin_iff_eventually.1
       (h.ge (image_mem_map (inter_mem_nhdsWithin A hU))))] with p hpU hpA hpP
-  exact propext ⟨hpA, fun hp ↦ let ⟨_, ⟨hqA, hqU⟩, hqp⟩ := hpP hp; hi hqU hpU hqp ▸ hqA⟩
+  exact ⟨hpA, fun hp ↦ let ⟨_, ⟨hqA, hqU⟩, hqp⟩ := hpP hp; hi hqU hpU hqp ▸ hqA⟩
 
 /-- A map onto neighbourhoods carries preimage germs onto germs: if `φ` maps `𝓝 x` onto
 `𝓝 (φ x)`, a set that is `φ ⁻¹' P` near `x` has its germ at `x` carried onto the germ of `P` at

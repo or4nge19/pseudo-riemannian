@@ -77,7 +77,7 @@ def DifferentialForm.zeroFormEquiv :
     DifferentialForm (M := M) I F 0 n ≃ₗ[𝕜] C^n⟮I, M; 𝓘(𝕜, F), F⟯ where
   toFun f := ⟨fun x ↦ f x ![], by
     intro x₀
-    have hf := (contMDiffAt_section (F := E [⋀^Fin 0]→L[𝕜] F)
+    have hf := (contMDiffAt_section_iff (F := E [⋀^Fin 0]→L[𝕜] F)
       (E := fun x : M ↦ TangentSpace I x [⋀^Fin 0]→L[𝕜] (Trivial M F x))
       (s := fun y ↦ f y) x₀).mp (f.contMDiff x₀)
     refine ((ContinuousAlternatingMap.apply 𝕜 E F
@@ -90,7 +90,7 @@ def DifferentialForm.zeroFormEquiv :
   map_smul' _ _ := rfl
   invFun g := ⟨fun x ↦ constOfIsEmpty 𝕜 E (Fin 0) (g x), by
     intro x₀
-    refine (contMDiffAt_section (F := E [⋀^Fin 0]→L[𝕜] F)
+    refine (contMDiffAt_section_iff (F := E [⋀^Fin 0]→L[𝕜] F)
       (E := fun x : M ↦ TangentSpace I x [⋀^Fin 0]→L[𝕜] (Trivial M F x))
       (s := fun y ↦ constOfIsEmpty 𝕜 E (Fin 0) (g y)) x₀).mpr ?_
     refine ((constOfIsEmptyLIE 𝕜 E F
@@ -249,11 +249,14 @@ theorem DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero [IsRCLikeNormedField
     (σ (γ b) ![] : F) = σ (γ a) ![] :=
   is_const_of_fderiv_eq_zero (f := (fun y ↦ σ y ![]) ∘ γ)
     (fun t ↦ mdifferentiableAt_iff_differentiableAt.1 ((hσ t).comp t (hγ t))) (fun t ↦ by
-      rw [← mfderiv_eq_fderiv, mfderiv_comp t (hσ t) (hγ t)]
-      exact ContinuousLinearMap.ext fun v ↦ by
-        rw [ContinuousLinearMap.comp_apply, ← DifferentialForm.extDeriv_zeroForm_apply I F (hσ t),
-          hdσ t]
-        rfl) b a
+      have h : mfderiv 𝓘(𝕜, E') 𝓘(𝕜, F) ((fun y ↦ σ y ![]) ∘ γ) t = 0 := by
+        rw [mfderiv_comp t (hσ t) (hγ t)]
+        exact ContinuousLinearMap.ext fun v ↦ by
+          rw [ContinuousLinearMap.comp_apply,
+            ← DifferentialForm.extDeriv_zeroForm_apply I F (hσ t), hdσ t]
+          rfl
+      rw [mfderiv_eq_fderiv] at h
+      exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun h v) b a
 
 section Pullback
 

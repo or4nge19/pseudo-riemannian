@@ -51,10 +51,10 @@ a basis `e`, `Σ_i f (v with v_i replaced by A v_i) = tr A • f v`. -/
 theorem sum_map_update_eq_trace_smul_of_basis (e : Basis ι R M) (f : M [⋀^ι]→ₗ[R] N)
     (A : M →ₗ[R] M) (v : ι → M) :
     ∑ i, f (update v i (A (v i))) = LinearMap.trace R M A • f v := by
-  let G : MultilinearMap R (fun _ : ι => M) N :=
+  let G : MultilinearMap (RingHom.id R) (fun _ : ι => M) N :=
     ∑ i, f.toMultilinearMap.compLinearMap (update (fun _ => LinearMap.id) i A)
   have hG : ∀ w, G w = ∑ i, f (update w i (A (w i))) := fun w => by
-    simp only [G, _root_.sum_apply, MultilinearMap.compLinearMap_apply]
+    simp only [G, _root_.sum_apply]
     refine Finset.sum_congr rfl fun i _ => congrArg f (funext fun l => ?_)
     rcases eq_or_ne l i with rfl | hl <;> simp [*]
   let g : M [⋀^ι]→ₗ[R] N :=

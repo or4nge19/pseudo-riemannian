@@ -83,7 +83,7 @@ theorem eqOn_of_covariantDerivative_eq (D : CovariantDerivative 𝓘(ℝ) F V)
       (D.contDiffOn_connectionCoeff (n := 0) (by norm_num) o).continuousOn
   have h := (hΓ.continuousAt (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V o)))
     |>.clm_apply (continuousAt_const (y := (1 : ℝ)))
-  exact h.continuousWithinAt.nnnorm.tendsto.isBoundedUnder_le
+  exact h.continuousWithinAt.nnNorm.tendsto.isBoundedUnder_le
 
 end Line
 

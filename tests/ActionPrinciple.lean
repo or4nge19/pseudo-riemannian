@@ -226,6 +226,7 @@ noncomputable def wedge01 (x : V2) :
 
 theorem mvfderiv_ℓ (i : Fin 2) (x : V2) : mvfderiv 𝓘(ℝ, V2) (ℓ i) x = ℓ i := by
   rw [mvfderiv_eq_fderiv, (ℓ i).fderiv]
+  rfl
 
 /-- **Closed falsifier of `hTs`**: on the flat Euclidean plane (a vacuum solution, `Λ = 0`) with
 the continuous antisymmetric field `dx⁰ ∧ dx¹`, `action_stationary_iff` without `hTs` is false. -/

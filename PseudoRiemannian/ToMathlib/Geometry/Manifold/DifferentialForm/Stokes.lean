@@ -729,7 +729,7 @@ theorem DifferentialForm.contDiffOn_of_contMDiffWithinAt {P K : Set E} (hK : IsC
       (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] W) x (σ x)) P x) :
     ContDiffOn (F := E [⋀^Fin k]→L[ℝ] W) ℝ 1 (fun x ↦ σ x) P := fun x hx ↦ by
   by_cases hxK : x ∈ K
-  · have h := (contMDiffWithinAt_section.1 (hσ x ⟨hx, hxK⟩))
+  · have h := (contMDiffWithinAt_section_iff.1 (hσ x ⟨hx, hxK⟩))
     have hread : (fun y ↦ (trivializationAt (E [⋀^Fin k]→L[ℝ] W)
         (fun y : E ↦ TangentSpace 𝓘(ℝ, E) y [⋀^Fin k]→L[ℝ] Trivial E W y) x ⟨y, σ y⟩).2) =
         (fun y ↦ σ y : E → E [⋀^Fin k]→L[ℝ] W) := by
@@ -1149,7 +1149,7 @@ theorem DifferentialForm.contDiffWithinAt_of_contMDiffWithinAt {R : Set E} {x : 
       inCoordinates_tangent_trivial_modelSpace]
     rfl
   rw [← hread]
-  exact (contMDiffWithinAt_section.1 hσ).contDiffWithinAt
+  exact (contMDiffWithinAt_section_iff.1 hσ).contDiffWithinAt
 
 /-- On a model space, a form `C¹` within `R` at the points of `S ∩ K` and vanishing off the closed
 `K` is `C¹` on `R ∩ O`, as a map into the model fibre, for some open `O ⊇ S`. -/
@@ -1818,7 +1818,7 @@ theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
   have hεconv : ∀ U, IsOpen U → Convex ℝ (P ∩ U) → (interior (P ∩ U)).Nonempty →
       ∀ x ∈ P ∩ U, ∀ y ∈ P ∩ U, ε x = ε y := fun U hU hconv hint x hx y hy ↦ by
     simp only [hε]
-    rw [hconv.isPreconnected.sign_eq_of_continuousOn (g := fun z ↦ (D z).det)
+    rw [hconv.isPreconnected.sign_eq_of_continuousOn (f := fun z ↦ (D z).det)
       (ContinuousLinearMap.continuous_det.comp_continuousOn
         (((hh.mono inter_subset_left).continuousOn_fderivWithin (uniqueDiffOn_convex hconv hint)
           le_rfl).congr fun x hx ↦ (fderivWithin_inter (hU.mem_nhds hx.2)).symm))
@@ -3281,7 +3281,7 @@ theorem DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq {A : S
   have hPQ : ∀ z ∈ φ '' (A ∩ V), φ '' (A ∩ V) =ᶠ[𝓝 z] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j} := by
     rintro _ ⟨p, hp, rfl⟩
     filter_upwards [mem_nhdsWithin_iff_eventually.1 (hVnb _ (mem_image_of_mem φ hp.2))] with y hy
-    refine propext ⟨?_, fun hyQ ↦ ?_⟩
+    refine ⟨?_, fun hyQ ↦ ?_⟩
     · rintro ⟨q, hq, rfl⟩
       exact (hVA q hq.2).1 hq.1
     · obtain ⟨q, hq, rfl⟩ := hy hyQ
@@ -3526,7 +3526,7 @@ theorem DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq {A : S
     refine Manifold.outward_of_eventually_le I
       ((hVp _ (hKV hyK)).1.mdifferentiableAt one_ne_zero)
       (mem_map.1 ((hVp _ (hKV hyK)).2.2.le (mem_nhdsWithin_iff_eventually.2
-        (hPl.mono fun z hz hzP ↦ Eq.mp hz hzP)))) ?_
+        (hPl.mono fun z hz hzP ↦ hz.mp hzP)))) ?_
     exact (pos_of_eventually_notMem_image hl
       ((hPQ _ (mem_image_of_mem φ (hfA y hyK))).trans hPl) rfl
       (hhV.mono (image_mono inter_subset_right))

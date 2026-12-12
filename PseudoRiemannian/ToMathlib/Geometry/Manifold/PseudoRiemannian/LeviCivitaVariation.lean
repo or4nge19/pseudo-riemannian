@@ -364,7 +364,7 @@ theorem contMDiffOn_leviCivitaVariation
     have hf : ContMDiffOn I 𝓘(ℝ) 2 (fun z ↦ h z (b z) (a z)) s' := by
       intro y hy
       have := ((hh'.clm_bundle_apply₂ hb ha) y hy)
-      exact (contMDiffWithinAt_section).mp this |>.congr_of_mem (fun _ _ ↦ rfl) hy
+      exact (contMDiffWithinAt_section_iff).mp this |>.congr_of_mem (fun _ _ ↦ rfl) hy
     have h1 : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 1
         (Tη% fun y ↦ trivial I M ℝ (fun z ↦ h z (b z) (a z)) y) s' := fun y hy ↦
       (contMDiffAt_trivial (n := 1) ((hf y hy).contMDiffAt (ho.mem_nhds hy))).contMDiffWithinAt

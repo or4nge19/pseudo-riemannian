@@ -51,11 +51,10 @@ theorem mdiff_iff (σ : ∀ x : P, L x) (x : P) :
         ContinuousLinearMap.smulRight_apply]
       simp [fderiv_mul hg' hs, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
       ring_nf
-      rfl
 
 theorem cdiff_iff (σ : ∀ x : P, L x) (x : P) (n : ℕ∞ω) :
     ContMDiffAt I ((I).prod 𝓘(ℝ, ℝ)) n (T% σ) x ↔ ContDiffAt ℝ n σ x := by
-  rw [contMDiffAt_section]
+  rw [contMDiffAt_section_iff]
   exact contMDiffAt_iff_contDiffAt
 
 theorem cdiff_hom_iff (σ : P → P →L[ℝ] ℝ) (x : P) (n : ℕ∞ω) :
@@ -63,7 +62,7 @@ theorem cdiff_hom_iff (σ : P → P →L[ℝ] ℝ) (x : P) (n : ℕ∞ω) :
       (fun y ↦ (⟨y, σ y ∘L (NormedSpace.fromTangentSpace (𝕜 := ℝ) y).toContinuousLinearMap⟩ :
         TotalSpace (P →L[ℝ] ℝ) (fun z ↦ TangentSpace I z →L[ℝ] L z))) x ↔
       ContDiffAt ℝ n σ x := by
-  rw [contMDiffAt_section (IB := I) (F := P →L[ℝ] ℝ)
+  rw [contMDiffAt_section_iff (IB := I) (F := P →L[ℝ] ℝ)
     (E := fun z ↦ TangentSpace I z →L[ℝ] L z)]
   simp only [hom_trivializationAt_apply, ContinuousLinearMap.inCoordinates,
     TangentBundle.symmL_model_space]

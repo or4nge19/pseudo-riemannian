@@ -163,9 +163,10 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 /-- The polar form of `v ↦ ⟪v, v⟫` is the pairing. -/
 theorem associated_toQuadraticForm (u w : E) :
     QuadraticMap.associated (R := ℝ) (toQuadraticForm E) u w = inner ℝ u w := by
-  simp only [QuadraticMap.associated_apply, toQuadraticForm_apply, inner_add_left,
-    inner_add_right, inner_comm w u, Module.End.smul_def,
-    QuadraticMap.half_moduleEnd_apply_eq_half_smul, smul_eq_mul, invOf_eq_inv]
+  rw [QuadraticMap.associated_apply, Module.End.smul_def,
+    QuadraticMap.half_moduleEnd_apply_eq_half_smul]
+  simp only [toQuadraticForm_apply, inner_add_left, inner_add_right, inner_comm w u, smul_eq_mul,
+    invOf_eq_inv]
   ring
 
 variable (E) in

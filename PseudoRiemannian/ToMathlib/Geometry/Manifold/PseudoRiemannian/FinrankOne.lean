@@ -63,7 +63,7 @@ theorem curvatureTensor_eq_zero_of_finrank_eq_one (hE : finrank ℝ E = 1) (x : 
   ext u v w
   by_cases hu : u = 0
   · simp [hu]
-  · obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' u hu).mp hx v
+  · obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' u hu).mp hx v
     simp [cov.curvatureTensor_self]
 
 end Curvature

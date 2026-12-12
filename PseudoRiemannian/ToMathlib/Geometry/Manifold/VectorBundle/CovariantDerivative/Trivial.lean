@@ -169,7 +169,7 @@ theorem contMDiffCovariantDerivativeOn_trivial_of_isOpen {s : Set M} (hs : IsOpe
   contMDiff hσ x hx := by
     apply ContMDiffAt.contMDiffWithinAt
     apply contMDiffAt_trivial
-    exact (contMDiffAt_section x).1 (hσ.contMDiffAt (hs.mem_nhds hx))
+    exact (contMDiffAt_section_iff x).1 (hσ.contMDiffAt (hs.mem_nhds hx))
 
 /-- The trivial connection is `C^n` for every `n`, including `ω`. -/
 instance contMDiffCovariantDerivative_trivial :

@@ -856,7 +856,6 @@ theorem differentiableAt_densityIntegral_metricTrace_deformed {q : Fin k → ℝ
   rw [(extChartAt (𝓡 3) x₀).right_inv hy] at htr
   have e1 : metricInChart (𝓡 3) x₀ y.2 = formInChart x₀ (deformedMetric ha hψ q).metric y.2 +
       y.1 • formInChart x₀ (axialTT a (ψ i)) y.2 := hyG
-  try dsimp only
   rw [htr, e1]
 
 /-- The shear term is differentiable along each parameter:
@@ -912,7 +911,6 @@ theorem differentiableAt_densityIntegral_metricNormSq_deformedShear {q : Fin k �
         metricInChart (𝓡 3) x₀ y.2 := by
     rw [hSfun, formInChart_sub, formInChart_smul (fun x ↦ metricTrace (axialTT a (ψ i) x) / 3),
       ← metricInChart_eq_formInChart, htr]
-  try dsimp only
   rw [hn, hSc, e1]
 
 /-! ### Locality of the coefficients -/

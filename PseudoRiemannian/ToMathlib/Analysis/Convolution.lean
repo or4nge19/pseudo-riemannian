@@ -45,6 +45,6 @@ theorem LipschitzWith.convolution_right {g : G → E'} {K : ℝ≥0}
             hg.dist_le_mul (x - t) (y - t)) (mul_nonneg (norm_nonneg L) (norm_nonneg (f t)))))
     _ = (‖L‖₊ * K * (∫ t, ‖f t‖ ∂μ).toNNReal : ℝ≥0) * dist x y := by
       rw [integral_mul_const, integral_const_mul]
-      simp only [NNReal.coe_mul, coe_nnnorm,
+      simp only [NNReal.coe_mul, coe_nnNorm,
         Real.coe_toNNReal _ (integral_nonneg fun t ↦ norm_nonneg (f t))]
       ring

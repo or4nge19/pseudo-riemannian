@@ -47,7 +47,7 @@ theorem ContDiffOn.exists_contDiffOn_spray_flow {n : ℕ∞} (hn : 1 ≤ n)
         ((Φ (t, q)).2, -Γ (Φ (t, q)).1 (Φ (t, q)).2 (Φ (t, q)).2) t := by
   set f : E × E → E × E := fun p ↦ (p.2, -Γ p.1 p.2 p.2) with hfdef
   have hf : ContDiffOn ℝ n f (U ×ˢ univ) :=
-    contDiffOn_snd.prodMk ((((hΓ.comp contDiffOn_fst fun p hp ↦ hp.1).clm_apply
+    contDiffOn_snd.prodMk ((((hΓ.comp contDiffOn_fst fun _ hp ↦ (mem_prod.1 hp).1).clm_apply
       contDiffOn_snd).clm_apply contDiffOn_snd).neg)
   obtain ⟨ε, hε, V₀, hV₀, hq₀, F, hF, hFU, hF0, hFc⟩ :=
     hf.exists_contDiffOn_isIntegralCurveOn hn (hU.prod isOpen_univ) (x₀ := (z₀, 0))

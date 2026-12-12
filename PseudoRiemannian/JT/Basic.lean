@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Embedding coordinates of de Sitter JT gravity
@@ -109,7 +110,10 @@ theorem η_apply (x : Fin 3 → ℝ) : η x = -x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
 reads `φ = η (Y, X)` ([CK], (4.62)). -/
 theorem associated_η_apply (x y : Fin 3 → ℝ) :
     associated η x y = -(x 0 * y 0) + x 1 * y 1 + x 2 * y 2 := by
-  simp only [associated_apply, η_apply]; simp; ring
+  rw [associated_apply, Module.End.smul_def, half_moduleEnd_apply_eq_half_smul, η_apply, η_apply,
+    η_apply]
+  simp only [Pi.add_apply, smul_eq_mul, invOf_eq_inv]
+  ring
 
 /-- The null chart lands on `dS₂`: `(1 + u v)² - 4 u v = (1 - u v)²`. The hypothesis is forced:
 on `u v = 1` every component is the junk `x / 0 = 0`, and `η 0 = 0`. -/

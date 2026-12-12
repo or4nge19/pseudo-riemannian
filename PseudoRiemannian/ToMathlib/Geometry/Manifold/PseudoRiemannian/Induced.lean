@@ -150,7 +150,7 @@ theorem contMDiff_pullbackForm {n : ℕ∞ω} [IsManifold I 1 M] [IsManifold I (
     fun w ↦ ?_).contMDiffAt (e.open_baseSet.mem_nhds hx₀)
   refine e.contMDiffOn_hom_section_of_symmL_of_subset (F₂ := ℝ) (E₂ := Bundle.Trivial M ℝ)
     e.open_baseSet subset_rfl _ fun w' x hx ↦ ?_
-  rw [contMDiffWithinAt_totalSpace]
+  rw [contMDiffWithinAt_totalSpace_iff]
   refine ⟨contMDiffWithinAt_id, ?_⟩
   simp only [pullbackForm_apply]
   exact (hpush w x hx).pseudoInner_bundle (hpush w' x hx)

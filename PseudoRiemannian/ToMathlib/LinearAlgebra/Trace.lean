@@ -120,7 +120,8 @@ theorem trace_conjRingEquiv (e : M₁ ≃ₛₗ[σ] M₂) (f : Module.End R₁ M
   · obtain ⟨s, ⟨b⟩⟩ := hM
     rw [trace_eq_matrix_trace R₂ (b.mapₛₗ e), trace_eq_matrix_trace R₁ b,
       toMatrix_mapₛₗ_conjRingEquiv, AddMonoidHom.map_trace]
-  · rw [trace, trace, dite_eq_right hM, dite_eq_right ?_, zero_apply, zero_apply, map_zero]
+  · rw [trace, trace, dite_eq_right hM, dite_eq_right ?_, LinearMap.zero_apply,
+      LinearMap.zero_apply, map_zero]
     rintro ⟨s, ⟨b⟩⟩
     exact hM ⟨s.image e.symm, ⟨(b.mapₛₗ e.symm).reindex
       ((e.symm.toEquiv.image s).trans (Set.equivOfEq Finset.coe_image.symm))⟩⟩

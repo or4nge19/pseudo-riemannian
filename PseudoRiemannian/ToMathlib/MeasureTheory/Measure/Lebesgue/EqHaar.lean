@@ -60,7 +60,7 @@ theorem MeasureTheory.Measure.addHaar_cthickening_inter_closedBall_le {E : Type*
   let Y := e₀ '' (closedBall 0 (‖g‖ * R) ×ˢ closedBall 0 ‖ContinuousLinearMap.snd ℝ S T ∘L g‖)
   have himage : ∀ t, μ (D t '' Y) = ENNReal.ofReal |t ^ finrank ℝ T| * μ Y := fun t ↦ by
     rw [isAddLeftInvariant_eq_smul μ Measure.addHaar]
-    simp only [D, Measure.smul_apply, addHaar_image_linearMap, LinearMap.det_conj,
+    simp only [D, smul_apply, addHaar_image_linearMap, LinearMap.det_conj,
       LinearMap.det_prodMap, LinearMap.det_id, LinearMap.det_smul, one_mul, mul_one,
       mul_smul_comm]
   have hkey : ∀ δ, cthickening δ (S : Set E) ∩ closedBall 0 R ⊆ D (max 0 δ) '' Y := by

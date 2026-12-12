@@ -53,7 +53,7 @@ theorem mpullbackWithin_extChartAt_symm_apply (X : Π y : M, TangentSpace I y) {
   exact DFunLike.congr_fun hinv (X y)
 
 /-- The tangent trivialization readout of a vector field, as a map on the model space, is the
-`writtenInExtChartAt` form used by `Bundle.contMDiffAt_section`. -/
+`writtenInExtChartAt` form used by `Bundle.contMDiffAt_section_iff`. -/
 theorem mpullbackWithin_extChartAt_symm_eqOn (X : Π y : M, TangentSpace I y) (x₀ : M) :
     EqOn (VectorField.mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x₀).symm X (range I))
       (fun z ↦ (trivializationAt E (TangentSpace I) x₀

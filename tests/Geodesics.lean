@@ -155,7 +155,7 @@ theorem warpedForm_apply (a : ℝ → ℝ) (p u v : P) :
 theorem comoving_smooth (x : ℝ) (n : ℕ∞ω) : ContMDiff 𝓘(ℝ) I n (comoving x) :=
   contMDiff_iff_contDiff.mpr (by change ContDiff ℝ n (fun t : ℝ ↦ (t, x)); fun_prop)
 
-variable [∀ p : P, PseudoInnerProductSpace ℝ (TangentSpace I p)] {a : ℝ → ℝ}
+variable {ip : ∀ p : P, PseudoInnerProductSpace ℝ (TangentSpace I p)} {a : ℝ → ℝ}
   (hg : ∀ (p : P) (u v : TangentSpace I p),
     inner ℝ u v = warpedForm a p (fromTangentSpace p u) (fromTangentSpace p v))
 

@@ -68,13 +68,13 @@ theorem continuousOn_lapse :
     ((continuousOn_const.mul (continuous_snd.continuousOn.pow 2)).div_const _)
 
 /-- The lapse region `{r > 0, F(r) ≠ 0}`, where `-F dt² + dr² / F` is a metric. -/
-@[expose] def lapseRegion : Opens (ℝ × ℝ) :=
+@[expose] noncomputable def lapseRegion : Opens (ℝ × ℝ) :=
   ⟨{p : ℝ × ℝ | 0 < p.2} ∩ (fun p : ℝ × ℝ ↦ PseudoRiemannian.SdS.lapse m Λ p.2) ⁻¹' {0}ᶜ,
     (continuousOn_lapse m Λ).isOpen_inter_preimage (isOpen_lt continuous_const continuous_snd)
       isOpen_compl_singleton⟩
 
 /-- The static region `{r > 0, F(r) > 0}` of Schwarzschild–de Sitter, between the horizons. -/
-@[expose] def staticRegion : Opens (ℝ × ℝ) :=
+@[expose] noncomputable def staticRegion : Opens (ℝ × ℝ) :=
   ⟨{p : ℝ × ℝ | 0 < p.2} ∩ (fun p : ℝ × ℝ ↦ PseudoRiemannian.SdS.lapse m Λ p.2) ⁻¹' Set.Ioi 0,
     (continuousOn_lapse m Λ).isOpen_inter_preimage (isOpen_lt continuous_const continuous_snd)
       isOpen_Ioi⟩

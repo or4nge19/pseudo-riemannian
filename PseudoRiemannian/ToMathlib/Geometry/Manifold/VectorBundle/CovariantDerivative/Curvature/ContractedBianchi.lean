@@ -109,7 +109,7 @@ theorem contMDiff_ricci :
   have hf : ContMDiffOn I 𝓘(ℝ) 1 (fun y ↦ cov.ricci y (σ y) (τ y)) s' :=
     htr.congr fun y _ ↦ ricci_apply ..
   intro y hy
-  exact contMDiffWithinAt_section.2 (hf y hy)
+  exact contMDiffWithinAt_section_iff.2 (hf y hy)
 
 /-- The contraction formula for `∇Ric` on vector fields that are `C²` near the point, read
 through any endomorphism field `A y z = R(z, C y) D y`. -/

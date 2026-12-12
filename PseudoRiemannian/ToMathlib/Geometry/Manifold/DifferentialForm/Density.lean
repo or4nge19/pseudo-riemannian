@@ -766,7 +766,8 @@ theorem Manifold.integrableOn_chartDensity_target [IsManifold I 1 M] [Fact (finr
       (Manifold.setIntegral_chartDensity_eq I μ (ρ := fun x b ↦ ‖ρ x b‖) hρn (hA x₀)
         (hm x₀)).trans_le (setIntegral_mono_set (hint x₀ x₀.2).norm
           (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-          (inter_subset_inter_right _ (preimage_mono inter_subset_right)).eventuallyLE)))
+          (Filter.EventuallySubset.of_subset (inter_subset_inter_right _
+            (preimage_mono inter_subset_right))))))
     ((isOpen_extChartAt_source a).measurableSet_extChartAt_target_inter I a).nullMeasurableSet ?_
   filter_upwards [measure_eq_zero_iff_ae_notMem.1
     (Measure.absolutelyContinuous_isAddHaarMeasure μ Measure.addHaar (hP₀.2.2.2.2 a))]

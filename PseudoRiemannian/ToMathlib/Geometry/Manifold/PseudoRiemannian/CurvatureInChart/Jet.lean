@@ -210,12 +210,12 @@ theorem contDiff_jetForm {m : ℕ∞ω} :
   have h1 (i : Fin n) : ContDiff ℝ m (fun p : (((E →L[ℝ] E →L[ℝ] ℝ) ×
       (Fin n → E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → Fin n → E →L[ℝ] E →L[ℝ] ℝ)) × E) × E ↦
         p.1.1.2.1 i) :=
-    (contDiff_apply ℝ (E →L[ℝ] E →L[ℝ] ℝ) i).comp (contDiff_fst.comp (contDiff_snd.comp hA))
+    (contDiff_apply ℝ (fun _ ↦ E →L[ℝ] E →L[ℝ] ℝ) i).comp (contDiff_fst.comp (contDiff_snd.comp hA))
   have h2 (i j : Fin n) : ContDiff ℝ m (fun p : (((E →L[ℝ] E →L[ℝ] ℝ) ×
       (Fin n → E →L[ℝ] E →L[ℝ] ℝ) × (Fin n → Fin n → E →L[ℝ] E →L[ℝ] ℝ)) × E) × E ↦
         p.1.1.2.2 i j) :=
-    (contDiff_apply ℝ (E →L[ℝ] E →L[ℝ] ℝ) j).comp
-      ((contDiff_apply ℝ (Fin n → E →L[ℝ] E →L[ℝ] ℝ) i).comp
+    (contDiff_apply ℝ (fun _ ↦ E →L[ℝ] E →L[ℝ] ℝ) j).comp
+      ((contDiff_apply ℝ (fun _ ↦ Fin n → E →L[ℝ] E →L[ℝ] ℝ) i).comp
         (contDiff_snd.comp (contDiff_snd.comp hA)))
   rw [contDiff_clm_apply_iff]
   intro u

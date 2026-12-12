@@ -96,8 +96,9 @@ theorem mvfderiv_comp_apply_eq_deriv_mul {g : 𝕜 → 𝕜} {f : M → 𝕜}
     (hg : DifferentiableAt 𝕜 g (f x)) (hf : MDiffAt f x) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ g (f y)) x v = deriv g (f x) * mvfderiv I f x v := by
   have h : mvfderiv I (fun y ↦ g (f y)) x v = fderiv 𝕜 g (f x) (mvfderiv I f x v) := by
-    rw [← mvfderiv_eq_fderiv]
-    exact mvfderiv_comp_apply x hg.mdifferentiableAt hf v
+    refine (mvfderiv_comp_apply x hg.mdifferentiableAt hf v).trans ?_
+    rw [mvfderiv_eq_fderiv]
+    rfl
   rw [h, fderiv_eq_smul_deriv, smul_eq_mul, mul_comm]
 
 end Calculus

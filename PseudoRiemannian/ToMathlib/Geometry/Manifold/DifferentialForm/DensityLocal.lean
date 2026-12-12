@@ -136,7 +136,7 @@ theorem Manifold.IsChartPartition.image_subtypeVal [IsManifold I 1 M] {s : Set U
     obtain ⟨⟨u, hu, rfl⟩, -⟩ := hy
     refine ⟨(extChartAt I (u : M)).source ∩ U, inter_mem (extChartAt_source_mem_nhds _)
       (U.isOpen.mem_nhds u.2), Manifold.addHaar_extChartAt_target_inter_eq_zero I
-        (fun _ hz ↦ hz.1.1) ?_ x₀⟩
+        (inter_subset_left.trans inter_subset_left) ?_ x₀⟩
     refine measure_mono_null ?_ (measure_mono_null (inter_subset_inter_right _
       (preimage_mono (inter_subset_left (t := (extChartAt I u).source)))) (hP.2.2.2.2 u))
     rw [TopologicalSpace.Opens.extChartAt_target_inter_symm_preimage u

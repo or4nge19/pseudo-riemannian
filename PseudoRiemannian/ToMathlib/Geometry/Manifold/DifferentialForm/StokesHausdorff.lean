@@ -302,7 +302,7 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
       (fun x o ↦ hodd x o) (fun x hx ↦ hηK x hx)
       (fun x hx hxZ ↦ (Manifold.isLocallyPolyhedralAt_subtype_iff I U x).2 (hA x hx hxZ))
       ((U.isOpenEmbedding'.isInducing.isCompact_preimage_iff fun x hx ↦
-        ⟨⟨x, hKU hx.2⟩, rfl⟩).2 hc)
+        ⟨⟨x, hKU (Set.mem_of_mem_inter_right hx)⟩, rfl⟩).2 hc)
       (fun x₁ ↦ Opens.measure_extChartAt_image_preimage_eq_zero U x₁ (hZ x₁))
       (fun x hx ↦ (hη x hx).imp fun o ho ↦
         (DifferentialForm.contMDiffAt_ite_det_subtype_iff I U o x).2 ho)

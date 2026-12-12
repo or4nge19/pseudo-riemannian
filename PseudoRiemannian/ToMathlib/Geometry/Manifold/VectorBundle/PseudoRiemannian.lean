@@ -127,7 +127,7 @@ variable {F₁ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [Pseudo
 instance : IsContMDiffPseudoRiemannianBundle IB n F₁ (Bundle.Trivial B F₁) := by
   refine ⟨fun _ ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := F₁), fun x ↦ ?_,
     fun _ v w ↦ PseudoInnerProductSpace.inner_eq_innerSL v w⟩
-  simp only [contMDiffAt_section]
+  simp only [contMDiffAt_section_iff]
   convert! contMDiffAt_const (c := PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := F₁))
   ext v w
   simp [hom_trivializationAt_apply, inCoordinates]
@@ -208,7 +208,7 @@ lemma _root_.ContMDiffWithinAt.pseudoInner_bundle
     ContMDiffWithinAt IM 𝓘(ℝ) n (fun m ↦ inner ℝ (v m) (w m)) s x := by
   rcases h.exists_contMDiff with ⟨g, g_smooth, hg⟩
   have hb : ContMDiffWithinAt IM IB n b s x := by
-    simp only [contMDiffWithinAt_totalSpace] at hv
+    simp only [contMDiffWithinAt_totalSpace_iff] at hv
     exact hv.1
   simp only [hg]
   have key : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ)) n
@@ -217,7 +217,7 @@ lemma _root_.ContMDiffWithinAt.pseudoInner_bundle
     · exact ContMDiffAt.comp_contMDiffWithinAt x g_smooth.contMDiffAt hb
     · exact hv
     · exact hw
-  simp only [contMDiffWithinAt_totalSpace] at key
+  simp only [contMDiffWithinAt_totalSpace_iff] at key
   exact key.2
 
 /-- The pairing of two smooth maps into the fibres is smooth. -/
@@ -341,7 +341,7 @@ lemma _root_.ContMDiffWithinAt.innerSL_bundle
       (fun m ↦ TotalSpace.mk' (F →L[ℝ] ℝ) (E := fun y : B ↦ E y →L[ℝ] ℝ) (b m)
         (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := (E (b m))) (v m))) s x := by
   have hb : ContMDiffWithinAt IM IB n b s x := by
-    simp only [contMDiffWithinAt_totalSpace] at hv
+    simp only [contMDiffWithinAt_totalSpace_iff] at hv
     exact hv.1
   exact ContMDiffWithinAt.clm_bundle_apply (F₁ := F) (F₂ := F →L[ℝ] ℝ)
     (ContMDiffAt.comp_contMDiffWithinAt x (contMDiff_innerSL IB n F E).contMDiffAt hb) hv
@@ -418,7 +418,7 @@ lemma _root_.ContMDiffWithinAt.sharpL_bundle [IsContMDiffPseudoRiemannianBundle 
     ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n
       (fun m ↦ TotalSpace.mk' F (b m) (PseudoInnerProductSpace.sharpL (E (b m)) (η m))) s x := by
   have hb : ContMDiffWithinAt IM IB n b s x := by
-    simp only [contMDiffWithinAt_totalSpace] at hη
+    simp only [contMDiffWithinAt_totalSpace_iff] at hη
     exact hη.1
   exact ContMDiffWithinAt.clm_bundle_apply (F₁ := F →L[ℝ] ℝ) (F₂ := F)
     (E₁ := fun y : B ↦ E y →L[ℝ] ℝ) (E₂ := E)

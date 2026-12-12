@@ -212,7 +212,7 @@ theorem contDiff_section_model_space
     (ξ : Cₛ^∞⟮𝓘(𝕜, F); F, (TangentSpace 𝓘(𝕜, F) : F → Type _)⟯) :
     ContDiff 𝕜 ∞ (fun q : F ↦ (ξ q : F)) :=
   contMDiff_iff_contDiff.1 fun q₀ ↦
-    ((contMDiffAt_section (F := F) (E := (TangentSpace 𝓘(𝕜, F) : F → Type _)) q₀).1
+    ((contMDiffAt_section_iff (F := F) (E := (TangentSpace 𝓘(𝕜, F) : F → Type _)) q₀).1
       (ξ.contMDiff q₀)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦
         (congrArg (Prod.snd : F × F → F)
           (trivializationAt_model_space_apply (I := 𝓘(𝕜, F))

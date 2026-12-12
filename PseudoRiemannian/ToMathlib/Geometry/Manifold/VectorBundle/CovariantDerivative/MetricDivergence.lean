@@ -447,7 +447,7 @@ theorem IsPseudoMetricCompatible.contMDiffOn_divergenceBilin (hcov : cov.IsPseud
     have hZy : MDiffAt (T% Z) y := ((hZ y hy).contMDiffAt hy').mdifferentiableAt (by norm_num)
     rw [hcov.divergence_sharpL hhy hZy, PseudoInnerProductSpace.metricInner]
     simp
-  exact fun y hy ↦ contMDiffWithinAt_section.mpr ((hfun y hy).congr_of_mem (fun _ _ ↦ rfl) hy)
+  exact fun y hy ↦ contMDiffWithinAt_section_iff.mpr ((hfun y hy).congr_of_mem (fun _ _ ↦ rfl) hy)
 
 end Regularity
 

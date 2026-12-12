@@ -68,7 +68,7 @@ theorem contMDiffOn_section_iff_inner_symmL_of_subset (e : Trivialization F (π 
         (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (V x))) s := by
     refine e.contMDiffOn_hom_section_of_symmL_of_subset (F₂ := ℝ)
       (E₂ := Bundle.Trivial B ℝ) hs hse _ fun w x hx ↦ ?_
-    rw [contMDiffWithinAt_totalSpace]
+    rw [Bundle.contMDiffWithinAt_totalSpace_iff]
     exact ⟨contMDiffWithinAt_id, by
       simpa [PseudoInnerProductSpace.innerSL_apply] using h w x hx⟩
   simpa only [PseudoInnerProductSpace.sharpL_innerSL] using hflat.sharpL_bundle

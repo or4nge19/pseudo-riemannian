@@ -873,7 +873,7 @@ theorem exists_isCompact_subset_interior_eventuallyEq_polyhedron {P C : Set E} (
       (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
         P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j}})
     (isOpen_iff_mem_nhds.2 fun x ⟨a, b, ℓ, c, h⟩ ↦
-      h.eventuallyEq_nhds.mono fun y hy ↦ ⟨a, b, ℓ, c, hy⟩) fun x hx ↦ hP x (hCP hx)
+      (Eventually.eventually_nhds h).mono fun y hy ↦ ⟨a, b, ℓ, c, hy⟩) fun x hx ↦ hP x (hCP hx)
   exact ⟨cthickening δ C, hC.cthickening, (self_subset_thickening hδ C).trans
     (interior_maximal (thickening_subset_cthickening δ C) isOpen_thickening), fun x hx ↦ hδG hx⟩
 
@@ -1072,7 +1072,7 @@ theorem mem_interior_image_of_hasFDerivWithinAt [CompleteSpace E] {P : Set E} {h
     {z : E} (hz : z ∈ interior P) (hh : ContDiffOn ℝ 1 h P) {L : E ≃L[ℝ] F}
     (hd : HasFDerivWithinAt h (L : E →L[ℝ] F) P z) : h z ∈ interior (h '' P) := by
   have hP : P ∈ 𝓝 z := mem_interior_iff_mem_nhds.1 hz
-  have hs := (hh.contDiffAt hP).hasStrictFDerivAt' (hd.hasFDerivAt hP) one_ne_zero
+  have hs := (hh.contDiffAt hP).hasStrictFDerivAt (hd.hasFDerivAt hP) one_ne_zero
   rw [mem_interior_iff_mem_nhds, ← hs.map_nhds_eq_of_equiv]
   exact image_mem_map hP
 
@@ -1149,7 +1149,7 @@ theorem exists_map_nhdsWithin_image_eq_halfSpace [CompleteSpace E] {P : Set E} {
   have hzP : z ∈ P := (hz.mem_iff.self_of_nhds).2 hzc.le
   have hHz : H z = h z := hHeq ⟨hzP, mem_of_mem_nhds hV⟩
   have hHc : ContDiffAt ℝ 1 H z := hHV.contDiffAt hV
-  have hs : HasStrictFDerivAt H (L : E →L[ℝ] F) z := hHc.hasStrictFDerivAt' hHd one_ne_zero
+  have hs : HasStrictFDerivAt H (L : E →L[ℝ] F) z := hHc.hasStrictFDerivAt hHd one_ne_zero
   set Φ := hs.toOpenPartialHomeomorph H with hΦ
   set φ := ContDiffAt.localInverse hHc hHd one_ne_zero with hφdef
   have hφc : ∀ᶠ y in 𝓝 (H z), ContDiffAt ℝ 1 φ y :=

@@ -67,7 +67,7 @@ theorem contDiffWithinAt_mpullbackWithin_extChartAt_symm_of_contMDiffAt
       (range I) (extChartAt I x₀ x₀) := by
   have hsec : ContMDiffAt I 𝓘(𝕜, E) n
       (fun y ↦ (trivializationAt E (TangentSpace I) x₀ ⟨y, X y⟩).2) x₀ :=
-    (contMDiffAt_section (F := E) (E := TangentSpace I) (s := X) x₀).mp hX
+    (contMDiffAt_section_iff (F := E) (E := TangentSpace I) (s := X) x₀).mp hX
   have hiff := contMDiffAt_iff.mp hsec
   have hw : ContDiffWithinAt 𝕜 n
       (fun z ↦ (trivializationAt E (TangentSpace I) x₀
@@ -148,10 +148,11 @@ theorem fderivWithin_extChartAt_comp_extChartAt_symm {x y : M} {z : E}
     fderivWithin 𝕜 (⇑(extChartAt I x) ∘ ⇑(extChartAt I y).symm) (range I) z =
       (mfderiv I 𝓘(𝕜, E) (extChartAt I x) ((extChartAt I y).symm z)).comp
         (mfderivWithin 𝓘(𝕜, E) I (extChartAt I y).symm (range I) z) := by
-  rw [← mfderivWithin_eq_fderivWithin]
-  exact mfderiv_comp_mfderivWithin _ (mdifferentiableAt_extChartAt hp)
+  refine ContinuousLinearMap.ext fun v ↦ (DFunLike.congr_fun (mfderivWithin_eq_fderivWithin
+    (f := ⇑(extChartAt I x) ∘ ⇑(extChartAt I y).symm) (s := range I) (x := z)) v).symm.trans ?_
+  exact DFunLike.congr_fun (mfderiv_comp_mfderivWithin _ (mdifferentiableAt_extChartAt hp)
     (mdifferentiableWithinAt_extChartAt_symm hz)
-    (I.uniqueDiffOn _ (extChartAt_target_subset_range y hz)).uniqueMDiffWithinAt
+    (I.uniqueDiffOn _ (extChartAt_target_subset_range y hz)).uniqueMDiffWithinAt) v
 
 /-- The transition derivative carries the chart representative at `y` to the chart representative
 at `x`: the two representatives of one vector field differ by the transition derivative. -/
@@ -218,7 +219,7 @@ theorem mfderiv_extChartAt_apply_mlieBracket (V W : Π p : M, TangentSpace I p) 
     (f := ⇑(extChartAt I x) ∘ ⇑(extChartAt I y).symm)
     (V := mpullbackWithin 𝓘(𝕜, E) I (extChartAt I y).symm V (range I))
     (W := mpullbackWithin 𝓘(𝕜, E) I (extChartAt I y).symm W (range I))
-    (hτ.of_le le_minSmoothness) hsym I.uniqueDiffOn hz₀ hWy hVy
+    (hτ.of_le le_minSmoothness) hsym I.uniqueDiffOn hz₀ hVy hWy
   -- on a neighbourhood of the centre, the transported representative is the one at `x`
   have hnhds : (extChartAt I y).target ∩ ⇑(extChartAt I y).symm ⁻¹' (chartAt H x).source
       ∈ 𝓝[range I] (extChartAt I y y) :=
@@ -325,7 +326,7 @@ theorem contMDiffAt_mlieBracket {V W : Π p : M, TangentSpace I p} (hmn : m + 1 
       ⇑(extChartAt I x)) x :=
     (contMDiffWithinAt_iff_contDiffWithinAt.2 hbr).comp x
       contMDiffAt_extChartAt.contMDiffWithinAt fun p _ ↦ mem_range_self _
-  refine (contMDiffAt_section (F := E) (E := TangentSpace I)
+  refine (contMDiffAt_section_iff (F := E) (E := TangentSpace I)
     (s := fun p ↦ mlieBracket I V W p) x).2 (hcomp.congr_of_eventuallyEq ?_)
   filter_upwards [hnear V hVx, hnear W hWx, hV, hW,
     (chartAt H x).open_source.mem_nhds (mem_chart_source H x)] with p hVp hWp hVs hWs hp

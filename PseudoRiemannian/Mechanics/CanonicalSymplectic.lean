@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.MinSmoothn
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
 public import PseudoRiemannian.Mechanics.Hamiltonian
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mixed
 
 /-!
 # The canonical symplectic manifold
@@ -112,7 +113,7 @@ instance instIsManifoldMinSmoothnessTwoCotangentBundle :
   · have := h
     rw [minSmoothness_of_isRCLikeNormedField]
     infer_instance
-  · have hω : ∀ m : ℕ∞ω, minSmoothness 𝕜 m = ω := fun m ↦ by simp [minSmoothness, h]
+  · have hω : ∀ m : ℕ∞ω, minSmoothness 𝕜 m = ω := minSmoothness_of_not_isRCLikeNormedField h
     have : IsManifold I ω M := by rw [← hω ∞]; exact hM
     rw [hω 2]
     infer_instance

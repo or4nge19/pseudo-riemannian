@@ -328,7 +328,8 @@ lemma contDiffOn_graphChartInvFun {m : ℕ∞ω} (x : pseudosphere V c) :
     ContDiffOn ℝ m (graphChartInvFun n x)
       {w | 0 < 1 - ⟪tangentEmbedding n x w, tangentEmbedding n x w⟫ / c} :=
   (tangentEmbedding n x).contDiff.contDiffOn.add
-    (((contDiff_graphChartRadicand n x).contDiffOn.sqrt fun _ hw ↦ hw.ne').smul contDiffOn_const)
+    (((contDiff_graphChartRadicand n x).contDiffOn.sqrt fun _ hw ↦ LT.lt.ne' hw).smul
+      contDiffOn_const)
 
 /-- The derivative of the inverse graph chart at the centre is its linear part. -/
 lemma hasFDerivAt_graphChartInvFun (x : pseudosphere V c) :
@@ -463,10 +464,10 @@ theorem contMDiff_coe_pseudosphere {m : ℕ∞ω} :
   refine ((contDiffOn_graphChartInvFun n x).mono ?_).congr ?_
   · intro w hw
     simp only [mfld_simps] at hw
-    exact hw.1
+    exact hw
   · intro w hw
     simp only [mfld_simps] at hw ⊢
-    exact coe_graphChart_symm_apply n x hw.1
+    exact coe_graphChart_symm_apply n x hw
 
 section CodRestrict
 
@@ -678,7 +679,7 @@ theorem contMDiff_graphChartFun_section {m : ℕ∞ω} {Z : pseudosphere V c →
       (T% (fun x : pseudosphere V c ↦
         show TangentSpace (𝓡 n) x from graphChartFun n x (Z x))) := by
   intro x₀
-  rw [Bundle.contMDiffAt_section]
+  rw [Bundle.contMDiffAt_section_iff]
   have hι : ContMDiff (𝓡 n) 𝓘(ℝ, V) m ((↑) : pseudosphere V c → V) := contMDiff_coe_pseudosphere
   have hin : ContMDiff (𝓡 n) 𝓘(ℝ) m (fun y : pseudosphere V c ↦ ⟪(y : V), Z y⟫) := by
     simp only [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]

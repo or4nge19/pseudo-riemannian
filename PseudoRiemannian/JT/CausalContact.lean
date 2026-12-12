@@ -235,7 +235,7 @@ theorem nullBranch_root_spec (hα : 0 < Y 0 + Y 2) (hY : 0 < η Y) :
       associated η Y (nullCharge (zeroCurveRoot Y (-1))) = 0 := by
   refine ⟨?_, associated_η_nullCharge_root hY.le hα.ne' 1 (by norm_num),
     associated_η_nullCharge_root hY.le hα.ne' (-1) (by norm_num)⟩
-  rw [zeroCurveRoot, zeroCurveRoot, Ne, div_left_inj' hα.ne']
+  rw [zeroCurveRoot, zeroCurveRoot, Ne, div_left_inj₀ hα.ne']
   intro h
   linarith [Real.sqrt_pos.mpr hY]
 

@@ -56,13 +56,13 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- The points near which `P` agrees with a fixed set form an open set. -/
 theorem isOpen_setOf_eventuallyEq_nhds (P S : Set X) : IsOpen {x | P =ᶠ[𝓝 x] S} :=
-  isOpen_iff_mem_nhds.2 fun _ hx ↦ hx.eventuallyEq_nhds
+  isOpen_iff_mem_nhds.2 fun _ hx ↦ Eventually.eventually_nhds hx
 
 /-- On an open set where two sets agree, they agree near each point. -/
 theorem eventuallyEq_of_inter_eq {P S U : Set X} (hU : IsOpen U) (h : P ∩ U = S ∩ U) {x : X}
     (hx : x ∈ U) : P =ᶠ[𝓝 x] S :=
-  eventuallyEq_of_mem (hU.mem_nhds hx) fun z hz ↦ propext ⟨fun hzP ↦ (h ▸ ⟨hzP, hz⟩ :
-    z ∈ S ∩ U).1, fun hzS ↦ (h.symm ▸ ⟨hzS, hz⟩ : z ∈ P ∩ U).1⟩
+  eventually_of_mem (hU.mem_nhds hx) fun z hz ↦ ⟨fun hzP ↦ (h ▸ ⟨hzP, hz⟩ : z ∈ S ∩ U).1,
+    fun hzS ↦ (h.symm ▸ ⟨hzS, hz⟩ : z ∈ P ∩ U).1⟩
 
 end Germs
 

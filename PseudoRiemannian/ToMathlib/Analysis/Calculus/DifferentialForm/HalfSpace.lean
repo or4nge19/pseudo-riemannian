@@ -132,7 +132,7 @@ theorem setIntegral_extDeriv_halfSpace_eq (o : Orientation ℝ E (Fin (k + 1)))
     (MeasureTheory.integrableOn_Iic_prod_fderiv_apply b₁.addHaar (hG i) (hGc i) (b' i)).mono_set
       (prod_mono Iio_subset_Iic_self subset_rfl)
   have hae : (Iio c ×ˢ univ : Set (ℝ × E₁)) =ᵐ[volume.prod b₁.addHaar] Iic c ×ˢ univ :=
-    Measure.set_prod_ae_eq (Iio_ae_eq_Iic (μ := volume)) (ae_eq_refl _)
+    Measure.set_prod_ae_eq (Iio_ae_eq_Iic (μ := volume)) Filter.EventuallyEqSet.rfl
   have heA : ∀ q, eA q = A q := fun q ↦ rfl
   rw [setIntegral_congr_fun (g := fun q ↦ o.frameSign v • ∑ i : Fin (k + 1),
       (-1 : ℤ) ^ i.val • fderiv ℝ (G i) q (b' i)) (measurableSet_Iio.prod MeasurableSet.univ)

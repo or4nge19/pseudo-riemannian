@@ -119,7 +119,7 @@ theorem isLocalDiffeomorphAt_of_isInvertible_mfderiv' {x : M} (hxi : I.IsInterio
     toPartialEquiv := (e.restrOpen W hW).toPartialEquiv
     open_source := (e.restrOpen W hW).open_source
     open_target := (e.restrOpen W hW).open_target
-    contMDiffOn_toFun := (hg.mono fun z hz ↦ (hWsub hz.2).1).contMDiffOn
+    contMDiffOn_toFun := (hg.mono fun _ hz ↦ (hWsub (Set.mem_of_mem_inter_right hz)).1).contMDiffOn
     contMDiffOn_invFun := by
       intro y hy
       obtain ⟨K, hK⟩ := (hWsub hy.2).2.2

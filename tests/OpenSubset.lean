@@ -137,7 +137,7 @@ end WarpedForm
 
 section Warped
 
-variable [∀ p : ℝ × ℝ, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)] {a : ℝ → ℝ}
+variable {ip : ∀ p : ℝ × ℝ, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)} {a : ℝ → ℝ}
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
   (hg : ∀ (p : ℝ × ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p),
     inner ℝ u v = g p (fromTangentSpace p u) (fromTangentSpace p v))
@@ -159,7 +159,7 @@ omit hgw in
 theorem metricInChart_of_warped (x₀ : ℝ × ℝ) : metricInChart 𝓘(ℝ, ℝ × ℝ) x₀ = g :=
   metricInChart_eq_of_inner_eq hg x₀
 
-omit hg [∀ p : ℝ × ℝ, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)] in
+omit hg in
 /-- A `C²` warping function gives a `C²` metric. -/
 theorem contDiff_of_warped (ha : ContDiff ℝ 2 a) : ContDiff ℝ 2 g := by
   rw [contDiff_clm_apply_iff]

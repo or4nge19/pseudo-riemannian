@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # The indefinite orthogonal group `O(p, q)`

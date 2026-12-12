@@ -54,7 +54,7 @@ theorem curvature_trivialTangent {X Y σ : Π x : V, TangentSpace 𝓘(ℝ, V) x
     (trivialTangent ℝ V).curvature X Y σ x = 0 := by
   have hf : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) 2
       (fun y ↦ NormedSpace.fromTangentSpace y (σ y)) x := by
-    have h := (contMDiffAt_section x).1 hσ
+    have h := (contMDiffAt_section_iff x).1 hσ
     simp only [trivializationAt_model_space_apply] at h
     exact h
   have h := curvature_trivial (f := fun y ↦ NormedSpace.fromTangentSpace y (σ y)) hf hX hY

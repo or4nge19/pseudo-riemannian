@@ -473,7 +473,7 @@ noncomputable def ofDegenerate (P : PrecompCandidate 𝕜 ι E F G)
     ({ toFun := fun g ↦ ofDegenerateApply P h C hC g
        map_update_add' := fun g i x y ↦ by ext θ v; simp [P.map_update_add g i x y]
        map_update_smul' := fun g i a x ↦ by ext θ v; simp [P.map_update_smul g i a x] } :
-      MultilinearMap 𝕜 (fun _ : Fin (Fintype.card ι) ↦ (E →L[𝕜] F))
+      MultilinearMap (RingHom.id 𝕜) (fun _ : Fin (Fintype.card ι) ↦ (E →L[𝕜] F))
         ((F [⋀^ι]→L[𝕜] G) →L[𝕜] (E [⋀^ι]→L[𝕜] G)))
     C fun g ↦ norm_ofDegenerateApply_le P h C hC0 hC g
 
@@ -701,7 +701,7 @@ precomposition is the diagonal of a `card ι`-linear map in the operator with va
 *linear*, not necessarily bounded, maps from alternating forms on `F` to alternating forms on `E`.
 Nothing divides by `(card ι)!`, so the obstruction at `ω` is purely topological. -/
 theorem exists_multilinearMap_compContinuousLinearMapCLM :
-    ∃ p : MultilinearMap 𝕜 (fun _ : Fin (Fintype.card ι) ↦ (E →L[𝕜] F))
+    ∃ p : MultilinearMap (RingHom.id 𝕜) (fun _ : Fin (Fintype.card ι) ↦ (E →L[𝕜] F))
       ((F [⋀^ι]→L[𝕜] G) →ₗ[𝕜] (E [⋀^ι]→L[𝕜] G)),
       ∀ (f : E →L[𝕜] F) (θ : F [⋀^ι]→L[𝕜] G),
         p (fun _ ↦ f) θ = compContinuousLinearMapCLM (ι := ι) f θ := by
@@ -725,9 +725,10 @@ theorem Finset.univ_perm_fin_two :
 
 namespace MultilinearMap
 
-/-- Expanding a two-slot multilinear map on a pair of sums. -/
-theorem map_add_fin_two {R X Y : Type*} [Semiring R] [AddCommMonoid X] [Module R X]
-    [AddCommMonoid Y] [Module R Y] (p : MultilinearMap R (fun _ : Fin 2 ↦ X) Y) (a b c d : X) :
+/-- Expanding a two-slot multilinear map, semilinear over any `σ`, on a pair of sums. -/
+theorem map_add_fin_two {R S X Y : Type*} [Semiring R] [Semiring S] {σ : R →+* S}
+    [AddCommMonoid X] [Module R X] [AddCommMonoid Y] [Module S Y]
+    (p : MultilinearMap σ (fun _ : Fin 2 ↦ X) Y) (a b c d : X) :
     p ![a + b, c + d] = p ![a, c] + p ![a, d] + p ![b, c] + p ![b, d] := by
   have h0 : ∀ x y z : X, Function.update (![x, y] : Fin 2 → X) 0 z = ![z, y] := by
     intro x y z; ext i; fin_cases i <;> simp

@@ -105,7 +105,7 @@ instance instIsManifoldMinSmoothnessTwoTangentBundle :
   · have := h
     rw [minSmoothness_of_isRCLikeNormedField]
     infer_instance
-  · have hω : ∀ m : ℕ∞ω, minSmoothness 𝕜 m = ω := fun m ↦ by simp [minSmoothness, h]
+  · have hω : ∀ m : ℕ∞ω, minSmoothness 𝕜 m = ω := minSmoothness_of_not_isRCLikeNormedField h
     have : IsManifold I ω Q := by rw [← hω ∞]; exact ‹IsManifold I (minSmoothness 𝕜 ∞) Q›
     rw [hω 2]
     infer_instance
@@ -214,7 +214,7 @@ theorem contMDiff_fiberDeriv_apply_self {n : ℕ∞ω} {L : TangentBundle I Q �
     (hL : ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) (n + 1) L) :
     ContMDiff (I.prod 𝓘(𝕜, E)) 𝓘(𝕜) n
       (fun v : TangentBundle I Q ↦ Bundle.fiberDeriv L v v.2) := fun v₀ ↦
-  (Bundle.contMDiffAt_totalSpace.1 (ContMDiff.clm_bundle_apply (F₁ := E)
+  (Bundle.contMDiffAt_totalSpace_iff.1 (ContMDiff.clm_bundle_apply (F₁ := E)
     (E₁ := (TangentSpace I : Q → Type _)) (F₂ := 𝕜) (E₂ := Trivial Q 𝕜)
     (b := fun v : TangentBundle I Q ↦ v.proj)
     (ϕ := fun v : TangentBundle I Q ↦ Bundle.fiberDeriv L v)
@@ -259,7 +259,7 @@ theorem contMDiff_phaseMomentumFun (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q �
     (ϕ := fun z : CotangentBundle I Q ↦ z.2) (v := fun z : CotangentBundle I Q ↦ ξ z.proj)
     contMDiff_id (ξ.contMDiff.comp
       (Bundle.contMDiff_proj (E := fun x : Q ↦ TangentSpace I x →L[𝕜] Trivial Q 𝕜 x)))
-  exact fun z₀ ↦ (Bundle.contMDiffAt_totalSpace.1 (hpair z₀)).2
+  exact fun z₀ ↦ (Bundle.contMDiffAt_totalSpace_iff.1 (hpair z₀)).2
 
 variable {I Q} in
 /-- A covector is read in the chart at itself as `(φ_q q, z)`: the frame at `q`, read at `q`, is

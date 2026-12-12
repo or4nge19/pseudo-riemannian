@@ -167,7 +167,7 @@ variable (I : ModelWithCorners 𝕜 E HM) (M : Type*) [TopologicalSpace M] [Char
   [IsManifold I ∞ M]
 
 /-- $\theta$ is `C^∞`. The lift `z ↦ z.2` along $\pi$ is the identity of $T^*M$, so the fibre
-half of `Bundle.contMDiffAt_totalSpace` for the identity is already the coordinate expression of
+half of `Bundle.contMDiffAt_totalSpace_iff` for the identity is already the coordinate expression of
 $\theta$: no chart computation is needed. -/
 theorem contMDiffAt_tautologicalOneForm (z₀ : CotangentBundle I M) :
     ContMDiffAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜))
@@ -183,7 +183,7 @@ theorem contMDiffAt_tautologicalOneForm (z₀ : CotangentBundle I M) :
   have hsnd : ContMDiffAt (I.prod 𝓘(𝕜, E →L[𝕜] 𝕜)) 𝓘(𝕜, E →L[𝕜] 𝕜) ∞
       (fun z ↦ (trivializationAt (E →L[𝕜] 𝕜)
         (fun x : M ↦ TangentSpace I x →L[𝕜] Trivial M 𝕜 x) z₀.proj z).2) z₀ :=
-    (Bundle.contMDiffAt_totalSpace.mp contMDiffAt_id).2
+    (Bundle.contMDiffAt_totalSpace_iff.mp contMDiffAt_id).2
   have hpt : ∀ z : CotangentBundle I M,
       ContinuousAlternatingMap.inCoordinates E 𝕜 z₀.proj z.proj z₀.proj z.proj
           (ContinuousAlternatingMap.ofSubsingleton 𝕜 (TangentSpace I z.proj)

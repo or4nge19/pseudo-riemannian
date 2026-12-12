@@ -418,7 +418,7 @@ theorem apply_fderiv_fderiv_eq_of_curvature {V' : Type*} [NormedAddCommGroup V']
     ext <;> simp [F, A] <;> ring
   have hlip (t : ℝ) : LipschitzOnWith ‖A‖₊ (F t) univ := by
     refine (LipschitzWith.of_dist_le_mul fun x y ↦ ?_).lipschitzOnWith
-    rw [dist_eq_norm, dist_eq_norm, hFA, coe_nnnorm]
+    rw [dist_eq_norm, dist_eq_norm, hFA, coe_nnNorm]
     exact A.le_opNorm (x - y)
   have h := ODE_solution_unique_of_mem_Icc_right_of_hasDerivAt (v := F) (s := fun _ ↦ univ)
     (fun t _ ↦ hlip t) hΨc hΨd (fun _ _ ↦ mem_univ _) hΦc hΦd (fun _ _ ↦ mem_univ _)

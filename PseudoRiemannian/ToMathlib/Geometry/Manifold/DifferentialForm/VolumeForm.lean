@@ -124,7 +124,7 @@ theorem Manifold.isOrientationOn_of_frameSign_eq_sign [IsManifold I 1 M]
     simpa using hy.1
   have hc : ContinuousWithinAt (fun y' ↦ (DifferentialForm.coord I μ x₀ y' (fun j ↦ e j) : ℝ))
       ((chartAt H x₀).source ∩ U) y :=
-    (((Trivialization.contMDiffWithinAt_section U hb).1
+    (((Trivialization.contMDiffWithinAt_section_iff U hb).1
       (hμ y hy.2)).continuousWithinAt.eval_const (fun j ↦ e j)).mono inter_subset_right
   have heq : ∀ y' ∈ (chartAt H x₀).source ∩ U,
       (o y').frameSign (⇑(tangentCoordChange I x₀ y' y') ∘ ⇑e) =
@@ -247,7 +247,7 @@ theorem Manifold.IsOrientationOn.continuousWithinAt_frameSign [IsManifold I 1 M]
     (fun z _ ↦ ?_) hy
   rw [Orientation.frameSign_comp, Orientation.frameSign_comp, Orientation.frameSign,
     Orientation.frameSign, AlternatingMap.eq_smul_basis_det e (Module.Ray.someVector (o z))]
-  simp only [AlternatingMap.smul_apply, smul_eq_mul, Basis.det_self, mul_one, sign_mul,
+  simp only [smul_apply, smul_eq_mul, Basis.det_self, mul_one, sign_mul,
     SignType.coe_mul]
   ring
 
@@ -277,7 +277,7 @@ theorem Manifold.isOrientationOn_of_forall_mem_maximalAtlas [IsManifold I 1 M]
       ((ContinuousLinearMap.continuous_det.comp_continuousOn
         (I.continuousOn_fderivWithin_extend_comp_extend_symm le_rfl
           (IsManifold.chart_mem_maximalAtlas x₀) he) z ⟨hz.1, hz.2.1⟩).mono
-            fun w hw ↦ ⟨hw.1, hw.2.1⟩)).mul continuousWithinAt_const)
+            (inter_subset_inter_right _ inter_subset_left))).mul continuousWithinAt_const)
     (fun w hw ↦ ?_) hz⟩
   exact (congrArg (o w).frameSign (funext fun i ↦
     (I.fderivWithin_extend_comp_extend_symm_comp one_ne_zero

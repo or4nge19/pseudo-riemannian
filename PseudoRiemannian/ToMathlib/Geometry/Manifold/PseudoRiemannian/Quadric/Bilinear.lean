@@ -105,7 +105,7 @@ theorem contMDiff_pullbackBilin {m : ℕ∞ω} [IsManifold I 1 M] [IsManifold I 
   have hf : ContMDiffAt I 𝓘(ℝ) m
       (fun x ↦ B x (mvfderiv I ι x (σ x)) (mvfderiv I ι x (τ x))) y :=
     ((hB y).clm_apply ((hι y).mvfderiv hσy le_rfl)).clm_apply ((hι y).mvfderiv hτy le_rfl)
-  exact (contMDiffAt_section y).mpr hf |>.contMDiffWithinAt
+  exact (contMDiffAt_section_iff y).mpr hf |>.contMDiffWithinAt
 
 end
 

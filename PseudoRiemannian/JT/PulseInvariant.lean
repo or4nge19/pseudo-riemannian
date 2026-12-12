@@ -238,7 +238,7 @@ theorem exists_norm_fourier_eq_postPulseInvariant_pos_neg {Φ g : ℝ} (hgΦ : 0
       have h₀ : b 0 = 0 := b.zero_of_le_dist (by norm_num [hR, Real.dist_eq])
       have := is_const_of_deriv_eq_zero (hb.differentiable (by simp)) h (-2) 0
       linarith
-    exact hρc.integral_pos_of_hasCompactSupport_nonneg_nonzero hρs
+    exact hρc.integral_pos_of_hasCompactSupport_nonneg_ne_zero hρs
       (fun v ↦ by positivity) (x := x) (by positivity)
   -- `C` at amplitude `ε` is continuous in `ε` and equals `Φ² > 0` at `ε = 0`
   obtain ⟨ε, hε, hCε⟩ : ∃ ε > 0, 0 < postPulseInvariant Φ (g * ε ^ 2) ρb := by

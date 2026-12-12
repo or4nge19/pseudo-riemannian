@@ -257,21 +257,21 @@ theorem tangentCoordChange_tangentLiftFun {ξ : Π q : Q, TangentSpace I q} {v�
 
 /-- The complete lift is `C^∞`, over any nontrivially normed field and with corners: near
 `v₀` its readout is `tangentCoordChange_tangentLiftFun`, whose blocks are `ξ` and `Tξ` read at
-`v₀`, `C^∞` by `contMDiffAt_section` and Mathlib's `ContMDiffAt.mfderiv`. -/
+`v₀`, `C^∞` by `contMDiffAt_section_iff` and Mathlib's `ContMDiffAt.mfderiv`. -/
 theorem contMDiff_tangentLiftFun (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) :
     ContMDiff (I.prod 𝓘(𝕜, E)) ((I.prod 𝓘(𝕜, E)).prod 𝓘(𝕜, E × E)) ∞
       (fun v ↦ TotalSpace.mk' (E × E)
         (E := (TangentSpace (I.prod 𝓘(𝕜, E)) : TangentBundle I Q → Type _)) v
         (tangentLiftFun I Q ξ v)) := fun v₀ ↦ by
-  rw [contMDiffAt_section]
-  refine ContMDiffAt.congr_of_eventuallyEq ((((contMDiffAt_section _).1
+  rw [contMDiffAt_section_iff]
+  refine ContMDiffAt.congr_of_eventuallyEq ((((contMDiffAt_section_iff _).1
     (ξ.contMDiff v₀.proj)).comp v₀ (Bundle.contMDiff_proj _ v₀)).prodMk_space
     ((ContinuousLinearMap.snd 𝕜 E E).contMDiff.contMDiffAt.comp v₀
       ((ContMDiffAt.mfderiv (fun _ : TangentBundle I Q ↦
         fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) (π E (TangentSpace I))
         ((ξ.contMDiff v₀.proj).comp (v₀, v₀.proj) contMDiffAt_snd)
         (Bundle.contMDiff_proj _ v₀) (by simp)).clm_apply
-        (Bundle.contMDiffAt_totalSpace.1 contMDiffAt_id).2))) ?_
+        (Bundle.contMDiffAt_totalSpace_iff.1 contMDiffAt_id).2))) ?_
   filter_upwards [(FiberBundle.continuous_proj E (TangentSpace I : Q → Type _)).continuousAt
     |>.preimage_mem_nhds ((chartAt H v₀.proj).open_source.mem_nhds (mem_chart_source H v₀.proj))]
     with v hv
@@ -816,7 +816,7 @@ namespace ContMDiffSection
 def flatSpray : Cₛ^∞⟮𝓘(𝕜, F).prod 𝓘(𝕜, F); F × F,
       (TangentSpace (𝓘(𝕜, F).prod 𝓘(𝕜, F)) : TangentBundle 𝓘(𝕜, F) F → Type _)⟯ :=
   ⟨fun v ↦ ((v.2 : F), (0 : F)), fun p₀ ↦
-    (contMDiffAt_section (F := F × F)
+    (contMDiffAt_section_iff (F := F × F)
       (E := (TangentSpace (𝓘(𝕜, F).prod 𝓘(𝕜, F)) : TangentBundle 𝓘(𝕜, F) F → Type _)) p₀).2
       ((contMDiff_tangentBundle_model_space_of_contDiff (G := F × F)
         (f := fun v : TangentBundle 𝓘(𝕜, F) F ↦ ((v.2 : F), (0 : F)))
@@ -937,7 +937,7 @@ namespace ContMDiffSection
 /-- The constant vector field `1` on the line. -/
 def unitField : Cₛ^∞⟮𝓘(𝕜, 𝕜); 𝕜, (TangentSpace 𝓘(𝕜, 𝕜) : 𝕜 → Type _)⟯ :=
   ⟨fun _ ↦ (1 : 𝕜), fun q₀ ↦
-    (contMDiffAt_section (F := 𝕜) (E := (TangentSpace 𝓘(𝕜, 𝕜) : 𝕜 → Type _)) q₀).2
+    (contMDiffAt_section_iff (F := 𝕜) (E := (TangentSpace 𝓘(𝕜, 𝕜) : 𝕜 → Type _)) q₀).2
       ((contMDiffAt_const (c := (1 : 𝕜))).congr_of_eventuallyEq (Filter.Eventually.of_forall
         fun q ↦ congrArg (Prod.snd : 𝕜 × 𝕜 → 𝕜) (trivializationAt_model_space_apply
           (I := 𝓘(𝕜, 𝕜)) (⟨q, (1 : 𝕜)⟩ : TangentBundle 𝓘(𝕜, 𝕜) 𝕜) q₀)))⟩
@@ -1281,7 +1281,7 @@ namespace ContMDiffSection
 /-- The linear vector field `q ↦ A q` on the model. -/
 def linearField (A : F →L[𝕜] F) : Cₛ^∞⟮𝓘(𝕜, F); F, (TangentSpace 𝓘(𝕜, F) : F → Type _)⟯ :=
   ⟨fun q ↦ A q, fun q₀ ↦
-    (contMDiffAt_section (F := F) (E := (TangentSpace 𝓘(𝕜, F) : F → Type _)) q₀).2
+    (contMDiffAt_section_iff (F := F) (E := (TangentSpace 𝓘(𝕜, F) : F → Type _)) q₀).2
       ((A.contDiff.contMDiff q₀).congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦
         congrArg (Prod.snd : F × F → F)
           (trivializationAt_model_space_apply (I := 𝓘(𝕜, F))

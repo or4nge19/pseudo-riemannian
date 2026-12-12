@@ -29,7 +29,7 @@ local notation "V" => Bundle.Trivial ℝ ℝ
 instance lineConnection_regular (n : ℕ∞ω) :
     ContMDiffCovariantDerivative lineConnection n where
   contMDiff := ⟨fun {σ} hσ x _ ↦ by
-    have hx := (contMDiffAt_section x).mp (hσ.contMDiffAt Filter.univ_mem)
+    have hx := (contMDiffAt_section_iff x).mp (hσ.contMDiffAt Filter.univ_mem)
     have hd := CovariantDerivative.contMDiffAt_trivial («I» := I) (n := n) hx
     have hm : ContMDiffAt I ((I).prod 𝓘(ℝ, ℝ →L[ℝ] ℝ)) n
         (fun y ↦ TotalSpace.mk' (ℝ →L[ℝ] ℝ)
@@ -55,7 +55,7 @@ theorem along_identity_regular (n : ℕ∞ω) :
   intro t
   apply (contMDiffAt_section_pullback_iff («I» := I) (I' := I) (F := ℝ) («V» := V)
     (f := squareMap) (σ := fun y ↦ y) (squareMap_regular n t)).mpr
-  rw [contMDiffAt_totalSpace]
+  rw [contMDiffAt_totalSpace_iff]
   exact ⟨squareMap_regular n t, contMDiffAt_id⟩
 
 -- Degree zero verifies that a C¹ map is enough for continuity of the pulled-back connection.

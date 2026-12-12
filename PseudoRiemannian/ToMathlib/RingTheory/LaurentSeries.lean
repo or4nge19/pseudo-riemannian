@@ -80,7 +80,7 @@ theorem norm_eq_zpow_log {f : K⸨X⸩} (hf : f ≠ 0) :
     letI := nontriviallyNormedField K he
     ‖f‖ = (e : ℝ) ^ WithZero.log (Valued.v f) := by
   rw [norm_eq, WithZeroMulInt.toNNReal_neg_apply _ ((Valuation.ne_zero_iff _).2 hf),
-    NNReal.coe_zpow, WithZero.toAdd_unzero_eq_log]
+    NNReal.coe_zpow]
 
 variable (K) in
 /-- The variable has norm `e⁻¹`. -/

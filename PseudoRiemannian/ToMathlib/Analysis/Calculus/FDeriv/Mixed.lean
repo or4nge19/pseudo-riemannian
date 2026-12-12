@@ -13,9 +13,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Prod
 # Arithmetic of `minSmoothness`, and Schwarz along a fibre
 
 `minSmoothness 𝕜 n` is `n` over `ℝ`- or `ℂ`-like fields and `ω` otherwise. This file records
-inequalities for it at natural orders, consequences of Mathlib's `minSmoothness_add` and
-`minSmoothness_of_isRCLikeNormedField`, and two applications of the symmetry of second derivatives
-within a set accumulated by its interior, so that corners are included.
+the second case (`minSmoothness_of_not_isRCLikeNormedField`) and inequalities at natural orders,
+consequences of Mathlib's `minSmoothness_add` and `minSmoothness_of_isRCLikeNormedField`, and two
+applications of the symmetry of second derivatives within a set accumulated by its interior, so
+that corners are included.
 
 ## Main statements
 
@@ -36,10 +37,18 @@ open scoped ContDiff
 `minSmoothness_add` at natural orders, as an inequality. -/
 theorem minSmoothness_nat_add_nat_le {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     (m n : ℕ) :
-    minSmoothness 𝕜 m + n ≤ minSmoothness 𝕜 (m + n) := by
-  by_cases h : IsRCLikeNormedField 𝕜
-  · simp
-  · simp [minSmoothness, h]
+    minSmoothness 𝕜 m + n ≤ minSmoothness 𝕜 (m + n) :=
+  minSmoothness_add.ge
+
+/-- Off `ℝ`- or `ℂ`-like fields `minSmoothness 𝕜 n` is `ω`: the companion of Mathlib's
+`minSmoothness_of_isRCLikeNormedField`. -/
+theorem minSmoothness_of_not_isRCLikeNormedField {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    (h : ¬IsRCLikeNormedField 𝕜) (n : ℕ∞ω) : minSmoothness 𝕜 n = ω := by
+  by_contra hn
+  obtain ⟨k, hk⟩ := WithTop.ne_top_iff_exists.1 hn
+  refine h ((minSmoothness_eq_infty (n := n + ∞)).1 ?_).2
+  rw [minSmoothness_add, ← hk]
+  exact congrArg WithTop.some (add_top k)
 
 /-- `minSmoothness 𝕜 2 + n ≤ minSmoothness 𝕜 (n + 2)`: Mathlib's `minSmoothness_add` at `2` and
 `n`, as an inequality. -/

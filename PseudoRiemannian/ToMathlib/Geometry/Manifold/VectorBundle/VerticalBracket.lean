@@ -269,9 +269,9 @@ def verticalOfLe (h : m ≤ n)
     (Φ : Cₛ^n⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E n *ᵖ E⟯) :
     Cₛ^m⟮IB.prod 𝓘(𝕜, F); F, projCMDiff (IB := IB) F E m *ᵖ E⟯ :=
   ⟨fun p => Φ p, fun p =>
-    (contMDiffAt_section (F := F) (E := projCMDiff (IB := IB) F E m *ᵖ E)
+    (contMDiffAt_section_iff (F := F) (E := projCMDiff (IB := IB) F E m *ᵖ E)
       (s := fun p => Φ p) p).2
-    (((contMDiffAt_section (F := F) (E := projCMDiff (IB := IB) F E n *ᵖ E)
+    (((contMDiffAt_section_iff (F := F) (E := projCMDiff (IB := IB) F E n *ᵖ E)
       (s := fun p => Φ p) p).1 (Φ.contMDiff p)).of_le h)⟩
 
 omit [∀ x, Module 𝕜 (E x)] [VectorBundle 𝕜 F E] in
@@ -331,7 +331,7 @@ theorem contDiffWithinAt_trivializationAt_comp_extChartAt_symm
       ((fun q : TotalSpace F E => (trivializationAt F E p₀.proj ⟨q.proj, (Θ q : E q.proj)⟩).2) ∘
         (extChartAt (IB.prod 𝓘(𝕜, F)) p₀).symm) (range (IB.prod 𝓘(𝕜, F)))
       (extChartAt (IB.prod 𝓘(𝕜, F)) p₀ p₀) :=
-  (contMDiffAt_iff_source.1 ((contMDiffAt_section (F := F)
+  (contMDiffAt_iff_source.1 ((contMDiffAt_section_iff (F := F)
     (E := projCMDiff (IB := IB) F E n *ᵖ E) (s := fun q => Θ q) p₀).1
       (Θ.contMDiff p₀))).contDiffWithinAt
 

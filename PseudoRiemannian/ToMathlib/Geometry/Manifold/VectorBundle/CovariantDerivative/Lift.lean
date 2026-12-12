@@ -92,8 +92,8 @@ theorem Bundle.contMDiffAt_uncurry_symmL_trivializationAt {n : ℕ∞ω} (v₀ :
       (Function.uncurry fun (v : TotalSpace F V) (y : M) => TotalSpace.mk' F y
         ((trivializationAt F V v₀.proj).symmL 𝕜 y (trivializationAt F V v₀.proj v).2))
       (v₀, v₀.proj) :=
-  contMDiffAt_totalSpace.mpr ⟨contMDiffAt_snd,
-    ((contMDiffAt_totalSpace.mp (contMDiffAt_id (x := v₀))).2.comp (v₀, v₀.proj)
+  contMDiffAt_totalSpace_iff.mpr ⟨contMDiffAt_snd,
+    ((contMDiffAt_totalSpace_iff.mp (contMDiffAt_id (x := v₀))).2.comp (v₀, v₀.proj)
       contMDiffAt_fst).congr_of_eventuallyEq
       (Filter.eventually_of_mem (continuousAt_snd.preimage_mem_nhds
         ((trivializationAt F V v₀.proj).open_baseSet.mem_nhds
@@ -220,7 +220,7 @@ theorem horizontalLift_eq [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] {σ : 
   have hx := mem_baseSet_trivializationAt F V x
   have hs : ContMDiffAt I (I.prod 𝓘(𝕜, F)) 1 (fun y => TotalSpace.mk' F y
       ((trivializationAt F V x).symmL 𝕜 y (trivializationAt F V x ⟨x, σ x⟩).2)) x :=
-    (contMDiffAt_section x).2 (contMDiffAt_const.congr_of_eventuallyEq (by
+    (contMDiffAt_section_iff x).2 (contMDiffAt_const.congr_of_eventuallyEq (by
       filter_upwards [(trivializationAt F V x).open_baseSet.mem_nhds hx] with y hy
       rw [(trivializationAt F V x).symmL_apply hy, (trivializationAt F V x).apply_mk_symm hy]))
   rw [Bundle.mfderiv_section_eq hσ]

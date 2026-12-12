@@ -259,7 +259,7 @@ theorem eventually_isInvertible_id_add_smul_sharpL_comp {s : ℝ} {x : M}
       s • (sharpL (TangentSpace I x)).comp (h x)).IsInvertible) :
     ∀ᶠ y in 𝓝 x, (ContinuousLinearMap.id ℝ (TangentSpace I y) +
       s • (sharpL (TangentSpace I y)).comp (h y)).IsInvertible := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨U, hUp, hU, hxU⟩ := eventually_nhds_iff.mp hh
   exact (((contMDiffOn_id_add_smul_sharpL_comp s hU fun y hy ↦ (hUp y hy).contMDiffWithinAt) x
     hxU).contMDiffAt (hU.mem_nhds hxU)).continuousAt.eventually_isInvertible_clm_bundle hinv
@@ -591,7 +591,7 @@ theorem contMDiffOn_leviCivitaDifference {s : ℝ} {W : Set M} (hW : IsOpen W)
       (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] E)
         (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] TangentSpace I y) y
         (cov.leviCivitaDifference h s y)) W := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hδ := cov.contMDiffOn_leviCivitaVariation hW hh hsymm
   have hQ := (contMDiffOn_id_add_smul_sharpL_comp s hW (hh.of_le one_le_two)).clm_bundle_inverse
     hinv

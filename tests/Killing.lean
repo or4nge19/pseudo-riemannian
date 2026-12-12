@@ -150,7 +150,6 @@ theorem translation_isKilling (a : P) : IsKilling I (translation a) := by
     ((contMDiff_translation u 1).mdifferentiable one_ne_zero x)
     ((contMDiff_translation v 1).mdifferentiable one_ne_zero x), hi, hbr u, hbr v]
   simp
-  rfl
 
 theorem boost_bracket_translation (a : P) :
     VectorField.mlieBracket I boost (translation a) = translation (-a.2, -a.1) := by

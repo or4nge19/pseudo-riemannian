@@ -261,7 +261,7 @@ theorem lintegral_enorm_deriv_norm_pow_le [NormedAddCommGroup E] [NormedSpace �
   refine lintegral_mono_ae (hμ.ae_le ?_)
   filter_upwards [hu.ae_abs_deriv_norm_le] with t ht
   gcongr
-  rwa [enorm_le_iff_norm_le, Real.norm_eq_abs]
+  rwa [eNorm_le_iff_norm_le, Real.norm_eq_abs]
 
 end LocallyBoundedVariationOn
 
@@ -323,13 +323,13 @@ theorem LocallyBoundedVariationOn.lintegral_enorm_deriv_sqrt_mul_sq_add_mul_sq_l
     ∫⁻ t, ‖deriv (fun s ↦ √(a * u s ^ 2 + b * v s ^ 2)) t‖ₑ ^ 2 ∂μ ≤
       ENNReal.ofReal a * ∫⁻ t, ‖deriv u t‖ₑ ^ 2 ∂μ +
         ENNReal.ofReal b * ∫⁻ t, ‖deriv v t‖ₑ ^ 2 ∂μ := by
-  rw [← lintegral_const_mul _ ((measurable_deriv u).enorm.pow_const 2),
-    ← lintegral_const_mul _ ((measurable_deriv v).enorm.pow_const 2),
-    ← lintegral_add_left (((measurable_deriv u).enorm.pow_const 2).const_mul _)]
+  rw [← lintegral_const_mul _ ((measurable_deriv u).eNorm.pow_const 2),
+    ← lintegral_const_mul _ ((measurable_deriv v).eNorm.pow_const 2),
+    ← lintegral_add_left (((measurable_deriv u).eNorm.pow_const 2).const_mul _)]
   refine lintegral_mono_ae (hμ.ae_le ?_)
   filter_upwards [hu.ae_differentiableAt, hv.ae_differentiableAt] with t htu htv
   have h := sq_deriv_sqrt_mul_sq_add_mul_sq_le ha hb htu htv
-  rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs,
+  rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_pow (abs_nonneg _), ← ENNReal.ofReal_pow (abs_nonneg _),
     ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs, sq_abs, sq_abs,
     ← ENNReal.ofReal_mul ha, ← ENNReal.ofReal_mul hb,

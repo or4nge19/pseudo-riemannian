@@ -129,9 +129,9 @@ theorem pointwise_of_contMDiff {σ τ : Π x : M, V x}
       CMDiffAt n (c σ i) x :=
     (ContinuousLinearMap.proj i ∘L
       b.equivFun.toContinuousLinearEquiv.toContinuousLinearMap).contMDiffAt.comp x
-      ((contMDiffAt_section x).1 hσ)
+      ((contMDiffAt_section_iff x).1 hσ)
   have hs (i) : CMDiffAt n (T% (s i)) x := by
-    refine (contMDiffAt_section x).2 ((contMDiffAt_const :
+    refine (contMDiffAt_section_iff x).2 ((contMDiffAt_const :
       ContMDiffAt I 𝓘(𝕜, F) n (fun _ : M ↦ b i) x).congr_of_eventuallyEq ?_)
     filter_upwards [t.open_baseSet.mem_nhds hx] with y hy
     change (t ⟨y, t.symmL 𝕜 y (b i)⟩).2 = b i

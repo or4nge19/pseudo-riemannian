@@ -369,7 +369,7 @@ theorem laplacian_aeval_mulVec (hA : A ∈ orthogonalGroup σ R) (p : MvPolynomi
   have hAA : ∀ i j, ∑ k, A i k * A j k = if i = j then 1 else 0 := by
     intro i j
     have := congrFun (congrFun ((mem_orthogonalGroup_iff σ R).1 hA) i) j
-    simpa [mul_apply, one_apply] using this
+    simpa [Matrix.mul_apply, Matrix.one_apply] using this
   rw [laplacian_apply, laplacian_apply, map_sum]
   simp only [h1, map_sum, pderiv_C, mul_zero, smul_eq_mul, Derivation.leibniz, zero_add,
     Finset.mul_sum]

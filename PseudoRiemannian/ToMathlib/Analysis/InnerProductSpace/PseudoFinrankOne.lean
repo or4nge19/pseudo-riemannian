@@ -53,14 +53,14 @@ multiple of itself, that is with every vector. -/
 theorem inner_self_ne_zero_of_finrank_eq_one {t : E} (ht : t ≠ 0) : inner ℝ t t ≠ 0 := by
   intro h0
   refine ht (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' t ht).mp hE w
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' t ht).mp hE w
   rw [inner_smul_right, h0, mul_zero]
 
 /-- Every vector of a line is its projection on a nonzero `t`:
 `u = (⟪u, t⟫ / ⟪t, t⟫) • t`. -/
 theorem eq_inner_div_smul_of_finrank_eq_one {t : E} (ht : t ≠ 0) (u : E) :
     u = (inner ℝ u t / inner ℝ t t) • t := by
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' t ht).mp hE u
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' t ht).mp hE u
   rw [real_inner_smul_left, mul_div_assoc, div_self (inner_self_ne_zero_of_finrank_eq_one hE ht),
     mul_one]
 
@@ -70,8 +70,8 @@ theorem eq_smul_innerSL_of_finrank_eq_one {t : E} (ht : t ≠ 0) (h : E →L[ℝ
     h = (h t t / inner ℝ t t) • (innerSL : E →L[ℝ] E →L[ℝ] ℝ) := by
   have h0 := inner_self_ne_zero_of_finrank_eq_one hE ht
   ext u v
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' t ht).mp hE u
-  obtain ⟨d, rfl⟩ := (finrank_eq_one_iff_of_nonzero' t ht).mp hE v
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' t ht).mp hE u
+  obtain ⟨d, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' t ht).mp hE v
   have hi : (innerSL : E →L[ℝ] E →L[ℝ] ℝ) t t = inner ℝ t t := innerSL_apply t t
   simp only [map_smul, smul_apply, smul_eq_mul, hi]
   field_simp

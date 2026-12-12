@@ -41,7 +41,7 @@ is the map equal to `x` on `(0, 1)` and to `x - 2` on `(2, 3)`.
 public section
 
 open Set Filter Function
-open scoped Topology
+open scoped Topology Pointwise
 
 variable {f f' : ℝ → ℝ} {U : Set ℝ}
 

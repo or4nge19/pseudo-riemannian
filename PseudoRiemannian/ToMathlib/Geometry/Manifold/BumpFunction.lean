@@ -7,6 +7,7 @@ Authors: Yury Kudryashov, Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.BumpFunction
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
 # Bump functions on manifolds of finite regularity

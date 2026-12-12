@@ -267,7 +267,7 @@ theorem eqOn_comp_of_covariantDerivative_eq [FiniteDimensional ℝ E] [T2Space M
     (fun t ht ↦ (hγ t ht).mdifferentiableAt) _ hcσ hcτ hdσ hdτ _ ha hinit
   · intro o ho
     have h := D.continuousWithinAt_connectionCoeff_apply (hv o ho)
-    obtain ⟨K, hK⟩ := h.nnnorm.tendsto.isBoundedUnder_le
+    obtain ⟨K, hK⟩ := h.nnNorm.tendsto.isBoundedUnder_le
     refine ⟨K, ?_⟩
     filter_upwards [hK.filter_mono (nhdsWithin_mono o interior_subset),
       self_mem_nhdsWithin] with t ht hts

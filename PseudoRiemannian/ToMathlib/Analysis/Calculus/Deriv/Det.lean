@@ -57,7 +57,7 @@ theorem hasDerivAt_det (hA : ∀ i j, HasDerivAt (fun s ↦ A s i j) (A' i j) s�
       ∑ σ : Perm n, (Perm.sign σ : 𝕜) *
         ((∏ j ∈ Finset.univ.erase i, A s₀ (σ j) j) * A' (σ i) i) := by
     have hc : ((A s₀).adjugate * A') i i = cramer (A s₀) (fun k ↦ A' k i) i := by
-      rw [cramer_eq_adjugate_mulVec, mul_apply, mulVec, dotProduct]
+      rw [cramer_eq_adjugate_mulVec, Matrix.mul_apply, mulVec, dotProduct]
     rw [hc, cramer_apply, det_apply']
     refine Finset.sum_congr rfl fun σ _ ↦ ?_
     congr 1

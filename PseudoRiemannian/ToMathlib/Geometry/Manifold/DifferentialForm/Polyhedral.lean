@@ -121,10 +121,10 @@ theorem Manifold.isLocallyPolyhedralAt_univ_of_range {n : WithTop ℕ∞} (hn : 
     Manifold.IsLocallyPolyhedralAt I n univ x :=
   Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas I hn (IsManifold.chart_mem_maximalAtlas x)
     (mem_chart_source H x) (by
-      refine Filter.EventuallyEq.trans ?_ h
+      refine Filter.EventuallyEqSet.trans ?_ h
       filter_upwards [mem_nhdsWithin_iff_eventually.1 (extChartAt_target_mem_nhdsWithin x)]
         with y hy
-      exact propext ⟨fun ⟨z, _, hz⟩ ↦ ⟨chartAt H x z, hz⟩, fun h' ↦ ⟨(extChartAt I x).symm y,
+      exact ⟨fun ⟨z, _, hz⟩ ↦ ⟨chartAt H x z, hz⟩, fun h' ↦ ⟨(extChartAt I x).symm y,
         ⟨trivial, by rw [← extChartAt_source I x]; exact (extChartAt I x).map_target (hy h')⟩,
         (extChartAt I x).right_inv (hy h')⟩⟩)
 
@@ -134,7 +134,7 @@ theorem Manifold.isLocallyPolyhedralAt_univ [BoundarylessManifold I M] {n : With
   Manifold.isLocallyPolyhedralAt_univ_of_range I hn x (a := 1) (b := 0)
     (ℓ := fun _ ↦ finZeroElim) (c := fun _ ↦ finZeroElim)
     (Filter.mem_of_superset (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)
-      fun _ hy ↦ propext (iff_of_true hy (mem_iUnion.2 ⟨0, mem_iInter.2 fun j ↦ j.elim0⟩)))
+      fun _ hy ↦ iff_of_true hy (mem_iUnion.2 ⟨0, mem_iInter.2 fun j ↦ j.elim0⟩))
 
 /-- If `φ`, differentiable at `x`, carries `A` near `x` into `{ℓ ≤ ℓ (φ x)}`, every `u` with
 `ℓ (dφ u) > 0` points out of `A` in the chart at `x`, uniformly in nearby directions (outward
@@ -547,12 +547,12 @@ theorem Manifold.IsLocallyPolyhedralAt.exists_isOpen_straightening [FiniteDimens
       fun w hw ↦ ⟨hw.2, hr₁₀ hw.1⟩)
   have hLip : LipschitzOnWith (Real.toNNReal B) (φ ∘ (extChartAt I x₀).symm)
       (range I ∩ ball (extChartAt I x₀ x₀) (min r (r₀ / 2))) :=
-    (I.convex_range.inter (convex_ball _ _)).lipschitzOnWith_of_nnnorm_hasFDerivWithin_le
+    (I.convex_range.inter (convex_ball _ _)).lipschitzOnWith_of_nnNorm_hasFDerivWithin_le
       (fun w hw ↦ ((hφc.differentiableOn (zero_lt_one.trans_le hn).ne' w
         ⟨hw.1, hr₁₀ (ball_subset_closedBall hw.2)⟩).hasFDerivWithinAt).mono
           fun v hv ↦ ⟨hv.1, hr₁₀ (ball_subset_closedBall hv.2)⟩)
       fun w hw ↦ by
-        rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal']
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
         exact (hB w ⟨ball_subset_closedBall hw.2, hw.1⟩).trans (le_max_left _ _)
   have hV₀o : IsOpen ((extChartAt I x₀).source ∩
       extChartAt I x₀ ⁻¹' ball (extChartAt I x₀ x₀) (min r (r₀ / 2))) :=
@@ -755,7 +755,7 @@ theorem Manifold.exists_map_nhdsWithin_eq_of_linearIndependent [CompleteSpace E]
     contDiffAt_pi.1 ((by exact_mod_cast hG : ContDiffOn ℝ 1 G V).contDiffAt hV) i
   have hGts : ∀ i : {i // g i x = 0},
       HasStrictFDerivAt (fun y ↦ G y i) (ℓ (Sum.inl i)) ex := fun i ↦
-    ((hGa i).hasStrictFDerivAt one_ne_zero).congr_fderiv ((I.uniqueDiffOn ex hexr).eq
+    ((hGa i).hasStrictFDerivAt_fderiv one_ne_zero).congr_fderiv ((I.uniqueDiffOn ex hexr).eq
       ((hGa i).differentiableAt one_ne_zero).hasFDerivAt.hasFDerivWithinAt
       ((hGd i).congr_of_eventuallyEq (eventually_nhdsWithin_iff.2 (hGt.mono fun y hy hyr ↦
         hy hyr i)) (hGt.self_of_nhds hexr i)))
@@ -763,7 +763,7 @@ theorem Manifold.exists_map_nhdsWithin_eq_of_linearIndependent [CompleteSpace E]
     (fun (j : {j // h j ex = 0}) y ↦ h j y) k y - ℓ k (y - ex)
   have hΦs : HasStrictFDerivAt Φ (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) ex :=
     hasStrictFDerivAt_sub_add_pi_sub (Sum.forall.2 ⟨hGts,
-      fun j ↦ (hQ.self_of_nhds.2 j).hasStrictFDerivAt (zero_lt_one.trans_le hr).ne'⟩) R
+      fun j ↦ (hQ.self_of_nhds.2 j).hasStrictFDerivAt_fderiv (zero_lt_one.trans_le hr).ne'⟩) R
   have hℓΦ : ∀ y k, ℓ k (Φ y) = Sum.elim (fun i y ↦ G y i)
       (fun (j : {j // h j ex = 0}) y ↦ h j y) k y := fun y k ↦ by
     simp only [Φ, map_add]
@@ -796,7 +796,7 @@ theorem Manifold.exists_map_nhdsWithin_eq_of_linearIndependent [CompleteSpace E]
   obtain ⟨U, hU, hφ, hi, hd, hmap⟩ := Manifold.exists_map_nhdsWithin_eq_of_hasStrictFDerivAt I
     hφU (fun p hp ↦
     (((contMDiffAt_extChartAt' hp.1).sub contMDiffAt_const).add
-      (R.contDiff.contMDiff.contMDiffAt.comp p (contMDiffAt_pi_space.2 (Sum.forall.2
+      (R.contDiff.contMDiff.contMDiffAt.comp p (contMDiffAt_pi_module_iff.2 (Sum.forall.2
         ⟨fun i ↦ (hp.2.1 i).sub ((ℓ _).contDiff.contMDiff.contMDiffAt.comp p
           ((contMDiffAt_extChartAt' hp.1).sub contMDiffAt_const)),
         fun j ↦ ((hp.2.2.1 j).comp_contMDiffAt (contMDiffAt_extChartAt' hp.1)).sub
@@ -1383,7 +1383,7 @@ theorem Manifold.pos_of_outward_of_eventuallyEq_setOf_le {P : Set E} {l : E →L
       nhdsWithin_le_nhds
   obtain ⟨t, ht, htP, htpos⟩ :=
     (hδu.and ((hline.eventually hP).and self_mem_nhdsWithin)).exists
-  refine ht (Eq.mp htP.symm (?_ : l (z + t • (u - δ • w)) ≤ l z))
+  refine ht (htP.2 (?_ : l (z + t • (u - δ • w)) ≤ l z))
   rw [map_add, map_smul, smul_eq_mul]
   nlinarith [(htpos : (0 : ℝ) < t)]
 

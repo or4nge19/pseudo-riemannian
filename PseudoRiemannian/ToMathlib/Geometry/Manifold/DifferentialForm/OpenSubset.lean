@@ -468,13 +468,14 @@ theorem DifferentialForm.extDeriv_eq_zero_of_tangentConeAt_eq_univ
   apply ContinuousLinearMap.ext
   intro v
   have hm := ((hasFDerivWithinAt_tangentCoordChange ⟨hx, mem_extChartAt_source x⟩).mono
-    fun z hz ↦ extChartAt_target_subset_range x₀ hz.1.1).mapsTo_tangent_cone
+    fun _ hz ↦ extChartAt_target_subset_range x₀
+      (mem_of_mem_inter_left (mem_of_mem_inter_left hz))).mapsTo_tangent_cone
       (hT ▸ mem_univ (Φ.symm v))
   rw [comp_apply, (extChartAt I x₀).left_inv hx, ← hΦ, ContinuousLinearEquiv.coe_coe,
     Φ.apply_symm_apply] at hm
-  refine (hd.hasFDerivWithinAt.mono fun z hz ↦
-    extChartAt_target_subset_range x hz.1).unique_on ((hasFDerivWithinAt_const 0 _ _).congr'
-      (DifferentialForm.chartRepr_eqOn_zero I hS x)
+  refine (hd.hasFDerivWithinAt.mono fun _ hz ↦
+    extChartAt_target_subset_range x (mem_of_mem_inter_left hz)).unique_on
+      ((hasFDerivWithinAt_const 0 _ _).congr' (DifferentialForm.chartRepr_eqOn_zero I hS x)
       ⟨mem_extChartAt_target x, by rw [mem_preimage, (extChartAt I x).left_inv
         (mem_extChartAt_source x)]; exact hxS⟩) (tangentConeAt_mono ?_ hm)
   rintro _ ⟨z, hz, rfl⟩

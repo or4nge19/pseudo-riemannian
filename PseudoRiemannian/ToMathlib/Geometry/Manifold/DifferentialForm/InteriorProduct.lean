@@ -95,13 +95,13 @@ theorem DifferentialForm.contMDiffAt_curryLeft {X : Π x : M, TangentSpace I x}
       (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[𝕜] F)
         (E := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[𝕜] Trivial M F y) x
         (curryLeft (E := E) (F := F) (σ x) (X x))) x₀ := by
-  refine (contMDiffAt_section (IB := I) (F := E [⋀^Fin k]→L[𝕜] F)
+  refine (contMDiffAt_section_iff (IB := I) (F := E [⋀^Fin k]→L[𝕜] F)
     (E := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
     (s := fun y ↦ curryLeft (E := E) (F := F) (σ y) (X y)) x₀).mpr ?_
-  have hσ' := (contMDiffAt_section (IB := I) (F := E [⋀^Fin (k + 1)]→L[𝕜] F)
+  have hσ' := (contMDiffAt_section_iff (IB := I) (F := E [⋀^Fin (k + 1)]→L[𝕜] F)
     (E := fun x : M ↦ TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F x))
     (s := fun y ↦ σ y) x₀).mp hσ
-  have hX' := (contMDiffAt_section (IB := I) (F := E) (E := TangentSpace I)
+  have hX' := (contMDiffAt_section_iff (IB := I) (F := E) (E := TangentSpace I)
     (s := fun y ↦ X y) x₀).mp hX
   have hcurry : ContDiff 𝕜 n (fun f : E [⋀^Fin (k + 1)]→L[𝕜] F ↦ f.curryLeft) :=
     have h : ContDiff 𝕜 n
@@ -131,15 +131,15 @@ def DifferentialForm.interiorProduct {𝕜 : Type*} [NontriviallyNormedField �
     (fun X σ ↦
       { toFun := fun x ↦ curryLeft (E := E) (F := F) (σ x) (X x)
         contMDiff_toFun := fun x₀ ↦
-          (contMDiffAt_section (IB := I) (F := E [⋀^Fin k]→L[𝕜] F)
+          (contMDiffAt_section_iff (IB := I) (F := E [⋀^Fin k]→L[𝕜] F)
             (E := fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
             (s := fun y ↦ curryLeft (E := E) (F := F) (σ y) (X y)) x₀).mpr <|
           (((ContinuousLinearMap.contDiff (n := n) (curryLeftLI (𝕜 := 𝕜) (E := E) (F := F)
               (n := k)).toContinuousLinearMap).contDiffAt.comp_contMDiffAt
-            ((contMDiffAt_section (IB := I) (F := E [⋀^Fin (k + 1)]→L[𝕜] F)
+            ((contMDiffAt_section_iff (IB := I) (F := E [⋀^Fin (k + 1)]→L[𝕜] F)
               (E := fun x : M ↦ TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F x))
               (s := fun y ↦ σ y) x₀).mp (σ.contMDiff x₀))).clm_apply
-            ((contMDiffAt_section (IB := I) (F := E) (E := TangentSpace I)
+            ((contMDiffAt_section_iff (IB := I) (F := E) (E := TangentSpace I)
               (s := fun y ↦ X y) x₀).mp (X.contMDiff x₀))).congr_of_eventuallyEq <|
           Filter.mem_of_superset ((trivializationAt E (TangentSpace I) x₀).open_baseSet.mem_nhds
             (FiberBundle.mem_baseSet_trivializationAt' x₀)) fun y hy ↦

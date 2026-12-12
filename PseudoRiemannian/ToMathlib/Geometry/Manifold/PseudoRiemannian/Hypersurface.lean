@@ -444,7 +444,7 @@ theorem contMDiff_secondFundamentalForm (hν : IsUnitNormal ι ν ε) (hι : Con
   have h1 := (hDν y).clm_bundle_apply hVy
   have h2 := (hι y).contMDiffAt_mfderiv_section (f := ι) (m := 1) hWy (by norm_num)
   have h3 := (h1.pseudoInner_bundle h2).neg
-  rw [contMDiffWithinAt_totalSpace]
+  rw [contMDiffWithinAt_totalSpace_iff]
   refine ⟨contMDiffWithinAt_id, ?_⟩
   refine h3.contMDiffWithinAt.congr_of_eventuallyEq_of_mem ?_ hy
   filter_upwards [] with z

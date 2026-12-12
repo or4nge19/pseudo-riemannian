@@ -333,8 +333,8 @@ theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff (hf : CMDiffAt 2 f x.1)
     linear_combination e2
   · rintro ⟨h1, h2⟩
     refine ext_inlT_inrT (fun a b ↦ ?_) (fun a v ↦ ?_) (fun v a ↦ ?_) (fun v w ↦ ?_)
-    · obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' (T x.1) hT0).mp hB' a
-      obtain ⟨c', rfl⟩ := (finrank_eq_one_iff_of_nonzero' (T x.1) hT0).mp hB' b
+    · obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' (T x.1) hT0).mp hB' a
+      obtain ⟨c', rfl⟩ := (finrank_eq_one_iff_of_ne_zero' (T x.1) hT0).mp hB' b
       simp only [map_smul, add_apply, smul_apply, smul_eq_mul, hi, hGtt, hW.inner_inlT_inlT, hT,
         hPtt]
       linear_combination c * c' * h1

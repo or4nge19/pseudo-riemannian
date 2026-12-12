@@ -65,7 +65,7 @@ theorem contDiff_eval (p : MvPolynomial σ 𝕜) {n : WithTop ℕ∞} :
   induction p using MvPolynomial.induction_on with
   | C a => simpa using contDiff_const
   | add p q hp hq => simpa using hp.add hq
-  | mul_X p j hp => simpa using hp.mul (contDiff_apply 𝕜 𝕜 j)
+  | mul_X p j hp => simpa using hp.mul (contDiff_apply 𝕜 (fun _ ↦ 𝕜) j)
 
 end MvPolynomial
 

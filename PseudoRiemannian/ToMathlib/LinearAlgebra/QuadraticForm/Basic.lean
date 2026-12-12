@@ -82,7 +82,7 @@ theorem LinearMap.linearIndependent_of_isOrthoᵢ_of_ne_zero {K K₁ V V₁ n : 
   rw [linearIndependent_iff']
   intro s w hs
   have hw : ∀ i ∈ s, i ≠ i₀ → w i = 0 := fun i hi hi₀ ↦ by
-    have : B (∑ j ∈ s, w j • v j) (v i) = 0 := by rw [hs, map_zero, zero_apply]
+    have : B (∑ j ∈ s, w j • v j) (v i) = 0 := by rw [hs, map_zero, LinearMap.zero_apply]
     rw [B.map_sum₂, Finset.sum_eq_single_of_mem i hi fun j _ hji ↦ by
       rw [map_smulₛₗ₂, isOrthoᵢ_def.1 hv₁ _ _ hji, smul_zero], map_smulₛₗ₂, smul_eq_zero,
       map_eq_zero] at this

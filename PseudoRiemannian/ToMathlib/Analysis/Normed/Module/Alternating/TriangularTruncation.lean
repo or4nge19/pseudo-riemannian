@@ -221,7 +221,7 @@ because the terms are and the sums converge. -/
 noncomputable def triangularTruncationMultilinear
     (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖)
     (μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G) :
-    MultilinearMap 𝕜 (fun _ : ι ↦ F) G where
+    MultilinearMap (RingHom.id 𝕜) (fun _ : ι ↦ F) G where
   toFun y := ∑' i : {i : ι → β // StrictMono i}, b.triangularTerm μ i y
   map_update_add' y k x x' := by
     simp only [ContinuousMultilinearMap.map_update_add]

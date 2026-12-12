@@ -322,9 +322,9 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
   have hHi (i : ι) : ContDiffOn ℝ ∞ (formInChart x₀ (h i)) (extChartAt I x₀).target :=
     contDiffOn_formInChart (hh i).contMDiffOn
   have hc1 (i : ι) : ContDiff ℝ ∞ (fun qp : (ι → ℝ) × (ι → ℝ) ↦ qp.1 i) :=
-    (contDiff_apply ℝ ℝ i).comp contDiff_fst
+    (contDiff_apply ℝ (fun _ ↦ ℝ) i).comp contDiff_fst
   have hc2 (i : ι) : ContDiff ℝ ∞ (fun qp : (ι → ℝ) × (ι → ℝ) ↦ qp.2 i) :=
-    (contDiff_apply ℝ ℝ i).comp contDiff_snd
+    (contDiff_apply ℝ (fun _ ↦ ℝ) i).comp contDiff_snd
   obtain ⟨Gp, hGp_def⟩ : ∃ Gp : ((ι → ℝ) × (ι → ℝ)) × E → E →L[ℝ] E →L[ℝ] ℝ,
       Gp = fun y ↦ formInChart x₀ g₀.metric y.2 + ∑ i, y.1.1 i • formInChart x₀ (h i) y.2 :=
     ⟨_, rfl⟩
