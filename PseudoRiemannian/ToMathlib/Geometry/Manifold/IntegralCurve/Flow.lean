@@ -5,50 +5,47 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
-public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
-public import Mathlib.Geometry.Manifold.Notation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
+public import Mathlib.Dynamics.Flow
 
 /-!
 # The flow of a complete vector field
 
 A vector field `v` on a manifold `M` is *complete* (`IsMComplete v`) when through every point
-there passes an integral curve defined for all time `t : ℝ`. Choosing one through each point
-defines the flow `IsMComplete.flow : ℝ → M → M`, with `flow 0 = id`. When `v` is `C¹` on a
-Hausdorff manifold without boundary, integral curves are unique, so the flow agrees with every
-global integral curve and satisfies the group law `flow (s + t) = flow s ∘ flow t`: it is an
-additive action of `ℝ` on `M`, each `flow t` is a bijection with inverse `flow (-t)`, and
-`t ↦ flow t` is a permutation representation.
+there passes an integral curve defined for all time. For a `C¹` field on a Hausdorff manifold,
+boundary and corners allowed, the maximal integral curves `t ↦ maximalIntegralCurve v x t` of a
+complete field are then an additive action of `ℝ` on `M` (`IsMComplete.addAction`): each time-`t`
+map is a bijection with inverse the time-`(-t)` map, and an orbit that revisits a point is
+periodic. On a manifold modelled on a Banach space they are Mathlib's continuous flow
+`IsMComplete.toFlow`, corners allowed.
 
 ## Main definitions
 
-* `IsMComplete v`: `v` has an integral curve through every point, defined on all of `ℝ`.
-* `IsMComplete.flow`: the flow map `ℝ → M → M`, defined from completeness alone.
-* `IsMComplete.addAction`: the flow as an `AddAction ℝ M`.
+* `IsMComplete.addAction`: the maximal flow of a complete field as an `AddAction ℝ M`.
 * `IsMComplete.flowEquiv`, `IsMComplete.flowHom`: the time-`t` bijection and the permutation
   representation, read off from `IsMComplete.addAction`.
+* `IsMComplete.toFlow`: the maximal flow of a complete field as Mathlib's `Flow ℝ M`.
 
 ## Main statements
 
-* `IsMComplete.flow_eq_of_isMIntegralCurve`: the flow agrees with every global integral curve
-  through the base point, so it does not depend on the choice made in its definition.
-* `IsMComplete.flow_add`: the group law `flow (s + t) = flow s ∘ flow t`.
-* `IsMComplete.flow_neg_left`, `IsMComplete.flow_neg_right`: `flow (-t)` inverts `flow t`.
-* `IsMComplete.forall_flow_eq_self_iff`: the fixed points of the flow are the zeros of `v`.
+* `maximalIntegralCurve_eq_of_isMIntegralCurve`: the maximal integral curve agrees with every
+  global integral curve through the base point.
+* `IsMComplete.maximalIntegralCurve_add`: the group law `φ_{s + t} = φ_s ∘ φ_t`.
+* `IsMComplete.forall_maximalIntegralCurve_eq_self_iff`: the fixed points of the flow are the
+  zeros of `v`.
+* `IsMComplete.periodic_maximalIntegralCurve_of_eq`: an orbit that revisits a point is periodic.
+* `exist_isMIntegralCurve_of_compactSpace`, `exist_global_flow_of_compactSpace`: fields on compact
+  manifolds are complete, with the statements of Mathlib PR #26395.
 
 ## Implementation notes
 
-The definition of the flow needs only `IsMComplete v`. The `C¹` hypothesis `hv`, Hausdorffness
-and the absence of boundary enter only through the uniqueness of integral curves
-(`isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless`); without them `IsMComplete.flow` is a
-choice. Smooth dependence on the initial point is `IsMComplete.contMDiffAt_flow`, and joint
-smoothness is `IsMComplete.contMDiff_uncurry_flow`.
-
-## TODO
-
-* Build a `Flow ℝ M` from a complete `C¹` vector field on a Hausdorff Banach manifold without
-  boundary; joint continuity is `IsMComplete.contMDiff_uncurry_flow`.
-* Sufficient conditions for completeness, e.g. compactness of `M`.
+The maximal integral curve involves no choice once integral curves are unique, which holds for a
+`C¹` field on a Hausdorff manifold with corners (`isMIntegralCurveOn_eqOn_of_contMDiffAt`); so the
+group law, the action and periodicity hold with corners, where Mathlib's
+`IsMIntegralCurve.periodic_of_eq` asks for no boundary. `IsMComplete.toFlow` needs joint
+continuity of the flow (`continuousOn_maximalIntegralCurve`), which holds with corners for fields
+tangent to the boundary; completeness forces tangency
+(`Manifold.isTangentToBoundary_of_isMComplete`).
 
 ## References
 
@@ -63,7 +60,7 @@ flow, vector field, integral curve, one-parameter group
 
 @[expose] public noncomputable section
 
-open Set Function
+open Set Function Manifold
 open scoped Manifold Topology
 
 variable
@@ -82,140 +79,138 @@ theorem isMIntegralCurve_const_iff {x₀ : M} :
     (h 0).mfderiv.symm.trans h2.mfderiv
   simpa using congrArg (fun L => L (1 : ℝ)) he
 
-/-- A vector field `v` on `M` is *complete* when through every point there passes an integral
-curve defined for all time `t : ℝ`. The predicate records no choice of curve. -/
-def IsMComplete (v : (x : M) → TangentSpace I x) : Prop :=
-  ∀ x : M, ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurve γ v
+section Unique
+
+variable [IsManifold I 1 M] [T2Space M]
+
+/-- The maximal integral curve agrees with every global integral curve through the base point. -/
+theorem maximalIntegralCurve_eq_of_isMIntegralCurve (hv : CMDiff 1 (T% v)) {γ : ℝ → M}
+    (hγ : IsMIntegralCurve γ v) {x : M} (h0 : γ 0 = x) (t : ℝ) :
+    maximalIntegralCurve v x t = γ t :=
+  (eqOn_maximalIntegralCurve hv isPreconnected_univ (mem_univ 0) h0
+    (hγ.isMIntegralCurveOn _)).2 (mem_univ t)
 
 namespace IsMComplete
 
-/-- The *flow* of a complete vector field: `hc.flow t x` is the point reached at time `t` by a
-chosen integral curve starting at `x`. For a `C¹` field on a Hausdorff manifold without boundary
-the choice does not matter (`IsMComplete.flow_eq_of_isMIntegralCurve`). -/
-def flow (hc : IsMComplete v) (t : ℝ) (x : M) : M := (hc x).choose t
+/-- Each maximal integral curve of a complete field is a global integral curve. -/
+theorem isMIntegralCurve_maximalIntegralCurve (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
+    (x : M) : IsMIntegralCurve (maximalIntegralCurve v x) v :=
+  isMIntegralCurve_iff_isMIntegralCurveOn.2
+    (hc.maximalIntegralCurveDomain_eq_univ x ▸ isMIntegralCurveOn_maximalIntegralCurve hv x)
 
-@[simp] lemma flow_zero (hc : IsMComplete v) (x : M) : hc.flow 0 x = x := (hc x).choose_spec.1
+/-- The fixed points of the flow of a complete field are exactly the zeros of `v`. -/
+theorem forall_maximalIntegralCurve_eq_self_iff (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
+    {x₀ : M} : (∀ t, maximalIntegralCurve v x₀ t = x₀) ↔ v x₀ = 0 := by
+  refine ⟨fun h ↦ isMIntegralCurve_const_iff.1 ?_, fun h t ↦ ?_⟩
+  · exact (funext h : maximalIntegralCurve v x₀ = fun _ ↦ x₀) ▸
+      hc.isMIntegralCurve_maximalIntegralCurve hv x₀
+  · exact maximalIntegralCurve_eq_of_isMIntegralCurve hv (isMIntegralCurve_const_iff.2 h) rfl t
 
-/-- Each orbit `t ↦ hc.flow t x` is the integral curve through `x`. -/
-lemma isMIntegralCurve_flow (hc : IsMComplete v) (x : M) :
-    IsMIntegralCurve (fun t ↦ hc.flow t x) v := (hc x).choose_spec.2
+/-- A zero of `v` is fixed by every time-`t` map. -/
+theorem maximalIntegralCurve_eq_self_of_eq_zero (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
+    {x₀ : M} (h : v x₀ = 0) (t : ℝ) : maximalIntegralCurve v x₀ t = x₀ :=
+  (hc.forall_maximalIntegralCurve_eq_self_iff hv).2 h t
 
-/-- Each orbit `t ↦ hc.flow t x` is continuous. -/
-lemma continuous_flow (hc : IsMComplete v) (x : M) : Continuous (fun t ↦ hc.flow t x) :=
-  (hc.isMIntegralCurve_flow x).continuous
+/-- The group law of the flow of a complete field, `φ_{s + t} = φ_s ∘ φ_t`, pointwise. -/
+theorem maximalIntegralCurve_add (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (s t : ℝ) (x : M) :
+    maximalIntegralCurve v x (s + t) = maximalIntegralCurve v (maximalIntegralCurve v x t) s := by
+  rw [add_comm, (_root_.maximalIntegralCurve_add hv
+    (hc.maximalIntegralCurveDomain_eq_univ x ▸ mem_univ t)
+    (hc.maximalIntegralCurveDomain_eq_univ _ ▸ mem_univ s)).2]
 
-section Group
+/-- The time-`(-t)` map is a left inverse of the time-`t` map. -/
+theorem maximalIntegralCurve_neg_left (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ)
+    (x : M) : maximalIntegralCurve v (maximalIntegralCurve v x t) (-t) = x := by
+  rw [← hc.maximalIntegralCurve_add hv, neg_add_cancel, maximalIntegralCurve_zero]
 
-variable [IsManifold I 1 M] [T2Space M] [BoundarylessManifold I M]
+/-- The time-`(-t)` map is a right inverse of the time-`t` map. -/
+theorem maximalIntegralCurve_neg_right (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ)
+    (x : M) : maximalIntegralCurve v (maximalIntegralCurve v x (-t)) t = x := by
+  rw [← hc.maximalIntegralCurve_add hv, add_neg_cancel, maximalIntegralCurve_zero]
 
-/-- The flow agrees with every global integral curve through the base point, so it does not
-depend on the choice made in its definition. -/
-theorem flow_eq_of_isMIntegralCurve (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    {γ : ℝ → M} (hγ : IsMIntegralCurve γ v) {x : M} (h0 : γ 0 = x) (t : ℝ) :
-    hc.flow t x = γ t := by
-  have key : (fun s ↦ hc.flow s x) = γ :=
-    isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0) hv
-      (hc.isMIntegralCurve_flow x) hγ (by rw [flow_zero, h0])
-  exact congrFun key t
-
-/-- The fixed points of the flow are exactly the zeros of `v`. -/
-theorem forall_flow_eq_self_iff (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    {x₀ : M} : (∀ t, hc.flow t x₀ = x₀) ↔ v x₀ = 0 := by
-  refine ⟨fun h => isMIntegralCurve_const_iff.1 ?_, fun h t => ?_⟩
-  · have : (fun t ↦ hc.flow t x₀) = (fun _ : ℝ ↦ x₀) := funext h
-    exact this ▸ hc.isMIntegralCurve_flow x₀
-  · exact hc.flow_eq_of_isMIntegralCurve hv (isMIntegralCurve_const_iff.2 h) rfl t
-
-/-- A zero of `v` is fixed by every `flow t`. -/
-theorem flow_eq_self_of_eq_zero (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    {x₀ : M} (h : v x₀ = 0) (t : ℝ) : hc.flow t x₀ = x₀ :=
-  (hc.forall_flow_eq_self_iff hv).2 h t
-
-/-- The group law of the flow, `φ_{s+t} = φ_s ∘ φ_t`, pointwise; it follows from uniqueness of
-integral curves. -/
-theorem flow_add (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (s t : ℝ) (x : M) : hc.flow (s + t) x = hc.flow s (hc.flow t x) := by
-  have key : (fun u ↦ hc.flow u (hc.flow t x)) = ((fun u ↦ hc.flow u x) ∘ (· + t)) :=
-    isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0) hv
-      (hc.isMIntegralCurve_flow _)
-      ((hc.isMIntegralCurve_flow x).comp_add t)
-      (by simp)
-  exact (congrFun key s).symm
-
-/-- The flow group law in composed form: `φ_{s+t} = φ_s ∘ φ_t`. -/
-theorem flow_comp (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (s t : ℝ) : hc.flow (s + t) = hc.flow s ∘ hc.flow t :=
-  funext fun x ↦ hc.flow_add hv s t x
-
-/-- `hc.flow (-t)` is a left inverse of `hc.flow t`. -/
-theorem flow_neg_left (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (t : ℝ) (x : M) : hc.flow (-t) (hc.flow t x) = x := by
-  rw [← hc.flow_add hv, neg_add_cancel, flow_zero]
-
-/-- `hc.flow (-t)` is a right inverse of `hc.flow t`. -/
-theorem flow_neg_right (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (t : ℝ) (x : M) : hc.flow t (hc.flow (-t) x) = x := by
-  rw [← hc.flow_add hv, add_neg_cancel, flow_zero]
-
-/-- The flow as an additive action of `ℝ` on `M`, whose axioms are `IsMComplete.flow_zero` and
-`IsMComplete.flow_add`. It is a definition rather than an instance, as `Flow.toAddAction` is,
-since it depends on `hc` and `hv`. -/
+/-- The flow of a complete `C¹` field as an additive action of `ℝ` on `M`, corners allowed. It is
+a definition rather than an instance, as `Flow.toAddAction` is, since it depends on `hc` and
+`hv`. -/
 @[implicit_reducible]
-def addAction (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v)) : AddAction ℝ M where
-  vadd := hc.flow
-  add_vadd := hc.flow_add hv
-  zero_vadd := hc.flow_zero
+def addAction (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : AddAction ℝ M where
+  vadd t x := maximalIntegralCurve v x t
+  add_vadd s t x := hc.maximalIntegralCurve_add hv s t x
+  zero_vadd := maximalIntegralCurve_zero v
 
 /-- The time-`t` flow as a bijection `M ≃ M`, read off from the additive action
 (`AddAction.toPerm`); its inverse is the time-`(-t)` flow. -/
-def flowEquiv (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (t : ℝ) : M ≃ M :=
+def flowEquiv (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) : M ≃ M :=
   letI := hc.addAction hv
   AddAction.toPerm t
 
-@[simp] lemma flowEquiv_apply (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (t : ℝ) (x : M) : hc.flowEquiv hv t x = hc.flow t x := rfl
-
-/-- If the orbit of `x` revisits a point, it is periodic; `IsMIntegralCurve.periodic_of_eq`
-applied to the orbit. -/
-theorem periodic_flow_of_flow_eq (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    {x : M} {a b : ℝ} (h : hc.flow a x = hc.flow b x) :
-    Function.Periodic (fun t ↦ hc.flow t x) (a - b) :=
-  (hc.isMIntegralCurve_flow x).periodic_of_eq hv h
-
-/-- If the orbit of `x` returns to `x` at time `S`, it is periodic with period `S`. -/
-theorem periodic_flow_of_flow_eq_self (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    {x : M} {S : ℝ} (h : hc.flow S x = x) :
-    Function.Periodic (fun t ↦ hc.flow t x) S := by
-  have h0 : hc.flow S x = hc.flow 0 x := by rw [hc.flow_zero, h]
-  simpa using hc.periodic_flow_of_flow_eq hv h0
+@[simp] lemma flowEquiv_apply (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) (x : M) :
+    hc.flowEquiv hv t x = maximalIntegralCurve v x t := rfl
 
 /-- The permutation representation of the flow, the additive hom
-`ℝ →+ Additive (Equiv.Perm M)` attached to the action (`AddAction.toPermHom`). For a `C^n` field,
-`n ≥ 1`, on a Hausdorff Banach manifold without boundary its time-`t` maps are diffeomorphisms
-(`IsMComplete.flowDiffeomorph`). -/
-def flowHom (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v)) :
-    ℝ →+ Additive (Equiv.Perm M) :=
+`ℝ →+ Additive (Equiv.Perm M)` attached to the action (`AddAction.toPermHom`). -/
+def flowHom (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : ℝ →+ Additive (Equiv.Perm M) :=
   letI := hc.addAction hv
   AddAction.toPermHom ℝ M
 
-@[simp] lemma flowHom_apply (hc : IsMComplete v)
-    (hv : CMDiff 1 (T% v))
-    (t : ℝ) (x : M) : hc.flowHom hv (Multiplicative.ofAdd t) x = hc.flow t x := rfl
+@[simp] lemma flowHom_apply (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) (x : M) :
+    hc.flowHom hv (Multiplicative.ofAdd t) x = maximalIntegralCurve v x t := rfl
 
-end Group
+/-- If the orbit of `x` revisits a point, it is periodic, corners allowed. Beats Mathlib's
+`IsMIntegralCurve.periodic_of_eq` (no boundary) by allowing the boundary. -/
+theorem periodic_maximalIntegralCurve_of_eq (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) {x : M}
+    {a b : ℝ} (h : maximalIntegralCurve v x a = maximalIntegralCurve v x b) :
+    Function.Periodic (maximalIntegralCurve v x) (a - b) := fun t ↦ by
+  have hγ := hc.isMIntegralCurve_maximalIntegralCurve hv x
+  exact isMIntegralCurveOn_eqOn_of_contMDiffAt isPreconnected_univ (mem_univ b)
+    (fun _ _ ↦ hv _) ((hγ.comp_add (a - b)).isMIntegralCurveOn univ) (hγ.isMIntegralCurveOn univ)
+    (by simpa only [comp_apply, add_sub_cancel] using h) (mem_univ t)
+
+/-- If the orbit of `x` returns to `x` at time `S`, it is periodic with period `S`. -/
+theorem periodic_maximalIntegralCurve_of_eq_self (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
+    {x : M} {S : ℝ} (h : maximalIntegralCurve v x S = x) :
+    Function.Periodic (maximalIntegralCurve v x) S := by
+  have h0 : maximalIntegralCurve v x S = maximalIntegralCurve v x 0 := by
+    rw [maximalIntegralCurve_zero, h]
+  simpa using hc.periodic_maximalIntegralCurve_of_eq hv h0
+
+/-- The maximal flow of a complete `C¹` field on a Hausdorff Banach manifold with corners, as
+Mathlib's continuous flow `Flow ℝ M`. Completeness forces tangency to the boundary
+(`Manifold.isTangentToBoundary_of_isMComplete`), which gives continuity
+(`continuousOn_maximalIntegralCurve`). TauCeti's `globalFlow`, which asks for no boundary, is the
+boundaryless instance. -/
+def toFlow [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : Flow ℝ M where
+  toFun t x := maximalIntegralCurve v x t
+  cont' := by
+    have h := continuousOn_maximalIntegralCurve hv (isTangentToBoundary_of_isMComplete hv hc)
+    have hD : {q : ℝ × M | q.1 ∈ maximalIntegralCurveDomain v q.2} = univ :=
+      eq_univ_of_forall fun q ↦ (hc.maximalIntegralCurveDomain_eq_univ q.2 ▸ mem_univ q.1 :
+        q.1 ∈ maximalIntegralCurveDomain v q.2)
+    rw [hD] at h
+    exact continuousOn_univ.1 h
+  map_add' := hc.maximalIntegralCurve_add hv
+  map_zero' := maximalIntegralCurve_zero v
+
+@[simp] theorem toFlow_apply [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
+    (t : ℝ) (x : M) : hc.toFlow hv t x = maximalIntegralCurve v x t := rfl
 
 end IsMComplete
+
+/-- A `C¹` field on a compact Hausdorff Banach manifold without boundary has a global integral
+curve through every point: the statement of Mathlib PR #26395, here the compact case of
+`isMComplete_of_hasCompactSupport`. -/
+theorem exist_isMIntegralCurve_of_compactSpace [CompleteSpace E] [BoundarylessManifold I M]
+    [CompactSpace M] (hv : CMDiff 1 (T% v)) (x : M) :
+    ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurve γ v :=
+  isMComplete_of_hasCompactSupport hv (isTangentToBoundary_of_boundaryless v) isCompact_univ
+    (fun y hy ↦ absurd (mem_univ y) hy) x
+
+/-- A `C¹` field on a compact Hausdorff Banach manifold without boundary has a global flow: the
+statement of Mathlib PR #26395, whose flow is here the maximal integral curve. -/
+theorem exist_global_flow_of_compactSpace [CompleteSpace E] [BoundarylessManifold I M]
+    [CompactSpace M] (hv : CMDiff 1 (T% v)) :
+    ∃ γ : ℝ → M → M, ∀ x, γ 0 x = x ∧ IsMIntegralCurve (γ · x) v :=
+  ⟨fun t x ↦ maximalIntegralCurve v x t, fun x ↦ ⟨maximalIntegralCurve_zero v x,
+    IsMComplete.isMIntegralCurve_maximalIntegralCurve
+      (exist_isMIntegralCurve_of_compactSpace hv) hv x⟩⟩
+
+end Unique

@@ -15,9 +15,11 @@ public import Mathlib.Geometry.Manifold.Notation
 at `z`, the value of `v` at the chart preimage of `z`, transported into the chart by
 `tangentCoordChange`. A solution of the chart equation `ġ = v_p (g)` that stays in the interior
 of the chart target is carried back by the inverse chart to an integral curve of `v`
-(`isMIntegralCurveOn_extChartAt_symm_comp`). On a manifold without boundary the chart field is as
-regular as `v` at the chart point of `p` (`VectorField.contDiffAt_writtenInExtChartAt`), and near
-it when `v` is `C^n` near `p` (`VectorField.eventually_contDiffAt_writtenInExtChartAt`).
+(`isMIntegralCurveOn_extChartAt_symm_comp`). The chart field is as regular as `v` within the model
+range at the chart point of `p`, boundary and corners included
+(`VectorField.contDiffWithinAt_writtenInExtChartAt`); on a manifold without boundary it is so at
+that point (`VectorField.contDiffAt_writtenInExtChartAt`), and near it when `v` is `C^n` near `p`
+(`VectorField.eventually_contDiffAt_writtenInExtChartAt`).
 
 ## Main definitions
 
@@ -27,7 +29,7 @@ it when `v` is `C^n` near `p` (`VectorField.eventually_contDiffAt_writtenInExtCh
 
 * `hasMFDerivAt_extChartAt_symm_comp`, `isMIntegralCurveOn_extChartAt_symm_comp`: solutions of
   the chart equation are integral curves.
-* `VectorField.contDiffAt_writtenInExtChartAt`,
+* `VectorField.contDiffWithinAt_writtenInExtChartAt`, `VectorField.contDiffAt_writtenInExtChartAt`,
   `VectorField.eventually_contDiffAt_writtenInExtChartAt`: regularity of the chart field.
 
 ## TODO
@@ -126,16 +128,23 @@ lemma isMIntegralCurveOn_extChartAt_symm_comp {g : ℝ → E} {p : M} {s : Set �
 
 namespace VectorField
 
+/-- The chart field of a vector field `C^n` at the base point `p` of the chart is `C^n` within the
+model range at the chart point of `p`, boundary and corners included. -/
+theorem contDiffWithinAt_writtenInExtChartAt {n : WithTop ℕ∞} {p : M}
+    (hv : CMDiffAt n (T% v) p) :
+    ContDiffWithinAt ℝ n (writtenInExtChartAt I p v) (range I) (extChartAt I p p) := by
+  rw [contMDiffAt_iff] at hv
+  rw [writtenInExtChartAt_eq_extChartAt_snd]
+  exact hv.2.snd
+
 /-- The chart field of a vector field `C^n` at the base point `p` of the chart is `C^n` at the
 chart point of `p`, for every `n`: it is the second component of the tangent bundle chart readout
 of the section `x ↦ (x, v x)`. -/
 theorem contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : WithTop ℕ∞} {p : M}
     (hv : CMDiffAt n (T% v) p) :
-    ContDiffAt ℝ n (writtenInExtChartAt I p v) (extChartAt I p p) := by
-  rw [contMDiffAt_iff] at hv
-  obtain ⟨_, hv⟩ := hv
-  rw [writtenInExtChartAt_eq_extChartAt_snd]
-  exact (hv.contDiffAt (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)).snd
+    ContDiffAt ℝ n (writtenInExtChartAt I p v) (extChartAt I p p) :=
+  (contDiffWithinAt_writtenInExtChartAt hv).contDiffAt
+    (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)
 
 /-- The chart field of a vector field `C^n` near `p` is `C^n` near the chart point of `p`, for
 every `n : ℕ∞`: for finite `n` from the base point, and for `n = ∞` from the chart readout of the

@@ -39,8 +39,8 @@ Every `C²` field has, near every point, a `C²` local flow
 globalized to a family on all of `ℝ × M` by a bump function), so a `C²` field is Killing iff the
 stages of some, equivalently every, local flow of it are isometries
 (`isKilling_iff_forall_exists_inner_mfderiv_slice`, `isKilling_iff_forall_inner_mfderiv_slice`).
-The flow of a complete Killing field preserves the metric (`IsKilling.inner_mfderiv_flow`), and
-for a smooth one every `IsMComplete.flowDiffeomorph t` is an isometric immersion
+The maximal flow of a complete Killing field preserves the metric (`IsKilling.inner_mfderiv_flow`),
+and for a smooth one every `IsMComplete.flowDiffeomorph t` is an isometric immersion
 (`IsKilling.isIsometricImmersion_flowDiffeomorph`).
 
 ## Main statements
@@ -469,21 +469,26 @@ theorem isKilling_iff_forall_inner_mfderiv_slice (hX : CMDiff 2 (T% X)) :
   exact h _ _ (isOpen_Ioo.prod hUo) (fun y _ ↦ hF2 y) hflow hF0 x _ isOpen_Ioo isPreconnected_Ioo
     h0ε (fun t ht ↦ ⟨ht, hxU⟩) t ht u v
 
-/-- The flow of a complete `C²` Killing field preserves the metric: every time-`t` map `φ_t`
-satisfies `⟪dφ_t u, dφ_t v⟫ = ⟪u, v⟫`. The flow is a jointly `C²` family through the identity
-whose orbits are integral curves for all times (`IsMComplete.contMDiff_uncurry_flow`), so
-`IsKilling.inner_mfderiv_slice` applies with `D = ℝ × M`. -/
+/-- The maximal flow of a complete `C²` Killing field preserves the metric: every time-`t` map
+`φ_t` satisfies `⟪dφ_t u, dφ_t v⟫ = ⟪u, v⟫`. The flow is a jointly `C²` family through the
+identity whose orbits are integral curves for all times
+(`IsMComplete.contMDiff_maximalIntegralCurve`), so `IsKilling.inner_mfderiv_slice` applies with
+`D = ℝ × M`. -/
 theorem IsKilling.inner_mfderiv_flow (hK : IsKilling I X) (hX : CMDiff 2 (T% X))
     (hc : IsMComplete X) (t : ℝ) (x : M) (u v : TangentSpace I x) :
-    inner ℝ (mfderiv I I (fun y ↦ hc.flow t y) x u) (mfderiv I I (fun y ↦ hc.flow t y) x v) =
+    inner ℝ (mfderiv I I (fun y ↦ maximalIntegralCurve X y t) x u)
+        (mfderiv I I (fun y ↦ maximalIntegralCurve X y t) x v) =
       inner ℝ u v := by
   have : IsManifold I ((2 : ℕ∞) : WithTop ℕ∞) M := .of_le (n := 2) (by exact_mod_cast le_rfl)
-  have hF : ContMDiff (𝓘(ℝ).prod I) I 2 (fun q : ℝ × M ↦ hc.flow q.1 q.2) := by
-    exact_mod_cast hc.contMDiff_uncurry_flow (n := 2) (by norm_num) (by exact_mod_cast hX)
-  exact hK.inner_mfderiv_slice (F := ⟨fun q ↦ hc.flow q.1 q.2, hF.of_le one_le_two⟩) isOpen_univ
-    (fun y _ ↦ hF y) (fun y _ ↦ (hc.isMIntegralCurve_flow y.2).isMIntegralCurveAt y.1)
-    hc.flow_zero isOpen_univ isPreconnected_univ (mem_univ 0) (fun _ _ ↦ mem_univ _)
-    (mem_univ t) u v
+  have hF : ContMDiff (𝓘(ℝ).prod I) I 2 fun q : ℝ × M ↦ maximalIntegralCurve X q.2 q.1 := by
+    exact_mod_cast hc.contMDiff_maximalIntegralCurve (n := 2) (by norm_num)
+      (by exact_mod_cast hX)
+  exact hK.inner_mfderiv_slice (F := ⟨fun q ↦ maximalIntegralCurve X q.2 q.1, hF.of_le one_le_two⟩)
+    isOpen_univ (fun y _ ↦ hF y)
+    (fun y _ ↦
+      (hc.isMIntegralCurve_maximalIntegralCurve (hX.of_le one_le_two) y.2).isMIntegralCurveAt y.1)
+    (maximalIntegralCurve_zero X) isOpen_univ isPreconnected_univ (mem_univ 0)
+    (fun _ _ ↦ mem_univ _) (mem_univ t) u v
 
 /-- The time-`t` maps of the flow of a complete smooth Killing field are isometries: every
 `IsMComplete.flowDiffeomorph t` is an isometric immersion (O'Neill, Proposition 9.23). -/

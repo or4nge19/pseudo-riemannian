@@ -133,6 +133,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Quadrature
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.SturmComparison
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.Viability
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.VolterraOperator
 public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric.TanhAdd
@@ -175,6 +176,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.DiscreteProd
