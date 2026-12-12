@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Radical
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Isometry
@@ -70,20 +71,20 @@ real quadratic form whose polar form is nondegenerate. This is `ofBilinForm (ass
 continuity is automatic in finite dimension. -/
 @[reducible] noncomputable def ofQuadraticForm (Q : QuadraticForm ℝ E)
     (hQ : (associated Q).Nondegenerate) : PseudoInnerProductSpace ℝ E :=
-  ofBilinForm E (associated Q) ⟨QuadraticMap.associated_isSymm ℝ Q⟩ hQ
+  ofBilinForm (associated Q) ⟨QuadraticMap.associated_isSymm ℝ Q⟩ hQ.1
 
 variable (Q : QuadraticForm ℝ E) (hQ : (associated Q).Nondegenerate)
 
 /-- The pairing of `ofQuadraticForm Q` is the polar form of `Q`, by definition. -/
 theorem ofQuadraticForm_inner (x y : E) :
     letI := ofQuadraticForm Q hQ
-    inner ℝ x y = associated Q x y :=
+    pseudoInner ℝ x y = associated Q x y :=
   rfl
 
 /-- The square of a vector under `ofQuadraticForm Q` is `Q x`. -/
 theorem ofQuadraticForm_inner_self (x : E) :
     letI := ofQuadraticForm Q hQ
-    inner ℝ x x = Q x :=
+    pseudoInner ℝ x x = Q x :=
   associated_eq_self_apply ℝ Q x
 
 /-- The quadratic form of `ofQuadraticForm Q` is `Q`. -/
@@ -91,13 +92,13 @@ theorem toQuadraticForm_ofQuadraticForm :
     letI := ofQuadraticForm Q hQ
     toQuadraticForm E = Q :=
   letI := ofQuadraticForm Q hQ
-  QuadraticMap.ext fun x ↦ (toQuadraticForm_apply x).trans (ofQuadraticForm_inner_self Q hQ x)
+  QuadraticMap.ext fun x ↦ (toQuadraticForm_apply E x).trans (ofQuadraticForm_inner_self Q hQ x)
 
 /-- `ofQuadraticForm Q` is `ofBilinForm B` for any symmetric nondegenerate `B` equal to the polar
 form of `Q`: the two constructions agree, so a model built from a bilinear form is an instance. -/
 theorem ofQuadraticForm_eq_ofBilinForm {B : LinearMap.BilinForm ℝ E} (hs : B.IsSymm)
     (hn : B.Nondegenerate) (hQB : associated Q = B) :
-    ofQuadraticForm Q hQ = ofBilinForm E B hs hn := by
+    ofQuadraticForm Q hQ = ofBilinForm B ⟨LinearMap.BilinForm.isSymm_def.mp hs⟩ hn.1 := by
   subst hQB
   rfl
 
@@ -105,7 +106,7 @@ theorem ofQuadraticForm_eq_ofBilinForm {B : LinearMap.BilinForm ℝ E} (hs : B.I
 polar form of `x ↦ B x x` (`associated_left_inverse`). -/
 theorem ofBilinForm_eq_ofQuadraticForm (B : LinearMap.BilinForm ℝ E) (hs : B.IsSymm)
     (hn : B.Nondegenerate) :
-    ofBilinForm E B hs hn = ofQuadraticForm B.toQuadraticMap
+    ofBilinForm B ⟨LinearMap.BilinForm.isSymm_def.mp hs⟩ hn.1 = ofQuadraticForm B.toQuadraticMap
       (by rwa [associated_left_inverse ℝ (LinearMap.BilinForm.isSymm_def.mp hs)]) :=
   (ofQuadraticForm_eq_ofBilinForm _ _ hs hn
     (associated_left_inverse ℝ (LinearMap.BilinForm.isSymm_def.mp hs))).symm
@@ -131,7 +132,7 @@ variable {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : ∀ i, w i ≠ 0)
 theorem ofQuadraticForm_weightedSumSquares_inner [DecidableEq ι] (x y : ι → ℝ) :
     letI := ofQuadraticForm (weightedSumSquares ℝ w)
       (QuadraticForm.nondegenerate_associated_weightedSumSquares_iff.mpr hw)
-    inner ℝ x y = x ⬝ᵥ (Matrix.diagonal w *ᵥ y) := by
+    pseudoInner ℝ x y = x ⬝ᵥ (Matrix.diagonal w *ᵥ y) := by
   rw [ofQuadraticForm_inner, QuadraticForm.associated_weightedSumSquares, Matrix.toBilin'_apply']
 
 /-- The index of `∑ wᵢ xᵢ²` counts the negative weights (Mathlib's
@@ -162,10 +163,11 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
 /-- The polar form of `v ↦ ⟪v, v⟫` is the pairing. -/
 theorem associated_toQuadraticForm (u w : E) :
-    QuadraticMap.associated (R := ℝ) (toQuadraticForm E) u w = inner ℝ u w := by
+    QuadraticMap.associated (R := ℝ) (toQuadraticForm E) u w = pseudoInner ℝ u w := by
   rw [QuadraticMap.associated_apply, Module.End.smul_def,
     QuadraticMap.half_moduleEnd_apply_eq_half_smul]
-  simp only [toQuadraticForm_apply, inner_add_left, inner_add_right, inner_comm w u, smul_eq_mul,
+  simp only [toQuadraticForm_apply, pseudoInner_add_left, pseudoInner_add_right,
+    real_pseudoInner_comm u w, smul_eq_mul,
     invOf_eq_inv]
   ring
 
@@ -173,7 +175,7 @@ variable (E) in
 /-- The polar form of `v ↦ ⟪v, v⟫` is nondegenerate. -/
 theorem separatingLeft_associated_toQuadraticForm :
     (QuadraticMap.associated (R := ℝ) (toQuadraticForm E)).SeparatingLeft :=
-  fun u hu ↦ eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ by
+  fun u hu ↦ eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ by
     rw [← associated_toQuadraticForm]
     exact hu w
 
@@ -182,7 +184,7 @@ pseudo-inner product spaces of the same dimension and the same index are linearl
 (`QuadraticForm.equivalent_of_finrank_eq_of_sigNeg_eq`). -/
 theorem exists_linearEquiv_inner_eq [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
     (hdim : Module.finrank ℝ E = Module.finrank ℝ F) (hidx : index E = index F) :
-    ∃ L : E ≃ₗ[ℝ] F, ∀ u w : E, inner ℝ (L u) (L w) = inner ℝ u w := by
+    ∃ L : E ≃ₗ[ℝ] F, ∀ u w : E, pseudoInner ℝ (L u) (L w) = pseudoInner ℝ u w := by
   obtain ⟨e⟩ := QuadraticForm.equivalent_of_finrank_eq_of_sigNeg_eq
     (separatingLeft_associated_toQuadraticForm E) (separatingLeft_associated_toQuadraticForm F)
     hdim hidx

@@ -444,9 +444,9 @@ the coordinate statement
 geodesics (`CovariantDerivative.exp_smul_velocity`). -/
 theorem exists_inner_mfderiv_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∀ v ∈ ball (0 : E) r, ∀ w : E,
-      inner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v v)
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v v)
           (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v w) =
-        inner ℝ (show TangentSpace I p from v) (show TangentSpace I p from w) := by
+        pseudoInner ℝ (show TangentSpace I p from v) (show TangentSpace I p from w) := by
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
   obtain ⟨r, hr, G, hGn, hGT, hGz, hG0, hray, hread⟩ := hcov.exists_extChartAt_exp hn p
   set φ := extChartAt I p with hφ

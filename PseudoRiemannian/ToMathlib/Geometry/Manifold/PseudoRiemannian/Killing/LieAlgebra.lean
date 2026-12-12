@@ -53,9 +53,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 `X ⟪σ, τ⟫ = ⟪[X, σ], τ⟫ + ⟪σ, [X, τ]⟫` at points where `σ` and `τ` are differentiable. -/
 theorem IsKilling.mvfderiv_inner_eq (hX : IsKilling I X)
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
-    d% (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
-      inner ℝ (mlieBracket I X σ x) (τ x) +
-        inner ℝ (σ x) (mlieBracket I X τ x) := by
+    d% (fun y ↦ pseudoInner ℝ (σ y) (τ y)) x (X x) =
+      pseudoInner ℝ (mlieBracket I X σ x) (τ x) +
+        pseudoInner ℝ (σ x) (mlieBracket I X τ x) := by
   have h := lieDerivativeMetric_apply (X := X) hσ hτ
   rw [hX.lieDerivativeMetric_eq_zero] at h
   change 0 = _ at h
@@ -90,18 +90,18 @@ theorem IsKilling.lieDerivativeMetric_mlieBracket_apply (hX : IsKilling I X)
     rw [hfg.mfderiv_eq, hfg.self_of_nhds]
     rfl
   have heq (W : ∀ y : M, TangentSpace I y) (hW : IsKilling I W) :
-      (fun y ↦ d% (fun z ↦ inner ℝ (σ z) (τ z)) y (W y)) =ᶠ[𝓝 x]
-        fun y ↦ inner ℝ (mlieBracket I W σ y) (τ y) +
-          inner ℝ (σ y) (mlieBracket I W τ y) := by
+      (fun y ↦ d% (fun z ↦ pseudoInner ℝ (σ z) (τ z)) y (W y)) =ᶠ[𝓝 x]
+        fun y ↦ pseudoInner ℝ (mlieBracket I W σ y) (τ y) +
+          pseudoInner ℝ (σ y) (mlieBracket I W τ y) := by
     filter_upwards [hσd, hτd] with y hσy hτy
     exact hW.mvfderiv_inner_eq hσy hτy
   have houter (U W : ∀ y : M, TangentSpace I y) (hU : IsKilling I U)
       (hW : IsKilling I W) (hW₂ : CMDiffAt 2 (T% W) x) :
-      d% (fun y ↦ d% (fun z ↦ inner ℝ (σ z) (τ z)) y (W y)) x (U x) =
-        inner ℝ (mlieBracket I U (mlieBracket I W σ) x) (τ x) +
-        inner ℝ (mlieBracket I W σ x) (mlieBracket I U τ x) +
-        (inner ℝ (mlieBracket I U σ x) (mlieBracket I W τ x) +
-          inner ℝ (σ x) (mlieBracket I U (mlieBracket I W τ) x)) := by
+      d% (fun y ↦ d% (fun z ↦ pseudoInner ℝ (σ z) (τ z)) y (W y)) x (U x) =
+        pseudoInner ℝ (mlieBracket I U (mlieBracket I W σ) x) (τ x) +
+        pseudoInner ℝ (mlieBracket I W σ x) (mlieBracket I U τ x) +
+        (pseudoInner ℝ (mlieBracket I U σ x) (mlieBracket I W τ x) +
+          pseudoInner ℝ (σ x) (mlieBracket I U (mlieBracket I W τ) x)) := by
     have hDσ : MDiffAt (T% (mlieBracket I W σ)) x :=
       (hW₂.mlieBracket_vectorField (m := 1) hσ (by norm_num)).mdifferentiableAt one_ne_zero
     have hDτ : MDiffAt (T% (mlieBracket I W τ)) x :=
@@ -118,8 +118,8 @@ theorem IsKilling.lieDerivativeMetric_mlieBracket_apply (hX : IsKilling I X)
     hX₂ hY₂ hσ
   have hJτ := leibniz_identity_mlieBracket_apply' (by simp : minSmoothness ℝ 2 ≤ 2)
     hX₂ hY₂ hτ
-  rw [hJσ, hJτ, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right] at hXY
+  rw [hJσ, hJτ, pseudoInner_add_left,
+    pseudoInner_add_right] at hXY
   rw [lieDerivativeMetric_apply hσx hτx]
   linarith
 

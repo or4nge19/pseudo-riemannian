@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullFocusing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 public meta import Lean.Util.CollectAxioms
 public meta import Lean.Elab.Command
 
@@ -23,7 +24,9 @@ generator `t ↦ ((R - t) e₀, t)` their Gram determinant is `(R - t)⁴`.
 Every hypothesis of `CovariantDerivative.hasDerivAt_cutArea`,
 `CovariantDerivative.hasDerivAt_arealRadius`, `CovariantDerivative.raychaudhuri_nullScreen_le`,
 `CovariantDerivative.affine_duration_lt_of_negative_expansion` and
-`CovariantDerivative.clock_comparison_of_null_congruence` holds on this congruence. The clock
+`CovariantDerivative.clock_comparison_of_null_congruence` holds on this congruence; the two
+Lorentzian ones, stated in coindex one, are applied to the metric `-g`
+(`PseudoRiemannian.negMetric`), with the same connection. The clock
 comparison is saturated by the areal radius `R - t`, so its rigidity clause proves the cone
 shear-free; the focusing bound is the arrival time `R - a` at the vertex.
 -/
@@ -42,7 +45,7 @@ local notation "I" => 𝓘(ℝ, V)
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 instance : IsContMDiffPseudoRiemannianBundle I 1 V (TangentSpace I : V → Type _) :=
-  ⟨(pseudoRiemannianMetricVectorSpace V).metric,
+  ⟨(pseudoRiemannianMetricVectorSpace V).pseudoInner,
     (pseudoRiemannianMetricVectorSpace V).contMDiff.of_le le_top, fun _ _ _ ↦ rfl⟩
 
 /-- The Minkowski form `⟪(x, t), (x', t')⟫ = ⟪x, x'⟫ - t t'`; the tangent spaces carry it. -/
@@ -153,7 +156,8 @@ theorem g_dℓ_comm (y u w : V) : g u (dℓ y w) = g w (dℓ y u) := by
 
 /-- The rotations are skew: `⟪x, rot i x⟫ = 0`. -/
 theorem inner_rot_self (i : Fin 2) (x : F) : inner ℝ x (rot i x) = 0 := by
-  simp [rot, EuclideanSpace.inner_single_right, mul_comm]
+  simp [rot, inner_sub_right, real_inner_smul_right, EuclideanSpace.inner_single_right,
+    mul_comm]
 
 theorem rot_e₀ (i : Fin 2) : rot i e₀ = EuclideanSpace.single i.succ 1 := by
   simp [rot, e₀]
@@ -182,8 +186,10 @@ theorem connL_gen (i : Fin 2) (R t : ℝ) :
     connL i (gen R t) = ((R - t) • EuclideanSpace.single i.succ 1, 0) := by
   simp [connL, gen_fst, rot_e₀]
 
-theorem cutGram_gen (R t : ℝ) :
-    cutGram conn (gen R t) = ((R - t) ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+theorem gram_gen (R t : ℝ) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R t))
+        (conn j (gen R t))) = ((R - t) ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   ext i j
   change g (connL i (gen R t)) (connL j (gen R t)) = _
   rw [g_apply, connL_gen, connL_gen]
@@ -195,13 +201,15 @@ theorem cutGram_gen (R t : ℝ) :
     ring
   · simp [h]
 
-theorem det_cutGram_gen (R t : ℝ) : (cutGram conn (gen R t)).det = (R - t) ^ 4 := by
-  rw [cutGram_gen, Matrix.det_smul, Matrix.det_one, Fintype.card_fin]
+theorem det_gram_gen (R t : ℝ) : (Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det = (R - t) ^ 4 := by
+  rw [gram_gen, Matrix.det_smul, Matrix.det_one, Fintype.card_fin]
   ring
 
-theorem areaRadius_gen {R t : ℝ} (ht : t ≤ R) : √(√((cutGram conn (gen R t)).det)) = R - t := by
+theorem areaRadius_gen {R t : ℝ} (ht : t ≤ R) : √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det)) = R - t := by
   have h := sub_nonneg.mpr ht
-  rw [det_cutGram_gen, show (R - t) ^ 4 = ((R - t) ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity),
+  rw [det_gram_gen, show (R - t) ^ 4 = ((R - t) ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity),
     Real.sqrt_sq h]
 
 /-! ### Adapted frames along the generator -/
@@ -309,7 +317,7 @@ theorem fields_gen {t : ℝ} (ht : t < R) :
       MDifferentiableAt 𝓘(ℝ) I (gen R) t ∧
       (velocity I (gen R) t).2 = ℓT (gen R t) ∧ (trivialTangent ℝ V).torsion (gen R t) = 0 ∧
       (∀ᶠ y in 𝓝 (gen R t), trivialTangent ℝ V ℓT y (ℓT y) = 0) ∧
-      (∀ᶠ y in 𝓝 (gen R t), inner ℝ (ℓT y) (ℓT y) = 0) := by
+      (∀ᶠ y in 𝓝 (gen R t), pseudoInner ℝ (ℓT y) (ℓT y) = 0) := by
   have hy := gen_fst_ne_zero ht
   refine ⟨contMDiffAt_vectorSpace_iff_contDiffAt.mpr (contDiffAt_ℓ hy),
     mdifferentiableAt_gen R t, ?_, ?_, ?_, ?_⟩
@@ -362,15 +370,15 @@ theorem divergence_ℓ {y : V} (hy : y.1 ≠ 0) :
   exact trace_dℓ hy
 
 theorem inner_cov_comm_gen {t : ℝ} (ht : t < R) (u w : TangentSpace I (gen R t)) :
-    inner ℝ u (trivialTangent ℝ V ℓT (gen R t) w) =
-      inner ℝ w (trivialTangent ℝ V ℓT (gen R t) u) := by
+    pseudoInner ℝ u (trivialTangent ℝ V ℓT (gen R t) w) =
+      pseudoInner ℝ w (trivialTangent ℝ V ℓT (gen R t) u) := by
   rw [cov_ℓ (gen_fst_ne_zero ht), cov_ℓ (gen_fst_ne_zero ht)]
   exact g_dℓ_comm _ u w
 
 theorem twist_gen {t : ℝ} (ht : t < R) (v w : TangentSpace I (gen R t)) :
-    inner ℝ (trivialTangent ℝ V ℓT (gen R t) v) w =
-      inner ℝ v (trivialTangent ℝ V ℓT (gen R t) w) := by
-  rw [PseudoInnerProductSpace.inner_comm]
+    pseudoInner ℝ (trivialTangent ℝ V ℓT (gen R t) v) w =
+      pseudoInner ℝ v (trivialTangent ℝ V ℓT (gen R t) w) := by
+  rw [real_pseudoInner_comm]
   exact inner_cov_comm_gen ht w v
 
 theorem ℓT_ne_zero (y : V) : ℓT y ≠ 0 := fun h ↦
@@ -387,16 +395,20 @@ theorem cut_gen {t : ℝ} (ht : t < R) :
     fun i ↦ ⟨(frame_screen _ _ i).trans (connL_gen i R t).symm, mdifferentiableAt_conn i _,
       mlieBracket_ℓ_conn (gen_fst_ne_zero ht) i⟩⟩
 
-theorem det_cutGram_gen_pos {t : ℝ} (ht : t < R) : 0 < (cutGram conn (gen R t)).det := by
-  rw [det_cutGram_gen]
+theorem det_gram_gen_pos {t : ℝ} (ht : t < R) : 0 < (Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det := by
+  rw [det_gram_gen]
   exact pow_pos (sub_pos.mpr ht) 4
 
 /-! ### The four optical theorems on the cone -/
 
 /-- **Area transport on the cone** (`CovariantDerivative.hasDerivAt_cutArea`). -/
 theorem hasDerivAt_cutArea_gen {t : ℝ} (ht : t < R) :
-    HasDerivAt (fun s ↦ √((cutGram conn (gen R s)).det))
-      (√((cutGram conn (gen R t)).det) * (trivialTangent ℝ V).divergence ℓT (gen R t)) t := by
+    HasDerivAt (fun s ↦ √((Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R s)) (conn j (gen R s))).det))
+      (√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t))
+          (conn j (gen R t))).det) * (trivialTangent ℝ V).divergence ℓT (gen R t)) t := by
   obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := fields_gen ht
   obtain ⟨hl, hnormal, hE⟩ := cut_gen ht
   exact (trivialTangent ℝ V).hasDerivAt_cutArea isPseudoMetricCompatible_trivialTangent
@@ -419,14 +431,21 @@ theorem raychaudhuri_gen {t : ℝ} (ht : t < R) :
     mvfderiv I ((trivialTangent ℝ V).divergence ℓT) (gen R t) (ℓT (gen R t)) ≤
       -((trivialTangent ℝ V).divergence ℓT (gen R t) ^ 2 / 2) := by
   obtain ⟨hx, -, -, htor, hg, hn⟩ := fields_gen ht
-  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le isPseudoMetricCompatible_trivialTangent
-    htor hx hg hn (ℓT_ne_zero _) (index_tangent _)
+  have hm := (isPseudoMetricCompatible_rescaleMetric_iff (trivialTangent ℝ V) (-1)).mpr
+    isPseudoMetricCompatible_trivialTangent
+  have hn' : ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
+    hn.mono fun y hy ↦ by rw [PseudoInnerProductSpace.pseudoInner_rescale, hy, mul_zero]
+  have hind : (letI := negMetric I V;
+      PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
+    (coindex_negMetric _).trans (index_tangent _)
+  have htw (v w : TangentSpace I (gen R t)) := congrArg (fun r : ℝ ↦ -1 * r) (twist_gen ht v w)
+  let _ := negMetric I V
+  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le hm htor hx hg hn' (ℓT_ne_zero _) hind
     (by rw [ricci_trivialTangent]; exact le_rfl)
-    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff
-      isPseudoMetricCompatible_trivialTangent
-      (hx.mdifferentiableAt two_ne_zero) hn _).mpr fun v w ↦ twist_gen ht v w)
+    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff hm
+      (hx.mdifferentiableAt two_ne_zero) hn' _).mpr fun v w ↦ htw v w)
   have hd : Module.finrank ℝ (PseudoInnerProductSpace.NullScreen (ℓT (gen R t))) = 2 := by
-    rw [PseudoInnerProductSpace.finrank_nullScreen ⟨hn.self_of_nhds, ℓT_ne_zero _⟩]
+    rw [PseudoInnerProductSpace.finrank_nullScreen ⟨hn'.self_of_nhds, ℓT_ne_zero _⟩]
     show Module.finrank ℝ V - 2 = 2
     rw [finrank_V]
   have h1 := h.1
@@ -451,14 +470,26 @@ theorem affine_duration_gen (hab : a ≤ b) (hb : b < R) :
     exact (sub_pos.mpr (ht.2.trans_lt hb)).ne'
   have hθa : (trivialTangent ℝ V).divergence ℓT (gen R a) = -2 / (R - a) :=
     hdiv a (left_mem_Icc.mpr hab)
+  have hm := (isPseudoMetricCompatible_rescaleMetric_iff (trivialTangent ℝ V) (-1)).mpr
+    isPseudoMetricCompatible_trivialTangent
+  have hn' (t : ℝ) (ht : t < R) :
+      ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
+    (fields_gen ht).2.2.2.2.2.mono fun y hy ↦ by
+      rw [PseudoInnerProductSpace.pseudoInner_rescale, hy, mul_zero]
+  have hind (t : ℝ) : (letI := negMetric I V;
+      PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
+    (coindex_negMetric _).trans (index_tangent _)
+  have htw (t : ℝ) (ht : t < R) (v w : TangentSpace I (gen R t)) :=
+    congrArg (fun r : ℝ ↦ -1 * r) (twist_gen ht v w)
+  let _ := negMetric I V
   refine ⟨affine_duration_lt_of_negative_expansion (cov := trivialTangent ℝ V) (X := ℓT)
-    (γ := gen R) (by rw [finrank_V]; norm_num) isPseudoMetricCompatible_trivialTangent hc
+    (γ := gen R) (by rw [finrank_V]; norm_num) hm hc
     (by rw [hθa]; exact div_neg_of_neg_of_pos (by norm_num) (sub_pos.mpr ha))
     (fun t ht ↦ by
-      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := fields_gen (ht.2.trans hb)
-      exact ⟨h1, h2, h3, h4, h5, h6, ℓT_ne_zero _⟩)
-    (fun t _ ↦ index_tangent _) (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
-    (fun t ht v w ↦ twist_gen (ht.2.trans hb) v w), ?_⟩
+      obtain ⟨h1, h2, h3, h4, h5, -⟩ := fields_gen (ht.2.trans hb)
+      exact ⟨h1, h2, h3, h4, h5, hn' t (ht.2.trans hb), ℓT_ne_zero _⟩)
+    (fun t _ ↦ hind t) (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
+    (fun t ht v w ↦ htw t (ht.2.trans hb) v w), ?_⟩
   rw [hθa, finrank_V]
   have h := (sub_pos.mpr ha).ne'
   field_simp
@@ -472,11 +503,14 @@ theorem shear_eq_zero_gen (hab : a ≤ b) (hb : b < R) :
     ∀ t ∈ Ioo a b, Matrix.traceFreePart (Matrix.screenBlock (LinearMap.toMatrix
       (frame 1 one_ne_zero) (frame 1 one_ne_zero)
         (trivialTangent ℝ V ℓT (gen R t)).toLinearMap)) = 0 := by
-  have hρ : EqOn (fun t ↦ √(√((cutGram conn (gen R t)).det))) (fun t ↦ R - t) (Icc a b) :=
+  have hρ : EqOn (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+      (conn i (gen R t)) (conn j (gen R t))).det))) (fun t ↦ R - t) (Icc a b) :=
     fun t ht ↦ areaRadius_gen (ht.2.trans hb.le)
   have hp (t : ℝ) (ht : t ∈ Ioo a b) :
-      (fun _ : ℝ ↦ (-1 : ℝ)) t = deriv (fun t ↦ √(√((cutGram conn (gen R t)).det))) t := by
-    have hev : (fun t ↦ √(√((cutGram conn (gen R t)).det))) =ᶠ[𝓝 t] fun s ↦ R - s := by
+      (fun _ : ℝ ↦ (-1 : ℝ)) t = deriv (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t)) (conn j (gen R t))).det))) t := by
+    have hev : (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R t)) (conn j (gen R t))).det))) =ᶠ[𝓝 t] fun s ↦ R - s := by
       filter_upwards [Iio_mem_nhds (ht.2.trans hb)] with s hs using areaRadius_gen hs.le
     rw [hev.deriv_eq]
     simp
@@ -490,8 +524,10 @@ theorem shear_eq_zero_gen (hab : a ≤ b) (hb : b < R) :
     (fun t ht i j ↦ inner_cov_comm_gen (ht.2.trans hb) _ _)
     (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
     (fun _ ↦ -1) ((continuousOn_const.sub continuousOn_id).congr hρ) continuousOn_const hp
-  have he : (fun t ↦ √(√((cutGram conn (gen R t)).det))) b -
-      (fun t ↦ √(√((cutGram conn (gen R t)).det))) a = -1 * (b - a) := by
+  have he : (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+      (conn i (gen R t)) (conn j (gen R t))).det))) b -
+      (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t)) (conn j (gen R t))).det))) a = -1 * (b - a) := by
     rw [hρ (right_mem_Icc.mpr hab), hρ (left_mem_Icc.mpr hab)]
     show (R - b) - (R - a) = -1 * (b - a)
     ring

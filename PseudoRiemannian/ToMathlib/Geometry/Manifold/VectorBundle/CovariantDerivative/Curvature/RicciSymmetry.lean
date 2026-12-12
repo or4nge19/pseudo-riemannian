@@ -78,12 +78,13 @@ theorem IsPseudoMetricCompatible.trace_curvatureTensor (hcov : cov.IsPseudoMetri
     (x : M) (u v : TangentSpace I x) :
     LinearMap.trace ℝ (V x) (cov.curvatureTensor x u v).toLinearMap = 0 := by
   have : FiniteDimensional ℝ (V x) := VectorBundle.finiteDimensional ℝ F V x
-  have hskew : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V x)).toBilinForm.IsSkewAdjoint
+  have hskew : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V x)).toBilinForm.IsSkewAdjoint
       (cov.curvatureTensor x u v).toLinearMap := by
     intro w z
-    change PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (cov.curvatureTensor x u v w) z =
-      PseudoInnerProductSpace.innerSL (𝕜 := ℝ) w (-cov.curvatureTensor x u v z)
-    rw [map_neg, PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply]
+    change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (cov.curvatureTensor x u v w) z =
+      PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) w (-cov.curvatureTensor x u v z)
+    rw [map_neg, PseudoInnerProductSpace.pseudoInnerSL_apply,
+      PseudoInnerProductSpace.pseudoInnerSL_apply]
     exact hcov.inner_curvatureTensor x u v w z
   exact hskew.trace_eq_zero PseudoInnerProductSpace.toBilinForm_nondegenerate (by norm_num)
 

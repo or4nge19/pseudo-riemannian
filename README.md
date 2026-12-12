@@ -78,8 +78,10 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/JT/` | Jackiw–Teitelboim gravity on `dS₂`: field equations, bulk action principle, time orientation, causal order and `O⁺(2,1)` covariance |
 | `tests/` | Examples, countermodels and checks of the API |
 
-On each fibre, `PseudoInnerProductSpace` is a symmetric bilinear form whose musical map to the
-continuous dual is injective; in finite dimension it is an isomorphism
+On each fibre, `PseudoInnerProductSpace 𝕜 E` is a continuous, conjugate-symmetric, nondegenerate
+form `pseudoInner 𝕜 v w` over `ℝ` or `ℂ`. It does not extend `Inner`, so an inner product and an
+indefinite form coexist on one space, and on an inner product space the form is Mathlib's `inner`
+(`pseudoInner_eq_inner`). In finite dimension the form identifies `E` with its continuous dual
 (`PseudoInnerProductSpace.flatEquiv`). For positive inner products, Mathlib's Riesz map
 `InnerProductSpace.toDualMap` is surjective exactly when the space is complete
 (`InnerProductSpace.surjective_toDualMap_iff_completeSpace`).
@@ -111,7 +113,10 @@ outside dimension two, for instance); Lorentzian and four-dimensional statements
 The curvature tensor is *R*(*X*, *Y*) = ∇<sub>*X*</sub>∇<sub>*Y*</sub> −
 ∇<sub>*Y*</sub>∇<sub>*X*</sub> − ∇<sub>[*X*, *Y*]</sub>, the negative of O'Neill's; Ricci and
 scalar curvature agree with his. The Laplacian is div grad, the d'Alembertian in Lorentzian
-signature. Lorentzian means index one, signature (−, +, …, +). A time orientation
+signature. Lorentzian means coindex one, signature (+, −, …, −), as in Physlib, and timelike
+means ⟪*v*, *v*⟫ > 0; O'Neill's statements, in the signature (−, +, …, +), transfer by *g* ↦ −*g*
+(`PseudoRiemannian.negMetric`), and the physics files keep their mostly-plus metrics and state
+their causal claims for −*g*. A time orientation
 (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is defined only for
 Lorentzian metrics, and its causal relations depend only on its timecones. On the curved surface
 `dS₂` the tangential projection of the ambient time is one (`PseudoRiemannian.JT.ambientTime`):

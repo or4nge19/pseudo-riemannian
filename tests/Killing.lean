@@ -43,7 +43,7 @@ theorem contMDiff_linearField (A : P →L[ℝ] P) (n : ℕ∞ω) :
   exact A.contDiff
 
 theorem inner_model (x : P) (u v : P) :
-    inner ℝ ((fromTangentSpace (𝕜 := ℝ) x).symm u)
+    pseudoInner ℝ ((fromTangentSpace (𝕜 := ℝ) x).symm u)
       ((fromTangentSpace (𝕜 := ℝ) x).symm v) = u.1 * v.1 - u.2 * v.2 := by
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ u v = _
   simp only [PseudoInnerProductSpace.prodDiffSL_apply, Real.inner_apply]
@@ -61,7 +61,7 @@ theorem lieDerivativeMetric_linearField (A : P →L[ℝ] P) (x : P) (u v : P) :
       apply contMDiffAt_vectorSpace_iff_contDiffAt.mpr
       exact contDiffAt_const
     exact hc.mdifferentiableAt one_ne_zero
-  have hinner : (fun y : P ↦ inner ℝ (C u y) (C v y)) =
+  have hinner : (fun y : P ↦ pseudoInner ℝ (C u y) (C v y)) =
       fun _ : P ↦ u.1 * v.1 - u.2 * v.2 := funext fun y ↦ inner_model y u v
   have hbr (w : P) : VectorField.mlieBracket I (linearField A) (C w) x =
       (fromTangentSpace (𝕜 := ℝ) x).symm (-A w) := by
@@ -144,7 +144,7 @@ theorem translation_isKilling (a : P) : IsKilling I (translation a) := by
       VectorField.mlieBracketWithin_eq_lieBracketWithin]
     change VectorField.lieBracketWithin ℝ (fun _ : P ↦ a) (fun _ ↦ w) Set.univ x = 0
     simp [VectorField.lieBracketWithin]
-  have hi : (fun y : P ↦ inner ℝ (translation u y) (translation v y)) =
+  have hi : (fun y : P ↦ pseudoInner ℝ (translation u y) (translation v y)) =
       fun _ : P ↦ u.1 * v.1 - u.2 * v.2 := funext fun y ↦ inner_model y u v
   rw [lieDerivativeMetric_apply
     ((contMDiff_translation u 1).mdifferentiable one_ne_zero x)

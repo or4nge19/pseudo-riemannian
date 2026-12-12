@@ -63,7 +63,7 @@ segment. On the cone of an event `(u, e)` it reads `a(T) sin χ(T) ≤ (∫_u^T 
 * `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull_sphere`,
   `PseudoRiemannian.RobertsonWalker.clock_comparison_coneGenerator`: the clock inequality on the
   cone, and on the cone of an event.
-* `PseudoRiemannian.RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField`,
+* `PseudoRiemannian.RobertsonWalker.sqrt_sqrt_det_gram_radialCutField`,
   `PseudoRiemannian.RobertsonWalker.hasDerivAt_deriv_mul_sin_radialNull`,
   `PseudoRiemannian.RobertsonWalker.clock_comparison_radialNull`: the same in dimension four.
 
@@ -173,7 +173,7 @@ theorem velocity_eq_radialNull {a : ℝ → ℝ} {e n : V} (he : ‖e‖ = 1) (h
   exact ⟨hm, velocity_eq_nullLift hm (velocity_eq_smul_unitTime (τ := Prod.fst ∘ γ) hτ) hv2⟩
 
 variable [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
   [∀ x : ↥J × Metric.sphere (0 : V) 1,
     PseudoInnerProductSpace ℝ (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 m)) x)]
@@ -185,12 +185,13 @@ include hW
 
 /-- The pairing of the radial null field with a vertical lift is the pairing on the sphere. -/
 theorem inner_radialNull_liftF (K : Π p : Metric.sphere (0 : V) 1, TangentSpace (𝓡 m) p) :
-    inner ℝ (radialNull J m a e x) (liftF 𝓘(ℝ, ℝ) (𝓡 m) K x) =
-      inner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x.2)
+    pseudoInner ℝ (radialNull J m a e x) (liftF 𝓘(ℝ, ℝ) (𝓡 m) K x) =
+      pseudoInner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V)))
+        x.2)
         (K x.2) := by
   have hf0 := hW.ne_zero x.1
-  rw [radialNull, nullLift_apply, liftF_apply, PseudoInnerProductSpace.inner_add_left,
-    hW.inner_inlT_inrT, hW.inner_inrT_inrT, PseudoInnerProductSpace.real_inner_smul_left]
+  rw [radialNull, nullLift_apply, liftF_apply, pseudoInner_add_left,
+    hW.inner_inlT_inrT, hW.inner_inrT_inrT, real_pseudoInner_smul_left]
   field_simp
   ring
 
@@ -198,15 +199,15 @@ include hg
 
 /-- The radial field is null off the poles. -/
 theorem inner_radialNull (he : ‖e‖ = 1) (hx : inner ℝ e (x.2 : V) ^ 2 < 1) :
-    inner ℝ (radialNull J m a e x) (radialNull J m a e x) = 0 :=
+    pseudoInner ℝ (radialNull J m a e x) (radialNull J m a e x) = 0 :=
   inner_nullLift hg hW (inner_gradient_arccos_inner_sphere (m := m) he hx)
 
 /-- The pairing of the radial null field with `∂̃_t` is `⟪∂̃_t, k⟫ = -1 / a`. -/
 theorem inner_liftB_unitTime_radialNull :
-    inner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 m) (F := Metric.sphere (0 : V) 1) (unitTime J) x)
+    pseudoInner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 m) (F := Metric.sphere (0 : V) 1) (unitTime J) x)
       (radialNull J m a e x) = -(a x.1)⁻¹ := by
-  rw [radialNull, nullLift_apply, liftB_apply, PseudoInnerProductSpace.inner_add_right,
-    hW.inner_inlT_inlT, hW.inner_inlT_inrT, PseudoInnerProductSpace.inner_smul_right,
+  rw [radialNull, nullLift_apply, liftB_apply, pseudoInner_add_right,
+    hW.inner_inlT_inlT, hW.inner_inlT_inrT, pseudoInner_smul_right,
     inner_unitTime_self hg, add_zero, Function.comp_apply]
   ring
 
@@ -464,7 +465,7 @@ noncomputable def radialCutField (J : Opens ℝ) (v : Fin (m + 2) → V) (i : Fi
 end
 
 variable [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
   [∀ x : ↥J × Metric.sphere (0 : V) 1,
     PseudoInnerProductSpace ℝ (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 (m + 1))) x)]
@@ -476,8 +477,10 @@ include hW hv
 
 /-- The Gram matrix of the connecting fields along a generator is `(a sin χ)²` times the
 identity. -/
-theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) :
-    cutGram (radialCutField J v) x = ((a x.1 * sin θ) ^ 2) • (1 : Matrix (Fin m) (Fin m) ℝ) := by
+theorem gram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ
+        (radialCutField J v i x)
+        (radialCutField J v j x)) = ((a x.1 * sin θ) ^ 2) • (1 : Matrix (Fin m) (Fin m) ℝ) := by
   have h01 : (0 : Fin (m + 2)) ≠ 1 := by simp
   have hh := InnerProductGeometry.inner_cos_smul_add_sin_smul_of_orthonormal hv h01 θ
   have h1 : inner ℝ (v 1) (x.2 : V) = sin θ := by
@@ -488,7 +491,7 @@ theorem cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1
     simp [Fin.succ_ne_zero, Fin.succ_succ_ne_one]
   have hvv := orthonormal_iff_ite.mp hv
   ext i j
-  simp only [cutGram, radialCutField, liftF_apply, hW.inner_inrT_inrT,
+  simp only [Matrix.of_apply, radialCutField, liftF_apply, hW.inner_inrT_inrT,
     inner_rotationField_rotationField_sphere, h1, h2, zero_smul, sub_zero,
     _root_.real_inner_smul_left, _root_.real_inner_smul_right, hvv, Function.comp_apply,
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, Fin.succ_inj]
@@ -500,7 +503,7 @@ point `cos χ • v 0 + sin χ • v 1` of the generator, `0 ≤ sin χ`. -/
 theorem arealRadius_radialCutField (hm : m ≠ 0) (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
     (hθ : 0 ≤ sin θ) : arealRadius (radialCutField J v) x = a x.1 * sin θ := by
   have hr : 0 ≤ a x.1 * sin θ := mul_nonneg (hW.pos x.1).le hθ
-  rw [arealRadius, cutGram_radialCutField hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one,
+  rw [arealRadius, gram_radialCutField hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one,
     Fintype.card_fin, ← pow_mul, ← Real.rpow_natCast, ← Real.rpow_mul hr]
   have hm' : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm
   rw [show ((2 * m : ℕ) : ℝ) * (1 / (2 * m : ℝ)) = 1 by push_cast; field_simp, Real.rpow_one]
@@ -601,11 +604,11 @@ coordinates of `o` are the pairings with its screen vectors. -/
 theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1) (hθ : 0 < sin θ) :
     ∃ c o : Module.Basis (Option (Option (Fin m))) ℝ (TangentSpace Iₘ x),
       (c none = radialNull J (m + 1) a (v 0) x ∧
-        (∀ u, c.repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) x) u) ∧
+        (∀ u, c.repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) x) u) ∧
         ∀ i, c (some (some i)) = radialCutField J v i x) ∧
       (o none = radialNull J (m + 1) a (v 0) x ∧
-        (∀ u, o.repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) x) u) ∧
-        (∀ i u, o.repr u (some (some i)) = inner ℝ (o (some (some i))) u) ∧
+        (∀ u, o.repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) x) u) ∧
+        (∀ i u, o.repr u (some (some i)) = pseudoInner ℝ (o (some (some i))) u) ∧
         ∀ i, o (some (some i)) = (a x.1 * sin θ)⁻¹ • radialCutField J v i x) := by
   have hvv := orthonormal_iff_ite.mp hv
   have he : ‖v 0‖ = 1 := hv.1 0
@@ -617,19 +620,19 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
   have hr : a x.1 * sin θ ≠ 0 := (mul_pos ha hθ).ne'
   set k := radialNull J (m + 1) a (v 0) x with hk
   set n : TangentSpace Iₘ x := a x.1 • liftB 𝓘(ℝ, ℝ) (𝓡 (m + 1)) (unitTime J) x with hn
-  have hkk : inner ℝ k k = 0 := inner_radialNull hg hW he hx'
-  have hkn : inner ℝ k n = -1 := by
-    rw [hn, PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_comm,
+  have hkk : pseudoInner ℝ k k = 0 := inner_radialNull hg hW he hx'
+  have hkn : pseudoInner ℝ k n = -1 := by
+    rw [hn, pseudoInner_smul_right, real_pseudoInner_comm,
       inner_liftB_unitTime_radialNull hg hW]
     field_simp
-  have hkw (i : Fin m) : inner ℝ k (radialCutField J v i x) = 0 := by
-    rw [hk, radialCutField, inner_radialNull_liftF hW, PseudoInnerProductSpace.inner_comm]
+  have hkw (i : Fin m) : pseudoInner ℝ k (radialCutField J v i x) = 0 := by
+    rw [hk, radialCutField, inner_radialNull_liftF hW, real_pseudoInner_comm]
     exact inner_rotationField_gradient_arccos_inner_sphere (by simp [hvv])
       (by simp [hvv, (Fin.succ_ne_zero i.succ).symm]) hx'
-  have hnw (i : Fin m) : inner ℝ (radialCutField J v i x) n = 0 := by
-    rw [hn, radialCutField, liftF_apply, liftB_apply, PseudoInnerProductSpace.inner_smul_right,
+  have hnw (i : Fin m) : pseudoInner ℝ (radialCutField J v i x) n = 0 := by
+    rw [hn, radialCutField, liftF_apply, liftB_apply, pseudoInner_smul_right,
       hW.inner_inrT_inlT, mul_zero]
-  have hG := cutGram_radialCutField hW hv hx
+  have hG := gram_radialCutField hW hv hx
   have hdim : Module.finrank ℝ (TangentSpace Iₘ x) = Fintype.card (Fin m) + 2 := by
     change Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin (m + 1))) = _
     simp only [Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin,
@@ -638,21 +641,20 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
   obtain ⟨c, hc0, hc1, hc2⟩ := PseudoInnerProductSpace.exists_basis_of_null_cut hkk
     (by rw [hkn]; norm_num) hkw
     (by
-      change (cutGram (radialCutField J v) x).det ≠ 0
       rw [hG, Matrix.det_smul, Matrix.det_one, mul_one]
       exact pow_ne_zero _ (pow_ne_zero 2 hr)) hdim
-  have hkw' (i : Fin m) : inner ℝ k ((a x.1 * sin θ)⁻¹ • radialCutField J v i x) = 0 := by
-    rw [PseudoInnerProductSpace.inner_smul_right, hkw, mul_zero]
-  have hww (i j : Fin m) : inner ℝ ((a x.1 * sin θ)⁻¹ • radialCutField J v i x)
+  have hkw' (i : Fin m) : pseudoInner ℝ k ((a x.1 * sin θ)⁻¹ • radialCutField J v i x) = 0 := by
+    rw [pseudoInner_smul_right, hkw, mul_zero]
+  have hww (i j : Fin m) : pseudoInner ℝ ((a x.1 * sin θ)⁻¹ • radialCutField J v i x)
       ((a x.1 * sin θ)⁻¹ • radialCutField J v j x) = if i = j then 1 else 0 := by
     have h := congrFun (congrFun hG i) j
-    simp only [cutGram, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
-    rw [PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, h]
+    simp only [Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h
+    rw [real_pseudoInner_smul_left, pseudoInner_smul_right, h]
     split_ifs <;> field_simp
   obtain ⟨o, ho0, ho1, ho2⟩ := PseudoInnerProductSpace.exists_basis_of_null_cut hkk
     (by rw [hkn]; norm_num) hkw'
     (by
-      have : (Matrix.of fun i j : Fin m ↦ inner ℝ ((a x.1 * sin θ)⁻¹ • radialCutField J v i x)
+      have : (Matrix.of fun i j : Fin m ↦ pseudoInner ℝ ((a x.1 * sin θ)⁻¹ • radialCutField J v i x)
           ((a x.1 * sin θ)⁻¹ • radialCutField J v j x)) = 1 := by
         ext i j
         rw [Matrix.of_apply, hww, Matrix.one_apply]
@@ -667,9 +669,9 @@ theorem exists_basis_radialNull (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 
       (by rw [ho0, ho1]; exact hkn) (fun i ↦ by rw [ho0, ho2]; exact hkw' i) u
   · refine PseudoInnerProductSpace.repr_some_some_eq_inner o (fun i ↦ ?_) (fun i ↦ ?_)
       (fun i j ↦ ?_) u i
-    · rw [ho0, ho2, PseudoInnerProductSpace.inner_comm]
+    · rw [ho0, ho2, real_pseudoInner_comm]
       exact hkw' i
-    · rw [ho1, ho2, PseudoInnerProductSpace.real_inner_smul_left, hnw, mul_zero]
+    · rw [ho1, ho2, real_pseudoInner_smul_left, hnw, mul_zero]
     · rw [ho2, ho2]
       exact hww i j
 
@@ -731,18 +733,18 @@ theorem exists_frames_radialNull
           (∀ᶠ y in 𝓝 (γ s),
             cov (radialNull J (m + 1) a (v 0)) y (radialNull J (m + 1) a (v 0) y) = 0) ∧
           (∀ᶠ y in 𝓝 (γ s),
-            inner ℝ (radialNull J (m + 1) a (v 0) y) (radialNull J (m + 1) a (v 0) y) = 0)) ∧
+            pseudoInner ℝ (radialNull J (m + 1) a (v 0) y) (radialNull J (m + 1) a (v 0) y) = 0)) ∧
         ((c s) none = radialNull J (m + 1) a (v 0) (γ s) ∧
-          (∀ u, (c s).repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
+          (∀ u, (c s).repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
           ∀ i, (c s) (some (some i)) = radialCutField J v i (γ s) ∧
             MDiffAt (T% (radialCutField J v i)) (γ s) ∧
             mlieBracket Iₘ (radialNull J (m + 1) a (v 0)) (radialCutField J v i) (γ s) = 0) ∧
         ((o s) none = radialNull J (m + 1) a (v 0) (γ s) ∧
-          (∀ u, (o s).repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
-          ∀ i u, (o s).repr u (some (some i)) = inner ℝ ((o s) (some (some i))) u) ∧
-        (∀ i j : Fin m, inner ℝ (o s (some (some i)))
+          (∀ u, (o s).repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
+          ∀ i u, (o s).repr u (some (some i)) = pseudoInner ℝ ((o s) (some (some i))) u) ∧
+        (∀ i j : Fin m, pseudoInner ℝ (o s (some (some i)))
             (cov (radialNull J (m + 1) a (v 0)) (γ s) (o s (some (some j)))) =
-          inner ℝ (o s (some (some j)))
+          pseudoInner ℝ (o s (some (some j)))
             (cov (radialNull J (m + 1) a (v 0)) (γ s) (o s (some (some i))))) ∧
         Matrix.traceFreePart (Matrix.screenBlock (LinearMap.toMatrix (o s) (o s)
           (cov (radialNull J (m + 1) a (v 0)) (γ s)).toLinearMap)) = 0 := by
@@ -762,11 +764,11 @@ theorem exists_frames_radialNull
   have hfr : ∀ s, ∃ c o : Module.Basis (Option (Option (Fin m))) ℝ (TangentSpace Iₘ (γ s)),
       s ∈ Ioo l₀ l₁ →
       (c none = radialNull J (m + 1) a (v 0) (γ s) ∧
-        (∀ u, c.repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
+        (∀ u, c.repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
         ∀ i, c (some (some i)) = radialCutField J v i (γ s)) ∧
       (o none = radialNull J (m + 1) a (v 0) (γ s) ∧
-        (∀ u, o.repr u (some none) = -inner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
-        (∀ i u, o.repr u (some (some i)) = inner ℝ (o (some (some i))) u) ∧
+        (∀ u, o.repr u (some none) = -pseudoInner ℝ (radialNull J (m + 1) a (v 0) (γ s)) u) ∧
+        (∀ i u, o.repr u (some (some i)) = pseudoInner ℝ (o (some (some i))) u) ∧
         ∀ i, o (some (some i)) = (a (γ s).1 * sin (χ s))⁻¹ • radialCutField J v i (γ s)) :=
     fun s ↦ by
       by_cases hs : s ∈ Ioo l₀ l₁
@@ -790,7 +792,7 @@ theorem exists_frames_radialNull
     exact cov_radialNull_smul_radialCutField hW hv hcov (hx s hs) (hsin s hs)
       ((ha' s hs).differentiableAt two_ne_zero) j _
   have hoo (s : ℝ) (hs : s ∈ Ioo l₀ l₁) (i j : Fin m) :
-      inner ℝ (o s (some (some i))) (o s (some (some j))) = if i = j then 1 else 0 := by
+      pseudoInner ℝ (o s (some (some i))) (o s (some (some j))) = if i = j then 1 else 0 := by
     have h := (hco s hs).2.2.2.1 i (o s (some (some j)))
     rw [← h]
     simp [Finsupp.single_apply, eq_comm]
@@ -831,8 +833,8 @@ theorem exists_frames_radialNull
       mlieBracket_radialNull_liftF_rotationField (by simp [hvv])
         (by simp [hvv, (Fin.succ_ne_zero i.succ).symm])
         ((ha' s hs).differentiableAt two_ne_zero) (ha0 _) (hx' s hs)⟩⟩
-  · rw [hκ s hs j, hκ s hs i, PseudoInnerProductSpace.inner_smul_right,
-      PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_comm]
+  · rw [hκ s hs j, hκ s hs i, pseudoInner_smul_right,
+      pseudoInner_smul_right, real_pseudoInner_comm]
   · have : Matrix.screenBlock (LinearMap.toMatrix (o s) (o s)
         (cov (radialNull J (m + 1) a (v 0)) (γ s)).toLinearMap) =
         ((a (γ s).1 ^ 2)⁻¹ * (cos (χ s) / sin (χ s) + deriv a (γ s).1)) •
@@ -840,7 +842,7 @@ theorem exists_frames_radialNull
       ext i j
       simp only [Matrix.screenBlock, Matrix.submatrix_apply, LinearMap.toMatrix_apply,
         ContinuousLinearMap.coe_coe, (hco s hs).2.2.2.1, hκ s hs j,
-        PseudoInnerProductSpace.inner_smul_right, hoo s hs, Matrix.smul_apply, Matrix.one_apply,
+        pseudoInner_smul_right, hoo s hs, Matrix.smul_apply, Matrix.one_apply,
         smul_eq_mul]
     rw [this, Matrix.traceFreePart_smul_one]
 
@@ -1099,7 +1101,7 @@ variable {J : Opens ℝ} {V : Type*} [NormedAddCommGroup V] [InnerProductSpace �
 local notation "I₄" => ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 3)
 
 variable [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
   [∀ x : ↥J × Metric.sphere (0 : V) 1, PseudoInnerProductSpace ℝ (TangentSpace I₄ x)]
   {a : ℝ → ℝ} (hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1)
@@ -1111,12 +1113,13 @@ include hW hv
 /-- The areal radius of the light cone in dimension four is `a sin χ`: the fourth root of the
 Gram determinant of the two connecting fields at the point `cos χ • v 0 + sin χ • v 1` of the
 generator, `0 ≤ sin χ`. It is `arealRadius_radialCutField` for `m = 2`. -/
-theorem sqrt_sqrt_det_cutGram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
+theorem sqrt_sqrt_det_gram_radialCutField (hx : (x.2 : V) = cos θ • v 0 + sin θ • v 1)
     (hθ : 0 ≤ sin θ) :
-    √(√((cutGram (radialCutField J v) x).det)) = a x.1 * sin θ := by
+    √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (radialCutField J v i x) (radialCutField J v j x)).det)) = a x.1 * sin θ := by
   have h := arealRadius_radialCutField (m := 2) hW hv two_ne_zero hx hθ
   rwa [arealRadius_eq_sqrt_sqrt (Fintype.card_fin 2) (by
-    rw [cutGram_radialCutField (m := 2) hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one]
+    rw [gram_radialCutField (m := 2) hW hv hx, Matrix.det_smul, Matrix.det_one, mul_one]
     positivity)] at h
 
 include hg

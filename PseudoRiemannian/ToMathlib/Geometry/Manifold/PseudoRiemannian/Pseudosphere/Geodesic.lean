@@ -23,7 +23,9 @@ on the pseudosphere and `w ⊥ x`,
   space),
 * `x + t w` if `⟪w, w⟫ = 0` (a null line of `V`),
 so every initial velocity is attained by a geodesic defined on all of `ℝ`, with values in the plane
-spanned by its initial position and velocity: pseudospheres are geodesically complete. By
+spanned by its initial position and velocity: pseudospheres are geodesically complete. De Sitter
+space is the pseudosphere of `c > 0` in O'Neill's signature `(-, +, …, +)` and of `c < 0` in the
+signature `(+, -, …, -)`; in both the words spacelike and timelike above keep their meaning. By
 uniqueness of geodesics (`CovariantDerivative.eqOn_of_acceleration_eq_zero`), every geodesic is a
 plane section: on a connected parameter domain it stays in the plane spanned by its position and
 velocity at any time. This is O'Neill's Proposition 4.28 in every signature and for both signs of
@@ -56,7 +58,10 @@ are exchanged, as O'Neill notes after 4.28.
 public section
 
 open Bundle Module Set NormedSpace CovariantDerivative
-open scoped Manifold ContDiff Topology RealInnerProductSpace
+open scoped Manifold ContDiff Topology
+
+/-- The pseudo-inner product, written as Mathlib writes a real inner product. -/
+local notation "⟪" x ", " y "⟫" => pseudoInner ℝ x y
 
 namespace PseudoRiemannian.pseudosphere
 
@@ -103,10 +108,10 @@ omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
 `⟪x, x⟫ = ⟪w, w⟫ = c` and `w ⊥ x`. -/
 theorem cos_smul_add_sin_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0)
     (hw : ⟪w, w⟫ = c) (θ : ℝ) : Real.cos θ • x + Real.sin θ • w ∈ pseudosphere V c := by
-  have hwx : ⟪w, x⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hxw
+  have hwx : ⟪w, x⟫ = 0 := by rw [real_pseudoInner_comm]; exact hxw
   rw [mem_pseudosphere]
-  simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+  simp only [pseudoInner_add_left, pseudoInner_add_right,
+    real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
     hxw, hwx, hw]
   linear_combination c * Real.cos_sq_add_sin_sq θ
 
@@ -115,10 +120,10 @@ omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
 `⟪w, w⟫ = -c` and `w ⊥ x`. -/
 theorem cosh_smul_add_sinh_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0)
     (hw : ⟪w, w⟫ = -c) (θ : ℝ) : Real.cosh θ • x + Real.sinh θ • w ∈ pseudosphere V c := by
-  have hwx : ⟪w, x⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hxw
+  have hwx : ⟪w, x⟫ = 0 := by rw [real_pseudoInner_comm]; exact hxw
   rw [mem_pseudosphere]
-  simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+  simp only [pseudoInner_add_left, pseudoInner_add_right,
+    real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
     hxw, hwx, hw]
   linear_combination c * Real.cosh_sq_sub_sinh_sq θ
 
@@ -127,24 +132,24 @@ omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
 `w ⊥ x`. -/
 theorem add_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0) (hw : ⟪w, w⟫ = 0)
     (s : ℝ) : x + s • w ∈ pseudosphere V c := by
-  have hwx : ⟪w, x⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hxw
+  have hwx : ⟪w, x⟫ = 0 := by rw [real_pseudoInner_comm]; exact hxw
   rw [mem_pseudosphere]
-  simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+  simp only [pseudoInner_add_left, pseudoInner_add_right,
+    real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
     hxw, hwx, hw]
   ring
 
 /-- Ellipses are geodesics (O'Neill, Proposition 4.28, case of a definite plane): through
 `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = c`, the curve
 `u ↦ cos (a (u - t₀)) x + sin (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared speed
-`a² c`. In de Sitter space (`c > 0`) these are the spacelike geodesics. -/
+`a² c`. In de Sitter space these are the spacelike geodesics. -/
 theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = c) (a t₀ : ℝ)
     (hγ : ∀ u, (γ u : V) = Real.cos (a * (u - t₀)) • (x : V) + Real.sin (a * (u - t₀)) • w)
     (t : ℝ) : cov.acceleration γ t = 0 := by
   have hx : ⟪(x : V), x⟫ = c := x.2
-  have hwx : ⟪w, (x : V)⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hxw
+  have hwx : ⟪w, (x : V)⟫ = 0 := by rw [real_pseudoInner_comm]; exact hxw
   have harg (u : ℝ) : HasDerivAt (fun u ↦ a * (u - t₀)) a u := by
     simpa using ((hasDerivAt_id u).sub_const t₀).const_mul a
   have hσ (u : ℝ) : HasDerivAt
@@ -164,8 +169,8 @@ theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaCon
   have hk : ⟪(-Real.sin (a * (u - t₀)) * a) • (x : V) + (Real.cos (a * (u - t₀)) * a) • w,
       (-Real.sin (a * (u - t₀)) * a) • (x : V) + (Real.cos (a * (u - t₀)) * a) • w⟫ =
       a ^ 2 * c := by
-    simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+    simp only [pseudoInner_add_left, pseudoInner_add_right,
+      real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
       hxw, hwx, hw]
     linear_combination a ^ 2 * c * Real.sin_sq_add_cos_sq (a * (u - t₀))
   rw [hk, show a ^ 2 * c / c = a ^ 2 by field_simp [NeZero.ne c]]
@@ -174,14 +179,14 @@ theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaCon
 /-- Hyperbolas are geodesics (O'Neill, Proposition 4.28, case of an indefinite plane):
 through `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = -c`, the curve
 `u ↦ cosh (a (u - t₀)) x + sinh (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared
-speed `-a² c`. In de Sitter space (`c > 0`) these are the timelike geodesics. -/
+speed `-a² c`. In de Sitter space these are the timelike geodesics. -/
 theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = -c) (a t₀ : ℝ)
     (hγ : ∀ u, (γ u : V) = Real.cosh (a * (u - t₀)) • (x : V) + Real.sinh (a * (u - t₀)) • w)
     (t : ℝ) : cov.acceleration γ t = 0 := by
   have hx : ⟪(x : V), x⟫ = c := x.2
-  have hwx : ⟪w, (x : V)⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hxw
+  have hwx : ⟪w, (x : V)⟫ = 0 := by rw [real_pseudoInner_comm]; exact hxw
   have harg (u : ℝ) : HasDerivAt (fun u ↦ a * (u - t₀)) a u := by
     simpa using ((hasDerivAt_id u).sub_const t₀).const_mul a
   have hσ (u : ℝ) : HasDerivAt
@@ -201,8 +206,8 @@ theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsPseudoLeviCivitaC
   have hk : ⟪(Real.sinh (a * (u - t₀)) * a) • (x : V) + (Real.cosh (a * (u - t₀)) * a) • w,
       (Real.sinh (a * (u - t₀)) * a) • (x : V) + (Real.cosh (a * (u - t₀)) * a) • w⟫ =
       -(a ^ 2 * c) := by
-    simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+    simp only [pseudoInner_add_left, pseudoInner_add_right,
+      real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
       hxw, hwx, hw]
     linear_combination -(a ^ 2 * c) * Real.cosh_sq_sub_sinh_sq (a * (u - t₀))
   rw [hk, show -(-(a ^ 2 * c) / c) = a ^ 2 by field_simp [NeZero.ne c]]
@@ -282,8 +287,8 @@ theorem exists_acceleration_eq_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     set w := a⁻¹ • w₀
     have hxw' : ⟪(x : V), w⟫ = 0 := by simp [w, hxw]
     have hww : ⟪w, w⟫ = -c := by
-      simp only [w, PseudoInnerProductSpace.real_inner_smul_left,
-        PseudoInnerProductSpace.inner_smul_right]
+      simp only [w, real_pseudoInner_smul_left,
+        pseudoInner_smul_right]
       field_simp [NeZero.ne c, ha.ne']
       rw [ha2]
       field_simp [NeZero.ne c]
@@ -320,8 +325,8 @@ theorem exists_acceleration_eq_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     set w := a⁻¹ • w₀
     have hxw' : ⟪(x : V), w⟫ = 0 := by simp [w, hxw]
     have hww : ⟪w, w⟫ = c := by
-      simp only [w, PseudoInnerProductSpace.real_inner_smul_left,
-        PseudoInnerProductSpace.inner_smul_right]
+      simp only [w, real_pseudoInner_smul_left,
+        pseudoInner_smul_right]
       field_simp [NeZero.ne c, ha.ne']
       rw [ha2]
       field_simp [NeZero.ne c]

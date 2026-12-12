@@ -35,12 +35,13 @@ is the metric-free divergence of the raised tensor, `div h = div (♯ ∘ h)`.
 * `CovariantDerivative.divergenceBilin_smul`, `CovariantDerivative.divergenceBilin_smulRight`:
   `div (f h)(v) = f div h (v) + h(v, grad f)` and
   `div (α ⊗ β)(v) = (∇_{β♯} α)(v) + α(v) tr (∇β)♯`.
-* `CovariantDerivative.IsPseudoMetricCompatible.homBundle_innerSL`: a metric connection makes the
-  metric parallel.
+* `CovariantDerivative.IsPseudoMetricCompatible.homBundle_pseudoInnerSL`: a metric connection makes
+  the metric parallel.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_divergenceHom`:
   `div h = div (♯ ∘ h)` for the divergence `CovariantDerivative.divergenceHom` of `Hom(TM, TM)`.
 * `CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_metricTrace`: `d (tr_g h) = tr_g (∇ h)`.
-* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_smul_innerSL`: `div (f g) = df`.
+* `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL`:
+  `div (f g) = df`.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergence_sharpL`: the divergence of a current,
   `div ((T(V, ·))♯) = (div T)(V) + tr_g T(∇V, ·)`.
 * `CovariantDerivative.IsPseudoMetricCompatible.contMDiffOn_divergenceBilin`: the divergence of a
@@ -55,7 +56,9 @@ is the metric-free divergence of the raised tensor, `div h = div (♯ ∘ h)`.
 
 public section
 
-open Bundle FiberBundle
+open Bundle (TotalSpace Trivial zeroSection mdifferentiableAt_zeroSection contMDiff_pseudoInnerSL
+  contMDiff_sharpL contMDiffWithinAt_section_iff)
+open FiberBundle
 open scoped Manifold ContDiff
 
 namespace CovariantDerivative
@@ -187,7 +190,7 @@ theorem divergenceBilin_smul {f : M → ℝ} (hf : MDiffAt f x) (hh : MDiffAt (T
   have hg : h x v (PseudoRiemannian.gradient I f x) = LinearMap.trace ℝ (TangentSpace I x)
       ((mvfderiv I f x).toLinearMap.smulRight (PseudoInnerProductSpace.sharpL _ (h x v))) := by
     rw [LinearMap.trace_smulRight, ContinuousLinearMap.coe_coe,
-      ← PseudoInnerProductSpace.inner_sharpL_right, PseudoRiemannian.inner_gradient_left]
+      ← PseudoInnerProductSpace.pseudoInner_sharpL_right, PseudoRiemannian.inner_gradient_left]
   rw [divergenceBilin_apply, divergenceBilin_apply, hg, ← smul_eq_mul, ← map_smul, ← map_add]
   congr 1
   ext z
@@ -223,34 +226,35 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 
 omit [FiniteDimensional ℝ E] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
 /-- The metric is a differentiable section of `Hom(TM, Hom(TM, ℝ))`. -/
-theorem mdifferentiableAt_innerSL (x : M) :
+theorem mdifferentiableAt_pseudoInnerSL (x : M) :
     MDiffAt (fun y : M ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))) x :=
-  (contMDiff_innerSL I 1 E (TangentSpace I : M → Type _) x).mdifferentiableAt one_ne_zero
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))) x :=
+  (contMDiff_pseudoInnerSL I 1 E (TangentSpace I : M → Type _) x).mdifferentiableAt one_ne_zero
 
 /-- A metric connection makes the metric parallel: the induced derivative of the metric, as a
 section of `Hom(TM, Hom(TM, ℝ))`, vanishes. -/
-theorem IsPseudoMetricCompatible.homBundle_innerSL (hcov : cov.IsPseudoMetricCompatible) (x : M) :
+theorem IsPseudoMetricCompatible.homBundle_pseudoInnerSL (hcov : cov.IsPseudoMetricCompatible)
+    (x : M) :
     cov.homBundle (cov.homBundle (trivial I M ℝ))
-      (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x = 0 := by
+      (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x = 0 := by
   ext u v w
   have hV := mdifferentiableAt_extend I E v
-  have hg := mdifferentiableAt_innerSL (I := I) x
+  have hg := mdifferentiableAt_pseudoInnerSL (I := I) x
   have h1 := cov.homBundle_apply (cov.homBundle (trivial I M ℝ)) hg hV u
   have hη : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y) (extend E v y))) x :=
-    hV.innerSL_bundle
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) (extend E v y))) x :=
+    hV.pseudoInnerSL_bundle
   have h2 := hcov.inner_cov_sharpL hη u w
   have hfun : (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y)
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y) (extend E v y))) =
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) (extend E v y))) =
       extend E v :=
-    funext fun y ↦ PseudoInnerProductSpace.sharpL_innerSL _
+    funext fun y ↦ PseudoInnerProductSpace.sharpL_pseudoInnerSL _
   rw [hfun] at h2
   have h3 := congrArg (fun L ↦ L w) h1
   simp only [sub_apply, extend_apply_self] at h3
-  rw [zero_apply, zero_apply, zero_apply, h3, ← h2, PseudoInnerProductSpace.innerSL_apply,
+  rw [zero_apply, zero_apply, zero_apply, h3, ← h2, PseudoInnerProductSpace.pseudoInnerSL_apply,
     sub_self]
 
 omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
@@ -309,16 +313,18 @@ theorem IsPseudoMetricCompatible.divergenceBilin_eq_divergenceHom
 
 /-- For a metric connection, the divergence of a function times the metric is its
 differential. -/
-theorem IsPseudoMetricCompatible.divergenceBilin_smul_innerSL (hcov : cov.IsPseudoMetricCompatible)
+theorem IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL
+    (hcov : cov.IsPseudoMetricCompatible)
     {f : M → ℝ} {x : M} (hf : MDiffAt f x) :
     cov.divergenceBilin
-      (fun y ↦ f y • PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x =
+      (fun y ↦ f y • PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x =
       mvfderiv I f x := by
   have hl := (cov.homBundle (cov.homBundle (trivial I M ℝ))).isCovariantDerivativeOnUniv.leibniz
-    (mdifferentiableAt_innerSL (I := I) x) hf
-  rw [hcov.homBundle_innerSL x] at hl
-  have hfun : (fun y ↦ f y • PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) =
-      f • fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y) := rfl
+    (mdifferentiableAt_pseudoInnerSL (I := I) x) hf
+  rw [hcov.homBundle_pseudoInnerSL x] at hl
+  have hfun : (fun y ↦ f y • PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+    TangentSpace I y)) =
+      f • fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) := rfl
   ext v
   rw [hfun, divergenceBilin_apply]
   calc _ = LinearMap.trace ℝ (TangentSpace I x) ((mvfderiv I f x).toLinearMap.smulRight v) := by
@@ -328,7 +334,7 @@ theorem IsPseudoMetricCompatible.divergenceBilin_smul_innerSL (hcov : cov.IsPseu
         simp only [add_apply, smul_apply, zero_apply, smul_zero, zero_add,
           ContinuousLinearMap.smulRight_apply, LinearMap.coe_mk, AddHom.coe_mk,
           LinearMap.smulRight_apply, ContinuousLinearMap.coe_coe, map_smul]
-        exact congrArg (mvfderiv I f x z • ·) (PseudoInnerProductSpace.sharpL_innerSL v)
+        exact congrArg (mvfderiv I f x z • ·) (PseudoInnerProductSpace.sharpL_pseudoInnerSL v)
     _ = mvfderiv I f x v := LinearMap.trace_smulRight _ _
 
 /-- The divergence of a tensor product of lowered vector fields:
@@ -337,17 +343,19 @@ theorem IsPseudoMetricCompatible.divergenceBilin_flat_smulRight_flat
     (hcov : cov.IsPseudoMetricCompatible)
     {X Y : Π x : M, TangentSpace I x} (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
     (v : TangentSpace I x) :
-    cov.divergenceBilin (fun y ↦ (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (X y)).smulRight
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (Y y))) x v =
-      inner ℝ (cov X x (Y x)) v + inner ℝ (X x) v * cov.divergence Y x := by
+    cov.divergenceBilin (fun y ↦ (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (X y)).smulRight
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (Y y))) x v =
+      pseudoInner ℝ (cov X x (Y x)) v + pseudoInner ℝ (X x) v * cov.divergence Y x := by
   have hY' : (PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
-      (cov.homBundle (trivial I M ℝ) (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (Y y)) x) =
+      (cov.homBundle (trivial I M ℝ) (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 :=
+        ℝ) (Y y)) x) =
       cov Y x := by
     ext z
     simp [hcov.homBundle_flat hY z]
-  rw [divergenceBilin_smulRight hX.innerSL_bundle hY.innerSL_bundle, hcov.homBundle_flat hX,
-    PseudoInnerProductSpace.sharpL_innerSL, PseudoInnerProductSpace.innerSL_apply,
-    PseudoInnerProductSpace.innerSL_apply, hY']
+  rw [divergenceBilin_smulRight hX.pseudoInnerSL_bundle hY.pseudoInnerSL_bundle,
+    hcov.homBundle_flat hX,
+    PseudoInnerProductSpace.sharpL_pseudoInnerSL, PseudoInnerProductSpace.pseudoInnerSL_apply,
+    PseudoInnerProductSpace.pseudoInnerSL_apply, hY']
   rfl
 
 /-- The divergence of a current: for a metric connection, a field `T` of bilinear forms and a

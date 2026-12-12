@@ -31,7 +31,7 @@ relativity this is the area deficit of Jacobson's local Rindler horizons.
 The hypotheses of `hasDerivAt_cutArea` and `raychaudhuri_null` are asked on a neighbourhood of
 `t = 0`, since `A'` must exist near `0`. The vanishing of the screen block cannot be dropped: on
 the converging light cone of Minkowski space `Ric = 0` while `det G = (R - t)⁴`
-(`MinkowskiConeTest.det_cutGram_gen`), so `A(t) = (R - t)²` and `(A(t) - A(0)) / t²` diverges.
+(`MinkowskiConeTest.det_gram_gen`), so `A(t) = (R - t)²` and `(A(t) - A(0)) / t²` diverges.
 
 ## References
 
@@ -73,13 +73,13 @@ theorem tendsto_cutArea_sub_div_sq (hm : cov.IsPseudoMetricCompatible)
     (hfields : ∀ᶠ t in 𝓝 0, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
     (hcut : ∀ᶠ t in 𝓝 0, (c t) none = X (γ t) ∧
-      (∀ v, (c t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ v, (c t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, (c t) (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
-    (hframe : o none = X (γ 0) ∧ ∀ v, o.repr v (some none) = -inner ℝ (X (γ 0)) v) :
-    let A := fun t ↦ √((cutGram e (γ t)).det)
+    (hframe : o none = X (γ 0) ∧ ∀ v, o.repr v (some none) = -pseudoInner ℝ (X (γ 0)) v) :
+    let A := fun t ↦ √((Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ t)) (e j (γ t))).det)
     let θ := cov.divergence X (γ 0)
     let σ := Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix o o (cov X (γ 0)).toLinearMap))
@@ -114,15 +114,19 @@ theorem tendsto_cutArea_sub_div_sq_of_screenBlock_eq_zero (hm : cov.IsPseudoMetr
     (hfields : ∀ᶠ t in 𝓝 0, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
     (hcut : ∀ᶠ t in 𝓝 0, (c t) none = X (γ t) ∧
-      (∀ v, (c t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ v, (c t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, (c t) (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
-    (hframe : o none = X (γ 0) ∧ ∀ v, o.repr v (some none) = -inner ℝ (X (γ 0)) v)
+    (hframe : o none = X (γ 0) ∧ ∀ v, o.repr v (some none) = -pseudoInner ℝ (X (γ 0)) v)
     (hB : (LinearMap.toMatrix o o (cov X (γ 0)).toLinearMap).screenBlock = 0) :
-    Tendsto (fun t ↦ (√((cutGram e (γ t)).det) - √((cutGram e (γ 0)).det)) / t ^ 2) (𝓝[≠] 0)
-      (𝓝 (-(√((cutGram e (γ 0)).det) * cov.ricci (γ 0) (X (γ 0)) (X (γ 0))) / 2)) := by
+    Tendsto (fun t ↦ (√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (e i (γ t)) (e j (γ t))).det) - √((Matrix.of fun i j ↦ pseudoInner ℝ
+            (e i (γ 0))
+            (e j (γ 0))).det)) / t ^ 2) (𝓝[≠] 0)
+      (𝓝 (-(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (e i (γ 0)) (e j (γ 0))).det) * cov.ricci (γ 0) (X (γ 0)) (X (γ 0))) / 2)) := by
   have h := tendsto_cutArea_sub_div_sq hm e c o hfields hcut hframe
   obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := hfields.self_of_nhds
   have hθ : cov.divergence X (γ 0) = 0 := by

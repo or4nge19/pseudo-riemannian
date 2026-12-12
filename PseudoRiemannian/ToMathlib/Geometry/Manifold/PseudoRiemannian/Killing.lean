@@ -51,7 +51,8 @@ symmetry. Along a geodesic `⟪X, γ'⟫` is constant
 
 public section
 
-open Bundle NormedSpace
+open Bundle (TotalSpace mdifferentiable_zeroSection)
+open NormedSpace
 open scoped Manifold ContDiff
 
 namespace PseudoRiemannian
@@ -100,7 +101,7 @@ torsion-free metric connection (O'Neill, Proposition 9.25). -/
 theorem isKilling_iff_cov (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0) :
     IsKilling I X ↔ MDifferentiable I I.tangent (T% X) ∧
       ∀ x (u v : TangentSpace I x),
-        inner ℝ (cov X x u) v + inner ℝ u (cov X x v) = 0 := by
+        pseudoInner ℝ (cov X x u) v + pseudoInner ℝ u (cov X x v) = 0 := by
   constructor
   · intro hX
     refine ⟨hX.1, fun x u v ↦ ?_⟩
@@ -118,12 +119,14 @@ theorem IsKilling.divergence_eq_zero (hX : IsKilling I X)
   funext x
   have h := ((isKilling_iff_cov hcov hT).mp hX).2 x
   have hskew :
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I x)).toBilinForm.IsSkewAdjoint
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+        TangentSpace I x)).toBilinForm.IsSkewAdjoint
         (cov X x).toLinearMap := by
     intro u v
-    change PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (cov X x u) v =
-      PseudoInnerProductSpace.innerSL (𝕜 := ℝ) u (-cov X x v)
-    rw [map_neg, PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply]
+    change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (cov X x u) v =
+      PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) u (-cov X x v)
+    rw [map_neg, PseudoInnerProductSpace.pseudoInnerSL_apply,
+      PseudoInnerProductSpace.pseudoInnerSL_apply]
     exact eq_neg_of_add_eq_zero_left (h u v)
   exact hskew.trace_eq_zero PseudoInnerProductSpace.toBilinForm_nondegenerate (by norm_num)
 
@@ -139,13 +142,13 @@ theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsPseudoMet
     cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (T y (X y))) x =
       cov.divergenceBilin T x (X x) := by
   rw [hcov.divergence_sharpL hTd (hX.1 x),
-    ← PseudoInnerProductSpace.metricInner_innerSL_comp_of_symm_left (hsymm x),
+    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left (hsymm x),
     PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm (hsymm x) fun u w ↦ ?_,
     add_zero]
   have h := ((isKilling_iff_cov hcov hT).mp hX).2 x u w
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-    PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply,
-    PseudoInnerProductSpace.inner_comm u (cov X x w)] at *
+    PseudoInnerProductSpace.pseudoInnerSL_apply, PseudoInnerProductSpace.pseudoInnerSL_apply,
+    real_pseudoInner_comm (cov X x w) u] at *
   linarith
 
 /-- A Killing field makes a divergence-free symmetric field of bilinear forms into a
@@ -178,7 +181,7 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
       cov.divergenceBilin T x (X x) +
         2⁻¹ * PseudoInnerProductSpace.metricInner (T x) (lieDerivativeMetric I X x) := by
   set A : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-    (PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
+    (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
       cov X x with hA
   have hL : PseudoInnerProductSpace.metricInner (T x) (lieDerivativeMetric I X x) =
       2 * PseudoInnerProductSpace.metricInner (T x) A := by
@@ -188,15 +191,15 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
           smul_apply, lieDerivativeMetric_eq_cov hcov hT hX,
           lieDerivativeMetric_eq_cov hcov hT hX, hA,
           ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-          PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply,
-          smul_eq_mul, smul_eq_mul, PseudoInnerProductSpace.inner_comm u (cov X x w),
-          PseudoInnerProductSpace.inner_comm w (cov X x u)]
+          PseudoInnerProductSpace.pseudoInnerSL_apply, PseudoInnerProductSpace.pseudoInnerSL_apply,
+          smul_eq_mul, smul_eq_mul, real_pseudoInner_comm (cov X x w) u,
+          real_pseudoInner_comm (cov X x u) w]
         ring
     rw [PseudoInnerProductSpace.metricInner_sub_right,
       PseudoInnerProductSpace.metricInner_smul_right] at h0
     linarith
   rw [hcov.divergence_sharpL hTd hX,
-    ← PseudoInnerProductSpace.metricInner_innerSL_comp_of_symm_left (hsymm x), ← hA, hL]
+    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left (hsymm x), ← hA, hL]
   ring
 
 /-- The metric Lie derivative along a gradient is twice its Hessian,
@@ -207,7 +210,7 @@ theorem lieDerivativeMetric_gradient (hcov : cov.IsPseudoMetricCompatible) (hT :
     lieDerivativeMetric I (gradient I f) x u v =
       2 * cov.hessian (CovariantDerivative.trivial I M ℝ) f x u v := by
   rw [lieDerivativeMetric_eq_cov hcov hT hf.mdifferentiableAt_gradient,
-    PseudoInnerProductSpace.inner_comm u,
+    real_pseudoInner_comm _ u,
     ← hcov.hessian_eq_inner_cov_gradient hf u v,
     ← hcov.hessian_eq_inner_cov_gradient hf v u,
     cov.hessian_trivial_symm hT hf v u]

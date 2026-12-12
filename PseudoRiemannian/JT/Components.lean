@@ -100,7 +100,7 @@ public section
 
 /-- The null frame pairs by the null form: `⟪∂_a, ∂_b⟫ = -2 (a₁ b₂ + a₂ b₁) / (1 - u v)²`. -/
 theorem inner_nullFrame (p : nullDomain) (a b : ℝ × ℝ) :
-    inner ℝ (nullFrame p a) (nullFrame p b) = nullForm p a b := by
+    pseudoInner ℝ (nullFrame p a) (nullFrame p b) = nullForm p a b := by
   rw [nullFrame, nullFrame, isIsometricImmersion_nullChart.inner_mfderiv, inner_nullDomain,
     ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply]
 
@@ -177,14 +177,15 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsPseudoLeviCivitaConnectio
   have hL (c d : ℝ) : fderiv ℝ Φ p (c, d) = c * fderiv ℝ Φ p (1, 0) + d * fderiv ℝ Φ p (0, 1) := by
     rw [show ((c, d) : ℝ × ℝ) = c • ((1 : ℝ), (0 : ℝ)) + d • ((0 : ℝ), (1 : ℝ)) by ext <;> simp,
       map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  have hg (a b : ℝ × ℝ) : inner ℝ (nullFrame p a) (nullFrame p b) =
+  have hg (a b : ℝ × ℝ) : pseudoInner ℝ (nullFrame p a) (nullFrame p b) =
       -2 * (a.1 * b.2 + a.2 * b.1) / (1 - p.1.1 * p.1.2) ^ 2 := by
     rw [inner_nullFrame, nullForm_apply]
-  have huu : inner ℝ (nullFrame p (1, 0)) (nullFrame p (1, 0)) = 0 := by rw [hg]; norm_num
-  have hvv : inner ℝ (nullFrame p (0, 1)) (nullFrame p (0, 1)) = 0 := by rw [hg]; norm_num
-  have huv : inner ℝ (nullFrame p (1, 0)) (nullFrame p (0, 1)) = -2 / (1 - p.1.1 * p.1.2) ^ 2 := by
+  have huu : pseudoInner ℝ (nullFrame p (1, 0)) (nullFrame p (1, 0)) = 0 := by rw [hg]; norm_num
+  have hvv : pseudoInner ℝ (nullFrame p (0, 1)) (nullFrame p (0, 1)) = 0 := by rw [hg]; norm_num
+  have huv : pseudoInner ℝ (nullFrame p (1, 0)) (nullFrame p (0,
+    1)) = -2 / (1 - p.1.1 * p.1.2) ^ 2 := by
     rw [hg]; norm_num
-  have huv0 : inner ℝ (nullFrame p (1, 0)) (nullFrame p (0, 1)) ≠ 0 := by
+  have huv0 : pseudoInner ℝ (nullFrame p (1, 0)) (nullFrame p (0, 1)) ≠ 0 := by
     rw [huv]; exact div_ne_zero (by norm_num) (pow_ne_zero 2 hD)
   have htr : metricTrace S = 2 * S (nullFrame p (1, 0)) (nullFrame p (0, 1)) /
       (-2 / (1 - p.1.1 * p.1.2) ^ 2) := by
@@ -208,9 +209,9 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsPseudoLeviCivitaConnectio
     rw [hessian_nullFrame hcov hΦ hφ, christoffel_nullForm p.2, hL]
     ring
   have hφx : φ (nullChart p) = Φ p := hΦ p
-  have hi (a b : TangentSpace (𝓡 2) (nullChart p)) : (PseudoInnerProductSpace.innerSL :
+  have hi (a b : TangentSpace (𝓡 2) (nullChart p)) : (PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace (𝓡 2) (nullChart p) →L[ℝ] TangentSpace (𝓡 2) (nullChart p) →L[ℝ] ℝ) a b =
-        inner ℝ a b := innerSL_apply a b
+        pseudoInner ℝ a b := pseudoInnerSL_apply a b
   rw [dilatonOperator_eq_iff_of_finrank_eq_two hcov.isPseudoMetricCompatible
     finrank_euclideanSpace_fin
     hφ]
@@ -228,7 +229,7 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsPseudoLeviCivitaConnectio
     linarith
   · rintro ⟨h1, h2, h3⟩
     have key12 : cov.hessian (trivial (𝓡 2) dS₂ ℝ) φ (nullChart p) (nullFrame p (1, 0))
-        (nullFrame p (0, 1)) = ((metricTrace S - 1 * φ (nullChart p)) * inner ℝ
+        (nullFrame p (0, 1)) = ((metricTrace S - 1 * φ (nullChart p)) * pseudoInner ℝ
           (nullFrame p (1, 0)) (nullFrame p (0, 1))) - S (nullFrame p (1, 0)) (nullFrame p (0, 1))
         := by
       have hne : -2 / (1 - p.1.1 * p.1.2) ^ 2 ≠ 0 := div_ne_zero (by norm_num) (pow_ne_zero 2 hD)
@@ -240,7 +241,7 @@ theorem dilatonOperator_nullChart_eq_iff (hcov : cov.IsPseudoLeviCivitaConnectio
     · rw [H11, huu]
       linarith
     · exact key12
-    · rw [cov.hessian_trivial_symm hcov.torsion hφ, key12, PseudoInnerProductSpace.inner_comm,
+    · rw [cov.hessian_trivial_symm hcov.torsion hφ, key12, real_pseudoInner_comm,
         hS (nullFrame p (0, 1))]
     · rw [H22, hvv]
       linarith

@@ -179,12 +179,12 @@ include hW in
 /-- The norm of the null lift: `⟪k, k⟫ = (⟪U, U⟫ + ⟪P, P⟫_F) / f²`. -/
 theorem inner_nullLift (U : Π b : B, TangentSpace IB b) (P : Π p : F, TangentSpace IF p)
     (x : B × F) :
-    inner ℝ (nullLift IB IF f U P x) (nullLift IB IF f U P x) =
-      (inner ℝ (U x.1) (U x.1) + inner ℝ (P x.2) (P x.2)) / f x.1 ^ 2 := by
+    pseudoInner ℝ (nullLift IB IF f U P x) (nullLift IB IF f U P x) =
+      (pseudoInner ℝ (U x.1) (U x.1) + pseudoInner ℝ (P x.2) (P x.2)) / f x.1 ^ 2 := by
   have hf0 := hW.ne_zero x.1
-  rw [nullLift_apply, hW.inner_inlT_add_inrT, PseudoInnerProductSpace.real_inner_smul_left,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_smul_right]
+  rw [nullLift_apply, hW.inner_inlT_add_inrT, real_pseudoInner_smul_left,
+    real_pseudoInner_smul_left, pseudoInner_smul_right,
+    pseudoInner_smul_right]
   field_simp
 
 include hW hcov hcovB hcovF
@@ -199,7 +199,7 @@ theorem cov_liftB_add_comp_fst_smul_liftF (hf : MDiffAt f x.1) (hY : MDiffAt (T%
     (v : TangentSpace IF x.2) :
     cov (liftB IB IF Y + (fun y : B × F ↦ φ y.1) • liftF IB IF V) x
         (inlT IB IF x a + inrT IB IF x v) =
-      inlT IB IF x (covB Y x.1 a - (φ x.1 * f x.1 * inner ℝ v (V x.2)) • gradient IB f x.1) +
+      inlT IB IF x (covB Y x.1 a - (φ x.1 * f x.1 * pseudoInner ℝ v (V x.2)) • gradient IB f x.1) +
         inrT IB IF x (φ x.1 • covF V x.2 v +
           (φ x.1 * mvfderiv IB f x.1 a / f x.1 + mvfderiv IB φ x.1 a) • V x.2 +
           (mvfderiv IB f x.1 (Y x.1) / f x.1) • v) := by
@@ -210,7 +210,7 @@ theorem cov_liftB_add_comp_fst_smul_liftF (hf : MDiffAt f x.1) (hY : MDiffAt (T%
   have h₂ := hW.cov_liftB_add_liftF hcov hcovB hcovF hf (Y := 0)
     (mdifferentiableAt_zeroSection ..) hV a v
   simp only [liftF_zero, liftB_zero, add_zero, zero_add, Pi.zero_apply,
-    PseudoInnerProductSpace.inner_zero_right, mul_zero, zero_smul, sub_zero, smul_zero,
+    pseudoInner_zero_right, mul_zero, zero_smul, sub_zero, smul_zero,
     CovariantDerivative.zero, map_zero, zero_div, zero_apply] at h₁ h₂
   rw [cov.isCovariantDerivativeOnUniv.add (mdifferentiableAt_liftB hY) (hφ'.smul_section hV'),
     cov.isCovariantDerivativeOnUniv.leibniz hV' hφ']
@@ -228,7 +228,7 @@ theorem cov_nullLift_self (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}
     cov (nullLift IB IF f U P) x (nullLift IB IF f U P x) =
       inlT IB IF x ((f x.1 ^ 2)⁻¹ • (covB U x.1 (U x.1) -
           (mvfderiv IB f x.1 (U x.1) / f x.1) • U x.1 -
-          (inner ℝ (P x.2) (P x.2) / f x.1) • gradient IB f x.1)) +
+          (pseudoInner ℝ (P x.2) (P x.2) / f x.1) • gradient IB f x.1)) +
         inrT IB IF x ((f x.1 ^ 4)⁻¹ • covF P x.2 (P x.2)) := by
   have hf0 := hW.ne_zero x.1
   have hfi : MDiffAt (fun b ↦ (f b)⁻¹) x.1 := hf.inv hf0
@@ -259,9 +259,9 @@ theorem cov_nullLift_self (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}
     hcovY]
   congr 1
   · congr 1
-    simp only [PseudoInnerProductSpace.real_inner_smul_left]
-    have e₁ : (f x.1 ^ 2)⁻¹ * f x.1 * ((f x.1 ^ 2)⁻¹ * inner ℝ (P x.2) (P x.2)) =
-        (f x.1 ^ 2)⁻¹ * (inner ℝ (P x.2) (P x.2) / f x.1) := by field_simp
+    simp only [real_pseudoInner_smul_left]
+    have e₁ : (f x.1 ^ 2)⁻¹ * f x.1 * ((f x.1 ^ 2)⁻¹ * pseudoInner ℝ (P x.2) (P x.2)) =
+        (f x.1 ^ 2)⁻¹ * (pseudoInner ℝ (P x.2) (P x.2) / f x.1) := by field_simp
     have e₂ : (f x.1 ^ 3)⁻¹ * mvfderiv IB f x.1 (U x.1) =
         (f x.1 ^ 2)⁻¹ * (mvfderiv IB f x.1 (U x.1) / f x.1) := by field_simp
     rw [e₁, e₂]
@@ -282,7 +282,7 @@ theorem cov_nullLift_inrT (hf : MDiffAt f x.1) {U : Π b : B, TangentSpace IB b}
     {P : Π p : F, TangentSpace IF p} (hU : MDiffAt (T% U) x.1) (hP : MDiffAt (T% P) x.2)
     (w : TangentSpace IF x.2) :
     cov (nullLift IB IF f U P) x (inrT IB IF x w) =
-      inlT IB IF x (-((f x.1)⁻¹ * inner ℝ w (P x.2)) • gradient IB f x.1) +
+      inlT IB IF x (-((f x.1)⁻¹ * pseudoInner ℝ w (P x.2)) • gradient IB f x.1) +
         inrT IB IF x ((f x.1 ^ 2)⁻¹ • (covF P x.2 w + mvfderiv IB f x.1 (U x.1) • w)) := by
   have hf0 := hW.ne_zero x.1
   have hfi : MDiffAt (fun b ↦ (f b)⁻¹) x.1 := hf.inv hf0

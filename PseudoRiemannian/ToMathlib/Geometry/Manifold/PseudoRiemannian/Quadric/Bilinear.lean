@@ -187,8 +187,8 @@ theorem homBundle_pullbackBilin (hι : IsIsometricImmersion ι) (h : IsQuadricIm
     (hBs : MDiffAt (TB% pullbackBilin I ι B) x) (z u v : TangentSpace I x) :
     cov.homBundle (cov.homBundle (trivial I M ℝ)) (pullbackBilin I ι B) x z u v =
       mvfderiv I B x z (mvfderiv I ι x u) (mvfderiv I ι x v) -
-        inner ℝ z u / c * B x (ι x) (mvfderiv I ι x v) -
-        inner ℝ z v / c * B x (mvfderiv I ι x u) (ι x) := by
+        pseudoInner ℝ z u / c * B x (ι x) (mvfderiv I ι x v) -
+        pseudoInner ℝ z v / c * B x (mvfderiv I ι x u) (ι x) := by
   set σ : Π y, TangentSpace I y := FiberBundle.extend E u
   set τ : Π y, TangentSpace I y := FiberBundle.extend E v
   have hσ : MDiffAt (T% σ) x := FiberBundle.mdifferentiableAt_extend I E u
@@ -225,20 +225,20 @@ theorem divergenceBilin_pullbackBilin (hι : IsIsometricImmersion ι)
     ((contMDiff_pullbackBilin (m := 1) (hι.contMDiff.of_le (by simp)) hB) x).mdifferentiableAt
       one_ne_zero
   set α : TangentSpace I x →L[ℝ] ℝ := B x (ι x) ∘L mvfderiv I ι x
-  set g : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ := innerSL
+  set g : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ := pseudoInnerSL
   set k : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
     D - c⁻¹ • (g v).smulRight α - (c⁻¹ * B x (mvfderiv I ι x v) (ι x)) • g
-  have hg (a b : TangentSpace I x) : g a b = inner ℝ a b := innerSL_apply (𝕜 := ℝ) a b
+  have hg (a b : TangentSpace I x) : g a b = pseudoInner ℝ a b := pseudoInnerSL_apply (𝕜 := ℝ) a b
   have hk (z w : TangentSpace I x) :
       k z w = cov.homBundle (cov.homBundle (trivial I M ℝ)) (pullbackBilin I ι B) x z v w := by
     rw [h.homBundle_pullbackBilin hι hcov (hB x |>.mdifferentiableAt one_ne_zero) hBs]
     simp only [k, α, sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
-      ContinuousLinearMap.comp_apply, smul_eq_mul, hg, PseudoInnerProductSpace.inner_comm v z, hD]
+      ContinuousLinearMap.comp_apply, smul_eq_mul, hg, real_pseudoInner_comm z v, hD]
     ring
   rw [divergenceBilin_eq_metricTrace v hk]
   simp only [k, metricTrace_sub, metricTrace_smul, metricTrace_smulRight, g,
-    metricTrace_innerSL]
-  rw [PseudoInnerProductSpace.innerSL_apply, inner_sharpL_right]
+    metricTrace_pseudoInnerSL]
+  rw [PseudoInnerProductSpace.pseudoInnerSL_apply, pseudoInner_sharpL_right]
   change metricTrace D - c⁻¹ * B x (ι x) (mvfderiv I ι x v) -
     c⁻¹ * B x (mvfderiv I ι x v) (ι x) * (Module.finrank ℝ E : ℝ) = _
   ring

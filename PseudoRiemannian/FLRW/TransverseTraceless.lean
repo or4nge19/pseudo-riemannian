@@ -71,9 +71,10 @@ local notation "S³" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 each sphere `χ = const` of `S³` it is the field `X_A = ε_A^B D_B Y` of the module docstring for
 the degree-two harmonic `Y = x₁ x₂` of `S²`. -/
 noncomputable def axialGenerators : ℝ⁴ →L[ℝ] ℝ⁴ →L[ℝ] ℝ⁴ :=
-  axialWedge ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 1 1 : ℝ⁴)).smulRight
+  axialWedge ((PseudoInnerProductSpace.pseudoInnerSL (𝕜 :=
+    ℝ) (EuclideanSpace.single 1 1 : ℝ⁴)).smulRight
       (EuclideanSpace.single 1 1 : ℝ⁴) -
-    (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 2 1 : ℝ⁴)).smulRight
+    (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (EuclideanSpace.single 2 1 : ℝ⁴)).smulRight
       (EuclideanSpace.single 2 1))
     (EuclideanSpace.single 3 1)
 
@@ -102,8 +103,7 @@ theorem isAxialFamily_axialGenerators :
   · ext i
     simp [EuclideanSpace.inner_single_left]
   · intro Z
-    simp [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right,
-      PseudoInnerProductSpace.inner_sub_left]
+    simp [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right]
   · simp [EuclideanSpace.inner_single_left]
 
 /-- For every `C²` seed, `axialTT a ψ` is transverse-traceless (symmetric, trace-free,
@@ -119,7 +119,7 @@ theorem isTransverseTraceless_axialTT {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ
   let h := isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha
   let _ := h.metric.toPseudoInnerProductSpace
   intro cov hcov
-  have he : inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) = 1 := by
+  have he : pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) = 1 := by
     simp
   have key := h.isTransverseTraceless_axialForm h.isIsometricImmersion_metric hcov
     isAxialFamily_axialGenerators (by rw [he]; exact one_ne_zero) hψ
@@ -149,7 +149,7 @@ outside `tsupport ψ`, then `axialTT a ψ p = 0`. -/
 theorem axialTT_eq_zero {a : ℝ} {ψ : ℝ → ℝ} {p : S³} (hp : a * (p : ℝ⁴) 0 ∉ tsupport ψ) :
     axialTT a ψ p = 0 := by
   have inner_single_zero_smul (a : ℝ) (p : ℝ⁴) :
-      inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • p) = a * p 0 := by
+      pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • p) = a * p 0 := by
     simp [EuclideanSpace.inner_single_left]
   have h0 : ψ (a * (p : ℝ⁴) 0) = 0 := image_eq_zero_of_notMem_tsupport hp
   have h1 : deriv ψ (a * (p : ℝ⁴) 0) = 0 :=
@@ -163,7 +163,7 @@ at the point `t e₀ + √(1 - t²) e₁`, where `ξ ≠ 0`
 theorem exists_axialTT_ne_zero {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} {t : ℝ} (ht : t ^ 2 < 1)
     (hψ : ψ (a * t) ≠ 0) : ∃ p : S³, (p : ℝ⁴) 0 = t ∧ axialTT a ψ p ≠ 0 := by
   have inner_single_zero_smul (a : ℝ) (p : ℝ⁴) :
-      inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • p) = a * p 0 := by
+      pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • p) = a * p 0 := by
     simp [EuclideanSpace.inner_single_left]
   set v : ℝ⁴ := t • EuclideanSpace.single 0 1 + √(1 - t ^ 2) • EuclideanSpace.single 1 1 with hv
   have hs : 0 < 1 - t ^ 2 := by linarith
@@ -177,15 +177,16 @@ theorem exists_axialTT_ne_zero {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} {t : 
     norm_num
   refine ⟨⟨v, hvn⟩, hv0, ?_⟩
   have h := isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha
-  have he : inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) = 1 := by simp
+  have he : pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) = 1 := by
+    simp
   have hQ : axialGenerators (a • v) (a • v) =
       (a ^ 2 * (1 - t ^ 2)) • (EuclideanSpace.single 3 1 : ℝ⁴) := by
     simp only [map_smul, smul_apply, axialGenerators, axialWedge_apply,
-      sub_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply,
-      EuclideanSpace.inner_single_left, PseudoInnerProductSpace.inner_sub_left,
-      PseudoInnerProductSpace.inner_smul_left, hv1, hv2, hv3, smul_smul]
-    simp only [map_one, one_mul, mul_zero, map_zero, zero_smul, sub_zero, starRingEnd_apply,
-      star_trivial, Real.mul_self_sqrt hs.le, zero_mul, smul_smul]
+      sub_apply, ContinuousLinearMap.smulRight_apply, pseudoInnerSL_apply, pseudoInner_eq_inner,
+      EuclideanSpace.inner_single_left, inner_sub_left, real_inner_smul_left, hv1, hv2, hv3,
+      smul_smul]
+    simp only [map_one, one_mul, mul_zero, zero_smul, sub_zero,
+      Real.mul_self_sqrt hs.le, zero_mul, smul_smul]
     congr 1
     ring
   have key := h.pullbackBilin_axialForm_ne_zero
@@ -193,17 +194,18 @@ theorem exists_axialTT_ne_zero {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} {t : 
     (ψ := ψ) isAxialFamily_axialGenerators (by rw [he]; exact one_ne_zero) ?_ ?_ ?_
   · rw [he] at key
     exact key
-  · change ψ (inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • v)) ≠ 0
+  · change ψ (pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • v)) ≠ 0
     rwa [inner_single_zero_smul, hv0]
-  · change a ^ 2 * inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) -
-      inner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • v) ^ 2 ≠ 0
+  · change a ^ 2 * pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) -
+      pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (a • v) ^ 2 ≠ 0
     rw [he, inner_single_zero_smul, hv0]
     have : a ^ 2 * 1 - (a * t) ^ 2 = a ^ 2 * (1 - t ^ 2) := by ring
     rw [this]
     exact mul_ne_zero (pow_ne_zero 2 ha) hs.ne'
-  · change inner ℝ (axialGenerators (a • v) (a • v)) (axialGenerators (a • v) (a • v)) ≠ 0
-    rw [hQ, PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right]
-    simp only [EuclideanSpace.inner_single_left, map_one, one_mul, PiLp.single_apply, ite_true]
+  · change pseudoInner ℝ (axialGenerators (a • v) (a • v)) (axialGenerators (a • v) (a • v)) ≠ 0
+    rw [hQ, real_pseudoInner_smul_left, pseudoInner_smul_right]
+    simp only [pseudoInner_eq_inner, EuclideanSpace.inner_single_left, map_one, one_mul,
+      PiLp.single_apply, ite_true]
     have h2 : a ^ 2 * (1 - t ^ 2) ≠ 0 := mul_ne_zero (pow_ne_zero 2 ha) hs.ne'
     simpa using mul_ne_zero h2 h2
 

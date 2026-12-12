@@ -237,8 +237,9 @@ skewness of `R` is differentiated with the parallel metric. Every signature is a
 theorem IsPseudoMetricCompatible.inner_homBundle_curvatureTensor
     (hcov : cov.IsPseudoMetricCompatible)
     (x : M) (z a b c d : TangentSpace I x) :
-    inner ℝ (cov.homBundle (cov.homBundle (cov.homBundle cov)) cov.curvatureTensor x z a b c) d =
-      -inner ℝ c
+    pseudoInner ℝ (cov.homBundle (cov.homBundle (cov.homBundle cov)) cov.curvatureTensor x z a b c)
+      d =
+      -pseudoInner ℝ c
         (cov.homBundle (cov.homBundle (cov.homBundle cov)) cov.curvatureTensor x z a b d) := by
   have hA := mdifferentiableAt_extend I E a
   have hB := mdifferentiableAt_extend I E b
@@ -250,8 +251,8 @@ theorem IsPseudoMetricCompatible.inner_homBundle_curvatureTensor
   have e₂ := homBundle_curvatureTensor_apply cov cov hA hB hD z
   have d₁ := hcov.mvfderiv_inner_eq (extend E z) hP hD
   have d₂ := hcov.mvfderiv_inner_eq (extend E z) hC hQ
-  have hneg : (fun y ↦ inner ℝ (cov.curvatureTensor y (extend E a y) (extend E b y)
-      (extend E c y)) (extend E d y)) = -fun y ↦ inner ℝ (extend E c y)
+  have hneg : (fun y ↦ pseudoInner ℝ (cov.curvatureTensor y (extend E a y) (extend E b y)
+      (extend E c y)) (extend E d y)) = -fun y ↦ pseudoInner ℝ (extend E c y)
         (cov.curvatureTensor y (extend E a y) (extend E b y) (extend E d y)) := by
     funext y
     exact hcov.inner_curvatureTensor y _ _ _ _
@@ -262,7 +263,7 @@ theorem IsPseudoMetricCompatible.inner_homBundle_curvatureTensor
   have s₃ := hcov.inner_curvatureTensor x a b (cov (extend E c) x z) d
   have s₄ := hcov.inner_curvatureTensor x a b c (cov (extend E d) x z)
   rw [e₁, e₂]
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_sub_right]
+  simp only [pseudoInner_sub_left, pseudoInner_sub_right]
   simp only [neg_apply] at d₁
   linarith
 
@@ -303,23 +304,24 @@ theorem IsPseudoMetricCompatible.mvfderiv_scalarCurvature (hcov : cov.IsPseudoMe
       (LinearMap.toContinuousLinearMap (b.coord i)) with hd
   set S := cov.homBundle (cov.homBundle (cov.homBundle cov)) cov.curvatureTensor x with hS
   have hL (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
-      inner ℝ (d i) (((cov.homBundle cov) (fun y ↦
+      pseudoInner ℝ (d i) (((cov.homBundle cov) (fun y ↦
         (PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp (cov.ricci y)) x u).toLinearMap
-          (b i)) = ∑ j, inner ℝ (d j) (S u (b j) (b i) (d i)) := by
+          (b i)) = ∑ j, pseudoInner ℝ (d j) (S u (b j) (b i) (d i)) := by
     rw [ContinuousLinearMap.coe_coe, hcov.homBundle_sharpL_comp_ricci,
-      PseudoInnerProductSpace.inner_sharpL_right, homBundle_ricci_apply,
+      PseudoInnerProductSpace.pseudoInner_sharpL_right, homBundle_ricci_apply,
       PseudoInnerProductSpace.trace_eq_sum_inner b]
     rfl
   have hR (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
-      inner ℝ (d i) (PseudoInnerProductSpace.sharpL (TangentSpace I x)
+      pseudoInner ℝ (d i) (PseudoInnerProductSpace.sharpL (TangentSpace I x)
         (cov.homBundle (cov.homBundle (trivial I M ℝ)) cov.ricci x (b i) u)) =
-        ∑ j, inner ℝ (d j) (S (b i) (b j) u (d i)) := by
-    rw [PseudoInnerProductSpace.inner_sharpL_right,
+        ∑ j, pseudoInner ℝ (d j) (S (b i) (b j) u (d i)) := by
+    rw [PseudoInnerProductSpace.pseudoInner_sharpL_right,
       homBundle_ricci_apply, PseudoInnerProductSpace.trace_eq_sum_inner b]
     rfl
   have hP (i j : Fin (Module.finrank ℝ (TangentSpace I x))) :
-      inner ℝ (d j) (S u (b j) (b i) (d i)) =
-        inner ℝ (d i) (S (b j) (b i) u (d j)) + inner ℝ (d j) (S (b i) (b j) u (d i)) := by
+      pseudoInner ℝ (d j) (S u (b j) (b i) (d i)) =
+        pseudoInner ℝ (d i) (S (b j) (b i) u (d j)) +
+          pseudoInner ℝ (d j) (S (b i) (b j) u (d i)) := by
     have hB := congrArg (fun L ↦ L (d i))
       (curvatureTensor_secondBianchi cov cov ht x u (b j) (b i))
     have hS' := congrArg (fun L ↦ L (d i)) (homBundle_curvatureTensor_swap cov cov x (b i) u (b j))
@@ -330,14 +332,13 @@ theorem IsPseudoMetricCompatible.mvfderiv_scalarCurvature (hcov : cov.IsPseudoMe
         -S (b j) (b i) u (d i) - S (b i) u (b j) (d i) := by
       rw [← sub_eq_zero, ← hB]
       abel
-    rw [e, hS', PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_neg_right,
-      PseudoInnerProductSpace.inner_neg_right, PseudoInnerProductSpace.inner_comm (d j)
-        (S (b j) (b i) u (d i)), hK]
+    rw [e, hS', pseudoInner_sub_right, pseudoInner_neg_right,
+      pseudoInner_neg_right, real_pseudoInner_comm (S (b j) (b i) u (d i)) (d j), hK]
     ring
   refine (Finset.sum_congr rfl fun i _ ↦ hL i).trans ?_
   refine Eq.trans ?_ (congrArg ((2 : ℝ) • ·) (Finset.sum_congr rfl fun i _ ↦ (hR i).symm))
   simp only [hP, Finset.sum_add_distrib, smul_eq_mul]
-  rw [Finset.sum_comm (f := fun i j ↦ inner ℝ (d i) (S (b j) (b i) u (d j)))]
+  rw [Finset.sum_comm (f := fun i j ↦ pseudoInner ℝ (d i) (S (b j) (b i) u (d j)))]
   ring
 
 /-- Scalar curvature of a `C²` connection is differentiable. -/
@@ -350,7 +351,7 @@ connection in every signature. -/
 theorem IsPseudoMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul
     (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (x : M) :
     cov.divergenceBilin (fun y ↦ cov.ricci y - ((cov.scalarCurvature y / 2) •
-      PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x =
+      PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x =
         0 := by
   have hRic := (cov.contMDiff_ricci x).mdifferentiableAt one_ne_zero
   have he : (fun y ↦ cov.scalarCurvature y / 2) = (2 : ℝ)⁻¹ • cov.scalarCurvature := by
@@ -359,13 +360,13 @@ theorem IsPseudoMetricCompatible.divergenceBilin_ricci_sub_scalarCurvature_smul
   have hs : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ cov.scalarCurvature y / 2) x := by
     rw [he]
     exact (cov.mdifferentiableAt_scalarCurvature x).const_smul _
-  have hF := hs.smul_section (mdifferentiableAt_innerSL (I := I) x)
+  have hF := hs.smul_section (mdifferentiableAt_pseudoInnerSL (I := I) x)
   have hfun : (fun y ↦ cov.ricci y - ((cov.scalarCurvature y / 2) •
-      PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) =
+      PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) =
       cov.ricci - (fun y ↦ cov.scalarCurvature y / 2) • fun y ↦
-        (PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) :=
+        (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) :=
     rfl
-  have hsm := hcov.divergenceBilin_smul_innerSL hs
+  have hsm := hcov.divergenceBilin_smul_pseudoInnerSL hs
   rw [hfun, divergenceBilin_sub hRic hF]
   have hd : mvfderiv I (fun y ↦ cov.scalarCurvature y / 2) x =
       (2 : ℝ)⁻¹ • mvfderiv I cov.scalarCurvature x := by

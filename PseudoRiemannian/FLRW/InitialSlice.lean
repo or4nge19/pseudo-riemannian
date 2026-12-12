@@ -101,10 +101,10 @@ end IsFriedmannScale
 
 /-- The round metric `γ̄ = a² h_{S³}` on vectors. -/
 theorem roundMetric_apply {a : ℝ} (ha : a ≠ 0) (x : S³) (u v : TangentSpace (𝓡 3) x) :
-    (roundMetric ha).metric x u v = a ^ 2 * inner ℝ (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x u)
+    (roundMetric ha).pseudoInner x u v = a ^ 2 * inner ℝ (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x u)
       (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x v) := by
   have h1 := (isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha).inner_metric x u v
-  change (roundMetric ha).metric x u v = _ at h1
+  change (roundMetric ha).pseudoInner x u v = _ at h1
   have hd (w : TangentSpace (𝓡 3) x) : mvfderiv (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴)) x w =
       a • mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x w := by
     have hc : MDifferentiableAt (𝓡 3) 𝓘(ℝ, ℝ⁴) ((↑) : S³ → ℝ⁴) x :=
@@ -116,12 +116,12 @@ theorem roundMetric_apply {a : ℝ} (ha : a ≠ 0) (x : S³) (u v : TangentSpace
     rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv] at this
     exact this
   rw [h1, hd u, hd v]
-  simp only [real_inner_smul_left, real_inner_smul_right]
+  simp only [pseudoInner_eq_inner, real_inner_smul_left, real_inner_smul_right]
   ring
 
 /-- The unit round metric `h_{S³}` on vectors. -/
 theorem inner_sphere (x : S³) (u v : TangentSpace (𝓡 3) x) :
-    inner ℝ u v = inner ℝ (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x u)
+    pseudoInner ℝ u v = inner ℝ (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x u)
       (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x v) :=
   (isQuadricImmersion_coe_sphere (V := ℝ⁴) (n := 3)).inner_metric x u v
 
@@ -138,11 +138,11 @@ theorem isUnitNormal_sliceNormal :
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hW := RobertsonWalker.isWarpedProduct_metric (V := ℝ⁴) h.contDiffAt h.pos
   refine ⟨fun x u ↦ ?_, fun x ↦ ?_, Or.inr rfl, ?_, ?_⟩
-  · change inner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))
+  · change pseudoInner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))
       (initialSlice h x)) (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u) = 0
     rw [h.mfderiv_initialSlice x u, liftB_apply]
     exact hW.inner_inlT_inrT _ _ _
-  · change inner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))
+  · change pseudoInner ℝ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))
       (initialSlice h x)) (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))
       (initialSlice h x)) = -1
     rw [liftB_apply]
@@ -158,7 +158,7 @@ theorem isUnitNormal_sliceNormal :
 /-- The spacetime pairing of two vectors tangent to the initial slice is `s(t₀)² h = a² h`. -/
 theorem inner_mfderiv_initialSlice (x : S³) (u v : TangentSpace (𝓡 3) x) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    inner ℝ (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u)
+    pseudoInner ℝ (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u)
         (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x v) =
       a ^ 2 * inner ℝ (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x u)
         (mvfderiv (𝓡 3) ((↑) : S³ → ℝ⁴) x v) := by
@@ -192,7 +192,7 @@ theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 
     letI := (flrwMetric h).toPseudoInnerProductSpace
     (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
         (timeAxis t₁ × S³)).secondFundamentalForm (initialSlice h) (sliceNormal h) x u v =
-      -H₀ * (roundMetric ha.ne').metric x u v := by
+      -H₀ * (roundMetric ha.ne').pseudoInner x u v := by
   have hin := h.inner_mfderiv_initialSlice x u v
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -213,17 +213,17 @@ theorem secondFundamentalForm_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 
     (𝓡 3) (M := S³)
   have hc := hW.cov_liftB_inrT hcov hcovB hcovF hf hX u
   rw [CovariantDerivative.secondFundamentalForm_apply]
-  change -inner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  change -pseudoInner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (timeAxis t₁ × S³)).pullback ι (fun y ↦ liftB 𝓘(ℝ, ℝ) (𝓡 3)
       (RobertsonWalker.unitTime (timeAxis t₁)) (ι y)) x u)
     (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x v) = _
   rw [hp]
-  change -inner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
+  change -pseudoInner ℝ ((CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (timeAxis t₁ × S³)) (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (ι x)
       (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x u))
     (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ι x v) = _
   rw [h.mfderiv_initialSlice x u, hc,
-    PseudoInnerProductSpace.real_inner_smul_left, ← h.mfderiv_initialSlice x u, hin,
+    real_pseudoInner_smul_left, ← h.mfderiv_initialSlice x u, hin,
     RobertsonWalker.mvfderiv_unitTime, roundMetric_apply ha.ne']
   have hι1 : ((ι x).1 : ℝ) = t₀ := rfl
   simp only [Function.comp_apply, hι1, h.init, h.deriv_init ha hH₀ hH]
@@ -242,8 +242,8 @@ theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
         (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u) = 0 := by
   have hν := h.isUnitNormal_sliceNormal
   let _ := (flrwMetric h).toPseudoInnerProductSpace
-  have hnn : inner ℝ (sliceNormal h x) (sliceNormal h x) = -1 := hν.inner_self x
-  have hnu : inner ℝ (sliceNormal h x)
+  have hnn : pseudoInner ℝ (sliceNormal h x) (sliceNormal h x) = -1 := hν.inner_self x
+  have hnu : pseudoInner ℝ (sliceNormal h x)
       (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u) = 0 :=
     hν.inner_mfderivAlong x u
   have ha : a / s (initialSlice h x).1 = 1 := by
@@ -252,15 +252,17 @@ theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
   refine ⟨?_, ?_⟩
   · refine (perfectFluid_apply _ _).trans ?_
     change (ρ₀ * (a / s (initialSlice h x).1) ^ 3 + 0) *
-      (inner ℝ (sliceNormal h x) (sliceNormal h x) * inner ℝ (sliceNormal h x) (sliceNormal h x)) +
-      0 * inner ℝ (sliceNormal h x) (sliceNormal h x) = ρ₀
+      (pseudoInner ℝ (sliceNormal h x) (sliceNormal h x) *
+        pseudoInner ℝ (sliceNormal h x) (sliceNormal h x)) +
+      0 * pseudoInner ℝ (sliceNormal h x) (sliceNormal h x) = ρ₀
     rw [hnn, ha]
     ring
   · refine (perfectFluid_apply _ _).trans ?_
     change (ρ₀ * (a / s (initialSlice h x).1) ^ 3 + 0) *
-      (inner ℝ (sliceNormal h x) (sliceNormal h x) * inner ℝ (sliceNormal h x)
+      (pseudoInner ℝ (sliceNormal h x) (sliceNormal h x) * pseudoInner ℝ (sliceNormal h x)
         (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u)) +
-      0 * inner ℝ (sliceNormal h x) (mfderiv (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) (initialSlice h) x u) = 0
+      0 * pseudoInner ℝ (sliceNormal h x) (mfderiv (𝓡 3) (𝓘(ℝ,
+        ℝ).prod (𝓡 3)) (initialSlice h) x u) = 0
     rw [hnu]
     ring
 
@@ -277,7 +279,7 @@ theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 <
         (TangentSpace (𝓡 3) : S³ → Type _)}
       [CovariantDerivative.ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
       cov.SatisfiesConstraints
-        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))
         Λ (8 * π * G) (fun _ ↦ ρ₀) 0 := by
   have hν := h.isUnitNormal_sliceNormal
@@ -293,7 +295,7 @@ theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 <
     (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcov hE
   have hBf : (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (timeAxis t₁ × S³)).secondFundamentalForm (initialSlice h) (sliceNormal h) =
-      fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+      fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) := by
     funext x
     ext u v

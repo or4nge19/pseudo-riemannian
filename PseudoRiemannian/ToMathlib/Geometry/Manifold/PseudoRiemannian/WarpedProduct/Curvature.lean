@@ -331,7 +331,7 @@ theorem curvatureTensor_inrT_inrT_inlT (hf : CMDiffAt 2 f x.1) (v w : TangentSpa
     mvfderiv_comp_fst, mfderiv_fst_inrT, map_zero, zero_smul, add_zero]
   rw [hW.cov_liftF_inrT' hcov hcovB hcovF hf1 hW1, hW.cov_liftF_inrT' hcov hcovB hcovF hf1 hV1,
     hW.cov_liftB_inrT hcov hcovB hcovF hf1 hX1, hbr, map_sub,
-    PseudoInnerProductSpace.inner_comm (W x.2) (V x.2)]
+    real_pseudoInner_comm (V x.2) (W x.2)]
   module
 
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
@@ -341,7 +341,7 @@ Proposition 7.42 (4)). -/
 theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace IB x.1)
     (v w : TangentSpace IF x.2) :
     cov.curvatureTensor x (inlT IB IF x a) (inrT IB IF x v) (inrT IB IF x w) =
-      -(inner ℝ (inrT IB IF x v) (inrT IB IF x w) / f x.1) •
+      -(pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) / f x.1) •
         inlT IB IF x (covB (gradient IB f) x.1 a) := by
   have hX : CMDiffAt 2 (T% (extend EB a)) x.1 := contMDiffAt_extend IB EB a
   have hV : CMDiffAt 2 (T% (extend EF v)) x.2 := contMDiffAt_extend IF EF v
@@ -366,7 +366,7 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
   have hG : MDiffAt (T% G) x.1 := hf.mdifferentiableAt_gradient
   set N : Π p : F, TangentSpace IF p := fun p ↦ covF W p (V p)
   have hN : MDiffAt (T% N) x.2 := covF.mdifferentiableAt_apply hW' hV1
-  set ψ : B × F → ℝ := fun y ↦ -(f y.1 * inner ℝ (V y.2) (W y.2))
+  set ψ : B × F → ℝ := fun y ↦ -(f y.1 * pseudoInner ℝ (V y.2) (W y.2))
   have hψ : MDiffAt ψ x :=
     ((hf1.comp x mdifferentiableAt_fst).mul
       ((hV1.pseudoInner_bundle hW1).comp x mdifferentiableAt_snd)).neg
@@ -390,16 +390,16 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
     filter_upwards [hev] with y hy
     exact hW.cov_liftF_inlT hcov hcovB hcovF hy.1 hy.2 (X y.1)
   have hdψ : mvfderiv (IB.prod IF) ψ x (inlT IB IF x (X x.1)) =
-      -(mvfderiv IB f x.1 (X x.1) * inner ℝ (V x.2) (W x.2)) := by
+      -(mvfderiv IB f x.1 (X x.1) * pseudoInner ℝ (V x.2) (W x.2)) := by
     simp only [ψ]
     rw [mvfderiv_fun_neg, neg_apply,
-      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (V p) (W p)) hf1
+      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ pseudoInner ℝ (V p) (W p)) hf1
         (hV1.pseudoInner_bundle hW1), mfderiv_fst_inlT, mfderiv_snd_inlT, map_zero,
           mul_zero, add_zero]
   rw [← extend_apply_self (F := EB) a, ← extend_apply_self (F := EF) v,
     ← extend_apply_self (F := EF) w]
   change cov.curvatureTensor x (liftB IB IF X x) (liftF IB IF V x) (liftF IB IF W x) =
-    -(inner ℝ (inrT IB IF x (V x.2)) (inrT IB IF x (W x.2)) / f x.1) •
+    -(pseudoInner ℝ (inrT IB IF x (V x.2)) (inrT IB IF x (W x.2)) / f x.1) •
       inlT IB IF x (covB G x.1 (X x.1))
   rw [cov.curvatureTensor_apply (mdifferentiableAt_liftB hX1) hV'1 hW'2, curvature_apply,
     cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq
@@ -416,10 +416,11 @@ theorem curvatureTensor_inlT_inrT_inrT (hf : CMDiffAt 2 f x.1) (a : TangentSpace
     liftF_apply, mvfderiv_comp_fst, mfderiv_fst_inrT, map_zero, zero_smul, add_zero]
   rw [hdψ, hW.cov_liftF_inlT hcov hcovB hcovF hf1 hN, hW.cov_liftB_inlT hcov hcovB hcovF hf1 hG,
     hW.cov_liftF_inrT' hcov hcovB hcovF hf1 hW1, hW.inner_inrT_inrT]
-  have h₁ : f x.1 ^ 2 * inner ℝ (V x.2) (W x.2) / f x.1 = f x.1 * inner ℝ (V x.2) (W x.2) := by
+  have h₁ : f x.1 ^ 2 * pseudoInner ℝ (V x.2) (W x.2) / f x.1 = f x.1 *
+    pseudoInner ℝ (V x.2) (W x.2) := by
     field_simp
-  have h₂ : mvfderiv IB f x.1 (X x.1) / f x.1 * (f x.1 * inner ℝ (V x.2) (W x.2)) =
-      mvfderiv IB f x.1 (X x.1) * inner ℝ (V x.2) (W x.2) := by
+  have h₂ : mvfderiv IB f x.1 (X x.1) / f x.1 * (f x.1 * pseudoInner ℝ (V x.2) (W x.2)) =
+      mvfderiv IB f x.1 (X x.1) * pseudoInner ℝ (V x.2) (W x.2) := by
     field_simp
   simp only [ψ, φX, N, G]
   linear_combination (norm := module) h₁ • inlT IB IF x (covB (gradient IB f) x.1 (X x.1)) +
@@ -434,9 +435,9 @@ fibre. -/
 theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentSpace IF x.2) :
     cov.curvatureTensor x (inrT IB IF x u) (inrT IB IF x v) (inrT IB IF x w) =
       inrT IB IF x (covF.curvatureTensor x.2 u v w) -
-        (inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) •
-          (inner ℝ (inrT IB IF x v) (inrT IB IF x w) • inrT IB IF x u -
-            inner ℝ (inrT IB IF x u) (inrT IB IF x w) • inrT IB IF x v) := by
+        (pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) •
+          (pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) • inrT IB IF x u -
+            pseudoInner ℝ (inrT IB IF x u) (inrT IB IF x w) • inrT IB IF x v) := by
   have hU : CMDiffAt 2 (T% (extend EF u)) x.2 := contMDiffAt_extend IF EF u
   have hV : CMDiffAt 2 (T% (extend EF v)) x.2 := contMDiffAt_extend IF EF v
   have hW' : CMDiffAt 2 (T% (extend EF w)) x.2 := contMDiffAt_extend IF EF w
@@ -462,8 +463,8 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
   set NU : Π p : F, TangentSpace IF p := fun p ↦ covF W p (U p)
   have hNV : MDiffAt (T% NV) x.2 := covF.mdifferentiableAt_apply hW' hV1
   have hNU : MDiffAt (T% NU) x.2 := covF.mdifferentiableAt_apply hW' hU1
-  set ψV : B × F → ℝ := fun y ↦ -(f y.1 * inner ℝ (V y.2) (W y.2))
-  set ψU : B × F → ℝ := fun y ↦ -(f y.1 * inner ℝ (U y.2) (W y.2))
+  set ψV : B × F → ℝ := fun y ↦ -(f y.1 * pseudoInner ℝ (V y.2) (W y.2))
+  set ψU : B × F → ℝ := fun y ↦ -(f y.1 * pseudoInner ℝ (U y.2) (W y.2))
   have hψV : MDiffAt ψV x :=
     ((hf1.comp x mdifferentiableAt_fst).mul
       ((hV1.pseudoInner_bundle hW1).comp x mdifferentiableAt_snd)).neg
@@ -491,17 +492,17 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
       ← neg_smul]
     rfl
   have hdψV : mvfderiv (IB.prod IF) ψV x (inrT IB IF x (U x.2)) =
-      -(f x.1 * mvfderiv IF (fun p ↦ inner ℝ (V p) (W p)) x.2 (U x.2)) := by
+      -(f x.1 * mvfderiv IF (fun p ↦ pseudoInner ℝ (V p) (W p)) x.2 (U x.2)) := by
     simp only [ψV]
     rw [mvfderiv_fun_neg, neg_apply,
-      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (V p) (W p)) hf1
+      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ pseudoInner ℝ (V p) (W p)) hf1
         (hV1.pseudoInner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero,
           zero_mul, zero_add]
   have hdψU : mvfderiv (IB.prod IF) ψU x (inrT IB IF x (V x.2)) =
-      -(f x.1 * mvfderiv IF (fun p ↦ inner ℝ (U p) (W p)) x.2 (V x.2)) := by
+      -(f x.1 * mvfderiv IF (fun p ↦ pseudoInner ℝ (U p) (W p)) x.2 (V x.2)) := by
     simp only [ψU]
     rw [mvfderiv_fun_neg, neg_apply,
-      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ inner ℝ (U p) (W p)) hf1
+      mvfderiv_comp_fst_mul_comp_snd (ψ := fun p ↦ pseudoInner ℝ (U p) (W p)) hf1
         (hU1.pseudoInner_bundle hW1), mfderiv_fst_inrT, mfderiv_snd_inrT, map_zero,
           zero_mul, zero_add]
   have hmV := hcovF.isPseudoMetricCompatible.mvfderiv_inner_eq U hV1 hW1
@@ -515,9 +516,9 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
     ← extend_apply_self (F := EF) w]
   change cov.curvatureTensor x (liftF IB IF U x) (liftF IB IF V x) (liftF IB IF W x) =
     inrT IB IF x (covF.curvatureTensor x.2 (U x.2) (V x.2) (W x.2)) -
-      (inner ℝ (G x.1) (G x.1) / f x.1 ^ 2) •
-        (inner ℝ (inrT IB IF x (V x.2)) (inrT IB IF x (W x.2)) • inrT IB IF x (U x.2) -
-          inner ℝ (inrT IB IF x (U x.2)) (inrT IB IF x (W x.2)) • inrT IB IF x (V x.2))
+      (pseudoInner ℝ (G x.1) (G x.1) / f x.1 ^ 2) •
+        (pseudoInner ℝ (inrT IB IF x (V x.2)) (inrT IB IF x (W x.2)) • inrT IB IF x (U x.2) -
+          pseudoInner ℝ (inrT IB IF x (U x.2)) (inrT IB IF x (W x.2)) • inrT IB IF x (V x.2))
   rw [cov.curvatureTensor_apply hU'1 hV'1 hW'2, covF.curvatureTensor_apply hU1 hV1 hW',
     curvature_apply, curvature_apply,
     cov.isCovariantDerivativeOnUniv.congr_of_eventuallyEq
@@ -536,15 +537,15 @@ theorem curvatureTensor_inrT_inrT_inrT (hf : CMDiffAt 2 f x.1) (u v w : TangentS
     hW.cov_liftF_inrT' hcov hcovB hcovF hf1 hNU, hW.cov_liftB_inrT hcov hcovB hcovF hf1 hG,
     hW.cov_liftB_inrT hcov hcovB hcovF hf1 hG, hW.cov_liftF_inrT' hcov hcovB hcovF hf1 hW1,
     hW.inner_inrT_inrT, hW.inner_inrT_inrT, inner_gradient_left, hmV, hmU, hbr]
-  simp only [map_sub, PseudoInnerProductSpace.inner_sub_left, ψV, ψU, NV, NU, G]
+  simp only [map_sub, pseudoInner_sub_left, ψV, ψU, NV, NU, G]
   set d := mvfderiv IB f x.1 (gradient IB f x.1)
   have k₁ (c : ℝ) : f x.1 * c * (d / f x.1) = c * d := by field_simp
   have k₂ (c : ℝ) : d / f x.1 ^ 2 * (f x.1 ^ 2 * c) = c * d := by field_simp
   linear_combination (norm := module)
-    k₂ (inner ℝ (V x.2) (W x.2)) • inrT IB IF x (U x.2) -
-      k₁ (inner ℝ (V x.2) (W x.2)) • inrT IB IF x (U x.2) +
-      k₁ (inner ℝ (U x.2) (W x.2)) • inrT IB IF x (V x.2) -
-      k₂ (inner ℝ (U x.2) (W x.2)) • inrT IB IF x (V x.2)
+    k₂ (pseudoInner ℝ (V x.2) (W x.2)) • inrT IB IF x (U x.2) -
+      k₁ (pseudoInner ℝ (V x.2) (W x.2)) • inrT IB IF x (U x.2) +
+      k₁ (pseudoInner ℝ (U x.2) (W x.2)) • inrT IB IF x (V x.2) -
+      k₂ (pseudoInner ℝ (U x.2) (W x.2)) • inrT IB IF x (V x.2)
 
 end
 

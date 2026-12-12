@@ -39,7 +39,8 @@ signature: one operator, whatever the signature.
 
 The Laplacian is `Δf = div (grad f)`, as in O'Neill (Definition 3.50); on `ℝⁿ` it is
 `Σ ∂²f/∂xᵢ²`. The positive Laplacian `-div grad` of spectral geometry is its negative. In
-Lorentzian signature `Δ` is the d'Alembertian, `-∂²f/∂t² + Σ ∂²f/∂xᵢ²` on Minkowski spacetime.
+Lorentzian signature `Δ` is the d'Alembertian, `∂²f/∂t² - Σ ∂²f/∂xᵢ²` on Minkowski spacetime
+`dt² - Σ dxᵢ²`.
 
 ## References
 
@@ -124,7 +125,7 @@ theorem laplacian_sub (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
 theorem laplacian_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) :
     cov.laplacian (f * g) x = f x * cov.laplacian g x + g x * cov.laplacian f x +
-      2 * inner ℝ (gradient I f x) (gradient I g x) := by
+      2 * pseudoInner ℝ (gradient I f x) (gradient I g x) := by
   have hmdiff (f : M → ℝ) (h : ContMDiffAt I 𝓘(ℝ) 2 f x) :
       ∀ᶠ y in 𝓝 x, MDifferentiableAt I 𝓘(ℝ) f y := by
     obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds (n := 1) (by simp)).mp
@@ -147,7 +148,7 @@ theorem laplacian_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     cov.divergence_smul hgg hdf, cov.divergence_smul hgf hdg]
   rw [← inner_gradient_left f x (gradient I g x),
     ← inner_gradient_left g x (gradient I f x),
-    PseudoInnerProductSpace.inner_comm (gradient I g x) (gradient I f x)]
+    real_pseudoInner_comm (gradient I f x) (gradient I g x)]
   change f x * cov.laplacian g x + _ + (g x * cov.laplacian f x + _) = _
   ring
 

@@ -10,13 +10,14 @@ public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
 
 /-! # Maximal causal chains of round Robertson–Walker spacetimes
 
-On the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)`, `J` open and convex, and the round
-sphere `Sⁿ`, `n ≥ 1`, time-oriented by `∂_t`, an event `q` is in the causal future of `p` iff their
-angular distance is at most the conformal time `η q - η p` (`η' = 1 / f`). A maximal chain of the
-causal relation, a set of events totally ordered by it and maximal for inclusion, meets every slice
-`{t} × Sⁿ` exactly once; the maximal chains are exactly the graphs over `J` of continuous curves of
-`Sⁿ` whose angular speed in conformal time is at most one. Existence uses only compactness of the
-sphere and interpolation between two events, with no regularity of the chain.
+Let `g` be the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)`, `J` open and convex, and the
+round sphere `Sⁿ`, `n ≥ 1`. In the spacetime `-g`, time-oriented by `∂_t`, an event `q` is in the
+causal future of `p` iff their angular distance is at most the conformal time `η q - η p`
+(`η' = 1 / f`). A maximal chain of the causal relation, a set of events totally ordered by it and
+maximal for inclusion, meets every slice `{t} × Sⁿ` exactly once; the maximal chains are exactly the
+graphs over `J` of continuous curves of `Sⁿ` whose angular speed in conformal time is at most one.
+Existence uses only compactness of the sphere and interpolation between two events, with no
+regularity of the chain.
 
 ## Main statements
 
@@ -31,6 +32,12 @@ sphere and interpolation between two events, with no regularity of the chain.
 * `PseudoRiemannian.RobertsonWalker.forall_maxChain_meets_slice_iff`: every maximal causal chain
   through an event meets a subset of an earlier slice iff the causal past of the event in that
   slice lies in it.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`. The
+causal relation is that of `-g` (`PseudoRiemannian.negMetric`), `g` being O'Neill's
+Robertson–Walker metric.
 
 ## Implementation notes
 
@@ -84,12 +91,14 @@ include hW hη hηC hJ hr
 /-- An event `q` is in the causal future of `p` iff their angular distance is at most the
 conformal time `η q - η p`. -/
 theorem causalRel_iff_angle_le (p q : J × S) :
+    letI := negMetric Iₘ (J × S)
     R p q ↔ angle (p.2 : V) q.2 ≤ η q.1 - η p.1 := by
   simpa only [angle, norm_eq_of_mem_sphere, one_mul, div_one, real_inner_comm (p.2 : V)] using
     causalRel_iff_arccos_inner_le hW hη hηC hJ hr (u := p.1) (v := q.1) (x := p.2) (y := q.2)
 
 /-- Distinct causally related events are strictly ordered in cosmic time. -/
-theorem lt_of_causalRel_of_ne {p q : J × S} (hc : R p q) (hne : p ≠ q) :
+theorem lt_of_causalRel_of_ne {p q : J × S} (hc : letI := negMetric Iₘ (J × S); R p q)
+    (hne : p ≠ q) :
     p.1 < q.1 := by
   have hm := strictMonoOn_conformalParameter
     (by let _ := (base J).toPseudoInnerProductSpace; exact hW.pos) hη hJ
@@ -104,7 +113,8 @@ theorem lt_of_causalRel_of_ne {p q : J × S} (hc : R p q) (hne : p ≠ q) :
     (ha.antisymm (angle_nonneg ..)) (by simp)))
 
 /-- A maximal chain of the causal relation meets every slice `{t} × Sⁿ` exactly once. -/
-theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)} (hc : IsMaxChain R c) (t : J) :
+theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
+    (hc : letI := negMetric Iₘ (J × S); IsMaxChain R c) (t : J) :
     ∃! x : S, (t,x) ∈ c := by
   have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
       rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
@@ -115,8 +125,9 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)} (hc : IsMaxChain
   have hcont (p : S) : Continuous (fun x : S ↦ angle (p : V) x) := by
     simp only [angle, norm_eq_of_mem_sphere, one_mul, div_one]
     fun_prop
-  obtain ⟨x,hx⟩ := hc.exists_mem_compact_slice (r := R) (fun p ↦ CausalRel.refl p)
-    (fun {_ _ _} h k ↦ CausalRel.trans h k) (fun p : J × S ↦ p.1)
+  obtain ⟨x,hx⟩ := hc.exists_mem_compact_slice (r := (letI := negMetric Iₘ (J × S); R))
+    (fun p ↦ (letI := negMetric Iₘ (J × S); CausalRel.refl p))
+    (fun {_ _ _} h k ↦ (letI := negMetric Iₘ (J × S); CausalRel.trans h k)) (fun p : J × S ↦ p.1)
     (fun {_ _} h ↦ lt_of_causalRel_of_ne hW hη hηC hJ hr h) t
     (fun x : S ↦ (t,x)) (fun p ↦ by
       simp_rw [causalRel_iff_angle_le hW hη hηC hJ hr]
@@ -146,7 +157,8 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)} (hc : IsMaxChain
 continuous curves with angular speed at most one in conformal time. The estimate is global and
 includes nonsmooth curves. -/
 theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
-    IsMaxChain R c ↔ ∃ γ : J → S, Continuous γ ∧ c = range (fun t ↦ (t,γ t)) ∧
+    (letI := negMetric Iₘ (J × S); IsMaxChain R c) ↔
+      ∃ γ : J → S, Continuous γ ∧ c = range (fun t ↦ (t,γ t)) ∧
       ∀ u v, angle (γ u : V) (γ v) ≤ |η v - η u| := by
   classical
   constructor
@@ -171,7 +183,7 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
   · rintro ⟨γ,_,rfl,hγ⟩
     have hm := strictMonoOn_conformalParameter
       (by let _ := (base J).toPseudoInnerProductSpace; exact hW.pos) hη hJ
-    have ordered (u v : J) (huv : u ≤ v) : R (u,γ u) (v,γ v) :=
+    have ordered (u v : J) (huv : u ≤ v) : letI := negMetric Iₘ (J × S); R (u,γ u) (v,γ v) :=
       (causalRel_iff_angle_le hW hη hηC hJ hr _ _).mpr (by
         simpa only [abs_of_nonneg (sub_nonneg.mpr (hm.monotoneOn u.2 v.2 huv))] using hγ u v)
     constructor
@@ -190,6 +202,7 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
 /-- Every maximal causal chain through an event meets a subset `B` of an earlier slice iff
 every point of that slice causally before the event lies in `B`. -/
 theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : Set S) :
+    letI := negMetric Iₘ (J × S)
     (∀ c : Set (J × S), IsMaxChain R c → (v,x) ∈ c → ∃ y ∈ B, (u,y) ∈ c) ↔
       ∀ y : S, R (u,y) (v,x) → y ∈ B := by
   constructor
@@ -203,6 +216,7 @@ theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : S
     refine ⟨y,h y ?_,hy⟩
     by_cases he : (u,y) = (v,x)
     · rw [he]
+      exact (letI := negMetric Iₘ (J × S); CausalRel.refl _)
     · exact (hc.1 hy hv he).resolve_right fun h' ↦
         (lt_of_causalRel_of_ne hW hη hηC hJ hr h' (Ne.symm he)).not_ge huv
 

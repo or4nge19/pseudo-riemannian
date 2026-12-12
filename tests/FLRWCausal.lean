@@ -44,6 +44,8 @@ theorem exists_flrw_not_causalRel :
         1 ≤ arccos ((x : EuclideanSpace ℝ (Fin 4)) 0) →
         ∀ (t : ℝ) (ht : t ∈ timeAxis t₁),
           letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3))
+            (timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
           ¬ CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
             (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
             ((⟨0, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := by
@@ -79,7 +81,7 @@ theorem exists_flrw_material_ricci_ne_zero :
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
       (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) :=
     RobertsonWalker.isWarpedProduct_metric h.contDiffAt h.pos
-  have hUU : inner ℝ (U x) (U x) = -1 :=
+  have hUU : pseudoInner ℝ (U x) (U x) = -1 :=
     (hW.inner_inlT_inlT x _ _).trans (RobertsonWalker.inner_unitTime_self
       (RobertsonWalker.inner_base _) x.1)
   have hn : Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin 3)) = 4 := by
@@ -88,9 +90,10 @@ theorem exists_flrw_material_ricci_ne_zero :
   have hE : D.SatisfiesEinstein 3 (8 * π * 1) (dust ρ U) := h.satisfiesEinstein_flrwMetric
   have hRic := (satisfiesEinstein_iff_ricci_eq (cov := D) (by rw [hn]; decide)).1 hE x
   have hρ : ρ x = 1 := by change 1 * ((2 : ℝ) / s 0) ^ 3 = 1; rw [h.init]; norm_num
-  have hg : (PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
-      (U x) (U x) = -1 := (PseudoInnerProductSpace.real_innerSL_apply _ _).trans hUU
-  have hQ : D.ricci x - ((3 : ℝ) • PseudoInnerProductSpace.innerSL :
+  have hg : (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ]
+    ℝ)
+      (U x) (U x) = -1 := (PseudoInnerProductSpace.real_pseudoInnerSL_apply _ _).trans hUU
+  have hQ : D.ricci x - ((3 : ℝ) • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ≠ 0 := by
     intro he
     have hx := congrArg (fun T : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ T (U x) (U x)) he
@@ -118,7 +121,7 @@ example [∀ y : M, PseudoInnerProductSpace ℝ (TangentSpace I y)] (ha : ∀ y,
     dust (fun y ↦ ρ y / a y ^ 2) (a • U) = dust ρ U := by
   funext y
   ext v w
-  simp only [dust_apply, Pi.smul_apply', PseudoInnerProductSpace.real_inner_smul_left]
+  simp only [dust_apply, Pi.smul_apply', real_pseudoInner_smul_left]
   field_simp [ha y]
 
 /-- Agreement of the two velocities at the event does not suffice for expansion transport. -/

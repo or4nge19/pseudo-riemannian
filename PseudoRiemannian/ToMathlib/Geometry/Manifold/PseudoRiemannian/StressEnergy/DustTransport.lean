@@ -57,7 +57,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {ρ : M → ℝ} {U : Π x : M, TangentSpace I x} {x : M}
 
 local notation "metricTerm(" k ", " y ")" =>
-  (k • PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+  (k • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 local notation:max "D₂" A:max => CovariantDerivative.homBundle A
@@ -65,19 +65,19 @@ local notation:max "D₂" A:max => CovariantDerivative.homBundle A
 
 /-- The dust tensor as the scalar multiple of a rank-one tensor field. -/
 theorem PseudoRiemannian.dust_eq_smul (ρ : M → ℝ) (U : Π x : M, TangentSpace I x) :
-    dust ρ U = ρ • fun y ↦ (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (U y)).smulRight
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (U y)) := by
+    dust ρ U = ρ • fun y ↦ (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (U y)).smulRight
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (U y)) := by
   funext y
   ext v w
   simp only [Pi.smul_apply', smul_apply, dust_apply, ContinuousLinearMap.smulRight_apply,
-    PseudoInnerProductSpace.innerSL_apply, smul_eq_mul]
+    PseudoInnerProductSpace.pseudoInnerSL_apply, smul_eq_mul]
 
 /-- The trace of dust records the squared length of its velocity, in every signature. -/
 theorem PseudoRiemannian.metricTrace_dust [FiniteDimensional ℝ E] :
-    PseudoInnerProductSpace.metricTrace (dust ρ U x) = ρ x * inner ℝ (U x) (U x) := by
+    PseudoInnerProductSpace.metricTrace (dust ρ U x) = ρ x * pseudoInner ℝ (U x) (U x) := by
   rw [dust_eq_smul, Pi.smul_apply', PseudoInnerProductSpace.metricTrace_smul,
-    PseudoInnerProductSpace.metricTrace_smulRight, PseudoInnerProductSpace.sharpL_innerSL,
-    PseudoInnerProductSpace.innerSL_apply]
+    PseudoInnerProductSpace.metricTrace_smulRight, PseudoInnerProductSpace.sharpL_pseudoInnerSL,
+    PseudoInnerProductSpace.pseudoInnerSL_apply]
 
 namespace CovariantDerivative
 
@@ -92,14 +92,15 @@ variable [FiniteDimensional ℝ E] [IsManifold I 1 M]
 theorem IsPseudoMetricCompatible.homBundle_dust_apply (hcov : cov.IsPseudoMetricCompatible)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (z v w : TangentSpace I x) :
     D₂ cov (dust ρ U) x z v w =
-      mvfderiv I ρ x z * (inner ℝ (U x) v * inner ℝ (U x) w) +
-      ρ x * (inner ℝ (cov U x z) v * inner ℝ (U x) w +
-        inner ℝ (U x) v * inner ℝ (cov U x z) w) := by
-  have hK := hU.innerSL_bundle.smulRight_bundle hU.innerSL_bundle
+      mvfderiv I ρ x z * (pseudoInner ℝ (U x) v * pseudoInner ℝ (U x) w) +
+      ρ x * (pseudoInner ℝ (cov U x z) v * pseudoInner ℝ (U x) w +
+        pseudoInner ℝ (U x) v * pseudoInner ℝ (cov U x z) w) := by
+  have hK := hU.pseudoInnerSL_bundle.smulRight_bundle hU.pseudoInnerSL_bundle
   rw [dust_eq_smul, (D₂ cov).isCovariantDerivativeOnUniv.leibniz hK hρ]
   simp only [add_apply, smul_apply,
-    ContinuousLinearMap.smulRight_apply, cov.homBundle_smulRight _ hU.innerSL_bundle
-      hU.innerSL_bundle z, hcov.homBundle_flat hU, PseudoInnerProductSpace.innerSL_apply,
+    ContinuousLinearMap.smulRight_apply, cov.homBundle_smulRight _ hU.pseudoInnerSL_bundle
+      hU.pseudoInnerSL_bundle z, hcov.homBundle_flat hU,
+        PseudoInnerProductSpace.pseudoInnerSL_apply,
     smul_eq_mul]
   ring
 
@@ -111,18 +112,18 @@ theorem IsPseudoMetricCompatible.homBundle_dust_of_continuity (hcov : cov.IsPseu
     D₂ cov (dust ρ U) x (U x) = -cov.divergence U x • dust ρ U x := by
   rw [cov.divergence_smul hU hρ] at hm
   ext v w
-  have hz (b : TangentSpace I x) : ρ x * inner ℝ (cov U x (U x)) b = 0 := by
-    rw [← PseudoInnerProductSpace.real_inner_smul_left, ha, PseudoInnerProductSpace.inner_zero_left]
+  have hz (b : TangentSpace I x) : ρ x * pseudoInner ℝ (cov U x (U x)) b = 0 := by
+    rw [← real_pseudoInner_smul_left, ha, pseudoInner_zero_left]
   rw [hcov.homBundle_dust_apply hρ hU]
   simp only [smul_apply, smul_eq_mul, dust_apply]
-  linear_combination (inner ℝ (U x) v * inner ℝ (U x) w) * hm +
-    inner ℝ (U x) w * hz v + inner ℝ (U x) v * hz w
+  linear_combination (pseudoInner ℝ (U x) v * pseudoInner ℝ (U x) w) * hm +
+    pseudoInner ℝ (U x) w * hz v + pseudoInner ℝ (U x) v * hz w
 
 omit [FiniteDimensional ℝ E] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
 /-- A differentiable density and velocity give a differentiable dust tensor. -/
 theorem _root_.PseudoRiemannian.mdifferentiableAt_dust
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) : MDiffAt (TB% (dust ρ U)) x := by
-  have hT := hρ.smul_section (hU.innerSL_bundle.smulRight_bundle hU.innerSL_bundle)
+  have hT := hρ.smul_section (hU.pseudoInnerSL_bundle.smulRight_bundle hU.pseudoInnerSL_bundle)
   rwa [← dust_eq_smul] at hT
 
 omit [FiniteDimensional ℝ E] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
@@ -136,7 +137,7 @@ theorem _root_.PseudoRiemannian.mdifferentiableAt_of_dust_source
   have hT := mdifferentiableAt_dust hρ hU
   have hf : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ b * ρ y + c) x :=
     (mdifferentiableAt_const.mul hρ).add mdifferentiableAt_const
-  have h := mdifferentiableAt_add_section hT (hf.smul_section (mdifferentiableAt_innerSL x))
+  have h := mdifferentiableAt_add_section hT (hf.smul_section (mdifferentiableAt_pseudoInnerSL x))
   exact h.congr_of_eventuallyEq (hS.mono fun y hy ↦ congrArg (fun T ↦ TotalSpace.mk' _ y T) hy)
 
 /-- A tensor locally equal to a dust source and a metric shift obeys a homogeneous transport
@@ -149,7 +150,7 @@ theorem IsPseudoMetricCompatible.homBundle_of_dust_source (hcov : cov.IsPseudoMe
     (ha : ρ x • cov U x (U x) = 0) :
     D₂ cov R x (U x) = -cov.divergence U x • (R x - metricTerm(c, x)) := by
   let g : (y : M) → TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
-    fun _ ↦ PseudoInnerProductSpace.innerSL
+    fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL
   let f := (fun _ : M ↦ b) * ρ + fun _ ↦ c
   have hb : MDifferentiableAt I 𝓘(ℝ) (fun _ : M ↦ b) x := mdifferentiableAt_const
   have hc : MDifferentiableAt I 𝓘(ℝ) (fun _ : M ↦ c) x := mdifferentiableAt_const
@@ -157,7 +158,7 @@ theorem IsPseudoMetricCompatible.homBundle_of_dust_source (hcov : cov.IsPseudoMe
   have hd : mvfderiv I f x (U x) = b * mvfderiv I ρ x (U x) := by
     simp [f, mvfderiv_add (hb.mul hρ) hc, mvfderiv_mul hb hρ, mvfderiv_const]
   have hT := mdifferentiableAt_dust hρ hU
-  have hg : MDiffAt (TB% g) x := mdifferentiableAt_innerSL (I := I) x
+  have hg : MDiffAt (TB% g) x := mdifferentiableAt_pseudoInnerSL (I := I) x
   have hfg := hf.smul_section hg
   let S := dust ρ U + f • g
   have he : ∀ᶠ y in 𝓝 x, R y = S y := hR
@@ -166,7 +167,7 @@ theorem IsPseudoMetricCompatible.homBundle_of_dust_source (hcov : cov.IsPseudoMe
   have H := (D₂ cov).isCovariantDerivativeOnUniv
   rw [H.congr_of_eventuallyEq hRS hS Filter.univ_mem he, he.self_of_nhds]
   change D₂ cov (dust ρ U + f • g) x (U x) = -cov.divergence U x • (S x - c • g x)
-  have hpar : D₂ cov g x = 0 := hcov.homBundle_innerSL x
+  have hpar : D₂ cov g x = 0 := hcov.homBundle_pseudoInnerSL x
   rw [H.add hT hfg, H.leibniz hg hf, hpar]
   ext v w
   have hmass := hm
@@ -209,7 +210,7 @@ give the equation in every spacetime dimension other than two, including at zero
 theorem SatisfiesEinstein.homBundle_ricci_of_dust {Λ κ : ℝ}
     (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hn : Module.finrank ℝ E ≠ 2)
-    (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, inner ℝ (U y) (U y) = -1) :
+    (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
     D₂ cov cov.ricci x (U x) = -cov.divergence U x •
       (cov.ricci x - metricTerm(2 * Λ / ((Module.finrank ℝ E : ℝ) - 2), x)) := by
   let η := fun y ↦ κ * ρ y

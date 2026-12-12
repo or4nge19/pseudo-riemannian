@@ -8,15 +8,17 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Geodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.SphericalHarmonics
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 
 /-!
 # de Sitter regressions: Lorentz isometries, Killing fields and plane geodesics
 
 On `dS₂ = pseudosphere (Fin 2 ⊕ Unit → ℝ) 1` inside Minkowski space `x₁² + x₂² - t²`
-(`PseudoInnerProductSpace.ofIndefiniteDiagonal (Fin 2) Unit`, of index one) the induced metric is
-Lorentzian; the boost generator of `so' 2 1` restricts to a Killing field; the hyperbola
-`cosh u e₁ + sinh u e_t` is a timelike geodesic of the constructed Levi-Civita connection, defined
-on all of `ℝ`; and a geodesic through `e₁` stays in the plane of its initial position and velocity.
+(`PseudoInnerProductSpace.ofIndefiniteDiagonal (Fin 2) Unit`, of index one) the induced metric `g`
+has index one, so that `-g` is Lorentzian; the boost generator of `so' 2 1` restricts to a Killing
+field; the hyperbola `cosh u e₁ + sinh u e_t`, timelike for `-g`, is a geodesic of the constructed
+Levi-Civita connection, defined on all of `ℝ`; and a geodesic through `e₁` stays in the plane of
+its initial position and velocity.
 The instances `Fact (finrank = 2 + 1)`, `NeZero 1` and the `C¹` regularity of
 `pseudoLeviCivitaConnection` are found, so the host statements apply without extra binders.
 
@@ -42,9 +44,10 @@ instance : Fact (Module.finrank ℝ V = 2 + 1) := ⟨by simp⟩
 theorem index_minkowski : PseudoInnerProductSpace.index V = 1 := by
   rw [PseudoInnerProductSpace.index_ofIndefiniteDiagonal, Fintype.card_unit]
 
-/-- de Sitter space is Lorentzian. -/
-example : IsLorentzian (𝓡 2) (pseudosphere V 1) :=
-  isLorentzian_coe_pseudosphere_of_pos one_pos index_minkowski
+/-- de Sitter space is Lorentzian for `-g`: its metric `g` has index one. -/
+example : letI := negMetric (𝓡 2) (pseudosphere V 1); IsLorentzian (𝓡 2) (pseudosphere V 1) :=
+  isLorentzian_negMetric_iff.mpr fun x ↦ by
+    rw [index_coe_pseudosphere, index_minkowski, ite_eq_right (not_lt.mpr zero_le_one)]
 
 /-- The boost generator mixing `x₁` and `t`. -/
 @[expose] def boost : Matrix (Fin 2 ⊕ Unit) (Fin 2 ⊕ Unit) ℝ :=
@@ -64,16 +67,19 @@ example : IsKilling (𝓡 2)
 /-- The spatial unit vector `e₁`, a point of de Sitter space. -/
 @[expose] def e₁ : pseudosphere V 1 :=
   ⟨Pi.single (.inl 0) 1, by
-    simp [PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]⟩
+    simp [PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]⟩
 
 /-- The time unit vector `e_t`. -/
 @[expose] def eₜ : V := Pi.single (.inr ()) 1
 
-theorem inner_e₁_eₜ : inner ℝ (e₁ : V) eₜ = 0 := by
-  simp [e₁, eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]
+theorem inner_e₁_eₜ : pseudoInner ℝ (e₁ : V) eₜ = 0 := by
+  simp [e₁, eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]
 
-theorem inner_eₜ_eₜ : inner ℝ eₜ eₜ = -1 := by
-  simp [eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]
+theorem inner_eₜ_eₜ : pseudoInner ℝ eₜ eₜ = -1 := by
+  simp [eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]
 
 theorem hyperbola_mem (u : ℝ) :
     Real.cosh (1 * (u - 0)) • (e₁ : V) + Real.sinh (1 * (u - 0)) • eₜ ∈ pseudosphere V 1 :=

@@ -69,83 +69,85 @@ torsion-free metric connection, if every nondegenerate plane at `x` has sectiona
 then `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`, in every signature. -/
 theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} {x : M}
-    (h : ∀ v w : TangentSpace I x, inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 →
+    (h : ∀ v w : TangentSpace I x, pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠
+      0 →
       cov.sectionalCurvature x v w = K) :
     cov.HasConstantCurvatureAt K x := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   -- the lowered difference of the curvature and the constant-curvature tensor
   obtain ⟨F, hF⟩ : ∃ F : TangentSpace I x → TangentSpace I x → TangentSpace I x →
-      TangentSpace I x → ℝ, ∀ a b c d, F a b c d = inner ℝ (cov.curvatureTensor x a b c) d -
-        K * (inner ℝ b c * inner ℝ a d - inner ℝ a c * inner ℝ b d) :=
+      TangentSpace I x → ℝ, ∀ a b c d, F a b c d = pseudoInner ℝ (cov.curvatureTensor x a b c) d -
+        K * (pseudoInner ℝ b c * pseudoInner ℝ a d - pseudoInner ℝ a c * pseudoInner ℝ b d) :=
     ⟨_, fun _ _ _ _ ↦ rfl⟩
   -- the symmetries of a curvaturelike function (O'Neill, Proposition 3.36)
   have F1 (a b c d : TangentSpace I x) : F a b c d = -F b a c d := by
     rw [hF, hF, cov.curvatureTensor_swap x a b]
-    simp only [neg_apply, PseudoInnerProductSpace.inner_neg_left]
+    simp only [neg_apply, pseudoInner_neg_left]
     ring
   have F2 (a b c d : TangentSpace I x) : F a b c d = -F a b d c := by
     rw [hF, hF, hcov.inner_curvatureTensor x a b c d,
-      PseudoInnerProductSpace.inner_comm c (cov.curvatureTensor x a b d),
-      PseudoInnerProductSpace.inner_comm b c, PseudoInnerProductSpace.inner_comm a c,
-      PseudoInnerProductSpace.inner_comm b d, PseudoInnerProductSpace.inner_comm a d]
+      real_pseudoInner_comm (cov.curvatureTensor x a b d) c,
+      real_pseudoInner_comm c b, real_pseudoInner_comm c a,
+      real_pseudoInner_comm d b, real_pseudoInner_comm d a]
     ring
   have F3 (a b c d : TangentSpace I x) : F a b c d + F b c a d + F c a b d = 0 := by
-    have hb := congrArg (fun t ↦ inner ℝ t d) (cov.curvatureTensor_firstBianchi ht x a b c)
-    simp only [PseudoInnerProductSpace.inner_add_left,
-      PseudoInnerProductSpace.inner_zero_left] at hb
-    rw [hF, hF, hF, PseudoInnerProductSpace.inner_comm c a, PseudoInnerProductSpace.inner_comm b a,
-      PseudoInnerProductSpace.inner_comm c b]
+    have hb := congrArg (fun t ↦ pseudoInner ℝ t d) (cov.curvatureTensor_firstBianchi ht x a b c)
+    simp only [pseudoInner_add_left,
+      pseudoInner_zero_left] at hb
+    rw [hF, hF, hF, real_pseudoInner_comm a c, real_pseudoInner_comm a b,
+      real_pseudoInner_comm b c]
     linear_combination hb
   have F4 (a b c d : TangentSpace I x) : F a b c d = F c d a b := by
     rw [hF, hF, hcov.inner_curvatureTensor_pair_swap ht x a b c d,
-      PseudoInnerProductSpace.inner_comm b c, PseudoInnerProductSpace.inner_comm a c,
-      PseudoInnerProductSpace.inner_comm b d, PseudoInnerProductSpace.inner_comm a d]
+      real_pseudoInner_comm c b, real_pseudoInner_comm c a,
+      real_pseudoInner_comm d b, real_pseudoInner_comm d a]
     ring
   -- `F(v, w, w, v)` vanishes on nondegenerate planes
-  have hnd (v w : TangentSpace I x) (hvw : inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0) :
+  have hnd (v w : TangentSpace I x) (hvw : pseudoInner ℝ v v * pseudoInner ℝ w w -
+    pseudoInner ℝ v w ^ 2 ≠ 0) :
       F v w w v = 0 := by
     have hs := h v w hvw
     rw [sectionalCurvature, div_eq_iff hvw] at hs
-    rw [hF, hs, PseudoInnerProductSpace.inner_comm w v]
+    rw [hF, hs, real_pseudoInner_comm v w]
     ring
   -- and on degenerate planes, by approximation (O'Neill, Lemma 3.40)
   have F0 (v w : TangentSpace I x) : F v w w v = 0 := by
     by_cases hdim : 2 ≤ Module.finrank ℝ (TangentSpace I x)
     · -- an orthogonal basis provides a nondegenerate pair `(a, c)`
       obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_orthogonal_basis
-        (K := ℝ) (B := (PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+        (K := ℝ) (B := (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
           (E := TangentSpace I x)).toBilinForm)
         (LinearMap.BilinForm.isSymm_iff.mp PseudoInnerProductSpace.toBilinForm_isSymm)
       have hnd' := PseudoInnerProductSpace.toBilinForm_nondegenerate (E := TangentSpace I x)
       let i₀ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨0, by omega⟩
       let i₁ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨1, by omega⟩
       have hself (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
-          inner ℝ (b i) (b i) ≠ 0 := by
+          pseudoInner ℝ (b i) (b i) ≠ 0 := by
         intro h0
         apply hb.not_isOrtho_basis_self_of_separatingLeft hnd'.1 i
-        change PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (b i) (b i) = 0
-        rwa [PseudoInnerProductSpace.innerSL_apply]
-      have h₀₁ : inner ℝ (b i₀) (b i₁) = 0 := by
+        change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (b i) (b i) = 0
+        rwa [PseudoInnerProductSpace.pseudoInnerSL_apply]
+      have h₀₁ : pseudoInner ℝ (b i₀) (b i₁) = 0 := by
         have h' := hb (show i₀ ≠ i₁ by simp [i₀, i₁, Fin.ext_iff])
-        change PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (b i₀) (b i₁) = 0 at h'
-        rwa [PseudoInnerProductSpace.innerSL_apply] at h'
+        change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (b i₀) (b i₁) = 0 at h'
+        rwa [PseudoInnerProductSpace.pseudoInnerSL_apply] at h'
       -- along the line from `(v, w)` to `(b i₀, b i₁)`, `Q` is a nonzero polynomial
       let q : ℝ → ℝ := fun t ↦
-        inner ℝ (v + t • (b i₀ - v)) (v + t • (b i₀ - v)) *
-            inner ℝ (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) -
-          inner ℝ (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) ^ 2
+        pseudoInner ℝ (v + t • (b i₀ - v)) (v + t • (b i₀ - v)) *
+            pseudoInner ℝ (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) -
+          pseudoInner ℝ (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) ^ 2
       let g : ℝ → ℝ := fun t ↦
         F (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) (v + t • (b i₀ - v))
       have hq : AnalyticOnNhd ℝ q Set.univ := by
         intro t _
-        simp only [q, PseudoInnerProductSpace.inner_add_left,
-          PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.real_inner_smul_left,
-          PseudoInnerProductSpace.inner_smul_right]
+        simp only [q, pseudoInner_add_left,
+          pseudoInner_add_right, real_pseudoInner_smul_left,
+          pseudoInner_smul_right]
         fun_prop
       have hg : Continuous g := by
         simp only [g, hF, map_add, map_smul, add_apply, smul_apply,
-          PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-          PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right]
+          pseudoInner_add_left, pseudoInner_add_right,
+          real_pseudoInner_smul_left, pseudoInner_smul_right]
         fun_prop
       have hq1 : q 1 ≠ 0 := by
         simp only [q, one_smul, add_sub_cancel, h₀₁]
@@ -169,22 +171,22 @@ theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetr
       obtain ⟨r, rfl⟩ := he w
       rw [hF]
       simp only [map_smul, smul_apply, cov.curvatureTensor_self, smul_zero, zero_apply,
-        PseudoInnerProductSpace.inner_zero_left, PseudoInnerProductSpace.real_inner_smul_left,
-        PseudoInnerProductSpace.inner_smul_right]
+        pseudoInner_zero_left, real_pseudoInner_smul_left,
+        pseudoInner_smul_right]
       ring
   -- polarizations (O'Neill, proof of Proposition 3.41, steps (2) and (3))
   have step2 (v w y : TangentSpace I x) : F v w y v = 0 := by
     have hexp : F v (w + y) (w + y) v = F v w w v + F v w y v + F v y w v + F v y y v := by
-      simp only [hF, map_add, add_apply, PseudoInnerProductSpace.inner_add_left,
-        PseudoInnerProductSpace.inner_add_right]
+      simp only [hF, map_add, add_apply, pseudoInner_add_left,
+        pseudoInner_add_right]
       ring
     have hsym : F v y w v = F v w y v := by
       rw [F4 v y w v, F1 w v v y, F2 v w v y, neg_neg]
     linarith [F0 v (w + y), F0 v w, F0 v y]
   have step3 (v w y z : TangentSpace I x) : F v w y z = -F z w y v := by
     have hexp : F (v + z) w y (v + z) = F v w y v + F v w y z + F z w y v + F z w y z := by
-      simp only [hF, map_add, add_apply, PseudoInnerProductSpace.inner_add_left,
-        PseudoInnerProductSpace.inner_add_right]
+      simp only [hF, map_add, add_apply, pseudoInner_add_left,
+        pseudoInner_add_right]
       ring
     linarith [step2 (v + z) w y, step2 v w y, step2 z w y]
   have cyc (a b c d : TangentSpace I x) : F a b c d = F c a b d := by
@@ -192,10 +194,10 @@ theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetr
   have step4 (a b c d : TangentSpace I x) : F a b c d = 0 := by
     linarith [F3 a b c d, cyc a b c d, cyc b c a d]
   intro u v w
-  refine sub_eq_zero.mp (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun d ↦ ?_)
+  refine sub_eq_zero.mp (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun d ↦ ?_)
   have h4 := step4 u v w d
   rw [hF] at h4
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.real_inner_smul_left]
+  simp only [pseudoInner_sub_left, real_pseudoInner_smul_left]
   linear_combination h4
 
 /-- Constant curvature is constant sectional curvature (O'Neill, Corollary 3.43): for a
@@ -204,7 +206,8 @@ when every nondegenerate plane at `x` has sectional curvature `K`. -/
 theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} {x : M} :
     cov.HasConstantCurvatureAt K x ↔ ∀ v w : TangentSpace I x,
-      inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = K :=
+      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
+        cov.sectionalCurvature x v w = K :=
   ⟨fun hK _ _ hvw ↦ hK.sectionalCurvature_eq hvw,
     hcov.hasConstantCurvatureAt_of_sectionalCurvature_eq ht⟩
 
@@ -213,7 +216,8 @@ curvature `K` on every nondegenerate plane (O'Neill, Corollary 3.43). -/
 theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} :
     cov.HasConstantCurvature K ↔ ∀ (x : M) (v w : TangentSpace I x),
-      inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = K :=
+      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
+        cov.sectionalCurvature x v w = K :=
   forall_congr' fun _ ↦ hcov.hasConstantCurvatureAt_iff_sectionalCurvature_eq ht
 
 /-- A torsion-free metric connection is flat at a point exactly when every nondegenerate plane
@@ -221,7 +225,8 @@ there has zero sectional curvature (O'Neill, Proposition 3.41), in every signatu
 theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {x : M} :
     cov.curvatureTensor x = 0 ↔ ∀ v w : TangentSpace I x,
-      inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2 ≠ 0 → cov.sectionalCurvature x v w = 0 := by
+      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
+        cov.sectionalCurvature x v w = 0 := by
   rw [← hcov.hasConstantCurvatureAt_iff_sectionalCurvature_eq ht]
   constructor
   · intro h0 u v w

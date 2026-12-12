@@ -67,7 +67,7 @@ theorem scalarFieldStress_zero_id :
   funext x
   ext u v
   rw [scalarFieldStress_apply, gradient_const, Pi.zero_apply,
-    PseudoInnerProductSpace.inner_zero_left, mvfderiv_const]
+    pseudoInner_zero_left, mvfderiv_const]
   simp
 
 /-- **Einstein's equation with a scalar source does not imply Klein–Gordon**: the flat connection
@@ -217,47 +217,51 @@ theorem action_stationary_einsteinScalar_zero_coupling [MeasurableSpace V] [Bore
       ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric 𝓘(ℝ, V) 2 V (TangentSpace 𝓘(ℝ, V) : V → Type _))
         (covs : ℝ → CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _))
         [∀ s, ContMDiffCovariantDerivative (covs s) 1],
-        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x = (flatEquiv (TangentSpace 𝓘(ℝ, V) x) :
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace 𝓘(ℝ, V) x)).symm :
           TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * 0) *
-                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).metric x b -
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).pseudoInner x b -
               ((pseudoLeviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
                 Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
-                  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
+                  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
             2 * 0 * -Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
-              (2⁻¹ * mvfderiv 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x (((gs s).metric x).inverse
+              (2⁻¹ * mvfderiv 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x (((gs s).pseudoInner x).inverse
                 (mvfderiv 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)) + id (0 : ℝ)) *
-                  Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).metric x b -
-                (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
+                  Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (gs s).pseudoInner x b -
+                (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
                   (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x) + id (0 : ℝ)) *
                   Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
-                    (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
+                    (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
       ∀ (ψ : V → ℝ) (K : Set V), ContMDiff 𝓘(ℝ, V) 𝓘(ℝ) ∞ ψ → IsCompact K →
         (∀ x ∉ K, ψ x = 0) →
         HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
             ((pseudoLeviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
-                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (flatEquiv
-                  (TangentSpace 𝓘(ℝ, V) y) : TangentSpace 𝓘(ℝ, V) y →L[ℝ]
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (ContinuousLinearEquiv.symm
+                  (PseudoInnerProductSpace.sharpEquiv (TangentSpace 𝓘(ℝ, V) y)) : TangentSpace 𝓘(ℝ,
+                    V) y →L[ℝ]
                     TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ)) x b -
               ((pseudoLeviCivitaConnection 𝓘(ℝ, V) V).scalarCurvature x - 2 * 0) *
                 Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
-                  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
+                  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b) +
             2 * 0 * -Manifold.densityIntegral 𝓘(ℝ, V) (fun x b ↦
               (2⁻¹ * mvfderiv 𝓘(ℝ, V) ((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x
-                  (((flatEquiv (TangentSpace 𝓘(ℝ, V) x) : TangentSpace 𝓘(ℝ, V) x →L[ℝ]
+                  ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace 𝓘(ℝ,
+                    V) x)).symm : TangentSpace 𝓘(ℝ, V) x →L[ℝ]
                     TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ)).inverse
                     (mvfderiv 𝓘(ℝ, V) ((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x)) +
                   id (((fun _ : V ↦ (0 : ℝ)) + s • ψ : V → ℝ) x)) *
-                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (flatEquiv
-                  (TangentSpace 𝓘(ℝ, V) y) : TangentSpace 𝓘(ℝ, V) y →L[ℝ]
+                Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V) (fun y ↦ (ContinuousLinearEquiv.symm
+                  (PseudoInnerProductSpace.sharpEquiv (TangentSpace 𝓘(ℝ, V) y)) : TangentSpace 𝓘(ℝ,
+                    V) y →L[ℝ]
                     TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ)) x b -
-                (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
+                (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x)
                   (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x) + id (0 : ℝ)) *
                   Manifold.volumeDensity (n := k + 1) 𝓘(ℝ, V)
-                    (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
+                    (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y)) x b)) 0 0) ∧
       ¬ IsEinsteinScalarSolution 𝓘(ℝ, V) V 0 0 (fun _ ↦ 0) id := by
   refine ⟨⟨(isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     𝓘(ℝ, V)).action_stationary_scalarField_iff
@@ -284,7 +288,7 @@ open Module ContinuousLinearMap
 local instance instFactFinrankLine : Fact (finrank ℝ ℝ = 0 + 1) := ⟨by simp⟩
 
 theorem inner_line (x : ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ) x) :
-    inner ℝ u v =
+    pseudoInner ℝ u v =
       NormedSpace.fromTangentSpace (𝕜 := ℝ) x u * NormedSpace.fromTangentSpace (𝕜 := ℝ) x v :=
   Real.inner_apply u v
 
@@ -316,13 +320,13 @@ theorem laplacian_id_line (x : ℝ) :
 
 theorem scalarFieldStress_id_line :
     scalarFieldStress 𝓘(ℝ, ℝ) (id : ℝ → ℝ) (fun _ ↦ 0) = fun x ↦
-      ((2⁻¹ : ℝ) • PseudoInnerProductSpace.innerSL :
+      ((2⁻¹ : ℝ) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] ℝ) := by
   funext x
   refine ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_
   rw [scalarFieldStress_apply, gradient_id_line, inner_line, mvfderiv_id_line, mvfderiv_id_line,
     ContinuousLinearEquiv.apply_symm_apply, smul_apply,
-    smul_apply, PseudoInnerProductSpace.innerSL_apply, inner_line, smul_eq_mul]
+    smul_apply, PseudoInnerProductSpace.pseudoInnerSL_apply, inner_line, smul_eq_mul]
   ring
 
 /-- **A non-constant solution of the Einstein–scalar system**: on the flat line, the coordinate
@@ -331,7 +335,8 @@ theorem isEinsteinScalarSolution_id_line (κ : ℝ) :
     IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ (κ / 2) κ id (fun _ ↦ 0) := by
   refine ⟨?_, fun x ↦ ⟨contMDiffAt_id, ?_⟩⟩
   · rw [scalarFieldStress_id_line]
-    refine (satisfiesEinstein_smul_innerSL_iff (cov := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ)).2 ?_
+    refine (satisfiesEinstein_smul_pseudoInnerSL_iff (cov := pseudoLeviCivitaConnection 𝓘(ℝ,
+      ℝ) ℝ)).2 ?_
     rw [mul_comm, ← div_eq_inv_mul, sub_self]
     exact satisfiesEinstein_line
   · rw [laplacian_id_line]
@@ -345,13 +350,13 @@ theorem hasDerivAt_scalarFieldAction_id_line {ψ : ℝ → ℝ} (hψ : ContMDiff
     {K : Set ℝ}
     (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
-        (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) +
+        (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) (gradient 𝓘(ℝ, ℝ) (id + s • ψ) x) +
             0) * Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+              (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
                 (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b -
-          (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) id x) (gradient 𝓘(ℝ, ℝ) id x) + 0) *
+          (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) id x) (gradient 𝓘(ℝ, ℝ) id x) + 0) *
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+              (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
                 (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0 :=
   ((isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num)
@@ -364,8 +369,8 @@ open PseudoInnerProductSpace
 
 /-- `⟪∇x, ∇ψ⟫ = ψ'` on the flat line. -/
 theorem inner_gradient_id_gradient {ψ : ℝ → ℝ} {x a : ℝ} (hψ : HasDerivAt ψ a x) :
-    inner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) = a := by
-  rw [PseudoInnerProductSpace.inner_comm, inner_gradient_left, gradient_id_line]
+    pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) = a := by
+  rw [real_pseudoInner_comm, inner_gradient_left, gradient_id_line]
   exact (congrArg (fun A : TangentSpace 𝓘(ℝ, ℝ) x →L[ℝ] ℝ ↦
     A ((NormedSpace.fromTangentSpace (𝕜 := ℝ) x).symm 1))
       (mvfderiv_eq_fderiv (𝕜 := ℝ) (f := ψ) (x := x))).trans hψ.deriv
@@ -378,17 +383,17 @@ theorem green_without_compact_support_false
       Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
         ψ x * (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (id : ℝ → ℝ) x *
           Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-            (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
         -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
-          inner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) *
+          pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) (gradient 𝓘(ℝ, ℝ) ψ x) *
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
+              (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
     False := by
   refine one_ne_zero (Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero
     (n := 0 + 1) 𝓘(ℝ, ℝ) (r := ∞) le_rfl
-    (contMDiff_innerSL 𝓘(ℝ, ℝ) 0 ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _))
+    (contMDiff_pseudoInnerSL 𝓘(ℝ, ℝ) 0 ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _))
     (f := fun _ : ℝ ↦ (1 : ℝ)) continuous_const (fun h hh _ ↦ ?_) (x := 0)
-    fun v hv ↦ innerSL_nondegenerate v hv)
+    fun v hv ↦ PseudoInnerProductSpace.pseudoInner_nondegenerate v hv)
   have hc : Continuous h := hh.continuous
   have hd (x : ℝ) : HasDerivAt (fun u ↦ ∫ t in (0 : ℝ)..u, h t) (h x) x :=
     (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
@@ -415,11 +420,11 @@ theorem green_deleted_false
       ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ →
       Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦ ψ x * cov.laplacian φ x *
           Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-            (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b) =
         -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
-          inner ℝ (gradient 𝓘(ℝ, ℝ) φ x) (gradient 𝓘(ℝ, ℝ) ψ x) *
+          pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) φ x) (gradient 𝓘(ℝ, ℝ) ψ x) *
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
+              (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) :
     False :=
   green_without_compact_support_false fun _ hψ ↦
     Hgen (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) contMDiff_id hψ
@@ -440,15 +445,15 @@ theorem kleinGordon_readout_omega_false
     (H : (∀ (ψ : ℝ → ℝ) (K : Set ℝ), ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) ω ψ → IsCompact K →
       (∀ x ∉ K, ψ x = 0) →
       HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x b ↦
-        (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) ((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ) x)
+        (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) ((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ) x)
             (gradient 𝓘(ℝ, ℝ) ((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ) x) +
             id (((fun _ : ℝ ↦ (0 : ℝ)) + s • ψ : ℝ → ℝ) x)) *
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b -
-          (2⁻¹ * inner ℝ (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x)
+              (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b -
+          (2⁻¹ * pseudoInner ℝ (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x)
             (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x) + id ((fun _ : ℝ ↦ (0 : ℝ)) x)) *
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
-              (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0) ↔
+              (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x b)) 0 0) ↔
       ∀ x, (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) x =
         deriv id ((fun _ : ℝ ↦ (0 : ℝ)) x)) :
     False := by

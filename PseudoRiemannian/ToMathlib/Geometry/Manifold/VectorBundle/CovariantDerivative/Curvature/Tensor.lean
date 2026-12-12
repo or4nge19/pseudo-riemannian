@@ -7,7 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!
 # The curvature tensor of a connection

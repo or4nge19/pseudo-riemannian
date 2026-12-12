@@ -5,59 +5,55 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 
 /-!
-# Lorentzian manifolds
+# Lorentzian metrics
 
-A Lorentzian metric is a pseudo-Riemannian metric of index `1`. The index is locally constant, so
-on a connected manifold the condition need only be checked at one point, and index `1` forces the
-model space to be finite-dimensional.
+A Lorentzian metric has exactly one positive direction at every point: signature `(+, -, …, -)`.
 
-A Lorentzian manifold is a pseudo-Riemannian manifold with one more binder:
-```
-variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] [IsLorentzian I M]
-```
+## i. Overview
 
-## Main definitions
+Physlib uses the signature `(+, -, …, -)` of `Lorentz.Vector.minkowskiProduct`, in which timelike
+vectors have positive square. A pseudo-Riemannian metric is therefore Lorentzian when its coindex,
+the number of positive directions, is `1` at every point. In the opposite "mostly plus" convention
+of O'Neill, the same spacetime carries the negated metric, whose index is `1`; the two are
+exchanged by `PseudoInnerProductSpace.index_neg`. O'Neill also asks for dimension at least `2`;
+the class does not, so in dimension `1` every positive definite metric is Lorentzian. Coindex `1`
+forces the model space to be finite-dimensional, and since the coindex is locally constant, on a
+connected manifold it suffices to check it at one point.
 
-* `PseudoRiemannian.IsLorentzian I M`: the index is `1` at every point.
+## ii. Key results
 
-## Main statements
+- `PseudoRiemannian.IsLorentzian I M` : the metric has coindex `1` everywhere.
+- `PseudoRiemannian.finiteDimensional_of_isLorentzian` : the model of a Lorentzian manifold is
+  finite-dimensional.
+- `PseudoRiemannian.index_add_one_eq_finrank` : a Lorentzian metric has `finrank ℝ E - 1`
+  negative directions.
+- `PseudoRiemannian.isLorentzian_of_coindex_eq_one` : on a preconnected manifold, being Lorentzian
+  can be checked at a single point.
 
-* `PseudoRiemannian.isLorentzian_of_index_eq_one`: on a connected manifold, index `1` at one point
-  suffices.
-* `PseudoRiemannian.coindex_eq_of_isLorentzian`: in dimension `n` a Lorentzian metric has coindex
-  `n - 1`.
-* `PseudoRiemannian.finiteDimensional_of_isLorentzian`: index `1` forces the model to be
-  finite-dimensional, so the class needs no such hypothesis.
+## iii. Table of contents
 
-Minkowski spacetime is Lorentzian (`PseudoRiemannian.isLorentzian_prodDiff`), so the class is
-inhabited.
+- A. Lorentzian signature
 
-## Conventions
+## iv. References
 
-The index counts negative directions, so a Lorentzian metric has signature `(-, +, …, +)` ("mostly
-plus"). The "mostly minus" convention `(+, -, …, -)` is the coindex-`1` condition on the same
-metric, locally constant by `PseudoRiemannian.isLocallyConstant_coindex`; negating the metric
-exchanges the two (`PseudoRiemannian.isLorentzian_negMetric_iff`). O'Neill also asks a Lorentz
-manifold to have dimension at least `2`; `IsLorentzian` does not.
+- B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983,
+  Chapter 3, after Definition 2, for Lorentz manifolds in the opposite sign convention.
 
-## References
-
-* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3, after Definition 3.2.
-
-## Tags
-
-Lorentzian, pseudo-Riemannian, index, signature, spacetime
 -/
 
 @[expose] public section
 
-open Bundle
-open scoped Manifold Bundle ContDiff
+/-!
+
+## A. Lorentzian signature
+
+-/
+
+open Module
+open scoped Manifold ContDiff
 
 namespace PseudoRiemannian
 
@@ -67,38 +63,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 variable (I M) in
-/-- The metric is Lorentzian: its index is `1` at every point, i.e. its signature is
-`(-, +, …, +)`. -/
+/-- A pseudo-Riemannian metric is *Lorentzian* if it has exactly one positive direction at every
+point, the signature `(+, -, …, -)` of Physlib's Minkowski product. -/
 class IsLorentzian : Prop where
-  /-- A Lorentzian metric has index `1` at every point. -/
-  index_eq_one : ∀ x : M, index I x = 1
+  coindex_eq_one (x : M) : coindex I x = 1
 
 @[simp]
-lemma index_eq_one [IsLorentzian I M] (x : M) : index I x = 1 :=
-  IsLorentzian.index_eq_one x
+lemma coindex_eq_one [IsLorentzian I M] (x : M) : coindex I x = 1 :=
+  IsLorentzian.coindex_eq_one x
 
-/-- A Lorentzian metric forces a finite-dimensional model, since a positive index does
-(`PseudoInnerProductSpace.finiteDimensional_of_index_pos`): the class needs no such hypothesis. -/
-lemma finiteDimensional_of_isLorentzian [IsLorentzian I M] (x : M) :
-    FiniteDimensional ℝ (TangentSpace I x) := by
-  refine PseudoInnerProductSpace.finiteDimensional_of_index_pos ?_
-  rw [show PseudoInnerProductSpace.index (TangentSpace I x) = index I x from rfl, index_eq_one]
-  norm_num
+/-- The model of a Lorentzian manifold is finite-dimensional, since an infinite-dimensional
+space has coindex `0`. -/
+lemma finiteDimensional_of_isLorentzian [IsLorentzian I M] (x : M) : FiniteDimensional ℝ E :=
+  PseudoInnerProductSpace.finiteDimensional_of_coindex_pos (E := TangentSpace I x)
+    (Nat.one_pos.trans_eq (coindex_eq_one (I := I) x).symm)
 
-variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
+/-- A Lorentzian metric has `finrank ℝ E - 1` negative directions. -/
+lemma index_add_one_eq_finrank [IsLorentzian I M] (x : M) : index I x + 1 = finrank ℝ E := by
+  rw [← coindex_add_index_eq_finrank (I := I) x, coindex_eq_one, add_comm]
 
-omit [IsManifold I 1 M] in
-/-- A Lorentzian metric has `dim M - 1` positive directions: this is the same condition read in the
-"mostly minus" convention `(+, -, …, -)`, which is how particle physics states it. -/
-lemma coindex_eq_of_isLorentzian [IsLorentzian I M] (x : M) :
-    coindex I x + 1 = Module.finrank ℝ E := by
-  have h := coindex_add_index_eq_finrank (I := I) x
-  rwa [index_eq_one] at h
-
-/-- On a connected manifold, being Lorentzian can be checked at a single point. -/
-lemma isLorentzian_of_index_eq_one (n : ℕ∞ω) [PreconnectedSpace M]
-    [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] {x₀ : M}
-    (h : index I x₀ = 1) : IsLorentzian I M :=
-  ⟨fun x ↦ (index_eq_of_preconnectedSpace n x x₀).trans h⟩
+/-- On a preconnected manifold, a `C^n` pseudo-Riemannian metric is Lorentzian as soon as it has
+coindex `1` at one point. -/
+lemma isLorentzian_of_coindex_eq_one [IsManifold I 1 M] (n : ℕ∞ω)
+    [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] [PreconnectedSpace M]
+    {x₀ : M} (h : coindex I x₀ = 1) : IsLorentzian I M :=
+  ⟨fun x ↦ (coindex_eq_of_preconnectedSpace n x x₀).trans h⟩
 
 end PseudoRiemannian

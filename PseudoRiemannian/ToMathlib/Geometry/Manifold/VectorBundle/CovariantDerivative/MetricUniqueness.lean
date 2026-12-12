@@ -105,7 +105,7 @@ omit [IsManifold I 2 M] in
 /-- Two metric connections have a difference tensor that is antisymmetric against the form. -/
 private lemma diffAt_antisymm (hm : cov.IsPseudoMetricCompatible)
     (hm' : cov'.IsPseudoMetricCompatible) {x : M} (u v w : TangentSpace I x) :
-    inner ℝ (diffAt cov cov' x u v) w = -inner ℝ (diffAt cov cov' x w v) u := by
+    pseudoInner ℝ (diffAt cov cov' x u v) w = -pseudoInner ℝ (diffAt cov cov' x w v) u := by
   have hu := mdifferentiableAt_extend I E u
   have hw := mdifferentiableAt_extend I E w
   have h := hm.mvfderiv_inner_eq (extend E v) hu hw
@@ -114,11 +114,12 @@ private lemma diffAt_antisymm (hm : cov.IsPseudoMetricCompatible)
   rw [h'] at h
   have hu' := diffAt_extend (cov := cov) (cov' := cov') u
   have hw' := diffAt_extend (cov := cov) (cov' := cov') w
-  have key : inner ℝ (diffAt cov cov' x u v) w + inner ℝ u (diffAt cov cov' x w v) = 0 := by
-    simp only [hu', hw', sub_apply, PseudoInnerProductSpace.inner_sub_left,
-      PseudoInnerProductSpace.inner_sub_right]
+  have key : pseudoInner ℝ (diffAt cov cov' x u v) w + pseudoInner ℝ u (diffAt cov cov' x w v) =
+    0 := by
+    simp only [hu', hw', sub_apply, pseudoInner_sub_left,
+      pseudoInner_sub_right]
     linarith
-  rw [PseudoInnerProductSpace.inner_comm u (diffAt cov cov' x w v)] at key
+  rw [real_pseudoInner_comm (diffAt cov cov' x w v) u] at key
   linarith
 
 /-- Uniqueness of the Levi-Civita connection: two torsion-free connections on the tangent bundle

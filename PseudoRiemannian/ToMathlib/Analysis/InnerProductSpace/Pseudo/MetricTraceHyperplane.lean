@@ -21,7 +21,7 @@ is used. The metric trace of `⟪A ·, ·⟫` is the trace of `A`.
 
 ## Main statements
 
-* `PseudoInnerProductSpace.metricTrace_innerSL_comp`: `tr_g ⟪A ·, ·⟫ = tr A`.
+* `PseudoInnerProductSpace.metricTrace_pseudoInnerSL_comp`: `tr_g ⟪A ·, ·⟫ = tr A`.
 * `PseudoInnerProductSpace.sharpL_eq_adjoint_sharpL`: the raised restriction is `L^† (♯ h) L`.
 * `PseudoInnerProductSpace.metricTrace_eq_sub_of_isometry`: the metric trace of a restriction to a
   nondegenerate hyperplane, `tr_U h (L ·, L ·) = tr_W h - h(n, n) / ⟪n, n⟫`.
@@ -44,11 +44,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 
 /-- The metric trace of `⟪A ·, ·⟫` is the trace of `A`: raising the second slot gives back
 `A`. -/
-theorem metricTrace_innerSL_comp (A : V →L[ℝ] V) :
-    metricTrace ((innerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A) = LinearMap.trace ℝ V A := by
-  have h : ((sharpL V).comp ((innerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A)).toLinearMap = A := by
+theorem metricTrace_pseudoInnerSL_comp (A : V →L[ℝ] V) :
+    metricTrace ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A) = LinearMap.trace ℝ V A := by
+  have h : ((sharpL V).comp ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A)).toLinearMap = A := by
     ext v
-    exact sharpL_innerSL (A v)
+    exact sharpL_pseudoInnerSL (A v)
   rw [metricTrace, h]
 
 variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
@@ -60,7 +60,7 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
 theorem sharpL_eq_adjoint_sharpL {L : U →L[ℝ] V} {h : V →L[ℝ] V →L[ℝ] ℝ}
     {k : U →L[ℝ] U →L[ℝ] ℝ} (hk : ∀ u v, k u v = h (L u) (L v)) (u : U) :
     sharpL U (k u) = adjoint L (sharpL V (h (L u))) := by
-  rw [adjoint_apply, innerSL_sharpL]
+  rw [adjoint_apply, pseudoInnerSL_sharpL]
   congr 1
   ext v
   exact hk u v
@@ -69,10 +69,11 @@ theorem sharpL_eq_adjoint_sharpL {L : U →L[ℝ] V} {h : V →L[ℝ] V →L[ℝ
 isometric with image `n^⊥`, `⟪n, n⟫ ≠ 0`, the restriction `k = h (L ·, L ·)` has
 `tr_U k = tr_V h - h(n, n) / ⟪n, n⟫`. -/
 theorem metricTrace_eq_sub_of_isometry {L : U →L[ℝ] V}
-    (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v) {n : V} (hn : ∀ u, inner ℝ n (L u) = 0)
-    (hnn : inner ℝ n n ≠ 0) (hdim : finrank ℝ V = finrank ℝ U + 1) {h : V →L[ℝ] V →L[ℝ] ℝ}
+    (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v) {n : V} (hn : ∀ u,
+      pseudoInner ℝ n (L u) = 0)
+    (hnn : pseudoInner ℝ n n ≠ 0) (hdim : finrank ℝ V = finrank ℝ U + 1) {h : V →L[ℝ] V →L[ℝ] ℝ}
     {k : U →L[ℝ] U →L[ℝ] ℝ} (hk : ∀ u v, k u v = h (L u) (L v)) :
-    metricTrace k = metricTrace h - h n n / inner ℝ n n := by
+    metricTrace k = metricTrace h - h n n / pseudoInner ℝ n n := by
   have key := trace_eq_trace_adjoint_comp_add hL hn hnn hdim ((sharpL V).comp h).toLinearMap
   have hc : ((sharpL U).comp k).toLinearMap =
       (adjoint L).toLinearMap ∘ₗ ((sharpL V).comp h).toLinearMap ∘ₗ L.toLinearMap := by
@@ -80,7 +81,7 @@ theorem metricTrace_eq_sub_of_isometry {L : U →L[ℝ] V}
     exact sharpL_eq_adjoint_sharpL hk u
   rw [metricTrace, metricTrace, hc]
   simp only [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_coe, Function.comp_apply,
-    inner_sharpL_left] at key ⊢
+    pseudoInner_sharpL_left] at key ⊢
   linarith
 
 end PseudoInnerProductSpace

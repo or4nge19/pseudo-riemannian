@@ -90,13 +90,13 @@ theorem inner_cov_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1)
     {X₁ X₂ X₃ : Π b : B, TangentSpace IB b} {V₁ V₂ V₃ : Π p : F, TangentSpace IF p}
     (hX₁ : MDiffAt (T% X₁) x.1) (hX₂ : MDiffAt (T% X₂) x.1) (hX₃ : MDiffAt (T% X₃) x.1)
     (hV₁ : MDiffAt (T% V₁) x.2) (hV₂ : MDiffAt (T% V₂) x.2) (hV₃ : MDiffAt (T% V₃) x.2) :
-    inner ℝ (cov (liftB IB IF X₂ + liftF IB IF V₂) x (liftB IB IF X₁ x + liftF IB IF V₁ x))
+    pseudoInner ℝ (cov (liftB IB IF X₂ + liftF IB IF V₂) x (liftB IB IF X₁ x + liftF IB IF V₁ x))
         (liftB IB IF X₃ x + liftF IB IF V₃ x) =
-      inner ℝ (covB X₂ x.1 (X₁ x.1)) (X₃ x.1) +
-        f x.1 ^ 2 * inner ℝ (covF V₂ x.2 (V₁ x.2)) (V₃ x.2) +
-        f x.1 * (mvfderiv IB f x.1 (X₁ x.1) * inner ℝ (V₂ x.2) (V₃ x.2) +
-          mvfderiv IB f x.1 (X₂ x.1) * inner ℝ (V₃ x.2) (V₁ x.2) -
-          mvfderiv IB f x.1 (X₃ x.1) * inner ℝ (V₁ x.2) (V₂ x.2)) := by
+      pseudoInner ℝ (covB X₂ x.1 (X₁ x.1)) (X₃ x.1) +
+        f x.1 ^ 2 * pseudoInner ℝ (covF V₂ x.2 (V₁ x.2)) (V₃ x.2) +
+        f x.1 * (mvfderiv IB f x.1 (X₁ x.1) * pseudoInner ℝ (V₂ x.2) (V₃ x.2) +
+          mvfderiv IB f x.1 (X₂ x.1) * pseudoInner ℝ (V₃ x.2) (V₁ x.2) -
+          mvfderiv IB f x.1 (X₃ x.1) * pseudoInner ℝ (V₁ x.2) (V₂ x.2)) := by
   have K := hcov.apply_eq (IB.prod IF) (mdifferentiableAt_liftB_add_liftF hX₁ hV₁)
     (mdifferentiableAt_liftB_add_liftF hX₂ hV₂) (mdifferentiableAt_liftB_add_liftF hX₃ hV₃)
   simp only [Pi.add_apply] at K
@@ -120,7 +120,7 @@ theorem cov_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1) {Y : Π b : B, Tan
     {V : Π p : F, TangentSpace IF p} (hY : MDiffAt (T% Y) x.1) (hV : MDiffAt (T% V) x.2)
     (a : TangentSpace IB x.1) (v : TangentSpace IF x.2) :
     cov (liftB IB IF Y + liftF IB IF V) x (inlT IB IF x a + inrT IB IF x v) =
-      inlT IB IF x (covB Y x.1 a - (f x.1 * inner ℝ v (V x.2)) • gradient IB f x.1) +
+      inlT IB IF x (covB Y x.1 a - (f x.1 * pseudoInner ℝ v (V x.2)) • gradient IB f x.1) +
         inrT IB IF x (covF V x.2 v + (mvfderiv IB f x.1 a / f x.1) • V x.2 +
           (mvfderiv IB f x.1 (Y x.1) / f x.1) • v) := by
   have hK (X₃ : Π b : B, TangentSpace IB b) (V₃ : Π p : F, TangentSpace IF p)
@@ -134,21 +134,21 @@ theorem cov_liftB_add_liftF {x : B × F} (hf : MDiffAt f x.1) {Y : Π b : B, Tan
       (mdifferentiableAt_zeroSection ..)
     simp only [liftB_apply, liftF_apply, extend_apply_self, Pi.zero_apply, map_zero,
       add_zero] at h
-    rw [h, PseudoInnerProductSpace.inner_add_left, hW.inner_inlT_inlT, hW.inner_inrT_inlT,
-      add_zero, PseudoInnerProductSpace.inner_sub_left,
-      PseudoInnerProductSpace.real_inner_smul_left, inner_gradient_left]
-    simp only [PseudoInnerProductSpace.inner_zero_right, PseudoInnerProductSpace.inner_zero_left]
+    rw [h, pseudoInner_add_left, hW.inner_inlT_inlT, hW.inner_inrT_inlT,
+      add_zero, pseudoInner_sub_left,
+      real_pseudoInner_smul_left, inner_gradient_left]
+    simp only [pseudoInner_zero_right, pseudoInner_zero_left]
     ring
   · intro w
     have h := hK 0 (extend EF w) (mdifferentiableAt_zeroSection ..)
       (mdifferentiableAt_extend IF EF w)
     simp only [liftB_apply, liftF_apply, extend_apply_self, Pi.zero_apply, map_zero,
       zero_add] at h
-    rw [h, PseudoInnerProductSpace.inner_add_left, hW.inner_inlT_inrT, hW.inner_inrT_inrT,
-      zero_add, PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_left,
-      PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.real_inner_smul_left,
-      PseudoInnerProductSpace.inner_comm w v]
-    simp only [PseudoInnerProductSpace.inner_zero_right]
+    rw [h, pseudoInner_add_left, hW.inner_inlT_inrT, hW.inner_inrT_inrT,
+      zero_add, pseudoInner_add_left, pseudoInner_add_left,
+      real_pseudoInner_smul_left, real_pseudoInner_smul_left,
+      real_pseudoInner_comm v w]
+    simp only [pseudoInner_zero_right]
     field_simp
     ring
 
@@ -181,7 +181,7 @@ theorem cov_liftB_inrT (hY : MDiffAt (T% Y) x.1) (v : TangentSpace IF x.2) :
 theorem cov_liftF_inrT' (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     cov (liftF IB IF V) x (inrT IB IF x v) =
       inrT IB IF x (covF V x.2 v) -
-        (f x.1 * inner ℝ v (V x.2)) • inlT IB IF x (gradient IB f x.1) := by
+        (f x.1 * pseudoInner ℝ v (V x.2)) • inlT IB IF x (gradient IB f x.1) := by
   have h := hW.cov_liftB_add_liftF hcov hcovB hcovF hf (Y := 0)
     (mdifferentiableAt_zeroSection ..) hV 0 v
   simp only [liftB_zero, zero_add, map_zero, CovariantDerivative.zero, Pi.zero_apply, zero_sub,
@@ -194,7 +194,7 @@ fundamental form `-(⟪Ṽ, W̃⟫ / f) grad f`. -/
 theorem cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     cov (liftF IB IF V) x (inrT IB IF x v) =
       inrT IB IF x (covF V x.2 v) -
-        (inner ℝ (inrT IB IF x v) (inrT IB IF x (V x.2)) / f x.1) •
+        (pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x (V x.2)) / f x.1) •
           inlT IB IF x (gradient IB f x.1) := by
   have h := hW.cov_liftB_add_liftF hcov hcovB hcovF hf (Y := 0)
     (mdifferentiableAt_zeroSection ..) hV 0 v
@@ -214,7 +214,7 @@ theorem mfderiv_snd_cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace I
 /-- The normal part of `∇_Ṽ W̃` is `-(⟪Ṽ, W̃⟫ / f) grad f` (O'Neill, Proposition 7.35 (3)). -/
 theorem mfderiv_fst_cov_liftF_inrT (hV : MDiffAt (T% V) x.2) (v : TangentSpace IF x.2) :
     mfderiv (IB.prod IF) IB Prod.fst x (cov (liftF IB IF V) x (inrT IB IF x v)) =
-      -(inner ℝ (inrT IB IF x v) (inrT IB IF x (V x.2)) / f x.1) • gradient IB f x.1 := by
+      -(pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x (V x.2)) / f x.1) • gradient IB f x.1 := by
   rw [hW.cov_liftF_inrT hcov hcovB hcovF hf hV, map_sub, map_smul, mfderiv_fst_inrT,
     mfderiv_fst_inlT, zero_sub, neg_smul]
 

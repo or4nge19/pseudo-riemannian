@@ -51,8 +51,8 @@ time set, a positive continuous (for the clock, `C²`) scale and any sphere dime
 4. The lifted rotations of the planes `(e₁, e₂)`, `(e₁, e₃)` (`RobertsonWalker.radialCutField`)
    commute with `k` (`RobertsonWalker.mlieBracket_radialNull_liftF_rotationField`); their Gram
    matrix along the generator is `(s sin χ)²` times the identity, so the areal radius of the cone
-   is `s sin χ` (`sqrt_sqrt_det_cutGram_coneGenerator`, from
-   `RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField`).
+   is `s sin χ` (`sqrt_sqrt_det_gram_coneGenerator`, from
+   `RobertsonWalker.sqrt_sqrt_det_gram_radialCutField`).
 5. In the frames of `RobertsonWalker.exists_basis_radialNull` the optical deformation is the
    scalar `s⁻² (cot χ + ṡ)` on the screen (`RobertsonWalker.cov_radialNull_smul_radialCutField`),
    so the cone is shear- and twist-free, and `CovariantDerivative.clock_comparison_arealRadius`
@@ -79,7 +79,7 @@ and the deficit identity for the areal radius follows (`cone_clock_deficit`).
   `L(u) / s(u) - r(v)` is a weighted dust integral.
 * `PseudoRiemannian.FLRW.IsFriedmannScale.round_clock_comparison`, `cone_clock_comparison`,
   `round_clock_comparison_of_cone`: `r(v) ≤ L(u) / s(u)`, with equality iff `G ρ₀ = 0`.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.sqrt_sqrt_det_cutGram_coneGenerator`: the areal radius
+* `PseudoRiemannian.FLRW.IsFriedmannScale.sqrt_sqrt_det_gram_coneGenerator`: the areal radius
   of the cone is `s sin χ` up to the first antipode.
 
 ## Implementation notes
@@ -124,8 +124,9 @@ theorem ricci_null_flrw {x : timeAxis t₁ × S³} (v : TangentSpace I₄ x) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
-    inner ℝ v v = 0 → (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci
-      x v v = 8 * π * G * (ρ₀ * (a / s x.1) ^ 3) * inner ℝ (U x) v ^ 2 := by
+    pseudoInner ℝ v v = 0 → (CovariantDerivative.pseudoLeviCivitaConnection I₄
+      (timeAxis t₁ × S³)).ricci
+      x v v = 8 * π * G * (ρ₀ * (a / s x.1) ^ 3) * pseudoInner ℝ (U x) v ^ 2 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   intro U hn
@@ -145,7 +146,7 @@ omit h
 /-- The radius `r(t) = s(t) sin χ(t)` of the round light cone, for the polar angle
 `χ(t) = η(t) - η(u)` from a vertex at time `u` anywhere on the time axis. Up to the first antipode
 it is the areal radius of the round light cone of `flrwMetric`
-(`sqrt_sqrt_det_cutGram_coneGenerator`). -/
+(`sqrt_sqrt_det_gram_coneGenerator`). -/
 @[expose] noncomputable def roundCutRadius (s : ℝ → ℝ) (u t : ℝ) : ℝ :=
   s t * sin (conformalTime s u t)
 
@@ -202,7 +203,7 @@ theorem hasDerivAt_roundCutVelocity_ricci {u : ℝ} (hu : t₁ < u) {x : timeAxi
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
-    inner ℝ k k = 0 → inner ℝ (U x) k = -(s x.1)⁻¹ →
+    pseudoInner ℝ k k = 0 → pseudoInner ℝ (U x) k = -(s x.1)⁻¹ →
     HasDerivAt (roundCutVelocity s u)
       (s x.1 * (-roundCutRadius s u x.1 *
         (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x k k / 2))
@@ -321,7 +322,8 @@ theorem isNull_and_cov_radialNull_self {x : timeAxis t₁ × S³}
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let k := RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴)
-    inner ℝ (k x) (k x) = 0 ∧ pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) = 0 := by
+    pseudoInner ℝ (k x) (k x) = 0 ∧ pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) =
+      0 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) S³ (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) :=
@@ -337,14 +339,19 @@ generator `RobertsonWalker.coneGenerator` of the event `(u, pole)`, up to the fi
 fourth root of the Gram determinant of the Lie-transported connecting fields
 `RobertsonWalker.radialCutField` in `flrwMetric` is `roundCutRadius s u` at the cosmic time
 `RobertsonWalker.coneTime` of the affine parameter. -/
-theorem sqrt_sqrt_det_cutGram_coneGenerator {l : ℝ} (hu : t₁ < u) (huv : u ≤ v)
+theorem sqrt_sqrt_det_gram_coneGenerator {l : ℝ} (hu : t₁ < u) (huv : u ≤ v)
     (hπ : conformalTime s u v ≤ π) (hl : l ∈ Icc 0 (∫ z in u..v, s z)) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    √(√((cutGram (RobertsonWalker.radialCutField (timeAxis t₁)
-      (fun i : Fin 4 ↦ (EuclideanSpace.single i 1 : ℝ⁴)))
-      (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
-        (EuclideanSpace.single 1 1 : ℝ⁴) l)).det)) =
+    √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (RobertsonWalker.radialCutField (timeAxis t₁)
+          (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) i
+          (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+            (EuclideanSpace.single 1 1 : ℝ⁴) l))
+        (RobertsonWalker.radialCutField (timeAxis t₁)
+          (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) j
+          (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+            (EuclideanSpace.single 1 1 : ℝ⁴) l))).det)) =
       roundCutRadius s u (RobertsonWalker.coneTime (timeAxis t₁) s u l) := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -354,7 +361,7 @@ theorem sqrt_sqrt_det_cutGram_coneGenerator {l : ℝ} (hu : t₁ < u) (huv : u �
   have hv' : t₁ < v := hu.trans_le huv
   obtain ⟨h1, h2⟩ := RobertsonWalker.coneGenerator_apply (J := timeAxis t₁) (convex_Ioi t₁)
     h.contDiffOn.continuousOn h.pos (x₀ := (⟨u, hu⟩, pole)) (hv.1 1) (hv.2 (by decide)) hv' huv hl
-  rw [RobertsonWalker.sqrt_sqrt_det_cutGram_radialCutField hW hv h2
+  rw [RobertsonWalker.sqrt_sqrt_det_gram_radialCutField hW hv h2
     (RobertsonWalker.sin_conformalAngle_nonneg (J := timeAxis t₁) (convex_Ioi t₁)
       h.contDiffOn.continuousOn h.pos hu hv' hπ
       (RobertsonWalker.coneTime_mem_Icc (J := timeAxis t₁) (convex_Ioi t₁)
@@ -482,17 +489,22 @@ theorem cone_clock_deficit (hu : t₁ < u) (huv : u ≤ v) (hπ : conformalTime 
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     (∫ t in u..v, s t) / s u -
-        √(√((cutGram (RobertsonWalker.radialCutField (timeAxis t₁)
-          (fun i : Fin 4 ↦ (EuclideanSpace.single i 1 : ℝ⁴)))
-          (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
-            (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z))).det)) =
+        √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+            (RobertsonWalker.radialCutField (timeAxis t₁)
+              (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) i
+              (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+                (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z)))
+            (RobertsonWalker.radialCutField (timeAxis t₁)
+              (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) j
+              (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+                (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z)))).det)) =
       ∫ t in u..v, (∫ z in t..v, s z) *
         (4 * π * G * (ρ₀ * (a / s t) ^ 3) * sin (conformalTime s u t)) := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hL : (0 : ℝ) ≤ ∫ z in u..v, s z :=
     intervalIntegral.integral_nonneg huv fun z hz ↦ (h.pos z (hu.trans_le hz.1)).le
-  rw [h.sqrt_sqrt_det_cutGram_coneGenerator hu huv hπ (right_mem_Icc.mpr hL),
+  rw [h.sqrt_sqrt_det_gram_coneGenerator hu huv hπ (right_mem_Icc.mpr hL),
     RobertsonWalker.coneTime_integral (J := timeAxis t₁) (convex_Ioi t₁)
       h.contDiffOn.continuousOn h.pos hu (hu.trans_le huv)]
   exact h.round_clock_deficit_of_hasDerivAt hu huv fun t ht ↦
@@ -740,16 +752,21 @@ theorem round_clock_comparison_of_cone (hu : t₁ < u) (huv : u < v)
 past every antipode, the areal radius `√√det G` of the cut of the future light cone of
 `(u, pole)` at cosmic time `v` is at most `L(u) / s(u)`, with equality iff `G ρ₀ = 0`. The
 Gram determinant of the connecting fields `RobertsonWalker.radialCutField` along
-`RobertsonWalker.coneGenerator` is `(s sin χ)⁴` (`RobertsonWalker.cutGram_radialCutField`), so
+`RobertsonWalker.coneGenerator` is `(s sin χ)⁴` (`RobertsonWalker.gram_radialCutField`), so
 `√√det G = |s sin χ|`; and `|r(v)| = |∫_u^v s p| ≤ L(u) / s(u)` (`abs_roundCutVelocity_le`),
 strictly where `r(v) < 0` because `p(u) = 1 / s(u) > -1 / s(u)`. -/
 theorem cone_clock_comparison (hu : t₁ < u) (huv : u < v) (hG : 0 ≤ G * ρ₀) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
-    let r := √(√((cutGram (RobertsonWalker.radialCutField (timeAxis t₁)
-      (fun i : Fin 4 ↦ (EuclideanSpace.single i 1 : ℝ⁴)))
-      (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
-        (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z))).det))
+    let r := √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (RobertsonWalker.radialCutField (timeAxis t₁)
+          (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) i
+          (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+            (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z)))
+        (RobertsonWalker.radialCutField (timeAxis t₁)
+          (fun k : Fin 4 ↦ (EuclideanSpace.single k 1 : ℝ⁴)) j
+          (RobertsonWalker.coneGenerator (timeAxis t₁) s (⟨u, hu⟩, pole)
+            (EuclideanSpace.single 1 1 : ℝ⁴) (∫ z in u..v, s z)))).det))
     r ≤ (∫ t in u..v, s t) / s u ∧ (r = (∫ t in u..v, s t) / s u ↔ G * ρ₀ = 0) := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -766,7 +783,7 @@ theorem cone_clock_comparison (hu : t₁ < u) (huv : u < v) (hG : 0 ≤ G * ρ�
       h.contDiffOn.continuousOn h.pos (x₀ := (⟨u, hu⟩, pole)) (hv.1 1) (hv.2 (by decide)) hv'
       huv.le (right_mem_Icc.mpr hL)
     simp only [r]
-    rw [RobertsonWalker.cutGram_radialCutField (m := 2) hW hv h2, Matrix.det_smul, Matrix.det_one,
+    rw [RobertsonWalker.gram_radialCutField (m := 2) hW hv h2, Matrix.det_smul, Matrix.det_one,
       mul_one, Fintype.card_fin, Real.sqrt_sq (sq_nonneg _), Real.sqrt_sq_eq_abs, h1,
       RobertsonWalker.coneTime_integral (J := timeAxis t₁) (convex_Ioi t₁)
         h.contDiffOn.continuousOn h.pos hu hv', roundCutRadius]

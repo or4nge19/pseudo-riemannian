@@ -119,7 +119,7 @@ variable [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
 /-- The pullback form of the metric is the pullback of the metric. -/
 theorem pullbackForm_eq_mpullbackBilin (f : M → N) :
-    pullbackForm I J f = mpullbackBilin I J f fun _ ↦ PseudoInnerProductSpace.innerSL :=
+    pullbackForm I J f = mpullbackBilin I J f fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL :=
   rfl
 
 variable {I J} in
@@ -128,7 +128,7 @@ variable {I J} in
 nondegeneracy hypothesis. -/
 theorem pullbackForm_nondegenerate {f : M → N} {x : M} (h : (mfderiv I J f x).IsInvertible)
     (v : TangentSpace I x) (hv : ∀ w, pullbackForm I J f x v w = 0) : v = 0 := by
-  refine h.injective ((PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ)
+  refine h.injective ((PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ)
     fun w' ↦ ?_).trans (map_zero _).symm)
   obtain ⟨w, rfl⟩ := h.surjective w'
   rw [← pullbackForm_apply]
@@ -165,7 +165,7 @@ theorem mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     {Y : Π y : M, TangentSpace I y} {Y' : Π z : N, TangentSpace J z}
     (hY : MDiffAt (T% Y) x) (hY' : MDiffAt (T% Y') (f x))
     (hYY' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Y y) = Y' (f y)) (v : TangentSpace I x) :
@@ -187,7 +187,7 @@ theorem eventually_mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsPseudoLeviCivita
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     {Y : Π y : M, TangentSpace I y} {Y' : Π z : N, TangentSpace J z}
     (hY : ∀ᶠ y in 𝓝 x, MDiffAt (T% Y) y) (hY' : ∀ᶠ z in 𝓝 (f x), MDiffAt (T% Y') z)
     (hYY' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Y y) = Y' (f y)) :
@@ -213,7 +213,7 @@ theorem mfderiv_curvature_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     {X Y Z : Π y : M, TangentSpace I y} {X' Y' Z' : Π z : N, TangentSpace J z}
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : CMDiffAt 2 (T% Z) x)
     (hX' : MDiffAt (T% X') (f x)) (hY' : MDiffAt (T% Y') (f x))
@@ -250,7 +250,7 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsPseudoLeviCivitaConnec
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     (u v w : TangentSpace I x) :
     mfderiv I J f x (cov.curvatureTensor x u v w) =
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
@@ -284,7 +284,7 @@ theorem ricci_eq_mpullbackBilin_of_isometry (hcov : cov.IsPseudoLeviCivitaConnec
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     cov.ricci x = mpullbackBilin I J f covN.ricci x := by
   obtain ⟨e, he⟩ := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds
   have hR := hcov.mfderiv_curvatureTensor_of_isometry hcovN hf hdim hiso
@@ -307,7 +307,7 @@ theorem scalarCurvature_eq_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     cov.scalarCurvature x = covN.scalarCurvature (f x) :=
   PseudoInnerProductSpace.metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap
     hiso.self_of_nhds (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
@@ -318,7 +318,7 @@ theorem einsteinTensor_eq_mpullbackBilin_of_isometry (hcov : cov.IsPseudoLeviCiv
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     cov.einsteinTensor x = mpullbackBilin I J f covN.einsteinTensor x := by
   ext u v
   rw [mpullbackBilin_apply, einsteinTensor_apply, einsteinTensor_apply,
@@ -335,11 +335,11 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsPseudoLeviCivit
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.innerSL :
+    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • mpullbackBilin I J f T x ↔
-      covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.innerSL :
+      covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace J (f x) →L[ℝ] TangentSpace J (f x) →L[ℝ] ℝ) = κ • T (f x) := by
   have hs := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
   rw [hcov.einsteinTensor_eq_mpullbackBilin_of_isometry hcovN hf hdim hiso]
@@ -350,13 +350,13 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsPseudoLeviCivit
     obtain ⟨v, rfl⟩ := hs b
     have h' := congr($h u v)
     simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
-    rw [PseudoInnerProductSpace.innerSL_apply] at h' ⊢
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h' ⊢
     rwa [hiso.self_of_nhds]
   · intro h
     ext u v
     have h' := congr($h (mfderiv I J f x u) (mfderiv I J f x v))
     simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
-    rw [PseudoInnerProductSpace.innerSL_apply] at h' ⊢
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h' ⊢
     rwa [hiso.self_of_nhds] at h'
 
 /-- Solutions of Einstein's equation pull back along local isometries: for a `C³` map whose
@@ -366,7 +366,7 @@ theorem satisfiesEinstein_mpullbackBilin (hcov : cov.IsPseudoLeviCivitaConnectio
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
@@ -379,7 +379,7 @@ theorem satisfiesEinstein_mpullbackBilin_iff (hcov : cov.IsPseudoLeviCivitaConne
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
@@ -420,7 +420,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
@@ -434,7 +434,7 @@ theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
 theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔

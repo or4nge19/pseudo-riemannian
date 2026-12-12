@@ -49,7 +49,7 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
   Einstein condition `Ric = (2Λ / (n - 2)) g`.
 * `CovariantDerivative.satisfiesEinstein_zero_coupling_iff`: at `κ = 0` the equation is the
   vacuum equation, for every `T`.
-* `CovariantDerivative.satisfiesEinstein_smul_innerSL_iff`: a source `c g` shifts `Λ` to
+* `CovariantDerivative.satisfiesEinstein_smul_pseudoInnerSL_iff`: a source `c g` shifts `Λ` to
   `Λ - κ c`.
 * `CovariantDerivative.satisfiesEinstein_congr`: the equation depends on the connection only
   through its curvature tensor.
@@ -63,12 +63,14 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
 
 ## Conventions
 
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
+
 The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X,Y]`, the negative of O'Neill's
 (O'Neill, Lemma 3.35); Ricci and scalar curvature equal O'Neill's (Definitions 3.51 and 3.53,
 Remark 3.55). So `G` is O'Neill's Einstein gravitational tensor (Definition 12.1), and `G = κ T`
 with `Λ = 0` and `κ = 8π`, in geometrized units, is his Einstein equation (12.3). A Lorentzian
-metric has index one, signature `(-, +, …, +)` (`PseudoRiemannian.IsLorentzian`);
-`PseudoRiemannian.negMetric` transports the equation to `(+, -, …, -)`
+metric has coindex one, signature `(+, -, …, -)` (`PseudoRiemannian.IsLorentzian`);
+`PseudoRiemannian.negMetric` transports the equation to O'Neill's `(-, +, …, +)`
 (`CovariantDerivative.satisfiesEinstein_negMetric_iff`).
 
 ## Implementation notes
@@ -93,7 +95,8 @@ Einstein tensor, Einstein equation, Einstein manifold, cosmological constant, Bi
 
 public section
 
-open Bundle FiberBundle Filter Set
+open Bundle (TotalSpace)
+open FiberBundle Filter Set
 open scoped Manifold ContDiff Topology
 
 namespace CovariantDerivative
@@ -117,7 +120,7 @@ with `c = (n - 1) K` (`HasConstantCurvature.isEinstein`). It is the geometric re
 equation (`isEinsteinVacuum_iff_isEinstein`), which it implies in every dimension
 (`IsEinstein.isEinsteinVacuum`). -/
 def IsEinstein (c : ℝ) : Prop :=
-  ∀ x : M, cov.ricci x = c • PseudoInnerProductSpace.innerSL
+  ∀ x : M, cov.ricci x = c • PseudoInnerProductSpace.pseudoInnerSL
 
 end
 
@@ -125,8 +128,8 @@ variable {cov}
 
 @[simp]
 theorem einsteinTensor_apply (x : M) (u v : TangentSpace I x) :
-    cov.einsteinTensor x u v = cov.ricci x u v - cov.scalarCurvature x / 2 * inner ℝ u v := by
-  have h := PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v
+    cov.einsteinTensor x u v = cov.ricci x u v - cov.scalarCurvature x / 2 * pseudoInner ℝ u v := by
+  have h := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
   simp only [einsteinTensor, sub_apply, smul_apply, smul_eq_mul]
   rw [← h]
 
@@ -140,7 +143,7 @@ theorem metricTrace_einsteinTensor (x : M) :
     PseudoInnerProductSpace.metricTrace (cov.einsteinTensor x) =
       (1 - (Module.finrank ℝ E : ℝ) / 2) * cov.scalarCurvature x := by
   rw [einsteinTensor, PseudoInnerProductSpace.metricTrace_sub,
-    PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_innerSL,
+    PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_pseudoInnerSL,
     ← scalarCurvature_eq_metricTrace]
   change _ - _ * (Module.finrank ℝ E : ℝ) = _
   ring
@@ -148,7 +151,8 @@ theorem metricTrace_einsteinTensor (x : M) :
 /-- Einstein's equation without matter is `G + Λ g = 0`, for every coupling. -/
 theorem satisfiesEinstein_zero_iff {Λ κ : ℝ} :
     cov.SatisfiesEinstein Λ κ 0 ↔ ∀ x : M, cov.einsteinTensor x +
-      (Λ • PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+      (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+        =
         0 :=
   forall_congr' fun x ↦ by
     have h0 : (κ • 0 : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
@@ -159,7 +163,8 @@ theorem satisfiesEinstein_zero_iff {Λ κ : ℝ} :
 /-- The vacuum equation is `G + Λ g = 0`. -/
 theorem isEinsteinVacuum_iff {Λ : ℝ} :
     cov.IsEinsteinVacuum Λ ↔ ∀ x : M, cov.einsteinTensor x +
-      (Λ • PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+      (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+        =
         0 :=
   satisfiesEinstein_zero_iff
 
@@ -181,8 +186,8 @@ theorem satisfiesEinstein_zero_coupling_iff {Λ : ℝ}
 
 /-- A source proportional to the metric shifts `Λ`: `G + Λ g = κ (c g)` is the vacuum equation
 `G + (Λ - κ c) g = 0`. With `c = -ρ` this is vacuum energy of density `ρ`. -/
-theorem satisfiesEinstein_smul_innerSL_iff {Λ κ c : ℝ} :
-    cov.SatisfiesEinstein Λ κ (fun x ↦ (c • PseudoInnerProductSpace.innerSL :
+theorem satisfiesEinstein_smul_pseudoInnerSL_iff {Λ κ c : ℝ} :
+    cov.SatisfiesEinstein Λ κ (fun x ↦ (c • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) ↔
       cov.IsEinsteinVacuum (Λ - κ * c) := by
   rw [isEinsteinVacuum_iff]
@@ -209,8 +214,9 @@ theorem satisfiesEinstein_congr {cov' : CovariantDerivative I E (TangentSpace I 
 
 /-- A metric form of Ricci gives the Einstein tensor pointwise. -/
 theorem einsteinTensor_eq_smul_of_ricci_eq_smul {x : M} {c : ℝ}
-    (hRic : cov.ricci x = c • PseudoInnerProductSpace.innerSL) :
-    cov.einsteinTensor x = ((c - c * Module.finrank ℝ E / 2) • PseudoInnerProductSpace.innerSL :
+    (hRic : cov.ricci x = c • PseudoInnerProductSpace.pseudoInnerSL) :
+    cov.einsteinTensor x = ((c - c * Module.finrank ℝ E / 2) •
+      PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
   have hs := cov.scalarCurvature_eq_mul_finrank hRic
   ext u v
@@ -218,7 +224,7 @@ theorem einsteinTensor_eq_smul_of_ricci_eq_smul {x : M} {c : ℝ}
   beta_reduce at hr
   rw [einsteinTensor_apply, hr, hs]
   simp only [smul_apply, smul_eq_mul]
-  rw [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v]
+  rw [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v]
   ring
 
 /-- Constant curvature gives an Einstein metric: if `R(u, v)w = K (g(v, w)u - g(u, w)v)` at a
@@ -226,7 +232,7 @@ point, then `G + ((n - 1)(n - 2)K / 2) g = 0` there, in every signature. -/
 theorem HasConstantCurvatureAt.einsteinTensor_add_smul {x : M} {K : ℝ}
     (h : cov.HasConstantCurvatureAt K x) :
     cov.einsteinTensor x + ((((Module.finrank ℝ E : ℝ) - 1) * ((Module.finrank ℝ E : ℝ) - 2) *
-      K / 2) • PseudoInnerProductSpace.innerSL :
+      K / 2) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
   rw [einsteinTensor_eq_smul_of_ricci_eq_smul h.ricci_eq]
   ext u v
@@ -248,7 +254,8 @@ theorem HasConstantCurvature.isEinstein {K : ℝ} (h : cov.HasConstantCurvature 
 
 /-- The Einstein tensor of an Einstein connection is `(1 - n / 2) c g`. -/
 theorem IsEinstein.einsteinTensor_eq {c : ℝ} (h : cov.IsEinstein c) (x : M) :
-    cov.einsteinTensor x = ((c - c * Module.finrank ℝ E / 2) • PseudoInnerProductSpace.innerSL :
+    cov.einsteinTensor x = ((c - c * Module.finrank ℝ E / 2) •
+      PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
   einsteinTensor_eq_smul_of_ricci_eq_smul (h x)
 
@@ -294,12 +301,12 @@ theorem eq_zero_of_isEinsteinVacuum_of_curvatureTensor_eq_zero {Λ : ℝ}
   have hG := isEinsteinVacuum_iff.1 h x
   rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero hR] at hG
   by_contra hΛ
-  refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   have hvw := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) hG
   beta_reduce at hvw
   rw [add_apply, add_apply] at hvw
   simp only [smul_apply, smul_eq_mul, zero_apply] at hvw
-  rw [PseudoInnerProductSpace.innerSL_apply, zero_add] at hvw
+  rw [PseudoInnerProductSpace.pseudoInnerSL_apply, zero_add] at hvw
   exact (mul_eq_zero.1 hvw).resolve_left hΛ
 
 /-- The vacuum equation is the Einstein condition outside dimension two: `G + Λ g = 0` if
@@ -312,13 +319,14 @@ theorem isEinsteinVacuum_iff_isEinstein {Λ : ℝ} (hn : Module.finrank ℝ E �
   rw [isEinsteinVacuum_iff]
   refine forall_congr' fun x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have hRic : cov.ricci x = (cov.scalarCurvature x / 2 - Λ) •
-        (PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
+        (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ]
+          ℝ) := by
       ext u v
       have h' := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L u v) h
       beta_reduce at h'
       rw [add_apply, add_apply, einsteinTensor_apply] at h'
       simp only [smul_apply, smul_eq_mul, zero_apply] at h' ⊢
-      rw [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v] at h'
+      rw [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v] at h'
       linear_combination h'
     have hs := cov.scalarCurvature_eq_mul_finrank hRic
     have hc : cov.scalarCurvature x / 2 - Λ = 2 * Λ / ((Module.finrank ℝ E : ℝ) - 2) := by
@@ -333,13 +341,13 @@ theorem isEinsteinVacuum_iff_isEinstein {Λ : ℝ} (hn : Module.finrank ℝ E �
 
 /-- The Ricci form of an Einstein connection is `c g`, in every dimension. -/
 theorem IsEinstein.ricci_apply {c : ℝ} (h : cov.IsEinstein c) (x : M) (u v : TangentSpace I x) :
-    cov.ricci x u v = c * inner ℝ u v := by
-  rw [h x, smul_apply, smul_apply, smul_eq_mul, PseudoInnerProductSpace.innerSL_apply]
+    cov.ricci x u v = c * pseudoInner ℝ u v := by
+  rw [h x, smul_apply, smul_apply, smul_eq_mul, PseudoInnerProductSpace.pseudoInnerSL_apply]
 
 /-- The Ricci form of a vacuum connection is `(2Λ / (n - 2)) g` outside dimension two. -/
 theorem IsEinsteinVacuum.ricci_apply {Λ : ℝ} (h : cov.IsEinsteinVacuum Λ)
     (hn : Module.finrank ℝ E ≠ 2) (x : M) (u v : TangentSpace I x) :
-    cov.ricci x u v = 2 * Λ / ((Module.finrank ℝ E : ℝ) - 2) * inner ℝ u v :=
+    cov.ricci x u v = 2 * Λ / ((Module.finrank ℝ E : ℝ) - 2) * pseudoInner ℝ u v :=
   ((isEinsteinVacuum_iff_isEinstein hn).1 h).ricci_apply x u v
 
 /-- Trace reversal (O'Neill, Lemma 12.2(2) for `n = 4`): outside dimension two the Einstein
@@ -347,7 +355,7 @@ tensor determines Ricci, `Ric = G - (tr_g G / (n - 2)) g`, since `tr_g G = (1 - 
 theorem ricci_eq_einsteinTensor_sub (hn : Module.finrank ℝ E ≠ 2) (x : M) :
     cov.ricci x = cov.einsteinTensor x -
       ((PseudoInnerProductSpace.metricTrace (cov.einsteinTensor x) /
-        ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.innerSL :
+        ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
   have hn' : (Module.finrank ℝ E : ℝ) - 2 ≠ 0 := by
     rw [sub_ne_zero]
@@ -355,7 +363,7 @@ theorem ricci_eq_einsteinTensor_sub (hn : Module.finrank ℝ E ≠ 2) (x : M) :
   rw [metricTrace_einsteinTensor]
   ext u v
   simp only [sub_apply, smul_apply, smul_eq_mul, einsteinTensor_apply]
-  rw [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v]
+  rw [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v]
   field_simp
   ring
 
@@ -367,9 +375,9 @@ theorem satisfiesEinstein_iff_ricci_eq {Λ κ : ℝ}
     (hn : Module.finrank ℝ E ≠ 2) :
     cov.SatisfiesEinstein Λ κ T ↔ ∀ x, cov.ricci x =
       κ • (T x - ((PseudoInnerProductSpace.metricTrace (T x) /
-          ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.innerSL :
+          ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.pseudoInnerSL :
             TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) +
-        ((2 * Λ / ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.innerSL :
+        ((2 * Λ / ((Module.finrank ℝ E : ℝ) - 2)) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
   have hn' : (Module.finrank ℝ E : ℝ) - 2 ≠ 0 := by
     rw [sub_ne_zero]
@@ -379,7 +387,7 @@ theorem satisfiesEinstein_iff_ricci_eq {Λ κ : ℝ}
   · -- the trace of the equation determines scalar curvature
     have htr := congrArg PseudoInnerProductSpace.metricTrace h
     rw [PseudoInnerProductSpace.metricTrace_add, PseudoInnerProductSpace.metricTrace_smul,
-      PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_innerSL,
+      PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_pseudoInnerSL,
       metricTrace_einsteinTensor, hdim] at htr
     have hS : cov.scalarCurvature x = 2 * (Module.finrank ℝ E * Λ -
         κ * PseudoInnerProductSpace.metricTrace (T x)) / ((Module.finrank ℝ E : ℝ) - 2) := by
@@ -388,12 +396,12 @@ theorem satisfiesEinstein_iff_ricci_eq {Λ κ : ℝ}
     ext u v
     have h' := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L u v) h
     simp only [add_apply, smul_apply, smul_eq_mul, einsteinTensor_apply] at h'
-    rw [PseudoInnerProductSpace.innerSL_apply] at h'
-    have hR : cov.ricci x u v = κ * T x u v + cov.scalarCurvature x / 2 * inner ℝ u v -
-        Λ * inner ℝ u v := by
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h'
+    have hR : cov.ricci x u v = κ * T x u v + cov.scalarCurvature x / 2 * pseudoInner ℝ u v -
+        Λ * pseudoInner ℝ u v := by
       linarith
     simp only [add_apply, sub_apply, smul_apply, smul_eq_mul]
-    rw [PseudoInnerProductSpace.innerSL_apply, hR, hS]
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply, hR, hS]
     field_simp
     ring
   · -- the trace of the trace-reversed equation determines scalar curvature
@@ -402,15 +410,15 @@ theorem satisfiesEinstein_iff_ricci_eq {Λ κ : ℝ}
       rw [scalarCurvature_eq_metricTrace, h, PseudoInnerProductSpace.metricTrace_add,
         PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_sub,
         PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_smul,
-        PseudoInnerProductSpace.metricTrace_innerSL, hdim]
+        PseudoInnerProductSpace.metricTrace_pseudoInnerSL, hdim]
       field_simp
       ring
     ext u v
     have h' := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L u v) h
     simp only [add_apply, sub_apply, smul_apply, smul_eq_mul] at h'
-    rw [PseudoInnerProductSpace.innerSL_apply] at h'
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h'
     simp only [add_apply, smul_apply, smul_eq_mul, einsteinTensor_apply]
-    rw [PseudoInnerProductSpace.innerSL_apply, h', hS]
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply, h', hS]
     field_simp
     ring
 
@@ -465,7 +473,7 @@ theorem IsPseudoMetricCompatible.einsteinTensor_comm (hcov : cov.IsPseudoMetricC
     (ht : cov.torsion = 0) (x : M) (u v : TangentSpace I x) :
     cov.einsteinTensor x u v = cov.einsteinTensor x v u := by
   rw [einsteinTensor_apply, einsteinTensor_apply, hcov.ricci_symm ht x u v,
-    PseudoInnerProductSpace.inner_comm u v]
+    real_pseudoInner_comm v u]
 
 end Symmetry
 
@@ -497,7 +505,7 @@ theorem mdifferentiableAt_einsteinTensor (x : M) :
   have hs : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ cov.scalarCurvature y / 2) x := by
     rw [he]
     exact (cov.mdifferentiableAt_scalarCurvature x).const_smul _
-  exact mdifferentiableAt_sub_section hRic (hs.smul_section (mdifferentiableAt_innerSL x))
+  exact mdifferentiableAt_sub_section hRic (hs.smul_section (mdifferentiableAt_pseudoInnerSL x))
 
 /-- Matter is conserved: a solution of Einstein's equation with nonzero coupling has a
 divergence-free stress-energy tensor. Nothing is assumed of `T`; its regularity is forced by the
@@ -508,16 +516,17 @@ theorem SatisfiesEinstein.divergenceBilin_eq_zero (hcov : cov.IsPseudoMetricComp
     (h : cov.SatisfiesEinstein Λ κ T) (hκ : κ ≠ 0) (x : M) :
     cov.divergenceBilin T x = 0 := by
   have hT : T = κ⁻¹ • (cov.einsteinTensor + (fun _ : M ↦ Λ) • fun y ↦
-      (PseudoInnerProductSpace.innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) := by
+      (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) :=
+        by
     funext y
     rw [Pi.smul_apply, Pi.add_apply, Pi.smul_apply', h y, smul_smul, inv_mul_cancel₀ hκ,
       one_smul]
   have hG := mdifferentiableAt_einsteinTensor (cov := cov) x
   have hg : MDifferentiableAt I 𝓘(ℝ) (fun _ : M ↦ Λ) x := mdifferentiableAt_const
-  have hΛ := hg.smul_section (mdifferentiableAt_innerSL (I := I) x)
-  have hdg : cov.divergenceBilin ((fun _ : M ↦ Λ) • fun y ↦ (PseudoInnerProductSpace.innerSL :
+  have hΛ := hg.smul_section (mdifferentiableAt_pseudoInnerSL (I := I) x)
+  have hdg : cov.divergenceBilin ((fun _ : M ↦ Λ) • fun y ↦ (PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x = 0 := by
-    have := hcov.divergenceBilin_smul_innerSL hg
+    have := hcov.divergenceBilin_smul_pseudoInnerSL hg
     rw [mvfderiv_const] at this
     exact this
   rw [hT, divergenceBilin_const_smul _ (mdifferentiableAt_add_section hG hΛ),

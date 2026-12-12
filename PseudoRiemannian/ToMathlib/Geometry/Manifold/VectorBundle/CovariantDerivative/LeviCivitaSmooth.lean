@@ -59,7 +59,7 @@ take for those of a trivial bundle. -/
 theorem ContMDiffAt.inner_tangentSpace
     (hY : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Y) x)
     (hZ : ContMDiffAt I (I.prod 𝓘(ℝ, E)) m (T% Z) x) :
-    ContMDiffAt I 𝓘(ℝ, ℝ) m (fun y ↦ inner ℝ (Y y) (Z y)) x :=
+    ContMDiffAt I 𝓘(ℝ, ℝ) m (fun y ↦ pseudoInner ℝ (Y y) (Z y)) x :=
   ContMDiffAt.pseudoInner_bundle (F := E) (E := TangentSpace I) (b := id) hY hZ
 
 end Pairing
@@ -82,7 +82,7 @@ theorem contMDiffOn_pseudoLeviCivitaConnection_apply_inner {s : Set M} (hs : IsO
     (hY : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% Y) s)
     (hZ : ContMDiffOn I (I.prod 𝓘(ℝ, E)) (n + 1) (T% Z) s) :
     ContMDiffOn I 𝓘(ℝ, ℝ) n
-      (fun x ↦ inner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x)) s := by
+      (fun x ↦ pseudoInner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x)) s := by
   have : IsManifold I (n + 1 + 1) M := by
     rw [add_assoc, show (1 : ℕ∞ω) + 1 = 2 by norm_num]
     infer_instance

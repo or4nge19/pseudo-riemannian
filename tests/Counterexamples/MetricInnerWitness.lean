@@ -53,15 +53,16 @@ theorem not_forall_metricNormSq_nonneg :
   exact (hall h).not_gt hneg
 
 /-- The null covector `ℓ = (1, 1)♭`, `ℓ(a, b) = a - b`. -/
-noncomputable def ℓ : ℝ × ℝ →L[ℝ] ℝ := PseudoInnerProductSpace.innerSL (𝕜 := ℝ) ((1, 1) : ℝ × ℝ)
+noncomputable def ℓ : ℝ × ℝ →L[ℝ] ℝ :=
+  PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) ((1, 1) : ℝ × ℝ)
 
 theorem ℓ_apply (v : ℝ × ℝ) : ℓ v = v.1 - v.2 := by
-  simp [ℓ, prodDiff_inner]
+  simp [ℓ, prodDiff_pseudoInner]
 
 /-- The square of `ℓ ⊗ ℓ` vanishes: `⟨ℓ ⊗ ℓ, ℓ ⊗ ℓ⟩ = g⁻¹(ℓ, ℓ)² = ⟪(1, 1), (1, 1)⟫² = 0`. -/
 theorem metricNormSq_null_square : metricNormSq (ℓ.smulRight ℓ) = 0 := by
-  rw [metricNormSq, metricInner_smulRight_smulRight, dualInnerSL_eq_inner_sharpL, ℓ,
-    sharpL_innerSL, prodDiff_inner]
+  rw [metricNormSq, metricInner_smulRight_smulRight, dualPseudoInnerSL_eq_pseudoInner_sharpL, ℓ,
+    sharpL_pseudoInnerSL, prodDiff_pseudoInner]
   simp
 
 theorem null_square_ne_zero : ℓ.smulRight ℓ ≠ 0 := fun h0 ↦ by
@@ -76,14 +77,15 @@ theorem not_metricNormSq_eq_zero_iff :
 /-- The time covector `(0, 1)♭` as a `1`-tensor. -/
 noncomputable def timeTensor : MultilinearMap (RingHom.id ℝ) (fun _ : Fin 1 ↦ ℝ × ℝ) ℝ :=
   MultilinearMap.ofSubsingleton (RingHom.id ℝ) (ℝ × ℝ) ℝ (0 : Fin 1)
-    (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ)).toLinearMap
+    (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ)).toLinearMap
 
 /-- The square of the `1`-tensor `(0, 1)♭` is `⟪(0, 1), (0, 1)⟫ = -1`. -/
 theorem tensorInner_timelike : tensorInner timeTensor timeTensor = -1 := by
-  rw [tensorInner_one_eq_dualInnerSL
-    (α := PseudoInnerProductSpace.innerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ))
-    (β := PseudoInnerProductSpace.innerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ)) (fun _ ↦ rfl) (fun _ ↦ rfl),
-    dualInnerSL_eq_inner_sharpL, sharpL_innerSL, prodDiff_inner]
+  rw [tensorInner_one_eq_dualPseudoInnerSL
+    (α := PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ))
+    (β := PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) ((0, 1) : ℝ × ℝ))
+    (fun _ ↦ rfl) (fun _ ↦ rfl),
+    dualPseudoInnerSL_eq_pseudoInner_sharpL, sharpL_pseudoInnerSL, prodDiff_pseudoInner]
   simp
 
 /-- `tensorInner_self_nonneg` fails without a definite metric. -/
@@ -99,31 +101,35 @@ local notation "𝔼" => EuclideanSpace ℝ (Fin 2)
 
 /-- The coordinate covectors `dx`, `dy` of the Euclidean plane. -/
 noncomputable def dx : 𝔼 →L[ℝ] ℝ :=
-  PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 0 1)
+  PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (EuclideanSpace.single 0 1)
 
 noncomputable def dy : 𝔼 →L[ℝ] ℝ :=
-  PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (EuclideanSpace.single 1 1)
+  PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (EuclideanSpace.single 1 1)
 
 /-- The antisymmetric area form `dx ⊗ dy - dy ⊗ dx`. -/
 noncomputable def area : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ := dx.smulRight dy - dy.smulRight dx
 
 /-- The induced square of the area form is `2`. -/
 theorem metricNormSq_area : metricNormSq area = 2 := by
-  have h00 : inner ℝ (EuclideanSpace.single 0 (1 : ℝ) : 𝔼) (EuclideanSpace.single 0 1) = 1 := by
-    rw [EuclideanSpace.inner_single_left]
+  have h00 :
+      pseudoInner ℝ (EuclideanSpace.single 0 (1 : ℝ) : 𝔼) (EuclideanSpace.single 0 1) = 1 := by
+    rw [pseudoInner_eq_inner, EuclideanSpace.inner_single_left]
     simp
-  have h01 : inner ℝ (EuclideanSpace.single 0 (1 : ℝ) : 𝔼) (EuclideanSpace.single 1 1) = 0 := by
-    rw [EuclideanSpace.inner_single_left]
+  have h01 :
+      pseudoInner ℝ (EuclideanSpace.single 0 (1 : ℝ) : 𝔼) (EuclideanSpace.single 1 1) = 0 := by
+    rw [pseudoInner_eq_inner, EuclideanSpace.inner_single_left]
     simp
-  have h10 : inner ℝ (EuclideanSpace.single 1 (1 : ℝ) : 𝔼) (EuclideanSpace.single 0 1) = 0 := by
-    rw [EuclideanSpace.inner_single_left]
+  have h10 :
+      pseudoInner ℝ (EuclideanSpace.single 1 (1 : ℝ) : 𝔼) (EuclideanSpace.single 0 1) = 0 := by
+    rw [pseudoInner_eq_inner, EuclideanSpace.inner_single_left]
     simp
-  have h11 : inner ℝ (EuclideanSpace.single 1 (1 : ℝ) : 𝔼) (EuclideanSpace.single 1 1) = 1 := by
-    rw [EuclideanSpace.inner_single_left]
+  have h11 :
+      pseudoInner ℝ (EuclideanSpace.single 1 (1 : ℝ) : 𝔼) (EuclideanSpace.single 1 1) = 1 := by
+    rw [pseudoInner_eq_inner, EuclideanSpace.inner_single_left]
     simp
   simp only [metricNormSq, area, metricInner_sub_left, metricInner_sub_right,
-    metricInner_smulRight_smulRight, dualInnerSL_eq_inner_sharpL, dx, dy, sharpL_innerSL, h00,
-    h01, h10, h11]
+    metricInner_smulRight_smulRight, dualPseudoInnerSL_eq_pseudoInner_sharpL, dx, dy,
+    sharpL_pseudoInnerSL, h00, h01, h10, h11]
   norm_num
 
 /-- The twisted pairing `tr (h♯ ∘ h♯)` of the area form is `-2 < 0` in the Euclidean plane. -/

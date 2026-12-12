@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.JT.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SpaceForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Surface
 
@@ -19,11 +20,12 @@ The embedding space of de Sitter JT gravity is `ℝ³ = Fin 3 → ℝ` with the 
 product `PseudoInnerProductSpace.ofQuadraticForm η` (a scoped instance), so that
 `⟪x, y⟫ = associated η x y` holds by `rfl`. Two-dimensional de Sitter space `dS₂` is the
 pseudosphere `{⟪x, x⟫ = 1}` with the induced metric, a manifold modelled on
-`EuclideanSpace ℝ (Fin 2)`. It is Lorentzian, connected, of constant curvature `1` and of scalar
-curvature `R = 2`, the dilaton's equation of motion in units of the de Sitter radius;
-in this sign convention the unit sphere has positive scalar curvature. Conversely, every Lorentzian
-surface with `R = 2` is locally isometric to `dS₂`, from a neighbourhood of any point onto a
-neighbourhood of any point of `dS₂`.
+`EuclideanSpace ℝ (Fin 2)`. Its metric `g` has index one, so that the spacetime metric `-g` is
+Lorentzian; `dS₂` is connected, of constant curvature `1` and of scalar curvature `R = 2`, the
+dilaton's equation of motion in units of the de Sitter radius; in this sign convention the unit
+sphere has positive scalar curvature. Conversely, every surface of index one with `R = 2` is
+locally isometric to `dS₂`, from a neighbourhood of any point onto a neighbourhood of any point of
+`dS₂`.
 
 ## Main definitions
 
@@ -35,10 +37,17 @@ neighbourhood of any point of `dS₂`.
 * `inner_eq_associated_η`: the pairing is the polar form of `η`, by `rfl`.
 * `index_eq_one`, `coindex_eq_two`: `η` has signature `(2, 1)`.
 * `mem_dS2_iff`, `dS2Null_mem`: `dS₂ = {η = 1}` contains the null chart.
-* `isLorentzian_dS2`, `connectedSpace_dS2`: `dS₂` is Lorentzian and connected.
+* `isLorentzian_negMetric_dS2`, `connectedSpace_dS2`: `-g` is Lorentzian and `dS₂` is
+  connected.
 * `hasConstantCurvature_dS2`, `scalarCurvature_dS2`: constant curvature `1`, `R = 2`.
-* `exists_isometric_partialDiffeomorph_dS2`: a Lorentzian surface with `R = 2` is locally
+* `exists_isometric_partialDiffeomorph_dS2`: a surface of index one with `R = 2` is locally
   isometric to `dS₂`, O'Neill's Corollary 8.15 in dimension two and index one.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`. The metric
+of `dS₂` is induced from `η`, of signature `(-, +, +)`, and `PseudoRiemannian.IsLorentzian` and the
+causal predicates, of signature `(+, -, …, -)`, are applied to `-g` (`PseudoRiemannian.negMetric`).
 
 ## Implementation notes
 
@@ -88,7 +97,7 @@ end
 public section
 
 /-- The pairing is the polar form of `η`, by definition. -/
-theorem inner_eq_associated_η (x y : Fin 3 → ℝ) : inner ℝ x y = associated η x y :=
+theorem inner_eq_associated_η (x y : Fin 3 → ℝ) : pseudoInner ℝ x y = associated η x y :=
   rfl
 
 /-- `η` has index one: one negative weight. -/
@@ -113,9 +122,13 @@ theorem mem_dS2_iff {x : Fin 3 → ℝ} : x ∈ dS₂ ↔ η x = 1 := by
 theorem dS2Null_mem {u v : ℝ} (h : u * v ≠ 1) : dS2Null u v ∈ dS₂ :=
   mem_dS2_iff.mpr (η_dS2Null h)
 
-/-- `dS₂` is Lorentzian: a pseudosphere of `c > 0` in a space of index one. -/
-scoped instance isLorentzian_dS2 : IsLorentzian (𝓡 2) dS₂ :=
-  isLorentzian_coe_pseudosphere_of_pos one_pos index_eq_one
+/-- `dS₂` is Lorentzian for `-g`: its metric `g`, of a pseudosphere of `c > 0` in a space of
+index one, has index one. -/
+scoped instance isLorentzian_negMetric_dS2 :
+    letI := negMetric (𝓡 2) dS₂
+    IsLorentzian (𝓡 2) dS₂ :=
+  isLorentzian_negMetric_iff.mpr fun x ↦ by
+    rw [index_coe_pseudosphere, index_eq_one, ite_eq_right (not_lt.mpr zero_le_one)]
 
 /-- `dS₂` is connected: a pseudosphere of `c > 0` in a space of coindex two. -/
 scoped instance connectedSpace_dS2 : ConnectedSpace dS₂ :=
@@ -155,37 +168,40 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- A Lorentzian surface with `R = 2` near a point is locally isometric to `dS₂` there: for the
-Levi-Civita connection of a `C²` Lorentzian metric on a
+/-- A surface of index one with `R = 2` near a point is locally isometric to `dS₂` there: for the
+Levi-Civita connection of a `C²` metric `g` of index one (`-g` Lorentzian) on a
 surface, `C^n` with `3 ≤ n` on a `C^(n+2)` manifold, of scalar curvature `2` near `p`, `p` has a
 neighbourhood mapped onto a neighbourhood of any prescribed `p' ∈ dS₂` by a `C^n` isometric
 partial diffeomorphism sending `p` to `p'`. The curvature is then constant `1` near `p`
 (`R = (scal / 2)(…)` in dimension two), as is that of `dS₂`, and both have dimension two and index
 one, so O'Neill's Corollary 8.15 applies (`IsPseudoLeviCivitaConnection`'s
 `exists_isometric_partialDiffeomorph_of_index_eq_of_eventually`). -/
-theorem exists_isometric_partialDiffeomorph_dS2_of_eventually [IsLorentzian I M]
+theorem exists_isometric_partialDiffeomorph_dS2_of_eventually
+    [hM : letI := negMetric I M; IsLorentzian I M]
     (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w := by
+        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w := by
   have hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt 1 x := hscal.mono fun x hx ↦ by
     have h := hcov.isPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two hdim x
     rwa [hx, div_self two_ne_zero] at h
   exact hcov.exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hn hK
     (.of_forall hasConstantCurvature_dS2) (by rw [hdim, finrank_euclideanSpace_fin])
-    (by rw [PseudoRiemannian.index_eq_one, PseudoRiemannian.index_eq_one])
+    ((isLorentzian_negMetric_iff.mp hM p).trans
+      (isLorentzian_negMetric_iff.mp isLorentzian_negMetric_dS2 p').symm)
 
-/-- A Lorentzian surface with `R = 2` is locally isometric to `dS₂`:
+/-- A surface of index one (`-g` Lorentzian) with `R = 2` is locally isometric to `dS₂`:
 `exists_isometric_partialDiffeomorph_dS2_of_eventually` at every point `p`, from a
 neighbourhood of `p` onto a neighbourhood of any prescribed `p' ∈ dS₂`. -/
-theorem exists_isometric_partialDiffeomorph_dS2 [IsLorentzian I M]
+theorem exists_isometric_partialDiffeomorph_dS2
+    [letI := negMetric I M; IsLorentzian I M]
     (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n)
     (hscal : ∀ x, cov.scalarCurvature x = 2) (p : M) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w :=
+        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w :=
   exists_isometric_partialDiffeomorph_dS2_of_eventually hdim hcov hn (.of_forall hscal) p'
 
 end

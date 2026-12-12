@@ -39,7 +39,7 @@ section Minkowski
 -- One positive and one negative direction: positivity cannot discharge this test.
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
-example : inner ℝ ((0, 1) : ℝ × ℝ) ((0, 1) : ℝ × ℝ) = -1 := by
+example : pseudoInner ℝ ((0, 1) : ℝ × ℝ) ((0, 1) : ℝ × ℝ) = -1 := by
   norm_num [PseudoInnerProductSpace.prodDiff]
 
 example : IsLorentzian 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) := isLorentzian_prodDiff ℝ

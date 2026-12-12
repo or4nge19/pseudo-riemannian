@@ -18,7 +18,7 @@ Varying the JT action with respect to the metric gives the dilaton equation
 units of the de Sitter radius. This file defines its operator `(□φ + Λφ) g - Hess φ` for any
 connection on any manifold, from the Laplacian and the Hessian, with no metric assumed of the
 connection. For a metric connection `□φ` is the metric trace of `Hess φ`, so trace reversal
-(`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`) solves the equation for the Hessian
+(`PseudoInnerProductSpace.add_smul_pseudoInnerSL_sub_eq_iff`) solves the equation for the Hessian
 (`dilatonOperator_eq_iff`): in dimension two, `Hess φ = (tr_g (κ T) - Λφ) g - κ T`.
 
 The vacuum solutions are the restricted linear functions on quadrics: on a preconnected open subset
@@ -82,7 +82,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 Hessian. -/
 noncomputable def dilatonOperator (Λ : ℝ) (φ : M → ℝ) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  ((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+  ((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x
 
 /-- A _classical solution_ on `U` of the dilaton equation `(□φ + Λφ) g - Hess φ = κ T`: `φ` is
@@ -100,25 +100,25 @@ public section
 /-- The dilaton equation in terms of the Hessian, away from dimension one: for a metric
 connection, `(□φ + Λφ) g - Hess φ = S` exactly when `Hess φ = ((tr_g S - Λφ) / (n - 1)) g - S`,
 since `□φ = tr_g Hess φ` (`IsPseudoMetricCompatible.laplacian_eq_trace_hessian`) and trace reversal
-is invertible (`PseudoInnerProductSpace.add_smul_innerSL_sub_eq_iff`). -/
+is invertible (`PseudoInnerProductSpace.add_smul_pseudoInnerSL_sub_eq_iff`). -/
 theorem dilatonOperator_eq_iff (hcov : cov.IsPseudoMetricCompatible) (hn : finrank ℝ E ≠ 1) {Λ : ℝ}
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     {S : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
-      (((metricTrace S - Λ * φ x) / (finrank ℝ E - 1)) • PseudoInnerProductSpace.innerSL :
+      (((metricTrace S - Λ * φ x) / (finrank ℝ E - 1)) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - S := by
   rw [dilatonOperator, hcov.laplacian_eq_trace_hessian hφ]
-  exact add_smul_innerSL_sub_eq_iff (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)
+  exact add_smul_pseudoInnerSL_sub_eq_iff (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)
 
 /-- The dilaton equation in dimension two: `Hess φ = (tr_g S - Λφ) g - S`. -/
 theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsPseudoMetricCompatible)
     (hn : finrank ℝ E = 2) {Λ : ℝ} {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     {S : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
-      ((metricTrace S - Λ * φ x) • PseudoInnerProductSpace.innerSL :
+      ((metricTrace S - Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - S := by
   rw [dilatonOperator, hcov.laplacian_eq_trace_hessian hφ]
-  exact add_smul_innerSL_sub_eq_iff_of_finrank_eq_two
+  exact add_smul_pseudoInnerSL_sub_eq_iff_of_finrank_eq_two
     (show finrank ℝ (TangentSpace I x) = 2 from hn)
 
 /-- The Hessian of a solution in dimension two is `(tr_g (κ T) - Λφ) g - κ T`. -/
@@ -127,7 +127,7 @@ theorem IsSolutionOn.hessian_eq {Λ κ : ℝ}
     (h : IsSolutionOn cov Λ κ T U φ) (hcov : cov.IsPseudoMetricCompatible) (hn : finrank ℝ E = 2)
     {x : M} (hx : x ∈ U) :
     cov.hessian (trivial I M ℝ) φ x =
-      ((metricTrace (κ • T x) - Λ * φ x) • PseudoInnerProductSpace.innerSL :
+      ((metricTrace (κ • T x) - Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - κ • T x :=
   (dilatonOperator_eq_iff_of_finrank_eq_two hcov hn (h x hx).1).mp (h x hx).2
 
@@ -196,18 +196,18 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
     (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) {φ : M → ℝ} :
     IsSolutionOn cov ((finrank ℝ E - 1) / c) κ 0 U φ ↔
-      (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧ ∃ Z : W, ∀ x ∈ U, φ x = inner ℝ Z (ι x) := by
+      (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧ ∃ Z : W, ∀ x ∈ U, φ x = pseudoInner ℝ Z (ι x) := by
   have hn' : (finrank ℝ E : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hn)
   -- the vacuum equation is `Hess φ = -(φ / c) g`
   have key (x : M) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
       dilatonOperator cov ((finrank ℝ E - 1) / c) φ x = κ • (0 : Π x : M,
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x ↔
-        cov.hessian (trivial I M ℝ) φ x = (-(φ x / c)) • PseudoInnerProductSpace.innerSL := by
+        cov.hessian (trivial I M ℝ) φ x = (-(φ x / c)) • PseudoInnerProductSpace.pseudoInnerSL := by
     have h0 : κ • (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x = 0 := by
       ext u v
       simp
     rw [h0, dilatonOperator, hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
-    refine (add_smul_innerSL_sub_eq_zero_iff
+    refine (add_smul_pseudoInnerSL_sub_eq_zero_iff
       (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)).trans ?_
     refine Eq.congr_right ?_
     congr 1
@@ -219,7 +219,7 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
       (fun x hx ↦ (hsol x hx).1) fun x hx ↦ (key x (hsol x hx).1).mp (hsol x hx).2⟩
   · rintro ⟨hφ, Z, hZ⟩ x hx
     refine ⟨hφ x hx, (key x (hφ x hx)).mpr ?_⟩
-    have hloc : φ =ᶠ[𝓝 x] fun y ↦ inner ℝ Z (ι y) :=
+    have hloc : φ =ᶠ[𝓝 x] fun y ↦ pseudoInner ℝ Z (ι y) :=
       Filter.eventuallyEq_of_mem (hU.mem_nhds hx) hZ
     rw [cov.hessian_trivial_congr_of_eventuallyEq (hφ x hx) hloc,
       h.hessian_inner_const hι hcov Z x, hZ x hx]
@@ -233,7 +233,7 @@ theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) (hne : U.Nonempty)
     {φ : M → ℝ} :
     IsSolutionOn cov ((finrank ℝ E - 1) / c) κ 0 U φ ↔
-      (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧ ∃! Z : W, ∀ x ∈ U, φ x = inner ℝ Z (ι x) := by
+      (∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧ ∃! Z : W, ∀ x ∈ U, φ x = pseudoInner ℝ Z (ι x) := by
   rw [isSolutionOn_zero_iff_exists_inner hι h hcov hn hU hU']
   refine and_congr_right fun _ ↦ ⟨fun ⟨Z, hZ⟩ ↦ ⟨Z, hZ, fun Z' hZ' ↦
     h.eq_of_inner_eq_inner hU hne fun x hx ↦ (hZ' x hx).symm.trans (hZ x hx)⟩,
@@ -253,10 +253,10 @@ theorem IsSolutionOn.eqOn_of_eqOn (hι : IsIsometricImmersion ι) (h : IsQuadric
   obtain ⟨-, Z, hZ⟩ := (isSolutionOn_zero_iff_exists_inner (W := W) hι h hcov hn hU hU').mp
     (hφ.sub hψ)
   have hZ0 : Z = 0 := h.eq_of_inner_eq_inner hV hVne fun x hx ↦ by
-    rw [← hZ x (hVU hx), Pi.sub_apply, heq hx, sub_self, PseudoInnerProductSpace.inner_zero_left]
+    rw [← hZ x (hVU hx), Pi.sub_apply, heq hx, sub_self, pseudoInner_zero_left]
   intro x hx
   have := hZ x hx
-  rw [hZ0, PseudoInnerProductSpace.inner_zero_left, Pi.sub_apply, sub_eq_zero] at this
+  rw [hZ0, pseudoInner_zero_left, Pi.sub_apply, sub_eq_zero] at this
   exact this
 
 end
@@ -307,14 +307,15 @@ theorem dilatonOperator_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnectio
     (hcovN : covN.IsPseudoLeviCivitaConnection) {f : M → N} {x : M} (hf : ContMDiffAt I J n f x)
     (hn : 2 ≤ n) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     {Λ : ℝ} {ψ : N → ℝ} (hψ : ContMDiffAt J 𝓘(ℝ) 2 ψ (f x)) (a b : TangentSpace I x) :
     dilatonOperator cov Λ (ψ ∘ f) x a b =
       dilatonOperator covN Λ ψ (f x) (mfderiv I J f x a) (mfderiv I J f x b) := by
   simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul]
   rw [hcov.laplacian_comp_of_isometry hcovN hf hn hdim hiso hψ,
     hcov.hessian_comp_of_isometry hcovN hf hn hdim hiso hψ, Function.comp_apply,
-    PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ), PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ),
+    PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 :=
+      ℝ), PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ),
     hiso.self_of_nhds]
 
 /-- Vacuum solutions are transported by isometric partial diffeomorphisms: for a `C^n` partial
@@ -325,11 +326,11 @@ theorem isSolutionOn_zero_comp_iff (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w)
     {V : Set M} (hV : V ⊆ Ψ.source) {Λ κ : ℝ} {ψ : N → ℝ} :
     IsSolutionOn cov Λ κ 0 V (ψ ∘ Ψ) ↔ IsSolutionOn covN Λ κ 0 (Ψ '' V) ψ := by
   have hiso (x : M) (hx : x ∈ Ψ.source) : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w :=
+      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w :=
     Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ
   have hΨc (x : M) (hx : x ∈ Ψ.source) : ContMDiffAt I J n Ψ x :=
     Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hx)

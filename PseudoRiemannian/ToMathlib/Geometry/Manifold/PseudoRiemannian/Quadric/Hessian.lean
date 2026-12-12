@@ -52,8 +52,8 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `eq_of_inner_eq_inner`: a coefficient is determined by `⟪Z, ι⟫` on a nonempty open set.
 * `exists_eq_inner_of_hessian_eq`: on a preconnected open set every solution of
   `Hess f = -(f / c) g` is `⟪Z, ι⟫`.
-* `hessian_eq_smul_innerSL_iff`, `existsUnique_eq_inner_of_hessian_eq`: on a preconnected quadric
-  the solutions are exactly the `⟪Z, ι⟫`, for a unique `Z`.
+* `hessian_eq_smul_pseudoInnerSL_iff`, `existsUnique_eq_inner_of_hessian_eq`: on a preconnected
+  quadric the solutions are exactly the `⟪Z, ι⟫`, for a unique `Z`.
 
 ## References
 
@@ -83,30 +83,30 @@ boundaryless manifold, although `Z` need not be `C²`: the differential is `⟪Z
 (`CovariantDerivative.contMDiffAt_of_contMDiffAt_trivial`). -/
 theorem PseudoInnerProductSpace.contMDiffAt_inner_of_inner_mvfderiv_eq_zero [I.Boundaryless]
     {Z ι : M → W} {x : M} (hZ : CMDiffAt 1 Z x) (hι : CMDiffAt 2 ι x)
-    (hZι : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y, inner ℝ (mvfderiv I Z y v) (ι y) = 0) :
-    CMDiffAt 2 (fun y ↦ inner ℝ (Z y) (ι y)) x := by
+    (hZι : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y, pseudoInner ℝ (mvfderiv I Z y v) (ι y) = 0) :
+    CMDiffAt 2 (fun y ↦ pseudoInner ℝ (Z y) (ι y)) x := by
   have hZev : ∀ᶠ y in 𝓝 x, MDiffAt Z y :=
     ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (1 : ℕ∞ω) ≠ ∞)).mp hZ).mono
       fun y hy ↦ hy.mdifferentiableAt one_ne_zero
   have hιev : ∀ᶠ y in 𝓝 x, MDiffAt ι y :=
     ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hι).mono
       fun y hy ↦ hy.mdifferentiableAt two_ne_zero
-  have hd : ∀ᶠ y in 𝓝 x, mvfderiv I (fun y ↦ inner ℝ (Z y) (ι y)) y =
-      (innerSL (𝕜 := ℝ) (Z y)).comp (mvfderiv I ι y) := by
+  have hd : ∀ᶠ y in 𝓝 x, mvfderiv I (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y =
+      (pseudoInnerSL (𝕜 := ℝ) (Z y)).comp (mvfderiv I ι y) := by
     filter_upwards [hZev, hιev, hZι] with y hy hy' hyι
     ext v
     rw [mvfderiv_inner_apply hy hy' v, hyι v, zero_add]
-    simp [innerSL_apply]
-  have hf : ∀ᶠ y in 𝓝 x, MDiffAt (fun y ↦ inner ℝ (Z y) (ι y)) y := by
+    simp [pseudoInnerSL_apply]
+  have hf : ∀ᶠ y in 𝓝 x, MDiffAt (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y := by
     filter_upwards [hZev, hιev] with y hy hy'
-    exact (((innerSL (𝕜 := ℝ) (E := W)).differentiableAt.comp_mdifferentiableAt hy).clm_apply
-      hy').congr_of_eventuallyEq (.of_forall fun z ↦ (innerSL_apply (𝕜 := ℝ) _ _).symm)
-  have hA : CMDiffAt 1 (fun y ↦ innerSL (𝕜 := ℝ) (E := W) (Z y)) x :=
-    (innerSL (𝕜 := ℝ) (E := W)).contDiff.contMDiff.contMDiffAt.comp x hZ
+    exact (((pseudoInnerSL (𝕜 := ℝ) (E := W)).differentiableAt.comp_mdifferentiableAt hy).clm_apply
+      hy').congr_of_eventuallyEq (.of_forall fun z ↦ (pseudoInnerSL_apply (𝕜 := ℝ) _ _).symm)
+  have hA : CMDiffAt 1 (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := W) (Z y)) x :=
+    (pseudoInnerSL (𝕜 := ℝ) (E := W)).contDiff.contMDiff.contMDiffAt.comp x hZ
   have hdf : ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (1 : ℕ)
       (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
         (E := fun y ↦ TangentSpace I y →L[ℝ] Bundle.Trivial M ℝ y) y
-        (CovariantDerivative.trivial I M ℝ (fun y ↦ inner ℝ (Z y) (ι y)) y)) x :=
+        (CovariantDerivative.trivial I M ℝ (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y)) x :=
     (CovariantDerivative.contMDiffAt_clm_comp_trivial (n := 1) hA
       (hι.of_le (by norm_num))).congr_of_eventuallyEq (hd.mono fun y hy ↦ by
         simp only [CovariantDerivative.trivial_apply, hy])
@@ -137,20 +137,20 @@ open set, then `Z = Z'`. Differentiating `⟪Z - Z', ι⟫ = 0` gives `⟪Z - Z'
 and `ι x` with the image of `dι` spans `W`. -/
 theorem eq_of_inner_eq_inner {ι : M → W} (h : IsQuadricImmersion I n ι c) {U : Set M}
     (hU : IsOpen U) (hne : U.Nonempty) {Z Z' : W}
-    (hZ : ∀ x ∈ U, inner ℝ Z (ι x) = inner ℝ Z' (ι x)) : Z = Z' := by
+    (hZ : ∀ x ∈ U, pseudoInner ℝ Z (ι x) = pseudoInner ℝ Z' (ι x)) : Z = Z' := by
   obtain ⟨x, hx⟩ := hne
-  have hzero : (fun y ↦ inner ℝ (Z - Z') (ι y)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
+  have hzero : (fun y ↦ pseudoInner ℝ (Z - Z') (ι y)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
     filter_upwards [hU.mem_nhds hx] with y hy
-    rw [PseudoInnerProductSpace.inner_sub_left, hZ y hy, sub_self]
-  have hd (v : TangentSpace I x) : inner ℝ (Z - Z') (mvfderiv I ι x v) = 0 := by
+    rw [pseudoInner_sub_left, hZ y hy, sub_self]
+  have hd (v : TangentSpace I x) : pseudoInner ℝ (Z - Z') (mvfderiv I ι x v) = 0 := by
     have hv := mvfderiv_inner_apply (I := I) (mdifferentiableAt_const (c := Z - Z'))
       (h.mdifferentiableAt x) v
     rw [hzero.mvfderiv_eq, mvfderiv_const, mvfderiv_const] at hv
     simpa using hv.symm
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   obtain ⟨u, hu⟩ := h.exists_eq_smul_add_mvfderiv x w
-  rw [hu, PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right, hd,
-    add_zero, PseudoInnerProductSpace.inner_sub_left, hZ x hx, sub_self, mul_zero]
+  rw [hu, pseudoInner_add_right, pseudoInner_smul_right, hd,
+    add_zero, pseudoInner_sub_left, hZ x hx, sub_self, mul_zero]
 
 end
 
@@ -170,51 +170,54 @@ differential of `⟪Z, ι⟫` is `⟪Z, dι⟫` near `x`, which is differentiabl
 second derivative of `Z` is needed. -/
 theorem hessian_inner_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {Z : M → W} {x : M} (hZ : ∀ᶠ y in 𝓝 x, MDiffAt Z y)
-    (hZι : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y, inner ℝ (mvfderiv I Z y v) (ι y) = 0)
+    (hZι : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y, pseudoInner ℝ (mvfderiv I Z y v) (ι y) = 0)
     (a b : TangentSpace I x) :
-    cov.hessian (trivial I M ℝ) (fun y ↦ inner ℝ (Z y) (ι y)) x a b =
-      inner ℝ (mvfderiv I Z x a) (mvfderiv I ι x b) - inner ℝ a b / c * inner ℝ (Z x) (ι x) := by
+    cov.hessian (trivial I M ℝ) (fun y ↦ pseudoInner ℝ (Z y) (ι y)) x a b =
+      pseudoInner ℝ (mvfderiv I Z x a) (mvfderiv I ι x b) - pseudoInner ℝ a b / c *
+        pseudoInner ℝ (Z x) (ι x) := by
   have hι2 : CMDiffAt 2 ι x := hι.contMDiffAt x (by simp)
-  have hd : ∀ᶠ y in 𝓝 x, mvfderiv I (fun y ↦ inner ℝ (Z y) (ι y)) y =
-      (innerSL (𝕜 := ℝ) (Z y)).comp (mvfderiv I ι y) := by
+  have hd : ∀ᶠ y in 𝓝 x, mvfderiv I (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y =
+      (pseudoInnerSL (𝕜 := ℝ) (Z y)).comp (mvfderiv I ι y) := by
     filter_upwards [hZ, hZι] with y hy hyι
     ext v
     rw [mvfderiv_inner_apply hy (h.mdifferentiableAt y) v, hyι v, zero_add]
-    simp [innerSL_apply]
+    simp [pseudoInnerSL_apply]
   have hv : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] Bundle.Trivial M ℝ y) y
-      (trivial I M ℝ (fun y ↦ inner ℝ (Z y) (ι y)) y)) x := by
+      (trivial I M ℝ (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y)) x := by
     refine (mdifferentiableAt_clm_comp_trivial
-      ((innerSL (𝕜 := ℝ) (E := W)).differentiableAt.comp_mdifferentiableAt hZ.self_of_nhds)
+      ((pseudoInnerSL (𝕜 := ℝ) (E := W)).differentiableAt.comp_mdifferentiableAt hZ.self_of_nhds)
       hι2).congr_of_eventuallyEq ?_
     filter_upwards [hd] with y hy
     rw [trivial_apply, hy]
     rfl
   have hY := FiberBundle.mdifferentiableAt_extend I E b
-  have hdY : (fun y ↦ mvfderiv I (fun y ↦ inner ℝ (Z y) (ι y)) y (FiberBundle.extend E b y)) =ᶠ[𝓝 x]
-      fun y ↦ inner ℝ (Z y) (mvfderiv I ι y (FiberBundle.extend E b y)) := by
+  have hdY : (fun y ↦ mvfderiv I (fun y ↦ pseudoInner ℝ (Z y) (ι y)) y (FiberBundle.extend E b y))
+    =ᶠ[𝓝 x]
+      fun y ↦ pseudoInner ℝ (Z y) (mvfderiv I ι y (FiberBundle.extend E b y)) := by
     filter_upwards [hd] with y hy
     rw [hy]
-    simp [innerSL_apply]
+    simp [pseudoInnerSL_apply]
   rw [← FiberBundle.extend_apply_self E b, hessian_apply cov (trivial I M ℝ) _ hv hY a]
   simp only [trivial_apply]
   rw [hdY.mvfderiv_eq, mvfderiv_inner_apply hZ.self_of_nhds (hι2.mdifferentiableAt_mvfderiv hY) a,
-    hd.self_of_nhds, ContinuousLinearMap.comp_apply, innerSL_apply, h.mvfderiv_cov hι hcov hY a,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right]
+    hd.self_of_nhds, ContinuousLinearMap.comp_apply, pseudoInnerSL_apply, h.mvfderiv_cov hι hcov hY
+      a,
+    pseudoInner_add_right, pseudoInner_smul_right]
   ring
 
 /-- The Hessian of a restricted linear function: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` for constant
 `Z`, the case `dZ = 0` of `hessian_inner_apply`. -/
 theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) :
-    cov.hessian (trivial I M ℝ) (fun y ↦ inner ℝ Z (ι y)) x =
-      (-(inner ℝ Z (ι x) / c)) • PseudoInnerProductSpace.innerSL := by
+    cov.hessian (trivial I M ℝ) (fun y ↦ pseudoInner ℝ Z (ι y)) x =
+      (-(pseudoInner ℝ Z (ι x) / c)) • PseudoInnerProductSpace.pseudoInnerSL := by
   ext a b
   rw [h.hessian_inner_apply hι hcov (Z := fun _ ↦ Z) (.of_forall fun _ ↦ mdifferentiableAt_const)
     (.of_forall fun y v ↦ by simp [mvfderiv_const]) a b]
-  simp only [mvfderiv_const, zero_apply, PseudoInnerProductSpace.inner_zero_left, zero_sub,
+  simp only [mvfderiv_const, zero_apply, pseudoInner_zero_left, zero_sub,
     smul_apply, smul_eq_mul]
-  rw [real_innerSL_apply]
+  rw [real_pseudoInnerSL_apply]
   ring
 
 /-- A restricted linear function is an eigenfunction of the Laplacian,
@@ -223,16 +226,16 @@ theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmers
 Lorentzian signature `Δ` is the d'Alembertian. -/
 theorem laplacian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) :
-    cov.laplacian (fun y ↦ inner ℝ Z (ι y)) x =
-      -(Module.finrank ℝ E / c) * inner ℝ Z (ι x) := by
-  have hf : CMDiffAt 2 (fun y ↦ inner ℝ Z (ι y)) x := by
-    have := ((innerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := 2)).contMDiffAt.comp x
+    cov.laplacian (fun y ↦ pseudoInner ℝ Z (ι y)) x =
+      -(Module.finrank ℝ E / c) * pseudoInner ℝ Z (ι x) := by
+  have hf : CMDiffAt 2 (fun y ↦ pseudoInner ℝ Z (ι y)) x := by
+    have := ((pseudoInnerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := 2)).contMDiffAt.comp x
       (hι.contMDiffAt x (by simp))
-    simpa [Function.comp_def, innerSL_apply] using this
+    simpa [Function.comp_def, pseudoInnerSL_apply] using this
   rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hf, h.hessian_inner_const hι hcov]
   change metricTrace _ = _
-  rw [metricTrace_smul_innerSL]
-  change -(inner ℝ Z (ι x) / c) * (Module.finrank ℝ E : ℝ) = _
+  rw [metricTrace_smul_pseudoInnerSL]
+  change -(pseudoInner ℝ Z (ι x) / c) * (Module.finrank ℝ E : ℝ) = _
   ring
 
 /-! ### Hessians of restricted functions -/
@@ -246,7 +249,7 @@ theorem hessian_comp_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
     (a b : TangentSpace I x) :
     cov.hessian (trivial I M ℝ) (f ∘ ι) x a b =
       fderiv ℝ (fderiv ℝ f) (ι x) (mvfderiv I ι x a) (mvfderiv I ι x b) -
-        inner ℝ a b / c * fderiv ℝ f (ι x) (ι x) := by
+        pseudoInner ℝ a b / c * fderiv ℝ f (ι x) (ι x) := by
   have hι2 : CMDiffAt 2 ι x := hι.contMDiffAt x (by simp)
   have hιd (y : M) : MDiffAt ι y := (hι.contMDiffAt y (n := 1) (by simp)).mdifferentiableAt
     one_ne_zero
@@ -296,13 +299,13 @@ theorem laplacian_comp [FiniteDimensional ℝ W]
   change metricTrace (cov.hessian (trivial I M ℝ) (f ∘ ι) x) = _
   have hH : cov.hessian (trivial I M ℝ) (f ∘ ι) x =
       pullbackBilin I ι (fun y ↦ fderiv ℝ (fderiv ℝ f) (ι y)) x -
-        (fderiv ℝ f (ι x) (ι x) / c) • PseudoInnerProductSpace.innerSL := by
+        (fderiv ℝ f (ι x) (ι x) / c) • PseudoInnerProductSpace.pseudoInnerSL := by
     ext a b
     rw [h.hessian_comp_apply hι hcov hf a b]
     simp only [sub_apply, smul_apply, pullbackBilin_apply, smul_eq_mul]
-    rw [real_innerSL_apply]
+    rw [real_pseudoInnerSL_apply]
     ring
-  rw [hH, metricTrace_sub, h.metricTrace_pullbackBilin hι, metricTrace_smul_innerSL]
+  rw [hH, metricTrace_sub, h.metricTrace_pullbackBilin hι, metricTrace_smul_pseudoInnerSL]
   change _ - _ - fderiv ℝ f (ι x) (ι x) / c * (Module.finrank ℝ E : ℝ) = _
   ring
 
@@ -336,12 +339,12 @@ theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion ι)
 theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} {x : M}
     (hf : CMDiffAt 2 f x)
-    (hH : cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.innerSL) :
+    (hH : cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.pseudoInnerSL) :
     mvfderiv I (fun y ↦ (f y / c) • ι y + mvfderiv I ι y (gradient I f y)) x = 0 := by
   ext a
   rw [h.mvfderiv_smul_add_mvfderiv_gradient hι hcov hf a,
     hcov.isPseudoMetricCompatible.cov_gradient hf,
-    ContinuousLinearMap.comp_apply, hH, smul_apply, map_smul, sharpL_innerSL, neg_smul,
+    ContinuousLinearMap.comp_apply, hH, smul_apply, map_smul, sharpL_pseudoInnerSL, neg_smul,
     neg_add_cancel, map_zero, zero_apply]
 
 /-- Solutions of `Hess f = -(f / c) g` on a preconnected open set are restricted linear
@@ -353,8 +356,8 @@ theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
     {f : M → ℝ} {U : Set M}
     (hU : IsOpen U) (hU' : IsPreconnected U) (hf : ∀ x ∈ U, CMDiffAt 2 f x)
     (hH : ∀ x ∈ U,
-      cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.innerSL) :
-    ∃ Z : W, ∀ x ∈ U, f x = inner ℝ Z (ι x) := by
+      cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.pseudoInnerSL) :
+    ∃ Z : W, ∀ x ∈ U, f x = pseudoInner ℝ Z (ι x) := by
   set F : M → W := fun y ↦ (f y / c) • ι y + mvfderiv I ι y (gradient I f y) with hF
   have hFd (x : M) (hx : x ∈ U) : MDiffAt F x := by
     have hfc : MDiffAt (fun y ↦ f y / c) x :=
@@ -370,24 +373,24 @@ theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
       mvfderiv_eq_zero_iff.mp (h.mvfderiv_smul_add_mvfderiv_gradient_eq_zero hι hcov (hf x hx)
         (hH x hx))
   refine ⟨Z, fun x hx ↦ ?_⟩
-  rw [← hZ x hx, hF, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.real_inner_smul_left, h.inner_self,
-    PseudoInnerProductSpace.inner_comm _ (ι x), h.inner_mvfderiv, add_zero]
+  rw [← hZ x hx, hF, pseudoInner_add_left,
+    real_pseudoInner_smul_left, h.inner_self,
+    real_pseudoInner_comm (ι x) _, h.inner_mvfderiv, add_zero]
   field_simp [h.ne_zero]
 
 /-- The solutions of `Hess f = -(f / c) g` on a preconnected quadric are exactly the restricted
 linear functions `⟪Z, ι⟫`, among `C²` functions (`exists_eq_inner_of_hessian_eq` and
 `hessian_inner_const`). -/
-theorem hessian_eq_smul_innerSL_iff [PreconnectedSpace M] (hι : IsIsometricImmersion ι)
+theorem hessian_eq_smul_pseudoInnerSL_iff [PreconnectedSpace M] (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
     (hf : ContMDiff I 𝓘(ℝ) 2 f) :
-    (∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.innerSL) ↔
-      ∃ Z : W, ∀ x, f x = inner ℝ Z (ι x) := by
+    (∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.pseudoInnerSL) ↔
+      ∃ Z : W, ∀ x, f x = pseudoInner ℝ Z (ι x) := by
   refine ⟨fun hH ↦ ?_, fun ⟨Z, hZ⟩ x ↦ ?_⟩
   · obtain ⟨Z, hZ⟩ := h.exists_eq_inner_of_hessian_eq hι hcov isOpen_univ isPreconnected_univ
       (fun x _ ↦ hf x) fun x _ ↦ hH x
     exact ⟨Z, fun x ↦ hZ x trivial⟩
-  · obtain rfl : f = fun y ↦ inner ℝ Z (ι y) := funext hZ
+  · obtain rfl : f = fun y ↦ pseudoInner ℝ Z (ι y) := funext hZ
     exact h.hessian_inner_const hι hcov Z x
 
 /-- A solution of `Hess f = -(f / c) g` on a nonempty preconnected quadric is `⟪Z, ι⟫` for a
@@ -395,9 +398,10 @@ unique `Z` (`exists_eq_inner_of_hessian_eq`, `eq_of_inner_eq_inner`). -/
 theorem existsUnique_eq_inner_of_hessian_eq [PreconnectedSpace M] [Nonempty M]
     (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f)
-    (hH : ∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.innerSL) :
-    ∃! Z : W, ∀ x, f x = inner ℝ Z (ι x) := by
-  obtain ⟨Z, hZ⟩ := (h.hessian_eq_smul_innerSL_iff hι hcov hf).mp hH
+    (hH : ∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) •
+      PseudoInnerProductSpace.pseudoInnerSL) :
+    ∃! Z : W, ∀ x, f x = pseudoInner ℝ Z (ι x) := by
+  obtain ⟨Z, hZ⟩ := (h.hessian_eq_smul_pseudoInnerSL_iff hι hcov hf).mp hH
   exact ⟨Z, hZ, fun Z' hZ' ↦ h.eq_of_inner_eq_inner isOpen_univ Set.univ_nonempty
     fun x _ ↦ (hZ' x).symm.trans (hZ x)⟩
 

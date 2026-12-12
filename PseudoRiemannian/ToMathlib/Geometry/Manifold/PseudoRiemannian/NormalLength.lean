@@ -12,15 +12,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Leng
 /-!
 # Proper time in normal neighbourhoods
 
-Let `p` be a point of index one and `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on
+Let `p` be a point of coindex one and `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on
 which it is a partial diffeomorphism. A `C¹` curve `γ` from `p` in the image of `Φ`, timelike at
 its start and causal afterwards, stays timelike in normal coordinates: `Φ⁻¹ ∘ γ` is timelike after
-the start (O'Neill, Lemma 5.33). Its Lorentzian length is at most `√(-⟪w, w⟫)`, the length of the
+the start (O'Neill, Lemma 5.33). Its Lorentzian length is at most `√⟪w, w⟫`, the length of the
 radial geodesic to its endpoint `Φ w` (the inequality of O'Neill, Proposition 5.34). This
 includes every timelike curve, and no time orientation is used.
 
-The containment is proved rather than assumed: the signed squared radius is initially negative,
-and an interior minimum below zero would contradict the nonzero pairing of a timelike gradient
+The containment is proved rather than assumed: the signed squared radius is initially positive,
+and an interior maximum above zero would contradict the nonzero pairing of a timelike gradient
 with a causal velocity.
 
 ## Main statements
@@ -28,6 +28,10 @@ with a causal velocity.
 * `IsPseudoLeviCivitaConnection.exists_partialDiffeomorph_exp_length_le_of_isTimelike`: the radial
   geodesic is at least as long as every initially timelike causal curve from `p` in the image of
   the ball.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -61,16 +65,16 @@ namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
 /-- Proper time in a normal neighbourhood (O'Neill, Lemma 5.33 and the inequality of
 Proposition 5.34, for `C¹` curves on a ball). `exp_p` is a partial diffeomorphism `Φ` on some
-`ball 0 r`, the radial geodesic `t ↦ Φ (t w)` has length `√(-⟪w, w⟫)`, and a `C¹` curve `γ` from
+`ball 0 r`, the radial geodesic `t ↦ Φ (t w)` has length `√⟪w, w⟫`, and a `C¹` curve `γ` from
 `p` in the image of `Φ`, timelike at `a` and causal on `(a, b)`, has `Φ⁻¹ (γ s)` timelike for
 `s ∈ (a, b]` and is no longer than the radial geodesic to `γ b`. -/
 theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
     (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M)
-    (hp : PseudoInnerProductSpace.index (TangentSpace I p) = 1) :
+    (hp : PseudoInnerProductSpace.coindex (TangentSpace I p) = 1) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
       (∀ w ∈ Φ.source, lorentzianLength I (fun t : ℝ ↦ Φ (t • w)) 0 1 =
-        √(-inner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w))) ∧
+        √(pseudoInner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w))) ∧
       ∀ (γ : ℝ → M) (a b : ℝ), a < b → ContMDiff 𝓘(ℝ) I 1 γ → γ a = p →
         MapsTo γ (Icc a b) Φ.target →
         PseudoInnerProductSpace.IsTimelike (velocity I γ a).2 →
@@ -101,11 +105,11 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
   -- The Gauss identity makes the radial speed constant, including null rays.
   have hL (w : E) (hw : w ∈ Φ.source) :
       lorentzianLength I (fun t : ℝ ↦ Φ (t • w)) 0 1 =
-        √(-inner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w)) := by
+        √(pseudoInner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w)) := by
     unfold lorentzianLength
     calc
       _ = ∫ _ in (0 : ℝ)..1,
-          √(-inner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w)) := by
+          √(pseudoInner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w)) := by
         apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
         intro t ht
         have htw : t • w ∈ Φ.source := by
@@ -115,29 +119,30 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
         let D : E →L[ℝ] TangentSpace I (Φ (t • w)) := mfderiv 𝓘(ℝ, E) I Φ (t • w)
         have hg := (hgrad (t • w) htw).2.1
         rw [(hgrad (t • w) htw).1] at hg
-        change inner ℝ (2 • D (t • w)) (2 • D (t • w)) =
-          4 * inner ℝ (show TangentSpace I p from Φ.symm (Φ (t • w)))
+        change pseudoInner ℝ (2 • D (t • w)) (2 • D (t • w)) =
+          4 * pseudoInner ℝ (show TangentSpace I p from Φ.symm (Φ (t • w)))
             (show TangentSpace I p from Φ.symm (Φ (t • w))) at hg
-        have hlog := congrArg (fun u : E ↦ inner ℝ (show TangentSpace I p from u)
+        have hlog := congrArg (fun u : E ↦ pseudoInner ℝ (show TangentSpace I p from u)
           (show TangentSpace I p from u)) (Φ.left_inv htw)
         replace hg := hg.trans (congrArg (fun z : ℝ ↦ 4 * z) hlog)
-        simp only [map_smul, PseudoInnerProductSpace.inner_smul_left,
-          PseudoInnerProductSpace.inner_smul_right] at hg
-        have hscale : inner ℝ (show TangentSpace I p from t • w)
+        simp only [map_smul, pseudoInner_smul_left,
+          pseudoInner_smul_right] at hg
+        have hscale : pseudoInner ℝ (show TangentSpace I p from t • w)
             (show TangentSpace I p from t • w) =
-            t * (t * inner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w)) := by
-          change inner ℝ (t • (show TangentSpace I p from w))
+            t * (t * pseudoInner ℝ (show TangentSpace I p from w)
+              (show TangentSpace I p from w)) := by
+          change pseudoInner ℝ (t • (show TangentSpace I p from w))
             (t • (show TangentSpace I p from w)) = _
-          rw [PseudoInnerProductSpace.inner_smul_left, PseudoInnerProductSpace.inner_smul_right]
+          rw [pseudoInner_smul_left, pseudoInner_smul_right]
           rfl
         replace hg := hg.trans (congrArg (fun z : ℝ ↦ 4 * z) hscale)
-        have hpair : inner ℝ (D w) (D w) =
-            inner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w) := by
+        have hpair : pseudoInner ℝ (D w) (D w) =
+            pseudoInner ℝ (show TangentSpace I p from w) (show TangentSpace I p from w) := by
           apply mul_left_cancel₀ ht.1.ne'
           apply mul_left_cancel₀ ht.1.ne'
           apply mul_left_cancel₀ (show (4 : ℝ) ≠ 0 by norm_num)
-          change 2 * (t * (2 * (t * inner ℝ (D w) (D w)))) =
-            4 * (t * (t * inner ℝ (show TangentSpace I p from w)
+          change 2 * (t * (2 * (t * pseudoInner ℝ (D w) (D w)))) =
+            4 * (t * (t * pseudoInner ℝ (show TangentSpace I p from w)
               (show TangentSpace I p from w))) at hg
           linear_combination hg
         have hl := (hasDerivAt_id t).smul_const w
@@ -146,35 +151,35 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
         rw [velocity_model_space, hl.deriv] at hv
         simp only [Function.comp_def, id_eq, one_smul] at hv
         change (velocity I (fun s : ℝ ↦ Φ (s • w)) t).2 = D w at hv
-        exact (congrArg (fun u : TangentSpace I (Φ (t • w)) ↦ √(-inner ℝ u u)) hv).trans
-          (congrArg (fun z : ℝ ↦ √(-z)) hpair)
+        exact (congrArg (fun u : TangentSpace I (Φ (t • w)) ↦ √(pseudoInner ℝ u u)) hv).trans
+          (congrArg (fun z : ℝ ↦ √z) hpair)
       _ = _ := by simp
   refine ⟨r, hr, Φ, hΦs, hΦ, hL, ?_⟩
   intro γ a b hab hγ hγa hγU ht hc
   cases hγa
   let Q : M → ℝ := fun q ↦
-    inner ℝ (show TangentSpace I (γ a) from Φ.symm q)
+    pseudoInner ℝ (show TangentSpace I (γ a) from Φ.symm q)
       (show TangentSpace I (γ a) from Φ.symm q)
   have hQa : Q (γ a) = 0 :=
-    (congrArg (fun u : E ↦ inner ℝ (show TangentSpace I (γ a) from u)
+    (congrArg (fun u : E ↦ pseudoInner ℝ (show TangentSpace I (γ a) from u)
       (show TangentSpace I (γ a) from u)) hψp).trans
-        (PseudoInnerProductSpace.inner_zero_left (0 : TangentSpace I (γ a)))
+        (pseudoInner_zero_left (0 : TangentSpace I (γ a)))
   have hQd (s : ℝ) (hs : s ∈ Icc a b) : MDifferentiableAt I 𝓘(ℝ) Q (γ s) :=
     (hQn.contMDiffAt (Φ.open_target.mem_nhds (hγU hs))).mdifferentiableAt hn0
   have hd (s : ℝ) (hs : s ∈ Icc a b) :
       HasDerivAt (Q ∘ γ) (mvfderiv I Q (γ s) (velocity I γ s).2) s :=
     hasDerivAt_comp_velocity (hQd s hs) ((hγ s).mdifferentiableAt one_ne_zero)
-  have hidx (s : ℝ) : PseudoInnerProductSpace.index (TangentSpace I (γ s)) = 1 := by
-    have he := ((isLocallyConstant_index (I := I) 1).comp_continuous
+  have hidx (s : ℝ) : PseudoInnerProductSpace.coindex (TangentSpace I (γ s)) = 1 := by
+    have he := ((isLocallyConstant_coindex (I := I) 1).comp_continuous
       hγ.continuous).apply_eq_of_preconnectedSpace s a
     exact he.trans hp
   have hgn (q : M) (hq : q ∈ Φ.target) :
-      inner ℝ (gradient I Q q) (gradient I Q q) = 4 * Q q := by
+      pseudoInner ℝ (gradient I Q q) (gradient I Q q) = 4 * Q q := by
     have hg := (hgrad (Φ.symm q) (Φ.map_target hq)).2.1
     rwa [show Φ (Φ.symm q) = q from Φ.right_inv hq] at hg
   let B := metricInChart I (γ a) (extChartAt I (γ a) (γ a))
   have hB (u w : E) :
-      B u w = inner ℝ (show TangentSpace I (γ a) from u)
+      B u w = pseudoInner ℝ (show TangentSpace I (γ a) from u)
         (show TangentSpace I (γ a) from w) := by
     rw [inner_eq_metricInChart (mem_chart_source H (γ a))]
     have hT (z : E) :
@@ -204,80 +209,73 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
   have hvd : HasDerivAt v (show E from (velocity I γ a).2) a := by
     have hv := hasDerivAt_comp_velocity hψd ((hγ a).mdifferentiableAt one_ne_zero)
     exact hv.congr_deriv (hψder (show E from (velocity I γ a).2))
-  have hnear : ∀ᶠ s in 𝓝[>] a, Q (γ s) < 0 := by
+  have hnear : ∀ᶠ s in 𝓝[>] a, 0 < Q (γ s) := by
     have hlim := ((B.contDiff (n := 0)).clm_apply contDiff_id).continuous.continuousAt.tendsto.comp
       (hvd.tendsto_slope.mono_left (nhdsGT_le_nhdsNE a))
-    have hBt : B (show E from (velocity I γ a).2) (show E from (velocity I γ a).2) < 0 := by
+    have hBt : 0 < B (show E from (velocity I γ a).2) (show E from (velocity I γ a).2) := by
       rw [hB]
       exact ht
-    filter_upwards [hlim.eventually (gt_mem_nhds hBt), self_mem_nhdsWithin] with s hs hsa
-    change B (slope v a s) (slope v a s) < 0 at hs
+    filter_upwards [hlim.eventually (lt_mem_nhds hBt), self_mem_nhdsWithin] with s hs hsa
+    change 0 < B (slope v a s) (slope v a s) at hs
     have he : B (slope v a s) (slope v a s) =
         (s - a)⁻¹ * ((s - a)⁻¹ * Q (γ s)) := by
       simp only [slope_def_module, hva, sub_zero, map_smul, smul_apply, smul_eq_mul, hB]
       rfl
     rw [he] at hs
     have hi : 0 < (s - a)⁻¹ := inv_pos.mpr (sub_pos.mpr hsa)
-    by_contra h
-    have hnonneg := mul_nonneg hi.le (mul_nonneg hi.le (le_of_not_gt h))
-    exact (not_lt_of_ge hnonneg) hs
-  -- Timelike entry and the absence of critical points force the squared radius to decrease.
-  have hanti : StrictAntiOn (Q ∘ γ) (Icc a b) := by
-    apply strictAntiOn_of_deriv_ne_zero_of_frequently_lt
+    exact pos_of_mul_pos_right (pos_of_mul_pos_right hs hi.le) hi.le
+  -- Timelike entry and the absence of critical points force the squared radius to increase.
+  have hmono : StrictMonoOn (Q ∘ γ) (Icc a b) := by
+    apply strictMonoOn_of_deriv_ne_zero_of_frequently_gt
       (fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt)
       (by simpa only [Function.comp_apply, hQa] using hnear.frequently)
-    intro s hs hneg
+    intro s hs hpos
     refine ⟨hd s (Ioo_subset_Icc_self hs), ?_⟩
-    change Q (γ s) < Q (γ a) at hneg
-    rw [hQa] at hneg
+    rw [Function.comp_apply, Function.comp_apply, hQa] at hpos
     have hg : PseudoInnerProductSpace.IsTimelike (gradient I Q (γ s)) := by
-      change inner ℝ (gradient I Q (γ s)) (gradient I Q (γ s)) < 0
-      rw [hgn _ (hγU (Ioo_subset_Icc_self hs))]
+      rw [PseudoInnerProductSpace.IsTimelike, hgn _ (hγU (Ioo_subset_Icc_self hs))]
       linarith
     exact fun he ↦ hg.inner_ne_zero (hidx s) (hc s hs)
       ((inner_gradient_left Q (γ s) (velocity I γ s).2).trans he)
-  have hneg (s : ℝ) (hs : s ∈ Ioc a b) : Q (γ s) < 0 := by
+  have hpos (s : ℝ) (hs : s ∈ Ioc a b) : 0 < Q (γ s) := by
     simpa only [Function.comp_apply, hQa] using
-      hanti (left_mem_Icc.mpr hab.le) (Ioc_subset_Icc_self hs) hs.1
-  refine ⟨hneg, ?_⟩
-  refine le_trans (b := √(-Q (γ b))) ?_
+      hmono (left_mem_Icc.mpr hab.le) (Ioc_subset_Icc_self hs) hs.1
+  refine ⟨hpos, ?_⟩
+  refine le_trans (b := √(Q (γ b))) ?_
     (le_of_eq (hL _ (Φ.map_target (hγU (right_mem_Icc.mpr hab.le)))).symm)
   -- The square root is continuous at the centre and has a unit timelike gradient off it.
-  let ρ : M → ℝ := fun q ↦ √(-Q q)
+  let ρ : M → ℝ := fun q ↦ √(Q q)
   have hρd (s : ℝ) (hs : s ∈ Ioo a b) : MDifferentiableAt I 𝓘(ℝ) ρ (γ s) :=
-    (Real.hasDerivAt_sqrt (neg_ne_zero.mpr
-      (hneg s ⟨hs.1, hs.2.le⟩).ne)).differentiableAt.mdifferentiableAt.comp
-      (γ s) (hQd s (Ioo_subset_Icc_self hs)).neg
+    (Real.hasDerivAt_sqrt (hpos s ⟨hs.1, hs.2.le⟩).ne').differentiableAt.mdifferentiableAt.comp
+      (γ s) (hQd s (Ioo_subset_Icc_self hs))
   have hρgrad (s : ℝ) (hs : s ∈ Ioo a b) :
-      gradient I ρ (γ s) = (-(2 * √(-Q (γ s)))⁻¹) • gradient I Q (γ s) := by
-    have hg := gradient_comp (f := -Q)
-      (Real.hasDerivAt_sqrt (neg_ne_zero.mpr (hneg s ⟨hs.1, hs.2.le⟩).ne))
-      (hQd s (Ioo_subset_Icc_self hs)).neg
-    simpa only [one_div, gradient_neg, Function.comp_def, Pi.neg_apply, smul_neg, neg_smul]
-      using hg
+      gradient I ρ (γ s) = (2 * √(Q (γ s)))⁻¹ • gradient I Q (γ s) := by
+    have hg := gradient_comp (f := Q) (Real.hasDerivAt_sqrt (hpos s ⟨hs.1, hs.2.le⟩).ne')
+      (hQd s (Ioo_subset_Icc_self hs))
+    simpa only [one_div, Function.comp_def] using hg
   have hQc : ContinuousOn (Q ∘ γ) (Icc a b) :=
     fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt
   have hρc : ContinuousOn (ρ ∘ γ) (Icc a b) :=
-    Real.continuous_sqrt.comp_continuousOn hQc.neg
+    Real.continuous_sqrt.comp_continuousOn hQc
   have hlength := lorentzianLength_le_sub_of_gradient hab.le hγ hρc hρd
     (fun s _ ↦ hidx s) (fun s hs ↦ ?_) (fun s hs ↦ ?_)
-  · simpa only [ρ, hQa, neg_zero, Real.sqrt_zero, sub_zero] using hlength
-  · rw [hρgrad s hs, PseudoInnerProductSpace.inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right, hgn _ (hγU (Ioo_subset_Icc_self hs))]
-    have hrpos := Real.sqrt_pos.mpr (neg_pos.mpr (hneg s ⟨hs.1, hs.2.le⟩))
-    have hsq := Real.sq_sqrt (neg_nonneg.mpr (hneg s ⟨hs.1, hs.2.le⟩).le)
+  · simpa only [ρ, hQa, Real.sqrt_zero, sub_zero] using hlength
+  · rw [hρgrad s hs, pseudoInner_smul_left,
+      pseudoInner_smul_right, hgn _ (hγU (Ioo_subset_Icc_self hs))]
+    have hrpos := Real.sqrt_pos.mpr (hpos s ⟨hs.1, hs.2.le⟩)
+    have hsq := Real.sq_sqrt (hpos s ⟨hs.1, hs.2.le⟩).le
     apply le_of_eq
-    change (-(2 * √(-Q (γ s)))⁻¹) * ((-(2 * √(-Q (γ s)))⁻¹) * (4 * Q (γ s))) = -1
+    change 1 = (2 * √(Q (γ s)))⁻¹ * ((2 * √(Q (γ s)))⁻¹ * (4 * Q (γ s)))
     field_simp
     nlinarith
   · let V : TangentSpace I (γ s) := (velocity I γ s).2
     change 0 ≤ mvfderiv I ρ (γ s) V
     rw [← inner_gradient_left ρ (γ s) V, hρgrad s hs,
-      PseudoInnerProductSpace.inner_smul_left, inner_gradient_left]
-    have hder : mvfderiv I Q (γ s) (velocity I γ s).2 ≤ 0 := by
+      pseudoInner_smul_left, inner_gradient_left]
+    have hder : 0 ≤ mvfderiv I Q (γ s) (velocity I γ s).2 := by
       rw [← (hd s (Ioo_subset_Icc_self hs)).deriv,
         ← derivWithin_of_isOpen (isOpen_Ioo) hs]
-      exact (hanti.antitoneOn.mono Ioo_subset_Icc_self).derivWithin_nonpos
-    exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (inv_nonneg.mpr (by positivity))) hder
+      exact (hmono.monotoneOn.mono Ioo_subset_Icc_self).derivWithin_nonneg
+    exact mul_nonneg (inv_nonneg.mpr (by positivity)) hder
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

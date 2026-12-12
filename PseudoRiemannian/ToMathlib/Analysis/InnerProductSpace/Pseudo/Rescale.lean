@@ -9,7 +9,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Metri
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 
 /-!
-# Rescaled and negated pseudo-inner products
+# Rescaled pseudo-inner products
 
 A nonzero multiple `c ⟪·, ·⟫` of a pseudo-inner product is again one. Raising an index with it is
 `c⁻¹` times raising with `⟪·, ·⟫`, so metric traces scale by `c⁻¹`. By the _scaling rule_, `c > 0`
@@ -20,15 +20,12 @@ fibre of a warped product.
 ## Main definitions
 
 * `PseudoInnerProductSpace.rescale c`: the form `c ⟪·, ·⟫`, for `[NeZero c]`.
-* `PseudoInnerProductSpace.neg`: the form `-⟪·, ·⟫`.
 
 ## Main statements
 
-* `PseudoInnerProductSpace.inner_rescale`, `innerSL_rescale`, `inner_neg`: the rescaled pairing.
+* `PseudoInnerProductSpace.pseudoInner_rescale`, `pseudoInnerSL_rescale`: the rescaled pairing.
 * `PseudoInnerProductSpace.sharpL_rescale`, `metricTrace_rescale`: raising with `c g` is `c⁻¹`
   times raising with `g`.
-* `PseudoInnerProductSpace.toQuadraticForm_neg`, `index_neg`, `coindex_neg`: negation exchanges
-  the inertia indices.
 * `sigPos_smul_of_pos`, `sigNeg_smul_of_pos`, `sigPos_smul_of_neg`, `sigNeg_smul_of_neg`: the
   scaling rule for the inertia indices of a real quadratic form.
 * `PseudoInnerProductSpace.toQuadraticForm_rescale`, `index_rescale_of_pos`,
@@ -100,43 +97,36 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 /-- The rescaled pseudo-inner product `c ⟪·, ·⟫` for `c ≠ 0`. Deliberately a `def`: use it
 through `letI`. -/
 @[reducible] noncomputable def rescale (c : ℝ) [NeZero c] : PseudoInnerProductSpace ℝ V where
-  toInner := ⟨fun v w ↦ c * inner ℝ v w⟩
-  innerSL := c • innerSL
-  inner_eq_innerSL v w := by
-    change c * inner ℝ v w = c • innerSL (𝕜 := ℝ) v w
-    rw [innerSL_apply, smul_eq_mul]
-  innerSL_conj_symm v w := by
-    simp [innerSL_apply, inner_comm v w]
-  innerSL_nondegenerate v h := by
-    refine eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_
+  pseudoInnerSL := c • pseudoInnerSL
+  pseudoInner_conj_symm w v := by
+    simp [pseudoInnerSL_apply, real_pseudoInner_comm w v]
+  pseudoInner_nondegenerate v h := by
+    refine eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_
     have := h w
-    simp only [smul_apply, smul_eq_mul, innerSL_apply] at this
+    simp only [smul_apply, smul_eq_mul, pseudoInnerSL_apply] at this
     exact (mul_eq_zero.mp this).resolve_left (NeZero.ne c)
-
-/-- The negated pseudo-inner product `-⟪·, ·⟫`, exchanging the two signature conventions. -/
-@[reducible] noncomputable def neg : PseudoInnerProductSpace ℝ V :=
-  rescale (-1)
 
 end
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
 @[simp]
-theorem inner_rescale (c : ℝ) [NeZero c] (v w : V) :
-    (letI := rescale (V := V) c; inner ℝ v w) = c * inner ℝ v w :=
+theorem pseudoInner_rescale (c : ℝ) [NeZero c] (v w : V) :
+    (letI := rescale (V := V) c; pseudoInner ℝ v w) = c * pseudoInner ℝ v w :=
   rfl
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
 /-- The rescaled form, read as a real bilinear map. -/
-theorem innerSL_rescale (c : ℝ) [NeZero c] :
-    (letI := rescale (V := V) c; (innerSL : V →L[ℝ] V →L[ℝ] ℝ)) =
-      c • (innerSL : V →L[ℝ] V →L[ℝ] ℝ) :=
+theorem pseudoInnerSL_rescale (c : ℝ) [NeZero c] :
+    (letI := rescale (V := V) c; (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ)) =
+      c • (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) :=
   rfl
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
-/-- The negated pairing `-⟪v, w⟫`; not to be confused with `inner_neg_left` and
-`inner_neg_right`, which negate an argument. -/
-theorem inner_neg (v w : V) : (letI := neg (V := V); inner ℝ v w) = -inner ℝ v w := by
-  rw [neg, inner_rescale, neg_one_mul]
+/-- Rescaling by `-1` is the negated form `PseudoInnerProductSpace.neg ℝ V`. -/
+theorem rescale_neg_one_eq_neg : rescale (V := V) (-1) = neg ℝ V := by
+  unfold rescale neg
+  congr 1
+  exact neg_one_smul ℝ (pseudoInnerSL : V →L⋆[ℝ] V →L[ℝ] ℝ)
 
 variable [T2Space V] [FiniteDimensional ℝ V]
 
@@ -144,12 +134,12 @@ variable [T2Space V] [FiniteDimensional ℝ V]
 theorem sharpL_rescale (c : ℝ) [NeZero c] (η : V →L[ℝ] ℝ) :
     (letI := rescale (V := V) c; sharpL V η) = c⁻¹ • sharpL V η := by
   have hc : c ≠ 0 := NeZero.ne c
-  have h (w : V) : c * inner ℝ (letI := rescale (V := V) c; sharpL V η) w = η w := by
-    rw [← inner_rescale c]
+  have h (w : V) : c * pseudoInner ℝ (letI := rescale (V := V) c; sharpL V η) w = η w := by
+    rw [← pseudoInner_rescale c]
     let _ := rescale (V := V) c
-    exact inner_sharpL_left _ _
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  rw [inner_sub_left, real_inner_smul_left, inner_sharpL_left, ← h w]
+    exact pseudoInner_sharpL_left _ _
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  rw [pseudoInner_sub_left, real_pseudoInner_smul_left, pseudoInner_sharpL_left, ← h w]
   field_simp
   ring
 
@@ -164,36 +154,13 @@ theorem metricTrace_rescale (c : ℝ) [NeZero c] (h : V →L[ℝ] V →L[ℝ] �
   simp
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-/-- Negating the metric negates its quadratic form. -/
-theorem toQuadraticForm_neg :
-    (letI := neg (V := V); toQuadraticForm V) = -toQuadraticForm V := by
-  ext v
-  have h₁ := (letI := neg (V := V); toQuadraticForm_apply (E := V) v)
-  rw [neg_apply, h₁, toQuadraticForm_apply]
-  exact inner_neg v v
-
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-/-- Negation exchanges index and coindex, hence the two signature conventions. -/
-theorem index_neg : (letI := neg (V := V); index V) = coindex V := by
-  rw [show (letI := neg (V := V); index V) = sigNeg (letI := neg (V := V); toQuadraticForm V)
-    from rfl, toQuadraticForm_neg, sigNeg_neg]
-  rfl
-
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-/-- Negation exchanges coindex and index. -/
-theorem coindex_neg : (letI := neg (V := V); coindex V) = index V := by
-  rw [show (letI := neg (V := V); coindex V) = sigPos (letI := neg (V := V); toQuadraticForm V)
-    from rfl, toQuadraticForm_neg, sigPos_neg]
-  rfl
-
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
 /-- The quadratic form of `c ⟪·, ·⟫` is `c` times the quadratic form. -/
 theorem toQuadraticForm_rescale (c : ℝ) [NeZero c] :
     (letI := rescale (V := V) c; toQuadraticForm V) = c • toQuadraticForm V := by
   ext v
   have h₁ := (letI := rescale (V := V) c; toQuadraticForm_apply (E := V) v)
   rw [smul_apply, h₁, toQuadraticForm_apply, smul_eq_mul]
-  exact inner_rescale c v v
+  exact pseudoInner_rescale c v v
 
 variable {c : ℝ} [NeZero c]
 

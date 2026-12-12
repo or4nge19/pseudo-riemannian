@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.IndefiniteOrthogonal
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
@@ -19,9 +20,10 @@ with `η = LieAlgebra.Orthogonal.indefiniteDiagonal p q ℝ`: `Matrix.toBilin' �
 `PseudoInnerProductSpace.ofBilinForm`. It is the model space of the indefinite orthogonal group:
 `A ∈ Matrix.indefiniteOrthogonalGroup p q ℝ` exactly when `x ↦ A x` preserves the form, and
 `X ∈ LieAlgebra.Orthogonal.so' p q ℝ` exactly when `x ↦ X x` is skew-adjoint for it, both in
-Mathlib's language of bilinear forms (`LinearMap.IsOrthogonal`,
-`LinearMap.IsSkewAdjoint`). Its signature is `(card p, card q)`, so `q = Unit` is Minkowski space
-in the convention `(-, +, …, +)`, the ambient space of de Sitter space.
+Mathlib's language of bilinear forms (`LinearMap.IsOrthogonal`, `LinearMap.IsSkewAdjoint`). Its
+signature is `(card p, card q)`, so `p = Unit` is Minkowski space in the convention `(+, -, …, -)`
+of `PseudoRiemannian.IsLorentzian`, and `q = Unit` is Minkowski space in O'Neill's convention
+`(-, +, …, +)`, the ambient space of de Sitter space there.
 
 The structure is a `def`, used through `letI` or `attribute [local instance]` as
 `PseudoInnerProductSpace.prodDiff` is: `p ⊕ q → ℝ` carries no inner product, so no diamond arises,
@@ -51,28 +53,39 @@ namespace PseudoInnerProductSpace
 
 variable (p q : Type*) [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
 
+/-- The bilinear form of `indefiniteDiagonal p q ℝ` is symmetric. -/
+theorem isSymm_toBilin'_indefiniteDiagonal :
+    (Matrix.toBilin' (indefiniteDiagonal p q ℝ)).IsSymm :=
+  LinearMap.BilinForm.isSymm_def.mpr fun x y ↦ by
+    rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec,
+      ← vecMul_transpose, transpose_indefiniteDiagonal, dotProduct_comm]
+
+/-- The bilinear form of `indefiniteDiagonal p q ℝ` is nondegenerate. -/
+theorem nondegenerate_toBilin'_indefiniteDiagonal :
+    (Matrix.toBilin' (indefiniteDiagonal p q ℝ)).Nondegenerate :=
+  LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr (by
+    rw [det_indefiniteDiagonal]
+    exact pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))
+
 /-- The pseudo-inner product of signature `(p, q)` on `p ⊕ q → ℝ`: `⟪x, y⟫ = x ⬝ᵥ η y` with
 `η = indefiniteDiagonal p q ℝ` (`ofIndefiniteDiagonal_inner`), so `p` coordinates are positive and
 `q` negative. Use it through `letI`, as `prodDiff`. -/
 @[reducible] noncomputable def ofIndefiniteDiagonal : PseudoInnerProductSpace ℝ (p ⊕ q → ℝ) :=
-  ofBilinForm (p ⊕ q → ℝ) (Matrix.toBilin' (indefiniteDiagonal p q ℝ))
-    (LinearMap.BilinForm.isSymm_def.mpr fun x y ↦ by
-      rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec,
-        ← vecMul_transpose, transpose_indefiniteDiagonal, dotProduct_comm])
-    (LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr (by
-      rw [det_indefiniteDiagonal]
-      exact pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)))
+  ofBilinForm (Matrix.toBilin' (indefiniteDiagonal p q ℝ))
+    ⟨LinearMap.BilinForm.isSymm_def.mp (isSymm_toBilin'_indefiniteDiagonal p q)⟩
+    (nondegenerate_toBilin'_indefiniteDiagonal p q).1
 
 variable {p q}
 
 theorem ofIndefiniteDiagonal_inner (x y : p ⊕ q → ℝ) :
     letI := ofIndefiniteDiagonal p q
-    inner ℝ x y = x ⬝ᵥ (indefiniteDiagonal p q ℝ *ᵥ y) :=
+    pseudoInner ℝ x y = x ⬝ᵥ (indefiniteDiagonal p q ℝ *ᵥ y) :=
   Matrix.toBilin'_apply' _ x y
 
 theorem ofIndefiniteDiagonal_toBilinForm :
     letI := ofIndefiniteDiagonal p q
-    (innerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm = Matrix.toBilin' (indefiniteDiagonal p q ℝ) :=
+    (pseudoInnerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm =
+      Matrix.toBilin' (indefiniteDiagonal p q ℝ) :=
   rfl
 
 
@@ -92,7 +105,9 @@ theorem ofIndefiniteDiagonal_eq_ofQuadraticForm :
       (QuadraticMap.weightedSumSquares ℝ (Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) : p ⊕ q → ℝ))
       (QuadraticForm.nondegenerate_associated_weightedSumSquares_iff.mpr
         indefiniteDiagonal_weight_ne_zero) :=
-  (ofQuadraticForm_eq_ofBilinForm _ _ _ _ (QuadraticForm.associated_weightedSumSquares _)).symm
+  (ofQuadraticForm_eq_ofBilinForm _ _ (isSymm_toBilin'_indefiniteDiagonal p q)
+    (nondegenerate_toBilin'_indefiniteDiagonal p q)
+    (QuadraticForm.associated_weightedSumSquares _)).symm
 
 attribute [local instance] ofIndefiniteDiagonal
 
@@ -122,7 +137,8 @@ theorem coindex_ofIndefiniteDiagonal : coindex (p ⊕ q → ℝ) = Fintype.card 
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).1
 
 variable (p q) in
-/-- The form of signature `(p, q)` has index `card q`; for `q = Unit` it is Lorentzian. -/
+/-- The form of signature `(p, q)` has index `card q`; for `q = Unit` it is Lorentzian in
+O'Neill's convention `(-, +, …, +)`. -/
 theorem index_ofIndefiniteDiagonal : index (p ⊕ q → ℝ) = Fintype.card q :=
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).2
 
@@ -140,7 +156,7 @@ attribute [local instance] PseudoInnerProductSpace.ofIndefiniteDiagonal
 Mathlib's language of bilinear forms: `A ∈ O(p, q)` iff `x ↦ A x` preserves `⟪·, ·⟫`. -/
 theorem mem_indefiniteOrthogonalGroup_iff_isOrthogonal {A : Matrix (p ⊕ q) (p ⊕ q) ℝ} :
     A ∈ indefiniteOrthogonalGroup p q ℝ ↔
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm.IsOrthogonal
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm.IsOrthogonal
         (A *ᵥ ·) := by
   rw [mem_indefiniteOrthogonalGroup_iff_dotProduct,
     PseudoInnerProductSpace.ofIndefiniteDiagonal_toBilinForm]
@@ -151,7 +167,7 @@ theorem mem_indefiniteOrthogonalGroup_iff_isOrthogonal {A : Matrix (p ⊕ q) (p 
 theorem mem_so'_iff_isSkewAdjoint {X : Matrix (p ⊕ q) (p ⊕ q) ℝ} :
     X ∈ so' p q ℝ ↔
       LinearMap.IsSkewAdjoint
-        (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm (X *ᵥ ·) := by
+        (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm (X *ᵥ ·) := by
   rw [mem_so', PseudoInnerProductSpace.ofIndefiniteDiagonal_toBilinForm]
   have hform (x y : p ⊕ q → ℝ) :
       (X *ᵥ x) ⬝ᵥ (indefiniteDiagonal p q ℝ *ᵥ y) =

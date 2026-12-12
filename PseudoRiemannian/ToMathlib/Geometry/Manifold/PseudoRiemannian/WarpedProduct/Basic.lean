@@ -61,10 +61,15 @@ the sum of the indices of the factors.
 * `PseudoRiemannian.IsWarpedProduct.gradient_comp_fst`,
   `PseudoRiemannian.IsWarpedProduct.gradient_comp_snd`: gradients of lifted functions (O'Neill,
   Lemma 7.34).
-* `PseudoRiemannian.IsWarpedProduct.index_eq`: the index of a warped product is the sum of the
-  indices; `PseudoRiemannian.IsWarpedProduct.isLorentzian` for a Lorentzian base and a Riemannian
+* `PseudoRiemannian.IsWarpedProduct.index_eq`, `PseudoRiemannian.IsWarpedProduct.coindex_eq`: the
+  index and coindex of a warped product are the sums of those of the factors;
+  `PseudoRiemannian.IsWarpedProduct.isLorentzian` for a Lorentzian base and a negative definite
   fibre.
 * `PseudoRiemannian.isWarpedProduct_warpedMetric`: the installed metric is a warped product.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -185,11 +190,11 @@ vectors, by nondegeneracy. -/
 theorem eq_of_inner_inlT_of_inner_inrT
     [∀ x : B × F, PseudoInnerProductSpace ℝ (TangentSpace (IB.prod IF) x)]
     {u u' : TangentSpace (IB.prod IF) x}
-    (h₁ : ∀ a, inner ℝ u (inlT IB IF x a) = inner ℝ u' (inlT IB IF x a))
-    (h₂ : ∀ v, inner ℝ u (inrT IB IF x v) = inner ℝ u' (inrT IB IF x v)) : u = u' := by
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  rw [← inlT_add_inrT x w, PseudoInnerProductSpace.inner_sub_left,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_add_right, h₁, h₂]
+    (h₁ : ∀ a, pseudoInner ℝ u (inlT IB IF x a) = pseudoInner ℝ u' (inlT IB IF x a))
+    (h₂ : ∀ v, pseudoInner ℝ u (inrT IB IF x v) = pseudoInner ℝ u' (inrT IB IF x v)) : u = u' := by
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  rw [← inlT_add_inrT x w, pseudoInner_sub_left,
+    pseudoInner_add_right, pseudoInner_add_right, h₁, h₂]
   ring
 
 /-- Block trace on a product tangent space: the trace of an endomorphism of `T_(b,p) (B × F)`
@@ -493,10 +498,11 @@ structure IsWarpedProduct (f : B → ℝ) : Prop where
   pos : ∀ b, 0 < f b
   /-- The metric is `π_B^* g_B + (f ∘ π_B)² π_F^* g_F`. -/
   inner_eq : ∀ (x : B × F) (u v : TangentSpace (IB.prod IF) x),
-    inner ℝ u v =
-      inner ℝ (mfderiv (IB.prod IF) IB Prod.fst x u) (mfderiv (IB.prod IF) IB Prod.fst x v) +
+    pseudoInner ℝ u v =
+      pseudoInner ℝ (mfderiv (IB.prod IF) IB Prod.fst x u) (mfderiv (IB.prod IF) IB Prod.fst x v) +
         f x.1 ^ 2 *
-          inner ℝ (mfderiv (IB.prod IF) IF Prod.snd x u) (mfderiv (IB.prod IF) IF Prod.snd x v)
+          pseudoInner ℝ (mfderiv (IB.prod IF) IF Prod.snd x u)
+            (mfderiv (IB.prod IF) IF Prod.snd x v)
 
 end
 
@@ -515,26 +521,26 @@ theorem ne_zero (b : B) : f b ≠ 0 :=
 `⟪a + v, b + w⟫ = ⟪a, b⟫ + f² ⟪v, w⟫`, the defining formula read on the splitting
 `inlT_add_inrT`. -/
 theorem inner_inlT_add_inrT (a b : TangentSpace IB x.1) (v w : TangentSpace IF x.2) :
-    inner ℝ (inlT IB IF x a + inrT IB IF x v) (inlT IB IF x b + inrT IB IF x w) =
-      inner ℝ a b + f x.1 ^ 2 * inner ℝ v w := by
+    pseudoInner ℝ (inlT IB IF x a + inrT IB IF x v) (inlT IB IF x b + inrT IB IF x w) =
+      pseudoInner ℝ a b + f x.1 ^ 2 * pseudoInner ℝ v w := by
   rw [hW.inner_eq]
   simp only [map_add, mfderiv_fst_inlT, mfderiv_fst_inrT, mfderiv_snd_inlT, mfderiv_snd_inrT,
     add_zero, zero_add]
 
 theorem inner_inlT_inlT (a b : TangentSpace IB x.1) :
-    inner ℝ (inlT IB IF x a) (inlT IB IF x b) = inner ℝ a b := by
+    pseudoInner ℝ (inlT IB IF x a) (inlT IB IF x b) = pseudoInner ℝ a b := by
   simpa using hW.inner_inlT_add_inrT x a b 0 0
 
 theorem inner_inlT_inrT (a : TangentSpace IB x.1) (w : TangentSpace IF x.2) :
-    inner ℝ (inlT IB IF x a) (inrT IB IF x w) = 0 := by
+    pseudoInner ℝ (inlT IB IF x a) (inrT IB IF x w) = 0 := by
   simpa using hW.inner_inlT_add_inrT x a 0 0 w
 
 theorem inner_inrT_inlT (v : TangentSpace IF x.2) (b : TangentSpace IB x.1) :
-    inner ℝ (inrT IB IF x v) (inlT IB IF x b) = 0 := by
+    pseudoInner ℝ (inrT IB IF x v) (inlT IB IF x b) = 0 := by
   simpa using hW.inner_inlT_add_inrT x 0 b v 0
 
 theorem inner_inrT_inrT (v w : TangentSpace IF x.2) :
-    inner ℝ (inrT IB IF x v) (inrT IB IF x w) = f x.1 ^ 2 * inner ℝ v w := by
+    pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) = f x.1 ^ 2 * pseudoInner ℝ v w := by
   simpa using hW.inner_inlT_add_inrT x 0 0 v w
 
 omit hW in
@@ -543,8 +549,8 @@ warped metric exactly when it reads `⟪a + v, b + w⟫ = ⟪a, b⟫ + f² ⟪v,
 `inlT_add_inrT`. -/
 theorem _root_.PseudoRiemannian.isWarpedProduct_iff :
     IsWarpedProduct IB IF F f ↔ (∀ b, 0 < f b) ∧ ∀ (x : B × F) (a b : TangentSpace IB x.1)
-      (v w : TangentSpace IF x.2), inner ℝ (inlT IB IF x a + inrT IB IF x v)
-        (inlT IB IF x b + inrT IB IF x w) = inner ℝ a b + f x.1 ^ 2 * inner ℝ v w := by
+      (v w : TangentSpace IF x.2), pseudoInner ℝ (inlT IB IF x a + inrT IB IF x v)
+        (inlT IB IF x b + inrT IB IF x w) = pseudoInner ℝ a b + f x.1 ^ 2 * pseudoInner ℝ v w := by
   refine ⟨fun h ↦ ⟨h.pos, h.inner_inlT_add_inrT⟩, fun ⟨hpos, h⟩ ↦ ⟨hpos, fun x u v ↦ ?_⟩⟩
   conv_lhs => rw [← inlT_add_inrT x u, ← inlT_add_inrT x v]
   exact h x _ _ _ _
@@ -552,8 +558,8 @@ theorem _root_.PseudoRiemannian.isWarpedProduct_iff :
 /-- The warped metric on lifted fields: `⟪X̃ + Ṽ, X̃' + Ṽ'⟫ = ⟪X, X'⟫ ∘ π_B + f² ⟪V, V'⟫ ∘ π_F`. -/
 theorem inner_liftB_add_liftF (X X' : Π b : B, TangentSpace IB b)
     (V V' : Π p : F, TangentSpace IF p) :
-    inner ℝ (liftB IB IF X x + liftF IB IF V x) (liftB IB IF X' x + liftF IB IF V' x) =
-      inner ℝ (X x.1) (X' x.1) + f x.1 ^ 2 * inner ℝ (V x.2) (V' x.2) :=
+    pseudoInner ℝ (liftB IB IF X x + liftF IB IF V x) (liftB IB IF X' x + liftF IB IF V' x) =
+      pseudoInner ℝ (X x.1) (X' x.1) + f x.1 ^ 2 * pseudoInner ℝ (V x.2) (V' x.2) :=
   hW.inner_inlT_add_inrT x _ _ _ _
 
 /-- The derivative of the warped pairing of lifted fields: differentiating
@@ -566,21 +572,22 @@ theorem mvfderiv_inner_liftB_add_liftF [IsManifold IB 1 B] [IsManifold IF 1 F]
     (hX : MDiffAt (T% X) x.1) (hX' : MDiffAt (T% X') x.1) (hV : MDiffAt (T% V) x.2)
     (hV' : MDiffAt (T% V') x.2) (hf : MDiffAt f x.1) (u : TangentSpace (IB.prod IF) x) :
     mvfderiv (IB.prod IF)
-        (fun y ↦ inner ℝ (liftB IB IF X y + liftF IB IF V y) (liftB IB IF X' y + liftF IB IF V' y))
+        (fun y ↦ pseudoInner ℝ (liftB IB IF X y + liftF IB IF V y) (liftB IB IF X' y +
+          liftF IB IF V' y))
         x u =
-      mvfderiv IB (fun b ↦ inner ℝ (X b) (X' b)) x.1 (mfderiv (IB.prod IF) IB Prod.fst x u) +
+      mvfderiv IB (fun b ↦ pseudoInner ℝ (X b) (X' b)) x.1 (mfderiv (IB.prod IF) IB Prod.fst x u) +
         2 * f x.1 * mvfderiv IB f x.1 (mfderiv (IB.prod IF) IB Prod.fst x u) *
-          inner ℝ (V x.2) (V' x.2) +
-        f x.1 ^ 2 * mvfderiv IF (fun p ↦ inner ℝ (V p) (V' p)) x.2
+          pseudoInner ℝ (V x.2) (V' x.2) +
+        f x.1 ^ 2 * mvfderiv IF (fun p ↦ pseudoInner ℝ (V p) (V' p)) x.2
           (mfderiv (IB.prod IF) IF Prod.snd x u) := by
-  set φ : B → ℝ := fun b ↦ inner ℝ (X b) (X' b)
-  set ψ : F → ℝ := fun p ↦ inner ℝ (V p) (V' p)
+  set φ : B → ℝ := fun b ↦ pseudoInner ℝ (X b) (X' b)
+  set ψ : F → ℝ := fun p ↦ pseudoInner ℝ (V p) (V' p)
   have h₁ : MDiffAt (fun y : B × F ↦ φ y.1) x := (hX.pseudoInner_bundle hX').comp x
     mdifferentiableAt_fst
   have h₂ : MDiffAt (fun y : B × F ↦ f y.1) x := hf.comp x mdifferentiableAt_fst
   have h₃ : MDiffAt (fun y : B × F ↦ ψ y.2) x := (hV.pseudoInner_bundle hV').comp x
     mdifferentiableAt_snd
-  have hfun : (fun y ↦ inner ℝ (liftB IB IF X y + liftF IB IF V y)
+  have hfun : (fun y ↦ pseudoInner ℝ (liftB IB IF X y + liftF IB IF V y)
       (liftB IB IF X' y + liftF IB IF V' y)) = fun y ↦ φ y.1 + f y.1 * f y.1 * ψ y.2 := by
     funext y
     exact (hW.inner_inlT_add_inrT y _ _ _ _).trans (by ring)
@@ -610,12 +617,12 @@ theorem mfderiv_fst_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
     (α : TangentSpace (IB.prod IF) x →L[ℝ] ℝ) :
     mfderiv (IB.prod IF) IB Prod.fst x (sharpL (TangentSpace (IB.prod IF) x) α) =
       sharpL (TangentSpace IB x.1) (α ∘L inlT IB IF x) := by
-  apply (flatEquiv (TangentSpace IB x.1)).injective
+  apply (flatEquiv ℝ (TangentSpace IB x.1)).injective
   ext b
-  rw [flatEquiv_apply, flatEquiv_apply, inner_sharpL_left, ContinuousLinearMap.comp_apply,
-    ← hW.inner_inlT_inlT x, ← inner_sharpL_left (inlT IB IF x b) α]
+  rw [flatEquiv_apply, flatEquiv_apply, pseudoInner_sharpL_left, ContinuousLinearMap.comp_apply,
+    ← hW.inner_inlT_inlT x, ← pseudoInner_sharpL_left (inlT IB IF x b) α]
   conv_rhs => rw [← inlT_add_inrT x (sharpL (TangentSpace (IB.prod IF) x) α)]
-  rw [PseudoInnerProductSpace.inner_add_left, hW.inner_inrT_inlT, add_zero]
+  rw [pseudoInner_add_left, hW.inner_inrT_inlT, add_zero]
 
 /-- Raising an index on a warped product, vertical part:
 `dπ_F (♯α) = f⁻² ♯_F (α ∘ inrT)`. -/
@@ -624,12 +631,13 @@ theorem mfderiv_snd_sharpL [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF]
     mfderiv (IB.prod IF) IF Prod.snd x (sharpL (TangentSpace (IB.prod IF) x) α) =
       (f x.1 ^ 2)⁻¹ • sharpL (TangentSpace IF x.2) (α ∘L inrT IB IF x) := by
   have hf0 := pow_ne_zero 2 (hW.ne_zero x.1)
-  apply (flatEquiv (TangentSpace IF x.2)).injective
+  apply (flatEquiv ℝ (TangentSpace IF x.2)).injective
   ext z
-  rw [flatEquiv_apply, flatEquiv_apply, PseudoInnerProductSpace.real_inner_smul_left,
-    inner_sharpL_left, ContinuousLinearMap.comp_apply, ← inner_sharpL_left (inrT IB IF x z) α]
+  rw [flatEquiv_apply, flatEquiv_apply, real_pseudoInner_smul_left,
+    pseudoInner_sharpL_left, ContinuousLinearMap.comp_apply, ← pseudoInner_sharpL_left
+      (inrT IB IF x z) α]
   conv_rhs => rw [← inlT_add_inrT x (sharpL (TangentSpace (IB.prod IF) x) α)]
-  rw [PseudoInnerProductSpace.inner_add_left, hW.inner_inlT_inrT, zero_add, hW.inner_inrT_inrT,
+  rw [pseudoInner_add_left, hW.inner_inlT_inrT, zero_add, hW.inner_inrT_inrT,
     inv_mul_cancel_left₀ hf0]
 
 /-- The gradient of a function lifted from the base is the lift of its gradient (O'Neill,
@@ -674,9 +682,9 @@ theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
     LinearEquiv.refl ℝ (TangentSpace IB x.1 × TangentSpace IF x.2)
   have hf : 0 < f x.1 ^ 2 := pow_pos (hW.pos x.1) 2
   have : NeZero (f x.1 ^ 2) := ⟨hf.ne'⟩
-  have h (u v : TangentSpace (IB.prod IF) x) : inner ℝ u v = inner ℝ (φ u).1 (φ v).1 +
-      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); inner ℝ (φ u).2 (φ v).2) := by
-    rw [inner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
+  have h (u v : TangentSpace (IB.prod IF) x) : pseudoInner ℝ u v = pseudoInner ℝ (φ u).1 (φ v).1 +
+      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); pseudoInner ℝ (φ u).2 (φ v).2) := by
+    rw [pseudoInner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
     rfl
   have key : index (IB.prod IF) x = index IB x.1 +
       (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2);
@@ -686,11 +694,33 @@ theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
   rw [index_rescale_of_pos hf] at key
   exact key
 
-/-- A warped product of a Lorentzian base and a Riemannian fibre is Lorentzian, as are
-Robertson–Walker spacetimes and the static spherically symmetric spacetimes. -/
+/-- The coindex of a warped product is the sum of the coindices of base and fibre. -/
+theorem coindex_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
+    coindex (IB.prod IF) x = coindex IB x.1 + coindex IF x.2 := by
+  have : FiniteDimensional ℝ (TangentSpace IB x.1) := inferInstanceAs (FiniteDimensional ℝ EB)
+  have : FiniteDimensional ℝ (TangentSpace IF x.2) := inferInstanceAs (FiniteDimensional ℝ EF)
+  let φ : TangentSpace (IB.prod IF) x ≃ₗ[ℝ] TangentSpace IB x.1 × TangentSpace IF x.2 :=
+    LinearEquiv.refl ℝ (TangentSpace IB x.1 × TangentSpace IF x.2)
+  have hf : 0 < f x.1 ^ 2 := pow_pos (hW.pos x.1) 2
+  have : NeZero (f x.1 ^ 2) := ⟨hf.ne'⟩
+  have h (u v : TangentSpace (IB.prod IF) x) : pseudoInner ℝ u v = pseudoInner ℝ (φ u).1 (φ v).1 +
+      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); pseudoInner ℝ (φ u).2 (φ v).2) := by
+    rw [pseudoInner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
+    rfl
+  have key : coindex (IB.prod IF) x = coindex IB x.1 +
+      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2);
+        PseudoInnerProductSpace.coindex (TangentSpace IF x.2)) :=
+    letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2)
+    coindex_eq_add_of_inner_eq_add φ h
+  rw [coindex_rescale_of_pos hf] at key
+  exact key
+
+/-- A warped product of a Lorentzian base and a negative definite fibre is Lorentzian, as are
+Robertson–Walker spacetimes and the static spherically symmetric spacetimes written with the
+negative definite fibre metric. -/
 theorem isLorentzian [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] [IsLorentzian IB B]
-    (hF : ∀ p : F, index IF p = 0) : IsLorentzian (IB.prod IF) (B × F) :=
-  ⟨fun x ↦ by rw [hW.index_eq, index_eq_one, hF, add_zero]⟩
+    (hF : ∀ p : F, coindex IF p = 0) : IsLorentzian (IB.prod IF) (B × F) :=
+  ⟨fun x ↦ by rw [hW.coindex_eq, coindex_eq_one, hF, add_zero]⟩
 
 end
 
@@ -718,22 +748,22 @@ variable (F)
 warping function and `C^n` metrics on the factors. -/
 noncomputable def warpedMetric (f : B → ℝ) (hf : ContMDiff IB 𝓘(ℝ) n f) (hf0 : ∀ b, 0 < f b) :
     PseudoRiemannianMetric (IB.prod IF) n (B × F) where
-  metric x := pullbackForm (IB.prod IF) IB Prod.fst x +
+  pseudoInner x := pullbackForm (IB.prod IF) IB Prod.fst x +
     (f x.1 ^ 2) • pullbackForm (IB.prod IF) IF Prod.snd x
   symm x u v := by
-    simp only [add_apply, smul_apply, pullbackForm_apply, PseudoInnerProductSpace.inner_comm]
+    simp only [add_apply, smul_apply, pullbackForm_apply, real_pseudoInner_comm]
   nondegenerate x u hu := by
     have h₁ : mfderiv (IB.prod IF) IB Prod.fst x u = 0 :=
-      eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun a ↦ by
+      eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun a ↦ by
         have h := hu (inlT IB IF x a)
         simp only [add_apply, smul_apply, pullbackForm_apply, mfderiv_fst_inlT, mfderiv_snd_inlT,
-          PseudoInnerProductSpace.inner_zero_right, smul_zero, add_zero] at h
+          pseudoInner_zero_right, smul_zero, add_zero] at h
         exact h
     have h₂ : mfderiv (IB.prod IF) IF Prod.snd x u = 0 :=
-      eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun v ↦ by
+      eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun v ↦ by
         have h := hu (inrT IB IF x v)
         simp only [add_apply, smul_apply, pullbackForm_apply, mfderiv_fst_inrT, mfderiv_snd_inrT,
-          PseudoInnerProductSpace.inner_zero_right, zero_add, smul_eq_mul] at h
+          pseudoInner_zero_right, zero_add, smul_eq_mul] at h
         exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero 2 (hf0 x.1).ne')
     rw [← inlT_add_inrT x u, h₁, h₂, map_zero, map_zero, add_zero]
   contMDiff := by

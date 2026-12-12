@@ -64,11 +64,11 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
       let Q : M → ℝ := fun q ↦
-        inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+        pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
       ContMDiffOn I 𝓘(ℝ) n Q Φ.target ∧
         ∀ v ∈ Φ.source,
           gradient I Q (Φ v) = (2 : ℝ) • mfderiv 𝓘(ℝ, E) I Φ v v ∧
-          inner ℝ (gradient I Q (Φ v)) (gradient I Q (Φ v)) = 4 * Q (Φ v) ∧
+          pseudoInner ℝ (gradient I Q (Φ v)) (gradient I Q (Φ v)) = 4 * Q (Φ v) ∧
           (gradient I Q (Φ v) = 0 ↔ v = 0) := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast (le_trans (by norm_num) hn)
   have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
@@ -84,7 +84,7 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
   have hΦ : (Φ : E → M) = fun w : E ↦ cov.exp ⟨p, w⟩ := hΦ₁
   let B := metricInChart I p (extChartAt I p p)
   have hB (u w : E) :
-      B u w = inner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w) := by
+      B u w = pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w) := by
     rw [inner_eq_metricInChart (mem_chart_source H p)]
     have hT (z : E) :
         (trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ p
@@ -94,7 +94,7 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
       exact TangentBundle.trivializationAt_mk_self_snd (I := I) p z
     rw [hT, hT]
   let Q : M → ℝ := fun q ↦
-    inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+    pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
   have hQ : Q = fun q ↦ B (Φ.symm q) (Φ.symm q) := by
     funext q
     exact (hB _ _).symm
@@ -120,38 +120,38 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
     have hlocal := PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hv
     obtain ⟨u, hu⟩ := (hlocal.mfderivToContinuousLinearEquiv hn0).surjective w
     change mfderiv 𝓘(ℝ, E) I Φ v u = w at hu
-    rw [← hu, PseudoInnerProductSpace.inner_smul_left]
+    rw [← hu, pseudoInner_smul_left]
     -- Transport the base-point-dependent metric together with the map.
     have hg := (congrArg (fun F : E → M ↦
-      inner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v u)) hΦ).trans
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v u)) hΦ).trans
       (hGauss v (ball_subset_ball (min_le_right r₁ r₂) (hΦs ▸ hv)) u)
     calc
-      _ = 2 * inner ℝ (show TangentSpace I p from v)
+      _ = 2 * pseudoInner ℝ (show TangentSpace I p from v)
           (show TangentSpace I p from u) := congrArg (fun z : ℝ ↦ 2 * z) hg
       _ = _ := by
         have hc := mvfderiv_comp_apply (g := Q) (f := Φ) v hQd hΦd u
         rw [mvfderiv_eq_fderiv, hev.fderiv_eq, hder] at hc
         rw [← hc]
         let a : E := fromTangentSpace (𝕜 := ℝ) v u
-        change 2 * inner ℝ (show TangentSpace I p from v)
+        change 2 * pseudoInner ℝ (show TangentSpace I p from v)
           (show TangentSpace I p from a) = B v a + B a v
-        have hsym := PseudoInnerProductSpace.inner_comm
-          (show TangentSpace I p from v) (show TangentSpace I p from a)
+        have hsym := real_pseudoInner_comm
+          (show TangentSpace I p from a) (show TangentSpace I p from v)
         linear_combination -(hB v a) - (hB a v) + hsym
 
-  have hQv : Q (Φ v) = inner ℝ (show TangentSpace I p from v)
+  have hQv : Q (Φ v) = pseudoInner ℝ (show TangentSpace I p from v)
       (show TangentSpace I p from v) := by
-    change inner ℝ (show TangentSpace I p from Φ.symm (Φ v))
+    change pseudoInner ℝ (show TangentSpace I p from Φ.symm (Φ v))
       (show TangentSpace I p from Φ.symm (Φ v)) = _
     rw [show Φ.symm (Φ v) = v from Φ.left_inv hv]
   refine ⟨hgrad, ?_, ?_⟩
   · have hg := (congrArg (fun F : E → M ↦
-      inner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v v)) hΦ).trans
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v v)) hΦ).trans
       (hGauss v (ball_subset_ball (min_le_right r₁ r₂) (hΦs ▸ hv)) v)
-    rw [hgrad, PseudoInnerProductSpace.inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right]
+    rw [hgrad, pseudoInner_smul_left,
+      pseudoInner_smul_right]
     calc
-      _ = 2 * (2 * inner ℝ (show TangentSpace I p from v)
+      _ = 2 * (2 * pseudoInner ℝ (show TangentSpace I p from v)
           (show TangentSpace I p from v)) := congrArg (fun z : ℝ ↦ 2 * (2 * z)) hg
       _ = _ := by linear_combination -4 * hQv
   · have hlocal := PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hv
@@ -163,24 +163,24 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
 
 /-- The radial **eikonal equation**: off the null cone, the absolute radius `ρ = √|Q|` has
 gradient `sign(Q) / ρ` times the radial vector and `⟪grad ρ, grad ρ⟫ = sign(Q)`, on the same
-ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is spacelike on
-`Q > 0` and timelike on `Q < 0`. -/
+ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is timelike on
+`Q > 0` and spacelike on `Q < 0`. -/
 theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
       let Q : M → ℝ := fun q ↦
-        inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+        pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
       let ρ : M → ℝ := fun q ↦ √|Q q|
       ContMDiffOn I 𝓘(ℝ) n ρ (Φ.target ∩ {q | Q q ≠ 0}) ∧
       ∀ v ∈ Φ.source, Q (Φ v) ≠ 0 →
         gradient I ρ (Φ v) =
           ((SignType.sign (Q (Φ v)) : ℝ) / ρ (Φ v)) • mfderiv 𝓘(ℝ, E) I Φ v v ∧
-        inner ℝ (gradient I ρ (Φ v)) (gradient I ρ (Φ v)) =
+        pseudoInner ℝ (gradient I ρ (Φ v)) (gradient I ρ (Φ v)) =
           (SignType.sign (Q (Φ v)) : ℝ) := by
   obtain ⟨r, hr, Φ, hΦs, hΦ, hQn, hgrad⟩ := hcov.exists_partialDiffeomorph_exp_gradient hn p
   let Q : M → ℝ := fun q ↦
-    inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+    pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast (le_trans (by norm_num) hn)
   have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
   refine ⟨r, hr, Φ, hΦs, hΦ, ?_, ?_⟩
@@ -200,8 +200,8 @@ theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConne
     change ((SignType.sign (Q (Φ v)) : ℝ) / (2 * √|Q (Φ v)|)) * 2 =
       (SignType.sign (Q (Φ v)) : ℝ) / √|Q (Φ v)|
     field_simp
-  · rw [hchain, PseudoInnerProductSpace.inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right, (hgrad v hv).2.1]
+  · rw [hchain, pseudoInner_smul_left,
+      pseudoInner_smul_right, (hgrad v hv).2.1]
     change ((SignType.sign (Q (Φ v)) : ℝ) / (2 * √|Q (Φ v)|)) *
       (((SignType.sign (Q (Φ v)) : ℝ) / (2 * √|Q (Φ v)|)) * (4 * Q (Φ v))) =
         (SignType.sign (Q (Φ v)) : ℝ)

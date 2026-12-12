@@ -16,7 +16,8 @@ The closed Robertson–Walker spacetime `-dt² + a(t)² g_{S³}` on `J × S³`, 
 `J ⊆ ℝ` and a positive `C^n` scale factor `a` on `J`, is the warped product of the time axis
 `(J, -dt²)` (`base`) and the round unit sphere `S³` of a four-dimensional inner product space,
 whose metric `PseudoRiemannian.sphere.metric` is a global instance (O'Neill, Definition 12.7,
-`k = 1`). It is a `C^n` metric, time-oriented by the unit timelike field `∂_t` (`unitTime`). On
+`k = 1`). It is a `C^n` metric, time-oriented by the unit field `∂_t` (`unitTime`), of square `-1`,
+timelike in O'Neill's signature `(-, +, +, +)` and for the spacetime metric `-g`. On
 the time axis `da(∂_t)` and the Hessian `H^a(∂_t, ∂_t)` are the ordinary derivatives `a'` and
 `a''`. In general relativity, Einstein's equation of this metric for a perfect fluid comoving with
 `∂_t` is the pair of Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
@@ -26,7 +27,7 @@ the time axis `da(∂_t)` and the Hessian `H^a(∂_t, ∂_t)` are the ordinary d
 
 * `PseudoRiemannian.RobertsonWalker.timeForm`: the form `-dt²` on the line.
 * `PseudoRiemannian.RobertsonWalker.base J`: the time axis `(J, -dt²)`.
-* `PseudoRiemannian.RobertsonWalker.unitTime J`: the unit timelike field `∂_t`.
+* `PseudoRiemannian.RobertsonWalker.unitTime J`: the unit field `∂_t`, of square `-1`.
 * `PseudoRiemannian.RobertsonWalker.metric J ha ha0`: the metric `-dt² + a(t)² g_{S³}`.
 
 ## Main statements
@@ -77,7 +78,7 @@ variable (J : Opens ℝ)
   J.metricOfContDiffOn timeForm (fun _ u v ↦ by rw [timeForm_apply, timeForm_apply, mul_comm])
     (fun _ u hu ↦ by simpa [timeForm_apply] using hu 1) contDiffOn_const
 
-/-- The unit timelike field `∂_t`. -/
+/-- The unit field `∂_t`, of square `-1`. -/
 @[expose] noncomputable def unitTime (b : J) : TangentSpace 𝓘(ℝ, ℝ) b :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ) b).symm 1
 
@@ -99,25 +100,25 @@ theorem contMDiff_unitTime :
 
 theorem inner_base (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b) :
     letI := (base J).toPseudoInnerProductSpace
-    inner ℝ u v =
+    pseudoInner ℝ u v =
       timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v) :=
   Opens.inner_metricOfContDiffOn _ _ _ _ _ b u v
 
 section
 
 variable {J} [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
 include hg
 
 /-- The pairing with `∂_t` reads the time component with a minus sign, for every metric `-dt²`
 of the time axis (`hg`); `inner_base` is the instance `hg` of `base J`. -/
 theorem inner_unitTime_left (b : J) (w : TangentSpace 𝓘(ℝ, ℝ) b) :
-    inner ℝ (unitTime J b) w = -tangentSpaceCastModel 𝓘(ℝ, ℝ) b w := by
+    pseudoInner ℝ (unitTime J b) w = -tangentSpaceCastModel 𝓘(ℝ, ℝ) b w := by
   rw [hg, unitTime, ContinuousLinearEquiv.apply_symm_apply, timeForm_apply, one_mul]
 
-/-- `∂_t` is a unit timelike field. -/
-theorem inner_unitTime_self (b : J) : inner ℝ (unitTime J b) (unitTime J b) = -1 := by
+/-- `∂_t` has square `-1`. -/
+theorem inner_unitTime_self (b : J) : pseudoInner ℝ (unitTime J b) (unitTime J b) = -1 := by
   rw [inner_unitTime_left hg, unitTime, ContinuousLinearEquiv.apply_symm_apply]
 
 end
@@ -134,7 +135,7 @@ theorem mvfderiv_unitTime (a : ℝ → ℝ) (b : J) :
 
 /-- `ä = H^a(∂_t, ∂_t)` is the ordinary second derivative: the time axis is flat. -/
 theorem hessian_unitTime [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-    (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+    (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
       timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
     [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)]
     {cov : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _)}
@@ -171,7 +172,7 @@ a `C^n` scale factor. -/
     PseudoRiemannianMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) n (J × Metric.sphere (0 : V) 1) :=
   letI := (base J).toPseudoInnerProductSpace
   letI : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) n ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _) :=
-    ⟨(base J).metric, (base J).contMDiff.of_le ENat.LEInfty.out, fun _ _ _ ↦ rfl⟩
+    ⟨(base J).pseudoInner, (base J).contMDiff.of_le ENat.LEInfty.out, fun _ _ _ ↦ rfl⟩
   warpedMetric 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1) (a ∘ Subtype.val) (contMDiff_scale ha)
     fun b ↦ ha0 b b.2
 
@@ -182,7 +183,7 @@ theorem isWarpedProduct_metric :
     IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1) (a ∘ (Subtype.val : J → ℝ)) :=
   letI := (base J).toPseudoInnerProductSpace
   letI : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) n ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _) :=
-    ⟨(base J).metric, (base J).contMDiff.of_le ENat.LEInfty.out, fun _ _ _ ↦ rfl⟩
+    ⟨(base J).pseudoInner, (base J).contMDiff.of_le ENat.LEInfty.out, fun _ _ _ ↦ rfl⟩
   isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ) (𝓡 3) (Metric.sphere (0 : V) 1) (a ∘ Subtype.val)
     (contMDiff_scale ha) fun b ↦ ha0 b b.2
 
@@ -200,13 +201,13 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
     letI : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) (1 + 1)
         (ℝ × EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-      ⟨(metric J ha ha0).metric,
+      ⟨(metric J ha ha0).pseudoInner,
         (metric J ha ha0).contMDiff.of_le (by rw [one_add_one_eq_two]; exact hn),
         fun _ _ _ ↦ rfl⟩
     letI : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) 1
         (ℝ × EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-      ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
+      ⟨(metric J ha ha0).pseudoInner, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
         fun _ _ _ ↦ rfl⟩
     letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)
@@ -220,19 +221,19 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
   let _ := (metric J ha ha0 (V := V)).toPseudoInnerProductSpace
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) (1 + 1) ℝ
       (TangentSpace 𝓘(ℝ, ℝ) : J → Type _) :=
-    ⟨(base J).metric, (base J).contMDiff.of_le (by simp), fun _ _ _ ↦ rfl⟩
+    ⟨(base J).pseudoInner, (base J).contMDiff.of_le (by simp), fun _ _ _ ↦ rfl⟩
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ (TangentSpace 𝓘(ℝ, ℝ) : J → Type _) :=
     .of_le (n := 1 + 1) (by norm_num)
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) J (n := 1)
   have : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) (1 + 1)
       (ℝ × EuclideanSpace ℝ (Fin 3))
       (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-    ⟨(metric J ha ha0).metric,
+    ⟨(metric J ha ha0).pseudoInner,
       (metric J ha ha0).contMDiff.of_le (by rw [one_add_one_eq_two]; exact hn), fun _ _ _ ↦ rfl⟩
   have : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) 1
       (ℝ × EuclideanSpace ℝ (Fin 3))
       (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-    ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
+    ⟨(metric J ha ha0).pseudoInner, (metric J ha ha0).contMDiff.of_le (one_le_two.trans hn),
       fun _ _ _ ↦ rfl⟩
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
     (J × Metric.sphere (0 : V) 1) (n := 1)
@@ -241,7 +242,7 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
   have hcovB := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) (M := J)
   have hRicF (q : Metric.sphere (0 : V) 1) :
       (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : V) 1)).ricci q =
-        (2 * 1 : ℝ) • PseudoInnerProductSpace.innerSL := by
+        (2 * 1 : ℝ) • PseudoInnerProductSpace.pseudoInnerSL := by
     rw [isQuadricImmersion_coe_sphere.ricci_eq isIsometricImmersion_coe_sphere
       (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) q,
       finrank_euclideanSpace_fin]

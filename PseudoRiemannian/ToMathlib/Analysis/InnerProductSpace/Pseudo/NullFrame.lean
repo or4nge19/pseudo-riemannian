@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -50,11 +51,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 omit [DecidableEq ι] in
 /-- The pairing with a vector `l` of an expansion in a frame indexed by `Option (Option ι)`. -/
 theorem inner_eq_sum_repr (b : Basis (Option (Option ι)) ℝ V) (l v : V) :
-    inner ℝ l v = b.repr v none * inner ℝ l (b none) +
-      b.repr v (some none) * inner ℝ l (b (some none)) +
-      ∑ i, b.repr v (some (some i)) * inner ℝ l (b (some (some i))) := by
-  conv_lhs => rw [← innerSL_apply, ← b.sum_repr v, map_sum]
-  simp only [map_smul, smul_eq_mul, innerSL_apply, Fintype.sum_option]
+    pseudoInner ℝ l v = b.repr v none * pseudoInner ℝ l (b none) +
+      b.repr v (some none) * pseudoInner ℝ l (b (some none)) +
+      ∑ i, b.repr v (some (some i)) * pseudoInner ℝ l (b (some (some i))) := by
+  conv_lhs => rw [← pseudoInnerSL_apply, ← b.sum_repr v, map_sum]
+  simp only [map_smul, smul_eq_mul, pseudoInnerSL_apply, Fintype.sum_option]
   ring
 
 omit [DecidableEq ι] in
@@ -62,28 +63,28 @@ omit [DecidableEq ι] in
 `⟪l, b (some none)⟫ = -1` and the remaining vectors are orthogonal to `l`, then the coordinate
 along `b (some none)` is `-⟪l, ·⟫`. -/
 theorem repr_some_none_eq_neg_inner (b : Basis (Option (Option ι)) ℝ V)
-    (hl : inner ℝ (b none) (b none) = 0) (hln : inner ℝ (b none) (b (some none)) = -1)
-    (hlw : ∀ i, inner ℝ (b none) (b (some (some i))) = 0) (v : V) :
-    b.repr v (some none) = -inner ℝ (b none) v := by
+    (hl : pseudoInner ℝ (b none) (b none) = 0) (hln : pseudoInner ℝ (b none) (b (some none)) = -1)
+    (hlw : ∀ i, pseudoInner ℝ (b none) (b (some (some i))) = 0) (v : V) :
+    b.repr v (some none) = -pseudoInner ℝ (b none) v := by
   rw [inner_eq_sum_repr b (b none) v, hl, hln]
   simp [hlw]
 
 /-- The screen coordinates of an orthonormal null-adapted frame are the pairings with the
 screen vectors, when these are orthonormal and orthogonal to the first two frame vectors. -/
 theorem repr_some_some_eq_inner (b : Basis (Option (Option ι)) ℝ V)
-    (h₁ : ∀ i, inner ℝ (b (some (some i))) (b none) = 0)
-    (h₂ : ∀ i, inner ℝ (b (some (some i))) (b (some none)) = 0)
-    (h₃ : ∀ i j, inner ℝ (b (some (some i))) (b (some (some j))) = if i = j then 1 else 0)
-    (v : V) (i : ι) : b.repr v (some (some i)) = inner ℝ (b (some (some i))) v := by
+    (h₁ : ∀ i, pseudoInner ℝ (b (some (some i))) (b none) = 0)
+    (h₂ : ∀ i, pseudoInner ℝ (b (some (some i))) (b (some none)) = 0)
+    (h₃ : ∀ i j, pseudoInner ℝ (b (some (some i))) (b (some (some j))) = if i = j then 1 else 0)
+    (v : V) (i : ι) : b.repr v (some (some i)) = pseudoInner ℝ (b (some (some i))) v := by
   rw [inner_eq_sum_repr b (b (some (some i))) v, h₁, h₂]
   simp [h₃]
 
 /-- A null vector, a transverse vector and a nondegenerate cut form a frame: if `l` is null,
 `⟪l, n⟫ ≠ 0`, the `w i` are orthogonal to `l` with invertible Gram matrix, and
 `dim V = card ι + 2`, then `(l, n, w)` is a basis of `V`. -/
-theorem exists_basis_of_null_cut {l n : V} {w : ι → V} (hl : inner ℝ l l = 0)
-    (hln : inner ℝ l n ≠ 0) (hlw : ∀ i, inner ℝ l (w i) = 0)
-    (hG : (Matrix.of fun i j ↦ inner ℝ (w i) (w j)).det ≠ 0)
+theorem exists_basis_of_null_cut {l n : V} {w : ι → V} (hl : pseudoInner ℝ l l = 0)
+    (hln : pseudoInner ℝ l n ≠ 0) (hlw : ∀ i, pseudoInner ℝ l (w i) = 0)
+    (hG : (Matrix.of fun i j ↦ pseudoInner ℝ (w i) (w j)).det ≠ 0)
     (hdim : finrank ℝ V = Fintype.card ι + 2) :
     ∃ b : Basis (Option (Option ι)) ℝ V, b none = l ∧ b (some none) = n ∧
       ∀ i, b (some (some i)) = w i := by
@@ -93,14 +94,14 @@ theorem exists_basis_of_null_cut {l n : V} {w : ι → V} (hl : inner ℝ l l = 
     intro g hg
     simp only [Fintype.sum_option, f, Option.elim] at hg
     have hn : g (some none) = 0 := by
-      have h := congrArg (fun v ↦ innerSL (𝕜 := ℝ) l v) hg
-      simp only [map_add, map_smul, map_sum, map_zero, innerSL_apply, smul_eq_mul, hl, hlw,
+      have h := congrArg (fun v ↦ pseudoInnerSL (𝕜 := ℝ) l v) hg
+      simp only [map_add, map_smul, map_sum, map_zero, pseudoInnerSL_apply, smul_eq_mul, hl, hlw,
         mul_zero, Finset.sum_const_zero, zero_add, add_zero] at h
       exact (mul_eq_zero.mp h).resolve_right hln
     have hw : (fun i ↦ g (some (some i))) = 0 := by
       refine Matrix.eq_zero_of_vecMul_eq_zero hG (funext fun j ↦ ?_)
-      have h := congrArg (fun v ↦ innerSL (𝕜 := ℝ) v (w j)) hg
-      simp only [map_add, map_smul, map_sum, map_zero, innerSL_apply, smul_eq_mul, hn, hlw,
+      have h := congrArg (fun v ↦ pseudoInnerSL (𝕜 := ℝ) v (w j)) hg
+      simp only [map_add, map_smul, map_sum, map_zero, pseudoInnerSL_apply, smul_eq_mul, hn, hlw,
         mul_zero, zero_mul, zero_add, add_apply, sum_apply, smul_apply, zero_apply] at h
       simpa [Matrix.vecMul, dotProduct] using h
     have hl0 : l ≠ 0 := fun h0 ↦ hln (by simp [h0])
@@ -124,29 +125,31 @@ invertible. A screen combination `w` orthogonal to the screen has `w + ⟪w, b (
 orthogonal to the whole frame, so `w` is a multiple of `b none`, and its screen coordinates
 vanish. -/
 theorem det_gram_screen_ne_zero (b : Basis (Option (Option ι)) ℝ V)
-    (hn : ∀ v, b.repr v (some none) = -inner ℝ (b none) v) :
-    (Matrix.of fun i j ↦ inner ℝ (b (some (some i))) (b (some (some j)))).det ≠ 0 := by
+    (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (b none) v) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ (b (some (some i))) (b (some (some j)))).det ≠ 0 := by
   intro h0
   obtain ⟨g, hg0, hg⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h0
-  have hb (o : Option (Option ι)) : inner ℝ (b none) (b o) = -b.repr (b o) (some none) := by
+  have hb (o : Option (Option ι)) : pseudoInner ℝ (b none) (b o) = -b.repr (b o) (some none) := by
     rw [hn]; ring
-  have hll : inner ℝ (b none) (b none) = 0 := by simp [hb]
-  have hln : inner ℝ (b none) (b (some none)) = -1 := by simp [hb]
-  have hlw (i : ι) : inner ℝ (b none) (b (some (some i))) = 0 := by simp [hb]
+  have hll : pseudoInner ℝ (b none) (b none) = 0 := by simp [hb]
+  have hln : pseudoInner ℝ (b none) (b (some none)) = -1 := by simp [hb]
+  have hlw (i : ι) : pseudoInner ℝ (b none) (b (some (some i))) = 0 := by simp [hb]
   set w := ∑ i, g i • b (some (some i)) with hw
-  have hwj (j : ι) : inner ℝ w (b (some (some j))) = 0 := by
+  have hwj (j : ι) : pseudoInner ℝ w (b (some (some j))) = 0 := by
     have h := congrFun hg j
     simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, Pi.zero_apply] at h
-    rw [inner_comm, hw, ← innerSL_apply, map_sum]
-    simpa only [map_smul, smul_eq_mul, innerSL_apply, inner_comm (b (some (some j)))] using h
-  have hwl : inner ℝ w (b none) = 0 := by
-    rw [inner_comm, hw, ← innerSL_apply, map_sum]
-    simp only [map_smul, smul_eq_mul, innerSL_apply, hlw, mul_zero, Finset.sum_const_zero]
-  set c := inner ℝ w (b (some none))
+    rw [real_pseudoInner_comm, hw, ← pseudoInnerSL_apply, map_sum]
+    simpa only [map_smul, smul_eq_mul, pseudoInnerSL_apply,
+      real_pseudoInner_comm _ (b (some (some j)))] using h
+  have hwl : pseudoInner ℝ w (b none) = 0 := by
+    rw [real_pseudoInner_comm, hw, ← pseudoInnerSL_apply, map_sum]
+    simp only [map_smul, smul_eq_mul, pseudoInnerSL_apply, hlw, mul_zero, Finset.sum_const_zero]
+  set c := pseudoInner ℝ w (b (some none))
   have hz : w + c • b none = 0 := by
-    refine eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun u ↦ ?_
+    refine eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun u ↦ ?_
     rw [inner_eq_sum_repr b _ u]
-    simp only [inner_add_left, real_inner_smul_left, hwl, hll, hwj, hlw, hln, c, mul_zero,
+    simp only [pseudoInner_add_left, real_pseudoInner_smul_left, hwl, hll, hwj, hlw, hln, c,
+      mul_zero,
       add_zero, mul_neg, mul_one, add_neg_cancel, Finset.sum_const_zero]
   apply hg0
   funext i
@@ -158,24 +161,24 @@ omit [DecidableEq ι] in
 `o none` with orthonormal screen (`hn`, `hs`), the Gram matrix of a family orthogonal to `o none`
 is `Mᵀ M`, where `M k i = ⟪o (some (some k)), w i⟫` are its screen coordinates. -/
 theorem gram_eq_transpose_mul {κ : Type*} (o : Basis (Option (Option ι)) ℝ V)
-    (hn : ∀ v, o.repr v (some none) = -inner ℝ (o none) v)
-    (hs : ∀ i v, o.repr v (some (some i)) = inner ℝ (o (some (some i))) v)
-    {w : κ → V} (hw : ∀ i, inner ℝ (o none) (w i) = 0) :
-    (Matrix.of fun i j ↦ inner ℝ (w i) (w j)) =
-      (Matrix.of fun k i ↦ inner ℝ (o (some (some k))) (w i)).transpose *
-        Matrix.of fun k i ↦ inner ℝ (o (some (some k))) (w i) := by
+    (hn : ∀ v, o.repr v (some none) = -pseudoInner ℝ (o none) v)
+    (hs : ∀ i v, o.repr v (some (some i)) = pseudoInner ℝ (o (some (some i))) v)
+    {w : κ → V} (hw : ∀ i, pseudoInner ℝ (o none) (w i) = 0) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ (w i) (w j)) =
+      (Matrix.of fun k i ↦ pseudoInner ℝ (o (some (some k))) (w i)).transpose *
+        Matrix.of fun k i ↦ pseudoInner ℝ (o (some (some k))) (w i) := by
   ext i j
   rw [Matrix.of_apply, inner_eq_sum_repr o (w i) (w j), Matrix.mul_apply]
-  simp only [hn, hs, hw, inner_comm (w i), neg_zero, zero_mul, add_zero, zero_add,
+  simp only [hn, hs, hw, real_pseudoInner_comm _ (w i), neg_zero, zero_mul, add_zero, zero_add,
     Matrix.transpose_apply, Matrix.of_apply, mul_comm]
 
 /-- The Gram determinant against an orthonormal null screen is nonnegative: it is
 `(det M)²` (`gram_eq_transpose_mul`). -/
 theorem det_gram_nonneg (o : Basis (Option (Option ι)) ℝ V)
-    (hn : ∀ v, o.repr v (some none) = -inner ℝ (o none) v)
-    (hs : ∀ i v, o.repr v (some (some i)) = inner ℝ (o (some (some i))) v)
-    {w : ι → V} (hw : ∀ i, inner ℝ (o none) (w i) = 0) :
-    0 ≤ (Matrix.of fun i j ↦ inner ℝ (w i) (w j)).det := by
+    (hn : ∀ v, o.repr v (some none) = -pseudoInner ℝ (o none) v)
+    (hs : ∀ i v, o.repr v (some (some i)) = pseudoInner ℝ (o (some (some i))) v)
+    {w : ι → V} (hw : ∀ i, pseudoInner ℝ (o none) (w i) = 0) :
+    0 ≤ (Matrix.of fun i j ↦ pseudoInner ℝ (w i) (w j)).det := by
   rw [gram_eq_transpose_mul o hn hs hw, Matrix.det_mul, Matrix.det_transpose]
   exact mul_self_nonneg _
 

@@ -60,7 +60,8 @@ the chart target is open and the coefficients are differentiated with `fderiv`.
   Press (1983), Chapter 3 (Definition 3.12, Proposition 3.13, Lemma 3.38).
 -/
 
-open Bundle FiberBundle Set Filter NormedSpace ContinuousLinearMap
+open Bundle (TotalSpace Trivialization)
+open FiberBundle Set Filter NormedSpace ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -154,8 +155,8 @@ theorem connectionCoeff_apply (hx : x ∈ (chartAt H x₀).source)
     (extChartAt I x₀).left_inv (by rwa [extChartAt_source])
   have hxT : x ∈ (trivializationAt E (TangentSpace I) x₀).baseSet := by simpa using hx
   rw [connectionCoeff, hx', flip_apply, inCoordinates_apply_eq₂ hxV hxT hxV]
-  simp only [Trivialization.continuousLinearMapAt_apply, Trivialization.symmL_apply _ hxV,
-    Trivialization.symmL_apply _ hxT]
+  simp only [Bundle.Trivialization.continuousLinearMapAt_apply,
+    Bundle.Trivialization.symmL_apply _ hxV, Bundle.Trivialization.symmL_apply _ hxT]
 
 /-- The connection coefficients are the covariant derivatives of the frame sections along the
 coordinate fields: `Γ(u, w)` reads `∇_{∂_u} σ_w`. -/
@@ -175,7 +176,7 @@ theorem continuousLinearMapAt_apply_symmL (hx : x ∈ (chartAt H x₀).source)
       cov.connectionCoeff x₀ (extChartAt I x₀ x)
         ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x u) w := by
   rw [connectionCoeff_apply_eq_cov cov hx hxV,
-    Trivialization.symmL_continuousLinearMapAt _ (by simpa using hx)]
+    Bundle.Trivialization.symmL_continuousLinearMapAt _ (by simpa using hx)]
 
 end
 
@@ -262,7 +263,7 @@ theorem continuousLinearMapAt_apply_eq_connectionCoeff (hx : x ∈ (chartAt H x�
   rw [eq_flatCovariantDerivative_add_localConnectionForm eV cov.isCovariantDerivativeOn hxV hσ,
     add_apply, map_add]
   congr 1
-  · simp only [Trivialization.flatCovariantDerivative, comp_apply]
+  · simp only [Bundle.Trivialization.flatCovariantDerivative, comp_apply]
     rw [eV.continuousLinearMapAt_symmL hxV, hev.mvfderiv_eq, mvfderiv_comp_extChartAt hx hg]
   · rw [connectionCoeff_apply cov hx hxV, eV.symmL_continuousLinearMapAt hxV,
       eT.symmL_continuousLinearMapAt hxT]

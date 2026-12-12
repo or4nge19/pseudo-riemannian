@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 
 /-!
 # Calculus rules for derivatives of vector-valued maps on manifolds
@@ -169,15 +170,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The product rule for the pairing of two maps into a pseudo-inner product space. -/
 theorem PseudoInnerProductSpace.mvfderiv_inner_apply {f g : M → W} (hf : MDiffAt f x)
     (hg : MDiffAt g x) (u : TangentSpace I x) :
-    mvfderiv I (fun y ↦ inner ℝ (f y) (g y)) x u =
-      inner ℝ (mvfderiv I f x u) (g x) + inner ℝ (f x) (mvfderiv I g x u) := by
-  let B : W →L[ℝ] W →L[ℝ] ℝ := innerSL (𝕜 := ℝ) (E := W)
+    mvfderiv I (fun y ↦ pseudoInner ℝ (f y) (g y)) x u =
+      pseudoInner ℝ (mvfderiv I f x u) (g x) + pseudoInner ℝ (f x) (mvfderiv I g x u) := by
+  let B : W →L[ℝ] W →L[ℝ] ℝ := pseudoInnerSL (𝕜 := ℝ) (E := W)
   have hBf : MDiffAt (fun y ↦ B (f y)) x := B.differentiableAt.comp_mdifferentiableAt hf
   have hB : mvfderiv I (fun y ↦ B (f y)) x u = B (mvfderiv I f x u) := by
     have h := mvfderiv_comp_apply (g := B) (f := f) x B.differentiableAt.mdifferentiableAt hf u
     rw [mvfderiv_eq_fderiv, B.fderiv] at h
     exact h
-  simp only [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
+  simp only [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
   change mvfderiv I (fun y ↦ B (f y) (g y)) x u =
     B (mvfderiv I f x u) (g x) + B (f x) (mvfderiv I g x u)
   rw [mvfderiv_clm_apply hBf hg u, hB]

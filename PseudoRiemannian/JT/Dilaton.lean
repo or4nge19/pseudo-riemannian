@@ -63,8 +63,9 @@ continuation through the pulse.
 * `isSolutionOn_univ_zero_iff`, `isSolutionOn_zero_iff_existsUnique_dS2`: the vacuum dilatons on
   `dS₂`, or on a connected open subset, are `η (Y, X)` for a unique `Y` ([CK], (4.62)).
 * `isSolutionOn_zero_iff_existsUnique_comp`,
-  `exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`: on a Lorentzian surface with
-  `R = 2` the vacuum dilatons are locally `η (Y, Ψ ·)` along a local isometry `Ψ` to `dS₂`
+  `exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`: on a surface with `R = 2` whose
+  metric `g` has index one (`-g` Lorentzian, the convention of `PseudoRiemannian.IsLorentzian`) the
+  vacuum dilatons are locally `η (Y, Ψ ·)` along a local isometry `Ψ` to `dS₂`
   (`exists_isometric_partialDiffeomorph_dS2_of_eventually`), `Y` unique on connected
   neighbourhoods.
 
@@ -180,20 +181,20 @@ theorem metricTrace_nullFluxStress (hnull : ∀ s, η (n s) = 0) (ρ : ℝ → �
   have hq := isQuadricImmersion_coe_pseudosphere (V := Fin 3 → ℝ) (c := 1) (n := 2)
   have hι := isIsometricImmersion_coe_pseudosphere (V := Fin 3 → ℝ) (c := 1) (n := 2)
   obtain ⟨u, hu⟩ := hq.exists_mvfderiv_eq (x := x) (w := -n (w x)) (by
-    rw [PseudoInnerProductSpace.inner_neg_right, inner_eq_associated_η,
+    rw [pseudoInner_neg_right, inner_eq_associated_η,
       QuadraticMap.associated_isSymm ℝ η (x : Fin 3 → ℝ), horth, neg_zero])
-  have hrep (b : TangentSpace (𝓡 2) x) : inner ℝ u b = dW b := by
+  have hrep (b : TangentSpace (𝓡 2) x) : pseudoInner ℝ u b = dW b := by
     rw [← hι.inner_mvfderiv x u b]
-    change inner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x u)
+    change pseudoInner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x u)
       (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x b) = _
-    rw [hu, PseudoInnerProductSpace.inner_neg_left, inner_eq_associated_η, hframe, neg_neg]
+    rw [hu, pseudoInner_neg_left, inner_eq_associated_η, hframe, neg_neg]
   have hdu : dW u = 0 := by
     rw [← neg_eq_zero, ← hframe, hu, LinearMap.map_neg, associated_eq_self_apply, hnull,
       neg_zero]
   rw [nullFluxStress, PseudoInnerProductSpace.metricTrace_smul,
     PseudoInnerProductSpace.metricTrace_smulRight]
   change ρ (w x) * dW (PseudoInnerProductSpace.sharpL _ dW) = 0
-  rw [← hrep, PseudoInnerProductSpace.inner_sharpL_right, hdu, mul_zero]
+  rw [← hrep, PseudoInnerProductSpace.pseudoInner_sharpL_right, hdu, mul_zero]
 
 /-- The null-flux dilaton is `C²` where `w` is `C¹` near `x` and `n(w) ⊥` the point there,
 although its charge is only `C¹`
@@ -224,7 +225,7 @@ theorem hessian_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSp
         -mvfderiv (𝓡 2) w x b)
     (a b : TangentSpace (𝓡 2) x) :
     cov.hessian (trivial (𝓡 2) dS₂ ℝ) (nullFluxDilaton n w Y₀ s₀ κ ρ) x a b =
-      -(κ * nullFluxStress w ρ x a b) - nullFluxDilaton n w Y₀ s₀ κ ρ x * inner ℝ a b := by
+      -(κ * nullFluxStress w ρ x a b) - nullFluxDilaton n w Y₀ s₀ κ ρ x * pseudoInner ℝ a b := by
   have hq : IsQuadricImmersion (𝓡 2) ω
       ((⟨(↑), contMDiff_coe_pseudosphere⟩ : C^1⟮(𝓡 2), dS₂; 𝓘(ℝ, Fin 3 → ℝ), Fin 3 → ℝ⟯) :
         dS₂ → Fin 3 → ℝ) 1 :=
@@ -237,9 +238,9 @@ theorem hessian_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSp
     ((hw.and horth).mono fun y hy b ↦
       associated_η_mvfderiv_nullFluxCharge hn Y₀ s₀ κ hρ hy.1 hy.2 b) a b
   refine h.trans ?_
-  change inner ℝ (mvfderiv (𝓡 2) (fun y : dS₂ ↦ nullFluxCharge n Y₀ s₀ κ ρ (w y)) x a)
-    (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x b) - inner ℝ a b / 1 *
-      inner ℝ (nullFluxCharge n Y₀ s₀ κ ρ (w x)) (x : Fin 3 → ℝ) = _
+  change pseudoInner ℝ (mvfderiv (𝓡 2) (fun y : dS₂ ↦ nullFluxCharge n Y₀ s₀ κ ρ (w y)) x a)
+    (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x b) - pseudoInner ℝ a b / 1 *
+      pseudoInner ℝ (nullFluxCharge n Y₀ s₀ κ ρ (w x)) (x : Fin 3 → ℝ) = _
   rw [mvfderiv_nullFluxCharge hn Y₀ s₀ κ hρ hw.self_of_nhds, inner_eq_associated_η,
     LinearMap.map_smul₂, LinearMap.map_smul₂, LinearMap.map_smul₂, hframe, nullFluxStress]
   simp only [smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul, div_one]
@@ -273,7 +274,7 @@ theorem isSolutionOn_nullFluxDilaton {cov : CovariantDerivative (𝓡 2) (Euclid
   rw [hessian_nullFluxDilaton hcov hn Y₀ s₀ κ hρ hw' ho' (hframe x hx)]
   simp only [sub_apply, smul_apply, smul_eq_mul, PseudoInnerProductSpace.metricTrace_smul,
     metricTrace_nullFluxStress hnull ρ (horth x hx) (hframe x hx), mul_zero, zero_sub, one_mul]
-  rw [PseudoInnerProductSpace.real_innerSL_apply]
+  rw [PseudoInnerProductSpace.real_pseudoInnerSL_apply]
   ring
 
 end NullFlux
@@ -333,7 +334,7 @@ theorem hessian_pulseDilaton {cov : CovariantDerivative (𝓡 2) (EuclideanSpace
     (Y₀ : Fin 3 → ℝ) (v₀ κ : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) {x : dS₂} (hx : x ∈ nullPatch)
     (a b : TangentSpace (𝓡 2) x) :
     cov.hessian (trivial (𝓡 2) dS₂ ℝ) (pulseDilaton Y₀ v₀ κ ρ) x a b =
-      -(κ * pulseStress ρ x a b) - pulseDilaton Y₀ v₀ κ ρ x * inner ℝ a b :=
+      -(κ * pulseStress ρ x a b) - pulseDilaton Y₀ v₀ κ ρ x * pseudoInner ℝ a b :=
   hessian_nullFluxDilaton (w := fun y : dS₂ ↦ nullV y) hcov continuous_nullCharge Y₀ v₀ κ hρ
     (eventually_of_mem (isOpen_nullPatch.mem_nhds hx) fun _ hy ↦ contMDiffAt_nullV hy)
     (eventually_of_mem (isOpen_nullPatch.mem_nhds hx) fun y hy ↦
@@ -640,7 +641,7 @@ a unique `Y`. The equation is transported by `Ψ` (`isSolutionOn_zero_comp_iff`)
 theorem isSolutionOn_zero_iff_existsUnique_comp (hdim : finrank ℝ E = 2)
     (hcov : cov.IsPseudoLeviCivitaConnection) {n : ℕ∞ω} {Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n}
     (hn : 2 ≤ n) (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I (𝓡 2) Ψ y u) (mfderiv I (𝓡 2) Ψ y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I (𝓡 2) Ψ y u) (mfderiv I (𝓡 2) Ψ y w) = pseudoInner ℝ u w)
     {V : Set M} (hV : V ⊆ Ψ.source) (hVo : IsOpen V) (hV' : IsPreconnected V)
     (hne : V.Nonempty) {κ : ℝ} {φ : M → ℝ} :
     IsSolutionOn cov 1 κ 0 V φ ↔ (∀ x ∈ V, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧
@@ -680,18 +681,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- Vacuum dilatons on a Lorentzian surface with `R = 2` ([CK], (4.62), for abstract surfaces):
+/-- Vacuum dilatons on a surface of index one with `R = 2` ([CK], (4.62), for abstract surfaces):
 near a point `p` with `scal ≡ 2` around it, there is a `C^n` isometric
 partial diffeomorphism `Ψ` onto a neighbourhood of any prescribed `p' ∈ dS₂`, sending `p` to `p'`
 (`exists_isometric_partialDiffeomorph_dS2_of_eventually`), along which, on every connected
 open `V` in its source, the classical vacuum solutions are exactly the `C²` functions
 `φ = η (Y, Ψ ·)`, with `Y` unique (`isSolutionOn_zero_iff_existsUnique_comp`). -/
-theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff [IsLorentzian I M]
+theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff
+    [letI := negMetric I M; IsLorentzian I M]
     (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       (∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w) ∧
+        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w) ∧
       ∀ V ⊆ Ψ.source, IsOpen V → IsPreconnected V → V.Nonempty → ∀ (κ : ℝ) (φ : M → ℝ),
         (IsSolutionOn cov 1 κ 0 V φ ↔ (∀ x ∈ V, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧
           ∃! Y : Fin 3 → ℝ, ∀ x ∈ V, φ x = associated η Y (Ψ x)) := by

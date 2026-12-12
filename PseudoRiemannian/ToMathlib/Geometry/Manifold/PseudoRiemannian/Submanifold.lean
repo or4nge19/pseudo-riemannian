@@ -138,7 +138,7 @@ structure IsIsometricImmersion (ι : C^1⟮I, M; J, N⟯) : Prop where
   contMDiff : ContMDiff I J ∞ ι
   /-- The metric of `M` is induced by `ι`. -/
   inner_mfderiv : ∀ x (u v : TangentSpace I x),
-    inner ℝ (mfderiv I J ι x u) (mfderiv I J ι x v) = inner ℝ u v
+    pseudoInner ℝ (mfderiv I J ι x u) (mfderiv I J ι x v) = pseudoInner ℝ u v
 
 namespace IsIsometricImmersion
 
@@ -150,7 +150,7 @@ theorem contMDiffAt (h : IsIsometricImmersion ι) (x : M) {n : ℕ∞ω} (hn : n
 
 /-- The isometry, read in the fibres of `ι^* TN`. -/
 theorem inner_mfderivAlong (h : IsIsometricImmersion ι) (x : M) (u v : TangentSpace I x) :
-    inner ℝ (mfderivAlong I J ι x u) (mfderivAlong I J ι x v) = inner ℝ u v :=
+    pseudoInner ℝ (mfderivAlong I J ι x u) (mfderivAlong I J ι x v) = pseudoInner ℝ u v :=
   h.inner_mfderiv x u v
 
 /-- The differential of an isometric immersion is injective. -/
@@ -287,7 +287,7 @@ theorem shapeTensor_apply (h : IsIsometricImmersion ι)
 theorem inner_shapeTensor_mfderivAlong (h : IsIsometricImmersion ι)
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) (x : M)
     (u v w : TangentSpace I x) :
-    inner ℝ (h.shapeTensor covN x u v) (mfderivAlong I J ι x w) = 0 := by
+    pseudoInner ℝ (h.shapeTensor covN x u v) (mfderivAlong I J ι x w) = 0 := by
   rw [← extend_apply_self E v, h.shapeTensor_apply covN (mdifferentiableAt_extend I E v)]
   exact inner_normalPart_apply (h.inner_mfderivAlong x) _ w
 
@@ -298,27 +298,27 @@ variable {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
 `⟪D̄_u ξ, dι v⟫ = -⟪ξ, II(u, v)⟫`. -/
 theorem inner_pullback_normal (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoMetricCompatible)
     {ξ : Π y, ((ι : M → N) *ᵖ (TangentSpace J)) y}
-    (hξ : ∀ y (w : TangentSpace I y), inner ℝ (ξ y) (mfderivAlong I J ι y w) = 0) {x : M}
+    (hξ : ∀ y (w : TangentSpace I y), pseudoInner ℝ (ξ y) (mfderivAlong I J ι y w) = 0) {x : M}
     (hξx : MDifferentiableAt I (I.prod 𝓘(ℝ, E'))
       (fun y ↦ (⟨y, ξ y⟩ : TotalSpace E' ((ι : M → N) *ᵖ (TangentSpace J)))) x)
     (u v : TangentSpace I x) :
-    inner ℝ (covN.pullback ι ξ x u) (mfderivAlong I J ι x v) =
-      -inner ℝ (ξ x) (h.shapeTensor covN x u v) := by
+    pseudoInner ℝ (covN.pullback ι ξ x u) (mfderivAlong I J ι x v) =
+      -pseudoInner ℝ (ξ x) (h.shapeTensor covN x u v) := by
   set V : Π y, TangentSpace I y := extend E v
   have hV : MDiffAt (T% V) x := mdifferentiableAt_extend I E v
   have hι : ContMDiffAt I J 2 ι x := h.contMDiffAt x (by simp)
   have hd := (hcovN.pullback ι).mvfderiv_inner_eq (fun _ ↦ u) hξx
     (hι.mdifferentiableAt_mfderiv_section hV)
-  have hzero : (fun y ↦ inner ℝ (ξ y) (mfderivAlong I J ι y (V y))) = fun _ ↦ 0 :=
+  have hzero : (fun y ↦ pseudoInner ℝ (ξ y) (mfderivAlong I J ι y (V y))) = fun _ ↦ 0 :=
     funext fun y ↦ hξ y (V y)
   simp only at hd
   rw [hzero, mvfderiv_const, zero_apply] at hd
-  have hnor : inner ℝ (ξ x) (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (V y)) x u) =
-      inner ℝ (ξ x) (h.shapeTensor covN x u v) := by
+  have hnor : pseudoInner ℝ (ξ x) (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (V y)) x u) =
+      pseudoInner ℝ (ξ x) (h.shapeTensor covN x u v) := by
     rw [← extend_apply_self E v, h.shapeTensor_apply covN hV]
     conv_lhs => rw [← apply_adjoint_add_normalPart (mfderivAlong I J ι x)
       (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (V y)) x u)]
-    rw [PseudoInnerProductSpace.inner_add_right, hξ, zero_add]
+    rw [pseudoInner_add_right, hξ, zero_add]
   rw [show V x = v from extend_apply_self E v] at hd
   linarith
 
@@ -349,8 +349,8 @@ torsion of `D̄` along `ι`. -/
 theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u v : TangentSpace I x) :
-    inner ℝ (cov Y x u) v =
-      inner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u)
+    pseudoInner ℝ (cov Y x u) v =
+      pseudoInner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u)
         (mfderivAlong I J ι x v) := by
   set X : Π y, TangentSpace I y := extend E u
   set Z : Π y, TangentSpace I y := extend E v
@@ -362,21 +362,21 @@ theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
   have hD := hcovN.isPseudoMetricCompatible.pullback ι
   have K := hcov.apply_eq I hX hY hZ
   have hpair (A B : Π y, TangentSpace I y) :
-      (fun y ↦ inner ℝ (A y) (B y)) =
-        fun y ↦ inner ℝ (mfderivAlong I J ι y (A y)) (mfderivAlong I J ι y (B y)) :=
+      (fun y ↦ pseudoInner ℝ (A y) (B y)) =
+        fun y ↦ pseudoInner ℝ (mfderivAlong I J ι y (A y)) (mfderivAlong I J ι y (B y)) :=
     funext fun y ↦ (h.inner_mfderivAlong y _ _).symm
   have hd (A B C : Π y, TangentSpace I y) (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      mvfderiv I (fun y ↦ inner ℝ (A y) (B y)) x (C x) =
-        inner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (A y)) x (C x))
+      mvfderiv I (fun y ↦ pseudoInner ℝ (A y) (B y)) x (C x) =
+        pseudoInner ℝ (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (A y)) x (C x))
           (mfderivAlong I J ι x (B x)) +
-        inner ℝ (mfderivAlong I J ι x (A x))
+        pseudoInner ℝ (mfderivAlong I J ι x (A x))
           (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (B y)) x (C x)) := by
     rw [hpair]
     exact hD.mvfderiv_inner_eq C (hι.mdifferentiableAt_mfderiv_section hA)
       (hι.mdifferentiableAt_mfderiv_section hB)
   have hb (A B C : Π y, TangentSpace I y) (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      inner ℝ (C x) (mlieBracket I A B x) =
-        inner ℝ (mfderivAlong I J ι x (C x))
+      pseudoInner ℝ (C x) (mlieBracket I A B x) =
+        pseudoInner ℝ (mfderivAlong I J ι x (C x))
           (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (B y)) x (A x) -
             covN.pullback ι (fun y ↦ mfderivAlong I J ι y (A y)) x (B x)) := by
     rw [← h.inner_mfderivAlong, covN.pullback_mfderivAlong_sub hcovN.torsion ι hι hA hB]
@@ -384,15 +384,15 @@ theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
   rw [hd Y Z X hY hZ, hd Z X Y hZ hX, hd X Y Z hX hY, hb X Z Y hX hZ, hb Y X Z hY hX,
     hb Z Y X hZ hY, hXx, hZx] at K
   rw [K]
-  simp only [PseudoInnerProductSpace.inner_sub_right]
+  simp only [pseudoInner_sub_right]
   set a := mfderivAlong I J ι x u
   set b := mfderivAlong I J ι x (Y x)
   set c := mfderivAlong I J ι x v
   set DYZ := covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Z y)) x (Y x)
   set DZX := covN.pullback ι (fun y ↦ mfderivAlong I J ι y (X y)) x v
   set DXY := covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u
-  rw [PseudoInnerProductSpace.inner_comm DYZ a, PseudoInnerProductSpace.inner_comm DZX b,
-    PseudoInnerProductSpace.inner_comm c DXY]
+  rw [real_pseudoInner_comm a DYZ, real_pseudoInner_comm b DZX,
+    real_pseudoInner_comm DXY c]
   ring
 
 /-- The tangential part of the induced derivative is the Levi-Civita connection of `M`
@@ -402,8 +402,8 @@ theorem adjoint_pullback_apply (h : IsIsometricImmersion ι)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     PseudoInnerProductSpace.adjoint (mfderivAlong I J ι x)
         (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u) = cov Y x u := by
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun v ↦ ?_)
-  rw [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_adjoint_left,
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun v ↦ ?_)
+  rw [pseudoInner_sub_left, PseudoInnerProductSpace.inner_adjoint_left,
     h.inner_apply_eq_inner_pullback hcovN hcov hY, sub_self]
 
 /-- The **Gauss formula** (O'Neill, after Lemma 4.4): the induced derivative of a pushforward splits
@@ -441,11 +441,11 @@ negative). -/
 theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w t : TangentSpace I x) :
-    inner ℝ (cov.curvatureTensor x u v w) t =
-      inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
+    pseudoInner ℝ (cov.curvatureTensor x u v w) t =
+      pseudoInner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
           (mfderiv I J ι x w)) (mfderiv I J ι x t) +
-        inner ℝ (h.shapeTensor covN x u t) (h.shapeTensor covN x v w) -
-        inner ℝ (h.shapeTensor covN x u w) (h.shapeTensor covN x v t) := by
+        pseudoInner ℝ (h.shapeTensor covN x u t) (h.shapeTensor covN x v w) -
+        pseudoInner ℝ (h.shapeTensor covN x u w) (h.shapeTensor covN x v t) := by
   have hι2 : ContMDiff I J 2 ι := h.contMDiff.of_le (by simp)
   have : ContMDiffVectorBundle 2 E' ((ι : M → N) *ᵖ (TangentSpace J)) I :=
     ContMDiffVectorBundle.pullback_of_contMDiff hι2
@@ -469,10 +469,10 @@ theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
       fun y hy ↦ hy.mdifferentiableAt two_ne_zero
   -- the second covariant derivative of `M`, paired with a tangent vector
   have key (A B : Π y, TangentSpace I y) (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      inner ℝ (cov (fun y ↦ cov Z y (B y)) x (A x)) t =
-        inner ℝ ((covN.pullback ι) (fun y ↦ (covN.pullback ι)
+      pseudoInner ℝ (cov (fun y ↦ cov Z y (B y)) x (A x)) t =
+        pseudoInner ℝ ((covN.pullback ι) (fun y ↦ (covN.pullback ι)
             (fun z ↦ mfderivAlong I J ι z (Z z)) y (B y)) x (A x)) (mfderivAlong I J ι x t) +
-          inner ℝ (h.shapeTensor covN x (B x) (Z x)) (h.shapeTensor covN x (A x) t) := by
+          pseudoInner ℝ (h.shapeTensor covN x (B x) (Z x)) (h.shapeTensor covN x (A x) t) := by
     have hW : MDiffAt (T% (fun y ↦ cov Z y (B y))) x := cov.mdifferentiableAt_apply hZ hB
     have hDZ := (covN.pullback ι).mdifferentiableAt_apply hιZ hB
     let S : Π y, ((ι : M → N) *ᵖ (TangentSpace J)) y :=
@@ -496,14 +496,14 @@ theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
     have hwein := h.inner_pullback_normal hcovN.isPseudoMetricCompatible (ξ := S)
       (fun y w ↦ h.inner_shapeTensor_mfderivAlong covN y (B y) (Z y) w) hS (A x) t
     rw [h.inner_apply_eq_inner_pullback hcovN hcov hW, eq_sub_of_add_eq hsum,
-      PseudoInnerProductSpace.inner_sub_left, hwein]
+      pseudoInner_sub_left, hwein]
     ring
   have hbracket := h.inner_apply_eq_inner_pullback hcovN hcov hZ1 (mlieBracket I X Y x) t
   have hR := (covN.pullback ι).curvatureTensor_apply hX hY hιZ
   have hM := cov.curvatureTensor_apply hX hY hZ
-  have hbridge : inner ℝ ((covN.pullback ι).curvatureTensor x (X x) (Y x)
+  have hbridge : pseudoInner ℝ ((covN.pullback ι).curvatureTensor x (X x) (Y x)
       (mfderivAlong I J ι x (Z x))) (mfderivAlong I J ι x t) =
-      inner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
+      pseudoInner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)
         (mfderiv I J ι x w)) (mfderiv I J ι x t) := by
     rw [curvatureTensor_pullback covN ι hι]
     simp only [X, Y, Z, extend_apply_self]
@@ -511,10 +511,10 @@ theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
   rw [hR, curvature_apply] at hbridge
   rw [← extend_apply_self E u, ← extend_apply_self E v, ← extend_apply_self E w, hM,
     curvature_apply]
-  simp only [PseudoInnerProductSpace.inner_sub_left] at hbridge ⊢
+  simp only [pseudoInner_sub_left] at hbridge ⊢
   rw [key X Y hX hY, key Y X hY hX, hbracket]
   simp only [X, Y, Z, extend_apply_self] at hbridge ⊢
-  rw [PseudoInnerProductSpace.inner_comm (h.shapeTensor covN x v w)]
+  rw [real_pseudoInner_comm _ (h.shapeTensor covN x v w)]
   linarith
 
 end GaussEquation
@@ -534,30 +534,30 @@ omit [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
 read in `W`: `⟪dι u, dι v⟫ = ⟪u, v⟫` for the `W`-valued derivative `mvfderiv`. -/
 theorem IsIsometricImmersion.inner_mvfderiv {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
     (h : IsIsometricImmersion ι) (x : M) (u v : TangentSpace I x) :
-    inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) = inner ℝ u v :=
-  (innerSL_apply (𝕜 := ℝ) (E := W) _ _).symm.trans (h.inner_mfderiv x u v)
+    pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) = pseudoInner ℝ u v :=
+  (pseudoInnerSL_apply (𝕜 := ℝ) (E := W) _ _).symm.trans (h.inner_mfderiv x u v)
 
 omit [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
 /-- A smooth map into a pseudo-inner product space with `⟪dι u, dι v⟫ = ⟪u, v⟫` is an isometric
 immersion. -/
 theorem IsIsometricImmersion.of_inner_mvfderiv {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
     (hι : ContMDiff I 𝓘(ℝ, W) ∞ ι)
-    (h : ∀ x (u v : TangentSpace I x), inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) =
-      inner ℝ u v) :
+    (h : ∀ x (u v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) =
+      pseudoInner ℝ u v) :
     IsIsometricImmersion ι :=
-  ⟨hι, fun x u v ↦ (innerSL_apply (𝕜 := ℝ) (E := W) _ _).trans (h x u v)⟩
+  ⟨hι, fun x u v ↦ (pseudoInnerSL_apply (𝕜 := ℝ) (E := W) _ _).trans (h x u v)⟩
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
 /-- A linear isometry of a pseudo-inner product space is an isometric immersion of its
 constant metric (O'Neill, Lemma 3.7). -/
 theorem isIsometricImmersion_continuousLinearMap {f : W →L[ℝ] W}
-    (hf : (innerSL (𝕜 := ℝ) (E := W)).toBilinForm.IsOrthogonal f) :
+    (hf : (pseudoInnerSL (𝕜 := ℝ) (E := W)).toBilinForm.IsOrthogonal f) :
     IsIsometricImmersion (⟨f, f.contMDiff⟩ : C^1⟮𝓘(ℝ, W), W; 𝓘(ℝ, W), W⟯) :=
   .of_inner_mvfderiv f.contMDiff fun x u v ↦ by
-    change inner ℝ (mvfderiv 𝓘(ℝ, W) f x u) (mvfderiv 𝓘(ℝ, W) f x v) =
-      innerSL (𝕜 := ℝ) (E := W) u v
-    rw [mvfderiv_eq_fderiv, f.fderiv, ← innerSL_apply]
+    change pseudoInner ℝ (mvfderiv 𝓘(ℝ, W) f x u) (mvfderiv 𝓘(ℝ, W) f x v) =
+      pseudoInnerSL (𝕜 := ℝ) (E := W) u v
+    rw [mvfderiv_eq_fderiv, f.fderiv, ← pseudoInnerSL_apply]
     exact hf u v
 
 end VectorSpace

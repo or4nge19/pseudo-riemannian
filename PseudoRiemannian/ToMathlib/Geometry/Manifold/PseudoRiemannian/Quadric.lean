@@ -18,7 +18,7 @@ A quadric immersion `ι : M → W` maps a manifold, in codimension one, into a l
 `⟪y, y⟫ = c ≠ 0` of a pseudo-inner product space `W`; it is `C^n` and an immersion in the sense
 of differentials (Mathlib's `IsDiffImmersionAt`). The position vector is normal, so the image
 of `dι` is `(ι x)^⊥`, which is nondegenerate: the induced form `⟪dι u, dι v⟫` is a metric, of
-index `index W - [c < 0]`.
+index `index W - [c < 0]` and coindex `coindex W - [0 < c]`.
 
 Every Levi-Civita connection of the induced metric is the tangential part of the ambient
 derivative (`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`), and
@@ -31,9 +31,10 @@ follow (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
 `CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`).
 
 Nothing depends on the signature of `W` or on the sign of `c`. Round spheres of radius `a`
-(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c > 0` in
-Minkowski space), anti-de Sitter space and hyperbolic space (`c < 0`) are all instances; the last
-three are pseudospheres `pseudosphere V c`.
+(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c < 0` in
+Minkowski space of signature `(+, -, …, -)`), anti-de Sitter space (`c > 0` in coindex two) and
+hyperbolic space (`c < 0` in index one) are all instances; the last three are pseudospheres
+`pseudosphere V c`.
 
 ## Main definitions
 
@@ -55,7 +56,8 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `inner_mvfderiv_mvfderiv`: the normal part of `D_u (dι Y)` is `-⟪dι Y, dι u⟫`.
 * `smul`: `a • ι` is a quadric immersion into `⟪y, y⟫ = a² c`.
 * `inner_metric`, `isIsometricImmersion_metric`: the installed metric makes `ι` isometric.
-* `index_add_ite`: `index M + [c < 0] = index W`.
+* `index_add_ite`, `coindex_add_ite`: `index M + [c < 0] = index W` and
+  `coindex M + [0 < c] = coindex W`.
 * `mvfderiv_cov`: the **Gauss formula**.
 * `inner_cov_cov`: second covariant derivatives paired with a tangent vector.
 * `curvatureTensor_eq`, `hasConstantCurvature`: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`,
@@ -71,6 +73,10 @@ Round spheres, in `PseudoRiemannian`:
   curvature `1` and scalar curvature `n (n - 1)`.
 * `index_smul_coe_sphere`, `scalarCurvature_smul_coe_sphere`: the metric of the sphere of radius
   `a` is Riemannian, with scalar curvature `n (n - 1) / a²`.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -112,8 +118,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A _quadric immersion_ `ι : M → W` into a level set `⟪y, y⟫ = c ≠ 0` of a pseudo-inner
 product space: a `C^n` map which is an immersion in the sense of differentials, of codimension
 one, taking values in the quadric. The round sphere of radius `a` (`c = a²`), de Sitter space
-(`c = ℓ²` in a Lorentzian `W`), anti-de Sitter and hyperbolic space (`c = -ℓ²`) are the examples.
--/
+(`c = -ℓ²` in a Lorentzian `W`, of signature `(+, -, …, -)`), anti-de Sitter space and hyperbolic
+space are the examples. -/
 structure IsQuadricImmersion (n : ℕ∞ω) (ι : M → W) (c : ℝ) : Prop where
   /-- The immersion is `C^n`. -/
   contMDiff : ContMDiff I 𝓘(ℝ, W) n ι
@@ -123,7 +129,7 @@ structure IsQuadricImmersion (n : ℕ∞ω) (ι : M → W) (c : ℝ) : Prop wher
   /-- The quadric is not the null cone. -/
   ne_zero : c ≠ 0
   /-- The image lies on the quadric `⟪y, y⟫ = c`. -/
-  inner_self : ∀ x, inner ℝ (ι x) (ι x) = c
+  inner_self : ∀ x, pseudoInner ℝ (ι x) (ι x) = c
   /-- The codimension is one. -/
   finrank_eq : Module.finrank ℝ W = Module.finrank ℝ E + 1
 
@@ -142,7 +148,7 @@ theorem finiteDimensional (h : IsQuadricImmersion I n ι c) : FiniteDimensional 
 /-- A quadric from an injective differential: in finite dimension an injective `dι` has a
 continuous left inverse. -/
 theorem of_injective (hι : ContMDiff I 𝓘(ℝ, W) n ι) (hc : c ≠ 0)
-    (hself : ∀ x, inner ℝ (ι x) (ι x) = c) (hinj : ∀ x, Function.Injective (mvfderiv I ι x))
+    (hself : ∀ x, pseudoInner ℝ (ι x) (ι x) = c) (hinj : ∀ x, Function.Injective (mvfderiv I ι x))
     (hdim : Module.finrank ℝ W = Module.finrank ℝ E + 1) : IsQuadricImmersion I n ι c where
   contMDiff := hι
   isDiffImmersionAt x := by
@@ -159,7 +165,7 @@ theorem of_le (h : IsQuadricImmersion I n ι c) (hmn : m ≤ n) : IsQuadricImmer
   { h with contMDiff := h.contMDiff.of_le hmn }
 
 theorem inner_self_ne_zero (h : IsQuadricImmersion I n ι c) (x : M) :
-    inner ℝ (ι x) (ι x) ≠ 0 := by
+    pseudoInner ℝ (ι x) (ι x) ≠ 0 := by
   rw [h.inner_self]
   exact h.ne_zero
 
@@ -177,17 +183,18 @@ theorem injective (h : IsQuadricImmersion I n ι c) (x : M) :
 
 /-- The position vector is normal: differentiating `⟪ι, ι⟫ = c` gives `⟪ι x, dι u⟫ = 0`. -/
 theorem inner_mvfderiv (h : IsQuadricImmersion I n ι c) (x : M) (u : TangentSpace I x) :
-    inner ℝ (ι x) (mvfderiv I ι x u) = 0 := by
-  have hconst : (fun y ↦ inner ℝ (ι y) (ι y)) = fun _ ↦ c := funext h.inner_self
+    pseudoInner ℝ (ι x) (mvfderiv I ι x u) = 0 := by
+  have hconst : (fun y ↦ pseudoInner ℝ (ι y) (ι y)) = fun _ ↦ c := funext h.inner_self
   have hd := mvfderiv_inner_apply (h.mdifferentiableAt x) (h.mdifferentiableAt x) u
   rw [hconst, mvfderiv_const, zero_apply,
-    PseudoInnerProductSpace.inner_comm (mvfderiv I ι x u)] at hd
+    real_pseudoInner_comm _ (mvfderiv I ι x u)] at hd
   linarith
 
 /-- The tangent space is the orthogonal complement of the position vector: the image of
 `dι` is `(ι x)^⊥`, by codimension one. -/
 theorem range_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c) (x : M) :
-    (mvfderiv I ι x).range = (innerSL (𝕜 := ℝ) (E := W)).toBilinForm.orthogonal (ℝ ∙ ι x) := by
+    (mvfderiv I ι x).range = (pseudoInnerSL (𝕜 := ℝ) (E := W)).toBilinForm.orthogonal (ℝ ∙ ι x) :=
+      by
   have := h.finiteDimensional
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   exact range_eq_orthogonal_span_singleton (A := (mvfderiv I ι x).toLinearMap) (h.injective x)
@@ -195,7 +202,7 @@ theorem range_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι 
 
 /-- Every vector orthogonal to the position vector is tangent. -/
 theorem exists_mvfderiv_eq [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c) {x : M}
-    {w : W} (hw : inner ℝ (ι x) w = 0) : ∃ u, mvfderiv I ι x u = w := by
+    {w : W} (hw : pseudoInner ℝ (ι x) w = 0) : ∃ u, mvfderiv I ι x u = w := by
   have hmem : w ∈ (mvfderiv I ι x).range := by
     rw [h.range_mvfderiv x]
     exact mem_orthogonal_span_singleton.mpr hw
@@ -203,7 +210,7 @@ theorem exists_mvfderiv_eq [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n
 
 /-- Every vector splits as a multiple of the position vector plus a tangent vector. -/
 theorem exists_eq_smul_add_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c)
-    (x : M) (z : W) : ∃ u, z = (inner ℝ (ι x) z / c) • ι x + mvfderiv I ι x u := by
+    (x : M) (z : W) : ∃ u, z = (pseudoInner ℝ (ι x) z / c) • ι x + mvfderiv I ι x u := by
   have := h.finiteDimensional
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   have key := exists_eq_smul_add_of_injective (A := (mvfderiv I ι x).toLinearMap)
@@ -214,23 +221,23 @@ theorem exists_eq_smul_add_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImme
 /-- The induced form is nondegenerate: `x^⊥` is a nondegenerate hyperplane. -/
 theorem eq_zero_of_inner_mvfderiv [FiniteDimensional ℝ E] (h : IsQuadricImmersion I n ι c)
     {x : M} {v : TangentSpace I x}
-    (hv : ∀ w, inner ℝ (mvfderiv I ι x v) (mvfderiv I ι x w) = 0) : v = 0 := by
+    (hv : ∀ w, pseudoInner ℝ (mvfderiv I ι x v) (mvfderiv I ι x w) = 0) : v = 0 := by
   refine h.injective x ?_
   rw [map_zero]
-  refine eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun z ↦ ?_
+  refine eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun z ↦ ?_
   obtain ⟨w, hw⟩ := h.exists_eq_smul_add_mvfderiv x z
-  rw [hw, PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_comm _ (ι x), h.inner_mvfderiv, mul_zero, zero_add, hv]
+  rw [hw, pseudoInner_add_right, pseudoInner_smul_right,
+    real_pseudoInner_comm (ι x) _, h.inner_mvfderiv, mul_zero, zero_add, hv]
 
 /-- The normal component of the ambient derivative of a tangent field `dι Y` is the second
 fundamental form: `⟪D_u (dι Y), ι x⟫ = -⟪dι Y, dι u⟫`, where `ι` is `C²` at `x`. -/
 theorem inner_mvfderiv_mvfderiv [IsManifold I 1 M] (h : IsQuadricImmersion I n ι c) {x : M}
     (hι : ContMDiffAt I 𝓘(ℝ, W) 2 ι x) {Y : Π y, TangentSpace I y} (hY : MDiffAt (T% Y) x)
     (u : TangentSpace I x) :
-    inner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u) (ι x) =
-      -inner ℝ (mvfderiv I ι x (Y x)) (mvfderiv I ι x u) := by
-  have hzero : (fun y ↦ inner ℝ (mvfderiv I ι y (Y y)) (ι y)) = fun _ ↦ 0 :=
-    funext fun y ↦ by rw [PseudoInnerProductSpace.inner_comm, h.inner_mvfderiv]
+    pseudoInner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u) (ι x) =
+      -pseudoInner ℝ (mvfderiv I ι x (Y x)) (mvfderiv I ι x u) := by
+  have hzero : (fun y ↦ pseudoInner ℝ (mvfderiv I ι y (Y y)) (ι y)) = fun _ ↦ 0 :=
+    funext fun y ↦ by rw [real_pseudoInner_comm, h.inner_mvfderiv]
   have hd := mvfderiv_inner_apply (hι.mdifferentiableAt_mvfderiv hY) (h.mdifferentiableAt x) u
   rw [hzero, mvfderiv_const, zero_apply] at hd
   linarith
@@ -240,7 +247,7 @@ theorem smul (h : IsQuadricImmersion I n ι c) {a : ℝ} (ha : a ≠ 0) :
     IsQuadricImmersion I n (fun x ↦ a • ι x) (a ^ 2 * c) :=
   .of_injective ((a • ContinuousLinearMap.id ℝ W).contMDiff.comp h.contMDiff)
     (mul_ne_zero (pow_ne_zero 2 ha) h.ne_zero) (fun x ↦ by
-      rw [PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right,
+      rw [real_pseudoInner_smul_left, pseudoInner_smul_right,
         h.inner_self]
       ring)
     (fun x ↦ by
@@ -282,7 +289,7 @@ public section
 theorem inner_metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) (x : M)
     (u v : TangentSpace I x) :
     letI := h.metric.toPseudoInnerProductSpace
-    inner ℝ u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
+    pseudoInner ℝ u v = pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
   haveI : IsManifold I (∞ + 1) M := by
     rw [show (∞ : ℕ∞ω) + 1 = ∞ by simp]
     infer_instance
@@ -313,9 +320,8 @@ variable {I} {n : ℕ∞ω} {c : ℝ} [FiniteDimensional ℝ E]
 
 public section
 
-/-- The index of a quadric: `index M + [c < 0] = index W`. A spacelike quadric (`c > 0`,
-e.g. de Sitter space in Minkowski space) keeps the index of `W`; a timelike one (`c < 0`, e.g.
-anti-de Sitter or hyperbolic space) loses one negative direction. -/
+/-- The index of a quadric: `index M + [c < 0] = index W`. A quadric with `c > 0` keeps the
+index of `W`; one with `c < 0` loses the negative normal direction. -/
 theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
     index I x + (if c < 0 then 1 else 0) = PseudoInnerProductSpace.index W := by
   have := h.finiteDimensional
@@ -324,6 +330,21 @@ theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
     (h.inner_mvfderiv x) (h.inner_self_ne_zero x) (by rw [h.finrank_eq]; rfl)
   rw [h.inner_self] at key
   exact key.symm
+
+/-- The coindex of a quadric: `coindex M + [0 < c] = coindex W`. A quadric with `c < 0` keeps the
+coindex of `W`, as de Sitter space in Minkowski space of coindex one does; one with `c > 0` loses
+the positive normal direction. -/
+theorem coindex_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+    coindex I x + (if 0 < c then 1 else 0) = PseudoInnerProductSpace.coindex W := by
+  have hi := h.index_add_ite hι x
+  have hM := coindex_add_index_eq_finrank (I := I) x
+  have hW := PseudoInnerProductSpace.coindex_add_index_eq_finrank W
+  rw [h.finrank_eq] at hW
+  rcases h.ne_zero.lt_or_gt with hc | hc
+  · simp only [hc, not_lt.mpr hc.le, ↓reduceIte] at hi ⊢
+    omega
+  · simp only [hc, not_lt.mpr hc.le, ↓reduceIte] at hi ⊢
+    omega
 
 /-! ### The Gauss formula -/
 
@@ -339,20 +360,20 @@ theorem mvfderiv_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n
     (hcov : cov.IsPseudoLeviCivitaConnection) {Y : Π y, TangentSpace I y} {x : M}
     (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     mvfderiv I ι x (cov Y x u) =
-      mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u + (inner ℝ u (Y x) / c) • ι x := by
+      mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u + (pseudoInner ℝ u (Y x) / c) • ι x := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
   have hn := h.inner_mvfderiv_mvfderiv (hι.contMDiffAt x (by simp)) hY u
   have hLC (w : TangentSpace I x) := hcov.inner_apply_eq_inner_mvfderiv hg
     (hι.contMDiffAt x (by simp)) hY u w
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun z ↦ ?_)
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun z ↦ ?_)
   obtain ⟨w, hw⟩ := h.exists_eq_smul_add_mvfderiv x z
   rw [hw]
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.real_inner_smul_left]
-  rw [PseudoInnerProductSpace.inner_comm (mvfderiv I ι x (cov Y x u)) (ι x), h.inner_mvfderiv,
+  simp only [pseudoInner_sub_left, pseudoInner_add_left,
+    pseudoInner_add_right, pseudoInner_smul_right,
+    real_pseudoInner_smul_left]
+  rw [real_pseudoInner_comm (ι x) (mvfderiv I ι x (cov Y x u)), h.inner_mvfderiv,
     ← hg, hn, h.inner_self, h.inner_mvfderiv, hLC, hg x u (Y x),
-    PseudoInnerProductSpace.inner_comm (mvfderiv I ι x u)]
+    real_pseudoInner_comm _ (mvfderiv I ι x u)]
   field_simp [h.ne_zero]
   ring
 
@@ -377,10 +398,10 @@ derivative of the coefficient `⟪V, Z⟫ / c` multiplies the normal `ι x` and 
 theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {X V Z : Π y, TangentSpace I y} {x : M}
     (hV : MDiffAt (T% V) x) (hZ : CMDiffAt 2 (T% Z) x) (t : TangentSpace I x) :
-    inner ℝ (cov (fun y ↦ cov Z y (V y)) x (X x)) t =
-      inner ℝ (mvfderiv I (fun y ↦ mvfderiv I (fun z ↦ mvfderiv I ι z (Z z)) y (V y)) x (X x))
+    pseudoInner ℝ (cov (fun y ↦ cov Z y (V y)) x (X x)) t =
+      pseudoInner ℝ (mvfderiv I (fun y ↦ mvfderiv I (fun z ↦ mvfderiv I ι z (Z z)) y (V y)) x (X x))
           (mvfderiv I ι x t) +
-        inner ℝ (V x) (Z x) / c * inner ℝ (X x) t := by
+        pseudoInner ℝ (V x) (Z x) / c * pseudoInner ℝ (X x) t := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
   have hZ1 : MDiffAt (T% Z) x := hZ.mdifferentiableAt two_ne_zero
   have hN : MDiffAt (T% (fun y ↦ cov Z y (V y))) x := cov.mdifferentiableAt_apply hZ hV
@@ -388,27 +409,27 @@ theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
     (hι.contMDiffAt x (n := 3) (by simp)).mvfderiv hZ (by norm_num)
   have hA : MDiffAt (fun y ↦ mvfderiv I (fun z ↦ mvfderiv I ι z (Z z)) y (V y)) x :=
     hιZ.mdifferentiableAt_mvfderiv hV
-  have hs : MDiffAt (fun y ↦ inner ℝ (V y) (Z y) / c) x := by
-    have : (fun y ↦ inner ℝ (V y) (Z y) / c) = c⁻¹ • fun y ↦ inner ℝ (V y) (Z y) := by
+  have hs : MDiffAt (fun y ↦ pseudoInner ℝ (V y) (Z y) / c) x := by
+    have : (fun y ↦ pseudoInner ℝ (V y) (Z y) / c) = c⁻¹ • fun y ↦ pseudoInner ℝ (V y) (Z y) := by
       funext y
       simp [div_eq_inv_mul]
     rw [this]
     exact (hV.pseudoInner_bundle hZ1).const_smul c⁻¹
-  have hsι : MDiffAt (fun y ↦ (inner ℝ (V y) (Z y) / c) • ι y) x :=
+  have hsι : MDiffAt (fun y ↦ (pseudoInner ℝ (V y) (Z y) / c) • ι y) x :=
     hs.smul (h.mdifferentiableAt x)
   have hZev : ∀ᶠ y in 𝓝 x, MDiffAt (T% Z) y :=
     ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hZ).mono
       fun y hy ↦ hy.mdifferentiableAt two_ne_zero
   have hev : (fun y ↦ mvfderiv I ι y (cov Z y (V y))) =ᶠ[𝓝 x]
       fun y ↦ mvfderiv I (fun z ↦ mvfderiv I ι z (Z z)) y (V y) +
-        (inner ℝ (V y) (Z y) / c) • ι y := by
+        (pseudoInner ℝ (V y) (Z y) / c) • ι y := by
     filter_upwards [hZev] with y hy
     rw [h.mvfderiv_cov hι hcov hy (V y)]
   rw [hcov.inner_apply_eq_inner_mvfderiv hg (hι.contMDiffAt x (by simp)) hN, hev.mvfderiv_eq,
     mvfderiv_fun_add hA hsι, mvfderiv_fun_smul hs (h.mdifferentiableAt x)]
   simp only [add_apply, FunLike.coe_smul, Pi.smul_apply,
-    ContinuousLinearMap.smulRight_apply, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.real_inner_smul_left, h.inner_mvfderiv, mul_zero, add_zero, ← hg]
+    ContinuousLinearMap.smulRight_apply, pseudoInner_add_left,
+    real_pseudoInner_smul_left, h.inner_mvfderiv, mul_zero, add_zero, ← hg]
 
 /-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29, through the Gauss
 equation): `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`, for every Levi-Civita connection of the induced
@@ -417,7 +438,7 @@ term to `⟪D D (dι Z), dι t⟫` plus a multiple of the metric; the second der
 derivation identity of the Lie bracket. -/
 theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) (u v w : TangentSpace I x) :
-    cov.curvatureTensor x u v w = c⁻¹ • (inner ℝ v w • u - inner ℝ u w • v) := by
+    cov.curvatureTensor x u v w = c⁻¹ • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
   set X : Π y, TangentSpace I y := extend E u
   set Y : Π y, TangentSpace I y := extend E v
@@ -427,13 +448,13 @@ theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
   have hZ : CMDiffAt 2 (T% Z) x := contMDiffAt_extend I E w
   have hιZ : CMDiffAt 2 (fun y ↦ mvfderiv I ι y (Z y)) x :=
     (hι.contMDiffAt x (n := 3) (by simp)).mvfderiv hZ (by norm_num)
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun t ↦ ?_)
-  rw [PseudoInnerProductSpace.inner_sub_left, curvatureTensor_apply_eq_extend, curvature_apply,
-    PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_sub_left,
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun t ↦ ?_)
+  rw [pseudoInner_sub_left, curvatureTensor_apply_eq_extend, curvature_apply,
+    pseudoInner_sub_left, pseudoInner_sub_left,
     h.inner_cov_cov hι hcov hY hZ t, h.inner_cov_cov hι hcov hX hZ t,
     hcov.inner_apply_eq_inner_mvfderiv hg (hι.contMDiffAt x (by simp))
       (hZ.mdifferentiableAt two_ne_zero), mvfderiv_mlieBracket hιZ hX hY]
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.real_inner_smul_left,
+  simp only [pseudoInner_sub_left, real_pseudoInner_smul_left,
     X, Y, Z, extend_apply_self]
   ring
 
@@ -445,7 +466,7 @@ theorem hasConstantCurvature (hι : IsIsometricImmersion ι) (h : IsQuadricImmer
 /-- Ricci curvature of a quadric: `Ric = ((n - 1) / c) g` in dimension `n`. -/
 theorem ricci_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
-    cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.innerSL :=
+    cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL :=
   (h.hasConstantCurvature hι hcov x).ricci_eq
 
 /-- Scalar curvature of a quadric: `scal = n (n - 1) / c` in dimension `n`. -/
@@ -475,7 +496,8 @@ public section
 theorem isQuadricImmersion_coe_sphere :
     IsQuadricImmersion (𝓡 n) ∞ ((↑) : Metric.sphere (0 : V) 1 → V) 1 :=
   .of_injective contMDiff_coe_sphere one_ne_zero
-    (fun p ↦ by rw [real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere p, one_pow])
+    (fun p ↦ by rw [pseudoInner_eq_inner, real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere p,
+      one_pow])
     injective_mvfderiv_subtypeVal_sphere
     (by rw [Fact.out (p := Module.finrank ℝ V = n + 1), finrank_euclideanSpace_fin])
 
@@ -496,7 +518,7 @@ noncomputable instance sphere.instPseudoInnerProductSpaceTangentSpace
 instance sphere.instIsContMDiffPseudoRiemannianBundle :
     IsContMDiffPseudoRiemannianBundle (𝓡 n) ∞ (EuclideanSpace ℝ (Fin n))
       (TangentSpace (𝓡 n) : Metric.sphere (0 : V) 1 → Type _) :=
-  ⟨(sphere.metric V n).metric, (sphere.metric V n).contMDiff, fun _ _ _ ↦ rfl⟩
+  ⟨(sphere.metric V n).pseudoInner, (sphere.metric V n).contMDiff, fun _ _ _ ↦ rfl⟩
 
 section Isometric
 

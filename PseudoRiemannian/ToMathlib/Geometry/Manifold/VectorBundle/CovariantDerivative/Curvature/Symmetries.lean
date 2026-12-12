@@ -62,18 +62,19 @@ include hcov
 Proposition 3.36(4)). -/
 theorem inner_curvatureTensor_pair_swap (ht : cov.torsion = 0) (x : M)
     (a b c d : TangentSpace I x) :
-    inner ℝ (cov.curvatureTensor x a b c) d = inner ℝ (cov.curvatureTensor x c d a) b := by
-  let Q := fun p q r s : TangentSpace I x ↦ inner ℝ (cov.curvatureTensor x p q r) s
+    pseudoInner ℝ (cov.curvatureTensor x a b c) d =
+      pseudoInner ℝ (cov.curvatureTensor x c d a) b := by
+  let Q := fun p q r s : TangentSpace I x ↦ pseudoInner ℝ (cov.curvatureTensor x p q r) s
   have hA1 (p q r s : TangentSpace I x) : Q p q r s = -Q q p r s := by
     simp only [Q, cov.curvatureTensor_swap x p q, neg_apply,
-      PseudoInnerProductSpace.inner_neg_left]
+      pseudoInner_neg_left]
   have hA2 (p q r s : TangentSpace I x) : Q p q r s = -Q p q s r := by
-    simpa only [Q, inner_comm r (cov.curvatureTensor x p q s)] using
+    simpa only [Q, real_pseudoInner_comm (cov.curvatureTensor x p q s) r] using
       hcov.inner_curvatureTensor x p q r s
   have hB (p q r s : TangentSpace I x) : Q p q r s + Q q r p s + Q r p q s = 0 := by
-    simpa only [Q, PseudoInnerProductSpace.inner_add_left,
-      PseudoInnerProductSpace.inner_zero_left] using
-      congrArg (fun t ↦ inner ℝ t s) (cov.curvatureTensor_firstBianchi ht x p q r)
+    simpa only [Q, pseudoInner_add_left,
+      pseudoInner_zero_left] using
+      congrArg (fun t ↦ pseudoInner ℝ t s) (cov.curvatureTensor_firstBianchi ht x p q r)
   change Q a b c d = Q c d a b
   linarith [hB a b c d, hB b c d a, hB c d a b, hB d a b c,
     hA1 a b c d, hA1 b c a d, hA1 c a b d,

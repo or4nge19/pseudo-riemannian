@@ -7,21 +7,36 @@ Authors: Patrick Massot, Michael Rothgang, Heather Macbeth, Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
+public import Mathlib.LinearAlgebra.Trace
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality
 
 /-!
-# Pseudo-Riemannian metrics: definitions
+# Pseudo-Riemannian metrics and curvature: definitions
 
-This file defines the connections compatible with a pseudo-Riemannian bundle metric, the
-Levi-Civita connections of a pseudo-Riemannian manifold, a choice of one, and Einstein's equation
-of the metric, the equation of its Levi-Civita connection. Positivity is assumed nowhere: the
-metric is a fibrewise `PseudoInnerProductSpace`, and Riemannian metrics are the special case. The
-theory is in the files that import it.
+This file defines the curvature tensor of a connection on a vector bundle; on a manifold whose
+tangent spaces carry a pseudo-inner product, the Ricci and scalar curvatures, constant curvature,
+the Einstein tensor and Einstein's equation of a connection; the connections compatible with a
+pseudo-Riemannian bundle metric, the Levi-Civita connections of a pseudo-Riemannian manifold, a
+choice of one, and Einstein's equation of the metric, the equation of its Levi-Civita
+connection. Positivity is assumed nowhere: the metric is a fibrewise `PseudoInnerProductSpace`, and
+Riemannian metrics are the special case. The theory is in the files that import it.
 
 ## Main definitions
 
+* `CovariantDerivative.curvatureTensor`: the continuous trilinear map through which `R(X, Y)σ`
+  factors at a point.
+* `CovariantDerivative.ricci`: `Ric(u, v) = tr (w ↦ R(w, u)v)`.
+* `CovariantDerivative.HasConstantCurvatureAt`, `CovariantDerivative.HasConstantCurvature`:
+  `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at a point, and at every point.
+* `CovariantDerivative.scalarCurvature`: the metric trace of the Ricci curvature.
+* `CovariantDerivative.einsteinTensor`: `G = Ric - (scal / 2) g`.
+* `CovariantDerivative.SatisfiesEinstein`, `CovariantDerivative.IsEinsteinVacuum`: the equation
+  `G + Λ g = κ T` of a connection, and its vacuum case.
 * `CovariantDerivative.derivPseudoMetricTensor`: the tensor
   `(X, σ, τ) ↦ X ⟪σ, τ⟫ - ⟪∇_X σ, τ⟫ - ⟪σ, ∇_X τ⟫` of a connection on a pseudo-Riemannian bundle.
 * `CovariantDerivative.IsPseudoMetricCompatible`: the connection is compatible with the metric,
@@ -29,8 +44,19 @@ theory is in the files that import it.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection`: a connection on `TM` is compatible with the
   metric and torsion-free.
 * `CovariantDerivative.pseudoLeviCivitaConnection`: a Levi-Civita connection, constructed from the
-  Koszul formula through the musical isomorphism `PseudoInnerProductSpace.sharpL`.
+  Koszul formula through `PseudoInnerProductSpace.sharpL`.
 * `PseudoRiemannian.SatisfiesEinstein`: Einstein's equation `G + Λ g = κ T` of the metric.
+
+## Implementation notes
+
+These definitions share one module, in dependency order, so that the module states Einstein's
+equation of a metric by itself; the lemmas about them are in the files that import it. Indices are
+raised with `PseudoInnerProductSpace.sharpL`.
+
+## Conventions
+
+`R(X, Y)σ = ∇_X ∇_Y σ - ∇_Y ∇_X σ - ∇_[X, Y] σ`, the negative of O'Neill's `R_{XY}`; the Ricci and
+scalar curvatures agree with his.
 
 ## References
 
@@ -39,6 +65,136 @@ theory is in the files that import it.
 -/
 
 @[expose] public section
+
+/-! ## Curvature -/
+
+section Curvature
+
+open Bundle FiberBundle
+open scoped Manifold ContDiff
+
+namespace CovariantDerivative
+
+section Tensor
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 2 F V I]
+  (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov 1]
+
+/-- The *curvature tensor* at `x`, the continuous trilinear map through which the commutator
+`R(X, Y)σ` factors at `x`. -/
+noncomputable def curvatureTensor (x : M) :
+    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] V x →L[ℝ] V x := by
+  refine TensorialAt.mkHom₃OfContMDiff (I := I) (F := E) (F' := E) (F'' := F)
+    (n := 1) (m := 1) (k := 2) (fun X Y σ ↦ cov.curvature X Y σ x) ?_ ?_ ?_ ?_ ?_ ?_
+  · intro Y σ hY hσ f X hf hX
+    exact cov.curvature_smul_left
+      (hf.mdifferentiableAt (by simp)) (hX.mdifferentiableAt (by simp)) hσ
+  · intro Y σ hY hσ X X' hX hX'
+    exact cov.curvature_add_left
+      (hX.mdifferentiableAt (by simp)) (hX'.mdifferentiableAt (by simp)) hσ
+  · intro X σ hX hσ f Y hf hY
+    exact cov.curvature_smul_right
+      (hf.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp)) hσ
+  · intro X σ hX hσ Y Y' hY hY'
+    exact cov.curvature_add_right
+      (hY.mdifferentiableAt (by simp)) (hY'.mdifferentiableAt (by simp)) hσ
+  · intro X Y hX hY f σ hf hσ
+    exact cov.curvature_smul_section hf hσ
+      (hX.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp))
+  · intro X Y hX hY σ σ' hσ hσ'
+    exact cov.curvature_add_section hσ hσ'
+      (hX.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp))
+
+end Tensor
+
+section Ricci
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- The *Ricci curvature* `Ric(u, v) = tr (w ↦ R(w, u)v)`, the trace in the first and output
+slots of the curvature tensor: O'Neill's Definition 3.51, with his sign. -/
+noncomputable def ricci (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  let R₂ := ContinuousLinearMap.coeLM ℝ ∘ₗ (cov.curvatureTensor x).toLinearMap
+  let R₃ := R₂.compr₂ (ContinuousLinearMap.coeLM ℝ)
+  let perm := LinearMap.lflip.toLinearMap ∘ₗ R₃.flip
+  let ric := perm.compr₂ (LinearMap.trace ℝ (TangentSpace I x))
+  (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ ric).toContinuousLinearMap
+
+end Ricci
+
+section Metric
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- The curvature at `x` has *constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` for
+all tangent vectors at `x`, the curvature of constant sectional curvature `K` (O'Neill,
+Corollary 3.43, with `R = -R^{O'Neill}`). -/
+def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
+  ∀ u v w : TangentSpace I x,
+    cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)
+
+/-- *Constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
+def HasConstantCurvature (K : ℝ) : Prop :=
+  ∀ x, cov.HasConstantCurvatureAt K x
+
+/-- The *scalar curvature*, the metric trace of Ricci curvature through the inverse metric. -/
+noncomputable def scalarCurvature (x : M) : ℝ :=
+  LinearMap.trace ℝ (TangentSpace I x)
+    ((PseudoInnerProductSpace.sharpL (TangentSpace I x)) ∘L cov.ricci x).toLinearMap
+
+/-- The _Einstein tensor_ `G = Ric - (scal / 2) g` (O'Neill, Definition 12.1), a field of
+bilinear forms of the same type as `ricci`. -/
+noncomputable def einsteinTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  cov.ricci x - ((cov.scalarCurvature x / 2) • PseudoInnerProductSpace.pseudoInnerSL :
+    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+
+/-- The equation `G^∇ + Λ g = κ T` of a connection `∇`, for a field `T` of bilinear forms
+(the stress-energy tensor), a cosmological constant `Λ` and a coupling `κ` (`κ = 8πG` in physical
+units). For a Levi-Civita connection it is _Einstein's equation_ (O'Neill 12.3, with `Λ`), the
+metric-level `PseudoRiemannian.SatisfiesEinstein`
+(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other connections it is an equation on
+the connection, which a flat connection satisfies with `Λ = 0` and `T = 0` whatever the metric
+(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). -/
+def SatisfiesEinstein (Λ κ : ℝ)
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
+  ∀ x : M, cov.einsteinTensor x +
+    (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+      κ • T x
+
+/-- The _vacuum equation_ `G^∇ + Λ g = 0` of a connection, with cosmological constant `Λ`: the
+connection's equation without matter. For the metric this is the case of a Levi-Civita connection
+(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). It is an abbreviation, so
+every theorem about `SatisfiesEinstein` applies to it. The coupling multiplies the zero source and
+plays no role (`isEinsteinVacuum_iff_satisfiesEinstein_zero`); the abbreviation fixes `κ = 1`.
+Outside dimension two the vacuum equation is the Einstein condition `Ric = (2Λ / (n - 2)) g`
+(`isEinsteinVacuum_iff_isEinstein`); in dimension two it forces `Λ = 0` and says nothing about
+the metric. -/
+abbrev IsEinsteinVacuum (Λ : ℝ) : Prop :=
+  cov.SatisfiesEinstein Λ 1 0
+
+end Metric
+
+end CovariantDerivative
+
+end Curvature
 
 open Bundle NormedSpace PseudoInnerProductSpace
 open scoped Manifold ContDiff
@@ -57,7 +213,7 @@ variable
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [∀ x, PseudoInnerProductSpace ℝ (V x)] [FiberBundle F V]
 
-local notation "⟪" σ ", " τ "⟫" => fun x ↦ inner ℝ (σ x) (τ x)
+local notation "⟪" σ ", " τ "⟫" => fun x ↦ pseudoInner ℝ (σ x) (τ x)
 
 namespace CovariantDerivative
 
@@ -67,15 +223,16 @@ variable (cov : CovariantDerivative I F V)
 prefer using `derivPseudoMetricTensor` instead -/
 noncomputable def derivPseudoMetricTensorAux (σ τ : Π x : M, V x) (x : M) : TangentSpace I
     x →L[ℝ] ℝ :=
-  d% ⟪σ, τ⟫ x - innerSL (E := (V x)) (τ x) ∘L cov σ x - innerSL (E := (V x)) (σ x) ∘L cov τ x
+  d% ⟪σ, τ⟫ x - pseudoInnerSL (E := (V x)) (τ x) ∘L cov σ x - pseudoInnerSL (E := (V x)) (σ x) ∘L
+    cov τ x
 
 /-- `derivPseudoMetricTensorAux` evaluated on a tangent vector. -/
 @[simp]
 lemma derivPseudoMetricTensorAux_apply (σ τ : Π x : M, V x) {x : M} (X₀ : TangentSpace I x) :
     derivPseudoMetricTensorAux I cov σ τ x X₀ =
-      d% ⟪σ, τ⟫ x X₀ - inner ℝ (cov σ x X₀) (τ x) - inner ℝ (σ x) (cov τ x X₀) := by
-  rw [PseudoInnerProductSpace.inner_comm (cov σ x X₀) (τ x)]
-  simp [derivPseudoMetricTensorAux, PseudoInnerProductSpace.inner_eq_innerSL]
+      d% ⟪σ, τ⟫ x X₀ - pseudoInner ℝ (cov σ x X₀) (τ x) - pseudoInner ℝ (σ x) (cov τ x X₀) := by
+  rw [real_pseudoInner_comm (τ x) (cov σ x X₀)]
+  simp [derivPseudoMetricTensorAux, ← PseudoInnerProductSpace.pseudoInnerSL_apply]
 
 variable [VectorBundle ℝ F V] [IsContMDiffPseudoRiemannianBundle I 1 F V] {x : M}
 
@@ -85,12 +242,12 @@ theorem tensorial_derivPseudoMetricTensorAux₁ (τ : Π x, V x) (hτ : MDiffAt 
   smul hf hσ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.leibniz hσ hf, PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.leibniz hσ hf, pseudoInner_add_left]
     ring
   add hσ hσ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ'.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.add hσ hσ', PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.add hσ hσ', pseudoInner_add_left]
     ring
 
 /-- `derivPseudoMetricTensorAux` is tensorial in the second section. -/
@@ -99,13 +256,13 @@ theorem tensorial_derivPseudoMetricTensorAux₂ (σ : Π x, V x) (hσ : MDiffAt 
   smul hf hτ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.leibniz hτ hf, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.inner_smul_right]
+      cov.isCovariantDerivativeOnUniv.leibniz hτ hf, pseudoInner_add_right,
+      pseudoInner_smul_right]
     ring
   add hτ hτ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ.pseudoInner_bundle hτ'),
-      cov.isCovariantDerivativeOnUniv.add hτ hτ', PseudoInnerProductSpace.inner_add_right]
+      cov.isCovariantDerivativeOnUniv.add hτ hτ', pseudoInner_add_right]
     ring
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
@@ -156,7 +313,7 @@ vector fields -/
 lemma injective_inner_mdifferentiableAt_vectorField (x : M) :
     Function.Injective
       (fun X₀ : TangentSpace I x ↦
-        fun (Z : Π x, TangentSpace I x) (_ : MDiffAt (T% Z) x) ↦ inner ℝ X₀ (Z x)) :=
+        fun (Z : Π x, TangentSpace I x) (_ : MDiffAt (T% Z) x) ↦ pseudoInner ℝ X₀ (Z x)) :=
   injective_inner_mdifferentiableAt_section (E := TangentSpace I) I E x
 
 end Injective
@@ -175,7 +332,7 @@ variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (fun (x : M) ↦ TangentSpace I x)]
 
-local notation "⟪" X ", " Y "⟫" => fun x ↦ inner ℝ (X x) (Y x)
+local notation "⟪" X ", " Y "⟫" => fun x ↦ pseudoInner ℝ (X x) (Y x)
 
 /- TODO: The next two lemmas are workarounds for some version of
 https://github.com/leanprover/lean4/issues/9077 (Instance synthesis sees through type synonyms).
@@ -225,7 +382,7 @@ theorem tensorialAt_leviCivitaAuxInner₁
   smul hf hX := by
     simp (disch := fun_prop) [leviCivitaAuxInner, mvfderiv_fun_mul,
       mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
   add hX₁ hX₂ := by
     simp (disch := fun_prop) [leviCivitaAuxInner, mlieBracket_add_right, mlieBracket_add_left,
@@ -240,7 +397,7 @@ theorem tensorialAt_leviCivitaAuxInner₃
     simp (disch := fun_prop) [leviCivitaAuxInner,
       mlieBracket_smul_right, mlieBracket_smul_left,
       mvfderiv_fun_mul,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
   add hZ₁ hZ₂ := by
     simp (disch := fun_prop) [leviCivitaAuxInner,
@@ -284,7 +441,7 @@ lemma isCovariantDerivativeOn_leviCivitaAux :
     simp (disch := fun_prop) [leviCivitaAux, dite_eq_left, leviCivitaAuxOfMDiffAt,
       TensorialAt.mkHom₂_apply, leviCivitaAuxInner, mvfderiv_fun_mul,
       mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
 
 variable (M) in

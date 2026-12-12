@@ -66,14 +66,14 @@ theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIs
     (mfderiv I J ι x u) (mfderiv I J ι x v)
   have hpush : (fun y ↦ mfderivAlong I J ι y (K y)) = fun y ↦ X (ι y) := funext hK
   have hD (w z : TangentSpace I x) :
-      inner ℝ (pseudoLeviCivitaConnection I M K x w) z =
-        inner ℝ (pseudoLeviCivitaConnection J N X (ι x) (mfderiv I J ι x w))
+      pseudoInner ℝ (pseudoLeviCivitaConnection I M K x w) z =
+        pseudoInner ℝ (pseudoLeviCivitaConnection J N X (ι x) (mfderiv I J ι x w))
           (mfderiv I J ι x z) := by
     rw [hι.inner_apply_eq_inner_pullback hcovN hcov (hKd x), hpush,
       (pseudoLeviCivitaConnection J N).pullback_apply_section ι (hX.mdifferentiable (ι x))]
     rfl
-  rw [PseudoInnerProductSpace.inner_comm u, hD, hD,
-    PseudoInnerProductSpace.inner_comm _ (mfderiv I J ι x u)]
+  rw [real_pseudoInner_comm _ u, hD, hD,
+    real_pseudoInner_comm (mfderiv I J ι x u) _]
   exact hXN
 
 end Submanifold
@@ -89,7 +89,8 @@ attribute [local instance] tangentPseudoInnerProductSpace
 skew-adjoint `A`, the linear field `y ↦ A y` of `V` is Killing for the constant metric, in every
 signature. Its flat covariant derivative is `A`. -/
 theorem isKilling_of_isSkewAdjoint {A : V →L[ℝ] V}
-    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm
+    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V)).toBilinForm
       A) :
     IsKilling 𝓘(ℝ, V) (fun y : V ↦ (fromTangentSpace (𝕜 := ℝ) y).symm (A y)) := by
   refine (isKilling_iff_cov isPseudoMetricCompatible_trivialTangent
@@ -104,11 +105,12 @@ theorem isKilling_of_isSkewAdjoint {A : V →L[ℝ] V}
     rw [trivialTangent_apply, trivialTangent_apply, hd]
     have h := (PseudoInnerProductSpace.isSkewAdjoint_toBilinForm_iff.mp hA)
       (fromTangentSpace (𝕜 := ℝ) x u) (fromTangentSpace (𝕜 := ℝ) x v)
-    change PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V) (A (fromTangentSpace (𝕜 := ℝ) x u))
+    change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V) (A (fromTangentSpace (𝕜 := ℝ) x u))
         (fromTangentSpace (𝕜 := ℝ) x v) +
-      PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V) (fromTangentSpace (𝕜 := ℝ) x u)
+      PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V) (fromTangentSpace (𝕜 := ℝ) x u)
         (A (fromTangentSpace (𝕜 := ℝ) x v)) = 0
-    rw [PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply, h,
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply, PseudoInnerProductSpace.pseudoInnerSL_apply, h,
       neg_add_cancel]
 
 end VectorSpace

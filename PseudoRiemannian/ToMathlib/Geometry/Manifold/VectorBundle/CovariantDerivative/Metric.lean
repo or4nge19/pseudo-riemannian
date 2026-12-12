@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-! # Metric connections
@@ -75,7 +75,7 @@ differentiable at `x`.
 
 variable {σ σ' τ : Π x : M, V x}
 
-local notation "⟪" σ ", " τ "⟫" => fun x ↦ inner ℝ (σ x) (τ x)
+local notation "⟪" σ ", " τ "⟫" => fun x ↦ pseudoInner ℝ (σ x) (τ x)
 
 namespace CovariantDerivative
 
@@ -105,8 +105,8 @@ public theorem derivPseudoMetricTensor_apply_eq_extend [FiniteDimensional ℝ F]
     (X₀ : TangentSpace I x) (σ₀ τ₀ : V x) :
     cov.derivPseudoMetricTensor x σ₀ τ₀ X₀ =
       d% ⟪(FiberBundle.extend F σ₀), (FiberBundle.extend F τ₀)⟫ x X₀
-        - inner ℝ (cov (FiberBundle.extend F σ₀) x X₀) τ₀
-        - inner ℝ σ₀ (cov (FiberBundle.extend F τ₀) x X₀) := by
+        - pseudoInner ℝ (cov (FiberBundle.extend F σ₀) x X₀) τ₀
+        - pseudoInner ℝ σ₀ (cov (FiberBundle.extend F τ₀) x X₀) := by
   simp [derivPseudoMetricTensor, TensorialAt.mkHom₂_apply_eq_extend]
 
 variable {I} [ContMDiffVectorBundle 1 F V I]

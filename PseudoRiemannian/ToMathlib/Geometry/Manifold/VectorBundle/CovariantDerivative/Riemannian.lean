@@ -56,11 +56,13 @@ theorem derivMetricTensor_eq_derivPseudoMetricTensor :
   funext x
   ext σ τ X
   rw [derivMetricTensor_apply_eq_extend, derivPseudoMetricTensor_apply_eq_extend]
+  simp only [pseudoInner_eq_inner]
 
 /-- Mathlib's metric compatibility on a Riemannian bundle is the pseudo-Riemannian one. -/
 theorem isMetricCompatible_iff_isPseudoMetricCompatible [IsManifold I 1 M] :
     cov.IsMetricCompatible ↔ cov.IsPseudoMetricCompatible := by
   rw [isMetricCompatible_iff, isPseudoMetricCompatible_iff]
+  simp only [pseudoInner_eq_inner]
 
 end Metric
 

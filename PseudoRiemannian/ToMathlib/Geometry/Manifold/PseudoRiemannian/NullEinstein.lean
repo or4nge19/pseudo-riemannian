@@ -40,7 +40,7 @@ The theorems are about a connection. For a torsion-free metric connection, the e
 (`CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`).
 The null-vector hypothesis is sharp pointwise: on a space of rank at least two without nonzero
 null vectors, some symmetric form vanishing on the null cone is not a multiple of the metric
-(`PseudoInnerProductSpace.forall_exists_eq_smul_innerSL_iff`).
+(`PseudoInnerProductSpace.forall_exists_eq_smul_pseudoInnerSL_iff`).
 
 ## References
 
@@ -64,12 +64,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 /-- Every tangent space of a Lorentzian manifold of dimension at least two contains a nonzero
-null vector: a form of index one on a space of dimension at least two is indefinite
-(`PseudoInnerProductSpace.exists_isNull_of_index_eq_one`). -/
+null vector: a form of coindex one on a space of dimension at least two is indefinite
+(`PseudoInnerProductSpace.exists_isNull_of_coindex_eq_one`). -/
 theorem rank_le_one_or_forall_exists_isNull [FiniteDimensional ℝ E] [IsLorentzian I M] :
     Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k := by
   rcases le_or_gt 2 (finrank ℝ E) with h | h
-  · exact Or.inr fun x ↦ exists_isNull_of_index_eq_one (index_eq_one (I := I) x) h
+  · exact Or.inr fun x ↦ exists_isNull_of_coindex_eq_one (coindex_eq_one (I := I) x) h
   · left
     rw [← finrank_eq_rank]
     exact_mod_cast Nat.lt_succ_iff.mp h
@@ -100,17 +100,17 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
     (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     (∃ Λ : M → ℝ, IsLocallyConstant Λ ∧ ∀ x, cov.einsteinTensor x +
-        (Λ x • PseudoInnerProductSpace.innerSL :
+        (Λ x • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x) ↔
-      (∀ x (v : TangentSpace I x), inner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) ∧
+      (∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) ∧
       (∀ x (u v : TangentSpace I x), κ * T x u v = κ * T x v u) ∧
       (∀ x, MDiffAt (TB% (κ • T)) x) ∧ ∀ x, cov.divergenceBilin (κ • T) x = 0 := by
-  have hg (x : M) := mdifferentiableAt_innerSL (I := I) x
+  have hg (x : M) := mdifferentiableAt_pseudoInnerSL (I := I) x
   have hG (x : M) := mdifferentiableAt_einsteinTensor (cov := cov) x
   constructor
   · rintro ⟨Λ, hΛc, he⟩
     have hT : κ • T = cov.einsteinTensor + Λ • fun y ↦
-        (innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) := by
+        (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) := by
       funext y
       exact (he y).symm
     have hΛe (x : M) : Λ =ᶠ[𝓝 x] fun _ ↦ Λ x := hΛc.eventually_eq x
@@ -122,19 +122,19 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
         (he x)
       simp only [add_apply, smul_apply, smul_eq_mul, einsteinTensor_apply, hv, mul_zero,
         sub_zero] at h
-      rwa [innerSL_apply, hv, mul_zero, add_zero] at h
+      rwa [pseudoInnerSL_apply, hv, mul_zero, add_zero] at h
     · have huv := congrArg (fun B : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ B u v)
         (he x)
       have hvu := congrArg (fun B : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ B v u)
         (he x)
       simp only [add_apply, smul_apply, smul_eq_mul] at huv hvu
-      rw [← huv, ← hvu, hcov.einsteinTensor_comm ht x u v, innerSL_apply, innerSL_apply,
-        inner_comm u v]
+      rw [← huv, ← hvu, hcov.einsteinTensor_comm ht x u v, pseudoInnerSL_apply, pseudoInnerSL_apply,
+        real_pseudoInner_comm v u]
     · rw [hT]
       exact mdifferentiableAt_add_section (hG x) (hΛ x)
     · have hdg : cov.divergenceBilin (Λ • fun y ↦
-          (innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x = 0 := by
-        have := hcov.divergenceBilin_smul_innerSL (hΛd x)
+          (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x = 0 := by
+        have := hcov.divergenceBilin_smul_pseudoInnerSL (hΛd x)
         rw [(hΛe x).mvfderiv_eq, mvfderiv_const] at this
         exact this
       rw [hT, divergenceBilin_add (hG x) (hΛ x), divergenceBilin_einsteinTensor hcov ht, hdg,
@@ -144,21 +144,22 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
     set Φ : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
       cov.einsteinTensor - κ • T with hΦ
     set φ : M → ℝ := fun y ↦ metricTrace (Φ y) / finrank ℝ E with hφ
-    have hΦφ (y : M) : Φ y = φ y • (innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) := by
+    have hΦφ (y : M) : Φ y = φ y • (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ]
+      ℝ) := by
       have hs (u v : TangentSpace I y) : Φ y u v = Φ y v u := by
         simp only [hΦ, Pi.sub_apply, Pi.smul_apply, sub_apply, smul_apply,
           smul_eq_mul, hcov.einsteinTensor_comm ht y u v, hsym y u v]
-      have hn (v : TangentSpace I y) (hv : inner ℝ v v = 0) : Φ y v v = 0 := by
+      have hn (v : TangentSpace I y) (hv : pseudoInner ℝ v v = 0) : Φ y v v = 0 := by
         simp only [hΦ, Pi.sub_apply, Pi.smul_apply, sub_apply, smul_apply,
           smul_eq_mul, einsteinTensor_apply, hv, mul_zero, sub_zero, hRT y v hv, sub_self]
       obtain ⟨c, hc⟩ : ∃ c : ℝ, Φ y = c •
-          (innerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) := by
+          (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) := by
         rcases hiso with h | h
         · have h' : Module.rank ℝ (TangentSpace I y) ≤ 1 := h
-          exact exists_eq_smul_innerSL_of_rank_le_one h' (Φ y)
+          exact exists_eq_smul_pseudoInnerSL_of_rank_le_one h' (Φ y)
         · obtain ⟨k, hk⟩ := h y
-          exact exists_eq_smul_innerSL_of_isNull hs hk hn
-      exact eq_metricTrace_div_smul_innerSL hc
+          exact exists_eq_smul_pseudoInnerSL_of_isNull hs hk hn
+      exact eq_metricTrace_div_smul_pseudoInnerSL hc
     have hΦd (y : M) : MDiffAt (TB% Φ) y := mdifferentiableAt_sub_section (hG y) (hdiff y)
     have hφd (y : M) : MDifferentiableAt I 𝓘(ℝ) φ y := by
       have h := (mdifferentiableAt_sharpL_comp (hΦd y)).trace_bundle
@@ -173,9 +174,10 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
       have h1 : cov.divergenceBilin Φ y = 0 := by
         rw [hΦ, divergenceBilin_sub (hG y) (hdiff y), divergenceBilin_einsteinTensor hcov ht,
           hdiv y, sub_zero]
-      have h2 : Φ = fun z ↦ φ z • (innerSL : TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) :=
+      have h2 : Φ = fun z ↦ φ z • (pseudoInnerSL : TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ]
+        ℝ) :=
         funext hΦφ
-      rw [h2, hcov.divergenceBilin_smul_innerSL (hφd y)] at h1
+      rw [h2, hcov.divergenceBilin_smul_pseudoInnerSL (hφd y)] at h1
       exact h1
     have hφc : IsLocallyConstant φ := isLocallyConstant_of_mfderiv_eq_zero (fun z ↦ hφd z)
       fun z ↦ mvfderiv_eq_zero_iff.mp (hdφ z)
@@ -185,7 +187,7 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
     have huv := congrArg (fun B : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ ↦ B u v) h
     simp only [hΦ, Pi.sub_apply, Pi.smul_apply, sub_apply, smul_apply, smul_eq_mul] at huv
     simp only [add_apply, smul_apply, smul_eq_mul]
-    rw [innerSL_apply] at huv ⊢
+    rw [pseudoInnerSL_apply] at huv ⊢
     linarith
 
 /-- Einstein's equation is its null–null part plus conservation, on a preconnected manifold:
@@ -198,7 +200,7 @@ theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsPseudoM
     (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
     (∃ Λ : ℝ, cov.SatisfiesEinstein Λ κ T) ↔
-      (∀ x (v : TangentSpace I x), inner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) ∧
+      (∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) ∧
       (∀ x (u v : TangentSpace I x), κ * T x u v = κ * T x v u) ∧
       (∀ x, MDiffAt (TB% (κ • T)) x) ∧ ∀ x, cov.divergenceBilin (κ • T) x = 0 := by
   rw [← exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff hcov ht hiso κ T]
@@ -222,7 +224,7 @@ theorem exists_satisfiesEinstein_of_ricci_null [PreconnectedSpace M]
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTs : ∀ x (u v : TangentSpace I x), T x u v = T x v u) (hTd : ∀ x, MDiffAt (TB% T) x)
     (hTc : ∀ x, cov.divergenceBilin T x = 0)
-    (hRT : ∀ x (v : TangentSpace I x), inner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) :
+    (hRT : ∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) :
     ∃ Λ : ℝ, cov.SatisfiesEinstein Λ κ T :=
   (exists_satisfiesEinstein_iff hcov ht hiso κ T).2 ⟨hRT, fun x u v ↦ by rw [hTs x u v],
     fun x ↦ (mdifferentiableAt_const (c := κ)).smul_section (hTd x),
