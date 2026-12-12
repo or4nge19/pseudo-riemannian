@@ -81,6 +81,15 @@ injective form of the Poincaré–Volterra theorem (`Manifold.secondCountable_pr
 with no invariance of domain, and cutoffs near `A ∩ frontier K`, where `η` vanishes, reduce the
 formula to them.
 
+The other hypotheses on the form and the parametrization are forced as well, each by a datum on
+the half-plane meeting all the others: oddness, `η = 0` off `K`, injectivity, `hfr`, `hcov` and the
+outward-first condition, in the comparison of parametrizations
+(`DifferentialForm.BoundaryHypothesesWitness`) and in the Stokes formula on `M`
+(`DifferentialForm.MainHypothesesWitness`); compactness of `A ∩ K`, `η = 0` off `K`,
+injectivity and `hfr` in the integrability of the boundary density; continuity of
+`invFunOn h P` and compactness of `h '' P ∩ K` in the image theorem, by a fold of two half-planes
+onto the plane and by an open half-plane. The docstring of each statement names its witnesses.
+
 The Stokes formulas on `M` take `M` of class `C²`, since the local step pushes the form to the
 model along a chart, whose inverse must be `C²` for the pushed form to be `C¹`. `T2Space M`
 provides the finite partitions of unity and closed compact straightening neighbourhoods;
@@ -670,7 +679,11 @@ Lindelöf preimages of `K` and outward-first off chart-null sets, give the same 
 integrable or not. No polyhedrality is asked, `∂A` being locally a `C¹` hypersurface by the
 definition of `Manifold.regularBoundary`, nor compactness or Hausdorffness, and `M` is of class
 `C¹`. `IsLindelof (f ⁻¹' K)` holds whenever `M₀` is second countable
-(`HereditarilyLindelofSpace.isLindelof`). -/
+(`HereditarilyLindelofSpace.isLindelof`). Each hypothesis on `η` and `f` is forced, in
+`DifferentialForm.BoundaryHypothesesWitness`: `hodd` by `not_odd_ηe`, `hηK` by
+`not_eq_zero_of_notMem_empty`, `hfi` by `not_injOn_fd`, `hfr` by `not_hfr_Ahi`, `hcov` by
+`not_hcov_fc`, `hout` by `not_hout_neg`, and `hL` by
+`DifferentialForm.BoundarySideWitness.densityIntegral_pullback_ne`. -/
 theorem DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary
     {A K : Set M} (hK : IsClosed K)
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -1697,7 +1710,10 @@ an `H^k`-null set), oriented outward-first. Since `h^* σ` need not be `C¹`, th
 the polyhedral Stokes formula for approximable forms
 (`setIntegral_interior_eq_sum_sheets_of_tendsto`) to the pair `(h^* σ, h^* dσ)`, approximated by
 pull-backs along smooth approximations of `h` on convex cells
-(`exists_tendsto_pullback_of_convex`). -/
+(`exists_tendsto_pullback_of_convex`). `hhe`, `hPK` and `hL` are forced
+(`DifferentialForm.MainHypothesesWitness.not_continuousWithinAt_invFunOn_fold`,
+`DifferentialForm.ImageHypothesesWitness.not_isCompact_image_Aint_inter`,
+`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_image_polyhedron_ne`). -/
 theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
     {P R K : Set E} (hK : IsCompact K) (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
       (c : Fin a → Fin b → ℝ), P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -2690,7 +2706,11 @@ straightening neighbourhoods cover `A ∩ K`, and off the chart-null set, the sk
 bounds each chart piece by the area of its image
 (`DifferentialForm.integrableOn_chartDensity_of_hyperplane`).
 `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` asks `T2Space` only of an open
-`U ⊇ A ∩ K`. -/
+`U ⊇ A ∩ K`. Compactness of `A ∩ K`, `η = 0` off `K`, injectivity and `hfr` are forced
+(`DifferentialForm.BoundaryHypothesesWitness.not_isCompact_inter_univ`,
+`DifferentialForm.BoundaryHypothesesWitness.not_eq_zero_of_notMem_empty_ηd`,
+`DifferentialForm.MainHypothesesWitness.not_injOn_fp`,
+`DifferentialForm.MainHypothesesWitness.not_hfr_fq`). -/
 theorem DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Space
     {A K : Set M}
     {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
@@ -4384,7 +4404,10 @@ The proof splits `η` by a finite partition of unity into chart domains near `A 
 `DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space` to
 each piece, whose boundary density is dominated by that of `η`.
 `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback` asks `T2Space` only
-of an open `U ⊇ A ∩ K`. -/
+of an open `U ⊇ A ∩ K`. Each hypothesis on `η` and `f` is forced, in
+`DifferentialForm.MainHypothesesWitness`: `hodd` by `not_odd_ηe`, `hηK` by
+`not_eq_zero_of_notMem_empty`, `hfi` by `not_injOn_fd`, `hfr` by `not_hfr_fi`, `hcov` by
+`not_hcov_fc5` and `hout` by `not_hout_neg`. -/
 theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback_of_t2Space
     [T2Space M]
     {A K Z : Set M} (hK : IsClosed K)

@@ -28,8 +28,8 @@ component therefore asks only the regular-point hypotheses at which its formula 
 `R^θ_{ttθ}` and `R^φ_{ttφ}`, whose derivative terms read identically vanishing symbols, ask only
 `sin θ ≠ 0`. Elsewhere the readout `riemannInChartLM` uses the Fréchet derivative of the whole
 Christoffel map, so `f` differentiable near `r` and `f'` differentiable at `r` enter also the
-components without `f''`; every hypothesis asked is forced, with a countermodel in
-`tests/Counterexamples/StaticSphericalWitness.lean`.
+components without `f''`. Every hypothesis asked is forced; the docstring of each component
+names its countermodels (`StaticSphericalWitness`).
 
 ## Main definitions
 
