@@ -53,13 +53,13 @@ but has no `C¹` extension. Convexity is needed beyond polyhedral cones: on the 
 `{y ≤ 0} ∪ {x⁴ ≤ y}` of the plane, with nonempty interior, the map `x³ • 1_{y > 0}` is `C¹` within
 the set and agrees near the origin with no map `C¹` there
 (`Counterexample.ContDiffExtension.not_exists_contDiffAt` in `tests/Counterexamples`).
+In finite dimension, Whitney's `Convex.contDiffWithinAt_iff_exists_contDiffAt` covers every closed
+convex set, these cones included; the polyhedral statements here hold in every real normed space.
 
 ## TODO
 
 * Extension for `r = ∞`: Seeley's combination `∑ₖ aₖ φ(-bₖ ℓ(y)) f(y - (1 + bₖ) ℓ(y) v)` on
   `ℓ < 0`, with `∑ₖ aₖ (-bₖ) ^ j = 1` for every `j` and `∑ₖ |aₖ| bₖ ^ j < ∞`.
-* Extension within a closed convex set in finite dimension (Whitney), which covers the range of
-  every real model with corners.
 
 ## References
 
