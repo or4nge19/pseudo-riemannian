@@ -548,13 +548,19 @@ theorem ratio_smul_left (h : finrank ℝ V = Fintype.card ι) (c : ℝ) (σ ρ :
   obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
   rw [ratio_eq h _ ρ hb, ratio_eq h σ ρ hb, smul_apply, smul_eq_mul, mul_div_assoc]
 
-theorem ratio_neg_left (h : finrank ℝ V = Fintype.card ι) (σ ρ : Module.Density V ℝ ι) :
-    (-σ).ratio ρ = -σ.ratio ρ := by
-  rw [← neg_one_smul ℝ σ, ratio_smul_left h, neg_one_mul]
+omit [Fintype ι] [FiniteDimensional ℝ V] in
+/-- The ratio is read on a frame chosen from `ρ` alone, so it is odd in `σ` in every degree. -/
+theorem ratio_neg_left (σ ρ : Module.Density V ℝ ι) : (-σ).ratio ρ = -σ.ratio ρ := by
+  unfold ratio
+  split_ifs <;> simp [neg_div]
 
-theorem ratio_sub_left (h : finrank ℝ V = Fintype.card ι) (σ τ ρ : Module.Density V ℝ ι) :
+omit [Fintype ι] [FiniteDimensional ℝ V] in
+/-- The ratio is read on a frame chosen from `ρ` alone, so it is subtractive in `σ` in every
+degree. -/
+theorem ratio_sub_left (σ τ ρ : Module.Density V ℝ ι) :
     (σ - τ).ratio ρ = σ.ratio ρ - τ.ratio ρ := by
-  rw [sub_eq_add_neg, ratio_add_left h, ratio_neg_left h, ← sub_eq_add_neg]
+  unfold ratio
+  split_ifs <;> simp [sub_div]
 
 end Ratio
 

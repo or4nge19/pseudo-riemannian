@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.Calculus.TangentCone.Basic
-public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Tactic.LinearCombination
@@ -17,8 +17,8 @@ public import Mathlib.Tactic.Module
 
 `Submodule.tangentConeAt_subset`: a closed submodule contains its own tangent cone.
 `smul_mem_tangentConeAt`: the tangent cone is stable under the scalars.
-`Convex.add_mem_posTangentConeAt`: the positive tangent cone of a convex set at one of its points
-is stable under addition, so it is a convex cone.
+`Convex.add_mem_posTangentConeAt`: the positive tangent cone of a convex set is stable under
+addition, so it is a convex cone.
 -/
 
 @[expose] public section
@@ -44,11 +44,14 @@ open Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The positive tangent cone of a convex set at one of its points is stable under addition: the
-convex combinations of the approximating points stay in the set. -/
-theorem Convex.add_mem_posTangentConeAt {s : Set E} (hs : Convex ℝ s) {x y z : E} (hx : x ∈ s)
+/-- The positive tangent cone of a convex set is stable under addition: the convex combinations of
+the approximating points stay in the closure of the set. No hypothesis on the point is needed: off
+the closure the cone is empty. -/
+theorem Convex.add_mem_posTangentConeAt {s : Set E} (hs : Convex ℝ s) {x y z : E}
     (hy : y ∈ posTangentConeAt s x) (hz : z ∈ posTangentConeAt s x) :
     y + z ∈ posTangentConeAt s x := by
+  have hx : x ∈ closure s := mem_closure_of_nonempty_tangentConeAt ⟨y, hy⟩
+  rw [posTangentConeAt, ← tangentConeAt_closure] at hy hz ⊢
   obtain ⟨α, l, hl, a, d, hd, hds, had⟩ := exists_fun_of_mem_tangentConeAt hy
   obtain ⟨β, l', hl', b, d', hd', hds', hbd'⟩ := exists_fun_of_mem_tangentConeAt hz
   set C : α × β → NNReal := fun p ↦ a p.1 + b p.2 with hC
@@ -89,7 +92,7 @@ theorem Convex.add_mem_posTangentConeAt {s : Set E} (hs : Convex ℝ s) {x y z :
     · have hpos : (0 : ℝ) < C p := NNReal.coe_pos.2 (pos_iff_ne_zero.2 h0)
       have hsum : (a p.1 : ℝ) / C p + (b p.2 : ℝ) / C p = 1 := by
         rw [← add_div, ← NNReal.coe_add, div_self hpos.ne']
-      have hmem := hs hp hp' (div_nonneg (NNReal.coe_nonneg _) hpos.le)
+      have hmem := hs.closure hp hp' (div_nonneg (NNReal.coe_nonneg _) hpos.le)
         (div_nonneg (NNReal.coe_nonneg _) hpos.le) hsum
       have heq : ((a p.1 : ℝ) / C p) • (x + d p.1) + ((b p.2 : ℝ) / C p) • (x + d' p.2) =
           x + D p := by
