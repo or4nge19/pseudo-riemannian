@@ -46,6 +46,11 @@ parameters. The slice `t = t₀` carries the closed-FLRW initial data of
 * `PseudoRiemannian.FLRW.IsFriedmannScale.not_causalRel_of_conformalHorizon_lt`,
   `deformedData_eq_of_causalRel`: the deformation region is never seen.
 
+## Conventions
+
+The metric `g` keeps O'Neill's signature `(-, +, +, +)`; the causal relation is that of the
+spacetime metric `-g` (`PseudoRiemannian.negMetric`), so that its physical meaning is unchanged.
+
 ## TODO
 
 The developments of the deformed and of the FLRW data agree on the future domain of dependence
@@ -160,6 +165,7 @@ distance on the unit three-sphere is bounded by their conformal time difference.
 theorem arccos_inner_le_conformalTime_sub_of_causalRel
     {u v : timeAxis t₁} {x y : S³}
     (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
       CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (u, x) (v, y)) :
     arccos (inner ℝ (y : ℝ⁴) (x : ℝ⁴)) ≤ conformalTime s t₀ v - conformalTime s t₀ u := by
@@ -177,6 +183,7 @@ the polar angle of `x` from the pole is at most `r_* = [a √(Λ/3 - a⁻²)]⁻
 theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
     (hGρ : 0 ≤ G * ρ₀) {x : S³} {t : ℝ} (ht : t ∈ timeAxis t₁)
     (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
       CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole)) :
@@ -193,6 +200,7 @@ theorem not_causalRel_of_conformalHorizon_lt (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < 
     (hGρ : 0 ≤ G * ρ₀) {χ₀ : ℝ} (hχ : conformalHorizon Λ a < χ₀) {x : S³}
     (hx : χ₀ ≤ arccos ((x : ℝ⁴) 0)) {t : ℝ} (ht : t ∈ timeAxis t₁) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
     ¬ CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := fun hc ↦
@@ -225,6 +233,7 @@ theorem deformedData_eq_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) 
     (hsupp : ∀ i, tsupport (ψ i) ⊆ Ioo (a * Real.cos χ₁) (a * Real.cos χ₀)) (q p : Fin k → ℝ)
     {x : S³} {t : ℝ} (ht : t ∈ timeAxis t₁)
     (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
       CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole)) :

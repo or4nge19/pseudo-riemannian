@@ -18,7 +18,7 @@ A quadric immersion `ι : M → W` maps a manifold, in codimension one, into a l
 `⟪y, y⟫ = c ≠ 0` of a pseudo-inner product space `W`; it is `C^n` and an immersion in the sense
 of differentials (Mathlib's `IsDiffImmersionAt`). The position vector is normal, so the image
 of `dι` is `(ι x)^⊥`, which is nondegenerate: the induced form `⟪dι u, dι v⟫` is a metric, of
-index `index W - [c < 0]`.
+index `index W - [c < 0]` and coindex `coindex W - [0 < c]`.
 
 Every Levi-Civita connection of the induced metric is the tangential part of the ambient
 derivative (`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_apply_eq_inner_mvfderiv`), and
@@ -31,9 +31,10 @@ follow (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
 `CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`).
 
 Nothing depends on the signature of `W` or on the sign of `c`. Round spheres of radius `a`
-(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c > 0` in
-Minkowski space), anti-de Sitter space and hyperbolic space (`c < 0`) are all instances; the last
-three are pseudospheres `pseudosphere V c`.
+(`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c < 0` in
+Minkowski space of signature `(+, -, …, -)`), anti-de Sitter space (`c > 0` in coindex two) and
+hyperbolic space (`c < 0` in index one) are all instances; the last three are pseudospheres
+`pseudosphere V c`.
 
 ## Main definitions
 
@@ -55,7 +56,8 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `inner_mvfderiv_mvfderiv`: the normal part of `D_u (dι Y)` is `-⟪dι Y, dι u⟫`.
 * `smul`: `a • ι` is a quadric immersion into `⟪y, y⟫ = a² c`.
 * `inner_metric`, `isIsometricImmersion_metric`: the installed metric makes `ι` isometric.
-* `index_add_ite`: `index M + [c < 0] = index W`.
+* `index_add_ite`, `coindex_add_ite`: `index M + [c < 0] = index W` and
+  `coindex M + [0 < c] = coindex W`.
 * `mvfderiv_cov`: the **Gauss formula**.
 * `inner_cov_cov`: second covariant derivatives paired with a tangent vector.
 * `curvatureTensor_eq`, `hasConstantCurvature`: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`,
@@ -71,6 +73,10 @@ Round spheres, in `PseudoRiemannian`:
   curvature `1` and scalar curvature `n (n - 1)`.
 * `index_smul_coe_sphere`, `scalarCurvature_smul_coe_sphere`: the metric of the sphere of radius
   `a` is Riemannian, with scalar curvature `n (n - 1) / a²`.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -112,8 +118,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A _quadric immersion_ `ι : M → W` into a level set `⟪y, y⟫ = c ≠ 0` of a pseudo-inner
 product space: a `C^n` map which is an immersion in the sense of differentials, of codimension
 one, taking values in the quadric. The round sphere of radius `a` (`c = a²`), de Sitter space
-(`c = ℓ²` in a Lorentzian `W`), anti-de Sitter and hyperbolic space (`c = -ℓ²`) are the examples.
--/
+(`c = -ℓ²` in a Lorentzian `W`, of signature `(+, -, …, -)`), anti-de Sitter space and hyperbolic
+space are the examples. -/
 structure IsQuadricImmersion (n : ℕ∞ω) (ι : M → W) (c : ℝ) : Prop where
   /-- The immersion is `C^n`. -/
   contMDiff : ContMDiff I 𝓘(ℝ, W) n ι
@@ -314,9 +320,8 @@ variable {I} {n : ℕ∞ω} {c : ℝ} [FiniteDimensional ℝ E]
 
 public section
 
-/-- The index of a quadric: `index M + [c < 0] = index W`. A spacelike quadric (`c > 0`,
-e.g. de Sitter space in Minkowski space) keeps the index of `W`; a timelike one (`c < 0`, e.g.
-anti-de Sitter or hyperbolic space) loses one negative direction. -/
+/-- The index of a quadric: `index M + [c < 0] = index W`. A quadric with `c > 0` keeps the
+index of `W`; one with `c < 0` loses the negative normal direction. -/
 theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
     index I x + (if c < 0 then 1 else 0) = PseudoInnerProductSpace.index W := by
   have := h.finiteDimensional
@@ -325,6 +330,21 @@ theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
     (h.inner_mvfderiv x) (h.inner_self_ne_zero x) (by rw [h.finrank_eq]; rfl)
   rw [h.inner_self] at key
   exact key.symm
+
+/-- The coindex of a quadric: `coindex M + [0 < c] = coindex W`. A quadric with `c < 0` keeps the
+coindex of `W`, as de Sitter space in Minkowski space of coindex one does; one with `c > 0` loses
+the positive normal direction. -/
+theorem coindex_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+    coindex I x + (if 0 < c then 1 else 0) = PseudoInnerProductSpace.coindex W := by
+  have hi := h.index_add_ite hι x
+  have hM := coindex_add_index_eq_finrank (I := I) x
+  have hW := PseudoInnerProductSpace.coindex_add_index_eq_finrank W
+  rw [h.finrank_eq] at hW
+  rcases h.ne_zero.lt_or_gt with hc | hc
+  · simp only [hc, not_lt.mpr hc.le, ↓reduceIte] at hi ⊢
+    omega
+  · simp only [hc, not_lt.mpr hc.le, ↓reduceIte] at hi ⊢
+    omega
 
 /-! ### The Gauss formula -/
 

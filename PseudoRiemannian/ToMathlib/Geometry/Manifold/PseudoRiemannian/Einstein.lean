@@ -63,12 +63,14 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
 
 ## Conventions
 
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
+
 The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X,Y]`, the negative of O'Neill's
 (O'Neill, Lemma 3.35); Ricci and scalar curvature equal O'Neill's (Definitions 3.51 and 3.53,
 Remark 3.55). So `G` is O'Neill's Einstein gravitational tensor (Definition 12.1), and `G = κ T`
 with `Λ = 0` and `κ = 8π`, in geometrized units, is his Einstein equation (12.3). A Lorentzian
-metric has index one, signature `(-, +, …, +)` (`PseudoRiemannian.IsLorentzian`);
-`PseudoRiemannian.negMetric` transports the equation to `(+, -, …, -)`
+metric has coindex one, signature `(+, -, …, -)` (`PseudoRiemannian.IsLorentzian`);
+`PseudoRiemannian.negMetric` transports the equation to O'Neill's `(-, +, …, +)`
 (`CovariantDerivative.satisfiesEinstein_negMetric_iff`).
 
 ## Implementation notes

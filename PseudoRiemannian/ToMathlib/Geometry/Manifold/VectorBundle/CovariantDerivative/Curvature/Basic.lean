@@ -67,8 +67,9 @@ makes it a tensor, `CovariantDerivative.curvatureTensor`.
 * The Laplacian is `Δf = div (grad f)` (`CovariantDerivative.laplacian`, from
   `CovariantDerivative.divergence` and `PseudoRiemannian.gradient`), O'Neill's Definition 3.50.
   The geometer's Laplacian is its negative.
-* A Lorentzian metric has index `1`: signature `(-, +, …, +)`, "mostly plus", as in O'Neill
-  (`PseudoRiemannian.IsLorentzian`).
+* A Lorentzian metric has coindex `1`: signature `(+, -, …, -)`, "mostly minus"
+  (`PseudoRiemannian.IsLorentzian`). O'Neill uses the signature `(-, +, …, +)`; his statements
+  transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 

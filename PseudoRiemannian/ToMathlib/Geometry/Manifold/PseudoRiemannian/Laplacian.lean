@@ -39,7 +39,8 @@ signature: one operator, whatever the signature.
 
 The Laplacian is `Δf = div (grad f)`, as in O'Neill (Definition 3.50); on `ℝⁿ` it is
 `Σ ∂²f/∂xᵢ²`. The positive Laplacian `-div grad` of spectral geometry is its negative. In
-Lorentzian signature `Δ` is the d'Alembertian, `-∂²f/∂t² + Σ ∂²f/∂xᵢ²` on Minkowski spacetime.
+Lorentzian signature `Δ` is the d'Alembertian, `∂²f/∂t² - Σ ∂²f/∂xᵢ²` on Minkowski spacetime
+`dt² - Σ dxᵢ²`.
 
 ## References
 

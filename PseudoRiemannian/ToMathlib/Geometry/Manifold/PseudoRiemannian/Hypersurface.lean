@@ -87,7 +87,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A _unit normal field_ of sign `ε` along a map `ι : M → N` of codimension one
 (O'Neill, Definitions 4.16 and 4.18): a smooth section `ν` of `ι^* TN` orthogonal to the image of
 `dι`, with `⟪ν, ν⟫ = ε = ±1`. A hypersurface with a global unit normal is two-sided; a spacelike
-hypersurface of a Lorentzian manifold has `ε = -1`, a timelike one `ε = 1`. -/
+hypersurface of a Lorentzian manifold, of signature `(+, -, …, -)`, has `ε = 1`, a timelike one
+`ε = -1`, and the signs are exchanged in O'Neill's signature `(-, +, …, +)`. -/
 structure IsUnitNormal (ι : C^1⟮I, M; J, N⟯) (ν : Π x, ((ι : M → N) *ᵖ (TangentSpace J)) x)
     (ε : ℝ) : Prop where
   /-- The normal is orthogonal to the tangent space. -/

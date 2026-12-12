@@ -16,7 +16,8 @@ The closed Robertson–Walker spacetime `-dt² + a(t)² g_{S³}` on `J × S³`, 
 `J ⊆ ℝ` and a positive `C^n` scale factor `a` on `J`, is the warped product of the time axis
 `(J, -dt²)` (`base`) and the round unit sphere `S³` of a four-dimensional inner product space,
 whose metric `PseudoRiemannian.sphere.metric` is a global instance (O'Neill, Definition 12.7,
-`k = 1`). It is a `C^n` metric, time-oriented by the unit timelike field `∂_t` (`unitTime`). On
+`k = 1`). It is a `C^n` metric, time-oriented by the unit field `∂_t` (`unitTime`), of square `-1`,
+timelike in O'Neill's signature `(-, +, +, +)` and for the spacetime metric `-g`. On
 the time axis `da(∂_t)` and the Hessian `H^a(∂_t, ∂_t)` are the ordinary derivatives `a'` and
 `a''`. In general relativity, Einstein's equation of this metric for a perfect fluid comoving with
 `∂_t` is the pair of Friedmann equations `3 (a'² + 1) / a² - Λ = κ ρ` and
@@ -26,7 +27,7 @@ the time axis `da(∂_t)` and the Hessian `H^a(∂_t, ∂_t)` are the ordinary d
 
 * `PseudoRiemannian.RobertsonWalker.timeForm`: the form `-dt²` on the line.
 * `PseudoRiemannian.RobertsonWalker.base J`: the time axis `(J, -dt²)`.
-* `PseudoRiemannian.RobertsonWalker.unitTime J`: the unit timelike field `∂_t`.
+* `PseudoRiemannian.RobertsonWalker.unitTime J`: the unit field `∂_t`, of square `-1`.
 * `PseudoRiemannian.RobertsonWalker.metric J ha ha0`: the metric `-dt² + a(t)² g_{S³}`.
 
 ## Main statements
@@ -77,7 +78,7 @@ variable (J : Opens ℝ)
   J.metricOfContDiffOn timeForm (fun _ u v ↦ by rw [timeForm_apply, timeForm_apply, mul_comm])
     (fun _ u hu ↦ by simpa [timeForm_apply] using hu 1) contDiffOn_const
 
-/-- The unit timelike field `∂_t`. -/
+/-- The unit field `∂_t`, of square `-1`. -/
 @[expose] noncomputable def unitTime (b : J) : TangentSpace 𝓘(ℝ, ℝ) b :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ) b).symm 1
 
@@ -116,7 +117,7 @@ theorem inner_unitTime_left (b : J) (w : TangentSpace 𝓘(ℝ, ℝ) b) :
     pseudoInner ℝ (unitTime J b) w = -tangentSpaceCastModel 𝓘(ℝ, ℝ) b w := by
   rw [hg, unitTime, ContinuousLinearEquiv.apply_symm_apply, timeForm_apply, one_mul]
 
-/-- `∂_t` is a unit timelike field. -/
+/-- `∂_t` has square `-1`. -/
 theorem inner_unitTime_self (b : J) : pseudoInner ℝ (unitTime J b) (unitTime J b) = -1 := by
   rw [inner_unitTime_left hg, unitTime, ContinuousLinearEquiv.apply_symm_apply]
 

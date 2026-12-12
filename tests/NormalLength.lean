@@ -14,10 +14,10 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Normal-neighbourhood proper time
 
-The comparison applies to the intrinsic de Sitter surface with its native Levi-Civita
-connection. In Minkowski signature a bent polynomial curve starts timelike and ends with
-null velocity. A small copy fits inside the constructed normal neighbourhood and satisfies
-the radial comparison.
+The comparison applies to the intrinsic de Sitter surface, for its spacetime metric `-g` (its
+metric `g` has index one), with the native Levi-Civita connection. In Minkowski signature
+`(+, -)` a bent polynomial curve starts timelike and ends with null velocity. A small copy fits
+inside the constructed normal neighbourhood and satisfies the radial comparison.
 -/
 
 open Set Metric CovariantDerivative PseudoRiemannian NormedSpace
@@ -29,8 +29,10 @@ namespace NormalLengthTest
 
 open PseudoRiemannian.JT in
 /-- Every timelike competitor in a normal neighbourhood of a de Sitter point is bounded
-by the radial exponential curve. No extrinsic isometry is supplied to the theorem. -/
+by the radial exponential curve, for the spacetime metric `-g`. No extrinsic isometry is supplied
+to the theorem. -/
 example (p : dS₂) :
+    letI := negMetric (𝓡 2) dS₂
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (𝓡 2)
         (EuclideanSpace ℝ (Fin 2)) dS₂ 2,
       Φ.source = ball 0 r ∧
@@ -43,10 +45,11 @@ example (p : dS₂) :
           (show TangentSpace (𝓡 2) p from Φ.symm (γ b)) ∧
         lorentzianLength (𝓡 2) γ a b ≤
           lorentzianLength (𝓡 2) (fun t : ℝ ↦ Φ (t • Φ.symm (γ b))) 0 1 := by
+  let _ := negMetric (𝓡 2) dS₂
   have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := dS₂) (𝓡 2)
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
     hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike (n := 2) (by norm_num) p
-      (PseudoRiemannian.index_eq_one p)
+      (PseudoRiemannian.coindex_eq_one p)
   refine ⟨r, hr, Φ, hΦs, hΦ, fun T γ a b h hγa hγU ↦ ?_⟩
   have hc := hcomp γ a b h.1 h.2.1 hγa hγU (h.2.2 a (left_mem_Icc.mpr h.1.le)).1
     (fun s hs ↦ (h.2.2 s (Ioo_subset_Icc_self hs)).isFutureCausal.1)
@@ -71,15 +74,15 @@ example :
       Φ.source = ball 0 r ∧
       (Φ : P → P) = (fun w ↦ (pseudoLeviCivitaConnection I P).exp ⟨(0 : P), w⟩) ∧
       ∃ c > (0 : ℝ),
-        let γ : ℝ → P := fun s ↦ c • (s ^ 2 / 2, s)
+        let γ : ℝ → P := fun s ↦ c • (s, s ^ 2 / 2)
         MapsTo γ (Icc 0 1) Φ.target ∧
         pseudoInner ℝ (velocity I γ 1).2 (velocity I γ 1).2 = 0 ∧
         lorentzianLength I γ 0 1 ≤
           lorentzianLength I (fun t : ℝ ↦ Φ (t • Φ.symm (γ 1))) 0 1 := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
-  have hp : PseudoInnerProductSpace.index (TangentSpace I (0 : P)) = 1 := by
-    change PseudoInnerProductSpace.index P = 1
-    rw [PseudoInnerProductSpace.index_prodDiff]
+  have hp : PseudoInnerProductSpace.coindex (TangentSpace I (0 : P)) = 1 := by
+    change PseudoInnerProductSpace.coindex P = 1
+    rw [PseudoInnerProductSpace.coindex_prodDiff]
     simp
   have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := P) I
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
@@ -90,15 +93,15 @@ example :
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp Φ.open_target 0 htarget
   let c := ε / 2
   have hc : 0 < c := by dsimp [c]; positivity
-  let γ : ℝ → P := fun s ↦ c • (s ^ 2 / 2, s)
+  let γ : ℝ → P := fun s ↦ c • (s, s ^ 2 / 2)
   have hγ : ContMDiff 𝓘(ℝ) I 1 γ := (by fun_prop : ContDiff ℝ 1 γ).contMDiff
-  have hd (s : ℝ) : HasDerivAt γ (c • (s, 1)) s := by
+  have hd (s : ℝ) : HasDerivAt γ (c • (1, s)) s := by
     have h₁ : HasDerivAt (fun u : ℝ ↦ u ^ 2 / 2) s s := by
       convert ((hasDerivAt_id s).pow 2).div_const 2 using 1 <;>
         first | rfl | (dsimp; ring)
-    exact (HasDerivAt.prodMk h₁ (hasDerivAt_id s)).const_smul c
+    exact (HasDerivAt.prodMk (hasDerivAt_id s) h₁).const_smul c
   have hnorm (s : ℝ) : pseudoInner ℝ (velocity I γ s).2 (velocity I γ s).2 =
-      c ^ 2 * (s ^ 2 - 1) := by
+      c ^ 2 * (1 - s ^ 2) := by
     rw [velocity_model_space, (hd s).deriv, inner_model]
     simp only [ContinuousLinearEquiv.apply_symm_apply, Prod.smul_mk, smul_eq_mul]
     ring
@@ -106,27 +109,25 @@ example :
     intro s hs
     apply hball
     rw [mem_ball_zero_iff]
-    change ‖c • ((s ^ 2 / 2, s) : P)‖ < ε
+    change ‖c • ((s, s ^ 2 / 2) : P)‖ < ε
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos hc]
-    have hunit : ‖((s ^ 2 / 2, s) : P)‖ ≤ 1 := by
-      rw [Prod.norm_def, max_le_iff, Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonneg (by positivity : 0 ≤ s ^ 2 / 2), abs_of_nonneg hs.1]
-      exact ⟨by nlinarith [mul_nonneg hs.1 (sub_nonneg.mpr hs.2)], hs.2⟩
+    have hunit : ‖((s, s ^ 2 / 2) : P)‖ ≤ 1 := by
+      rw [Prod.norm_def, max_le_iff, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hs.1,
+        abs_of_nonneg (by positivity : 0 ≤ s ^ 2 / 2)]
+      exact ⟨hs.2, by nlinarith [mul_nonneg hs.1 (sub_nonneg.mpr hs.2)]⟩
     exact (mul_le_mul_of_nonneg_left hunit hc.le).trans_lt (by dsimp [c]; linarith)
   have htime : PseudoInnerProductSpace.IsTimelike (velocity I γ 0).2 := by
-    change pseudoInner ℝ (velocity I γ 0).2 (velocity I γ 0).2 < 0
-    rw [hnorm]
+    rw [PseudoInnerProductSpace.IsTimelike, hnorm]
     nlinarith [sq_pos_of_pos hc]
   have hcausal (s : ℝ) (hs : s ∈ Ioc 0 1) :
       PseudoInnerProductSpace.IsCausal (velocity I γ s).2 := by
     refine ⟨?_, ?_⟩
     · rw [hnorm]
-      exact mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c)
-        (by nlinarith [mul_nonneg hs.1.le (sub_nonneg.mpr hs.2)])
+      exact mul_nonneg (sq_nonneg c) (by nlinarith [mul_nonneg hs.1.le (sub_nonneg.mpr hs.2)])
     · intro hv
       rw [velocity_model_space, (hd s).deriv] at hv
       have he := congrArg (fun v : TangentSpace I (γ s) ↦
-        (fromTangentSpace (𝕜 := ℝ) (γ s) v).2) hv
+        (fromTangentSpace (𝕜 := ℝ) (γ s) v).1) hv
       exact hc.ne' (by simpa using he)
   refine ⟨r, hr, Φ, hΦs, hΦ, c, hc, hγU, ?_, ?_⟩
   · rw [hnorm]; ring

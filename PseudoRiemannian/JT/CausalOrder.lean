@@ -18,7 +18,7 @@ and `PseudoRiemannian.TimeOrientation.ChronoRel` (`≪`) applied to `ambientTime
 future causal (timelike) segments, the causality relations of O'Neill, Chapter 14. Two points of
 the hyperboloid are related exactly when their embedding product is at least one:
 * `p ≤ q` iff `q = p`, or `η (p, q) ≥ 1` and `X⁰` increases from `p` to `q`, that is, `q - p` is
-  future causal in `(ℝ³, η)` (`causalRel_ambientTime_iff`);
+  future causal in `(ℝ³, -η)` (`causalRel_ambientTime_iff`);
 * `p ≪ q` iff `η (p, q) > 1` and `X⁰` increases, that is, `q - p` is future timelike
   (`chronoRel_ambientTime_iff`).
 
@@ -57,6 +57,12 @@ it iff `u w < 1` (`exists_causalRel_nullBranch_iff`).
 * `not_causalRel_antipodal_branch`: antipodal branches are causally disconnected.
 * `eq_branch_or_eq_neg_branch`: a plane section is the union of two antipodal branches.
 * `exists_causalRel_nullBranch_iff`: the signalling criterion `u w < 1`.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`. The causal
+relations are those of the spacetime metric `-g` of `dS₂` (`PseudoRiemannian.negMetric`), and the
+ambient causal predicates those of `-η` (`PseudoRiemannian.JT.negη`); `η` and `g` are unchanged.
 
 ## References
 
@@ -192,22 +198,27 @@ curve of `dS₂`. -/
 theorem isFutureTimelikeCurve_of_hasDerivAt {γ : ℝ → dS₂} {a b : ℝ} (hab : a < b)
     (hγ : ContMDiff 𝓘(ℝ) (𝓡 2) 1 γ) {u : ℝ → Fin 3 → ℝ}
     (hd : ∀ s ∈ Icc a b, HasDerivAt (fun s ↦ (γ s : Fin 3 → ℝ)) (u s) s)
-    (hu : ∀ s ∈ Icc a b, IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) (u s)) :
+    (hu : ∀ s ∈ Icc a b, letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) (u s)) :
+    letI := negMetric (𝓡 2) dS₂
     IsFutureTimelikeCurve (𝓡 2) ambientTime γ a b := by
-  have hc := isFutureCausalCurve_of_hasDerivAt (T := ambientTime) (t := Pi.single 0 1)
-    isIsometricImmersion_coe_pseudosphere inner_mvfderiv_coe_single hab hγ hd
-    fun s hs ↦ (hu s hs).isFutureCausal
+  have hc := (letI := negMetric (𝓡 2) dS₂; letI := negη;
+    isFutureCausalCurve_of_hasDerivAt (T := ambientTime) (t := Pi.single 0 1)
+      isIsometricImmersion_coe_dS2_neg inner_mvfderiv_coe_single_neg hab hγ hd
+      fun s hs ↦ (hu s hs).isFutureCausal)
   refine ⟨hab, hγ, fun s hs ↦ ⟨?_, (hc.2.2 s hs).2⟩⟩
   have e := (hasDerivAt_comp_velocity ((contMDiff_coe_pseudosphere (m := 1) (γ s)).mdifferentiableAt
     one_ne_zero) ((hγ s).mdifferentiableAt one_ne_zero)).unique (hd s hs)
   have hv := inner_mvfderiv_coe_dS2 (γ s) (velocity (𝓡 2) γ s).2 (velocity (𝓡 2) γ s).2
   rw [e] at hv
-  exact lt_of_eq_of_lt hv.symm (hu s hs).1
+  exact isTimelike_rescale_neg_iff.mpr
+    (lt_of_eq_of_lt hv.symm (isTimelike_rescale_neg_iff.mp (hu s hs).1))
 
 /-- A future null line `x + s v`, `v ⊥ x`, runs in `dS₂` from `x` to `x + v`. -/
 theorem causalRel_add_of_null (x : dS₂) {v : Fin 3 → ℝ} (hxv : associated η (x : Fin 3 → ℝ) v = 0)
-    (hv : η v = 0) (hfut : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) v)
-    (hmem : (x : Fin 3 → ℝ) + v ∈ dS₂) : ambientTime.CausalRel x ⟨_, hmem⟩ := by
+    (hv : η v = 0) (hfut : letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) v)
+    (hmem : (x : Fin 3 → ℝ) + v ∈ dS₂) :
+    letI := negMetric (𝓡 2) dS₂
+    ambientTime.CausalRel x ⟨_, hmem⟩ := by
   have hS (s : ℝ) : (x : Fin 3 → ℝ) + s • v ∈ dS₂ :=
     pseudosphere.add_smul_mem x.2 ((inner_eq_associated_η _ _).trans hxv)
       ((inner_eq_associated_η _ _).trans ((associated_eq_self_apply _ _ _).trans hv)) s
@@ -216,14 +227,15 @@ theorem causalRel_add_of_null (x : dS₂) {v : Fin 3 → ℝ} (hxv : associated 
       (by fun_prop : ContDiff ℝ 1 fun s : ℝ ↦ (x : Fin 3 → ℝ) + s • v).contMDiff hS
   have hd (s : ℝ) : HasDerivAt (fun s : ℝ ↦ (x : Fin 3 → ℝ) + s • v) v s := by
     simpa using ((hasDerivAt_id s).smul_const v).const_add (x : Fin 3 → ℝ)
-  have hc := isFutureCausalCurve_of_hasDerivAt (T := ambientTime) (t := Pi.single 0 1)
-    isIsometricImmersion_coe_pseudosphere inner_mvfderiv_coe_single zero_lt_one hγ
-    (fun s _ ↦ hd s) (fun _ _ ↦ hfut)
+  have hc := (letI := negMetric (𝓡 2) dS₂; letI := negη;
+    isFutureCausalCurve_of_hasDerivAt (T := ambientTime) (t := Pi.single 0 1)
+      isIsometricImmersion_coe_dS2_neg inner_mvfderiv_coe_single_neg zero_lt_one hγ
+      (fun s _ ↦ hd s) (fun _ _ ↦ hfut))
   have h0 : codRestrict (fun s : ℝ ↦ (x : Fin 3 → ℝ) + s • v) _ hS 0 = x :=
     Subtype.ext (by simp)
   have h1 : codRestrict (fun s : ℝ ↦ (x : Fin 3 → ℝ) + s • v) _ hS 1 = ⟨_, hmem⟩ :=
     Subtype.ext (by simp)
-  have h := hc.causalRel
+  have h := (letI := negMetric (𝓡 2) dS₂; hc.causalRel)
   rw [h0, h1] at h
   exact h
 
@@ -231,7 +243,7 @@ theorem causalRel_add_of_null (x : dS₂) {v : Fin 3 → ℝ} (hxv : associated 
 `τ = e₀ + X⁰ x`. -/
 theorem exists_isFutureCausal_null (x : dS₂) :
     ∃ n : Fin 3 → ℝ, associated η (x : Fin 3 → ℝ) n = 0 ∧ η n = 0 ∧
-      IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) n := by
+      (letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) n) := by
   have hx := mem_dS2_iff.mp x.2
   set τ : Fin 3 → ℝ := Pi.single 0 1 + (x : Fin 3 → ℝ) 0 • (x : Fin 3 → ℝ) with hτ
   have hxτ : associated η (x : Fin 3 → ℝ) τ = 0 := by
@@ -252,33 +264,38 @@ theorem exists_isFutureCausal_null (x : dS₂) :
   have hτ0 : 0 < τ 0 := by
     simp only [hτ, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same]
     nlinarith [mul_self_nonneg ((x : Fin 3 → ℝ) 0)]
-  have hτfut : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) τ :=
+  have hτfut : letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) τ :=
     isFutureTimelike_single_iff.2 ⟨by rw [hτη]; nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)], hτ0⟩
   have hpair : associated η (τ + killingGen τ x) τ = η τ := by
     rw [LinearMap.map_add₂, hστ, add_zero, associated_eq_self_apply]
-  have hcaus : IsCausal (τ + killingGen τ x) := by
-    refine ⟨le_of_eq (by rw [inner_eq_associated_η, associated_eq_self_apply, hn]), fun h ↦ ?_⟩
+  have hcaus : letI := negη; IsCausal (τ + killingGen τ x) := by
+    refine ⟨le_of_eq (by rw [inner_negη_self, hn, neg_zero]), fun h ↦ ?_⟩
     rw [h, map_zero, LinearMap.zero_apply, hτη] at hpair
     nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)]
   refine ⟨τ + killingGen τ x, ?_, hn, ?_⟩
   · rw [map_add, hxτ, associated_isSymm, hσx, add_zero]
-  · exact (isFutureCausal_congr index_eq_one isTimelike_single hτfut).2
-      ⟨hcaus, by rw [inner_eq_associated_η, hpair, hτη]; nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)]⟩
+  · exact (letI := negη;
+      (isFutureCausal_congr coindex_negη isTimelike_single hτfut).2
+        ⟨hcaus, by rw [inner_negη, hpair, hτη]; nlinarith [sq_nonneg ((x : Fin 3 → ℝ) 0)]⟩)
 
-/-- A causal vector pairing negatively with a future causal vector of `(ℝ³, η)` is future
+/-- A causal vector of `(ℝ³, -η)` with `η (w, n) < 0` for a future causal `n` is future
 causal. -/
 theorem isFutureCausal_of_associated_η_neg {n w : Fin 3 → ℝ}
-    (hn : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) n) (hw : IsCausal w)
-    (h : associated η w n < 0) : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) w := by
-  rcases hw.isFutureCausal_or_neg index_eq_one isTimelike_single with h' | h'
+    (hn : letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) n)
+    (hw : letI := negη; IsCausal w) (h : associated η w n < 0) :
+    letI := negη
+    IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) w := by
+  let _ := negη
+  rcases hw.isFutureCausal_or_neg coindex_negη isTimelike_single with h' | h'
   · exact h'
-  · have hle := h'.inner_nonpos index_eq_one isTimelike_single hn
-    rw [pseudoInner_neg_left, inner_eq_associated_η] at hle
+  · have hle := h'.inner_nonneg coindex_negη isTimelike_single hn
+    rw [pseudoInner_neg_left, inner_negη] at hle
     exact absurd h (by linarith)
 
 /-- A future timelike displacement is reached by two null segments `p → r → q`. -/
 theorem causalRel_ambientTime_of_isFutureTimelike {p q : dS₂}
-    (h : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) :
+    (h : letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) :
+    letI := negMetric (𝓡 2) dS₂
     ambientTime.CausalRel p q := by
   obtain ⟨n, hpn, hn, hnfut⟩ := exists_isFutureCausal_null p
   have hpq := η_sub_dS2 p q
@@ -286,8 +303,10 @@ theorem causalRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   have hqn : associated η ((q : Fin 3 → ℝ) - p) n = associated η n q := by
     rw [LinearMap.map_sub₂, hpn, sub_zero, associated_isSymm]
   have hnq : associated η n (q : Fin 3 → ℝ) < 0 := by
-    rw [← hqn, ← inner_eq_associated_η]
-    exact h.isFutureCausal.inner_neg_of_isTimelike index_eq_one isTimelike_single h.1 hnfut
+    have h' := (letI := negη;
+      h.isFutureCausal.inner_pos_of_isTimelike coindex_negη isTimelike_single h.1 hnfut)
+    rw [inner_negη, hqn] at h'
+    linarith
   set s := (1 - associated η (p : Fin 3 → ℝ) q) / associated η n (q : Fin 3 → ℝ)
   have hs : 0 < s := div_pos_of_neg_of_neg (by linarith) hnq
   have hpn' : associated η (p : Fin 3 → ℝ) (s • n) = 0 := by rw [map_smul, hpn, smul_zero]
@@ -295,7 +314,7 @@ theorem causalRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   have hrmem : (p : Fin 3 → ℝ) + s • n ∈ dS₂ :=
     pseudosphere.add_smul_mem p.2 ((inner_eq_associated_η _ _).trans hpn)
       ((inner_eq_associated_η _ _).trans ((associated_eq_self_apply _ _ _).trans hn)) s
-  have h1 := causalRel_add_of_null p hpn' hsn (hnfut.smul hs) hrmem
+  have h1 := causalRel_add_of_null p hpn' hsn (letI := negη; hnfut.smul hs) hrmem
   have hrq : associated η ((p : Fin 3 → ℝ) + s • n) q = 1 := by
     rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
     simp only [s, div_mul_cancel₀ _ hnq.ne]
@@ -311,9 +330,10 @@ theorem causalRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   have hne : (q : Fin 3 → ℝ) - (p + s • n) ≠ 0 := fun h0 ↦ by
     rw [h0, map_zero, LinearMap.zero_apply] at hqr
     exact hnq.ne hqr.symm
-  have hvfut : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - (p + s • n)) :=
+  have hvfut : letI := negη
+      IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - (p + s • n)) :=
     isFutureCausal_of_associated_η_neg hnfut
-      ⟨le_of_eq (by rw [inner_eq_associated_η, associated_eq_self_apply, hv]), hne⟩
+      ⟨le_of_eq (by rw [inner_negη_self, hv, neg_zero]), hne⟩
       (by rw [hqr]; exact hnq)
   have hqmem : ((p : Fin 3 → ℝ) + s • n) + ((q : Fin 3 → ℝ) - (p + s • n)) ∈ dS₂ := by
     rw [add_sub_cancel]
@@ -321,12 +341,14 @@ theorem causalRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   have h2 := causalRel_add_of_null ⟨_, hrmem⟩ hrv hv hvfut hqmem
   have hq : (⟨_, hqmem⟩ : dS₂) = q := Subtype.ext (add_sub_cancel _ _)
   rw [hq] at h2
-  exact PseudoRiemannian.CausalRel.trans h1 h2
+  exact (letI := negMetric (𝓡 2) dS₂; PseudoRiemannian.CausalRel.trans h1 h2)
 
 /-- A future null displacement is a null segment `p + s (q - p)`. -/
 theorem causalRel_ambientTime_of_null {p q : dS₂}
-    (h : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p))
-    (hnull : η ((q : Fin 3 → ℝ) - p) = 0) : ambientTime.CausalRel p q := by
+    (h : letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p))
+    (hnull : η ((q : Fin 3 → ℝ) - p) = 0) :
+    letI := negMetric (𝓡 2) dS₂
+    ambientTime.CausalRel p q := by
   have hpq1 : associated η (p : Fin 3 → ℝ) q = 1 := by linarith [η_sub_dS2 p q]
   have hpv : associated η (p : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p) = 0 := by
     rw [map_sub, hpq1, associated_eq_self_apply, mem_dS2_iff.mp p.2, sub_self]
@@ -341,18 +363,19 @@ theorem causalRel_ambientTime_of_null {p q : dS₂}
 /-! ### The causal and chronological futures of a point -/
 
 /-- The causal future of a point of `dS₂`, ambient form: `p ≤ q` iff `q = p` or `q - p` is
-future causal in `(ℝ³, η)`. -/
+future causal in `(ℝ³, -η)`. -/
 theorem causalRel_ambientTime_iff_isFutureCausal {p q : dS₂} :
-    ambientTime.CausalRel p q ↔
-      q = p ∨ IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p) := by
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.CausalRel p q) ↔
+      q = p ∨ (letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) := by
   constructor
   · intro h
-    rcases PseudoRiemannian.CausalRel.eq_or_isFutureCausal_sub index_eq_one isTimelike_single
-      isIsometricImmersion_coe_pseudosphere inner_mvfderiv_coe_single h with h | h
+    rcases (letI := negMetric (𝓡 2) dS₂; letI := negη;
+      PseudoRiemannian.CausalRel.eq_or_isFutureCausal_sub coindex_negη isTimelike_single
+        isIsometricImmersion_coe_dS2_neg inner_mvfderiv_coe_single_neg h) with h | h
     · exact .inl (Subtype.ext h)
     · exact .inr h
   rintro (rfl | h)
-  · exact PseudoRiemannian.CausalRel.refl _
+  · exact (letI := negMetric (𝓡 2) dS₂; PseudoRiemannian.CausalRel.refl _)
   rcases (isFutureCausal_single_iff.1 h).1.lt_or_eq with hlt | hnull
   · exact causalRel_ambientTime_of_isFutureTimelike
       (isFutureTimelike_single_iff.2 ⟨hlt, (isFutureCausal_single_iff.1 h).2⟩)
@@ -361,7 +384,7 @@ theorem causalRel_ambientTime_iff_isFutureCausal {p q : dS₂} :
 /-- The causal future of a point of `dS₂`: `p ≤ q` iff `q = p`, or
 `η (p, q) ≥ 1` and `X⁰` increases from `p` to `q`. -/
 theorem causalRel_ambientTime_iff {p q : dS₂} :
-    ambientTime.CausalRel p q ↔
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.CausalRel p q) ↔
       q = p ∨ (1 ≤ associated η (p : Fin 3 → ℝ) q ∧ (p : Fin 3 → ℝ) 0 < (q : Fin 3 → ℝ) 0) := by
   rw [causalRel_ambientTime_iff_isFutureCausal, isFutureCausal_single_iff, η_sub_dS2,
     Pi.sub_apply, sub_pos]
@@ -370,7 +393,8 @@ theorem causalRel_ambientTime_iff {p q : dS₂} :
 /-- The timelike geodesic of `dS₂` reaches a future timelike displacement: for `q - p` future
 timelike, `cosh s p + sinh s w` runs from `p` to `q` with velocity in the timecone of `q - p`. -/
 theorem chronoRel_ambientTime_of_isFutureTimelike {p q : dS₂}
-    (h : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) :
+    (h : letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) :
+    letI := negMetric (𝓡 2) dS₂
     ambientTime.ChronoRel p q := by
   have hp := mem_dS2_iff.mp p.2
   have hq := mem_dS2_iff.mp q.2
@@ -419,13 +443,14 @@ theorem chronoRel_ambientTime_of_isFutureTimelike {p q : dS₂}
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       associated_eq_self_apply, hp, hw, hpw, hwp]
     ring
-  have hu (s : ℝ) : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ)
-      (Real.sinh s • (p : Fin 3 → ℝ) + Real.cosh s • w) := by
-    refine (isFutureTimelike_congr index_eq_one isTimelike_single.isCausal h).2 ⟨?_, ?_⟩
-    · rw [IsTimelike, inner_eq_associated_η, associated_eq_self_apply, η_smul_add_smul hpw, hp,
-        hw]
+  have hu (s : ℝ) : letI := negη
+      IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ)
+        (Real.sinh s • (p : Fin 3 → ℝ) + Real.cosh s • w) := by
+    let _ := negη
+    refine (isFutureTimelike_congr coindex_negη isTimelike_single.isCausal h).2 ⟨?_, ?_⟩
+    · rw [IsTimelike, inner_negη_self, η_smul_add_smul hpw, hp, hw]
       nlinarith [Real.cosh_sq_sub_sinh_sq s]
-    · rw [inner_eq_associated_η, hpair]
+    · rw [inner_negη, hpair]
       nlinarith [Real.sinh_lt_cosh s, Real.cosh_pos s]
   have hcurve := isFutureTimelikeCurve_of_hasDerivAt (Real.arsinh_pos_iff.2 hk) hγ
     (fun s _ ↦ hd s) (fun s _ ↦ hu s)
@@ -434,24 +459,25 @@ theorem chronoRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   have hσ : codRestrict (fun s : ℝ ↦ Real.cosh s • (p : Fin 3 → ℝ) + Real.sinh s • w) _ hS
       (Real.arsinh k) = q :=
     Subtype.ext (by rw [val_codRestrict_apply, hcosh, Real.sinh_arsinh, hkw, add_sub_cancel])
-  have hrel := hcurve.chronoRel
+  have hrel := (letI := negMetric (𝓡 2) dS₂; hcurve.chronoRel)
   rw [h0, hσ] at hrel
   exact hrel
 
 /-- The chronological future of a point of `dS₂`, ambient form: `p ≪ q` iff `q - p` is future
-timelike in `(ℝ³, η)`. -/
+timelike in `(ℝ³, -η)`. -/
 theorem chronoRel_ambientTime_iff_isFutureTimelike {p q : dS₂} :
-    ambientTime.ChronoRel p q ↔
-      IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p) := by
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.ChronoRel p q) ↔
+      (letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) ((q : Fin 3 → ℝ) - p)) := by
   refine ⟨fun h ↦ ?_, chronoRel_ambientTime_of_isFutureTimelike⟩
-  have h' := PseudoRiemannian.ChronoRel.isFutureTimelike_sub index_eq_one isTimelike_single
-    isIsometricImmersion_coe_pseudosphere inner_mvfderiv_coe_single h
+  have h' := (letI := negMetric (𝓡 2) dS₂; letI := negη;
+    PseudoRiemannian.ChronoRel.isFutureTimelike_sub coindex_negη isTimelike_single
+      isIsometricImmersion_coe_dS2_neg inner_mvfderiv_coe_single_neg h)
   exact h'
 
 /-- The chronological future of a point of `dS₂`: `p ≪ q` iff `η (p, q) > 1` and `X⁰`
 increases from `p` to `q`. -/
 theorem chronoRel_ambientTime_iff {p q : dS₂} :
-    ambientTime.ChronoRel p q ↔
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.ChronoRel p q) ↔
       1 < associated η (p : Fin 3 → ℝ) q ∧ (p : Fin 3 → ℝ) 0 < (q : Fin 3 → ℝ) 0 := by
   rw [chronoRel_ambientTime_iff_isFutureTimelike, isFutureTimelike_single_iff, η_sub_dS2,
     Pi.sub_apply, sub_pos]
@@ -475,7 +501,7 @@ theorem eq_of_one_le_associated_η {p q : dS₂} (h : 1 ≤ associated η (p : F
 /-- Two points of `dS₂` are causally related exactly when their embedding product is at least
 one. No `p ≠ q` is assumed; at `p = q` both sides hold. -/
 theorem causalRel_or_causalRel_iff {p q : dS₂} :
-    (ambientTime.CausalRel p q ∨ ambientTime.CausalRel q p) ↔
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.CausalRel p q ∨ ambientTime.CausalRel q p) ↔
       1 ≤ associated η (p : Fin 3 → ℝ) q := by
   have hsym : associated η (q : Fin 3 → ℝ) p = associated η (p : Fin 3 → ℝ) q := by
     rw [associated_isSymm]
@@ -497,7 +523,7 @@ theorem causalRel_or_causalRel_iff {p q : dS₂} :
 /-- Two points of `dS₂` are chronologically related exactly when their embedding product
 exceeds one. -/
 theorem chronoRel_or_chronoRel_iff {p q : dS₂} :
-    (ambientTime.ChronoRel p q ∨ ambientTime.ChronoRel q p) ↔
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.ChronoRel p q ∨ ambientTime.ChronoRel q p) ↔
       1 < associated η (p : Fin 3 → ℝ) q := by
   have hsym : associated η (q : Fin 3 → ℝ) p = associated η (p : Fin 3 → ℝ) q := by
     rw [associated_isSymm]
@@ -524,17 +550,19 @@ theorem tendsto_mul_exp_add_mul_exp_neg {c : ℝ} (hc : 0 < c) (d : ℝ) :
 /-- The future null end `a + b` of a branch with `b⁰ > 0` is future causal. -/
 theorem isFutureCausal_add_of_branch {a b : Fin 3 → ℝ} (ha : η a = 1) (hb : η b = -1)
     (hab : associated η a b = 0) (hb0 : 0 < b 0) :
+    letI := negη
     IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) (a + b) := by
+  let _ := negη
   have hbfut : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) b :=
     isFutureTimelike_single_iff.2 ⟨by rw [hb]; norm_num, hb0⟩
   have hℓb : associated η (a + b) b = -1 := by
     rw [LinearMap.map_add₂, hab, associated_eq_self_apply, hb, zero_add]
-  refine (isFutureCausal_congr index_eq_one isTimelike_single hbfut).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
-  · rw [inner_eq_associated_η, associated_eq_self_apply, η_add, ha, hb, hab]
+  refine (isFutureCausal_congr coindex_negη isTimelike_single hbfut).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
+  · rw [inner_negη_self, η_add, ha, hb, hab]
     norm_num
   · rw [h, map_zero, LinearMap.zero_apply] at hℓb
     norm_num at hℓb
-  · rw [inner_eq_associated_η, hℓb]
+  · rw [inner_negη, hℓb]
     norm_num
 
 /-- The causal past of a timelike branch: for a branch `β(s) = cosh s a + sinh s b` of `dS₂` with
@@ -544,7 +572,8 @@ theorem isFutureCausal_add_of_branch {a b : Fin 3 → ℝ} (ha : η a = 1) (hb :
 (`branch_spec`). -/
 theorem exists_causalRel_branch_iff {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β : ℝ → dS₂}
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b) (X : dS₂) :
-    (∃ s, ambientTime.CausalRel X (β s)) ↔ 0 < associated η (X : Fin 3 → ℝ) (a + b) := by
+    (letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.CausalRel X (β s)) ↔
+      0 < associated η (X : Fin 3 → ℝ) (a + b) := by
   obtain ⟨ha, hb, hab⟩ := branch_spec hβ
   have hba : associated η b a = 0 := by rw [associated_isSymm]; exact hab
   have hβℓ (s : ℝ) : associated η (β s : Fin 3 → ℝ) (a + b) = Real.exp (-s) := by
@@ -559,8 +588,8 @@ theorem exists_causalRel_branch_iff {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β : 
     rcases causalRel_ambientTime_iff_isFutureCausal.mp hs with h | h
     · rw [← h, hβℓ]
       exact Real.exp_pos _
-    · have hle := h.inner_nonpos index_eq_one isTimelike_single hℓ
-      rw [inner_eq_associated_η, LinearMap.map_sub₂, hβℓ] at hle
+    · have hle := (letI := negη; h.inner_nonneg coindex_negη isTimelike_single hℓ)
+      rw [inner_negη, LinearMap.map_sub₂, hβℓ] at hle
       linarith [Real.exp_pos (-s)]
   · intro hL
     have hη (s : ℝ) : associated η (X : Fin 3 → ℝ) (β s) =
@@ -588,7 +617,8 @@ theorem exists_causalRel_branch_iff {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β : 
 `exists_causalRel_branch_iff`, with past null end `a - b`, `X ∈ J⁺(β)` iff `η (X, a - b) > 0`. -/
 theorem exists_causalRel_branch_iff' {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β : ℝ → dS₂}
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b) (X : dS₂) :
-    (∃ s, ambientTime.CausalRel (β s) X) ↔ 0 < associated η (X : Fin 3 → ℝ) (a - b) := by
+    (letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.CausalRel (β s) X) ↔
+      0 < associated η (X : Fin 3 → ℝ) (a - b) := by
   obtain ⟨ha, hb, hab⟩ := branch_spec hβ
   have hba : associated η b a = 0 := by rw [associated_isSymm]; exact hab
   have hβℓ (s : ℝ) : associated η (β s : Fin 3 → ℝ) (b - a) = -Real.exp s := by
@@ -598,17 +628,18 @@ theorem exists_causalRel_branch_iff' {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β :
     ring
   have hβℓ' (s : ℝ) : associated η (β s : Fin 3 → ℝ) (a - b) = Real.exp s := by
     rw [← neg_sub, map_neg, hβℓ, neg_neg]
-  have hbfut : IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) b :=
+  have hbfut : letI := negη; IsFutureTimelike (Pi.single 0 1 : Fin 3 → ℝ) b :=
     isFutureTimelike_single_iff.2 ⟨by rw [hb]; norm_num, hb0⟩
   have hℓb : associated η (b - a) b = -1 := by
     rw [LinearMap.map_sub₂, associated_eq_self_apply, hb, hab, sub_zero]
-  have hℓ : IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) (b - a) := by
-    refine (isFutureCausal_congr index_eq_one isTimelike_single hbfut).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
-    · rw [inner_eq_associated_η, associated_eq_self_apply, η_sub, ha, hb, hba]
+  have hℓ : letI := negη; IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) (b - a) := by
+    let _ := negη
+    refine (isFutureCausal_congr coindex_negη isTimelike_single hbfut).2 ⟨⟨?_, fun h ↦ ?_⟩, ?_⟩
+    · rw [inner_negη_self, η_sub, ha, hb, hba]
       norm_num
     · rw [h, map_zero, LinearMap.zero_apply] at hℓb
       norm_num at hℓb
-    · rw [inner_eq_associated_η, hℓb]
+    · rw [inner_negη, hℓb]
       norm_num
   have hℓ0 : 0 < b 0 - a 0 := (isFutureCausal_single_iff.1 hℓ).2
   constructor
@@ -616,8 +647,8 @@ theorem exists_causalRel_branch_iff' {a b : Fin 3 → ℝ} (hb0 : 0 < b 0) {β :
     rcases causalRel_ambientTime_iff_isFutureCausal.mp hs with h | h
     · rw [h, hβℓ']
       exact Real.exp_pos _
-    · have hle := h.inner_nonpos index_eq_one isTimelike_single hℓ
-      rw [inner_eq_associated_η, LinearMap.map_sub₂, hβℓ] at hle
+    · have hle := (letI := negη; h.inner_nonneg coindex_negη isTimelike_single hℓ)
+      rw [inner_negη, LinearMap.map_sub₂, hβℓ] at hle
       rw [← neg_sub b a, map_neg]
       linarith [Real.exp_pos s]
   · intro hK
@@ -651,6 +682,7 @@ they follow from `β` taking values in `dS₂`. -/
 theorem not_causalRel_antipodal_branch {a b : Fin 3 → ℝ} {β β' : ℝ → dS₂}
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b)
     (hβ' : ∀ s, (β' s : Fin 3 → ℝ) = -(Real.cosh s • a + Real.sinh s • b)) (s s' : ℝ) :
+    letI := negMetric (𝓡 2) dS₂
     ¬ ambientTime.CausalRel (β s) (β' s') ∧ ¬ ambientTime.CausalRel (β' s') (β s) := by
   obtain ⟨ha, hb, hab⟩ := branch_spec hβ
   have e : associated η (β s : Fin 3 → ℝ) (β' s') = -Real.cosh (s - s') := by
@@ -789,7 +821,8 @@ a point `X(u, v)` of the null patch with `v < w` lies in the causal past of the 
 null end `n(w)` iff `u w < 1`, since `η (X(u, v), n(w)) = (w - v)(1 - w u)/(1 - u v)`. -/
 theorem exists_causalRel_nullBranch_iff {w w' : ℝ} (hw : w ≠ w') {u v : ℝ}
     (huv : u * v < 1) (hv : v < w) :
-    (∃ s, ambientTime.CausalRel ⟨dS2Null u v, dS2Null_mem huv.ne⟩
+    (letI := negMetric (𝓡 2) dS₂;
+      ∃ s, ambientTime.CausalRel ⟨dS2Null u v, dS2Null_mem huv.ne⟩
         ⟨nullBranch w w' s, nullBranch_mem hw s⟩) ↔ u * w < 1 := by
   obtain ⟨a, b, -, -, -, hb0, hℓ, -, he, -⟩ := nullBranch_spec hw
   rw [exists_causalRel_branch_iff hb0 (β := fun s ↦ ⟨_, nullBranch_mem hw s⟩) he, hℓ,
@@ -814,7 +847,8 @@ theorem dS2Null_exp_neg_exp (t : ℝ) :
 criterion reads `eᵗ w < 1`, that is `t < t_* = -ln w` for `w > 0`; for `w = 0`
 every point of `G₀` signals. -/
 theorem exists_causalRel_nullBranch_iff_exp {w w' : ℝ} (hw : w ≠ w') (hw0 : 0 ≤ w) (t : ℝ) :
-    (∃ s, ambientTime.CausalRel
+    (letI := negMetric (𝓡 2) dS₂;
+      ∃ s, ambientTime.CausalRel
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩
         ⟨nullBranch w w' s, nullBranch_mem hw s⟩) ↔ Real.exp t * w < 1 :=
   exists_causalRel_nullBranch_iff hw

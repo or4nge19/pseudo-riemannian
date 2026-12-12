@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.JT.Components
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
 
 /-!
@@ -47,6 +48,12 @@ the static patch (`isFutureTimelike_skewField_killingGen_static`). The boost ene
 * `skewField_killingGen_static`, `inner_skewField_killingGen_static`,
   `isTimelike_skewField_killingGen_static_iff`, `mvfderiv_time_skewField_killingGen_static`:
   `ξ = u ∂_u - v ∂_v`, timelike exactly where `u v < 0`, with `X⁰` increasing where `v < u`.
+
+## Conventions
+
+The metric `g` of `dS₂` has index one; the causal predicates, of signature `(+, -, …, -)`, are
+applied to the spacetime metric `-g` (`PseudoRiemannian.negMetric`), so that `ξ` is timelike in
+the physical sense where `u v < 0`.
 
 ## References
 
@@ -229,13 +236,14 @@ theorem inner_skewField_killingGen_static (p : nullDomain) :
   rw [skewField_killingGen_static, inner_nullFrame, nullForm_apply]
   ring
 
-/-- The static Killing vector is timelike exactly where `u v < 0`, in particular in the static
-patch `u > 0 > v`. -/
+/-- The static Killing vector is timelike for `-g` exactly where `u v < 0`, in particular in the
+static patch `u > 0 > v`. -/
 theorem isTimelike_skewField_killingGen_static_iff (p : nullDomain) :
-    IsTimelike (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) ↔
+    (letI := negMetric (𝓡 2) dS₂;
+      IsTimelike (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))) ↔
       p.1.1 * p.1.2 < 0 := by
   have hD := one_sub_ne_zero_of_mem_nullDomain p.2
-  rw [IsTimelike, inner_skewField_killingGen_static, div_neg_iff]
+  rw [isTimelike_rescale_neg_iff, inner_skewField_killingGen_static, div_neg_iff]
   constructor
   · rintro (⟨-, h⟩ | ⟨h, -⟩)
     · exact absurd h (sq_nonneg _).not_gt
@@ -248,7 +256,7 @@ the observer's patch `u > 0 > v`. -/
 theorem inner_skewField_killingGen_static_neg (p : nullDomain) (h : p.1.1 * p.1.2 < 0) :
     pseudoInner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
       (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) < 0 :=
-  (isTimelike_skewField_killingGen_static_iff p).2 h
+  isTimelike_rescale_neg_iff.mp ((isTimelike_skewField_killingGen_static_iff p).2 h)
 
 /-- The time coordinate along the static Killing vector: `dX⁰ (ξ) = X² = (u - v)/(1 - u v)`. -/
 theorem mvfderiv_time_skewField_killingGen_static_eq (p : nullDomain) :

@@ -16,7 +16,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
 
 The screen of a vector `l` of a pseudo-inner product space is the quotient of its orthogonal
 hyperplane `lᗮ` by the generator line, with the quotient metric. For a nonzero null `l` it has
-dimension `dim V - 2`; its metric is nondegenerate, and positive definite in index one. For a null
+dimension `dim V - 2`; its metric is nondegenerate, and negative definite in coindex one. For a null
 field `X` of a metric connection with `∇_X X ∈ ℝ X`, the map `v ↦ ∇_v X` descends to an
 endomorphism of the screen of `X x`, the optical endomorphism, with no frame, auxiliary null
 direction or choice of complement. When `X` is geodesic, its trace is the expansion and the trace
@@ -35,8 +35,8 @@ of its square is the quadratic term of the null Raychaudhuri equation.
 * `PseudoInnerProductSpace.finrank_nullScreen`: the screen of a nonzero null vector has dimension
   `dim V - 2`.
 * `PseudoInnerProductSpace.nondegenerate_screenMetric`,
-  `PseudoInnerProductSpace.posDef_screenMetric`: the screen metric is nondegenerate, and positive
-  definite for a nonzero null vector in index one.
+  `PseudoInnerProductSpace.posDef_neg_screenMetric`: the screen metric is nondegenerate, and
+  negative definite for a nonzero null vector in coindex one.
 * `CovariantDerivative.isSelfAdjoint_opticalEndomorphism_iff`: the optical endomorphism is
   self-adjoint iff `∇X` is symmetric on `Xᗮ`, that is, iff the congruence is twist-free.
 * `CovariantDerivative.trace_pow_opticalEndomorphism`: the traces of the positive powers of `∇X`
@@ -94,19 +94,22 @@ theorem nondegenerate_screenMetric [FiniteDimensional ℝ V] (l : V) :
     (screenMetric l).Nondegenerate :=
   LinearMap.BilinForm.nondegenerate_orthogonalQuotient _ _ toBilinForm_nondegenerate _
 
-/-- The screen of a nonzero null vector in index one is positive definite. -/
-theorem posDef_screenMetric [FiniteDimensional ℝ V] (hind : index V = 1) {l : V} (hl : IsNull l) :
-    (screenMetric l).toQuadraticMap.PosDef := by
-  apply ((toBilinForm_isSymm (E := V)).orthogonalQuotient (ℝ ∙ l)).posDef_of_nondegenerate_of_nonneg
-    (nondegenerate_screenMetric l)
+/-- The screen of a nonzero null vector in coindex one is negative definite: a vector orthogonal
+to `l` with positive square would be timelike and orthogonal to a causal vector. -/
+theorem posDef_neg_screenMetric [FiniteDimensional ℝ V] (hind : coindex V = 1) {l : V}
+    (hl : IsNull l) : (-screenMetric l).toQuadraticMap.PosDef := by
+  have hd := nondegenerate_screenMetric l
+  have hs := ((toBilinForm_isSymm (E := V)).orthogonalQuotient (ℝ ∙ l)).neg
+  apply hs.posDef_of_nondegenerate_of_nonneg ⟨fun x hx ↦ hd.1 x fun y ↦ neg_eq_zero.mp (hx y),
+    fun y hy ↦ hd.2 y fun x ↦ neg_eq_zero.mp (hy x)⟩
   intro x
   induction x using Submodule.Quotient.induction_on with
   | _ x =>
-    change 0 ≤ (pseudoInnerSL (𝕜 := ℝ) (x : V)) x
-    rw [pseudoInnerSL_apply]
+    change 0 ≤ -(pseudoInnerSL (𝕜 := ℝ) (x : V)) x
+    rw [pseudoInnerSL_apply, neg_nonneg]
     apply le_of_not_gt
     intro hx
-    exact (IsTimelike.inner_ne_zero hind hx ⟨hl.1.le, hl.2⟩)
+    exact (IsTimelike.inner_ne_zero hind hx hl.isCausal)
       ((real_pseudoInner_comm l (x : V)).trans (mem_orthogonal_span_singleton.mp x.property))
 
 end PseudoInnerProductSpace
