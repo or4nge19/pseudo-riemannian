@@ -20,9 +20,22 @@ change of parameter multiplies it by the scalar derivative, and a map `φ` carri
 `γ` to that of `φ ∘ γ`. Its regularity loses one derivative, also as a section of the pullback
 tangent bundle. Along an integral curve of a vector field the velocity germ is the field.
 
+The velocity within a parameter set `s` uses the derivative within `s`, so closed and half-open
+intervals, and curves into manifolds with corners, have one-sided velocities at their ends. On a
+neighbourhood of `t` it is the velocity. Along an integral curve on `s` it is the field, at every
+point where `s` is a set of unique differentiability.
+
+A piecewise `C^n` curve on `[a, b]` is continuous there and `C^n` on the closed pieces cut out by a
+finite set of breaks.
+
 ## Main definitions
 
-* `velocity I γ t`: the tangent lift of `γ` at `t`, with the derivative as fibre component.
+* `velocity I γ t`: the tangent lift of `γ` at `t`, with the derivative as fibre component. Over
+  `ℝ` it is the `velocity` of Mathlib PR #36036.
+* `velocityWithin I γ s t`: the same with the derivative within `s`; it is more general than
+  #36036's `velocity` by its parameter set (one-sided velocities, corners).
+* `IsPiecewiseContMDiffOn I n γ a b`: `γ` is piecewise `C^n` on `[a, b]` (O'Neill's piecewise
+  smooth curve segments, at regularity `n`).
 
 ## Main statements
 
@@ -34,6 +47,16 @@ tangent bundle. Along an integral curve of a vector field the velocity germ is t
   space the velocity is the ordinary derivative, read in the chart frame.
 * `IsMIntegralCurveAt.velocity_eventuallyEq`: the velocity germ of an integral curve is the field
   along the curve.
+* `velocityWithin_univ`, `velocityWithin_of_mem_nhds`: the velocity within `univ`, or within a
+  neighbourhood, is the velocity.
+* `velocityWithin_comp_left`: the chain rule within a parameter set.
+* `IsMIntegralCurveOn.velocityWithin_eq`: the velocity within `s` of an integral curve on `s` is
+  the field.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Definition 1.17 (velocity) and the piecewise smooth curve segments of Chapter 5.
 -/
 
 public section
@@ -88,6 +111,61 @@ theorem velocity_comp_left {φ : M → M'} {γ : 𝕜 → M} {t : 𝕜}
   change mfderiv 𝓘(𝕜) I' (φ ∘ γ) t _ = mfderiv I I' φ (γ t) (mfderiv 𝓘(𝕜) I γ t _)
   rw [mfderiv_comp t hφ hγ]
   rfl
+
+variable (I) in
+/-- The tangent lift of a curve within a parameter set `s`, with the derivative within `s` as fibre
+component. -/
+@[expose] noncomputable def velocityWithin (γ : 𝕜 → M) (s : Set 𝕜) (t : 𝕜) : TangentBundle I M :=
+  ⟨γ t, mfderivWithin 𝓘(𝕜) I γ s t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1)⟩
+
+@[simp] theorem proj_velocityWithin (γ : 𝕜 → M) (s : Set 𝕜) (t : 𝕜) :
+    (velocityWithin I γ s t).proj = γ t := rfl
+
+/-- The velocity within `univ` is the velocity. -/
+@[simp] theorem velocityWithin_univ (γ : 𝕜 → M) : velocityWithin I γ Set.univ = velocity I γ := by
+  funext t
+  simp only [velocityWithin, velocity, mfderivWithin_univ]
+
+/-- Within a neighbourhood of `t`, the velocity within the set is the velocity. -/
+theorem velocityWithin_of_mem_nhds {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (hs : s ∈ 𝓝 t) :
+    velocityWithin I γ s t = velocity I γ t := by
+  simp only [velocityWithin, velocity, mfderivWithin_of_mem_nhds hs]
+
+/-- At a point where `s` is a set of unique differentiability, the velocity within `s` of a curve
+differentiable there is its velocity. -/
+theorem MDifferentiableAt.velocityWithin_eq {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hγ : MDifferentiableAt 𝓘(𝕜) I γ t) (hs : UniqueDiffWithinAt 𝕜 s t) :
+    velocityWithin I γ s t = velocity I γ t := by
+  simp only [velocityWithin, velocity,
+    mfderivWithin_eq_mfderiv (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hγ]
+
+/-- Shrinking the parameter set to a set of unique differentiability does not change the velocity
+within it. -/
+theorem velocityWithin_subset {γ : 𝕜 → M} {s s' : Set 𝕜} {t : 𝕜} (hss' : s ⊆ s')
+    (hs : UniqueDiffWithinAt 𝕜 s t) (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s' t) :
+    velocityWithin I γ s t = velocityWithin I γ s' t := by
+  simp only [velocityWithin,
+    mfderivWithin_subset hss' (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hγ]
+
+/-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
+theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :
+    velocityWithin 𝓘(𝕜, E) γ s t =
+      ⟨γ t, (fromTangentSpace (𝕜 := 𝕜) (γ t)).symm (derivWithin γ s t)⟩ := by
+  unfold velocityWithin
+  rw [mfderivWithin_eq_fderivWithin]
+  rfl
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M'] in
+/-- The chain rule within a parameter set of unique differentiability: the velocity within `s` of
+`φ ∘ γ` is the image of that of `γ` under `dφ`. -/
+theorem velocityWithin_comp_left {φ : M → M'} {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hφ : MDifferentiableAt I I' φ (γ t)) (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s t)
+    (hs : UniqueDiffWithinAt 𝕜 s t) :
+    (velocityWithin I' (φ ∘ γ) s t).2 = mfderiv I I' φ (γ t) (velocityWithin I γ s t).2 := by
+  simp only [velocityWithin, mfderiv_comp_mfderivWithin t hφ hγ
+    (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs), ContinuousLinearMap.comp_apply]
 
 variable [IsManifold I 1 M]
 
@@ -172,4 +250,51 @@ protected theorem IsMIntegralCurveAt.velocity_eventuallyEq (h : IsMIntegralCurve
 theorem IsMIntegralCurveAt.eventually_isMIntegralCurveAt (h : IsMIntegralCurveAt γ v t₀) :
     ∀ᶠ t in 𝓝 t₀, IsMIntegralCurveAt γ v t := eventually_eventually_nhds.2 h
 
+/-- Over `ℝ` the velocity is `⟨γ t, dγ_t 1⟩`, the definition of `velocity` in Mathlib PR #36036. -/
+theorem velocity_eq_mk_mfderiv_one (γ : ℝ → M) (t : ℝ) :
+    velocity I γ t = ⟨γ t, mfderiv 𝓘(ℝ) I γ t (1 : ℝ)⟩ :=
+  rfl
+
+/-- The velocity within `s` of an integral curve on `s` is the field, at every point where `s` is a
+set of unique differentiability. -/
+theorem IsMIntegralCurveOn.velocityWithin_eq {s : Set ℝ} (h : IsMIntegralCurveOn γ v s)
+    {t : ℝ} (ht : t ∈ s) (hs : UniqueDiffWithinAt ℝ s t) :
+    velocityWithin I γ s t = ⟨γ t, v (γ t)⟩ := by
+  have hd := (h t ht).mfderivWithin (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs)
+  simp only [velocityWithin, hd]
+  exact congrArg (TotalSpace.mk' E (γ t)) (one_smul ℝ (v (γ t)))
+
 end IntegralCurve
+
+section Piecewise
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+variable (I) in
+/-- `γ` is *piecewise `C^n`* on `[a, b]`: continuous there, and `C^n` on every closed subinterval
+whose interior avoids a finite set of breaks (O'Neill's piecewise smooth curve segments, at
+regularity `n`). -/
+@[expose] def IsPiecewiseContMDiffOn (n : ℕ∞ω) (γ : ℝ → M) (a b : ℝ) : Prop :=
+  ContinuousOn γ (Set.Icc a b) ∧ ∃ S : Finset ℝ, ∀ c d, a ≤ c → d ≤ b →
+    (∀ t ∈ S, t ∉ Set.Ioo c d) → ContMDiffOn 𝓘(ℝ) I n γ (Set.Icc c d)
+
+/-- A curve `C^n` on `[a, b]` is piecewise `C^n` there, with no breaks. -/
+theorem ContMDiffOn.isPiecewiseContMDiffOn {n : ℕ∞ω} {γ : ℝ → M} {a b : ℝ}
+    (hγ : ContMDiffOn 𝓘(ℝ) I n γ (Set.Icc a b)) : IsPiecewiseContMDiffOn I n γ a b :=
+  ⟨hγ.continuousOn, ∅, fun _ _ hc hd _ ↦ hγ.mono (Set.Icc_subset_Icc hc hd)⟩
+
+/-- A piecewise `C^n` curve is piecewise `C^m` for `m ≤ n`. -/
+theorem IsPiecewiseContMDiffOn.of_le {m n : ℕ∞ω} {γ : ℝ → M} {a b : ℝ}
+    (hγ : IsPiecewiseContMDiffOn I n γ a b) (hmn : m ≤ n) : IsPiecewiseContMDiffOn I m γ a b :=
+  ⟨hγ.1, hγ.2.imp fun _ hS c d hc hd hcd ↦ (hS c d hc hd hcd).of_le hmn⟩
+
+/-- A piecewise `C^n` curve on `[a, b]` is piecewise `C^n` on every subinterval. -/
+theorem IsPiecewiseContMDiffOn.mono {n : ℕ∞ω} {γ : ℝ → M} {a b a' b' : ℝ}
+    (hγ : IsPiecewiseContMDiffOn I n γ a b) (ha : a ≤ a') (hb : b' ≤ b) :
+    IsPiecewiseContMDiffOn I n γ a' b' :=
+  ⟨hγ.1.mono (Set.Icc_subset_Icc ha hb), hγ.2.imp fun _ hS c d hc hd hcd ↦
+    hS c d (ha.trans hc) (hd.trans hb) hcd⟩
+
+end Piecewise

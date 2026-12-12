@@ -20,10 +20,16 @@ through a scalar function.
 
 ## Main statements
 
-* `Filter.EventuallyEq.mvfderiv_eq`: derivatives of maps into normed spaces are local.
+* `Filter.EventuallyEq.mvfderiv_eq`, `Filter.EventuallyEq.mvfderivWithin_eq`: derivatives of maps
+  into normed spaces are local, also within a set.
+* `mvfderivWithin_of_mem_nhds`: within a neighbourhood the derivative within a set is the
+  derivative.
 * `mvfderiv_prodMk_apply`: the derivative of a pair is the pair of derivatives.
 * `mvfderiv_clm_apply`: `d (L f) = (dL) f + L (df)`; at a constant vector,
-  `mvfderiv_clm_apply_const`: `d (L f₀) = (dL) f₀`.
+  `mvfderiv_clm_apply_const`: `d (L f₀) = (dL) f₀`. Within a set of unique differentiability,
+  `HasMFDerivWithinAt.clm_apply` and `mvfderivWithin_clm_apply`.
+* `mvfderivWithin_fderivWithin_apply`: on a normed space, differentiating a directional derivative
+  within a set gives the second derivative within the set.
 * `PseudoInnerProductSpace.mvfderiv_inner_apply`: `d ⟪f, g⟫ = ⟪df, g⟫ + ⟪f, dg⟫`, in every
   signature.
 * `mvfderiv_comp_apply_eq_deriv_mul`: `d (g ∘ f) = g'(f) df` for a scalar `g`.
@@ -52,6 +58,20 @@ theorem Filter.EventuallyEq.mvfderiv_eq {f g : M → F₁} (h : f =ᶠ[𝓝 x] g
     fromTangentSpace (g x) (mfderiv I 𝓘(𝕜, F₁) g x v)
   rw [h.mfderiv_eq]
   rfl
+
+/-- Maps into a normed space that agree near a point within a set, and at the point, have the
+same derivative within the set there. -/
+theorem Filter.EventuallyEq.mvfderivWithin_eq {f g : M → F₁} {s : Set M}
+    (h : f =ᶠ[𝓝[s] x] g) (hx : f x = g x) :
+    mvfderivWithin I f s x = mvfderivWithin I g s x := by
+  simp only [mvfderivWithin, h.mfderivWithin_eq hx]
+  ext v
+  rfl
+
+/-- Within a neighbourhood of the point, the derivative within a set is the derivative. -/
+theorem mvfderivWithin_of_mem_nhds {f : M → F₁} {s : Set M} (hs : s ∈ 𝓝 x) :
+    mvfderivWithin I f s x = mvfderiv I f x := by
+  simp only [mvfderivWithin, mvfderiv, mfderivWithin_of_mem_nhds hs]
 
 /-- The derivative of a pair of maps into normed spaces is the pair of derivatives. -/
 theorem mvfderiv_prodMk_apply {f : M → F₁} {g : M → F₂} (hf : MDiffAt f x) (hg : MDiffAt g x)
@@ -83,6 +103,28 @@ theorem mvfderiv_clm_apply {L : M → F₁ →L[𝕜] F₂} {f : M → F₁} (hL
   rw [← mvfderiv_prodMk_apply hL hf u]
   rfl
 
+/-- The product rule within a set for a field of continuous linear maps applied to a field of
+vectors, the manifold form of `HasFDerivWithinAt.clm_apply`. -/
+theorem HasMFDerivWithinAt.clm_apply {L : M → F₁ →L[𝕜] F₂} {f : M → F₁} {s : Set M}
+    {L' : E →L[𝕜] F₁ →L[𝕜] F₂} {f' : E →L[𝕜] F₁}
+    (hL : HasMFDerivWithinAt I 𝓘(𝕜, F₁ →L[𝕜] F₂) L s x L')
+    (hf : HasMFDerivWithinAt I 𝓘(𝕜, F₁) f s x f') :
+    HasMFDerivWithinAt I 𝓘(𝕜, F₂) (fun y ↦ L y (f y)) s x
+      ((L x).comp f' + L'.flip (f x) : E →L[𝕜] F₂) :=
+  ⟨hL.1.clm_apply hf.1, by simpa only [mfld_simps] using! hL.2.clm_apply hf.2⟩
+
+/-- The product rule within a set of unique differentiability for a field of continuous linear
+maps applied to a field of vectors: `d (L f) = (dL) f + L (df)`. -/
+theorem mvfderivWithin_clm_apply {L : M → F₁ →L[𝕜] F₂} {f : M → F₁} {s : Set M}
+    (hs : UniqueMDiffWithinAt I s x) (hL : MDifferentiableWithinAt I 𝓘(𝕜, F₁ →L[𝕜] F₂) L s x)
+    (hf : MDifferentiableWithinAt I 𝓘(𝕜, F₁) f s x) (u : TangentSpace I x) :
+    mvfderivWithin I (fun y ↦ L y (f y)) s x u =
+      mvfderivWithin I L s x u (f x) + L x (mvfderivWithin I f s x u) := by
+  have h := (hL.hasMFDerivWithinAt.clm_apply hf.hasMFDerivWithinAt).mfderivWithin hs
+  simp only [mvfderivWithin, ContinuousLinearMap.comp_apply, h]
+  rw [add_comm]
+  rfl
+
 /-- Differentiating a field of linear maps at a fixed vector: `d (L · f₀) = (dL) f₀`. -/
 theorem mvfderiv_clm_apply_const {L : M → F₁ →L[𝕜] F₂} (hL : MDiffAt L x) (f₀ : F₁)
     (u : TangentSpace I x) :
@@ -100,6 +142,20 @@ theorem mvfderiv_comp_apply_eq_deriv_mul {g : 𝕜 → 𝕜} {f : M → 𝕜}
     rw [mvfderiv_eq_fderiv]
     rfl
   rw [h, fderiv_eq_smul_deriv, smul_eq_mul, mul_comm]
+
+/-- On a normed space, the derivative within `U` of a directional derivative `y ↦ ∂_c h y` within
+`U` is the second derivative of `h` within `U`, wherever the derivative of `h` within `U` is
+differentiable within `U`. -/
+theorem mvfderivWithin_fderivWithin_apply {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {h : E' → F₁} {U : Set E'} {q : E'} (hU : UniqueDiffWithinAt 𝕜 U q)
+    (hh : DifferentiableWithinAt 𝕜 (fderivWithin 𝕜 h U) U q) (c d : E') :
+    mvfderivWithin 𝓘(𝕜, E') (fun y ↦ fderivWithin 𝕜 h U y c) U q
+        ((fromTangentSpace (𝕜 := 𝕜) q).symm d) =
+      fderivWithin 𝕜 (fderivWithin 𝕜 h U) U q d c := by
+  have h := fderivWithin_clm_apply hU hh (differentiableWithinAt_const c)
+  rw [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add] at h
+  rw [mvfderivWithin_eq_fderivWithin]
+  exact DFunLike.congr_fun h d
 
 end Calculus
 

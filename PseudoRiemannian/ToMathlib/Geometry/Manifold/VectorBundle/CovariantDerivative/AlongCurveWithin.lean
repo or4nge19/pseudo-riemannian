@@ -1,0 +1,182 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
+
+/-!
+# Covariant differentiation along a curve within a parameter set
+
+The covariant derivative of a section `σ` of `V` along a curve `γ : 𝕜 → M`, within a parameter
+set `s`, is the pullback connection within `s` evaluated on the unit tangent vector of the
+parameter line. On a connection of the tangent bundle, the acceleration within `s` of `γ` is the
+covariant derivative within `s` of its velocity within `s`. The curve needs no regularity, and
+`s` may be a closed or half-open interval, so the derivatives at its ends are one-sided.
+
+It is additive, satisfies the Leibniz rule with the derivative within `s` of the coefficient, and
+differentiates a section of `V` restricted to `γ` in the direction of the velocity within `s`
+(O'Neill, Proposition 3.18 (1)–(3)), at every point where `s` is a set of unique
+differentiability. On a neighbourhood of `t` it is `covDerivAlong`, and the acceleration within
+`s` is `acceleration`.
+
+## Main definitions
+
+* `CovariantDerivative.covDerivWithin`: covariant differentiation along `γ` within `s`.
+* `CovariantDerivative.accelerationWithin`: the acceleration of `γ` within `s`.
+
+## Main statements
+
+* `CovariantDerivative.covDerivWithin_add`, `CovariantDerivative.covDerivWithin_smul`,
+  `CovariantDerivative.covDerivWithin_comp`: O'Neill's Proposition 3.18 (1)–(3) within `s`.
+* `CovariantDerivative.covDerivWithin_eq_covDerivAlong`,
+  `CovariantDerivative.accelerationWithin_eq_acceleration`: the bridges on neighbourhoods.
+
+## Implementation notes
+
+These operators beat O'Neill's induced covariant derivative and acceleration (smooth curves on
+open intervals of a semi-Riemannian manifold) by acting within any parameter set, over any
+nontrivially normed field, on any vector bundle with any connection, on curves of no prescribed
+regularity.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 3.18.
+-/
+
+public section
+
+open Bundle Set Filter NormedSpace
+open scoped Manifold ContDiff Topology
+
+namespace CovariantDerivative
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V]
+
+/-- The covariant derivative of a section `σ` along a curve `γ` within the parameter set `s`. -/
+@[expose] noncomputable def covDerivWithin (cov : CovariantDerivative I F V) (γ : 𝕜 → M)
+    (s : Set 𝕜) (σ : Π t : 𝕜, V (γ t)) (t : 𝕜) : V (γ t) :=
+  cov.pullbackWithin 𝓘(𝕜) γ s σ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1)
+
+variable (cov : CovariantDerivative I F V) {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+  {σ τ : Π t : 𝕜, V (γ t)}
+
+/-- Covariant differentiation within `s` depends only on the germ of the section within `s` and
+its value at the point. -/
+theorem covDerivWithin_congr (h : ∀ᶠ u in 𝓝[s] t, σ u = τ u) (ht : σ t = τ t) :
+    cov.covDerivWithin γ s σ t = cov.covDerivWithin γ s τ t := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_congr h ht]
+
+@[simp] theorem covDerivWithin_zero : cov.covDerivWithin γ s 0 t = 0 := by
+  simp [covDerivWithin]
+
+/-- Covariant differentiation within `s` is additive on sections differentiable within `s`. -/
+theorem covDerivWithin_add (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hσ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) s t)
+    (hτ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨γ u, τ u⟩ : TotalSpace F V)) s t) :
+    cov.covDerivWithin γ s (σ + τ) t = cov.covDerivWithin γ s σ t + cov.covDerivWithin γ s τ t := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_add (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hσ hτ]
+  rfl
+
+/-- **The Leibniz rule within `s`**: a scalar coefficient contributes its derivative within `s`. -/
+theorem covDerivWithin_smul {a : 𝕜 → 𝕜} (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hσ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) s t)
+    (ha : DifferentiableWithinAt 𝕜 a s t) :
+    cov.covDerivWithin γ s (fun u ↦ a u • σ u) t =
+      a t • cov.covDerivWithin γ s σ t + derivWithin a s t • σ t := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_smul (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hσ
+    (mdifferentiableWithinAt_iff_differentiableWithinAt.mpr ha), add_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply, mvfderivWithin_eq_fderivWithin]
+  rfl
+
+/-- Constant scalars commute with covariant differentiation within `s`. -/
+theorem covDerivWithin_const_smul (c : 𝕜) (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hσ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) s t) :
+    cov.covDerivWithin γ s (fun u ↦ c • σ u) t = c • cov.covDerivWithin γ s σ t := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_const_smul c (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hσ]
+  rfl
+
+/-- Shrinking `s` to a set of unique differentiability at `t` does not change the covariant
+derivative of a section differentiable within the larger set. -/
+theorem covDerivWithin_subset {s' : Set 𝕜} (hss' : s ⊆ s') (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hσ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, F))
+      (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) s' t) :
+    cov.covDerivWithin γ s σ t = cov.covDerivWithin γ s' σ t := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_subset hss' (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hσ]
+
+section FiniteRank
+
+variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [ContMDiffVectorBundle 1 F V I]
+
+/-- A section of `V` restricted to `γ` is differentiated within `s` in the direction of the
+velocity within `s` (O'Neill, Proposition 3.18 (3)). -/
+theorem covDerivWithin_comp {τ : Π x : M, V x} (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s t) (hτ : MDiffAt (T% τ) (γ t)) :
+    cov.covDerivWithin γ s (fun u ↦ τ (γ u)) t = cov τ (γ t) (velocityWithin I γ s t).2 := by
+  unfold covDerivWithin
+  rw [cov.pullbackWithin_comp (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hγ hτ]
+  rfl
+
+/-- On a neighbourhood of `t`, covariant differentiation within `s` along a `C¹` curve is
+`covDerivAlong`. -/
+theorem covDerivWithin_eq_covDerivAlong (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (hs : s ∈ 𝓝 t)
+    (σ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t) :
+    cov.covDerivWithin γ s σ t = cov.covDerivAlong γ σ t := by
+  unfold covDerivWithin covDerivAlong
+  rw [cov.pullbackWithin_eq_pullback γ hs σ]
+  rfl
+
+end FiniteRank
+
+section Acceleration
+
+variable [IsManifold I 1 M]
+
+/-- The *acceleration within `s`* of a curve: the covariant derivative within `s` of its velocity
+within `s`. -/
+@[expose] noncomputable def accelerationWithin
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (γ : 𝕜 → M) (s : Set 𝕜)
+    (t : 𝕜) : TangentSpace I (γ t) :=
+  cov.covDerivWithin γ s (fun u ↦ (velocityWithin I γ s u).2) t
+
+/-- On a neighbourhood of `t`, the acceleration within `s` of a `C¹` curve is its acceleration. -/
+theorem accelerationWithin_eq_acceleration [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+    [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (hs : s ∈ 𝓝 t) :
+    cov.accelerationWithin γ s t = cov.acceleration γ t := by
+  have hev : ∀ᶠ u in 𝓝[s] t, mfderivWithin 𝓘(𝕜) I γ s u ((fromTangentSpace (𝕜 := 𝕜) u).symm 1) =
+      mfderiv 𝓘(𝕜) I γ u ((fromTangentSpace (𝕜 := 𝕜) u).symm 1) :=
+    nhdsWithin_le_nhds ((eventually_mem_nhds_iff.2 hs).mono fun u hu ↦ by
+      rw [mfderivWithin_of_mem_nhds hu])
+  have ht : mfderivWithin 𝓘(𝕜) I γ s t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
+      mfderiv 𝓘(𝕜) I γ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) := by
+    rw [mfderivWithin_of_mem_nhds hs]
+  unfold accelerationWithin
+  exact (cov.covDerivWithin_congr (γ := γ) (σ := fun u ↦ (velocityWithin I γ s u).2)
+    (τ := fun u ↦ (velocity I γ u).2) hev ht).trans
+    (cov.covDerivWithin_eq_covDerivAlong γ hs _)
+
+end Acceleration
+
+end CovariantDerivative
