@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Ricci
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 
 /-!
 # Scalar curvature in arbitrary signature
@@ -17,10 +18,6 @@ tangent space; its trace is the scalar curvature `scal = g^{ij} R_{ij}`. The poi
 needs no regularity or positivity of the metric. Constant curvature `K`
 (`CovariantDerivative.HasConstantCurvatureAt`) contracts to `Ric = (n - 1) K g` and
 `scal = n (n - 1) K` in dimension `n`, for every connection and every signature.
-
-## Main definitions
-
-* `CovariantDerivative.scalarCurvature`: `scal = tr (g⁻¹ Ric)`.
 
 ## Main statements
 
@@ -58,14 +55,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1]
 
-@[expose] public section
-
-/-- The *scalar curvature*, the metric trace of Ricci curvature through the inverse metric. -/
-noncomputable def scalarCurvature (x : M) : ℝ :=
-  LinearMap.trace ℝ (TangentSpace I x)
-    ((PseudoInnerProductSpace.sharpL (TangentSpace I x)) ∘L cov.ricci x).toLinearMap
-
-end
 
 /-- The Einstein coefficient determines scalar curvature in every signature. -/
 theorem scalarCurvature_eq_mul_finrank {x : M} {c : ℝ}

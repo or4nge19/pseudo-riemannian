@@ -19,7 +19,6 @@ functorial, preserves regularity and commutes with the exterior derivative.
 
 ## Main definitions
 
-* `DifferentialForm.pullback`: the pullback of form fields.
 * `DifferentialForm.pullbackₗ`: the pullback of `C^m` forms along a `C^p` map, `m + 1 ≤ p`, as a
   `𝕜`-linear map.
 
@@ -70,19 +69,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 local notation "AF" => E [⋀^Fin k]→L[𝕜] F
 local notation "AF'" => E' [⋀^Fin k]→L[𝕜] F
-
-/-- Pullback of a `k`-form field along `f`: `σ (f x)` precomposed with `mfderiv I I' f x`. -/
-def DifferentialForm.pullback {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-    {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners 𝕜 E' H')
-    {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ} (f : M → M')
-    (σ : Π y : M', TangentSpace I' y [⋀^Fin k]→L[𝕜] Trivial M' F y) (x : M) :
-    TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x :=
-  (σ (f x)).compContinuousLinearMap (mfderiv I I' f x)
 
 variable {I I'}
 

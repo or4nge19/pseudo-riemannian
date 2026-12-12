@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Metric
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 
 /-!
 # Sectional curvature and constant curvature
@@ -29,8 +30,6 @@ connection the converse holds
 ## Main definitions
 
 * `CovariantDerivative.sectionalCurvature x v w`: `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)`.
-* `CovariantDerivative.HasConstantCurvatureAt K x`: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`.
-* `CovariantDerivative.HasConstantCurvature K`: the same at every point.
 
 ## Main statements
 
@@ -75,17 +74,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 on a degenerate pair it takes the junk value `0`. -/
 noncomputable def sectionalCurvature (x : M) (v w : TangentSpace I x) : ℝ :=
   inner ℝ (cov.curvatureTensor x v w w) v / (inner ℝ v v * inner ℝ w w - inner ℝ v w ^ 2)
-
-/-- The curvature at `x` has *constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` for
-all tangent vectors at `x`, the curvature of constant sectional curvature `K` (O'Neill,
-Corollary 3.43, with `R = -R^{O'Neill}`). -/
-def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
-  ∀ u v w : TangentSpace I x,
-    cov.curvatureTensor x u v w = K • (inner ℝ v w • u - inner ℝ u w • v)
-
-/-- *Constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
-def HasConstantCurvature (K : ℝ) : Prop :=
-  ∀ x, cov.HasConstantCurvatureAt K x
 
 end
 

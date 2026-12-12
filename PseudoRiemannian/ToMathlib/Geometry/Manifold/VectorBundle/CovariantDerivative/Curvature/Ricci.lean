@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Tensor
 public import Mathlib.LinearAlgebra.Trace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 
 /-!
 # Ricci curvature of an affine connection
@@ -14,10 +15,6 @@ public import Mathlib.LinearAlgebra.Trace
 Ricci curvature `Ric(u, v) = tr (w ↦ R(w, u)v)` contracts the first input of the curvature tensor
 with its output. It needs neither a metric nor a torsion-free connection. For a torsion-free
 metric connection it is symmetric (`CovariantDerivative.IsPseudoMetricCompatible.ricci_symm`).
-
-## Main definitions
-
-* `CovariantDerivative.ricci`: `Ric(u, v) = tr (w ↦ R(w, u)v)`.
 
 ## Main statements
 
@@ -51,18 +48,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1]
 
-@[expose] public section
-
-/-- The *Ricci curvature* `Ric(u, v) = tr (w ↦ R(w, u)v)`, the trace in the first and output
-slots of the curvature tensor: O'Neill's Definition 3.51, with his sign. -/
-noncomputable def ricci (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  let R₂ := ContinuousLinearMap.coeLM ℝ ∘ₗ (cov.curvatureTensor x).toLinearMap
-  let R₃ := R₂.compr₂ (ContinuousLinearMap.coeLM ℝ)
-  let perm := LinearMap.lflip.toLinearMap ∘ₗ R₃.flip
-  let ric := perm.compr₂ (LinearMap.trace ℝ (TangentSpace I x))
-  (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ ric).toContinuousLinearMap
-
-end
 
 /-- Ricci traces the endomorphism `w ↦ R(w, u)v`, fixing the curvature sign convention. -/
 theorem ricci_apply (x : M) (u v : TangentSpace I x) :

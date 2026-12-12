@@ -144,6 +144,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Density
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityDerivative
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityForm
@@ -202,6 +203,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Curv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciFamily
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciLine
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.RicciSymbol
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceIntegrals
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceTheorem
@@ -304,6 +306,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Bianchi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ConstantCurvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ContractedBianchi
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Difference
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Regularity

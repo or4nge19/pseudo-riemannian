@@ -7,6 +7,7 @@ Authors: Patrick Massot, Michael Rothgang, Heather Macbeth, Matteo Cipollina
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Dual
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
@@ -15,7 +16,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 /-!
 # The Levi-Civita connection
 
-This file defines the Levi-Civita connection on a finite-dimensional pseudo-Riemannian manifold
+This file studies the Levi-Civita connection on a finite-dimensional pseudo-Riemannian manifold
 `(M, g)`: the tangent spaces carry a continuous symmetric **nondegenerate** bilinear form, with no
 positivity assumed. A connection `∇` on the tangent bundle is called a *Levi-Civita connection* if
 it is both compatible with the metric `g` and torsion-free.
@@ -32,15 +33,13 @@ Riemannian geometry is therefore the special case: `Bundle.RiemannianBundle` sup
 below applies to a Riemannian manifold with no adapter, and Lorentzian and general
 pseudo-Riemannian signatures are covered at the same time.
 Any two such connections are equal (on differentiable vector fields), which is why one speaks of
-*the* Levi-Civita connection on `TM`. We prove this uniqueness, construct a Levi-Civita connection
-and prove that it defines a compatible torsion-free connection. Its regularity (a `C^{n+1}` metric
+*the* Levi-Civita connection on `TM`. We prove this uniqueness, and that the connection
+`CovariantDerivative.pseudoLeviCivitaConnection` built from the Koszul formula is compatible and
+torsion-free. Its regularity (a `C^{n+1}` metric
 on a `C^{n+2}` manifold gives a `C^n` connection) is
 `CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection`.
 
-## Main definitions and results
-
-* `CovariantDerivative.IsPseudoLeviCivitaConnection`: a covariant derivative `∇` on `(M, g)` is a
-  Levi-Civita connection if and only if it is both torsion-free and compatible with `g`
+## Main results
 
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.apply_eq`: the **Koszul formula**, expressing
   the term `⟨∇ X Y, Z⟩` for all differentiable vector fields `X`, `Y` and `Z`, without reference to
@@ -49,16 +48,10 @@ on a `C^{n+2}` manifold gives a `C^n` connection) is
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness`: a Levi-Civita connection on
   `(M, g)` is uniquely determined on differentiable vector fields
 
-* `CovariantDerivative.pseudoLeviCivitaConnection`: a choice of Levi-Civita connection on the
-  tangent bundle `TM` of a pseudo-Riemannian manifold `(M, g)`: this is unique up to the value on
-  non-differentiable vector fields. Together with
-  `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness` this is the
-  **fundamental theorem of pseudo-Riemannian geometry**.
-  If you know the Levi-Civita connection already, you can use
-  `CovariantDerivative.IsPseudoLeviCivitaConnection` instead.
-
 * `CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection`:
-  `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free)
+  `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free).
+  Together with `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness` this is the
+  **fundamental theorem of pseudo-Riemannian geometry**.
 
 ## Implementation notes
 
@@ -81,17 +74,6 @@ Levi-Civita connection, metric, torsion-free, Koszul formula, musical isomorphis
 open Bundle FiberBundle Function NormedSpace PseudoInnerProductSpace VectorField
 
 open scoped Manifold ContDiff
-
-section funpropsetup
--- In the medium term, `fun_prop` should support `MDifferentiable`, `ContMDiff` and friends fully.
--- This will require adding a custom discharger for models with corners.
--- In the mean-time, add the following attributes in this file, as they are too useful to not use.
-
-attribute [fun_prop] MDifferentiable MDifferentiableAt
-  MDifferentiable.add MDifferentiableAt.add
-  mdifferentiableAt_fun_add_section MDifferentiableAt.fun_smul_section
-
-end funpropsetup
 
 -- More injectivity-like lemmas on Riemannian vector bundles.
 section ext
@@ -117,14 +99,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-
-/-- A tangent vector at `x` is uniquely determined by its pairing with differentiable
-vector fields -/
-lemma injective_inner_mdifferentiableAt_vectorField (x : M) :
-    Function.Injective
-      (fun X₀ : TangentSpace I x ↦
-        fun (Z : Π x, TangentSpace I x) (_ : MDiffAt (T% Z) x) ↦ inner ℝ X₀ (Z x)) :=
-  injective_inner_mdifferentiableAt_section (E := TangentSpace I) I E x
 
 /-- A tangent vector at `x` is uniquely determined by its pairing with `C^n` vector fields -/
 lemma injective_inner_contMDiffAt_vectorField {n : ℕ∞ω} (x : M) :
@@ -169,32 +143,8 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (fun (x : M) ↦ TangentSpace 
 -- with `open scoped RealInnerProductSpace`.
 local notation "⟪" X ", " Y "⟫" => fun x ↦ inner ℝ (X x) (Y x)
 
-/- TODO: The next two lemmas are workarounds for some version of
-https://github.com/leanprover/lean4/issues/9077 (Instance synthesis sees through type synonyms).
-They should be removed when that issue will be fully solved. -/
-
-variable {I} in
-@[fun_prop] lemma _root_.MDifferentiable.pseudoInner_bundle' {X Y : Π x : M, TangentSpace I x}
-    (hX : MDiff (T% X)) (hY : MDiff (T% Y)) : MDiff ⟪X, Y⟫ :=
-  MDifferentiable.pseudoInner_bundle hX hY
-
-variable {I} in
-@[fun_prop] lemma _root_.MDifferentiableAt.pseudoInner_bundle' {x : M}
-    {X Y : Π x : M, TangentSpace I x}
-    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) :
-    MDiffAt ⟪X, Y⟫ x :=
-  MDifferentiableAt.pseudoInner_bundle hX hY
-
 namespace CovariantDerivative
 variable {x : M}
-
-/-- A covariant derivative on the tangent bundle `TM` of a pseudo-Riemannian manifold is called a
-**Levi-Civita connection** if it is torsion-free and compatible with `g`.
-Note that the bundle metric on `TM` is implicitly hidden in this definition.
--/
-public structure IsPseudoLeviCivitaConnection [FiniteDimensional ℝ E] : Prop where
-  isPseudoMetricCompatible : cov.IsPseudoMetricCompatible (M := M) (V := TangentSpace I)
-  torsion : cov.torsion = 0
 
 variable [FiniteDimensional ℝ E]
 
@@ -261,103 +211,16 @@ end uniqueness
 
 section existence
 
-variable (X Y Z) in
-/-- Auxiliary quantity for the construction of the Levi-Civita connection:
-If `∇` is the Levi-Civita connection on `TM`, this formula will express `⟨∇ X Y, Z⟩`. -/
-noncomputable def leviCivitaAuxInner (x : M) : ℝ :=
-  (d% ⟪Y, Z⟫ x (X x) + d% ⟪Z, X⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
-  - ⟪Y, VectorField.mlieBracket I X Z⟫ x
-  - ⟪Z, VectorField.mlieBracket I Y X⟫ x
-  + ⟪X, VectorField.mlieBracket I Z Y⟫ x) / 2
-
-/-- `leviCivitaAuxInner` is tensorial with respect to its first argument. -/
-theorem tensorialAt_leviCivitaAuxInner₁
-    (x : M) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    TensorialAt I E (leviCivitaAuxInner I · Y Z x) x where
-  smul hf hX := by
-    simp (disch := fun_prop) [leviCivitaAuxInner, mvfderiv_fun_mul,
-      mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
-    ring
-  add hX₁ hX₂ := by
-    simp (disch := fun_prop) [leviCivitaAuxInner, mlieBracket_add_right, mlieBracket_add_left,
-      mvfderiv_fun_add]
-    ring
-
-/-- `leviCivitaAuxInner` is tensorial with respect to its third argument. -/
-theorem tensorialAt_leviCivitaAuxInner₃
-    (x : M) (hY : MDiffAt (T% Y) x) (hX : MDiffAt (T% X) x) :
-    TensorialAt I E (leviCivitaAuxInner I X Y · x) x where
-  smul hf hZ := by
-    simp (disch := fun_prop) [leviCivitaAuxInner,
-      mlieBracket_smul_right, mlieBracket_smul_left,
-      mvfderiv_fun_mul,
-      PseudoInnerProductSpace.inner_comm]
-    ring
-  add hZ₁ hZ₂ := by
-    simp (disch := fun_prop) [leviCivitaAuxInner,
-      mlieBracket_add_right, mlieBracket_add_left,
-      mvfderiv_fun_add]
-    ring
-
-/-- Almost the function underlying our construction of the Levi-Civita connection:
-this is the desired `(1,1)`-tensor, but without considerations to the junk value when
-applied to non-differentiable vector fields. -/
-noncomputable def leviCivitaAuxOfMDiffAt (hY : MDiffAt (T% Y) x) :
-    TangentSpace I x →L[ℝ] TangentSpace I x :=
-  -- Use the musical isomorphism `♯` to produce a candidate `∇ Y` as a `(1,1)`-tensor
-  -- (rather than a `2`-tensor). Only nondegeneracy of the form is used, through
-  -- `sharpL`.
-  sharpL (TangentSpace I x) ∘L
-    (TensorialAt.mkHom₂ _ (x := x)
-      (fun _Z hZ ↦ tensorialAt_leviCivitaAuxInner₁ _ _ hY hZ)
-      (fun _X hX ↦ tensorialAt_leviCivitaAuxInner₃ _ _ hY hX))
-
 theorem leviCivitaAuxOfMDiffAt_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
     inner ℝ (leviCivitaAuxOfMDiffAt I hY (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
   unfold leviCivitaAuxOfMDiffAt
   simp [TensorialAt.mkHom₂_apply _ _ hX hZ]
 
-open scoped Classical in
-/-- The function underlying our construction of the Levi-Civita connection on `(M,g)` -/
-noncomputable def leviCivitaAux
-    (Y : Π x : M, TangentSpace I x) (x : M) :
-    TangentSpace I x →L[ℝ] TangentSpace I x :=
-  if hY : MDiffAt (T% Y) x then leviCivitaAuxOfMDiffAt I hY else 0
-
 theorem leviCivitaAux_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
     inner ℝ (leviCivitaAux I Y x (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
   simpa [leviCivitaAux, dite_eq_left hY] using leviCivitaAuxOfMDiffAt_apply_inner I hX hY hZ
-
-lemma isCovariantDerivativeOn_leviCivitaAux :
-    IsCovariantDerivativeOn E (leviCivitaAux I (M := M)) where
-  add {Y Y'} x hY hY' _ := by
-    apply injective_eval_mdifferentiableAt_vectorField; ext X hX
-    apply injective_inner_mdifferentiableAt_vectorField; ext Z hZ
-    simp (disch := fun_prop) [leviCivitaAux, dite_eq_left, TensorialAt.mkHom₂_apply,
-      leviCivitaAuxOfMDiffAt, leviCivitaAuxInner, mvfderiv_fun_add,
-      mlieBracket_add_left, mlieBracket_add_right]
-    ring
-  leibniz {Y f x} hY hf _ := by
-    apply injective_eval_mdifferentiableAt_vectorField; ext X hX
-    apply injective_inner_mdifferentiableAt_vectorField; ext Z hZ
-    simp (disch := fun_prop) [leviCivitaAux, dite_eq_left, leviCivitaAuxOfMDiffAt,
-      TensorialAt.mkHom₂_apply, leviCivitaAuxInner, mvfderiv_fun_mul,
-      mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
-    ring
-
-variable (M) in
-/-- A choice of Levi-Civita connection on the tangent bundle `TM` of a pseudo-Riemannian manifold
-`(M, g)`: this is unique up to the value on non-differentiable vector fields.
-If you know the Levi-Civita connection already, you can use `IsPseudoLeviCivitaConnection` instead.
--/
-public noncomputable def pseudoLeviCivitaConnection :
-    CovariantDerivative I E (TangentSpace I : M → Type _) where
-  toFun := leviCivitaAux I
-  isCovariantDerivativeOnUniv := isCovariantDerivativeOn_leviCivitaAux I
 
 public theorem pseudoLeviCivitaConnection_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :

@@ -30,10 +30,6 @@ and connections of constant curvature `K` solve the vacuum equation, the latter 
 
 ## Main definitions
 
-* `CovariantDerivative.einsteinTensor`: `G = Ric - (scal / 2) g`.
-* `CovariantDerivative.SatisfiesEinstein`: the equation `G^∇ + Λ g = κ T` of a connection.
-* `CovariantDerivative.IsEinsteinVacuum`: the vacuum equation `G + Λ g = 0`, the abbreviation
-  `SatisfiesEinstein Λ 1 0`.
 * `CovariantDerivative.IsEinstein`: the Einstein condition `Ric = c g` (O'Neill, Exercise 3.21).
 
 ## Main statements
@@ -113,36 +109,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative cov 1]
 
 @[expose] public section
-
-/-- The _Einstein tensor_ `G = Ric - (scal / 2) g` (O'Neill, Definition 12.1), a field of
-bilinear forms of the same type as `ricci`. -/
-noncomputable def einsteinTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  cov.ricci x - ((cov.scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL :
-    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
-
-/-- The equation `G^∇ + Λ g = κ T` of a connection `∇`, for a field `T` of bilinear forms
-(the stress-energy tensor), a cosmological constant `Λ` and a coupling `κ` (`κ = 8πG` in physical
-units). For a Levi-Civita connection it is _Einstein's equation_ (O'Neill 12.3, with `Λ`), the
-metric-level `PseudoRiemannian.SatisfiesEinstein`
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other connections it is an equation on
-the connection, which a flat connection satisfies with `Λ = 0` and `T = 0` whatever the metric
-(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). -/
-def SatisfiesEinstein (Λ κ : ℝ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  ∀ x : M, cov.einsteinTensor x +
-    (Λ • PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
-      κ • T x
-
-/-- The _vacuum equation_ `G^∇ + Λ g = 0` of a connection, with cosmological constant `Λ`: the
-connection's equation without matter. For the metric this is the case of a Levi-Civita connection
-(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). It is an abbreviation, so
-every theorem about `SatisfiesEinstein` applies to it. The coupling multiplies the zero source and
-plays no role (`isEinsteinVacuum_iff_satisfiesEinstein_zero`); the abbreviation fixes `κ = 1`.
-Outside dimension two the vacuum equation is the Einstein condition `Ric = (2Λ / (n - 2)) g`
-(`isEinsteinVacuum_iff_isEinstein`); in dimension two it forces `Λ = 0` and says nothing about
-the metric. -/
-abbrev IsEinsteinVacuum (Λ : ℝ) : Prop :=
-  cov.SatisfiesEinstein Λ 1 0
 
 /-- An _Einstein connection_ with Einstein constant `c` (O'Neill, Exercise 3.21; Besse,
 *Einstein Manifolds*, Definition 1.95): `Ric = c g` everywhere, for a constant `c`. For the

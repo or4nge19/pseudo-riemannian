@@ -27,8 +27,6 @@ is Mathlib's `extDeriv`.
 
 ## Main definitions
 
-* `DifferentialForm.extDeriv`: the exterior derivative of a form field, with regularity as a
-  hypothesis of the statements.
 * `DifferentialForm.extDerivₗ`: `d` as a `𝕜`-linear map from `C^n` `k`-forms to `C^m`
   `(k + 1)`-forms, `m + 1 ≤ n`.
 
@@ -81,20 +79,6 @@ local notation "AE" =>
 local notation "AF'" => E [⋀^Fin (k + 1)]→L[𝕜] F
 local notation "AE'" =>
   fun (y : M) ↦ TangentSpace I y [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F y)
-
-/-- The *exterior derivative* of a `k`-form field: `DifferentialForm.extDerivChart`, Mathlib's
-`extDerivWithin (range I)` of the preferred-chart representative, read back to the fibre by the
-preferred trivialization of the alternating bundle. -/
-def DifferentialForm.extDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {k : ℕ}
-    (σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[𝕜] Trivial M F x) (x : M) :
-    TangentSpace I x [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F x) :=
-  (trivializationAt (E [⋀^Fin (k + 1)]→L[𝕜] F)
-      (fun y : M ↦ TangentSpace I y [⋀^Fin (k + 1)]→L[𝕜] (Trivial M F y)) x).symm x
-    (DifferentialForm.extDerivChart (I := I) σ x (extChartAt I x x))
 
 /-- Characterizing identity: preferred coordinates of the fibrewise exterior derivative are
 `DifferentialForm.extDerivChart`, Mathlib's `extDerivWithin (range I)` of the preferred-chart

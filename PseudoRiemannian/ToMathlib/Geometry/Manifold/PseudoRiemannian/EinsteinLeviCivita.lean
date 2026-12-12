@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
@@ -20,11 +21,6 @@ and _Einstein's equation of the metric_, `PseudoRiemannian.SatisfiesEinstein I M
 equation `G + Λ g = κ T` of any of them. Solutions have divergence-free `T` when `κ ≠ 0`, and
 pseudo-Euclidean spaces, Minkowski spacetime among them, solve the vacuum equation in both
 signature conventions.
-
-## Main definitions
-
-* `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`: Einstein's equation of the metric,
-  `G + Λ g = κ T` for its Levi-Civita connection.
 
 ## Main statements
 
@@ -175,17 +171,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
-
-variable (I M) in
-/-- _Einstein's equation of the metric_ `G + Λ g = κ T`, for a field `T` of bilinear forms, a
-cosmological constant `Λ` and a coupling `κ`: the equation of its Levi-Civita connection. Every
-metric-compatible torsion-free connection gives the same equation
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). The binder is the weakest that names it, a
-`C¹` Levi-Civita connection; instances supply it for a `C²` metric on a `C³` manifold and for smooth
-data. -/
-abbrev SatisfiesEinstein (Λ κ : ℝ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  (pseudoLeviCivitaConnection I M).SatisfiesEinstein Λ κ T
 
 variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]

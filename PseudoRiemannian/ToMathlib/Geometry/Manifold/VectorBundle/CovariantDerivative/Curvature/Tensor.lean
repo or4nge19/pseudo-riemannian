@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 
 /-!
 # The curvature tensor of a connection
@@ -19,11 +20,6 @@ the section germ `C²`; the value does not depend on the extensions chosen.
 The tensor sees the connection only on sections differentiable at the point: two connections that
 agree there have the same curvature tensor (`CovariantDerivative.curvatureTensor_congr`). This is
 the form in which uniqueness of the Levi-Civita connection applies to curvature.
-
-## Main definitions
-
-* `CovariantDerivative.curvatureTensor x`: the curvature at `x`, a continuous trilinear map
-  `TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] V x →L[ℝ] V x`.
 
 ## Main statements
 
@@ -54,34 +50,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 2 F V I]
   (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov 1]
 
-@[expose] public section
-
-/-- The *curvature tensor* at `x`, the continuous trilinear map through which the commutator
-`R(X, Y)σ` factors at `x`. -/
-noncomputable def curvatureTensor (x : M) :
-    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] V x →L[ℝ] V x := by
-  refine TensorialAt.mkHom₃OfContMDiff (I := I) (F := E) (F' := E) (F'' := F)
-    (n := 1) (m := 1) (k := 2) (fun X Y σ ↦ cov.curvature X Y σ x) ?_ ?_ ?_ ?_ ?_ ?_
-  · intro Y σ hY hσ f X hf hX
-    exact cov.curvature_smul_left
-      (hf.mdifferentiableAt (by simp)) (hX.mdifferentiableAt (by simp)) hσ
-  · intro Y σ hY hσ X X' hX hX'
-    exact cov.curvature_add_left
-      (hX.mdifferentiableAt (by simp)) (hX'.mdifferentiableAt (by simp)) hσ
-  · intro X σ hX hσ f Y hf hY
-    exact cov.curvature_smul_right
-      (hf.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp)) hσ
-  · intro X σ hX hσ Y Y' hY hY'
-    exact cov.curvature_add_right
-      (hY.mdifferentiableAt (by simp)) (hY'.mdifferentiableAt (by simp)) hσ
-  · intro X Y hX hY f σ hf hσ
-    exact cov.curvature_smul_section hf hσ
-      (hX.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp))
-  · intro X Y hX hY σ σ' hσ hσ'
-    exact cov.curvature_add_section hσ hσ'
-      (hX.mdifferentiableAt (by simp)) (hY.mdifferentiableAt (by simp))
-
-end
 
 /-- The defining formula, through fixed extensions of the three vectors; the value is the same
 for every regular extension (`CovariantDerivative.curvatureTensor_apply`). -/

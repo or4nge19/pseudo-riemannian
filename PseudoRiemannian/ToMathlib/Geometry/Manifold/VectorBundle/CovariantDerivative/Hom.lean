@@ -145,7 +145,7 @@ def homBundleAt
     split_ifs
     · ext
       simp [TensorialAt.mkHom_apply_eq_extend, homBundleAux]
-      abel
+      exact add_sub_add_comm ..
     · simp only [add_zero]
     · simp only [add_zero]
   map_smul' m X := by
