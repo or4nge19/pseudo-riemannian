@@ -346,6 +346,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackTorsion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Raychaudhuri
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Spray
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.SprayFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
@@ -360,9 +361,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDiffere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Add
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Pullback
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannianFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.TangentCoordChange
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality

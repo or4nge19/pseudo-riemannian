@@ -118,16 +118,19 @@ Lorentzian metrics, and its causal relations depend only on its timecones. On th
 increasing, and orthochronous isometries of `ℝ^{1,2}` preserve both. There is deliberately no
 bundled `Spacetime` structure: it would be a wrapper with no consumer.
 
-The library generalizes declarations of Mathlib's `Mathlib.Geometry.Manifold.VectorBundle.Riemannian`,
-`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric` and
-`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita` to indefinite signature
-under the same names, so it cannot be imported together with them (`check-types.py --imports`
-enforces this).
+The library generalizes Mathlib's Riemannian bundles, metric connections and Levi-Civita
+connection to indefinite signature. Its names insert `Pseudo` before the metric noun
+(`IsPseudoMetricCompatible`, `IsPseudoLeviCivitaConnection`, `pseudoLeviCivitaConnection`,
+`ContMDiffAt.pseudoInner_bundle`), so it imports together with all of Mathlib
+(`tests/JointImport.lean`, built in CI). A Riemannian bundle is a pseudo-Riemannian bundle
+(`IsContMDiffRiemannianBundle.toIsContMDiffPseudoRiemannianBundle`), and Mathlib's metric
+compatibility, Levi-Civita predicate and Levi-Civita connection are the positive definite cases
+(`CovariantDerivative.isLeviCivitaConnection_iff_isPseudoLeviCivitaConnection`).
 
 ## Owed
 
-- Co-importability with Mathlib: generalize its Riemannian bundle, metric-connection and
-  Levi-Civita files to indefinite signature in place of the 39 clashing declarations.
+- Upstream: generalize Mathlib's Riemannian bundle, metric-connection and Levi-Civita files to
+  indefinite signature in place, which retires the `Pseudo` names and their bridges.
 - The identification of the musical map of `PseudoInnerProductSpace` with Mathlib's
   `InnerProductSpace.toDualMap` for positive inner products.
 - A single dominating covariance statement: a C² metric from a C¹ Levi-Civita connection,

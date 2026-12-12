@@ -19,8 +19,9 @@ form varies smoothly with the base point.
 
 This is the smoothness class for real bundle metrics; it does not assume positivity, so fibres need
 only be topological vector spaces. Riemannian bundles are the special case:
-`InnerProductSpace.toPseudoInnerProductSpace` supplies the fibrewise structure, so a bundle with
-inner-product fibres satisfies this class with no adapter.
+`InnerProductSpace.toPseudoInnerProductSpace` supplies the fibrewise structure, and Mathlib's
+`IsContMDiffRiemannianBundle` implies this class
+(`IsContMDiffRiemannianBundle.toIsContMDiffPseudoRiemannianBundle`).
 
 The standard variable block is
 ```

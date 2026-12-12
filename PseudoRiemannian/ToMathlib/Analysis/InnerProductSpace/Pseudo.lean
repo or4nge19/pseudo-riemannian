@@ -192,6 +192,10 @@ noncomputable instance (priority := 100) _root_.InnerProductSpace.toPseudoInnerP
   innerSL_conj_symm v w := _root_.inner_conj_symm w v
   innerSL_nondegenerate v hv := (inner_self_eq_zero (𝕜 := 𝕜)).mp (hv v)
 
+/-- On an inner product space the form of `InnerProductSpace.toPseudoInnerProductSpace` is
+Mathlib's `innerSL`. -/
+@[simp] lemma innerSL_eq_innerSL : (innerSL : F →L⋆[𝕜] F →L[𝕜] 𝕜) = _root_.innerSL 𝕜 := rfl
+
 end InnerProduct
 
 end Generic

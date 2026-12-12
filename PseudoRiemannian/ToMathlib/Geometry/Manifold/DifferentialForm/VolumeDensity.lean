@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.SesquilinearForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Density
 

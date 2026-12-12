@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 
@@ -15,7 +16,8 @@ The tangent bundle of a `C^{n+1}` manifold is a `C^n` vector bundle
 (`TangentBundle.contMDiffVectorBundle`). This file registers the cases `n = 2` and `n = 3` as
 instances, so that a theorem stated on a `C³` or a `C⁴` manifold needs no separate hypothesis on
 its tangent bundle. It also shows that the tangent trivialization at a point is the identity on the
-fibre over that point, and that the tangent trivializations of a normed space are the identity.
+fibre over that point, that the tangent trivializations of a normed space are the identity, and
+how a field of bilinear forms on the tangent bundle reads in the trivialization at a point.
 
 ## Main statements
 
@@ -24,6 +26,10 @@ fibre over that point, and that the tangent trivializations of a normed space ar
 * `TangentBundle.continuousLinearMapAt_trivializationAt_self`,
   `TangentBundle.symmL_trivializationAt_self`: read at its own centre, the tangent trivialization
   is the identity.
+* `TangentBundle.bilin_trivializationAt_apply`,
+  `ContMDiffAt.contDiffWithinAt_bilin_trivializationAt`: a field of bilinear forms read in the
+  trivialization at `x` is the form on the vectors carried by the tangent coordinate change, and a
+  `C^k` field reads `C^k` there.
 
 ## References
 
@@ -124,3 +130,39 @@ theorem snd_trivializationAt_tangentBundle_model_space_apply (p₀ p : TangentBu
     modelWithCornersSelf_coe, modelWithCorners_prod_coe_symm, modelWithCornersSelf_coe_symm,
     Prod.map_id, Set.range_id, fderivWithin_univ]
   exact DFunLike.congr_fun (fderiv_id (𝕜 := 𝕜) (E := F × F)) u
+
+section BilinearForm
+
+open Set
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- A field of bilinear forms on `TM`, read at `y` in the trivialization at `x`, is the form at
+`y` on the vectors carried from the chart at `x` by the tangent coordinate change. -/
+theorem TangentBundle.bilin_trivializationAt_apply {x y : M} (hy : y ∈ (chartAt H x).source)
+    (φ : TangentSpace I y →L[𝕜] TangentSpace I y →L[𝕜] 𝕜) (u w : E) :
+    (trivializationAt (E →L[𝕜] E →L[𝕜] 𝕜)
+      (fun y ↦ TangentSpace I y →L[𝕜] TangentSpace I y →L[𝕜] 𝕜) x ⟨y, φ⟩).2 u w =
+      φ (tangentCoordChange I x y y u) (tangentCoordChange I x y y w) := by
+  rw [hom_trivializationAt_apply, inCoordinates_apply_eq₂ hy hy (mem_univ _),
+    ← Trivialization.symmL_apply (R := 𝕜) (trivializationAt E (TangentSpace I) x) hy,
+    ← Trivialization.symmL_apply (R := 𝕜) (trivializationAt E (TangentSpace I) x) hy,
+    TangentBundle.symmL_trivializationAt_eq_core hy,
+    Trivialization.coe_linearMapAt_of_mem _ (mem_univ _)]
+  rfl
+
+/-- A `C^k` field of bilinear forms reads `C^k` in its chart, at the chart centre. -/
+theorem ContMDiffAt.contDiffWithinAt_bilin_trivializationAt {k : WithTop ℕ∞}
+    {φ : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] 𝕜} {x : M}
+    (hφ : ContMDiffAt I (I.prod 𝓘(𝕜, E →L[𝕜] E →L[𝕜] 𝕜)) k
+      (fun y ↦ TotalSpace.mk' (E →L[𝕜] E →L[𝕜] 𝕜) y (φ y)) x) :
+    ContDiffWithinAt 𝕜 k (fun z ↦ (trivializationAt (E →L[𝕜] E →L[𝕜] 𝕜)
+      (fun y ↦ TangentSpace I y →L[𝕜] TangentSpace I y →L[𝕜] 𝕜) x
+        ⟨(extChartAt I x).symm z, φ ((extChartAt I x).symm z)⟩).2) (range I)
+      (extChartAt I x x) := by
+  simpa [extChartAt_model_space_eq_id, chartAt_self_eq, Function.comp_def] using
+    (contMDiffAt_iff.1 ((contMDiffAt_section x).1 hφ)).2
+
+end BilinearForm

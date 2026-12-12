@@ -9,8 +9,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Riemannian
 
 /-!
 # The Levi-Civita connection
