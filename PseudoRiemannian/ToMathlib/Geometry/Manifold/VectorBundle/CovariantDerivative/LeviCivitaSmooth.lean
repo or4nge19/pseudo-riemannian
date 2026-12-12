@@ -26,7 +26,8 @@ regularity, and so does its geodesic spray, with no Hausdorff hypothesis.
   on a `C^{n+2}` manifold has a `C^n` Levi-Civita connection.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative_of`: regularity
   passes between Levi-Civita connections.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiff_geodVF`: the geodesic spray is `C^n`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiff_geodesicSpray`: the geodesic spray is
+  `C^n`.
 
 ## Implementation notes
 
@@ -181,10 +182,10 @@ theorem IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative
 
 /-- The geodesic spray of a Levi-Civita connection is `C^n` on `TM`, for a `C^{n+1}` metric on a
 `C^{n+2}` manifold, with no Hausdorff hypothesis. -/
-theorem IsPseudoLeviCivitaConnection.contMDiff_geodVF
+theorem IsPseudoLeviCivitaConnection.contMDiff_geodesicSpray
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     (hcov : cov.IsPseudoLeviCivitaConnection) :
-    ContMDiff I.tangent I.tangent.tangent n (T% cov.geodVF) := fun v₀ ↦ by
+    ContMDiff I.tangent I.tangent.tangent n (T% cov.geodesicSpray) := fun v₀ ↦ by
   have : IsManifold I (n + 1 + 1) M := by
     rw [add_assoc, one_add_one_eq_two]
     infer_instance
@@ -194,6 +195,9 @@ theorem IsPseudoLeviCivitaConnection.contMDiff_geodVF
       (trivializationAt E (TangentSpace I) v₀.proj).baseSet :=
     hcov.contMDiffCovariantDerivativeOn (trivializationAt E (TangentSpace I) v₀.proj).open_baseSet
   exact cov.contMDiffAt_horizontalLift v₀ (U := fun v ↦ v.2) contMDiffAt_id
+
+@[deprecated (since := "2026-12-12")] alias IsPseudoLeviCivitaConnection.contMDiff_geodVF :=
+  IsPseudoLeviCivitaConnection.contMDiff_geodesicSpray
 
 end CovariantDerivative
 

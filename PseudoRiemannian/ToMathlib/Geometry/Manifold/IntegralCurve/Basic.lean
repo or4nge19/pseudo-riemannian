@@ -50,6 +50,8 @@ finite set of breaks.
 * `velocityWithin_univ`, `velocityWithin_of_mem_nhds`: the velocity within `univ`, or within a
   neighbourhood, is the velocity.
 * `velocityWithin_comp_left`: the chain rule within a parameter set.
+* `hasMFDerivWithinAt_of_not_accPt`, `velocityWithin_of_not_accPt`: at a parameter isolated in
+  `s` every linear map is a derivative within `s`, and the velocity within `s` is zero.
 * `IsMIntegralCurveOn.velocityWithin_eq`: the velocity within `s` of an integral curve on `s` is
   the field.
 
@@ -146,6 +148,28 @@ theorem velocityWithin_subset {γ : 𝕜 → M} {s s' : Set 𝕜} {t : 𝕜} (hs
     velocityWithin I γ s t = velocityWithin I γ s' t := by
   simp only [velocityWithin,
     mfderivWithin_subset hss' (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hγ]
+
+/-- At a parameter isolated in `s`, every linear map is a derivative within `s` of a curve. -/
+theorem hasMFDerivWithinAt_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s))
+    (f' : TangentSpace 𝓘(𝕜) t →L[𝕜] TangentSpace I (γ t)) : HasMFDerivWithinAt 𝓘(𝕜) I γ s t f' :=
+  ⟨continuousWithinAt_of_not_accPt h, by
+    simp only [mfld_simps]
+    exact .of_not_accPt h⟩
+
+/-- At a parameter isolated in `s`, a curve is differentiable within `s`. -/
+theorem mdifferentiableWithinAt_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (h : ¬AccPt t (𝓟 s)) : MDifferentiableWithinAt 𝓘(𝕜) I γ s t :=
+  (hasMFDerivWithinAt_of_not_accPt h 0).mdifferentiableWithinAt
+
+/-- At a parameter isolated in `s`, the derivative within `s` of a curve is zero. -/
+theorem mfderivWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
+    mfderivWithin 𝓘(𝕜) I γ s t = 0 :=
+  (hasMFDerivWithinAt_of_not_accPt h 0).mfderivWithin_eq_zero
+
+/-- At a parameter isolated in `s`, the velocity within `s` is the zero vector. -/
+theorem velocityWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
+    velocityWithin I γ s t = ⟨γ t, 0⟩ := by
+  simp only [velocityWithin, mfderivWithin_of_not_accPt h, zero_apply]
 
 /-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
 theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :

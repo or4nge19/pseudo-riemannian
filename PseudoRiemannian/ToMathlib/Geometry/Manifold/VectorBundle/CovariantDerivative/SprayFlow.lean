@@ -14,11 +14,11 @@ public import PseudoRiemannian.ToMathlib.Topology.FiberBundle.T2
 # Local geodesic flow on the tangent bundle
 
 For a `C^n` connection, `1 ≤ n`, on a boundaryless Hausdorff `C^{n+2}` manifold, the geodesic
-vector field has a local flow near each `v₀ ∈ TM`
-(`CovariantDerivative.exists_contMDiff_geodVF_flow`): a map `F : ℝ × TM → TM`, `C^n` everywhere,
-with `F (0, v) = v`, whose orbits through a neighbourhood of `v₀` are integral curves of the
-geodesic field on `(-ε, ε)`. Each such orbit is the velocity of its projection. No completeness
-is assumed.
+spray has a local flow near each `v₀ ∈ TM`
+(`CovariantDerivative.exists_contMDiff_geodesicSpray_flow`): a map `F : ℝ × TM → TM`, `C^n`
+everywhere, with `F (0, v) = v`, whose orbits through a neighbourhood of `v₀` are integral curves
+of the geodesic spray on `(-ε, ε)`. Each such orbit is the velocity of its projection. No
+completeness is assumed.
 -/
 
 public section
@@ -37,11 +37,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The local geodesic flow on `TM`, jointly `C^n` in time and initial velocity. Each orbit is
 the velocity of its projection on the whole flow interval. -/
-theorem exists_contMDiff_geodVF_flow (hn : 1 ≤ n) (v₀ : TangentBundle I M) :
+theorem exists_contMDiff_geodesicSpray_flow (hn : 1 ≤ n) (v₀ : TangentBundle I M) :
     ∃ ε > (0 : ℝ), ∃ U : Set (TangentBundle I M), IsOpen U ∧ v₀ ∈ U ∧
       ∃ F : ℝ × TangentBundle I M → TangentBundle I M,
         ContMDiff (𝓘(ℝ).prod I.tangent) I.tangent n F ∧ (∀ v, F (0, v) = v) ∧
-        (∀ v ∈ U, IsMIntegralCurveOn (fun t ↦ F (t, v)) cov.geodVF (Ioo (-ε) ε)) ∧
+        (∀ v ∈ U, IsMIntegralCurveOn (fun t ↦ F (t, v)) cov.geodesicSpray (Ioo (-ε) ε)) ∧
         ∀ v ∈ U, ∀ t ∈ Ioo (-ε) ε,
           velocity I (fun s ↦ (F (s, v)).proj) t = F (t, v) := by
   have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
@@ -50,11 +50,14 @@ theorem exists_contMDiff_geodVF_flow (hn : 1 ≤ n) (v₀ : TangentBundle I M) :
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  have hs := cov.contMDiff_geodVF (n := n) (by simp)
+  have hs := cov.contMDiff_geodesicSpray (n := n) (by simp)
   obtain ⟨ε, hε, U, hU, hv₀, F, hF, hF₀, hFc⟩ :=
     exists_contMDiff_isMIntegralCurveOn hn (Eventually.of_forall hs) (x₀ := v₀)
   refine ⟨ε, hε, U, hU, hv₀, F, hF, hF₀, hFc, fun v hv t ht ↦ ?_⟩
   exact (cov.velocity_proj_eventuallyEq
     ((hFc v hv).isMIntegralCurveAt (isOpen_Ioo.mem_nhds ht))).self_of_nhds
+
+@[deprecated (since := "2026-12-12")] alias exists_contMDiff_geodVF_flow :=
+  exists_contMDiff_geodesicSpray_flow
 
 end CovariantDerivative

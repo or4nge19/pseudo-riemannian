@@ -36,7 +36,7 @@ one. The file defines nothing.
   (Arnold, §15).
 * `PseudoRiemannian.isSymplectic_lagrangianTwoForm_inner_self_div_two`: `Ω_L = 𝔽L^* ω` is
   symplectic, the fibre Hessian being nondegenerate in every signature.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.isLagrangianField_geodVF`,
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.isLagrangianField_geodesicSpray`,
   `CovariantDerivative.IsPseudoLeviCivitaConnection.isLagrangianField_inner_self_div_two_iff`: the
   geodesic spray `S` is the Lagrangian field of `L`, `i(S) Ω_L = d E_L`, and the only one. Lang
   defines the canonical spray this way (VII, Theorem 7.1) and identifies it with the spray of the
@@ -62,10 +62,11 @@ is computed in the chart at `v`, along the section `s_v` through `v` that is con
 tangent frame at `π v` (`Bundle.mfderiv_apply_inl`): the readout of `𝔽L ∘ s_v` is
 `y ↦ ⟪s_v y, ∂_·⟫`, which metric compatibility differentiates
 (`CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_inner_symmL_trivializationAt`). The spray
-reads `(v, -∇_v s_v)` (`CovariantDerivative.snd_geodVF`), and `i(S) Ω_L - d E_L` tested on `(a, b)`
-is `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which vanishes because a torsion-free connection is symmetric on frame
-fields at the centre (`CovariantDerivative.apply_symmL_trivializationAt_comm`). The Killing
-computation is the same: `T L (ξ^T v) = ⟪∇_v ξ, v⟫` (`CovariantDerivative.snd_mfderiv_section_eq`).
+reads `(v, -∇_v s_v)` (`CovariantDerivative.snd_geodesicSpray`), and `i(S) Ω_L - d E_L` tested
+on `(a, b)` is `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which vanishes because a torsion-free connection is
+symmetric on frame fields at the centre (`CovariantDerivative.apply_symmL_trivializationAt_comm`).
+The Killing computation is the same: `T L (ξ^T v) = ⟪∇_v ξ, v⟫`
+(`CovariantDerivative.snd_mfderiv_section_eq`).
 
 ## References
 
@@ -335,10 +336,10 @@ theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsPseu
 /-- `i(S) Ω_L = d E_L` pointwise for the spray `S` of a torsion-free metric connection: in the
 chart at `v` the two sides differ by `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which torsion-freeness kills
 (`CovariantDerivative.apply_symmL_trivializationAt_comm`). -/
-theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCompatible)
+theorem lagrangianTwoForm_inner_self_div_two_geodesicSpray (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) (v : TangentBundle I M) (w : E × E) :
     lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
-        contMDiff_inner_self_div_two v ![cov.geodVF v, w] =
+        contMDiff_inner_self_div_two v ![cov.geodesicSpray v, w] =
       mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
         (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w := by
   have hL : ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞
@@ -346,15 +347,15 @@ theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCo
   have hT' : MDifferentiableAt (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
       (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v :=
     Bundle.mdifferentiableAt_fiberDerivMap (n := ∞) (hL.of_le (by simp)) (by simp) v
-  refine (lagrangianTwoForm_apply I M _ _ v (cov.geodVF v) w).trans ?_
-  rw [Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' (cov.geodVF v),
+  refine (lagrangianTwoForm_apply I M _ _ v (cov.geodesicSpray v) w).trans ?_
+  rw [Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' (cov.geodesicSpray v),
     Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' w,
     snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov]
-  erw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov v (cov.geodVF v) w.1,
+  erw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq hcov v (cov.geodesicSpray v) w.1,
     mvfderiv_energyFun_inner_self_div_two_apply_eq hcov]
-  rw [cov.snd_geodVF]
+  rw [cov.snd_geodesicSpray]
   dsimp only
-  have hfst : (cov.geodVF v).1 = v.2 := rfl
+  have hfst : (cov.geodesicSpray v).1 = v.2 := rfl
   simp only [hfst]
   rw [cov.apply_symmL_trivializationAt_comm hT v.proj w.1 v.2]
   have hneg : inner ℝ (-cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
@@ -364,6 +365,9 @@ theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCo
     PseudoInnerProductSpace.inner_neg_left _ _
   dsimp only at hneg
   linarith
+
+@[deprecated (since := "2026-12-12")] alias lagrangianTwoForm_inner_self_div_two_geodVF :=
+  lagrangianTwoForm_inner_self_div_two_geodesicSpray
 
 end Legendre
 
@@ -470,15 +474,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The geodesic spray is the Lagrangian field of the kinetic Lagrangian: `i(S) Ω_L = d E_L`
 for the spray `S` of a Levi-Civita connection, in every signature. -/
-theorem isLagrangianField_geodVF
+theorem isLagrangianField_geodesicSpray
     (hcov : cov.IsPseudoLeviCivitaConnection) :
     IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
-      contMDiff_inner_self_div_two ⟨cov.geodVF, hcov.contMDiff_geodVF⟩ := by
+      contMDiff_inner_self_div_two ⟨cov.geodesicSpray, hcov.contMDiff_geodesicSpray⟩ := by
   refine ContMDiffSection.ext fun v ↦ ContinuousAlternatingMap.ext fun u ↦ ?_
   have hu : u = ![u 0] := funext fun i ↦ by fin_cases i; rfl
   rw [hu]
-  exact (lagrangianTwoForm_inner_self_div_two_geodVF hcov.isPseudoMetricCompatible hcov.torsion v
-    (u 0)).trans (extDerivₗ_energy_apply I M _ _ v (u 0)).symm
+  exact (lagrangianTwoForm_inner_self_div_two_geodesicSpray hcov.isPseudoMetricCompatible
+    hcov.torsion v (u 0)).trans (extDerivₗ_energy_apply I M _ _ v (u 0)).symm
+
+@[deprecated (since := "2026-12-12")] alias isLagrangianField_geodVF :=
+  isLagrangianField_geodesicSpray
 
 /-- The Lagrangian field of the kinetic Lagrangian is the geodesic spray, and only it: `Ω_L`
 is nondegenerate, so `i(X) Ω_L = d E_L` has one solution
@@ -487,16 +494,16 @@ theorem isLagrangianField_inner_self_div_two_iff
     (hcov : cov.IsPseudoLeviCivitaConnection) (X : Cₛ^∞⟮I.prod 𝓘(ℝ, E); E × E,
       (TangentSpace (I.prod 𝓘(ℝ, E)) : TangentBundle I M → Type _)⟯) :
     IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
-      contMDiff_inner_self_div_two X ↔ ∀ v, X v = cov.geodVF v := by
+      contMDiff_inner_self_div_two X ↔ ∀ v, X v = cov.geodesicSpray v := by
   constructor
   · intro hX v
     exact congrArg (fun Y : Cₛ^∞⟮I.prod 𝓘(ℝ, E); E × E,
       (TangentSpace (I.prod 𝓘(ℝ, E)) : TangentBundle I M → Type _)⟯ ↦ Y v)
       (DifferentialForm.IsHamiltonian.unique _ isSymplectic_lagrangianTwoForm_inner_self_div_two.2
-        hX hcov.isLagrangianField_geodVF)
+        hX hcov.isLagrangianField_geodesicSpray)
   · intro hX
-    have : X = ⟨cov.geodVF, hcov.contMDiff_geodVF⟩ := ContMDiffSection.ext hX
-    exact this ▸ hcov.isLagrangianField_geodVF
+    have : X = ⟨cov.geodesicSpray, hcov.contMDiff_geodesicSpray⟩ := ContMDiffSection.ext hX
+    exact this ▸ hcov.isLagrangianField_geodesicSpray
 
 /-- The Euler–Lagrange equations of `⟪v, v⟫ / 2` are the geodesic equation: a curve with
 differentiable velocity is a geodesic of the Levi-Civita connection exactly when its velocity lift
@@ -512,12 +519,12 @@ theorem isHamiltonianCurve_velocity_iff
       ∀ t, cov.acceleration γ t = 0 := by
   constructor
   · intro hc t
-    exact (cov.mfderiv_velocity_eq_geodVF_iff γ (hγ t)).1
-      (hcov.isLagrangianField_geodVF.mfderiv_eq_of_isHamiltonianCurve _
+    exact (cov.mfderiv_velocity_eq_geodesicSpray_iff γ (hγ t)).1
+      (hcov.isLagrangianField_geodesicSpray.mfderiv_eq_of_isHamiltonianCurve _
         isSymplectic_lagrangianTwoForm_inner_self_div_two.2 hc t)
   · intro ha
-    exact hcov.isLagrangianField_geodVF.isHamiltonianCurve _ fun t ↦
-      (cov.mfderiv_velocity_eq_geodVF_iff γ (hγ t)).2 (ha t)
+    exact hcov.isLagrangianField_geodesicSpray.isHamiltonianCurve _ fun t ↦
+      (cov.mfderiv_velocity_eq_geodesicSpray_iff γ (hγ t)).2 (ha t)
 
 /-- The energy first integral of geodesics, by energy conservation: along a geodesic of a
 Levi-Civita connection with differentiable velocity, `⟪γ̇, γ̇⟫` is constant. The direct proof from

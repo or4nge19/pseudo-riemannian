@@ -7,35 +7,59 @@ Authors: Heather Macbeth, Patrick Massot, Michael Rothgang, Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LiftSmooth
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurveWithin
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 
 /-!
-# The geodesic spray on the tangent bundle
+# The geodesic spray of a connection on the tangent bundle
 
-The geodesic vector field of a connection `∇` on `TM` is the vector field on `TM` whose value at
-`v` is the horizontal lift of `v` at `v`. It is a second-order vector field: its tangent
-projection at `v` is `v`, and its integral curves are the velocities of their projections. The
-derivative of the velocity of a curve is the geodesic field plus the vertical lift of the
-acceleration, so the velocity is an integral curve of the geodesic field near `t₀` exactly when
-the acceleration vanishes near `t₀`. In the chart at `v` the field is `(v, -∇_v s)`, for the
-section `s` through `v` constant in the tangent frame at `π v` (`CovariantDerivative.snd_geodVF`).
+The geodesic spray of a connection `∇` on `TM` is the vector field on `TM` whose value at `v` is
+the horizontal lift of `v` at `v`. It is a second-order vector field: its tangent projection at
+`v` is `v`. It is homogeneous: the tangent map of fibre scaling by `a` carries `a` times the spray
+at `v` to the spray at `a v`, which is how affine changes of parameter act on geodesics. Along a
+curve `γ`, within any parameter set `s`, the derivative of the velocity within `s` is the spray
+plus the vertical lift of the acceleration within `s`. So the velocity within `s` has the spray as derivative exactly where the
+acceleration within `s` vanishes; this is how the geodesics `CovariantDerivative.IsGeodesicOn`
+are the curves of zero acceleration (O'Neill, Proposition 3.28). In the chart at `v` the spray is
+`(v, -∇_v s)`, for the section `s` through `v` constant in the tangent frame at `π v`.
 
 ## Main definitions
 
-* `CovariantDerivative.geodVF`: the geodesic vector field.
+* `CovariantDerivative.geodesicSpray`: the geodesic spray.
 
 ## Main statements
 
-* `CovariantDerivative.velocity_proj_eventuallyEq`: an integral curve of the geodesic field is
-  the velocity of its projection.
-* `CovariantDerivative.mfderiv_velocity_eq_geodVF_add_verticalAt`: the derivative of the velocity
-  is the geodesic field plus the vertical lift of the acceleration.
-* `CovariantDerivative.isMIntegralCurveOn_velocity_iff`: on an open set, the velocity is an
-  integral curve of the geodesic field exactly when the acceleration vanishes.
-* `CovariantDerivative.contMDiff_geodVF`: the geodesic field of a `C^n` connection is `C^n`.
+* `CovariantDerivative.mfderiv_proj_geodesicSpray`: the spray is a second-order vector field.
+* `CovariantDerivative.geodesicSpray_smul`: the spray is homogeneous under fibre scaling.
+* `CovariantDerivative.mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt`: the
+  derivative of the velocity within a parameter set is the spray plus the vertical lift of the
+  acceleration within the set.
+* `CovariantDerivative.hasMFDerivWithinAt_velocityWithin_iff`: the velocity within `s` has the
+  spray as derivative within `s` exactly where it is differentiable within `s` and the
+  acceleration within `s` vanishes.
+* `CovariantDerivative.contMDiff_geodesicSpray`: the spray of a `C^n` connection is `C^n`.
+* `CovariantDerivative.geodesicSpray_zero`: the spray vanishes on the zero section.
+
+## Implementation notes
+
+The spray is the `geodVF` of Mathlib PR #36036, `v ↦ cov.lift_vec v v.2`: the same horizontal
+lift, read there through the connection map and here in the chart at `v`. `geodVF` is kept as a
+deprecated alias until that identification can be stated against Mathlib.
+
+The spray, its homogeneity and the derivative of the velocity within `s` hold over any
+nontrivially normed field, for any connection on the tangent bundle of a `C¹` manifold with
+corners, with no rank, completeness or regularity hypothesis: the acceleration within `s` and the
+horizontal lift are read in the same trivialization, the tangent frame at `γ t`. This beats
+#36036's `geodVF` (real, finite-dimensional, `C²` manifolds) and TauCeti's `geodesicSpray`
+(Christoffel symbols of the Riemannian Levi-Civita connection in a basis) by being the spray of
+every connection on the tangent bundle.
+
+## References
+
+* Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press
+  (1983), Proposition 3.28.
 -/
 
 public section
@@ -45,146 +69,227 @@ open scoped Manifold ContDiff Topology
 
 namespace CovariantDerivative
 
+section General
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+
+/-- The *geodesic spray* of a connection on `TM`: the horizontal lift of `v` at `v`. -/
+@[expose] noncomputable def geodesicSpray (v : TangentBundle I M) : TangentSpace I.tangent v :=
+  cov.horizontalLift v v.2
+
+@[deprecated (since := "2026-12-12")] alias geodVF := geodesicSpray
+
+/-- The spray is a second-order vector field: its tangent projection is the vector at which it is
+evaluated. -/
+@[simp] theorem mfderiv_proj_geodesicSpray (v : TangentBundle I M) :
+    mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) v (cov.geodesicSpray v) = v.2 :=
+  cov.mfderiv_proj_horizontalLift v v.2
+
+@[deprecated (since := "2026-12-12")] alias mfderiv_proj_geodVF := mfderiv_proj_geodesicSpray
+
+/-- In the chart at `v`, the base component of the spray is `v`. -/
+@[simp] theorem fst_geodesicSpray (v : TangentBundle I M) : (cov.geodesicSpray v).1 = v.2 :=
+  rfl
+
+/-- The spray vanishes on the zero section. -/
+@[simp] theorem geodesicSpray_zero (p : M) : cov.geodesicSpray ⟨p, 0⟩ = 0 :=
+  map_zero (cov.horizontalLift ⟨p, 0⟩)
+
+/-- The spray in the chart at `v`: its fibre component is `-∇_v s`, where `s` is the section
+through `v` constant in the tangent frame at `π v`. -/
+theorem snd_geodesicSpray (v : TangentBundle I M) :
+    (cov.geodesicSpray v).2 =
+      -cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL 𝕜 y v.2) v.proj v.2 := by
+  simp only [geodesicSpray, horizontalLift, TangentBundle.trivializationAt_self_snd,
+    TangentBundle.continuousLinearMapAt_trivializationAt_self]
+  rfl
+
+@[deprecated (since := "2026-12-12")] alias snd_geodVF := snd_geodesicSpray
+
+/-- In the chart at `v`, the fibre component of the vertical lift of `a` at `v` is `a`. -/
+theorem _root_.TangentBundle.snd_verticalAt (v : TangentBundle I M) (a : TangentSpace I v.proj) :
+    (verticalAt (IB := I) v a).2 = a :=
+  congrArg (fun L : E →L[𝕜] E ↦ L a)
+    (TangentBundle.continuousLinearMapAt_trivializationAt_self v.proj)
+
+/-- **Homogeneity of the spray**: scaling the fibres by `a` carries `a` times the spray at `v` to
+the spray at `a v`. -/
+theorem geodesicSpray_smul (a : 𝕜) (v : TangentBundle I M) :
+    cov.geodesicSpray ⟨v.proj, a • v.2⟩ =
+      a • mfderiv I.tangent I.tangent
+        (fun w : TangentBundle I M ↦ (⟨w.proj, a • w.2⟩ : TangentBundle I M)) v
+          (cov.geodesicSpray v) := by
+  rw [(Bundle.hasMFDerivAt_smul_fibre (IB := I) a v).mfderiv]
+  refine Prod.ext rfl ?_
+  have hσ := Bundle.Trivialization.mdifferentiableAt_symmL_trivializationAt (I := I) (F := E)
+    (V := (TangentSpace I : M → Type _)) (𝕜 := 𝕜) v.proj v.2
+  have hsec : (fun y ↦ (trivializationAt E (TangentSpace I : M → Type _) v.proj).symmL 𝕜 y
+      (a • v.2)) = a • fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL 𝕜 y v.2 :=
+    funext fun y ↦ map_smul _ _ _
+  have h1 : (cov.geodesicSpray ⟨v.proj, a • v.2⟩).2 =
+      -cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL 𝕜 y (a • v.2)) v.proj
+        (a • v.2) :=
+    cov.snd_geodesicSpray _
+  have h2 : -cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL 𝕜 y (a • v.2))
+      v.proj (a • v.2) = a • a • (cov.geodesicSpray v).2 := by
+    rw [cov.snd_geodesicSpray, hsec, cov.isCovariantDerivativeOnUniv.smul_const a hσ,
+      smul_apply, map_smul]
+    exact ((congrArg (a • ·) (smul_neg a _)).trans (smul_neg a _)).symm
+  exact h1.trans h2
+
+/-- The acceleration within `s`, read in the tangent frame at `γ t`: the derivative within `s` of
+the frame coordinates of the velocity within `s`, plus `∇` of the section through the velocity
+constant in the frame. -/
+theorem accelerationWithin_eq_symmL_add {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hγ : ContinuousWithinAt γ s t) :
+    cov.accelerationWithin γ s t =
+      (trivializationAt E (TangentSpace I) (γ t)).symmL 𝕜 (γ t)
+          (mvfderivWithin 𝓘(𝕜) (fun u ↦ (trivializationAt E (TangentSpace I) (γ t)
+            (velocityWithin I γ s u)).2) s t ((fromTangentSpace t).symm 1)) +
+        cov (fun y ↦ (trivializationAt E (TangentSpace I) (γ t)).symmL 𝕜 y
+          (velocityWithin I γ s t).2) (γ t) (velocityWithin I γ s t).2 := by
+  have hT : γ t ∈ (trivializationAt E (TangentSpace I : M → Type _) (γ t)).baseSet :=
+    mem_baseSet_trivializationAt E (TangentSpace I) (γ t)
+  have hcoord : mvfderivWithin 𝓘(𝕜) (fun u ↦ Trivialization.continuousLinearMapAt 𝕜
+      (trivializationAt E (TangentSpace I) (γ t)) (γ u) (velocityWithin I γ s u).2) s t =
+      mvfderivWithin 𝓘(𝕜) (fun u ↦ (trivializationAt E (TangentSpace I) (γ t)
+        (velocityWithin I γ s u)).2) s t := by
+    refine Filter.EventuallyEq.mvfderivWithin_eq ?_
+      ((trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt_apply_of_mem (R := 𝕜)
+        hT _)
+    filter_upwards [hγ.preimage_mem_nhdsWithin
+      ((trivializationAt E (TangentSpace I) (γ t)).open_baseSet.mem_nhds hT)] with u hu
+    exact (trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt_apply_of_mem
+      (R := 𝕜) hu _
+  simp only [accelerationWithin, covDerivWithin, pullbackWithin, add_apply,
+    ContinuousLinearMap.comp_apply, TangentBundle.continuousLinearMapAt_trivializationAt_self,
+    hcoord]
+  rfl
+
+/-- **The derivative of the velocity within `s`** is the spray plus the vertical lift of the
+acceleration within `s`, at a parameter where `s` has unique derivatives and the velocity within
+`s` is differentiable within `s`. -/
+theorem mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt {γ : 𝕜 → M} {s : Set 𝕜}
+    {t : 𝕜} (hs : UniqueDiffWithinAt 𝕜 s t)
+    (hγ : MDifferentiableWithinAt 𝓘(𝕜) I.tangent (velocityWithin I γ s) s t) :
+    mfderivWithin 𝓘(𝕜) I.tangent (velocityWithin I γ s) s t ((fromTangentSpace t).symm 1) =
+      cov.geodesicSpray (velocityWithin I γ s t) +
+        verticalAt (IB := I) (velocityWithin I γ s t) (cov.accelerationWithin γ s t) := by
+  have hγc : ContinuousWithinAt γ s t :=
+    (FiberBundle.continuous_proj E (TangentSpace I : M → Type _)).continuousAt
+      |>.comp_continuousWithinAt hγ.continuousWithinAt
+  have hS : (cov.geodesicSpray (velocityWithin I γ s t)).2 =
+      -cov (fun y ↦ (trivializationAt E (TangentSpace I) (γ t)).symmL 𝕜 y
+        (velocityWithin I γ s t).2) (γ t) (velocityWithin I γ s t).2 :=
+    cov.snd_geodesicSpray _
+  have hV : (verticalAt (IB := I) (velocityWithin I γ s t) (cov.accelerationWithin γ s t)).2 =
+      cov.accelerationWithin γ s t :=
+    TangentBundle.snd_verticalAt _ _
+  have hD : (trivializationAt E (TangentSpace I) (γ t)).symmL 𝕜 (γ t)
+      (mvfderivWithin 𝓘(𝕜) (fun u ↦ (trivializationAt E (TangentSpace I) (γ t)
+        (velocityWithin I γ s u)).2) s t ((fromTangentSpace t).symm 1)) =
+      mvfderivWithin 𝓘(𝕜) (fun u ↦ (trivializationAt E (TangentSpace I) (γ t)
+        (velocityWithin I γ s u)).2) s t ((fromTangentSpace t).symm 1) := by
+    rw [TangentBundle.symmL_trivializationAt_self]
+    rfl
+  have hcancel (X A B : TangentSpace I (γ t)) (h : A = B + X) : -X + A = B := by
+    rw [h]
+    abel
+  have key := (congrArg₂ (· + ·) hS hV).trans
+    ((hcancel _ _ _ (cov.accelerationWithin_eq_symmL_add hγc)).trans hD)
+  exact (Bundle.mfderivWithin_totalSpace hs.uniqueMDiffWithinAt hγ _).trans
+    (Prod.ext (add_zero _).symm key.symm)
+
+/-- The velocity within `s` has the spray as derivative within `s` at a parameter where `s` has
+unique derivatives, exactly when it is differentiable within `s` there and the acceleration
+within `s` vanishes. -/
+theorem hasMFDerivWithinAt_velocityWithin_iff {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hs : UniqueDiffWithinAt 𝕜 s t) :
+    HasMFDerivWithinAt 𝓘(𝕜) I.tangent (velocityWithin I γ s) s t
+        ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (cov.geodesicSpray (velocityWithin I γ s t))) ↔
+      MDifferentiableWithinAt 𝓘(𝕜) I.tangent (velocityWithin I γ s) s t ∧
+        cov.accelerationWithin γ s t = 0 := by
+  constructor
+  · intro h
+    refine ⟨h.mdifferentiableWithinAt, ?_⟩
+    have h1 := cov.mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt hs
+      h.mdifferentiableWithinAt
+    rw [h.mfderivWithin hs.uniqueMDiffWithinAt] at h1
+    have h2 : cov.geodesicSpray (velocityWithin I γ s t) +
+        verticalAt (IB := I) (velocityWithin I γ s t) (cov.accelerationWithin γ s t) =
+          cov.geodesicSpray (velocityWithin I γ s t) :=
+      h1.symm.trans (one_smul 𝕜 (cov.geodesicSpray (velocityWithin I γ s t)))
+    exact (verticalAt_injective (IB := I) _).eq_iff' (map_zero _) |>.mp (add_eq_left.mp h2)
+  · rintro ⟨hd, ha⟩
+    refine hd.hasMFDerivWithinAt.congr_mfderiv (ContinuousLinearMap.ext_ring ?_)
+    have h := cov.mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt hs hd
+    have hv : verticalAt (IB := I) (velocityWithin I γ s t) (cov.accelerationWithin γ s t) = 0 :=
+      (congrArg (verticalAt (IB := I) (velocityWithin I γ s t)) ha).trans (map_zero _)
+    rw [hv, add_zero] at h
+    exact h.trans (one_smul 𝕜 _).symm
+
+end General
+
+section Real
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- The *geodesic vector field* on `TM`: the horizontal lift of `v` at `v`. -/
-@[expose] noncomputable def geodVF (v : TangentBundle I M) : TangentSpace I.tangent v :=
-  cov.horizontalLift v v.2
-
-/-- The geodesic field is a second-order vector field: its tangent projection is the vector
-at which it is evaluated. -/
-@[simp] theorem mfderiv_proj_geodVF (v : TangentBundle I M) :
-    mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) v (cov.geodVF v) = v.2 :=
-  cov.mfderiv_proj_horizontalLift v v.2
-
-/-- The geodesic field in the chart at `v`: its fibre component is `-∇_v s`, where `s` is the
-section through `v` constant in the tangent frame at `π v`. -/
-theorem snd_geodVF (v : TangentBundle I M) :
-    (cov.geodVF v).2 = -cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
-      v.proj v.2 := by
-  change -((trivializationAt E (TangentSpace I) v.proj).continuousLinearMapAt ℝ v.proj
-      (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y
-        (trivializationAt E (TangentSpace I) v.proj v).2) v.proj v.2)) = _
-  rw [TangentBundle.trivializationAt_self_snd,
-    TangentBundle.continuousLinearMapAt_trivializationAt_self]
-  rfl
-
-/-- Near `t₀`, an integral curve of the geodesic field is the velocity of its projection. -/
+/-- Near `t₀`, an integral curve of the spray is the velocity of its projection. -/
 theorem velocity_proj_eventuallyEq {c : ℝ → TangentBundle I M} {t₀ : ℝ}
-    (hc : IsMIntegralCurveAt c cov.geodVF t₀) :
+    (hc : IsMIntegralCurveAt c cov.geodesicSpray t₀) :
     velocity I (fun t ↦ (c t).proj) =ᶠ[𝓝 t₀] c := by
   filter_upwards [hc.mdifferentiableAt, hc.mfderiv] with t ht hct
-  have h := congrArg
-    (fun A : TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (c t).proj ↦ A (1 : ℝ))
-    (mfderiv_comp (I := 𝓘(ℝ)) (I' := I.tangent) (I'' := I) t
-      (Bundle.hasMFDerivAt_proj (IB := I) (c t)).mdifferentiableAt ht)
-  change mfderiv 𝓘(ℝ) I (fun u ↦ (c u).proj) t (1 : ℝ) =
-    mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) (c t)
-      (mfderiv 𝓘(ℝ) I.tangent c t (1 : ℝ)) at h
-  rw [hct, cov.mfderiv_proj_geodVF] at h
-  exact (congrArg (TotalSpace.mk' E (c t).proj) h).trans (by rfl)
+  have h := mfderiv_comp (I := 𝓘(ℝ)) (I' := I.tangent) (I'' := I) t
+    (Bundle.hasMFDerivAt_proj (IB := I) (c t)).mdifferentiableAt ht
+  have h2 : mfderiv 𝓘(ℝ) I (fun u ↦ (c u).proj) t ((fromTangentSpace t).symm 1) = (c t).2 :=
+    (congrArg (fun A ↦ A ((fromTangentSpace t).symm 1)) h).trans
+      ((congrArg (mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) (c t)) hct).trans
+        (cov.mfderiv_proj_geodesicSpray (c t)))
+  exact congrArg (TotalSpace.mk' E (c t).proj) h2
 
 variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
 
-/-- The derivative of the velocity of a curve is the geodesic field plus the vertical lift of
-the acceleration. -/
-theorem mfderiv_velocity_eq_geodVF_add_verticalAt (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+/-- The derivative of the velocity of a `C¹` curve is the spray plus the vertical lift of the
+acceleration. -/
+theorem mfderiv_velocity_eq_geodesicSpray_add_verticalAt (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t (1 : ℝ) =
-      cov.geodVF (velocity I γ t) + verticalAt (IB := I) (velocity I γ t)
+    mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t ((fromTangentSpace t).symm 1) =
+      cov.geodesicSpray (velocity I γ t) + verticalAt (IB := I) (velocity I γ t)
         (cov.acceleration γ t) := by
-  let e := trivializationAt E (TangentSpace I : M → Type _) (γ t)
-  have ht : γ t ∈ e.baseSet := mem_baseSet_trivializationAt E _ (γ t)
-  have hread : (fun u ↦ e.continuousLinearMapAt ℝ (γ u) (velocity I γ u).2) =ᶠ[𝓝 t]
-      (fun u ↦ (e (velocity I γ u)).2) := by
-    filter_upwards [(γ.contMDiff.continuous.continuousAt).preimage_mem_nhds
-      (e.open_baseSet.mem_nhds ht)] with u hu
-    exact e.continuousLinearMapAt_apply_of_mem ℝ hu _
-  let w : TangentSpace I (γ t) := (velocity I γ t).2
-  have hΓ := localConnectionForm_symmL I e cov.isCovariantDerivativeOn ht
-    (e (velocity I γ t)).2
-  have hw : e.symmL ℝ (γ t) (e ⟨γ t, w⟩).2 = w :=
-    (e.symmL_apply ht _).trans (e.symm_apply_apply_mk ht w)
-  change localConnectionForm I e cov.isCovariantDerivativeOn (γ t)
-    (e.symmL ℝ (γ t) (e ⟨γ t, w⟩).2) = _ at hΓ
-  rw [hw] at hΓ
-  have hd := Bundle.mfderiv_totalSpace hγ ((fromTangentSpace (𝕜 := ℝ) t).symm 1)
-  refine hd.trans ?_
-  apply Prod.ext
-  · change (velocity I γ t).2 = (velocity I γ t).2 + 0
-    exact (add_zero _).symm
-  · change mfderiv 𝓘(ℝ) 𝓘(ℝ, E) (fun u ↦ (e (velocity I γ u)).2) t (1 : ℝ) =
-      -(e.continuousLinearMapAt ℝ (γ t)
-        (cov (fun y ↦ e.symmL ℝ y (e (velocity I γ t)).2) (γ t) (velocity I γ t).2)) +
-      e.continuousLinearMapAt ℝ (γ t) (cov.acceleration γ t)
-    rw [mfderiv_eq_fderiv,
-      cov.acceleration_eq_localConnectionForm_of_mdifferentiableAt_velocity γ e ht hγ,
-      map_add, e.continuousLinearMapAt_symmL ht, hΓ, hread.deriv_eq]
-    change deriv (fun u ↦ (e (velocity I γ u)).2) t = _
-    abel
+  have h := cov.mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt (γ := γ) (s := univ)
+    uniqueDiffWithinAt_univ (by rwa [velocityWithin_univ, mdifferentiableWithinAt_univ])
+  rwa [velocityWithin_univ, mfderivWithin_univ,
+    cov.accelerationWithin_eq_acceleration γ Filter.univ_mem] at h
 
-/-- The derivative of the velocity is the geodesic field at `t` exactly when the acceleration
-vanishes at `t`. -/
-theorem mfderiv_velocity_eq_geodVF_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+@[deprecated (since := "2026-12-12")] alias mfderiv_velocity_eq_geodVF_add_verticalAt :=
+  mfderiv_velocity_eq_geodesicSpray_add_verticalAt
+
+/-- The derivative of the velocity of a `C¹` curve is the spray at `t` exactly when the
+acceleration vanishes at `t`. -/
+theorem mfderiv_velocity_eq_geodesicSpray_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t (1 : ℝ) = cov.geodVF (velocity I γ t) ↔
+    mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t ((fromTangentSpace t).symm 1) =
+        cov.geodesicSpray (velocity I γ t) ↔
       cov.acceleration γ t = 0 := by
-  rw [cov.mfderiv_velocity_eq_geodVF_add_verticalAt γ hγ, add_eq_left]
+  rw [cov.mfderiv_velocity_eq_geodesicSpray_add_verticalAt γ hγ, add_eq_left]
   exact (verticalAt_injective (IB := I) (velocity I γ t)).eq_iff' (map_zero _)
 
-/-- The velocity is an integral curve of the geodesic field near `t₀` exactly when the
-acceleration vanishes near `t₀`. -/
-theorem isMIntegralCurveAt_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t₀ : ℝ}
-    (hγ : ∀ᶠ t in 𝓝 t₀, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    IsMIntegralCurveAt (velocity I γ) cov.geodVF t₀ ↔ ∀ᶠ t in 𝓝 t₀, cov.acceleration γ t = 0 := by
-  constructor
-  · intro hg
-    filter_upwards [hg.mfderiv, hγ] with t ht hdt
-    exact (cov.mfderiv_velocity_eq_geodVF_iff γ hdt).mp ht
-  · intro ha
-    filter_upwards [ha, hγ] with t hat hdt
-    have hd := hdt.hasMFDerivAt
-    apply hd.congr_mfderiv
-    apply ContinuousLinearMap.ext_ring
-    change mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t (1 : ℝ) =
-      (1 : ℝ) • cov.geodVF (velocity I γ t)
-    rw [one_smul]
-    exact (cov.mfderiv_velocity_eq_geodVF_iff γ hdt).mpr hat
-
-/-- On an open parameter set, the velocity is an integral curve of the geodesic field exactly
-when the acceleration vanishes. -/
-theorem isMIntegralCurveOn_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {s : Set ℝ}
-    (hs : IsOpen s) (hγ : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    IsMIntegralCurveOn (velocity I γ) cov.geodVF s ↔ ∀ t ∈ s, cov.acceleration γ t = 0 := by
-  rw [isMIntegralCurveOn_iff_isMIntegralCurveAt hs]
-  constructor
-  · intro h t ht
-    have hreg : ∀ᶠ u in 𝓝 t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) u :=
-      eventually_of_mem (hs.mem_nhds ht) fun u hu ↦ hγ u hu
-    exact ((cov.isMIntegralCurveAt_velocity_iff γ hreg).mp (h t ht)).self_of_nhds
-  · intro h t ht
-    apply (cov.isMIntegralCurveAt_velocity_iff γ _).mpr
-    · exact eventually_of_mem (hs.mem_nhds ht) fun u hu ↦ h u hu
-    · exact eventually_of_mem (hs.mem_nhds ht) fun u hu ↦ hγ u hu
-
-/-- The velocity is an integral curve of the geodesic field exactly when the acceleration
-vanishes everywhere. -/
-theorem isMIntegralCurve_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
-    (hγ : MDifferentiable 𝓘(ℝ) I.tangent (velocity I γ)) :
-    IsMIntegralCurve (velocity I γ) cov.geodVF ↔ ∀ t, cov.acceleration γ t = 0 := by
-  rw [isMIntegralCurve_iff_isMIntegralCurveOn,
-    cov.isMIntegralCurveOn_velocity_iff γ isOpen_univ (fun t _ ↦ hγ t)]
-  simp only [mem_univ, forall_const]
+@[deprecated (since := "2026-12-12")] alias mfderiv_velocity_eq_geodVF_iff :=
+  mfderiv_velocity_eq_geodesicSpray_iff
 
 variable [T2Space M]
 
-/-- For a `C^n` connection on a `C^{n+2}` manifold, `n + 1 ≤ ∞`, the geodesic field is `C^n`. -/
-theorem contMDiff_geodVF {n : ℕ∞ω} [IsManifold I (n + 2) M]
+/-- For a `C^n` connection on a `C^{n+2}` manifold, `n + 1 ≤ ∞`, the spray is `C^n`. -/
+theorem contMDiff_geodesicSpray {n : ℕ∞ω} [IsManifold I (n + 2) M]
     [ContMDiffCovariantDerivative cov n] (hn : n + 1 ≤ ∞) :
-    ContMDiff I.tangent I.tangent.tangent n (T% cov.geodVF) := by
+    ContMDiff I.tangent I.tangent.tangent n (T% cov.geodesicSpray) := by
   have hle : n + 1 ≤ n + 2 := by gcongr; norm_num
   have : IsManifold I (n + 1) M := IsManifold.of_le hle
   have : IsManifold I ((n + 1) + 1) M := by
@@ -193,5 +298,15 @@ theorem contMDiff_geodVF {n : ℕ∞ω} [IsManifold I (n + 2) M]
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   exact cov.contMDiff_horizontalLift hn contMDiff_id
+
+@[deprecated (since := "2026-12-12")] alias contMDiff_geodVF := contMDiff_geodesicSpray
+
+/-- The spray of a `C¹` connection on a `C³` manifold is `C¹`. -/
+theorem contMDiff_geodesicSpray_one [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1] :
+    ContMDiff I.tangent I.tangent.tangent 1 (T% cov.geodesicSpray) := by
+  have : IsManifold I (1 + 2) M := by norm_num; infer_instance
+  exact cov.contMDiff_geodesicSpray (by norm_num)
+
+end Real
 
 end CovariantDerivative

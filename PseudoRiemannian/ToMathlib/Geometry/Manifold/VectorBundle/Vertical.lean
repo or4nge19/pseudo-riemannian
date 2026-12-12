@@ -37,6 +37,8 @@ Let `E` be a vector bundle over `B` with model fibre `F`. A tangent vector to th
   `E`.
 * `Bundle.contMDiffAt_verticalAt_iff`: a vertical vector field is `C^n` exactly when its fibre
   part is a `C^n` section of `π *ᵖ E`.
+* `Bundle.hasMFDerivAt_smul_fibre`: scaling the fibres by `a` has tangent map `(u, w) ↦ (u, a w)`
+  in the preferred charts.
 * `Bundle.range_verticalSection`: the vertical sections are the `C^n` vector fields with values in
   the kernel of the tangent map of the projection.
 -/
@@ -87,6 +89,32 @@ theorem eq_verticalAt_of_fst_eq_zero {p : TotalSpace F E} {w : TangentSpace (IB.
     w = verticalAt (IB := IB) p ((trivializationAt F E p.proj).symm p.proj w.2) := by
   rw [verticalAt_apply, Trivialization.apply_mk_symm _ (mem_baseSet_trivializationAt F E p.proj)]
   exact Prod.ext hw rfl
+
+/-- Scaling the fibres by `a` is differentiable, with tangent map `(u, w) ↦ (u, a w)` in the
+preferred charts. -/
+theorem hasMFDerivAt_smul_fibre (a : 𝕜) (p : TotalSpace F E) :
+    HasMFDerivAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F))
+      (fun w : TotalSpace F E ↦ (⟨w.proj, a • w.2⟩ : TotalSpace F E)) p
+      ((ContinuousLinearMap.fst 𝕜 EB F).prod (a • ContinuousLinearMap.snd 𝕜 EB F)) := by
+  have hT : p.proj ∈ (trivializationAt F E p.proj).baseSet :=
+    mem_baseSet_trivializationAt F E p.proj
+  have hev : (fun w : TotalSpace F E ↦ (trivializationAt F E p.proj ⟨w.proj, a • w.2⟩).2) =ᶠ[𝓝 p]
+      a • fun w ↦ (trivializationAt F E p.proj w).2 := by
+    filter_upwards [(FiberBundle.continuous_proj F E).continuousAt.preimage_mem_nhds
+      ((trivializationAt F E p.proj).open_baseSet.mem_nhds hT)] with w hw
+    rw [← (trivializationAt F E p.proj).continuousLinearMapAt_apply_of_mem (R := 𝕜) hw, map_smul,
+      (trivializationAt F E p.proj).continuousLinearMapAt_apply_of_mem (R := 𝕜) hw]
+    rfl
+  have hfib := ((hasMFDerivAt_trivializationAt_snd (IB := IB) p).const_smul a
+    ).congr_of_eventuallyEq_abuse hev
+  have hd : MDifferentiableAt (IB.prod 𝓘(𝕜, F)) (IB.prod 𝓘(𝕜, F))
+      (fun w : TotalSpace F E ↦ (⟨w.proj, a • w.2⟩ : TotalSpace F E)) p := by
+    rw [mdifferentiableAt_totalSpace]
+    exact ⟨(hasMFDerivAt_proj (IB := IB) p).mdifferentiableAt, hfib.mdifferentiableAt⟩
+  refine hd.hasMFDerivAt.congr_mfderiv (ContinuousLinearMap.ext fun u ↦ ?_)
+  refine (mfderiv_totalSpace hd u).trans (Prod.ext ?_ ?_)
+  · exact congrArg (fun L ↦ L u) (mfderiv_proj (IB := IB) p)
+  · exact congrArg (fun L ↦ L u) hfib.mfderiv
 
 section Kernel
 

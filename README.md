@@ -138,8 +138,8 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   `IsManifold 3` from a C² tangent bundle, and the `fderivWithin` law at corners.
 - Calabi–Hartman: isometries of class C¹.
 - The contracted Bianchi identity at low regularity.
-- The exponential map and normal coordinates as definitions; the Gauss lemma on the domain of
-  exp (O'Neill 5.1), which is proved here on a ball; uniqueness of the extremal curves of
+- Normal coordinates as definitions; the Gauss lemma on the domain of exp (O'Neill 5.1), which
+  is proved here on a ball; uniqueness of the extremal curves of
   O'Neill 5.34; existence of isometries with prescribed frames (O'Neill 4.30).
 - Causality: O'Neill's piecewise-smooth causal relations and their equivalence with the C¹ ones
   used here; the preorder structure of the relations of a time orientation; Cauchy hypersurfaces
