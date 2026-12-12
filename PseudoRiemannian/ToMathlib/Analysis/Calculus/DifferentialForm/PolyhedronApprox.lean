@@ -1092,24 +1092,21 @@ theorem uniqueDiffWithinAt_of_eventuallyEq_halfSpace {P : Set E} {z : E} {ℓ : 
         (fun y (hy : ℓ y < c) ↦ hy.le) (isOpen_lt ℓ.continuous continuous_const) hw⟩
       (subset_closure hzc))
 
-/-- Extension across a half-space (the one-facet case of
-`ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`): a map `C¹` on `P`, which
-near `z` is the closed half-space `{ℓ ≤ c}` with `z` on its boundary, agrees on `P` near `z` with
-a map `C¹` on a neighbourhood of `z`, whose derivative at `z` is the derivative of `h` within
-`P`. -/
+/-- Extension across a half-space (the one-facet case of `ContDiffOn.exists_contDiffOn_extension`):
+a map `C¹` on `P`, which near `z` is the closed half-space `{ℓ ≤ c}` with `z` on its boundary,
+agrees on `P` near `z` with a map `C¹` on a neighbourhood of `z`, whose derivative at `z` is the
+derivative of `h` within `P`. -/
 theorem exists_contDiffOn_eqOn_of_eventuallyEq_halfSpace {P : Set E} {z : E}
     {ℓ : E →L[ℝ] ℝ} {c : ℝ} (hℓ : ℓ ≠ 0) (hz : P =ᶠ[𝓝 z] {y | ℓ y ≤ c}) (hzc : ℓ z = c)
     {h : E → F} (hh : ContDiffOn ℝ 1 h P) {L : E →L[ℝ] F} (hd : HasFDerivWithinAt h L P z) :
     ∃ V ∈ 𝓝 z, ∃ H : E → F, ContDiffOn ℝ 1 H V ∧ EqOn H h (P ∩ V) ∧ HasFDerivAt H L z := by
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1 hz.mem_iff
-  have hli : LinearIndependent ℝ fun _ : Fin 1 ↦ -ℓ :=
-    linearIndependent_unique_iff.2 (neg_ne_zero.2 hℓ)
   have hf : ContDiffOn ℝ (1 : ℕ) (fun y ↦ h (y + z)) ({y | ∀ j : Fin 1, 0 ≤ (-ℓ) y} ∩ ball 0 r) :=
     hh.comp ((contDiff_id.add contDiff_const).contDiffOn) fun y hy ↦ (hball (y + z) (by
       simpa [mem_ball, dist_eq_norm] using hy.2)).2 (by
         simpa [map_add, hzc, ← sub_nonneg] using hy.1 0)
-  obtain ⟨V₀, hV₀, G, hG, hGf⟩ := hf.exists_contDiffOn_extension_of_linearIndependent hli
-    isOpen_ball (x₀ := 0) ⟨fun _ ↦ by simp, mem_ball_self hr⟩
+  obtain ⟨V₀, hV₀, G, hG, hGf⟩ := hf.exists_contDiffOn_extension isOpen_ball (x₀ := 0)
+    ⟨fun _ ↦ by simp, mem_ball_self hr⟩
   have hcz : Continuous fun y : E ↦ y - z := continuous_id.sub continuous_const
   have hVz : (fun y ↦ y - z) ⁻¹' V₀ ∈ 𝓝 z := hcz.continuousAt.preimage_mem_nhds (by simpa using hV₀)
   have hHV : ContDiffOn ℝ 1 (fun y ↦ G (y - z)) ((fun y ↦ y - z) ⁻¹' V₀) :=

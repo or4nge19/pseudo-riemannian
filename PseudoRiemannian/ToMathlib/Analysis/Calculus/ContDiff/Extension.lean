@@ -5,40 +5,68 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.Analytic.Within
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.TangentCone.Real
-public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # `C^r` extension across a polyhedral cone
 
-Let `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` be a polyhedral cone with nonempty interior in a real normed
-space, and `U` an open set. A map `C^r` within `C ∩ U`, `r : ℕ`, is the restriction of a map `C^r`
-on an open set containing `C ∩ U`. This is Hestenes reflection, one facet at a time: the oblique
-reflections `y ↦ y + (cᵢ - 1) ℓ(y) v` (`cᵢ < 0`, `ℓ v = 1`) fix the facet and map `{ℓ ≤ 0}` into
-`{ℓ ≥ 0}`, and weights solving a Vandermonde system match the two Taylor series on the facet.
+Let `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` be a polyhedral cone in a real normed space, and `U` an open
+set. A map `C^r` within `C ∩ U`, `r : ℕ`, is the restriction of a map `C^r` on an open set
+containing `C ∩ U`. This is Hestenes reflection, one facet at a time: the oblique reflections
+`y ↦ y + (cᵢ - 1) ℓ(y) v` (`cᵢ < 0`, `ℓ v = 1`) fix the facet and map `{ℓ ≤ 0}` into `{ℓ ≥ 0}`, and
+weights solving a Vandermonde system match the two Taylor series on the facet. A cone with empty
+interior is first projected onto the subspace cut out by its implicit equalities.
+
+Pointwise, a map is `C^r` within `C` at `x` iff it agrees near `x` on `insert x C` with a map
+`C^r` at `x`, as an analytic map within any set agrees with an analytic map at the point
+(`analyticWithinAt_iff_exists_analyticAt`). The ranges of `modelWithCornersEuclideanHalfSpace`,
+`modelWithCornersEuclideanQuadrant` and of products of such models are polyhedral cones.
 
 ## Main statements
 
-* `ContDiffOn.exists_isOpen_contDiffOn_extension`: extension across a polyhedral cone with
-  nonempty interior.
-* `ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`: its local form for linearly
-  independent `ℓ`.
+* `ContDiffOn.exists_isOpen_contDiffOn_extension`: extension across a polyhedral cone.
+* `ContDiffOn.exists_contDiffOn_extension`: its local form.
+* `contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt`: its pointwise form.
+* `contDiffWithinAt_omega_iff_exists_contDiffAt`: the pointwise form at `ω`, for every set.
+* `Set.EqOn.iteratedFDerivWithin_eq_iteratedFDeriv`: an extension has, on a set of unique
+  differentiability, the derivatives of the map within it.
 * `HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg`: extension across one facet.
 * `HasFTaylorSeriesUpToOn.union`: Taylor series glue across relatively closed pieces.
 * `ContinuousMultilinearMap.sum_smul_compContinuousLinearMap_id_add_smulRight`: the matching of
   Taylor series, given weights from `Matrix.exists_sum_mul_pow_eq_of_injective`.
 
+The polyhedral statements beat Hestenes' half-space theorem (`ℝⁿ`) by allowing corners and cones
+with empty interior, in any real normed space, without completeness.
+
 ## Implementation notes
 
-Neither completeness nor finite dimension is assumed: the interior point of the convex cone makes
-derivatives within it unique. Openness of `U` is needed: with `s = ∅`, `U = {0} ∪ {1 / n}` and
-`f (1 / n) = (-1) ^ n / n²`, `f` is `C¹` within `U` but has no `C¹` extension.
+Neither completeness nor finite dimension is assumed. Across a cone with nonempty interior, an
+interior point makes derivatives within the cone unique. A cone with empty interior lies in the
+closed subspace of its implicit equalities, which has finite codimension and so a continuous
+projection `π` onto it in any normed space; `π ⁻¹' C` has nonempty interior. Openness of `U` is
+needed: with `s = ∅`, `U = {0} ∪ {1 / n}` and `f (1 / n) = (-1) ^ n / n²`, `f` is `C¹` within `U`
+but has no `C¹` extension. Convexity is needed beyond polyhedral cones: on the closed set
+`{y ≤ 0} ∪ {x⁴ ≤ y}` of the plane, with nonempty interior, the map `x³ • 1_{y > 0}` is `C¹` within
+the set and agrees near the origin with no map `C¹` there
+(`Counterexample.ContDiffExtension.not_exists_contDiffAt` in `tests/Counterexamples`).
 
 ## TODO
 
-* Extension for `r = ∞` (Seeley), and across cones with empty interior (Whitney).
+* Extension for `r = ∞`: Seeley's combination `∑ₖ aₖ φ(-bₖ ℓ(y)) f(y - (1 + bₖ) ℓ(y) v)` on
+  `ℓ < 0`, with `∑ₖ aₖ (-bₖ) ^ j = 1` for every `j` and `∑ₖ |aₖ| bₖ ^ j < ∞`.
+* Extension within a closed convex set in finite dimension (Whitney), which covers the range of
+  every real model with corners.
+
+## References
+
+* M. R. Hestenes, *Extension of the range of a differentiable function*, Duke Math. J. 8 (1941),
+  183–192.
+* R. T. Seeley, *Extension of `C^∞` functions defined in a half space*, Proc. Amer. Math. Soc. 15
+  (1964), 625–626.
 -/
 
 @[expose] public section
@@ -227,14 +255,14 @@ theorem HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg {E F : Type
           exact ⟨⟨hz.1.1, hz.2.2.out.le⟩, hz.2.1⟩) |>.congr (fun z hz ↦ by simp [hG, hz.2.2.out.le])
           (by simp [hG, hyU.2.out.le]))
 
-/-- Hestenes extension across a polyhedral cone: a map `C^r` (`r : ℕ`) within
-`{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`, `U` open, the cone with nonempty interior, is the restriction of
-a map `C^r` on an open set containing `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`; one facet at a time by
+/-- Hestenes extension across a polyhedral cone with nonempty interior: a map `C^r` (`r : ℕ`)
+within `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`, `U` open, is the restriction of a map `C^r` on an open set
+containing `{y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U`; one facet at a time by
 `HasFTaylorSeriesUpToOn.exists_contDiffOn_extension_of_nonneg`, reflecting along an interior
-point. -/
-theorem ContDiffOn.exists_isOpen_contDiffOn_extension {E F : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} {s : Finset ι}
-    {ℓ : ι → E →L[ℝ] ℝ} (hs : (interior {y | ∀ j ∈ s, 0 ≤ ℓ j y}).Nonempty) {r : ℕ}
+point. `ContDiffOn.exists_isOpen_contDiffOn_extension` drops the interior point. -/
+theorem ContDiffOn.exists_isOpen_contDiffOn_extension_of_nonempty_interior {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*}
+    {s : Finset ι} {ℓ : ι → E →L[ℝ] ℝ} (hs : (interior {y | ∀ j ∈ s, 0 ≤ ℓ j y}).Nonempty) {r : ℕ}
     {U : Set E} (hU : IsOpen U) {f : E → F}
     (hf : ContDiffOn ℝ r f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U)) :
     ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧
@@ -275,30 +303,142 @@ theorem ContDiffOn.exists_isOpen_contDiffOn_extension {E F : Type*} [NormedAddCo
         hsub₁ ⟨hy.1 k (Finset.mem_insert_self k T), hy.2⟩⟩).trans
         (hEq₁ (hy.1 k (Finset.mem_insert_self k T)))⟩
 
-/-- Extension across a simplicial cone: a map `C^r` within `{∀ j, 0 ≤ ℓ j}`, `ℓ` linearly
-independent, extends `C^r` near each point. This is the local form of
-`ContDiffOn.exists_isOpen_contDiffOn_extension`: independence gives `v` with `ℓ j v = 1` for all
-`j`, an interior point of the cone. -/
-theorem ContDiffOn.exists_contDiffOn_extension_of_linearIndependent {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {d : ℕ} {ℓ : Fin d → E →L[ℝ] ℝ} (hℓ : LinearIndependent ℝ ℓ) {r : ℕ}
-    {U : Set E} (hU : IsOpen U) {f : E → F} (hf : ContDiffOn ℝ r f ({y | ∀ j, 0 ≤ ℓ j y} ∩ U))
-    {x₀ : E} (hx₀ : x₀ ∈ {y | ∀ j, 0 ≤ ℓ j y} ∩ U) :
+/-- **Hestenes extension across a polyhedral cone.** A map `C^r` (`r : ℕ`) within
+`C ∩ U`, `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` and `U` open, is the restriction of a map `C^r` on an open
+set containing `C ∩ U`. No hypothesis on the cone: one with empty interior lies in the closed
+subspace cut out by its implicit equalities, which has finite codimension; for a continuous
+projection `π` onto it, `π ⁻¹' C` is a cone with nonempty interior and `f ∘ π` agrees with `f` on
+`C`. This beats Hestenes' half-space theorem by allowing corners and degenerate cones, in any real
+normed space. -/
+theorem ContDiffOn.exists_isOpen_contDiffOn_extension {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} {s : Finset ι}
+    {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ} {U : Set E} (hU : IsOpen U) {f : E → F}
+    (hf : ContDiffOn ℝ r f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U)) :
+    ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧
+      ∃ G : E → F, ContDiffOn ℝ r G W ∧ EqOn G f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) := by
+  classical
+  let s₀ := s.filter fun j ↦ ∀ y, (∀ i ∈ s, 0 ≤ ℓ i y) → ℓ j y = 0
+  let L : E →L[ℝ] (s₀ → ℝ) := ContinuousLinearMap.pi fun j ↦ ℓ j
+  obtain ⟨P, hP⟩ := L.ker_closedComplemented_of_finiteDimensional_range
+  let π : E →L[ℝ] E := L.ker.subtypeL ∘L P
+  have hπ₀ (j : ι) (hj : j ∈ s₀) (y : E) : ℓ j (π y) = 0 :=
+    congrFun (LinearMap.mem_ker.1 (P y).2) ⟨j, hj⟩
+  have hπ (y : E) (hy : ∀ i ∈ s, 0 ≤ ℓ i y) : π y = y :=
+    congrArg Subtype.val (hP ⟨y, LinearMap.mem_ker.2 (funext fun j ↦
+      (Finset.mem_filter.1 j.2).2 y hy)⟩)
+  have hw (j : ι) (hj : j ∈ s) (hj₀ : j ∉ s₀) : ∃ w, (∀ i ∈ s, 0 ≤ ℓ i w) ∧ 0 < ℓ j w := by
+    obtain ⟨w, hw, hne⟩ : ∃ w, (∀ i ∈ s, 0 ≤ ℓ i w) ∧ ℓ j w ≠ 0 := by
+      simpa [s₀, hj] using hj₀
+    exact ⟨w, hw, (hw j hj).lt_of_ne' hne⟩
+  choose! w hwC hwj using hw
+  let s₁ := s.filter (· ∉ s₀)
+  have hy₀C (i : ι) (hi : i ∈ s) : 0 ≤ ℓ i (∑ j ∈ s₁, w j) := by
+    rw [map_sum]
+    exact Finset.sum_nonneg fun j hj ↦
+      hwC j (Finset.mem_filter.1 hj).1 (Finset.mem_filter.1 hj).2 i hi
+  have hy₀ (j : ι) (hj : j ∈ s₁) : 0 < ℓ j (∑ j ∈ s₁, w j) := by
+    rw [map_sum]
+    exact (hwj j (Finset.mem_filter.1 hj).1 (Finset.mem_filter.1 hj).2).trans_le
+      (Finset.single_le_sum (fun i hi ↦ hwC i (Finset.mem_filter.1 hi).1
+        (Finset.mem_filter.1 hi).2 j (Finset.mem_filter.1 hj).1) hj)
+  have hint : (interior {y | ∀ j ∈ s, 0 ≤ (ℓ j ∘L π) y}).Nonempty := by
+    refine ⟨∑ j ∈ s₁, w j, mem_interior.2 ⟨{y | ∀ j ∈ s₁, 0 < ℓ j (π y)}, ?_, ?_, ?_⟩⟩
+    · intro y hy j hj
+      by_cases hj₀ : j ∈ s₀
+      · exact (hπ₀ j hj₀ y).ge
+      · exact (hy j (Finset.mem_filter.2 ⟨hj, hj₀⟩)).le
+    · simp only [ofPred_forall]
+      exact isOpen_biInter_finset fun j _ ↦ isOpen_lt continuous_const (by fun_prop)
+    · intro j hj
+      rw [hπ _ hy₀C]
+      exact hy₀ j hj
+  have hmem (y : E) (hy : y ∈ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) :
+      y ∈ {y | ∀ j ∈ s, 0 ≤ (ℓ j ∘L π) y} ∩ π ⁻¹' U := by
+    refine ⟨fun j hj ↦ ?_, ?_⟩
+    · rw [ContinuousLinearMap.comp_apply, hπ y hy.1]
+      exact hy.1 j hj
+    · rw [mem_preimage, hπ y hy.1]
+      exact hy.2
+  have hfπ : ContDiffOn ℝ r (f ∘ π) ({y | ∀ j ∈ s, 0 ≤ (ℓ j ∘L π) y} ∩ π ⁻¹' U) :=
+    (hf.comp_continuousLinearMap π).mono fun y hy ↦ ⟨hy.1, hy.2⟩
+  obtain ⟨W, hW, hsub, G, hG, hGf⟩ :=
+    hfπ.exists_isOpen_contDiffOn_extension_of_nonempty_interior hint (hU.preimage π.continuous)
+  exact ⟨W, hW, fun y hy ↦ hsub (hmem y hy), G, hG, fun y hy ↦
+    (hGf (hmem y hy)).trans (congrArg f (hπ y hy.1))⟩
+
+/-- Extension across a polyhedral cone near a point: a map `C^r` (`r : ℕ`) within
+`{y | ∀ j, 0 ≤ ℓ j y} ∩ U`, `U` open, is near each point of `{y | ∀ j, 0 ≤ ℓ j y} ∩ U` the
+restriction of a map `C^r` on a neighbourhood. The local form of
+`ContDiffOn.exists_isOpen_contDiffOn_extension`. -/
+theorem ContDiffOn.exists_contDiffOn_extension {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} [Fintype ι]
+    {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ} {U : Set E} (hU : IsOpen U) {f : E → F}
+    (hf : ContDiffOn ℝ r f ({y | ∀ j, 0 ≤ ℓ j y} ∩ U)) {x₀ : E}
+    (hx₀ : x₀ ∈ {y | ∀ j, 0 ≤ ℓ j y} ∩ U) :
     ∃ V ∈ 𝓝 x₀, ∃ G : E → F, ContDiffOn ℝ r G V ∧ EqOn G f ({y | ∀ j, 0 ≤ ℓ j y} ∩ V) := by
-  obtain ⟨v, hv⟩ := LinearMap.range_eq_top.1 (by
-    rw [← Submodule.span_eq (LinearMap.range (LinearMap.pi fun j ↦ (ℓ j : E →ₗ[ℝ] ℝ))),
-      LinearMap.coe_range]
-    exact span_flip_eq_top_iff_linearIndependent.2 (Fintype.linearIndependent_iff.2 fun g hg ↦
-      Fintype.linearIndependent_iff.1 hℓ g (ContinuousLinearMap.ext fun y ↦ by
-        simpa using congrFun hg y))) fun _ ↦ (1 : ℝ)
   obtain ⟨W, hW, hsub, G, hG, hEq⟩ := ContDiffOn.exists_isOpen_contDiffOn_extension
-    (s := Finset.univ) (ℓ := ℓ) ⟨v, interior_maximal (t := ⋂ j, {y | 0 < ℓ j y})
-      (s := {y | ∀ j ∈ Finset.univ, 0 ≤ ℓ j y})
-      (fun y hy j _ ↦ (mem_iInter.1 hy j).out.le)
-      (isOpen_iInter_of_finite fun j ↦ isOpen_lt continuous_const (ℓ j).continuous)
-      (mem_iInter.2 fun j ↦ by
-        rw [Set.mem_ofPred_eq, (by simpa using congrFun hv j : ℓ j v = 1)]
-        exact one_pos)⟩ hU
-    (hf.mono fun y hy ↦ ⟨fun j ↦ hy.1 j (Finset.mem_univ j), hy.2⟩)
+    (s := Finset.univ) (ℓ := ℓ) hU (hf.mono fun y hy ↦ ⟨fun j ↦ hy.1 j (Finset.mem_univ j), hy.2⟩)
   exact ⟨W ∩ U, inter_mem (hW.mem_nhds (hsub ⟨fun j _ ↦ hx₀.1 j, hx₀.2⟩)) (hU.mem_nhds hx₀.2),
     G, hG.mono inter_subset_left, fun y hy ↦ hEq ⟨fun j _ ↦ hy.1 j, hy.2.2⟩⟩
+
+/-- On a closed set `s`, if every map `C^n` on `s ∩ u`, `u` open, agrees on `s ∩ u` with a map
+`C^n` on an open set containing `s ∩ u`, then a map is `C^n` within `s` at `x` iff it agrees near
+`x` on `insert x s` with a map `C^n` at `x`. -/
+theorem IsClosed.contDiffWithinAt_iff_exists_contDiffAt {𝕜 E F : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] {s : Set E} (hs : IsClosed s) {n : ℕ} {f : E → F} {x : E}
+    (H : ∀ u, IsOpen u → ContDiffOn 𝕜 n f (s ∩ u) →
+      ∃ g w, IsOpen w ∧ s ∩ u ⊆ w ∧ ContDiffOn 𝕜 n g w ∧ EqOn g f (s ∩ u)) :
+    ContDiffWithinAt 𝕜 n f s x ↔ ∃ g, f =ᶠ[𝓝[insert x s] x] g ∧ ContDiffAt 𝕜 n g x := by
+  refine ⟨fun hf ↦ ?_, fun ⟨g, hfg, hg⟩ ↦ hg.contDiffWithinAt.congr_of_eventuallyEq_insert hfg⟩
+  by_cases hx : x ∈ s
+  · obtain ⟨u, hu, hxu, hfu⟩ := hf.contDiffOn' le_rfl (by simp)
+    rw [insert_eq_of_mem hx] at hfu ⊢
+    obtain ⟨g, w, hw, hsw, hg, hgf⟩ := H u hu hfu
+    exact ⟨g, mem_of_superset (inter_mem_nhdsWithin s (hu.mem_nhds hxu)) fun y hy ↦ (hgf hy).symm,
+      hg.contDiffAt (hw.mem_nhds (hsw ⟨hx, hxu⟩))⟩
+  · refine ⟨fun _ ↦ f x, mem_nhdsWithin.2 ⟨sᶜ, hs.isOpen_compl, hx, fun y hy ↦ ?_⟩,
+      contDiffAt_const⟩
+    rcases hy.2 with rfl | hys
+    · rfl
+    · exact absurd hys hy.1
+
+/-- **`C^r` within a polyhedral cone is the restriction of a `C^r` map.** A map is `C^r`
+(`r : ℕ`) within `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` at `x` iff it agrees near `x` on `insert x C` with
+a map `C^r` at `x`; the form of `analyticWithinAt_iff_exists_analyticAt`. The ranges of
+`modelWithCornersEuclideanHalfSpace`, `modelWithCornersEuclideanQuadrant` and their products are
+such cones. -/
+theorem contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {ι : Type*} {s : Finset ι} {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ} {f : E → F} {x : E} :
+    ContDiffWithinAt ℝ r f {y | ∀ j ∈ s, 0 ≤ ℓ j y} x ↔
+      ∃ g, f =ᶠ[𝓝[insert x {y | ∀ j ∈ s, 0 ≤ ℓ j y}] x] g ∧ ContDiffAt ℝ r g x := by
+  refine IsClosed.contDiffWithinAt_iff_exists_contDiffAt ?_ fun u hu hf ↦ ?_
+  · simp only [ofPred_forall]
+    exact isClosed_biInter fun j _ ↦ isClosed_le continuous_const (ℓ j).continuous
+  · obtain ⟨W, hW, hsub, G, hG, hGf⟩ := hf.exists_isOpen_contDiffOn_extension hu
+    exact ⟨G, W, hW, hsub, hG, hGf⟩
+
+/-- An analytic map within any set is near each point the restriction of a map analytic at that
+point: the `C^ω` form of `analyticWithinAt_iff_exists_analyticAt`, with no hypothesis on the set.
+-/
+theorem contDiffWithinAt_omega_iff_exists_contDiffAt {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [CompleteSpace F] {s : Set E} {f : E → F} {x : E} :
+    ContDiffWithinAt 𝕜 ω f s x ↔ ∃ g, f =ᶠ[𝓝[insert x s] x] g ∧ ContDiffAt 𝕜 ω g x := by
+  rw [contDiffWithinAt_omega_iff_analyticWithinAt, analyticWithinAt_iff_exists_analyticAt]
+  refine exists_congr fun g ↦ and_congr_right fun _ ↦ ⟨fun h ↦ h.contDiffAt, fun h ↦ ?_⟩
+  rw [← contDiffWithinAt_univ, contDiffWithinAt_omega_iff_analyticWithinAt,
+    analyticWithinAt_univ] at h
+  exact h
+
+/-- Maps that agree on a set of unique differentiability have the same derivatives within it; at a
+point where one of them is `C^n`, these are its derivatives, to order `n`. So an extension of `f`
+from `s` has the derivatives of `f` within `s` on `s`. -/
+theorem Set.EqOn.iteratedFDerivWithin_eq_iteratedFDeriv {𝕜 E F : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] {f g : E → F} {s : Set E} {x : E} {n : ℕ∞ω} {k : ℕ} (hfg : EqOn f g s)
+    (hs : UniqueDiffOn 𝕜 s) (hg : ContDiffAt 𝕜 n g x) (hx : x ∈ s) (hk : k ≤ n) :
+    iteratedFDerivWithin 𝕜 k f s x = iteratedFDeriv 𝕜 k g x :=
+  (iteratedFDerivWithin_congr hfg hx k).trans
+    (_root_.iteratedFDerivWithin_eq_iteratedFDeriv hs (hg.of_le hk) hx)

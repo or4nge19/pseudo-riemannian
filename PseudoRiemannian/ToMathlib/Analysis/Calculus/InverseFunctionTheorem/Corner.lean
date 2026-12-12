@@ -18,7 +18,7 @@ coordinates: when `R` is a right inverse of `(ℓ k)_k` (independent `ℓ`,
 `LinearIndependent.exists_continuousLinearMap_apply_eq`), `ℓ k` of the map is `F k`, and its
 derivative at `a` is the identity whatever `R` is. A map `C^n` within a curved corner is then
 extended by straightening the corner with the inverse function theorem, extending across the
-polyhedral cone (`ContDiffOn.exists_contDiffOn_extension_of_linearIndependent`) and pulling back.
+polyhedral cone (`ContDiffOn.exists_contDiffOn_extension`) and pulling back.
 
 ## Main statements
 
@@ -96,8 +96,8 @@ theorem ContDiffOn.exists_contDiffOn_extension_of_linearIndependent_fderiv_of_eq
     ext z
     simp only [mem_ofPred_eq, neg_apply, neg_nonneg]
     exact ((Fintype.equivFin ι).forall_congr_left (p := fun j ↦ fderiv ℝ (h j) a z ≤ 0)).symm
-  obtain ⟨V, hV, G, hG, hGf⟩ := ContDiffOn.exists_contDiffOn_extension_of_linearIndependent
-    (hℓ.comp _ (Fintype.equivFin ι).symm.injective).neg hWo (f := f ∘ e.symm)
+  obtain ⟨V, hV, G, hG, hGf⟩ := ContDiffOn.exists_contDiffOn_extension
+    (ℓ := fun m ↦ -fderiv ℝ (h ((Fintype.equivFin ι).symm m)) a) hWo (f := f ∘ e.symm)
     (hcone ▸ fun z hz ↦ (hf (e.symm z) (hmaps hz)).comp z (hWs hz.2).2.1.contDiffWithinAt hmaps)
     (x₀ := Ψ a) ⟨fun m ↦ neg_nonneg.2 ((hℓΨ a _).trans_le (ha _).le), hW0⟩
   refine ⟨Ψ ⁻¹' V ∩ e.source ∩ {y | ContDiffAt ℝ n Ψ y},
