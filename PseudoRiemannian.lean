@@ -42,6 +42,7 @@ public import PseudoRiemannian.ToMathlib.Algebra.BigOperators.Fin
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
 public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.PDeriv
+public import PseudoRiemannian.ToMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PseudoRiemannian.ToMathlib.Analysis.Analytic.PolynomialOnLines
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convergence
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convolution

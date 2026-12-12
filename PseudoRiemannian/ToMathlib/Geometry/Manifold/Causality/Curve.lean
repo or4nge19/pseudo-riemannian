@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Convex.Measure
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import PseudoRiemannian.ToMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 
 /-!
@@ -102,14 +103,6 @@ theorem ae_restrict_of_forall_Icc (hs : s.OrdConnected) {P : ℝ → Prop}
   refine htQ (a, b) (fun x hx ↦ interior_subset (hball ?_)) ⟨hat.le, htb.le⟩
   rw [Real.ball_eq_Ioo]
   exact ⟨hta.trans_le hx.1, hx.2.trans_lt hbt⟩
-
-/-- The preimage of an interval under an affine map is an interval. -/
-theorem preimage_mul_add (hs : s.OrdConnected) (a b : ℝ) :
-    ((fun t ↦ a * t + b) ⁻¹' s).OrdConnected := by
-  refine ⟨fun x hx y hy z hz ↦ ?_⟩
-  rcases le_total 0 a with ha | ha
-  · exact hs.out hx hy ⟨by nlinarith [hz.1], by nlinarith [hz.2]⟩
-  · exact hs.out hy hx ⟨by nlinarith [hz.2], by nlinarith [hz.1]⟩
 
 end Set.OrdConnected
 
