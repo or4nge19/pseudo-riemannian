@@ -1,0 +1,272 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Geometry.Convex.Cone.Basic
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import Mathlib.Logic.Relation
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Order.Interval.Set.ProjIcc
+public import Mathlib.Topology.EMetricSpace.Lipschitz
+public import Mathlib.Topology.UnitInterval
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
+
+/-!
+# Causality on cone structures: definitions
+
+A *cone structure* on a manifold assigns to every point a convex cone of tangent vectors that does
+not contain `0`: the future causal vectors. The cone structure of a time-oriented Lorentzian metric
+of any regularity is one, and so are Lorentz–Finsler structures and the cone fields of conal
+manifolds. Causality theory is stated once, for cone structures: nothing in this file mentions a
+metric or a sign convention.
+
+Causal curves are locally Lipschitz in charts on any interval, closed, open, half-open or
+unbounded, with velocity within the interval in the cone at almost every parameter. Timelike curves
+are piecewise `C¹` with every one-sided velocity in the interior of the cone, as in O'Neill. The
+relations `J`, `I` and `E` are defined on the manifold, and the type synonym `CausalOrder` carries
+`J` as Mathlib's `Preorder`: then `Set.Ici`, `Set.Icc` and `upperClosure` are the causal future of
+a point, the causal diamond and the causal future of a set. The theory is in the files that import
+this one.
+
+## Main definitions
+
+* `Manifold.ConeStructure I M`: a convex cone `C x` of tangent vectors at every point, not
+  containing `0`.
+* `ConeStructure.IsClosed`, `ConeStructure.IsProper`, `ConeStructure.IsContinuous`: Minguzzi's
+  regularity hierarchy. The cone bundle with the zero section is closed; moreover every cone has
+  nonempty interior; moreover the bundle of open cones is open.
+* `ConeStructure.reverse`, `ConeStructure.Narrower`, `ConeStructure.restrict`: the time-reversed
+  cones `-C x`, strictly wider cones, and the restriction to an open subset.
+* `ConeStructure.const`: the constant cone structure on a normed space.
+* `IsLocallyLipschitzCurveOn I γ s`: near every parameter of `s`, `γ` is Lipschitz in the chart at
+  its value.
+* `IsFutureInextendibleIn D γ s`, `IsPastInextendibleIn D γ s`: `γ` has no limit in `D` at the top,
+  resp. bottom, of `s`, through Mathlib's `atTop` and `atBot` on the parameter subtype.
+* `IsPiecewiseConeCurveOn I n S γ s`: piecewise `C^n` on every compact subinterval of `s`, with
+  every one-sided velocity in `S`.
+* `ConeStructure.IsCausalCurveOn`, `ConeStructure.IsTimelikeCurveOn`, `ConeStructure.IsCausalPath`:
+  future-directed causal and timelike curves, and causal paths on `[0, 1]`.
+* `ConeStructure.CausalPrec`, `ConeStructure.CausalLE`, `ConeStructure.ChronoLT`,
+  `ConeStructure.Horismos`: O'Neill's `p < q`, the relations `J` (`p ≤ q`), `I` (`p ≪ q`) and
+  `E = J \ I`.
+* `ConeStructure.causalFuture`, `causalPast`, `chronoFuture`, `chronoPast`, `horismosFuture`,
+  `diamond`: `J±(A)`, `I±(A)`, `E⁺(A)` and `J(p, q)`.
+* `ConeStructure.CausalOrder`: `M` with `J` as Mathlib's `Preorder`.
+
+## Implementation notes
+
+`CausalLE` is the reflexive transitive closure of `CausalPrec`, so the `Preorder` on the causal
+order holds by Mathlib's `Relation.ReflTransGen`. O'Neill's definition, `p = q ∨ p < q`, is the
+theorem `ConeStructure.causalLE_iff`, which concatenates causal curves.
+
+## References
+
+* B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983):
+  Chapter 5, p. 146 (piecewise timelike curves do not switch cones at a break); Chapter 14, p. 402
+  (the causality relations and the intrinsic causality of open subsets).
+* E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
+  31 (2019) (cone structures and their regularity).
+* P. T. Chruściel, J. D. E. Grant, *On Lorentzian causality with continuous metrics*, Classical
+  Quantum Gravity 29 (2012) (locally Lipschitz causal curves).
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Set Filter MeasureTheory
+open scoped Topology Manifold ContDiff
+
+namespace Manifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  (M : Type*) [TopologicalSpace M] [ChartedSpace H M]
+
+/-- A *cone structure*: at every point a convex cone of (future-directed causal) tangent vectors not
+containing `0`. -/
+@[ext]
+structure ConeStructure where
+  /-- The future causal cone at `x`. -/
+  cone : ∀ x : M, ConvexCone ℝ (TangentSpace I x)
+  /-- Causal vectors are nonzero, so causal curves cannot pause. -/
+  blunt : ∀ x : M, (cone x).Blunt
+
+variable {I M}
+
+namespace ConeStructure
+
+variable (C : ConeStructure I M)
+
+/-- The cone bundle: the tangent vectors that lie in the cone at their base point. -/
+def totalSet : Set (TangentBundle I M) := {v | v.2 ∈ C.cone v.1}
+
+/-- The bundle of open cones: the tangent vectors in the interior of the cone at their base
+point. -/
+def interiorTotalSet : Set (TangentBundle I M) :=
+  {v | v.2 ∈ interior (C.cone v.1 : Set (TangentSpace I v.1))}
+
+section Regularity
+
+variable [IsManifold I 1 M]
+
+/-- A *closed* cone structure: the cone bundle together with the zero section is closed in the
+tangent bundle (upper semicontinuity of the cones). -/
+def IsClosed : Prop := _root_.IsClosed (C.totalSet ∪ {v : TangentBundle I M | v.2 = 0})
+
+/-- A *proper* cone structure: closed, with cones of nonempty interior. Closedness and bluntness
+already make the closures of the cones salient (`ConeStructure.IsClosed.salient_closure`). -/
+structure IsProper : Prop where
+  isClosed : C.IsClosed
+  nonempty_interior : ∀ x, (interior (C.cone x : Set (TangentSpace I x))).Nonempty
+
+/-- A *continuous* cone structure: proper, and the bundle of open cones is open (lower
+semicontinuity). -/
+structure IsContinuous : Prop extends C.IsProper where
+  isOpen_interiorTotalSet : IsOpen C.interiorTotalSet
+
+end Regularity
+
+/-- The time-reversed cone structure: the cone at `x` is `-C x`. -/
+def reverse : ConeStructure I M where
+  cone x := (C.cone x).comap (-LinearMap.id)
+  blunt x h := C.blunt x (by rw [ConvexCone.mem_comap, map_zero] at h; exact h)
+
+/-- `C'` has strictly wider cones than `C`: `C x ⊆ interior (C' x)` at every point (Minguzzi's
+`C < C'`). -/
+def Narrower (C' : ConeStructure I M) : Prop :=
+  ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ interior (C'.cone x : Set (TangentSpace I x))
+
+/-- The restriction of a cone structure to an open subset, a manifold in its own right. -/
+def restrict (U : TopologicalSpace.Opens M) : ConeStructure I U where
+  cone x := C.cone x
+  blunt x := C.blunt x
+
+end ConeStructure
+
+/-- The constant cone structure on a normed space: the cone `K` at every point. Its restrictions to
+open subsets are the constant cone structures there. -/
+def ConeStructure.const (K : ConvexCone ℝ E) (hK : K.Blunt) : ConeStructure 𝓘(ℝ, E) E where
+  cone _ := K
+  blunt _ := hK
+
+end Manifold
+
+section Curves
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+variable (I) in
+/-- `γ` is *locally Lipschitz on* the parameter set `s`: near every parameter of `s` it stays in the
+chart at its value and is Lipschitz there in that chart. For a curve in a normed space it is
+Mathlib's `LocallyLipschitzOn`. -/
+def IsLocallyLipschitzCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
+  ∀ t ∈ s, ∃ U ∈ 𝓝[s] t, ∃ K : NNReal,
+    MapsTo γ U (extChartAt I (γ t)).source ∧ LipschitzOnWith K (extChartAt I (γ t) ∘ γ) U
+
+/-- `γ` is *future inextendible in `D`* on `s`: it has no limit in `D` at the top of `s`. A curve
+with a last parameter `b` and `γ b ∈ D` is not, and neither is a curve on the empty set. -/
+def IsFutureInextendibleIn (D : Set M) (γ : ℝ → M) (s : Set ℝ) : Prop :=
+  ∀ p ∈ D, ¬ Tendsto (fun t : s ↦ γ t) atTop (𝓝 p)
+
+/-- `γ` is *past inextendible in `D`* on `s`: it has no limit in `D` at the bottom of `s`. -/
+def IsPastInextendibleIn (D : Set M) (γ : ℝ → M) (s : Set ℝ) : Prop :=
+  ∀ p ∈ D, ¬ Tendsto (fun t : s ↦ γ t) atBot (𝓝 p)
+
+/-- `γ` is *future inextendible* on `s`: it has no future endpoint (O'Neill, Ch. 14). -/
+abbrev IsFutureInextendibleOn (γ : ℝ → M) (s : Set ℝ) : Prop := IsFutureInextendibleIn univ γ s
+
+/-- `γ` is *past inextendible* on `s`: it has no past endpoint. -/
+abbrev IsPastInextendibleOn (γ : ℝ → M) (s : Set ℝ) : Prop := IsPastInextendibleIn univ γ s
+
+variable (I) in
+/-- `γ` is *piecewise `C^n` on `s` with one-sided velocities in `S`*: it is piecewise `C^n` on every
+compact subinterval of `s`, and on every closed subinterval where it is `C^n` its velocity within
+that subinterval lies in `S`. At a break both one-sided velocities therefore lie in `S`. -/
+structure IsPiecewiseConeCurveOn (n : ℕ∞ω) (S : ∀ x : M, Set (TangentSpace I x)) (γ : ℝ → M)
+    (s : Set ℝ) : Prop where
+  ordConnected : s.OrdConnected
+  isPiecewiseContMDiffOn : ∀ a b, Icc a b ⊆ s → IsPiecewiseContMDiffOn I n γ a b
+  velocityWithin_mem : ∀ c d, c < d → Icc c d ⊆ s → ContMDiffOn 𝓘(ℝ) I n γ (Icc c d) →
+    ∀ t ∈ Icc c d, (velocityWithin I γ (Icc c d) t).2 ∈ S (γ t)
+
+namespace Manifold.ConeStructure
+
+variable (C : ConeStructure I M)
+
+/-- A *future-directed causal curve* on the interval `s` (closed, open, half-open or unbounded):
+locally Lipschitz, with velocity within `s` in the cone at almost every parameter. One class serves
+segments and inextendible curves. -/
+structure IsCausalCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop where
+  ordConnected : s.OrdConnected
+  isLocallyLipschitzCurveOn : IsLocallyLipschitzCurveOn I γ s
+  ae_mem_cone : ∀ᵐ t ∂(volume.restrict s),
+    MDifferentiableWithinAt 𝓘(ℝ) I γ s t ∧ (velocityWithin I γ s t).2 ∈ C.cone (γ t)
+
+/-- A *future-directed timelike curve* on `s`: piecewise `C¹`, with every one-sided velocity in the
+interior of the cone (O'Neill, Ch. 5, p. 146: no switch of cone at a break). -/
+def IsTimelikeCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
+  IsPiecewiseConeCurveOn I 1 (fun x ↦ interior (C.cone x : Set (TangentSpace I x))) γ s
+
+/-- A *causal path*: a continuous map on `[0, 1]` whose extension to `ℝ` is a causal curve on
+`[0, 1]`. -/
+def IsCausalPath (c : C(unitInterval, M)) : Prop :=
+  C.IsCausalCurveOn (IccExtend (zero_le_one' ℝ) c) (Icc 0 1)
+
+/-- O'Neill's `p < q` (Ch. 14, p. 402): a future causal curve runs from `p` to `q`. A causal loop
+gives `p < p`, so this is not the strict order of the causal preorder. -/
+def CausalPrec (p q : M) : Prop :=
+  ∃ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) ∧ γ 0 = p ∧ γ 1 = q
+
+/-- The causal relation `J`, `p ≤ q`: the preorder generated by future causal curves. It is
+O'Neill's `p = q ∨ p < q` by `causalLE_iff`. -/
+def CausalLE (p q : M) : Prop := Relation.ReflTransGen C.CausalPrec p q
+
+/-- The chronological relation `I`, `p ≪ q`: a future timelike curve runs from `p` to `q`. -/
+def ChronoLT (p q : M) : Prop :=
+  ∃ γ : ℝ → M, C.IsTimelikeCurveOn γ (Icc 0 1) ∧ γ 0 = p ∧ γ 1 = q
+
+/-- The horismos `E = J \ I`. -/
+def Horismos (p q : M) : Prop := C.CausalLE p q ∧ ¬ C.ChronoLT p q
+
+/-- The causal future `J⁺(A)`. -/
+def causalFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.CausalLE p q}
+
+/-- The causal past `J⁻(A)`. -/
+def causalPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.CausalLE p q}
+
+/-- The chronological future `I⁺(A)`. -/
+def chronoFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.ChronoLT p q}
+
+/-- The chronological past `I⁻(A)`. -/
+def chronoPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.ChronoLT p q}
+
+/-- The future horismos `E⁺(A) = J⁺(A) \ I⁺(A)` (O'Neill, text before Def. 14.59). -/
+def horismosFuture (A : Set M) : Set M := C.causalFuture A \ C.chronoFuture A
+
+/-- The causal diamond `J(p, q) = J⁺(p) ∩ J⁻(q)`. -/
+def diamond (p q : M) : Set M := C.causalFuture {p} ∩ C.causalPast {q}
+
+/-- The causal order: `M` with `J` as Mathlib's `≤`. Its `Set.Ici`, `Set.Icc` and `upperClosure`
+are `J⁺(p)`, `J(p, q)` and `J⁺(A)`. -/
+def CausalOrder (_C : ConeStructure I M) : Type _ := M
+
+/-- The identification of `M` with its causal order. -/
+def toCausalOrder : M ≃ C.CausalOrder := Equiv.refl M
+
+instance instTopologicalSpaceCausalOrder : TopologicalSpace C.CausalOrder :=
+  inferInstanceAs (TopologicalSpace M)
+
+instance instPreorderCausalOrder : Preorder C.CausalOrder where
+  le p q := C.CausalLE (C.toCausalOrder.symm p) (C.toCausalOrder.symm q)
+  le_refl _ := Relation.ReflTransGen.refl
+  le_trans _ _ _ := Relation.ReflTransGen.trans
+
+end Manifold.ConeStructure
+
+end Curves

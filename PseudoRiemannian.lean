@@ -141,6 +141,11 @@ public import PseudoRiemannian.ToMathlib.Data.Fin.Tuple.Sort
 public import PseudoRiemannian.ToMathlib.Data.Nat.Factorial.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.GreatCircle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
