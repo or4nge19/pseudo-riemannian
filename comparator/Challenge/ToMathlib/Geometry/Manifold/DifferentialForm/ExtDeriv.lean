@@ -96,9 +96,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {k : ℕ} {n : ℕ∞ω}
 
-/-- Fibrewise exterior derivative of a `k`-form field: `DifferentialForm.extDerivChart`, Mathlib's
+/-- The *exterior derivative* of a `k`-form field: `DifferentialForm.extDerivChart`, Mathlib's
 `extDerivWithin (range I)` of the preferred-chart representative, read back to the fibre by the
-preferred CAM trivialization. Only without boundary is this the unrestricted `extDeriv`. -/
+preferred trivialization of the alternating bundle. -/
 def DifferentialForm.extDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)

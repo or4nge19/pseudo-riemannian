@@ -26,11 +26,8 @@ variable
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {v : (x : M) → TangentSpace I x}
 
-/-- A vector field `v` on `M` is **complete** when through every point there passes a *global*
-integral curve, i.e. an integral curve defined for all time `t : ℝ`.  This is the honest hypothesis
-under which `v` generates a flow (a one-parameter group of transformations); by uniqueness of
-integral curves the global curve through each point is unique, so no choice is recorded in the
-predicate. -/
+/-- A vector field `v` on `M` is *complete* when through every point there passes an integral
+curve defined for all time `t : ℝ`. The predicate records no choice of curve. -/
 def IsMComplete (v : (x : M) → TangentSpace I x) : Prop :=
   ∀ x : M, ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurve γ v
 
@@ -48,9 +45,9 @@ variable
   {v : (x : M) → TangentSpace I x}
 namespace IsMComplete
 
-/-- The **flow** of a complete vector field: `hc.flow t x` is the point reached at time `t` by the
-integral curve starting at `x`.  It is defined from completeness alone; canonicity (independence of
-the underlying choice) is `flow_eq_of_isMIntegralCurve`. -/
+/-- The *flow* of a complete vector field: `hc.flow t x` is the point reached at time `t` by a
+chosen integral curve starting at `x`. For a `C¹` field on a Hausdorff manifold without boundary
+the choice does not matter (`IsMComplete.flow_eq_of_isMIntegralCurve`). -/
 def flow (hc : IsMComplete v) (t : ℝ) (x : M) : M := (hc x).choose t
 
 end IsMComplete

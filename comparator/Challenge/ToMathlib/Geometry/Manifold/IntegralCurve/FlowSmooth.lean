@@ -46,7 +46,7 @@ variable
 namespace IsMComplete
 variable [BoundarylessManifold I M] [CompleteSpace E] [T2Space M] {n : ℕ∞} [IsManifold I n M]
 
-/-- **Joint smoothness of the flow map**, function form: `(t, x) ↦ φ_t x` is `C^n` on `ℝ × M`. -/
+/-- Joint smoothness of the flow map, function form: `(t, x) ↦ φ_t x` is `C^n` on `ℝ × M`. -/
 theorem contMDiff_uncurry_flow (hc : IsMComplete v) (hn : 1 ≤ n) (hv : CMDiff n (T% v)) :
     ContMDiff (𝓘(ℝ, ℝ).prod I) I n (fun q : ℝ × M => hc.flow q.1 q.2) :=
   sorry

@@ -164,7 +164,7 @@ section
 open Bundle Set Filter Metric Module Function MeasureTheory
 open scoped Manifold ContDiff Topology NNReal
 noncomputable section
-section L4a
+section ModelPolyhedralStokes
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀]
@@ -176,11 +176,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 attribute [local instance] ChartedSpace.ofDiscreteTopology
 open Classical
 
-/-- **Stokes for a locally polyhedral set in a model space** (Bourbaki, *Variétés* 11.3.4): if `P`
-is near the compact `K` a finite union of finite intersections of closed half-spaces and the
-`k`-form `σ` is `C¹` within `P` and vanishes off `K`, the integral of `dσ` over `P` is the integral
-of `σ` pulled back along any parametrization `f` of the regular boundary of `P` near `K` (`C¹`,
-injective, covering it up to an `H^k`-null set), oriented outward-first. -/
+/-- **The Stokes formula for a locally polyhedral set in a model space** (Bourbaki, *Variétés*
+11.3.4): if `P` is near the compact `K` a finite union of finite intersections of closed
+half-spaces and the `k`-form `σ` is `C¹` within `P` at the points of `P ∩ K` and vanishes off `K`,
+the integral of `dσ` over `P` is the integral of `σ` pulled back along any parametrization `f` of
+the regular boundary of `P` near `K` (`C¹` and injective over `K`, with `f ⁻¹' K` Lindelöf,
+covering it up to an `H^k`-null set), oriented outward-first. -/
 theorem DifferentialForm.densityIntegral_extDeriv_polyhedron_eq {P K : Set E} (hK : IsCompact K)
     (hP : ∀ x ∈ K, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ) (c : Fin a → Fin b → ℝ),
       P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -205,7 +206,7 @@ theorem DifferentialForm.densityIntegral_extDeriv_polyhedron_eq {P K : Set E} (h
         (DifferentialForm.orientedDensity I₀ o₀ (DifferentialForm.pullback I₀ 𝓘(ℝ, E) f σ)) :=
   sorry
 
-end L4a
+end ModelPolyhedralStokes
 end
 end
 end
@@ -215,7 +216,7 @@ section
 open Bundle Set Filter Metric Module Function MeasureTheory
 open scoped Manifold ContDiff Topology NNReal
 noncomputable section
-section L7
+section ImagePolyhedronStokes
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
 variable [FiniteDimensional ℝ E]
@@ -228,27 +229,18 @@ variable {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [Finite
 attribute [local instance] ChartedSpace.ofDiscreteTopology
 open Classical
 
-/-- **Stokes for the `C¹` image of a polyhedron** (Bourbaki, *Variétés* 11.3.4; L7, the class-`1`
-brick): `h`, `C¹` on `P` (near each of its points a finite union of finite intersections of closed
-half-spaces) with an invertible derivative within `P` at each point, injective on `P`, with
-`invFunOn h P` continuous within `h '' P` at the points of `h '' P ∩ K`, maps `P` into a closed
-convex `R` within which `σ` is `C¹` at the points of `h '' P ∩ K`, and `h '' P ∩ K` is compact;
-then the integral of `dσ` over `h '' P` is the integral of `σ` pulled back along any
-parametrization `f` of `h '' ∂P` near `K` (`C¹`, injective, covering it up to an `H^k`-null set),
-oriented outward-first. Forced: `hhe` (refute 6: the fold `P = Iio 0 ∪ Ici 1`, `h t = t` or
-`t - 1`, carries the edge `1 ∈ ∂P` to the interior point `0` of `h '' P = ℝ`, where no vector is
-outward and both orientations pass `hout`; the strip glued to a line `P = (0,1) × ℝ ∪ {2} × ℝ`,
-`h (2, b) = (1, b)`, forces it at `K`; global `hhe` is stronger than forced, the fold outside `K`),
-`hPK` (the open `P = (-1, 0)`), `IsLindelof (f ⁻¹' K)` (L4a's compiled falsifier at `h = id`,
-`DifferentialForm.PolyhedronWitness.densityIntegral_extDeriv_image_polyhedron_ne`). The
-route's, not shown forced: `R` closed and convex (the smooth approximations of `h` stay in the
-closed convex hull of its values), the invertible derivative (outward vectors transport). Route:
-the region side is the interior integral of `h^* dσ` signed by `det dh`
-(`DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_interior`); the weak
-polyhedral Stokes of `PolyhedronApprox.lean` for the pair `h^* σ`, `h^* dσ`, with approximants
-pulled back along smooth approximations of `h` on convex cells
-(`exists_tendsto_pullback_of_convex`); the sheets of `P` read through `h` are B0-equivalent to `f`
-(`DifferentialForm.sum_sheets_image_eq_densityIntegral_pullback`). -/
+/-- **The Stokes formula for the `C¹` image of a polyhedron** (Bourbaki, *Variétés* 11.3.4): let
+`P` be near each of its points a finite union of finite intersections of closed half-spaces, and
+let `h` be `C¹` on `P`, injective there with invertible derivative within `P` at each point, with
+`invFunOn h P` continuous within `h '' P` at the points of `h '' P ∩ K`, mapping `P` into a closed
+convex `R` within which `σ` is `C¹` at the points of `h '' P ∩ K`, with `h '' P ∩ K` compact. Then
+the integral of `dσ` over `h '' P` is the integral of `σ` pulled back along any parametrization
+`f` of `h '' ∂P` near `K` (`C¹` and injective over `K`, with `f ⁻¹' K` Lindelöf, covering it up to
+an `H^k`-null set), oriented outward-first. Since `h^* σ` need not be `C¹`, the proof applies
+the polyhedral Stokes formula for approximable forms
+(`setIntegral_interior_eq_sum_sheets_of_tendsto`) to the pair `(h^* σ, h^* dσ)`, approximated by
+pull-backs along smooth approximations of `h` on convex cells
+(`exists_tendsto_pullback_of_convex`). -/
 theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
     {P R K : Set E} (hK : IsCompact K) (hP : ∀ x ∈ P, ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
       (c : Fin a → Fin b → ℝ), P =ᶠ[𝓝 x] ⋃ i, ⋂ j, {y | ℓ i j y ≤ c i j})
@@ -278,7 +270,7 @@ theorem DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq
         (DifferentialForm.orientedDensity I₀ o₀ (DifferentialForm.pullback I₀ 𝓘(ℝ, E) f σ)) :=
   sorry
 
-end L7
+end ImagePolyhedronStokes
 end
 end
 end

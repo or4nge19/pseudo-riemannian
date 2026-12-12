@@ -41,7 +41,7 @@ variable
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {v : (x : M) → TangentSpace I x}
 
-/-- **The smooth local flow of a vector field** of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀`, on a
+/-- The smooth local flow of a vector field of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀`, on a
 boundaryless manifold modelled on a Banach space: there are `ε > 0`, an open `U ∋ x₀` and
 `F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral curve
 of `v` on `(-ε, ε)` for every `y ∈ U`. The chart transfer of the model-space flow of the chart

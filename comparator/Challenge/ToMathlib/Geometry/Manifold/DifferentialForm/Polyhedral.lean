@@ -141,12 +141,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- **Locally polyhedral at `x`** (Bourbaki, *Variétés* 11.3.1, read through local
+/-- `A` is *locally polyhedral* at `x` (Bourbaki, *Variétés* 11.3.1, read through local
 straightenings): a map `φ : M → E`, `C^n` on a neighbourhood `U` of `x`, injective there, with
 invertible derivative at `x`, carries the germ of `A` at `x` onto the germ at `φ x` of a finite
 union of finite intersections of closed half-spaces. A chart of the maximal atlas is one such `φ`
-(`IsLocallyPolyhedralAt.of_mem_maximalAtlas`); `φ` need not land in `range I`, so a curved model
-range straightens, and the germ is read in `E`, so the model range contributes its own faces. -/
+(`Manifold.IsLocallyPolyhedralAt.of_mem_maximalAtlas`); `φ` need not land in `range I`, so a
+curved model range straightens, and the germ is read in `E`, so the model range contributes its
+own faces. -/
 def Manifold.IsLocallyPolyhedralAt (n : WithTop ℕ∞) (A : Set M) (x : M) : Prop :=
   ∃ U ∈ 𝓝 x, ∃ φ : M → E, ContMDiffOn I 𝓘(ℝ, E) n φ U ∧ InjOn φ U ∧
     (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible ∧ ∃ (a b : ℕ) (ℓ : Fin a → Fin b → E →L[ℝ] ℝ)
@@ -165,11 +166,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- **The regular boundary** `∂A` (Bourbaki 11.3.2, with the pièce of 11.1.2 read in `E`): the
-points at which some local straightening of class `n` carries the germ of `A` onto the germ of a
-closed half-space whose bounding hyperplane passes through the image of the point. At a point of
-`∂M` this asks `A` to fill a half-space germ in `E`: the corner of a quadrant, and a point near
-which `A` has empty interior, are not regular. -/
+/-- The *regular boundary* `∂A` (Bourbaki, *Variétés* 11.3.2, with the pièce of 11.1.2 read in
+`E`): the points at which some local straightening of class `n` carries the germ of `A` onto the
+germ of a closed half-space whose bounding hyperplane passes through the image of the point. At a
+point of the boundary of `M` this asks `A` to fill a half-space germ in `E`: the corner of a
+quadrant, and a point near which `A` has empty interior, are not regular. -/
 def Manifold.regularBoundary (n : WithTop ℕ∞) (A : Set M) : Set M :=
   {x | ∃ U ∈ 𝓝 x, ∃ φ : M → E, ContMDiffOn I 𝓘(ℝ, E) n φ U ∧ InjOn φ U ∧
     (mfderiv I 𝓘(ℝ, E) φ x).IsInvertible ∧ ∃ ℓ : E →L[ℝ] ℝ, ℓ ≠ 0 ∧

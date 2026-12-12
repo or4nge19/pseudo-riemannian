@@ -148,7 +148,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
-`finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
+`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
 def Manifold.chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
@@ -169,8 +169,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-/-- **Integrable density** (Bourbaki, *Variétés* 10.1): a chart partition of its support up to
-chart-null sets, on whose pieces the chart densities are integrable with summable norms. -/
+/-- A density is *integrable* if some chart partition of its support has pieces on which the chart
+densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). -/
 def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
@@ -197,9 +197,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 open Classical
 
-/-- **The integral of a density** (Bourbaki, *Variétés* 10.1–10.4): the sum of its chart
-integrals over a chart partition of its support; `0` unless integrable. The ONE integral: an
-oriented top form enters as the density `b ↦ o.frameSign b • φ b` (`frameSign_comp_smul`). -/
+/-- The *integral* of a density: the sum of its chart integrals over a chart partition of its
+support, `0` unless the density is integrable (Bourbaki, *Variétés* 10.1–10.4). A top form enters
+against an orientation, as `DifferentialForm.orientedDensity`. -/
 def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : W :=
   if h : Manifold.DensityIntegrable I ρ then
@@ -224,9 +224,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-/-- The density of a top form against a pointwise orientation (Bourbaki 10.4.3); a twisted top
-form `η` has the density `orientedDensity o (η · (o ·))` for every `o`
-(`orientedDensity_eq_of_odd`), and every density arises (`exists_eq_frameSign_smul`). -/
+/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`:
+`b ↦ (o x).frameSign b • σ x b` (Bourbaki, *Variétés* 10.4.3). A twisted top form `η` has the
+density `orientedDensity o (η · (o ·))`, the same for every `o`
+(`DifferentialForm.orientedDensity_eq_of_odd`). -/
 def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
     Π x : M, (Fin n → TangentSpace I x) → W :=
@@ -251,10 +252,9 @@ open Bundle Filter Metric
 open scoped Topology ContDiff
 omit [MeasurableSpace E] [BorelSpace E]
 
-/-- **The exterior derivative of a twisted form** (Bourbaki 10.3.4): at `x`, carry `o` to nearby
-points by the sign of the preferred chart transition and differentiate the ordinary form so
-obtained. A twisted form is a function odd in the orientation of the model; no orientation bundle
-enters. -/
+/-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
+(Bourbaki, *Variétés* 10.3.4): at `x`, carry `o` to nearby points by the sign of the preferred
+chart transition and differentiate the ordinary form so obtained. -/
 def DifferentialForm.twistedExtDeriv [IsManifold I 1 M] {k : ℕ}
     (η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x)
     (x : M) (o : Orientation ℝ E (Fin n)) :
@@ -281,8 +281,9 @@ section Twisted
 open Bundle Filter Metric
 open scoped Topology ContDiff
 
-/-- An **orientation on `U`** (Bourbaki 10.2.3): a pointwise linear orientation whose sign against
-every chart frame is continuous on the chart over `U`. `U = univ` is an orientation of `M`. -/
+/-- An *orientation on `U`* (Bourbaki, *Variétés* 10.2.3): a pointwise linear orientation whose
+sign against every chart frame is continuous on the chart over `U`. `U = univ` is an orientation
+of `M`. -/
 def Manifold.IsOrientationOn [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (o : M → Orientation ℝ E (Fin n)) (U : Set M) : Prop :=
   ∀ x₀ : M, ContinuousOn (fun x ↦ (o x).frameSign (⇑(tangentCoordChange I x₀ x x) ∘

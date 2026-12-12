@@ -165,9 +165,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 variable {k : ℕ} {n : ℕ∞ω}
 
-/-- Chartwise exterior derivative: Mathlib `extDerivWithin` of the preferred-chart representative
-along `Set.range I`. This is the operator matching `mfderiv` / `tangentCoordChange` (derivatives
-within the model-with-corners range), not the unrestricted `extDeriv` on `univ`. -/
+/-- Chartwise exterior derivative: Mathlib's `extDerivWithin` of the preferred-chart representative
+along `Set.range I`. Like `mfderiv` and `tangentCoordChange`, it differentiates within the model
+range, not on `Set.univ`. -/
 def DifferentialForm.extDerivChart {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)

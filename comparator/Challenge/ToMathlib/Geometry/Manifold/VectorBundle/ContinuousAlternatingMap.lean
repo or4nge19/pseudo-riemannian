@@ -88,12 +88,11 @@ local notation "AE" => fun (b : B) ↦ E₁ b [⋀^ι]→L[𝕜] E₂ b
 variable {n : ℕ∞ω}
 variable [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
 
-/-- **The bundle of continuous alternating maps between `C^n` vector bundles is `C^n` whenever
-alternating precomposition `g ↦ compContinuousLinearMapCLM g` on `F₁ →L[𝕜] F₁` is `C^n`**: the
-condition that `Alt^ι` be a vector functor of class `C^n` (Bourbaki, *Variétés* 7.6.1–7.6.2).
-It is the exact condition: `contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`
-recovers it from the conclusion for the single pair built from `unitGluingCore` and a trivial
-value bundle over a complete `F₁`. -/
+/-- The bundle of continuous alternating maps between `C^n` vector bundles is `C^n` whenever
+alternating precomposition `ContinuousAlternatingMap.compContinuousLinearMapCLM` is `C^n` on
+`F₁ →L[𝕜] F₁`: the condition that the functor of `ι`-alternating maps be a vector functor of
+class `C^n` (Bourbaki, *Variétés* 7.6.1–7.6.2). The condition is necessary
+(`contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle`). -/
 theorem ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff
     (hΦ : ContDiff 𝕜 n fun g : F₁ →L[𝕜] F₁ ↦
       (ContinuousAlternatingMap.compContinuousLinearMapCLM g : AF →L[𝕜] AF))
@@ -166,12 +165,10 @@ variable [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E�
 open ContinuousAlternatingMap
 
 /-- When `(card ι)!` is nonzero in `𝕜`, in particular in characteristic zero, the bundle of
-continuous alternating maps between `C^n` vector bundles is `C^n` for every `n`, `ω` included:
-the normalised alternatization complements the alternating maps in the multilinear maps. As a
-condition on `𝕜` and `ι` alone it is the exact one over all normed fibres: necessary by McCarthy,
-github.com/Deicyde/alternating-analytic-characteristic-p, 2026, Theorem 6.1(1) (machine-checked
-there, not formalised in this tree); for given fibres it is not necessary
-(`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`). -/
+continuous alternating maps between `C^n` vector bundles is `C^n` for every `n`, `ω` included: the
+normalised alternatization complements the alternating maps in the multilinear maps. For given
+fibres the condition is not necessary (`contDiff_omega_compContinuousLinearMapCLM_laurentSeries`).
+-/
 instance ContMDiffVectorBundle.continuousAlternatingMap_of_neZero [NeZero ((Fintype.card ι)! : 𝕜)]
     [ContMDiffVectorBundle n F₁ E₁ IB] [ContMDiffVectorBundle n F₂ E₂ IB] :
     ContMDiffVectorBundle n AF AE IB :=
@@ -272,11 +269,11 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 variable {𝕜 F₁}
 variable {F₂ ι : Type*} [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂] [Fintype ι]
 
-/-- **The `C^n` hypothesis on alternating precomposition is necessary.** If the bundle of
-continuous alternating maps is `C^n` for every `C^n` pair — even only for the pair built from
-`unitGluingCore` and a trivial value bundle over a complete `F₁` — then alternating precomposition
-is `C^n` on the whole operator algebra. Below `ω` this is unconditional; at `ω` the hypothesis
-supplies analyticity on the units, and the polynomial lift carries it everywhere. -/
+/-- The hypothesis of `ContMDiffVectorBundle.continuousAlternatingMap_of_contDiff` is necessary:
+if the bundle of continuous alternating maps built from `unitGluingCore` and a trivial value
+bundle over a complete `F₁` is `C^n`, then alternating precomposition is `C^n` on all of
+`F₁ →L[𝕜] F₁`. Below `ω` this holds unconditionally; at `ω` the hypothesis gives analyticity on
+the units, and the polynomial lift carries it everywhere. -/
 theorem contDiff_compContinuousLinearMapCLM_of_contMDiffVectorBundle {n : ℕ∞ω}
     [ContMDiffVectorBundle n (F₁ [⋀^ι]→L[𝕜] F₂)
       (fun b ↦ (unitGluingCore 𝕜 F₁).Fiber b [⋀^ι]→L[𝕜] Bundle.Trivial (F₁ →L[𝕜] F₁) F₂ b)
