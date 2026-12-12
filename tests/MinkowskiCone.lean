@@ -186,8 +186,10 @@ theorem connL_gen (i : Fin 2) (R t : ℝ) :
     connL i (gen R t) = ((R - t) • EuclideanSpace.single i.succ 1, 0) := by
   simp [connL, gen_fst, rot_e₀]
 
-theorem cutGram_gen (R t : ℝ) :
-    cutGram conn (gen R t) = ((R - t) ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+theorem gram_gen (R t : ℝ) :
+    (Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R t))
+        (conn j (gen R t))) = ((R - t) ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   ext i j
   change g (connL i (gen R t)) (connL j (gen R t)) = _
   rw [g_apply, connL_gen, connL_gen]
@@ -199,13 +201,15 @@ theorem cutGram_gen (R t : ℝ) :
     ring
   · simp [h]
 
-theorem det_cutGram_gen (R t : ℝ) : (cutGram conn (gen R t)).det = (R - t) ^ 4 := by
-  rw [cutGram_gen, Matrix.det_smul, Matrix.det_one, Fintype.card_fin]
+theorem det_gram_gen (R t : ℝ) : (Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det = (R - t) ^ 4 := by
+  rw [gram_gen, Matrix.det_smul, Matrix.det_one, Fintype.card_fin]
   ring
 
-theorem areaRadius_gen {R t : ℝ} (ht : t ≤ R) : √(√((cutGram conn (gen R t)).det)) = R - t := by
+theorem areaRadius_gen {R t : ℝ} (ht : t ≤ R) : √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det)) = R - t := by
   have h := sub_nonneg.mpr ht
-  rw [det_cutGram_gen, show (R - t) ^ 4 = ((R - t) ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity),
+  rw [det_gram_gen, show (R - t) ^ 4 = ((R - t) ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity),
     Real.sqrt_sq h]
 
 /-! ### Adapted frames along the generator -/
@@ -391,16 +395,20 @@ theorem cut_gen {t : ℝ} (ht : t < R) :
     fun i ↦ ⟨(frame_screen _ _ i).trans (connL_gen i R t).symm, mdifferentiableAt_conn i _,
       mlieBracket_ℓ_conn (gen_fst_ne_zero ht) i⟩⟩
 
-theorem det_cutGram_gen_pos {t : ℝ} (ht : t < R) : 0 < (cutGram conn (gen R t)).det := by
-  rw [det_cutGram_gen]
+theorem det_gram_gen_pos {t : ℝ} (ht : t < R) : 0 < (Matrix.of fun i j ↦ pseudoInner ℝ
+    (conn i (gen R t)) (conn j (gen R t))).det := by
+  rw [det_gram_gen]
   exact pow_pos (sub_pos.mpr ht) 4
 
 /-! ### The four optical theorems on the cone -/
 
 /-- **Area transport on the cone** (`CovariantDerivative.hasDerivAt_cutArea`). -/
 theorem hasDerivAt_cutArea_gen {t : ℝ} (ht : t < R) :
-    HasDerivAt (fun s ↦ √((cutGram conn (gen R s)).det))
-      (√((cutGram conn (gen R t)).det) * (trivialTangent ℝ V).divergence ℓT (gen R t)) t := by
+    HasDerivAt (fun s ↦ √((Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R s)) (conn j (gen R s))).det))
+      (√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t))
+          (conn j (gen R t))).det) * (trivialTangent ℝ V).divergence ℓT (gen R t)) t := by
   obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := fields_gen ht
   obtain ⟨hl, hnormal, hE⟩ := cut_gen ht
   exact (trivialTangent ℝ V).hasDerivAt_cutArea isPseudoMetricCompatible_trivialTangent
@@ -495,11 +503,14 @@ theorem shear_eq_zero_gen (hab : a ≤ b) (hb : b < R) :
     ∀ t ∈ Ioo a b, Matrix.traceFreePart (Matrix.screenBlock (LinearMap.toMatrix
       (frame 1 one_ne_zero) (frame 1 one_ne_zero)
         (trivialTangent ℝ V ℓT (gen R t)).toLinearMap)) = 0 := by
-  have hρ : EqOn (fun t ↦ √(√((cutGram conn (gen R t)).det))) (fun t ↦ R - t) (Icc a b) :=
+  have hρ : EqOn (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+      (conn i (gen R t)) (conn j (gen R t))).det))) (fun t ↦ R - t) (Icc a b) :=
     fun t ht ↦ areaRadius_gen (ht.2.trans hb.le)
   have hp (t : ℝ) (ht : t ∈ Ioo a b) :
-      (fun _ : ℝ ↦ (-1 : ℝ)) t = deriv (fun t ↦ √(√((cutGram conn (gen R t)).det))) t := by
-    have hev : (fun t ↦ √(√((cutGram conn (gen R t)).det))) =ᶠ[𝓝 t] fun s ↦ R - s := by
+      (fun _ : ℝ ↦ (-1 : ℝ)) t = deriv (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t)) (conn j (gen R t))).det))) t := by
+    have hev : (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (conn i (gen R t)) (conn j (gen R t))).det))) =ᶠ[𝓝 t] fun s ↦ R - s := by
       filter_upwards [Iio_mem_nhds (ht.2.trans hb)] with s hs using areaRadius_gen hs.le
     rw [hev.deriv_eq]
     simp
@@ -513,8 +524,10 @@ theorem shear_eq_zero_gen (hab : a ≤ b) (hb : b < R) :
     (fun t ht i j ↦ inner_cov_comm_gen (ht.2.trans hb) _ _)
     (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
     (fun _ ↦ -1) ((continuousOn_const.sub continuousOn_id).congr hρ) continuousOn_const hp
-  have he : (fun t ↦ √(√((cutGram conn (gen R t)).det))) b -
-      (fun t ↦ √(√((cutGram conn (gen R t)).det))) a = -1 * (b - a) := by
+  have he : (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+      (conn i (gen R t)) (conn j (gen R t))).det))) b -
+      (fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (conn i (gen R t)) (conn j (gen R t))).det))) a = -1 * (b - a) := by
     rw [hρ (right_mem_Icc.mpr hab), hρ (left_mem_Icc.mpr hab)]
     show (R - b) - (R - a) = -1 * (b - a)
     ring

@@ -126,6 +126,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Discrete
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametric
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.Mul
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.NormedSpace
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ExistUnique

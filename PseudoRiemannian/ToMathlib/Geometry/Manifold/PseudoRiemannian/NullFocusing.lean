@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Let `X` be an affinely parametrized null geodesic field of a metric, torsion-free connection, with
 expansion `θ = div X`, and `γ` an integral curve of `X`. For `n` Lie-transported connecting fields
-with Gram matrix `G` (`cutGram`), the areal radius `ρ = (det G)^{1/(2n)}` (`arealRadius`) satisfies
+with Gram matrix `G = (⟪eᵢ, eⱼ⟫)`, the areal radius `ρ = (det G)^{1/(2n)}` (`arealRadius`) satisfies
 `ρ' = ρ θ / n`, and the Raychaudhuri equation becomes the per-ray Jacobi equation
 `ρ'' = -ρ (tr σ² + Ric(X, X)) / n`, with `σ` the trace-free screen block of `∇X`. Under the null
 convergence condition `Ric(X, X) ≥ 0` and without twist, `ρ` is concave in the affine parameter.
@@ -41,7 +41,7 @@ duration of `(dim M - 2) / |θ(γ a)|`.
 
 All conditions are imposed on the open segment `(a, b)`, so a vertex of a cone may sit at an
 endpoint, where the radius and its slope enter through continuity. The connecting fields are read
-in a frame `c` adapted to `X`, so the cut is nondegenerate (`det_cutGram_ne_zero`), and the shear
+in a frame `c` adapted to `X`, so the cut is nondegenerate (`det_gram_ne_zero`), and the shear
 in a second frame `o` with orthonormal screen, against which `det G ≥ 0`
 (`PseudoInnerProductSpace.det_gram_nonneg`); neither frame need be differentiable in the affine
 parameter, and no statement assumes a sign of `det G`. Twist-freeness enters only through
@@ -141,7 +141,7 @@ theorem affine_duration_lt_of_negative_expansion (hDim : 2 < Module.finrank ℝ 
 /-- Area transport of the areal radius for a cut of any dimension `n = card ι`: for
 Lie-transported connecting fields of an affine null geodesic congruence, the areal radius
 `ρ = (det G)^{1/(2n)}` satisfies `ρ' = ρ θ / n` along the generator. No sign of `det G` is assumed;
-`det G ≠ 0` because `c` is adapted (`det_cutGram_ne_zero`). For `n = 0` both sides are `0`. -/
+`det G ≠ 0` because `c` is adapted (`det_gram_ne_zero`). For `n = 0` both sides are `0`. -/
 theorem hasDerivAt_arealRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (e : ι → Π x : M, TangentSpace I x)
     (c : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t)))
@@ -156,9 +156,9 @@ theorem hasDerivAt_arealRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
       (arealRadius e (γ t) * cov.divergence X (γ t) / Fintype.card ι) t := by
   obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := hfields
   obtain ⟨hl, hnormal, hE⟩ := hcut
-  have hD := cov.hasDerivAt_det_cutGram hm htor hx hg hn hγ hv e (fun i ↦ (hE i).2.1)
+  have hD := cov.hasDerivAt_det_gram hm htor hx hg hn hγ hv e (fun i ↦ (hE i).2.1)
     (fun i ↦ (hE i).2.2) c hl hnormal (fun i ↦ (hE i).1)
-  have h0 := det_cutGram_ne_zero e c hl hnormal fun i ↦ (hE i).1
+  have h0 := det_gram_ne_zero e c hl hnormal fun i ↦ (hE i).1
   refine (hD.rpow_const (p := 1 / (2 * Fintype.card ι : ℝ)) (Or.inl h0)).congr_deriv ?_
   rw [Real.rpow_sub_one h0, arealRadius]
   rcases eq_or_ne (Fintype.card ι : ℝ) 0 with hι | hι
@@ -203,7 +203,7 @@ continuous with `p = r'` on `(a, b)`. Then `r(b) - r(a) ≤ p(a) (b - a)`; with 
 left side is `(1 - ε) r(b)`. Under null convergence equality holds iff the shear and the null Ricci
 curvature vanish everywhere inside the segment; in vacuum only the shear condition remains. The
 values of `r` and `p` at the endpoints are their continuous extensions, so a vertex may sit there.
-The cut is positive inside, `det G > 0`: it is nondegenerate (`det_cutGram_ne_zero`) and equal to
+The cut is positive inside, `det G > 0`: it is nondegenerate (`det_gram_ne_zero`) and equal to
 `(det M)²` against the orthonormal screen of `o` (`PseudoInnerProductSpace.det_gram_nonneg`). -/
 theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsPseudoMetricCompatible)
     (e : ι → Π x : M, TangentSpace I x)
@@ -256,10 +256,11 @@ theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsPseudoMetricCom
       rfl
     · rw [hr t ht]
       ring
-  have hpos (t : ℝ) (ht : t ∈ Ioo a b) : 0 < (cutGram e (γ t)).det := by
+  have hpos (t : ℝ) (ht : t ∈ Ioo a b) : 0 < (Matrix.of fun i j ↦ pseudoInner ℝ
+      (e i (γ t)) (e j (γ t))).det := by
     obtain ⟨hl, hnormal, hE⟩ := hcut t ht
     obtain ⟨hol, hon, hos⟩ := hframe t ht
-    refine lt_of_le_of_ne ?_ (det_cutGram_ne_zero e (c t) hl hnormal fun i ↦ (hE i).1).symm
+    refine lt_of_le_of_ne ?_ (det_gram_ne_zero e (c t) hl hnormal fun i ↦ (hE i).1).symm
     have hw (i : ι) : pseudoInner ℝ ((o t) none) (e i (γ t)) = 0 := by
       have h := hnormal ((c t) (some (some i)))
       simp only [Basis.repr_self, Finsupp.single_apply, Option.some.injEq, reduceCtorEq,
@@ -312,12 +313,14 @@ theorem hasDerivAt_cutRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, c (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0) :
-    HasDerivAt (fun s ↦ √(√((cutGram e (γ s)).det)))
-      (√(√((cutGram e (γ t)).det)) * cov.divergence X (γ t) / 2) t := by
-  have h0 := det_cutGram_ne_zero e c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1
-  have hD : ContinuousAt (fun s ↦ (cutGram e (γ s)).det) t := by
+    HasDerivAt (fun s ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ s)) (e j (γ s))).det)))
+      (√(√((Matrix.of fun i j ↦ pseudoInner ℝ
+          (e i (γ t)) (e j (γ t))).det)) * cov.divergence X (γ t) / 2) t := by
+  have h0 := det_gram_ne_zero e c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1
+  have hD : ContinuousAt (fun s ↦ (Matrix.of fun i j ↦ pseudoInner ℝ
+      (e i (γ s)) (e j (γ s))).det) t := by
     obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := hfields
-    exact (cov.hasDerivAt_det_cutGram hm htor hx hg hn hγ hv e (fun i ↦ (hcut.2.2 i).2.1)
+    exact (cov.hasDerivAt_det_gram hm htor hx hg hn hγ hv e (fun i ↦ (hcut.2.2 i).2.1)
       (fun i ↦ (hcut.2.2 i).2.2) c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1).continuousAt
   rcases h0.lt_or_gt with hneg | hpos
   · rw [Real.sqrt_eq_zero'.mpr hneg.le, Real.sqrt_zero, zero_mul, zero_div]
@@ -349,14 +352,16 @@ theorem hasDerivAt_cutRadius_velocity (hm : cov.IsPseudoMetricCompatible) {t : �
     (hframe : o none = X (γ t) ∧ ∀ v, o.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) :
     let σ := Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix o o (cov X (γ t)).toLinearMap))
-    HasDerivAt (fun s ↦ √(√((cutGram e (γ s)).det)) * cov.divergence X (γ s) / 2)
-      (-√(√((cutGram e (γ t)).det)) *
+    HasDerivAt (fun s ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ
+        (e i (γ s)) (e j (γ s))).det)) * cov.divergence X (γ s) / 2)
+      (-√(√((Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ t)) (e j (γ t))).det)) *
         ((σ ^ 2).trace + cov.ricci (γ t) (X (γ t)) (X (γ t))) / 2) t := by
   intro σ
-  have h0 := det_cutGram_ne_zero e c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1
-  have hD : ContinuousAt (fun s ↦ (cutGram e (γ s)).det) t := by
+  have h0 := det_gram_ne_zero e c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1
+  have hD : ContinuousAt (fun s ↦ (Matrix.of fun i j ↦ pseudoInner ℝ
+      (e i (γ s)) (e j (γ s))).det) t := by
     obtain ⟨hx, hγ, hv, htor, hg, hn⟩ := hfields
-    exact (cov.hasDerivAt_det_cutGram hm htor hx hg hn hγ hv e (fun i ↦ (hcut.2.2 i).2.1)
+    exact (cov.hasDerivAt_det_gram hm htor hx hg hn hγ hv e (fun i ↦ (hcut.2.2 i).2.1)
       (fun i ↦ (hcut.2.2 i).2.2) c hcut.1 hcut.2.1 fun i ↦ (hcut.2.2 i).1).continuousAt
   rcases h0.lt_or_gt with hneg | hpos
   · rw [Real.sqrt_eq_zero'.mpr hneg.le, Real.sqrt_zero, neg_zero, zero_mul, zero_div]
@@ -393,7 +398,7 @@ theorem clock_comparison_of_null_congruence (hab : a ≤ b) (hm : cov.IsPseudoMe
       pseudoInner ℝ (o t (some (some i))) (cov X (γ t) (o t (some (some j)))) =
       pseudoInner ℝ (o t (some (some j))) (cov X (γ t) (o t (some (some i)))))
     (hRic : ∀ t ∈ Ioo a b, 0 ≤ cov.ricci (γ t) (X (γ t)) (X (γ t))) :
-    let ρ := fun t ↦ √(√((cutGram e (γ t)).det))
+    let ρ := fun t ↦ √(√((Matrix.of fun i j ↦ pseudoInner ℝ (e i (γ t)) (e j (γ t))).det))
     let σ := fun t ↦ Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix (o t) (o t) (cov X (γ t)).toLinearMap))
     ∀ p : ℝ → ℝ, ContinuousOn ρ (Icc a b) → ContinuousOn p (Icc a b) →

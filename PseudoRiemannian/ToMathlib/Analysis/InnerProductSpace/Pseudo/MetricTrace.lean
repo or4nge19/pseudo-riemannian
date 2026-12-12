@@ -165,7 +165,8 @@ end
 /-! ### The metric as a bilinear form -/
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-@[simp]
+/-- The metric form is the pseudo-inner product; `simp` reaches it through
+`ContinuousLinearMap.toBilinForm_apply`, so this is not a `simp` lemma. -/
 theorem metricForm_apply (v w : V) : metricForm v w = pseudoInner ℝ v w :=
   pseudoInnerSL_apply v w
 

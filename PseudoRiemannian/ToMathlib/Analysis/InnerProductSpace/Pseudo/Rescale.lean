@@ -121,6 +121,13 @@ theorem pseudoInnerSL_rescale (c : ℝ) [NeZero c] :
       c • (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) :=
   rfl
 
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
+/-- Rescaling by `-1` is the negated form `PseudoInnerProductSpace.neg ℝ V`. -/
+theorem rescale_neg_one_eq_neg : rescale (V := V) (-1) = neg ℝ V := by
+  unfold rescale neg
+  congr 1
+  exact neg_one_smul ℝ (pseudoInnerSL : V →L⋆[ℝ] V →L[ℝ] ℝ)
+
 variable [T2Space V] [FiniteDimensional ℝ V]
 
 /-- Raising an index with `c g` is `c⁻¹` times raising it with `g`. -/
