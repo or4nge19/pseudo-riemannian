@@ -40,7 +40,11 @@ public section
 spherical form with lapse `1 - 2m/r - Λ r²/3` has `Ric = Λ g` at every point where it is
 nondegenerate, for every `m` and `Λ`, all sixteen components. Beyond O'Neill's Schwarzschild
 computation (Chapter 13, `Λ = 0`, `r > 2m`): every `Λ`, both sides of each horizon, and negative
-`r`, where the lapse is still smooth. -/
+`r`, where the lapse is still smooth. Each hypothesis is forced, the readout of `Ric` being `0` at
+a degenerate point while `Λ g` is not (`m = 0`, `Λ = 3`): `r ≠ 0` by
+`StaticSphericalWitness.ricciInChart_lapse_origin_ne`, `F(r) ≠ 0` by
+`StaticSphericalWitness.ricciInChart_lapse_horizon_ne` and `sin θ ≠ 0` by
+`StaticSphericalWitness.ricciInChart_lapse_axis_ne`. -/
 theorem ricciInChart_staticSphericalForm_lapse (m Λ : ℝ) {z : SpacetimeChart}
     (hr : z (.inr 0) ≠ 0) (hf : lapse m Λ (z (.inr 0)) ≠ 0) (hθ : Real.sin (z (.inr 1)) ≠ 0) :
     ricciInChart (staticSphericalForm (lapse m Λ)) z =

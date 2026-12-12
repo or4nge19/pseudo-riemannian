@@ -21,11 +21,15 @@ introduced. The Ricci tensor is `Λ g` exactly when `r f' + f = 1 - Λ r²` and
 `r f'' + 2 f' = -2 Λ r` (`ricciInChart_staticSphericalForm_eq_smul_iff`), the vacuum equations
 whose solutions are the Kottler lapses `1 - 2m/r - Λ r²/3`.
 
-The point needs `r ≠ 0`, `f(r) ≠ 0` and `sin θ ≠ 0`, where the form is nondegenerate, `f`
-differentiable near `r` and `f'` differentiable at `r`. The readout `riemannInChartLM` uses the
-Fréchet derivative of the Christoffel map, which exists only when all its components are
-differentiable, so `f'` differentiable at `r` enters every component, not only those containing
-`f''`.
+The Christoffel symbols vanish exactly where the form is degenerate (`r = 0`, `f(r) = 0` or
+`sin θ = 0`) or `f` is not differentiable (`christoffel_staticSphericalForm_ne_zero_iff`), and then
+so do their derivative and the curvature (`riemannComponent_staticSphericalForm_eq_zero`). Each
+component therefore asks only the regular-point hypotheses at which its formula does not vanish;
+`R^θ_{ttθ}` and `R^φ_{ttφ}`, whose derivative terms read identically vanishing symbols, ask only
+`sin θ ≠ 0`. Elsewhere the readout `riemannInChartLM` uses the Fréchet derivative of the whole
+Christoffel map, so `f` differentiable near `r` and `f'` differentiable at `r` enter also the
+components without `f''`; every hypothesis asked is forced, with a countermodel in
+`tests/Counterexamples/StaticSphericalWitness.lean`.
 
 ## Main definitions
 
@@ -40,6 +44,10 @@ differentiable, so `f'` differentiable at `r` enters every component, not only t
 
 * `PseudoRiemannian.christoffel_staticSphericalForm`: the Christoffel symbols.
 * `PseudoRiemannian.fderiv_christoffel_staticSphericalForm`: their derivative.
+* `PseudoRiemannian.christoffel_staticSphericalForm_ne_zero_iff`,
+  `PseudoRiemannian.riemannComponent_staticSphericalForm_eq_zero`,
+  `PseudoRiemannian.ricciInChart_staticSphericalForm_eq_zero`: at degenerate points and where `f` is
+  not differentiable the symbols, the curvature and the Ricci tensor read `0`.
 * `PseudoRiemannian.riemannComponent_ttrtr`, `riemannComponent_rttr`,
   `riemannComponent_rthetathetar`, `riemannComponent_rphiphir`, `riemannComponent_thetattheta`,
   `riemannComponent_phittphi`, `riemannComponent_thetaphithetaphi`: seven components of the
@@ -282,17 +290,157 @@ theorem fderiv_christoffel_staticSphericalForm (h u v : SpacetimeChart) :
 
 end Point
 
+section Degenerate
+
+variable (f : ℝ → ℝ)
+
+/-- The static spherical form is nondegenerate exactly where `r ≠ 0`, `f(r) ≠ 0` and
+`sin θ ≠ 0`. -/
+theorem isInvertible_staticSphericalForm_iff {z : SpacetimeChart} :
+    (staticSphericalForm f z).IsInvertible ↔
+      z 𝐫 ≠ 0 ∧ f (z 𝐫) ≠ 0 ∧ Real.sin (z 𝛉) ≠ 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ isInvertible_staticSphericalForm f h.1 h.2.1 h.2.2⟩
+  have key (i : Fin 1 ⊕ Fin 3) :
+      staticSphericalForm f z (Pi.single i 1) ≠ staticSphericalForm f z 0 :=
+    fun he ↦ by simpa using congrFun (h.injective he) i
+  refine ⟨fun hr ↦ key 𝛉 ?_, fun hf ↦ key 𝐭 ?_, fun hθ ↦ key 𝛗 ?_⟩
+  · ext w
+    simp [staticSphericalForm_apply, hr]
+  · ext w
+    simp [staticSphericalForm_apply, hf]
+  · ext w
+    simp [staticSphericalForm_apply, hθ]
+
+/-- The static spherical form is differentiable at `z` only if `f` is at `r`: its `tt` entry
+is `-f(r)`. -/
+theorem differentiableAt_of_differentiableAt_staticSphericalForm {z : SpacetimeChart}
+    (h : DifferentiableAt ℝ (staticSphericalForm f) z) : DifferentiableAt ℝ f (z 𝐫) := by
+  let γ : ℝ → SpacetimeChart := fun s ↦ z + (s - z 𝐫) • Pi.single 𝐫 1
+  have hγ : γ (z 𝐫) = z := by simp [γ]
+  have hd : DifferentiableAt ℝ (fun s ↦ staticSphericalForm f (γ s) (Pi.single 𝐭 1)
+      (Pi.single 𝐭 1)) (z 𝐫) :=
+    ((DifferentiableAt.comp (g := staticSphericalForm f) (z 𝐫) (by rw [hγ]; exact h)
+      (by fun_prop)).clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
+  refine hd.neg.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
+  simp [γ, staticSphericalForm_apply]
+
+/-- **The Christoffel symbols of the static spherical form are nonzero exactly where it is
+nondegenerate and `f` is differentiable**; elsewhere `(g z)⁻¹` or `∂g` is the junk value `0`. -/
+theorem christoffel_staticSphericalForm_ne_zero_iff {y : SpacetimeChart} :
+    christoffel (staticSphericalForm f) y ≠ 0 ↔
+      y 𝐫 ≠ 0 ∧ f (y 𝐫) ≠ 0 ∧ Real.sin (y 𝛉) ≠ 0 ∧ DifferentiableAt ℝ f (y 𝐫) := by
+  refine ⟨fun h ↦ ?_, fun ⟨hr, hf, hθ, hd⟩ h ↦ ?_⟩
+  · by_cases hi : (staticSphericalForm f y).IsInvertible
+    · obtain ⟨hr, hf, hθ⟩ := (isInvertible_staticSphericalForm_iff f).1 hi
+      refine ⟨hr, hf, hθ, Classical.byContradiction fun hd ↦ h ?_⟩
+      exact christoffel_eq_zero_of_fderiv_eq_zero (fderiv_zero_of_not_differentiableAt
+        fun hg ↦ hd (differentiableAt_of_differentiableAt_staticSphericalForm f hg))
+    · exact (h (ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ by
+        rw [christoffel_apply, ContinuousLinearMap.inverse_of_not_isInvertible hi]
+        simp)).elim
+  · have h1 := congrArg (fun Γ : SpacetimeChart →L[ℝ] SpacetimeChart →L[ℝ] SpacetimeChart ↦
+      Γ (Pi.single 𝐫 1) (Pi.single 𝛉 1) 𝛉) h
+    simp [christoffel_staticSphericalForm f hr hf hθ hd, hr] at h1
+
+/-- A component of the Christoffel symbols that vanishes identically has vanishing derivative,
+whether or not the Christoffel map is differentiable. -/
+theorem fderiv_christoffel_apply_eq_zero {g : SpacetimeChart → SpacetimeChart →L[ℝ]
+    SpacetimeChart →L[ℝ] ℝ} {a b : SpacetimeChart} {i : Fin 1 ⊕ Fin 3}
+    (h : ∀ y, christoffel g y a b i = 0) (z v : SpacetimeChart) :
+    fderiv ℝ (christoffel g) z v a b i = 0 := by
+  by_cases hd : DifferentiableAt ℝ (christoffel g) z
+  · have hab : DifferentiableAt ℝ (fun y ↦ christoffel g y a b) z :=
+      (hd.clm_apply (differentiableAt_const a)).clm_apply (differentiableAt_const b)
+    have h0 : (fun y ↦ christoffel g y a b i) = fun _ ↦ 0 := funext h
+    rw [fderiv_christoffel_apply hd, fderiv_pi (differentiableAt_pi.1 hab),
+      ContinuousLinearMap.pi_apply, h0]
+    simp
+  · simp [fderiv_zero_of_not_differentiableAt hd]
+
+/-- **Where the Christoffel symbols of the static spherical form vanish, so does their
+derivative.** Nearby, `Γ^θ_{rθ}` is either `0` or `1/r`, which stays away from `0`, so the
+symbols vanish near the point or are not continuous there. -/
+theorem fderiv_christoffel_staticSphericalForm_eq_zero {z : SpacetimeChart}
+    (h : christoffel (staticSphericalForm f) z = 0) :
+    fderiv ℝ (christoffel (staticSphericalForm f)) z = 0 := by
+  by_cases hd : DifferentiableAt ℝ (christoffel (staticSphericalForm f)) z
+  swap
+  · exact fderiv_zero_of_not_differentiableAt hd
+  have hT : ContinuousAt (fun y ↦ |christoffel (staticSphericalForm f) y (Pi.single 𝐫 1)
+      (Pi.single 𝛉 1) 𝛉|) z :=
+    continuous_abs.continuousAt.comp ((continuous_apply 𝛉).continuousAt.comp
+      ((hd.continuousAt.clm_apply continuousAt_const).clm_apply continuousAt_const))
+  have h1 : ∀ᶠ y in 𝓝 z, |christoffel (staticSphericalForm f) y (Pi.single 𝐫 1)
+      (Pi.single 𝛉 1) 𝛉| < (|z 𝐫| + 1)⁻¹ :=
+    hT.eventually_lt continuousAt_const (by
+      simp only [h, zero_apply, Pi.zero_apply, abs_zero]
+      positivity)
+  have h2 : ∀ᶠ y in 𝓝 z, |y 𝐫| < |z 𝐫| + 1 :=
+    (continuous_abs.comp (continuous_apply 𝐫)).continuousAt.eventually_lt continuousAt_const
+      (lt_add_one _)
+  have he : christoffel (staticSphericalForm f) =ᶠ[𝓝 z] fun _ ↦ 0 := by
+    filter_upwards [h1, h2] with y hy1 hy2
+    by_contra hy
+    obtain ⟨hr, hf, hθ, hdy⟩ := (christoffel_staticSphericalForm_ne_zero_iff f).1 hy
+    have h3 : |y 𝐫|⁻¹ < (|z 𝐫| + 1)⁻¹ := by
+      simpa [christoffel_staticSphericalForm f hr hf hθ hdy] using hy1
+    exact lt_asymm hy2 ((inv_lt_inv₀ (abs_pos.2 hr) (by positivity)).1 h3)
+  rw [he.fderiv_eq]
+  simp
+
+/-- Where the Christoffel symbols of the static spherical form vanish, its curvature does. -/
+theorem riemannInChartLM_staticSphericalForm_eq_zero {z : SpacetimeChart}
+    (h : christoffel (staticSphericalForm f) z = 0) (v w : SpacetimeChart) :
+    riemannInChartLM (staticSphericalForm f) z v w = 0 := by
+  ext u i
+  simp [riemannInChartLM, h, fderiv_christoffel_staticSphericalForm_eq_zero f h]
+
+/-- At a degenerate point of the static spherical form, or where `f` is not differentiable, the
+components of the curvature read `0`. -/
+theorem riemannComponent_staticSphericalForm_eq_zero {z : SpacetimeChart}
+    (h : christoffel (staticSphericalForm f) z = 0) (ρ σ μ ν : Fin 1 ⊕ Fin 3) :
+    riemannComponent (staticSphericalForm f) z ρ σ μ ν = 0 := by
+  simp [riemannComponent, riemannInChartLM_staticSphericalForm_eq_zero f h]
+
+/-- At a degenerate point of the static spherical form, or where `f` is not differentiable, the
+Ricci tensor reads `0`. -/
+theorem ricciInChart_staticSphericalForm_eq_zero {z : SpacetimeChart}
+    (h : christoffel (staticSphericalForm f) z = 0) :
+    ricciInChart (staticSphericalForm f) z = 0 := by
+  ext v w
+  simp [ricciInChart_apply, riemannInChartLM_staticSphericalForm_eq_zero f h]
+
+/-- The Christoffel symbols vanish where `r = 0`, `f(r) = 0` or `sin θ = 0`, or where `f` is not
+differentiable at `r`. -/
+theorem christoffel_staticSphericalForm_eq_zero {z : SpacetimeChart}
+    (h : z 𝐫 = 0 ∨ f (z 𝐫) = 0 ∨ Real.sin (z 𝛉) = 0 ∨ ¬ DifferentiableAt ℝ f (z 𝐫)) :
+    christoffel (staticSphericalForm f) z = 0 := by
+  by_contra hz
+  obtain ⟨hr, hf, hθ, hd⟩ := (christoffel_staticSphericalForm_ne_zero_iff f).1 hz
+  rcases h with h | h | h | h
+  exacts [hr h, hf h, hθ h, h hd]
+
+end Degenerate
+
 section Table
 
 variable {f : ℝ → ℝ} {z : SpacetimeChart} (hr : z 𝐫 ≠ 0) (hf : f (z 𝐫) ≠ 0)
   (hθ : Real.sin (z 𝛉) ≠ 0) (hd : ∀ᶠ s in 𝓝 (z 𝐫), DifferentiableAt ℝ f s)
   (hf' : DifferentiableAt ℝ (deriv f) (z 𝐫))
-include hr hf hθ hd hf'
 
-/-- `R^t_{rtr} = -f''/(2f)`. -/
+include hr hθ hd hf' in
+/-- `R^t_{rtr} = -f''/(2f)`, also at `f(r) = 0`, where both sides are `0`. The other hypotheses
+are forced: `r ≠ 0` by `StaticSphericalWitness.riemannComponent_ttrtr_origin_ne`, `sin θ ≠ 0` by
+`StaticSphericalWitness.riemannComponent_ttrtr_z₀_ne`, `f` differentiable near `r` by
+`StaticSphericalWitness.riemannComponent_ttrtr_jump_ne` and `f'` differentiable at `r` by
+`StaticSphericalWitness.riemannComponent_ttrtr_kink_ne`. -/
 theorem riemannComponent_ttrtr :
     riemannComponent (staticSphericalForm f) z 𝐭 𝐫 𝐭 𝐫 =
       -deriv (deriv f) (z 𝐫) / (2 * f (z 𝐫)) := by
+  by_cases hf : f (z 𝐫) = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inr (.inl hf))), hf]
+    simp
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
@@ -300,10 +448,19 @@ theorem riemannComponent_ttrtr :
   field_simp
   ring
 
-/-- `R^r_{ttr} = -f f''/2`. -/
+include hr hθ hd hf' in
+/-- `R^r_{ttr} = -f f''/2`, also at `f(r) = 0`, where both sides are `0`. The other hypotheses
+are forced: `r ≠ 0` by `StaticSphericalWitness.riemannComponent_rttr_origin_ne`, `sin θ ≠ 0` by
+`StaticSphericalWitness.riemannComponent_rttr_z₀_ne`, `f` differentiable near `r` by
+`StaticSphericalWitness.riemannComponent_rttr_jump_ne` and `f'` differentiable at `r` by
+`StaticSphericalWitness.riemannComponent_rttr_kink_ne`. -/
 theorem riemannComponent_rttr :
     riemannComponent (staticSphericalForm f) z 𝐫 𝐭 𝐭 𝐫 =
       -(f (z 𝐫) * deriv (deriv f) (z 𝐫)) / 2 := by
+  by_cases hf : f (z 𝐫) = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inr (.inl hf))), hf]
+    simp
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
@@ -311,9 +468,18 @@ theorem riemannComponent_rttr :
   field_simp
   ring
 
-/-- `R^r_{θθr} = r f'/2`. -/
+include hf hθ hd hf' in
+/-- `R^r_{θθr} = r f'/2`, also at `r = 0`, where both sides are `0`. The other hypotheses are
+forced: `f(r) ≠ 0` by `StaticSphericalWitness.riemannComponent_rthetathetar_horizon_ne`,
+`sin θ ≠ 0` by `StaticSphericalWitness.riemannComponent_rthetathetar_z₀_ne`, `f` differentiable
+near `r` by `StaticSphericalWitness.riemannComponent_rthetathetar_rat_ne` and `f'`
+differentiable at `r` by `StaticSphericalWitness.riemannComponent_rthetathetar_ne`. -/
 theorem riemannComponent_rthetathetar :
     riemannComponent (staticSphericalForm f) z 𝐫 𝛉 𝛉 𝐫 = z 𝐫 * deriv f (z 𝐫) / 2 := by
+  by_cases hr : z 𝐫 = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inl hr)), hr]
+    simp
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
@@ -321,10 +487,23 @@ theorem riemannComponent_rthetathetar :
   field_simp
   ring
 
-/-- `R^r_{φφr} = r f' sin² θ/2`. -/
+include hf hd hf' in
+/-- `R^r_{φφr} = r f' sin² θ/2`, also at `r = 0` and at `sin θ = 0`, where both sides are `0`.
+The other hypotheses are forced: `f(r) ≠ 0` by
+`StaticSphericalWitness.riemannComponent_rphiphir_horizon_ne`, `f` differentiable near `r` by
+`StaticSphericalWitness.riemannComponent_rphiphir_rat_ne` and `f'` differentiable at `r` by
+`StaticSphericalWitness.riemannComponent_rphiphir_ne`. -/
 theorem riemannComponent_rphiphir :
     riemannComponent (staticSphericalForm f) z 𝐫 𝛗 𝛗 𝐫 =
       z 𝐫 * deriv f (z 𝐫) * Real.sin (z 𝛉) ^ 2 / 2 := by
+  by_cases hr : z 𝐫 = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inl hr)), hr]
+    simp
+  by_cases hθ : Real.sin (z 𝛉) = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inr (.inr (.inl hθ)))), hθ]
+    simp
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
@@ -332,36 +511,97 @@ theorem riemannComponent_rphiphir :
   field_simp
   ring
 
-/-- `R^θ_{ttθ} = -f f'/(2r)`. -/
+/-- The symbols `Γ^ρ(e_a, e_t)` with `ρ ∈ {θ, φ}`, `a ∈ {t, ρ}` of the static spherical form vanish
+at every point, degenerate or not. -/
+theorem christoffel_staticSphericalForm_apply_single_t {y : SpacetimeChart}
+    {a ρ : Fin 1 ⊕ Fin 3} (hρ : ρ = 𝛉 ∨ ρ = 𝛗) (ha : a = 𝐭 ∨ a = ρ) :
+    christoffel (staticSphericalForm f) y (Pi.single a 1) (Pi.single 𝐭 1) ρ = 0 := by
+  by_cases hy : christoffel (staticSphericalForm f) y = 0
+  · simp [hy]
+  obtain ⟨h1, h2, h3, h4⟩ := (christoffel_staticSphericalForm_ne_zero_iff f).1 hy
+  rcases hρ with rfl | rfl <;> rcases ha with rfl | rfl <;>
+    simp [christoffel_staticSphericalForm f h1 h2 h3 h4]
+
+include hθ in
+/-- **`R^θ_{ttθ} = -f f'/(2r)` asks only `sin θ ≠ 0`**, forced by
+`StaticSphericalWitness.riemannComponent_thetattheta_z₀_ne`. Its derivative terms read the symbols
+`Γ^θ_{θt}` and `Γ^θ_{tt}`, which vanish identically, so no regularity of `f` or `f'` enters, and
+where `r = 0`, `f(r) = 0` or `f` is not differentiable both sides are `0`. -/
 theorem riemannComponent_thetattheta :
     riemannComponent (staticSphericalForm f) z 𝛉 𝐭 𝐭 𝛉 =
       -(f (z 𝐫) * deriv f (z 𝐫)) / (2 * z 𝐫) := by
-  simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
-    fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
-    christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
+  by_cases hz : christoffel (staticSphericalForm f) z = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f hz]
+    by_cases hr : z 𝐫 = 0
+    · simp [hr]
+    by_cases hf : f (z 𝐫) = 0
+    · simp [hf]
+    by_cases hd : DifferentiableAt ℝ f (z 𝐫)
+    · exact absurd hz ((christoffel_staticSphericalForm_ne_zero_iff f).2 ⟨hr, hf, hθ, hd⟩)
+    · simp [deriv_zero_of_not_differentiableAt hd]
+  obtain ⟨hr, hf, -, hd⟩ := (christoffel_staticSphericalForm_ne_zero_iff f).1 hz
+  have e1 := fderiv_christoffel_apply_eq_zero (fun y ↦
+    christoffel_staticSphericalForm_apply_single_t (f := f) (y := y) (.inl rfl) (.inr rfl)) z
+    (Pi.single 𝐭 1)
+  have e2 := fderiv_christoffel_apply_eq_zero (fun y ↦
+    christoffel_staticSphericalForm_apply_single_t (f := f) (y := y) (.inl rfl) (.inl rfl)) z
+    (Pi.single 𝛉 1)
+  simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk, Pi.add_apply,
+    Pi.sub_apply, e1, e2, christoffel_staticSphericalForm f hr hf hθ hd]
   simp
   field_simp
 
-/-- `R^φ_{ttφ} = -f f'/(2r)`. -/
+include hθ in
+/-- **`R^φ_{ttφ} = -f f'/(2r)` asks only `sin θ ≠ 0`**, forced by
+`StaticSphericalWitness.riemannComponent_phittphi_z₀_ne`. Its derivative terms read the symbols
+`Γ^φ_{φt}` and `Γ^φ_{tt}`, which vanish identically, so no regularity of `f` or `f'` enters, and
+where `r = 0`, `f(r) = 0` or `f` is not differentiable both sides are `0`. -/
 theorem riemannComponent_phittphi :
     riemannComponent (staticSphericalForm f) z 𝛗 𝐭 𝐭 𝛗 =
       -(f (z 𝐫) * deriv f (z 𝐫)) / (2 * z 𝐫) := by
-  simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
-    fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
-    christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
+  by_cases hz : christoffel (staticSphericalForm f) z = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f hz]
+    by_cases hr : z 𝐫 = 0
+    · simp [hr]
+    by_cases hf : f (z 𝐫) = 0
+    · simp [hf]
+    by_cases hd : DifferentiableAt ℝ f (z 𝐫)
+    · exact absurd hz ((christoffel_staticSphericalForm_ne_zero_iff f).2 ⟨hr, hf, hθ, hd⟩)
+    · simp [deriv_zero_of_not_differentiableAt hd]
+  obtain ⟨hr, hf, -, hd⟩ := (christoffel_staticSphericalForm_ne_zero_iff f).1 hz
+  have e1 := fderiv_christoffel_apply_eq_zero (fun y ↦
+    christoffel_staticSphericalForm_apply_single_t (f := f) (y := y) (.inr rfl) (.inr rfl)) z
+    (Pi.single 𝐭 1)
+  have e2 := fderiv_christoffel_apply_eq_zero (fun y ↦
+    christoffel_staticSphericalForm_apply_single_t (f := f) (y := y) (.inr rfl) (.inl rfl)) z
+    (Pi.single 𝛗 1)
+  simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk, Pi.add_apply,
+    Pi.sub_apply, e1, e2, christoffel_staticSphericalForm f hr hf hθ hd]
   simp
   field_simp
 
-/-- `R^θ_{φθφ} = (1 - f) sin² θ`. -/
+include hr hf hd hf' in
+/-- `R^θ_{φθφ} = (1 - f) sin² θ`, also at `sin θ = 0`, where both sides are `0`. The other
+hypotheses are forced: `r ≠ 0` by
+`StaticSphericalWitness.riemannComponent_thetaphithetaphi_origin_ne`, `f(r) ≠ 0` by
+`StaticSphericalWitness.riemannComponent_thetaphithetaphi_horizon_ne`, `f` differentiable near
+`r` by `StaticSphericalWitness.riemannComponent_thetaphithetaphi_jump_ne` and `f'`
+differentiable at `r` by `StaticSphericalWitness.riemannComponent_thetaphithetaphi_ne`. -/
 theorem riemannComponent_thetaphithetaphi :
     riemannComponent (staticSphericalForm f) z 𝛉 𝛗 𝛉 𝛗 =
       (1 - f (z 𝐫)) * Real.sin (z 𝛉) ^ 2 := by
+  by_cases hθ : Real.sin (z 𝛉) = 0
+  · rw [riemannComponent_staticSphericalForm_eq_zero f
+      (christoffel_staticSphericalForm_eq_zero f (.inr (.inr (.inl hθ)))), hθ]
+    simp
   simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk,
     fderiv_christoffel_staticSphericalForm hr hf hθ hd hf',
     christoffel_staticSphericalForm f hr hf hθ hd.self_of_nhds]
   simp
   field_simp
   ring
+
+include hr hf hθ hd hf'
 
 /-- The Ricci tensor of the static spherical form: `R_tt = (f/2)(f'' + 2f'/r)`,
 `R_rr = -(f'' + 2f'/r)/(2f)`, `R_θθ = 1 - f - r f'`, `R_φφ = sin² θ R_θθ`, and the off-diagonal
