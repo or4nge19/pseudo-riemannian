@@ -100,17 +100,15 @@ theorem sum_apply_sharpL_coord_comm (β : U →ₗ[ℝ] U →ₗ[ℝ] ℝ) :
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [inner_comm]
 
-/-- The metric pairing of bilinear forms in a basis:
-`⟨h, k⟩ = Σ_{i,j} k(bᵢ, dⱼ) h(bⱼ, dᵢ)`, with `dᵢ` the metric dual basis. -/
+/-- The scalar product of bilinear forms in a basis and its metric dual basis `dᵢ`:
+`⟨h, k⟩_g = Σ_{i,j} h(bᵢ, dⱼ) k(dᵢ, bⱼ)` (`metricInner_eq_sum_basis₂` with the bases `b` and `d`). -/
 theorem metricInner_eq_sum (h k : U →L[ℝ] U →L[ℝ] ℝ) :
     metricInner h k = ∑ i, ∑ j,
-      k (b i) (sharpL U (LinearMap.toContinuousLinearMap (b.coord j))) *
-        h (b j) (sharpL U (LinearMap.toContinuousLinearMap (b.coord i))) := by
-  rw [metricInner, trace_eq_sum_inner b]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, inner_sharpL_right]
-  conv_lhs => rw [eq_sum_inner_sharpL_coord b (sharpL U (k (b i)))]
-  simp only [inner_sharpL_right, map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul]
+      h (b i) (sharpL U (LinearMap.toContinuousLinearMap (b.coord j))) *
+        k (sharpL U (LinearMap.toContinuousLinearMap (b.coord i))) (b j) := by
+  simp only [sharpL_coord_eq_dualBasis]
+  rw [metricInner_eq_sum_basis₂ b (metricForm.dualBasis toBilinForm_nondegenerate b),
+    LinearMap.BilinForm.dualBasis_dualBasis _ toBilinForm_isSymm]
 
 end DualBasis
 
@@ -267,8 +265,11 @@ theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
   have hscalM : ∑ j, cov.ricci x (b j) (d j) = cov.scalarCurvature x := by
     rw [scalarCurvature_eq_metricTrace, metricTrace_eq_sum b]
   have htr : ∑ j, B (b j) (d j) = metricTrace B := (metricTrace_eq_sum b B).symm
+  have hBs : ∀ u v, B u v = B v u :=
+    hν.secondFundamentalForm_comm hcovN (h.contMDiffAt x (by simp))
   have hnorm : ∑ j, ∑ i, B (b i) (d j) * B (b j) (d i) = metricNormSq B := by
     rw [metricNormSq, metricInner_eq_sum b, Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hBs (b j)]
   have hscal : covN.scalarCurvature (ι x) = cov.scalarCurvature x -
       ε * (metricTrace B ^ 2 - metricNormSq B) + 2 * ε * covN.ricci (ι x) n n := by
     rw [scalarCurvature_eq_metricTrace, metricTrace_eq_sum_add b hL hn hnn0 hdim]

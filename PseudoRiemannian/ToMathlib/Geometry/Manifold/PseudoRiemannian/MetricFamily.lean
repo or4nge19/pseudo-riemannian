@@ -145,9 +145,12 @@ theorem continuousAt_metricNormSq_family {P : Type*} [TopologicalSpace P]
     (hinv.contDiffAt_map_inverse (n := 0)).continuousAt.comp hG
   have hA : ContinuousAt (fun y ↦ ((G y).inverse).comp (Hh y)) (p₀, extChartAt I x₀ x₀) :=
     hI.clm_comp hH
+  have hHf : ContinuousAt (fun y ↦ (Hh y).flip) (p₀, extChartAt I x₀ x₀) :=
+    (ContinuousLinearMap.flipₗᵢ ℝ E E ℝ).continuous.continuousAt.comp hH
   have h1 := ContinuousAt.comp (x := (p₀, x₀))
-    (g := fun y ↦ traceCLM' ((((G y).inverse).comp (Hh y)).comp (((G y).inverse).comp (Hh y))))
-    (traceCLM'.continuous.continuousAt.comp (hA.clm_comp hA)) hc
+    (g := fun y ↦ traceCLM' ((((G y).inverse).comp (Hh y)).comp (((G y).inverse).comp
+      (Hh y).flip)))
+    (traceCLM'.continuous.continuousAt.comp (hA.clm_comp (hI.clm_comp hHf))) hc
   refine h1.congr ?_
   have hsrc : ∀ᶠ px : P × M in 𝓝 (p₀, x₀), px.2 ∈ (chartAt H x₀).source :=
     continuousAt_snd.preimage_mem_nhds

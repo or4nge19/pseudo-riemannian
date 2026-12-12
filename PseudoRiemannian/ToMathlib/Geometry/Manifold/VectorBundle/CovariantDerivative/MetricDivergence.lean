@@ -42,7 +42,7 @@ is the metric-free divergence of the raised tensor, `div h = div (♯ ∘ h)`.
 * `CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_metricTrace`: `d (tr_g h) = tr_g (∇ h)`.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_smul_innerSL`: `div (f g) = df`.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergence_sharpL`: the divergence of a current,
-  `div ((T(V, ·))♯) = (div T)(V) + ⟨T, ∇V♭⟩`.
+  `div ((T(V, ·))♯) = (div T)(V) + tr_g T(∇V, ·)`.
 * `CovariantDerivative.IsPseudoMetricCompatible.contMDiffOn_divergenceBilin`: the divergence of a
   `C²` field is `C¹` for a `C¹` metric connection of a `C²` metric.
 
@@ -351,27 +351,22 @@ theorem IsPseudoMetricCompatible.divergenceBilin_flat_smulRight_flat
   rfl
 
 /-- The divergence of a current: for a metric connection, a field `T` of bilinear forms and a
-vector field `V`, `div ((T(V, ·))♯) = (div T)(V) + ⟨T, ∇V♭⟩`, where `(∇V♭)(z, w) = ⟪∇_z V, w⟫`
-and `⟨·, ·⟩` is `PseudoInnerProductSpace.metricInner`. For symmetric `T` and Killing `V` the
-second term vanishes (`PseudoRiemannian.IsKilling.divergence_sharpL`). -/
+vector field `V`, `div ((T(V, ·))♯) = (div T)(V) + tr_g T(∇V, ·)`, the metric trace of
+`(z, w) ↦ T(∇_z V, w)`. For symmetric `T` the last term is `⟨T, ∇V♭⟩_g` with
+`(∇V♭)(z, w) = ⟪∇_z V, w⟫` (`PseudoInnerProductSpace.metricInner_eq_trace_sharpL_of_symm_left`),
+and it vanishes for a Killing field (`PseudoRiemannian.IsKilling.divergence_sharpL`). -/
 theorem IsPseudoMetricCompatible.divergence_sharpL (hcov : cov.IsPseudoMetricCompatible)
     {V : Π x : M, TangentSpace I x} (hh : MDiffAt (TB% h) x) (hV : MDiffAt (T% V) x) :
     cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (h y (V y))) x =
-      cov.divergenceBilin h x (V x) + PseudoInnerProductSpace.metricInner (h x)
-        ((PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
-          cov V x) := by
+      cov.divergenceBilin h x (V x) +
+        PseudoInnerProductSpace.metricTrace ((h x).comp (cov V x)) := by
   have hη : MDiffAt (Tη% fun y ↦ h y (V y)) x := hh.clm_bundle_apply hV
   have hl (z : TangentSpace I x) : cov.homBundle (trivial I M ℝ) (fun y ↦ h y (V y)) x z =
       cov.homBundle (cov.homBundle (trivial I M ℝ)) h x z (V x) + h x (cov V x z) := by
     rw [cov.homBundle_apply (cov.homBundle (trivial I M ℝ)) hh hV z]
     abel
-  have hsharp : (PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
-      ((PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
-        cov V x) = cov V x := by
-    ext z
-    exact PseudoInnerProductSpace.sharpL_innerSL _
   rw [divergence_apply, hcov.cov_sharpL hη, divergenceBilin_apply,
-    PseudoInnerProductSpace.metricInner, hsharp, ← map_add]
+    PseudoInnerProductSpace.metricTrace, ← ContinuousLinearMap.comp_assoc, ← map_add]
   congr 1
   ext z
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, LinearMap.add_apply,
@@ -424,20 +419,15 @@ theorem IsPseudoMetricCompatible.contMDiffOn_divergenceBilin (hcov : cov.IsPseud
       PseudoInnerProductSpace.sharpL (TangentSpace I y) (h y (Z y))) s' := fun y hy ↦
     (cov.contMDiffAt_divergence (n := 1) ((hJ y hy).contMDiffAt (ho.mem_nhds hy))
       (by exact WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top 2))).contMDiffWithinAt
-  -- The pairing `⟨h, ∇Z♭⟩` is the trace of `♯ ∘ h ∘ ∇Z`.
+  -- The term `tr_g h(∇Z, ·)` is the trace of `♯ ∘ h ∘ ∇Z`.
   have hB : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E)) 1 (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) y
-      (((PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp (h y)).comp
-        ((PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp
-          ((PseudoInnerProductSpace.innerSL :
-            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) ∘L cov Z y)))) s' := by
+      ((PseudoInnerProductSpace.sharpL (TangentSpace I y)).comp ((h y).comp (cov Z y)))) s' := by
     refine contMDiffOn_hom_section_of_apply (m := 2) ho fun s'' hs'' ho'' a ha ↦ ?_
     have hca : ContMDiffOn I (I.prod 𝓘(ℝ, E)) 1 (T% fun y ↦ cov Z y (a y)) s'' :=
       ((hcov'.contMDiff hZ2).mono hs'').clm_bundle_apply (ha.of_le (by norm_num))
-    refine ((((hh.mono (hs''.trans hs')).of_le (by norm_num)).clm_bundle_apply
-      hca).sharpL_bundle).congr fun y _ ↦ ?_
-    simp only [ContinuousLinearMap.comp_apply]
-    rw [PseudoInnerProductSpace.sharpL_innerSL]
+    exact (((hh.mono (hs''.trans hs')).of_le (by norm_num)).clm_bundle_apply
+      hca).sharpL_bundle
   have h2 := hB.trace_bundle
   have hfun : ContMDiffOn I 𝓘(ℝ) 1 (fun y ↦ cov.divergenceBilin h y (Z y)) s' := by
     refine (h1.sub h2).congr fun y hy ↦ ?_
@@ -445,7 +435,7 @@ theorem IsPseudoMetricCompatible.contMDiffOn_divergenceBilin (hcov : cov.IsPseud
     have hhy : MDiffAt (TB% h) y :=
       ((hh y (hs' hy)).contMDiffAt (hU.mem_nhds (hs' hy))).mdifferentiableAt (by norm_num)
     have hZy : MDiffAt (T% Z) y := ((hZ y hy).contMDiffAt hy').mdifferentiableAt (by norm_num)
-    rw [hcov.divergence_sharpL hhy hZy, PseudoInnerProductSpace.metricInner]
+    rw [hcov.divergence_sharpL hhy hZy, PseudoInnerProductSpace.metricTrace]
     simp
   exact fun y hy ↦ contMDiffWithinAt_section_iff.mpr ((hfun y hy).congr_of_mem (fun _ _ ↦ rfl) hy)
 

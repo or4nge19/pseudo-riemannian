@@ -372,7 +372,7 @@ theorem eq_zero_of_eq_lieDerivativeMetric [CompactSpace M] (hcov : cov.IsPseudoL
     (cov.contMDiffAt_divergence (n := 0) (hYc x) (by simp)).continuousAt
   have hnn (x : M) : 0 ≤ cov.divergence Y x := by
     rw [hdivY]
-    exact mul_nonneg (by norm_num) (metricNormSq_nonneg (hpos x) (hsymm x))
+    exact mul_nonneg (by norm_num) (metricNormSq_nonneg (hpos x))
   have hi := hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) isCompact_univ
     (X := Y) (fun x hx ↦ (hx (mem_univ x)).elim) fun x _ ↦ hYc x
   have hne0 : (fun b ↦ cov.divergence Y x₀ * Manifold.volumeDensity (n := k + 1) I
@@ -381,7 +381,7 @@ theorem eq_zero_of_eq_lieDerivativeMetric [CompactSpace M] (hcov : cov.IsPseudoL
     have h1 := congrFun h0 (finBasisOfFinrankEq ℝ E hk)
     rcases mul_eq_zero.1 h1 with h2 | h2
     · rw [hdivY] at h2
-      exact (mul_pos (by norm_num) (metricNormSq_pos (hpos x₀) (hsymm x₀) hx₀)).ne' h2
+      exact (mul_pos (by norm_num) (metricNormSq_pos (hpos x₀) hx₀)).ne' h2
     · exact (Manifold.volumeDensity_ne_zero_iff I _ x₀ _).2
         ⟨(finBasisOfFinrankEq ℝ E hk).linearIndependent, fun v hv ↦
           innerSL_nondegenerate v hv⟩ h2

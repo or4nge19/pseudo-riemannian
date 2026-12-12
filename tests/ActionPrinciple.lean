@@ -124,7 +124,7 @@ theorem matterHyp_zero_zero :
     rw [← Manifold.densityIntegral_zero I (M := M) (n := k + 1) (W := ℝ)]
     congr 1
     funext x b
-    simp [metricInner]
+    simp
 
 /-- The library theorem matches `LHS` (a check of the restatement). -/
 theorem lhs_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
@@ -292,7 +292,7 @@ theorem hTc_forced_flat :
           rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]) hN
           (ρ' := 0) fun x hx ↦ ?_, Manifold.densityIntegral_zero]
       funext b
-      simp [pointForm, Set.mem_singleton_iff.not.1 hx, metricInner]
+      simp [pointForm, Set.mem_singleton_iff.not.1 hx]
   have h1' : ((ℓ 0).smulRight (ℓ 0) : V2 →L[ℝ] V2 →L[ℝ] ℝ) (EuclideanSpace.single 0 1)
       (EuclideanSpace.single 0 1) = 1 := by
     simp [ℓ]

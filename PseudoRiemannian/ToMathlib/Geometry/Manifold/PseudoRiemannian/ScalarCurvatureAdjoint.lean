@@ -24,9 +24,10 @@ set, in every signature and with no orientation of `M`.
 
 In the namespace `CovariantDerivative`:
 
-* `IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`: the
-  pointwise identity `div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, for any
-  metric connection.
+* `IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp`: the
+  pointwise identity `div J = φ (div div h - Δ tr_g h) - (tr_g h(∇ grad φ, ·) - (Δ φ) tr_g h)`,
+  for any metric connection and any `h`; the middle term is `⟨h, Hess φ⟩_g` when the connection
+  is torsion-free.
 
 In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 
@@ -79,10 +80,11 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 /-- The adjoint current of the linearized scalar curvature, pointwise (Fischer–Marsden): for a
 metric connection, a field of bilinear forms `h` and a function `φ`, the current
 `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ` has
-`div J = φ (div div h - Δ tr_g h) - (⟨h, Hess φ⟩ - (Δ φ) tr_g h)`, in every signature. The two
-cross terms `(div h)(grad φ)` and `⟪grad φ, grad tr_g h⟫` cancel; `∇ (grad φ)♭ = Hess φ`
+`div J = φ (div div h - Δ tr_g h) - (tr_g h(∇ grad φ, ·) - (Δ φ) tr_g h)`, in every signature.
+The two cross terms `(div h)(grad φ)` and `⟪grad φ, grad tr_g h⟫` cancel. For a torsion-free
+connection or a symmetric `h` the middle term is `⟨h, Hess φ⟩_g`, since `∇ (grad φ)♭ = Hess φ`
 (`IsPseudoMetricCompatible.hessian_eq_inner_cov_gradient`). -/
-theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
+theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp
     (hcov : cov.IsPseudoMetricCompatible)
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hh : MDiffAt (TB% h) x)
@@ -94,7 +96,7 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
         (fun y ↦ metricTrace (h y)) • gradient I φ) x =
       φ x * (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
           cov.laplacian (fun y ↦ metricTrace (h y)) x) -
-        (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
+        (metricTrace ((h x).comp (cov (gradient I φ) x)) -
           cov.laplacian φ x * metricTrace (h x)) := by
   have hφd : MDiffAt φ x := hφ.mdifferentiableAt two_ne_zero
   have htrd : MDiffAt (fun y ↦ metricTrace (h y)) x := htr.mdifferentiableAt two_ne_zero
@@ -107,16 +109,11 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
     hφd.smul_section hdh
   have hC : MDiffAt (T% (φ • gradient I (fun y ↦ metricTrace (h y)))) x := hφd.smul_section hgtr
   have hD : MDiffAt (T% ((fun y ↦ metricTrace (h y)) • gradient I φ)) x := htrd.smul_section hgφ
-  have hHess : (innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
-      cov (gradient I φ) x = cov.hessian (trivial I M ℝ) φ x := by
-    ext u v
-    rw [hcov.hessian_eq_inner_cov_gradient hφ u v, ContinuousLinearMap.comp_apply,
-      real_innerSL_apply]
   have hAB := mdifferentiableAt_sub_section hA hJ₂
   rw [cov.divergence_add (mdifferentiableAt_sub_section hAB hC) hD,
     cov.divergence_sub hAB hC, cov.divergence_sub hA hJ₂,
     cov.divergence_smul hdh hφd, hcov.divergence_sharpL hh hgφ, cov.divergence_smul hgtr hφd,
-    cov.divergence_smul hgφ htrd, hHess, ← inner_gradient_left, ← inner_gradient_left,
+    cov.divergence_smul hgφ htrd, ← inner_gradient_left, ← inner_gradient_left,
     ← inner_gradient_left, inner_sharpL_right, PseudoInnerProductSpace.inner_comm
       (gradient I (fun y ↦ metricTrace (h y)) x)]
   simp only [laplacian]
@@ -181,7 +178,7 @@ connection of a `C²` metric, a field of bilinear forms `h` of class `C²` vanis
 set and `φ` of class `C²`, `⟨h, Hess φ⟩ - (Δ φ) tr_g h` is integrable against the volume density and
 `∫ φ (div div h - Δ tr_g h) dvol_g = ∫ (⟨h, Hess φ⟩ - (Δ φ) tr_g h) dvol_g`, in every signature.
 The integrands differ by the divergence of the current `J`
-(`IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian`), of
+(`IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp`), of
 class `C¹` and vanishing off the compact set, which integrates to zero by the divergence theorem
 (`densityIntegral_divergence_mul_volumeDensity_eq_zero`). -/
 theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity
@@ -240,8 +237,19 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
       φ x * (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
           cov.laplacian (fun y ↦ metricTrace (h y)) x) -
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-          cov.laplacian φ x * metricTrace (h x)) :=
-    hcov.isPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricInner_hessian
+          cov.laplacian φ x * metricTrace (h x)) := by
+    have hHess : cov.hessian (trivial I M ℝ) φ x =
+        (innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
+          cov (gradient I φ) x := by
+      ext u v
+      rw [hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x) u v,
+        ContinuousLinearMap.comp_apply, real_innerSL_apply]
+    rw [hHess, metricInner_innerSL_comp_of_isSelfAdjoint _ fun u v ↦ by
+      rw [← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x),
+        ← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x),
+        cov.hessian_trivial_symm hcov.torsion (hφ x)]]
+    exact
+      hcov.isPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp
       (hφ x) ((hh x).mdifferentiableAt (by norm_num))
       ((contMDiffAt_sharpL_divergenceBilin hcov hh x).mdifferentiableAt one_ne_zero) (htr2 x)
   have hJi := hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hJK hJ

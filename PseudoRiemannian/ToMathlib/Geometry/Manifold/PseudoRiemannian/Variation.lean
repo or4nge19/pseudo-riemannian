@@ -1138,7 +1138,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
     (hcov.hasDerivAt_ricci hh hsymm hcovs v w).continuousAt
   have h := hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h x) hk
     (hcov.hasDerivAt_metricTrace_ricci hh hsymm hcovs)
-  rwa [hR0] at h
+  rwa [hR0, ← metricInner_eq_trace_sharpL_of_symm_left hsymm.self_of_nhds] at h
 
 /-- The contracted **Palatini identity** along `leviCivitaFamily`: for `h` `C²` and symmetric
 near `x`, `tr_g δRic = div div h - Δ (tr_g h)` for the Levi-Civita connections of `g + s h` near

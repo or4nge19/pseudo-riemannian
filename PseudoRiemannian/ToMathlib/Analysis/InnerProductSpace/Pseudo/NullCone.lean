@@ -105,27 +105,6 @@ theorem exists_isTimelike_of_index_ne_zero (h : index V ≠ 0) : ∃ t : V, IsTi
     exact h hN.symm
   exact ⟨v, negDef_iff.mp hdef v hv hv0⟩
 
-/-- A positive coindex gives a spacelike vector with `⟪u, u⟫ > 0`. -/
-theorem exists_inner_self_pos_of_coindex_ne_zero (h : coindex V ≠ 0) :
-    ∃ u : V, 0 < inner ℝ u u := by
-  have : FiniteDimensional ℝ V := finiteDimensional_of_coindex_pos (Nat.pos_of_ne_zero h)
-  obtain ⟨P, hP, hdef⟩ := exists_finrank_eq_sigPos_and_posDef (toQuadraticForm V)
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := P) fun hb ↦ by
-    rw [hb, finrank_bot] at hP
-    exact h hP.symm
-  exact ⟨v, posDef_iff.mp hdef v hv hv0⟩
-
-/-- One vector of positive square forces positive coindex, the companion of
-`one_le_index_of_neg`: its line is a positive definite subspace (`finrank_le_coindex`). -/
-theorem one_le_coindex_of_pos [FiniteDimensional ℝ V] {v : V} (hv : v ≠ 0)
-    (h : 0 < inner ℝ v v) : 1 ≤ coindex V := by
-  have key := finrank_le_coindex (E := V) (P := ℝ ∙ v) fun w hw hw0 ↦ by
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-    have hc : c ≠ 0 := by rintro rfl; exact hw0 (zero_smul ℝ v)
-    rw [real_inner_smul_left, inner_smul_right, ← mul_assoc]
-    exact mul_pos (mul_self_pos.mpr hc) h
-  rwa [finrank_span_singleton hv] at key
-
 /-- An indefinite metric has a null vector: positive index and coindex give a timelike and a
 spacelike vector (`exists_isNull_of_inner_self_neg_of_pos`). -/
 theorem exists_isNull_of_index_ne_zero_of_coindex_ne_zero (hind : index V ≠ 0)

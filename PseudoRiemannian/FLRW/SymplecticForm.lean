@@ -122,7 +122,7 @@ theorem admPotential_zero (g : PseudoRiemannianMetric (𝓡 3) ∞ S³) (G : ℝ
         ((0 : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) x) *
         Manifold.volumeDensity (n := 3) (𝓡 3) g.metric x b) = 0 := by
     funext x b
-    simp [metricInner]
+    simp
   simp only [admPotential, h0, Manifold.densityIntegral_zero, mul_zero]
 
 variable {k : ℕ} {a : ℝ}
@@ -276,7 +276,7 @@ theorem metricInner_sub_metricTrace_smul_deformed (H₀ : ℝ) (q p : Fin k → 
     · have h0 : deformedShear ha hψ q (Pi.single i 1) x = 0 :=
         deformedShear_of_axialSum_eq_zero ha hψ q (by rw [axialSum_single, hU])
       rw [hU, h0]
-      simp [metricNormSq, metricInner]
+      simp [metricNormSq]
     · rw [deformedShear_eq_smul ha hψ q p fun j hj ↦ (hx j hj).resolve_left hU,
         metricInner_comm, metricInner_smul_right, metricInner_comm,
         metricInner_deformedShear_single]
@@ -452,8 +452,8 @@ theorem eq_zero_of_axialTT_eq_smul {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ 
   linarith
 
 /-- The symplectic coefficients are positive, `∫ |Sᵢ(q)|²_γ dvol_γ > 0`, for every `q` in the
-domain of the family and seeds of disjoint supports with `Uᵢ ≠ 0`: `γ(q)` is Riemannian and
-`Sᵢ(q) = TF_{γ(q)} Uᵢ` is symmetric, so `|Sᵢ|² ≥ 0` (`metricNormSq_nonneg`), and `Sᵢ ≠ 0` where
+domain of the family and seeds of disjoint supports with `Uᵢ ≠ 0`: `γ(q)` is Riemannian, so
+`|Sᵢ|² ≥ 0` for `Sᵢ(q) = TF_{γ(q)} Uᵢ` (`metricNormSq_nonneg`), and `Sᵢ ≠ 0` where
 `Uᵢ ≠ 0`, since `Uᵢ = c γ(q) = c (γ̄ + qᵢ Uᵢ)` there forces `c = 0` (`eq_zero_of_axialTT_eq_smul`).
 At `q = 0`, `S(0) = U` (U is `γ̄`-traceless). -/
 theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
@@ -473,12 +473,6 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
     change 0 < (deformedMetric ha hψ q).metric x v v
     rw [deformedMetric_metric ha hψ hq0]
     exact h
-  have hsymm (x : S³) (u v : TangentSpace (𝓡 3) x) : deformedShear ha hψ q (Pi.single i 1) x u v =
-      deformedShear ha hψ q (Pi.single i 1) x v u := by
-    simp only [deformedShear, axialSum_single, sub_apply, smul_apply, smul_eq_mul,
-      axialTT_comm a (ψ i) x u v]
-    rw [PseudoInnerProductSpace.real_innerSL_apply, PseudoInnerProductSpace.real_innerSL_apply,
-      PseudoInnerProductSpace.inner_comm]
   have hS0 : deformedShear ha hψ q (Pi.single i 1) x₀ ≠ 0 := by
     intro h0
     have hothers (j : Fin k) (hj : j ≠ i) : axialTT a (ψ j) x₀ = 0 :=
@@ -518,11 +512,11 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
       (Fact.out : finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3)
     have h1 := congrFun h0 e
     rcases mul_eq_zero.1 h1 with h2 | h2
-    · exact (metricNormSq_pos (hpos x₀) (hsymm x₀) hS0).ne' h2
+    · exact (metricNormSq_pos (hpos x₀) hS0).ne' h2
     · exact (Manifold.volumeDensity_ne_zero_iff (𝓡 3) _ x₀ _).2
         ⟨e.linearIndependent, (deformedMetric ha hψ q).nondegenerate x₀⟩ h2
   exact Manifold.densityIntegral_pos (𝓡 3) hlaw hi
-    (fun x b ↦ mul_nonneg (metricNormSq_nonneg (hpos x) (hsymm x))
+    (fun x b ↦ mul_nonneg (metricNormSq_nonneg (hpos x))
       (Manifold.volumeDensity_nonneg (𝓡 3) _ x b)) hne0
     (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity (𝓡 3) hNc.continuousAt (hg0 x₀))
 
@@ -578,8 +572,7 @@ theorem admPotential_deformed_congr (G H₀ : ℝ) {q q' : Fin k → ℝ} (hq : 
   funext x b
   by_cases hU : axialTT a (ψ i) x = 0
   · rw [hU]
-    simp only [metricInner, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-      map_zero, zero_mul]
+    simp only [metricInner_zero_right, zero_mul]
   have hx (j : Fin k) (hj : j ≠ i) : axialTT a (ψ j) x = 0 :=
     (hdisj i j x (Ne.symm hj)).resolve_left hU
   have hmet := deformedMetric_metric_eq_of_apply_eq ha hψ hq hq' hqi hx
@@ -861,7 +854,7 @@ theorem differentiableAt_densityIntegral_metricTrace_deformed {q : Fin k → ℝ
 /-- The shear term is differentiable along each parameter:
 `t ↦ ∫ |Sᵢ(q + t eᵢ)|²_{γ(q + t eᵢ)} dvol_{γ(q + t eᵢ)}` is differentiable at `0` for `q` in the
 domain of the family. In the chart `Sᵢ = TF Uᵢ` reads `H - (tr ((G + t H)⁻¹ H) / 3) (G + t H)`
-and its square `tr ((G + t H)⁻¹ Sᵢ (G + t H)⁻¹ Sᵢ)` (`metricNormSq_eq_trace_inChart`). -/
+and its square `tr ((G + t H)⁻¹ Sᵢ (G + t H)⁻¹ Sᵢᵀ)` (`metricNormSq_eq_trace_inChart`). -/
 theorem differentiableAt_densityIntegral_metricNormSq_deformedShear {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) :
     DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x b ↦
@@ -964,7 +957,7 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
     funext x b
     by_cases hU : axialTT a (ψ i) x = 0
     · rw [hS0 q x hU, hS0 q' x hU]
-      simp [metricNormSq, metricInner]
+      simp [metricNormSq]
     · obtain ⟨hmet, hinst⟩ := hloc x hU
       simp only [deformedShear, Manifold.volumeDensity, hmet]
       rw [hinst]

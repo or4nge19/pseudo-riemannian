@@ -127,7 +127,7 @@ theorem contDiffAt_scalarCurvatureInChart_sub_mul_sqrt_abs_det_add_smul
   ring
 
 /-- Metric traces of families are smooth in coordinates: for families of forms `G`, `A` of
-class `C^m` at `y₀` with `G y₀` invertible, `tr (G⁻¹ A)` and `tr (G⁻¹ A G⁻¹ A)` (the readouts of
+class `C^m` at `y₀` with `G y₀` invertible, `tr (G⁻¹ A)` and `tr (G⁻¹ A G⁻¹ Aᵀ)` (the readouts of
 `tr_g h` and `|h|²_g`, `metricTrace_eq_trace_inChart`, `metricNormSq_eq_trace_inChart`) are `C^m`
 at `y₀`: inversion is smooth on invertible maps. -/
 theorem contDiffAt_trace_inverse_comp_family {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -135,13 +135,20 @@ theorem contDiffAt_trace_inverse_comp_family {P : Type*} [NormedAddCommGroup P] 
     (hA : ContDiffAt ℝ m A y₀) (hinv : (G y₀).IsInvertible) :
     ContDiffAt ℝ m (fun y ↦ LinearMap.trace ℝ E (((G y).inverse).comp (A y)).toLinearMap) y₀ ∧
       ContDiffAt ℝ m (fun y ↦ LinearMap.trace ℝ E
-        ((((G y).inverse).comp (A y)).comp (((G y).inverse).comp (A y))).toLinearMap) y₀ := by
+        ((((G y).inverse).comp (A y)).comp (((G y).inverse).comp (A y).flip)).toLinearMap) y₀ := by
   set traceCLM' : (E →L[ℝ] E) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
-  have hB : ContDiffAt ℝ m (fun y ↦ ((G y).inverse).comp (A y)) y₀ :=
-    (hinv.contDiffAt_map_inverse.comp y₀ hG).clm_comp hA
+  have hI := hinv.contDiffAt_map_inverse.comp y₀ hG
+  have hB : ContDiffAt ℝ m (fun y ↦ ((G y).inverse).comp (A y)) y₀ := hI.clm_comp hA
+  have hAf : ContDiffAt ℝ m (fun y ↦ (A y).flip) y₀ := by
+    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+    intro w
+    rw [contDiffWithinAt_clm_apply]
+    intro v
+    simpa only [ContinuousLinearMap.flip_apply] using
+      ((hA.clm_apply contDiffAt_const).clm_apply contDiffAt_const).contDiffWithinAt
   exact ⟨traceCLM'.contDiff.contDiffAt.comp y₀ hB,
-    traceCLM'.contDiff.contDiffAt.comp y₀ (hB.clm_comp hB)⟩
+    traceCLM'.contDiff.contDiffAt.comp y₀ (hB.clm_comp (hI.clm_comp hAf))⟩
 
 /-- Bilinear forms on the model space. -/
 local notation "𝔅" => E →L[ℝ] E →L[ℝ] ℝ
@@ -756,7 +763,7 @@ theorem hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul
     (n := k + 1) hh hK hhK (contMDiff_zeroSection ℝ fun y : M ↦ TangentSpace I y →L[ℝ] ℝ) hf
   have hz (x : M) : metricInner (h x) ((0 : TangentSpace I x →L[ℝ] ℝ).smulRight
       (0 : TangentSpace I x →L[ℝ] ℝ)) = 0 := by
-    simp [metricInner]
+    simp
   refine (H.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
   · beta_reduce
     congr 1

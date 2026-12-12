@@ -129,8 +129,8 @@ theorem IsKilling.divergence_eq_zero (hX : IsKilling I X)
 
 /-- The current of a Killing field: for a symmetric field `T` of bilinear forms and a Killing
 field `X`, `div ((T(X, ·))♯) = (div T)(X)` for a torsion-free metric connection, in every
-signature; the term `⟨T, ∇X♭⟩` of `IsPseudoMetricCompatible.divergence_sharpL` pairs a symmetric
-with an antisymmetric form. -/
+signature; the term `tr_g T(∇X, ·) = ⟨T, ∇X♭⟩_g` of `IsPseudoMetricCompatible.divergence_sharpL`
+pairs a symmetric with an antisymmetric form. -/
 theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hsymm : ∀ x u v, T x u v = T x v u) {x : M}
@@ -139,6 +139,7 @@ theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsPseudoMet
     cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (T y (X y))) x =
       cov.divergenceBilin T x (X x) := by
   rw [hcov.divergence_sharpL hTd (hX.1 x),
+    ← PseudoInnerProductSpace.metricInner_innerSL_comp_of_symm_left (hsymm x),
     PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm (hsymm x) fun u w ↦ ?_,
     add_zero]
   have h := ((isKilling_iff_cov hcov hT).mp hX).2 x u w
@@ -163,9 +164,9 @@ theorem IsKilling.divergence_sharpL_eq_zero (hX : IsKilling I X)
 /-- The divergence of the current of a symmetric tensor along any field: for a symmetric field
 `T` of bilinear forms and a field `X`, both differentiable at `x`,
 `div ((T(X, ·))♯) = (div T)(X) + ½ ⟨T, 𝓛_X g⟩` for a torsion-free metric connection, in every
-signature. The term `⟨T, ∇X♭⟩` of `IsPseudoMetricCompatible.divergence_sharpL` sees only the
-symmetric part `½ 𝓛_X g` of `∇X♭` (`lieDerivativeMetric_eq_cov`). For a Killing field it vanishes
-(`IsKilling.divergence_sharpL`); for `T = 𝓛_X g` it is `½ |T|²`. -/
+signature. The term `tr_g T(∇X, ·) = ⟨T, ∇X♭⟩_g` of `IsPseudoMetricCompatible.divergence_sharpL`
+sees only the symmetric part `½ 𝓛_X g` of `∇X♭` (`lieDerivativeMetric_eq_cov`). For a Killing field
+it vanishes (`IsKilling.divergence_sharpL`); for `T = 𝓛_X g` it is `½ |T|²`. -/
 theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
     (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
@@ -194,7 +195,8 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
     rw [PseudoInnerProductSpace.metricInner_sub_right,
       PseudoInnerProductSpace.metricInner_smul_right] at h0
     linarith
-  rw [hcov.divergence_sharpL hTd hX, hL]
+  rw [hcov.divergence_sharpL hTd hX,
+    ← PseudoInnerProductSpace.metricInner_innerSL_comp_of_symm_left (hsymm x), ← hA, hL]
   ring
 
 /-- The metric Lie derivative along a gradient is twice its Hessian,

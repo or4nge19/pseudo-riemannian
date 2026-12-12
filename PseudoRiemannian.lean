@@ -36,6 +36,7 @@ public import PseudoRiemannian.Mechanics.Legendre
 public import PseudoRiemannian.Mechanics.Momentum
 public import PseudoRiemannian.Mechanics.Symplectic
 public import PseudoRiemannian.SdS.Lapse
+public import PseudoRiemannian.SdS.StaticSphericalChart
 public import PseudoRiemannian.SdS.Vacuum
 public import PseudoRiemannian.ToMathlib.Algebra.BigOperators.Fin
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
@@ -73,6 +74,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlte
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Split
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Ultrametric
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Equiv
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mixed
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Mul
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.MvPolynomial
@@ -198,11 +200,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Covariance
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.OpenSubset
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicci
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciEstimates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciFamily
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.ReducedRicciLine
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.RicciSymbol
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.StaticSpherical
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceIntegrals

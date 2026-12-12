@@ -354,7 +354,7 @@ theorem deformedDensity_of_eventually {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0)
   rw [hs, deformedShear_of_axialSum_eq_zero ha hψ q hp]
   have h0 : PseudoInnerProductSpace.metricNormSq (0 : TangentSpace (𝓡 3) x →L[ℝ]
       TangentSpace (𝓡 3) x →L[ℝ] ℝ) = 0 := by
-    simp [PseudoInnerProductSpace.metricNormSq, PseudoInnerProductSpace.metricInner]
+    simp [PseudoInnerProductSpace.metricNormSq]
   rw [h0]
   have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
   have hκ : 16 * π * G ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hG

@@ -140,7 +140,7 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCi
         ((0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x) (S x) * vol x b) =
         0 := by
       funext x b
-      simp [metricInner]
+      simp
     rw [h00, Manifold.densityIntegral_zero]
   -- `∫ ⟨h, κ T⟩ = κ ∫ ⟨h, T⟩`.
   have hκ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (κ : ℝ) :
@@ -268,8 +268,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
-    simp only [metricInner, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-      map_zero, mul_zero, zero_add]
+    simp only [metricInner_zero_right, mul_zero, zero_add]
     rfl
   have H := hcov.hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity
     (k := 1) hh hφ hψ hK hhK hψK 1 gs hgs covs hcovs (by simpa only [mul_one] using hint)
@@ -319,8 +318,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
-    simp only [metricInner, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-      map_zero, mul_zero, zero_add]
+    simp only [metricInner_zero_right, mul_zero, zero_add]
     rfl
   have H :=
     hcov.hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
@@ -563,8 +561,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
-    simp only [metricInner, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-      map_zero, mul_zero, zero_add]
+    simp only [metricInner_zero_right, mul_zero, zero_add]
     rfl
   have H := hcov.hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
     (k := 1) hh hφ hψ hK hhK hψK 1 gs hgs covs hcovs (by simpa only [mul_one] using hint)
@@ -612,8 +609,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
-    simp only [metricInner, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-      map_zero, mul_zero, zero_add]
+    simp only [metricInner_zero_right, mul_zero, zero_add]
     rfl
   have H :=
     hcov.hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
@@ -984,7 +980,7 @@ theorem action_stationary_vacuum_dS2_iff (hcov : cov.IsPseudoLeviCivitaConnectio
         Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
           PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 2) y)) x b) = 0 := by
       funext x b
-      simp [metricInner]
+      simp
     rw [h00, Manifold.densityIntegral_zero, mul_zero]
     exact hasDerivAt_const _ _
   have key := action_stationary_dS2_iff hcov hφ hG hTc (fun _ _ _ ↦ rfl) (fun _ ↦ 0) hT
@@ -1152,7 +1148,7 @@ theorem action_stationary_vacuum_dS2_iff_of_two (hcov : cov.IsPseudoLeviCivitaCo
         Manifold.volumeDensity (n := 1 + 1) (𝓡 2) (fun y ↦
           PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 2) y)) x b) = 0 := by
       funext x b
-      simp [metricInner]
+      simp
     rw [h00, Manifold.densityIntegral_zero, mul_zero]
     exact hasDerivAt_const _ _
   have key := action_stationary_dS2_iff_of_two hcov hφ hG hTc (fun _ _ _ ↦ rfl) (fun _ ↦ 0) hT

@@ -56,8 +56,8 @@ Christoffel symbols (`contDiffAt_christoffel_family`).
 * `PseudoRiemannian.trace_inverse_comp_eq_trace_inChart`, `apply_inverse_apply_eq_trace_inChart`:
   `tr (B⁻¹ ∘ k)` and `α (B⁻¹ α)` in coordinates, for any field of forms `B`, invertible or not.
 * `PseudoRiemannian.continuousLinearMapAt_sharpL`, `metricTrace_eq_trace_inChart`,
-  `metricNormSq_eq_trace_inChart`, `inner_sharpL_self_eq_inChart`: raised indices, traces and
-  squares in coordinates.
+  `metricInner_eq_trace_inChart`, `metricNormSq_eq_trace_inChart`, `inner_sharpL_self_eq_inChart`:
+  raised indices, traces, scalar products and squares in coordinates.
 * `PseudoRiemannian.homBundle_symmL_eq_covDerivInChart`,
   `divergenceBilin_symmL_eq_divergenceInChart`: the covariant derivative and divergence of a
   field of bilinear forms in coordinates (O'Neill, Exercise 3.2, for `(0, 2)` fields).
@@ -600,15 +600,16 @@ theorem metricTrace_eq_trace_inChart
   rw [metricTrace, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
   exact trace_inverse_comp_eq_trace_inChart (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) h hx
 
-/-- The metric square in coordinates: `|h|²_g = tr (G⁻¹ h_c G⁻¹ h_c)`. -/
-theorem metricNormSq_eq_trace_inChart
-    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+/-- The induced scalar product in coordinates: `⟨h, k⟩_g = tr (G⁻¹ h_c G⁻¹ k_cᵀ)`, with `G`, `h_c`
+and `k_c` the metric and the fields in the chart. -/
+theorem metricInner_eq_trace_inChart
+    {h k : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) :
-    metricNormSq (h x) = LinearMap.trace ℝ E
+    metricInner (h x) (k x) = LinearMap.trace ℝ E
       ((((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
         (formInChart x₀ h (extChartAt I x₀ x))).comp
         (((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
-          (formInChart x₀ h (extChartAt I x₀ x)))).toLinearMap := by
+          (formInChart x₀ k (extChartAt I x₀ x)).flip)).toLinearMap := by
   set e := trivializationAt E (TangentSpace I) x₀
   have hxT : x ∈ e.baseSet := by simpa [e] using hx
   set Φ := (e.continuousLinearEquivAt ℝ x hxT).toLinearEquiv
@@ -616,13 +617,32 @@ theorem metricNormSq_eq_trace_inChart
     simp [Φ, ← e.coe_continuousLinearEquivAt_eq hxT]
   have hΦs (a : E) : Φ.symm a = e.symmL ℝ x a := by
     simp [Φ, ← e.symm_continuousLinearEquivAt_eq hxT]
-  rw [metricNormSq, metricInner, ← LinearMap.trace_conj' _ Φ]
+  have hk (b : E) : e.continuousLinearMapAt ℝ x (sharpL (TangentSpace I x)
+      (LinearMap.toContinuousLinearMap ((k x).toBilinForm.flip (e.symmL ℝ x b)))) =
+      (metricInChart I x₀ (extChartAt I x₀ x)).inverse
+        ((formInChart x₀ k (extChartAt I x₀ x)).flip b) := by
+    rw [continuousLinearMapAt_sharpL hx]
+    congr 1
+    ext c
+    rw [ContinuousLinearMap.flip_apply, formInChart_apply hx]
+    rfl
+  rw [metricInner, symmCompOfNondegenerate_toBilinForm, ← LinearMap.trace_conj' _ Φ]
   congr 1
   ext b
-  simp only [LinearEquiv.conj_apply_apply, ContinuousLinearMap.coe_coe,
-    ContinuousLinearMap.comp_apply, hΦ, hΦs]
-  rw [← continuousLinearMapAt_sharpL_comp hx, ← continuousLinearMapAt_sharpL_comp hx,
-    e.symmL_continuousLinearMapAt hxT]
+  simp only [LinearEquiv.conj_apply_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearMap.comp_apply, hΦ, hΦs, symmCompOfNondegenerate_metricForm_apply]
+  rw [← hk, ← continuousLinearMapAt_sharpL_comp hx, e.symmL_continuousLinearMapAt hxT]
+
+/-- The metric square in coordinates: `|h|²_g = tr (G⁻¹ h_c G⁻¹ h_cᵀ)`. -/
+theorem metricNormSq_eq_trace_inChart
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hx : x ∈ (chartAt H x₀).source) :
+    metricNormSq (h x) = LinearMap.trace ℝ E
+      ((((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
+        (formInChart x₀ h (extChartAt I x₀ x))).comp
+        (((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
+          (formInChart x₀ h (extChartAt I x₀ x)).flip)).toLinearMap :=
+  metricInner_eq_trace_inChart hx
 
 /-- The dual square in coordinates: `⟪♯ω, ♯ω⟫ = ω_c(G⁻¹ ω_c)` with `ω_c = ω ∘ ∂`. -/
 theorem inner_sharpL_self_eq_inChart {x : M} (hx : x ∈ (chartAt H x₀).source)

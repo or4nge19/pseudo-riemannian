@@ -39,6 +39,9 @@ dimension `flatEquiv` identifies `E` with its continuous dual.
 * `PseudoInnerProductSpace.coindex_add_index_eq_finrank`: in finite dimension the two inertia
   indices add up to the dimension.
 * `PseudoInnerProductSpace.index_eq_zero_of_posDef`: a positive definite form has index `0`.
+* `PseudoInnerProductSpace.one_le_index_of_neg`, `one_le_coindex_of_pos`,
+  `exists_inner_self_neg_of_index_ne_zero`, `exists_inner_self_pos_of_coindex_ne_zero`: a vector
+  of negative (positive) square exists exactly when the index (coindex) is positive.
 * `PseudoInnerProductSpace.index_dual_eq`: the inverse metric has the same index.
 * `PseudoInnerProductSpace.coindex_prodDiff`, `PseudoInnerProductSpace.index_prodDiff`: `F × G`
   has coindex `finrank ℝ F` and index `finrank ℝ G`, so every signature occurs.
@@ -421,6 +424,33 @@ variable {E} in
 lemma finiteDimensional_of_index_pos (h : 0 < index E) : FiniteDimensional ℝ E :=
   Module.finite_of_finrank_pos (lt_of_lt_of_le h (sigNeg_le_finrank (toQuadraticForm E)))
 
+variable {E} in
+/-- Positive index is witnessed by a vector of negative square, the converse of
+`one_le_index_of_neg`: a maximal negative definite subspace is nonzero. -/
+lemma exists_inner_self_neg_of_index_ne_zero (h : index E ≠ 0) : ∃ v : E, inner ℝ v v < 0 := by
+  have : FiniteDimensional ℝ E := finiteDimensional_of_index_pos (Nat.pos_of_ne_zero h)
+  obtain ⟨W, hW, hneg⟩ := exists_finrank_eq_sigNeg_and_negDef (Q := toQuadraticForm E)
+  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := W) fun hbot ↦ by
+    rw [hbot, finrank_bot] at hW
+    exact h hW.symm
+  have hlt := hneg ⟨w, hwW⟩ fun hw ↦ hw0 (congrArg Subtype.val hw)
+  simp only [QuadraticMap.restrict_apply, neg_apply, toQuadraticForm_apply] at hlt
+  exact ⟨w, neg_pos.mp hlt⟩
+
+variable {E} in
+/-- Positive coindex is witnessed by a vector of positive square, the converse of
+`one_le_coindex_of_pos`: a maximal positive definite subspace is nonzero. -/
+lemma exists_inner_self_pos_of_coindex_ne_zero (h : coindex E ≠ 0) :
+    ∃ v : E, 0 < inner ℝ v v := by
+  have : FiniteDimensional ℝ E := finiteDimensional_of_coindex_pos (Nat.pos_of_ne_zero h)
+  obtain ⟨W, hW, hpos⟩ := exists_finrank_eq_sigPos_and_posDef (Q := toQuadraticForm E)
+  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := W) fun hbot ↦ by
+    rw [hbot, finrank_bot] at hW
+    exact h hW.symm
+  have hlt := hpos ⟨w, hwW⟩ fun hw ↦ hw0 (congrArg Subtype.val hw)
+  simp only [QuadraticMap.restrict_apply, toQuadraticForm_apply] at hlt
+  exact ⟨w, hlt⟩
+
 variable [FiniteDimensional ℝ E]
 
 /-- The two inertia indices add up to the dimension. The form is nondegenerate, so its radical
@@ -444,6 +474,22 @@ lemma one_le_index_of_neg {v : E} (hv : v ≠ 0) (h : inner ℝ v v < 0) : 1 ≤
       simp [smul_eq_mul]
     simp only [QuadraticMap.restrict_apply, neg_apply, hval]
     nlinarith [mul_self_pos.mpr hc0]
+  rwa [finrank_span_singleton hv] at key
+
+variable {E} in
+/-- One vector of positive square already forces positive coindex. -/
+lemma one_le_coindex_of_pos {v : E} (hv : v ≠ 0) (h : 0 < inner ℝ v v) : 1 ≤ coindex E := by
+  have key : Module.finrank ℝ (ℝ ∙ v : Submodule ℝ E) ≤ sigPos (toQuadraticForm E) := by
+    refine le_sigPos_of_posDef _ fun x hx ↦ ?_
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp x.2
+    have hc0 : c ≠ 0 := by
+      rintro rfl
+      exact hx (Subtype.ext (by simpa using hc.symm))
+    have hval : toQuadraticForm E (x : E) = c * c * inner ℝ v v := by
+      rw [← hc, ← toQuadraticForm_apply v, QuadraticMap.map_smul]
+      simp [smul_eq_mul]
+    rw [QuadraticMap.restrict_apply, hval]
+    exact mul_pos (mul_self_pos.mpr hc0) h
   rwa [finrank_span_singleton hv] at key
 
 variable {E} in

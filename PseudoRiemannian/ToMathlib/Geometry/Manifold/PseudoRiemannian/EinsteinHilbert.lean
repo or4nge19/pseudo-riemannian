@@ -533,8 +533,8 @@ theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsPseudoLeviCiv
     exact (PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _).symm
   have hG : metricInner (h x) (cov.einsteinTensor x) = metricInner (h x) (cov.ricci x) -
       cov.scalarCurvature x / 2 * metricTrace (h x) := by
-    rw [← metricInner_innerSL (h x), ← metricInner_smul_right, einsteinTensor, metricInner,
-      metricInner, metricInner, comp_sub, comp_sub, toLinearMap_sub, map_sub]
+    rw [← metricInner_innerSL (h x), ← metricInner_smul_right, einsteinTensor,
+      metricInner_sub_right]
   refine ((hcov.hasDerivAt_scalarCurvature hh hsymm hcovs).mul
     (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b (h x))).congr_deriv ?_
   rw [hA0, hvol0, hvol1, hG]

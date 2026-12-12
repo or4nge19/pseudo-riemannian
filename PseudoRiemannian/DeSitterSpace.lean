@@ -145,8 +145,7 @@ theorem hasDerivAt_densityIntegral_sub_pseudosphere
           rw [isEinsteinVacuum_coe_pseudosphere hcov x]
       _ = (Λ - k * (k - 1) / (2 * c)) * metricTrace (h x) := by
           rw [Pi.zero_apply, metricInner_smul_right]
-          simp only [metricInner, ContinuousLinearMap.comp_zero,
-            ContinuousLinearMap.toLinearMap_zero, map_zero]
+          simp only [metricInner_zero_right]
           push_cast
           ring
   refine (hcov.hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two

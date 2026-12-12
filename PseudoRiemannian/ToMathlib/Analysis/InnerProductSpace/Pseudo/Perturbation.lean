@@ -25,7 +25,9 @@ the second slot of `h`. Hence:
   `-♯ h ♯` at `0` (`hasDerivAt_inverse_flatEquiv_add_smul`): the first variation of the inverse
   metric is `-h^{ab}`;
 * the trace of a family of forms `k(s)` with respect to `g + s h` has first variation
-  `-⟨h, k(0)⟩_g + tr_g k'(0)` (`hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`);
+  `-tr (h♯ ∘ k(0)♯) + tr_g k'(0)` (`hasDerivAt_trace_inverse_flatEquiv_add_smul_comp`), which is
+  `-⟨h, k(0)⟩_g + tr_g k'(0)` when `h` or `k(0)` is symmetric
+  (`PseudoInnerProductSpace.metricInner_eq_trace_sharpL`);
 * in a basis, the Gram determinant has first variation `det G · tr_g h` and the volume density
   `√|det G|` has first variation `½ tr_g h · √|det G|` (`hasDerivAt_det_gram_flatEquiv_add_smul`,
   `hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`), by Jacobi's formula
@@ -193,14 +195,16 @@ theorem continuous_trace : Continuous fun A : V →L[ℝ] V ↦ LinearMap.trace 
 
 /-- The first variation of a metric trace: if `k(s)` is a family of bilinear forms whose values
 `k(s)(v, w)` have derivatives `k'(v, w)` at `0`, its trace with respect to `g + s h` has derivative
-`-⟨h, k(0)⟩_g + tr_g k'` at `0`. With `k(s)` the Ricci tensor of `g + s h` this is the first
-variation of scalar curvature. -/
+`-tr (h♯ ∘ k(0)♯) + tr_g k'` at `0`, for any `h` and `k`. When `h` or `k(0)` is symmetric the first
+term is `-⟨h, k(0)⟩_g` (`metricInner_eq_trace_sharpL`). With `k(s)` the Ricci tensor of `g + s h`
+this is the first variation of scalar curvature. -/
 theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L[ℝ] ℝ)
     {k : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {k' : V →L[ℝ] V →L[ℝ] ℝ}
     (hk : ∀ v w, HasDerivAt (fun s ↦ k s v w) (k' v w) 0) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ V
         ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
-      (-metricInner h (k 0) + metricTrace k') 0 := by
+      (-LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap +
+        metricTrace k') 0 := by
   classical
   -- Carathéodory forms of the inverse metric and of `k`.
   let Q : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦
@@ -244,13 +248,14 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L
     continuous_trace.continuousAt.comp
       (hcomp.add ((ContinuousLinearMap.postcomp V (sharpL V)).continuous.continuousAt.comp hκ))
   have hQ0 : Q 0 = sharpL V := by simp [Q]
-  have hΨ0 : Ψ 0 = -metricInner h (k 0) + metricTrace k' := by
+  have hΨ0 : Ψ 0 = -LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap +
+      metricTrace k' := by
     have hA : φ 0 ∘L k 0 = -(((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)) := by
       ext v
       simp [φ, hQ0]
     have hκ0 : κ 0 = k' := by simp [κ]
     simp only [Ψ, hA, hκ0, ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_neg,
-      map_add, map_neg, metricInner, metricTrace]
+      map_add, map_neg, metricTrace]
   rw [← hΨ0]
   refine hasDerivAt_of_eventuallyEq_add_sub_smul hΨ ?_
   filter_upwards [eventually_isInvertible_flatEquiv_add_smul h] with s hs
@@ -271,13 +276,13 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L
 /-- The first variation of a metric trace, from the variation of the fixed trace: if `k(s)` is
 a family of bilinear forms continuous at `0` (on each pair of vectors) and `tr_g k(s)` has
 derivative `D` at `0`, then the trace of `k(s)` with respect to `g + s h` has derivative
-`-⟨h, k(0)⟩_g + D`. -/
+`-tr (h♯ ∘ k(0)♯) + D`, which is `-⟨h, k(0)⟩_g + D` when `h` or `k(0)` is symmetric. -/
 theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h : V →L[ℝ] V →L[ℝ] ℝ)
     {k : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {D : ℝ} (hk : ∀ v w, ContinuousAt (fun s ↦ k s v w) 0)
     (hD : HasDerivAt (fun s ↦ metricTrace (k s)) D 0) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ V
         ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
-      (-metricInner h (k 0) + D) 0 := by
+      (-LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap + D) 0 := by
   let Q : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦
     ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
   let φ : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦ Q s ∘L ((-h) ∘L sharpL V)
@@ -294,14 +299,15 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h : V �
   let Ψ : ℝ → ℝ := fun s ↦ LinearMap.trace ℝ V (φ s ∘L k s).toLinearMap
   have hΨ : ContinuousAt Ψ 0 := continuous_trace.continuousAt.comp hcomp
   have hQ0 : Q 0 = sharpL V := by simp [Q]
-  have hΨ0 : Ψ 0 = -metricInner h (k 0) := by
+  have hΨ0 : Ψ 0 = -LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap := by
     have hA : φ 0 ∘L k 0 = -(((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)) := by
       ext v
       simp [φ, hQ0]
-    simp only [Ψ, hA, ContinuousLinearMap.toLinearMap_neg, map_neg, metricInner]
+    simp only [Ψ, hA, ContinuousLinearMap.toLinearMap_neg, map_neg]
   -- The difference from the fixed trace, in Carathéodory form.
   have hdiff : HasDerivAt (fun s ↦ LinearMap.trace ℝ V (Q s ∘L k s).toLinearMap -
-      metricTrace (k s)) (-metricInner h (k 0)) 0 := by
+      metricTrace (k s))
+      (-LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap) 0 := by
     rw [← hΨ0]
     refine hasDerivAt_of_eventuallyEq_add_sub_smul hΨ ?_
     filter_upwards [eventually_isInvertible_flatEquiv_add_smul h] with s hs
@@ -462,7 +468,8 @@ theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram (h : V →L[
   rw [h0] at hL
   refine (hL.mul (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b h)).congr_deriv ?_
   rw [flatEquiv_add_zero_smul, inverse_flatEquiv, metricInner_sub_right, metricInner_smul_right,
-    metricInner_innerSL, inner_sharpL_left]
+    metricInner_innerSL, inner_sharpL_left,
+    metricInner_eq_trace_sharpL h (k := α.smulRight α) fun a b ↦ by simp [mul_comm]]
   simp only [metricTrace, map_zero, ContinuousLinearMap.toLinearMap_zero,
     ContinuousLinearMap.comp_zero, coe_flatEquiv_apply]
   ring

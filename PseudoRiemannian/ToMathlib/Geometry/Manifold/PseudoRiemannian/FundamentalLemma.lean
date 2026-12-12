@@ -50,16 +50,11 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- The pairing with a square: `⟨v♭ ⊗ v♭, S⟩_g = S(v, v)` for every bilinear form `S`, in
-every signature. The composite `♯ ∘ (v♭ ⊗ v♭) ∘ ♯ ∘ S` is the rank-one map `u ↦ S(u, v) v`. -/
+/-- The scalar product with a square: `⟨v♭ ⊗ v♭, S⟩_g = S(v, v)` for every bilinear form `S`, in
+every signature (`metricInner_smulRight_left`, with `(v♭)♯ = v`). -/
 theorem metricInner_smulRight_innerSL (v : V) (S : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner ((innerSL (𝕜 := ℝ) v).smulRight (innerSL (𝕜 := ℝ) v)) S = S v v := by
-  have h : (((sharpL V).comp ((innerSL (𝕜 := ℝ) v).smulRight (innerSL (𝕜 := ℝ) v))).comp
-      ((sharpL V).comp S)).toLinearMap = (S.toLinearMap₁₂.flip v).smulRight v := by
-    ext u
-    simp [inner_sharpL_right]
-  rw [metricInner, h, LinearMap.trace_smulRight]
-  rfl
+  rw [metricInner_smulRight_left, sharpL_innerSL]
 
 end PseudoInnerProductSpace
 
@@ -205,7 +200,7 @@ theorem eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
         x b) = 0 := by
     funext x b
-    simp [metricInner]
+    simp
   rw [h00, Manifold.densityIntegral_zero]
 
 end PseudoRiemannian
