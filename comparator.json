@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "stokes_polyhedron",
+    "stokes_no_boundary",
+    "orientable_iff_volume_form",
+    "index_locally_constant",
+    "smooth_local_flow"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

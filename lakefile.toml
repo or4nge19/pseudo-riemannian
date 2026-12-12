@@ -18,3 +18,9 @@ name = "PseudoRiemannian"
 [[lean_lib]]
 name = "tests"
 globs = ["tests.+"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

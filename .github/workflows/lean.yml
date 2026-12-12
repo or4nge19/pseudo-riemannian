@@ -43,3 +43,10 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 check-types.py --imports
           python3 check-types.py --test-axioms
+
+      - name: Comparator files
+        # The judge runs in comparator.yml; this job is not its sandbox, so it compiles both files
+        # and replicates the judge's comparison.
+        run: |
+          lake build Challenge Solution
+          ./scripts/check_comparator.sh
