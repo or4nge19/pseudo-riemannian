@@ -106,13 +106,17 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PiL2
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTraceHyperplane
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullFrame
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Perturbation
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Rescale
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Signature
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.TraceReversal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoint
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoFinrankOne
@@ -130,7 +134,6 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Multilinear.Basi
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.Mul
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.NormedSpace
-public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ExistUnique
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.IntegratingFactor
@@ -260,6 +263,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LieD
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LocalIsometry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lorentzian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LorentzianLength
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.MetricFamily
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
@@ -390,8 +394,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Interior
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Add
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Pullback
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Riemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannianFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
@@ -477,5 +482,4 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation
-public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.ZeroSet
