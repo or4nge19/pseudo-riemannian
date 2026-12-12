@@ -6,28 +6,52 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
-public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Extension
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Whitney
 
 /-!
-# `C^r` extension from the ranges of the Euclidean models with boundary and corners
+# `C^r` extension from the range of a real model with corners
 
-The ranges of `modelWithCornersEuclideanHalfSpace` and `modelWithCornersEuclideanQuadrant` are
-polyhedral cones. So a map `C^r` (`r : ℕ`) within either range at a point agrees near that point,
-on the range, with a map `C^r` at the point, and conversely. Read in charts, this is what lets a
-statement about maps on open sets apply to maps `C^r` within the range of a model with boundary or
-corners. The derivatives of such an extension on the range are those of the map within the range
-(`Set.EqOn.iteratedFDerivWithin_eq_iteratedFDeriv` with `ModelWithCorners.uniqueDiffOn`).
+The range of a real model with corners on a finite-dimensional space is closed and convex
+(`ModelWithCorners.isClosed_range`, `ModelWithCorners.convex_range`). So a map `C^r` (`r : ℕ`)
+within the range at a point agrees near that point, on the range, with a map `C^r` at the point,
+and conversely (`Convex.contDiffWithinAt_iff_exists_contDiffAt`, from Whitney's extension
+theorem). Read in charts, this is what lets a statement about maps on open sets apply to maps `C^r`
+within the range of a model with boundary or corners. The derivatives of such an extension on the
+range are those of the map within the range (`Set.EqOn.iteratedFDerivWithin_eq_iteratedFDeriv`
+with `ModelWithCorners.uniqueDiffOn`).
 
 ## Main statements
 
-* `contDiffWithinAt_range_modelWithCornersEuclideanHalfSpace_iff`: the half-space model.
-* `contDiffWithinAt_range_modelWithCornersEuclideanQuadrant_iff`: the quadrant model.
+* `ModelWithCorners.contDiffWithinAt_range_iff_exists_contDiffAt`: every real model with corners
+  on a finite-dimensional space.
+* `contDiffWithinAt_range_modelWithCornersEuclideanHalfSpace_iff`,
+  `contDiffWithinAt_range_modelWithCornersEuclideanQuadrant_iff`: the half-space and quadrant
+  models.
+
+The model-with-corners statement covers every real model in finite dimension, whose range need not
+be a polyhedral cone; `contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt` remains the statement
+for polyhedral ranges in infinite dimension.
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 open scoped Manifold
+
+section General
+
+variable {E F H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H] {r : ℕ} {f : E → F} {x : E}
+
+/-- **`C^r` within the range of a real model with corners is the restriction of a `C^r` map**,
+for every model on a finite-dimensional space: the range is closed and convex. -/
+theorem ModelWithCorners.contDiffWithinAt_range_iff_exists_contDiffAt
+    (I : ModelWithCorners ℝ E H) :
+    ContDiffWithinAt ℝ r f (range I) x ↔
+      ∃ g, f =ᶠ[𝓝[insert x (range I)] x] g ∧ ContDiffAt ℝ r g x :=
+  I.convex_range.contDiffWithinAt_iff_exists_contDiffAt I.isClosed_range
+
+end General
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {d r : ℕ}
   {f : EuclideanSpace ℝ (Fin d) → F} {x : EuclideanSpace ℝ (Fin d)}
@@ -36,22 +60,13 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {d r : ℕ}
 near `x` on that range with a map `C^r` at `x`. -/
 theorem contDiffWithinAt_range_modelWithCornersEuclideanHalfSpace_iff [NeZero d] :
     ContDiffWithinAt ℝ r f (range (𝓡∂ d)) x ↔
-      ∃ g, f =ᶠ[𝓝[insert x (range (𝓡∂ d))] x] g ∧ ContDiffAt ℝ r g x := by
-  have h : range (𝓡∂ d) = {y | ∀ j ∈ ({0} : Finset (Fin d)), 0 ≤ EuclideanSpace.proj j y} := by
-    ext y
-    simp [range_modelWithCornersEuclideanHalfSpace]
-  rw [h]
-  exact contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt
+      ∃ g, f =ᶠ[𝓝[insert x (range (𝓡∂ d))] x] g ∧ ContDiffAt ℝ r g x :=
+  (𝓡∂ d).contDiffWithinAt_range_iff_exists_contDiffAt
 
 /-- A map is `C^r` (`r : ℕ`) within the range of the quadrant model at `x` iff it agrees near `x`
 on that range with a map `C^r` at `x`. -/
 theorem contDiffWithinAt_range_modelWithCornersEuclideanQuadrant_iff :
     ContDiffWithinAt ℝ r f (range (modelWithCornersEuclideanQuadrant d)) x ↔
       ∃ g, f =ᶠ[𝓝[insert x (range (modelWithCornersEuclideanQuadrant d))] x] g ∧
-        ContDiffAt ℝ r g x := by
-  have h : range (modelWithCornersEuclideanQuadrant d) =
-      {y | ∀ j ∈ (Finset.univ : Finset (Fin d)), 0 ≤ EuclideanSpace.proj j y} := by
-    ext y
-    simp [range_modelWithCornersEuclideanQuadrant]
-  rw [h]
-  exact contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt
+        ContDiffAt ℝ r g x :=
+  (modelWithCornersEuclideanQuadrant d).contDiffWithinAt_range_iff_exists_contDiffAt

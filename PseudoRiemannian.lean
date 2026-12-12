@@ -42,11 +42,13 @@ public import PseudoRiemannian.ToMathlib.Algebra.BigOperators.Fin
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
 public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.PDeriv
+public import PseudoRiemannian.ToMathlib.Analysis.Analytic.IteratedFDeriv
 public import PseudoRiemannian.ToMathlib.Analysis.Analytic.PolynomialOnLines
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convergence
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Cutoff
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.SmoothApprox
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.CodRestrict
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Extension
@@ -54,6 +56,8 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearP
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Symmetric
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Abs
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Det
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Inverse
@@ -90,6 +94,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.LocalExtr.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
@@ -432,6 +437,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Signature
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
+public import PseudoRiemannian.ToMathlib.Logic.Equiv.Fin.Basic
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.Jacobian
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntegralEqImproper
