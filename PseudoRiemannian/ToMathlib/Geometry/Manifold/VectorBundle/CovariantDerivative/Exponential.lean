@@ -43,7 +43,8 @@ geodesic of its initial velocity, and `γ_v(t) = exp (t v)` (O'Neill, Propositio
   `CovariantDerivative.IsGeodesicOn.subset_geodesicDomain`,
   `CovariantDerivative.IsGeodesicOn.eqOn_maximalGeodesic`: maximal geodesics (O'Neill,
   Proposition 3.24).
-* `CovariantDerivative.maximalGeodesic_eq_expAt`: `γ_v(t) = exp (t v)`.
+* `CovariantDerivative.maximalGeodesic_eq_expAt`, `CovariantDerivative.maximalGeodesic_smul`:
+  `γ_v(t) = exp (t v)` and `γ_{a v}(u) = γ_v(a u)`.
 * `CovariantDerivative.starConvex_expDomainAt`, `CovariantDerivative.isOpen_expDomain`,
   `CovariantDerivative.isOpen_expDomain_of_isTangentToBoundary`: the domain of `exp` (O'Neill,
   Corollary 5.4).
@@ -68,8 +69,9 @@ with maximal geodesics that may end on the boundary, `C^n` regularity and a star
 with no hypothesis.
 
 The fibre of `TM` over `p` is the model space `E`, so $\exp_p$ is the map
-`fun w : E ↦ cov.exp ⟨p, w⟩`. Its smoothness near `0` and its differential at `0` are read in the
-chart at `p`, through the flow of the spray of the connection coefficients
+`fun w : E ↦ cov.exp ⟨p, w⟩`, and `exp ⟨p, w⟩` is the simp normal form of `expAt p w`
+(`CovariantDerivative.expAt_eq_exp`). Its smoothness near `0` and its differential at `0` are
+read in the chart at `p`, through the flow of the spray of the connection coefficients
 (`ContDiffOn.exists_contDiffOn_spray_flow`), whose solutions are geodesics
 (`CovariantDerivative.exists_acceleration_eq_zero_of_hasDerivAt`).
 
@@ -155,6 +157,24 @@ theorem mem_geodesicDomain {v : TangentBundle I M} {t : ℝ} :
       0 ∈ s ∧ t ∈ s ∧ c 0 = v ∧ IsMIntegralCurveOn c cov.geodesicSpray s :=
   Iff.rfl
 
+/-- A vector is in the domain of `exp` when its maximal geodesic reaches time `1`. -/
+theorem mem_expDomain {v : TangentBundle I M} :
+    v ∈ cov.expDomain ↔ (1 : ℝ) ∈ cov.geodesicDomain v :=
+  Iff.rfl
+
+/-- The maximal geodesic of `v` is the projection of the maximal integral curve of the spray. -/
+theorem maximalGeodesic_apply (v : TangentBundle I M) (t : ℝ) :
+    cov.maximalGeodesic v t = (maximalIntegralCurve cov.geodesicSpray v t).proj :=
+  rfl
+
+/-- `exp v` is the time-one value of the maximal geodesic of `v`. -/
+theorem exp_eq_maximalGeodesic (v : TangentBundle I M) : cov.exp v = cov.maximalGeodesic v 1 :=
+  rfl
+
+/-- `exp_p w` is written `exp ⟨p, w⟩`. -/
+@[simp] theorem expAt_eq_exp (p : M) (w : TangentSpace I p) : cov.expAt p w = cov.exp ⟨p, w⟩ :=
+  rfl
+
 theorem mem_expDomainAt {p : M} {w : TangentSpace I p} :
     w ∈ cov.expDomainAt p ↔ (1 : ℝ) ∈ cov.geodesicDomain ⟨p, w⟩ :=
   Iff.rfl
@@ -173,17 +193,26 @@ theorem isPreconnected_geodesicDomain (v : TangentBundle I M) :
 @[simp] theorem maximalGeodesic_zero (v : TangentBundle I M) : cov.maximalGeodesic v 0 = v.proj :=
   congrArg TotalSpace.proj (maximalIntegralCurve_zero _ v)
 
+/-- Outside its domain the maximal geodesic of `v` takes the junk value `π v`. -/
+theorem maximalGeodesic_of_notMem {v : TangentBundle I M} {t : ℝ}
+    (ht : t ∉ cov.geodesicDomain v) : cov.maximalGeodesic v t = v.proj :=
+  congrArg TotalSpace.proj (maximalIntegralCurve_of_notMem ht)
+
 theorem exp_of_notMem {v : TangentBundle I M} (hv : v ∉ cov.expDomain) : cov.exp v = v.proj :=
-  congrArg TotalSpace.proj (maximalIntegralCurve_of_notMem hv)
+  cov.maximalGeodesic_of_notMem hv
 
 /-- The zero vector at `p` has the constant geodesic, defined for all time. -/
-theorem geodesicDomain_zero (p : M) : cov.geodesicDomain ⟨p, 0⟩ = univ :=
+@[simp] theorem geodesicDomain_zero (p : M) : cov.geodesicDomain ⟨p, 0⟩ = univ :=
   eq_univ_of_forall fun t ↦ ⟨fun _ ↦ ⟨p, 0⟩, univ, isPreconnected_univ, mem_univ 0, mem_univ t, rfl,
     (isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn _⟩
 
 theorem zero_mem_expDomainAt (p : M) : (0 : TangentSpace I p) ∈ cov.expDomainAt p := by
   rw [mem_expDomainAt, geodesicDomain_zero]
   exact mem_univ _
+
+/-- Every zero vector is in the domain of `exp`. -/
+theorem mk_zero_mem_expDomain (p : M) : (⟨p, 0⟩ : TangentBundle I M) ∈ cov.expDomain :=
+  cov.zero_mem_expDomainAt p
 
 variable {cov} in
 /-- The parameters of a geodesic on a preconnected set containing `0` are parameters of the maximal
@@ -248,13 +277,68 @@ theorem isGeodesicOn_maximalGeodesic (v : TangentBundle I M)
     (hc.velocityWithin_proj_eq (cov.zero_mem_geodesicDomain v)
       (hU _ (cov.zero_mem_geodesicDomain v))).trans (maximalIntegralCurve_zero _ v)⟩
 
-/-- The exponential map sends the zero vector at `p` to `p`. -/
-@[simp] theorem exp_zero (p : M) : cov.exp ⟨p, 0⟩ = p := by
+/-- The maximal geodesic of the zero vector at `p` is constant. -/
+@[simp] theorem maximalGeodesic_mk_zero (p : M) (t : ℝ) : cov.maximalGeodesic ⟨p, 0⟩ t = p := by
   have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
   exact congrArg TotalSpace.proj ((eqOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one
     isPreconnected_univ (mem_univ 0) rfl
       ((isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn univ)).2
-    (mem_univ 1))
+    (mem_univ t))
+
+/-- The exponential map sends the zero vector at `p` to `p`. -/
+@[simp] theorem exp_zero (p : M) : cov.exp ⟨p, 0⟩ = p :=
+  cov.maximalGeodesic_mk_zero p 1
+
+/-- **Rescaling** (O'Neill, Proposition 3.24 with Lemma 3.26): when `a u` is a parameter of `γ_v`,
+`u` is a parameter of `γ_{a v}` and `γ_{a v}(u) = γ_v(a u)`, for every `a`, `a = 0` included. -/
+theorem maximalGeodesic_smul {v : TangentBundle I M} {a u : ℝ}
+    (h : a * u ∈ cov.geodesicDomain v) :
+    u ∈ cov.geodesicDomain ⟨v.proj, a • v.2⟩ ∧
+      cov.maximalGeodesic ⟨v.proj, a • v.2⟩ u = cov.maximalGeodesic v (a * u) := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · rw [zero_smul, zero_mul, cov.geodesicDomain_zero, cov.maximalGeodesic_mk_zero,
+      cov.maximalGeodesic_zero]
+    exact ⟨mem_univ u, rfl⟩
+  rcases eq_or_ne u 0 with rfl | hu
+  · rw [mul_zero, cov.maximalGeodesic_zero, cov.maximalGeodesic_zero]
+    exact ⟨cov.zero_mem_geodesicDomain _, rfl⟩
+  have hD : (cov.geodesicDomain v).Nontrivial :=
+    ⟨0, cov.zero_mem_geodesicDomain v, a * u, h, (mul_ne_zero ha hu).symm⟩
+  obtain ⟨hg, hg0⟩ := cov.isGeodesicOn_maximalGeodesic v hD
+  have hP : IsPreconnected ((fun w ↦ a * w + 0) ⁻¹' cov.geodesicDomain v) :=
+    isPreconnected_iff_ordConnected.mpr ((cov.ordConnected_geodesicDomain v).preimage_mul_add a 0)
+  have hP0 : (0 : ℝ) ∈ (fun w ↦ a * w + 0) ⁻¹' cov.geodesicDomain v := by
+    simpa using cov.zero_mem_geodesicDomain v
+  have hPu : u ∈ (fun w ↦ a * w + 0) ⁻¹' cov.geodesicDomain v := by simpa using h
+  have hvel : velocityWithin I (fun w ↦ cov.maximalGeodesic v (a * w + 0))
+      ((fun w ↦ a * w + 0) ⁻¹' cov.geodesicDomain v) 0 = ⟨v.proj, a • v.2⟩ := by
+    rw [hg.velocityWithin_comp_mul_add a 0 hP0, mul_zero, add_zero, hg0, maximalGeodesic_zero]
+  have hr := hg.comp_mul_add a 0
+  have hsub := hr.subset_geodesicDomain hP hP0
+  have heq := hr.eqOn_maximalGeodesic hP hP0
+  rw [hvel] at hsub heq
+  have h1 : cov.maximalGeodesic v (a * u) = cov.maximalGeodesic ⟨v.proj, a • v.2⟩ u := by
+    simpa using heq hPu
+  exact ⟨hsub hPu, h1.symm⟩
+
+/-- For `a ≠ 0` the parameters of `γ_{a v}` are those of `γ_v` divided by `a`. -/
+theorem mem_geodesicDomain_smul {v : TangentBundle I M} {a : ℝ} (ha : a ≠ 0) {u : ℝ} :
+    u ∈ cov.geodesicDomain ⟨v.proj, a • v.2⟩ ↔ a * u ∈ cov.geodesicDomain v := by
+  refine ⟨fun h ↦ ?_, fun h ↦ (cov.maximalGeodesic_smul h).1⟩
+  have h' : a⁻¹ * (a * u) ∈ cov.geodesicDomain ⟨v.proj, a • v.2⟩ := by
+    rwa [inv_mul_cancel_left₀ ha]
+  have h'' := (cov.maximalGeodesic_smul (v := ⟨v.proj, a • v.2⟩) h').1
+  dsimp only at h''
+  rw [smul_smul, inv_mul_cancel₀ ha, one_smul] at h''
+  exact h''
+
+/-- `γ_{a v}(u) = γ_v(a u)` for every parameter `u`, when `a ≠ 0`. -/
+theorem maximalGeodesic_smul_apply {v : TangentBundle I M} {a : ℝ} (ha : a ≠ 0) (u : ℝ) :
+    cov.maximalGeodesic ⟨v.proj, a • v.2⟩ u = cov.maximalGeodesic v (a * u) := by
+  by_cases h : a * u ∈ cov.geodesicDomain v
+  · exact (cov.maximalGeodesic_smul h).2
+  · rw [cov.maximalGeodesic_of_notMem h,
+      cov.maximalGeodesic_of_notMem (by rwa [cov.mem_geodesicDomain_smul ha])]
 
 /-- **`γ_v(t) = exp (t v)`** (O'Neill, Proposition 3.24 with Lemma 3.26): the parameter `t` of the
 maximal geodesic of `v` is reached along the ray of `v`, which lies in the domain of `exp`. -/
@@ -262,27 +346,9 @@ theorem maximalGeodesic_eq_expAt {v : TangentBundle I M} {t : ℝ}
     (ht : t ∈ cov.geodesicDomain v) :
     (⟨v.proj, t • v.2⟩ : TangentBundle I M) ∈ cov.expDomain ∧
       cov.maximalGeodesic v t = cov.expAt v.proj (t • v.2) := by
-  rcases eq_or_ne t 0 with rfl | ht0
-  · rw [zero_smul, cov.maximalGeodesic_zero]
-    exact ⟨cov.zero_mem_expDomainAt v.proj, (cov.exp_zero v.proj).symm⟩
-  have hD : (cov.geodesicDomain v).Nontrivial :=
-    ⟨0, cov.zero_mem_geodesicDomain v, t, ht, ht0.symm⟩
-  obtain ⟨hg, hg0⟩ := cov.isGeodesicOn_maximalGeodesic v hD
-  have hP : IsPreconnected ((fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v) :=
-    isPreconnected_iff_ordConnected.mpr ((cov.ordConnected_geodesicDomain v).preimage_mul_add t 0)
-  have hP0 : (0 : ℝ) ∈ (fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v := by
-    simpa using cov.zero_mem_geodesicDomain v
-  have hP1 : (1 : ℝ) ∈ (fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v := by simpa using ht
-  have hvel : velocityWithin I (fun u ↦ cov.maximalGeodesic v (t * u + 0))
-      ((fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v) 0 = ⟨v.proj, t • v.2⟩ := by
-    rw [hg.velocityWithin_comp_mul_add t 0 hP0, mul_zero, add_zero, hg0, maximalGeodesic_zero]
-  have hr := hg.comp_mul_add t 0
-  have hsub := hr.subset_geodesicDomain hP hP0
-  have heq := hr.eqOn_maximalGeodesic hP hP0
-  rw [hvel] at hsub heq
-  have h1 : cov.maximalGeodesic v t = cov.maximalGeodesic ⟨v.proj, t • v.2⟩ 1 := by
-    simpa using heq hP1
-  exact ⟨hsub hP1, h1⟩
+  have h := cov.maximalGeodesic_smul (a := t) (u := 1) (by rwa [mul_one])
+  rw [mul_one] at h
+  exact ⟨h.1, h.2.symm⟩
 
 variable {cov} in
 /-- Along a geodesic on a preconnected parameter set containing `0`, `γ(t) = exp (t γ'(0))`
@@ -447,8 +513,9 @@ public section
 `V ∋ (φ p, 0)` and a `C^n` map `X` on `V` with values in the chart image such that every tangent
 vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is the initial velocity of a
 `C²` curve on `ℝ` of zero acceleration on an open interval containing `[0, 1]` (so it lies in
-`expDomain`, `CovariantDerivative.velocity_mem_expDomain`), with `exp v = φ⁻¹ (X (φ v.proj, eT v))`. `X (z, w)` is the time-one position of the flow of the quadratic
-spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection coefficients, run on `(-3, 3)`
+`expDomain`, `CovariantDerivative.velocity_mem_expDomain`), with
+`exp v = φ⁻¹ (X (φ v.proj, eT v))`. `X (z, w)` is the time-one position of the flow of the
+quadratic spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection coefficients, run on `(-3, 3)`
 (`ContDiffOn.exists_contDiffOn_spray_flow`); its solutions are geodesics
 (`exists_acceleration_eq_zero_of_hasDerivAt`). -/
 theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :

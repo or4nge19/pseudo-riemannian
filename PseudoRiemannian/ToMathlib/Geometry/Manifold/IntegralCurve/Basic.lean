@@ -162,14 +162,14 @@ theorem mdifferentiableWithinAt_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t
   (hasMFDerivWithinAt_of_not_accPt h 0).mdifferentiableWithinAt
 
 /-- At a parameter isolated in `s`, the derivative within `s` of a curve is zero. -/
-theorem mfderivWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
+theorem mfderivWithin_zero_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
     mfderivWithin 𝓘(𝕜) I γ s t = 0 :=
   (hasMFDerivWithinAt_of_not_accPt h 0).mfderivWithin_eq_zero
 
 /-- At a parameter isolated in `s`, the velocity within `s` is the zero vector. -/
 theorem velocityWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
     velocityWithin I γ s t = ⟨γ t, 0⟩ := by
-  simp only [velocityWithin, mfderivWithin_of_not_accPt h, zero_apply]
+  simp only [velocityWithin, mfderivWithin_zero_of_not_accPt h, zero_apply]
 
 /-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
 theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :

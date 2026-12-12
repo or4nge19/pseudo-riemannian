@@ -54,13 +54,18 @@ first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`
   curve of the spray is the velocity of a geodesic (O'Neill, Proposition 3.28).
 * `CovariantDerivative.isGeodesicOn_iff_forall_isGeodesicAt`,
   `CovariantDerivative.isGeodesicAt_iff`: geodesics within open sets and near parameters.
+* `CovariantDerivative.IsGeodesicOn.mono`, `CovariantDerivative.IsGeodesicOn.congr`,
+  `CovariantDerivative.IsGeodesicAt.congr_of_eventuallyEq`,
+  `CovariantDerivative.isGeodesicOn_const`, `CovariantDerivative.isGeodesicOn_singleton`:
+  restriction, congruence and the boundary cases.
 * `CovariantDerivative.exists_isGeodesicAt`: geodesics exist through every interior point with
   every initial velocity (O'Neill, Lemma 3.22).
 * `CovariantDerivative.IsGeodesicOn.eqOn`: two geodesics on a preconnected parameter set with the
   same velocity at one parameter agree, boundary and corners included (O'Neill, Lemma 3.23).
 * `CovariantDerivative.IsGeodesicOn.comp_mul_add`, `IsMIntegralCurveOn.smul_comp_mul_add`: affine
   changes of parameter carry geodesics to geodesics (O'Neill, Lemma 3.26), and rescaled integral
-  curves of the spray to integral curves.
+  curves of the spray to integral curves; translation and reversal are
+  `CovariantDerivative.IsGeodesicOn.comp_add` and `CovariantDerivative.IsGeodesicOn.comp_neg`.
 * `CovariantDerivative.isGeodesicAt_iff_eventually_acceleration_eq_zero`,
   `CovariantDerivative.isGeodesicOn_iff_acceleration_eq_zero`: geodesics among `C¹` curves on `ℝ`.
 * `continuousLinearMapAt_velocity`, `CovariantDerivative.continuousLinearMapAt_acceleration`: the
@@ -179,6 +184,47 @@ neighbourhood of `t₀`. It is the `isGeodAt` of Mathlib PR #36036. -/
 
 variable {cov} {γ : ℝ → M} {s : Set ℝ} {t t₀ : ℝ}
 
+/-- A geodesic within `s` is a curve whose velocity within `s` is an integral curve of the spray. -/
+theorem isGeodesicOn_iff_isMIntegralCurveOn :
+    cov.IsGeodesicOn γ s ↔ IsMIntegralCurveOn (velocityWithin I γ s) cov.geodesicSpray s :=
+  Iff.rfl
+
+/-- A geodesic near `t₀` is a curve whose velocity is an integral curve of the spray near `t₀`. -/
+theorem isGeodesicAt_iff_isMIntegralCurveAt :
+    cov.IsGeodesicAt γ t₀ ↔ IsMIntegralCurveAt (velocity I γ) cov.geodesicSpray t₀ :=
+  Iff.rfl
+
+/-- Every curve is a geodesic on the empty parameter set. -/
+@[simp] theorem isGeodesicOn_empty : cov.IsGeodesicOn γ ∅ := fun _ ht ↦ ht.elim
+
+/-- On a single parameter every curve is a geodesic, Mathlib's convention for integral curves. -/
+@[simp] theorem isGeodesicOn_singleton : cov.IsGeodesicOn γ {t} :=
+  isMIntegralCurveOn_singleton _ t
+
+/-- A constant curve is a geodesic on every parameter set. -/
+@[simp] theorem isGeodesicOn_const (p : M) : cov.IsGeodesicOn (fun _ ↦ p) s := by
+  have hv : velocityWithin I (fun _ : ℝ ↦ p) s = fun _ ↦ ⟨p, 0⟩ := funext fun _ ↦ by
+    simp only [velocityWithin, mfderivWithin_const, zero_apply]
+  rw [isGeodesicOn_iff_isMIntegralCurveOn, hv]
+  exact (isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn s
+
+/-- Geodesics on `s` depend only on the curve on `s`. -/
+theorem IsGeodesicOn.congr (h : cov.IsGeodesicOn γ s) {γ' : ℝ → M} (hγ : EqOn γ' γ s) :
+    cov.IsGeodesicOn γ' s := by
+  refine IsMIntegralCurveOn.congr h fun t ht ↦ ?_
+  have hd : mfderivWithin 𝓘(ℝ) I γ' s t ((fromTangentSpace t).symm 1) =
+      mfderivWithin 𝓘(ℝ) I γ s t ((fromTangentSpace t).symm 1) :=
+    congrArg (fun L : TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (γ' t) ↦
+      L ((fromTangentSpace t).symm 1)) (mfderivWithin_congr hγ (hγ ht))
+  simp only [velocityWithin]
+  rw [hγ ht]
+  exact congrArg (TotalSpace.mk' E (γ t)) hd
+
+/-- Being a geodesic on `s` depends only on the curve on `s`. -/
+theorem isGeodesicOn_congr {γ' : ℝ → M} (hγ : EqOn γ' γ s) :
+    cov.IsGeodesicOn γ' s ↔ cov.IsGeodesicOn γ s :=
+  ⟨fun h ↦ h.congr hγ.symm, fun h ↦ h.congr hγ⟩
+
 /-- The projection of an integral curve of the spray has derivative within `s` the curve itself. -/
 theorem _root_.IsMIntegralCurveOn.hasMFDerivWithinAt_proj {c : ℝ → TangentBundle I M}
     (hc : IsMIntegralCurveOn c cov.geodesicSpray s) (ht : t ∈ s) :
@@ -211,6 +257,10 @@ theorem IsGeodesicOn.mdifferentiableWithinAt (h : cov.IsGeodesicOn γ s) (ht : t
     MDifferentiableWithinAt 𝓘(ℝ) I γ s t :=
   (h.hasMFDerivWithinAt ht).mdifferentiableWithinAt
 
+/-- A geodesic on `s` is continuous on `s`. -/
+theorem IsGeodesicOn.continuousOn (h : cov.IsGeodesicOn γ s) : ContinuousOn γ s :=
+  fun _ ht ↦ (h.mdifferentiableWithinAt ht).continuousWithinAt
+
 /-- A geodesic on `s` is a geodesic on every subset of unique differentiability, such as a
 subinterval. -/
 theorem IsGeodesicOn.mono {s' : Set ℝ} (h : cov.IsGeodesicOn γ s) (hs' : s' ⊆ s)
@@ -242,6 +292,24 @@ theorem isGeodesicAt_iff : cov.IsGeodesicAt γ t₀ ↔ ∃ s ∈ 𝓝 t₀, cov
     exact (isGeodesicOn_iff_forall_isGeodesicAt isOpen_interior).mp
       (h.mono interior_subset isOpen_interior.uniqueDiffOn) t₀ (mem_interior_iff_mem_nhds.mpr hs)
 
+/-- A geodesic on a neighbourhood of `t₀` is a geodesic near `t₀`. -/
+theorem IsGeodesicOn.isGeodesicAt (h : cov.IsGeodesicOn γ s) (hs : s ∈ 𝓝 t₀) :
+    cov.IsGeodesicAt γ t₀ :=
+  isGeodesicAt_iff.mpr ⟨s, hs, h⟩
+
+/-- A constant curve is a geodesic near every parameter. -/
+theorem isGeodesicAt_const (p : M) : cov.IsGeodesicAt (fun _ ↦ p) t₀ :=
+  (isGeodesicOn_const (s := univ) p).isGeodesicAt univ_mem
+
+/-- Geodesics near `t₀` depend only on the germ of the curve at `t₀`. -/
+theorem IsGeodesicAt.congr_of_eventuallyEq (h : cov.IsGeodesicAt γ t₀) {γ' : ℝ → M}
+    (hγ : γ' =ᶠ[𝓝 t₀] γ) : cov.IsGeodesicAt γ' t₀ := by
+  obtain ⟨s, hs, hg⟩ := isGeodesicAt_iff.mp h
+  obtain ⟨u, hu, heq⟩ := hγ.exists_mem
+  refine isGeodesicAt_iff.mpr ⟨interior (s ∩ u), interior_mem_nhds.mpr (inter_mem hs hu), ?_⟩
+  exact (hg.mono (interior_subset.trans inter_subset_left) isOpen_interior.uniqueDiffOn).congr
+    fun _ ht ↦ heq (interior_subset ht).2
+
 /-- **Geodesics are the curves of zero acceleration** (O'Neill, Proposition 3.28, within any
 parameter set): a curve is a geodesic within `s` exactly when its velocity within `s` is
 differentiable within `s` and its acceleration within `s` vanishes. Beats O'Neill (smooth curves on
@@ -259,7 +327,7 @@ theorem isGeodesicOn_iff_accelerationWithin_eq_zero :
     by_cases hacc : AccPt t (𝓟 s)
     · exact cov.hasMFDerivWithinAt_velocityWithin_iff hacc.uniqueDiffWithinAt
     · exact iff_of_true (hasMFDerivWithinAt_of_not_accPt hacc _)
-        ⟨mdifferentiableWithinAt_of_not_accPt hacc, cov.accelerationWithin_of_not_accPt hacc⟩
+        ⟨mdifferentiableWithinAt_of_not_accPt hacc, cov.accelerationWithin_zero_of_not_accPt hacc⟩
   exact ⟨fun h ↦ ⟨fun t ht ↦ ((key t).mp (h t ht)).1, fun t ht ↦ ((key t).mp (h t ht)).2⟩,
     fun h t ht ↦ (key t).mpr ⟨h.1 t ht, h.2 t ht⟩⟩
 
@@ -337,6 +405,16 @@ theorem IsGeodesicOn.comp_mul_add (h : cov.IsGeodesicOn γ s) (a b : ℝ) :
     cov.IsGeodesicOn (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) :=
   (IsMIntegralCurveOn.smul_comp_mul_add h a b).congr fun _ ht ↦
     h.velocityWithin_comp_mul_add a b ht
+
+/-- Translating the parameter carries geodesics to geodesics. -/
+theorem IsGeodesicOn.comp_add (h : cov.IsGeodesicOn γ s) (b : ℝ) :
+    cov.IsGeodesicOn (fun t ↦ γ (t + b)) ((fun t ↦ t + b) ⁻¹' s) := by
+  simpa only [one_mul] using h.comp_mul_add 1 b
+
+/-- Reversing the parameter carries geodesics to geodesics. -/
+theorem IsGeodesicOn.comp_neg (h : cov.IsGeodesicOn γ s) :
+    cov.IsGeodesicOn (fun t ↦ γ (-t)) ((fun t ↦ -t) ⁻¹' s) := by
+  simpa only [neg_one_mul, add_zero] using h.comp_mul_add (-1) 0
 
 end IntegralCurve
 
