@@ -28,6 +28,7 @@ preconnected base two orientations agree or are opposite.
 * `VectorBundleOrientation.reindex`: an orientation reindexed along an equivalence of index types.
 * `VectorBundleOrientation.ofEventually`: an orientation from local constancy in chosen
   trivializations of the atlas.
+* `VectorBundleOrientation.positive`: the orientation by the empty index type.
 
 ## Main statements
 
@@ -39,6 +40,9 @@ preconnected base two orientations agree or are opposite.
   every trivialization of the atlas.
 * `VectorBundleOrientation.eq_or_eq_neg`: over a preconnected base, two orientations agree or are
   opposite.
+* `VectorBundleOrientation.mapOrientation_eq_of_isPreconnected`,
+  `VectorBundleOrientation.isEmpty_of_det_coordChangeL_pos_of_neg`: an orientation reads as one
+  orientation of the model fibre over a preconnected set, and the resulting obstruction.
 
 The names and the field follow the vector bundle orientations of the Tau Ceti library, with which
 this object agrees field for field. The degree must be the rank in the last three statements: in
@@ -78,6 +82,15 @@ theorem Orientation.map_reindex {ι' : Type*} (L : M ≃ₗ[R] N) (f : ι ≃ ι
   induction x using Module.Ray.ind with
   | h v hv => rw [Orientation.reindex_apply, Orientation.map_apply, Orientation.map_apply,
       Orientation.reindex_apply]; rfl
+
+/-- Reindexing orientations along a composite is the composite of the reindexings. -/
+theorem Orientation.reindex_trans {ι' ι'' : Type*} (f : ι ≃ ι') (f' : ι' ≃ ι'')
+    (x : Orientation R M ι) :
+    Orientation.reindex R M (f.trans f') x =
+      Orientation.reindex R M f' (Orientation.reindex R M f x) := by
+  induction x using Module.Ray.ind with
+  | h v hv =>
+    rw [Orientation.reindex_apply, Orientation.reindex_apply, Orientation.reindex_apply]; rfl
 
 end Semiring
 
@@ -135,6 +148,23 @@ theorem mapOrientation_pullback {B' : Type*} [TopologicalSpace B'] (e : Triviali
     (o : Orientation ℝ (E (f b)) ι) :
     (e.pullback f).mapOrientation ι hb o = e.mapOrientation ι hb o :=
   congrArg (fun L ↦ Orientation.map ι L o) (e.linearEquivAt_pullback f hb)
+
+attribute [simp] mapOrientation_neg
+
+/-- Transporting an orientation of the model fibre back to the fibre commutes with negation. -/
+@[simp]
+theorem mapOrientation_symm_neg (e : Trivialization F (π F E)) [e.IsLinear ℝ] {b : B}
+    (hb : b ∈ e.baseSet) (o : Orientation ℝ F ι) :
+    (e.mapOrientation ι hb).symm (-o) = -(e.mapOrientation ι hb).symm o := by
+  rw [Equiv.symm_apply_eq, mapOrientation_neg, Equiv.apply_symm_apply]
+
+/-- Reading a fibre orientation in a trivialization commutes with reindexing it. -/
+@[simp]
+theorem mapOrientation_reindex {ι' : Type*} (e : Trivialization F (π F E)) [e.IsLinear ℝ]
+    {b : B} (hb : b ∈ e.baseSet) (f : ι ≃ ι') (o : Orientation ℝ (E b) ι) :
+    e.mapOrientation ι' hb (Orientation.reindex ℝ (E b) f o) =
+      Orientation.reindex ℝ F f (e.mapOrientation ι hb o) :=
+  Orientation.map_reindex _ f o
 
 /-- The coordinate change between two linear trivializations of a bundle of finite rank is
 continuous on the common base set; no atlas is asked. -/
@@ -201,6 +231,10 @@ theorem coe_mk (o : ∀ b, Orientation ℝ (E b) ι) (ho) :
 theorem ext {o o' : VectorBundleOrientation F E ι} (h : ∀ b, o b = o' b) : o = o' :=
   DFunLike.ext _ _ h
 
+theorem coe_injective : Function.Injective
+    (DFunLike.coe : VectorBundleOrientation F E ι → ∀ b, Orientation ℝ (E b) ι) :=
+  DFunLike.coe_injective
+
 /-- Near each point, an orientation read in the preferred trivialization there is constant. -/
 theorem eventually_mapOrientation_eq_trivializationAt (o : VectorBundleOrientation F E ι)
     (b : B) : ∀ᶠ x in 𝓝 b, ∀ hx : x ∈ (trivializationAt F E b).baseSet,
@@ -236,6 +270,17 @@ theorem trivial_apply (o : Orientation ℝ F ι) (b : B) : trivial B o b = o :=
 @[simp]
 theorem neg_trivial (o : Orientation ℝ F ι) : -trivial B o = trivial B (-o) :=
   ext fun _ ↦ rfl
+
+variable (B) in
+/-- The trivialization of the trivial bundle `B × F` reads every orientation of a fibre as the
+same orientation of `F`. -/
+@[simp]
+theorem _root_.Bundle.Trivial.mapOrientation_trivialization {b : B}
+    (hb : b ∈ (Bundle.Trivial.trivialization B F).baseSet) (o : Orientation ℝ F ι) :
+    (Bundle.Trivial.trivialization B F).mapOrientation ι hb o = o := by
+  have h : (Bundle.Trivial.trivialization B F).linearEquivAt ℝ b hb = LinearEquiv.refl ℝ F :=
+    LinearEquiv.ext fun v ↦ by simp [Trivialization.linearEquivAt_apply]
+  rw [Trivialization.mapOrientation_apply, h, Orientation.map_refl, Equiv.refl_apply]
 
 section Pullback
 
@@ -298,6 +343,28 @@ theorem reindex_neg (f : ι ≃ ι') (o : VectorBundleOrientation F E ι) :
     reindex f (-o) = -reindex f o :=
   ext fun b ↦ Module.Ray.map_neg _ (o b)
 
+@[simp]
+theorem reindex_refl :
+    (reindex (Equiv.refl ι) : VectorBundleOrientation F E ι ≃ _) = Equiv.refl _ :=
+  Equiv.ext fun o ↦ ext fun b ↦ by
+    rw [reindex_apply, Orientation.reindex_refl, Equiv.refl_apply, Equiv.refl_apply]
+
+theorem reindex_trans {ι'' : Type*} (f : ι ≃ ι') (f' : ι' ≃ ι'')
+    (o : VectorBundleOrientation F E ι) : reindex (f.trans f') o = reindex f' (reindex f o) :=
+  ext fun b ↦ Orientation.reindex_trans f f' (o b)
+
+/-- Reindexing commutes with pullback along a continuous map of bases. -/
+@[simp]
+theorem pullback_reindex {B' : Type*} [TopologicalSpace B'] (g : C(B', B)) (f : ι ≃ ι')
+    (o : VectorBundleOrientation F E ι) : (reindex f o).pullback g = reindex f (o.pullback g) :=
+  ext fun _ ↦ rfl
+
+/-- Reindexing a constant orientation of a trivial bundle reindexes the constant. -/
+@[simp]
+theorem reindex_trivial (f : ι ≃ ι') (o : Orientation ℝ F ι) :
+    reindex f (trivial B o) = trivial B (Orientation.reindex ℝ F f o) :=
+  ext fun _ ↦ rfl
+
 end Reindex
 
 /-- The set of points where two orientations agree is open. -/
@@ -308,6 +375,60 @@ theorem isOpen_setOf_eq (o o' : VectorBundleOrientation F E ι) : IsOpen {b | o 
     with x hx hx' hxs
   exact (Trivialization.mapOrientation ι _ hxs).injective
     ((hx hxs).trans ((congrArg _ hb).trans (hx' hxs).symm))
+
+
+section Positive
+
+variable [IsEmpty ι]
+
+variable (F E ι) in
+/-- **The positive orientation** of a bundle oriented by an empty index type: every fibre carries
+`positiveOrientation`, the orientation of its empty basis. For a bundle of rank zero it is the
+canonical orientation. -/
+def positive : VectorBundleOrientation F E ι where
+  toFun _ := positiveOrientation
+  eventually_mapOrientation_eq' _ := Eventually.of_forall fun _ _ ↦ by
+    rw [Trivialization.mapOrientation_apply, Trivialization.mapOrientation_apply,
+      Orientation.map_positiveOrientation_of_isEmpty,
+      Orientation.map_positiveOrientation_of_isEmpty]
+
+variable (F E ι) in
+@[simp]
+theorem positive_apply (b : B) : positive F E ι b = positiveOrientation :=
+  rfl
+
+/-- The pullback of the positive orientation is the positive orientation of the pullback bundle. -/
+@[simp]
+theorem pullback_positive {B' : Type*} [TopologicalSpace B'] (f : C(B', B)) :
+    (positive F E ι).pullback f = positive F ((⇑f) *ᵖ E) ι :=
+  ext fun _ ↦ rfl
+
+/-- At every point, an orientation indexed by an empty type is the positive orientation of the
+fibre or its opposite. -/
+theorem eq_positiveOrientation_or_eq_neg (o : VectorBundleOrientation F E ι) (b : B) :
+    o b = positiveOrientation ∨ o b = -positiveOrientation := by
+  have hb := FiberBundle.mem_baseSet_trivializationAt' (F := F) (E := E) b
+  have hpos : (trivializationAt F E b).mapOrientation ι hb positiveOrientation =
+      positiveOrientation :=
+    Orientation.map_positiveOrientation_of_isEmpty _ _
+  rcases ((trivializationAt F E b).mapOrientation ι hb (o b)).eq_or_eq_neg_of_isEmpty with h | h
+  · exact Or.inl (((trivializationAt F E b).mapOrientation ι hb).injective (h.trans hpos.symm))
+  · refine Or.inr (((trivializationAt F E b).mapOrientation ι hb).injective ?_)
+    rw [h, Trivialization.mapOrientation_neg, hpos]
+
+/-- An orientation indexed by an empty type is positive on a clopen set of the base, and
+`-positiveOrientation` on its complement. -/
+theorem isClopen_setOf_eq_positiveOrientation (o : VectorBundleOrientation F E ι) :
+    IsClopen {b | o b = positiveOrientation} := by
+  have hcompl : {b | o b = positiveOrientation}ᶜ = {b | o b = (-positive F E ι) b} := by
+    ext b
+    rcases o.eq_positiveOrientation_or_eq_neg b with hb | hb
+    · exact iff_of_false (fun h ↦ h hb) fun h ↦ Module.Ray.ne_neg_self _ (hb.symm.trans h)
+    · exact iff_of_true (fun h ↦ Module.Ray.ne_neg_self _ (h.symm.trans hb)) hb
+  exact ⟨isOpen_compl_iff.1 (hcompl ▸ o.isOpen_setOf_eq (-positive F E ι)),
+    o.isOpen_setOf_eq (positive F E ι)⟩
+
+end Positive
 
 section Fintype
 
@@ -321,6 +442,43 @@ theorem eventually_mapOrientation_eq (hι : Fintype.card ι = finrank ℝ F)
     ∀ᶠ x in 𝓝 b, ∀ hx : x ∈ e.baseSet, e.mapOrientation ι hx (o x) = e.mapOrientation ι hb (o b) :=
   (trivializationAt F E b).eventually_mapOrientation_eq_of_eventually hι e
     (FiberBundle.mem_baseSet_trivializationAt' b) hb (o.eventually_mapOrientation_eq' b)
+
+/-- On a preconnected subset of the base set of a trivialization of the atlas, an orientation reads
+as a single orientation of the model fibre. -/
+theorem mapOrientation_eq_of_isPreconnected (hι : Fintype.card ι = finrank ℝ F)
+    (o : VectorBundleOrientation F E ι) (e : Trivialization F (π F E)) [MemTrivializationAtlas e]
+    {s : Set B} (hs : IsPreconnected s) (hse : s ⊆ e.baseSet) {x y : B} (hx : x ∈ s)
+    (hy : y ∈ s) : e.mapOrientation ι (hse hx) (o x) = e.mapOrientation ι (hse hy) (o y) := by
+  have := isPreconnected_iff_preconnectedSpace.1 hs
+  have hlc : IsLocallyConstant fun z : s ↦ e.mapOrientation ι (hse z.2) (o z) :=
+    (IsLocallyConstant.iff_eventually_eq _).2 fun z ↦
+      ((continuous_subtype_val.tendsto z).eventually
+        (o.eventually_mapOrientation_eq hι e (hse z.2))).mono fun w hw ↦ hw (hse w.2)
+  exact hlc.apply_eq_of_preconnectedSpace ⟨x, hx⟩ ⟨y, hy⟩
+
+/-- **A criterion for non-orientability.** If trivializations `e`, `e'` of the atlas are defined
+over preconnected sets `s`, `s'` both containing `x` and `y`, and the coordinate change from `e` to
+`e'` has positive determinant at `x` and negative determinant at `y`, the bundle has no
+orientation in the degree of its rank. -/
+theorem isEmpty_of_det_coordChangeL_pos_of_neg (hι : Fintype.card ι = finrank ℝ F)
+    (e e' : Trivialization F (π F E)) [MemTrivializationAtlas e] [MemTrivializationAtlas e']
+    {s s' : Set B} (hs : IsPreconnected s) (hs' : IsPreconnected s') (hse : s ⊆ e.baseSet)
+    (hse' : s' ⊆ e'.baseSet) {x y : B} (hx : x ∈ s) (hx' : x ∈ s') (hy : y ∈ s) (hy' : y ∈ s')
+    (hpos : 0 < LinearMap.det ((e.coordChangeL ℝ e' x).toLinearEquiv : F →ₗ[ℝ] F))
+    (hneg : LinearMap.det ((e.coordChangeL ℝ e' y).toLinearEquiv : F →ₗ[ℝ] F) < 0) :
+    IsEmpty (VectorBundleOrientation F E ι) := by
+  refine ⟨fun o ↦ ?_⟩
+  have : FiniteDimensional ℝ F := by
+    by_contra hF
+    rw [LinearMap.det_eq_one_of_not_module_finite hF] at hneg
+    exact zero_lt_one.not_gt hneg
+  have h := o.mapOrientation_eq_of_isPreconnected hι e hs hse hx hy
+  have h' := o.mapOrientation_eq_of_isPreconnected hι e' hs' hse' hx' hy'
+  rw [Trivialization.mapOrientation_eq_map_coordChangeL e e' (hse hx) (hse' hx'),
+    Trivialization.mapOrientation_eq_map_coordChangeL e e' (hse hy) (hse' hy'),
+    (Orientation.map_eq_iff_det_pos _ _ hι).2 hpos,
+    (Orientation.map_eq_neg_iff_det_neg _ _ hι).2 hneg, h] at h'
+  exact Module.Ray.ne_neg_self _ h'
 
 /-- An orientation from fibre orientations that are locally constant near each point `b` when read
 in some trivialization `e b` of the atlas whose base set contains `b`. -/
@@ -361,8 +519,8 @@ theorem eq_neg_of_ne (hι : Fintype.card ι = finrank ℝ F) (o o' : VectorBundl
   exact ((L (o b)).ne_iff_eq_neg (L (o' b)) hι).1 hne
 
 /-- **Over a preconnected base two orientations agree or are opposite** (Bourbaki, *Variétés*
-10.2.3), in the degree of the rank. Beats Bourbaki's statement for manifolds by holding for every
-real vector bundle over a preconnected topological space, of any rank. -/
+10.2.3, for real vector bundles of finite rank over a topological space), in the degree of the
+rank. -/
 theorem eq_or_eq_neg [PreconnectedSpace B] (hι : Fintype.card ι = finrank ℝ F)
     (o o' : VectorBundleOrientation F E ι) : o = o' ∨ o = -o' := by
   have hcompl : {b | o b = o' b}ᶜ = {b | o b = (-o') b} := by

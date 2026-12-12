@@ -16,7 +16,8 @@ public import Mathlib.LinearAlgebra.Multilinear.Basic
 # Metric traces and the induced scalar product on tensors
 
 On a finite-dimensional pseudo-inner product space `V`, of any signature, the metric is Mathlib's
-nondegenerate symmetric bilinear form `metricForm` (`metricL` as a continuous bilinear map).
+nondegenerate symmetric bilinear form `metricForm`, the reading of `pseudoInnerSL` as a
+`LinearMap.BilinForm`.
 Raising the second slot of a bilinear form `h` is Mathlib's
 `LinearMap.BilinForm.symmCompOfNondegenerate` against it, `v ↦ (h v)♯`. Its trace is the metric
 trace `tr_g h = g^{ab} h_{ab}`, and the trace of the composite with the raised transpose of `k` is
@@ -27,18 +28,19 @@ the scalar product induced on bilinear forms,
 scalar product `tensorInner` on covariant `k`-tensors, independent of the basis.
 
 No positivity is used. In a definite metric `|h|²_g ≥ 0` for every bilinear form, symmetric or
-not, with equality only at `0`; in mixed signature a symmetric form of negative square exists, and
-these two facts are equivalent (`exists_symm_metricNormSq_neg_iff`).
+not, and in a positive definite one with equality only at `0`; in mixed signature a symmetric form
+of negative square exists, and these two facts are equivalent
+(`exists_symm_metricNormSq_neg_iff`).
 
 ## Main definitions
 
-* `PseudoInnerProductSpace.metricForm`, `metricL`: the metric as a `LinearMap.BilinForm` and as a
-  real continuous bilinear map.
+* `PseudoInnerProductSpace.metricForm`: the metric as a `LinearMap.BilinForm`.
 * `PseudoInnerProductSpace.metricTrace`: the metric trace `tr_g h`.
 * `PseudoInnerProductSpace.metricInner`, `metricNormSq`: the induced scalar product
-  `⟨h, k⟩_g = h_{ab} k^{ab}` and the square `|h|²_g`.
+  `⟨h, k⟩_g = h_{ab} k^{ab}` and the square `|h|²_g`; `metricInnerₗ` is the scalar product as a
+  symmetric nondegenerate `LinearMap.BilinForm`.
 * `PseudoInnerProductSpace.tensorInner`: the induced scalar product `A_{a₁…a_k} B^{a₁…a_k}` of
-  covariant `k`-tensors.
+  covariant `k`-tensors; `tensorInnerₗ` is it as a symmetric `LinearMap.BilinForm`.
 
 ## Main statements
 
@@ -53,6 +55,8 @@ these two facts are equivalent (`exists_symm_metricNormSq_neg_iff`).
   `metricInner_eq_sum_of_inner_eq_zero`: the scalar product in any bases, one per slot, in one
   basis, and in an orthogonal one; `sharpL_coord_eq_dualBasis`: the metric dual basis is the
   raised coordinate functionals.
+* `PseudoInnerProductSpace.isSymm_metricInnerₗ`, `nondegenerate_metricInnerₗ`: the scalar
+  product is a symmetric nondegenerate bilinear form, in every signature.
 * `PseudoInnerProductSpace.metricInner_comm`, `metricInner_transpose`, `metricInner_add_left`,
   `metricInner_smul_right`, …: the scalar product is symmetric and bilinear, and transposing both
   forms does not change it.
@@ -71,7 +75,8 @@ these two facts are equivalent (`exists_symm_metricNormSq_neg_iff`).
   in a positive definite metric the scalar product is positive definite on all bilinear forms.
 * `PseudoInnerProductSpace.exists_symm_metricNormSq_neg_iff`: a symmetric form of negative square
   exists exactly in mixed signature.
-* `PseudoInnerProductSpace.tensorInner_eq_sum_basis`, `tensorInner_comm`,
+* `PseudoInnerProductSpace.metricNormSq_add`: `|S + T|² = |S|² + 2 ⟨S, T⟩_g + |T|²`.
+* `PseudoInnerProductSpace.tensorInner_eq_sum_basis`, `tensorInner_comm`, `tensorInner_add_left`,
   `tensorInner_one_eq_dualPseudoInnerSL`, `tensorInner_two_eq_metricInner`,
   `tensorInner_self_nonneg`: the tensor scalar product is independent of the basis, symmetric,
   the inverse metric on covectors, `metricInner` on two-tensors, and nonnegative in a positive
@@ -84,7 +89,9 @@ whose trace identities need no transpose argument: positivity holds for every bi
 symmetry `⟨h, k⟩ = ⟨k, h⟩` for every pair. Every hypothesis of the positivity statements is
 forced: `exists_symm_metricNormSq_neg_iff` shows that a definite metric is exactly what makes
 `|h|²_g ≥ 0`. The trace `tr (h♯ ∘ k♯)` of the raised forms, without the transpose, is
-`h_{ab} k^{ba}`, which agrees with `⟨h, k⟩_g` when `h` or `k` is symmetric.
+`h_{ab} k^{ba}`, which agrees with `⟨h, k⟩_g` when `h` or `k` is symmetric. The metric trace
+raises with the musical isomorphism `sharpL`; the two raisings agree
+(`symmCompOfNondegenerate_toBilinForm`).
 
 ## References
 
@@ -127,12 +134,6 @@ omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensi
 noncomputable abbrev metricForm : LinearMap.BilinForm ℝ V :=
   (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm
 
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-variable (V) in
-/-- The metric as a real continuous bilinear map. Over `ℝ` the type of `pseudoInnerSL` is
-conjugate-linear in the first slot only up to unfolding; this is its real reading. -/
-noncomputable def metricL : V →L[ℝ] V →L[ℝ] ℝ := pseudoInnerSL
-
 /-- The metric trace `tr_g h = g^{ab} h_{ab}` of a bilinear form: the trace after raising the
 second slot. Positivity is not used. -/
 noncomputable def metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ) : ℝ :=
@@ -170,13 +171,6 @@ omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensi
 theorem metricForm_apply (v w : V) : metricForm v w = pseudoInner ℝ v w :=
   pseudoInnerSL_apply v w
 
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-@[simp]
-theorem metricL_apply (v w : V) : metricL V v w = pseudoInner ℝ v w :=
-  pseudoInnerSL_apply v w
-
-omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
-theorem toBilinForm_metricL : (metricL V).toBilinForm = metricForm := rfl
 
 /-- Raising the second slot against the metric is Mathlib's `symmCompOfNondegenerate`:
 `B.symmCompOfNondegenerate g v = (B v)♯`. -/
@@ -217,6 +211,12 @@ theorem metricTrace_smul (c : ℝ) (h : V →L[ℝ] V →L[ℝ] ℝ) :
 theorem metricTrace_sub (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace (h - k) = metricTrace h - metricTrace k := by
   simp [metricTrace, ContinuousLinearMap.comp_sub]
+
+theorem metricTrace_zero : metricTrace (0 : V →L[ℝ] V →L[ℝ] ℝ) = 0 := by
+  simp [metricTrace]
+
+theorem metricTrace_neg (h : V →L[ℝ] V →L[ℝ] ℝ) : metricTrace (-h) = -metricTrace h := by
+  simp [metricTrace, ContinuousLinearMap.comp_neg]
 
 /-- The metric has trace the dimension, in every signature. -/
 @[simp]
@@ -319,14 +319,6 @@ theorem metricInner_transpose {h k h' k' : V →L[ℝ] V →L[ℝ] ℝ} (hh' : �
     (Module.finBasis ℝ V), Finset.sum_comm]
   simp only [hh', hk']
 
-@[simp]
-theorem metricInner_zero_left (k : V →L[ℝ] V →L[ℝ] ℝ) : metricInner 0 k = 0 := by
-  simp [metricInner_eq_sum_basis (Module.finBasis ℝ V)]
-
-@[simp]
-theorem metricInner_zero_right (h : V →L[ℝ] V →L[ℝ] ℝ) : metricInner h 0 = 0 := by
-  rw [metricInner_comm, metricInner_zero_left]
-
 theorem metricInner_add_left (h h' k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner (h + h') k = metricInner h k + metricInner h' k := by
   simp only [metricInner_eq_sum_basis (Module.finBasis ℝ V), add_apply,
@@ -345,21 +337,45 @@ theorem metricInner_smul_right (a : ℝ) (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner h (a • k) = a * metricInner h k := by
   rw [metricInner_comm, metricInner_smul_left, metricInner_comm]
 
+variable (V) in
+/-- The induced scalar product as a bilinear form on bilinear forms, for Mathlib's
+`LinearMap.BilinForm` API: it is symmetric (`isSymm_metricInnerₗ`) and nondegenerate
+(`nondegenerate_metricInnerₗ`) in every signature. -/
+@[expose] noncomputable def metricInnerₗ : LinearMap.BilinForm ℝ (V →L[ℝ] V →L[ℝ] ℝ) :=
+  LinearMap.mk₂ ℝ metricInner metricInner_add_left metricInner_smul_left metricInner_add_right
+    metricInner_smul_right
+
+@[simp]
+theorem metricInnerₗ_apply (h k : V →L[ℝ] V →L[ℝ] ℝ) : metricInnerₗ V h k = metricInner h k :=
+  rfl
+
+/-- The induced scalar product is symmetric, for all bilinear forms. -/
+theorem isSymm_metricInnerₗ : (metricInnerₗ V).IsSymm :=
+  ⟨metricInner_comm⟩
+
+@[simp]
+theorem metricInner_zero_left (k : V →L[ℝ] V →L[ℝ] ℝ) : metricInner 0 k = 0 :=
+  LinearMap.map_zero₂ (metricInnerₗ V) k
+
+@[simp]
+theorem metricInner_zero_right (h : V →L[ℝ] V →L[ℝ] ℝ) : metricInner h 0 = 0 :=
+  (metricInnerₗ V h).map_zero
+
 theorem metricInner_neg_left (h k : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner (-h) k = -metricInner h k := by
-  rw [← neg_one_smul ℝ h, metricInner_smul_left, neg_one_mul]
+    metricInner (-h) k = -metricInner h k :=
+  LinearMap.map_neg₂ (metricInnerₗ V) h k
 
 theorem metricInner_neg_right (h k : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner h (-k) = -metricInner h k := by
-  rw [metricInner_comm, metricInner_neg_left, metricInner_comm]
+    metricInner h (-k) = -metricInner h k :=
+  (metricInnerₗ V h).map_neg k
 
 theorem metricInner_sub_left (h h' k : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner (h - h') k = metricInner h k - metricInner h' k := by
-  rw [sub_eq_add_neg h h', metricInner_add_left, metricInner_neg_left, sub_eq_add_neg]
+    metricInner (h - h') k = metricInner h k - metricInner h' k :=
+  LinearMap.map_sub₂ (metricInnerₗ V) h h' k
 
 theorem metricInner_sub_right (h k k' : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner h (k - k') = metricInner h k - metricInner h k' := by
-  rw [metricInner_comm, metricInner_sub_left, metricInner_comm k, metricInner_comm k']
+    metricInner h (k - k') = metricInner h k - metricInner h k' :=
+  (metricInnerₗ V h).map_sub k k'
 
 /-- The scalar product against a transpose is the trace of the raised forms: if `k'` is the
 transpose of `k`, then `⟨h, k⟩_g = tr (h♯ ∘ k'♯)`. -/
@@ -447,20 +463,27 @@ theorem metricInner_smulRight_smulRight (α β γ δ : V →L[ℝ] ℝ) :
   rw [metricInner_smulRight_left, dualPseudoInnerSL_apply, dualPseudoInnerSL_apply, hs α γ, hs β δ]
   simp
 
-/-- `⟨h, g⟩_g = tr_g h`, with the metric read as `metricL`. -/
-theorem metricInner_metricL (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner h (metricL V) = metricTrace h := by
-  have hid : (sharpL V).comp (metricL V) = ContinuousLinearMap.id ℝ V := by
-    ext v
-    exact sharpL_pseudoInnerSL v
-  rw [metricInner_eq_trace_sharpL h fun a b ↦ by
-      rw [metricL_apply, metricL_apply, real_pseudoInner_comm],
-    hid, ContinuousLinearMap.comp_id, metricTrace]
+/-- **The induced scalar product is nondegenerate**, in every signature: against `α ⊗ β` it
+reads `h(α♯, β♯)`, and every vector is a `♯`. -/
+theorem nondegenerate_metricInnerₗ : (metricInnerₗ V).Nondegenerate := by
+  have hs (v : V) : sharpL V ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) v) = v :=
+    sharpL_pseudoInnerSL v
+  have hsep : (metricInnerₗ V).SeparatingLeft := fun h hh ↦ by
+    ext a c
+    have hac := hh (((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) a).smulRight
+      ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) c))
+    rwa [metricInnerₗ_apply, metricInner_comm, metricInner_smulRight_left, hs, hs] at hac
+  exact ⟨hsep, fun k hk ↦ hsep k fun h ↦ by rw [metricInnerₗ_apply, metricInner_comm]; exact hk h⟩
 
 /-- `⟨h, g⟩_g = tr_g h`. -/
 theorem metricInner_pseudoInnerSL (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricInner h (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = metricTrace h :=
-  metricInner_metricL h
+    metricInner h (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = metricTrace h := by
+  have hid : (sharpL V).comp (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = ContinuousLinearMap.id ℝ V := by
+    ext v
+    exact sharpL_pseudoInnerSL v
+  rw [metricInner_eq_trace_sharpL h fun a b ↦ by
+      rw [real_pseudoInnerSL_apply, real_pseudoInnerSL_apply, real_pseudoInner_comm],
+    hid, ContinuousLinearMap.comp_id, metricTrace]
 
 /-- The metric square of a multiple of the metric: `|a g|² = a² n`, in every signature. -/
 theorem metricNormSq_smul_pseudoInnerSL (a : ℝ) :
@@ -484,6 +507,19 @@ theorem metricNormSq_smul_pseudoInnerSL_add (a : ℝ) (S : V →L[ℝ] V →L[�
 theorem metricNormSq_smul (a : ℝ) (S : V →L[ℝ] V →L[ℝ] ℝ) :
     metricNormSq (a • S) = a ^ 2 * metricNormSq S := by
   rw [metricNormSq, metricInner_smul_left, metricInner_smul_right, metricNormSq]
+  ring
+
+theorem metricNormSq_zero : metricNormSq (0 : V →L[ℝ] V →L[ℝ] ℝ) = 0 :=
+  metricInner_zero_left 0
+
+theorem metricNormSq_neg (S : V →L[ℝ] V →L[ℝ] ℝ) : metricNormSq (-S) = metricNormSq S := by
+  rw [metricNormSq, metricInner_neg_left, metricInner_neg_right, neg_neg, metricNormSq]
+
+/-- The metric square of a sum: `|S + T|² = |S|² + 2 ⟨S, T⟩_g + |T|²`, in every signature. -/
+theorem metricNormSq_add (S T : V →L[ℝ] V →L[ℝ] ℝ) :
+    metricNormSq (S + T) = metricNormSq S + 2 * metricInner S T + metricNormSq T := by
+  rw [metricNormSq, metricInner_add_left, metricInner_add_right, metricInner_add_right,
+    metricInner_comm T S, ← metricNormSq, ← metricNormSq]
   ring
 
 
@@ -774,16 +810,16 @@ theorem exists_symm_metricNormSq_neg (hind : 0 < index V) (hco : 0 < coindex V) 
     have hq : pseudoInner ℝ u w ^ 2 / pseudoInner ℝ u u ≤ 0 :=
       div_nonpos_iff.mpr (Or.inl ⟨sq_nonneg _, hu.le⟩)
     linarith
-  refine ⟨(metricL V u).smulRight (metricL V w') + (metricL V w').smulRight (metricL V u),
-    fun a b ↦ ?_, ?_⟩
-  · simp only [add_apply, ContinuousLinearMap.smulRight_apply,
-      smul_apply, metricL_apply, smul_eq_mul]
+  set g : V →L[ℝ] V →L[ℝ] ℝ := pseudoInnerSL
+  have hi (v w : V) : g v w = pseudoInner ℝ v w := pseudoInnerSL_apply v w
+  refine ⟨(g u).smulRight (g w') + (g w').smulRight (g u), fun a b ↦ ?_, ?_⟩
+  · simp only [add_apply, ContinuousLinearMap.smulRight_apply, smul_apply, hi, smul_eq_mul]
     ring
-  · have hs (v : V) : sharpL V (metricL V v) = v := sharpL_pseudoInnerSL v
+  · have hs (v : V) : sharpL V (g v) = v := sharpL_pseudoInnerSL v
     rw [metricNormSq, metricInner_add_left, metricInner_smulRight_left,
       metricInner_smulRight_left, hs, hs]
-    simp only [add_apply, ContinuousLinearMap.smulRight_apply,
-      smul_apply, metricL_apply, smul_eq_mul, huw', real_pseudoInner_comm u w']
+    simp only [add_apply, ContinuousLinearMap.smulRight_apply, smul_apply, hi, smul_eq_mul, huw',
+      real_pseudoInner_comm u w']
     nlinarith [mul_neg_of_neg_of_pos hu hw'w']
 
 /-- **The sign of the metric square detects mixed signature.** A symmetric form of negative
@@ -870,6 +906,88 @@ theorem tensorInner_comm {k : ℕ} (A B : MultilinearMap (RingHom.id ℝ) (fun _
       (metricForm.dualBasis toBilinForm_nondegenerate (Module.finBasis ℝ V)),
     LinearMap.BilinForm.dualBasis_dualBasis _ toBilinForm_isSymm, tensorInner]
   exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_add_left {k : ℕ}
+    (A A' B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner (A + A') B = tensorInner A B + tensorInner A' B := by
+  simp only [tensorInner, add_apply, add_mul, Finset.sum_add_distrib]
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_add_right {k : ℕ}
+    (A B B' : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner A (B + B') = tensorInner A B + tensorInner A B' := by
+  rw [tensorInner_comm, tensorInner_add_left, tensorInner_comm B, tensorInner_comm B']
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_smul_left {k : ℕ} (a : ℝ)
+    (A B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner (a • A) B = a * tensorInner A B := by
+  simp only [tensorInner, smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_smul_right {k : ℕ} (a : ℝ)
+    (A B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner A (a • B) = a * tensorInner A B := by
+  rw [tensorInner_comm, tensorInner_smul_left, tensorInner_comm]
+
+variable (V) in
+/-- The tensor scalar product as a symmetric bilinear form on covariant `k`-tensors
+(`isSymm_tensorInnerₗ`). At degree two it is `metricInnerₗ` read on multilinear maps
+(`tensorInner_two_eq_metricInner`): the two carriers are kept because `metricInner` is stated on
+the continuous bilinear forms that the geometry consumes. -/
+@[expose] noncomputable def tensorInnerₗ (k : ℕ) :
+    LinearMap.BilinForm ℝ (MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :=
+  LinearMap.mk₂ ℝ tensorInner tensorInner_add_left tensorInner_smul_left tensorInner_add_right
+    tensorInner_smul_right
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+@[simp]
+theorem tensorInnerₗ_apply {k : ℕ} (A B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInnerₗ V k A B = tensorInner A B :=
+  rfl
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem isSymm_tensorInnerₗ (k : ℕ) : (tensorInnerₗ V k).IsSymm :=
+  ⟨tensorInner_comm⟩
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+@[simp]
+theorem tensorInner_zero_left {k : ℕ} (B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner 0 B = 0 :=
+  LinearMap.map_zero₂ (tensorInnerₗ V k) B
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+@[simp]
+theorem tensorInner_zero_right {k : ℕ}
+    (A : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) : tensorInner A 0 = 0 :=
+  (tensorInnerₗ V k A).map_zero
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+@[simp]
+theorem tensorInner_neg_left {k : ℕ}
+    (A B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner (-A) B = -tensorInner A B :=
+  LinearMap.map_neg₂ (tensorInnerₗ V k) A B
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+@[simp]
+theorem tensorInner_neg_right {k : ℕ}
+    (A B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner A (-B) = -tensorInner A B :=
+  (tensorInnerₗ V k A).map_neg B
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_sub_left {k : ℕ}
+    (A A' B : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner (A - A') B = tensorInner A B - tensorInner A' B :=
+  LinearMap.map_sub₂ (tensorInnerₗ V k) A A' B
+
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] in
+theorem tensorInner_sub_right {k : ℕ}
+    (A B B' : MultilinearMap (RingHom.id ℝ) (fun _ : Fin k ↦ V) ℝ) :
+    tensorInner A (B - B') = tensorInner A B - tensorInner A B' :=
+  (tensorInnerₗ V k A).map_sub B B'
 
 /-- On two-tensors the tensor scalar product is `metricInner`. -/
 theorem tensorInner_two_eq_metricInner {h k : V →L[ℝ] V →L[ℝ] ℝ}

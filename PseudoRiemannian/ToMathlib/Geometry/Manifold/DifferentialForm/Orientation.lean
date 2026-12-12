@@ -31,13 +31,13 @@ carries a nowhere-vanishing continuous top form.
 * `Manifold.IsOrientationOn.exists_differentialForm_zero`: on a paracompact Hausdorff manifold,
   an orientation on an open `U` is, on a closed `s ⊆ U`, the sign of a continuous top form.
 * `VectorBundleOrientation.nonempty_iff_exists_ne_zero`: orientability is the existence of a
-  nowhere-vanishing continuous top form (Bourbaki, *Variétés* 10.2.4; O'Neill 7.20).
+  nowhere-vanishing continuous top form (Bourbaki, *Variétés* 10.2.4; O'Neill, Exercise 7.8).
 
 ## References
 
 * N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.2.3 and
   10.2.4.
-* B. O'Neill, *Semi-Riemannian Geometry*, 7.20.
+* B. O'Neill, *Semi-Riemannian Geometry*, Exercise 7.8.
 -/
 
 @[expose] public section
@@ -187,9 +187,9 @@ theorem VectorBundleOrientation.exists_iff_isOrientationOn
 omit [Fact (finrank ℝ E = n)] in
 /-- **An orientation is the sign of a continuous top form** (Bourbaki, *Variétés* 10.2.4): on a
 paracompact Hausdorff manifold with corners, an orientation `o` on an open `U` signs frames, on
-any closed `s ⊆ U`, as one continuous top form `μ` on `M` does. Beats the smooth version
-`Manifold.IsOrientationOn.exists_differentialForm` by asking paracompactness instead of
-`σ`-compactness and no smoothness of `M` beyond `C¹`. -/
+any closed `s ⊆ U`, as one continuous top form `μ` on `M` does. The smooth version
+`Manifold.IsOrientationOn.exists_differentialForm` gives a smooth form on a `σ`-compact smooth
+manifold; this one asks paracompactness and `C¹` only, and gives a continuous form. -/
 theorem Manifold.IsOrientationOn.exists_differentialForm_zero [T2Space M] [ParacompactSpace M]
     [Fact (finrank ℝ E = n)] {o : M → _root_.Orientation ℝ E (Fin n)} {U s : Set M}
     (ho : Manifold.IsOrientationOn I o U) (hU : IsOpen U) (hs : IsClosed s) (hsU : s ⊆ U) :
@@ -233,9 +233,9 @@ theorem Manifold.IsOrientationOn.exists_differentialForm_zero [T2Space M] [Parac
 
 omit [Fact (finrank ℝ E = n)] in
 /-- **Orientable iff a nowhere-vanishing continuous top form exists** (Bourbaki, *Variétés*
-10.2.4; O'Neill 7.20). Beats O'Neill (smooth semi-Riemannian manifolds) and
-`Manifold.exists_isOrientationOn_univ_iff` (`σ`-compact, `C^∞`, smooth forms): a paracompact
-Hausdorff `C¹` manifold with corners, and a continuous form. -/
+10.2.4; O'Neill, Exercise 7.8, (i) ⇔ (iii), with a continuous form), on a paracompact Hausdorff
+`C¹` manifold with corners. It is incomparable with `Manifold.exists_isOrientationOn_univ_iff`,
+which gives a smooth form on a `σ`-compact smooth manifold. -/
 theorem VectorBundleOrientation.nonempty_iff_exists_ne_zero [T2Space M] [ParacompactSpace M]
     (hn : finrank ℝ E = n) :
     Nonempty (VectorBundleOrientation E (TangentSpace I : M → Type _) (Fin n)) ↔

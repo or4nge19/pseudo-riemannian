@@ -34,6 +34,7 @@ periodic. On a manifold modelled on a Banach space they are Mathlib's continuous
 * `IsMComplete.forall_maximalIntegralCurve_eq_self_iff`: the fixed points of the flow are the
   zeros of `v`.
 * `IsMComplete.periodic_maximalIntegralCurve_of_eq`: an orbit that revisits a point is periodic.
+* `IsMComplete.toFlow_neg`: the flow of `-v` is the reversed flow.
 * `exist_isMIntegralCurve_of_compactSpace`, `exist_global_flow_of_compactSpace`: fields on compact
   manifolds are complete, with the statements of Mathlib PR #26395.
 
@@ -45,7 +46,11 @@ group law, the action and periodicity hold with corners, where Mathlib's
 `IsMIntegralCurve.periodic_of_eq` asks for no boundary. `IsMComplete.toFlow` needs joint
 continuity of the flow (`continuousOn_maximalIntegralCurve`), which holds with corners for fields
 tangent to the boundary; completeness forces tangency
-(`Manifold.isTangentToBoundary_of_isMComplete`).
+(`Manifold.isTangentToBoundary_of_isMComplete`). That continuity is proved on Banach manifolds
+only, so `IsMComplete.addAction`, `IsMComplete.flowEquiv` and `IsMComplete.flowHom` give the
+algebraic flow without `CompleteSpace E`; on a Banach manifold they are the readouts of
+`IsMComplete.toFlow` (`IsMComplete.toFlow_toAddAction`,
+`IsMComplete.toEquiv_toHomeomorph_toFlow`).
 
 ## References
 
@@ -146,6 +151,23 @@ def flowEquiv (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) : M ≃ M :=
 @[simp] lemma flowEquiv_apply (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) (x : M) :
     hc.flowEquiv hv t x = maximalIntegralCurve v x t := rfl
 
+@[simp] lemma flowEquiv_symm_apply (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ)
+    (x : M) : (hc.flowEquiv hv t).symm x = maximalIntegralCurve v x (-t) := rfl
+
+/-- The inverse of the time-`t` map is the time-`(-t)` map. -/
+lemma flowEquiv_neg (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (t : ℝ) :
+    hc.flowEquiv hv (-t) = (hc.flowEquiv hv t).symm :=
+  Equiv.ext fun _ ↦ rfl
+
+@[simp] lemma flowEquiv_zero (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) :
+    hc.flowEquiv hv 0 = Equiv.refl M :=
+  Equiv.ext (maximalIntegralCurve_zero v)
+
+/-- The group law `φ_{s + t} = φ_s ∘ φ_t` for the time-`t` bijections. -/
+lemma flowEquiv_add (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) (s t : ℝ) :
+    hc.flowEquiv hv (s + t) = (hc.flowEquiv hv t).trans (hc.flowEquiv hv s) :=
+  Equiv.ext (hc.maximalIntegralCurve_add hv s t)
+
 /-- The permutation representation of the flow, the additive hom
 `ℝ →+ Additive (Equiv.Perm M)` attached to the action (`AddAction.toPermHom`). -/
 def flowHom (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : ℝ →+ Additive (Equiv.Perm M) :=
@@ -192,6 +214,22 @@ def toFlow [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) : Flow 
 
 @[simp] theorem toFlow_apply [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v))
     (t : ℝ) (x : M) : hc.toFlow hv t x = maximalIntegralCurve v x t := rfl
+
+/-- The additive action of the flow is `IsMComplete.addAction`. -/
+theorem toFlow_toAddAction [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) :
+    (hc.toFlow hv).toAddAction = hc.addAction hv :=
+  rfl
+
+/-- The time-`t` homeomorphism of the flow is the time-`t` bijection `IsMComplete.flowEquiv`. -/
+theorem toEquiv_toHomeomorph_toFlow [CompleteSpace E] (hc : IsMComplete v)
+    (hv : CMDiff 1 (T% v)) (t : ℝ) :
+    ((hc.toFlow hv).toHomeomorph t).toEquiv = hc.flowEquiv hv t :=
+  rfl
+
+/-- **The reversed flow is the flow of `-v`.** -/
+theorem toFlow_neg [CompleteSpace E] (hc : IsMComplete v) (hv : CMDiff 1 (T% v)) :
+    hc.neg.toFlow hv.neg_section = (hc.toFlow hv).reverse :=
+  Flow.ext fun t x ↦ maximalIntegralCurve_neg hv x t
 
 end IsMComplete
 

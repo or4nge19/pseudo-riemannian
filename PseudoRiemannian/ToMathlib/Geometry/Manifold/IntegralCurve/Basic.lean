@@ -49,7 +49,8 @@ finite set of breaks.
   along the curve.
 * `velocityWithin_univ`, `velocityWithin_of_mem_nhds`: the velocity within `univ`, or within a
   neighbourhood, is the velocity.
-* `velocityWithin_comp_left`: the chain rule within a parameter set.
+* `velocityWithin_comp_left`, `velocityWithin_comp`: the chain rule within a parameter set, for a
+  map and for a change of parameter.
 * `IsMIntegralCurveOn.velocityWithin_eq`: the velocity within `s` of an integral curve on `s` is
   the field.
 
@@ -166,6 +167,69 @@ theorem velocityWithin_comp_left {φ : M → M'} {γ : 𝕜 → M} {s : Set 𝕜
     (velocityWithin I' (φ ∘ γ) s t).2 = mfderiv I I' φ (γ t) (velocityWithin I γ s t).2 := by
   simp only [velocityWithin, mfderiv_comp_mfderivWithin t hφ hγ
     (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs), ContinuousLinearMap.comp_apply]
+
+/-- The velocity within `s` depends only on the germ of the curve within `s` and its value at the
+point. -/
+theorem Filter.EventuallyEq.velocityWithin_eq {γ₁ γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hL : γ₁ =ᶠ[𝓝[s] t] γ) (ht : γ₁ t = γ t) :
+    velocityWithin I γ₁ s t = velocityWithin I γ s t := by
+  refine TotalSpace.ext ht ?_
+  simp only [velocityWithin]
+  rw [hL.mfderivWithin_eq ht]
+  rfl
+
+theorem Filter.EventuallyEq.velocityWithin_eq_of_mem {γ₁ γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hL : γ₁ =ᶠ[𝓝[s] t] γ) (ht : t ∈ s) : velocityWithin I γ₁ s t = velocityWithin I γ s t :=
+  hL.velocityWithin_eq (mem_of_mem_nhdsWithin ht hL :)
+
+/-- The velocity within `s` depends only on the curve on `s` and its value at the point. -/
+theorem velocityWithin_congr {γ₁ γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (hL : ∀ u ∈ s, γ₁ u = γ u)
+    (ht : γ₁ t = γ t) : velocityWithin I γ₁ s t = velocityWithin I γ s t :=
+  (Filter.eventuallyEq_of_mem self_mem_nhdsWithin hL).velocityWithin_eq ht
+
+/-- The velocity within `s` at a point of `s` depends only on the curve on `s`. -/
+theorem velocityWithin_congr_of_mem {γ₁ γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (hL : ∀ u ∈ s, γ₁ u = γ u) (ht : t ∈ s) : velocityWithin I γ₁ s t = velocityWithin I γ s t :=
+  velocityWithin_congr hL (hL t ht)
+
+/-- Intersecting the parameter set with a neighbourhood of `t` does not change the velocity within
+it. -/
+theorem velocityWithin_inter {γ : 𝕜 → M} {s u : Set 𝕜} {t : 𝕜} (hu : u ∈ 𝓝 t) :
+    velocityWithin I γ (s ∩ u) t = velocityWithin I γ s t := by
+  simp only [velocityWithin, mfderivWithin_inter hu]
+
+/-- Parameter sets that agree near `t` give the same velocity at `t`. -/
+theorem velocityWithin_congr_set {γ : 𝕜 → M} {s u : Set 𝕜} {t : 𝕜} (h : s =ᶠ[𝓝 t] u) :
+    velocityWithin I γ s t = velocityWithin I γ u t := by
+  simp only [velocityWithin, mfderivWithin_congr_set h]
+
+/-- A constant curve has zero velocity within every parameter set. -/
+@[simp] theorem velocityWithin_const (x : M) (s : Set 𝕜) (t : 𝕜) :
+    velocityWithin I (fun _ : 𝕜 ↦ x) s t = ⟨x, 0⟩ := by
+  simp only [velocityWithin, mfderivWithin_const, zero_apply]
+
+/-- At a parameter where the curve is not differentiable within `s`, its velocity within `s` is
+zero. -/
+theorem velocityWithin_of_not_mdifferentiableWithinAt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (h : ¬MDifferentiableWithinAt 𝓘(𝕜) I γ s t) : velocityWithin I γ s t = ⟨γ t, 0⟩ := by
+  simp only [velocityWithin, mfderivWithin_zero_of_not_mdifferentiableWithinAt h, zero_apply]
+
+/-- **Reparametrization within parameter sets**: for `φ` mapping `s` into `u`, the velocity within
+`s` of `γ ∘ φ` is the derivative within `s` of `φ` times the velocity within `u` of `γ`, at every
+parameter where `s` is a set of unique differentiability. -/
+theorem velocityWithin_comp {γ : 𝕜 → M} {φ : 𝕜 → 𝕜} {s u : Set 𝕜} {t : 𝕜}
+    (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ u (φ t)) (hφ : DifferentiableWithinAt 𝕜 φ s t)
+    (hsu : Set.MapsTo φ s u) (hs : UniqueDiffWithinAt 𝕜 s t) :
+    (velocityWithin I (γ ∘ φ) s t).2 = derivWithin φ s t • (velocityWithin I γ u (φ t)).2 := by
+  have hφ' : mfderivWithin 𝓘(𝕜) 𝓘(𝕜) φ s t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
+      derivWithin φ s t • (fromTangentSpace (𝕜 := 𝕜) (φ t)).symm 1 := by
+    rw [mfderivWithin_eq_fderivWithin]
+    exact (mul_one (derivWithin φ s t)).symm
+  simp only [velocityWithin, mfderivWithin_comp t hγ
+    (mdifferentiableWithinAt_iff_differentiableWithinAt.mpr hφ) hsu.subset_preimage
+    (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs), ContinuousLinearMap.comp_apply, hφ',
+    map_smul]
+  rfl
 
 variable [IsManifold I 1 M]
 

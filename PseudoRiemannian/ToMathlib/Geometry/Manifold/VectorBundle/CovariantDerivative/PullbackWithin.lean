@@ -40,6 +40,8 @@ the atlas computes the same operator, and on a neighbourhood of `x` it is the pu
 * `CovariantDerivative.pullbackWithin_add`, `CovariantDerivative.pullbackWithin_smul`: additivity
   and the Leibniz rule within `u`.
 * `CovariantDerivative.pullbackWithin_comp`: the chain rule within `u`.
+* `CovariantDerivative.pullbackWithin_comp_right`: precomposition with a map, the
+  reparametrization rule.
 * `CovariantDerivative.pullbackWithin_eq_of_mem_baseSet`: chart independence.
 * `CovariantDerivative.eq_pullbackWithin_of_add_of_smul_of_comp`: the covariant derivative within
   `u` is the unique operator satisfying additivity, the Leibniz rule and the chain rule.
@@ -60,8 +62,8 @@ its scalar Leibniz rule and a frame.
 
 The operator beats O'Neill's induced covariant derivative (Proposition 3.18, smooth curves in a
 semi-Riemannian manifold) by acting within any parameter set, along any map, on any vector bundle
-with any connection, and beats `CovariantDerivative.covDerivAlong` (global `C¹` curves) by needing
-no regularity to be defined.
+with any connection: its laws hold within every set of unique differentiability, at the ends of
+closed intervals and at corners.
 
 ## References
 
@@ -189,6 +191,19 @@ theorem MDifferentiableWithinAt.sub_section_along
     (by simp only [Pi.sub_apply, map_sub])⟩
 
 omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
+/-- The negative of a section along `f` differentiable within `u` at `x` is differentiable
+there. -/
+theorem MDifferentiableWithinAt.neg_section_along
+    (hσ : MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u x) :
+    MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, -σ y⟩ : TotalSpace F V)) u x := by
+  rw [Bundle.Trivialization.mdifferentiableWithinAt_totalSpace_iff_trivializationAt] at hσ ⊢
+  exact ⟨hσ.1, hσ.2.neg.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y ↦ by simp only [Pi.neg_apply, map_neg])
+    (by simp only [Pi.neg_apply, map_neg])⟩
+
+omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
 /-- A section along `f` differentiable within `u` at `x`, multiplied by a function
 differentiable within `u` at `x`, is differentiable there. -/
 theorem MDifferentiableWithinAt.smul_section_along {g : N → 𝕜}
@@ -201,6 +216,26 @@ theorem MDifferentiableWithinAt.smul_section_along {g : N → 𝕜}
   exact ⟨hσ.1, (hg.smul hσ.2).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y ↦ by simp only [map_smul])
     (by simp only [map_smul])⟩
+
+omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)] in
+/-- Finite sums of sections along `f` differentiable within `u` at `x` are differentiable
+there. -/
+theorem MDifferentiableWithinAt.sum_section_along {ι : Type*} {s : Finset ι}
+    {σ : ι → Π y, V (f y)} (hf : MDifferentiableWithinAt J I f u x)
+    (hσ : ∀ i ∈ s, MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, σ i y⟩ : TotalSpace F V)) u x) :
+    MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, (∑ i ∈ s, σ i) y⟩ : TotalSpace F V)) u x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty, Pi.zero_apply]
+    rw [Bundle.Trivialization.mdifferentiableWithinAt_totalSpace_iff_trivializationAt]
+    exact ⟨hf, by simpa only [map_zero] using mdifferentiableWithinAt_const (c := (0 : F))⟩
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi, Pi.add_apply]
+    exact (hσ i (Finset.mem_insert_self i s)).add_section_along
+      (ih fun j hj ↦ hσ j (Finset.mem_insert_of_mem hj))
 
 end SectionsAlong
 
@@ -331,6 +366,120 @@ theorem pullbackWithin_subset {u' : Set N} {σ : Π y, V (f y)} (huu' : u ⊆ u'
     ((mdifferentiableWithinAt_totalSpace I _).1 hσ).1
   unfold pullbackWithin
   simp only [mvfderivWithin, mfderivWithin_subset huu' hu hφ, mfderivWithin_subset huu' hu hf]
+
+/-- The covariant derivative within `u` commutes with negation; no differentiability of the
+section is needed. -/
+theorem pullbackWithin_neg (σ : Π y, V (f y)) (hu : UniqueMDiffWithinAt J u x) :
+    cov.pullbackWithin J f u (-σ) x = -cov.pullbackWithin J f u σ x := by
+  have hc := Bundle.Trivialization.mdifferentiableAt_symmL_trivializationAt (I := I) (V := V)
+    (𝕜 := 𝕜) (f x) ((trivializationAt F V (f x)).continuousLinearMapAt 𝕜 (f x) (σ x))
+  have hcoord : (fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt 𝕜 (f y) ((-σ) y)) =
+      -fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt 𝕜 (f y) (σ y) := by
+    funext y
+    simp
+  have hconst : (fun y ↦ (trivializationAt F V (f x)).symmL 𝕜 y
+      ((trivializationAt F V (f x)).continuousLinearMapAt 𝕜 (f x) ((-σ) x))) =
+      (-1 : 𝕜) • fun y ↦ (trivializationAt F V (f x)).symmL 𝕜 y
+        ((trivializationAt F V (f x)).continuousLinearMapAt 𝕜 (f x) (σ x)) := by
+    funext y
+    simp
+  unfold pullbackWithin
+  rw [hcoord, mvfderivWithin_neg hu, hconst, cov.isCovariantDerivativeOnUniv.smul_const (-1) hc]
+  simp only [ContinuousLinearMap.comp_neg, neg_smul, one_smul, ContinuousLinearMap.neg_comp,
+    neg_add]
+
+/-- The covariant derivative within `u` is subtractive on sections differentiable within `u`. -/
+theorem pullbackWithin_sub {σ τ : Π y, V (f y)} (hu : UniqueMDiffWithinAt J u x)
+    (hσ : MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u x)
+    (hτ : MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, τ y⟩ : TotalSpace F V)) u x) :
+    cov.pullbackWithin J f u (σ - τ) x =
+      cov.pullbackWithin J f u σ x - cov.pullbackWithin J f u τ x := by
+  rw [sub_eq_add_neg, cov.pullbackWithin_add (τ := -τ) hu hσ hτ.neg_section_along,
+    cov.pullbackWithin_neg τ hu, sub_eq_add_neg]
+
+/-- The covariant derivative within `u` of a finite sum of sections differentiable within `u` is
+the sum of the covariant derivatives. -/
+theorem pullbackWithin_sum {ι : Type*} (s : Finset ι) {σ : ι → Π y, V (f y)}
+    (hu : UniqueMDiffWithinAt J u x)
+    (hσ : ∀ i ∈ s, MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun y ↦ (⟨f y, σ i y⟩ : TotalSpace F V)) u x) :
+    cov.pullbackWithin J f u (∑ i ∈ s, σ i) x = ∑ i ∈ s, cov.pullbackWithin J f u (σ i) x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp only [Finset.sum_empty, pullbackWithin_zero]
+  | insert i s hi ih =>
+    have hi' := hσ i (Finset.mem_insert_self i s)
+    have hs : ∀ j ∈ s, MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+        (fun y ↦ (⟨f y, σ j y⟩ : TotalSpace F V)) u x :=
+      fun j hj ↦ hσ j (Finset.mem_insert_of_mem hj)
+    rw [Finset.sum_insert hi, Finset.sum_insert hi, cov.pullbackWithin_add hu hi'
+      (MDifferentiableWithinAt.sum_section_along
+        ((mdifferentiableWithinAt_totalSpace I _).1 hi').1 hs), ih hs]
+
+/-- Adding the point to `u` does not change the covariant derivative within `u` at the point. -/
+theorem pullbackWithin_insert (σ : Π y, V (f y)) :
+    cov.pullbackWithin J f (insert x u) σ x = cov.pullbackWithin J f u σ x := by
+  have h : insert x u =ᶠ[𝓝[{x}ᶜ] x] u :=
+    eventually_mem_nhdsWithin.mono fun y hy ↦ (or_iff_right hy : y = x ∨ y ∈ u ↔ y ∈ u)
+  unfold pullbackWithin
+  simp only [mvfderivWithin, mfderivWithin_congr_set' x h]
+
+/-- Within a neighbourhood of `x`, the covariant derivative within the set is the one within
+`univ`. -/
+theorem pullbackWithin_of_mem_nhds (σ : Π y, V (f y)) (hu : u ∈ 𝓝 x) :
+    cov.pullbackWithin J f u σ x = cov.pullbackWithin J f univ σ x := by
+  unfold pullbackWithin
+  simp only [mvfderivWithin, mfderivWithin_of_mem_nhds hu, mfderivWithin_univ]
+
+/-- Intersecting `u` with a neighbourhood of `x` does not change the covariant derivative within
+it. -/
+theorem pullbackWithin_inter (σ : Π y, V (f y)) {w : Set N} (hw : w ∈ 𝓝 x) :
+    cov.pullbackWithin J f (u ∩ w) σ x = cov.pullbackWithin J f u σ x := by
+  unfold pullbackWithin
+  simp only [mvfderivWithin, mfderivWithin_inter hw]
+
+/-- Sets that agree near `x` give the same covariant derivative within them. -/
+theorem pullbackWithin_congr_set (σ : Π y, V (f y)) {u' : Set N} (h : u =ᶠ[𝓝 x] u') :
+    cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u' σ x := by
+  unfold pullbackWithin
+  simp only [mvfderivWithin, mfderivWithin_congr_set h]
+
+section CompRight
+
+variable {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
+  {H'' : Type*} [TopologicalSpace H''] {K : ModelWithCorners 𝕜 E'' H''}
+  {P : Type*} [TopologicalSpace P] [ChartedSpace H'' P]
+
+/-- **Precomposition with a map**: along `f ∘ g`, the covariant derivative within `w` of `σ ∘ g`
+is the covariant derivative within `u` of `σ` at `g y` composed with the derivative of `g` within
+`w`, for `g` mapping `w` into `u`. For curves it is the reparametrization rule. -/
+theorem pullbackWithin_comp_right {g : P → N} {w : Set P} {y : P} {σ : Π z, V (f z)}
+    (hw : UniqueMDiffWithinAt K w y) (hg : MDifferentiableWithinAt K J g w y)
+    (hwu : MapsTo g w u)
+    (hσ : MDifferentiableWithinAt J (I.prod 𝓘(𝕜, F))
+      (fun z ↦ (⟨f z, σ z⟩ : TotalSpace F V)) u (g y)) :
+    cov.pullbackWithin K (f ∘ g) w (fun z ↦ σ (g z)) y =
+      cov.pullbackWithin J f u σ (g y) ∘L mfderivWithin K J g w y := by
+  have hφ :=
+    Bundle.Trivialization.mdifferentiableWithinAt_continuousLinearMapAt_trivializationAt hσ
+  have hf : MDifferentiableWithinAt J I f u (g y) :=
+    ((mdifferentiableWithinAt_totalSpace I _).1 hσ).1
+  have hd : mvfderivWithin K (fun z ↦ (trivializationAt F V (f (g y))).continuousLinearMapAt 𝕜
+        (f (g z)) (σ (g z))) w y =
+      (mvfderivWithin J (fun z ↦ (trivializationAt F V (f (g y))).continuousLinearMapAt 𝕜
+        (f z) (σ z)) u (g y)).comp (mfderivWithin K J g w y) :=
+    mvfderivWithin_comp y hφ hg hwu hw
+  have hm : mfderivWithin K I (f ∘ g) w y =
+      (mfderivWithin J I f u (g y)).comp (mfderivWithin K J g w y) :=
+    mfderivWithin_comp y hf hg hwu hw
+  unfold pullbackWithin
+  simp only [Function.comp_apply]
+  rw [hd, hm, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_assoc,
+    ContinuousLinearMap.comp_assoc]
+
+end CompRight
 
 /-! ### Finite rank: the chain rule and chart independence -/
 
@@ -469,6 +618,11 @@ theorem pullbackWithin_eq_pullback (f : C^1⟮J, N; I, M⟯) (hu : u ∈ 𝓝 x)
   congr 1
   ext a
   exact (Pullback.symmL_trivializationAt (𝕜 := 𝕜) f x x _).symm
+
+/-- Within `univ`, the covariant derivative along a `C¹` map is the pullback connection. -/
+theorem pullbackWithin_univ (f : C^1⟮J, N; I, M⟯) (σ : Π x : N, ((f : N → M) *ᵖ V) x) :
+    cov.pullbackWithin J f univ σ x = cov.pullback f σ x :=
+  cov.pullbackWithin_eq_pullback f univ_mem σ
 
 /-- **The pullback connection within a set is characterized by its axioms** (O'Neill,
 Proposition 3.18, along any map and within any set). Let `D` assign to each section along `f` a

@@ -17,7 +17,7 @@ A `W`-valued density on a real vector space `V` is a function of frames `b : ι 
 differential-form definitions; Bourbaki, *Variétés* 10.1.5 and 10.3.3). When `finrank ℝ V = card ι`
 the densities form a line: a density is determined by its value on one basis, it vanishes on the
 degenerate frames, and it is `ofOrientation o φ` for one top-degree map `φ`, for any orientation
-`o`. This file develops that structure, the polar decomposition `ρ = ‖ρ‖ • unit ρ` of a
+`o`. This file develops that structure, the polar decomposition `ρ b = ρ.norm b • ρ.unit` of a
 vector-valued density, the ratio of two real densities, the volume density of a bilinear form, and
 pullbacks and products.
 
@@ -26,6 +26,7 @@ pullbacks and products.
 * `Module.Density.evalEquiv`: evaluation at a basis, a linear equivalence onto `W`.
 * `Module.Density.orientationEquiv`: top-degree alternating maps are densities, against any
   orientation (Bourbaki, *Variétés* 10.3.3).
+* `Module.Density.domDomCongrₗ`: reindexing the frames, as a linear equivalence.
 
 ## Main statements
 
@@ -33,7 +34,7 @@ pullbacks and products.
 * `Module.Density.map_eq_zero_of_not_linearIndependent`: densities vanish on degenerate frames.
 * `Module.Density.ofTwisted_eq`: a twisted form gives the same density against every orientation.
 * `Module.Density.unit_eq`, `Module.Density.unit_smul_norm`: the direction of a density does not
-  depend on the frame, and `ρ b = ‖ρ‖ b • unit ρ`.
+  depend on the frame, and `ρ b = ρ.norm b • ρ.unit`.
 * `Module.Density.ratio_smul_self`: `σ = (σ / ρ) • ρ` for `ρ ≠ 0`.
 * `Module.Density.ofBilin_apply`: the volume density of a bilinear form is
   `b ↦ √|det (g (b i) (b j))|` (O'Neill 7.19), and it vanishes exactly for a degenerate form
@@ -91,6 +92,16 @@ theorem coe_mk (f : (ι → V) → W) (h) : ⇑(⟨f, h⟩ : Module.Density V W 
 theorem ext {ρ σ : Module.Density V W ι} (h : ∀ b, ρ b = σ b) : ρ = σ :=
   DFunLike.ext _ _ h
 
+theorem coe_injective : Function.Injective (DFunLike.coe : Module.Density V W ι → (ι → V) → W) :=
+  DFunLike.coe_injective
+
+@[norm_cast]
+theorem coe_inj {ρ σ : Module.Density V W ι} : ⇑ρ = ⇑σ ↔ ρ = σ :=
+  DFunLike.coe_fn_eq
+
+instance instInhabited : Inhabited (Module.Density V W ι) :=
+  ⟨0⟩
+
 @[simp, norm_cast]
 theorem coe_zero : ⇑(0 : Module.Density V W ι) = 0 :=
   rfl
@@ -133,6 +144,34 @@ theorem domDomCongr_apply {ι' : Type*} (σ : ι ≃ ι') (ρ : Module.Density V
     ρ.domDomCongr σ b = ρ (b ∘ ⇑σ) :=
   rfl
 
+@[simp]
+theorem domDomCongr_refl (ρ : Module.Density V W ι) : ρ.domDomCongr (Equiv.refl ι) = ρ :=
+  rfl
+
+theorem domDomCongr_trans {ι' ι'' : Type*} (σ : ι ≃ ι') (σ' : ι' ≃ ι'')
+    (ρ : Module.Density V W ι) : ρ.domDomCongr (σ.trans σ') = (ρ.domDomCongr σ).domDomCongr σ' :=
+  rfl
+
+variable (V W) in
+/-- Precomposition of frames with an equivalence of index types, as a linear equivalence. -/
+def domDomCongrₗ {ι' : Type*} (σ : ι ≃ ι') : Module.Density V W ι ≃ₗ[ℝ] Module.Density V W ι' where
+  toFun := domDomCongr σ
+  invFun := domDomCongr σ.symm
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv ρ := ext fun b ↦ congrArg ρ (funext fun i ↦ congrArg b (σ.symm_apply_apply i))
+  right_inv ρ := ext fun b ↦ congrArg ρ (funext fun i ↦ congrArg b (σ.apply_symm_apply i))
+
+@[simp]
+theorem domDomCongrₗ_apply {ι' : Type*} (σ : ι ≃ ι') (ρ : Module.Density V W ι) :
+    domDomCongrₗ V W σ ρ = ρ.domDomCongr σ :=
+  rfl
+
+@[simp]
+theorem domDomCongrₗ_symm {ι' : Type*} (σ : ι ≃ ι') :
+    (domDomCongrₗ V W σ).symm = domDomCongrₗ V W σ.symm :=
+  rfl
+
 theorem exists_apply_ne_zero {ρ : Module.Density V W ι} (hρ : ρ ≠ 0) : ∃ b, ρ b ≠ 0 := by
   by_contra! h
   exact hρ (ext h)
@@ -153,13 +192,11 @@ variable {V W ι : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Modu
 theorem ofBasis_apply (e : Basis ι ℝ V) (w : W) (b : ι → V) : ofBasis e w b = |e.det b| • w :=
   rfl
 
-@[simp]
 theorem ofBasis_apply_self (e : Basis ι ℝ V) (w : W) : ofBasis e w e = w := by
   rw [ofBasis_apply, e.det_self, abs_one, one_smul]
 
 /-- **Densities form a line**: the value of a density on any frame is its value on a basis times
-the absolute determinant of the frame against that basis. Beats Bourbaki's line of densities
-(*Variétés* 10.3.1, real values) by holding for values in any real vector space. -/
+the absolute determinant of the frame against that basis (Bourbaki, *Variétés* 10.3.1). -/
 theorem apply_eq_abs_det_smul (ρ : Module.Density V W ι) (e : Basis ι ℝ V) (b : ι → V) :
     ρ b = |e.det b| • ρ e := by
   have hb : ⇑(e.constr ℝ b) ∘ ⇑e = b := funext (e.constr_basis ℝ b)
@@ -214,6 +251,15 @@ theorem ofBasis_smul (e : Basis ι ℝ V) (c : ℝ) (w : W) : ofBasis e (c • w
   (evalEquiv e).symm.map_smul c w
 
 @[simp]
+theorem ofBasis_neg (e : Basis ι ℝ V) (w : W) : ofBasis e (-w) = -ofBasis e w :=
+  (evalEquiv e).symm.map_neg w
+
+@[simp]
+theorem ofBasis_sub (e : Basis ι ℝ V) (w w' : W) :
+    ofBasis e (w - w') = ofBasis e w - ofBasis e w' :=
+  (evalEquiv e).symm.map_sub w w'
+
+@[simp]
 theorem ofBasis_inj (e : Basis ι ℝ V) {w w' : W} : ofBasis e w = ofBasis e w' ↔ w = w' :=
   (evalEquiv e).symm.injective.eq_iff
 
@@ -261,6 +307,22 @@ theorem ofOrientation_neg_right (h : finrank ℝ V = Fintype.card ι) (o : Orien
   ext fun b ↦ by rw [neg_apply, ofOrientation_apply, ofOrientation_apply,
     _root_.neg_apply, smul_neg]
 
+@[simp]
+theorem ofOrientation_zero (h : finrank ℝ V = Fintype.card ι) (o : Orientation ℝ V ι) :
+    ofOrientation h o (0 : V [⋀^ι]→ₗ[ℝ] W) = 0 :=
+  ext fun b ↦ by rw [ofOrientation_apply, _root_.zero_apply, smul_zero, zero_apply]
+
+theorem ofOrientation_add (h : finrank ℝ V = Fintype.card ι) (o : Orientation ℝ V ι)
+    (φ ψ : V [⋀^ι]→ₗ[ℝ] W) :
+    ofOrientation h o (φ + ψ) = ofOrientation h o φ + ofOrientation h o ψ :=
+  ext fun b ↦ by rw [ofOrientation_apply, _root_.add_apply, smul_add, add_apply,
+    ofOrientation_apply, ofOrientation_apply]
+
+theorem ofOrientation_smul (h : finrank ℝ V = Fintype.card ι) (o : Orientation ℝ V ι) (c : ℝ)
+    (φ : V [⋀^ι]→ₗ[ℝ] W) : ofOrientation h o (c • φ) = c • ofOrientation h o φ :=
+  ext fun b ↦ by rw [ofOrientation_apply, _root_.smul_apply, smul_apply,
+    ofOrientation_apply, smul_comm]
+
 /-- Bourbaki's identification of twisted forms (*Variétés* 10.3.3): `(o, φ)` and `(-o, -φ)` give
 the same density. -/
 @[simp]
@@ -272,8 +334,7 @@ variable [DecidableEq ι]
 
 /-- **Top forms are densities** (Bourbaki, *Variétés* 10.3.3): against a fixed orientation,
 `φ ↦ ofOrientation o φ` is a linear equivalence from top-degree alternating maps onto densities.
-Its inverse reads a density on a reference basis. Beats Bourbaki's identification of twisted
-forms by holding for vector-valued maps, with no topology on `V` or `W`. -/
+Its inverse reads a density on a reference basis. -/
 def orientationEquiv (h : finrank ℝ V = Fintype.card ι) (o : Orientation ℝ V ι) :
     (V [⋀^ι]→ₗ[ℝ] W) ≃ₗ[ℝ] Module.Density V W ι where
   toFun := ofOrientation h o
@@ -311,9 +372,8 @@ theorem ofOrientation_injective (h : finrank ℝ V = Fintype.card ι) (o : Orien
   (orientationEquiv h o).injective
 
 /-- **A twisted form is a density** (Bourbaki, *Variétés* 10.3.3): for `η` odd in the orientation,
-`ofTwisted η` is `ofOrientation o (η o)` for every orientation `o`. Beats Bourbaki by allowing
-values in any real vector space. Oddness is forced: a constant `η ≠ 0` gives opposite densities
-against opposite orientations. -/
+`ofTwisted η` is `ofOrientation o (η o)` for every orientation `o`. Oddness is forced: a constant
+`η ≠ 0` gives opposite densities against opposite orientations. -/
 theorem ofTwisted_eq (h : finrank ℝ V = Fintype.card ι) (η : Orientation ℝ V ι → V [⋀^ι]→ₗ[ℝ] W)
     (hη : ∀ o, η (-o) = -η o) (o : Orientation ℝ V ι) :
     ofTwisted h η = ofOrientation h o (η o) := by
@@ -352,6 +412,11 @@ theorem norm_smul [SeminormedAddCommGroup W] [NormedSpace ℝ W] (c : ℝ)
     (ρ : Module.Density V W ι) : (c • ρ).norm = |c| • ρ.norm :=
   ext fun _ ↦ by rw [norm_apply, smul_apply, _root_.norm_smul, Real.norm_eq_abs, smul_apply,
     norm_apply, smul_eq_mul]
+
+@[simp]
+theorem norm_norm [SeminormedAddCommGroup W] [NormedSpace ℝ W] (ρ : Module.Density V W ι) :
+    ρ.norm.norm = ρ.norm :=
+  ext fun _ ↦ by rw [norm_apply, norm_apply, Real.norm_eq_abs, abs_norm]
 
 @[simp]
 theorem norm_ofBasis [SeminormedAddCommGroup W] [NormedSpace ℝ W] [Fintype ι] [DecidableEq ι]
@@ -396,8 +461,8 @@ theorem unit_eq (h : finrank ℝ V = Fintype.card ι) (ρ : Module.Density V W �
   rw [unit, dite_eq_left hex]
   exact inv_norm_smul_apply_eq h ρ hex.choose_spec hb
 
-/-- **Polar decomposition** (Bourbaki, *Variétés* 10.4.3): a vector-valued density is its norm
-times its direction. Beats Bourbaki (Banach-valued densities) by asking no completeness of `W`. -/
+/-- **Polar decomposition** (Bourbaki, *Variétés* 10.4.3, pointwise): a vector-valued density is
+its pointwise norm `ρ.norm` times its direction `ρ.unit`. -/
 theorem unit_smul_norm (h : finrank ℝ V = Fintype.card ι) (ρ : Module.Density V W ι)
     (b : ι → V) : ρ.norm b • ρ.unit = ρ b := by
   by_cases hb : ρ b = 0
@@ -458,6 +523,12 @@ omit [Fintype ι] [FiniteDimensional ℝ V] in
 theorem ratio_zero_right (σ : Module.Density V ℝ ι) : σ.ratio 0 = 0 :=
   dite_eq_right fun ⟨_, hb⟩ ↦ hb rfl
 
+omit [Fintype ι] [FiniteDimensional ℝ V] in
+@[simp]
+theorem ratio_zero_left (ρ : Module.Density V ℝ ι) : (0 : Module.Density V ℝ ι).ratio ρ = 0 := by
+  unfold ratio
+  split_ifs <;> simp
+
 theorem ratio_self (h : finrank ℝ V = Fintype.card ι) {ρ : Module.Density V ℝ ι} (hρ : ρ ≠ 0) :
     ρ.ratio ρ = 1 := by
   obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
@@ -476,6 +547,14 @@ theorem ratio_smul_left (h : finrank ℝ V = Fintype.card ι) (c : ℝ) (σ ρ :
   · rw [hρ, ratio_zero_right, ratio_zero_right, mul_zero]
   obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
   rw [ratio_eq h _ ρ hb, ratio_eq h σ ρ hb, smul_apply, smul_eq_mul, mul_div_assoc]
+
+theorem ratio_neg_left (h : finrank ℝ V = Fintype.card ι) (σ ρ : Module.Density V ℝ ι) :
+    (-σ).ratio ρ = -σ.ratio ρ := by
+  rw [← neg_one_smul ℝ σ, ratio_smul_left h, neg_one_mul]
+
+theorem ratio_sub_left (h : finrank ℝ V = Fintype.card ι) (σ τ ρ : Module.Density V ℝ ι) :
+    (σ - τ).ratio ρ = σ.ratio ρ - τ.ratio ρ := by
+  rw [sub_eq_add_neg, ratio_add_left h, ratio_neg_left h, ← sub_eq_add_neg]
 
 end Ratio
 
@@ -505,8 +584,8 @@ theorem det_gram_eq (g : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (e : Basis ι ℝ V) (
     Matrix.det_transpose, LinearMap.det_toMatrix, hd]
 
 /-- **The Gram law** (O'Neill 7.19; Lang X §1): the volume density of a bilinear form, of any
-signature, is `b ↦ √|det (g (b i) (b j))|`. Beats O'Neill (a nondegenerate metric) by holding for
-every bilinear form, degenerate ones giving `0` (`Module.Density.ofBilin_eq_zero_iff`). -/
+signature, is `b ↦ √|det (g (b i) (b j))|`. It holds for every bilinear form; degenerate ones give
+`0` (`Module.Density.ofBilin_eq_zero_iff`). -/
 theorem ofBilin_apply (h : finrank ℝ V = Fintype.card ι) (g : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (b : ι → V) :
     ofBilin h g b = √|(Matrix.of fun i j ↦ g (b i) (b j)).det| := by
   rw [ofBilin, ofBasis_apply, det_gram_eq g ((finBasisOfFinrankEq ℝ V h).reindex
@@ -549,9 +628,9 @@ variable {V V' W ι : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup V'] [
   [AddCommGroup W] [Module ℝ W] [Fintype ι] [DecidableEq ι] [FiniteDimensional ℝ V]
   [FiniteDimensional ℝ V']
 
-/-- **Pullback** (Bourbaki, *Variétés* 10.4.2): `comap f ρ` is `b ↦ ρ (f ∘ b)`. Beats Bourbaki
-(pullback along a local diffeomorphism) by holding along every linear map, a non-injective one
-giving `0`. -/
+/-- **Pullback** along a linear map: `comap f ρ` is `b ↦ ρ (f ∘ b)`, a non-injective `f` giving
+`0`. It is the fibrewise linear algebra of Bourbaki's pullback of twisted forms along a morphism
+equipped with an orientation (*Variétés* 10.4.2). -/
 theorem comap_apply (h : finrank ℝ V = Fintype.card ι) (h' : finrank ℝ V' = Fintype.card ι)
     (f : V' →ₗ[ℝ] V) (ρ : Module.Density V W ι) (b : ι → V') :
     comap h' f ρ b = ρ (⇑f ∘ b) := by
@@ -569,6 +648,22 @@ theorem comap_apply (h : finrank ℝ V = Fintype.card ι) (h' : finrank ℝ V' =
       funext fun i ↦ by simp
     rw [hc, ρ.map_comp, ρ.apply_eq_abs_det_smul e, hT]
   rw [comap, ofBasis_apply, key, key, e'.det_self, abs_one, one_smul, smul_comm]
+
+omit [FiniteDimensional ℝ V] in
+@[simp]
+theorem comap_zero (h' : finrank ℝ V' = Fintype.card ι) (f : V' →ₗ[ℝ] V) :
+    comap h' f (0 : Module.Density V W ι) = 0 := by
+  rw [comap, zero_apply, ofBasis_zero]
+
+omit [FiniteDimensional ℝ V] in
+theorem comap_add (h' : finrank ℝ V' = Fintype.card ι) (f : V' →ₗ[ℝ] V)
+    (ρ σ : Module.Density V W ι) : comap h' f (ρ + σ) = comap h' f ρ + comap h' f σ := by
+  rw [comap, comap, comap, add_apply, ofBasis_add]
+
+omit [FiniteDimensional ℝ V] in
+theorem comap_smul (h' : finrank ℝ V' = Fintype.card ι) (f : V' →ₗ[ℝ] V) (c : ℝ)
+    (ρ : Module.Density V W ι) : comap h' f (c • ρ) = c • comap h' f ρ := by
+  rw [comap, comap, smul_apply, ofBasis_smul]
 
 @[simp]
 theorem comap_id (h : finrank ℝ V = Fintype.card ι) (ρ : Module.Density V W ι) :
@@ -608,8 +703,7 @@ theorem _root_.Module.Basis.det_prod_sumElim (e : Basis ι ℝ V) (e' : Basis ι
   ext (i | i) (j | j) <;> simp [Basis.toMatrix_apply, Basis.prod_repr_inl, Basis.prod_repr_inr]
 
 /-- **Products of densities** (Bourbaki, *Variétés* 10.2.6): on a product frame, the product
-density is the product of the values. Beats Bourbaki (real densities, frames of `Fin n`) by a
-vector-valued second factor and any index types. -/
+density is the product of the values, with a vector-valued second factor. -/
 theorem prod_apply_sumElim (h : finrank ℝ V = Fintype.card ι)
     (h' : finrank ℝ V' = Fintype.card ι') (ρ : Module.Density V ℝ ι) (σ : Module.Density V' W ι')
     (b : ι → V) (b' : ι' → V') :

@@ -38,7 +38,7 @@ names its countermodels (`StaticSphericalWitness`).
 * `PseudoRiemannian.staticSphericalForm f`: the field of forms
   `diag(-f(r), f(r)⁻¹, r², r² sin² θ)`.
 * `PseudoRiemannian.riemannComponent g z ρ σ μ ν`: the component
-  `R^ρ_{σμν} = dx^ρ (R(∂_μ, ∂_ν) ∂_σ)` of `riemannInChartLM g z`.
+  `R^ρ_{σμν} = dx^ρ (R(∂_μ, ∂_ν) ∂_σ)` of `riemannInChartLM g z`, on coordinates `ι → ℝ`.
 
 ## Main statements
 
@@ -52,6 +52,9 @@ names its countermodels (`StaticSphericalWitness`).
   `riemannComponent_rthetathetar`, `riemannComponent_rphiphir`, `riemannComponent_thetattheta`,
   `riemannComponent_phittphi`, `riemannComponent_thetaphithetaphi`: seven components of the
   Riemann tensor.
+* `PseudoRiemannian.riemannComponent_swap`, `ricciInChart_single_single`: the components are
+  antisymmetric in the last two indices, and the Ricci tensor is their contraction
+  `R_{σν} = R^μ_{σμν}`.
 * `PseudoRiemannian.ricciInChart_staticSphericalForm`: the Ricci tensor,
   `R_tt = (f/2)(f'' + 2f'/r)`, `R_rr = -(f'' + 2f'/r)/(2f)`, `R_θθ = 1 - f - r f'` and
   `R_φφ = sin² θ R_θθ`, the rest zero.
@@ -87,10 +90,9 @@ noncomputable def staticSphericalForm (f : ℝ → ℝ) (z : SpacetimeChart) :
     (z (.inr 0) ^ 2 * Real.sin (z (.inr 1)) ^ 2) • (P (.inr 2)).smulRight (P (.inr 2))
 
 /-- The component `R^ρ_{σμν} = dx^ρ (R(∂_μ, ∂_ν) ∂_σ)` of the coordinate Riemann tensor of a field
-of forms, in the index order of Misner–Thorne–Wheeler. -/
-noncomputable def riemannComponent
-    (g : SpacetimeChart → SpacetimeChart →L[ℝ] SpacetimeChart →L[ℝ] ℝ) (z : SpacetimeChart)
-    (ρ σ μ ν : Fin 1 ⊕ Fin 3) : ℝ :=
+of forms on the coordinates `ι → ℝ`, in the index order of Misner–Thorne–Wheeler. -/
+noncomputable def riemannComponent {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (g : (ι → ℝ) → (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) (z : ι → ℝ) (ρ σ μ ν : ι) : ℝ :=
   riemannInChartLM g z (Pi.single ν 1) (Pi.single σ 1) (Pi.single μ 1) ρ
 
 end
@@ -110,6 +112,12 @@ theorem staticSphericalForm_apply (z u v : SpacetimeChart) :
     staticSphericalForm f z u v = -f (z 𝐫) * (u 𝐭 * v 𝐭) + (f (z 𝐫))⁻¹ * (u 𝐫 * v 𝐫) +
       z 𝐫 ^ 2 * (u 𝛉 * v 𝛉) + z 𝐫 ^ 2 * Real.sin (z 𝛉) ^ 2 * (u 𝛗 * v 𝛗) := by
   simp [staticSphericalForm]
+
+/-- The static spherical form is symmetric. -/
+theorem staticSphericalForm_comm (z u v : SpacetimeChart) :
+    staticSphericalForm f z u v = staticSphericalForm f z v u := by
+  rw [staticSphericalForm_apply, staticSphericalForm_apply]
+  ring
 
 /-- The static spherical form is nondegenerate where `r ≠ 0`, `f(r) ≠ 0` and `sin θ ≠ 0`. -/
 theorem isInvertible_staticSphericalForm {z : SpacetimeChart} (hr : z 𝐫 ≠ 0)
@@ -176,6 +184,33 @@ theorem christoffel_staticSphericalForm {y : SpacetimeChart} (hr : y 𝐫 ≠ 0)
   ring
 
 end Form
+
+section Component
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] (g : (ι → ℝ) → (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ)
+  (z : ι → ℝ)
+
+theorem riemannComponent_def (ρ σ μ ν : ι) :
+    riemannComponent g z ρ σ μ ν =
+      riemannInChartLM g z (Pi.single ν 1) (Pi.single σ 1) (Pi.single μ 1) ρ :=
+  rfl
+
+/-- The components are antisymmetric in the last two indices: `R^ρ_{σνμ} = -R^ρ_{σμν}`. -/
+theorem riemannComponent_swap (ρ σ μ ν : ι) :
+    riemannComponent g z ρ σ ν μ = -riemannComponent g z ρ σ μ ν := by
+  simp only [riemannComponent, riemannInChartLM, LinearMap.coe_mk, AddHom.coe_mk, Pi.sub_apply,
+    Pi.add_apply]
+  ring
+
+/-- **The Ricci tensor is the contraction `R_{σν} = R^μ_{σμν}`** of the components. -/
+theorem ricciInChart_single_single (σ ν : ι) :
+    ricciInChart g z (Pi.single ν 1) (Pi.single σ 1) = ∑ μ, riemannComponent g z μ σ μ ν := by
+  rw [ricciInChart_apply, LinearMap.trace_eq_matrix_trace ℝ (Pi.basisFun ℝ ι), Matrix.trace]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  rw [Matrix.diag_apply, LinearMap.toMatrix_apply, Pi.basisFun_apply, Pi.basisFun_repr]
+  rfl
+
+end Component
 
 section Point
 

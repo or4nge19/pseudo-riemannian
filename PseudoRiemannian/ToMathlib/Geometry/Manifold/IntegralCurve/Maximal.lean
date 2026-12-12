@@ -9,6 +9,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFl
 public import Mathlib.Analysis.ODE.ExistUnique
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Viability
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Equiv
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
+public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
 # Maximal integral curves
@@ -47,12 +49,17 @@ its domain (`contMDiffOn_maximalIntegralCurve`).
   curve is an integral curve on its whole domain, and every integral curve through `x` on an
   interval of times containing `0` is a restriction of it (Lang IV §2, Theorem 2.1).
 * `maximalIntegralCurve_add`: the group law (Lang IV §2, Theorem 2.2).
+* `maximalIntegralCurve_smul`, `maximalIntegralCurve_neg`, `IsMComplete.smul`: rescaling the field
+  rescales time.
 * `isOpen_maximalIntegralCurveDomain`, `continuousOn_maximalIntegralCurve`: the flow domain is open
   and the flow is continuous on it, corners allowed (Lang IV §2, Theorem 2.6).
 * `contMDiffOn_maximalIntegralCurve`: the flow of a `C^n` field is `C^n` on its domain, without
   boundary (Lang IV §2, Theorem 2.6).
 * `isMComplete_of_hasCompactSupport`: completeness of compactly supported fields (Lang IV §2,
   Corollary 2.4, with compact support in place of a compact manifold).
+* `Manifold.IsTangentToBoundary.add`, `Manifold.IsTangentToBoundary.smul`,
+  `Manifold.isTangentToBoundary_iff_writtenInExtChartAt`: the fields tangent to the boundary form a
+  convex cone, and tangency may be read in the preferred chart at any point.
 
 ## Implementation notes
 
@@ -282,6 +289,41 @@ theorem IsMComplete.maximalIntegralCurveDomain_eq_univ (hc : IsMComplete v) (x :
     obtain ⟨γ, hγ0, hγ⟩ := hc x
     exact ⟨γ, univ, isPreconnected_univ, mem_univ 0, mem_univ t, hγ0, hγ.isMIntegralCurveOn _⟩
 
+theorem mem_maximalIntegralCurveDomain_iff {x : M} {t : ℝ} :
+    t ∈ maximalIntegralCurveDomain v x ↔ ∃ γ : ℝ → M, ∃ s : Set ℝ, IsPreconnected s ∧ 0 ∈ s ∧
+      t ∈ s ∧ γ 0 = x ∧ IsMIntegralCurveOn γ v s :=
+  Iff.rfl
+
+theorem isMComplete_iff : IsMComplete v ↔ ∀ x : M, ∃ γ : ℝ → M, γ 0 = x ∧ IsMIntegralCurve γ v :=
+  Iff.rfl
+
+/-- Through a zero of `v`, the maximal integral curve is defined for all time. -/
+theorem maximalIntegralCurveDomain_eq_univ_of_eq_zero {x : M} (h : v x = 0) :
+    maximalIntegralCurveDomain v x = univ :=
+  eq_univ_of_forall fun t ↦ ⟨fun _ ↦ x, univ, isPreconnected_univ, mem_univ 0, mem_univ t, rfl,
+    (isMIntegralCurve_const h).isMIntegralCurveOn _⟩
+
+/-- The zero field is complete: its integral curves are the constant curves. -/
+theorem isMComplete_zero : IsMComplete (0 : (x : M) → TangentSpace I x) :=
+  fun x ↦ ⟨fun _ ↦ x, rfl, isMIntegralCurve_const rfl⟩
+
+/-- A constant multiple of a complete field is complete: its integral curves are those of the
+field with time rescaled. No regularity of the field is needed. -/
+theorem IsMComplete.smul (hc : IsMComplete v) (a : ℝ) : IsMComplete (a • v) := fun x ↦ by
+  obtain ⟨γ, hγ0, hγ⟩ := hc x
+  exact ⟨γ ∘ (· * a), by simp [hγ0], hγ.comp_mul a⟩
+
+/-- The opposite of a complete field is complete: its integral curves run backwards. -/
+theorem IsMComplete.neg (hc : IsMComplete v) : IsMComplete (-v) := by
+  simpa only [neg_one_smul] using hc.smul (-1)
+
+theorem isMComplete_smul_iff {a : ℝ} (ha : a ≠ 0) : IsMComplete (a • v) ↔ IsMComplete v :=
+  ⟨fun hc ↦ by simpa only [inv_smul_smul₀ ha] using hc.smul a⁻¹, fun hc ↦ hc.smul a⟩
+
+@[simp]
+theorem isMComplete_neg_iff : IsMComplete (-v) ↔ IsMComplete v :=
+  ⟨fun hc ↦ by simpa only [neg_neg] using hc.neg, IsMComplete.neg⟩
+
 section Maximal
 
 variable [IsManifold I 1 M] [T2Space M]
@@ -439,6 +481,76 @@ theorem isMComplete_iff_forall_maximalIntegralCurveDomain_eq_univ (hv : CMDiff 1
     maximalIntegralCurve_zero v x, isMIntegralCurve_iff_isMIntegralCurveOn.2
       (h x ▸ isMIntegralCurveOn_maximalIntegralCurve hv x)⟩⟩
 
+/-- Through a zero of a `C¹` field, the maximal integral curve is constant. -/
+theorem maximalIntegralCurve_eq_self_of_eq_zero (hv : CMDiff 1 (T% v)) {x : M} (h : v x = 0)
+    (t : ℝ) : maximalIntegralCurve v x t = x :=
+  (eqOn_maximalIntegralCurve hv isPreconnected_univ (mem_univ 0) rfl
+    ((isMIntegralCurve_const h).isMIntegralCurveOn _)).2 (mem_univ t)
+
+/-- The maximal integral curve of `v`, with time scaled by `a`, is an integral curve of `a • v`
+up to every time `t` with `t * a` in the domain of `v`. -/
+theorem setOf_mul_mem_subset_maximalIntegralCurveDomain_smul (hv : CMDiff 1 (T% v)) (a : ℝ)
+    (x : M) :
+    {t | t * a ∈ maximalIntegralCurveDomain v x} ⊆ maximalIntegralCurveDomain (a • v) x := by
+  refine fun t ht ↦ ⟨maximalIntegralCurve v x ∘ (· * a),
+    {t | t * a ∈ maximalIntegralCurveDomain v x}, isPreconnected_iff_ordConnected.2
+      ⟨fun p hp q hq r hr ↦ ?_⟩, by simpa using zero_mem_maximalIntegralCurveDomain v x, ht,
+    by simp, (isMIntegralCurveOn_maximalIntegralCurve hv x).comp_mul a⟩
+  refine (ordConnected_maximalIntegralCurveDomain v x).uIcc_subset (x := p * a) (y := q * a)
+    hp hq ?_
+  rw [← image_mul_const_uIcc]
+  exact mem_image_of_mem (· * a) (Icc_subset_uIcc hr)
+
+/-- **Rescaling time**: for `a ≠ 0`, the domain of the maximal integral curve of `a • v` through
+`x` is the domain of that of `v`, scaled by `a⁻¹`. -/
+theorem maximalIntegralCurveDomain_smul (hv : CMDiff 1 (T% v)) {a : ℝ} (ha : a ≠ 0) (x : M) :
+    maximalIntegralCurveDomain (a • v) x = {t | t * a ∈ maximalIntegralCurveDomain v x} := by
+  refine Subset.antisymm (fun s hs ↦ ?_)
+    (setOf_mul_mem_subset_maximalIntegralCurveDomain_smul hv a x)
+  have h := setOf_mul_mem_subset_maximalIntegralCurveDomain_smul
+    (hv.const_smul_section (a := a)) a⁻¹ x
+  rw [inv_smul_smul₀ ha] at h
+  have hsa : s * a * a⁻¹ ∈ maximalIntegralCurveDomain (a • v) x := by
+    rwa [mul_inv_cancel_right₀ ha]
+  exact @h (s * a) hsa
+
+/-- **Rescaling time**: for `a ≠ 0`, the maximal integral curve of `a • v` is that of `v` with time
+scaled by `a`. -/
+theorem maximalIntegralCurve_smul (hv : CMDiff 1 (T% v)) {a : ℝ} (ha : a ≠ 0) (x : M) (t : ℝ) :
+    maximalIntegralCurve (a • v) x t = maximalIntegralCurve v x (t * a) := by
+  have hD := maximalIntegralCurveDomain_smul hv ha x
+  by_cases ht : t * a ∈ maximalIntegralCurveDomain v x
+  · have hγ : IsMIntegralCurveOn (maximalIntegralCurve v x ∘ (· * a)) (a • v)
+        (maximalIntegralCurveDomain (a • v) x) := by
+      rw [hD]
+      exact (isMIntegralCurveOn_maximalIntegralCurve hv x).comp_mul a
+    have ht' : t ∈ maximalIntegralCurveDomain (a • v) x := by
+      rw [hD]
+      exact ht
+    exact (eqOn_maximalIntegralCurve (hv.const_smul_section (a := a))
+      (isPreconnected_maximalIntegralCurveDomain _ x) (zero_mem_maximalIntegralCurveDomain _ x)
+      (by simp) hγ).2 ht'
+  · have ht' : t ∉ maximalIntegralCurveDomain (a • v) x := by
+      rw [hD]
+      exact ht
+    rw [maximalIntegralCurve_of_notMem ht', maximalIntegralCurve_of_notMem ht]
+
+open scoped Pointwise in
+/-- **Reversing time**: the domain of the maximal integral curve of `-v` is the negated domain of
+that of `v`. -/
+theorem maximalIntegralCurveDomain_neg (hv : CMDiff 1 (T% v)) (x : M) :
+    maximalIntegralCurveDomain (-v) x = -maximalIntegralCurveDomain v x := by
+  have h := maximalIntegralCurveDomain_smul hv (neg_ne_zero.2 one_ne_zero) x
+  rw [neg_one_smul] at h
+  ext t
+  rw [h, Set.mem_neg, mem_ofPred_eq, mul_neg_one]
+
+/-- **Reversing time**: the maximal integral curve of `-v` is that of `v` run backwards. -/
+theorem maximalIntegralCurve_neg (hv : CMDiff 1 (T% v)) (x : M) (t : ℝ) :
+    maximalIntegralCurve (-v) x t = maximalIntegralCurve v x (-t) := by
+  have h := maximalIntegralCurve_smul hv (neg_ne_zero.2 one_ne_zero) x t
+  rwa [neg_one_smul, mul_neg_one] at h
+
 end Maximal
 
 /-! ### Tangency to the boundary -/
@@ -461,6 +573,54 @@ theorem isTangentToBoundary_of_boundaryless [BoundarylessManifold I M]
     range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint
   rw [posTangentConeAt, tangentConeAt_of_mem_nhds h]
   exact ⟨mem_univ _, mem_univ _⟩
+
+theorem isTangentToBoundary_iff : IsTangentToBoundary v ↔ ∀ x : M,
+    (v x : E) ∈ posTangentConeAt (range I) (extChartAt I x x) ∧
+      -(v x : E) ∈ posTangentConeAt (range I) (extChartAt I x x) :=
+  Iff.rfl
+
+/-- The zero field is tangent to the boundary. -/
+theorem isTangentToBoundary_zero : IsTangentToBoundary (0 : (x : M) → TangentSpace I x) :=
+  fun x ↦ by
+    have h : (0 : E) ∈ posTangentConeAt (range I) (extChartAt I x x) :=
+      zero_mem_tangentConeAt
+        (subset_closure (extChartAt_target_subset_range x (mem_extChartAt_target x)))
+    have h' : -(0 : E) ∈ posTangentConeAt (range I) (extChartAt I x x) := by
+      rw [neg_zero]
+      exact h
+    exact ⟨h, h'⟩
+
+/-- The opposite of a field tangent to the boundary is tangent to the boundary. -/
+theorem IsTangentToBoundary.neg (h : IsTangentToBoundary v) : IsTangentToBoundary (-v) :=
+  fun x ↦ ⟨(h x).2, by simpa only [Pi.neg_apply, neg_neg] using (h x).1⟩
+
+@[simp]
+theorem isTangentToBoundary_neg_iff : IsTangentToBoundary (-v) ↔ IsTangentToBoundary v :=
+  ⟨fun h ↦ by simpa only [neg_neg] using h.neg, IsTangentToBoundary.neg⟩
+
+/-- The sum of two fields tangent to the boundary is tangent to the boundary: the positive tangent
+cone of the convex model range is a convex cone. -/
+theorem IsTangentToBoundary.add {w : (x : M) → TangentSpace I x} (hv : IsTangentToBoundary v)
+    (hw : IsTangentToBoundary w) : IsTangentToBoundary (v + w) := fun x ↦ by
+  have hx : extChartAt I x x ∈ range I :=
+    extChartAt_target_subset_range x (mem_extChartAt_target x)
+  have e : -((v + w) x : E) = -(v x : E) + -(w x : E) := neg_add _ _
+  exact ⟨I.convex_range.add_mem_posTangentConeAt hx (hv x).1 (hw x).1,
+    e ▸ I.convex_range.add_mem_posTangentConeAt hx (hv x).2 (hw x).2⟩
+
+/-- A constant multiple of a field tangent to the boundary is tangent to the boundary: the positive
+tangent cone is a cone. -/
+theorem IsTangentToBoundary.smul (h : IsTangentToBoundary v) (a : ℝ) :
+    IsTangentToBoundary (a • v) := fun x ↦ by
+  have hs (c : ℝ) (hc : 0 ≤ c) {w : E} (hw : w ∈ posTangentConeAt (range I) (extChartAt I x x)) :
+      c • w ∈ posTangentConeAt (range I) (extChartAt I x x) :=
+    smul_mem_tangentConeAt hw (⟨c, hc⟩ : NNReal)
+  have e₁ : ((a • v) x : E) = (-a) • -(v x : E) := (neg_smul_neg a (v x : E)).symm
+  have e₂ : -((a • v) x : E) = a • -(v x : E) := (smul_neg a (v x : E)).symm
+  have e₃ : -((a • v) x : E) = (-a) • (v x : E) := (neg_smul a (v x : E)).symm
+  rcases le_total 0 a with ha | ha
+  · exact ⟨hs a ha (h x).1, e₂ ▸ hs a ha (h x).2⟩
+  · exact ⟨e₁ ▸ hs (-a) (neg_nonneg.2 ha) (h x).2, e₃ ▸ hs (-a) (neg_nonneg.2 ha) (h x).1⟩
 
 end Manifold
 
@@ -627,6 +787,20 @@ theorem Manifold.IsTangentToBoundary.writtenInExtChartAt_mem (htan : IsTangentTo
   refine ⟨h1, ?_⟩
   convert h2 using 1
   exact (map_neg _ _).symm
+
+/-- **Chart independence**: `v` is tangent to the boundary exactly when its reading in the
+preferred chart at every point `y` lies, with its negative, in the positive tangent cone of the
+model range at every point of the chart. -/
+theorem Manifold.isTangentToBoundary_iff_writtenInExtChartAt :
+    IsTangentToBoundary v ↔ ∀ y x : M, x ∈ (extChartAt I y).source →
+      VectorField.writtenInExtChartAt I y v (extChartAt I y x) ∈
+          posTangentConeAt (range I) (extChartAt I y x) ∧
+        -VectorField.writtenInExtChartAt I y v (extChartAt I y x) ∈
+          posTangentConeAt (range I) (extChartAt I y x) := by
+  refine ⟨fun h _ _ hx ↦ h.writtenInExtChartAt_mem hx, fun h x ↦ ?_⟩
+  have hx := h x x (mem_extChartAt_source x)
+  rwa [VectorField.writtenInExtChartAt_extChartAt (mem_extChartAt_source x),
+    tangentCoordChange_self (I := I) (x := x) (z := x) (v := v x) (mem_extChartAt_source x)] at hx
 
 /-- A solution of the chart equation that stays in the chart target near `t`, possibly on the
 boundary of the model range, is carried by the inverse chart to a curve tangent to `v` at `t`. -/
