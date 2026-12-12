@@ -371,9 +371,6 @@ theorem lagrangianTwoForm_inner_self_div_two_geodesicSpray (hcov : cov.IsPseudoM
   dsimp only at hneg
   linarith
 
-@[deprecated (since := "2026-12-12")] alias lagrangianTwoForm_inner_self_div_two_geodVF :=
-  lagrangianTwoForm_inner_self_div_two_geodesicSpray
-
 end Legendre
 
 section Noether
@@ -489,9 +486,6 @@ theorem isLagrangianField_geodesicSpray
   rw [hu]
   exact (lagrangianTwoForm_inner_self_div_two_geodesicSpray hcov.isPseudoMetricCompatible
     hcov.torsion v (u 0)).trans (extDerivₗ_energy_apply I M _ _ v (u 0)).symm
-
-@[deprecated (since := "2026-12-12")] alias isLagrangianField_geodVF :=
-  isLagrangianField_geodesicSpray
 
 /-- The Lagrangian field of the kinetic Lagrangian is the geodesic spray, and only it: `Ω_L`
 is nondegenerate, so `i(X) Ω_L = d E_L` has one solution

@@ -196,9 +196,6 @@ theorem IsPseudoLeviCivitaConnection.contMDiff_geodesicSpray
     hcov.contMDiffCovariantDerivativeOn (trivializationAt E (TangentSpace I) v₀.proj).open_baseSet
   exact cov.contMDiffAt_horizontalLift v₀ (U := fun v ↦ v.2) contMDiffAt_id
 
-@[deprecated (since := "2026-12-12")] alias IsPseudoLeviCivitaConnection.contMDiff_geodVF :=
-  IsPseudoLeviCivitaConnection.contMDiff_geodesicSpray
-
 end CovariantDerivative
 
 section Transfer

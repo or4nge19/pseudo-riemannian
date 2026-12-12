@@ -45,7 +45,7 @@ theorem covDerivAlong_comp (cov : CovariantDerivative I F V)
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace F ((γ : 𝕜 → M) *ᵖ V))) (φ t)) :
     cov.covDerivAlong (γ.comp φ) (fun u ↦ σ (φ u)) t =
       deriv φ t • cov.covDerivAlong γ σ (φ t) := by
-  unfold covDerivAlong
+  simp only [covDerivAlong_eq_pullback]
   rw [cov.pullback_comp_apply_section γ φ hσ]
   have hspeed : mfderiv 𝓘(𝕜) 𝓘(𝕜) φ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
       deriv φ t • (fromTangentSpace (𝕜 := 𝕜) (φ t)).symm 1 := by

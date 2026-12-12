@@ -95,6 +95,7 @@ theorem IsPseudoMetricCompatible.deriv_inner_covDerivAlong {cov : CovariantDeriv
     deriv (fun t ↦ pseudoInner ℝ (σ t) (τ t)) t =
       pseudoInner ℝ (cov.covDerivAlong γ σ t) (τ t) +
         pseudoInner ℝ (σ t) (cov.covDerivAlong γ τ t) := by
+  simp only [covDerivAlong_eq_pullback]
   have h := (hcov.pullback γ).mvfderiv_inner_eq
     (fun t ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1) hσ hτ
   have hd : mvfderiv 𝓘(ℝ) (fun t ↦ pseudoInner ℝ (σ t) (τ t)) t

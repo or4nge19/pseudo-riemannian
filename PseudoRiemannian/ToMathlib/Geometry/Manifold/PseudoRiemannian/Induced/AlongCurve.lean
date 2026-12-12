@@ -113,9 +113,9 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnect
           pseudoInner ℝ (mvfderiv I ι (γ t) (τ t)) (mvfderiv I ι (γ t) w) :=
         hg (γ t) (τ t) w
       simp only [Φ]
-      rw [cov.covDerivAlong_smul γ hτ hf', hfS, deriv_fun_smul hf' hS, hai, hsi, hsi, hgτ,
-        pseudoInner_add_left, real_pseudoInner_smul_left,
-        real_pseudoInner_smul_left, smul_eq_mul]
+      rw [cov.covDerivAlong_smul γ ((mdifferentiableAt_section_pullback_iff hγ).mp hτ) hf', hfS,
+        deriv_fun_smul hf' hS, hai, hsi, hsi, hgτ, pseudoInner_add_left,
+        real_pseudoInner_smul_left, real_pseudoInner_smul_left, smul_eq_mul]
       ring
     · have hS := hι.differentiableAt_mvfderiv_section_along hτ
       have hS' := hι.differentiableAt_mvfderiv_section_along hτ'
@@ -123,7 +123,8 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnect
           fun u ↦ mvfderiv I ι (γ u) (τ u) + mvfderiv I ι (γ u) (τ' u) :=
         funext fun u ↦ map_add (mvfderiv I ι (γ u)) (τ u) (τ' u)
       simp only [Φ]
-      rw [cov.covDerivAlong_add γ hτ hτ', hadd, deriv_fun_add hS hS', hai,
+      rw [cov.covDerivAlong_add γ ((mdifferentiableAt_section_pullback_iff hγ).mp hτ)
+        ((mdifferentiableAt_section_pullback_iff hγ).mp hτ'), hadd, deriv_fun_add hS hS', hai,
         pseudoInner_add_left]
       ring
   -- the comparison vanishes on the pullback of a vector field through `σ t`
@@ -137,7 +138,7 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnect
     hι.mdifferentiableAt_mvfderiv hY
   have hΦY : Φ (fun u ↦ Y (γ u)) = 0 := by
     simp only [Φ]
-    rw [cov.covDerivAlong_apply_section γ hY]
+    rw [cov.covDerivAlong_apply_section γ hY hγ]
     have hd : deriv (fun u ↦ mvfderiv I ι (γ u) (Y (γ u))) t =
         mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) (γ t)
           (mfderiv 𝓘(ℝ) I γ t ((fromTangentSpace (𝕜 := ℝ) t).symm 1)) := by
@@ -174,6 +175,7 @@ theorem inner_acceleration_eq_inner_deriv_deriv (hcov : cov.IsPseudoLeviCivitaCo
     rw [mvfderiv_eq_fderiv] at h1
     exact h1.symm
   rw [hev.deriv_eq] at h
+  rw [acceleration_eq_covDerivAlong]
   exact h
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

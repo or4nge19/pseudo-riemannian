@@ -40,6 +40,7 @@ theorem square_deriv_scalar (t : ℝ) : deriv squareMap t = 2 * t := by
 theorem along_identity (t : ℝ) :
     (show ℝ from lineConnection.covDerivAlong squareMap (fun y ↦ y) t) =
       1 + 2 * t ^ 2 := by
+  simp only [covDerivAlong_eq_pullback]
   change (show ℝ from (lineConnection.pullback squareMap) (fun y ↦ y) t (1 : ℝ)) = _
   rw [pullback_line_apply]
   simp
@@ -84,7 +85,7 @@ example (t : ℝ) :
 
 example (t c : ℝ) :
     (show ℝ from lineConnection.covDerivAlong
-      (squareMap.comp (ContMDiffMap.const (n := 1) c)) (fun _ ↦ c) t) = 0 := by
+      (squareMap.comp (ContMDiffMap.const (n := 1) c : C^1⟮I, ℝ; I, ℝ⟯)) (fun _ ↦ c) t) = 0 := by
   have h := lineConnection.covDerivAlong_comp squareMap
     (ContMDiffMap.const (n := 1) c) (t := t) (along_identity_differentiable c)
   have hd : deriv (ContMDiffMap.const (n := 1) c : C^1⟮I, ℝ; I, ℝ⟯) t = 0 :=

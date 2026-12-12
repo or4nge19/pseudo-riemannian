@@ -63,6 +63,7 @@ theorem deriv_inner_velocity (hcov : cov.IsPseudoMetricCompatible)
         (show TangentSpace I (γ t) from (velocity I γ t).2) := by
   have hv := (hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
   have h := hcov.deriv_inner_covDerivAlong γ hv hv
+  rw [← acceleration_eq_covDerivAlong] at h
   change deriv (fun u ↦ pseudoInner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
     pseudoInner ℝ (cov.acceleration γ t) (show TangentSpace I (γ t) from (velocity I γ t).2) +
     pseudoInner ℝ (show TangentSpace I (γ t) from (velocity I γ t).2) (cov.acceleration γ t) at h
@@ -82,7 +83,8 @@ theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
   have hXt := hX.mdifferentiable (γ t)
   have hXγ := hXt.pullback_section ((γ.contMDiff t).mdifferentiableAt one_ne_zero)
   have h := hcov.deriv_inner_covDerivAlong γ hXγ hv
-  rw [cov.covDerivAlong_apply_section γ hXt] at h
+  rw [cov.covDerivAlong_apply_section γ hXt ((γ.contMDiff t).mdifferentiableAt one_ne_zero),
+    ← acceleration_eq_covDerivAlong] at h
   have hskew := ((isKilling_iff_cov hcov hT).mp hX).2 (γ t)
     (velocity I γ t).2 (velocity I γ t).2
   rw [real_pseudoInner_comm _ (show TangentSpace I (γ t) from

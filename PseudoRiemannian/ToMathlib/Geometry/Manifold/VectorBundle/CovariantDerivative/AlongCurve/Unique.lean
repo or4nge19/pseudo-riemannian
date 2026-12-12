@@ -111,6 +111,7 @@ theorem eqOn_of_covDerivAlong_eq (D : CovariantDerivative I F V)
     (hD : ∀ᵐ t, t ∈ interior s → D.covDerivAlong γ σ t = D.covDerivAlong γ τ t)
     {a : ℝ} (ha : a ∈ s) (hinit : σ a = τ a) : ∀ t ∈ s, σ t = τ t := by
   have := ContMDiffVectorBundle.pullback_of_contMDiff (F := F) (V := V) γ.contMDiff
+  simp only [covDerivAlong_eq_pullback] at hD
   exact (D.pullback γ).eqOn_of_covariantDerivative_eq hs hcσ hcτ hdσ hdτ hD ha hinit
 
 end Curve

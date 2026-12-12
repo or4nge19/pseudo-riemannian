@@ -57,7 +57,4 @@ theorem exists_contMDiff_geodesicSpray_flow (hn : 1 ≤ n) (v₀ : TangentBundle
   exact (cov.velocity_proj_eventuallyEq
     ((hFc v hv).isMIntegralCurveAt (isOpen_Ioo.mem_nhds ht))).self_of_nhds
 
-@[deprecated (since := "2026-12-12")] alias exists_contMDiff_geodVF_flow :=
-  exists_contMDiff_geodesicSpray_flow
-
 end CovariantDerivative

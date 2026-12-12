@@ -5,8 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 
 /-!
 # Covariant differentiation along a curve within a parameter set
@@ -20,8 +20,8 @@ half-open interval, so the derivatives at its ends are one-sided.
 It is additive, satisfies the Leibniz rule with the derivative within `s` of the coefficient, and
 differentiates a section of `V` restricted to `γ` in the direction of the velocity within `s`
 (O'Neill, Proposition 3.18 (1)–(3)), at every point where `s` is a set of unique
-differentiability. On a neighbourhood of `t` it is `covDerivAlong`, and the acceleration within
-`s` is `acceleration`.
+differentiability. On a neighbourhood of `t` it is covariant differentiation within `univ`, which
+is `CovariantDerivative.covDerivAlong` by definition, and the same holds for the acceleration.
 
 ## Main definitions
 
@@ -36,10 +36,9 @@ differentiability. On a neighbourhood of `t` it is `covDerivAlong`, and the acce
   `CovariantDerivative.covDerivWithin_comp`: O'Neill's Proposition 3.18 (1)–(3) within `s`.
 * `CovariantDerivative.covDerivWithin_comp_right`: reparametrization within parameter sets
   (O'Neill, Exercise 3.3 (a)).
-* `CovariantDerivative.covDerivWithin_eq_covDerivAlong`,
-  `CovariantDerivative.accelerationWithin_eq_acceleration`: the bridges on neighbourhoods.
-* `CovariantDerivative.covDerivWithin_univ`, `CovariantDerivative.accelerationWithin_univ`:
-  within `univ` these operators are `covDerivAlong` and `acceleration`.
+* `CovariantDerivative.covDerivWithin_of_mem_nhds`,
+  `CovariantDerivative.accelerationWithin_of_mem_nhds`: within a neighbourhood of `t`, the
+  operators within `univ`, with no hypothesis on the curve.
 * `CovariantDerivative.covDerivWithin_zero_of_not_accPt`: at a parameter isolated in `s` the
   covariant derivative within `s` is zero.
 
@@ -239,20 +238,6 @@ theorem covDerivWithin_comp {τ : Π x : M, V x} (hs : UniqueDiffWithinAt 𝕜 s
   rw [cov.pullbackWithin_comp (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hγ hτ]
   rfl
 
-/-- On a neighbourhood of `t`, covariant differentiation within `s` along a `C¹` curve is
-`covDerivAlong`. -/
-theorem covDerivWithin_eq_covDerivAlong (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (hs : s ∈ 𝓝 t)
-    (σ : Π t : 𝕜, ((γ : 𝕜 → M) *ᵖ V) t) :
-    cov.covDerivWithin γ s σ t = cov.covDerivAlong γ σ t := by
-  unfold covDerivWithin covDerivAlong
-  rw [cov.pullbackWithin_eq_pullback γ hs σ]
-  rfl
-
-/-- Along a `C¹` curve, covariant differentiation within `univ` is `covDerivAlong`. -/
-@[simp] theorem covDerivWithin_univ (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) :
-    cov.covDerivWithin γ univ = cov.covDerivAlong γ :=
-  funext fun σ ↦ funext fun _ ↦ cov.covDerivWithin_eq_covDerivAlong γ Filter.univ_mem σ
-
 end FiniteRank
 
 section Acceleration
@@ -294,29 +279,6 @@ theorem accelerationWithin_zero_of_not_accPt
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (h : ¬AccPt t (𝓟 s)) :
     cov.accelerationWithin γ s t = 0 :=
   cov.covDerivWithin_zero_of_not_accPt h
-
-/-- On a neighbourhood of `t`, the acceleration within `s` of a `C¹` curve is its acceleration. -/
-theorem accelerationWithin_eq_acceleration [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
-    [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (hs : s ∈ 𝓝 t) :
-    cov.accelerationWithin γ s t = cov.acceleration γ t := by
-  have hev : ∀ᶠ u in 𝓝[s] t, mfderivWithin 𝓘(𝕜) I γ s u ((fromTangentSpace (𝕜 := 𝕜) u).symm 1) =
-      mfderiv 𝓘(𝕜) I γ u ((fromTangentSpace (𝕜 := 𝕜) u).symm 1) :=
-    nhdsWithin_le_nhds ((eventually_mem_nhds_iff.2 hs).mono fun u hu ↦ by
-      rw [mfderivWithin_of_mem_nhds hu])
-  have ht : mfderivWithin 𝓘(𝕜) I γ s t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) =
-      mfderiv 𝓘(𝕜) I γ t ((fromTangentSpace (𝕜 := 𝕜) t).symm 1) := by
-    rw [mfderivWithin_of_mem_nhds hs]
-  unfold accelerationWithin
-  exact (cov.covDerivWithin_congr_of_eventuallyEq (γ := γ)
-    (σ := fun u ↦ (velocityWithin I γ s u).2) (τ := fun u ↦ (velocity I γ u).2) hev ht).trans
-    (cov.covDerivWithin_eq_covDerivAlong γ hs _)
-
-/-- Along a `C¹` curve, the acceleration within `univ` is the acceleration. -/
-@[simp] theorem accelerationWithin_univ [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
-    [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) : cov.accelerationWithin γ univ = cov.acceleration γ :=
-  funext fun _ ↦ cov.accelerationWithin_eq_acceleration γ Filter.univ_mem
 
 end Acceleration
 

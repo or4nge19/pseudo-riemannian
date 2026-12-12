@@ -62,6 +62,7 @@ theorem contMDiffOn_covDerivAlong (cov : CovariantDerivative I F V)
     simp only [trivializationAt_model_space_apply]
     change ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) n (fun _ : 𝕜 ↦ (1 : 𝕜)) t
     exact contMDiffAt_const
+  simp only [covDerivAlong_eq_pullback]
   exact (hreg.contMDiff hσ).clm_bundle_apply hunit.contMDiffOn
 
 end CovariantDerivative

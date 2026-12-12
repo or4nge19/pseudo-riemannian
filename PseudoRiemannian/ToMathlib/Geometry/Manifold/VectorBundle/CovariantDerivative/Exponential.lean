@@ -360,15 +360,14 @@ end Maximal
 
 section Curve
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
-  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯}
-  {s : Set ℝ}
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {γ : ℝ → M} {s : Set ℝ}
 
 public section
 
-/-- A `C¹` curve on `ℝ` that is `C²` with zero acceleration on an open set is a geodesic there. -/
+/-- A curve on `ℝ` that is `C²` with zero acceleration on an open set is a geodesic there. -/
 theorem isGeodesicOn_of_acceleration_eq_zero (hs : IsOpen s)
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
     cov.IsGeodesicOn γ s :=
@@ -388,7 +387,7 @@ theorem velocity_mem_expDomain (hs : IsOpen s) (hsc : IsPreconnected s) (hs01 : 
   cov.subset_geodesicDomain hs hsc (hs01 ⟨le_rfl, zero_le_one⟩) hγ hγa
     (hs01 ⟨zero_le_one, le_rfl⟩)
 
-variable [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
 
 /-- The exponential map is the time-one value of every geodesic: if `γ` is a geodesic on an open
 interval containing `[0, 1]`, then `exp (γ'(0)) = γ(1)`. -/

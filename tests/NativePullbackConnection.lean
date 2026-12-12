@@ -134,6 +134,7 @@ example : ¬ ∃ σ : ℝ → ℝ, ∀ t, σ (squareMap t) = t := by
 example (t : ℝ) :
     (show ℝ from lineConnection.covDerivAlong squareMap (fun y ↦ y) t) =
       1 + 2 * t ^ 2 := by
+  simp only [covDerivAlong_eq_pullback]
   change (show ℝ from (lineConnection.pullback squareMap) (fun y ↦ y) t (1 : ℝ)) = _
   rw [pullback_line_apply]
   simp
@@ -146,6 +147,7 @@ example (t : ℝ) :
       (fun x ↦ (⟨x, x⟩ : TotalSpace ℝ V)) (squareMap t) :=
     (mdifferentiableAt_section I _).mpr mdifferentiableAt_id
   have h := lineConnection.covDerivAlong_apply_section squareMap (σ := fun x ↦ x) hσ
+    ((squareMap.contMDiff t).mdifferentiableAt one_ne_zero)
   change (show ℝ from lineConnection.covDerivAlong squareMap (fun y ↦ squareMap y) t) =
     lineConnection (fun x ↦ x) (squareMap t) (mfderiv I I squareMap t (1 : ℝ)) at h
   calc
@@ -164,7 +166,9 @@ example (a : ℝ → ℝ) (t : ℝ) (ha : DifferentiableAt ℝ a t) :
         (a • (fun y ↦ (show ((squareMap : ℝ → ℝ) *ᵖ V) y from y))) t =
       a t • lineConnection.covDerivAlong squareMap (fun y ↦ y) t +
         deriv a t • (show ((squareMap : ℝ → ℝ) *ᵖ V) t from t) :=
-  lineConnection.covDerivAlong_smul squareMap (along_identity_differentiable t) ha
+  lineConnection.covDerivAlong_smul squareMap ((mdifferentiableAt_section_pullback_iff
+    ((squareMap.contMDiff t).mdifferentiableAt one_ne_zero)).mp
+      (along_identity_differentiable t)) ha
 
 section ArbitraryModels
 

@@ -7,7 +7,7 @@ Authors: Heather Macbeth, Patrick Massot, Michael Rothgang, Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LiftSmooth
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurveWithin
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
@@ -45,9 +45,8 @@ in the tangent frame at `π v`.
 
 ## Implementation notes
 
-The spray is the `geodVF` of Mathlib PR #36036, `v ↦ cov.lift_vec v v.2`: the same horizontal
-lift, read there through the connection map and here in the chart at `v`. `geodVF` is kept as a
-deprecated alias until that identification can be stated against Mathlib.
+#36036's `geodVF` is `geodesicSpray`: both are the horizontal lift of `v` at `v`, read there
+through the connection map and here in the chart at `v`.
 
 The spray, its homogeneity and the derivative of the velocity within `s` hold over any
 nontrivially normed field, for any connection on the tangent bundle of a `C¹` manifold with
@@ -82,8 +81,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 @[expose] noncomputable def geodesicSpray (v : TangentBundle I M) : TangentSpace I.tangent v :=
   cov.horizontalLift v v.2
 
-@[deprecated (since := "2026-12-12")] alias geodVF := geodesicSpray
-
 /-- The spray at `v` is the horizontal lift of `v` at `v`. -/
 theorem geodesicSpray_def (v : TangentBundle I M) :
     cov.geodesicSpray v = cov.horizontalLift v v.2 :=
@@ -94,8 +91,6 @@ evaluated. -/
 @[simp] theorem mfderiv_proj_geodesicSpray (v : TangentBundle I M) :
     mfderiv I.tangent I (π E (TangentSpace I : M → Type _)) v (cov.geodesicSpray v) = v.2 :=
   cov.mfderiv_proj_horizontalLift v v.2
-
-@[deprecated (since := "2026-12-12")] alias mfderiv_proj_geodVF := mfderiv_proj_geodesicSpray
 
 /-- In the chart at `v`, the base component of the spray is `v`. -/
 @[simp] theorem fst_geodesicSpray (v : TangentBundle I M) : (cov.geodesicSpray v).1 = v.2 :=
@@ -113,8 +108,6 @@ theorem snd_geodesicSpray (v : TangentBundle I M) :
   simp only [geodesicSpray, horizontalLift, TangentBundle.trivializationAt_self_snd,
     TangentBundle.continuousLinearMapAt_trivializationAt_self]
   rfl
-
-@[deprecated (since := "2026-12-12")] alias snd_geodVF := snd_geodesicSpray
 
 /-- In the chart at `v`, the fibre component of the vertical lift of `a` at `v` is `a`. -/
 theorem _root_.TangentBundle.snd_verticalAt (v : TangentBundle I M) (a : TangentSpace I v.proj) :
@@ -260,26 +253,20 @@ theorem velocity_proj_eventuallyEq {c : ℝ → TangentBundle I M} {t₀ : ℝ}
         (cov.mfderiv_proj_geodesicSpray (c t)))
   exact congrArg (TotalSpace.mk' E (c t).proj) h2
 
-variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
-
-/-- The derivative of the velocity of a `C¹` curve is the spray plus the vertical lift of the
-acceleration. -/
-theorem mfderiv_velocity_eq_geodesicSpray_add_verticalAt (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+/-- The derivative of the velocity of a curve, where it is differentiable, is the spray plus the
+vertical lift of the acceleration. -/
+theorem mfderiv_velocity_eq_geodesicSpray_add_verticalAt (γ : ℝ → M) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t ((fromTangentSpace t).symm 1) =
       cov.geodesicSpray (velocity I γ t) + verticalAt (IB := I) (velocity I γ t)
         (cov.acceleration γ t) := by
   have h := cov.mfderivWithin_velocityWithin_eq_geodesicSpray_add_verticalAt (γ := γ) (s := univ)
     uniqueDiffWithinAt_univ (by rwa [velocityWithin_univ, mdifferentiableWithinAt_univ])
-  rwa [velocityWithin_univ, mfderivWithin_univ,
-    cov.accelerationWithin_eq_acceleration γ Filter.univ_mem] at h
+  rwa [velocityWithin_univ, mfderivWithin_univ, accelerationWithin_univ] at h
 
-@[deprecated (since := "2026-12-12")] alias mfderiv_velocity_eq_geodVF_add_verticalAt :=
-  mfderiv_velocity_eq_geodesicSpray_add_verticalAt
-
-/-- The derivative of the velocity of a `C¹` curve is the spray at `t` exactly when the
-acceleration vanishes at `t`. -/
-theorem mfderiv_velocity_eq_geodesicSpray_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
+/-- The derivative of the velocity of a curve, where it is differentiable, is the spray exactly
+when the acceleration vanishes. -/
+theorem mfderiv_velocity_eq_geodesicSpray_iff (γ : ℝ → M) {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     mfderiv 𝓘(ℝ) I.tangent (velocity I γ) t ((fromTangentSpace t).symm 1) =
         cov.geodesicSpray (velocity I γ t) ↔
@@ -287,10 +274,7 @@ theorem mfderiv_velocity_eq_geodesicSpray_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M�
   rw [cov.mfderiv_velocity_eq_geodesicSpray_add_verticalAt γ hγ, add_eq_left]
   exact (verticalAt_injective (IB := I) (velocity I γ t)).eq_iff' (map_zero _)
 
-@[deprecated (since := "2026-12-12")] alias mfderiv_velocity_eq_geodVF_iff :=
-  mfderiv_velocity_eq_geodesicSpray_iff
-
-variable [T2Space M]
+variable [FiniteDimensional ℝ E] [IsManifold I 2 M] [T2Space M]
 
 /-- For a `C^n` connection on a `C^{n+2}` manifold, `n + 1 ≤ ∞`, the spray is `C^n`. -/
 theorem contMDiff_geodesicSpray {n : ℕ∞ω} [IsManifold I (n + 2) M]
@@ -304,8 +288,6 @@ theorem contMDiff_geodesicSpray {n : ℕ∞ω} [IsManifold I (n + 2) M]
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   exact cov.contMDiff_horizontalLift hn contMDiff_id
-
-@[deprecated (since := "2026-12-12")] alias contMDiff_geodVF := contMDiff_geodesicSpray
 
 /-- The spray of a `C¹` connection on a `C³` manifold is `C¹`. -/
 theorem contMDiff_geodesicSpray_one [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1] :

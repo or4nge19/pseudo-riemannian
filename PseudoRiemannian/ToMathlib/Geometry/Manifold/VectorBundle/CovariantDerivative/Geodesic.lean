@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.InteriorBoundary
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Inward
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
 public import PseudoRiemannian.ToMathlib.Topology.FiberBundle.T2
 public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
@@ -60,6 +61,8 @@ first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`
   restriction, congruence and the boundary cases.
 * `CovariantDerivative.exists_isGeodesicAt`: geodesics exist through every interior point with
   every initial velocity (O'Neill, Lemma 3.22).
+* `CovariantDerivative.exists_isGeodesicOn_Ico_of_isStrictlyInward`: on a polyhedral model range,
+  every strictly inward vector is the initial velocity of a geodesic on some `[0, ε)`.
 * `CovariantDerivative.IsGeodesicOn.eqOn`: two geodesics on a preconnected parameter set with the
   same velocity at one parameter agree, boundary and corners included (O'Neill, Lemma 3.23).
 * `CovariantDerivative.IsGeodesicOn.comp_mul_add`, `IsMIntegralCurveOn.smul_comp_mul_add`: affine
@@ -67,7 +70,8 @@ first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`
   curves of the spray to integral curves; translation and reversal are
   `CovariantDerivative.IsGeodesicOn.comp_add` and `CovariantDerivative.IsGeodesicOn.comp_neg`.
 * `CovariantDerivative.isGeodesicAt_iff_eventually_acceleration_eq_zero`,
-  `CovariantDerivative.isGeodesicOn_iff_acceleration_eq_zero`: geodesics among `C¹` curves on `ℝ`.
+  `CovariantDerivative.isGeodesicOn_iff_acceleration_eq_zero`: geodesics among curves on `ℝ` with
+  differentiable velocity.
 * `continuousLinearMapAt_velocity`, `CovariantDerivative.continuousLinearMapAt_acceleration`: the
   velocity and the acceleration in a chart.
 * `CovariantDerivative.acceleration_eq_zero_iff`: the geodesic equation in a chart (O'Neill,
@@ -203,22 +207,15 @@ theorem isGeodesicAt_iff_isMIntegralCurveAt :
 
 /-- A constant curve is a geodesic on every parameter set. -/
 @[simp] theorem isGeodesicOn_const (p : M) : cov.IsGeodesicOn (fun _ ↦ p) s := by
-  have hv : velocityWithin I (fun _ : ℝ ↦ p) s = fun _ ↦ ⟨p, 0⟩ := funext fun _ ↦ by
-    simp only [velocityWithin, mfderivWithin_const, zero_apply]
+  have hv : velocityWithin I (fun _ : ℝ ↦ p) s = fun _ ↦ ⟨p, 0⟩ :=
+    funext (velocityWithin_const p s)
   rw [isGeodesicOn_iff_isMIntegralCurveOn, hv]
   exact (isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn s
 
 /-- Geodesics on `s` depend only on the curve on `s`. -/
 theorem IsGeodesicOn.congr (h : cov.IsGeodesicOn γ s) {γ' : ℝ → M} (hγ : EqOn γ' γ s) :
-    cov.IsGeodesicOn γ' s := by
-  refine IsMIntegralCurveOn.congr h fun t ht ↦ ?_
-  have hd : mfderivWithin 𝓘(ℝ) I γ' s t ((fromTangentSpace t).symm 1) =
-      mfderivWithin 𝓘(ℝ) I γ s t ((fromTangentSpace t).symm 1) :=
-    congrArg (fun L : TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (γ' t) ↦
-      L ((fromTangentSpace t).symm 1)) (mfderivWithin_congr hγ (hγ ht))
-  simp only [velocityWithin]
-  rw [hγ ht]
-  exact congrArg (TotalSpace.mk' E (γ t)) hd
+    cov.IsGeodesicOn γ' s :=
+  IsMIntegralCurveOn.congr h fun _ ht ↦ velocityWithin_congr hγ (hγ ht)
 
 /-- Being a geodesic on `s` depends only on the curve on `s`. -/
 theorem isGeodesicOn_congr {γ' : ℝ → M} (hγ : EqOn γ' γ s) :
@@ -416,6 +413,45 @@ theorem IsGeodesicOn.comp_neg (h : cov.IsGeodesicOn γ s) :
     cov.IsGeodesicOn (fun t ↦ γ (-t)) ((fun t ↦ -t) ⁻¹' s) := by
   simpa only [neg_one_mul, add_zero] using h.comp_mul_add (-1) 0
 
+variable (cov) in
+/-- A curve whose velocity is differentiable near `t₀` is a geodesic near `t₀` exactly when its
+acceleration vanishes near `t₀`. -/
+theorem isGeodesicAt_iff_eventually_acceleration_eq_zero (γ : ℝ → M) {t₀ : ℝ}
+    (hγ : ∀ᶠ t in 𝓝 t₀, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
+    cov.IsGeodesicAt γ t₀ ↔ ∀ᶠ t in 𝓝 t₀, cov.acceleration γ t = 0 := by
+  constructor
+  · intro hg
+    filter_upwards [IsMIntegralCurveAt.mfderiv hg, hγ] with t ht hdt
+    exact (cov.mfderiv_velocity_eq_geodesicSpray_iff γ hdt).mp ht
+  · intro ha
+    filter_upwards [ha, hγ] with t hat hdt
+    refine hdt.hasMFDerivAt.congr_mfderiv (ContinuousLinearMap.ext_ring ?_)
+    exact ((cov.mfderiv_velocity_eq_geodesicSpray_iff γ hdt).mpr hat).trans (one_smul ℝ _).symm
+
+variable (cov) in
+/-- On an open set, a curve whose velocity is differentiable there is a geodesic exactly when its
+acceleration vanishes there. -/
+theorem isGeodesicOn_iff_acceleration_eq_zero (γ : ℝ → M) {s : Set ℝ}
+    (hs : IsOpen s) (hγ : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
+    cov.IsGeodesicOn γ s ↔ ∀ t ∈ s, cov.acceleration γ t = 0 := by
+  rw [isGeodesicOn_iff_forall_isGeodesicAt hs]
+  constructor
+  · intro h t ht
+    exact ((cov.isGeodesicAt_iff_eventually_acceleration_eq_zero γ
+      (eventually_of_mem (hs.mem_nhds ht) hγ)).mp (h t ht)).self_of_nhds
+  · intro h t ht
+    exact (cov.isGeodesicAt_iff_eventually_acceleration_eq_zero γ
+      (eventually_of_mem (hs.mem_nhds ht) hγ)).mpr (eventually_of_mem (hs.mem_nhds ht) h)
+
+variable (cov) in
+/-- A curve with differentiable velocity is a geodesic on `ℝ` exactly when its acceleration
+vanishes. -/
+theorem isGeodesicOn_univ_iff_acceleration_eq_zero (γ : ℝ → M)
+    (hγ : MDifferentiable 𝓘(ℝ) I.tangent (velocity I γ)) :
+    cov.IsGeodesicOn γ univ ↔ ∀ t, cov.acceleration γ t = 0 := by
+  rw [cov.isGeodesicOn_iff_acceleration_eq_zero γ isOpen_univ fun t _ ↦ hγ t]
+  simp only [mem_univ, forall_const]
+
 end IntegralCurve
 
 section Existence
@@ -437,6 +473,35 @@ theorem exists_isGeodesicAt {v : TangentBundle I M} (hv : I.IsInteriorPoint v.pr
     (cov.contMDiff_geodesicSpray_one v) ((Bundle.isInteriorPoint_totalSpace_iff v).mpr hv)
   have hvel : velocity I (fun t ↦ (c t).proj) =ᶠ[𝓝 t₀] c := cov.velocity_proj_eventuallyEq hc
   exact ⟨fun t ↦ (c t).proj, hvel.self_of_nhds.trans hc0, hc.congr_of_eventuallyEq hvel⟩
+
+/-- **Geodesics from strictly inward vectors** (O'Neill, Lemma 3.22, at the boundary): when the
+model range is a polyhedral cone, such as the half-space or the quadrant, every vector pointing
+strictly inward is the initial velocity within `[0, ε)` of a geodesic on `[0, ε)`, for a `C¹`
+connection on the tangent bundle of a `C³` manifold. A vector tangent to the boundary need not
+be: the tangent line of the closed disk leaves it. -/
+theorem exists_isGeodesicOn_Ico_of_isStrictlyInward {ι : Type*} {s : Finset ι}
+    {ℓ : ι → E →L[ℝ] ℝ} (hI : range I = {y | ∀ j ∈ s, 0 ≤ ℓ j y}) {v : TangentBundle I M}
+    (hv : I.IsStrictlyInward v.proj v.2) :
+    ∃ ε > 0, ∃ γ : ℝ → M, cov.IsGeodesicOn γ (Ico 0 ε) ∧ velocityWithin I γ (Ico 0 ε) 0 = v := by
+  have hprod : range I.tangent = range I ×ˢ range 𝓘(ℝ, E) := ModelWithCorners.range_prod
+  have hIT : range I.tangent =
+      {p : E × E | ∀ j ∈ s, 0 ≤ (ℓ j ∘L ContinuousLinearMap.fst ℝ E E) p} := by
+    rw [hprod, hI, ModelWithCorners.Boundaryless.range_eq_univ]
+    ext p
+    simp
+  have hin : I.tangent.IsStrictlyInward v (cov.geodesicSpray v) := by
+    rw [ModelWithCorners.isStrictlyInward_iff_of_range_eq hIT]
+    intro j hj h0 hne
+    have hℓ : ℓ j ≠ 0 := fun h ↦ hne (by rw [h, ContinuousLinearMap.zero_comp])
+    have h0' : ℓ j (extChartAt I v.proj v.proj) = 0 := by
+      simpa [extChartAt_coe, TangentBundle.coe_chartAt_fst] using h0
+    exact hv.pos hI hj h0' hℓ
+  obtain ⟨c, hc0, ε, hε, hc⟩ := exists_isMIntegralCurveOn_Ico_of_isStrictlyInward hIT
+    (cov.contMDiff_geodesicSpray_one v) hin 0
+  rw [zero_add] at hc
+  have h0 : (0 : ℝ) ∈ Ico 0 ε := left_mem_Ico.mpr hε
+  exact ⟨ε, hε, fun t ↦ (c t).proj, hc.isGeodesicOn_proj (uniqueDiffOn_Ico 0 ε),
+    (hc.velocityWithin_proj_eq h0 (uniqueDiffOn_Ico 0 ε 0 h0)).trans hc0⟩
 
 end Existence
 
@@ -992,72 +1057,5 @@ end
 
 end Chart
 
-/-! ### Geodesics among `C¹` curves on `ℝ` -/
-
-section Curve
-
-variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-
-public section
-
-/-- A `C¹` curve whose velocity is differentiable near `t₀` is a geodesic near `t₀` exactly when its
-acceleration vanishes near `t₀`. -/
-theorem isGeodesicAt_iff_eventually_acceleration_eq_zero (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t₀ : ℝ}
-    (hγ : ∀ᶠ t in 𝓝 t₀, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    cov.IsGeodesicAt γ t₀ ↔ ∀ᶠ t in 𝓝 t₀, cov.acceleration γ t = 0 := by
-  constructor
-  · intro hg
-    filter_upwards [IsMIntegralCurveAt.mfderiv hg, hγ] with t ht hdt
-    exact (cov.mfderiv_velocity_eq_geodesicSpray_iff γ hdt).mp ht
-  · intro ha
-    filter_upwards [ha, hγ] with t hat hdt
-    refine hdt.hasMFDerivAt.congr_mfderiv (ContinuousLinearMap.ext_ring ?_)
-    exact ((cov.mfderiv_velocity_eq_geodesicSpray_iff γ hdt).mpr hat).trans (one_smul ℝ _).symm
-
-@[deprecated (since := "2026-12-12")] alias isMIntegralCurveAt_velocity_iff :=
-  isGeodesicAt_iff_eventually_acceleration_eq_zero
-
-/-- On an open set, a `C¹` curve whose velocity is differentiable there is a geodesic exactly when
-its acceleration vanishes there. -/
-theorem isGeodesicOn_iff_acceleration_eq_zero (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {s : Set ℝ}
-    (hs : IsOpen s) (hγ : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    cov.IsGeodesicOn γ s ↔ ∀ t ∈ s, cov.acceleration γ t = 0 := by
-  rw [isGeodesicOn_iff_forall_isGeodesicAt hs]
-  constructor
-  · intro h t ht
-    exact ((cov.isGeodesicAt_iff_eventually_acceleration_eq_zero γ
-      (eventually_of_mem (hs.mem_nhds ht) hγ)).mp (h t ht)).self_of_nhds
-  · intro h t ht
-    exact (cov.isGeodesicAt_iff_eventually_acceleration_eq_zero γ
-      (eventually_of_mem (hs.mem_nhds ht) hγ)).mpr (eventually_of_mem (hs.mem_nhds ht) h)
-
-/-- A `C¹` curve with differentiable velocity is a geodesic on `ℝ` exactly when its acceleration
-vanishes. -/
-theorem isGeodesicOn_univ_iff_acceleration_eq_zero (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
-    (hγ : MDifferentiable 𝓘(ℝ) I.tangent (velocity I γ)) :
-    cov.IsGeodesicOn γ univ ↔ ∀ t, cov.acceleration γ t = 0 := by
-  rw [cov.isGeodesicOn_iff_acceleration_eq_zero γ isOpen_univ fun t _ ↦ hγ t]
-  simp only [mem_univ, forall_const]
-
-@[deprecated "Use `CovariantDerivative.isGeodesicOn_iff_acceleration_eq_zero`."
-  (since := "2026-12-12")]
-theorem isMIntegralCurveOn_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {s : Set ℝ}
-    (hs : IsOpen s) (hγ : ∀ t ∈ s, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
-    IsMIntegralCurveOn (velocity I γ) cov.geodesicSpray s ↔ ∀ t ∈ s, cov.acceleration γ t = 0 :=
-  (isGeodesicOn_iff_isMIntegralCurveOn_velocity hs).symm.trans
-    (cov.isGeodesicOn_iff_acceleration_eq_zero γ hs hγ)
-
-@[deprecated "Use `CovariantDerivative.isGeodesicOn_univ_iff_acceleration_eq_zero`."
-  (since := "2026-12-12")]
-theorem isMIntegralCurve_velocity_iff (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
-    (hγ : MDifferentiable 𝓘(ℝ) I.tangent (velocity I γ)) :
-    IsMIntegralCurve (velocity I γ) cov.geodesicSpray ↔ ∀ t, cov.acceleration γ t = 0 := by
-  rw [isMIntegralCurve_iff_isMIntegralCurveOn,
-    ← isGeodesicOn_iff_isMIntegralCurveOn_velocity isOpen_univ]
-  exact cov.isGeodesicOn_univ_iff_acceleration_eq_zero γ hγ
-
-end
-
-end Curve
 
 end CovariantDerivative

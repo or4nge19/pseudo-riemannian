@@ -12,8 +12,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Acceleration of a curve
 
-Given a covariant derivative on the tangent bundle of `M`, the acceleration of a `C¹` curve
-`γ : 𝕜 → M` is the covariant derivative of its velocity along `γ`. Under a change of parameter
+Given a covariant derivative on the tangent bundle of `M`, the acceleration of a curve
+`γ : 𝕜 → M` is its acceleration within `univ`, the covariant derivative of its velocity along `γ`;
+`acceleration γ` is the simp normal form of `accelerationWithin γ univ`. Under a change of parameter
 `φ` it scales by `(φ')²` and gains `φ''` times the velocity, also where `φ'` vanishes. In a local
 trivialization of `TM` it is the derivative of the velocity's coordinates plus the local
 connection form applied twice to the velocity: the second-order geodesic equation.
@@ -24,6 +25,10 @@ connection form applied twice to the velocity: the second-order geodesic equatio
 
 ## Main statements
 
+* `CovariantDerivative.accelerationWithin_univ`: the acceleration within `univ` is the
+  acceleration, so `CovariantDerivative.accelerationWithin_of_mem_nhds` reads it on
+  neighbourhoods.
+* `CovariantDerivative.acceleration_eq_covDerivAlong`: the covariant derivative of the velocity.
 * `CovariantDerivative.acceleration_comp`: the reparametrization law.
 * `CovariantDerivative.acceleration_eq_localConnectionForm`: the acceleration in a local
   trivialization.
@@ -32,14 +37,44 @@ connection form applied twice to the velocity: the second-order geodesic equatio
 
 ## Implementation notes
 
-A curve is a `C¹` map defined on all of `𝕜` (a `ContMDiffMap`); a curve on an interval has to be
-extended to the whole line before these results apply.
+The reparametrization law and the local formula are stated for `C¹` maps defined on all of `𝕜`
+(`ContMDiffMap`s), through the pullback connection.
 -/
 
 public noncomputable section
 
-open Bundle NormedSpace
-open scoped Manifold ContDiff
+open Bundle Set Filter NormedSpace
+open scoped Manifold ContDiff Topology
+
+namespace CovariantDerivative
+
+section Def
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+
+/-- The *acceleration* of a curve: its acceleration within `univ`, the covariant derivative of its
+velocity along the curve. -/
+@[expose] def acceleration (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (γ : 𝕜 → M) (t : 𝕜) : TangentSpace I (γ t) :=
+  cov.accelerationWithin γ univ t
+
+variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (γ : 𝕜 → M) {t : 𝕜}
+
+/-- The acceleration within `univ` is the acceleration. -/
+@[simp] theorem accelerationWithin_univ : cov.accelerationWithin γ univ = cov.acceleration γ :=
+  rfl
+
+/-- The acceleration is the covariant derivative of the velocity along the curve. -/
+theorem acceleration_eq_covDerivAlong :
+    cov.acceleration γ t = cov.covDerivAlong γ (fun u ↦ (velocity I γ u).2) t := by
+  rw [acceleration, accelerationWithin, velocityWithin_univ, covDerivWithin_univ]
+
+end Def
+
+end CovariantDerivative
 
 section General
 
@@ -49,11 +84,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
 
 namespace CovariantDerivative
-
-/-- The *acceleration* of a curve: the covariant derivative of its velocity along the curve. -/
-@[expose] def acceleration (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-    (γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯) (t : 𝕜) : TangentSpace I (γ t) :=
-  cov.covDerivAlong γ (fun u ↦ (velocity I γ u).2) t
 
 /-- Reparametrization law: under `γ ∘ φ` the acceleration scales by `(φ')²`, and the second
 derivative of `φ` contributes in the velocity direction. -/
@@ -66,26 +96,24 @@ theorem acceleration_comp (cov : CovariantDerivative I E (TangentSpace I : M →
           (show TangentSpace I (γ (φ t)) from (velocity I γ (φ t)).2) := by
   have hv := (hγ.velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
   have hφt := (φ.contMDiff t).mdifferentiableAt one_ne_zero
-  have hτ : MDifferentiableAt 𝓘(𝕜) (𝓘(𝕜).prod 𝓘(𝕜, E))
-      (fun u ↦ (⟨u, (velocity I γ (φ u)).2⟩ :
-        TotalSpace E ((γ.comp φ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)))) t :=
-    (mdifferentiableAt_section_pullback_iff
-      ((γ.comp φ).contMDiff t |>.mdifferentiableAt one_ne_zero)).mpr (hv.comp t hφt)
+  have hτ : MDifferentiableAt 𝓘(𝕜) I.tangent
+      (fun u ↦ (⟨(γ.comp φ) u, (velocity I γ (φ u)).2⟩ : TangentBundle I M)) t :=
+    hv.comp t hφt
   have hvel : (fun u ↦ (velocity I (γ.comp φ) u).2) =
       fun u ↦ deriv φ u • (velocity I γ (φ u)).2 := by
     funext u
     exact velocity_comp ((γ.contMDiff (φ u)).mdifferentiableAt one_ne_zero)
       (mdifferentiableAt_iff_differentiableAt.mp
         ((φ.contMDiff u).mdifferentiableAt one_ne_zero))
-  change cov.covDerivAlong (γ.comp φ) (fun u ↦ (velocity I (γ.comp φ) u).2) t = _
-  rw [hvel]
+  rw [acceleration_eq_covDerivAlong, hvel]
   let τ : Π u, ((γ.comp φ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)) u :=
     fun u ↦ (velocity I γ (φ u)).2
   change cov.covDerivAlong (γ.comp φ) ((deriv φ) • τ) t = _
   rw [cov.covDerivAlong_smul (γ.comp φ) (σ := τ) hτ hφ]
   dsimp only [τ]
   rw [cov.covDerivAlong_comp γ φ
-      ((hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero)]
+      ((hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero),
+    ← acceleration_eq_covDerivAlong]
   let w : TangentSpace I (γ (φ t)) := (velocity I γ (φ t)).2
   change deriv φ t • deriv φ t • cov.acceleration γ (φ t) + deriv (deriv φ) t • w =
     (deriv φ t) ^ 2 • cov.acceleration γ (φ t) + deriv (deriv φ) t • w
@@ -108,7 +136,8 @@ theorem acceleration_eq_localConnectionForm_of_mdifferentiableAt_velocity
     (fun A : TangentSpace 𝓘(𝕜) t →L[𝕜] ((γ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)) t ↦
       A ((fromTangentSpace (𝕜 := 𝕜) t).symm 1))
     (cov.pullback_eq_flat_add_localConnectionForm γ e ht hv)
-  change cov.acceleration γ t = _ at h
+  rw [acceleration_eq_covDerivAlong]
+  simp only [covDerivAlong_eq_pullback]
   refine h.trans ?_
   change (show TangentSpace I (γ t) from
     (e.pullback γ).flatCovariantDerivative 𝓘(𝕜) (fun u ↦ (velocity I γ u).2) t
@@ -163,6 +192,7 @@ theorem contMDiff_acceleration (cov : CovariantDerivative I E (TangentSpace I : 
       (inferInstance : IsManifold I (n + 2) M)
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
+  simp only [acceleration_eq_covDerivAlong]
   exact cov.contMDiff_covDerivAlong γ (hγ.of_le hle) hn
     (fun t ↦ (hγ t).velocity_pullback (m := n + 1) (by
       simpa only [add_assoc, one_add_one_eq_two] using (le_rfl : n + 2 ≤ n + 2)))

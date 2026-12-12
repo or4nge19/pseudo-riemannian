@@ -202,6 +202,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmooth
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Inward
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
