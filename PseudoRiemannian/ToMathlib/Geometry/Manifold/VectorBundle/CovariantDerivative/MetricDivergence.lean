@@ -293,7 +293,7 @@ theorem IsPseudoMetricCompatible.mvfderiv_metricTrace (hcov : cov.IsPseudoMetric
         (cov.homBundle (cov.homBundle (trivial I M ℝ)) h x u) := by
   have key := cov.mvfderiv_trace (mdifferentiableAt_sharpL_comp hh) u
   refine key.trans ?_
-  rw [PseudoInnerProductSpace.metricTrace]
+  rw [PseudoInnerProductSpace.metricTrace_eq_trace_sharpL]
   congr 1
   ext v
   exact hcov.homBundle_sharpL_comp hh u v
@@ -374,7 +374,8 @@ theorem IsPseudoMetricCompatible.divergence_sharpL (hcov : cov.IsPseudoMetricCom
     rw [cov.homBundle_apply (cov.homBundle (trivial I M ℝ)) hh hV z]
     abel
   rw [divergence_apply, hcov.cov_sharpL hη, divergenceBilin_apply,
-    PseudoInnerProductSpace.metricTrace, ← ContinuousLinearMap.comp_assoc, ← map_add]
+    PseudoInnerProductSpace.metricTrace_eq_trace_sharpL, ← ContinuousLinearMap.comp_assoc,
+    ← map_add]
   congr 1
   ext z
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, LinearMap.add_apply,
@@ -443,7 +444,7 @@ theorem IsPseudoMetricCompatible.contMDiffOn_divergenceBilin (hcov : cov.IsPseud
     have hhy : MDiffAt (TB% h) y :=
       ((hh y (hs' hy)).contMDiffAt (hU.mem_nhds (hs' hy))).mdifferentiableAt (by norm_num)
     have hZy : MDiffAt (T% Z) y := ((hZ y hy).contMDiffAt hy').mdifferentiableAt (by norm_num)
-    rw [hcov.divergence_sharpL hhy hZy, PseudoInnerProductSpace.metricTrace]
+    rw [hcov.divergence_sharpL hhy hZy, PseudoInnerProductSpace.metricTrace_eq_trace_sharpL]
     simp
   exact fun y hy ↦ contMDiffWithinAt_section_iff.mpr ((hfun y hy).congr_of_mem (fun _ _ ↦ rfl) hy)
 

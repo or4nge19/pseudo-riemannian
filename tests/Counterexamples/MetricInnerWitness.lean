@@ -43,7 +43,7 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff
 
 /-- In `ℝ^{1,1}` some symmetric form has negative square. -/
 theorem exists_symm_metricNormSq_neg_minkowski :
-    ∃ h : ℝ × ℝ →L[ℝ] ℝ × ℝ →L[ℝ] ℝ, (∀ a b, h a b = h b a) ∧ metricNormSq h < 0 :=
+    ∃ h : ℝ × ℝ →L[ℝ] ℝ × ℝ →L[ℝ] ℝ, h.toBilinForm.IsSymm ∧ metricNormSq h < 0 :=
   exists_symm_metricNormSq_neg (by rw [index_prodDiff]; simp) (by rw [coindex_prodDiff]; simp)
 
 /-- Positivity of `metricNormSq_nonneg` fails without a definite metric. -/

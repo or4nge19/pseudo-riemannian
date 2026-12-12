@@ -36,7 +36,8 @@ the atlas computes the same operator, and on a neighbourhood of `x` it is the pu
 
 ## Main statements
 
-* `CovariantDerivative.pullbackWithin_congr`: locality within `u`.
+* `CovariantDerivative.pullbackWithin_congr_of_eventuallyEq`,
+  `CovariantDerivative.pullbackWithin_congr`: locality within `u`.
 * `CovariantDerivative.pullbackWithin_add`, `CovariantDerivative.pullbackWithin_smul`: additivity
   and the Leibniz rule within `u`.
 * `CovariantDerivative.pullbackWithin_comp`: the chain rule within `u`.
@@ -261,8 +262,9 @@ variable (cov : CovariantDerivative I F V) {f : N → M} {u : Set N} {x : N}
 
 /-- The covariant derivative within `u` depends only on the germ of the section within `u` and its
 value at the point. -/
-theorem pullbackWithin_congr {σ σ' : Π y, V (f y)} (h : ∀ᶠ y in 𝓝[u] x, σ y = σ' y)
-    (hx : σ x = σ' x) : cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u σ' x := by
+theorem pullbackWithin_congr_of_eventuallyEq {σ σ' : Π y, V (f y)}
+    (h : ∀ᶠ y in 𝓝[u] x, σ y = σ' y) (hx : σ x = σ' x) :
+    cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u σ' x := by
   have hd : mvfderivWithin J (fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt 𝕜
         (f y) (σ y)) u x =
       mvfderivWithin J (fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt 𝕜
@@ -271,6 +273,21 @@ theorem pullbackWithin_congr {σ σ' : Π y, V (f y)} (h : ∀ᶠ y in 𝓝[u] x
       (by simp only [hx])
   unfold pullbackWithin
   rw [hd, hx]
+
+theorem pullbackWithin_congr_of_eventuallyEq_of_mem {σ σ' : Π y, V (f y)}
+    (h : ∀ᶠ y in 𝓝[u] x, σ y = σ' y) (hx : x ∈ u) :
+    cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u σ' x :=
+  cov.pullbackWithin_congr_of_eventuallyEq h (mem_of_mem_nhdsWithin hx h :)
+
+/-- The covariant derivative within `u` depends only on the section on `u` and its value at the
+point. -/
+theorem pullbackWithin_congr {σ σ' : Π y, V (f y)} (h : ∀ y ∈ u, σ y = σ' y)
+    (hx : σ x = σ' x) : cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u σ' x :=
+  cov.pullbackWithin_congr_of_eventuallyEq (eventually_mem_nhdsWithin.mono h) hx
+
+theorem pullbackWithin_congr_of_mem {σ σ' : Π y, V (f y)} (h : ∀ y ∈ u, σ y = σ' y)
+    (hx : x ∈ u) : cov.pullbackWithin J f u σ x = cov.pullbackWithin J f u σ' x :=
+  cov.pullbackWithin_congr h (h x hx)
 
 @[simp] theorem pullbackWithin_zero : cov.pullbackWithin J f u 0 x = 0 := by
   have h0 : cov (fun y : M ↦ (0 : V y)) = 0 := cov.zero

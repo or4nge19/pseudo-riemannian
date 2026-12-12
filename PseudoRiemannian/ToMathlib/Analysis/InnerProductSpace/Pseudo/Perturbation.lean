@@ -256,7 +256,7 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L
       simp [φ, hQ0]
     have hκ0 : κ 0 = k' := by simp [κ]
     simp only [Ψ, hA, hκ0, ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_neg,
-      map_add, map_neg, metricTrace]
+      map_add, map_neg, metricTrace_eq_trace_sharpL]
   rw [← hΨ0]
   refine hasDerivAt_of_eventuallyEq_add_sub_smul hΨ ?_
   filter_upwards [eventually_isInvertible_flatEquiv_add_smul h] with s hs
@@ -318,7 +318,7 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h : V �
       simp [φ, Q, sub_eq_add_neg]
     rw [hQs, hQ0, ContinuousLinearMap.toLinearMap_add, map_add,
       ContinuousLinearMap.toLinearMap_smul, map_smul, sub_zero]
-    simp only [metricTrace, smul_eq_mul]
+    simp only [metricTrace_eq_trace_sharpL, smul_eq_mul]
     ring
   refine (hdiff.add hD).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
   simp [Q]
@@ -475,7 +475,7 @@ theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram (h : V →L[
   refine (hL.mul (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b h)).congr_deriv ?_
   rw [flatEquiv_add_zero_smul, inverse_flatEquiv, metricInner_sub_right, metricInner_smul_right,
     metricInner_pseudoInnerSL, pseudoInner_sharpL_left,
-    metricInner_eq_trace_sharpL h (k := α.smulRight α) fun a b ↦ by simp [mul_comm]]
+    metricInner_eq_trace_sharpL h (k := α.smulRight α) ⟨fun a b ↦ by simp [mul_comm]⟩]
   simp only [metricTrace, map_zero, ContinuousLinearMap.toLinearMap_zero,
     ContinuousLinearMap.comp_zero, coe_flatEquiv_apply]
   ring

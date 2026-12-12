@@ -142,8 +142,8 @@ theorem IsKilling.divergence_sharpL (hX : IsKilling I X) (hcov : cov.IsPseudoMet
     cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (T y (X y))) x =
       cov.divergenceBilin T x (X x) := by
   rw [hcov.divergence_sharpL hTd (hX.1 x),
-    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left (hsymm x),
-    PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm (hsymm x) fun u w ↦ ?_,
+    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left ⟨hsymm x⟩,
+    PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm ⟨hsymm x⟩ fun u w ↦ ?_,
     add_zero]
   have h := ((isKilling_iff_cov hcov hT).mp hX).2 x u w
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
@@ -185,7 +185,7 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
       cov X x with hA
   have hL : PseudoInnerProductSpace.metricInner (T x) (lieDerivativeMetric I X x) =
       2 * PseudoInnerProductSpace.metricInner (T x) A := by
-    have h0 := PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm (hsymm x)
+    have h0 := PseudoInnerProductSpace.metricInner_eq_zero_of_symm_of_antisymm ⟨hsymm x⟩
       (k := (2 : ℝ) • A - lieDerivativeMetric I X x) fun u w ↦ by
         rw [sub_apply, sub_apply, sub_apply, sub_apply, smul_apply, smul_apply, smul_apply,
           smul_apply, lieDerivativeMetric_eq_cov hcov hT hX,
@@ -199,7 +199,7 @@ theorem divergence_sharpL_eq_add_metricInner_lieDerivativeMetric
       PseudoInnerProductSpace.metricInner_smul_right] at h0
     linarith
   rw [hcov.divergence_sharpL hTd hX,
-    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left (hsymm x), ← hA, hL]
+    ← PseudoInnerProductSpace.metricInner_pseudoInnerSL_comp_of_symm_left ⟨hsymm x⟩, ← hA, hL]
   ring
 
 /-- The metric Lie derivative along a gradient is twice its Hessian,

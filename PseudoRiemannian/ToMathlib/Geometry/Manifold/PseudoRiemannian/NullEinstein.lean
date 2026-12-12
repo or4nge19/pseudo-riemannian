@@ -166,7 +166,7 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
       have e : φ = (finrank ℝ E : ℝ)⁻¹ • fun z ↦ LinearMap.trace ℝ (TangentSpace I z)
           ((sharpL (TangentSpace I z)).comp (Φ z)).toLinearMap := by
         funext z
-        simp only [hφ, Pi.smul_apply, smul_eq_mul, metricTrace, div_eq_inv_mul]
+        simp only [hφ, Pi.smul_apply, smul_eq_mul, metricTrace_eq_trace_sharpL, div_eq_inv_mul]
       rw [e]
       exact h.const_smul _
     -- `0 = div Φ = dφ`

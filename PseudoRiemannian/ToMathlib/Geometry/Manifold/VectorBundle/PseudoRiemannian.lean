@@ -56,7 +56,8 @@ defines none.
 - `ContMDiff.pseudoInner_bundle` : the pairing of two `C^n` sections is `C^n`, with its variants
   within a set, at a point, and for differentiability.
 - `Bundle.ContMDiffPseudoRiemannianMetric` : a bundled `C^n` pseudo-Riemannian metric, and the
-  fibrewise forms `toPseudoInnerProductSpace` it defines.
+  fibrewise forms `toPseudoInnerProductSpace` it defines; their pairing is the metric's field
+  (`pseudoInner_toPseudoInnerProductSpace`), and two metrics with the same forms are equal.
 - `Bundle.isLocallyConstant_index_of_continuous` : the index of a continuous fibrewise form is
   locally constant, and `Bundle.isLocallyConstant_index` is the `C^n` case.
 
@@ -323,6 +324,22 @@ abbrev toPseudoInnerProductSpace (g : ContMDiffPseudoRiemannianMetric IB n F E) 
   pseudoInnerSL := g.pseudoInner b
   pseudoInner_conj_symm v w := by simpa using g.symm b w v
   pseudoInner_nondegenerate := g.nondegenerate b
+
+/-- The pseudo-inner product that a metric defines on a fibre is its bilinear form there. -/
+@[simp]
+theorem pseudoInner_toPseudoInnerProductSpace (g : ContMDiffPseudoRiemannianMetric IB n F E)
+    (b : B) (v w : E b) :
+    (letI := g.toPseudoInnerProductSpace b; pseudoInner ℝ v w) = g.pseudoInner b v w :=
+  rfl
+
+/-- Two metrics with the same bilinear forms are equal. -/
+@[ext]
+theorem ext {g g' : ContMDiffPseudoRiemannianMetric IB n F E}
+    (h : ∀ b, g.pseudoInner b = g'.pseudoInner b) : g = g' := by
+  obtain ⟨_, _, _, _⟩ := g
+  obtain ⟨_, _, _, _⟩ := g'
+  congr
+  exact funext h
 
 instance (g : ContMDiffPseudoRiemannianMetric IB n F E) :
     letI : ∀ b, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace

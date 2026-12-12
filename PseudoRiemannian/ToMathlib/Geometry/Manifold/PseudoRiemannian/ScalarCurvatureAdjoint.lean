@@ -152,9 +152,7 @@ theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
   have : ContMDiffVectorBundle (0 + 1) E (TangentSpace I : M → Type _) I := by
     rw [zero_add]; infer_instance
   have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
-  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by
-    rw [hhK x hx, metricTrace, ContinuousLinearMap.comp_zero]
-    simp
+  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by rw [hhK x hx, metricTrace_zero]
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
     rw [← contMDiffOn_univ]
     exact contMDiffOn_metricTrace isOpen_univ hh.contMDiffOn
@@ -210,9 +208,7 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
     fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
     Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by
-    rw [hhK x hx, metricTrace, ContinuousLinearMap.comp_zero]
-    simp
+  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by rw [hhK x hx, metricTrace_zero]
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
     rw [← contMDiffOn_univ]
     exact contMDiffOn_metricTrace isOpen_univ hh.contMDiffOn

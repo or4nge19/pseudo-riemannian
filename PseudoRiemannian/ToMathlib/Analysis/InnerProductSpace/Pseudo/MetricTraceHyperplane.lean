@@ -49,7 +49,7 @@ theorem metricTrace_pseudoInnerSL_comp (A : V →L[ℝ] V) :
   have h : ((sharpL V).comp ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) ∘L A)).toLinearMap = A := by
     ext v
     exact sharpL_pseudoInnerSL (A v)
-  rw [metricTrace, h]
+  rw [metricTrace_eq_trace_sharpL, h]
 
 variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
   [IsTopologicalAddGroup U] [ContinuousSMul ℝ U] [T2Space U] [FiniteDimensional ℝ U]
@@ -79,7 +79,7 @@ theorem metricTrace_eq_sub_of_isometry {L : U →L[ℝ] V}
       (adjoint L).toLinearMap ∘ₗ ((sharpL V).comp h).toLinearMap ∘ₗ L.toLinearMap := by
     ext u
     exact sharpL_eq_adjoint_sharpL hk u
-  rw [metricTrace, metricTrace, hc]
+  rw [metricTrace_eq_trace_sharpL, metricTrace_eq_trace_sharpL, hc]
   simp only [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_coe, Function.comp_apply,
     pseudoInner_sharpL_left] at key ⊢
   linarith

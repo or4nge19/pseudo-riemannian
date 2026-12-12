@@ -41,8 +41,9 @@ finite set of breaks.
 
 * `velocity_model_space`: in a model vector space the velocity is the ordinary derivative.
 * `velocity_comp`, `velocity_comp_left`: the chain rule for a change of parameter and for a map.
-* `ContMDiffAt.velocity`, `ContMDiff.velocity`, `ContMDiffAt.velocity_pullback`: the velocity of
-  a `C^(m+1)` curve is `C^m`.
+* `ContMDiffAt.velocity`, `ContMDiff.velocity`, `ContMDiffAt.velocity_pullback`,
+  `ContMDiffWithinAt.velocityWithin`: the velocity of a `C^(m+1)` curve is `C^m`, also within a
+  parameter set of unique differentiability.
 * `TopologicalSpace.Opens.tangentSpaceCastModel_velocity`: in an open subset of a real normed
   space the velocity is the ordinary derivative, read in the chart frame.
 * `IsMIntegralCurveAt.velocity_eventuallyEq`: the velocity germ of an integral curve is the field
@@ -291,6 +292,21 @@ theorem ContMDiffAt.velocity_pullback {γ : C^1⟮𝓘(𝕜), 𝕜; I, M⟯} {t 
       (fun u ↦ (⟨u, (_root_.velocity I γ u).2⟩ :
         TotalSpace E ((γ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)))) t :=
   (contMDiffAt_section_pullback_iff (hγ.of_le (le_self_add.trans hmn))).mpr (hγ.velocity hmn)
+
+/-- The velocity within `s` loses one derivative within `s`, at every regularity degree, on a
+parameter set of unique differentiability: the tangent lift within `s` of a `C^(m+1)` curve is
+`C^m` within `s`. -/
+theorem ContMDiffWithinAt.velocityWithin {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} {m n : ℕ∞ω}
+    (hγ : ContMDiffWithinAt 𝓘(𝕜) I n γ s t) (hmn : m + 1 ≤ n) (ht : t ∈ s)
+    (hs : UniqueDiffOn 𝕜 s) :
+    ContMDiffWithinAt 𝓘(𝕜) I.tangent m (_root_.velocityWithin I γ s) s t := by
+  have hunit : ContMDiffWithinAt 𝓘(𝕜) (𝓘(𝕜).tangent) m
+      (fun u ↦ (⟨u, (fromTangentSpace (𝕜 := 𝕜) u).symm 1⟩ : TangentBundle 𝓘(𝕜) 𝕜)) s t := by
+    rw [contMDiffWithinAt_section_iff]
+    simp only [trivializationAt_model_space_apply]
+    exact contMDiffWithinAt_const (c := (1 : 𝕜))
+  exact (hγ.mfderivWithin_const hmn ht hs.uniqueMDiffOn).clm_apply_of_inCoordinates hunit
+    (hγ.of_le (le_self_add.trans hmn))
 
 end Velocity
 

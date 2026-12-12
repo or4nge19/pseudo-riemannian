@@ -18,10 +18,11 @@ public import Mathlib.LinearAlgebra.Multilinear.Basic
 On a finite-dimensional pseudo-inner product space `V`, of any signature, the metric is Mathlib's
 nondegenerate symmetric bilinear form `metricForm`, the reading of `pseudoInnerSL` as a
 `LinearMap.BilinForm`.
-Raising the second slot of a bilinear form `h` is Mathlib's
-`LinearMap.BilinForm.symmCompOfNondegenerate` against it, `v ↦ (h v)♯`. Its trace is the metric
-trace `tr_g h = g^{ab} h_{ab}`, and the trace of the composite with the raised transpose of `k` is
-the scalar product induced on bilinear forms,
+Indices are raised by one operator, the musical isomorphism `sharpL`: the form `h` raised in its
+second slot is the endomorphism `v ↦ (h v)♯`, which is Mathlib's
+`LinearMap.BilinForm.symmCompOfNondegenerate` against the metric
+(`symmCompOfNondegenerate_toBilinForm`). Its trace is the metric trace `tr_g h = g^{ab} h_{ab}`,
+and the metric trace of `h(·, k♯ ·)` is the scalar product induced on bilinear forms,
 `⟨h, k⟩_g = h_{ab} k^{ab} = g^{ac} g^{bd} h_{ab} k_{cd}`, O'Neill's double metric contraction
 `C₁₃ C₂₄ (h ⊗ k)` (pp. 82–83). In a basis `bᵢ` with metric dual basis `bⁱ` it is
 `∑ᵢⱼ h(bᵢ, bⱼ) k(bⁱ, bʲ)` (`metricInner_eq_sum_basis`), and the same sum over `k` slots is the
@@ -44,9 +45,12 @@ of negative square exists, and these two facts are equivalent
 
 ## Main statements
 
+* `PseudoInnerProductSpace.metricTrace_eq_trace_sharpL`: the metric trace is the trace of the
+  raised form.
 * `PseudoInnerProductSpace.symmCompOfNondegenerate_metricForm_apply`,
-  `metricTrace_eq_trace_symmCompOfNondegenerate`: the musical isomorphism is Mathlib's
-  `symmCompOfNondegenerate`, and the metric trace its trace.
+  `metricTrace_eq_trace_symmCompOfNondegenerate`, `metricInner_eq_trace_symmCompOfNondegenerate`:
+  the musical isomorphism is Mathlib's `symmCompOfNondegenerate`, the metric trace its trace, and
+  the scalar product the trace of `h` raised composed with the transpose of `k` raised.
 * `PseudoInnerProductSpace.trace_eq_sum_inner`, `metricTrace_eq_sum`: a trace is the pairing of a
   basis with its metric dual basis.
 * `PseudoInnerProductSpace.metricTrace_pseudoInnerSL`, `metricTrace_smulRight`: `tr_g g = n` and
@@ -84,14 +88,15 @@ of negative square exists, and these two facts are equivalent
 
 ## Implementation notes
 
-The scalar product is defined through Mathlib's `LinearMap.BilinForm.symmCompOfNondegenerate`,
-whose trace identities need no transpose argument: positivity holds for every bilinear form, and
+Both the metric trace and the scalar product raise indices with the one musical isomorphism
+`sharpL`: the scalar product is the metric trace of `h(·, k♯ ·)`, which contracts the second slots
+and then the first, so no transpose is needed: positivity holds for every bilinear form, and
 symmetry `⟨h, k⟩ = ⟨k, h⟩` for every pair. Every hypothesis of the positivity statements is
 forced: `exists_symm_metricNormSq_neg_iff` shows that a definite metric is exactly what makes
 `|h|²_g ≥ 0`. The trace `tr (h♯ ∘ k♯)` of the raised forms, without the transpose, is
-`h_{ab} k^{ba}`, which agrees with `⟨h, k⟩_g` when `h` or `k` is symmetric. The metric trace
-raises with the musical isomorphism `sharpL`; the two raisings agree
-(`symmCompOfNondegenerate_toBilinForm`).
+`h_{ab} k^{ba}`, which agrees with `⟨h, k⟩_g` when `h` or `k` is symmetric
+(`LinearMap.BilinForm.IsSymm`). Mathlib's `LinearMap.BilinForm.symmCompOfNondegenerate` raises
+in the same way (`symmCompOfNondegenerate_toBilinForm`).
 
 ## References
 
@@ -140,12 +145,10 @@ noncomputable def metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ) : ℝ :=
   LinearMap.trace ℝ V ((sharpL V).comp h).toLinearMap
 
 /-- The scalar product induced by the metric on bilinear forms, `⟨h, k⟩_g = h_{ab} k^{ab}`:
-the trace of `h` raised composed with the transpose of `k` raised, O'Neill's double metric
-contraction of `h ⊗ k`, through Mathlib's `LinearMap.BilinForm.symmCompOfNondegenerate`. -/
+the metric trace of `h(·, k♯ ·)`, where `k♯ = ♯ ∘ k` is `k` raised in its second slot. It is
+O'Neill's double metric contraction of `h ⊗ k`. -/
 noncomputable def metricInner (h k : V →L[ℝ] V →L[ℝ] ℝ) : ℝ :=
-  LinearMap.trace ℝ V
-    ((h.toBilinForm.symmCompOfNondegenerate metricForm toBilinForm_nondegenerate).comp
-      (k.toBilinForm.flip.symmCompOfNondegenerate metricForm toBilinForm_nondegenerate))
+  metricTrace ((ContinuousLinearMap.precomp ℝ ((sharpL V).comp k)).comp h)
 
 /-- The metric square `|h|²_g = ⟨h, h⟩_g` of a bilinear form, of any sign in indefinite
 signature. -/
@@ -191,32 +194,57 @@ theorem symmCompOfNondegenerate_toBilinForm (h : V →L[ℝ] V →L[ℝ] ℝ) :
   rw [symmCompOfNondegenerate_metricForm_apply]
   rfl
 
+/-- The metric trace is the trace of the form raised in its second slot, `v ↦ (h v)♯`. -/
+theorem metricTrace_eq_trace_sharpL (h : V →L[ℝ] V →L[ℝ] ℝ) :
+    metricTrace h = LinearMap.trace ℝ V ((sharpL V).comp h).toLinearMap :=
+  rfl
+
 /-- The metric trace is the trace of Mathlib's `symmCompOfNondegenerate`. -/
 theorem metricTrace_eq_trace_symmCompOfNondegenerate (h : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace h = LinearMap.trace ℝ V
       (h.toBilinForm.symmCompOfNondegenerate metricForm toBilinForm_nondegenerate) := by
-  rw [metricTrace, symmCompOfNondegenerate_toBilinForm]
+  rw [metricTrace_eq_trace_sharpL, symmCompOfNondegenerate_toBilinForm]
+
+/-- The scalar product is the trace of `h` raised by Mathlib's `symmCompOfNondegenerate`, composed
+with the transpose of `k` raised: `h_{ab} k^{ab} = tr (h♯ ∘ (kᵀ)♯)`. -/
+theorem metricInner_eq_trace_symmCompOfNondegenerate (h k : V →L[ℝ] V →L[ℝ] ℝ) :
+    metricInner h k = LinearMap.trace ℝ V
+      ((h.toBilinForm.symmCompOfNondegenerate metricForm toBilinForm_nondegenerate).comp
+        (k.toBilinForm.flip.symmCompOfNondegenerate metricForm toBilinForm_nondegenerate)) := by
+  rw [LinearMap.trace_comp_comm', metricInner, metricTrace_eq_trace_sharpL,
+    symmCompOfNondegenerate_toBilinForm h]
+  congr 1
+  ext v
+  refine ext_pseudoInner_right (𝕜 := ℝ) fun w ↦ ?_
+  simp only [LinearMap.comp_apply, symmCompOfNondegenerate_metricForm_apply,
+    ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, pseudoInner_sharpL_left,
+    ContinuousLinearMap.precomp_apply, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.BilinForm.flip_apply, ContinuousLinearMap.toBilinForm_apply]
+  rw [← pseudoInner_sharpL_left (sharpL V (k w)) (h v), real_pseudoInner_comm,
+    pseudoInner_sharpL_left]
 
 @[simp]
 theorem metricTrace_add (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace (h + k) = metricTrace h + metricTrace k := by
-  simp [metricTrace, ContinuousLinearMap.comp_add]
+  simp [metricTrace_eq_trace_sharpL, ContinuousLinearMap.comp_add]
 
 @[simp]
 theorem metricTrace_smul (c : ℝ) (h : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace (c • h) = c * metricTrace h := by
-  simp [metricTrace]
+  simp [metricTrace_eq_trace_sharpL]
 
 @[simp]
 theorem metricTrace_sub (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace (h - k) = metricTrace h - metricTrace k := by
-  simp [metricTrace, ContinuousLinearMap.comp_sub]
+  simp [metricTrace_eq_trace_sharpL, ContinuousLinearMap.comp_sub]
 
+@[simp]
 theorem metricTrace_zero : metricTrace (0 : V →L[ℝ] V →L[ℝ] ℝ) = 0 := by
-  simp [metricTrace]
+  simp [metricTrace_eq_trace_sharpL]
 
+@[simp]
 theorem metricTrace_neg (h : V →L[ℝ] V →L[ℝ] ℝ) : metricTrace (-h) = -metricTrace h := by
-  simp [metricTrace, ContinuousLinearMap.comp_neg]
+  simp [metricTrace_eq_trace_sharpL, ContinuousLinearMap.comp_neg]
 
 /-- The metric has trace the dimension, in every signature. -/
 @[simp]
@@ -225,7 +253,7 @@ theorem metricTrace_pseudoInnerSL :
   have h : ((sharpL V).comp (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ)).toLinearMap = LinearMap.id := by
     ext v
     exact sharpL_pseudoInnerSL v
-  rw [metricTrace, h, LinearMap.trace_id]
+  rw [metricTrace_eq_trace_sharpL, h, LinearMap.trace_id]
 
 /-- The metric trace of a multiple of the metric: `tr (a g) = a n`. -/
 theorem metricTrace_smul_pseudoInnerSL (a : ℝ) :
@@ -240,14 +268,14 @@ theorem metricTrace_smulRight (α β : V →L[ℝ] ℝ) :
       α.toLinearMap.smulRight (sharpL V β) := by
     ext v
     simp
-  rw [metricTrace, h, LinearMap.trace_smulRight]
+  rw [metricTrace_eq_trace_sharpL, h, LinearMap.trace_smulRight]
   rfl
 
 /-- The metric trace evaluated in a basis and its metric dual basis. -/
 theorem metricTrace_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
     (h : V →L[ℝ] V →L[ℝ] ℝ) :
     metricTrace h = ∑ i, h (b i) (sharpL V (LinearMap.toContinuousLinearMap (b.coord i))) := by
-  rw [metricTrace, trace_eq_sum_inner b]
+  rw [metricTrace_eq_trace_sharpL, trace_eq_sum_inner b]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, pseudoInner_sharpL_right]
 
@@ -282,7 +310,8 @@ theorem metricInner_eq_sum_basis₂ {ι κ : Type*} [Fintype ι] [DecidableEq ι
     rwa [hdd, metricForm_apply] at hrepr
   have hdrepr (y : V) (j : κ) : dc.repr y j = pseudoInner ℝ y (c j) := by
     rw [hdc_def, LinearMap.BilinForm.dualBasis_repr_apply, metricForm_apply]
-  rw [metricInner, LinearMap.trace_eq_matrix_trace ℝ dc, Matrix.trace, Finset.sum_comm]
+  rw [metricInner_eq_trace_symmCompOfNondegenerate, LinearMap.trace_eq_matrix_trace ℝ dc,
+    Matrix.trace, Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Matrix.diag_apply, LinearMap.toMatrix_apply, LinearMap.comp_apply,
     symmCompOfNondegenerate_metricForm_apply, symmCompOfNondegenerate_metricForm_apply, hdrepr,
@@ -361,10 +390,12 @@ theorem metricInner_zero_left (k : V →L[ℝ] V →L[ℝ] ℝ) : metricInner 0 
 theorem metricInner_zero_right (h : V →L[ℝ] V →L[ℝ] ℝ) : metricInner h 0 = 0 :=
   (metricInnerₗ V h).map_zero
 
+@[simp]
 theorem metricInner_neg_left (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner (-h) k = -metricInner h k :=
   LinearMap.map_neg₂ (metricInnerₗ V) h k
 
+@[simp]
 theorem metricInner_neg_right (h k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner h (-k) = -metricInner h k :=
   (metricInnerₗ V h).map_neg k
@@ -383,7 +414,7 @@ theorem metricInner_eq_trace_sharpL_of_transpose (h : V →L[ℝ] V →L[ℝ] �
     {k k' : V →L[ℝ] V →L[ℝ] ℝ} (hk' : ∀ a b, k' a b = k b a) :
     metricInner h k =
       LinearMap.trace ℝ V (((sharpL V).comp h).comp ((sharpL V).comp k')).toLinearMap := by
-  rw [metricInner, symmCompOfNondegenerate_toBilinForm]
+  rw [metricInner_eq_trace_symmCompOfNondegenerate, symmCompOfNondegenerate_toBilinForm]
   congr 1
   ext v
   have hv : LinearMap.toContinuousLinearMap (k.toBilinForm.flip v) = k' v := by
@@ -394,15 +425,15 @@ theorem metricInner_eq_trace_sharpL_of_transpose (h : V →L[ℝ] V →L[ℝ] �
 /-- On a symmetric second form the scalar product is the trace `tr (h♯ ∘ k♯)` of the raised
 forms. -/
 theorem metricInner_eq_trace_sharpL (h : V →L[ℝ] V →L[ℝ] ℝ) {k : V →L[ℝ] V →L[ℝ] ℝ}
-    (hk : ∀ a b, k a b = k b a) :
+    (hk : k.toBilinForm.IsSymm) :
     metricInner h k =
       LinearMap.trace ℝ V (((sharpL V).comp h).comp ((sharpL V).comp k)).toLinearMap :=
-  metricInner_eq_trace_sharpL_of_transpose h hk
+  metricInner_eq_trace_sharpL_of_transpose h hk.eq
 
 /-- On a symmetric first form the scalar product is the trace `tr (h♯ ∘ k♯)` of the raised
 forms. -/
 theorem metricInner_eq_trace_sharpL_of_symm_left {h : V →L[ℝ] V →L[ℝ] ℝ}
-    (hh : ∀ a b, h a b = h b a) (k : V →L[ℝ] V →L[ℝ] ℝ) :
+    (hh : h.toBilinForm.IsSymm) (k : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner h k =
       LinearMap.trace ℝ V (((sharpL V).comp h).comp ((sharpL V).comp k)).toLinearMap := by
   rw [metricInner_comm, metricInner_eq_trace_sharpL k hh]
@@ -412,12 +443,12 @@ theorem metricInner_eq_trace_sharpL_of_symm_left {h : V →L[ℝ] V →L[ℝ] �
 /-- The scalar product with `⟪L ·, ·⟫` is the metric trace of `h(L ·, ·)` when `h` is
 symmetric. -/
 theorem metricInner_pseudoInnerSL_comp_of_symm_left {h : V →L[ℝ] V →L[ℝ] ℝ}
-    (hh : ∀ a b, h a b = h b a) (L : V →L[ℝ] V) :
+    (hh : h.toBilinForm.IsSymm) (L : V →L[ℝ] V) :
     metricInner h ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ).comp L) = metricTrace (h.comp L) := by
   have hid : (sharpL V).comp ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ).comp L) = L := by
     ext v
     exact sharpL_pseudoInnerSL (L v)
-  rw [metricInner_eq_trace_sharpL_of_symm_left hh, hid, metricTrace,
+  rw [metricInner_eq_trace_sharpL_of_symm_left hh, hid, metricTrace_eq_trace_sharpL,
     ContinuousLinearMap.comp_assoc]
 
 /-- The scalar product with `⟪L ·, ·⟫` is the metric trace of `h(L ·, ·)` when `L` is
@@ -428,10 +459,10 @@ theorem metricInner_pseudoInnerSL_comp_of_isSelfAdjoint (h : V →L[ℝ] V →L[
   have hid : (sharpL V).comp ((pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ).comp L) = L := by
     ext v
     exact sharpL_pseudoInnerSL (L v)
-  rw [metricInner_eq_trace_sharpL h fun a b ↦
+  rw [metricInner_eq_trace_sharpL h (k := (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ).comp L) ⟨fun a b ↦
       (real_pseudoInnerSL_apply (L a) b).trans
-        ((hL a b).trans (real_pseudoInnerSL_apply (L b) a).symm),
-    hid, metricTrace, ContinuousLinearMap.comp_assoc]
+        ((hL a b).trans (real_pseudoInnerSL_apply (L b) a).symm)⟩,
+    hid, metricTrace_eq_trace_sharpL, ContinuousLinearMap.comp_assoc]
 
 /-- The scalar product with a tensor product of covectors: `⟨α ⊗ β, k⟩_g = k(α♯, β♯)`, in every
 signature. -/
@@ -481,9 +512,8 @@ theorem metricInner_pseudoInnerSL (h : V →L[ℝ] V →L[ℝ] ℝ) :
   have hid : (sharpL V).comp (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = ContinuousLinearMap.id ℝ V := by
     ext v
     exact sharpL_pseudoInnerSL v
-  rw [metricInner_eq_trace_sharpL h fun a b ↦ by
-      rw [real_pseudoInnerSL_apply, real_pseudoInnerSL_apply, real_pseudoInner_comm],
-    hid, ContinuousLinearMap.comp_id, metricTrace]
+  rw [metricInner_eq_trace_sharpL h toBilinForm_isSymm, hid, ContinuousLinearMap.comp_id,
+    metricTrace_eq_trace_sharpL]
 
 /-- The metric square of a multiple of the metric: `|a g|² = a² n`, in every signature. -/
 theorem metricNormSq_smul_pseudoInnerSL (a : ℝ) :
@@ -509,9 +539,11 @@ theorem metricNormSq_smul (a : ℝ) (S : V →L[ℝ] V →L[ℝ] ℝ) :
   rw [metricNormSq, metricInner_smul_left, metricInner_smul_right, metricNormSq]
   ring
 
+@[simp]
 theorem metricNormSq_zero : metricNormSq (0 : V →L[ℝ] V →L[ℝ] ℝ) = 0 :=
   metricInner_zero_left 0
 
+@[simp]
 theorem metricNormSq_neg (S : V →L[ℝ] V →L[ℝ] ℝ) : metricNormSq (-S) = metricNormSq S := by
   rw [metricNormSq, metricInner_neg_left, metricInner_neg_right, neg_neg, metricNormSq]
 
@@ -613,7 +645,7 @@ theorem metricTrace_eq_of_isometry {U : Type*} [AddCommGroup U] [Module ℝ U] [
     ext u
     rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm, LinearEquiv.eq_symm_apply]
     exact hsharp u
-  rw [metricTrace, metricTrace, key, LinearMap.trace_conj']
+  rw [metricTrace_eq_trace_sharpL, metricTrace_eq_trace_sharpL, key, LinearMap.trace_conj']
 
 /-- The metric trace in a null frame of a plane: if `⟪a, a⟫ = ⟪b, b⟫ = 0` and `⟪a, b⟫ ≠ 0` in a
 two-dimensional space, then `tr_g h = (h(a, b) + h(b, a)) / ⟪a, b⟫`. The pair is a basis, with
@@ -657,8 +689,8 @@ theorem metricTrace_eq_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : 
 /-- A symmetric form is orthogonal to an antisymmetric one, in every signature: transposing both
 changes the sign of the scalar product (`metricInner_transpose`). -/
 theorem metricInner_eq_zero_of_symm_of_antisymm {h k : V →L[ℝ] V →L[ℝ] ℝ}
-    (hh : ∀ u w, h u w = h w u) (hk : ∀ u w, k u w = -k w u) : metricInner h k = 0 := by
-  have ht := metricInner_transpose (h := h) (k := k) (h' := h) (k' := -k) hh fun a b ↦ by
+    (hh : h.toBilinForm.IsSymm) (hk : ∀ u w, k u w = -k w u) : metricInner h k = 0 := by
+  have ht := metricInner_transpose (h := h) (k := k) (h' := h) (k' := -k) hh.eq fun a b ↦ by
     simp [hk b a]
   rw [metricInner_neg_right] at ht
   linarith
@@ -793,7 +825,7 @@ theorem metricNormSq_pos (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner ℝ v v)
 orthogonal to `u` with `⟪w, w⟫ > 0`, the form `u♭ ⊗ w♭ + w♭ ⊗ u♭` has square
 `2 ⟪u, u⟫ ⟪w, w⟫ < 0`. -/
 theorem exists_symm_metricNormSq_neg (hind : 0 < index V) (hco : 0 < coindex V) :
-    ∃ h : V →L[ℝ] V →L[ℝ] ℝ, (∀ a b, h a b = h b a) ∧ metricNormSq h < 0 := by
+    ∃ h : V →L[ℝ] V →L[ℝ] ℝ, h.toBilinForm.IsSymm ∧ metricNormSq h < 0 := by
   obtain ⟨u, hu⟩ := exists_inner_self_neg_of_index_ne_zero hind.ne'
   obtain ⟨w, hw⟩ := exists_inner_self_pos_of_coindex_ne_zero hco.ne'
   set w' := w - (pseudoInner ℝ u w / pseudoInner ℝ u u) • u with hw'
@@ -812,8 +844,9 @@ theorem exists_symm_metricNormSq_neg (hind : 0 < index V) (hco : 0 < coindex V) 
     linarith
   set g : V →L[ℝ] V →L[ℝ] ℝ := pseudoInnerSL
   have hi (v w : V) : g v w = pseudoInner ℝ v w := pseudoInnerSL_apply v w
-  refine ⟨(g u).smulRight (g w') + (g w').smulRight (g u), fun a b ↦ ?_, ?_⟩
-  · simp only [add_apply, ContinuousLinearMap.smulRight_apply, smul_apply, hi, smul_eq_mul]
+  refine ⟨(g u).smulRight (g w') + (g w').smulRight (g u), ⟨fun a b ↦ ?_⟩, ?_⟩
+  · simp only [ContinuousLinearMap.toBilinForm_apply, add_apply,
+      ContinuousLinearMap.smulRight_apply, smul_apply, hi, smul_eq_mul]
     ring
   · have hs (v : V) : sharpL V (g v) = v := sharpL_pseudoInnerSL v
     rw [metricNormSq, metricInner_add_left, metricInner_smulRight_left,
@@ -828,7 +861,7 @@ square exists exactly when the metric is indefinite: both hypotheses of
 either sign. Beyond O'Neill, who uses the induced scalar product only in Riemannian signature:
 an exact criterion in every signature. -/
 theorem exists_symm_metricNormSq_neg_iff :
-    (∃ h : V →L[ℝ] V →L[ℝ] ℝ, (∀ a b, h a b = h b a) ∧ metricNormSq h < 0) ↔
+    (∃ h : V →L[ℝ] V →L[ℝ] ℝ, h.toBilinForm.IsSymm ∧ metricNormSq h < 0) ↔
       0 < index V ∧ 0 < coindex V := by
   refine ⟨fun ⟨h, _, hneg⟩ ↦ ?_, fun ⟨hi, hc⟩ ↦ exists_symm_metricNormSq_neg hi hc⟩
   by_contra hcon

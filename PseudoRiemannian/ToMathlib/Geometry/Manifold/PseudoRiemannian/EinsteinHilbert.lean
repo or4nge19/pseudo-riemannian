@@ -1219,9 +1219,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
     fun x _ b ↦ (hderiv x b).sub_const _
   -- The two divergences integrate to zero.
   have hh2 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) := hh
-  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by
-    rw [hhK x hx, metricTrace, ContinuousLinearMap.comp_zero]
-    simp
+  have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by rw [hhK x hx, metricTrace_zero]
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
     rw [← contMDiffOn_univ]
     exact contMDiffOn_metricTrace isOpen_univ hh2.contMDiffOn

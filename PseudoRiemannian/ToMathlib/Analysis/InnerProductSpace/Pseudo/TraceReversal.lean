@@ -110,8 +110,7 @@ theorem add_smul_pseudoInnerSL_sub_eq_zero_iff (hn : finrank ℝ V ≠ 1) {a : �
     {h : V →L[ℝ] V →L[ℝ] ℝ} :
     ((metricTrace h + a) • pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) - h = 0 ↔
       h = (-(a / (finrank ℝ V - 1)) • pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) := by
-  have h0 : metricTrace (0 : V →L[ℝ] V →L[ℝ] ℝ) = 0 := by simp [metricTrace]
-  rw [add_smul_pseudoInnerSL_sub_eq_iff hn, h0]
+  rw [add_smul_pseudoInnerSL_sub_eq_iff hn, metricTrace_zero]
   refine Eq.congr_right ?_
   ext u v
   simp only [sub_apply, smul_apply, smul_eq_mul, zero_apply]

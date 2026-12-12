@@ -40,6 +40,8 @@ preconnected base two orientations agree or are opposite.
   every trivialization of the atlas.
 * `VectorBundleOrientation.eq_or_eq_neg`: over a preconnected base, two orientations agree or are
   opposite.
+* `VectorBundleOrientation.eq_trivial`: over a preconnected base, every orientation of a trivial
+  bundle is constant, in every degree.
 * `VectorBundleOrientation.mapOrientation_eq_of_isPreconnected`,
   `VectorBundleOrientation.isEmpty_of_det_coordChangeL_pos_of_neg`: an orientation reads as one
   orientation of the model fibre over a preconnected set, and the resulting obstruction.
@@ -375,6 +377,15 @@ theorem isOpen_setOf_eq (o o' : VectorBundleOrientation F E ι) : IsOpen {b | o 
     with x hx hx' hxs
   exact (Trivialization.mapOrientation ι _ hxs).injective
     ((hx hxs).trans ((congrArg _ hb).trans (hx' hxs).symm))
+
+/-- Over a preconnected base, an orientation of a trivial bundle is the constant orientation given
+by its value at any point, in every degree: read in `F`, it is locally constant. -/
+theorem eq_trivial [PreconnectedSpace B] (o : VectorBundleOrientation F (Bundle.Trivial B F) ι)
+    (b : B) : o = trivial B (o b) := by
+  have hlc : IsLocallyConstant (Y := Orientation ℝ F ι) fun x ↦ o x :=
+    (IsLocallyConstant.iff_eventually_eq _).2 fun x ↦
+      (isOpen_setOf_eq o (trivial B (o x))).mem_nhds (trivial_apply _ x).symm
+  exact ext fun x ↦ hlc.apply_eq_of_isPreconnected isPreconnected_univ (mem_univ x) (mem_univ b)
 
 
 section Positive

@@ -147,7 +147,7 @@ theorem metricTrace_eq_sum_add (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseu
     metricTrace β =
       ∑ i, β (L (b i)) (L (sharpL U (LinearMap.toContinuousLinearMap (b.coord i)))) +
         β n n / pseudoInner ℝ n n := by
-  rw [metricTrace, trace_eq_sum_inner_add b hL hn hnn hdim]
+  rw [metricTrace_eq_trace_sharpL, trace_eq_sum_inner_add b hL hn hnn hdim]
   simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, pseudoInner_sharpL_right,
     pseudoInner_sharpL_left]
 

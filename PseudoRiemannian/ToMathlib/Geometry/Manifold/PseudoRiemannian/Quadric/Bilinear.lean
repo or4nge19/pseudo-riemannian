@@ -131,7 +131,7 @@ theorem divergenceBilin_eq_metricTrace
     (v : TangentSpace I x) {k : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hk : ∀ z w, k z w = cov.homBundle (cov.homBundle (trivial I M ℝ)) h x z v w) :
     cov.divergenceBilin h x v = metricTrace k := by
-  rw [divergenceBilin_apply, metricTrace]
+  rw [divergenceBilin_apply, metricTrace_eq_trace_sharpL]
   congr 1
   ext z
   simp only [LinearMap.coe_mk, AddHom.coe_mk, ContinuousLinearMap.coe_coe,

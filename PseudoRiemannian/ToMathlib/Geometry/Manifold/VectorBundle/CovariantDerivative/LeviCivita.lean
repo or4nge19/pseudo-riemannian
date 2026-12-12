@@ -255,6 +255,8 @@ public lemma isPseudoMetricCompatible_pseudoLeviCivitaConnection :
     mlieBracket_swap (V := Y) (W := X)]
   ring
 
+/-- `pseudoLeviCivitaConnection` is torsion-free. -/
+@[simp]
 public lemma torsion_pseudoLeviCivitaConnection_eq_zero :
     (pseudoLeviCivitaConnection I M).torsion = 0 := by
   rw [CovariantDerivative.torsion_eq_zero_iff]
@@ -267,6 +269,7 @@ public lemma torsion_pseudoLeviCivitaConnection_eq_zero :
   ring
 
 /-- `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free) -/
+@[simp]
 public lemma isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection :
     (pseudoLeviCivitaConnection I M).IsPseudoLeviCivitaConnection :=
   ⟨isPseudoMetricCompatible_pseudoLeviCivitaConnection I,

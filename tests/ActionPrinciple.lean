@@ -202,7 +202,7 @@ theorem hTs_forced (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : ℝ}
     rw [← Manifold.densityIntegral_zero I (M := M) (n := k + 1) (W := ℝ)]
     congr 1
     funext x b
-    rw [metricInner_eq_zero_of_symm_of_antisymm (hsymm x) (hTa x), zero_mul]
+    rw [metricInner_eq_zero_of_symm_of_antisymm ⟨hsymm x⟩ (hTa x), zero_mul]
     rfl)).1 x₀)
 
 end ActionPrincipleTest

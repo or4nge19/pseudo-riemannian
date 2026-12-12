@@ -277,7 +277,7 @@ theorem metricInner_sub_metricTrace_smul_deformed (H₀ : ℝ) (q p : Fin k → 
     · have h0 : deformedShear ha hψ q (Pi.single i 1) x = 0 :=
         deformedShear_of_axialSum_eq_zero ha hψ q (by rw [axialSum_single, hU])
       rw [hU, h0]
-      simp [metricNormSq]
+      simp
     · rw [deformedShear_eq_smul ha hψ q p fun j hj ↦ (hx j hj).resolve_left hU,
         metricInner_comm, metricInner_smul_right, metricInner_comm,
         metricInner_deformedShear_single]
@@ -951,8 +951,7 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
     funext x b
     by_cases hU : axialTT a (ψ i) x = 0
     · rw [hU]
-      simp only [metricTrace, ContinuousLinearMap.comp_zero, ContinuousLinearMap.toLinearMap_zero,
-        map_zero, mul_zero, zero_mul]
+      simp only [metricTrace_zero, mul_zero, zero_mul]
     · obtain ⟨hmet, hinst⟩ := hloc x hU
       simp only [Manifold.volumeDensity, hmet]
       rw [hinst]
@@ -960,7 +959,7 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
     funext x b
     by_cases hU : axialTT a (ψ i) x = 0
     · rw [hS0 q x hU, hS0 q' x hU]
-      simp [metricNormSq]
+      simp
     · obtain ⟨hmet, hinst⟩ := hloc x hU
       simp only [deformedShear, Manifold.volumeDensity, hmet]
       rw [hinst]

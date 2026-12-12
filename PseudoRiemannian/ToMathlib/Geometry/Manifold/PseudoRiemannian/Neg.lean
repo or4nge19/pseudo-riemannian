@@ -175,6 +175,7 @@ theorem isPseudoMetricCompatible_rescaleMetric_iff :
 
 /-- The Levi-Civita property is invariant under constant rescaling, since torsion does not
 involve the metric (O'Neill, Lemma 3.64). -/
+@[simp]
 theorem isPseudoLeviCivitaConnection_rescaleMetric_iff :
     (letI := rescaleMetric I M c; cov.IsPseudoLeviCivitaConnection) ↔
       cov.IsPseudoLeviCivitaConnection := by

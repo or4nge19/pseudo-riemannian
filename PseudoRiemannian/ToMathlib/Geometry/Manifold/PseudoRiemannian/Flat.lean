@@ -64,6 +64,7 @@ theorem isPseudoMetricCompatible_trivialTangent :
   exact heval.trans (add_comm _ _)
 
 /-- The flat tangent connection is Levi-Civita for every constant nondegenerate form. -/
+@[simp]
 theorem isPseudoLeviCivitaConnection_trivialTangent :
     (trivialTangent ℝ V).IsPseudoLeviCivitaConnection :=
   ⟨isPseudoMetricCompatible_trivialTangent, torsion_trivialTangent_eq_zero⟩

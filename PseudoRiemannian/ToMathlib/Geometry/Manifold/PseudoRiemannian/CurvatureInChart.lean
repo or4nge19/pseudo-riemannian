@@ -597,7 +597,7 @@ theorem metricTrace_eq_trace_inChart
     (hx : x ∈ (chartAt H x₀).source) :
     metricTrace (h x) = LinearMap.trace ℝ E (((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
       (formInChart x₀ h (extChartAt I x₀ x))).toLinearMap := by
-  rw [metricTrace, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
+  rw [metricTrace_eq_trace_sharpL, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
   exact trace_inverse_comp_eq_trace_inChart (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E :=
     TangentSpace I y)) h hx
 
@@ -627,7 +627,8 @@ theorem metricInner_eq_trace_inChart
     ext c
     rw [ContinuousLinearMap.flip_apply, formInChart_apply hx]
     rfl
-  rw [metricInner, symmCompOfNondegenerate_toBilinForm, ← LinearMap.trace_conj' _ Φ]
+  rw [metricInner_eq_trace_symmCompOfNondegenerate, symmCompOfNondegenerate_toBilinForm,
+    ← LinearMap.trace_conj' _ Φ]
   congr 1
   ext b
   simp only [LinearEquiv.conj_apply_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,

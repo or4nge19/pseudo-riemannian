@@ -149,7 +149,7 @@ theorem metricTrace_rescale (c : ℝ) [NeZero c] (h : V →L[ℝ] V →L[ℝ] �
   have hs : (letI := rescale (V := V) c; (sharpL V).comp h) = c⁻¹ • (sharpL V).comp h := by
     ext v
     exact sharpL_rescale c (h v)
-  simp only [metricTrace]
+  simp only [metricTrace_eq_trace_sharpL]
   rw [hs]
   simp
 

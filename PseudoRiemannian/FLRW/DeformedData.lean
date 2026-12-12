@@ -277,8 +277,7 @@ theorem deformedShear_of_axialSum_eq_zero (q : Fin k → ℝ) {p : Fin k → ℝ
     (hx : axialSum a ψ p x = 0) : deformedShear ha hψ q p x = 0 := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   have htr : PseudoInnerProductSpace.metricTrace (axialSum a ψ p x) = 0 := by
-    rw [hx]
-    simp [PseudoInnerProductSpace.metricTrace]
+    rw [hx, PseudoInnerProductSpace.metricTrace_zero]
   ext v w
   have h := DFunLike.congr_fun (DFunLike.congr_fun hx v) w
   change axialSum a ψ p x v w - PseudoInnerProductSpace.metricTrace (axialSum a ψ p x) / 3 *
@@ -357,10 +356,7 @@ theorem deformedDensity_of_eventually {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0)
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   simp only [deformedDensity] at hs ⊢
   rw [hs, deformedShear_of_axialSum_eq_zero ha hψ q hp]
-  have h0 : PseudoInnerProductSpace.metricNormSq (0 : TangentSpace (𝓡 3) x →L[ℝ]
-      TangentSpace (𝓡 3) x →L[ℝ] ℝ) = 0 := by
-    simp [PseudoInnerProductSpace.metricNormSq]
-  rw [h0]
+  rw [PseudoInnerProductSpace.metricNormSq_zero]
   have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
   have hκ : 16 * π * G ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hG
   field_simp

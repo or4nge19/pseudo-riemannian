@@ -34,8 +34,9 @@ is `CovariantDerivative.covDerivAlong` by definition, and the same holds for the
   `CovariantDerivative.covDerivWithin_congr`: locality.
 * `CovariantDerivative.covDerivWithin_add`, `CovariantDerivative.covDerivWithin_smul`,
   `CovariantDerivative.covDerivWithin_comp`: O'Neill's Proposition 3.18 (1)–(3) within `s`.
-* `CovariantDerivative.covDerivWithin_comp_right`: reparametrization within parameter sets
-  (O'Neill, Exercise 3.3 (a)).
+* `CovariantDerivative.covDerivWithin_comp_right`,
+  `CovariantDerivative.accelerationWithin_comp_right`: reparametrization within parameter sets
+  (O'Neill, Exercise 3.3 (a) and (b)).
 * `CovariantDerivative.covDerivWithin_of_mem_nhds`,
   `CovariantDerivative.accelerationWithin_of_mem_nhds`: within a neighbourhood of `t`, the
   operators within `univ`, with no hypothesis on the curve.
@@ -83,7 +84,7 @@ variable (cov : CovariantDerivative I F V) {γ : 𝕜 → M} {s : Set 𝕜} {t :
 theorem covDerivWithin_congr_of_eventuallyEq (hL : ∀ᶠ u in 𝓝[s] t, σ u = τ u) (ht : σ t = τ t) :
     cov.covDerivWithin γ s σ t = cov.covDerivWithin γ s τ t := by
   unfold covDerivWithin
-  rw [cov.pullbackWithin_congr hL ht]
+  rw [cov.pullbackWithin_congr_of_eventuallyEq hL ht]
 
 theorem covDerivWithin_congr_of_eventuallyEq_of_mem (hL : ∀ᶠ u in 𝓝[s] t, σ u = τ u)
     (ht : t ∈ s) : cov.covDerivWithin γ s σ t = cov.covDerivWithin γ s τ t :=
@@ -279,6 +280,34 @@ theorem accelerationWithin_zero_of_not_accPt
     (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (h : ¬AccPt t (𝓟 s)) :
     cov.accelerationWithin γ s t = 0 :=
   cov.covDerivWithin_zero_of_not_accPt h
+
+/-- **Reparametrization of the acceleration** within parameter sets (O'Neill, Exercise 3.3 (b)):
+for `φ` mapping `s'` into `s`, `(γ ∘ φ)'' = (φ')² γ''(φ) + φ'' γ'(φ)`, every derivative taken
+within its parameter set; `γ'(φ)` is the velocity `mfderivWithin γ s (φ t) 1` within `s`. The
+velocity of `γ` within `s` is differentiable within `s` at `φ t`
+(`ContMDiffWithinAt.velocityWithin` for a `C²` curve). -/
+theorem accelerationWithin_comp_right
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {γ : 𝕜 → M} {φ : 𝕜 → 𝕜}
+    {s' : Set 𝕜} (hs' : UniqueDiffOn 𝕜 s') (ht : t ∈ s') (hφs : MapsTo φ s' s)
+    (hφ : DifferentiableOn 𝕜 φ s') (hφ' : DifferentiableWithinAt 𝕜 (derivWithin φ s') s' t)
+    (hγ : MDifferentiableOn 𝓘(𝕜) I γ s)
+    (hv : MDifferentiableWithinAt 𝓘(𝕜) I.tangent (velocityWithin I γ s) s (φ t)) :
+    cov.accelerationWithin (γ ∘ φ) s' t =
+      derivWithin φ s' t ^ 2 • cov.accelerationWithin γ s (φ t) +
+        derivWithin (derivWithin φ s') s' t • mfderivWithin 𝓘(𝕜) I γ s (φ t) (1 : 𝕜) := by
+  have hvel (u : 𝕜) (hu : u ∈ s') : (velocityWithin I (γ ∘ φ) s' u).2 =
+      derivWithin φ s' u • (velocityWithin I γ s (φ u)).2 :=
+    velocityWithin_comp (hγ (φ u) (hφs hu)) (hφ u hu) hφs (hs' u hu)
+  have hσ : MDifferentiableWithinAt 𝓘(𝕜) (I.prod 𝓘(𝕜, E))
+      (fun u ↦ (⟨(γ ∘ φ) u, (velocityWithin I γ s (φ u)).2⟩ : TangentBundle I M)) s' t :=
+    hv.comp t (mdifferentiableWithinAt_iff_differentiableWithinAt.mpr (hφ t ht))
+      hφs.subset_preimage
+  rw [accelerationWithin_def cov (γ ∘ φ) s' t, cov.covDerivWithin_congr_of_mem (γ := γ ∘ φ) hvel ht]
+  refine (cov.covDerivWithin_smul (γ := γ ∘ φ) (σ := fun u ↦ (velocityWithin I γ s (φ u)).2)
+    (hs' t ht) hσ hφ').trans ?_
+  rw [cov.covDerivWithin_comp_right (γ := γ) (σ := fun u ↦ (velocityWithin I γ s u).2) (hs' t ht)
+      (hφ t ht) hφs hv, ← accelerationWithin_def, smul_smul, sq]
+  rfl
 
 end Acceleration
 
