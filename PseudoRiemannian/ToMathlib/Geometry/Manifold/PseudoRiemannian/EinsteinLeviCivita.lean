@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
