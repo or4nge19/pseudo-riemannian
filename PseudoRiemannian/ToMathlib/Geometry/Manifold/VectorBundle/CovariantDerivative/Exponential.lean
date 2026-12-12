@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
+public import PseudoRiemannian.ToMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -85,17 +86,9 @@ read in the chart at `p`, through the flow of the spray of the connection coeffi
 open Bundle Set Filter Metric NormedSpace ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
-/-! ### Intervals of the line under affine maps -/
+/-! ### Intervals of the line -/
 
 public section
-
-/-- The preimage of an order-connected set of reals under an affine map is order-connected. -/
-theorem Set.OrdConnected.preimage_mul_add {s : Set ℝ} (hs : s.OrdConnected) (a b : ℝ) :
-    ((fun u ↦ a * u + b) ⁻¹' s).OrdConnected := by
-  refine ⟨fun x hx y hy z hz ↦ hs.uIcc_subset hx hy ?_⟩
-  rcases le_total 0 a with ha | ha
-  · exact mem_uIcc.2 (Or.inl ⟨by nlinarith [hz.1], by nlinarith [hz.2]⟩)
-  · exact mem_uIcc.2 (Or.inr ⟨by nlinarith [hz.2], by nlinarith [hz.1]⟩)
 
 /-- An order-connected set of reals with two points has unique derivatives. -/
 theorem Set.OrdConnected.uniqueDiffOn {s : Set ℝ} (hs : s.OrdConnected) (hn : s.Nontrivial) :
