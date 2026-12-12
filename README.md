@@ -44,7 +44,7 @@ supported variations.
 
 ## Build
 
-Lean v4.34.1, Mathlib `d13f23b7`.
+Lean v4.36.0, Mathlib `fc4f59e5`.
 
 ```bash
 lake exe cache get
