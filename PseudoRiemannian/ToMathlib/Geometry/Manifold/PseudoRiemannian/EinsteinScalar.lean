@@ -99,17 +99,17 @@ theorem contMDiff_scalarFieldStress {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ
   have hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% mvfderiv I φ) :=
     fun x ↦ contMDiffAt_trivial (n := 0) (hφ x)
   have hf : ContMDiff I 𝓘(ℝ) 0
-      (fun y ↦ inner ℝ (gradient I φ y) (gradient I φ y) / 2 + V (φ y)) :=
+      (fun y ↦ pseudoInner ℝ (gradient I φ y) (gradient I φ y) / 2 + V (φ y)) :=
     contMDiff_zero_iff.2 ((((hφ.gradient (n := 0)).pseudoInner_bundle
       (hφ.gradient (n := 0))).continuous.div_const 2).add hV)
   exact ContMDiff.sub_section (fun x ↦ (hα x).smulRight_bundle (hα x))
-    (hf.smul_section (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)))
+    (hf.smul_section (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)))
 
 variable {n : ℕ} [Fact (finrank ℝ E = n)]
 
 /-- The volume density of the metric instance. -/
 local notation "dvol" => Manifold.volumeDensity (n := n) I
-  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 variable [T2Space M] [MeasurableSpace E] [BorelSpace E]
 
@@ -127,17 +127,19 @@ theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(�
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) :
     HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
-        (2⁻¹ * mvfderiv I φ x (((flatEquiv (TangentSpace I x) :
+        (2⁻¹ * mvfderiv I φ x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (mvfderiv I φ x)) +
-            V (φ x)) * Manifold.volumeDensity (n := n) I (fun x ↦ (flatEquiv (TangentSpace I x) :
+            V (φ x)) * Manifold.volumeDensity (n :=
+              n) I (fun x ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) x b -
-          (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
       (2⁻¹ * Manifold.densityIntegral I (fun x b ↦
         metricInner (h x) (scalarFieldStress I φ V x) * dvol x b)) 0 := by
   have hT : scalarFieldStress I φ V = fun x ↦ (mvfderiv I φ x).smulRight (mvfderiv I φ x) -
-      ((inner ℝ (sharpL (TangentSpace I x) (mvfderiv I φ x))
+      ((pseudoInner ℝ (sharpL (TangentSpace I x) (mvfderiv I φ x))
         (sharpL (TangentSpace I x) (mvfderiv I φ x)) / 2 + V (φ x)) •
-          PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
+          PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ]
+            ℝ) :=
     funext fun x ↦ by rw [scalarFieldStress, gradient]
   rw [hT]
   exact (hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity hh hK hhK
@@ -166,7 +168,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 /-- The volume density of the metric instance. -/
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
-  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 /-- The action principle of the Einstein–scalar system in the metric, in every dimension and
 signature, at every coupling, with no integrability at infinity: for a `C²` metric `g` with
@@ -187,26 +189,28 @@ theorem action_stationary_scalarField_iff (hcov : cov.IsPseudoLeviCivitaConnecti
       ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
         (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
         [∀ s, ContMDiffCovariantDerivative (covs s) 1],
-        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+            TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
               (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
             2 * κ * -Manifold.densityIntegral I (fun x b ↦
-              (2⁻¹ * mvfderiv I φ x (((gs s).metric x).inverse (mvfderiv I φ x)) + V (φ x)) *
-                  Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
-                (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
+              (2⁻¹ * mvfderiv I φ x (((gs s).pseudoInner x).inverse (mvfderiv I φ x)) + V (φ x)) *
+                  Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
+                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) *
+                  dvol x b)) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) :=
   hcov.action_stationary_iff Λ κ (contMDiff_scalarFieldStress hφ hV)
     (fun _ a b ↦ scalarFieldStress_apply_comm a b)
     (fun G ↦ -Manifold.densityIntegral I fun x b ↦
       (2⁻¹ * mvfderiv I φ x ((G x).inverse (mvfderiv I φ x)) + V (φ x)) *
           Manifold.volumeDensity (n := k + 1) I G x b -
-        (2⁻¹ * inner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)
+        (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)
     fun _ hh _ _ hK hhK ↦ hasDerivAt_scalarFieldAction hφ hV (hh.of_le (by norm_num)) hK hhK
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection
@@ -246,13 +250,14 @@ own: Einstein's equation implies it only where `dφ ≠ 0`
 omit [T2Space M] [IsManifold I 2 M] in
 /-- The stress tensor of a constant field is vacuum energy: `T = -V(c) g`. -/
 theorem scalarFieldStress_const (c : ℝ) (V : ℝ → ℝ) :
-    scalarFieldStress I (fun _ : M ↦ c) V = fun x ↦ ((-V c) • PseudoInnerProductSpace.innerSL :
+    scalarFieldStress I (fun _ : M ↦ c) V =
+      fun x ↦ ((-V c) • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
   funext x
   ext u v
   rw [scalarFieldStress_apply, gradient_const, Pi.zero_apply,
-    PseudoInnerProductSpace.inner_zero_left, mvfderiv_const, smul_apply, smul_apply,
-    PseudoInnerProductSpace.innerSL_apply, smul_eq_mul, zero_apply, zero_apply]
+    pseudoInner_zero_left, mvfderiv_const, smul_apply, smul_apply,
+    PseudoInnerProductSpace.pseudoInnerSL_apply, smul_eq_mul, zero_apply, zero_apply]
   ring
 
 /-- Einstein's equation with the stress tensor of a constant field `φ ≡ c` is the vacuum
@@ -261,7 +266,7 @@ theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I (fun _ ↦ c) V) ↔
       PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 := by
   rw [scalarFieldStress_const]
-  exact satisfiesEinstein_smul_innerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
+  exact satisfiesEinstein_smul_pseudoInnerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
 
 /-- A constant field at a critical point of the potential solves the Einstein–scalar system
 when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`: `V` has

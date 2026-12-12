@@ -79,7 +79,7 @@ theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     let U := liftB Iₜ (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
     D.homBundle (D.homBundle (trivial Iₘ (timeAxis t₁ × S³) ℝ)) D.ricci x (U x) =
       -(3 * (deriv s x.1 / s x.1)) • (D.ricci x -
-        (Λ • PseudoInnerProductSpace.innerSL :
+        (Λ • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace Iₘ x →L[ℝ] TangentSpace Iₘ x →L[ℝ] ℝ)) := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -89,7 +89,7 @@ theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     RobertsonWalker.isWarpedProduct_metric h.contDiffAt h.pos
   have hU := ((contMDiff_liftB (F := S³) (IF := 𝓡 3) (RobertsonWalker.contMDiff_unitTime J))
     x).mdifferentiableAt (by simp)
-  have hUU (y : J × S³) : inner ℝ (U y) (U y) = -1 := by
+  have hUU (y : J × S³) : pseudoInner ℝ (U y) (U y) = -1 := by
     rw [show U y = inlT Iₜ (𝓡 3) y (RobertsonWalker.unitTime J y.1) from rfl,
       hW.inner_inlT_inlT, RobertsonWalker.inner_unitTime_self (RobertsonWalker.inner_base J)]
   have hs := ((RobertsonWalker.contMDiff_scale h.contDiffAt) x.1).mdifferentiableAt (by simp)

@@ -58,7 +58,7 @@ local notation "I" => 𝓘(ℝ, P)
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 theorem inner_model (x : P) (u v : TangentSpace I x) :
-    inner ℝ u v = (fromTangentSpace (𝕜 := ℝ) x u).1 *
+    pseudoInner ℝ u v = (fromTangentSpace (𝕜 := ℝ) x u).1 *
       (fromTangentSpace (𝕜 := ℝ) x v).1 -
       (fromTangentSpace (𝕜 := ℝ) x u).2 * (fromTangentSpace (𝕜 := ℝ) x v).2 := by
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ
@@ -73,7 +73,7 @@ example :
       ∃ c > (0 : ℝ),
         let γ : ℝ → P := fun s ↦ c • (s ^ 2 / 2, s)
         MapsTo γ (Icc 0 1) Φ.target ∧
-        inner ℝ (velocity I γ 1).2 (velocity I γ 1).2 = 0 ∧
+        pseudoInner ℝ (velocity I γ 1).2 (velocity I γ 1).2 = 0 ∧
         lorentzianLength I γ 0 1 ≤
           lorentzianLength I (fun t : ℝ ↦ Φ (t • Φ.symm (γ 1))) 0 1 := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
@@ -97,7 +97,7 @@ example :
       convert ((hasDerivAt_id s).pow 2).div_const 2 using 1 <;>
         first | rfl | (dsimp; ring)
     exact (HasDerivAt.prodMk h₁ (hasDerivAt_id s)).const_smul c
-  have hnorm (s : ℝ) : inner ℝ (velocity I γ s).2 (velocity I γ s).2 =
+  have hnorm (s : ℝ) : pseudoInner ℝ (velocity I γ s).2 (velocity I γ s).2 =
       c ^ 2 * (s ^ 2 - 1) := by
     rw [velocity_model_space, (hd s).deriv, inner_model]
     simp only [ContinuousLinearEquiv.apply_symm_apply, Prod.smul_mk, smul_eq_mul]
@@ -114,7 +114,7 @@ example :
       exact ⟨by nlinarith [mul_nonneg hs.1 (sub_nonneg.mpr hs.2)], hs.2⟩
     exact (mul_le_mul_of_nonneg_left hunit hc.le).trans_lt (by dsimp [c]; linarith)
   have htime : PseudoInnerProductSpace.IsTimelike (velocity I γ 0).2 := by
-    change inner ℝ (velocity I γ 0).2 (velocity I γ 0).2 < 0
+    change pseudoInner ℝ (velocity I γ 0).2 (velocity I γ 0).2 < 0
     rw [hnorm]
     nlinarith [sq_pos_of_pos hc]
   have hcausal (s : ℝ) (hs : s ∈ Ioc 0 1) :

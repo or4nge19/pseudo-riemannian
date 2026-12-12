@@ -167,27 +167,6 @@ theorem mvfderiv_comp_val {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     simp [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt h,
       fderiv_zero_of_not_differentiableAt hφ]
 
-/-- Bilinear forms on the tangent bundle of `U` are read through the identity chart. The
-regularity of a field of bilinear forms as a section is the regularity of its coordinate map. -/
-theorem contMDiffAt_bilinearForm_iff {n : ℕ∞ω} {g : V → V →L[ℝ] V →L[ℝ] ℝ} {x₀ : U} :
-    ContMDiffAt 𝓘(ℝ, V) (𝓘(ℝ, V).prod 𝓘(ℝ, V →L[ℝ] V →L[ℝ] ℝ)) n
-      (fun x : U ↦ Bundle.TotalSpace.mk' (V →L[ℝ] V →L[ℝ] ℝ)
-        (E := fun x : U ↦ TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) x
-          (g x)) x₀ ↔
-      ContDiffAt ℝ n g x₀ := by
-  have hread (x : U)
-      (ϕ : TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) :
-      inCoordinates V (TangentSpace 𝓘(ℝ, V)) (V →L[ℝ] ℝ)
-        (fun b ↦ TangentSpace 𝓘(ℝ, V) b →L[ℝ] ℝ) x₀ x x₀ x ϕ = ϕ := by
-    ext v w
-    rw [inCoordinates_apply_eq₂ (mem_chart_source V x) (mem_chart_source V x) (by trivial)]
-    simp [trivializationAt_symm]
-    rfl
-  refine (contMDiffAt_hom_bundle _).trans ((and_iff_right contMDiffAt_id).trans ?_)
-  rw [Iff.of_eq (congrArg (ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V →L[ℝ] V →L[ℝ] ℝ) n · x₀)
-    (funext fun x ↦ hread x (g x)))]
-  exact contMDiffAt_subtype_iff.trans contMDiffAt_iff_contDiffAt
-
 end
 
 @[expose] public section
@@ -199,7 +178,7 @@ noncomputable def metricOfContDiffOn {n : ℕ∞ω} (g : V → V →L[ℝ] V →
     (symm : ∀ (x : U) (v w : V), g x v w = g x w v)
     (nondegenerate : ∀ (x : U) (v : V), (∀ w, g x v w = 0) → v = 0)
     (hg : ContDiffOn ℝ n g U) : PseudoRiemannianMetric 𝓘(ℝ, V) n U where
-  metric x := g x
+  pseudoInner x := g x
   symm x := symm x
   nondegenerate x := nondegenerate x
   contMDiff x := contMDiffAt_bilinearForm_iff.mpr (hg.contDiffAt (U.isOpen.mem_nhds x.2))
@@ -215,7 +194,7 @@ theorem inner_metricOfContDiffOn {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[�
     (nondegenerate : ∀ (x : U) (v : V), (∀ w, g x v w = 0) → v = 0)
     (hg : ContDiffOn ℝ n g U) :
     letI := (U.metricOfContDiffOn g symm nondegenerate hg).toPseudoInnerProductSpace
-    ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x), inner ℝ u v =
+    ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x), pseudoInner ℝ u v =
       g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v) :=
   fun _ _ _ ↦ rfl
 
@@ -230,7 +209,7 @@ section Metric
 variable [∀ x : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ}
   (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
+    pseudoInner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
 
 include hg
 
@@ -238,9 +217,9 @@ public section
 
 /-- Nondegeneracy in coordinates: `g x` is an isomorphism from `V` onto its dual. -/
 theorem isInvertible_of_inner_eq [FiniteDimensional ℝ V] (x : U) : (g x).IsInvertible :=
-  ⟨flatEquiv (TangentSpace 𝓘(ℝ, V) x), by
+  ⟨(sharpEquiv (TangentSpace 𝓘(ℝ, V) x)).symm, by
     ext u v
-    exact (flatEquiv_apply (E := TangentSpace 𝓘(ℝ, V) x) u v).trans (hg x u v)⟩
+    exact hg x u v⟩
 
 theorem symm_of_inner_eq (x : U) (u v : V) : g x u v = g x v u := by
   have h := hg x ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u)
@@ -248,7 +227,7 @@ theorem symm_of_inner_eq (x : U) (u v : V) : g x u v = g x v u := by
   have h' := hg x ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm v)
     ((tangentSpaceCastModel 𝓘(ℝ, V) x).symm u)
   simp only [ContinuousLinearEquiv.apply_symm_apply] at h h'
-  rw [← h, ← h', inner_comm]
+  rw [← h, ← h', real_pseudoInner_comm]
 
 theorem eventually_symm_of_inner_eq (x : U) :
     ∀ᶠ y in 𝓝 (x : V), ∀ u v, g y u v = g y v u := by
@@ -286,7 +265,7 @@ theorem tangentSpaceCastModel_sharpL [FiniteDimensional ℝ V] (x : U)
   rw [(isInvertible_of_inner_eq hg x).inverse_apply_eq]
   ext w
   rw [comp_apply, ContinuousLinearEquiv.coe_coe,
-    ← inner_sharpL_left (E := TangentSpace 𝓘(ℝ, V) x), hg x,
+    ← pseudoInner_sharpL_left (E := TangentSpace 𝓘(ℝ, V) x), hg x,
     ContinuousLinearEquiv.apply_symm_apply]
 
 /-- The metric of `U` in its charts: every chart of `U` restricts the identity of `V`, so on
@@ -326,7 +305,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
   {U : Opens V} [∀ x : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ}
   (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
+    pseudoInner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
 
 include hg
 
@@ -576,7 +555,7 @@ open TopologicalSpace.Opens
 
 variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ} {f : ℝ → ℝ}
-  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
     g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
   (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v = -(f p.2 * (u.1 * v.1)) + u.2 * v.2 / f p.2)
 
@@ -628,12 +607,12 @@ theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsPseudoLeviCivitaCon
 theorem curvatureTensor_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U)
     (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
     cov.curvatureTensor p u v w =
-      (-(deriv (deriv f) p.1.2 / 2)) • (inner ℝ v w • u - inner ℝ u w • v) :=
+      (-(deriv (deriv f) p.1.2 / 2)) • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
   hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p u v w
 
 /-- The Ricci curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-(f'' / 2) g`. -/
 theorem ricci_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
-    cov.ricci p = (-(deriv (deriv f) p.1.2 / 2)) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci p = (-(deriv (deriv f) p.1.2 / 2)) • PseudoInnerProductSpace.pseudoInnerSL := by
   rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).ricci_eq]
   norm_num [Module.finrank_prod]
 

@@ -105,7 +105,7 @@ theorem negId_apply (x : Fin 3 → ℝ) : negId x = -x :=
 
 /-- `-1` is an isometry of `(ℝ³, η)`. -/
 theorem isOrthogonal_negId :
-    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal negId := by
+    (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal negId := by
   rw [isOrthogonal_iff_associated]
   intro x y
   simp [negId_apply]

@@ -219,7 +219,7 @@ section Metric
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {η : V →L[ℝ] V →L[ℝ] ℝ}
   {a : V →L[ℝ] ℝ} [∀ x : V, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
   (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v))
+    pseudoInner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v))
 
 include hg
 
@@ -229,7 +229,7 @@ theorem symm_of_inner_eq_confForm (u v : V) : η u v = η v u := by
 
 /-- The derivative of the metric along a field, read by `e^{2a} η`. -/
 theorem mvfderiv_inner_apply (σ τ X : Π y : V, TangentSpace 𝓘(ℝ, V) y) (x : V) :
-    mvfderiv 𝓘(ℝ, V) (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
+    mvfderiv 𝓘(ℝ, V) (fun y ↦ pseudoInner ℝ (σ y) (τ y)) x (X x) =
       fderiv ℝ (fun y ↦ confForm η a y (fromTangentSpace y (σ y)) (fromTangentSpace y (τ y))) x
         (fromTangentSpace x (X x)) := by
   rw [mvfderiv_eq_fderiv]
@@ -338,7 +338,7 @@ variable {η : V →L[ℝ] V →L[ℝ] ℝ} {a} [∀ x : V, PseudoInnerProductSp
 conformal factor is absorbed by the two terms `a(X) σ`, `a(X) τ`. -/
 theorem isPseudoMetricCompatible_weitzenboeck
     (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-      inner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v)) :
+      pseudoInner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v)) :
     (weitzenboeck a).IsPseudoMetricCompatible := by
   rw [isPseudoMetricCompatible_iff]
   intro x X σ τ _ hσ hτ
@@ -370,7 +370,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
 theorem inner_confMetric :
     letI := (confMetric hs hnd a).toPseudoInnerProductSpace
     ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-      inner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v) :=
+      pseudoInner ℝ u v = confForm η a x (fromTangentSpace x u) (fromTangentSpace x v) :=
   fun _ _ _ ↦ rfl
 
 /-- **`e^{2a} η` solves Einstein's vacuum equation for no `Λ`.** -/

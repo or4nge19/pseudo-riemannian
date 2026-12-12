@@ -33,7 +33,7 @@ partial diffeomorphism, from V6 with `M = dS₂` (`scalarCurvature_dS2`). -/
 theorem dS2_locally_homogeneous (p p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞), p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-        inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w :=
+        pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w :=
   exists_isometric_partialDiffeomorph_dS2 (finrank_euclideanSpace_fin)
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) le_rfl scalarCurvature_dS2 p p'
 
@@ -41,7 +41,7 @@ theorem dS2_locally_homogeneous (p p' : dS₂) :
 diffeomorphisms of `dS2_locally_homogeneous` and any `C²` function `φ` near `Ψ x`. -/
 theorem hessian_comp_dS2 {Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞)}
     (hΨ : ∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-      inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w)
     {x : dS₂} (hx : x ∈ Ψ.source) {φ : dS₂ → ℝ} (hφ : ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ (Ψ x))
     (a b : TangentSpace (𝓡 2) x) :
     (pseudoLeviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) (φ ∘ Ψ) x a b =
@@ -56,7 +56,7 @@ isometry `Ψ` are `η (Y, Ψ ·)` for a unique `Y`. -/
 theorem dS2_vacuum_near (p p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞), p ∈ Ψ.source ∧ Ψ p = p' ∧
       (∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-        inner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = inner ℝ u w) ∧
+        pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w) ∧
       ∀ V ⊆ Ψ.source, IsOpen V → IsPreconnected V → V.Nonempty → ∀ (κ : ℝ) (φ : dS₂ → ℝ),
         (IsSolutionOn (pseudoLeviCivitaConnection (𝓡 2) dS₂) 1 κ 0 V φ ↔
           (∀ x ∈ V, ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ x) ∧

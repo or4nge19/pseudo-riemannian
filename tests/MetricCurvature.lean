@@ -101,7 +101,7 @@ instance : ContMDiffCovariantDerivative connection 1 where
       (contDiff_const.smulRight (contDiff_fst.smul
         (hs1.snd.prodMk hs1.fst)))).contDiffAt⟩
 
-theorem inner_model (x : P) (u v : TM x) : inner ℝ u v =
+theorem inner_model (x : P) (u v : TM x) : pseudoInner ℝ u v =
     (NormedSpace.fromTangentSpace (𝕜 := ℝ) x u).1 *
       (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v).1 -
     (NormedSpace.fromTangentSpace (𝕜 := ℝ) x u).2 *
@@ -116,7 +116,7 @@ theorem metric_compatible : connection.IsPseudoMetricCompatible := by
   intro x X σ τ _ hσ hτ
   have hs := model_mdiff hσ
   have ht := model_mdiff hτ
-  have hinner : (fun y ↦ inner ℝ (σ y) (τ y)) =
+  have hinner : (fun y ↦ pseudoInner ℝ (σ y) (τ y)) =
       fun y ↦ (model σ y).1 * (model τ y).1 - (model σ y).2 * (model τ y).2 := by
     ext y
     exact inner_model y (σ y) (τ y)
@@ -242,19 +242,19 @@ theorem scalar_value (x : P) : connection.scalarCurvature x = -2 := by
   have h := metric_compatible.curvatureTensor_eq_of_finrank_eq_two
     dimension_two x (first x) (second x) (first x)
   rw [tensor_nonzero] at h
-  have h11 : inner ℝ (first x) (first x) = 1 := by
+  have h11 : pseudoInner ℝ (first x) (first x) = 1 := by
     simpa [first] using inner_model x (first x) (first x)
-  have h21 : inner ℝ (second x) (first x) = 0 := by
+  have h21 : pseudoInner ℝ (second x) (first x) = 0 := by
     simpa [first, second] using inner_model x (second x) (first x)
   rw [h11, h21] at h
   have hv := congrArg (fun v : TM x ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v).2) h
   simp [first, second] at hv
   linarith
 
-example (x : P) : connection.ricci x = -PseudoInnerProductSpace.innerSL := by
+example (x : P) : connection.ricci x = -PseudoInnerProductSpace.pseudoInnerSL := by
   rw [metric_compatible.ricci_eq_smul_of_finrank_eq_two dimension_two x, scalar_value]
   norm_num
-  exact neg_one_smul ℝ (PseudoInnerProductSpace.innerSL : TM x →L[ℝ] TM x →L[ℝ] ℝ)
+  exact neg_one_smul ℝ (PseudoInnerProductSpace.pseudoInnerSL : TM x →L[ℝ] TM x →L[ℝ] ℝ)
 
 /-- A metric-compatible connection can have a nonsymmetric scalar Hessian.
 The nonzero result checks the sign of the torsion correction. -/

@@ -110,12 +110,12 @@ theorem affine_duration_lt_of_negative_expansion (hDim : 2 < Module.finrank ℝ 
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0) ∧ X (γ t) ≠ 0)
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0) ∧ X (γ t) ≠ 0)
     (hind : ∀ t ∈ Ioo a b, PseudoInnerProductSpace.index (TangentSpace I (γ t)) = 1)
     (hRic : ∀ t ∈ Ioo a b, 0 ≤ cov.ricci (γ t) (X (γ t)) (X (γ t)))
     (htwist : ∀ t ∈ Ioo a b, ∀ v w : PseudoInnerProductSpace.orthogonalHyperplane (X (γ t)),
-      inner ℝ (cov X (γ t) v) (w : TangentSpace I (γ t)) =
-        inner ℝ (v : TangentSpace I (γ t)) (cov X (γ t) w)) :
+      pseudoInner ℝ (cov X (γ t) v) (w : TangentSpace I (γ t)) =
+        pseudoInner ℝ (v : TangentSpace I (γ t)) (cov X (γ t) w)) :
     b-a < -((Module.finrank ℝ E - 2 : ℕ) : ℝ) / cov.divergence X (γ a) := by
   let d : ℝ := (Module.finrank ℝ E - 2 : ℕ)
   have hd : 0 < d := by
@@ -148,8 +148,8 @@ theorem hasDerivAt_arealRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
-    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
+    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, c (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0) :
     HasDerivAt (fun s ↦ arealRadius e (γ s))
@@ -176,11 +176,11 @@ theorem hasDerivAt_arealRadius_velocity (hm : cov.IsPseudoMetricCompatible) {t :
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
-    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
+    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, c (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
-    (hframe : o none = X (γ t) ∧ ∀ v, o.repr v (some none) = -inner ℝ (X (γ t)) v) :
+    (hframe : o none = X (γ t) ∧ ∀ v, o.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) :
     let σ := Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix o o (cov X (γ t)).toLinearMap))
     HasDerivAt (fun s ↦ arealRadius e (γ s) * cov.divergence X (γ s) / Fintype.card ι)
@@ -211,17 +211,17 @@ theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsPseudoMetricCom
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
     (hcut : ∀ t ∈ Ioo a b, (c t) none = X (γ t) ∧
-      (∀ v, (c t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ v, (c t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, (c t) (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
     (hframe : ∀ t ∈ Ioo a b, (o t) none = X (γ t) ∧
-      (∀ v, (o t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
-      ∀ i v, (o t).repr v (some (some i)) = inner ℝ ((o t) (some (some i))) v)
+      (∀ v, (o t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
+      ∀ i v, (o t).repr v (some (some i)) = pseudoInner ℝ ((o t) (some (some i))) v)
     (htwist : ∀ t ∈ Ioo a b, ∀ i j : ι,
-      inner ℝ (o t (some (some i))) (cov X (γ t) (o t (some (some j)))) =
-      inner ℝ (o t (some (some j))) (cov X (γ t) (o t (some (some i)))))
+      pseudoInner ℝ (o t (some (some i))) (cov X (γ t) (o t (some (some j)))) =
+      pseudoInner ℝ (o t (some (some j))) (cov X (γ t) (o t (some (some i)))))
     (hRic : ∀ t ∈ Ioo a b, 0 ≤ cov.ricci (γ t) (X (γ t)) (X (γ t))) :
     let σ := fun t ↦ Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix (o t) (o t) (cov X (γ t)).toLinearMap))
@@ -260,7 +260,7 @@ theorem clock_comparison_arealRadius (hab : a ≤ b) (hm : cov.IsPseudoMetricCom
     obtain ⟨hl, hnormal, hE⟩ := hcut t ht
     obtain ⟨hol, hon, hos⟩ := hframe t ht
     refine lt_of_le_of_ne ?_ (det_cutGram_ne_zero e (c t) hl hnormal fun i ↦ (hE i).1).symm
-    have hw (i : ι) : inner ℝ ((o t) none) (e i (γ t)) = 0 := by
+    have hw (i : ι) : pseudoInner ℝ ((o t) none) (e i (γ t)) = 0 := by
       have h := hnormal ((c t) (some (some i)))
       simp only [Basis.repr_self, Finsupp.single_apply, Option.some.injEq, reduceCtorEq,
         ↓reduceIte] at h
@@ -308,8 +308,8 @@ theorem hasDerivAt_cutRadius (hm : cov.IsPseudoMetricCompatible) {t : ℝ}
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
-    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
+    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, c (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0) :
     HasDerivAt (fun s ↦ √(√((cutGram e (γ s)).det)))
@@ -342,11 +342,11 @@ theorem hasDerivAt_cutRadius_velocity (hm : cov.IsPseudoMetricCompatible) {t : �
     (hfields : CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
-    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
+    (hcut : c none = X (γ t) ∧ (∀ v, c.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, c (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
-    (hframe : o none = X (γ t) ∧ ∀ v, o.repr v (some none) = -inner ℝ (X (γ t)) v) :
+    (hframe : o none = X (γ t) ∧ ∀ v, o.repr v (some none) = -pseudoInner ℝ (X (γ t)) v) :
     let σ := Matrix.traceFreePart (Matrix.screenBlock
       (LinearMap.toMatrix o o (cov X (γ t)).toLinearMap))
     HasDerivAt (fun s ↦ √(√((cutGram e (γ s)).det)) * cov.divergence X (γ s) / 2)
@@ -381,17 +381,17 @@ theorem clock_comparison_of_null_congruence (hab : a ≤ b) (hm : cov.IsPseudoMe
     (hfields : ∀ t ∈ Ioo a b, CMDiffAt 2 (T% X) (γ t) ∧
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
-      (∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0))
+      (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0))
     (hcut : ∀ t ∈ Ioo a b, (c t) none = X (γ t) ∧
-      (∀ v, (c t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
+      (∀ v, (c t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
       ∀ i, (c t) (some (some i)) = e i (γ t) ∧ MDiffAt (T% (e i)) (γ t) ∧
         VectorField.mlieBracket I X (e i) (γ t) = 0)
     (hframe : ∀ t ∈ Ioo a b, (o t) none = X (γ t) ∧
-      (∀ v, (o t).repr v (some none) = -inner ℝ (X (γ t)) v) ∧
-      ∀ i v, (o t).repr v (some (some i)) = inner ℝ ((o t) (some (some i))) v)
+      (∀ v, (o t).repr v (some none) = -pseudoInner ℝ (X (γ t)) v) ∧
+      ∀ i v, (o t).repr v (some (some i)) = pseudoInner ℝ ((o t) (some (some i))) v)
     (htwist : ∀ t ∈ Ioo a b, ∀ i j : Fin 2,
-      inner ℝ (o t (some (some i))) (cov X (γ t) (o t (some (some j)))) =
-      inner ℝ (o t (some (some j))) (cov X (γ t) (o t (some (some i)))))
+      pseudoInner ℝ (o t (some (some i))) (cov X (γ t) (o t (some (some j)))) =
+      pseudoInner ℝ (o t (some (some j))) (cov X (γ t) (o t (some (some i)))))
     (hRic : ∀ t ∈ Ioo a b, 0 ≤ cov.ricci (γ t) (X (γ t)) (X (γ t))) :
     let ρ := fun t ↦ √(√((cutGram e (γ t)).det))
     let σ := fun t ↦ Matrix.traceFreePart (Matrix.screenBlock
@@ -405,7 +405,7 @@ theorem clock_comparison_of_null_congruence (hab : a ≤ b) (hm : cov.IsPseudoMe
     (fun t ht ↦ ?_) hρc hpc hp
   obtain ⟨-, hnormal, hE⟩ := hcut t ht
   obtain ⟨hol, hon, hos⟩ := hframe t ht
-  have hw (i : Fin 2) : inner ℝ ((o t) none) (e i (γ t)) = 0 := by
+  have hw (i : Fin 2) : pseudoInner ℝ ((o t) none) (e i (γ t)) = 0 := by
     have h := hnormal ((c t) (some (some i)))
     simp only [Basis.repr_self, Finsupp.single_apply, Option.some.injEq, reduceCtorEq,
       ↓reduceIte] at h

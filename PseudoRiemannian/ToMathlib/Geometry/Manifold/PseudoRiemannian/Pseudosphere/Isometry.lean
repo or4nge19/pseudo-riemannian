@@ -72,7 +72,7 @@ of O'Neill, Proposition 4.30: for `f` preserving the form, the restriction of `f
 `pseudosphere V c` preserves the induced metric. Through the inclusion `ι` it reads
 `ι ∘ f|_S = f ∘ ι`, a composition of isometric immersions. -/
 theorem isIsometricImmersion_diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     IsIsometricImmersion (⟨pseudosphere.diffeomorphOfIsOrthogonal (c := c) n f hf,
       (pseudosphere.diffeomorphOfIsOrthogonal n f hf).contMDiff.of_le le_top⟩ :
         C^1⟮(𝓡 n), pseudosphere V c; (𝓡 n), pseudosphere V c⟯) := by
@@ -93,7 +93,8 @@ Exercise 9.7(a)): for skew-adjoint `A`, the restriction `skewField n A` of the l
 `y ↦ A y` to `pseudosphere V c` is Killing for its induced metric, in every signature and for every
 `c ≠ 0`. -/
 theorem isKilling_skewField {A : V →L[ℝ] V}
-    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm
+    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V)).toBilinForm
       A) :
     IsKilling (𝓡 n) (pseudosphere.skewField (c := c) n A) :=
   haveI : FiniteDimensional ℝ V := .of_fact_finrank_eq_succ n
@@ -119,7 +120,8 @@ matrix `η`, a linear map whose matrix lies in `O(p, q)` preserves the form
 (`LinearMap.toMatrix_mem_indefiniteOrthogonalGroup_iff`), hence restricts to an isometry of each
 pseudosphere. -/
 theorem isIsometricImmersion_of_toMatrix_mem_indefiniteOrthogonalGroup
-    (hb : LinearMap.toMatrix₂ b b (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm =
+    (hb : LinearMap.toMatrix₂ b b (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V)).toBilinForm =
       LieAlgebra.Orthogonal.indefiniteDiagonal p q ℝ)
     {f : V →L[ℝ] V} (hf : LinearMap.toMatrix b b f ∈ Matrix.indefiniteOrthogonalGroup p q ℝ) :
     IsIsometricImmersion (⟨pseudosphere.diffeomorphOfIsOrthogonal (c := c) n f
@@ -132,7 +134,8 @@ theorem isIsometricImmersion_of_toMatrix_mem_indefiniteOrthogonalGroup
 matrix `η`, a linear map whose matrix lies in `so' p q` is skew-adjoint
 (`LinearMap.toMatrix_mem_so'_iff`), hence restricts to a Killing field of each pseudosphere. -/
 theorem isKilling_skewField_of_toMatrix_mem_so'
-    (hb : LinearMap.toMatrix₂ b b (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm =
+    (hb : LinearMap.toMatrix₂ b b (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V)).toBilinForm =
       LieAlgebra.Orthogonal.indefiniteDiagonal p q ℝ)
     {A : V →L[ℝ] V} (hA : LinearMap.toMatrix b b A ∈ LieAlgebra.Orthogonal.so' p q ℝ) :
     IsKilling (𝓡 n) (pseudosphere.skewField (c := c) n A) :=
@@ -151,7 +154,7 @@ attribute [local instance] PseudoInnerProductSpace.ofIndefiniteDiagonal
 /-- `O(p, q)` acts on `p ⊕ q → ℝ` by linear isometries of the form of signature `(p, q)`. -/
 theorem _root_.Matrix.IndefiniteOrthogonalGroup.isOrthogonal_toContinuousLinearMap
     (A : Matrix.indefiniteOrthogonalGroup p q ℝ) :
-    (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm.IsOrthogonal
+    (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := p ⊕ q → ℝ)).toBilinForm.IsOrthogonal
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (A : Matrix (p ⊕ q) (p ⊕ q) ℝ))) := by
   have h := Matrix.mem_indefiniteOrthogonalGroup_iff_isOrthogonal.mp A.2
   intro x y

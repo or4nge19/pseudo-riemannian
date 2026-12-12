@@ -82,26 +82,26 @@ and every section `σ` along `γ` differentiable at `t`, `⟪∇_t σ, w⟫ = �
 of class `C²` at `γ t` is needed. -/
 theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hg : ∀ y (u v : TangentSpace I y),
-      inner ℝ u v = inner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
+      pseudoInner ℝ u v = pseudoInner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
     (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ} (hι : ContMDiffAt I 𝓘(ℝ, W) 2 ι (γ t))
     {σ : Π u : ℝ, ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) u}
     (hσ : MDifferentiableAt 𝓘(ℝ) (𝓘(ℝ).prod 𝓘(ℝ, E))
       (fun u ↦ (⟨u, σ u⟩ : TotalSpace E ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)))) t)
     (w : TangentSpace I (γ t)) :
-    inner ℝ (cov.covDerivAlong γ σ t) w =
-      inner ℝ (deriv (fun u ↦ mvfderiv I ι (γ u) (σ u)) t) (mvfderiv I ι (γ t) w) := by
+    pseudoInner ℝ (cov.covDerivAlong γ σ t) w =
+      pseudoInner ℝ (deriv (fun u ↦ mvfderiv I ι (γ u) (σ u)) t) (mvfderiv I ι (γ t) w) := by
   have : ContMDiffVectorBundle 1 E ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) 𝓘(ℝ) :=
     ContMDiffVectorBundle.pullback_of_contMDiff γ.contMDiff
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ t := (γ.contMDiff t).mdifferentiableAt one_ne_zero
   let Φ : (Π u : ℝ, ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) u) → ℝ := fun τ ↦
-    inner ℝ (cov.covDerivAlong γ τ t) w -
-      inner ℝ (deriv (fun u ↦ mvfderiv I ι (γ u) (τ u)) t) (mvfderiv I ι (γ t) w)
+    pseudoInner ℝ (cov.covDerivAlong γ τ t) w -
+      pseudoInner ℝ (deriv (fun u ↦ mvfderiv I ι (γ u) (τ u)) t) (mvfderiv I ι (γ t) w)
   have hai (x y : ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) t) :
-      inner ℝ (x + y) w = inner ℝ x w + inner ℝ y w :=
-    PseudoInnerProductSpace.inner_add_left x y w
+      pseudoInner ℝ (x + y) w = pseudoInner ℝ x w + pseudoInner ℝ y w :=
+    pseudoInner_add_left x y w
   have hsi (a : ℝ) (x : ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) t) :
-      inner ℝ (a • x) w = a * inner ℝ x w :=
-    PseudoInnerProductSpace.real_inner_smul_left a x w
+      pseudoInner ℝ (a • x) w = a * pseudoInner ℝ x w :=
+    real_pseudoInner_smul_left a x w
   have hΦ : TensorialAt 𝓘(ℝ) E Φ t := by
     refine ⟨fun {f τ} hf hτ ↦ ?_, fun {τ τ'} hτ hτ' ↦ ?_⟩
     · have hf' : DifferentiableAt ℝ f t := mdifferentiableAt_iff_differentiableAt.mp hf
@@ -109,13 +109,13 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnect
       have hfS : (fun u ↦ mvfderiv I ι (γ u) ((f • τ) u)) =
           fun u ↦ f u • mvfderiv I ι (γ u) (τ u) :=
         funext fun u ↦ map_smul (mvfderiv I ι (γ u)) (f u) (τ u)
-      have hgτ : @inner ℝ (((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) t) _ (τ t) w =
-          inner ℝ (mvfderiv I ι (γ t) (τ t)) (mvfderiv I ι (γ t) w) :=
+      have hgτ : pseudoInner ℝ (E := ((γ : ℝ → M) *ᵖ (TangentSpace I : M → Type _)) t) (τ t) w =
+          pseudoInner ℝ (mvfderiv I ι (γ t) (τ t)) (mvfderiv I ι (γ t) w) :=
         hg (γ t) (τ t) w
       simp only [Φ]
       rw [cov.covDerivAlong_smul γ hτ hf', hfS, deriv_fun_smul hf' hS, hai, hsi, hsi, hgτ,
-        PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.real_inner_smul_left,
-        PseudoInnerProductSpace.real_inner_smul_left, smul_eq_mul]
+        pseudoInner_add_left, real_pseudoInner_smul_left,
+        real_pseudoInner_smul_left, smul_eq_mul]
       ring
     · have hS := hι.differentiableAt_mvfderiv_section_along hτ
       have hS' := hι.differentiableAt_mvfderiv_section_along hτ'
@@ -124,7 +124,7 @@ theorem inner_covDerivAlong_eq_inner_deriv (hcov : cov.IsPseudoLeviCivitaConnect
         funext fun u ↦ map_add (mvfderiv I ι (γ u)) (τ u) (τ' u)
       simp only [Φ]
       rw [cov.covDerivAlong_add γ hτ hτ', hadd, deriv_fun_add hS hS', hai,
-        PseudoInnerProductSpace.inner_add_left]
+        pseudoInner_add_left]
       ring
   -- the comparison vanishes on the pullback of a vector field through `σ t`
   set Y : Π x : M, TangentSpace I x := extend E (show TangentSpace I (γ t) from σ t)
@@ -156,11 +156,11 @@ acceleration: `⟪∇_t γ', w⟫ = ⟪(ι ∘ γ)''(t), dι w⟫`, for every Le
 curve of class `C²` at `t`, with `ι` of class `C²` at `γ t`. -/
 theorem inner_acceleration_eq_inner_deriv_deriv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hg : ∀ y (u v : TangentSpace I y),
-      inner ℝ u v = inner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
+      pseudoInner ℝ u v = pseudoInner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
     (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ} (hι : ContMDiffAt I 𝓘(ℝ, W) 2 ι (γ t))
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) (w : TangentSpace I (γ t)) :
-    inner ℝ (cov.acceleration γ t) w =
-      inner ℝ (deriv (deriv (ι ∘ γ)) t) (mvfderiv I ι (γ t) w) := by
+    pseudoInner ℝ (cov.acceleration γ t) w =
+      pseudoInner ℝ (deriv (deriv (ι ∘ γ)) t) (mvfderiv I ι (γ t) w) := by
   have hv := (hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
   have h := hcov.inner_covDerivAlong_eq_inner_deriv hg γ hι hv w
   have hev : (fun u ↦ mvfderiv I ι (γ u) (velocity I γ u).2) =ᶠ[𝓝 t] deriv (ι ∘ γ) := by

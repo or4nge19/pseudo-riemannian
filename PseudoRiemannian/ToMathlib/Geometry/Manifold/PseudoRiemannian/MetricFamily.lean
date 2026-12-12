@@ -38,8 +38,8 @@ everywhere into one for all `p` near `p₀`, uniformly in `x`.
 ## Implementation notes
 
 A family is a function into `ContMDiffPseudoRiemannianMetric`, each value installed as the metric
-with `toPseudoInnerProductSpace`; its readout `formInChart x₀ (g p).metric` is the metric in the
-chart, `metricInChart`. Every quantity is computed in the chart, where joint continuity is a
+with `toPseudoInnerProductSpace`; its readout `formInChart x₀ (g p).pseudoInner` is the metric in
+the chart, `metricInChart`. Every quantity is computed in the chart, where joint continuity is a
 statement about the Christoffel symbols of a jointly regular family of matrices, and the scalar
 curvature depends only on the germ of the metric (`PseudoRiemannian.scalarCurvatureInChart_congr`).
 
@@ -68,7 +68,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 Levi-Civita connections agree at `x` on every field differentiable at `x`. -/
 theorem pseudoLeviCivitaConnection_congr_of_eventuallyEq
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
-    (h : ∀ᶠ y in 𝓝 x, g₁.metric y = g₂.metric y) {σ : Π x : M, TangentSpace I x}
+    (h : ∀ᶠ y in 𝓝 x, g₁.pseudoInner y = g₂.pseudoInner y) {σ : Π x : M, TangentSpace I x}
     (hσ : MDiffAt (T% σ) x) :
     (letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M σ x) =
       (letI := g₂.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M σ x) := by
@@ -79,10 +79,10 @@ theorem pseudoLeviCivitaConnection_congr_of_eventuallyEq
     rfl
   have hpar : (letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).homBundle
       ((letI := g₁.toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).homBundle
-        (trivial I M ℝ)) g₁.metric x = 0 := by
+        (trivial I M ℝ)) g₁.pseudoInner x = 0 := by
     let _ := g₁.toPseudoInnerProductSpace
     exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).isPseudoMetricCompatible
-      |>.homBundle_innerSL x
+      |>.homBundle_pseudoInnerSL x
   let _ := g₂.toPseudoInnerProductSpace
   exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
     |>.apply_eq_of_eventuallyEq hT h hpar hσ).symm
@@ -91,13 +91,14 @@ theorem pseudoLeviCivitaConnection_congr_of_eventuallyEq
 curvatures agree at `x`. -/
 theorem scalarCurvature_congr_of_eventuallyEq [I.Boundaryless] [T2Space M]
     {g₁ g₂ : ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _)} {x : M}
-    (h : ∀ᶠ y in 𝓝 x, g₁.metric y = g₂.metric y) :
+    (h : ∀ᶠ y in 𝓝 x, g₁.pseudoInner y = g₂.pseudoInner y) :
     (letI := g₁.toPseudoInnerProductSpace; (pseudoLeviCivitaConnection I M).scalarCurvature x) =
       (letI := g₂.toPseudoInnerProductSpace;
         (pseudoLeviCivitaConnection I M).scalarCurvature x) := by
   have hx : x ∈ (chartAt H x).source := mem_chart_source H x
-  have hev : formInChart x g₁.metric =ᶠ[𝓝 (extChartAt I x x)] formInChart x g₂.metric := by
-    have hmem : (extChartAt I x).symm ⁻¹' {y | g₁.metric y = g₂.metric y} ∈
+  have hev : formInChart x g₁.pseudoInner =ᶠ[𝓝 (extChartAt I x x)] formInChart x g₂.pseudoInner :=
+    by
+    have hmem : (extChartAt I x).symm ⁻¹' {y | g₁.pseudoInner y = g₂.pseudoInner y} ∈
         𝓝 (extChartAt I x x) := by
       refine (continuousAt_extChartAt_symm x).preimage_mem_nhds ?_
       rwa [extChartAt_to_inv x]
@@ -123,7 +124,7 @@ theorem continuousAt_metricNormSq_family {P : Type*} [TopologicalSpace P]
     (h : P → Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     {G Hh : P × E → E →L[ℝ] E →L[ℝ] ℝ} {p₀ : P} {x₀ : M}
     (hG : ContinuousAt G (p₀, extChartAt I x₀ x₀)) (hH : ContinuousAt Hh (p₀, extChartAt I x₀ x₀))
-    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).metric) (fun z ↦ G (p, z))
+    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).pseudoInner) (fun z ↦ G (p, z))
       (extChartAt I x₀).target)
     (hhH : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (h p)) (fun z ↦ Hh (p, z))
       (extChartAt I x₀).target) :
@@ -174,7 +175,7 @@ theorem continuousAt_scalarCurvature_family [I.Boundaryless] [T2Space M]
     (g : P → ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _))
     {G : P × E → E →L[ℝ] E →L[ℝ] ℝ} {p₀ : P} {x₀ : M}
     (hG : ContDiffAt ℝ 2 G (p₀, extChartAt I x₀ x₀))
-    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).metric) (fun z ↦ G (p, z))
+    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).pseudoInner) (fun z ↦ G (p, z))
       (extChartAt I x₀).target) :
     ContinuousAt (fun px : P × M ↦ letI := (g px.1).toPseudoInnerProductSpace
       (pseudoLeviCivitaConnection I M).scalarCurvature px.2) (p₀, x₀) := by
@@ -216,13 +217,13 @@ theorem continuousAt_inner_sharpL_divergenceBilin_family [I.Boundaryless]
     {G Hh : P × E → E →L[ℝ] E →L[ℝ] ℝ} {p₀ : P} {x₀ : M}
     (hG : ContDiffAt ℝ 1 G (p₀, extChartAt I x₀ x₀))
     (hH : ContDiffAt ℝ 1 Hh (p₀, extChartAt I x₀ x₀))
-    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).metric) (fun z ↦ G (p, z))
+    (hgG : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (g p).pseudoInner) (fun z ↦ G (p, z))
       (extChartAt I x₀).target)
     (hhH : ∀ᶠ p in 𝓝 p₀, EqOn (formInChart x₀ (h p)) (fun z ↦ Hh (p, z))
       (extChartAt I x₀).target)
     (hh : ∀ᶠ px : P × M in 𝓝 (p₀, x₀), MDiffAt (TB% (h px.1)) px.2) :
     ContinuousAt (fun px : P × M ↦ letI := (g px.1).toPseudoInnerProductSpace
-      inner ℝ (sharpL (TangentSpace I px.2)
+      pseudoInner ℝ (sharpL (TangentSpace I px.2)
           ((pseudoLeviCivitaConnection I M).divergenceBilin (h px.1) px.2))
         (sharpL (TangentSpace I px.2)
           ((pseudoLeviCivitaConnection I M).divergenceBilin (h px.1) px.2))) (p₀, x₀) := by
@@ -298,12 +299,12 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
     (h : ι → Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (hh : ∀ i, ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞ (TB% h i))
     (g : (ι → ℝ) → ContMDiffPseudoRiemannianMetric I ∞ E (TangentSpace I : M → Type _))
-    {q₀ : ι → ℝ} (hg : ∀ᶠ q in 𝓝 q₀, ∀ x, (g q).metric x = g₀.metric x + ∑ i, q i • h i x)
+    {q₀ : ι → ℝ} (hg : ∀ᶠ q in 𝓝 q₀, ∀ x, (g q).pseudoInner x = g₀.pseudoInner x + ∑ i, q i • h i x)
     (S : (ι → ℝ) × (ι → ℝ) → Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (c : ℝ)
     (hS : ∀ qp x, letI := (g qp.1).toPseudoInnerProductSpace
       S qp x = ∑ i, qp.2 i • h i x -
-        ((metricTrace (∑ i, qp.2 i • h i x) / c) • PseudoInnerProductSpace.innerSL :
+        ((metricTrace (∑ i, qp.2 i • h i x) / c) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
     (hSd : ∀ qp x, MDiffAt (TB% S qp) x) (p₀ : ι → ℝ) (x₀ : M) :
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
@@ -311,7 +312,7 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
       metricNormSq (S y.1 y.2)) ((q₀, p₀), x₀) ∧
     ContinuousAt (fun y : ((ι → ℝ) × (ι → ℝ)) × M ↦ letI := (g y.1.1).toPseudoInnerProductSpace
-      inner ℝ (sharpL (TangentSpace I y.2)
+      pseudoInner ℝ (sharpL (TangentSpace I y.2)
         ((pseudoLeviCivitaConnection I M).divergenceBilin (S y.1) y.2))
         (sharpL (TangentSpace I y.2)
           ((pseudoLeviCivitaConnection I M).divergenceBilin (S y.1) y.2))) ((q₀, p₀), x₀) := by
@@ -320,7 +321,7 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
     infer_instance
   have hT : IsOpen (extChartAt I x₀).target := isOpen_extChartAt_target x₀
   have hz₀ : extChartAt I x₀ x₀ ∈ (extChartAt I x₀).target := mem_extChartAt_target x₀
-  have hG₀ : ContDiffOn ℝ ∞ (formInChart x₀ g₀.metric) (extChartAt I x₀).target :=
+  have hG₀ : ContDiffOn ℝ ∞ (formInChart x₀ g₀.pseudoInner) (extChartAt I x₀).target :=
     contDiffOn_formInChart g₀.contMDiff.contMDiffOn
   have hHi (i : ι) : ContDiffOn ℝ ∞ (formInChart x₀ (h i)) (extChartAt I x₀).target :=
     contDiffOn_formInChart (hh i).contMDiffOn
@@ -329,7 +330,7 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
   have hc2 (i : ι) : ContDiff ℝ ∞ (fun qp : (ι → ℝ) × (ι → ℝ) ↦ qp.2 i) :=
     (contDiff_apply ℝ (fun _ ↦ ℝ) i).comp contDiff_snd
   obtain ⟨Gp, hGp_def⟩ : ∃ Gp : ((ι → ℝ) × (ι → ℝ)) × E → E →L[ℝ] E →L[ℝ] ℝ,
-      Gp = fun y ↦ formInChart x₀ g₀.metric y.2 + ∑ i, y.1.1 i • formInChart x₀ (h i) y.2 :=
+      Gp = fun y ↦ formInChart x₀ g₀.pseudoInner y.2 + ∑ i, y.1.1 i • formInChart x₀ (h i) y.2 :=
     ⟨_, rfl⟩
   obtain ⟨Ap, hAp_def⟩ : ∃ Ap : ((ι → ℝ) × (ι → ℝ)) × E → E →L[ℝ] E →L[ℝ] ℝ,
       Ap = fun y ↦ ∑ i, y.1.2 i • formInChart x₀ (h i) y.2 := ⟨_, rfl⟩
@@ -338,16 +339,16 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
         (LinearMap.trace ℝ E (((Gp y).inverse).comp (Ap y)).toLinearMap / c) • Gp y := ⟨_, rfl⟩
   have hGp : ContDiffAt ℝ ∞ Gp ((q₀, p₀), extChartAt I x₀ x₀) := by
     rw [hGp_def]
-    exact (ContDiffAt.comp (g := formInChart x₀ g₀.metric) (f := Prod.snd)
+    exact (ContDiffAt.comp (g := formInChart x₀ g₀.pseudoInner) (f := Prod.snd)
       ((q₀, p₀), extChartAt I x₀ x₀) (hG₀.contDiffAt (hT.mem_nhds hz₀)) contDiffAt_snd).add
       (contDiffAt_sum_smul_family hT hHi hc1 hz₀)
   have hAp : ContDiffAt ℝ ∞ Ap ((q₀, p₀), extChartAt I x₀ x₀) := by
     rw [hAp_def]
     exact contDiffAt_sum_smul_family hT hHi hc2 hz₀
-  have hgG : ∀ᶠ qp in 𝓝 (q₀, p₀), EqOn (formInChart x₀ (g qp.1).metric)
+  have hgG : ∀ᶠ qp in 𝓝 (q₀, p₀), EqOn (formInChart x₀ (g qp.1).pseudoInner)
       (fun z ↦ Gp (qp, z)) (extChartAt I x₀).target := by
     filter_upwards [continuousAt_fst.eventually hg] with qp hq z _
-    have hfun : (g qp.1).metric = fun x ↦ g₀.metric x + ∑ i, qp.1 i • h i x := funext hq
+    have hfun : (g qp.1).pseudoInner = fun x ↦ g₀.pseudoInner x + ∑ i, qp.1 i • h i x := funext hq
     rw [hfun, formInChart_add_sum_smul, hGp_def]
   have hinv : (Gp ((q₀, p₀), extChartAt I x₀ x₀)).IsInvertible := by
     let _ := (g q₀).toPseudoInnerProductSpace
@@ -365,7 +366,7 @@ theorem continuousAt_perturbation [I.Boundaryless] [T2Space M] {ι : Type*} [Fin
     have hx : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
       simpa using (extChartAt I x₀).map_target hz
     have hSfun : S qp = fun x ↦ (∑ i, qp.2 i • h i x) -
-        ((metricTrace (∑ i, qp.2 i • h i x) / c) • PseudoInnerProductSpace.innerSL :
+        ((metricTrace (∑ i, qp.2 i • h i x) / c) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := funext (hS qp)
     have htr := metricTrace_eq_trace_inChart (h := fun x ↦ ∑ i, qp.2 i • h i x) hx
     rw [(extChartAt I x₀).right_inv hz] at htr

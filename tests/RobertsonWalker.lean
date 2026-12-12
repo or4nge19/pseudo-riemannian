@@ -34,7 +34,7 @@ namespace RobertsonWalkerTest
 /-- `∂_t` is a unit timelike field of the time axis. -/
 theorem inner_unitTime_eq (J : Opens ℝ) (b : J) :
     letI := (base J).toPseudoInnerProductSpace
-    inner ℝ (unitTime J b) (unitTime J b) = -1 :=
+    pseudoInner ℝ (unitTime J b) (unitTime J b) = -1 :=
   letI := (base J).toPseudoInnerProductSpace
   inner_unitTime_self (inner_base J) b
 
@@ -69,11 +69,11 @@ theorem satisfiesEinstein_perfectFluid_iff {J : Opens ℝ} {a : ℝ → ℝ}
     letI : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) (1 + 1)
         (ℝ × EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-      ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff, fun _ _ _ ↦ rfl⟩
+      ⟨(metric J ha ha0).pseudoInner, (metric J ha ha0).contMDiff, fun _ _ _ ↦ rfl⟩
     letI : IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 3)) 1
         (ℝ × EuclideanSpace ℝ (Fin 3))
         (TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 3)) : J × Metric.sphere (0 : V) 1 → Type _) :=
-      ⟨(metric J ha ha0).metric, (metric J ha ha0).contMDiff.of_le one_le_two,
+      ⟨(metric J ha ha0).pseudoInner, (metric J ha ha0).contMDiff.of_le one_le_two,
         fun _ _ _ ↦ rfl⟩
     letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)

@@ -65,10 +65,10 @@ theorem metricTrace_eq_sum_orthonormalBasis {κ : Type*} [Fintype κ] [Decidable
   rw [metricTrace_eq_sum b.toBasis]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hc : LinearMap.toContinuousLinearMap (b.toBasis.coord i) =
-      PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V) (b i) := by
+      PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V) (b i) := by
     ext w
     simp [OrthonormalBasis.repr_apply_apply]
-  rw [hc, sharpL_innerSL, OrthonormalBasis.coe_toBasis]
+  rw [hc, sharpL_pseudoInnerSL, OrthonormalBasis.coe_toBasis]
 
 end PseudoInnerProductSpace
 

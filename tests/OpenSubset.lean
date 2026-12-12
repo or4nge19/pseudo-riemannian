@@ -140,7 +140,7 @@ section Warped
 variable {ip : ∀ p : ℝ × ℝ, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)} {a : ℝ → ℝ}
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
   (hg : ∀ (p : ℝ × ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p),
-    inner ℝ u v = g p (fromTangentSpace p u) (fromTangentSpace p v))
+    pseudoInner ℝ u v = g p (fromTangentSpace p u) (fromTangentSpace p v))
   (hgw : ∀ p u v : ℝ × ℝ, g p u v = -(u.1 * v.1) + a p.1 ^ 2 * (u.2 * v.2))
 
 include hg hgw
@@ -199,7 +199,7 @@ theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
 /-- **The Ricci curvature of `-dt² + a(t)² dx²`** is `(ä / a) g`. -/
 theorem ricci_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
     (p : ℝ × ℝ) :
-    cov.ricci p = (deriv (deriv a) p.1 / a p.1) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci p = (deriv (deriv a) p.1 / a p.1) • PseudoInnerProductSpace.pseudoInnerSL := by
   rw [(hasConstantCurvatureAt_of_warped hg hgw ha hcov p).ricci_eq]
   norm_num [Module.finrank_prod]
 
@@ -208,7 +208,7 @@ theorem ricci_apply_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCi
     (p u v : ℝ × ℝ) :
     cov.ricci p ((fromTangentSpace p).symm u) ((fromTangentSpace p).symm v) =
       deriv (deriv a) p.1 / a p.1 * (-(u.1 * v.1) + a p.1 ^ 2 * (u.2 * v.2)) := by
-  rw [ricci_of_warped hg hgw ha hcov, smul_apply, smul_apply, innerSL_apply, hg,
+  rw [ricci_of_warped hg hgw ha hcov, smul_apply, smul_apply, pseudoInnerSL_apply, hg,
     ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply, hgw,
     smul_eq_mul]
 
@@ -223,7 +223,7 @@ theorem scalarCurvature_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLe
 `IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`. -/
 theorem ricci_eq_scalarCurvature_div_two_smul_of_warped (ha : ContDiff ℝ 2 a)
     (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) :
-    cov.ricci p = (cov.scalarCurvature p / 2) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci p = (cov.scalarCurvature p / 2) • PseudoInnerProductSpace.pseudoInnerSL := by
   rw [ricci_of_warped hg hgw ha hcov, scalarCurvature_of_warped hg hgw ha hcov]
   congr 1
   ring
@@ -236,7 +236,7 @@ section WarpedOpens
 
 variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ} {a : ℝ → ℝ}
-  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
     g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
   (hgw : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v = -(u.1 * v.1) + a p.1 ^ 2 * (u.2 * v.2))
 
@@ -275,7 +275,7 @@ theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ
 /-- **The Ricci curvature of `-dt² + a(t)² dx²` on `U`** is `(ä / a) g`. -/
 theorem ricci_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
     (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
-    cov.ricci p = (deriv (deriv a) p.1.1 / a p.1.1) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci p = (deriv (deriv a) p.1.1 / a p.1.1) • PseudoInnerProductSpace.pseudoInnerSL := by
   rw [(hasConstantCurvatureAt_of_warped_opens hg hgw ha hcov p).ricci_eq]
   norm_num [Module.finrank_prod]
 

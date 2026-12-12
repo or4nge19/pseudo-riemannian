@@ -128,7 +128,7 @@ skew-adjoint, the contraction `Z ↦ 𝒜 Z w` is traceless, and `e` is annihila
 The ambient field `ξ(p) = 𝒜 p p` is then orthogonal to `p` and to `e`. -/
 structure IsAxialFamily (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) : Prop where
   /-- Each `𝒜 Z` is skew-adjoint. -/
-  inner_apply_left : ∀ Z V V', inner ℝ (𝒜 Z V) V' = -inner ℝ V (𝒜 Z V')
+  inner_apply_left : ∀ Z V V', pseudoInner ℝ (𝒜 Z V) V' = -pseudoInner ℝ V (𝒜 Z V')
   /-- The contraction of the first slot with the output is zero. -/
   trace_flip : ∀ w, LinearMap.trace ℝ W (𝒜.flip w : W →ₗ[ℝ] W) = 0
   /-- The axis generates nothing. -/
@@ -141,17 +141,17 @@ structure IsAxialFamily (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) : Prop where
 (`axialForm_apply`). -/
 noncomputable def axialForm (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : ℝ → ℝ) (p : W) :
     W →L[ℝ] W →L[ℝ] ℝ :=
-  F (inner ℝ e p) • ((innerSL (𝕜 := ℝ) e).smulRight (innerSL (𝕜 := ℝ) (𝒜 p p)) +
-      (innerSL (𝕜 := ℝ) (𝒜 p p)).smulRight (innerSL (𝕜 := ℝ) e)) +
-    Φ (inner ℝ e p) • ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p +
-      ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p).flip)
+  F (pseudoInner ℝ e p) • ((pseudoInnerSL (𝕜 := ℝ) e).smulRight (pseudoInnerSL (𝕜 := ℝ) (𝒜 p p)) +
+      (pseudoInnerSL (𝕜 := ℝ) (𝒜 p p)).smulRight (pseudoInnerSL (𝕜 := ℝ) e)) +
+    Φ (pseudoInner ℝ e p) • ((pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p +
+      ((pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L 𝒜.flip p).flip)
 
 /-- Rotation generators in planes `(a Z) ∧ b`: `𝒜 Z V = ⟪a Z, V⟫ b - ⟪b, V⟫ a Z`, an axial
 family when `a b = 0`, `tr a = 0` and `a`, `b` avoid the axis (`isAxialFamily_axialWedge`). For
 `a = e₁ ⊗ e₁ - e₂ ⊗ e₂` and `b = e₃` the field `ξ(p) = 𝒜 p p` is `x × ∇(x₁ x₂)`. -/
 noncomputable def axialWedge (a : W →L[ℝ] W) (b : W) : W →L[ℝ] W →L[ℝ] W :=
-  (ContinuousLinearMap.smulRightL ℝ W W).flip b ∘L (innerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L a -
-    ContinuousLinearMap.smulRightL ℝ W W (innerSL (𝕜 := ℝ) b) ∘L a
+  (ContinuousLinearMap.smulRightL ℝ W W).flip b ∘L (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) ∘L a -
+    ContinuousLinearMap.smulRightL ℝ W W (pseudoInnerSL (𝕜 := ℝ) b) ∘L a
 
 /-- The radial coefficient of a seed `ψ`: `F = c ψ + u (s ψ' - (n + 3) u ψ) / ((n + 1) ε)`
 with `s = cε - u²`, on a quadric `⟪ι, ι⟫ = c` of dimension `n` with `⟪e, e⟫ = ε`. -/
@@ -172,9 +172,11 @@ variable {e : W} {𝒜 : W →L[ℝ] W →L[ℝ] W} {F Φ : ℝ → ℝ}
 @[simp]
 theorem axialForm_apply (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : ℝ → ℝ) (p V V' : W) :
     axialForm e 𝒜 F Φ p V V' =
-      F (inner ℝ e p) * (inner ℝ e V * inner ℝ (𝒜 p p) V' + inner ℝ (𝒜 p p) V * inner ℝ e V') +
-        Φ (inner ℝ e p) * (inner ℝ (𝒜 V p) V' + inner ℝ (𝒜 V' p) V) := by
-  have hip (a b : W) : (innerSL : W →L[ℝ] W →L[ℝ] ℝ) a b = inner ℝ a b := innerSL_apply a b
+      F (pseudoInner ℝ e p) * (pseudoInner ℝ e V * pseudoInner ℝ (𝒜 p p) V' +
+        pseudoInner ℝ (𝒜 p p) V * pseudoInner ℝ e V') +
+        Φ (pseudoInner ℝ e p) * (pseudoInner ℝ (𝒜 V p) V' + pseudoInner ℝ (𝒜 V' p) V) := by
+  have hip (a b : W) : (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) a b = pseudoInner ℝ a b :=
+    pseudoInnerSL_apply a b
   simp only [axialForm, add_apply, FunLike.coe_smul, Pi.smul_apply,
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.flip_apply, smul_eq_mul, hip]
@@ -186,7 +188,8 @@ theorem axialForm_comm (e : W) (𝒜 : W →L[ℝ] W →L[ℝ] W) (F Φ : ℝ �
   ring
 
 /-- The axial form vanishes where both coefficients do. -/
-theorem axialForm_eq_zero {p : W} (hF : F (inner ℝ e p) = 0) (hΦ : Φ (inner ℝ e p) = 0) :
+theorem axialForm_eq_zero {p : W} (hF : F (pseudoInner ℝ e p) = 0) (hΦ : Φ (pseudoInner ℝ e p) =
+    0) :
     axialForm e 𝒜 F Φ p = 0 := by
   ext V V'
   simp [hF, hΦ]
@@ -196,17 +199,17 @@ namespace IsAxialFamily
 variable (h : IsAxialFamily e 𝒜)
 include h
 
-theorem inner_apply_self (Z V : W) : inner ℝ (𝒜 Z V) V = 0 := by
+theorem inner_apply_self (Z V : W) : pseudoInner ℝ (𝒜 Z V) V = 0 := by
   have h1 := h.inner_apply_left Z V V
-  rw [PseudoInnerProductSpace.inner_comm V] at h1
+  rw [real_pseudoInner_comm _ V] at h1
   linarith
 
 /-- `ξ` and every `𝒜 Z V` are orthogonal to the axis. -/
-theorem inner_apply_axis (Z V : W) : inner ℝ (𝒜 Z V) e = 0 := by
-  rw [h.inner_apply_left, h.apply_apply_axis, PseudoInnerProductSpace.inner_zero_right, neg_zero]
+theorem inner_apply_axis (Z V : W) : pseudoInner ℝ (𝒜 Z V) e = 0 := by
+  rw [h.inner_apply_left, h.apply_apply_axis, pseudoInner_zero_right, neg_zero]
 
-theorem inner_axis_apply (Z V : W) : inner ℝ e (𝒜 Z V) = 0 := by
-  rw [PseudoInnerProductSpace.inner_comm, h.inner_apply_axis]
+theorem inner_axis_apply (Z V : W) : pseudoInner ℝ e (𝒜 Z V) = 0 := by
+  rw [real_pseudoInner_comm, h.inner_apply_axis]
 
 /-- Each generator is traceless, being skew-adjoint. -/
 theorem trace_apply [FiniteDimensional ℝ W] (Z : W) :
@@ -220,28 +223,29 @@ end IsAxialFamily
 /-! ### Wedge families -/
 
 theorem axialWedge_apply (a : W →L[ℝ] W) (b Z V : W) :
-    axialWedge a b Z V = inner ℝ (a Z) V • b - inner ℝ b V • a Z := by
-  have hip (x y : W) : (innerSL : W →L[ℝ] W →L[ℝ] ℝ) x y = inner ℝ x y := innerSL_apply x y
+    axialWedge a b Z V = pseudoInner ℝ (a Z) V • b - pseudoInner ℝ b V • a Z := by
+  have hip (x y : W) : (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) x y = pseudoInner ℝ x y :=
+    pseudoInnerSL_apply x y
   simp [axialWedge, hip]
 
 /-- Wedge families are axial: `(a Z) ∧ b` is skew-adjoint, its contraction has trace
 `⟪w, a b⟫ - ⟪b, w⟫ tr a = 0`, and it annihilates an axis `e` with `a e = 0`, `a Z ⊥ e`, `b ⊥ e`. -/
 theorem isAxialFamily_axialWedge [FiniteDimensional ℝ W] {a : W →L[ℝ] W} {b e : W}
     (hab : a b = 0) (htr : LinearMap.trace ℝ W (a : W →ₗ[ℝ] W) = 0) (hae : a e = 0)
-    (hea : ∀ Z, inner ℝ (a Z) e = 0) (hbe : inner ℝ b e = 0) :
+    (hea : ∀ Z, pseudoInner ℝ (a Z) e = 0) (hbe : pseudoInner ℝ b e = 0) :
     IsAxialFamily e (axialWedge a b) where
   inner_apply_left Z V V' := by
-    simp only [axialWedge_apply, PseudoInnerProductSpace.inner_sub_left,
-      PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.real_inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right]
-    rw [PseudoInnerProductSpace.inner_comm V b, PseudoInnerProductSpace.inner_comm V (a Z)]
+    simp only [axialWedge_apply, pseudoInner_sub_left,
+      pseudoInner_sub_right, real_pseudoInner_smul_left,
+      pseudoInner_smul_right]
+    rw [real_pseudoInner_comm b V, real_pseudoInner_comm (a Z) V]
     ring
   trace_flip w := by
     have hL : ((axialWedge a b).flip w : W →ₗ[ℝ] W) =
-        ((innerSL (𝕜 := ℝ) w).toLinearMap ∘ₗ (a : W →ₗ[ℝ] W)).smulRight b -
-          inner ℝ b w • (a : W →ₗ[ℝ] W) := by
+        ((pseudoInnerSL (𝕜 := ℝ) w).toLinearMap ∘ₗ (a : W →ₗ[ℝ] W)).smulRight b -
+          pseudoInner ℝ b w • (a : W →ₗ[ℝ] W) := by
       ext Z
-      simp [axialWedge_apply, PseudoInnerProductSpace.inner_comm w]
+      simp [axialWedge_apply, real_pseudoInner_comm _ w]
     rw [hL, map_sub, map_smul, LinearMap.trace_smulRight, htr]
     simp [hab]
   apply_axis := by
@@ -266,11 +270,12 @@ theorem axialRadial_sub_axialAngular {c ε : ℝ} (hε : ε ≠ 0) (n : ℕ) (ψ
 `⟪p, p⟫ = c`). -/
 theorem IsAxialFamily.axialForm_apply_tangential (hA : IsAxialFamily e 𝒜) {c : ℝ} (hc : c ≠ 0)
     (p w : W) :
-    axialForm e 𝒜 F Φ p (e - (inner ℝ e p / c) • p) w =
-      ((c * inner ℝ e e - inner ℝ e p ^ 2) * F (inner ℝ e p) - inner ℝ e p * Φ (inner ℝ e p)) /
-        c * inner ℝ (𝒜 p p) w := by
+    axialForm e 𝒜 F Φ p (e - (pseudoInner ℝ e p / c) • p) w =
+      ((c * pseudoInner ℝ e e - pseudoInner ℝ e p ^ 2) * F (pseudoInner ℝ e p) -
+        pseudoInner ℝ e p * Φ (pseudoInner ℝ e p)) /
+        c * pseudoInner ℝ (𝒜 p p) w := by
   simp only [axialForm_apply, map_sub, map_smul, sub_apply, smul_apply, hA.apply_axis,
-    zero_apply, PseudoInnerProductSpace.inner_zero_left, hA.inner_apply_axis, hA.inner_apply_self,
+    zero_apply, pseudoInner_zero_left, hA.inner_apply_axis, hA.inner_apply_self,
     smul_eq_mul]
   field_simp
   ring
@@ -278,9 +283,10 @@ theorem IsAxialFamily.axialForm_apply_tangential (hA : IsAxialFamily e 𝒜) {c 
 /-- The axial form vanishes on the tangential axis twice, `T(e^⊤, e^⊤) = 0`. -/
 theorem IsAxialFamily.axialForm_apply_tangential_tangential (hA : IsAxialFamily e 𝒜) {c : ℝ}
     (hc : c ≠ 0) (p : W) :
-    axialForm e 𝒜 F Φ p (e - (inner ℝ e p / c) • p) (e - (inner ℝ e p / c) • p) = 0 := by
-  rw [hA.axialForm_apply_tangential hc, PseudoInnerProductSpace.inner_sub_right,
-    PseudoInnerProductSpace.inner_smul_right, hA.inner_apply_axis, hA.inner_apply_self]
+    axialForm e 𝒜 F Φ p (e - (pseudoInner ℝ e p / c) • p) (e - (pseudoInner ℝ e p / c) • p) = 0 :=
+      by
+  rw [hA.axialForm_apply_tangential hc, pseudoInner_sub_right,
+    pseudoInner_smul_right, hA.inner_apply_axis, hA.inner_apply_self]
   ring
 
 
@@ -291,9 +297,10 @@ variable [FiniteDimensional ℝ W]
 omit [FiniteDimensional ℝ W] in
 /-- `⟪f, g⟫` is `C^k` for `C^k` maps into `W`. -/
 theorem contDiff_inner_comp {k : ℕ∞ω} {f g : W → W} (hf : ContDiff ℝ k f) (hg : ContDiff ℝ k g) :
-    ContDiff ℝ k (fun q ↦ inner ℝ (f q) (g q)) := by
-  have hip (a b : W) : (innerSL : W →L[ℝ] W →L[ℝ] ℝ) a b = inner ℝ a b := innerSL_apply a b
-  have := (((innerSL : W →L[ℝ] W →L[ℝ] ℝ).contDiff.comp hf).clm_apply hg)
+    ContDiff ℝ k (fun q ↦ pseudoInner ℝ (f q) (g q)) := by
+  have hip (a b : W) : (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) a b = pseudoInner ℝ a b :=
+    pseudoInnerSL_apply a b
+  have := (((pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ).contDiff.comp hf).clm_apply hg)
   simpa only [Function.comp_def, hip] using this
 
 /-- The axial form is `C^k` for `C^k` coefficients. -/
@@ -301,7 +308,8 @@ theorem contDiff_axialForm {k : ℕ∞ω} (hF : ContDiff ℝ k F) (hΦ : ContDif
     ContDiff ℝ k (axialForm e 𝒜 F Φ) := by
   refine contDiff_clm_apply_iff.mpr fun V ↦ contDiff_clm_apply_iff.mpr fun V' ↦ ?_
   simp only [axialForm_apply]
-  have hu : ContDiff ℝ k (fun q ↦ inner ℝ e q) := contDiff_inner_comp contDiff_const contDiff_id
+  have hu : ContDiff ℝ k (fun q ↦ pseudoInner ℝ e q) :=
+    contDiff_inner_comp contDiff_const contDiff_id
   have hQ : ContDiff ℝ k (fun q ↦ 𝒜 q q) := 𝒜.contDiff.clm_apply contDiff_id
   have hL (Y : W) : ContDiff ℝ k (fun q ↦ 𝒜 Y q) := (𝒜 Y).contDiff
   exact ((hF.comp hu).mul ((contDiff_const.mul (contDiff_inner_comp hQ contDiff_const)).add
@@ -314,12 +322,14 @@ theorem contDiff_axialForm {k : ℕ∞ω} (hF : ContDiff ℝ k F) (hΦ : ContDif
 plus `Φ'(u) ⟪e, Z⟫ (⟪𝒜 V p, V'⟫ + ⟪𝒜 V' p, V⟫) + Φ(u) (⟪𝒜 V Z, V'⟫ + ⟪𝒜 V' Z, V⟫)`. -/
 theorem fderiv_axialForm_apply (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (p Z V V' : W) :
     fderiv ℝ (axialForm e 𝒜 F Φ) p Z V V' =
-      deriv F (inner ℝ e p) * inner ℝ e Z *
-          (inner ℝ e V * inner ℝ (𝒜 p p) V' + inner ℝ (𝒜 p p) V * inner ℝ e V') +
-        F (inner ℝ e p) * (inner ℝ e V * inner ℝ (𝒜 Z p + 𝒜 p Z) V' +
-          inner ℝ (𝒜 Z p + 𝒜 p Z) V * inner ℝ e V') +
-        deriv Φ (inner ℝ e p) * inner ℝ e Z * (inner ℝ (𝒜 V p) V' + inner ℝ (𝒜 V' p) V) +
-        Φ (inner ℝ e p) * (inner ℝ (𝒜 V Z) V' + inner ℝ (𝒜 V' Z) V) := by
+      deriv F (pseudoInner ℝ e p) * pseudoInner ℝ e Z *
+          (pseudoInner ℝ e V * pseudoInner ℝ (𝒜 p p) V' + pseudoInner ℝ (𝒜 p p) V *
+            pseudoInner ℝ e V') +
+        F (pseudoInner ℝ e p) * (pseudoInner ℝ e V * pseudoInner ℝ (𝒜 Z p + 𝒜 p Z) V' +
+          pseudoInner ℝ (𝒜 Z p + 𝒜 p Z) V * pseudoInner ℝ e V') +
+        deriv Φ (pseudoInner ℝ e p) * pseudoInner ℝ e Z *
+          (pseudoInner ℝ (𝒜 V p) V' + pseudoInner ℝ (𝒜 V' p) V) +
+        Φ (pseudoInner ℝ e p) * (pseudoInner ℝ (𝒜 V Z) V' + pseudoInner ℝ (𝒜 V' Z) V) := by
   have hd : DifferentiableAt ℝ (axialForm e 𝒜 F Φ) p :=
     (contDiff_axialForm hF hΦ).differentiable one_ne_zero p
   have hev : fderiv ℝ (axialForm e 𝒜 F Φ) p Z V V' =
@@ -329,46 +339,49 @@ theorem fderiv_axialForm_apply (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ)
     rw [h1.fderiv]
     simp
   rw [hev]
-  set ip : W →L[ℝ] W →L[ℝ] ℝ := innerSL
-  have hip (a b : W) : ip a b = inner ℝ a b := innerSL_apply (𝕜 := ℝ) a b
-  have hℓ : HasFDerivAt (fun q ↦ inner ℝ e q) (ip e) p := by
-    have h1 : (fun q ↦ inner ℝ e q) = ⇑(ip e) := funext fun q ↦ (hip e q).symm
+  set ip : W →L[ℝ] W →L[ℝ] ℝ := pseudoInnerSL
+  have hip (a b : W) : ip a b = pseudoInner ℝ a b := pseudoInnerSL_apply (𝕜 := ℝ) a b
+  have hℓ : HasFDerivAt (fun q ↦ pseudoInner ℝ e q) (ip e) p := by
+    have h1 : (fun q ↦ pseudoInner ℝ e q) = ⇑(ip e) := funext fun q ↦ (hip e q).symm
     rw [h1]
     exact (ip e).hasFDerivAt
-  have hFu : HasFDerivAt (fun q ↦ F (inner ℝ e q)) (deriv F (inner ℝ e p) • ip e) p :=
+  have hFu : HasFDerivAt (fun q ↦ F (pseudoInner ℝ e q)) (deriv F (pseudoInner ℝ e p) • ip e) p :=
     ((hF.differentiable one_ne_zero _).hasDerivAt).comp_hasFDerivAt p hℓ
-  have hΦu : HasFDerivAt (fun q ↦ Φ (inner ℝ e q)) (deriv Φ (inner ℝ e p) • ip e) p :=
+  have hΦu : HasFDerivAt (fun q ↦ Φ (pseudoInner ℝ e q)) (deriv Φ (pseudoInner ℝ e p) • ip e) p :=
     ((hΦ.differentiable one_ne_zero _).hasDerivAt).comp_hasFDerivAt p hℓ
   have hQ : HasFDerivAt (fun q ↦ 𝒜 q q)
       (𝒜.precompR W p (ContinuousLinearMap.id ℝ W) +
         𝒜.precompL W (ContinuousLinearMap.id ℝ W) p) p :=
     𝒜.hasFDerivAt_of_bilinear (hasFDerivAt_id p) (hasFDerivAt_id p)
-  have hQY (Y : W) : HasFDerivAt (fun q ↦ inner ℝ (𝒜 q q) Y)
+  have hQY (Y : W) : HasFDerivAt (fun q ↦ pseudoInner ℝ (𝒜 q q) Y)
       ((ip.flip Y).comp (𝒜.precompR W p (ContinuousLinearMap.id ℝ W) +
         𝒜.precompL W (ContinuousLinearMap.id ℝ W) p)) p := by
-    have h1 : (fun q ↦ inner ℝ (𝒜 q q) Y) = (ip.flip Y) ∘ (fun q ↦ 𝒜 q q) :=
+    have h1 : (fun q ↦ pseudoInner ℝ (𝒜 q q) Y) = (ip.flip Y) ∘ (fun q ↦ 𝒜 q q) :=
       funext fun q ↦ (hip _ Y).symm
     rw [h1]
     exact (ip.flip Y).hasFDerivAt.comp p hQ
-  have hAY (X Y : W) : HasFDerivAt (fun q ↦ inner ℝ (𝒜 X q) Y) ((ip.flip Y).comp (𝒜 X)) p := by
-    have h1 : (fun q ↦ inner ℝ (𝒜 X q) Y) = ⇑((ip.flip Y).comp (𝒜 X)) :=
+  have hAY (X Y : W) : HasFDerivAt (fun q ↦ pseudoInner ℝ (𝒜 X q) Y) ((ip.flip Y).comp (𝒜 X)) p :=
+    by
+    have h1 : (fun q ↦ pseudoInner ℝ (𝒜 X q) Y) = ⇑((ip.flip Y).comp (𝒜 X)) :=
       funext fun q ↦ (hip _ Y).symm
     rw [h1]
     exact ((ip.flip Y).comp (𝒜 X)).hasFDerivAt
-  have H : HasFDerivAt (fun q ↦ F (inner ℝ e q) *
-      (inner ℝ e V * inner ℝ (𝒜 q q) V' + inner ℝ (𝒜 q q) V * inner ℝ e V') +
-        Φ (inner ℝ e q) * (inner ℝ (𝒜 V q) V' + inner ℝ (𝒜 V' q) V)) _ p :=
-    (hFu.mul (((hQY V').const_mul (inner ℝ e V)).add
-      ((hQY V).mul_const (inner ℝ e V')))).add (hΦu.mul ((hAY V V').add (hAY V' V)))
+  have H : HasFDerivAt (fun q ↦ F (pseudoInner ℝ e q) *
+      (pseudoInner ℝ e V * pseudoInner ℝ (𝒜 q q) V' + pseudoInner ℝ (𝒜 q q) V *
+        pseudoInner ℝ e V') +
+        Φ (pseudoInner ℝ e q) * (pseudoInner ℝ (𝒜 V q) V' + pseudoInner ℝ (𝒜 V' q) V)) _ p :=
+    (hFu.mul (((hQY V').const_mul (pseudoInner ℝ e V)).add
+      ((hQY V).mul_const (pseudoInner ℝ e V')))).add (hΦu.mul ((hAY V V').add (hAY V' V)))
   have hfun : (fun q ↦ axialForm e 𝒜 F Φ q V V') = fun q ↦
-      F (inner ℝ e q) * (inner ℝ e V * inner ℝ (𝒜 q q) V' + inner ℝ (𝒜 q q) V * inner ℝ e V') +
-        Φ (inner ℝ e q) * (inner ℝ (𝒜 V q) V' + inner ℝ (𝒜 V' q) V) :=
+      F (pseudoInner ℝ e q) * (pseudoInner ℝ e V * pseudoInner ℝ (𝒜 q q) V' +
+        pseudoInner ℝ (𝒜 q q) V * pseudoInner ℝ e V') +
+        Φ (pseudoInner ℝ e q) * (pseudoInner ℝ (𝒜 V q) V' + pseudoInner ℝ (𝒜 V' q) V) :=
     funext fun q ↦ axialForm_apply e 𝒜 F Φ q V V'
   rw [hfun, H.fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.flip_apply, ContinuousLinearMap.precompR_apply,
     ContinuousLinearMap.precompL_apply, ContinuousLinearMap.id_apply, hip,
-    PseudoInnerProductSpace.inner_add_left, Pi.add_apply, ContinuousLinearMap.compL_apply]
+    pseudoInner_add_left, Pi.add_apply, ContinuousLinearMap.compL_apply]
   ring
 
 namespace IsAxialFamily
@@ -379,16 +392,18 @@ include h
 /-- The axial form is trace-free in `W`: the first part pairs `e` with `ξ ⊥ e`, the second is
 twice the trace of `Z ↦ 𝒜 Z p`. -/
 theorem metricTrace_axialForm (p : W) : metricTrace (axialForm e 𝒜 F Φ p) = 0 := by
-  set ip : W →L[ℝ] W →L[ℝ] ℝ := innerSL
-  have hip (a b : W) : ip a b = inner ℝ a b := innerSL_apply (𝕜 := ℝ) a b
-  have hsharp (a : W) : sharpL W (ip a) = a := sharpL_innerSL a
+  set ip : W →L[ℝ] W →L[ℝ] ℝ := pseudoInnerSL
+  have hip (a b : W) : ip a b = pseudoInner ℝ a b := pseudoInnerSL_apply (𝕜 := ℝ) a b
+  have hsharp (a : W) : sharpL W (ip a) = a := sharpL_pseudoInnerSL a
   have hflip : metricTrace (ip ∘L 𝒜.flip p).flip = metricTrace (ip ∘L 𝒜.flip p) :=
     metricTrace_eq_of_apply_eq fun _ _ ↦ rfl
-  have h1 : axialForm e 𝒜 F Φ p = F (inner ℝ e p) • ((ip e).smulRight (ip (𝒜 p p)) +
-      (ip (𝒜 p p)).smulRight (ip e)) + Φ (inner ℝ e p) • (ip ∘L 𝒜.flip p + (ip ∘L 𝒜.flip p).flip) :=
+  have h1 : axialForm e 𝒜 F Φ p = F (pseudoInner ℝ e p) • ((ip e).smulRight (ip (𝒜 p p)) +
+      (ip (𝒜 p p)).smulRight (ip e)) + Φ (pseudoInner ℝ e p) •
+        (ip ∘L 𝒜.flip p + (ip ∘L 𝒜.flip p).flip) :=
     rfl
   rw [h1, metricTrace_add, metricTrace_smul, metricTrace_smul, metricTrace_add, metricTrace_add,
-    metricTrace_smulRight, metricTrace_smulRight, hflip, metricTrace_innerSL_comp, h.trace_flip,
+    metricTrace_smulRight, metricTrace_smulRight, hflip, metricTrace_pseudoInnerSL_comp,
+      h.trace_flip,
     hsharp, hsharp, hip, hip, h.inner_axis_apply, h.inner_apply_axis]
   ring
 
@@ -397,11 +412,11 @@ last slot: `tr (Z, Z' ↦ DT(Z)(V, Z')) = F'(u) ε ⟪ξ, V⟫`. The skew and tr
 other terms; the transpose `(Z, Z') ↦ ⟪𝒜 Z' Z, V⟫` traces to `-tr (Z ↦ 𝒜 Z V) = 0`. -/
 theorem metricTrace_fderiv_axialForm (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (p V : W)
     {k : W →L[ℝ] W →L[ℝ] ℝ} (hk : ∀ Z Z', k Z Z' = fderiv ℝ (axialForm e 𝒜 F Φ) p Z V Z') :
-    metricTrace k = deriv F (inner ℝ e p) * inner ℝ e e * inner ℝ (𝒜 p p) V := by
-  set ip : W →L[ℝ] W →L[ℝ] ℝ := innerSL
-  have hip (a b : W) : ip a b = inner ℝ a b := innerSL_apply (𝕜 := ℝ) a b
-  have hsharp (a : W) : sharpL W (ip a) = a := sharpL_innerSL a
-  set u := inner ℝ e p
+    metricTrace k = deriv F (pseudoInner ℝ e p) * pseudoInner ℝ e e * pseudoInner ℝ (𝒜 p p) V := by
+  set ip : W →L[ℝ] W →L[ℝ] ℝ := pseudoInnerSL
+  have hip (a b : W) : ip a b = pseudoInner ℝ a b := pseudoInnerSL_apply (𝕜 := ℝ) a b
+  have hsharp (a : W) : sharpL W (ip a) = a := sharpL_pseudoInnerSL a
+  set u := pseudoInner ℝ e p
   set DQ : W →L[ℝ] W := 𝒜.flip p + 𝒜 p
   set K : W →L[ℝ] W →L[ℝ] ℝ := ((ContinuousLinearMap.compL ℝ W W ℝ (ip V)) ∘L 𝒜).flip
   have hK : metricTrace K = 0 := by
@@ -413,10 +428,10 @@ theorem metricTrace_fderiv_axialForm (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ
         ContinuousLinearMap.flip_apply, hip, smul_eq_mul]
       rw [h.inner_apply_left]
       ring
-    rw [h1, h2, metricTrace_smul, metricTrace_innerSL_comp, h.trace_flip, mul_zero]
+    rw [h1, h2, metricTrace_smul, metricTrace_pseudoInnerSL_comp, h.trace_flip, mul_zero]
   have hkeq : k = deriv F u • (ip e).smulRight
-        (inner ℝ e V • ip (𝒜 p p) + inner ℝ (𝒜 p p) V • ip e) +
-      F u • (inner ℝ e V • (ip ∘L DQ) + (ip V ∘L DQ).smulRight (ip e)) +
+        (pseudoInner ℝ e V • ip (𝒜 p p) + pseudoInner ℝ (𝒜 p p) V • ip e) +
+      F u • (pseudoInner ℝ e V • (ip ∘L DQ) + (ip V ∘L DQ).smulRight (ip e)) +
       deriv Φ u • (ip e).smulRight (ip (𝒜 V p) + ip V ∘L 𝒜.flip p) +
       Φ u • (ip ∘L 𝒜 V + K) := by
     ext Z Z'
@@ -424,19 +439,19 @@ theorem metricTrace_fderiv_axialForm (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ
     simp only [add_apply, smul_apply, smul_eq_mul, ContinuousLinearMap.smulRight_apply,
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply,
       ContinuousLinearMap.compL_apply, hip, DQ, K, u,
-      PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right]
-    rw [PseudoInnerProductSpace.inner_comm V (𝒜 Z p), PseudoInnerProductSpace.inner_comm V (𝒜 p Z),
-      PseudoInnerProductSpace.inner_comm V (𝒜 Z' p), PseudoInnerProductSpace.inner_comm V (𝒜 Z' Z)]
+      pseudoInner_add_left, pseudoInner_add_right]
+    rw [real_pseudoInner_comm (𝒜 Z p) V, real_pseudoInner_comm (𝒜 p Z) V,
+      real_pseudoInner_comm (𝒜 Z' p) V, real_pseudoInner_comm (𝒜 Z' Z) V]
     ring
   rw [hkeq, metricTrace_add, metricTrace_add, metricTrace_add, metricTrace_smul, metricTrace_smul,
     metricTrace_smul, metricTrace_smul, metricTrace_smulRight, metricTrace_smulRight,
-    metricTrace_add, metricTrace_smul, metricTrace_smulRight, metricTrace_innerSL_comp,
-    metricTrace_add, metricTrace_innerSL_comp, hK]
+    metricTrace_add, metricTrace_smul, metricTrace_smulRight, metricTrace_pseudoInnerSL_comp,
+    metricTrace_add, metricTrace_pseudoInnerSL_comp, hK]
   simp only [DQ, ContinuousLinearMap.toLinearMap_add, h.trace_flip, h.trace_apply,
     map_add, map_smul, hsharp, hip, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.flip_apply, h.apply_axis, h.apply_apply_axis, zero_apply,
-    PseudoInnerProductSpace.inner_zero_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_add_right, inner_sharpL_right, add_apply]
+    pseudoInner_zero_right, pseudoInner_smul_right,
+    pseudoInner_add_right, pseudoInner_sharpL_right, add_apply]
   rw [h.inner_axis_apply, h.inner_axis_apply]
   ring
 
@@ -479,7 +494,7 @@ theorem axialRadial_bracket {c ε : ℝ} (hε : ε ≠ 0) (n : ℕ) {ψ : ℝ �
 omit [FiniteDimensional ℝ W] in
 /-- The axial form of a seed vanishes where the seed and its derivative do. -/
 theorem axialForm_eq_zero_of_seed {c ε : ℝ} {n : ℕ} {ψ : ℝ → ℝ} {p : W}
-    (hψ : ψ (inner ℝ e p) = 0) (hψ' : deriv ψ (inner ℝ e p) = 0) :
+    (hψ : ψ (pseudoInner ℝ e p) = 0) (hψ' : deriv ψ (pseudoInner ℝ e p) = 0) :
     axialForm e 𝒜 (axialRadial c ε n ψ) (axialAngular c ε n ψ) p = 0 :=
   axialForm_eq_zero (by simp [axialRadial, hψ, hψ']) (by simp [axialAngular, hψ, hψ'])
 
@@ -515,8 +530,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 public section
 
 /-- The restricted tensor of a seed vanishes where the seed and its derivative do. -/
-theorem pullbackBilin_axialForm_eq_zero {x : M} (hψ : ψ (inner ℝ e (ι x)) = 0)
-    (hψ' : deriv ψ (inner ℝ e (ι x)) = 0) :
+theorem pullbackBilin_axialForm_eq_zero {x : M} (hψ : ψ (pseudoInner ℝ e (ι x)) = 0)
+    (hψ' : deriv ψ (pseudoInner ℝ e (ι x)) = 0) :
     pullbackBilin I ι (axialForm e 𝒜 (axialRadial c ε m ψ) (axialAngular c ε m ψ) ∘ ι) x = 0 := by
   ext u v
   simp [Function.comp_apply, axialForm_eq_zero_of_seed (𝒜 := 𝒜) (c := c) (ε := ε) (n := m) hψ hψ']
@@ -569,19 +584,19 @@ omit [FiniteDimensional ℝ W] [∀ x : M, PseudoInnerProductSpace ℝ (TangentS
 `s = cε - u² = 0` of the height and from the zeros of `ξ`: on the tangential axis `e^⊤` and on
 `ξ` itself it takes the value `s ψ(u) ⟪ξ, ξ⟫`. -/
 theorem pullbackBilin_axialForm_ne_zero (h : IsQuadricImmersion I n ι c) (hA : IsAxialFamily e 𝒜)
-    (hε : inner ℝ e e ≠ 0) {m : ℕ} {ψ : ℝ → ℝ} {x : M} (hψ : ψ (inner ℝ e (ι x)) ≠ 0)
-    (hs : c * inner ℝ e e - inner ℝ e (ι x) ^ 2 ≠ 0)
-    (hξ : inner ℝ (𝒜 (ι x) (ι x)) (𝒜 (ι x) (ι x)) ≠ 0) :
-    pullbackBilin I ι (axialForm e 𝒜 (axialRadial c (inner ℝ e e) m ψ)
-      (axialAngular c (inner ℝ e e) m ψ) ∘ ι) x ≠ 0 := by
+    (hε : pseudoInner ℝ e e ≠ 0) {m : ℕ} {ψ : ℝ → ℝ} {x : M} (hψ : ψ (pseudoInner ℝ e (ι x)) ≠ 0)
+    (hs : c * pseudoInner ℝ e e - pseudoInner ℝ e (ι x) ^ 2 ≠ 0)
+    (hξ : pseudoInner ℝ (𝒜 (ι x) (ι x)) (𝒜 (ι x) (ι x)) ≠ 0) :
+    pullbackBilin I ι (axialForm e 𝒜 (axialRadial c (pseudoInner ℝ e e) m ψ)
+      (axialAngular c (pseudoInner ℝ e e) m ψ) ∘ ι) x ≠ 0 := by
   have hc := h.ne_zero
-  obtain ⟨a, ha⟩ := h.exists_mvfderiv_eq (x := x) (w := e - (inner ℝ e (ι x) / c) • ι x) (by
-    rw [PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_smul_right,
-      h.inner_self, PseudoInnerProductSpace.inner_comm]
+  obtain ⟨a, ha⟩ := h.exists_mvfderiv_eq (x := x) (w := e - (pseudoInner ℝ e (ι x) / c) • ι x) (by
+    rw [pseudoInner_sub_right, pseudoInner_smul_right,
+      h.inner_self, real_pseudoInner_comm]
     field_simp
     ring)
   obtain ⟨b, hb⟩ := h.exists_mvfderiv_eq (x := x) (w := 𝒜 (ι x) (ι x)) (by
-    rw [PseudoInnerProductSpace.inner_comm, hA.inner_apply_self])
+    rw [real_pseudoInner_comm, hA.inner_apply_self])
   intro hzero
   have h1 := congrArg (fun L ↦ L a b) hzero
   simp only [pullbackBilin_apply, Function.comp_apply, ha, hb, zero_apply] at h1
@@ -607,11 +622,11 @@ theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
     (hA : IsAxialFamily e 𝒜)
     (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (x : M) (v : TangentSpace I x) :
     cov.divergenceBilin (pullbackBilin I ι (axialForm e 𝒜 F Φ ∘ ι)) x v =
-      ((c * inner ℝ e e - inner ℝ e (ι x) ^ 2) * deriv F (inner ℝ e (ι x)) -
-          (Module.finrank ℝ E + 3) * inner ℝ e (ι x) * F (inner ℝ e (ι x)) -
-          inner ℝ e (ι x) * deriv Φ (inner ℝ e (ι x)) -
-          (Module.finrank ℝ E + 2) * Φ (inner ℝ e (ι x))) / c *
-        inner ℝ (𝒜 (ι x) (ι x)) (mvfderiv I ι x v) := by
+      ((c * pseudoInner ℝ e e - pseudoInner ℝ e (ι x) ^ 2) * deriv F (pseudoInner ℝ e (ι x)) -
+          (Module.finrank ℝ E + 3) * pseudoInner ℝ e (ι x) * F (pseudoInner ℝ e (ι x)) -
+          pseudoInner ℝ e (ι x) * deriv Φ (pseudoInner ℝ e (ι x)) -
+          (Module.finrank ℝ E + 2) * Φ (pseudoInner ℝ e (ι x))) / c *
+        pseudoInner ℝ (𝒜 (ι x) (ι x)) (mvfderiv I ι x v) := by
   set T := axialForm e 𝒜 F Φ
   set p := ι x
   set V := mvfderiv I ι x v
@@ -635,19 +650,23 @@ theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
     have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
     rw [metricTrace_eq_sub_of_isometry (hι.inner_mvfderiv x) (h.inner_mvfderiv x)
       (h.inner_self_ne_zero x) h.finrank_eq (h := Bv) (fun u w ↦ rfl), h.inner_self]
-  have hBv : metricTrace Bv = deriv F (inner ℝ e p) * inner ℝ e e * inner ℝ (𝒜 p p) V :=
+  have hBv : metricTrace Bv = deriv F (pseudoInner ℝ e p) * pseudoInner ℝ e e *
+    pseudoInner ℝ (𝒜 p p) V :=
     hA.metricTrace_fderiv_axialForm hF hΦ p V fun _ _ ↦ rfl
-  have hBpp : Bv p p = (deriv F (inner ℝ e p) * inner ℝ e p ^ 2 +
-      2 * inner ℝ e p * F (inner ℝ e p) +
-      inner ℝ e p * deriv Φ (inner ℝ e p) + Φ (inner ℝ e p)) * inner ℝ (𝒜 p p) V := by
+  have hBpp : Bv p p = (deriv F (pseudoInner ℝ e p) * pseudoInner ℝ e p ^ 2 +
+      2 * pseudoInner ℝ e p * F (pseudoInner ℝ e p) +
+      pseudoInner ℝ e p * deriv Φ (pseudoInner ℝ e p) + Φ (pseudoInner ℝ e p)) *
+        pseudoInner ℝ (𝒜 p p) V := by
     change fderiv ℝ T p p V p = _
     rw [fderiv_axialForm_apply hF hΦ]
-    simp only [PseudoInnerProductSpace.inner_add_left, hA.inner_apply_self]
+    simp only [pseudoInner_add_left, hA.inner_apply_self]
     ring
-  have hTpV : T p p V = (inner ℝ e p * F (inner ℝ e p) + Φ (inner ℝ e p)) * inner ℝ (𝒜 p p) V := by
+  have hTpV : T p p V = (pseudoInner ℝ e p * F (pseudoInner ℝ e p) + Φ (pseudoInner ℝ e p)) *
+    pseudoInner ℝ (𝒜 p p) V := by
     simp only [T, axialForm_apply, hA.inner_apply_self]
     ring
-  have hTVp : T p V p = (inner ℝ e p * F (inner ℝ e p) + Φ (inner ℝ e p)) * inner ℝ (𝒜 p p) V := by
+  have hTVp : T p V p = (pseudoInner ℝ e p * F (pseudoInner ℝ e p) + Φ (pseudoInner ℝ e p)) *
+    pseudoInner ℝ (𝒜 p p) V := by
     rw [axialForm_comm]; exact hTpV
   simp only [Function.comp_apply]
   rw [hTr, hBv, hBpp, hTpV, hTVp]
@@ -661,10 +680,10 @@ by `divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
 theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hA : IsAxialFamily e 𝒜)
-    (hε : inner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
+    (hε : pseudoInner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
     cov.IsTransverseTraceless (pullbackBilin I ι
-      (axialForm e 𝒜 (axialRadial c (inner ℝ e e) (Module.finrank ℝ E) ψ)
-        (axialAngular c (inner ℝ e e) (Module.finrank ℝ E) ψ) ∘ ι)) := by
+      (axialForm e 𝒜 (axialRadial c (pseudoInner ℝ e e) (Module.finrank ℝ E) ψ)
+        (axialAngular c (pseudoInner ℝ e e) (Module.finrank ℝ E) ψ) ∘ ι)) := by
   have hψ' : ContDiff ℝ (1 + 1) ψ := hψ.of_le (by norm_num)
   refine ⟨fun x u v ↦ ?_, fun x ↦ h.metricTrace_pullbackBilin_axialForm hι hA x, fun x ↦ ?_⟩
   · simp only [pullbackBilin_apply, Function.comp_apply]

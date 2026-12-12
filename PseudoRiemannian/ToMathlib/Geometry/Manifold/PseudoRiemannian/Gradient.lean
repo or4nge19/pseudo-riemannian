@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Perturbation
 public import Mathlib.Analysis.Calculus.Deriv.Abs
@@ -64,26 +64,26 @@ in any signature; `0` where `f` is not differentiable. -/
 
 variable {I} {f g : M → ℝ} {x : M}
 
-@[simp] theorem innerSL_gradient (f : M → ℝ) (x : M) :
-    PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (gradient I f x) = mvfderiv I f x :=
-  PseudoInnerProductSpace.innerSL_sharpL _
+@[simp] theorem pseudoInnerSL_gradient (f : M → ℝ) (x : M) :
+    PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (gradient I f x) = mvfderiv I f x :=
+  PseudoInnerProductSpace.pseudoInnerSL_sharpL _
 
 @[simp] theorem inner_gradient_left (f : M → ℝ) (x : M) (v : TangentSpace I x) :
-    inner ℝ (gradient I f x) v = mvfderiv I f x v :=
-  PseudoInnerProductSpace.inner_sharpL_left _ _
+    pseudoInner ℝ (gradient I f x) v = mvfderiv I f x v :=
+  PseudoInnerProductSpace.pseudoInner_sharpL_left _ _
 
 @[simp] theorem inner_gradient_right (f : M → ℝ) (x : M) (v : TangentSpace I x) :
-    inner ℝ v (gradient I f x) = mvfderiv I f x v :=
-  PseudoInnerProductSpace.inner_sharpL_right _ _
+    pseudoInner ℝ v (gradient I f x) = mvfderiv I f x v :=
+  PseudoInnerProductSpace.pseudoInner_sharpL_right _ _
 
 /-- The differential pairing uniquely specifies the gradient by nondegeneracy. -/
 theorem gradient_eq_iff {v : TangentSpace I x} :
-    gradient I f x = v ↔ ∀ w, inner ℝ v w = mvfderiv I f x w := by
+    gradient I f x = v ↔ ∀ w, pseudoInner ℝ v w = mvfderiv I f x w := by
   constructor
   · rintro rfl
     exact inner_gradient_left f x
   · intro h
-    apply (PseudoInnerProductSpace.flatEquiv (TangentSpace I x)).injective
+    apply (PseudoInnerProductSpace.flatEquiv ℝ (TangentSpace I x)).injective
     apply ContinuousLinearMap.ext
     intro w
     simpa only [PseudoInnerProductSpace.flatEquiv_apply, inner_gradient_left] using (h w).symm
@@ -91,7 +91,7 @@ theorem gradient_eq_iff {v : TangentSpace I x} :
 /-- Raising an index is injective even in indefinite signature. -/
 theorem gradient_eq_zero_iff : gradient I f x = 0 ↔ mvfderiv I f x = 0 := by
   rw [gradient_eq_iff]
-  simp only [PseudoInnerProductSpace.inner_zero_left]
+  simp only [pseudoInner_zero_left]
   constructor
   · intro h
     exact ContinuousLinearMap.ext fun w ↦ (h w).symm
@@ -150,7 +150,7 @@ theorem gradient_comp {φ : ℝ → ℝ} {φ' : ℝ} (hφ : HasDerivAt φ φ' (f
     gradient I (φ ∘ f) x = φ' • gradient I f x := by
   apply gradient_eq_iff.mpr
   intro w
-  rw [PseudoInnerProductSpace.inner_smul_left, inner_gradient_left,
+  rw [pseudoInner_smul_left, inner_gradient_left,
     mvfderiv_comp x hφ.differentiableAt.mdifferentiableAt hf,
     ContinuousLinearMap.comp_apply, mvfderiv_eq_fderiv, hφ.hasFDerivAt.fderiv]
   change φ' * (mvfderiv I f x w) = (mvfderiv I f x w) * φ'
@@ -175,23 +175,23 @@ theorem gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
 `⟪∇(f + s g), ∇(f + s g)⟫ = ⟪∇f, ∇f⟫ + 2 s ⟪∇f, ∇g⟫ + s² ⟪∇g, ∇g⟫`. -/
 theorem inner_gradient_add_smul (hf : MDifferentiableAt I 𝓘(ℝ) f x)
     (hg : MDifferentiableAt I 𝓘(ℝ) g x) (s : ℝ) :
-    inner ℝ (gradient I (f + s • g) x) (gradient I (f + s • g) x) =
-      inner ℝ (gradient I f x) (gradient I f x) +
-        2 * s * inner ℝ (gradient I f x) (gradient I g x) +
-          s ^ 2 * inner ℝ (gradient I g x) (gradient I g x) := by
-  rw [gradient_add_smul hf hg, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.real_inner_smul_left,
-    PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_comm (gradient I g x) (gradient I f x)]
+    pseudoInner ℝ (gradient I (f + s • g) x) (gradient I (f + s • g) x) =
+      pseudoInner ℝ (gradient I f x) (gradient I f x) +
+        2 * s * pseudoInner ℝ (gradient I f x) (gradient I g x) +
+          s ^ 2 * pseudoInner ℝ (gradient I g x) (gradient I g x) := by
+  rw [gradient_add_smul hf hg, pseudoInner_add_left,
+    pseudoInner_add_right, pseudoInner_add_right,
+    real_pseudoInner_smul_left, real_pseudoInner_smul_left,
+    pseudoInner_smul_right, pseudoInner_smul_right,
+    real_pseudoInner_comm (gradient I f x) (gradient I g x)]
   ring
 
 /-- At the metric, the inverse form on the differential is the square of the gradient:
 `df (g⁻¹ df) = ⟪∇f, ∇f⟫`. -/
 theorem mvfderiv_inverse_flatEquiv_apply (f : M → ℝ) (x : M) :
-    mvfderiv I f x (((PseudoInnerProductSpace.flatEquiv (TangentSpace I x) :
+    mvfderiv I f x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)).inverse (mvfderiv I f x)) =
-        inner ℝ (gradient I f x) (gradient I f x) := by
+        pseudoInner ℝ (gradient I f x) (gradient I f x) := by
   rw [PseudoInnerProductSpace.inverse_flatEquiv, inner_gradient_left]
   rfl
 

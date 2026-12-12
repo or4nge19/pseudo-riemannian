@@ -178,20 +178,20 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
 `Δ` the Laplacian (`CovariantDerivative.laplacian`) of the base. -/
 theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
-      covF.ricci x.2 v w - inner ℝ (inrT IB IF x v) (inrT IB IF x w) *
+      covF.ricci x.2 v w - pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) *
         (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
-          inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) := by
+          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) := by
   suffices H : ∀ T : TangentSpace (IB.prod IF) x →ₗ[ℝ] TangentSpace (IB.prod IF) x,
       (∀ u, T u = cov.curvatureTensor x u (inrT IB IF x v) (inrT IB IF x w)) →
-      LinearMap.trace ℝ _ T = covF.ricci x.2 v w - inner ℝ (inrT IB IF x v) (inrT IB IF x w) *
+      LinearMap.trace ℝ _ T = covF.ricci x.2 v w - pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) *
         (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
-          inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) by
+          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) by
     rw [ricci_apply]
     exact H _ fun _ ↦ rfl
   intro T hT
   have hf0 := hW.ne_zero x.1
-  set g := inner ℝ (gradient IB f x.1) (gradient IB f x.1)
-  set c := inner ℝ (inrT IB IF x v) (inrT IB IF x w)
+  set g := pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)
+  set c := pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w)
   rw [trace_tangentSpace_prod]
   have e₁ : (mfderiv (IB.prod IF) IB Prod.fst x).toLinearMap ∘ₗ T ∘ₗ (inlT IB IF x).toLinearMap =
       (-(c / f x.1)) • (covB (gradient IB f) x.1).toLinearMap := by
@@ -202,7 +202,7 @@ theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
       ((mfderiv (IB.prod IF) IF Prod.snd x).toLinearMap ∘ₗ T ∘ₗ (inrT IB IF x).toLinearMap +
         (g / f x.1 ^ 2 * c) • LinearMap.id -
         (g / f x.1 ^ 2 * f x.1 ^ 2) •
-          (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) w).toLinearMap.smulRight v) =
+          (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) w).toLinearMap.smulRight v) =
       covF.ricci x.2 v w := by
     rw [ricci_apply]
     congr 1
@@ -210,19 +210,19 @@ theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
     simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply,
       ContinuousLinearMap.coe_coe, hT, LinearMap.smul_apply, LinearMap.id_apply,
       LinearMap.smulRight_apply, LinearMap.coe_mk, AddHom.coe_mk,
-      PseudoInnerProductSpace.innerSL_apply]
+      PseudoInnerProductSpace.pseudoInnerSL_apply]
     rw [hW.curvatureTensor_inrT_inrT_inrT hcov hcovB hcovF hf, map_sub, map_smul, map_sub,
       map_smul, map_smul, mfderiv_snd_inrT, mfderiv_snd_inrT, mfderiv_snd_inrT,
-      hW.inner_inrT_inrT x z w, PseudoInnerProductSpace.inner_comm z w]
+      hW.inner_inrT_inrT x z w, real_pseudoInner_comm w z]
     module
   rw [map_sub, map_add, map_smul, map_smul, LinearMap.trace_id,
     LinearMap.trace_smulRight] at e₂
   rw [e₁, map_smul, ← laplacian_apply, smul_eq_mul]
-  simp only [ContinuousLinearMap.coe_coe, PseudoInnerProductSpace.innerSL_apply,
+  simp only [ContinuousLinearMap.coe_coe, PseudoInnerProductSpace.pseudoInnerSL_apply,
     smul_eq_mul] at e₂
   have hfin : (Module.finrank ℝ (TangentSpace IF x.2) : ℝ) = Module.finrank ℝ EF := rfl
-  rw [hfin, PseudoInnerProductSpace.inner_comm w v] at e₂
-  have hc : c = f x.1 ^ 2 * inner ℝ v w := hW.inner_inrT_inrT x v w
+  rw [hfin, real_pseudoInner_comm v w] at e₂
+  have hc : c = f x.1 ^ 2 * pseudoInner ℝ v w := hW.inner_inrT_inrT x v w
   linear_combination e₂ - g / f x.1 ^ 2 * hc
 
 /-- O'Neill's Corollary 7.43 on arbitrary vectors: the Ricci curvature of `B ×_f F` evaluated on
@@ -235,10 +235,10 @@ theorem ricci_apply_eq (hf : CMDiffAt 2 f x.1) (u v : TangentSpace (IB.prod IF) 
           (mfderiv (IB.prod IF) IB Prod.fst x u) (mfderiv (IB.prod IF) IB Prod.fst x v) : ℝ) +
       (covF.ricci x.2 (mfderiv (IB.prod IF) IF Prod.snd x u)
           (mfderiv (IB.prod IF) IF Prod.snd x v) -
-        inner ℝ (inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x u))
+        pseudoInner ℝ (inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x u))
             (inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x v)) *
           (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
-            inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2)) := by
+            pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2)) := by
   conv_lhs => rw [← inlT_add_inrT x u, ← inlT_add_inrT x v]
   simp only [map_add, add_apply]
   rw [hW.ricci_inlT_inlT hcov hcovB hcovF hf,
@@ -253,10 +253,10 @@ theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
       covB.scalarCurvature x.1 - 2 * Module.finrank ℝ EF * covB.laplacian f x.1 / f x.1 +
         covF.scalarCurvature x.2 / f x.1 ^ 2 -
         Module.finrank ℝ EF * (Module.finrank ℝ EF - 1) *
-          inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
+          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
   have hf0 := hW.ne_zero x.1
   set d : ℝ := (Module.finrank ℝ EF : ℝ)
-  set g := inner ℝ (gradient IB f x.1) (gradient IB f x.1)
+  set g := pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)
   set c := covB.laplacian f x.1 / f x.1 + (d - 1) * g / f x.1 ^ 2
   rw [scalarCurvature, trace_tangentSpace_prod]
   have eB : (mfderiv (IB.prod IF) IB Prod.fst x).toLinearMap ∘ₗ
@@ -267,14 +267,14 @@ theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
     ext a
     have hR : (cov.ricci x (inlT IB IF x a)).comp (inlT IB IF x) =
         covB.ricci x.1 a - (d / f x.1) •
-          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (covB (gradient IB f) x.1 a) := by
+          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (covB (gradient IB f) x.1 a) := by
       ext b
       rw [ContinuousLinearMap.comp_apply, hW.ricci_inlT_inlT hcov hcovB hcovF hf,
         hcovB.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient hf, sub_apply, smul_apply,
-        PseudoInnerProductSpace.innerSL_apply, smul_eq_mul]
+        PseudoInnerProductSpace.pseudoInnerSL_apply, smul_eq_mul]
     simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
       LinearMap.sub_apply, LinearMap.smul_apply]
-    rw [hW.mfderiv_fst_sharpL, hR, map_sub, map_smul, PseudoInnerProductSpace.sharpL_innerSL]
+    rw [hW.mfderiv_fst_sharpL, hR, map_sub, map_smul, PseudoInnerProductSpace.sharpL_pseudoInnerSL]
   have eF : (mfderiv (IB.prod IF) IF Prod.snd x).toLinearMap ∘ₗ
       ((PseudoInnerProductSpace.sharpL (TangentSpace (IB.prod IF) x)) ∘L
         cov.ricci x).toLinearMap ∘ₗ (inrT IB IF x).toLinearMap =
@@ -283,15 +283,15 @@ theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
         c • LinearMap.id := by
     ext z
     have hR : (cov.ricci x (inrT IB IF x z)).comp (inrT IB IF x) =
-        covF.ricci x.2 z - (f x.1 ^ 2 * c) • PseudoInnerProductSpace.innerSL (𝕜 := ℝ) z := by
+        covF.ricci x.2 z - (f x.1 ^ 2 * c) • PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) z := by
       ext w
       rw [ContinuousLinearMap.comp_apply, hW.ricci_inrT_inrT hcov hcovB hcovF hf,
-        hW.inner_inrT_inrT, sub_apply, smul_apply, PseudoInnerProductSpace.innerSL_apply,
+        hW.inner_inrT_inrT, sub_apply, smul_apply, PseudoInnerProductSpace.pseudoInnerSL_apply,
         smul_eq_mul]
       ring
     simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
       LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply]
-    rw [hW.mfderiv_snd_sharpL, hR, map_sub, map_smul, PseudoInnerProductSpace.sharpL_innerSL,
+    rw [hW.mfderiv_snd_sharpL, hR, map_sub, map_smul, PseudoInnerProductSpace.sharpL_pseudoInnerSL,
       smul_sub, smul_smul, inv_mul_cancel_left₀ (pow_ne_zero 2 hf0)]
   rw [eB, eF, map_sub, map_smul, map_sub, map_smul, map_smul, LinearMap.trace_id,
     ← laplacian_apply]

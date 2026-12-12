@@ -73,14 +73,14 @@ solves `G + Λ g = 0` for every Levi-Civita connection, for every mass `m`: Eins
 equation of the metric (`PseudoRiemannian.SatisfiesEinstein`). The region `{r > 0, F(r) ≠ 0}`
 is nonempty for every `m` and `Λ` (`SdS.exists_lapse_ne_zero`). -/
 theorem isEinsteinVacuum_of_lapse {m Λ : ℝ}
-    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ,
       g p u v = -(lapse m Λ p.2 * (u.1 * v.1)) + u.2 * v.2 / lapse m Λ p.2)
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
     (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = 2)
-    (hRicF : ∀ q : F, covF.ricci q = PseudoInnerProductSpace.innerSL) :
+    (hRicF : ∀ q : F, covF.ricci q = PseudoInnerProductSpace.pseudoInnerSL) :
     cov.IsEinsteinVacuum Λ :=
   IsWarpedProduct.isEinsteinVacuum_of_kottler (k := 1) hg hgs hW hcov hcovB hcovF hd
     fun q ↦ by rw [hRicF q, one_smul]

@@ -68,7 +68,7 @@ theorem derivPseudoMetricTensor_pullback (cov : CovariantDerivative I' F V)
   simp only [σ, τ, extend_apply_self] at hl hr
   rw [hl, hr]
   rw [hσc, hτc]
-  change (mvfderiv I ((fun y ↦ inner ℝ (σ y) (τ y)) ∘ f) x) u - _ - _ = _
+  change (mvfderiv I ((fun y ↦ pseudoInner ℝ (σ y) (τ y)) ∘ f) x) u - _ - _ = _
   rw [hd]
   rfl
 
@@ -92,14 +92,14 @@ theorem IsPseudoMetricCompatible.deriv_inner_covDerivAlong {cov : CovariantDeriv
       (fun t ↦ (⟨t, σ t⟩ : TotalSpace F ((γ : ℝ → M') *ᵖ V))) t)
     (hτ : MDifferentiableAt 𝓘(ℝ) (𝓘(ℝ).prod 𝓘(ℝ, F))
       (fun t ↦ (⟨t, τ t⟩ : TotalSpace F ((γ : ℝ → M') *ᵖ V))) t) :
-    deriv (fun t ↦ inner ℝ (σ t) (τ t)) t =
-      inner ℝ (cov.covDerivAlong γ σ t) (τ t) +
-        inner ℝ (σ t) (cov.covDerivAlong γ τ t) := by
+    deriv (fun t ↦ pseudoInner ℝ (σ t) (τ t)) t =
+      pseudoInner ℝ (cov.covDerivAlong γ σ t) (τ t) +
+        pseudoInner ℝ (σ t) (cov.covDerivAlong γ τ t) := by
   have h := (hcov.pullback γ).mvfderiv_inner_eq
     (fun t ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1) hσ hτ
-  have hd : mvfderiv 𝓘(ℝ) (fun t ↦ inner ℝ (σ t) (τ t)) t
+  have hd : mvfderiv 𝓘(ℝ) (fun t ↦ pseudoInner ℝ (σ t) (τ t)) t
       ((NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1) =
-      deriv (fun t ↦ inner ℝ (σ t) (τ t)) t := by
+      deriv (fun t ↦ pseudoInner ℝ (σ t) (τ t)) t := by
     rw [mvfderiv_eq_fderiv]
     exact fderiv_apply_one_eq_deriv (𝕜 := ℝ)
   rw [hd] at h

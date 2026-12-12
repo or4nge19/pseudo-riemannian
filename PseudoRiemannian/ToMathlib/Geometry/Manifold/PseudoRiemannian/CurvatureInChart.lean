@@ -546,13 +546,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [FiniteDimensional ℝ E] in
 /-- The metric in a chart is the readout of the metric. -/
 theorem metricInChart_eq_formInChart (x₀ : M) :
-    metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ)
+    metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
       (E := TangentSpace I x)) := rfl
 
 /-- The readout of `g + s h` is `G + s h_c`, `G = metricInChart`. -/
 theorem formInChart_flatEquiv_add_smul
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (s : ℝ) (z : E) :
-    formInChart x₀ (fun y ↦ (flatEquiv (TangentSpace I y) :
+    formInChart x₀ (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) z =
       metricInChart I x₀ z + s • formInChart x₀ h z := by
   rw [formInChart_add, formInChart_smul (fun _ ↦ s), metricInChart_eq_formInChart]
@@ -572,7 +572,7 @@ theorem continuousLinearMapAt_sharpL {x : M} (hx : x ∈ (chartAt H x₀).source
   have hG : metricInChart I x₀ (extChartAt I x₀ x) (e.continuousLinearMapAt ℝ x (sharpL _ om)) =
       om.comp (e.symmL ℝ x) := by
     ext c
-    rw [metricInChart_apply hx, e.symmL_continuousLinearMapAt hxT, inner_sharpL_left]
+    rw [metricInChart_apply hx, e.symmL_continuousLinearMapAt hxT, pseudoInner_sharpL_left]
     rfl
   rw [← hG, (isInvertible_metricInChart (I := I) hz).inverse_apply_self]
 
@@ -598,7 +598,8 @@ theorem metricTrace_eq_trace_inChart
     metricTrace (h x) = LinearMap.trace ℝ E (((metricInChart I x₀ (extChartAt I x₀ x)).inverse).comp
       (formInChart x₀ h (extChartAt I x₀ x))).toLinearMap := by
   rw [metricTrace, ← inverse_flatEquiv, coe_flatEquiv, metricInChart_eq_formInChart]
-  exact trace_inverse_comp_eq_trace_inChart (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) h hx
+  exact trace_inverse_comp_eq_trace_inChart (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E :=
+    TangentSpace I y)) h hx
 
 /-- The induced scalar product in coordinates: `⟨h, k⟩_g = tr (G⁻¹ h_c G⁻¹ k_cᵀ)`, with `G`, `h_c`
 and `k_c` the metric and the fields in the chart. -/
@@ -647,13 +648,13 @@ theorem metricNormSq_eq_trace_inChart
 /-- The dual square in coordinates: `⟪♯ω, ♯ω⟫ = ω_c(G⁻¹ ω_c)` with `ω_c = ω ∘ ∂`. -/
 theorem inner_sharpL_self_eq_inChart {x : M} (hx : x ∈ (chartAt H x₀).source)
     (om : TangentSpace I x →L[ℝ] ℝ) :
-    inner ℝ (sharpL (TangentSpace I x) om) (sharpL (TangentSpace I x) om) =
+    pseudoInner ℝ (sharpL (TangentSpace I x) om) (sharpL (TangentSpace I x) om) =
       (om.comp ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x))
         ((metricInChart I x₀ (extChartAt I x₀ x)).inverse
           (om.comp ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x))) := by
   set e := trivializationAt E (TangentSpace I) x₀
   have hxT : x ∈ e.baseSet := by simpa [e] using hx
-  rw [inner_sharpL_left, ← continuousLinearMapAt_sharpL hx, ContinuousLinearMap.comp_apply,
+  rw [pseudoInner_sharpL_left, ← continuousLinearMapAt_sharpL hx, ContinuousLinearMap.comp_apply,
     e.symmL_continuousLinearMapAt hxT]
 
 end Metric
@@ -779,7 +780,7 @@ theorem scalarCurvature_eq_scalarCurvatureInChart (hcov : cov.IsPseudoLeviCivita
   have hG : metricInChart I x₀ (extChartAt I x₀ x) (e.continuousLinearMapAt ℝ x (sharpL _ om)) =
       ricciInChart (metricInChart I x₀) (extChartAt I x₀ x) b := by
     ext c
-    rw [metricInChart_apply hx, e.symmL_continuousLinearMapAt hxT, inner_sharpL_left,
+    rw [metricInChart_apply hx, e.symmL_continuousLinearMapAt hxT, pseudoInner_sharpL_left,
       ricci_symmL_eq_ricciInChart hcov hx]
   rw [← hG, hinv.inverse_apply_self]
 

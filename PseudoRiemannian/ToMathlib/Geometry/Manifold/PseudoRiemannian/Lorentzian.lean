@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 
 /-!
 # Lorentzian manifolds
@@ -85,9 +85,6 @@ lemma finiteDimensional_of_isLorentzian [IsLorentzian I M] (x : M) :
   rw [show PseudoInnerProductSpace.index (TangentSpace I x) = index I x from rfl, index_eq_one]
   norm_num
 
-variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
-
-omit [IsManifold I 1 M] in
 /-- A Lorentzian metric has `dim M - 1` positive directions: this is the same condition read in the
 "mostly minus" convention `(+, -, …, -)`, which is how particle physics states it. -/
 lemma coindex_eq_of_isLorentzian [IsLorentzian I M] (x : M) :
@@ -96,7 +93,7 @@ lemma coindex_eq_of_isLorentzian [IsLorentzian I M] (x : M) :
   rwa [index_eq_one] at h
 
 /-- On a connected manifold, being Lorentzian can be checked at a single point. -/
-lemma isLorentzian_of_index_eq_one (n : ℕ∞ω) [PreconnectedSpace M]
+lemma isLorentzian_of_index_eq_one [IsManifold I 1 M] (n : ℕ∞ω) [PreconnectedSpace M]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] {x₀ : M}
     (h : index I x₀ = 1) : IsLorentzian I M :=
   ⟨fun x ↦ (index_eq_of_preconnectedSpace n x x₀).trans h⟩

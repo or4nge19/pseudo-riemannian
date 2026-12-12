@@ -6,7 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.LinearAlgebra.Trace
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality
 
@@ -123,7 +124,7 @@ all tangent vectors at `x`, the curvature of constant sectional curvature `K` (O
 Corollary 3.43, with `R = -R^{O'Neill}`). -/
 def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
   ∀ u v w : TangentSpace I x,
-    cov.curvatureTensor x u v w = K • (inner ℝ v w • u - inner ℝ u w • v)
+    cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)
 
 /-- *Constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
 def HasConstantCurvature (K : ℝ) : Prop :=
@@ -137,7 +138,7 @@ noncomputable def scalarCurvature (x : M) : ℝ :=
 /-- The _Einstein tensor_ `G = Ric - (scal / 2) g` (O'Neill, Definition 12.1), a field of
 bilinear forms of the same type as `ricci`. -/
 noncomputable def einsteinTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  cov.ricci x - ((cov.scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL :
+  cov.ricci x - ((cov.scalarCurvature x / 2) • PseudoInnerProductSpace.pseudoInnerSL :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
 
 /-- The equation `G^∇ + Λ g = κ T` of a connection `∇`, for a field `T` of bilinear forms
@@ -150,7 +151,7 @@ the connection, which a flat connection satisfies with `Λ = 0` and `T = 0` what
 def SatisfiesEinstein (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
   ∀ x : M, cov.einsteinTensor x +
-    (Λ • PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+    (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
       κ • T x
 
 /-- The _vacuum equation_ `G^∇ + Λ g = 0` of a connection, with cosmological constant `Λ`: the

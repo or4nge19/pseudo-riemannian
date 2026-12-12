@@ -69,15 +69,15 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 /-- Nonnegativity of a covariant two-tensor on the metric null cone. Applied to stress-energy
 this is the null energy condition. Applied to Ricci this is the null convergence condition. -/
 @[expose] def NonnegOnNullCone (B : V →L[ℝ] V →L[ℝ] ℝ) : Prop :=
-  ∀ v : V, inner ℝ v v = 0 → 0 ≤ B v v
+  ∀ v : V, pseudoInner ℝ v v = 0 → 0 ≤ B v v
 
 /-- Adding an arbitrary metric term preserves null nonnegativity in either direction. -/
 theorem nonnegOnNullCone_add_smul_metric_iff (B : V →L[ℝ] V →L[ℝ] ℝ) (c : ℝ) :
-    let g : V →L[ℝ] V →L[ℝ] ℝ := innerSL (𝕜 := ℝ)
+    let g : V →L[ℝ] V →L[ℝ] ℝ := pseudoInnerSL (𝕜 := ℝ)
     NonnegOnNullCone (B + c • g) ↔ NonnegOnNullCone B := by
-  have eval (v : V) (hv : inner ℝ v v = 0) :
-      (B v v + c * (innerSL (𝕜 := ℝ) v v)) = B v v := by
-    rw [(innerSL_apply v v).trans hv, mul_zero, add_zero]
+  have eval (v : V) (hv : pseudoInner ℝ v v = 0) :
+      (B v v + c * (pseudoInnerSL (𝕜 := ℝ) v v)) = B v v := by
+    rw [(pseudoInnerSL_apply v v).trans hv, mul_zero, add_zero]
   exact ⟨fun h v hv ↦ (h v hv).trans_eq (eval v hv),
     fun h v hv ↦ (h v hv).trans_eq (eval v hv).symm⟩
 
@@ -96,7 +96,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 orthogonal to every null vector. -/
 theorem nonnegOnNullCone_perfectFluid_iff {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x} :
     NonnegOnNullCone (perfectFluid ρ p U x) ↔
-      0 ≤ ρ x + p x ∨ ∀ v : TangentSpace I x, inner ℝ v v = 0 → inner ℝ (U x) v = 0 := by
+      0 ≤ ρ x + p x ∨ ∀ v : TangentSpace I x, pseudoInner ℝ v v = 0 → pseudoInner ℝ (U x) v = 0 :=
+        by
   constructor
   · intro h
     by_cases hp : 0 ≤ ρ x + p x
@@ -108,7 +109,7 @@ theorem nonnegOnNullCone_perfectFluid_iff {ρ p : M → ℝ} {U : Π x : M, Tang
       exact (mul_neg_of_neg_of_pos (lt_of_not_ge hp) (mul_self_pos.mpr hn)).not_ge ht
   · rintro (hp | ho) v hv
     · simpa only [perfectFluid_apply, hv, mul_zero, add_zero] using
-        (mul_nonneg hp (mul_self_nonneg (inner ℝ (U x) v)))
+        (mul_nonneg hp (mul_self_nonneg (pseudoInner ℝ (U x) v)))
     · simp [perfectFluid_apply, hv, ho v hv]
 
 /-- In index one, given a nonzero null vector, a perfect fluid with timelike velocity satisfies
@@ -147,7 +148,7 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
     (TangentSpace I : M → Type _)]
     {X : Π y : M, TangentSpace I y} (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
-    (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) (hx : X x ≠ 0)
+    (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) (hx : X x ≠ 0)
     (hind : PseudoInnerProductSpace.index (TangentSpace I x) = 1)
     (hRic : 0 ≤ cov.ricci x (X x) (X x)) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
@@ -178,11 +179,11 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
 /-- On a null vector `v`, Einstein's equation reads `Ric(v, v) = κ T(v, v)`. -/
 theorem SatisfiesEinstein.ricci_null
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (he : cov.SatisfiesEinstein Λ κ T) {v : TangentSpace I x} (hn : inner ℝ v v = 0) :
+    (he : cov.SatisfiesEinstein Λ κ T) {v : TangentSpace I x} (hn : pseudoInner ℝ v v = 0) :
     cov.ricci x v v = κ * T x v v := by
   have h := congrArg (fun B : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ B v v) (he x)
-  have hflat : PseudoInnerProductSpace.innerSL (𝕜 := ℝ) v v = 0 :=
-    (PseudoInnerProductSpace.innerSL_apply v v).trans hn
+  have hflat : PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) v v = 0 :=
+    (PseudoInnerProductSpace.pseudoInnerSL_apply v v).trans hn
   simpa [einsteinTensor_apply, hflat, hn] using h
 
 /-- Nonnegative coupling carries the null energy condition to null convergence. -/
@@ -210,8 +211,8 @@ theorem SatisfiesEinstein.nullConvergence_iff_nullEnergy
 /-- Null Ricci curvature of a perfect fluid. Pressure zero gives the dust law. -/
 theorem SatisfiesEinstein.ricci_null_perfectFluid {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
     (he : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U))
-    {v : TangentSpace I x} (hn : inner ℝ v v = 0) :
-    cov.ricci x v v = κ * (ρ x + p x) * inner ℝ (U x) v ^ 2 := by
+    {v : TangentSpace I x} (hn : pseudoInner ℝ v v = 0) :
+    cov.ricci x v v = κ * (ρ x + p x) * pseudoInner ℝ (U x) v ^ 2 := by
   rw [he.ricci_null hn, perfectFluid_apply, hn]
   ring
 
@@ -221,11 +222,11 @@ theorem SatisfiesEinstein.raychaudhuri_perfectFluid
     {ρ p : M → ℝ} {U X : Π x : M, TangentSpace I x}
     (he : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U))
     (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x)
-    (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) :
+    (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
       (hg.self_of_nhds ▸ Submodule.zero_mem _)
     mvfderiv I (cov.divergence X) x (X x) = -LinearMap.trace ℝ _ (B ^ 2) -
-      κ * (ρ x + p x) * inner ℝ (U x) (X x) ^ 2 := by
+      κ * (ρ x + p x) * pseudoInner ℝ (U x) (X x) ^ 2 := by
   rw [← he.ricci_null_perfectFluid hn.self_of_nhds]
   exact (raychaudhuri_nullScreen hm ht hX hg hn).2
 

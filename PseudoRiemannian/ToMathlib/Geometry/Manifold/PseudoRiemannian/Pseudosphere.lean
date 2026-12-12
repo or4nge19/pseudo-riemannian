@@ -137,7 +137,7 @@ every Levi-Civita connection of the induced metric and in every signature. -/
 theorem einsteinTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.einsteinTensor x = (-(((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) / (2 * c))) •
-      PseudoInnerProductSpace.innerSL := by
+      PseudoInnerProductSpace.pseudoInnerSL := by
   rw [einsteinTensor_eq_smul_of_ricci_eq_smul (h.ricci_eq hι hcov x)]
   congr 1
   field_simp
@@ -193,7 +193,7 @@ noncomputable instance pseudosphere.instPseudoInnerProductSpaceTangentSpace
 instance pseudosphere.instIsContMDiffPseudoRiemannianBundle :
     IsContMDiffPseudoRiemannianBundle (𝓡 n) ∞ (EuclideanSpace ℝ (Fin n))
       (TangentSpace (𝓡 n) : pseudosphere V c → Type _) :=
-  ⟨(pseudosphere.metric V c n).metric, (pseudosphere.metric V c n).contMDiff, fun _ _ _ ↦ rfl⟩
+  ⟨(pseudosphere.metric V c n).pseudoInner, (pseudosphere.metric V c n).contMDiff, fun _ _ _ ↦ rfl⟩
 
 section Isometric
 
@@ -252,7 +252,7 @@ theorem scalarCurvature_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnectio
 /-- The Einstein tensor of a pseudosphere is `-((n - 1)(n - 2) / (2c)) g`. -/
 theorem einsteinTensor_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnection)
     (x : pseudosphere V c) : cov.einsteinTensor x =
-      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.innerSL := by
+      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL := by
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.einsteinTensor_eq
     isIsometricImmersion_coe_pseudosphere hcov x
 
@@ -279,7 +279,7 @@ theorem scalarCurvature_pseudoLeviCivitaConnection_pseudosphere (x : pseudospher
 /-- The Einstein tensor of a pseudosphere is `-((n - 1)(n - 2) / (2c)) g`. -/
 theorem einsteinTensor_pseudoLeviCivitaConnection_pseudosphere (x : pseudosphere V c) :
     (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).einsteinTensor x =
-      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.innerSL :=
+      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL :=
   einsteinTensor_coe_pseudosphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
 
 /-- A pseudosphere is an Einstein space, `Ric = ((n - 1) / c) g`. -/

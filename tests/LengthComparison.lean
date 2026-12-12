@@ -29,7 +29,7 @@ local notation "I" => 𝓘(ℝ, P)
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 theorem inner_model (x : P) (u v : TangentSpace I x) :
-    inner ℝ u v = (fromTangentSpace (𝕜 := ℝ) x u).1 *
+    pseudoInner ℝ u v = (fromTangentSpace (𝕜 := ℝ) x u).1 *
       (fromTangentSpace (𝕜 := ℝ) x v).1 -
       (fromTangentSpace (𝕜 := ℝ) x u).2 * (fromTangentSpace (𝕜 := ℝ) x v).2 := by
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ

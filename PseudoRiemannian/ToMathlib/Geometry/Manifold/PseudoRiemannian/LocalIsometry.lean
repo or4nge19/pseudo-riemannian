@@ -243,7 +243,7 @@ theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion ι)
       (f := (mfderiv I J ι x).toLinearMap)).mp (h.injective x)
   ext u v
   rw [zero_apply, zero_apply]
-  refine eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_
+  refine eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_
   obtain ⟨w', rfl⟩ := hs w
   exact h.inner_shapeTensor_mfderivAlong covN x u v w'
 
@@ -298,7 +298,8 @@ subset of a vector space whose metric reads `g` in the inclusion chart, and `φ 
 `Hess φ (dι u, dι w) = D²Φ(u, w) - DΦ(Γ(u, w))` with the Christoffel symbols `Γ` of `g`. -/
 theorem hessian_coord_opens
     (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-      inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
+      pseudoInner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ,
+        V) x v))
     (h : IsIsometricImmersion ι) (hdim : finrank ℝ V = finrank ℝ E')
     (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {Φ : V → F}
@@ -340,10 +341,10 @@ theorem _root_.ContinuousLinearMap.isInvertible_of_inner_map_map {U V : Type*}
     [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
     [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] [PseudoInnerProductSpace ℝ V]
     (hdim : finrank ℝ U = finrank ℝ V) {L : U →L[ℝ] V}
-    (hL : ∀ u w, inner ℝ (L u) (L w) = inner ℝ u w) : L.IsInvertible := by
+    (hL : ∀ u w, pseudoInner ℝ (L u) (L w) = pseudoInner ℝ u w) : L.IsInvertible := by
   have hinj : Function.Injective L := fun u u' huu' ↦ sub_eq_zero.mp <|
-    eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ by
-      rw [← hL, map_sub, huu', sub_self, PseudoInnerProductSpace.inner_zero_left]
+    eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ by
+      rw [← hL, map_sub, huu', sub_self, pseudoInner_zero_left]
   exact ⟨(LinearMap.linearEquivOfInjective L.toLinearMap hinj hdim).toContinuousLinearEquiv,
     by ext; rfl⟩
 
@@ -354,7 +355,7 @@ omit [IsManifold I 2 M] [IsManifold J 2 N]
 dimension, has invertible differential near `x`. -/
 theorem eventually_isInvertible_mfderiv (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     ∀ᶠ y in 𝓝 x, (mfderiv I J f y).IsInvertible :=
   hiso.mono fun y hy ↦ ContinuousLinearMap.isInvertible_of_inner_map_map
     (show finrank ℝ (TangentSpace I y) = finrank ℝ (TangentSpace J (f y)) from hdim) hy
@@ -370,7 +371,7 @@ pullback `mpullback f Z'` of an arbitrary field of `N`. -/
 theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     (hinv : ∀ᶠ y in 𝓝 x, (mfderiv I J f y).IsInvertible)
     {X Y : Π y : M, TangentSpace I y} {X' Y' : Π z : N, TangentSpace J z}
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hX' : MDiffAt (T% X') (f x))
@@ -384,7 +385,7 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
   have hpair {A B : Π y : M, TangentSpace I y} {A' B' : Π z : N, TangentSpace J z}
       (hAA' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (A y) = A' (f y))
       (hBB' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (B y) = B' (f y)) :
-      (fun y ↦ inner ℝ (A y) (B y)) =ᶠ[𝓝 x] (fun z ↦ inner ℝ (A' z) (B' z)) ∘ f := by
+      (fun y ↦ pseudoInner ℝ (A y) (B y)) =ᶠ[𝓝 x] (fun z ↦ pseudoInner ℝ (A' z) (B' z)) ∘ f := by
     filter_upwards [hiso, hAA', hBB'] with y h1 h2 h3
     rw [Function.comp_apply, ← h2, ← h3, h1]
   have hderiv {A B C : Π y : M, TangentSpace I y} {A' B' C' : Π z : N, TangentSpace J z}
@@ -392,8 +393,8 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
       (hAA' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (A y) = A' (f y))
       (hBB' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (B y) = B' (f y))
       (hCC' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (C y) = C' (f y)) :
-      mvfderiv I (fun y ↦ inner ℝ (A y) (B y)) x (C x) =
-        mvfderiv J (fun z ↦ inner ℝ (A' z) (B' z)) (f x) (C' (f x)) := by
+      mvfderiv I (fun y ↦ pseudoInner ℝ (A y) (B y)) x (C x) =
+        mvfderiv J (fun z ↦ pseudoInner ℝ (A' z) (B' z)) (f x) (C' (f x)) := by
     rw [(hpair hAA' hBB').mvfderiv_eq,
       mvfderiv_comp_apply x (MDifferentiableAt.pseudoInner_bundle hA' hB') hfd, hCC'.self_of_nhds]
   have hbracket {A B C : Π y : M, TangentSpace I y} {A' B' C' : Π z : N, TangentSpace J z}
@@ -402,11 +403,12 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
       (hAA' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (A y) = A' (f y))
       (hBB' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (B y) = B' (f y))
       (hCC' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (C y) = C' (f y)) :
-      inner ℝ (A x) (mlieBracket I B C x) = inner ℝ (A' (f x)) (mlieBracket J B' C' (f x)) := by
+      pseudoInner ℝ (A x) (mlieBracket I B C x) =
+        pseudoInner ℝ (A' (f x)) (mlieBracket J B' C' (f x)) := by
     rw [← hiso.self_of_nhds, hAA'.self_of_nhds,
       mfderiv_apply_mlieBracket_of_related_of_mdifferentiableAt hf hn2 hB hC hB' hC' hBB' hCC']
   -- test against an arbitrary vector `z'`, the value of a field `Z'` related to `mpullback f Z'`
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun z' ↦ ?_)
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun z' ↦ ?_)
   set Z' : Π z : N, TangentSpace J z := extend E' z' with hZ'def
   have hZ' : MDiffAt (T% Z') (f x) := mdifferentiableAt_extend J E' z'
   set Z : Π y : M, TangentSpace I y := mpullback I J f Z' with hZdef
@@ -417,10 +419,10 @@ theorem mfderiv_apply_eq_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
   have h1 := hcov.apply_eq (I := I) hX hY hZ
   have h2 := hcovN.apply_eq (I := J) hX' hY' hZ'
   beta_reduce at h1 h2
-  have e1 : inner ℝ (mfderiv I J f x (cov Y x (X x))) (Z' (f x)) =
-      inner ℝ (cov Y x (X x)) (Z x) := by
+  have e1 : pseudoInner ℝ (mfderiv I J f x (cov Y x (X x))) (Z' (f x)) =
+      pseudoInner ℝ (cov Y x (X x)) (Z x) := by
     rw [← hZZ'.self_of_nhds, hiso.self_of_nhds]
-  rw [PseudoInnerProductSpace.inner_sub_left, ← hz', e1, h2, h1, hderiv hY' hZ' hYY' hZZ' hXX',
+  rw [pseudoInner_sub_left, ← hz', e1, h2, h1, hderiv hY' hZ' hYY' hZZ' hXX',
     hderiv hZ' hX' hZZ' hXX' hYY', hderiv hX' hY' hXX' hYY' hZZ',
     hbracket hX hZ hX' hZ' hYY' hXX' hZZ', hbracket hY hX hY' hX' hZZ' hYY' hXX',
     hbracket hZ hY hZ' hY' hXX' hZZ' hYY', sub_self]
@@ -435,7 +437,7 @@ theorem hessian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     (hφ : CMDiffAt 2 φ (f x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ f) x a b =
       covN.hessian (trivial J N F) φ (f x) (mfderiv I J f x a) (mfderiv I J f x b) := by
@@ -492,7 +494,7 @@ theorem laplacian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J n f x) (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     {φ : N → ℝ} (hφ : CMDiffAt 2 φ (f x)) :
     cov.laplacian (φ ∘ f) x = covN.laplacian φ (f x) := by
   rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian (hφ.comp x (hf.of_le hn)),
@@ -510,7 +512,7 @@ theorem hessian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w)
     (hx : x ∈ Ψ.source) (hφ : CMDiffAt 2 φ (Ψ x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ Ψ) x a b =
       covN.hessian (trivial J N F) φ (Ψ x) (mfderiv I J Ψ x a) (mfderiv I J Ψ x b) :=
@@ -524,7 +526,7 @@ theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnecti
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w)
     (hx : x ∈ Ψ.source) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (Ψ x)) :
     cov.laplacian (φ ∘ Ψ) x = covN.laplacian φ (Ψ x) :=
   laplacian_comp_of_isometry hcov hcovN

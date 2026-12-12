@@ -124,8 +124,9 @@ theorem ricci_null_flrw {x : timeAxis t₁ × S³} (v : TangentSpace I₄ x) :
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
-    inner ℝ v v = 0 → (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci
-      x v v = 8 * π * G * (ρ₀ * (a / s x.1) ^ 3) * inner ℝ (U x) v ^ 2 := by
+    pseudoInner ℝ v v = 0 → (CovariantDerivative.pseudoLeviCivitaConnection I₄
+      (timeAxis t₁ × S³)).ricci
+      x v v = 8 * π * G * (ρ₀ * (a / s x.1) ^ 3) * pseudoInner ℝ (U x) v ^ 2 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   intro U hn
@@ -202,7 +203,7 @@ theorem hasDerivAt_roundCutVelocity_ricci {u : ℝ} (hu : t₁ < u) {x : timeAxi
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let U := liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := S³) (RobertsonWalker.unitTime (timeAxis t₁))
-    inner ℝ k k = 0 → inner ℝ (U x) k = -(s x.1)⁻¹ →
+    pseudoInner ℝ k k = 0 → pseudoInner ℝ (U x) k = -(s x.1)⁻¹ →
     HasDerivAt (roundCutVelocity s u)
       (s x.1 * (-roundCutRadius s u x.1 *
         (CovariantDerivative.pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³)).ricci x k k / 2))
@@ -321,7 +322,8 @@ theorem isNull_and_cov_radialNull_self {x : timeAxis t₁ × S³}
     letI := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
     letI := (flrwMetric h).toPseudoInnerProductSpace
     let k := RobertsonWalker.radialNull (timeAxis t₁) 3 s (EuclideanSpace.single 0 1 : ℝ⁴)
-    inner ℝ (k x) (k x) = 0 ∧ pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) = 0 := by
+    pseudoInner ℝ (k x) (k x) = 0 ∧ pseudoLeviCivitaConnection I₄ (timeAxis t₁ × S³) k x (k x) =
+      0 := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) S³ (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) :=

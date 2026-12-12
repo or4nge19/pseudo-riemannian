@@ -30,11 +30,11 @@ theorem exists_deformed_ne_round {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h�
     (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) :
     ∃ (ψ : Fin 1 → ℝ → ℝ) (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) (qp : (Fin 1 → ℝ) × (Fin 1 → ℝ))
       (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1),
-      (deformedMetric ha.ne' hψ qp.1).metric x ≠ (roundMetric ha.ne').metric x ∧
+      (deformedMetric ha.ne' hψ qp.1).pseudoInner x ≠ (roundMetric ha.ne').pseudoInner x ∧
       letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
       (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3)
           (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)).SatisfiesConstraints
-        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
             deformedShear ha.ne' hψ qp.1 qp.2 x)
         Λ (8 * π * G) (deformedDensity ha.ne' hψ Λ G H₀ qp.1 qp.2)
@@ -56,8 +56,8 @@ theorem exists_deformed_ne_round {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h�
   apply hx
   ext v w
   have h1 := DFunLike.congr_fun (DFunLike.congr_fun h v) w
-  change (roundMetric ha.ne').metric x v w + axialSum a ψ (fun _ ↦ t) x v w =
-    (roundMetric ha.ne').metric x v w at h1
+  change (roundMetric ha.ne').pseudoInner x v w + axialSum a ψ (fun _ ↦ t) x v w =
+    (roundMetric ha.ne').pseudoInner x v w at h1
   rw [axialSum_apply, Fin.sum_univ_one] at h1
   have h2 : t * axialTT a (ψ 0) x v w = 0 := by linarith
   exact (mul_eq_zero.mp h2).resolve_left ht

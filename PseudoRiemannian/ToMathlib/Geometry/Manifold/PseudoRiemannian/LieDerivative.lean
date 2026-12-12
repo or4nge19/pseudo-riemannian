@@ -56,21 +56,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The intrinsic metric Lie derivative, before tensorial factorization. -/
 @[expose] noncomputable def lieDerivativeMetricAux
     (X U V : ∀ x : M, TangentSpace I x) (x : M) : ℝ :=
-  d% (fun y ↦ inner ℝ (U y) (V y)) x (X x) -
-    inner ℝ (VectorField.mlieBracket I X U x) (V x) -
-    inner ℝ (U x) (VectorField.mlieBracket I X V x)
+  d% (fun y ↦ pseudoInner ℝ (U y) (V y)) x (X x) -
+    pseudoInner ℝ (VectorField.mlieBracket I X U x) (V x) -
+    pseudoInner ℝ (U x) (VectorField.mlieBracket I X V x)
 
 theorem tensorial_lieDerivativeMetricAux₁ (X V : ∀ x : M, TangentSpace I x)
     (hV : MDiffAt (T% V) x) :
     TensorialAt I E (lieDerivativeMetricAux X · V x) x where
   smul hf hU := by
     simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.pseudoInner_bundle hV),
-      VectorField.mlieBracket_smul_right hf hU, PseudoInnerProductSpace.inner_add_left]
+      VectorField.mlieBracket_smul_right hf hU, pseudoInner_add_left]
     ring
   add hU hU' := by
     simp [lieDerivativeMetricAux,
       mvfderiv_fun_add (hU.pseudoInner_bundle hV) (hU'.pseudoInner_bundle hV),
-      VectorField.mlieBracket_add_right hU hU', PseudoInnerProductSpace.inner_add_left]
+      VectorField.mlieBracket_add_right hU hU', pseudoInner_add_left]
     abel
 
 theorem tensorial_lieDerivativeMetricAux₂ (X U : ∀ x : M, TangentSpace I x)
@@ -78,13 +78,13 @@ theorem tensorial_lieDerivativeMetricAux₂ (X U : ∀ x : M, TangentSpace I x)
     TensorialAt I E (lieDerivativeMetricAux X U · x) x where
   smul hf hV := by
     simp [lieDerivativeMetricAux, mvfderiv_fun_mul hf (hU.pseudoInner_bundle hV),
-      VectorField.mlieBracket_smul_right hf hV, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.inner_smul_right]
+      VectorField.mlieBracket_smul_right hf hV, pseudoInner_add_right,
+      pseudoInner_smul_right]
     ring
   add hV hV' := by
     simp [lieDerivativeMetricAux,
       mvfderiv_fun_add (hU.pseudoInner_bundle hV) (hU.pseudoInner_bundle hV'),
-      VectorField.mlieBracket_add_right hV hV', PseudoInnerProductSpace.inner_add_right]
+      VectorField.mlieBracket_add_right hV hV', pseudoInner_add_right]
     abel
 
 variable [FiniteDimensional ℝ E]
@@ -101,9 +101,9 @@ space. Its evaluation formula holds on differentiable test fields; `X` need not 
 
 theorem lieDerivativeMetric_apply (hU : MDiffAt (T% U) x) (hV : MDiffAt (T% V) x) :
     lieDerivativeMetric I X x (U x) (V x) =
-      d% (fun y ↦ inner ℝ (U y) (V y)) x (X x) -
-        inner ℝ (VectorField.mlieBracket I X U x) (V x) -
-        inner ℝ (U x) (VectorField.mlieBracket I X V x) :=
+      d% (fun y ↦ pseudoInner ℝ (U y) (V y)) x (X x) -
+        pseudoInner ℝ (VectorField.mlieBracket I X U x) (V x) -
+        pseudoInner ℝ (U x) (VectorField.mlieBracket I X V x) :=
   TensorialAt.mkHom₂_apply _ _ hU hV
 
 theorem lieDerivativeMetric_apply_eq_extend (u v : TangentSpace I x) :
@@ -113,11 +113,11 @@ theorem lieDerivativeMetric_apply_eq_extend (u v : TangentSpace I x) :
 theorem lieDerivativeMetric_symm (u v : TangentSpace I x) :
     lieDerivativeMetric I X x u v = lieDerivativeMetric I X x v u := by
   simp only [lieDerivativeMetric_apply_eq_extend, lieDerivativeMetricAux]
-  rw [show (fun y ↦ inner ℝ (extend E u y) (extend E v y)) =
-      (fun y ↦ inner ℝ (extend E v y) (extend E u y)) from
-    funext fun y ↦ PseudoInnerProductSpace.inner_comm _ _]
-  rw [PseudoInnerProductSpace.inner_comm (VectorField.mlieBracket I X (extend E u) x),
-    PseudoInnerProductSpace.inner_comm (VectorField.mlieBracket I X (extend E v) x)]
+  rw [show (fun y ↦ pseudoInner ℝ (extend E u y) (extend E v y)) =
+      (fun y ↦ pseudoInner ℝ (extend E v y) (extend E u y)) from
+    funext fun y ↦ real_pseudoInner_comm _ _]
+  rw [real_pseudoInner_comm _ (VectorField.mlieBracket I X (extend E u) x),
+    real_pseudoInner_comm _ (VectorField.mlieBracket I X (extend E v) x)]
   ring
 
 @[simp] theorem lieDerivativeMetric_zero :
@@ -131,15 +131,15 @@ theorem lieDerivativeMetric_add {Y : ∀ x : M, TangentSpace I x}
       lieDerivativeMetric I X x + lieDerivativeMetric I Y x := by
   ext u v
   simp [lieDerivativeMetric_apply_eq_extend, lieDerivativeMetricAux,
-    VectorField.mlieBracket_add_left hX hY, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right]
+    VectorField.mlieBracket_add_left hX hY, pseudoInner_add_left,
+    pseudoInner_add_right]
   ring
 
 theorem lieDerivativeMetric_const_smul (c : ℝ) (hX : MDiffAt (T% X) x) :
     lieDerivativeMetric I (c • X) x = c • lieDerivativeMetric I X x := by
   ext u v
   simp [lieDerivativeMetric_apply_eq_extend, lieDerivativeMetricAux,
-    VectorField.mlieBracket_const_smul_left hX, PseudoInnerProductSpace.inner_smul_right]
+    VectorField.mlieBracket_const_smul_left hX, pseudoInner_smul_right]
   ring
 
 variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -149,8 +149,8 @@ torsion, with one torsion term in each slot. -/
 theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsPseudoMetricCompatible)
     (hX : MDiffAt (T% X) x) (u v : TangentSpace I x) :
     lieDerivativeMetric I X x u v =
-      inner ℝ (cov X x u) v + inner ℝ u (cov X x v) +
-        inner ℝ (cov.torsion x (X x) u) v + inner ℝ u (cov.torsion x (X x) v) := by
+      pseudoInner ℝ (cov X x u) v + pseudoInner ℝ u (cov X x v) +
+        pseudoInner ℝ (cov.torsion x (X x) u) v + pseudoInner ℝ u (cov.torsion x (X x) v) := by
   let U := extend E u
   let V := extend E v
   have hU : MDiffAt (T% U) x := mdifferentiableAt_extend ..
@@ -169,7 +169,7 @@ theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsPseudoMetricCompati
     abel
   rw [hbU, hbV] at h
   simp only [U, V, FiberBundle.extend_apply_self,
-    PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_sub_right] at h
+    pseudoInner_sub_left, pseudoInner_sub_right] at h
   rw [h]
   ring
 
@@ -177,7 +177,7 @@ theorem lieDerivativeMetric_eq_cov_add_torsion (hcov : cov.IsPseudoMetricCompati
 covariant derivative of the field, in every signature. -/
 theorem lieDerivativeMetric_eq_cov (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     (hX : MDiffAt (T% X) x) (u v : TangentSpace I x) :
-    lieDerivativeMetric I X x u v = inner ℝ (cov X x u) v + inner ℝ u (cov X x v) := by
+    lieDerivativeMetric I X x u v = pseudoInner ℝ (cov X x u) v + pseudoInner ℝ u (cov X x v) := by
   simpa [hT] using lieDerivativeMetric_eq_cov_add_torsion hcov hX u v
 
 end PseudoRiemannian

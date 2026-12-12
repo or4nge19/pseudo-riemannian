@@ -70,14 +70,14 @@ omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- A null field has covariant derivative in its orthogonal hyperplane. -/
 theorem IsPseudoMetricCompatible.inner_cov_eq_zero_of_null (hm : cov.IsPseudoMetricCompatible)
-    (hX : MDiffAt (T% X) x) (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
-    (v : TangentSpace I x) : inner ℝ (X x) (cov X x v) = 0 := by
+    (hX : MDiffAt (T% X) x) (hnull : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
+    (v : TangentSpace I x) : pseudoInner ℝ (X x) (cov X x v) = 0 := by
   have h := hm.mvfderiv_inner_eq (extend E v) hX hX
-  change mvfderiv I (fun y ↦ inner ℝ (X y) (X y)) x _ =
-    inner ℝ _ (X x) + inner ℝ (X x) _ at h
-  have he : (fun y ↦ inner ℝ (X y) (X y)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := hnull
+  change mvfderiv I (fun y ↦ pseudoInner ℝ (X y) (X y)) x _ =
+    pseudoInner ℝ _ (X x) + pseudoInner ℝ (X x) _ at h
+  have he : (fun y ↦ pseudoInner ℝ (X y) (X y)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := hnull
   simp only [he.mvfderiv_eq, mvfderiv_const, zero_apply, extend_apply_self] at h
-  rw [PseudoInnerProductSpace.inner_comm _ (X x)] at h
+  rw [real_pseudoInner_comm (X x) _] at h
   linarith
 
 /-- **Null Raychaudhuri equation** in a screen of any finite dimension. The inner product
@@ -88,9 +88,9 @@ empty screen (`card ι = 0`) the term `θ² / card ι` is Lean's junk value `θ�
 then holds because `θ` is the trace of an empty matrix. -/
 theorem raychaudhuri_null (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hgeo : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
-    (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hnull : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hℓ : b none = X x)
-    (hn : ∀ v, b.repr v (some none) = -inner ℝ (X x) v) :
+    (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X x) v) :
     let B := (LinearMap.toMatrix b b (cov X x).toLinearMap).screenBlock
     cov.divergence X x = B.trace ∧
       mvfderiv I (cov.divergence X) x (X x) =
@@ -117,9 +117,9 @@ vectors `b (some (some i))` are orthonormal; in a general screen basis they are 
 of the matrix, and only their difference, the quadratic trace, is frame-independent. -/
 theorem raychaudhuri_null_shear_twist (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hgeo : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
-    (hnull : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hnull : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hℓ : b none = X x)
-    (hn : ∀ v, b.repr v (some none) = -inner ℝ (X x) v) :
+    (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X x) v) :
     let B := (LinearMap.toMatrix b b (cov X x).toLinearMap).screenBlock.traceFreePart
     let σ : Matrix ι ι ℝ := selfAdjointPart ℝ B
     let twist : Matrix ι ι ℝ := skewAdjointPart ℝ B

@@ -29,7 +29,7 @@ base data of a Robertson–Walker spacetime. Nothing depends on the sign of the 
 * `CovariantDerivative.curvatureTensor_eq_zero_of_finrank_eq_one`: a connection over a
   one-dimensional base is flat; `ricci_eq_zero_of_finrank_eq_one`,
   `scalarCurvature_eq_zero_of_finrank_eq_one`.
-* `CovariantDerivative.hessian_trivial_eq_smul_innerSL_of_finrank_eq_one`:
+* `CovariantDerivative.hessian_trivial_eq_smul_pseudoInnerSL_of_finrank_eq_one`:
   `H^f = (H^f(t, t) / ⟪t, t⟫) g`.
 * `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one`:
   `Δf = H^f(t, t) / ⟪t, t⟫`.
@@ -101,12 +101,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Hessian on a line is a multiple of the metric: `H^f = (H^f(t, t) / ⟪t, t⟫) g` for any
 nonzero `t`, whatever the connection. -/
-theorem hessian_trivial_eq_smul_innerSL_of_finrank_eq_one (hE : finrank ℝ E = 1)
+theorem hessian_trivial_eq_smul_pseudoInnerSL_of_finrank_eq_one (hE : finrank ℝ E = 1)
     {t : TangentSpace I x} (ht : t ≠ 0) :
     (cov.hessian (trivial I M ℝ) f x : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
-      ((cov.hessian (trivial I M ℝ) f x t t : ℝ) / inner ℝ t t) •
-        (PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
-  PseudoInnerProductSpace.eq_smul_innerSL_of_finrank_eq_one
+      ((cov.hessian (trivial I M ℝ) f x t t : ℝ) / pseudoInner ℝ t t) •
+        (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
+  PseudoInnerProductSpace.eq_smul_pseudoInnerSL_of_finrank_eq_one
     (show finrank ℝ (TangentSpace I x) = 1 from hE) ht _
 
 /-- The Laplacian on a line: `Δf = H^f(t, t) / ⟪t, t⟫` for a metric-compatible connection
@@ -115,13 +115,14 @@ theorem IsPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     (hcov : cov.IsPseudoMetricCompatible) (hE : finrank ℝ E = 1) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     {t : TangentSpace I x} (ht : t ≠ 0) :
-    cov.laplacian f x = (cov.hessian (trivial I M ℝ) f x t t : ℝ) / inner ℝ t t := by
+    cov.laplacian f x = (cov.hessian (trivial I M ℝ) f x t t : ℝ) / pseudoInner ℝ t t := by
   have hx : finrank ℝ (TangentSpace I x) = 1 := hE
   rw [hcov.laplacian_eq_trace_hessian hf]
   change PseudoInnerProductSpace.metricTrace
     (cov.hessian (trivial I M ℝ) f x : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = _
-  conv_lhs => rw [hessian_trivial_eq_smul_innerSL_of_finrank_eq_one hE ht]
-  rw [PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_innerSL, hx]
+  conv_lhs => rw [hessian_trivial_eq_smul_pseudoInnerSL_of_finrank_eq_one hE ht]
+  rw [PseudoInnerProductSpace.metricTrace_smul, PseudoInnerProductSpace.metricTrace_pseudoInnerSL,
+    hx]
   simp
 
 end Hessian
@@ -139,7 +140,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 `t`; on a time axis with `⟪t, t⟫ = -1`, `⟪grad f, grad f⟫ = -ḟ²`. -/
 theorem inner_gradient_self_of_finrank_eq_one (hE : finrank ℝ E = 1) (f : M → ℝ) {x : M}
     {t : TangentSpace I x} (ht : t ≠ 0) :
-    inner ℝ (gradient I f x) (gradient I f x) = mvfderiv I f x t ^ 2 / inner ℝ t t :=
+    pseudoInner ℝ (gradient I f x) (gradient I f x) = mvfderiv I f x t ^ 2 / pseudoInner ℝ t t :=
   PseudoInnerProductSpace.inner_sharpL_self_of_finrank_eq_one
     (show finrank ℝ (TangentSpace I x) = 1 from hE) ht _
 

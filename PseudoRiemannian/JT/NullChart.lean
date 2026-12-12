@@ -368,7 +368,7 @@ public section
 
 /-- The metric of the null domain is the null form, read through the chart frame. -/
 theorem inner_nullDomain (p : nullDomain) (a b : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
-    inner ℝ a b = nullForm p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p a)
+    pseudoInner ℝ a b = nullForm p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p a)
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p b) :=
   rfl
 
@@ -457,7 +457,7 @@ theorem isIsometricImmersion_nullChart : IsIsometricImmersion nullChart := by
   refine IsIsometricImmersion.of_comp hι (.of_inner_mvfderiv
     ((contMDiff_coe_pseudosphere (m := ∞)).comp contMDiff_nullChart) fun p a b ↦ ?_)
     contMDiff_nullChart
-  change inner ℝ (mvfderiv 𝓘(ℝ, ℝ × ℝ) ((fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) ∘ Subtype.val) p a)
+  change pseudoInner ℝ (mvfderiv 𝓘(ℝ, ℝ × ℝ) ((fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) ∘ Subtype.val) p a)
     (mvfderiv 𝓘(ℝ, ℝ × ℝ) ((fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) ∘ Subtype.val) p b) = _
   rw [TopologicalSpace.Opens.mvfderiv_comp_val, TopologicalSpace.Opens.mvfderiv_comp_val,
     inner_eq_associated_η, associated_η_fderiv_dS2Null_prod p.2]

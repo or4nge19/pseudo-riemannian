@@ -36,13 +36,13 @@ the second slot of `h`. Hence:
 
 All derivatives are `HasDerivAt` in `s` at `s = 0`, with the native topologies of `V`, `V⋆` and
 the spaces of maps; no norm is installed on `V`. The metric enters sums of bilinear forms as the
-real bilinear map `(flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ)`, equal to `innerSL` (`coe_flatEquiv`), whose
-type over `ℝ` carries a trivial conjugation.
+real bilinear map `((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ)`, the form `pseudoInnerSL` read through
+the trivial conjugation of `ℝ`.
 
 ## Main statements
 
-* `PseudoInnerProductSpace.coe_flatEquiv`, `inverse_flatEquiv`: the metric as a real bilinear map
-  is `♭`, and `♭⁻¹ = ♯`.
+* `PseudoInnerProductSpace.isInvertible_flatEquiv`, `inverse_flatEquiv`: the metric as a real
+  bilinear map is invertible, with inverse `♯`.
 * `PseudoInnerProductSpace.flatEquiv_add_smul_eq_comp`: `g + s h = g ∘ (1 + s ♯h)`.
 * `PseudoInnerProductSpace.eventually_isInvertible_flatEquiv_add_smul`: nondegeneracy of
   `g + s h` for small `|s|`.
@@ -75,48 +75,48 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V]
   [PseudoInnerProductSpace ℝ V]
 
-/-- The metric read as a real bilinear map `V →L V⋆` is the flat equivalence `♭`; this is the form
-in which it is added to other bilinear forms. -/
+/-- The metric read as a real bilinear map `V →L V⋆` is `♭ = ♯⁻¹`; this is the form in which it
+is added to other bilinear forms. -/
 theorem coe_flatEquiv :
-    (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) = (innerSL : V →L[ℝ] V →L[ℝ] ℝ) := by
-  ext v w
-  exact (flatEquiv_apply v w).trans (innerSL_apply v w).symm
+    ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) = (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) :=
+  rfl
 
 /-- The metric read as a real bilinear map, evaluated. -/
-theorem coe_flatEquiv_apply (v w : V) : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) v w = inner ℝ v w :=
-  flatEquiv_apply v w
+theorem coe_flatEquiv_apply (v w : V) :
+    ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) v w = pseudoInner ℝ v w :=
+  rfl
 
 /-- The inverse of `♭` is `♯`. -/
 @[simp]
 theorem coe_flatEquiv_symm :
-    (((flatEquiv V).symm : (V →L[ℝ] ℝ) ≃L[ℝ] V) : (V →L[ℝ] ℝ) →L[ℝ] V) = sharpL V :=
+    ((sharpEquiv V : (V →L[ℝ] ℝ) ≃L[ℝ] V) : (V →L[ℝ] ℝ) →L[ℝ] V) = sharpL V :=
   rfl
 
 /-- The metric is invertible as a map `V →L V⋆`. -/
-theorem isInvertible_flatEquiv : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ).IsInvertible :=
-  ⟨flatEquiv V, rfl⟩
+theorem isInvertible_flatEquiv : ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ).IsInvertible :=
+  ⟨(sharpEquiv V).symm, rfl⟩
 
 /-- The inverse of the metric is the musical isomorphism `♯`. -/
-theorem inverse_flatEquiv : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ).inverse = sharpL V := by
+theorem inverse_flatEquiv : ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ).inverse = sharpL V := by
   rw [ContinuousLinearMap.inverse_equiv]
   rfl
 
 /-- `♭ ∘ ♯ = 1` on `V⋆`. -/
-theorem flatEquiv_comp_sharpL : (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) ∘L sharpL V =
+theorem flatEquiv_comp_sharpL : ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) ∘L sharpL V =
     ContinuousLinearMap.id ℝ (V →L[ℝ] ℝ) := by
   ext ω v
-  simp [inner_sharpL_left]
+  simp [pseudoInner_sharpL_left]
 
 /-- A perturbed form factors through the metric: `g + s h = g ∘ (1 + s ♯h)`. -/
 theorem flatEquiv_add_smul_eq_comp (h : V →L[ℝ] V →L[ℝ] ℝ) (s : ℝ) :
-    (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h = (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) ∘L
+    ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h = ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) ∘L
       (ContinuousLinearMap.id ℝ V + s • (sharpL V ∘L h)) := by
   ext v w
-  simp [inner_sharpL_left]
+  simp [pseudoInner_sharpL_left]
 
 /-- `g + s h` depends continuously on `s`. -/
 theorem continuous_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    Continuous fun s : ℝ ↦ (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h := by
+    Continuous fun s : ℝ ↦ ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h := by
   refine continuous_iff_continuousAt.mpr fun s₀ ↦ ?_
   rw [continuousAt_clm_apply_iff_of_finiteDimensional]
   intro v
@@ -125,14 +125,14 @@ theorem continuous_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
 
 @[simp]
 theorem flatEquiv_add_zero_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    (flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + (0 : ℝ) • h = flatEquiv V := by
+    ((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + (0 : ℝ) • h = (sharpEquiv V).symm := by
   ext v w
   simp
 
 /-- Small perturbations of a nondegenerate form are nondegenerate: `g + s h` is invertible as a
 map `V →L V⋆` for all `s` near `0`, in every signature. -/
 theorem eventually_isInvertible_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    ∀ᶠ s in 𝓝 (0 : ℝ), ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible := by
+    ∀ᶠ s in 𝓝 (0 : ℝ), (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible := by
   have hA := isInvertible_flatEquiv (V := V)
   rw [← flatEquiv_add_zero_smul h] at hA
   exact (continuous_flatEquiv_add_smul h).continuousAt.eventually
@@ -140,7 +140,7 @@ theorem eventually_isInvertible_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] 
 
 /-- The inverse of `g + s h` is continuous at `s = 0`. -/
 theorem continuousAt_inverse_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    ContinuousAt (fun s : ℝ ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) 0 := by
+    ContinuousAt (fun s : ℝ ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) 0 := by
   refine (continuous_flatEquiv_add_smul h).continuousAt.inverse_of_finiteDimensional ?_
   rw [flatEquiv_add_zero_smul]
   exact isInvertible_flatEquiv
@@ -148,13 +148,14 @@ theorem continuousAt_inverse_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ
 /-- The resolvent identity for the inverse metric: when `g + s h` is invertible,
 `(g + s h)⁻¹ = ♯ - s (g + s h)⁻¹ ∘ h ∘ ♯`. -/
 theorem inverse_flatEquiv_add_smul_eq {h : V →L[ℝ] V →L[ℝ] ℝ} {s : ℝ}
-    (hs : ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible) :
-    ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse =
-      sharpL V - s • (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse ∘L h ∘L sharpL V) := by
-  set Q := ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
-  have hQ : Q ∘L ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) = ContinuousLinearMap.id ℝ V :=
+    (hs : (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).IsInvertible) :
+    (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse =
+      sharpL V - s • ((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse ∘L h ∘L
+        sharpL V) := by
+  set Q := (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
+  have hQ : Q ∘L (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h) = ContinuousLinearMap.id ℝ V :=
     hs.inverse_comp_self
-  have key : Q ∘L (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) ∘L sharpL V) = sharpL V := by
+  have key : Q ∘L ((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h) ∘L sharpL V) = sharpL V := by
     rw [← ContinuousLinearMap.comp_assoc, hQ, ContinuousLinearMap.id_comp]
   rw [ContinuousLinearMap.add_comp, flatEquiv_comp_sharpL, ContinuousLinearMap.comp_add,
     ContinuousLinearMap.comp_id, ContinuousLinearMap.smul_comp,
@@ -170,10 +171,10 @@ theorem inverse_flatEquiv_add_smul_eq {h : V →L[ℝ] V →L[ℝ] ℝ} {s : ℝ
 /-- The first variation of the inverse metric: `d/ds (g + s h)⁻¹ = -♯ h ♯` at `s = 0`, i.e.
 `δ g^{ab} = -h^{ab}`, in every signature. -/
 theorem hasDerivAt_inverse_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    HasDerivAt (fun s : ℝ ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse)
+    HasDerivAt (fun s : ℝ ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse)
       (-(sharpL V ∘L h ∘L sharpL V)) 0 := by
   let φ : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦
-    ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse ∘L ((-h) ∘L sharpL V)
+    (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse ∘L ((-h) ∘L sharpL V)
   have hφ : ContinuousAt φ 0 :=
     (ContinuousLinearMap.precomp V ((-h) ∘L sharpL V)).continuous.continuousAt.comp
       (continuousAt_inverse_flatEquiv_add_smul h)
@@ -202,13 +203,13 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp (h : V →L[ℝ] V →L
     {k : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {k' : V →L[ℝ] V →L[ℝ] ℝ}
     (hk : ∀ v w, HasDerivAt (fun s ↦ k s v w) (k' v w) 0) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ V
-        ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
+        (((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
       (-LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap +
         metricTrace k') 0 := by
   classical
   -- Carathéodory forms of the inverse metric and of `k`.
   let Q : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦
-    ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
+    (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
   let φ : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦ Q s ∘L ((-h) ∘L sharpL V)
   let κ : ℝ → V →L[ℝ] V →L[ℝ] ℝ := Function.update (slope k 0) 0 k'
   have hQ : ContinuousAt Q 0 := continuousAt_inverse_flatEquiv_add_smul h
@@ -281,10 +282,10 @@ theorem hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h : V �
     {k : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {D : ℝ} (hk : ∀ v w, ContinuousAt (fun s ↦ k s v w) 0)
     (hD : HasDerivAt (fun s ↦ metricTrace (k s)) D 0) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ V
-        ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
+        (((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L k s).toLinearMap)
       (-LinearMap.trace ℝ V (((sharpL V) ∘L h) ∘L ((sharpL V) ∘L k 0)).toLinearMap + D) 0 := by
   let Q : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦
-    ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
+    (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse
   let φ : ℝ → (V →L[ℝ] ℝ) →L[ℝ] V := fun s ↦ Q s ∘L ((-h) ∘L sharpL V)
   have hQ : ContinuousAt Q 0 := continuousAt_inverse_flatEquiv_add_smul h
   have hφ : ContinuousAt φ 0 :=
@@ -340,53 +341,53 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
 /-- The Gram matrix of the metric in a basis is invertible. -/
 theorem isUnit_det_gram :
-    IsUnit (Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det := by
+    IsUnit (Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ).det := by
   have h := (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero b).mp
     (toBilinForm_nondegenerate (E := V))
   refine isUnit_iff_ne_zero.mpr (by
     convert! h using 2
     ext i j
     rw [Matrix.of_apply, LinearMap.BilinForm.toMatrix_apply]
-    exact (innerSL_apply (𝕜 := ℝ) _ _).symm)
+    exact (pseudoInnerSL_apply (𝕜 := ℝ) _ _).symm)
 
 /-- The inverse metric in a basis: the metric dual of the coordinate functional `bⁱ` is
 `♯ bⁱ = ∑ⱼ (G⁻¹)ᵢⱼ bⱼ`, with `G` the Gram matrix. -/
 theorem sharpL_coord_eq_sum (i : ι) :
     sharpL V (LinearMap.toContinuousLinearMap (b.coord i)) =
-      ∑ j, (Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ)⁻¹ i j • b j := by
-  set G : Matrix ι ι ℝ := Matrix.of fun i j ↦ inner ℝ (b i) (b j)
+      ∑ j, (Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ)⁻¹ i j • b j := by
+  set G : Matrix ι ι ℝ := Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j)
   have hG := isUnit_det_gram b
   -- Both sides pair with `b k` to `δᵢₖ`.
-  have hk (k : ι) : inner ℝ (sharpL V (LinearMap.toContinuousLinearMap (b.coord i)) -
+  have hk (k : ι) : pseudoInner ℝ (sharpL V (LinearMap.toContinuousLinearMap (b.coord i)) -
       ∑ j, G⁻¹ i j • b j) (b k) = 0 := by
-    have h1 : inner ℝ (sharpL V (LinearMap.toContinuousLinearMap (b.coord i))) (b k) =
+    have h1 : pseudoInner ℝ (sharpL V (LinearMap.toContinuousLinearMap (b.coord i))) (b k) =
         (1 : Matrix ι ι ℝ) i k := by
-      rw [inner_sharpL_left, LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply,
+      rw [pseudoInner_sharpL_left, LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply,
         Module.Basis.repr_self, Finsupp.single_apply, Matrix.one_apply]
       simp only [eq_comm]
-    have h2 : inner ℝ (∑ j, G⁻¹ i j • b j) (b k) = (1 : Matrix ι ι ℝ) i k := by
-      rw [← Matrix.nonsing_inv_mul G hG, Matrix.mul_apply, ← innerSL_apply (𝕜 := ℝ), map_sum,
+    have h2 : pseudoInner ℝ (∑ j, G⁻¹ i j • b j) (b k) = (1 : Matrix ι ι ℝ) i k := by
+      rw [← Matrix.nonsing_inv_mul G hG, Matrix.mul_apply, ← pseudoInnerSL_apply (𝕜 := ℝ), map_sum,
         sum_apply]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [map_smul, smul_apply, innerSL_apply, smul_eq_mul]
+      rw [map_smul, smul_apply, pseudoInnerSL_apply, smul_eq_mul]
       rfl
-    rw [PseudoInnerProductSpace.inner_sub_left, h1, h2, sub_self]
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  rw [← b.sum_repr w, ← innerSL_apply (𝕜 := ℝ), map_sum]
+    rw [pseudoInner_sub_left, h1, h2, sub_self]
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  rw [← b.sum_repr w, ← pseudoInnerSL_apply (𝕜 := ℝ), map_sum]
   refine Finset.sum_eq_zero fun k _ ↦ ?_
-  rw [map_smul, innerSL_apply, hk k, smul_zero]
+  rw [map_smul, pseudoInnerSL_apply, hk k, smul_zero]
 
 /-- The metric trace in a basis: `tr_g h = tr (G⁻¹ H)`, with `G` and `H` the Gram matrices of
 the metric and of `h`. -/
 theorem trace_inv_gram_mul_gram_eq_metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    ((Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ)⁻¹ *
+    ((Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ)⁻¹ *
       Matrix.of fun i j ↦ h (b i) (b j)).trace = metricTrace h := by
-  set G : Matrix ι ι ℝ := Matrix.of fun i j ↦ inner ℝ (b i) (b j)
+  set G : Matrix ι ι ℝ := Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j)
   have hsymm : (G⁻¹).transpose = G⁻¹ := by
     rw [Matrix.transpose_nonsing_inv]
     congr 1
     ext i j
-    simp [G, PseudoInnerProductSpace.inner_comm]
+    simp [G, real_pseudoInner_comm]
   rw [metricTrace_eq_sum b]
   simp only [sharpL_coord_eq_sum b, map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag_apply,
     Matrix.mul_apply, Matrix.of_apply]
@@ -398,18 +399,19 @@ theorem trace_inv_gram_mul_gram_eq_metricTrace (h : V →L[ℝ] V →L[ℝ] ℝ)
 derivative `det G · tr_g h` at `s = 0`. -/
 theorem hasDerivAt_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
     HasDerivAt (fun s : ℝ ↦
-        (Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det)
-      ((Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det * metricTrace h) 0 := by
+        (Matrix.of fun i j ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det)
+      ((Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ).det * metricTrace h) 0 := by
   have hA (i j : ι) : HasDerivAt
       (fun s : ℝ ↦
-        (Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)) i j)
+        (Matrix.of fun i j ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)) i j)
       ((Matrix.of fun i j ↦ h (b i) (b j)) i j) 0 := by
     simp only [Matrix.of_apply, add_apply, smul_apply,
       smul_eq_mul]
     simpa using (hasDerivAt_id (0 : ℝ)).mul_const (h (b i) (b j)) |>.const_add
-      ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) (b i) (b j))
-  have h0 : (Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + (0 : ℝ) • h) (b i) (b j)) =
-      Matrix.of fun i j ↦ inner ℝ (b i) (b j) := by
+      (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) (b i) (b j))
+  have h0 : (Matrix.of fun i j ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + (0 : ℝ) •
+    h) (b i) (b j)) =
+      Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) := by
     ext i j
     simp
   have h' := Matrix.hasDerivAt_det_of_isUnit hA (by rw [h0]; exact isUnit_det_gram b)
@@ -421,13 +423,14 @@ theorem hasDerivAt_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ)
 signature (Sternberg (8.10): `∂G/∂g_{ij} = ½ G g^{ij}`). -/
 theorem hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul (h : V →L[ℝ] V →L[ℝ] ℝ) :
     HasDerivAt (fun s : ℝ ↦ √|(Matrix.of fun i j ↦
-        ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det|)
+        (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det|)
       (2⁻¹ * metricTrace h *
-        √|(Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det|) 0 := by
-  set D := (Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det
+        √|(Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ).det|) 0 := by
+  set D := (Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ).det
   have hD : D ≠ 0 := (isUnit_det_gram b).ne_zero
   set f : ℝ → ℝ := fun s ↦
-    (Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det with hf
+    (Matrix.of fun i j ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s •
+      h) (b i) (b j)).det with hf
   have hf0 : f 0 = D := by
     simp only [f, D]
     congr 1
@@ -453,22 +456,25 @@ with `T = α ⊗ α - (½ ⟪♯α, ♯α⟫ + c) g`: the inverse metric varies 
 (`hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul`). -/
 theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram (h : V →L[ℝ] V →L[ℝ] ℝ)
     (α : V →L[ℝ] ℝ) (c : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ (2⁻¹ * α (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse α) + c) *
-        √|(Matrix.of fun i j ↦ ((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h) (b i) (b j)).det|)
-      (-(2⁻¹ * metricInner h (α.smulRight α - ((inner ℝ (sharpL V α) (sharpL V α) / 2 + c) •
-          innerSL : V →L[ℝ] V →L[ℝ] ℝ)) *
-        √|(Matrix.of fun i j ↦ inner ℝ (b i) (b j) : Matrix ι ι ℝ).det|)) 0 := by
+    HasDerivAt (fun s : ℝ ↦ (2⁻¹ * α ((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s •
+      h).inverse α) + c) *
+        √|(Matrix.of fun i j ↦ (((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s •
+          h) (b i) (b j)).det|)
+      (-(2⁻¹ * metricInner h (α.smulRight α - ((pseudoInner ℝ (sharpL V α) (sharpL V α) / 2 + c) •
+          pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ)) *
+        √|(Matrix.of fun i j ↦ pseudoInner ℝ (b i) (b j) : Matrix ι ι ℝ).det|)) 0 := by
   have hL := (hasDerivAt_trace_inverse_flatEquiv_add_smul_comp h (k := fun _ ↦ α.smulRight α)
     (k' := 0) fun v w ↦ hasDerivAt_const _ _).const_mul 2⁻¹ |>.add_const c
   have h0 : (fun s : ℝ ↦ 2⁻¹ * LinearMap.trace ℝ V
-      ((((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L α.smulRight α).toLinearMap + c) =
-      fun s ↦ 2⁻¹ * α (((flatEquiv V : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse α) + c := by
+      (((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse) ∘L
+        α.smulRight α).toLinearMap + c) =
+      fun s ↦ 2⁻¹ * α ((((sharpEquiv V).symm : V →L[ℝ] V →L[ℝ] ℝ) + s • h).inverse α) + c := by
     funext s
     rw [trace_inverse_comp_smulRight]
   rw [h0] at hL
   refine (hL.mul (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b h)).congr_deriv ?_
   rw [flatEquiv_add_zero_smul, inverse_flatEquiv, metricInner_sub_right, metricInner_smul_right,
-    metricInner_innerSL, inner_sharpL_left,
+    metricInner_pseudoInnerSL, pseudoInner_sharpL_left,
     metricInner_eq_trace_sharpL h (k := α.smulRight α) fun a b ↦ by simp [mul_comm]]
   simp only [metricTrace, map_zero, ContinuousLinearMap.toLinearMap_zero,
     ContinuousLinearMap.comp_zero, coe_flatEquiv_apply]

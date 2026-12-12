@@ -16,7 +16,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 Let `M` be a pseudo-Riemannian manifold, of any signature, and `x₀ : M`. In the chart
 `φ = extChartAt I x₀` the metric has components `g(z) = metricInChart I x₀ z`, the metric at
 `φ⁻¹ z` read in the tangent frame `trivializationAt E (TangentSpace I) x₀`, as
-`ContinuousLinearMap.inCoordinates` of `innerSL`: `g(z)(v, w) = ⟪∂_v, ∂_w⟫` for the coordinate
+`ContinuousLinearMap.inCoordinates` of `pseudoInnerSL`: `g(z)(v, w) = ⟪∂_v, ∂_w⟫` for the coordinate
 vectors `∂_v, ∂_w`. This is a `C^n` map `E → (E →L[ℝ] E →L[ℝ] ℝ)` on the chart target for a `C^n`
 metric, symmetric and pointwise invertible there.
 
@@ -78,11 +78,11 @@ variable [IsManifold I 1 M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpac
 variable (I) in
 /-- The metric in the chart at `x₀`: at the chart coordinate `z`, the metric at `φ⁻¹ z` read in
 the tangent frame at `x₀`, `g(z)(v, w) = ⟪∂_v, ∂_w⟫`; in a basis these are the components
-`g_{ij}`. It is `ContinuousLinearMap.inCoordinates` of the bundle map `innerSL`. -/
+`g_{ij}`. It is `ContinuousLinearMap.inCoordinates` of the bundle map `pseudoInnerSL`. -/
 noncomputable def metricInChart (x₀ : M) (z : E) : E →L[ℝ] E →L[ℝ] ℝ :=
   inCoordinates E (TangentSpace I) (E →L[ℝ] ℝ) (fun x ↦ TangentSpace I x →L[ℝ] ℝ) x₀
     ((extChartAt I x₀).symm z) x₀ ((extChartAt I x₀).symm z)
-    (innerSL (𝕜 := ℝ) (E := TangentSpace I ((extChartAt I x₀).symm z)))
+    (pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I ((extChartAt I x₀).symm z)))
 
 end
 
@@ -93,19 +93,19 @@ variable {x₀ x : M}
 /-- The metric components at a chart point are the pairings of the coordinate vectors. -/
 theorem metricInChart_apply (hx : x ∈ (chartAt H x₀).source) (v w : E) :
     metricInChart I x₀ (extChartAt I x₀ x) v w =
-      inner ℝ ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x v)
+      pseudoInner ℝ ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x v)
         ((trivializationAt E (TangentSpace I) x₀).symmL ℝ x w) := by
   have hx' : (extChartAt I x₀).symm (extChartAt I x₀ x) = x :=
     (extChartAt I x₀).left_inv (by rwa [extChartAt_source])
   have hxT : x ∈ (trivializationAt E (TangentSpace I) x₀).baseSet := by simpa using hx
   rw [metricInChart, hx', inCoordinates_apply_eq₂ hxT hxT (by simp)]
   simp [Trivialization.symmL_apply _ hxT]
-  exact PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) (E := TangentSpace I x) _ _
+  exact PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) (E := TangentSpace I x) _ _
 
 /-- The metric in coordinates: the pairing of two tangent vectors is the metric components
 applied to their chart readouts. -/
 theorem inner_eq_metricInChart (hx : x ∈ (chartAt H x₀).source) (u v : TangentSpace I x) :
-    inner ℝ u v = metricInChart I x₀ (extChartAt I x₀ x)
+    pseudoInner ℝ u v = metricInChart I x₀ (extChartAt I x₀ x)
       ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x u)
       ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ x v) := by
   have hxT : x ∈ (trivializationAt E (TangentSpace I) x₀).baseSet := by simpa using hx
@@ -116,7 +116,7 @@ theorem inner_eq_metricInChart (hx : x ∈ (chartAt H x₀).source) (u v : Tange
 theorem metricInChart_apply_of_mem_target {z : E} (hz : z ∈ (extChartAt I x₀).target)
     (v w : E) :
     metricInChart I x₀ z v w =
-      inner ℝ ((trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) v)
+      pseudoInner ℝ ((trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) v)
         ((trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) w) := by
   have hzs : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
     simpa using (extChartAt I x₀).map_target hz
@@ -126,7 +126,8 @@ theorem metricInChart_apply_of_mem_target {z : E} (hz : z ∈ (extChartAt I x₀
 /-- The metric components are symmetric on the chart target. -/
 theorem metricInChart_comm {z : E} (hz : z ∈ (extChartAt I x₀).target) (v w : E) :
     metricInChart I x₀ z v w = metricInChart I x₀ z w v := by
-  rw [metricInChart_apply_of_mem_target hz, metricInChart_apply_of_mem_target hz, inner_comm]
+  rw [metricInChart_apply_of_mem_target hz, metricInChart_apply_of_mem_target hz,
+    real_pseudoInner_comm]
 
 /-- Nondegeneracy in coordinates: on the chart target the metric components form an
 isomorphism of `E` onto its dual. -/
@@ -136,7 +137,7 @@ theorem isInvertible_metricInChart [FiniteDimensional ℝ E] {z : E}
     simpa using (extChartAt I x₀).map_target hz
   refine isInvertible_of_nondegenerate fun v hv ↦ ?_
   have h0 : (trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) v = 0 :=
-    eq_zero_of_inner_eq_zero fun u ↦ by
+    eq_zero_of_pseudoInner_eq_zero fun u ↦ by
       have h := hv ((trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ
         ((extChartAt I x₀).symm z) u)
       rwa [metricInChart_apply_of_mem_target hz,
@@ -155,7 +156,7 @@ theorem contDiffOn_metricInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsMan
   intro v
   rw [contDiffOn_clm_apply]
   intro w
-  have h : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ inner ℝ (eT.symmL ℝ y v) (eT.symmL ℝ y w))
+  have h : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ pseudoInner ℝ (eT.symmL ℝ y v) (eT.symmL ℝ y w))
       (chartAt H x₀).source :=
     ((eT.contMDiffOn_symmL_const v).pseudoInner_bundle (eT.contMDiffOn_symmL_const w)).mono
       (by simp [eT])
@@ -212,12 +213,12 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
   have hcomm (a b : E) : Γ z a b = Γ z b a := by
     rw [← hzx, connectionCoeff_apply cov hx hxT, connectionCoeff_apply cov hx hxT,
       localConnectionForm_comm cov hcov.torsion hx]
-  have hpair (p q : E) : inner ℝ (eT.symmL ℝ x p) (eT.symmL ℝ x q) = G z p q := by
+  have hpair (p q : E) : pseudoInner ℝ (eT.symmL ℝ x p) (eT.symmL ℝ x q) = G z p q := by
     rw [← hzx]
     exact (metricInChart_apply hx p q).symm
   have hmet (a b c : E) : fderiv ℝ G z a b c = G z (Γ z a b) c + G z b (Γ z a c) := by
     have h := hcov.isPseudoMetricCompatible.mvfderiv_inner_eq (fun y ↦ eT.symmL ℝ y a) (hc b) (hc c)
-    have hev : (fun y ↦ inner ℝ (eT.symmL ℝ y b) (eT.symmL ℝ y c)) =ᶠ[𝓝 x]
+    have hev : (fun y ↦ pseudoInner ℝ (eT.symmL ℝ y b) (eT.symmL ℝ y c)) =ᶠ[𝓝 x]
         (fun w ↦ G w b c) ∘ extChartAt I x₀ := by
       filter_upwards [(chartAt H x₀).open_source.mem_nhds hx] with y hy
       exact (metricInChart_apply hy b c).symm

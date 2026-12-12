@@ -67,8 +67,8 @@ and `C²` section germs. -/
 theorem inner_curvature_add {X Y : Π x : M, TangentSpace I x} {σ τ : Π x : M, V x} {x : M}
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x)
     (hσ : CMDiffAt 2 (T% σ) x) (hτ : CMDiffAt 2 (T% τ) x) :
-    inner ℝ (cov.curvature X Y σ x) (τ x) +
-      inner ℝ (σ x) (cov.curvature X Y τ x) = 0 := by
+    pseudoInner ℝ (cov.curvature X Y σ x) (τ x) +
+      pseudoInner ℝ (σ x) (cov.curvature X Y τ x) = 0 := by
   have hσx := hσ.mdifferentiableAt two_ne_zero
   have hτx := hτ.mdifferentiableAt two_ne_zero
   have hσd : ∀ᶠ y in 𝓝 x, MDiffAt (T% σ) y :=
@@ -84,16 +84,16 @@ theorem inner_curvature_add {X Y : Π x : M, TangentSpace I x} {σ τ : Π x : M
     rw [hfg.mfderiv_eq, hfg.self_of_nhds]
     rfl
   have heq (W : Π y : M, TangentSpace I y) :
-      (fun y ↦ d% (fun z ↦ inner ℝ (σ z) (τ z)) y (W y)) =ᶠ[𝓝 x]
-        fun y ↦ inner ℝ (cov σ y (W y)) (τ y) + inner ℝ (σ y) (cov τ y (W y)) := by
+      (fun y ↦ d% (fun z ↦ pseudoInner ℝ (σ z) (τ z)) y (W y)) =ᶠ[𝓝 x]
+        fun y ↦ pseudoInner ℝ (cov σ y (W y)) (τ y) + pseudoInner ℝ (σ y) (cov τ y (W y)) := by
     filter_upwards [hσd, hτd] with y hσy hτy
     exact hcov.mvfderiv_inner_eq W hσy hτy
   have houter (U W : Π y : M, TangentSpace I y) (hW : MDiffAt (T% W) x) :
-      d% (fun y ↦ d% (fun z ↦ inner ℝ (σ z) (τ z)) y (W y)) x (U x) =
-        inner ℝ (cov (fun y ↦ cov σ y (W y)) x (U x)) (τ x) +
-        inner ℝ (cov σ x (W x)) (cov τ x (U x)) +
-        (inner ℝ (cov σ x (U x)) (cov τ x (W x)) +
-          inner ℝ (σ x) (cov (fun y ↦ cov τ y (W y)) x (U x))) := by
+      d% (fun y ↦ d% (fun z ↦ pseudoInner ℝ (σ z) (τ z)) y (W y)) x (U x) =
+        pseudoInner ℝ (cov (fun y ↦ cov σ y (W y)) x (U x)) (τ x) +
+        pseudoInner ℝ (cov σ x (W x)) (cov τ x (U x)) +
+        (pseudoInner ℝ (cov σ x (U x)) (cov τ x (W x)) +
+          pseudoInner ℝ (σ x) (cov (fun y ↦ cov τ y (W y)) x (U x))) := by
     have hDσ := cov.mdifferentiableAt_apply hσ hW
     have hDτ := cov.mdifferentiableAt_apply hτ hW
     rw [hcongr _ _ (heq W),
@@ -103,13 +103,13 @@ theorem inner_curvature_add {X Y : Π x : M, TangentSpace I x} {σ τ : Π x : M
   have hYX := houter Y X hX
   have hbracket := hcov.mvfderiv_inner_eq (VectorField.mlieBracket I X Y) hσx hτx
   rw [curvature_apply, curvature_apply]
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_sub_right]
+  simp only [pseudoInner_sub_left, pseudoInner_sub_right]
   linarith
 
 /-- Each curvature endomorphism is skew with respect to the nondegenerate fibre metric. -/
 theorem inner_curvatureTensor (x : M) (u v : TangentSpace I x) (w z : V x) :
-    inner ℝ (cov.curvatureTensor x u v w) z =
-      -inner ℝ w (cov.curvatureTensor x u v z) := by
+    pseudoInner ℝ (cov.curvatureTensor x u v w) z =
+      -pseudoInner ℝ w (cov.curvatureTensor x u v z) := by
   have h := hcov.inner_curvature_add
     (mdifferentiableAt_extend I E u) (mdifferentiableAt_extend I E v)
     (contMDiffAt_extend I F w) (contMDiffAt_extend I F z)

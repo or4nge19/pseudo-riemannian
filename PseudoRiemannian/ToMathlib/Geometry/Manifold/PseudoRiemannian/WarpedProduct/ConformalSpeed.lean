@@ -66,29 +66,30 @@ theorem isFutureCausal_velocity_iff {f : J → ℝ}
     ((contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero)
         (mdifferentiableAt_snd.comp t hγ)
   rw [velocity_comp_left mdifferentiableAt_snd hγ] at hw
-  have hw' : inner ℝ w w = ‖deriv (fun u ↦ ((γ u).2 : V)) t‖ ^ 2 := by
+  have hw' : pseudoInner ℝ w w = ‖deriv (fun u ↦ ((γ u).2 : V)) t‖ ^ 2 := by
     calc
-      inner ℝ w w = inner ℝ (mvfderiv Iₛ (Subtype.val : S → V) (γ t).2 w)
+      pseudoInner ℝ w w = pseudoInner ℝ (mvfderiv Iₛ (Subtype.val : S → V) (γ t).2 w)
           (mvfderiv Iₛ (Subtype.val : S → V) (γ t).2 w) :=
         (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_metric (γ t).2 w w
       _ = _ := by
-          rw [real_inner_self_eq_norm_sq]; exact congrArg (fun ξ : V ↦ ‖ξ‖ ^ 2) hw.deriv.symm
+          rw [pseudoInner_eq_inner, real_inner_self_eq_norm_sq]; exact congrArg
+            (fun ξ : V ↦ ‖ξ‖ ^ 2) hw.deriv.symm
   have hnorm := hW.inner_eq (γ t) v v
-  change inner ℝ v v = inner ℝ b b + f (γ t).1 ^ 2 * inner ℝ w w at hnorm
+  change pseudoInner ℝ v v = pseudoInner ℝ b b + f (γ t).1 ^ 2 * pseudoInner ℝ w w at hnorm
   rw [inner_base, timeForm_apply, ← hb', hw', ← sq] at hnorm
-  have horient : inner ℝ v (liftB Iₜ Iₛ (unitTime J) (γ t)) =
+  have horient : pseudoInner ℝ v (liftB Iₜ Iₛ (unitTime J) (γ t)) =
       -deriv (fun u ↦ ((γ u).1 : ℝ)) t := by
     rw [hW.inner_eq (γ t) v _, mfderiv_fst_liftB, mfderiv_snd_liftB,
-      PseudoInnerProductSpace.inner_zero_right, mul_zero, add_zero, inner_base, unitTime,
+      pseudoInner_zero_right, mul_zero, add_zero, inner_base, unitTime,
       ContinuousLinearEquiv.apply_symm_apply, timeForm_apply, mul_one, ← hb']
   change PseudoInnerProductSpace.IsFutureCausal _ v ↔ _
   constructor
   · intro h
     exact ⟨by linarith [h.2], by linarith [h.1.1]⟩
   · rintro ⟨ht, he⟩
-    have htime : inner ℝ v (liftB Iₜ Iₛ (unitTime J) (γ t)) < 0 := by linarith
+    have htime : pseudoInner ℝ v (liftB Iₜ Iₛ (unitTime J) (γ t)) < 0 := by linarith
     refine ⟨⟨by linarith, ?_⟩, htime⟩
     intro h
-    simp [h, PseudoInnerProductSpace.inner_zero_left] at htime
+    simp [h, pseudoInner_zero_left] at htime
 
 end PseudoRiemannian.RobertsonWalker

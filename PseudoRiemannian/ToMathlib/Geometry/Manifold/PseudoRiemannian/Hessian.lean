@@ -58,9 +58,9 @@ theorem cov_gradient (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
 /-- Pairing the covariant derivative of the gradient recovers the scalar Hessian. -/
 theorem hessian_eq_inner_cov_gradient (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (u v : TangentSpace I x) :
-    cov.hessian (trivial I M ℝ) f x u v = inner ℝ (cov (gradient I f) x u) v := by
+    cov.hessian (trivial I M ℝ) f x u v = pseudoInner ℝ (cov (gradient I f) x u) v := by
   simp only [hcov.cov_gradient hf, ContinuousLinearMap.comp_apply,
-    PseudoInnerProductSpace.inner_sharpL_left]
+    PseudoInnerProductSpace.pseudoInner_sharpL_left]
 
 /-- The Laplacian is the metric trace of the Hessian (O'Neill, after Definition 3.50:
 `Δf = C₁₂(H^f)`), the inverse-metric trace of the covariant Hessian. -/

@@ -61,10 +61,10 @@ in `B` and `f² g_F(w, w) ≤ -g_B(a, a)`, so `|dζ(w)| ≤ dτ(a)`. -/
 theorem IsWarpedProduct.causalRel_le (hW : IsWarpedProduct IB IF F f)
     {TB : Π b : B, TangentSpace IB b} {τ : B → ℝ} {ζ : F → ℝ}
     (hτ : ContMDiff IB 𝓘(ℝ) 1 τ) (hζ : ContMDiff IF 𝓘(ℝ) 1 ζ)
-    (hF : ∀ (p : F) (w : TangentSpace IF p), 0 ≤ inner ℝ w w)
-    (hdζ : ∀ (p : F) (w : TangentSpace IF p), mvfderiv IF ζ p w ^ 2 ≤ inner ℝ w w)
+    (hF : ∀ (p : F) (w : TangentSpace IF p), 0 ≤ pseudoInner ℝ w w)
+    (hdζ : ∀ (p : F) (w : TangentSpace IF p), mvfderiv IF ζ p w ^ 2 ≤ pseudoInner ℝ w w)
     (hdτ : ∀ (b : B) (v : TangentSpace IB b), IsFutureCausal (TB b) v →
-      0 ≤ mvfderiv IB τ b v ∧ -inner ℝ v v ≤ f b ^ 2 * mvfderiv IB τ b v ^ 2)
+      0 ≤ mvfderiv IB τ b v ∧ -pseudoInner ℝ v v ≤ f b ^ 2 * mvfderiv IB τ b v ^ 2)
     {p q : B × F} (h : CausalRel (IB.prod IF) (liftB IB IF TB) p q) :
     τ p.1 + ζ p.2 ≤ τ q.1 + ζ q.2 := by
   refine CausalRel.le_of_mvfderiv_nonneg (I := IB.prod IF)
@@ -81,23 +81,24 @@ theorem IsWarpedProduct.causalRel_le (hW : IsWarpedProduct IB IF F f)
     rw [show (fun y : B × F ↦ τ y.1 + ζ y.2) = (fun y ↦ τ y.1) + (fun y ↦ ζ y.2) from rfl,
       mvfderiv_add hτx hζx, add_apply, mvfderiv_comp_fst, mvfderiv_comp_snd]
   rw [hd]
-  have huu : inner ℝ u u = inner ℝ a a + f x.1 ^ 2 * inner ℝ w w := hW.inner_eq x u u
-  have huT : inner ℝ u (liftB IB IF TB x) = inner ℝ a (TB x.1) := by
+  have huu : pseudoInner ℝ u u = pseudoInner ℝ a a + f x.1 ^ 2 * pseudoInner ℝ w w :=
+    hW.inner_eq x u u
+  have huT : pseudoInner ℝ u (liftB IB IF TB x) = pseudoInner ℝ a (TB x.1) := by
     rw [hW.inner_eq x u, mfderiv_fst_liftB, mfderiv_snd_liftB,
-      PseudoInnerProductSpace.inner_zero_right, mul_zero, add_zero]
+      pseudoInner_zero_right, mul_zero, add_zero]
   have hw0 := hF x.2 w
   have hf2 : 0 < f x.1 ^ 2 := pow_pos (hW.pos x.1) 2
-  have haT : inner ℝ a (TB x.1) < 0 := huT ▸ hu.2
-  have haa : inner ℝ a a ≤ 0 := by
+  have haT : pseudoInner ℝ a (TB x.1) < 0 := huT ▸ hu.2
+  have haa : pseudoInner ℝ a a ≤ 0 := by
     have := hu.1.1
     nlinarith
   have ha : IsFutureCausal (TB x.1) a := ⟨⟨haa, fun h0 ↦ by
-    rw [h0, PseudoInnerProductSpace.inner_zero_left] at haT
+    rw [h0, pseudoInner_zero_left] at haT
     exact lt_irrefl 0 haT⟩, haT⟩
   obtain ⟨h1, h2⟩ := hdτ x.1 a ha
-  have hww : inner ℝ w w ≤ mvfderiv IB τ x.1 a ^ 2 := by
+  have hww : pseudoInner ℝ w w ≤ mvfderiv IB τ x.1 a ^ 2 := by
     have := hu.1.1
-    have h3 : f x.1 ^ 2 * inner ℝ w w ≤ f x.1 ^ 2 * mvfderiv IB τ x.1 a ^ 2 := by linarith
+    have h3 : f x.1 ^ 2 * pseudoInner ℝ w w ≤ f x.1 ^ 2 * mvfderiv IB τ x.1 a ^ 2 := by linarith
     exact le_of_mul_le_mul_left h3 hf2
   have h4 := (hdζ x.2 w).trans hww
   nlinarith [sq_nonneg (mvfderiv IB τ x.1 a + mvfderiv IF ζ x.2 w)]

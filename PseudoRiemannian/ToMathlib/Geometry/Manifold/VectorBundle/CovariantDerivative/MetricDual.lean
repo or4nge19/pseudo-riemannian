@@ -53,13 +53,13 @@ local notation "Tη% " η =>
 /-- The pairing of `∇_u (η♯)` with `v` is the dual covariant derivative `(∇_u η)(v)`. -/
 theorem inner_cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     (hη : MDiffAt (Tη% η) x) (u : TangentSpace I x) (v : V x) :
-    inner ℝ (cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x u) v =
+    pseudoInner ℝ (cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x u) v =
       cov.homBundle (trivial I M ℝ) η x u v := by
   have hsharp := hη.sharpL_bundle
   have hv := mdifferentiableAt_extend I F v
   have h := hcov.mvfderiv_inner_eq (fun _ ↦ u) hsharp hv
   rw [homBundle_apply_eq_extend cov (trivial I M ℝ) hη u, trivial_apply]
-  simp only [PseudoInnerProductSpace.inner_sharpL_left, extend_apply_self] at h
+  simp only [PseudoInnerProductSpace.pseudoInner_sharpL_left, extend_apply_self] at h
   linarith
 
 /-- Raising an index commutes with a metric connection: `∇_u (η♯) = (∇_u η)♯`. -/
@@ -67,10 +67,10 @@ theorem cov_sharpL_apply {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
     (hη : MDiffAt (Tη% η) x) (u : TangentSpace I x) :
     cov (fun y ↦ PseudoInnerProductSpace.sharpL (V y) (η y)) x u =
       PseudoInnerProductSpace.sharpL (V x) (cov.homBundle (trivial I M ℝ) η x u) := by
-  apply (PseudoInnerProductSpace.flatEquiv (V x)).injective
+  apply (PseudoInnerProductSpace.flatEquiv ℝ (V x)).injective
   ext v
   simp only [PseudoInnerProductSpace.flatEquiv_apply,
-    PseudoInnerProductSpace.inner_sharpL_left]
+    PseudoInnerProductSpace.pseudoInner_sharpL_left]
   exact hcov.inner_cov_sharpL hη u v
 
 /-- Raising an index commutes with a metric connection: `∇(η♯) = ♯ ∘ ∇η`. -/
@@ -85,29 +85,30 @@ theorem cov_sharpL {η : (x : M) → V x →L[ℝ] ℝ} {x : M}
 /-- Lowering an index commutes with a metric connection: `∇_z σ♭ = (∇_z σ)♭`. -/
 theorem homBundle_flat {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T% σ) x)
     (z : TangentSpace I x) :
-    cov.homBundle (trivial I M ℝ) (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (σ y)) x z =
-      PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (cov σ x z) := by
-  have h := hcov.cov_sharpL_apply hσ.innerSL_bundle z
+    cov.homBundle (trivial I M ℝ) (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 :=
+      ℝ) (σ y)) x z =
+      PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (cov σ x z) := by
+  have h := hcov.cov_sharpL_apply hσ.pseudoInnerSL_bundle z
   have hfun : (fun y ↦ PseudoInnerProductSpace.sharpL (V y)
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (σ y))) = σ :=
-    funext fun y ↦ PseudoInnerProductSpace.sharpL_innerSL _
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (σ y))) = σ :=
+    funext fun y ↦ PseudoInnerProductSpace.sharpL_pseudoInnerSL _
   rw [hfun] at h
-  rw [h, PseudoInnerProductSpace.innerSL_sharpL]
+  rw [h, PseudoInnerProductSpace.pseudoInnerSL_sharpL]
 
 omit [∀ x, T2Space (V x)] [∀ x, FiniteDimensional ℝ (V x)] in
 /-- For a metric connection, a section `σ` with `⟪σ, σ⟫` constant near `x` satisfies
 `⟪∇_z σ, σ⟫ = 0` at `x`. -/
 theorem inner_cov_self_eq_zero {σ : (x : M) → V x} {x : M} (hσ : MDiffAt (T% σ) x) {c : ℝ}
-    (hσσ : ∀ᶠ y in 𝓝 x, inner ℝ (σ y) (σ y) = c) (z : TangentSpace I x) :
-    inner ℝ (cov σ x z) (σ x) = 0 := by
+    (hσσ : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (σ y) (σ y) = c) (z : TangentSpace I x) :
+    pseudoInner ℝ (cov σ x z) (σ x) = 0 := by
   have h := hcov.mvfderiv_inner_eq (fun _ ↦ z) hσ hσ
-  have h0 : mvfderiv I (fun y ↦ inner ℝ (σ y) (σ y)) x z = 0 := by
-    change mfderiv I 𝓘(ℝ) (fun y ↦ inner ℝ (σ y) (σ y)) x z = 0
+  have h0 : mvfderiv I (fun y ↦ pseudoInner ℝ (σ y) (σ y)) x z = 0 := by
+    change mfderiv I 𝓘(ℝ) (fun y ↦ pseudoInner ℝ (σ y) (σ y)) x z = 0
     rw [Filter.EventuallyEq.mfderiv_eq hσσ, mfderiv_const]
     rfl
   rw [h0] at h
   beta_reduce at h
-  rw [PseudoInnerProductSpace.inner_comm (σ x)] at h
+  rw [real_pseudoInner_comm _ (σ x)] at h
   linarith
 
 end CovariantDerivative.IsPseudoMetricCompatible

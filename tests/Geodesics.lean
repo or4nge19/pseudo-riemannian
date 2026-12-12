@@ -123,9 +123,9 @@ example (p v : P) : (pseudoLeviCivitaConnection I P).geodesicDomain ⟨p, v⟩ =
 /-- **The Gauss lemma applies to Minkowski space** (O'Neill, Lemma 5.1), for the library's
 `pseudoLeviCivitaConnection`, of index one. -/
 example (p : P) : ∃ r > (0 : ℝ), ∀ v ∈ Metric.ball (0 : P) r, ∀ w : P,
-    inner ℝ (mfderiv I I (fun u : P ↦ (pseudoLeviCivitaConnection I P).exp ⟨p, u⟩) v v)
+    pseudoInner ℝ (mfderiv I I (fun u : P ↦ (pseudoLeviCivitaConnection I P).exp ⟨p, u⟩) v v)
         (mfderiv I I (fun u : P ↦ (pseudoLeviCivitaConnection I P).exp ⟨p, u⟩) v w) =
-      inner ℝ (show TangentSpace I p from v) (show TangentSpace I p from w) := by
+      pseudoInner ℝ (show TangentSpace I p from v) (show TangentSpace I p from w) := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
   exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     _).exists_inner_mfderiv_exp (n := 2)
@@ -157,7 +157,7 @@ theorem comoving_smooth (x : ℝ) (n : ℕ∞ω) : ContMDiff 𝓘(ℝ) I n (como
 
 variable {ip : ∀ p : P, PseudoInnerProductSpace ℝ (TangentSpace I p)} {a : ℝ → ℝ}
   (hg : ∀ (p : P) (u v : TangentSpace I p),
-    inner ℝ u v = warpedForm a p (fromTangentSpace p u) (fromTangentSpace p v))
+    pseudoInner ℝ u v = warpedForm a p (fromTangentSpace p u) (fromTangentSpace p v))
 
 include hg
 

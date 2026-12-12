@@ -100,7 +100,7 @@ example [T2Space B] [T2Space F] (x : B × F) :
         2 * Module.finrank ℝ EF * (pseudoLeviCivitaConnection IB B).laplacian f x.1 / f x.1 +
         (pseudoLeviCivitaConnection IF F).scalarCurvature x.2 / f x.1 ^ 2 -
         Module.finrank ℝ EF * (Module.finrank ℝ EF - 1) *
-          inner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
+          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
   let _ := (smoothWarpedMetric (IF := IF) (F := F) hf hf0).toPseudoInnerProductSpace
   have := contMDiffCovariantDerivative_one (IB.prod IF) (B × F)
   have := contMDiffCovariantDerivative_one IB B
@@ -150,12 +150,13 @@ example (hd : Module.finrank ℝ EF = 3) (t : TangentSpace IB x.1) (hRicB : covB
 omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
 /-- FLRW: the fibre block is `(2K + a ä + 2 ȧ²) g_F`. -/
-example (hd : Module.finrank ℝ EF = 3) (hRicF : ∀ v w, covF.ricci x.2 v w = 2 * K * inner ℝ v w)
+example (hd : Module.finrank ℝ EF = 3) (hRicF : ∀ v w,
+    covF.ricci x.2 v w = 2 * K * pseudoInner ℝ v w)
     (hbox : covB.laplacian a x.1 = -a'')
-    (hgrad : inner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2)
+    (hgrad : pseudoInner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2)
     (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
-      (2 * K + a x.1 * a'' + 2 * a' ^ 2) * inner ℝ v w := by
+      (2 * K + a x.1 * a'' + 2 * a' ^ 2) * pseudoInner ℝ v w := by
   rw [hW.ricci_inrT_inrT hcov hcovB hcovF ha, hRicF, hW.inner_inrT_inrT, hbox, hgrad, hd]
   field_simp [hW.ne_zero x.1]
   push_cast
@@ -164,7 +165,7 @@ example (hd : Module.finrank ℝ EF = 3) (hRicF : ∀ v w, covF.ricci x.2 v w = 
 /-- FLRW: `scal = 6 (ä / a + (ȧ² + K) / a²)`. -/
 example (hd : Module.finrank ℝ EF = 3) (hscalB : covB.scalarCurvature x.1 = 0)
     (hscalF : covF.scalarCurvature x.2 = 6 * K) (hbox : covB.laplacian a x.1 = -a'')
-    (hgrad : inner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2) :
+    (hgrad : pseudoInner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2) :
     cov.scalarCurvature x = 6 * (a'' / a x.1 + (a' ^ 2 + K) / a x.1 ^ 2) := by
   rw [hW.scalarCurvature_eq hcov hcovB hcovF ha, hscalB, hscalF, hbox, hgrad, hd]
   field_simp [hW.ne_zero x.1]
@@ -174,10 +175,10 @@ example (hd : Module.finrank ℝ EF = 3) (hscalB : covB.scalarCurvature x.1 = 0)
 omit [ContMDiffVectorBundle 2 EF (TangentSpace IF : F → Type _) IF]
   [ContMDiffCovariantDerivative covF 1] in
 /-- `1 + 1` FLRW, horizontal block: `Ric = (ä / a) g`, as in the coordinate computation. -/
-example (hd : Module.finrank ℝ EF = 1) (t : TangentSpace IB x.1) (ht : inner ℝ t t = -1)
+example (hd : Module.finrank ℝ EF = 1) (t : TangentSpace IB x.1) (ht : pseudoInner ℝ t t = -1)
     (hRicB : covB.ricci x.1 t t = 0) (hH : (covB.hessian (trivial IB B ℝ) a x.1 t t : ℝ) = a'') :
     cov.ricci x (inlT IB IF x t) (inlT IB IF x t) =
-      a'' / a x.1 * inner ℝ (inlT IB IF x t) (inlT IB IF x t) := by
+      a'' / a x.1 * pseudoInner ℝ (inlT IB IF x t) (inlT IB IF x t) := by
   rw [hW.ricci_inlT_inlT hcov hcovB hcovF ha, hRicB, hH, hd, hW.inner_inlT_inlT, ht]
   push_cast
   ring
@@ -188,7 +189,7 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
 example (hd : Module.finrank ℝ EF = 1) (hRicF : ∀ v w, covF.ricci x.2 v w = 0)
     (hbox : covB.laplacian a x.1 = -a'') (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
-      a'' / a x.1 * inner ℝ (inrT IB IF x v) (inrT IB IF x w) := by
+      a'' / a x.1 * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) := by
   rw [hW.ricci_inrT_inrT hcov hcovB hcovF ha, hRicF, hbox, hd]
   field_simp [hW.ne_zero x.1]
   push_cast

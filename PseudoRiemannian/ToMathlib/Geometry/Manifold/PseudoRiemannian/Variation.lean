@@ -97,11 +97,11 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 omit [IsManifold I 2 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- The metric, read as the field of real bilinear maps `♭`, is the field `innerSL`. -/
-theorem flatEquiv_section_eq_innerSL :
-    (fun z : M ↦ (flatEquiv (TangentSpace I z) :
+/-- The metric, read as the field of real bilinear maps `♭`, is the field `pseudoInnerSL`. -/
+theorem flatEquiv_section_eq_pseudoInnerSL :
+    (fun z : M ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
       TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) =
-      fun z ↦ (innerSL (𝕜 := ℝ) (E := TangentSpace I z)) :=
+      fun z ↦ (pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I z)) :=
   funext fun _ ↦ coe_flatEquiv
 
 omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
@@ -109,9 +109,10 @@ omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
 theorem mdifferentiableAt_flatEquiv (y : M) :
     MDiffAt (fun z : M ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
       (E := fun z ↦ TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) z
-      (flatEquiv (TangentSpace I z) : TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) y := by
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm : TangentSpace I z →L[ℝ]
+        TangentSpace I z →L[ℝ] ℝ)) y := by
   simp_rw [coe_flatEquiv]
-  exact mdifferentiableAt_innerSL y
+  exact mdifferentiableAt_pseudoInnerSL y
 
 /-- The derivative of a perturbed metric for a metric connection: `∇(g + s h) = s ∇h` at a
 point where `h` is differentiable. -/
@@ -119,7 +120,7 @@ theorem IsPseudoMetricCompatible.homBundle_flatEquiv_add_smul
     (hcov : cov.IsPseudoMetricCompatible) {y : M}
     (hh : MDiffAt (TB% h) y) (s : ℝ) :
     cov.homBundle (cov.homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y =
       s • cov.homBundle (cov.homBundle (trivial I M ℝ)) h y := by
   have hg := mdifferentiableAt_flatEquiv (I := I) y
@@ -128,10 +129,10 @@ theorem IsPseudoMetricCompatible.homBundle_flatEquiv_add_smul
     hg hsh
   have hsmul :=
     (cov.homBundle (cov.homBundle (trivial I M ℝ))).isCovariantDerivativeOnUniv.smul_const s hh
-  have hpar := hcov.homBundle_innerSL y
-  rw [← flatEquiv_section_eq_innerSL] at hpar
+  have hpar := hcov.homBundle_pseudoInnerSL y
+  rw [← flatEquiv_section_eq_pseudoInnerSL] at hpar
   change cov.homBundle (cov.homBundle (trivial I M ℝ))
-    ((fun z ↦ (flatEquiv (TangentSpace I z) :
+    ((fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
       TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) + s • h) y = _
   rw [hadd, hsmul, hpar, zero_add]
 
@@ -143,7 +144,7 @@ theorem IsPseudoMetricCompatible.difference_add_smul_sharpL_eq
     (hcov : cov.IsPseudoMetricCompatible) {y : M}
     (hT : cov.torsion y = 0) (hT' : cov'.torsion y = 0) {s : ℝ}
     (hpar : cov'.homBundle (cov'.homBundle (trivial I M ℝ))
-      (fun z ↦ (flatEquiv (TangentSpace I z) :
+      (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
         TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0)
     (hh : MDiffAt (TB% h) y) (hsymm : ∀ a b, h y a b = h y b a) (X Y : TangentSpace I y) :
     cov'.difference cov y Y X + s • sharpL (TangentSpace I y) (h y (cov'.difference cov y Y X)) =
@@ -151,21 +152,22 @@ theorem IsPseudoMetricCompatible.difference_add_smul_sharpL_eq
   have hg := mdifferentiableAt_flatEquiv (I := I) y
   have hsh : MDiffAt (TB% (s • h)) y := mdifferentiableAt_const.smul_section hh
   have hB := mdifferentiableAt_add_section hg hsh
-  have hBsymm : ∀ a b, ((flatEquiv (TangentSpace I y) :
+  have hBsymm : ∀ a b, (((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) a b =
-      ((flatEquiv (TangentSpace I y) :
+      (((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) b a := fun a b ↦ by
-    simp [PseudoInnerProductSpace.inner_comm a b, hsymm a b]
-  have hK := cov.apply_difference_eq_koszul cov' (B := fun z ↦ (flatEquiv (TangentSpace I z) :
+    simp [real_pseudoInner_comm b a, hsymm a b]
+  have hK := cov.apply_difference_eq_koszul cov' (B :=
+    fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
     TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) hB hBsymm hpar
     (by rw [hT, hT']) X Y
   rw [hcov.homBundle_flatEquiv_add_smul hh] at hK
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   have hδ := inner_leviCivitaVariation (cov := cov) h y X Y w
   simp only [smul_apply, smul_eq_mul, add_apply, coe_flatEquiv_apply] at hK
-  rw [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.real_inner_smul_left,
-    inner_sharpL_left, hδ]
+  rw [pseudoInner_sub_left, pseudoInner_add_left,
+    real_pseudoInner_smul_left, real_pseudoInner_smul_left,
+    pseudoInner_sharpL_left, hδ]
   linear_combination hK w
 
 /-- The converse of the Koszul identity for a perturbed metric: if `∇` is a metric connection,
@@ -179,19 +181,19 @@ theorem IsPseudoMetricCompatible.homBundle_flatEquiv_add_smul_eq_zero
       s • sharpL (TangentSpace I y) (h y (cov'.difference cov y Y X)) =
         s • cov.leviCivitaVariation h y Y X) :
     cov'.homBundle (cov'.homBundle (trivial I M ℝ))
-      (fun z ↦ (flatEquiv (TangentSpace I z) :
+      (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
         TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
   have hg := mdifferentiableAt_flatEquiv (I := I) y
   have hsh : MDiffAt (TB% (s • h)) y := mdifferentiableAt_const.smul_section hh
   refine cov.homBundle_bilin_eq_zero_of_koszul cov' (mdifferentiableAt_add_section hg hsh) ?_
     fun u v w ↦ ?_
   · filter_upwards [hsymm] with z hz a b
-    simp [PseudoInnerProductSpace.inner_comm a b, hz a b]
+    simp [real_pseudoInner_comm b a, hz a b]
   · rw [hcov.homBundle_flatEquiv_add_smul hh]
     have hδ := inner_leviCivitaVariation (cov := cov) h y u v w
-    have hDw := congrArg (fun z ↦ inner ℝ z w) (hD u v)
-    simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.real_inner_smul_left,
-      inner_sharpL_left, hδ] at hDw
+    have hDw := congrArg (fun z ↦ pseudoInner ℝ z w) (hD u v)
+    simp only [pseudoInner_add_left, real_pseudoInner_smul_left,
+      pseudoInner_sharpL_left, hδ] at hDw
     simp only [smul_apply, smul_eq_mul, add_apply, coe_flatEquiv_apply]
     linear_combination hDw
 
@@ -272,7 +274,7 @@ theorem IsPseudoLeviCivitaConnection.eventually_difference_eq_smul
     (hh : MDiffAt (TB% h) x) (hsymm : ∀ a b, h x a b = h x b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), (covs s).torsion x = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) x = 0) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ∀ X Y : TangentSpace I x, (covs s).difference cov x Y X =
       s • (ContinuousLinearMap.id ℝ (TangentSpace I x) +
@@ -305,7 +307,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_difference (hcov : cov.IsPseudoL
     (hh : MDiffAt (TB% h) x) (hsymm : ∀ a b, h x a b = h x b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), (covs s).torsion x = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) x = 0)
     (X Y : TangentSpace I x) :
     HasDerivAt (fun s ↦ (covs s).difference cov x Y X) (cov.leviCivitaVariation h x Y X) 0 := by
@@ -345,7 +347,7 @@ theorem IsPseudoLeviCivitaConnection.eventually_homBundle_difference_eq_smul
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ∀ u v w : TangentSpace I x,
       cov.homBundle (cov.homBundle cov) ((covs s).difference cov) x u w v =
@@ -436,7 +438,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_homBundle_difference
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0)
     (u v w : TangentSpace I x) :
     HasDerivAt (fun s ↦ cov.homBundle (cov.homBundle cov) ((covs s).difference cov) x u w v)
@@ -480,7 +482,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_curvatureTensor
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0)
     (u v w : TangentSpace I x) :
     HasDerivAt (fun s ↦ (covs s).curvatureTensor x u v w)
@@ -547,7 +549,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_ricci (hcov : cov.IsPseudoLeviCi
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0)
     (v w : TangentSpace I x) :
     HasDerivAt (fun s ↦ (covs s).ricci x v w)
@@ -562,14 +564,14 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_ricci (hcov : cov.IsPseudoLeviCi
   let c : Fin (Module.finrank ℝ (TangentSpace I x)) → TangentSpace I x := fun i ↦
     sharpL (TangentSpace I x) (LinearMap.toContinuousLinearMap (b.coord i))
   have hfun : (fun s ↦ (covs s).ricci x v w) =
-      fun s ↦ ∑ i, innerSL (𝕜 := ℝ) (c i) ((covs s).curvatureTensor x (b i) v w) := by
+      fun s ↦ ∑ i, pseudoInnerSL (𝕜 := ℝ) (c i) ((covs s).curvatureTensor x (b i) v w) := by
     funext s
     rw [ricci_apply, trace_eq_sum_inner b]
-    simp only [innerSL_apply, LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [pseudoInnerSL_apply, LinearMap.coe_mk, AddHom.coe_mk]
     rfl
   rw [hfun, trace_eq_sum_inner b]
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, ← innerSL_apply (𝕜 := ℝ)]
-  exact HasDerivAt.fun_sum fun i _ ↦ (innerSL (𝕜 := ℝ) (c i)).comp_hasDerivAt
+  simp only [LinearMap.coe_mk, AddHom.coe_mk, ← pseudoInnerSL_apply (𝕜 := ℝ)]
+  exact HasDerivAt.fun_sum fun i _ ↦ (pseudoInnerSL (𝕜 := ℝ) (c i)).comp_hasDerivAt
     (hcov.hasDerivAt_curvatureTensor hh hsymm hcovs (b i) v w)
 
 end Curvature
@@ -635,7 +637,7 @@ theorem IsPseudoLeviCivitaConnection.leviCivita_of_difference_eq
       s • (sharpL (TangentSpace I y)).comp (h y)).IsInvertible)
     (hD : cov'.difference cov y = cov.leviCivitaDifference h s y) :
     cov'.torsion y = 0 ∧ cov'.homBundle (cov'.homBundle (trivial I M ℝ))
-      (fun z ↦ (flatEquiv (TangentSpace I z) :
+      (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
         TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
   refine ⟨?_, hcov.isPseudoMetricCompatible.homBundle_flatEquiv_add_smul_eq_zero hh hsymm
     fun X Y ↦ ?_⟩
@@ -660,7 +662,7 @@ theorem IsPseudoLeviCivitaConnection.exists_leviCivita_family
       ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
         (covs s).difference cov y = cov.leviCivitaDifference h s y ∧ (covs s).torsion y = 0 ∧
         (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-          (fun z ↦ (flatEquiv (TangentSpace I z) :
+          (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
             TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
   have key (s : ℝ) : ∃ c : CovariantDerivative I E (TangentSpace I : M → Type _),
       ContMDiffCovariantDerivative c 1 ∧ ((ContinuousLinearMap.id ℝ (TangentSpace I x) +
@@ -704,7 +706,7 @@ noncomputable def leviCivitaFamily
       ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
         (covs s).difference cov y = cov.leviCivitaDifference h s y ∧ (covs s).torsion y = 0 ∧
         (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-          (fun z ↦ (flatEquiv (TangentSpace I z) :
+          (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
             TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0
   then H.choose else fun _ ↦ cov
 
@@ -716,7 +718,7 @@ instance instContMDiffCovariantDerivativeLeviCivitaFamily (s : ℝ) :
       ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
         (covs s).difference cov y = cov.leviCivitaDifference h s y ∧ (covs s).torsion y = 0 ∧
         (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-          (fun z ↦ (flatEquiv (TangentSpace I z) :
+          (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
             TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0
   · rw [leviCivitaFamily, dite_eq_left H]
     exact H.choose_spec.1 s
@@ -733,7 +735,7 @@ theorem IsPseudoLeviCivitaConnection.eventually_leviCivitaFamily
       (cov.leviCivitaFamily h x s).difference cov y = cov.leviCivitaDifference h s y ∧
       (cov.leviCivitaFamily h x s).torsion y = 0 ∧
       (cov.leviCivitaFamily h x s).homBundle ((cov.leviCivitaFamily h x s).homBundle
-        (trivial I M ℝ)) (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (trivial I M ℝ)) (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
   have H := hcov.exists_leviCivita_family hh hsymm
   rw [leviCivitaFamily, dite_eq_left H]
@@ -746,7 +748,7 @@ theorem IsPseudoLeviCivitaConnection.eventually_leviCivita_leviCivitaFamily
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
     ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (cov.leviCivitaFamily h x s).torsion y = 0 ∧
       (cov.leviCivitaFamily h x s).homBundle ((cov.leviCivitaFamily h x s).homBundle
-        (trivial I M ℝ)) (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (trivial I M ℝ)) (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 :=
   (hcov.eventually_leviCivitaFamily hh hsymm).mono fun _ hs ↦ hs.mono fun _ hy ↦ hy.2
 
@@ -807,7 +809,7 @@ theorem IsPseudoMetricCompatible.metricTrace_leviCivitaVariation
     {y : M} (hh : MDiffAt (TB% h) y) (hsymm : ∀ᶠ z in 𝓝 y, ∀ a b, h z a b = h z b a)
     (Z : TangentSpace I y) :
     metricTrace ((ContinuousLinearMap.postcomp (TangentSpace I y)
-        (innerSL (𝕜 := ℝ) Z)).comp (cov.leviCivitaVariation h y)) =
+        (pseudoInnerSL (𝕜 := ℝ) Z)).comp (cov.leviCivitaVariation h y)) =
       cov.divergenceBilin h y Z - 2⁻¹ * mvfderiv I (fun z ↦ metricTrace (h z)) y Z := by
   have : FiniteDimensional ℝ (TangentSpace I y) := inferInstanceAs (FiniteDimensional ℝ E)
   set Dh := cov.homBundle (cov.homBundle (trivial I M ℝ)) h y with hDh
@@ -819,7 +821,7 @@ theorem IsPseudoMetricCompatible.metricTrace_leviCivitaVariation
   have hdiv : cov.divergenceBilin h y Z = ∑ j, Dh (b j) (c j) Z := by
     rw [divergenceBilin_apply, trace_eq_sum_inner b]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, inner_sharpL_right]
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, pseudoInner_sharpL_right]
     exact hcomm _ _ _
   have hswap : ∑ j, Dh (c j) (b j) Z = ∑ j, Dh (b j) (c j) Z := by
     let T : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
@@ -847,8 +849,9 @@ theorem IsPseudoMetricCompatible.metricTrace_leviCivitaVariation
     rw [hcov.mvfderiv_metricTrace hh Z, metricTrace_eq_sum b]
     exact Finset.sum_congr rfl fun j _ ↦ hcomm _ _ _
   rw [metricTrace_eq_sum b, hdiv, htr]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.postcomp_apply, innerSL_apply,
-    PseudoInnerProductSpace.inner_comm Z, inner_leviCivitaVariation, ← hDh]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.postcomp_apply,
+    pseudoInnerSL_apply,
+    real_pseudoInner_comm _ Z, inner_leviCivitaVariation, ← hDh]
   change ∑ j, (Dh (c j) (b j) Z + Dh (b j) (c j) Z - Dh Z (c j) (b j)) / 2 = _
   rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_add_distrib, hswap]
   ring
@@ -919,9 +922,9 @@ theorem IsPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation
     (hcov : cov.IsPseudoMetricCompatible)
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) (u Z : TangentSpace I x) :
-    metricTrace ((ContinuousLinearMap.postcomp (TangentSpace I x) (innerSL (𝕜 := ℝ) Z)).comp
+    metricTrace ((ContinuousLinearMap.postcomp (TangentSpace I x) (pseudoInnerSL (𝕜 := ℝ) Z)).comp
         (cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x u)) =
-      inner ℝ Z (cov ((fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) -
+      pseudoInner ℝ Z (cov ((fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) -
         (2 : ℝ)⁻¹ • PseudoRiemannian.gradient I (fun y ↦ metricTrace (h y))) x u) := by
   set f : M → ℝ := fun y ↦ metricTrace (h y) with hf
   set V : Π y : M, TangentSpace I y := (fun y ↦ sharpL (TangentSpace I y)
@@ -949,7 +952,7 @@ theorem IsPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation
   set Z' := extend E Z
   have hZ : MDiffAt (T% Z') x := mdifferentiableAt_extend I E Z
   let L : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ := fun y ↦
-    (ContinuousLinearMap.postcomp (TangentSpace I y) (innerSL (𝕜 := ℝ) (Z' y))).comp
+    (ContinuousLinearMap.postcomp (TangentSpace I y) (pseudoInnerSL (𝕜 := ℝ) (Z' y))).comp
       (cov.leviCivitaVariation h y)
   have hL : MDiffAt (TB% L) x := by
     let W := U ∩ interior W₀
@@ -961,25 +964,25 @@ theorem IsPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation
         (hZW₀.mono (hs'.trans (inter_subset_right.trans interior_subset))).of_le (by norm_num)
       have hδs := (hδU.mono (hs'.trans inter_subset_left)).clm_bundle_apply₂
         (ha.of_le (by norm_num)) (hb.of_le (by norm_num))
-      exact (hZs.innerSL_bundle.clm_bundle_apply hδs).congr fun y _ ↦ rfl
+      exact (hZs.pseudoInnerSL_bundle.clm_bundle_apply hδs).congr fun y _ ↦ rfl
     exact ((hLW x hxW).contMDiffAt (hW.mem_nhds hxW)).mdifferentiableAt one_ne_zero
-  have hnear : (fun y ↦ inner ℝ (Z' y) (V y)) =ᶠ[𝓝 x] fun y ↦ metricTrace (L y) := by
+  have hnear : (fun y ↦ pseudoInner ℝ (Z' y) (V y)) =ᶠ[𝓝 x] fun y ↦ metricTrace (L y) := by
     filter_upwards [hh, eventually_eventually_nhds.mpr hsymm] with y hhy hsy
     rw [hcov.metricTrace_leviCivitaVariation (hhy.mdifferentiableAt (by norm_num)) hsy]
-    simp [hV, PseudoInnerProductSpace.inner_sub_right, inner_sharpL_right,
+    simp [hV, pseudoInner_sub_right, pseudoInner_sharpL_right,
       PseudoRiemannian.inner_gradient_right, hf]
   -- Differentiate both sides along `u`.
   have hd1 := hcov.mvfderiv_inner_eq (fun _ ↦ u) hZ hVd
   have hd2 := hcov.mvfderiv_metricTrace hL u
-  have hd : mvfderiv I (fun y ↦ inner ℝ (Z' y) (V y)) x u =
+  have hd : mvfderiv I (fun y ↦ pseudoInner ℝ (Z' y) (V y)) x u =
       mvfderiv I (fun y ↦ metricTrace (L y)) x u := by
     rw [hnear.mvfderiv_eq]
   rw [hd, hd2] at hd1
   -- The derivative of `L`.
   have hLder : cov.homBundle (cov.homBundle (trivial I M ℝ)) L x u =
-      (ContinuousLinearMap.postcomp (TangentSpace I x) (innerSL (𝕜 := ℝ) (cov Z' x u))).comp
+      (ContinuousLinearMap.postcomp (TangentSpace I x) (pseudoInnerSL (𝕜 := ℝ) (cov Z' x u))).comp
         (cov.leviCivitaVariation h x) +
-      (ContinuousLinearMap.postcomp (TangentSpace I x) (innerSL (𝕜 := ℝ) Z)).comp
+      (ContinuousLinearMap.postcomp (TangentSpace I x) (pseudoInnerSL (𝕜 := ℝ) Z)).comp
         (cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x u) := by
     ext a c
     have ha := mdifferentiableAt_extend I E a
@@ -990,15 +993,15 @@ theorem IsPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation
     simp only [extend_apply_self] at e1 e2 e3
     rw [e1, trivial_apply]
     simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.postcomp_apply,
-      innerSL_apply, add_apply] at e3 ⊢
+      pseudoInnerSL_apply, add_apply] at e3 ⊢
     have hZx : Z' x = Z := extend_apply_self _ _
     rw [e3, e2, hZx]
-    simp only [PseudoInnerProductSpace.inner_sub_right]
+    simp only [pseudoInner_sub_right]
     ring
   rw [hLder, metricTrace_add, hcov.metricTrace_leviCivitaVariation hhx hsymm] at hd1
-  have hVx : inner ℝ (cov Z' x u) (V x) = cov.divergenceBilin h x (cov Z' x u) -
+  have hVx : pseudoInner ℝ (cov Z' x u) (V x) = cov.divergenceBilin h x (cov Z' x u) -
       2⁻¹ * mvfderiv I f x (cov Z' x u) := by
-    simp [hV, PseudoInnerProductSpace.inner_sub_right, inner_sharpL_right,
+    simp [hV, pseudoInner_sub_right, pseudoInner_sharpL_right,
       PseudoRiemannian.inner_gradient_right]
   simp only [Z', extend_apply_self] at hd1 hVx
   linarith [hVx]
@@ -1017,7 +1020,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0) :
     HasDerivAt (fun s ↦ metricTrace ((covs s).ricci x))
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
@@ -1073,11 +1076,11 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
   have hA : ∑ j, LinearMap.trace ℝ (TangentSpace I x) (L₁ j) = cov.divergence V x := by
     have h1 (j : Fin (Module.finrank ℝ (TangentSpace I x))) :
         LinearMap.trace ℝ (TangentSpace I x) (L₁ j) =
-          ∑ i, inner ℝ (c i) (DδΓ (b i) (c j) (b j)) := by
+          ∑ i, pseudoInner ℝ (c i) (DδΓ (b i) (c j) (b j)) := by
       rw [trace_eq_sum_inner b]
       rfl
     have h2 (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
-        ∑ j, inner ℝ (c i) (DδΓ (b i) (c j) (b j)) = inner ℝ (c i) (cov V x (b i)) := by
+        ∑ j, pseudoInner ℝ (c i) (DδΓ (b i) (c j) (b j)) = pseudoInner ℝ (c i) (cov V x (b i)) := by
       rw [← hcov.isPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation hh hsymm,
         metricTrace_eq_sum_swap b]
       simp [c, hDδΓ]
@@ -1111,10 +1114,10 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
-        ((((flatEquiv (TangentSpace I x) :
+        (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
             (covs s).ricci x).toLinearMap)
       (-metricInner (h x) (cov.ricci x) +
@@ -1161,7 +1164,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
     HasDerivAt (fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
-        ((((flatEquiv (TangentSpace I x) :
+        (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
             (cov.leviCivitaFamily h x s).ricci x).toLinearMap)
       (-metricInner (h x) (cov.ricci x) +

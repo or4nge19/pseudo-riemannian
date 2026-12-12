@@ -11,7 +11,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Riemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 
 /-!
 # The Levi-Civita connection
@@ -104,7 +104,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 lemma injective_inner_contMDiffAt_vectorField {n : ℕ∞ω} (x : M) :
     Function.Injective
       (fun X₀ : TangentSpace I x ↦
-        fun (Z : Π x, TangentSpace I x) (_ : CMDiffAt n (T% Z) x) ↦ inner ℝ X₀ (Z x)) :=
+        fun (Z : Π x, TangentSpace I x) (_ : CMDiffAt n (T% Z) x) ↦ pseudoInner ℝ X₀ (Z x)) :=
   injective_inner_contMDiffAt_section (E := TangentSpace I) I E n x
 
 end
@@ -141,7 +141,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (fun (x : M) ↦ TangentSpace 
 -- Local notation for pointwise inner products of vector fields.
 -- Note this does not cause ambiguity with the notation obtained
 -- with `open scoped RealInnerProductSpace`.
-local notation "⟪" X ", " Y "⟫" => fun x ↦ inner ℝ (X x) (Y x)
+local notation "⟪" X ", " Y "⟫" => fun x ↦ pseudoInner ℝ (X x) (Y x)
 
 namespace CovariantDerivative
 variable {x : M}
@@ -168,11 +168,11 @@ public lemma IsPseudoLeviCivitaConnection.apply_eq
   have eq2a := h.isPseudoMetricCompatible.mvfderiv_inner_eq Y hZ hX
   have eq3a := h.isPseudoMetricCompatible.mvfderiv_inner_eq Z hX hY
   -- use the torsion-freeness in three ways
-  have eq1b := congr(inner ℝ  (Y x) ($(h.2) x (X x) (Z x)))
-  have eq2b := congr(inner ℝ  (Z x) ($(h.2) x (Y x) (X x)))
-  have eq3b := congr(inner ℝ  (X x) ($(h.2) x (Z x) (Y x)))
+  have eq1b := congr(pseudoInner ℝ  (Y x) ($(h.2) x (X x) (Z x)))
+  have eq2b := congr(pseudoInner ℝ  (Z x) ($(h.2) x (Y x) (X x)))
+  have eq3b := congr(pseudoInner ℝ  (X x) ($(h.2) x (Z x) (Y x)))
   -- combine
-  simp (disch := fun_prop) [PseudoInnerProductSpace.inner_comm, torsion_apply] at *
+  simp (disch := fun_prop) [real_pseudoInner_comm, torsion_apply] at *
   linear_combination - (eq1a + eq1b + eq2a + eq2b - eq3a - eq3b) / 2
 
 /-- The **Koszul formula**, expressing the term `⟨∇ X Y, Z⟩` for all differentiable vector fields
@@ -183,11 +183,11 @@ are differentiating to be coming from a differentiable vector field. -/
 public lemma IsPseudoLeviCivitaConnection.apply_eq_extend
     (h : cov.IsPseudoLeviCivitaConnection) {x : M}
     (X₀ : TangentSpace I x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (cov Y x X₀) (Z x) =
+    pseudoInner ℝ (cov Y x X₀) (Z x) =
       (d% ⟪Y, Z⟫ x X₀ + d% ⟪Z, extend E X₀⟫ x (Y x) - d% ⟪extend E X₀, Y⟫ x (Z x)
       - ⟪Y, VectorField.mlieBracket I (extend E X₀) Z⟫ x
       - ⟪Z, VectorField.mlieBracket I Y (extend E X₀)⟫ x
-      + inner ℝ X₀ (VectorField.mlieBracket I Z Y x)) / 2 := by
+      + pseudoInner ℝ X₀ (VectorField.mlieBracket I Z Y x)) / 2 := by
   nth_rw 1 [← FiberBundle.extend_apply_self E X₀]
   simp_rw [h.apply_eq _ (mdifferentiableAt_extend _ _ X₀) hY hZ]
   simp
@@ -213,18 +213,18 @@ section existence
 
 theorem leviCivitaAuxOfMDiffAt_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (leviCivitaAuxOfMDiffAt I hY (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
+    pseudoInner ℝ (leviCivitaAuxOfMDiffAt I hY (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
   unfold leviCivitaAuxOfMDiffAt
   simp [TensorialAt.mkHom₂_apply _ _ hX hZ]
 
 theorem leviCivitaAux_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (leviCivitaAux I Y x (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
+    pseudoInner ℝ (leviCivitaAux I Y x (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
   simpa [leviCivitaAux, dite_eq_left hY] using leviCivitaAuxOfMDiffAt_apply_inner I hX hY hZ
 
 public theorem pseudoLeviCivitaConnection_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x) =
+    pseudoInner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x) =
       (d% ⟪Y, Z⟫ x (X x) + d% ⟪Z, X⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
       - ⟪Y, VectorField.mlieBracket I X Z⟫ x
       - ⟪Z, VectorField.mlieBracket I Y X⟫ x
@@ -233,12 +233,12 @@ public theorem pseudoLeviCivitaConnection_apply_inner
 
 public theorem pseudoLeviCivitaConnection_apply_inner_right
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    inner ℝ (X x) (pseudoLeviCivitaConnection I M Y x (Z x)) =
+    pseudoInner ℝ (X x) (pseudoLeviCivitaConnection I M Y x (Z x)) =
       (d% ⟪Y, X⟫ x (Z x) + d% ⟪X, Z⟫ x (Y x) - d% ⟪Z, Y⟫ x (X x)
       - ⟪Y ,VectorField.mlieBracket I Z X⟫ x
       - ⟪X, VectorField.mlieBracket I Y Z⟫ x
       + ⟪Z, VectorField.mlieBracket I X Y⟫ x) / 2 := by
-  rw [PseudoInnerProductSpace.inner_comm]
+  rw [real_pseudoInner_comm]
   exact leviCivitaAux_apply_inner _ hZ hY hX
 
 public lemma isPseudoMetricCompatible_pseudoLeviCivitaConnection :
@@ -249,8 +249,8 @@ public lemma isPseudoMetricCompatible_pseudoLeviCivitaConnection :
   -- until the swappable arguments are in order X < Y < Z.
   simp (disch := fun_prop) [pseudoLeviCivitaConnection_apply_inner,
     pseudoLeviCivitaConnection_apply_inner_right,
-    fun x ↦ PseudoInnerProductSpace.inner_comm (Z x),
-    fun x ↦ PseudoInnerProductSpace.inner_comm (Y x) (X x),
+    fun x ↦ real_pseudoInner_comm _ (Z x),
+    fun x ↦ real_pseudoInner_comm (X x) (Y x),
     mlieBracket_swap (V := Z),
     mlieBracket_swap (V := Y) (W := X)]
   ring
@@ -263,7 +263,7 @@ public lemma torsion_pseudoLeviCivitaConnection_eq_zero :
   -- The pairing may end up with the connection on either side, so supply both rewrites.
   simp (disch := fun_prop) [pseudoLeviCivitaConnection_apply_inner_right I,
     mlieBracket_swap (V := Y) (W := X), mlieBracket_swap (V := Z) (W := X),
-    mlieBracket_swap (V := Z) (W := Y), PseudoInnerProductSpace.inner_comm]
+    mlieBracket_swap (V := Z) (W := Y), real_pseudoInner_comm]
   ring
 
 /-- `pseudoLeviCivitaConnection` is a Levi-Civita connection (i.e., compatible and torsion-free) -/

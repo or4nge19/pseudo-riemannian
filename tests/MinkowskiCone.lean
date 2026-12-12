@@ -42,7 +42,7 @@ local notation "I" => 𝓘(ℝ, V)
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 instance : IsContMDiffPseudoRiemannianBundle I 1 V (TangentSpace I : V → Type _) :=
-  ⟨(pseudoRiemannianMetricVectorSpace V).metric,
+  ⟨(pseudoRiemannianMetricVectorSpace V).pseudoInner,
     (pseudoRiemannianMetricVectorSpace V).contMDiff.of_le le_top, fun _ _ _ ↦ rfl⟩
 
 /-- The Minkowski form `⟪(x, t), (x', t')⟫ = ⟪x, x'⟫ - t t'`; the tangent spaces carry it. -/
@@ -153,7 +153,8 @@ theorem g_dℓ_comm (y u w : V) : g u (dℓ y w) = g w (dℓ y u) := by
 
 /-- The rotations are skew: `⟪x, rot i x⟫ = 0`. -/
 theorem inner_rot_self (i : Fin 2) (x : F) : inner ℝ x (rot i x) = 0 := by
-  simp [rot, EuclideanSpace.inner_single_right, mul_comm]
+  simp [rot, inner_sub_right, real_inner_smul_right, EuclideanSpace.inner_single_right,
+    mul_comm]
 
 theorem rot_e₀ (i : Fin 2) : rot i e₀ = EuclideanSpace.single i.succ 1 := by
   simp [rot, e₀]
@@ -309,7 +310,7 @@ theorem fields_gen {t : ℝ} (ht : t < R) :
       MDifferentiableAt 𝓘(ℝ) I (gen R) t ∧
       (velocity I (gen R) t).2 = ℓT (gen R t) ∧ (trivialTangent ℝ V).torsion (gen R t) = 0 ∧
       (∀ᶠ y in 𝓝 (gen R t), trivialTangent ℝ V ℓT y (ℓT y) = 0) ∧
-      (∀ᶠ y in 𝓝 (gen R t), inner ℝ (ℓT y) (ℓT y) = 0) := by
+      (∀ᶠ y in 𝓝 (gen R t), pseudoInner ℝ (ℓT y) (ℓT y) = 0) := by
   have hy := gen_fst_ne_zero ht
   refine ⟨contMDiffAt_vectorSpace_iff_contDiffAt.mpr (contDiffAt_ℓ hy),
     mdifferentiableAt_gen R t, ?_, ?_, ?_, ?_⟩
@@ -362,15 +363,15 @@ theorem divergence_ℓ {y : V} (hy : y.1 ≠ 0) :
   exact trace_dℓ hy
 
 theorem inner_cov_comm_gen {t : ℝ} (ht : t < R) (u w : TangentSpace I (gen R t)) :
-    inner ℝ u (trivialTangent ℝ V ℓT (gen R t) w) =
-      inner ℝ w (trivialTangent ℝ V ℓT (gen R t) u) := by
+    pseudoInner ℝ u (trivialTangent ℝ V ℓT (gen R t) w) =
+      pseudoInner ℝ w (trivialTangent ℝ V ℓT (gen R t) u) := by
   rw [cov_ℓ (gen_fst_ne_zero ht), cov_ℓ (gen_fst_ne_zero ht)]
   exact g_dℓ_comm _ u w
 
 theorem twist_gen {t : ℝ} (ht : t < R) (v w : TangentSpace I (gen R t)) :
-    inner ℝ (trivialTangent ℝ V ℓT (gen R t) v) w =
-      inner ℝ v (trivialTangent ℝ V ℓT (gen R t) w) := by
-  rw [PseudoInnerProductSpace.inner_comm]
+    pseudoInner ℝ (trivialTangent ℝ V ℓT (gen R t) v) w =
+      pseudoInner ℝ v (trivialTangent ℝ V ℓT (gen R t) w) := by
+  rw [real_pseudoInner_comm]
   exact inner_cov_comm_gen ht w v
 
 theorem ℓT_ne_zero (y : V) : ℓT y ≠ 0 := fun h ↦

@@ -78,8 +78,10 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/JT/` | Jackiw–Teitelboim gravity on `dS₂`: field equations, bulk action principle, time orientation, causal order and `O⁺(2,1)` covariance |
 | `tests/` | Examples, countermodels and checks of the API |
 
-On each fibre, `PseudoInnerProductSpace` is a symmetric bilinear form whose musical map to the
-continuous dual is injective; in finite dimension it is an isomorphism
+On each fibre, `PseudoInnerProductSpace 𝕜 E` is a continuous, conjugate-symmetric, nondegenerate
+form `pseudoInner 𝕜 v w` over `ℝ` or `ℂ`. It does not extend `Inner`, so an inner product and an
+indefinite form coexist on one space, and on an inner product space the form is Mathlib's `inner`
+(`pseudoInner_eq_inner`). In finite dimension the form identifies `E` with its continuous dual
 (`PseudoInnerProductSpace.flatEquiv`). For positive inner products, Mathlib's Riesz map
 `InnerProductSpace.toDualMap` is surjective exactly when the space is complete
 (`InnerProductSpace.surjective_toDualMap_iff_completeSpace`).

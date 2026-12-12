@@ -178,7 +178,7 @@ theorem deformedData_eq_of_causalCut_disjoint_annulus (ha : 0 < a) (hG : G ≠ 0
     {y : S³} (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
       CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁),y) (v,x)) :
-    (deformedMetric ha.ne' hψ q).metric y = (roundMetric ha.ne').metric y ∧
+    (deformedMetric ha.ne' hψ q).pseudoInner y = (roundMetric ha.ne').pseudoInner y ∧
       deformedShear ha.ne' hψ q p y = 0 ∧ deformedDensity ha.ne' hψ Λ G H₀ q p y = ρ₀ ∧
       deformedCurrent ha.ne' hψ G q p y = 0 := by
   let _ := (flrwMetric h).toPseudoInnerProductSpace

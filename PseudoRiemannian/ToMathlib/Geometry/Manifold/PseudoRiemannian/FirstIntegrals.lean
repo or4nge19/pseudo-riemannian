@@ -58,15 +58,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 every signature, stationary and null curves included. -/
 theorem deriv_inner_velocity (hcov : cov.IsPseudoMetricCompatible)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
-    deriv (fun u ↦ inner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
-      2 * inner ℝ (cov.acceleration γ t)
+    deriv (fun u ↦ pseudoInner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
+      2 * pseudoInner ℝ (cov.acceleration γ t)
         (show TangentSpace I (γ t) from (velocity I γ t).2) := by
   have hv := (hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
   have h := hcov.deriv_inner_covDerivAlong γ hv hv
-  change deriv (fun u ↦ inner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
-    inner ℝ (cov.acceleration γ t) (show TangentSpace I (γ t) from (velocity I γ t).2) +
-    inner ℝ (show TangentSpace I (γ t) from (velocity I γ t).2) (cov.acceleration γ t) at h
-  rw [h, PseudoInnerProductSpace.inner_comm (show TangentSpace I (γ t) from
+  change deriv (fun u ↦ pseudoInner ℝ (velocity I γ u).2 (velocity I γ u).2) t =
+    pseudoInner ℝ (cov.acceleration γ t) (show TangentSpace I (γ t) from (velocity I γ t).2) +
+    pseudoInner ℝ (show TangentSpace I (γ t) from (velocity I γ t).2) (cov.acceleration γ t) at h
+  rw [h, real_pseudoInner_comm _ (show TangentSpace I (γ t) from
     (velocity I γ t).2)]
   ring
 
@@ -75,9 +75,9 @@ and a torsion-free metric connection. The Killing equation cancels the term `⟪
 theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
     (hX : IsKilling I X) (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
-    deriv (fun u ↦ inner ℝ (X (γ u))
+    deriv (fun u ↦ pseudoInner ℝ (X (γ u))
       (show TangentSpace I (γ u) from (velocity I γ u).2)) t =
-        inner ℝ (X (γ t)) (cov.acceleration γ t) := by
+        pseudoInner ℝ (X (γ t)) (cov.acceleration γ t) := by
   have hv := (hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
   have hXt := hX.mdifferentiable (γ t)
   have hXγ := hXt.pullback_section ((γ.contMDiff t).mdifferentiableAt one_ne_zero)
@@ -85,15 +85,15 @@ theorem IsKilling.deriv_inner_velocity {X : ∀ x : M, TangentSpace I x}
   rw [cov.covDerivAlong_apply_section γ hXt] at h
   have hskew := ((isKilling_iff_cov hcov hT).mp hX).2 (γ t)
     (velocity I γ t).2 (velocity I γ t).2
-  rw [PseudoInnerProductSpace.inner_comm (show TangentSpace I (γ t) from
+  rw [real_pseudoInner_comm _ (show TangentSpace I (γ t) from
     (velocity I γ t).2)] at hskew
-  have hz : inner ℝ (cov X (γ t) (velocity I γ t).2)
+  have hz : pseudoInner ℝ (cov X (γ t) (velocity I γ t).2)
       (show TangentSpace I (γ t) from (velocity I γ t).2) = 0 := by linarith
-  change deriv (fun u ↦ inner ℝ (X (γ u))
+  change deriv (fun u ↦ pseudoInner ℝ (X (γ u))
     (show TangentSpace I (γ u) from (velocity I γ u).2)) t =
-      inner ℝ (cov X (γ t) (velocity I γ t).2)
+      pseudoInner ℝ (cov X (γ t) (velocity I γ t).2)
         (show TangentSpace I (γ t) from (velocity I γ t).2) +
-      inner ℝ (X (γ t)) (cov.acceleration γ t) at h
+      pseudoInner ℝ (X (γ t)) (cov.acceleration γ t) at h
   simpa only [hz, zero_add] using h
 
 /-- `⟪γ', γ'⟫` is constant on a preconnected open set of parameters on which the acceleration
@@ -103,19 +103,19 @@ theorem inner_velocity_eq_of_acceleration_eq_zero (hcov : cov.IsPseudoMetricComp
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
     (ha : ∀ t ∈ s, cov.acceleration γ t = 0)
     {a b : ℝ} (haS : a ∈ s) (hbS : b ∈ s) :
-    inner ℝ (velocity I γ a).2 (velocity I γ a).2 =
-      inner ℝ (velocity I γ b).2 (velocity I γ b).2 := by
+    pseudoInner ℝ (velocity I γ a).2 (velocity I γ a).2 =
+      pseudoInner ℝ (velocity I γ b).2 (velocity I γ b).2 := by
   refine hs.is_const_of_deriv_eq_zero (f := fun u ↦
-    inner ℝ (velocity I γ u).2 (velocity I γ u).2) hsc ?_ ?_ haS hbS
+    pseudoInner ℝ (velocity I γ u).2 (velocity I γ u).2) hsc ?_ ?_ haS hbS
   · intro t ht
     have hv := ((hγ t ht).velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
     exact (mdifferentiableAt_iff_differentiableAt.mp
       (hv.pseudoInner_bundle hv)).differentiableWithinAt
   · intro t ht
     rw [deriv_inner_velocity hcov (hγ t ht), ha t ht]
-    change 2 * inner ℝ (0 : TangentSpace I (γ t))
+    change 2 * pseudoInner ℝ (0 : TangentSpace I (γ t))
       (show TangentSpace I (γ t) from (velocity I γ t).2) = 0
-    exact (congrArg (fun r : ℝ ↦ 2 * r) (PseudoInnerProductSpace.inner_zero_left
+    exact (congrArg (fun r : ℝ ↦ 2 * r) (pseudoInner_zero_left
       (show TangentSpace I (γ t) from (velocity I γ t).2))).trans (mul_zero 2)
 
 /-- The **conservation lemma** (O'Neill, Lemma 9.26): for a Killing field `X` and a torsion-free
@@ -128,9 +128,9 @@ theorem IsKilling.inner_velocity_eq_of_acceleration_eq_zero
     (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
     (ha : ∀ t ∈ s, cov.acceleration γ t = 0)
     {a b : ℝ} (haS : a ∈ s) (hbS : b ∈ s) :
-    inner ℝ (X (γ a)) (show TangentSpace I (γ a) from (velocity I γ a).2) =
-      inner ℝ (X (γ b)) (show TangentSpace I (γ b) from (velocity I γ b).2) := by
-  refine hs.is_const_of_deriv_eq_zero (f := fun u ↦ inner ℝ (X (γ u))
+    pseudoInner ℝ (X (γ a)) (show TangentSpace I (γ a) from (velocity I γ a).2) =
+      pseudoInner ℝ (X (γ b)) (show TangentSpace I (γ b) from (velocity I γ b).2) := by
+  refine hs.is_const_of_deriv_eq_zero (f := fun u ↦ pseudoInner ℝ (X (γ u))
     (show TangentSpace I (γ u) from (velocity I γ u).2)) hsc ?_ ?_ haS hbS
   · intro t ht
     have hv := ((hγ t ht).velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
