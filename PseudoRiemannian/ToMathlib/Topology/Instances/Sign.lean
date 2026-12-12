@@ -20,8 +20,7 @@ public import Mathlib.Topology.Order.IntermediateValue
   continuous away from `0`.
 * `IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology`: a continuous function without
   zeros on a preconnected set has constant sign, in an order-closed topology (the intermediate
-  value theorem). `IsPreconnected.sign_eq_of_continuousOn` is the same statement under a shorter
-  name.
+  value theorem). Mathlib's `IsPreconnected.sign_eq_of_continuousOn` asks for an order topology.
 -/
 
 @[expose] public section
@@ -38,7 +37,8 @@ theorem continuousAt_sign_cast_of_ne_zero [OrderTopology α] {β : Type*} [Zero 
     (continuousAt_sign_of_ne_zero h)
 
 /-- A continuous function without zeros on a preconnected set has constant sign (the
-intermediate value theorem), in an order-closed topology. -/
+intermediate value theorem), in an order-closed topology: Mathlib's
+`IsPreconnected.sign_eq_of_continuousOn` asks for an order topology. -/
 theorem IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology [OrderClosedTopology α]
     {X : Type*} [TopologicalSpace X] {s : Set X} {g : X → α} (hs : IsPreconnected s)
     (hg : ContinuousOn g s) (h0 : ∀ x ∈ s, g x ≠ 0) {x y : X} (hx : x ∈ s) (hy : y ∈ s) :
@@ -50,11 +50,3 @@ theorem IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology [OrderClos
   · obtain ⟨z, hz, hz0⟩ := hs.intermediate_value hy hx hg ⟨hyn.le, hxp.le⟩
     exact absurd hz0 (h0 z hz)
   · rw [sign_pos hxp, sign_pos hyp]
-
-/-- This is `IsPreconnected.sign_eq_of_continuousOn_of_orderClosedTopology`, restated under a
-shorter name. -/
-theorem IsPreconnected.sign_eq_of_continuousOn [OrderClosedTopology α]
-    {X : Type*} [TopologicalSpace X] {s : Set X} {g : X → α} (hs : IsPreconnected s)
-    (hg : ContinuousOn g s) (h0 : ∀ x ∈ s, g x ≠ 0) {x y : X} (hx : x ∈ s) (hy : y ∈ s) :
-    SignType.sign (g x) = SignType.sign (g y) :=
-  hs.sign_eq_of_continuousOn_of_orderClosedTopology hg h0 hx hy
