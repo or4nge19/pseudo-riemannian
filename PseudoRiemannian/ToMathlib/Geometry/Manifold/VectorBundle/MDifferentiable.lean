@@ -28,8 +28,9 @@ same computation gives the tangent map of a section and of any map into the tota
   chart domain.
 * `Bundle.hasMFDerivAt_section`, `Bundle.mfderiv_section_eq`: the tangent map of a section
   differentiable at a point, in the preferred charts.
-* `Bundle.mfderiv_totalSpace`: the tangent map of a map into the total space is the pair of the
-  tangent maps of its projection and of its preferred fibre coordinate.
+* `Bundle.mfderiv_totalSpace`, `Bundle.mfderivWithin_totalSpace`: the tangent map, within a set or
+  not, of a map into the total space is the pair of the tangent maps of its projection and of its
+  preferred fibre coordinate.
 
 ## Implementation notes
 
@@ -180,5 +181,24 @@ theorem Bundle.mfderiv_totalSpace {f : N → TotalSpace F E} {x : N}
     exact (congrArg (fun L ↦ L u) h).symm
   · have h := mfderiv_comp x
       (hasMFDerivAt_trivializationAt_snd (IB := IB) (f x)).mdifferentiableAt hf
+    rw [(hasMFDerivAt_trivializationAt_snd (IB := IB) (f x)).mfderiv] at h
+    exact (congrArg (fun L ↦ L u) h).symm
+
+/-- The tangent map within `s` of a map into the total space is the pair of the tangent maps
+within `s` of its projection and of its fibre coordinate in the preferred trivialization, at a
+point where `s` has unique derivatives. -/
+theorem Bundle.mfderivWithin_totalSpace {f : N → TotalSpace F E} {s : Set N} {x : N}
+    (hs : UniqueMDiffWithinAt IN s x) (hf : MDifferentiableWithinAt IN (IB.prod 𝓘(𝕜, F)) f s x)
+    (u : TangentSpace IN x) :
+    mfderivWithin IN (IB.prod 𝓘(𝕜, F)) f s x u =
+      (mfderivWithin IN IB (fun y ↦ (f y).proj) s x u,
+        mfderivWithin IN 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (f x).proj (f y)).2) s x u) := by
+  apply Prod.ext
+  · have h := mfderiv_comp_mfderivWithin x (hasMFDerivAt_proj (IB := IB) (f x)).mdifferentiableAt
+      hf hs
+    rw [mfderiv_proj] at h
+    exact (congrArg (fun L ↦ L u) h).symm
+  · have h := mfderiv_comp_mfderivWithin x
+      (hasMFDerivAt_trivializationAt_snd (IB := IB) (f x)).mdifferentiableAt hf hs
     rw [(hasMFDerivAt_trivializationAt_snd (IB := IB) (f x)).mfderiv] at h
     exact (congrArg (fun L ↦ L u) h).symm

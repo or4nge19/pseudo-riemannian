@@ -13,245 +13,425 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 /-!
 # The exponential map of a connection
 
-The exponential map of a connection `∇` on the tangent bundle sends a tangent vector `v` to
-$\gamma_v(1)$, where $\gamma_v$ is a geodesic with initial velocity `v` (O'Neill, Definition 3.29).
-On `CovariantDerivative.expDomain`, the vectors `v` with such a geodesic on an open interval
-containing `[0, 1]`, `CovariantDerivative.exp v` evaluates at `1` a geodesic chosen with
-`Classical.choose`; elsewhere it is the foot point of `v`. No metric enters.
+The maximal geodesic `γ_v` with initial velocity `v` of a connection `∇` on the tangent bundle is
+the projection of the maximal integral curve of the geodesic spray through `v`
+(`CovariantDerivative.maximalGeodesic`, O'Neill, Proposition 3.24). Its interval
+`CovariantDerivative.geodesicDomain v` may have closed ends, where `γ_v` meets the boundary of
+`M`. The exponential map sends `v` to `γ_v(1)` on `CovariantDerivative.expDomain`, the vectors
+whose maximal geodesic is defined at `1` (O'Neill, Definition 3.29), and to the foot point of `v`
+elsewhere. No metric enters.
 
-For a `C¹` connection on a `C³` boundaryless Hausdorff manifold the choice does not matter, and
-every geodesic with initial velocity `v` on an open interval around `0` is $t \mapsto \exp(t v)$
-there. For a `C^n` connection on a `C^{n+2}` manifold, `1 ≤ n`, the exponential map is `C^n` near
-the zero section and $\exp_p$ is a `C^n` diffeomorphism from a ball around `0` onto a
-neighbourhood of `p`.
+Every geodesic on a preconnected parameter set containing `0` is a restriction of the maximal
+geodesic of its initial velocity, and `γ_v(t) = exp (t v)` (O'Neill, Proposition 3.24 and Lemma
+3.26). The domain of `exp_p` is star-shaped about `0` with no hypothesis at all, and the domain of
+`exp` is open when `M` has no boundary (O'Neill, Corollary 5.4). For a `C^n` connection on a
+`C^{n+2}` manifold without boundary, `1 ≤ n ≤ ∞`, `exp` is `C^n` on its domain and `exp_p` is a
+`C^n` diffeomorphism from a ball around `0` onto a neighbourhood of `p` (O'Neill, Proposition
+3.30).
 
 ## Main definitions
 
-* `CovariantDerivative.expDomain`: the vectors whose geodesic is defined on an open interval
-  containing `[0, 1]`.
-* `CovariantDerivative.exp`: the exponential map.
-* `CovariantDerivative.geodesicDomain`: the parameters reached by geodesics with a given initial
-  velocity.
+* `CovariantDerivative.geodesicDomain`, `CovariantDerivative.maximalGeodesic`: the maximal geodesic
+  with a given initial velocity, and its interval.
+* `CovariantDerivative.expDomain`, `CovariantDerivative.exp`: the exponential map and its domain.
+* `CovariantDerivative.expDomainAt`, `CovariantDerivative.expAt`: their restrictions to the tangent
+  space at `p`.
 
 ## Main statements
 
-* `CovariantDerivative.exp_eq`: $\exp(\gamma'(0)) = \gamma(1)$ for every geodesic on an open
-  interval containing `[0, 1]`.
-* `CovariantDerivative.exp_smul_velocity`: $\gamma(t) = \exp(t \gamma'(0))$ along a geodesic.
-* `CovariantDerivative.eqOn_exp_smul`, `CovariantDerivative.exists_eqOn_exp_smul`: maximal
-  geodesics (O'Neill, Proposition 3.24).
-* `CovariantDerivative.exists_contMDiffOn_exp`: smoothness near the zero section.
-* `CovariantDerivative.hasMFDerivAt_exp_zero`: the differential of $\exp_p$ at `0` is the identity.
-* `CovariantDerivative.exists_partialDiffeomorph_exp`: normal neighbourhoods (O'Neill,
+* `CovariantDerivative.isGeodesicOn_maximalGeodesic`,
+  `CovariantDerivative.IsGeodesicOn.subset_geodesicDomain`,
+  `CovariantDerivative.IsGeodesicOn.eqOn_maximalGeodesic`: maximal geodesics (O'Neill,
+  Proposition 3.24).
+* `CovariantDerivative.maximalGeodesic_eq_expAt`: `γ_v(t) = exp (t v)`.
+* `CovariantDerivative.starConvex_expDomainAt`, `CovariantDerivative.isOpen_expDomain`,
+  `CovariantDerivative.isOpen_expDomain_of_isTangentToBoundary`: the domain of `exp` (O'Neill,
+  Corollary 5.4).
+* `CovariantDerivative.contMDiffOn_exp`,
+  `CovariantDerivative.continuousOn_exp_of_isTangentToBoundary`: `exp` is `C^n` on its domain, and
+  continuous on it when the spray is tangent to the boundary.
+* `CovariantDerivative.exp_eq`, `CovariantDerivative.exp_smul_velocity`: `exp` along `C²` curves
+  on `ℝ` of zero acceleration.
+* `CovariantDerivative.exists_contMDiffOn_exp`, `CovariantDerivative.hasMFDerivAt_exp_zero`,
+  `CovariantDerivative.exists_partialDiffeomorph_exp`: normal neighbourhoods (O'Neill,
   Proposition 3.30).
 * `CovariantDerivative.symm_exp_smul`: radial geodesics are straight lines in normal coordinates.
 
 ## Implementation notes
 
+The maximal geodesic is read off `maximalIntegralCurve`, the one maximal-flow carrier, so no curve
+is chosen here and the theory of maximal integral curves (uniqueness with corners, the flow domain,
+its regularity) applies to it as it stands. Beats O'Neill (Levi-Civita connections of smooth
+metrics on manifolds without boundary) and TauCeti's `riemannianExp` (Riemannian, `C^∞`, open
+intervals of parameters) by being the exponential map of any connection on the tangent bundle,
+with maximal geodesics that may end on the boundary, `C^n` regularity and a star-shaped domain
+with no hypothesis.
+
 The fibre of `TM` over `p` is the model space `E`, so $\exp_p$ is the map
-`fun w : E ↦ cov.exp ⟨p, w⟩`. Its smoothness comes from the flow of the spray of the connection
-coefficients in the chart at `p` (`ContDiffOn.exists_contDiffOn_spray_flow`), whose solutions are
-geodesics (`CovariantDerivative.exists_acceleration_eq_zero_of_hasDerivAt`). O'Neill proves
-Proposition 3.30 for the Levi-Civita connection of a smooth metric; here it holds for every `C^n`
-connection on the tangent bundle of a `C^{n+2}` manifold, `1 ≤ n`.
+`fun w : E ↦ cov.exp ⟨p, w⟩`. Its smoothness near `0` and its differential at `0` are read in the
+chart at `p`, through the flow of the spray of the connection coefficients
+(`ContDiffOn.exists_contDiffOn_spray_flow`), whose solutions are geodesics
+(`CovariantDerivative.exists_acceleration_eq_zero_of_hasDerivAt`).
 
 ## References
 
 * Barrett O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic
-  Press (1983), Chapter 3 (Proposition 3.24, Lemma 3.27, Definition 3.29, Propositions 3.30
-  and 3.31).
+  Press (1983), Chapter 3 (Proposition 3.24, Lemmas 3.26 and 3.27, Definition 3.29, Propositions
+  3.30 and 3.31) and Chapter 5 (Corollary 5.4).
 -/
 
 open Bundle Set Filter Metric NormedSpace ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+/-! ### Intervals of the line under affine maps -/
+
+public section
+
+/-- The preimage of an order-connected set of reals under an affine map is order-connected. -/
+theorem Set.OrdConnected.preimage_mul_add {s : Set ℝ} (hs : s.OrdConnected) (a b : ℝ) :
+    ((fun u ↦ a * u + b) ⁻¹' s).OrdConnected := by
+  refine ⟨fun x hx y hy z hz ↦ hs.uIcc_subset hx hy ?_⟩
+  rcases le_total 0 a with ha | ha
+  · exact mem_uIcc.2 (Or.inl ⟨by nlinarith [hz.1], by nlinarith [hz.2]⟩)
+  · exact mem_uIcc.2 (Or.inr ⟨by nlinarith [hz.2], by nlinarith [hz.1]⟩)
+
+/-- An order-connected set of reals with two points has unique derivatives. -/
+theorem Set.OrdConnected.uniqueDiffOn {s : Set ℝ} (hs : s.OrdConnected) (hn : s.Nontrivial) :
+    UniqueDiffOn ℝ s := fun t ht ↦ by
+  obtain ⟨u, hu, hut⟩ := hn.exists_ne t
+  exact ((uniqueDiffOn_Icc (inf_lt_sup.2 hut.symm)) t left_mem_uIcc).mono
+    (hs.uIcc_subset ht hu)
+
+end
 
 namespace CovariantDerivative
 
-/-! ### Definition -/
+/-! ### The maximal geodesic and the exponential map -/
 
 section Definition
 
-variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-@[expose] public section
+@[expose] public noncomputable section
 
-/-- The domain of the exponential map: the tangent vectors that are the initial velocity of a
-geodesic defined on an open interval containing `[0, 1]`. -/
-def expDomain : Set (TangentBundle I M) :=
-  {v | ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧
-    ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧ Icc 0 1 ⊆ s ∧
-      ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t ∧ cov.acceleration γ t = 0}
-
-/-- The domain of the maximal geodesic with initial velocity `v` (O'Neill, Proposition 3.24):
-the parameters `t` reached by some geodesic with velocity `v` at `0` defined on an open interval
-containing `0` and `t`. -/
+/-- The interval of the maximal geodesic with initial velocity `v` (O'Neill, Proposition 3.24):
+the interval of the maximal integral curve of the geodesic spray through `v`. -/
 def geodesicDomain (v : TangentBundle I M) : Set ℝ :=
-  {t | ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧
-    ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧ 0 ∈ s ∧ t ∈ s ∧
-      ∀ u ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ u ∧ cov.acceleration γ u = 0}
+  maximalIntegralCurveDomain cov.geodesicSpray v
 
-open Classical in
-/-- The *exponential map* of a connection on the tangent bundle (O'Neill, Definition 3.29): on
-`expDomain`, $\exp v = \gamma_v(1)$ for a chosen geodesic $\gamma_v$ with initial velocity `v`
-defined on an open interval containing `[0, 1]`; off `expDomain`, the foot point of `v`. For a
-`C¹` connection on a `C³` boundaryless Hausdorff manifold the choice does not matter (`exp_eq`). -/
-noncomputable def exp (v : TangentBundle I M) : M :=
-  if h : v ∈ cov.expDomain then (Classical.choose h) 1 else v.proj
+/-- The *maximal geodesic* `γ_v` with initial velocity `v` (O'Neill, Proposition 3.24): the
+projection of the maximal integral curve of the geodesic spray through `v`, and the foot point of
+`v` off `geodesicDomain v`. -/
+def maximalGeodesic (v : TangentBundle I M) (t : ℝ) : M :=
+  (maximalIntegralCurve cov.geodesicSpray v t).proj
+
+/-- The domain of the exponential map (O'Neill, Definition 3.29): the tangent vectors whose
+maximal geodesic is defined at `1`, hence on `[0, 1]`. -/
+def expDomain : Set (TangentBundle I M) :=
+  {v | (1 : ℝ) ∈ cov.geodesicDomain v}
+
+/-- The *exponential map* of a connection on the tangent bundle (O'Neill, Definition 3.29):
+$\exp v = \gamma_v(1)$, and the foot point of `v` off `expDomain`. -/
+def exp (v : TangentBundle I M) : M :=
+  cov.maximalGeodesic v 1
+
+/-- $\exp_p$, the exponential map on the tangent space at `p`. -/
+def expAt (p : M) (w : TangentSpace I p) : M :=
+  cov.exp ⟨p, w⟩
+
+/-- The domain of $\exp_p$. -/
+def expDomainAt (p : M) : Set (TangentSpace I p) :=
+  {w | (⟨p, w⟩ : TangentBundle I M) ∈ cov.expDomain}
+
+end
+
+public section
+
+theorem mem_geodesicDomain {v : TangentBundle I M} {t : ℝ} :
+    t ∈ cov.geodesicDomain v ↔ ∃ (c : ℝ → TangentBundle I M) (s : Set ℝ), IsPreconnected s ∧
+      0 ∈ s ∧ t ∈ s ∧ c 0 = v ∧ IsMIntegralCurveOn c cov.geodesicSpray s :=
+  Iff.rfl
+
+theorem mem_expDomainAt {p : M} {w : TangentSpace I p} :
+    w ∈ cov.expDomainAt p ↔ (1 : ℝ) ∈ cov.geodesicDomain ⟨p, w⟩ :=
+  Iff.rfl
+
+theorem zero_mem_geodesicDomain (v : TangentBundle I M) : (0 : ℝ) ∈ cov.geodesicDomain v :=
+  zero_mem_maximalIntegralCurveDomain _ v
+
+theorem ordConnected_geodesicDomain (v : TangentBundle I M) :
+    (cov.geodesicDomain v).OrdConnected :=
+  ordConnected_maximalIntegralCurveDomain _ v
+
+theorem isPreconnected_geodesicDomain (v : TangentBundle I M) :
+    IsPreconnected (cov.geodesicDomain v) :=
+  isPreconnected_maximalIntegralCurveDomain _ v
+
+@[simp] theorem maximalGeodesic_zero (v : TangentBundle I M) : cov.maximalGeodesic v 0 = v.proj :=
+  congrArg TotalSpace.proj (maximalIntegralCurve_zero _ v)
+
+theorem exp_of_notMem {v : TangentBundle I M} (hv : v ∉ cov.expDomain) : cov.exp v = v.proj :=
+  congrArg TotalSpace.proj (maximalIntegralCurve_of_notMem hv)
+
+/-- The zero vector at `p` has the constant geodesic, defined for all time. -/
+theorem geodesicDomain_zero (p : M) : cov.geodesicDomain ⟨p, 0⟩ = univ :=
+  eq_univ_of_forall fun t ↦ ⟨fun _ ↦ ⟨p, 0⟩, univ, isPreconnected_univ, mem_univ 0, mem_univ t, rfl,
+    (isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn _⟩
+
+theorem zero_mem_expDomainAt (p : M) : (0 : TangentSpace I p) ∈ cov.expDomainAt p := by
+  rw [mem_expDomainAt, geodesicDomain_zero]
+  exact mem_univ _
+
+variable {cov} in
+/-- The parameters of a geodesic on a preconnected set containing `0` are parameters of the maximal
+geodesic of its initial velocity (O'Neill, Proposition 3.24 (2)), with no hypothesis on the
+connection. -/
+theorem IsGeodesicOn.subset_geodesicDomain {γ : ℝ → M} {s : Set ℝ} (h : cov.IsGeodesicOn γ s)
+    (hs : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) : s ⊆ cov.geodesicDomain (velocityWithin I γ s 0) :=
+  fun _ ht ↦ ⟨velocityWithin I γ s, s, hs, h0, ht, rfl, h⟩
+
+/-- **The domain of `exp_p` is star-shaped** about `0` (O'Neill, Corollary 5.4), with no
+hypothesis on the connection or on `M`: rescaling an integral curve of the spray gives one
+(`IsMIntegralCurveOn.smul_comp_mul_add`). Beats O'Neill and TauCeti (smooth metrics, no boundary)
+by needing nothing: corners, non-Hausdorff manifolds and every regularity are allowed. -/
+theorem starConvex_expDomainAt (p : M) : StarConvex ℝ 0 (cov.expDomainAt p) := by
+  intro w hw a b ha hb hab
+  rw [mem_expDomainAt, mem_geodesicDomain] at hw
+  obtain ⟨c, s, hs, h0, h1, hc0, hc⟩ := hw
+  have hso := isPreconnected_iff_ordConnected.mp hs
+  rw [smul_zero, zero_add, mem_expDomainAt, mem_geodesicDomain]
+  refine ⟨fun u ↦ ⟨(c (b * u + 0)).proj, b • (c (b * u + 0)).2⟩, (fun u ↦ b * u + 0) ⁻¹' s,
+    isPreconnected_iff_ordConnected.mpr (hso.preimage_mul_add b 0), by simpa using h0,
+    by simpa using hso.out h0 h1 ⟨hb, by linarith⟩, ?_, hc.smul_comp_mul_add b 0⟩
+  dsimp only
+  rw [mul_zero, add_zero, hc0]
 
 end
 
 end Definition
 
-/-! ### Well-definedness and homogeneity -/
+section Maximal
 
-section Uniqueness
-
-variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 1]
 
 public section
 
-/-- The exponential map is the time-one value of every geodesic: if `γ` is a geodesic on an open
-interval containing `[0, 1]`, then `exp (γ'(0)) = γ(1)`. -/
-theorem exp_eq {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s)
-    (hs01 : Icc 0 1 ⊆ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
-    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : cov.exp (velocity I γ 0) = γ 1 := by
-  have hv : velocity I γ 0 ∈ cov.expDomain :=
-    ⟨γ, rfl, s, hs, hsc, hs01, fun t ht ↦ ⟨hγ t ht, hγa t ht⟩⟩
-  rw [exp, dite_eq_left hv]
-  obtain ⟨hv0, s', hs', hsc', hs01', hγ'⟩ := Classical.choose_spec hv
-  have hcon : IsPreconnected (s' ∩ s) := by
-    rw [isPreconnected_iff_ordConnected] at hsc hsc' ⊢
-    exact hsc'.inter hsc
-  have h01 : Icc (0 : ℝ) 1 ⊆ s' ∩ s := subset_inter hs01' hs01
-  exact cov.eqOn_of_acceleration_eq_zero (hs'.inter hs) hcon
-    (fun t ht ↦ (hγ' t ht.1).1) (fun t ht ↦ hγ t ht.2) (fun t ht ↦ (hγ' t ht.1).2)
-    (fun t ht ↦ hγa t ht.2) (h01 ⟨le_rfl, zero_le_one⟩) hv0 (h01 ⟨zero_le_one, le_rfl⟩)
+variable {cov} in
+/-- **Maximality** (O'Neill, Proposition 3.24 (2)): every geodesic on a preconnected parameter set
+containing `0` is a restriction of the maximal geodesic of its initial velocity, boundary and
+corners included. -/
+theorem IsGeodesicOn.eqOn_maximalGeodesic {γ : ℝ → M} {s : Set ℝ} (h : cov.IsGeodesicOn γ s)
+    (hs : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) :
+    EqOn γ (cov.maximalGeodesic (velocityWithin I γ s 0)) s := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact fun _ ht ↦ congrArg TotalSpace.proj
+    ((eqOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one hs h0 rfl h).2 ht).symm
 
-omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
-theorem velocity_mem_expDomain {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
-    (hsc : IsPreconnected s) (hs01 : Icc 0 1 ⊆ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
-    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : velocity I γ 0 ∈ cov.expDomain :=
-  ⟨γ, rfl, s, hs, hsc, hs01, fun t ht ↦ ⟨hγ t ht, hγa t ht⟩⟩
+/-- **The maximal geodesic** is a geodesic on its whole interval with initial velocity `v`
+(O'Neill, Proposition 3.24 (1)), when that interval has two points. It is `{0}` when no geodesic
+leaves `v`, as for a vector pointing out of `M` at a boundary point. -/
+theorem isGeodesicOn_maximalGeodesic (v : TangentBundle I M)
+    (hv : (cov.geodesicDomain v).Nontrivial) :
+    cov.IsGeodesicOn (cov.maximalGeodesic v) (cov.geodesicDomain v) ∧
+      velocityWithin I (cov.maximalGeodesic v) (cov.geodesicDomain v) 0 = v := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  have hc := isMIntegralCurveOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one v
+  have hU : UniqueDiffOn ℝ (cov.geodesicDomain v) :=
+    (cov.ordConnected_geodesicDomain v).uniqueDiffOn hv
+  exact ⟨hc.isGeodesicOn_proj hU,
+    (hc.velocityWithin_proj_eq (cov.zero_mem_geodesicDomain v)
+      (hU _ (cov.zero_mem_geodesicDomain v))).trans (maximalIntegralCurve_zero _ v)⟩
 
 /-- The exponential map sends the zero vector at `p` to `p`. -/
-@[simp]
-theorem exp_zero (p : M) : cov.exp ⟨p, 0⟩ = p := by
-  have h := cov.exp_eq isOpen_univ isPreconnected_univ (subset_univ _)
-    (fun _ _ ↦ contMDiffAt_const) fun t _ ↦ cov.acceleration_const p t
-  have hv : velocity I (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯) 0 = ⟨p, 0⟩ :=
-    velocity_const p 0
-  rw [hv] at h
-  exact h
+@[simp] theorem exp_zero (p : M) : cov.exp ⟨p, 0⟩ = p := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact congrArg TotalSpace.proj ((eqOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one
+    isPreconnected_univ (mem_univ 0) rfl
+      ((isMIntegralCurve_const (cov.geodesicSpray_zero p)).isMIntegralCurveOn univ)).2
+    (mem_univ 1))
 
-/-- Homogeneity of the exponential map (O'Neill, after Definition 3.29): along a geodesic `γ` on
-an open interval `s ∋ 0`, `γ(t) = exp (t γ'(0))` for every `t ∈ s`. -/
-theorem exp_smul_velocity {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
-    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
-    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) {t : ℝ} (ht : t ∈ s) :
-    cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩ = γ t := by
-  let φ : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯ :=
-    ⟨fun u ↦ t * u, contMDiff_iff_contDiff.mpr (contDiff_const.mul contDiff_id)⟩
-  have hφ (u : ℝ) : φ u = t * u + 0 := (add_zero _).symm
-  have hoc := isPreconnected_iff_ordConnected.mp hsc
-  have hmem {a b u : ℝ} (ha : t * a ∈ s) (hb : t * b ∈ s) (hu : u ∈ uIcc a b) : t * u ∈ s :=
-    hoc.uIcc_subset ha hb (by rw [← image_const_mul_uIcc]; exact mem_image_of_mem _ hu)
-  have hpre : IsOpen (φ ⁻¹' s) := hs.preimage φ.contMDiff.continuous
-  have hprec : IsPreconnected (φ ⁻¹' s) :=
-    isPreconnected_iff_ordConnected.mpr
-      ⟨fun a ha b hb u hu ↦ hmem (a := a) (b := b) ha hb (Icc_subset_uIcc hu)⟩
-  have h01 : Icc 0 1 ⊆ φ ⁻¹' s := fun u hu ↦
-    hmem (a := 0) (b := 1) (by rwa [mul_zero]) (by rwa [mul_one]) (Icc_subset_uIcc hu)
-  have hφd : HasDerivAt (φ : ℝ → ℝ) t 0 := ((hasDerivAt_id (0 : ℝ)).const_mul t).congr_deriv
-    (mul_one t)
-  have hvel : velocity I (γ.comp φ) 0 = ⟨γ (φ 0), t • (velocity I γ (φ 0)).2⟩ := by
-    refine Bundle.TotalSpace.ext rfl (heq_of_eq ?_)
-    have h := velocity_comp (γ := γ) (φ := φ) (t := 0)
-      ((γ.contMDiff (φ 0)).mdifferentiableAt one_ne_zero) hφd.differentiableAt
-    rw [hφd.deriv] at h
-    exact h
-  have hφ0 : φ 0 = 0 := mul_zero t
-  have hφs (u : ℝ) : ContMDiffAt 𝓘(ℝ) 𝓘(ℝ) 2 φ u :=
-    contMDiffAt_iff_contDiffAt.mpr ((contDiff_const.mul contDiff_id).contDiffAt)
-  have h := cov.exp_eq hpre hprec h01 (fun u hu ↦ (hγ (φ u) hu).comp u (hφs u))
-    fun u hu ↦ by
-      rw [cov.acceleration_comp_affine γ φ hφ (hγ (φ u) hu), hγa (φ u) hu, smul_zero]
-      rfl
-  rw [hvel, hφ0] at h
-  rw [h]
-  change γ (t * 1) = γ t
-  rw [mul_one]
+/-- **`γ_v(t) = exp (t v)`** (O'Neill, Proposition 3.24 with Lemma 3.26): the parameter `t` of the
+maximal geodesic of `v` is reached along the ray of `v`, which lies in the domain of `exp`. -/
+theorem maximalGeodesic_eq_expAt {v : TangentBundle I M} {t : ℝ}
+    (ht : t ∈ cov.geodesicDomain v) :
+    (⟨v.proj, t • v.2⟩ : TangentBundle I M) ∈ cov.expDomain ∧
+      cov.maximalGeodesic v t = cov.expAt v.proj (t • v.2) := by
+  rcases eq_or_ne t 0 with rfl | ht0
+  · rw [zero_smul, cov.maximalGeodesic_zero]
+    exact ⟨cov.zero_mem_expDomainAt v.proj, (cov.exp_zero v.proj).symm⟩
+  have hD : (cov.geodesicDomain v).Nontrivial :=
+    ⟨0, cov.zero_mem_geodesicDomain v, t, ht, ht0.symm⟩
+  obtain ⟨hg, hg0⟩ := cov.isGeodesicOn_maximalGeodesic v hD
+  have hP : IsPreconnected ((fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v) :=
+    isPreconnected_iff_ordConnected.mpr ((cov.ordConnected_geodesicDomain v).preimage_mul_add t 0)
+  have hP0 : (0 : ℝ) ∈ (fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v := by
+    simpa using cov.zero_mem_geodesicDomain v
+  have hP1 : (1 : ℝ) ∈ (fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v := by simpa using ht
+  have hvel : velocityWithin I (fun u ↦ cov.maximalGeodesic v (t * u + 0))
+      ((fun u ↦ t * u + 0) ⁻¹' cov.geodesicDomain v) 0 = ⟨v.proj, t • v.2⟩ := by
+    rw [hg.velocityWithin_comp_mul_add t 0 hP0, mul_zero, add_zero, hg0, maximalGeodesic_zero]
+  have hr := hg.comp_mul_add t 0
+  have hsub := hr.subset_geodesicDomain hP hP0
+  have heq := hr.eqOn_maximalGeodesic hP hP0
+  rw [hvel] at hsub heq
+  have h1 : cov.maximalGeodesic v t = cov.maximalGeodesic ⟨v.proj, t • v.2⟩ 1 := by
+    simpa using heq hP1
+  exact ⟨hsub hP1, h1⟩
 
-/-! ### Maximal geodesics -/
-
-omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
-/-- A geodesic with velocity `v` at `0` on an open interval `s ∋ 0` has
-`s ⊆ geodesicDomain v`. -/
-theorem subset_geodesicDomain {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
-    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
-    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) : s ⊆ cov.geodesicDomain (velocity I γ 0) :=
-  fun _ ht ↦ ⟨γ, rfl, s, hs, hsc, h0, ht, fun u hu ↦ ⟨hγ u hu, hγa u hu⟩⟩
-
-omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
-/-- The maximal domain of a geodesic is open. -/
-theorem isOpen_geodesicDomain (v : TangentBundle I M) : IsOpen (cov.geodesicDomain v) := by
-  refine isOpen_iff_mem_nhds.mpr fun t ht ↦ ?_
-  obtain ⟨γ, rfl, s, hs, hsc, h0, hts, hγ⟩ := ht
-  exact mem_of_superset (hs.mem_nhds hts) (subset_geodesicDomain cov hs hsc h0
-    (fun u hu ↦ (hγ u hu).1) fun u hu ↦ (hγ u hu).2)
-
-omit [I.Boundaryless] [T2Space M] [ContMDiffCovariantDerivative cov 1] in
-/-- The maximal domain of a geodesic is an interval: a union of intervals through `0`. -/
-theorem isPreconnected_geodesicDomain (v : TangentBundle I M) :
-    IsPreconnected (cov.geodesicDomain v) := by
-  rw [isPreconnected_iff_ordConnected]
-  refine ⟨fun a ha b hb u hu ↦ ?_⟩
-  -- `u` lies between `0` and `a`, or between `0` and `b`
-  have key {c : ℝ} (hc : c ∈ cov.geodesicDomain v) {u : ℝ} (hu : u ∈ uIcc 0 c) :
-      u ∈ cov.geodesicDomain v := by
-    obtain ⟨γ, hv, s, hs, hsc, h0, hcs, hγ⟩ := hc
-    exact ⟨γ, hv, s, hs, hsc, h0,
-      (isPreconnected_iff_ordConnected.mp hsc).uIcc_subset h0 hcs hu, hγ⟩
-  rcases le_total u 0 with h | h
-  · exact key ha (show u ∈ uIcc 0 a by
-      rw [uIcc_of_ge (hu.1.trans h)]; exact ⟨hu.1, h⟩)
-  · exact key hb (show u ∈ uIcc 0 b by
-      rw [uIcc_of_le (h.trans hu.2)]; exact ⟨h, hu.2⟩)
-
-/-- `0 ∈ geodesicDomain v`, since geodesics exist locally (`exists_acceleration_eq_zero`). -/
-theorem zero_mem_geodesicDomain (v : TangentBundle I M) : (0 : ℝ) ∈ cov.geodesicDomain v := by
-  obtain ⟨γ, hγ2, hv, ε, hε, hγa⟩ := cov.exists_acceleration_eq_zero v 0
-  refine ⟨γ, hv, Ioo (0 - ε) (0 + ε), isOpen_Ioo, isPreconnected_Ioo, ?_, ?_,
-    fun u hu ↦ ⟨hγ2 u, hγa u hu⟩⟩ <;> exact ⟨by linarith, by linarith⟩
-
-/-- Every geodesic `γ` on an open interval `s ∋ 0` is `t ↦ exp (t γ'(0))` on `s` (with
-`subset_geodesicDomain`, O'Neill, Proposition 3.24(2)). -/
-theorem eqOn_exp_smul {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯} {s : Set ℝ} (hs : IsOpen s)
-    (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t)
-    (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
-    EqOn γ (fun t ↦ cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩) s :=
-  fun _ ht ↦ (cov.exp_smul_velocity hs hsc h0 hγ hγa ht).symm
-
-/-- Near each `t ∈ geodesicDomain v`, `u ↦ exp (u v)` agrees with a geodesic with velocity `v`
-at `0` defined on an open interval inside `geodesicDomain v` containing `0` and `t` (O'Neill,
-Proposition 3.24(1)). -/
-theorem exists_eqOn_exp_smul {v : TangentBundle I M} {t : ℝ} (ht : t ∈ cov.geodesicDomain v) :
-    ∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧ ∃ s : Set ℝ, IsOpen s ∧ IsPreconnected s ∧
-      0 ∈ s ∧ t ∈ s ∧ s ⊆ cov.geodesicDomain v ∧
-      (∀ u ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ u ∧ cov.acceleration γ u = 0) ∧
-      EqOn γ (fun u ↦ cov.exp ⟨v.proj, u • v.2⟩) s := by
-  obtain ⟨γ, rfl, s, hs, hsc, h0, hts, hγ⟩ := ht
-  exact ⟨γ, rfl, s, hs, hsc, h0, hts, subset_geodesicDomain cov hs hsc h0
-    (fun u hu ↦ (hγ u hu).1) (fun u hu ↦ (hγ u hu).2), hγ,
-    cov.eqOn_exp_smul hs hsc h0 (fun u hu ↦ (hγ u hu).1) fun u hu ↦ (hγ u hu).2⟩
+variable {cov} in
+/-- Along a geodesic on a preconnected parameter set containing `0`, `γ(t) = exp (t γ'(0))`
+(O'Neill, Lemma 3.26 with Proposition 3.24), boundary and corners included. -/
+theorem IsGeodesicOn.eq_expAt {γ : ℝ → M} {s : Set ℝ} (h : cov.IsGeodesicOn γ s)
+    (hs : IsPreconnected s) (h0 : (0 : ℝ) ∈ s) {t : ℝ} (ht : t ∈ s) :
+    γ t = cov.expAt (γ 0) (t • (velocityWithin I γ s 0).2) :=
+  (h.eqOn_maximalGeodesic hs h0 ht).trans
+    (cov.maximalGeodesic_eq_expAt (h.subset_geodesicDomain hs h0 ht)).2
 
 end
 
-end Uniqueness
+end Maximal
+
+/-! ### Geodesics among `C²` curves on `ℝ` -/
+
+section Curve
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯}
+  {s : Set ℝ}
+
+public section
+
+/-- A `C¹` curve on `ℝ` that is `C²` with zero acceleration on an open set is a geodesic there. -/
+theorem isGeodesicOn_of_acceleration_eq_zero (hs : IsOpen s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    cov.IsGeodesicOn γ s :=
+  (cov.isGeodesicOn_iff_acceleration_eq_zero γ hs fun t ht ↦
+    ((hγ t ht).velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero).mpr hγa
+
+/-- A geodesic with velocity `v` at `0` on an open interval `s ∋ 0` has `s ⊆ geodesicDomain v`. -/
+theorem subset_geodesicDomain (hs : IsOpen s) (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    s ⊆ cov.geodesicDomain (velocity I γ 0) := by
+  have h := (cov.isGeodesicOn_of_acceleration_eq_zero hs hγ hγa).subset_geodesicDomain hsc h0
+  rwa [velocityWithin_of_mem_nhds (hs.mem_nhds h0)] at h
+
+theorem velocity_mem_expDomain (hs : IsOpen s) (hsc : IsPreconnected s) (hs01 : Icc 0 1 ⊆ s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    velocity I γ 0 ∈ cov.expDomain :=
+  cov.subset_geodesicDomain hs hsc (hs01 ⟨le_rfl, zero_le_one⟩) hγ hγa
+    (hs01 ⟨zero_le_one, le_rfl⟩)
+
+variable [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
+
+/-- The exponential map is the time-one value of every geodesic: if `γ` is a geodesic on an open
+interval containing `[0, 1]`, then `exp (γ'(0)) = γ(1)`. -/
+theorem exp_eq (hs : IsOpen s) (hsc : IsPreconnected s) (hs01 : Icc 0 1 ⊆ s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    cov.exp (velocity I γ 0) = γ 1 := by
+  have h0 : (0 : ℝ) ∈ s := hs01 ⟨le_rfl, zero_le_one⟩
+  have h := (cov.isGeodesicOn_of_acceleration_eq_zero hs hγ hγa).eqOn_maximalGeodesic hsc h0
+    (hs01 ⟨zero_le_one, le_rfl⟩)
+  rw [velocityWithin_of_mem_nhds (hs.mem_nhds h0)] at h
+  exact h.symm
+
+/-- Homogeneity of the exponential map (O'Neill, after Definition 3.29): along a geodesic `γ` on
+an open interval `s ∋ 0`, `γ(t) = exp (t γ'(0))` for every `t ∈ s`. -/
+theorem exp_smul_velocity (hs : IsOpen s) (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) {t : ℝ}
+    (ht : t ∈ s) : cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩ = γ t := by
+  have h := (cov.isGeodesicOn_of_acceleration_eq_zero hs hγ hγa).eq_expAt hsc h0 ht
+  rw [velocityWithin_of_mem_nhds (hs.mem_nhds h0)] at h
+  exact h.symm
+
+/-- Every geodesic `γ` on an open interval `s ∋ 0` is `t ↦ exp (t γ'(0))` on `s`. -/
+theorem eqOn_exp_smul (hs : IsOpen s) (hsc : IsPreconnected s) (h0 : (0 : ℝ) ∈ s)
+    (hγ : ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t) (hγa : ∀ t ∈ s, cov.acceleration γ t = 0) :
+    EqOn γ (fun t ↦ cov.exp ⟨γ 0, t • (velocity I γ 0).2⟩) s :=
+  fun _ ht ↦ (cov.exp_smul_velocity hs hsc h0 hγ hγa ht).symm
+
+end
+
+end Curve
+
+/-! ### The domain of `exp` is open, and `exp` is `C^n` on it -/
+
+section Open
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 1]
+
+public section
+
+/-- The domain of `exp` is open when the spray is tangent to the boundary of `TM`, as it is on a
+manifold without boundary: it is a slice of the open domain of the flow of the spray. -/
+theorem isOpen_expDomain_of_isTangentToBoundary
+    (htan : Manifold.IsTangentToBoundary cov.geodesicSpray) : IsOpen cov.expDomain := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact (isOpen_maximalIntegralCurveDomain cov.contMDiff_geodesicSpray_one htan).preimage
+    ((continuous_const : Continuous fun _ : TangentBundle I M ↦ (1 : ℝ)).prodMk continuous_id)
+
+/-- `exp` is continuous on its domain when the spray is tangent to the boundary of `TM`: it is the
+time-one map of the flow of the spray, continuous on its domain. -/
+theorem continuousOn_exp_of_isTangentToBoundary
+    (htan : Manifold.IsTangentToBoundary cov.geodesicSpray) :
+    ContinuousOn cov.exp cov.expDomain := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact (FiberBundle.continuous_proj E (TangentSpace I : M → Type _)).comp_continuousOn
+    ((continuousOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one htan).comp
+      ((continuous_const : Continuous fun _ : TangentBundle I M ↦ (1 : ℝ)).prodMk
+        continuous_id).continuousOn fun _ hw ↦ hw)
+
+variable [BoundarylessManifold I M]
+
+/-- **The domain of `exp` is open** (O'Neill, Corollary 5.4), for a `C¹` connection on a Hausdorff
+`C³` manifold without boundary. The boundary has to be excluded: on a closed flat half-plane the
+domain of `exp_p` at an interior point `p` is a closed half-plane. -/
+theorem isOpen_expDomain : IsOpen cov.expDomain :=
+  cov.isOpen_expDomain_of_isTangentToBoundary (Manifold.isTangentToBoundary_of_boundaryless _)
+
+theorem isOpen_expDomainAt (p : M) : IsOpen (cov.expDomainAt p) :=
+  cov.isOpen_expDomain.preimage (FiberBundle.continuous_totalSpaceMk E _ p)
+
+/-- The interval of every maximal geodesic is open, on a manifold without boundary. -/
+theorem isOpen_geodesicDomain (v : TangentBundle I M) : IsOpen (cov.geodesicDomain v) := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact (isOpen_maximalIntegralCurveDomain cov.contMDiff_geodesicSpray_one
+    (Manifold.isTangentToBoundary_of_boundaryless _)).preimage
+      (continuous_id.prodMk (continuous_const : Continuous fun _ : ℝ ↦ v))
+
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- `exp` is `C^n` on its domain for a `C^n` connection on a `C^{n+2}` manifold without boundary,
+`1 ≤ n ≤ ∞`. Beats O'Neill and TauCeti (smooth) by its regularity and its connection. -/
+theorem contMDiffOn_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) : ContMDiffOn I.tangent I n cov.exp cov.expDomain := by
+  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
+  have : IsManifold I (n + 1) M := IsManifold.of_le hle
+  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  have hflow := contMDiffOn_maximalIntegralCurve (I := I.tangent) (M := TangentBundle I M) hn
+    (cov.contMDiff_geodesicSpray (n := n) (by simp))
+  exact (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).comp_contMDiffOn
+    (hflow.comp ((contMDiff_const (c := (1 : ℝ))).prodMk contMDiff_id).contMDiffOn fun _ hw ↦ hw)
+
+end
+
+end Open
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-! ### The exponential map in a chart -/
 
@@ -265,8 +445,9 @@ public section
 
 /-- The exponential map near the zero vector at `p`, in the chart at `p`: there are an open
 `V ∋ (φ p, 0)` and a `C^n` map `X` on `V` with values in the chart image such that every tangent
-vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is in `expDomain`, with
-`exp v = φ⁻¹ (X (φ v.proj, eT v))`. `X (z, w)` is the time-one position of the flow of the quadratic
+vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is the initial velocity of a
+`C²` curve on `ℝ` of zero acceleration on an open interval containing `[0, 1]` (so it lies in
+`expDomain`, `CovariantDerivative.velocity_mem_expDomain`), with `exp v = φ⁻¹ (X (φ v.proj, eT v))`. `X (z, w)` is the time-one position of the flow of the quadratic
 spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection coefficients, run on `(-3, 3)`
 (`ContDiffOn.exists_contDiffOn_spray_flow`); its solutions are geodesics
 (`exists_acceleration_eq_zero_of_hasDerivAt`). -/
@@ -275,7 +456,10 @@ theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
       ContDiffOn ℝ n X V ∧ MapsTo X V (extChartAt I p).target ∧
       ∀ v : TangentBundle I M, v.proj ∈ (chartAt H p).source →
         (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2) ∈ V →
-          v ∈ cov.expDomain ∧ cov.exp v = (extChartAt I p).symm
+          (∃ γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯, velocity I γ 0 = v ∧ ∃ s : Set ℝ, IsOpen s ∧
+            IsPreconnected s ∧ Icc 0 1 ⊆ s ∧
+              ∀ t ∈ s, ContMDiffAt 𝓘(ℝ) I 2 γ t ∧ cov.acceleration γ t = 0) ∧
+          cov.exp v = (extChartAt I p).symm
             (X (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2)) := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hn2 : (n : ℕ∞ω) + 1 ≤ n + 2 := add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _
@@ -321,8 +505,7 @@ theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
     ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hgeo (t : ℝ) (ht : t ∈ Ioo (-(3 / 2)) (3 / 2)) : cov.acceleration γ t = 0 :=
     (hread t ht).1
-  refine ⟨hvel ▸ cov.velocity_mem_expDomain isOpen_Ioo isPreconnected_Ioo hs01 (fun t _ ↦ hγ2 t)
-    hgeo, ?_⟩
+  refine ⟨⟨γ, hvel, _, isOpen_Ioo, isPreconnected_Ioo, hs01, fun t ht ↦ ⟨hγ2 t, hgeo t ht⟩⟩, ?_⟩
   rw [← hvel, cov.exp_eq isOpen_Ioo isPreconnected_Ioo hs01 (fun t _ ↦ hγ2 t) hgeo]
   change γ 1 = (extChartAt I p).symm (Φ (1, q)).1
   rw [← (hread 1 hK1).2.1, (extChartAt I p).left_inv (by rw [extChartAt_source]; exact hγs 1)]
@@ -357,8 +540,10 @@ theorem exists_contMDiffOn_exp (hn : 1 ≤ n) (p : M) :
     have h0 : (eT ⟨p, 0⟩).2 = 0 := by
       rw [← eT.continuousLinearMapAt_apply_of_mem (R := ℝ) (by simp [heT]), map_zero]
     simpa [hg, h0] using hV0
-  refine ⟨W, hgs.continuousOn.isOpen_inter_preimage eT.open_source hV, hpW,
-    fun v hv ↦ (hexp v ((hsrc v).mp hv.1) hv.2).1, ?_⟩
+  refine ⟨W, hgs.continuousOn.isOpen_inter_preimage eT.open_source hV, hpW, fun v hv ↦ ?_, ?_⟩
+  · obtain ⟨γ, hvel, s, hs, hsc, hs01, hgeo⟩ := (hexp v ((hsrc v).mp hv.1) hv.2).1
+    exact hvel ▸ cov.velocity_mem_expDomain hs hsc hs01 (fun t ht ↦ (hgeo t ht).1)
+      fun t ht ↦ (hgeo t ht).2
   refine ((contMDiffOn_extChartAt_symm (n := n) p).comp
     (hX.contMDiffOn.comp (hgs.mono inter_subset_left) fun v hv ↦ hv.2) fun v hv ↦ hXT hv.2).congr
     fun v hv ↦ (hexp v ((hsrc v).mp hv.1) hv.2).2
@@ -591,7 +776,7 @@ theorem isLocalDiffeomorphAt_exp (hn : 1 ≤ n) (p : M) :
   have hx : (0 : E) ∈ Φ.source := by rw [hΦs]; exact mem_ball_self hr
   exact hΦ ▸ PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hx
 
-omit [I.Boundaryless] [T2Space M] [IsManifold I (n + 2) M]
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [IsManifold I (n + 2) M]
   [ContMDiffCovariantDerivative cov n] in
 /-- Radial geodesics are straight lines in normal coordinates (the radial geodesics of O'Neill,
 Proposition 3.31): if $\exp_p$ agrees on `ball 0 r` with a partial diffeomorphism `Φ` of source

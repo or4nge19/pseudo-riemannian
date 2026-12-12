@@ -38,6 +38,8 @@ differentiability. On a neighbourhood of `t` it is `covDerivAlong`, and the acce
   (O'Neill, Exercise 3.3 (a)).
 * `CovariantDerivative.covDerivWithin_eq_covDerivAlong`,
   `CovariantDerivative.accelerationWithin_eq_acceleration`: the bridges on neighbourhoods.
+* `CovariantDerivative.covDerivWithin_of_not_accPt`: at a parameter isolated in `s` the
+  covariant derivative within `s` is zero.
 
 ## Implementation notes
 
@@ -98,6 +100,17 @@ theorem covDerivWithin_congr_of_mem (hL : ∀ u ∈ s, σ u = τ u) (ht : t ∈ 
 
 @[simp] theorem covDerivWithin_zero : cov.covDerivWithin γ s 0 t = 0 := by
   simp [covDerivWithin]
+
+/-- At a parameter isolated in `s`, the derivative within `s` of a vector-valued map is zero. -/
+theorem _root_.mvfderivWithin_of_not_accPt {g : 𝕜 → F} (h : ¬AccPt t (𝓟 s)) :
+    mvfderivWithin 𝓘(𝕜) g s t = 0 := by
+  simp only [mvfderivWithin, mfderivWithin_of_not_accPt h, ContinuousLinearMap.comp_zero]
+
+/-- At a parameter isolated in `s`, the covariant derivative within `s` is zero. -/
+theorem covDerivWithin_of_not_accPt (h : ¬AccPt t (𝓟 s)) : cov.covDerivWithin γ s σ t = 0 := by
+  simp only [covDerivWithin, pullbackWithin, mvfderivWithin_of_not_accPt h,
+    mfderivWithin_of_not_accPt h, ContinuousLinearMap.comp_zero, add_zero,
+    zero_apply]
 
 /-- Covariant differentiation within `s` is additive on sections differentiable within `s`. -/
 theorem covDerivWithin_add (hs : UniqueDiffWithinAt 𝕜 s t)
@@ -273,6 +286,12 @@ theorem accelerationWithin_of_mem_nhds (cov : CovariantDerivative I E (TangentSp
   exact (cov.covDerivWithin_of_mem_nhds (γ := γ) (σ := fun u ↦ (velocityWithin I γ s u).2)
     hs).trans (cov.covDerivWithin_congr_of_eventuallyEq (γ := γ)
       (σ := fun u ↦ (velocityWithin I γ s u).2) (τ := fun u ↦ (velocityWithin I γ univ u).2) hev ht)
+
+/-- At a parameter isolated in `s`, the acceleration within `s` is zero. -/
+theorem accelerationWithin_of_not_accPt
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) (h : ¬AccPt t (𝓟 s)) :
+    cov.accelerationWithin γ s t = 0 :=
+  cov.covDerivWithin_of_not_accPt h
 
 /-- On a neighbourhood of `t`, the acceleration within `s` of a `C¹` curve is its acceleration. -/
 theorem accelerationWithin_eq_acceleration [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
