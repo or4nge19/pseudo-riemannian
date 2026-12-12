@@ -9,7 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!
 # Scalar curvature in arbitrary signature

@@ -6,7 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Metric
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!
 # Sectional curvature and constant curvature

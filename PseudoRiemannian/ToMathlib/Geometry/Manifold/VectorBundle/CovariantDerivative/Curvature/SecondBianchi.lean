@@ -53,7 +53,8 @@ Levi-Civita connection of a smooth metric; here `∇` is any `C²` connection on
 
 public section
 
-open Bundle FiberBundle Filter Set VectorField
+open Bundle (TotalSpace)
+open FiberBundle Filter Set VectorField
 open scoped Manifold ContDiff Topology
 
 namespace CovariantDerivative

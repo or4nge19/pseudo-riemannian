@@ -6,26 +6,23 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 /-!
 # Index raising and the inverse metric
 
 On a finite-dimensional real pseudo-inner product space `E`, the inverse of the musical isomorphism
-`PseudoInnerProductSpace.flatEquiv ℝ E` raises indices. Over `ℝ` it is linear, and it is recorded
-here as a real-linear equivalence `♯ : E⋆ ≃L[ℝ] E`. Raising both indices of a pair of covectors
-gives the inverse metric on `E⋆`, a pseudo-inner product of the same index.
+`PseudoInnerProductSpace.flatEquiv ℝ E` raises indices; over `ℝ` it is the real-linear
+equivalence `PseudoInnerProductSpace.sharpEquiv E : E⋆ ≃L[ℝ] E`. Raising both indices of a pair of
+covectors gives the inverse metric on `E⋆`, a pseudo-inner product of the same index.
 
 ## Main definitions
 
-* `PseudoInnerProductSpace.sharpEquiv`, `PseudoInnerProductSpace.sharpL`: index raising
-  `♯ : E⋆ ≃L[ℝ] E`, as an equivalence and as a continuous linear map.
 * `PseudoInnerProductSpace.dualPseudoInnerSL`, `PseudoInnerProductSpace.dual`: the induced form
   on `E⋆`, that is the inverse metric.
 
 ## Main statements
 
-* `PseudoInnerProductSpace.pseudoInner_sharpL_right`, `pseudoInner_sharpL_left`: pairing with a
-  raised covector is evaluation.
 * `PseudoInnerProductSpace.index_dual_eq`: the inverse metric has the same index.
 
 ## References
@@ -47,43 +44,6 @@ namespace PseudoInnerProductSpace
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
   [T2Space E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
   [PseudoInnerProductSpace ℝ E]
-
-variable (E) in
-/-- The musical isomorphism `♯ : E⋆ ≃L[ℝ] E`, inverse to `flatEquiv ℝ E`. -/
-noncomputable def sharpEquiv : (E →L[ℝ] ℝ) ≃L[ℝ] E :=
-  (flatEquiv ℝ E).symm
-
-variable (E) in
-/-- Index raising `♯ : E⋆ →L[ℝ] E`, as a continuous linear map. -/
-noncomputable def sharpL : (E →L[ℝ] ℝ) →L[ℝ] E :=
-  (sharpEquiv E).toContinuousLinearMap
-
-lemma sharpL_apply (η : E →L[ℝ] ℝ) : sharpL E η = sharpEquiv E η :=
-  rfl
-
-/-- Lowering an index with `(sharpEquiv E).symm` is pairing. -/
-@[simp]
-lemma sharpEquiv_symm_apply (v w : E) : (sharpEquiv E).symm v w = pseudoInner ℝ v w :=
-  rfl
-
-@[simp]
-lemma sharpL_pseudoInnerSL (v : E) : sharpL E (pseudoInnerSL (𝕜 := ℝ) (E := E) v) = v :=
-  (sharpEquiv E).apply_symm_apply v
-
-@[simp]
-lemma pseudoInnerSL_sharpL (η : E →L[ℝ] ℝ) :
-    pseudoInnerSL (𝕜 := ℝ) (E := E) (sharpL E η) = η :=
-  (sharpEquiv E).symm_apply_apply η
-
-/-- Pairing with a raised covector is evaluation. -/
-@[simp]
-lemma pseudoInner_sharpL_left (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ (sharpL E η) v = η v :=
-  pseudoInner_flatEquiv_symm_left η v
-
-/-- Pairing with a raised covector is evaluation. -/
-@[simp]
-lemma pseudoInner_sharpL_right (v : E) (η : E →L[ℝ] ℝ) : pseudoInner ℝ v (sharpL E η) = η v := by
-  rw [real_pseudoInner_comm, pseudoInner_sharpL_left]
 
 /-! ### The induced form on the dual -/
 
