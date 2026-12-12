@@ -151,11 +151,11 @@ metric connection: `d/dt ⟪dF_t u, dF_t v⟫ = ⟪D_u (∂_t F), dF_t v⟫ + �
 theorem hasDerivAt_inner_mfderiv_slice (hcov : cov.IsPseudoMetricCompatible) (hT : cov.torsion = 0)
     {F : C^1⟮𝓘(ℝ).prod I, ℝ × M; I, M⟯} {t : ℝ} {x : M}
     (hF : ContMDiffAt (𝓘(ℝ).prod I) I 2 F (t, x)) (u v : TangentSpace I x) :
-    HasDerivAt (fun τ ↦ inner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
+    HasDerivAt (fun τ ↦ pseudoInner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
         (mfderiv I I (fun x' ↦ F (τ, x')) x v))
-      (inner ℝ (cov.pullback F (∂ₜ F) (t, x) (inrT 𝓘(ℝ) I (t, x) u))
+      (pseudoInner ℝ (cov.pullback F (∂ₜ F) (t, x) (inrT 𝓘(ℝ) I (t, x) u))
           (mfderiv I I (fun x' ↦ F (t, x')) x v) +
-        inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u)
+        pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u)
           (cov.pullback F (∂ₜ F) (t, x) (inrT 𝓘(ℝ) I (t, x) v))) t := by
   have hunit := mdifferentiableAt_fromTangentSpace_symm_one t
   have hTd : MDiffAt (T% (liftB 𝓘(ℝ) I (F := M)
@@ -174,9 +174,9 @@ theorem hasDerivAt_inner_mfderiv_slice (hcov : cov.IsPseudoMetricCompatible) (hT
     have h := ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hF).mono
       fun y hy ↦ hy.mdifferentiableAt two_ne_zero
     exact (continuous_id.prodMk continuous_const).continuousAt.eventually h
-  have hev : (fun τ ↦ inner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
+  have hev : (fun τ ↦ pseudoInner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
       (mfderiv I I (fun x' ↦ F (τ, x')) x v)) =ᶠ[𝓝 t] fun τ ↦
-        inner ℝ (mfderivAlong (𝓘(ℝ).prod I) I F (τ, x) (liftF 𝓘(ℝ) I (extend E u) (τ, x)))
+        pseudoInner ℝ (mfderivAlong (𝓘(ℝ).prod I) I F (τ, x) (liftF 𝓘(ℝ) I (extend E u) (τ, x)))
           (mfderivAlong (𝓘(ℝ).prod I) I F (τ, x) (liftF 𝓘(ℝ) I (extend E v) (τ, x))) := by
     filter_upwards [hFev] with τ hτ
     simp only [liftF_apply, extend_apply_self]
@@ -213,7 +213,7 @@ omit [FiniteDimensional ℝ E] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- The metrics at equal points agree, read in the common model of the tangent spaces. -/
 theorem inner_tangentSpace_congr {p q : M} (hpq : p = q) (a b : TangentSpace I p) :
-    inner ℝ a b = @inner ℝ (TangentSpace I q) _ a b := by
+    pseudoInner ℝ a b = pseudoInner ℝ (E := TangentSpace I q) a b := by
   subst hpq
   rfl
 
@@ -231,8 +231,8 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
     (hflow : ∀ y ∈ D, IsMIntegralCurveAt (fun t ↦ F (t, y.2)) X y.1) (h0 : ∀ x, F (0, x) = x)
     {x : M} {s : Set ℝ} (hs : IsOpen s) (hsc : IsPreconnected s) (hs0 : (0 : ℝ) ∈ s)
     (hsD : ∀ t ∈ s, (t, x) ∈ D) {t : ℝ} (ht : t ∈ s) (u v : TangentSpace I x) :
-    inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
-      inner ℝ u v := by
+    pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
+      pseudoInner ℝ u v := by
   have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   have hskew := ((isKilling_iff_cov hcov.isPseudoMetricCompatible hcov.torsion).mp hX).2
   -- along the flow, the time derivative of `F` is `X ∘ F`
@@ -253,12 +253,12 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
     rfl
   -- the stage metric is constant along the slice
   have key (w : TangentSpace I x) :
-      inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x w) (mfderiv I I (fun x' ↦ F (t, x')) x w) =
-        inner ℝ w w := by
+      pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x w) (mfderiv I I (fun x' ↦ F (t, x')) x w) =
+        pseudoInner ℝ w w := by
     have hderiv (τ : ℝ) (hτ : τ ∈ s) :=
       hasDerivAt_inner_mfderiv_slice hcov.isPseudoMetricCompatible hcov.torsion
         (hF _ (hsD τ hτ)) w w
-    have hconst := hs.is_const_of_deriv_eq_zero (f := fun τ ↦ inner ℝ
+    have hconst := hs.is_const_of_deriv_eq_zero (f := fun τ ↦ pseudoInner ℝ
       (mfderiv I I (fun x' ↦ F (τ, x')) x w) (mfderiv I I (fun x' ↦ F (τ, x')) x w)) hsc
       (fun τ hτ ↦ (hderiv τ hτ).differentiableAt.differentiableWithinAt) (fun τ hτ ↦ by
         rw [(hderiv τ hτ).deriv, hpush (hsD τ hτ) w,
@@ -270,10 +270,10 @@ theorem IsKilling.inner_mfderiv_slice {X : Π x : M, TangentSpace I x} (hX : IsK
     exact inner_tangentSpace_congr (h0 x) w w
   -- polarization
   have huv := key (u + v)
-  simp only [map_add, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right, key u, key v] at huv
-  rw [PseudoInnerProductSpace.inner_comm (mfderiv I I (fun x' ↦ F (t, x')) x v)] at huv
-  have hc := PseudoInnerProductSpace.inner_comm v u
+  simp only [map_add, pseudoInner_add_left,
+    pseudoInner_add_right, key u, key v] at huv
+  rw [real_pseudoInner_comm _ (mfderiv I I (fun x' ↦ F (t, x')) x v)] at huv
+  have hc := real_pseudoInner_comm u v
   linarith
 
 omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
@@ -309,8 +309,8 @@ vanishing first variation of the stage metric is the Killing equation. -/
 theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).prod I, ℝ × M; I, M⟯}
     {x : M} (hF : ∀ᶠ y in 𝓝 x, ContMDiffAt (𝓘(ℝ).prod I) I 2 F (0, y)) (h0 : ∀ y, F (0, y) = y)
     (hiso : ∀ᶠ t in 𝓝 0, ∀ u v : TangentSpace I x,
-      inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
-        inner ℝ u v)
+      pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
+        pseudoInner ℝ u v)
     {X : Π x : M, TangentSpace I x}
     (hX : ∀ᶠ y in 𝓝 x,
       HasMFDerivAt 𝓘(ℝ) I (fun t ↦ F (t, y)) 0 ((1 : ℝ →L[ℝ] ℝ).smulRight (X y))) :
@@ -363,9 +363,9 @@ theorem lieDerivativeMetric_eq_zero_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).
   rw [lieDerivativeMetric_eq_cov hcov.isPseudoMetricCompatible hcov.torsion hXd]
   have hderiv := hasDerivAt_inner_mfderiv_slice hcov.isPseudoMetricCompatible hcov.torsion
     hF.self_of_nhds u v
-  have hconst : HasDerivAt (fun τ ↦ inner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
+  have hconst : HasDerivAt (fun τ ↦ pseudoInner ℝ (mfderiv I I (fun x' ↦ F (τ, x')) x u)
       (mfderiv I I (fun x' ↦ F (τ, x')) x v)) 0 0 :=
-    (hasDerivAt_const (0 : ℝ) (inner ℝ u v)).congr_of_eventuallyEq
+    (hasDerivAt_const (0 : ℝ) (pseudoInner ℝ u v)).congr_of_eventuallyEq
       (hiso.mono fun τ hτ ↦ hτ u v)
   have h0' := hderiv.unique hconst
   have hid : (fun x' ↦ F (0, x')) = id := funext h0
@@ -383,8 +383,8 @@ every point. No flow property is needed. -/
 theorem isKilling_of_inner_mfderiv_slice {F : C^1⟮𝓘(ℝ).prod I, ℝ × M; I, M⟯}
     (hF : ∀ x, ContMDiffAt (𝓘(ℝ).prod I) I 2 F (0, x)) (h0 : ∀ x, F (0, x) = x)
     (hiso : ∀ x, ∀ᶠ t in 𝓝 0, ∀ u v : TangentSpace I x,
-      inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
-        inner ℝ u v)
+      pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
+        pseudoInner ℝ u v)
     {X : Π x : M, TangentSpace I x}
     (hX : ∀ x, HasMFDerivAt 𝓘(ℝ) I (fun t ↦ F (t, x)) 0 ((1 : ℝ →L[ℝ] ℝ).smulRight (X x))) :
     IsKilling I X :=
@@ -411,8 +411,9 @@ theorem isKilling_iff_forall_exists_inner_mfderiv_slice (hX : CMDiff 2 (T% X)) :
       ((0 : ℝ), x) ∈ D ∧ (∀ y ∈ D, ContMDiffAt (𝓘(ℝ).prod I) I 2 F y) ∧
       (∀ y ∈ D, IsMIntegralCurveAt (fun t ↦ F (t, y.2)) X y.1) ∧ (∀ y, F (0, y) = y) ∧
       ∀ᶠ t in 𝓝 0, ∀ u v : TangentSpace I x,
-        inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
-          inner ℝ u v := by
+        pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t,
+          x')) x v) =
+          pseudoInner ℝ u v := by
   have : IsManifold I ((2 : ℕ∞) : WithTop ℕ∞) M := .of_le (n := 2) (by exact_mod_cast le_rfl)
   constructor
   · intro hK x
@@ -451,8 +452,9 @@ theorem isKilling_iff_forall_inner_mfderiv_slice (hX : CMDiff 2 (T% X)) :
       (∀ y ∈ D, IsMIntegralCurveAt (fun t ↦ F (t, y.2)) X y.1) → (∀ y, F (0, y) = y) →
       ∀ (x : M) (s : Set ℝ), IsOpen s → IsPreconnected s → (0 : ℝ) ∈ s →
       (∀ t ∈ s, (t, x) ∈ D) → ∀ t ∈ s, ∀ u v : TangentSpace I x,
-        inner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t, x')) x v) =
-          inner ℝ u v := by
+        pseudoInner ℝ (mfderiv I I (fun x' ↦ F (t, x')) x u) (mfderiv I I (fun x' ↦ F (t,
+          x')) x v) =
+          pseudoInner ℝ u v := by
   have : IsManifold I ((2 : ℕ∞) : WithTop ℕ∞) M := .of_le (n := 2) (by exact_mod_cast le_rfl)
   refine ⟨fun hK F D hD hF hflow h0 x s hs hsc hs0 hsD t ht u v ↦
     hK.inner_mfderiv_slice hD hF hflow h0 hs hsc hs0 hsD ht u v, fun h ↦ ?_⟩
@@ -476,9 +478,9 @@ identity whose orbits are integral curves for all times
 `D = ℝ × M`. -/
 theorem IsKilling.inner_mfderiv_flow (hK : IsKilling I X) (hX : CMDiff 2 (T% X))
     (hc : IsMComplete X) (t : ℝ) (x : M) (u v : TangentSpace I x) :
-    inner ℝ (mfderiv I I (fun y ↦ maximalIntegralCurve X y t) x u)
+    pseudoInner ℝ (mfderiv I I (fun y ↦ maximalIntegralCurve X y t) x u)
         (mfderiv I I (fun y ↦ maximalIntegralCurve X y t) x v) =
-      inner ℝ u v := by
+      pseudoInner ℝ u v := by
   have : IsManifold I ((2 : ℕ∞) : WithTop ℕ∞) M := .of_le (n := 2) (by exact_mod_cast le_rfl)
   have hF : ContMDiff (𝓘(ℝ).prod I) I 2 fun q : ℝ × M ↦ maximalIntegralCurve X q.2 q.1 := by
     exact_mod_cast hc.contMDiff_maximalIntegralCurve (n := 2) (by norm_num)

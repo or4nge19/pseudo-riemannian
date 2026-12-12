@@ -72,9 +72,9 @@ theorem IsPseudoMetricCompatible.mvfderivWithin_inner_pullbackWithin
       (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u x)
     (hτ : MDifferentiableWithinAt J (I.prod 𝓘(ℝ, F))
       (fun y ↦ (⟨f y, τ y⟩ : TotalSpace F V)) u x) (a : TangentSpace J x) :
-    mvfderivWithin J (fun y ↦ inner ℝ (σ y) (τ y)) u x a =
-      inner ℝ (cov.pullbackWithin J f u σ x a) (τ x) +
-        inner ℝ (σ x) (cov.pullbackWithin J f u τ x a) := by
+    mvfderivWithin J (fun y ↦ pseudoInner ℝ (σ y) (τ y)) u x a =
+      pseudoInner ℝ (cov.pullbackWithin J f u σ x a) (τ x) +
+        pseudoInner ℝ (σ x) (cov.pullbackWithin J f u τ x a) := by
   have hx := FiberBundle.mem_baseSet_trivializationAt F V (f x)
   have hf : MDifferentiableWithinAt J I f u x :=
     ((mdifferentiableWithinAt_totalSpace I _).1 hσ).1
@@ -84,7 +84,7 @@ theorem IsPseudoMetricCompatible.mvfderivWithin_inner_pullbackWithin
     Bundle.Trivialization.mdifferentiableWithinAt_continuousLinearMapAt_trivializationAt hτ
   -- the metric in the trivialization at `f x`
   let B : M → F →L[ℝ] F →L[ℝ] ℝ := fun q ↦ LinearMap.toContinuousLinearMap
-    { toFun := fun c ↦ (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V q)
+    { toFun := fun c ↦ (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V q)
         ((trivializationAt F V (f x)).symmL ℝ q c)).comp ((trivializationAt F V (f x)).symmL ℝ q)
       map_add' := fun c c' ↦ by
         ext d
@@ -92,9 +92,10 @@ theorem IsPseudoMetricCompatible.mvfderivWithin_inner_pullbackWithin
       map_smul' := fun r c ↦ by
         ext d
         simp only [map_smul, smul_apply, ContinuousLinearMap.comp_apply, RingHom.id_apply] }
-  have hBapply (q : M) (c d : F) : B q c d = inner ℝ ((trivializationAt F V (f x)).symmL ℝ q c)
-      ((trivializationAt F V (f x)).symmL ℝ q d) :=
-    PseudoInnerProductSpace.innerSL_apply _ _
+  have hBapply (q : M) (c d : F) : B q c d =
+      pseudoInner ℝ ((trivializationAt F V (f x)).symmL ℝ q c)
+        ((trivializationAt F V (f x)).symmL ℝ q d) :=
+    PseudoInnerProductSpace.pseudoInnerSL_apply _ _
   have hs (c : F) : ContMDiffAt I (I.prod 𝓘(ℝ, F)) 1
       (T% (fun q ↦ (trivializationAt F V (f x)).symmL ℝ q c)) (f x) :=
     ((trivializationAt F V (f x)).contMDiffOn_symmL_const c).contMDiffAt
@@ -102,27 +103,27 @@ theorem IsPseudoMetricCompatible.mvfderivWithin_inner_pullbackWithin
   have hB : MDifferentiableAt I 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ) B (f x) := by
     refine (contMDiffAt_clm_apply.2 fun c ↦ contMDiffAt_clm_apply.2 fun d ↦ ?_).mdifferentiableAt
       one_ne_zero
-    have hfun : (fun q ↦ B q c d) = fun q ↦ inner ℝ
+    have hfun : (fun q ↦ B q c d) = fun q ↦ pseudoInner ℝ
         ((trivializationAt F V (f x)).symmL ℝ q c) ((trivializationAt F V (f x)).symmL ℝ q d) :=
       funext fun q ↦ hBapply q c d
     rw [hfun]
     exact (hs c).pseudoInner_bundle (hs d)
   -- compatibility on the sections constant in the trivialization
   have hmet (w : TangentSpace I (f x)) (c d : F) : mvfderiv I B (f x) w c d =
-      inner ℝ (cov (fun q ↦ (trivializationAt F V (f x)).symmL ℝ q c) (f x) w)
+      pseudoInner ℝ (cov (fun q ↦ (trivializationAt F V (f x)).symmL ℝ q c) (f x) w)
           ((trivializationAt F V (f x)).symmL ℝ (f x) d) +
-        inner ℝ ((trivializationAt F V (f x)).symmL ℝ (f x) c)
+        pseudoInner ℝ ((trivializationAt F V (f x)).symmL ℝ (f x) c)
           (cov (fun q ↦ (trivializationAt F V (f x)).symmL ℝ q d) (f x) w) := by
     have h := hcov.mvfderiv_inner_eq (fun _ ↦ w) ((hs c).mdifferentiableAt one_ne_zero)
       ((hs d).mdifferentiableAt one_ne_zero)
-    have hfun : (fun q ↦ inner ℝ ((trivializationAt F V (f x)).symmL ℝ q c)
+    have hfun : (fun q ↦ pseudoInner ℝ ((trivializationAt F V (f x)).symmL ℝ q c)
         ((trivializationAt F V (f x)).symmL ℝ q d)) = fun q ↦ B q c d :=
       funext fun q ↦ (hBapply q c d).symm
     rw [hfun, mvfderiv_clm_apply_const (hB.clm_apply (mdifferentiableAt_const (c := c))) d,
       mvfderiv_clm_apply_const hB c] at h
     exact h
   -- the pairing of `σ` and `τ` in the trivialization
-  have hev : (fun y ↦ inner ℝ (σ y) (τ y)) =ᶠ[𝓝[u] x] fun y ↦ B (f y)
+  have hev : (fun y ↦ pseudoInner ℝ (σ y) (τ y)) =ᶠ[𝓝[u] x] fun y ↦ B (f y)
       ((trivializationAt F V (f x)).continuousLinearMapAt ℝ (f y) (σ y))
       ((trivializationAt F V (f x)).continuousLinearMapAt ℝ (f y) (τ y)) := by
     filter_upwards [hf.continuousWithinAt.preimage_mem_nhdsWithin
@@ -139,8 +140,8 @@ theorem IsPseudoMetricCompatible.mvfderivWithin_inner_pullbackWithin
     mvfderivWithin_clm_apply hu (hBf.clm_apply hφ) hψ, mvfderivWithin_clm_apply hu hBf hφ, hdB,
     add_apply, hmet, hBapply (f x), hBapply (f x)]
   unfold pullbackWithin
-  simp only [add_apply, ContinuousLinearMap.comp_apply, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right,
+  simp only [add_apply, ContinuousLinearMap.comp_apply, pseudoInner_add_left,
+    pseudoInner_add_right,
     (trivializationAt F V (f x)).symmL_continuousLinearMapAt hx]
   abel
 
@@ -154,8 +155,9 @@ theorem IsPseudoMetricCompatible.derivWithin_inner_covDerivWithin
       (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) s t)
     (hτ : MDifferentiableWithinAt 𝓘(ℝ) (I.prod 𝓘(ℝ, F))
       (fun u ↦ (⟨γ u, τ u⟩ : TotalSpace F V)) s t) :
-    derivWithin (fun u ↦ inner ℝ (σ u) (τ u)) s t =
-      inner ℝ (cov.covDerivWithin γ s σ t) (τ t) + inner ℝ (σ t) (cov.covDerivWithin γ s τ t) := by
+    derivWithin (fun u ↦ pseudoInner ℝ (σ u) (τ u)) s t =
+      pseudoInner ℝ (cov.covDerivWithin γ s σ t) (τ t) +
+        pseudoInner ℝ (σ t) (cov.covDerivWithin γ s τ t) := by
   have h := hcov.mvfderivWithin_inner_pullbackWithin
     (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr hs) hσ hτ
     ((fromTangentSpace (𝕜 := ℝ) t).symm 1)

@@ -33,7 +33,7 @@ local notation "TM" => (TangentSpace I : P → Type _)
 
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
-theorem inner_model (x : P) (u v : TM x) : inner ℝ u v =
+theorem inner_model (x : P) (u v : TM x) : pseudoInner ℝ u v =
     (fromTangentSpace (𝕜 := ℝ) x u).1 * (fromTangentSpace (𝕜 := ℝ) x v).1 -
     (fromTangentSpace (𝕜 := ℝ) x u).2 * (fromTangentSpace (𝕜 := ℝ) x v).2 := by
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ
@@ -57,7 +57,7 @@ theorem gradient_product (x : P) :
   simp
   ring
 
-example : inner ℝ (gradient I (fun y : P ↦ y.1 * y.2) (1, 0))
+example : pseudoInner ℝ (gradient I (fun y : P ↦ y.1 * y.2) (1, 0))
     (gradient I (fun y : P ↦ y.1 * y.2) (1, 0)) = -1 := by
   rw [gradient_product, inner_model]
   simp
@@ -102,7 +102,7 @@ theorem flat_metric_compatible : flatConnection.IsPseudoMetricCompatible := by
   intro x X σ τ _ hσ hτ
   have hs := model_mdiff hσ
   have ht := model_mdiff hτ
-  have hinner : (fun y ↦ inner ℝ (σ y) (τ y)) =
+  have hinner : (fun y ↦ pseudoInner ℝ (σ y) (τ y)) =
       fun y ↦ (model σ y).1 * (model τ y).1 - (model σ y).2 * (model τ y).2 := by
     ext y
     exact inner_model y (σ y) (τ y)

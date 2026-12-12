@@ -45,7 +45,7 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerPr
   toFun _ := ((0, c) : F × ℝ)
   contMDiff_toFun := contMDiff_vectorSpace_iff_contDiff.mpr contDiff_const
   isTimelike_toFun x := by
-    simp only [IsTimelike, inner_tangentSpace_vectorSpace, prodDiff_inner,
+    simp only [IsTimelike, inner_tangentSpace_vectorSpace, prodDiff_pseudoInner,
       _root_.inner_zero_left, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs, zero_sub,
       neg_neg_iff_pos]
     positivity

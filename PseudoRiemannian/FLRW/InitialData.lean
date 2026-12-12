@@ -19,9 +19,9 @@ exactly when `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3`.
 The three-sphere is Mathlib's unit sphere of `EuclideanSpace ℝ (Fin 4)` with the metric induced
 by `p ↦ a • p`, and the theorem holds for every Levi-Civita connection of that metric, for
 instance `pseudoLeviCivitaConnection`. It is the case `n = 3`, `c = a²`, `k = -H₀`, `κ = 8πG` of
-`PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_innerSL_iff`: the scalar curvature
-is `6 / a²`, `|K|² = 3H₀²` and `(tr K)² = 9H₀²`, and the momentum constraint holds because `K` is
-a constant multiple of the parallel metric.
+`PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_pseudoInnerSL_iff`: the scalar
+curvature is `6 / a²`, `|K|² = 3H₀²` and `(tr K)² = 9H₀²`, and the momentum constraint holds because
+`K` is a constant multiple of the parallel metric.
 
 These are the background data of a deformation: its compactly supported
 transverse-traceless tensors are `FLRW/TransverseTraceless.lean`, the deformed constraint data
@@ -62,7 +62,7 @@ theorem closedFLRW_initialData_iff {a : ℝ} (ha : a ≠ 0) (Λ G H₀ ρ₀ : �
         (TangentSpace (𝓡 3) : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → Type _)}
       [ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
       (cov.SatisfiesConstraints
-          (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+          (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))
           Λ (8 * π * G) (fun _ ↦ ρ₀) 0 ↔
         H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) := by
@@ -71,7 +71,7 @@ theorem closedFLRW_initialData_iff {a : ℝ} (ha : a ≠ 0) (Λ G H₀ ρ₀ : �
   intro cov _ hcov
   have : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
     (NormedSpace.sphere_nonempty.mpr zero_le_one).coe_sort
-  rw [h.satisfiesConstraints_smul_innerSL_iff h.isIsometricImmersion_metric hcov,
+  rw [h.satisfiesConstraints_smul_pseudoInnerSL_iff h.isIsometricImmersion_metric hcov,
     finrank_euclideanSpace_fin]
   constructor
   · intro H

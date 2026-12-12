@@ -84,7 +84,7 @@ theorem contractInverseMetric_eq_trace {G : Form} (hs : ∀ u v, G u v = G v u) 
 
 /-- On a pseudo-inner product space, scalar contraction is the metric trace. -/
 theorem contractInverseMetric_flatEquiv [PseudoInnerProductSpace ℝ E] (T : Form) :
-    contractInverseMetric (PseudoInnerProductSpace.flatEquiv E : Form) T =
+    contractInverseMetric ((PseudoInnerProductSpace.sharpEquiv E).symm : Form) T =
       PseudoInnerProductSpace.metricTrace T := by
   classical
   let b := Module.finBasis ℝ E

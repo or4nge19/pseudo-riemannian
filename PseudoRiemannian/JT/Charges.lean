@@ -90,7 +90,7 @@ theorem associated_η_killingGen (Y a b : Fin 3 → ℝ) :
 
 /-- `killingGen Y` is `η`-skew: `η (killingGen Y a, b) = -η (a, killingGen Y b)`. -/
 theorem isSkewAdjoint_killingGen (Y : Fin 3 → ℝ) :
-    LinearMap.IsSkewAdjoint (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm (killingGen Y) :=
+    LinearMap.IsSkewAdjoint (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm (killingGen Y) :=
   isSkewAdjoint_toBilinForm_iff.mpr fun a b ↦ by
     simp only [inner_eq_associated_η, associated_η_apply, killingGen_apply]
     simp
@@ -223,7 +223,7 @@ theorem skewField_killingGen_static (p : nullDomain) :
 
 /-- `⟪ξ, ξ⟫ = 4 u v / (1 - u v)²`: the static Killing vector is timelike where `u v < 0`. -/
 theorem inner_skewField_killingGen_static (p : nullDomain) :
-    inner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
+    pseudoInner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
       (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) =
         4 * (p.1.1 * p.1.2) / (1 - p.1.1 * p.1.2) ^ 2 := by
   rw [skewField_killingGen_static, inner_nullFrame, nullForm_apply]
@@ -246,7 +246,7 @@ theorem isTimelike_skewField_killingGen_static_iff (p : nullDomain) :
 /-- The static Killing vector is timelike in the static patches `u v < 0`, in particular in
 the observer's patch `u > 0 > v`. -/
 theorem inner_skewField_killingGen_static_neg (p : nullDomain) (h : p.1.1 * p.1.2 < 0) :
-    inner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
+    pseudoInner ℝ (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p))
       (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1)) (nullChart p)) < 0 :=
   (isTimelike_skewField_killingGen_static_iff p).2 h
 

@@ -212,7 +212,7 @@ noncomputable def ofContDiff {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] �
     (symm : ∀ x v w, g x v w = g x w v) (nondegenerate : ∀ x v, (∀ w, g x v w = 0) → v = 0)
     (hg : ContDiff ℝ n g) :
     ContMDiffPseudoRiemannianMetric 𝓘(ℝ, V) n V (fun x : V ↦ TangentSpace 𝓘(ℝ, V) x) where
-  metric x := g x
+  pseudoInner x := g x
   symm := symm
   nondegenerate := nondegenerate
   contMDiff _ := PseudoRiemannian.contMDiffAt_bilinearForm_iff_contDiffAt.mpr hg.contDiffAt
@@ -241,7 +241,8 @@ identification. -/
 @[simp]
 theorem metricInChart_model_space (x₀ x u v : V) :
     metricInChart 𝓘(ℝ, V) x₀ x u v =
-      inner ℝ ((fromTangentSpace (𝕜 := ℝ) x).symm u) ((fromTangentSpace (𝕜 := ℝ) x).symm v) := by
+      pseudoInner ℝ ((fromTangentSpace (𝕜 := ℝ) x).symm u) ((fromTangentSpace (𝕜 :=
+        ℝ) x).symm v) := by
   rw [metricInChart_apply_of_mem_target (by simp [chartAt_self_eq]),
     extChartAt_model_space_symm_apply,
     TangentBundle.symmL_trivializationAt_model_space,
@@ -250,7 +251,7 @@ theorem metricInChart_model_space (x₀ x u v : V) :
 /-- A field of forms reading the metric is its expression in every chart of `V`. -/
 theorem metricInChart_eq_of_inner_eq {g : V → V →L[ℝ] V →L[ℝ] ℝ}
     (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-      inner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v)) (x₀ : V) :
+      pseudoInner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v)) (x₀ : V) :
     metricInChart 𝓘(ℝ, V) x₀ = g := by
   funext x
   ext u v
@@ -265,14 +266,14 @@ theorem inner_ofContDiff {n : ℕ∞ω} (g : V → V →L[ℝ] V →L[ℝ] ℝ)
     letI := (ContMDiffPseudoRiemannianMetric.ofContDiff g symm nondegenerate
       hg).toPseudoInnerProductSpace
     ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-      inner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v) :=
+      pseudoInner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v) :=
   fun _ _ _ ↦ rfl
 
 section Field
 
 variable {g : V → V →L[ℝ] V →L[ℝ] ℝ}
   (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v))
+    pseudoInner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v))
 
 include hg
 
@@ -292,17 +293,17 @@ theorem isContMDiffPseudoRiemannianBundle_iff_contDiff {n : ℕ∞ω} :
       ContDiff ℝ n g := by
   refine ⟨fun h ↦ contDiff_iff_contDiffAt.mpr fun x ↦ ?_, fun h ↦ ?_⟩
   · have hc := contMDiffAt_bilinearForm_iff_contDiffAt.mp
-      ((contMDiff_innerSL 𝓘(ℝ, V) n V (TangentSpace 𝓘(ℝ, V))) x)
+      ((contMDiff_pseudoInnerSL 𝓘(ℝ, V) n V (TangentSpace 𝓘(ℝ, V))) x)
     refine hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
     ext u v
     exact (hg y u v).symm.trans
-      (innerSL_apply (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y) u v).symm
-  · exact ⟨fun x ↦ innerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) x),
+      (pseudoInnerSL_apply (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y) u v).symm
+  · exact ⟨fun x ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) x),
       fun x ↦ contMDiffAt_bilinearForm_iff_contDiffAt.mpr (h.contDiffAt.congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun y ↦ by
           ext u v
-          exact (innerSL_apply (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y) u v).trans (hg y u v))),
-      fun x v w ↦ (innerSL_apply (𝕜 := ℝ) v w).symm⟩
+          exact (pseudoInnerSL_apply (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, V) y) u v).trans (hg y u v))),
+      fun x v w ↦ (pseudoInnerSL_apply (𝕜 := ℝ) v w).symm⟩
 
 variable [FiniteDimensional ℝ V]
 
@@ -315,7 +316,7 @@ theorem fromTangentSpace_sharpL (x : V) (η : TangentSpace 𝓘(ℝ, V) x →L[�
   ext w
   rw [comp_apply, ContinuousLinearEquiv.coe_coe]
   conv_rhs => rw [← (fromTangentSpace (𝕜 := ℝ) x).apply_symm_apply w]
-  rw [← hg, inner_sharpL_left]
+  rw [← hg, pseudoInner_sharpL_left]
 
 /-- Scalar curvature in coordinates is the trace of `g⁻¹ Ric`, with the Ricci form read on
 `V`. Neither torsion-freeness nor metric compatibility is used. -/
@@ -417,7 +418,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(ℝ, V) : V → Type _)]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ}
   (hg : ∀ (x : V) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v))
+    pseudoInner ℝ u v = g x (fromTangentSpace x u) (fromTangentSpace x v))
   {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _)}
 
 include hg
@@ -546,8 +547,8 @@ public section
 /-- A constant form has vanishing Christoffel symbols in every chart of `V` (O'Neill,
 Lemma 3.14). -/
 theorem christoffel_vectorSpace (x₀ : V) : christoffel (metricInChart 𝓘(ℝ, V) x₀) = 0 := by
-  rw [metricInChart_eq_of_inner_eq (g := fun _ ↦ innerSL (𝕜 := ℝ) (E := V))
-    (fun _ _ _ ↦ (innerSL_apply _ _).symm)]
+  rw [metricInChart_eq_of_inner_eq (g := fun _ ↦ pseudoInnerSL (𝕜 := ℝ) (E := V))
+    (fun _ _ _ ↦ (pseudoInnerSL_apply _ _).symm)]
   exact christoffel_const _
 
 end

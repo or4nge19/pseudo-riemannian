@@ -79,8 +79,8 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
     arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
   let _ := (base J).toPseudoInnerProductSpace
   have hy : ‖(y : V)‖ = 1 := by simp
-  have hF (p : S) (w : TangentSpace Iₛ p) : 0 ≤ inner ℝ w w := by
-    have h1 : inner ℝ w w = inner ℝ (mvfderiv Iₛ ((↑) : S → V) p w)
+  have hF (p : S) (w : TangentSpace Iₛ p) : 0 ≤ pseudoInner ℝ w w := by
+    have h1 : pseudoInner ℝ w w = inner ℝ (mvfderiv Iₛ ((↑) : S → V) p w)
         (mvfderiv Iₛ ((↑) : S → V) p w) :=
       (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_metric p w w
     rw [h1]
@@ -88,7 +88,7 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
   have hdτ (b : J) (v : TangentSpace 𝓘(ℝ, ℝ) b)
       (hv : PseudoInnerProductSpace.IsFutureCausal (unitTime J b) v) :
       0 ≤ mvfderiv 𝓘(ℝ, ℝ) (η ∘ Subtype.val) b v ∧
-        -inner ℝ v v ≤ f b ^ 2 *
+        -pseudoInner ℝ v v ≤ f b ^ 2 *
           mvfderiv 𝓘(ℝ, ℝ) (η ∘ Subtype.val) b v ^ 2 := by
     set cv := tangentSpaceCastModel 𝓘(ℝ, ℝ) b v
     have hsb := hW.pos b

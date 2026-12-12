@@ -64,8 +64,8 @@ omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
 /-- The speed of a curve is its ambient speed: `⟪γ', γ'⟫ = ⟪(ι ∘ γ)', (ι ∘ γ)'⟫`. -/
 theorem inner_velocity (hι : IsIsometricImmersion ι) {γ : ℝ → M} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) :
-    inner ℝ (velocity I γ t).2 (velocity I γ t).2 =
-      inner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) := by
+    pseudoInner ℝ (velocity I γ t).2 (velocity I γ t).2 =
+      pseudoInner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) := by
   rw [deriv_comp_eq_mvfderiv_velocity ((hι.contMDiff (γ t)).mdifferentiableAt (by simp)) hγ]
   exact (hι.inner_mvfderiv (γ t) _ _).symm
 
@@ -74,14 +74,14 @@ omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentS
 `⟪(ι ∘ γ)'', ι ∘ γ⟫ = -⟪(ι ∘ γ)', (ι ∘ γ)'⟫`, by differentiating `⟪(ι ∘ γ)', ι ∘ γ⟫ = 0`. -/
 theorem inner_deriv_deriv_self (h : IsQuadricImmersion I m ι c) (hm : 2 ≤ m)
     {γ : ℝ → M} {t : ℝ} (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
-    inner ℝ (deriv (deriv (ι ∘ γ)) t) (ι (γ t)) =
-      -inner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) := by
+    pseudoInner ℝ (deriv (deriv (ι ∘ γ)) t) (ι (γ t)) =
+      -pseudoInner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) := by
   have hι2 : ContMDiffAt I 𝓘(ℝ, W) 2 ι (γ t) := h.contMDiffAt (γ t) hm
   have hz : ContDiffAt ℝ 2 (ι ∘ γ) t := contMDiffAt_iff_contDiffAt.mp (hι2.comp t hγ)
   have hdd : DifferentiableAt ℝ (deriv (ι ∘ γ)) t :=
     ((hz.fderiv_right (m := 1) (by norm_num)).clm_apply contDiffAt_const).differentiableAt
       one_ne_zero
-  have hzero : (fun u ↦ inner ℝ (deriv (ι ∘ γ) u) ((ι ∘ γ) u)) =ᶠ[𝓝 t] fun _ ↦ 0 := by
+  have hzero : (fun u ↦ pseudoInner ℝ (deriv (ι ∘ γ) u) ((ι ∘ γ) u)) =ᶠ[𝓝 t] fun _ ↦ 0 := by
     have hιev : ∀ᶠ u in 𝓝 t, MDifferentiableAt I 𝓘(ℝ, W) ι (γ u) :=
       hγ.continuousAt.eventually
         (((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hι2).mono
@@ -90,17 +90,18 @@ theorem inner_deriv_deriv_self (h : IsQuadricImmersion I m ι c) (hm : 2 ≤ m)
       ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num : (2 : ℕ∞ω) ≠ ∞)).mp hγ).mono
         fun u hu ↦ hu.mdifferentiableAt two_ne_zero
     filter_upwards [hιev, hγev] with u hu hγu
-    rw [deriv_comp_eq_mvfderiv_velocity hu hγu, PseudoInnerProductSpace.inner_comm,
+    rw [deriv_comp_eq_mvfderiv_velocity hu hγu, real_pseudoInner_comm,
       Function.comp_apply]
     exact h.inner_mvfderiv (γ u) _
-  have hd := ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := W)).hasFDerivAt.comp_hasDerivAt t
+  have hd := ((PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+    W)).hasFDerivAt.comp_hasDerivAt t
     hdd.hasDerivAt).clm_apply (hz.differentiableAt two_ne_zero).hasDerivAt
   have hd' := hd.congr_of_eventuallyEq (f₁ := fun _ ↦ (0 : ℝ)) (by
     filter_upwards [hzero] with u hu
-    simp only [Function.comp_apply, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] at hu ⊢
+    simp only [Function.comp_apply, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] at hu ⊢
     exact hu.symm)
   have h0 := (hasDerivAt_const t (0 : ℝ)).unique hd'
-  simp only [Function.comp_apply, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] at h0
+  simp only [Function.comp_apply, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] at h0
   linarith
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -114,19 +115,19 @@ theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImme
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     mvfderiv I ι (γ t) (cov.acceleration γ t) =
       deriv (deriv (ι ∘ γ)) t +
-        (inner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) / c) • ι (γ t) := by
+        (pseudoInner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) / c) • ι (γ t) := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
   have hι2 : ContMDiffAt I 𝓘(ℝ, W) 2 ι (γ t) := h.contMDiffAt (γ t) hm
   have htan (w : TangentSpace I (γ t)) :=
     hcov.inner_acceleration_eq_inner_deriv_deriv hg γ hι2 hγ w
   have hnor := h.inner_deriv_deriv_self hm hγ
-  refine sub_eq_zero.mp (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun z ↦ ?_)
+  refine sub_eq_zero.mp (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun z ↦ ?_)
   obtain ⟨w, hw⟩ := h.exists_eq_smul_add_mvfderiv (γ t) z
   rw [hw]
-  simp only [PseudoInnerProductSpace.inner_sub_left, PseudoInnerProductSpace.inner_add_left,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.real_inner_smul_left]
-  rw [PseudoInnerProductSpace.inner_comm (mvfderiv I ι (γ t) (cov.acceleration γ t)) (ι (γ t)),
+  simp only [pseudoInner_sub_left, pseudoInner_add_left,
+    pseudoInner_add_right, pseudoInner_smul_right,
+    real_pseudoInner_smul_left]
+  rw [real_pseudoInner_comm (ι (γ t)) (mvfderiv I ι (γ t) (cov.acceleration γ t)),
     h.inner_mvfderiv, ← hg, ← htan, hnor, h.inner_self, h.inner_mvfderiv]
   field_simp [h.ne_zero]
   ring
@@ -139,7 +140,7 @@ theorem acceleration_eq_zero_iff (hι : IsIsometricImmersion ι) (h : IsQuadricI
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     cov.acceleration γ t = 0 ↔
       deriv (deriv (ι ∘ γ)) t =
-        -(inner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) / c) • ι (γ t) := by
+        -(pseudoInner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) / c) • ι (γ t) := by
   rw [← (h.injective (γ t)).eq_iff, map_zero, h.mvfderiv_acceleration hι hm hcov γ hγ,
     neg_smul, eq_neg_iff_add_eq_zero]
 

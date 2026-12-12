@@ -84,7 +84,7 @@ noncomputable scoped instance instPseudoInnerProductSpaceTangentSpace (x : U) :
 
 /-- The restricted metric is the metric of `M`. -/
 theorem inner_tangentSpace (x : U) (u v : TangentSpace I x) :
-    inner ℝ u v = inner ℝ (show TangentSpace I (x : M) from u) v :=
+    pseudoInner ℝ u v = pseudoInner ℝ (show TangentSpace I (x : M) from u) v :=
   rfl
 
 variable [FiniteDimensional ℝ E]
@@ -118,7 +118,8 @@ omit [FiniteDimensional ℝ E] in
 theorem isIsometricImmersion_subtypeVal :
     IsIsometricImmersion (⟨Subtype.val, contMDiff_subtype_val⟩ : C^1⟮I, U; I, M⟯) :=
   ⟨contMDiff_subtype_val, fun x u v ↦ by
-    change inner ℝ (mfderiv I I (Subtype.val : U → M) x u) (mfderiv I I (Subtype.val : U → M) x v) =
+    change pseudoInner ℝ (mfderiv I I (Subtype.val : U → M) x u) (mfderiv I I (Subtype.val : U →
+      M) x v) =
       _
     rw [mfderiv_subtype_val]
     rfl⟩
@@ -184,8 +185,9 @@ theorem apply_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
   set X' : Π y : M, TangentSpace I y := extend E (show TangentSpace I (x : M) from v) with hX'def
   have hX' : MDiffAt (T% X') (x : M) := mdifferentiableAt_extend I E _
   have hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I I (Subtype.val : U → M) y u) (mfderiv I I (Subtype.val : U → M) y w) =
-        inner ℝ u w :=
+      pseudoInner ℝ (mfderiv I I (Subtype.val : U → M) y u) (mfderiv I I (Subtype.val : U →
+        M) y w) =
+        pseudoInner ℝ u w :=
     Eventually.of_forall (isIsometricImmersion_subtypeVal U).inner_mfderiv
   have hrel (Z : Π y : M, TangentSpace I y) : ∀ᶠ y in 𝓝 x,
       mfderiv I I (Subtype.val : U → M) y
@@ -208,16 +210,14 @@ theorem curvatureTensor_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : U) (u v w : TangentSpace I x) :
     covU.curvatureTensor x u v w = cov.curvatureTensor x u v w := by
   have hι := isIsometricImmersion_subtypeVal (I := I) U
-  have key (t : TangentSpace I x) : inner ℝ (covU.curvatureTensor x u v w) t =
-      inner ℝ (cov.curvatureTensor (x : M) u v w) (show TangentSpace I (x : M) from t) := by
+  have key (t : TangentSpace I x) : pseudoInner ℝ (covU.curvatureTensor x u v w) t =
+      pseudoInner ℝ (cov.curvatureTensor (x : M) u v w) (show TangentSpace I (x : M) from t) := by
     have h := hι.inner_curvatureTensor hcov hcovU x u v w t
     rw [hι.shapeTensor_eq_zero_of_finrank_eq rfl cov x] at h
     simp only [ContMDiffMap.coeFn_mk, mfderiv_subtype_val, zero_apply,
-      PseudoInnerProductSpace.inner_zero_left, add_zero, sub_zero] at h
+      pseudoInner_zero_left, add_zero, sub_zero] at h
     exact h
-  refine (flatEquiv (TangentSpace I (x : M))).injective (ContinuousLinearMap.ext fun t ↦ ?_)
-  exact (flatEquiv_apply (E := TangentSpace I x) _ _).trans
-    ((key t).trans (flatEquiv_apply _ _).symm)
+  exact (flatEquiv ℝ (TangentSpace I (x : M))).injective (ContinuousLinearMap.ext key)
 
 /-- The Ricci tensor of an open submanifold is that of `M`. -/
 theorem ricci_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)

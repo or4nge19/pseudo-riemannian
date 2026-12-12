@@ -28,7 +28,7 @@ take smooth seeds `ψ₁, …, ψ_k` with transverse-traceless deformations `U�
 
 They satisfy the Einstein constraint equations exactly for every `(q, p)`
 (`satisfiesConstraints_deformed`, the constraint completion
-`CovariantDerivative.IsPseudoMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul`). At
+`CovariantDerivative.IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_add_smul`). At
 `(q, p) = 0` they are the FLRW data, with `ρ = ρ₀` by `H₀² = Λ / 3 - a⁻² + 8πG ρ₀ / 3` and
 `j = 0`. The scalar curvature, `|S|²` and `|div S|²` are continuous in `((q, p), x)`
 (`PseudoRiemannian.continuousAt_perturbation`), so by the tube lemma on the compact `S³`, for
@@ -105,24 +105,24 @@ end
 
 /-- `γ̄(v, v) = ‖dι v‖²`, `ι = a •`. -/
 theorem roundMetric_apply_self {a : ℝ} (ha : a ≠ 0) (p : S³) (v : TangentSpace (𝓡 3) p) :
-    (roundMetric ha).metric p v v = ‖mvfderiv (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴)) p v‖ ^ 2 := by
+    (roundMetric ha).pseudoInner p v v = ‖mvfderiv (𝓡 3) (fun p : S³ ↦ a • (p : ℝ⁴)) p v‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq]
   exact (isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha).inner_metric p v v
 
 /-- The round metric is Riemannian. -/
 theorem roundMetric_pos {a : ℝ} (ha : a ≠ 0) (p : S³) {v : TangentSpace (𝓡 3) p} (hv : v ≠ 0) :
-    0 < (roundMetric ha).metric p v v := by
+    0 < (roundMetric ha).pseudoInner p v v := by
   rw [roundMetric_apply_self ha]
   refine pow_pos (norm_pos_iff.mpr fun h0 ↦ hv ?_) 2
   refine (isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha).eq_zero_of_inner_mvfderiv
     fun w ↦ ?_
-  rw [h0, inner_zero_left]
+  rw [h0, pseudoInner_zero_left]
 
 /-- The deformations are bounded by the round metric: on the compact `S³`,
 `|U(v, v)| ≤ C γ̄(v, v)` for a `C¹` seed. -/
 theorem exists_abs_axialTT_le {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) :
     ∃ C, 0 ≤ C ∧ ∀ (p : S³) (v : TangentSpace (𝓡 3) p),
-      |axialTT a ψ p v v| ≤ C * (roundMetric ha).metric p v v := by
+      |axialTT a ψ p v v| ≤ C * (roundMetric ha).pseudoInner p v v := by
   have hψ' : ContDiff ℝ (0 + 1) ψ := by simpa using hψ
   have hT : Continuous fun p : S³ ↦ axialForm (EuclideanSpace.single 0 1 : ℝ⁴) axialGenerators
       (axialRadial (a ^ 2) 1 3 ψ) (axialAngular (a ^ 2) 1 3 ψ) (a • (p : ℝ⁴)) :=
@@ -143,7 +143,7 @@ noncomputable def axialSum (a : ℝ) (ψ : Fin k → ℝ → ℝ) (q : Fin k →
 /-- `γ̄ + Σ qᵢ Uᵢ` is positive definite. -/
 def IsDeformationPos {a : ℝ} (ha : a ≠ 0) (ψ : Fin k → ℝ → ℝ) (q : Fin k → ℝ) : Prop :=
   ∀ (p : S³) (v : TangentSpace (𝓡 3) p), v ≠ 0 →
-    0 < (roundMetric ha).metric p v v + axialSum a ψ q p v v
+    0 < (roundMetric ha).pseudoInner p v v + axialSum a ψ q p v v
 
 end
 
@@ -182,12 +182,13 @@ theorem eventually_isDeformationPos {a : ℝ} (ha : a ≠ 0) {ψ : Fin k → ℝ
   have h0 : (fun q : Fin k → ℝ ↦ ∑ i, |q i| * C i) 0 < 1 := by simp
   filter_upwards [hcont.continuousAt.eventually_lt continuousAt_const h0] with q hq p v hv
   have hg := roundMetric_pos ha p hv
-  have hb : |axialSum a ψ q p v v| ≤ (∑ i, |q i| * C i) * (roundMetric ha).metric p v v := by
+  have hb : |axialSum a ψ q p v v| ≤ (∑ i, |q i| * C i) * (roundMetric ha).pseudoInner p v v := by
     rw [axialSum_apply, Finset.sum_mul]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
     rw [abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hC i p v) (abs_nonneg _)
-  have h1 : (∑ i, |q i| * C i) * (roundMetric ha).metric p v v < (roundMetric ha).metric p v v :=
+  have h1 : (∑ i, |q i| * C i) * (roundMetric ha).pseudoInner p v v <
+    (roundMetric ha).pseudoInner p v v :=
     by nlinarith
   linarith [neg_abs_le (axialSum a ψ q p v v)]
 
@@ -210,7 +211,7 @@ end
 /-- The deformed metric is `γ̄ + Σ qᵢ Uᵢ` where positive definite. -/
 theorem deformedMetric_metric {a : ℝ} (ha : a ≠ 0) {ψ : Fin k → ℝ → ℝ}
     (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) {q : Fin k → ℝ} (hq : IsDeformationPos ha ψ q) (p : S³) :
-    (deformedMetric ha hψ q).metric p = (roundMetric ha).metric p + axialSum a ψ q p := by
+    (deformedMetric ha hψ q).pseudoInner p = (roundMetric ha).pseudoInner p + axialSum a ψ q p := by
   simp only [deformedMetric, hq, ↓reduceDIte]
   rfl
 
@@ -218,12 +219,13 @@ theorem deformedMetric_metric {a : ℝ} (ha : a ≠ 0) {ψ : Fin k → ℝ → �
 theorem deformedMetric_metric_of_axialSum_eq_zero {a : ℝ} (ha : a ≠ 0) {ψ : Fin k → ℝ → ℝ}
     (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) {q : Fin k → ℝ} {x : S³}
     (hx : axialSum a ψ q x = 0) :
-    (deformedMetric ha hψ q).metric x = (roundMetric ha).metric x := by
+    (deformedMetric ha hψ q).pseudoInner x = (roundMetric ha).pseudoInner x := by
   unfold deformedMetric
   split_ifs with hq
   · ext v w
     have h := DFunLike.congr_fun (DFunLike.congr_fun hx v) w
-    change (roundMetric ha).metric x v w + axialSum a ψ q x v w = (roundMetric ha).metric x v w
+    change (roundMetric ha).pseudoInner x v w + axialSum a ψ q x v w =
+      (roundMetric ha).pseudoInner x v w
     rw [h]
     exact add_zero _
   · rfl
@@ -238,7 +240,8 @@ noncomputable def deformedShear {a : ℝ} (ha : a ≠ 0) {ψ : Fin k → ℝ →
   letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   axialSum a ψ p x -
     ((PseudoInnerProductSpace.metricTrace (axialSum a ψ p x) / 3) •
-      PseudoInnerProductSpace.innerSL : TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ)
+      PseudoInnerProductSpace.pseudoInnerSL : TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ]
+        ℝ)
 
 end
 
@@ -254,7 +257,7 @@ theorem metricTrace_deformedShear (q p : Fin k → ℝ) (x : S³) :
       Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) from rfl, finrank_euclideanSpace_fin]
     norm_num
   rw [deformedShear, PseudoInnerProductSpace.metricTrace_sub,
-    PseudoInnerProductSpace.metricTrace_smul_innerSL, h3]
+    PseudoInnerProductSpace.metricTrace_smul_pseudoInnerSL, h3]
   ring
 
 /-- The shear is smooth. -/
@@ -266,7 +269,8 @@ theorem contMDiff_deformedShear (q p : Fin k → ℝ) :
         (E := fun x : S³ ↦ TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) x
         (deformedShear ha hψ q p x)) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-  exact CovariantDerivative.contMDiff_sub_metricTrace_div_smul_innerSL 3 (contMDiff_axialSum a hψ p)
+  exact CovariantDerivative.contMDiff_sub_metricTrace_div_smul_pseudoInnerSL 3
+    (contMDiff_axialSum a hψ p)
 
 /-- The shear vanishes where the deformation `Σ pᵢ Uᵢ` does. -/
 theorem deformedShear_of_axialSum_eq_zero (q : Fin k → ℝ) {p : Fin k → ℝ} {x : S³}
@@ -278,7 +282,7 @@ theorem deformedShear_of_axialSum_eq_zero (q : Fin k → ℝ) {p : Fin k → ℝ
   ext v w
   have h := DFunLike.congr_fun (DFunLike.congr_fun hx v) w
   change axialSum a ψ p x v w - PseudoInnerProductSpace.metricTrace (axialSum a ψ p x) / 3 *
-    PseudoInnerProductSpace.innerSL (𝕜 := ℝ) v w = 0
+    PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) v w = 0
   rw [h, htr]
   simp
 
@@ -311,13 +315,14 @@ constant `Λ`, coupling `8πG` and the dust densities `ρ`, `j`. -/
 theorem satisfiesConstraints_deformed {G : ℝ} (hG : G ≠ 0) (Λ H₀ : ℝ) (q p : Fin k → ℝ) :
     letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace
     (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
-      (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+      (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) + deformedShear ha hψ q p x)
       Λ (8 * π * G) (deformedDensity ha hψ Λ G H₀ q p) (deformedCurrent ha hψ G q p) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   have hκ : 8 * π * G ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hG
   have h := (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3)
-    (M := S³)).isPseudoMetricCompatible.satisfiesConstraints_smul_innerSL_add_smul hκ (-H₀) 1 Λ
+    (M := S³)).isPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_add_smul hκ (-H₀) 1
+      Λ
     (S := deformedShear ha hψ q p) (metricTrace_deformedShear ha hψ q p)
     (fun x ↦ (contMDiff_deformedShear ha hψ q p x).mdifferentiableAt (by simp))
   simp only [one_smul, finrank_euclideanSpace_fin, one_pow, one_mul, one_div] at h
@@ -392,7 +397,7 @@ reaches, `γ(q) = γ̄`, `S(q, p) = 0` (so `K = -H₀ γ̄`), `ρ = ρ₀` and `
 theorem deformedData_eq_of_notMem {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0)
     (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) (q p : Fin k → ℝ) {x : S³}
     (hx : ∀ i, a * (x : ℝ⁴) 0 ∉ tsupport (ψ i)) :
-    (deformedMetric ha hψ q).metric x = (roundMetric ha).metric x ∧
+    (deformedMetric ha hψ q).pseudoInner x = (roundMetric ha).pseudoInner x ∧
       deformedShear ha hψ q p x = 0 ∧ deformedDensity ha hψ Λ G H₀ q p x = ρ₀ ∧
       deformedCurrent ha hψ G q p x = 0 :=
   ⟨deformedMetric_metric_of_axialSum_eq_zero ha hψ (eventually_axialSum_eq_zero hx q).self_of_nhds,
@@ -406,19 +411,19 @@ theorem deformedData_eq_of_notMem {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0)
 /-- The square `⟪♯ j, ♯ j⟫` of the dust momentum density is `|div S|² / (8πG)²`. -/
 theorem inner_sharpL_deformedCurrent (G : ℝ) (q p : Fin k → ℝ) (x : S³) :
     (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-      inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
+      pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
           (deformedCurrent ha hψ G q p x))
         (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x) (deformedCurrent ha hψ G q p x))) =
       (8 * π * G)⁻¹ ^ 2 * (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             ((CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).divergenceBilin
               (deformedShear ha hψ q p) x))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             ((CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).divergenceBilin
               (deformedShear ha hψ q p) x))) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-  simp only [deformedCurrent, map_smul, PseudoInnerProductSpace.inner_smul_left,
-    PseudoInnerProductSpace.inner_smul_right]
+  simp only [deformedCurrent, map_smul, pseudoInner_smul_left,
+    pseudoInner_smul_right]
   simp only [conj_trivial]
   ring
 
@@ -431,13 +436,13 @@ theorem eventually_deformedDensity_pos {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (h
     ∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0, ∀ x : S³,
       0 < deformedDensity ha hψ Λ G H₀ qp.1 qp.2 x ∧
       (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             (deformedCurrent ha hψ G qp.1 qp.2 x))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             (deformedCurrent ha hψ G qp.1 qp.2 x))) <
         deformedDensity ha hψ Λ G H₀ qp.1 qp.2 x ^ 2 := by
-  have hg : ∀ᶠ q in 𝓝 (0 : Fin k → ℝ), ∀ x, (deformedMetric ha hψ q).metric x =
-      (roundMetric ha).metric x + ∑ i, q i • axialTT a (ψ i) x :=
+  have hg : ∀ᶠ q in 𝓝 (0 : Fin k → ℝ), ∀ x, (deformedMetric ha hψ q).pseudoInner x =
+      (roundMetric ha).pseudoInner x + ∑ i, q i • axialTT a (ψ i) x :=
     (eventually_isDeformationPos ha fun i ↦ (hψ i).of_le (by simp)).mono fun q hq x ↦
       deformedMetric_metric ha hψ hq x
   have hcont (x₀ : S³) := continuousAt_perturbation (roundMetric ha)
@@ -449,7 +454,7 @@ theorem eventually_deformedDensity_pos {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (h
     ((((hcont x₀).1.add continuousAt_const).sub (hcont x₀).2.1).sub continuousAt_const).div_const _
   have hJ (x₀ : S³) : ContinuousAt (fun y : ((Fin k → ℝ) × (Fin k → ℝ)) × S³ ↦
       (letI := (deformedMetric ha hψ y.1.1).toPseudoInnerProductSpace;
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
             (deformedCurrent ha hψ G y.1.1 y.1.2 y.2))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
             (deformedCurrent ha hψ G y.1.1 y.1.2 y.2)))) ((0, 0), x₀) := by
@@ -463,7 +468,7 @@ theorem eventually_deformedDensity_pos {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (h
   have key : ∀ x₀ ∈ (univ : Set S³), ∀ᶠ y : ((Fin k → ℝ) × (Fin k → ℝ)) × S³ in 𝓝 (0, x₀),
       0 < deformedDensity ha hψ Λ G H₀ y.1.1 y.1.2 y.2 ∧
       (letI := (deformedMetric ha hψ y.1.1).toPseudoInnerProductSpace;
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
             (deformedCurrent ha hψ G y.1.1 y.1.2 y.2))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) y.2)
             (deformedCurrent ha hψ G y.1.1 y.1.2 y.2))) <
@@ -475,12 +480,12 @@ theorem eventually_deformedDensity_pos {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (h
       exact hρ₀)
     have h2 := (hJ x₀).eventually_lt ((hF x₀).pow 2) (by
       show (letI := (deformedMetric ha hψ 0).toPseudoInnerProductSpace;
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x₀)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x₀)
             (deformedCurrent ha hψ G 0 0 x₀))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x₀)
             (deformedCurrent ha hψ G 0 0 x₀))) < deformedDensity ha hψ Λ G H₀ 0 0 x₀ ^ 2
       let _ := (deformedMetric ha hψ 0).toPseudoInnerProductSpace
-      rw [hJ0, hF0, map_zero, PseudoInnerProductSpace.inner_zero_left]
+      rw [hJ0, hF0, map_zero, pseudoInner_zero_left]
       positivity)
     exact h1.and h2
   exact (isCompact_univ.eventually_forall_of_forall_eventually key).mono fun qp h x ↦
@@ -496,15 +501,15 @@ theorem eventually_deformedData {Λ G H₀ ρ₀ : ℝ} (hG : G ≠ 0) (hρ₀ :
     (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) :
     ∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
       letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace
-      (∀ x, (deformedMetric ha hψ qp.1).metric x =
-        (roundMetric ha).metric x + axialSum a ψ qp.1 x) ∧
+      (∀ x, (deformedMetric ha hψ qp.1).pseudoInner x =
+        (roundMetric ha).pseudoInner x + axialSum a ψ qp.1 x) ∧
       (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
-        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+        (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
             deformedShear ha hψ qp.1 qp.2 x)
         Λ (8 * π * G) (deformedDensity ha hψ Λ G H₀ qp.1 qp.2) (deformedCurrent ha hψ G qp.1 qp.2) ∧
       ∀ x : S³, 0 < deformedDensity ha hψ Λ G H₀ qp.1 qp.2 x ∧
-        inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
+        pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             (deformedCurrent ha hψ G qp.1 qp.2 x))
           (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
             (deformedCurrent ha hψ G qp.1 qp.2 x)) <
@@ -541,23 +546,23 @@ theorem exists_deformedData_annulus {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (
       (∀ i j (p : S³), i ≠ j → axialTT a (ψ i) p = 0 ∨ axialTT a (ψ j) p = 0) ∧
       (∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
         letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
-        (∀ x, (deformedMetric ha.ne' hψ qp.1).metric x =
-          (roundMetric ha.ne').metric x + axialSum a ψ qp.1 x) ∧
+        (∀ x, (deformedMetric ha.ne' hψ qp.1).pseudoInner x =
+          (roundMetric ha.ne').pseudoInner x + axialSum a ψ qp.1 x) ∧
         (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
-          (fun x ↦ ((-H₀) • PseudoInnerProductSpace.innerSL :
+          (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
               deformedShear ha.ne' hψ qp.1 qp.2 x)
           Λ (8 * π * G) (deformedDensity ha.ne' hψ Λ G H₀ qp.1 qp.2)
           (deformedCurrent ha.ne' hψ G qp.1 qp.2) ∧
         ∀ x : S³, 0 < deformedDensity ha.ne' hψ Λ G H₀ qp.1 qp.2 x ∧
-          inner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
+          pseudoInner ℝ (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
               (deformedCurrent ha.ne' hψ G qp.1 qp.2 x))
             (PseudoInnerProductSpace.sharpL (TangentSpace (𝓡 3) x)
               (deformedCurrent ha.ne' hψ G qp.1 qp.2 x)) <
             deformedDensity ha.ne' hψ Λ G H₀ qp.1 qp.2 x ^ 2) ∧
       ∀ (q p : Fin k → ℝ) (x : S³),
         ¬(χ₀ < Real.arccos ((x : ℝ⁴) 0) ∧ Real.arccos ((x : ℝ⁴) 0) < χ₁) →
-        (deformedMetric ha.ne' hψ q).metric x = (roundMetric ha.ne').metric x ∧
+        (deformedMetric ha.ne' hψ q).pseudoInner x = (roundMetric ha.ne').pseudoInner x ∧
           deformedShear ha.ne' hψ q p x = 0 ∧ deformedDensity ha.ne' hψ Λ G H₀ q p x = ρ₀ ∧
           deformedCurrent ha.ne' hψ G q p x = 0 := by
   obtain ⟨ψ, hψ, hne, hsupp, hdisj⟩ := exists_seed_subannuli ha h₀ h₀₁ h₁ k

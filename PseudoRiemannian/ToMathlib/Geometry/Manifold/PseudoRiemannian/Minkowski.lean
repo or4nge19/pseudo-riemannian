@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lorentzian
 
 /-!

@@ -60,7 +60,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 
 /-- The hyperplane `lᗮ` orthogonal to a generator `l`. -/
 noncomputable abbrev orthogonalHyperplane (l : V) : Submodule ℝ V :=
-  (innerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonal (ℝ ∙ l)
+  (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonal (ℝ ∙ l)
 
 /-- The part of the generator line lying in its orthogonal hyperplane. For a null
 generator it is the whole line. -/
@@ -87,7 +87,7 @@ theorem finrank_nullScreen [FiniteDimensional ℝ V] {l : V} (hl : IsNull l) :
 
 /-- The quotient metric on the null screen. -/
 noncomputable abbrev screenMetric (l : V) : LinearMap.BilinForm ℝ (NullScreen l) :=
-  (innerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonalQuotient (ℝ ∙ l) toBilinForm_isSymm.isRefl
+  (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.orthogonalQuotient (ℝ ∙ l) toBilinForm_isSymm.isRefl
 
 /-- The screen metric is nondegenerate. -/
 theorem nondegenerate_screenMetric [FiniteDimensional ℝ V] (l : V) :
@@ -102,12 +102,12 @@ theorem posDef_screenMetric [FiniteDimensional ℝ V] (hind : index V = 1) {l : 
   intro x
   induction x using Submodule.Quotient.induction_on with
   | _ x =>
-    change 0 ≤ (innerSL (𝕜 := ℝ) (x : V)) x
-    rw [innerSL_apply]
+    change 0 ≤ (pseudoInnerSL (𝕜 := ℝ) (x : V)) x
+    rw [pseudoInnerSL_apply]
     apply le_of_not_gt
     intro hx
     exact (IsTimelike.inner_ne_zero hind hx ⟨hl.1.le, hl.2⟩)
-      ((inner_comm (x : V) l).trans (mem_orthogonal_span_singleton.mp x.property))
+      ((real_pseudoInner_comm l (x : V)).trans (mem_orthogonal_span_singleton.mp x.property))
 
 end PseudoInnerProductSpace
 
@@ -126,7 +126,7 @@ omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- The optical derivative takes its values in the orthogonal hyperplane. -/
 theorem IsPseudoMetricCompatible.cov_mem_orthogonal (hm : cov.IsPseudoMetricCompatible)
-    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (v : TangentSpace I x) : cov X x v ∈ orthogonalHyperplane (X x) := by
   rw [mem_orthogonal_span_singleton]
   exact hm.inner_cov_eq_zero_of_null hX hn v
@@ -134,7 +134,7 @@ theorem IsPseudoMetricCompatible.cov_mem_orthogonal (hm : cov.IsPseudoMetricComp
 /-- The optical endomorphism of the null screen, acting on the quotient class of `v`
 by the class of `∇ᵥ X`. The acceleration may be any multiple of the generator. -/
 @[expose] noncomputable def opticalEndomorphism (hm : cov.IsPseudoMetricCompatible)
-    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) ∈ ℝ ∙ X x) : Module.End ℝ (NullScreen (X x)) :=
   let P := orthogonalHyperplane (X x)
   let L₀ := screenLine (X x)
@@ -148,27 +148,28 @@ omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
 /-- Symmetry of the null second fundamental form on the orthogonal hyperplane is equivalent
 to self-adjointness of the induced endomorphism on the quotient. -/
 theorem isSelfAdjoint_opticalEndomorphism_iff (hm : cov.IsPseudoMetricCompatible)
-    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) ∈ ℝ ∙ X x) :
     (screenMetric (X x)).IsSelfAdjoint (opticalEndomorphism hm hX hn ha) ↔
-      ∀ v w : orthogonalHyperplane (X x), inner ℝ (cov X x v) (w : TangentSpace I x) =
-        inner ℝ (v : TangentSpace I x) (cov X x w) := by
+      ∀ v w : orthogonalHyperplane (X x), pseudoInner ℝ (cov X x v) (w : TangentSpace I x) =
+        pseudoInner ℝ (v : TangentSpace I x) (cov X x w) := by
   constructor
   · intro h v w
-    simpa [opticalEndomorphism, screenMetric, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] using
+    simpa [opticalEndomorphism, screenMetric,
+      PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] using
       h (Submodule.Quotient.mk v) (Submodule.Quotient.mk w)
   · intro h v w
     induction v using Submodule.Quotient.induction_on with
     | _ v =>
       induction w using Submodule.Quotient.induction_on with
-      | _ w => simpa [opticalEndomorphism, screenMetric, PseudoInnerProductSpace.innerSL_apply
+      | _ w => simpa [opticalEndomorphism, screenMetric, PseudoInnerProductSpace.pseudoInnerSL_apply
                  (𝕜 := ℝ)] using h v w
 
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [ContMDiffCovariantDerivative cov 1] in
 /-- All positive trace moments of the deformation are intrinsic to the screen. -/
 theorem trace_pow_opticalEndomorphism (hm : cov.IsPseudoMetricCompatible)
-    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0)
+    (hX : MDiffAt (T% X) x) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0)
     (ha : cov X x (X x) = 0) (n : ℕ) :
     LinearMap.trace ℝ _ ((cov X x).toLinearMap ^ (n + 1)) =
       LinearMap.trace ℝ _ ((opticalEndomorphism hm hX hn (ha ▸ Submodule.zero_mem _)) ^ (n + 1)) :=
@@ -188,7 +189,7 @@ theorem trace_pow_opticalEndomorphism (hm : cov.IsPseudoMetricCompatible)
 trace of the optical endomorphism `B`, and `X θ = -tr B² - Ric(X, X)`. -/
 theorem raychaudhuri_nullScreen (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
-    (hn : ∀ᶠ y in 𝓝 x, inner ℝ (X y) (X y) = 0) :
+    (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
       (hg.self_of_nhds ▸ Submodule.zero_mem _)
     cov.divergence X x = LinearMap.trace ℝ _ B ∧

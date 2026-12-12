@@ -103,12 +103,12 @@ theorem planeBoost_apply (ch sh : ℝ) (x : Fin 3 → ℝ) :
 
 /-- `η`-orthogonality, read on the pairing. -/
 theorem isOrthogonal_iff_associated {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)} :
-    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ↔
+    (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ↔
       ∀ x y, associated η (f x) (f y) = associated η x y :=
   Iff.rfl
 
 theorem isOrthogonal_planeRotation {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) :
-    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeRotation c s) := by
+    (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeRotation c s) := by
   rw [isOrthogonal_iff_associated]
   intro x y
   simp only [associated_η_apply, planeRotation_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -116,7 +116,7 @@ theorem isOrthogonal_planeRotation {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) :
   linear_combination (x 1 * y 1 + x 2 * y 2) * h
 
 theorem isOrthogonal_planeBoost {ch sh : ℝ} (h : ch ^ 2 - sh ^ 2 = 1) :
-    (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeBoost ch sh) := by
+    (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal (planeBoost ch sh) := by
   rw [isOrthogonal_iff_associated]
   intro x y
   simp only [associated_η_apply, planeBoost_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -132,7 +132,7 @@ theorem frameBoost_apply (Y x : Fin 3 → ℝ) :
 orthochronous isometry of `(ℝ³, η)` carrying `Y` to `√(η Y) e₁`. -/
 theorem exists_orthochronous_eq_smul_single {Y : Fin 3 → ℝ} (hY : 0 < η Y) :
     ∃ f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ),
-      (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ∧
+      (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f ∧
       associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0 ∧
       f Y = √(η Y) • Pi.single 1 1 := by
   have hC : η Y = -Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2 := η_apply Y
@@ -186,7 +186,7 @@ theorem exists_orthochronous_eq_smul_single {Y : Fin 3 → ℝ} (hY : 0 < η Y) 
 section Action
 
 variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
-  (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
+  (hf : (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
 
 include hf in
 /-- Orthochronous isometries preserve the future cone: if `⟪f e₀, e₀⟫ < 0`, `f` maps future
@@ -234,7 +234,7 @@ include hf in
 `⟪dφ(T x), T(φ x)⟫ = ⟪f(e₀ + X⁰ x), e₀⟫ < 0`. -/
 theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) (x : dS₂) :
-    inner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
+    pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
       (ambientTime x)) (ambientTime (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) < 0 := by
   rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal hf, ambientTime_apply,
     mvfderiv_coe_ambientTimeField]
@@ -270,7 +270,7 @@ end Action
 section Frame
 
 variable {f : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)}
-  (hf : (innerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
+  (hf : (pseudoInnerSL (𝕜 := ℝ) (E := Fin 3 → ℝ)).toBilinForm.IsOrthogonal f)
 
 /-- The observer's pre-shock worldline in the frame `f`: with `f Y_b = |Y_b| e₁`, the curve
 `φ⁻¹(G₀(t))`, `G₀(t) = X(eᵗ, −e⁻ᵗ) = (sinh t, 0, cosh t)`, lies on the zero set of `Y_b`. -/

@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 
 /-!

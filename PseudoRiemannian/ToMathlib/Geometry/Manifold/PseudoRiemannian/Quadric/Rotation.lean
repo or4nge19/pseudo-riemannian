@@ -94,8 +94,8 @@ variable (I) in
 `K = ⟪u, ι⟫ grad ⟪v, ι⟫ - ⟪v, ι⟫ grad ⟪u, ι⟫`. On a quadric it is the tangent field of the linear
 field `y ↦ ⟪u, y⟫ v - ⟪v, y⟫ u` (`IsQuadricImmersion.mvfderiv_rotationField`). -/
 noncomputable def rotationField (ι : M → W) (u v : W) (x : M) : TangentSpace I x :=
-  inner ℝ u (ι x) • gradient I (fun y ↦ inner ℝ v (ι y)) x -
-    inner ℝ v (ι x) • gradient I (fun y ↦ inner ℝ u (ι y)) x
+  pseudoInner ℝ u (ι x) • gradient I (fun y ↦ pseudoInner ℝ v (ι y)) x -
+    pseudoInner ℝ v (ι x) • gradient I (fun y ↦ pseudoInner ℝ u (ι y)) x
 
 end
 
@@ -113,42 +113,44 @@ omit [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (TangentS
 /-- The derivative of a height is the pairing with the derivative of the immersion. -/
 theorem mvfderiv_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
     (w : TangentSpace I x) :
-    mvfderiv I (fun y ↦ inner ℝ Z (ι y)) x w = inner ℝ Z (mvfderiv I ι x w) := by
+    mvfderiv I (fun y ↦ pseudoInner ℝ Z (ι y)) x w = pseudoInner ℝ Z (mvfderiv I ι x w) := by
   have hv := mvfderiv_inner_apply (I := I) (mdifferentiableAt_const (c := Z))
     (h.mdifferentiableAt x) w
-  rw [mvfderiv_const, zero_apply, PseudoInnerProductSpace.inner_zero_left, zero_add] at hv
+  rw [mvfderiv_const, zero_apply, pseudoInner_zero_left, zero_add] at hv
   exact hv
 
 /-- The gradient of a height is the tangential part of its vector:
 `dι (grad ⟪Z, ι⟫) = Z - (⟪Z, ι⟫ / c) ι`. -/
 theorem mvfderiv_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (Z : W) (x : M) :
-    mvfderiv I ι x (gradient I (fun y ↦ inner ℝ Z (ι y)) x) =
-      Z - (inner ℝ Z (ι x) / c) • ι x := by
+    mvfderiv I ι x (gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x) =
+      Z - (pseudoInner ℝ Z (ι x) / c) • ι x := by
   obtain ⟨u, hu⟩ := h.exists_eq_smul_add_mvfderiv x Z
-  have hg : gradient I (fun y ↦ inner ℝ Z (ι y)) x = u := by
+  have hg : gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x = u := by
     refine gradient_eq_iff.mpr fun w ↦ ?_
     rw [h.mvfderiv_inner Z x w, ← hι.inner_mvfderiv x u w]
     conv_rhs => rw [hu]
-    rw [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.real_inner_smul_left,
+    rw [pseudoInner_add_left, real_pseudoInner_smul_left,
       h.inner_mvfderiv, mul_zero, zero_add]
-  rw [hg, eq_sub_iff_add_eq, add_comm, PseudoInnerProductSpace.inner_comm Z (ι x)]
+  rw [hg, eq_sub_iff_add_eq, add_comm, real_pseudoInner_comm (ι x) Z]
   exact hu.symm
 
 /-- The pairing of a gradient of a height with a tangent vector. -/
 theorem inner_gradient_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
     (w : TangentSpace I x) :
-    inner ℝ (gradient I (fun y ↦ inner ℝ Z (ι y)) x) w = inner ℝ Z (mvfderiv I ι x w) := by
+    pseudoInner ℝ (gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x) w =
+      pseudoInner ℝ Z (mvfderiv I ι x w) := by
   rw [inner_gradient_left, h.mvfderiv_inner]
 
 /-- Gradients of heights pair as their vectors, up to the normal part:
 `⟪grad h_Z, grad h_Y⟫ = ⟪Z, Y⟫ - h_Z h_Y / c`. -/
 theorem inner_gradient_inner_gradient_inner (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (Z Y : W) (x : M) :
-    inner ℝ (gradient I (fun y ↦ inner ℝ Z (ι y)) x) (gradient I (fun y ↦ inner ℝ Y (ι y)) x) =
-      inner ℝ Z Y - inner ℝ Z (ι x) * inner ℝ Y (ι x) / c := by
-  rw [h.inner_gradient_inner, h.mvfderiv_gradient_inner hι, PseudoInnerProductSpace.inner_sub_right,
-    PseudoInnerProductSpace.inner_smul_right]
+    pseudoInner ℝ (gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x)
+      (gradient I (fun y ↦ pseudoInner ℝ Y (ι y)) x) =
+      pseudoInner ℝ Z Y - pseudoInner ℝ Z (ι x) * pseudoInner ℝ Y (ι x) / c := by
+  rw [h.inner_gradient_inner, h.mvfderiv_gradient_inner hι, pseudoInner_sub_right,
+    pseudoInner_smul_right]
   ring
 
 variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -159,35 +161,35 @@ omit [FiniteDimensional ℝ E] [IsManifold I 2 M]
 /-- A height is `C^k` for every `k ≤ ∞`. -/
 theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner (hι : IsIsometricImmersion ι)
     (Z : W) {k : ℕ∞ω} (hk : k ≤ ∞) :
-    ContMDiff I 𝓘(ℝ) k (fun y ↦ inner ℝ Z (ι y)) := by
-  have := ((innerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := k)).comp
+    ContMDiff I 𝓘(ℝ) k (fun y ↦ pseudoInner ℝ Z (ι y)) := by
+  have := ((pseudoInnerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := k)).comp
     (hι.contMDiff.of_le hk)
-  simpa [Function.comp_def, innerSL_apply] using this
+  simpa [Function.comp_def, pseudoInnerSL_apply] using this
 
 /-- The Hessian of a height with one index raised: `∇_a grad ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) a`. -/
 theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) (a : TangentSpace I x) :
-    cov (gradient I (fun y ↦ inner ℝ Z (ι y))) x a = -(inner ℝ Z (ι x) / c) • a := by
+    cov (gradient I (fun y ↦ pseudoInner ℝ Z (ι y))) x a = -(pseudoInner ℝ Z (ι x) / c) • a := by
   rw [hcov.isPseudoMetricCompatible.cov_gradient ((hι.contMDiff_inner Z (by simp)).contMDiffAt),
     ContinuousLinearMap.comp_apply, h.hessian_inner_const hι hcov, smul_apply, map_smul,
-    sharpL_innerSL]
+    sharpL_pseudoInnerSL]
 
 /-- The derivative of a radial field `φ(h_Z) grad h_Z`:
 `∇_a = φ'(h_Z) ⟪Z, dι a⟫ grad h_Z - (φ(h_Z) h_Z / c) a`, by the Leibniz rule and
 `cov_gradient_inner`. -/
 theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
-    (hφ : HasDerivAt φ φ' (inner ℝ Z (ι x))) (a : TangentSpace I x) :
-    cov ((fun y ↦ φ (inner ℝ Z (ι y))) • gradient I (fun y ↦ inner ℝ Z (ι y))) x a =
-      (φ' * inner ℝ Z (mvfderiv I ι x a)) • gradient I (fun y ↦ inner ℝ Z (ι y)) x -
-        (φ (inner ℝ Z (ι x)) * inner ℝ Z (ι x) / c) • a := by
+    (hφ : HasDerivAt φ φ' (pseudoInner ℝ Z (ι x))) (a : TangentSpace I x) :
+    cov ((fun y ↦ φ (pseudoInner ℝ Z (ι y))) • gradient I (fun y ↦ pseudoInner ℝ Z (ι y))) x a =
+      (φ' * pseudoInner ℝ Z (mvfderiv I ι x a)) • gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x -
+        (φ (pseudoInner ℝ Z (ι x)) * pseudoInner ℝ Z (ι x) / c) • a := by
   have hf := (hι.contMDiff_inner Z (k := 2) (by simp)).contMDiffAt (x := x)
-  have hφf : MDiffAt (fun y ↦ φ (inner ℝ Z (ι y))) x :=
+  have hφf : MDiffAt (fun y ↦ φ (pseudoInner ℝ Z (ι y))) x :=
     hφ.differentiableAt.mdifferentiableAt.comp x (hf.mdifferentiableAt two_ne_zero)
   rw [cov.isCovariantDerivativeOnUniv.leibniz hf.mdifferentiableAt_gradient hφf]
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
     h.cov_gradient_inner hι hcov]
-  rw [mvfderiv_comp_apply_eq_deriv_mul (g := φ) (f := fun y ↦ inner ℝ Z (ι y))
+  rw [mvfderiv_comp_apply_eq_deriv_mul (g := φ) (f := fun y ↦ pseudoInner ℝ Z (ι y))
     hφ.differentiableAt (hf.mdifferentiableAt two_ne_zero), hφ.deriv, h.mvfderiv_inner]
   module
 
@@ -196,7 +198,8 @@ omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I
 the two gradients cancel. -/
 theorem mvfderiv_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (u v : W) (x : M) :
-    mvfderiv I ι x (rotationField I ι u v x) = inner ℝ u (ι x) • v - inner ℝ v (ι x) • u := by
+    mvfderiv I ι x (rotationField I ι u v x) = pseudoInner ℝ u (ι x) • v - pseudoInner ℝ v (ι x) •
+      u := by
   rw [rotationField, map_sub, map_smul, map_smul, h.mvfderiv_gradient_inner hι,
     h.mvfderiv_gradient_inner hι]
   module
@@ -217,14 +220,14 @@ The terms `∓ (h_u h_v / c) a` from `cov_gradient_inner` cancel. -/
 theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (u v : W) (x : M) (a : TangentSpace I x) :
     cov (rotationField I ι u v) x a =
-      inner ℝ u (mvfderiv I ι x a) • gradient I (fun y ↦ inner ℝ v (ι y)) x -
-        inner ℝ v (mvfderiv I ι x a) • gradient I (fun y ↦ inner ℝ u (ι y)) x := by
+      pseudoInner ℝ u (mvfderiv I ι x a) • gradient I (fun y ↦ pseudoInner ℝ v (ι y)) x -
+        pseudoInner ℝ v (mvfderiv I ι x a) • gradient I (fun y ↦ pseudoInner ℝ u (ι y)) x := by
   have hu := (hι.contMDiff_inner u (k := 2) (by simp)).contMDiffAt (x := x)
   have hv := (hι.contMDiff_inner v (k := 2) (by simp)).contMDiffAt (x := x)
-  have hnv : MDiffAt (fun y ↦ -inner ℝ v (ι y)) x := (hv.mdifferentiableAt two_ne_zero).neg
+  have hnv : MDiffAt (fun y ↦ -pseudoInner ℝ v (ι y)) x := (hv.mdifferentiableAt two_ne_zero).neg
   have hK : rotationField I ι u v =
-      (fun y ↦ inner ℝ u (ι y)) • gradient I (fun y ↦ inner ℝ v (ι y)) +
-      (fun y ↦ -inner ℝ v (ι y)) • gradient I (fun y ↦ inner ℝ u (ι y)) := by
+      (fun y ↦ pseudoInner ℝ u (ι y)) • gradient I (fun y ↦ pseudoInner ℝ v (ι y)) +
+      (fun y ↦ -pseudoInner ℝ v (ι y)) • gradient I (fun y ↦ pseudoInner ℝ u (ι y)) := by
     funext y
     simp only [rotationField, Pi.add_apply, Pi.smul_apply', neg_smul, sub_eq_add_neg]
   rw [hK, cov.isCovariantDerivativeOnUniv.add
@@ -240,10 +243,11 @@ theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersio
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A rotation in a plane orthogonal to `e` preserves the height `h_e`: `⟪e, dι K⟫ = 0`. -/
 theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0)
-    (x : M) : inner ℝ e (mvfderiv I ι x (rotationField I ι u v x)) = 0 := by
-  rw [h.mvfderiv_rotationField hι, PseudoInnerProductSpace.inner_sub_right,
-    PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right, hu, hv]
+    (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : pseudoInner ℝ e u =
+      0) (hv : pseudoInner ℝ e v = 0)
+    (x : M) : pseudoInner ℝ e (mvfderiv I ι x (rotationField I ι u v x)) = 0 := by
+  rw [h.mvfderiv_rotationField hι, pseudoInner_sub_right,
+    pseudoInner_smul_right, pseudoInner_smul_right, hu, hv]
   ring
 
 /-- A radial field commutes with the rotations of the orthogonal planes: for
@@ -252,32 +256,34 @@ derivatives are `-(φ h_e / c) K`: `∇_X K` by `cov_rotationField` and `⟪u, e
 by `cov_smul_gradient_inner` and `K h_e = 0`. -/
 theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {e u v : W}
-    (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
-    (hφ : HasDerivAt φ φ' (inner ℝ e (ι x))) :
-    VectorField.mlieBracket I ((fun y ↦ φ (inner ℝ e (ι y))) • gradient I (fun y ↦ inner ℝ e (ι y)))
+    (hu : pseudoInner ℝ e u = 0) (hv : pseudoInner ℝ e v = 0) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
+    (hφ : HasDerivAt φ φ' (pseudoInner ℝ e (ι x))) :
+    VectorField.mlieBracket I ((fun y ↦ φ (pseudoInner ℝ e (ι y))) •
+      gradient I (fun y ↦ pseudoInner ℝ e (ι y)))
       (rotationField I ι u v) x = 0 := by
   have hf := (hι.contMDiff_inner e (k := 2) (by simp)).contMDiffAt (x := x)
-  have hφf : MDiffAt (fun y ↦ φ (inner ℝ e (ι y))) x :=
+  have hφf : MDiffAt (fun y ↦ φ (pseudoInner ℝ e (ι y))) x :=
     hφ.differentiableAt.mdifferentiableAt.comp x (hf.mdifferentiableAt two_ne_zero)
-  have hX : MDiffAt (T% ((fun y ↦ φ (inner ℝ e (ι y))) • gradient I (fun y ↦ inner ℝ e (ι y))))
+  have hX : MDiffAt (T% ((fun y ↦ φ (pseudoInner ℝ e (ι y))) •
+    gradient I (fun y ↦ pseudoInner ℝ e (ι y))))
       x := hφf.smul_section hf.mdifferentiableAt_gradient
   have hK : MDiffAt (T% (rotationField I ι u v)) x :=
     ((hι.contMDiff_rotationField (k := 1) (by simp) u v) x).mdifferentiableAt one_ne_zero
   have ht := cov.torsion_apply hX hK
   rw [hcov.torsion, Pi.zero_apply, zero_apply, zero_apply] at ht
   have e₁ : cov (rotationField I ι u v) x
-      (((fun y ↦ φ (inner ℝ e (ι y))) • gradient I (fun y ↦ inner ℝ e (ι y))) x) =
-      -(φ (inner ℝ e (ι x)) * inner ℝ e (ι x) / c) • rotationField I ι u v x := by
+      (((fun y ↦ φ (pseudoInner ℝ e (ι y))) • gradient I (fun y ↦ pseudoInner ℝ e (ι y))) x) =
+      -(φ (pseudoInner ℝ e (ι x)) * pseudoInner ℝ e (ι x) / c) • rotationField I ι u v x := by
     rw [h.cov_rotationField hι hcov, Pi.smul_apply', map_smul, h.mvfderiv_gradient_inner hι,
-      PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right,
-      PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_sub_right,
-      PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_smul_right,
-      PseudoInnerProductSpace.inner_comm u e, PseudoInnerProductSpace.inner_comm v e, hu, hv,
+      pseudoInner_smul_right, pseudoInner_smul_right,
+      pseudoInner_sub_right, pseudoInner_sub_right,
+      pseudoInner_smul_right, pseudoInner_smul_right,
+      real_pseudoInner_comm e u, real_pseudoInner_comm e v, hu, hv,
       rotationField]
     module
-  have e₂ : cov ((fun y ↦ φ (inner ℝ e (ι y))) • gradient I (fun y ↦ inner ℝ e (ι y))) x
+  have e₂ : cov ((fun y ↦ φ (pseudoInner ℝ e (ι y))) • gradient I (fun y ↦ pseudoInner ℝ e (ι y))) x
       (rotationField I ι u v x) =
-      -(φ (inner ℝ e (ι x)) * inner ℝ e (ι x) / c) • rotationField I ι u v x := by
+      -(φ (pseudoInner ℝ e (ι x)) * pseudoInner ℝ e (ι x) / c) • rotationField I ι u v x := by
     rw [h.cov_smul_gradient_inner hι hcov e hφ, h.inner_mvfderiv_rotationField hι hu hv]
     module
   rw [e₁, e₂, sub_self, zero_sub, eq_comm, neg_eq_zero] at ht
@@ -288,19 +294,20 @@ omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I
 `⟪K_{u v}, K_{u' v'}⟫ = ⟪h_u v - h_v u, h_u' v' - h_v' u'⟫`. -/
 theorem inner_rotationField_rotationField (hι : IsIsometricImmersion ι)
     (h : IsQuadricImmersion I n ι c) (u v u' v' : W) (x : M) :
-    inner ℝ (rotationField I ι u v x) (rotationField I ι u' v' x) =
-      inner ℝ (inner ℝ u (ι x) • v - inner ℝ v (ι x) • u)
-        (inner ℝ u' (ι x) • v' - inner ℝ v' (ι x) • u') := by
+    pseudoInner ℝ (rotationField I ι u v x) (rotationField I ι u' v' x) =
+      pseudoInner ℝ (pseudoInner ℝ u (ι x) • v - pseudoInner ℝ v (ι x) • u)
+        (pseudoInner ℝ u' (ι x) • v' - pseudoInner ℝ v' (ι x) • u') := by
   rw [← hι.inner_mvfderiv x, h.mvfderiv_rotationField hι, h.mvfderiv_rotationField hι]
 
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A rotation in a plane orthogonal to `e` is tangent to the level sets of the height `h_e`:
 `⟪K_{u v}, grad h_e⟫ = 0`. -/
 theorem inner_rotationField_gradient_inner (hι : IsIsometricImmersion ι)
-    (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : inner ℝ e u = 0) (hv : inner ℝ e v = 0)
+    (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : pseudoInner ℝ e u =
+      0) (hv : pseudoInner ℝ e v = 0)
     (x : M) :
-    inner ℝ (rotationField I ι u v x) (gradient I (fun y ↦ inner ℝ e (ι y)) x) = 0 := by
-  rw [PseudoInnerProductSpace.inner_comm, h.inner_gradient_inner,
+    pseudoInner ℝ (rotationField I ι u v x) (gradient I (fun y ↦ pseudoInner ℝ e (ι y)) x) = 0 := by
+  rw [real_pseudoInner_comm, h.inner_gradient_inner,
     h.inner_mvfderiv_rotationField hι hu hv]
 
 end
@@ -356,21 +363,22 @@ theorem mvfderiv_gradient_arccos_inner_sphere (e : V) {x : Metric.sphere (0 : V)
   rw [gradient_arccos_inner_sphere e hx, map_smul]
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).mvfderiv_gradient_inner
     isIsometricImmersion_coe_sphere e x
-  simp only [div_one, ContMDiffMap.coeFn_mk] at h
+  simp only [div_one, ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   rw [h]
 
 /-- The polar field is a unit field off `±e`, for a unit vector `e`. -/
 theorem inner_gradient_arccos_inner_sphere {e : V} (he : ‖e‖ = 1) {x : Metric.sphere (0 : V) 1}
     (hx : inner ℝ e (x : V) ^ 2 < 1) :
-    inner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x)
+    pseudoInner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x)
       (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x) = 1 := by
   have hpos : 0 < 1 - inner ℝ e (x : V) ^ 2 := by linarith
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).inner_gradient_inner_gradient_inner
     isIsometricImmersion_coe_sphere e e x
-  simp only [ContMDiffMap.coeFn_mk] at h
-  rw [gradient_arccos_inner_sphere e hx, PseudoInnerProductSpace.real_inner_smul_left,
-    PseudoInnerProductSpace.inner_smul_right]
-  change _ * (_ * inner ℝ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x)
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
+  rw [gradient_arccos_inner_sphere e hx, real_pseudoInner_smul_left,
+    pseudoInner_smul_right]
+  change _ * (_ * pseudoInner ℝ (gradient (𝓡 m)
+    (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x)
     (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x)) = 1
   rw [h, real_inner_self_eq_norm_sq, he]
   have hs := Real.sq_sqrt hpos.le
@@ -420,7 +428,7 @@ theorem cov_gradient_arccos_inner_sphere (hcov : cov.IsPseudoLeviCivitaConnectio
   rw [cov_gradient_arccos_inner_sphere_eq (m := m) (cov := cov) e hx]
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).cov_smul_gradient_inner
     isIsometricImmersion_coe_sphere hcov e (hasDerivAt_neg_one_div_sqrt_one_sub_sq hx.ne) a
-  simp only [ContMDiffMap.coeFn_mk] at h
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   refine h.trans ?_
   change (_ * inner ℝ e (mvfderiv (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) x a)) • _ - _ = _
   rw [ha, mul_zero, zero_smul, zero_sub, ← neg_smul]
@@ -440,11 +448,11 @@ theorem cov_gradient_arccos_inner_sphere_self (hcov : cov.IsPseudoLeviCivitaConn
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).cov_smul_gradient_inner
     isIsometricImmersion_coe_sphere hcov e (hasDerivAt_neg_one_div_sqrt_one_sub_sq hx.ne)
     (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x)
-  simp only [ContMDiffMap.coeFn_mk] at h
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   refine h.trans ?_
   change (_ * inner ℝ e (mvfderiv (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) x _)) • _ - _ = _
-  rw [hd, gradient_arccos_inner_sphere e hx, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_smul_right,
+  rw [hd, gradient_arccos_inner_sphere e hx, inner_smul_right,
+    inner_sub_right, inner_smul_right,
     real_inner_self_eq_norm_sq, he, smul_smul, ← sub_smul]
   convert zero_smul ℝ _ using 2
   field_simp
@@ -466,30 +474,31 @@ theorem mlieBracket_gradient_arccos_inner_sphere_rotationField
   have h := IsQuadricImmersion.mlieBracket_smul_gradient_inner_rotationField
     isIsometricImmersion_coe_sphere (isQuadricImmersion_coe_sphere (V := V) (n := m)) hcov hu hv
     (hasDerivAt_neg_one_div_sqrt_one_sub_sq hx.ne)
-  simp only [ContMDiffMap.coeFn_mk] at h
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   exact h
 
 /-- Rotations of the round sphere pair as their linear fields. -/
 theorem inner_rotationField_rotationField_sphere (u v u' v' : V) (x : Metric.sphere (0 : V) 1) :
-    inner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
+    pseudoInner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
         (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u' v' x) =
       inner ℝ (inner ℝ u (x : V) • v - inner ℝ v (x : V) • u)
         (inner ℝ u' (x : V) • v' - inner ℝ v' (x : V) • u') := by
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).inner_rotationField_rotationField
     isIsometricImmersion_coe_sphere u v u' v' x
-  simp only [ContMDiffMap.coeFn_mk] at h
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   exact h
 
 /-- The rotations fixing `e` are orthogonal to the polar field off `±e`. -/
 theorem inner_rotationField_gradient_arccos_inner_sphere {e u v : V} (hu : inner ℝ e u = 0)
     (hv : inner ℝ e v = 0) {x : Metric.sphere (0 : V) 1} (hx : inner ℝ e (x : V) ^ 2 < 1) :
-    inner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
+    pseudoInner ℝ (rotationField (𝓡 m) ((↑) : Metric.sphere (0 : V) 1 → V) u v x)
       (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ arccos (inner ℝ e (y : V))) x) = 0 := by
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).inner_rotationField_gradient_inner
     isIsometricImmersion_coe_sphere hu hv x
-  simp only [ContMDiffMap.coeFn_mk] at h
-  rw [gradient_arccos_inner_sphere e hx, PseudoInnerProductSpace.inner_smul_right]
-  change _ * inner ℝ _ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V)) x) = 0
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
+  rw [gradient_arccos_inner_sphere e hx, pseudoInner_smul_right]
+  change _ * pseudoInner ℝ _ (gradient (𝓡 m) (fun y : Metric.sphere (0 : V) 1 ↦ inner ℝ e (y : V))
+    x) = 0
   rw [h, mul_zero]
 
 /-- The rotations fixing `e` are principal directions of the polar field:
@@ -506,7 +515,7 @@ theorem cov_gradient_arccos_inner_sphere_rotationField
   refine cov_gradient_arccos_inner_sphere hcov e hx _ ?_
   have h := (isQuadricImmersion_coe_sphere (V := V) (n := m)).inner_mvfderiv_rotationField
     isIsometricImmersion_coe_sphere hu hv x
-  simp only [ContMDiffMap.coeFn_mk] at h
+  simp only [ContMDiffMap.coeFn_mk, pseudoInner_eq_inner] at h
   exact h
 
 /-- Great circles through `e` are integral curves of the polar field: a curve of the

@@ -55,8 +55,8 @@ example (x : M) (u v w : TangentSpace I x) :
     (torsion_pseudoLeviCivitaConnection_eq_zero I) x u v w
 
 example (x : M) (u v w z : TangentSpace I x) :
-    inner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x u v w) z =
-      inner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x w z u) v :=
+    pseudoInner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x u v w) z =
+      pseudoInner ℝ ((pseudoLeviCivitaConnection I M).curvatureTensor x w z u) v :=
   (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).inner_curvatureTensor_pair_swap
     (torsion_pseudoLeviCivitaConnection_eq_zero I) x u v w z
 
@@ -67,7 +67,8 @@ example (x : M) (u v : TangentSpace I x) :
 
 example (hdim : Module.finrank ℝ E = 2) (x : M) :
     (pseudoLeviCivitaConnection I M).ricci x =
-      ((pseudoLeviCivitaConnection I M).scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL :=
+      ((pseudoLeviCivitaConnection I M).scalarCurvature x / 2) •
+        PseudoInnerProductSpace.pseudoInnerSL :=
   (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).ricci_eq_smul_of_finrank_eq_two hdim x
 
 example (hdim : Module.finrank ℝ E = 2) (x : M) :

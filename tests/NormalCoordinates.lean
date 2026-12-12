@@ -35,15 +35,15 @@ example (p : P) :
       Φ.source = ball 0 r ∧
       (Φ : P → P) = (fun v ↦ (pseudoLeviCivitaConnection I P).exp ⟨p, v⟩) ∧
       let Q : P → ℝ := fun q ↦
-        inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+        pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
       ∃ q ∈ Φ.target, Q q = 0 ∧ gradient I Q q ≠ 0 ∧
-        inner ℝ (gradient I Q q) (gradient I Q q) = 0 := by
+        pseudoInner ℝ (gradient I Q q) (gradient I Q q) = 0 := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hg⟩ :=
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := P) I)
       |>.exists_partialDiffeomorph_exp_gradient (n := 2) (by norm_num) p
   let Q : P → ℝ := fun q ↦
-    inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+    pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
   let v : P := (r / 2, r / 2)
   have hv : v ∈ Φ.source := by
     rw [hΦs, mem_ball_zero_iff]
@@ -70,16 +70,16 @@ example (p : P) :
       Φ.source = ball 0 r ∧
       (Φ : P → P) = (fun v ↦ (pseudoLeviCivitaConnection I P).exp ⟨p, v⟩) ∧
       let Q : P → ℝ := fun q ↦
-        inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+        pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
       let ρ : P → ℝ := fun q ↦ √|Q q|
-      (∃ q ∈ Φ.target, inner ℝ (gradient I ρ q) (gradient I ρ q) = 1) ∧
-      (∃ q ∈ Φ.target, inner ℝ (gradient I ρ q) (gradient I ρ q) = -1) := by
+      (∃ q ∈ Φ.target, pseudoInner ℝ (gradient I ρ q) (gradient I ρ q) = 1) ∧
+      (∃ q ∈ Φ.target, pseudoInner ℝ (gradient I ρ q) (gradient I ρ q) = -1) := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hg⟩ :=
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := P) I)
       |>.exists_partialDiffeomorph_exp_radius (n := 2) (by norm_num) p
   let Q : P → ℝ := fun q ↦
-    inner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
+    pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
   have hv (v : P) (hv : ‖v‖ < r) : v ∈ Φ.source := by
     rwa [hΦs, mem_ball_zero_iff]
   have hhalf : 0 < r / 2 := by linarith

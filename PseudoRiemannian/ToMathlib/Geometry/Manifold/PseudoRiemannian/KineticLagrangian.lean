@@ -95,7 +95,7 @@ section Fibre
 section of `TM` with itself (`ContMDiff.pseudoInner_bundle`). -/
 theorem contMDiff_inner_self_div_two [IsManifold I 1 M] {n : ℕ∞ω}
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
-    ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) n (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) :=
+    ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) n (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) :=
   (ContMDiff.pseudoInner_bundle (F := E) (E := TangentSpace I) (IM := I.prod 𝓘(ℝ, E)) (n := n)
     (b := fun v : TangentBundle I M ↦ v.proj) (v := fun v ↦ v.2) (w := fun v ↦ v.2)
     contMDiff_id contMDiff_id).div_const 2
@@ -105,8 +105,8 @@ variable [FiniteDimensional ℝ E]
 /-- On one fibre, `w ↦ ⟪w, w⟫ / 2` has derivative `♭ w₀ = ⟪w₀, ·⟫` at `w₀`: the quadratic form of
 the symmetric bilinear `♭` (`ContinuousLinearMap.hasFDerivAt_apply_self`). -/
 theorem hasFDerivAt_inner_self_div_two {x : M} (w₀ : TangentSpace I x) :
-    HasFDerivAt (fun w : TangentSpace I x ↦ inner ℝ w w / 2)
-      (PseudoInnerProductSpace.flatEquiv (TangentSpace I x) w₀ : TangentSpace I x →L[ℝ] ℝ) w₀ :=
+    HasFDerivAt (fun w : TangentSpace I x ↦ pseudoInner ℝ w w / 2)
+      (PseudoInnerProductSpace.flatEquiv ℝ (TangentSpace I x) w₀ : TangentSpace I x →L[ℝ] ℝ) w₀ :=
   @PseudoInnerProductSpace.hasFDerivAt_inner_self_div_two E _ _
     (show PseudoInnerProductSpace ℝ (TangentSpace I x) from inferInstance) w₀
 
@@ -114,22 +114,23 @@ variable [IsManifold I 1 M]
 
 /-- The fibre derivative of the kinetic Lagrangian is the flat map: `𝔽L v = ⟪v, ·⟫`. -/
 theorem fiberDeriv_inner_self_div_two (v : TangentBundle I M) :
-    Bundle.fiberDeriv (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) v =
-      PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) v.2 :=
+    Bundle.fiberDeriv (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) v =
+      PseudoInnerProductSpace.flatEquiv ℝ (TangentSpace I v.proj) v.2 :=
   Bundle.fiberDeriv_inner_self_div_two v
 
 /-- The fibre Hessian of the kinetic Lagrangian is the metric, at every `v`. -/
 theorem fiberHessianIn_inner_self_div_two (v : TangentBundle I M) :
     Bundle.fiberHessianIn (trivializationAt E (TangentSpace I) v.proj)
-        (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) v =
-      (PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) :
+        (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) v =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I v.proj)).symm :
         TangentSpace I v.proj →L[ℝ] TangentSpace I v.proj →L[ℝ] ℝ) := by
   rw [Bundle.fiberHessianIn_tangentBundle]
   have h : (fun w : TangentSpace I v.proj ↦ fderiv ℝ (fun u : TangentSpace I v.proj ↦
-      inner ℝ u u / 2) w) = fun w ↦ (PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) :
+      pseudoInner ℝ u u / 2) w) = fun w ↦
+        ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I v.proj)).symm :
         TangentSpace I v.proj →L[ℝ] TangentSpace I v.proj →L[ℝ] ℝ) w :=
     funext fun w ↦ (hasFDerivAt_inner_self_div_two (I := I) w).fderiv
-  exact h ▸ (PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) :
+  exact h ▸ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I v.proj)).symm :
     TangentSpace I v.proj →L[ℝ] TangentSpace I v.proj →L[ℝ] ℝ).fderiv
 
 end Fibre
@@ -142,17 +143,17 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
 /-- The Legendre map of the kinetic Lagrangian is the flat map `v ↦ ⟪v, ·⟫`, into the cotangent
 bundle. -/
 theorem legendreMap_inner_self_div_two (v : TangentBundle I M) :
-    legendreMap I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+    legendreMap I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two v =
-      ⟨v.proj, PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj) v.2⟩ := by
+      ⟨v.proj, PseudoInnerProductSpace.flatEquiv ℝ (TangentSpace I v.proj) v.2⟩ := by
   rw [legendreMap_apply, Bundle.fiberDerivMap, fiberDeriv_inner_self_div_two]
 
 omit [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] in
 /-- The energy of the kinetic Lagrangian is the Lagrangian:
 `E = ⟨p, q̇⟩ - L = ⟪v, v⟫ - ⟪v, v⟫ / 2` (Arnold, §15). -/
 theorem energyFun_inner_self_div_two :
-    energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) =
-      fun v ↦ inner ℝ v.2 v.2 / 2 := by
+    energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) =
+      fun v ↦ pseudoInner ℝ v.2 v.2 / 2 := by
   funext v
   rw [energyFun, fiberDeriv_inner_self_div_two, PseudoInnerProductSpace.flatEquiv_apply]
   ring
@@ -161,11 +162,11 @@ theorem energyFun_inner_self_div_two :
 its fibre Hessian is the metric, injective by nondegeneracy; positivity is never used. -/
 theorem isSymplectic_lagrangianTwoForm_inner_self_div_two :
     DifferentialForm.IsSymplectic (I.prod 𝓘(ℝ, E)) (lagrangianTwoForm I M
-      (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) contMDiff_inner_self_div_two) :=
+      (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) contMDiff_inner_self_div_two) :=
   (isSymplectic_lagrangianTwoForm_iff I M (by simp [minSmoothness_of_isRCLikeNormedField])).2
     fun v ↦ by
       rw [fiberHessianIn_inner_self_div_two]
-      exact (PseudoInnerProductSpace.flatEquiv (TangentSpace I v.proj)).injective
+      exact (PseudoInnerProductSpace.flatEquiv ℝ (TangentSpace I v.proj)).injective
 
 /-- The fibre block of `T𝔽L` in the chart at `v`: along `(a, b)` and tested on `d`, the
 derivative along `a` of the pairing of the frame sections `s_v`, `∂_d`, plus `⟪b, d⟫`; the
@@ -174,63 +175,63 @@ vertical block is the fibre Hessian, and the cross block is read along `s_v`
 theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply (v : TangentBundle I M) (w : E × E)
     (d : E) :
     (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w).2 d =
-      mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v w).2 d =
+      mvfderiv I (fun y ↦ pseudoInner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y d)) v.proj w.1 +
-      inner ℝ (show TangentSpace I v.proj from w.2) d := by
+      pseudoInner ℝ (show TangentSpace I v.proj from w.2) d := by
   have hL : ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞
-      (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
+      (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
   have hT : ∀ p : TangentBundle I M, MDifferentiableAt (I.prod 𝓘(ℝ, E))
       (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (Bundle.fiberDerivMap
-        (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) p :=
+        (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) p :=
     Bundle.mdifferentiableAt_fiberDerivMap (n := ∞) (hL.of_le (by simp)) (by simp)
   have hw : w = ((w.1, 0) : E × E) + ((0, w.2) : E × E) := by simp
   have hsum := congrArg (fun z : E × (E →L[ℝ] ℝ) ↦ z.2 d)
     ((congrArg (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v) hw).trans
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v) hw).trans
       ((mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-        (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v).map_add
+        (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v).map_add
         ((w.1, 0) : E × E) ((0, w.2) : E × E)))
   have h2 : (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v
-        ((0, w.2) : E × E)).2 d = inner ℝ (show TangentSpace I v.proj from w.2) d := by
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v
+        ((0, w.2) : E × E)).2 d = pseudoInner ℝ (show TangentSpace I v.proj from w.2) d := by
     rw [Bundle.mfderiv_fiberDerivMap_inr_apply _ (hT v), fiberHessianIn_inner_self_div_two]
-    exact PseudoInnerProductSpace.flatEquiv_apply (E := TangentSpace I v.proj) _ _
+    exact PseudoInnerProductSpace.flatEquiv_apply (𝕜 := ℝ) (E := TangentSpace I v.proj) _ _
   have h1 : (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v
         ((w.1, 0) : E × E)).2 d =
-      mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      mvfderiv I (fun y ↦ pseudoInner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y d)) v.proj w.1 := by
     rw [Bundle.mfderiv_apply_inl (hT v) w.1, TangentBundle.trivializationAt_self_snd]
     have hS := Bundle.hasMFDerivAt_mk_symmL_trivializationAt (I := I) v
     rw [TangentBundle.trivializationAt_self_snd] at hS
     have hFS : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (fun y ↦ Bundle.fiberDerivMap
-        (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           ⟨y, (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2⟩) v.proj :=
       (hT _).comp v.proj hS.mdifferentiableAt
     refine (congrArg (fun z : E × (E →L[ℝ] ℝ) ↦ z.2 d)
       (Bundle.mfderiv_totalSpace hFS w.1)).trans ?_
     let G : M → E →L[ℝ] ℝ := fun y ↦ (trivializationAt (E →L[ℝ] ℝ)
       (fun x : M ↦ TangentSpace I x →L[ℝ] Trivial M ℝ x) v.proj (Bundle.fiberDerivMap
-        (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           ⟨y, (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2⟩)).2
     have hG : MDifferentiableAt I 𝓘(ℝ, E →L[ℝ] ℝ) G v.proj := by
       have := (Bundle.hasMFDerivAt_trivializationAt_snd (IB := I) (F := E →L[ℝ] ℝ)
         (E := fun x : M ↦ TangentSpace I x →L[ℝ] Trivial M ℝ x)
-        (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           ⟨v.proj, (trivializationAt E (TangentSpace I) v.proj).symmL ℝ v.proj v.2⟩)
         ).mdifferentiableAt.comp v.proj hFS
       exact this
-    have hGd : (fun y ↦ G y d) = fun y ↦ inner ℝ
+    have hGd : (fun y ↦ G y d) = fun y ↦ pseudoInner ℝ
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y d) := by
       funext y
       have h := Bundle.hom_trivializationAt_trivial_snd (𝕜 := ℝ) (F := E) (E := TangentSpace I)
-        v.proj y (Bundle.fiberDeriv (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        v.proj y (Bundle.fiberDeriv (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           ⟨y, (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2⟩)
       refine (congrArg (fun φ : E →L[ℝ] ℝ ↦ φ d) h).trans ?_
       rw [ContinuousLinearMap.comp_apply, fiberDeriv_inner_self_div_two]
-      exact PseudoInnerProductSpace.flatEquiv_apply (E := TangentSpace I y) _ _
+      exact PseudoInnerProductSpace.flatEquiv_apply (𝕜 := ℝ) (E := TangentSpace I y) _ _
     rw [← hGd, mvfderiv_clm_apply_const hG d w.1]
     rfl
   exact hsum.trans (congrArg₂ (· + ·) h1 h2)
@@ -239,29 +240,29 @@ theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply (v : TangentBundle I 
 `a` of half the squared frame section `s_v`, plus `⟪b, v⟫`. -/
 theorem mvfderiv_energyFun_inner_self_div_two_apply (v : TangentBundle I M) (w : E × E) :
     mvfderiv (I.prod 𝓘(ℝ, E))
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w =
-      mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v w =
+      mvfderiv I (fun y ↦ pseudoInner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) / 2) v.proj w.1 +
-      inner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
+      pseudoInner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
   have hL : ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞
-      (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
+      (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
   have hE : MDifferentiableAt (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v :=
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v :=
     (contMDiff_energyFun I M (n := ∞) (hL.of_le (by simp)) v).mdifferentiableAt (by simp)
   have hw : w = ((w.1, 0) : E × E) + ((0, w.2) : E × E) := by simp
   have hsum := (congrArg (mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v) hw).trans
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v) hw).trans
     ((mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v).map_add
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v).map_add
         ((w.1, 0) : E × E) ((0, w.2) : E × E))
   have h2 : mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v ((0, w.2) : E × E) =
-      inner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v ((0, w.2) : E × E) =
+      pseudoInner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
     rw [mfderiv_energyFun_inr I M _ hL v w.2, fiberHessianIn_inner_self_div_two]
-    exact PseudoInnerProductSpace.flatEquiv_apply (E := TangentSpace I v.proj) _ _
+    exact PseudoInnerProductSpace.flatEquiv_apply (𝕜 := ℝ) (E := TangentSpace I v.proj) _ _
   have h1 : mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v ((w.1, 0) : E × E) =
-      mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v ((w.1, 0) : E × E) =
+      mvfderiv I (fun y ↦ pseudoInner ℝ ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
         ((trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) / 2) v.proj w.1 := by
     rw [Bundle.mfderiv_apply_inl hE w.1, TangentBundle.trivializationAt_self_snd,
       energyFun_inner_self_div_two]
@@ -274,11 +275,11 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 the tangent frame at `x`, `d⟪∂_b, ∂_d⟫(a) = ⟪∇_a ∂_b, d⟫ + ⟪b, ∇_a ∂_d⟫` at `x`. -/
 theorem _root_.CovariantDerivative.IsPseudoMetricCompatible.mvfderiv_inner_symmL_trivializationAt
     (hcov : cov.IsPseudoMetricCompatible) (x : M) (b d a : E) :
-    mvfderiv I (fun y ↦ inner ℝ ((trivializationAt E (TangentSpace I) x).symmL ℝ y b)
+    mvfderiv I (fun y ↦ pseudoInner ℝ ((trivializationAt E (TangentSpace I) x).symmL ℝ y b)
       ((trivializationAt E (TangentSpace I) x).symmL ℝ y d)) x a =
-      inner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) x).symmL ℝ y b) x a)
+      pseudoInner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) x).symmL ℝ y b) x a)
         (show TangentSpace I x from d) +
-      inner ℝ (show TangentSpace I x from b)
+      pseudoInner ℝ (show TangentSpace I x from b)
         (cov (fun y ↦ (trivializationAt E (TangentSpace I) x).symmL ℝ y d) x a) := by
   have hx : x ∈ (trivializationAt E (TangentSpace I) x).baseSet :=
     mem_baseSet_trivializationAt E (TangentSpace I) x
@@ -296,9 +297,9 @@ frame at `π v`. -/
 theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetricCompatible)
     (v : TangentBundle I M) (w : E × E) :
     mvfderiv (I.prod 𝓘(ℝ, E))
-      (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w =
-      inner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj
-        w.1) v.2 + inner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
+      (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v w =
+      pseudoInner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj
+        w.1) v.2 + pseudoInner ℝ (show TangentSpace I v.proj from w.2) v.2 := by
   have hx : v.proj ∈ (trivializationAt E (TangentSpace I) v.proj).baseSet :=
     mem_baseSet_trivializationAt E (TangentSpace I) v.proj
   have hσ : MDiffAt (T% (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2))
@@ -310,10 +311,12 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetri
     (differentiableAt_id.div_const 2) (hσ.pseudoInner_bundle hσ) w.1
   simp only [deriv_div_const, deriv_id''] at hC
   have hA := hcov.mvfderiv_inner_symmL_trivializationAt v.proj v.2 v.2 w.1
-  have hsym : inner ℝ v.2 (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
-      v.proj w.1) = inner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y
+  have hsym : pseudoInner ℝ v.2 (cov
+    (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      v.proj w.1) = pseudoInner ℝ (cov
+        (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y
         v.2) v.proj w.1) v.2 :=
-    PseudoInnerProductSpace.inner_comm _ _
+    real_pseudoInner_comm _ _
   dsimp only at hA hC
   rw [mvfderiv_energyFun_inner_self_div_two_apply, hC, hA]
   dsimp only
@@ -324,11 +327,12 @@ theorem mvfderiv_energyFun_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetri
 theorem snd_mfderiv_fiberDerivMap_inner_self_div_two_apply_eq (hcov : cov.IsPseudoMetricCompatible)
     (v : TangentBundle I M) (w : E × E) (d : E) :
     (mfderiv (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w).2 d =
-      inner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v w).2 d =
+      pseudoInner ℝ (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj
         w.1) (show TangentSpace I v.proj from d) +
-      inner ℝ v.2 (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y d) v.proj
-        w.1) + inner ℝ (show TangentSpace I v.proj from w.2) d := by
+      pseudoInner ℝ v.2 (cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y d)
+        v.proj
+        w.1) + pseudoInner ℝ (show TangentSpace I v.proj from w.2) d := by
   rw [snd_mfderiv_fiberDerivMap_inner_self_div_two_apply,
     hcov.mvfderiv_inner_symmL_trivializationAt v.proj v.2 d w.1]
 
@@ -337,14 +341,14 @@ chart at `v` the two sides differ by `⟪v, ∇_a s_v - ∇_v ∂_a⟫`, which t
 (`CovariantDerivative.apply_symmL_trivializationAt_comm`). -/
 theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCompatible)
     (hT : cov.torsion = 0) (v : TangentBundle I M) (w : E × E) :
-    lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+    lagrangianTwoForm I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two v ![cov.geodVF v, w] =
       mfderiv (I.prod 𝓘(ℝ, E)) 𝓘(ℝ)
-        (energyFun I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v w := by
+        (energyFun I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v w := by
   have hL : ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) ∞
-      (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
+      (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) := contMDiff_inner_self_div_two
   have hT' : MDifferentiableAt (I.prod 𝓘(ℝ, E)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
-      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)) v :=
+      (Bundle.fiberDerivMap (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)) v :=
     Bundle.mdifferentiableAt_fiberDerivMap (n := ∞) (hL.of_le (by simp)) (by simp) v
   refine (lagrangianTwoForm_apply I M _ _ v (cov.geodVF v) w).trans ?_
   rw [Bundle.fst_mfderiv_fiberDerivMap_apply _ hT' (cov.geodVF v),
@@ -357,11 +361,12 @@ theorem lagrangianTwoForm_inner_self_div_two_geodVF (hcov : cov.IsPseudoMetricCo
   have hfst : (cov.geodVF v).1 = v.2 := rfl
   simp only [hfst]
   rw [cov.apply_symmL_trivializationAt_comm hT v.proj w.1 v.2]
-  have hneg : inner ℝ (-cov (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
-      v.proj v.2) (show TangentSpace I v.proj from w.1) = -inner ℝ (cov (fun y ↦
+  have hneg : pseudoInner ℝ (-cov
+    (fun y ↦ (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2)
+      v.proj v.2) (show TangentSpace I v.proj from w.1) = -pseudoInner ℝ (cov (fun y ↦
         (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj v.2)
           (show TangentSpace I v.proj from w.1) :=
-    PseudoInnerProductSpace.inner_neg_left _ _
+    pseudoInner_neg_left _ _
   dsimp only at hneg
   linarith
 
@@ -376,17 +381,18 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
 `J_ξ v = ⟨𝔽L v, ξ⟩ = ⟪ξ, v⟫`. -/
 theorem momentum_inner_self_div_two_apply (ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (v : TangentBundle I M) :
-    momentum I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) contMDiff_inner_self_div_two ξ
-      v ![] = inner ℝ (ξ v.proj) v.2 := by
+    momentum I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 /
+      2) contMDiff_inner_self_div_two ξ
+      v ![] = pseudoInner ℝ (ξ v.proj) v.2 := by
   rw [momentum_apply, fiberDeriv_inner_self_div_two, PseudoInnerProductSpace.flatEquiv_apply,
-    PseudoInnerProductSpace.inner_comm]
+    real_pseudoInner_comm]
 
 /-- Killing fields are strict symmetries of the kinetic Lagrangian: the complete lift kills
 `L`. In the chart at `v`, `T L (ξ^T v) = ⟪∇_v ξ, v⟫` for any torsion-free metric connection (the
 Levi-Civita connection, which exists), and the Killing equation makes `∇ξ` skew. -/
 theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, TangentSpace I x}
     (hξ : IsKilling I ξ) :
-    IsInfinitesimalSymmetry I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) ξ 0 := by
+    IsInfinitesimalSymmetry I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) ξ 0 := by
   have hcov :=
     CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   rw [isInfinitesimalSymmetry_zero_iff]
@@ -394,9 +400,9 @@ theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, Tan
   rw [← energyFun_inner_self_div_two]
   refine (mvfderiv_energyFun_inner_self_div_two_apply_eq hcov.isPseudoMetricCompatible v
     (tangentLiftFun I M ξ v)).trans ?_
-  change inner ℝ (CovariantDerivative.pseudoLeviCivitaConnection I M (fun y ↦
+  change pseudoInner ℝ (CovariantDerivative.pseudoLeviCivitaConnection I M (fun y ↦
       (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y v.2) v.proj (ξ v.proj)) v.2 +
-    @inner ℝ (TangentSpace I v.proj) _ (mfderiv I (I.prod 𝓘(ℝ, E))
+    pseudoInner ℝ (E := TangentSpace I v.proj) (mfderiv I (I.prod 𝓘(ℝ, E))
       (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I M)) v.proj v.2).2 v.2 = 0
   have hsec := (CovariantDerivative.pseudoLeviCivitaConnection I M).snd_mfderiv_section_eq
     (hξ.mdifferentiable v.proj) v.2
@@ -409,10 +415,10 @@ theorem IsKilling.isInfinitesimalSymmetry_inner_self_div_two {ξ : Π x : M, Tan
           (trivializationAt E (TangentSpace I) v.proj).symmL ℝ y (ξ v.proj)) v.proj v.2 :=
     hsec
   rw [hsec', (CovariantDerivative.pseudoLeviCivitaConnection I M).apply_symmL_trivializationAt_comm
-    hcov.torsion v.proj v.2 (ξ v.proj), PseudoInnerProductSpace.inner_sub_left]
+    hcov.torsion v.proj v.2 (ξ v.proj), pseudoInner_sub_left]
   have hskew := ((isKilling_iff_cov hcov.isPseudoMetricCompatible hcov.torsion).mp hξ).2
     v.proj v.2 v.2
-  rw [PseudoInnerProductSpace.inner_comm (v.2 : TangentSpace I v.proj)] at hskew
+  rw [real_pseudoInner_comm _ (v.2 : TangentSpace I v.proj)] at hskew
   linarith
 
 /-- Energy conservation: along every differentiable Hamiltonian curve `c` of the kinetic
@@ -420,12 +426,12 @@ Lagrangian, `⟪c, c⟫` is constant (`hasDerivAt_energyFun_of_isHamiltonianCurv
 `E_L = L`). -/
 theorem inner_eq_of_isHamiltonianCurve {c : ℝ → TangentBundle I M}
     (hc : DifferentialForm.IsHamiltonianCurve (I.prod 𝓘(ℝ, E)) ENat.coe_top_add_one.le
-      (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+      (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two)
-      (energy I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+      (energy I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two) c)
     (hcd : ∀ t, MDifferentiableAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E)) c t) (a b : ℝ) :
-    inner ℝ (c a).2 (c a).2 = inner ℝ (c b).2 (c b).2 := by
+    pseudoInner ℝ (c a).2 (c a).2 = pseudoInner ℝ (c b).2 (c b).2 := by
   have hd (t : ℝ) := hasDerivAt_energyFun_of_isHamiltonianCurve I M _ _ hc (hcd t)
   have h := is_const_of_deriv_eq_zero (fun t ↦ (hd t).differentiableAt) (fun t ↦ (hd t).deriv) a b
   rw [energyFun_inner_self_div_two] at h
@@ -438,14 +444,14 @@ symmetry `IsKilling.isInfinitesimalSymmetry_inner_self_div_two`. -/
 theorem IsKilling.inner_eq_of_isHamiltonianCurve {ξ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     (hξ : IsKilling I ξ) {c : ℝ → TangentBundle I M}
     (hc : DifferentialForm.IsHamiltonianCurve (I.prod 𝓘(ℝ, E)) ENat.coe_top_add_one.le
-      (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+      (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two)
-      (energy I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+      (energy I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
         contMDiff_inner_self_div_two) c)
     (hcd : ∀ t, MDifferentiableAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E)) c t) (a b : ℝ) :
-    inner ℝ (ξ (c a).proj) (c a).2 = inner ℝ (ξ (c b).proj) (c b).2 := by
+    pseudoInner ℝ (ξ (c a).proj) (c a).2 = pseudoInner ℝ (ξ (c b).proj) (c b).2 := by
   have hL : ContMDiff (I.prod 𝓘(ℝ, E)) 𝓘(ℝ) (minSmoothness ℝ ∞)
-      (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2) :=
+      (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2) :=
     (contMDiff_inner_self_div_two (n := ∞)).of_le minSmoothness_of_isRCLikeNormedField.le
   have h := DifferentialForm.apply_eq_apply_of_extDerivₗ_apply_eq_zero _
     (momentum I M _ (hL.of_le le_minSmoothness) ξ) hcd
@@ -472,7 +478,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 for the spray `S` of a Levi-Civita connection, in every signature. -/
 theorem isLagrangianField_geodVF
     (hcov : cov.IsPseudoLeviCivitaConnection) :
-    IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+    IsLagrangianField I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two ⟨cov.geodVF, hcov.contMDiff_geodVF⟩ := by
   refine ContMDiffSection.ext fun v ↦ ContinuousAlternatingMap.ext fun u ↦ ?_
   have hu : u = ![u 0] := funext fun i ↦ by fin_cases i; rfl
@@ -486,7 +492,7 @@ is nondegenerate, so `i(X) Ω_L = d E_L` has one solution
 theorem isLagrangianField_inner_self_div_two_iff
     (hcov : cov.IsPseudoLeviCivitaConnection) (X : Cₛ^∞⟮I.prod 𝓘(ℝ, E); E × E,
       (TangentSpace (I.prod 𝓘(ℝ, E)) : TangentBundle I M → Type _)⟯) :
-    IsLagrangianField I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+    IsLagrangianField I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
       contMDiff_inner_self_div_two X ↔ ∀ v, X v = cov.geodVF v := by
   constructor
   · intro hX v
@@ -505,9 +511,9 @@ theorem isHamiltonianCurve_velocity_iff
     (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t) :
     DifferentialForm.IsHamiltonianCurve (I.prod 𝓘(ℝ, E)) ENat.coe_top_add_one.le
-        (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        (lagrangianTwoForm I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           contMDiff_inner_self_div_two)
-        (energy I M (fun v : TangentBundle I M ↦ inner ℝ v.2 v.2 / 2)
+        (energy I M (fun v : TangentBundle I M ↦ pseudoInner ℝ v.2 v.2 / 2)
           contMDiff_inner_self_div_two) (velocity I γ) ↔
       ∀ t, cov.acceleration γ t = 0 := by
   constructor
@@ -526,7 +532,8 @@ theorem inner_velocity_eq_of_forall_acceleration_eq_zero
     (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t)
     (ha : ∀ t, cov.acceleration γ t = 0) (a b : ℝ) :
-    inner ℝ (velocity I γ a).2 (velocity I γ a).2 = inner ℝ (velocity I γ b).2 (velocity I γ b).2 :=
+    pseudoInner ℝ (velocity I γ a).2 (velocity I γ a).2 =
+      pseudoInner ℝ (velocity I γ b).2 (velocity I γ b).2 :=
   inner_eq_of_isHamiltonianCurve ((hcov.isHamiltonianCurve_velocity_iff γ hγ).2 ha) hγ a b
 
 /-- The Killing first integral of geodesics, by **Noether's theorem**: along a geodesic of a
@@ -538,7 +545,7 @@ theorem _root_.PseudoRiemannian.IsKilling.inner_velocity_eq_of_forall_accelerati
     (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
     (hγ : ∀ t, MDifferentiableAt 𝓘(ℝ) I.tangent (velocity I γ) t)
     (ha : ∀ t, cov.acceleration γ t = 0) (a b : ℝ) :
-    inner ℝ (ξ (γ a)) (velocity I γ a).2 = inner ℝ (ξ (γ b)) (velocity I γ b).2 :=
+    pseudoInner ℝ (ξ (γ a)) (velocity I γ a).2 = pseudoInner ℝ (ξ (γ b)) (velocity I γ b).2 :=
   hξ.inner_eq_of_isHamiltonianCurve ((hcov.isHamiltonianCurve_velocity_iff γ hγ).2 ha) hγ a b
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

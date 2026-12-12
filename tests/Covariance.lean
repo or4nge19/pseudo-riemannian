@@ -95,10 +95,11 @@ theorem mfderiv_shear (p : F × ℝ) (v : TangentSpace 𝓘(ℝ, F × ℝ) p) :
 (v₂ + ⟪p₁, v₁⟫ + ⟪v₁, p₁⟫)`, whose components are not constant. -/
 theorem inner_mfderiv_shear (p : F × ℝ) (u v : TangentSpace 𝓘(ℝ, F × ℝ) p) :
     letI := tangentPseudoInnerProductSpace (F × ℝ)
-    inner ℝ (mfderiv 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F) p u)
+    pseudoInner ℝ (mfderiv 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F) p u)
         (mfderiv 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F) p v) = inner ℝ u.1 v.1 -
-      (u.2 + (inner ℝ p.1 u.1 + inner ℝ u.1 p.1)) * (v.2 + (inner ℝ p.1 v.1 + inner ℝ v.1 p.1)) :=
-  (PseudoInnerProductSpace.prodDiff_inner F ℝ
+      (u.2 + (inner ℝ p.1 u.1 + inner ℝ u.1 p.1)) *
+        (v.2 + (inner ℝ p.1 v.1 + inner ℝ v.1 p.1)) :=
+  (PseudoInnerProductSpace.prodDiff_pseudoInner F ℝ
     (mfderiv 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F) p u)
     (mfderiv 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F) p v)).trans
       (by rw [mfderiv_shear, mfderiv_shear, Real.inner_apply])
@@ -138,8 +139,9 @@ variable [FiniteDimensional ℝ F]
 /-- The components of `σ^* η` are those of `inner_mfderiv_shear`. -/
 theorem inner_shearMetric (p : F × ℝ) (u v : TangentSpace 𝓘(ℝ, F × ℝ) p) :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    inner ℝ u v = inner ℝ u.1 v.1 -
-      (u.2 + (inner ℝ p.1 u.1 + inner ℝ u.1 p.1)) * (v.2 + (inner ℝ p.1 v.1 + inner ℝ v.1 p.1)) :=
+    pseudoInner ℝ u v = inner ℝ u.1 v.1 -
+      (u.2 + (inner ℝ p.1 u.1 + inner ℝ u.1 p.1)) *
+        (v.2 + (inner ℝ p.1 v.1 + inner ℝ v.1 p.1)) :=
   inner_mfderiv_shear F p u v
 
 /-- **The vacuum equation transports to the sheared chart**: the library's Levi-Civita connection
@@ -196,9 +198,10 @@ theorem pseudoLeviCivitaConnection_shearMetric_const (p v w : F × ℝ) :
 (`IsPseudoLeviCivitaConnection.fromTangentSpace_apply`). -/
 theorem christoffel_shearMetric (x₀ p v w : F × ℝ) :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    christoffel (metricInChart 𝓘(ℝ, F × ℝ) x₀) p v w = (0, inner ℝ v.1 w.1 + inner ℝ w.1 v.1) := by
+    christoffel (metricInChart 𝓘(ℝ, F × ℝ) x₀) p v w = (0,
+      inner ℝ v.1 w.1 + inner ℝ w.1 v.1) := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have hg (x : F × ℝ) (u u' : TangentSpace 𝓘(ℝ, F × ℝ) x) : inner ℝ u u' =
+  have hg (x : F × ℝ) (u u' : TangentSpace 𝓘(ℝ, F × ℝ) x) : pseudoInner ℝ u u' =
       metricInChart 𝓘(ℝ, F × ℝ) x₀ x (NormedSpace.fromTangentSpace x u)
         (NormedSpace.fromTangentSpace x u') := by
     rw [metricInChart_model_space]
@@ -284,10 +287,11 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerPr
 diffeomorphism of Minkowski space onto itself, not an isometry of `η`.
 With `Λ = κ = 1` Minkowski space solves `G + η = η` but not `G + η = σ^* η`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_shear [Nontrivial F] :
-    (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1 (fun _ ↦ PseudoInnerProductSpace.innerSL) ∧
+    (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1
+      (fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL) ∧
       ¬ (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1
         (mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
-          fun _ ↦ PseudoInnerProductSpace.innerSL) := by
+          fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL) := by
   refine ⟨fun x ↦ ?_, fun h ↦ ?_⟩
   · ext u v
     have h1 := congr($(isEinsteinVacuum_minkowski F x) u v)
@@ -301,10 +305,10 @@ theorem not_satisfiesEinstein_mpullbackBilin_shear [Nontrivial F] :
     have h1 := congr($(isEinsteinVacuum_minkowski F (a, 0)) u v)
     simp only [add_apply, smul_apply, smul_eq_mul, one_mul, zero_mul, Pi.zero_apply,
       zero_apply, mpullbackBilin_apply] at h0 h1
-    rw [PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.innerSL_apply,
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply, PseudoInnerProductSpace.pseudoInnerSL_apply,
       inner_mfderiv_shear] at h0
-    have e1 : inner ℝ u v = inner ℝ a (0 : F) - inner ℝ (0 : ℝ) 1 :=
-      PseudoInnerProductSpace.prodDiff_inner F ℝ u v
+    have e1 : pseudoInner ℝ u v = inner ℝ a (0 : F) - inner ℝ (0 : ℝ) 1 :=
+      PseudoInnerProductSpace.prodDiff_pseudoInner F ℝ u v
     rw [e1] at h0
     simp only [u, v, inner_zero_left, inner_zero_right, zero_add, add_zero, mul_one,
       sub_zero, zero_sub] at h0 h1
@@ -330,8 +334,8 @@ does not solve the pulled-back equation `G = 0`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
     ContMDiff (𝓡 3) 𝓘(ℝ, W) ω (Subtype.val : Metric.sphere (0 : W) 1 → W) ∧
       (∀ (x : Metric.sphere (0 : W) 1) (u w : TangentSpace (𝓡 3) x),
-        inner ℝ (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x u)
-          (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x w) = inner ℝ u w) ∧
+        pseudoInner ℝ (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x u)
+          (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x w) = pseudoInner ℝ u w) ∧
       (trivialTangent ℝ W).SatisfiesEinstein 0 1 0 ∧
       ¬ (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : W) 1)).SatisfiesEinstein 0 1
         (mpullbackBilin (𝓡 3) 𝓘(ℝ, W) Subtype.val 0) := by
@@ -341,11 +345,11 @@ theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
   let x₀ : Metric.sphere (0 : W) 1 := ⟨EuclideanSpace.single 0 1, by simp⟩
   obtain ⟨v, hv⟩ : ∃ v : TangentSpace (𝓡 3) x₀, v ≠ 0 :=
     exists_ne (0 : EuclideanSpace ℝ (Fin 3))
-  refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   have h0 := congr($(h x₀) v w)
   have h1 := congr($(isEinsteinVacuum_pseudoLeviCivitaConnection_sphere (V := W) (n := 3) x₀) v w)
   simp only [add_apply, smul_apply, smul_eq_mul, Pi.zero_apply, zero_apply] at h0 h1
-  rw [PseudoInnerProductSpace.innerSL_apply] at h0 h1
+  rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h0 h1
   have hc : (((3 : ℕ) : ℝ) - 1) * (((3 : ℕ) : ℝ) - 2) / 2 = 1 := by norm_num
   rw [hc] at h1
   linarith
@@ -371,7 +375,7 @@ attribute [local instance] tangentPseudoInnerProductSpace
 @[expose] noncomputable def pointSource (y : V) :
     TangentSpace 𝓘(ℝ, V) y →L[ℝ] TangentSpace 𝓘(ℝ, V) y →L[ℝ] ℝ := by
   classical
-  exact if y = 0 then PseudoInnerProductSpace.innerSL else 0
+  exact if y = 0 then PseudoInnerProductSpace.pseudoInnerSL else 0
 
 /-- **Surjectivity is forced** in
 `IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`: the inclusion of `V \ {0}` is
@@ -390,12 +394,12 @@ theorem satisfiesEinstein_punctured_and_not [Nontrivial V] :
     simp only [pointSource, hx, ↓reduceIte]
     exact isEinsteinVacuum_trivialTangent (x : V)
   · obtain ⟨v, hv⟩ : ∃ v : TangentSpace 𝓘(ℝ, V) (0 : V), v ≠ 0 := exists_ne (0 : V)
-    refine hv (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+    refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
     have h0 := congr($(h 0) v w)
     have h1 := congr($(isEinsteinVacuum_trivialTangent (V := V) 0) v w)
     simp only [pointSource, ↓reduceIte] at h0
     simp only [add_apply, smul_apply, smul_eq_mul, Pi.zero_apply, zero_apply] at h0 h1
-    rw [PseudoInnerProductSpace.innerSL_apply] at h0
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h0
     linarith
 
 end Punctured
@@ -422,7 +426,7 @@ instance (x : DiscreteReal) : PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ
 
 instance : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, E₀) ω E₀
     (TangentSpace 𝓘(ℝ, E₀) : DiscreteReal → Type _) :=
-  ⟨⟨fun _ ↦ PseudoInnerProductSpace.innerSL, contMDiff_of_discreteTopology, fun _ _ _ ↦ rfl⟩⟩
+  ⟨⟨fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL, contMDiff_of_discreteTopology, fun _ _ _ ↦ rfl⟩⟩
 
 /-- The identity of `ℝ`, from the discrete topology to the usual one. -/
 @[expose] def discreteRealId : DiscreteReal → ℝ := fun x ↦ (x : ℝ)
@@ -443,8 +447,8 @@ theorem form_eq_of_discreteReal (x : DiscreteReal)
 theorem satisfiesEinstein_discreteReal_and_not :
     ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) ω discreteRealId ∧
       (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
-        inner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x u)
-          (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x w) = inner ℝ u w) ∧
+        pseudoInner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x u)
+          (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x w) = pseudoInner ℝ u w) ∧
       Function.Surjective discreteRealId ∧ Module.finrank ℝ E₀ ≠ Module.finrank ℝ ℝ ∧
       PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
         (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId 0) ∧
@@ -453,16 +457,16 @@ theorem satisfiesEinstein_discreteReal_and_not :
     fun x ↦ form_eq_of_discreteReal x _ _, not_satisfiesEinstein_vectorSpace ℝ one_ne_zero⟩
   have hu : u = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
   have hw : w = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
-  rw [hu, hw, map_zero, PseudoInnerProductSpace.inner_zero_left,
-    PseudoInnerProductSpace.inner_zero_left]
+  rw [hu, hw, map_zero, pseudoInner_zero_left,
+    pseudoInner_zero_left]
 
 /-- **`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` without equal dimension is
 false.** -/
 theorem not_forall_satisfiesEinstein_mpullbackBilin_iff :
     ¬ ∀ f : DiscreteReal → ℝ, ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) 3 f →
       (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
-        inner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x u) (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x w) =
-          inner ℝ u w) → Function.Surjective f →
+        pseudoInner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x u) (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x w) =
+          pseudoInner ℝ u w) → Function.Surjective f →
       (PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
           (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f 0) ↔
         PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 1 1 0) := fun h ↦

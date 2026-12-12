@@ -88,7 +88,7 @@ end
 public section
 
 /-- The pairing is the polar form of `η`, by definition. -/
-theorem inner_eq_associated_η (x y : Fin 3 → ℝ) : inner ℝ x y = associated η x y :=
+theorem inner_eq_associated_η (x y : Fin 3 → ℝ) : pseudoInner ℝ x y = associated η x y :=
   rfl
 
 /-- `η` has index one: one negative weight. -/
@@ -168,7 +168,7 @@ theorem exists_isometric_partialDiffeomorph_dS2_of_eventually [IsLorentzian I M]
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w := by
+        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w := by
   have hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt 1 x := hscal.mono fun x hx ↦ by
     have h := hcov.isPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two hdim x
     rwa [hx, div_self two_ne_zero] at h
@@ -185,7 +185,7 @@ theorem exists_isometric_partialDiffeomorph_dS2 [IsLorentzian I M]
     (hscal : ∀ x, cov.scalarCurvature x = 2) (p : M) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = inner ℝ u w :=
+        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w :=
   exists_isometric_partialDiffeomorph_dS2_of_eventually hdim hcov hn (.of_forall hscal) p'
 
 end

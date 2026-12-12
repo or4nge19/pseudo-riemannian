@@ -54,7 +54,7 @@ namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 variable {U : Opens V} [∀ x : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, V) x)]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ}
   (hg : ∀ (x : U) (u v : TangentSpace 𝓘(ℝ, V) x),
-    inner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
+    pseudoInner ℝ u v = g x (tangentSpaceCastModel 𝓘(ℝ, V) x u) (tangentSpaceCastModel 𝓘(ℝ, V) x v))
   [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, V) 1 V (TangentSpace 𝓘(ℝ, V) : U → Type _)]
   {cov : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : U → Type _)}
   [ContMDiffCovariantDerivative cov 1]

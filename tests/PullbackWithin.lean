@@ -145,9 +145,9 @@ theorem metric_at_end [∀ x, PseudoInnerProductSpace ℝ (V x)] [ContMDiffVecto
       (fun u ↦ (⟨γ u, σ u⟩ : TotalSpace F V)) (Icc 0 1) 0)
     (hτ : MDifferentiableWithinAt 𝓘(ℝ) (I.prod 𝓘(ℝ, F))
       (fun u ↦ (⟨γ u, τ u⟩ : TotalSpace F V)) (Icc 0 1) 0) :
-    derivWithin (fun u ↦ inner ℝ (σ u) (τ u)) (Icc 0 1) 0 =
-      inner ℝ (cov.covDerivWithin γ (Icc 0 1) σ 0) (τ 0) +
-        inner ℝ (σ 0) (cov.covDerivWithin γ (Icc 0 1) τ 0) :=
+    derivWithin (fun u ↦ pseudoInner ℝ (σ u) (τ u)) (Icc 0 1) 0 =
+      pseudoInner ℝ (cov.covDerivWithin γ (Icc 0 1) σ 0) (τ 0) +
+        pseudoInner ℝ (σ 0) (cov.covDerivWithin γ (Icc 0 1) τ 0) :=
   hcov.derivWithin_inner_covDerivWithin uniqueDiffWithinAt_Icc_zero hσ hτ
 
 end Endpoint

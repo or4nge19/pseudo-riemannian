@@ -107,7 +107,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Gram matrix `⟪eᵢ x, eⱼ x⟫` of connecting fields on a cut. -/
 @[expose] noncomputable def cutGram (e : ι → Π x : M, TangentSpace I x) (x : M) :
-    Matrix ι ι ℝ := fun i j ↦ inner ℝ (e i x) (e j x)
+    Matrix ι ι ℝ := fun i j ↦ pseudoInner ℝ (e i x) (e j x)
 
 /-- The _areal radius_ `ρ = (det G)^{1/(2n)}` of a cut with `n = card ι` connecting fields
 `e`, `G = cutGram e`: the `n`-th root of the area density `√det G`. It is a `Real.rpow`; for
@@ -135,10 +135,12 @@ omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
 Gram matrix is invertible (`PseudoInnerProductSpace.det_gram_screen_ne_zero`). -/
 theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
     (c : Basis (Option (Option ι)) ℝ (TangentSpace I x)) (hl : c none = X x)
-    (hn : ∀ v, c.repr v (some none) = -inner ℝ (X x) v) (he : ∀ i, c (some (some i)) = e i x) :
+    (hn : ∀ v, c.repr v (some none) = -pseudoInner ℝ (X x) v) (he : ∀ i,
+      c (some (some i)) = e i x) :
     (cutGram e x).det ≠ 0 := by
   have h := PseudoInnerProductSpace.det_gram_screen_ne_zero c fun v ↦ by rw [hl]; exact hn v
-  have hG : cutGram e x = Matrix.of fun i j ↦ inner ℝ (c (some (some i))) (c (some (some j))) := by
+  have hG : cutGram e x = Matrix.of fun i j ↦ pseudoInner ℝ (c (some (some i)))
+    (c (some (some j))) := by
     ext i j
     simp only [cutGram, Matrix.of_apply, he]
   rwa [hG]
@@ -148,12 +150,12 @@ theorem det_cutGram_ne_zero {x : M} (e : ι → Π x : M, TangentSpace I x)
 agree with the connecting fields at the evaluation point. -/
 theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
-    (hnull : ∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0)
+    (hnull : ∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0)
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) (hv : (velocity I γ t).2 = X (γ t))
     (e : ι → Π x : M, TangentSpace I x) (he : ∀ i, MDiffAt (T% (e i)) (γ t))
     (hLie : ∀ i, VectorField.mlieBracket I X (e i) (γ t) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t))) (hℓ : b none = X (γ t))
-    (hn : ∀ v, b.repr v (some none) = -inner ℝ (X (γ t)) v)
+    (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X (γ t)) v)
     (hb : ∀ i, b (some (some i)) = e i (γ t)) :
     HasDerivAt (fun s ↦ (cutGram e (γ s)).det)
       (2 * (cutGram e (γ t)).det * cov.divergence X (γ t)) t := by
@@ -169,34 +171,34 @@ theorem hasDerivAt_det_cutGram (hm : cov.IsPseudoMetricCompatible) (ht : cov.tor
   have h := hasDerivAt_comp_velocity ((he i).pseudoInner_bundle (he j)) hγ
   apply h.congr_deriv
   rw [hv, hpair]
-  change inner ℝ (cov (e i) (γ t) (X (γ t))) (e j (γ t)) +
-    inner ℝ (e i (γ t)) (cov (e j) (γ t) (X (γ t))) = _
+  change pseudoInner ℝ (cov (e i) (γ t) (X (γ t))) (e j (γ t)) +
+    pseudoInner ℝ (e i (γ t)) (cov (e j) (γ t) (X (γ t))) = _
   rw [htpt, htpt]
   have hcol (v : TangentSpace I (γ t)) (l : ι)
-      (hv' : inner ℝ (X (γ t)) v = 0) :
-      inner ℝ v (e l (γ t)) =
-        ∑ k, b.repr v (some (some k)) * inner ℝ (e k (γ t)) (e l (γ t)) := by
-    have hl : inner ℝ (X (γ t)) (e l (γ t)) = 0 := by
+      (hv' : pseudoInner ℝ (X (γ t)) v = 0) :
+      pseudoInner ℝ v (e l (γ t)) =
+        ∑ k, b.repr v (some (some k)) * pseudoInner ℝ (e k (γ t)) (e l (γ t)) := by
+    have hl : pseudoInner ℝ (X (γ t)) (e l (γ t)) = 0 := by
       have h0 := hn (b (some (some l)))
       have hz : b.repr (b (some (some l))) (some none) = 0 := by simp
       rw [hz, hb] at h0
       linarith
     conv_lhs =>
-      rw [PseudoInnerProductSpace.inner_comm, ← PseudoInnerProductSpace.innerSL_apply,
+      rw [real_pseudoInner_comm, ← PseudoInnerProductSpace.pseudoInnerSL_apply,
         ← b.sum_repr v, map_sum]
-    simp only [map_smul, smul_eq_mul, PseudoInnerProductSpace.innerSL_apply,
+    simp only [map_smul, smul_eq_mul, PseudoInnerProductSpace.pseudoInnerSL_apply,
       Fintype.sum_option, hℓ, hb, hn v, hv', neg_zero, zero_mul, zero_add,
-      PseudoInnerProductSpace.inner_comm (e l (γ t)) (X (γ t)), hl, mul_zero]
+      real_pseudoInner_comm (X (γ t)) (e l (γ t)), hl, mul_zero]
     exact Finset.sum_congr rfl fun k _ ↦ congrArg (_ * ·)
-      (PseudoInnerProductSpace.inner_comm (e l (γ t)) (e k (γ t)))
+      (real_pseudoInner_comm (e k (γ t)) (e l (γ t)))
   have hperp := hm.inner_cov_eq_zero_of_null hd hnull
-  rw [hcol _ j (hperp _), PseudoInnerProductSpace.inner_comm (e i (γ t)), hcol _ i (hperp _)]
+  rw [hcol _ j (hperp _), real_pseudoInner_comm _ (e i (γ t)), hcol _ i (hperp _)]
   simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
     B, Matrix.screenBlock, Matrix.submatrix_apply, LinearMap.toMatrix_apply, hb, cutGram]
   congr 1
   apply Finset.sum_congr rfl
   intro k _
-  rw [PseudoInnerProductSpace.inner_comm (e k (γ t)) (e i (γ t)), mul_comm]
+  rw [real_pseudoInner_comm (e i (γ t)) (e k (γ t)), mul_comm]
   rfl
 
 /-- Area transport for Lie-transported connecting fields of a null geodesic congruence:
@@ -205,12 +207,12 @@ point. No sign of `det G` is assumed: `det G ≠ 0` because `b` is adapted
 (`det_cutGram_ne_zero`), and where `det G < 0` both sides are `0`. -/
 theorem hasDerivAt_cutArea (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion (γ t) = 0)
     (hX : CMDiffAt 2 (T% X) (γ t)) (hgeo : ∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0)
-    (hnull : ∀ᶠ y in 𝓝 (γ t), inner ℝ (X y) (X y) = 0)
+    (hnull : ∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0)
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) (hv : (velocity I γ t).2 = X (γ t))
     (e : ι → Π x : M, TangentSpace I x) (he : ∀ i, MDiffAt (T% (e i)) (γ t))
     (hLie : ∀ i, VectorField.mlieBracket I X (e i) (γ t) = 0)
     (b : Basis (Option (Option ι)) ℝ (TangentSpace I (γ t))) (hℓ : b none = X (γ t))
-    (hn : ∀ v, b.repr v (some none) = -inner ℝ (X (γ t)) v)
+    (hn : ∀ v, b.repr v (some none) = -pseudoInner ℝ (X (γ t)) v)
     (hb : ∀ i, b (some (some i)) = e i (γ t)) :
     HasDerivAt (fun s ↦ √((cutGram e (γ s)).det))
       (√((cutGram e (γ t)).det) * cov.divergence X (γ t)) t := by

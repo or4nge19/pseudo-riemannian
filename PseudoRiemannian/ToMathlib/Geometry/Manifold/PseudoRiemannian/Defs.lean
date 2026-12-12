@@ -9,7 +9,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 
 /-!
 # Pseudo-Riemannian metrics: definitions
@@ -57,7 +57,7 @@ variable
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [∀ x, PseudoInnerProductSpace ℝ (V x)] [FiberBundle F V]
 
-local notation "⟪" σ ", " τ "⟫" => fun x ↦ inner ℝ (σ x) (τ x)
+local notation "⟪" σ ", " τ "⟫" => fun x ↦ pseudoInner ℝ (σ x) (τ x)
 
 namespace CovariantDerivative
 
@@ -67,15 +67,16 @@ variable (cov : CovariantDerivative I F V)
 prefer using `derivPseudoMetricTensor` instead -/
 noncomputable def derivPseudoMetricTensorAux (σ τ : Π x : M, V x) (x : M) : TangentSpace I
     x →L[ℝ] ℝ :=
-  d% ⟪σ, τ⟫ x - innerSL (E := (V x)) (τ x) ∘L cov σ x - innerSL (E := (V x)) (σ x) ∘L cov τ x
+  d% ⟪σ, τ⟫ x - pseudoInnerSL (E := (V x)) (τ x) ∘L cov σ x - pseudoInnerSL (E := (V x)) (σ x) ∘L
+    cov τ x
 
 /-- `derivPseudoMetricTensorAux` evaluated on a tangent vector. -/
 @[simp]
 lemma derivPseudoMetricTensorAux_apply (σ τ : Π x : M, V x) {x : M} (X₀ : TangentSpace I x) :
     derivPseudoMetricTensorAux I cov σ τ x X₀ =
-      d% ⟪σ, τ⟫ x X₀ - inner ℝ (cov σ x X₀) (τ x) - inner ℝ (σ x) (cov τ x X₀) := by
-  rw [PseudoInnerProductSpace.inner_comm (cov σ x X₀) (τ x)]
-  simp [derivPseudoMetricTensorAux, PseudoInnerProductSpace.inner_eq_innerSL]
+      d% ⟪σ, τ⟫ x X₀ - pseudoInner ℝ (cov σ x X₀) (τ x) - pseudoInner ℝ (σ x) (cov τ x X₀) := by
+  rw [real_pseudoInner_comm (τ x) (cov σ x X₀)]
+  simp [derivPseudoMetricTensorAux, ← PseudoInnerProductSpace.pseudoInnerSL_apply]
 
 variable [VectorBundle ℝ F V] [IsContMDiffPseudoRiemannianBundle I 1 F V] {x : M}
 
@@ -85,12 +86,12 @@ theorem tensorial_derivPseudoMetricTensorAux₁ (τ : Π x, V x) (hτ : MDiffAt 
   smul hf hσ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.leibniz hσ hf, PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.leibniz hσ hf, pseudoInner_add_left]
     ring
   add hσ hσ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ'.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.add hσ hσ', PseudoInnerProductSpace.inner_add_left]
+      cov.isCovariantDerivativeOnUniv.add hσ hσ', pseudoInner_add_left]
     ring
 
 /-- `derivPseudoMetricTensorAux` is tensorial in the second section. -/
@@ -99,13 +100,13 @@ theorem tensorial_derivPseudoMetricTensorAux₂ (σ : Π x, V x) (hσ : MDiffAt 
   smul hf hτ := by
     ext X₀
     simp [mvfderiv_fun_mul hf (hσ.pseudoInner_bundle hτ),
-      cov.isCovariantDerivativeOnUniv.leibniz hτ hf, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.inner_smul_right]
+      cov.isCovariantDerivativeOnUniv.leibniz hτ hf, pseudoInner_add_right,
+      pseudoInner_smul_right]
     ring
   add hτ hτ' := by
     ext X₀
     simp [mvfderiv_fun_add (hσ.pseudoInner_bundle hτ) (hσ.pseudoInner_bundle hτ'),
-      cov.isCovariantDerivativeOnUniv.add hτ hτ', PseudoInnerProductSpace.inner_add_right]
+      cov.isCovariantDerivativeOnUniv.add hτ hτ', pseudoInner_add_right]
     ring
 
 variable {I} [ContMDiffVectorBundle 1 F V I] in
@@ -156,7 +157,7 @@ vector fields -/
 lemma injective_inner_mdifferentiableAt_vectorField (x : M) :
     Function.Injective
       (fun X₀ : TangentSpace I x ↦
-        fun (Z : Π x, TangentSpace I x) (_ : MDiffAt (T% Z) x) ↦ inner ℝ X₀ (Z x)) :=
+        fun (Z : Π x, TangentSpace I x) (_ : MDiffAt (T% Z) x) ↦ pseudoInner ℝ X₀ (Z x)) :=
   injective_inner_mdifferentiableAt_section (E := TangentSpace I) I E x
 
 end Injective
@@ -175,7 +176,7 @@ variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (fun (x : M) ↦ TangentSpace I x)]
 
-local notation "⟪" X ", " Y "⟫" => fun x ↦ inner ℝ (X x) (Y x)
+local notation "⟪" X ", " Y "⟫" => fun x ↦ pseudoInner ℝ (X x) (Y x)
 
 /- TODO: The next two lemmas are workarounds for some version of
 https://github.com/leanprover/lean4/issues/9077 (Instance synthesis sees through type synonyms).
@@ -225,7 +226,7 @@ theorem tensorialAt_leviCivitaAuxInner₁
   smul hf hX := by
     simp (disch := fun_prop) [leviCivitaAuxInner, mvfderiv_fun_mul,
       mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
   add hX₁ hX₂ := by
     simp (disch := fun_prop) [leviCivitaAuxInner, mlieBracket_add_right, mlieBracket_add_left,
@@ -240,7 +241,7 @@ theorem tensorialAt_leviCivitaAuxInner₃
     simp (disch := fun_prop) [leviCivitaAuxInner,
       mlieBracket_smul_right, mlieBracket_smul_left,
       mvfderiv_fun_mul,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
   add hZ₁ hZ₂ := by
     simp (disch := fun_prop) [leviCivitaAuxInner,
@@ -284,7 +285,7 @@ lemma isCovariantDerivativeOn_leviCivitaAux :
     simp (disch := fun_prop) [leviCivitaAux, dite_eq_left, leviCivitaAuxOfMDiffAt,
       TensorialAt.mkHom₂_apply, leviCivitaAuxInner, mvfderiv_fun_mul,
       mlieBracket_smul_left, mlieBracket_smul_right,
-      PseudoInnerProductSpace.inner_comm]
+      real_pseudoInner_comm]
     ring
 
 variable (M) in

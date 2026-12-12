@@ -48,15 +48,15 @@ theorem isPseudoMetricCompatible_trivialTangent :
     apply mdifferentiableAt_iff_differentiableAt.mp
     exact ((contMDiff_snd_tangentBundle_modelSpace V 𝓘(ℝ, V) (n := 1)).mdifferentiableAt
       one_ne_zero).comp x hY
-  have h := ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).hasFDerivAt.comp x
+  have h := ((PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).hasFDerivAt.comp x
     (hread hσ).hasFDerivAt).clm_apply (hread hτ).hasFDerivAt
-  change mvfderiv 𝓘(ℝ, V) (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) =
-    inner ℝ (trivialTangent ℝ V σ x (X x)) (τ x) +
-      inner ℝ (σ x) (trivialTangent ℝ V τ x (X x))
+  change mvfderiv 𝓘(ℝ, V) (fun y ↦ pseudoInner ℝ (σ y) (τ y)) x (X x) =
+    pseudoInner ℝ (trivialTangent ℝ V σ x (X x)) (τ x) +
+      pseudoInner ℝ (σ x) (trivialTangent ℝ V τ x (X x))
   rw [trivialTangent_apply (𝕜 := ℝ) (E := V) σ x (X x),
     trivialTangent_apply (𝕜 := ℝ) (E := V) τ x (X x)]
   rw [mvfderiv_eq_fderiv]
-  change fderiv ℝ (fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)
+  change fderiv ℝ (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)
     (fromTangentSpace (𝕜 := ℝ) y (σ y)) (fromTangentSpace (𝕜 := ℝ) y (τ y))) x
       (fromTangentSpace (𝕜 := ℝ) x (X x)) = _
   have heval := congrArg (fun L : V →L[ℝ] ℝ ↦ L (fromTangentSpace (𝕜 := ℝ) x (X x)))

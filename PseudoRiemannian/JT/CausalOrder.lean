@@ -273,7 +273,7 @@ theorem isFutureCausal_of_associated_η_neg {n w : Fin 3 → ℝ}
   rcases hw.isFutureCausal_or_neg index_eq_one isTimelike_single with h' | h'
   · exact h'
   · have hle := h'.inner_nonpos index_eq_one isTimelike_single hn
-    rw [PseudoInnerProductSpace.inner_neg_left, inner_eq_associated_η] at hle
+    rw [pseudoInner_neg_left, inner_eq_associated_η] at hle
     exact absurd h (by linarith)
 
 /-- A future timelike displacement is reached by two null segments `p → r → q`. -/
@@ -397,8 +397,8 @@ theorem chronoRel_ambientTime_of_isFutureTimelike {p q : dS₂}
   rw [QuadraticMap.map_smul, smul_eq_mul, hqcp] at hkw2
   have hw : η w = -1 :=
     mul_left_cancel₀ (mul_ne_zero hk.ne' hk.ne') (by rw [hkw2]; linear_combination hk2)
-  have hww : inner ℝ w w = -1 := by rw [inner_eq_associated_η, associated_eq_self_apply, hw]
-  have hxw : inner ℝ (p : Fin 3 → ℝ) w = 0 := by rw [inner_eq_associated_η, hpw]
+  have hww : pseudoInner ℝ w w = -1 := by rw [inner_eq_associated_η, associated_eq_self_apply, hw]
+  have hxw : pseudoInner ℝ (p : Fin 3 → ℝ) w = 0 := by rw [inner_eq_associated_η, hpw]
   have hS := pseudosphere.cosh_smul_add_sinh_smul_mem p.2 hxw hww
   have hγ : ContMDiff 𝓘(ℝ) (𝓡 2) 1 (codRestrict (fun s : ℝ ↦
       Real.cosh s • (p : Fin 3 → ℝ) + Real.sinh s • w) _ hS) :=

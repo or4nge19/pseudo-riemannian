@@ -80,8 +80,8 @@ theorem isTimelike_single : IsTimelike (Pi.single 0 1 : Fin 3 → ℝ) := by
 
 /-- The inclusion `dS₂ → ℝ³` is isometric, read with `Subtype.val`. -/
 theorem inner_mvfderiv_coe_dS2 (x : dS₂) (u w : TangentSpace (𝓡 2) x) :
-    inner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x u)
-      (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x w) = inner ℝ u w :=
+    pseudoInner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x u)
+      (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x w) = pseudoInner ℝ u w :=
   isIsometricImmersion_coe_pseudosphere.inner_mvfderiv x u w
 
 /-- The ambient time field is carried to `e₀ + X⁰ x`. -/
@@ -103,7 +103,7 @@ theorem η_single_add_smul (x : dS₂) :
 
 /-- The ambient time field is timelike: its square is `-1 - (X⁰)²`. -/
 theorem inner_ambientTimeField (x : dS₂) :
-    inner ℝ (ambientTimeField x) (ambientTimeField x) = -1 - (x : Fin 3 → ℝ) 0 ^ 2 := by
+    pseudoInner ℝ (ambientTimeField x) (ambientTimeField x) = -1 - (x : Fin 3 → ℝ) 0 ^ 2 := by
   rw [← inner_mvfderiv_coe_dS2, mvfderiv_coe_ambientTimeField, inner_eq_associated_η,
     associated_eq_self_apply, η_single_add_smul]
 
@@ -143,17 +143,17 @@ theorem isTimeOrientable_dS2 : IsTimeOrientable (𝓡 2) dS₂ :=
 
 /-- Future-directed means `X⁰` increasing: `⟪dι v, e₀⟫ = ⟪v, ambientTime x⟫`. -/
 theorem inner_mvfderiv_coe_single (x : dS₂) (v : TangentSpace (𝓡 2) x) :
-    inner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x v) (Pi.single 0 1 : Fin 3 → ℝ) =
-      inner ℝ v (ambientTime x) := by
+    pseudoInner ℝ (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x v) (Pi.single 0 1 : Fin 3 → ℝ) =
+      pseudoInner ℝ v (ambientTime x) := by
   rw [ambientTime_apply, ← inner_mvfderiv_coe_dS2, mvfderiv_coe_ambientTimeField,
-    PseudoInnerProductSpace.inner_add_right, PseudoInnerProductSpace.inner_smul_right,
-    PseudoInnerProductSpace.inner_comm _ (x : Fin 3 → ℝ), inner_mvfderiv_coe_pseudosphere,
+    pseudoInner_add_right, pseudoInner_smul_right,
+    real_pseudoInner_comm (x : Fin 3 → ℝ) _, inner_mvfderiv_coe_pseudosphere,
     mul_zero, add_zero]
 
 /-- The time orientation pairs a tangent vector with minus its rate of `X⁰`:
 `⟪v, ambientTime x⟫ = -dX⁰ (v)`. -/
 theorem inner_ambientTime_right (x : dS₂) (v : TangentSpace (𝓡 2) x) :
-    inner ℝ v (ambientTime x) = -mvfderiv (𝓡 2) (fun y : dS₂ ↦ (y : Fin 3 → ℝ) 0) x v := by
+    pseudoInner ℝ v (ambientTime x) = -mvfderiv (𝓡 2) (fun y : dS₂ ↦ (y : Fin 3 → ℝ) 0) x v := by
   rw [← inner_mvfderiv_coe_single, inner_eq_associated_η, associated_isSymm,
     associated_η_single_left, mvfderiv_coe_apply]
 
@@ -166,7 +166,7 @@ theorem isFutureCausal_ambientTime_iff {x : dS₂} {v : TangentSpace (𝓡 2) x}
 /-- Future causal vectors of `(ℝ³, η)` relative to `e₀`: `η v ≤ 0` and `X⁰` increasing. -/
 theorem isFutureCausal_single_iff {v : Fin 3 → ℝ} :
     IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ) v ↔ η v ≤ 0 ∧ 0 < v 0 := by
-  have e : inner ℝ v (Pi.single 0 1 : Fin 3 → ℝ) = -v 0 := by
+  have e : pseudoInner ℝ v (Pi.single 0 1 : Fin 3 → ℝ) = -v 0 := by
     rw [inner_eq_associated_η, associated_isSymm, associated_η_single_left]
   simp only [IsFutureCausal, IsCausal, e, inner_eq_associated_η, associated_eq_self_apply,
     neg_lt_zero]

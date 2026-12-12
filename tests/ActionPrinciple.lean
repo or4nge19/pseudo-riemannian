@@ -48,7 +48,7 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
 local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
-  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 /-- The left-hand side of `action_stationary_iff_of_ne_zero` (textbook normalization). -/
 def LHSText (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) → ℝ) :
@@ -59,16 +59,17 @@ def LHSText (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] Tange
       ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
         (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
         [∀ s, ContMDiffCovariantDerivative (covs s) 1],
-        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+            TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
               (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            Smatter (gs s).metric) 0 0
+            Smatter (gs s).pseudoInner) 0 0
 
 /-- The left-hand side of `action_stationary_iff`. -/
 def LHS (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) → ℝ) :
@@ -79,16 +80,17 @@ def LHS (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSp
       ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
         (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
         [∀ s, ContMDiffCovariantDerivative (covs s) 1],
-        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-          (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+            TangentSpace I x →L[ℝ] ℝ) +
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
         HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
             ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
               (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * Smatter (gs s).metric) 0 0
+            2 * κ * Smatter (gs s).pseudoInner) 0 0
 
 /-- The matter hypothesis `hT`: `T` is the stress tensor of `S_m`. -/
 def MatterHyp (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
@@ -97,7 +99,8 @@ def MatterHyp (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[�
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       ∀ K : Set M, IsCompact K → (∀ x ∉ K, h x = 0) →
         HasDerivAt (fun s : ℝ ↦ Smatter fun x ↦
-            (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+            ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+              TangentSpace I x →L[ℝ] ℝ) +
               s • h x)
           (2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b)) 0
 

@@ -121,16 +121,16 @@ example : (trivialTangent ℝ P).IsPseudoLeviCivitaConnection :=
   isPseudoLeviCivitaConnection_trivialTangent
 
 example (p v : P) (a b : ℝ) :
-    inner ℝ (velocity I (line p v) a).2 (velocity I (line p v) a).2 =
-      inner ℝ (velocity I (line p v) b).2 (velocity I (line p v) b).2 :=
+    pseudoInner ℝ (velocity I (line p v) a).2 (velocity I (line p v) a).2 =
+      pseudoInner ℝ (velocity I (line p v) b).2 (velocity I (line p v) b).2 :=
   inner_velocity_eq_of_acceleration_eq_zero isPseudoMetricCompatible_trivialTangent
     isOpen_univ isPreconnected_univ (fun t _ ↦ line_smooth p v 2 t)
     (fun t _ ↦ acceleration_line p v t) (Set.mem_univ a) (Set.mem_univ b)
 
 example (p v : P) (a b : ℝ) :
-    inner ℝ (KillingRegression.boost (line p v a))
+    pseudoInner ℝ (KillingRegression.boost (line p v a))
         (show TangentSpace I (line p v a) from (velocity I (line p v) a).2) =
-      inner ℝ (KillingRegression.boost (line p v b))
+      pseudoInner ℝ (KillingRegression.boost (line p v b))
         (show TangentSpace I (line p v b) from (velocity I (line p v) b).2) :=
   KillingRegression.boost_isKilling.inner_velocity_eq_of_acceleration_eq_zero
     isPseudoMetricCompatible_trivialTangent torsion_trivialTangent_eq_zero
@@ -138,20 +138,20 @@ example (p v : P) (a b : ℝ) :
     (fun t _ ↦ acceleration_line p v t) (Set.mem_univ a) (Set.mem_univ b)
 
 -- Timelike energy is negative, while null energy vanishes for a nonzero velocity.
-example (t : ℝ) : inner ℝ (velocity I (line (0, 0) (0, 1)) t).2
+example (t : ℝ) : pseudoInner ℝ (velocity I (line (0, 0) (0, 1)) t).2
     (velocity I (line (0, 0) (0, 1)) t).2 = -1 := by
   rw [velocity_line]
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ (0, 1) (0, 1) = -1
   norm_num [PseudoInnerProductSpace.prodDiffSL_apply, Real.inner_apply]
 
-example (t : ℝ) : inner ℝ (velocity I (line (0, 1) (1, 1)) t).2
+example (t : ℝ) : pseudoInner ℝ (velocity I (line (0, 1) (1, 1)) t).2
     (velocity I (line (0, 1) (1, 1)) t).2 = 0 := by
   rw [velocity_line]
   change PseudoInnerProductSpace.prodDiffSL ℝ ℝ (1, 1) (1, 1) = 0
   norm_num [PseudoInnerProductSpace.prodDiffSL_apply, Real.inner_apply]
 
 -- A null straight line has a nonzero conserved boost momentum.
-example (t : ℝ) : inner ℝ (KillingRegression.boost (line (0, 1) (1, 1) t))
+example (t : ℝ) : pseudoInner ℝ (KillingRegression.boost (line (0, 1) (1, 1) t))
     (show TangentSpace I (line (0, 1) (1, 1) t) from
       (velocity I (line (0, 1) (1, 1)) t).2) = 1 := by
   rw [velocity_line]

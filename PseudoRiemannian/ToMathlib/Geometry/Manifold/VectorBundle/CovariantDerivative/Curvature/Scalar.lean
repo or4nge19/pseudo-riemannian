@@ -7,7 +7,8 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Ricci
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Defs
 
 /-!
@@ -58,7 +59,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The Einstein coefficient determines scalar curvature in every signature. -/
 theorem scalarCurvature_eq_mul_finrank {x : M} {c : ℝ}
-    (hRic : cov.ricci x = c • PseudoInnerProductSpace.innerSL) :
+    (hRic : cov.ricci x = c • PseudoInnerProductSpace.pseudoInnerSL) :
     cov.scalarCurvature x = c * Module.finrank ℝ E := by
   have heq : ((PseudoInnerProductSpace.sharpL (TangentSpace I x)) ∘L cov.ricci x).toLinearMap =
       c • LinearMap.id := by
@@ -66,9 +67,9 @@ theorem scalarCurvature_eq_mul_finrank {x : M} {c : ℝ}
     change PseudoInnerProductSpace.sharpL (TangentSpace I x) (cov.ricci x v) = c • v
     rw [hRic]
     change PseudoInnerProductSpace.sharpL (TangentSpace I x)
-      (c • PseudoInnerProductSpace.innerSL v) = c • v
+      (c • PseudoInnerProductSpace.pseudoInnerSL v) = c • v
     rw [map_smul]
-    exact congrArg (c • ·) (PseudoInnerProductSpace.sharpL_innerSL v)
+    exact congrArg (c • ·) (PseudoInnerProductSpace.sharpL_pseudoInnerSL v)
   rw [scalarCurvature, heq, map_smul, LinearMap.trace_id]
   rfl
 
@@ -77,30 +78,30 @@ variable {cov}
 /-- Constant curvature `K` contracts to `Ric = (n - 1) K g`, for every connection and every
 signature. -/
 theorem HasConstantCurvatureAt.ricci_eq {x : M} {K : ℝ} (h : cov.HasConstantCurvatureAt K x) :
-    cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL := by
   ext u v
   have heq : (show TangentSpace I x →ₗ[ℝ] TangentSpace I x from
       { toFun := fun w ↦ cov.curvatureTensor x w u v
         map_add' := fun a b ↦ by simp
         map_smul' := fun a b ↦ by simp }) =
-      (K * inner ℝ u v) • LinearMap.id -
-        K • (PseudoInnerProductSpace.innerSL v).toLinearMap.smulRight u := by
+      (K * pseudoInner ℝ u v) • LinearMap.id -
+        K • (PseudoInnerProductSpace.pseudoInnerSL v).toLinearMap.smulRight u := by
     ext w
     simp only [LinearMap.coe_mk, AddHom.coe_mk, ContinuousLinearMap.coe_coe,
       LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
-      PseudoInnerProductSpace.innerSL_apply, h w u v, PseudoInnerProductSpace.inner_comm w v,
+      PseudoInnerProductSpace.pseudoInnerSL_apply, h w u v, real_pseudoInner_comm v w,
       smul_sub, smul_smul]
   calc
     _ = LinearMap.trace ℝ (TangentSpace I x)
-        ((K * inner ℝ u v) • LinearMap.id -
-          K • (PseudoInnerProductSpace.innerSL v).toLinearMap.smulRight u) := by
+        ((K * pseudoInner ℝ u v) • LinearMap.id -
+          K • (PseudoInnerProductSpace.pseudoInnerSL v).toLinearMap.smulRight u) := by
       simpa only [ricci_apply] using!
         congrArg (LinearMap.trace ℝ (TangentSpace I x)) heq
     _ = _ := by
       rw [map_sub, map_smul, map_smul, LinearMap.trace_id, LinearMap.trace_smulRight]
       simp only [smul_apply, ContinuousLinearMap.coe_coe, smul_eq_mul]
-      simp only [PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.inner_comm v u]
-      rw [PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v]
+      simp only [PseudoInnerProductSpace.pseudoInnerSL_apply, real_pseudoInner_comm u v]
+      rw [PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v]
       rw [show Module.finrank ℝ (TangentSpace I x) = Module.finrank ℝ E from rfl]
       ring
 

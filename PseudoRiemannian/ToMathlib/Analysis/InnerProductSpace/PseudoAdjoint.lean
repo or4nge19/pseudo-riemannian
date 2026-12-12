@@ -69,37 +69,38 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
 product spaces, `⟪L^† z, u⟫ = ⟪z, L u⟫`: the covector `⟪z, L ·⟫` raised by the inverse metric of
 `U`. -/
 noncomputable def adjoint (L : U →L[ℝ] W) : W →L[ℝ] U :=
-  sharpL U ∘L ContinuousLinearMap.precomp ℝ L ∘L (innerSL : W →L[ℝ] W →L[ℝ] ℝ)
+  sharpL U ∘L ContinuousLinearMap.precomp ℝ L ∘L (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)
 
 end
 
 theorem adjoint_apply (L : U →L[ℝ] W) (z : W) :
-    adjoint L z = sharpL U ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) z ∘L L) :=
+    adjoint L z = sharpL U ((pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) z ∘L L) :=
   rfl
 
 /-- The defining identity of the adjoint, `⟪L^† z, u⟫ = ⟪z, L u⟫`. -/
 @[simp]
 theorem inner_adjoint_left (L : U →L[ℝ] W) (z : W) (u : U) :
-    inner ℝ (adjoint L z) u = inner ℝ z (L u) := by
-  rw [adjoint_apply, inner_sharpL_left]
-  exact innerSL_apply z (L u)
+    pseudoInner ℝ (adjoint L z) u = pseudoInner ℝ z (L u) := by
+  rw [adjoint_apply, pseudoInner_sharpL_left]
+  exact pseudoInnerSL_apply z (L u)
 
 @[simp]
 theorem inner_adjoint_right (L : U →L[ℝ] W) (z : W) (u : U) :
-    inner ℝ u (adjoint L z) = inner ℝ (L u) z := by
-  rw [inner_comm, inner_adjoint_left, inner_comm]
+    pseudoInner ℝ u (adjoint L z) = pseudoInner ℝ (L u) z := by
+  rw [real_pseudoInner_comm, inner_adjoint_left, real_pseudoInner_comm]
 
 /-- An isometry is left-inverted by its adjoint, `L^† L = 1`. -/
 @[simp]
-theorem adjoint_apply_apply {L : U →L[ℝ] W} (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
+theorem adjoint_apply_apply {L : U →L[ℝ] W} (hL : ∀ u v,
+    pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
     (u : U) : adjoint L (L u) = u := by
-  refine sub_eq_zero.mp (eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun v ↦ ?_)
-  rw [inner_sub_left, inner_adjoint_left, hL, sub_self]
+  refine sub_eq_zero.mp (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun v ↦ ?_)
+  rw [pseudoInner_sub_left, inner_adjoint_left, hL, sub_self]
 
 /-- The adjoint kills the vectors normal to the image. -/
-theorem adjoint_eq_zero {L : U →L[ℝ] W} {z : W} (hz : ∀ u, inner ℝ z (L u) = 0) :
+theorem adjoint_eq_zero {L : U →L[ℝ] W} {z : W} (hz : ∀ u, pseudoInner ℝ z (L u) = 0) :
     adjoint L z = 0 :=
-  eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun v ↦ by rw [inner_adjoint_left, hz]
+  eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun v ↦ by rw [inner_adjoint_left, hz]
 
 variable [IsTopologicalAddGroup W]
 
@@ -125,18 +126,19 @@ variable {L : U →L[ℝ] W}
 
 /-- The normal part is normal: `⟪nor z, L u⟫ = 0` for an isometry `L`. -/
 @[simp]
-theorem inner_normalPart_apply (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v) (z : W) (u : U) :
-    inner ℝ (normalPart L z) (L u) = 0 := by
-  rw [normalPart_apply', inner_sub_left, hL, inner_adjoint_left, sub_self]
+theorem inner_normalPart_apply (hL : ∀ u v,
+    pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v) (z : W) (u : U) :
+    pseudoInner ℝ (normalPart L z) (L u) = 0 := by
+  rw [normalPart_apply', pseudoInner_sub_left, hL, inner_adjoint_left, sub_self]
 
 /-- The normal part kills the image of an isometry. -/
 @[simp]
-theorem normalPart_apply (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v) (u : U) :
+theorem normalPart_apply (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v) (u : U) :
     normalPart L (L u) = 0 := by
   rw [normalPart_apply', adjoint_apply_apply hL, sub_self]
 
 /-- A vector normal to the image is its own normal part. -/
-theorem normalPart_eq_self {z : W} (hz : ∀ u, inner ℝ z (L u) = 0) : normalPart L z = z := by
+theorem normalPart_eq_self {z : W} (hz : ∀ u, pseudoInner ℝ z (L u) = 0) : normalPart L z = z := by
   rw [normalPart_apply', adjoint_eq_zero hz, map_zero, sub_zero]
 
 /-! ### Codimension one -/
@@ -147,40 +149,40 @@ variable [FiniteDimensional ℝ W] {n : W}
 
 /-- In codimension one the normal part is the projection on the normal line,
 `nor z = (⟪z, n⟫ / ⟪n, n⟫) n`. -/
-theorem normalPart_eq_smul (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
-    (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
+theorem normalPart_eq_smul (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    (hn : ∀ u, pseudoInner ℝ n (L u) = 0) (hnn : pseudoInner ℝ n n ≠ 0)
     (hdim : finrank ℝ W = finrank ℝ U + 1) (z : W) :
-    normalPart L z = (inner ℝ z n / inner ℝ n n) • n := by
+    normalPart L z = (pseudoInner ℝ z n / pseudoInner ℝ n n) • n := by
   have hinj : Function.Injective L.toLinearMap :=
     injective_of_inner_eq one_ne_zero fun u v ↦ by rw [one_mul]; exact hL u v
   obtain ⟨u, hu⟩ := exists_eq_smul_add_of_injective hinj hn hnn hdim z
-  have hn' : ∀ u, inner ℝ (L u) n = 0 := fun u ↦ by rw [inner_comm, hn]
+  have hn' : ∀ u, pseudoInner ℝ (L u) n = 0 := fun u ↦ by rw [real_pseudoInner_comm, hn]
   change z = _ • n + L u at hu
   rw [hu, map_add, normalPart_apply hL, add_zero, map_smul,
-    normalPart_eq_self (z := n) hn, inner_add_left, inner_smul_left, hn', add_zero,
-    inner_comm n z]
+    normalPart_eq_self (z := n) hn, pseudoInner_add_left, pseudoInner_smul_left, hn', add_zero,
+    real_pseudoInner_comm z n]
   simp only [conj_trivial]
   field_simp
 
 /-- In codimension one, `z = L (L^† z) + (⟪z, n⟫ / ⟪n, n⟫) n`. -/
-theorem apply_adjoint_add_smul (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
-    (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
+theorem apply_adjoint_add_smul (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    (hn : ∀ u, pseudoInner ℝ n (L u) = 0) (hnn : pseudoInner ℝ n n ≠ 0)
     (hdim : finrank ℝ W = finrank ℝ U + 1) (z : W) :
-    L (adjoint L z) + (inner ℝ z n / inner ℝ n n) • n = z := by
+    L (adjoint L z) + (pseudoInner ℝ z n / pseudoInner ℝ n n) • n = z := by
   rw [← normalPart_eq_smul hL hn hnn hdim, apply_adjoint_add_normalPart]
 
 /-- The trace splits into a tangential trace and a normal term:
 `tr A = tr (L^† A L) + ⟪A n, n⟫ / ⟪n, n⟫` in codimension one. -/
-theorem trace_eq_trace_adjoint_comp_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
-    (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
+theorem trace_eq_trace_adjoint_comp_add (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    (hn : ∀ u, pseudoInner ℝ n (L u) = 0) (hnn : pseudoInner ℝ n n ≠ 0)
     (hdim : finrank ℝ W = finrank ℝ U + 1) (A : W →ₗ[ℝ] W) :
     LinearMap.trace ℝ W A =
       LinearMap.trace ℝ U ((adjoint L).toLinearMap ∘ₗ A ∘ₗ L.toLinearMap) +
-        inner ℝ (A n) n / inner ℝ n n := by
-  let φ : W →ₗ[ℝ] ℝ := (inner ℝ n n)⁻¹ • ((innerSL : W →L[ℝ] W →L[ℝ] ℝ) n).toLinearMap
-  have hφ' (z : W) : φ z = inner ℝ z n / inner ℝ n n := by
-    change (inner ℝ n n)⁻¹ * (innerSL : W →L[ℝ] W →L[ℝ] ℝ) n z = _
-    rw [innerSL_apply, inner_comm n z, div_eq_inv_mul]
+        pseudoInner ℝ (A n) n / pseudoInner ℝ n n := by
+  let φ : W →ₗ[ℝ] ℝ := (pseudoInner ℝ n n)⁻¹ • ((pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) n).toLinearMap
+  have hφ' (z : W) : φ z = pseudoInner ℝ z n / pseudoInner ℝ n n := by
+    change (pseudoInner ℝ n n)⁻¹ * (pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) n z = _
+    rw [pseudoInnerSL_apply, real_pseudoInner_comm z n, div_eq_inv_mul]
   have hid : (LinearMap.id : W →ₗ[ℝ] W) =
       L.toLinearMap ∘ₗ (adjoint L).toLinearMap + φ.smulRight n := by
     ext z
@@ -212,25 +214,25 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
 
 /-- Mathlib's orthogonal maps of the form (`LinearMap.IsOrthogonal`): `⟪f x, f y⟫ = ⟪x, y⟫`. -/
 lemma isOrthogonal_toBilinForm_iff {f : V → V} :
-    (innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f ↔
-      ∀ x y, inner ℝ (f x) (f y) = inner ℝ x y := by
+    (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f ↔
+      ∀ x y, pseudoInner ℝ (f x) (f y) = pseudoInner ℝ x y := by
   simp only [LinearMap.IsOrthogonal, ContinuousLinearMap.toBilinForm_apply,
-    innerSL_apply (𝕜 := ℝ)]
+    pseudoInnerSL_apply (𝕜 := ℝ)]
 
 /-- Mathlib's skew-adjoint maps of the form (`LinearMap.IsSkewAdjoint`): `⟪A x, y⟫ = -⟪x, A y⟫`. -/
 lemma isSkewAdjoint_toBilinForm_iff {A : V → V} :
-    LinearMap.IsSkewAdjoint (innerSL (𝕜 := ℝ) (E := V)).toBilinForm A ↔
-      ∀ x y, inner ℝ (A x) y = -inner ℝ x (A y) := by
+    LinearMap.IsSkewAdjoint (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm A ↔
+      ∀ x y, pseudoInner ℝ (A x) y = -pseudoInner ℝ x (A y) := by
   simp only [LinearMap.IsSkewAdjoint, LinearMap.IsAdjointPair,
-    ContinuousLinearMap.toBilinForm_apply, Pi.neg_apply, map_neg, innerSL_apply (𝕜 := ℝ)]
+    ContinuousLinearMap.toBilinForm_apply, Pi.neg_apply, map_neg, pseudoInnerSL_apply (𝕜 := ℝ)]
 
 /-- A skew-adjoint map is orthogonal to the position: `⟪x, A x⟫ = 0`, so it is tangent to every
 pseudosphere. -/
 lemma inner_self_apply_eq_zero_of_isSkewAdjoint {A : V → V}
-    (hA : LinearMap.IsSkewAdjoint (innerSL (𝕜 := ℝ) (E := V)).toBilinForm A) (x : V) :
-    inner ℝ x (A x) = 0 := by
+    (hA : LinearMap.IsSkewAdjoint (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm A) (x : V) :
+    pseudoInner ℝ x (A x) = 0 := by
   have h := isSkewAdjoint_toBilinForm_iff.mp hA x x
-  rw [inner_comm] at h
+  rw [real_pseudoInner_comm] at h
   linarith
 
 end Orthogonal

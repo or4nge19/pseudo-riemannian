@@ -67,7 +67,7 @@ theorem velocity_eq_smul_unitTime {J : Opens ℝ} {τ : ℝ → J} {t d : ℝ}
     ContinuousLinearEquiv.apply_symm_apply, smul_eq_mul, mul_one]
 
 variable {J : Opens ℝ} [∀ b : J, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ) b)]
-  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), inner ℝ u v =
+  (hg : ∀ (b : J) (u v : TangentSpace 𝓘(ℝ, ℝ) b), pseudoInner ℝ u v =
     timeForm b (tangentSpaceCastModel 𝓘(ℝ, ℝ) b u) (tangentSpaceCastModel 𝓘(ℝ, ℝ) b v))
 include hg
 
@@ -81,13 +81,14 @@ theorem cov_unitTime [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ
   have hU : MDiffAt (T% (unitTime J)) b :=
     ((contMDiff_unitTime J) b).mdifferentiableAt (by simp)
   have h := hcov.mvfderiv_inner_eq (FiberBundle.extend ℝ a) hU hU
-  have hc : (fun y : J ↦ inner ℝ (unitTime J y) (unitTime J y)) = fun _ ↦ (-1 : ℝ) :=
+  have hc : (fun y : J ↦ pseudoInner ℝ (unitTime J y) (unitTime J y)) = fun _ ↦ (-1 : ℝ) :=
     funext (inner_unitTime_self hg)
-  change mvfderiv 𝓘(ℝ, ℝ) (fun y : J ↦ inner ℝ (unitTime J y) (unitTime J y)) b _ =
-    inner ℝ (cov (unitTime J) b _) (unitTime J b) + inner ℝ (unitTime J b) (cov (unitTime J) b _)
+  change mvfderiv 𝓘(ℝ, ℝ) (fun y : J ↦ pseudoInner ℝ (unitTime J y) (unitTime J y)) b _ =
+    pseudoInner ℝ (cov (unitTime J) b _) (unitTime J b) +
+      pseudoInner ℝ (unitTime J b) (cov (unitTime J) b _)
     at h
   rw [hc, mvfderiv_const, zero_apply, FiberBundle.extend_apply_self,
-    PseudoInnerProductSpace.inner_comm (cov (unitTime J) b a), inner_unitTime_left hg] at h
+    real_pseudoInner_comm _ (cov (unitTime J) b a), inner_unitTime_left hg] at h
   have h0 : tangentSpaceCastModel 𝓘(ℝ, ℝ) b (cov (unitTime J) b a) = 0 := by linarith
   simpa using congrArg (tangentSpaceCastModel 𝓘(ℝ, ℝ) b).symm h0
 
@@ -95,7 +96,7 @@ theorem cov_unitTime [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ) 1 ℝ
 theorem gradient_comp_val {a : ℝ → ℝ} {b : J} (hb : DifferentiableAt ℝ a b) :
     gradient 𝓘(ℝ, ℝ) (a ∘ Subtype.val) b = -deriv a b • unitTime J b := by
   refine gradient_eq_iff.mpr fun w ↦ ?_
-  rw [PseudoInnerProductSpace.real_inner_smul_left, inner_unitTime_left hg,
+  rw [real_pseudoInner_smul_left, inner_unitTime_left hg,
     Opens.mvfderiv_comp_val, hb.hasDerivAt.hasFDerivAt.fderiv]
   simp only [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
   ring
@@ -111,8 +112,8 @@ include hW
 
 omit [FiniteDimensional ℝ EF] [IsManifold IF 2 F] in
 /-- The null lift of a unit field is null in every warped product over the time axis. -/
-theorem inner_nullLift (hP : inner ℝ (P x.2) (P x.2) = 1) :
-    inner ℝ (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x)
+theorem inner_nullLift (hP : pseudoInner ℝ (P x.2) (P x.2) = 1) :
+    pseudoInner ℝ (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x)
       (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x) = 0 := by
   rw [hW.inner_nullLift, inner_unitTime_self hg, hP]
   simp
@@ -137,7 +138,7 @@ one point `p` of the fibre and a `C¹` field `V` of `F` with `⟪V p, V p⟫ ≠
 `IsWarpedProduct.cov_liftB_inrT`, with `∂̃_t` smooth) makes `ȧ` `C¹`. -/
 theorem contDiffOn_two_of_contMDiffCovariantDerivative
     [ContMDiffCovariantDerivative cov 1] {V : Π p : F, TangentSpace IF p} {p : F}
-    (hV : CMDiffAt 1 (T% V) p) (hp : inner ℝ (V p) (V p) ≠ 0) : ContDiffOn ℝ 2 a J := by
+    (hV : CMDiffAt 1 (T% V) p) (hp : pseudoInner ℝ (V p) (V p) ≠ 0) : ContDiffOn ℝ 2 a J := by
   have hK (b : J) : ContMDiffAt (𝓘(ℝ, ℝ).prod IF) (𝓘(ℝ, ℝ).prod IF).tangent 1
       (T% (liftF 𝓘(ℝ, ℝ) IF V)) ((b, p) : ↥J × F) :=
     contMDiffAt_liftF (x := ((b, p) : ↥J × F)) hV
@@ -147,15 +148,15 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative
   -- `a` is `C¹`: `⟪Ṽ, Ṽ⟫ = a² ⟪V p, V p⟫` along `t ↦ (t, p)`
   have hC1 (t : ℝ) (ht : t ∈ J) : ContDiffAt ℝ 1 a t := by
     have h1 := ((hK ⟨t, ht⟩).inner_tangentSpace (hK ⟨t, ht⟩)).comp (⟨t, ht⟩ : J) (hι ⟨t, ht⟩)
-    have h2 : ((fun y ↦ inner ℝ (liftF 𝓘(ℝ, ℝ) IF V y) (liftF 𝓘(ℝ, ℝ) IF V y)) ∘
+    have h2 : ((fun y ↦ pseudoInner ℝ (liftF 𝓘(ℝ, ℝ) IF V y) (liftF 𝓘(ℝ, ℝ) IF V y)) ∘
         fun b' : J ↦ ((b', p) : ↥J × F)) =
-        fun b : J ↦ (fun s ↦ a s ^ 2 * inner ℝ (V p) (V p)) (b : ℝ) := by
+        fun b : J ↦ (fun s ↦ a s ^ 2 * pseudoInner ℝ (V p) (V p)) (b : ℝ) := by
       funext b
       simp only [Function.comp_apply, liftF_apply, hW.inner_inrT_inrT]
     rw [h2] at h1
-    have h3 : ContDiffAt ℝ 1 (fun s ↦ a s ^ 2 * inner ℝ (V p) (V p)) t :=
+    have h3 : ContDiffAt ℝ 1 (fun s ↦ a s ^ 2 * pseudoInner ℝ (V p) (V p)) t :=
       contMDiffAt_iff_contDiffAt.mp ((contMDiffAt_subtype_iff (x := (⟨t, ht⟩ : J))).mp h1)
-    refine ((h3.div_const (inner ℝ (V p) (V p))).sqrt (by
+    refine ((h3.div_const (pseudoInner ℝ (V p) (V p))).sqrt (by
       rw [mul_div_cancel_right₀ _ hp]
       exact pow_ne_zero 2 (hpos t ht).ne')).congr_of_eventuallyEq ?_
     filter_upwards [J.isOpen.mem_nhds ht] with s hs
@@ -171,10 +172,10 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative
       (Filter.univ_mem (f := 𝓝 ((⟨t, ht⟩, p) : ↥J × F)))
     have happ := ContMDiffAt.clm_bundle_apply (b := id) hcovU (hK ⟨t, ht⟩)
     have h1 := (happ.inner_tangentSpace (hK ⟨t, ht⟩)).comp (⟨t, ht⟩ : J) (hι ⟨t, ht⟩)
-    have h2 : ((fun y ↦ inner ℝ (cov (liftB 𝓘(ℝ, ℝ) IF (unitTime J)) y
+    have h2 : ((fun y ↦ pseudoInner ℝ (cov (liftB 𝓘(ℝ, ℝ) IF (unitTime J)) y
           (liftF 𝓘(ℝ, ℝ) IF V y)) (liftF 𝓘(ℝ, ℝ) IF V y)) ∘
         fun b' : J ↦ ((b', p) : ↥J × F)) =
-        fun b : J ↦ (fun s ↦ a s * deriv a s * inner ℝ (V p) (V p)) (b : ℝ) := by
+        fun b : J ↦ (fun s ↦ a s * deriv a s * pseudoInner ℝ (V p) (V p)) (b : ℝ) := by
       funext b
       have hf : MDiffAt (a ∘ (Subtype.val : J → ℝ)) b :=
         ((hC1 b b.2).differentiableAt one_ne_zero).mdifferentiableAt.comp b
@@ -184,13 +185,13 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative
       have h0 := (hpos b b.2).ne'
       simp only [Function.comp_apply, liftF_apply]
       rw [hW.cov_liftB_inrT hcov hcovB hcovF (x := ((b, p) : ↥J × F)) hf hY,
-        mvfderiv_unitTime, PseudoInnerProductSpace.real_inner_smul_left, hW.inner_inrT_inrT]
+        mvfderiv_unitTime, real_pseudoInner_smul_left, hW.inner_inrT_inrT]
       simp only [Function.comp_apply]
       field_simp
     rw [h2] at h1
-    have h3 : ContDiffAt ℝ 1 (fun s ↦ a s * deriv a s * inner ℝ (V p) (V p)) t :=
+    have h3 : ContDiffAt ℝ 1 (fun s ↦ a s * deriv a s * pseudoInner ℝ (V p) (V p)) t :=
       contMDiffAt_iff_contDiffAt.mp ((contMDiffAt_subtype_iff (x := (⟨t, ht⟩ : J))).mp h1)
-    have h4 : ContDiffAt ℝ 1 (fun s ↦ a s * inner ℝ (V p) (V p)) t :=
+    have h4 : ContDiffAt ℝ 1 (fun s ↦ a s * pseudoInner ℝ (V p) (V p)) t :=
       (hC1 t ht).mul contDiffAt_const
     refine (h3.div h4 (mul_ne_zero (hpos t ht).ne' hp)).congr_of_eventuallyEq ?_
     filter_upwards [J.isOpen.mem_nhds ht] with s hs
@@ -206,7 +207,7 @@ theorem contDiffOn_two_of_contMDiffCovariantDerivative
 so `k` is an affinely parametrized null geodesic field where `P` is geodesic. The horizontal terms
 cancel because `∂_t` is parallel and `grad a = -ȧ ∂_t`. -/
 theorem cov_nullLift_self (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P) x.2)
-    (hPP : inner ℝ (P x.2) (P x.2) = 1) :
+    (hPP : pseudoInner ℝ (P x.2) (P x.2) = 1) :
     cov (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P) x
         (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P x) =
       inrT 𝓘(ℝ, ℝ) IF x ((a x.1 ^ 4)⁻¹ • covF P x.2 (P x.2)) := by
@@ -235,7 +236,7 @@ theorem cov_nullLift_inrT (ha : DifferentiableAt ℝ a x.1) (hP : MDiffAt (T% P)
     (w : TangentSpace IF x.2) :
     cov (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P) x (inrT 𝓘(ℝ, ℝ) IF x w) =
       inlT 𝓘(ℝ, ℝ) IF x
-          (-((a x.1)⁻¹ * inner ℝ w (P x.2)) • gradient 𝓘(ℝ, ℝ) (a ∘ Subtype.val) x.1) +
+          (-((a x.1)⁻¹ * pseudoInner ℝ w (P x.2)) • gradient 𝓘(ℝ, ℝ) (a ∘ Subtype.val) x.1) +
         inrT 𝓘(ℝ, ℝ) IF x ((a x.1 ^ 2)⁻¹ • (covF P x.2 w + deriv a x.1 • w)) := by
   have hf : MDiffAt (a ∘ (Subtype.val : J → ℝ)) x.1 :=
     ha.mdifferentiableAt.comp x.1 ((contMDiff_subtype_val (n := 1) x.1).mdifferentiableAt
@@ -251,7 +252,7 @@ omit hg in
 /-- The derivative of the radial null congruence across `P`: for `w ⊥ P`,
 `∇_w k = a⁻² (∇^F_w P + ȧ w)~`. -/
 theorem cov_nullLift_inrT_of_inner_eq_zero (ha : DifferentiableAt ℝ a x.1)
-    (hP : MDiffAt (T% P) x.2) (w : TangentSpace IF x.2) (hw : inner ℝ w (P x.2) = 0) :
+    (hP : MDiffAt (T% P) x.2) (w : TangentSpace IF x.2) (hw : pseudoInner ℝ w (P x.2) = 0) :
     cov (nullLift 𝓘(ℝ, ℝ) IF (a ∘ Subtype.val) (unitTime J) P) x (inrT 𝓘(ℝ, ℝ) IF x w) =
       inrT 𝓘(ℝ, ℝ) IF x ((a x.1 ^ 2)⁻¹ • (covF P x.2 w + deriv a x.1 • w)) := by
   rw [cov_nullLift_inrT hW hcov hcovB hcovF ha hP w, hw, mul_zero, neg_zero, zero_smul, map_zero,

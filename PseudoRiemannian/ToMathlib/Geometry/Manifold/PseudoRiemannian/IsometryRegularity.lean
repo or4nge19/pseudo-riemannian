@@ -280,7 +280,7 @@ by the derivative of `f` written in these charts. -/
 theorem eventually_metricInChart_apply_eq [IsManifold I 1 M] [IsManifold J 1 N]
     (hx : I.IsInteriorPoint x) (hf : ∀ᶠ y in 𝓝 x, MDifferentiableAt I J f y)
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     ∀ᶠ z in 𝓝 (extChartAt I x x), ∀ a b, metricInChart I x z a b =
       metricInChart J (f x) (writtenInExtChartAt I J x f z)
         (fderiv ℝ (writtenInExtChartAt I J x f) z a)
@@ -307,7 +307,7 @@ theorem isInteriorPoint_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional
     (hx : I.IsInteriorPoint x) (hf : MDifferentiableAt I J f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     J.IsInteriorPoint (f x) :=
   hf.isInteriorPoint_of_surjective_mfderiv
     (CovariantDerivative.IsPseudoLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
@@ -323,7 +323,7 @@ theorem fderiv_fderiv_writtenInExtChartAt_eq_christoffel [FiniteDimensional ℝ 
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) (a b : E) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) (a b : E) :
     fderiv ℝ (fderiv ℝ (writtenInExtChartAt I J x f)) (extChartAt I x x) a b =
       fderiv ℝ (writtenInExtChartAt I J x f) (extChartAt I x x)
           (christoffel (metricInChart I x) (extChartAt I x x) a b) -
@@ -360,7 +360,7 @@ theorem contMDiffAt_succ_of_isometry [FiniteDimensional ℝ E] [FiniteDimensiona
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     ContMDiffAt I J (n + 1) f x := by
   obtain _ | n := n
   · exact hf.of_le (by norm_num)
@@ -398,7 +398,7 @@ theorem contMDiffAt_three_of_isometry [FiniteDimensional ℝ E] [FiniteDimension
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     ContMDiffAt I J 3 f x := by
   have : IsManifold I ((2 : ℕ) + 1) M := by norm_num; infer_instance
   have : IsManifold J ((2 : ℕ) + 1) N := by norm_num; infer_instance
@@ -419,7 +419,7 @@ theorem contMDiffAt_infty_of_isometry [FiniteDimensional ℝ E] [FiniteDimension
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) :
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
     ContMDiffAt I J ∞ f x :=
   contMDiffAt_infty.2 fun n ↦
     have : ENat.LEInfty ((n : ℕ∞ω) + 1) := ⟨mod_cast le_top⟩
@@ -462,7 +462,7 @@ theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsPseudoLeviCivit
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
     (u v w : TangentSpace I x) :
     mfderiv I J f x (cov.curvatureTensor x u v w) =
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
@@ -477,11 +477,11 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsPseudoLe
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      inner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.innerSL :
+    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • mpullbackBilin I J f T x ↔
-      covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.innerSL :
+      covN.einsteinTensor (f x) + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace J (f x) →L[ℝ] TangentSpace J (f x) →L[ℝ] ℝ) = κ • T (f x) :=
   hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN
     (contMDiffAt_three_of_isometry hx hf hdim hiso) hdim hiso
@@ -493,7 +493,7 @@ theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   hcov.satisfiesEinstein_mpullbackBilin hcovN (fun x ↦ contMDiffAt_three_of_isometry
@@ -507,7 +507,7 @@ theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T :=
@@ -529,7 +529,7 @@ A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w) {Λ κ : ℝ}
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
@@ -544,7 +544,7 @@ holds on `N`. A corollary of
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      inner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = inner ℝ u w)
+      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔

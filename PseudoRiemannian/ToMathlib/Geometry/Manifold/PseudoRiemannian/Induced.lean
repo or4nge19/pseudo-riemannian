@@ -87,7 +87,7 @@ degenerate where `dφ` is not injective, or where its image is degenerate. -/
 noncomputable def pullbackForm (φ : M → N) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   ContinuousLinearMap.precomp ℝ (mfderiv I J φ x) ∘L
-    ((innerSL (𝕜 := ℝ) (E := TangentSpace J (φ x)) :
+    ((pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace J (φ x)) :
       TangentSpace J (φ x) →L[ℝ] TangentSpace J (φ x) →L[ℝ] ℝ) ∘L mfderiv I J φ x)
 
 end
@@ -102,8 +102,8 @@ variable [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
 @[simp]
 theorem pullbackForm_apply (φ : M → N) (x : M) (u v : TangentSpace I x) :
-    pullbackForm I J φ x u v = inner ℝ (mfderiv I J φ x u) (mfderiv I J φ x v) :=
-  innerSL_apply _ _
+    pullbackForm I J φ x u v = pseudoInner ℝ (mfderiv I J φ x u) (mfderiv I J φ x v) :=
+  pseudoInnerSL_apply _ _
 
 end Apply
 
@@ -114,8 +114,8 @@ attribute [local instance] tangentPseudoInnerProductSpace
 /-- The metric induced by a map into a pseudo-inner product space is `⟪dι u, dι v⟫`, read in
 `W`. -/
 theorem pullbackForm_vectorSpace_apply (ι : M → W) (x : M) (u v : TangentSpace I x) :
-    pullbackForm I 𝓘(ℝ, W) ι x u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
-  innerSL_apply (𝕜 := ℝ) (E := W) (mvfderiv I ι x u) (mvfderiv I ι x v)
+    pullbackForm I 𝓘(ℝ, W) ι x u v = pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
+  pseudoInnerSL_apply (𝕜 := ℝ) (E := W) (mvfderiv I ι x u) (mvfderiv I ι x v)
 
 end VectorSpace
 
@@ -182,8 +182,8 @@ noncomputable def pullback [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace
     (φ : M → N) (hφ : ContMDiff I J (n + 1) φ)
     (hnd : ∀ x (v : TangentSpace I x), (∀ w, pullbackForm I J φ x v w = 0) → v = 0) :
     PseudoRiemannianMetric I n M where
-  metric := pullbackForm I J φ
-  symm x v w := by simp only [pullbackForm_apply, PseudoInnerProductSpace.inner_comm]
+  pseudoInner := pullbackForm I J φ
+  symm x v w := by simp only [pullbackForm_apply, real_pseudoInner_comm]
   nondegenerate := hnd
   contMDiff := contMDiff_pullbackForm hφ
 
@@ -198,7 +198,7 @@ theorem inner_pullback [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y
     (hnd : ∀ x (v : TangentSpace I x), (∀ w, pullbackForm I J φ x v w = 0) → v = 0)
     (x : M) (u v : TangentSpace I x) :
     letI := (pullback φ hφ hnd).toPseudoInnerProductSpace
-    inner ℝ u v = inner ℝ (mfderiv I J φ x u) (mfderiv I J φ x v) :=
+    pseudoInner ℝ u v = pseudoInner ℝ (mfderiv I J φ x u) (mfderiv I J φ x v) :=
   pullbackForm_apply I J φ x u v
 
 section VectorSpace
@@ -211,7 +211,7 @@ theorem inner_pullback_vectorSpace {ι : M → W} (hι : ContMDiff I 𝓘(ℝ, W
     (hnd : ∀ x (v : TangentSpace I x), (∀ w, pullbackForm I 𝓘(ℝ, W) ι x v w = 0) → v = 0)
     (x : M) (u v : TangentSpace I x) :
     letI := (pullback ι hι hnd).toPseudoInnerProductSpace
-    inner ℝ u v = inner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
+    pseudoInner ℝ u v = pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) :=
   pullbackForm_vectorSpace_apply I ι x u v
 
 end VectorSpace
@@ -242,11 +242,11 @@ in every signature and codimension, and needs `ι` to be `C²` at the point only
 formula is evaluated in `W`, where Lie brackets are commutators of directional derivatives. -/
 theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hg : ∀ y (u v : TangentSpace I y),
-      inner ℝ u v = inner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
+      pseudoInner ℝ u v = pseudoInner ℝ (mvfderiv I ι y u) (mvfderiv I ι y v))
     {x : M} (hι : ContMDiffAt I 𝓘(ℝ, W) 2 ι x) {Y : Π y, TangentSpace I y}
     (hY : MDiffAt (T% Y) x) (u v : TangentSpace I x) :
-    inner ℝ (cov Y x u) v =
-      inner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u) (mvfderiv I ι x v) := by
+    pseudoInner ℝ (cov Y x u) v =
+      pseudoInner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u) (mvfderiv I ι x v) := by
   set X : Π y, TangentSpace I y := extend E u
   set Z : Π y, TangentSpace I y := extend E v
   have hX : MDiffAt (T% X) x := mdifferentiableAt_extend I E u
@@ -255,34 +255,35 @@ theorem inner_apply_eq_inner_mvfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
   have hZx : Z x = v := extend_apply_self _ v
   have K := hcov.apply_eq I hX hY hZ
   have hpair (A B : Π y, TangentSpace I y) :
-      (fun y ↦ inner ℝ (A y) (B y)) =
-        fun y ↦ inner ℝ (mvfderiv I ι y (A y)) (mvfderiv I ι y (B y)) :=
+      (fun y ↦ pseudoInner ℝ (A y) (B y)) =
+        fun y ↦ pseudoInner ℝ (mvfderiv I ι y (A y)) (mvfderiv I ι y (B y)) :=
     funext fun y ↦ hg y _ _
   have hd (A B C : Π y, TangentSpace I y) (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      mvfderiv I (fun y ↦ inner ℝ (A y) (B y)) x (C x) =
-        inner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (A y)) x (C x)) (mvfderiv I ι x (B x)) +
-        inner ℝ (mvfderiv I ι x (A x)) (mvfderiv I (fun y ↦ mvfderiv I ι y (B y)) x (C x)) := by
+      mvfderiv I (fun y ↦ pseudoInner ℝ (A y) (B y)) x (C x) =
+        pseudoInner ℝ (mvfderiv I (fun y ↦ mvfderiv I ι y (A y)) x (C x)) (mvfderiv I ι x (B x)) +
+        pseudoInner ℝ (mvfderiv I ι x (A x)) (mvfderiv I (fun y ↦ mvfderiv I ι y (B y)) x (C x)) :=
+          by
     rw [hpair]
     exact mvfderiv_inner_apply (hι.mdifferentiableAt_mvfderiv hA)
       (hι.mdifferentiableAt_mvfderiv hB) _
   have hb (A B C : Π y, TangentSpace I y) (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      inner ℝ (C x) (mlieBracket I A B x) =
-        inner ℝ (mvfderiv I ι x (C x)) (mvfderiv I (fun y ↦ mvfderiv I ι y (B y)) x (A x) -
+      pseudoInner ℝ (C x) (mlieBracket I A B x) =
+        pseudoInner ℝ (mvfderiv I ι x (C x)) (mvfderiv I (fun y ↦ mvfderiv I ι y (B y)) x (A x) -
           mvfderiv I (fun y ↦ mvfderiv I ι y (A y)) x (B x)) := by
     rw [hg, mvfderiv_mlieBracket hι hA hB]
   simp only at K
   rw [hd Y Z X hY hZ, hd Z X Y hZ hX, hd X Y Z hX hY, hb X Z Y hX hZ, hb Y X Z hY hX,
     hb Z Y X hZ hY, hXx, hZx] at K
   rw [K]
-  simp only [PseudoInnerProductSpace.inner_sub_right]
+  simp only [pseudoInner_sub_right]
   set a := mvfderiv I ι x u
   set b := mvfderiv I ι x (Y x)
   set c := mvfderiv I ι x v
   set DYZ := mvfderiv I (fun y ↦ mvfderiv I ι y (Z y)) x (Y x)
   set DZX := mvfderiv I (fun y ↦ mvfderiv I ι y (X y)) x v
   set DXY := mvfderiv I (fun y ↦ mvfderiv I ι y (Y y)) x u
-  rw [PseudoInnerProductSpace.inner_comm DYZ a, PseudoInnerProductSpace.inner_comm DZX b,
-    PseudoInnerProductSpace.inner_comm c DXY]
+  rw [real_pseudoInner_comm a DYZ, real_pseudoInner_comm b DZX,
+    real_pseudoInner_comm DXY c]
   ring
 
 end

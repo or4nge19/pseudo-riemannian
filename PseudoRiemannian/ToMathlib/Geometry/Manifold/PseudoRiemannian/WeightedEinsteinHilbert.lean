@@ -263,7 +263,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The volume density of the metric instance. -/
 local notation "dvol" => Manifold.volumeDensity (n := n) I
-  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 omit [MeasurableSpace E] [BorelSpace E] [T2Space M] in
 /-- Chart bounds on increments give volume bounds: if the readouts in the chart at `x₀` of
@@ -285,7 +285,7 @@ theorem exists_mem_nhds_norm_sub_le_mul_volumeDensity
       (isInvertible_metricInChart (I := I) (mem_extChartAt_target x₀))))
   have hDc : ContinuousAt (fun x ↦ D (extChartAt I x₀ x)) x₀ :=
     ((Manifold.continuousWithinAt_chartDensity_volumeDensity (n := n) I
-      (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt).comp
+      (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt).comp
       (continuousAt_extChartAt x₀).continuousWithinAt
       (fun x hx ↦ extChartAt_target_subset_range x₀ ((extChartAt I x₀).map_source hx))
       ).continuousAt (extChartAt_source_mem_nhds x₀)
@@ -355,7 +355,7 @@ theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le
   have hρ₀ : Manifold.DensityIntegrable I (fun x b ↦ χ x * dvol x b) :=
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
-      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+      fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   have hρ₀K : ∀ x ∈ K, ∀ b, ‖χ x * dvol x b‖ = dvol x b := fun x hx b ↦ by
     rw [hχK hx, Pi.one_apply, one_mul, Real.norm_eq_abs,
       abs_of_nonneg (Manifold.volumeDensity_nonneg I _ x b)]
@@ -446,7 +446,8 @@ theorem eventually_continuousAt_apply_inverse_flatEquiv_add_smul
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {α : Π x : M, TangentSpace I x →L[ℝ] ℝ} (hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% α))
     (x₀ : M) :
-    ∀ᶠ p : ℝ × M in 𝓝 (0, x₀), ContinuousAt (fun y ↦ α y (((flatEquiv (TangentSpace I y) :
+    ∀ᶠ p : ℝ × M in 𝓝 (0, x₀), ContinuousAt
+      (fun y ↦ α y ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + p.1 • h y).inverse (α y))) p.2 := by
   have : IsManifold I (0 + 1) M := by rw [zero_add]; infer_instance
   have hG : ContinuousOn (metricInChart I x₀) (extChartAt I x₀).target :=
@@ -511,9 +512,11 @@ theorem chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (α : Π x : M, TangentSpace I x →L[ℝ] ℝ) (c : M → ℝ) (s : ℝ) {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
-    Manifold.chartDensity I (fun x b ↦ (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+    Manifold.chartDensity I (fun x b ↦ (2⁻¹ *
+      α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (α x)) + c x) *
-        Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := n) I
+          (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b) x₀ z =
       (2⁻¹ * LinearMap.trace ℝ E (((metricInChart I x₀ z + s • formInChart x₀ h z).inverse).comp
           (formInChart x₀ (fun y ↦ (α y).smulRight (α y)) z)).toLinearMap +
@@ -521,12 +524,14 @@ theorem chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity
         √|(Matrix.of fun i j ↦ (metricInChart I x₀ z + s • formInChart x₀ h z)
           (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) i)
           (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
-  have h1 := apply_inverse_apply_eq_trace_inChart (fun y ↦ (flatEquiv (TangentSpace I y) :
+  have h1 := apply_inverse_apply_eq_trace_inChart
+    (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
     TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) α (x := (extChartAt I x₀).symm z)
     (by simpa using (extChartAt I x₀).map_target hz)
   rw [(extChartAt I x₀).right_inv hz, formInChart_flatEquiv_add_smul] at h1
   have h2 := chartDensity_volumeDensity_eq_formInChart (n := n) (fun y ↦
-    (flatEquiv (TangentSpace I y) : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) hz
+    ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm : TangentSpace I y →L[ℝ]
+      TangentSpace I y →L[ℝ] ℝ) + s • h y) hz
   rw [formInChart_flatEquiv_add_smul] at h2
   unfold Manifold.chartDensity at h2 ⊢
   beta_reduce
@@ -543,13 +548,17 @@ theorem exists_eventually_norm_chartDensity_inverse_flatEquiv_add_smul_sub_le
     {α : Π x : M, TangentSpace I x →L[ℝ] ℝ} (hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% α))
     {c : M → ℝ} (hc : Continuous c) (x₀ : M) :
     ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 0 ×ˢ 𝓝[range I] (extChartAt I x₀ x₀),
-      ‖Manifold.chartDensity I (fun x b ↦ (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+      ‖Manifold.chartDensity I (fun x b ↦ (2⁻¹ *
+        α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + p.1 • h x).inverse (α x)) + c x) *
-          Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+          Manifold.volumeDensity (n := n) I
+            (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
             TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + p.1 • h y) x b) x₀ p.2 -
-        Manifold.chartDensity I (fun x b ↦ (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+        Manifold.chartDensity I (fun x b ↦ (2⁻¹ *
+          α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + (0 : ℝ) • h x).inverse (α x)) + c x) *
-          Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+          Manifold.volumeDensity (n := n) I
+            (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
             TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + (0 : ℝ) • h y) x b) x₀ p.2‖ ≤
         C * |p.1| := by
   have : IsManifold I (0 + 1) M := by rw [zero_add]; infer_instance
@@ -576,7 +585,7 @@ theorem exists_eventually_norm_chartDensity_inverse_flatEquiv_add_smul_sub_le
 
 /-- The volume density of the metric instance. -/
 local notation "dvol" => Manifold.volumeDensity (n := n) I
-  (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
 omit [IsManifold I 1 M] [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)] in
 /-- The first variation of the scalar-field Lagrangian density at a point, on every frame:
@@ -586,13 +595,15 @@ the `|det|` law). -/
 theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (α : Π x : M, TangentSpace I x →L[ℝ] ℝ) (c : M → ℝ) (x : M) (b : Fin n → E) :
-    HasDerivAt (fun s : ℝ ↦ (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+    HasDerivAt (fun s : ℝ ↦ (2⁻¹ * α x
+      ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (α x)) + c x) *
-        Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := n) I
+          (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b)
       (-(2⁻¹ * metricInner (h x) ((α x).smulRight (α x) -
-          ((inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 +
-            c x) • PseudoInnerProductSpace.innerSL :
+          ((pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 +
+            c x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) * dvol x b)) 0 := by
   let e : Basis (Fin n) ℝ (TangentSpace I x) := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
   have hv (g : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) :
@@ -601,12 +612,10 @@ theorem hasDerivAt_inverse_flatEquiv_add_smul_mul_volumeDensity
           ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).constr ℝ b)).det| *
           √|(Matrix.of fun i j ↦ g x (e i) (e j)).det| :=
     Manifold.apply_eq_abs_det_smul_apply_finBasis I (Manifold.volumeDensity_comp I g) x b
-  have hgram : √|(Matrix.of fun i j ↦ inner ℝ (e i) (e j) : Matrix (Fin n) (Fin n) ℝ).det| =
-      √|(Matrix.of fun i j ↦ (PseudoInnerProductSpace.innerSL :
+  have hgram : √|(Matrix.of fun i j ↦ pseudoInner ℝ (e i) (e j) : Matrix (Fin n) (Fin n) ℝ).det| =
+      √|(Matrix.of fun i j ↦ (PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (e i) (e j)).det| := by
     congr 3
-    ext i j
-    exact (PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _).symm
   refine (((hasDerivAt_inverse_flatEquiv_add_smul_mul_sqrt_abs_det_gram e (h x) (α x)
     (c x)).const_mul |(LinearMap.toContinuousLinearMap
       ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).constr ℝ b)).det|).congr_deriv
@@ -638,45 +647,54 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
     {α : Π x : M, TangentSpace I x →L[ℝ] ℝ} (hα : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) 0 (TC% α))
     {c : M → ℝ} (hc : Continuous c) :
     HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦
-        (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+        (2⁻¹ * α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (α x)) + c x) *
-            Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+            Manifold.volumeDensity (n := n) I
+              (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
               TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b -
-          (2⁻¹ * inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) +
+          (2⁻¹ * pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) +
             c x) * dvol x b))
       (-(2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) ((α x).smulRight (α x) -
-        ((inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 + c x) •
-          PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) *
+        ((pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 +
+          c x) •
+          PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
+            *
             dvol x b))) 0 := by
   have hsα : ContMDiff I I.tangent 0 (T% fun y ↦ sharpL (TangentSpace I y) (α y)) :=
     fun x ↦ (hα x).sharpL_bundle
   have hbg : Continuous fun x ↦
-      2⁻¹ * inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) + c x :=
+      2⁻¹ * pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) +
+        c x :=
     (continuous_const.mul (hsα.pseudoInner_bundle hsα).continuous).add hc
   have hsec (s : ℝ) : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
-      (TB% fun y ↦ (flatEquiv (TangentSpace I y) :
+      (TB% fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) :=
-    ((contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).add_section
+    ((contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).add_section
       (hh.const_smul_section (a := s))).congr fun y ↦ by
         simp only [coe_flatEquiv, Pi.add_apply, Pi.smul_apply]
-  have hgK : ∀ x ∉ K, ∀ s : ℝ, (flatEquiv (TangentSpace I x) :
-      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x = flatEquiv (TangentSpace I x) :=
+  have hgK : ∀ x ∉ K, ∀ s : ℝ, ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x =
+      (PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :=
     fun x hx s ↦ by
       rw [hhK x hx]
       ext a d
       rw [add_apply, add_apply, smul_apply, zero_apply, smul_apply, zero_apply, smul_eq_mul,
         mul_zero, add_zero]
   set ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ := fun s x b ↦
-    (2⁻¹ * α x (((flatEquiv (TangentSpace I x) :
+    (2⁻¹ * α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (α x)) + c x) *
-        Manifold.volumeDensity (n := n) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := n) I
+          (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b -
-      (2⁻¹ * inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) + c x) *
+      (2⁻¹ * pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) +
+        c x) *
         dvol x b with hρ
   set ρ' : Π x : M, (Fin n → TangentSpace I x) → ℝ := fun x b ↦
     -(2⁻¹ * metricInner (h x) ((α x).smulRight (α x) -
-        ((inner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 + c x) •
-          PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) *
+        ((pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 +
+          c x) •
+          PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))
+            *
             dvol x b) with hρ'
   have hlaw : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b := fun s x L b ↦ by
     simp only [hρ, Manifold.volumeDensity_comp, smul_eq_mul]
@@ -686,12 +704,13 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
   have hρ0 : ρ 0 = 0 := by
     funext x b
     simp only [hρ, flatEquiv_add_zero_smul, inverse_flatEquiv]
-    simp only [coe_flatEquiv, inner_sharpL_left, sub_self, Pi.zero_apply]
+    simp only [coe_flatEquiv, pseudoInner_sharpL_left, sub_self, Pi.zero_apply]
   have hi : Manifold.DensityIntegrable I (ρ 0) := by
     rw [hρ0]
     exact Manifold.densityIntegrable_zero I
   have hq : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ y ∈ K, ContinuousAt (fun y ↦ α y
-      (((flatEquiv (TangentSpace I y) : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) +
+      ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm : TangentSpace I y →L[ℝ]
+        TangentSpace I y →L[ℝ] ℝ) +
         s • h y).inverse (α y))) y :=
     hK.eventually_forall_of_forall_eventually fun x₀ _ ↦
       eventually_continuousAt_apply_inverse_flatEquiv_add_smul hh hα x₀
@@ -701,7 +720,7 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
       (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I
         ((continuousAt_const.mul (hs x hx)).add hc.continuousAt) (hsec s x)).sub
         (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I hbg.continuousAt
-          (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
+          (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
   have hC : ∀ x₀ ∈ K, ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 0 ×ˢ 𝓝[range I] (extChartAt I x₀ x₀),
       ‖Manifold.chartDensity I (ρ p.1) x₀ p.2 - Manifold.chartDensity I (ρ 0) x₀ p.2‖ ≤
         C * |p.1| := fun x₀ _ ↦
@@ -752,12 +771,15 @@ theorem hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) {f : M → ℝ} (hf : Continuous f) :
     HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦ f x *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b - f x *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
           x b))
       (Manifold.densityIntegral I (fun x b ↦ 2⁻¹ * f x * metricTrace (h x) *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
           x b)) 0 := by
   have H := hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDensity
     (n := k + 1) hh hK hhK (contMDiff_zeroSection ℝ fun y : M ↦ TangentSpace I y →L[ℝ] ℝ) hf
@@ -768,15 +790,15 @@ theorem hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul
   · beta_reduce
     congr 1
     funext x b
-    rw [zero_apply, map_zero, PseudoInnerProductSpace.inner_zero_left, mul_zero, zero_add]
+    rw [zero_apply, map_zero, pseudoInner_zero_left, mul_zero, zero_add]
   · rw [← neg_mul, ← smul_eq_mul (-2⁻¹ : ℝ) (Manifold.densityIntegral I _),
       ← Manifold.densityIntegral_const_smul I fun x L b ↦ by
         rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]]
     congr 1
     funext x b
     simp only [Pi.smul_apply, smul_eq_mul]
-    rw [metricInner_sub_right, metricInner_smul_right, metricInner_innerSL, hz, map_zero,
-      PseudoInnerProductSpace.inner_zero_left]
+    rw [metricInner_sub_right, metricInner_smul_right, metricInner_pseudoInnerSL, hz, map_zero,
+      pseudoInner_zero_left]
     ring
 
 /-- The first variation of the weighted volume, in every signature and with no orientation:
@@ -791,33 +813,35 @@ theorem hasDerivAt_densityIntegral_mul_volumeDensity_add_smul
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) {f : M → ℝ} (hf : Continuous f)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ f x *
-      Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+      Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
         x b)) :
     HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦ f x *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b))
       (Manifold.densityIntegral I (fun x b ↦ 2⁻¹ * f x * metricTrace (h x) *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
           x b)) 0 := by
   refine ((hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul hh hK hhK hf).add_const
     (Manifold.densityIntegral I (fun x b ↦ f x * Manifold.volumeDensity (n := k + 1) I
-      (fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))).congr_of_eventuallyEq
+      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))).congr_of_eventuallyEq
     (Eventually.of_forall fun s ↦ ?_)
   dsimp only
   have hi := Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity (k := k) (f := f)
-    (f' := f) (g := fun y ↦ innerSL (𝕜 := ℝ) (E := TangentSpace I y))
-    (g' := fun y ↦ (flatEquiv (TangentSpace I y) :
+    (f' := f) (g := fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+    (g' := fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) hK
     (fun _ _ ↦ rfl) (fun x hx ↦ by
       ext a b
       simp only [hhK x hx, add_apply, smul_apply, zero_apply, smul_zero, add_zero,
         coe_flatEquiv_apply]
-      exact (real_innerSL_apply a b).symm)
+      exact (real_pseudoInnerSL_apply a b).symm)
     (fun _ _ ↦ hf.continuousAt) (fun _ _ ↦ hf.continuousAt)
-    (fun x _ ↦ (((contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).add_section
+    (fun x _ ↦ (((contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).add_section
       (hh.const_smul_section (a := s))).congr fun y ↦ by
         simp only [coe_flatEquiv, Pi.add_apply, Pi.smul_apply]) x)
-    fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+    fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   rw [← (Manifold.densityIntegrable_add_and_densityIntegral_add I
     (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring)
     (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring) hi hint).2]
@@ -868,31 +892,33 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
-    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+        TangentSpace I x →L[ℝ] ℝ) + s • h x)
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b -
+          Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
         φ x * (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I (fun y ↦
-          PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
+          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
       (Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.scalarCurvature x - 2 * Λ) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
         Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   classical
   -- `h` is symmetric: `g + s h` is, for some `s ≠ 0`.
   have hsymm : ∀ x a b, h x a b = h x b a := by
-    have hgs' : ∀ᶠ s in 𝓝[≠] (0 : ℝ), ∀ x, (gs s).metric x =
-        (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+    have hgs' : ∀ᶠ s in 𝓝[≠] (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+        ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+          TangentSpace I x →L[ℝ] ℝ) +
           s • h x :=
       nhdsWithin_le_nhds hgs
     obtain ⟨s, hs, hs0⟩ := (hgs'.and self_mem_nhdsWithin).exists
@@ -900,11 +926,11 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     have h1 := (gs s).symm x a b
     rw [hs x] at h1
     simp only [add_apply, smul_apply, coe_flatEquiv_apply, smul_eq_mul,
-      PseudoInnerProductSpace.inner_comm a b] at h1
+      real_pseudoInner_comm b a] at h1
     exact mul_left_cancel₀ hs0 (by linarith)
   set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1) with he
   set g₀ : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
-    fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y) with hg₀
+    fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) with hg₀
   -- The `|det|` laws.
   have hlaw (f : M → ℝ) (g' : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) :
       ∀ x (L : E →L[ℝ] E) b, f x * Manifold.volumeDensity (n := k + 1) I g' x (⇑L ∘ b) =
@@ -920,21 +946,22 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     Manifold.volumeDensity (n := k + 1) I g₀ with hvol
   set ρ : ℝ → Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun s x b ↦ (φ x + s * ψ x) *
     ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-      Manifold.volumeDensity (n := k + 1) I (gs s).metric x b with hρ_def
-  set S₀ : Set ℝ := {s | (∀ x, (gs s).metric x = (flatEquiv (TangentSpace I x) :
+      Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b with hρ_def
+  set S₀ : Set ℝ := {s | (∀ x, (gs s).pseudoInner x =
+    ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) ∧
     (letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)} with hS₀_def
   have hS₀ : S₀ ∈ 𝓝 (0 : ℝ) := hgs.and hcovs
   have h0S : (0 : ℝ) ∈ S₀ := mem_of_mem_nhds hS₀
   have hρlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b :=
-    hlaw _ (gs s).metric
+    hlaw _ (gs s).pseudoInner
   -- At `s = 0` the metric is `g` and the scalar curvature is that of `∇`.
-  have hflat0 (y : M) : (flatEquiv (TangentSpace I y) :
+  have hflat0 (y : M) : ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + (0 : ℝ) • h y = g₀ y := by
     ext a b
     simp only [add_apply, smul_apply, zero_smul, add_zero, coe_flatEquiv_apply, hg₀]
-    exact (real_innerSL_apply a b).symm
-  have hmet0 : (gs 0).metric = g₀ := funext fun y ↦ by rw [h0S.1 y, hflat0]
+    exact (real_pseudoInnerSL_apply a b).symm
+  have hmet0 : (gs 0).pseudoInner = g₀ := funext fun y ↦ by rw [h0S.1 y, hflat0]
   have hscal0 (x : M) :
       (letI := (gs 0).toPseudoInnerProductSpace; (covs 0).scalarCurvature x) =
         cov.scalarCurvature x := by
@@ -942,7 +969,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     have hy : (extChartAt I x).symm (extChartAt I x x) ∈ (chartAt H x).source := by
       simp
     have h1 : (letI := (gs 0).toPseudoInnerProductSpace; (covs 0).scalarCurvature x) =
-        scalarCurvatureInChart (formInChart x (gs 0).metric) (extChartAt I x x) := by
+        scalarCurvatureInChart (formInChart x (gs 0).pseudoInner) (extChartAt I x x) := by
       let _ := (gs 0).toPseudoInnerProductSpace
       have h := scalarCurvature_eq_scalarCurvatureInChart h0S.2 hy
       rw [extChartAt_to_inv] at h
@@ -961,9 +988,9 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     contDiffOn_metricInChart (n := 2) x₀
   have hH3 (x₀ : M) : ContDiffOn ℝ 2 (formInChart x₀ h) (extChartAt I x₀).target :=
     contDiffOn_formInChart hh.contMDiffOn
-  have hform (s : ℝ) (hs : s ∈ S₀) (x₀ : M) (w : E) : formInChart x₀ (gs s).metric w =
+  have hform (s : ℝ) (hs : s ∈ S₀) (x₀ : M) (w : E) : formInChart x₀ (gs s).pseudoInner w =
       formInChart x₀ g₀ w + s • formInChart x₀ h w := by
-    rw [show (gs s).metric = fun y ↦ g₀ y + s • h y from
+    rw [show (gs s).pseudoInner = fun y ↦ g₀ y + s • h y from
       funext fun y ↦ by rw [hs.1 y, coe_flatEquiv], formInChart_add]
     congr 1
     exact formInChart_smul (fun _ ↦ s) h w
@@ -984,25 +1011,26 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
       simpa using (extChartAt I x₀).map_target hz
     have h1 : (letI := (gs s).toPseudoInnerProductSpace;
         (covs s).scalarCurvature ((extChartAt I x₀).symm z)) =
-          scalarCurvatureInChart (formInChart x₀ (gs s).metric) z := by
+          scalarCurvatureInChart (formInChart x₀ (gs s).pseudoInner) z := by
       let _ := (gs s).toPseudoInnerProductSpace
       rw [scalarCurvature_eq_scalarCurvatureInChart hs.2 hy, (extChartAt I x₀).right_inv hz]
       rfl
-    have h2 : Manifold.chartDensity I (Manifold.volumeDensity (n := k + 1) I (gs s).metric) x₀ z =
-        √|(Matrix.of fun i j ↦ formInChart x₀ (gs s).metric z (e i) (e j)).det| := by
+    have h2 : Manifold.chartDensity I (Manifold.volumeDensity (n := k +
+      1) I (gs s).pseudoInner) x₀ z =
+        √|(Matrix.of fun i j ↦ formInChart x₀ (gs s).pseudoInner z (e i) (e j)).det| := by
       let _ := (gs s).toPseudoInnerProductSpace
-      exact chartDensity_volumeDensity_innerSL hz
+      exact chartDensity_volumeDensity_pseudoInnerSL hz
     have h3 : Manifold.chartDensity I (ρ s) x₀ z = (φ ((extChartAt I x₀).symm z) +
         s * ψ ((extChartAt I x₀).symm z)) * ((letI := (gs s).toPseudoInnerProductSpace;
           (covs s).scalarCurvature ((extChartAt I x₀).symm z)) - 2 * Λ) *
-        Manifold.chartDensity I (Manifold.volumeDensity (n := k + 1) I (gs s).metric) x₀ z :=
+        Manifold.chartDensity I (Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner) x₀ z :=
       rfl
-    rw [h3, h1, h2, mul_assoc, show formInChart x₀ (gs s).metric =
+    rw [h3, h1, h2, mul_assoc, show formInChart x₀ (gs s).pseudoInner =
       fun w ↦ formInChart x₀ g₀ w + s • formInChart x₀ h w from funext (hform s hs x₀)]
   have hvolread (x₀ : M) (z : E) (hz : z ∈ (extChartAt I x₀).target) :
       Manifold.chartDensity I vol x₀ z =
         √|(Matrix.of fun i j ↦ formInChart x₀ g₀ z (e i) (e j)).det| :=
-    chartDensity_volumeDensity_innerSL hz
+    chartDensity_volumeDensity_pseudoInnerSL hz
   have hFc (s : ℝ) (hs : s ∈ S₀) (x₀ : M) :
       ContinuousAt (fun z ↦ F x₀ (s, z)) (extChartAt I x₀ x₀) := by
     have hz₀ := mem_extChartAt_target (I := I) x₀
@@ -1116,7 +1144,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   have hρ₀ : Manifold.DensityIntegrable I ρ₀ :=
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
-      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+      fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   have hdom : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x b, ‖ρ s x b - ρ 0 x b - (ρ 0 x b - ρ 0 x b)‖ ≤
       (∑ x₀ ∈ t, |C x₀|) * |s - 0| * ‖ρ₀ x b‖ := by
     filter_upwards [(t.eventually_all).2 fun x₀ hx₀ ↦ hCV x₀ (htK x₀ hx₀), hS₀] with s hs hsS x b
@@ -1138,30 +1166,31 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   -- The pointwise derivative.
   have hsc (s : ℝ) (hs : s ∈ S₀) (x : M) :
       (letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) =
-        LinearMap.trace ℝ (TangentSpace I x) ((((flatEquiv (TangentSpace I x) :
+        LinearMap.trace ℝ (TangentSpace I x)
+          (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
             (covs s).ricci x).toLinearMap := by
     rw [(gs s).scalarCurvature_eq_trace_inverse_comp_ricci, hs.1 x]
   have hcovs' (x : M) : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
       (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ (flatEquiv (TangentSpace I z) :
+        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
     filter_upwards [hS₀] with s hs
     refine Eventually.of_forall fun y ↦ ?_
-    rw [show (fun z ↦ (flatEquiv (TangentSpace I z) :
-        TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) = fun z ↦ (gs s).metric z
+    rw [show (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
+        TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) = fun z ↦ (gs s).pseudoInner z
       from funext fun z ↦ (hs.1 z).symm]
     let _ := (gs s).toPseudoInnerProductSpace
     have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
-    exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_innerSL y⟩
+    exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_pseudoInnerSL y⟩
   set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
     (ψ x * (cov.scalarCurvature x - 2 * Λ) + φ x * (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
         cov.laplacian (fun y ↦ metricTrace (h y)) x)) - Λ * φ x * metricTrace (h x)) * vol x b
     with hρ'_def
   have hρ'law : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b := hlaw _ g₀
-  have hflat0' : (fun y ↦ (flatEquiv (TangentSpace I y) :
+  have hflat0' : (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + (0 : ℝ) • h y) = g₀ := funext hflat0
   have hderiv (x : M) (b : Fin (k + 1) → E) : HasDerivAt (fun s ↦ ρ s x b) (ρ' x b) 0 := by
     have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
@@ -1171,19 +1200,20 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
       (Eventually.of_forall fun y ↦ hsymm y) (hcovs' x) eT
     have hv := hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul eT (h x)
     set T : ℝ → ℝ := fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
-        ((((flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
+        (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+          TangentSpace I x →L[ℝ] ℝ) +
           s • h x).inverse) ∘L (covs s).ricci x).toLinearMap *
-        Manifold.volumeDensity (n := k + 1) I (fun y ↦ (flatEquiv (TangentSpace I y) :
+        Manifold.volumeDensity (n := k +
+          1) I (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x eT with hT
-    set W : ℝ → ℝ := fun s ↦ √|(Matrix.of fun i j ↦ ((flatEquiv (TangentSpace I x) :
+    set W : ℝ → ℝ := fun s ↦ √|(Matrix.of fun i j ↦
+      (((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) (eT i) (eT j)).det| with hW
-    have hvole : √|(Matrix.of fun i j ↦ inner ℝ (eT i) (eT j) :
+    have hvole : √|(Matrix.of fun i j ↦ pseudoInner ℝ (eT i) (eT j) :
         Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ).det| = vol x eT := by
       simp only [hvol, hg₀]
       unfold Manifold.volumeDensity
       congr 3
-      ext i j
-      exact (PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) _ _).symm
     have hW0 : W 0 = vol x eT := by
       simp only [hW, hvol]
       rw [← hflat0']
@@ -1196,8 +1226,9 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
       filter_upwards [hS₀] with s hs
       change (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-          Manifold.volumeDensity (n := k + 1) I (gs s).metric x eT = _
-      rw [hsc s hs x, show (gs s).metric = fun y ↦ (flatEquiv (TangentSpace I y) :
+          Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x eT = _
+      rw [hsc s hs x, show (gs s).pseudoInner =
+        fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y from funext hs.1]
       simp only [hT, hW]
       unfold Manifold.volumeDensity
@@ -1233,14 +1264,14 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     ψ x * (cov.scalarCurvature x - 2 * Λ) * vol x b with hQ₁
   set Q₂ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
     metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+      (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
         cov.hessian (trivial I M ℝ) φ x)) * vol x b with hQ₂
   have hQ₁i : Manifold.DensityIntegrable I Q₁ :=
     Manifold.densityIntegrable_mul_volumeDensity I hK (fun x hx ↦ by rw [hψK x hx, zero_mul])
       (fun x _ ↦ (hψ.mul ((continuous_scalarCurvature_of_two hcov).sub
         continuous_const)).continuousAt)
-      fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+      fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   have hLRi := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _ g₀) (hlaw _ g₀)
     hLi hRi
   rw [hLR, sub_self] at hLRi
@@ -1251,7 +1282,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     funext x b
     simp only [Pi.sub_apply, hρ'_def, hLφ, hRφ, hQ₁, hQ₂]
     rw [metricInner_add_right, metricInner_sub_right, metricInner_smul_right,
-      metricInner_smul_right, metricInner_innerSL]
+      metricInner_smul_right, metricInner_pseudoInnerSL]
     ring
   rw [hkey] at hρ'Q
   have hQ₂i := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _ g₀)
@@ -1280,48 +1311,49 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
-    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+        TangentSpace I x →L[ℝ] ℝ) + s • h x)
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+          Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b))
       (Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.scalarCurvature x - 2 * Λ) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
         Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   refine ((hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two
     (k := k) hcov hh hφ hψ hK hhK hψK Λ gs hgs covs hcovs).add_const
     (Manifold.densityIntegral I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))
     ).congr_of_eventuallyEq ?_
   filter_upwards [hgs, hcovs] with s hs hcs
-  have hgK (x : M) (hx : x ∉ K) : (gs s).metric x = PseudoInnerProductSpace.innerSL := by
+  have hgK (x : M) (hx : x ∉ K) : (gs s).pseudoInner x = PseudoInnerProductSpace.pseudoInnerSL := by
     ext a b
     simp only [hs x, hhK x hx, add_apply, smul_apply, zero_apply, smul_zero, add_zero,
       coe_flatEquiv_apply]
-    exact (real_innerSL_apply a b).symm
+    exact (real_pseudoInnerSL_apply a b).symm
   have hi := Manifold.densityIntegrable_mul_volumeDensity_sub_mul_volumeDensity (k := k)
     (f := fun x ↦ φ x * (cov.scalarCurvature x - 2 * Λ))
     (f' := fun x ↦ (φ x + s * ψ x) *
       ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ))
-    (g := fun y ↦ PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y))
-    (g' := (gs s).metric) hK
+    (g := fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+    (g' := (gs s).pseudoInner) hK
     (fun x hx ↦ by
       rw [hψK x hx, mul_zero, add_zero, hcov.scalarCurvature_eq_of_eventuallyEq
-        ⟨(gs s).metric, (gs s).symm, (gs s).nondegenerate, (gs s).contMDiff.of_le one_le_two⟩
+        ⟨(gs s).pseudoInner, (gs s).symm, (gs s).nondegenerate, (gs s).contMDiff.of_le one_le_two⟩
         hcs (Filter.mem_of_superset (hK.isClosed.isOpen_compl.mem_nhds hx) hgK)])
     hgK
     (fun _ _ ↦ ((hφ.continuous.add (continuous_const.mul hψ)).mul
@@ -1330,7 +1362,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     (fun _ _ ↦ (hφ.continuous.mul ((continuous_scalarCurvature_of_two hcov).sub
       continuous_const)).continuousAt)
     (fun x _ ↦ ((gs s).contMDiff x).of_le zero_le_two)
-    fun _ _ ↦ (contMDiff_innerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+    fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   rw [← (Manifold.densityIntegrable_add_and_densityIntegral_add I
     (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring)
     (fun x L b ↦ by simp only [Manifold.volumeDensity_comp, smul_eq_mul]; ring) hi hint).2]
@@ -1390,32 +1422,33 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
     {φ ψ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hψ : Continuous ψ)
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) (hψK : ∀ x ∉ K, ψ x = 0) (Λ : ℝ)
     (gs : ℝ → ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
-    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).metric x =
-      (flatEquiv (TangentSpace I x) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x)
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+        TangentSpace I x →L[ℝ] ℝ) + s • h x)
     (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection)
     (hint : Manifold.DensityIntegrable I (fun x b ↦ φ x * (cov.scalarCurvature x - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) :
     HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦ (φ x + s * ψ x) *
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-          Manifold.volumeDensity (n := k + 1) I (gs s).metric x b))
+          Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b))
       (Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.scalarCurvature x - 2 * Λ) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) -
         Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.innerSL :
+            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) *
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
-            PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
+            PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b)) 0 := by
   have : IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := 3) (by norm_num)
   have h :=
     hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDensity_of_two hcov
-      (hh.of_le (by norm_num)) hφ hψ hK hhK hψK Λ (fun s ↦ ⟨(gs s).metric, (gs s).symm,
+      (hh.of_le (by norm_num)) hφ hψ hK hhK hψK Λ (fun s ↦ ⟨(gs s).pseudoInner, (gs s).symm,
       (gs s).nondegenerate, (gs s).contMDiff.of_le (by norm_num)⟩) hgs covs hcovs hint
   exact h
 

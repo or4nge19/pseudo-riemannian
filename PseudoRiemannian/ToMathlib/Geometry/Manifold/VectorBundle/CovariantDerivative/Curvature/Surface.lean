@@ -65,14 +65,14 @@ theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 
   let R₂ := ContinuousLinearMap.coeLM ℝ ∘ₗ (cov.curvatureTensor x).toLinearMap
   let R := R₂.compr₂ (ContinuousLinearMap.coeLM ℝ)
   obtain ⟨K, hK⟩ := LinearMap.BilinForm.exists_eq_constant_curvature_of_finrank_eq_two
-    (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := TangentSpace I x)).toBilinForm
+    (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I x)).toBilinForm
     toBilinForm_isSymm toBilinForm_nondegenerate hdim R
     (fun u ↦ by ext w; exact congrArg (fun A ↦ A w) (cov.curvatureTensor_self x u))
     (fun u v w z ↦ by
-      simpa [R, R₂, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] using
+      simpa [R, R₂, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] using
         hcov.inner_curvatureTensor x u v w z)
   have hR : cov.HasConstantCurvatureAt K x := by
-    simpa [HasConstantCurvatureAt, R, R₂, PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
+    simpa [HasConstantCurvatureAt, R, R₂, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
       using hK
   have hsc : cov.scalarCurvature x = K * 2 := by
     have h := hR.scalarCurvature_eq
@@ -86,12 +86,12 @@ theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 
 theorem curvatureTensor_eq_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2)
     (x : M) (u v w : TangentSpace I x) :
     cov.curvatureTensor x u v w = (cov.scalarCurvature x / 2) •
-      (inner ℝ v w • u - inner ℝ u w • v) :=
+      (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
   hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x u v w
 
 /-- On a surface `Ric = (scal / 2) g`, without a positivity or torsion assumption. -/
 theorem ricci_eq_smul_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
-    cov.ricci x = (cov.scalarCurvature x / 2) • PseudoInnerProductSpace.innerSL := by
+    cov.ricci x = (cov.scalarCurvature x / 2) • PseudoInnerProductSpace.pseudoInnerSL := by
   have h := (hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x).ricci_eq
   norm_num [hdim] at h
   exact h

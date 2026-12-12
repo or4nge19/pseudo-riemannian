@@ -64,16 +64,19 @@ example : IsKilling (𝓡 2)
 /-- The spatial unit vector `e₁`, a point of de Sitter space. -/
 @[expose] def e₁ : pseudosphere V 1 :=
   ⟨Pi.single (.inl 0) 1, by
-    simp [PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]⟩
+    simp [PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]⟩
 
 /-- The time unit vector `e_t`. -/
 @[expose] def eₜ : V := Pi.single (.inr ()) 1
 
-theorem inner_e₁_eₜ : inner ℝ (e₁ : V) eₜ = 0 := by
-  simp [e₁, eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]
+theorem inner_e₁_eₜ : pseudoInner ℝ (e₁ : V) eₜ = 0 := by
+  simp [e₁, eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]
 
-theorem inner_eₜ_eₜ : inner ℝ eₜ eₜ = -1 := by
-  simp [eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal]
+theorem inner_eₜ_eₜ : pseudoInner ℝ eₜ eₜ = -1 := by
+  simp [eₜ, PseudoInnerProductSpace.ofIndefiniteDiagonal_inner, indefiniteDiagonal,
+      -PseudoInnerProductSpace.pseudoInner_ofBilinForm]
 
 theorem hyperbola_mem (u : ℝ) :
     Real.cosh (1 * (u - 0)) • (e₁ : V) + Real.sinh (1 * (u - 0)) • eₜ ∈ pseudosphere V 1 :=

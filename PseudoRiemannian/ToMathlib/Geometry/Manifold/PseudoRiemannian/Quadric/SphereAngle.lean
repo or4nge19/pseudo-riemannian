@@ -70,7 +70,7 @@ theorem contMDiff_arccos_inner_sphere (e : V) (he : ‖e‖ = 1) {c : ℝ} (hc :
 theorem mvfderiv_arccos_inner_sphere_sq_le (e : V) (he : ‖e‖ = 1) {c : ℝ} (hc : |c| < 1)
     (x : Metric.sphere (0 : V) 1) (w : TangentSpace (𝓡 n) x) :
     mvfderiv (𝓡 n) (fun x : Metric.sphere (0 : V) 1 ↦ arccos (c * inner ℝ e (x : V))) x w ^ 2 ≤
-      inner ℝ w w := by
+      pseudoInner ℝ w w := by
   set u := inner ℝ e (x : V) with hu_def
   set w' := mvfderiv (𝓡 n) ((↑) : Metric.sphere (0 : V) 1 → V) x w with hw'_def
   have hx1 : ‖(x : V)‖ = 1 := norm_eq_of_mem_sphere x
@@ -83,7 +83,7 @@ theorem mvfderiv_arccos_inner_sphere_sq_le (e : V) (he : ‖e‖ = 1) {c : ℝ} 
       _ < 1 := by rw [mul_one]; exact hc
   have hperp : inner ℝ (x : V) w' = 0 :=
     (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_mvfderiv x w
-  have hinner : inner ℝ w w = inner ℝ w' w' :=
+  have hinner : pseudoInner ℝ w w = inner ℝ w' w' :=
     (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_metric x w w
   -- the derivative
   have hlin : ContDiff ℝ ∞ (fun y : V ↦ c * inner ℝ e y) :=

@@ -8,7 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ExistUnique
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
 
@@ -519,12 +519,12 @@ theorem exists_inner_mfderiv_exp_eq_of_eventually (hcov : cov.IsPseudoLeviCivita
     (hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt K x)
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (L : E →ₗ[ℝ] E') (hL : ∀ u w : E,
-      inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
-        inner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
+      pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
+        pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ r > (0 : ℝ), ∀ v ∈ ball (0 : E) r, ∀ a b : E,
-      inner ℝ (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L a))
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L a))
           (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L b)) =
-        inner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v a)
+        pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v a)
           (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v b) := by
   have : IsManifold I (2 + 1) M := by norm_num; infer_instance
   have : IsManifold I' (2 + 1) M' := by norm_num; infer_instance
@@ -608,12 +608,12 @@ theorem exists_inner_mfderiv_exp_eq (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) (hn' : 3 ≤ n') {K : ℝ}
     (hK : cov.HasConstantCurvature K) (hK' : cov'.HasConstantCurvature K) (p : M) (p' : M')
     (L : E →ₗ[ℝ] E') (hL : ∀ u w : E,
-      inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
-        inner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
+      pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
+        pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ r > (0 : ℝ), ∀ v ∈ ball (0 : E) r, ∀ a b : E,
-      inner ℝ (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L a))
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L a))
           (mfderiv 𝓘(ℝ, E') I' (fun u : E' ↦ cov'.exp ⟨p', u⟩) (L v) (L b)) =
-        inner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v a)
+        pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v a)
           (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) v b) :=
   hcov.exists_inner_mfderiv_exp_eq_of_eventually hcov' hn hn' (.of_forall hK) (.of_forall hK') L hL
 
@@ -629,11 +629,11 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
     (hK : ∀ᶠ x in 𝓝 p, cov.HasConstantCurvatureAt K x)
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (L : E ≃L[ℝ] E') (hL : ∀ u w : E,
-      inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
-        inner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
+      pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
+        pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = inner ℝ u w := by
+        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w := by
   have hn1 : 1 ≤ n := le_trans (by norm_num) hn
   have hn0 : (n : ℕ∞ω) ≠ 0 := by
     have : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn1
@@ -643,8 +643,8 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
   obtain ⟨r₁, hr₁, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp hn1 p
   obtain ⟨r₂, hr₂, Φ', hΦs', hΦ'⟩ := cov'.exists_partialDiffeomorph_exp hn1 p'
   have hiso' : ∀ v ∈ ball (0 : E) r₀, ∀ a b : E,
-      inner ℝ (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L a)) (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L b)) =
-        inner ℝ (mfderiv 𝓘(ℝ, E) I Φ v a) (mfderiv 𝓘(ℝ, E) I Φ v b) := by
+      pseudoInner ℝ (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L a)) (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L b)) =
+        pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I Φ v a) (mfderiv 𝓘(ℝ, E) I Φ v b) := by
     rw [hΦ, hΦ']
     exact hiso
   set Φ₀ := Φ.restrOpen (ball (0 : E) r₀) isOpen_ball with hΦ₀
@@ -688,8 +688,8 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
       filter_upwards [Φ.open_target.mem_nhds hxt] with y hy using Φ.right_inv hy
     rw [← mfderiv_comp_apply x hdΦ hdΦs, hev.mfderiv_eq, mfderiv_id]
     rfl
-  have htr : ∀ y : M, y = x → inner ℝ (show TangentSpace I y from u)
-      (show TangentSpace I y from w) = inner ℝ u w := by
+  have htr : ∀ y : M, y = x → pseudoInner ℝ (show TangentSpace I y from u)
+      (show TangentSpace I y from w) = pseudoInner ℝ u w := by
     rintro y rfl
     rfl
   rw [hchain u, hchain w]
@@ -704,11 +704,11 @@ theorem exists_isometric_partialDiffeomorph [IsManifold I' (n + 2) M']
     (hcov' : cov'.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {K : ℝ}
     (hK : cov.HasConstantCurvature K) (hK' : cov'.HasConstantCurvature K) (p : M) (p' : M')
     (L : E ≃L[ℝ] E') (hL : ∀ u w : E,
-      inner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
-        inner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
+      pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
+        pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = inner ℝ u w :=
+        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w :=
   hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn (.of_forall hK)
     (.of_forall hK') L hL
 
@@ -728,7 +728,7 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
     (hdim : Module.finrank ℝ E = Module.finrank ℝ E') (hidx : index I p = index I' p') :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = inner ℝ u w := by
+        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w := by
   have hfin : Module.finrank ℝ (TangentSpace I p) = Module.finrank ℝ (TangentSpace I' p') := hdim
   obtain ⟨L, hL⟩ := PseudoInnerProductSpace.exists_linearEquiv_inner_eq hfin hidx
   exact hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn hK hK'
@@ -745,7 +745,7 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq [IsManifold I' (n + 2) M
     (hidx : index I p = index I' p') :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
       ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        inner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = inner ℝ u w :=
+        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w :=
   hcov.exists_isometric_partialDiffeomorph_of_index_eq_of_eventually hcov' hn (.of_forall hK)
     (.of_forall hK') hdim hidx
 

@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoint
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Geometry.Manifold.Diffeomorph
@@ -95,21 +96,28 @@ pseudosphere, de Sitter space, anti-de Sitter space, hyperbolic space, quadric, 
 noncomputable section
 
 open Module Function Set Metric
-open scoped Manifold ContDiff RealInnerProductSpace Topology
+open scoped Manifold ContDiff Topology
+
+/-- The pseudo-inner product, written as Mathlib writes a real inner product. -/
+local notation "⟪" x ", " y "⟫" => pseudoInner ℝ x y
 
 /-- The pseudosphere `{v | ⟪v, v⟫ = c}`, a level set of the quadratic form `v ↦ ⟪v, v⟫`.
 
 For a pseudo-inner product space and `c ≠ 0` it is an analytic manifold
 (`pseudosphere.instIsManifold`); for an inner product space and `0 ≤ c` it is `sphere 0 √c`
-(`pseudosphere_eq_sphere`). Only `Inner ℝ V` is needed to state it. -/
-def pseudosphere (V : Type*) [Inner ℝ V] (c : ℝ) : Set V := {v | ⟪v, v⟫ = c}
+(`pseudosphere_eq_sphere`). -/
+def pseudosphere (V : Type*) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    [PseudoInnerProductSpace ℝ V] (c : ℝ) : Set V :=
+  {v | ⟪v, v⟫ = c}
 
 @[simp]
-lemma mem_pseudosphere {V : Type*} [Inner ℝ V] {c : ℝ} {v : V} :
+lemma mem_pseudosphere {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    [PseudoInnerProductSpace ℝ V] {c : ℝ} {v : V} :
     v ∈ pseudosphere V c ↔ ⟪v, v⟫ = c :=
   Iff.rfl
 
-lemma inner_coe_pseudosphere {V : Type*} [Inner ℝ V] {c : ℝ} (x : pseudosphere V c) :
+lemma inner_coe_pseudosphere {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    [PseudoInnerProductSpace ℝ V] {c : ℝ} (x : pseudosphere V c) :
     ⟪(x : V), x⟫ = c :=
   x.2
 
@@ -121,20 +129,20 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 /-- The quadratic form of a pseudo-inner product is analytic. -/
 lemma contDiff_inner_self {m : ℕ∞ω} : ContDiff ℝ m fun v : V ↦ ⟪v, v⟫ := by
-  simp only [← innerSL_apply (𝕜 := ℝ)]
-  exact (innerSL (𝕜 := ℝ) (E := V)).contDiff.clm_apply contDiff_id
+  simp only [← pseudoInnerSL_apply (𝕜 := ℝ)]
+  exact (pseudoInnerSL (𝕜 := ℝ) (E := V)).contDiff.clm_apply contDiff_id
 
 /-- The derivative of the quadratic form at `v` is `2 ⟪v, ·⟫`. -/
 lemma hasFDerivAt_inner_self (v : V) :
-    HasFDerivAt (fun w : V ↦ ⟪w, w⟫) (2 • innerSL (𝕜 := ℝ) v) v := by
-  have h := (innerSL (𝕜 := ℝ) (E := V)).hasFDerivAt.clm_apply (hasFDerivAt_id v)
-  simp only [innerSL_apply (𝕜 := ℝ)] at h
+    HasFDerivAt (fun w : V ↦ ⟪w, w⟫) (2 • pseudoInnerSL (𝕜 := ℝ) v) v := by
+  have h := (pseudoInnerSL (𝕜 := ℝ) (E := V)).hasFDerivAt.clm_apply (hasFDerivAt_id v)
+  simp only [pseudoInnerSL_apply (𝕜 := ℝ)] at h
   refine h.congr_fderiv (ContinuousLinearMap.ext fun w ↦ ?_)
-  simp [innerSL_apply (𝕜 := ℝ), inner_comm w v, two_smul]
+  simp [pseudoInnerSL_apply (𝕜 := ℝ), real_pseudoInner_comm v w, two_smul]
 
 /-- Membership in the kernel of `⟪x, ·⟫`, the tangent hyperplane of a pseudosphere at `x`. -/
-lemma mem_ker_innerSL {x u : V} : u ∈ (innerSL (𝕜 := ℝ) x).ker ↔ ⟪x, u⟫ = 0 := by
-  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, innerSL_apply]
+lemma mem_ker_pseudoInnerSL {x u : V} : u ∈ (pseudoInnerSL (𝕜 := ℝ) x).ker ↔ ⟪x, u⟫ = 0 := by
+  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, pseudoInnerSL_apply]
 
 end PseudoInnerProductSpace
 
@@ -147,16 +155,16 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 lemma smul_mem {a : ℝ} {v : V} (hv : v ∈ pseudosphere V c) :
     a • v ∈ pseudosphere V (a ^ 2 * c) := by
   rw [mem_pseudosphere] at hv ⊢
-  rw [PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hv]
+  rw [real_pseudoInner_smul_left, pseudoInner_smul_right, hv]
   ring
 
 /-- The splitting `V = ker ⟪x, ·⟫ ⊕ ℝ x` is orthogonal: the square of `u + t • x` is
 `⟪u, u⟫ + t ^ 2 * c`. -/
 lemma inner_add_smul_self {x u : V} (hx : ⟪x, x⟫ = c) (hu : ⟪x, u⟫ = 0) (t : ℝ) :
     ⟪u + t • x, u + t • x⟫ = ⟪u, u⟫ + t ^ 2 * c := by
-  have hu' : ⟪u, x⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact hu
-  simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-    PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, hx,
+  have hu' : ⟪u, x⟫ = 0 := by rw [real_pseudoInner_comm]; exact hu
+  simp only [pseudoInner_add_left, pseudoInner_add_right,
+    real_pseudoInner_smul_left, pseudoInner_smul_right, hx,
     hu, hu']
   ring
 
@@ -166,8 +174,8 @@ taken as the hyperboloid model of hyperbolic space. -/
 def sheet (e : V) : TopologicalSpace.Opens (pseudosphere V c) where
   carrier := {x | ⟪(x : V), e⟫ < 0}
   is_open' := isOpen_lt (by
-    simp only [PseudoInnerProductSpace.inner_comm _ e,
-      ← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
+    simp only [real_pseudoInner_comm e _,
+      ← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
     fun_prop) continuous_const
 
 @[simp]
@@ -181,31 +189,33 @@ variable [NeZero c]
 /-- The projection `y ↦ y - (⟪x, y⟫ / c) • x` of `V` onto the tangent hyperplane `ker ⟪x, ·⟫`,
 along `x`. -/
 def tangentProj (x : pseudosphere V c) :
-    V →L[ℝ] (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker :=
+    V →L[ℝ] (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker :=
   (ContinuousLinearMap.id ℝ V -
-      (c⁻¹ • PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).smulRight (x : V)).codRestrict _
+      (c⁻¹ • PseudoInnerProductSpace.pseudoInnerSL (𝕜 :=
+        ℝ) (x : V)).smulRight (x : V)).codRestrict _
     fun y ↦ by
-      rw [PseudoInnerProductSpace.mem_ker_innerSL]
+      rw [PseudoInnerProductSpace.mem_ker_pseudoInnerSL]
       simp only [FunLike.coe_sub, ContinuousLinearMap.coe_id', Pi.sub_apply, id_eq,
         ContinuousLinearMap.smulRight_apply, FunLike.coe_smul, Pi.smul_apply,
-        PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_smul_right,
-        PseudoInnerProductSpace.innerSL_apply, inner_coe_pseudosphere, smul_eq_mul]
+        pseudoInner_sub_right, pseudoInner_smul_right,
+        PseudoInnerProductSpace.pseudoInnerSL_apply, inner_coe_pseudosphere, smul_eq_mul]
       rw [mul_comm c⁻¹, inv_mul_cancel_right₀ (NeZero.ne c), sub_self]
 
 @[simp]
 lemma coe_tangentProj_apply (x : pseudosphere V c) (y : V) :
     (tangentProj x y : V) = y - (⟪(x : V), y⟫ / c) • (x : V) := by
-  simp [tangentProj, PseudoInnerProductSpace.innerSL_apply, div_eq_inv_mul]
+  simp [tangentProj, PseudoInnerProductSpace.pseudoInnerSL_apply, div_eq_inv_mul]
 
 variable (n : ℕ) [Fact (finrank ℝ V = n + 1)]
 
 /-- The tangent hyperplane `ker ⟪x, ·⟫` has dimension `n`. -/
-lemma finrank_ker_innerSL (x : pseudosphere V c) :
-    finrank ℝ ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker) = n := by
+lemma finrank_ker_pseudoInnerSL (x : pseudosphere V c) :
+    finrank ℝ ((PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker) = n := by
   have : FiniteDimensional ℝ V := .of_fact_finrank_eq_succ n
-  have hne : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V) : V →ₗ[ℝ] ℝ) ≠ 0 := fun h ↦
+  have hne : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V) : V →ₗ[ℝ] ℝ) ≠ 0 := fun h ↦
     NeZero.ne c <| by
-      simpa [PseudoInnerProductSpace.innerSL_apply, inner_coe_pseudosphere] using congr($h (x : V))
+      simpa [PseudoInnerProductSpace.pseudoInnerSL_apply,
+        inner_coe_pseudosphere] using congr($h (x : V))
   have h := Module.Dual.finrank_ker_add_one_of_ne_zero hne
   rw [Fact.out (p := finrank ℝ V = n + 1)] at h
   exact Nat.add_right_cancel h
@@ -213,16 +223,17 @@ lemma finrank_ker_innerSL (x : pseudosphere V c) :
 /-- A continuous linear identification of the tangent hyperplane `ker ⟪x, ·⟫` with the model
 space, chosen by dimension count. -/
 def tangentEquiv (x : pseudosphere V c) :
-    (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker ≃L[ℝ]
+    (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker ≃L[ℝ]
       EuclideanSpace ℝ (Fin n) :=
   haveI : FiniteDimensional ℝ V := .of_fact_finrank_eq_succ n
-  ContinuousLinearEquiv.ofFinrankEq (by rw [finrank_ker_innerSL n x, finrank_euclideanSpace_fin])
+  ContinuousLinearEquiv.ofFinrankEq (by rw [finrank_ker_pseudoInnerSL n x,
+    finrank_euclideanSpace_fin])
 
 /-- The model space carried onto the tangent hyperplane `ker ⟪x, ·⟫` of `V` by `tangentEquiv`:
 the linear part of the inverse graph chart, and the differential of the inclusion
 (`mvfderiv_coe_pseudosphere`). -/
 def tangentEmbedding (x : pseudosphere V c) : EuclideanSpace ℝ (Fin n) →L[ℝ] V :=
-  ((PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker).subtypeL ∘L
+  ((PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker).subtypeL ∘L
     ((tangentEquiv n x).symm : EuclideanSpace ℝ (Fin n) →L[ℝ] _)
 
 lemma tangentEmbedding_apply (x : pseudosphere V c) (w : EuclideanSpace ℝ (Fin n)) :
@@ -231,14 +242,14 @@ lemma tangentEmbedding_apply (x : pseudosphere V c) (w : EuclideanSpace ℝ (Fin
 
 lemma inner_tangentEmbedding (x : pseudosphere V c) (w : EuclideanSpace ℝ (Fin n)) :
     ⟪(x : V), tangentEmbedding n x w⟫ = 0 :=
-  PseudoInnerProductSpace.mem_ker_innerSL.mp ((tangentEquiv n x).symm w).2
+  PseudoInnerProductSpace.mem_ker_pseudoInnerSL.mp ((tangentEquiv n x).symm w).2
 
 lemma injective_tangentEmbedding (x : pseudosphere V c) : Injective (tangentEmbedding n x) :=
   Subtype.val_injective.comp (tangentEquiv n x).symm.injective
 
 lemma range_tangentEmbedding (x : pseudosphere V c) :
     (tangentEmbedding n x).range =
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker := by
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker := by
   ext v
   refine ⟨?_, fun hv ↦ ⟨tangentEquiv n x ⟨v, hv⟩, by simp [tangentEmbedding_apply]⟩⟩
   rintro ⟨w, rfl⟩
@@ -300,7 +311,7 @@ lemma graphChartRadicand_graphChartFun (x : pseudosphere V c) {y : V}
       / c = (⟪(x : V), y⟫ / c) ^ 2 := by
   set t := ⟪(x : V), y⟫ / c with ht
   have hxu : ⟪(x : V), y - t • (x : V)⟫ = 0 := by
-    rw [PseudoInnerProductSpace.inner_sub_right, PseudoInnerProductSpace.inner_smul_right,
+    rw [pseudoInner_sub_right, pseudoInner_smul_right,
       inner_coe_pseudosphere, ht]
     field_simp [NeZero.ne c]
     ring
@@ -381,7 +392,7 @@ def graphChart (x : pseudosphere V c) :
     rw [coe_graphChartInv_of_mem n x (graphChartInvFun_mem n x (le_of_lt hw)), graphChartInvFun,
       map_add, map_smul, graphChartFun_tangentEmbedding, graphChartFun_self, smul_zero, add_zero]
   open_source := isOpen_lt continuous_const <| by
-    simp only [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
+    simp only [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
     fun_prop
   open_target := isOpen_lt continuous_const (contDiff_graphChartRadicand n x (m := 0)).continuous
   continuousOn_toFun := ((graphChartFun n x).continuous.comp continuous_subtype_val).continuousOn
@@ -500,7 +511,7 @@ theorem mvfderiv_coe_pseudosphere (x : pseudosphere V c) :
 /-- The differential of the inclusion at `x` has range the tangent hyperplane `ker ⟪x, ·⟫`. -/
 theorem range_mvfderiv_subtypeVal_pseudosphere (x : pseudosphere V c) :
     (mvfderiv (𝓡 n) ((↑) : pseudosphere V c → V) x).range =
-      (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (x : V)).ker := by
+      (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (x : V)).ker := by
   rw [mvfderiv_coe_pseudosphere]
   exact range_tangentEmbedding n x
 
@@ -529,8 +540,8 @@ def smulDiffeomorph {c' : ℝ} [NeZero c'] {a : ℝ} (ha : a ≠ 0) (h : c' = a 
     rw [h]
     exact smul_mem y.2
   invFun := codRestrict (fun z : pseudosphere V c' ↦ a⁻¹ • (z : V)) _ fun z ↦ by
-    rw [mem_pseudosphere, PseudoInnerProductSpace.real_inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right, inner_coe_pseudosphere, h]
+    rw [mem_pseudosphere, real_pseudoInner_smul_left,
+      pseudoInner_smul_right, inner_coe_pseudosphere, h]
     field_simp
   left_inv y := Subtype.ext (inv_smul_smul₀ ha (y : V))
   right_inv z := Subtype.ext (smul_inv_smul₀ ha (z : V))
@@ -549,15 +560,16 @@ lemma coe_smulDiffeomorph_apply {c' : ℝ} [NeZero c'] {a : ℝ} (ha : a ≠ 0) 
 omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
 /-- A map preserving the form maps each pseudosphere to itself. -/
 theorem mapsTo_of_isOrthogonal {f : V → V}
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     MapsTo f (pseudosphere V c) (pseudosphere V c) := fun v hv ↦ by
   rw [mem_pseudosphere] at hv ⊢
-  rw [← PseudoInnerProductSpace.innerSL_apply, ← hv, ← PseudoInnerProductSpace.innerSL_apply]
+  rw [← PseudoInnerProductSpace.pseudoInnerSL_apply, ← hv,
+    ← PseudoInnerProductSpace.pseudoInnerSL_apply]
   exact hf v v
 
 /-- The restriction of a linear isometry to a pseudosphere is analytic. -/
 theorem contMDiff_mapsTo_restrict {f : V →L[ℝ] V}
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f)
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f)
     {m : ℕ∞ω} :
     ContMDiff (𝓡 n) (𝓡 n) m
       ((mapsTo_of_isOrthogonal hf).restrict f (pseudosphere V c) (pseudosphere V c)) :=
@@ -567,11 +579,11 @@ theorem contMDiff_mapsTo_restrict {f : V →L[ℝ] V}
 omit [NeZero c] [Fact (finrank ℝ V = n + 1)] in
 /-- A linear map preserving the nondegenerate form is injective. -/
 theorem injective_of_isOrthogonal {f : V →ₗ[ℝ] V}
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     Injective f :=
   (injective_iff_map_eq_zero f).mpr fun v hv ↦
-    PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ by
-      rw [← PseudoInnerProductSpace.innerSL_apply]
+    PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ by
+      rw [← PseudoInnerProductSpace.pseudoInnerSL_apply]
       have h := hf v w
       simp only [ContinuousLinearMap.toBilinForm_apply, hv, map_zero] at h
       exact h.symm
@@ -583,12 +595,12 @@ nondegenerate form is injective, hence invertible in finite dimension, and its i
 the form as well. It is an isometry of the induced metric
 (`PseudoRiemannian.isIsometricImmersion_diffeomorphOfIsOrthogonal`). -/
 def diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     Diffeomorph (𝓡 n) (𝓡 n) (pseudosphere V c) (pseudosphere V c) ω :=
   haveI : FiniteDimensional ℝ V := .of_fact_finrank_eq_succ n
   let e := LinearEquiv.ofInjectiveEndo (f : V →ₗ[ℝ] V) (injective_of_isOrthogonal hf)
   let g : V →L[ℝ] V := LinearMap.toContinuousLinearMap (e.symm : V →ₗ[ℝ] V)
-  have hg : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal g :=
+  have hg : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal g :=
     fun v w ↦ by
       have h := hf (e.symm v) (e.symm w)
       have hv : f (e.symm v) = v := e.apply_symm_apply v
@@ -604,7 +616,7 @@ def diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
 
 @[simp]
 lemma coe_diffeomorphOfIsOrthogonal_apply (f : V →L[ℝ] V)
-    (hf : (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f)
+    (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f)
     (y : pseudosphere V c) : (diffeomorphOfIsOrthogonal n f hf y : V) = f y :=
   rfl
 
@@ -663,7 +675,8 @@ lemma skewField_apply (A : V →L[ℝ] V) (x : pseudosphere V c) :
 /-- The field `skewField n A` is `A`: for skew-adjoint `A`, the inclusion carries it to
 `x ↦ A x`. -/
 theorem mvfderiv_coe_skewField {A : V →L[ℝ] V}
-    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).toBilinForm A)
+    (hA : LinearMap.IsSkewAdjoint (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
+      V)).toBilinForm A)
     (x : pseudosphere V c) :
     mvfderiv (𝓡 n) ((↑) : pseudosphere V c → V) x (skewField n A x) = A x :=
   mvfderiv_coe_graphChartFun_of_inner_eq_zero
@@ -682,8 +695,8 @@ theorem contMDiff_graphChartFun_section {m : ℕ∞ω} {Z : pseudosphere V c →
   rw [Bundle.contMDiffAt_section_iff]
   have hι : ContMDiff (𝓡 n) 𝓘(ℝ, V) m ((↑) : pseudosphere V c → V) := contMDiff_coe_pseudosphere
   have hin : ContMDiff (𝓡 n) 𝓘(ℝ) m (fun y : pseudosphere V c ↦ ⟪(y : V), Z y⟫) := by
-    simp only [← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
-    exact (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)).contDiff.contMDiff.comp hι
+    simp only [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
+    exact (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).contDiff.contMDiff.comp hι
       |>.clm_apply hZ
   have hsmooth : ContMDiffAt (𝓡 n) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) m
       (fun y : pseudosphere V c ↦ graphChartFun n x₀ (Z y - (⟪(y : V), Z y⟫ / c) • (y : V))) x₀ :=
@@ -712,7 +725,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
 /-- In an inner product space the pseudosphere of `c ≥ 0` is the sphere of radius `√c`. -/
 theorem pseudosphere_eq_sphere {c : ℝ} (hc : 0 ≤ c) : pseudosphere E c = sphere (0 : E) √c := by
   ext v
-  rw [mem_pseudosphere, mem_sphere_zero_iff_norm, real_inner_self_eq_norm_sq]
+  rw [mem_pseudosphere, mem_sphere_zero_iff_norm, pseudoInner_eq_inner, real_inner_self_eq_norm_sq]
   constructor
   · rintro rfl
     exact (Real.sqrt_sq (norm_nonneg v)).symm
@@ -725,7 +738,8 @@ theorem pseudosphere_one_eq_sphere : pseudosphere E 1 = sphere (0 : E) 1 := by
 /-- In an inner product space the pseudosphere of `c < 0` is empty. -/
 theorem pseudosphere_eq_empty {c : ℝ} (hc : c < 0) : pseudosphere E c = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun v hv ↦
-    (real_inner_self_nonneg (x := v)).not_gt (by rwa [mem_pseudosphere.mp hv])
+    (real_inner_self_nonneg (x := v)).not_gt (by rwa [← pseudoInner_eq_inner,
+      mem_pseudosphere.mp hv])
 
 variable [Fact (finrank ℝ E = n + 1)]
 
@@ -784,17 +798,17 @@ lemma exists_posDef_add_orthogonal_nonpos :
   obtain ⟨P, hP, hpos⟩ := exists_finrank_eq_sigPos_and_posDef (toQuadraticForm V)
   have hpos' : ∀ u ∈ P, u ≠ 0 → 0 < ⟪u, u⟫ := fun u hu hu0 ↦ by
     simpa using hpos ⟨u, hu⟩ (by simpa using hu0)
-  set B := (innerSL (𝕜 := ℝ) (E := V)).toBilinForm
+  set B := (pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm
   have hnd : (B.restrict P).Nondegenerate := by
     constructor
     · intro x hx
       by_contra hx0
       exact (hpos' x x.2 (by simpa using hx0)).ne' <| by
-        simpa [B, innerSL_apply (𝕜 := ℝ)] using hx x
+        simpa [B, pseudoInnerSL_apply (𝕜 := ℝ)] using hx x
     · intro x hx
       by_contra hx0
       exact (hpos' x x.2 (by simpa using hx0)).ne' <| by
-        simpa [B, innerSL_apply (𝕜 := ℝ)] using hx x
+        simpa [B, pseudoInnerSL_apply (𝕜 := ℝ)] using hx x
   have hcompl := LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate
     toBilinForm_isSymm.isRefl hnd
   refine ⟨P, hP, hpos', fun v ↦ ?_⟩
@@ -803,7 +817,7 @@ lemma exists_posDef_add_orthogonal_nonpos :
     exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
   have hw' : ∀ u' ∈ P, ⟪u', w⟫ = 0 := fun u' hu' ↦ by
-    simpa [B, innerSL_apply (𝕜 := ℝ)] using
+    simpa [B, pseudoInnerSL_apply (𝕜 := ℝ)] using
       (LinearMap.BilinForm.mem_orthogonal_iff.mp hw) u' hu'
   refine ⟨u, hu, w, rfl, hw', ?_⟩
   by_contra hneg
@@ -816,14 +830,14 @@ lemma exists_posDef_add_orthogonal_nonpos :
     rintro ⟨z, hz⟩ hz0
     obtain ⟨u', hu', y, hy, rfl⟩ := Submodule.mem_sup.mp hz
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
-    have hwu : ⟪w, u'⟫ = 0 := by rw [inner_comm]; exact hw' u' hu'
-    simp only [QuadraticMap.restrict_apply, toQuadraticForm_apply, inner_add_left,
-      inner_add_right, real_inner_smul_left, inner_smul_right, hw' u' hu', hwu]
+    have hwu : ⟪w, u'⟫ = 0 := by rw [real_pseudoInner_comm]; exact hw' u' hu'
+    simp only [QuadraticMap.restrict_apply, toQuadraticForm_apply, pseudoInner_add_left,
+      pseudoInner_add_right, real_pseudoInner_smul_left, pseudoInner_smul_right, hw' u' hu', hwu]
     by_cases hu0 : u' = 0
     · have ha : a ≠ 0 := by
         rintro rfl
         exact hz0 (by simp [hu0])
-      simp only [hu0, inner_zero_left, mul_zero, zero_add]
+      simp only [hu0, pseudoInner_zero_left, mul_zero, zero_add]
       nlinarith [mul_pos (mul_self_pos.mpr ha) hneg]
     · nlinarith [hpos' u' hu' hu0, mul_self_nonneg a, sq_nonneg a]
   have := le_sigPos_of_posDef _ hposdef
@@ -840,15 +854,15 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 /-- Pseudospheres are symmetric under `v ↦ -v`. -/
 lemma neg_mem {v : V} (hv : v ∈ pseudosphere V c) : -v ∈ pseudosphere V c := by
-  rw [mem_pseudosphere, PseudoInnerProductSpace.inner_neg_left,
-    PseudoInnerProductSpace.inner_neg_right, neg_neg]
+  rw [mem_pseudosphere, pseudoInner_neg_left,
+    pseudoInner_neg_right, neg_neg]
   exact hv
 
 /-- Rescaling a vector of positive square onto the pseudosphere of `c > 0`. -/
 lemma smul_mem_of_inner_self_pos (hc : 0 < c) {u : V} (hu : 0 < ⟪u, u⟫) :
     √(c / ⟪u, u⟫) • u ∈ pseudosphere V c := by
-  rw [mem_pseudosphere, PseudoInnerProductSpace.real_inner_smul_left,
-    PseudoInnerProductSpace.inner_smul_right, ← mul_assoc,
+  rw [mem_pseudosphere, real_pseudoInner_smul_left,
+    pseudoInner_smul_right, ← mul_assoc,
     Real.mul_self_sqrt (div_nonneg hc.le hu.le), div_mul_cancel₀ _ hu.ne']
 
 /-- In a subspace `P` where the form is positive definite, two points of the pseudosphere of
@@ -862,9 +876,9 @@ lemma joinedIn_of_posDef {P : Submodule ℝ V} (hP : ∀ u ∈ P, u ≠ 0 → 0 
     rintro t - hzt
     have h1 : (1 - t) • u = -(t • u') := eq_neg_of_add_eq_zero_left hzt
     have h2 := congrArg (fun v ↦ ⟪v, v⟫) h1
-    simp only [PseudoInnerProductSpace.real_inner_smul_left,
-      PseudoInnerProductSpace.inner_smul_right, PseudoInnerProductSpace.inner_neg_left,
-      PseudoInnerProductSpace.inner_neg_right, huc, huc'] at h2
+    simp only [real_pseudoInner_smul_left,
+      pseudoInner_smul_right, pseudoInner_neg_left,
+      pseudoInner_neg_right, huc, huc'] at h2
     have ht : t = 1 / 2 := by
       have h3 : (1 - 2 * t) * c = 0 := by linear_combination h2
       rcases mul_eq_zero.mp h3 with h | h
@@ -893,10 +907,10 @@ is joined in it to `√(c / ⟪u, u⟫) • u` by shrinking `w`. -/
 lemma joinedIn_smul_of_inner_eq_zero (hc : 0 < c) {u w : V} (huw : ⟪u, w⟫ = 0)
     (hww : ⟪w, w⟫ ≤ 0) (hx : u + w ∈ pseudosphere V c) :
     JoinedIn (pseudosphere V c) (u + w) (√(c / ⟪u, u⟫) • u) := by
-  have hwu : ⟪w, u⟫ = 0 := by rw [PseudoInnerProductSpace.inner_comm]; exact huw
+  have hwu : ⟪w, u⟫ = 0 := by rw [real_pseudoInner_comm]; exact huw
   have hsq (a b : ℝ) : ⟪a • u + b • w, a • u + b • w⟫ = a ^ 2 * ⟪u, u⟫ + b ^ 2 * ⟪w, w⟫ := by
-    simp only [PseudoInnerProductSpace.inner_add_left, PseudoInnerProductSpace.inner_add_right,
-      PseudoInnerProductSpace.real_inner_smul_left, PseudoInnerProductSpace.inner_smul_right, huw,
+    simp only [pseudoInner_add_left, pseudoInner_add_right,
+      real_pseudoInner_smul_left, pseudoInner_smul_right, huw,
       hwu]
     ring
   have hxx : ⟪u, u⟫ + ⟪w, w⟫ = c := by
@@ -940,7 +954,7 @@ theorem isPathConnected_pseudosphere (hc : 0 < c) (hV : 2 ≤ PseudoInnerProduct
     by_cases hne : u' = -u
     · have hu0 : u ≠ 0 := by
         rintro rfl
-        rw [mem_pseudosphere, PseudoInnerProductSpace.inner_zero_left] at huc
+        rw [mem_pseudosphere, pseudoInner_zero_left] at huc
         exact hc.ne huc
       obtain ⟨v, hvP, hvu⟩ : ∃ v ∈ P, v ∉ ℝ ∙ u := by
         by_contra! h
@@ -1001,23 +1015,23 @@ theorem isConnected_pseudosphere_iff (hc : 0 < c) :
       obtain ⟨a, ha⟩ := hspan ⟨u, hu⟩
       have hua : u = a • (e : V) := (congrArg Subtype.val ha).symm
       have hwe : ⟪w, e⟫ = 0 := by
-        rw [PseudoInnerProductSpace.inner_comm]
+        rw [real_pseudoInner_comm]
         exact hw e e.2
-      rw [PseudoInnerProductSpace.inner_add_left, hwe, add_zero, hua,
-        PseudoInnerProductSpace.real_inner_smul_left] at hxe
+      rw [pseudoInner_add_left, hwe, add_zero, hua,
+        real_pseudoInner_smul_left] at hxe
       have ha0 : a = 0 := (mul_eq_zero.mp hxe).resolve_right hee.ne'
       exact hpart hx rfl hww (by rw [hua, ha0, zero_smul])
     have hcont : Continuous fun x : V ↦ ⟪x, e⟫ := by
-      simp only [PseudoInnerProductSpace.inner_comm _ (e : V),
-        ← PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
+      simp only [real_pseudoInner_comm (e : V) _,
+        ← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
       fun_prop
     have hp := smul_mem_of_inner_self_pos hc hee
     have hs : 0 < √(c / ⟪(e : V), e⟫) := Real.sqrt_pos.mpr (div_pos hc hee)
     obtain ⟨x, hx, hx0⟩ :=
       h.isPreconnected.intermediate_value (pseudosphere.neg_mem hp) hp hcont.continuousOn
         (show (0 : ℝ) ∈ Icc _ _ by
-          simp only [PseudoInnerProductSpace.inner_neg_left,
-            PseudoInnerProductSpace.real_inner_smul_left, mem_Icc, Left.neg_nonpos_iff]
+          simp only [pseudoInner_neg_left,
+            real_pseudoInner_smul_left, mem_Icc, Left.neg_nonpos_iff]
           exact ⟨by positivity, by positivity⟩)
     exact hg x hx hx0
 
@@ -1026,17 +1040,7 @@ form `-⟪·, ·⟫`, whose coindex is the index. In a Lorentzian space it is di
 anti-de Sitter pseudosphere, of index `2`, is connected. -/
 theorem isConnected_pseudosphere_iff_of_neg (hc : c < 0) :
     IsConnected (pseudosphere V c) ↔ 2 ≤ PseudoInnerProductSpace.index V := by
-  have key := @isConnected_pseudosphere_iff V _ _
-    { toInner := ⟨fun v w ↦ -⟪v, w⟫⟩
-      innerSL := -PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (E := V)
-      inner_eq_innerSL := fun v w ↦ by
-        simp [PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)]
-      innerSL_conj_symm := fun v w ↦ by
-        simp [PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ),
-          PseudoInnerProductSpace.inner_comm v w]
-      innerSL_nondegenerate := fun v hv ↦
-        PseudoInnerProductSpace.eq_zero_of_inner_eq_zero (𝕜 := ℝ) fun w ↦ by
-          simpa [PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ)] using hv w }
+  have key := @isConnected_pseudosphere_iff V _ _ (PseudoInnerProductSpace.neg ℝ V)
     _ (-c) (neg_pos.mpr hc)
   convert key using 2
   · ext v

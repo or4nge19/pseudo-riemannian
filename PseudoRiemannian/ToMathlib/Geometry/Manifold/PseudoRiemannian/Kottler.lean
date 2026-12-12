@@ -70,7 +70,7 @@ section StaticBase
 
 variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p)]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ} {f : ℝ → ℝ}
-  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+  (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
     g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
   (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v = -(f p.2 * (u.1 * v.1)) + u.2 * v.2 / f p.2)
 
@@ -93,7 +93,7 @@ theorem gradient_snd_of_static_opens (p : U) :
 
 /-- The radial coordinate has gradient square `f`: `⟪grad r, grad r⟫ = f(r)`. -/
 theorem inner_gradient_snd_of_static_opens (p : U) :
-    inner ℝ (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p)
+    pseudoInner ℝ (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p)
         (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p) = f p.1.2 := by
   have h0 := ne_zero_of_static_opens hg hgs p
   rw [gradient_snd_of_static_opens hg hgs p, hg, ContinuousLinearEquiv.apply_symm_apply,
@@ -120,7 +120,7 @@ public section
 theorem hessian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     (cov.hessian (trivial 𝓘(ℝ, ℝ × ℝ) U ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :
         TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) =
-      (deriv f p.1.2 / 2) • PseudoInnerProductSpace.innerSL := by
+      (deriv f p.1.2 / 2) • PseudoInnerProductSpace.pseudoInnerSL := by
   have h0 (q : ℝ × ℝ) (hq : q ∈ U) : f q.2 ≠ 0 := ne_zero_of_static_opens hg hgs ⟨q, hq⟩
   have hd : fderiv ℝ (Prod.snd : ℝ × ℝ → ℝ) = fun _ ↦ ContinuousLinearMap.snd ℝ ℝ ℝ :=
     funext fun _ ↦ fderiv_snd
@@ -128,8 +128,8 @@ theorem hessian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p
   have h := hcov.hessian_coord_opens hg (φ := Prod.snd) (x := p) contDiffAt_snd
     (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p w)
   simp only [ContinuousLinearEquiv.symm_apply_apply] at h
-  have hi : (PseudoInnerProductSpace.innerSL : TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ]
-      TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) u w = inner ℝ u w := innerSL_apply u w
+  have hi : (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ]
+      TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) u w = pseudoInner ℝ u w := pseudoInnerSL_apply u w
   simp only [smul_apply, smul_eq_mul, hi]
   rw [h, christoffel_of_static hgs U.isOpen hf h0 p.2, hd, fderiv_const_apply, hg, hgs p p.2]
   simp only [zero_apply, coe_snd', zero_sub]
@@ -146,7 +146,7 @@ theorem laplacian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) 
     (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p : TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ]
       TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) = _
   rw [hcov.hessian_snd_of_static_opens hg hgs hf p, PseudoInnerProductSpace.metricTrace_smul,
-    PseudoInnerProductSpace.metricTrace_innerSL,
+    PseudoInnerProductSpace.metricTrace_pseudoInnerSL,
     show finrank ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ) p) = 2 from
       (by simp [Module.finrank_prod] : finrank ℝ (ℝ × ℝ) = 2)]
   push_cast
@@ -225,7 +225,7 @@ black hole for `Λ < 0`. The hypotheses force `f ≠ 0` on `U` (`ne_zero_of_stat
 `f ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
 statement is vacuous. -/
 theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
-    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v =
       -((k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))) * (u.1 * v.1)) +
@@ -233,7 +233,7 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
     (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = n + 1)
-    (hRicF : ∀ q : F, covF.ricci q = (n * k) • PseudoInnerProductSpace.innerSL) :
+    (hRicF : ∀ q : F, covF.ricci q = (n * k) • PseudoInnerProductSpace.pseudoInnerSL) :
     cov.IsEinsteinVacuum Λ := by
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
@@ -307,7 +307,7 @@ Schwarzschild–de Sitter (`Λ > 0`), Schwarzschild (`Λ = 0`) and Schwarzschild
 vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for all other
 parameters the region `{r > 0, f(r) ≠ 0}` is nonempty (`exists_kottler_ne_zero_iff`). -/
 theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
-    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), inner ℝ u v =
+    (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v =
       -((k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3) * (u.1 * v.1)) +
@@ -315,7 +315,7 @@ theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
     (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = 2)
-    (hRicF : ∀ q : F, covF.ricci q = k • PseudoInnerProductSpace.innerSL) :
+    (hRicF : ∀ q : F, covF.ricci q = k • PseudoInnerProductSpace.pseudoInnerSL) :
     cov.IsEinsteinVacuum Λ := by
   have e (r : ℝ) : k - 2 * m / r - Λ * r ^ 2 / 3 =
       k - 2 * m / r ^ 1 - 2 * Λ * r ^ 2 / ((((1 : ℕ) : ℝ) + 1) * (((1 : ℕ) : ℝ) + 2)) := by

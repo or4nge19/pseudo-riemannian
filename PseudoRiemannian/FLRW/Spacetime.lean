@@ -228,7 +228,7 @@ theorem deformedData_eq_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) 
       CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
         (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole)) :
-    (deformedMetric ha.ne' hψ q).metric x = (roundMetric ha.ne').metric x ∧
+    (deformedMetric ha.ne' hψ q).pseudoInner x = (roundMetric ha.ne').pseudoInner x ∧
       deformedShear ha.ne' hψ q p x = 0 ∧ deformedDensity ha.ne' hψ Λ G H₀ q p x = ρ₀ ∧
       deformedCurrent ha.ne' hψ G q p x = 0 := by
   have hx := h.arccos_le_conformalHorizon_of_causalRel ha hΛ hGρ ht hc

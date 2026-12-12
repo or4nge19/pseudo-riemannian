@@ -45,7 +45,7 @@ The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
   `scal ↦ scal / c`.
 * `CovariantDerivative.einsteinTensor_rescaleMetric`, `einsteinTensor_negMetric`: `G` is
   invariant.
-* `CovariantDerivative.smul_innerSL_rescaleMetric`: `Λ (c g) = (c Λ) g`.
+* `CovariantDerivative.smul_pseudoInnerSL_rescaleMetric`: `Λ (c g) = (c Λ) g`.
 * `CovariantDerivative.isEinsteinVacuum_rescaleMetric_iff`, `isEinsteinVacuum_negMetric_iff`,
   `satisfiesEinstein_rescaleMetric_iff`, `satisfiesEinstein_negMetric_iff`: the precise
   transformation of Einstein's equation.
@@ -86,13 +86,21 @@ end
 
 /-- The negated metric has index the coindex of the metric. -/
 theorem index_negMetric (x : M) :
-    (letI := negMetric I M; index I x) = coindex I x :=
-  PseudoInnerProductSpace.index_neg
+    (letI := negMetric I M; index I x) = coindex I x := by
+  have h := PseudoInnerProductSpace.toQuadraticForm_rescale (V := TangentSpace I x) (-1)
+  have hneg : ((-1 : ℝ) • PseudoInnerProductSpace.toQuadraticForm (TangentSpace I x)) =
+      -PseudoInnerProductSpace.toQuadraticForm (TangentSpace I x) :=
+    QuadraticMap.ext fun v ↦ by simp
+  exact (congrArg sigNeg (h.trans hneg)).trans sigNeg_neg
 
 /-- The negated metric has coindex the index of the metric. -/
 theorem coindex_negMetric (x : M) :
-    (letI := negMetric I M; coindex I x) = index I x :=
-  PseudoInnerProductSpace.coindex_neg
+    (letI := negMetric I M; coindex I x) = index I x := by
+  have h := PseudoInnerProductSpace.toQuadraticForm_rescale (V := TangentSpace I x) (-1)
+  have hneg : ((-1 : ℝ) • PseudoInnerProductSpace.toQuadraticForm (TangentSpace I x)) =
+      -PseudoInnerProductSpace.toQuadraticForm (TangentSpace I x) :=
+    QuadraticMap.ext fun v ↦ by simp
+  exact (congrArg sigPos (h.trans hneg)).trans sigPos_neg
 
 /-- The two Lorentzian conventions agree: `-g` is Lorentzian in the `(-, +, …, +)` sense
 exactly when `g` has coindex one, the `(+, -, …, -)` sense. -/
@@ -116,7 +124,7 @@ instance isContMDiffPseudoRiemannianBundle_rescaleMetric [IsManifold I 1 M] {n :
     IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _) := by
   obtain ⟨g, hg, hgi⟩ := h.exists_contMDiff
   have hgi' : ∀ (x : M) (v w : TangentSpace I x),
-      (letI := rescaleMetric I M c; inner ℝ v w) = (c • g) x v w :=
+      (letI := rescaleMetric I M c; pseudoInner ℝ v w) = (c • g) x v w :=
     fun x v w ↦ congrArg (c * ·) (hgi x v w)
   let _ := rescaleMetric I M c
   exact ⟨c • g, hg.const_smul_section, hgi'⟩
@@ -143,8 +151,8 @@ theorem isPseudoMetricCompatible_rescaleMetric_iff :
   rw [h₁, isPseudoMetricCompatible_iff]
   have key : ∀ {x : M} {X σ τ : Π y : M, TangentSpace I y},
       MDiffAt (T% σ) x → MDiffAt (T% τ) x →
-      mvfderiv I (fun y ↦ (letI := rescaleMetric I M c; inner ℝ (σ y) (τ y))) x (X x) =
-        c * mvfderiv I (fun y ↦ inner ℝ (σ y) (τ y)) x (X x) := by
+      mvfderiv I (fun y ↦ (letI := rescaleMetric I M c; pseudoInner ℝ (σ y) (τ y))) x (X x) =
+        c * mvfderiv I (fun y ↦ pseudoInner ℝ (σ y) (τ y)) x (X x) := by
     intro x X σ τ hσ hτ
     have h := const_smul_mfderiv (hσ.pseudoInner_bundle hτ) c
     exact congrArg (fun L ↦ L (X x)) h
@@ -159,6 +167,7 @@ theorem isPseudoMetricCompatible_rescaleMetric_iff :
     rw [key hσ hτ]
     change c * _ = c * _ + c * _
     rw [← mul_add, h hX hσ hτ]
+    rfl
 
 /-- The Levi-Civita property is invariant under constant rescaling, since torsion does not
 involve the metric (O'Neill, Lemma 3.64). -/
@@ -228,15 +237,16 @@ theorem einsteinTensor_rescaleMetric (x : M) :
 omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
 /-- The term `Λ (c g)` is `(c Λ) g`. -/
-theorem smul_innerSL_rescaleMetric (Λ : ℝ) (x : M) :
+theorem smul_pseudoInnerSL_rescaleMetric (Λ : ℝ) (x : M) :
     (letI := rescaleMetric I M c;
-      (Λ • PseudoInnerProductSpace.innerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) =
-      ((c * Λ) • PseudoInnerProductSpace.innerSL :
+      (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ]
+        ℝ)) =
+      ((c * Λ) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
   ext u v
   have h₁ := (letI := rescaleMetric I M c;
-    PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v)
-  have h₂ := PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v
+    PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v)
+  have h₂ := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
   simp only [smul_apply, smul_eq_mul]
   rw [h₁, h₂, PseudoInnerProductSpace.inner_rescale]
   ring
@@ -246,7 +256,7 @@ theorem smul_innerSL_rescaleMetric (Λ : ℝ) (x : M) :
 theorem isEinsteinVacuum_rescaleMetric_iff (Λ : ℝ) :
     (letI := rescaleMetric I M c; cov.IsEinsteinVacuum Λ) ↔ cov.IsEinsteinVacuum (c * Λ) := by
   refine forall_congr' fun x ↦ ?_
-  rw [einsteinTensor_rescaleMetric, smul_innerSL_rescaleMetric]
+  rw [einsteinTensor_rescaleMetric, smul_pseudoInnerSL_rescaleMetric]
 
 /-- Einstein's equation under rescaling: `G + Λ (c g) = κ T` is `G + (c Λ) g = κ T`, for the
 same stress-energy form `T`. -/
@@ -255,7 +265,7 @@ theorem satisfiesEinstein_rescaleMetric_iff (Λ κ : ℝ)
     (letI := rescaleMetric I M c; cov.SatisfiesEinstein Λ κ T) ↔
       cov.SatisfiesEinstein (c * Λ) κ T := by
   refine forall_congr' fun x ↦ ?_
-  rw [einsteinTensor_rescaleMetric, smul_innerSL_rescaleMetric]
+  rw [einsteinTensor_rescaleMetric, smul_pseudoInnerSL_rescaleMetric]
 
 /-- Negating the metric negates the scalar curvature: `scal(-g) = -scal(g)`. -/
 theorem scalarCurvature_negMetric (x : M) :

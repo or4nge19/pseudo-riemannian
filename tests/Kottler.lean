@@ -142,7 +142,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   letI := (base hU).toPseudoInnerProductSpace
   letI : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 2 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
-    ⟨(base hU).metric, (base hU).contMDiff, fun _ _ _ ↦ rfl⟩
+    ⟨(base hU).pseudoInner, (base hU).contMDiff, fun _ _ _ ↦ rfl⟩
   warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1) (radius U) (contMDiff_radius U)
     (radius_pos hU)
 
@@ -183,7 +183,7 @@ outside dimension two the vacuum equation is the Einstein condition
 theorem ricci_metric (hU : U ≤ lapseRegion m Λ) (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
     (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x =
-      Λ • PseudoInnerProductSpace.innerSL := by
+      Λ • PseudoInnerProductSpace.pseudoInnerSL := by
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   rw [(isEinsteinVacuum_iff_isEinstein (by simp)).1 (satisfiesEinstein_metric hU (V := V)) x]
   norm_num
@@ -283,12 +283,12 @@ theorem deriv_lapse_eq_zero_of_curvatureTensor_eq_zero (hU : U ≤ lapseRegion m
     ).hessian_snd_of_static_opens (Opens.inner_metricOfContDiffOn _ _ _ _ _)
     (fun q _ ↦ staticForm_apply _ q) (fun _ hp ↦ contDiffAt_lapse (pos_of_mem (hU hp)).ne') x.1
   have hL (a b : TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1) :
-      deriv (PseudoRiemannian.SdS.lapse m Λ) (x.1 : ℝ × ℝ).2 / 2 * inner ℝ a b = 0 :=
+      deriv (PseudoRiemannian.SdS.lapse m Λ) (x.1 : ℝ × ℝ).2 / 2 * pseudoInner ℝ a b = 0 :=
     (congrArg (fun L : TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1 →L[ℝ]
       TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1 →L[ℝ] ℝ ↦ L a b) hH).symm.trans
         (hessian_radius_eq_zero_of_curvatureTensor_eq_zero hU h a b)
   by_contra hF
-  exact (by simp : ((1, 0) : ℝ × ℝ) ≠ 0) (PseudoInnerProductSpace.eq_zero_of_inner_eq_zero
+  exact (by simp : ((1, 0) : ℝ × ℝ) ≠ 0) (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero
     (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ × ℝ) x.1) fun b ↦
       (mul_eq_zero.1 (hL (1, 0) b)).resolve_left (div_ne_zero hF two_ne_zero))
 

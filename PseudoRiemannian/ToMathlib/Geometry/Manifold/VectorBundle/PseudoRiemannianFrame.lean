@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Topology.VectorBundle.FiniteDimensional
 
@@ -59,19 +59,19 @@ theorem contMDiffOn_section_iff_inner_symmL_of_subset (e : Trivialization F (π 
     (V : ∀ x, E x) :
     ContMDiffOn IB (IB.prod 𝓘(ℝ, F)) n (fun x ↦ TotalSpace.mk' F x (V x)) s ↔
       ∀ w : F, ContMDiffOn IB 𝓘(ℝ, ℝ) n
-        (fun x ↦ inner ℝ (V x) (e.symmL ℝ x w)) s := by
+        (fun x ↦ pseudoInner ℝ (V x) (e.symmL ℝ x w)) s := by
   refine ⟨fun h w ↦ h.pseudoInner_bundle ((e.contMDiffOn_symmL_const w).mono hse), fun h ↦ ?_⟩
   have : ∀ x, T2Space (E x) := fun x ↦ FiberBundle.t2Space F E x
   have : ∀ x, FiniteDimensional ℝ (E x) := fun x ↦ VectorBundle.finiteDimensional ℝ F E x
   have hflat : ContMDiffOn IB (IB.prod 𝓘(ℝ, F →L[ℝ] ℝ)) n
       (fun x ↦ TotalSpace.mk' (F →L[ℝ] ℝ) (E := fun x ↦ E x →L[ℝ] ℝ) x
-        (PseudoInnerProductSpace.innerSL (𝕜 := ℝ) (V x))) s := by
+        (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (V x))) s := by
     refine e.contMDiffOn_hom_section_of_symmL_of_subset (F₂ := ℝ)
       (E₂ := Bundle.Trivial B ℝ) hs hse _ fun w x hx ↦ ?_
     rw [Bundle.contMDiffWithinAt_totalSpace_iff]
     exact ⟨contMDiffWithinAt_id, by
-      simpa [PseudoInnerProductSpace.innerSL_apply] using h w x hx⟩
-  simpa only [PseudoInnerProductSpace.sharpL_innerSL] using hflat.sharpL_bundle
+      simpa [PseudoInnerProductSpace.pseudoInnerSL_apply] using h w x hx⟩
+  simpa only [PseudoInnerProductSpace.sharpL_pseudoInnerSL] using hflat.sharpL_bundle
 
 /-- Metric pairings with a local frame detect smoothness on the frame domain, in every signature.
 -/
@@ -79,7 +79,7 @@ theorem contMDiffOn_section_iff_inner_symmL (e : Trivialization F (π F E))
     [MemTrivializationAtlas e] (V : ∀ x, E x) :
     ContMDiffOn IB (IB.prod 𝓘(ℝ, F)) n (fun x ↦ TotalSpace.mk' F x (V x)) e.baseSet ↔
       ∀ w : F, ContMDiffOn IB 𝓘(ℝ, ℝ) n
-        (fun x ↦ inner ℝ (V x) (e.symmL ℝ x w)) e.baseSet :=
+        (fun x ↦ pseudoInner ℝ (V x) (e.symmL ℝ x w)) e.baseSet :=
   e.contMDiffOn_section_iff_inner_symmL_of_subset e.open_baseSet subset_rfl V
 
 end Bundle.Trivialization
@@ -101,6 +101,6 @@ theorem isContMDiffPseudoRiemannianBundle (g : ContMDiffPseudoRiemannianMetric I
     letI : ∀ b : B, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace
     IsContMDiffPseudoRiemannianBundle IB n F E :=
   letI : ∀ b : B, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace
-  ⟨g.metric, g.contMDiff, fun _ _ _ ↦ rfl⟩
+  ⟨g.pseudoInner, g.contMDiff, fun _ _ _ ↦ rfl⟩
 
 end Bundle.ContMDiffPseudoRiemannianMetric

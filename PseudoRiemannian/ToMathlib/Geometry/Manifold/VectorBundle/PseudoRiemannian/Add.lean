@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
@@ -36,7 +36,6 @@ compact space, a continuous family of bilinear forms on a fixed normed space is 
 
 public section
 
-open Bundle
 open scoped Manifold ContDiff
 
 /-- A continuous family of bilinear forms on a compact space is uniformly bounded:
@@ -55,6 +54,8 @@ theorem ContinuousLinearMap.exists_abs_apply_self_le {X V : Type*} [TopologicalS
       exact mul_le_mul_of_nonneg_right ((hC x (Set.mem_univ x)).trans (le_max_left _ _))
         (sq_nonneg _)
 
+open Bundle
+
 namespace Bundle.ContMDiffPseudoRiemannianMetric
 
 variable
@@ -68,16 +69,16 @@ variable
 
 @[expose] public section
 
-/-- The `C^n` metric `b ↦ g.metric b + h b`, for a symmetric `C^n` field `h` of bilinear forms
+/-- The `C^n` metric `b ↦ g.pseudoInner b + h b`, for a symmetric `C^n` field `h` of bilinear forms
 such that the sum is nondegenerate. -/
 noncomputable def add
     (g : ContMDiffPseudoRiemannianMetric IB n F E)
     (h : Π b : B, E b →L[ℝ] E b →L[ℝ] ℝ) (hsymm : ∀ b v w, h b v w = h b w v)
     (hh : ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
       (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (h b)))
-    (hnd : ∀ b (v : E b), (∀ w, g.metric b v w + h b v w = 0) → v = 0) :
+    (hnd : ∀ b (v : E b), (∀ w, g.pseudoInner b v w + h b v w = 0) → v = 0) :
     ContMDiffPseudoRiemannianMetric IB n F E where
-  metric b := g.metric b + h b
+  pseudoInner b := g.pseudoInner b + h b
   symm b v w := by
     simp only [add_apply]
     rw [g.symm, hsymm]
@@ -93,8 +94,8 @@ theorem add_metric [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul �
     (hsymm : ∀ b v w, h b v w = h b w v)
     (hh : ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
       (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (h b)))
-    (hnd : ∀ b (v : E b), (∀ w, g.metric b v w + h b v w = 0) → v = 0) (b : B) :
-    (g.add h hsymm hh hnd).metric b = g.metric b + h b :=
+    (hnd : ∀ b (v : E b), (∀ w, g.pseudoInner b v w + h b v w = 0) → v = 0) (b : B) :
+    (g.add h hsymm hh hnd).pseudoInner b = g.pseudoInner b + h b :=
   rfl
 
 /-- A positive definite form is nondegenerate. -/
@@ -105,16 +106,17 @@ theorem nondegenerate_of_pos {V : Type*} [AddCommGroup V] [Module ℝ V] [Topolo
   exact (hA v h0).ne' (hv v)
 
 /-- A small multiple of a bounded field of forms keeps a metric positive definite: if `g` is
-positive definite at `b` and `|h b v v| ≤ C * g.metric b v v`, then `g.metric b + q • h b` is
-positive definite for `|q| * C < 1`. -/
-theorem add_smul_pos {b : B} (hg : ∀ v : E b, v ≠ 0 → 0 < g.metric b v v) {C q : ℝ}
-    (hC : ∀ v : E b, |h b v v| ≤ C * g.metric b v v) (hq : |q| * C < 1) (v : E b) (hv : v ≠ 0) :
-    0 < (g.metric b + q • h b) v v := by
+positive definite at `b` and `|h b v v| ≤ C * g.pseudoInner b v v`, then `g.pseudoInner b + q • h b`
+is positive definite for `|q| * C < 1`. -/
+theorem add_smul_pos {b : B} (hg : ∀ v : E b, v ≠ 0 → 0 < g.pseudoInner b v v) {C q : ℝ}
+    (hC : ∀ v : E b, |h b v v| ≤ C * g.pseudoInner b v v) (hq : |q| * C < 1) (v : E b) (hv : v ≠
+      0) :
+    0 < (g.pseudoInner b + q • h b) v v := by
   have hgv := hg v hv
-  have h1 : |q * h b v v| ≤ |q| * C * g.metric b v v := by
+  have h1 : |q * h b v v| ≤ |q| * C * g.pseudoInner b v v := by
     rw [abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hC v) (abs_nonneg q)
-  have h2 : -(q * h b v v) ≤ |q| * C * g.metric b v v := (neg_le_abs _).trans h1
+  have h2 : -(q * h b v v) ≤ |q| * C * g.pseudoInner b v v := (neg_le_abs _).trans h1
   simp only [add_apply, smul_apply, smul_eq_mul]
   nlinarith
 

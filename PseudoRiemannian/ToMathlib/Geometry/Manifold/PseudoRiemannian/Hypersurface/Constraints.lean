@@ -75,10 +75,10 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
 omit [DecidableEq ι] in
 /-- A vector is the sum of the basis weighted by its pairings with the metric dual basis. -/
 theorem eq_sum_inner_sharpL_coord (v : U) :
-    v = ∑ j, inner ℝ (sharpL U (LinearMap.toContinuousLinearMap (b.coord j))) v • b j := by
+    v = ∑ j, pseudoInner ℝ (sharpL U (LinearMap.toContinuousLinearMap (b.coord j))) v • b j := by
   conv_lhs => rw [← b.sum_repr v]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [inner_sharpL_left]
+  rw [pseudoInner_sharpL_left]
   rfl
 
 omit [DecidableEq ι] in
@@ -89,16 +89,16 @@ theorem sum_apply_sharpL_coord_comm (β : U →ₗ[ℝ] U →ₗ[ℝ] ℝ) :
       ∑ i, β (b i) (sharpL U (LinearMap.toContinuousLinearMap (b.coord i))) := by
   let d : ι → U := fun i ↦ sharpL U (LinearMap.toContinuousLinearMap (b.coord i))
   show ∑ i, β (d i) (b i) = ∑ i, β (b i) (d i)
-  have hl (i : ι) : β (d i) (b i) = ∑ j, inner ℝ (d j) (d i) * β (b j) (b i) := by
+  have hl (i : ι) : β (d i) (b i) = ∑ j, pseudoInner ℝ (d j) (d i) * β (b j) (b i) := by
     conv_lhs => rw [eq_sum_inner_sharpL_coord b (d i)]
     simp [map_sum, map_smul, LinearMap.sum_apply, d]
-  have hr (i : ι) : β (b i) (d i) = ∑ j, inner ℝ (d j) (d i) * β (b i) (b j) := by
+  have hr (i : ι) : β (b i) (d i) = ∑ j, pseudoInner ℝ (d j) (d i) * β (b i) (b j) := by
     conv_lhs => rw [eq_sum_inner_sharpL_coord b (d i)]
     simp [map_sum, map_smul, d]
   simp only [hl, hr]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [inner_comm]
+  rw [real_pseudoInner_comm]
 
 /-- The scalar product of bilinear forms in a basis and its metric dual basis `dᵢ`:
 `⟨h, k⟩_g = Σ_{i,j} h(bᵢ, dⱼ) k(dᵢ, bⱼ)` (`metricInner_eq_sum_basis₂` with the bases `b` and `d`). -/
@@ -126,12 +126,13 @@ omit [ContinuousSMul ℝ W] [T2Space W] in
 /-- The trace on an ambient space of one dimension more: for an isometry `L` with image
 orthogonal to a non-null `n`, `tr A = Σᵢ ⟪L dᵢ, A (L bᵢ)⟫ + ⟪A n, n⟫ / ⟪n, n⟫`, with `dᵢ` the
 metric dual basis of `bᵢ`. -/
-theorem trace_eq_sum_inner_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
-    (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
+theorem trace_eq_sum_inner_add (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    (hn : ∀ u, pseudoInner ℝ n (L u) = 0) (hnn : pseudoInner ℝ n n ≠ 0)
     (hdim : finrank ℝ W = finrank ℝ U + 1) (A : W →ₗ[ℝ] W) :
     LinearMap.trace ℝ W A =
-      ∑ i, inner ℝ (L (sharpL U (LinearMap.toContinuousLinearMap (b.coord i)))) (A (L (b i))) +
-        inner ℝ (A n) n / inner ℝ n n := by
+      ∑ i, pseudoInner ℝ (L (sharpL U (LinearMap.toContinuousLinearMap (b.coord i)))) (A (L (b i)))
+        +
+        pseudoInner ℝ (A n) n / pseudoInner ℝ n n := by
   rw [trace_eq_trace_adjoint_comp_add hL hn hnn hdim, trace_eq_sum_inner b]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -139,15 +140,15 @@ theorem trace_eq_sum_inner_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ 
 
 /-- The metric trace on an ambient space of one dimension more:
 `tr_g β = Σᵢ β(L bᵢ, L dᵢ) + β(n, n) / ⟪n, n⟫`. -/
-theorem metricTrace_eq_sum_add (hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v)
-    (hn : ∀ u, inner ℝ n (L u) = 0) (hnn : inner ℝ n n ≠ 0)
+theorem metricTrace_eq_sum_add (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    (hn : ∀ u, pseudoInner ℝ n (L u) = 0) (hnn : pseudoInner ℝ n n ≠ 0)
     (hdim : finrank ℝ W = finrank ℝ U + 1) (β : W →L[ℝ] W →L[ℝ] ℝ) :
     metricTrace β =
       ∑ i, β (L (b i)) (L (sharpL U (LinearMap.toContinuousLinearMap (b.coord i)))) +
-        β n n / inner ℝ n n := by
+        β n n / pseudoInner ℝ n n := by
   rw [metricTrace, trace_eq_sum_inner_add b hL hn hnn hdim]
-  simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, inner_sharpL_right,
-    inner_sharpL_left]
+  simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, pseudoInner_sharpL_right,
+    pseudoInner_sharpL_left]
 
 end Hyperplane
 
@@ -169,9 +170,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem SatisfiesEinstein.apply {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hE : cov.SatisfiesEinstein Λ κ T) (x : M) (u v : TangentSpace I x) :
-    cov.einsteinTensor x u v + Λ * inner ℝ u v = κ * T x u v := by
+    cov.einsteinTensor x u v + Λ * pseudoInner ℝ u v = κ * T x u v := by
   have h := congrArg (fun F : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ F u v) (hE x)
-  have hi := PseudoInnerProductSpace.innerSL_apply (𝕜 := ℝ) u v
+  have hi := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
   simp only [add_apply, smul_apply, smul_eq_mul] at h
   rw [← hi]
   exact h
@@ -217,47 +218,47 @@ theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
   let b := Module.finBasis ℝ (TangentSpace I x)
   let d : Fin (finrank ℝ (TangentSpace I x)) → TangentSpace I x :=
     fun i ↦ sharpL (TangentSpace I x) (LinearMap.toContinuousLinearMap (b.coord i))
-  have hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v := h.inner_mfderiv x
-  have hn : ∀ u, inner ℝ n (L u) = 0 := hν.inner_mfderivAlong x
-  have hnn : inner ℝ n n = ε := hν.inner_self x
-  have hnn0 : inner ℝ n n ≠ 0 := hν.inner_self_ne_zero x
+  have hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v := h.inner_mfderiv x
+  have hn : ∀ u, pseudoInner ℝ n (L u) = 0 := hν.inner_mfderivAlong x
+  have hnn : pseudoInner ℝ n n = ε := hν.inner_self x
+  have hnn0 : pseudoInner ℝ n n ≠ 0 := hν.inner_self_ne_zero x
   have hdim : finrank ℝ (TangentSpace J (ι x)) = finrank ℝ (TangentSpace I x) + 1 :=
     hν.finrank_eq
   have hε := hν.mul_self
   have hpair := hcovN.isPseudoMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
   -- the normal Ricci curvature
-  have hA : covN.ricci (ι x) n n = ∑ i, inner ℝ (R (L (b i)) n n) (L (d i)) := by
+  have hA : covN.ricci (ι x) n n = ∑ i, pseudoInner ℝ (R (L (b i)) n n) (L (d i)) := by
     rw [ricci_apply, trace_eq_sum_inner_add b hL hn hnn0 hdim]
     simp only [LinearMap.coe_mk, AddHom.coe_mk, curvatureTensor_self, zero_apply,
-      PseudoInnerProductSpace.inner_zero_left, zero_div, add_zero]
+      pseudoInner_zero_left, zero_div, add_zero]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [PseudoInnerProductSpace.inner_comm]
+    rw [real_pseudoInner_comm]
   -- the tangential Ricci curvature, by the Gauss equation
   have hB (a c : TangentSpace I x) : covN.ricci (ι x) (L a) (L c) =
       cov.ricci x a c - ε * (metricTrace B * B a c - ∑ i, B (b i) c * B a (d i)) +
-        ε * inner ℝ (R n (L a) (L c)) n := by
+        ε * pseudoInner ℝ (R n (L a) (L c)) n := by
     have hg (i) := hν.inner_curvatureTensor h hcovN hcov x (b i) a c (d i)
     rw [ricci_apply, trace_eq_sum_inner_add b hL hn hnn0 hdim, ricci_apply,
       trace_eq_sum_inner b, metricTrace_eq_sum b B]
     simp only [LinearMap.coe_mk, AddHom.coe_mk]
-    have hsum : ∑ i, inner ℝ (L (d i)) (R (L (b i)) (L a) (L c)) =
-        ∑ i, (inner ℝ (d i) (cov.curvatureTensor x (b i) a c) -
+    have hsum : ∑ i, pseudoInner ℝ (L (d i)) (R (L (b i)) (L a) (L c)) =
+        ∑ i, (pseudoInner ℝ (d i) (cov.curvatureTensor x (b i) a c) -
           ε * (B (b i) (d i) * B a c - B (b i) c * B a (d i))) := by
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [PseudoInnerProductSpace.inner_comm (L (d i)),
-        PseudoInnerProductSpace.inner_comm (d i), hg i]
+      rw [real_pseudoInner_comm _ (L (d i)),
+        real_pseudoInner_comm _ (d i), hg i]
       ring
     rw [hsum, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
       ← Finset.sum_mul, hnn, div_eq_mul_inv, hν.inv_eq]
     ring
   -- the mixed normal terms sum to the normal Ricci curvature, by pair symmetry
-  have hC : ∑ j, inner ℝ (R n (L (b j)) (L (d j))) n = covN.ricci (ι x) n n := by
+  have hC : ∑ j, pseudoInner ℝ (R n (L (b j)) (L (d j))) n = covN.ricci (ι x) n n := by
     have hsw := sum_apply_sharpL_coord_comm b (LinearMap.mk₂ ℝ
-      (fun p q ↦ inner ℝ (R (L p) n n) (L q))
-      (fun p₁ p₂ q ↦ by simp [map_add, add_apply, PseudoInnerProductSpace.inner_add_left])
+      (fun p q ↦ pseudoInner ℝ (R (L p) n n) (L q))
+      (fun p₁ p₂ q ↦ by simp [map_add, add_apply, pseudoInner_add_left])
       (fun c p q ↦ by simp [map_smul, smul_apply])
-      (fun p q₁ q₂ ↦ by simp [map_add, PseudoInnerProductSpace.inner_add_right])
-      (fun c p q ↦ by simp [map_smul, PseudoInnerProductSpace.inner_smul_right]))
+      (fun p q₁ q₂ ↦ by simp [map_add, pseudoInner_add_right])
+      (fun c p q ↦ by simp [map_smul, pseudoInner_smul_right]))
     simp only [LinearMap.mk₂_apply] at hsw
     rw [hA, ← hsw]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -300,9 +301,9 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   let b := Module.finBasis ℝ (TangentSpace I x)
   let d : Fin (finrank ℝ (TangentSpace I x)) → TangentSpace I x :=
     fun i ↦ sharpL (TangentSpace I x) (LinearMap.toContinuousLinearMap (b.coord i))
-  have hL : ∀ u v, inner ℝ (L u) (L v) = inner ℝ u v := h.inner_mfderiv x
-  have hn : ∀ u, inner ℝ n (L u) = 0 := hν.inner_mfderivAlong x
-  have hnn0 : inner ℝ n n ≠ 0 := hν.inner_self_ne_zero x
+  have hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v := h.inner_mfderiv x
+  have hn : ∀ u, pseudoInner ℝ n (L u) = 0 := hν.inner_mfderivAlong x
+  have hnn0 : pseudoInner ℝ n n ≠ 0 := hν.inner_self_ne_zero x
   have hdim : finrank ℝ (TangentSpace J (ι x)) = finrank ℝ (TangentSpace I x) + 1 :=
     hν.finrank_eq
   have hpair := hcovN.isPseudoMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
@@ -311,9 +312,9 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   have hric : covN.ricci (ι x) n (L u) = ∑ i, (C u (d i) (b i) - C (d i) u (b i)) := by
     rw [ricci_apply, trace_eq_sum_inner_add b hL hn hnn0 hdim]
     simp only [LinearMap.coe_mk, AddHom.coe_mk, curvatureTensor_self, zero_apply,
-      PseudoInnerProductSpace.inner_zero_left, zero_div, add_zero]
+      pseudoInner_zero_left, zero_div, add_zero]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [PseudoInnerProductSpace.inner_comm, hpair (L (b i)) n (L u) (L (d i))]
+    rw [real_pseudoInner_comm, hpair (L (b i)) n (L u) (L (d i))]
     exact hcod (d i) (b i)
   -- the two contractions
   have htrC : ∑ i, C u (d i) (b i) =
@@ -325,7 +326,7 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   have hdiv : ∑ i, C (d i) u (b i) =
       cov.divergenceBilin (covN.secondFundamentalForm ι ν) x u := by
     rw [divergenceBilin_apply, trace_eq_sum_inner b]
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, inner_sharpL_right]
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, pseudoInner_sharpL_right]
     exact sum_apply_sharpL_coord_comm b (LinearMap.mk₂ ℝ (fun p q ↦ C p u q)
       (fun p₁ p₂ q ↦ by simp) (fun c p q ↦ by simp) (fun p q₁ q₂ ↦ by simp)
       (fun c p q ↦ by simp))
@@ -349,7 +350,7 @@ theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImm
     have h2 : 2 * covN.einsteinTensor (ι x) n n = _ :=
       hν.two_mul_einsteinTensor_apply_self h hcovN hcov x
     have hEx := hE.apply (ι x) n n
-    have hnn : inner ℝ n n = -1 := hν.inner_self x
+    have hnn : pseudoInner ℝ n n = -1 := hν.inner_self x
     rw [hamiltonianConstraint]
     change cov.scalarCurvature x - _ + _ = 2 * Λ + 2 * κ * T (ι x) n n
     rw [hnn] at hEx
@@ -360,7 +361,7 @@ theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImm
     have h1 : covN.einsteinTensor (ι x) n (mfderiv I J ι x u) = _ :=
       hν.einsteinTensor_apply_mfderiv h hcovN hcov x u
     have hEx := hE.apply (ι x) n (mfderiv I J ι x u)
-    have hn : inner ℝ n (mfderiv I J ι x u) = 0 := hν.inner_mfderivAlong x u
+    have hn : pseudoInner ℝ n (mfderiv I J ι x u) = 0 := hν.inner_mfderivAlong x u
     rw [hn, mul_zero, add_zero] at hEx
     change _ = κ * -(T (ι x) n (mfderiv I J ι x u))
     linarith

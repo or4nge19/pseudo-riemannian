@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
 
 /-!
@@ -30,17 +31,17 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [PseudoInnerProd
 
 /-- The derivative of kinetic energy in a real pseudo-inner product space is its metric covector. -/
 theorem hasFDerivAt_inner_self_div_two (v : V) :
-    HasFDerivAt (fun w : V ↦ inner ℝ w w / 2) (innerSL (𝕜 := ℝ) v) v := by
-  let B : V →L[ℝ] V →L[ℝ] ℝ := innerSL (𝕜 := ℝ)
+    HasFDerivAt (fun w : V ↦ pseudoInner ℝ w w / 2) (pseudoInnerSL (𝕜 := ℝ) v) v := by
+  let B : V →L[ℝ] V →L[ℝ] ℝ := pseudoInnerSL (𝕜 := ℝ)
   have hd := (((2 : ℝ)⁻¹ • B).hasFDerivAt_apply_self v)
-  have he : (((2 : ℝ)⁻¹ • B) v + ((2 : ℝ)⁻¹ • B).flip v) = innerSL (𝕜 := ℝ) v := by
+  have he : (((2 : ℝ)⁻¹ • B) v + ((2 : ℝ)⁻¹ • B).flip v) = pseudoInnerSL (𝕜 := ℝ) v := by
     ext w
-    change (2 : ℝ)⁻¹ * innerSL v w + (2 : ℝ)⁻¹ * innerSL w v = innerSL v w
-    simp only [innerSL_apply, inner_comm w v]
+    change (2 : ℝ)⁻¹ * pseudoInnerSL v w + (2 : ℝ)⁻¹ * pseudoInnerSL w v = pseudoInnerSL v w
+    simp only [pseudoInnerSL_apply, real_pseudoInner_comm v w]
     ring
   refine (hd.congr_fderiv he).congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ ?_)
-  change inner ℝ w w / 2 = (2 : ℝ)⁻¹ * innerSL w w
-  rw [innerSL_apply, div_eq_inv_mul]
+  change pseudoInner ℝ w w / 2 = (2 : ℝ)⁻¹ * pseudoInnerSL w w
+  rw [pseudoInnerSL_apply, div_eq_inv_mul]
 
 end PseudoInnerProductSpace
 
@@ -54,14 +55,16 @@ theorem Bundle.fiberDeriv_inner_self_div_two {B F : Type*} {V : B → Type*}
     [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
     [FiberBundle F V] [VectorBundle ℝ F V] [∀ x, PseudoInnerProductSpace ℝ (V x)]
     (v : TotalSpace F V) :
-    fiberDeriv (fun w : TotalSpace F V ↦ inner ℝ w.2 w.2 / 2) v = innerSL (𝕜 := ℝ) v.2 := by
-  let Q (x : B) : V x →L[ℝ] V x →L[ℝ] ℝ := (2 : ℝ)⁻¹ • (innerSL (𝕜 := ℝ) (E := V x))
-  have h (w : TotalSpace F V) : inner ℝ w.2 w.2 / 2 = Q w.proj w.2 w.2 := by
-    change inner ℝ w.2 w.2 / 2 = (2 : ℝ)⁻¹ * PseudoInnerProductSpace.innerSL w.2 w.2
-    rw [PseudoInnerProductSpace.innerSL_apply, div_eq_inv_mul]
+    fiberDeriv (fun w : TotalSpace F V ↦ pseudoInner ℝ w.2 w.2 / 2) v =
+      pseudoInnerSL (𝕜 := ℝ) v.2 := by
+  let Q (x : B) : V x →L[ℝ] V x →L[ℝ] ℝ := (2 : ℝ)⁻¹ • (pseudoInnerSL (𝕜 := ℝ) (E := V x))
+  have h (w : TotalSpace F V) : pseudoInner ℝ w.2 w.2 / 2 = Q w.proj w.2 w.2 := by
+    change pseudoInner ℝ w.2 w.2 / 2 = (2 : ℝ)⁻¹ * PseudoInnerProductSpace.pseudoInnerSL w.2 w.2
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply, div_eq_inv_mul]
   ext u
   rw [funext h, fiberDeriv_quadratic_apply]
-  change (2 : ℝ)⁻¹ * PseudoInnerProductSpace.innerSL v.2 u +
-    (2 : ℝ)⁻¹ * PseudoInnerProductSpace.innerSL u v.2 = PseudoInnerProductSpace.innerSL v.2 u
-  simp only [PseudoInnerProductSpace.innerSL_apply, PseudoInnerProductSpace.inner_comm u v.2]
+  change (2 : ℝ)⁻¹ * PseudoInnerProductSpace.pseudoInnerSL v.2 u +
+    (2 : ℝ)⁻¹ * PseudoInnerProductSpace.pseudoInnerSL u v.2 =
+      PseudoInnerProductSpace.pseudoInnerSL v.2 u
+  simp only [PseudoInnerProductSpace.pseudoInnerSL_apply, real_pseudoInner_comm v.2 u]
   ring
