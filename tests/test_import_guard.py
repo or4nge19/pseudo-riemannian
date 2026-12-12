@@ -1,5 +1,5 @@
-"""Regression tests for `check-types.py`: the source and environment halves of the mode-K and
-open-target import guard, the axiom scan, and the parsing of the open-target check."""
+"""Regression tests for `check-types.py`: the source and environment halves of the joint-import,
+umbrella-import and open-target guard, the axiom scan, and the parsing of the open-target check."""
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -11,6 +11,7 @@ guard = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(guard)
 METRIC = 'Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric'
 LEVI = 'Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita'
+UMBRELLA = 'Mathlib'
 
 
 class HeaderTests(unittest.TestCase):
@@ -39,10 +40,11 @@ def text := "import Mathlib"
         self.assertTrue(guard.forbidden(guard.header_imports('import «Mathlib»')[0]))
 
     def test_compiled_environment(self):
-        lines = [f'IMPORTED {m}' for m in (METRIC, LEVI, 'Mathlib.Data.Real.Basic')]
-        self.assertEqual(len(guard.env_violations('Test', lines)), 2)
-        self.assertTrue(guard.forbidden('Mathlib.Geometry.Manifold.Riemannian.Basic'))
-        self.assertFalse(guard.forbidden('Mathlib.Topology.VectorBundle.Riemannian'))
+        lines = [f'IMPORTED {m}' for m in (METRIC, LEVI, UMBRELLA, 'Mathlib.Data.Real.Basic')]
+        self.assertEqual(guard.env_violations('Test', lines),
+                         [f'the environment of Test contains {UMBRELLA}'])
+        self.assertFalse(guard.forbidden(LEVI))
+        self.assertFalse(guard.forbidden('Mathlib.Geometry.Manifold.Riemannian.Basic'))
 
 
 class TempRepo(unittest.TestCase):
@@ -67,12 +69,31 @@ class SourceTests(TempRepo):
     def test_unbuilt_file_and_dependency_chain(self):
         self.put('Root.lean', 'import Init\n')
         self.put('Unbuilt.lean', 'module\npublic import Bridge\n')
-        self.put('.lake/packages/dep/Bridge.lean', f'import {LEVI}\n')
+        self.put('.lake/packages/dep/Bridge.lean', f'import {UMBRELLA}\n')
+        self.put('.lake/packages/dep/Mathlib.lean', f'import {LEVI}\n')
+        self.put(f'.lake/packages/dep/{LEVI.replace(".", "/")}.lean', 'import Init\n')
         self.put('.ignored/Bad.lean', 'import Mathlib\n')
         count, failures, missing = guard.source_violations()
         self.assertEqual(count, 2)
-        self.assertEqual(failures, [f'Unbuilt imports Bridge -> {LEVI}'])
+        self.assertEqual(failures, [f'Unbuilt imports Bridge -> {UMBRELLA}'])
         self.assertEqual(missing, [])
+
+    def test_joint_import(self):
+        self.put('.lake/packages/dep/Mathlib.lean', 'import Init\n')
+        self.put('PseudoRiemannian.lean', 'module\n')
+        self.put('tests/JointImport.lean', 'import Mathlib\nimport PseudoRiemannian\n')
+        index, repo = guard.source_index()
+        self.assertEqual(guard.source_violations((index, repo))[1], [])
+        self.assertEqual(guard.joint_import_failures(index), [])
+        self.put('tests/JointImport.lean', 'import PseudoRiemannian\n')
+        index, _ = guard.source_index()
+        self.assertEqual(len(guard.joint_import_failures(index)), 1)
+        self.put('tests/Other.lean', 'import Mathlib\n')
+        self.assertEqual(guard.source_violations()[1], [f'tests.Other imports {UMBRELLA}'])
+
+    def test_missing_joint_import(self):
+        self.put('PseudoRiemannian.lean', 'module\n')
+        self.assertEqual(len(guard.joint_import_failures(guard.source_index()[0])), 1)
 
     def test_missing_source_fails_closed(self):
         self.put('Root.lean', 'import Missing\nimport Lean\n')
@@ -82,10 +103,10 @@ class SourceTests(TempRepo):
         self.assertEqual(len(guard.unchecked_failures(missing)), 1)
 
     def test_quoted_forbidden_import(self):
-        self.put('Bad.lean', 'module\npublic import ' + '.'.join(f'«{p}»' for p in
-                                                               METRIC.split('.')) + '\n')
+        self.put('.lake/packages/dep/Mathlib.lean', 'import Init\n')
+        self.put('Bad.lean', 'module\npublic import «Mathlib»\n')
         _, failures, missing = guard.source_violations()
-        self.assertEqual(failures, [f'Bad imports {METRIC}'])
+        self.assertEqual(failures, [f'Bad imports {UMBRELLA}'])
         self.assertEqual(missing, [])
 
 
@@ -155,9 +176,9 @@ class OpenTargetImportTests(TempRepo):
 
     def test_compiled_environment(self):
         lines = ['IMPORTED OpenTargets', 'IMPORTED «OpenTargets.A»', 'IMPORTED Lib',
-                 f'IMPORTED {METRIC}']
+                 f'IMPORTED {UMBRELLA}']
         self.assertEqual(guard.env_violations('Solution', lines), [
-            f'the environment of Solution contains {METRIC}',
+            f'the environment of Solution contains {UMBRELLA}',
             'the environment of Solution contains the open target OpenTargets',
             'the environment of Solution contains the open target «OpenTargets.A»'])
 
@@ -214,11 +235,12 @@ class OpenTargetCheckTests(unittest.TestCase):
             'warning: manifest out of date'])
 
     def test_output(self):
-        lines = ['IMPORTED Init', 'IMPORTED OpenTargets.A', f'IMPORTED {LEVI}',
+        lines = ['IMPORTED Init', 'IMPORTED OpenTargets.A', f'IMPORTED {UMBRELLA}',
                  'TARGET ["t", "**Open.** t"]', 'BAD P (OpenTargets.A): a definition',
                  'TARGET ["u", "Open: u"]', 'CHECKED 2']
         self.assertEqual(guard.open_target_failures(lines, 'number of open targets: 2.'), (2, [
-            f'the environment of OpenTargets contains {LEVI}', 'P (OpenTargets.A): a definition']))
+            f'the environment of OpenTargets contains {UMBRELLA}',
+            'P (OpenTargets.A): a definition']))
         self.assertEqual(guard.open_target_failures(['CHECKED 0'], 'number of open targets: 0'),
                          (0, []))
 

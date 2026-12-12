@@ -38,6 +38,9 @@ jobs:
       - name: Build the library and tests
         run: lake build --wfail PseudoRiemannian tests
 
+      - name: Check that the library imports together with Mathlib
+        run: lake build --wfail tests.JointImport
+
       - name: Check imports and axioms
         run: |
           python3 -m unittest discover -s tests -v

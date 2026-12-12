@@ -5,8 +5,10 @@ Without flags, run the source, import, theorem and compiled-test checks after
 `lake build --wfail PseudoRiemannian tests`. The three checks can also run individually.
 
 The source scan follows imports, including files outside the library root. The compiled
-environment must cover every library module and must exclude the positive-definite Mathlib
-modules whose declarations this port generalizes. Lean checks the transitive axiom dependencies
+environment must cover every library module. The library must import together with Mathlib: the
+joint-import test `tests/JointImport.lean` imports both, so a declaration that redeclares a
+Mathlib name fails `lake build tests`, and no other source imports the umbrella `Mathlib`. Lean
+checks the transitive axiom dependencies
 of the library theorems. Test files are read separately because they can introduce local fixtures
 under the same declaration name. The source scanner ignores comments and literals and scans
 Lean expressions embedded in interpolated strings.
@@ -26,11 +28,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 HOST_ROOTS = ["Mathlib", "Init", "Lean", "Std", "Batteries", "Aesop", "Qq", "Plausible",
               "ProofWidgets", "ImportGraph", "LeanSearchClient", "Lake"]
-# Mode K: the pin modules whose names the staged fork reuses; `Mathlib` imports them all.
-FORBIDDEN = {"Mathlib", "Mathlib.Geometry.Manifold.VectorBundle.Riemannian",
-             "Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric",
-             "Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita"}
-FORBIDDEN_PREFIX = "Mathlib.Geometry.Manifold.Riemannian."
+# The joint-import test and its exact imports: Mathlib, then the library. It is the only source
+# that may import the umbrella `Mathlib`; every other module imports what it uses.
+JOINT_IMPORT = "tests.JointImport"
+JOINT_IMPORTS = ["Mathlib", "PseudoRiemannian"]
+FORBIDDEN = {"Mathlib"}
 # Open targets: the library `OpenTargets` and anything named like it; imported by nothing else.
 OPEN_TARGETS = "OpenTargets"
 # The only warning `lake build OpenTargets` may print, in an open-target file only; the manifest's
@@ -507,7 +509,7 @@ def run_lean(module: str, src: str, tmp: pathlib.Path) -> list[str]:
 
 
 def forbidden(module: str) -> bool:
-    return module in FORBIDDEN or module.startswith(FORBIDDEN_PREFIX)
+    return module in FORBIDDEN
 
 
 def open_target(module: str) -> bool:
@@ -517,8 +519,8 @@ def open_target(module: str) -> bool:
 
 
 def env_violations(module: str, lines: list[str]) -> list[str]:
-    """The mode-K and open-target violations in the module list that a `DUMP` or `MODULES` run
-    printed."""
+    """The umbrella-import and open-target violations in the module list that a `DUMP` or `MODULES`
+    run printed."""
     imported = [line.split()[1] for line in lines if line.startswith("IMPORTED ")]
     return ([f"the environment of {module} contains {m}" for m in imported if forbidden(m)]
             + [f"the environment of {module} contains the open target {m}" for m in imported
@@ -572,8 +574,9 @@ def source_index() -> tuple[dict[str, pathlib.Path], list[str]]:
 def source_violations(
         sources: tuple[dict[str, pathlib.Path], list[str]] | None = None
 ) -> tuple[int, list[str], list[str]]:
-    """The number of repo `.lean` files; each one whose import closure (read from the sources of
-    the repo and of `.lake/packages`) reaches a forbidden module, and each one outside the open
+    """The number of repo `.lean` files; each one other than the joint-import test whose import
+    closure (read from the sources of the repo and of `.lake/packages`) reaches the umbrella
+    `Mathlib`, and each one outside the open
     targets whose closure reaches an open target, with the chain; and each imported module outside
     the toolchain that no source defines, whose closure is therefore unchecked."""
     index, repo = sources or source_index()
@@ -600,10 +603,10 @@ def source_violations(
         return memo[module]
 
     sys.setrecursionlimit(20000)
-    mode_k: dict[str, list[str] | None] = {}
+    umbrella: dict[str, list[str] | None] = {}
     targets: dict[str, list[str] | None] = {}
-    violations = [f"{m} imports {' -> '.join(c[1:])}" for m in sorted(repo)
-                  if (c := chain(m, forbidden, mode_k))]
+    violations = [f"{m} imports {' -> '.join(c[1:])}" for m in sorted(repo) if m != JOINT_IMPORT
+                  if (c := chain(m, forbidden, umbrella))]
     violations += [f"{m} imports {' -> '.join(c[1:])}: {OPEN_TARGETS} is imported by nothing"
                    for m in sorted(repo) if not open_target(m)
                    if (c := chain(m, open_target, targets))]
@@ -634,7 +637,7 @@ def report(failures: list[str]) -> int:
 
 
 def unchecked_failures(unindexed: list[str]) -> list[str]:
-    """Fail closed: a missing source could conceal a transitive forbidden import."""
+    """Fail closed: a missing source could conceal a transitive import of the umbrella."""
     return [f"{m} has no source in the repo or .lake/packages; cannot check its import closure"
             for m in unindexed]
 
@@ -678,12 +681,23 @@ def test_axioms_main() -> int:
     return 0
 
 
+def joint_import_failures(index: dict[str, pathlib.Path]) -> list[str]:
+    """The joint-import test is present and imports exactly `JOINT_IMPORTS`, in that order."""
+    if JOINT_IMPORT not in index:
+        return [f"{JOINT_IMPORT} is missing; it imports {' and '.join(JOINT_IMPORTS)} together"]
+    found = header_imports(index[JOINT_IMPORT].read_text(encoding="utf-8"))
+    if found != JOINT_IMPORTS:
+        return [f"{JOINT_IMPORT} imports {found}; it must import exactly {JOINT_IMPORTS}"]
+    return []
+
+
 def imports_main() -> int:
-    """The mode-K and open-target import guard and the axiom declarations of the repo modules of
-    `PseudoRiemannian`; run after `lake build PseudoRiemannian`."""
+    """The joint-import, umbrella-import and open-target guard and the axiom declarations of the
+    repo modules of `PseudoRiemannian`; run after `lake build PseudoRiemannian tests`."""
     sources = source_index()
     count, failures, unindexed = source_violations(sources)
     failures += unchecked_failures(unindexed)
+    failures += joint_import_failures(sources[0])
     with tempfile.TemporaryDirectory() as tmp:
         lines = run_lean("PseudoRiemannian", (MODULES + DECLARED_AXIOMS + PROOF_AXIOMS)
                          .replace("MODULE", "PseudoRiemannian")
@@ -698,8 +712,8 @@ def imports_main() -> int:
     if report(failures):
         return 1
     print(next(line for line in lines if line.startswith("Checked transitive axioms")))
-    print(f"Mode K: none of {', '.join(sorted(FORBIDDEN))} or {FORBIDDEN_PREFIX}* is imported by "
-          f"the {count} repo source files or among the "
+    print(f"Joint import: {JOINT_IMPORT} imports {' and '.join(JOINT_IMPORTS)}; no other of "
+          f"the {count} repo source files imports the umbrella Mathlib, which is not among the "
           f"{sum(line.startswith('IMPORTED ') for line in lines)} modules of PseudoRiemannian; "
           f"no source outside {OPEN_TARGETS} and no module of PseudoRiemannian is an open target "
           f"or imports one; no repo module of PseudoRiemannian declares an axiom or uses "
@@ -715,9 +729,9 @@ def build_warnings(log: str) -> list[str]:
 
 
 def open_target_failures(lines: list[str], manifest: str | None) -> tuple[int, list[str]]:
-    """The number of targets and the failures in an `OPEN_TARGETS_CHECK` run's output: mode K on
-    its environment, every `BAD` line, a target whose docstring is missing or does not begin with
-    its status (`OPEN_STATUS`), a missing final `CHECKED` line, and a target count that
+    """The number of targets and the failures in an `OPEN_TARGETS_CHECK` run's output: the umbrella
+    `Mathlib` in its environment, every `BAD` line, a target whose docstring is missing or does not
+    begin with its status (`OPEN_STATUS`), a missing final `CHECKED` line, and a target count that
     `formalization.yaml` (`manifest`, `None` if absent) does not state."""
     failures = env_violations(OPEN_TARGETS, [line for line in lines if not (
         line.startswith("IMPORTED ") and open_target(line.split()[1]))])
