@@ -42,7 +42,7 @@ textbook normalization `(2κ)⁻¹ S_rel + S_m` gives the same equation for `κ 
   `-ρ ∫ (dvol_G - dvol_g)` of a vacuum energy `ρ` has `T = -ρ g`, and the action is stationary
   exactly at the solutions of `G + (Λ + κ ρ) g = 0`; `action_stationary_vacuumEnergy_iff_eq`
   reads off `Λ + κ ρ` on a solution.
-* `CovariantDerivative.SatisfiesEinstein.cosmologicalConstant_eq`: the cosmological constant of a
+* `PseudoRiemannian.SatisfiesEinstein.cosmologicalConstant_eq`: the cosmological constant of a
   solution is unique wherever a tangent space is nonzero.
 
 ## Implementation notes
@@ -114,21 +114,24 @@ theorem hasDerivAt_densityIntegral_metricInner_sub_pseudoInnerSL
 
 end PseudoRiemannian
 
-namespace CovariantDerivative
+namespace PseudoRiemannian
+
+open CovariantDerivative
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 /-- The cosmological constant of a solution is unique: `G + Λ₁ g = κ T` and `G + Λ₂ g = κ T`
 force `Λ₁ = Λ₂` at a point with a nonzero tangent vector, where the metric pairs it nontrivially.
 On the empty manifold or in dimension zero every `Λ` solves the vacuum equation. -/
 theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (h₁ : cov.SatisfiesEinstein Λ₁ κ T) (h₂ : cov.SatisfiesEinstein Λ₂ κ T) {x : M}
+    (h₁ : SatisfiesEinstein I M Λ₁ κ T) (h₂ : SatisfiesEinstein I M Λ₂ κ T) {x : M}
     {v : TangentSpace I x} (hv : v ≠ 0) : Λ₁ = Λ₂ := by
   by_contra hΛ
   refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
@@ -142,7 +145,7 @@ theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
     0)).resolve_left
     (sub_ne_zero.2 hΛ)
 
-end CovariantDerivative
+end PseudoRiemannian
 
 namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
@@ -271,7 +274,8 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
       hcov.contMDiff_einsteinTensor_of_two.add_section
         ((contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).const_smul_section (a := Λ))
-    refine hcov.satisfiesEinstein_iff.1 fun x ↦ congrFun
+    rw [satisfiesEinstein_iff, ← hcov.einsteinTensor_eq]
+    refine fun x ↦ congrFun
       (eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq (n := 2) (k := k) hA
         (hTc.const_smul_section (a := κ)) (fun x a b ↦ ?_) (fun x a b ↦ ?_) hEq) x
     · simp only [add_apply, smul_apply, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ),
@@ -282,8 +286,9 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
   · intro hE h K hh hsymm hK hhK gs covs _ hgs hcovs
     refine (htot h K hh hsymm hK hhK gs covs hgs hcovs).congr_deriv ?_
     have hG : ∀ x, cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x :=
-      hcov.satisfiesEinstein_iff.2 hE
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x := by
+      rw [hcov.einsteinTensor_eq]
+      exact hE
     simp only [hG, hκ]
     ring
 
@@ -382,7 +387,8 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsPseudoLeviCivitaConnect
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [metricInner_smul_right, metricInner_pseudoInnerSL]
     ring
-  · exact satisfiesEinstein_smul_pseudoInnerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
+  · exact (satisfiesEinstein_smul_pseudoInnerSL_iff (κ' := 1)).trans
+      (by rw [mul_neg, sub_neg_eq_add])
 
 /-- The vacuum action principle: without matter, the relative Einstein–Hilbert action with
 cosmological constant `Λ` is stationary under every compactly supported variation exactly when

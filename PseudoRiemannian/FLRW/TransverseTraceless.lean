@@ -107,21 +107,18 @@ theorem isAxialFamily_axialGenerators :
   · simp [EuclideanSpace.inner_single_left]
 
 /-- For every `C²` seed, `axialTT a ψ` is transverse-traceless (symmetric, trace-free,
-divergence-free) for every Levi-Civita connection of the round metric `γ̄ = a² h_{S³}`: the case
+divergence-free) for the round metric `γ̄ = a² h_{S³}`: the case
 `W = ℝ⁴`, `c = a²`, `n = 3` of
 `PseudoRiemannian.IsQuadricImmersion.isTransverseTraceless_axialForm`. -/
 theorem isTransverseTraceless_axialTT {a : ℝ} (ha : a ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha)
       |>.metric |>.toPseudoInnerProductSpace
-    ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
-        (TangentSpace (𝓡 3) : S³ → Type _)},
-      cov.IsPseudoLeviCivitaConnection → cov.IsTransverseTraceless (axialTT a ψ) := by
+    IsTransverseTraceless (𝓡 3) S³ (axialTT a ψ) := by
   let h := isQuadricImmersion_smul_coe_sphere (V := ℝ⁴) (n := 3) ha
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov hcov
   have he : pseudoInner ℝ (EuclideanSpace.single 0 1 : ℝ⁴) (EuclideanSpace.single 0 1) = 1 := by
     simp
-  have key := h.isTransverseTraceless_axialForm h.isIsometricImmersion_metric hcov
+  have key := h.isTransverseTraceless_axialForm h.isIsometricImmersion_metric
     isAxialFamily_axialGenerators (by rw [he]; exact one_ne_zero) hψ
   rw [he, finrank_euclideanSpace_fin] at key
   exact key

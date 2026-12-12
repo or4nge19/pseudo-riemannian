@@ -442,7 +442,6 @@ theorem eq_zero_of_axialTT_eq_smul {ψ₁ : ℝ → ℝ} (hψ₁ : ContDiff ℝ 
     c = 0 := by
   let _ := (roundMetric ha).toPseudoInnerProductSpace
   have hTT := isTransverseTraceless_axialTT ha hψ₁
-    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 3))
   have h3 : (Module.finrank ℝ (TangentSpace (𝓡 3) x) : ℝ) = 3 := by
     rw [show Module.finrank ℝ (TangentSpace (𝓡 3) x) =
       Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) from rfl, finrank_euclideanSpace_fin]
@@ -537,7 +536,7 @@ theorem not_exists_lieDerivativeMetric_eq_axialTT {ψ₁ : ℝ → ℝ} (hψ₁ 
   rintro ⟨ξ, hξ, hU⟩
   have hcov := CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     (𝓡 3) (M := S³)
-  have hTT := isTransverseTraceless_axialTT ha (hψ₁.of_le (by simp)) hcov
+  have hTT := isTransverseTraceless_axialTT ha (hψ₁.of_le (by simp))
   have h0 := hcov.eq_zero_of_eq_lieDerivativeMetric (fun x v hv ↦ roundMetric_pos ha x hv)
     ((contMDiff_axialTT a hψ₁).of_le (by simp)) hTT.divergenceBilin_eq_zero hξ hU
   obtain ⟨x, hx⟩ := hne
@@ -662,14 +661,13 @@ theorem exists_deformedData_annulus_admPotential {a : ℝ} (ha : 0 < a) {χ₀ �
     ∃ ψ : Fin k → ℝ → ℝ, ∃ hψ : ∀ i, ContDiff ℝ ∞ (ψ i),
       (∀ i, ∃ p : S³, axialTT a (ψ i) p ≠ 0) ∧
       (letI := (roundMetric ha.ne').toPseudoInnerProductSpace
-        ∀ i, (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).IsTransverseTraceless
-          (axialTT a (ψ i))) ∧
+        ∀ i, IsTransverseTraceless (𝓡 3) S³ (axialTT a (ψ i))) ∧
       (∀ i j (p : S³), i ≠ j → axialTT a (ψ i) p = 0 ∨ axialTT a (ψ j) p = 0) ∧
       (∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
         letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
         (∀ x, (deformedMetric ha.ne' hψ qp.1).pseudoInner x =
           (roundMetric ha.ne').pseudoInner x + axialSum a ψ qp.1 x) ∧
-        (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3) S³).SatisfiesConstraints
+        SatisfiesConstraints (𝓡 3) S³
           (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
               deformedShear ha.ne' hψ qp.1 qp.2 x)

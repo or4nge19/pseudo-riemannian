@@ -54,7 +54,6 @@ therefore holds for `C²` local isometries.
   `C^(n + 1)`, of `C²` metrics `C³`, of `C^∞` metrics `C^∞`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.mfderiv_curvatureTensor_of_isometry_of_two`,
   `IsPseudoLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry_of_two`,
-  `CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff_of_two`,
   `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`: naturality of the curvature
   and of the Einstein tensor, and invariance of Einstein's equation, under `C²` local isometries.
 
@@ -478,32 +477,6 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsPseudoLe
   hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN
     (contMDiffAt_three_of_isometry hx hf hdim hiso) hdim hiso
 
-/-- Solutions of Einstein's equation pull back along `C²` local isometries of `C²` metrics,
-on a manifold without boundary. A corollary of `satisfiesEinstein_mpullbackBilin` via
-`contMDiffAt_three_of_isometry`. -/
-theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
-    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
-    (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
-    {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
-  hcov.satisfiesEinstein_mpullbackBilin hcovN (fun x ↦ contMDiffAt_three_of_isometry
-    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso h
-
-/-- Einstein's equation is invariant under surjective `C²` local isometries of `C²` metrics:
-on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on
-`N`. A corollary of `satisfiesEinstein_mpullbackBilin_iff` via
-`contMDiffAt_three_of_isometry`. -/
-theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
-    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
-    (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ x, IsIsometricAt I J f x)
-    (hsurj : Function.Surjective f) {Λ κ : ℝ}
-    {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T :=
-  hcov.satisfiesEinstein_mpullbackBilin_iff hcovN (fun x ↦ contMDiffAt_three_of_isometry
-    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso hsurj
-
 end IsPseudoLeviCivitaConnection
 
 end CovariantDerivative
@@ -512,24 +485,22 @@ namespace PseudoRiemannian
 
 open CovariantDerivative
 
-/-- Solutions of Einstein's equation pull back along `C²` local isometries, for the metrics
-(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`.
-A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via
-`contMDiffAt_three_of_isometry`. -/
+/-- Solutions of Einstein's equation pull back along `C²` local isometries of `C²` metrics, on a
+manifold without boundary: `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`. A corollary
+of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
-  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
-    |>.satisfiesEinstein_mpullbackBilin_of_two
-      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) hf hdim hiso h
+  satisfiesEinstein_mpullbackBilin (fun x ↦ contMDiffAt_three_of_isometry
+    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso h
 
-/-- Einstein's equation is invariant under surjective `C²` local isometries, for the metrics
-(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T`
-holds on `N`. A corollary of
-`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` via `contMDiffAt_three_of_isometry`. -/
+/-- Einstein's equation is invariant under surjective `C²` local isometries of `C²` metrics, on
+a manifold without boundary: `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`.
+A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` via
+`contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ x, IsIsometricAt I J f x)
@@ -537,9 +508,8 @@ theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
       PseudoRiemannian.SatisfiesEinstein J N Λ κ T :=
-  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
-    |>.satisfiesEinstein_mpullbackBilin_iff_of_two
-      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) hf hdim hiso hsurj
+  satisfiesEinstein_mpullbackBilin_iff (fun x ↦ contMDiffAt_three_of_isometry
+    BoundarylessManifold.isInteriorPoint (hf x) hdim (.of_forall hiso)) hdim hiso hsurj
 
 end PseudoRiemannian
 

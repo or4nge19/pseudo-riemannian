@@ -16,7 +16,7 @@ with one hypothesis deleted, are false:
 * `textbook_kappa_forced`: without `κ ≠ 0` the textbook action `(2κ)⁻¹ S_rel + S_m` is `S_m` at
   `κ = 0`; with `S_m = 0` and `T = 0` it is stationary for both `Λ = 0` and `Λ = 1`, which no
   metric on a nonempty manifold of positive dimension solves together
-  (`CovariantDerivative.SatisfiesEinstein.cosmologicalConstant_eq`).
+  (`PseudoRiemannian.SatisfiesEinstein.cosmologicalConstant_eq`).
 * `hTs_forced`: without the symmetry of `T`, a continuous antisymmetric `T` pairs to zero with
   every symmetric variation (`metricInner_eq_zero_of_symm_of_antisymm`), so `S_m = 0` has stress
   tensor `T`, and on a vacuum solution the principle would force `T = 0`.
@@ -173,9 +173,8 @@ theorem eq_zero_of_lhs_imp (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : �
   have hz : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
     contMDiff_zeroSection ℝ (fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
-  have hE := hcov.satisfiesEinstein_iff.2
-    (H ((lhs_iff hcov Λ₀ 1 hz (fun _ _ _ ↦ rfl) _ matterHyp_zero_zero).2 hvac)) x₀
-  have hV := hcov.satisfiesEinstein_iff.2 hvac x₀
+  have hE := H ((lhs_iff hcov Λ₀ 1 hz (fun _ _ _ ↦ rfl) _ matterHyp_zero_zero).2 hvac) x₀
+  have hV := hvac x₀
   ext a b
   have e1 := congrArg (fun L : TangentSpace I x₀ →L[ℝ] TangentSpace I x₀ →L[ℝ] ℝ ↦ L a b) hE
   have e2 := congrArg (fun L : TangentSpace I x₀ →L[ℝ] TangentSpace I x₀ →L[ℝ] ℝ ↦ L a b) hV
@@ -262,7 +261,7 @@ theorem hTs_forced_flat :
       (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1) = 1 := by
     simp [ℓ]
   refine hTs_forced isPseudoLeviCivitaConnection_trivialTangent
-    (satisfiesEinstein_vectorSpace V2) hTc
+    (satisfiesEinstein_vectorSpace V2 1) hTc
     (fun x a b ↦ by simp only [wedge01, sub_apply, smulRight_apply, smul_apply, smul_eq_mul]; ring)
     (x₀ := 0) (fun h ↦ by rw [hw] at h; rw [h] at h1; exact zero_ne_one h1) Hdel
 
@@ -303,7 +302,7 @@ theorem hTc_forced_flat :
     simp only [pointForm, ↓reduceIte, mvfderiv_ℓ]
     exact h1'
   have h0 := eq_zero_of_lhs_imp isPseudoLeviCivitaConnection_trivialTangent
-    (satisfiesEinstein_vectorSpace V2) (Hdel 0 1 pointForm hs _ hT).1 0
+    (satisfiesEinstein_vectorSpace V2 1) (Hdel 0 1 pointForm hs _ hT).1 0
   rw [h0] at h1
   exact zero_ne_one h1
 

@@ -12,39 +12,41 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! # Einstein's equation of a metric needs both halves of the Levi-Civita condition
 
-`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff` turns the equation `G^∇ + Λ g = κ T` of a
-metric-compatible torsion-free connection into Einstein's equation of the metric,
-`PseudoRiemannian.SatisfiesEinstein`. Neither half of the hypothesis can be dropped. One carrier
-shows both: a finite-dimensional real vector space `V` with the conformally flat metric
-`g_x = e^{2 a(x)} η`, for a symmetric nondegenerate form `η` of any signature and a nonzero
-covector `a`. An affine exponent `a + c` gives the same family, with `e^{2c} η` in place of `η`.
-For `η` Minkowski and `a = dt` it is the flat-slicing FLRW metric `e^{2t} (|dx|² - dt²)`.
+Einstein's equation of a metric, `PseudoRiemannian.SatisfiesEinstein`, is read on its Levi-Civita
+connection, and every metric-compatible torsion-free connection has the same curvature
+(`IsPseudoLeviCivitaConnection.curvatureTensor_eq`), hence the same Einstein tensor. Neither half
+of the hypothesis can be dropped: a connection with only one of them can have `G^∇ = 0` for a
+metric that is not vacuum. One carrier shows both: a finite-dimensional real vector space `V`
+with the conformally flat metric `g_x = e^{2 a(x)} η`, for a symmetric nondegenerate form `η` of
+any signature and a nonzero covector `a`. An affine exponent `a + c` gives the same family, with
+`e^{2c} η` in place of `η`. For `η` Minkowski and `a = dt` it is the flat-slicing FLRW metric
+`e^{2t} (|dx|² - dt²)`.
 
 * The Christoffel symbols are constant, `Γ(u, v) = a(u) v + a(v) u - η(u, v) a♯` with
   `η(a♯, ·) = a`, and the Ricci form is `(n - 2) (a ⊗ a - |a|² η)` with `|a|² = a(a♯)`. For
   `n ≥ 3` it vanishes at no point, null `a` included, and the metric solves Einstein's vacuum
   equation for no cosmological constant.
-* (a) The flat connection `trivialTangent` is torsion-free and flat, so it solves the vacuum
-  equation of a connection with `Λ = 0`. It is not metric-compatible.
-* (b) The Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so it solves the same
-  equation. Its torsion is `a(u) v - a(v) u`.
+* (a) The flat connection `trivialTangent` is torsion-free and flat, so its Einstein tensor
+  vanishes. It is not metric-compatible.
+* (b) The Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so its Einstein
+  tensor vanishes too. Its torsion is `a(u) v - a(v) u`.
 
 ## Main statements
 
 * `EinsteinCountermodelsTest.ricci_confForm`, `ricci_ne_zero`: the Ricci form of every
   Levi-Civita connection of `e^{2a} η`, nonzero at every point.
-* `EinsteinCountermodelsTest.not_isEinsteinVacuum`: `e^{2a} η` is not an Einstein metric.
-* `EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`:
+* `EinsteinCountermodelsTest.not_satisfiesEinstein`: `e^{2a} η` is not an Einstein metric.
+* `EinsteinCountermodelsTest.einsteinTensor_trivialTangent_and_not_satisfiesEinstein`:
   **metric compatibility is forced**.
-* `EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`:
+* `EinsteinCountermodelsTest.einsteinTensor_weitzenboeck_and_not_satisfiesEinstein`:
   **torsion-freeness is forced**.
 * `EinsteinCountermodelsTest.countermodels_minkowski`: both hold for the flat-slicing FLRW metric
   on `F × ℝ`, `dim F ≥ 2`.
 
-The general facts used here are library lemmas: the link theorem's contrapositives
-`CovariantDerivative.not_isPseudoMetricCompatible_of_satisfiesEinstein` and
-`torsion_ne_zero_of_satisfiesEinstein`, `CovariantDerivative.IsEinsteinVacuum.ricci_apply`, the
-conformal rescaling `PseudoRiemannian.christoffel_smul`, and for `d + A` the torsion
+The general facts used here are library lemmas: the bridge
+`CovariantDerivative.IsPseudoLeviCivitaConnection.curvatureTensor_eq`,
+`PseudoRiemannian.SatisfiesEinstein.ricci_apply`, the conformal rescaling
+`PseudoRiemannian.christoffel_smul`, and for `d + A` the torsion
 `CovariantDerivative.torsion_addOneForm`, the curvature
 `curvatureTensor_trivialTangent_addOneForm_const` and the regularity
 `PseudoRiemannian.contMDiff_tensor_iff_contDiff`.
@@ -265,12 +267,14 @@ theorem ricci_ne_zero (hcov : cov.IsPseudoLeviCivitaConnection) (ha : a ≠ 0) (
   refine mul_ne_zero (finrank_sub_two_ne_zero hn) huv ?_
   rw [← ricci_confForm hg hcov x, h, zero_apply, zero_apply]
 
-/-- **`e^{2a} η` is not an Einstein metric**: its Levi-Civita connections solve the vacuum
-equation for no `Λ`. Their Ricci form is constant in coordinates while `g` scales by `e^{2a}`, so
-`Ric = c g` at two points with different conformal factors forces `Ric = 0`, which fails. -/
-theorem not_isEinsteinVacuum (hcov : cov.IsPseudoLeviCivitaConnection) (ha : a ≠ 0)
-    (hn : 3 ≤ finrank ℝ V) (Λ : ℝ) : ¬ cov.IsEinsteinVacuum Λ := by
+/-- **`e^{2a} η` is not an Einstein metric**: it solves the vacuum equation for no `Λ`. The
+Ricci form of its Levi-Civita connection is constant in coordinates while `g` scales by `e^{2a}`,
+so `Ric = c g` at two points with different conformal factors forces `Ric = 0`, which fails. -/
+theorem not_satisfiesEinstein
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, V) V) 1] (ha : a ≠ 0)
+    (hn : 3 ≤ finrank ℝ V) (Λ κ : ℝ) : ¬ SatisfiesEinstein 𝓘(ℝ, V) V Λ κ 0 := by
   intro h
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := V) 𝓘(ℝ, V)
   obtain ⟨u, v, huv⟩ := exists_apply_mul_sub_ne_zero η a ha (by omega)
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 ha
   have h0 := h.ricci_apply (by omega) 0 ((fromTangentSpace 0).symm u)
@@ -378,59 +382,60 @@ theorem not_satisfiesEinstein_confMetric (ha : a ≠ 0) (hn : 3 ≤ finrank ℝ 
     letI := (confMetric hs hnd a).toPseudoInnerProductSpace
     ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0 := by
   let _ := (confMetric hs hnd a).toPseudoInnerProductSpace
-  exact not_isEinsteinVacuum (inner_confMetric hs hnd a)
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, V)) ha hn Λ
+  exact not_satisfiesEinstein (inner_confMetric hs hnd a) ha hn Λ 1
 
 /-- **Countermodel (a): metric compatibility is forced.** For `e^{2a} η`, `n ≥ 3`, `a ≠ 0`, the
-flat connection is torsion-free and flat, so it solves the vacuum equation of a connection with
-`Λ = 0`, while the metric solves Einstein's vacuum equation for no `Λ`. So
-`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff` fails for torsion-free connections, and the
-flat connection is not metric-compatible. -/
-theorem isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein (ha : a ≠ 0)
+flat connection is torsion-free and flat, so its Einstein tensor vanishes, while the metric solves
+Einstein's vacuum equation for no `Λ`. So the flat connection does not carry the Einstein tensor
+of the metric, and it is not metric-compatible. -/
+theorem einsteinTensor_trivialTangent_and_not_satisfiesEinstein (ha : a ≠ 0)
     (hn : 3 ≤ finrank ℝ V) :
     letI := (confMetric hs hnd a).toPseudoInnerProductSpace
     (trivialTangent ℝ V).torsion = 0 ∧ (∀ x, (trivialTangent ℝ V).curvatureTensor x = 0) ∧
-      (trivialTangent ℝ V).IsEinsteinVacuum 0 ∧
+      (∀ x, (trivialTangent ℝ V).einsteinTensor x = 0) ∧
       (∀ Λ, ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0) ∧
       ¬ (trivialTangent ℝ V).IsPseudoMetricCompatible := by
   let _ := (confMetric hs hnd a).toPseudoInnerProductSpace
-  exact ⟨torsion_trivialTangent_eq_zero, CovariantDerivative.curvatureTensor_trivialTangent,
-    isEinsteinVacuum_zero_of_curvatureTensor_eq_zero
-      CovariantDerivative.curvatureTensor_trivialTangent,
-    not_satisfiesEinstein_confMetric hs hnd a ha hn,
-    not_isPseudoMetricCompatible_of_satisfiesEinstein torsion_trivialTangent_eq_zero
-      (isEinsteinVacuum_zero_of_curvatureTensor_eq_zero
-        CovariantDerivative.curvatureTensor_trivialTangent)
-      (not_satisfiesEinstein_confMetric hs hnd a ha hn 0)⟩
+  refine ⟨torsion_trivialTangent_eq_zero, CovariantDerivative.curvatureTensor_trivialTangent,
+    fun x ↦ einsteinTensor_eq_zero_of_curvatureTensor_eq_zero
+      (CovariantDerivative.curvatureTensor_trivialTangent x),
+    not_satisfiesEinstein_confMetric hs hnd a ha hn, fun hm ↦ ?_⟩
+  refine not_satisfiesEinstein_confMetric hs hnd a ha hn 0
+    (satisfiesEinstein_zero_of_curvatureTensor_eq_zero fun x ↦ ?_)
+  rw [← (⟨hm, torsion_trivialTangent_eq_zero⟩ :
+      (trivialTangent ℝ V).IsPseudoLeviCivitaConnection).curvatureTensor_eq
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)]
+  exact CovariantDerivative.curvatureTensor_trivialTangent x
 
 /-- **Countermodel (b): torsion-freeness is forced.** For `e^{2a} η`, `n ≥ 3`, `a ≠ 0`, the
-Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so it solves the vacuum
-equation of a connection with `Λ = 0`, while the metric solves Einstein's vacuum equation for no
-`Λ`. So `IsPseudoLeviCivitaConnection.satisfiesEinstein_iff` fails for metric connections, and the
-Weitzenböck connection has torsion (`torsion_weitzenboeck`). -/
-theorem isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein (ha : a ≠ 0)
+Weitzenböck connection `d + a ⊗ id` is metric-compatible and flat, so its Einstein tensor
+vanishes, while the metric solves Einstein's vacuum equation for no `Λ`. So the Weitzenböck
+connection does not carry the Einstein tensor of the metric, and it has torsion
+(`torsion_weitzenboeck`). -/
+theorem einsteinTensor_weitzenboeck_and_not_satisfiesEinstein (ha : a ≠ 0)
     (hn : 3 ≤ finrank ℝ V) :
     letI := (confMetric hs hnd a).toPseudoInnerProductSpace
     (weitzenboeck a).IsPseudoMetricCompatible ∧ (∀ x, (weitzenboeck a).curvatureTensor x = 0) ∧
-      (weitzenboeck a).IsEinsteinVacuum 0 ∧
+      (∀ x, (weitzenboeck a).einsteinTensor x = 0) ∧
       (∀ Λ, ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V Λ 1 0) ∧
       (weitzenboeck a).torsion ≠ 0 := by
   let _ := (confMetric hs hnd a).toPseudoInnerProductSpace
-  exact ⟨isPseudoMetricCompatible_weitzenboeck (inner_confMetric hs hnd a),
-    curvatureTensor_weitzenboeck a,
-    isEinsteinVacuum_zero_of_curvatureTensor_eq_zero (curvatureTensor_weitzenboeck a),
-    not_satisfiesEinstein_confMetric hs hnd a ha hn,
-    torsion_ne_zero_of_satisfiesEinstein
-      (isPseudoMetricCompatible_weitzenboeck (inner_confMetric hs hnd a))
-      (isEinsteinVacuum_zero_of_curvatureTensor_eq_zero (curvatureTensor_weitzenboeck a))
-      (not_satisfiesEinstein_confMetric hs hnd a ha hn 0)⟩
+  have hm := isPseudoMetricCompatible_weitzenboeck (inner_confMetric hs hnd a)
+  refine ⟨hm, curvatureTensor_weitzenboeck a,
+    fun x ↦ einsteinTensor_eq_zero_of_curvatureTensor_eq_zero (curvatureTensor_weitzenboeck a x),
+    not_satisfiesEinstein_confMetric hs hnd a ha hn, fun ht ↦ ?_⟩
+  refine not_satisfiesEinstein_confMetric hs hnd a ha hn 0
+    (satisfiesEinstein_zero_of_curvatureTensor_eq_zero fun x ↦ ?_)
+  rw [← (⟨hm, ht⟩ : (weitzenboeck a).IsPseudoLeviCivitaConnection).curvatureTensor_eq
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)]
+  exact curvatureTensor_weitzenboeck a x
 
 /-- **`a ≠ 0` is forced**: at `a = 0` the metric is the constant `η`, which is flat and vacuum. -/
 theorem satisfiesEinstein_confMetric_zero :
     letI := (confMetric hs hnd 0).toPseudoInnerProductSpace
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 1 0 := by
   let _ := (confMetric hs hnd 0).toPseudoInnerProductSpace
-  exact isEinsteinVacuum_zero_of_curvatureTensor_eq_zero
+  exact satisfiesEinstein_zero_of_curvatureTensor_eq_zero
     (IsPseudoLeviCivitaConnection.curvatureTensor_eq_zero_of_christoffel_eq_zero
       (inner_confMetric hs hnd 0) (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, V))
       (funext fun _ ↦ ext fun _ ↦ ext fun _ ↦ by simp [christoffel_confForm 0 hnd]))
@@ -441,8 +446,7 @@ theorem satisfiesEinstein_confMetric_of_finrank_eq_two (h2 : finrank ℝ V = 2) 
     letI := (confMetric hs hnd a).toPseudoInnerProductSpace
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 1 0 := by
   let _ := (confMetric hs hnd a).toPseudoInnerProductSpace
-  exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ,
-    V)).isPseudoMetricCompatible.isEinsteinVacuum_zero_of_finrank_eq_two h2
+  exact satisfiesEinstein_zero_of_finrank_eq_two h2 1
 
 end Countermodels
 
@@ -456,9 +460,9 @@ theorem countermodels_minkowski (hF : 2 ≤ finrank ℝ F) :
     letI := (confMetric (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
       (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ)
       (snd ℝ F ℝ)).toPseudoInnerProductSpace
-    ((trivialTangent ℝ (F × ℝ)).IsEinsteinVacuum 0 ∧
+    ((∀ x, (trivialTangent ℝ (F × ℝ)).einsteinTensor x = 0) ∧
         ¬ (trivialTangent ℝ (F × ℝ)).IsPseudoMetricCompatible) ∧
-      ((weitzenboeck (snd ℝ F ℝ)).IsEinsteinVacuum 0 ∧
+      ((∀ x, (weitzenboeck (snd ℝ F ℝ)).einsteinTensor x = 0) ∧
         (weitzenboeck (snd ℝ F ℝ)).IsPseudoMetricCompatible ∧
         (weitzenboeck (snd ℝ F ℝ)).torsion ≠ 0) ∧
       ∀ Λ, ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) Λ 1 0 := by
@@ -466,10 +470,10 @@ theorem countermodels_minkowski (hF : 2 ≤ finrank ℝ F) :
   have hn : 3 ≤ finrank ℝ (F × ℝ) := by
     rw [finrank_prod, finrank_self]
     omega
-  obtain ⟨-, -, hva, hΛ, hma⟩ := isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein
+  obtain ⟨-, -, hva, hΛ, hma⟩ := einsteinTensor_trivialTangent_and_not_satisfiesEinstein
     (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
     (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ) _ ha hn
-  obtain ⟨hmb, -, hvb, -, htb⟩ := isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein
+  obtain ⟨hmb, -, hvb, -, htb⟩ := einsteinTensor_weitzenboeck_and_not_satisfiesEinstein
     (PseudoInnerProductSpace.prodDiffSL_symm F ℝ)
     (PseudoInnerProductSpace.prodDiffSL_nondegenerate F ℝ) _ ha hn
   exact ⟨⟨hva, hma⟩, ⟨hvb, hmb, htb⟩, hΛ⟩

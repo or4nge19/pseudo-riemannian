@@ -58,20 +58,16 @@ density, satisfies the Einstein constraint equations with cosmological constant 
 theorem closedFLRW_initialData_iff {a : ℝ} (ha : a ≠ 0) (Λ G H₀ ρ₀ : ℝ) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := EuclideanSpace ℝ (Fin 4)) (n := 3) ha)
       |>.metric |>.toPseudoInnerProductSpace
-    ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
-        (TangentSpace (𝓡 3) : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → Type _)}
-      [ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
-      (cov.SatisfiesConstraints
+    (SatisfiesConstraints (𝓡 3) (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
           (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
             TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))
           Λ (8 * π * G) (fun _ ↦ ρ₀) 0 ↔
         H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) := by
   let h := isQuadricImmersion_smul_coe_sphere (V := EuclideanSpace ℝ (Fin 4)) (n := 3) ha
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov _ hcov
   have : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
     (NormedSpace.sphere_nonempty.mpr zero_le_one).coe_sort
-  rw [h.satisfiesConstraints_smul_pseudoInnerSL_iff h.isIsometricImmersion_metric hcov,
+  rw [h.satisfiesConstraints_smul_pseudoInnerSL_iff h.isIsometricImmersion_metric,
     finrank_euclideanSpace_fin]
   constructor
   · intro H

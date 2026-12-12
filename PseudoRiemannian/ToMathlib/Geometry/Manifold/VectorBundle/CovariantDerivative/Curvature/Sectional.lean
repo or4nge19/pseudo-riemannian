@@ -17,25 +17,17 @@ metrics of any signature, the sectional curvature of two tangent vectors is
 nonzero exactly when `v, w` span a nondegenerate plane (O'Neill, Lemma 2.19); on a degenerate
 pair `K(v, w)` takes the junk value `0`. For a metric connection it depends only on the plane.
 
-The curvature at `x` has constant curvature `K` when `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)`. The
-coefficient of `CovariantDerivative.HasConstantCurvatureAt` may depend on the point, as for the
-2-dimensional metrics `-dt² + a(t)² dx²`; `CovariantDerivative.HasConstantCurvature` asks one `K`
-everywhere. The predicate is the curvature formula, not a condition on planes, so for every
-connection it gives sectional curvature `K` on every nondegenerate plane and contracts to Ricci
-and scalar curvature (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
-`CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`). For a torsion-free metric
-connection the converse holds
-(`CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`).
-
-## Main definitions
-
-* `CovariantDerivative.sectionalCurvature x v w`: `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)`.
+Constant curvature `K` (`CovariantDerivative.HasConstantCurvatureAt`) means that every
+nondegenerate plane has sectional curvature `K`. Every connection whose curvature has the form
+`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` has it; for a torsion-free metric connection that formula is
+equivalent to it
+(`CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_curvatureTensor_eq`).
 
 ## Main statements
 
-* `CovariantDerivative.HasConstantCurvatureAt.curvatureTensor_apply`: the curvature formula.
-* `CovariantDerivative.HasConstantCurvatureAt.sectionalCurvature_eq`: constant curvature `K` has
-  sectional curvature `K` on every nondegenerate plane.
+* `CovariantDerivative.hasConstantCurvatureAt_of_curvatureTensor_eq`: the curvature formula of
+  constant curvature `K` gives sectional curvature `K` on every nondegenerate plane, for any
+  connection.
 * `CovariantDerivative.IsPseudoMetricCompatible.inner_curvatureTensor_smul_add_smul`,
   `CovariantDerivative.IsPseudoMetricCompatible.sectionalCurvature_smul_add_smul`: sectional
   curvature depends only on the plane (O'Neill, Lemma 3.39).
@@ -64,58 +56,50 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-  [ContMDiffCovariantDerivative cov 1]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1] {K : ℝ} {x : M}
 
-@[expose] public section
-
-/-- The *sectional curvature* `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` of two tangent vectors
-(O'Neill, Lemma 3.39). It depends only on the plane spanned by `v, w` for a metric connection;
-on a degenerate pair it takes the junk value `0`. -/
-noncomputable def sectionalCurvature (x : M) (v w : TangentSpace I x) : ℝ :=
-  pseudoInner ℝ (cov.curvatureTensor x v w w) v /
-    (pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2)
-
-end
-
-variable {cov} {K : ℝ} {x : M}
+theorem sectionalCurvature_def (v w : TangentSpace I x) :
+    cov.sectionalCurvature x v w = pseudoInner ℝ (cov.curvatureTensor x v w w) v /
+      (pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2) :=
+  rfl
 
 theorem hasConstantCurvatureAt_iff :
-    cov.HasConstantCurvatureAt K x ↔ ∀ u v w : TangentSpace I x,
-      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
+    cov.HasConstantCurvatureAt K x ↔ ∀ v w : TangentSpace I x,
+      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
+        cov.sectionalCurvature x v w = K :=
   Iff.rfl
 
 theorem hasConstantCurvature_iff :
     cov.HasConstantCurvature K ↔ ∀ x, cov.HasConstantCurvatureAt K x :=
   Iff.rfl
 
-theorem HasConstantCurvatureAt.curvatureTensor_apply (h : cov.HasConstantCurvatureAt K x)
-    (u v w : TangentSpace I x) :
-    cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
-  h u v w
-
 theorem HasConstantCurvature.hasConstantCurvatureAt (h : cov.HasConstantCurvature K) (x : M) :
     cov.HasConstantCurvatureAt K x :=
   h x
 
-/-- The numerator of the sectional curvature of constant curvature `K` is `K Q(v, w)`. -/
-theorem HasConstantCurvatureAt.inner_curvatureTensor_apply_self
-    (h : cov.HasConstantCurvatureAt K x) (v w : TangentSpace I x) :
+/-- The numerator of the sectional curvature of the curvature `K (⟪v, w⟫ u - ⟪u, w⟫ v)` is
+`K Q(v, w)`. -/
+theorem inner_curvatureTensor_apply_self_of_curvatureTensor_eq
+    (hR : ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v))
+    (v w : TangentSpace I x) :
     pseudoInner ℝ (cov.curvatureTensor x v w w) v =
       K * (pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2) := by
-  rw [h v w w]
+  rw [hR v w w]
   simp only [pseudoInner_sub_left,
     real_pseudoInner_smul_left]
   rw [real_pseudoInner_comm v w]
   ring
 
-/-- Constant curvature `K` gives sectional curvature `K` on every nondegenerate plane, for any
-connection. -/
-theorem HasConstantCurvatureAt.sectionalCurvature_eq (h : cov.HasConstantCurvatureAt K x)
-    {v w : TangentSpace I x} (hvw : pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠
-      0) :
-    cov.sectionalCurvature x v w = K := by
-  rw [sectionalCurvature, h.inner_curvatureTensor_apply_self, mul_div_cancel_right₀ K hvw]
+/-- The curvature `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` has constant curvature `K`: sectional
+curvature `K` on every nondegenerate plane, for any connection. -/
+theorem hasConstantCurvatureAt_of_curvatureTensor_eq
+    (hR : ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)) :
+    cov.HasConstantCurvatureAt K x := fun v w hvw ↦ by
+  rw [sectionalCurvature, inner_curvatureTensor_apply_self_of_curvatureTensor_eq hR,
+    mul_div_cancel_right₀ K hvw]
 
 section Metric
 

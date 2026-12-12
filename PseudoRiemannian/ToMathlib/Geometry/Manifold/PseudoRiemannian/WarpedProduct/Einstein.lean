@@ -46,7 +46,7 @@ In `PseudoRiemannian.IsWarpedProduct`:
   two blocks over a one-dimensional base.
 * `einsteinTensor_add_smul_eq_smul_perfectFluid_iff`: Einstein's equation for a comoving perfect
   fluid on a Robertson–Walker spacetime is the pair of Friedmann equations.
-* `satisfiesEinstein_perfectFluid_iff`: the same, at every point.
+* `satisfiesEinstein_perfectFluid_iff`: the same for the metric, at every point.
 * `einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two`: the vacuum equation over a
   two-dimensional base.
 
@@ -371,22 +371,27 @@ theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three
   constructor <;> rintro ⟨h1, h2⟩ <;>
     exact ⟨by linear_combination h1, by linear_combination h2⟩
 
-/-- **Friedmann's equations** are Einstein's equation, at every point of a Robertson–Walker
-spacetime: a warped product over a one-dimensional base with a unit timelike field `T` and an
-Einstein fibre `Ric^F = λ g_F` of dimension `d ≥ 1`, with a perfect fluid comoving with `T`. -/
+omit hcov in
+/-- **Friedmann's equations** are Einstein's equation of the metric, at every point of a
+Robertson–Walker spacetime: a warped product over a one-dimensional base with a unit timelike
+field `T` and an Einstein fibre `Ric^F = λ g_F` of dimension `d ≥ 1`, with a perfect fluid
+comoving with `T`. -/
 theorem satisfiesEinstein_perfectFluid_iff [Nontrivial EF] (hB : finrank ℝ EB = 1) {lam : ℝ}
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (IB.prod IF) (B × F)) 1]
     (hRicF : ∀ q : F, covF.ricci q = lam • PseudoInnerProductSpace.pseudoInnerSL)
     {T : Π b : B, TangentSpace IB b} (hT : ∀ b, pseudoInner ℝ (T b) (T b) = -1)
     (hf : ContMDiff IB 𝓘(ℝ) 2 f) (Λ κ : ℝ) (ρ p : B × F → ℝ) :
-    cov.SatisfiesEinstein Λ κ (perfectFluid ρ p (liftB IB IF T)) ↔ ∀ x : B × F,
+    SatisfiesEinstein (IB.prod IF) (B × F) Λ κ (perfectFluid ρ p (liftB IB IF T)) ↔
+      ∀ x : B × F,
       finrank ℝ EF * (lam + (finrank ℝ EF - 1) * mvfderiv IB f x.1 (T x.1) ^ 2) /
           (2 * f x.1 ^ 2) - Λ = κ * ρ x ∧
         -(finrank ℝ EF - 1) * (covB.hessian (trivial IB B ℝ) f x.1 (T x.1) (T x.1) : ℝ) /
             f x.1 + (2 - finrank ℝ EF) *
               (lam + (finrank ℝ EF - 1) * mvfderiv IB f x.1 (T x.1) ^ 2) / (2 * f x.1 ^ 2) + Λ =
           κ * p x :=
-  forall_congr' fun x ↦ hW.einsteinTensor_add_smul_eq_smul_perfectFluid_iff hcov hcovB hcovF hB
-    (hRicF x.2) (hT x.1) (hf x.1) Λ κ ρ p
+  forall_congr' fun x ↦ hW.einsteinTensor_add_smul_eq_smul_perfectFluid_iff
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF hB (hRicF x.2)
+    (hT x.1) (hf x.1) Λ κ ρ p
 
 /-! ### Two-dimensional bases -/
 
@@ -403,7 +408,7 @@ warping function is concircular there, `H^f = (Δf / 2) g_B`, with
 `Δf = (λ - (d - 1) ⟪grad f, grad f⟫) / f - 2Λ f / d`, and the fibre equation
 `(2 - d) λ / (2 f²) + (d - 1) Δf / f + (d - 1)(d - 2) ⟪grad f, grad f⟫ / (2 f²)`
 `- scal^B / 2 + Λ = 0` holds. The static black holes (Schwarzschild, Kottler, Tangherlini, BTZ)
-are instances, `IsWarpedProduct.isEinsteinVacuum_of_tangherlini`. -/
+are instances, `IsWarpedProduct.satisfiesEinstein_of_tangherlini`. -/
 theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f x.1) (Λ : ℝ) :
     cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace (IB.prod IF) x →L[ℝ] TangentSpace (IB.prod IF) x →L[ℝ] ℝ) = 0 ↔

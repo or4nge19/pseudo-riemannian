@@ -18,12 +18,12 @@ Levi-Civita connection. This file checks that it is non-vacuous in both directio
   `tests/Kottler.lean` (analytic, built as a `PseudoRiemannianMetric … 2`), on the lapse region,
   which is nonempty for every `m` and `Λ`. There the `C¹` regularity that names the equation comes
   from the `C²` instance alone.
-* Minkowski spacetime and de Sitter space satisfy it, read off from any of their Levi-Civita
-  connections through `IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`.
+* Minkowski spacetime and de Sitter space satisfy it, and it reads on any of their Levi-Civita
+  connections through `IsPseudoLeviCivitaConnection.einsteinTensor_eq`.
 * A nonzero pseudo-Euclidean space does not satisfy it with `Λ ≠ 0`
   (`PseudoRiemannian.not_satisfiesEinstein_vectorSpace`).
 * At `κ = 0` every field `T` is a source of a vacuum metric
-  (`CovariantDerivative.satisfiesEinstein_zero_coupling_iff`), so no conservation law follows
+  (`PseudoRiemannian.satisfiesEinstein_zero_coupling_iff`), so no conservation law follows
   there; `SatisfiesEinstein.divergenceBilin_eq_zero` takes `κ ≠ 0`.
 -/
 
@@ -43,12 +43,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsManifold I 3 M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
 
 /-- **A `C²` metric on a `C³` manifold has an Einstein equation**, with no further binder, and
-every Levi-Civita connection of it gives that equation. -/
+it reads on every Levi-Civita connection of it. -/
 theorem satisfiesEinstein_iff_of_C2 {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    cov.SatisfiesEinstein Λ κ T ↔ PseudoRiemannian.SatisfiesEinstein I M Λ κ T :=
-  hcov.satisfiesEinstein_iff
+    (∀ x, cov.einsteinTensor x +
+      (Λ • pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x) ↔
+      PseudoRiemannian.SatisfiesEinstein I M Λ κ T := by
+  rw [satisfiesEinstein_iff, hcov.einsteinTensor_eq]
 
 end C2
 
@@ -81,14 +83,16 @@ attribute [local instance] tangentPseudoInnerProductSpace
 theorem satisfiesEinstein_vectorSpace_zero_coupling
     (T : Π x : V, TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) :
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 0 T :=
-  satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V)
+  satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V 1)
 
-/-- **A source with `κ ≠ 0`**: flat space solves `G + g = g`, with `T = g` (vacuum energy). -/
+/-- **A source with `κ ≠ 0`**: flat space solves `G + g = g`, with `T = g` (vacuum energy), read
+off from its flat connection. -/
 theorem satisfiesEinstein_vectorSpace_pseudoInnerSL :
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 1 1 fun _ ↦ pseudoInnerSL :=
-  isPseudoLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1 fun x ↦ by
-    rw [einsteinTensor_eq_zero_of_curvatureTensor_eq_zero
-      (CovariantDerivative.curvatureTensor_trivialTangent x)]
+  satisfiesEinstein_iff.2 fun x ↦ by
+    rw [← isPseudoLeviCivitaConnection_trivialTangent.einsteinTensor_eq,
+      einsteinTensor_eq_zero_of_curvatureTensor_eq_zero
+        (CovariantDerivative.curvatureTensor_trivialTangent x)]
     ext u v
     rw [add_apply, add_apply, zero_apply, zero_apply, zero_add]
 
@@ -108,11 +112,13 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 /-- **Minkowski spacetime solves Einstein's vacuum equation**, read off from its flat connection
-through the link theorem. -/
+through the bridge `IsPseudoLeviCivitaConnection.curvatureTensor_eq`. -/
 theorem satisfiesEinstein_minkowski_of_trivialTangent :
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 0 1 0 :=
-  isPseudoLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein.1
-    (isEinsteinVacuum_minkowski F)
+  satisfiesEinstein_zero_of_curvatureTensor_eq_zero fun x ↦ by
+    rw [← isPseudoLeviCivitaConnection_trivialTangent.curvatureTensor_eq
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)]
+    exact CovariantDerivative.curvatureTensor_trivialTangent x
 
 /-- **Minkowski spacetime has no cosmological constant**: for `Λ ≠ 0` the equation fails. -/
 theorem not_satisfiesEinstein_minkowski {Λ : ℝ} (hΛ : Λ ≠ 0) :
@@ -128,14 +134,17 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 attribute [local instance] PseudoInnerProductSpace.prodDiff
 
 /-- **Four-dimensional de Sitter space solves Einstein's vacuum equation with `Λ = 3 / ℓ²`**, read
-off from any Levi-Civita connection of the induced metric. -/
-theorem satisfiesEinstein_deSitter_of_isPseudoLeviCivitaConnection
+on any Levi-Civita connection of the induced metric. -/
+theorem einsteinTensor_deSitter_of_isPseudoLeviCivitaConnection
     [Fact (finrank ℝ (F × ℝ) = 4 + 1)] {ℓ : ℝ} [NeZero ℓ]
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) :
-    PseudoRiemannian.SatisfiesEinstein (𝓡 4) (pseudosphere (F × ℝ) (ℓ ^ 2)) (3 / ℓ ^ 2) 1 0 :=
-  hcov.isEinsteinVacuum_iff_satisfiesEinstein.1 (isEinsteinVacuum_deSitter_four F hcov)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
+    (x : pseudosphere (F × ℝ) (ℓ ^ 2)) :
+    cov.einsteinTensor x + ((3 / ℓ ^ 2) • pseudoInnerSL :
+      TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) = 0 := by
+  rw [hcov.einsteinTensor_eq]
+  exact satisfiesEinstein_zero_iff.1 (satisfiesEinstein_deSitter_four F 1) x
 
 end DeSitter
 

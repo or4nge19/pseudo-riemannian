@@ -270,15 +270,12 @@ theorem perfectFluid_sliceNormal (x : S³) (u : TangentSpace (𝓡 3) x) :
 slice `t = t₀` of the closed Λ–dust FLRW spacetime, with induced metric `γ̄ = a² h_{S³}`, future
 unit normal `∂_t` and second fundamental form `-H₀ γ̄`, carries normal energy density `ρ₀` and no
 momentum density; by the Gauss–Codazzi equations (`IsUnitNormal.satisfiesConstraints`) Einstein's
-equation of the spacetime gives the constraint equations of `closedFLRW_initialData_iff` for every
-Levi-Civita connection of `γ̄`. -/
+equation of the spacetime gives the constraint equations of `closedFLRW_initialData_iff` for
+`γ̄`. -/
 theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 < H₀)
     (hH : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3) :
     letI := (roundMetric ha.ne').toPseudoInnerProductSpace
-    ∀ {cov : CovariantDerivative (𝓡 3) (EuclideanSpace ℝ (Fin 3))
-        (TangentSpace (𝓡 3) : S³ → Type _)}
-      [CovariantDerivative.ContMDiffCovariantDerivative cov 1], cov.IsPseudoLeviCivitaConnection →
-      cov.SatisfiesConstraints
+    SatisfiesConstraints (𝓡 3) S³
         (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ))
         Λ (8 * π * G) (fun _ ↦ ρ₀) 0 := by
@@ -290,9 +287,8 @@ theorem satisfiesConstraints_initialSlice (ha : 0 < a) {H₀ : ℝ} (hH₀ : 0 <
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   let _ := (roundMetric ha.ne').toPseudoInnerProductSpace
-  intro cov _ hcov
   have hc := hν.satisfiesConstraints hiso
-    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcov hE
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hE
   have hBf : (CovariantDerivative.pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (timeAxis t₁ × S³)).secondFundamentalForm (initialSlice h) (sliceNormal h) =
       fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :

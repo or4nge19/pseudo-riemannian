@@ -48,14 +48,13 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff
 
 /-- **General covariance for a `C²` map**: `σ^* η` is vacuum, from Minkowski space, with the
 shear taken only as a `C²` map. -/
-theorem isEinsteinVacuum_shearMetric_of_two :
+theorem satisfiesEinstein_shearMetric_of_two :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 0 1 0 := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
-    ).satisfiesEinstein_mpullbackBilin_of_two (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isPseudoLeviCivitaConnection_trivialTangent ((shear F).contMDiff.of_le le_top) rfl
-    (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
+  have h := PseudoRiemannian.satisfiesEinstein_mpullbackBilin_of_two
+    (instN := tangentPseudoInnerProductSpace (F × ℝ)) ((shear F).contMDiff.of_le le_top) rfl
+    (fun _ _ _ ↦ rfl) (satisfiesEinstein_minkowski F 1)
   rwa [mpullbackBilin_zero] at h
 
 omit [FiniteDimensional ℝ F] in

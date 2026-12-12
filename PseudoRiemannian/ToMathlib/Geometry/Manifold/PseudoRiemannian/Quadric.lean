@@ -27,8 +27,8 @@ the normal part is the second fundamental form `-(g / c) ι`: this is the **Gaus
 applying the Gauss formula at nearby points, the ambient second derivatives cancel by the
 derivation identity of the Lie bracket (`VectorField.mvfderiv_mlieBracket`), and what remains is
 constant curvature `1 / c`: `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`. Ricci and scalar curvature
-follow (`CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
-`CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`).
+follow (`CovariantDerivative.ricci_eq_of_curvatureTensor_eq`,
+`CovariantDerivative.scalarCurvature_eq_of_curvatureTensor_eq`).
 
 Nothing depends on the signature of `W` or on the sign of `c`. Round spheres of radius `a`
 (`c = a²` in a Euclidean space, through Mathlib's `Metric.sphere`), de Sitter space (`c < 0` in
@@ -462,17 +462,18 @@ theorem curvatureTensor_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     X, Y, Z, extend_apply_self]
   ring
 
-/-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29), as a predicate. -/
+/-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29): every nondegenerate
+plane has sectional curvature `1 / c`. -/
 theorem hasConstantCurvature (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) : cov.HasConstantCurvature c⁻¹ :=
-  fun x ↦ h.curvatureTensor_eq hι hcov x
+  fun x ↦ hasConstantCurvatureAt_of_curvatureTensor_eq (h.curvatureTensor_eq hι hcov x)
 
 /-- Ricci curvature of a quadric: `Ric = ((n - 1) / c) g` in dimension `n`. -/
 theorem ricci_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL :=
-  (h.hasConstantCurvature hι hcov x).ricci_eq
+  ricci_eq_of_curvatureTensor_eq (h.curvatureTensor_eq hι hcov x)
 
 /-- Scalar curvature of a quadric: `scal = n (n - 1) / c` in dimension `n`. -/
 theorem scalarCurvature_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
@@ -480,7 +481,7 @@ theorem scalarCurvature_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.scalarCurvature x =
       Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) / c := by
-  rw [(h.hasConstantCurvature hι hcov x).scalarCurvature_eq]
+  rw [scalarCurvature_eq_of_curvatureTensor_eq (h.curvatureTensor_eq hι hcov x)]
   field_simp
 
 end

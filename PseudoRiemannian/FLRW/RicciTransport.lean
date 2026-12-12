@@ -97,12 +97,10 @@ theorem homBundle_ricci (x : timeAxis t₁ × S³) :
     hs.comp x mdifferentiableAt_fst
   have hρ : MDifferentiableAt Iₘ 𝓘(ℝ) (fun y : J × S³ ↦ ρ₀ * (a / s y.1) ^ 3) x :=
     mdifferentiableAt_const.mul ((mdifferentiableAt_const.div hsx (h.pos _ x.1.2).ne').pow 3)
-  have hLC := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection Iₘ (M := J × S³)
   have hE := h.satisfiesEinstein_flrwMetric
   have hn : Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin 3)) = 4 := by
     rw [Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin]
-  have hRic := SatisfiesEinstein.homBundle_ricci_of_dust hE hLC.isPseudoMetricCompatible hLC.torsion
-    (by rw [hn]; decide) hρ hU (.of_forall hUU)
+  have hRic := hE.homBundle_ricci_of_dust (by rw [hn]; decide) hρ hU (.of_forall hUU)
   rw [h.divergence_unitTime x, hn] at hRic
   convert hRic using 1
   ring_nf

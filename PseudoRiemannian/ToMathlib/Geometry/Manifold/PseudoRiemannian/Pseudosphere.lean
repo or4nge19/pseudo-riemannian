@@ -40,8 +40,9 @@ In `PseudoRiemannian.IsQuadricImmersion`:
 * `restrict`: an open subset of a quadric is a quadric.
 * `index_eq_sub`, `coindex_eq_sub`: `index M = index W - [c < 0]` and
   `coindex M = coindex W - [0 < c]`.
-* `einsteinTensor_eq`, `isEinstein`, `isEinsteinVacuum`: `G = -Λ g` and `Ric = ((n - 1) / c) g`,
-  with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection of the induced metric.
+* `einsteinTensor_eq`: `G = -Λ g`, with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita
+  connection of the induced metric; `isEinstein`, `satisfiesEinstein`: the induced metric is
+  Einstein, `Ric = ((n - 1) / c) g`, and solves `G + Λ g = 0`.
 
 In `PseudoRiemannian`:
 * `isQuadricImmersion_coe_pseudosphere`, `isIsometricImmersion_coe_pseudosphere`: the
@@ -52,31 +53,27 @@ In `PseudoRiemannian`:
   `index_coe_pseudosphere_eq_zero_of_neg`: the Lorentzian and Riemannian cases.
 * `hasConstantCurvature_pseudoLeviCivitaConnection_pseudosphere`,
   `scalarCurvature_pseudoLeviCivitaConnection_pseudosphere`,
-  `einsteinTensor_pseudoLeviCivitaConnection_pseudosphere`,
-  `isEinstein_pseudoLeviCivitaConnection_pseudosphere`,
-  `isEinsteinVacuum_pseudoLeviCivitaConnection_pseudosphere`: constant curvature `1 / c`,
-  `scal = n (n - 1) / c`, `G = -Λ g` and `Ric = ((n - 1) / c) g`, for
-  `CovariantDerivative.pseudoLeviCivitaConnection`.
-* `scalarCurvature_coe_pseudosphere`, `einsteinTensor_coe_pseudosphere`,
-  `isEinsteinVacuum_coe_pseudosphere`: the same for every Levi-Civita connection;
-  `isEinsteinVacuum_pseudosphere_sheet`: the same on a sheet.
+  `einsteinTensor_pseudoLeviCivitaConnection_pseudosphere`: constant curvature `1 / c`,
+  `scal = n (n - 1) / c` and `G = -Λ g`, for `CovariantDerivative.pseudoLeviCivitaConnection`;
+  `isEinstein_pseudosphere`, `satisfiesEinstein_pseudosphere`: the metric is Einstein,
+  `Ric = ((n - 1) / c) g`, and solves `G + Λ g = 0`.
+* `scalarCurvature_coe_pseudosphere`, `einsteinTensor_coe_pseudosphere`: the same for every
+  Levi-Civita connection; `einsteinTensor_pseudosphere_sheet`: `G = -Λ g` on a sheet.
 * `isLorentzian_deSitter`, `isLorentzian_antiDeSitter`, `index_hyperbolic`: de Sitter and
   anti-de Sitter space are Lorentzian, hyperbolic space is Riemannian.
-* `isEinsteinVacuum_smul_coe_sphere`: the round sphere of radius `a`;
-  `isEinstein_pseudoLeviCivitaConnection_sphere`,
-  `isEinsteinVacuum_pseudoLeviCivitaConnection_sphere`: the unit sphere, `Ric = (n - 1) g` and
+* `einsteinTensor_smul_coe_sphere`: the round sphere of radius `a`, `G = -Λ g`;
+  `isEinstein_sphere`, `satisfiesEinstein_sphere`: the unit sphere, `Ric = (n - 1) g` and
   `Λ = (n - 1)(n - 2) / 2`.
 
 ## Conventions
 
 The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the negative of O'Neill's
 (Lemma 3.35 and Remark 3.55), and `Ric(u, v) = tr (w ↦ R(w, u) v)`, so that the unit sphere has
-`Ric = (n - 1) g` and, for `n ≥ 3`, `Λ` has the sign of `c`. The predicate
-`CovariantDerivative.IsEinsteinVacuum Λ` is `G + Λ g = 0`, with `G = Ric - (scal / 2) g`; for a
-Levi-Civita connection it is the metric-level `PseudoRiemannian.SatisfiesEinstein`
-(`CovariantDerivative.IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). A
-Lorentzian metric has coindex one, signature `(+, -, …, -)`. O'Neill uses the signature
-`(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
+`Ric = (n - 1) g` and, for `n ≥ 3`, `Λ` has the sign of `c`. The vacuum equation
+`PseudoRiemannian.SatisfiesEinstein I M Λ κ 0` is `G + Λ g = 0`, with `G = Ric - (scal / 2) g`
+the Einstein tensor of the Levi-Civita connection. A Lorentzian metric has coindex one, signature
+`(+, -, …, -)`. O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by
+`g ↦ -g`.
 
 ## References
 
@@ -157,19 +154,20 @@ theorem einsteinTensor_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h 
 
 /-- A quadric is an Einstein space in the sense of O'Neill, Exercise 3.21: constant curvature
 `1 / c` gives `Ric = ((n - 1) / c) g` (O'Neill, Exercise 3.5). -/
-theorem isEinstein (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsPseudoLeviCivitaConnection) :
-    cov.IsEinstein (c⁻¹ * ((finrank ℝ E : ℝ) - 1)) :=
-  (h.hasConstantCurvature hι hcov).isEinstein
+theorem isEinstein [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c) :
+    IsEinstein I M (c⁻¹ * ((finrank ℝ E : ℝ) - 1)) :=
+  h.ricci_eq hι (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
 
-/-- The Einstein tensor of a quadric: in dimension `n` every Levi-Civita connection of the
-induced metric satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`. -/
-theorem isEinsteinVacuum (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
-    (hcov : cov.IsPseudoLeviCivitaConnection) :
-    cov.IsEinsteinVacuum (((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) / (2 * c)) := by
-  have key := (h.hasConstantCurvature hι hcov).isEinsteinVacuum
-  convert key using 1
-  field_simp
+/-- Einstein's vacuum equation of a quadric: in dimension `n` the induced metric satisfies
+`G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`. -/
+theorem satisfiesEinstein [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c) (κ : ℝ) :
+    SatisfiesEinstein I M (((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) / (2 * c)) κ 0 :=
+  satisfiesEinstein_zero_iff.2 fun x ↦ by
+    rw [h.einsteinTensor_eq hι (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) x]
+    ext u v
+    simp
 
 end Einstein
 
@@ -273,13 +271,6 @@ theorem einsteinTensor_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnection
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.einsteinTensor_eq
     isIsometricImmersion_coe_pseudosphere hcov x
 
-/-- A pseudosphere satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`, for every
-Levi-Civita connection. -/
-theorem isEinsteinVacuum_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnection) :
-    cov.IsEinsteinVacuum (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) := by
-  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.isEinsteinVacuum
-    isIsometricImmersion_coe_pseudosphere hcov
-
 end General
 
 /-- A pseudosphere has constant curvature `1 / c` (O'Neill, Proposition 4.29). -/
@@ -300,37 +291,35 @@ theorem einsteinTensor_pseudoLeviCivitaConnection_pseudosphere (x : pseudosphere
   einsteinTensor_coe_pseudosphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
 
 /-- A pseudosphere is an Einstein space, `Ric = ((n - 1) / c) g`. -/
-theorem isEinstein_pseudoLeviCivitaConnection_pseudosphere :
-    (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).IsEinstein (c⁻¹ * ((n : ℝ) - 1)) := by
+theorem isEinstein_pseudosphere :
+    IsEinstein (𝓡 n) (pseudosphere V c) (c⁻¹ * ((n : ℝ) - 1)) := by
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.isEinstein
     isIsometricImmersion_coe_pseudosphere
-      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
 
-/-- A pseudosphere satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`, for
-`pseudoLeviCivitaConnection`. -/
-theorem isEinsteinVacuum_pseudoLeviCivitaConnection_pseudosphere :
-    (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).IsEinsteinVacuum
-      (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) :=
-  isEinsteinVacuum_coe_pseudosphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+/-- A pseudosphere satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`. -/
+theorem satisfiesEinstein_pseudosphere (κ : ℝ) :
+    SatisfiesEinstein (𝓡 n) (pseudosphere V c) (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) κ 0 := by
+  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.satisfiesEinstein
+    isIsometricImmersion_coe_pseudosphere κ
 
 /-- A sheet of a pseudosphere is Einstein: the open subset `{x | ⟪x, e⟫ < 0}` of the
-pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so it satisfies `G + Λ g = 0`
-with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection, every `c ≠ 0`, every `e`
-and every signature. In `F × ℝ`, of index one, with `c < 0` the sheet is hyperbolic space
+pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so `G = -Λ g` with
+`Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection, every `c ≠ 0`, every `e` and every
+signature. In `F × ℝ`, of index one, with `c < 0` the sheet is hyperbolic space
 (`index_hyperbolic`). -/
-theorem isEinsteinVacuum_pseudosphere_sheet (e : V) :
+theorem einsteinTensor_pseudosphere_sheet (e : V) :
     letI := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
       (pseudosphere.sheet e) |>.of_le (m := ∞) le_top |>.metric |>.toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
         (TangentSpace (𝓡 n) : pseudosphere.sheet (c := c) e → Type _)}
       [ContMDiffCovariantDerivative cov 1],
-      cov.IsPseudoLeviCivitaConnection →
-        cov.IsEinsteinVacuum (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) := by
+      cov.IsPseudoLeviCivitaConnection → ∀ x, cov.einsteinTensor x =
+        (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL := by
   let h := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
     (pseudosphere.sheet e) |>.of_le (m := ∞) le_top
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov _ hcov
-  simpa [finrank_euclideanSpace_fin] using h.isEinsteinVacuum h.isIsometricImmersion_metric hcov
+  intro cov _ hcov x
+  simpa [finrank_euclideanSpace_fin] using h.einsteinTensor_eq h.isIsometricImmersion_metric hcov x
 
 end Pseudosphere
 
@@ -385,33 +374,32 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
   [Fact (finrank ℝ V = n + 1)]
 
 /-- The round `n`-sphere of radius `a` is Einstein: every Levi-Civita connection of its
-metric satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2a²)`. -/
-theorem isEinsteinVacuum_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
+metric has `G = -Λ g` with `Λ = (n - 1)(n - 2) / (2a²)`. -/
+theorem einsteinTensor_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
     letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric
       |>.toPseudoInnerProductSpace
     ∀ {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
         (TangentSpace (𝓡 n) : Metric.sphere (0 : V) 1 → Type _)}
       [ContMDiffCovariantDerivative cov 1],
-      cov.IsPseudoLeviCivitaConnection →
-        cov.IsEinsteinVacuum (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * a ^ 2)) := by
+      cov.IsPseudoLeviCivitaConnection → ∀ x, cov.einsteinTensor x =
+        (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * a ^ 2))) •
+          PseudoInnerProductSpace.pseudoInnerSL := by
   let h := isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov _ hcov
-  simpa [finrank_euclideanSpace_fin] using h.isEinsteinVacuum h.isIsometricImmersion_metric hcov
+  intro cov _ hcov x
+  simpa [finrank_euclideanSpace_fin] using h.einsteinTensor_eq h.isIsometricImmersion_metric hcov x
 
 /-- The round unit `n`-sphere is an Einstein space, `Ric = (n - 1) g`. -/
-theorem isEinstein_pseudoLeviCivitaConnection_sphere :
-    (pseudoLeviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)).IsEinstein ((n : ℝ) - 1) := by
+theorem isEinstein_sphere :
+    IsEinstein (𝓡 n) (Metric.sphere (0 : V) 1) ((n : ℝ) - 1) := by
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_sphere.isEinstein
-    isIsometricImmersion_coe_sphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    isIsometricImmersion_coe_sphere
 
-/-- The round unit `n`-sphere satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / 2`, for
-`pseudoLeviCivitaConnection`. -/
-theorem isEinsteinVacuum_pseudoLeviCivitaConnection_sphere :
-    (pseudoLeviCivitaConnection (𝓡 n) (Metric.sphere (0 : V) 1)).IsEinsteinVacuum
-      (((n : ℝ) - 1) * ((n : ℝ) - 2) / 2) := by
-  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_sphere.isEinsteinVacuum
-    isIsometricImmersion_coe_sphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+/-- The round unit `n`-sphere satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / 2`. -/
+theorem satisfiesEinstein_sphere (κ : ℝ) :
+    SatisfiesEinstein (𝓡 n) (Metric.sphere (0 : V) 1) (((n : ℝ) - 1) * ((n : ℝ) - 2) / 2) κ 0 := by
+  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_sphere.satisfiesEinstein
+    isIsometricImmersion_coe_sphere κ
 
 end Sphere
 

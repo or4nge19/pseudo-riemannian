@@ -14,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 # Stress-energy tensors of perfect fluids, dust and scalar fields
 
 A stress-energy tensor is a field of continuous bilinear forms, of the same type as `ricci` and
-`einsteinTensor`, so `CovariantDerivative.SatisfiesEinstein Λ κ T` applies to it directly. This
+`einsteinTensor`, so `PseudoRiemannian.SatisfiesEinstein I M Λ κ T` applies to it directly. This
 file defines
 
 * a perfect fluid `T = (ρ + p) U♭ ⊗ U♭ + p g`, with energy density `ρ`, pressure `p`, velocity
@@ -50,7 +50,7 @@ conservation is Klein–Gordon where `dφ ≠ 0`. Since every solution of Einste
 * `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress`,
   `divergenceBilin_scalarFieldStress_eq_zero`, `divergenceBilin_scalarFieldStress_eq_zero_iff`:
   `div T = (□φ - V'(φ)) dφ` and the Klein–Gordon equation.
-* `CovariantDerivative.SatisfiesEinstein.energy_and_euler_of_perfectFluid`,
+* `PseudoRiemannian.SatisfiesEinstein.energy_and_euler_of_perfectFluid`,
   `continuity_and_geodesic_of_dust`, `cov_self_eq_zero_of_dust`,
   `kleinGordon_of_scalarFieldStress`: the equations of motion of Einstein's equation.
 
@@ -418,6 +418,12 @@ end ScalarField
 
 end Conservation
 
+end CovariantDerivative
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
+
 section Einstein
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -425,54 +431,55 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 2]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
   {Λ κ : ℝ} {x : M}
 
 /-- Einstein's equation moves a perfect fluid by the relativistic Euler equations: a solution
 with a perfect-fluid source and `κ ≠ 0` obeys the energy equation `U(ρ) + (ρ + p) div U = 0` and
 the Euler equation `(ρ + p) ∇_U U = -(grad p + U(p) U)`. -/
-theorem SatisfiesEinstein.energy_and_euler_of_perfectFluid (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
-    (h : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
-    (hp : MDiffAt p x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
-    mvfderiv I ρ x (U x) + (ρ x + p x) * cov.divergence U x = 0 ∧
-      (ρ x + p x) • cov U x (U x) = -(gradient I p x + mvfderiv I p x (U x) • U x) :=
-  (hcov.divergenceBilin_perfectFluid_eq_zero_iff hρ hp hU hUU).1
-    (SatisfiesEinstein.divergenceBilin_eq_zero hcov ht h hκ x)
+theorem SatisfiesEinstein.energy_and_euler_of_perfectFluid {ρ p : M → ℝ}
+    {U : Π x : M, TangentSpace I x} (h : SatisfiesEinstein I M Λ κ (perfectFluid ρ p U))
+    (hκ : κ ≠ 0) (hρ : MDiffAt ρ x) (hp : MDiffAt p x) (hU : MDiffAt (T% U) x)
+    (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
+    mvfderiv I ρ x (U x) + (ρ x + p x) * (pseudoLeviCivitaConnection I M).divergence U x = 0 ∧
+      (ρ x + p x) • pseudoLeviCivitaConnection I M U x (U x) =
+        -(gradient I p x + mvfderiv I p x (U x) • U x) :=
+  ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergenceBilin_perfectFluid_eq_zero_iff
+    hρ hp hU hUU).1 (h.divergenceBilin_eq_zero hκ x)
 
 /-- Einstein's equation conserves dust mass and moves dust on geodesics: a solution with a
 dust source and `κ ≠ 0` has `div (ρ U) = 0` and `ρ ∇_U U = 0`. -/
-theorem SatisfiesEinstein.continuity_and_geodesic_of_dust (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
-    (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
-    (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
-    cov.divergence (ρ • U) x = 0 ∧ ρ x • cov U x (U x) = 0 :=
-  (hcov.divergenceBilin_dust_eq_zero_iff hρ hU hUU).1
-    (SatisfiesEinstein.divergenceBilin_eq_zero hcov ht h hκ x)
+theorem SatisfiesEinstein.continuity_and_geodesic_of_dust {ρ : M → ℝ}
+    {U : Π x : M, TangentSpace I x} (h : SatisfiesEinstein I M Λ κ (dust ρ U)) (hκ : κ ≠ 0)
+    (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x)
+    (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
+    (pseudoLeviCivitaConnection I M).divergence (ρ • U) x = 0 ∧
+      ρ x • pseudoLeviCivitaConnection I M U x (U x) = 0 :=
+  ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergenceBilin_dust_eq_zero_iff
+    hρ hU hUU).1 (h.divergenceBilin_eq_zero hκ x)
 
 /-- Einstein's equation moves dust on geodesics where it has mass: `∇_U U = 0` where
 `ρ ≠ 0`. -/
-theorem SatisfiesEinstein.cov_self_eq_zero_of_dust (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
-    (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
-    (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) (hρ0 : ρ x ≠ 0) :
-    cov U x (U x) = 0 :=
-  hcov.cov_self_eq_zero_of_divergenceBilin_dust_eq_zero hρ hU hUU
-    (SatisfiesEinstein.divergenceBilin_eq_zero hcov ht h hκ x) hρ0
+theorem SatisfiesEinstein.cov_self_eq_zero_of_dust {ρ : M → ℝ} {U : Π x : M, TangentSpace I x}
+    (h : SatisfiesEinstein I M Λ κ (dust ρ U)) (hκ : κ ≠ 0) (hρ : MDiffAt ρ x)
+    (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1)
+    (hρ0 : ρ x ≠ 0) : pseudoLeviCivitaConnection I M U x (U x) = 0 :=
+  IsPseudoMetricCompatible.cov_self_eq_zero_of_divergenceBilin_dust_eq_zero
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I) hρ hU hUU
+    (h.divergenceBilin_eq_zero hκ x) hρ0
 
 /-- Einstein's equation imposes the Klein–Gordon equation `□φ = V'(φ)` on a scalar-field
 source, wherever `dφ ≠ 0`. That hypothesis is forced: flat space with `φ ≡ 0`, `V(φ) = φ`
 satisfies every other hypothesis, at every coupling, and `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
-theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {φ : M → ℝ} {V : ℝ → ℝ}
-    (h : cov.SatisfiesEinstein Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
+theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
+    (h : SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
-    (hdφ : mvfderiv I φ x ≠ 0) : cov.laplacian φ x = deriv V (φ x) :=
-  (hcov.divergenceBilin_scalarFieldStress_eq_zero_iff ht hφ hV hdφ).1
-    (SatisfiesEinstein.divergenceBilin_eq_zero hcov ht h hκ x)
+    (hdφ : mvfderiv I φ x ≠ 0) : (pseudoLeviCivitaConnection I M).laplacian φ x = deriv V (φ x) :=
+  (IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) hφ hV hdφ).1 (h.divergenceBilin_eq_zero hκ x)
 
 end Einstein
 
-end CovariantDerivative
+end PseudoRiemannian

@@ -89,8 +89,8 @@ theorem exists_flrw_material_ricci_ne_zero :
   have hn : Module.finrank ℝ (ℝ × EuclideanSpace ℝ (Fin 3)) = 4 := by
     rw [Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin]
   let ρ := fun y : X ↦ 1 * ((2 : ℝ) / s y.1) ^ 3
-  have hE : D.SatisfiesEinstein 3 (8 * π * 1) (dust ρ U) := h.satisfiesEinstein_flrwMetric
-  have hRic := (satisfiesEinstein_iff_ricci_eq (cov := D) (by rw [hn]; decide)).1 hE x
+  have hE : SatisfiesEinstein I X 3 (8 * π * 1) (dust ρ U) := h.satisfiesEinstein_flrwMetric
+  have hRic := (satisfiesEinstein_iff_ricci_eq (by rw [hn]; decide)).1 hE x
   have hρ : ρ x = 1 := by change 1 * ((2 : ℝ) / s 0) ^ 3 = 1; rw [h.init]; norm_num
   have hg : (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ]
     ℝ)
@@ -232,7 +232,7 @@ run_cmd do
     ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_dust_of_continuity,
     ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_of_dust_source,
     ``CovariantDerivative.IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff,
-    ``CovariantDerivative.SatisfiesEinstein.homBundle_ricci_of_dust,
+    ``PseudoRiemannian.SatisfiesEinstein.homBundle_ricci_of_dust,
     ``PseudoRiemannian.IsWarpedProduct.divergence_liftB_add_liftF,
     ``PseudoRiemannian.IsWarpedProduct.divergence_liftB,
     ``PseudoRiemannian.FLRW.IsFriedmannScale.divergence_unitTime,

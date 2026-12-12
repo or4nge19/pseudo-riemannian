@@ -77,8 +77,7 @@ theorem satisfiesEinstein_perfectFluid_iff {J : Opens ℝ} {a : ℝ → ℝ}
         fun _ _ _ ↦ rfl⟩
     letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)
-    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
-      (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
+    SatisfiesEinstein (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1)
         Λ κ (perfectFluid ρ p (liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : V) 1) (unitTime J))) ↔
       ∀ x : J × Metric.sphere (0 : V) 1,
         3 * (deriv a x.1 ^ 2 + 1) / a x.1 ^ 2 - Λ = κ * ρ x ∧

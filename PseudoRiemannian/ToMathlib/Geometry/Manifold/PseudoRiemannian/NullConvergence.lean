@@ -38,10 +38,10 @@ perfect-fluid source.
   field.
 * `CovariantDerivative.raychaudhuri_nullScreen_le`: the Raychaudhuri inequality under null
   convergence, with its equality case.
-* `CovariantDerivative.SatisfiesEinstein.ricci_null`,
-  `CovariantDerivative.SatisfiesEinstein.nullConvergence_iff_nullEnergy`: Einstein's equation on
+* `PseudoRiemannian.SatisfiesEinstein.ricci_null`,
+  `PseudoRiemannian.SatisfiesEinstein.nullConvergence_iff_nullEnergy`: Einstein's equation on
   the null cone.
-* `CovariantDerivative.SatisfiesEinstein.raychaudhuri_perfectFluid`: the null optical equation
+* `PseudoRiemannian.SatisfiesEinstein.raychaudhuri_perfectFluid`: the null optical equation
   with a perfect-fluid source.
 
 ## References
@@ -177,11 +177,25 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
   · rintro ⟨he, hr⟩
     linarith only [h.2, he, hr]
 
+end CovariantDerivative
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1] {Λ κ : ℝ} {x : M}
+
 /-- On a null vector `v`, Einstein's equation reads `Ric(v, v) = κ T(v, v)`. -/
 theorem SatisfiesEinstein.ricci_null
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (he : cov.SatisfiesEinstein Λ κ T) {v : TangentSpace I x} (hn : pseudoInner ℝ v v = 0) :
-    cov.ricci x v v = κ * T x v v := by
+    (he : SatisfiesEinstein I M Λ κ T) {v : TangentSpace I x} (hn : pseudoInner ℝ v v = 0) :
+    (pseudoLeviCivitaConnection I M).ricci x v v = κ * T x v v := by
   have h := congrArg (fun B : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ B v v) (he x)
   have hflat : PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) v v = 0 :=
     (PseudoInnerProductSpace.pseudoInnerSL_apply v v).trans hn
@@ -190,9 +204,9 @@ theorem SatisfiesEinstein.ricci_null
 /-- Nonnegative coupling carries the null energy condition to null convergence. -/
 theorem SatisfiesEinstein.nullConvergence_of_nullEnergy
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (he : cov.SatisfiesEinstein Λ κ T) (hκ : 0 ≤ κ)
+    (he : SatisfiesEinstein I M Λ κ T) (hκ : 0 ≤ κ)
         (hT : PseudoInnerProductSpace.NonnegOnNullCone (T x)) :
-    PseudoInnerProductSpace.NonnegOnNullCone (cov.ricci x) := by
+    PseudoInnerProductSpace.NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci x) := by
   intro v hv
   rw [he.ricci_null hv]
   exact mul_nonneg hκ (hT v hv)
@@ -201,8 +215,8 @@ theorem SatisfiesEinstein.nullConvergence_of_nullEnergy
 with unrestricted cosmological constant and spacetime dimension. -/
 theorem SatisfiesEinstein.nullConvergence_iff_nullEnergy
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (he : cov.SatisfiesEinstein Λ κ T) (hκ : 0 < κ) :
-    PseudoInnerProductSpace.NonnegOnNullCone (cov.ricci x) ↔
+    (he : SatisfiesEinstein I M Λ κ T) (hκ : 0 < κ) :
+    PseudoInnerProductSpace.NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci x) ↔
       PseudoInnerProductSpace.NonnegOnNullCone (T x) := by
   constructor
   · intro h v hv
@@ -211,24 +225,24 @@ theorem SatisfiesEinstein.nullConvergence_iff_nullEnergy
 
 /-- Null Ricci curvature of a perfect fluid. Pressure zero gives the dust law. -/
 theorem SatisfiesEinstein.ricci_null_perfectFluid {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
-    (he : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U))
+    (he : SatisfiesEinstein I M Λ κ (perfectFluid ρ p U))
     {v : TangentSpace I x} (hn : pseudoInner ℝ v v = 0) :
-    cov.ricci x v v = κ * (ρ x + p x) * pseudoInner ℝ (U x) v ^ 2 := by
+    (pseudoLeviCivitaConnection I M).ricci x v v = κ * (ρ x + p x) * pseudoInner ℝ (U x) v ^ 2 := by
   rw [he.ricci_null hn, perfectFluid_apply, hn]
   ring
 
 /-- The null optical equation with a perfect-fluid source on the intrinsic quotient. -/
 theorem SatisfiesEinstein.raychaudhuri_perfectFluid
-    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     {ρ p : M → ℝ} {U X : Π x : M, TangentSpace I x}
-    (he : cov.SatisfiesEinstein Λ κ (perfectFluid ρ p U))
-    (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0) (hX : CMDiffAt 2 (T% X) x)
-    (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0) (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) :
-    let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
-      (hg.self_of_nhds ▸ Submodule.zero_mem _)
-    mvfderiv I (cov.divergence X) x (X x) = -LinearMap.trace ℝ _ (B ^ 2) -
-      κ * (ρ x + p x) * pseudoInner ℝ (U x) (X x) ^ 2 := by
+    (he : SatisfiesEinstein I M Λ κ (perfectFluid ρ p U)) (hX : CMDiffAt 2 (T% X) x)
+    (hg : ∀ᶠ y in 𝓝 x, pseudoLeviCivitaConnection I M X y (X y) = 0)
+    (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) :
+    let B := opticalEndomorphism (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+      (hX.mdifferentiableAt two_ne_zero) hn (hg.self_of_nhds ▸ Submodule.zero_mem _)
+    mvfderiv I ((pseudoLeviCivitaConnection I M).divergence X) x (X x) =
+      -LinearMap.trace ℝ _ (B ^ 2) - κ * (ρ x + p x) * pseudoInner ℝ (U x) (X x) ^ 2 := by
   rw [← he.ricci_null_perfectFluid hn.self_of_nhds]
-  exact (raychaudhuri_nullScreen hm ht hX hg hn).2
+  exact (raychaudhuri_nullScreen (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    (congrFun (torsion_pseudoLeviCivitaConnection_eq_zero I) x) hX hg hn).2
 
-end CovariantDerivative
+end PseudoRiemannian

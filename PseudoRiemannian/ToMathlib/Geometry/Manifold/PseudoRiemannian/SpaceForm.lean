@@ -11,7 +11,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ConstantCurvature
 
 /-!
 # Jacobi fields in normal coordinates and the local rigidity of space forms
@@ -476,8 +476,8 @@ theorem christoffel_curvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoL
   have hyT : y ∈ (trivializationAt E (TangentSpace I) p).baseSet := by simpa using hy
   have h := hcov.continuousLinearMapAt_curvatureTensor hy u w x
   have hzy : extChartAt I p y = z := (extChartAt I p).right_inv hz
-  rw [hK, map_smul, map_sub, map_smul, map_smul,
-    Trivialization.continuousLinearMapAt_symmL _ hyT,
+  rw [hcov.isPseudoMetricCompatible.curvatureTensor_eq_of_hasConstantCurvatureAt hcov.torsion hK,
+    map_smul, map_sub, map_smul, map_smul, Trivialization.continuousLinearMapAt_symmL _ hyT,
     Trivialization.continuousLinearMapAt_symmL _ hyT, ← metricInChart_apply hy,
     ← metricInChart_apply hy, hzy] at h
   exact h.symm

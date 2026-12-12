@@ -150,7 +150,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- **The constructed Schwarzschild–de Sitter spacetime solves Einstein's equation `G + Λ g = 0`**
 (`PseudoRiemannian.SatisfiesEinstein`), for every mass `m`, cosmological constant `Λ` and open
-set `U` of the lapse region: every hypothesis of `SdS.isEinsteinVacuum_of_lapse` is discharged by
+set `U` of the lapse region: every hypothesis of `SdS.satisfiesEinstein_of_lapse` is discharged by
 the construction. With `U = lapseRegion m Λ` it has content for every `m` and `Λ`
 (`lapseRegion_nonempty`); with `U = staticRegion m Λ` (`staticRegion_le`), exactly when `m ≤ 0`
 or `9m²Λ < 1` (`staticRegion_nonempty_iff`). -/
@@ -160,13 +160,12 @@ theorem satisfiesEinstein_metric (hU : U ≤ lapseRegion m Λ) :
       0 := by
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
-  refine PseudoRiemannian.SdS.isEinsteinVacuum_of_lapse
+  refine PseudoRiemannian.SdS.satisfiesEinstein_of_lapse
     (covB := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
     (covF := pseudoLeviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
     (Opens.inner_metricOfContDiffOn _ _ _ _ _) (fun q _ ↦ staticForm_apply _ q)
     (isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1) (radius U)
       (contMDiff_radius U) (radius_pos hU))
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
       finrank_euclideanSpace_fin fun q ↦ ?_
@@ -179,13 +178,13 @@ theorem satisfiesEinstein_metric (hU : U ≤ lapseRegion m Λ) :
 
 /-- **The Ricci tensor of the constructed Kottler spacetime is `Λ g`**, for every `m`, `Λ` and `U`:
 outside dimension two the vacuum equation is the Einstein condition
-(`isEinsteinVacuum_iff_isEinstein`), with constant `2Λ / (4 - 2) = Λ`. -/
+(`satisfiesEinstein_zero_iff_isEinstein`), with constant `2Λ / (4 - 2) = Λ`. -/
 theorem ricci_metric (hU : U ≤ lapseRegion m Λ) (x : U × Metric.sphere (0 : V) 1) :
     letI := (metric hU (V := V)).toPseudoInnerProductSpace
     (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod (𝓡 2)) (U × Metric.sphere (0 : V) 1)).ricci x =
       Λ • PseudoInnerProductSpace.pseudoInnerSL := by
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
-  rw [(isEinsteinVacuum_iff_isEinstein (by simp)).1 (satisfiesEinstein_metric hU (V := V)) x]
+  rw [(satisfiesEinstein_zero_iff_isEinstein (by simp)).1 (satisfiesEinstein_metric hU (V := V)) x]
   norm_num
 
 /-- **Schwarzschild is Ricci-flat**, for every mass `m`. -/

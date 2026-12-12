@@ -46,9 +46,11 @@ The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
 * `CovariantDerivative.einsteinTensor_rescaleMetric`, `einsteinTensor_negMetric`: `G` is
   invariant.
 * `CovariantDerivative.smul_pseudoInnerSL_rescaleMetric`: `Λ (c g) = (c Λ) g`.
-* `CovariantDerivative.isEinsteinVacuum_rescaleMetric_iff`, `isEinsteinVacuum_negMetric_iff`,
-  `satisfiesEinstein_rescaleMetric_iff`, `satisfiesEinstein_negMetric_iff`: the precise
-  transformation of Einstein's equation.
+
+The transformation of Einstein's equation of the metric,
+`PseudoRiemannian.satisfiesEinstein_rescaleMetric_iff` and
+`PseudoRiemannian.satisfiesEinstein_negMetric_iff`, is in
+`PseudoRiemannian/EinsteinLeviCivita.lean`.
 
 ## Conventions
 
@@ -256,22 +258,6 @@ theorem smul_pseudoInnerSL_rescaleMetric (Λ : ℝ) (x : M) :
   rw [h₁, h₂, PseudoInnerProductSpace.pseudoInner_rescale]
   ring
 
-/-- The cosmological constant of `c g` is `c⁻¹` times that of `g`: the vacuum equation
-`G + Λ (c g) = 0` is `G + (c Λ) g = 0`. -/
-theorem isEinsteinVacuum_rescaleMetric_iff (Λ : ℝ) :
-    (letI := rescaleMetric I M c; cov.IsEinsteinVacuum Λ) ↔ cov.IsEinsteinVacuum (c * Λ) := by
-  refine forall_congr' fun x ↦ ?_
-  rw [einsteinTensor_rescaleMetric, smul_pseudoInnerSL_rescaleMetric]
-
-/-- Einstein's equation under rescaling: `G + Λ (c g) = κ T` is `G + (c Λ) g = κ T`, for the
-same stress-energy form `T`. -/
-theorem satisfiesEinstein_rescaleMetric_iff (Λ κ : ℝ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    (letI := rescaleMetric I M c; cov.SatisfiesEinstein Λ κ T) ↔
-      cov.SatisfiesEinstein (c * Λ) κ T := by
-  refine forall_congr' fun x ↦ ?_
-  rw [einsteinTensor_rescaleMetric, smul_pseudoInnerSL_rescaleMetric]
-
 /-- Negating the metric negates the scalar curvature: `scal(-g) = -scal(g)`. -/
 theorem scalarCurvature_negMetric (x : M) :
     (letI := negMetric I M; cov.scalarCurvature x) = -cov.scalarCurvature x := by
@@ -282,18 +268,6 @@ theorem scalarCurvature_negMetric (x : M) :
 theorem einsteinTensor_negMetric (x : M) :
     (letI := negMetric I M; cov.einsteinTensor x) = cov.einsteinTensor x :=
   einsteinTensor_rescaleMetric cov (-1) x
-
-/-- The vacuum equation in the opposite convention flips the cosmological constant. -/
-theorem isEinsteinVacuum_negMetric_iff (Λ : ℝ) :
-    (letI := negMetric I M; cov.IsEinsteinVacuum Λ) ↔ cov.IsEinsteinVacuum (-Λ) := by
-  rw [negMetric, isEinsteinVacuum_rescaleMetric_iff, neg_one_mul]
-
-/-- Einstein's equation in the opposite convention: `G + Λ (-g) = κ T` is
-`G - Λ g = κ T`, with the same Einstein tensor and stress-energy form. -/
-theorem satisfiesEinstein_negMetric_iff (Λ κ : ℝ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    (letI := negMetric I M; cov.SatisfiesEinstein Λ κ T) ↔ cov.SatisfiesEinstein (-Λ) κ T := by
-  rw [negMetric, satisfiesEinstein_rescaleMetric_iff, neg_one_mul]
 
 end Einstein
 

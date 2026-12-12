@@ -1,8 +1,8 @@
 {
   "counts": {
-    "duplicates": 6,
+    "duplicates": 5,
     "host_duplicates": 0,
-    "wrappers": 58,
+    "wrappers": 57,
     "layering": 1,
     "deprecated": 0,
     "private": 78
@@ -27,10 +27,6 @@
     [
       "PseudoInnerProductSpace.index_eq_finrank_of_neg_of_pos",
       "PseudoInnerProductSpace.index_eq_of_negDef_of_posDef"
-    ],
-    [
-      "PseudoRiemannian.IsLorentzian.coindex_eq_one",
-      "PseudoRiemannian.coindex_eq_one"
     ]
   ],
   "host_duplicates": [],
@@ -74,10 +70,6 @@
     [
       "CotangentBundle",
       "Bundle.TotalSpace"
-    ],
-    [
-      "CovariantDerivative.IsEinsteinVacuum",
-      "CovariantDerivative.SatisfiesEinstein"
     ],
     [
       "CovariantDerivative.localConnectionForm",

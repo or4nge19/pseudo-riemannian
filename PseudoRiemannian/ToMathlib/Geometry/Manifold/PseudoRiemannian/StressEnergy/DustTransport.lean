@@ -23,7 +23,7 @@ the transport equation `∇_U Ric = -(div U) (Ric - (2Λ / (n - 2)) g)` outside 
   density-weighted geodesic motion transport the dust tensor.
 * `CovariantDerivative.IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff`: the
   differentiated equation of a candidate tensor is transport of its defect from the dust source.
-* `CovariantDerivative.SatisfiesEinstein.homBundle_ricci_of_dust`: material transport of Ricci for
+* `PseudoRiemannian.SatisfiesEinstein.homBundle_ricci_of_dust`: material transport of Ricci for
   Einstein dust.
 
 ## Implementation notes
@@ -198,36 +198,40 @@ theorem IsPseudoMetricCompatible.homBundle_sub_dust_source_eq_zero_iff
 
 end Transport
 
-section Einstein
+end CovariantDerivative
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
 
 variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 4 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 2]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
 
 /-- Material transport of Ricci for Einstein dust. The cosmological metric term is
 parallel. Trace reversal, the contracted Bianchi identity and the dust transport identity
 give the equation in every spacetime dimension other than two, including at zero density. -/
 theorem SatisfiesEinstein.homBundle_ricci_of_dust {Λ κ : ℝ}
-    (h : cov.SatisfiesEinstein Λ κ (dust ρ U)) (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) (hn : Module.finrank ℝ E ≠ 2)
+    (h : SatisfiesEinstein I M Λ κ (dust ρ U)) (hn : Module.finrank ℝ E ≠ 2)
     (hρ : MDiffAt ρ x) (hU : MDiffAt (T% U) x) (hUU : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (U y) (U y) = -1) :
-    D₂ cov cov.ricci x (U x) = -cov.divergence U x •
-      (cov.ricci x - metricTerm(2 * Λ / ((Module.finrank ℝ E : ℝ) - 2), x)) := by
+    D₂ (pseudoLeviCivitaConnection I M) (pseudoLeviCivitaConnection I M).ricci x (U x) =
+      -(pseudoLeviCivitaConnection I M).divergence U x •
+        ((pseudoLeviCivitaConnection I M).ricci x -
+          metricTerm(2 * Λ / ((Module.finrank ℝ E : ℝ) - 2), x)) := by
   let η := fun y ↦ κ * ρ y
   have hη : MDiffAt η x := mdifferentiableAt_const.mul hρ
-  have h' : cov.SatisfiesEinstein Λ 1 (dust η U) := by
+  have h' : SatisfiesEinstein I M Λ 1 (dust η U) := by
     intro y
     rw [h y, one_smul]
     ext v w
     simp only [smul_apply, smul_eq_mul, dust_apply, η, mul_assoc]
-  obtain ⟨hm, ha⟩ := h'.continuity_and_geodesic_of_dust hcov ht one_ne_zero hη hU hUU
-  apply hcov.homBundle_of_dust_source (b := ((Module.finrank ℝ E : ℝ) - 2)⁻¹) _ hη hU hm ha
+  obtain ⟨hm, ha⟩ := h'.continuity_and_geodesic_of_dust one_ne_zero hη hU hUU
+  apply (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).homBundle_of_dust_source
+    (b := ((Module.finrank ℝ E : ℝ) - 2)⁻¹) _ hη hU hm ha
   filter_upwards [hUU] with y hy
   rw [(satisfiesEinstein_iff_ricci_eq hn |>.1 h') y, metricTrace_dust, hy, mul_neg_one, one_smul]
   ext v w
   simp only [add_apply, sub_apply, smul_apply, smul_eq_mul, div_eq_mul_inv]
   ring
 
-end Einstein
-
-end CovariantDerivative
+end PseudoRiemannian

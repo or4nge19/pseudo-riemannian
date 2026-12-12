@@ -182,12 +182,12 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
   {cov : CovariantDerivative 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ) : ℝ × ℝ → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **The curvature of `-dt² + a(t)² dx²`** is that of constant curvature `ä / a` at each point,
-computed from the coordinate formula. -/
-theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
-    (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) :
-    cov.HasConstantCurvatureAt (deriv (deriv a) p.1 / a p.1) p := by
-  intro u v w
+/-- **The curvature of `-dt² + a(t)² dx²`** is `R(u, v)w = (ä / a)(⟪v, w⟫ u - ⟪u, w⟫ v)` at each
+point, computed from the coordinate formula. -/
+theorem curvatureTensor_of_warped (ha : ContDiff ℝ 2 a)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
+    cov.curvatureTensor p u v w =
+      (deriv (deriv a) p.1 / a p.1) • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   apply (fromTangentSpace p).injective
   have h := hcov.fromTangentSpace_curvatureTensor hg p (fromTangentSpace p u)
     (fromTangentSpace p v) (fromTangentSpace p w)
@@ -196,11 +196,17 @@ theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
     (fun _ _ ↦ ha.contDiffAt) (fun q _ ↦ ne_zero_of_warped hg hgw q.1) (Set.mem_univ p),
     map_smul, map_sub, map_smul, map_smul, hg, hg]
 
+/-- **The metric `-dt² + a(t)² dx²`** has constant curvature `ä / a` at each point. -/
+theorem hasConstantCurvatureAt_of_warped (ha : ContDiff ℝ 2 a)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : ℝ × ℝ) :
+    cov.HasConstantCurvatureAt (deriv (deriv a) p.1 / a p.1) p :=
+  hasConstantCurvatureAt_of_curvatureTensor_eq (curvatureTensor_of_warped hg hgw ha hcov p)
+
 /-- **The Ricci curvature of `-dt² + a(t)² dx²`** is `(ä / a) g`. -/
 theorem ricci_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
     (p : ℝ × ℝ) :
     cov.ricci p = (deriv (deriv a) p.1 / a p.1) • PseudoInnerProductSpace.pseudoInnerSL := by
-  rw [(hasConstantCurvatureAt_of_warped hg hgw ha hcov p).ricci_eq]
+  rw [ricci_eq_of_curvatureTensor_eq (curvatureTensor_of_warped hg hgw ha hcov p)]
   norm_num [Module.finrank_prod]
 
 /-- The Ricci components of `-dt² + a(t)² dx²`: `R_tt = -ä / a` and `R_xx = a ä`. -/
@@ -215,7 +221,7 @@ theorem ricci_apply_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCi
 /-- **The scalar curvature of `-dt² + a(t)² dx²`** is `2 ä / a`. -/
 theorem scalarCurvature_of_warped (ha : ContDiff ℝ 2 a) (hcov : cov.IsPseudoLeviCivitaConnection)
     (p : ℝ × ℝ) : cov.scalarCurvature p = 2 * (deriv (deriv a) p.1 / a p.1) := by
-  rw [(hasConstantCurvatureAt_of_warped hg hgw ha hcov p).scalarCurvature_eq]
+  rw [scalarCurvature_eq_of_curvatureTensor_eq (curvatureTensor_of_warped hg hgw ha hcov p)]
   norm_num [Module.finrank_prod]
   ring
 
@@ -255,15 +261,15 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
   {cov : CovariantDerivative 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- **The curvature of `-dt² + a(t)² dx²` on `U`** is that of constant curvature `ä / a` at each
-point. On `U = I × ℝ` this is flat FLRW in `1 + 1` dimensions on a time interval `I`. -/
-theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
-    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
-    cov.HasConstantCurvatureAt (deriv (deriv a) p.1.1 / a p.1.1) p := by
+/-- **The curvature of `-dt² + a(t)² dx²` on `U`** is `R(u, v)w = (ä / a)(⟪v, w⟫ u - ⟪u, w⟫ v)`
+at each point. On `U = I × ℝ` this is flat FLRW in `1 + 1` dimensions on a time interval `I`. -/
+theorem curvatureTensor_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
+    cov.curvatureTensor p u v w =
+      (deriv (deriv a) p.1.1 / a p.1.1) • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   have : IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 2 (ℝ × ℝ)
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
     (isContMDiffPseudoRiemannianBundle_iff_contDiffOn hg).mpr (contDiffOn_of_warped hgw ha)
-  intro u v w
   apply (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).injective
   have h := hcov.curvatureTensor_opens hg p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u)
     (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p w)
@@ -272,18 +278,25 @@ theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ
     (fun q hq ↦ ne_zero_of_warped_opens hg hgw ⟨q, hq⟩) p.2, map_smul, map_sub, map_smul,
     map_smul, hg, hg]
 
+/-- **The metric `-dt² + a(t)² dx²` on `U`** has constant curvature `ä / a` at each point. -/
+theorem hasConstantCurvatureAt_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
+    cov.HasConstantCurvatureAt (deriv (deriv a) p.1.1 / a p.1.1) p :=
+  hasConstantCurvatureAt_of_curvatureTensor_eq (curvatureTensor_of_warped_opens hg hgw ha hcov p)
+
 /-- **The Ricci curvature of `-dt² + a(t)² dx²` on `U`** is `(ä / a) g`. -/
 theorem ricci_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
     (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.ricci p = (deriv (deriv a) p.1.1 / a p.1.1) • PseudoInnerProductSpace.pseudoInnerSL := by
-  rw [(hasConstantCurvatureAt_of_warped_opens hg hgw ha hcov p).ricci_eq]
+  rw [ricci_eq_of_curvatureTensor_eq (curvatureTensor_of_warped_opens hg hgw ha hcov p)]
   norm_num [Module.finrank_prod]
 
 /-- **The scalar curvature of `-dt² + a(t)² dx²` on `U`** is `2 ä / a`. -/
 theorem scalarCurvature_of_warped_opens (ha : ∀ p ∈ U, ContDiffAt ℝ 2 a p.1)
     (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.scalarCurvature p = 2 * (deriv (deriv a) p.1.1 / a p.1.1) := by
-  rw [(hasConstantCurvatureAt_of_warped_opens hg hgw ha hcov p).scalarCurvature_eq]
+  rw [scalarCurvature_eq_of_curvatureTensor_eq
+    (curvatureTensor_of_warped_opens hg hgw ha hcov p)]
   norm_num [Module.finrank_prod]
   ring
 

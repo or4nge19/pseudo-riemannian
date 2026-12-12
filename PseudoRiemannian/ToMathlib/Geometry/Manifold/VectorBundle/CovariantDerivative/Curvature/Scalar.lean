@@ -16,16 +16,16 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Defs
 
 Raising one index of Ricci curvature with the nondegenerate metric gives an endomorphism of the
 tangent space; its trace is the scalar curvature `scal = g^{ij} R_{ij}`. The pointwise contraction
-needs no regularity or positivity of the metric. Constant curvature `K`
-(`CovariantDerivative.HasConstantCurvatureAt`) contracts to `Ric = (n - 1) K g` and
-`scal = n (n - 1) K` in dimension `n`, for every connection and every signature.
+needs no regularity or positivity of the metric. The curvature of constant curvature `K`,
+`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)`, contracts to `Ric = (n - 1) K g` and `scal = n (n - 1) K` in
+dimension `n`, for every connection and every signature.
 
 ## Main statements
 
 * `CovariantDerivative.scalarCurvature_eq_mul_finrank`: `Ric = c g` gives `scal = c n`.
-* `CovariantDerivative.HasConstantCurvatureAt.ricci_eq`,
-  `CovariantDerivative.HasConstantCurvatureAt.scalarCurvature_eq`: constant curvature `K` has
-  `Ric = (n - 1) K g` and `scal = n (n - 1) K`.
+* `CovariantDerivative.ricci_eq_of_curvatureTensor_eq`,
+  `CovariantDerivative.scalarCurvature_eq_of_curvatureTensor_eq`: the curvature of constant
+  curvature `K` has `Ric = (n - 1) K g` and `scal = n (n - 1) K`.
 * `CovariantDerivative.scalarCurvature_eq_zero_of_curvatureTensor_eq_zero`: flat connections.
 * `CovariantDerivative.scalarCurvature_congr`: scalar curvature depends on the connection only
   through its curvature.
@@ -75,9 +75,11 @@ theorem scalarCurvature_eq_mul_finrank {x : M} {c : ℝ}
 
 variable {cov}
 
-/-- Constant curvature `K` contracts to `Ric = (n - 1) K g`, for every connection and every
-signature. -/
-theorem HasConstantCurvatureAt.ricci_eq {x : M} {K : ℝ} (h : cov.HasConstantCurvatureAt K x) :
+/-- The curvature `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` contracts to `Ric = (n - 1) K g`, for every
+connection and every signature. -/
+theorem ricci_eq_of_curvatureTensor_eq {x : M} {K : ℝ}
+    (h : ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)) :
     cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL := by
   ext u v
   have heq : (show TangentSpace I x →ₗ[ℝ] TangentSpace I x from
@@ -105,11 +107,13 @@ theorem HasConstantCurvatureAt.ricci_eq {x : M} {K : ℝ} (h : cov.HasConstantCu
       rw [show Module.finrank ℝ (TangentSpace I x) = Module.finrank ℝ E from rfl]
       ring
 
-/-- Constant curvature `K` has scalar curvature `n (n - 1) K` in dimension `n`. -/
-theorem HasConstantCurvatureAt.scalarCurvature_eq {x : M} {K : ℝ}
-    (h : cov.HasConstantCurvatureAt K x) :
+/-- The curvature `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` has scalar curvature `n (n - 1) K` in
+dimension `n`. -/
+theorem scalarCurvature_eq_of_curvatureTensor_eq {x : M} {K : ℝ}
+    (h : ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)) :
     cov.scalarCurvature x = K * Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) := by
-  rw [cov.scalarCurvature_eq_mul_finrank h.ricci_eq]
+  rw [cov.scalarCurvature_eq_mul_finrank (ricci_eq_of_curvatureTensor_eq h)]
   ring
 
 variable (cov)

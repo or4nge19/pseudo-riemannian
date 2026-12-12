@@ -18,7 +18,7 @@ A pseudo-Euclidean space `V`, with its constant metric and its flat Levi-Civita 
 `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` vanishes, so the flat metric solves Einstein's equation with
 this source at every coupling, while `□φ = 0 ≠ 1 = V'(φ)`.
 
-Every hypothesis of `CovariantDerivative.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`
+Every hypothesis of `PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`
 other than `dφ ≠ 0` holds, and its conclusion fails: in particular Einstein's equation does not
 imply the Klein–Gordon equation where `dφ = 0`, where conservation, `div T = (□φ - V'(φ)) dφ`, says
 nothing of `□φ`. A solution of the coupled Einstein–scalar system states the Klein–Gordon equation
@@ -76,15 +76,19 @@ coupling `κ`; the field is smooth with `dφ = 0`, the potential is differentiab
 `□φ ≠ V'(φ)` at every point. -/
 theorem satisfiesEinstein_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : V) :
     (trivialTangent ℝ V).IsPseudoLeviCivitaConnection ∧
-      (trivialTangent ℝ V).SatisfiesEinstein 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
+      (∀ y, (trivialTangent ℝ V).einsteinTensor y =
+        κ • scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id y) ∧
       ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ) 2 (fun _ : V ↦ (0 : ℝ)) x ∧
       DifferentiableAt ℝ (id : ℝ → ℝ) ((fun _ : V ↦ (0 : ℝ)) x) ∧
       mvfderiv 𝓘(ℝ, V) (fun _ : V ↦ (0 : ℝ)) x = 0 ∧
       (trivialTangent ℝ V).laplacian (fun _ ↦ (0 : ℝ)) x ≠ deriv id ((fun _ : V ↦ (0 : ℝ)) x) := by
   refine ⟨isPseudoLeviCivitaConnection_trivialTangent, ?_, contMDiffAt_const, differentiableAt_id,
     mvfderiv_const 0, by simp⟩
-  rw [scalarFieldStress_zero_id, ← isEinsteinVacuum_iff_satisfiesEinstein_zero 0 κ]
-  exact isEinsteinVacuum_trivialTangent
+  intro y
+  rw [scalarFieldStress_zero_id, einsteinTensor_eq_zero_of_curvatureTensor_eq_zero
+    (CovariantDerivative.curvatureTensor_trivialTangent y)]
+  ext u v
+  simp
 
 /-- **Einstein's equation of the metric with a scalar source does not imply Klein–Gordon**: the
 flat metric solves `G = κ T` for `φ ≡ 0`, `V(φ) = φ`, at every coupling, and `□φ ≠ V'(φ)` for its
@@ -93,8 +97,11 @@ theorem satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon (κ : ℝ
     SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
       (pseudoLeviCivitaConnection 𝓘(ℝ, V) V).laplacian (fun _ ↦ (0 : ℝ)) x ≠
         deriv id ((fun _ : V ↦ (0 : ℝ)) x) :=
-  ⟨isPseudoLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1
-    (satisfiesEinstein_scalarFieldStress_and_not_kleinGordon κ x).2.1, by simp⟩
+  ⟨satisfiesEinstein_iff.2 fun y ↦ by
+    rw [← isPseudoLeviCivitaConnection_trivialTangent.einsteinTensor_eq,
+      (satisfiesEinstein_scalarFieldStress_and_not_kleinGordon κ x).2.1 y]
+    ext u v
+    simp, by simp⟩
 
 /-- **The Einstein–scalar system is strictly stronger than Einstein's equation with a scalar
 source**: the flat metric with `φ ≡ 0`, `V(φ) = φ` solves the latter at every coupling and is not a
@@ -160,8 +167,7 @@ theorem scalarFieldStress_step :
 
 /-- The flat line solves the vacuum equation. -/
 theorem satisfiesEinstein_line : SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 1 0 :=
-  isPseudoLeviCivitaConnection_trivialTangent.satisfiesEinstein_iff.1
-    ((isEinsteinVacuum_iff_satisfiesEinstein_zero 0 1).1 isEinsteinVacuum_trivialTangent)
+  satisfiesEinstein_vectorSpace ℝ 1
 
 /-- **The `C²` conjunct of `IsEinsteinScalarSolution` is forced**: on the flat line, the
 discontinuous step field `1_{x > 0}` with `V = 0` satisfies Einstein's equation with its stress
@@ -270,10 +276,7 @@ theorem action_stationary_einsteinScalar_zero_coupling [MeasurableSpace V] [Bore
         (Eventually.of_forall fun s ↦ by beta_reduce; rw [mul_zero, zero_mul, add_zero])⟩,
     fun h ↦ ?_⟩
   · rw [scalarFieldStress_zero_id]
-    exact (isEinsteinVacuum_iff_satisfiesEinstein_zero 0 0).1
-      ((isPseudoLeviCivitaConnection_trivialTangent.isEinsteinVacuum_iff_satisfiesEinstein).1
-        isEinsteinVacuum_trivialTangent |> (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
-          𝓘(ℝ, V)).isEinsteinVacuum_iff_satisfiesEinstein.2)
+    exact satisfiesEinstein_vectorSpace V 0
   · simpa using (h.2 0).2.deriv
 
 end Action
@@ -335,8 +338,7 @@ theorem isEinsteinScalarSolution_id_line (κ : ℝ) :
     IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ (κ / 2) κ id (fun _ ↦ 0) := by
   refine ⟨?_, fun x ↦ ⟨contMDiffAt_id, ?_⟩⟩
   · rw [scalarFieldStress_id_line]
-    refine (satisfiesEinstein_smul_pseudoInnerSL_iff (cov := pseudoLeviCivitaConnection 𝓘(ℝ,
-      ℝ) ℝ)).2 ?_
+    refine (satisfiesEinstein_smul_pseudoInnerSL_iff (κ' := 1)).2 ?_
     rw [mul_comm, ← div_eq_inv_mul, sub_self]
     exact satisfiesEinstein_line
   · rw [laplacian_id_line]

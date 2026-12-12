@@ -24,9 +24,9 @@ one tangent plane, with `S = 2K` by the frame formula after his Definition 3.53.
 ## Main statements
 
 For a metric connection on a surface:
-* `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two`,
-  `CovariantDerivative.IsPseudoMetricCompatible.curvatureTensor_eq_of_finrank_eq_two`:
-  `R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`.
+* `CovariantDerivative.IsPseudoMetricCompatible.curvatureTensor_eq_of_finrank_eq_two`:
+  `R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`, so constant curvature `scal / 2` at each point
+  (`CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_of_finrank_eq_two`).
 * `CovariantDerivative.IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`:
   `Ric = (scal / 2) g`.
 * `CovariantDerivative.IsPseudoMetricCompatible.scalarCurvature_eq_zero_iff_of_finrank_eq_two`: flat
@@ -56,11 +56,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 include hcov
 
-/-- On a surface the scalar curvature determines the entire curvature tensor, in every
-signature: the curvature at `x` is that of constant curvature `scal / 2`. -/
-theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
-    cov.HasConstantCurvatureAt (cov.scalarCurvature x / 2) x := by
-  intro u v w
+/-- On a surface the scalar curvature determines the entire curvature tensor, in every signature:
+`R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`. -/
+theorem curvatureTensor_eq_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2)
+    (x : M) (u v w : TangentSpace I x) :
+    cov.curvatureTensor x u v w = (cov.scalarCurvature x / 2) •
+      (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   let : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
   let R₂ := ContinuousLinearMap.coeLM ℝ ∘ₗ (cov.curvatureTensor x).toLinearMap
   let R := R₂.compr₂ (ContinuousLinearMap.coeLM ℝ)
@@ -71,28 +72,26 @@ theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 
     (fun u v w z ↦ by
       simpa [R, R₂, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] using
         hcov.inner_curvatureTensor x u v w z)
-  have hR : cov.HasConstantCurvatureAt K x := by
-    simpa [HasConstantCurvatureAt, R, R₂, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
-      using hK
+  have hR : ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
+    simpa [R, R₂, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)] using hK
   have hsc : cov.scalarCurvature x = K * 2 := by
-    have h := hR.scalarCurvature_eq
+    have h := scalarCurvature_eq_of_curvatureTensor_eq hR
     norm_num [hdim] at h
     exact h
   rw [hsc, mul_div_cancel_right₀ K (by norm_num : (2 : ℝ) ≠ 0)]
   exact hR u v w
 
-/-- On a surface the scalar curvature determines the entire curvature tensor, in every signature:
-`R(u, v)w = (scal / 2)(⟪v, w⟫ u - ⟪u, w⟫ v)`. -/
-theorem curvatureTensor_eq_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2)
-    (x : M) (u v w : TangentSpace I x) :
-    cov.curvatureTensor x u v w = (cov.scalarCurvature x / 2) •
-      (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
-  hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x u v w
+/-- On a surface the scalar curvature determines the entire curvature tensor, in every
+signature: the connection has constant curvature `scal / 2` at `x`. -/
+theorem hasConstantCurvatureAt_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
+    cov.HasConstantCurvatureAt (cov.scalarCurvature x / 2) x :=
+  hasConstantCurvatureAt_of_curvatureTensor_eq (hcov.curvatureTensor_eq_of_finrank_eq_two hdim x)
 
 /-- On a surface `Ric = (scal / 2) g`, without a positivity or torsion assumption. -/
 theorem ricci_eq_smul_of_finrank_eq_two (hdim : Module.finrank ℝ E = 2) (x : M) :
     cov.ricci x = (cov.scalarCurvature x / 2) • PseudoInnerProductSpace.pseudoInnerSL := by
-  have h := (hcov.hasConstantCurvatureAt_of_finrank_eq_two hdim x).ricci_eq
+  have h := ricci_eq_of_curvatureTensor_eq (hcov.curvatureTensor_eq_of_finrank_eq_two hdim x)
   norm_num [hdim] at h
   exact h
 

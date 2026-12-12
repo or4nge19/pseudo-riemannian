@@ -266,7 +266,8 @@ theorem satisfiesEinstein_scalarFieldStress_const_iff {Λ κ : ℝ} (c : ℝ) (V
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I (fun _ ↦ c) V) ↔
       PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 := by
   rw [scalarFieldStress_const]
-  exact satisfiesEinstein_smul_pseudoInnerSL_iff.trans (by rw [mul_neg, sub_neg_eq_add])
+  exact (satisfiesEinstein_smul_pseudoInnerSL_iff (κ' := 1)).trans
+    (by rw [mul_neg, sub_neg_eq_add])
 
 /-- A constant field at a critical point of the potential solves the Einstein–scalar system
 when the metric solves the vacuum equation with cosmological constant `Λ + κ V(c)`: `V` has
@@ -309,9 +310,7 @@ theorem laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress
     (h : PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
     (hdφ : mvfderiv I φ x ≠ 0) : (pseudoLeviCivitaConnection I M).laplacian φ x = deriv V (φ x) :=
-  SatisfiesEinstein.kleinGordon_of_scalarFieldStress
-    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
-    (torsion_pseudoLeviCivitaConnection_eq_zero I) h hκ hφ hV hdφ
+  h.kleinGordon_of_scalarFieldStress hκ hφ hV hdφ
 
 /-- Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation: for a
 `C²` field and a `C¹` potential with `κ ≠ 0`, Klein–Gordon holds on the dense set

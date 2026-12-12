@@ -25,9 +25,9 @@ The pointwise variational layer (`PseudoRiemannian/Variation.lean`,
   `δ scal = -f scal - (n - 1) Δf`, in every signature and dimension. For `f = c` constant the
   Levi-Civita connection of `g` is Levi-Civita for every `(1 + s c) g`, so the family hypothesis
   holds, and the derivative `-c scal` is checked against the direct computation
-  `scal_{(1 + s c) g} = (1 + s c)⁻¹ scal`. For any `C²` function `f` the family is supplied by
-  `CovariantDerivative.leviCivitaFamily`, and the conformal variation holds with no hypothesis on a
-  family.
+  `scal_{(1 + s c) g} = (1 + s c)⁻¹ scal`. For any `C²` function `f` a family is supplied by
+  `IsPseudoLeviCivitaConnection.exists_leviCivita_family`, and the conformal variation holds along
+  it.
 -/
 
 public noncomputable section
@@ -289,22 +289,24 @@ theorem contMDiffAt_smul_flatEquiv {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2
   exact (hf y).smul_section (contMDiff_pseudoInnerSL I 2 E (TangentSpace I : M → Type _) y)
 
 /-- **The conformal variation of scalar curvature with no family hypothesis**: for every `C²`
-function `f`, along `h = f g` the Levi-Civita connections of `(1 + s f) g` near `x`
-(`leviCivitaFamily`) have `δ scal = -f scal - (n - 1) Δf`. -/
+function `f`, along `h = f g` some family `∇ˢ` of Levi-Civita connections of `(1 + s f) g` near
+`x` exists (`IsPseudoLeviCivitaConnection.exists_leviCivita_family`), and along it
+`δ scal = -f scal - (n - 1) Δf`. -/
 example (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) (x : M) :
-    HasDerivAt (fun s : ℝ ↦ LinearMap.trace ℝ (TangentSpace I x)
+    ∃ covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _),
+      ∃ _ : ∀ s, ContMDiffCovariantDerivative (covs s) 1,
+      HasDerivAt (fun s : ℝ ↦ LinearMap.trace ℝ (TangentSpace I x)
         (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
             s • (f x • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))).inverse) ∘L
-          (cov.leviCivitaFamily (fun z ↦ f z •
-            ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-            TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) x s).ricci x).toLinearMap)
-      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 :=
-  hasDerivAt_scalarCurvature_conformal hcov hf
-    (hcov.eventually_leviCivita_leviCivitaFamily
-      (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
-      (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a]))
+          (covs s).ricci x).toLinearMap)
+      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 := by
+  obtain ⟨covs, hC, hcovs⟩ := hcov.exists_leviCivita_family
+    (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
+    (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a])
+  exact ⟨covs, hC, hasDerivAt_scalarCurvature_conformal hcov hf
+    (hcovs.mono fun _ hs ↦ hs.mono fun _ hy ↦ hy.2)⟩
 
 end Conformal
 

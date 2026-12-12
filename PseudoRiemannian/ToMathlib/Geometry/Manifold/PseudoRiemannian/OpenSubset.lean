@@ -590,12 +590,12 @@ variable [IsContMDiffPseudoRiemannianBundle 𝓘(ℝ, ℝ × ℝ) 1 (ℝ × ℝ)
 
 public section
 
-/-- The curvature of `-f(r) dt² + dr² / f(r)` on `U` is that of constant curvature
-`K = -f'' / 2` at each point. -/
-theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
-    cov.HasConstantCurvatureAt (-(deriv (deriv f) p.1.2 / 2)) p := by
+/-- The curvature formula of `-f(r) dt² + dr² / f(r)` on `U`, with `K = -f'' / 2`. -/
+theorem curvatureTensor_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U)
+    (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
+    cov.curvatureTensor p u v w =
+      (-(deriv (deriv f) p.1.2 / 2)) • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   have h0 (q : ℝ × ℝ) (hq : q ∈ U) : f q.2 ≠ 0 := ne_zero_of_static_opens hg hgs ⟨q, hq⟩
-  intro u v w
   apply (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).injective
   have h := hcov.curvatureTensor_opens hg p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u)
     (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p w)
@@ -603,23 +603,22 @@ theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsPseudoLeviCivitaCon
   rw [h, curvature_christoffel_of_static hgs U.isOpen hf h0 p.2, map_smul, map_sub, map_smul,
     map_smul, hg, hg]
 
-/-- The curvature formula of `-f(r) dt² + dr² / f(r)` on `U`, with `K = -f'' / 2`. -/
-theorem curvatureTensor_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U)
-    (u v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
-    cov.curvatureTensor p u v w =
-      (-(deriv (deriv f) p.1.2 / 2)) • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
-  hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p u v w
+/-- The metric `-f(r) dt² + dr² / f(r)` on `U` has constant curvature `K = -f'' / 2` at each
+point. -/
+theorem hasConstantCurvatureAt_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
+    cov.HasConstantCurvatureAt (-(deriv (deriv f) p.1.2 / 2)) p :=
+  hasConstantCurvatureAt_of_curvatureTensor_eq (hcov.curvatureTensor_of_static_opens hg hgs hf p)
 
 /-- The Ricci curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-(f'' / 2) g`. -/
 theorem ricci_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.ricci p = (-(deriv (deriv f) p.1.2 / 2)) • PseudoInnerProductSpace.pseudoInnerSL := by
-  rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).ricci_eq]
+  rw [ricci_eq_of_curvatureTensor_eq (hcov.curvatureTensor_of_static_opens hg hgs hf p)]
   norm_num [Module.finrank_prod]
 
 /-- The scalar curvature of `-f(r) dt² + dr² / f(r)` on `U` is `-f''`. -/
 theorem scalarCurvature_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
     cov.scalarCurvature p = -deriv (deriv f) p.1.2 := by
-  rw [(hcov.hasConstantCurvatureAt_of_static_opens hg hgs hf p).scalarCurvature_eq]
+  rw [scalarCurvature_eq_of_curvatureTensor_eq (hcov.curvatureTensor_of_static_opens hg hgs hf p)]
   norm_num [Module.finrank_prod]
 
 end

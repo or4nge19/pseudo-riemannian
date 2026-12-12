@@ -34,7 +34,6 @@ density `j = -T(ν, dι ·)`.
   basis and its metric dual basis.
 * `PseudoInnerProductSpace.trace_eq_sum_inner_add`, `metricTrace_eq_sum_add`: traces on a space
   of one dimension more.
-* `CovariantDerivative.SatisfiesEinstein.apply`: Einstein's equation on two vectors.
 * `PseudoRiemannian.IsUnitNormal.two_mul_einsteinTensor_apply_self`: the **contracted Gauss
   equation**.
 * `PseudoRiemannian.IsUnitNormal.einsteinTensor_apply_mfderiv`: the **contracted Codazzi
@@ -155,31 +154,6 @@ end Hyperplane
 
 end PseudoInnerProductSpace
 
-/-! ### Einstein's equation evaluated -/
-
-namespace CovariantDerivative
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
-  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 1]
-
-/-- Einstein's equation on a pair of vectors: `G(u, v) + Λ ⟪u, v⟫ = κ T(u, v)`. -/
-theorem SatisfiesEinstein.apply {Λ κ : ℝ}
-    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (hE : cov.SatisfiesEinstein Λ κ T) (x : M) (u v : TangentSpace I x) :
-    cov.einsteinTensor x u v + Λ * pseudoInner ℝ u v = κ * T x u v := by
-  have h := congrArg (fun F : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ F u v) (hE x)
-  have hi := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
-  simp only [add_apply, smul_apply, smul_eq_mul] at h
-  rw [← hi]
-  exact h
-
-end CovariantDerivative
-
 /-! ### The contracted Gauss and Codazzi equations -/
 
 namespace PseudoRiemannian.IsUnitNormal
@@ -284,18 +258,17 @@ theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
   rw [einsteinTensor_apply, hscal, hnn]
   linear_combination (metricTrace B ^ 2 - metricNormSq B - 2 * covN.ricci (ι x) n n) * hε
 
-omit [ContMDiffCovariantDerivative cov 1] in
 /-- The **contracted Codazzi equation** (the momentum constraint as a curvature identity): the
 Einstein tensor of `N` on the unit normal and a tangent vector is
 `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)`, in every signature and for both signs `ε = ±1`. -/
 theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
-    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
-    (u : TangentSpace I x) :
+    (hcovN : covN.IsPseudoLeviCivitaConnection) (x : M) (u : TangentSpace I x) :
     covN.einsteinTensor (ι x) (ν x) (mfderiv I J ι x u) =
-      -cov.momentumConstraint (covN.secondFundamentalForm ι ν) x u := by
+      -momentumConstraint I M (covN.secondFundamentalForm ι ν) x u := by
   classical
   set R := covN.curvatureTensor (ι x) with hRdef
-  set C := cov.homBundle (cov.homBundle (trivial I M ℝ)) (covN.secondFundamentalForm ι ν) x
+  set C := (pseudoLeviCivitaConnection I M).homBundle
+    ((pseudoLeviCivitaConnection I M).homBundle (trivial I M ℝ)) (covN.secondFundamentalForm ι ν) x
     with hCdef
   let L : TangentSpace I x →L[ℝ] TangentSpace J (ι x) := mfderiv I J ι x
   let n : TangentSpace J (ι x) := ν x
@@ -308,7 +281,8 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   have hdim : finrank ℝ (TangentSpace J (ι x)) = finrank ℝ (TangentSpace I x) + 1 :=
     hν.finrank_eq
   have hpair := hcovN.isPseudoMetricCompatible.inner_curvatureTensor_pair_swap hcovN.torsion (ι x)
-  have hcod (v w : TangentSpace I x) := hν.inner_curvatureTensor_normal h hcovN hcov x u v w
+  have hcod (v w : TangentSpace I x) := hν.inner_curvatureTensor_normal h hcovN
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) x u v w
   -- the mixed Ricci curvature, by the Codazzi equation
   have hric : covN.ricci (ι x) n (L u) = ∑ i, (C u (d i) (b i) - C (d i) u (b i)) := by
     rw [ricci_apply, trace_eq_sum_inner_add b hL hn hnn0 hdim]
@@ -320,12 +294,13 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
   -- the two contractions
   have htrC : ∑ i, C u (d i) (b i) =
       mvfderiv I (fun y ↦ metricTrace (covN.secondFundamentalForm ι ν y)) x u := by
-    rw [hcov.isPseudoMetricCompatible.mvfderiv_metricTrace
+    rw [IsPseudoMetricCompatible.mvfderiv_metricTrace
+      (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
       ((hν.contMDiff_secondFundamentalForm h.contMDiff x).mdifferentiableAt one_ne_zero) u,
       metricTrace_eq_sum b]
     exact sum_apply_sharpL_coord_comm b ((ContinuousLinearMap.coeLM ℝ).comp (C u).toLinearMap)
   have hdiv : ∑ i, C (d i) u (b i) =
-      cov.divergenceBilin (covN.secondFundamentalForm ι ν) x u := by
+      (pseudoLeviCivitaConnection I M).divergenceBilin (covN.secondFundamentalForm ι ν) x u := by
     rw [divergenceBilin_apply, trace_eq_sum_inner b]
     simp only [LinearMap.coe_mk, AddHom.coe_mk, pseudoInner_sharpL_right]
     exact sum_apply_sharpL_coord_comm b (LinearMap.mk₂ ℝ (fun p q ↦ C p u q)
@@ -341,27 +316,31 @@ in O'Neill's signature `(-, +, …, +)`: if `G + Λ g = κ T` on `N`, the induce
 second fundamental form `B` of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and
 momentum density `j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
 theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion I J ∞ ι)
-    (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (hE : covN.SatisfiesEinstein Λ κ T) :
-    cov.SatisfiesConstraints (covN.secondFundamentalForm ι ν) Λ κ
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection J N) 1]
+    (hE : SatisfiesEinstein J N Λ κ T) :
+    SatisfiesConstraints I M (covN.secondFundamentalForm ι ν) Λ κ
       (fun x ↦ T (ι x) (ν x) (ν x)) (fun x ↦ -((T (ι x) (ν x)).comp (mfderiv I J ι x))) where
   hamiltonian x := by
     let n : TangentSpace J (ι x) := ν x
     have h2 : 2 * covN.einsteinTensor (ι x) n n = _ :=
-      hν.two_mul_einsteinTensor_apply_self h hcovN hcov x
+      hν.two_mul_einsteinTensor_apply_self h hcovN
+        (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) x
     have hEx := hE.apply (ι x) n n
+    rw [← hcovN.einsteinTensor_eq] at hEx
     have hnn : pseudoInner ℝ n n = -1 := hν.inner_self x
     rw [hamiltonianConstraint]
-    change cov.scalarCurvature x - _ + _ = 2 * Λ + 2 * κ * T (ι x) n n
+    change (pseudoLeviCivitaConnection I M).scalarCurvature x - _ + _ = 2 * Λ + 2 * κ * T (ι x) n n
     rw [hnn] at hEx
     linarith
   momentum x := by
     ext u
     let n : TangentSpace J (ι x) := ν x
     have h1 : covN.einsteinTensor (ι x) n (mfderiv I J ι x u) = _ :=
-      hν.einsteinTensor_apply_mfderiv h hcovN hcov x u
+      hν.einsteinTensor_apply_mfderiv h hcovN x u
     have hEx := hE.apply (ι x) n (mfderiv I J ι x u)
+    rw [← hcovN.einsteinTensor_eq] at hEx
     have hn : pseudoInner ℝ n (mfderiv I J ι x u) = 0 := hν.inner_mfderivAlong x u
     rw [hn, mul_zero, add_zero] at hEx
     change _ = κ * -(T (ι x) n (mfderiv I J ι x u))

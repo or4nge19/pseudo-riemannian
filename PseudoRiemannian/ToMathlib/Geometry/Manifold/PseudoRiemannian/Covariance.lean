@@ -49,9 +49,8 @@ covariance of Einstein's equation.
   `Ric_M = f^* Ric_N`, `scal_M = scal_N ∘ f`, `G_M = f^* G_N`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry`:
   `G + Λ g = κ f^* T` holds at `x` iff `G + Λ g = κ T` holds at `f x`.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`,
-  `satisfiesEinstein_mpullbackBilin_iff`, and `PseudoRiemannian.satisfiesEinstein_mpullbackBilin`,
-  `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` for the metrics
+* `PseudoRiemannian.satisfiesEinstein_mpullbackBilin`,
+  `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`
   (`PseudoRiemannian.SatisfiesEinstein`): Einstein's equation pulls back along local isometries,
   and descends along surjective ones.
 
@@ -351,33 +350,6 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsPseudoLeviCivit
     rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h' ⊢
     rwa [hiso.self_of_nhds _ _] at h'
 
-/-- Solutions of Einstein's equation pull back along local isometries: for a `C³` map whose
-differential preserves the metric, between manifolds of the same dimension, a solution
-`G + Λ g = κ T` on `N` gives the solution `G + Λ g = κ f^* T` on `M`. -/
-theorem satisfiesEinstein_mpullbackBilin (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
-    (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
-    {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
-  fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
-    (.of_forall hiso)).2 (h (f x))
-
-/-- Einstein's equation is invariant under surjective local isometries: along a surjective local
-isometry of class `C³` (a diffeomorphism, or a covering map), `G + Λ g = κ f^* T` holds on `M`
-iff `G + Λ g = κ T` holds on `N`. -/
-theorem satisfiesEinstein_mpullbackBilin_iff (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
-    (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ x, IsIsometricAt I J f x)
-    (hsurj : Function.Surjective f) {Λ κ : ℝ}
-    {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
-    cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
-  refine ⟨fun h y ↦ ?_, hcov.satisfiesEinstein_mpullbackBilin hcovN hf hdim hiso⟩
-  obtain ⟨x, rfl⟩ := hsurj y
-  exact (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
-    (.of_forall hiso)).1 (h x)
-
 end Curvature
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection
@@ -404,30 +376,35 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection J N) 1]
   {f : M → N}
 
-/-- Solutions of Einstein's equation pull back along local isometries, for the metrics
-(`PseudoRiemannian.SatisfiesEinstein`): `G + Λ g = κ T` on `N` gives `G + Λ g = κ f^* T` on `M`
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`). -/
+/-- Solutions of Einstein's equation pull back along local isometries: for a `C³` map whose
+differential preserves the metric, between manifolds of the same dimension, a solution
+`G + Λ g = κ T` on `N` gives the solution `G + Λ g = κ f^* T` on `M`. -/
 theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
-  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).satisfiesEinstein_mpullbackBilin
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) hf hdim hiso h
+  fun x ↦ (IsPseudoLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) (hf x) hdim (.of_forall hiso)).2
+      (h (f x))
 
-/-- Einstein's equation is invariant under surjective local isometries, for the metrics
-(`PseudoRiemannian.SatisfiesEinstein`): along a surjective local isometry of class `C³`,
-`G + Λ g = κ f^* T` holds on `M` iff `G + Λ g = κ T` holds on `N`
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`). -/
+/-- Einstein's equation is invariant under surjective local isometries: along a surjective local
+isometry of class `C³` (a diffeomorphism, or a covering map), `G + Λ g = κ f^* T` holds on `M`
+iff `G + Λ g = κ T` holds on `N`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
     (hiso : ∀ x, IsIsometricAt I J f x)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
-      PseudoRiemannian.SatisfiesEinstein J N Λ κ T :=
-  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).satisfiesEinstein_mpullbackBilin_iff
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) hf hdim hiso hsurj
+      PseudoRiemannian.SatisfiesEinstein J N Λ κ T := by
+  refine ⟨fun h y ↦ ?_, satisfiesEinstein_mpullbackBilin hf hdim hiso⟩
+  obtain ⟨x, rfl⟩ := hsurj y
+  exact (IsPseudoLeviCivitaConnection.einsteinTensor_add_smul_eq_iff_of_isometry
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) (hf x) hdim (.of_forall hiso)).1
+      (h x)
 
 end PseudoRiemannian

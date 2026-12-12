@@ -19,24 +19,24 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoria
 # Pseudo-Riemannian metrics and curvature: definitions
 
 This file defines the curvature tensor of a connection on a vector bundle; on a manifold whose
-tangent spaces carry a pseudo-inner product, the Ricci and scalar curvatures, constant curvature,
-the Einstein tensor and Einstein's equation of a connection; the connections compatible with a
-pseudo-Riemannian bundle metric, the Levi-Civita connections of a pseudo-Riemannian manifold, a
-choice of one, and Einstein's equation of the metric, the equation of its Levi-Civita
-connection. Positivity is assumed nowhere: the metric is a fibrewise `PseudoInnerProductSpace`, and
-Riemannian metrics are the special case. The theory is in the files that import it.
+tangent spaces carry a pseudo-inner product, the Ricci, sectional and scalar curvatures, constant
+curvature and the Einstein tensor of a connection; the connections compatible with a
+pseudo-Riemannian bundle metric, the Levi-Civita connections of a pseudo-Riemannian manifold and a
+choice of one; and Einstein's equation and the Einstein condition of the metric, read on its
+Levi-Civita connection. Positivity is assumed nowhere: the metric is a fibrewise
+`PseudoInnerProductSpace`, and Riemannian metrics are the special case. The theory is in the files
+that import it.
 
 ## Main definitions
 
 * `CovariantDerivative.curvatureTensor`: the continuous trilinear map through which `R(X, Y)σ`
   factors at a point.
 * `CovariantDerivative.ricci`: `Ric(u, v) = tr (w ↦ R(w, u)v)`.
+* `CovariantDerivative.sectionalCurvature`: `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)`.
 * `CovariantDerivative.HasConstantCurvatureAt`, `CovariantDerivative.HasConstantCurvature`:
-  `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at a point, and at every point.
+  every nondegenerate plane has sectional curvature `K`, at a point and at every point.
 * `CovariantDerivative.scalarCurvature`: the metric trace of the Ricci curvature.
 * `CovariantDerivative.einsteinTensor`: `G = Ric - (scal / 2) g`.
-* `CovariantDerivative.SatisfiesEinstein`, `CovariantDerivative.IsEinsteinVacuum`: the equation
-  `G + Λ g = κ T` of a connection, and its vacuum case.
 * `CovariantDerivative.derivPseudoMetricTensor`: the tensor
   `(X, σ, τ) ↦ X ⟪σ, τ⟫ - ⟪∇_X σ, τ⟫ - ⟪σ, ∇_X τ⟫` of a connection on a pseudo-Riemannian bundle.
 * `CovariantDerivative.IsPseudoMetricCompatible`: the connection is compatible with the metric,
@@ -46,6 +46,7 @@ Riemannian metrics are the special case. The theory is in the files that import 
 * `CovariantDerivative.pseudoLeviCivitaConnection`: a Levi-Civita connection, constructed from the
   Koszul formula through `PseudoInnerProductSpace.sharpL`.
 * `PseudoRiemannian.SatisfiesEinstein`: Einstein's equation `G + Λ g = κ T` of the metric.
+* `PseudoRiemannian.IsEinstein`: the Einstein condition `Ric = c g` of the metric.
 
 ## Implementation notes
 
@@ -144,14 +145,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [ContMDiffCovariantDerivative cov 1]
 
-/-- The curvature at `x` has *constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` for
-all tangent vectors at `x`, the curvature of constant sectional curvature `K` (O'Neill,
-Corollary 3.43, with `R = -R^{O'Neill}`). -/
-def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
-  ∀ u v w : TangentSpace I x,
-    cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v)
+/-- The *sectional curvature* `⟪R(v, w)w, v⟫ / (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` of two tangent vectors
+(O'Neill, Lemma 3.39). It depends only on the plane spanned by `v, w` for a metric connection;
+on a degenerate pair it takes the junk value `0`. -/
+noncomputable def sectionalCurvature (x : M) (v w : TangentSpace I x) : ℝ :=
+  pseudoInner ℝ (cov.curvatureTensor x v w w) v /
+    (pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2)
 
-/-- *Constant curvature `K`*: `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at every point. -/
+/-- The connection has *constant curvature `K` at `x`*: every nondegenerate tangent plane at `x`
+has sectional curvature `K` (O'Neill, Chapter 3, before Corollary 3.43). Any connection with
+`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x` has it
+(`CovariantDerivative.hasConstantCurvatureAt_of_curvatureTensor_eq`); for a torsion-free metric
+connection it is that formula
+(`CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_curvatureTensor_eq`). -/
+def HasConstantCurvatureAt (K : ℝ) (x : M) : Prop :=
+  ∀ v w : TangentSpace I x, pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
+    cov.sectionalCurvature x v w = K
+
+/-- *Constant curvature `K`*: every nondegenerate tangent plane has sectional curvature `K`. -/
 def HasConstantCurvature (K : ℝ) : Prop :=
   ∀ x, cov.HasConstantCurvatureAt K x
 
@@ -165,30 +176,6 @@ bilinear forms of the same type as `ricci`. -/
 noncomputable def einsteinTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   cov.ricci x - ((cov.scalarCurvature x / 2) • PseudoInnerProductSpace.pseudoInnerSL :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
-
-/-- The equation `G^∇ + Λ g = κ T` of a connection `∇`, for a field `T` of bilinear forms
-(the stress-energy tensor), a cosmological constant `Λ` and a coupling `κ` (`κ = 8πG` in physical
-units). For a Levi-Civita connection it is _Einstein's equation_ (O'Neill 12.3, with `Λ`), the
-metric-level `PseudoRiemannian.SatisfiesEinstein`
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other connections it is an equation on
-the connection, which a flat connection satisfies with `Λ = 0` and `T = 0` whatever the metric
-(`isEinsteinVacuum_zero_of_curvatureTensor_eq_zero`). -/
-def SatisfiesEinstein (Λ κ : ℝ)
-    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  ∀ x : M, cov.einsteinTensor x +
-    (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
-      κ • T x
-
-/-- The _vacuum equation_ `G^∇ + Λ g = 0` of a connection, with cosmological constant `Λ`: the
-connection's equation without matter. For the metric this is the case of a Levi-Civita connection
-(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). It is an abbreviation, so
-every theorem about `SatisfiesEinstein` applies to it. The coupling multiplies the zero source and
-plays no role (`isEinsteinVacuum_iff_satisfiesEinstein_zero`); the abbreviation fixes `κ = 1`.
-Outside dimension two the vacuum equation is the Einstein condition `Ric = (2Λ / (n - 2)) g`
-(`isEinsteinVacuum_iff_isEinstein`); in dimension two it forces `Λ = 0` and says nothing about
-the metric. -/
-abbrev IsEinsteinVacuum (Λ : ℝ) : Prop :=
-  cov.SatisfiesEinstein Λ 1 0
 
 end Metric
 
@@ -473,14 +460,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 variable (I M) in
-/-- _Einstein's equation of the metric_ `G + Λ g = κ T`, for a field `T` of bilinear forms, a
-cosmological constant `Λ` and a coupling `κ`: the equation of its Levi-Civita connection. Every
-metric-compatible torsion-free connection gives the same equation
-(`IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). The binder is the weakest that names it, a
-`C¹` Levi-Civita connection; instances supply it for a `C²` metric on a `C³` manifold and for smooth
-data. -/
-abbrev SatisfiesEinstein (Λ κ : ℝ)
+/-- _Einstein's equation of the metric_ `G + Λ g = κ T` (O'Neill 12.3, with `Λ`), for a field `T`
+of bilinear forms (the stress-energy tensor), a cosmological constant `Λ` and a coupling `κ`
+(`κ = 8πG` in physical units): the equation of its Levi-Civita connection. Every
+metric-compatible torsion-free connection has the same Einstein tensor
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`). The binder is the weakest
+that names it, a `C¹` Levi-Civita connection; instances supply it for a `C²` metric on a `C³`
+manifold and for smooth data. The vacuum equation is the case `T = 0`, where `κ` plays no role
+(`PseudoRiemannian.satisfiesEinstein_zero_iff`). -/
+def SatisfiesEinstein (Λ κ : ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  (pseudoLeviCivitaConnection I M).SatisfiesEinstein Λ κ T
+  ∀ x : M, (pseudoLeviCivitaConnection I M).einsteinTensor x +
+    (Λ • PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+      κ • T x
+
+variable (I M) in
+/-- An _Einstein metric_ with Einstein constant `c` (O'Neill, Exercise 3.21; Besse, *Einstein
+Manifolds*, Definition 1.95): its Ricci curvature is `c g` everywhere. It gives the vacuum
+equation with `Λ = (n - 2) c / 2` (`PseudoRiemannian.IsEinstein.satisfiesEinstein`), and outside
+dimension two is equivalent to it (`PseudoRiemannian.satisfiesEinstein_zero_iff_isEinstein`). -/
+def IsEinstein (c : ℝ) : Prop :=
+  ∀ x : M, (pseudoLeviCivitaConnection I M).ricci x = c • PseudoInnerProductSpace.pseudoInnerSL
 
 end PseudoRiemannian

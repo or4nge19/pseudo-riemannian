@@ -15,8 +15,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseu
 **A nonlinear coordinate change of Minkowski space.** On `F × ℝ` with `⟪x, x'⟫ - t t'` the shear
 `σ (x, t) = (x, t + ⟪x, x⟫)` is an analytic diffeomorphism, not affine. The pulled-back metric
 `σ^* η`, `⟪u, v⟫_p = ⟪u₁, v₁⟫ - (u₂ + 2⟪p₁, u₁⟫)(v₂ + 2⟪p₁, v₁⟫)`, is Minkowski space read in the
-chart `σ`. General covariance (`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`)
-makes the library's `pseudoLeviCivitaConnection` of `σ^* η` solve the vacuum equation. The chart is
+chart `σ`. General covariance (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin`) makes the
+metric `σ^* η` solve the vacuum equation. The chart is
 not the trivial one: the Christoffel symbols of `σ^* η` in the identity chart are
 `Γ(v, w) = (0, 2⟪v₁, w₁⟫)`, read off the connection on constant fields through naturality, and they
 are nonzero as soon as `F ≠ 0`.
@@ -144,16 +144,15 @@ theorem inner_shearMetric (p : F × ℝ) (u v : TangentSpace 𝓘(ℝ, F × ℝ)
         (v.2 + (inner ℝ p.1 v.1 + inner ℝ v.1 p.1)) :=
   inner_mfderiv_shear F p u v
 
-/-- **The vacuum equation transports to the sheared chart**: the library's Levi-Civita connection
-of `σ^* η` solves `G = 0`, by general covariance from the flat connection of Minkowski space. -/
-theorem isEinsteinVacuum_shearMetric :
+/-- **The vacuum equation transports to the sheared chart**: `σ^* η` solves `G = 0`, by general
+covariance (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin`) from Minkowski space. -/
+theorem satisfiesEinstein_shearMetric_of_mpullbackBilin :
     letI := (shearMetric F).toPseudoInnerProductSpace
-    (pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ) (F × ℝ)).IsEinsteinVacuum 0 := by
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 0 1 0 := by
   let _ := (shearMetric F).toPseudoInnerProductSpace
-  have h := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, F × ℝ)
-    ).satisfiesEinstein_mpullbackBilin (instN := tangentPseudoInnerProductSpace (F × ℝ))
-    isPseudoLeviCivitaConnection_trivialTangent
-    ((shear F).contMDiff.of_le le_top) rfl (fun _ _ _ ↦ rfl) (isEinsteinVacuum_minkowski F)
+  have h := PseudoRiemannian.satisfiesEinstein_mpullbackBilin
+    (instN := tangentPseudoInnerProductSpace (F × ℝ))
+    ((shear F).contMDiff.of_le le_top) rfl (fun _ _ _ ↦ rfl) (satisfiesEinstein_minkowski F 1)
   rwa [mpullbackBilin_zero] at h
 
 /-- **General covariance on one manifold, for the metrics**: `σ^* η` solves Einstein's vacuum
@@ -166,7 +165,7 @@ theorem satisfiesEinstein_shearMetric :
   have h := (PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff
     (instN := tangentPseudoInnerProductSpace (F × ℝ)) ((shear F).contMDiff.of_le le_top) rfl
     (fun _ _ _ ↦ rfl) (shear F).surjective (Λ := 0) (κ := 1) (T := 0)).2
-    (satisfiesEinstein_minkowski F)
+    (satisfiesEinstein_minkowski F 1)
   rwa [mpullbackBilin_zero] at h
 
 /-- **The Levi-Civita connection of `σ^* η` on constant fields** is
@@ -283,18 +282,18 @@ variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
 
 /-- **Preserving the metric is forced** in
-`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`: the shear is an analytic
-diffeomorphism of Minkowski space onto itself, not an isometry of `η`.
+`PseudoRiemannian.satisfiesEinstein_mpullbackBilin`: the shear is an analytic diffeomorphism of
+Minkowski space onto itself, not an isometry of `η`.
 With `Λ = κ = 1` Minkowski space solves `G + η = η` but not `G + η = σ^* η`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_shear [Nontrivial F] :
-    (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 1 1
       (fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL) ∧
-      ¬ (trivialTangent ℝ (F × ℝ)).SatisfiesEinstein 1 1
+      ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, F × ℝ) (F × ℝ) 1 1
         (mpullbackBilin 𝓘(ℝ, F × ℝ) 𝓘(ℝ, F × ℝ) (shear F)
           fun _ ↦ PseudoInnerProductSpace.pseudoInnerSL) := by
   refine ⟨fun x ↦ ?_, fun h ↦ ?_⟩
   · ext u v
-    have h1 := congr($(isEinsteinVacuum_minkowski F x) u v)
+    have h1 := congr($(satisfiesEinstein_minkowski F 1 x) u v)
     simp only [add_apply, smul_apply, smul_eq_mul, one_mul, zero_mul, Pi.zero_apply,
       zero_apply] at h1 ⊢
     linarith
@@ -302,7 +301,7 @@ theorem not_satisfiesEinstein_mpullbackBilin_shear [Nontrivial F] :
     let u : TangentSpace 𝓘(ℝ, F × ℝ) ((a, 0) : F × ℝ) := (a, 0)
     let v : TangentSpace 𝓘(ℝ, F × ℝ) ((a, 0) : F × ℝ) := (0, 1)
     have h0 := congr($(h (a, 0)) u v)
-    have h1 := congr($(isEinsteinVacuum_minkowski F (a, 0)) u v)
+    have h1 := congr($(satisfiesEinstein_minkowski F 1 (a, 0)) u v)
     simp only [add_apply, smul_apply, smul_eq_mul, one_mul, zero_mul, Pi.zero_apply,
       zero_apply, mpullbackBilin_apply] at h0 h1
     rw [PseudoInnerProductSpace.pseudoInnerSL_apply, PseudoInnerProductSpace.pseudoInnerSL_apply,
@@ -328,23 +327,23 @@ instance : Fact (Module.finrank ℝ W = 3 + 1) := ⟨by simp⟩
 attribute [local instance] tangentPseudoInnerProductSpace
 
 /-- **Equal dimension is forced** in
-`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`: the round `S³ ⊂ ℝ⁴` is an analytic
+`PseudoRiemannian.satisfiesEinstein_mpullbackBilin`: the round `S³ ⊂ ℝ⁴` is an analytic
 isometric immersion of codimension one, `ℝ⁴` solves `G = 0`, and `S³`, which solves `G + g = 0`,
 does not solve the pulled-back equation `G = 0`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
     IsIsometricImmersion (𝓡 3) 𝓘(ℝ, W) ω (Subtype.val : Metric.sphere (0 : W) 1 → W) ∧
-      (trivialTangent ℝ W).SatisfiesEinstein 0 1 0 ∧
-      ¬ (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : W) 1)).SatisfiesEinstein 0 1
+      PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, W) W 0 1 0 ∧
+      ¬ PseudoRiemannian.SatisfiesEinstein (𝓡 3) (Metric.sphere (0 : W) 1) 0 1
         (mpullbackBilin (𝓡 3) 𝓘(ℝ, W) Subtype.val 0) := by
   refine ⟨⟨contMDiff_coe_sphere, isIsometricImmersion_coe_sphere.isIsometricAt⟩,
-    isEinsteinVacuum_trivialTangent, fun h ↦ ?_⟩
+    satisfiesEinstein_vectorSpace W 1, fun h ↦ ?_⟩
   rw [mpullbackBilin_zero] at h
   let x₀ : Metric.sphere (0 : W) 1 := ⟨EuclideanSpace.single 0 1, by simp⟩
   obtain ⟨v, hv⟩ : ∃ v : TangentSpace (𝓡 3) x₀, v ≠ 0 :=
     exists_ne (0 : EuclideanSpace ℝ (Fin 3))
   refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
   have h0 := congr($(h x₀) v w)
-  have h1 := congr($(isEinsteinVacuum_pseudoLeviCivitaConnection_sphere (V := W) (n := 3) x₀) v w)
+  have h1 := congr($(satisfiesEinstein_sphere (V := W) (n := 3) 1 x₀) v w)
   simp only [add_apply, smul_apply, smul_eq_mul, Pi.zero_apply, zero_apply] at h0 h1
   rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h0 h1
   have hc : (((3 : ℕ) : ℝ) - 1) * (((3 : ℕ) : ℝ) - 2) / 2 = 1 := by norm_num
@@ -375,25 +374,26 @@ attribute [local instance] tangentPseudoInnerProductSpace
   exact if y = 0 then PseudoInnerProductSpace.pseudoInnerSL else 0
 
 /-- **Surjectivity is forced** in
-`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`: the inclusion of `V \ {0}` is
-an analytic local isometry onto a proper open subset, the source `pointSource V` pulls back to zero,
+`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`: the inclusion of `V \ {0}` is an analytic
+local isometry onto a proper open subset, the source `pointSource V` pulls back to zero,
 `V \ {0}` solves `G = f^* T` and `V` does not solve `G = T`. -/
 theorem satisfiesEinstein_punctured_and_not [Nontrivial V] :
-    (pseudoLeviCivitaConnection 𝓘(ℝ, V) (punctured V)).SatisfiesEinstein 0 1
+    PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) (punctured V) 0 1
         (mpullbackBilin 𝓘(ℝ, V) 𝓘(ℝ, V) Subtype.val (pointSource V)) ∧
-      ¬ (trivialTangent ℝ V).SatisfiesEinstein 0 1 (pointSource V) := by
+      ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 1 (pointSource V) := by
   refine ⟨fun x ↦ ?_, fun h ↦ ?_⟩
   · refine ((isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, V)
-      ).einsteinTensor_add_smul_eq_iff_of_isometry isPseudoLeviCivitaConnection_trivialTangent
+      ).einsteinTensor_add_smul_eq_iff_of_isometry
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, V) (M := V))
       (contMDiff_subtype_val x) rfl
       (.of_forall (Opens.isIsometricImmersion_subtypeVal (punctured V)).inner_mfderiv)).2 ?_
     have hx : (x : V) ≠ 0 := x.2
     simp only [pointSource, hx, ↓reduceIte]
-    exact isEinsteinVacuum_trivialTangent (x : V)
+    exact satisfiesEinstein_vectorSpace V 1 (x : V)
   · obtain ⟨v, hv⟩ : ∃ v : TangentSpace 𝓘(ℝ, V) (0 : V), v ≠ 0 := exists_ne (0 : V)
     refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
     have h0 := congr($(h 0) v w)
-    have h1 := congr($(isEinsteinVacuum_trivialTangent (V := V) 0) v w)
+    have h1 := congr($(satisfiesEinstein_vectorSpace V 1 0) v w)
     simp only [pointSource, ↓reduceIte] at h0
     simp only [add_apply, smul_apply, smul_eq_mul, Pi.zero_apply, zero_apply] at h0 h1
     rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h0

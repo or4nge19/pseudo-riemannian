@@ -66,11 +66,12 @@ variable (I M) in
 /-- A pseudo-Riemannian metric is *Lorentzian* if it has exactly one positive direction at every
 point, the signature `(+, -, …, -)` of Physlib's Minkowski product. -/
 class IsLorentzian : Prop where
+  /-- The metric has coindex `1` at every point. -/
   coindex_eq_one (x : M) : coindex I x = 1
 
-@[simp]
-lemma coindex_eq_one [IsLorentzian I M] (x : M) : coindex I x = 1 :=
-  IsLorentzian.coindex_eq_one x
+attribute [simp] IsLorentzian.coindex_eq_one
+
+export IsLorentzian (coindex_eq_one)
 
 /-- The model of a Lorentzian manifold is finite-dimensional, since an infinite-dimensional
 space has coindex `0`. -/

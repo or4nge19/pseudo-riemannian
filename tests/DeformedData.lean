@@ -32,8 +32,7 @@ theorem exists_deformed_ne_round {a : ℝ} (ha : 0 < a) {χ₀ χ₁ : ℝ} (h�
       (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1),
       (deformedMetric ha.ne' hψ qp.1).pseudoInner x ≠ (roundMetric ha.ne').pseudoInner x ∧
       letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace
-      (CovariantDerivative.pseudoLeviCivitaConnection (𝓡 3)
-          (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)).SatisfiesConstraints
+      SatisfiesConstraints (𝓡 3) (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
         (fun x ↦ ((-H₀) • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) +
             deformedShear ha.ne' hψ qp.1 qp.2 x)

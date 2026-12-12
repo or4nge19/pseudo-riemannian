@@ -20,37 +20,38 @@ in the spacetime to be developed. By the Gauss and Codazzi equations, Einstein's
 * `div_γ K - d (tr_γ K) = κ j` (the momentum constraint),
 
 where `ρ` and `j` are the energy and momentum densities measured by the unit normal and
-`κ = 8πG` in physical units. This file states them directly on `(γ, K)`, for any connection and
-any nondegenerate `γ`; their derivation from Einstein's equation on a hypersurface with a unit
-normal of square `-1` is `PseudoRiemannian.IsUnitNormal.satisfiesConstraints`. For umbilic data
-`K = f γ` the constraint functions are `scal + n (n - 1) f²` and `(1 - n) df`, so on a quadric
+`κ = 8πG` in physical units. This file states them directly on `(γ, K)`, for any nondegenerate
+`γ`, read on its Levi-Civita connection; their derivation from Einstein's equation on a
+hypersurface with a unit normal of square `-1` is
+`PseudoRiemannian.IsUnitNormal.satisfiesConstraints`. For umbilic data `K = f γ` the constraint
+functions are `scal + n (n - 1) f²` and `(1 - n) df`, so on a quadric
 `⟪y, y⟫ = c` of dimension `n` with `K = k γ`, constant `ρ₀` and `j = 0`, the constraints reduce to
 `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`; for the round three-sphere of radius `a` and `K = -H₀ γ`
 this is the Friedmann equation `H₀² = Λ / 3 - a⁻² + κ ρ₀ / 3`.
 
 ## Main definitions
 
-* `CovariantDerivative.hamiltonianConstraint K`: the function `scal - |K|² + (tr K)²`.
-* `CovariantDerivative.momentumConstraint K`: the one-form `div K - d (tr K)`.
-* `CovariantDerivative.SatisfiesConstraints K Λ κ ρ j`: the constraint equations with
+* `PseudoRiemannian.hamiltonianConstraint I M K`: the function `scal - |K|² + (tr K)²`.
+* `PseudoRiemannian.momentumConstraint I M K`: the one-form `div K - d (tr K)`.
+* `PseudoRiemannian.SatisfiesConstraints I M K Λ κ ρ j`: the constraint equations with
   cosmological constant `Λ`, coupling `κ`, energy density `ρ` and momentum density `j`.
 
 ## Main statements
 
-* `CovariantDerivative.IsPseudoMetricCompatible.momentumConstraint_eq_divergenceBilin`: the momentum
+* `PseudoRiemannian.momentumConstraint_eq_divergenceBilin`: the momentum
   constraint function is `div (K - (tr K) γ)`.
-* `CovariantDerivative.hamiltonianConstraint_smul_pseudoInnerSL`,
-  `IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL`: umbilic data.
-* `CovariantDerivative.IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_iff`:
+* `PseudoRiemannian.hamiltonianConstraint_smul_pseudoInnerSL`,
+  `PseudoRiemannian.momentumConstraint_smul_pseudoInnerSL`: umbilic data.
+* `PseudoRiemannian.satisfiesConstraints_smul_pseudoInnerSL_iff`:
   constant umbilic data with constant density and no current satisfy the constraints iff
   `scal + n (n - 1) k² = 2Λ + 2κ ρ₀` everywhere.
-* `CovariantDerivative.hamiltonianConstraint_smul_pseudoInnerSL_add`,
-  `IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL_add`: constant mean curvature data
+* `PseudoRiemannian.hamiltonianConstraint_smul_pseudoInnerSL_add`,
+  `PseudoRiemannian.momentumConstraint_smul_pseudoInnerSL_add`: constant mean curvature data
   `K = f γ + S`, `S` trace-free, have constraint functions `scal + n (n - 1) f² - |S|²` and `div S`.
-* `CovariantDerivative.IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_add_smul`:
+* `PseudoRiemannian.satisfiesConstraints_smul_pseudoInnerSL_add_smul`:
   `K = f γ + p S` satisfies the constraints for
   `ρ = (scal + n (n - 1) f² - p² |S|² - 2Λ) / (2κ)` and `j = (p / κ) div S`.
-* `CovariantDerivative.contMDiff_sub_metricTrace_div_smul_pseudoInnerSL`: trace-free parts of smooth
+* `PseudoRiemannian.contMDiff_sub_metricTrace_div_smul_pseudoInnerSL`: trace-free parts of smooth
   fields are smooth.
 * `PseudoRiemannian.IsQuadricImmersion.satisfiesConstraints_smul_pseudoInnerSL_iff`: on a quadric of
   dimension `n` the constraints reduce to `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`.
@@ -86,54 +87,52 @@ public section
 open Bundle
 open scoped Manifold ContDiff
 
-namespace CovariantDerivative
+namespace PseudoRiemannian
 
-open PseudoInnerProductSpace
+open CovariantDerivative PseudoInnerProductSpace
 
 section Momentum
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
 @[expose] public section
 
+variable (I M) in
 /-- The _momentum constraint function_ `div_γ K - d (tr_γ K)` of a field `K` of bilinear forms,
-the left side of `D^j (K_ij - K γ_ij) = 8πG j_i`. -/
+for the Levi-Civita connection of the metric `γ`: the left side of `D^j (K_ij - K γ_ij) = 8πG j_i`.
+-/
 noncomputable def momentumConstraint
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
     TangentSpace I x →L[ℝ] ℝ :=
-  cov.divergenceBilin K x - mvfderiv I (fun y ↦ metricTrace (K y)) x
+  (pseudoLeviCivitaConnection I M).divergenceBilin K x - mvfderiv I (fun y ↦ metricTrace (K y)) x
 
 end
 
-variable {cov} [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-
-/-- The momentum constraint is a divergence, `div K - d (tr K) = div (K - (tr K) γ)`, for a
-metric connection: the metric is parallel. This is the form `D^j (K_ij - K γ_ij)`. -/
-theorem IsPseudoMetricCompatible.momentumConstraint_eq_divergenceBilin
-    (hcov : cov.IsPseudoMetricCompatible)
+/-- The momentum constraint is a divergence, `div K - d (tr K) = div (K - (tr K) γ)`, for the
+Levi-Civita connection: the metric is parallel. This is the form `D^j (K_ij - K γ_ij)`. -/
+theorem momentumConstraint_eq_divergenceBilin
     {K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hK : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (K y)) x)
     (htr : MDiffAt (fun y ↦ metricTrace (K y)) x) :
-    cov.momentumConstraint K x = cov.divergenceBilin (fun y ↦ K y -
+    momentumConstraint I M K x = (pseudoLeviCivitaConnection I M).divergenceBilin (fun y ↦ K y -
       (metricTrace (K y) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x := by
-  have h1 := divergenceBilin_sub (cov := cov) hK
+  have h1 := divergenceBilin_sub (cov := pseudoLeviCivitaConnection I M) hK
     (htr.smul_section (mdifferentiableAt_pseudoInnerSL (I := I) x))
-  rw [momentumConstraint, ← hcov.divergenceBilin_smul_pseudoInnerSL htr]
+  rw [momentumConstraint, ← IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I) htr]
   exact h1.symm
 
-/-- The momentum constraint of umbilic data `K = f γ` is `(1 - n) df`, for a metric
-connection: umbilic data with no current have constant mean curvature (`n ≠ 1`). -/
-theorem IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL
-    (hcov : cov.IsPseudoMetricCompatible)
+/-- The momentum constraint of umbilic data `K = f γ` is `(1 - n) df`, for the
+Levi-Civita connection: umbilic data with no current have constant mean curvature (`n ≠ 1`). -/
+theorem momentumConstraint_smul_pseudoInnerSL
     {f : M → ℝ} {x : M} (hf : MDiffAt f x) :
-    cov.momentumConstraint
+    momentumConstraint I M
         (fun y ↦ (f y • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x =
       (1 - (Module.finrank ℝ E : ℝ)) • mvfderiv I f x := by
@@ -142,24 +141,24 @@ theorem IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) =
       fun y ↦ f y * (Module.finrank ℝ E : ℝ) :=
     funext fun y ↦ metricTrace_smul_pseudoInnerSL (f y)
-  have hdiv := hcov.divergenceBilin_smul_pseudoInnerSL hf
+  have hdiv := IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I) hf
   rw [momentumConstraint, htr, mvfderiv_fun_mul hf mdifferentiableAt_const, mvfderiv_const,
     smul_zero, zero_add, sub_smul, one_smul]
   exact congrArg (· - _) hdiv
 
 /-- The momentum constraint of constant-mean-curvature data `K = f γ + S`, with `f` constant
-and `S` trace-free near the point, is `div S`, for a metric connection: the metric is parallel and
-the mean curvature `n f` is constant. -/
-theorem IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL_add
-    (hcov : cov.IsPseudoMetricCompatible)
+and `S` trace-free near the point, is `div S`: the metric is parallel and the mean curvature `n f`
+is constant. -/
+theorem momentumConstraint_smul_pseudoInnerSL_add
     (f : ℝ) {S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hSd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (S y)) x)
     (hS : ∀ᶠ y in nhds x, metricTrace (S y) = 0) :
-    cov.momentumConstraint
+    momentumConstraint I M
         (fun y ↦ (f • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + S y) x =
-      cov.divergenceBilin S x := by
+      (pseudoLeviCivitaConnection I M).divergenceBilin S x := by
   set g : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
     fun y ↦ f • PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) with hgdef
   have hg : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
@@ -173,8 +172,9 @@ theorem IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL_add
     filter_upwards [hS] with y hy
     rw [metricTrace_add, metricTrace_smul_pseudoInnerSL, hy, add_zero]
     rfl
-  have h0 : cov.divergenceBilin g x = 0 := by
-    rw [hgdef, hcov.divergenceBilin_smul_pseudoInnerSL (f := fun _ ↦ f) mdifferentiableAt_const,
+  have h0 : (pseudoLeviCivitaConnection I M).divergenceBilin g x = 0 := by
+    rw [hgdef, IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL (f := fun _ ↦ f)
+      (isPseudoMetricCompatible_pseudoLeviCivitaConnection I) mdifferentiableAt_const,
       mvfderiv_const]
   rw [momentumConstraint, htr.mvfderiv_eq, mvfderiv_const, hfun, divergenceBilin_add hg hSd, h0,
     zero_add, sub_zero]
@@ -188,42 +188,44 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-  [ContMDiffCovariantDerivative cov 1]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 @[expose] public section
 
+variable (I M) in
 /-- The _Hamiltonian constraint function_ `scal - |K|²_γ + (tr_γ K)²` of a field `K` of
-bilinear forms, the left side of `R + K² - K_ij K^ij = 16πG ρ + 2Λ`. -/
+bilinear forms, for the scalar curvature of the metric `γ`: the left side of
+`R + K² - K_ij K^ij = 16πG ρ + 2Λ`. -/
 noncomputable def hamiltonianConstraint
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) : ℝ :=
-  cov.scalarCurvature x - metricNormSq (K x) + metricTrace (K x) ^ 2
+  (pseudoLeviCivitaConnection I M).scalarCurvature x - metricNormSq (K x) + metricTrace (K x) ^ 2
 
-/-- The _Einstein constraint equations_ for initial data `(γ, K)`, with cosmological constant
-`Λ`, coupling `κ` (`κ = 8πG` in physical units), energy density `ρ` and momentum density `j`:
-`scal - |K|² + (tr K)² = 2Λ + 2κ ρ` and `div K - d (tr K) = κ j`. -/
+variable (I M) in
+/-- The _Einstein constraint equations_ for initial data `(γ, K)`, `γ` the metric, with
+cosmological constant `Λ`, coupling `κ` (`κ = 8πG` in physical units), energy density `ρ` and
+momentum density `j`: `scal - |K|² + (tr K)² = 2Λ + 2κ ρ` and `div K - d (tr K) = κ j`. -/
 structure SatisfiesConstraints
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (Λ κ : ℝ) (ρ : M → ℝ)
     (j : Π x : M, TangentSpace I x →L[ℝ] ℝ) : Prop where
   /-- The Hamiltonian constraint `scal - |K|² + (tr K)² = 2Λ + 2κ ρ`. -/
-  hamiltonian : ∀ x, cov.hamiltonianConstraint K x = 2 * Λ + 2 * κ * ρ x
+  hamiltonian : ∀ x, hamiltonianConstraint I M K x = 2 * Λ + 2 * κ * ρ x
   /-- The momentum constraint `div K - d (tr K) = κ j`. -/
-  momentum : ∀ x, cov.momentumConstraint K x = κ • j x
+  momentum : ∀ x, momentumConstraint I M K x = κ • j x
 
 end
-
-variable {cov}
 
 /-- The Hamiltonian constraint of umbilic data `K = f γ` is `scal + n (n - 1) f²`: the
 trace is `n f` and the square `n f²`. -/
 theorem hamiltonianConstraint_smul_pseudoInnerSL (f : M → ℝ) (x : M) :
-    cov.hamiltonianConstraint
+    hamiltonianConstraint I M
         (fun y ↦ (f y • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x =
-      cov.scalarCurvature x +
+      (pseudoLeviCivitaConnection I M).scalarCurvature x +
         Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * f x ^ 2 := by
   rw [hamiltonianConstraint, metricNormSq_smul_pseudoInnerSL, metricTrace_smul_pseudoInnerSL]
-  change cov.scalarCurvature x - f x ^ 2 * Module.finrank ℝ E + (f x * Module.finrank ℝ E) ^ 2 = _
+  change (pseudoLeviCivitaConnection I M).scalarCurvature x - f x ^ 2 * Module.finrank ℝ E +
+    (f x * Module.finrank ℝ E) ^ 2 = _
   ring
 
 /-- The Hamiltonian constraint of constant-mean-curvature data `K = f γ + S` with `S`
@@ -231,67 +233,66 @@ trace-free at the point is `scal + n (n - 1) f² - |S|²`: the cross term pairs 
 theorem hamiltonianConstraint_smul_pseudoInnerSL_add (f : ℝ)
     {S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hS : metricTrace (S x) = 0) :
-    cov.hamiltonianConstraint
+    hamiltonianConstraint I M
         (fun y ↦ (f • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + S y) x =
-      cov.scalarCurvature x +
+      (pseudoLeviCivitaConnection I M).scalarCurvature x +
         Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * f ^ 2 - metricNormSq (S x) := by
   rw [hamiltonianConstraint, metricNormSq_smul_pseudoInnerSL_add, metricTrace_add,
     metricTrace_smul_pseudoInnerSL, hS]
-  change cov.scalarCurvature x - (f ^ 2 * Module.finrank ℝ E + 2 * f * 0 + metricNormSq (S x)) +
+  change (pseudoLeviCivitaConnection I M).scalarCurvature x -
+    (f ^ 2 * Module.finrank ℝ E + 2 * f * 0 + metricNormSq (S x)) +
     (f * Module.finrank ℝ E + 0) ^ 2 = _
   ring
 
-variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-
-/-- Constant umbilic data: for a metric connection, `K = k γ` with constant `k`, constant
+/-- Constant umbilic data: `K = k γ` with constant `k`, constant
 energy density `ρ₀` and no current satisfy the constraint equations iff
 `scal + n (n - 1) k² = 2Λ + 2κ ρ₀` everywhere; the momentum constraint holds identically. -/
-theorem IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_iff
-    (hcov : cov.IsPseudoMetricCompatible)
+theorem satisfiesConstraints_smul_pseudoInnerSL_iff
     (k Λ κ ρ₀ : ℝ) :
-    cov.SatisfiesConstraints
+    SatisfiesConstraints I M
         (fun y ↦ (k • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) Λ κ
         (fun _ ↦ ρ₀) 0 ↔
-      ∀ x, cov.scalarCurvature x + Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * k ^ 2 =
+      ∀ x, (pseudoLeviCivitaConnection I M).scalarCurvature x +
+        Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * k ^ 2 =
         2 * Λ + 2 * κ * ρ₀ := by
   refine ⟨fun h x ↦ ?_, fun h ↦ ⟨fun x ↦ ?_, fun x ↦ ?_⟩⟩
   · rw [← h.hamiltonian x, hamiltonianConstraint_smul_pseudoInnerSL (fun _ ↦ k) x]
   · rw [hamiltonianConstraint_smul_pseudoInnerSL (fun _ ↦ k) x, h x]
-  · rw [hcov.momentumConstraint_smul_pseudoInnerSL (f := fun _ ↦ k) mdifferentiableAt_const,
+  · rw [momentumConstraint_smul_pseudoInnerSL (I := I) (f := fun _ ↦ k) mdifferentiableAt_const,
       mvfderiv_const, smul_zero, Pi.zero_apply, smul_zero]
 
-/-- Constraint completion of constant-mean-curvature data: for a metric connection, constants
+/-- Constraint completion of constant-mean-curvature data: for constants
 `f`, `p` and a differentiable trace-free field `S`, the data `K = f γ + p S` (mean curvature `n f`,
 trace-free part `p S`) satisfy the constraint equations exactly for the energy and momentum
 densities `ρ = (scal + n (n - 1) f² - p² |S|² - 2Λ) / (2κ)` and `j = (p / κ) div S`
 (`hamiltonianConstraint_smul_pseudoInnerSL_add`,
-`IsPseudoMetricCompatible.momentumConstraint_smul_pseudoInnerSL_add`). In dimension three with
+`momentumConstraint_smul_pseudoInnerSL_add`). In dimension three with
 `f = K₀ / 3` and `κ = 8πG` these are `ρ = (R - 2Λ + 2K₀² / 3 - p² |S|²) / (16πG)` and
 `j_i = (p / 8πG) D^j S_ij`. -/
-theorem IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_add_smul
-    (hcov : cov.IsPseudoMetricCompatible) {κ : ℝ} (hκ : κ ≠ 0) (f p Λ : ℝ)
+theorem satisfiesConstraints_smul_pseudoInnerSL_add_smul
+    {κ : ℝ} (hκ : κ ≠ 0) (f p Λ : ℝ)
     {S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hS : ∀ x, metricTrace (S x) = 0)
     (hSd : ∀ x, MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (S y)) x) :
-    cov.SatisfiesConstraints
+    SatisfiesConstraints I M
       (fun x ↦ (f • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + p • S x) Λ κ
-      (fun x ↦ (cov.scalarCurvature x +
+      (fun x ↦ ((pseudoLeviCivitaConnection I M).scalarCurvature x +
         Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * f ^ 2 -
         p ^ 2 * metricNormSq (S x) - 2 * Λ) / (2 * κ))
-      (fun x ↦ (p / κ) • cov.divergenceBilin S x) := by
+      (fun x ↦ (p / κ) • (pseudoLeviCivitaConnection I M).divergenceBilin S x) := by
   have hpS (x : M) : metricTrace ((p • S) x) = 0 := by
     rw [Pi.smul_apply, metricTrace_smul, hS, mul_zero]
   refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
-  · have h := hamiltonianConstraint_smul_pseudoInnerSL_add (cov := cov) f (S := p • S) (hpS x)
+  · have h := hamiltonianConstraint_smul_pseudoInnerSL_add (I := I) (M := M) f (S := p • S) (hpS x)
     simp only [Pi.smul_apply] at h
     rw [h, metricNormSq_smul]
     field_simp
     ring
-  · have h := hcov.momentumConstraint_smul_pseudoInnerSL_add f (S := p • S) (x := x)
+  · have h := momentumConstraint_smul_pseudoInnerSL_add (I := I) f (S := p • S) (x := x)
       (mdifferentiableAt_const.smul_section (hSd x)) (Filter.Eventually.of_forall hpS)
     simp only [Pi.smul_apply] at h
     rw [h, divergenceBilin_const_smul p (hSd x), smul_smul, mul_div_cancel₀ p hκ]
@@ -307,7 +308,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- Trace-free parts of smooth fields are smooth: for a `C^n` metric and a `C^n` field `h` of
 bilinear forms, `h - (tr_g h / c) g` is `C^n`. For `c = n` it is the trace-free part of `h`, the
-`S` of `IsPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_add_smul`. -/
+`S` of `satisfiesConstraints_smul_pseudoInnerSL_add_smul`. -/
 theorem contMDiff_sub_metricTrace_div_smul_pseudoInnerSL {n : ℕ∞ω}
     [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] (c : ℝ)
@@ -325,7 +326,7 @@ theorem contMDiff_sub_metricTrace_div_smul_pseudoInnerSL {n : ℕ∞ω}
 
 end TraceFree
 
-end CovariantDerivative
+end PseudoRiemannian
 
 /-! ### Quadrics -/
 
@@ -342,23 +343,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {n : ℕ∞ω} {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} {c : ℝ}
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 1]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 /-- Constant umbilic data on a quadric: on a nonempty quadric `⟪y, y⟫ = c` of dimension `n`,
 isometrically immersed, with its Levi-Civita connection, `K = k γ`, constant energy density `ρ₀`
 and no current satisfy the constraint equations iff `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`. -/
 theorem satisfiesConstraints_smul_pseudoInnerSL_iff [Nonempty M]
-    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) (k Λ κ ρ₀ : ℝ) :
-    cov.SatisfiesConstraints
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c) (k Λ κ ρ₀ : ℝ) :
+    SatisfiesConstraints I M
         (fun y ↦ (k • PseudoInnerProductSpace.pseudoInnerSL :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) Λ κ
         (fun _ ↦ ρ₀) 0 ↔
       Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * (c⁻¹ + k ^ 2) =
         2 * Λ + 2 * κ * ρ₀ := by
-  rw [hcov.isPseudoMetricCompatible.satisfiesConstraints_smul_pseudoInnerSL_iff]
-  have hs (x : M) := h.scalarCurvature_eq hι hcov x
+  rw [PseudoRiemannian.satisfiesConstraints_smul_pseudoInnerSL_iff]
+  have hs (x : M) :=
+    h.scalarCurvature_eq hι (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) x
   refine ⟨fun H ↦ ?_, fun H x ↦ ?_⟩
   · obtain ⟨x⟩ := ‹Nonempty M›
     rw [← H x, hs x]

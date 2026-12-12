@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Scalar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Symmetries
 public import Mathlib.Analysis.Analytic.IsolatedZeros
@@ -17,10 +18,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 
 For a torsion-free metric connection, in every signature, the sectional curvatures of the
 nondegenerate planes at a point determine the curvature tensor there (O'Neill, Proposition 3.41
-and Corollary 3.42). In particular the curvature has the constant-curvature form
-`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` exactly when every nondegenerate plane has sectional
-curvature `K` (O'Neill, Corollary 3.43), and it vanishes exactly when every nondegenerate plane
-is flat (O'Neill, Proposition 3.41).
+and Corollary 3.42). In particular constant curvature `K`, every nondegenerate plane having
+sectional curvature `K`, is the curvature formula `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` (O'Neill,
+Corollary 3.43), which contracts to `Ric = (n - 1) K g` and `scal = n (n - 1) K`; and the curvature
+vanishes exactly when every nondegenerate plane is flat (O'Neill, Proposition 3.41).
 
 The proof follows O'Neill. The difference `F` of the lowered curvature and the lowered
 constant-curvature tensor is curvaturelike: alternating in its first and last pairs, cyclic in its
@@ -34,11 +35,14 @@ isolated and continuity concludes. Two polarizations and the first Bianchi ident
 ## Main statements
 
 For a torsion-free metric connection:
-* `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_of_sectionalCurvature_eq`,
-  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_sectionalCurvature_eq`,
-  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvature_iff_sectionalCurvature_eq`:
-  constant sectional curvature `K` on the nondegenerate planes is constant curvature `K`
-  (O'Neill, Corollary 3.43).
+* `CovariantDerivative.IsPseudoMetricCompatible.curvatureTensor_eq_of_hasConstantCurvatureAt`,
+  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_curvatureTensor_eq`,
+  `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvature_iff_curvatureTensor_eq`:
+  constant curvature `K` is the curvature formula `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` (O'Neill,
+  Corollary 3.43).
+* `CovariantDerivative.IsPseudoMetricCompatible.ricci_eq_of_hasConstantCurvatureAt`,
+  `CovariantDerivative.IsPseudoMetricCompatible.scalarCurvature_eq_of_hasConstantCurvatureAt`:
+  `Ric = (n - 1) K g` and `scal = n (n - 1) K`.
 * `IsPseudoMetricCompatible.curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero`:
   flat exactly when every nondegenerate plane has zero sectional curvature (O'Neill,
   Proposition 3.41).
@@ -64,15 +68,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1]
 
-/-- Constant sectional curvature is constant curvature (O'Neill, Corollary 3.43): for a
-torsion-free metric connection, if every nondegenerate plane at `x` has sectional curvature `K`,
-then `R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`, in every signature. -/
-theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {K : ℝ} {x : M}
-    (h : ∀ v w : TangentSpace I x, pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠
-      0 →
-      cov.sectionalCurvature x v w = K) :
-    cov.HasConstantCurvatureAt K x := by
+/-- The curvature of constant curvature (O'Neill, Corollary 3.43): for a torsion-free metric
+connection, if every nondegenerate plane at `x` has sectional curvature `K`, then
+`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`, in every signature. -/
+theorem curvatureTensor_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoMetricCompatible)
+    (ht : cov.torsion = 0) {K : ℝ} {x : M} (h : cov.HasConstantCurvatureAt K x)
+    (u v w : TangentSpace I x) :
+    cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   -- the lowered difference of the curvature and the constant-curvature tensor
   obtain ⟨F, hF⟩ : ∃ F : TangentSpace I x → TangentSpace I x → TangentSpace I x →
@@ -193,32 +195,43 @@ theorem hasConstantCurvatureAt_of_sectionalCurvature_eq (hcov : cov.IsPseudoMetr
     rw [step3 a b c d, F4 d b c a, F2 c a d b, neg_neg]
   have step4 (a b c d : TangentSpace I x) : F a b c d = 0 := by
     linarith [F3 a b c d, cyc a b c d, cyc b c a d]
-  intro u v w
   refine sub_eq_zero.mp (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun d ↦ ?_)
   have h4 := step4 u v w d
   rw [hF] at h4
   simp only [pseudoInner_sub_left, real_pseudoInner_smul_left]
   linear_combination h4
 
-/-- Constant curvature is constant sectional curvature (O'Neill, Corollary 3.43): for a
-torsion-free metric connection, the curvature at `x` is that of constant curvature `K` exactly
-when every nondegenerate plane at `x` has sectional curvature `K`. -/
-theorem hasConstantCurvatureAt_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
+/-- Constant curvature is the curvature formula (O'Neill, Corollary 3.43): for a torsion-free
+metric connection, every nondegenerate plane at `x` has sectional curvature `K` exactly when
+`R(u, v)w = K (⟪v, w⟫ u - ⟪u, w⟫ v)` at `x`. -/
+theorem hasConstantCurvatureAt_iff_curvatureTensor_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} {x : M} :
-    cov.HasConstantCurvatureAt K x ↔ ∀ v w : TangentSpace I x,
-      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
-        cov.sectionalCurvature x v w = K :=
-  ⟨fun hK _ _ hvw ↦ hK.sectionalCurvature_eq hvw,
-    hcov.hasConstantCurvatureAt_of_sectionalCurvature_eq ht⟩
+    cov.HasConstantCurvatureAt K x ↔ ∀ u v w : TangentSpace I x,
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
+  ⟨hcov.curvatureTensor_eq_of_hasConstantCurvatureAt ht,
+    hasConstantCurvatureAt_of_curvatureTensor_eq⟩
 
-/-- For a torsion-free metric connection, constant curvature `K` everywhere means sectional
-curvature `K` on every nondegenerate plane (O'Neill, Corollary 3.43). -/
-theorem hasConstantCurvature_iff_sectionalCurvature_eq (hcov : cov.IsPseudoMetricCompatible)
+/-- For a torsion-free metric connection, constant curvature `K` everywhere is the curvature
+formula at every point (O'Neill, Corollary 3.43). -/
+theorem hasConstantCurvature_iff_curvatureTensor_eq (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) {K : ℝ} :
-    cov.HasConstantCurvature K ↔ ∀ (x : M) (v w : TangentSpace I x),
-      pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
-        cov.sectionalCurvature x v w = K :=
-  forall_congr' fun _ ↦ hcov.hasConstantCurvatureAt_iff_sectionalCurvature_eq ht
+    cov.HasConstantCurvature K ↔ ∀ (x : M) (u v w : TangentSpace I x),
+      cov.curvatureTensor x u v w = K • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) :=
+  forall_congr' fun _ ↦ hcov.hasConstantCurvatureAt_iff_curvatureTensor_eq ht
+
+/-- Constant curvature `K` contracts to `Ric = (n - 1) K g`, for a torsion-free metric connection
+in every signature. -/
+theorem ricci_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoMetricCompatible)
+    (ht : cov.torsion = 0) {K : ℝ} {x : M} (h : cov.HasConstantCurvatureAt K x) :
+    cov.ricci x = (K * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL :=
+  ricci_eq_of_curvatureTensor_eq (hcov.curvatureTensor_eq_of_hasConstantCurvatureAt ht h)
+
+/-- Constant curvature `K` has scalar curvature `n (n - 1) K` in dimension `n`, for a
+torsion-free metric connection. -/
+theorem scalarCurvature_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoMetricCompatible)
+    (ht : cov.torsion = 0) {K : ℝ} {x : M} (h : cov.HasConstantCurvatureAt K x) :
+    cov.scalarCurvature x = K * Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) :=
+  scalarCurvature_eq_of_curvatureTensor_eq (hcov.curvatureTensor_eq_of_hasConstantCurvatureAt ht h)
 
 /-- A torsion-free metric connection is flat at a point exactly when every nondegenerate plane
 there has zero sectional curvature (O'Neill, Proposition 3.41), in every signature. -/
@@ -227,7 +240,7 @@ theorem curvatureTensor_eq_zero_iff_sectionalCurvature_eq_zero (hcov : cov.IsPse
     cov.curvatureTensor x = 0 ↔ ∀ v w : TangentSpace I x,
       pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2 ≠ 0 →
         cov.sectionalCurvature x v w = 0 := by
-  rw [← hcov.hasConstantCurvatureAt_iff_sectionalCurvature_eq ht]
+  rw [← hasConstantCurvatureAt_iff, hcov.hasConstantCurvatureAt_iff_curvatureTensor_eq ht]
   constructor
   · intro h0 u v w
     simp [h0]

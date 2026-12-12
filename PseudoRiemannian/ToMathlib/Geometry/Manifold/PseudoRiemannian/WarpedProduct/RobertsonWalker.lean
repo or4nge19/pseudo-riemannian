@@ -190,9 +190,9 @@ theorem isWarpedProduct_metric :
 /-! ### Friedmann's equations -/
 
 /-- **Friedmann's equations** for `k = 1`: on the closed Robertson–Walker spacetime, for a `C^n`
-scale factor with `n ≥ 2`, Einstein's equation `G + Λ g = κ T` of the metric (stated for the
-library's Levi-Civita connection, as `PseudoRiemannian.SatisfiesEinstein` is) for a perfect fluid
-comoving with `∂_t` holds iff `3 (a'² + 1) / a² - Λ = κ ρ` and
+scale factor with `n ≥ 2`, Einstein's equation `G + Λ g = κ T` of the metric
+(`PseudoRiemannian.SatisfiesEinstein`) for a perfect fluid comoving with `∂_t` holds iff
+`3 (a'² + 1) / a² - Λ = κ ρ` and
 `-2 a'' / a - (a'² + 1) / a² + Λ = κ p` everywhere. -/
 theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
     (ρ p : J × Metric.sphere (0 : V) 1 → ℝ) :
@@ -211,8 +211,7 @@ theorem satisfiesEinstein_perfectFluid_iff (hn : 2 ≤ n) (Λ κ : ℝ)
         fun _ _ _ ↦ rfl⟩
     letI := contMDiffCovariantDerivative_pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
       (J × Metric.sphere (0 : V) 1) (n := 1)
-    (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ).prod (𝓡 3))
-      (J × Metric.sphere (0 : V) 1)).SatisfiesEinstein
+    SatisfiesEinstein (𝓘(ℝ, ℝ).prod (𝓡 3)) (J × Metric.sphere (0 : V) 1)
         Λ κ (perfectFluid ρ p (liftB 𝓘(ℝ, ℝ) (𝓡 3) (F := Metric.sphere (0 : V) 1) (unitTime J))) ↔
       ∀ x : J × Metric.sphere (0 : V) 1,
         3 * (deriv a x.1 ^ 2 + 1) / a x.1 ^ 2 - Λ = κ * ρ x ∧

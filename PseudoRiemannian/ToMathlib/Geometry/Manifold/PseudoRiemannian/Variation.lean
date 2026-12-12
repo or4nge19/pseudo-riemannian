@@ -34,8 +34,6 @@ for every `h` that is `C²` and symmetric near `x`, so the family hypothesis is 
 ## Main definitions
 
 * `CovariantDerivative.leviCivitaDifference`: `Dˢ = s (1 + s ♯h)⁻¹ δΓ`.
-* `CovariantDerivative.leviCivitaFamily`: a family of Levi-Civita connections of `g + s h` near
-  `x`, chosen by `Classical.choose`; the constant family `∇` when no such family exists.
 
 ## Main statements
 
@@ -49,10 +47,10 @@ for every `h` that is `C²` and symmetric near `x`, so the family hypothesis is 
   the Levi-Civita connection; `hasDerivAt_curvatureTensor`, `hasDerivAt_ricci` (the **Palatini
   identity**), `hasDerivAt_metricTrace_ricci` and `hasDerivAt_scalarCurvature` for curvature,
   along any family satisfying the hypothesis above.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.hasDerivAt_difference_add_smul`,
-  `hasDerivAt_curvatureTensor_add_smul`, `hasDerivAt_ricci_add_smul`,
-  `hasDerivAt_metricTrace_ricci_add_smul`, `hasDerivAt_scalarCurvature_add_smul`: the same along
-  `leviCivitaFamily`, for every `h` that is `C²` and symmetric near `x`.
+
+The family is data: the theorems hold along every family of connections satisfying the hypothesis,
+and `IsPseudoLeviCivitaConnection.exists_leviCivita_family` supplies one for every `h` that is `C²`
+and symmetric near `x`, so the hypothesis is never vacuous.
 
 ## Implementation notes
 
@@ -300,8 +298,7 @@ connection of `g`, `h` is symmetric at `x` and differentiable there, and `∇ˢ`
 makes `g + s h` parallel at `x` for `s` near `0`, then
 `d/ds (∇ˢ_X Y - ∇_X Y) = δΓ(X, Y) = ½ ♯((∇_X h)(Y, ·) + (∇_Y h)(X, ·) - (∇_· h)(X, Y))` at
 `s = 0`, in every signature. Such a family exists for every `h` that is `C²` and symmetric near `x`
-(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`); `hasDerivAt_difference_add_smul` is the
-form along `leviCivitaFamily`. -/
+(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`). -/
 theorem IsPseudoLeviCivitaConnection.hasDerivAt_difference (hcov : cov.IsPseudoLeviCivitaConnection)
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)} {x : M}
     (hh : MDiffAt (TB% h) x) (hsymm : ∀ a b, h x a b = h x b a)
@@ -474,8 +471,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_homBundle_difference
 /-- The first variation of the curvature tensor (Besse 1.174(b)):
 `d/ds Rˢ(u, v)w = (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w)` at `s = 0`, with the library's sign
 `R(u, v) = ∇_u ∇_v - ∇_v ∇_u - ∇_[u, v]` (O'Neill's `R_{uv}` is its negative). The family exists
-(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`); `hasDerivAt_curvatureTensor_add_smul` is
-the form along `leviCivitaFamily`. -/
+(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`). -/
 theorem IsPseudoLeviCivitaConnection.hasDerivAt_curvatureTensor
     (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
@@ -542,8 +538,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_curvatureTensor
 /-- **The Palatini identity** (compare Besse 1.174(d)): the first variation of the Ricci tensor is
 `d/ds Ricˢ(v, w) = tr (u ↦ (∇_u δΓ)(v, w)) - tr (u ↦ (∇_v δΓ)(u, w))` at `s = 0`, the divergence of
 `δΓ` minus the derivative of its trace, in the contraction `Ric(v, w) = tr (u ↦ R(u, v)w)` of the
-library. The family exists (`IsPseudoLeviCivitaConnection.exists_leviCivita_family`);
-`hasDerivAt_ricci_add_smul` is the form along `leviCivitaFamily`. -/
+library. The family exists (`IsPseudoLeviCivitaConnection.exists_leviCivita_family`). -/
 theorem IsPseudoLeviCivitaConnection.hasDerivAt_ricci (hcov : cov.IsPseudoLeviCivitaConnection)
     (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
     (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a)
@@ -689,109 +684,6 @@ theorem IsPseudoLeviCivitaConnection.exists_leviCivita_family
     (hh.mono fun y hy ↦ hy.of_le one_le_two) hs, hh, eventually_eventually_nhds.mpr hsymm]
     with y hy hinv hhy hsy
   exact ⟨hy, hcov.leviCivita_of_difference_eq (hhy.mdifferentiableAt (by norm_num)) hsy hinv hy⟩
-
-open Classical in
-variable (cov) in
-/-- The _Levi-Civita connections of `g + s h` near `x`_: a family of `C¹` connections chosen by
-`Classical.choose` among those that, for `s` near `0`, are Levi-Civita for `g + s h` near `x` with
-difference `leviCivitaDifference h s` from `∇`. Such a family exists when `∇` is Levi-Civita and
-`h` is `C²` and symmetric near `x` (`IsPseudoLeviCivitaConnection.exists_leviCivita_family`); when
-none exists, the value is the constant family `fun _ ↦ ∇`. Away from `x` and from `s = 0` the chosen
-connections are arbitrary. -/
-noncomputable def leviCivitaFamily
-    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
-    ℝ → CovariantDerivative I E (TangentSpace I : M → Type _) :=
-  if H : ∃ covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _),
-      (∀ s, ContMDiffCovariantDerivative (covs s) 1) ∧
-      ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
-        (covs s).difference cov y = cov.leviCivitaDifference h s y ∧ (covs s).torsion y = 0 ∧
-        (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-          (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-            TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0
-  then H.choose else fun _ ↦ cov
-
-/-- `leviCivitaFamily` is a family of `C¹` connections, whether or not its hypotheses hold. -/
-instance instContMDiffCovariantDerivativeLeviCivitaFamily (s : ℝ) :
-    ContMDiffCovariantDerivative (cov.leviCivitaFamily h x s) 1 := by
-  by_cases H : ∃ covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _),
-      (∀ s, ContMDiffCovariantDerivative (covs s) 1) ∧
-      ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
-        (covs s).difference cov y = cov.leviCivitaDifference h s y ∧ (covs s).torsion y = 0 ∧
-        (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-          (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-            TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0
-  · rw [leviCivitaFamily, dite_eq_left H]
-    exact H.choose_spec.1 s
-  · rw [leviCivitaFamily, dite_eq_right H]
-    infer_instance
-
-/-- `leviCivitaFamily` has difference `Dˢ` from `∇` near `x` for `s` near `0`, and is Levi-Civita
-for `g + s h` there. -/
-theorem IsPseudoLeviCivitaConnection.eventually_leviCivitaFamily
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
-    ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x,
-      (cov.leviCivitaFamily h x s).difference cov y = cov.leviCivitaDifference h s y ∧
-      (cov.leviCivitaFamily h x s).torsion y = 0 ∧
-      (cov.leviCivitaFamily h x s).homBundle ((cov.leviCivitaFamily h x s).homBundle
-        (trivial I M ℝ)) (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-          TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 := by
-  have H := hcov.exists_leviCivita_family hh hsymm
-  rw [leviCivitaFamily, dite_eq_left H]
-  exact H.choose_spec.2
-
-/-- `leviCivitaFamily` satisfies the family hypothesis of the first variations. -/
-theorem IsPseudoLeviCivitaConnection.eventually_leviCivita_leviCivitaFamily
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
-    ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (cov.leviCivitaFamily h x s).torsion y = 0 ∧
-      (cov.leviCivitaFamily h x s).homBundle ((cov.leviCivitaFamily h x s).homBundle
-        (trivial I M ℝ)) (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-          TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0 :=
-  (hcov.eventually_leviCivitaFamily hh hsymm).mono fun _ hs ↦ hs.mono fun _ hy ↦ hy.2
-
-/-- The first variation of the Levi-Civita connection along `leviCivitaFamily` (Besse 1.174(a)):
-for `h` `C²` and symmetric near `x`, the Levi-Civita connections `∇ˢ` of `g + s h` near `x`
-(`leviCivitaFamily`) satisfy `d/ds (∇ˢ_X Y - ∇_X Y) = δΓ(X, Y)` at `s = 0`. -/
-theorem IsPseudoLeviCivitaConnection.hasDerivAt_difference_add_smul
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) (X Y : TangentSpace I x) :
-    HasDerivAt (fun s ↦ (cov.leviCivitaFamily h x s).difference cov x Y X)
-      (cov.leviCivitaVariation h x Y X) 0 :=
-  hcov.hasDerivAt_difference (hh.self_of_nhds.mdifferentiableAt (by norm_num)) hsymm.self_of_nhds
-    ((hcov.eventually_leviCivita_leviCivitaFamily hh hsymm).mono fun _ hs ↦ hs.self_of_nhds) X Y
-
-/-- The first variation of the curvature tensor along `leviCivitaFamily` (Besse 1.174(b)): for `h`
-`C²` and symmetric near `x`, `d/ds Rˢ(u, v)w = (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w)` at `s = 0` for the
-Levi-Civita connections of `g + s h` near `x` (`leviCivitaFamily`). -/
-theorem IsPseudoLeviCivitaConnection.hasDerivAt_curvatureTensor_add_smul
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) (u v w : TangentSpace I x) :
-    HasDerivAt (fun s ↦ (cov.leviCivitaFamily h x s).curvatureTensor x u v w)
-      (cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x u w v -
-        cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x v w u) 0 :=
-  hcov.hasDerivAt_curvatureTensor hh hsymm (hcov.eventually_leviCivita_leviCivitaFamily hh hsymm)
-    u v w
-
-/-- **The Palatini identity** (compare Besse 1.174(d)): for `h` `C²` and symmetric near `x`,
-`d/ds Ricˢ(v, w) = tr (u ↦ (∇_u δΓ)(v, w) - (∇_v δΓ)(u, w))` at `s = 0` for the Levi-Civita
-connections of `g + s h` near `x` (`leviCivitaFamily`). -/
-theorem IsPseudoLeviCivitaConnection.hasDerivAt_ricci_add_smul
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) (v w : TangentSpace I x) :
-    HasDerivAt (fun s ↦ (cov.leviCivitaFamily h x s).ricci x v w)
-      (LinearMap.trace ℝ (TangentSpace I x)
-        ({ toFun := fun u ↦
-              cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x u w v -
-                cov.homBundle (cov.homBundle cov) (cov.leviCivitaVariation h) x v w u
-           map_add' := fun a b ↦ by simp only [map_add, add_apply]; abel
-           map_smul' := fun c a ↦ by simp [smul_sub] } : TangentSpace I x →ₗ[ℝ] _)) 0 :=
-  hcov.hasDerivAt_ricci hh hsymm (hcov.eventually_leviCivita_leviCivitaFamily hh hsymm) v w
 
 end Family
 
@@ -1010,8 +902,7 @@ theorem IsPseudoMetricCompatible.metricTrace_homBundle_leviCivitaVariation
 variation of the Ricci tensor is `tr_g δRic = div div h - Δ (tr_g h)`, where
 `div div h = div ((div h)♯)` and `Δ f = div (grad f)` is the library's Laplacian (O'Neill,
 Definition 3.50: the trace of the Hessian, `Σ ∂²f/∂xᵢ²` on Euclidean space). The family exists
-(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`); `hasDerivAt_metricTrace_ricci_add_smul`
-is the form along `leviCivitaFamily`. -/
+(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`). -/
 theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
     (hcov : cov.IsPseudoLeviCivitaConnection)
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -1104,8 +995,7 @@ This trace is the scalar curvature of `g + s h` once that form is installed as t
 and `Δ = div ∘ grad` is the library's Laplacian (O'Neill, Definition 3.50; `Σ ∂²/∂xᵢ²` on Euclidean
 space). At `s = 0` the trace is the library's `scalarCurvature`
 (`PseudoInnerProductSpace.inverse_flatEquiv`). The family exists
-(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`); `hasDerivAt_scalarCurvature_add_smul` is
-the form along `leviCivitaFamily`. -/
+(`IsPseudoLeviCivitaConnection.exists_leviCivita_family`). -/
 theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
     (hcov : cov.IsPseudoLeviCivitaConnection)
     {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -1142,35 +1032,6 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
   have h := hasDerivAt_trace_inverse_flatEquiv_add_smul_comp_of_hasDerivAt (h x) hk
     (hcov.hasDerivAt_metricTrace_ricci hh hsymm hcovs)
   rwa [hR0, ← metricInner_eq_trace_sharpL_of_symm_left ⟨hsymm.self_of_nhds⟩] at h
-
-/-- The contracted **Palatini identity** along `leviCivitaFamily`: for `h` `C²` and symmetric
-near `x`, `tr_g δRic = div div h - Δ (tr_g h)` for the Levi-Civita connections of `g + s h` near
-`x` (`leviCivitaFamily`). -/
-theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci_add_smul
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
-    HasDerivAt (fun s ↦ metricTrace ((cov.leviCivitaFamily h x s).ricci x))
-      (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x) 0 :=
-  hcov.hasDerivAt_metricTrace_ricci hh hsymm (hcov.eventually_leviCivita_leviCivitaFamily hh hsymm)
-
-/-- The first variation of scalar curvature along `leviCivitaFamily` (Besse 1.174(e)): for every
-`h` that is `C²` and symmetric near `x`, the scalar curvature `tr ((g + s h)⁻¹ ∘ Ricˢ)` at `x` of
-the Levi-Civita connections `∇ˢ` of `g + s h` near `x` (`leviCivitaFamily`) has derivative
-`-⟨h, Ric⟩_g + div div h - Δ (tr_g h)` at `s = 0`, in every signature and dimension. -/
-theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) y)
-    (hsymm : ∀ᶠ y in 𝓝 x, ∀ a b, h y a b = h y b a) :
-    HasDerivAt (fun s ↦ LinearMap.trace ℝ (TangentSpace I x)
-        (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
-          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
-            (cov.leviCivitaFamily h x s).ricci x).toLinearMap)
-      (-metricInner (h x) (cov.ricci x) +
-        (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) 0 :=
-  hcov.hasDerivAt_scalarCurvature hh hsymm (hcov.eventually_leviCivita_leviCivitaFamily hh hsymm)
 
 end Contraction
 

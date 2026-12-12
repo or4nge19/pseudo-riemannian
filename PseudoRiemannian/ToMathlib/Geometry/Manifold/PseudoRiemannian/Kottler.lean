@@ -19,9 +19,8 @@ solves the vacuum equation `G + Λ g = 0` when `f` is the Tangherlini lapse
 lapse `f(r) = k - 2m / r - Λ r² / 3`: Schwarzschild–de Sitter for `Λ > 0`, Schwarzschild for
 `Λ = 0` and Schwarzschild–anti-de Sitter for `Λ < 0`, with spherical, planar or hyperbolic
 horizon for `k = 1, 0, -1`; for `n = 0` it is the static BTZ black hole. The metric is a
-hypothesis of these theorems, which construct no spacetime. They hold for every Levi-Civita
-connection, so they are Einstein's vacuum equation of the metric
-(`IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`).
+hypothesis of these theorems, which construct no spacetime; their conclusion is Einstein's vacuum
+equation of the metric (`PseudoRiemannian.SatisfiesEinstein`).
 
 ## Main statements
 
@@ -29,10 +28,10 @@ connection, so they are Einstein's vacuum equation of the metric
   static base the radial coordinate has gradient `f ∂_r`, of square `f`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_snd_of_static_opens`:
   `H^r = (f' / 2) g`; `laplacian_snd_of_static_opens`: `Δr = f'`.
-* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_tangherlini`: the static black hole with
+* `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_of_tangherlini`: the static black hole with
   an Einstein horizon solves the vacuum equation with cosmological constant `Λ`, in every
   dimension `n + 3 ≥ 3`.
-* `PseudoRiemannian.IsWarpedProduct.isEinsteinVacuum_of_kottler`: the four-dimensional case.
+* `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_of_kottler`: the four-dimensional case.
 * `PseudoRiemannian.exists_kottler_ne_zero_iff`: the Kottler lapse vanishes identically on
   `r > 0` only for `k = m = Λ = 0`.
 
@@ -166,7 +165,7 @@ public section
 
 /-- The Kottler lapse `F(r) = k - 2m / r - Λ r² / 3` vanishes on all of `r > 0` only for
 `k = m = Λ = 0`: its values at `r = 1, 2, 3` are three independent linear forms in `(k, m, Λ)`.
-So the region `{r > 0, F(r) ≠ 0}` of `IsWarpedProduct.isEinsteinVacuum_of_kottler` is nonempty
+So the region `{r > 0, F(r) ≠ 0}` of `IsWarpedProduct.satisfiesEinstein_of_kottler` is nonempty
 for all other parameters. -/
 theorem exists_kottler_ne_zero_iff {k m Λ : ℝ} :
     (∃ r, 0 < r ∧ k - 2 * m / r - Λ * r ^ 2 / 3 ≠ 0) ↔ ¬(k = 0 ∧ m = 0 ∧ Λ = 0) := by
@@ -200,13 +199,12 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
   [IsContMDiffPseudoRiemannianBundle IF 1 EF (TangentSpace IF : F → Type _)]
   [IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ × ℝ).prod IF) 1 ((ℝ × ℝ) × EF)
     (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod IF) : U × F → Type _)]
-  {cov : CovariantDerivative (𝓘(ℝ, ℝ × ℝ).prod IF) ((ℝ × ℝ) × EF)
-    (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod IF) : U × F → Type _)}
+  [ContMDiffCovariantDerivative (CovariantDerivative.pseudoLeviCivitaConnection
+    (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F)) 1]
   {covB : CovariantDerivative 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)}
   {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covB 1]
-  [ContMDiffCovariantDerivative covF 1]
-  {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
+  [ContMDiffCovariantDerivative covB 1] [ContMDiffCovariantDerivative covF 1]
+  {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ} {κ : ℝ}
 
 namespace PseudoRiemannian.IsWarpedProduct
 
@@ -216,25 +214,25 @@ public section
 every spacetime dimension `n + 3 ≥ 3`: every warped product, warped by `r`, of an open
 `U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with an Einstein manifold `F`
 of dimension `n + 1`, `Ric^F = n k g_F`, where `f(r) = k - 2m / rⁿ - 2Λ r² / ((n + 1)(n + 2))`,
-solves `G + Λ g = 0` for every Levi-Civita connection, which is Einstein's vacuum equation of the
-metric (`PseudoRiemannian.SatisfiesEinstein`). For the unit sphere (`k = 1`) this is the
+solves Einstein's vacuum equation `G + Λ g = 0` (`PseudoRiemannian.SatisfiesEinstein`). For the
+unit sphere (`k = 1`) this is the
 Schwarzschild–Tangherlini black hole with cosmological constant; any Einstein horizon is
 allowed, flat and hyperbolic ones included. For `n = 0` the fibre is a line or a circle, its
 Ricci curvature vanishes for every `k`, and the lapse `f(r) = (k - 2m) - Λ r²` is the static BTZ
 black hole for `Λ < 0`. The hypotheses force `f ≠ 0` on `U` (`ne_zero_of_static_opens`): where
 `f ≡ 0` (`k = m = Λ = 0`; for `n = 0` also `k = 2m`, `Λ = 0`) only `U = ∅` qualifies, and the
 statement is vacuous. -/
-theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
+theorem satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v =
       -((k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
-    (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = n + 1)
+    (hcovB : covB.IsPseudoLeviCivitaConnection) (hcovF : covF.IsPseudoLeviCivitaConnection)
+    (hd : finrank ℝ EF = n + 1)
     (hRicF : ∀ q : F, covF.ricci q = (n * k) • PseudoInnerProductSpace.pseudoInnerSL) :
-    cov.IsEinsteinVacuum Λ := by
+    SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 := by
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
   set L : ℝ → ℝ := fun r ↦ k - 2 * m / r ^ n - 2 * Λ * r ^ 2 / ((n + 1) * (n + 2)) with hL
@@ -285,11 +283,12 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
       (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _) :=
     (isContMDiffPseudoRiemannianBundle_iff_contDiffOn hg).mpr (contDiffOn_of_static hgs' hLC h0)
   have : Nontrivial EF := Module.nontrivial_of_finrank_eq_succ hd
-  refine isEinsteinVacuum_iff.2 fun x ↦ ?_
+  refine satisfiesEinstein_zero_iff.2 fun x ↦ ?_
   have hr : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ) 2 (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) x.1 :=
     contMDiffAt_subtype_iff.mpr (contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd)
   have hx0 := (hpos x.1.1 x.1.2).ne'
-  rw [hW.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two hcov hcovB hcovF
+  rw [hW.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF
     (by simp [Module.finrank_prod]) (hRicF x.2) hr Λ,
     hcovB.hessian_snd_of_static_opens hg hgs' hLC x.1,
     hcovB.laplacian_snd_of_static_opens hg hgs' hLC x.1,
@@ -300,28 +299,28 @@ theorem isEinsteinVacuum_of_tangherlini {n : ℕ} {m k Λ : ℝ}
 /-- The Kottler spacetime is a vacuum with cosmological constant `Λ`: every warped product,
 warped by `r`, of an open `U ⊆ {r > 0}` carrying the static metric `-f(r) dt² + dr² / f(r)` with
 a surface `F` satisfying `Ric^F = k g_F`, where `f(r) = k - 2m / r - Λ r² / 3`, solves
-`G + Λ g = 0` for every Levi-Civita connection, Einstein's vacuum equation of the metric
-(`PseudoRiemannian.SatisfiesEinstein`). For `k = 1` and the unit sphere this is
+Einstein's vacuum equation `G + Λ g = 0` (`PseudoRiemannian.SatisfiesEinstein`). For `k = 1` and
+the unit sphere this is
 Schwarzschild–de Sitter (`Λ > 0`), Schwarzschild (`Λ = 0`) and Schwarzschild–anti-de Sitter
 (`Λ < 0`); `k = 0, -1` give the planar and hyperbolic black holes. At `k = m = Λ = 0` the lapse
 vanishes identically and only `U = ∅` qualifies (`ne_zero_of_static_opens`); for all other
 parameters the region `{r > 0, f(r) ≠ 0}` is nonempty (`exists_kottler_ne_zero_iff`). -/
-theorem isEinsteinVacuum_of_kottler {m k Λ : ℝ}
+theorem satisfiesEinstein_of_kottler {m k Λ : ℝ}
     (hg : ∀ (p : U) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) p), pseudoInner ℝ u v =
       g p (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p u) (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p v))
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ, g p u v =
       -((k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovB : covB.IsPseudoLeviCivitaConnection)
-    (hcovF : covF.IsPseudoLeviCivitaConnection) (hd : finrank ℝ EF = 2)
+    (hcovB : covB.IsPseudoLeviCivitaConnection) (hcovF : covF.IsPseudoLeviCivitaConnection)
+    (hd : finrank ℝ EF = 2)
     (hRicF : ∀ q : F, covF.ricci q = k • PseudoInnerProductSpace.pseudoInnerSL) :
-    cov.IsEinsteinVacuum Λ := by
+    SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 := by
   have e (r : ℝ) : k - 2 * m / r - Λ * r ^ 2 / 3 =
       k - 2 * m / r ^ 1 - 2 * Λ * r ^ 2 / ((((1 : ℕ) : ℝ) + 1) * (((1 : ℕ) : ℝ) + 2)) := by
     push_cast
     ring
-  refine isEinsteinVacuum_of_tangherlini (n := 1) hg (fun p hp u v ↦ by rw [hgs p hp, e]) hW hcov
+  refine satisfiesEinstein_of_tangherlini (n := 1) hg (fun p hp u v ↦ by rw [hgs p hp, e]) hW
     hcovB hcovF hd fun q ↦ ?_
   rw [hRicF q, Nat.cast_one, one_mul]
 

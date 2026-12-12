@@ -28,19 +28,17 @@ Einstein's equation that passes from the null–null equation to the full equati
   manifold of dimension at least two contains a nonzero null vector.
 * `CovariantDerivative.exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff`: Einstein's
   equation with a locally constant `Λ` is its null–null part plus conservation.
-* `CovariantDerivative.exists_satisfiesEinstein_iff`: the same with a constant `Λ`, on a
-  preconnected manifold.
-* `CovariantDerivative.exists_satisfiesEinstein_of_ricci_null`: the form with hypotheses on `T`.
+* `PseudoRiemannian.exists_satisfiesEinstein_iff`: Einstein's equation of the metric with a
+  constant `Λ`, on a preconnected manifold.
+* `PseudoRiemannian.exists_satisfiesEinstein_of_ricci_null`: the form with hypotheses on `T`.
 
 ## Implementation notes
 
-The theorems are about a connection. For a torsion-free metric connection, the equation
-`CovariantDerivative.SatisfiesEinstein` is Einstein's equation of the metric,
-`PseudoRiemannian.SatisfiesEinstein`
-(`CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`).
-The null-vector hypothesis is sharp pointwise: on a space of rank at least two without nonzero
-null vectors, some symmetric form vanishing on the null cone is not a multiple of the metric
-(`PseudoInnerProductSpace.forall_exists_eq_smul_pseudoInnerSL_iff`).
+The pointwise theorem is about any torsion-free metric connection; the global ones are about
+Einstein's equation of the metric, `PseudoRiemannian.SatisfiesEinstein`, read on its Levi-Civita
+connection. The null-vector hypothesis is sharp pointwise: on a space of rank at least two without
+nonzero null vectors, some symmetric form vanishing on the null cone is not a multiple of the
+metric (`PseudoInnerProductSpace.forall_exists_eq_smul_pseudoInnerSL_iff`).
 
 ## References
 
@@ -190,20 +188,40 @@ theorem exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
     rw [pseudoInnerSL_apply] at huv ⊢
     linarith
 
-/-- Einstein's equation is its null–null part plus conservation, on a preconnected manifold:
-for a torsion-free metric connection with nonzero null vectors at every point (or dimension at
-most one), `G + Λ g = κ T` holds for some constant `Λ` if and only if `Ric(k, k) = κ T(k, k)` for
-all null `k` and `κ T` is symmetric, differentiable and divergence-free. A locally constant
-function on a preconnected space is constant
-(`IsLocallyConstant.apply_eq_of_preconnectedSpace`). -/
-theorem exists_satisfiesEinstein_iff [PreconnectedSpace M] (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
+end CovariantDerivative
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- Einstein's equation is its null–null part plus conservation, on a preconnected manifold
+with nonzero null vectors at every point (or of dimension at most one): `G + Λ g = κ T` holds for
+some constant `Λ` if and only if `Ric(k, k) = κ T(k, k)` for all null `k` and `κ T` is symmetric,
+differentiable and divergence-free. A locally constant function on a preconnected space is
+constant (`IsLocallyConstant.apply_eq_of_preconnectedSpace`). -/
+theorem exists_satisfiesEinstein_iff [PreconnectedSpace M]
+    (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k)
     (κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    (∃ Λ : ℝ, cov.SatisfiesEinstein Λ κ T) ↔
-      (∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) ∧
+    (∃ Λ : ℝ, SatisfiesEinstein I M Λ κ T) ↔
+      (∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 →
+        (pseudoLeviCivitaConnection I M).ricci x v v = κ * T x v v) ∧
       (∀ x (u v : TangentSpace I x), κ * T x u v = κ * T x v u) ∧
-      (∀ x, MDiffAt (TB% (κ • T)) x) ∧ ∀ x, cov.divergenceBilin (κ • T) x = 0 := by
-  rw [← exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff hcov ht hiso κ T]
+      (∀ x, MDiffAt (TB% (κ • T)) x) ∧
+        ∀ x, (pseudoLeviCivitaConnection I M).divergenceBilin (κ • T) x = 0 := by
+  rw [← exists_isLocallyConstant_einsteinTensor_add_smul_eq_iff
+    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) hiso κ T]
   constructor
   · rintro ⟨Λ, he⟩
     exact ⟨fun _ ↦ Λ, IsLocallyConstant.const Λ, he⟩
@@ -219,15 +237,15 @@ classical step of Jacobson's derivation): for a symmetric, differentiable, diver
 stress-energy field `T`, `Ric(k, k) = κ T(k, k)` for every null `k` gives `G + Λ g = κ T` for a
 constant `Λ`. -/
 theorem exists_satisfiesEinstein_of_ricci_null [PreconnectedSpace M]
-    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0)
     (hiso : Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k) {κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTs : ∀ x (u v : TangentSpace I x), T x u v = T x v u) (hTd : ∀ x, MDiffAt (TB% T) x)
-    (hTc : ∀ x, cov.divergenceBilin T x = 0)
-    (hRT : ∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 → cov.ricci x v v = κ * T x v v) :
-    ∃ Λ : ℝ, cov.SatisfiesEinstein Λ κ T :=
-  (exists_satisfiesEinstein_iff hcov ht hiso κ T).2 ⟨hRT, fun x u v ↦ by rw [hTs x u v],
+    (hTc : ∀ x, (pseudoLeviCivitaConnection I M).divergenceBilin T x = 0)
+    (hRT : ∀ x (v : TangentSpace I x), pseudoInner ℝ v v = 0 →
+      (pseudoLeviCivitaConnection I M).ricci x v v = κ * T x v v) :
+    ∃ Λ : ℝ, SatisfiesEinstein I M Λ κ T :=
+  (exists_satisfiesEinstein_iff hiso κ T).2 ⟨hRT, fun x u v ↦ by rw [hTs x u v],
     fun x ↦ (mdifferentiableAt_const (c := κ)).smul_section (hTd x),
     fun x ↦ by rw [divergenceBilin_const_smul κ (hTd x), hTc x, smul_zero]⟩
 
-end CovariantDerivative
+end PseudoRiemannian

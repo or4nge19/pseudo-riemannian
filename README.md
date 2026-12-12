@@ -92,16 +92,15 @@ indefinite form coexist on one space, and on an inner product space the form is 
 `InnerProductSpace.toDualMap` is surjective exactly when the space is complete
 (`InnerProductSpace.surjective_toDualMap_iff_completeSpace`).
 
-The Einstein tensor and the equation *G + Λg = κT* are defined for a `CovariantDerivative`.
-Einstein's equation of a metric is the case of its Levi-Civita connection,
-`PseudoRiemannian.SatisfiesEinstein`, and every metric-compatible torsion-free connection gives
-the same equation (`CovariantDerivative.IsPseudoLeviCivitaConnection.satisfiesEinstein_iff`). For other
-connections it is not Einstein's equation of the metric: a flat connection satisfies the vacuum
-equation whatever the metric. Neither half of the Levi-Civita condition can be dropped: the
-tests give a flat torsion-free connection and a flat metric connection with torsion, both vacuum,
-for a conformally flat metric that is not
-(`EinsteinCountermodelsTest.isEinsteinVacuum_trivialTangent_and_not_satisfiesEinstein`,
-`EinsteinCountermodelsTest.isEinsteinVacuum_weitzenboeck_and_not_satisfiesEinstein`).
+The Einstein tensor *G = Ric − (scal/2) g* is defined for a `CovariantDerivative`. Einstein's
+equation *G + Λg = κT* is a statement about the metric, `PseudoRiemannian.SatisfiesEinstein`,
+read on its Levi-Civita connection, and every metric-compatible torsion-free connection has the
+same Einstein tensor (`CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`). For
+other connections it is not: a flat connection has *G = 0* whatever the metric. Neither half of
+the Levi-Civita condition can be dropped: the tests give a flat torsion-free connection and a flat
+metric connection with torsion, both with *G = 0*, for a conformally flat metric that is not
+vacuum (`EinsteinCountermodelsTest.einsteinTensor_trivialTangent_and_not_satisfiesEinstein`,
+`EinsteinCountermodelsTest.einsteinTensor_weitzenboeck_and_not_satisfiesEinstein`).
 Einstein's equation of a metric is natural: solutions pull back along `C³` local isometries
 between manifolds of the same dimension, and the equation is invariant under surjective ones
 (`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff`). A `C²` local isometry of `C^n`

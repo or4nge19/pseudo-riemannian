@@ -13,9 +13,9 @@ public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 /-!
 # Transverse-traceless tensors of axial type on a quadric
 
-A symmetric field `h` of bilinear forms is _transverse-traceless_ (TT) for a metric with
-connection `∇` when it is trace-free and divergence-free, `tr_g h = 0` and `div h = 0`
-(`CovariantDerivative.IsTransverseTraceless`). On a quadric `⟪ι, ι⟫ = c ≠ 0` of a pseudo-inner
+A symmetric field `h` of bilinear forms is _transverse-traceless_ (TT) for a metric when it is
+trace-free and divergence-free for its Levi-Civita connection, `tr_g h = 0` and `div h = 0`
+(`PseudoRiemannian.IsTransverseTraceless`). On a quadric `⟪ι, ι⟫ = c ≠ 0` of a pseudo-inner
 product space `W`, isometrically immersed with its Levi-Civita connection, this file constructs TT
 tensors from an axis `e` and a function `ψ` of the height `u = ⟪e, ι⟫`; they vanish wherever `ψ`
 and `ψ'` do, so a bump `ψ` gives a TT tensor vanishing outside a band of heights, for instance on
@@ -52,7 +52,7 @@ height (`IsQuadricImmersion.mvfderiv_gradient_inner`), `T(e^⊤, e^⊤) = 0` and
 
 ## Main definitions
 
-* `CovariantDerivative.IsTransverseTraceless cov h`: `h` is symmetric, trace-free and
+* `PseudoRiemannian.IsTransverseTraceless I M h`: `h` is symmetric, trace-free and
   divergence-free.
 * `PseudoRiemannian.IsAxialFamily e 𝒜`: the hypotheses on `𝒜`.
 * `PseudoRiemannian.axialForm e 𝒜 F Φ`: the ambient symmetric form.
@@ -88,30 +88,37 @@ open scoped Manifold ContDiff Topology
 
 /-! ### Transverse-traceless fields -/
 
-namespace CovariantDerivative
+namespace PseudoRiemannian
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
 
 @[expose] public section
 
-/-- A _transverse-traceless_ field of bilinear forms for the metric and the connection `cov`:
-symmetric, trace-free and divergence-free (York's TT tensors). -/
-structure IsTransverseTraceless (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+variable (I M) in
+/-- A _transverse-traceless_ field of bilinear forms (York's TT tensors): symmetric, trace-free for
+the metric and divergence-free for its Levi-Civita connection. -/
+structure IsTransverseTraceless
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop where
   /-- The field is symmetric. -/
   symm : ∀ x u v, h x u v = h x v u
   /-- The field is trace-free, `tr_g h = 0`. -/
   metricTrace_eq_zero : ∀ x, metricTrace (h x) = 0
   /-- The field is divergence-free, `div h = 0`. -/
-  divergenceBilin_eq_zero : ∀ x, cov.divergenceBilin h x = 0
+  divergenceBilin_eq_zero : ∀ x, (pseudoLeviCivitaConnection I M).divergenceBilin h x = 0
 
 end
 
-end CovariantDerivative
+public theorem isTransverseTraceless_iff
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
+    IsTransverseTraceless I M h ↔ (∀ x u v, h x u v = h x v u) ∧ (∀ x, metricTrace (h x) = 0) ∧
+      ∀ x, (pseudoLeviCivitaConnection I M).divergenceBilin h x = 0 :=
+  ⟨fun H ↦ ⟨H.1, H.2, H.3⟩, fun H ↦ ⟨H.1, H.2.1, H.2.2⟩⟩
+
+end PseudoRiemannian
 
 namespace PseudoRiemannian
 
@@ -674,14 +681,13 @@ theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion I �
   ring
 
 /-- Axial TT tensors on a quadric: for every `C²` seed `ψ` and `⟪e, e⟫ ≠ 0`, the restriction
-of the axial form with coefficients `axialRadial`, `axialAngular` is transverse-traceless for every
-Levi-Civita connection: trace-free by `metricTrace_pullbackBilin_axialForm`, divergence-free
-by `divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
+of the axial form with coefficients `axialRadial`, `axialAngular` is transverse-traceless:
+trace-free by `metricTrace_pullbackBilin_axialForm`, divergence-free by
+`divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
 theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
-    (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hA : IsAxialFamily e 𝒜)
+    (h : IsQuadricImmersion I n ι c) (hA : IsAxialFamily e 𝒜)
     (hε : pseudoInner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :
-    cov.IsTransverseTraceless (pullbackBilin I ι
+    IsTransverseTraceless I M (pullbackBilin I ι
       (axialForm e 𝒜 (axialRadial c (pseudoInner ℝ e e) (Module.finrank ℝ E) ψ)
         (axialAngular c (pseudoInner ℝ e e) (Module.finrank ℝ E) ψ) ∘ ι)) := by
   have hψ' : ContDiff ℝ (1 + 1) ψ := hψ.of_le (by norm_num)
@@ -689,7 +695,8 @@ theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion I 𝓘(ℝ, 
   · simp only [pullbackBilin_apply, Function.comp_apply]
     exact axialForm_comm _ _ _ _ _ _ _
   · ext v
-    rw [h.divergenceBilin_pullbackBilin_axialForm hι hcov hA (contDiff_axialRadial hψ')
+    rw [h.divergenceBilin_pullbackBilin_axialForm hι
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hA (contDiff_axialRadial hψ')
       (contDiff_axialAngular hψ') x v, axialRadial_bracket hε _ hψ, zero_div, zero_mul]
     rfl
 
