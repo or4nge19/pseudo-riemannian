@@ -35,8 +35,11 @@ metric trace (`metricContraction_toLinearMap₁₂`).
 * `PseudoInnerProductSpace.metricContraction_eq_sum`, `metricContraction_eq_sum_dualBasis_left`:
   the contraction in any basis and its metric dual basis, in either order.
 * `PseudoInnerProductSpace.metricContraction_eq_sum_of_isOrthoᵢ`,
-  `metricContraction_eq_sum_of_sq_eq_one`, `metricContraction_eq_sum_orthonormalBasis`: the
-  contraction in an orthogonal, a pseudo-orthonormal and a Euclidean orthonormal basis.
+  `metricContraction_eq_sum_of_isOrthoᵢ_of_abs_eq_one`,
+  `metricContraction_eq_sum_orthonormalBasis`: the contraction in an orthogonal, a
+  pseudo-orthonormal and a Euclidean orthonormal basis.
+* `PseudoInnerProductSpace.dualBasis_map_of_isometry`: isometries map metric dual bases to metric
+  dual bases.
 * `PseudoInnerProductSpace.map_metricContraction`: contraction commutes with linear maps of `W`.
 * `PseudoInnerProductSpace.metricContraction_flip`: contraction does not see the order of the two
   slots.
@@ -196,13 +199,26 @@ theorem metricContraction_eq_sum_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Ba
 
 /-- The metric contraction in a pseudo-orthonormal basis, `⟪bᵢ, bⱼ⟫ = εᵢ δᵢⱼ` with `εᵢ = ±1`:
 `g^{ab} h(eₐ, e_b) = ∑ᵢ εᵢ h(bᵢ, bᵢ)`. -/
-theorem metricContraction_eq_sum_of_sq_eq_one {ι : Type*} [Fintype ι] {b : Basis ι ℝ V}
-    (hb : metricForm.IsOrthoᵢ b) (hn : ∀ i, pseudoInner ℝ (b i) (b i) ^ 2 = 1)
+theorem metricContraction_eq_sum_of_isOrthoᵢ_of_abs_eq_one {ι : Type*} [Fintype ι]
+    {b : Basis ι ℝ V} (hb : metricForm.IsOrthoᵢ b) (hn : ∀ i, |pseudoInner ℝ (b i) (b i)| = 1)
     (h : V →ₗ[ℝ] V →ₗ[ℝ] W) :
     metricContraction h = ∑ i, pseudoInner ℝ (b i) (b i) • h (b i) (b i) := by
   rw [metricContraction_eq_sum_of_isOrthoᵢ hb]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [inv_eq_of_mul_eq_one_left (by rw [← sq, hn i])]
+  rw [inv_eq_of_mul_eq_one_left (by rw [← sq, ← sq_abs, hn i, one_pow])]
+
+omit [FiniteDimensional ℝ V] in
+/-- A linear isometry maps the metric dual basis of `b` to the metric dual basis of its image. -/
+theorem dualBasis_map_of_isometry {V' : Type*} [AddCommGroup V'] [Module ℝ V'] [TopologicalSpace V']
+    [PseudoInnerProductSpace ℝ V'] {ι : Type*} [Fintype ι] [DecidableEq ι] (L : V ≃ₗ[ℝ] V')
+    (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v) (b : Basis ι ℝ V) :
+    metricForm.dualBasis toBilinForm_nondegenerate (b.map L) =
+      (metricForm.dualBasis toBilinForm_nondegenerate b).map L := by
+  refine Basis.eq_of_apply_eq fun i ↦
+    (metricForm.dualBasis toBilinForm_nondegenerate (b.map L)).ext_elem fun j ↦ ?_
+  rw [LinearMap.BilinForm.dualBasis_repr_apply, LinearMap.BilinForm.dualBasis_repr_apply,
+    LinearMap.BilinForm.apply_dualBasis_left, Basis.map_apply, Basis.map_apply, metricForm_apply,
+    hL, ← metricForm_apply, LinearMap.BilinForm.apply_dualBasis_left]
 
 @[simp]
 theorem metricContraction_zero : metricContraction (0 : V →ₗ[ℝ] V →ₗ[ℝ] W) = 0 :=

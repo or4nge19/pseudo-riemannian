@@ -46,6 +46,8 @@ formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
   `Fin 1 ⊕ Fin d`, and Minkowski space `ℝ^{1,d}` in its standard frame:
   `δω = -ι_{e₀} ∂₀ ω + ∑ⱼ ι_{eⱼ} ∂ⱼ ω`.
 * `codifferentialWithin_codifferentialWithin_apply`, `codifferential_codifferential`: `δ ∘ δ = 0`.
+* `codifferential_pullback_of_isometry`: `δ` commutes with pullback by linear isometries (Lorentz
+  covariance on `ℝ^{1,d}`).
 * `codifferential_extDeriv_constOfIsEmpty`,
   `codifferential_extDeriv_constOfIsEmpty_eq_neg_laplacian`: on functions
   `δ d f = -g^{ab} ∂ₐ ∂_b f` in every signature, and `δ d = -Δ` for Mathlib's Laplacian in a
@@ -120,7 +122,7 @@ theorem traceCurryLeft_eq_sum_of_isOrthoᵢ_of_abs_eq_one {ι : Type*} [Fintype 
     (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
     traceCurryLeft f = ∑ i, pseudoInner ℝ (b i) (b i) • (f (b i)).curryLeft (b i) := by
   rw [traceCurryLeft, metricContractionCLM_apply,
-    metricContraction_eq_sum_of_sq_eq_one hb fun i ↦ by rw [← sq_abs, hn i, one_pow]]
+    metricContraction_eq_sum_of_isOrthoᵢ_of_abs_eq_one hb hn]
   rfl
 
 @[simp]
@@ -432,6 +434,30 @@ theorem Filter.EventuallyEq.codifferential_eq (h : ω₁ =ᶠ[𝓝 x] ω₂) :
 protected theorem Filter.EventuallyEq.codifferential (h : ω₁ =ᶠ[𝓝 x] ω₂) :
     codifferential ω₁ =ᶠ[𝓝 x] codifferential ω₂ :=
   h.eventuallyEq_nhds.mono fun _ h ↦ h.codifferential_eq
+
+/-! ### Isometry covariance -/
+
+/-- **Isometry covariance**: the codifferential commutes with pullback by a linear isometry, in
+every signature; on `ℝ^{1,d}` this is Lorentz covariance. The companion of Mathlib's
+`extDeriv_pullback`. -/
+theorem codifferential_pullback_of_isometry {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [PseudoInnerProductSpace ℝ E'] [FiniteDimensional ℝ E'] (L : E ≃L[ℝ] E')
+    (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
+    {ω : E' → E' [⋀^Fin (n + 1)]→L[ℝ] F} (hω : DifferentiableAt ℝ ω (L x)) :
+    codifferential (fun y ↦ (ω (L y)).compContinuousLinearMap (L : E →L[ℝ] E')) x =
+      (codifferential ω (L x)).compContinuousLinearMap (L : E →L[ℝ] E') := by
+  set b := Module.finBasis ℝ E
+  have hD := HasFDerivAt.comp (𝕜 := ℝ) x
+    (g := ⇑(compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')))
+    (compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')).hasFDerivAt
+    (HasFDerivAt.comp (𝕜 := ℝ) x (g := ω) (f := ⇑L) hω.hasFDerivAt L.hasFDerivAt)
+  have heq : (fun y ↦ (ω (L y)).compContinuousLinearMap (L : E →L[ℝ] E')) =
+      ⇑(compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')) ∘ ω ∘ ⇑L :=
+    rfl
+  rw [codifferential_eq_sum b, heq, hD.fderiv, codifferential_eq_sum (b.map L.toLinearEquiv),
+    dualBasis_map_of_isometry L.toLinearEquiv hL]
+  ext v
+  simp [Basis.map_apply, compContinuousLinearMap_apply, Function.comp_def]
 
 /-! ### `δ d` on functions -/
 
