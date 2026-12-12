@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 
 /-!
 # The causal engine on constant cone structures of the plane
@@ -18,12 +18,16 @@ structures of `ℝ²` (time first, then space):
   one. Reversal swaps them.
 * The ray `x = 0`, `t > 0` is a blunt convex cone with empty interior. Its cone structure has
   causal curves and no timelike curve, so `(0, 0)` and `(1, 0)` are in the horismos: `I ≠ J`.
+* Minkowski's cone structure is causally plain, so push-up holds: `(0, 0) ≪ (1, 0) ≤ (2, 1)` gives
+  `(0, 0) ≪ (2, 1)`, and the null ray from the origin is in the future horismos of the origin.
 
 ## Main statements
 
 * `CausalEngineTest.minkowski_isContinuous`, `CausalEngineTest.minkowski_chronoLT`,
   `CausalEngineTest.minkowski_causalPrec`, `CausalEngineTest.minkowski_reverse_chronoLT`.
 * `CausalEngineTest.ray_not_chronoLT`, `CausalEngineTest.ray_horismos`.
+* `CausalEngineTest.minkowski_isCausallyPlain`, `CausalEngineTest.minkowski_pushUp`,
+  `CausalEngineTest.minkowski_not_chronoLT_null`, `CausalEngineTest.minkowski_mem_horismosFuture`.
 -/
 
 @[expose] public section
@@ -130,5 +134,39 @@ theorem ray_causalPrec : ray.CausalPrec (0, 0) (1, 0) :=
 /-- `(0, 0)` and `(1, 0)` are in the horismos of the ray: `I ≠ J`. -/
 theorem ray_horismos : ray.Horismos (0, 0) (1, 0) :=
   ⟨ray_causalPrec.causalLE, ray_not_chronoLT _ _⟩
+
+/-- Minkowski space is causally plain. -/
+theorem minkowski_isCausallyPlain : minkowski.IsCausallyPlain :=
+  const_isCausallyPlain _ ⟨(1, 0), mem_interior_minkowskiCone (by norm_num)⟩
+
+/-- Push-up in Minkowski space: `(0, 0) ≪ (1, 0) ≤ (2, 1)`, so `(0, 0) ≪ (2, 1)`. -/
+theorem minkowski_pushUp : minkowski.ChronoLT (0, 0) (2, 1) :=
+  minkowski_chronoLT.trans_causalLE minkowski_isContinuous.isOpen_interiorTotalSet
+    minkowski_isCausallyPlain (const_causalPrec _ (by norm_num [minkowskiCone])).causalLE
+
+/-- The null vector `(1, 1)` is not chronological: otherwise, `≪` being open, a spacelike vector
+would be causal. -/
+theorem minkowski_not_chronoLT_null : ¬ minkowski.ChronoLT (0, 0) (1, 1) := by
+  intro h
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (minkowski_isOpen_chronoFuture {(0, 0)}) _
+    (minkowski.mem_chronoFuture_singleton.2 h)
+  have hq : ((1, 1 + ε / 2) : ℝ × ℝ) ∈ minkowski.chronoFuture {(0, 0)} := hball (by
+    rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+    dsimp only
+    rw [sub_self, abs_zero, add_sub_cancel_left, abs_of_pos (half_pos hε)]
+    exact max_lt hε (half_lt_self hε))
+  have hcl : closure (minkowskiCone : Set (ℝ × ℝ)) ⊆ {v | |v.2| ≤ v.1} :=
+    closure_minimal (fun _ hv ↦ hv.1)
+      (isClosed_le (continuous_abs.comp continuous_snd) continuous_fst)
+  have hle := hcl (const_sub_mem_closure_of_causalPrec _
+    (minkowski.mem_chronoFuture_singleton.1 hq).causalPrec)
+  simp only [mem_ofPred_eq, Prod.fst_sub, Prod.snd_sub, sub_zero] at hle
+  linarith [le_abs_self (1 + ε / 2)]
+
+/-- `(1, 1)` is on the null cone of the origin: in its causal future and not in its chronological
+future. -/
+theorem minkowski_mem_horismosFuture : ((1, 1) : ℝ × ℝ) ∈ minkowski.horismosFuture {(0, 0)} :=
+  minkowski.mem_horismosFuture_singleton.2
+    ⟨minkowski_causalPrec.causalLE, minkowski_not_chronoLT_null⟩
 
 end CausalEngineTest

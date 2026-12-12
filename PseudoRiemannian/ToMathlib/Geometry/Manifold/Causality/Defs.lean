@@ -18,10 +18,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 # Causality on cone structures: definitions
 
 A *cone structure* on a manifold assigns to every point a convex cone of tangent vectors that does
-not contain `0`: the future causal vectors. The cone structure of a time-oriented Lorentzian metric
-of any regularity is one, and so are Lorentz–Finsler structures and the cone fields of conal
-manifolds. Causality theory is stated once, for cone structures: nothing in this file mentions a
-metric or a sign convention.
+not contain `0`: the future causal vectors. The future causal cones of a time-oriented Lorentzian
+metric form one (that construction, and the bridge from the Lorentzian relations of
+`PseudoRiemannian/Causal.lean`, are owed to the Lorentzian layer). Causality theory is stated once
+here, for cone structures, with one relation of each kind within this engine: nothing in this file
+mentions a metric or a sign convention.
 
 Causal curves are locally Lipschitz in charts on any interval, closed, open, half-open or
 unbounded, with velocity within the interval in the cone at almost every parameter. Timelike curves
@@ -35,9 +36,9 @@ this one.
 
 * `Manifold.ConeStructure I M`: a convex cone `C x` of tangent vectors at every point, not
   containing `0`.
-* `ConeStructure.IsClosed`, `ConeStructure.IsProper`, `ConeStructure.IsContinuous`: Minguzzi's
-  regularity hierarchy. The cone bundle with the zero section is closed; moreover every cone has
-  nonempty interior; moreover the bundle of open cones is open.
+* `ConeStructure.IsClosedConeBundle`, `ConeStructure.IsProper`, `ConeStructure.IsContinuous`:
+  Minguzzi's regularity hierarchy (Definitions 2.3 and 2.4). The cone bundle with the zero section
+  is closed; moreover every cone has nonempty interior; moreover the bundle of open cones is open.
 * `ConeStructure.reverse`, `ConeStructure.Narrower`, `ConeStructure.restrict`: the time-reversed
   cones `-C x`, strictly wider cones, and the restriction to an open subset.
 * `ConeStructure.const`: the constant cone structure on a normed space.
@@ -54,7 +55,11 @@ this one.
   `E = J \ I`.
 * `ConeStructure.causalFuture`, `causalPast`, `chronoFuture`, `chronoPast`, `horismosFuture`,
   `diamond`: `J±(A)`, `I±(A)`, `E⁺(A)` and `J(p, q)`.
-* `ConeStructure.CausalOrder`: `M` with `J` as Mathlib's `Preorder`.
+* `ConeStructure.IsAchronal`: no two points of the set are chronologically related.
+* `ConeStructure.IsCausallyPlain`: no causal bubbles; every causal curve is a limit of timelike
+  curves with either endpoint fixed (Minguzzi). It is the hypothesis of push-up.
+* `ConeStructure.CausalOrder`: `M` with `J` as Mathlib's `Preorder`, through `toCausalOrder` and
+  `ofCausalOrder`.
 * `ConeStructure.IsStronglyCausalAt`, `ConeStructure.IsStronglyCausalOn`: O'Neill's strong
   causality (Definition 14.11), at a point and on a set.
 
@@ -64,15 +69,27 @@ this one.
 order holds by Mathlib's `Relation.ReflTransGen`. O'Neill's definition, `p = q ∨ p < q`, is the
 theorem `ConeStructure.causalLE_iff`, which concatenates causal curves.
 
+`IsCausallyPlain` is Minguzzi's absence of causal bubbles. When `≪` is open and every point is a
+limit of its chronological future and past, it is equivalent to push-up
+(`ConeStructure.isCausallyPlain_iff_trans`; Minguzzi, Theorem 2.8, for proper cone structures).
+It is stated with O'Neill's
+`<` rather than `J`, so that a boundary point with empty chronological past, such as a point of
+`t = 0` in the half-plane `t ≥ 0` of Minkowski space, is not a bubble of itself. Chruściel–Grant
+state the absence of bubbles as `∂I^±(p, U) = ∂J^±(p, U)` on cylindrical neighbourhoods of a
+continuous metric, where both frontiers are Lipschitz graphs; the local form here is
+`ConeStructure.isCausallyPlain_iff_forall_nhds`.
+
 ## References
 
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983):
   Chapter 5, p. 146 (piecewise timelike curves do not switch cones at a break); Chapter 14, p. 402
   (the causality relations and the intrinsic causality of open subsets).
 * E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
-  31 (2019) (cone structures and their regularity).
+  31 (2019) 1930001, arXiv:1709.06494 (cone structures and their regularity, Definitions 2.2–2.4,
+  pp. 11–15; causal bubbles, Theorem 2.8, pp. 24–25).
 * P. T. Chruściel, J. D. E. Grant, *On Lorentzian causality with continuous metrics*, Classical
-  Quantum Gravity 29 (2012) (locally Lipschitz causal curves).
+  Quantum Gravity 29 (2012), arXiv:1111.0400 (locally Lipschitz causal curves; causal plainness,
+  Definition 1.16, p. 15).
 -/
 
 @[expose] public section
@@ -115,14 +132,15 @@ section Regularity
 
 variable [IsManifold I 1 M]
 
-/-- A *closed* cone structure: the cone bundle together with the zero section is closed in the
-tangent bundle (upper semicontinuity of the cones). -/
-def IsClosed : Prop := _root_.IsClosed (C.totalSet ∪ {v : TangentBundle I M | v.2 = 0})
+/-- A *closed* cone structure (Minguzzi, Definition 2.3): the cone bundle together with the zero
+section is closed in the tangent bundle (upper semicontinuity of the cones). -/
+def IsClosedConeBundle : Prop := IsClosed (C.totalSet ∪ {v : TangentBundle I M | v.2 = 0})
 
 /-- A *proper* cone structure: closed, with cones of nonempty interior. Closedness and bluntness
-already make the closures of the cones salient (`ConeStructure.IsClosed.salient_closure`). -/
+already make the closures of the cones salient (`ConeStructure.IsClosedConeBundle.salient_closure`).
+-/
 structure IsProper : Prop where
-  isClosed : C.IsClosed
+  isClosedConeBundle : C.IsClosedConeBundle
   nonempty_interior : ∀ x, (interior (C.cone x : Set (TangentSpace I x))).Nonempty
 
 /-- A *continuous* cone structure: proper, and the bundle of open cones is open (lower
@@ -254,6 +272,18 @@ def horismosFuture (A : Set M) : Set M := C.causalFuture A \ C.chronoFuture A
 /-- The causal diamond `J(p, q) = J⁺(p) ∩ J⁻(q)`. -/
 def diamond (p q : M) : Set M := C.causalFuture {p} ∩ C.causalPast {q}
 
+/-- `A` is *achronal*: no two of its points are chronologically related (O'Neill, p. 413). -/
+def IsAchronal (A : Set M) : Prop := ∀ p ∈ A, ∀ q ∈ A, ¬ C.ChronoLT p q
+
+/-- A cone structure is *causally plain*, or has no causal bubbles (Minguzzi), if every causal curve
+is a limit of timelike curves with either endpoint fixed: `p < q` puts `q` in the closure of `I⁺(p)`
+and `p` in the closure of `I⁻(q)`. -/
+structure IsCausallyPlain : Prop where
+  /-- The end of a causal curve is a limit of the chronological future of its start. -/
+  mem_closure_chronoFuture ⦃p q : M⦄ : C.CausalPrec p q → q ∈ closure (C.chronoFuture {p})
+  /-- The start of a causal curve is a limit of the chronological past of its end. -/
+  mem_closure_chronoPast ⦃p q : M⦄ : C.CausalPrec p q → p ∈ closure (C.chronoPast {q})
+
 /-- The causal order: `M` with `J` as Mathlib's `≤`. Its `Set.Ici`, `Set.Icc` and `upperClosure`
 are `J⁺(p)`, `J(p, q)` and `J⁺(A)`. -/
 def CausalOrder (_C : ConeStructure I M) : Type _ := M
@@ -261,11 +291,14 @@ def CausalOrder (_C : ConeStructure I M) : Type _ := M
 /-- The identification of `M` with its causal order. -/
 def toCausalOrder : M ≃ C.CausalOrder := Equiv.refl M
 
+/-- The identification of the causal order with `M`. -/
+def ofCausalOrder : C.CausalOrder ≃ M := Equiv.refl M
+
 instance instTopologicalSpaceCausalOrder : TopologicalSpace C.CausalOrder :=
   inferInstanceAs (TopologicalSpace M)
 
 instance instPreorderCausalOrder : Preorder C.CausalOrder where
-  le p q := C.CausalLE (C.toCausalOrder.symm p) (C.toCausalOrder.symm q)
+  le p q := C.CausalLE (C.ofCausalOrder p) (C.ofCausalOrder q)
   le_refl _ := Relation.ReflTransGen.refl
   le_trans _ _ _ := Relation.ReflTransGen.trans
 

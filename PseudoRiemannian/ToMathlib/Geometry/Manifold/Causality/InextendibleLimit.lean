@@ -154,7 +154,7 @@ closed balls. Let `g n = γ n ∘ σ n` be causal curves of the `Cn n` reparamet
 starting at points converging to `p`. A subsequence converges locally uniformly to a future
 inextendible causal ray of `C` from `p`. -/
 theorem exists_tendsto_isFutureInextendible_of_lipschitz [T2Space M]
-    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosed)
+    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosedConeBundle)
     (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x) (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x)
     {F : Type*} [NormedAddCommGroup F] {Ψ : M → F}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
@@ -327,7 +327,7 @@ ray of `C` from `p`.
 Minguzzi assumes a complete Riemannian metric `h` and `h`-arc-length parametrizations in the
 statement; here the convergence is in `C(Ici 0, M)` with the compact-open topology. -/
 theorem exists_tendsto_isFutureInextendible_of_antitone [T2Space M] [SigmaCompactSpace M]
-    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosed)
+    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosedConeBundle)
     (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x) (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x)
     {c : ℕ → C(Ici (0 : ℝ), M)} (hc : ∀ n, (Cn n).IsCausalCurveOn (IciExtend (c n)) (Ici 0))
     (hinext : ∀ n, IsFutureInextendibleOn (IciExtend (c n)) (Ici 0)) {p : M}
@@ -425,7 +425,8 @@ theorem exists_tendsto_isFutureInextendible_of_antitone [T2Space M] [SigmaCompac
 variable (C) in
 /-- **Limit curve lemma, future half** (Minguzzi, Lemma 2.1, p. 28), for one closed cone structure:
 `exists_tendsto_isFutureInextendible_of_antitone` for the constant sequence. -/
-theorem exists_tendsto_isFutureInextendible [T2Space M] [SigmaCompactSpace M] (hC : C.IsClosed)
+theorem exists_tendsto_isFutureInextendible [T2Space M] [SigmaCompactSpace M]
+    (hC : C.IsClosedConeBundle)
     {c : ℕ → C(Ici (0 : ℝ), M)} (hc : ∀ n, C.IsCausalCurveOn (IciExtend (c n)) (Ici 0))
     (hinext : ∀ n, IsFutureInextendibleOn (IciExtend (c n)) (Ici 0)) {p : M}
     (hp : Tendsto (fun n ↦ c n ⟨0, mem_Ici.2 le_rfl⟩) atTop (𝓝 p)) :
@@ -445,7 +446,7 @@ variable (C) in
 homeomorphic reparametrizations of `(-∞, 0]`, converges locally uniformly to a past inextendible
 causal curve of `C` ending at `p`. It is the future half for the reversed cones. -/
 theorem exists_tendsto_isPastInextendible_of_antitone [T2Space M] [SigmaCompactSpace M]
-    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosed)
+    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosedConeBundle)
     (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x) (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x)
     {c : ℕ → C(Iic (0 : ℝ), M)} (hc : ∀ n, (Cn n).IsCausalCurveOn (IicExtend (c n)) (Iic 0))
     (hinext : ∀ n, IsPastInextendibleOn (IicExtend (c n)) (Iic 0)) {p : M}
@@ -498,7 +499,8 @@ theorem exists_tendsto_isPastInextendible_of_antitone [T2Space M] [SigmaCompactS
 variable (C) in
 /-- **Limit curve lemma, past half** (Minguzzi, Lemma 2.1, p. 28), for one closed cone structure:
 `exists_tendsto_isPastInextendible_of_antitone` for the constant sequence. -/
-theorem exists_tendsto_isPastInextendible [T2Space M] [SigmaCompactSpace M] (hC : C.IsClosed)
+theorem exists_tendsto_isPastInextendible [T2Space M] [SigmaCompactSpace M]
+    (hC : C.IsClosedConeBundle)
     {c : ℕ → C(Iic (0 : ℝ), M)} (hc : ∀ n, C.IsCausalCurveOn (IicExtend (c n)) (Iic 0))
     (hinext : ∀ n, IsPastInextendibleOn (IicExtend (c n)) (Iic 0)) {p : M}
     (hp : Tendsto (fun n ↦ c n ⟨0, mem_Iic.2 le_rfl⟩) atTop (𝓝 p)) :
@@ -518,7 +520,7 @@ measured by `Ψ` tend to infinity, have a subsequence that, read by arc length f
 stopped at the end (`σ n`), converges locally uniformly to a future inextendible causal ray of `C`
 from `p`. The parametrizations `σ n` measure arc length up to the length of the path. -/
 theorem exists_tendsto_isFutureInextendible_of_tendsto_eVariationOn [T2Space M]
-    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosed)
+    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosedConeBundle)
     (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x) (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x)
     {F : Type*} [NormedAddCommGroup F] {Ψ : M → F}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
@@ -642,7 +644,7 @@ statement; here the convergence is in `C(unitInterval, M)`, `C(Ici 0, M)` and `C
 the compact-open topology. No strong causality is assumed: under strong causality on a compact set
 containing the paths, case (i) holds (`exists_tendsto_isCausalPath`). -/
 theorem exists_tendsto_isCausalPath_or_of_antitone [T2Space M] [SigmaCompactSpace M]
-    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosed)
+    {Cn : ℕ → ConeStructure I M} (hCn : ∀ n, (Cn n).IsClosedConeBundle)
     (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x) (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x)
     {c : ℕ → C(unitInterval, M)} (hc : ∀ n, (Cn n).IsCausalPath (c n)) {p q : M}
     (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p)) (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q))
@@ -846,7 +848,7 @@ theorem exists_tendsto_isCausalPath_or_of_antitone [T2Space M] [SigmaCompactSpac
 variable (C) in
 /-- **Limit curve theorem** (Minguzzi, Theorem 2.14, pp. 28–29), for one closed cone structure:
 `exists_tendsto_isCausalPath_or_of_antitone` for the constant sequence. -/
-theorem exists_tendsto_isCausalPath_or [T2Space M] [SigmaCompactSpace M] (hC : C.IsClosed)
+theorem exists_tendsto_isCausalPath_or [T2Space M] [SigmaCompactSpace M] (hC : C.IsClosedConeBundle)
     {c : ℕ → C(unitInterval, M)} (hc : ∀ n, C.IsCausalPath (c n)) {p q : M}
     (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p)) (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q))
     (hpq : p ≠ q) :

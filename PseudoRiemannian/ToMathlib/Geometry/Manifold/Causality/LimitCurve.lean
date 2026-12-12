@@ -43,9 +43,9 @@ charts. The cone condition passes to the limit through local time functions in c
   any compact parameter interval.
 * `ConeStructure.IsStronglyCausalOn.eventually_notMem`: O'Neill, Lemma 14.13, for every cone
   structure, without any regularity.
-* `ConeStructure.IsClosed.exists_eVariationOn_le`: under strong causality on a compact set, the
-  causal curves contained in it have uniformly bounded length.
-* `ConeStructure.IsClosed.isCausalCurveOn_of_tendsto`,
+* `ConeStructure.IsClosedConeBundle.exists_eVariationOn_le`: under strong causality on a compact
+  set, the causal curves contained in it have uniformly bounded length.
+* `ConeStructure.IsClosedConeBundle.isCausalCurveOn_of_tendsto`,
   `ConeStructure.isCausalCurveOn_of_tendsto_iInf`: a limit of reparametrized causal curves, with
   speed bounded below, is causal.
 * `ConeStructure.exists_tendsto_isCausalPath_of_eVariationOn_le`: limit curves of causal paths of
@@ -234,7 +234,7 @@ theorem IsLocallyLipschitzCurveOn.locallyLipschitzOn_comp {F : Type*} [PseudoMet
   intro t ht
   obtain ⟨U, hU, K, -, hlip⟩ := h t ht
   obtain ⟨N, hN, A, hA⟩ := hΨ (γ t)
-  refine ⟨A * K, U ∩ γ ⁻¹' N, inter_mem hU ((h.continuousWithinAt ht).preimage_mem_nhdsWithin hN),
+  refine ⟨A * K, U ∩ γ ⁻¹' N, inter_mem hU ((h.continuousOn _ ht).preimage_mem_nhdsWithin hN),
     LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
   calc dist ((Ψ ∘ γ) u) ((Ψ ∘ γ) v)
       ≤ A * dist (extChartAt I (γ t) (γ u)) (extChartAt I (γ t) (γ v)) := hA _ hu.2 _ hv.2
@@ -320,11 +320,11 @@ theorem isStronglyCausalOn_iUnion {ι : Sort*} {K : ι → Set M} :
 
 /-- Strong causality passes to narrower cones: fewer causal curves. -/
 theorem IsStronglyCausalAt.mono_cone {C' : ConeStructure I M} (h : C'.IsStronglyCausalAt p)
-    (hC : ∀ x, C.cone x ≤ C'.cone x) : C.IsStronglyCausalAt p :=
+    (hC : C ≤ C') : C.IsStronglyCausalAt p :=
   fun U hU ↦ (h U hU).imp fun _ ⟨hV, hVU, hγ⟩ ↦ ⟨hV, hVU, fun γ hc ↦ hγ γ (hc.mono_cone hC)⟩
 
 theorem IsStronglyCausalOn.mono_cone {C' : ConeStructure I M} {K : Set M}
-    (h : C'.IsStronglyCausalOn K) (hC : ∀ x, C.cone x ≤ C'.cone x) : C.IsStronglyCausalOn K :=
+    (h : C'.IsStronglyCausalOn K) (hC : C ≤ C') : C.IsStronglyCausalOn K :=
   fun _ hp ↦ (h _ hp).mono_cone hC
 
 /-- Strong causality is invariant under time reversal. -/
@@ -376,24 +376,6 @@ theorem IsStronglyCausalOn.eventually_notMem {K : Set M} (hK : IsCompact K)
   have hmaps := hcurve γ t₁ t₂ (hγ.mono (hγ.ordConnected.out t₁.2 t₂.2) ordConnected_Icc) ht₁ ht₂V
   exact hut (hmaps ⟨hu, ht₂⟩)
 
-/-! ### Causal curves do not pause -/
-
-/-- A causal curve on `[a, b]`, `a < b`, is not constant. -/
-theorem IsCausalCurveOn.exists_ne {a b : ℝ} (hγ : C.IsCausalCurveOn γ (Icc a b))
-    (hab : a < b) : ∃ t ∈ Icc a b, γ t ≠ γ a := by
-  by_contra hc
-  push Not at hc
-  have hconst : C.IsCausalCurveOn (fun _ ↦ γ a) (Icc a b) := hγ.congr fun t ht ↦ hc t ht
-  have hne : (ae (volume.restrict (Icc a b))).NeBot := by
-    rw [ae_neBot, ne_eq, Measure.restrict_eq_zero, Real.volume_Icc]
-    simpa using hab
-  obtain ⟨t, -, ht⟩ := ((C.isCausalCurveOn_iff).1 hconst).2.2.exists
-  have h0 : (velocity I (fun _ : ℝ ↦ γ a) t).2 = 0 := by
-    simp [velocity, mfderiv_const]
-    rfl
-  rw [h0] at ht
-  exact C.blunt _ ht
-
 /-! ### Limits of causal curves -/
 
 section Limit
@@ -406,8 +388,8 @@ antilipschitz in charts near `K`. If curves `γ n`, eventually causal on `s'`, r
 increasing continuous maps `σ n : s → s'`, converge locally uniformly on `s` to a curve `Γ` in `K`
 with `Ψ ∘ Γ` Lipschitz, and on each compact parameter interval their speeds measured by `Ψ` are
 eventually bounded below by `κ > 0`, then `Γ` is a causal curve on `s`. -/
-theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (hC : C.IsClosed)
-    {Ψ : M → F} {K : Set M}
+theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F]
+    (hC : C.IsClosedConeBundle) {Ψ : M → F} {K : Set M}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
       dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
     (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
@@ -552,8 +534,9 @@ theorem IsClosed.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F] (
 closed cone structure, the causal curves contained in `K` have uniformly bounded length, measured by
 any map `Ψ` locally Lipschitz in charts. This is the bound behind O'Neill's Lemma 14.14 and the
 length hypothesis of Minguzzi's Theorem 2.13. -/
-theorem IsClosed.exists_eVariationOn_le [T2Space M] {F : Type*} [NormedAddCommGroup F]
-    (hC : C.IsClosed) {K : Set M} (hK : IsCompact K) (hSC : C.IsStronglyCausalOn K) {Ψ : M → F}
+theorem IsClosedConeBundle.exists_eVariationOn_le [T2Space M] {F : Type*} [NormedAddCommGroup F]
+    (hC : C.IsClosedConeBundle) {K : Set M} (hK : IsCompact K) (hSC : C.IsStronglyCausalOn K)
+    {Ψ : M → F}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
       dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z)) :
     ∃ L : ℝ, ∀ (γ : ℝ → M) (a b : ℝ), C.IsCausalCurveOn γ (Icc a b) → MapsTo γ (Icc a b) K →
@@ -581,7 +564,7 @@ theorem IsClosed.exists_eVariationOn_le [T2Space M] {F : Type*} [NormedAddCommGr
     have hlr : sInf T ≤ sSup T := csInf_le_csSup hTne hbdd₁ hbdd₂
     have hsub : Icc (sInf T) (sSup T) ⊆ Icc a b := Icc_subset_Icc hal hrb
     have hγc : ContinuousOn γ (Icc a b) := fun u hu ↦
-      hγ.isLocallyLipschitzCurveOn.continuousWithinAt hu
+      hγ.isLocallyLipschitzCurveOn.continuousOn _ hu
     have hmaps : MapsTo γ (Icc (sInf T) (sSup T)) W := by
       rcases hlr.eq_or_lt with hlr' | hlr'
       · intro u hu
@@ -652,11 +635,11 @@ theorem IsClosed.exists_eVariationOn_le [T2Space M] {F : Type*} [NormedAddCommGr
     exact zero_le
 
 /-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12). As
-`IsClosed.isCausalCurveOn_of_tendsto`, for curves causal for closed cone structures `Cn n`
+`IsClosedConeBundle.isCausalCurveOn_of_tendsto`, for curves causal for closed cone structures `Cn n`
 decreasing to `C`: the limit is a causal curve of `C`. Closedness of `C` follows and is not
 assumed. -/
 theorem isCausalCurveOn_of_tendsto_iInf {Cn : ℕ → ConeStructure I M}
-    (hCn : ∀ n, (Cn n).IsClosed) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
+    (hCn : ∀ n, (Cn n).IsClosedConeBundle) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
     (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x) {F : Type*} [NormedAddCommGroup F]
     {Ψ : M → F} {K : Set M}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
@@ -693,7 +676,7 @@ measured by `Ψ` bounded by `Lb`, with endpoints converging to `p ≠ q`, have a
 after increasing homeomorphic reparametrizations of `[0, 1]`, converges uniformly to a causal path
 of `C` from `p` to `q`. -/
 theorem exists_tendsto_isCausalPath_of_eVariationOn_le [T2Space M] {Cn : ℕ → ConeStructure I M}
-    (hCn : ∀ n, (Cn n).IsClosed) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
+    (hCn : ∀ n, (Cn n).IsClosedConeBundle) (hanti : ∀ x, Antitone fun n ↦ (Cn n).cone x)
     (hC : ∀ x, C.cone x = ⨅ n, (Cn n).cone x) {F : Type*} [NormedAddCommGroup F] {Ψ : M → F}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
       dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
@@ -858,7 +841,8 @@ O'Neill only obtains a broken geodesic and a length inequality, for a smooth met
 a complete Riemannian metric `h` and `h`-arc-length parametrizations in the statement. Here the
 convergence is in `C(unitInterval, M)` with the compact-open topology, and only the closedness of
 the cone structure is used. -/
-theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosed) {K : Set M} (hK : IsCompact K)
+theorem exists_tendsto_isCausalPath [T2Space M] (hC : C.IsClosedConeBundle) {K : Set M}
+    (hK : IsCompact K)
     (hSC : C.IsStronglyCausalOn K) {c : ℕ → C(unitInterval, M)} (hc : ∀ n, C.IsCausalPath (c n))
     (hcK : ∀ n t, c n t ∈ K) {p q : M} (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p))
     (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q)) (hpq : p ≠ q) :

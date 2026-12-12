@@ -53,6 +53,14 @@ finite set of breaks.
   map and for a change of parameter.
 * `IsMIntegralCurveOn.velocityWithin_eq`: the velocity within `s` of an integral curve on `s` is
   the field.
+* `velocityWithin_congr_of_mem`, `velocityWithin_comp`: the velocity within `s` only sees the curve
+  on `s`, and a change of parameter multiplies it by the derivative within `s`.
+* `IsPiecewiseContMDiffOn.union`, `IsPiecewiseContMDiffOn.comp_mul_add`,
+  `IsPiecewiseContMDiffOn.comp_neg`: piecewise `C^n` curves glue along a common end and are stable
+  under affine changes of parameter.
+* `IsPiecewiseContMDiffOn.exists_contMDiffOn_Icc`,
+  `IsPiecewiseContMDiffOn.eventually_contMDiffOn_Icc_right`: a piecewise `C^n` curve is `C^n` near
+  all but finitely many parameters, and near its ends.
 
 ## References
 
@@ -360,5 +368,132 @@ theorem IsPiecewiseContMDiffOn.mono {n : ℕ∞ω} {γ : ℝ → M} {a b a' b' :
     IsPiecewiseContMDiffOn I n γ a' b' :=
   ⟨hγ.1.mono (Set.Icc_subset_Icc ha hb), hγ.2.imp fun _ hS c d hc hd hcd ↦
     hS c d (ha.trans hc) (hd.trans hb) hcd⟩
+
+namespace IsPiecewiseContMDiffOn
+
+open Set
+
+variable {γ γ' : ℝ → M} {a b c : ℝ} {n : ℕ∞ω}
+
+theorem _root_.isPiecewiseContMDiffOn_iff : IsPiecewiseContMDiffOn I n γ a b ↔
+    ContinuousOn γ (Icc a b) ∧ ∃ S : Finset ℝ, ∀ c d, a ≤ c → d ≤ b →
+      (∀ t ∈ S, t ∉ Ioo c d) → ContMDiffOn 𝓘(ℝ) I n γ (Icc c d) :=
+  Iff.rfl
+
+/-- A piecewise `C^n` curve is continuous. -/
+theorem continuousOn (h : IsPiecewiseContMDiffOn I n γ a b) : ContinuousOn γ (Icc a b) :=
+  h.1
+
+/-- A constant curve is piecewise `C^n`. -/
+theorem _root_.isPiecewiseContMDiffOn_const (x : M) :
+    IsPiecewiseContMDiffOn I n (fun _ ↦ x) a b :=
+  contMDiffOn_const.isPiecewiseContMDiffOn
+
+/-- A `C^n` map carries piecewise `C^n` curves to piecewise `C^n` curves. -/
+theorem _root_.ContMDiff.comp_isPiecewiseContMDiffOn {E' H' M' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M']
+    [ChartedSpace H' M'] {f : M → M'} (hf : ContMDiff I I' n f)
+    (hγ : IsPiecewiseContMDiffOn I n γ a b) : IsPiecewiseContMDiffOn I' n (f ∘ γ) a b :=
+  ⟨hf.continuous.comp_continuousOn hγ.1,
+    hγ.2.imp fun _ hS c d hc hd hcd ↦ hf.comp_contMDiffOn (hS c d hc hd hcd)⟩
+
+/-- On an empty interval every curve is piecewise `C^n`. -/
+theorem of_lt (h : b < a) : IsPiecewiseContMDiffOn I n γ a b :=
+  ⟨by rw [Icc_eq_empty_of_lt h]; exact continuousOn_empty γ, ∅, fun c d hc hd _ ↦ by
+    rw [Icc_eq_empty_of_lt (by linarith)]; exact contMDiffOn_empty⟩
+
+theorem congr (h : IsPiecewiseContMDiffOn I n γ a b) (hγ : EqOn γ γ' (Icc a b)) :
+    IsPiecewiseContMDiffOn I n γ' a b :=
+  ⟨h.1.congr hγ.symm, h.2.imp fun _ hS c d hc hd hcd ↦
+    (hS c d hc hd hcd).congr fun _ ht ↦ (hγ (Icc_subset_Icc hc hd ht)).symm⟩
+
+/-- Gluing on `[a, b] ∪ [b, c]`, with one more break at `b`. -/
+theorem union (hab : IsPiecewiseContMDiffOn I n γ a b) (hbc : IsPiecewiseContMDiffOn I n γ b c) :
+    IsPiecewiseContMDiffOn I n γ a c := by
+  rcases lt_or_ge b a with hba | h₁
+  · exact hbc.mono hba.le le_rfl
+  rcases lt_or_ge c b with hcb | h₂
+  · exact hab.mono le_rfl hcb.le
+  obtain ⟨hc₁, S₁, hS₁⟩ := hab
+  obtain ⟨hc₂, S₂, hS₂⟩ := hbc
+  refine ⟨?_, insert b (S₁ ∪ S₂), fun c' d' hc' hd' hS ↦ ?_⟩
+  · rw [← Icc_union_Icc_eq_Icc h₁ h₂]
+    exact hc₁.union_of_isClosed hc₂ isClosed_Icc isClosed_Icc
+  · rcases not_and_or.1 (hS b (Finset.mem_insert_self _ _)) with hb | hb
+    · exact hS₂ c' d' (not_lt.1 hb) hd' fun t ht ↦
+        hS t (Finset.mem_insert_of_mem (Finset.mem_union_right _ ht))
+    · exact hS₁ c' d' hc' (not_lt.1 hb) fun t ht ↦
+        hS t (Finset.mem_insert_of_mem (Finset.mem_union_left _ ht))
+
+/-- Away from finitely many breaks, a piecewise `C^n` curve is `C^n` on a closed neighbourhood of
+every interior parameter. -/
+theorem exists_contMDiffOn_Icc (h : IsPiecewiseContMDiffOn I n γ a b) :
+    ∃ S : Finset ℝ, ∀ t ∈ Ioo a b, t ∉ S →
+      ∃ c d, a ≤ c ∧ c < t ∧ t < d ∧ d ≤ b ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc c d) := by
+  obtain ⟨-, S, hS⟩ := h
+  refine ⟨S, fun t ht htS ↦ ?_⟩
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
+    (isOpen_Ioo.inter S.finite_toSet.isClosed.isOpen_compl) t ⟨ht, htS⟩
+  rw [Real.ball_eq_Ioo] at hball
+  have hsub : Icc (t - ε / 2) (t + ε / 2) ⊆ Ioo a b ∩ (↑S : Set ℝ)ᶜ :=
+    fun x hx ↦ hball ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  refine ⟨t - ε / 2, t + ε / 2, (hsub ⟨le_rfl, by linarith⟩).1.1.le, by linarith, by linarith,
+    (hsub ⟨by linarith, le_rfl⟩).1.2.le, hS _ _ (hsub ⟨le_rfl, by linarith⟩).1.1.le
+    (hsub ⟨by linarith, le_rfl⟩).1.2.le fun u hu hu' ↦ (hsub (Ioo_subset_Icc_self hu')).2 hu⟩
+
+/-- Near its right end, a piecewise `C^n` curve on a nondegenerate interval is `C^n`. -/
+theorem eventually_contMDiffOn_Icc_right (h : IsPiecewiseContMDiffOn I n γ a b) (hab : a < b) :
+    ∀ᶠ c in 𝓝[<] b, a ≤ c ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc c b) := by
+  obtain ⟨-, S, hS⟩ := h
+  have hS' : ∀ᶠ c in 𝓝[<] b, ∀ u ∈ S, u ∉ Ioo c b := by
+    refine (eventually_all_finset S).2 fun u _ ↦ ?_
+    rcases lt_or_ge u b with hu | hu
+    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hu)] with c hc huc
+      exact (lt_irrefl _ (huc.1.trans hc))
+    · exact Eventually.of_forall fun c huc ↦ (not_lt.2 hu) huc.2
+  filter_upwards [hS', mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hab)] with c hc hac
+  exact ⟨hac.le, hS c b hac.le le_rfl hc⟩
+
+/-- Near its left end, a piecewise `C^n` curve on a nondegenerate interval is `C^n`. -/
+theorem eventually_contMDiffOn_Icc_left (h : IsPiecewiseContMDiffOn I n γ a b) (hab : a < b) :
+    ∀ᶠ d in 𝓝[>] a, d ≤ b ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc a d) := by
+  obtain ⟨-, S, hS⟩ := h
+  have hS' : ∀ᶠ d in 𝓝[>] a, ∀ u ∈ S, u ∉ Ioo a d := by
+    refine (eventually_all_finset S).2 fun u _ ↦ ?_
+    rcases lt_or_ge a u with hu | hu
+    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hu)] with d hd hud
+      exact (lt_irrefl _ (hd.trans hud.2))
+    · exact Eventually.of_forall fun d hud ↦ (not_lt.2 hu) hud.1
+  filter_upwards [hS', mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hab)] with d hd hdb
+  exact ⟨hdb.le, hS a d le_rfl hdb.le hd⟩
+
+/-- An increasing affine change of parameter keeps a curve piecewise `C^n`. -/
+theorem comp_mul_add {a' b' : ℝ} (h : IsPiecewiseContMDiffOn I n γ (a * a' + b) (a * b' + b))
+    (ha : 0 < a) : IsPiecewiseContMDiffOn I n (fun t ↦ γ (a * t + b)) a' b' := by
+  obtain ⟨hcont, S, hS⟩ := h
+  have hφ : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n fun t : ℝ ↦ a * t + b :=
+    ((contDiff_const.mul contDiff_id).add contDiff_const).contMDiff
+  refine ⟨hcont.comp (by fun_prop) fun x hx ↦ ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩,
+    S.image fun u ↦ (u - b) / a, fun c d hc hd hcd ↦ ?_⟩
+  refine (hS (a * c + b) (a * d + b) (by nlinarith) (by nlinarith) fun u hu hu' ↦ ?_).comp
+    hφ.contMDiffOn fun x hx ↦ ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩
+  refine hcd _ (Finset.mem_image_of_mem _ hu) ⟨?_, ?_⟩
+  · rw [lt_div_iff₀ ha]
+    linarith [hu'.1]
+  · rw [div_lt_iff₀ ha]
+    linarith [hu'.2]
+
+/-- Reversing the parameter keeps a curve piecewise `C^n`. -/
+theorem comp_neg (h : IsPiecewiseContMDiffOn I n γ (-b) (-a)) :
+    IsPiecewiseContMDiffOn I n (fun t ↦ γ (-t)) a b := by
+  obtain ⟨hcont, S, hS⟩ := h
+  have hφ : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n fun t : ℝ ↦ -t := contDiff_neg.contMDiff
+  refine ⟨hcont.comp (by fun_prop) fun x hx ↦ ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩,
+    S.image Neg.neg, fun c d hc hd hcd ↦ ?_⟩
+  refine (hS (-d) (-c) (neg_le_neg hd) (neg_le_neg hc) fun u hu hu' ↦ ?_).comp
+    hφ.contMDiffOn fun x hx ↦ ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩
+  exact hcd _ (Finset.mem_image_of_mem _ hu) ⟨lt_neg_of_lt_neg hu'.2, neg_lt_of_neg_lt hu'.1⟩
+
+end IsPiecewiseContMDiffOn
 
 end Piecewise

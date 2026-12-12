@@ -35,6 +35,11 @@ unbounded, where O'Neill uses piecewise smooth segments and separate inextendibl
   `IsPiecewiseConeCurveOn.comp_neg`: affine changes of parameter.
 * `ConeStructure.isCausalCurveOn_of_forall_Icc`: causality is checked on compact subintervals.
 * `ConeStructure.IsTimelikeCurveOn.isCausalCurveOn`: timelike curves are causal, on any interval.
+* `IsLocallyLipschitzCurveOn.continuousOn`, `ConeStructure.IsCausalCurveOn.continuousOn`: causal
+  and timelike curves are continuous.
+* `ConeStructure.IsCausalCurveOn.exists_ne`: causal curves do not pause.
+* `IsFutureInextendibleIn.mono`, `IsFutureInextendibleIn.congr`: inextendibility in `D` passes to
+  subsets of `D` and only sees the curve on its parameter set.
 
 ## References
 
@@ -188,26 +193,51 @@ theorem not_isPastInextendibleIn_empty {D : Set M} (hD : D.Nonempty) :
     ¬ IsPastInextendibleIn D γ ∅ :=
   fun h ↦ hD.elim fun p hp ↦ h p hp tendsto_of_isEmpty
 
-/-! ### Velocities within parameter sets -/
+theorem isFutureInextendibleIn_iff {D : Set M} :
+    IsFutureInextendibleIn D γ s ↔ ∀ p ∈ D, ¬ Tendsto (fun t : s ↦ γ t) atTop (𝓝 p) :=
+  Iff.rfl
 
-/-- The chain rule for velocities within parameter sets: a change of parameter `φ` with derivative
-`φ'` within `s` multiplies the velocity by `φ'`. -/
-theorem velocityWithin_comp_of_hasDerivWithinAt {φ : ℝ → ℝ} {t φ' : ℝ}
-    (hγ : MDifferentiableWithinAt 𝓘(ℝ) I γ s' (φ t)) (hφ : HasDerivWithinAt φ φ' s t)
-    (hmaps : MapsTo φ s s') (hs : UniqueDiffWithinAt ℝ s t) :
-    (velocityWithin I (γ ∘ φ) s t).2 = φ' • (velocityWithin I γ s' (φ t)).2 := by
-  have hφm : MDifferentiableWithinAt 𝓘(ℝ) 𝓘(ℝ) φ s t :=
-    mdifferentiableWithinAt_iff_differentiableWithinAt.2 hφ.differentiableWithinAt
-  have hu : mfderivWithin 𝓘(ℝ) 𝓘(ℝ) φ s t ((NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1) =
-      φ' • (NormedSpace.fromTangentSpace (𝕜 := ℝ) (φ t)).symm 1 := by
-    rw [mfderivWithin_eq_fderivWithin, hφ.hasFDerivWithinAt.fderivWithin hs]
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearMap.toSpanSingleton_apply, one_smul]
-    rw [← map_smul, smul_eq_mul, mul_one]
-  simp only [velocityWithin]
-  rw [mfderivWithin_comp t hγ hφm hmaps (uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2 hs),
-    ContinuousLinearMap.comp_apply, hu, map_smul]
-  rfl
+theorem isPastInextendibleIn_iff {D : Set M} :
+    IsPastInextendibleIn D γ s ↔ ∀ p ∈ D, ¬ Tendsto (fun t : s ↦ γ t) atBot (𝓝 p) :=
+  Iff.rfl
+
+/-- Future inextendibility in `D` passes to subsets of `D`. -/
+theorem IsFutureInextendibleIn.mono {D D' : Set M} (h : IsFutureInextendibleIn D γ s)
+    (hD : D' ⊆ D) : IsFutureInextendibleIn D' γ s :=
+  fun p hp ↦ h p (hD hp)
+
+/-- Past inextendibility in `D` passes to subsets of `D`. -/
+theorem IsPastInextendibleIn.mono {D D' : Set M} (h : IsPastInextendibleIn D γ s)
+    (hD : D' ⊆ D) : IsPastInextendibleIn D' γ s :=
+  fun p hp ↦ h p (hD hp)
+
+/-- Future inextendibility only depends on the curve on its parameter set. -/
+theorem IsFutureInextendibleIn.congr {D : Set M} (h : IsFutureInextendibleIn D γ s)
+    (hγ : EqOn γ γ' s) : IsFutureInextendibleIn D γ' s :=
+  fun p hp ht ↦ h p hp (ht.congr fun t ↦ (hγ t.2).symm)
+
+/-- Past inextendibility only depends on the curve on its parameter set. -/
+theorem IsPastInextendibleIn.congr {D : Set M} (h : IsPastInextendibleIn D γ s)
+    (hγ : EqOn γ γ' s) : IsPastInextendibleIn D γ' s :=
+  fun p hp ht ↦ h p hp (ht.congr fun t ↦ (hγ t.2).symm)
+
+/-- Every curve is future inextendible in the empty set. -/
+theorem isFutureInextendibleIn_empty_left : IsFutureInextendibleIn (∅ : Set M) γ s :=
+  fun _ hp ↦ hp.elim
+
+/-- Every curve is past inextendible in the empty set. -/
+theorem isPastInextendibleIn_empty_left : IsPastInextendibleIn (∅ : Set M) γ s :=
+  fun _ hp ↦ hp.elim
+
+/-- A future inextendible curve is future inextendible in every set. -/
+theorem IsFutureInextendibleOn.isFutureInextendibleIn (h : IsFutureInextendibleOn γ s)
+    (D : Set M) : IsFutureInextendibleIn D γ s :=
+  IsFutureInextendibleIn.mono h (subset_univ D)
+
+/-- A past inextendible curve is past inextendible in every set. -/
+theorem IsPastInextendibleOn.isPastInextendibleIn (h : IsPastInextendibleOn γ s)
+    (D : Set M) : IsPastInextendibleIn D γ s :=
+  IsPastInextendibleIn.mono h (subset_univ D)
 
 /-! ### Locally Lipschitz curves -/
 
@@ -313,6 +343,19 @@ theorem comp_mul_add (h : IsLocallyLipschitzCurveOn I γ s) (a b : ℝ) :
     hcont.continuousWithinAt.tendsto_nhdsWithin (mapsTo_preimage _ s) hU, K * ‖a‖₊,
     fun x hx ↦ hmaps hx, hlip.comp hφ.lipschitzOnWith (mapsTo_preimage _ U)⟩
 
+/-- A locally Lipschitz curve is continuous. -/
+theorem continuousOn (h : IsLocallyLipschitzCurveOn I γ s) : ContinuousOn γ s := by
+  intro t ht
+  obtain ⟨U, hU, K, hmaps, hlip⟩ := h t ht
+  have htU : t ∈ U := mem_of_mem_nhdsWithin ht hU
+  have hc : ContinuousWithinAt ((extChartAt I (γ t)).symm ∘ (extChartAt I (γ t) ∘ γ)) U t :=
+    ContinuousAt.comp_continuousWithinAt (g := (extChartAt I (γ t)).symm)
+      (f := extChartAt I (γ t) ∘ γ)
+      (continuousAt_extChartAt_symm'' ((extChartAt I (γ t)).map_source (hmaps htU)))
+      (hlip.continuousOn t htU)
+  exact (hc.congr (fun u hu ↦ ((extChartAt I (γ t)).left_inv (hmaps hu)).symm)
+    ((extChartAt I (γ t)).left_inv (hmaps htU)).symm).mono_of_mem_nhdsWithin hU
+
 end IsLocallyLipschitzCurveOn
 
 /-! ### Piecewise `C^n` curves -/
@@ -320,76 +363,6 @@ end IsLocallyLipschitzCurveOn
 namespace IsPiecewiseContMDiffOn
 
 variable {n : ℕ∞ω}
-
-/-- On an empty interval every curve is piecewise `C^n`. -/
-theorem of_lt (h : b < a) : IsPiecewiseContMDiffOn I n γ a b :=
-  ⟨by rw [Icc_eq_empty_of_lt h]; exact continuousOn_empty γ, ∅, fun c d hc hd _ ↦ by
-    rw [Icc_eq_empty_of_lt (by linarith)]; exact contMDiffOn_empty⟩
-
-theorem congr (h : IsPiecewiseContMDiffOn I n γ a b) (hγ : EqOn γ γ' (Icc a b)) :
-    IsPiecewiseContMDiffOn I n γ' a b :=
-  ⟨h.1.congr hγ.symm, h.2.imp fun _ hS c d hc hd hcd ↦
-    (hS c d hc hd hcd).congr fun _ ht ↦ (hγ (Icc_subset_Icc hc hd ht)).symm⟩
-
-/-- Gluing on `[a, b] ∪ [b, c]`, with one more break at `b`. -/
-theorem union (hab : IsPiecewiseContMDiffOn I n γ a b) (hbc : IsPiecewiseContMDiffOn I n γ b c) :
-    IsPiecewiseContMDiffOn I n γ a c := by
-  rcases lt_or_ge b a with hba | h₁
-  · exact hbc.mono hba.le le_rfl
-  rcases lt_or_ge c b with hcb | h₂
-  · exact hab.mono le_rfl hcb.le
-  obtain ⟨hc₁, S₁, hS₁⟩ := hab
-  obtain ⟨hc₂, S₂, hS₂⟩ := hbc
-  refine ⟨?_, insert b (S₁ ∪ S₂), fun c' d' hc' hd' hS ↦ ?_⟩
-  · rw [← Icc_union_Icc_eq_Icc h₁ h₂]
-    exact hc₁.union_of_isClosed hc₂ isClosed_Icc isClosed_Icc
-  · rcases not_and_or.1 (hS b (Finset.mem_insert_self _ _)) with hb | hb
-    · exact hS₂ c' d' (not_lt.1 hb) hd' fun t ht ↦
-        hS t (Finset.mem_insert_of_mem (Finset.mem_union_right _ ht))
-    · exact hS₁ c' d' hc' (not_lt.1 hb) fun t ht ↦
-        hS t (Finset.mem_insert_of_mem (Finset.mem_union_left _ ht))
-
-/-- Away from finitely many breaks, a piecewise `C^n` curve is `C^n` on a closed neighbourhood of
-every interior parameter. -/
-theorem exists_contMDiffOn_Icc (h : IsPiecewiseContMDiffOn I n γ a b) :
-    ∃ S : Finset ℝ, ∀ t ∈ Ioo a b, t ∉ S →
-      ∃ c d, a ≤ c ∧ c < t ∧ t < d ∧ d ≤ b ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc c d) := by
-  obtain ⟨-, S, hS⟩ := h
-  refine ⟨S, fun t ht htS ↦ ?_⟩
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
-    (isOpen_Ioo.inter S.finite_toSet.isClosed.isOpen_compl) t ⟨ht, htS⟩
-  rw [Real.ball_eq_Ioo] at hball
-  have hsub : Icc (t - ε / 2) (t + ε / 2) ⊆ Ioo a b ∩ (↑S : Set ℝ)ᶜ :=
-    fun x hx ↦ hball ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  refine ⟨t - ε / 2, t + ε / 2, (hsub ⟨le_rfl, by linarith⟩).1.1.le, by linarith, by linarith,
-    (hsub ⟨by linarith, le_rfl⟩).1.2.le, hS _ _ (hsub ⟨le_rfl, by linarith⟩).1.1.le
-    (hsub ⟨by linarith, le_rfl⟩).1.2.le fun u hu hu' ↦ (hsub (Ioo_subset_Icc_self hu')).2 hu⟩
-
-/-- Near its right end, a piecewise `C^n` curve on a nondegenerate interval is `C^n`. -/
-theorem eventually_contMDiffOn_Icc_right (h : IsPiecewiseContMDiffOn I n γ a b) (hab : a < b) :
-    ∀ᶠ c in 𝓝[<] b, a ≤ c ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc c b) := by
-  obtain ⟨-, S, hS⟩ := h
-  have hS' : ∀ᶠ c in 𝓝[<] b, ∀ u ∈ S, u ∉ Ioo c b := by
-    refine (eventually_all_finset S).2 fun u _ ↦ ?_
-    rcases lt_or_ge u b with hu | hu
-    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hu)] with c hc huc
-      exact (lt_irrefl _ (huc.1.trans hc))
-    · exact Eventually.of_forall fun c huc ↦ (not_lt.2 hu) huc.2
-  filter_upwards [hS', mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hab)] with c hc hac
-  exact ⟨hac.le, hS c b hac.le le_rfl hc⟩
-
-/-- Near its left end, a piecewise `C^n` curve on a nondegenerate interval is `C^n`. -/
-theorem eventually_contMDiffOn_Icc_left (h : IsPiecewiseContMDiffOn I n γ a b) (hab : a < b) :
-    ∀ᶠ d in 𝓝[>] a, d ≤ b ∧ ContMDiffOn 𝓘(ℝ) I n γ (Icc a d) := by
-  obtain ⟨-, S, hS⟩ := h
-  have hS' : ∀ᶠ d in 𝓝[>] a, ∀ u ∈ S, u ∉ Ioo a d := by
-    refine (eventually_all_finset S).2 fun u _ ↦ ?_
-    rcases lt_or_ge a u with hu | hu
-    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hu)] with d hd hud
-      exact (lt_irrefl _ (hd.trans hud.2))
-    · exact Eventually.of_forall fun d hud ↦ (not_lt.2 hu) hud.1
-  filter_upwards [hS', mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hab)] with d hd hdb
-  exact ⟨hdb.le, hS a d le_rfl hdb.le hd⟩
 
 /-- A piecewise `C¹` curve is locally Lipschitz. -/
 theorem isLocallyLipschitzCurveOn (h : IsPiecewiseContMDiffOn I n γ a b) (hn : 1 ≤ n) :
@@ -425,33 +398,6 @@ theorem isLocallyLipschitzCurveOn (h : IsPiecewiseContMDiffOn I n γ a b) (hn : 
     · exact hd ▸ le_min hx.1.2 hx.2.2.le
   obtain ⟨U, hU, hrest⟩ := hglue
   exact ⟨U, nhdsWithin_le_of_mem hmem hU, hrest⟩
-
-/-- An increasing affine change of parameter keeps a curve piecewise `C^n`. -/
-theorem comp_mul_add {a' b' : ℝ} (h : IsPiecewiseContMDiffOn I n γ (a * a' + b) (a * b' + b))
-    (ha : 0 < a) : IsPiecewiseContMDiffOn I n (fun t ↦ γ (a * t + b)) a' b' := by
-  obtain ⟨hcont, S, hS⟩ := h
-  have hφ : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n fun t : ℝ ↦ a * t + b :=
-    ((contDiff_const.mul contDiff_id).add contDiff_const).contMDiff
-  refine ⟨hcont.comp (by fun_prop) fun x hx ↦ ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩,
-    S.image fun u ↦ (u - b) / a, fun c d hc hd hcd ↦ ?_⟩
-  refine (hS (a * c + b) (a * d + b) (by nlinarith) (by nlinarith) fun u hu hu' ↦ ?_).comp
-    hφ.contMDiffOn fun x hx ↦ ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩
-  refine hcd _ (Finset.mem_image_of_mem _ hu) ⟨?_, ?_⟩
-  · rw [lt_div_iff₀ ha]
-    linarith [hu'.1]
-  · rw [div_lt_iff₀ ha]
-    linarith [hu'.2]
-
-/-- Reversing the parameter keeps a curve piecewise `C^n`. -/
-theorem comp_neg (h : IsPiecewiseContMDiffOn I n γ (-b) (-a)) :
-    IsPiecewiseContMDiffOn I n (fun t ↦ γ (-t)) a b := by
-  obtain ⟨hcont, S, hS⟩ := h
-  have hφ : ContMDiff 𝓘(ℝ) 𝓘(ℝ) n fun t : ℝ ↦ -t := contDiff_neg.contMDiff
-  refine ⟨hcont.comp (by fun_prop) fun x hx ↦ ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩,
-    S.image Neg.neg, fun c d hc hd hcd ↦ ?_⟩
-  refine (hS (-d) (-c) (neg_le_neg hd) (neg_le_neg hc) fun u hu hu' ↦ ?_).comp
-    hφ.contMDiffOn fun x hx ↦ ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩
-  exact hcd _ (Finset.mem_image_of_mem _ hu) ⟨lt_neg_of_lt_neg hu'.2, neg_lt_of_neg_lt hu'.1⟩
 
 end IsPiecewiseContMDiffOn
 
@@ -546,10 +492,10 @@ theorem comp_mul_add (h : IsPiecewiseConeCurveOn I n S γ s) (ha : 0 < a) (b : �
   have hv := h.velocityWithin_mem _ _ hφcd (himage c d hsub) hγ' _ (hmaps ht)
   have hd : HasDerivWithinAt (fun t ↦ a * t + b) a (Icc c d) t := by
     simpa using ((hasDerivAt_id t).const_mul a).add_const b |>.hasDerivWithinAt
-  have hchain := velocityWithin_comp_of_hasDerivWithinAt (I := I) (γ := γ)
-    (φ := fun t ↦ a * t + b) (t := t)
-    (((hγ' _ (hmaps ht)).of_le hn).mdifferentiableWithinAt one_ne_zero) hd hmaps
-    (uniqueDiffOn_Icc hcd t ht)
+  have hchain := velocityWithin_comp (I := I) (γ := γ) (φ := fun t ↦ a * t + b) (t := t)
+    (((hγ' _ (hmaps ht)).of_le hn).mdifferentiableWithinAt one_ne_zero)
+    hd.differentiableWithinAt hmaps (uniqueDiffOn_Icc hcd t ht)
+  rw [hd.derivWithin (uniqueDiffOn_Icc hcd t ht)] at hchain
   exact (congrArg (· ∈ S' (γ (a * t + b))) hchain).mpr (hS _ _ hv)
 
 /-- Reversing the parameter negates the one-sided velocities. -/
@@ -574,11 +520,11 @@ theorem comp_neg (h : IsPiecewiseConeCurveOn I n S γ s) (hn : 1 ≤ n)
     (hγ.comp hφ.contMDiffOn hmaps').congr fun u _ ↦ by
       simp only [Function.comp_apply, neg_neg]
   have hv := h.velocityWithin_mem _ _ (neg_lt_neg hcd) (himage c d hsub) hγ' _ (hmaps ht)
-  have hchain := velocityWithin_comp_of_hasDerivWithinAt (I := I) (γ := γ)
-    (φ := fun t : ℝ ↦ -t) (t := t)
+  have hchain := velocityWithin_comp (I := I) (γ := γ) (φ := fun t : ℝ ↦ -t) (t := t)
     (((hγ' _ (hmaps ht)).of_le hn).mdifferentiableWithinAt one_ne_zero)
-    (hasDerivAt_neg t).hasDerivWithinAt hmaps (uniqueDiffOn_Icc hcd t ht)
-  rw [neg_one_smul] at hchain
+    (hasDerivAt_neg t).hasDerivWithinAt.differentiableWithinAt hmaps (uniqueDiffOn_Icc hcd t ht)
+  rw [(hasDerivAt_neg t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc hcd t ht),
+    neg_one_smul] at hchain
   exact (congrArg (· ∈ S' (γ (-t))) hchain).mpr (hS _ _ hv)
 
 /-- A piecewise cone curve stays one for larger sets of admissible velocities. -/
@@ -647,8 +593,37 @@ theorem IsCausalCurveOn.congr (h : C.IsCausalCurveOn γ s) (hγ : EqOn γ γ' s)
 
 /-- A causal curve stays causal for wider cones. -/
 theorem IsCausalCurveOn.mono_cone {C' : ConeStructure I M} (h : C.IsCausalCurveOn γ s)
-    (hC : ∀ x, C.cone x ≤ C'.cone x) : C'.IsCausalCurveOn γ s :=
+    (hC : C ≤ C') : C'.IsCausalCurveOn γ s :=
   ⟨h.ordConnected, h.isLocallyLipschitzCurveOn, h.ae_mem_cone.mono fun _ ht ↦ ⟨ht.1, hC _ ht.2⟩⟩
+
+/-- A causal curve is continuous. -/
+theorem IsCausalCurveOn.continuousOn (h : C.IsCausalCurveOn γ s) : ContinuousOn γ s :=
+  h.isLocallyLipschitzCurveOn.continuousOn
+
+/-- A causal curve on `[a, b]`, `a < b`, is not constant: causal curves do not pause, since the
+cones are blunt. -/
+theorem IsCausalCurveOn.exists_ne {a b : ℝ} (hγ : C.IsCausalCurveOn γ (Icc a b))
+    (hab : a < b) : ∃ t ∈ Icc a b, γ t ≠ γ a := by
+  by_contra hc
+  push Not at hc
+  have hconst : C.IsCausalCurveOn (fun _ ↦ γ a) (Icc a b) := hγ.congr fun t ht ↦ hc t ht
+  have hne : (ae (volume.restrict (Icc a b))).NeBot := by
+    rw [ae_neBot, ne_eq, Measure.restrict_eq_zero, Real.volume_Icc]
+    simpa using hab
+  obtain ⟨t, -, ht⟩ := ((C.isCausalCurveOn_iff).1 hconst).2.2.exists
+  have h0 : (velocity I (fun _ : ℝ ↦ γ a) t).2 = 0 := by
+    simp [velocity, mfderiv_const]
+    rfl
+  rw [h0] at ht
+  exact C.blunt _ ht
+
+variable (C) in
+/-- A constant path is not causal. -/
+theorem not_isCausalPath_const (x : M) : ¬ C.IsCausalPath (ContinuousMap.const unitInterval x) :=
+  fun h ↦ (IsCausalCurveOn.exists_ne h zero_lt_one).elim fun _ ⟨ht, hne⟩ ↦
+    hne ((IccExtend_of_mem (zero_le_one' ℝ) (ContinuousMap.const unitInterval x) ht).trans
+      (IccExtend_of_mem (zero_le_one' ℝ) (ContinuousMap.const unitInterval x)
+        ⟨le_rfl, zero_le_one⟩).symm)
 
 /-- Gluing on `[a, b] ∪ [b, c]`. -/
 theorem IsCausalCurveOn.union_Icc (hab : C.IsCausalCurveOn γ (Icc a b))
@@ -719,6 +694,55 @@ theorem IsTimelikeCurveOn.isCausalCurveOn_Icc (h : C.IsTimelikeCurveOn γ (Icc a
 theorem IsTimelikeCurveOn.isCausalCurveOn (h : C.IsTimelikeCurveOn γ s) : C.IsCausalCurveOn γ s :=
   isCausalCurveOn_of_forall_Icc (IsPiecewiseConeCurveOn.ordConnected h) fun _ _ hab ↦
     IsTimelikeCurveOn.isCausalCurveOn_Icc (IsPiecewiseConeCurveOn.mono h hab ordConnected_Icc)
+
+variable (C) in
+/-- Timelike curves are the piecewise `C¹` curves with one-sided velocities in the open cones. -/
+theorem isTimelikeCurveOn_iff : C.IsTimelikeCurveOn γ s ↔
+    IsPiecewiseConeCurveOn I 1 (fun x ↦ interior (C.cone x : Set (TangentSpace I x))) γ s :=
+  Iff.rfl
+
+/-- A timelike curve is continuous. -/
+theorem IsTimelikeCurveOn.continuousOn (h : C.IsTimelikeCurveOn γ s) : ContinuousOn γ s :=
+  h.isCausalCurveOn.continuousOn
+
+theorem IsTimelikeCurveOn.mono (h : C.IsTimelikeCurveOn γ s) (hs : s' ⊆ s)
+    (hs' : s'.OrdConnected) : C.IsTimelikeCurveOn γ s' :=
+  IsPiecewiseConeCurveOn.mono h hs hs'
+
+theorem IsTimelikeCurveOn.congr (h : C.IsTimelikeCurveOn γ s) (hγ : EqOn γ γ' s) :
+    C.IsTimelikeCurveOn γ' s :=
+  IsPiecewiseConeCurveOn.congr h hγ
+
+/-- A timelike curve stays timelike for wider cones. -/
+theorem IsTimelikeCurveOn.mono_cone {C' : ConeStructure I M} (h : C.IsTimelikeCurveOn γ s)
+    (hC : C ≤ C') : C'.IsTimelikeCurveOn γ s :=
+  IsPiecewiseConeCurveOn.mono_set h fun x ↦ interior_mono (SetLike.coe_subset_coe.2 (hC x))
+
+/-- Gluing on `[a, b] ∪ [b, c]`. -/
+theorem IsTimelikeCurveOn.union_Icc (hab : C.IsTimelikeCurveOn γ (Icc a b))
+    (hbc : C.IsTimelikeCurveOn γ (Icc b c)) : C.IsTimelikeCurveOn γ (Icc a c) :=
+  IsPiecewiseConeCurveOn.union_Icc hab hbc le_rfl
+
+/-- An increasing affine change of parameter keeps a curve timelike. -/
+theorem IsTimelikeCurveOn.comp_mul_add_of_pos (h : C.IsTimelikeCurveOn γ s) (ha : 0 < a) (b : ℝ) :
+    C.IsTimelikeCurveOn (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) :=
+  IsPiecewiseConeCurveOn.comp_mul_add h ha b le_rfl fun _ _ hv ↦ C.smul_mem_interior_cone ha hv
+
+/-- Reversing the parameter makes a timelike curve timelike for the reversed cones. -/
+theorem IsTimelikeCurveOn.comp_neg (h : C.IsTimelikeCurveOn γ s) :
+    C.reverse.IsTimelikeCurveOn (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) :=
+  IsPiecewiseConeCurveOn.comp_neg h le_rfl fun _ _ hv ↦
+    C.mem_interior_reverse_cone.2 (by rwa [neg_neg])
+
+variable (C) in
+theorem isCausalPath_iff {c : C(unitInterval, M)} :
+    C.IsCausalPath c ↔ C.IsCausalCurveOn (IccExtend (zero_le_one' ℝ) c) (Icc 0 1) :=
+  Iff.rfl
+
+/-- A causal path stays causal for wider cones. -/
+theorem IsCausalPath.mono_cone {C' : ConeStructure I M} {c : C(unitInterval, M)}
+    (h : C.IsCausalPath c) (hC : C ≤ C') : C'.IsCausalPath c :=
+  IsCausalCurveOn.mono_cone h hC
 
 end Manifold.ConeStructure
 

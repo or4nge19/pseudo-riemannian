@@ -18,10 +18,17 @@ subset's intrinsic relations imply those of the manifold. The causal order carri
 `Preorder`, with `Set.Ici`, `Set.Iic`, `Set.Icc`, `upperClosure` and `lowerClosure` as `J⁺(p)`,
 `J⁻(p)`, `J(p, q)`, `J⁺(A)` and `J⁻(A)`.
 
+The sets `J±(A)`, `I±(A)`, `E⁺(A)` and the diamonds are monotone in `A` and in the cone structure,
+are unions over the points of `A`, and are computed on `∅`, `univ`, unions and reversal; the
+empty cone structure `⊥` has no causal curve. The simp normal form of a membership is the
+existential over `A` (`mem_causalFuture`); the point versions (`mem_causalFuture_singleton`) are
+not simp lemmas.
+
 No hypothesis on the cone structure is used: every statement holds for every cone structure, at
-any regularity. This is more general than O'Neill, who proves them for smooth metrics: a
-time-oriented metric of any regularity, a Lorentz–Finsler structure or a cone field is a cone
-structure, with one relation of each kind.
+any regularity, where O'Neill proves them for smooth metrics. Within this engine there is one
+relation of each kind; the older Lorentzian relations of `PseudoRiemannian/Causal.lean` (chains of
+`C¹` segments of an arbitrary vector field) are a separate carrier, whose bridge to these relations
+and retirement are owed to the Lorentzian layer.
 
 ## Main statements
 
@@ -33,14 +40,21 @@ structure, with one relation of each kind.
 * `ConeStructure.CausalLE.of_restrict`, `ConeStructure.ChronoLT.of_restrict`: the intrinsic
   causality of an open subset implies that of the manifold.
 * `ConeStructure.preimage_Ici`, `preimage_Icc`, `preimage_upperClosure`: the Mathlib bridges.
+* `ConeStructure.causalPrec_iff_exists_isCausalPath`: `<` through causal paths in
+  `C(unitInterval, M)`.
+* `ConeStructure.chronoFuture_chronoFuture`, `ConeStructure.causalFuture_causalFuture`:
+  `I⁺(I⁺(A)) = I⁺(A)` and `J⁺(J⁺(A)) = J⁺(A)` (O'Neill, Corollary 14.1), with no hypothesis.
+* `ConeStructure.nonempty_diamond`, `ConeStructure.reverse_diamond`: diamonds.
+* `ConeStructure.isAchronal_iff_disjoint`, `ConeStructure.subset_horismosFuture_iff`: achronal
+  sets, and `A ⊆ E⁺(A)` iff `A` is achronal (O'Neill, p. 435).
 * `ConeStructure.const_causalPrec`, `ConeStructure.const_chronoLT`: in a constant cone structure,
   straight segments with direction in the cone, resp. its interior.
 
 ## References
 
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983),
-  Chapter 14, p. 402. O'Neill proves these for smooth metrics; here they hold for every cone
-  structure.
+  Chapter 14, pp. 402–403, 413, 435. O'Neill proves these for smooth metrics; here they hold for
+  every cone structure.
 -/
 
 @[expose] public section
@@ -265,20 +279,79 @@ theorem reverse_chronoPast (A : Set M) : C.reverse.chronoPast A = C.chronoFuture
 
 /-! ### The causal order -/
 
-theorem toCausalOrder_le_iff : C.toCausalOrder p ≤ C.toCausalOrder q ↔ C.CausalLE p q :=
+@[simp]
+theorem toCausalOrder_symm_eq : C.toCausalOrder.symm = C.ofCausalOrder :=
+  rfl
+
+@[simp]
+theorem ofCausalOrder_symm_eq : C.ofCausalOrder.symm = C.toCausalOrder :=
+  rfl
+
+@[simp]
+theorem toCausalOrder_ofCausalOrder (a : C.CausalOrder) : C.toCausalOrder (C.ofCausalOrder a) = a :=
+  rfl
+
+@[simp]
+theorem ofCausalOrder_toCausalOrder (p : M) : C.ofCausalOrder (C.toCausalOrder p) = p :=
+  rfl
+
+theorem toCausalOrder_inj : C.toCausalOrder p = C.toCausalOrder q ↔ p = q :=
   Iff.rfl
+
+theorem ofCausalOrder_inj {a b : C.CausalOrder} : C.ofCausalOrder a = C.ofCausalOrder b ↔ a = b :=
+  Iff.rfl
+
+@[simp]
+theorem toCausalOrder_le_toCausalOrder :
+    C.toCausalOrder p ≤ C.toCausalOrder q ↔ C.CausalLE p q :=
+  Iff.rfl
+
+@[simp]
+theorem causalLE_ofCausalOrder_ofCausalOrder {a b : C.CausalOrder} :
+    C.CausalLE (C.ofCausalOrder a) (C.ofCausalOrder b) ↔ a ≤ b :=
+  Iff.rfl
+
+theorem toCausalOrder_le {a : C.CausalOrder} :
+    C.toCausalOrder p ≤ a ↔ C.CausalLE p (C.ofCausalOrder a) :=
+  Iff.rfl
+
+theorem le_toCausalOrder {a : C.CausalOrder} :
+    a ≤ C.toCausalOrder q ↔ C.CausalLE (C.ofCausalOrder a) q :=
+  Iff.rfl
+
+/-- The strict order of the causal order: `J` one way and not the other. A causal loop through
+distinct points is invisible to it. -/
+theorem toCausalOrder_lt_toCausalOrder :
+    C.toCausalOrder p < C.toCausalOrder q ↔ C.CausalLE p q ∧ ¬ C.CausalLE q p :=
+  Iff.rfl
+
+theorem continuous_toCausalOrder : Continuous C.toCausalOrder :=
+  continuous_id
+
+theorem continuous_ofCausalOrder : Continuous C.ofCausalOrder :=
+  continuous_id
+
+theorem isOpen_preimage_toCausalOrder {s : Set C.CausalOrder} :
+    IsOpen (C.toCausalOrder ⁻¹' s) ↔ IsOpen s :=
+  Iff.rfl
+
+instance instNonemptyCausalOrder [h : Nonempty M] : Nonempty C.CausalOrder :=
+  h
+
+instance instInhabitedCausalOrder [h : Inhabited M] : Inhabited C.CausalOrder :=
+  h
 
 /-- `Set.Ici` in the causal order is `J⁺(p)`. -/
 theorem preimage_Ici (p : M) :
     C.toCausalOrder ⁻¹' Ici (C.toCausalOrder p) = C.causalFuture {p} := by
   ext q
-  simp [causalFuture, toCausalOrder_le_iff]
+  simp [causalFuture]
 
 /-- `Set.Iic` in the causal order is `J⁻(q)`. -/
 theorem preimage_Iic (q : M) :
     C.toCausalOrder ⁻¹' Iic (C.toCausalOrder q) = C.causalPast {q} := by
   ext p
-  simp [causalPast, toCausalOrder_le_iff]
+  simp [causalPast]
 
 /-- `Set.Icc` in the causal order is the causal diamond `J(p, q)`. -/
 theorem preimage_Icc (p q : M) :
@@ -408,30 +481,357 @@ section Implicit
 
 variable {C} {C' : ConeStructure I M}
 
-theorem CausalPrec.mono_cone (h : C.CausalPrec p q) (hC : ∀ x, C.cone x ≤ C'.cone x) :
-    C'.CausalPrec p q :=
+theorem CausalPrec.mono_cone (h : C.CausalPrec p q) (hC : C ≤ C') : C'.CausalPrec p q :=
   h.imp fun _ hγ ↦ ⟨hγ.1.mono_cone hC, hγ.2⟩
 
 /-- Wider cones have a larger causal relation. -/
-theorem CausalLE.mono_cone (h : C.CausalLE p q) (hC : ∀ x, C.cone x ≤ C'.cone x) :
-    C'.CausalLE p q :=
+theorem CausalLE.mono_cone (h : C.CausalLE p q) (hC : C ≤ C') : C'.CausalLE p q :=
   Relation.ReflTransGen.mono (fun a b (h' : C.CausalPrec a b) ↦ h'.mono_cone hC) p q h
 
 /-- Wider cones have a larger chronological relation. -/
-theorem ChronoLT.mono_cone (h : C.ChronoLT p q) (hC : ∀ x, C.cone x ≤ C'.cone x) :
-    C'.ChronoLT p q :=
-  h.imp fun _ hγ ↦ ⟨IsPiecewiseConeCurveOn.mono_set hγ.1 fun x ↦
-    interior_mono (SetLike.coe_subset_coe.2 (hC x)), hγ.2⟩
+theorem ChronoLT.mono_cone (h : C.ChronoLT p q) (hC : C ≤ C') : C'.ChronoLT p q :=
+  h.imp fun _ hγ ↦ ⟨hγ.1.mono_cone hC, hγ.2⟩
 
 end Implicit
 
+/-- The empty cone structure has no causal curve. -/
+theorem not_causalPrec_bot : ¬ (⊥ : ConeStructure I M).CausalPrec p q := by
+  rintro ⟨γ, hγ, -, -⟩
+  have h0 : volume.restrict (Icc (0 : ℝ) 1) = 0 := ae_eq_bot.1 (eventually_false_iff_eq_bot.1
+    (hγ.ae_mem_cone.mono fun _ ht ↦ ConvexCone.notMem_bot ht.2))
+  rw [Measure.restrict_eq_zero, Real.volume_Icc] at h0
+  norm_num at h0
+
+/-- In the empty cone structure, `J` is equality. -/
+@[simp]
+theorem causalLE_bot_iff : (⊥ : ConeStructure I M).CausalLE p q ↔ p = q := by
+  rw [causalLE_iff]
+  exact or_iff_left not_causalPrec_bot
+
+/-- The empty cone structure has no timelike curve. -/
+theorem not_chronoLT_bot : ¬ (⊥ : ConeStructure I M).ChronoLT p q :=
+  fun h ↦ by simpa using h.nonempty_interior_cone_right
+
+/-! ### Causal paths -/
+
+/-- A causal path runs from its start to its end. -/
+theorem IsCausalPath.causalPrec {c : C(unitInterval, M)} (h : C.IsCausalPath c) :
+    C.CausalPrec (c 0) (c 1) :=
+  ⟨_, h, IccExtend_of_mem _ _ ⟨le_rfl, zero_le_one⟩, IccExtend_of_mem _ _ ⟨zero_le_one, le_rfl⟩⟩
+
+/-- O'Neill's `<` through Mathlib's continuous maps on `[0, 1]`: `p < q` iff a causal path runs from
+`p` to `q`. -/
+theorem causalPrec_iff_exists_isCausalPath :
+    C.CausalPrec p q ↔ ∃ c : C(unitInterval, M), C.IsCausalPath c ∧ c 0 = p ∧ c 1 = q := by
+  refine ⟨fun ⟨γ, hγ, hp, hq⟩ ↦ ?_, fun ⟨c, hc, hp, hq⟩ ↦ ?_⟩
+  · let c : C(unitInterval, M) :=
+      ⟨(Icc 0 1).domRestrict γ, continuousOn_iff_continuous_domRestrict.1 hγ.continuousOn⟩
+    exact ⟨c, hγ.congr fun t ht ↦ (IccExtend_of_mem (zero_le_one' ℝ) c ht).symm, hp, hq⟩
+  · rw [← hp, ← hq]
+    exact hc.causalPrec
+
 /-! ### Sets -/
 
+@[simp]
+theorem mem_causalFuture {A : Set M} : q ∈ C.causalFuture A ↔ ∃ p ∈ A, C.CausalLE p q :=
+  Iff.rfl
+
+@[simp]
+theorem mem_causalPast {A : Set M} : p ∈ C.causalPast A ↔ ∃ q ∈ A, C.CausalLE p q :=
+  Iff.rfl
+
+@[simp]
+theorem mem_chronoFuture {A : Set M} : q ∈ C.chronoFuture A ↔ ∃ p ∈ A, C.ChronoLT p q :=
+  Iff.rfl
+
+@[simp]
+theorem mem_chronoPast {A : Set M} : p ∈ C.chronoPast A ↔ ∃ q ∈ A, C.ChronoLT p q :=
+  Iff.rfl
+
+@[simp]
+theorem mem_horismosFuture {A : Set M} :
+    q ∈ C.horismosFuture A ↔ q ∈ C.causalFuture A ∧ q ∉ C.chronoFuture A :=
+  Iff.rfl
+
+@[simp]
 theorem mem_diamond {r : M} : r ∈ C.diamond p q ↔ C.CausalLE p r ∧ C.CausalLE r q := by
-  simp [diamond, causalFuture, causalPast]
+  simp [diamond]
+
+theorem mem_causalFuture_singleton : q ∈ C.causalFuture {p} ↔ C.CausalLE p q := by
+  simp
+
+theorem mem_causalPast_singleton : p ∈ C.causalPast {q} ↔ C.CausalLE p q := by
+  simp
+
+theorem mem_chronoFuture_singleton : q ∈ C.chronoFuture {p} ↔ C.ChronoLT p q := by
+  simp
+
+theorem mem_chronoPast_singleton : p ∈ C.chronoPast {q} ↔ C.ChronoLT p q := by
+  simp
 
 theorem mem_horismosFuture_singleton : q ∈ C.horismosFuture {p} ↔ C.Horismos p q := by
-  simp [horismosFuture, causalFuture, chronoFuture, Horismos]
+  simp [Horismos]
+
+/-- `J⁺(A)` is the union of the `J⁺(p)`, `p ∈ A` (O'Neill, p. 402). -/
+theorem causalFuture_eq_biUnion (A : Set M) : C.causalFuture A = ⋃ p ∈ A, C.causalFuture {p} := by
+  ext q
+  simp
+
+theorem causalPast_eq_biUnion (A : Set M) : C.causalPast A = ⋃ q ∈ A, C.causalPast {q} := by
+  ext p
+  simp
+
+/-- `I⁺(A)` is the union of the `I⁺(p)`, `p ∈ A` (O'Neill, p. 402). -/
+theorem chronoFuture_eq_biUnion (A : Set M) : C.chronoFuture A = ⋃ p ∈ A, C.chronoFuture {p} := by
+  ext q
+  simp
+
+theorem chronoPast_eq_biUnion (A : Set M) : C.chronoPast A = ⋃ q ∈ A, C.chronoPast {q} := by
+  ext p
+  simp
+
+@[gcongr]
+theorem causalFuture_mono {A B : Set M} (h : A ⊆ B) : C.causalFuture A ⊆ C.causalFuture B :=
+  fun _ ⟨p, hp, hpq⟩ ↦ ⟨p, h hp, hpq⟩
+
+@[gcongr]
+theorem causalPast_mono {A B : Set M} (h : A ⊆ B) : C.causalPast A ⊆ C.causalPast B :=
+  fun _ ⟨q, hq, hpq⟩ ↦ ⟨q, h hq, hpq⟩
+
+@[gcongr]
+theorem chronoFuture_mono {A B : Set M} (h : A ⊆ B) : C.chronoFuture A ⊆ C.chronoFuture B :=
+  fun _ ⟨p, hp, hpq⟩ ↦ ⟨p, h hp, hpq⟩
+
+@[gcongr]
+theorem chronoPast_mono {A B : Set M} (h : A ⊆ B) : C.chronoPast A ⊆ C.chronoPast B :=
+  fun _ ⟨q, hq, hpq⟩ ↦ ⟨q, h hq, hpq⟩
+
+@[simp]
+theorem causalFuture_empty : C.causalFuture ∅ = ∅ := by
+  ext
+  simp
+
+@[simp]
+theorem causalPast_empty : C.causalPast ∅ = ∅ := by
+  ext
+  simp
+
+@[simp]
+theorem chronoFuture_empty : C.chronoFuture ∅ = ∅ := by
+  ext
+  simp
+
+@[simp]
+theorem chronoPast_empty : C.chronoPast ∅ = ∅ := by
+  ext
+  simp
+
+@[simp]
+theorem causalFuture_univ : C.causalFuture univ = univ :=
+  eq_univ_of_univ_subset (C.subset_causalFuture univ)
+
+@[simp]
+theorem causalPast_univ : C.causalPast univ = univ :=
+  eq_univ_of_univ_subset (C.subset_causalPast univ)
+
+theorem causalFuture_union (A B : Set M) :
+    C.causalFuture (A ∪ B) = C.causalFuture A ∪ C.causalFuture B := by
+  ext
+  simp [or_and_right, exists_or]
+
+theorem causalPast_union (A B : Set M) :
+    C.causalPast (A ∪ B) = C.causalPast A ∪ C.causalPast B := by
+  ext
+  simp [or_and_right, exists_or]
+
+theorem chronoFuture_union (A B : Set M) :
+    C.chronoFuture (A ∪ B) = C.chronoFuture A ∪ C.chronoFuture B := by
+  ext
+  simp [or_and_right, exists_or]
+
+theorem chronoPast_union (A B : Set M) :
+    C.chronoPast (A ∪ B) = C.chronoPast A ∪ C.chronoPast B := by
+  ext
+  simp [or_and_right, exists_or]
+
+/-- `J⁺(J⁺(A)) = J⁺(A)` (O'Neill, Corollary 14.1). -/
+@[simp]
+theorem causalFuture_causalFuture (A : Set M) :
+    C.causalFuture (C.causalFuture A) = C.causalFuture A := by
+  refine Subset.antisymm ?_ (C.subset_causalFuture _)
+  rintro r ⟨q, ⟨p, hp, hpq⟩, hqr⟩
+  exact ⟨p, hp, hpq.trans hqr⟩
+
+@[simp]
+theorem causalPast_causalPast (A : Set M) : C.causalPast (C.causalPast A) = C.causalPast A := by
+  simpa only [reverse_causalFuture] using C.reverse.causalFuture_causalFuture A
+
+/-- `I⁺(I⁺(A)) = I⁺(A)` (O'Neill, Corollary 14.1): `≪` is transitive and has points in between. -/
+@[simp]
+theorem chronoFuture_chronoFuture (A : Set M) :
+    C.chronoFuture (C.chronoFuture A) = C.chronoFuture A := by
+  refine Subset.antisymm ?_ fun _ ⟨p, hp, hpr⟩ ↦ ?_
+  · rintro r ⟨q, ⟨p, hp, hpq⟩, hqr⟩
+    exact ⟨p, hp, hpq.trans hqr⟩
+  · obtain ⟨q, hpq, hqr⟩ := hpr.exists_between
+    exact ⟨q, ⟨p, hp, hpq⟩, hqr⟩
+
+@[simp]
+theorem chronoPast_chronoPast (A : Set M) : C.chronoPast (C.chronoPast A) = C.chronoPast A := by
+  simpa only [reverse_chronoFuture] using C.reverse.chronoFuture_chronoFuture A
+
+section Implicit
+
+variable {C} {C' : ConeStructure I M}
+
+theorem causalFuture_mono_cone (hC : C ≤ C') (A : Set M) :
+    C.causalFuture A ⊆ C'.causalFuture A :=
+  fun _ ⟨p, hp, h⟩ ↦ ⟨p, hp, h.mono_cone hC⟩
+
+theorem causalPast_mono_cone (hC : C ≤ C') (A : Set M) : C.causalPast A ⊆ C'.causalPast A :=
+  fun _ ⟨q, hq, h⟩ ↦ ⟨q, hq, h.mono_cone hC⟩
+
+theorem chronoFuture_mono_cone (hC : C ≤ C') (A : Set M) :
+    C.chronoFuture A ⊆ C'.chronoFuture A :=
+  fun _ ⟨p, hp, h⟩ ↦ ⟨p, hp, h.mono_cone hC⟩
+
+theorem chronoPast_mono_cone (hC : C ≤ C') (A : Set M) : C.chronoPast A ⊆ C'.chronoPast A :=
+  fun _ ⟨q, hq, h⟩ ↦ ⟨q, hq, h.mono_cone hC⟩
+
+theorem diamond_mono_cone (hC : C ≤ C') : C.diamond p q ⊆ C'.diamond p q :=
+  inter_subset_inter (causalFuture_mono_cone hC _) (causalPast_mono_cone hC _)
+
+end Implicit
+
+/-- The intrinsic causal future of a subset of an open subset lies in the causal future in the
+manifold (O'Neill, p. 403). -/
+theorem causalFuture_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+    (C.restrict U).causalFuture A ⊆ Subtype.val ⁻¹' C.causalFuture (Subtype.val '' A) :=
+  fun _ ⟨p, hp, h⟩ ↦ ⟨p, ⟨p, hp, rfl⟩, h.of_restrict⟩
+
+theorem causalPast_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+    (C.restrict U).causalPast A ⊆ Subtype.val ⁻¹' C.causalPast (Subtype.val '' A) :=
+  fun _ ⟨q, hq, h⟩ ↦ ⟨q, ⟨q, hq, rfl⟩, h.of_restrict⟩
+
+/-- `I⁺(A, U) ⊆ I⁺(A) ∩ U` (O'Neill, p. 403). -/
+theorem chronoFuture_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+    (C.restrict U).chronoFuture A ⊆ Subtype.val ⁻¹' C.chronoFuture (Subtype.val '' A) :=
+  fun _ ⟨p, hp, h⟩ ↦ ⟨p, ⟨p, hp, rfl⟩, h.of_restrict⟩
+
+theorem chronoPast_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+    (C.restrict U).chronoPast A ⊆ Subtype.val ⁻¹' C.chronoPast (Subtype.val '' A) :=
+  fun _ ⟨q, hq, h⟩ ↦ ⟨q, ⟨q, hq, rfl⟩, h.of_restrict⟩
+
+/-! ### Diamonds -/
+
+theorem diamond_subset_causalFuture : C.diamond p q ⊆ C.causalFuture {p} :=
+  inter_subset_left
+
+theorem diamond_subset_causalPast : C.diamond p q ⊆ C.causalPast {q} :=
+  inter_subset_right
+
+theorem left_mem_diamond (h : C.CausalLE p q) : p ∈ C.diamond p q :=
+  C.mem_diamond.2 ⟨C.causalLE_refl p, h⟩
+
+theorem right_mem_diamond (h : C.CausalLE p q) : q ∈ C.diamond p q :=
+  C.mem_diamond.2 ⟨h, C.causalLE_refl q⟩
+
+/-- A causal diamond is nonempty iff its vertices are causally related. -/
+@[simp]
+theorem nonempty_diamond : (C.diamond p q).Nonempty ↔ C.CausalLE p q :=
+  ⟨fun ⟨_, hr⟩ ↦ (C.mem_diamond.1 hr).1.trans (C.mem_diamond.1 hr).2,
+    fun h ↦ ⟨p, C.left_mem_diamond h⟩⟩
+
+@[simp]
+theorem diamond_eq_empty_iff : C.diamond p q = ∅ ↔ ¬ C.CausalLE p q := by
+  rw [← C.nonempty_diamond, not_nonempty_iff_eq_empty]
+
+/-- Reversal exchanges the vertices of a causal diamond. -/
+theorem reverse_diamond : C.reverse.diamond p q = C.diamond q p := by
+  ext r
+  simp [reverse_causalLE_iff, and_comm]
+
+/-! ### The horismos -/
+
+theorem horismos_iff : C.Horismos p q ↔ C.CausalLE p q ∧ ¬ C.ChronoLT p q :=
+  Iff.rfl
+
+theorem Horismos.causalLE {C : ConeStructure I M} (h : C.Horismos p q) : C.CausalLE p q :=
+  h.1
+
+theorem Horismos.not_chronoLT {C : ConeStructure I M} (h : C.Horismos p q) : ¬ C.ChronoLT p q :=
+  h.2
+
+/-- A point is in its own horismos iff no closed timelike curve passes through it. -/
+theorem horismos_self_iff : C.Horismos p p ↔ ¬ C.ChronoLT p p :=
+  and_iff_right (C.causalLE_refl p)
+
+theorem reverse_horismos_iff : C.reverse.Horismos p q ↔ C.Horismos q p :=
+  and_congr C.reverse_causalLE_iff (not_congr C.reverse_chronoLT_iff)
+
+theorem horismosFuture_subset_causalFuture (A : Set M) : C.horismosFuture A ⊆ C.causalFuture A :=
+  sdiff_subset
+
+theorem disjoint_horismosFuture_chronoFuture (A : Set M) :
+    Disjoint (C.horismosFuture A) (C.chronoFuture A) :=
+  disjoint_sdiff_left
+
+@[simp]
+theorem horismosFuture_empty : C.horismosFuture ∅ = ∅ := by
+  ext
+  simp
+
+/-- The horismos past `E⁻(A) = J⁻(A) \ I⁻(A)` is the future horismos of the reversed structure. -/
+theorem reverse_horismosFuture (A : Set M) :
+    C.reverse.horismosFuture A = C.causalPast A \ C.chronoPast A := by
+  rw [horismosFuture, reverse_causalFuture, reverse_chronoFuture]
+
+/-! ### Achronal sets -/
+
+theorem isAchronal_iff_disjoint {A : Set M} : C.IsAchronal A ↔ Disjoint A (C.chronoFuture A) := by
+  rw [Set.disjoint_left]
+  exact ⟨fun h q hq ⟨p, hp, hpq⟩ ↦ h p hp q hq hpq, fun h p hp q hq hpq ↦ h hq ⟨p, hp, hpq⟩⟩
+
+/-- `A ⊆ E⁺(A)` iff `A` is achronal (O'Neill, text before Definition 14.59). -/
+theorem subset_horismosFuture_iff {A : Set M} : A ⊆ C.horismosFuture A ↔ C.IsAchronal A :=
+  ⟨fun h p hp _ hq hpq ↦ (h hq).2 ⟨p, hp, hpq⟩,
+    fun h p hp ↦ ⟨C.subset_causalFuture A hp, fun ⟨q, hq, hqp⟩ ↦ h q hq p hp hqp⟩⟩
+
+@[simp]
+theorem isAchronal_empty : C.IsAchronal ∅ :=
+  fun _ hp ↦ hp.elim
+
+@[simp]
+theorem isAchronal_singleton_iff : C.IsAchronal {p} ↔ ¬ C.ChronoLT p p := by
+  refine ⟨fun h ↦ h p rfl p rfl, fun h ↦ ?_⟩
+  rintro _ rfl _ rfl
+  exact h
+
+@[simp]
+theorem isAchronal_reverse_iff {A : Set M} : C.reverse.IsAchronal A ↔ C.IsAchronal A :=
+  ⟨fun h p hp q hq hpq ↦ h q hq p hp (C.reverse_chronoLT_iff.2 hpq),
+    fun h p hp q hq hpq ↦ h q hq p hp (C.reverse_chronoLT_iff.1 hpq)⟩
+
+theorem isAchronal_bot (A : Set M) : (⊥ : ConeStructure I M).IsAchronal A :=
+  fun _ _ _ _ h ↦ not_chronoLT_bot h
+
+section Implicit
+
+variable {C} {C' : ConeStructure I M} {A B : Set M}
+
+theorem IsAchronal.mono (h : C.IsAchronal A) (hB : B ⊆ A) : C.IsAchronal B :=
+  fun p hp q hq ↦ h p (hB hp) q (hB hq)
+
+/-- A set achronal for wider cones is achronal. -/
+theorem IsAchronal.of_le (h : C'.IsAchronal A) (hC : C ≤ C') : C.IsAchronal A :=
+  fun p hp q hq hpq ↦ h p hp q hq (hpq.mono_cone hC)
+
+/-- A set achronal in the manifold is achronal in every open subset containing it. -/
+theorem IsAchronal.restrict {U : TopologicalSpace.Opens M} {A : Set U}
+    (h : C.IsAchronal (Subtype.val '' A)) : (C.restrict U).IsAchronal A :=
+  fun p hp q hq hpq ↦ h p ⟨p, hp, rfl⟩ q ⟨q, hq, rfl⟩ hpq.of_restrict
+
+end Implicit
 
 /-! ### Constant cone structures -/
 

@@ -26,8 +26,8 @@ of Theorem 2.14 fail as soon as no causal curve joins `p` to `q`.
 **Closed cones.** Minkowski's open cone `|x| < t` is blunt and convex. The segments from `(0, 0)` to
 `(1, 1 - 1 / (n + 1))` are causal, stay in the unit ball and end at points converging to `(1, 1)`;
 no causal curve of the open cone joins `(0, 0)` to `(1, 1)`, since `t - x` strictly increases along
-it. So the open cone structure is not closed (`not_isClosed_openMinkowski`,
-`not_isClosed_openMinkowski_or`).
+it. So the open cone structure is not closed (`not_isClosedConeBundle_openMinkowski`,
+`not_isClosedConeBundle_openMinkowski_or`).
 
 **Distinct endpoints.** The segments from `(0, 0)` to `(1 / (n + 1), 0)` of Minkowski's closed cone
 shrink to the origin, and there is no causal loop, since `t` strictly increases
@@ -35,8 +35,9 @@ shrink to the origin, and there is no causal loop, since `t` strictly increases
 
 ## Main statements
 
-* `Counterexample.LimitCurve.not_isClosed_openMinkowski`,
-  `Counterexample.LimitCurve.not_isClosed_openMinkowski_or`: closedness of the cones is forced.
+* `Counterexample.LimitCurve.not_isClosedConeBundle_openMinkowski`,
+  `Counterexample.LimitCurve.not_isClosedConeBundle_openMinkowski_or`: closedness of the cones is
+  forced.
 * `Counterexample.LimitCurve.not_zero_ne_zero`, `Counterexample.LimitCurve.not_zero_ne_zero_or`:
   `p ≠ q` is forced.
 -/
@@ -257,7 +258,7 @@ theorem not_isCausalPath_openMinkowski {Γ : C(unitInterval, ℝ × ℝ)}
 cones, the segments from `(0, 0)` to `(1, 1 - 1 / (n + 1))` meet every other hypothesis of
 `ConeStructure.exists_tendsto_isCausalPath` on the unit ball, and no causal path of the open cone
 joins `(0, 0)` to `(1, 1)`. -/
-theorem not_isClosed_openMinkowski : ¬ openMinkowski.IsClosed := fun hC ↦ by
+theorem not_isClosedConeBundle_openMinkowski : ¬ openMinkowski.IsClosedConeBundle := fun hC ↦ by
   obtain ⟨-, -, Γ, -, -, hΓ, h0, h1, -⟩ := exists_tendsto_isCausalPath openMinkowski hC
     (isCompact_closedBall 0 1)
     (fun p _ ↦ isStronglyCausalAt openMinkowskiCone_blunt (fun _ ↦ le_of_mem_openMinkowskiCone) p)
@@ -271,7 +272,7 @@ theorem not_isClosed_openMinkowski : ¬ openMinkowski.IsClosed := fun hC ↦ by
 cones, the segments from `(0, 0)` to `(1, 1 - 1 / (n + 1))` meet every other hypothesis of
 `ConeStructure.exists_tendsto_isCausalPath_or`. No causal path of the open cone joins `(0, 0)` to
 `(1, 1)`, and a causal ray in the unit ball has a future endpoint. -/
-theorem not_isClosed_openMinkowski_or : ¬ openMinkowski.IsClosed := fun hC ↦ by
+theorem not_isClosedConeBundle_openMinkowski_or : ¬ openMinkowski.IsClosedConeBundle := fun hC ↦ by
   have hball := fun n ↦ seg_mem_closedBall (norm_eq_fst (le_of_mem_openMinkowskiCone
     (dir_mem_openMinkowskiCone n))).le
   rcases exists_tendsto_isCausalPath_or openMinkowski hC
@@ -313,7 +314,7 @@ the segments from `(0, 0)` to `(1 / (n + 1), 0)` meet every other hypothesis of
 `ConeStructure.exists_tendsto_isCausalPath` on the unit ball, and there is no causal loop. -/
 theorem not_zero_ne_zero : ¬ (0 : ℝ × ℝ) ≠ 0 := fun hpq ↦ by
   obtain ⟨-, -, Γ, -, -, hΓ, h0, h1, -⟩ := exists_tendsto_isCausalPath minkowski
-    minkowski_isContinuous.isClosed (isCompact_closedBall 0 1)
+    minkowski_isContinuous.isClosedConeBundle (isCompact_closedBall 0 1)
     (fun p _ ↦ isStronglyCausalAt minkowskiCone_blunt (fun _ hv ↦ hv.1) p)
     (fun n ↦ isCausalPath_seg minkowskiCone_blunt (dir_mem_minkowskiCone n))
     (fun n ↦ seg_mem_closedBall (norm_dir_le n)) (p := 0)
@@ -325,7 +326,7 @@ cones, the segments from `(0, 0)` to `(1 / (n + 1), 0)` meet every other hypothe
 `ConeStructure.exists_tendsto_isCausalPath_or`. There is no causal loop, and a causal ray in the
 unit ball has a future endpoint. -/
 theorem not_zero_ne_zero_or : ¬ (0 : ℝ × ℝ) ≠ 0 := fun hpq ↦ by
-  rcases exists_tendsto_isCausalPath_or minkowski minkowski_isContinuous.isClosed
+  rcases exists_tendsto_isCausalPath_or minkowski minkowski_isContinuous.isClosedConeBundle
     (fun n ↦ isCausalPath_seg minkowskiCone_blunt (dir_mem_minkowskiCone n)) (p := 0)
     (tendsto_const_nhds.congr fun n ↦ (seg_zero _).symm) tendsto_dir_zero hpq with
     ⟨-, -, Γ, -, -, hΓ, h0, h1, -⟩ | ⟨φ, σp, -, Γp, -, -, -, hcausp, hinextp, -, -, -, -, hconvp,

@@ -16,8 +16,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 If the open cones of a cone structure form an open subset of the tangent bundle (lower
 semicontinuity), the relation `≪` is open, so the chronological future and past of every set are
 open (O'Neill, Lemma 14.3). O'Neill uses convex normal neighbourhoods of a smooth metric; here
-straight segments in a chart replace geodesics. Every continuous cone structure qualifies, hence the
-cone structure of every `C⁰` time-oriented metric.
+straight segments in a chart replace geodesics. Every continuous cone structure qualifies; the cone
+structure of a `C⁰` time-oriented metric, which would qualify, is not yet constructed here.
 
 This is more general than O'Neill's Lemma 14.3, which assumes a smooth metric: only the openness of
 the bundle of open cones is assumed, and it is forced. On the plane with Minkowski's cone except on
@@ -126,18 +126,19 @@ theorem isOpen_interiorTotalSet_reverse (hC : IsOpen C.interiorTotalSet) :
   exact hC.preimage TangentBundle.continuous_fiberNeg
 
 /-- The reversed structure of a closed cone structure is closed. -/
-theorem IsClosed.reverse (hC : C.IsClosed) : C.reverse.IsClosed := by
+theorem IsClosedConeBundle.reverse (hC : C.IsClosedConeBundle) :
+    C.reverse.IsClosedConeBundle := by
   have h : C.reverse.totalSet ∪ {v : TangentBundle I M | v.2 = 0} =
       (fun v : TangentBundle I M ↦ (⟨v.1, -v.2⟩ : TangentBundle I M)) ⁻¹'
         (C.totalSet ∪ {v : TangentBundle I M | v.2 = 0}) := by
     ext v
     exact or_congr Iff.rfl neg_eq_zero.symm
-  rw [ConeStructure.IsClosed, h]
+  rw [IsClosedConeBundle, h]
   exact hC.preimage TangentBundle.continuous_fiberNeg
 
 /-- The reversed structure of a proper cone structure is proper. -/
 theorem IsProper.reverse (hC : C.IsProper) : C.reverse.IsProper where
-  isClosed := hC.isClosed.reverse
+  isClosedConeBundle := hC.isClosedConeBundle.reverse
   nonempty_interior x := (hC.nonempty_interior x).elim fun v hv ↦
     ⟨-v, C.mem_interior_reverse_cone.2 (by rwa [neg_neg])⟩
 

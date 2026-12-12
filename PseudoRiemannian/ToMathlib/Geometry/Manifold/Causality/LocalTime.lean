@@ -18,10 +18,10 @@ public import PseudoRiemannian.ToMathlib.Topology.EMetricSpace.BoundedVariation
 
 In a closed cone structure the cones vary upper semicontinuously, so a linear functional of the
 chart at `x` that is strictly positive on the cone at `x` stays positive, uniformly in the norm, on
-the cones at nearby points (`ConeStructure.IsClosed.exists_eventually_mul_norm_le`). Along a causal
-curve that stays there, the functional of the chart then increases at least as fast as the chart
-moves: `c ‖φ (γ b) - φ (γ a)‖ ≤ l (φ (γ b) - φ (γ a))`, and the variation of the curve in the chart
-is at most `(l (φ (γ b)) - l (φ (γ a))) / c`. These are the local time functions of the
+the cones at nearby points (`ConeStructure.IsClosedConeBundle.exists_eventually_mul_norm_le`). Along
+a causal curve that stays there, the functional of the chart then increases at least as fast as the
+chart moves: `c ‖φ (γ b) - φ (γ a)‖ ≤ l (φ (γ b) - φ (γ a))`, and the variation of the curve in the
+chart is at most `(l (φ (γ b)) - l (φ (γ a))) / c`. These are the local time functions of the
 limit-curve theorems (Minguzzi's locally anti-Lipschitz functions): they bound the length of causal
 curves in a chart, and they pass the cone condition to uniform limits.
 
@@ -31,12 +31,12 @@ Lipschitz curve in a finite-dimensional manifold is differentiable almost everyw
 
 ## Main statements
 
-* `IsLocallyLipschitzCurveOn.continuousWithinAt`: a locally Lipschitz curve is continuous.
-* `IsLocallyLipschitzCurveOn.ae_mdifferentiableWithinAt`: and differentiable almost everywhere.
-* `ConeStructure.IsClosed.isClosed_insert_zero_cone`: each cone of a closed cone structure is closed
-  once `0` is added.
-* `ConeStructure.IsClosed.exists_eventually_mul_norm_le`: a functional of the chart at `x` strictly
-  positive on the cone at `x` bounds the chart norm on the cones near `x`.
+* `IsLocallyLipschitzCurveOn.ae_mdifferentiableWithinAt`: a locally Lipschitz curve is
+  differentiable almost everywhere.
+* `ConeStructure.IsClosedConeBundle.isClosed_insert_zero_cone`: each cone of a closed cone
+  structure is closed once `0` is added.
+* `ConeStructure.IsClosedConeBundle.exists_eventually_mul_norm_le`: a functional of the chart at
+  `x` strictly positive on the cone at `x` bounds the chart norm on the cones near `x`.
 * `ConeStructure.IsCausalCurveOn.mul_norm_sub_le`: along a causal curve the functional increases at
   least as fast as the chart moves.
 * `ConeStructure.IsCausalCurveOn.eVariationOn_le`,
@@ -62,21 +62,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace IsLocallyLipschitzCurveOn
 
-/-- A curve locally Lipschitz in charts on `s` is continuous within `s` at each of its parameters.
--/
-theorem continuousWithinAt (h : IsLocallyLipschitzCurveOn I γ s) {t : ℝ} (ht : t ∈ s) :
-    ContinuousWithinAt γ s t := by
-  obtain ⟨U, hU, K, hmaps, hlip⟩ := h t ht
-  have htU : t ∈ U := mem_of_mem_nhdsWithin ht hU
-  have hg : ContinuousWithinAt (extChartAt I (γ t) ∘ γ) U t := hlip.continuousOn t htU
-  have hcomp : ContinuousWithinAt ((extChartAt I (γ t)).symm ∘ (extChartAt I (γ t) ∘ γ)) U t :=
-    ContinuousWithinAt.comp (continuousOn_extChartAt_symm (γ t) _
-      ((extChartAt I (γ t)).map_source (hmaps htU))) hg
-      fun u hu ↦ (extChartAt I (γ t)).map_source (hmaps hu)
-  refine (hcomp.congr (fun u hu ↦ ?_) ?_).mono_of_mem_nhdsWithin hU
-  · exact ((extChartAt I (γ t)).left_inv (hmaps hu)).symm
-  · exact ((extChartAt I (γ t)).left_inv (hmaps htU)).symm
-
 variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
 
 /-- A curve locally Lipschitz in charts on an interval is differentiable within the interval at
@@ -98,7 +83,7 @@ theorem ae_mdifferentiableWithinAt (hs : s.OrdConnected) (h : IsLocallyLipschitz
       exact hmaps (hball ⟨hus.2, hus.1⟩)
     rw [mdifferentiableWithinAt_iff_target_of_mem_source hsrc,
       mdifferentiableWithinAt_iff_differentiableWithinAt]
-    refine ⟨h.continuousWithinAt hus.1, ?_⟩
+    refine ⟨h.continuousOn _ hus.1, ?_⟩
     exact ((hu ⟨hus.2, hus.1⟩).mono_of_mem_nhdsWithin hsub)
   choose! ε hε hae using hloc
   obtain ⟨T, hTs, hTc, hcover⟩ : ∃ T ⊆ s, T.Countable ∧
@@ -124,8 +109,8 @@ namespace Manifold.ConeStructure
 variable [IsManifold I 1 M] {C : ConeStructure I M}
 
 /-- Each cone of a closed cone structure is closed once `0` is added. -/
-theorem IsClosed.isClosed_insert_zero_cone (hC : C.IsClosed) (x : M) :
-    _root_.IsClosed (insert (0 : TangentSpace I x) (C.cone x : Set (TangentSpace I x))) := by
+theorem IsClosedConeBundle.isClosed_insert_zero_cone (hC : C.IsClosedConeBundle) (x : M) :
+    IsClosed (insert (0 : TangentSpace I x) (C.cone x : Set (TangentSpace I x))) := by
   have hpre := hC.preimage (FiberBundle.continuous_totalSpaceMk E (TangentSpace I) x)
   convert hpre using 1
   ext v
@@ -172,7 +157,7 @@ theorem IsCausalCurveOn.mul_norm_sub_le {x : M} {l : StrongDual ℝ E} {c : ℝ}
     obtain ⟨N, hN, A, hA⟩ := (contMDiffAt_id (I := I) (n := 1) (x := γ t)).exists_dist_extChartAt_le
       le_rfl (mem_extChartAt_source (γ t)) hsrc
     refine ⟨A * K, U ∩ γ ⁻¹' N, inter_mem hU
-      ((hγ.isLocallyLipschitzCurveOn.continuousWithinAt ht).preimage_mem_nhdsWithin hN),
+      ((hγ.isLocallyLipschitzCurveOn.continuousOn _ ht).preimage_mem_nhdsWithin hN),
       LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
     calc dist (extChartAt I x (γ u)) (extChartAt I x (γ v))
         ≤ A * dist (extChartAt I (γ t) (γ u)) (extChartAt I (γ t) (γ v)) :=
@@ -262,7 +247,8 @@ variable [FiniteDimensional ℝ E]
 /-- In a closed cone structure, a functional of the chart at `x` strictly positive on the cone at
 `x` is bounded below by a positive multiple of the chart norm on the cones at all points near `x`
 (upper semicontinuity of the cones, through the compactness of the unit sphere). -/
-theorem IsClosed.exists_eventually_mul_norm_le (hC : C.IsClosed) {x : M} {l : StrongDual ℝ E}
+theorem IsClosedConeBundle.exists_eventually_mul_norm_le (hC : C.IsClosedConeBundle) {x : M}
+    {l : StrongDual ℝ E}
     (hl : ∀ v ∈ C.cone x, 0 < l v) :
     ∃ c > 0, ∀ᶠ y in 𝓝 x, ∀ v ∈ C.cone y,
       c * ‖(trivializationAt E (TangentSpace I) x).continuousLinearMapAt ℝ y v‖ ≤
