@@ -13,17 +13,30 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.Topology.VectorBundle.ContinuousAlternatingMap
-public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Basic.Sign.Basic
+public import Mathlib.LinearAlgebra.Orientation
 
 /-!
 # Differential forms and their integrals: definitions
 
-This file defines differential forms on a manifold modelled on `E`, possibly with corners, their
-exterior derivative and pullback, the integral of a density, and the locally polyhedral sets and
-regular boundaries over which Stokes's formula integrates (Bourbaki, *Variétés* 8.3, 10.1–10.4,
-11.3). The theory is in the files that import it.
+This file defines the sign of a frame against an orientation, densities on a real vector space,
+orientations of real vector bundles, differential forms on a manifold modelled on `E`, possibly
+with corners, their exterior derivative and pullback, the integral of a density, and the locally
+polyhedral sets and regular boundaries over which Stokes's formula integrates (Bourbaki,
+*Variétés* 8.3, 10.1–10.4, 11.3). The theory is in the files that import it.
 
 ## Main definitions
+
+* `Orientation.frameSign`: the sign, `1`, `-1` or `0`, of a frame against a linear orientation.
+* `Module.Density V W ι`: the `W`-valued functions of frames `ι → V` that scale by `|det L|`
+  under every linear endomorphism `L`, a module; `Module.Density.ofBasis`,
+  `Module.Density.ofOrientation`, `Module.Density.ofTwisted`, `Module.Density.ofBilin`,
+  `Module.Density.comap` and `Module.Density.prod` construct densities, and
+  `Module.Density.norm`, `Module.Density.unit` and `Module.Density.ratio` read them.
+* `Bundle.Trivialization.mapOrientation`: an orientation of a fibre read in a trivialization.
+* `VectorBundleOrientation F E ι`: an orientation of the real vector bundle `E`, a choice of
+  orientation of every fibre that is locally constant in the trivializations.
 
 * `DifferentialForm I F k n`: the `C^n` `F`-valued `k`-forms, sections of the bundle of continuous
   alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`.
@@ -44,6 +57,14 @@ regular boundaries over which Stokes's formula integrates (Bourbaki, *Variétés
 * `Manifold.IsLocallyPolyhedralAt`, `Manifold.regularBoundary`: locally polyhedral sets and their
   regular boundary, read through local straightenings.
 
+## Implementation notes
+
+Every definition here imports Mathlib only, and the proofs inside definition values cite Mathlib
+lemmas or lemmas of this file, by `rw` and term mode: a copy of this file into a single file
+reproduces every constant. `Module.Density.ofBilin`, `Module.Density.comap` and
+`Module.Density.prod` are defined by their value on a reference basis; their values on all frames
+are theorems.
+
 ## References
 
 * N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 8.3, 10.1–10.4,
@@ -53,6 +74,261 @@ regular boundaries over which Stokes's formula integrates (Bourbaki, *Variétés
 @[expose] public section
 
 noncomputable section
+
+section FrameSign
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] {ι : Type*}
+
+/-- The sign of a frame against a linear orientation: `1`, `-1`, or `0` on a degenerate frame. -/
+def Orientation.frameSign (o : Orientation ℝ E ι) (v : ι → E) : ℝ :=
+  (SignType.sign (Module.Ray.someVector o v) : ℝ)
+
+end FrameSign
+
+section Alternating
+
+open Module
+
+variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
+  [Module R N] [Fintype ι]
+
+/-- A top-degree alternating map with values in any module is the determinant against a basis
+times its value on that basis. `AlternatingMap.eq_smul_basis_det` is the scalar case. -/
+theorem AlternatingMap.eq_smulRight_basis_det [DecidableEq ι] (e : Basis ι R M)
+    (f : M [⋀^ι]→ₗ[R] N) : f = e.det.smulRight (f e) :=
+  Basis.ext_alternating e fun i hi ↦ by
+    have hσ : (fun j ↦ e (i j)) =
+        ⇑e ∘ ⇑(Equiv.ofBijective i (Finite.injective_iff_bijective.1 hi)) := rfl
+    rw [hσ, AlternatingMap.map_perm, AlternatingMap.smulRight_apply, AlternatingMap.map_perm,
+      e.det_self, Units.smul_def, Units.smul_def, smul_one_smul]
+
+/-- A top-degree alternating map with values in any module scales by `det L` under a linear
+endomorphism `L`; the basis only witnesses that the degree is the rank. -/
+theorem AlternatingMap.apply_comp_eq_det_smul (e : Basis ι R M) (f : M [⋀^ι]→ₗ[R] N)
+    (L : M →ₗ[R] M) (v : ι → M) : f (⇑L ∘ v) = LinearMap.det L • f v := by
+  classical
+  rw [f.eq_smulRight_basis_det e, AlternatingMap.smulRight_apply, AlternatingMap.smulRight_apply,
+    e.det_comp, mul_smul]
+
+end Alternating
+
+section Density
+
+open Module
+
+/-- A `W`-valued *density* on the real vector space `V`, read on frames `ι → V`: a function of
+frames that scales by `|det L|` under every linear endomorphism `L` of `V` (Bourbaki, *Variétés*
+10.1.5, 10.3.3; Lang, XI §4). For `finrank ℝ V = card ι` the densities form a line, and they vanish
+on degenerate frames. Beats Bourbaki's real densities by values in any real vector space and frames
+indexed by any type. -/
+structure Module.Density (V W ι : Type*) [AddCommGroup V] [Module ℝ V] [AddCommGroup W]
+    [Module ℝ W] where
+  /-- The value on a frame. -/
+  toFun : (ι → V) → W
+  /-- The value scales by `|det L|` under a linear endomorphism `L`. -/
+  map_comp' : ∀ (L : V →ₗ[ℝ] V) (b : ι → V), toFun (⇑L ∘ b) = |LinearMap.det L| • toFun b
+
+namespace Module.Density
+
+section Group
+
+variable {V W ι : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+
+instance instFunLike : FunLike (Module.Density V W ι) (ι → V) W where
+  coe := toFun
+  coe_injective ρ σ h := by
+    cases ρ
+    cases σ
+    congr
+
+/-- A density scales by `|det L|` under a linear endomorphism `L`. -/
+theorem map_comp (ρ : Module.Density V W ι) (L : V →ₗ[ℝ] V) (b : ι → V) :
+    ρ (⇑L ∘ b) = |LinearMap.det L| • ρ b :=
+  ρ.map_comp' L b
+
+instance instZero : Zero (Module.Density V W ι) :=
+  ⟨⟨fun _ ↦ 0, fun _ _ ↦ (smul_zero _).symm⟩⟩
+
+instance instAdd : Add (Module.Density V W ι) :=
+  ⟨fun ρ σ ↦ ⟨fun b ↦ ρ b + σ b, fun L b ↦ by rw [ρ.map_comp, σ.map_comp, smul_add]⟩⟩
+
+instance instNeg : Neg (Module.Density V W ι) :=
+  ⟨fun ρ ↦ ⟨fun b ↦ -ρ b, fun L b ↦ by rw [ρ.map_comp, smul_neg]⟩⟩
+
+instance instSub : Sub (Module.Density V W ι) :=
+  ⟨fun ρ σ ↦ ⟨fun b ↦ ρ b - σ b, fun L b ↦ by rw [ρ.map_comp, σ.map_comp, smul_sub]⟩⟩
+
+instance instSMul {S : Type*} [SMul S W] [SMulCommClass S ℝ W] :
+    SMul S (Module.Density V W ι) :=
+  ⟨fun c ρ ↦ ⟨fun b ↦ c • ρ b, fun L b ↦ by rw [ρ.map_comp, smul_comm]⟩⟩
+
+instance instAddCommGroup : AddCommGroup (Module.Density V W ι) :=
+  DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+instance instModule {S : Type*} [Semiring S] [Module S W] [SMulCommClass S ℝ W] :
+    Module S (Module.Density V W ι) :=
+  DFunLike.coe_injective.module S ⟨⟨DFunLike.coe, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
+/-- Precomposition of frames with an equivalence of index types. -/
+def domDomCongr {ι' : Type*} (σ : ι ≃ ι') (ρ : Module.Density V W ι) :
+    Module.Density V W ι' :=
+  ⟨fun b ↦ ρ (b ∘ ⇑σ), fun L b ↦ ρ.map_comp L (b ∘ ⇑σ)⟩
+
+open Classical in
+/-- The pointwise ratio `σ / ρ` of two real densities, read on a frame where `ρ` does not vanish,
+`0` if `ρ = 0`. It does not depend on the frame when `finrank ℝ V = card ι`. -/
+def ratio (σ ρ : Module.Density V ℝ ι) : ℝ :=
+  if h : ∃ b, ρ b ≠ 0 then σ h.choose / ρ h.choose else 0
+
+variable [Fintype ι]
+
+/-- The density of a top-degree alternating map against an orientation (Bourbaki, *Variétés*
+10.3.3, `ξ ⊗ ω`): `b ↦ o.frameSign b • φ b`. -/
+def ofOrientation [FiniteDimensional ℝ V] (h : finrank ℝ V = Fintype.card ι)
+    (o : Orientation ℝ V ι) (φ : V [⋀^ι]→ₗ[ℝ] W) : Module.Density V W ι :=
+  ⟨fun b ↦ o.frameSign b • φ b, fun L b ↦ by
+    rw [Orientation.frameSign, Orientation.frameSign,
+      (Module.Ray.someVector o).apply_comp_eq_det_smul
+        ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm) L b,
+      smul_eq_mul, sign_mul, SignType.coe_mul,
+      φ.apply_comp_eq_det_smul
+        ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm) L b,
+      smul_smul, smul_smul, mul_right_comm, sign_mul_self]⟩
+
+variable [DecidableEq ι]
+
+/-- The density `b ↦ |e.det b| • w`, the unique one with value `w` on the basis `e`. -/
+def ofBasis (e : Basis ι ℝ V) (w : W) : Module.Density V W ι :=
+  ⟨fun b ↦ |e.det b| • w, fun L b ↦ by rw [e.det_comp, abs_mul, mul_smul]⟩
+
+/-- The density of a twisted top form, a function `η` of the orientation that is odd (Bourbaki,
+*Variétés* 10.3.3), read against the orientation of a reference basis; for odd `η` every
+orientation gives the same density (`Module.Density.ofTwisted_eq`). -/
+def ofTwisted [FiniteDimensional ℝ V] (h : finrank ℝ V = Fintype.card ι)
+    (η : Orientation ℝ V ι → V [⋀^ι]→ₗ[ℝ] W) : Module.Density V W ι :=
+  ofOrientation h ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm).orientation
+    (η ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm).orientation)
+
+/-- The volume density of a bilinear form, of any signature, degenerate forms included:
+`b ↦ √|det (g (b i) (b j))|` (`Module.Density.ofBilin_apply`; O'Neill 7.19, Lang X §1). It is
+defined as the density with that value on a reference basis. -/
+def ofBilin [FiniteDimensional ℝ V] (h : finrank ℝ V = Fintype.card ι)
+    (g : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) : Module.Density V ℝ ι :=
+  ofBasis ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm)
+    √|(Matrix.of fun i j ↦ g ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm i)
+      ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm j)).det|
+
+/-- The pullback of a density along a linear map `f : V' →ₗ[ℝ] V`: `b ↦ ρ (f ∘ b)`
+(`Module.Density.comap_apply`; Bourbaki, *Variétés* 10.4.2). It is defined as the density with that
+value on a reference basis of `V'`. -/
+def comap {V' : Type*} [AddCommGroup V'] [Module ℝ V'] [FiniteDimensional ℝ V']
+    (h' : finrank ℝ V' = Fintype.card ι) (f : V' →ₗ[ℝ] V) (ρ : Module.Density V W ι) :
+    Module.Density V' W ι :=
+  ofBasis ((finBasisOfFinrankEq ℝ V' h').reindex (Fintype.equivFin ι).symm)
+    (ρ (⇑f ∘ ⇑((finBasisOfFinrankEq ℝ V' h').reindex (Fintype.equivFin ι).symm)))
+
+/-- The product of a real density on `V` and a `W`-valued density on `V'` (Bourbaki, *Variétés*
+10.2.6): on a product frame its value is the product of the values
+(`Module.Density.prod_apply_sumElim`). It is defined as the density with that value on the
+product of reference bases. -/
+def prod {V' ι' : Type*} [AddCommGroup V'] [Module ℝ V'] [Fintype ι'] [DecidableEq ι']
+    [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] (h : finrank ℝ V = Fintype.card ι)
+    (h' : finrank ℝ V' = Fintype.card ι') (ρ : Module.Density V ℝ ι)
+    (σ : Module.Density V' W ι') : Module.Density (V × V') W (ι ⊕ ι') :=
+  ofBasis (((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm).prod
+      ((finBasisOfFinrankEq ℝ V' h').reindex (Fintype.equivFin ι').symm))
+    (ρ ((finBasisOfFinrankEq ℝ V h).reindex (Fintype.equivFin ι).symm) •
+      σ ((finBasisOfFinrankEq ℝ V' h').reindex (Fintype.equivFin ι').symm))
+
+end Group
+
+section Normed
+
+variable {V W ι : Type*} [AddCommGroup V] [Module ℝ V] [SeminormedAddCommGroup W]
+  [NormedSpace ℝ W]
+
+/-- The pointwise norm `b ↦ ‖ρ b‖` of a vector-valued density: Bourbaki's module `|ω|`
+(*Variétés* 10.1.6, 10.4.4). -/
+def norm (ρ : Module.Density V W ι) : Module.Density V ℝ ι :=
+  ⟨fun b ↦ ‖ρ b‖, fun L b ↦ by
+    rw [ρ.map_comp, norm_smul, Real.norm_eq_abs, abs_abs, smul_eq_mul]⟩
+
+open Classical in
+/-- The *direction* of a density: `ρ b / ‖ρ b‖` on a frame where `ρ` does not vanish, `0` if
+`ρ = 0`. When `finrank ℝ V = card ι` it does not depend on the frame and `ρ = ‖ρ‖ • unit`
+(Bourbaki's polar decomposition of the vector measure, *Variétés* 10.4.3). -/
+def unit (ρ : Module.Density V W ι) : W :=
+  if h : ∃ b, ρ b ≠ 0 then ‖ρ h.choose‖⁻¹ • ρ h.choose else 0
+
+end Normed
+
+end Module.Density
+
+end Density
+
+section BundleOrientation
+
+open Bundle
+open scoped Topology
+
+variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ b, AddCommMonoid (E b)]
+  [∀ b, Module ℝ (E b)] (ι : Type*)
+
+/-- An orientation of the fibre over a point `b` of the base set of a linear trivialization `e`,
+read as an orientation of the model fibre: its transport along the linear equivalence `E b ≃ F`
+that `e` gives. -/
+def Bundle.Trivialization.mapOrientation (e : Trivialization F (π F E)) [e.IsLinear ℝ] {b : B}
+    (hb : b ∈ e.baseSet) : Orientation ℝ (E b) ι ≃ Orientation ℝ F ι :=
+  Orientation.map ι (e.linearEquivAt ℝ b hb)
+
+variable {ι} in
+/-- Reading an orientation in a trivialization commutes with reversing it. -/
+theorem Bundle.Trivialization.mapOrientation_neg (e : Trivialization F (π F E)) [e.IsLinear ℝ]
+    {b : B} (hb : b ∈ e.baseSet) (o : Orientation ℝ (E b) ι) :
+    e.mapOrientation ι hb (-o) = -e.mapOrientation ι hb o :=
+  Module.Ray.map_neg _ o
+
+variable (F E) [∀ b, TopologicalSpace (E b)] [FiberBundle F E] [VectorBundle ℝ F E]
+
+/-- An *orientation* of the real vector bundle `E` with model fibre `F`, indexed by `ι` (Bourbaki,
+*Variétés* 10.2.3): an orientation of every fibre forming a continuous section of the orientation
+double cover, that is, near each point `b` the fibre orientations read in the preferred
+trivialization at `b` agree with that of the fibre over `b`. It is meaningful when `card ι` is the
+rank. The base is any topological space; for `E = TangentSpace I` it is an orientation of the
+manifold (10.2.4). Beats chart-sign definitions of manifold orientations by needing no chart data,
+no quotient and no manifold. -/
+structure VectorBundleOrientation where
+  /-- The orientation of the fibre over each point. -/
+  toFun : ∀ b, Orientation ℝ (E b) ι
+  /-- The fibre orientations are locally constant in the preferred trivializations. -/
+  eventually_mapOrientation_eq' : ∀ b, ∀ᶠ x in 𝓝 b,
+    ∀ hx : x ∈ (trivializationAt F E b).baseSet,
+      (trivializationAt F E b).mapOrientation ι hx (toFun x) =
+        (trivializationAt F E b).mapOrientation ι (FiberBundle.mem_baseSet_trivializationAt' b)
+          (toFun b)
+
+namespace VectorBundleOrientation
+
+variable {F E ι}
+
+instance instDFunLike :
+    DFunLike (VectorBundleOrientation F E ι) B fun b ↦ Orientation ℝ (E b) ι where
+  coe := toFun
+  coe_injective o o' h := by
+    cases o
+    cases o'
+    congr
+
+/-- The opposite orientation, reversing the orientation of every fibre. -/
+instance instNeg : Neg (VectorBundleOrientation F E ι) where
+  neg o := ⟨fun b ↦ -o.toFun b, fun b ↦ (o.eventually_mapOrientation_eq' b).mono fun _ hx hx' ↦ by
+    rw [Trivialization.mapOrientation_neg, Trivialization.mapOrientation_neg, hx hx']⟩
+
+end VectorBundleOrientation
+
+end BundleOrientation
 
 section Forms
 

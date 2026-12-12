@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
 
 /-!
 # Expansion of an alternating map along a top-degree one
@@ -21,9 +22,6 @@ the volume form. The target is any module.
 ## Main statements
 
 * `AlternatingMap.smul_apply_eq_sum_neg_one_pow_smul`: the expansion along a top-degree form.
-* `AlternatingMap.eq_smulRight_basis_det`: a top-degree alternating map with values in any module
-  is its value on a basis times the determinant; `AlternatingMap.eq_smul_basis_det` is the scalar
-  case.
 * `AlternatingMap.map_vecCons_sum`: additivity in the first slot over a finite sum, extending
   `AlternatingMap.map_vecCons_add`.
 
@@ -42,16 +40,6 @@ namespace AlternatingMap
 section CommRing
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-
-/-- A top-degree alternating map is its value on a basis times the determinant, with values
-in any module. -/
-theorem eq_smulRight_basis_det {ι : Type*} [Fintype ι] [DecidableEq ι] (e : Module.Basis ι R M)
-    (f : M [⋀^ι]→ₗ[R] N) : f = e.det.smulRight (f e) := by
-  refine Module.Basis.ext_alternating e fun i h => ?_
-  let σ : Equiv.Perm ι := Equiv.ofBijective i (Finite.injective_iff_bijective.1 h)
-  calc f (fun j => e (i j)) = f (e ∘ σ) := rfl
-    _ = (e.det.smulRight (f e)) (e ∘ σ) := by
-      simp [AlternatingMap.map_perm, Module.Basis.det_self, Units.smul_def]
 
 /-- Additivity in the first slot over a finite sum. -/
 theorem map_vecCons_sum {n : ℕ} {α : Type*} (f : M [⋀^Fin (n + 1)]→ₗ[R] N) (v : Fin n → M)

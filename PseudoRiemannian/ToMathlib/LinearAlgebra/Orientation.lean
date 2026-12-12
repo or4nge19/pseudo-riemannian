@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Alternating.Curry
 public import Mathlib.LinearAlgebra.Orientation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Basic.Sign.Basic
@@ -15,15 +16,12 @@ public import Mathlib.Tactic.NormNum
 /-!
 # The sign of a frame against an orientation
 
-For an orientation `o` of a real module `E` in degree `n`, the _frame sign_ `o.frameSign v` of a
-frame `v : Fin n → E` is the sign, `1`, `-1` or `0`, of the value at `v` of the ray representative
-of `o`. It vanishes on linearly dependent frames and not on bases, it is odd in `o`, it determines
-`o` on any one basis, and against the orientation of a nonzero top-degree map `a` it is the sign
-of `a v`. An orientation of `E` and a transverse vector induce an orientation of a hyperplane.
-
-## Main definitions
-
-* `Orientation.frameSign`: the sign of a frame against an orientation.
+For an orientation `o` of a real module `E` in degree `ι`, the _frame sign_ `o.frameSign v` of a
+frame `v : ι → E` is the sign, `1`, `-1` or `0`, of the value at `v` of the ray representative
+of `o` (`Orientation.frameSign`, defined with the differential-form definitions). It vanishes on
+linearly dependent frames and not on bases, it is odd in `o`, it determines `o` on any one basis,
+and against the orientation of a nonzero top-degree map `a` it is the sign of `a v`. An
+orientation of `E` and a transverse vector induce an orientation of a hyperplane.
 
 ## Main statements
 
@@ -49,11 +47,7 @@ on `E` is used. The continuous companions are in
 
 open Module
 
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
-
-/-- The sign of a frame against a linear orientation: `1`, `-1`, or `0` on a degenerate frame. -/
-noncomputable def Orientation.frameSign (o : Orientation ℝ E (Fin n)) (v : Fin n → E) : ℝ :=
-  (SignType.sign (Module.Ray.someVector o v) : ℝ)
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ} {ι : Type*}
 
 /-- The sign of an inverse is the sign (`Real.sign_inv` is the `Real.sign` version). -/
 theorem sign_inv {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α] (a : α) :
@@ -72,13 +66,14 @@ theorem AlternatingMap.apply_comp_eq_det_mul [FiniteDimensional ℝ E] [Fact (fi
   ring
 
 /-- The ray representative of an orientation is nonzero on every basis. -/
-theorem Orientation.someVector_apply_basis_ne_zero (o : Orientation ℝ E (Fin n))
-    (e : Basis (Fin n) ℝ E) : Module.Ray.someVector o e ≠ 0 := fun h ↦
+theorem Orientation.someVector_apply_basis_ne_zero [Fintype ι] (o : Orientation ℝ E ι)
+    (e : Basis ι ℝ E) : Module.Ray.someVector o e ≠ 0 := fun h ↦
   Module.Ray.someVector_ne_zero o <| by
+    classical
     rw [AlternatingMap.eq_smul_basis_det e (Module.Ray.someVector o), h, zero_smul]
 
 /-- A basis has nonzero frame sign against every orientation. -/
-theorem Orientation.frameSign_ne_zero (o : Orientation ℝ E (Fin n)) (e : Basis (Fin n) ℝ E) :
+theorem Orientation.frameSign_ne_zero [Fintype ι] (o : Orientation ℝ E ι) (e : Basis ι ℝ E) :
     o.frameSign e ≠ 0 := by
   rw [Orientation.frameSign]
   rcases (o.someVector_apply_basis_ne_zero e).lt_or_gt with h | h
@@ -88,14 +83,14 @@ theorem Orientation.frameSign_ne_zero (o : Orientation ℝ E (Fin n)) (e : Basis
     norm_num
 
 /-- Reversing the orientation reverses every frame sign. -/
-theorem Orientation.frameSign_neg (o : Orientation ℝ E (Fin n)) (v : Fin n → E) :
+theorem Orientation.frameSign_neg (o : Orientation ℝ E ι) (v : ι → E) :
     (-o).frameSign v = -o.frameSign v := by
   obtain ⟨r₁, r₂, h₁, h₂, h⟩ := ((ray_eq_iff (Module.Ray.someVector_ne_zero (-o))
     (neg_ne_zero.2 (Module.Ray.someVector_ne_zero o))).1 (by
       rw [Module.Ray.someVector_ray]
       exact (congrArg Neg.neg (Module.Ray.someVector_ray o)).symm)).exists_pos
     (Module.Ray.someVector_ne_zero (-o)) (neg_ne_zero.2 (Module.Ray.someVector_ne_zero o))
-  have hv := congrArg (fun a : E [⋀^Fin n]→ₗ[ℝ] ℝ ↦ a v) h
+  have hv := congrArg (fun a : E [⋀^ι]→ₗ[ℝ] ℝ ↦ a v) h
   simp only [smul_apply, neg_apply, smul_eq_mul] at hv
   have e₁ := sign_mul r₁ (Module.Ray.someVector (-o) v)
   have e₂ := sign_mul r₂ (-Module.Ray.someVector o v)
@@ -104,8 +99,8 @@ theorem Orientation.frameSign_neg (o : Orientation ℝ E (Fin n)) (v : Fin n →
   rw [Orientation.frameSign, Orientation.frameSign, ← e₁, hv, e₂, SignType.coe_neg]
 
 /-- Frame signs are `-1`, `0` or `1`: two of them less than `1` apart agree. -/
-theorem Orientation.frameSign_eq_of_abs_sub_lt_one {o₁ o₂ : Orientation ℝ E (Fin n)}
-    {v w : Fin n → E} (h : |o₁.frameSign v - o₂.frameSign w| < 1) :
+theorem Orientation.frameSign_eq_of_abs_sub_lt_one {o₁ o₂ : Orientation ℝ E ι}
+    {v w : ι → E} (h : |o₁.frameSign v - o₂.frameSign w| < 1) :
     o₁.frameSign v = o₂.frameSign w := by
   unfold Orientation.frameSign at h ⊢
   generalize SignType.sign (Module.Ray.someVector o₁ v) = s at h ⊢
@@ -124,27 +119,27 @@ theorem Orientation.eq_of_frameSign_eq [FiniteDimensional ℝ E] [Fact (finrank 
 
 /-- The frame sign of the orientation of a nonzero top-degree map is the sign of its value:
 `rayOfNeZero ℝ a h` orients exactly the frames on which `a` is positive. -/
-theorem Orientation.frameSign_rayOfNeZero (a : E [⋀^Fin n]→ₗ[ℝ] ℝ) (h : a ≠ 0) (v : Fin n → E) :
+theorem Orientation.frameSign_rayOfNeZero (a : E [⋀^ι]→ₗ[ℝ] ℝ) (h : a ≠ 0) (v : ι → E) :
     Orientation.frameSign (rayOfNeZero ℝ a h) v = (SignType.sign (a v) : ℝ) := by
   obtain ⟨r₁, r₂, h₁, h₂, hr⟩ := ((ray_eq_iff (Module.Ray.someVector_ne_zero
-    (rayOfNeZero ℝ a h : Orientation ℝ E (Fin n))) h).1
+    (rayOfNeZero ℝ a h : Orientation ℝ E ι)) h).1
       (by rw [Module.Ray.someVector_ray])).exists_pos (Module.Ray.someVector_ne_zero _) h
-  have hv := congrArg (fun b : E [⋀^Fin n]→ₗ[ℝ] ℝ ↦ b v) hr
+  have hv := congrArg (fun b : E [⋀^ι]→ₗ[ℝ] ℝ ↦ b v) hr
   simp only [smul_apply, smul_eq_mul] at hv
-  have e₁ := sign_mul r₁ (Module.Ray.someVector (rayOfNeZero ℝ a h : Orientation ℝ E (Fin n)) v)
+  have e₁ := sign_mul r₁ (Module.Ray.someVector (rayOfNeZero ℝ a h : Orientation ℝ E ι) v)
   have e₂ := sign_mul r₂ (a v)
   rw [sign_pos h₁, one_mul] at e₁
   rw [sign_pos h₂, one_mul] at e₂
   rw [Orientation.frameSign, ← e₁, hv, e₂]
 
 /-- The frame sign against a basis orientation is the sign of the basis determinant. -/
-theorem Module.Basis.frameSign_orientation (b : Basis (Fin n) ℝ E) (v : Fin n → E) :
-    b.orientation.frameSign v = (SignType.sign (b.det v) : ℝ) :=
+theorem Module.Basis.frameSign_orientation [Fintype ι] [DecidableEq ι] (b : Basis ι ℝ E)
+    (v : ι → E) : b.orientation.frameSign v = (SignType.sign (b.det v) : ℝ) :=
   Orientation.frameSign_rayOfNeZero b.det b.det_ne_zero v
 
 /-- A frame of nonzero sign against an orientation is linearly independent. -/
-theorem Orientation.linearIndependent_of_frameSign_ne_zero (o : Orientation ℝ E (Fin n))
-    {v : Fin n → E} (h : o.frameSign v ≠ 0) : LinearIndependent ℝ v := by
+theorem Orientation.linearIndependent_of_frameSign_ne_zero (o : Orientation ℝ E ι)
+    {v : ι → E} (h : o.frameSign v ≠ 0) : LinearIndependent ℝ v := by
   by_contra hv
   exact h (by rw [Orientation.frameSign, AlternatingMap.map_linearDependent _ v hv, sign_zero,
     SignType.coe_zero])

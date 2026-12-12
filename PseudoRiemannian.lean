@@ -160,6 +160,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ExtD
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.InteriorProduct
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.LieDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.OpenSubset
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Orientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Polyhedral
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Stokes
@@ -402,6 +403,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.NullCone
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQuotient
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequality
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.LinearIndependent.Lemmas
@@ -454,5 +456,6 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Hom
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.ZeroSet
