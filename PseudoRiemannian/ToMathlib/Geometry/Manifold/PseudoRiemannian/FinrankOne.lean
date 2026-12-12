@@ -20,7 +20,7 @@ scalar curvature of a connection on the tangent bundle vanish.
 With a metric, the scalar Hessian of a function is a multiple of the metric,
 `H^f = (H^f(t, t) / ⟪t, t⟫) g` for any nonzero `t`, so the Laplacian of a metric-compatible
 connection is `Δf = H^f(t, t) / ⟪t, t⟫` and the gradient has square
-`⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫`. On a time axis with a unit timelike `t` these read
+`⟪grad f, grad f⟫ = (df t)² / ⟪t, t⟫`. On a time axis with `⟪t, t⟫ = -1` these read
 `H^f = -f̈ g`, `Δf = -f̈` and `⟪grad f, grad f⟫ = -ḟ²`, with `ḟ = df t` and `f̈ = H^f(t, t)`: the
 base data of a Robertson–Walker spacetime. Nothing depends on the sign of the metric.
 

@@ -61,10 +61,15 @@ the sum of the indices of the factors.
 * `PseudoRiemannian.IsWarpedProduct.gradient_comp_fst`,
   `PseudoRiemannian.IsWarpedProduct.gradient_comp_snd`: gradients of lifted functions (O'Neill,
   Lemma 7.34).
-* `PseudoRiemannian.IsWarpedProduct.index_eq`: the index of a warped product is the sum of the
-  indices; `PseudoRiemannian.IsWarpedProduct.isLorentzian` for a Lorentzian base and a Riemannian
+* `PseudoRiemannian.IsWarpedProduct.index_eq`, `PseudoRiemannian.IsWarpedProduct.coindex_eq`: the
+  index and coindex of a warped product are the sums of those of the factors;
+  `PseudoRiemannian.IsWarpedProduct.isLorentzian` for a Lorentzian base and a negative definite
   fibre.
 * `PseudoRiemannian.isWarpedProduct_warpedMetric`: the installed metric is a warped product.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -689,11 +694,33 @@ theorem index_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
   rw [index_rescale_of_pos hf] at key
   exact key
 
-/-- A warped product of a Lorentzian base and a Riemannian fibre is Lorentzian, as are
-Robertson–Walker spacetimes and the static spherically symmetric spacetimes. -/
+/-- The coindex of a warped product is the sum of the coindices of base and fibre. -/
+theorem coindex_eq [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] :
+    coindex (IB.prod IF) x = coindex IB x.1 + coindex IF x.2 := by
+  have : FiniteDimensional ℝ (TangentSpace IB x.1) := inferInstanceAs (FiniteDimensional ℝ EB)
+  have : FiniteDimensional ℝ (TangentSpace IF x.2) := inferInstanceAs (FiniteDimensional ℝ EF)
+  let φ : TangentSpace (IB.prod IF) x ≃ₗ[ℝ] TangentSpace IB x.1 × TangentSpace IF x.2 :=
+    LinearEquiv.refl ℝ (TangentSpace IB x.1 × TangentSpace IF x.2)
+  have hf : 0 < f x.1 ^ 2 := pow_pos (hW.pos x.1) 2
+  have : NeZero (f x.1 ^ 2) := ⟨hf.ne'⟩
+  have h (u v : TangentSpace (IB.prod IF) x) : pseudoInner ℝ u v = pseudoInner ℝ (φ u).1 (φ v).1 +
+      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2); pseudoInner ℝ (φ u).2 (φ v).2) := by
+    rw [inner_rescale, hW.inner_eq, mfderiv_fst, mfderiv_snd]
+    rfl
+  have key : coindex (IB.prod IF) x = coindex IB x.1 +
+      (letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2);
+        PseudoInnerProductSpace.coindex (TangentSpace IF x.2)) :=
+    letI := rescale (V := TangentSpace IF x.2) (f x.1 ^ 2)
+    coindex_eq_add_of_inner_eq_add φ h
+  rw [coindex_rescale_of_pos hf] at key
+  exact key
+
+/-- A warped product of a Lorentzian base and a negative definite fibre is Lorentzian, as are
+Robertson–Walker spacetimes and the static spherically symmetric spacetimes written with the
+negative definite fibre metric. -/
 theorem isLorentzian [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EF] [IsLorentzian IB B]
-    (hF : ∀ p : F, index IF p = 0) : IsLorentzian (IB.prod IF) (B × F) :=
-  ⟨fun x ↦ by rw [hW.index_eq, index_eq_one, hF, add_zero]⟩
+    (hF : ∀ p : F, coindex IF p = 0) : IsLorentzian (IB.prod IF) (B × F) :=
+  ⟨fun x ↦ by rw [hW.coindex_eq, coindex_eq_one, hF, add_zero]⟩
 
 end
 

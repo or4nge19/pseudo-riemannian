@@ -19,8 +19,11 @@ De Sitter space of radius `ℓ` is the pseudosphere `⟪x, x⟫ = ℓ²` in five
 space `F × ℝ` (`PseudoInnerProductSpace.prodDiff`, signature `(-, +, +, +, +)`). It solves the
 vacuum Einstein equation `G + Λ g = 0` with `Λ = 3 / ℓ²`: this is the case `n = 4`, `c = ℓ²` of
 `PseudoRiemannian.isEinsteinVacuum_coe_pseudosphere` (`Λ = (n - 1)(n - 2) / (2c)`), for every
-Levi-Civita connection of the induced metric (the global instance `pseudosphere.metric`). That the
-induced metric is Lorentzian is `PseudoRiemannian.isLorentzian_deSitter`.
+Levi-Civita connection of the induced metric (the global instance `pseudosphere.metric`). The
+induced metric has index `1` (`PseudoRiemannian.index_coe_pseudosphere`), so its negative is
+Lorentzian in this library's convention `(+, -, …, -)`
+(`PseudoRiemannian.isLorentzian_negMetric_iff`); in that convention de Sitter space is the
+pseudosphere `c < 0` of `ℝ × F` (`PseudoRiemannian.isLorentzian_deSitter`).
 
 De Sitter space is a critical point of the relative Einstein–Hilbert action
 `∫ ((scal_{g + s h} - 2Λ) dvol_{g + s h} - (scal_g - 2Λ) dvol_g)`, `Λ = 3 / ℓ²`, under every

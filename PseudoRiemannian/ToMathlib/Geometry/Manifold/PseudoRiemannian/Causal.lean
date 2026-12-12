@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lore
 # Causal curves and the causal relations
 
 The relations take a vector field `T` as data: a tangent vector `v` at `x` is future-directed
-causal when it is causal with `⟪v, T x⟫ < 0` (`PseudoInnerProductSpace.IsFutureCausal`), the
+causal when it is causal with `0 < ⟪v, T x⟫` (`PseudoInnerProductSpace.IsFutureCausal`), the
 causal cone of `T x` (O'Neill, chapter 5, p. 146). A future-directed causal curve on `[a, b]` is
 a `C¹` curve `γ : ℝ → M`, `a < b`, with future-directed causal velocity on `[a, b]`; timelike
 curves likewise. The causal relation `p ≤ q` (`PseudoRiemannian.CausalRel`) holds if `q = p` or a
@@ -70,6 +70,10 @@ causal cone, and its chronological future is its open future timecone (O'Neill, 
   `image_causalFuture_of_isometry`: the causal relations and `J^±`, `I^±` are invariant under
   time-orientation-preserving isometries.
 
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
+
 ## Implementation notes
 
 A chain of `C¹` segments is a piecewise `C¹` curve whose pieces are all future-directed for the
@@ -78,8 +82,8 @@ before Lemma 5.33) holds automatically. `C¹` is the regularity in which the Lor
 computed (`PseudoRiemannian.lorentzianLength`). O'Neill's time orientations are smooth
 (Lemma 5.32 characterizes them by a smooth timelike field); here `τ` is only continuous, which is
 what makes the cones vary continuously. Time orientations are defined for `IsLorentzian` only: in
-index `≥ 2` a timelike field in the timecones of another can have other causal curves
-(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`).
+coindex `≥ 2` a timelike field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℂ × ℝ`).
 
 ## TODO
 
@@ -136,13 +140,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 @[expose] public section
 
 /-- A _future-directed causal curve_ on `[a, b]` relative to the vector field `T`: a `C¹` curve
-`γ : ℝ → M` with `a < b` whose velocity on `[a, b]` is causal with `⟪γ', T⟫ < 0`. -/
+`γ : ℝ → M` with `a < b` whose velocity on `[a, b]` is causal with `0 < ⟪γ', T⟫`. -/
 def IsFutureCausalCurve (T : Π x : M, TangentSpace I x) (γ : ℝ → M) (a b : ℝ) : Prop :=
   a < b ∧ ContMDiff 𝓘(ℝ) I 1 γ ∧
     ∀ s ∈ Icc a b, IsFutureCausal (T (γ s)) (velocity I γ s).2
 
 /-- A _future-directed timelike curve_ on `[a, b]` relative to `T`: a `C¹` curve with `a < b`
-whose velocity on `[a, b]` is timelike with `⟪γ', T⟫ < 0`. -/
+whose velocity on `[a, b]` is timelike with `0 < ⟪γ', T⟫`. -/
 def IsFutureTimelikeCurve (T : Π x : M, TangentSpace I x) (γ : ℝ → M) (a b : ℝ) : Prop :=
   a < b ∧ ContMDiff 𝓘(ℝ) I 1 γ ∧
     ∀ s ∈ Icc a b, IsFutureTimelike (T (γ s)) (velocity I γ s).2
@@ -229,12 +233,12 @@ theorem chronologicalFuture_subset_causalFuture (p : M) :
 /-! ### The zero field
 
 The relations take `T` as data, and nothing forces it to be timelike. For `T = 0` no vector has
-`⟪v, T⟫ < 0`: there are no future causal curves, `≪` is empty and `≤` is equality, on every
+`0 < ⟪v, T⟫`: there are no future causal curves, `≪` is empty and `≤` is equality, on every
 manifold, Minkowski space included. The relations are O'Neill's for a timelike `T`. -/
 
 /-- No curve is future causal for the zero field. -/
 theorem not_isFutureCausalCurve_zero : ¬ IsFutureCausalCurve I 0 γ a b := fun ⟨hab, _, hγ⟩ ↦
-  (hγ a ⟨le_rfl, hab.le⟩).2.ne (pseudoInner_zero_right _)
+  (hγ a ⟨le_rfl, hab.le⟩).2.ne' (pseudoInner_zero_right _)
 
 /-- For the zero field, `≪` is empty, on every manifold. -/
 theorem not_chronoRel_zero : ¬ ChronoRel I (0 : Π x : M, TangentSpace I x) p q := fun h ↦ by
@@ -316,19 +320,19 @@ theorem IsFutureTimelikeCurve.lorentzianLength_pos [IsManifold I 1 M]
     [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
     (h : IsFutureTimelikeCurve I T γ a b) : 0 < lorentzianLength I γ a b :=
   intervalIntegral.intervalIntegral_pos_of_pos_on
-    ((continuous_sqrt_neg_inner_velocity h.2.1).intervalIntegrable _ _)
-    (fun t ht ↦ Real.sqrt_pos.mpr (neg_pos.mpr (h.2.2 t (Ioo_subset_Icc_self ht)).1)) h.1
+    ((continuous_sqrt_inner_velocity h.2.1).intervalIntegrable _ _)
+    (fun t ht ↦ Real.sqrt_pos.mpr (h.2.2 t (Ioo_subset_Icc_self ht)).1) h.1
 
 end
 
 /-! ### Change of time orientation
 
-On a Lorentzian manifold a timelike `T` and a timelike `T'` in its timecones (`⟪T', T⟫ < 0`)
+On a Lorentzian manifold a timelike `T` and a timelike `T'` in its timecones (`0 < ⟪T', T⟫`)
 select the same future cones (`PseudoInnerProductSpace.isFutureCausal_congr`), hence the same
 causal curves and relations. For the timelike curves and `≪` a causal `T` suffices
-(`PseudoInnerProductSpace.isFutureTimelike_congr`). Index `1` is used: in index `≥ 2` a timelike
-field in the timecones of another can have other causal curves
-(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`). -/
+(`PseudoInnerProductSpace.isFutureTimelike_congr`). Coindex `1` is used: in coindex `≥ 2` a
+timelike field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℂ × ℝ`). -/
 
 section Congr
 
@@ -341,14 +345,14 @@ theorem isFutureCausalCurve_congr (hT : ∀ x, IsTimelike (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) :
     IsFutureCausalCurve I T γ a b ↔ IsFutureCausalCurve I T' γ a b :=
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun s _ ↦
-    isFutureCausal_congr (index_eq_one (γ s)) (hT _) (hTT' _)
+    isFutureCausal_congr (coindex_eq_one (γ s)) (hT _) (hTT' _)
 
 /-- Two fields in the same timecones, the first causal, have the same future timelike curves. -/
 theorem isFutureTimelikeCurve_congr (hT : ∀ x, IsCausal (T x))
     (hTT' : ∀ x, IsFutureTimelike (T x) (T' x)) :
     IsFutureTimelikeCurve I T γ a b ↔ IsFutureTimelikeCurve I T' γ a b :=
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun s _ ↦
-    isFutureTimelike_congr (index_eq_one (γ s)) (hT _) (hTT' _)
+    isFutureTimelike_congr (coindex_eq_one (γ s)) (hT _) (hTT' _)
 
 /-- The causal relation depends only on the timecones of a timelike field. -/
 theorem causalRel_congr (hT : ∀ x, IsTimelike (T x))
@@ -375,7 +379,7 @@ public section
 variable (I M) in
 /-- A _time orientation_ of a Lorentzian manifold: a continuous timelike vector field `τ`, which
 selects at each point `x` the timecone of `τ x`. A causal vector `v` at `x` is future-directed
-when `⟪v, τ x⟫ < 0`. The relations of this file take any field `T`, and for `T = 0` the
+when `0 < ⟪v, τ x⟫`. The relations of this file take any field `T`, and for `T = 0` the
 chronological relation is empty on every manifold (`not_chronoRel_zero`): this structure is the
 data for which they are O'Neill's (`TimeOrientation.CausalRel`, `TimeOrientation.ChronoRel`), and
 they depend only on its cones (`TimeOrientation.causalRel_iff_of_isFutureTimelike`).
@@ -383,9 +387,9 @@ they depend only on its cones (`TimeOrientation.causalRel_iff_of_isFutureTimelik
 O'Neill (Lemma 5.32) characterizes time-orientability by a smooth timelike field; here the field
 is only continuous. Continuity is the content: a timelike vector exists at every point of a
 Lorentzian manifold (`TimeOrientationTest.exists_isTimelike`), so without it every Lorentzian
-manifold would be time-orientable. Index `1` is a parameter (`IsLorentzian`): in index `≥ 2` a
-timelike field in the timecones of another can have other causal curves
-(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℝ × ℂ`). -/
+manifold would be time-orientable. Coindex `1` is a parameter (`IsLorentzian`): in coindex `≥ 2`
+a timelike field in the timecones of another can have other causal curves
+(`TimeOrientationTest.isFutureTimelikeCurve_and_not_isFutureCausalCurve`, on `ℂ × ℝ`). -/
 structure TimeOrientation [IsLorentzian I M] extends
     Cₛ^0⟮I; E, (TangentSpace I : M → Type _)⟯ where
   /-- The field is timelike at every point. -/
@@ -462,14 +466,14 @@ theorem chronoRel_iff_of_isFutureTimelike (hT : ∀ x, IsFutureTimelike (τ x) (
     PseudoRiemannian.ChronoRel I T p q ↔ τ.ChronoRel p q :=
   (PseudoRiemannian.chronoRel_congr (fun x ↦ (τ.isTimelike x).isCausal) hT).symm
 
-/-- Time orientations with the same cones have the same causal relation: `⟪τ' x, τ x⟫ < 0`
+/-- Time orientations with the same cones have the same causal relation: `0 < ⟪τ' x, τ x⟫`
 says that `τ' x` lies in the timecone of `τ x`. -/
-theorem causalRel_congr (h : ∀ x, pseudoInner ℝ (τ' x) (τ x) < 0) :
+theorem causalRel_congr (h : ∀ x, 0 < pseudoInner ℝ (τ' x) (τ x)) :
     τ.CausalRel p q ↔ τ'.CausalRel p q :=
   (causalRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
 
 /-- Time orientations with the same cones have the same chronological relation. -/
-theorem chronoRel_congr (h : ∀ x, pseudoInner ℝ (τ' x) (τ x) < 0) :
+theorem chronoRel_congr (h : ∀ x, 0 < pseudoInner ℝ (τ' x) (τ x)) :
     τ.ChronoRel p q ↔ τ'.ChronoRel p q :=
   (chronoRel_iff_of_isFutureTimelike fun x ↦ ⟨τ'.isTimelike x, h x⟩).symm
 
@@ -596,15 +600,15 @@ causal vectors: for an isometric immersion `φ` into a Lorentzian manifold with 
 `T'` iff `v` is future causal relative to `T` (and likewise for future timelike vectors). The time
 orientations of `T'` and `dφ(T)` agree (`PseudoInnerProductSpace.isFutureCausal_congr`). -/
 theorem isFutureCausal_mfderiv_iff {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometricImmersion ι)
-    (hidx : ∀ y : M', PseudoInnerProductSpace.index (TangentSpace I' y) = 1)
+    (hidx : ∀ y : M', PseudoInnerProductSpace.coindex (TangentSpace I' y) = 1)
     (hT' : ∀ y, IsTimelike (T' y)) (hT : ∀ x, IsTimelike (T x))
-    (horient : ∀ x, pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x)) < 0) (x : M)
+    (horient : ∀ x, 0 < pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x))) (x : M)
     (v : TangentSpace I x) :
     (IsFutureCausal (T' (ι x)) (mfderiv I I' ι x v) ↔ IsFutureCausal (T x) v) ∧
       (IsFutureTimelike (T' (ι x)) (mfderiv I I' ι x v) ↔ IsFutureTimelike (T x) v) := by
   have htt : IsFutureTimelike (T' (ι x)) (mfderiv I I' ι x (T x)) := by
     refine ⟨?_, horient x⟩
-    change pseudoInner ℝ _ _ < 0
+    change 0 < pseudoInner ℝ _ _
     rw [hι.inner_mfderiv]
     exact hT x
   have hcongr := isFutureCausal_congr (v := mfderiv I I' ι x v) (hidx (ι x)) (hT' (ι x)) htt
@@ -620,12 +624,12 @@ theorem isFutureCausal_mfderiv_iff {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometr
       have h' := (hcongr.mp h.isFutureCausal).2
       refine ⟨?_, ?_⟩
       · have := h.1
-        change pseudoInner ℝ _ _ < 0 at this
+        change 0 < pseudoInner ℝ _ _ at this
         rwa [hvv] at this
       · rwa [hvT] at h'
     · intro h
       refine ⟨?_, ?_⟩
-      · change pseudoInner ℝ _ _ < 0
+      · change 0 < pseudoInner ℝ _ _
         rw [hvv]
         exact h.1
       · have : IsFutureCausal (mfderiv I I' ι x (T x)) (mfderiv I I' ι x v) := by
@@ -639,9 +643,9 @@ isometric immersion `φ` with a `C¹` two-sided inverse, `T`, `T'` timelike, `M'
 `dφ(T)` future-directed relative to `T'`, `φ p ≤′ φ q ↔ p ≤ q` and `φ p ≪′ φ q ↔ p ≪ q`. -/
 theorem causalRel_iff_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometricImmersion ι)
     {ψ : M' → M} (hψ : ContMDiff I' I 1 ψ) (hιψ : ∀ y, ι (ψ y) = y) (hψι : ∀ x, ψ (ι x) = x)
-    (hidx : ∀ y : M', PseudoInnerProductSpace.index (TangentSpace I' y) = 1)
+    (hidx : ∀ y : M', PseudoInnerProductSpace.coindex (TangentSpace I' y) = 1)
     (hT' : ∀ y, IsTimelike (T' y)) (hT : ∀ x, IsTimelike (T x))
-    (horient : ∀ x, pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x)) < 0) {p q : M} :
+    (horient : ∀ x, 0 < pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x))) {p q : M} :
     (CausalRel I' T' (ι p) (ι q) ↔ CausalRel I T p q) ∧
       (ChronoRel I' T' (ι p) (ι q) ↔ ChronoRel I T p q) := by
   have hiff := isFutureCausal_mfderiv_iff hι hidx hT' hT horient
@@ -657,9 +661,9 @@ theorem causalRel_iff_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometri
 `ι '' J^±(p) = J^±(ι p)` and `ι '' I^±(p) = I^±(ι p)`. -/
 theorem image_causalFuture_of_isometry {ι : C^1⟮I, M; I', M'⟯} (hι : IsIsometricImmersion ι)
     {ψ : M' → M} (hψ : ContMDiff I' I 1 ψ) (hιψ : ∀ y, ι (ψ y) = y) (hψι : ∀ x, ψ (ι x) = x)
-    (hidx : ∀ y : M', PseudoInnerProductSpace.index (TangentSpace I' y) = 1)
+    (hidx : ∀ y : M', PseudoInnerProductSpace.coindex (TangentSpace I' y) = 1)
     (hT' : ∀ y, IsTimelike (T' y)) (hT : ∀ x, IsTimelike (T x))
-    (horient : ∀ x, pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x)) < 0) (p : M) :
+    (horient : ∀ x, 0 < pseudoInner ℝ (mfderiv I I' ι x (T x)) (T' (ι x))) (p : M) :
     ι '' causalFuture I T p = causalFuture I' T' (ι p) ∧
       ι '' causalPast I T p = causalPast I' T' (ι p) ∧
       ι '' chronologicalFuture I T p = chronologicalFuture I' T' (ι p) ∧
@@ -693,7 +697,7 @@ public section
 
 /-- Along a future causal segment of an isometrically immersed manifold, with
 `⟪dι v, t⟫ = ⟪v, T x⟫`, the ambient vector `ι γ(b) - ι γ(a)` is future causal relative to `t`. -/
-theorem IsFutureCausalCurve.isFutureCausal_sub (hW : PseudoInnerProductSpace.index W = 1)
+theorem IsFutureCausalCurve.isFutureCausal_sub (hW : PseudoInnerProductSpace.coindex W = 1)
     (ht : IsTimelike t)
     {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
     (hT : ∀ x (v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x v) t = pseudoInner ℝ v (T x))
@@ -701,9 +705,9 @@ theorem IsFutureCausalCurve.isFutureCausal_sub (hW : PseudoInnerProductSpace.ind
   let u : ℝ → W := fun s ↦ mvfderiv I ι (γ s) (velocity I γ s).2
   have hu (s : ℝ) (hs : s ∈ Icc a b) : IsFutureCausal t (u s) := by
     have hv := h.2.2 s hs
-    have hut : pseudoInner ℝ (u s) t < 0 := (hT (γ s) _).trans_lt hv.2
+    have hut : 0 < pseudoInner ℝ (u s) t := hv.2.trans_eq (hT (γ s) _).symm
     refine ⟨⟨?_, fun h0 ↦ ?_⟩, hut⟩
-    · exact (hι.inner_mvfderiv (γ s) _ _).trans_le hv.1.1
+    · exact hv.1.1.trans_eq (hι.inner_mvfderiv (γ s) _ _).symm
     · rw [h0, pseudoInner_zero_left] at hut
       exact lt_irrefl _ hut
   have hd (s : ℝ) : HasDerivAt (ι ∘ γ) (u s) s :=
@@ -723,31 +727,31 @@ theorem IsFutureCausalCurve.isFutureCausal_sub (hW : PseudoInnerProductSpace.ind
       pseudoInnerSL (𝕜 := ℝ) w (ι (γ b)) - pseudoInnerSL (𝕜 := ℝ) w (ι (γ a)) := by
     rw [pseudoInner_sub_right, PseudoInnerProductSpace.pseudoInnerSL_apply,
       PseudoInnerProductSpace.pseudoInnerSL_apply]
-  -- `⟪w, Δ⟫ ≤ 0` for every future causal `w`
-  have hle (w : W) (hw : IsFutureCausal t w) : pseudoInner ℝ (ι (γ b) - ι (γ a)) w ≤ 0 := by
-    have hanti := antitoneOn_of_deriv_nonpos (convex_Icc a b) (hcont w)
+  -- `0 ≤ ⟪Δ, w⟫` for every future causal `w`
+  have hle (w : W) (hw : IsFutureCausal t w) : 0 ≤ pseudoInner ℝ (ι (γ b) - ι (γ a)) w := by
+    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc a b) (hcont w)
       (fun s _ ↦ (hpair w s).differentiableAt.differentiableWithinAt) (fun s hs ↦ by
         rw [interior_Icc] at hs
         rw [(hpair w s).deriv, real_pseudoInner_comm]
-        exact (hu s (Ioo_subset_Icc_self hs)).inner_nonpos hW ht hw) hab hba h.1.le
+        exact (hu s (Ioo_subset_Icc_self hs)).inner_nonneg hW ht hw) hab hba h.1.le
     rw [real_pseudoInner_comm, hΔ]
     linarith
-  -- `⟪t, Δ⟫ < 0`
-  have hlt : pseudoInner ℝ (ι (γ b) - ι (γ a)) t < 0 := by
-    have hanti := strictAntiOn_of_deriv_neg (convex_Icc a b) (hcont t) (fun s hs ↦ by
+  -- `0 < ⟪Δ, t⟫`
+  have hlt : 0 < pseudoInner ℝ (ι (γ b) - ι (γ a)) t := by
+    have hmono := strictMonoOn_of_deriv_pos (convex_Icc a b) (hcont t) (fun s hs ↦ by
         rw [interior_Icc] at hs
         rw [(hpair t s).deriv, real_pseudoInner_comm]
         exact (hu s (Ioo_subset_Icc_self hs)).2) hab hba h.1
     rw [real_pseudoInner_comm, hΔ]
     linarith
-  refine ⟨⟨inner_self_nonpos_of_forall_inner_nonpos ht hle, fun h0 ↦ ?_⟩, hlt⟩
+  refine ⟨⟨inner_self_nonneg_of_forall_inner_nonneg ht hle, fun h0 ↦ ?_⟩, hlt⟩
   rw [h0, pseudoInner_zero_left] at hlt
   exact lt_irrefl _ hlt
 
 /-- Along a future timelike segment of an isometrically immersed manifold, with
 `⟪dι v, t⟫ = ⟪v, T x⟫`, the ambient vector `Δ = ι γ(b) - ι γ(a)` is future timelike relative to
-`t`: it is future causal, and `⟪Δ, ι ∘ γ⟫` decreases strictly, the velocity being timelike. -/
-theorem IsFutureTimelikeCurve.isFutureTimelike_sub (hW : PseudoInnerProductSpace.index W = 1)
+`t`: it is future causal, and `⟪Δ, ι ∘ γ⟫` increases strictly, the velocity being timelike. -/
+theorem IsFutureTimelikeCurve.isFutureTimelike_sub (hW : PseudoInnerProductSpace.coindex W = 1)
     (ht : IsTimelike t) {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
     (hT : ∀ x (v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x v) t = pseudoInner ℝ v (T x))
     (h : IsFutureTimelikeCurve I T γ a b) : IsFutureTimelike t (ι (γ b) - ι (γ a)) := by
@@ -757,15 +761,15 @@ theorem IsFutureTimelikeCurve.isFutureTimelike_sub (hW : PseudoInnerProductSpace
       one_ne_zero) ((h.2.1 s).mdifferentiableAt one_ne_zero))
   have hu (s : ℝ) (hs : s ∈ Icc a b) :
       IsFutureTimelike t (mvfderiv I ι (γ s) (velocity I γ s).2) :=
-    ⟨(hι.inner_mvfderiv (γ s) _ _).trans_lt (h.2.2 s hs).1,
-      (hT (γ s) _).trans_lt (h.2.2 s hs).2⟩
-  have hanti := strictAntiOn_of_deriv_neg (convex_Icc a b)
+    ⟨(h.2.2 s hs).1.trans_eq (hι.inner_mvfderiv (γ s) _ _).symm,
+      (h.2.2 s hs).2.trans_eq (hT (γ s) _).symm⟩
+  have hmono := strictMonoOn_of_deriv_pos (convex_Icc a b)
     (fun s _ ↦ (hd s).continuousAt.continuousWithinAt) fun s hs ↦ by
       rw [interior_Icc] at hs
       rw [(hd s).deriv, PseudoInnerProductSpace.pseudoInnerSL_apply, real_pseudoInner_comm]
-      exact (hu s (Ioo_subset_Icc_self hs)).isFutureCausal.inner_neg_of_isTimelike hW ht
+      exact (hu s (Ioo_subset_Icc_self hs)).isFutureCausal.inner_pos_of_isTimelike hW ht
         (hu s (Ioo_subset_Icc_self hs)).1 hΔ
-  have hlt := hanti (left_mem_Icc.2 h.1.le) (right_mem_Icc.2 h.1.le) h.1
+  have hlt := hmono (left_mem_Icc.2 h.1.le) (right_mem_Icc.2 h.1.le) h.1
   simp only [Function.comp_apply, PseudoInnerProductSpace.pseudoInnerSL_apply] at hlt
   refine ⟨?_, hΔ.2⟩
   rw [IsTimelike, pseudoInner_sub_right]
@@ -784,7 +788,7 @@ theorem isFutureCausalCurve_of_hasDerivAt {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
   have e : mvfderiv I ι (γ s) (velocity I γ s).2 = u s :=
     (hasDerivAt_comp_velocity ((hι.contMDiffAt (γ s) (n := 1) (by simp)).mdifferentiableAt
       one_ne_zero) ((hγ s).mdifferentiableAt one_ne_zero)).unique (hd s hs)
-  have hT' : pseudoInner ℝ (velocity I γ s).2 (T (γ s)) < 0 := by
+  have hT' : 0 < pseudoInner ℝ (velocity I γ s).2 (T (γ s)) := by
     have h1 := hT (γ s) (velocity I γ s).2
     rw [e] at h1
     exact h1 ▸ (hu s hs).2
@@ -799,7 +803,7 @@ theorem isFutureCausalCurve_of_hasDerivAt {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
 /-- The causal future lies in the ambient future cone: for an isometric immersion `ι` into a
 Lorentz vector space with `⟪dι v, t⟫ = ⟪v, T x⟫`, `p ≤ q` implies that `ι q - ι p` is future causal
 or zero. -/
-theorem CausalRel.eq_or_isFutureCausal_sub (hW : PseudoInnerProductSpace.index W = 1)
+theorem CausalRel.eq_or_isFutureCausal_sub (hW : PseudoInnerProductSpace.coindex W = 1)
     (ht : IsTimelike t)
     {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
     (hT : ∀ x (v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x v) t = pseudoInner ℝ v (T x))
@@ -817,7 +821,7 @@ theorem CausalRel.eq_or_isFutureCausal_sub (hW : PseudoInnerProductSpace.index W
 /-- The chronological future lies in the ambient open future timecone: for an isometric
 immersion `ι` into a Lorentz vector space with `⟪dι v, t⟫ = ⟪v, T x⟫`, `p ≪ q` implies that
 `ι q - ι p` is future timelike. -/
-theorem ChronoRel.isFutureTimelike_sub (hW : PseudoInnerProductSpace.index W = 1)
+theorem ChronoRel.isFutureTimelike_sub (hW : PseudoInnerProductSpace.coindex W = 1)
     (ht : IsTimelike t) {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
     (hT : ∀ x (v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x v) t = pseudoInner ℝ v (T x))
     (h : ChronoRel I T p q) : IsFutureTimelike t (ι q - ι p) := by
@@ -874,7 +878,7 @@ theorem isFutureTimelikeCurve_lineMap {p v : W} (hv : IsFutureTimelike t v) :
 
 /-- Causality of a Lorentz vector space (O'Neill, p. 402): `p ≤ q` exactly when `q = p` or `q - p`
 is future causal. -/
-theorem causalRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht : IsTimelike t)
+theorem causalRel_vectorSpace_iff (hW : PseudoInnerProductSpace.coindex W = 1) (ht : IsTimelike t)
     {p q : W} :
     CausalRel 𝓘(ℝ, W) (fun _ ↦ t) p q ↔ q = p ∨ IsFutureCausal t (q - p) := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -891,7 +895,7 @@ theorem causalRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht
 
 /-- The chronological future of a point of a Lorentz vector space is its open future timecone
 (O'Neill, p. 402): `p ≪ q` exactly when `q - p` is future timelike. -/
-theorem chronoRel_vectorSpace_iff (hW : PseudoInnerProductSpace.index W = 1) (ht : IsTimelike t)
+theorem chronoRel_vectorSpace_iff (hW : PseudoInnerProductSpace.coindex W = 1) (ht : IsTimelike t)
     {p q : W} : ChronoRel 𝓘(ℝ, W) (fun _ ↦ t) p q ↔ IsFutureTimelike t (q - p) :=
   ⟨fun h ↦ h.isFutureTimelike_sub hW ht (isIsometricImmersion_continuousLinearMap (W := W)
       (f := ContinuousLinearMap.id ℝ W) fun _ _ ↦ rfl) fun x v ↦

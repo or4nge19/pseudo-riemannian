@@ -12,8 +12,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemma
 
 For inner product spaces `F` and `G`, the form `⟪(f, g), (f', g')⟫ = ⟪f, f'⟫ - ⟪g, g'⟫` is a
 pseudo-inner product on `F × G` of coindex `finrank ℝ F` and index `finrank ℝ G`, so every
-signature occurs. With `G := ℝ` it is Lorentzian; `F := EuclideanSpace ℝ (Fin 3)`, `G := ℝ` is
-Minkowski space with the time direction negative.
+signature occurs. With `F := ℝ` it is Lorentzian, of coindex one; `F := ℝ`,
+`G := EuclideanSpace ℝ (Fin 3)` is Minkowski space with the time direction positive, and the
+swapped model `F := EuclideanSpace ℝ (Fin 3)`, `G := ℝ` is Minkowski space in O'Neill's
+convention.
 
 ## Main definitions
 

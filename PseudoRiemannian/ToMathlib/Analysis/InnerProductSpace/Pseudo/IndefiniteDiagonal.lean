@@ -20,9 +20,10 @@ with `η = LieAlgebra.Orthogonal.indefiniteDiagonal p q ℝ`: `Matrix.toBilin' �
 `PseudoInnerProductSpace.ofBilinForm`. It is the model space of the indefinite orthogonal group:
 `A ∈ Matrix.indefiniteOrthogonalGroup p q ℝ` exactly when `x ↦ A x` preserves the form, and
 `X ∈ LieAlgebra.Orthogonal.so' p q ℝ` exactly when `x ↦ X x` is skew-adjoint for it, both in
-Mathlib's language of bilinear forms (`LinearMap.IsOrthogonal`,
-`LinearMap.IsSkewAdjoint`). Its signature is `(card p, card q)`, so `q = Unit` is Minkowski space
-in the convention `(-, +, …, +)`, the ambient space of de Sitter space.
+Mathlib's language of bilinear forms (`LinearMap.IsOrthogonal`, `LinearMap.IsSkewAdjoint`). Its
+signature is `(card p, card q)`, so `p = Unit` is Minkowski space in the convention `(+, -, …, -)`
+of `PseudoRiemannian.IsLorentzian`, and `q = Unit` is Minkowski space in O'Neill's convention
+`(-, +, …, +)`, the ambient space of de Sitter space there.
 
 The structure is a `def`, used through `letI` or `attribute [local instance]` as
 `PseudoInnerProductSpace.prodDiff` is: `p ⊕ q → ℝ` carries no inner product, so no diamond arises,
@@ -136,7 +137,8 @@ theorem coindex_ofIndefiniteDiagonal : coindex (p ⊕ q → ℝ) = Fintype.card 
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).1
 
 variable (p q) in
-/-- The form of signature `(p, q)` has index `card q`; for `q = Unit` it is Lorentzian. -/
+/-- The form of signature `(p, q)` has index `card q`; for `q = Unit` it is Lorentzian in
+O'Neill's convention `(-, +, …, +)`. -/
 theorem index_ofIndefiniteDiagonal : index (p ⊕ q → ℝ) = Fintype.card q :=
   (coindex_ofIndefiniteDiagonal_and_index_ofIndefiniteDiagonal p q).2
 

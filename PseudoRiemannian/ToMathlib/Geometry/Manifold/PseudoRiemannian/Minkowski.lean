@@ -12,12 +12,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lore
 # Vector spaces as pseudo-Riemannian manifolds, and Minkowski spacetime
 
 A vector space carrying a pseudo-inner product is a pseudo-Riemannian manifold over itself, with
-the constant metric `PseudoRiemannian.pseudoRiemannianMetricVectorSpace`. Its index at every point
-is the index of the form, so it is Lorentzian exactly when that index is `1`.
+the constant metric `PseudoRiemannian.pseudoRiemannianMetricVectorSpace`. Its index and coindex
+at every point are those of the form, so it is Lorentzian exactly when that coindex is `1`.
 
-Applied to `PseudoInnerProductSpace.prodDiff F ℝ`, the form `⟪x, x'⟫ - t t'` on `F × ℝ`, this
+Applied to `PseudoInnerProductSpace.prodDiff ℝ F`, the form `t t' - ⟪x, x'⟫` on `ℝ × F`, this
 gives Minkowski spacetime over an arbitrary finite-dimensional inner product space `F`, of
-signature `(-, +, …, +)`; `F := EuclideanSpace ℝ (Fin 3)` gives four-dimensional Minkowski
+signature `(+, -, …, -)`; `F := EuclideanSpace ℝ (Fin 3)` gives four-dimensional Minkowski
 spacetime. These are the witnesses that `PseudoRiemannian.IsLorentzian` is inhabited.
 
 ## Main definitions
@@ -27,10 +27,11 @@ spacetime. These are the witnesses that `PseudoRiemannian.IsLorentzian` is inhab
 
 ## Main statements
 
-* `PseudoRiemannian.index_vectorSpace`: the index of the constant metric is the index of the form.
-* `PseudoRiemannian.isLorentzian_vectorSpace`: a form of index `1` makes the vector space
+* `PseudoRiemannian.index_vectorSpace`, `PseudoRiemannian.coindex_vectorSpace`: the index and
+  coindex of the constant metric are those of the form.
+* `PseudoRiemannian.isLorentzian_vectorSpace`: a form of coindex `1` makes the vector space
   Lorentzian.
-* `PseudoRiemannian.isLorentzian_prodDiff`: Minkowski spacetime `F × ℝ` is Lorentzian.
+* `PseudoRiemannian.isLorentzian_prodDiff`: Minkowski spacetime `ℝ × F` is Lorentzian.
 
 ## Tags
 
@@ -59,10 +60,13 @@ attribute [local instance] tangentPseudoInnerProductSpace
 the index of the form. -/
 lemma index_vectorSpace (x : V) : index 𝓘(ℝ, V) x = PseudoInnerProductSpace.index V := rfl
 
-/-- A vector space whose pseudo-inner product has index one is a Lorentzian manifold. -/
-lemma isLorentzian_vectorSpace (h : PseudoInnerProductSpace.index V = 1) :
+/-- The coindex of the constant metric is the coindex of the form. -/
+lemma coindex_vectorSpace (x : V) : coindex 𝓘(ℝ, V) x = PseudoInnerProductSpace.coindex V := rfl
+
+/-- A vector space whose pseudo-inner product has coindex one is a Lorentzian manifold. -/
+lemma isLorentzian_vectorSpace (h : PseudoInnerProductSpace.coindex V = 1) :
     IsLorentzian 𝓘(ℝ, V) V :=
-  ⟨fun x ↦ (index_vectorSpace V x).trans h⟩
+  ⟨fun x ↦ (coindex_vectorSpace V x).trans h⟩
 
 end VectorSpace
 
@@ -74,11 +78,11 @@ attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerPr
 
 /-- Minkowski spacetime is a Lorentzian manifold.
 
-The underlying vector space is `F × ℝ` with the form `⟪x, x'⟫ - t t'`, whose index is
-`Module.finrank ℝ ℝ = 1` by `PseudoInnerProductSpace.index_prodDiff`. Taking
+The underlying vector space is `ℝ × F` with the form `t t' - ⟪x, x'⟫`, whose coindex is
+`Module.finrank ℝ ℝ = 1` by `PseudoInnerProductSpace.coindex_prodDiff`. Taking
 `F := EuclideanSpace ℝ (Fin 3)` gives four-dimensional spacetime. -/
-lemma isLorentzian_prodDiff : IsLorentzian 𝓘(ℝ, F × ℝ) (F × ℝ) :=
-  isLorentzian_vectorSpace (F × ℝ) (by rw [index_prodDiff]; simp)
+lemma isLorentzian_prodDiff : IsLorentzian 𝓘(ℝ, ℝ × F) (ℝ × F) :=
+  isLorentzian_vectorSpace (ℝ × F) (by rw [coindex_prodDiff]; simp)
 
 end Minkowski
 

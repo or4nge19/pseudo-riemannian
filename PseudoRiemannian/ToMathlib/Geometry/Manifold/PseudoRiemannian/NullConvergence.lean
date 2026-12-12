@@ -18,7 +18,7 @@ convergence condition. Adding a multiple of the metric does not change it, so Ei
 `G + Λ g = κ T` on a null `v` reads `Ric(v, v) = κ T(v, v)`, with no scalar curvature and no
 cosmological term, and for `κ > 0` the two conditions are equivalent, for every `Λ` and in every
 dimension. A perfect fluid with timelike velocity satisfies the null energy condition iff
-`ρ + p ≥ 0` (in index one, given a nonzero null vector), and a minimally coupled scalar field
+`ρ + p ≥ 0` (in coindex one, given a nonzero null vector), and a minimally coupled scalar field
 satisfies it for every potential.
 With the null Raychaudhuri equation on the screen this gives the Raychaudhuri inequality
 `θ' ≤ -θ² / d` of a twist-free null geodesic congruence and the optical equation with a
@@ -112,14 +112,14 @@ theorem nonnegOnNullCone_perfectFluid_iff {ρ p : M → ℝ} {U : Π x : M, Tang
         (mul_nonneg hp (mul_self_nonneg (pseudoInner ℝ (U x) v)))
     · simp [perfectFluid_apply, hv, ho v hv]
 
-/-- In index one, given a nonzero null vector, a perfect fluid with timelike velocity satisfies
+/-- In coindex one, given a nonzero null vector, a perfect fluid with timelike velocity satisfies
 the null energy condition iff `ρ + p ≥ 0`. -/
 theorem nonnegOnNullCone_perfectFluid_iff_of_timelike {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
-    (hind : index (TangentSpace I x) = 1) (hU : IsTimelike (U x))
+    (hind : coindex (TangentSpace I x) = 1) (hU : IsTimelike (U x))
     {l : TangentSpace I x} (hl : IsNull l) :
     NonnegOnNullCone (perfectFluid ρ p U x) ↔ 0 ≤ ρ x + p x := by
   rw [nonnegOnNullCone_perfectFluid_iff, or_iff_left]
-  exact fun h ↦ IsTimelike.inner_ne_zero hind hU ⟨hl.1.le, hl.2⟩ (h l hl.1)
+  exact fun h ↦ IsTimelike.inner_ne_zero hind hU hl.isCausal (h l hl.1)
 
 /-- A minimally coupled real scalar field obeys the null energy condition for every potential. -/
 theorem nonnegOnNullCone_scalarFieldStress [FiniteDimensional ℝ E] (φ : M → ℝ) (V : ℝ → ℝ) :
@@ -140,7 +140,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1] {Λ κ : ℝ} {x : M}
 
-/-- On the positive Lorentzian screen a twist-free geodesic congruence obeys the
+/-- On the negative definite Lorentzian screen a twist-free geodesic congruence obeys the
 Raychaudhuri differential inequality. Equality at a point detects isotropic deformation
 and vanishing null Ricci curvature there. At screen dimension `d = 0` both `θ² / d` and `θ / d`
 are Lean's junk value `x / 0 = 0`; the statement then holds because `θ = 0`. -/
@@ -149,7 +149,7 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
     {X : Π y : M, TangentSpace I y} (hm : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
     (hX : CMDiffAt 2 (T% X) x) (hg : ∀ᶠ y in 𝓝 x, cov X y (X y) = 0)
     (hn : ∀ᶠ y in 𝓝 x, pseudoInner ℝ (X y) (X y) = 0) (hx : X x ≠ 0)
-    (hind : PseudoInnerProductSpace.index (TangentSpace I x) = 1)
+    (hind : PseudoInnerProductSpace.coindex (TangentSpace I x) = 1)
     (hRic : 0 ≤ cov.ricci x (X x) (X x)) :
     let B := opticalEndomorphism hm (hX.mdifferentiableAt two_ne_zero) hn
       (hg.self_of_nhds ▸ Submodule.zero_mem _)
@@ -161,9 +161,10 @@ theorem raychaudhuri_nullScreen_le [IsContMDiffPseudoRiemannianBundle I 1 E
       (θ' = -(θ ^ 2 / d) ↔ B = (θ / d) • 1 ∧ cov.ricci x (X x) (X x) = 0) := by
   intro B d θ θ' hb
   have h := raychaudhuri_nullScreen hm ht hX hg hn
-  have hp := PseudoInnerProductSpace.posDef_screenMetric hind ⟨hn.self_of_nhds, hx⟩
-  have hs := PseudoInnerProductSpace.toBilinForm_isSymm.orthogonalQuotient (ℝ ∙ X x)
-  have hh := LinearMap.BilinForm.trace_sq_div_le_trace_pow_two hs hp hb
+  have hp := PseudoInnerProductSpace.posDef_neg_screenMetric hind ⟨hn.self_of_nhds, hx⟩
+  have hs := (PseudoInnerProductSpace.toBilinForm_isSymm.orthogonalQuotient (ℝ ∙ X x)).neg
+  have hh := LinearMap.BilinForm.trace_sq_div_le_trace_pow_two hs hp
+    fun v w ↦ congrArg Neg.neg (hb v w)
   change θ = LinearMap.trace ℝ _ B ∧ θ' = -LinearMap.trace ℝ _ (B ^ 2) - _ at h
   change (LinearMap.trace ℝ _ B) ^ 2 / d ≤ _ ∧
     ((LinearMap.trace ℝ _ B) ^ 2 / d = _ ↔ _) at hh

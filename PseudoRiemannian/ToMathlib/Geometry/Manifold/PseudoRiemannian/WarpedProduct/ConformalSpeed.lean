@@ -11,14 +11,20 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 /-!
 # The causal speed bound in a round Robertson–Walker metric
 
-On the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)` and the round sphere `Sⁿ ⊆ V`,
-time-oriented by `∂_t`, the velocity of a differentiable curve `(t(s), x(s))` is future causal iff
-`t' > 0` and `f(t)² ‖x'‖² ≤ t'²`, where `x'` is computed in `V`: in conformal time `η` the angular
-speed is at most one.
+On the warped product `g` of a time axis `(J, -dt²)` and the round sphere `Sⁿ ⊆ V`, `J ×_f Sⁿ`,
+time-oriented by `∂_t`, the velocity of a differentiable curve `(t(s), x(s))` is future causal for
+the spacetime metric `-g = dt² - f² g_{Sⁿ}` iff `t' > 0` and `f(t)² ‖x'‖² ≤ t'²`, where `x'` is
+computed in `V`: in conformal time `η` the angular speed is at most one.
 
 ## Main statements
 
 * `PseudoRiemannian.RobertsonWalker.isFutureCausal_velocity_iff`: the causal speed bound.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`. The
+warped product `g` is O'Neill's, and the causal predicates are those of the spacetime metric `-g`
+(`PseudoRiemannian.negMetric`), so that their physical meaning is his.
 
 ## Tags
 
@@ -39,15 +45,17 @@ local notation "Iₜ" => 𝓘(ℝ, ℝ)
 local notation "Iₛ" => 𝓡 n
 local notation "Iₘ" => (ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 n))
 
-/-- For any differentiable curve in a round Robertson–Walker metric, the velocity is
-future causal exactly when coordinate time increases and the spatial speed obeys the
+/-- For any differentiable curve in a round Robertson–Walker metric `g`, the velocity is
+future causal for `-g` exactly when coordinate time increases and the spatial speed obeys the
 bound in conformal time. The spatial speed is computed in the ambient inner product space. -/
 theorem isFutureCausal_velocity_iff {f : J → ℝ}
     [∀ p : J × S, PseudoInnerProductSpace ℝ (TangentSpace Iₘ p)]
     (hW : letI := (base J).toPseudoInnerProductSpace
       IsWarpedProduct Iₜ Iₛ S f)
     {γ : ℝ → J × S} {t : ℝ} (hγ : MDifferentiableAt 𝓘(ℝ) Iₘ γ t) :
-    PseudoInnerProductSpace.IsFutureCausal (liftB Iₜ Iₛ (unitTime J) (γ t)) (velocity Iₘ γ t).2 ↔
+    (letI := negMetric Iₘ (J × S);
+      PseudoInnerProductSpace.IsFutureCausal (liftB Iₜ Iₛ (unitTime J) (γ t))
+        (velocity Iₘ γ t).2) ↔
       0 < deriv (fun u ↦ ((γ u).1 : ℝ)) t ∧
         f (γ t).1 ^ 2 * ‖deriv (fun u ↦ ((γ u).2 : V)) t‖ ^ 2 ≤
           deriv (fun u ↦ ((γ u).1 : ℝ)) t ^ 2 := by
@@ -82,7 +90,8 @@ theorem isFutureCausal_velocity_iff {f : J → ℝ}
     rw [hW.inner_eq (γ t) v _, mfderiv_fst_liftB, mfderiv_snd_liftB,
       pseudoInner_zero_right, mul_zero, add_zero, inner_base, unitTime,
       ContinuousLinearEquiv.apply_symm_apply, timeForm_apply, mul_one, ← hb']
-  change PseudoInnerProductSpace.IsFutureCausal _ v ↔ _
+  change (letI := negMetric Iₘ (J × S); PseudoInnerProductSpace.IsFutureCausal _ v) ↔ _
+  rw [PseudoInnerProductSpace.isFutureCausal_rescale_neg_iff]
   constructor
   · intro h
     exact ⟨by linarith [h.2], by linarith [h.1.1]⟩

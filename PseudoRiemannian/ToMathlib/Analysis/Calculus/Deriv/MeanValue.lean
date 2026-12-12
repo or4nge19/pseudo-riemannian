@@ -14,13 +14,15 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 A function with a derivative at every point of `[a, c]`, nonpositive on `(a, c)`, is antitone on
 `[a, c]`. A continuous function that drops below its initial value arbitrarily close to the left
 endpoint, and has no critical point below that value, is strictly antitone on the whole interval;
-the proof uses a compact minimum and Fermat's theorem, with no continuity of the derivative.
+the proof uses a compact minimum and Fermat's theorem, with no continuity of the derivative. The
+mirror statement, for a function that rises above its initial value, follows by negation.
 
 ## Main statements
 
 * `antitoneOn_Icc_of_hasDerivAt`: Mathlib's `antitoneOn_of_hasDerivWithinAt_nonpos` on `[a, c]`,
   with `HasDerivAt` on the closed interval.
 * `strictAntiOn_of_deriv_ne_zero_of_frequently_lt`: no turning below the initial value.
+* `strictMonoOn_of_deriv_ne_zero_of_frequently_gt`: no turning above the initial value.
 -/
 
 public section
@@ -83,3 +85,16 @@ theorem strictAntiOn_of_deriv_ne_zero_of_frequently_lt {f f' : ℝ → ℝ} {a b
   · intro x hx
     rw [interior_Icc] at hx
     exact (hneg x hx).2
+
+/-- No turning above the initial value. If a continuous function increases arbitrarily
+close to the left endpoint and has no critical point above its initial value, it strictly
+increases on the whole interval. Differentiability is needed only above that value. -/
+theorem strictMonoOn_of_deriv_ne_zero_of_frequently_gt {f f' : ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousOn f (Icc a b))
+    (ha : ∃ᶠ x in nhdsWithin a (Ioi a), f a < f x)
+    (hd : ∀ x ∈ Ioo a b, f a < f x → HasDerivAt f (f' x) x ∧ f' x ≠ 0) :
+    StrictMonoOn f (Icc a b) := by
+  have h := strictAntiOn_of_deriv_ne_zero_of_frequently_lt (f := -f) (f' := -f') hf.neg
+    (ha.mono fun x hx ↦ neg_lt_neg hx) fun x hx hlt ↦
+      ⟨(hd x hx (neg_lt_neg_iff.mp hlt)).1.neg, neg_ne_zero.mpr (hd x hx (neg_lt_neg_iff.mp hlt)).2⟩
+  exact fun x hx y hy hxy ↦ neg_lt_neg_iff.mp (h hx hy hxy)

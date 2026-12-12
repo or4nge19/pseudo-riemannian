@@ -13,8 +13,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 /-!
 # Causality in spatially closed Robertson–Walker metrics
 
-Let `J ×_f Sⁿ` be the warped product of a time axis `(J, -dt²)` and the round sphere `Sⁿ`,
-time-oriented by `∂_t`, with `η` a conformal time (`η' = 1 / f`). Along the causal relation the
+Let `g` be the warped product `J ×_f Sⁿ` of a time axis `(J, -dt²)` and the round sphere `Sⁿ`,
+and consider the spacetime `-g = dt² - f² g_{Sⁿ}`, time-oriented by `∂_t`, with `η` a conformal
+time (`η' = 1 / f`). Along the causal relation the
 angular separation is bounded by the elapsed conformal time, and when `J` is an interval and
 `n ≥ 1` this bound characterizes the causal relation: `(u, x)` causally precedes `(v, y)` iff
 `arccos ⟪x, y⟫ ≤ η v - η u`. Nothing is assumed of the scale `f` beyond positivity, so the
@@ -28,6 +29,12 @@ statement covers expanding, contracting and static metrics on bounded or unbound
   by elapsed conformal time along the causal relation.
 * `PseudoRiemannian.RobertsonWalker.causalRel_iff_arccos_inner_le`: the causal relation of a round
   Robertson–Walker metric.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`. The
+warped product `g` is O'Neill's Robertson–Walker metric, and the causal relation is that of `-g`
+(`PseudoRiemannian.negMetric`).
 
 ## References
 
@@ -73,22 +80,26 @@ variable {f : J → ℝ} [∀ p : J × Metric.sphere (0 : V) 1,
 
 include hW hη hηC
 
-/-- Angular separation is bounded by elapsed conformal time along the causal relation. -/
+/-- Angular separation is bounded by elapsed conformal time along the causal relation of `-g`.
+-/
 theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
-    (hc : CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y)) :
+    (hc : letI := negMetric Iₘ (J × S)
+      CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y)) :
     arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
   let _ := (base J).toPseudoInnerProductSpace
+  have hW' := hW.negMetric
   have hy : ‖(y : V)‖ = 1 := by simp
-  have hF (p : S) (w : TangentSpace Iₛ p) : 0 ≤ pseudoInner ℝ w w := by
+  have hF (p : S) (w : TangentSpace Iₛ p) :
+      (letI := negMetric Iₛ S; pseudoInner ℝ w w) ≤ 0 := by
     have h1 : pseudoInner ℝ w w = inner ℝ (mvfderiv Iₛ ((↑) : S → V) p w)
         (mvfderiv Iₛ ((↑) : S → V) p w) :=
       (isQuadricImmersion_coe_sphere (V := V) (n := n)).inner_metric p w w
-    rw [h1]
+    rw [PseudoInnerProductSpace.inner_rescale, h1, neg_one_mul, neg_nonpos]
     exact real_inner_self_nonneg
   have hdτ (b : J) (v : TangentSpace 𝓘(ℝ, ℝ) b)
-      (hv : PseudoInnerProductSpace.IsFutureCausal (unitTime J b) v) :
+      (hv : letI := negMetric Iₜ J; PseudoInnerProductSpace.IsFutureCausal (unitTime J b) v) :
       0 ≤ mvfderiv 𝓘(ℝ, ℝ) (η ∘ Subtype.val) b v ∧
-        -pseudoInner ℝ v v ≤ f b ^ 2 *
+        (letI := negMetric Iₜ J; pseudoInner ℝ v v) ≤ f b ^ 2 *
           mvfderiv 𝓘(ℝ, ℝ) (η ∘ Subtype.val) b v ^ 2 := by
     set cv := tangentSpaceCastModel 𝓘(ℝ, ℝ) b v
     have hsb := hW.pos b
@@ -96,22 +107,26 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
       rw [Opens.mvfderiv_comp_val, (hη b).hasFDerivAt.fderiv]
       simp [cv, mul_comm]
     have hvT := hv.2
-    rw [inner_base, unitTime,
+    rw [PseudoInnerProductSpace.inner_rescale, inner_base, unitTime,
       ContinuousLinearEquiv.apply_symm_apply, timeForm_apply] at hvT
     have hcv : 0 < cv := by simpa [cv] using hvT
-    rw [hd, inner_base, timeForm_apply]
+    rw [hd, PseudoInnerProductSpace.inner_rescale, inner_base, timeForm_apply]
     refine ⟨mul_nonneg (inv_pos.mpr hsb).le hcv.le, le_of_eq ?_⟩
-    field_simp
-    rfl
+    rw [mul_pow, ← mul_assoc, inv_pow, mul_inv_cancel₀ (pow_ne_zero 2 hsb.ne')]
+    ring
   have hbound (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) :
       arccos (c * inner ℝ (y : V) (x : V)) - arccos c ≤
         η v - η u := by
     have hc' : |c| < 1 := by rw [abs_of_pos hc0]; exact hc1
-    have key := hW.causalRel_le (TB := unitTime J)
-      (τ := η ∘ Subtype.val)
-      (ζ := fun z : S ↦ arccos (c * inner ℝ (y : V) (z : V))) hηC
-      ((contMDiff_arccos_inner_sphere (y : V) hy hc').of_le (by simp)) hF
-      (mvfderiv_arccos_inner_sphere_sq_le (y : V) hy hc') hdτ hc
+    have hdζ (p : S) (w : TangentSpace Iₛ p) :
+        mvfderiv Iₛ (fun z : S ↦ arccos (c * inner ℝ (y : V) (z : V))) p w ^ 2 ≤
+          -(letI := negMetric Iₛ S; pseudoInner ℝ w w) := by
+      simpa only [PseudoInnerProductSpace.inner_rescale, neg_one_mul, neg_neg] using
+        mvfderiv_arccos_inner_sphere_sq_le (y : V) hy hc' p w
+    have key := (letI := negMetric Iₜ J; letI := negMetric Iₛ S; letI := negMetric Iₘ (J × S)
+      hW'.causalRel_le (TB := unitTime J) (τ := η ∘ Subtype.val)
+        (ζ := fun z : S ↦ arccos (c * inner ℝ (y : V) (z : V))) hηC
+        ((contMDiff_arccos_inner_sphere (y : V) hy hc').of_le (by simp)) hF hdζ hdτ hc)
     simp only [Function.comp_apply, real_inner_self_eq_norm_sq, hy, one_pow, mul_one] at key
     linarith
   have hlim : Tendsto (fun c : ℝ ↦ arccos (c * inner ℝ (y : V) (x : V)) - arccos c) (𝓝[<] 1)
@@ -123,10 +138,11 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
   filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with c hc
   exact hbound c hc.1 hc.2
 
-/-- Exact causal order on a round Robertson–Walker spacetime over any open time interval. -/
+/-- Exact causal order on a round Robertson–Walker spacetime `-g` over any open time interval. -/
 theorem causalRel_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < Module.rank ℝ V)
     {u v : J} {x y : S} :
-    CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y) ↔
+    (letI := negMetric Iₘ (J × S);
+      CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y)) ↔
       arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
   let _ := (base J).toPseudoInnerProductSpace
   refine ⟨arccos_inner_le_of_causalRel hW hη hηC, fun had ↦ ?_⟩

@@ -44,6 +44,8 @@ theorem exists_flrw_not_causalRel :
         1 ≤ arccos ((x : EuclideanSpace ℝ (Fin 4)) 0) →
         ∀ (t : ℝ) (ht : t ∈ timeAxis t₁),
           letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3))
+            (timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
           ¬ CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
             (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
             ((⟨0, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := by

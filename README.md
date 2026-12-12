@@ -113,7 +113,10 @@ outside dimension two, for instance); Lorentzian and four-dimensional statements
 The curvature tensor is *R*(*X*, *Y*) = ∇<sub>*X*</sub>∇<sub>*Y*</sub> −
 ∇<sub>*Y*</sub>∇<sub>*X*</sub> − ∇<sub>[*X*, *Y*]</sub>, the negative of O'Neill's; Ricci and
 scalar curvature agree with his. The Laplacian is div grad, the d'Alembertian in Lorentzian
-signature. Lorentzian means index one, signature (−, +, …, +). A time orientation
+signature. Lorentzian means coindex one, signature (+, −, …, −), as in Physlib, and timelike
+means ⟪*v*, *v*⟫ > 0; O'Neill's statements, in the signature (−, +, …, +), transfer by *g* ↦ −*g*
+(`PseudoRiemannian.negMetric`), and the physics files keep their mostly-plus metrics and state
+their causal claims for −*g*. A time orientation
 (`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is defined only for
 Lorentzian metrics, and its causal relations depend only on its timecones. On the curved surface
 `dS₂` the tangential projection of the ambient time is one (`PseudoRiemannian.JT.ambientTime`):

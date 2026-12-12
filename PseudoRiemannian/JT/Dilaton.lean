@@ -63,8 +63,9 @@ continuation through the pulse.
 * `isSolutionOn_univ_zero_iff`, `isSolutionOn_zero_iff_existsUnique_dS2`: the vacuum dilatons on
   `dS₂`, or on a connected open subset, are `η (Y, X)` for a unique `Y` ([CK], (4.62)).
 * `isSolutionOn_zero_iff_existsUnique_comp`,
-  `exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`: on a Lorentzian surface with
-  `R = 2` the vacuum dilatons are locally `η (Y, Ψ ·)` along a local isometry `Ψ` to `dS₂`
+  `exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff`: on a surface with `R = 2` whose
+  metric `g` has index one (`-g` Lorentzian, the convention of `PseudoRiemannian.IsLorentzian`) the
+  vacuum dilatons are locally `η (Y, Ψ ·)` along a local isometry `Ψ` to `dS₂`
   (`exists_isometric_partialDiffeomorph_dS2_of_eventually`), `Y` unique on connected
   neighbourhoods.
 
@@ -680,13 +681,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
-/-- Vacuum dilatons on a Lorentzian surface with `R = 2` ([CK], (4.62), for abstract surfaces):
+/-- Vacuum dilatons on a surface of index one with `R = 2` ([CK], (4.62), for abstract surfaces):
 near a point `p` with `scal ≡ 2` around it, there is a `C^n` isometric
 partial diffeomorphism `Ψ` onto a neighbourhood of any prescribed `p' ∈ dS₂`, sending `p` to `p'`
 (`exists_isometric_partialDiffeomorph_dS2_of_eventually`), along which, on every connected
 open `V` in its source, the classical vacuum solutions are exactly the `C²` functions
 `φ = η (Y, Ψ ·)`, with `Y` unique (`isSolutionOn_zero_iff_existsUnique_comp`). -/
-theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff [IsLorentzian I M]
+theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff
+    [letI := negMetric I M; IsLorentzian I M]
     (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧

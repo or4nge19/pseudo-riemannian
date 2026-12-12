@@ -64,12 +64,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 /-- Every tangent space of a Lorentzian manifold of dimension at least two contains a nonzero
-null vector: a form of index one on a space of dimension at least two is indefinite
-(`PseudoInnerProductSpace.exists_isNull_of_index_eq_one`). -/
+null vector: a form of coindex one on a space of dimension at least two is indefinite
+(`PseudoInnerProductSpace.exists_isNull_of_coindex_eq_one`). -/
 theorem rank_le_one_or_forall_exists_isNull [FiniteDimensional ℝ E] [IsLorentzian I M] :
     Module.rank ℝ E ≤ 1 ∨ ∀ x : M, ∃ k : TangentSpace I x, IsNull k := by
   rcases le_or_gt 2 (finrank ℝ E) with h | h
-  · exact Or.inr fun x ↦ exists_isNull_of_index_eq_one (index_eq_one (I := I) x) h
+  · exact Or.inr fun x ↦ exists_isNull_of_coindex_eq_one (coindex_eq_one (I := I) x) h
   · left
     rw [← finrank_eq_rank]
     exact_mod_cast Nat.lt_succ_iff.mp h

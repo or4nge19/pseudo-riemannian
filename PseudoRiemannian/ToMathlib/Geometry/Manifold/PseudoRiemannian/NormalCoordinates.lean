@@ -163,8 +163,8 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
 
 /-- The radial **eikonal equation**: off the null cone, the absolute radius `ρ = √|Q|` has
 gradient `sign(Q) / ρ` times the radial vector and `⟪grad ρ, grad ρ⟫ = sign(Q)`, on the same
-ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is spacelike on
-`Q > 0` and timelike on `Q < 0`. -/
+ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is timelike on
+`Q > 0` and spacelike on `Q < 0`. -/
 theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : 2 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,

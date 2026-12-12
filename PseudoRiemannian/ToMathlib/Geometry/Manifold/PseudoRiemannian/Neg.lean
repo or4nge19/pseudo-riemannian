@@ -18,10 +18,10 @@ connection, by uniqueness: metric compatibility is invariant and torsion does no
 metric. Ricci depends only on the connection, scalar curvature is divided by `c`, and so the
 Einstein tensor is invariant. The cosmological term `Λ (c g)` is `(c Λ) g`.
 
-For `c = -1` this is the bridge between the `(-, +, …, +)` convention of `IsLorentzian` (index
-one) and the `(+, -, …, -)` convention (coindex one): negation exchanges index and coindex,
-`G(-g) = G(g)`, and `G + Λ (-g) = κ T` is `G - Λ g = κ T`. The same definitions serve both
-conventions.
+For `c = -1` this is the bridge between the `(+, -, …, -)` convention of `IsLorentzian`
+(coindex one) and O'Neill's `(-, +, …, +)` convention (index one): negation exchanges index and
+coindex, `G(-g) = G(g)`, and `G + Λ (-g) = κ T` is `G - Λ g = κ T`. The same definitions serve
+both conventions.
 
 The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
 `PseudoInnerProductSpace.neg` with their pairings, musical maps, traces and inertia indices, is in
@@ -49,6 +49,10 @@ The fibrewise linear algebra, `PseudoInnerProductSpace.rescale c` and
 * `CovariantDerivative.isEinsteinVacuum_rescaleMetric_iff`, `isEinsteinVacuum_negMetric_iff`,
   `satisfiesEinstein_rescaleMetric_iff`, `satisfiesEinstein_negMetric_iff`: the precise
   transformation of Einstein's equation.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## References
 
@@ -102,17 +106,17 @@ theorem coindex_negMetric (x : M) :
     QuadraticMap.ext fun v ↦ by simp
   exact (congrArg sigPos (h.trans hneg)).trans sigPos_neg
 
-/-- The two Lorentzian conventions agree: `-g` is Lorentzian in the `(-, +, …, +)` sense
-exactly when `g` has coindex one, the `(+, -, …, -)` sense. -/
+/-- The two Lorentzian conventions agree: `-g` is Lorentzian, of coindex one, exactly when `g`
+has index one, the `(-, +, …, +)` convention of O'Neill. -/
 theorem isLorentzian_negMetric_iff :
-    (letI := negMetric I M; IsLorentzian I M) ↔ ∀ x : M, coindex I x = 1 := by
+    (letI := negMetric I M; IsLorentzian I M) ↔ ∀ x : M, index I x = 1 := by
   constructor
   · intro h x
-    rw [← index_negMetric]
+    rw [← coindex_negMetric]
     exact h.1 x
   · intro h
-    have h' : ∀ x : M, (letI := negMetric I M; index I x) = 1 :=
-      fun x ↦ (index_negMetric x).trans (h x)
+    have h' : ∀ x : M, (letI := negMetric I M; coindex I x) = 1 :=
+      fun x ↦ (coindex_negMetric x).trans (h x)
     let _ := negMetric I M
     exact ⟨h'⟩
 

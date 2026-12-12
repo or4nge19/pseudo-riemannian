@@ -170,8 +170,8 @@ theorem _root_.Matrix.IndefiniteOrthogonalGroup.smul_mem_pseudosphere
   simpa [Matrix.toLin'_apply, Matrix.IndefiniteOrthogonalGroup.smul_def] using h
 
 /-- `O(p, q)` acts on the pseudospheres of signature `(p, q)` by isometries: the restriction
-of `x ↦ A x` is an isometry of the induced metric. For `q = Unit` and `c > 0` this is the Lorentz
-group acting on de Sitter space. -/
+of `x ↦ A x` is an isometry of the induced metric. For `q = Unit` and `c > 0`, or `p = Unit` and
+`c < 0`, this is the Lorentz group acting on de Sitter space. -/
 theorem isIsometricImmersion_indefiniteOrthogonalGroup
     (A : Matrix.indefiniteOrthogonalGroup p q ℝ) :
     IsIsometricImmersion (⟨pseudosphere.diffeomorphOfIsOrthogonal (c := c) n

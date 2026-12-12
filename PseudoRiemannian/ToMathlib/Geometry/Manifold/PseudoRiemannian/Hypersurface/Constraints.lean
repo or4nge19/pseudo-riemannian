@@ -22,10 +22,11 @@ signature:
 * `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)` (the contracted Codazzi equation),
 
 with `γ` the induced metric, `B` the second fundamental form in O'Neill's sign, and the scalar
-curvature, divergence and traces those of `γ` and its Levi-Civita connection. For a spacelike
-hypersurface (`ε = -1`) the right sides are the Hamiltonian and momentum constraint functions, so
-Einstein's equation `G + Λ g = κ T` implies the constraint equations of general relativity
-(Wald) for `(γ, B)`, with energy density `ρ = T(ν, ν)` and momentum density `j = -T(ν, dι ·)`.
+curvature, divergence and traces those of `γ` and its Levi-Civita connection. For `ε = -1`, a
+spacelike hypersurface in O'Neill's signature `(-, +, …, +)`, the right sides are the Hamiltonian
+and momentum constraint functions, so Einstein's equation `G + Λ g = κ T` implies the constraint
+equations of general relativity (Wald) for `(γ, B)`, with energy density `ρ = T(ν, ν)` and momentum
+density `j = -T(ν, dι ·)`.
 
 ## Main statements
 
@@ -335,10 +336,10 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
     momentumConstraint, sub_apply]
   ring
 
-/-- Einstein's equation implies the constraint equations on a spacelike hypersurface
-(`ε = -1`): if `G + Λ g = κ T` on `N`, the induced metric `γ` and the second fundamental form `B`
-of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and momentum density
-`j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
+/-- Einstein's equation implies the constraint equations on a hypersurface with `ε = -1`, spacelike
+in O'Neill's signature `(-, +, …, +)`: if `G + Λ g = κ T` on `N`, the induced metric `γ` and the
+second fundamental form `B` of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and
+momentum density `j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
 theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}

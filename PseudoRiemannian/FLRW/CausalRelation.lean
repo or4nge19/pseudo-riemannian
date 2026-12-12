@@ -33,6 +33,11 @@ data on every past cut that misses the deformation annulus.
 * `PseudoRiemannian.FLRW.IsFriedmannScale.deformedData_eq_of_causalCut_disjoint_annulus`: the
   deformed data are the FLRW data on every past cut disjoint from the annulus.
 
+## Conventions
+
+The metric `g` keeps O'Neill's signature `(-, +, +, +)`; the causal relation is that of the
+spacetime metric `-g` (`PseudoRiemannian.negMetric`), so that its physical meaning is unchanged.
+
 ## Tags
 
 FLRW, causal relation, conformal time, domain of dependence
@@ -62,6 +67,7 @@ theorem strictMonoOn_conformalTime : StrictMonoOn (conformalTime s t₀) (Ioi t�
 separation is at most the elapsed conformal time. Equality includes the null boundary. -/
 theorem causalRel_iff_arccos_inner_le {u v : timeAxis t₁} {x y : S³} :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (u,x) (v,y) ↔
       arccos (inner ℝ (y : E) (x : E)) ≤ conformalTime s t₀ v - conformalTime s t₀ u := by
   let _ := (flrwMetric h).toPseudoInnerProductSpace
@@ -77,6 +83,7 @@ theorem causalRel_iff_arccos_inner_le {u v : timeAxis t₁} {x y : S³} :
 applies to a slice later than the event, in which case the interval is empty. -/
 theorem angle_image_causalCut (u v : timeAxis t₁) (e x : S³) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     {a : ℝ | ∃ y : S³, CausalRel Iₘ
       (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (u,y) (v,x) ∧
       InnerProductGeometry.angle (e : E) y = a} =
@@ -96,6 +103,7 @@ theorem angle_image_causalCut (u v : timeAxis t₁) (e x : S³) :
 chosen cap center. The formula saturates at the antipode. -/
 theorem isGreatest_angle_causalCut {u v : timeAxis t₁} (huv : u ≤ v) (e x : S³) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     IsGreatest {a : ℝ | ∃ y : S³,
       CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (u,y) (v,x) ∧
         InnerProductGeometry.angle (e : E) y = a}
@@ -115,6 +123,7 @@ This includes the slice at the event time and cuts that reach the antipode. -/
 theorem causalCut_subset_openCap_iff {u v : timeAxis t₁} (huv : u ≤ v) (e x : S³) {R : ℝ}
     (hR : R ≤ π) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     (∀ y : S³, CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         (u,y) (v,x) → InnerProductGeometry.angle (e : E) y < R) ↔
       InnerProductGeometry.angle (e : E) x + (conformalTime s t₀ v - conformalTime s t₀ u) < R := by
@@ -129,6 +138,7 @@ theorem causalCut_subset_openCap_iff {u v : timeAxis t₁} (huv : u ≤ v) (e x 
 /-- The closed initial cap includes its boundary. At radius π it contains every cut. -/
 theorem causalCut_subset_closedCap_iff {u v : timeAxis t₁} (huv : u ≤ v) (e x : S³) (R : ℝ) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     (∀ y : S³, CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         (u,y) (v,x) → InnerProductGeometry.angle (e : E) y ≤ R) ↔
       min π (InnerProductGeometry.angle (e : E) x + (conformalTime s t₀ v - conformalTime s t₀ u)) ≤
@@ -141,6 +151,7 @@ theorem causalCut_subset_closedCap_iff {u v : timeAxis t₁} (huv : u ≤ v) (e 
 inextendible causal histories, is determined by inclusion of a single closed interval. -/
 theorem forall_maxChain_meets_radial_iff {u v : timeAxis t₁} (huv : u ≤ v) (e x : S³) (B : Set ℝ) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
+    letI := negMetric Iₘ (timeAxis t₁ × S³)
     (∀ c : Set (timeAxis t₁ × S³), IsMaxChain (CausalRel Iₘ
       (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))) c → (v,x) ∈ c →
       ∃ y : S³, InnerProductGeometry.angle (e : E) y ∈ B ∧ (u,y) ∈ c) ↔
@@ -176,6 +187,7 @@ theorem deformedData_eq_of_causalCut_disjoint_annulus (ha : 0 < a) (hG : G ≠ 0
     (hd : Disjoint (Icc (max 0 (InnerProductGeometry.angle (pole : E) x - conformalTime s t₀ v))
       (min π (InnerProductGeometry.angle (pole : E) x + conformalTime s t₀ v))) (Ioo χ₀ χ₁))
     {y : S³} (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
+      letI := negMetric Iₘ (timeAxis t₁ × S³)
       CausalRel Iₘ (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
         ((⟨t₀, h.lt⟩ : timeAxis t₁),y) (v,x)) :
     (deformedMetric ha.ne' hψ q).pseudoInner y = (roundMetric ha.ne').pseudoInner y ∧

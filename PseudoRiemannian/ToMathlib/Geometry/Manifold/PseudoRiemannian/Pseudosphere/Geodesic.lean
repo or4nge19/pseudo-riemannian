@@ -23,7 +23,9 @@ on the pseudosphere and `w ⊥ x`,
   space),
 * `x + t w` if `⟪w, w⟫ = 0` (a null line of `V`),
 so every initial velocity is attained by a geodesic defined on all of `ℝ`, with values in the plane
-spanned by its initial position and velocity: pseudospheres are geodesically complete. By
+spanned by its initial position and velocity: pseudospheres are geodesically complete. De Sitter
+space is the pseudosphere of `c > 0` in O'Neill's signature `(-, +, …, +)` and of `c < 0` in the
+signature `(+, -, …, -)`; in both the words spacelike and timelike above keep their meaning. By
 uniqueness of geodesics (`CovariantDerivative.eqOn_of_acceleration_eq_zero`), every geodesic is a
 plane section: on a connected parameter domain it stays in the plane spanned by its position and
 velocity at any time. This is O'Neill's Proposition 4.28 in every signature and for both signs of
@@ -140,7 +142,7 @@ theorem add_smul_mem {x w : V} (hx : ⟪x, x⟫ = c) (hxw : ⟪x, w⟫ = 0) (hw 
 /-- Ellipses are geodesics (O'Neill, Proposition 4.28, case of a definite plane): through
 `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = c`, the curve
 `u ↦ cos (a (u - t₀)) x + sin (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared speed
-`a² c`. In de Sitter space (`c > 0`) these are the spacelike geodesics. -/
+`a² c`. In de Sitter space these are the spacelike geodesics. -/
 theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = c) (a t₀ : ℝ)
@@ -177,7 +179,7 @@ theorem acceleration_eq_zero_of_coe_eq_cos_sin (hcov : cov.IsPseudoLeviCivitaCon
 /-- Hyperbolas are geodesics (O'Neill, Proposition 4.28, case of an indefinite plane):
 through `x` in the direction of `w ⊥ x` with `⟪w, w⟫ = -c`, the curve
 `u ↦ cosh (a (u - t₀)) x + sinh (a (u - t₀)) w` is a geodesic of the pseudosphere, of squared
-speed `-a² c`. In de Sitter space (`c > 0`) these are the timelike geodesics. -/
+speed `-a² c`. In de Sitter space these are the timelike geodesics. -/
 theorem acceleration_eq_zero_of_coe_eq_cosh_sinh (hcov : cov.IsPseudoLeviCivitaConnection)
     (γ : C^1⟮𝓘(ℝ), ℝ; (𝓡 n), pseudosphere V c⟯) {x : pseudosphere V c} {w : V}
     (hxw : ⟪(x : V), w⟫ = 0) (hw : ⟪w, w⟫ = -c) (a t₀ : ℝ)

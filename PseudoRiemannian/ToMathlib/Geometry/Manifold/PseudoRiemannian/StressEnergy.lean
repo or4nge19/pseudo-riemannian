@@ -56,10 +56,13 @@ conservation is Klein–Gordon where `dφ ≠ 0`. Since every solution of Einste
 
 ## Conventions
 
-The formulas are those of the mostly-plus signature `(-, +, …, +)`
-(`PseudoRiemannian.IsLorentzian`, index one), with unit timelike velocity `⟪U, U⟫ = -1`, so that
-the comoving observer measures `T(U, U) = ρ`. No statement assumes the index: every identity holds
-for any nondegenerate metric and any field `U` with `⟪U, U⟫ = -1`.
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
+
+The formulas are those of O'Neill's mostly-plus signature `(-, +, …, +)`, index one, with unit
+velocity `⟪U, U⟫ = -1`, so that the comoving observer measures `T(U, U) = ρ`; a metric that is
+Lorentzian in the sense of `PseudoRiemannian.IsLorentzian`, coindex one, enters them as `-g`
+(`PseudoRiemannian.negMetric`). No statement assumes the index: every identity holds for any
+nondegenerate metric and any field `U` with `⟪U, U⟫ = -1`.
 `CovariantDerivative.divergenceBilin` contracts the derivative with the second slot, and
 `□ = CovariantDerivative.laplacian` is `div grad` (O'Neill, Definition 3.50), the d'Alembertian
 of a Lorentzian metric.

@@ -111,7 +111,7 @@ theorem affine_duration_lt_of_negative_expansion (hDim : 2 < Module.finrank ℝ 
       MDifferentiableAt 𝓘(ℝ) I γ t ∧ (velocity I γ t).2 = X (γ t) ∧
       cov.torsion (γ t) = 0 ∧ (∀ᶠ y in 𝓝 (γ t), cov X y (X y) = 0) ∧
       (∀ᶠ y in 𝓝 (γ t), pseudoInner ℝ (X y) (X y) = 0) ∧ X (γ t) ≠ 0)
-    (hind : ∀ t ∈ Ioo a b, PseudoInnerProductSpace.index (TangentSpace I (γ t)) = 1)
+    (hind : ∀ t ∈ Ioo a b, PseudoInnerProductSpace.coindex (TangentSpace I (γ t)) = 1)
     (hRic : ∀ t ∈ Ioo a b, 0 ≤ cov.ricci (γ t) (X (γ t)) (X (γ t)))
     (htwist : ∀ t ∈ Ioo a b, ∀ v w : PseudoInnerProductSpace.orthogonalHyperplane (X (γ t)),
       pseudoInner ℝ (cov X (γ t) v) (w : TangentSpace I (γ t)) =

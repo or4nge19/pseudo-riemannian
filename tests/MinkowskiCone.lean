@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullFocusing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 public meta import Lean.Util.CollectAxioms
 public meta import Lean.Elab.Command
 
@@ -23,7 +24,9 @@ generator `t ↦ ((R - t) e₀, t)` their Gram determinant is `(R - t)⁴`.
 Every hypothesis of `CovariantDerivative.hasDerivAt_cutArea`,
 `CovariantDerivative.hasDerivAt_arealRadius`, `CovariantDerivative.raychaudhuri_nullScreen_le`,
 `CovariantDerivative.affine_duration_lt_of_negative_expansion` and
-`CovariantDerivative.clock_comparison_of_null_congruence` holds on this congruence. The clock
+`CovariantDerivative.clock_comparison_of_null_congruence` holds on this congruence; the two
+Lorentzian ones, stated in coindex one, are applied to the metric `-g`
+(`PseudoRiemannian.negMetric`), with the same connection. The clock
 comparison is saturated by the areal radius `R - t`, so its rigidity clause proves the cone
 shear-free; the focusing bound is the arrival time `R - a` at the vertex.
 -/
@@ -420,14 +423,21 @@ theorem raychaudhuri_gen {t : ℝ} (ht : t < R) :
     mvfderiv I ((trivialTangent ℝ V).divergence ℓT) (gen R t) (ℓT (gen R t)) ≤
       -((trivialTangent ℝ V).divergence ℓT (gen R t) ^ 2 / 2) := by
   obtain ⟨hx, -, -, htor, hg, hn⟩ := fields_gen ht
-  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le isPseudoMetricCompatible_trivialTangent
-    htor hx hg hn (ℓT_ne_zero _) (index_tangent _)
+  have hm := (isPseudoMetricCompatible_rescaleMetric_iff (trivialTangent ℝ V) (-1)).mpr
+    isPseudoMetricCompatible_trivialTangent
+  have hn' : ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
+    hn.mono fun y hy ↦ by rw [PseudoInnerProductSpace.inner_rescale, hy, mul_zero]
+  have hind : (letI := negMetric I V;
+      PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
+    (coindex_negMetric _).trans (index_tangent _)
+  have htw (v w : TangentSpace I (gen R t)) := congrArg (fun r : ℝ ↦ -1 * r) (twist_gen ht v w)
+  let _ := negMetric I V
+  have h := (trivialTangent ℝ V).raychaudhuri_nullScreen_le hm htor hx hg hn' (ℓT_ne_zero _) hind
     (by rw [ricci_trivialTangent]; exact le_rfl)
-    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff
-      isPseudoMetricCompatible_trivialTangent
-      (hx.mdifferentiableAt two_ne_zero) hn _).mpr fun v w ↦ twist_gen ht v w)
+    (((trivialTangent ℝ V).isSelfAdjoint_opticalEndomorphism_iff hm
+      (hx.mdifferentiableAt two_ne_zero) hn' _).mpr fun v w ↦ htw v w)
   have hd : Module.finrank ℝ (PseudoInnerProductSpace.NullScreen (ℓT (gen R t))) = 2 := by
-    rw [PseudoInnerProductSpace.finrank_nullScreen ⟨hn.self_of_nhds, ℓT_ne_zero _⟩]
+    rw [PseudoInnerProductSpace.finrank_nullScreen ⟨hn'.self_of_nhds, ℓT_ne_zero _⟩]
     show Module.finrank ℝ V - 2 = 2
     rw [finrank_V]
   have h1 := h.1
@@ -452,14 +462,26 @@ theorem affine_duration_gen (hab : a ≤ b) (hb : b < R) :
     exact (sub_pos.mpr (ht.2.trans_lt hb)).ne'
   have hθa : (trivialTangent ℝ V).divergence ℓT (gen R a) = -2 / (R - a) :=
     hdiv a (left_mem_Icc.mpr hab)
+  have hm := (isPseudoMetricCompatible_rescaleMetric_iff (trivialTangent ℝ V) (-1)).mpr
+    isPseudoMetricCompatible_trivialTangent
+  have hn' (t : ℝ) (ht : t < R) :
+      ∀ᶠ y in 𝓝 (gen R t), (letI := negMetric I V; pseudoInner ℝ (ℓT y) (ℓT y)) = 0 :=
+    (fields_gen ht).2.2.2.2.2.mono fun y hy ↦ by
+      rw [PseudoInnerProductSpace.inner_rescale, hy, mul_zero]
+  have hind (t : ℝ) : (letI := negMetric I V;
+      PseudoInnerProductSpace.coindex (TangentSpace I (gen R t))) = 1 :=
+    (coindex_negMetric _).trans (index_tangent _)
+  have htw (t : ℝ) (ht : t < R) (v w : TangentSpace I (gen R t)) :=
+    congrArg (fun r : ℝ ↦ -1 * r) (twist_gen ht v w)
+  let _ := negMetric I V
   refine ⟨affine_duration_lt_of_negative_expansion (cov := trivialTangent ℝ V) (X := ℓT)
-    (γ := gen R) (by rw [finrank_V]; norm_num) isPseudoMetricCompatible_trivialTangent hc
+    (γ := gen R) (by rw [finrank_V]; norm_num) hm hc
     (by rw [hθa]; exact div_neg_of_neg_of_pos (by norm_num) (sub_pos.mpr ha))
     (fun t ht ↦ by
-      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := fields_gen (ht.2.trans hb)
-      exact ⟨h1, h2, h3, h4, h5, h6, ℓT_ne_zero _⟩)
-    (fun t _ ↦ index_tangent _) (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
-    (fun t ht v w ↦ twist_gen (ht.2.trans hb) v w), ?_⟩
+      obtain ⟨h1, h2, h3, h4, h5, -⟩ := fields_gen (ht.2.trans hb)
+      exact ⟨h1, h2, h3, h4, h5, hn' t (ht.2.trans hb), ℓT_ne_zero _⟩)
+    (fun t _ ↦ hind t) (fun t _ ↦ by rw [ricci_trivialTangent]; exact le_rfl)
+    (fun t ht v w ↦ htw t (ht.2.trans hb) v w), ?_⟩
   rw [hθa, finrank_V]
   have h := (sub_pos.mpr ha).ne'
   field_simp

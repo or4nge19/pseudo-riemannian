@@ -36,10 +36,14 @@ exists exactly when `g` is indefinite, so rigidity holds in every signature `(p,
   `PseudoInnerProductSpace.forall_exists_eq_smul_pseudoInnerSL_iff_of_finiteDimensional`: the sharp
   dichotomy, in general and in finite dimension.
 * `PseudoInnerProductSpace.exists_eq_smul_pseudoInnerSL_of_index_ne_zero_of_coindex_ne_zero`,
-  `PseudoInnerProductSpace.exists_eq_smul_pseudoInnerSL_of_index_eq_one`: rigidity in every
+  `PseudoInnerProductSpace.exists_eq_smul_pseudoInnerSL_of_coindex_eq_one`: rigidity in every
   indefinite signature, and in the Lorentzian case in every dimension.
 * `PseudoInnerProductSpace.eq_metricTrace_div_smul_pseudoInnerSL`: in finite dimension the factor is
   the metric trace over the dimension.
+
+## Conventions
+
+O'Neill uses the signature `(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## Implementation notes
 
@@ -99,20 +103,16 @@ theorem exists_isNull_of_inner_self_neg_of_pos {t u : V} (ht : pseudoInner ℝ t
     linear_combination (pseudoInner ℝ u' u') * h1 + (pseudoInner ℝ t t) * h2
   · rw [h0, pseudoInner_zero_left]
 
-/-- A positive index gives a timelike vector: a maximal negative definite subspace is nonzero. -/
-theorem exists_isTimelike_of_index_ne_zero (h : index V ≠ 0) : ∃ t : V, IsTimelike t := by
-  have : FiniteDimensional ℝ V := finiteDimensional_of_index_pos (Nat.pos_of_ne_zero h)
-  obtain ⟨N, hN, hdef⟩ := exists_finrank_eq_sigNeg_and_negDef (toQuadraticForm V)
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := N) fun hb ↦ by
-    rw [hb, finrank_bot] at hN
-    exact h hN.symm
-  exact ⟨v, negDef_iff.mp hdef v hv hv0⟩
+/-- A positive coindex gives a timelike vector: a maximal positive definite subspace is
+nonzero. -/
+theorem exists_isTimelike_of_coindex_ne_zero (h : coindex V ≠ 0) : ∃ t : V, IsTimelike t :=
+  exists_inner_self_pos_of_coindex_ne_zero h
 
-/-- An indefinite metric has a null vector: positive index and coindex give a timelike and a
-spacelike vector (`exists_isNull_of_inner_self_neg_of_pos`). -/
+/-- An indefinite metric has a null vector: positive index and coindex give a spacelike and a
+timelike vector (`exists_isNull_of_inner_self_neg_of_pos`). -/
 theorem exists_isNull_of_index_ne_zero_of_coindex_ne_zero (hind : index V ≠ 0)
     (hcoind : coindex V ≠ 0) : ∃ k : V, IsNull k := by
-  obtain ⟨t, ht⟩ := exists_isTimelike_of_index_ne_zero hind
+  obtain ⟨t, ht⟩ := exists_inner_self_neg_of_index_ne_zero hind
   obtain ⟨u, hu⟩ := exists_inner_self_pos_of_coindex_ne_zero hcoind
   obtain ⟨k, hk, -⟩ := exists_isNull_of_inner_self_neg_of_pos ht hu
   exact ⟨k, hk⟩
@@ -155,11 +155,11 @@ theorem exists_isNull_iff_index_ne_zero_and_coindex_ne_zero [FiniteDimensional �
   · rw [h0, pseudoInner_zero_left] at hpos
     exact lt_irrefl 0 hpos
 
-/-- A Lorentz vector space of dimension at least two has a null vector: index `1` and
-dimension `≥ 2` give coindex `≥ 1` (`exists_isNull_of_index_ne_zero_of_coindex_ne_zero`). -/
-theorem exists_isNull_of_index_eq_one (hind : index V = 1) (hdim : 2 ≤ finrank ℝ V) :
+/-- A Lorentz vector space of dimension at least two has a null vector: coindex `1` and
+dimension `≥ 2` give index `≥ 1` (`exists_isNull_of_index_ne_zero_of_coindex_ne_zero`). -/
+theorem exists_isNull_of_coindex_eq_one (hcoind : coindex V = 1) (hdim : 2 ≤ finrank ℝ V) :
     ∃ k : V, IsNull k := by
-  have : FiniteDimensional ℝ V := finiteDimensional_of_index_pos (by omega)
+  have : FiniteDimensional ℝ V := finiteDimensional_of_coindex_pos (by omega)
   have hc := coindex_add_index_eq_finrank V
   exact exists_isNull_of_index_ne_zero_of_coindex_ne_zero (by omega) (by omega)
 
@@ -264,14 +264,14 @@ theorem exists_eq_smul_pseudoInnerSL_of_index_ne_zero_of_coindex_ne_zero (hind :
   exists_eq_smul_pseudoInnerSL_of_isNull hB hk hnull
 
 /-- Null-cone rigidity in a Lorentz vector space, in every dimension: in dimension `≥ 2`,
-index `1` leaves coindex `≥ 1`
-(`exists_eq_smul_pseudoInnerSL_of_index_ne_zero_of_coindex_ne_zero`), and dimension `≤ 1` is rank at
-most one. -/
-theorem exists_eq_smul_pseudoInnerSL_of_index_eq_one (hind : index V = 1)
+coindex `1` leaves index `≥ 1`
+(`exists_eq_smul_pseudoInnerSL_of_index_ne_zero_of_coindex_ne_zero`), and dimension `≤ 1` is rank
+at most one. -/
+theorem exists_eq_smul_pseudoInnerSL_of_coindex_eq_one (hcoind : coindex V = 1)
     {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : ∀ u v, B u v = B v u)
     (hnull : ∀ v, pseudoInner ℝ v v = 0 → B v v = 0) :
     ∃ c : ℝ, B = c • (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) := by
-  have : FiniteDimensional ℝ V := finiteDimensional_of_index_pos (by omega)
+  have : FiniteDimensional ℝ V := finiteDimensional_of_coindex_pos (by omega)
   rcases le_or_gt 2 (finrank ℝ V) with h | h
   · have hc := coindex_add_index_eq_finrank V
     exact exists_eq_smul_pseudoInnerSL_of_index_ne_zero_of_coindex_ne_zero (by omega) (by omega) hB

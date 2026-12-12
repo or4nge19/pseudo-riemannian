@@ -15,16 +15,17 @@ public import Mathlib.Geometry.Manifold.Immersion
 
 The pseudosphere `pseudosphere V c = {v | ⟪v, v⟫ = c}`, `c ≠ 0`, of an `(n + 1)`-dimensional
 pseudo-inner product space `V` is a quadric hypersurface, so its induced metric has index
-`index V - [c < 0]` and constant curvature `1 / c`. It is therefore an Einstein space,
-`Ric = ((n - 1) / c) g`, with Einstein tensor `G = -Λ g`, `Λ = (n - 1)(n - 2) / (2c)`, in every
-signature, and so is every open subset of it, such as a sheet `{x | ⟪x, e⟫ < 0}`.
+`index V - [c < 0]`, coindex `coindex V - [0 < c]` and constant curvature `1 / c`. It is therefore
+an Einstein space, `Ric = ((n - 1) / c) g`, with Einstein tensor `G = -Λ g`,
+`Λ = (n - 1)(n - 2) / (2c)`, in every signature, and so is every open subset of it, such as a
+sheet `{x | ⟪x, e⟫ < 0}`.
 
-In Minkowski space `F × ℝ` (`PseudoInnerProductSpace.prodDiff F ℝ`, index one), de Sitter space,
-the pseudosphere of `c > 0`, is Lorentzian, and hyperbolic space, a sheet of the pseudosphere of
-`c < 0`, is Riemannian. In `F × G` with `finrank G = 2` (index two), anti-de Sitter space, the
-pseudosphere of `c < 0`, is Lorentzian. The round sphere of radius `a` in a Euclidean space has
-`Λ = (n - 1)(n - 2) / (2a²)`. In general relativity, `G + Λ g = 0` is Einstein's vacuum equation
-with cosmological constant `Λ`.
+In Minkowski space `ℝ × F` (`PseudoInnerProductSpace.prodDiff ℝ F`, coindex one), de Sitter
+space, the pseudosphere of `c < 0`, is Lorentzian. In `F × G` with `finrank F = 2` (coindex two),
+anti-de Sitter space, the pseudosphere of `c > 0`, is Lorentzian. In `F × ℝ` (index one, the
+opposite sign), hyperbolic space, a sheet of the pseudosphere of `c < 0`, is Riemannian. The round
+sphere of radius `a` in a Euclidean space has `Λ = (n - 1)(n - 2) / (2a²)`. In general relativity,
+`G + Λ g = 0` is Einstein's vacuum equation with cosmological constant `Λ`.
 
 ## Main definitions
 
@@ -37,15 +38,17 @@ with cosmological constant `Λ`.
 
 In `PseudoRiemannian.IsQuadricImmersion`:
 * `restrict`: an open subset of a quadric is a quadric.
-* `index_eq_sub`: `index M = index W - [c < 0]`.
+* `index_eq_sub`, `coindex_eq_sub`: `index M = index W - [c < 0]` and
+  `coindex M = coindex W - [0 < c]`.
 * `einsteinTensor_eq`, `isEinstein`, `isEinsteinVacuum`: `G = -Λ g` and `Ric = ((n - 1) / c) g`,
   with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection of the induced metric.
 
 In `PseudoRiemannian`:
 * `isQuadricImmersion_coe_pseudosphere`, `isIsometricImmersion_coe_pseudosphere`: the
   pseudosphere of `c` is an analytic quadric, isometrically immersed in `V`.
-* `index_coe_pseudosphere`: the metric has index `index V - [c < 0]`;
-  `isLorentzian_coe_pseudosphere_of_pos`, `isLorentzian_coe_pseudosphere_of_neg`,
+* `index_coe_pseudosphere`, `coindex_coe_pseudosphere`: the metric has index
+  `index V - [c < 0]` and coindex `coindex V - [0 < c]`;
+  `isLorentzian_coe_pseudosphere_of_neg`, `isLorentzian_coe_pseudosphere_of_pos`,
   `index_coe_pseudosphere_eq_zero_of_neg`: the Lorentzian and Riemannian cases.
 * `hasConstantCurvature_pseudoLeviCivitaConnection_pseudosphere`,
   `scalarCurvature_pseudoLeviCivitaConnection_pseudosphere`,
@@ -72,7 +75,8 @@ The curvature tensor is `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`, the 
 `CovariantDerivative.IsEinsteinVacuum Λ` is `G + Λ g = 0`, with `G = Ric - (scal / 2) g`; for a
 Levi-Civita connection it is the metric-level `PseudoRiemannian.SatisfiesEinstein`
 (`CovariantDerivative.IsPseudoLeviCivitaConnection.isEinsteinVacuum_iff_satisfiesEinstein`). A
-Lorentzian metric has index one, signature `(-, +, …, +)`.
+Lorentzian metric has coindex one, signature `(+, -, …, -)`. O'Neill uses the signature
+`(-, +, …, +)`; his statements transfer to these by `g ↦ -g`.
 
 ## References
 
@@ -119,6 +123,12 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
 theorem index_eq_sub (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
     index I x = PseudoInnerProductSpace.index W - if c < 0 then 1 else 0 := by
   have := h.index_add_ite hι x
+  lia
+
+/-- The coindex of a quadric: `coindex M = coindex W - [0 < c]`. -/
+theorem coindex_eq_sub (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+    coindex I x = PseudoInnerProductSpace.coindex W - if 0 < c then 1 else 0 := by
+  have := h.coindex_add_ite hι x
   lia
 
 /-! ### Einstein's equation -/
@@ -212,22 +222,27 @@ theorem index_coe_pseudosphere (x : pseudosphere V c) :
     index (𝓡 n) x = PseudoInnerProductSpace.index V - if c < 0 then 1 else 0 :=
   isQuadricImmersion_coe_pseudosphere.index_eq_sub isIsometricImmersion_coe_pseudosphere x
 
-/-- A pseudosphere of `c > 0` in a Lorentzian space is Lorentzian: in Minkowski space, de Sitter
+/-- The coindex of a pseudosphere is `coindex V - [0 < c]`. -/
+theorem coindex_coe_pseudosphere (x : pseudosphere V c) :
+    coindex (𝓡 n) x = PseudoInnerProductSpace.coindex V - if 0 < c then 1 else 0 :=
+  isQuadricImmersion_coe_pseudosphere.coindex_eq_sub isIsometricImmersion_coe_pseudosphere x
+
+/-- A pseudosphere of `c < 0` in a Lorentzian space is Lorentzian: in Minkowski space, de Sitter
 space. -/
-theorem isLorentzian_coe_pseudosphere_of_pos (hc : 0 < c)
-    (hV : PseudoInnerProductSpace.index V = 1) : IsLorentzian (𝓡 n) (pseudosphere V c) := by
+theorem isLorentzian_coe_pseudosphere_of_neg (hc : c < 0)
+    (hV : PseudoInnerProductSpace.coindex V = 1) : IsLorentzian (𝓡 n) (pseudosphere V c) := by
   refine ⟨fun x ↦ ?_⟩
-  rw [index_coe_pseudosphere, hV]
+  rw [coindex_coe_pseudosphere, hV]
   simp [not_lt.mpr hc.le]
 
-/-- A pseudosphere of `c < 0` in a space of index two is Lorentzian: anti-de Sitter space. -/
-theorem isLorentzian_coe_pseudosphere_of_neg (hc : c < 0)
-    (hV : PseudoInnerProductSpace.index V = 2) : IsLorentzian (𝓡 n) (pseudosphere V c) := by
+/-- A pseudosphere of `c > 0` in a space of coindex two is Lorentzian: anti-de Sitter space. -/
+theorem isLorentzian_coe_pseudosphere_of_pos (hc : 0 < c)
+    (hV : PseudoInnerProductSpace.coindex V = 2) : IsLorentzian (𝓡 n) (pseudosphere V c) := by
   refine ⟨fun x ↦ ?_⟩
-  rw [index_coe_pseudosphere, hV]
+  rw [coindex_coe_pseudosphere, hV]
   simp [hc]
 
-/-- A pseudosphere of `c < 0` in a Lorentzian space is Riemannian: the two-sheeted
+/-- A pseudosphere of `c < 0` in a space of index one is Riemannian: the two-sheeted
 hyperboloid. -/
 theorem index_coe_pseudosphere_eq_zero_of_neg (hc : c < 0)
     (hV : PseudoInnerProductSpace.index V = 1) (x : pseudosphere V c) : index (𝓡 n) x = 0 := by
@@ -299,7 +314,7 @@ theorem isEinsteinVacuum_pseudoLeviCivitaConnection_pseudosphere :
 /-- A sheet of a pseudosphere is Einstein: the open subset `{x | ⟪x, e⟫ < 0}` of the
 pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so it satisfies `G + Λ g = 0`
 with `Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection, every `c ≠ 0`, every `e`
-and every signature. In Minkowski space with `c < 0` the sheet is hyperbolic space
+and every signature. In `F × ℝ`, of index one, with `c < 0` the sheet is hyperbolic space
 (`index_hyperbolic`). -/
 theorem isEinsteinVacuum_pseudosphere_sheet (e : V) :
     letI := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
@@ -329,22 +344,22 @@ variable (F G : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 attribute [local instance] PseudoInnerProductSpace.prodDiff
 
-/-- de Sitter space is Lorentzian: the pseudosphere of `c > 0` in Minkowski space `F × ℝ`. -/
-theorem isLorentzian_deSitter [FiniteDimensional ℝ F] [Fact (finrank ℝ (F × ℝ) = n + 1)]
-    (hc : 0 < c) : IsLorentzian (𝓡 n) (pseudosphere (F × ℝ) c) :=
-  isLorentzian_coe_pseudosphere_of_pos hc (by rw [index_prodDiff, finrank_self])
+/-- de Sitter space is Lorentzian: the pseudosphere of `c < 0` in Minkowski space `ℝ × F`. -/
+theorem isLorentzian_deSitter [FiniteDimensional ℝ F] [Fact (finrank ℝ (ℝ × F) = n + 1)]
+    (hc : c < 0) : IsLorentzian (𝓡 n) (pseudosphere (ℝ × F) c) :=
+  isLorentzian_coe_pseudosphere_of_neg hc (by rw [coindex_prodDiff, finrank_self])
 
-/-- Anti-de Sitter space is Lorentzian: the pseudosphere of `c < 0` in `F × G`, of index
-`finrank G = 2`. -/
+/-- Anti-de Sitter space is Lorentzian: the pseudosphere of `c > 0` in `F × G`, of coindex
+`finrank F = 2`. -/
 theorem isLorentzian_antiDeSitter [FiniteDimensional ℝ F] [FiniteDimensional ℝ G]
-    [Fact (finrank ℝ (F × G) = n + 1)] (hG : finrank ℝ G = 2) (hc : c < 0) :
+    [Fact (finrank ℝ (F × G) = n + 1)] (hF : finrank ℝ F = 2) (hc : 0 < c) :
     IsLorentzian (𝓡 n) (pseudosphere (F × G) c) :=
-  isLorentzian_coe_pseudosphere_of_neg hc (by rw [index_prodDiff, hG])
+  isLorentzian_coe_pseudosphere_of_pos hc (by rw [coindex_prodDiff, hF])
 
 variable [Fact (finrank ℝ (F × ℝ) = n + 1)] (e : F × ℝ)
 
 /-- Hyperbolic space is Riemannian: a sheet `{x | ⟪x, e⟫ < 0}` of the pseudosphere of `c < 0`
-in Minkowski space `F × ℝ`, with the metric induced through `F × ℝ`. -/
+in `F × ℝ`, of index one, with the metric induced through `F × ℝ`. -/
 theorem index_hyperbolic [FiniteDimensional ℝ F] (hc : c < 0)
     (x : pseudosphere.sheet (c := c) e) :
     letI := (isQuadricImmersion_coe_pseudosphere (V := F × ℝ) (c := c) (n := n)).restrict

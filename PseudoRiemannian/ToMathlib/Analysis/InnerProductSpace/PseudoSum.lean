@@ -374,8 +374,8 @@ variable {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
   [PseudoInnerProductSpace ℝ F] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E]
 
 /-- Index of a hypersurface. If `A` embeds `F` isometrically as a hyperplane orthogonal to `x`,
-with `⟪x, x⟫ ≠ 0`, then `index E = index F + 1` when `x` is timelike (`⟪x, x⟫ < 0`), and
-`index E = index F` otherwise. -/
+with `⟪x, x⟫ ≠ 0`, then `index E = index F + 1` when `⟪x, x⟫ < 0`, and `index E = index F`
+otherwise. -/
 theorem index_eq_add_of_isometry (A : F →ₗ[ℝ] E) (hA : ∀ u v,
     pseudoInner ℝ (A u) (A v) = pseudoInner ℝ u v)
     {x : E} (hx : ∀ u, pseudoInner ℝ x (A u) = 0) (hxx : pseudoInner ℝ x x ≠ 0)
@@ -439,7 +439,7 @@ theorem index_eq_add_of_isometry (A : F →ₗ[ℝ] E) (hA : ∀ u v,
       lia
 
 /-- The index of `x^⊥`. For `⟪x, x⟫ ≠ 0`, the orthogonal complement carries the restricted
-nondegenerate form, and `index E = index x^⊥ + 1` exactly when `x` is timelike. -/
+nondegenerate form, and `index E = index x^⊥ + 1` exactly when `⟪x, x⟫ < 0`. -/
 theorem index_eq_index_orthogonal_add {x : E} (hx : pseudoInner ℝ x x ≠ 0) :
     letI := restrict _ (restrict_nondegenerate_orthogonal_span_singleton hx)
     index E = index ((pseudoInnerSL (𝕜 := ℝ) (E := E)).toBilinForm.orthogonal (ℝ ∙ x)) +
