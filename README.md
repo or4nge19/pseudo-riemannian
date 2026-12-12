@@ -69,7 +69,7 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, densities and their integrals, Stokes |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality and the limit-curve theorems |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products |
 | `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter space |

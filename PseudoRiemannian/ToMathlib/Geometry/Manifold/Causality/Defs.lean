@@ -55,6 +55,8 @@ this one.
 * `ConeStructure.causalFuture`, `causalPast`, `chronoFuture`, `chronoPast`, `horismosFuture`,
   `diamond`: `J±(A)`, `I±(A)`, `E⁺(A)` and `J(p, q)`.
 * `ConeStructure.CausalOrder`: `M` with `J` as Mathlib's `Preorder`.
+* `ConeStructure.IsStronglyCausalAt`, `ConeStructure.IsStronglyCausalOn`: O'Neill's strong
+  causality (Definition 14.11), at a point and on a set.
 
 ## Implementation notes
 
@@ -270,3 +272,27 @@ instance instPreorderCausalOrder : Preorder C.CausalOrder where
 end Manifold.ConeStructure
 
 end Curves
+
+section StrongCausality
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+namespace Manifold.ConeStructure
+
+variable (C : ConeStructure I M)
+
+/-- *Strong causality at `p`* (O'Neill, Definition 14.11): every neighbourhood `U` of `p` contains
+a neighbourhood `V` of `p` such that every causal curve on `[0, 1]` with both endpoints in `V`
+stays in `U`. -/
+def IsStronglyCausalAt (p : M) : Prop :=
+  ∀ U ∈ 𝓝 p, ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
+    γ 0 ∈ V → γ 1 ∈ V → MapsTo γ (Icc 0 1) U
+
+/-- *Strong causality on a set* `K`: strong causality at every point of `K`. -/
+def IsStronglyCausalOn (K : Set M) : Prop := ∀ p ∈ K, C.IsStronglyCausalAt p
+
+end Manifold.ConeStructure
+
+end StrongCausality

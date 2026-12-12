@@ -91,6 +91,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
+public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
 public import PseudoRiemannian.ToMathlib.Analysis.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Dual
@@ -140,10 +141,13 @@ public import PseudoRiemannian.ToMathlib.Analysis.SpecialFunctions.Trigonometric
 public import PseudoRiemannian.ToMathlib.Data.Fin.Tuple.Sort
 public import PseudoRiemannian.ToMathlib.Data.Nat.Factorial.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.GreatCircle
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpEmbedding
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LimitCurve
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
@@ -451,7 +455,9 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Basic
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Lindelof
 public import PseudoRiemannian.ToMathlib.Topology.Connected.LocallyConnected
+public import PseudoRiemannian.ToMathlib.Topology.ContinuousMap.Lipschitz
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn
+public import PseudoRiemannian.ToMathlib.Topology.EMetricSpace.BoundedVariation
 public import PseudoRiemannian.ToMathlib.Topology.FiberBundle.T2
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Matrix
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Sign
