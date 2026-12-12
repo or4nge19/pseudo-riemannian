@@ -1,19 +1,29 @@
 name: Lean CI
 
+# One run per ready pull-request head, plus one incremental run per push to `main` that refreshes
+# the build cache. Draft pull requests do not run, a new push cancels the superseded run, and every
+# run restores the last `main` build so that only changed modules are rebuilt.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: lean-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
 
@@ -32,6 +42,14 @@ jobs:
       - name: Fetch Lake cache artifacts
         run: lake exe cache get
 
+      - name: Restore the last build of main
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
       - name: Check Lean sources
         run: python3 check-types.py --axioms
 
@@ -46,3 +64,10 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 check-types.py --imports
           python3 check-types.py --test-axioms
+
+      - name: Save the build of main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
