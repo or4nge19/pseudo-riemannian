@@ -324,6 +324,45 @@ theorem isMComplete_smul_iff {a : ℝ} (ha : a ≠ 0) : IsMComplete (a • v) �
 theorem isMComplete_neg_iff : IsMComplete (-v) ↔ IsMComplete v :=
   ⟨fun hc ↦ by simpa only [neg_neg] using hc.neg, IsMComplete.neg⟩
 
+/-- An integral curve of `v` through `x`, with time scaled by `a`, is an integral curve of `a • v`
+up to every time `t` with `t * a` in the domain of `v`. -/
+theorem setOf_mul_mem_subset_maximalIntegralCurveDomain_smul (a : ℝ) (x : M) :
+    {t | t * a ∈ maximalIntegralCurveDomain v x} ⊆ maximalIntegralCurveDomain (a • v) x := by
+  rintro t ⟨γ, s, hs, h0, ht, hx, hγ⟩
+  refine ⟨γ ∘ (· * a), {u | u * a ∈ s}, isPreconnected_iff_ordConnected.2
+    ⟨fun p hp q hq r hr ↦ ?_⟩, by simpa using h0, ht, by simp [hx], hγ.comp_mul a⟩
+  refine (isPreconnected_iff_ordConnected.1 hs).uIcc_subset (x := p * a) (y := q * a) hp hq ?_
+  rw [← image_mul_const_uIcc]
+  exact mem_image_of_mem (· * a) (Icc_subset_uIcc hr)
+
+/-- **Rescaling time**: the domain of the maximal integral curve of `a • v` through `x` is the
+domain of that of `v`, scaled by `a⁻¹`; for `a = 0` both are `univ`. No regularity of `v` is
+needed. -/
+theorem maximalIntegralCurveDomain_smul (a : ℝ) (x : M) :
+    maximalIntegralCurveDomain (a • v) x = {t | t * a ∈ maximalIntegralCurveDomain v x} := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · rw [maximalIntegralCurveDomain_eq_univ_of_eq_zero (v := (0 : ℝ) • v) (x := x)
+      (by rw [zero_smul]; rfl)]
+    ext t
+    simp [zero_mem_maximalIntegralCurveDomain]
+  refine Subset.antisymm (fun s hs ↦ ?_)
+    (setOf_mul_mem_subset_maximalIntegralCurveDomain_smul (v := v) a x)
+  have h := setOf_mul_mem_subset_maximalIntegralCurveDomain_smul (v := a • v) a⁻¹ x
+  rw [inv_smul_smul₀ ha] at h
+  have hsa : s * a * a⁻¹ ∈ maximalIntegralCurveDomain (a • v) x := by
+    rwa [mul_inv_cancel_right₀ ha]
+  exact @h (s * a) hsa
+
+open scoped Pointwise in
+/-- **Reversing time**: the domain of the maximal integral curve of `-v` is the negated domain of
+that of `v`. -/
+theorem maximalIntegralCurveDomain_neg (x : M) :
+    maximalIntegralCurveDomain (-v) x = -maximalIntegralCurveDomain v x := by
+  have h := maximalIntegralCurveDomain_smul (v := v) (-1) x
+  rw [neg_one_smul] at h
+  ext t
+  rw [h, Set.mem_neg, mem_ofPred_eq, mul_neg_one]
+
 section Maximal
 
 variable [IsManifold I 1 M] [T2Space M]
@@ -487,38 +526,14 @@ theorem maximalIntegralCurve_eq_self_of_eq_zero (hv : CMDiff 1 (T% v)) {x : M} (
   (eqOn_maximalIntegralCurve hv isPreconnected_univ (mem_univ 0) rfl
     ((isMIntegralCurve_const h).isMIntegralCurveOn _)).2 (mem_univ t)
 
-/-- The maximal integral curve of `v`, with time scaled by `a`, is an integral curve of `a • v`
-up to every time `t` with `t * a` in the domain of `v`. -/
-theorem setOf_mul_mem_subset_maximalIntegralCurveDomain_smul (hv : CMDiff 1 (T% v)) (a : ℝ)
-    (x : M) :
-    {t | t * a ∈ maximalIntegralCurveDomain v x} ⊆ maximalIntegralCurveDomain (a • v) x := by
-  refine fun t ht ↦ ⟨maximalIntegralCurve v x ∘ (· * a),
-    {t | t * a ∈ maximalIntegralCurveDomain v x}, isPreconnected_iff_ordConnected.2
-      ⟨fun p hp q hq r hr ↦ ?_⟩, by simpa using zero_mem_maximalIntegralCurveDomain v x, ht,
-    by simp, (isMIntegralCurveOn_maximalIntegralCurve hv x).comp_mul a⟩
-  refine (ordConnected_maximalIntegralCurveDomain v x).uIcc_subset (x := p * a) (y := q * a)
-    hp hq ?_
-  rw [← image_mul_const_uIcc]
-  exact mem_image_of_mem (· * a) (Icc_subset_uIcc hr)
-
-/-- **Rescaling time**: for `a ≠ 0`, the domain of the maximal integral curve of `a • v` through
-`x` is the domain of that of `v`, scaled by `a⁻¹`. -/
-theorem maximalIntegralCurveDomain_smul (hv : CMDiff 1 (T% v)) {a : ℝ} (ha : a ≠ 0) (x : M) :
-    maximalIntegralCurveDomain (a • v) x = {t | t * a ∈ maximalIntegralCurveDomain v x} := by
-  refine Subset.antisymm (fun s hs ↦ ?_)
-    (setOf_mul_mem_subset_maximalIntegralCurveDomain_smul hv a x)
-  have h := setOf_mul_mem_subset_maximalIntegralCurveDomain_smul
-    (hv.const_smul_section (a := a)) a⁻¹ x
-  rw [inv_smul_smul₀ ha] at h
-  have hsa : s * a * a⁻¹ ∈ maximalIntegralCurveDomain (a • v) x := by
-    rwa [mul_inv_cancel_right₀ ha]
-  exact @h (s * a) hsa
-
-/-- **Rescaling time**: for `a ≠ 0`, the maximal integral curve of `a • v` is that of `v` with time
-scaled by `a`. -/
-theorem maximalIntegralCurve_smul (hv : CMDiff 1 (T% v)) {a : ℝ} (ha : a ≠ 0) (x : M) (t : ℝ) :
+/-- **Rescaling time**: the maximal integral curve of `a • v` is that of `v` with time scaled by
+`a`; for `a = 0` both are constant. -/
+theorem maximalIntegralCurve_smul (hv : CMDiff 1 (T% v)) (a : ℝ) (x : M) (t : ℝ) :
     maximalIntegralCurve (a • v) x t = maximalIntegralCurve v x (t * a) := by
-  have hD := maximalIntegralCurveDomain_smul hv ha x
+  rcases eq_or_ne a 0 with rfl | ha
+  · rw [mul_zero, maximalIntegralCurve_zero, maximalIntegralCurve_eq_self_of_eq_zero (x := x)
+      (hv.const_smul_section (a := 0)) (by rw [zero_smul]; rfl)]
+  have hD := maximalIntegralCurveDomain_smul (v := v) a x
   by_cases ht : t * a ∈ maximalIntegralCurveDomain v x
   · have hγ : IsMIntegralCurveOn (maximalIntegralCurve v x ∘ (· * a)) (a • v)
         (maximalIntegralCurveDomain (a • v) x) := by
@@ -535,20 +550,10 @@ theorem maximalIntegralCurve_smul (hv : CMDiff 1 (T% v)) {a : ℝ} (ha : a ≠ 0
       exact ht
     rw [maximalIntegralCurve_of_notMem ht', maximalIntegralCurve_of_notMem ht]
 
-open scoped Pointwise in
-/-- **Reversing time**: the domain of the maximal integral curve of `-v` is the negated domain of
-that of `v`. -/
-theorem maximalIntegralCurveDomain_neg (hv : CMDiff 1 (T% v)) (x : M) :
-    maximalIntegralCurveDomain (-v) x = -maximalIntegralCurveDomain v x := by
-  have h := maximalIntegralCurveDomain_smul hv (neg_ne_zero.2 one_ne_zero) x
-  rw [neg_one_smul] at h
-  ext t
-  rw [h, Set.mem_neg, mem_ofPred_eq, mul_neg_one]
-
 /-- **Reversing time**: the maximal integral curve of `-v` is that of `v` run backwards. -/
 theorem maximalIntegralCurve_neg (hv : CMDiff 1 (T% v)) (x : M) (t : ℝ) :
     maximalIntegralCurve (-v) x t = maximalIntegralCurve v x (-t) := by
-  have h := maximalIntegralCurve_smul hv (neg_ne_zero.2 one_ne_zero) x t
+  have h := maximalIntegralCurve_smul hv (-1) x t
   rwa [neg_one_smul, mul_neg_one] at h
 
 end Maximal
@@ -602,11 +607,9 @@ theorem isTangentToBoundary_neg_iff : IsTangentToBoundary (-v) ↔ IsTangentToBo
 cone of the convex model range is a convex cone. -/
 theorem IsTangentToBoundary.add {w : (x : M) → TangentSpace I x} (hv : IsTangentToBoundary v)
     (hw : IsTangentToBoundary w) : IsTangentToBoundary (v + w) := fun x ↦ by
-  have hx : extChartAt I x x ∈ range I :=
-    extChartAt_target_subset_range x (mem_extChartAt_target x)
   have e : -((v + w) x : E) = -(v x : E) + -(w x : E) := neg_add _ _
-  exact ⟨I.convex_range.add_mem_posTangentConeAt hx (hv x).1 (hw x).1,
-    e ▸ I.convex_range.add_mem_posTangentConeAt hx (hv x).2 (hw x).2⟩
+  exact ⟨I.convex_range.add_mem_posTangentConeAt (hv x).1 (hw x).1,
+    e ▸ I.convex_range.add_mem_posTangentConeAt (hv x).2 (hw x).2⟩
 
 /-- A constant multiple of a field tangent to the boundary is tangent to the boundary: the positive
 tangent cone is a cone. -/
