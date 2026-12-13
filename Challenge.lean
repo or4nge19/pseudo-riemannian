@@ -78,78 +78,113 @@ public import Mathlib.Topology.VectorBundle.Basic
 public import Mathlib.Topology.VectorBundle.ContinuousAlternatingMap
 
 /-!
-# Levi-Civita, Einstein and Stokes on pseudo-Riemannian manifolds with corners
+# The Einstein–Hilbert action, Levi-Civita connections and Stokes's formula
 
-This is the Challenge file (the statement file a reader should audit) of the pseudo-Riemannian
-library <https://github.com/or4nge19/pseudo-riemannian>. It imports only Mathlib. The definitions
-below are verbatim copies of the library's, each with the `variable`s, `open`s, sections and
-namespaces it is declared in and under its own name, so they are the exact definitions the proofs
-use; the library file each block comes from is named above it, relative to
-`PseudoRiemannian/ToMathlib`. `Solution.lean` proves the five theorems at the end of this file.
+How does a stationary integral determine a tensor at every point of a possibly noncompact,
+nonorientable manifold? The six theorems at the end of this file lead from a metric to its
+connection and Einstein tensor, and from variations of an integral back to Einstein's equation.
+The same notion of density gives Stokes's formula for twisted forms.
 
-The references are B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*,
-Academic Press (1983), cited by chapter and item number, and N. Bourbaki, *Variétés
-différentielles et analytiques. Fascicule de résultats*, cited by section.
+This file imports only Mathlib. Each block below copies the definitions and the proofs they
+depend on verbatim from the indicated file under `PseudoRiemannian/ToMathlib`. The names are
+those of the library. `Solution.lean` imports the library and proves the six statements.
+The comparator checks their types and follows each type through the definitions it uses,
+including proof terms in those definitions. The only permitted axioms in the solutions are
+`propext`, `Quot.sound` and `Classical.choice`.
 
-## Setting
+## From a metric to its field equation
 
-`M` is a manifold modelled on a real normed space `E` through a model with corners
-`I : ModelWithCorners ℝ E H`, so boundaries and corners are allowed throughout. A
-*pseudo-Riemannian metric* is an instance `[∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]`:
-on each tangent space a continuous symmetric bilinear form `pseudoInner ℝ v w` that is
-nondegenerate. Positivity is not assumed, and neither is a constant signature. The metric is `C^m`
-when `IsContMDiffPseudoRiemannianBundle I m E (TangentSpace I)` holds: the forms are the values of
-a `C^m` section of the bundle of bilinear forms. A connection is Mathlib's
-`CovariantDerivative I E (TangentSpace I)`, a map from vector fields to fields of endomorphisms that
-is additive and Leibniz on fields differentiable at the point and arbitrary elsewhere; it is `C^n`
-(`ContMDiffCovariantDerivative cov n`) when it sends `C^{n+1}` fields to `C^n` ones. Regularity
-indices `n : ℕ∞ω` include `∞` and `ω`.
+Let `M` be a manifold modelled on a finite-dimensional real normed space `E` through a model
+with corners `I : ModelWithCorners ℝ E H`. A pseudo-Riemannian metric `g` assigns a continuous
+symmetric nondegenerate bilinear form to each tangent space. In Lean this is an instance
+`[∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]`. The class
+`IsContMDiffPseudoRiemannianBundle I m E (TangentSpace I)` says these forms give a `C^m` section
+of the bundle of bilinear forms. No positivity or constant signature is assumed.
 
-## The five theorems
+* **`levi_civita`** (O'Neill 3.11). For `n : ℕ∞ω`, including `∞` and `ω`, take a `C^{n+1}` metric
+  on a `C^{n+2}` manifold with corners. The Koszul formula gives a torsion-free metric-compatible
+  connection. Every such connection is `C^n` and agrees with it on a field `Y` at each point
+  where `Y` is differentiable. This last qualification matters. Mathlib's `CovariantDerivative`
+  prescribes no value on other germs. In particular `n = 0` needs only a `C¹` metric, while the
+  usual smooth version starts with a smooth metric of constant index on a boundaryless manifold.
+* **`einstein_equation`** (O'Neill 12.1 and 12.3). Put `G = Ric - (scal / 2) g`.
+  `PseudoRiemannian.SatisfiesEinstein I M Λ κ T` reads `G + Λ g = κ T` on the Koszul connection.
+  The equation is equivalent to the pointwise tensor equality for any `C¹` Levi-Civita
+  connection. Here `M` is Hausdorff and `C²` with a `C²` tangent bundle, `g` is `C¹`, and the
+  Koszul connection is `C¹`. The preceding theorem supplies this regularity for a `C²` metric on
+  a `C³` manifold. The equation makes sense in every dimension and signature for arbitrary
+  bilinear fields `T`. It includes the spacetime convention `Λ = 0`, `κ = 8π` in dimension four.
+  It asserts independence of the connection and makes no existence claim for solutions.
 
-* `levi_civita` (O'Neill 3.11, the fundamental theorem of pseudo-Riemannian geometry). For a
-  `C^{n+1}` metric on a `C^{n+2}` manifold, `E` finite-dimensional, the connection
-  `pseudoLeviCivitaConnection I M` of the Koszul formula is torsion-free and metric-compatible
-  (`IsPseudoLeviCivitaConnection`); every such connection is `C^n` and agrees with it on every
-  vector field differentiable at the point. O'Neill assumes a smooth metric of constant index on a
-  manifold without boundary. This is the connection on which `SatisfiesEinstein` is read.
-* `einstein_equation` (O'Neill 12.1 and 12.3). `PseudoRiemannian.SatisfiesEinstein I M Λ κ T` is
-  Einstein's equation `G + Λ g = κ T` of the metric, read on the library's Levi-Civita connection
-  `pseudoLeviCivitaConnection I M`, where `G = Ric - (scal / 2) g` is the Einstein tensor, `Λ` the
-  cosmological constant, `κ` the coupling (`8π` in O'Neill's units) and `T` any field of bilinear
-  forms. The theorem says it is the equation `G_∇ + Λ g = κ T` of every `C¹` torsion-free
-  metric-compatible connection `∇`, so it is a statement about the metric alone. It holds in
-  every dimension and signature for a metric with a `C¹` Levi-Civita connection, which
-  `levi_civita` supplies for a `C²` metric on a `C³` manifold; O'Neill states the equation on a
-  spacetime, a smooth time-oriented four-dimensional Lorentz manifold, with `Λ = 0` and `κ = 8π`.
-* `stokes` (Bourbaki 11.3.4), for twisted forms, so no orientation is assumed. Let `A ⊆ M` be
-  locally polyhedral at the points of `A ∩ K` off a set `Z` whose chart images are `H^k`-null, with
-  `K` closed and `A ∩ K` compact, on a `C²` manifold with corners of dimension `k + 1`. Let `η` be
-  a twisted `k`-form with values in a real normed space `W`, vanishing off `K` and `C¹` at the
-  points of `A ∩ K`, and let an open `U ⊇ A ∩ K` be Hausdorff. Read the boundary along a map
-  `f : M₀ → M` from a `k`-manifold, `C¹` and injective at the points of `f ⁻¹' K`, landing in the
-  regular boundary `∂A` and covering `∂A ∩ K` up to an `H^k`-null set, with outward-first
-  orientations off a null set. Then `dη` is integrable over every `B` between the interior of `A`
-  and `A`, with the same integral; the boundary side is integrable when `A` is polyhedral at every
-  point of `A ∩ K`; and when it is integrable, `∫_A dη = ∫_{M₀} f^* η`. Integrals are Bochner
-  integrals, `0` for an incomplete `W`. Bourbaki asks `M` Hausdorff and without boundary, `A`
-  locally polyhedral at every point and `η` of class `C¹` everywhere. On an open set oriented by
-  `o`, an ordinary form `σ` is the twisted form equal to `± σ` according to `o`, which gives
-  `∫_A dσ = ∫_{∂A} σ` (11.2.3 (ii)).
-* `orientable_iff_volume_form` (Bourbaki 10.2.4). A Hausdorff, `σ`-compact `C^∞` manifold with
-  corners of dimension `n` has an orientation (`Manifold.IsOrientationOn I o univ`) if and only if
-  it carries a nowhere-vanishing `C^∞` `n`-form.
-* `index_locally_constant` (Sylvester's law of inertia in families). On a vector bundle over any
-  topological space, a fibrewise nondegenerate symmetric form that is a continuous section of the
-  bundle of bilinear forms has a locally constant index, the largest dimension of a negative
-  definite subspace of the fibre; on a manifold this applies to the tangent bundle of a metric of
-  any regularity. In infinite dimension the index is `0` by definition and the statement is empty.
-  O'Neill assumes a constant index in the definition of a metric (3.1), and observes for a smooth
-  metric that it is superfluous on a connected manifold (Exercise 3.10 (b)).
+## From the action to the equation
 
-The proofs in `Solution.lean` use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+**`einstein_hilbert`** takes a `C²` metric of any signature on a Hausdorff, boundaryless `C³`
+manifold of dimension `k + 1`, with a `C¹` Levi-Civita connection. For each compactly supported
+symmetric `C²` field `h`, vary the metric by `gₛ = g + s h` near zero. Suppose a matter action
+`S_m` has first variation `½ ∫ ⟨h, T⟩_g dvol_g` at zero for every such `h`, where `T` is a
+continuous symmetric field. The brackets contract both indices using the inverse metric.
+Consider the function of `s`
 
-## The definitions
+`∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ S_m(gₛ)`.
+
+Its derivative at zero vanishes for every such variation **if and only if** `G + Λ g = κ T`
+at every point. The normalization allows every real `κ`, including zero. Taking the zero
+matter action and `T = 0` gives the vacuum principle. Only the metric varies here. No field
+equation for the matter variables or boundary term is asserted.
+
+Two details explain the generality of this formulation.
+
+* On a frame `b`, `dvol_g` has value `√|det (g (b i) (b j))|`. Thus it is a density in every
+  signature and needs no orientation. The subtraction is **inside** the integral. The difference
+  vanishes off the compact set supporting the variation for all sufficiently small `s`.
+  The theorem requires neither compactness of `M` nor integrability of its scalar curvature.
+* The statement quantifies over families of metrics and their connections that have the required
+  properties near zero. The library constructs such families
+  (`PseudoRiemannian.exists_pseudoLeviCivitaConnection_family_add_smul_of_two`). Its first
+  variation formula gives `-∫ ⟨h, G + Λ g - κ T⟩_g dvol_g`. The fundamental lemma for symmetric
+  two-tensors then recovers the pointwise equation. Symmetric variations cannot detect a skew
+  field, and integration cannot detect a change at a single point on the plane. The examples
+  `ActionPrincipleTest.Flat.hTs_forced_flat` and `ActionPrincipleTest.Flat.hTc_forced_flat` in
+  `tests/ActionPrinciple.lean` separate these two obstructions.
+
+## Integration, orientation and signature
+
+**`stokes`** (Bourbaki 11.3.4). Let `A ⊆ M` on a `C²` manifold with corners of dimension `k + 1`.
+Let `η` be a twisted `k`-form with values in a real normed space `W`. Reversing the orientation
+negates its value. Take a closed `K` off which `η` vanishes, with `A ∩ K` compact. Only at points
+of `A ∩ K` must `η` be `C¹`, and only an open neighbourhood of this intersection must be
+Hausdorff. Assume `A` is locally polyhedral at points of `A ∩ K` outside a set `Z` whose chart
+images are `H^k`-null. This localizes the usual global regularity and separation assumptions.
+
+Read the regular boundary along `f : M₀ → M` from a `C¹` manifold of dimension `k`. On `f ⁻¹' K`
+the map is injective, is `C¹` at each point and lands in the regular boundary. It covers that
+boundary in `K` up to an `H^k`-null set. The map of orientations puts an outward vector first
+almost everywhere. The signs in a twisted top form and in the oriented frame cancel, so the
+pointwise orientations used to read the two densities need no continuity.
+
+1. For every `interior A ⊆ B ⊆ A`, the density of `dη` restricted to `B` is integrable and its
+   integral equals the integral over `A`.
+2. If `A` is locally polyhedral at **every** point of `A ∩ K`, the density of `f^* η` is integrable.
+3. Whenever this boundary density is integrable, `∫_A dη = ∫_{M₀} f^* η`.
+
+In particular, the third assertion retains the exceptional set. It does not infer boundary
+integrability from its nullity. The integrals are Bochner integrals, which Mathlib sets to zero
+for incomplete `W`. On an oriented open set an ordinary form gives a twisted form by taking its
+positive or negative according to the orientation, recovering the oriented formula (11.2.3).
+
+* **`orientable_iff_volume_form`** (Bourbaki 10.2.4). On a Hausdorff, `σ`-compact smooth
+  manifold with corners, the existence of a continuous orientation is equivalent to that of a
+  nowhere-vanishing smooth top form. This requires neither a metric nor a prior choice of
+  orientation. The volume density in the action exists even when no such form exists.
+* **`index_locally_constant`** (Sylvester's law in families). On a real vector bundle over
+  any topological space, a continuous field of symmetric nondegenerate forms has locally
+  constant negative index. For a finite-dimensional fibre this is the largest dimension of a
+  negative definite subspace. Thus the index is constant on a connected base even for a
+  continuous metric, extending the smooth tangent bundle case (O'Neill 3.1, Exercise 3.10 (b)).
+  Different components may have different indices. In infinite dimension the library assigns
+  index zero by convention, so no assertion about infinite-dimensional inertia follows.
+
+## Reading the definitions
 
 * `PseudoInnerProductSpace 𝕜 E`, `pseudoInner 𝕜 v w`: a topological module over `ℝ` or `ℂ` with a
   continuous conjugate-symmetric sesquilinear form `pseudoInnerSL` that is nondegenerate.
@@ -157,8 +192,11 @@ The proofs in `Solution.lean` use only the axioms `propext`, `Classical.choice` 
   `v ↦ ⟪v, ·⟫` and their inverse in finite dimension, which raise indices.
 * `PseudoInnerProductSpace.index`: the negative index of inertia, `QuadraticMap.sigNeg` of
   `v ↦ ⟪v, v⟫`, and `0` in infinite dimension.
-* `IsContMDiffPseudoRiemannianBundle I n F V`: the fibrewise forms of a vector bundle are a `C^n`
-  section of the bundle of bilinear forms.
+* `Bundle.ContMDiffPseudoRiemannianMetric` packages the forms and their regularity so that we can
+  quantify over the metrics `gₛ`. Its `toPseudoInnerProductSpace` supplies the metric on each
+  fibre. The matter hypothesis writes the contraction `h_{ab} T^{ab}` as the trace of the
+  composite of the raised forms. For symmetric `T` this is the library's `metricInner h T`
+  by `PseudoInnerProductSpace.metricInner_eq_trace_sharpL`.
 * `CovariantDerivative.curvature`: `R(X, Y)σ = ∇_X ∇_Y σ - ∇_Y ∇_X σ - ∇_[X, Y] σ`, the negative
   of O'Neill's `R_{XY}` (3.35). `curvatureTensor` is the trilinear map through which it factors
   at a point, built by `TensorialAt.mkHom₃OfContMDiff` from its tensoriality on `C²` germs.
@@ -173,11 +211,18 @@ The proofs in `Solution.lean` use only the axioms `propext`, `Classical.choice` 
 * `DifferentialForm I F k n`: the `C^n` sections of the bundle of continuous alternating `k`-linear
   maps on the tangent spaces (Bourbaki 8.3.1), with `DifferentialForm.extDeriv` (Mathlib's
   `extDerivWithin` in the chart at each point, along `range I`) and `DifferentialForm.pullback`.
-* `Manifold.densityIntegral I ρ` (Bourbaki 10.1–10.4): the integral of a density `ρ`, the sum of
-  its chart integrals against the Haar measure of the model over a countable partition of its
-  support into chart pieces (`Manifold.IsChartPartition`), and `0` unless `ρ` is integrable
-  (`Manifold.DensityIntegrable`). `DifferentialForm.orientedDensity o σ` is the density
-  `b ↦ (o x).frameSign b • σ x b` of a top form against a pointwise orientation (10.4.3).
+* `Module.AbsDensity ℝ V W ι` specializes `Module.Density` to the absolute value character. A
+  density vanishes on frames that are not bases, and applying a linear endomorphism `L` to a
+  frame scales its value by `|det L|`. Its value on any one basis therefore determines it.
+  `dvol` uses `Module.Density.ofBasis` with the square root of the absolute Gram
+  determinant on the model basis. In `Solution.lean`, `Module.Density.ext_basis` and
+  `Manifold.volumeDensity_apply` identify this density with `Manifold.volumeDensity` for every
+  field of bilinear forms. No choice of volume element enters the hypotheses.
+* `Manifold.densityIntegral I ρ` (Bourbaki 10.1–10.4) integrates a field of such densities using
+  `Manifold.chartDensity` and the Haar measure of the model. It sums over a countable partition of
+  the support up to chart-null sets (`Manifold.IsChartPartition`) and returns zero unless
+  `Manifold.DensityIntegrable I ρ` holds. `DifferentialForm.orientedDensity I o σ` assigns the
+  density `b ↦ (o x).frameSign b • σ x b` to a top form and a pointwise orientation (10.3.3).
   `DifferentialForm.twistedExtDeriv` is the exterior derivative of a twisted form, a form-valued
   function odd in the orientation, read with the orientation carried by the sign of the chart
   transition (10.3.4).
@@ -189,38 +234,23 @@ The proofs in `Solution.lean` use only the axioms `propext`, `Classical.choice` 
   `Manifold.regularBoundary I n A` (11.3.2) is the set of points where such a straightening
   carries `A` onto a closed half-space with the image of the point on its boundary hyperplane.
 
-Everything else is Mathlib's, among it `CovariantDerivative`, `CovariantDerivative.torsion`,
+Mathlib supplies `CovariantDerivative`, `CovariantDerivative.torsion`,
 `ContMDiffCovariantDerivative`, `VectorField.mlieBracket`, `ContMDiffSection`, `extDerivWithin`,
 `Measure.addHaar` and `Measure.hausdorffMeasure`.
 
-## Lemmas copied with the definitions
+## Limits of this comparison
 
-The judge compares every constant a statement reaches by name, values included, and a definition's
-value contains the proofs of its side conditions. So the lemmas those proofs cite are copied too,
-verbatim and with their proofs, in the order of the library's files: the bilinearity of
-`pseudoInner`, the tensoriality of the curvature and of the compatibility tensor, the
-differentiability of pairings, and the like. None of them is a hypothesis of a theorem below.
+Only the six theorems below are targets. In particular this comparison makes no claim about
+the contracted Bianchi identity, stress-energy conservation, the Gauss lemma, causal plainness
+or singularity theorems. A library result can enter the comparison only when all the definitions
+in its statement, including their proof dependencies, reproduce in this single Mathlib file.
 
-## Not stated here yet
+## References
 
-* The action principle (`PseudoRiemannian.action_stationary_vacuum_iff` and its versions with
-  matter): on a Hausdorff `C³` manifold without boundary of dimension `k + 1` with a `C²` metric,
-  the relative Einstein–Hilbert action is stationary under every compactly supported `C²`
-  symmetric variation exactly at solutions of the vacuum equation `G + Λ g = 0` (with matter, of
-  `G + Λ g = κ T`). It is added once its integration layer is retyped onto densities.
-* The twice-contracted Bianchi identity `div G = 0` and conservation `div T = 0` for a solution
-  with `κ ≠ 0` (O'Neill 12.2), proved in the library. The divergence passes through the induced
-  connection on `Hom(TM, Hom(TM, ℝ))`, whose proofs create module-private auxiliary lemmas, and
-  the copy of a module-private name cannot coincide with it.
-* The Gauss lemma (O'Neill 5.1) within the domain of `exp_p`, along the directions into which the
-  domain extends, corners included, proved in the library. Measured: copied into one file, the
-  definitions of the exponential map reuse the abstracted instance proofs
-  (`IsTopologicalAddGroup`, `ContinuousSMul` of the fibres) that `DifferentialForm.chartRepr` and
-  `CovariantDerivative.ricci` create, where each library module creates its own.
-* The causal plainness of the cone structure of a time orientation of a Lorentzian metric whose
-  chart components are locally Lipschitz, on a manifold without boundary (Chruściel–Grant),
-  proved in the library; a proof in its closure creates module-private auxiliary lemmas.
-* TODO: Penrose's singularity theorem (1965).
+* B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Academic Press (1983).
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, §§8, 10–11.
+* D. Hilbert, *Die Grundlagen der Physik (Erste Mitteilung)* (1915).
+* R. M. Wald, *General Relativity*, University of Chicago Press (1984).
 -/
 
 -- From `Analysis/InnerProductSpace/Pseudo.lean`.
@@ -506,6 +536,154 @@ def Orientation.frameSign (o : Orientation K E ι) (v : ι → E) : K :=
   (SignType.sign (Module.Ray.someVector o v) : K)
 
 end FrameSign
+section Alternating
+variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
+  [Module R N] [Fintype ι]
+
+/-- A top-degree alternating map with values in any module is the determinant against a basis
+times its value on that basis. `AlternatingMap.eq_smul_basis_det` is the scalar case. -/
+theorem AlternatingMap.eq_smulRight_basis_det [DecidableEq ι] (e : Basis ι R M)
+    (f : M [⋀^ι]→ₗ[R] N) : f = e.det.smulRight (f e) :=
+  Basis.ext_alternating e fun i hi ↦ by
+    have hσ : (fun j ↦ e (i j)) =
+        ⇑e ∘ ⇑(Equiv.ofBijective i (Finite.injective_iff_bijective.1 hi)) := rfl
+    rw [hσ, AlternatingMap.map_perm, AlternatingMap.smulRight_apply, AlternatingMap.map_perm,
+      e.det_self, Units.smul_def, Units.smul_def, smul_one_smul]
+
+/-- A top-degree alternating map with values in any module scales by `det L` under a linear
+endomorphism `L`; the basis only witnesses that the degree is the rank. -/
+theorem AlternatingMap.apply_comp_eq_det_smul (e : Basis ι R M) (f : M [⋀^ι]→ₗ[R] N)
+    (L : M →ₗ[R] M) (v : ι → M) : f (⇑L ∘ v) = LinearMap.det L • f v := by
+  classical
+  rw [f.eq_smulRight_basis_det e, AlternatingMap.smulRight_apply, AlternatingMap.smulRight_apply,
+    e.det_comp, mul_smul]
+
+end Alternating
+section MulChar
+
+/-- A homomorphism of monoids with zero out of a commutative group with zero is a multiplicative
+character: its only non-unit is `0`, which it sends to `0`. -/
+def MonoidWithZeroHom.toMulChar {G₀ R : Type*} [CommGroupWithZero G₀] [CommMonoidWithZero R]
+    (f : G₀ →*₀ R) : MulChar G₀ R where
+  toMonoidHom := f
+  map_nonunit' a ha := by
+    rw [not_not.1 (mt isUnit_iff_ne_zero.2 ha)]
+    exact f.map_zero
+
+variable (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- The absolute value of an ordered field, as a multiplicative character. -/
+def MulChar.abs : MulChar K K :=
+  (absHom : K →*₀ K).toMulChar
+
+variable {K}
+
+@[simp]
+theorem MulChar.abs_apply (x : K) : MulChar.abs K x = |x| :=
+  rfl
+
+end MulChar
+section Density
+
+/-- A `W`-valued *`χ`-density* on the `K`-module `V`, read on frames `ι → V`: a function of
+frames that scales by `χ (det L)` under every linear endomorphism `L` of `V`, and that vanishes on
+the frames that are not bases. For `χ = |·|` these are the densities of Bourbaki (*Variétés*
+10.1.5, 10.3.3) and Lang (XI §4). -/
+structure Module.Density {K R : Type*} [CommRing K] [CommMonoidWithZero R] (χ : MulChar K R)
+    (V W ι : Type*) [AddCommGroup V] [Module K V] [Zero W] [SMul R W] where
+  /-- The value on a frame. -/
+  toFun : (ι → V) → W
+  /-- The value scales by `χ (det L)` under a linear endomorphism `L`. -/
+  map_comp' : ∀ (L : V →ₗ[K] V) (b : ι → V), toFun (⇑L ∘ b) = χ (LinearMap.det L) • toFun b
+  /-- The value vanishes off the bases. -/
+  map_eq_zero_of_not_basis' : ∀ b : ι → V,
+    ¬(LinearIndependent K b ∧ Submodule.span K (Set.range b) = ⊤) → toFun b = 0
+
+namespace Module.Density
+variable {K : Type*} [CommRing K] {V ι : Type*} [AddCommGroup V] [Module K V]
+section Basic
+variable {R : Type*} [CommMonoidWithZero R] {χ : MulChar K R} {W : Type*} [Zero W] [SMul R W]
+
+instance instFunLike : FunLike (Module.Density χ V W ι) (ι → V) W where
+  coe := toFun
+  coe_injective ρ σ h := by
+    cases ρ
+    cases σ
+    congr
+
+/-- A density scales by `χ (det L)` under a linear endomorphism `L`. -/
+theorem map_comp (ρ : Module.Density χ V W ι) (L : V →ₗ[K] V) (b : ι → V) :
+    ρ (⇑L ∘ b) = χ (LinearMap.det L) • ρ b :=
+  ρ.map_comp' L b
+
+/-- A density vanishes on the frames that are not bases. -/
+theorem map_eq_zero_of_not_basis (ρ : Module.Density χ V W ι) {b : ι → V}
+    (hb : ¬(LinearIndependent K b ∧ Submodule.span K (Set.range b) = ⊤)) : ρ b = 0 :=
+  ρ.map_eq_zero_of_not_basis' b hb
+
+end Basic
+section Group
+variable {R : Type*} [CommSemiring R] {χ : MulChar K R} {W : Type*} [AddCommGroup W]
+  [Module R W]
+
+instance instZero : Zero (Module.Density χ V W ι) :=
+  ⟨⟨fun _ ↦ 0, fun _ _ ↦ (smul_zero _).symm, fun _ _ ↦ rfl⟩⟩
+
+instance instSub : Sub (Module.Density χ V W ι) :=
+  ⟨fun ρ σ ↦ ⟨fun b ↦ ρ b - σ b, fun L b ↦ by rw [ρ.map_comp, σ.map_comp, smul_sub],
+    fun b hb ↦ by rw [ρ.map_eq_zero_of_not_basis hb, σ.map_eq_zero_of_not_basis hb, sub_zero]⟩⟩
+
+instance instSMul {S : Type*} [SMulZeroClass S W] [SMulCommClass S R W] :
+    SMul S (Module.Density χ V W ι) :=
+  ⟨fun c ρ ↦ ⟨fun b ↦ c • ρ b, fun L b ↦ by rw [ρ.map_comp, smul_comm],
+    fun b hb ↦ by rw [ρ.map_eq_zero_of_not_basis hb, smul_zero]⟩⟩
+
+variable [Fintype ι] [DecidableEq ι]
+
+/-- The density `b ↦ χ (e.det b) • w`, the unique one with value `w` on the basis `e`. -/
+def ofBasis (e : Basis ι K V) (w : W) : Module.Density χ V W ι :=
+  ⟨fun b ↦ χ (e.det b) • w, fun L b ↦ by rw [e.det_comp, map_mul, mul_smul],
+    fun _ hb ↦ by rw [χ.map_nonunit (mt e.is_basis_iff_det.2 hb), zero_smul]⟩
+
+end Group
+end Module.Density
+
+/-- The densities of an ordered field `K`, `χ = |·|` (Bourbaki, *Variétés* 10.1.5, 10.3.3; Lang,
+XI §4): for `K = ℝ`, the objects a manifold integrates. -/
+abbrev Module.AbsDensity (K V W ι : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    [AddCommGroup V] [Module K V] [Zero W] [SMul K W] :=
+  Module.Density (MulChar.abs K) V W ι
+
+namespace Module.Density
+section Ordered
+variable {K V W ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [AddCommGroup V]
+  [Module K V] [AddCommGroup W] [Module K W] [Fintype ι]
+
+/-- The sign of a frame scales by the sign of `det L`, in the degree of the rank. -/
+theorem _root_.Orientation.frameSign_comp_eq [DecidableEq ι] (e : Basis ι K V)
+    (o : Orientation K V ι) (L : V →ₗ[K] V) (b : ι → V) :
+    o.frameSign (⇑L ∘ b) = (SignType.sign (LinearMap.det L) : K) * o.frameSign b := by
+  rw [Orientation.frameSign, Orientation.frameSign,
+    (Module.Ray.someVector o).apply_comp_eq_det_smul e L b, smul_eq_mul, sign_mul,
+    SignType.coe_mul]
+
+open Classical in
+/-- The density of a top-degree alternating map against an orientation (Bourbaki, *Variétés*
+10.3.3, `ξ ⊗ ω`): `b ↦ o.frameSign b • φ b` when the degree is the rank, `0` otherwise. -/
+def ofOrientation (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[K] W) : Module.AbsDensity K V W ι :=
+  if h : Nonempty (Basis ι K V) then
+    ⟨fun b ↦ o.frameSign b • φ b, fun L b ↦ by
+      rw [o.frameSign_comp_eq h.some, φ.apply_comp_eq_det_smul h.some, MulChar.abs_apply,
+        smul_smul, smul_smul, mul_right_comm, sign_mul_self],
+      fun b hb ↦ by
+      rw [φ.eq_smulRight_basis_det h.some, AlternatingMap.smulRight_apply,
+        not_not.1 (mt isUnit_iff_ne_zero.2 (mt h.some.is_basis_iff_det.2 hb)), zero_smul,
+        smul_zero]⟩
+  else 0
+
+end Ordered
+end Module.Density
+end Density
 end
 end
 
@@ -616,16 +794,20 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
       (extChartAt I x₀).symm ⁻¹' (A \ ⋃ x ∈ s, P x)) = 0
 
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
-`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
-def Manifold.chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x₀ : M) (y : E) : W :=
+`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. It asks of the values
+only what the densities ask. -/
+def Manifold.chartDensity {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
+    (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
 /-- A density is *integrable* if some chart partition of its support has pieces on which the chart
-densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). -/
-def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : Prop :=
+densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). The norm of `W` need
+not be compatible with its scalars. -/
+def Manifold.DensityIntegrable {W : Type*} [NormedAddCommGroup W] [Module ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
     (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
@@ -639,7 +821,7 @@ open Classical in
 support, `0` unless the density is integrable (Bourbaki, *Variétés* 10.1–10.4). A top form enters
 against an orientation, as `DifferentialForm.orientedDensity`. -/
 def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : W :=
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : W :=
   if h : Manifold.DensityIntegrable I ρ then
     ∑' x : h.choose.1, ∫ y in (extChartAt I (x : M)).target ∩
       (extChartAt I (x : M)).symm ⁻¹' h.choose.2 x,
@@ -647,14 +829,15 @@ def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
         (Fact.out : finrank ℝ E = n)).addHaar
   else 0
 
-/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`:
-`b ↦ (o x).frameSign b • σ x b` (Bourbaki, *Variétés* 10.4.3). A twisted top form `η` has the
-density `orientedDensity o (η · (o ·))`, the same for every `o`
+/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`: at every point
+the density `Module.Density.ofOrientation` of `σ x`, `b ↦ (o x).frameSign b • σ x b` when the
+degree is the dimension and `0` otherwise (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`). A twisted top
+form `η` has the density `orientedDensity o (η · (o ·))`, the same for every `o`
 (`DifferentialForm.orientedDensity_eq_of_odd`). -/
 def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
-    Π x : M, (Fin n → TangentSpace I x) → W :=
-  fun x b ↦ (o x).frameSign b • σ x b
+    Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
+  fun x ↦ Module.Density.ofOrientation (o x) (σ x).toAlternatingMap
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
@@ -1184,6 +1367,20 @@ class IsContMDiffPseudoRiemannianBundle : Prop where
       (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (g b))
     ∧ ∀ (x : B) (v w : E x), pseudoInner ℝ v w = g x v w
 
+lemma IsContMDiffPseudoRiemannianBundle.of_le
+    [h : IsContMDiffPseudoRiemannianBundle IB n F E] (h' : n' ≤ n) :
+    IsContMDiffPseudoRiemannianBundle IB n' F E := by
+  obtain ⟨g, hg, hgE⟩ := h.exists_contMDiff
+  exact ⟨g, hg.of_le h', hgE⟩
+
+instance [IsContMDiffPseudoRiemannianBundle IB 1 F E] :
+    IsContMDiffPseudoRiemannianBundle IB 0 F E :=
+  IsContMDiffPseudoRiemannianBundle.of_le zero_le_one
+
+instance [IsContMDiffPseudoRiemannianBundle IB 2 F E] :
+    IsContMDiffPseudoRiemannianBundle IB 1 F E :=
+  IsContMDiffPseudoRiemannianBundle.of_le one_le_two
+
 end
 
 section Pairing
@@ -1229,6 +1426,49 @@ lemma MDifferentiableAt.pseudoInner_bundle
 
 end MDifferentiable
 end Pairing
+namespace Bundle
+
+section Construction
+variable
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n : ℕ∞ω}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
+  [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+  [FiberBundle F E] [VectorBundle ℝ F E]
+
+variable (IB n F E) in
+/-- A `C^n` pseudo-Riemannian metric on a vector bundle: a `C^n` family of symmetric nondegenerate
+bilinear forms on the fibres. It defines the fibrewise pseudo-inner products through
+`toPseudoInnerProductSpace`. -/
+structure ContMDiffPseudoRiemannianMetric where
+  /-- The bilinear form on the fibre over `b`. -/
+  protected pseudoInner (b : B) : E b →L[ℝ] E b →L[ℝ] ℝ
+  protected symm (b : B) (v w : E b) : pseudoInner b v w = pseudoInner b w v
+  nondegenerate (b : B) (v : E b) (hv : ∀ w : E b, pseudoInner b v w = 0) : v = 0
+  contMDiff : ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
+    (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (pseudoInner b))
+
+namespace ContMDiffPseudoRiemannianMetric
+
+/-- The pseudo-inner product which a pseudo-Riemannian metric defines on the fibre over `b`. -/
+abbrev toPseudoInnerProductSpace (g : ContMDiffPseudoRiemannianMetric IB n F E) (b : B) :
+    PseudoInnerProductSpace ℝ (E b) where
+  pseudoInnerSL := g.pseudoInner b
+  pseudoInner_conj_symm v w := by simpa using g.symm b w v
+  pseudoInner_nondegenerate := g.nondegenerate b
+
+instance (g : ContMDiffPseudoRiemannianMetric IB n F E) :
+    letI : ∀ b, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace
+    IsContMDiffPseudoRiemannianBundle IB n F E :=
+  letI : ∀ b, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace
+  ⟨g.pseudoInner, g.contMDiff, fun _ _ _ ↦ rfl⟩
+
+end ContMDiffPseudoRiemannianMetric
+end Construction
+
+end Bundle
 end
 
 -- From `Geometry/Manifold/VectorBundle/PseudoRiemannian/Flat.lean`.
@@ -1881,6 +2121,29 @@ instance instIsManifoldThreeOfFour [IsManifold I 4 M] : IsManifold I 3 M :=
 
 end
 
+-- From `Geometry/Manifold/VectorBundle/Tangent.lean`.
+
+public section
+open Bundle
+open scoped Manifold ContDiff
+namespace TangentBundle
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The tangent bundle of a `C³` manifold is a `C²` vector bundle. -/
+instance instContMDiffVectorBundleTwo [h : IsManifold I 3 M] :
+    ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I := by
+  have : IsManifold I (2 + 1) M := h
+  exact TangentBundle.contMDiffVectorBundle
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+end TangentBundle
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+end
+
 /-! ## The theorems -/
 
 public section Statements
@@ -1940,6 +2203,83 @@ theorem einstein_equation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x :=
   sorry
 
+section EinsteinHilbert
+
+open PseudoInnerProductSpace
+
+-- Use the vector space instance for the basis in both import environments.
+attribute [local instance high] Module.Free.of_divisionRing
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 3 M] [T2Space M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+/-- Local notation for a field of bilinear forms, seen as a section of `Hom(TM, Hom(TM, ℝ))`. -/
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+/-- The underlying field of bilinear forms of the metric being varied. -/
+local notation "g₀" => fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)
+
+/-- **The Einstein–Hilbert action principle with matter.** Let `g` be a `C²` metric of any
+signature on a Hausdorff, boundaryless `C³` manifold of positive finite dimension. Suppose the
+first variation of `Smatter` in each compactly supported symmetric `C²` direction `h` is
+`½ ∫ ⟨h, T⟩_g dvol_g`, where `T` is continuous and symmetric. Write `gₛ = g + s h` near zero.
+Then the derivative at zero of
+`∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ Smatter(gₛ)`
+vanishes for all such variations if and only if `G + Λ g = κ T` pointwise. Here `G` is computed
+with the given Levi-Civita connection, as in `einstein_equation`. Subtraction takes place inside
+the integral. Neither an orientation nor integrability of `scal_g` is assumed, and `κ` may be
+zero. -/
+theorem einstein_hilbert (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
+    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
+    (hTs : ∀ x a b, T x a b = T x b a)
+    (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) → ℝ) :
+    let dvol (g : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) (x : M) :=
+      let b : Basis (Fin (k + 1)) ℝ (TangentSpace I x) :=
+        finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)
+      Module.Density.ofBasis (χ := MulChar.abs ℝ) b √|(Matrix.of fun i j ↦ g x (b i) (b j)).det|
+    (∀ h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ,
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
+      ∀ K : Set M, IsCompact K → (∀ x ∉ K, h x = 0) →
+        HasDerivAt (fun s : ℝ ↦ Smatter fun x ↦
+            ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+              TangentSpace I x →L[ℝ] ℝ) +
+              s • h x)
+          (2⁻¹ * Manifold.densityIntegral I (fun x ↦
+            LinearMap.trace ℝ (TangentSpace I x)
+              (((sharpL (TangentSpace I x)).comp (h x)).comp
+                ((sharpL (TangentSpace I x)).comp (T x))).toLinearMap • dvol g₀ x)) 0) →
+    ((∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
+      IsCompact K → (∀ x ∉ K, h x = 0) →
+      ∀ (gs : ℝ → ContMDiffPseudoRiemannianMetric I 2 E (TangentSpace I : M → Type _))
+        (covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _))
+        [∀ s, ContMDiffCovariantDerivative (covs s) 1],
+        (∀ᶠ s in 𝓝 (0 : ℝ), ∀ x, (gs s).pseudoInner x =
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
+            TangentSpace I x →L[ℝ] ℝ) +
+            s • h x) →
+        (∀ᶠ s in 𝓝 (0 : ℝ),
+          letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                dvol (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol g₀ x) +
+            2 * κ * Smatter (gs s).pseudoInner) 0 0) ↔
+      ∀ x : M, cov.einsteinTensor x +
+        (Λ • PseudoInnerProductSpace.pseudoInnerSL :
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x) :=
+  sorry
+
+end EinsteinHilbert
+
 open Classical in
 /-- **Stokes's formula** (Bourbaki, *Variétés* 11.3.4), for twisted forms, so that no orientation
 is assumed. `M` is a `C²` manifold with corners of dimension `k + 1`; `A ⊆ M` is locally polyhedral
@@ -1950,7 +2290,8 @@ boundary is read along a map `f : M₀ → M` from a `k`-manifold, `C¹` at the 
 injective on it, which lands in the regular boundary `∂A` there and covers `∂A ∩ K` up to an
 `H^k`-null set; off a null set of `M₀`, `ĩ y` sends each orientation of `T_y M₀` to the
 orientation of `T_{f y} M` obtained by putting an outward vector first. Densities are read
-against arbitrary pointwise orientations `o`, `o₀`. Then
+against arbitrary pointwise orientations `o`, `o₀`. Write `ρ B` for the density of `dη` restricted
+to `B` and `τ` for the density of the boundary pullback. Then
 1. `dη` is integrable over every `B` between the interior of `A` and `A`, with the same integral;
 2. when `A` is polyhedral at every point of `A ∩ K`, the boundary side is integrable;
 3. when the boundary side is integrable, `∫_A dη = ∫_{M₀} f^* η`.
@@ -1990,22 +2331,19 @@ theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
         ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
     (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) :
+    let ρ : Set M → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1)) :=
+      fun B ↦ DifferentialForm.orientedDensity I o fun x ↦
+        if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0
+    let τ : Π y : M₀, Module.AbsDensity ℝ (TangentSpace I₀ y) W (Fin k) :=
+      DifferentialForm.orientedDensity I₀ o₀ fun y ↦
+        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y
     (∀ B : Set M, interior A ⊆ B → B ⊆ A →
-      Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
-        if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) ∧
-      Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
-          if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) =
-        Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
-          if x ∈ A then DifferentialForm.twistedExtDeriv I η x (o x) else 0)) ∧
+      Manifold.DensityIntegrable I (ρ B) ∧
+        Manifold.densityIntegral I (ρ B) = Manifold.densityIntegral I (ρ A)) ∧
     ((∀ x ∈ A ∩ K, Manifold.IsLocallyPolyhedralAt I 1 A x) →
-      Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
-        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y)) ∧
-    (Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
-        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) →
-      Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
-          if x ∈ A then DifferentialForm.twistedExtDeriv I η x (o x) else 0) =
-        Manifold.densityIntegral I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
-          DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y)) :=
+      Manifold.DensityIntegrable I₀ τ) ∧
+    (Manifold.DensityIntegrable I₀ τ →
+      Manifold.densityIntegral I (ρ A) = Manifold.densityIntegral I₀ τ) :=
   sorry
 
 /-- **Orientable iff a volume form exists** (Bourbaki, *Variétés* 10.2.4): a Hausdorff,
