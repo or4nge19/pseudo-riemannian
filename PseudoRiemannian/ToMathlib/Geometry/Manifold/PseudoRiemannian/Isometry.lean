@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoSum
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Diffeomorph.Group
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 
 /-!
 # Isometries of pseudo-Riemannian manifolds
@@ -56,8 +57,9 @@ differential at a time. Equal finite dimension turns isometric differentials int
 * `PseudoRiemannian.IsLocalIsometryAt.eventually_isInvertible_mfderiv`,
   `IsLocalIsometryAt.eventually_isLocalIsometryAt`: a local isometry at `x` of a
   finite-dimensional manifold is one near `x`, for `n ≠ ∞`.
-* `PartialDiffeomorph.isLocalIsometryAt`: a partial diffeomorphism isometric on its source is a
-  local isometry at each point of it.
+* `PartialDiffeomorph.isLocalIsometryAt`, `IsLocalIsometryAt.exists_partialDiffeomorph`: a
+  partial diffeomorphism isometric on its source is a local isometry at each point of it, and
+  conversely near interior points for `n ≠ 0, ∞` (O'Neill, Definition 3.60, second form).
 * `Diffeomorph.IsIsometry.symm`, `Diffeomorph.IsIsometry.trans`: isometries form a groupoid.
 * `PseudoRiemannian.mem_isometryGroup_iff`: for `n ≠ 0` the isometry group consists of the
   isometries.
@@ -348,6 +350,32 @@ theorem _root_.PartialDiffeomorph.isLocalIsometryAt {Ψ : PartialDiffeomorph I J
   ⟨Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hx),
     Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ,
     (Ψ.isLocalDiffeomorphAt I J n hx).isInvertible_mfderiv hn⟩
+
+/-- **O'Neill, Definition 3.60, second formulation**: near an interior point of a Banach
+manifold, a `C^n` local isometry, `n ≠ 0, ∞`, agrees with an isometric `C^n` partial
+diffeomorphism (the inverse function theorem `isLocalDiffeomorphAt_of_isInvertible_mfderiv'`,
+restricted to where `f` is isometric). `[IsManifold I n M]` and `n ≠ ∞` are forced: a map `C^n`
+at a point is `C^n` near it only on a `C^n` manifold and for `n ≠ ∞`
+(`Counterexample.Kink.not_exists_partialDiffeomorph_top`). Beats O'Neill (smooth, without
+boundary) by `C^n` regularity at interior points of manifolds with corners. -/
+theorem IsLocalIsometryAt.exists_partialDiffeomorph [CompleteSpace E] [IsManifold I n M]
+    [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)
+    (hn : n ≠ 0) (hn' : n ≠ ∞) :
+    ∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsIsometricAt I J f y := by
+  obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds hn').1 hf.contMDiffAt
+  obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
+  have hld := isLocalDiffeomorphAt_of_isInvertible_mfderiv' hx ht hxt (hfs.mono hts)
+    hf.isInvertible_mfderiv hn
+  set L := hld.localInverse
+  have hU : IsOpen (t ∩ f ⁻¹' L.source) :=
+    (hfs.mono hts).continuousOn.isOpen_inter_preimage ht hld.localInverse_open_source
+  obtain ⟨w, hw, hwo, hxw⟩ := mem_nhds_iff.1 hf.eventually_isIsometricAt
+  refine ⟨L.symm.restrOpen ((t ∩ f ⁻¹' L.source) ∩ w) (hU.inter hwo),
+    ⟨hld.localInverse_mem_target, ⟨hxt, hld.localInverse_mem_source⟩, hxw⟩, fun y hy ↦ ?_,
+    fun y hy ↦ hw hy.2.2⟩
+  exact L.injOn hy.2.1.2 (L.map_target hy.1)
+    ((hld.localInverse_left_inv hy.1).trans (L.right_inv hy.1).symm)
 
 /-- In equal finite dimension, a local isometry is a `C^n` map with isometric differentials. -/
 theorem isLocalIsometry_iff_of_finrank_eq [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
