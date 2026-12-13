@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.Normed.Module.RCLike.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation.FrameSign
 
@@ -25,6 +26,9 @@ pointwise norm and the polar decomposition for `χ = |·|`.
 * `Module.Density.domDomCongrₗ`, `Module.Density.comapₗ`: reindexing and pullback, linearly.
 * `Module.Density.orientationEquiv`: top-degree alternating maps are densities, against any
   orientation (Bourbaki, *Variétés* 10.3.3).
+* `MulChar.absRpow s`: the character `x ↦ |x| ^ s` of the `s`-densities (`MulChar.absRpow_one`:
+  the `1`-densities are the densities); the modulus of a locally compact field is
+  `MeasureTheory.modulusChar`.
 
 ## Main statements
 
@@ -864,3 +868,31 @@ instance nonempty_basis_fin_of_fact {K V : Type*} [DivisionRing K] [AddCommGroup
   ⟨finBasisOfFinrankEq K V Fact.out⟩
 
 end Module.Density
+
+namespace MulChar
+
+/-- `x ↦ |x| ^ s` on the nonzero reals, `0` at `0`: the character of the `s`-densities, the
+half-densities at `s = 1 / 2` (`MulChar.absRpow_apply` for `s ≠ 0`). -/
+noncomputable def absRpow (s : ℝ) : MulChar ℝ ℝ :=
+  MulChar.ofUnitHom
+    ({ toFun := fun u ↦ |(u : ℝ)| ^ s
+       map_one' := by rw [Units.val_one, abs_one, Real.one_rpow]
+       map_mul' := fun u v ↦ by
+         rw [Units.val_mul, abs_mul, Real.mul_rpow (abs_nonneg _) (abs_nonneg _)] } :
+      ℝˣ →* ℝ).toHomUnits
+
+theorem absRpow_apply_of_ne_zero (s : ℝ) {x : ℝ} (hx : x ≠ 0) : absRpow s x = |x| ^ s := by
+  rw [show x = (Units.mk0 x hx : ℝ) from rfl, absRpow, MulChar.ofUnitHom_coe]
+  rfl
+
+@[simp]
+theorem absRpow_apply {s : ℝ} (hs : s ≠ 0) (x : ℝ) : absRpow s x = |x| ^ s := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [MulChar.map_zero, abs_zero, Real.zero_rpow hs]
+  · exact absRpow_apply_of_ne_zero s hx
+
+/-- The `1`-densities are the densities. -/
+theorem absRpow_one : absRpow 1 = MulChar.abs ℝ :=
+  MulChar.ext' fun x ↦ by rw [absRpow_apply one_ne_zero, Real.rpow_one, abs_apply]
+
+end MulChar

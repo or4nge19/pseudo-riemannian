@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 
@@ -24,6 +25,9 @@ vector space, the module of a top form is a Haar measure.
 
 * `Module.Density.addHaar`: the Haar measure of a real density, `|ρ e| • e.addHaar` for any basis.
 * `MeasureTheory.Measure.toDensity`: the density of a measure, read on parallelepipeds.
+* `MeasureTheory.modulusChar K`: the modulus of a locally compact field, `mod_K`, as a
+  multiplicative character: the character of Bourbaki's densities over `K`; over `ℝ` it is `|·|`
+  (`MeasureTheory.modulusChar_real`).
 
 ## References
 
@@ -115,8 +119,8 @@ def toDensity (μ : Measure V) : Module.AbsDensity ℝ V ℝ ι :=
   else 0
 
 /-- An additive Haar measure is read by its density on parallelepipeds, in the degree of the
-dimension. The degree is forced: on `ℝ`, the parallelepiped of the frame `(1, 1)` has Haar measure
-`2`, while in degree two every density of `ℝ` is `0`. -/
+dimension; in any other degree every density is `0` (`Module.Density.apply_eq_zero_of_isEmpty`).
+-/
 @[simp]
 theorem toDensity_apply (μ : Measure V) [μ.IsAddHaarMeasure] [h : Nonempty (Basis ι ℝ V)]
     (b : ι → V) : μ.toDensity b = μ.real (parallelepiped b) := by
@@ -174,3 +178,39 @@ theorem Module.Density.toDensity_addHaar {ρ : Module.AbsDensity ℝ V ℝ ι} (
   exact ext fun b ↦ by
     rw [MeasureTheory.Measure.toDensity_apply, measureReal_def, addHaar_parallelepiped,
       ENNReal.toReal_ofReal (abs_nonneg _), abs_of_nonneg (hρ b)]
+
+namespace MeasureTheory
+
+open scoped NNReal Pointwise
+
+/-- The **modulus** of a locally compact field `K` (Bourbaki, *Variétés* 10.1.1; Mathlib's
+`distribHaarChar`): `mod_K a` is the factor by which multiplication by `a` scales a Haar measure of
+`K`, extended by `0` at `0`. Its densities are Bourbaki's densities over `K` (10.1.5–10.1.6). -/
+noncomputable def modulusChar (K : Type*) [Field K] [TopologicalSpace K] [IsTopologicalRing K]
+    [LocallyCompactSpace K] : MulChar K ℝ≥0 :=
+  MulChar.ofUnitHom (distribHaarChar K (G := Kˣ)).toHomUnits
+
+theorem modulusChar_coe_units {K : Type*} [Field K] [TopologicalSpace K] [IsTopologicalRing K]
+    [LocallyCompactSpace K] (a : Kˣ) : modulusChar K a = distribHaarChar K a := by
+  rw [modulusChar, MulChar.ofUnitHom_coe]
+  rfl
+
+/-- **Over `ℝ` the modulus is the absolute value**: Bourbaki's real densities are the densities
+of `MulChar.abs ℝ`. -/
+theorem modulusChar_real (x : ℝ) : (modulusChar ℝ x : ℝ) = MulChar.abs ℝ x := by
+  rw [MulChar.abs_apply]
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [MulChar.map_zero, NNReal.coe_zero, abs_zero]
+  · have hs : volume (Set.Icc (0 : ℝ) 1) ≠ 0 := by simp
+    have hs' : volume (Set.Icc (0 : ℝ) 1) ≠ ⊤ := by simp
+    have h := distribHaarChar_eq_of_measure_smul_eq_mul (G := ℝˣ) (μ := volume)
+      (g := Units.mk0 x hx) (r := Real.nnabs x) hs hs' (by
+        rw [show (Units.mk0 x hx) • Set.Icc (0 : ℝ) 1 = x • Set.Icc (0 : ℝ) 1 from rfl,
+          Measure.addHaar_smul, Module.finrank_self, pow_one]
+        simp only [ENNReal.ofReal, Real.toNNReal_abs])
+    have hu := modulusChar_coe_units (Units.mk0 x hx)
+    rw [Units.val_mk0] at hu
+    rw [hu, h, Real.coe_nnabs]
+
+end MeasureTheory
+
