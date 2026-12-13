@@ -342,7 +342,7 @@ variable {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov
 
 /-- `exp_p` is `C^n` near each vector of a normal domain, for a `C^n` connection on a `C^{n+2}`
 manifold with corners: the normal domain is an open subset of the domain of `exp_p`, on which
-`exp_p` is `C^n` (`CovariantDerivative.contMDiffOn_expAt`); for `n = 0` it is differentiable. -/
+`exp` is `C^n` (`CovariantDerivative.contMDiffOn_exp`); for `n = 0` it is differentiable. -/
 theorem IsNormalDomain.contMDiffAt (hU : cov.IsNormalDomain p U) {v : E}
     (hv : (v : TangentSpace I p) ∈ U) :
     ContMDiffAt 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) v := by
@@ -350,8 +350,11 @@ theorem IsNormalDomain.contMDiffAt (hU : cov.IsNormalDomain p U) {v : E}
   · have hc : ContinuousOn (fun w : E ↦ cov.exp ⟨p, w⟩) U := fun _ hw ↦
       (hU.mdifferentiableAt hw).continuousAt.continuousWithinAt
     exact (contMDiffOn_zero_iff.2 hc).contMDiffAt (hU.isOpen.mem_nhds hv)
-  exact (cov.contMDiffOn_expAt (Order.one_le_iff_ne_zero.2 hn0) p).contMDiffAt
-    (mem_of_superset (hU.isOpen.mem_nhds hv) hU.subset_expDomainAt)
+  have h := ((cov.contMDiffOn_exp (Order.one_le_iff_ne_zero.2 hn0)) ⟨p, v⟩
+    (hU.subset_expDomainAt hv)).comp v
+      ((Bundle.contMDiffAt_fiberInclusion_tangentBundle p v).contMDiffWithinAt
+        (s := (fun w : E ↦ (⟨p, w⟩ : TangentBundle I M)) ⁻¹' cov.expDomain)) fun _ hu ↦ hu
+  exact h.contMDiffAt (mem_of_superset (hU.isOpen.mem_nhds hv) hU.subset_expDomainAt)
 
 /-- `exp_p` is `C^n` on a normal domain. -/
 theorem IsNormalDomain.contMDiffOn (hU : cov.IsNormalDomain p U) :

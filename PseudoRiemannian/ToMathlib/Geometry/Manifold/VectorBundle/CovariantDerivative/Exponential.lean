@@ -55,8 +55,8 @@ Proposition 3.30).
   Corollary 5.4).
 * `CovariantDerivative.mem_expDomainAt_of_isInvertible_mfderiv`: `d exp_p` is singular off the
   domain of `exp_p`.
-* `CovariantDerivative.contMDiffOn_exp`, `CovariantDerivative.contMDiffOn_expAt`: `exp` and `exp_p`
-  are `C^n` within their domains, boundary and corners included.
+* `CovariantDerivative.contMDiffOn_exp`, `CovariantDerivative.mdifferentiableOn_expAt`: `exp` is
+  `C^n` and `exp_p` differentiable within their domains, boundary and corners included.
 * `CovariantDerivative.eventually_contMDiffAt_exp`: `exp` is `C^n` on a neighbourhood of the
   vectors whose geodesic is interior on `[0, 1]`.
 * `CovariantDerivative.exp_eq`, `CovariantDerivative.exp_smul_velocity`: `exp` along `C²` curves
@@ -507,15 +507,6 @@ theorem contMDiffOn_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovarian
       (cov.contMDiff_geodesicSpray (n := n) (by simp)) contMDiffOn_id (t := 1) fun _ hw ↦ hw)
 
 omit [ContMDiffCovariantDerivative cov 1] in
-/-- `exp_p` is `C^n` within its domain, boundary and corners included. -/
-theorem contMDiffOn_expAt {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
-    (hn : 1 ≤ n) (p : M) :
-    ContMDiffOn 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) :=
-  (cov.contMDiffOn_exp hn).comp
-    (fun w _ ↦ (Bundle.contMDiffAt_fiberInclusion_tangentBundle p w).contMDiffWithinAt)
-    fun _ hw ↦ hw
-
-omit [ContMDiffCovariantDerivative cov 1] in
 /-- `exp` is `C^n` at every vector whose neighbourhood lies in its domain. -/
 theorem contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
     (hn : 1 ≤ n) {v : TangentBundle I M} (hv : cov.expDomain ∈ 𝓝 v) :
@@ -530,10 +521,10 @@ theorem mdifferentiableOn_exp : MDifferentiableOn I.tangent I cov.exp cov.expDom
 
 /-- `exp_p` is differentiable within its domain. -/
 theorem mdifferentiableOn_expAt (p : M) :
-    MDifferentiableOn 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) := by
-  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by norm_num; infer_instance
-  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
-  exact (cov.contMDiffOn_expAt (n := 1) le_rfl p).mdifferentiableOn one_ne_zero
+    MDifferentiableOn 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) :=
+  cov.mdifferentiableOn_exp.comp (fun w _ ↦
+    ((Bundle.contMDiffAt_fiberInclusion_tangentBundle (n := 1) p w).mdifferentiableAt
+      one_ne_zero).mdifferentiableWithinAt) fun _ hw ↦ hw
 
 /-- `exp` is continuous on its domain, boundary and corners included. -/
 theorem continuousOn_exp : ContinuousOn cov.exp cov.expDomain :=
