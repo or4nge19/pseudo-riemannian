@@ -1,79 +1,277 @@
 {
- "counts": {"duplicates": 6, "host_duplicates": 0, "wrappers": 58, "layering": 5, "deprecated": 0, "private": 78},
- "duplicates": [
-  ["Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle", "Bundle.ContMDiffPseudoRiemannianMetric.isContMDiffPseudoRiemannianBundle"],
-  ["Bundle.trivializationAt_tangent_verticalAt", "Bundle.trivializationAt_verticalAt"],
-  ["ContinuousLinearMap.apply_inverse_comm", "PseudoRiemannian.apply_inverse_comm"],
-  ["EuclideanSpace.fact_finrank_fin_succ", "PseudoRiemannian.instFactFinrankEuclideanSpaceFinSucc"],
-  ["PseudoInnerProductSpace.index_eq_finrank_of_neg_of_pos", "PseudoInnerProductSpace.index_eq_of_negDef_of_posDef"],
-  ["PseudoRiemannian.IsLorentzian.coindex_eq_one", "PseudoRiemannian.coindex_eq_one"]
- ],
- "host_duplicates": [],
- "wrappers": [
-  ["ContinuousAlternatingMap.PrecompCandidate", "ContinuousMultilinearMap"],
-  ["ContinuousAlternatingMap.PrecompCandidate.diagVanishing", "LinearMap.ker"],
-  ["ContinuousAlternatingMap.instNormedAddCommGroupAltCLM₂", "ContinuousLinearMap.toNormedAddCommGroup"],
-  ["ContinuousAlternatingMap.instNormedAddCommGroupAltCLM₃", "ContinuousAlternatingMap.instNormedAddCommGroupCLM₂"],
-  ["ContinuousAlternatingMap.instNormedAddCommGroupCLM₂", "ContinuousLinearMap.toNormedAddCommGroup"],
-  ["ContinuousAlternatingMap.instNormedSpaceAltCLM₂", "ContinuousLinearMap.toNormedSpace"],
-  ["ContinuousAlternatingMap.instNormedSpaceAltCLM₃", "ContinuousAlternatingMap.instNormedSpaceCLM₂"],
-  ["ContinuousAlternatingMap.instNormedSpaceCLM₂", "ContinuousLinearMap.toNormedSpace"],
-  ["ContinuousLinearMap.diagCLM", "ContinuousLinearMap.pi"],
-  ["CotangentBundle", "Bundle.TotalSpace"],
-  ["CovariantDerivative.IsEinsteinVacuum", "CovariantDerivative.SatisfiesEinstein"],
-  ["CovariantDerivative.localConnectionForm", "IsCovariantDerivativeOn.difference"],
-  ["DifferentialForm", "ContMDiffSection"],
-  ["IsFutureInextendibleOn", "IsFutureInextendibleIn"],
-  ["IsMComplete.flowEquiv", "AddAction.toPerm"],
-  ["IsMComplete.flowHom", "AddAction.toPermHom"],
-  ["IsPastInextendibleOn", "IsPastInextendibleIn"],
-  ["LaurentSeries.nontriviallyNormedField", "Valued.toNontriviallyNormedField"],
-  ["Manifold.ConeStructure.instSemilatticeInf", "Function.Injective.semilatticeInf"],
-  ["Manifold.ConeStructure.ofCausalOrder", "Equiv.refl"],
-  ["Manifold.ConeStructure.toCausalOrder", "Equiv.refl"],
-  ["Module.Density.instAddCommGroup", "Function.Injective.addCommGroup"],
-  ["ODE.localFlow", "ContDiffAt.implicitFunction"],
-  ["PseudoInnerProductSpace.coindex", "sigPos"],
-  ["PseudoInnerProductSpace.index", "sigNeg"],
-  ["PseudoInnerProductSpace.metricForm", "ContinuousLinearMap.toBilinForm"],
-  ["PseudoInnerProductSpace.metricInnerₗ", "LinearMap.mk₂"],
-  ["PseudoInnerProductSpace.sharpL", "ContinuousLinearEquiv.toContinuousLinearMap"],
-  ["PseudoInnerProductSpace.tensorInnerₗ", "LinearMap.mk₂"],
-  ["PseudoRiemannian.FLRW.roundMetric", "PseudoRiemannian.IsQuadricImmersion.metric"],
-  ["PseudoRiemannian.IsQuadricImmersion.metric", "Bundle.ContMDiffPseudoRiemannianMetric.pullback"],
-  ["PseudoRiemannian.IsTimeOrientable", "Nonempty"],
-  ["PseudoRiemannian.IsUnitNormal.metric", "Bundle.ContMDiffPseudoRiemannianMetric.pullback"],
-  ["PseudoRiemannian.JT.instPseudoInnerProductSpaceNullDomain", "Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace"],
-  ["PseudoRiemannian.JT.nullMetric", "TopologicalSpace.Opens.metricOfContDiffOn"],
-  ["PseudoRiemannian.RobertsonWalker.base", "TopologicalSpace.Opens.metricOfContDiffOn"],
-  ["PseudoRiemannian.coindex", "PseudoInnerProductSpace.coindex"],
-  ["PseudoRiemannian.dust", "PseudoRiemannian.perfectFluid"],
-  ["PseudoRiemannian.index", "PseudoInnerProductSpace.index"],
-  ["PseudoRiemannian.inlT", "ContinuousLinearMap.inl"],
-  ["PseudoRiemannian.inrT", "ContinuousLinearMap.inr"],
-  ["PseudoRiemannian.instNormedAddCommGroupMetricDerivative", "ContinuousLinearMap.toNormedAddCommGroup"],
-  ["PseudoRiemannian.instNormedSpaceMetricDerivative", "ContinuousLinearMap.toNormedSpace"],
-  ["PseudoRiemannian.pseudosphere.metric", "PseudoRiemannian.IsQuadricImmersion.metric"],
-  ["PseudoRiemannian.rescaleMetric", "PseudoInnerProductSpace.rescale"],
-  ["PseudoRiemannian.sphere.metric", "PseudoRiemannian.IsQuadricImmersion.metric"],
-  ["PseudoRiemannian.tangentPseudoInnerProductSpace", "Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace"],
-  ["PseudoRiemannianMetric", "Bundle.ContMDiffPseudoRiemannianMetric"],
-  ["_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt", "IsCovariantDerivativeOn.difference"],
-  ["instNormedAddCommGroupAltFin", "ContinuousAlternatingMap.instNormedAddCommGroup"],
-  ["instNormedAddCommGroupCLMAlt", "ContinuousLinearMap.toNormedAddCommGroup"],
-  ["instNormedAddCommGroupCLMAltFin", "ContinuousLinearMap.toNormedAddCommGroup"],
-  ["instNormedSpaceAltFin", "ContinuousAlternatingMap.instNormedSpace"],
-  ["instNormedSpaceCLMAlt", "ContinuousLinearMap.toNormedSpace"],
-  ["instNormedSpaceCLMAltFin", "ContinuousLinearMap.toNormedSpace"],
-  ["instTopologicalSpaceCotangentBundle", "Bundle.ContinuousLinearMap.topologicalSpaceTotalSpace"],
-  ["mfderivAlong", "mfderiv"],
-  ["pseudosphere.tangentEquiv", "ContinuousLinearEquiv.ofFinrankEq"]
- ],
- "layering": [
-  ["PseudoRiemannian/ToMathlib/Analysis/Calculus/DifferentialForm/Polyhedron.lean", "PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity"],
-  ["PseudoRiemannian/ToMathlib/LinearAlgebra/Alternating/Expansion.lean", "PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs"],
-  ["PseudoRiemannian/ToMathlib/LinearAlgebra/Density/Basic.lean", "PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs"],
-  ["PseudoRiemannian/ToMathlib/LinearAlgebra/Orientation.lean", "PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs"],
-  ["PseudoRiemannian/ToMathlib/Topology/VectorBundle/Orientation.lean", "PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs"]
- ]
+  "counts": {
+    "duplicates": 6,
+    "host_duplicates": 0,
+    "wrappers": 58,
+    "layering": 1,
+    "deprecated": 0,
+    "private": 78
+  },
+  "duplicates": [
+    [
+      "Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle",
+      "Bundle.ContMDiffPseudoRiemannianMetric.isContMDiffPseudoRiemannianBundle"
+    ],
+    [
+      "Bundle.trivializationAt_tangent_verticalAt",
+      "Bundle.trivializationAt_verticalAt"
+    ],
+    [
+      "ContinuousLinearMap.apply_inverse_comm",
+      "PseudoRiemannian.apply_inverse_comm"
+    ],
+    [
+      "EuclideanSpace.fact_finrank_fin_succ",
+      "PseudoRiemannian.instFactFinrankEuclideanSpaceFinSucc"
+    ],
+    [
+      "PseudoInnerProductSpace.index_eq_finrank_of_neg_of_pos",
+      "PseudoInnerProductSpace.index_eq_of_negDef_of_posDef"
+    ],
+    [
+      "PseudoRiemannian.IsLorentzian.coindex_eq_one",
+      "PseudoRiemannian.coindex_eq_one"
+    ]
+  ],
+  "host_duplicates": [],
+  "wrappers": [
+    [
+      "ContinuousAlternatingMap.PrecompCandidate",
+      "ContinuousMultilinearMap"
+    ],
+    [
+      "ContinuousAlternatingMap.PrecompCandidate.diagVanishing",
+      "LinearMap.ker"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedAddCommGroupAltCLM₂",
+      "ContinuousLinearMap.toNormedAddCommGroup"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedAddCommGroupAltCLM₃",
+      "ContinuousAlternatingMap.instNormedAddCommGroupCLM₂"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedAddCommGroupCLM₂",
+      "ContinuousLinearMap.toNormedAddCommGroup"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedSpaceAltCLM₂",
+      "ContinuousLinearMap.toNormedSpace"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedSpaceAltCLM₃",
+      "ContinuousAlternatingMap.instNormedSpaceCLM₂"
+    ],
+    [
+      "ContinuousAlternatingMap.instNormedSpaceCLM₂",
+      "ContinuousLinearMap.toNormedSpace"
+    ],
+    [
+      "ContinuousLinearMap.diagCLM",
+      "ContinuousLinearMap.pi"
+    ],
+    [
+      "CotangentBundle",
+      "Bundle.TotalSpace"
+    ],
+    [
+      "CovariantDerivative.IsEinsteinVacuum",
+      "CovariantDerivative.SatisfiesEinstein"
+    ],
+    [
+      "CovariantDerivative.localConnectionForm",
+      "IsCovariantDerivativeOn.difference"
+    ],
+    [
+      "DifferentialForm",
+      "ContMDiffSection"
+    ],
+    [
+      "IsFutureInextendibleOn",
+      "IsFutureInextendibleIn"
+    ],
+    [
+      "IsMComplete.flowEquiv",
+      "AddAction.toPerm"
+    ],
+    [
+      "IsMComplete.flowHom",
+      "AddAction.toPermHom"
+    ],
+    [
+      "IsPastInextendibleOn",
+      "IsPastInextendibleIn"
+    ],
+    [
+      "LaurentSeries.nontriviallyNormedField",
+      "Valued.toNontriviallyNormedField"
+    ],
+    [
+      "Manifold.ConeStructure.instSemilatticeInf",
+      "Function.Injective.semilatticeInf"
+    ],
+    [
+      "Manifold.ConeStructure.ofCausalOrder",
+      "Equiv.refl"
+    ],
+    [
+      "Manifold.ConeStructure.toCausalOrder",
+      "Equiv.refl"
+    ],
+    [
+      "Module.Density.instAddCommGroup",
+      "Function.Injective.addCommGroup"
+    ],
+    [
+      "ODE.localFlow",
+      "ContDiffAt.implicitFunction"
+    ],
+    [
+      "PseudoInnerProductSpace.coindex",
+      "sigPos"
+    ],
+    [
+      "PseudoInnerProductSpace.index",
+      "sigNeg"
+    ],
+    [
+      "PseudoInnerProductSpace.metricForm",
+      "ContinuousLinearMap.toBilinForm"
+    ],
+    [
+      "PseudoInnerProductSpace.metricInnerₗ",
+      "LinearMap.mk₂"
+    ],
+    [
+      "PseudoInnerProductSpace.sharpL",
+      "ContinuousLinearEquiv.toContinuousLinearMap"
+    ],
+    [
+      "PseudoInnerProductSpace.tensorInnerₗ",
+      "LinearMap.mk₂"
+    ],
+    [
+      "PseudoRiemannian.FLRW.roundMetric",
+      "PseudoRiemannian.IsQuadricImmersion.metric"
+    ],
+    [
+      "PseudoRiemannian.IsQuadricImmersion.metric",
+      "Bundle.ContMDiffPseudoRiemannianMetric.pullback"
+    ],
+    [
+      "PseudoRiemannian.IsTimeOrientable",
+      "Nonempty"
+    ],
+    [
+      "PseudoRiemannian.IsUnitNormal.metric",
+      "Bundle.ContMDiffPseudoRiemannianMetric.pullback"
+    ],
+    [
+      "PseudoRiemannian.JT.instPseudoInnerProductSpaceNullDomain",
+      "Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace"
+    ],
+    [
+      "PseudoRiemannian.JT.nullMetric",
+      "TopologicalSpace.Opens.metricOfContDiffOn"
+    ],
+    [
+      "PseudoRiemannian.RobertsonWalker.base",
+      "TopologicalSpace.Opens.metricOfContDiffOn"
+    ],
+    [
+      "PseudoRiemannian.coindex",
+      "PseudoInnerProductSpace.coindex"
+    ],
+    [
+      "PseudoRiemannian.dust",
+      "PseudoRiemannian.perfectFluid"
+    ],
+    [
+      "PseudoRiemannian.index",
+      "PseudoInnerProductSpace.index"
+    ],
+    [
+      "PseudoRiemannian.inlT",
+      "ContinuousLinearMap.inl"
+    ],
+    [
+      "PseudoRiemannian.inrT",
+      "ContinuousLinearMap.inr"
+    ],
+    [
+      "PseudoRiemannian.instNormedAddCommGroupMetricDerivative",
+      "ContinuousLinearMap.toNormedAddCommGroup"
+    ],
+    [
+      "PseudoRiemannian.instNormedSpaceMetricDerivative",
+      "ContinuousLinearMap.toNormedSpace"
+    ],
+    [
+      "PseudoRiemannian.pseudosphere.metric",
+      "PseudoRiemannian.IsQuadricImmersion.metric"
+    ],
+    [
+      "PseudoRiemannian.rescaleMetric",
+      "PseudoInnerProductSpace.rescale"
+    ],
+    [
+      "PseudoRiemannian.sphere.metric",
+      "PseudoRiemannian.IsQuadricImmersion.metric"
+    ],
+    [
+      "PseudoRiemannian.tangentPseudoInnerProductSpace",
+      "Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace"
+    ],
+    [
+      "PseudoRiemannianMetric",
+      "Bundle.ContMDiffPseudoRiemannianMetric"
+    ],
+    [
+      "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt",
+      "IsCovariantDerivativeOn.difference"
+    ],
+    [
+      "instNormedAddCommGroupAltFin",
+      "ContinuousAlternatingMap.instNormedAddCommGroup"
+    ],
+    [
+      "instNormedAddCommGroupCLMAlt",
+      "ContinuousLinearMap.toNormedAddCommGroup"
+    ],
+    [
+      "instNormedAddCommGroupCLMAltFin",
+      "ContinuousLinearMap.toNormedAddCommGroup"
+    ],
+    [
+      "instNormedSpaceAltFin",
+      "ContinuousAlternatingMap.instNormedSpace"
+    ],
+    [
+      "instNormedSpaceCLMAlt",
+      "ContinuousLinearMap.toNormedSpace"
+    ],
+    [
+      "instNormedSpaceCLMAltFin",
+      "ContinuousLinearMap.toNormedSpace"
+    ],
+    [
+      "instTopologicalSpaceCotangentBundle",
+      "Bundle.ContinuousLinearMap.topologicalSpaceTotalSpace"
+    ],
+    [
+      "mfderivAlong",
+      "mfderiv"
+    ],
+    [
+      "pseudosphere.tangentEquiv",
+      "ContinuousLinearEquiv.ofFinrankEq"
+    ]
+  ],
+  "layering": [
+    [
+      "PseudoRiemannian/ToMathlib/Analysis/Calculus/DifferentialForm/Polyhedron.lean",
+      "PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity"
+    ]
+  ]
 }

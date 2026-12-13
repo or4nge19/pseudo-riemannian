@@ -30,5 +30,21 @@
       "PseudoRiemannian.TimeOrientation.ofField"
     ],
     "reason": "The ambient time orientation of de Sitter space (O'Neill, p. 145): a named model object whose cone structure carries the whole JT causal theory (CausalOrder, CausalContact, Covariance, Charges, tests/DeSitterCausal: 74 uses); it fixes the three arguments of ofField (the field ambientTimeField and its continuity and timelikeness proofs) that every consumer would repeat. Before time orientations became cones it was a structure literal."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "Module.AbsDensity",
+      "Module.Density"
+    ],
+    "reason": "A reducible abbreviation that fixes the character χ = |·| of an ordered field, which every consumer of the integration layer repeats: the densities of Bourbaki 10.1.5 and Lang XI §4 are Module.Density (MulChar.abs K)."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "MulChar.abs",
+      "MonoidWithZeroHom.toMulChar"
+    ],
+    "reason": "The absolute value as a multiplicative character, Mathlib's absHom read as a MulChar: the named character of the real densities, whose simp lemma MulChar.abs_apply turns χ (det L) into |det L| in every density statement."
   }
 ]

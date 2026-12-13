@@ -105,16 +105,11 @@ theorem map_eq_zero_of_not_linearIndependent (ρ : Module.Density χ V W ι) {b 
     (hb : ¬LinearIndependent K b) : ρ b = 0 :=
   ρ.map_eq_zero_of_not_basis fun h ↦ hb h.1
 
-/-- The basis of a frame on which a density does not vanish. -/
-def basisOfApplyNeZero (ρ : Module.Density χ V W ι) {b : ι → V} (hb : ρ b ≠ 0) :
-    Basis ι K V :=
-  Basis.mk (ρ.linearIndependent_and_span_eq_top_of_apply_ne_zero hb).1
-    (ρ.linearIndependent_and_span_eq_top_of_apply_ne_zero hb).2.ge
-
-@[simp]
-theorem coe_basisOfApplyNeZero (ρ : Module.Density χ V W ι) {b : ι → V} (hb : ρ b ≠ 0) :
-    ⇑(ρ.basisOfApplyNeZero hb) = b :=
-  Basis.coe_mk _ _
+/-- A frame on which a density does not vanish is the frame of a basis. -/
+theorem exists_basis_coe_eq_of_apply_ne_zero (ρ : Module.Density χ V W ι) {b : ι → V}
+    (hb : ρ b ≠ 0) : ∃ e : Basis ι K V, ⇑e = b :=
+  ⟨Basis.mk (ρ.linearIndependent_and_span_eq_top_of_apply_ne_zero hb).1
+    (ρ.linearIndependent_and_span_eq_top_of_apply_ne_zero hb).2.ge, Basis.coe_mk _ _⟩
 
 /-- A density scales by `χ (det L)` along an invertible map `L`, read as a linear equivalence. -/
 theorem map_linearEquiv (ρ : Module.Density χ V W ι) (L : V ≃ₗ[K] V) (b : ι → V) :
@@ -442,8 +437,7 @@ not vanish. -/
 theorem ratio_eq [Fintype ι] (σ ρ : Module.Density χ V R ι) {b : ι → V} (hb : ρ b ≠ 0) :
     σ.ratio ρ = σ b / ρ b := by
   classical
-  set e := ρ.basisOfApplyNeZero hb
-  have he : ⇑e = b := ρ.coe_basisOfApplyNeZero hb
+  obtain ⟨e, he⟩ := ρ.exists_basis_coe_eq_of_apply_ne_zero hb
   have key : ∀ c, ρ c ≠ 0 → σ c / ρ c = σ b / ρ b := by
     intro c hc
     have hd : χ (e.det c) ≠ 0 := by
@@ -816,7 +810,7 @@ variable [Fintype ι]
 theorem inv_norm_smul_apply_eq (ρ : Module.AbsDensity ℝ V W ι) {b b' : ι → V} (hb : ρ b ≠ 0)
     (hb' : ρ b' ≠ 0) : ‖ρ b‖⁻¹ • ρ b = ‖ρ b'‖⁻¹ • ρ b' := by
   classical
-  set e := ρ.basisOfApplyNeZero hb
+  obtain ⟨e, -⟩ := ρ.exists_basis_coe_eq_of_apply_ne_zero hb
   have key : ∀ c, ρ c ≠ 0 → ‖ρ c‖⁻¹ • ρ c = ‖ρ e‖⁻¹ • ρ e := by
     intro c hc
     have hd : |e.det c| ≠ 0 := by

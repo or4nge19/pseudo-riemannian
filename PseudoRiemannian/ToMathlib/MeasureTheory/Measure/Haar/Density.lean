@@ -91,9 +91,9 @@ theorem isAddHaarMeasure_addHaar {ρ : Module.AbsDensity ℝ V ℝ ι} (hρ : ρ
     ρ.addHaar.IsAddHaarMeasure := by
   classical
   obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
-  set e := ρ.basisOfApplyNeZero hb
+  obtain ⟨e, he⟩ := ρ.exists_basis_coe_eq_of_apply_ne_zero hb
   have : FiniteDimensional ℝ V := Module.Finite.of_basis e
-  rw [addHaar_eq_smul ρ e, coe_basisOfApplyNeZero]
+  rw [addHaar_eq_smul ρ e, he]
   exact Measure.IsAddHaarMeasure.smul _ (by simpa using hb) ENNReal.ofReal_ne_top
 
 /-- The Haar measure of a density is the Haar measure of its absolute value. -/
