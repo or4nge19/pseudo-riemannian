@@ -50,9 +50,9 @@ vector field: the curve is a chain of timelike segments chosen greedily in a com
   `forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal`: under plainness it is an acausal
   Cauchy hypersurface.
 
-The crossing theorems beat O'Neill's Lemmas 14.29–14.30 by assuming no metric, no smoothness of
-the cones and no causality condition: only causal plainness, metrizability and nonempty
-chronological pasts (for the future crossing) or futures (for the past crossing).
+The crossing theorems beat O'Neill's Lemmas 14.29–14.30, stated for smooth spacetimes, by asking
+of the cone structure only causal plainness, metrizability and nonempty chronological pasts (for
+the future crossing) or futures (for the past crossing).
 
 ## Implementation notes
 
@@ -61,9 +61,9 @@ test (O'Neill's "met exactly once"). The two conventions are kept apart: the str
 criterion is stated as a hypothesis on causal curves, and an O'Neill Cauchy hypersurface may
 contain null segments, so that it meets some inextendible causal curves along an interval.
 
-Plainness is essential to crossing, even for continuous cones: on the plane with the cones
-`x' ≥ 0`, `t' ≥ √|t| x'` every time slice is a Cauchy hypersurface, and the causal line `t = 0`
-never enters the chronological future of the slice `t = 1` (`Counterexample.Cauchy`). Without
+Plainness is essential to crossing, even for continuous cone structures: on the plane with the
+cones `x' ≥ 0`, `t' ≥ √|t| x'` every time slice is a Cauchy hypersurface, and the causal line
+`t = 0` never enters the chronological future of the slice `t = 1` (`Counterexample.Cauchy`). Without
 inextendible timelike curves every set is a Cauchy hypersurface, closed or not.
 
 That a Cauchy hypersurface is a topological hypersurface (the rest of Lemma 14.29) is not proved
