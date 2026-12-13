@@ -15,8 +15,9 @@ public import Mathlib.Geometry.Manifold.Notation
 at `z`, the value of `v` at the chart preimage of `z`, transported into the chart by
 `tangentCoordChange`. A solution of the chart equation `ġ = v_p (g)` that stays in the interior
 of the chart target is carried back by the inverse chart to an integral curve of `v`
-(`isMIntegralCurveOn_extChartAt_symm_comp`). The chart field is as regular as `v` within the model
-range at the chart point of `p`, boundary and corners included
+(`isMIntegralCurveOn_extChartAt_symm_comp`); conversely an integral curve read in the chart solves
+it (`IsMIntegralCurveOn.hasDerivWithinAt_extChartAt`). The chart field is as regular as `v` within
+the model range at the chart point of `p`, boundary and corners included
 (`VectorField.contDiffWithinAt_writtenInExtChartAt`); on a manifold without boundary it is so at
 that point (`VectorField.contDiffAt_writtenInExtChartAt`), and near it when `v` is `C^n` near `p`
 (`VectorField.eventually_contDiffAt_writtenInExtChartAt`).
@@ -29,12 +30,10 @@ that point (`VectorField.contDiffAt_writtenInExtChartAt`), and near it when `v` 
 
 * `hasMFDerivAt_extChartAt_symm_comp`, `isMIntegralCurveOn_extChartAt_symm_comp`: solutions of
   the chart equation are integral curves.
+* `IsMIntegralCurveOn.hasDerivWithinAt_extChartAt`: conversely, an integral curve read in any
+  chart solves the chart equation.
 * `VectorField.contDiffWithinAt_writtenInExtChartAt`, `VectorField.contDiffAt_writtenInExtChartAt`,
   `VectorField.eventually_contDiffAt_writtenInExtChartAt`: regularity of the chart field.
-
-## TODO
-
-* The converse: an integral curve of `v`, read in the chart at `p`, solves the chart equation.
 -/
 
 @[expose] public section
@@ -125,6 +124,25 @@ lemma isMIntegralCurveOn_extChartAt_symm_comp {g : ℝ → E} {p : M} {s : Set �
     (hmem : ∀ t ∈ s, g t ∈ interior (extChartAt I p).target) :
     IsMIntegralCurveOn ((extChartAt I p).symm ∘ g) v s :=
   fun t ht ↦ (hasMFDerivAt_extChartAt_symm_comp (hg t ht) (hmem t ht)).hasMFDerivWithinAt
+
+/-- An integral curve of `v`, read in the extended chart at any point `p` whose source it is in,
+solves the chart equation `ġ = v_p (g)`. Mathlib's `IsMIntegralCurveOn.hasDerivWithinAt` is the
+case of a chart at a point of the curve. -/
+lemma IsMIntegralCurveOn.hasDerivWithinAt_extChartAt {γ : ℝ → M} {s : Set ℝ} {p : M}
+    (hγ : IsMIntegralCurveOn γ v s) {t : ℝ} (ht : t ∈ s) (hsrc : γ t ∈ (extChartAt I p).source) :
+    HasDerivWithinAt ((extChartAt I p) ∘ γ)
+      (VectorField.writtenInExtChartAt I p v (extChartAt I p (γ t))) s t := by
+  have hsrc' : γ t ∈ (chartAt H p).source := extChartAt_source I p ▸ hsrc
+  have h : HasFDerivWithinAt ((extChartAt I p) ∘ γ) (((mfderiv I I (chartAt H p) (γ t)).comp
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (v (γ t)))) : ℝ →L[ℝ] E) s t :=
+    hasMFDerivWithinAt_iff_hasFDerivWithinAt.1 ((hasMFDerivWithinAt_extChartAt (I := I)
+      hsrc').comp t (hγ t ht) (subset_preimage_image _ _))
+  have hv : (1 : ℝ →L[ℝ] ℝ).smulRight (v (γ t) : E) 1 = (v (γ t) : E) := by
+    rw [ContinuousLinearMap.smulRight_apply, one_apply_eq_self, one_smul]
+  have h' := @HasFDerivWithinAt.hasDerivWithinAt ℝ _ E _ _ _ _ _ _ _ _ h
+  exact h'.congr_deriv (((congrArg (mfderiv I I (chartAt H p) (γ t)) hv).trans
+    (congrArg (fun L => L (v (γ t))) (mfderiv_chartAt_eq_tangentCoordChange hsrc'))).trans
+      (VectorField.writtenInExtChartAt_extChartAt hsrc).symm)
 
 namespace VectorField
 

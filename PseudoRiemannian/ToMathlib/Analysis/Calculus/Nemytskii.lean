@@ -37,21 +37,24 @@ via the implicit function theorem.
 * `IsCompact.exists_forall_dist_lt_of_continuousAt`: uniform continuity *near* a compact set: a
   map continuous at every point of a compact set `s` admits, for every `ε > 0`, a single `δ > 0`
   such that `dist (f x) (f y) < ε` whenever `x ∈ s` and `dist x y < δ` (note `y` need not lie
-  in `s`).
-* `ContinuousMap.continuousOn_nemytskii`: if `f` is continuous on an open `U`, then `nemytskii f`
-  is continuous on `{γ | range γ ⊆ U}`; this set is open in `C(K, E)` by
+  in `s`); `IsCompact.exists_forall_dist_lt_of_continuousOn` is its form within a set.
+* `ContinuousMap.continuousOn_nemytskii`: if `f` is continuous on `U`, then `nemytskii f` is
+  continuous on `{γ | range γ ⊆ U}`; this set is open in `C(K, E)` when `U` is, by
   `ContinuousMap.isOpen_setOfPred_range_subset`.
-* `ContDiffOn.exists_forall_norm_sub_fderiv_le`: **uniform first-order Taylor estimate** on a
-  compact subset of an open set on which `f` is `C¹`.
-* `ContinuousMap.hasFDerivAt_nemytskii`: if `f` is `C¹` on `U`, then `nemytskii f` is Fréchet
-  differentiable at every `γ₀` with `range γ₀ ⊆ U`, with derivative the pointwise application of
-  `fderiv 𝕜 f` along `γ₀`; see `ContinuousMap.fderiv_nemytskii_apply` for the readout
-  `fderiv 𝕜 (nemytskii f) γ₀ h t = fderiv 𝕜 f (γ₀ t) (h t)`.
-* `ContinuousMap.contDiffOn_nemytskii`, `ContinuousMap.contDiffAt_nemytskii`: for every
-  smoothness exponent `n ≠ ω`, if `f` is `C^n` on `U` then the Nemytskii operator of `f` is
-  `C^n` on the open set `{γ | range γ ⊆ U}`; the derivative of `nemytskii f` is
-  `clmApplyL ∘ nemytskii (fderiv 𝕜 f)`, and the proof is an induction along this identity
-  (`ContinuousMap.contDiffOn_succ_nemytskii`).
+* `ContDiffOn.exists_forall_norm_sub_fderivWithin_le`: **uniform first-order Taylor estimate**
+  near a compact subset of `s ∩ U`, `s` convex and `U` open, for `f` `C¹` within `s ∩ U`;
+  `ContDiffOn.exists_forall_norm_sub_fderiv_le` is the open case.
+* `ContinuousMap.hasFDerivWithinAt_nemytskii`: if `f` is `C¹` within `s ∩ U`, then `nemytskii f`
+  is differentiable within `{γ | range γ ⊆ s ∩ U}`, with derivative the pointwise application of
+  `fderivWithin 𝕜 f s`; `ContinuousMap.hasFDerivAt_nemytskii` is the open case, with the readout
+  `fderiv 𝕜 (nemytskii f) γ₀ h t = fderiv 𝕜 f (γ₀ t) (h t)`
+  (`ContinuousMap.fderiv_nemytskii_apply`).
+* `ContinuousMap.contDiffOn_nemytskii`: for every smoothness exponent `n ≠ ω`, if `f` is `C^n`
+  within `s ∩ U`, then the Nemytskii operator of `f` is `C^n` within `{γ | range γ ⊆ s ∩ U}`; the
+  derivative of `nemytskii f` is `clmApplyL ∘ nemytskii (fderivWithin 𝕜 f s)`, and the proof is an
+  induction along this identity (`ContinuousMap.contDiffOn_succ_nemytskii`).
+  `ContinuousMap.contDiffOn_nemytskii_of_isOpen` and `ContinuousMap.contDiffAt_nemytskii` are the
+  open case.
 
 ## Implementation notes
 
@@ -62,9 +65,12 @@ inequality is applied; this matches the hypotheses of
 
 Since `f` is only assumed regular on `U`, the composition `f ∘ γ` need not be continuous for
 every `γ`, so `nemytskii f γ` is defined by cases with junk value `0`; all lemmas are stated on
-the open set where the honest value is taken.  The infinite-dimensional subtlety in the proofs is
-that the `δ`-tube around the compact range of a curve is *not* compact; uniform estimates are
-instead obtained from `IsCompact.uniformContinuousAt_of_continuousAt`.
+the set where the honest value is taken.  Within a convex set `s` the derivatives are taken within
+`s`: convexity puts the segments of the mean value inequality inside the domain, so the calculus
+covers corners (the range of a model with corners is convex) without extending `f`.  The
+infinite-dimensional subtlety in the proofs is that the `δ`-tube around the compact range of a
+curve is *not* compact; uniform estimates are instead obtained from
+`IsCompact.uniformContinuousAt_of_continuousAt`.
 
 ## Tags
 
@@ -74,7 +80,7 @@ Nemytskii operator, superposition operator, composition operator
 @[expose] public section
 
 open Filter Metric Set Topology
-open scoped ContDiff
+open scoped ContDiff NNReal
 
 section UniformContinuity
 
@@ -91,6 +97,19 @@ theorem IsCompact.exists_forall_dist_lt_of_continuousAt {s : Set α} (hs : IsCom
     (hs.uniformContinuousAt_of_continuousAt f hf (dist_mem_uniformity hε))
   exact ⟨δ, hδ, fun x hx y hxy => H hxy hx⟩
 
+/-- Uniform continuity near a compact set, within a set: if `f` is continuous on `t` and `s ⊆ t`
+is compact, then for every `ε > 0` there is a single `δ > 0` such that `dist (f x) (f y) < ε`
+whenever `x ∈ s`, `y ∈ t` and `dist x y < δ`. -/
+theorem IsCompact.exists_forall_dist_lt_of_continuousOn {s t : Set α} (hs : IsCompact s)
+    (hst : s ⊆ t) {f : α → β} (hf : ContinuousOn f t) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ x ∈ s, ∀ y ∈ t, dist x y < δ → dist (f x) (f y) < ε := by
+  have hs' : IsCompact (((↑) : t → α) ⁻¹' s) := by
+    rw [Subtype.isCompact_iff, Subtype.image_preimage_coe, inter_eq_right.2 hst]
+    exact hs
+  obtain ⟨δ, hδ, H⟩ := hs'.exists_forall_dist_lt_of_continuousAt
+    (fun x _ => hf.domRestrict.continuousAt) hε
+  exact ⟨δ, hδ, fun x hx y hy hxy => H ⟨x, hst hx⟩ hx ⟨y, hy⟩ hxy⟩
+
 end UniformContinuity
 
 section UniformTaylor
@@ -99,61 +118,97 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
+/-- Uniform first-order Taylor estimate near a compact set, within a convex set.  If `f` is `C¹`
+within `s ∩ U`, `s` convex with unique derivatives and `U` open, and `c ⊆ s ∩ U` is compact, then
+for every `ε > 0` there is `δ > 0` such that for all `x ∈ c` and all increments `v` with `‖v‖ < δ`
+and `x + v ∈ s`, the point `x + v` stays in `U` and
+`‖f (x + v) - f x - fderivWithin 𝕜 f s x v‖ ≤ ε * ‖v‖`.
+
+The proof runs the mean value inequality for `w ↦ f w - fderivWithin 𝕜 f s x w` along the segment
+from `x` to `x + v`, which lies in `s` by convexity and in a `cthickening` of `c` inside `U`; the
+uniform bound on the derivative comes from
+`IsCompact.exists_forall_dist_lt_of_continuousOn` (the tube around `c` is not compact in infinite
+dimension). -/
+theorem ContDiffOn.exists_forall_norm_sub_fderivWithin_le {f : E → F} {s U : Set E}
+    (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s) (hU : IsOpen U) (hf : ContDiffOn 𝕜 1 f (s ∩ U))
+    {c : Set E} (hc : IsCompact c) (hcsU : c ⊆ s ∩ U) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ x ∈ c, ∀ v : E, x + v ∈ s → ‖v‖ < δ →
+      x + v ∈ U ∧ ‖f (x + v) - f x - fderivWithin 𝕜 f s x v‖ ≤ ε * ‖v‖ := by
+  have heq {z : E} (hz : z ∈ s ∩ U) : fderivWithin 𝕜 f (s ∩ U) z = fderivWithin 𝕜 f s z :=
+    fderivWithin_inter (hU.mem_nhds hz.2)
+  have hf' : ContinuousOn (fderivWithin 𝕜 f s) (s ∩ U) :=
+    (hf.continuousOn_fderivWithin (hs'.inter hU) le_rfl).congr fun z hz => (heq hz).symm
+  obtain ⟨δ₁, hδ₁, hδ₁U⟩ := hc.exists_cthickening_subset_open hU (hcsU.trans inter_subset_right)
+  obtain ⟨δ₂, hδ₂, hkey⟩ := hc.exists_forall_dist_lt_of_continuousOn hcsU hf' hε
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x hx v hxv hv => ?_⟩
+  have hseg : segment ℝ x (x + v) ⊆ closedBall x ‖v‖ :=
+    (convex_closedBall x ‖v‖).segment_subset (mem_closedBall_self (norm_nonneg v))
+      (by rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left])
+  have hsegU : segment ℝ x (x + v) ⊆ U := hseg.trans (((closedBall_subset_cthickening
+    hx ‖v‖ |>.trans (cthickening_mono (hv.trans_le (min_le_left _ _)).le c))).trans hδ₁U)
+  have hsegs : segment ℝ x (x + v) ⊆ s ∩ U :=
+    subset_inter (hs.segment_subset (hcsU hx).1 hxv) hsegU
+  refine ⟨hsegU (right_mem_segment ℝ x (x + v)), ?_⟩
+  have hder : ∀ z ∈ segment ℝ x (x + v),
+      HasFDerivWithinAt (fun w => f w - fderivWithin 𝕜 f s x w)
+        (fderivWithin 𝕜 f s z - fderivWithin 𝕜 f s x) (segment ℝ x (x + v)) z := fun z hz =>
+    ((heq (hsegs hz) ▸ (hf.differentiableOn_one z (hsegs hz)).hasFDerivWithinAt).mono
+      hsegs).sub (fderivWithin 𝕜 f s x).hasFDerivWithinAt
+  have hbound : ∀ z ∈ segment ℝ x (x + v), ‖fderivWithin 𝕜 f s z - fderivWithin 𝕜 f s x‖ ≤ ε :=
+    fun z hz => by
+      have hxz : dist x z < δ₂ := by
+        rw [dist_comm]
+        exact (mem_closedBall.1 (hseg hz)).trans_lt (hv.trans_le (min_le_right _ _))
+      rw [← dist_eq_norm, dist_comm]
+      exact (hkey x hx z (hsegs hz) hxz).le
+  have hmvt := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hder hbound
+    (convex_segment x (x + v)) (left_mem_segment ℝ x (x + v)) (right_mem_segment ℝ x (x + v))
+  rw [map_add, add_sub_cancel_left] at hmvt
+  calc ‖f (x + v) - f x - fderivWithin 𝕜 f s x v‖
+      = ‖f (x + v) - (fderivWithin 𝕜 f s x x + fderivWithin 𝕜 f s x v) -
+          (f x - fderivWithin 𝕜 f s x x)‖ := by congr 1; abel
+    _ ≤ ε * ‖v‖ := hmvt
+
+/-- Uniform Lipschitz bound near a compact set, within a convex set: a map `C¹` within `s ∩ U`,
+`s` convex with unique derivatives and `U` open, is Lipschitz with one constant `L` between each
+point of a compact `c ⊆ s ∩ U` and the points of `s` closer than some `δ > 0` to it, and these
+points lie in `U`. -/
+theorem ContDiffOn.exists_forall_norm_sub_le_mul {f : E → F} {s U : Set E}
+    (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s) (hU : IsOpen U) (hf : ContDiffOn 𝕜 1 f (s ∩ U))
+    {c : Set E} (hc : IsCompact c) (hcsU : c ⊆ s ∩ U) :
+    ∃ δ > 0, ∃ L : ℝ≥0, ∀ x ∈ c, ∀ y ∈ s, ‖y - x‖ < δ → y ∈ U ∧ ‖f y - f x‖ ≤ L * ‖y - x‖ := by
+  obtain ⟨δ, hδ, H⟩ := hf.exists_forall_norm_sub_fderivWithin_le hs hs' hU hc hcsU one_pos
+  have hf' : ContinuousOn (fderivWithin 𝕜 f s) c :=
+    ((hf.continuousOn_fderivWithin (hs'.inter hU) le_rfl).congr fun z hz =>
+      (fderivWithin_inter (hU.mem_nhds hz.2)).symm).mono hcsU
+  obtain ⟨M, hM⟩ := hc.exists_bound_of_continuousOn hf'
+  refine ⟨δ, hδ, (max M 0 + 1).toNNReal, fun x hx y hy hxy => ?_⟩
+  obtain ⟨hyU, hb⟩ := H x hx (y - x) (by rwa [add_sub_cancel]) hxy
+  rw [add_sub_cancel] at hyU hb
+  have hD : ‖fderivWithin 𝕜 f s x (y - x)‖ ≤ max M 0 * ‖y - x‖ :=
+    ((fderivWithin 𝕜 f s x).le_opNorm _).trans
+      (mul_le_mul_of_nonneg_right ((hM x hx).trans (le_max_left _ _)) (norm_nonneg _))
+  refine ⟨hyU, ?_⟩
+  calc ‖f y - f x‖
+      = ‖(f y - f x - fderivWithin 𝕜 f s x (y - x)) + fderivWithin 𝕜 f s x (y - x)‖ := by
+        rw [sub_add_cancel]
+    _ ≤ 1 * ‖y - x‖ + max M 0 * ‖y - x‖ := (norm_add_le _ _).trans (add_le_add hb hD)
+    _ = (max M 0 + 1).toNNReal * ‖y - x‖ := by
+        rw [Real.coe_toNNReal _ (by positivity)]; ring
+
 /-- Uniform first-order Taylor estimate on compact sets.  If `f` is `C¹` on an open set `U`
 and `s ⊆ U` is compact, then for every `ε > 0` there is `δ > 0` such that for all `x ∈ s` and all
 increments `v` with `‖v‖ < δ` the point `x + v` stays in `U` and
-`‖f (x + v) - f x - fderiv 𝕜 f x v‖ ≤ ε * ‖v‖`.
-
-The proof runs the mean value inequality for `w ↦ f w - fderiv 𝕜 f x w` along the segment from
-`x` to `x + v`, which lies in a `cthickening` of `s` inside `U`; the uniform bound on
-`‖fderiv 𝕜 f z - fderiv 𝕜 f x‖` comes from `IsCompact.exists_forall_dist_lt_of_continuousAt`
-(the tube around `s` is not compact in infinite dimension, so Heine–Cantor does not apply
-directly). -/
+`‖f (x + v) - f x - fderiv 𝕜 f x v‖ ≤ ε * ‖v‖`.  This is
+`ContDiffOn.exists_forall_norm_sub_fderivWithin_le` for the convex set `univ`. -/
 theorem ContDiffOn.exists_forall_norm_sub_fderiv_le {f : E → F} {U : Set E}
     (hf : ContDiffOn 𝕜 1 f U) (hU : IsOpen U) {s : Set E} (hs : IsCompact s) (hsU : s ⊆ U)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ x ∈ s, ∀ v : E, ‖v‖ < δ →
       x + v ∈ U ∧ ‖f (x + v) - f x - fderiv 𝕜 f x v‖ ≤ ε * ‖v‖ := by
-  have hf' : ContinuousOn (fderiv 𝕜 f) U := hf.continuousOn_fderiv_of_isOpen hU le_rfl
-  have hdiff : ∀ z ∈ U, DifferentiableAt 𝕜 f z := fun z hz =>
-    hf.differentiableOn_one.differentiableAt (hU.mem_nhds hz)
-  obtain ⟨δ₁, hδ₁, hδ₁U⟩ := hs.exists_cthickening_subset_open hU hsU
-  obtain ⟨δ₂, hδ₂, hkey⟩ := hs.exists_forall_dist_lt_of_continuousAt
-    (fun x hx => hf'.continuousAt (hU.mem_nhds (hsU hx))) hε
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x hx v hv => ?_⟩
-  have hv₁ : ‖v‖ ≤ δ₁ := (hv.trans_le (min_le_left _ _)).le
-  have hv₂ : ‖v‖ < δ₂ := hv.trans_le (min_le_right _ _)
-  have hballU : closedBall x ‖v‖ ⊆ U :=
-    ((closedBall_subset_cthickening hx ‖v‖).trans (cthickening_mono hv₁ s)).trans hδ₁U
-  have hseg : segment ℝ x (x + v) ⊆ closedBall x ‖v‖ :=
-    (convex_closedBall x ‖v‖).segment_subset (mem_closedBall_self (norm_nonneg v))
-      (by rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left])
-  have hsegU : segment ℝ x (x + v) ⊆ U := hseg.trans hballU
-  refine ⟨hsegU (right_mem_segment ℝ x (x + v)), ?_⟩
-  have hder : ∀ z ∈ segment ℝ x (x + v),
-      HasFDerivWithinAt (fun w => f w - fderiv 𝕜 f x w) (fderiv 𝕜 f z - fderiv 𝕜 f x)
-        (segment ℝ x (x + v)) z := fun z hz =>
-    (((hdiff z (hsegU hz)).hasFDerivAt).sub (fderiv 𝕜 f x).hasFDerivAt).hasFDerivWithinAt
-  have hbound : ∀ z ∈ segment ℝ x (x + v), ‖fderiv 𝕜 f z - fderiv 𝕜 f x‖ ≤ ε := by
-    intro z hz
-    have hz' := hseg hz
-    rw [mem_closedBall] at hz'
-    have hzx : dist x z < δ₂ := by
-      calc dist x z = dist z x := dist_comm _ _
-        _ ≤ ‖v‖ := hz'
-        _ < δ₂ := hv₂
-    have h := hkey x hx z hzx
-    rw [dist_eq_norm, norm_sub_rev] at h
-    exact h.le
-  have hmvt := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hder hbound
-    (convex_segment x (x + v)) (left_mem_segment ℝ x (x + v)) (right_mem_segment ℝ x (x + v))
-  have hxv : f (x + v) - f x - fderiv 𝕜 f x v =
-      f (x + v) - fderiv 𝕜 f x (x + v) - (f x - fderiv 𝕜 f x x) := by
-    rw [map_add]; abel
-  rw [hxv]
-  calc ‖f (x + v) - fderiv 𝕜 f x (x + v) - (f x - fderiv 𝕜 f x x)‖
-      ≤ ε * ‖x + v - x‖ := by simpa using hmvt
-    _ = ε * ‖v‖ := by rw [add_sub_cancel_left]
+  obtain ⟨δ, hδ, H⟩ := ContDiffOn.exists_forall_norm_sub_fderivWithin_le convex_univ
+    uniqueDiffOn_univ hU (by rwa [univ_inter]) hs (by rwa [univ_inter]) hε
+  exact ⟨δ, hδ, fun x hx v hv => by simpa [fderivWithin_univ] using H x hx v (mem_univ _) hv⟩
 
 end UniformTaylor
 
@@ -193,22 +248,22 @@ section Continuity
 
 variable [CompactSpace K] {E F : Type*} [PseudoMetricSpace E] [PseudoMetricSpace F] [Zero F]
 
-/-- Continuity of the Nemytskii operator.  If `f` is continuous on an open set `U`, then the
-Nemytskii operator is continuous on the set of continuous maps with range inside `U` (an open
-subset of `C(K, E)` by `ContinuousMap.isOpen_setOfPred_range_subset`). -/
-theorem continuousOn_nemytskii {f : E → F} {U : Set E} (hU : IsOpen U) (hf : ContinuousOn f U) :
+/-- Continuity of the Nemytskii operator.  If `f` is continuous on a set `U`, then the Nemytskii
+operator is continuous on the set of continuous maps with range inside `U` (an open subset of
+`C(K, E)` when `U` is open, by `ContinuousMap.isOpen_setOfPred_range_subset`). -/
+theorem continuousOn_nemytskii {f : E → F} {U : Set E} (hf : ContinuousOn f U) :
     ContinuousOn (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
   rw [Metric.continuousOn_iff]
   intro γ₀ hγ₀ ε hε
-  obtain ⟨δ, hδ, hkey⟩ := (isCompact_range γ₀.continuous).exists_forall_dist_lt_of_continuousAt
-    (fun x hx => hf.continuousAt (hU.mem_nhds (hγ₀ hx))) (half_pos hε)
+  obtain ⟨δ, hδ, hkey⟩ :=
+    (isCompact_range γ₀.continuous).exists_forall_dist_lt_of_continuousOn hγ₀ hf (half_pos hε)
   refine ⟨δ, hδ, fun γ hγ hd => lt_of_le_of_lt ((dist_le (half_pos hε).le).2 fun t => ?_)
     (half_lt_self hε)⟩
   rw [nemytskii_apply_of_range_subset hf hγ t, nemytskii_apply_of_range_subset hf hγ₀ t]
   have h1 : dist (γ₀ t) (γ t) < δ := by
     rw [dist_comm]
     exact lt_of_le_of_lt (dist_apply_le_dist t) hd
-  have h2 := hkey (γ₀ t) (mem_range_self t) (γ t) h1
+  have h2 := hkey (γ₀ t) (mem_range_self t) (γ t) (hγ (mem_range_self t)) h1
   rw [dist_comm] at h2
   exact h2.le
 
@@ -249,7 +304,35 @@ section Calculus
 
 variable [CompactSpace K] {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜]
   {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
-  {F : Type uF} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {U : Set E} {γ₀ : C(K, E)}
+  {F : Type uF} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {s U : Set E}
+  {γ₀ : C(K, E)}
+
+/-- Differentiability of the Nemytskii operator within a convex set.  If `f` is `C¹` within
+`s ∩ U`, `s` convex with unique derivatives and `U` open, then the Nemytskii operator of `f` is
+differentiable within the curves with range in `s ∩ U` at each of them, with derivative the
+pointwise application of `fderivWithin 𝕜 f s` along the curve. -/
+theorem hasFDerivWithinAt_nemytskii (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s) (hU : IsOpen U)
+    (hf : ContDiffOn 𝕜 1 f (s ∩ U)) (hγ₀ : range γ₀ ⊆ s ∩ U) :
+    HasFDerivWithinAt (nemytskii f) (clmApplyL (nemytskii (fderivWithin 𝕜 f s) γ₀))
+      {γ : C(K, E) | range γ ⊆ s ∩ U} γ₀ := by
+  have hf' : ContinuousOn (fderivWithin 𝕜 f s) (s ∩ U) :=
+    (hf.continuousOn_fderivWithin (hs'.inter hU) le_rfl).congr fun z hz =>
+      (fderivWithin_inter (hU.mem_nhds hz.2)).symm
+  refine HasFDerivWithinAt.of_isLittleO (Asymptotics.isLittleO_iff.2 fun ε hε => ?_)
+  obtain ⟨δ, hδ, hkey⟩ := hf.exists_forall_norm_sub_fderivWithin_le hs hs' hU
+    (isCompact_range γ₀.continuous) hγ₀ hε
+  filter_upwards [inter_mem_nhdsWithin _ (Metric.ball_mem_nhds γ₀ hδ)] with γ ⟨hγ, hγδ⟩
+  rw [mem_ball_iff_norm] at hγδ
+  refine (norm_le _ (mul_nonneg hε.le (norm_nonneg _))).2 fun t => ?_
+  have hv : γ₀ t + (γ - γ₀) t = γ t := by rw [sub_apply, add_sub_cancel]
+  have hs₁ : γ₀ t + (γ - γ₀) t ∈ s := hv ▸ (hγ (mem_range_self t)).1
+  have hb := (hkey (γ₀ t) (mem_range_self t) _ hs₁
+    (((γ - γ₀).norm_coe_le_norm t).trans_lt hγδ)).2
+  rw [hv] at hb
+  rw [sub_apply, sub_apply, nemytskii_apply_of_range_subset hf.continuousOn hγ t,
+    nemytskii_apply_of_range_subset hf.continuousOn hγ₀ t, clmApplyL_apply,
+    nemytskii_apply_of_range_subset hf' hγ₀ t]
+  exact hb.trans (mul_le_mul_of_nonneg_left ((γ - γ₀).norm_coe_le_norm t) hε.le)
 
 /-- Differentiability of the Nemytskii operator.  If `f` is `C¹` on an open set `U`, then the
 Nemytskii operator of `f` is Fréchet differentiable at every `γ₀` with range inside `U`, with
@@ -258,30 +341,10 @@ derivative the pointwise application of `fderiv 𝕜 f` along `γ₀`:
 theorem hasFDerivAt_nemytskii (hU : IsOpen U) (hf : ContDiffOn 𝕜 1 f U)
     (hγ₀ : range γ₀ ⊆ U) :
     HasFDerivAt (nemytskii f) (clmApplyL (nemytskii (fderiv 𝕜 f) γ₀)) γ₀ := by
-  have hf' : ContinuousOn (fderiv 𝕜 f) U := hf.continuousOn_fderiv_of_isOpen hU le_rfl
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero, Asymptotics.isLittleO_iff]
-  intro ε hε
-  obtain ⟨δ, hδ, hkey⟩ := hf.exists_forall_norm_sub_fderiv_le hU
-    (isCompact_range γ₀.continuous) hγ₀ hε
-  rw [Metric.eventually_nhds_iff]
-  refine ⟨δ, hδ, fun h hh => ?_⟩
-  rw [dist_zero_right] at hh
-  have hmem : range (γ₀ + h) ⊆ U := by
-    rintro _ ⟨t, rfl⟩
-    rw [add_apply]
-    exact (hkey (γ₀ t) (mem_range_self t) (h t) ((h.norm_coe_le_norm t).trans_lt hh)).1
-  show ‖nemytskii f (γ₀ + h) - nemytskii f γ₀ - clmApplyL (nemytskii (fderiv 𝕜 f) γ₀) h‖ ≤
-    ε * ‖h‖
-  refine (norm_le _ (mul_nonneg hε.le (norm_nonneg h))).2 fun t => ?_
-  have e1 : nemytskii f (γ₀ + h) t = f (γ₀ t + h t) := by
-    rw [nemytskii_apply_of_range_subset hf.continuousOn hmem t, add_apply]
-  have e2 : nemytskii f γ₀ t = f (γ₀ t) :=
-    nemytskii_apply_of_range_subset hf.continuousOn hγ₀ t
-  have e3 : clmApplyL (nemytskii (fderiv 𝕜 f) γ₀) h t = fderiv 𝕜 f (γ₀ t) (h t) := by
-    rw [clmApplyL_apply, nemytskii_apply_of_range_subset hf' hγ₀ t]
-  rw [sub_apply, sub_apply, e1, e2, e3]
-  exact ((hkey (γ₀ t) (mem_range_self t) (h t) ((h.norm_coe_le_norm t).trans_lt hh)).2).trans
-    (mul_le_mul_of_nonneg_left (h.norm_coe_le_norm t) hε.le)
+  have h := hasFDerivWithinAt_nemytskii (K := K) convex_univ uniqueDiffOn_univ hU
+    (by rwa [univ_inter]) (by rwa [univ_inter])
+  rw [univ_inter, fderivWithin_univ] at h
+  exact h.hasFDerivAt ((isOpen_setOfPred_range_subset hU).mem_nhds hγ₀)
 
 /-- The Fréchet derivative of the Nemytskii operator is the Nemytskii operator of the derivative,
 applied pointwise. -/
@@ -298,73 +361,81 @@ theorem fderiv_nemytskii_apply (hU : IsOpen U) (hf : ContDiffOn 𝕜 1 f U)
     nemytskii_apply_of_range_subset (hf.continuousOn_fderiv_of_isOpen hU le_rfl) hγ₀ t]
 
 /-- Auxiliary induction step for `ContinuousMap.contDiffOn_nemytskii`: the Nemytskii operator of
-a `C^(n+1)` map is `C^(n+1)` as soon as the Nemytskii operator of its derivative is `C^n`,
-since `fderiv 𝕜 (nemytskii f) = clmApplyL ∘ nemytskii (fderiv 𝕜 f)` on the open domain. -/
-theorem contDiffOn_succ_nemytskii {n : ℕ} (hU : IsOpen U) (hf : ContDiffOn 𝕜 (n + 1) f U)
-    (ih : ContDiffOn 𝕜 n (nemytskii (fderiv 𝕜 f)) {γ : C(K, E) | range γ ⊆ U}) :
-    ContDiffOn 𝕜 (n + 1) (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
+a map `C^(n+1)` within `s ∩ U` is `C^(n+1)` as soon as the Nemytskii operator of its derivative
+within `s` is `C^n`, since that derivative is `clmApplyL ∘ nemytskii (fderivWithin 𝕜 f s)`. -/
+theorem contDiffOn_succ_nemytskii {n : ℕ} (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s)
+    (hU : IsOpen U) (hf : ContDiffOn 𝕜 (n + 1) f (s ∩ U))
+    (ih : ContDiffOn 𝕜 n (nemytskii (fderivWithin 𝕜 f s)) {γ : C(K, E) | range γ ⊆ s ∩ U}) :
+    ContDiffOn 𝕜 (n + 1) (nemytskii f) {γ : C(K, E) | range γ ⊆ s ∩ U} := by
   have h1 : (1 : ℕ∞ω) ≤ (n : ℕ∞ω) + 1 := le_add_self
-  rw [contDiffOn_succ_iff_fderiv_of_isOpen (isOpen_setOfPred_range_subset hU)]
-  refine ⟨fun γ hγ =>
-    (hasFDerivAt_nemytskii hU (hf.of_le h1) hγ).differentiableAt.differentiableWithinAt,
-    fun hω => absurd hω (by simp), ?_⟩
-  have hcomp := ih.continuousLinearMap_comp (clmApplyL (K := K) (𝕜 := 𝕜) (E := E) (F := F))
-  exact hcomp.congr fun γ hγ => (hasFDerivAt_nemytskii hU (hf.of_le h1) hγ).fderiv
+  refine (contDiffOn_succ_iff_hasFDerivWithinAt (by simp)).2 fun γ hγ =>
+    ⟨_, by rw [insert_eq_of_mem hγ]; exact self_mem_nhdsWithin, fun hω => absurd hω (by simp),
+      fun γ' => clmApplyL (nemytskii (fderivWithin 𝕜 f s) γ'),
+      fun γ' hγ' => hasFDerivWithinAt_nemytskii hs hs' hU (hf.of_le h1) hγ',
+      by exact ih.continuousLinearMap_comp clmApplyL⟩
 
-/-- Universe-monomorphic auxiliary version of `ContinuousMap.contDiffOn_nemytskii_nat`.  The
-induction on `n` replaces `f : E → F'` by `fderiv 𝕜 f : E → (E →L[𝕜] F')`, whose target lives in
-`Type (max uE uF)`; since `max uE (max uE uF) = max uE uF`, targets in `Type (max uE uF)` are
-stable under this replacement and the induction goes through with a fixed universe. -/
-theorem contDiffOn_nemytskii_aux (hU : IsOpen U) (n : ℕ) :
-    ∀ {F' : Type (max uE uF)} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] {f : E → F'},
-      ContDiffOn 𝕜 n f U → ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
+/-- Universe-monomorphic auxiliary version of `ContinuousMap.contDiffOn_nemytskii`.  The
+induction on `n` replaces `f : E → F'` by `fderivWithin 𝕜 f s : E → (E →L[𝕜] F')`, whose target
+lives in `Type (max uE uF)`; since `max uE (max uE uF) = max uE uF`, targets in
+`Type (max uE uF)` are stable under this replacement and the induction goes through with a fixed
+universe. -/
+theorem contDiffOn_nemytskii_aux (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s) (hU : IsOpen U)
+    (n : ℕ) : ∀ {F' : Type (max uE uF)} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] {f : E → F'},
+      ContDiffOn 𝕜 n f (s ∩ U) →
+        ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ s ∩ U} := by
   induction n with
   | zero =>
     intro F' _ _ f hf
     rw [Nat.cast_zero, contDiffOn_zero]
-    exact continuousOn_nemytskii hU hf.continuousOn
+    exact continuousOn_nemytskii hf.continuousOn
   | succ n ih =>
     intro F' _ _ f hf
-    have hf' : ContDiffOn 𝕜 ((n : ℕ∞ω) + 1) f U := by exact_mod_cast hf
-    exact_mod_cast contDiffOn_succ_nemytskii hU hf'
-      (ih (hf'.fderiv_of_isOpen hU le_rfl))
+    have hf' : ContDiffOn 𝕜 ((n : ℕ∞ω) + 1) f (s ∩ U) := by exact_mod_cast hf
+    exact_mod_cast contDiffOn_succ_nemytskii hs hs' hU hf' (ih (((hf'.fderivWithin
+      (hs'.inter hU) le_rfl).congr fun z hz => (fderivWithin_inter (hU.mem_nhds hz.2)).symm)))
 
-/-- `C^n` smoothness of the Nemytskii operator, finite order: if `f` is `C^n` on an open set
-`U`, then the Nemytskii operator of `f` is `C^n` on `{γ | range γ ⊆ U}`. -/
-theorem contDiffOn_nemytskii_nat {n : ℕ} (hU : IsOpen U) (hf : ContDiffOn 𝕜 n f U) :
-    ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
+/-- `C^n` smoothness of the Nemytskii operator within a convex set, finite order: if `f` is `C^n`
+within `s ∩ U`, `s` convex with unique derivatives and `U` open, then the Nemytskii operator of
+`f` is `C^n` within the curves with range in `s ∩ U`. -/
+theorem contDiffOn_nemytskii_nat {n : ℕ} (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s)
+    (hU : IsOpen U) (hf : ContDiffOn 𝕜 n f (s ∩ U)) :
+    ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ s ∩ U} := by
   cases n with
   | zero =>
     rw [Nat.cast_zero, contDiffOn_zero]
-    exact continuousOn_nemytskii hU hf.continuousOn
+    exact continuousOn_nemytskii hf.continuousOn
   | succ n =>
-    have hf' : ContDiffOn 𝕜 ((n : ℕ∞ω) + 1) f U := by exact_mod_cast hf
-    exact_mod_cast contDiffOn_succ_nemytskii hU hf'
-      (contDiffOn_nemytskii_aux hU n (hf'.fderiv_of_isOpen hU le_rfl))
+    have hf' : ContDiffOn 𝕜 ((n : ℕ∞ω) + 1) f (s ∩ U) := by exact_mod_cast hf
+    exact_mod_cast contDiffOn_succ_nemytskii hs hs' hU hf'
+      (contDiffOn_nemytskii_aux hs hs' hU n ((hf'.fderivWithin (hs'.inter hU) le_rfl).congr
+        fun z hz => (fderivWithin_inter (hU.mem_nhds hz.2)).symm))
 
-/-- `C^∞` smoothness of the Nemytskii operator: if `f` is `C^∞` on an open set `U`, then the
-Nemytskii operator of `f` is `C^∞` on `{γ | range γ ⊆ U}`. -/
-theorem contDiffOn_nemytskii_infty (hU : IsOpen U) (hf : ContDiffOn 𝕜 ∞ f U) :
-    ContDiffOn 𝕜 ∞ (nemytskii f) {γ : C(K, E) | range γ ⊆ U} :=
-  contDiffOn_infty.2 fun n =>
-    contDiffOn_nemytskii_nat hU (hf.of_le (by exact_mod_cast le_top))
-
-/-- `C^n` smoothness of the Nemytskii operator for any non-analytic smoothness exponent:
-if `f` is `C^n` on an open set `U` with `n ≠ ω`, then the Nemytskii operator of `f` is `C^n` on
-the open set `{γ | range γ ⊆ U}` of continuous maps with range inside `U`. -/
-theorem contDiffOn_nemytskii {n : ℕ∞ω} (hn : n ≠ ω) (hU : IsOpen U)
-    (hf : ContDiffOn 𝕜 n f U) :
-    ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
+/-- `C^n` smoothness of the Nemytskii operator within a convex set, for every smoothness exponent
+`n ≠ ω`: if `f` is `C^n` within `s ∩ U`, `s` convex with unique derivatives and `U` open, then the
+Nemytskii operator of `f` is `C^n` within the curves with range in `s ∩ U`.  Corners are
+allowed: `s` may be the range of a model with corners. -/
+theorem contDiffOn_nemytskii {n : ℕ∞ω} (hn : n ≠ ω) (hs : Convex ℝ s) (hs' : UniqueDiffOn 𝕜 s)
+    (hU : IsOpen U) (hf : ContDiffOn 𝕜 n f (s ∩ U)) :
+    ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ s ∩ U} := by
   lift n to ℕ∞ using hn
   induction n using ENat.recTopCoe with
-  | top => exact contDiffOn_nemytskii_infty hU hf
-  | coe m => exact_mod_cast contDiffOn_nemytskii_nat hU (by exact_mod_cast hf)
+  | top => exact contDiffOn_infty.2 fun n =>
+      contDiffOn_nemytskii_nat hs hs' hU (hf.of_le (by exact_mod_cast le_top))
+  | coe m => exact_mod_cast contDiffOn_nemytskii_nat hs hs' hU (by exact_mod_cast hf)
 
-/-- Pointed version of `ContinuousMap.contDiffOn_nemytskii`: if `f` is `C^n` on an open set `U`
-with `n ≠ ω`, then the Nemytskii operator of `f` is `C^n` at every `γ₀` with range inside `U`. -/
+/-- `C^n` smoothness of the Nemytskii operator on an open set, for every `n ≠ ω`: if `f` is `C^n`
+on an open set `U`, then the Nemytskii operator of `f` is `C^n` on the open set
+`{γ | range γ ⊆ U}`. -/
+theorem contDiffOn_nemytskii_of_isOpen {n : ℕ∞ω} (hn : n ≠ ω) (hU : IsOpen U)
+    (hf : ContDiffOn 𝕜 n f U) : ContDiffOn 𝕜 n (nemytskii f) {γ : C(K, E) | range γ ⊆ U} := by
+  simpa using contDiffOn_nemytskii hn convex_univ uniqueDiffOn_univ hU (by rwa [univ_inter])
+
+/-- Pointed version of `ContinuousMap.contDiffOn_nemytskii_of_isOpen`: if `f` is `C^n` on an open
+set `U` with `n ≠ ω`, then the Nemytskii operator of `f` is `C^n` at every `γ₀` with range inside
+`U`. -/
 theorem contDiffAt_nemytskii {n : ℕ∞ω} (hn : n ≠ ω) (hU : IsOpen U)
     (hf : ContDiffOn 𝕜 n f U) (hγ₀ : range γ₀ ⊆ U) : ContDiffAt 𝕜 n (nemytskii f) γ₀ :=
-  (contDiffOn_nemytskii hn hU hf).contDiffAt
+  (contDiffOn_nemytskii_of_isOpen hn hU hf).contDiffAt
     ((isOpen_setOfPred_range_subset hU).mem_nhds hγ₀)
 
 end Calculus

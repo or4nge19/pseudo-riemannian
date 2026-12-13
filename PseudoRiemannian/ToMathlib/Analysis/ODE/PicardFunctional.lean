@@ -8,6 +8,8 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.VolterraOperator
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
 # Smooth dependence of ODE solutions on initial conditions (Robbin's route)
@@ -64,7 +66,7 @@ proved.
 @[expose] public section
 
 open Function Set Filter Topology ContinuousMap
-open scoped ContDiff
+open scoped ContDiff Nat Interval
 
 namespace ODE
 
@@ -106,6 +108,34 @@ theorem contDiffAt_picardFunctional (t₀ : Icc a b) (hn : n ≠ ω) (hU : IsOpe
 
 /-! ### The partial derivative in the curve slot -/
 
+/-- The Picard functional of a vector field `C¹` within `s ∩ U`, `s` convex with unique
+derivatives and `U` open, is differentiable within the pairs whose curve has range in `s ∩ U`,
+with derivative `(x, γ) ↦ γ - const x - V ((fderivWithin ℝ f s ∘ γ₀) · γ)`.  Corners are allowed:
+`s` may be the range of a model with corners. -/
+theorem hasFDerivWithinAt_picardFunctional {s : Set E} (t₀ : Icc a b) (hs : Convex ℝ s)
+    (hs' : UniqueDiffOn ℝ s) (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f (s ∩ U))
+    (hγ₀ : range ⇑γ₀ ⊆ s ∩ U) (x₀ : E) :
+    HasFDerivWithinAt (picardFunctional t₀ f)
+      (ContinuousLinearMap.snd ℝ E C(Icc a b, E) -
+        (ContinuousLinearMap.const ℝ (Icc a b)).comp (ContinuousLinearMap.fst ℝ E C(Icc a b, E)) -
+        (volterraCLM ℝ t₀).comp ((clmApplyL (nemytskii (fderivWithin ℝ f s) γ₀)).comp
+          (ContinuousLinearMap.snd ℝ E C(Icc a b, E))))
+      (univ ×ˢ {γ : C(Icc a b, E) | range γ ⊆ s ∩ U}) (x₀, γ₀) := by
+  have hN : HasFDerivWithinAt (fun p : E × C(Icc a b, E) => nemytskii f p.2)
+      ((clmApplyL (nemytskii (fderivWithin ℝ f s) γ₀)).comp
+        (ContinuousLinearMap.snd ℝ E C(Icc a b, E)))
+      (univ ×ˢ {γ : C(Icc a b, E) | range γ ⊆ s ∩ U}) (x₀, γ₀) :=
+    HasFDerivWithinAt.comp (g := nemytskii f) (x₀, γ₀)
+      (hasFDerivWithinAt_nemytskii hs hs' hU hf hγ₀) hasFDerivWithinAt_snd fun _ hp => hp.2
+  have hV : HasFDerivWithinAt (fun p : E × C(Icc a b, E) => volterraCLM ℝ t₀ (nemytskii f p.2))
+      ((volterraCLM ℝ t₀).comp ((clmApplyL (nemytskii (fderivWithin ℝ f s) γ₀)).comp
+        (ContinuousLinearMap.snd ℝ E C(Icc a b, E))))
+      (univ ×ˢ {γ : C(Icc a b, E) | range γ ⊆ s ∩ U}) (x₀, γ₀) :=
+    (volterraCLM ℝ t₀ : C(Icc a b, E) →L[ℝ] C(Icc a b, E)).hasFDerivAt.comp_hasFDerivWithinAt
+      (x₀, γ₀) hN
+  exact (hasFDerivWithinAt_snd.sub ((ContinuousLinearMap.const ℝ (Icc a b)).comp
+    (ContinuousLinearMap.fst ℝ E C(Icc a b, E))).hasFDerivWithinAt).sub hV
+
 /-- The Picard functional of a `C¹` vector field is differentiable, with derivative
 `(x, γ) ↦ γ - const x - V ((fderiv ℝ f ∘ γ₀) · γ)`. -/
 theorem hasFDerivAt_picardFunctional (t₀ : Icc a b) (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U)
@@ -115,30 +145,10 @@ theorem hasFDerivAt_picardFunctional (t₀ : Icc a b) (hU : IsOpen U) (hf : Cont
         (ContinuousLinearMap.const ℝ (Icc a b)).comp (ContinuousLinearMap.fst ℝ E C(Icc a b, E)) -
         (volterraCLM ℝ t₀).comp ((clmApplyL (nemytskii (fderiv ℝ f) γ₀)).comp
           (ContinuousLinearMap.snd ℝ E C(Icc a b, E)))) (x₀, γ₀) := by
-  have h2 : HasFDerivAt
-      (fun p : E × C(Icc a b, E) => ContinuousLinearMap.const ℝ (Icc a b) p.1)
-      ((ContinuousLinearMap.const ℝ (Icc a b)).comp (ContinuousLinearMap.fst ℝ E C(Icc a b, E)))
-      (x₀, γ₀) :=
-    ((ContinuousLinearMap.const ℝ (Icc a b)).comp
-      (ContinuousLinearMap.fst ℝ E C(Icc a b, E))).hasFDerivAt
-  have hgN : HasFDerivAt (ContinuousMap.nemytskii f)
-      (clmApplyL (nemytskii (fderiv ℝ f) γ₀)) γ₀ := hasFDerivAt_nemytskii hU hf hγ₀
-  have hsnd : HasFDerivAt (Prod.snd : E × C(Icc a b, E) → C(Icc a b, E))
-      (ContinuousLinearMap.snd ℝ E C(Icc a b, E)) (x₀, γ₀) := hasFDerivAt_snd
-  have hN : HasFDerivAt
-      (ContinuousMap.nemytskii f ∘ (Prod.snd : E × C(Icc a b, E) → C(Icc a b, E)))
-      ((clmApplyL (nemytskii (fderiv ℝ f) γ₀)).comp
-        (ContinuousLinearMap.snd ℝ E C(Icc a b, E))) (x₀, γ₀) := hgN.comp (x₀, γ₀) hsnd
-  have h3c : HasFDerivAt
-      (⇑(volterraCLM ℝ t₀) ∘ ContinuousMap.nemytskii f ∘
-        (Prod.snd : E × C(Icc a b, E) → C(Icc a b, E)))
-      ((volterraCLM ℝ t₀).comp ((clmApplyL (nemytskii (fderiv ℝ f) γ₀)).comp
-        (ContinuousLinearMap.snd ℝ E C(Icc a b, E)))) (x₀, γ₀) :=
-    (volterraCLM ℝ t₀).hasFDerivAt.comp (x₀, γ₀) hN
-  have h3 : HasFDerivAt (fun p : E × C(Icc a b, E) => volterraCLM ℝ t₀ (nemytskii f p.2))
-      ((volterraCLM ℝ t₀).comp ((clmApplyL (nemytskii (fderiv ℝ f) γ₀)).comp
-        (ContinuousLinearMap.snd ℝ E C(Icc a b, E)))) (x₀, γ₀) := h3c
-  exact (hasFDerivAt_snd.sub h2).sub h3
+  have h := hasFDerivWithinAt_picardFunctional t₀ convex_univ uniqueDiffOn_univ hU
+    (by rwa [univ_inter]) (by rwa [univ_inter]) x₀
+  rw [univ_inter, fderivWithin_univ] at h
+  exact h.hasFDerivAt (prod_mem_nhds univ_mem ((isOpen_setOfPred_range_subset hU).mem_nhds hγ₀))
 
 /-- The partial derivative of the Picard functional in the curve slot at `(x₀, γ₀)` is
 `id - volterraCLM ℝ t₀ ∘L clmApplyL (nemytskii (fderiv ℝ f) γ₀)`. -/
@@ -212,6 +222,73 @@ theorem isInvertible_fderiv_picardFunctional_comp_inr_of_norm_lt [CompleteSpace 
       (ContinuousLinearMap.inr ℝ E C(Icc a b, E))).IsInvertible :=
   isInvertible_fderiv_picardFunctional_comp_inr t₀ hU hf hγ₀ x₀
     ((norm_volterraCLM_comp_clmApplyL_le t₀ _).trans_lt hlt)
+
+/-! ### Invertibility on the whole interval -/
+
+/-- Pointwise bound on the powers of the Volterra operator composed with pointwise application of
+a family of operators: the `n`-th power gains the factor `(‖g‖ * |t - t₀|) ^ n / n !`. -/
+theorem norm_volterraCLM_comp_clmApplyL_pow_apply_le (t₀ : Icc a b) (g : C(Icc a b, E →L[ℝ] E))
+    (n : ℕ) (h : C(Icc a b, E)) (t : Icc a b) :
+    ‖(((volterraCLM ℝ t₀).comp (clmApplyL g)) ^ n) h t‖ ≤
+      (‖g‖ * |(t : ℝ) - t₀|) ^ n / n ! * ‖h‖ := by
+  induction n generalizing t with
+  | zero => simpa using h.norm_coe_le_norm t
+  | succ n ih =>
+    rw [pow_succ', ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply, volterraCLM_apply, intervalIntegral.norm_intervalIntegral_eq]
+    calc ‖∫ s in Ι (t₀ : ℝ) t, clmApplyL g ((((volterraCLM ℝ t₀).comp (clmApplyL g)) ^ n) h)
+          (projIcc a b (le_trans t₀.2.1 t₀.2.2) s)‖
+        ≤ ∫ s in Ι (t₀ : ℝ) t, ‖g‖ ^ (n + 1) / n ! * ‖h‖ * |s - (t₀ : ℝ)| ^ n := by
+          refine MeasureTheory.norm_integral_le_of_norm_le
+            (Continuous.integrableOn_uIoc (by fun_prop)) ?_
+          refine (MeasureTheory.ae_restrict_mem measurableSet_uIoc).mono fun s hs => ?_
+          have hs' : s ∈ Icc a b := uIoc_subset_uIcc.trans (uIcc_subset_Icc t₀.2 t.2) hs
+          rw [projIcc_of_mem _ hs', clmApplyL_apply]
+          calc ‖g ⟨s, hs'⟩ ((((volterraCLM ℝ t₀).comp (clmApplyL g)) ^ n) h ⟨s, hs'⟩)‖
+              ≤ ‖g‖ * ‖(((volterraCLM ℝ t₀).comp (clmApplyL g)) ^ n) h ⟨s, hs'⟩‖ :=
+                ((g _).le_opNorm _).trans
+                  (mul_le_mul_of_nonneg_right (g.norm_coe_le_norm _) (norm_nonneg _))
+            _ ≤ ‖g‖ * ((‖g‖ * |s - (t₀ : ℝ)|) ^ n / n ! * ‖h‖) := by gcongr; exact ih _
+            _ = ‖g‖ ^ (n + 1) / n ! * ‖h‖ * |s - (t₀ : ℝ)| ^ n := by ring
+      _ = (‖g‖ * |(t : ℝ) - t₀|) ^ (n + 1) / (n + 1) ! * ‖h‖ := by
+          rw [MeasureTheory.integral_const_mul, integral_pow_abs_sub_uIoc, Nat.factorial_succ]
+          push_cast
+          field_simp
+          ring
+
+/-- Operator-norm bound on the powers of the Volterra operator composed with pointwise
+application: `‖(V ∘ g) ^ n‖ ≤ (‖g‖ * (b - a)) ^ n / n !`. -/
+theorem norm_volterraCLM_comp_clmApplyL_pow_le (t₀ : Icc a b) (g : C(Icc a b, E →L[ℝ] E))
+    (n : ℕ) :
+    ‖((volterraCLM ℝ t₀).comp (clmApplyL g)) ^ n‖ ≤ (‖g‖ * (b - a)) ^ n / n ! := by
+  have hab : 0 ≤ b - a := sub_nonneg.2 (t₀.2.1.trans t₀.2.2)
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => ?_
+  refine (ContinuousMap.norm_le _ (by positivity)).2 fun t => ?_
+  refine (norm_volterraCLM_comp_clmApplyL_pow_apply_le t₀ g n h t).trans ?_
+  have ht : |(t : ℝ) - t₀| ≤ b - a := by
+    rw [← Real.dist_eq]
+    exact Real.dist_le_of_mem_Icc t.2 t₀.2
+  gcongr
+
+/-- **Quasinilpotence of the Volterra operator**: the curve-slot derivative
+`id - V ∘ (g ·)` of the Picard functional is invertible on every compact interval, whatever the
+length of the interval and the size of `g`.  Some power of `V ∘ (g ·)` has norm `< 1`, by the
+factorial bound `ODE.norm_volterraCLM_comp_clmApplyL_pow_le`, and a geometric sum inverts
+`1 - V ∘ (g ·)` from the inverse of `1 - (V ∘ (g ·)) ^ N`. -/
+theorem isInvertible_one_sub_volterraCLM_comp_clmApplyL [CompleteSpace E] (t₀ : Icc a b)
+    (g : C(Icc a b, E →L[ℝ] E)) :
+    (1 - (volterraCLM ℝ t₀).comp (clmApplyL g)).IsInvertible := by
+  set B := (volterraCLM ℝ t₀).comp (clmApplyL g)
+  obtain ⟨N, hN⟩ := ((FloorSemiring.tendsto_pow_div_factorial_atTop (‖g‖ * (b - a))).eventually
+    (gt_mem_nhds zero_lt_one)).exists
+  obtain ⟨u, hu⟩ := isUnit_one_sub_of_norm_lt_one (R := C(Icc a b, E) →L[ℝ] C(Icc a b, E))
+    ((norm_volterraCLM_comp_clmApplyL_pow_le t₀ g N).trans_lt hN)
+  obtain ⟨w, hw⟩ := isUnit_iff_exists_and_exists.2
+    ⟨⟨(∑ i ∈ Finset.range N, B ^ i) * ↑u⁻¹, by
+      rw [← mul_assoc, mul_neg_geom_sum, ← hu, Units.mul_inv]⟩,
+     ⟨↑u⁻¹ * ∑ i ∈ Finset.range N, B ^ i, by
+      rw [mul_assoc, geom_sum_mul_neg, ← hu, Units.inv_mul]⟩⟩
+  exact ⟨ContinuousLinearEquiv.ofUnit w, hw ▸ rfl⟩
 
 /-! ### The zero set of the Picard functional -/
 

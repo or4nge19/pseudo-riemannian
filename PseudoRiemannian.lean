@@ -91,6 +91,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Prod
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Symmetric
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.HomogeneousQuadratic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitContDiff
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitFunction.Branch
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.InverseFunctionTheorem.Convex
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.InverseFunctionTheorem.Corner
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.LocalExtr.Basic
@@ -150,6 +151,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.ExistUnique
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.IntegratingFactor
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.LocalFlow
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.ParameterDependence
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Quadrature
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
@@ -213,6 +215,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmo
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Inward
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ParameterDependence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.DiscreteProd
