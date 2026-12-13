@@ -27,28 +27,35 @@ structure on the model space, is convex, because along a geodesic the squared Eu
 `‖z - z₀‖²` has second derivative `2 ‖z'‖² - 2 ⟪z - z₀, Γ(z)(z', z')⟫ ≥ 0` near the centre
 (`convexOn_norm_sq_sub_of_spray`), and the displacement vectors come from the two-point
 exponential map near the zero section (`CovariantDerivative.exists_partialDiffeomorph_proj_exp`).
-On a convex set the displacement vector `(p, q) ↦ exp_p⁻¹ q` is `C^n` for a `C^n` connection
-(`CovariantDerivative.IsConvexOpen.exists_contMDiffOn_inverse`, O'Neill, Lemma 5.9).
+On a convex set the displacement vector `Δ (p, q) = exp_p⁻¹ q`
+(`CovariantDerivative.displacement`) is `C^n` for a `C^n` connection, its image is open, and
+`E = (π, exp)` is a `C^n` diffeomorphism of that image onto `U × U` inverted by `Δ` (O'Neill,
+Lemma 5.9).
 
 ## Main definitions
 
 * `CovariantDerivative.IsConvexOpen cov U`: `U` is a convex open set (O'Neill, Definition 5.5).
+* `CovariantDerivative.displacement cov U`: the displacement vector `(p, q) ↦ exp_p⁻¹ q` of `U`,
+  read in the normal domain that `U` determines at `p`.
 
 ## Main statements
 
 * `CovariantDerivative.exists_isConvexOpen_subset`: convex neighbourhoods (O'Neill, Proposition
   5.7).
-* `CovariantDerivative.IsConvexOpen.exists_contMDiffOn_inverse`: the displacement vector is `C^n`
-  (O'Neill, Lemma 5.9).
+* `CovariantDerivative.IsConvexOpen.contMDiffOn_displacement`,
+  `CovariantDerivative.IsConvexOpen.isOpen_image_displacement`,
+  `CovariantDerivative.IsConvexOpen.exists_partialDiffeomorph_displacement`: O'Neill, Lemma 5.9.
+* `CovariantDerivative.IsConvexOpen.velocityWithin_eq_displacement`: the displacement vector is
+  the initial velocity of every geodesic segment in `U`.
 * `CovariantDerivative.eventually_forall_maximalGeodesic_mem`: geodesic segments near an interior
   one stay in every open set containing it.
 
 ## Implementation notes
 
-The definitions beat TauCeti's convexity (distance-based, Riemannian, `C^∞`) by being affine and
-holding on manifolds with corners for `C¹` connections. A convex open set lies in the interior of
-`M` (`CovariantDerivative.IsConvexOpen.isInteriorPoint`), which is why Lemma 5.9 needs no
-boundarylessness.
+The definitions are affine and hold on manifolds with corners for `C¹` connections; beats O'Neill
+(Levi-Civita connections of smooth metrics, no boundary) there. A convex open set lies in the
+interior of `M` (`CovariantDerivative.IsConvexOpen.isInteriorPoint`), which is why Lemma 5.9 needs
+no boundarylessness.
 
 ## References
 
@@ -146,6 +153,13 @@ It is affine: no metric and no signature enter. -/
 @[expose] public def IsConvexOpen (U : Set M) : Prop :=
   IsOpen U ∧ ∀ p ∈ U, cov.IsNormalNeighborhood p U
 
+/-- The **displacement vector** `Δ (p, q) = exp_p⁻¹ q` of `U` (O'Neill, Lemma 5.9): the logarithm
+at `p`, read in the vectors whose radial segment stays in `U`. On a convex open set it is the
+initial velocity of the geodesic segment from `p` to `q` in `U`
+(`CovariantDerivative.IsConvexOpen.velocityWithin_eq_displacement`). -/
+@[expose] public noncomputable def displacement (U : Set M) (pq : M × M) : TangentBundle I M :=
+  ⟨pq.1, cov.logAt pq.1 (cov.normalDomain pq.1 U) pq.2⟩
+
 public section
 
 variable {cov} {U : Set M}
@@ -155,6 +169,13 @@ theorem isConvexOpen_iff : cov.IsConvexOpen U ↔ IsOpen U ∧ ∀ p ∈ U, cov.
 
 theorem IsConvexOpen.isOpen (hU : cov.IsConvexOpen U) : IsOpen U :=
   hU.1
+
+@[simp] theorem displacement_proj (pq : M × M) : (cov.displacement U pq).proj = pq.1 :=
+  rfl
+
+theorem displacement_def (pq : M × M) :
+    cov.displacement U pq = ⟨pq.1, cov.logAt pq.1 (cov.normalDomain pq.1 U) pq.2⟩ :=
+  rfl
 
 theorem IsConvexOpen.isNormalNeighborhood (hU : cov.IsConvexOpen U) {p : M} (hp : p ∈ U) :
     cov.IsNormalNeighborhood p U :=
@@ -220,18 +241,135 @@ theorem eventually_forall_maximalGeodesic_mem [ContMDiffCovariantDerivative cov 
     (P := fun v t ↦ t ∈ cov.geodesicDomain v ∧ cov.maximalGeodesic v t ∈ W) hP] with v hv
   exact ⟨(hv 1 (right_mem_Icc.2 zero_le_one)).1, fun t ht ↦ (hv t ht).2⟩
 
+section Displacement
+
+variable [ContMDiffCovariantDerivative cov 1] {U : Set M}
+
+/-- **Openness is automatic** in O'Neill's Definition 5.5: a set that is a normal neighbourhood of
+each of its points is a neighbourhood of each of its points. -/
+theorem isConvexOpen_iff_forall_isNormalNeighborhood :
+    cov.IsConvexOpen U ↔ ∀ p ∈ U, cov.IsNormalNeighborhood p U :=
+  ⟨fun hU ↦ hU.2, fun h ↦ ⟨isOpen_iff_mem_nhds.2 fun p hp ↦ (h p hp).mem_nhds, h⟩⟩
+
+/-- On a convex open set, the vectors at `p ∈ U` whose radial segment stays in `U` form a normal
+domain with image `U`. -/
+theorem IsConvexOpen.isNormalDomain_normalDomain (hU : cov.IsConvexOpen U) {p : M} (hp : p ∈ U) :
+    cov.IsNormalDomain p (cov.normalDomain p U) :=
+  (hU.isNormalNeighborhood hp).isNormalDomain_normalDomain
+
+theorem IsConvexOpen.image_normalDomain (hU : cov.IsConvexOpen U) {p : M} (hp : p ∈ U) :
+    cov.expAt p '' cov.normalDomain p U = U :=
+  (hU.isNormalNeighborhood hp).image_normalDomain
+
+theorem IsConvexOpen.mem_image_normalDomain (hU : cov.IsConvexOpen U) {p q : M} (hp : p ∈ U)
+    (hq : q ∈ U) : q ∈ cov.expAt p '' cov.normalDomain p U := by
+  rw [hU.image_normalDomain hp]
+  exact hq
+
+/-- The displacement vector of `(p, q) ∈ U × U` lies in the normal domain of `U` at `p`. -/
+theorem IsConvexOpen.displacement_snd_mem (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) : (cov.displacement U pq).2 ∈ cov.normalDomain pq.1 U :=
+  logAt_mem (hU.mem_image_normalDomain hpq.1 hpq.2)
+
+theorem IsConvexOpen.displacement_mem_expDomain (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) : cov.displacement U pq ∈ cov.expDomain :=
+  (hU.displacement_snd_mem hpq).1
+
+/-- **`exp ∘ Δ` is the second projection** on `U × U`. -/
+theorem IsConvexOpen.exp_displacement (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) : cov.exp (cov.displacement U pq) = pq.2 :=
+  expAt_logAt (hU.mem_image_normalDomain hpq.1 hpq.2)
+
+/-- The geodesic segment `t ↦ exp_p (t Δ(p, q))` stays in `U`. -/
+theorem IsConvexOpen.expAt_smul_displacement_mem (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    cov.expAt pq.1 (t • (cov.displacement U pq).2) ∈ U :=
+  (hU.displacement_snd_mem hpq).2 t ht
+
+/-- The displacement vector vanishes on the diagonal. -/
+theorem IsConvexOpen.displacement_self (hU : cov.IsConvexOpen U) {p : M} (hp : p ∈ U) :
+    cov.displacement U (p, p) = ⟨p, 0⟩ :=
+  congrArg (fun v ↦ (⟨p, v⟩ : TangentBundle I M)) (hU.isNormalDomain_normalDomain hp).logAt_self
+
+/-- **Uniqueness of the displacement vector**: a vector at `p` whose radial segment stays in `U`
+and which `exp_p` sends to `q` is `Δ (p, q)`. -/
+theorem IsConvexOpen.displacement_eq (hU : cov.IsConvexOpen U) {pq : M × M} (hpq : pq ∈ U ×ˢ U)
+    {w : TangentSpace I pq.1} (hw : w ∈ cov.normalDomain pq.1 U)
+    (hexp : cov.expAt pq.1 w = pq.2) : cov.displacement U pq = ⟨pq.1, w⟩ := by
+  have h := (hU.isNormalDomain_normalDomain hpq.1).logAt_expAt hw
+  rw [hexp] at h
+  exact congrArg (fun v ↦ (⟨pq.1, v⟩ : TangentBundle I M)) h
+
+/-- The geodesic segment from `p` to `q` in `U` has initial velocity `Δ (p, q)` (O'Neill,
+Proposition 3.31 in the normal neighbourhood `U` of `p`). -/
+theorem IsConvexOpen.isGeodesicOn_displacement (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) :
+    cov.IsGeodesicOn (fun t ↦ cov.expAt pq.1 (t • (cov.displacement U pq).2)) (Icc 0 1) ∧
+      velocityWithin I (fun t ↦ cov.expAt pq.1 (t • (cov.displacement U pq).2)) (Icc 0 1) 0 =
+        cov.displacement U pq := by
+  obtain ⟨hg, -, -, -, hv, -⟩ :=
+    (hU.isNormalDomain_normalDomain hpq.1).isGeodesicOn_radial_and_unique
+      (hU.mem_image_normalDomain hpq.1 hpq.2)
+  exact ⟨hg, hv⟩
+
+/-- **The displacement vector is the initial velocity of every geodesic segment in `U`** from `p`
+to `q` (O'Neill, Definition 5.5 with Proposition 3.31). -/
+theorem IsConvexOpen.velocityWithin_eq_displacement (hU : cov.IsConvexOpen U) {pq : M × M}
+    (hpq : pq ∈ U ×ˢ U) {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (h0 : σ 0 = pq.1)
+    (h1 : σ 1 = pq.2) (hσU : MapsTo σ (Icc 0 1) U) :
+    velocityWithin I σ (Icc 0 1) 0 = cov.displacement U pq :=
+  ((hU.isNormalDomain_normalDomain hpq.1).velocityWithin_eq_and_eqOn
+    (hU.mem_image_normalDomain hpq.1 hpq.2) hσ h0 h1
+      (by rw [hU.image_normalDomain hpq.1]; exact hσU)).1
+
+/-- **Displacement vectors are compatible with restriction** to a smaller convex open set. -/
+theorem IsConvexOpen.displacement_eqOn_of_subset (hU : cov.IsConvexOpen U) {V : Set M}
+    (hV : cov.IsConvexOpen V) (hVU : V ⊆ U) :
+    EqOn (cov.displacement V) (cov.displacement U) (V ×ˢ V) := fun pq hpq ↦
+  congrArg (fun v ↦ (⟨pq.1, v⟩ : TangentBundle I M))
+    ((hU.isNormalDomain_normalDomain (hVU hpq.1)).logAt_eqOn_of_subset (normalDomain_mono hVU)
+      (hV.mem_image_normalDomain hpq.1 hpq.2))
+
+/-- The image of `U × U` under the displacement vector: the vectors over `U` whose radial segment
+stays in `U`. -/
+theorem IsConvexOpen.image_displacement (hU : cov.IsConvexOpen U) :
+    cov.displacement U '' (U ×ˢ U) = {v | v.proj ∈ U ∧ v.2 ∈ cov.normalDomain v.proj U} := by
+  ext v
+  refine ⟨?_, fun ⟨hp, hw⟩ ↦ ⟨(v.proj, cov.exp v),
+    ⟨hp, cov.image_normalDomain_subset U (mem_image_of_mem (cov.expAt v.proj) hw)⟩,
+    hU.displacement_eq ⟨hp, cov.image_normalDomain_subset U (mem_image_of_mem _ hw)⟩ hw rfl⟩⟩
+  rintro ⟨pq, hpq, rfl⟩
+  exact ⟨hpq.1, hU.displacement_snd_mem hpq⟩
+
+/-- **The image of the displacement vector is open** (O'Neill, Lemma 5.9): radial segments near
+one in `U` stay in `U` (`CovariantDerivative.eventually_forall_maximalGeodesic_mem`). -/
+theorem IsConvexOpen.isOpen_image_displacement (hU : cov.IsConvexOpen U) :
+    IsOpen (cov.displacement U '' (U ×ˢ U)) := by
+  rw [hU.image_displacement, isOpen_iff_mem_nhds]
+  rintro ⟨p, w⟩ ⟨hp, hw⟩
+  have hv : (⟨p, w⟩ : TangentBundle I M) ∈ cov.expDomain := hw.1
+  have hseg (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : cov.maximalGeodesic ⟨p, w⟩ t ∈ U := by
+    rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv ht)).2]
+    exact hw.2 t ht
+  filter_upwards [eventually_forall_maximalGeodesic_mem hv
+    (fun t ht ↦ hU.isInteriorPoint (hseg t ht)) hU.isOpen hseg,
+    (FiberBundle.continuous_proj E (TangentSpace I : M → Type _)).continuousAt.preimage_mem_nhds
+      (hU.isOpen.mem_nhds hp)] with v hv' hvp
+  refine ⟨hvp, hv'.1, fun t ht ↦ ?_⟩
+  rw [← (cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv'.1 ht)).2]
+  exact hv'.2 t ht
+
+end Displacement
+
 /-- **O'Neill, Lemma 5.9**: on a convex open set `U`, the displacement vector
-`(p, q) ↦ exp_p⁻¹ q`, the initial velocity of the geodesic segment from `p` to `q` in `U`, is `C^n`
-on `U × U`, for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n`. It inverts
+`Δ (p, q) = exp_p⁻¹ q`, the initial velocity of the geodesic segment from `p` to `q` in `U`, is
+`C^n` on `U × U`, for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n`. It inverts
 `E = (π, exp)` there, by O'Neill, Lemma 5.6, and the uniqueness of geodesic segments in `U`
 (O'Neill, Proposition 3.31). Beats O'Neill (smooth metrics, no boundary) by its connection, its
-regularity and the boundary of `M`, and states that the segment lies in `U`. -/
-theorem IsConvexOpen.exists_contMDiffOn_inverse {n : ℕ∞} [IsManifold I (n + 2) M]
+regularity and the boundary of `M`. -/
+theorem IsConvexOpen.contMDiffOn_displacement {n : ℕ∞} [IsManifold I (n + 2) M]
     [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {U : Set M} (hU : cov.IsConvexOpen U) :
-    ∃ Δ : M × M → TangentBundle I M, ContMDiffOn (I.prod I) I.tangent n Δ (U ×ˢ U) ∧
-      ∀ pq ∈ U ×ˢ U, (Δ pq).proj = pq.1 ∧ Δ pq ∈ cov.expDomain ∧ cov.exp (Δ pq) = pq.2 ∧
-        ∀ t ∈ Icc (0 : ℝ) 1, cov.expAt pq.1 (t • (Δ pq).2) ∈ U := by
-  classical
+    ContMDiffOn (I.prod I) I.tangent n (cov.displacement U) (U ×ˢ U) := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
   have : IsManifold I (n + 1) M :=
@@ -240,29 +378,15 @@ theorem IsConvexOpen.exists_contMDiffOn_inverse {n : ℕ∞} [IsManifold I (n + 
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  have hnbhd : ∀ p ∈ U, ∃ Ũ : Set (TangentSpace I p), cov.IsNormalDomain p Ũ ∧
-      cov.expAt p '' Ũ = U := hU.2
-  choose! Ũ hŨ hŨU using hnbhd
-  set Δ : M × M → TangentBundle I M := fun pq ↦ ⟨pq.1, cov.logAt pq.1 (Ũ pq.1) pq.2⟩ with hΔ
-  have hmem (p : M) (hp : p ∈ U) {q : M} (hq : q ∈ U) : q ∈ cov.expAt p '' Ũ p :=
-    (hŨU p hp).symm ▸ hq
-  have hspec (pq : M × M) (hpq : pq ∈ U ×ˢ U) :
-      (Δ pq).proj = pq.1 ∧ Δ pq ∈ cov.expDomain ∧ cov.exp (Δ pq) = pq.2 ∧
-        ∀ t ∈ Icc (0 : ℝ) 1, cov.expAt pq.1 (t • (Δ pq).2) ∈ U := by
-    have hq := hmem pq.1 hpq.1 hpq.2
-    have hlog := logAt_mem hq
-    refine ⟨rfl, (hŨ pq.1 hpq.1).subset_expDomainAt hlog, expAt_logAt hq, fun t ht ↦ ?_⟩
-    rw [← hŨU pq.1 hpq.1]
-    exact mem_image_of_mem _ ((hŨ pq.1 hpq.1).smul_mem hlog ht.1 ht.2)
-  refine ⟨Δ, fun pq₀ hpq₀ ↦ ?_, hspec⟩
+  intro pq₀ hpq₀
   obtain ⟨p₀, q₀⟩ := pq₀
-  have hŨ₀ := hŨ p₀ hpq₀.1
-  have hq₀ := hmem p₀ hpq₀.1 hpq₀.2
-  set w₀ := cov.logAt p₀ (Ũ p₀) q₀ with hw₀
-  have hw₀U : w₀ ∈ Ũ p₀ := logAt_mem hq₀
+  have hŨ₀ := hU.isNormalDomain_normalDomain hpq₀.1
+  have hq₀ := hU.mem_image_normalDomain hpq₀.1 hpq₀.2
+  set w₀ := cov.logAt p₀ (cov.normalDomain p₀ U) q₀ with hw₀
+  have hw₀U : w₀ ∈ cov.normalDomain p₀ U := logAt_mem hq₀
   have hv₀ : (⟨p₀, w₀⟩ : TangentBundle I M) ∈ cov.expDomain := hŨ₀.subset_expDomainAt hw₀U
-  have hF := cov.isLocalDiffeomorphAt_proj_exp hn hv₀
-    (fun t ht ↦ hŨ₀.isInteriorPoint_expAt (hŨ₀.smul_mem hw₀U ht.1 ht.2))
+  have hF := cov.isLocalDiffeomorphAt_proj_exp hn
+    (fun t ht ↦ hŨ₀.isInteriorPoint_expAt (hŨ₀.smul_mem hw₀U ht.1 ht.2.le))
     (hŨ₀.isInvertible_mfderiv w₀ hw₀U)
   set ψ := hF.localInverse with hψ
   have hFv₀ : (p₀, cov.exp ⟨p₀, w₀⟩) = (p₀, q₀) := by
@@ -283,11 +407,10 @@ theorem IsConvexOpen.exists_contMDiffOn_inverse {n : ℕ∞} [IsManifold I (n + 
       rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv₀ ht)).2]
       exact hŨ₀.isInteriorPoint_expAt (hŨ₀.smul_mem hw₀U ht.1 ht.2))
     hU.isOpen fun t ht ↦ by
-      rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv₀ ht)).2,
-        ← hŨU p₀ hpq₀.1]
-      exact mem_image_of_mem _ (hŨ₀.smul_mem hw₀U ht.1 ht.2)
+      rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv₀ ht)).2]
+      exact hw₀U.2 t ht
   rw [← hψ₀] at hseg
-  have hev : Δ =ᶠ[𝓝 (p₀, q₀)] ψ := by
+  have hev : cov.displacement U =ᶠ[𝓝 (p₀, q₀)] ψ := by
     filter_upwards [hψc.eventually hseg, (hU.isOpen.prod hU.isOpen).mem_nhds hpq₀,
       ψ.open_source.mem_nhds hψs] with pq hseg' hpq hψpq
     obtain ⟨p, q⟩ := pq
@@ -299,21 +422,79 @@ theorem IsConvexOpen.exists_contMDiffOn_inverse {n : ℕ∞} [IsManifold I (n + 
     obtain ⟨hpp, hexp⟩ := hFψ
     have hpp' : p' = p := hpp
     subst hpp'
-    have hŨp := hŨ p' hpq.1
-    have hwU : w ∈ Ũ p' := hŨp.mem_of_forall_expAt_smul_mem hseg'.1 fun t ht ↦ by
-      rw [hŨU p' hpq.1]
+    have hwU : w ∈ cov.normalDomain p' U := ⟨hseg'.1, fun t ht ↦ by
       have h := hseg'.2 t ht
-      rwa [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hseg'.1 ht)).2] at h
-    have hq := hmem p' hpq.1 hpq.2
-    have hlog : cov.logAt p' (Ũ p') q = w :=
-      hŨp.injOn (logAt_mem hq) hwU ((expAt_logAt hq).trans hexp.symm)
-    rw [hΔ]
-    dsimp only
-    rw [hlog]
+      rwa [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hseg'.1 ht)).2] at h⟩
+    exact hU.displacement_eq hpq hwU hexp
   have hψC : ContMDiffAt (I.prod I) I.tangent n ψ (p₀, q₀) := by
     rw [← hFv₀]
     exact hF.contMDiffAt_localInverse
   exact (hψC.congr_of_eventuallyEq hev).contMDiffWithinAt
+
+/-- **O'Neill, Lemma 5.9**: on a convex open set `U`, `E = (π, exp)` is a `C^n` diffeomorphism of
+the open set `Δ (U × U)` onto `U × U`, with inverse the displacement vector `Δ`, for a `C^n`
+connection on a `C^{n+2}` manifold with corners, `1 ≤ n`. -/
+theorem IsConvexOpen.exists_partialDiffeomorph_displacement {n : ℕ∞} [IsManifold I (n + 2) M]
+    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {U : Set M} (hU : cov.IsConvexOpen U) :
+    ∃ Φ : PartialDiffeomorph I.tangent (I.prod I) (TangentBundle I M) (M × M) n,
+      Φ.source = cov.displacement U '' (U ×ˢ U) ∧ Φ.target = U ×ˢ U ∧
+      EqOn (Φ : TangentBundle I M → M × M) (fun v ↦ (v.proj, cov.exp v)) Φ.source ∧
+      EqOn (Φ.symm : M × M → TangentBundle I M) (cov.displacement U) (U ×ˢ U) := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
+  have hE (pq : M × M) (hpq : pq ∈ U ×ˢ U) :
+      ((cov.displacement U pq).proj, cov.exp (cov.displacement U pq)) = pq :=
+    Prod.ext rfl (hU.exp_displacement hpq)
+  have hinj : InjOn (fun v : TangentBundle I M ↦ (v.proj, cov.exp v))
+      (cov.displacement U '' (U ×ˢ U)) := by
+    rintro _ ⟨pq, hpq, rfl⟩ _ ⟨pq', hpq', rfl⟩ h
+    exact congrArg (cov.displacement U) ((hE pq hpq).symm.trans (h.trans (hE pq' hpq')))
+  have himage : (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ''
+      (cov.displacement U '' (U ×ˢ U)) = U ×ˢ U := by
+    ext z
+    refine ⟨?_, fun hz ↦ ⟨cov.displacement U z, mem_image_of_mem _ hz, hE z hz⟩⟩
+    rintro ⟨_, ⟨pq, hpq, rfl⟩, rfl⟩
+    exact (congrArg (· ∈ U ×ˢ U) (hE pq hpq)).mpr hpq
+  have hloc : IsLocalDiffeomorphOn I.tangent (I.prod I) n
+      (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) (cov.displacement U '' (U ×ˢ U)) := by
+    rintro ⟨_, pq, hpq, rfl⟩
+    have hw := hU.displacement_snd_mem hpq
+    exact cov.isLocalDiffeomorphAt_proj_exp hn
+      (fun t ht ↦ hU.isInteriorPoint (hw.2 t ⟨ht.1, ht.2.le⟩))
+      ((hU.isNormalDomain_normalDomain hpq.1).isInvertible_mfderiv _ hw)
+  rcases isEmpty_or_nonempty (TangentBundle I M) with hT | hT
+  · have : IsEmpty M := ⟨fun x ↦ hT.false ⟨x, 0⟩⟩
+    let Φ₀ : PartialDiffeomorph I.tangent (I.prod I) (TangentBundle I M) (M × M) n :=
+      { toFun := fun v ↦ (v.proj, cov.exp v)
+        invFun := fun z ↦ (isEmptyElim z.1 : TangentBundle I M)
+        source := ∅
+        target := ∅
+        map_source' := fun _ h ↦ h.elim
+        map_target' := fun _ h ↦ h.elim
+        left_inv' := fun _ h ↦ h.elim
+        right_inv' := fun _ h ↦ h.elim
+        open_source := isOpen_empty
+        open_target := isOpen_empty
+        contMDiffOn_toFun := contMDiffOn_empty
+        contMDiffOn_invFun := contMDiffOn_empty }
+    exact ⟨Φ₀, (eq_empty_of_isEmpty _).symm, (eq_empty_of_isEmpty _).symm,
+      fun v _ ↦ isEmptyElim v, fun z _ ↦ isEmptyElim z.1⟩
+  obtain ⟨Φ, hΦs, hΦt, hΦ, hΦsymm⟩ :=
+    hloc.exists_partialDiffeomorph hU.isOpen_image_displacement hinj
+  refine ⟨Φ, hΦs, hΦt.trans himage, fun v _ ↦ congrFun hΦ v, fun pq hpq ↦ ?_⟩
+  have hmem : pq ∈ (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ''
+      (cov.displacement U '' (U ×ˢ U)) := by
+    rw [himage]
+    exact hpq
+  rw [hΦsymm]
+  exact hinj (invFunOn_mem hmem) (mem_image_of_mem _ hpq)
+    ((invFunOn_eq hmem).trans (hE pq hpq).symm)
 
 variable (cov) in
 /-- **O'Neill, Proposition 5.7** (after Whitehead): every interior point `p` has arbitrarily small
@@ -323,8 +504,8 @@ corners. In the chart at `p`, with a Euclidean structure `T` on the model space,
 are bounded, the squared radius is convex (`convexOn_norm_sq_sub_of_spray`), so a short geodesic
 between two points of the ball stays in it, and the two-point exponential map
 (`CovariantDerivative.exists_partialDiffeomorph_proj_exp`) gives its initial vector. Beats O'Neill
-(smooth metrics, no boundary) and TauCeti (distance balls of a `C^∞` Riemannian metric) by being
-affine, `C¹` and valid at interior points of manifolds with corners. -/
+(smooth metrics, no boundary) by being affine, `C¹` and valid at interior points of manifolds with
+corners. -/
 theorem exists_isConvexOpen_subset [ContMDiffCovariantDerivative cov 1] {p : M}
     (hp : I.IsInteriorPoint p) {W : Set M} (hW : W ∈ 𝓝 p) :
     ∃ U ⊆ W, p ∈ U ∧ cov.IsConvexOpen U := by
@@ -350,7 +531,7 @@ theorem exists_isConvexOpen_subset [ContMDiffCovariantDerivative cov 1] {p : M}
   have hpw0 : (eT ⟨p, 0⟩).2 = 0 := TangentBundle.trivializationAt_mk_self_snd p 0
   have hsz : φ.symm z₀ = p := φ.left_inv (mem_extChartAt_source p)
   -- the two-point exponential map and the flow of the spray in the chart
-  obtain ⟨U₀, -, hpU₀, Φ₂, hpΦ₂, hΦ₂D, hU₀T, hΦ₂, hΦ₂diag⟩ :=
+  obtain ⟨U₀, -, hpU₀, Φ₂, hpΦ₂, -, hU₀T, hΦ₂, hΦ₂diag⟩ :=
     cov.exists_partialDiffeomorph_proj_exp (n := 1) le_rfl hp
   obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd, hexp⟩ :=
     cov.exists_exp_smul_eq_extChartAt_symm (n := 1) le_rfl hp
@@ -560,7 +741,7 @@ theorem exists_isConvexOpen_subset [ContMDiffCovariantDerivative cov 1] {p : M}
     {u | (⟨q, u⟩ : TangentBundle I M) ∈ S ∧ cov.exp ⟨q, u⟩ ∈ B} with hWq
   have hFΦ {v : TangentBundle I M} (hv : v ∈ S) : Φ₂ v = (v.proj, cov.exp v) :=
     (hΦ₂ (hSsrc hv)).symm
-  refine ⟨Wq, ⟨?_, ?_, ?_, fun u hu ↦ hΦ₂D (hSsrc hu.1), ?_, fun v hv ↦ ?_⟩, ?_⟩
+  refine ⟨Wq, ⟨?_, ?_, ?_, ?_, fun v hv ↦ ?_⟩, ?_⟩
   · have hO : IsOpen (S ∩ Φ₂ ⁻¹' (univ ×ˢ B)) :=
       (Φ₂.contMDiffOn.continuousOn.mono hSsrc).isOpen_inter_preimage hSo (isOpen_univ.prod hBo)
     have heq : Wq = (fun u : E ↦ (⟨q, u⟩ : TangentBundle I M)) ⁻¹' (S ∩ Φ₂ ⁻¹' (univ ×ˢ B)) := by

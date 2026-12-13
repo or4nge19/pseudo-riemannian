@@ -477,8 +477,7 @@ theorem exists_isGeodesicAt {v : TangentBundle I M} (hv : I.IsInteriorPoint v.pr
 /-- **Geodesics from strictly inward vectors** (O'Neill, Lemma 3.22, at the boundary): when the
 model range is a polyhedral cone, such as the half-space or the quadrant, every vector pointing
 strictly inward is the initial velocity within `[0, ε)` of a geodesic on `[0, ε)`, for a `C¹`
-connection on the tangent bundle of a `C³` manifold. A vector tangent to the boundary need not
-be: the tangent line of the closed disk leaves it. -/
+connection on the tangent bundle of a `C³` manifold. -/
 theorem exists_isGeodesicOn_Ico_of_isStrictlyInward {ι : Type*} {s : Finset ι}
     {ℓ : ι → E →L[ℝ] ℝ} (hI : range I = {y | ∀ j ∈ s, 0 ≤ ℓ j y}) {v : TangentBundle I M}
     (hv : I.IsStrictlyInward v.proj v.2) :

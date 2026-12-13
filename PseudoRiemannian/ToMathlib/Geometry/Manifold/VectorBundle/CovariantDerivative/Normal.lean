@@ -16,27 +16,33 @@ public import Mathlib.Topology.Order.IntermediateValue
 
 A *normal domain* at `p` of a connection `∇` on the tangent bundle
 (`CovariantDerivative.IsNormalDomain`, O'Neill's `𝒰̃` before Proposition 3.31) is an open
-star-shaped neighbourhood `Ũ` of `0` in `T_pM`, inside the domain of `exp_p`, on which `exp_p` is
-injective with invertible differential. Its image is a *normal neighbourhood* of `p`
-(`CovariantDerivative.IsNormalNeighborhood`), on which `CovariantDerivative.logAt` inverts `exp_p`.
-No metric and no regularity enter the predicates.
+star-shaped neighbourhood `Ũ` of `0` in `T_pM` on which `exp_p` is injective with invertible
+differential; it lies in the domain of `exp_p`
+(`CovariantDerivative.IsNormalDomain.subset_expDomainAt`). Its image is a *normal neighbourhood*
+of `p` (`CovariantDerivative.IsNormalNeighborhood`), on which `CovariantDerivative.logAt` inverts
+`exp_p`, and it recovers its normal domain (`CovariantDerivative.normalDomain`). No metric enters.
 
-A normal domain sees only the interior of `M`: an invertible differential forces `exp_p` to land
-in the interior (`CovariantDerivative.IsNormalDomain.isInteriorPoint_expAt`), so the geodesic
-segments it parametrizes never touch the boundary and `exp_p` is as regular on `Ũ` as the
-connection (`CovariantDerivative.IsNormalDomain.contMDiffOn`). Hence `exp_p` is a partial
+The predicate asks only pointwise invertibility of the differential. For a `C¹` connection on a
+`C³` manifold with corners it is O'Neill's definition, a star-shaped open set on which `exp_p` is a
+diffeomorphism onto an open set
+(`CovariantDerivative.isNormalDomain_iff_exists_partialDiffeomorph`). A normal domain sees only
+the interior of `M`: an invertible differential forces `exp_p` to land in the interior
+(`CovariantDerivative.IsNormalDomain.isInteriorPoint_expAt`), and `exp_p` is as regular on `Ũ` as
+the connection (`CovariantDerivative.IsNormalDomain.contMDiffOn`). Hence `exp_p` is a partial
 diffeomorphism of `Ũ` onto its open image, inverted by `logAt`
 (`CovariantDerivative.IsNormalDomain.exists_partialDiffeomorph`). Every interior point has normal
 domains inside any neighbourhood (`CovariantDerivative.exists_isNormalDomain`), and in a normal
-neighbourhood the radial geodesic is the unique geodesic from `p` that stays in it (O'Neill,
-Proposition 3.31, `CovariantDerivative.IsNormalDomain.isGeodesicOn_radial_and_unique`); in
-particular a normal neighbourhood determines its normal domain
-(`CovariantDerivative.IsNormalDomain.eq_of_image_eq`).
+neighbourhood the radial geodesic is the unique geodesic from `p` that stays in it, with initial
+velocity the logarithm (O'Neill, Proposition 3.31,
+`CovariantDerivative.IsNormalDomain.isGeodesicOn_radial_and_unique`); in particular a normal
+neighbourhood determines its normal domain (`CovariantDerivative.IsNormalDomain.eq_of_image_eq`).
 
 ## Main definitions
 
 * `CovariantDerivative.IsNormalDomain cov p Ũ`: `Ũ ⊆ T_pM` is a normal domain at `p`.
 * `CovariantDerivative.IsNormalNeighborhood cov p U`: `U ⊆ M` is a normal neighbourhood of `p`.
+* `CovariantDerivative.normalDomain cov p U`: the vectors whose radial segment stays in `U`; the
+  normal domain of a normal neighbourhood `U`.
 * `CovariantDerivative.logAt cov p Ũ`: the inverse of `exp_p` on `Ũ`, valued in `T_pM`.
 * `CovariantDerivative.radialField cov p Ũ`: the local position vector field `d exp_p(log)(log)`.
 
@@ -47,21 +53,28 @@ particular a normal neighbourhood determines its normal domain
   points, and their images are interior.
 * `CovariantDerivative.IsNormalDomain.contMDiffOn`,
   `CovariantDerivative.IsNormalDomain.exists_partialDiffeomorph`,
-  `CovariantDerivative.IsNormalDomain.contMDiffOn_logAt`: `exp_p` is a `C^n` partial
+  `CovariantDerivative.IsNormalDomain.contMDiffOn_logAt`,
+  `CovariantDerivative.IsNormalDomain.mfderiv_logAt_mfderiv`: `exp_p` is a `C^n` partial
   diffeomorphism of a normal domain onto its open image, with inverse `logAt`.
+* `CovariantDerivative.isNormalDomain_iff_exists_partialDiffeomorph`: O'Neill's definition.
+* `CovariantDerivative.IsNormalNeighborhood.isNormalDomain_normalDomain`,
+  `CovariantDerivative.IsNormalDomain.normalDomain_image`: a normal neighbourhood recovers its
+  normal domain.
 * `CovariantDerivative.exists_isNormalDomain`,
   `CovariantDerivative.nhds_basis_isNormalNeighborhood`: normal domains exist at every interior
   point, inside any neighbourhood (O'Neill, Proposition 3.30), and normal neighbourhoods form a
   basis of neighbourhoods there.
 * `CovariantDerivative.IsNormalDomain.mem_of_forall_expAt_smul_mem`,
+  `CovariantDerivative.IsNormalDomain.velocityWithin_eq_and_eqOn`,
   `CovariantDerivative.IsNormalDomain.isGeodesicOn_radial_and_unique`: radial geodesics are the
-  unique geodesics from `p` staying in a normal neighbourhood (O'Neill, Proposition 3.31).
+  unique geodesics from `p` staying in a normal neighbourhood, with initial velocity the
+  logarithm (O'Neill, Proposition 3.31).
 
 ## Implementation notes
 
 The predicates are affine: any connection on `TM`, no metric, no torsion condition, no signature.
-They beat TauCeti's `IsNormalDomain` (Riemannian, `C^∞`, boundaryless) by holding on manifolds
-with corners for every connection, with the regularity of `exp_p` on a normal domain derived
+Beats O'Neill (Levi-Civita connections of smooth metrics, no boundary) by holding on manifolds
+with corners for every `C¹` connection, with the regularity of `exp_p` on a normal domain derived
 rather than assumed. The statements read `exp_p` as `cov.expAt p`; the model space of `T_pM` is
 `E`, and maps out of it are written `fun w : E ↦ …` (`CovariantDerivative.expAt_eq_exp`).
 
@@ -86,14 +99,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 @[expose] public noncomputable section
 
 /-- `Ũ ⊆ T_pM` is a **normal domain** at `p` (O'Neill, before Proposition 3.31): an open
-star-shaped neighbourhood of `0` in the domain of `exp_p` on which `exp_p` is injective with
-invertible differential. No regularity is written into the predicate: `exp_p` is then as regular
-on `Ũ` as the connection (`CovariantDerivative.IsNormalDomain.contMDiffOn`). -/
+star-shaped neighbourhood of `0` on which `exp_p` is injective with invertible differential. It
+lies in the domain of `exp_p` (`CovariantDerivative.IsNormalDomain.subset_expDomainAt`). For a `C¹`
+connection on a `C³` manifold it is O'Neill's definition
+(`CovariantDerivative.isNormalDomain_iff_exists_partialDiffeomorph`). -/
 structure IsNormalDomain (p : M) (U : Set (TangentSpace I p)) : Prop where
   isOpen : IsOpen U
   zero_mem : (0 : TangentSpace I p) ∈ U
   starConvex : StarConvex ℝ 0 U
-  subset_expDomainAt : U ⊆ cov.expDomainAt p
   injOn : InjOn (cov.expAt p) U
   isInvertible_mfderiv : ∀ v : E, (v : TangentSpace I p) ∈ U →
     (mfderiv 𝓘(ℝ, E) I (fun w : E ↦ cov.expAt p w) v).IsInvertible
@@ -102,6 +115,13 @@ structure IsNormalDomain (p : M) (U : Set (TangentSpace I p)) : Prop where
 normal domain under `exp_p`. -/
 def IsNormalNeighborhood (p : M) (U : Set M) : Prop :=
   ∃ Ũ : Set (TangentSpace I p), cov.IsNormalDomain p Ũ ∧ cov.expAt p '' Ũ = U
+
+/-- The vectors of the domain of `exp_p` whose radial segment `t ↦ exp_p (t w)`, `t ∈ [0, 1]`,
+stays in `U`. For a normal neighbourhood `U` it is the normal domain with image `U`
+(`CovariantDerivative.IsNormalNeighborhood.isNormalDomain_normalDomain`), the only one
+(`CovariantDerivative.IsNormalDomain.normalDomain_image`). -/
+def normalDomain (p : M) (U : Set M) : Set (TangentSpace I p) :=
+  {w | w ∈ cov.expDomainAt p ∧ ∀ t ∈ Icc (0 : ℝ) 1, cov.expAt p (t • w) ∈ U}
 
 /-- The inverse of `exp_p` on `Ũ` (the normal chart, valued in `T_pM`), and a junk value off
 `exp_p '' Ũ`. -/
@@ -127,6 +147,33 @@ theorem isNormalNeighborhood_iff {V : Set M} :
 theorem logAt_eq_invFunOn : cov.logAt p U = Function.invFunOn (cov.expAt p) U :=
   rfl
 
+@[simp] theorem mem_normalDomain {V : Set M} {w : TangentSpace I p} :
+    w ∈ cov.normalDomain p V ↔
+      w ∈ cov.expDomainAt p ∧ ∀ t ∈ Icc (0 : ℝ) 1, cov.expAt p (t • w) ∈ V :=
+  Iff.rfl
+
+@[gcongr] theorem normalDomain_mono {V W : Set M} (h : V ⊆ W) :
+    cov.normalDomain p V ⊆ cov.normalDomain p W :=
+  fun _ hw ↦ ⟨hw.1, fun t ht ↦ h (hw.2 t ht)⟩
+
+@[simp] theorem normalDomain_univ : cov.normalDomain p univ = cov.expDomainAt p :=
+  Set.ext fun _ ↦ ⟨fun hw ↦ hw.1, fun hw ↦ ⟨hw, fun _ _ ↦ mem_univ _⟩⟩
+
+/-- The vectors whose radial segment stays in `V` form a star-shaped set. -/
+theorem starConvex_normalDomain (V : Set M) : StarConvex ℝ 0 (cov.normalDomain p V) := by
+  intro w hw a b ha hb hab
+  have hb1 : b ≤ 1 := by linarith
+  rw [smul_zero, zero_add]
+  refine ⟨(cov.starConvex_expDomainAt p).smul_mem hw.1 hb hb1, fun t ht ↦ ?_⟩
+  rw [smul_smul]
+  exact hw.2 (t * b) ⟨mul_nonneg ht.1 hb, (mul_le_mul ht.2 hb1 hb zero_le_one).trans_eq (mul_one 1)⟩
+
+/-- `exp_p` maps the vectors whose radial segment stays in `V` into `V`. -/
+theorem image_normalDomain_subset (V : Set M) : cov.expAt p '' cov.normalDomain p V ⊆ V := by
+  rintro _ ⟨w, hw, rfl⟩
+  have h := hw.2 1 (right_mem_Icc.2 zero_le_one)
+  rwa [one_smul] at h
+
 /-- A normal domain gives a normal neighbourhood, its image. -/
 theorem IsNormalDomain.isNormalNeighborhood (hU : cov.IsNormalDomain p U) :
     cov.IsNormalNeighborhood p (cov.expAt p '' U) :=
@@ -134,6 +181,12 @@ theorem IsNormalDomain.isNormalNeighborhood (hU : cov.IsNormalDomain p U) :
 
 theorem IsNormalDomain.nonempty (hU : cov.IsNormalDomain p U) : U.Nonempty :=
   ⟨0, hU.zero_mem⟩
+
+/-- **A normal domain lies in the domain of `exp_p`**: the differential of `exp_p` is invertible on
+it (`CovariantDerivative.mem_expDomainAt_of_isInvertible_mfderiv`). -/
+theorem IsNormalDomain.subset_expDomainAt (hU : cov.IsNormalDomain p U) :
+    U ⊆ cov.expDomainAt p := fun v hv ↦
+  cov.mem_expDomainAt_of_isInvertible_mfderiv (hU.isInvertible_mfderiv v hv)
 
 /-- A normal domain contains the segment from `0` to each of its vectors. -/
 theorem IsNormalDomain.smul_mem (hU : cov.IsNormalDomain p U) {v : TangentSpace I p} (hv : v ∈ U)
@@ -152,7 +205,6 @@ theorem IsNormalDomain.mono (hU : cov.IsNormalDomain p U) {V : Set (TangentSpace
   isOpen := hV
   zero_mem := h0
   starConvex := hs
-  subset_expDomainAt := hVU.trans hU.subset_expDomainAt
   injOn := hU.injOn.mono hVU
   isInvertible_mfderiv v hv := hU.isInvertible_mfderiv v (hVU hv)
 
@@ -168,6 +220,42 @@ theorem expAt_logAt {q : M} (hq : q ∈ cov.expAt p '' U) : cov.expAt p (cov.log
 theorem IsNormalDomain.logAt_expAt (hU : cov.IsNormalDomain p U) {v : TangentSpace I p}
     (hv : v ∈ U) : cov.logAt p U (cov.expAt p v) = v :=
   hU.injOn.leftInvOn_invFunOn hv
+
+/-- `logAt` maps the normal neighbourhood into the normal domain. -/
+theorem mapsTo_logAt : MapsTo (cov.logAt p U) (cov.expAt p '' U) U :=
+  fun _ hq ↦ logAt_mem hq
+
+/-- `logAt` and `exp_p` are inverse bijections between a normal domain and its image. -/
+theorem IsNormalDomain.invOn_logAt (hU : cov.IsNormalDomain p U) :
+    InvOn (cov.logAt p U) (cov.expAt p) U (cov.expAt p '' U) :=
+  ⟨fun _ hv ↦ hU.logAt_expAt hv, fun _ hq ↦ expAt_logAt hq⟩
+
+theorem IsNormalDomain.bijOn_expAt (hU : cov.IsNormalDomain p U) :
+    BijOn (cov.expAt p) U (cov.expAt p '' U) :=
+  hU.injOn.bijOn_image
+
+theorem IsNormalDomain.bijOn_logAt (hU : cov.IsNormalDomain p U) :
+    BijOn (cov.logAt p U) (cov.expAt p '' U) U :=
+  hU.invOn_logAt.symm.bijOn mapsTo_logAt (mapsTo_image _ _)
+
+/-- **Logarithms are compatible with restriction**: on the image of a smaller set `V ⊆ Ũ`, the
+inverse of `exp_p` on `V` is that on `Ũ`. -/
+theorem IsNormalDomain.logAt_eqOn_of_subset (hU : cov.IsNormalDomain p U)
+    {V : Set (TangentSpace I p)} (hVU : V ⊆ U) :
+    EqOn (cov.logAt p V) (cov.logAt p U) (cov.expAt p '' V) := fun _ hq ↦
+  hU.injOn (hVU (logAt_mem hq)) (logAt_mem (image_mono hVU hq))
+    ((expAt_logAt hq).trans (expAt_logAt (image_mono hVU hq)).symm)
+
+/-- The local position vector fields of `V ⊆ Ũ` and `Ũ` agree on the image of `V`. -/
+theorem IsNormalDomain.radialField_eqOn_of_subset (hU : cov.IsNormalDomain p U)
+    {V : Set (TangentSpace I p)} (hVU : V ⊆ U) {q : M} (hq : q ∈ cov.expAt p '' V) :
+    cov.radialField p V q = cov.radialField p U q := by
+  rw [radialField, radialField, hU.logAt_eqOn_of_subset hVU hq]
+
+/-- A normal domain lies in the vectors whose radial segment stays in its image. -/
+theorem IsNormalDomain.subset_normalDomain (hU : cov.IsNormalDomain p U) :
+    U ⊆ cov.normalDomain p (cov.expAt p '' U) := fun _ hw ↦
+  ⟨hU.subset_expDomainAt hw, fun _ ht ↦ mem_image_of_mem _ (hU.smul_mem hw ht.1 ht.2)⟩
 
 /-- The local position vector field at `exp_p v` is `d exp_p (v) v`. -/
 theorem IsNormalDomain.radialField_expAt (hU : cov.IsNormalDomain p U) {v : TangentSpace I p}
@@ -235,6 +323,17 @@ theorem IsNormalDomain.logAt_self (hU : cov.IsNormalDomain p U) : cov.logAt p U 
 theorem IsNormalDomain.mem_image (hU : cov.IsNormalDomain p U) : p ∈ cov.expAt p '' U :=
   ⟨0, hU.zero_mem, by simp⟩
 
+/-- The local position vector field vanishes at `p`. -/
+theorem IsNormalDomain.radialField_self (hU : cov.IsNormalDomain p U) :
+    cov.radialField p U p = 0 :=
+  (congrArg (fun v : E ↦ mfderiv 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) v v) hU.logAt_self).trans
+    (map_zero (mfderiv 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) (0 : E)))
+
+/-- The zero vector's radial segment stays in every set containing `p`. -/
+theorem zero_mem_normalDomain {V : Set M} (hp : p ∈ V) :
+    (0 : TangentSpace I p) ∈ cov.normalDomain p V :=
+  ⟨cov.zero_mem_expDomainAt p, fun t _ ↦ by rw [smul_zero, expAt_eq_exp, cov.exp_zero]; exact hp⟩
+
 end One
 
 section Order
@@ -242,27 +341,22 @@ section Order
 variable {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
 
 /-- `exp_p` is `C^n` near each vector of a normal domain, for a `C^n` connection on a `C^{n+2}`
-manifold with corners, `1 ≤ n`: its radial geodesic stays in the interior of `M`
-(`CovariantDerivative.IsNormalDomain.isInteriorPoint_maximalGeodesic`). -/
-theorem IsNormalDomain.contMDiffAt (hU : cov.IsNormalDomain p U) (hn : 1 ≤ n) {v : E}
+manifold with corners: the normal domain is an open subset of the domain of `exp_p`, on which
+`exp_p` is `C^n` (`CovariantDerivative.contMDiffOn_expAt`); for `n = 0` it is differentiable. -/
+theorem IsNormalDomain.contMDiffAt (hU : cov.IsNormalDomain p U) {v : E}
     (hv : (v : TangentSpace I p) ∈ U) :
     ContMDiffAt 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) v := by
-  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
-  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
-  have : IsManifold I (n + 1) M :=
-    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
-  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
-  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
-    TangentBundle.contMDiffVectorBundle
-  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  have h := (cov.eventually_contMDiffAt_exp hn (hU.subset_expDomainAt hv)
-    fun t ht ↦ hU.isInteriorPoint_maximalGeodesic hv ht).self_of_nhds.2
-  exact h.comp v (Bundle.contMDiffAt_fiberInclusion_tangentBundle p v)
+  rcases eq_or_ne n 0 with rfl | hn0
+  · have hc : ContinuousOn (fun w : E ↦ cov.exp ⟨p, w⟩) U := fun _ hw ↦
+      (hU.mdifferentiableAt hw).continuousAt.continuousWithinAt
+    exact (contMDiffOn_zero_iff.2 hc).contMDiffAt (hU.isOpen.mem_nhds hv)
+  exact (cov.contMDiffOn_expAt (Order.one_le_iff_ne_zero.2 hn0) p).contMDiffAt
+    (mem_of_superset (hU.isOpen.mem_nhds hv) hU.subset_expDomainAt)
 
 /-- `exp_p` is `C^n` on a normal domain. -/
-theorem IsNormalDomain.contMDiffOn (hU : cov.IsNormalDomain p U) (hn : 1 ≤ n) :
+theorem IsNormalDomain.contMDiffOn (hU : cov.IsNormalDomain p U) :
     ContMDiffOn 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) U := fun _ hv ↦
-  (hU.contMDiffAt hn hv).contMDiffWithinAt
+  (hU.contMDiffAt hv).contMDiffWithinAt
 
 /-- `exp_p` is a `C^n` local diffeomorphism on a normal domain. -/
 theorem IsNormalDomain.isLocalDiffeomorphOn (hU : cov.IsNormalDomain p U) (hn : 1 ≤ n) :
@@ -271,7 +365,7 @@ theorem IsNormalDomain.isLocalDiffeomorphOn (hU : cov.IsNormalDomain p U) (hn : 
   have : IsManifold I n M := IsManifold.of_le hle
   have hUo : IsOpen (U : Set E) := hU.isOpen
   exact isLocalDiffeomorphAt_of_isInvertible_mfderiv' (M := E) (x := (v : E))
-    BoundarylessManifold.isInteriorPoint hUo v.2 (hU.contMDiffOn hn) (hU.isInvertible_mfderiv v v.2)
+    BoundarylessManifold.isInteriorPoint hUo v.2 hU.contMDiffOn (hU.isInvertible_mfderiv v v.2)
     (by exact_mod_cast (zero_lt_one.trans_le hn).ne')
 
 /-- **`exp_p` is a `C^n` diffeomorphism of a normal domain onto its open image**, inverted by
@@ -287,6 +381,43 @@ theorem IsNormalDomain.contMDiffOn_logAt (hU : cov.IsNormalDomain p U) (hn : 1 �
   obtain ⟨Φ, -, hΦt, -, hΦs⟩ := hU.exists_partialDiffeomorph hn
   rw [← hΦt, ← hΦs]
   exact Φ.symm.contMDiffOn
+
+/-- **O'Neill's definition of a normal domain**, for a `C^n` connection on a `C^{n+2}` manifold with
+corners, `1 ≤ n`: an open star-shaped neighbourhood of `0` on which `exp_p` is a `C^n`
+diffeomorphism onto an open set. -/
+theorem isNormalDomain_iff_exists_partialDiffeomorph (hn : 1 ≤ n) :
+    cov.IsNormalDomain p U ↔ IsOpen U ∧ (0 : TangentSpace I p) ∈ U ∧ StarConvex ℝ 0 U ∧
+      ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n, Φ.source = U ∧
+        EqOn (Φ : E → M) (fun w : E ↦ cov.exp ⟨p, w⟩) U := by
+  refine ⟨fun hU ↦ ?_, fun ⟨hUo, h0, hs, Φ, hΦs, hΦ⟩ ↦ ⟨hUo, h0, hs, ?_, fun v hv ↦ ?_⟩⟩
+  · obtain ⟨Φ, hΦs, -, hΦ, -⟩ := hU.exists_partialDiffeomorph hn
+    exact ⟨hU.isOpen, hU.zero_mem, hU.starConvex, Φ, hΦs, fun w _ ↦ congrFun hΦ w⟩
+  · intro x hx y hy hxy
+    exact Φ.injOn (hΦs ▸ hx) (hΦs ▸ hy) ((hΦ hx).trans (hxy.trans (hΦ hy).symm))
+  · have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+    have h := (Φ.isLocalDiffeomorphAt 𝓘(ℝ, E) I _ (hΦs ▸ hv)).isInvertible_mfderiv hn0
+    have heq : (Φ : E → M) =ᶠ[𝓝 v] fun w : E ↦ cov.exp ⟨p, w⟩ :=
+      Filter.eventually_of_mem (hUo.mem_nhds hv) hΦ
+    rwa [heq.mfderiv_eq] at h
+
+/-- **The differential of `logAt`** at `exp_p v`, `v` in a normal domain, inverts `d exp_p` at `v`;
+`logAt` is differentiable there (`CovariantDerivative.IsNormalDomain.contMDiffOn_logAt`). -/
+theorem IsNormalDomain.mfderiv_logAt_mfderiv (hU : cov.IsNormalDomain p U) (hn : 1 ≤ n) {v : E}
+    (hv : (v : TangentSpace I p) ∈ U) (a : E) :
+    mfderiv (M' := E) I 𝓘(ℝ, E) (cov.logAt p U) (cov.exp ⟨p, v⟩)
+      (mfderiv 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) v a) = a := by
+  have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+  obtain ⟨Φ, -, hΦt, -⟩ := hU.exists_partialDiffeomorph hn
+  have ho : IsOpen (cov.expAt p '' U) := hΦt ▸ Φ.open_target
+  have hle : (n : ℕ∞ω) ≤ n + 2 := le_self_add
+  have : IsManifold I n M := IsManifold.of_le hle
+  have hlog : MDifferentiableAt (M' := E) I 𝓘(ℝ, E) (cov.logAt p U) (cov.exp ⟨p, v⟩) :=
+    ((hU.contMDiffOn_logAt hn).contMDiffAt (ho.mem_nhds (mem_image_of_mem _ hv))).mdifferentiableAt
+      hn0
+  have hid : (cov.logAt p U ∘ fun w : E ↦ cov.exp ⟨p, w⟩ : E → E) =ᶠ[𝓝 v] id :=
+    Filter.eventually_of_mem (hU.isOpen.mem_nhds hv) fun w hw ↦ hU.logAt_expAt hw
+  exact DFunLike.congr_fun ((mfderiv_comp v hlog (hU.mdifferentiableAt hv)).symm.trans
+    (hid.mfderiv_eq.trans mfderiv_id)) a
 
 end Order
 
@@ -386,37 +517,43 @@ theorem IsNormalDomain.mem_of_forall_expAt_smul_mem (hU : cov.IsNormalDomain p U
 
 /-- **A normal neighbourhood determines its normal domain**: `Ũ` consists of the vectors of the
 domain of `exp_p` whose radial segment stays in `exp_p '' Ũ`. -/
-theorem IsNormalDomain.eq_setOf (hU : cov.IsNormalDomain p U) :
-    U = {w | w ∈ cov.expDomainAt p ∧
-      ∀ t ∈ Icc (0 : ℝ) 1, cov.expAt p (t • w) ∈ cov.expAt p '' U} := by
-  ext w
-  exact ⟨fun hw ↦ ⟨hU.subset_expDomainAt hw, fun t ht ↦
-    mem_image_of_mem _ (hU.smul_mem hw ht.1 ht.2)⟩,
-    fun hw ↦ hU.mem_of_forall_expAt_smul_mem hw.1 hw.2⟩
+theorem IsNormalDomain.normalDomain_image (hU : cov.IsNormalDomain p U) :
+    cov.normalDomain p (cov.expAt p '' U) = U :=
+  Subset.antisymm (fun _ hw ↦ hU.mem_of_forall_expAt_smul_mem hw.1 hw.2) hU.subset_normalDomain
 
 /-- Two normal domains with the same normal neighbourhood are equal. -/
 theorem IsNormalDomain.eq_of_image_eq (hU : cov.IsNormalDomain p U) {V : Set (TangentSpace I p)}
     (hV : cov.IsNormalDomain p V) (h : cov.expAt p '' U = cov.expAt p '' V) : U = V := by
-  rw [hU.eq_setOf, hV.eq_setOf, h]
+  rw [← hU.normalDomain_image, ← hV.normalDomain_image, h]
 
-/-- **O'Neill, Proposition 3.31**: in a normal neighbourhood of `p`, the radial geodesic
-`t ↦ exp_p (t log q)` from `p` to `q` is a geodesic on `[0, 1]`, and it is the only geodesic on
-`[0, 1]` from `p` to `q` that stays in the neighbourhood. Beats O'Neill (smooth metrics, no
-boundary) and TauCeti (Riemannian, `C^∞`) by holding for every `C¹` connection on a manifold with
-corners, geodesics on the closed parameter interval. -/
-theorem IsNormalDomain.isGeodesicOn_radial_and_unique (hU : cov.IsNormalDomain p U) {q : M}
-    (hq : q ∈ cov.expAt p '' U) :
-    cov.IsGeodesicOn (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) ∧
-      ∀ σ : ℝ → M, cov.IsGeodesicOn σ (Icc 0 1) → σ 0 = p → σ 1 = q →
-        MapsTo σ (Icc 0 1) (cov.expAt p '' U) →
-          EqOn σ (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) := by
-  have hvU : cov.logAt p U q ∈ U := logAt_mem hq
-  have hvD : (cov.geodesicDomain ⟨p, cov.logAt p U q⟩).Nontrivial :=
-    ⟨0, cov.zero_mem_geodesicDomain _, 1, hU.subset_expDomainAt hvU, zero_ne_one⟩
-  refine ⟨?_, fun σ hσ hσ0 hσ1 hσU ↦ ?_⟩
-  · refine ((cov.isGeodesicOn_maximalGeodesic ⟨p, cov.logAt p U q⟩ hvD).1.mono
-      (hU.Icc_subset_geodesicDomain hvU) (uniqueDiffOn_Icc zero_lt_one)).congr fun t ht ↦ ?_
-    exact ((cov.maximalGeodesic_eq_expAt (hU.Icc_subset_geodesicDomain hvU ht)).2).symm
+/-- **A normal neighbourhood recovers its normal domain**: `CovariantDerivative.normalDomain` of a
+normal neighbourhood is a normal domain with image the neighbourhood. -/
+theorem IsNormalNeighborhood.isNormalDomain_normalDomain {V : Set M}
+    (hV : cov.IsNormalNeighborhood p V) : cov.IsNormalDomain p (cov.normalDomain p V) := by
+  obtain ⟨Ũ, hŨ, rfl⟩ := hV
+  rw [hŨ.normalDomain_image]
+  exact hŨ
+
+theorem IsNormalNeighborhood.image_normalDomain {V : Set M} (hV : cov.IsNormalNeighborhood p V) :
+    cov.expAt p '' cov.normalDomain p V = V := by
+  obtain ⟨Ũ, hŨ, rfl⟩ := hV
+  rw [hŨ.normalDomain_image]
+
+/-- `V` is a normal neighbourhood exactly when its radial vectors form a normal domain with image
+`V`. -/
+theorem isNormalNeighborhood_iff_isNormalDomain_normalDomain {V : Set M} :
+    cov.IsNormalNeighborhood p V ↔
+      cov.IsNormalDomain p (cov.normalDomain p V) ∧ cov.expAt p '' cov.normalDomain p V = V :=
+  ⟨fun hV ↦ ⟨hV.isNormalDomain_normalDomain, hV.image_normalDomain⟩, fun h ↦ ⟨_, h.1, h.2⟩⟩
+
+/-- **Geodesics from `p` in a normal neighbourhood are radial** (the uniqueness half of O'Neill,
+Proposition 3.31): a geodesic on `[0, 1]` from `p` to `q` that stays in `exp_p '' Ũ` has initial
+velocity `log q` and is the radial geodesic `t ↦ exp_p (t log q)`. -/
+theorem IsNormalDomain.velocityWithin_eq_and_eqOn (hU : cov.IsNormalDomain p U) {q : M}
+    (hq : q ∈ cov.expAt p '' U) {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (hσ0 : σ 0 = p)
+    (hσ1 : σ 1 = q) (hσU : MapsTo σ (Icc 0 1) (cov.expAt p '' U)) :
+    velocityWithin I σ (Icc 0 1) 0 = ⟨p, cov.logAt p U q⟩ ∧
+      EqOn σ (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) := by
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := left_mem_Icc.2 zero_le_one
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := right_mem_Icc.2 zero_le_one
   subst hσ0
@@ -426,11 +563,44 @@ theorem IsNormalDomain.isGeodesicOn_radial_and_unique (hU : cov.IsNormalDomain p
   have hwD : w ∈ cov.expDomainAt (σ 0) :=
     hσ.subset_geodesicDomain isPreconnected_Icc h0 h1
   have hwU : w ∈ U := hU.mem_of_forall_expAt_smul_mem hwD fun t ht ↦ hexp t ht ▸ hσU ht
-  have hwv : w = cov.logAt (σ 0) U q := hU.injOn hwU hvU (by
+  have hwv : w = cov.logAt (σ 0) U q := hU.injOn hwU (logAt_mem hq) (by
     rw [expAt_logAt hq, ← hσ1, hexp 1 h1, one_smul])
-  intro t ht
-  rw [hexp t ht, hwv]
-  exact rfl
+  exact ⟨congrArg (fun v ↦ (⟨σ 0, v⟩ : TangentBundle I M)) hwv, fun t ht ↦
+    (hexp t ht).trans (congrArg (fun v ↦ cov.expAt (σ 0) (t • v)) hwv)⟩
+
+/-- **O'Neill, Proposition 3.31**: in a normal neighbourhood of `p`, the radial geodesic
+`σ : t ↦ exp_p (t log q)` runs from `p` to `q` inside the neighbourhood, is a geodesic on `[0, 1]`
+with initial velocity `log q`, and is the only geodesic on `[0, 1]` from `p` to `q` that stays in
+the neighbourhood. Beats O'Neill (smooth metrics, no boundary) by holding for every `C¹`
+connection on a manifold with corners, geodesics on the closed parameter interval. -/
+theorem IsNormalDomain.isGeodesicOn_radial_and_unique (hU : cov.IsNormalDomain p U) {q : M}
+    (hq : q ∈ cov.expAt p '' U) :
+    cov.IsGeodesicOn (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) ∧
+      cov.expAt p ((0 : ℝ) • cov.logAt p U q) = p ∧ cov.expAt p ((1 : ℝ) • cov.logAt p U q) = q ∧
+      MapsTo (fun t : ℝ ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) (cov.expAt p '' U) ∧
+      velocityWithin I (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) 0 =
+        ⟨p, cov.logAt p U q⟩ ∧
+      ∀ σ : ℝ → M, cov.IsGeodesicOn σ (Icc 0 1) → σ 0 = p → σ 1 = q →
+        MapsTo σ (Icc 0 1) (cov.expAt p '' U) →
+          EqOn σ (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) := by
+  have hvU : cov.logAt p U q ∈ U := logAt_mem hq
+  have hvD : (cov.geodesicDomain ⟨p, cov.logAt p U q⟩).Nontrivial :=
+    ⟨0, cov.zero_mem_geodesicDomain _, 1, hU.subset_expDomainAt hvU, zero_ne_one⟩
+  have hgeo : cov.IsGeodesicOn (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) := by
+    refine ((cov.isGeodesicOn_maximalGeodesic ⟨p, cov.logAt p U q⟩ hvD).1.mono
+      (hU.Icc_subset_geodesicDomain hvU) (uniqueDiffOn_Icc zero_lt_one)).congr fun t ht ↦ ?_
+    exact ((cov.maximalGeodesic_eq_expAt (hU.Icc_subset_geodesicDomain hvU ht)).2).symm
+  have hσ0 : cov.expAt p ((0 : ℝ) • cov.logAt p U q) = p :=
+    ((cov.maximalGeodesic_eq_expAt (cov.zero_mem_geodesicDomain ⟨p, cov.logAt p U q⟩)).2).symm.trans
+      (cov.maximalGeodesic_zero _)
+  have hσ1 : cov.expAt p ((1 : ℝ) • cov.logAt p U q) = q := by
+    rw [one_smul, expAt_logAt hq]
+  have hmaps :
+      MapsTo (fun t : ℝ ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) (cov.expAt p '' U) :=
+    fun t ht ↦ mem_image_of_mem (cov.expAt p) (hU.smul_mem hvU ht.1 ht.2)
+  exact ⟨hgeo, hσ0, hσ1, hmaps,
+    (hU.velocityWithin_eq_and_eqOn hq hgeo hσ0 hσ1 hmaps).1,
+    fun σ hσ h0 h1 hσU ↦ (hU.velocityWithin_eq_and_eqOn hq hσ h0 h1 hσU).2⟩
 
 end One
 
@@ -439,8 +609,7 @@ variable (cov) in
 neighbourhood: a small ball of `T_pM` around `0`, for a `C¹` connection on a `C³` manifold with
 corners. The point must be interior: at a boundary point the outward vectors near `0` leave
 `M` at once (`CovariantDerivative.IsNormalDomain.isInteriorPoint`). Beats O'Neill (smooth metrics,
-no boundary) and TauCeti (Riemannian, `C^∞`, boundaryless) by its connection, its regularity
-and the boundary of `M`. -/
+no boundary) by its connection, its regularity and the boundary of `M`. -/
 theorem exists_isNormalDomain [ContMDiffCovariantDerivative cov 1] (hp : I.IsInteriorPoint p)
     {W : Set M} (hW : W ∈ 𝓝 p) :
     ∃ U : Set (TangentSpace I p), cov.IsNormalDomain p U ∧ cov.expAt p '' U ⊆ W := by
@@ -448,25 +617,21 @@ theorem exists_isNormalDomain [ContMDiffCovariantDerivative cov 1] (hp : I.IsInt
     rw [(by norm_num : (((1 : ℕ∞) : ℕ∞ω) + 2) = 3)]; infer_instance
   have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
   obtain ⟨r, hr, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp (n := 1) le_rfl hp
-  obtain ⟨W', hW', hpW', hW'D, -⟩ := cov.exists_contMDiffOn_exp (n := 1) le_rfl hp
   have hΦe (u : E) : Φ u = cov.exp ⟨p, u⟩ := congrFun hΦ u
   have h0 : cov.exp ⟨p, (0 : E)⟩ = p := cov.exp_zero p
   have hcont : ContinuousAt (fun w : E ↦ cov.exp ⟨p, w⟩) 0 := by
     rw [← hΦ]
     exact Φ.contMDiffOn.continuousOn.continuousAt
       (Φ.open_source.mem_nhds (hΦs ▸ Metric.mem_ball_self hr))
-  have hmem : Metric.ball (0 : E) r ∩ {w : E | (⟨p, w⟩ : TangentBundle I M) ∈ W'} ∩
-      (fun w : E ↦ cov.exp ⟨p, w⟩) ⁻¹' W ∈ 𝓝 (0 : E) :=
-    inter_mem (inter_mem (Metric.ball_mem_nhds 0 hr)
-      ((hW'.preimage (FiberBundle.continuous_totalSpaceMk E _ p)).mem_nhds hpW'))
-      (hcont.preimage_mem_nhds (by simp only [h0]; exact hW))
+  have hmem : Metric.ball (0 : E) r ∩ (fun w : E ↦ cov.exp ⟨p, w⟩) ⁻¹' W ∈ 𝓝 (0 : E) :=
+    inter_mem (Metric.ball_mem_nhds 0 hr) (hcont.preimage_mem_nhds (by simp only [h0]; exact hW))
   obtain ⟨ε, hε, hεs⟩ := Metric.mem_nhds_iff.mp hmem
   have hsrc (w : E) (hw : w ∈ Metric.ball (0 : E) ε) : w ∈ Φ.source := by
-    rw [hΦs]; exact (hεs hw).1.1
+    rw [hΦs]; exact (hεs hw).1
   have hUo : IsOpen (Metric.ball (0 : E) ε) := Metric.isOpen_ball
   have hU0 : (0 : E) ∈ Metric.ball (0 : E) ε := Metric.mem_ball_self hε
   have hUs : StarConvex ℝ (0 : E) (Metric.ball (0 : E) ε) := (convex_ball (0 : E) ε).starConvex hU0
-  refine ⟨(Metric.ball (0 : E) ε : Set E), ⟨hUo, hU0, hUs, fun w hw ↦ hW'D (hεs hw).1.2,
+  refine ⟨(Metric.ball (0 : E) ε : Set E), ⟨hUo, hU0, hUs,
     fun x hx y hy hxy ↦ Φ.injOn (hsrc x hx) (hsrc y hy) ((hΦe x).trans (hxy.trans (hΦe y).symm)),
     fun v hv ↦ ?_⟩, ?_⟩
   · have h := (Φ.isLocalDiffeomorphAt 𝓘(ℝ, E) I _ (hsrc v hv)).isInvertible_mfderiv (by simp)

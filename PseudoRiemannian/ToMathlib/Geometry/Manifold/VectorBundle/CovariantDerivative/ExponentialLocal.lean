@@ -17,13 +17,17 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 The map `E = (π, exp) : TM → M × M` of a connection on the tangent bundle has differential
 `(a, b) ↦ (a, d exp (a, b))` at `⟨p, w⟩`, whose vertical part `b ↦ d exp (0, b)` is `d exp_p` at
 `w` (`CovariantDerivative.mfderiv_exp_inr`). Hence `d E` is invertible exactly when `d exp_p` is
-(`CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`), and `E` is a local diffeomorphism
-wherever `exp_p` is nonsingular and the radial geodesic stays in the interior of `M` (O'Neill,
-Lemma 5.6, `CovariantDerivative.isLocalDiffeomorphAt_proj_exp`). At the zero vector over an
-interior point the differential of `exp` is `(u, v) ↦ u + v` in the chart of `TM`, and a single
-partial diffeomorphism inverts `E` on `U × U` for a neighbourhood `U` of `p`, sending the diagonal
-to the zero section. Only a `C^n` connection on the tangent bundle (`1 ≤ n`) of a `C^{n+2}`
-Hausdorff manifold with corners is used, with no metric, torsion or completeness condition.
+(`CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`, a block-triangular operator on a normed
+space, `ContinuousLinearMap.isInvertible_fst_prod_add_iff`), and `E` is a local diffeomorphism
+wherever `exp_p` is nonsingular, the foot point is interior and `exp` is `C^n` nearby (O'Neill,
+Lemma 5.6, `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt`); `exp` is
+`C^n` nearby when the radial geodesic is interior on `[0, 1)`
+(`CovariantDerivative.isLocalDiffeomorphAt_proj_exp`), nonsingularity giving the end point. At the
+zero vector over an interior point the differential of `exp` is `(u, v) ↦ u + v` in the chart of
+`TM`, and a single partial diffeomorphism inverts `E` on `U × U` for a neighbourhood `U` of `p`,
+sending the diagonal to the zero section. Only a `C^n` connection on the tangent bundle (`1 ≤ n`)
+of a `C^{n+2}` Hausdorff manifold with corners is used, with no metric, torsion or completeness
+condition.
 
 ## Main statements
 
@@ -31,8 +35,12 @@ Hausdorff manifold with corners is used, with no metric, torsion or completeness
   injection.
 * `CovariantDerivative.mfderiv_proj_exp`, `CovariantDerivative.mfderiv_exp_inr`,
   `CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`: the differential of `E`.
-* `CovariantDerivative.isLocalDiffeomorphAt_proj_exp`: `E` is a local diffeomorphism where `exp_p`
-  is nonsingular (O'Neill, Lemma 5.6).
+* `ContinuousLinearMap.isInvertible_fst_prod_add_iff`: a block-triangular operator is invertible
+  exactly when its diagonal block is.
+* `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt`,
+  `CovariantDerivative.isLocalDiffeomorphAt_proj_exp`,
+  `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_zero`: `E` is a local diffeomorphism where
+  `exp_p` is nonsingular (O'Neill, Lemma 5.6).
 * `CovariantDerivative.mfderiv_exp_zeroSection`: the differential of `exp` at the zero section.
 * `CovariantDerivative.exists_partialDiffeomorph_proj_exp`: the local inverse of `E` on `U × U`.
 
@@ -46,6 +54,36 @@ open Bundle Set Filter ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
 public section
+
+/-- **A block-triangular operator** `(a, b) ↦ (a, B a + A b)` on a product of normed spaces is
+invertible exactly when its diagonal block `A` is: the inverse is `(a, c) ↦ (a, A⁻¹ (c - B a))`,
+and conversely `A⁻¹ c` is the second component of the inverse at `(0, c)`. No finite dimension
+and no completeness. -/
+theorem ContinuousLinearMap.isInvertible_fst_prod_add_iff {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E F G : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G] (B : E →L[𝕜] F) (A : G →L[𝕜] F) :
+    ((fst 𝕜 E G).prod (B.comp (fst 𝕜 E G) + A.comp (snd 𝕜 E G))).IsInvertible ↔
+      A.IsInvertible := by
+  constructor
+  · rintro ⟨e, he⟩
+    have hD (z : E × G) : e z = (z.1, B z.1 + A z.2) := by
+      rw [← ContinuousLinearEquiv.coe_coe, he]
+      rfl
+    have hl (b : G) : e.symm (0, A b) = (0, b) := e.symm_apply_eq.2 (by rw [hD, map_zero, zero_add])
+    refine ⟨ContinuousLinearEquiv.equivOfInverse A
+      ((snd 𝕜 E G).comp ((e.symm : E × F →L[𝕜] E × G).comp (inr 𝕜 E F))) ?_ ?_, rfl⟩
+    · intro b
+      simp [hl]
+    · intro c
+      have h := hD (e.symm (0, c))
+      rw [e.apply_symm_apply] at h
+      have h1 : (e.symm (0, c)).1 = 0 := (congrArg Prod.fst h).symm
+      have h2 := congrArg Prod.snd h
+      rw [h1, map_zero, zero_add] at h2
+      exact h2.symm
+  · rintro ⟨a, rfl⟩
+    refine ⟨(ContinuousLinearEquiv.refl 𝕜 E).skewProd a B, ?_⟩
+    ext z <;> simp [add_comm]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -94,10 +132,10 @@ theorem mfderiv_exp_inr {p : M} {w : E}
   rw [h.mfderiv]
   rfl
 
-omit [T2Space M] in
+omit [FiniteDimensional ℝ E] [T2Space M] in
 /-- **The linear part of O'Neill, Lemma 5.6**: the differential of `E = (π, exp)` at `⟨p, w⟩` is
-invertible exactly when the differential of `exp_p` at `w` is: in the charts it is
-`(a, b) ↦ (a, d exp (a, 0) + d exp_p (w) b)`. -/
+invertible exactly when the differential of `exp_p` at `w` is: in the charts it is the
+block-triangular operator `(a, b) ↦ (a, d exp (a, 0) + d exp_p (w) b)`. No finite dimension. -/
 theorem isInvertible_mfderiv_proj_exp_iff {p : M} {w : E}
     (hd : MDifferentiableAt I.tangent I cov.exp ⟨p, w⟩) :
     (mfderiv I.tangent (I.prod I) (fun v : TangentBundle I M ↦ (v.proj, cov.exp v))
@@ -111,47 +149,31 @@ theorem isInvertible_mfderiv_proj_exp_iff {p : M} {w : E}
   have hA (b : E) : A b = L (0, b) := (cov.mfderiv_exp_inr hd b).symm
   have hsplit (y : E × E) : L y = L (y.1, 0) + A y.2 := by
     rw [hA, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
-  constructor
-  · rintro ⟨e, he⟩
-    refine ContinuousLinearMap.isInvertible_of_injective (T := A) fun b b' hbb' ↦ ?_
-    have hDb : D (0, b) = D (0, b') := by
-      rw [hD, hD, ← hA, ← hA, hbb']
-    have h2 : e (0, b) = e (0, b') := by
-      rw [← ContinuousLinearEquiv.coe_coe, he]
-      exact hDb
-    exact congrArg Prod.snd (e.injective h2)
-  · rintro ⟨e, he⟩
-    refine ContinuousLinearMap.isInvertible_of_injective (T := D) fun z z' hzz' ↦ ?_
-    rw [hD, hD] at hzz'
-    have h1 : z.1 = z'.1 := (Prod.ext_iff.mp hzz').1
-    have h2 : L z = L z' := (Prod.ext_iff.mp hzz').2
-    rw [hsplit z, hsplit z', h1] at h2
-    have h3 : e z.2 = e z'.2 := by
-      rw [← ContinuousLinearEquiv.coe_coe, he]
-      exact add_left_cancel (G := E) h2
-    exact Prod.ext h1 (e.injective h3)
+  have hDe : D = (ContinuousLinearMap.fst ℝ E E).prod
+      ((L.comp (ContinuousLinearMap.inl ℝ E E)).comp (ContinuousLinearMap.fst ℝ E E) +
+        A.comp (ContinuousLinearMap.snd ℝ E E)) :=
+    ContinuousLinearMap.ext fun z ↦ by
+      rw [hD z, hsplit z]
+      rfl
+  exact (congrArg ContinuousLinearMap.IsInvertible hDe).to_iff.trans
+    (ContinuousLinearMap.isInvertible_fst_prod_add_iff _ _)
 
 end Differential
 
 section Diffeomorph
 
-variable [IsManifold I 3 M]
-
-/-- **O'Neill, Lemma 5.6**: `E = (π, exp)` is a `C^n` local diffeomorphism at `⟨p, w⟩` wherever
-`exp_p` is nonsingular at `w` and the radial geodesic `t ↦ exp_p (t w)`, `t ∈ [0, 1]`, stays in
-the interior of `M` (as it always does without boundary), for a `C^n` connection on a `C^{n+2}`
-manifold, `1 ≤ n`. Beats O'Neill (smooth metrics, no boundary) by its connection, its regularity
-and the boundary. -/
-theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
-    [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) {p : M} {w : E}
-    (hv : (⟨p, w⟩ : TangentBundle I M) ∈ cov.expDomain)
-    (hint : ∀ t ∈ Icc (0 : ℝ) 1, I.IsInteriorPoint (cov.expAt p (t • w)))
+omit [T2Space M] in
+/-- **O'Neill, Lemma 5.6**: `E = (π, exp)` is a `C^n` local diffeomorphism at `⟨p, w⟩` when the
+foot point `p` is interior, `exp` is `C^n` on a neighbourhood of `⟨p, w⟩` and `d exp_p` is
+invertible at `w`, on a `C^{n+2}` manifold with corners, `1 ≤ n`. No regularity of the connection
+enters beyond that of `exp`. -/
+theorem isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt {n : ℕ∞} [IsManifold I (n + 2) M]
+    (hn : 1 ≤ n) {p : M} {w : E} (hp : I.IsInteriorPoint p)
+    (hreg : ∀ᶠ v in 𝓝 (⟨p, w⟩ : TangentBundle I M), ContMDiffAt I.tangent I n cov.exp v)
     (hsing : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w).IsInvertible) :
     IsLocalDiffeomorphAt I.tangent (I.prod I) n
       (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ⟨p, w⟩ := by
-  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
-  have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
-  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
   have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
   have : IsManifold I (n + 1) M :=
     IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
@@ -160,30 +182,90 @@ theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     TangentBundle.contMDiffVectorBundle
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  have h0 : cov.expAt p (0 : E) = p := cov.exp_zero p
-  have hint' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      I.IsInteriorPoint (cov.maximalGeodesic ⟨p, w⟩ t) := by
-    rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv ht)).2]
-    exact hint t ht
-  obtain ⟨W, hWsub, hWo, hwW⟩ := mem_nhds_iff.mp (cov.eventually_contMDiffAt_exp hn hv hint')
+  obtain ⟨W, hWsub, hWo, hwW⟩ := mem_nhds_iff.mp hreg
   have hF : ContMDiffOn I.tangent (I.prod I) n
       (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) W := fun v hv ↦
     ((Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffAt.prodMk
-      (hWsub hv).2).contMDiffWithinAt
-  have hp : I.IsInteriorPoint p := by
-    have h := hint 0 (left_mem_Icc.2 zero_le_one)
-    rwa [zero_smul, h0] at h
-  have hpT : I.tangent.IsInteriorPoint (⟨p, w⟩ : TangentBundle I M) :=
-    (Bundle.isInteriorPoint_totalSpace_iff _).mpr hp
-  have hd : MDifferentiableAt I.tangent I cov.exp ⟨p, w⟩ :=
-    (hWsub hwW).2.mdifferentiableAt hn0
-  exact isLocalDiffeomorphAt_of_isInvertible_mfderiv' hpT hWo hwW hF
+      (hWsub hv)).contMDiffWithinAt
+  have hd : MDifferentiableAt I.tangent I cov.exp ⟨p, w⟩ := (hWsub hwW).mdifferentiableAt hn0
+  exact isLocalDiffeomorphAt_of_isInvertible_mfderiv'
+    ((Bundle.isInteriorPoint_totalSpace_iff _).mpr hp) hWo hwW hF
     ((cov.isInvertible_mfderiv_proj_exp_iff hd).mpr hsing) hn0
+
+/-- **O'Neill, Lemma 5.6**: `E = (π, exp)` is a `C^n` local diffeomorphism at `⟨p, w⟩` wherever
+`exp_p` is nonsingular at `w` and the radial geodesic `t ↦ exp_p (t w)`, `t ∈ [0, 1)`, stays in
+the interior of `M` (as it always does without boundary), for a `C^n` connection on a `C^{n+2}`
+manifold with corners, `1 ≤ n`. Nonsingularity puts `w` in the domain of `exp_p`
+(`CovariantDerivative.mem_expDomainAt_of_isInvertible_mfderiv`) and `exp_p w` in the interior;
+the interior geodesic makes `exp` `C^n` near `⟨p, w⟩`. Beats O'Neill (smooth metrics, no boundary)
+by its connection, its regularity and the boundary. -/
+theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
+    [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) {p : M} {w : E}
+    (hint : ∀ t ∈ Ico (0 : ℝ) 1, I.IsInteriorPoint (cov.expAt p (t • w)))
+    (hsing : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w).IsInvertible) :
+    IsLocalDiffeomorphAt I.tangent (I.prod I) n
+      (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ⟨p, w⟩ := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have : IsManifold I 3 M := IsManifold.of_le (n := n + 2)
+    (calc
+      (3 : ℕ∞ω) = 1 + 2 := by norm_num
+      _ ≤ n + 2 := by simpa [add_comm] using add_le_add_right hn1 2)
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : ContMDiffCovariantDerivative cov 1 :=
+    ContMDiffCovariantDerivative.of_le cov hn1 (by exact_mod_cast le_top)
+  have hv : (⟨p, w⟩ : TangentBundle I M) ∈ cov.expDomain :=
+    cov.mem_expDomainAt_of_isInvertible_mfderiv hsing
+  have h1 : I.IsInteriorPoint (cov.expAt p ((1 : ℝ) • w)) := by
+    rw [one_smul]
+    exact (mdifferentiableAt_of_isInvertible_mfderiv hsing).isInteriorPoint_of_surjective_mfderiv
+      hsing.surjective BoundarylessManifold.isInteriorPoint
+  have hint' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
+      I.IsInteriorPoint (cov.maximalGeodesic ⟨p, w⟩ t) := by
+    rw [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hv ht)).2]
+    rcases ht.2.lt_or_eq with ht1 | rfl
+    · exact hint t ⟨ht.1, ht1⟩
+    · exact h1
+  have h0 : cov.expAt p ((0 : ℝ) • w) = p :=
+    ((cov.maximalGeodesic_eq_expAt (cov.zero_mem_geodesicDomain ⟨p, w⟩)).2).symm.trans
+      (cov.maximalGeodesic_zero _)
+  have hp : I.IsInteriorPoint p := by
+    have h := hint 0 ⟨le_rfl, zero_lt_one⟩
+    rwa [h0] at h
+  exact cov.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt hn hp
+    ((cov.eventually_contMDiffAt_exp hn hv hint').mono fun _ h ↦ h.2) hsing
+
+/-- `E = (π, exp)` is a `C^n` local diffeomorphism at the zero vector over every interior point,
+for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n`. -/
+theorem isLocalDiffeomorphAt_proj_exp_zero {n : ℕ∞} [IsManifold I (n + 2) M]
+    [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
+    IsLocalDiffeomorphAt I.tangent (I.prod I) n
+      (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ⟨p, 0⟩ := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have : IsManifold I 3 M := IsManifold.of_le (n := n + 2)
+    (calc
+      (3 : ℕ∞ω) = 1 + 2 := by norm_num
+      _ ≤ n + 2 := by simpa [add_comm] using add_le_add_right hn1 2)
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : ContMDiffCovariantDerivative cov 1 :=
+    ContMDiffCovariantDerivative.of_le cov hn1 (by exact_mod_cast le_top)
+  have hinv : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) 0).IsInvertible := by
+    rw [(cov.hasMFDerivAt_exp_zero hp).mfderiv]
+    exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
+  have h0 (t : ℝ) : cov.expAt p (t • (0 : E)) = p :=
+    (congrArg (cov.expAt p) (smul_zero t)).trans (cov.exp_zero p)
+  exact cov.isLocalDiffeomorphAt_proj_exp hn (w := 0) (fun t _ ↦ by rw [h0]; exact hp) hinv
 
 section One
 
-variable [cov.ContMDiffCovariantDerivative 1]
+variable [IsManifold I 3 M] [cov.ContMDiffCovariantDerivative 1]
 
 /-- At the zero vector over an interior point `p`, the differential of the exponential map is
 `(u, v) ↦ u + v`: moving the foot point and moving the initial velocity both contribute the
@@ -264,20 +346,19 @@ theorem exists_partialDiffeomorph_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
         EqOn (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) Φ Φ.source ∧
         ∀ q ∈ U, Φ.symm (q, q) = (⟨q, 0⟩ : TangentBundle I M) := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
-  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : IsManifold I 3 M := IsManifold.of_le (n := n + 2)
+    (calc
+      (3 : ℕ∞ω) = 1 + 2 := by norm_num
+      _ ≤ n + 2 := by simpa [add_comm] using add_le_add_right hn1 2)
   have : IsManifold I (n + 1) M :=
     IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
   have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  have h0 : cov.expAt p (0 : E) = p := cov.exp_zero p
+  have : ContMDiffCovariantDerivative cov 1 :=
+    ContMDiffCovariantDerivative.of_le cov hn1 (by exact_mod_cast le_top)
   obtain ⟨W, hW, hpW, hWD, -⟩ := cov.exists_contMDiffOn_exp hn hp
-  have hinv : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) 0).IsInvertible := by
-    rw [(cov.hasMFDerivAt_exp_zero hp).mfderiv]
-    exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
-  have h := cov.isLocalDiffeomorphAt_proj_exp hn (w := (0 : E)) (cov.mk_zero_mem_expDomain p)
-    (fun t _ ↦ by rw [smul_zero, h0]; exact hp) hinv
+  have h := cov.isLocalDiffeomorphAt_proj_exp_zero hn hp
   let L := h.localInverse
   let Φ := L.symm.restrOpen W hW
   have hpΦ : (⟨p, 0⟩ : TangentBundle I M) ∈ Φ.source := ⟨h.localInverse_mem_target, hpW⟩

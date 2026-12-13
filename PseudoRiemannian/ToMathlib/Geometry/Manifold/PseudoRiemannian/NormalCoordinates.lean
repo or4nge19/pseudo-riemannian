@@ -18,8 +18,12 @@ The *metric in normal coordinates* at `p` (`CovariantDerivative.normalMetric`) i
 `exp_p^* g` of the metric along `exp_p`, a field of bilinear forms on the model space of `T_pM`,
 basis-free: read in an orthonormal basis it is the usual matrix `g_{ij}` of normal coordinates. At
 the centre it is the metric of `T_pM` (O'Neill, Proposition 3.33 (1),
-`CovariantDerivative.normalMetric_zero`). The *local quadric* `q = ⟪log_p, log_p⟫` of a normal
-domain is `CovariantDerivative.radialQuadric` (O'Neill, Chapter 5, item (1) after Lemma 5.1).
+`CovariantDerivative.normalMetric_zero`); it is symmetric, nondegenerate on every normal domain,
+and pairs the position vector with itself as the metric pairs the local position vector field. The
+*local quadric* `q = ⟪log_p, log_p⟫` of a normal domain is `CovariantDerivative.radialQuadric`
+(O'Neill, Chapter 5, item (1) after Lemma 5.1): its nonzero level sets in the normal neighbourhood
+are the local hyperquadrics, and its zero set there, less `p`, the local null cone (O'Neill,
+p. 128).
 
 Let `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on which it is a partial
 diffeomorphism, and `Q = ⟪Φ⁻¹ ·, Φ⁻¹ ·⟫` the signed squared radius on its image. In every
@@ -35,8 +39,15 @@ satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
 
 ## Main statements
 
-* `CovariantDerivative.normalMetric_zero`: the metric in normal coordinates at the centre (O'Neill,
-  Proposition 3.33 (1)).
+* `CovariantDerivative.normalMetric_zero`, `CovariantDerivative.hasFDerivAt_normalMetric_zero`: the
+  metric in normal coordinates at the centre, and its first derivatives and Christoffel symbols
+  there, for a `C¹` Levi-Civita connection on a `C³` manifold (O'Neill, Proposition 3.33).
+* `CovariantDerivative.normalMetric_comm`,
+  `CovariantDerivative.IsNormalDomain.normalMetric_nondegenerate`,
+  `CovariantDerivative.IsNormalDomain.normalMetric_apply_self`: symmetry, nondegeneracy, and the
+  radial pullback identity `exp_p^* g (w, w) = ⟪P, P⟫ (exp_p w)`.
+* `CovariantDerivative.IsNormalDomain.radialQuadric_self`: the local quadric vanishes at the vertex,
+  which O'Neill removes from the local null cone.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_partialDiffeomorph_exp_gradient`:
   `grad Q = 2 P` for the radial field `P` (O'Neill, Corollary 5.3), `⟪grad Q, grad Q⟫ = 4 Q`, and
   `grad Q` vanishes only at `p`.
@@ -80,13 +91,15 @@ matrix `g_{ij}` of normal coordinates. -/
 def normalMetric (p : M) : E → E →L[ℝ] E →L[ℝ] ℝ :=
   pullbackForm 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩)
 
-/-- The local quadric `q = ⟪log_p, log_p⟫` of a normal domain `Ũ` at `p` (O'Neill, Chapter 5,
-item (1) after Lemma 5.1): its level sets in the normal neighbourhood are the local hyperquadrics
-at `p`, and its zero set the local null cone. -/
-def radialQuadric (p : M) (U : Set (TangentSpace I p)) (q : M) : ℝ :=
-  pseudoInner ℝ (cov.logAt p U q) (cov.logAt p U q)
-
 end
+
+/-- The local quadric `q = ⟪log_p, log_p⟫` of a normal domain `Ũ` at `p` (O'Neill, Chapter 5,
+item (1) after Lemma 5.1): in the normal neighbourhood `exp_p '' Ũ` its level sets `q = c`,
+`c ≠ 0`, are the local hyperquadrics at `p`, and its zero set less `p` is the local null cone
+(O'Neill, p. 128). Only the metric of `T_pM` enters. -/
+@[expose] public noncomputable def radialQuadric (p : M)
+    [PseudoInnerProductSpace ℝ (TangentSpace I p)] (U : Set (TangentSpace I p)) (q : M) : ℝ :=
+  pseudoInner ℝ (cov.logAt p U q) (cov.logAt p U q)
 
 public section
 
@@ -116,6 +129,37 @@ theorem IsNormalDomain.radialQuadric_expAt {p : M} {U : Set (TangentSpace I p)}
     cov.radialQuadric p U (cov.expAt p v) = pseudoInner ℝ v v := by
   rw [radialQuadric_def, hU.logAt_expAt hv]
 
+/-- The metric in normal coordinates is symmetric. -/
+theorem normalMetric_comm (p : M) (w a b : E) :
+    cov.normalMetric p w a b = cov.normalMetric p w b a := by
+  rw [normalMetric_apply, normalMetric_apply, real_pseudoInner_comm]
+
+/-- **The metric in normal coordinates is nondegenerate on a normal domain**: there `d exp_p` is
+invertible. -/
+theorem IsNormalDomain.normalMetric_nondegenerate {p : M} {U : Set (TangentSpace I p)}
+    (hU : cov.IsNormalDomain p U) {w : E} (hw : (w : TangentSpace I p) ∈ U) {a : E}
+    (ha : ∀ b, cov.normalMetric p w a b = 0) : a = 0 := by
+  have h := hU.isInvertible_mfderiv w hw
+  refine h.injective ((PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ)
+    fun c ↦ ?_).trans (map_zero _).symm)
+  obtain ⟨b, rfl⟩ := h.surjective c
+  exact (normalMetric_apply p w a b).symm.trans (ha b)
+
+/-- **The radial pullback identity**: on a normal domain, `exp_p^* g` pairs the position vector `w`
+with itself as `g` pairs the local position vector field at `exp_p w`. -/
+theorem IsNormalDomain.normalMetric_apply_self {p : M} {U : Set (TangentSpace I p)}
+    (hU : cov.IsNormalDomain p U) {w : E} (hw : (w : TangentSpace I p) ∈ U) :
+    cov.normalMetric p w w w = pseudoInner ℝ (cov.radialField p U (cov.expAt p w))
+      (cov.radialField p U (cov.expAt p w)) := by
+  rw [hU.radialField_expAt hw, normalMetric_apply]
+  rfl
+
+/-- The local quadric vanishes at the vertex `p`. -/
+theorem IsNormalDomain.radialQuadric_self {p : M} {U : Set (TangentSpace I p)}
+    (hU : cov.IsNormalDomain p U) [T2Space M] [FiniteDimensional ℝ E] [IsManifold I 3 M]
+    [ContMDiffCovariantDerivative cov 1] : cov.radialQuadric p U p = 0 := by
+  rw [radialQuadric_def, hU.logAt_self, pseudoInner_zero_left]
+
 /-- **O'Neill, Proposition 3.33 (1)**, basis-free: at the centre of normal coordinates the metric
 is the metric of `T_pM`; read in an orthonormal basis it is `diag(ε)`. For a `C¹` connection on a
 `C³` manifold with corners, at an interior point. -/
@@ -127,33 +171,33 @@ theorem normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 
   rfl
 
 /-- **O'Neill, Proposition 3.33 (2)**, junk-free: the first derivatives of the metric vanish at the
-centre of normal coordinates, so the Christoffel symbols vanish there; for a `C²` Levi-Civita
-connection of a `C¹` metric of any signature on a `C⁴` manifold with corners, at an interior point.
-In the chart at `p`, `exp_p` is a map `G` with `dG(0) = id` whose rays solve the geodesic
-equations, so `d²G(0) = -Γ`; and `∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Beats O'Neill
-(smooth metrics, no boundary) and TauCeti (Riemannian, `C^∞`, `∇X_w(p) = 0`) by its signature,
-its regularity and the boundary of `M`. -/
-theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 4 M]
+centre of normal coordinates, so the Christoffel symbols vanish there; for a `C¹` Levi-Civita
+connection of a `C¹` metric of any signature on a `C³` manifold with corners, at an interior point.
+In the chart at `p`, `exp_p` is a `C¹` map `G` with `dG(0) = id` whose rays solve the geodesic
+equations; `dG` is differentiable at `0` (`ODE.differentiableAt_fderiv_spray_flow`, the variational
+equation along the constant geodesic), so `d²G(0) = -Γ`; and
+`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Beats O'Neill (smooth metrics, no boundary) by its
+signature, its regularity and the boundary of `M`. -/
+theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-    [ContMDiffCovariantDerivative cov 2] (hcov : cov.IsPseudoLeviCivitaConnection) (p : M)
+    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) (p : M)
     (hp : I.IsInteriorPoint p) :
     DifferentiableAt ℝ (cov.normalMetric p) 0 ∧ fderiv ℝ (cov.normalMetric p) 0 = 0 ∧
       christoffel (cov.normalMetric p) 0 = 0 := by
-  have : IsManifold I (((2 : ℕ∞) : ℕ∞ω) + 2) M := by
-    rw [(by norm_num : (((2 : ℕ∞) : ℕ∞ω) + 2) = 4)]; infer_instance
-  have : ContMDiffCovariantDerivative cov ((2 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 2›
-  have : IsManifold I 3 M := IsManifold.of_le (n := 4) (by norm_num)
-  have : IsManifold I 2 M := IsManifold.of_le (n := 4) (by norm_num)
-  have : IsManifold I (1 + 1) M := IsManifold.of_le (n := 4) (by norm_num)
-  have : IsManifold I (((2 : ℕ∞) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 4) (by norm_num)
-  have : IsManifold I (((2 : ℕ∞) : ℕ∞ω) + 1 + 1) M := IsManifold.of_le (n := 4) (by norm_num)
-  have : ContMDiffVectorBundle (((2 : ℕ∞) : ℕ∞ω) + 1) E (TangentSpace I : M → Type _) I :=
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
+    rw [(by norm_num : (((1 : ℕ∞) : ℕ∞ω) + 2) = 3)]; infer_instance
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  have : IsManifold I 2 M := IsManifold.of_le (n := 3) (by norm_num)
+  have : IsManifold I (1 + 1) M := IsManifold.of_le (n := 3) (by norm_num)
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 3) (by norm_num)
+  have : IsManifold I (1 + 1 + 1) M := IsManifold.of_le (n := 3) (by norm_num)
+  have : ContMDiffVectorBundle (1 + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  have : ContMDiffCovariantDerivative cov 1 :=
-    ContMDiffCovariantDerivative.of_le cov (n := ((2 : ℕ∞) : ℕ∞ω)) (by norm_num)
-      (by exact_mod_cast le_top)
   obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd, hexp⟩ :=
-    cov.exists_exp_smul_eq_extChartAt_symm (n := 2) (by norm_num) hp
+    cov.exists_exp_smul_eq_extChartAt_symm (n := 1) le_rfl hp
+  have hΓc : ContDiffOn ℝ 1 (cov.connectionCoeff p) (interior (extChartAt I p).target) :=
+    (cov.contDiffOn_connectionCoeff (n := 1) (by norm_num) p).mono fun z hz ↦
+      ⟨interior_subset hz, by simpa using (extChartAt I p).map_target (interior_subset hz)⟩
   set φ := extChartAt I p with hφ
   set z₀ := φ p with hz₀
   set eT := trivializationAt E (TangentSpace I) p with heT
@@ -165,7 +209,7 @@ theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsM
   have h0Vf : (0 : E) ∈ Vf := hV0
   have hpw (w : E) : (eT ⟨p, w⟩).2 = w := TangentBundle.trivializationAt_mk_self_snd p w
   have hI1 : (1 : ℝ) ∈ Ioo (-3 : ℝ) 3 := ⟨by norm_num, by norm_num⟩
-  have hGc : ContDiffOn ℝ 2 G Vf :=
+  have hGc : ContDiffOn ℝ 1 G Vf :=
     contDiff_fst.comp_contDiffOn (hΦ.comp ((contDiff_const.prodMk
       (contDiff_const.prodMk contDiff_id)).contDiffOn) fun w hw ↦ ⟨hI1, hw⟩)
   have hGT (w : E) (hw : w ∈ Vf) : G w ∈ interior φ.target := hΦU _ ⟨hI1, hw⟩
@@ -224,23 +268,28 @@ theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsM
     filter_upwards [isOpen_interior.mem_nhds (I.isInteriorPoint_iff.mp hp)] with y hy
       using metricInChart_comm (interior_subset hy)
   have hgi : (gc z₀).IsInvertible := isInvertible_metricInChart (mem_extChartAt_target p)
-  have hDGc : ContDiffOn ℝ 1 (fderiv ℝ G) Vf := hGc.fderiv_of_isOpen hVfo (by norm_num)
-  have hfab (a b : E) : ContDiffOn ℝ 1 (fun w ↦ gc (G w) (fderiv ℝ G w a) (fderiv ℝ G w b)) Vf :=
-    ((hgcd.comp (hGc.of_le (by norm_num)) fun w hw ↦ hGt w hw).clm_apply
-      (hDGc.clm_apply contDiffOn_const)).clm_apply (hDGc.clm_apply contDiffOn_const)
-  have hNc : ContDiffOn ℝ 1 N Vf := by
-    rw [contDiffOn_clm_apply]
-    intro a
-    rw [contDiffOn_clm_apply]
-    intro b
-    exact (hfab a b).congr fun w hw ↦ hNG w hw a b
+  -- `dG` is differentiable at `0`: the variational equation along the constant geodesic
+  have hDGd : DifferentiableAt ℝ (fderiv ℝ G) 0 :=
+    ODE.differentiableAt_fderiv_spray_flow isOpen_interior hΓc (I.isInteriorPoint_iff.mp hp) hV
+      hV0 (by norm_num) hΦU hΦ0 hΦd
+  have hgG : DifferentiableAt ℝ (fun w ↦ gc (G w)) 0 := by
+    have hgz' : DifferentiableAt ℝ gc (G 0) := by rw [hG0]; exact hgz
+    exact hgz'.comp 0 (hGd 0 h0Vf)
+  have hfd (a b : E) :
+      DifferentiableAt ℝ (fun w ↦ gc (G w) (fderiv ℝ G w a) (fderiv ℝ G w b)) 0 :=
+    (hgG.clm_apply (hDGd.clm_apply (differentiableAt_const a))).clm_apply
+      (hDGd.clm_apply (differentiableAt_const b))
+  have hNe : N =ᶠ[𝓝 0] fun w ↦
+      ((ContinuousLinearMap.compL ℝ E E ℝ).flip (fderiv ℝ G w)).comp
+        ((gc (G w)).comp (fderiv ℝ G w)) := by
+    filter_upwards [hVfo.mem_nhds h0Vf] with w hw
+    ext a b
+    exact hNG w hw a b
   have hNd : DifferentiableAt ℝ N 0 :=
-    (hNc.differentiableOn one_ne_zero).differentiableAt (hVfo.mem_nhds h0Vf)
+    (((differentiableAt_const _).clm_apply hDGd).clm_comp (hgG.clm_comp hDGd)).congr_of_eventuallyEq
+      hNe
   -- `d²G(0) = -Γ(z₀)` on the diagonal, for small vectors: the rays of `G` are geodesics
   set B := fderiv ℝ (fderiv ℝ G) 0 with hB
-  have hG2 : ContDiffAt ℝ 2 G 0 := hGc.contDiffAt (hVfo.mem_nhds h0Vf)
-  have hDGd : DifferentiableAt ℝ (fderiv ℝ G) 0 :=
-    (hG2.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hΓ0 : cov.connectionCoeff p z₀ = christoffel gc z₀ :=
     hcov.connectionCoeff_eq_christoffel_of_mem_interior (I.isInteriorPoint_iff.mp hp)
   have hdiag_small (v : E) (hv : v ∈ Vf) : B v v = -christoffel gc z₀ v v := by
@@ -283,8 +332,10 @@ theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsM
         (hΦd _ hv 0 ⟨by norm_num, by norm_num⟩)
       simpa [Function.comp_def, hΦ0 _ hv] using h
     rw [hB2.unique (hB1.congr_of_eventuallyEq hDv.symm) |>.symm, hΓ0]
-  have hBs : ∀ u w, B u w = B w u := fun u w ↦
-    (hG2.isSymmSndFDerivAt (by simp) u w)
+  have hBs : ∀ u w, B u w = B w u :=
+    second_derivative_symmetric_of_eventually_of_real (f := G) (f' := fderiv ℝ G)
+      (Filter.eventually_of_mem (hVfo.mem_nhds h0Vf) fun w hw ↦ (hGd w hw).hasFDerivAt)
+      hDGd.hasFDerivAt
   have hΓs : ∀ u w, christoffel gc z₀ u w = christoffel gc z₀ w u := christoffel_comm hgs
   have hdiag (v : E) : B v v = -christoffel gc z₀ v v := by
     obtain ⟨c, hcV, hc0⟩ : ∃ c : ℝ, c • v ∈ Vf ∧ c ≠ 0 := by
@@ -324,12 +375,10 @@ theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsM
         fun w ↦ gc (G w) (fderiv ℝ G w a) (fderiv ℝ G w b) := by
       filter_upwards [hVfo.mem_nhds h0Vf] with w hw using hNG w hw a b
     rw [hev.fderiv_eq]
-    have hfd : DifferentiableAt ℝ (fun w ↦ gc (G w) (fderiv ℝ G w a) (fderiv ℝ G w b)) 0 :=
-      ((hfab a b).differentiableOn one_ne_zero).differentiableAt (hVfo.mem_nhds h0Vf)
     have hl : HasDerivAt (fun t : ℝ ↦ gc (G (t • u)) (fderiv ℝ G (t • u) a)
         (fderiv ℝ G (t • u) b))
         (fderiv ℝ (fun w ↦ gc (G w) (fderiv ℝ G w a) (fderiv ℝ G w b)) 0 u) 0 := by
-      have h := hfd.hasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ)) (f := fun t : ℝ ↦ t • u)
+      have h := (hfd a b).hasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ)) (f := fun t : ℝ ↦ t • u)
         (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const u) (zero_smul ℝ u).symm
       simpa [Function.comp_def] using h
     have hsm : HasDerivAt (fun t : ℝ ↦ t • u) u 0 := by

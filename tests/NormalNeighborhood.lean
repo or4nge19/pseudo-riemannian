@@ -13,9 +13,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 /-!
 # Normal neighbourhoods and convex sets of the Minkowski plane
 
-The Levi-Civita connection of the Minkowski plane has normal domains, convex neighbourhoods and a
-smooth displacement vector on each of them, and its metric in normal coordinates is the metric of
-the tangent space at the centre, with vanishing first derivatives there.
+The Levi-Civita connection of the Minkowski plane has normal domains, with radial geodesics of
+initial velocity the logarithm, convex neighbourhoods and a smooth displacement vector on each of
+them inverting `(π, exp)` on an open set, and its metric in normal coordinates is the metric of the
+tangent space at the centre, differentiable there with vanishing first derivatives and Christoffel
+symbols.
 -/
 
 open Set Filter Bundle CovariantDerivative PseudoRiemannian
@@ -37,26 +39,51 @@ example (p : P) {W : Set P} (hW : W ∈ 𝓝 p) :
   exact (pseudoLeviCivitaConnection I P).exists_isConvexOpen_subset
     BoundarylessManifold.isInteriorPoint hW
 
-/-- On a convex set the displacement vector is smooth of every finite order. -/
-example {U : Set P} (hU : (pseudoLeviCivitaConnection I P).IsConvexOpen U) :
-    ∃ Δ : P × P → TangentBundle I P, ContMDiffOn (𝓘(ℝ, P).prod 𝓘(ℝ, P)) 𝓘(ℝ, P).tangent 2 Δ
-      (U ×ˢ U) ∧
-      ∀ pq ∈ U ×ˢ U, (Δ pq).proj = pq.1 ∧
-        (pseudoLeviCivitaConnection I P).exp (Δ pq) = pq.2 := by
-  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
-  obtain ⟨Δ, hΔ, hspec⟩ := hU.exists_contMDiffOn_inverse (n := 2) (by norm_num)
-  exact ⟨Δ, hΔ, fun pq hpq ↦ ⟨(hspec pq hpq).1, (hspec pq hpq).2.2.1⟩⟩
+/-- **O'Neill, Proposition 3.31**: in a normal neighbourhood the radial geodesic runs from `p` to
+`q` with initial velocity `log q`, and it is the only geodesic from `p` to `q` staying there. -/
+example (p : P) :
+    ∃ U : Set (TangentSpace I p), (pseudoLeviCivitaConnection I P).IsNormalDomain p U ∧
+    ∀ q ∈ (pseudoLeviCivitaConnection I P).expAt p '' U,
+      velocityWithin I (fun t : ℝ ↦ (pseudoLeviCivitaConnection I P).expAt p
+          (t • (pseudoLeviCivitaConnection I P).logAt p U q)) (Icc 0 1) 0 =
+        ⟨p, (pseudoLeviCivitaConnection I P).logAt p U q⟩ ∧
+      (pseudoLeviCivitaConnection I P).expAt p
+        ((1 : ℝ) • (pseudoLeviCivitaConnection I P).logAt p U q) = q := by
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 1)
+  obtain ⟨U, hU, -⟩ := (pseudoLeviCivitaConnection I P).exists_isNormalDomain
+    BoundarylessManifold.isInteriorPoint univ_mem
+  exact ⟨U, hU, fun q hq ↦ ⟨(hU.isGeodesicOn_radial_and_unique hq).2.2.2.2.1,
+    (hU.isGeodesicOn_radial_and_unique hq).2.2.1⟩⟩
 
-/-- At the centre of normal coordinates the metric is that of the tangent space, and its first
-derivatives and Christoffel symbols vanish. -/
+/-- **O'Neill, Lemma 5.9**: on a convex set the displacement vector is smooth, its image is open,
+and `(π, exp)` is a smooth diffeomorphism of that image onto `U × U` inverted by it. -/
+example {U : Set P} (hU : (pseudoLeviCivitaConnection I P).IsConvexOpen U) :
+    ContMDiffOn (𝓘(ℝ, P).prod 𝓘(ℝ, P)) 𝓘(ℝ, P).tangent ∞
+        ((pseudoLeviCivitaConnection I P).displacement U) (U ×ˢ U) ∧
+      IsOpen ((pseudoLeviCivitaConnection I P).displacement U '' (U ×ˢ U)) ∧
+      ∃ Φ : PartialDiffeomorph 𝓘(ℝ, P).tangent (𝓘(ℝ, P).prod 𝓘(ℝ, P)) (TangentBundle I P) (P × P) ∞,
+        Φ.source = (pseudoLeviCivitaConnection I P).displacement U '' (U ×ˢ U) ∧
+        Φ.target = U ×ˢ U ∧
+        EqOn (Φ : TangentBundle I P → P × P)
+          (fun v ↦ (v.proj, (pseudoLeviCivitaConnection I P).exp v)) Φ.source ∧
+        EqOn (Φ.symm : P × P → TangentBundle I P)
+          ((pseudoLeviCivitaConnection I P).displacement U) (U ×ˢ U) := by
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := ∞)
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 1)
+  exact ⟨hU.contMDiffOn_displacement (n := ⊤) le_top, hU.isOpen_image_displacement,
+    hU.exists_partialDiffeomorph_displacement (n := ⊤) le_top⟩
+
+/-- At the centre of normal coordinates the metric is that of the tangent space, it is
+differentiable there with vanishing first derivatives, and its Christoffel symbols vanish. -/
 example (p : P) (a b : P) :
     (pseudoLeviCivitaConnection I P).normalMetric p 0 a b =
         pseudoInner ℝ (a : TangentSpace I p) b ∧
-      fderiv ℝ ((pseudoLeviCivitaConnection I P).normalMetric p) 0 = 0 := by
-  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
+      DifferentiableAt ℝ ((pseudoLeviCivitaConnection I P).normalMetric p) 0 ∧
+      fderiv ℝ ((pseudoLeviCivitaConnection I P).normalMetric p) 0 = 0 ∧
+      christoffel ((pseudoLeviCivitaConnection I P).normalMetric p) 0 = 0 := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 1)
   exact ⟨normalMetric_zero p BoundarylessManifold.isInteriorPoint a b,
-    (hasFDerivAt_normalMetric_zero (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) p
-      BoundarylessManifold.isInteriorPoint).2.1⟩
+    hasFDerivAt_normalMetric_zero (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) p
+      BoundarylessManifold.isInteriorPoint⟩
 
 end NormalNeighborhoodTest

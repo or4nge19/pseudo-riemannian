@@ -10,6 +10,8 @@ public import PseudoRiemannian.ToMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ParameterDependence
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
 
 /-!
 # The exponential map of a connection
@@ -24,12 +26,13 @@ elsewhere. No metric enters.
 
 Every geodesic on a preconnected parameter set containing `0` is a restriction of the maximal
 geodesic of its initial velocity, and `γ_v(t) = exp (t v)` (O'Neill, Proposition 3.24 and Lemma
-3.26). The domain of `exp_p` is star-shaped about `0` with no hypothesis at all, and the domain of
-`exp` is open when `M` has no boundary (O'Neill, Corollary 5.4). For a `C^n` connection on a
-`C^{n+2}` manifold with corners, `1 ≤ n ≤ ∞`, `exp` is `C^n` near every vector of its domain whose
-geodesic stays in the interior of `M` on `[0, 1]`, hence on its whole domain without boundary, and
-at an interior point `p` the map `exp_p` is a `C^n` diffeomorphism from a ball around `0` onto a
-neighbourhood of `p` (O'Neill, Proposition 3.30).
+3.26). The domain of `exp_p` is star-shaped about `0` with no hypothesis at all, it contains every
+vector at which `d exp_p` is invertible, and the domain of `exp` is open when `M` has no boundary
+(O'Neill, Corollary 5.4). For a `C^n` connection on a `C^{n+2}` manifold with corners,
+`1 ≤ n ≤ ∞`, `exp` is `C^n` within its whole domain, and `C^n` on a neighbourhood of every vector
+of its domain whose geodesic stays in the interior of `M` on `[0, 1]`; at an interior point `p` the
+map `exp_p` is a `C^n` diffeomorphism from a ball around `0` onto a neighbourhood of `p` (O'Neill,
+Proposition 3.30).
 
 ## Main definitions
 
@@ -50,10 +53,12 @@ neighbourhood of `p` (O'Neill, Proposition 3.30).
 * `CovariantDerivative.starConvex_expDomainAt`, `CovariantDerivative.isOpen_expDomain`,
   `CovariantDerivative.isOpen_expDomain_of_isTangentToBoundary`: the domain of `exp` (O'Neill,
   Corollary 5.4).
-* `CovariantDerivative.eventually_contMDiffAt_exp`, `CovariantDerivative.contMDiffOn_exp`,
-  `CovariantDerivative.continuousOn_exp_of_isTangentToBoundary`: `exp` is `C^n` near the vectors
-  whose geodesic is interior, and on its domain without boundary, and continuous on it when the
-  spray is tangent to the boundary.
+* `CovariantDerivative.mem_expDomainAt_of_isInvertible_mfderiv`: `d exp_p` is singular off the
+  domain of `exp_p`.
+* `CovariantDerivative.contMDiffOn_exp`, `CovariantDerivative.contMDiffOn_expAt`: `exp` and `exp_p`
+  are `C^n` within their domains, boundary and corners included.
+* `CovariantDerivative.eventually_contMDiffAt_exp`: `exp` is `C^n` on a neighbourhood of the
+  vectors whose geodesic is interior on `[0, 1]`.
 * `CovariantDerivative.exp_eq`, `CovariantDerivative.exp_smul_velocity`: `exp` along `C²` curves
   on `ℝ` of zero acceleration.
 * `CovariantDerivative.exists_exp_smul_eq_extChartAt_symm`: the rays of `exp` near the zero
@@ -68,10 +73,9 @@ neighbourhood of `p` (O'Neill, Proposition 3.30).
 The maximal geodesic is read off `maximalIntegralCurve`, the one maximal-flow carrier, so no curve
 is chosen here and the theory of maximal integral curves (uniqueness with corners, the flow domain,
 its regularity) applies to it as it stands. Beats O'Neill (Levi-Civita connections of smooth
-metrics on manifolds without boundary) and TauCeti's `riemannianExp` (Riemannian, `C^∞`, open
-intervals of parameters) by being the exponential map of any connection on the tangent bundle,
-with maximal geodesics that may end on the boundary, `C^n` regularity and a star-shaped domain
-with no hypothesis.
+metrics on manifolds without boundary) by being the exponential map of any connection on the
+tangent bundle, with maximal geodesics that may end on the boundary, `C^n` regularity and a
+star-shaped domain with no hypothesis.
 
 The fibre of `TM` over `p` is the model space `E`, so $\exp_p$ is the map
 `fun w : E ↦ cov.exp ⟨p, w⟩`, and `exp ⟨p, w⟩` is the simp normal form of `expAt p w`
@@ -226,8 +230,8 @@ theorem IsGeodesicOn.subset_geodesicDomain {γ : ℝ → M} {s : Set ℝ} (h : c
 
 /-- **The domain of `exp_p` is star-shaped** about `0` (O'Neill, Corollary 5.4), with no
 hypothesis on the connection or on `M`: rescaling an integral curve of the spray gives one
-(`IsMIntegralCurveOn.smul_comp_mul_add`). Beats O'Neill and TauCeti (smooth metrics, no boundary)
-by needing nothing: corners, non-Hausdorff manifolds and every regularity are allowed. -/
+(`IsMIntegralCurveOn.smul_comp_mul_add`). Beats O'Neill (smooth metrics, no boundary) by needing
+nothing: corners, non-Hausdorff manifolds and every regularity are allowed. -/
 theorem starConvex_expDomainAt (p : M) : StarConvex ℝ 0 (cov.expDomainAt p) := by
   intro w hw a b ha hb hab
   rw [mem_expDomainAt, mem_geodesicDomain] at hw
@@ -239,6 +243,38 @@ theorem starConvex_expDomainAt (p : M) : StarConvex ℝ 0 (cov.expDomainAt p) :=
     by simpa using hso.out h0 h1 ⟨hb, by linarith⟩, ?_, hc.smul_comp_mul_add b 0⟩
   dsimp only
   rw [mul_zero, add_zero, hc0]
+
+/-- **A nonsingular differential forces the domain**: if `d exp_p` is invertible at `w`, then `w`
+is in the domain of `exp_p`. Off that star-shaped domain `exp_p` is constant, equal to `p`, along
+the outward ray `c ↦ c w`, `c ≥ 1`, so its differential kills `w`. No hypothesis on the connection
+or on `M`. -/
+theorem mem_expDomainAt_of_isInvertible_mfderiv {p : M} {w : E}
+    (h : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w).IsInvertible) :
+    (w : TangentSpace I p) ∈ cov.expDomainAt p := by
+  by_contra hw
+  have hout (c : ℝ) (hc : c ∈ Ici (1 : ℝ)) : cov.exp ⟨p, c • w⟩ = p := by
+    refine cov.exp_of_notMem fun hcw ↦ hw ?_
+    have hc0 : 0 < c := zero_lt_one.trans_le hc
+    have hS : StarConvex ℝ (0 : E) (cov.expDomainAt p) := cov.starConvex_expDomainAt p
+    have h1 := hS.smul_mem (hcw : c • w ∈ cov.expDomainAt p) (inv_nonneg.2 hc0.le)
+      (inv_le_one_of_one_le₀ hc)
+    rwa [inv_smul_smul₀ hc0.ne'] at h1
+  have hd : HasMFDerivAt 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) ((1 : ℝ) • w)
+      (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w) := by
+    rw [one_smul]
+    exact (mdifferentiableAt_of_isInvertible_mfderiv h).hasMFDerivAt
+  have hg : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, E) (fun c : ℝ ↦ c • w) 1 ((1 : ℝ →L[ℝ] ℝ).smulRight w) :=
+    hasMFDerivAt_iff_hasFDerivAt.2 ((hasFDerivAt_id (1 : ℝ)).smul_const w)
+  have hc : HasMFDerivWithinAt 𝓘(ℝ) I (fun c : ℝ ↦ cov.exp ⟨p, c • w⟩) (Ici 1) 1 0 :=
+    (hasMFDerivWithinAt_const p (Ici (1 : ℝ)) 1).congr_of_eventuallyEq
+      (eventually_nhdsWithin_of_forall hout) (hout 1 (mem_Ici.2 le_rfl))
+  have heq := (uniqueDiffWithinAt_Ici (1 : ℝ)).uniqueMDiffWithinAt.eq
+    (hd.comp 1 hg).hasMFDerivWithinAt hc
+  have h1 : mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w ((1 : ℝ) • w) = 0 :=
+    DFunLike.congr_fun heq (1 : ℝ)
+  have hw0 : mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w w = 0 :=
+    (congrArg (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w) (one_smul ℝ w)).symm.trans h1
+  exact hw (h.injective (hw0.trans (map_zero _).symm) ▸ cov.zero_mem_expDomainAt p)
 
 end
 
@@ -265,8 +301,8 @@ theorem IsGeodesicOn.eqOn_maximalGeodesic {γ : ℝ → M} {s : Set ℝ} (h : co
     ((eqOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one hs h0 rfl h).2 ht).symm
 
 /-- **The maximal geodesic** is a geodesic on its whole interval with initial velocity `v`
-(O'Neill, Proposition 3.24 (1)), when that interval has two points. It is `{0}` when no geodesic
-leaves `v`, as for a vector pointing out of `M` at a boundary point. -/
+(O'Neill, Proposition 3.24 (1)), when that interval has two points; the hypothesis excludes the
+degenerate interval `{0}`. -/
 theorem isGeodesicOn_maximalGeodesic (v : TangentBundle I M)
     (hv : (cov.geodesicDomain v).Nontrivial) :
     cov.IsGeodesicOn (cov.maximalGeodesic v) (cov.geodesicDomain v) ∧
@@ -323,10 +359,14 @@ theorem maximalGeodesic_smul {v : TangentBundle I M} {a u : ℝ}
     simpa using heq hPu
   exact ⟨hsub hPu, h1.symm⟩
 
-/-- For `a ≠ 0` the parameters of `γ_{a v}` are those of `γ_v` divided by `a`. -/
-theorem mem_geodesicDomain_smul {v : TangentBundle I M} {a : ℝ} (ha : a ≠ 0) {u : ℝ} :
+/-- The parameters of `γ_{a v}` are those of `γ_v` divided by `a`, for every `a`; for `a = 0` both
+sides hold for every `u`. -/
+theorem mem_geodesicDomain_smul {v : TangentBundle I M} {a u : ℝ} :
     u ∈ cov.geodesicDomain ⟨v.proj, a • v.2⟩ ↔ a * u ∈ cov.geodesicDomain v := by
   refine ⟨fun h ↦ ?_, fun h ↦ (cov.maximalGeodesic_smul h).1⟩
+  rcases eq_or_ne a 0 with rfl | ha
+  · rw [zero_mul]
+    exact cov.zero_mem_geodesicDomain v
   have h' : a⁻¹ * (a * u) ∈ cov.geodesicDomain ⟨v.proj, a • v.2⟩ := by
     rwa [inv_mul_cancel_left₀ ha]
   have h'' := (cov.maximalGeodesic_smul (v := ⟨v.proj, a • v.2⟩) h').1
@@ -334,13 +374,14 @@ theorem mem_geodesicDomain_smul {v : TangentBundle I M} {a : ℝ} (ha : a ≠ 0)
   rw [smul_smul, inv_mul_cancel₀ ha, one_smul] at h''
   exact h''
 
-/-- `γ_{a v}(u) = γ_v(a u)` for every parameter `u`, when `a ≠ 0`. -/
-theorem maximalGeodesic_smul_apply {v : TangentBundle I M} {a : ℝ} (ha : a ≠ 0) (u : ℝ) :
+/-- `γ_{a v}(u) = γ_v(a u)` for every `a` and every `u`: both sides are the junk value `π v` when
+`a u` is not a parameter of `γ_v`. -/
+theorem maximalGeodesic_smul_apply {v : TangentBundle I M} (a u : ℝ) :
     cov.maximalGeodesic ⟨v.proj, a • v.2⟩ u = cov.maximalGeodesic v (a * u) := by
   by_cases h : a * u ∈ cov.geodesicDomain v
   · exact (cov.maximalGeodesic_smul h).2
   · rw [cov.maximalGeodesic_of_notMem h,
-      cov.maximalGeodesic_of_notMem (by rwa [cov.mem_geodesicDomain_smul ha])]
+      cov.maximalGeodesic_of_notMem (by rwa [cov.mem_geodesicDomain_smul])]
 
 /-- **`γ_v(t) = exp (t v)`** (O'Neill, Proposition 3.24 with Lemma 3.26): the parameter `t` of the
 maximal geodesic of `v` is reached along the ray of `v`, which lies in the domain of `exp`. -/
@@ -428,7 +469,7 @@ end
 
 end Curve
 
-/-! ### The domain of `exp` is open, and `exp` is `C^n` on it -/
+/-! ### Regularity of `exp` on its domain, and openness without boundary -/
 
 section Open
 
@@ -447,22 +488,62 @@ theorem isOpen_expDomain_of_isTangentToBoundary
   exact (isOpen_maximalIntegralCurveDomain cov.contMDiff_geodesicSpray_one htan).preimage
     ((continuous_const : Continuous fun _ : TangentBundle I M ↦ (1 : ℝ)).prodMk continuous_id)
 
-/-- `exp` is continuous on its domain when the spray is tangent to the boundary of `TM`: it is the
-time-one map of the flow of the spray, continuous on its domain. -/
-theorem continuousOn_exp_of_isTangentToBoundary
-    (htan : Manifold.IsTangentToBoundary cov.geodesicSpray) :
-    ContinuousOn cov.exp cov.expDomain := by
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- **`exp` is `C^n` within its whole domain**, boundary and corners included, for a `C^n`
+connection on a `C^{n+2}` manifold, `1 ≤ n ≤ ∞`: it is the time-one value of the maximal integral
+curve of the spray, `C^n` in the initial vector wherever the curve reaches time `1`
+(`ContMDiffOn.maximalIntegralCurve`). The spray need not be tangent to the boundary, and the
+domain need not be open. -/
+theorem contMDiffOn_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) : ContMDiffOn I.tangent I n cov.exp cov.expDomain := by
+  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
+  have : IsManifold I (n + 1) M := IsManifold.of_le hle
+  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
   have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  exact (FiberBundle.continuous_proj E (TangentSpace I : M → Type _)).comp_continuousOn
-    ((continuousOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one htan).comp
-      ((continuous_const : Continuous fun _ : TangentBundle I M ↦ (1 : ℝ)).prodMk
-        continuous_id).continuousOn fun _ hw ↦ hw)
+  exact (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).comp_contMDiffOn
+    (ContMDiffOn.maximalIntegralCurve (I := I.tangent) (J := I.tangent) hn
+      (cov.contMDiff_geodesicSpray (n := n) (by simp)) contMDiffOn_id (t := 1) fun _ hw ↦ hw)
+
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- `exp_p` is `C^n` within its domain, boundary and corners included. -/
+theorem contMDiffOn_expAt {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) (p : M) :
+    ContMDiffOn 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) :=
+  (cov.contMDiffOn_exp hn).comp
+    (fun w _ ↦ (Bundle.contMDiffAt_fiberInclusion_tangentBundle p w).contMDiffWithinAt)
+    fun _ hw ↦ hw
+
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- `exp` is `C^n` at every vector whose neighbourhood lies in its domain. -/
+theorem contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) {v : TangentBundle I M} (hv : cov.expDomain ∈ 𝓝 v) :
+    ContMDiffAt I.tangent I n cov.exp v :=
+  (cov.contMDiffOn_exp hn).contMDiffAt hv
+
+/-- `exp` is differentiable within its domain. -/
+theorem mdifferentiableOn_exp : MDifferentiableOn I.tangent I cov.exp cov.expDomain := by
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by norm_num; infer_instance
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  exact (cov.contMDiffOn_exp (n := 1) le_rfl).mdifferentiableOn one_ne_zero
+
+/-- `exp_p` is differentiable within its domain. -/
+theorem mdifferentiableOn_expAt (p : M) :
+    MDifferentiableOn 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) := by
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by norm_num; infer_instance
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  exact (cov.contMDiffOn_expAt (n := 1) le_rfl p).mdifferentiableOn one_ne_zero
+
+/-- `exp` is continuous on its domain, boundary and corners included. -/
+theorem continuousOn_exp : ContinuousOn cov.exp cov.expDomain :=
+  cov.mdifferentiableOn_exp.continuousOn
 
 omit [ContMDiffCovariantDerivative cov 1] in
 /-- `exp` is `C^n` near every vector `v` of its domain whose geodesic stays in the interior of `M`
 on `[0, 1]`, for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n ≤ ∞`; in
-particular the domain of `exp` is a neighbourhood of `v`. The geodesic may not touch the boundary:
-a `C^n` dependence there needs a `C^n` extension of the spray across the model range. -/
+particular the domain of `exp` is a neighbourhood of `v`. Within the domain no interiority is
+needed (`CovariantDerivative.contMDiffOn_exp`). -/
 theorem eventually_contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
     [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {v : TangentBundle I M}
     (hv : v ∈ cov.expDomain)
@@ -488,8 +569,7 @@ theorem eventually_contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
 variable [BoundarylessManifold I M]
 
 /-- **The domain of `exp` is open** (O'Neill, Corollary 5.4), for a `C¹` connection on a Hausdorff
-`C³` manifold without boundary. The boundary has to be excluded: on a closed flat half-plane the
-domain of `exp_p` at an interior point `p` is a closed half-plane. -/
+`C³` manifold without boundary. -/
 theorem isOpen_expDomain : IsOpen cov.expDomain :=
   cov.isOpen_expDomain_of_isTangentToBoundary (Manifold.isTangentToBoundary_of_boundaryless _)
 
@@ -502,22 +582,6 @@ theorem isOpen_geodesicDomain (v : TangentBundle I M) : IsOpen (cov.geodesicDoma
   exact (isOpen_maximalIntegralCurveDomain cov.contMDiff_geodesicSpray_one
     (Manifold.isTangentToBoundary_of_boundaryless _)).preimage
       (continuous_id.prodMk (continuous_const : Continuous fun _ : ℝ ↦ v))
-
-omit [ContMDiffCovariantDerivative cov 1] in
-/-- `exp` is `C^n` on its domain for a `C^n` connection on a `C^{n+2}` manifold without boundary,
-`1 ≤ n ≤ ∞`. Beats O'Neill and TauCeti (smooth) by its regularity and its connection. -/
-theorem contMDiffOn_exp {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
-    (hn : 1 ≤ n) : ContMDiffOn I.tangent I n cov.exp cov.expDomain := by
-  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
-  have : IsManifold I (n + 1) M := IsManifold.of_le hle
-  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
-  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
-    TangentBundle.contMDiffVectorBundle
-  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  have hflow := contMDiffOn_maximalIntegralCurve (I := I.tangent) (M := TangentBundle I M) hn
-    (cov.contMDiff_geodesicSpray (n := n) (by simp))
-  exact (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).comp_contMDiffOn
-    (hflow.comp ((contMDiff_const (c := (1 : ℝ))).prodMk contMDiff_id).contMDiffOn fun _ hw ↦ hw)
 
 end
 
