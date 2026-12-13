@@ -5,9 +5,30 @@ Copyright (c) 2025 Patrick Massot. All rights reserved.
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Copyright (c) 2026 Myeongjin Kang. All rights reserved.
 Copyright (c) 2026 Matteo Cipollina. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Released under Apache 2.0 license as described in the file LICENSE, except the declarations copied
+from `Geometry/Manifold/VectorField/LieBracket.lean` and
+`Geometry/Manifold/VectorBundle/CovariantDerivative/Curvature/Basic.lean`, which are released under
+the MIT license, Copyright (c) 2026 Myeongjin Kang and Matteo Cipollina, with the notice below.
 Authors: Sébastien Gouëzel, Yury Kudryashov, Floris van Doorn, Patrick Massot, Michael Rothgang,
   Heather Macbeth, Myeongjin Kang, Matteo Cipollina
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 -/
 module
 
@@ -98,25 +119,33 @@ indices `n : ℕ∞ω` include `∞` and `ω`.
   metric-compatible connection `∇`, so it is a statement about the metric alone. It holds in
   every dimension and signature for a metric with a `C¹` Levi-Civita connection, which
   `levi_civita` supplies for a `C²` metric on a `C³` manifold; O'Neill states the equation on a
-  smooth four-dimensional spacetime, with `Λ = 0` and `κ = 8π`.
-* `stokes` (Bourbaki 11.2.3 (ii) and 11.3.4). Let `A ⊆ M` be locally polyhedral at every point of
-  `A ∩ K` off a set `Z` whose chart images are `H^k`-null, with `K` closed and `A ∩ K` compact, on
-  a `C²` manifold of dimension `k + 1`. Let `σ` be a `k`-form with values in a real normed space
-  `W`, vanishing off `K` and `C¹` at the points of `A ∩ K`, and let `o` be an orientation of an
-  open `U ⊇ A ∩ K` that is Hausdorff. If `f : M₀ → M` is an injective `C¹` parametrization of the
-  regular boundary `∂A` near `K`, up to an `H^k`-null set, and the orientation `o₀` of `M₀` is
-  outward-first, then `∫_A dσ = ∫_{M₀} f^* σ`, both sides integrals of densities against the
-  orientations, provided the right side is integrable. Bourbaki asks `M` Hausdorff, oriented and
-  without boundary, `A` locally polyhedral at every point and `σ` of class `C¹` everywhere.
+  spacetime, a smooth time-oriented four-dimensional Lorentz manifold, with `Λ = 0` and `κ = 8π`.
+* `stokes` (Bourbaki 11.3.4), for twisted forms, so no orientation is assumed. Let `A ⊆ M` be
+  locally polyhedral at the points of `A ∩ K` off a set `Z` whose chart images are `H^k`-null, with
+  `K` closed and `A ∩ K` compact, on a `C²` manifold with corners of dimension `k + 1`. Let `η` be
+  a twisted `k`-form with values in a real normed space `W`, vanishing off `K` and `C¹` at the
+  points of `A ∩ K`, and let an open `U ⊇ A ∩ K` be Hausdorff. Read the boundary along a map
+  `f : M₀ → M` from a `k`-manifold, `C¹` and injective at the points of `f ⁻¹' K`, landing in the
+  regular boundary `∂A` and covering `∂A ∩ K` up to an `H^k`-null set, with outward-first
+  orientations off a null set. Then `dη` is integrable over every `B` between the interior of `A`
+  and `A`, with the same integral; the boundary side is integrable when `A` is polyhedral at every
+  point of `A ∩ K`; and when it is integrable, `∫_A dη = ∫_{M₀} f^* η`. Integrals are Bochner
+  integrals, `0` for an incomplete `W`. Bourbaki asks `M` Hausdorff and without boundary, `A`
+  locally polyhedral at every point and `η` of class `C¹` everywhere. On an open set oriented by
+  `o`, an ordinary form `σ` is the twisted form equal to `± σ` according to `o`, which gives
+  `∫_A dσ = ∫_{∂A} σ` (11.2.3 (ii)).
 * `orientable_iff_volume_form` (Bourbaki 10.2.4). A Hausdorff, `σ`-compact `C^∞` manifold with
   corners of dimension `n` has an orientation (`Manifold.IsOrientationOn I o univ`) if and only if
   it carries a nowhere-vanishing `C^∞` `n`-form.
-* `index_locally_constant` (O'Neill 3.1). The index of a `C^n` metric (the dimension of a maximal
-  negative definite subspace of `T_x M`) is locally constant on a `C¹` manifold, for every `n`,
-  `0` included, and every model space. O'Neill assumes a constant index as part of the definition
-  of a metric.
+* `index_locally_constant` (Sylvester's law of inertia in families). On a vector bundle over any
+  topological space, a fibrewise nondegenerate symmetric form that is a continuous section of the
+  bundle of bilinear forms has a locally constant index, the largest dimension of a negative
+  definite subspace of the fibre; on a manifold this applies to the tangent bundle of a metric of
+  any regularity. In infinite dimension the index is `0` by definition and the statement is empty.
+  O'Neill assumes a constant index in the definition of a metric (3.1), and observes for a smooth
+  metric that it is superfluous on a connected manifold (Exercise 3.10 (b)).
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The proofs in `Solution.lean` use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## The definitions
 
@@ -124,8 +153,8 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
   continuous conjugate-symmetric sesquilinear form `pseudoInnerSL` that is nondegenerate.
 * `PseudoInnerProductSpace.flatEquiv`, `sharpEquiv`, `sharpL`: the musical isomorphisms
   `v ↦ ⟪v, ·⟫` and their inverse in finite dimension, which raise indices.
-* `PseudoInnerProductSpace.index`, `PseudoRiemannian.index`: the negative index of inertia
-  (`QuadraticMap.sigNeg` of `v ↦ ⟪v, v⟫`) of a space and of the metric at a point.
+* `PseudoInnerProductSpace.index`: the negative index of inertia, `QuadraticMap.sigNeg` of
+  `v ↦ ⟪v, v⟫`, and `0` in infinite dimension.
 * `IsContMDiffPseudoRiemannianBundle I n F V`: the fibrewise forms of a vector bundle are a `C^n`
   section of the bundle of bilinear forms.
 * `CovariantDerivative.curvature`: `R(X, Y)σ = ∇_X ∇_Y σ - ∇_Y ∇_X σ - ∇_[X, Y] σ`, the negative
@@ -147,6 +176,9 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
   support into chart pieces (`Manifold.IsChartPartition`), and `0` unless `ρ` is integrable
   (`Manifold.DensityIntegrable`). `DifferentialForm.orientedDensity o σ` is the density
   `b ↦ (o x).frameSign b • σ x b` of a top form against a pointwise orientation (10.4.3).
+  `DifferentialForm.twistedExtDeriv` is the exterior derivative of a twisted form, a form-valued
+  function odd in the orientation, read with the orientation carried by the sign of the chart
+  transition (10.3.4).
 * `Manifold.IsOrientationOn I o U`: a pointwise orientation of the tangent spaces whose sign
   against every chart frame is continuous on `U` (Bourbaki 10.2.3).
 * `Manifold.IsLocallyPolyhedralAt I n A x` (Bourbaki 11.3.1): a `C^n` map `M → E`, injective on a
@@ -169,19 +201,23 @@ differentiability of pairings, and the like. None of them is a hypothesis of a t
 
 ## Not stated here yet
 
-* The action principle: the relative Einstein–Hilbert action of a `C²` metric is stationary
-  exactly at solutions of the vacuum equation, with no integrability or orientation. It is added
-  once its integration layer is retyped onto densities.
+* The action principle (`PseudoRiemannian.action_stationary_vacuum_iff` and its versions with
+  matter): on a Hausdorff `C³` manifold without boundary of dimension `k + 1` with a `C²` metric,
+  the relative Einstein–Hilbert action is stationary under every compactly supported `C²`
+  symmetric variation exactly at solutions of the vacuum equation `G + Λ g = 0` (with matter, of
+  `G + Λ g = κ T`). It is added once its integration layer is retyped onto densities.
 * The twice-contracted Bianchi identity `div G = 0` and conservation `div T = 0` for a solution
-  with `κ ≠ 0` (O'Neill 12.2), proved in the library: the divergence passes through the induced
-  connection on `Hom(TM, Hom(TM, ℝ))`, whose proofs create module-private auxiliary lemmas, which a
-  copy cannot reproduce.
-* The Gauss lemma (O'Neill 5.1) on the whole domain of `exp_p`, corners included, proved in the
-  library. The exponential map's definitions abstract the same instance proofs
-  (`IsTopologicalAddGroup`, `ContinuousSMul` of the fibres) as the curvature and the differential
-  forms, each in its own module; one file shares them, so a copy cannot reproduce both.
-* The causal plainness of Lipschitz metrics (Chruściel–Grant), proved in the library; a proof in
-  its closure creates module-private auxiliary lemmas.
+  with `κ ≠ 0` (O'Neill 12.2), proved in the library. The divergence passes through the induced
+  connection on `Hom(TM, Hom(TM, ℝ))`, whose proofs create module-private auxiliary lemmas, and
+  the copy of a module-private name cannot coincide with it.
+* The Gauss lemma (O'Neill 5.1) within the domain of `exp_p`, along the directions into which the
+  domain extends, corners included, proved in the library. Measured: copied into one file, the
+  definitions of the exponential map reuse the abstracted instance proofs
+  (`IsTopologicalAddGroup`, `ContinuousSMul` of the fibres) that `DifferentialForm.chartRepr` and
+  `CovariantDerivative.ricci` create, where each library module creates its own.
+* The causal plainness of the cone structure of a time orientation of a Lorentzian metric whose
+  chart components are locally Lipschitz, on a manifold without boundary (Chruściel–Grant),
+  proved in the library; a proof in its closure creates module-private auxiliary lemmas.
 * TODO: Penrose's singularity theorem (1965).
 -/
 
@@ -617,6 +653,17 @@ def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     Π x : M, (Fin n → TangentSpace I x) → W :=
   fun x b ↦ (o x).frameSign b • σ x b
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
+(Bourbaki, *Variétés* 10.3.4): at `x`, carry `o` to nearby points by the sign of the preferred
+chart transition and differentiate the ordinary form so obtained. -/
+def DifferentialForm.twistedExtDeriv [IsManifold I 1 M] {k : ℕ}
+    (η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x)
+    (x : M) (o : Orientation ℝ E (Fin n)) :
+    TangentSpace I x [⋀^Fin (k + 1)]→L[ℝ] Trivial M W x :=
+  DifferentialForm.extDeriv I
+    (fun y ↦ η y (if 0 < (tangentCoordChange I x y y).det then o else -o)) x
+
 /-- An *orientation on `U`* (Bourbaki, *Variétés* 10.2.3): a pointwise linear orientation whose
 sign against every chart frame is continuous on the chart over `U`. `U = univ` is an orientation
 of `M`. -/
@@ -657,103 +704,6 @@ def Manifold.regularBoundary (n : WithTop ℕ∞) (A : Set M) : Set M :=
 
 end Polyhedral
 end
-end
-
--- From `Geometry/Manifold/VectorBundle/PseudoRiemannian.lean`.
-
-@[expose] public section
-open Bundle ContinuousLinearMap ENat Filter Module Set
-open scoped Manifold Topology ContDiff
-
-section
-variable
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n n' : ℕ∞ω}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
-  [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
-  [∀ x, PseudoInnerProductSpace ℝ (E x)]
-  [FiberBundle F E] [VectorBundle ℝ F E]
-
-variable (IB n F E) in
-/-- A real vector bundle whose fibres carry a pseudo-inner product is *`C^n` pseudo-Riemannian*
-if the form depends `C^n` on the base point. As for `IsContMDiffRiemannianBundle`, this is the
-existence of a `C^n` section of the bundle of bilinear forms which agrees with the fibrewise
-form. -/
-class IsContMDiffPseudoRiemannianBundle : Prop where
-  exists_contMDiff : ∃ g : ∀ x : B, E x →L[ℝ] E x →L[ℝ] ℝ,
-    ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
-      (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (g b))
-    ∧ ∀ (x : B) (v w : E x), pseudoInner ℝ v w = g x v w
-
-end
-
-section Pairing
-variable
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n : ℕ∞ω}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
-  [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
-  [∀ x, PseudoInnerProductSpace ℝ (E x)]
-  [FiberBundle F E] [VectorBundle ℝ F E]
-  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
-  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  {b : M → B} {v w : ∀ x, E (b x)} {s : Set M} {x : M}
-section MDifferentiable
-variable [h : IsContMDiffPseudoRiemannianBundle IB 1 F E]
-
-/-- The pairing of two differentiable maps into the same fibres of a `C^1` pseudo-Riemannian
-bundle is differentiable. -/
-lemma MDifferentiableWithinAt.pseudoInner_bundle
-    (hv : MDiffAt[s] (fun m ↦ (v m : TotalSpace F E)) x)
-    (hw : MDiffAt[s] (fun m ↦ (w m : TotalSpace F E)) x) :
-    MDiffAt[s] (fun m ↦ pseudoInner ℝ (v m) (w m)) x := by
-  obtain ⟨g, hg, hgE⟩ := h.exists_contMDiff
-  simp only [hgE]
-  have hb : MDiffAt[s] b x := ((mdifferentiableWithinAt_totalSpace ..).mp hv).1
-  have hgvw : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ))
-      (fun m ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial B ℝ) (b m) (g (b m) (v m) (w m))) s x :=
-    MDifferentiableWithinAt.clm_bundle_apply₂ (F₁ := F) (F₂ := F)
-      (MDifferentiableAt.comp_mdifferentiableWithinAt x
-        (hg.mdifferentiableAt one_ne_zero) hb) hv hw
-  exact ((mdifferentiableWithinAt_totalSpace ..).mp hgvw).2
-
-/-- The pairing of two differentiable maps into the same fibres of a `C^1` pseudo-Riemannian
-bundle is differentiable. -/
-lemma MDifferentiableAt.pseudoInner_bundle
-    (hv : MDiffAt (fun m ↦ (v m : TotalSpace F E)) x)
-    (hw : MDiffAt (fun m ↦ (w m : TotalSpace F E)) x) :
-    MDiffAt (fun m ↦ pseudoInner ℝ (v m) (w m)) x :=
-  MDifferentiableWithinAt.pseudoInner_bundle hv hw
-
-end MDifferentiable
-end Pairing
-end
-
--- From `Geometry/Manifold/PseudoRiemannian/Basic.lean`.
-
-@[expose] public section
-open Bundle Module
-open scoped Manifold ContDiff
-
-namespace PseudoRiemannian
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-
-variable (I) in
-/-- The index of the metric at `x`: the largest dimension of a subspace of the tangent space on
-which the metric is negative definite. It is `0` if the model is infinite-dimensional. -/
-noncomputable def index (x : M) : ℕ := PseudoInnerProductSpace.index (TangentSpace I x)
-
-variable [IsManifold I 1 M]
-end PseudoRiemannian
-
 end
 
 -- From `Geometry/Manifold/VectorField/Pullback.lean`.
@@ -1201,6 +1151,81 @@ theorem curvature_smul_section (hf : CMDiffAt 2 f x) (hσ : CMDiffAt 2 (T% σ) x
 
 end Tensoriality
 end CovariantDerivative
+end
+
+-- From `Geometry/Manifold/VectorBundle/PseudoRiemannian.lean`.
+
+@[expose] public section
+open Bundle ContinuousLinearMap ENat Filter Module Set
+open scoped Manifold Topology ContDiff
+
+section
+variable
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n n' : ℕ∞ω}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
+  [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+  [∀ x, PseudoInnerProductSpace ℝ (E x)]
+  [FiberBundle F E] [VectorBundle ℝ F E]
+
+variable (IB n F E) in
+/-- A real vector bundle whose fibres carry a pseudo-inner product is *`C^n` pseudo-Riemannian*
+if the form depends `C^n` on the base point. As for `IsContMDiffRiemannianBundle`, this is the
+existence of a `C^n` section of the bundle of bilinear forms which agrees with the fibrewise
+form. -/
+class IsContMDiffPseudoRiemannianBundle : Prop where
+  exists_contMDiff : ∃ g : ∀ x : B, E x →L[ℝ] E x →L[ℝ] ℝ,
+    ContMDiff IB (IB.prod 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ)) n
+      (fun b ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ) b (g b))
+    ∧ ∀ (x : B) (v w : E x), pseudoInner ℝ v w = g x v w
+
+end
+
+section Pairing
+variable
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n : ℕ∞ω}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
+  [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+  [∀ x, PseudoInnerProductSpace ℝ (E x)]
+  [FiberBundle F E] [VectorBundle ℝ F E]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+  {b : M → B} {v w : ∀ x, E (b x)} {s : Set M} {x : M}
+section MDifferentiable
+variable [h : IsContMDiffPseudoRiemannianBundle IB 1 F E]
+
+/-- The pairing of two differentiable maps into the same fibres of a `C^1` pseudo-Riemannian
+bundle is differentiable. -/
+lemma MDifferentiableWithinAt.pseudoInner_bundle
+    (hv : MDiffAt[s] (fun m ↦ (v m : TotalSpace F E)) x)
+    (hw : MDiffAt[s] (fun m ↦ (w m : TotalSpace F E)) x) :
+    MDiffAt[s] (fun m ↦ pseudoInner ℝ (v m) (w m)) x := by
+  obtain ⟨g, hg, hgE⟩ := h.exists_contMDiff
+  simp only [hgE]
+  have hb : MDiffAt[s] b x := ((mdifferentiableWithinAt_totalSpace ..).mp hv).1
+  have hgvw : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ))
+      (fun m ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial B ℝ) (b m) (g (b m) (v m) (w m))) s x :=
+    MDifferentiableWithinAt.clm_bundle_apply₂ (F₁ := F) (F₂ := F)
+      (MDifferentiableAt.comp_mdifferentiableWithinAt x
+        (hg.mdifferentiableAt one_ne_zero) hb) hv hw
+  exact ((mdifferentiableWithinAt_totalSpace ..).mp hgvw).2
+
+/-- The pairing of two differentiable maps into the same fibres of a `C^1` pseudo-Riemannian
+bundle is differentiable. -/
+lemma MDifferentiableAt.pseudoInner_bundle
+    (hv : MDiffAt (fun m ↦ (v m : TotalSpace F E)) x)
+    (hw : MDiffAt (fun m ↦ (w m : TotalSpace F E)) x) :
+    MDiffAt (fun m ↦ pseudoInner ℝ (v m) (w m)) x :=
+  MDifferentiableWithinAt.pseudoInner_bundle hv hw
+
+end MDifferentiable
+end Pairing
 end
 
 -- From `Geometry/Manifold/VectorBundle/PseudoRiemannian/Flat.lean`.
@@ -1868,7 +1893,7 @@ every torsion-free metric-compatible connection `∇` is `C^n`, and `∇_X Y` is
 point where `Y` is differentiable (a Mathlib connection is unconstrained on fields that are not).
 The `C²` manifold and the `C¹` metric are implied by the `C^{n+2}` manifold and the `C^{n+1}`
 metric; the definitions need them to be stated. O'Neill takes a smooth metric of constant index on
-a manifold without boundary, and does not state the regularity of the connection. -/
+a manifold without boundary, where connections are smooth by definition. -/
 theorem levi_civita {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
@@ -1892,7 +1917,10 @@ the Einstein tensor `G = Ric - (scal / 2) g` of every `C¹` torsion-free metric-
 `∇`. The metric is `C¹`, of any signature and dimension, on a Hausdorff `C²` manifold with corners
 with a `C²` tangent bundle, and its Levi-Civita connection is `C¹`, the regularity at which its
 curvature is defined; `levi_civita` provides this connection for a `C²` metric on a `C³` manifold.
-O'Neill states `G = 8πT` on a smooth four-dimensional Lorentzian manifold. -/
+The regularity of `∇` follows from that of the metric's connection, since the two agree on
+differentiable fields; it is a hypothesis because `G_∇` is defined with it.
+O'Neill states `G = 8πT` on a spacetime, a smooth time-oriented four-dimensional Lorentz
+manifold. -/
 theorem einstein_equation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
@@ -1910,17 +1938,23 @@ theorem einstein_equation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   sorry
 
 open Classical in
-/-- **Stokes's formula** (Bourbaki, *Variétés* 11.2.3 (ii) and 11.3.4): `∫_A dσ = ∫_{∂A} σ`.
-Here `M` is a `C²` manifold with corners of dimension `k + 1`; `A ⊆ M` is locally polyhedral at
-the points of `A ∩ K` off a set `Z` whose chart images are `H^k`-null, `K` is closed and `A ∩ K` is
-compact; `σ` is a `k`-form with values in a real normed space `W`, vanishing off `K` and `C¹` at
-the points of `A ∩ K`; `o` orients an open Hausdorff `U ⊇ A ∩ K`. The boundary side is read along
-an injective map `f : M₀ → M`, `C¹` at the points of `f ⁻¹' K`, onto the regular boundary `∂A`
-near `K` up to an `H^k`-null set, with an orientation `o₀` of the `k`-manifold `M₀` that is
-outward-first off a null set `N`: `o₀` at `y` is `o` at `f y` with an outward vector put first.
-If `f^* σ` is integrable against `o₀`, the integral of `dσ` over `A` against `o` equals it.
-Bourbaki asks `M` Hausdorff, oriented and without boundary, `A` locally polyhedral at every point
-and `σ` of class `C¹` on all of `M`. -/
+/-- **Stokes's formula** (Bourbaki, *Variétés* 11.3.4), for twisted forms, so that no orientation
+is assumed. `M` is a `C²` manifold with corners of dimension `k + 1`; `A ⊆ M` is locally polyhedral
+at the points of `A ∩ K` off a set `Z` whose chart images are `H^k`-null, `K` is closed and `A ∩ K`
+is compact; `η` is a twisted `k`-form (odd in the orientation) with values in a real normed space
+`W`, vanishing off `K` and `C¹` at the points of `A ∩ K`; an open `U ⊇ A ∩ K` is Hausdorff. The
+boundary is read along a map `f : M₀ → M` from a `k`-manifold, `C¹` at the points of `f ⁻¹' K` and
+injective on it, which lands in the regular boundary `∂A` there and covers `∂A ∩ K` up to an
+`H^k`-null set; off a null set of `M₀`, `ĩ y` sends each orientation of `T_y M₀` to the
+orientation of `T_{f y} M` obtained by putting an outward vector first. Densities are read
+against arbitrary pointwise orientations `o`, `o₀`. Then
+1. `dη` is integrable over every `B` between the interior of `A` and `A`, with the same integral;
+2. when `A` is polyhedral at every point of `A ∩ K`, the boundary side is integrable;
+3. when the boundary side is integrable, `∫_A dη = ∫_{M₀} f^* η`.
+Integrals are Bochner integrals, so both sides are `0` when `W` is not complete. Bourbaki asks `M`
+Hausdorff and without boundary, `A` locally polyhedral at every point and `η` of class `C¹` on all
+of `M`. On an open set oriented by `o`, an ordinary form `σ` is the twisted form `η x o' = ± σ x`
+according as `o' = o x`, which gives `∫_A dσ = ∫_{∂A} σ` (11.2.3 (ii)). -/
 theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
@@ -1932,31 +1966,43 @@ theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
     {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
     [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
     {A K Z : Set M} (hK : IsClosed K)
-    {σ : Π x : M, TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x} (hσK : ∀ x ∉ K, σ x = 0)
+    {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
+    (hodd : ∀ x o, η x (-o) = -η x o) (hηK : ∀ x ∉ K, η x = 0)
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x) (hc : IsCompact (A ∩ K))
     (hZ : ∀ x₀ : M, Measure.hausdorffMeasure (k : ℝ)
       (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
-    (hσ : ∀ x ∈ A ∩ K, ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] W)) 1
-      (fun x ↦ TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] W) x (σ x)) x)
+    (hη : ∀ x ∈ A ∩ K, ∃ o : Orientation ℝ E (Fin (k + 1)),
+      ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] W)) 1 (fun y ↦ TotalSpace.mk'
+        (E [⋀^Fin k]→L[ℝ] W) y (η y (if 0 < (tangentCoordChange I x y y).det then o else -o))) x)
     {U : Set M} (hU : IsOpen U) (hUD : A ∩ K ⊆ U) [T2Space U]
-    {o : M → Orientation ℝ E (Fin (k + 1))} (ho : Manifold.IsOrientationOn I o U)
     {f : M₀ → M} (hf : ∀ y, f y ∈ K → ContMDiffAt I₀ I 1 f y) (hfi : InjOn f (f ⁻¹' K))
     (hfr : ∀ y, f y ∈ K → f y ∈ Manifold.regularBoundary I 1 A)
     (hcov : ∀ x₀ : M, Measure.hausdorffMeasure (k : ℝ) (extChartAt I x₀ ''
       ((Manifold.regularBoundary I 1 A ∩ K) \ range f ∩ (extChartAt I x₀).source)) = 0)
-    {o₀ : M₀ → Orientation ℝ E₀ (Fin k)}
+    {ĩ : M₀ → Orientation ℝ E₀ (Fin k) → Orientation ℝ E (Fin (k + 1))}
     (hout : ∃ N : Set M₀, (∀ y₀ : M₀, Measure.addHaar
       ((extChartAt I₀ y₀).target ∩ (extChartAt I₀ y₀).symm ⁻¹' N) = 0) ∧
-      ∀ y, f y ∈ K → y ∉ N → ∀ (u : E) (w : Fin k → E₀),
+      ∀ y, f y ∈ K → y ∉ N → ∀ ξ (u : E) (w : Fin k → E₀),
         (∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), extChartAt I (f y) (f y) + t • v ∉
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
-        (o₀ y).frameSign w = (o (f y)).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
-    (hbi : Manifold.DensityIntegrable I₀
-      (DifferentialForm.orientedDensity I₀ o₀ (DifferentialForm.pullback I₀ I f σ))) :
-    Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
-        if x ∈ A then DifferentialForm.extDeriv I σ x else 0) =
-      Manifold.densityIntegral I₀
-        (DifferentialForm.orientedDensity I₀ o₀ (DifferentialForm.pullback I₀ I f σ)) :=
+        ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
+    (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) :
+    (∀ B : Set M, interior A ⊆ B → B ⊆ A →
+      Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
+        if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) ∧
+      Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
+          if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) =
+        Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
+          if x ∈ A then DifferentialForm.twistedExtDeriv I η x (o x) else 0)) ∧
+    ((∀ x ∈ A ∩ K, Manifold.IsLocallyPolyhedralAt I 1 A x) →
+      Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
+        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y)) ∧
+    (Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
+        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) →
+      Manifold.densityIntegral I (DifferentialForm.orientedDensity I o fun x ↦
+          if x ∈ A then DifferentialForm.twistedExtDeriv I η x (o x) else 0) =
+        Manifold.densityIntegral I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
+          DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y)) :=
   sorry
 
 /-- **Orientable iff a volume form exists** (Bourbaki, *Variétés* 10.2.4): a Hausdorff,
@@ -1971,17 +2017,25 @@ theorem orientable_iff_volume_form {E : Type*} [NormedAddCommGroup E] [NormedSpa
       ∃ μ : DifferentialForm (M := M) I ℝ n ∞, ∀ x, μ x ≠ 0 :=
   sorry
 
-/-- **The index of a pseudo-Riemannian metric is locally constant**: on a `C¹` manifold with
-corners, the index of a `C^n` metric at `x`, the largest dimension of a subspace of `T_x M` on which
-the metric is negative definite, is locally constant in `x`, for every `n`, `0` included, and every
-model space (the index is `0` in infinite dimension). O'Neill (Definition 3.1) assumes a constant
-index as part of the definition of a metric tensor. -/
-theorem index_locally_constant {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] [IsManifold I 1 M] (n : ℕ∞ω)
-    [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] :
-    IsLocallyConstant (PseudoRiemannian.index I : M → ℕ) :=
+/-- **The index of a pseudo-Riemannian metric is locally constant** (Sylvester's law of inertia
+in families): on a vector bundle `E` over any topological space, a fibrewise nondegenerate
+symmetric form that is a continuous section of the bundle of bilinear forms has a locally constant
+index, the largest dimension of a negative definite subspace of the fibre. Nothing is assumed of
+the base, and the metric is only continuous. On a manifold this applies to the tangent bundle of a
+metric of any regularity. In infinite dimension the index is `0` by definition, and the statement
+is empty there. O'Neill assumes a constant index in the definition of a metric tensor
+(Definition 3.1) and observes, for a smooth metric, that a connected manifold makes the assumption
+superfluous (Exercise 3.10 (b)). -/
+theorem index_locally_constant {B : Type*} [TopologicalSpace B]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
+    [∀ x, TopologicalSpace (E x)] [∀ x, AddCommGroup (E x)] [∀ x, Module ℝ (E x)]
+    [∀ x, PseudoInnerProductSpace ℝ (E x)] [FiberBundle F E] [VectorBundle ℝ F E]
+    (g : ∀ x : B, E x →L[ℝ] E x →L[ℝ] ℝ)
+    (hg : Continuous fun x ↦ TotalSpace.mk' (F →L[ℝ] F →L[ℝ] ℝ)
+      (E := fun y ↦ E y →L[ℝ] E y →L[ℝ] ℝ) x (g x))
+    (hgE : ∀ (x : B) (v w : E x), pseudoInner ℝ v w = g x v w) :
+    IsLocallyConstant fun x ↦ PseudoInnerProductSpace.index (E x) :=
   sorry
 
 end Statements

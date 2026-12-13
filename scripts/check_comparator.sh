@@ -9,8 +9,10 @@
 # `import Challenge` and under `import Solution`: a listed theorem is recorded by its universe
 # parameters and type and not entered, every other constant whole (kind, universe parameters, type,
 # value, reducibility hints, safety, inductive data), continuing through its type and value. The
-# two records must be identical. Terms are compared by hash, which ignores binder names as the
-# judge's `Expr` equality does. Run after `lake build Challenge Solution`.
+# two records must be identical, and each theorem of Solution may use only the permitted axioms.
+# Terms are compared by hash, which ignores binder names as the judge's `Expr` equality does, so
+# this is a preliminary check; the judge is the certificate. Run after
+# `lake build Challenge Solution`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
@@ -47,10 +49,24 @@ elab "#walk" : command => do
   let env ← getEnv
   let some outPath ← IO.getEnv "WALK_OUT" | throwError "walk: set WALK_OUT"
   let config ← IO.FS.readFile "comparator.json"
-  let targets ← match Json.parse config >>= (·.getObjVal? "theorem_names") >>= (·.getArr?) with
-    | .ok arr => pure (arr.filterMap fun j => (j.getStr?).toOption.map String.toName)
+  let names ← match Json.parse config >>= (·.getObjVal? "theorem_names") >>= (·.getArr?) with
+    | .ok arr => pure arr
     | .error e => throwError "walk: comparator.json: {e}"
+  let targets ← names.mapM fun j => match j.getStr? with
+    | .ok s => pure s.toName
+    | .error _ => throwError "walk: comparator.json: a theorem name is not a string"
   let targetSet : Std.HashSet Name := targets.foldl (·.insert ·) {}
+  if targets.isEmpty || targetSet.size != targets.size then
+    throwError "walk: comparator.json must list distinct theorem names"
+  -- On the Solution side, each theorem may use only the permitted axioms, as the judge requires.
+  if (← IO.getEnv "CHECK_AXIOMS") == some "1" then
+    let permitted ← match Json.parse config >>= (·.getObjVal? "permitted_axioms") >>= (·.getArr?)
+      with
+      | .ok arr => pure (arr.filterMap fun j => (j.getStr?).toOption.map String.toName)
+      | .error e => throwError "walk: comparator.json: {e}"
+    for t in targets do
+      for a in ← collectAxioms t do
+        unless permitted.contains a do throwError "walk: {t} uses the axiom {a}"
   let mut seen : Std.HashSet Name := {}
   let mut stack : Array Name := targets
   let mut rows : Array String := #[]
@@ -86,7 +102,9 @@ elab "#walk" : command => do
 LEAN
 for side in Challenge Solution; do
   { echo "import $side"; cat "$tmp/walk.lean"; } > "$tmp/$side.lean"
-  WALK_OUT="$tmp/$side.txt" lake env lean "$tmp/$side.lean" > "$tmp/$side.log" 2>&1 || {
+  check=""; [ "$side" = Solution ] && check=1
+  CHECK_AXIOMS=$check WALK_OUT="$tmp/$side.txt" lake env lean "$tmp/$side.lean" \
+    > "$tmp/$side.log" 2>&1 || {
     echo "FAIL: the walk did not run under import $side"; cat "$tmp/$side.log"; exit 1; }
 done
 if grep -q $'\tMISSING' "$tmp/Challenge.txt" "$tmp/Solution.txt"; then
@@ -96,7 +114,7 @@ if grep -q $'\tMISSING' "$tmp/Challenge.txt" "$tmp/Solution.txt"; then
 fi
 if diff -q "$tmp/Challenge.txt" "$tmp/Solution.txt" > /dev/null; then
   echo "comparator walk: $(wc -l < "$tmp/Challenge.txt" | tr -d ' ') constants identical by name," \
-    "$(grep -c $'\ttarget\t' "$tmp/Challenge.txt") theorems by type"
+    "$(grep -c $'\ttarget\t' "$tmp/Challenge.txt") theorems by type, Solution axioms permitted"
 else
   echo "FAIL: the constants reached from the theorems differ between Challenge and Solution"
   diff "$tmp/Challenge.txt" "$tmp/Solution.txt" | head -60
