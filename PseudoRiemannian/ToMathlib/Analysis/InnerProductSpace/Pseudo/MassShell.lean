@@ -28,15 +28,15 @@ spacelike hyperplane containing `q` restores the determinant, and orthogonal fut
 are connected through a third one. In dimension `2` the light cone has two orbits, the two null
 rays (`Counterexample.MassShell`), and in dimension `1` it is empty.
 
-The reflection `reflection hu` in the hyperplane `u^⊥` of a non-null `u` is Mathlib's
-`Module.reflection`; it is an isometry of determinant `-1` (`Module.det_reflection`).
+The reflection in the hyperplane `u^⊥` of a non-null `u` is Mathlib's `Module.reflection` of `u`
+and `2 ⟪u, ·⟫ / ⟪u, u⟫`, with no new definition; it is an isometry of determinant `-1`
+(`Module.linearEquiv_det_reflection`).
 
 ## Main definitions
 
 * `PseudoInnerProductSpace.isometryGroup E`: the linear isometries of `E`.
 * `PseudoInnerProductSpace.properOrthochronousGroup t`: isometries of determinant `1` preserving the
   open future cone of `t`.
-* `PseudoInnerProductSpace.reflection hu`: the reflection in `u^⊥`.
 * `PseudoInnerProductSpace.massShell t m`: the mass shell `H_m`.
 
 ## Main statements
@@ -45,6 +45,8 @@ The reflection `reflection hu` in the hyperplane `u^⊥` of a non-null `u` is Ma
   maps of a bilinear form.
 * `PseudoInnerProductSpace.mem_properOrthochronousGroup_iff`: isometry, determinant `1`,
   `0 < ⟪f t, t⟫`.
+* `PseudoInnerProductSpace.reflection_pseudoInnerSL_apply`,
+  `PseudoInnerProductSpace.reflection_pseudoInnerSL_mem_isometryGroup`: reflections.
 * `PseudoInnerProductSpace.mapsTo_massShell`: the proper orthochronous group preserves `H_m`.
 * `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq`: **transitivity on the
   mass shells** `H_m`, `m ≠ 0`.
@@ -206,50 +208,35 @@ theorem properOrthochronousGroup_congr (hE : coindex E = 1) (ht : IsTimelike t) 
 
 /-! ### Reflections -/
 
-/-- The reflection in the hyperplane `u^⊥` of a non-null `u`,
-`v ↦ v - (2 ⟪u, v⟫ / ⟪u, u⟫) u`: Mathlib's `Module.reflection` of `u` and `2 ⟪u, ·⟫ / ⟪u, u⟫`. -/
-noncomputable def reflection (hu : pseudoInner ℝ u u ≠ 0) : E ≃ₗ[ℝ] E :=
-  Module.reflection (x := u)
-    (f := (2 / pseudoInner ℝ u u) • (pseudoInnerSL (𝕜 := ℝ) u : E →L[ℝ] ℝ).toLinearMap)
-    (by simp [div_mul_cancel₀ _ hu])
+/-- The functional `2 ⟪u, ·⟫ / ⟪u, u⟫` takes the value `2` at a non-null `u`, so Mathlib's
+`Module.reflection` of `u` and this functional is the reflection in the hyperplane `u^⊥`,
+`v ↦ v - (2 ⟪u, v⟫ / ⟪u, u⟫) u` (`reflection_pseudoInnerSL_apply`). -/
+theorem two_div_smul_pseudoInnerSL_apply_self (hu : pseudoInner ℝ u u ≠ 0) :
+    ((2 / pseudoInner ℝ u u) • (pseudoInnerSL (𝕜 := ℝ) u : E →L[ℝ] ℝ).toLinearMap) u = 2 := by
+  simp [div_mul_cancel₀ _ hu]
 
-theorem reflection_apply (hu : pseudoInner ℝ u u ≠ 0) (v : E) :
-    reflection hu v = v - (2 * pseudoInner ℝ u v / pseudoInner ℝ u u) • u := by
-  rw [reflection, Module.reflection_apply]
+/-- The reflection in `u^⊥`: `v ↦ v - (2 ⟪u, v⟫ / ⟪u, u⟫) u`. -/
+theorem reflection_pseudoInnerSL_apply (hu : pseudoInner ℝ u u ≠ 0) (v : E) :
+    Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) v =
+      v - (2 * pseudoInner ℝ u v / pseudoInner ℝ u u) • u := by
+  rw [Module.reflection_apply]
   congr 2
   simp [div_mul_eq_mul_div]
 
-@[simp]
-theorem reflection_self (hu : pseudoInner ℝ u u ≠ 0) : reflection hu u = -u :=
-  Module.reflection_apply_self _
+/-- The reflection in `u^⊥` fixes `u^⊥`. -/
+theorem reflection_pseudoInnerSL_of_pseudoInner_eq_zero (hu : pseudoInner ℝ u u ≠ 0)
+    (hv : pseudoInner ℝ u v = 0) :
+    Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) v = v := by
+  rw [reflection_pseudoInnerSL_apply hu, hv, mul_zero, zero_div, zero_smul, sub_zero]
 
-/-- A reflection is an involution. -/
-@[simp]
-theorem reflection_symm (hu : pseudoInner ℝ u u ≠ 0) : (reflection hu).symm = reflection hu :=
-  Module.reflection_symm _
-
-@[simp]
-theorem reflection_reflection (hu : pseudoInner ℝ u u ≠ 0) (v : E) :
-    reflection hu (reflection hu v) = v :=
-  Module.involutive_reflection _ v
-
-/-- A reflection fixes the hyperplane `u^⊥`. -/
-theorem reflection_of_pseudoInner_eq_zero (hu : pseudoInner ℝ u u ≠ 0)
-    (hv : pseudoInner ℝ u v = 0) : reflection hu v = v := by
-  rw [reflection_apply, hv, mul_zero, zero_div, zero_smul, sub_zero]
-
-/-- A reflection is an isometry. -/
-theorem reflection_mem_isometryGroup (hu : pseudoInner ℝ u u ≠ 0) :
-    reflection hu ∈ isometryGroup E := fun v w ↦ by
-  simp only [reflection_apply, pseudoInner_sub_left, pseudoInner_sub_right,
+/-- The reflection in `u^⊥` is an isometry. Its determinant is `-1`
+(`Module.linearEquiv_det_reflection`). -/
+theorem reflection_pseudoInnerSL_mem_isometryGroup (hu : pseudoInner ℝ u u ≠ 0) :
+    Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) ∈ isometryGroup E := fun v w ↦ by
+  simp only [reflection_pseudoInnerSL_apply hu, pseudoInner_sub_left, pseudoInner_sub_right,
     real_pseudoInner_smul_left, pseudoInner_smul_right, real_pseudoInner_comm u v]
   field_simp
   ring
-
-/-- A reflection has determinant `-1`. -/
-theorem det_reflection [FiniteDimensional ℝ E] (hu : pseudoInner ℝ u u ≠ 0) :
-    LinearEquiv.det (reflection hu) = -1 :=
-  Module.linearEquiv_det_reflection _
 
 /-! ### Mass shells -/
 
@@ -320,18 +307,22 @@ theorem exists_mem_properOrthochronousGroup_apply_eq (hE : coindex E = 1) (ht : 
   have hpq := hpT.add hE ht hqT
   have hpp : pseudoInner ℝ p p ≠ 0 := hpT.1.ne'
   have hpq' : pseudoInner ℝ (p + q) (p + q) ≠ 0 := hpq.1.ne'
-  have hfp : (reflection hpq' * reflection hpp) p = q := by
-    rw [mul_apply_eq_comp, reflection_self, reflection_apply]
+  have hfp : (Module.reflection (two_div_smul_pseudoInnerSL_apply_self hpq') *
+      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hpp)) p = q := by
+    rw [mul_apply_eq_comp, Module.reflection_apply_self, reflection_pseudoInnerSL_apply hpq']
     have hc : 2 * pseudoInner ℝ (p + q) (-p) / pseudoInner ℝ (p + q) (p + q) = -1 := by
       rw [div_eq_iff hpq', pseudoInner_neg_right]
       simp only [pseudoInner_add_left, pseudoInner_add_right, hp.1, hq.1,
         real_pseudoInner_comm p q]
       ring
     rw [hc, neg_one_smul, sub_neg_eq_add, neg_add_cancel_left]
-  have hiso : reflection hpq' * reflection hpp ∈ isometryGroup E :=
-    mul_mem (reflection_mem_isometryGroup hpq') (reflection_mem_isometryGroup hpp)
+  have hiso : Module.reflection (two_div_smul_pseudoInnerSL_apply_self hpq') *
+      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hpp) ∈ isometryGroup E :=
+    mul_mem (reflection_pseudoInnerSL_mem_isometryGroup hpq')
+      (reflection_pseudoInnerSL_mem_isometryGroup hpp)
   refine ⟨_, (mem_properOrthochronousGroup_iff hE ht).2 ⟨hiso, ?_, ?_⟩, hfp⟩
-  · rw [map_mul, det_reflection, det_reflection, neg_one_mul, neg_neg]
+  · rw [map_mul, Module.linearEquiv_det_reflection, Module.linearEquiv_det_reflection,
+      neg_one_mul, neg_neg]
   · exact pseudoInner_apply_self_pos hE ht hiso hpT.isFutureCausal
       (by rw [hfp]; exact hqT.isFutureCausal)
 
@@ -369,18 +360,22 @@ theorem exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero (hE 
     exact hpq (by linarith)
   obtain ⟨s, hs0, hts, hqs⟩ := exists_ne_zero_pseudoInner_eq_zero hdim t q
   have hs : pseudoInner ℝ s s ≠ 0 := (inner_self_neg_of_inner_eq_zero hE ht hts hs0).ne
-  have hfp : (reflection hs * reflection hu) p = q := by
-    rw [mul_apply_eq_comp, reflection_apply hu, reflection_apply hs]
+  have hfp : (Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) *
+      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu)) p = q := by
+    rw [mul_apply_eq_comp, reflection_pseudoInnerSL_apply hu, reflection_pseudoInnerSL_apply hs]
     have hc : 2 * pseudoInner ℝ (p - q) p / pseudoInner ℝ (p - q) (p - q) = 1 := by
       rw [div_eq_one_iff_eq hu]
       simp only [pseudoInner_sub_left, pseudoInner_sub_right, hp0, hq0, real_pseudoInner_comm p q]
       ring
     rw [hc, one_smul, sub_sub_cancel, real_pseudoInner_comm, hqs, mul_zero, zero_div, zero_smul,
       sub_zero]
-  have hiso : reflection hs * reflection hu ∈ isometryGroup E :=
-    mul_mem (reflection_mem_isometryGroup hs) (reflection_mem_isometryGroup hu)
+  have hiso : Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) *
+      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) ∈ isometryGroup E :=
+    mul_mem (reflection_pseudoInnerSL_mem_isometryGroup hs)
+      (reflection_pseudoInnerSL_mem_isometryGroup hu)
   refine ⟨_, (mem_properOrthochronousGroup_iff hE ht).2 ⟨hiso, ?_, ?_⟩, hfp⟩
-  · rw [map_mul, det_reflection, det_reflection, neg_one_mul, neg_neg]
+  · rw [map_mul, Module.linearEquiv_det_reflection, Module.linearEquiv_det_reflection,
+      neg_one_mul, neg_neg]
   · exact pseudoInner_apply_self_pos hE ht hiso (IsFutureCausal.of_mem_massShell hp)
       (by rw [hfp]; exact IsFutureCausal.of_mem_massShell hq)
 
