@@ -53,16 +53,15 @@ containing the initial parameter.
 
 ## Implementation notes
 
-The statements beat O'Neill's Proposition 3.19 (smooth curves on open intervals, the Levi-Civita
-connection of the tangent bundle) by allowing intervals of every kind, closed ends included, `C¹`
-curves, `C⁰` connections on every finite-rank `C¹` bundle, and manifolds with corners. The interval
-hypothesis of uniqueness is forced: on the disconnected parameter set `{0, 1}` the components carry
-independent constants (`Counterexample.ParallelDisconnected.exists_isParallelOn_ne`). So are the
-differentiability of the section (a step function has covariant derivative zero within its two
-pieces) and the continuity of the coefficient (for `z' = (2 / t) z`, any value at `t = 0`, the
-sections `0` and `t²` share the value `0` at `0`); continuity is sufficient, and stronger than the
-sharp locally integrable threshold of
-`CovariantDerivative.eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter`.
+O'Neill's Proposition 3.19 takes smooth curves on open intervals and the Levi-Civita connection of
+the tangent bundle; here the intervals are of every kind, closed ends included, the curves `C¹`,
+the connections `C⁰` on any finite-rank `C¹` bundle, and the manifold may have corners. The
+interval hypothesis of uniqueness is forced: on the disconnected parameter set `{0, 1}` the
+components carry independent constants
+(`Counterexample.ParallelDisconnected.exists_isParallelOn_ne`). Continuity of the coefficient is
+stronger than the locally integrable bound of
+`CovariantDerivative.eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter`, which applies to
+sections of the form `X ∘ γ`.
 
 ## References
 

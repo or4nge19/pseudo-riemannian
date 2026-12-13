@@ -17,8 +17,9 @@ bundle `V`, parallel transport from `γ a` to `γ b` (`a b ∈ s`) sends `v ∈ 
 at `b` of the section parallel within `s` with value `v` at `a`
 (`CovariantDerivative.exists_isParallelOn`, `CovariantDerivative.IsParallelOn.eqOn`). It is a
 continuous linear equivalence `V (γ a) ≃L[ℝ] V (γ b)`: no norm enters, so a pseudo-Riemannian
-metric on `V` needs no compatibility with the norm of the model fibre. It does not depend on the
-interval through `a` and `b`, it composes along the curve, and it commutes with reparametrization.
+metric on `V` needs no compatibility with the norm of the model fibre. It agrees with the
+transport along any subinterval through `a` and `b`, it composes along the curve, and it commutes
+with reparametrization.
 For a metric connection it is an isometry of the fibre metric, in every signature (O'Neill,
 Lemma 3.20); a transported frame is the image of a basis, `b.map (P ha hb).toLinearEquiv`, and is
 orthonormal with the frame it comes from (O'Neill, Corollary 3.46).
@@ -48,12 +49,10 @@ orthonormal with the frame it comes from (O'Neill, Corollary 3.46).
 
 ## Implementation notes
 
-The transport beats O'Neill's (smooth curves on open intervals, the Levi-Civita connection of a
-semi-Riemannian manifold) by acting along `C¹` curves on intervals of every kind, closed ends
-included, for `C⁰` connections on every finite-rank `C¹` bundle over a manifold with corners;
-its isometry property needs only metric compatibility, in every signature. Without metric
-compatibility the transport is no isometry: on the trivial line bundle over `ℝ` with its
-Euclidean metric, the connection `D_t z = z' + z` transports `1` to `e^{-t}`.
+O'Neill transports along smooth curves on open intervals, for the Levi-Civita connection of a
+semi-Riemannian manifold; here along `C¹` curves on intervals of every kind, closed ends included,
+for `C⁰` connections on any finite-rank `C¹` bundle over a manifold with corners, and the
+isometry property asks only metric compatibility, in every signature.
 
 ## References
 

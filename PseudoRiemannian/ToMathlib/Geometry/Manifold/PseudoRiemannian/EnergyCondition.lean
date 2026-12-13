@@ -29,6 +29,11 @@ timelike convergence equivalent to the strong energy condition, and a positive c
 constant only helps. The convergence conditions are those of the metric: every Levi-Civita
 connection has the Ricci curvature of the chosen one.
 
+For a perfect fluid `T = (ρ + p) U♭ ⊗ U♭ - p g` with unit timelike velocity in a Lorentz vector
+space of dimension `n ≥ 2`, the conditions read: null `ρ + p ≥ 0`; weak `ρ ≥ 0`, `ρ + p ≥ 0`;
+dominant `ρ ≥ |p|`; and for `n ≥ 3` strong `ρ + p ≥ 0`, `(n - 3) ρ + (n - 1) p ≥ 0`. On a
+manifold this fluid is O'Neill's `PseudoRiemannian.perfectFluid` of `-g`.
+
 ## Main definitions
 
 * `PseudoInnerProductSpace.NonnegOnTimelikeCone B`: `B(v, v) ≥ 0` for every timelike `v`.
@@ -61,19 +66,29 @@ connection has the Ricci curvature of the chosen one.
 * `PseudoRiemannian.nullConvergence_iff_of_isPseudoLeviCivitaConnection`,
   `PseudoRiemannian.timelikeConvergence_iff_of_isPseudoLeviCivitaConnection`: independence of the
   Levi-Civita connection.
+* `PseudoInnerProductSpace.nonnegOnNullCone_smulRight_sub_iff`,
+  `nonnegOnTimelikeCone_smulRight_sub_iff`, `nonnegOnTimelikePairs_smulRight_sub_iff`,
+  `nonnegOnTimelikeCone_smulRight_sub_sub_iff`: the four conditions for a perfect fluid.
+* `PseudoRiemannian.perfectFluid_negMetric`, `nullEnergyCondition_perfectFluid_iff`,
+  `weakEnergyCondition_perfectFluid_iff`, `dominantEnergyCondition_perfectFluid_iff`,
+  `strongEnergyCondition_perfectFluid_iff`: the same on a Lorentzian manifold.
 
 ## Implementation notes
 
-The predicates beat Hawking–Ellis (§4.3, dimension four, a time-oriented Lorentzian metric, smooth
-data) by holding in every dimension and signature, for a `C²` metric, with no time orientation;
-the implication from timelike to null nonnegativity needs only nondegeneracy. Each hypothesis is
-forced: the form `-g` is nonnegative on the null cone and not on the timelike cone
-(`Counterexample.EnergyCondition.not_nonnegOnTimelikeCone_neg`); at `κ = 0`
-Einstein's equation says nothing about `T`
-(`Counterexample.EnergyCondition.exists_satisfiesEinstein_zero_not_nullEnergyCondition`), and
-`κ < 0` reverses the sign; in dimension two the trace reversal divides by zero; and a negative
-cosmological constant breaks timelike convergence in vacuum (de Sitter space, in this
-`(+, -, …, -)` convention). Positivity of the coupling, Einstein's equation and
+The predicates are stated on any field of bilinear forms, in every dimension and signature, with
+no time orientation; Hawking–Ellis (§4.3) take dimension four and a time-oriented Lorentzian
+metric. The implication from timelike to null nonnegativity needs only nondegeneracy. Each
+hypothesis is forced by a compiled countermodel in `Counterexample.EnergyCondition`: `-g` is
+nonnegative on the null cone and not on the timelike cone (`not_nonnegOnTimelikeCone_neg`); at
+`κ = 0` Einstein's equation says nothing about `T`
+(`exists_satisfiesEinstein_zero_not_nullEnergyCondition`); in dimension two the trace reversal
+fails (`not_timelikeConvergence_of_finrank_eq_two`); a negative cosmological constant breaks
+timelike convergence in vacuum, de Sitter space in this `(+, -, …, -)` convention
+(`not_timelikeConvergence_of_neg_cosmologicalConstant`); and the perfect-fluid criteria need
+the dimension, the coindex and the normalization of `U`
+(`nonnegOnNullCone_smulRight_sub_of_finrank_eq_one`,
+`not_nonnegOnTimelikeCone_smulRight_sub_of_coindex_eq_two`,
+`nonnegOnTimelikeCone_smulRight_sub_zero`). Positivity of the coupling, Einstein's equation and
 timelike convergence are not hypotheses of Penrose's theorem, which uses null convergence only.
 In dimension two `StrongEnergyCondition` reads Lean's `x / 0 = 0` and is the weak energy
 condition.
@@ -234,6 +249,175 @@ theorem nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone {τ : W} (hW : coi
       rwa [map_neg, map_neg, neg_apply, neg_neg] at this
     · exact key u v hu hv huv h'
 
+/-! ### Perfect fluids
+
+A perfect fluid with energy density `ρ`, pressure `p` and unit timelike velocity `U`, `⟪U, U⟫ = 1`,
+is `T = (ρ + p) U♭ ⊗ U♭ - p g` in the `(+, -, …, -)` convention, `U♭ = ⟪U, ·⟫`; it is O'Neill's
+`PseudoRiemannian.perfectFluid` of `-g` (`PseudoRiemannian.perfectFluid_negMetric`). -/
+
+section PerfectFluid
+
+variable {U : W} {ρ p : ℝ}
+
+/-- In a Lorentz vector space of dimension at least two, a unit timelike `U` has a unit spacelike
+`e ⊥ U`, `⟪e, e⟫ = -1`: from a null `k`, `e = ⟪U, k⟫⁻¹ • k - U`. -/
+theorem exists_inner_eq_zero_inner_self_eq_neg_one (hW : coindex W = 1)
+    (hU : pseudoInner ℝ U U = 1) (hn : 2 ≤ finrank ℝ W) :
+    ∃ e : W, pseudoInner ℝ U e = 0 ∧ pseudoInner ℝ e e = -1 := by
+  obtain ⟨k, hk⟩ := exists_isNull_of_coindex_eq_one hW hn
+  have hUt : IsTimelike U := isTimelike_def.2 (by rw [hU]; exact one_pos)
+  have ha : pseudoInner ℝ U k ≠ 0 := hUt.inner_ne_zero hW hk.isCausal
+  have hkU : pseudoInner ℝ k U = pseudoInner ℝ U k := by rw [real_pseudoInner_comm]
+  refine ⟨(pseudoInner ℝ U k)⁻¹ • k - U, ?_, ?_⟩
+  · rw [pseudoInner_sub_right, pseudoInner_smul_right, inv_mul_cancel₀ ha, hU, sub_self]
+  · simp only [pseudoInner_sub_left, pseudoInner_sub_right, real_pseudoInner_smul_left,
+      pseudoInner_smul_right, hk.1, hU, hkU, inv_mul_cancel₀ ha]
+    field_simp
+    ring
+
+/-- **The null energy condition of a perfect fluid** `T = (ρ + p) U♭ ⊗ U♭ - p g`, `⟪U, U⟫ = 1`,
+in a Lorentz vector space of dimension at least two: `ρ + p ≥ 0`. -/
+theorem nonnegOnNullCone_smulRight_sub_iff (hW : coindex W = 1) (hU : pseudoInner ℝ U U = 1)
+    (hn : 2 ≤ finrank ℝ W) :
+    NonnegOnNullCone ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight (pseudoInnerSL (𝕜 := ℝ) U) -
+      (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)) ↔ 0 ≤ ρ + p := by
+  refine ⟨fun h ↦ ?_, fun h v hv ↦ ?_⟩
+  · obtain ⟨e, he0, he1⟩ := exists_inner_eq_zero_inner_self_eq_neg_one hW hU hn
+    have he0' : pseudoInner ℝ e U = 0 := by rw [real_pseudoInner_comm]; exact he0
+    have hk : pseudoInner ℝ (U + e) (U + e) = 0 := by
+      simp only [pseudoInner_add_left, pseudoInner_add_right, hU, he0, he0', he1]
+      norm_num
+    have h' := h (U + e) hk
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ), hk, pseudoInner_add_right, hU, he0] at h'
+    linarith
+  · simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ), hv, mul_zero, sub_zero]
+    exact mul_nonneg h (mul_self_nonneg _)
+
+/-- **The weak energy condition of a perfect fluid** `T = (ρ + p) U♭ ⊗ U♭ - p g`, `⟪U, U⟫ = 1`,
+in a Lorentz vector space of dimension at least two: `ρ ≥ 0` and `ρ + p ≥ 0`. -/
+theorem nonnegOnTimelikeCone_smulRight_sub_iff (hW : coindex W = 1) (hU : pseudoInner ℝ U U = 1)
+    (hn : 2 ≤ finrank ℝ W) :
+    NonnegOnTimelikeCone ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight
+      (pseudoInnerSL (𝕜 := ℝ) U) - (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)) ↔
+        0 ≤ ρ ∧ 0 ≤ ρ + p := by
+  have hUt : IsTimelike U := isTimelike_def.2 (by rw [hU]; exact one_pos)
+  refine ⟨fun h ↦ ⟨?_, (nonnegOnNullCone_smulRight_sub_iff hW hU hn).1 h.nonnegOnNullCone⟩,
+    fun h v hv ↦ ?_⟩
+  · have h' := h U hUt
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ), hU] at h'
+    linarith
+  · have hcs := inner_self_mul_inner_self_le hW hUt v
+    rw [hU, one_mul] at hcs
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ)]
+    have key : (ρ + p) * (pseudoInner ℝ U v * pseudoInner ℝ U v) - p * pseudoInner ℝ v v =
+        ρ * pseudoInner ℝ v v + (ρ + p) * (pseudoInner ℝ U v ^ 2 - pseudoInner ℝ v v) := by ring
+    rw [key]
+    exact add_nonneg (mul_nonneg h.1 hv.le) (mul_nonneg h.2 (sub_nonneg.2 hcs))
+
+/-- **The dominant energy condition of a perfect fluid** `T = (ρ + p) U♭ ⊗ U♭ - p g`,
+`⟪U, U⟫ = 1`, in a Lorentz vector space of dimension at least two: `ρ ≥ |p|`. With
+`u = a U + u'` and `v = b U + v'`, `u', v' ⊥ U`, `T(u, v) = ρ a b - p ⟪u', v'⟫` and
+`|⟪u', v'⟫| < a b`; the null pair `U ± e` gives the converse. -/
+theorem nonnegOnTimelikePairs_smulRight_sub_iff (hW : coindex W = 1) (hU : pseudoInner ℝ U U = 1)
+    (hn : 2 ≤ finrank ℝ W) :
+    NonnegOnTimelikePairs ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight
+      (pseudoInnerSL (𝕜 := ℝ) U) - (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)) ↔ |p| ≤ ρ := by
+  have hUt : IsTimelike U := isTimelike_def.2 (by rw [hU]; exact one_pos)
+  constructor
+  · intro h
+    have hw := (nonnegOnTimelikeCone_smulRight_sub_iff hW hU hn).1 h.nonnegOnTimelikeCone
+    obtain ⟨e, he0, he1⟩ := exists_inner_eq_zero_inner_self_eq_neg_one hW hU hn
+    have he0' : pseudoInner ℝ e U = 0 := by rw [real_pseudoInner_comm]; exact he0
+    have hmem (s : ℝ) (hs : s ^ 2 = 1) : U + s • e ∈ closedFutureCone hW hUt := by
+      rw [mem_closedFutureCone]
+      simp only [pseudoInner_add_left, pseudoInner_add_right, real_pseudoInner_smul_left,
+        pseudoInner_smul_right, hU, he0, he0', he1]
+      constructor <;> nlinarith
+    have h' := (nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone hW hUt).1 h _
+      (hmem 1 (by norm_num)) _ (hmem (-1) (by norm_num))
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ), pseudoInner_add_left, pseudoInner_add_right,
+      real_pseudoInner_smul_left, pseudoInner_smul_right, hU, he0, he0', he1] at h'
+    exact abs_le.2 ⟨by linarith [hw.2], by linarith⟩
+  · intro h u v hu hv huv
+    have hA : 0 < pseudoInner ℝ u u := hu
+    have hB : 0 < pseudoInner ℝ v v := hv
+    have e (x y : W) (hxU : pseudoInner ℝ x U = pseudoInner ℝ U x) :
+        pseudoInner ℝ (x - pseudoInner ℝ U x • U) (y - pseudoInner ℝ U y • U) =
+          pseudoInner ℝ x y - pseudoInner ℝ U x * pseudoInner ℝ U y := by
+      simp only [pseudoInner_sub_left, pseudoInner_sub_right, real_pseudoInner_smul_left,
+        pseudoInner_smul_right, hU, hxU]
+      ring
+    have h0 (x : W) : pseudoInner ℝ U (x - pseudoInner ℝ U x • U) = 0 := by
+      rw [pseudoInner_sub_right, pseudoInner_smul_right, hU, mul_one, sub_self]
+    have huU : pseudoInner ℝ u U = pseudoInner ℝ U u := by rw [real_pseudoInner_comm]
+    have hvU : pseudoInner ℝ v U = pseudoInner ℝ U v := by rw [real_pseudoInner_comm]
+    have hcs := inner_sq_le_of_inner_eq_zero hW hUt (h0 u) (h0 v)
+    rw [e u v huU, e u u huU, e v v hvU] at hcs
+    have hau := inner_self_mul_inner_self_le hW hUt u
+    have hbv := inner_self_mul_inner_self_le hW hUt v
+    rw [hU, one_mul] at hau hbv
+    have h1 : (pseudoInner ℝ u v - pseudoInner ℝ U u * pseudoInner ℝ U v) ^ 2 <
+        (pseudoInner ℝ U u * pseudoInner ℝ U v) ^ 2 := by
+      nlinarith [mul_le_mul_of_nonneg_right hau hB.le,
+        mul_pos hA (hB.trans_le hbv)]
+    have h2 := sq_lt_sq.1 h1
+    have h3 : 0 < pseudoInner ℝ U u * pseudoInner ℝ U v := by
+      by_contra hn
+      push Not at hn
+      rw [abs_of_nonpos hn] at h2
+      linarith [le_abs_self (pseudoInner ℝ u v - pseudoInner ℝ U u * pseudoInner ℝ U v)]
+    rw [abs_of_pos h3] at h2
+    have hp1 : p * (pseudoInner ℝ u v - pseudoInner ℝ U u * pseudoInner ℝ U v) ≤
+        |p| * |pseudoInner ℝ u v - pseudoInner ℝ U u * pseudoInner ℝ U v| := by
+      rw [← abs_mul]
+      exact le_abs_self _
+    have hp2 := mul_le_mul h h2.le (abs_nonneg _) ((abs_nonneg p).trans h)
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ)]
+    linarith
+
+/-- **The strong energy condition of a perfect fluid** `T = (ρ + p) U♭ ⊗ U♭ - p g`,
+`⟪U, U⟫ = 1`, in a Lorentz vector space of dimension `n ≥ 3`: `T - (tr_g T / (n - 2)) g` is the
+perfect fluid with the same `ρ + p` and pressure `(ρ - p) / (n - 2)`, so the condition is
+`ρ + p ≥ 0` and `(n - 3) ρ + (n - 1) p ≥ 0`. -/
+theorem nonnegOnTimelikeCone_smulRight_sub_sub_iff [IsTopologicalAddGroup W] [ContinuousSMul ℝ W]
+    [T2Space W] [FiniteDimensional ℝ W] (hW : coindex W = 1) (hU : pseudoInner ℝ U U = 1)
+    (hn : 2 < finrank ℝ W) :
+    NonnegOnTimelikeCone ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight
+        (pseudoInnerSL (𝕜 := ℝ) U) - (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ) -
+      (metricTrace ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight (pseudoInnerSL (𝕜 := ℝ) U) -
+        (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)) / ((finrank ℝ W : ℝ) - 2)) • pseudoInnerSL) ↔
+      0 ≤ ρ + p ∧ 0 ≤ ((finrank ℝ W : ℝ) - 3) * ρ + ((finrank ℝ W : ℝ) - 1) * p := by
+  have hn' : (0 : ℝ) < (finrank ℝ W : ℝ) - 2 := sub_pos.2 (by exact_mod_cast hn)
+  have hn0 := hn'.ne'
+  have htr : metricTrace ((ρ + p) • (pseudoInnerSL (𝕜 := ℝ) U).smulRight
+      (pseudoInnerSL (𝕜 := ℝ) U) - (p • pseudoInnerSL : W →L[ℝ] W →L[ℝ] ℝ)) =
+        ρ + p - p * finrank ℝ W := by
+    rw [metricTrace_sub, metricTrace_smul, metricTrace_smul, metricTrace_smulRight,
+      sharpL_pseudoInnerSL, pseudoInnerSL_apply, hU, metricTrace_pseudoInnerSL, mul_one]
+  rw [htr]
+  set c := (ρ + p - p * finrank ℝ W) / ((finrank ℝ W : ℝ) - 2) with hc
+  have hρc : 0 ≤ ρ - c ↔ 0 ≤ ((finrank ℝ W : ℝ) - 3) * ρ + ((finrank ℝ W : ℝ) - 1) * p := by
+    have h : ρ - c = (((finrank ℝ W : ℝ) - 3) * ρ + ((finrank ℝ W : ℝ) - 1) * p) /
+        ((finrank ℝ W : ℝ) - 2) := by
+      rw [hc]
+      field_simp
+      ring
+    rw [h, le_div_iff₀ hn', zero_mul]
+  have hw := nonnegOnTimelikeCone_smulRight_sub_iff hW hU hn.le (ρ := ρ - c) (p := p + c)
+  rw [hρc, show ρ - c + (p + c) = ρ + p by ring] at hw
+  refine Iff.trans (forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_) (hw.trans and_comm)
+  simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+    pseudoInnerSL_apply (𝕜 := ℝ)]
+  constructor <;> intro h <;> linarith
+
+end PerfectFluid
+
 end PseudoInnerProductSpace
 
 namespace PseudoRiemannian
@@ -290,6 +474,59 @@ theorem DominantEnergyCondition.weakEnergyCondition (h : DominantEnergyCondition
     WeakEnergyCondition T :=
   fun x ↦ (h x).nonnegOnTimelikeCone
 
+/-! ### Perfect fluids -/
+
+section PerfectFluid
+
+variable {ρ p : M → ℝ} {U : Π x : M, TangentSpace I x}
+
+/-- O'Neill's perfect fluid, built from `-g`, in the `(+, -, …, -)` convention of `g`:
+`T = (ρ + p) U♭ ⊗ U♭ - p g` with `U♭ = ⟪U, ·⟫`; its unit velocity `⟪U, U⟫_{-g} = -1` is
+`⟪U, U⟫ = 1`. -/
+theorem perfectFluid_negMetric (ρ p : M → ℝ) (U : Π x : M, TangentSpace I x) (x : M) :
+    (letI := negMetric I M; perfectFluid ρ p U x) =
+      (ρ x + p x) • (pseudoInnerSL (𝕜 := ℝ) (U x)).smulRight (pseudoInnerSL (𝕜 := ℝ) (U x)) -
+        (p x • pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
+  ext u v
+  have h : (letI := negMetric I M; perfectFluid ρ p U x) u v =
+      (ρ x + p x) * ((-1 * pseudoInner ℝ (U x) u) * (-1 * pseudoInner ℝ (U x) v)) +
+        p x * (-1 * pseudoInner ℝ u v) :=
+    letI := negMetric I M; perfectFluid_apply u v
+  rw [h]
+  simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+    pseudoInnerSL_apply (𝕜 := ℝ)]
+  ring
+
+/-- **The null energy condition of a perfect fluid** with unit timelike velocity on a Lorentzian
+manifold of dimension at least two: `ρ + p ≥ 0`. -/
+theorem nullEnergyCondition_perfectFluid_iff [IsLorentzian I M]
+    (hU : ∀ x, pseudoInner ℝ (U x) (U x) = 1) (hn : 2 ≤ finrank ℝ E) :
+    NullEnergyCondition (letI := negMetric I M; perfectFluid ρ p U) ↔ ∀ x, 0 ≤ ρ x + p x :=
+  forall_congr' fun x ↦ by
+    rw [perfectFluid_negMetric]
+    exact nonnegOnNullCone_smulRight_sub_iff (coindex_eq_one (I := I) x) (hU x) hn
+
+/-- **The weak energy condition of a perfect fluid** with unit timelike velocity on a Lorentzian
+manifold of dimension at least two: `ρ ≥ 0` and `ρ + p ≥ 0`. -/
+theorem weakEnergyCondition_perfectFluid_iff [IsLorentzian I M]
+    (hU : ∀ x, pseudoInner ℝ (U x) (U x) = 1) (hn : 2 ≤ finrank ℝ E) :
+    WeakEnergyCondition (letI := negMetric I M; perfectFluid ρ p U) ↔
+      ∀ x, 0 ≤ ρ x ∧ 0 ≤ ρ x + p x :=
+  forall_congr' fun x ↦ by
+    rw [perfectFluid_negMetric]
+    exact nonnegOnTimelikeCone_smulRight_sub_iff (coindex_eq_one (I := I) x) (hU x) hn
+
+/-- **The dominant energy condition of a perfect fluid** with unit timelike velocity on a
+Lorentzian manifold of dimension at least two: `ρ ≥ |p|`. -/
+theorem dominantEnergyCondition_perfectFluid_iff [IsLorentzian I M]
+    (hU : ∀ x, pseudoInner ℝ (U x) (U x) = 1) (hn : 2 ≤ finrank ℝ E) :
+    DominantEnergyCondition (letI := negMetric I M; perfectFluid ρ p U) ↔ ∀ x, |p x| ≤ ρ x :=
+  forall_congr' fun x ↦ by
+    rw [perfectFluid_negMetric]
+    exact nonnegOnTimelikePairs_smulRight_sub_iff (coindex_eq_one (I := I) x) (hU x) hn
+
+end PerfectFluid
+
 variable [FiniteDimensional ℝ E]
 
 /-- The *strong energy condition*: the trace-adjusted tensor `T - (tr_g T / (n - 2)) g` is
@@ -305,6 +542,18 @@ theorem strongEnergyCondition_iff : StrongEnergyCondition T ↔
     ∀ x, NonnegOnTimelikeCone (T x - ((metricTrace (T x) / ((finrank ℝ E : ℝ) - 2)) •
       pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
   Iff.rfl
+
+/-- **The strong energy condition of a perfect fluid** with unit timelike velocity on a Lorentzian
+manifold of dimension `n ≥ 3`: `ρ + p ≥ 0` and `(n - 3) ρ + (n - 1) p ≥ 0`; in dimension four,
+`ρ + 3p ≥ 0`. -/
+theorem strongEnergyCondition_perfectFluid_iff [IsLorentzian I M] {ρ p : M → ℝ}
+    {U : Π x : M, TangentSpace I x} (hU : ∀ x, pseudoInner ℝ (U x) (U x) = 1)
+    (hn : 2 < finrank ℝ E) :
+    StrongEnergyCondition (letI := negMetric I M; perfectFluid ρ p U) ↔
+      ∀ x, 0 ≤ ρ x + p x ∧ 0 ≤ ((finrank ℝ E : ℝ) - 3) * ρ x + ((finrank ℝ E : ℝ) - 1) * p x :=
+  forall_congr' fun x ↦ by
+    rw [perfectFluid_negMetric]
+    exact nonnegOnTimelikeCone_smulRight_sub_sub_iff (coindex_eq_one (I := I) x) (hU x) hn
 
 /-! ### Convergence conditions -/
 
