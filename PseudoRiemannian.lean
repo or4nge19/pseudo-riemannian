@@ -109,6 +109,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.NormPow
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PiL2
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
@@ -430,6 +431,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.Expansion
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.TraceRankOne
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Curvature
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.DualBasis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.NullCone
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQuotient
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Trace
@@ -437,6 +439,9 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequal
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.BilinForm
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.IndefiniteOrthogonal
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.Optical
