@@ -10,6 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FinrankOne
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 
 /-!
 # Energy and convergence conditions
@@ -52,6 +53,8 @@ manifold this fluid is O'Neill's `PseudoRiemannian.perfectFluid` of `-g`.
   nonnegativity on the causal vectors.
 * `PseudoInnerProductSpace.nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone`: the dominant
   energy condition is nonnegativity on all pairs of future causal vectors.
+* `PseudoRiemannian.dominantEnergyCondition_iff_coneStructure`: the same criterion on the
+  cones of any time orientation.
 * `PseudoRiemannian.TimelikeConvergence.nullConvergence`,
   `PseudoRiemannian.timelikeConvergence_iff_forall_isCausal`.
 * `PseudoRiemannian.nullConvergence_iff_nullEnergyCondition`: Einstein's equation on the null
@@ -463,6 +466,29 @@ theorem weakEnergyCondition_iff : WeakEnergyCondition T ↔ ∀ x, NonnegOnTimel
 theorem dominantEnergyCondition_iff : DominantEnergyCondition T ↔
     ∀ x, NonnegOnTimelikePairs (T x) :=
   Iff.rfl
+
+/-- The dominant energy condition is nonnegativity on pairs in each cone of any time
+orientation. The closed future cone also contains zero, where either slot gives zero. -/
+theorem dominantEnergyCondition_iff_coneStructure [IsManifold I 1 M] [IsLorentzian I M]
+    (o : TimeOrientation I M) :
+    DominantEnergyCondition T ↔
+      ∀ x, ∀ u ∈ o.coneStructure.cone x, ∀ v ∈ o.coneStructure.cone x, 0 ≤ T x u v := by
+  rw [dominantEnergyCondition_iff]
+  refine forall_congr' fun x ↦ ?_
+  obtain ⟨t, ht⟩ := o.nonempty_timecone x
+  have hτ := o.isTimelike_of_mem_timecone ht
+  have hm (v : TangentSpace I x) :
+      v ∈ closedFutureCone (coindex_eq_one x) hτ ↔ v = 0 ∨ v ∈ o.coneStructure.cone x :=
+    (mem_closedFutureCone_iff_eq_zero_or (coindex_eq_one x) hτ).trans
+      (or_congr Iff.rfl (o.mem_coneStructure_cone_iff ht).symm)
+  rw [nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone (coindex_eq_one x) hτ]
+  refine ⟨fun h u hu v hv ↦ h u ((hm u).2 (.inr hu)) v ((hm v).2 (.inr hv)), ?_⟩
+  intro h u hu v hv
+  rcases (hm u).1 hu with rfl | hu
+  · simp
+  rcases (hm v).1 hv with rfl | hv
+  · simp
+  exact h u hu v hv
 
 /-- The weak energy condition implies the null one. -/
 theorem WeakEnergyCondition.nullEnergyCondition (h : WeakEnergyCondition T) :

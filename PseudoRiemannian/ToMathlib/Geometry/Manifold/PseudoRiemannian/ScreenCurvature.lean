@@ -5,6 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lorentzian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullScreen
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Symmetries
 
@@ -31,6 +33,10 @@ definite screen, `Ric(k, k) = -Σ ⟪R(e i, k)k, e i⟫`, the curvature term of 
 
 ## Main statements
 
+* `PseudoInnerProductSpace.exists_basis_nullScreen`, `PseudoRiemannian.exists_screen_basis`:
+  an orthonormal basis of the Lorentzian screen and representatives in the tangent space.
+* `PseudoInnerProductSpace.isCompl_screenLine_span`: full orthogonal families of nonzero squares
+  in the hyperplane span a complement to the generator line.
 * `LinearMap.BilinForm.trace_eq_sum_div_of_iIsOrtho`: the trace in an orthogonal family with
   nonzero squares, as many as the dimension.
 * `CovariantDerivative.trace_tidalMap`: the trace of the tidal map is `Ric(k, k)`.
@@ -90,6 +96,80 @@ theorem trace_eq_sum_div_of_iIsOrtho {B : LinearMap.BilinForm K V} {c : ι → V
   rw [Matrix.diag_apply, LinearMap.toMatrix_apply, hcoord, hb]
 
 end LinearMap.BilinForm
+
+namespace PseudoInnerProductSpace
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+  [PseudoInnerProductSpace ℝ V] [FiniteDimensional ℝ V] {k : V}
+
+/-- A full orthogonal family in `kᗮ` with nonzero squares spans a complement to the generator
+line in that hyperplane. This works in every signature, including the empty screen. -/
+theorem isCompl_screenLine_span {ι : Type*} [Fintype ι] {e : ι → V}
+    (hcard : Fintype.card ι = finrank ℝ (NullScreen k))
+    (hperp : ∀ i, pseudoInner ℝ k (e i) = 0)
+    (ho : ∀ i j, i ≠ j → pseudoInner ℝ (e i) (e j) = 0)
+    (hn : ∀ i, pseudoInner ℝ (e i) (e i) ≠ 0) :
+    IsCompl (screenLine k) (span ℝ (Set.range fun i ↦
+      (⟨e i, mem_orthogonal_span_singleton.mpr (hperp i)⟩ : orthogonalHyperplane k))) := by
+  let v : ι → orthogonalHyperplane k :=
+    fun i ↦ ⟨e i, mem_orthogonal_span_singleton.mpr (hperp i)⟩
+  have hi : LinearIndependent ℝ ((screenLine k).mkQ ∘ v) :=
+    LinearMap.BilinForm.linearIndependent_of_iIsOrtho (B := screenMetric k) ho hn
+  refine ⟨?_, codisjoint_iff.mpr ((map_mkQ_eq_top _ _).mp ?_)⟩
+  · simpa only [ker_mkQ] using (Submodule.range_ker_disjoint hi).symm
+  · rw [map_span, ← Set.range_comp]
+    exact hi.span_eq_top_of_card_eq_finrank' hcard
+
+/-- In coindex one the intrinsic null screen admits a basis with Gram matrix `-1`. -/
+theorem exists_basis_nullScreen (hind : coindex V = 1) (hk : IsNull k) :
+    ∃ b : Basis (Fin (finrank ℝ V - 2)) ℝ (NullScreen k),
+      ∀ i j, screenMetric k (b i) (b j) = if i = j then -1 else 0 := by
+  have hs := (toBilinForm_isSymm (E := V)).orthogonalQuotient (ℝ ∙ k)
+  -- Only the algebraic screen matters. Give it the finite-dimensional topology to use the
+  -- pseudo-orthonormal basis theorem, without imposing a topology condition on the ambient space.
+  let φ := (finBasis ℝ (NullScreen k)).equivFun
+  let _ := NormedAddCommGroup.induced _ _ φ φ.injective
+  let _ := NormedSpace.induced ℝ _ _ φ
+  let _ : TopologicalSpace (NullScreen k) := TopologicalSpace.induced φ inferInstance
+  let _ : PseudoInnerProductSpace ℝ (NullScreen k) :=
+    ofBilinForm (screenMetric k) ⟨LinearMap.BilinForm.isSymm_def.mp hs⟩
+      (nondegenerate_screenMetric k).1
+  rw [← finrank_nullScreen hk]
+  obtain ⟨b, hb, hsq⟩ := exists_basis_isOrthoᵢ_abs_eq_one (V := NullScreen k)
+  refine ⟨b, fun i j ↦ ?_⟩
+  split
+  · subst j
+    have hneg : 0 < -screenMetric k (b i) (b i) :=
+      posDef_neg_screenMetric hind hk _ (b.ne_zero i)
+    have h : |screenMetric k (b i) (b i)| = 1 := hsq i
+    rw [abs_of_neg (neg_pos.mp hneg)] at h
+    exact neg_eq_iff_eq_neg.mp h
+  · exact hb ‹i ≠ j›
+
+end PseudoInnerProductSpace
+
+namespace PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {x : M}
+
+/-- A null tangent vector in a Lorentzian manifold admits orthonormal screen representatives.
+Their span complements the generator line by `PseudoInnerProductSpace.isCompl_screenLine_span`. -/
+theorem exists_screen_basis [IsLorentzian I M] {k : TangentSpace I x} (hk : IsNull k) :
+    ∃ e : Fin (finrank ℝ E - 2) → TangentSpace I x, (∀ i, pseudoInner ℝ k (e i) = 0) ∧
+      ∀ i j, pseudoInner ℝ (e i) (e j) = if i = j then -1 else 0 := by
+  have := finiteDimensional_of_isLorentzian (I := I) x
+  have hdim : finrank ℝ E = finrank ℝ (TangentSpace I x) := rfl
+  rw [hdim]
+  obtain ⟨b, hb⟩ := exists_basis_nullScreen (coindex_eq_one x) hk
+  choose v hv using fun i ↦ (screenLine k).mkQ_surjective (b i)
+  refine ⟨fun i ↦ v i, fun i ↦ mem_orthogonal_span_singleton.mp (v i).property, fun i j ↦ ?_⟩
+  rw [← hb, ← hv i, ← hv j]
+  rfl
+
+end PseudoRiemannian
 
 namespace CovariantDerivative
 
