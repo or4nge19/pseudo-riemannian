@@ -1359,25 +1359,6 @@ section Implicit
 
 variable {C}
 
-/-- A point with a nonempty chronological future is a limit of it: truncate a timelike curve. -/
-theorem ChronoLT.mem_closure_chronoFuture_left (h : C.ChronoLT p q) :
-    p ∈ closure (C.chronoFuture {p}) := by
-  obtain ⟨γ, hγ, h0, -⟩ := h
-  have hs : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝[Icc 0 1] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-      Eventually.of_forall fun n ↦ ⟨by positivity, div_le_one_of_le₀ (by simp) (by positivity)⟩⟩
-  refine mem_closure_of_tendsto (h0 ▸ ((hγ.continuousOn 0 (left_mem_Icc.2 zero_le_one)).tendsto.comp
-    hs)) (Eventually.of_forall fun n ↦ C.mem_chronoFuture_singleton.2 ?_)
-  rw [← h0]
-  exact chronoLT_of_isTimelikeCurveOn (hγ.mono (Icc_subset_Icc_right
-    (div_le_one_of_le₀ (by simp) (by positivity))) ordConnected_Icc) (by positivity)
-
-/-- A point with a nonempty chronological past is a limit of it. -/
-theorem ChronoLT.mem_closure_chronoPast_right (h : C.ChronoLT p q) :
-    q ∈ closure (C.chronoPast {q}) := by
-  rw [← reverse_chronoFuture]
-  exact (C.reverse_chronoLT_iff.2 h).mem_closure_chronoFuture_left
-
 /-- Under future distinction, points that are limits of their chronological futures and have the
 same chronological future agree. -/
 theorem IsFutureDistinguishing.eq_of_chronoFuture_eq [T2Space M] (h : C.IsFutureDistinguishing)
@@ -1407,8 +1388,8 @@ theorem IsFutureDistinguishing.injective_chronoFuture_iff [T2Space M]
   have hpq' : C.chronoFuture {p} = C.chronoFuture {q} := hpq
   rcases (C.chronoFuture {p}).eq_empty_or_nonempty with he | ⟨r, hr⟩
   · exact hs he (hpq'.symm.trans he)
-  · exact h.eq_of_chronoFuture_eq (C.mem_chronoFuture_singleton.1 hr).mem_closure_chronoFuture_left
-      ((C.mem_chronoFuture_singleton.1 (hpq' ▸ hr)).mem_closure_chronoFuture_left) hpq'
+  · exact h.eq_of_chronoFuture_eq (C.mem_chronoFuture_singleton.1 hr).mem_closure_chronoFuture
+      ((C.mem_chronoFuture_singleton.1 (hpq' ▸ hr)).mem_closure_chronoFuture) hpq'
 
 /-- **Past distinction separates chronological pasts, up to the points without one.** -/
 theorem IsPastDistinguishing.injective_chronoPast_iff [T2Space M]
@@ -1428,9 +1409,9 @@ theorem IsCausallySimple.injective_chronoFuture_iff (h : C.IsCausallySimple) :
   · exact hs he (hpq'.symm.trans he)
   · exact h.isCausal.antisymm
       (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture isCompact_singleton)
-        (C.mem_chronoFuture_singleton.1 (hpq' ▸ hr)).mem_closure_chronoFuture_left hpq'.ge)
+        (C.mem_chronoFuture_singleton.1 (hpq' ▸ hr)).mem_closure_chronoFuture hpq'.ge)
       (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture isCompact_singleton)
-        (C.mem_chronoFuture_singleton.1 hr).mem_closure_chronoFuture_left hpq'.le)
+        (C.mem_chronoFuture_singleton.1 hr).mem_closure_chronoFuture hpq'.le)
 
 /-- A causally simple cone structure separates chronological pasts, up to the points without
 one. -/

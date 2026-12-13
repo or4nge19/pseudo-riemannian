@@ -299,12 +299,6 @@ variable [IsManifold I 1 M]
 theorem IsAcausal.isAchronal (h : C.IsAcausal S) : C.IsAchronal S :=
   fun p hp q hq hpq ↦ h p hp q hq hpq.causalPrec
 
-/-- A timelike curve joins two of its parameters by `≪`. -/
-theorem IsTimelikeCurveOn.chronoLT_of_lt (hγ : C.IsTimelikeCurveOn γ s) (ha : a ∈ s) (hb : b ∈ s)
-    (hab : a < b) : C.ChronoLT (γ a) (γ b) :=
-  chronoLT_of_isTimelikeCurveOn
-    (hγ.mono ((IsPiecewiseConeCurveOn.ordConnected hγ).out ha hb) ordConnected_Icc) hab
-
 /-- `p ≪ q` gives a point `r ≠ p` with `p ≪ r`: timelike curves do not pause. -/
 theorem ChronoLT.exists_chronoLT_ne (h : C.ChronoLT p q) : ∃ r, C.ChronoLT p r ∧ r ≠ p := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
@@ -312,25 +306,6 @@ theorem ChronoLT.exists_chronoLT_ne (h : C.ChronoLT p q) : ∃ r, C.ChronoLT p r
   exact ⟨γ t, hγ.chronoLT_of_lt ⟨le_rfl, zero_le_one⟩ ht
     (ht.1.lt_of_ne fun h ↦ hne (by rw [← h])), hne⟩
 
-/-- The end of a timelike curve is a limit of its chronological past. -/
-theorem ChronoLT.mem_closure_chronoPast (h : C.ChronoLT p q) :
-    q ∈ closure (C.chronoPast {q}) := by
-  obtain ⟨γ, hγ, rfl, rfl⟩ := h
-  have h1 : (1 : ℝ) ∈ Icc 0 1 := ⟨zero_le_one, le_rfl⟩
-  refine mem_closure_of_tendsto (((hγ.continuousOn 1 h1).mono_of_mem_nhdsWithin
-    (mem_of_superset (Ioo_mem_nhdsLT zero_lt_one) Ioo_subset_Icc_self)).tendsto) ?_
-  filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with t ht
-  exact C.mem_chronoPast_singleton.2 (hγ.chronoLT_of_lt (Ioo_subset_Icc_self ht) h1 ht.2)
-
-/-- The start of a timelike curve is a limit of its chronological future. -/
-theorem ChronoLT.mem_closure_chronoFuture (h : C.ChronoLT p q) :
-    p ∈ closure (C.chronoFuture {p}) := by
-  obtain ⟨γ, hγ, rfl, rfl⟩ := h
-  have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
-  refine mem_closure_of_tendsto (((hγ.continuousOn 0 h0).mono_of_mem_nhdsWithin
-    (mem_of_superset (Ioo_mem_nhdsGT zero_lt_one) Ioo_subset_Icc_self)).tendsto) ?_
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
-  exact C.mem_chronoFuture_singleton.2 (hγ.chronoLT_of_lt h0 (Ioo_subset_Icc_self ht) ht.1)
 
 variable (C)
 
