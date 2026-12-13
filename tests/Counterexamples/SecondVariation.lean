@@ -6,9 +6,10 @@ Authors: Matteo Cipollina
 module
 
 import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
-import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
 import tests.Counterexamples.KinkLine
+import tests.Counterexamples.NullIndex
 import tests.Counterexamples.NormalDomainBoundary
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Variation
 meta import Lean.Util.CollectAxioms
@@ -191,6 +192,25 @@ run_cmd do
     ``metricInChart_riemannInChartLM_eq_neg_inner_tidalMap,
     ``continuousLinearMapAt_covDerivWithin_eq_christoffel,
     ``indexFormIntegrand_eq_metricInChart,
+    ``lt_of_velocityWithin_Icc_eq,
+    ``ContDiffAt.hasDerivAt_deriv_comp,
+    ``PseudoInnerProductSpace.IsCausal.inner_self_neg_of_orthogonal_image,
+    ``PseudoRiemannian.TimeOrientation.IsClosedFutureTrappedSurface.boundarylessManifold,
+    ``PseudoRiemannian.TimeOrientation.eventually_isTimelikeCurveOn_of_chart,
+    ``PseudoRiemannian.TimeOrientation.exists_timelike_variation_of_indexFormIntegrand_pos,
+    ``PseudoRiemannian.TimeOrientation.mem_cone_iff_of_isPreconnected,
+    ``PseudoRiemannian.TimeOrientation.affine_time_le_one_of_mem_horismosFuture,
+    ``PseudoRiemannian.exists_timelike_variation_of_indexForm_pos,
+    ``PseudoRiemannian.submanifoldIndexForm_nonpos_of_horismos,
+    ``PseudoRiemannian.mem_chronoFuture_of_integral_ricci_gt,
+    ``PseudoRiemannian.integral_ricci_le_of_horismos,
+    ``PseudoRiemannian.nullExpansion_ge_of_horismos,
+    ``PseudoRiemannian.mem_chronoFuture_of_affine_time_gt,
+    ``PseudoRiemannian.affine_time_le_of_horismos,
+    ``Counterexample.NullIndex.zero_expansion_roundSphere,
+    ``Counterexample.NullIndex.beyond_vertex_roundSphere,
+    ``Counterexample.NullIndex.index_fields_roundSphere,
+    ``Counterexample.NullIndex.nonaffine_roundSphere,
     ``Counterexample.SecondVariation.degenerate_line,
     ``Counterexample.SecondVariation.kink_line,
     ``Counterexample.SecondVariation.asymmetric_plane,

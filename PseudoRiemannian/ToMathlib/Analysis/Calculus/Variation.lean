@@ -28,6 +28,21 @@ public section
 open Filter Set
 open scoped Topology ContDiff
 
+/-- Differentiate the derivative of a composite using two successive curve derivatives.
+No continuity of the second curve derivative is required. -/
+theorem ContDiffAt.hasDerivAt_deriv_comp {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E F : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {f : E → F} {x v : 𝕜 → E} {a : E} {r : 𝕜}
+    (hf : ContDiffAt 𝕜 2 f (x r)) (hx : ∀ᶠ u in 𝓝 r, HasDerivAt x (v u) u)
+    (hv : HasDerivAt v a r) :
+    HasDerivAt (deriv (f ∘ x))
+      (fderiv 𝕜 (fderiv 𝕜 f) (x r) (v r) (v r) + fderiv 𝕜 f (x r) a) r := by
+  have hd := (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hx₀ := hx.self_of_nhds
+  refine ((hd.hasFDerivAt.comp_hasDerivAt r hx₀).clm_apply hv).congr_of_eventuallyEq ?_
+  filter_upwards [hx, hx₀.continuousAt.eventually (hf.eventually (by simp))] with u hu hf'
+  exact ((hf'.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt u hu).deriv
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Realise the prescribed point, first and second variation fields `x, v, w` with endpoint

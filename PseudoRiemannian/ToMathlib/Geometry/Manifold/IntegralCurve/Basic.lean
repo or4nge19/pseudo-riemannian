@@ -181,6 +181,18 @@ theorem velocityWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} 
     velocityWithin I γ s t = ⟨γ t, 0⟩ := by
   simp only [velocityWithin, mfderivWithin_zero_of_not_accPt h, zero_apply]
 
+/-- A nonzero velocity within a closed interval forces the interval to be nondegenerate. -/
+theorem lt_of_velocityWithin_Icc_eq [PartialOrder 𝕜] {γ : 𝕜 → M} {a b t : 𝕜}
+    {v : TangentBundle I M} (h : velocityWithin I γ (Set.Icc a b) t = v) (hv : v.2 ≠ 0) :
+    a < b := by
+  subst v
+  by_contra hn
+  have hf : (Set.Icc a b).Finite := (Set.finite_singleton a).subset fun x hx ↦ by
+    exact Set.mem_singleton_iff.mpr (le_antisymm
+      (hx.2.trans ((hx.1.trans hx.2).eq_or_lt.resolve_right hn).ge) hx.1)
+  rw [velocityWithin_of_not_accPt (fun hacc ↦ (Set.Infinite.of_accPt hacc) hf)] at hv
+  exact hv rfl
+
 /-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
 theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :
     velocityWithin 𝓘(𝕜, E) γ s t =

@@ -348,8 +348,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Subm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Null
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Timelike
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Velocity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic

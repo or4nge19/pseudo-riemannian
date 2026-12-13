@@ -244,6 +244,12 @@ theorem IsClosedFutureTrappedSurface.nullExpansion_neg
   obtain ⟨-, -, -, -, _, hθ⟩ := hP
   exact hθ p k hk
 
+/-- The parameter manifold of a closed future trapped surface has no boundary. -/
+theorem IsClosedFutureTrappedSurface.boundarylessManifold
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : BoundarylessManifold J N :=
+  hP.2.2.1
+
 /-- A closed future trapped surface has codimension two. -/
 theorem IsClosedFutureTrappedSurface.finrank_eq
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
