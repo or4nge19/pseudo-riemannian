@@ -23,8 +23,9 @@ further hypothesis.
 * `PseudoRiemannian.TimeOrientation.isGloballyHyperbolic_of_isCauchyHypersurface`: O'Neill,
   Corollary 14.39, converse half.
 
-Beats O'Neill's Corollary 14.39 (smooth metrics) by asking Lipschitz metric components, on a
-manifold modelled on any model with corners without boundary points.
+O'Neill's Corollary 14.39 is stated for smooth metrics and piecewise smooth causal curves; here the
+metric components are Lipschitz, the model is any model with corners without boundary points, and
+causal curves are locally Lipschitz (their comparison with O'Neill's is not proved here).
 
 ## References
 
