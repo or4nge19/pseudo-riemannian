@@ -386,18 +386,19 @@ theorem IsNormalDomain.contMDiffOn_logAt (hU : cov.IsNormalDomain p U) (hn : 1 �
 corners, `1 ≤ n`: an open star-shaped neighbourhood of `0` on which `exp_p` is a `C^n`
 diffeomorphism onto an open set. -/
 theorem isNormalDomain_iff_exists_partialDiffeomorph (hn : 1 ≤ n) :
-    cov.IsNormalDomain p U ↔ IsOpen U ∧ (0 : TangentSpace I p) ∈ U ∧ StarConvex ℝ 0 U ∧
+    cov.IsNormalDomain p U ↔ (0 : TangentSpace I p) ∈ U ∧ StarConvex ℝ 0 U ∧
       ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n, Φ.source = U ∧
         EqOn (Φ : E → M) (fun w : E ↦ cov.exp ⟨p, w⟩) U := by
-  refine ⟨fun hU ↦ ?_, fun ⟨hUo, h0, hs, Φ, hΦs, hΦ⟩ ↦ ⟨hUo, h0, hs, ?_, fun v hv ↦ ?_⟩⟩
+  refine ⟨fun hU ↦ ?_, fun ⟨h0, hs, Φ, hΦs, hΦ⟩ ↦
+    ⟨hΦs ▸ Φ.open_source, h0, hs, ?_, fun v hv ↦ ?_⟩⟩
   · obtain ⟨Φ, hΦs, -, hΦ, -⟩ := hU.exists_partialDiffeomorph hn
-    exact ⟨hU.isOpen, hU.zero_mem, hU.starConvex, Φ, hΦs, fun w _ ↦ congrFun hΦ w⟩
+    exact ⟨hU.zero_mem, hU.starConvex, Φ, hΦs, fun w _ ↦ congrFun hΦ w⟩
   · intro x hx y hy hxy
     exact Φ.injOn (hΦs ▸ hx) (hΦs ▸ hy) ((hΦ hx).trans (hxy.trans (hΦ hy).symm))
   · have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
     have h := (Φ.isLocalDiffeomorphAt 𝓘(ℝ, E) I _ (hΦs ▸ hv)).isInvertible_mfderiv hn0
     have heq : (Φ : E → M) =ᶠ[𝓝 v] fun w : E ↦ cov.exp ⟨p, w⟩ :=
-      Filter.eventually_of_mem (hUo.mem_nhds hv) hΦ
+      Filter.eventually_of_mem ((hΦs ▸ Φ.open_source : IsOpen U).mem_nhds hv) hΦ
     rwa [heq.mfderiv_eq] at h
 
 /-- **The differential of `logAt`** at `exp_p v`, `v` in a normal domain, inverts `d exp_p` at `v`;
@@ -550,12 +551,13 @@ theorem isNormalNeighborhood_iff_isNormalDomain_normalDomain {V : Set M} :
 Proposition 3.31): a geodesic on `[0, 1]` from `p` to `q` that stays in `exp_p '' Ũ` has initial
 velocity `log q` and is the radial geodesic `t ↦ exp_p (t log q)`. -/
 theorem IsNormalDomain.velocityWithin_eq_and_eqOn (hU : cov.IsNormalDomain p U) {q : M}
-    (hq : q ∈ cov.expAt p '' U) {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (hσ0 : σ 0 = p)
+    {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (hσ0 : σ 0 = p)
     (hσ1 : σ 1 = q) (hσU : MapsTo σ (Icc 0 1) (cov.expAt p '' U)) :
     velocityWithin I σ (Icc 0 1) 0 = ⟨p, cov.logAt p U q⟩ ∧
       EqOn σ (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) := by
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := left_mem_Icc.2 zero_le_one
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := right_mem_Icc.2 zero_le_one
+  have hq : q ∈ cov.expAt p '' U := hσ1 ▸ hσU h1
   subst hσ0
   set w := (velocityWithin I σ (Icc 0 1) 0).2 with hw
   have hexp (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : σ t = cov.expAt (σ 0) (t • w) :=
@@ -599,8 +601,8 @@ theorem IsNormalDomain.isGeodesicOn_radial_and_unique (hU : cov.IsNormalDomain p
       MapsTo (fun t : ℝ ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) (cov.expAt p '' U) :=
     fun t ht ↦ mem_image_of_mem (cov.expAt p) (hU.smul_mem hvU ht.1 ht.2)
   exact ⟨hgeo, hσ0, hσ1, hmaps,
-    (hU.velocityWithin_eq_and_eqOn hq hgeo hσ0 hσ1 hmaps).1,
-    fun σ hσ h0 h1 hσU ↦ (hU.velocityWithin_eq_and_eqOn hq hσ h0 h1 hσU).2⟩
+    (hU.velocityWithin_eq_and_eqOn hgeo hσ0 hσ1 hmaps).1,
+    fun σ hσ h0 h1 hσU ↦ (hU.velocityWithin_eq_and_eqOn hσ h0 h1 hσU).2⟩
 
 end One
 

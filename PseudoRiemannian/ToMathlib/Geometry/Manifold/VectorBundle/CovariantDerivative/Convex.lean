@@ -293,10 +293,14 @@ theorem IsConvexOpen.displacement_self (hU : cov.IsConvexOpen U) {p : M} (hp : p
 
 /-- **Uniqueness of the displacement vector**: a vector at `p` whose radial segment stays in `U`
 and which `exp_p` sends to `q` is `Δ (p, q)`. -/
-theorem IsConvexOpen.displacement_eq (hU : cov.IsConvexOpen U) {pq : M × M} (hpq : pq ∈ U ×ˢ U)
+theorem IsConvexOpen.displacement_eq (hU : cov.IsConvexOpen U) {pq : M × M}
     {w : TangentSpace I pq.1} (hw : w ∈ cov.normalDomain pq.1 U)
     (hexp : cov.expAt pq.1 w = pq.2) : cov.displacement U pq = ⟨pq.1, w⟩ := by
-  have h := (hU.isNormalDomain_normalDomain hpq.1).logAt_expAt hw
+  have h0 : cov.expAt pq.1 ((0 : ℝ) • w) = pq.1 :=
+    ((cov.maximalGeodesic_eq_expAt (cov.zero_mem_geodesicDomain ⟨pq.1, w⟩)).2).symm.trans
+      (cov.maximalGeodesic_zero _)
+  have hp : pq.1 ∈ U := h0 ▸ hw.2 0 (left_mem_Icc.2 zero_le_one)
+  have h := (hU.isNormalDomain_normalDomain hp).logAt_expAt hw
   rw [hexp] at h
   exact congrArg (fun v ↦ (⟨pq.1, v⟩ : TangentBundle I M)) h
 
@@ -315,12 +319,12 @@ theorem IsConvexOpen.isGeodesicOn_displacement (hU : cov.IsConvexOpen U) {pq : M
 /-- **The displacement vector is the initial velocity of every geodesic segment in `U`** from `p`
 to `q` (O'Neill, Definition 5.5 with Proposition 3.31). -/
 theorem IsConvexOpen.velocityWithin_eq_displacement (hU : cov.IsConvexOpen U) {pq : M × M}
-    (hpq : pq ∈ U ×ˢ U) {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (h0 : σ 0 = pq.1)
+    {σ : ℝ → M} (hσ : cov.IsGeodesicOn σ (Icc 0 1)) (h0 : σ 0 = pq.1)
     (h1 : σ 1 = pq.2) (hσU : MapsTo σ (Icc 0 1) U) :
-    velocityWithin I σ (Icc 0 1) 0 = cov.displacement U pq :=
-  ((hU.isNormalDomain_normalDomain hpq.1).velocityWithin_eq_and_eqOn
-    (hU.mem_image_normalDomain hpq.1 hpq.2) hσ h0 h1
-      (by rw [hU.image_normalDomain hpq.1]; exact hσU)).1
+    velocityWithin I σ (Icc 0 1) 0 = cov.displacement U pq := by
+  have hp : pq.1 ∈ U := h0 ▸ hσU (left_mem_Icc.2 zero_le_one)
+  exact ((hU.isNormalDomain_normalDomain hp).velocityWithin_eq_and_eqOn hσ h0 h1
+    (by rw [hU.image_normalDomain hp]; exact hσU)).1
 
 /-- **Displacement vectors are compatible with restriction** to a smaller convex open set. -/
 theorem IsConvexOpen.displacement_eqOn_of_subset (hU : cov.IsConvexOpen U) {V : Set M}
@@ -337,7 +341,7 @@ theorem IsConvexOpen.image_displacement (hU : cov.IsConvexOpen U) :
   ext v
   refine ⟨?_, fun ⟨hp, hw⟩ ↦ ⟨(v.proj, cov.exp v),
     ⟨hp, cov.image_normalDomain_subset U (mem_image_of_mem (cov.expAt v.proj) hw)⟩,
-    hU.displacement_eq ⟨hp, cov.image_normalDomain_subset U (mem_image_of_mem _ hw)⟩ hw rfl⟩⟩
+    hU.displacement_eq hw rfl⟩⟩
   rintro ⟨pq, hpq, rfl⟩
   exact ⟨hpq.1, hU.displacement_snd_mem hpq⟩
 
@@ -425,7 +429,7 @@ theorem IsConvexOpen.contMDiffOn_displacement {n : ℕ∞} [IsManifold I (n + 2)
     have hwU : w ∈ cov.normalDomain p' U := ⟨hseg'.1, fun t ht ↦ by
       have h := hseg'.2 t ht
       rwa [(cov.maximalGeodesic_eq_expAt (cov.Icc_subset_geodesicDomain hseg'.1 ht)).2] at h⟩
-    exact hU.displacement_eq hpq hwU hexp
+    exact hU.displacement_eq hwU hexp
   have hψC : ContMDiffAt (I.prod I) I.tangent n ψ (p₀, q₀) := by
     rw [← hFv₀]
     exact hF.contMDiffAt_localInverse

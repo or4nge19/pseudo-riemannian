@@ -859,19 +859,22 @@ theorem hasFDerivAt_extChartAt_exp {p : M} (hp : I.IsInteriorPoint p) :
     simpa using smul_right_injective E hc0 h
   exact ((hG.hasFDerivAt).congr_of_eventuallyEq hrep).congr_fderiv hD
 
-/-- Near the origin of the tangent space at an interior point `p`, $\exp_p$ stays in the chart at
-`p`. -/
-theorem eventually_exp_mem_chart_source {p : M} (hp : I.IsInteriorPoint p) :
+/-- Near the origin of the tangent space at `p`, $\exp_p$ stays in the chart at `p`, boundary
+points included: within its domain $\exp_p$ is continuous at `0`
+(`CovariantDerivative.mdifferentiableOn_expAt`), and off it it takes the value `p`. -/
+theorem eventually_exp_mem_chart_source (p : M) :
     ∀ᶠ w : E in 𝓝 0, cov.exp ⟨p, w⟩ ∈ (chartAt H p).source := by
-  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
-    rw [(by norm_num : (((1 : ℕ∞) : ℕ∞ω) + 2) = 3)]; infer_instance
-  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
-  obtain ⟨V, hV, hV0, X, -, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl hp
-  filter_upwards [(continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
-    (hV.mem_nhds hV0)] with w hw
-  have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
-  rw [(hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2, ← extChartAt_source (I := I)]
-  exact (extChartAt I p).map_target (hXT (by rw [hpw]; exact hw))
+  have hc : ContinuousWithinAt (fun w : E ↦ cov.exp ⟨p, w⟩) (cov.expDomainAt p) 0 :=
+    ((cov.mdifferentiableOn_expAt p).continuousOn) 0 (cov.zero_mem_expDomainAt p)
+  have h0 : cov.exp ⟨p, (0 : E)⟩ = p := cov.exp_zero p
+  have hs : (chartAt H p).source ∈ 𝓝 (cov.exp ⟨p, (0 : E)⟩) := by
+    rw [h0]
+    exact (chartAt H p).open_source.mem_nhds (mem_chart_source H p)
+  filter_upwards [eventually_nhdsWithin_iff.1 (hc hs)] with w hw
+  by_cases hd : (w : TangentSpace I p) ∈ cov.expDomainAt p
+  · exact hw hd
+  · rw [cov.exp_of_notMem hd]
+    exact mem_chart_source H p
 
 /-- The differential of $\exp_p$ at the origin, for an interior point `p`, is the identity of the
 model space `E` (from the proof of O'Neill, Proposition 3.30). -/
@@ -885,7 +888,7 @@ theorem hasMFDerivAt_exp_zero {p : M} (hp : I.IsInteriorPoint p) :
       refine ContinuousAt.comp_of_eq ?_ hφ.continuousAt (by rw [h0])
       exact continuousAt_extChartAt_symm p
     refine hc.congr ?_
-    filter_upwards [cov.eventually_exp_mem_chart_source hp] with w hw
+    filter_upwards [cov.eventually_exp_mem_chart_source p] with w hw
     exact (extChartAt I p).left_inv (by rwa [extChartAt_source])
   · simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_symm,
       PartialEquiv.refl_coe, Function.comp_id, modelWithCornersSelf_coe, range_id, id_eq]

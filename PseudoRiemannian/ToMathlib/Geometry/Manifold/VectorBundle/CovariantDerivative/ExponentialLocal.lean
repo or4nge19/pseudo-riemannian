@@ -17,8 +17,8 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 The map `E = (π, exp) : TM → M × M` of a connection on the tangent bundle has differential
 `(a, b) ↦ (a, d exp (a, b))` at `⟨p, w⟩`, whose vertical part `b ↦ d exp (0, b)` is `d exp_p` at
 `w` (`CovariantDerivative.mfderiv_exp_inr`). Hence `d E` is invertible exactly when `d exp_p` is
-(`CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`, a block-triangular operator on a normed
-space, `ContinuousLinearMap.isInvertible_fst_prod_add_iff`), and `E` is a local diffeomorphism
+(`CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`, a block-triangular operator,
+`ContinuousLinearMap.isInvertible_iff_of_fst_eq_fst`), and `E` is a local diffeomorphism
 wherever `exp_p` is nonsingular, the foot point is interior and `exp` is `C^n` nearby (O'Neill,
 Lemma 5.6, `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt`); `exp` is
 `C^n` nearby when the radial geodesic is interior on `[0, 1)`
@@ -35,8 +35,6 @@ condition.
   injection.
 * `CovariantDerivative.mfderiv_proj_exp`, `CovariantDerivative.mfderiv_exp_inr`,
   `CovariantDerivative.isInvertible_mfderiv_proj_exp_iff`: the differential of `E`.
-* `ContinuousLinearMap.isInvertible_fst_prod_add_iff`: a block-triangular operator is invertible
-  exactly when its diagonal block is.
 * `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt`,
   `CovariantDerivative.isLocalDiffeomorphAt_proj_exp`,
   `CovariantDerivative.isLocalDiffeomorphAt_proj_exp_zero`: `E` is a local diffeomorphism where
@@ -54,36 +52,6 @@ open Bundle Set Filter ContinuousLinearMap
 open scoped Manifold ContDiff Topology
 
 public section
-
-/-- **A block-triangular operator** `(a, b) ↦ (a, B a + A b)` on a product of normed spaces is
-invertible exactly when its diagonal block `A` is: the inverse is `(a, c) ↦ (a, A⁻¹ (c - B a))`,
-and conversely `A⁻¹ c` is the second component of the inverse at `(0, c)`. No finite dimension
-and no completeness. -/
-theorem ContinuousLinearMap.isInvertible_fst_prod_add_iff {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E F G : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F]
-    [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G] (B : E →L[𝕜] F) (A : G →L[𝕜] F) :
-    ((fst 𝕜 E G).prod (B.comp (fst 𝕜 E G) + A.comp (snd 𝕜 E G))).IsInvertible ↔
-      A.IsInvertible := by
-  constructor
-  · rintro ⟨e, he⟩
-    have hD (z : E × G) : e z = (z.1, B z.1 + A z.2) := by
-      rw [← ContinuousLinearEquiv.coe_coe, he]
-      rfl
-    have hl (b : G) : e.symm (0, A b) = (0, b) := e.symm_apply_eq.2 (by rw [hD, map_zero, zero_add])
-    refine ⟨ContinuousLinearEquiv.equivOfInverse A
-      ((snd 𝕜 E G).comp ((e.symm : E × F →L[𝕜] E × G).comp (inr 𝕜 E F))) ?_ ?_, rfl⟩
-    · intro b
-      simp [hl]
-    · intro c
-      have h := hD (e.symm (0, c))
-      rw [e.apply_symm_apply] at h
-      have h1 : (e.symm (0, c)).1 = 0 := (congrArg Prod.fst h).symm
-      have h2 := congrArg Prod.snd h
-      rw [h1, map_zero, zero_add] at h2
-      exact h2.symm
-  · rintro ⟨a, rfl⟩
-    refine ⟨(ContinuousLinearEquiv.refl 𝕜 E).skewProd a B, ?_⟩
-    ext z <;> simp [add_comm]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -147,39 +115,28 @@ theorem isInvertible_mfderiv_proj_exp_iff {p : M} {w : E}
   let A : E →L[ℝ] E := mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w
   have hD (z : E × E) : D z = (z.1, L z) := cov.mfderiv_proj_exp hd z
   have hA (b : E) : A b = L (0, b) := (cov.mfderiv_exp_inr hd b).symm
-  have hsplit (y : E × E) : L y = L (y.1, 0) + A y.2 := by
-    rw [hA, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
-  have hDe : D = (ContinuousLinearMap.fst ℝ E E).prod
-      ((L.comp (ContinuousLinearMap.inl ℝ E E)).comp (ContinuousLinearMap.fst ℝ E E) +
-        A.comp (ContinuousLinearMap.snd ℝ E E)) :=
-    ContinuousLinearMap.ext fun z ↦ by
-      rw [hD z, hsplit z]
-      rfl
-  exact (congrArg ContinuousLinearMap.IsInvertible hDe).to_iff.trans
-    (ContinuousLinearMap.isInvertible_fst_prod_add_iff _ _)
+  have hA' : (ContinuousLinearMap.snd ℝ E E).comp (D.comp (ContinuousLinearMap.inr ℝ E E)) = A :=
+    ContinuousLinearMap.ext fun b ↦ (congrArg Prod.snd (hD (0, b))).trans (hA b).symm
+  have h1 (z : E × E) : (D z).1 = z.1 := (Prod.ext_iff.mp (hD z)).1
+  exact (ContinuousLinearMap.isInvertible_iff_of_fst_eq_fst h1).trans
+    (congrArg ContinuousLinearMap.IsInvertible hA').to_iff
 
 end Differential
 
 section Diffeomorph
 
-omit [T2Space M] in
+omit [FiniteDimensional ℝ E] [T2Space M] in
 /-- **O'Neill, Lemma 5.6**: `E = (π, exp)` is a `C^n` local diffeomorphism at `⟨p, w⟩` when the
 foot point `p` is interior, `exp` is `C^n` on a neighbourhood of `⟨p, w⟩` and `d exp_p` is
-invertible at `w`, on a `C^{n+2}` manifold with corners, `1 ≤ n`. No regularity of the connection
-enters beyond that of `exp`. -/
-theorem isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt {n : ℕ∞} [IsManifold I (n + 2) M]
-    (hn : 1 ≤ n) {p : M} {w : E} (hp : I.IsInteriorPoint p)
+invertible at `w`, on a `C^{n+1}` Banach manifold with corners, `n ≠ 0`, analytic included. No
+regularity of the connection enters beyond that of `exp`. -/
+theorem isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt [CompleteSpace E] {n : ℕ∞ω}
+    [IsManifold I (n + 1) M] (hn : n ≠ 0) {p : M} {w : E} (hp : I.IsInteriorPoint p)
     (hreg : ∀ᶠ v in 𝓝 (⟨p, w⟩ : TangentBundle I M), ContMDiffAt I.tangent I n cov.exp v)
     (hsing : (mfderiv 𝓘(ℝ, E) I (fun u : E ↦ cov.exp ⟨p, u⟩) w).IsInvertible) :
     IsLocalDiffeomorphAt I.tangent (I.prod I) n
       (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ⟨p, w⟩ := by
-  have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
-  have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
-  have : IsManifold I (n + 1) M :=
-    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
-  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
-  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
-    TangentBundle.contMDiffVectorBundle
+  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   obtain ⟨W, hWsub, hWo, hwW⟩ := mem_nhds_iff.mp hreg
@@ -187,10 +144,10 @@ theorem isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt {n : ℕ∞} [Is
       (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) W := fun v hv ↦
     ((Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffAt.prodMk
       (hWsub hv)).contMDiffWithinAt
-  have hd : MDifferentiableAt I.tangent I cov.exp ⟨p, w⟩ := (hWsub hwW).mdifferentiableAt hn0
+  have hd : MDifferentiableAt I.tangent I cov.exp ⟨p, w⟩ := (hWsub hwW).mdifferentiableAt hn
   exact isLocalDiffeomorphAt_of_isInvertible_mfderiv'
     ((Bundle.isInteriorPoint_totalSpace_iff _).mpr hp) hWo hwW hF
-    ((cov.isInvertible_mfderiv_proj_exp_iff hd).mpr hsing) hn0
+    ((cov.isInvertible_mfderiv_proj_exp_iff hd).mpr hsing) hn
 
 /-- **O'Neill, Lemma 5.6**: `E = (π, exp)` is a `C^n` local diffeomorphism at `⟨p, w⟩` wherever
 `exp_p` is nonsingular at `w` and the radial geodesic `t ↦ exp_p (t w)`, `t ∈ [0, 1)`, stays in
@@ -235,7 +192,8 @@ theorem isLocalDiffeomorphAt_proj_exp {n : ℕ∞} [IsManifold I (n + 2) M]
   have hp : I.IsInteriorPoint p := by
     have h := hint 0 ⟨le_rfl, zero_lt_one⟩
     rwa [h0] at h
-  exact cov.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt hn hp
+  exact cov.isLocalDiffeomorphAt_proj_exp_of_eventually_contMDiffAt (n := n)
+    (by exact_mod_cast (zero_lt_one.trans_le hn).ne') hp
     ((cov.eventually_contMDiffAt_exp hn hv hint').mono fun _ h ↦ h.2) hsing
 
 /-- `E = (π, exp)` is a `C^n` local diffeomorphism at the zero vector over every interior point,

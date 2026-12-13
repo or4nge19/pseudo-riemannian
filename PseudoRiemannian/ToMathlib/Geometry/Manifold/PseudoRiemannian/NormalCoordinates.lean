@@ -176,8 +176,9 @@ connection of a `C¹` metric of any signature on a `C³` manifold with corners, 
 In the chart at `p`, `exp_p` is a `C¹` map `G` with `dG(0) = id` whose rays solve the geodesic
 equations; `dG` is differentiable at `0` (`ODE.differentiableAt_fderiv_spray_flow`, the variational
 equation along the constant geodesic), so `d²G(0) = -Γ`; and
-`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Beats O'Neill (smooth metrics, no boundary) by its
-signature, its regularity and the boundary of `M`. -/
+`∂_u g(a, b) = g(Γ(u, a), b) + g(a, Γ(u, b))`. Beats O'Neill (smooth metrics, no boundary) by a
+`C¹` connection on a `C³` manifold and interior points of a manifold with corners (finite
+dimension, Hausdorff). -/
 theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) (p : M)
@@ -270,8 +271,7 @@ theorem hasFDerivAt_normalMetric_zero [FiniteDimensional ℝ E] [T2Space M] [IsM
   have hgi : (gc z₀).IsInvertible := isInvertible_metricInChart (mem_extChartAt_target p)
   -- `dG` is differentiable at `0`: the variational equation along the constant geodesic
   have hDGd : DifferentiableAt ℝ (fderiv ℝ G) 0 :=
-    ODE.differentiableAt_fderiv_spray_flow isOpen_interior hΓc (I.isInteriorPoint_iff.mp hp) hV
-      hV0 (by norm_num) hΦU hΦ0 hΦd
+    ODE.differentiableAt_fderiv_spray_flow isOpen_interior hΓc hV hV0 (by norm_num) hΦU hΦ0 hΦd
   have hgG : DifferentiableAt ℝ (fun w ↦ gc (G w)) 0 := by
     have hgz' : DifferentiableAt ℝ gc (G 0) := by rw [hG0]; exact hgz
     exact hgz'.comp 0 (hGd 0 h0Vf)

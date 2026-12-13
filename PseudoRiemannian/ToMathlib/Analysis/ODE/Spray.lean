@@ -21,7 +21,7 @@ flow in the same sense, defined on any prescribed time interval `(-T, T)` near t
 jointly `C^n` in time and initial data (`ContDiffOn.exists_contDiffOn_spray_flow`). This is the
 analytic input of the exponential map of a connection.
 
-For `C¹` coefficients the time-one position `w ↦ Φ (1, (z₀, w)).1` is only `C¹`, but its
+For `C¹` coefficients the time-one position `w ↦ Φ (1, (z₀, w)).1` need not be `C²`, but its
 derivative is differentiable at the zero velocity (`ODE.differentiableAt_fderiv_spray_flow`): the
 derivative of the spray is differentiable along the zero section
 (`ContDiffAt.differentiableAt_fderiv_spray`), the derivative of the flow is the solution of the
@@ -184,12 +184,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 
 /-- The exponential map of a quadratic spray with `C¹` coefficients `Γ`, read in a chart as
 `w ↦ (Φ (1, (z₀, w))).1` for the flow `Φ` of the spray, has a derivative that is differentiable
-at the zero velocity, although the map itself is only `C¹`. The derivative is the variational
+at the zero velocity, although the map itself need not be `C²`. The derivative is the variational
 solution along the constant geodesic at `z₀`, which depends smoothly on the derivative of the
 spray along the geodesic; the latter is differentiable at the zero velocity
 (`ContDiffAt.differentiableAt_fderiv_spray`). -/
 theorem differentiableAt_fderiv_spray_flow {Γ : E → E →L[ℝ] E →L[ℝ] E} {U : Set E}
-    (hU : IsOpen U) (hΓ : ContDiffOn ℝ 1 Γ U) {z₀ : E} (hz₀ : z₀ ∈ U)
+    (hU : IsOpen U) (hΓ : ContDiffOn ℝ 1 Γ U) {z₀ : E}
     {V : Set (E × E)} (hV : IsOpen V) (hV0 : (z₀, 0) ∈ V) {T : ℝ} (hT : 1 < T)
     {Φ : ℝ × (E × E) → E × E}
     (hΦU : ∀ p ∈ Ioo (-T) T ×ˢ V, (Φ p).1 ∈ U) (hΦ0 : ∀ q ∈ V, Φ (0, q) = q)
@@ -197,6 +197,9 @@ theorem differentiableAt_fderiv_spray_flow {Γ : E → E →L[ℝ] E →L[ℝ] E
       ((Φ (t, q)).2, -Γ (Φ (t, q)).1 (Φ (t, q)).2 (Φ (t, q)).2) t) :
     DifferentiableAt ℝ (fderiv ℝ fun w : E ↦ (Φ (1, (z₀, w))).1) 0 := by
   classical
+  have hz₀ : z₀ ∈ U := by
+    have h := hΦU (0, (z₀, 0)) ⟨⟨by linarith, by linarith⟩, hV0⟩
+    rwa [hΦ0 _ hV0] at h
   set f : E × E → E × E := fun p ↦ (p.2, -Γ p.1 p.2 p.2) with hfdef
   have hUV : IsOpen (U ×ˢ (univ : Set E)) := hU.prod isOpen_univ
   have hf₁ : ContDiffOn ℝ 1 f (U ×ˢ univ) :=

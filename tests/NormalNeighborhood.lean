@@ -48,12 +48,17 @@ example (p : P) :
           (t • (pseudoLeviCivitaConnection I P).logAt p U q)) (Icc 0 1) 0 =
         ⟨p, (pseudoLeviCivitaConnection I P).logAt p U q⟩ ∧
       (pseudoLeviCivitaConnection I P).expAt p
-        ((1 : ℝ) • (pseudoLeviCivitaConnection I P).logAt p U q) = q := by
+        ((1 : ℝ) • (pseudoLeviCivitaConnection I P).logAt p U q) = q ∧
+      ∀ σ : ℝ → P, (pseudoLeviCivitaConnection I P).IsGeodesicOn σ (Icc 0 1) → σ 0 = p →
+        σ 1 = q → MapsTo σ (Icc 0 1) ((pseudoLeviCivitaConnection I P).expAt p '' U) →
+          EqOn σ (fun t ↦ (pseudoLeviCivitaConnection I P).expAt p
+            (t • (pseudoLeviCivitaConnection I P).logAt p U q)) (Icc 0 1) := by
   have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 1)
   obtain ⟨U, hU, -⟩ := (pseudoLeviCivitaConnection I P).exists_isNormalDomain
     BoundarylessManifold.isInteriorPoint univ_mem
   exact ⟨U, hU, fun q hq ↦ ⟨(hU.isGeodesicOn_radial_and_unique hq).2.2.2.2.1,
-    (hU.isGeodesicOn_radial_and_unique hq).2.2.1⟩⟩
+    (hU.isGeodesicOn_radial_and_unique hq).2.2.1,
+    (hU.isGeodesicOn_radial_and_unique hq).2.2.2.2.2⟩⟩
 
 /-- **O'Neill, Lemma 5.9**: on a convex set the displacement vector is smooth, its image is open,
 and `(π, exp)` is a smooth diffeomorphism of that image onto `U × U` inverted by it. -/
