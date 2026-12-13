@@ -71,7 +71,8 @@ this one.
   causality (Definition 14.11), at a point and on a set.
 * The causal ladder (Minguzzi 2019, Definition 2.23): `ConeStructure.IsChronological`,
   `IsCausal` (O'Neill, p. 407); `IsFutureDistinguishing`, `IsPastDistinguishing` and
-  `IsDistinguishing`, by distinguishing neighbourhoods (Definition 2.16); `IsReflective`, the
+  `IsDistinguishing`, by distinguishing neighbourhoods (Definition 2.16, in O'Neill's form, the
+  form of `IsStronglyCausalAt`); `IsReflective`, the
   closure of `J` is `D_f = D_p` (Definition 2.15); `IsCausallyContinuous`, distinguishing and
   reflective; `IsStablyCausal`, a strictly wider continuous cone structure is causal (Definition
   2.13); `IsCausallySimple`, causal with `J` closed; `IsGloballyHyperbolic`, causal with compact
@@ -407,9 +408,9 @@ def IsPastDistinguishing : Prop :=
   ∀ p, ∀ U ∈ 𝓝 p, ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
     γ 0 ∈ V → γ 1 = p → MapsTo γ (Icc 0 1) U
 
-/-- A cone structure is *distinguishing* (Minguzzi 2019, Definition 2.16) if it is future and past
-distinguishing: every neighbourhood of `p` contains one whose causal curves through `p` with ends
-in it do not leave the first (`ConeStructure.isDistinguishing_iff`). -/
+/-- A cone structure is *distinguishing* (Minguzzi 2019, Definition 2.16, in O'Neill's form) if
+it is future and past distinguishing: every neighbourhood of `p` contains one whose causal curves
+through `p` with ends in it do not leave the first (`ConeStructure.isDistinguishing_iff`). -/
 structure IsDistinguishing : Prop where
   /-- Causal curves from `p` returning near `p` stay near `p`. -/
   isFutureDistinguishing : C.IsFutureDistinguishing
@@ -443,8 +444,8 @@ structure IsCausallySimple : Prop where
 
 /-- A cone structure is *globally hyperbolic* (Minguzzi 2019, Definition 2.20 (β)) if it is causal
 and its causal emeralds `J⁺(K₁) ∩ J⁻(K₂)`, `K₁` and `K₂` compact, are compact. Compact diamonds
-`J(p, q)` characterize it only under chronological accessibility
-(`ConeStructure.isGloballyHyperbolic_iff_compactIccSpace`). -/
+`J(p, q)` characterize it under chronological accessibility
+(`ConeStructure.isGloballyHyperbolic_iff_compactIccSpace`), not for every cone structure. -/
 structure IsGloballyHyperbolic : Prop where
   /-- There is no closed causal curve. -/
   isCausal : C.IsCausal

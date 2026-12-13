@@ -200,15 +200,16 @@ theorem ray_isGloballyHyperbolic : ray.IsGloballyHyperbolic where
     · rw [Real.norm_eq_abs, hax.1]
       exact ha'.2
 
-/-- **The accumulation hypothesis of `IsFutureDistinguishing.injective_chronoFuture` is forced**:
-the ray is distinguishing, and its chronological futures do not separate points. -/
+/-- **Distinction does not make `p ↦ I⁺(p)` injective**: the ray is distinguishing, and its
+chronological futures, all empty, do not separate points
+(`IsFutureDistinguishing.injective_chronoFuture_iff`). -/
 theorem not_forall_isFutureDistinguishing_injective_chronoFuture :
     ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
       C.IsFutureDistinguishing → Function.Injective fun p ↦ C.chronoFuture {p} :=
   fun h ↦ ray_not_injective_chronoFuture (h ray ray_isDistinguishing.isFutureDistinguishing)
 
-/-- **The accumulation hypothesis of `IsCausallySimple.injective_chronoFuture` is forced**, even for
-globally hyperbolic cone structures. -/
+/-- **Global hyperbolicity does not make `p ↦ I⁺(p)` injective**
+(`IsCausallySimple.injective_chronoFuture_iff`). -/
 theorem not_forall_isGloballyHyperbolic_injective_chronoFuture :
     ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
       C.IsGloballyHyperbolic → Function.Injective fun p ↦ C.chronoFuture {p} :=
@@ -771,12 +772,12 @@ theorem minkowski_isCausallyContinuous : minkowski.IsCausallyContinuous :=
 
 theorem minkowski_injective_chronoFuture :
     Function.Injective fun p ↦ minkowski.chronoFuture {p} :=
-  minkowski_isCausallySimple.injective_chronoFuture
-    minkowski_isContinuous.toIsProper.mem_closure_chronoFuture
+  minkowski_isCausallySimple.injective_chronoFuture_iff.2 fun p hp _ _ ↦ ((closure_nonempty_iff.1
+    ⟨p, minkowski_isContinuous.toIsProper.mem_closure_chronoFuture p⟩).ne_empty hp).elim
 
 theorem minkowski_injective_chronoPast : Function.Injective fun p ↦ minkowski.chronoPast {p} :=
-  minkowski_isCausallySimple.injective_chronoPast
-    minkowski_isContinuous.toIsProper.mem_closure_chronoPast
+  minkowski_isCausallySimple.injective_chronoPast_iff.2 fun p hp _ _ ↦ ((closure_nonempty_iff.1
+    ⟨p, minkowski_isContinuous.toIsProper.mem_closure_chronoPast p⟩).ne_empty hp).elim
 
 /-! ### A bubbling triangle -/
 
@@ -1039,8 +1040,8 @@ theorem not_forall_injective_chronoPast_isCausal :
 
 /-- The triangle bubbles: it is not causally plain. -/
 theorem triangle_not_isCausallyPlain : ¬ triangle.IsCausallyPlain :=
-  fun hP ↦ triangle_not_isCausal
-    (isCausal_of_injective_chronoFuture hP.mem_closure_chronoFuture triangle_injective_chronoFuture)
+  fun hP ↦ triangle_not_isCausal (isCausal_of_injective_chronoFuture
+    (fun _ _ _ ↦ CausalLE.trans_chronoLT hP) triangle_injective_chronoFuture)
 
 /-- The triangle is not distinguishing: it is not causal. -/
 theorem triangle_not_isDistinguishing : ¬ triangle.IsDistinguishing :=
