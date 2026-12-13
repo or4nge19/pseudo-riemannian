@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuo
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpEmbedding
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRule
 public import PseudoRiemannian.ToMathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
@@ -26,7 +27,9 @@ limit-curve theorems (Minguzzi's locally anti-Lipschitz functions): they bound t
 curves in a chart, and they pass the cone condition to uniform limits.
 
 A causal curve is only locally Lipschitz and differentiable almost everywhere, so the increase is
-proved with the fundamental theorem of calculus for absolutely continuous functions. A locally
+proved with the fundamental theorem of calculus for absolutely continuous functions. The same
+argument shows that time functions, `C¹` functions whose differential is non-negative on the cones,
+do not decrease along causal curves. A locally
 Lipschitz curve in a finite-dimensional manifold is differentiable almost everywhere (Rademacher).
 
 ## Main statements
@@ -42,6 +45,12 @@ Lipschitz curve in a finite-dimensional manifold is differentiable almost everyw
 * `ConeStructure.IsCausalCurveOn.eVariationOn_le`,
   `ConeStructure.IsCausalCurveOn.mul_eVariationOn_le`: the variation of a causal curve in the chart
   is bounded by the increase of the functional.
+* `ConeStructure.IsCausalCurveOn.monotoneOn_comp`,
+  `ConeStructure.IsCausalCurveOn.strictMonoOn_comp`, `ConeStructure.CausalLE.le_of_mvfderiv_nonneg`,
+  `ConeStructure.CausalPrec.lt_of_mvfderiv_pos`: a `C¹` function whose differential is
+  non-negative (positive) on the cones does not decrease (increases) along causal curves and `J`
+  (`<`). O'Neill proves it for smooth timelike curves; here it holds for the Lipschitz causal curves
+  of every cone structure.
 
 ## References
 
@@ -313,3 +322,99 @@ theorem IsClosedConeBundle.exists_eventually_mul_norm_le (hC : C.IsClosedConeBun
   exact hlt.le
 
 end Manifold.ConeStructure
+
+/-! ### Time functions along causal curves -/
+
+section TimeFunction
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+namespace Manifold.ConeStructure
+
+variable [IsManifold I 1 M] {C : ConeStructure I M} {f : M → F}
+
+/-- **Time functions do not decrease along causal curves.** If a continuous linear functional `L`
+of the differential of a `C¹` map `f` into a normed space is non-negative on the cones, `L ∘ f` does
+not decrease along any causal curve: it is locally Lipschitz, and its derivative is non-negative
+almost everywhere. -/
+theorem IsCausalCurveOn.monotoneOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
+    (hL : ∀ x, ∀ v ∈ C.cone x, 0 ≤ L (mvfderiv I f x v)) (hγ : C.IsCausalCurveOn γ s) :
+    MonotoneOn (fun t ↦ L (f (γ t))) s := by
+  intro a ha b hb hab
+  have hγ' : C.IsCausalCurveOn γ (Icc a b) := hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc
+  have hloc : LocallyLipschitzOn (Icc a b) (f ∘ γ) := by
+    intro t ht
+    obtain ⟨U, hU, K, -, hlip⟩ := hγ'.isLocallyLipschitzCurveOn t ht
+    obtain ⟨N, hN, A, hA⟩ := (hf (γ t)).exists_dist_le le_rfl (mem_extChartAt_source (γ t))
+    refine ⟨A * K, U ∩ γ ⁻¹' N, inter_mem hU
+      ((hγ'.isLocallyLipschitzCurveOn.continuousOn _ ht).preimage_mem_nhdsWithin hN),
+      LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
+    calc dist (f (γ u)) (f (γ v))
+        ≤ A * dist (extChartAt I (γ t) (γ u)) (extChartAt I (γ t) (γ v)) :=
+          hA (γ u) hu.2 (γ v) hv.2
+      _ ≤ A * (K * dist u v) := by
+          gcongr
+          exact hlip.dist_le_mul u hu.1 v hv.1
+      _ = (A * K : ℝ≥0) * dist u v := by push_cast; ring
+  obtain ⟨K, hK⟩ := hloc.exists_lipschitzOnWith_of_compact isCompact_Icc
+  have hac : AbsolutelyContinuousOnInterval (fun t ↦ L (f (γ t))) a b := by
+    rw [← uIcc_of_le hab] at hK
+    exact (L.lipschitzWith.comp_lipschitzOnWith hK).absolutelyContinuousOnInterval
+  have hnonneg : 0 ≤ ∫ t in a..b, deriv (fun t ↦ L (f (γ t))) t := by
+    refine intervalIntegral.integral_nonneg_of_ae_restrict hab ?_
+    filter_upwards [hγ'.ae_velocity_mem] with t ⟨hmd, hv⟩
+    have hd : HasDerivAt (fun t ↦ L (f (γ t))) (L (mvfderiv I f (γ t) (velocity I γ t).2)) t :=
+      L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_velocity
+        ((hf (γ t)).mdifferentiableAt one_ne_zero) hmd)
+    rw [Pi.zero_apply, hd.deriv]
+    exact hL _ _ hv
+  rw [hac.integral_deriv_eq_sub] at hnonneg
+  exact sub_nonneg.1 hnonneg
+
+/-- **Time functions increase along causal curves.** If a continuous linear functional `L` of the
+differential of a `C¹` map `f` is positive on the cones, `L ∘ f` increases strictly along every
+causal curve: on a subinterval where it were constant its derivative would vanish, while the
+velocity lies in the cones almost everywhere. -/
+theorem IsCausalCurveOn.strictMonoOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
+    (hL : ∀ x, ∀ v ∈ C.cone x, 0 < L (mvfderiv I f x v)) (hγ : C.IsCausalCurveOn γ s) :
+    StrictMonoOn (fun t ↦ L (f (γ t))) s := by
+  intro a ha b hb hab
+  have hsub : Icc a b ⊆ s := hγ.ordConnected.out ha hb
+  have hmono := hγ.monotoneOn_comp hf L fun x v hv ↦ (hL x v hv).le
+  refine (hmono ha hb hab.le).lt_of_ne fun heq ↦ ?_
+  have heq' : L (f (γ a)) = L (f (γ b)) := heq
+  have hconst : ∀ t ∈ Icc a b, L (f (γ t)) = L (f (γ a)) := fun t ht ↦
+    le_antisymm ((hmono (hsub ht) hb ht.2).trans heq'.ge) (hmono ha (hsub ht) ht.1)
+  have hne : (ae (volume.restrict (Icc a b))).NeBot := ae_restrict_neBot.2 (by simp [hab])
+  obtain ⟨t, ⟨hmd, hv⟩, hti⟩ := ((hγ.mono hsub ordConnected_Icc).ae_velocity_mem.and
+    ordConnected_Icc.ae_restrict_mem_interior).exists
+  have hd : HasDerivAt (fun t ↦ L (f (γ t))) (L (mvfderiv I f (γ t) (velocity I γ t).2)) t :=
+    L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_velocity
+      ((hf (γ t)).mdifferentiableAt one_ne_zero) hmd)
+  have h0 : HasDerivAt (fun t ↦ L (f (γ t))) 0 t :=
+    (hasDerivAt_const t (L (f (γ a)))).congr_of_eventuallyEq
+      (Filter.mem_of_superset (mem_interior_iff_mem_nhds.1 hti) hconst)
+  exact (hL _ _ hv).ne' (hd.unique h0)
+
+/-- **Time functions do not decrease along `J`.** -/
+theorem CausalLE.le_of_mvfderiv_nonneg (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
+    (hL : ∀ x, ∀ v ∈ C.cone x, 0 ≤ L (mvfderiv I f x v)) {p q : M} (h : C.CausalLE p q) :
+    L (f p) ≤ L (f q) := by
+  unfold CausalLE at h
+  induction h with
+  | refl => exact le_rfl
+  | tail _ h ih =>
+    obtain ⟨γ, hγ, rfl, rfl⟩ := h
+    exact ih.trans (hγ.monotoneOn_comp hf L hL ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩
+      zero_le_one)
+
+/-- **Time functions increase along O'Neill's `<`.** -/
+theorem CausalPrec.lt_of_mvfderiv_pos (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
+    (hL : ∀ x, ∀ v ∈ C.cone x, 0 < L (mvfderiv I f x v)) {p q : M} (h : C.CausalPrec p q) :
+    L (f p) < L (f q) := by
+  obtain ⟨γ, hγ, rfl, rfl⟩ := h
+  exact hγ.strictMonoOn_comp hf L hL ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_lt_one
+
+end Manifold.ConeStructure
+
+end TimeFunction

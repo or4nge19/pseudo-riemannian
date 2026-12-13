@@ -15,7 +15,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructu
 # Causal and timelike curves
 
 Causal curves (locally Lipschitz, velocity in the cone almost everywhere) and timelike curves
-(piecewise `C¹`, every one-sided velocity in the open cone) on parameter intervals. Both classes are
+(piecewise `C¹`, every one-sided velocity timelike) on parameter intervals. Both classes are
 local, glue along a common endpoint, and are stable under affine changes of parameter: increasing
 ones keep the cone, decreasing ones pass to the reversed cone structure. A timelike curve is a
 causal curve. One class of causal curves serves every interval, closed, open, half-open or
@@ -35,7 +35,10 @@ unbounded, where O'Neill uses piecewise smooth segments and separate inextendibl
 * `ConeStructure.IsCausalCurveOn.comp_mul_add`, `IsPiecewiseConeCurveOn.comp_mul_add`,
   `IsPiecewiseConeCurveOn.comp_neg`: affine changes of parameter.
 * `ConeStructure.isCausalCurveOn_of_forall_Icc`: causality is checked on compact subintervals.
-* `ConeStructure.IsTimelikeCurveOn.isCausalCurveOn`: timelike curves are causal, on any interval.
+* `IsPiecewiseConeCurveOn.isCausalCurveOn`: piecewise `C¹` curves with one-sided velocities in
+  the cones are causal, on any interval.
+* `ConeStructure.IsTimelikeCurveOn.isCausalCurveOn`: timelike curves are causal, on any interval,
+  even for the timelike cone structure (`IsTimelikeCurveOn.isCausalCurveOn_timelike`).
 * `IsLocallyLipschitzCurveOn.continuousOn`, `ConeStructure.IsCausalCurveOn.continuousOn`: causal
   and timelike curves are continuous.
 * `ConeStructure.IsCausalCurveOn.exists_ne`: causal curves do not pause.
@@ -666,8 +669,10 @@ theorem isCausalCurveOn_of_forall_Icc (hs : s.OrdConnected)
     IsLocallyLipschitzCurveOn.of_forall_Icc hs fun a b hab ↦ (h a b hab).isLocallyLipschitzCurveOn,
     hs.ae_restrict_of_forall_Icc fun a b hab ↦ (h a b hab).ae_velocity_mem⟩
 
-/-- A timelike curve on a compact interval is causal. -/
-theorem IsTimelikeCurveOn.isCausalCurveOn_Icc (h : C.IsTimelikeCurveOn γ (Icc a b)) :
+/-- A piecewise `C¹` curve with one-sided velocities in the cones is causal, on a compact
+interval. -/
+theorem _root_.IsPiecewiseConeCurveOn.isCausalCurveOn_Icc
+    (h : IsPiecewiseConeCurveOn I 1 (fun x ↦ (C.cone x : Set (TangentSpace I x))) γ (Icc a b)) :
     C.IsCausalCurveOn γ (Icc a b) := by
   have hp := h.isPiecewiseContMDiffOn a b subset_rfl
   refine (C.isCausalCurveOn_iff).2 ⟨ordConnected_Icc, hp.isLocallyLipschitzCurveOn le_rfl, ?_⟩
@@ -681,18 +686,34 @@ theorem IsTimelikeCurveOn.isCausalCurveOn_Icc (h : C.IsTimelikeCurveOn γ (Icc a
   have hv := h.velocityWithin_mem c d (hct.trans htd) (Icc_subset_Icc hac hdb) hcd t
     ⟨hct.le, htd.le⟩
   exact ⟨((hcd.contMDiffAt hn).mdifferentiableAt one_ne_zero),
-    interior_subset ((congrArg (· ∈ C.interiorTotalSet) (velocityWithin_of_mem_nhds hn)).mp hv)⟩
+    (congrArg (· ∈ C.totalSet) (velocityWithin_of_mem_nhds hn)).mp hv⟩
+
+/-- A piecewise `C¹` curve with one-sided velocities in the cones is causal, on any interval. -/
+theorem _root_.IsPiecewiseConeCurveOn.isCausalCurveOn
+    (h : IsPiecewiseConeCurveOn I 1 (fun x ↦ (C.cone x : Set (TangentSpace I x))) γ s) :
+    C.IsCausalCurveOn γ s :=
+  isCausalCurveOn_of_forall_Icc h.ordConnected fun _ _ hab ↦
+    (IsPiecewiseConeCurveOn.mono h hab ordConnected_Icc).isCausalCurveOn_Icc
+
+section Timelike
+
+variable [IsManifold I 1 M]
+
+variable (C) in
+/-- Timelike curves are the piecewise `C¹` curves with one-sided velocities in the timelike
+cones. -/
+theorem isTimelikeCurveOn_iff : C.IsTimelikeCurveOn γ s ↔
+    IsPiecewiseConeCurveOn I 1 (fun x ↦ (C.timelike.cone x : Set (TangentSpace I x))) γ s :=
+  Iff.rfl
+
+/-- A timelike curve is causal for the timelike cone structure. -/
+theorem IsTimelikeCurveOn.isCausalCurveOn_timelike (h : C.IsTimelikeCurveOn γ s) :
+    C.timelike.IsCausalCurveOn γ s :=
+  IsPiecewiseConeCurveOn.isCausalCurveOn h
 
 /-- A timelike curve is causal, on any interval. -/
 theorem IsTimelikeCurveOn.isCausalCurveOn (h : C.IsTimelikeCurveOn γ s) : C.IsCausalCurveOn γ s :=
-  isCausalCurveOn_of_forall_Icc (IsPiecewiseConeCurveOn.ordConnected h) fun _ _ hab ↦
-    IsTimelikeCurveOn.isCausalCurveOn_Icc (IsPiecewiseConeCurveOn.mono h hab ordConnected_Icc)
-
-variable (C) in
-/-- Timelike curves are the piecewise `C¹` curves with one-sided velocities in the open cones. -/
-theorem isTimelikeCurveOn_iff : C.IsTimelikeCurveOn γ s ↔
-    IsPiecewiseConeCurveOn I 1 (fun x ↦ interior (C.cone x : Set (TangentSpace I x))) γ s :=
-  Iff.rfl
+  h.isCausalCurveOn_timelike.mono_cone C.timelike_le
 
 /-- A timelike curve is continuous. -/
 theorem IsTimelikeCurveOn.continuousOn (h : C.IsTimelikeCurveOn γ s) : ContinuousOn γ s :=
@@ -709,7 +730,7 @@ theorem IsTimelikeCurveOn.congr (h : C.IsTimelikeCurveOn γ s) (hγ : EqOn γ γ
 /-- A timelike curve stays timelike for wider cones. -/
 theorem IsTimelikeCurveOn.mono_cone {C' : ConeStructure I M} (h : C.IsTimelikeCurveOn γ s)
     (hC : C ≤ C') : C'.IsTimelikeCurveOn γ s :=
-  IsPiecewiseConeCurveOn.mono_set h fun x ↦ interior_mono (SetLike.coe_subset_coe.2 (hC x))
+  IsPiecewiseConeCurveOn.mono_set h fun x ↦ SetLike.coe_subset_coe.2 (timelike_mono C hC x)
 
 /-- Gluing on `[a, b] ∪ [b, c]`. -/
 theorem IsTimelikeCurveOn.union_Icc (hab : C.IsTimelikeCurveOn γ (Icc a b))
@@ -719,13 +740,15 @@ theorem IsTimelikeCurveOn.union_Icc (hab : C.IsTimelikeCurveOn γ (Icc a b))
 /-- An increasing affine change of parameter keeps a curve timelike. -/
 theorem IsTimelikeCurveOn.comp_mul_add_of_pos (h : C.IsTimelikeCurveOn γ s) (ha : 0 < a) (b : ℝ) :
     C.IsTimelikeCurveOn (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) :=
-  IsPiecewiseConeCurveOn.comp_mul_add h ha b le_rfl fun _ _ hv ↦ C.smul_mem_interior_cone ha hv
+  IsPiecewiseConeCurveOn.comp_mul_add h ha b le_rfl fun _ _ hv ↦ (C.timelike.cone _).smul_mem ha hv
 
 /-- Reversing the parameter makes a timelike curve timelike for the reversed cones. -/
 theorem IsTimelikeCurveOn.comp_neg (h : C.IsTimelikeCurveOn γ s) :
     C.reverse.IsTimelikeCurveOn (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) :=
-  IsPiecewiseConeCurveOn.comp_neg h le_rfl fun _ _ hv ↦
-    C.mem_interior_reverse_cone.2 (by rwa [neg_neg])
+  IsPiecewiseConeCurveOn.comp_neg h le_rfl fun _ _ hv ↦ by
+    rwa [SetLike.mem_coe, reverse_timelike, mem_reverse_cone, neg_neg]
+
+end Timelike
 
 variable (C) in
 theorem isCausalPath_iff {c : C(unitInterval, M)} :

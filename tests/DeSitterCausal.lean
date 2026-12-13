@@ -21,14 +21,14 @@ cannot be dropped.
   `inner_skewField_killingGen_static_neg` and `mvfderiv_time_skewField_killingGen_static` are
   forced.
 * The antipodal map, the restriction of the isometry `-1` of `(ℝ³, η)`, which is not
-  orthochronous, reverses `≤`: `causalRel_diffeomorphOfIsOrthogonal_iff` needs orthochronicity.
+  orthochronous, reverses `≤`: `causalLE_diffeomorphOfIsOrthogonal_iff` needs orthochronicity.
 * The branch `cosh s e₁ - sinh s e₀`, with `b⁰ < 0`, is the branch `cosh s e₁ + sinh s e₀` run
-  backwards, and the half-space formula of `exists_causalRel_branch_iff` fails for it: the
+  backwards, and the half-space formula of `exists_causalLE_branch_iff` fails for it: the
   hypothesis `0 < b⁰` is forced.
-* The same branch forces `0 < b⁰` in `exists_causalRel_branch_iff'`, the causal future of a branch.
+* The same branch forces `0 < b⁰` in `exists_causalLE_branch_iff'`, the causal future of a branch.
 * `killing_fluxes_eq_moments` needs `ρ` interval integrable: for `ρ = 1/s` on `[0, 1]` the flux
   `∫ ρ n` is the junk `0`, while the moment `∫ s ρ` is `1`.
-* Beyond `v₋` the conclusion of `not_causalRel_southBoundary_of_le` fails: its `v ≤ v₋` is sharp.
+* Beyond `v₋` the conclusion of `not_causalLE_southBoundary_of_le` fails: its `v ≤ v₋` is sharp.
 * `Real.tanh_log` fails at `0`.
 -/
 
@@ -49,9 +49,9 @@ theorem coe_incoming (t : ℝ) :
 
 /-- **The incoming geodesic is a chronological chain**: `G₀ s ≪ G₀ t` iff `s < t`, since
 `η (G₀ s, G₀ t) = cosh (t - s)`. -/
-theorem chronoRel_incoming_iff (s t : ℝ) :
-    (letI := negMetric (𝓡 2) dS₂; ambientTime.ChronoRel (incoming s) (incoming t)) ↔ s < t := by
-  rw [chronoRel_ambientTime_iff, coe_incoming, coe_incoming, associated_η_apply]
+theorem chronoLT_incoming_iff (s t : ℝ) :
+    (letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.ChronoLT (incoming s) (incoming t)) ↔ s < t := by
+  rw [chronoLT_ambientTime_iff, coe_incoming, coe_incoming, associated_η_apply]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, mul_zero, add_zero]
   have e : -(Real.sinh s * Real.sinh t) + Real.cosh s * Real.cosh t = Real.cosh (t - s) := by
@@ -61,11 +61,11 @@ theorem chronoRel_incoming_iff (s t : ℝ) :
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.ne', h⟩⟩
 
 /-- **`≪` is not empty on `dS₂`**, unlike the relation of the zero field
-(`PseudoRiemannian.not_chronoRel_zero`). -/
-theorem chronoRel_incoming_zero_one :
+(`PseudoRiemannian.not_chronoLT_zero`). -/
+theorem chronoLT_incoming_zero_one :
     letI := negMetric (𝓡 2) dS₂
-    ambientTime.ChronoRel (incoming 0) (incoming 1) :=
-  (chronoRel_incoming_iff 0 1).2 one_pos
+    ambientTime.coneStructure.ChronoLT (incoming 0) (incoming 1) :=
+  (chronoLT_incoming_iff 0 1).2 one_pos
 
 theorem mem_nullDomain_one_neg_one : ((1 : ℝ), (-1 : ℝ)) ∈ nullDomain := by
   rw [mem_nullDomain]
@@ -83,7 +83,7 @@ theorem mem_nullDomain_zero_zero : ((0 : ℝ), (0 : ℝ)) ∈ nullDomain := by
 and not timelike at `(1/2, 1/2)`, where `u v > 0`. -/
 theorem isFutureTimelike_static_and_not_isTimelike :
     letI := negMetric (𝓡 2) dS₂
-    IsFutureTimelike (ambientTime (nullChart ⟨_, mem_nullDomain_one_neg_one⟩))
+    IsFutureTimelike (ambientTimeField (nullChart ⟨_, mem_nullDomain_one_neg_one⟩))
         (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1))
           (nullChart ⟨_, mem_nullDomain_one_neg_one⟩)) ∧
       ¬ IsTimelike (pseudosphere.skewField 2 (killingGen (-Pi.single 1 1))
@@ -115,22 +115,21 @@ theorem isOrthogonal_negId :
   intro x y
   simp [negId_apply]
 
-/-- **Orthochronicity is forced in `causalRel_diffeomorphOfIsOrthogonal_iff`**: the isometry `-1`
+/-- **Orthochronicity is forced in `causalLE_diffeomorphOfIsOrthogonal_iff`**: the isometry `-1`
 has `⟪-e₀, e₀⟫ = 1 > 0`, and its restriction, the antipodal map, sends `G₀ 0 ≤ G₀ 1` to a pair
 that is not related. -/
-theorem antipodal_not_causalRel :
+theorem antipodal_not_causalLE :
     letI := negMetric (𝓡 2) dS₂
     0 < associated η (negId (Pi.single 0 1)) (Pi.single 0 1) ∧
-      ambientTime.CausalRel (incoming 0) (incoming 1) ∧
-      ¬ ambientTime.CausalRel
+      ambientTime.coneStructure.CausalLE (incoming 0) (incoming 1) ∧
+      ¬ ambientTime.coneStructure.CausalLE
         (pseudosphere.diffeomorphOfIsOrthogonal 2 negId isOrthogonal_negId (incoming 0))
         (pseudosphere.diffeomorphOfIsOrthogonal 2 negId isOrthogonal_negId (incoming 1)) := by
-  have hc := (letI := negMetric (𝓡 2) dS₂;
-    PseudoRiemannian.ChronoRel.causalRel (I := 𝓡 2) (T := ambientTime) chronoRel_incoming_zero_one)
+  have hc := (letI := negMetric (𝓡 2) dS₂; chronoLT_incoming_zero_one.causalLE)
   refine ⟨?_, hc, ?_⟩
   · rw [negId_apply, associated_η_apply]
     simp
-  · rw [causalRel_ambientTime_iff]
+  · rw [causalLE_ambientTime_iff]
     rintro (h | ⟨-, h⟩)
     · have h0 := congrArg (fun x : dS₂ ↦ (x : Fin 3 → ℝ) 0) h
       simp only [pseudosphere.coe_diffeomorphOfIsOrthogonal_apply, negId_apply, Pi.neg_apply,
@@ -162,11 +161,11 @@ theorem associated_η_single_one_neg_single_zero :
 @[expose] noncomputable def X₁ : dS₂ :=
   ⟨![1, 1, 1], mem_dS2_iff.2 (by rw [η_apply]; norm_num)⟩
 
-/-- **The hypothesis `0 < b⁰` of `exists_causalRel_branch_iff` is forced**: for the branch with
+/-- **The hypothesis `0 < b⁰` of `exists_causalLE_branch_iff` is forced**: for the branch with
 `b = -e₀` the half-space formula claims `X₁` in the causal past of the branch, while running the
 branch forwards (`b = e₀`) shows it is not. -/
-theorem not_exists_causalRel_backward_iff :
-    ¬ ((letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.CausalRel X₁ (backward s)) ↔
+theorem not_exists_causalLE_backward_iff :
+    ¬ ((letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.coneStructure.CausalLE X₁ (backward s)) ↔
       0 < associated η (X₁ : Fin 3 → ℝ) (Pi.single 1 1 + -Pi.single 0 1)) := by
   intro h
   have hpos : 0 < associated η (X₁ : Fin 3 → ℝ) (Pi.single 1 1 + -Pi.single 0 1) := by
@@ -176,7 +175,7 @@ theorem not_exists_causalRel_backward_iff :
   have hβ (r : ℝ) : (backward (-r) : Fin 3 → ℝ) =
       Real.cosh r • (Pi.single 1 1 : Fin 3 → ℝ) + Real.sinh r • Pi.single 0 1 := by
     simp [backward, Real.cosh_neg, Real.sinh_neg]
-  have hfwd := (exists_causalRel_branch_iff (b := Pi.single 0 1) (by simp)
+  have hfwd := (exists_causalLE_branch_iff (b := Pi.single 0 1) (by simp)
     (β := fun r ↦ backward (-r)) hβ X₁).1 ⟨-s, by rw [neg_neg]; exact hs⟩
   rw [associated_η_apply] at hfwd
   norm_num [X₁] at hfwd
@@ -185,11 +184,11 @@ theorem not_exists_causalRel_backward_iff :
 @[expose] noncomputable def X₂ : dS₂ :=
   ⟨![-1, 1, 1], mem_dS2_iff.2 (by rw [η_apply]; norm_num)⟩
 
-/-- **The hypothesis `0 < b⁰` of `exists_causalRel_branch_iff'` is forced**: for the branch with
+/-- **The hypothesis `0 < b⁰` of `exists_causalLE_branch_iff'` is forced**: for the branch with
 `b = -e₀` the half-space formula claims `X₂` in the causal future of the branch, while running the
 branch forwards (`b = e₀`) shows it is not. -/
-theorem not_exists_causalRel_backward_iff' :
-    ¬ ((letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.CausalRel (backward s) X₂) ↔
+theorem not_exists_causalLE_backward_iff' :
+    ¬ ((letI := negMetric (𝓡 2) dS₂; ∃ s, ambientTime.coneStructure.CausalLE (backward s) X₂) ↔
       0 < associated η (X₂ : Fin 3 → ℝ) (Pi.single 1 1 - -Pi.single 0 1)) := by
   intro h
   have hpos : 0 < associated η (X₂ : Fin 3 → ℝ) (Pi.single 1 1 - -Pi.single 0 1) := by
@@ -199,7 +198,7 @@ theorem not_exists_causalRel_backward_iff' :
   have hβ (r : ℝ) : (backward (-r) : Fin 3 → ℝ) =
       Real.cosh r • (Pi.single 1 1 : Fin 3 → ℝ) + Real.sinh r • Pi.single 0 1 := by
     simp [backward, Real.cosh_neg, Real.sinh_neg]
-  have hfwd := (exists_causalRel_branch_iff' (b := Pi.single 0 1) (by simp)
+  have hfwd := (exists_causalLE_branch_iff' (b := Pi.single 0 1) (by simp)
     (β := fun r ↦ backward (-r)) hβ X₂).1 ⟨-s, by rw [neg_neg]; exact hs⟩
   rw [associated_η_apply] at hfwd
   norm_num [X₂] at hfwd
@@ -247,13 +246,13 @@ theorem zeroCurveRoot_one_two_zero_lt : zeroCurveRoot ![1, 2, 0] (-1) < 1 / 2 :=
   norm_num
   linarith
 
-/-- **`v ≤ v₋` in `not_causalRel_southBoundary_of_le` is sharp**: for `Y = (1, 2, 0)`
+/-- **`v ≤ v₋` in `not_causalLE_southBoundary_of_le` is sharp**: for `Y = (1, 2, 0)`
 (`v₋ = 2 - √3`), `v_e = 0` (`u(v_e) = 2`) and `X(1, 1/2)`, `u ≤ u(v_e)`, `u v < 1` and `v > v₋`,
 and a point of the south boundary lies in the causal past of `X`. -/
-theorem exists_southBoundary_causalRel_beyond :
+theorem exists_southBoundary_causalLE_beyond :
     (1 : ℝ) ≤ zeroCurveU ![1, 2, 0] 0 ∧ zeroCurveRoot ![1, 2, 0] (-1) < 1 / 2 ∧
       (letI := negMetric (𝓡 2) dS₂;
-        ∃ q ∈ southBoundary ![1, 2, 0] 0, ambientTime.CausalRel q
+        ∃ q ∈ southBoundary ![1, 2, 0] 0, ambientTime.coneStructure.CausalLE q
           ⟨dS2Null 1 (1 / 2), dS2Null_mem (by norm_num)⟩) := by
   have hα : (0 : ℝ) < (![1, 2, 0] : Fin 3 → ℝ) 0 + (![1, 2, 0] : Fin 3 → ℝ) 2 := by norm_num
   have hβ : (0 : ℝ) < (![1, 2, 0] : Fin 3 → ℝ) 0 - (![1, 2, 0] : Fin 3 → ℝ) 2 := by norm_num
@@ -263,7 +262,7 @@ theorem exists_southBoundary_causalRel_beyond :
   obtain ⟨a, b, -, -, -, -, hb0, hℓ', he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hroot
   have hne := (nullBranch_root_spec hα hY).1
   have hdata := southBoundary_data hα hβ hA hY hroot
-  have key := exists_causalRel_branch_iff' hb0 (β := fun r ↦ ⟨_, nullBranch_mem hne r⟩) he
+  have key := exists_causalLE_branch_iff' hb0 (β := fun r ↦ ⟨_, nullBranch_mem hne r⟩) he
     ⟨dS2Null 1 (1 / 2), dS2Null_mem (by norm_num)⟩
   set w' := zeroCurveRoot ![1, 2, 0] (-1)
   have hlt := zeroCurveRoot_one_two_zero_lt

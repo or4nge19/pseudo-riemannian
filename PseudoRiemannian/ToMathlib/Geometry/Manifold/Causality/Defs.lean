@@ -13,20 +13,22 @@ public import Mathlib.Order.Interval.Set.ProjIcc
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.UnitInterval
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Interior
 
 /-!
 # Causality on cone structures: definitions
 
 A *cone structure* on a manifold assigns to every point a convex cone of tangent vectors that does
-not contain `0`: the future causal vectors. The future causal cones of a time-oriented Lorentzian
-metric form one (that construction, and the bridge from the Lorentzian relations of
-`PseudoRiemannian/Causal.lean`, are owed to the Lorentzian layer). Causality theory is stated once
-here, for cone structures, with one relation of each kind within this engine: nothing in this file
-mentions a metric or a sign convention.
+not contain `0`: the future causal vectors. The future causal cones of a time orientation of a
+Lorentzian metric of any regularity form one (`PseudoRiemannian.TimeOrientation.coneStructure`),
+continuous when the metric is (`PseudoRiemannian.TimeOrientation.isContinuous_coneStructure`).
+Causality theory is stated once here, for cone structures, with one relation of each kind: nothing
+in this file mentions a metric or a sign convention.
 
 Causal curves are locally Lipschitz in charts on any interval, closed, open, half-open or
-unbounded, with velocity within the interval in the cone at almost every parameter. Timelike curves
-are piecewise `C¹` with every one-sided velocity in the interior of the cone, as in O'Neill. The
+unbounded, with velocity within the interval in the cone at almost every parameter. A vector is
+timelike when it lies in the interior, in the tangent bundle, of the cone bundle (Minguzzi), and
+timelike curves are piecewise `C¹` with every one-sided velocity timelike, as in O'Neill. The
 relations `J`, `I` and `E` are defined on the manifold, and the type synonym `CausalOrder` carries
 `J` as Mathlib's `Preorder`: then `Set.Ici`, `Set.Icc` and `upperClosure` are the causal future of
 a point, the causal diamond and the causal future of a set. The theory is in the files that import
@@ -38,7 +40,10 @@ this one.
   containing `0`.
 * `ConeStructure.IsClosedConeBundle`, `ConeStructure.IsProper`, `ConeStructure.IsContinuous`:
   Minguzzi's regularity hierarchy (Definitions 2.3 and 2.4). The cone bundle with the zero section
-  is closed; moreover every cone has nonempty interior; moreover the bundle of open cones is open.
+  is closed; moreover every point has a timelike vector; moreover the bundle of open cones is
+  open.
+* `ConeStructure.timelike`: the timelike cones, the fibres of the interior of the cone bundle in
+  the tangent bundle.
 * `ConeStructure.reverse`, `ConeStructure.Narrower`, `ConeStructure.restrict`: the time-reversed
   cones `-C x`, strictly wider cones, and the restriction to an open subset.
 * `ConeStructure.const`: the constant cone structure on a normed space.
@@ -56,14 +61,22 @@ this one.
 * `ConeStructure.causalFuture`, `causalPast`, `chronoFuture`, `chronoPast`, `horismosFuture`,
   `diamond`: `J±(A)`, `I±(A)`, `E⁺(A)` and `J(p, q)`.
 * `ConeStructure.IsAchronal`: no two points of the set are chronologically related.
-* `ConeStructure.IsCausallyPlain`: no causal bubbles; every causal curve is a limit of timelike
-  curves with either endpoint fixed (Minguzzi). It is the hypothesis of push-up.
+* `ConeStructure.IsCausallyPlain`: no causal bubbles; the end of every causal curve lies in the
+  closure of the chronological future of its start, and dually (Minguzzi). It is the hypothesis of
+  push-up.
 * `ConeStructure.CausalOrder`: `M` with `J` as Mathlib's `Preorder`, through `toCausalOrder` and
   `ofCausalOrder`.
 * `ConeStructure.IsStronglyCausalAt`, `ConeStructure.IsStronglyCausalOn`: O'Neill's strong
   causality (Definition 14.11), at a point and on a set.
 
 ## Implementation notes
+
+Timelike vectors are the fibres of the interior of the cone bundle in `TM`, not the interiors of
+the cones: the former set is open in `TM` by definition, so `≪` is open for every cone structure
+(`ConeStructure.isOpen_chronoLT`), and the two agree exactly when the open cones form an open set
+(`ConeStructure.timelike_cone_eq_interior`), for instance for continuous cone structures. A cone
+that degenerates along a line has open cones nearby whose vectors are not timelike
+(`Counterexample.ChronoOpen`).
 
 `CausalLE` is the reflexive transitive closure of `CausalPrec`, so the `Preorder` on the causal
 order holds by Mathlib's `Relation.ReflTransGen`. O'Neill's definition, `p = q ∨ p < q`, is the
@@ -136,17 +149,36 @@ variable [IsManifold I 1 M]
 section is closed in the tangent bundle (upper semicontinuity of the cones). -/
 def IsClosedConeBundle : Prop := IsClosed (C.totalSet ∪ {v : TangentBundle I M | v.2 = 0})
 
-/-- A *proper* cone structure: closed, with cones of nonempty interior. Closedness and bluntness
-already make the closures of the cones salient (`ConeStructure.IsClosedConeBundle.salient_closure`).
--/
+/-- The *timelike cone structure* of `C`: at `x`, the vectors `v` such that `(x, v)` is interior,
+in the tangent bundle, to the cone bundle (Minguzzi, Definition 2.4 and p. 18). Its cones lie in
+the open cones of `C`, and are those open cones when `C.interiorTotalSet` is open. -/
+def timelike : ConeStructure I M where
+  cone x :=
+    { carrier := {v | (⟨x, v⟩ : TangentBundle I M) ∈ interior C.totalSet}
+      smul_mem' := fun _ hc _ hv ↦ Bundle.mk_smul_mem_interior hc.ne'
+        (fun _ _ h ↦ (C.cone _).smul_mem hc h) hv
+      add_mem' := fun _ hv _ hw ↦ Bundle.mk_add_mem_interior (R := ℝ)
+        (fun _ _ _ h h' ↦ (C.cone _).add_mem h h') hv hw }
+  blunt x h := C.blunt x (interior_subset (s := C.totalSet) h)
+
+/-- A *proper* cone structure (Minguzzi, Definition 2.4): closed, with a timelike vector at every
+point. Closedness and bluntness already make the closures of the cones salient
+(`ConeStructure.IsClosedConeBundle.salient_closure`). -/
 structure IsProper : Prop where
   isClosedConeBundle : C.IsClosedConeBundle
-  nonempty_interior : ∀ x, (interior (C.cone x : Set (TangentSpace I x))).Nonempty
+  nonempty_timelike : ∀ x, (C.timelike.cone x : Set (TangentSpace I x)).Nonempty
 
 /-- A *continuous* cone structure: proper, and the bundle of open cones is open (lower
-semicontinuity). -/
+semicontinuity). Its timelike cones are then the open cones
+(`ConeStructure.timelike_cone_eq_interior`). -/
 structure IsContinuous : Prop extends C.IsProper where
   isOpen_interiorTotalSet : IsOpen C.interiorTotalSet
+
+/-- `C'` has strictly wider cones than `C`: every causal vector of `C` is timelike for `C'`
+(Minguzzi's `C < C'`). For a continuous `C'` this is `C x ⊆ interior (C' x)`
+(`ConeStructure.narrower_iff_of_isOpen`). -/
+def Narrower (C' : ConeStructure I M) : Prop :=
+  ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ C'.timelike.cone x
 
 end Regularity
 
@@ -154,11 +186,6 @@ end Regularity
 def reverse : ConeStructure I M where
   cone x := (C.cone x).comap (-LinearMap.id)
   blunt x h := C.blunt x (by rw [ConvexCone.mem_comap, map_zero] at h; exact h)
-
-/-- `C'` has strictly wider cones than `C`: `C x ⊆ interior (C' x)` at every point (Minguzzi's
-`C < C'`). -/
-def Narrower (C' : ConeStructure I M) : Prop :=
-  ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ interior (C'.cone x : Set (TangentSpace I x))
 
 /-- The restriction of a cone structure to an open subset, a manifold in its own right. -/
 def restrict (U : TopologicalSpace.Opens M) : ConeStructure I U where
@@ -228,11 +255,6 @@ structure IsCausalCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop where
   ae_mem_cone : ∀ᵐ t ∂(volume.restrict s),
     MDifferentiableWithinAt 𝓘(ℝ) I γ s t ∧ (velocityWithin I γ s t).2 ∈ C.cone (γ t)
 
-/-- A *future-directed timelike curve* on `s`: piecewise `C¹`, with every one-sided velocity in the
-interior of the cone (O'Neill, Ch. 5, p. 146: no switch of cone at a break). -/
-def IsTimelikeCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
-  IsPiecewiseConeCurveOn I 1 (fun x ↦ interior (C.cone x : Set (TangentSpace I x))) γ s
-
 /-- A *causal path*: a continuous map on `[0, 1]` whose extension to `ℝ` is a causal curve on
 `[0, 1]`. -/
 def IsCausalPath (c : C(unitInterval, M)) : Prop :=
@@ -247,42 +269,14 @@ def CausalPrec (p q : M) : Prop :=
 O'Neill's `p = q ∨ p < q` by `causalLE_iff`. -/
 def CausalLE (p q : M) : Prop := Relation.ReflTransGen C.CausalPrec p q
 
-/-- The chronological relation `I`, `p ≪ q`: a future timelike curve runs from `p` to `q`. -/
-def ChronoLT (p q : M) : Prop :=
-  ∃ γ : ℝ → M, C.IsTimelikeCurveOn γ (Icc 0 1) ∧ γ 0 = p ∧ γ 1 = q
-
-/-- The horismos `E = J \ I`. -/
-def Horismos (p q : M) : Prop := C.CausalLE p q ∧ ¬ C.ChronoLT p q
-
 /-- The causal future `J⁺(A)`. -/
 def causalFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.CausalLE p q}
 
 /-- The causal past `J⁻(A)`. -/
 def causalPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.CausalLE p q}
 
-/-- The chronological future `I⁺(A)`. -/
-def chronoFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.ChronoLT p q}
-
-/-- The chronological past `I⁻(A)`. -/
-def chronoPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.ChronoLT p q}
-
-/-- The future horismos `E⁺(A) = J⁺(A) \ I⁺(A)` (O'Neill, text before Def. 14.59). -/
-def horismosFuture (A : Set M) : Set M := C.causalFuture A \ C.chronoFuture A
-
 /-- The causal diamond `J(p, q) = J⁺(p) ∩ J⁻(q)`. -/
 def diamond (p q : M) : Set M := C.causalFuture {p} ∩ C.causalPast {q}
-
-/-- `A` is *achronal*: no two of its points are chronologically related (O'Neill, p. 413). -/
-def IsAchronal (A : Set M) : Prop := ∀ p ∈ A, ∀ q ∈ A, ¬ C.ChronoLT p q
-
-/-- A cone structure is *causally plain*, or has no causal bubbles (Minguzzi), if every causal curve
-is a limit of timelike curves with either endpoint fixed: `p < q` puts `q` in the closure of `I⁺(p)`
-and `p` in the closure of `I⁻(q)`. -/
-structure IsCausallyPlain : Prop where
-  /-- The end of a causal curve is a limit of the chronological future of its start. -/
-  mem_closure_chronoFuture ⦃p q : M⦄ : C.CausalPrec p q → q ∈ closure (C.chronoFuture {p})
-  /-- The start of a causal curve is a limit of the chronological past of its end. -/
-  mem_closure_chronoPast ⦃p q : M⦄ : C.CausalPrec p q → p ∈ closure (C.chronoPast {q})
 
 /-- The causal order: `M` with `J` as Mathlib's `≤`. Its `Set.Ici`, `Set.Icc` and `upperClosure`
 are `J⁺(p)`, `J(p, q)` and `J⁺(A)`. -/
@@ -301,6 +295,47 @@ instance instPreorderCausalOrder : Preorder C.CausalOrder where
   le p q := C.CausalLE (C.ofCausalOrder p) (C.ofCausalOrder q)
   le_refl _ := Relation.ReflTransGen.refl
   le_trans _ _ _ := Relation.ReflTransGen.trans
+
+section Timelike
+
+variable [IsManifold I 1 M]
+
+/-- A *future-directed timelike curve* on `s`: piecewise `C¹`, with every one-sided velocity
+timelike, in the cones of `C.timelike` (O'Neill, Ch. 5, p. 146: no switch of cone at a break). -/
+def IsTimelikeCurveOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
+  IsPiecewiseConeCurveOn I 1 (fun x ↦ (C.timelike.cone x : Set (TangentSpace I x))) γ s
+
+/-- The chronological relation `I`, `p ≪ q`: a future timelike curve runs from `p` to `q`. -/
+def ChronoLT (p q : M) : Prop :=
+  ∃ γ : ℝ → M, C.IsTimelikeCurveOn γ (Icc 0 1) ∧ γ 0 = p ∧ γ 1 = q
+
+/-- The horismos `E = J \ I`. -/
+def Horismos (p q : M) : Prop := C.CausalLE p q ∧ ¬ C.ChronoLT p q
+
+/-- The chronological future `I⁺(A)`. -/
+def chronoFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.ChronoLT p q}
+
+/-- The chronological past `I⁻(A)`. -/
+def chronoPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.ChronoLT p q}
+
+/-- The future horismos `E⁺(A) = J⁺(A) \ I⁺(A)` (O'Neill, text before Def. 14.59). -/
+def horismosFuture (A : Set M) : Set M := C.causalFuture A \ C.chronoFuture A
+
+/-- `A` is *achronal*: no two of its points are chronologically related (O'Neill, p. 413). -/
+def IsAchronal (A : Set M) : Prop := ∀ p ∈ A, ∀ q ∈ A, ¬ C.ChronoLT p q
+
+/-- A cone structure is *causally plain*, or has no causal bubbles (Minguzzi), if the end of every
+causal curve is a limit of the chronological future of its start and its start a limit of the
+chronological past of its end: `p < q` puts `q` in the closure of `I⁺(p)` and `p` in the closure
+of `I⁻(q)`. This is a condition on endpoints; that the causal curves themselves are limits of
+timelike curves is a stronger statement, not assumed. -/
+structure IsCausallyPlain : Prop where
+  /-- The end of a causal curve is a limit of the chronological future of its start. -/
+  mem_closure_chronoFuture ⦃p q : M⦄ : C.CausalPrec p q → q ∈ closure (C.chronoFuture {p})
+  /-- The start of a causal curve is a limit of the chronological past of its end. -/
+  mem_closure_chronoPast ⦃p q : M⦄ : C.CausalPrec p q → p ∈ closure (C.chronoPast {q})
+
+end Timelike
 
 end Manifold.ConeStructure
 

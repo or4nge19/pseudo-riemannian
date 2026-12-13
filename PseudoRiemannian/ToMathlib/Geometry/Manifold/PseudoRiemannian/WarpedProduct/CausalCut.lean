@@ -25,10 +25,11 @@ statement covers expanding, contracting and static metrics on bounded or unbound
 
 * `PseudoRiemannian.RobertsonWalker.strictMonoOn_conformalParameter`: a primitive of `1 / f` is
   strictly increasing.
-* `PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalRel`: angular separation is bounded
-  by elapsed conformal time along the causal relation.
-* `PseudoRiemannian.RobertsonWalker.causalRel_iff_arccos_inner_le`: the causal relation of a round
-  Robertson–Walker metric.
+* `PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalLE`: angular separation is bounded
+  by elapsed conformal time along the causal relation `J` of every cone structure whose cones are
+  future causal for `∂_t`.
+* `PseudoRiemannian.RobertsonWalker.causalLE_iff_arccos_inner_le`: the causal relation of a round
+  Robertson–Walker metric, for the cone structure of its future causal cones.
 
 ## Conventions
 
@@ -80,11 +81,12 @@ variable {f : J → ℝ} [∀ p : J × Metric.sphere (0 : V) 1,
 
 include hW hη hηC
 
-/-- Angular separation is bounded by elapsed conformal time along the causal relation of `-g`.
--/
-theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
-    (hc : letI := negMetric Iₘ (J × S)
-      CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y)) :
+/-- Angular separation is bounded by elapsed conformal time along the causal relation `J` of a
+cone structure whose cones are future causal for `∂_t` and `-g`. -/
+theorem arccos_inner_le_of_causalLE {C : Manifold.ConeStructure Iₘ (J × S)}
+    (hC : ∀ p, ∀ w ∈ C.cone p, letI := negMetric Iₘ (J × S)
+      PseudoInnerProductSpace.IsFutureCausal (liftB Iₜ Iₛ (unitTime J) p) w)
+    {u v : J} {x y : S} (hc : C.CausalLE (u,x) (v,y)) :
     arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
   let _ := (base J).toPseudoInnerProductSpace
   have hW' := hW.negMetric
@@ -124,9 +126,9 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
       simpa only [PseudoInnerProductSpace.pseudoInner_rescale, neg_one_mul, neg_neg] using
         mvfderiv_arccos_inner_sphere_sq_le (y : V) hy hc' p w
     have key := (letI := negMetric Iₜ J; letI := negMetric Iₛ S; letI := negMetric Iₘ (J × S)
-      hW'.causalRel_le (TB := unitTime J) (τ := η ∘ Subtype.val)
+      hW'.causalLE_le (TB := unitTime J) (τ := η ∘ Subtype.val)
         (ζ := fun z : S ↦ arccos (c * inner ℝ (y : V) (z : V))) hηC
-        ((contMDiff_arccos_inner_sphere (y : V) hy hc').of_le (by simp)) hF hdζ hdτ hc)
+        ((contMDiff_arccos_inner_sphere (y : V) hy hc').of_le (by simp)) hF hdζ hdτ hC hc)
     simp only [Function.comp_apply, real_inner_self_eq_norm_sq, hy, one_pow, mul_one] at key
     linarith
   have hlim : Tendsto (fun c : ℝ ↦ arccos (c * inner ℝ (y : V) (x : V)) - arccos c) (𝓝[<] 1)
@@ -138,14 +140,16 @@ theorem arccos_inner_le_of_causalRel {u v : J} {x y : S}
   filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with c hc
   exact hbound c hc.1 hc.2
 
-/-- Exact causal order on a round Robertson–Walker spacetime `-g` over any open time interval. -/
-theorem causalRel_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < Module.rank ℝ V)
+/-- Exact causal order on a round Robertson–Walker spacetime `-g` over any open time interval, for
+the cone structure of the future causal cones of `∂_t`. -/
+theorem causalLE_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < Module.rank ℝ V)
+    {C : Manifold.ConeStructure Iₘ (J × S)}
+    (hC : ∀ (p : J × S) (w : TangentSpace Iₘ p), w ∈ C.cone p ↔ letI := negMetric Iₘ (J × S)
+      PseudoInnerProductSpace.IsFutureCausal (liftB Iₜ Iₛ (unitTime J) p) w)
     {u v : J} {x y : S} :
-    (letI := negMetric Iₘ (J × S);
-      CausalRel Iₘ (liftB Iₜ Iₛ (unitTime J)) (u,x) (v,y)) ↔
-      arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
+    C.CausalLE (u,x) (v,y) ↔ arccos (inner ℝ (y : V) (x : V)) ≤ η v - η u := by
   let _ := (base J).toPseudoInnerProductSpace
-  refine ⟨arccos_inner_le_of_causalRel hW hη hηC, fun had ↦ ?_⟩
+  refine ⟨arccos_inner_le_of_causalLE hW hη hηC fun p w hw ↦ (hC p w).1 hw, fun had ↦ ?_⟩
   have hmono := strictMonoOn_conformalParameter hW.pos hη hJ
   let δ := arccos (inner ℝ (y : V) (x : V))
   have hδ : 0 ≤ δ := arccos_nonneg _
@@ -160,7 +164,7 @@ theorem causalRel_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < 
     have hyx : y = x := Subtype.ext ((inner_eq_one_iff_of_norm_eq_one
       (norm_eq_of_mem_sphere y) (norm_eq_of_mem_sphere x)).mp hip)
     subst y
-    exact Relation.ReflTransGen.refl
+    exact C.causalLE_refl _
   have htpos : 0 < η v - η u := sub_pos.mpr (hmono u.2 v.2 he)
   let k := δ / (η v - η u)
   have hk : k ∈ Icc 0 1 := ⟨div_nonneg hδ htpos.le, (div_le_one htpos).mpr had⟩
@@ -174,7 +178,16 @@ theorem causalRel_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < 
   have hγ : ContMDiff 𝓘(ℝ) Iₘ 1 γ := (hb.of_le (by simp)).prodMk ((hg.of_le (by simp)).comp hq)
   have hbu : b u = u := Subtype.ext (hbval (left_mem_Icc.mpr he.le))
   have hbv : b v = v := Subtype.ext (hbval (right_mem_Icc.mpr he.le))
-  refine Relation.ReflTransGen.single ⟨γ, u, v, ⟨he, hγ, fun z hz ↦ ?_⟩, ?_, ?_⟩
+  have hu' : γ u = (u, x) := by
+    change (b u, g (k * (η (b u) - η u))) = _
+    simp only [hbu, sub_self, mul_zero, hg0]
+  have hv' : γ v = (v, y) := by
+    change (b v, g (k * (η (b v) - η u))) = _
+    rw [hbv, div_mul_cancel₀ δ htpos.ne', hgend]
+  have hprec := C.causalPrec_of_contMDiff he hγ fun z hz ↦
+    (hC (γ z) (velocity Iₘ γ z).2).2 ?_
+  · rw [hu', hv'] at hprec
+    exact hprec.causalLE
   · apply (isFutureCausal_velocity_iff hW (hγ.mdifferentiableAt one_ne_zero)).mpr
     have hq' : HasDerivAt q (k * ((f (b z))⁻¹ * 1)) z :=
       (((hη (b z)).comp z (hbder z hz)).sub_const (η u)).const_mul k
@@ -190,9 +203,5 @@ theorem causalRel_iff_arccos_inner_le (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < 
     calc
       _ = k ^ 2 := by field_simp
       _ ≤ 1 := by nlinarith [hk.1, hk.2]
-  · change (b u, g (k * (η (b u) - η u))) = _
-    simp only [hbu, sub_self, mul_zero, hg0]
-  · change (b v, g (k * (η (b v) - η u))) = _
-    rw [hbv, div_mul_cancel₀ δ htpos.ne', hgend]
 
 end PseudoRiemannian.RobertsonWalker

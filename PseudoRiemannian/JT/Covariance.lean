@@ -18,8 +18,8 @@ A linear isometry `f` of `(ℝ³, η)` is *orthochronous* when `f e₀` is futur
 into its own timecones: `dι(dφ(T x)) = f(e₀ + X⁰ x)` is future-directed
 (`inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg`). By the invariance of the causal
 relations under time-orientation-preserving isometries
-(`PseudoRiemannian.causalRel_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
-`dS₂` (`causalRel_diffeomorphOfIsOrthogonal_iff`).
+(`PseudoRiemannian.causalLE_iff_of_isometry`), `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` on
+`dS₂` (`causalLE_diffeomorphOfIsOrthogonal_iff`).
 
 Every spacelike `Y` is carried to `√(η Y) e₁` by an orthochronous isometry: a rotation in the
 `(X¹, X²)`-plane followed by a boost in the `(X⁰, X¹)`-plane (`frameBoost`,
@@ -38,7 +38,7 @@ the image `φ⁻¹(S)` of the south boundary of `f Y_a`, and the lead time of a 
 ## Main statements
 
 * `isFutureCausal_of_isOrthogonal`: orthochronous isometries preserve the future cone.
-* `causalRel_diffeomorphOfIsOrthogonal_iff`: `O⁺(2,1)` acts on `dS₂` by causal automorphisms.
+* `causalLE_diffeomorphOfIsOrthogonal_iff`: `O⁺(2,1)` acts on `dS₂` by causal automorphisms.
 * `exists_orthochronous_eq_smul_single`: the frame of a spacelike vector.
 * `associated_η_symm_diffeomorphOfIsOrthogonal_observer`: the observer's worldline in the frame.
 * `tanh_sub_eq_of_shock_frame`: the lead time of a single shock in a general frame.
@@ -52,7 +52,7 @@ The causal predicates are those of the spacetime pairings `-η` (`PseudoRiemanni
 
 Only orthochronicity is used, so the group is the orthochronous `O⁺(2,1)`, reflections in spacelike
 directions included, not only `SO⁺(2,1)`. Orthochronicity cannot be dropped: the antipodal map, the
-restriction of `-1`, does not preserve `≤` (`DeSitterCausalTest.antipodal_not_causalRel`).
+restriction of `-1`, does not preserve `≤` (`DeSitterCausalTest.antipodal_not_causalLE`).
 
 ## References
 
@@ -244,8 +244,9 @@ include hf in
 theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) (x : dS₂) :
     pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
-      (ambientTime x)) (ambientTime (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) < 0 := by
-  rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal hf, ambientTime_apply,
+      (ambientTimeField x)) (ambientTimeField (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) <
+      0 := by
+  rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal hf,
     mvfderiv_coe_ambientTimeField]
   have hT : letI := negη
       IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ)
@@ -261,29 +262,54 @@ theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
 include hf in
 /-- `O⁺(2,1)` acts on `dS₂` by causal automorphisms: for an orthochronous isometry `f` of
 `(ℝ³, η)` with restriction `φ`, `φ p ≤ φ q ↔ p ≤ q` and `φ p ≪ φ q ↔ p ≪ q` for the time
-orientation `ambientTime` of `(dS₂, -g)` (`PseudoRiemannian.causalRel_iff_of_isometry`). -/
-theorem causalRel_diffeomorphOfIsOrthogonal_iff
+orientation `ambientTime` of `(dS₂, -g)`: the differential of `φ` is isometric and maps the time
+orientation to itself, so `φ` and its inverse preserve the cones (`ConeStructure.CausalLE.map`,
+`ConeStructure.CausalLE.of_map`). -/
+theorem causalLE_diffeomorphOfIsOrthogonal_iff
     (horth : associated η (f (Pi.single 0 1)) (Pi.single 0 1) < 0) {p q : dS₂} :
     letI := negMetric (𝓡 2) dS₂
-    (ambientTime.CausalRel (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
-        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔ ambientTime.CausalRel p q) ∧
-      (ambientTime.ChronoRel (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
-        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔ ambientTime.ChronoRel p q) := by
+    (ambientTime.coneStructure.CausalLE (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
+        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔
+          ambientTime.coneStructure.CausalLE p q) ∧
+      (ambientTime.coneStructure.ChronoLT (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf p)
+        (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔
+          ambientTime.coneStructure.ChronoLT p q) := by
+  set φ : Diffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ ω := pseudosphere.diffeomorphOfIsOrthogonal 2 f hf
   have hι := isIsometricImmersion_diffeomorphOfIsOrthogonal (c := 1) (n := 2) f hf
-  have hc := hι.contMDiff
-  have hi (x : dS₂) (u v : TangentSpace (𝓡 2) x) :=
-    congrArg (fun r : ℝ ↦ -1 * r) (hι.inner_mfderiv x u v)
-  have horient (x : dS₂) : 0 < (letI := negMetric (𝓡 2) dS₂
-      pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
-        (ambientTime x)) (ambientTime (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x))) := by
-    rw [pseudoInner_rescale]
+  have hc : ContMDiff (𝓡 2) (𝓡 2) 1 φ := φ.contMDiff.of_le le_top
+  have hψ : ContMDiff (𝓡 2) (𝓡 2) 1 φ.symm := φ.symm.contMDiff.of_le le_top
+  have hg (x : dS₂) (u w : TangentSpace (𝓡 2) x) : -1 * pseudoInner ℝ
+      (mfderiv (𝓡 2) (𝓡 2) φ x u) (mfderiv (𝓡 2) (𝓡 2) φ x w) = -1 * pseudoInner ℝ u w :=
+    congrArg (fun r : ℝ ↦ -1 * r) (hι.inner_mfderiv x u w)
+  have hneg (x : dS₂) : 0 < -1 * pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) φ x (ambientTimeField x))
+      (ambientTimeField (φ x)) := by
     linarith [inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg hf horth x]
+  have hφψ (y : dS₂) : φ (φ.symm y) = y := φ.apply_symm_apply y
   let _ := negMetric (𝓡 2) dS₂
-  exact causalRel_iff_of_isometry ⟨hc, hi⟩
-    ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm.contMDiff.of_le le_top)
-    (fun y ↦ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).apply_symm_apply y)
-    (fun x ↦ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm_apply_apply x)
-    (fun y ↦ coindex_eq_one y) ambientTime.isTimelike ambientTime.isTimelike horient
+  have hi (x : dS₂) (u w : TangentSpace (𝓡 2) x) :
+      pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) φ x u) (mfderiv (𝓡 2) (𝓡 2) φ x w) =
+        pseudoInner ℝ u w :=
+    hg x u w
+  have hT (x : dS₂) : ambientTimeField x ∈ ambientTime.timecone x :=
+    (isTimelike_ambientTimeField x).isFutureTimelike_self
+  have hT' (x : dS₂) :
+      mfderiv (𝓡 2) (𝓡 2) φ x (ambientTimeField x) ∈ ambientTime.timecone (φ x) :=
+    ⟨(hi x _ _).trans_gt (isTimelike_ambientTimeField x :
+      0 < pseudoInner ℝ (ambientTimeField x) (ambientTimeField x)), hneg x⟩
+  have hcone (x : dS₂) (v : TangentSpace (𝓡 2) x) :=
+    ambientTime.mfderiv_mem_coneStructure_cone_iff ambientTime (v := v) (hi x) (hT x) (hT' x)
+  have hT₁ (x : dS₂) (v : TangentSpace (𝓡 2) x) :
+      mfderiv (𝓡 2) (𝓡 2) φ x v ∈ ambientTime.coneStructure.timelike.cone (φ x) ↔
+        v ∈ ambientTime.coneStructure.timelike.cone x := by
+    rw [← SetLike.mem_coe, ← SetLike.mem_coe, TimeOrientation.timelike_coneStructure,
+      TimeOrientation.timelike_coneStructure]
+    exact (hcone x v).2
+  refine ⟨⟨fun h ↦ ?_, fun h ↦ h.map hc fun x v hv ↦ (hcone x v).1.2 hv⟩,
+    ⟨fun h ↦ ?_, fun h ↦ h.map hc fun x v hv ↦ (hT₁ x v).2 hv⟩⟩
+  · have h' := h.of_map hc hψ hφψ fun x v hv ↦ (hcone x v).1.1 hv
+    rwa [φ.symm_apply_apply, φ.symm_apply_apply] at h'
+  · have h' := h.of_map hc hψ hφψ fun x v hv ↦ (hT₁ x v).1 hv
+    rwa [φ.symm_apply_apply, φ.symm_apply_apply] at h'
 
 end Action
 
@@ -328,7 +354,7 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ}
         Fin 3 → ℝ) = 0)
     (hS : ∀ t, (letI := negMetric (𝓡 2) dS₂;
       ∃ p ∈ (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm '' southBoundary (f Ya) v,
-      ambientTime.CausalRel ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
+      ambientTime.coneStructure.CausalLE ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).symm
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩) p) ↔
           t < tS) :
     Real.tanh (tH - tS) = 2 * (√(η Ya) / √(η Yb)) / (1 + (√(η Ya) / √(η Yb)) ^ 2) := by
@@ -361,9 +387,9 @@ theorem tanh_sub_eq_of_shock_frame {Yb Ya : Fin 3 → ℝ}
   have hH' : associated η (f Ya) ![Real.sinh tH, 0, Real.cosh tH] = 0 := by
     rw [← dS2Null_exp_neg_exp, ← hG tH, pseudosphere.coe_diffeomorphOfIsOrthogonal_apply, hfo]
     exact hH
-  have hcausal (a b : dS₂) := (causalRel_diffeomorphOfIsOrthogonal_iff hf horth (p := a) (q := b)).1
+  have hcausal (a b : dS₂) := (causalLE_diffeomorphOfIsOrthogonal_iff hf horth (p := a) (q := b)).1
   have hS' (t : ℝ) : (letI := negMetric (𝓡 2) dS₂;
-      ∃ p ∈ southBoundary (f Ya) v, ambientTime.CausalRel
+      ∃ p ∈ southBoundary (f Ya) v, ambientTime.coneStructure.CausalLE
       ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ p) ↔
         t < tS := by
     rw [← hS t]

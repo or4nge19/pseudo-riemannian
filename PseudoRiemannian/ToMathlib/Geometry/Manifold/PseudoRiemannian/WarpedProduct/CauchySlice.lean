@@ -21,9 +21,9 @@ regularity of the chain.
 
 ## Main statements
 
-* `PseudoRiemannian.RobertsonWalker.causalRel_iff_angle_le`: `q` is in the causal future of `p`
+* `PseudoRiemannian.RobertsonWalker.causalLE_iff_angle_le`: `q` is in the causal future of `p`
   iff the angle between their points of `Sⁿ` is at most `η q - η p`.
-* `PseudoRiemannian.RobertsonWalker.lt_of_causalRel_of_ne`: distinct causally related events are
+* `PseudoRiemannian.RobertsonWalker.lt_of_causalLE_of_ne`: distinct causally related events are
   strictly ordered in time.
 * `PseudoRiemannian.RobertsonWalker.existsUnique_mem_slice_of_isMaxChain`: a maximal causal chain
   meets every slice exactly once.
@@ -58,6 +58,9 @@ inextendible timelike curve (O'Neill, Definition 14.28).
 
 ## Tags
 
+The causal relation is `J` of any cone structure whose cones are the future causal vectors of
+`∂_t` for `-g`.
+
 Robertson–Walker spacetime, causal relation, maximal chain, conformal time
 -/
 
@@ -82,27 +85,27 @@ variable {f : J → ℝ} [∀ p : J × Metric.sphere (0 : V) 1,
   (hηC : ContMDiff Iₜ 𝓘(ℝ) 1 (η ∘ (Subtype.val : J → ℝ)))
 
   (hJ : Convex ℝ (J : Set ℝ)) (hr : 1 < Module.rank ℝ V)
+  {C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 n)) (J × Metric.sphere (0 : V) 1)}
+  (hC : ∀ (p : J × Metric.sphere (0 : V) 1) (w : TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 n)) p),
+    w ∈ C.cone p ↔ (letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 n)) (J × Metric.sphere (0 : V) 1);
+      PseudoInnerProductSpace.IsFutureCausal (liftB 𝓘(ℝ, ℝ) (𝓡 n) (unitTime J) p) w))
 
-local notation "R" => CausalRel (ModelWithCorners.prod 𝓘(ℝ, ℝ) (𝓡 n))
-    (liftB 𝓘(ℝ, ℝ) (𝓡 n) (unitTime J))
-
-include hW hη hηC hJ hr
+include hW hη hηC hJ hr hC
 
 /-- An event `q` is in the causal future of `p` iff their angular distance is at most the
 conformal time `η q - η p`. -/
-theorem causalRel_iff_angle_le (p q : J × S) :
-    letI := negMetric Iₘ (J × S)
-    R p q ↔ angle (p.2 : V) q.2 ≤ η q.1 - η p.1 := by
+theorem causalLE_iff_angle_le (p q : J × S) :
+    C.CausalLE p q ↔ angle (p.2 : V) q.2 ≤ η q.1 - η p.1 := by
   simpa only [angle, norm_eq_of_mem_sphere, one_mul, div_one, real_inner_comm (p.2 : V)] using
-    causalRel_iff_arccos_inner_le hW hη hηC hJ hr (u := p.1) (v := q.1) (x := p.2) (y := q.2)
+    causalLE_iff_arccos_inner_le hW hη hηC hJ hr hC (u := p.1) (v := q.1) (x := p.2) (y := q.2)
 
 /-- Distinct causally related events are strictly ordered in cosmic time. -/
-theorem lt_of_causalRel_of_ne {p q : J × S} (hc : letI := negMetric Iₘ (J × S); R p q)
+theorem lt_of_causalLE_of_ne {p q : J × S} (hc : C.CausalLE p q)
     (hne : p ≠ q) :
     p.1 < q.1 := by
   have hm := strictMonoOn_conformalParameter
     (by let _ := (base J).toPseudoInnerProductSpace; exact hW.pos) hη hJ
-  have ha := (causalRel_iff_angle_le hW hη hηC hJ hr p q).mp hc
+  have ha := (causalLE_iff_angle_le hW hη hηC hJ hr hC p q).mp hc
   have ht : (p.1 : ℝ) ≤ q.1 := (hm.le_iff_le p.1.2 q.1.2).mp
       (sub_nonneg.mp ((angle_nonneg ..).trans ha))
   apply lt_of_le_of_ne (show p.1 ≤ q.1 from ht)
@@ -114,7 +117,7 @@ theorem lt_of_causalRel_of_ne {p q : J × S} (hc : letI := negMetric Iₘ (J × 
 
 /-- A maximal chain of the causal relation meets every slice `{t} × Sⁿ` exactly once. -/
 theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
-    (hc : letI := negMetric Iₘ (J × S); IsMaxChain R c) (t : J) :
+    (hc : IsMaxChain C.CausalLE c) (t : J) :
     ∃! x : S, (t,x) ∈ c := by
   have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
       rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
@@ -125,53 +128,53 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
   have hcont (p : S) : Continuous (fun x : S ↦ angle (p : V) x) := by
     simp only [angle, norm_eq_of_mem_sphere, one_mul, div_one]
     fun_prop
-  obtain ⟨x,hx⟩ := hc.exists_mem_compact_slice (r := (letI := negMetric Iₘ (J × S); R))
-    (fun p ↦ (letI := negMetric Iₘ (J × S); CausalRel.refl p))
-    (fun {_ _ _} h k ↦ (letI := negMetric Iₘ (J × S); CausalRel.trans h k)) (fun p : J × S ↦ p.1)
-    (fun {_ _} h ↦ lt_of_causalRel_of_ne hW hη hηC hJ hr h) t
+  obtain ⟨x,hx⟩ := hc.exists_mem_compact_slice (r := C.CausalLE)
+    (fun p ↦ C.causalLE_refl p) (fun {_ _ _} h k ↦ h.trans k) (fun p : J × S ↦ p.1)
+    (fun {_ _} h ↦ lt_of_causalLE_of_ne hW hη hηC hJ hr hC h) t
     (fun x : S ↦ (t,x)) (fun p ↦ by
-      simp_rw [causalRel_iff_angle_le hW hη hηC hJ hr]
+      simp_rw [causalLE_iff_angle_le hW hη hηC hJ hr hC]
       exact (isClosed_le (hcont p.2) continuous_const).union (isClosed_le
         (by simpa only [angle_comm (p.2 : V)] using hcont p.2) continuous_const))
-    (fun p hp ↦ ⟨p.2, (causalRel_iff_angle_le hW hη hηC hJ hr _ _).mpr (by
+    (fun p hp ↦ ⟨p.2, (causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mpr (by
         simpa [angle_self (ne_zero_of_mem_sphere one_ne_zero p.2)] using sub_nonneg.mpr
             (hm.monotoneOn p.1.2 t.2 hp))⟩)
-    (fun q hq ↦ ⟨q.2, (causalRel_iff_angle_le hW hη hηC hJ hr _ _).mpr (by
+    (fun q hq ↦ ⟨q.2, (causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mpr (by
         simpa [angle_self (ne_zero_of_mem_sphere one_ne_zero q.2)] using sub_nonneg.mpr
             (hm.monotoneOn t.2 q.1.2 hq))⟩)
     (fun {p q} hpq hp hq ↦ by
       obtain ⟨z,hpz,hqz⟩ := (exists_angle_le_and_angle_le_iff hr p.2 q.2 (η t-η p.1)
           (η q.1-η t)).mpr
         ⟨sub_nonneg.mpr (hm.monotoneOn p.1.2 t.2 hp), sub_nonneg.mpr (hm.monotoneOn t.2 q.1.2 hq),
-        by linarith [(causalRel_iff_angle_le hW hη hηC hJ hr _ _).mp hpq]⟩
-      exact ⟨z,(causalRel_iff_angle_le hW hη hηC hJ hr _ _).mpr hpz,(causalRel_iff_angle_le hW hη
-          hηC hJ hr _ _).mpr
+        by linarith [(causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mp hpq]⟩
+      exact ⟨z,(causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mpr hpz,(causalLE_iff_angle_le hW hη
+          hηC hJ hr hC _ _).mpr
         (by rwa [angle_comm (z : V)])⟩)
   refine ⟨x,hx,fun y hy ↦ by
     by_contra hn
     have hne : (t,y) ≠ (t,x) := fun he ↦ hn (congrArg Prod.snd he)
-    exact (hc.1 hy hx hne).elim (fun h ↦ lt_irrefl t (lt_of_causalRel_of_ne hW hη hηC hJ hr h hne))
-      (fun h ↦ lt_irrefl t (lt_of_causalRel_of_ne hW hη hηC hJ hr h (Ne.symm hne)))⟩
+    exact (hc.1 hy hx hne).elim
+      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h hne))
+      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h (Ne.symm hne)))⟩
 
 /-- The maximal chains of the causal relation are exactly the graphs over cosmic time of
 continuous curves with angular speed at most one in conformal time. The estimate is global and
 includes nonsmooth curves. -/
 theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
-    (letI := negMetric Iₘ (J × S); IsMaxChain R c) ↔
+    IsMaxChain C.CausalLE c ↔
       ∃ γ : J → S, Continuous γ ∧ c = range (fun t ↦ (t,γ t)) ∧
       ∀ u v, angle (γ u : V) (γ v) ≤ |η v - η u| := by
   classical
   constructor
   · intro hc
-    choose γ hγ huniq using fun t : J ↦ existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hc t
+    choose γ hγ huniq using fun t : J ↦ existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hC hc t
     have hangle (u v : J) : angle (γ u : V) (γ v) ≤ |η v - η u| := by
       rcases eq_or_ne u v with rfl | hne
       · simp [angle_self (ne_zero_of_mem_sphere one_ne_zero (γ u))]
       have hp : (u,γ u) ≠ (v,γ v) := fun h ↦ hne (congrArg Prod.fst h)
       rcases hc.1 (hγ u) (hγ v) hp with h | h
-      · exact ((causalRel_iff_angle_le hW hη hηC hJ hr _ _).mp h).trans (le_abs_self _)
+      · exact ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mp h).trans (le_abs_self _)
       · rw [angle_comm, abs_sub_comm]
-        exact ((causalRel_iff_angle_le hW hη hηC hJ hr _ _).mp h).trans (le_abs_self _)
+        exact ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mp h).trans (le_abs_self _)
     refine ⟨γ,continuous_iff_continuousAt.mpr (fun u ↦ ?_), ?_, hangle⟩
     · apply tendsto_iff_dist_tendsto_zero.mpr
       have ht := ((hηC.continuous.continuousAt (x := u)).const_sub (η u)).abs
@@ -183,8 +186,8 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
   · rintro ⟨γ,_,rfl,hγ⟩
     have hm := strictMonoOn_conformalParameter
       (by let _ := (base J).toPseudoInnerProductSpace; exact hW.pos) hη hJ
-    have ordered (u v : J) (huv : u ≤ v) : letI := negMetric Iₘ (J × S); R (u,γ u) (v,γ v) :=
-      (causalRel_iff_angle_le hW hη hηC hJ hr _ _).mpr (by
+    have ordered (u v : J) (huv : u ≤ v) : C.CausalLE (u,γ u) (v,γ v) :=
+      (causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).mpr (by
         simpa only [abs_of_nonneg (sub_nonneg.mpr (hm.monotoneOn u.2 v.2 huv))] using hγ u v)
     constructor
     · rintro _ ⟨u,rfl⟩ _ ⟨v,rfl⟩ _
@@ -196,28 +199,26 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
       by_contra hn
       have hmem := hsub (mem_range_self u)
       exact (hb hmem hy hn).elim
-        (fun h ↦ lt_irrefl u (lt_of_causalRel_of_ne hW hη hηC hJ hr h hn))
-        (fun h ↦ lt_irrefl u (lt_of_causalRel_of_ne hW hη hηC hJ hr h (Ne.symm hn)))
+        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h hn))
+        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h (Ne.symm hn)))
 
 /-- Every maximal causal chain through an event meets a subset `B` of an earlier slice iff
 every point of that slice causally before the event lies in `B`. -/
 theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : Set S) :
-    letI := negMetric Iₘ (J × S)
-    (∀ c : Set (J × S), IsMaxChain R c → (v,x) ∈ c → ∃ y ∈ B, (u,y) ∈ c) ↔
-      ∀ y : S, R (u,y) (v,x) → y ∈ B := by
+    (∀ c : Set (J × S), IsMaxChain C.CausalLE c → (v,x) ∈ c → ∃ y ∈ B, (u,y) ∈ c) ↔
+      ∀ y : S, C.CausalLE (u,y) (v,x) → y ∈ B := by
   constructor
   · intro h y hy
     obtain ⟨c,hc,hsub⟩ := (IsChain.pair hy).exists_maxChain
     obtain ⟨z,hz,hzc⟩ := h c hc (hsub (by simp))
-    obtain ⟨w,_,hw⟩ := existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hc u
+    obtain ⟨w,_,hw⟩ := existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hC hc u
     exact ((hw y (hsub (by simp))).trans (hw z hzc).symm) ▸ hz
   · intro h c hc hv
-    obtain ⟨y,hy,_⟩ := existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hc u
+    obtain ⟨y,hy,_⟩ := existsUnique_mem_slice_of_isMaxChain hW hη hηC hJ hr hC hc u
     refine ⟨y,h y ?_,hy⟩
     by_cases he : (u,y) = (v,x)
     · rw [he]
-      exact (letI := negMetric Iₘ (J × S); CausalRel.refl _)
     · exact (hc.1 hy hv he).resolve_right fun h' ↦
-        (lt_of_causalRel_of_ne hW hη hηC hJ hr h' (Ne.symm he)).not_ge huv
+        (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h' (Ne.symm he)).not_ge huv
 
 end PseudoRiemannian.RobertsonWalker

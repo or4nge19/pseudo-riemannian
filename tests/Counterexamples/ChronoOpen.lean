@@ -8,20 +8,27 @@ module
 public import tests.CausalEngine
 
 /-!
-# Lower semicontinuity of the cones is forced for the openness of `I⁺`
+# Timelike vectors are not the open cones without lower semicontinuity
 
-`ConeStructure.isOpen_chronoFuture` (O'Neill, Lemma 14.3) assumes that the open cones form an open
-subset of the tangent bundle. On the plane (time first), take Minkowski's cone everywhere except on
-the half-line `L = {(t, 0) : t > 0}`, where the cone degenerates to the ray `x = 0`, `t > 0`. The
-cones are blunt and convex, but on `L` they have empty interior. A timelike curve ends with a
-velocity in the open cone, so no timelike curve ends on `L`; the segment from `(-1, 0)` to the
-origin stays off `L`. So `I⁺((-1, 0))` contains the origin and no point of `L`, which accumulates
-at the origin: it is not open, and the open cones do not form an open set.
+A timelike vector is a point of the interior, in the tangent bundle, of the cone bundle
+(`ConeStructure.timelike`), so `I⁺` is open for every cone structure
+(`ConeStructure.isOpen_chronoFuture`). When the open cones form an open set the timelike cones are
+the open cones (`ConeStructure.timelike_cone_eq_interior`), and that hypothesis is forced. On the
+plane (time first), take Minkowski's cone everywhere except on the half-line
+`L = {(t, 0) : t > 0}`, where the cone degenerates to the ray `x = 0`, `t > 0`. The cones are blunt
+and convex. Every neighbourhood of the origin meets `L`, where vectors near `(1, 0)` off the ray are
+not causal, so the origin has no timelike vector although its open cone is Minkowski's. The segment
+from `(-1, 0)` to the origin has its velocity in the open cones, and the origin is not in
+`I⁺((-1, 0))`: with the open cones in place of the timelike vectors, `I⁺((-1, 0))` would contain
+the origin and no point of `L`, which accumulates there, and would not be open.
 
 ## Main statements
 
-* `Counterexample.ChronoOpen.not_isOpen_chronoFuture`: `I⁺((-1, 0))` is not open.
-* `Counterexample.ChronoOpen.not_isOpen_interiorTotalSet`: the hypothesis fails.
+* `Counterexample.ChronoOpen.notMem_timelike_cone_zero`: the origin has no timelike vector.
+* `Counterexample.ChronoOpen.not_isOpen_interiorTotalSet`: the open cones do not form an open set.
+* `Counterexample.ChronoOpen.isPiecewiseConeCurveOn_interior`,
+  `Counterexample.ChronoOpen.zero_notMem_chronoFuture`: the segment to the origin has its velocity
+  in the open cones, and the origin is not in `I⁺((-1, 0))`.
 -/
 
 @[expose] public section
@@ -58,11 +65,14 @@ theorem degenerate_cone_of_notMem {x : ℝ × ℝ} (hx : x ∉ halfLine) :
     degenerate.cone x = minkowskiCone :=
   ite_eq_right hx
 
-/-- The origin is in the chronological future of `(-1, 0)`. -/
-theorem zero_mem_chronoFuture : ((0, 0) : ℝ × ℝ) ∈ degenerate.chronoFuture {(-1, 0)} := by
-  refine ⟨(-1, 0), rfl, fun t ↦ (t - 1, 0), IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc
+/-- The segment from `(-1, 0)` to the origin has its velocity in the open cones. -/
+theorem isPiecewiseConeCurveOn_interior :
+    IsPiecewiseConeCurveOn 𝓘(ℝ, ℝ × ℝ) 1
+      (fun x ↦ interior (degenerate.cone x : Set (TangentSpace 𝓘(ℝ, ℝ × ℝ) x)))
+      (fun t ↦ (t - 1, 0)) (Icc 0 1) := by
+  refine IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc
     ((contDiff_id.sub contDiff_const).prodMk contDiff_const).contMDiff.contMDiffOn le_rfl
-    fun _ _ _ hsub t ht ↦ ?_, by simp, by simp⟩
+    fun _ _ _ hsub t ht ↦ ?_
   have ht' := hsub ht
   have hnot : ((t - 1, 0) : ℝ × ℝ) ∉ halfLine := fun h ↦ by linarith [h.2, ht'.2]
   have hd : HasDerivAt (fun t : ℝ ↦ ((t - 1, 0) : ℝ × ℝ)) (1, 0) t :=
@@ -72,26 +82,48 @@ theorem zero_mem_chronoFuture : ((0, 0) : ℝ × ℝ) ∈ degenerate.chronoFutur
     (uniqueDiffOn_Icc zero_lt_one t ht')]
   exact mem_interior_minkowskiCone (v := (1, 0)) (by norm_num)
 
-/-- No point of the half-line is in any chronological future. -/
-theorem notMem_chronoFuture {x : ℝ × ℝ} (hx : x ∈ halfLine) (A : Set (ℝ × ℝ)) :
-    x ∉ degenerate.chronoFuture A := by
+/-- The origin has no timelike vector: near `((0, 0), v)` in the tangent bundle lie
+`((ε, 0), v)` and `((ε, 0), v + (0, ε))`, and on `L` they cannot both be on the ray. -/
+theorem notMem_timelike_cone_zero (v : ℝ × ℝ) : v ∉ degenerate.timelike.cone (0, 0) := by
+  intro hv'
+  have hv := (mem_timelike_cone degenerate (x := ((0 : ℝ), (0 : ℝ))) (v := v)).1 hv'
+  rw [mem_interior_iff_mem_nhds] at hv
+  have hcont : ∀ w : ℝ → ℝ × ℝ, Continuous w → w 0 = v →
+      ∀ᶠ ε in 𝓝[>] (0 : ℝ), w ε ∈ degenerate.cone (ε, 0) := fun w hw hw0 ↦ by
+    have hF : Continuous fun ε : ℝ ↦
+        (tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ)).symm (((ε, 0) : ℝ × ℝ), w ε) :=
+      (tangentBundleModelSpaceHomeomorph _).symm.continuous.comp (by fun_prop)
+    have h0 : (tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ)).symm
+        ((((0 : ℝ), (0 : ℝ)) : ℝ × ℝ), w 0) = ⟨((0 : ℝ), (0 : ℝ)), v⟩ := by
+      rw [hw0]
+      rfl
+    rw [← h0] at hv
+    filter_upwards [nhdsWithin_le_nhds ((hF.tendsto 0) hv)] with ε hε
+    exact hε
+  obtain ⟨ε, ⟨h₁, h₂⟩, hε⟩ := ((hcont (fun _ ↦ v) continuous_const rfl).and
+    (hcont (fun ε ↦ v + (0, ε)) (continuous_const.add (continuous_const.prodMk continuous_id))
+      (by simp)) |>.and self_mem_nhdsWithin).exists
+  have hL : ((ε, 0) : ℝ × ℝ) ∈ halfLine := ⟨rfl, hε⟩
+  rw [degenerate_cone_of_mem hL] at h₁ h₂
+  have e₁ : v.2 = 0 := h₁.1
+  have e₂ : v.2 + ε = 0 := by simpa using h₂.1
+  have hε' : (0 : ℝ) < ε := hε
+  linarith
+
+/-- The origin is not in the chronological future of `(-1, 0)`: it has no timelike vector. -/
+theorem zero_notMem_chronoFuture : ((0, 0) : ℝ × ℝ) ∉ degenerate.chronoFuture {(-1, 0)} := by
   rintro ⟨p, -, h⟩
-  have h' := ChronoLT.nonempty_interior_cone_right h
-  rw [degenerate_cone_of_mem hx] at h'
-  exact h'.ne_empty interior_rayCone
+  obtain ⟨v, hv⟩ := ChronoLT.nonempty_timelike_cone_right h
+  exact notMem_timelike_cone_zero v hv
 
-/-- `I⁺((-1, 0))` is not open. -/
-theorem not_isOpen_chronoFuture : ¬ IsOpen (degenerate.chronoFuture {(-1, 0)}) := by
-  intro h
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 h _ zero_mem_chronoFuture
-  refine notMem_chronoFuture (x := (ε / 2, 0)) ⟨rfl, half_pos hε⟩ _ (hball ?_)
-  rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  dsimp only
-  rw [sub_zero, sub_zero, abs_zero, abs_of_pos (half_pos hε)]
-  exact max_lt (half_lt_self hε) hε
-
-/-- The open cones of `degenerate` do not form an open subset of the tangent bundle. -/
-theorem not_isOpen_interiorTotalSet : ¬ IsOpen degenerate.interiorTotalSet :=
-  fun h ↦ not_isOpen_chronoFuture (degenerate.isOpen_chronoFuture h _)
+/-- The open cones of `degenerate` do not form an open subset of the tangent bundle: otherwise they
+would be the timelike cones, and `(1, 0)` would be timelike at the origin. -/
+theorem not_isOpen_interiorTotalSet : ¬ IsOpen degenerate.interiorTotalSet := fun h ↦ by
+  have h0 : ((0, 0) : ℝ × ℝ) ∉ halfLine := fun h' ↦ lt_irrefl _ h'.2
+  have hv : ((1, 0) : ℝ × ℝ) ∈
+      (degenerate.timelike.cone (0, 0) : Set (TangentSpace 𝓘(ℝ, ℝ × ℝ) ((0 : ℝ), (0 : ℝ)))) := by
+    rw [degenerate.timelike_cone_eq_interior h, degenerate_cone_of_notMem h0]
+    exact mem_interior_minkowskiCone (v := (1, 0)) (by norm_num)
+  exact notMem_timelike_cone_zero _ hv
 
 end Counterexample.ChronoOpen

@@ -13,9 +13,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 Witnesses that the objects of the causal engine are inhabited and not degenerate, on constant cone
 structures of `ℝ²` (time first, then space):
 
-* Minkowski's future cone `|x| ≤ t`, `t > 0`, is a continuous cone structure, so its chronological
-  futures are open; `(0, 0) ≪ (1, 0)` along a timelike segment and `(0, 0) < (1, 1)` along a null
-  one. Reversal swaps them.
+* Minkowski's future cone `|x| ≤ t`, `t > 0`, is a continuous cone structure, and its
+  chronological futures are open, as for every cone structure; `(0, 0) ≪ (1, 0)` along a timelike
+  segment and `(0, 0) < (1, 1)` along a null one. Reversal swaps them.
 * The ray `x = 0`, `t > 0` is a blunt convex cone with empty interior. Its cone structure has
   causal curves and no timelike curve, so `(0, 0)` and `(1, 0)` are in the horismos: `I ≠ J`.
 * Minkowski's cone structure is causally plain, so push-up holds: `(0, 0) ≪ (1, 0) ≤ (2, 1)` gives
@@ -87,7 +87,7 @@ theorem minkowski_isContinuous : minkowski.IsContinuous :=
 
 /-- Chronological futures in Minkowski space are open. -/
 theorem minkowski_isOpen_chronoFuture (A : Set (ℝ × ℝ)) : IsOpen (minkowski.chronoFuture A) :=
-  minkowski.isOpen_chronoFuture minkowski_isContinuous.isOpen_interiorTotalSet A
+  minkowski.isOpen_chronoFuture A
 
 theorem minkowski_chronoLT : minkowski.ChronoLT (0, 0) (1, 0) :=
   const_chronoLT _ (by simpa using mem_interior_minkowskiCone (v := (1, 0)) (by norm_num))
@@ -124,9 +124,12 @@ theorem interior_rayCone : interior (rayCone : Set (ℝ × ℝ)) = ∅ := by
 /-- The cone structure of the ray. -/
 noncomputable def ray : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) := const rayCone rayCone_blunt
 
-/-- No timelike curve: every timelike curve ends with a velocity in the open cone. -/
-theorem ray_not_chronoLT (p q : ℝ × ℝ) : ¬ ray.ChronoLT p q :=
-  fun h ↦ (ChronoLT.nonempty_interior_cone_right h).ne_empty interior_rayCone
+/-- No timelike curve: every timelike curve ends with a timelike velocity, and the timelike cones
+of a constant cone structure are the interior of its cone. -/
+theorem ray_not_chronoLT (p q : ℝ × ℝ) : ¬ ray.ChronoLT p q := fun h ↦ by
+  obtain ⟨v, hv⟩ := h.nonempty_timelike_cone_right
+  rw [ray, coe_const_timelike_cone, interior_rayCone] at hv
+  exact hv
 
 theorem ray_causalPrec : ray.CausalPrec (0, 0) (1, 0) :=
   const_causalPrec _ (by simp [rayCone])
@@ -141,8 +144,8 @@ theorem minkowski_isCausallyPlain : minkowski.IsCausallyPlain :=
 
 /-- Push-up in Minkowski space: `(0, 0) ≪ (1, 0) ≤ (2, 1)`, so `(0, 0) ≪ (2, 1)`. -/
 theorem minkowski_pushUp : minkowski.ChronoLT (0, 0) (2, 1) :=
-  minkowski_chronoLT.trans_causalLE minkowski_isContinuous.isOpen_interiorTotalSet
-    minkowski_isCausallyPlain (const_causalPrec _ (by norm_num [minkowskiCone])).causalLE
+  minkowski_chronoLT.trans_causalLE minkowski_isCausallyPlain
+    (const_causalPrec _ (by norm_num [minkowskiCone])).causalLE
 
 /-- The null vector `(1, 1)` is not chronological: otherwise, `≪` being open, a spacelike vector
 would be causal. -/

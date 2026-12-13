@@ -39,7 +39,9 @@ example (p : dS₂) :
       (Φ : EuclideanSpace ℝ (Fin 2) → dS₂) =
         (fun w ↦ (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp ⟨p, w⟩) ∧
       ∀ (T : Π x : dS₂, TangentSpace (𝓡 2) x) (γ : ℝ → dS₂) (a b : ℝ),
-        IsFutureTimelikeCurve (𝓡 2) T γ a b → γ a = p →
+        a < b → ContMDiff 𝓘(ℝ) (𝓡 2) 1 γ →
+        (∀ s ∈ Icc a b, PseudoInnerProductSpace.IsFutureTimelike (T (γ s)) (velocity (𝓡 2) γ s).2) →
+        γ a = p →
         MapsTo γ (Icc a b) Φ.target →
         PseudoInnerProductSpace.IsTimelike
           (show TangentSpace (𝓡 2) p from Φ.symm (γ b)) ∧
@@ -50,10 +52,10 @@ example (p : dS₂) :
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
     hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike (n := 2) (by norm_num) p
       (PseudoRiemannian.coindex_eq_one p)
-  refine ⟨r, hr, Φ, hΦs, hΦ, fun T γ a b h hγa hγU ↦ ?_⟩
-  have hc := hcomp γ a b h.1 h.2.1 hγa hγU (h.2.2 a (left_mem_Icc.mpr h.1.le)).1
-    (fun s hs ↦ (h.2.2 s (Ioo_subset_Icc_self hs)).isFutureCausal.1)
-  exact ⟨hc.1 b (right_mem_Ioc.mpr h.1), hc.2⟩
+  refine ⟨r, hr, Φ, hΦs, hΦ, fun T γ a b hab hγ h hγa hγU ↦ ?_⟩
+  have hc := hcomp γ a b hab hγ hγa hγU (h a (left_mem_Icc.mpr hab.le)).1
+    (fun s hs ↦ (h s (Ioo_subset_Icc_self hs)).isFutureCausal.1)
+  exact ⟨hc.1 b (right_mem_Ioc.mpr hab), hc.2⟩
 
 local notation "P" => ℝ × ℝ
 local notation "I" => 𝓘(ℝ, P)

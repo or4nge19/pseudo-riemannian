@@ -5,8 +5,11 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRule
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Gradient
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LorentzianLength
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
 
 /-!
 # Lorentzian length comparisons
@@ -25,11 +28,11 @@ to future causal vectors.
 
 * `PseudoRiemannian.lorentzianLength_le_sub_of_gradient`: a steep time function bounds the
   Lorentzian length.
-* `PseudoRiemannian.IsFutureCausalCurve.lorentzianLength_le_sqrt_inner_sub`: the ambient
-  proper time bounds the length.
+* `PseudoRiemannian.lorentzianLength_le_sqrt_inner_sub`: the ambient proper time bounds the length
+  of a `C¹` future causal curve.
 * `PseudoRiemannian.lorentzianLength_lineMap`: the straight segment along `v` has length
   `√⟪v, v⟫`.
-* `PseudoRiemannian.IsFutureCausalCurve.lorentzianLength_le_lineMap`: straight causal segments
+* `PseudoRiemannian.lorentzianLength_le_lineMap`: straight causal segments
   are the longest causal curves of a Lorentz vector space (the inequality of O'Neill's remark
   after Proposition 5.34).
 
@@ -94,55 +97,84 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [PseudoInnerProd
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
+/-- The constant metric of `W` on its tangent spaces is the form of `W`. -/
+theorem inner_tangentSpace_vectorSpace (x u v : W) :
+    pseudoInner ℝ (E := TangentSpace 𝓘(ℝ, W) x) u v = pseudoInner ℝ u v :=
+  rfl
+
+theorem isFutureCausal_tangentSpace_iff (x u v : W) :
+    @IsFutureCausal (TangentSpace 𝓘(ℝ, W) x) _ _ _ _ u v ↔ IsFutureCausal u v :=
+  Iff.rfl
+
+theorem isFutureTimelike_tangentSpace_iff (x u v : W) :
+    @IsFutureTimelike (TangentSpace 𝓘(ℝ, W) x) _ _ _ _ u v ↔ IsFutureTimelike u v :=
+  Iff.rfl
+
 /-- The ambient proper time bounds the length: for an isometric immersion `ι` into a Lorentz
 vector space whose differential maps future causal vectors (for `T`) to future causal vectors
-(for `t`), a future causal curve has `L(γ; a, b) ≤ √⟪ι (γ b) - ι (γ a), ι (γ b) - ι (γ a)⟫`.
-Testing against timelike covectors also covers null endpoint displacements. -/
-theorem IsFutureCausalCurve.lorentzianLength_le_sqrt_inner_sub
+(for `t`), a `C¹` curve with future causal velocity relative to a field `T` on `[a, b]` has
+`L(γ; a, b) ≤ √⟪ι (γ b) - ι (γ a), ι (γ b) - ι (γ a)⟫`. Testing against timelike covectors also
+covers null endpoint displacements. -/
+theorem lorentzianLength_le_sqrt_inner_sub
     (hW : PseudoInnerProductSpace.coindex W = 1) (ht : IsTimelike t)
     {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
     (hT : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v →
       IsFutureCausal t (mvfderiv I ι x v))
-    (h : IsFutureCausalCurve I T γ a b) :
+    (hab : a < b) (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
+    (hγT : ∀ s ∈ Icc a b, IsFutureCausal (T (γ s)) (velocity I γ s).2) :
     lorentzianLength I γ a b ≤
       √(pseudoInner ℝ (ι (γ b) - ι (γ a)) (ι (γ b) - ι (γ a))) := by
   let V : ℝ → W := fun s ↦ mvfderiv I ι (γ s) (velocity I γ s).2
   have hV (s : ℝ) (hs : s ∈ Icc a b) : IsFutureCausal t (V s) :=
-    hT _ _ (h.2.2 s hs)
+    hT _ _ (hγT s hs)
   have hd (s : ℝ) : HasDerivAt (ι ∘ γ) (V s) s :=
     hasDerivAt_comp_velocity ((hι.contMDiffAt (γ s) (n := 1) (by simp)).mdifferentiableAt
-      one_ne_zero) ((h.2.1 s).mdifferentiableAt one_ne_zero)
-  have hid := isIsometricImmersion_continuousLinearMap (W := W)
-    (f := ContinuousLinearMap.id ℝ W) fun u v ↦ rfl
-  have htid (x : W) (v : TangentSpace 𝓘(ℝ, W) x) :
-      pseudoInner ℝ (mvfderiv 𝓘(ℝ, W) (ContinuousLinearMap.id ℝ W) x v) t = pseudoInner ℝ v t := by
-    rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv]
-    exact (inner_tangentSpace_vectorSpace x v t).symm
-  have himage : IsFutureCausalCurve 𝓘(ℝ, W) (fun _ ↦ t) (ι ∘ γ) a b :=
-    isFutureCausalCurve_of_hasDerivAt hid htid h.1 (ι.contMDiff.comp h.2.1)
-      (fun s _ ↦ hd s) hV
-  have hΔ := himage.isFutureCausal_sub hW ht hid htid
-  change IsFutureCausal t (ι (γ b) - ι (γ a)) at hΔ
-  apply hΔ.le_sqrt_inner_of_forall ht
-  intro u hu
-  have hp (s : ℝ) : HasDerivAt (fun s ↦ pseudoInner ℝ u (ι (γ s))) (pseudoInner ℝ u (V s)) s := by
+      one_ne_zero) ((hγ s).mdifferentiableAt one_ne_zero)
+  have hp (u : W) (s : ℝ) :
+      HasDerivAt (fun s ↦ pseudoInner ℝ u (ι (γ s))) (pseudoInner ℝ u (V s)) s := by
     have hp' : HasDerivAt (fun s ↦ pseudoInnerSL (𝕜 := ℝ) u (ι (γ s))) (pseudoInner ℝ u (V s)) s :=
       by
       have := (pseudoInnerSL (𝕜 := ℝ) u).hasFDerivAt.comp_hasDerivAt s (hd s)
       rwa [PseudoInnerProductSpace.pseudoInnerSL_apply] at this
     simpa only [PseudoInnerProductSpace.pseudoInnerSL_apply] using hp'
+  have hab' : a ∈ Icc a b := left_mem_Icc.2 hab.le
+  have hba : b ∈ Icc a b := right_mem_Icc.2 hab.le
+  have hle (w : W) (hw : IsFutureCausal t w) :
+      0 ≤ pseudoInner ℝ (ι (γ b) - ι (γ a)) w := by
+    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc a b)
+      (fun s _ ↦ (hp w s).continuousAt.continuousWithinAt)
+      (fun s _ ↦ (hp w s).differentiableAt.differentiableWithinAt) (fun s hs ↦ by
+        rw [interior_Icc] at hs
+        rw [(hp w s).deriv, real_pseudoInner_comm]
+        exact (hV s (Ioo_subset_Icc_self hs)).inner_nonneg hW ht hw) hab' hba hab.le
+    rw [real_pseudoInner_comm, pseudoInner_sub_right]
+    linarith
+  have hlt : 0 < pseudoInner ℝ (ι (γ b) - ι (γ a)) t := by
+    have hmono := strictMonoOn_of_deriv_pos (convex_Icc a b)
+      (fun s _ ↦ (hp t s).continuousAt.continuousWithinAt) (fun s hs ↦ by
+        rw [interior_Icc] at hs
+        rw [(hp t s).deriv, real_pseudoInner_comm]
+        exact (hV s (Ioo_subset_Icc_self hs)).2) hab' hba hab
+    rw [real_pseudoInner_comm, pseudoInner_sub_right]
+    linarith
+  have hΔ : IsFutureCausal t (ι (γ b) - ι (γ a)) :=
+    ⟨⟨inner_self_nonneg_of_forall_inner_nonneg ht hle, fun h0 ↦ by
+      rw [h0, pseudoInner_zero_left] at hlt
+      exact lt_irrefl _ hlt⟩, hlt⟩
+  apply hΔ.le_sqrt_inner_of_forall ht
+  intro u hu
   have hc : Continuous (fun s ↦ √(pseudoInner ℝ (velocity I γ s).2 (velocity I γ s).2)) := by
-    have hcomp := continuous_sqrt_inner_velocity (ι.contMDiff.comp h.2.1)
+    have hcomp := continuous_sqrt_inner_velocity (ι.contMDiff.comp hγ)
     convert hcomp using 1
     ext s
     exact (congrArg (fun r : ℝ ↦ √r)
       (hι.inner_mfderiv (γ s) (velocity I γ s).2 (velocity I γ s).2).symm).trans
       (congrArg (fun v : TangentSpace 𝓘(ℝ, W) (ι (γ s)) ↦ √(pseudoInner ℝ v v))
         (velocity_comp_left ((ι.contMDiff (γ s)).mdifferentiableAt one_ne_zero)
-          ((h.2.1 s).mdifferentiableAt one_ne_zero)).symm)
-  have hi := integral_le_sub_of_hasDeriv_right_of_le h.1.le
-    (fun s _ ↦ (hp s).continuousAt.continuousWithinAt)
-    (fun s _ ↦ (hp s).hasDerivWithinAt)
+          ((hγ s).mdifferentiableAt one_ne_zero)).symm)
+  have hi := integral_le_sub_of_hasDeriv_right_of_le hab.le
+    (fun s _ ↦ (hp u s).continuousAt.continuousWithinAt)
+    (fun s _ ↦ (hp u s).hasDerivWithinAt)
     ((hc.mul_const (√(pseudoInner ℝ u u))).continuousOn.integrableOn_Icc) (fun s hs ↦ ?_)
   · rw [integral_mul_const] at hi
     change (∫ s in a..b, √(pseudoInner ℝ (velocity I γ s).2 (velocity I γ s).2)) *
@@ -168,19 +200,20 @@ theorem lorentzianLength_lineMap (p v : W) :
 
 /-- Straight causal segments maximize proper time in a Lorentz vector space, including
 null separation. The comparison curve may have any increasing parameter interval. -/
-theorem IsFutureCausalCurve.lorentzianLength_le_lineMap
+theorem lorentzianLength_le_lineMap
     (hW : PseudoInnerProductSpace.coindex W = 1)
-    (ht : IsTimelike t) {δ : ℝ → W}
-    (h : IsFutureCausalCurve 𝓘(ℝ, W) (fun _ ↦ t) δ a b) :
+    (ht : IsTimelike t) {δ : ℝ → W} (hab : a < b) (hδ : ContMDiff 𝓘(ℝ) 𝓘(ℝ, W) 1 δ)
+    (hδt : ∀ s ∈ Icc a b, IsFutureCausal t (velocity 𝓘(ℝ, W) δ s).2) :
     lorentzianLength 𝓘(ℝ, W) δ a b ≤
       lorentzianLength 𝓘(ℝ, W) (fun s : ℝ ↦ δ a + s • (δ b - δ a)) 0 1 := by
   rw [lorentzianLength_lineMap]
   have hι := isIsometricImmersion_continuousLinearMap (W := W)
     (f := ContinuousLinearMap.id ℝ W) fun u v ↦ rfl
-  exact h.lorentzianLength_le_sqrt_inner_sub hW ht hι fun x v hv ↦ by
-    change IsFutureCausal t (mvfderiv 𝓘(ℝ, W) (ContinuousLinearMap.id ℝ W) x v)
+  refine lorentzianLength_le_sqrt_inner_sub (T := fun _ ↦ t) hW ht hι (fun x v hv ↦ ?_) hab hδ hδt
+  have h' : IsFutureCausal t (mvfderiv 𝓘(ℝ, W) (ContinuousLinearMap.id ℝ W) x v) := by
     rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv]
     exact (isFutureCausal_tangentSpace_iff x t v).mp hv
+  exact h'
 
 end VectorSpace
 

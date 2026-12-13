@@ -26,6 +26,11 @@ reversal and restriction, and the closed cones of a closed cone structure are sa
   involution, and the open cones of `C.reverse` are the negated open cones of `C`.
 * `ConeStructure.Narrower.trans`, `ConeStructure.Narrower.mono_left`,
   `ConeStructure.Narrower.mono_right`: Minguzzi's `C < C'` is transitive and absorbs `≤`.
+* `ConeStructure.timelike_le`, `ConeStructure.reverse_timelike`: timelike vectors are causal, and
+  reversal negates them.
+* `ConeStructure.interior_totalSet_eq_interiorTotalSet_iff`,
+  `ConeStructure.timelike_cone_eq_interior`: the timelike cones are the open cones exactly when the
+  open cones form an open set, for instance for a continuous or a constant cone structure.
 * `ConeStructure.IsClosedConeBundle.salient_closure`: in a closed cone structure the closure of
   every cone is salient, so the sharpness in Minguzzi's notion of a proper cone structure is
   automatic.
@@ -133,6 +138,80 @@ theorem interiorTotalSet_bot : (⊥ : ConeStructure I M).interiorTotalSet = ∅ 
   eq_empty_of_forall_notMem fun _ h ↦
     ConvexCone.notMem_bot (interior_subset ((⊥ : ConeStructure I M).mem_interiorTotalSet.1 h))
 
+/-! ### Timelike cones -/
+
+section Timelike
+
+variable [IsManifold I 1 M]
+
+@[simp]
+theorem mem_timelike_cone {x : M} {v : TangentSpace I x} :
+    v ∈ C.timelike.cone x ↔ (⟨x, v⟩ : TangentBundle I M) ∈ interior C.totalSet :=
+  Iff.rfl
+
+/-- The cone bundle of the timelike cone structure is the interior of the cone bundle. -/
+theorem totalSet_timelike : C.timelike.totalSet = interior C.totalSet :=
+  rfl
+
+/-- Timelike vectors are causal. -/
+theorem timelike_le : C.timelike ≤ C :=
+  fun _ _ hv ↦ interior_subset (s := C.totalSet) hv
+
+@[gcongr]
+theorem timelike_mono {C' : ConeStructure I M} (h : C ≤ C') : C.timelike ≤ C'.timelike :=
+  fun _ _ hv ↦ interior_mono (C.totalSet_mono h) hv
+
+@[simp]
+theorem timelike_bot : (⊥ : ConeStructure I M).timelike = ⊥ :=
+  le_bot_iff.1 (⊥ : ConeStructure I M).timelike_le
+
+@[simp]
+theorem timelike_inf {C' : ConeStructure I M} : (C ⊓ C').timelike = C.timelike ⊓ C'.timelike := by
+  ext x v
+  have h : (C ⊓ C').totalSet = C.totalSet ∩ C'.totalSet := rfl
+  simp [h, interior_inter]
+
+/-- The timelike vectors lie in the interiors of the cones. -/
+theorem timelike_cone_subset_interior (x : M) :
+    (C.timelike.cone x : Set (TangentSpace I x)) ⊆ interior (C.cone x : Set (TangentSpace I x)) :=
+  fun _ hv ↦ preimage_interior_subset_interior_preimage
+    (FiberBundle.continuous_totalSpaceMk E (TangentSpace I) x) hv
+
+theorem interior_totalSet_subset_interiorTotalSet : interior C.totalSet ⊆ C.interiorTotalSet :=
+  fun v hv ↦ C.timelike_cone_subset_interior v.1 hv
+
+/-- **The two notions of timelike vector.** The interior of the cone bundle is the bundle of open
+cones exactly when the latter is open. -/
+theorem interior_totalSet_eq_interiorTotalSet_iff :
+    interior C.totalSet = C.interiorTotalSet ↔ IsOpen C.interiorTotalSet :=
+  ⟨fun h ↦ h ▸ isOpen_interior, fun h ↦ C.interior_totalSet_subset_interiorTotalSet.antisymm
+    (interior_maximal C.interiorTotalSet_subset_totalSet h)⟩
+
+/-- When the open cones form an open set, the timelike cones are the open cones. -/
+theorem timelike_cone_eq_interior (hC : IsOpen C.interiorTotalSet) (x : M) :
+    (C.timelike.cone x : Set (TangentSpace I x)) = interior (C.cone x : Set (TangentSpace I x)) :=
+  (C.timelike_cone_subset_interior x).antisymm fun _ hv ↦
+    interior_maximal C.interiorTotalSet_subset_totalSet hC (C.mem_interiorTotalSet.2 hv)
+
+/-- The timelike cones of a continuous cone structure are its open cones. -/
+theorem IsContinuous.timelike_cone_eq_interior {C : ConeStructure I M} (hC : C.IsContinuous)
+    (x : M) :
+    (C.timelike.cone x : Set (TangentSpace I x)) = interior (C.cone x : Set (TangentSpace I x)) :=
+  C.timelike_cone_eq_interior hC.isOpen_interiorTotalSet x
+
+theorem isProper_iff : C.IsProper ↔ C.IsClosedConeBundle ∧
+    ∀ x, (C.timelike.cone x : Set (TangentSpace I x)).Nonempty :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- When the open cones form an open set, a cone structure is proper exactly when it is closed
+with cones of nonempty interior. -/
+theorem isProper_iff_of_isOpen (hC : IsOpen C.interiorTotalSet) :
+    C.IsProper ↔ C.IsClosedConeBundle ∧
+      ∀ x, (interior (C.cone x : Set (TangentSpace I x))).Nonempty := by
+  simp only [isProper_iff, C.timelike_cone_eq_interior hC]
+
+end Timelike
+
 /-! ### Reversal -/
 
 /-- A vector lies in a cone of the reversed structure iff its negative lies in the cone. -/
@@ -192,6 +271,30 @@ theorem mem_interior_reverse_cone {x : M} {v : TangentSpace I x} :
   rw [h, ← Homeomorph.preimage_interior]
   rfl
 
+/-- Time reversal negates the timelike cones: fibrewise negation is a homeomorphism of `TM`. -/
+@[simp]
+theorem reverse_timelike [IsManifold I 1 M] : C.reverse.timelike = C.timelike.reverse := by
+  set f : TangentBundle I M → TangentBundle I M := fun w ↦ ⟨w.1, (-1 : ℝ) • w.2⟩
+  have hf : Continuous f := Bundle.continuous_fiberSMul E (TangentSpace I : M → Type _) (-1 : ℝ)
+  have hff : ∀ w, f (f w) = w := fun w ↦ by simp [f]
+  have hrev : C.reverse.totalSet = f ⁻¹' C.totalSet := by
+    ext w
+    simp [f, totalSet]
+  ext x v
+  rw [mem_timelike_cone, mem_reverse_cone, mem_timelike_cone, hrev]
+  have hv : f ⟨x, v⟩ = ⟨x, -v⟩ := by simp [f]
+  have hv' : f ⟨x, -v⟩ = ⟨x, v⟩ := by simp [f]
+  have hS : f ⁻¹' (f ⁻¹' C.totalSet) = C.totalSet := by
+    ext w
+    simp only [mem_preimage, hff]
+  constructor
+  · intro h
+    have h' : (⟨x, -v⟩ : TangentBundle I M) ∈ f ⁻¹' interior (f ⁻¹' C.totalSet) := by
+      rwa [mem_preimage, hv']
+    simpa only [hS] using preimage_interior_subset_interior_preimage hf h'
+  · intro h
+    exact preimage_interior_subset_interior_preimage hf (by rwa [mem_preimage, hv])
+
 /-- The open cones are stable under positive scaling. -/
 theorem smul_mem_interior_cone {x : M} {c : ℝ} (hc : 0 < c) {v : TangentSpace I x}
     (hv : v ∈ interior (C.cone x : Set (TangentSpace I x))) :
@@ -202,22 +305,27 @@ theorem smul_mem_interior_cone {x : M} {c : ℝ} (hc : 0 < c) {v : TangentSpace 
 
 section Narrower
 
-variable {C} {C' C'' : ConeStructure I M}
+variable [IsManifold I 1 M] {C} {C' C'' : ConeStructure I M}
 
 theorem narrower_iff : C.Narrower C' ↔
-    ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ interior (C'.cone x : Set (TangentSpace I x)) :=
+    ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ C'.timelike.cone x :=
   Iff.rfl
+
+/-- When the open cones of `C'` form an open set, `C < C'` means `C x ⊆ interior (C' x)`. -/
+theorem narrower_iff_of_isOpen (hC' : IsOpen C'.interiorTotalSet) : C.Narrower C' ↔
+    ∀ x, (C.cone x : Set (TangentSpace I x)) ⊆ interior (C'.cone x : Set (TangentSpace I x)) := by
+  simp only [narrower_iff, C'.timelike_cone_eq_interior hC']
 
 /-- Strictly wider cones are wider. -/
 theorem Narrower.le (h : C.Narrower C') : C ≤ C' :=
-  fun x _ hv ↦ interior_subset (h x hv)
+  fun x _ hv ↦ C'.timelike_le x (h x hv)
 
 theorem Narrower.mono_left {C₀ : ConeStructure I M} (h : C₀ ≤ C) (hC : C.Narrower C') :
     C₀.Narrower C' :=
   fun x _ hv ↦ hC x (h x hv)
 
 theorem Narrower.mono_right (hC : C.Narrower C') (h : C' ≤ C'') : C.Narrower C'' :=
-  fun x _ hv ↦ interior_mono (SetLike.coe_subset_coe.2 (h x)) (hC x hv)
+  fun x _ hv ↦ timelike_mono C' h x (hC x hv)
 
 theorem Narrower.trans (h : C.Narrower C') (h' : C'.Narrower C'') : C.Narrower C'' :=
   h.mono_right h'.le
@@ -229,11 +337,12 @@ theorem bot_narrower : (⊥ : ConeStructure I M).Narrower C :=
 @[simp]
 theorem narrower_reverse_iff : C.reverse.Narrower C'.reverse ↔ C.Narrower C' := by
   refine ⟨fun h x v hv ↦ ?_, fun h x v hv ↦ ?_⟩
-  · have hv' := h x ((by rwa [SetLike.mem_coe, mem_reverse_cone, neg_neg]) :
-      -v ∈ (C.reverse.cone x : Set (TangentSpace I x)))
-    rwa [mem_interior_reverse_cone, neg_neg] at hv'
-  · have hv' : -v ∈ (C.cone x : Set (TangentSpace I x)) := hv
-    exact C'.mem_interior_reverse_cone.2 (h x hv')
+  · have hv' : -v ∈ (C.reverse.cone x : Set (TangentSpace I x)) := by
+      rwa [SetLike.mem_coe, mem_reverse_cone, neg_neg]
+    have h' := h x hv'
+    rwa [SetLike.mem_coe, reverse_timelike, mem_reverse_cone, neg_neg] at h'
+  · rw [SetLike.mem_coe, reverse_timelike, mem_reverse_cone]
+    exact h x hv
 
 theorem Narrower.reverse (h : C.Narrower C') : C.reverse.Narrower C'.reverse :=
   narrower_reverse_iff.2 h
@@ -261,10 +370,6 @@ theorem reverse_restrict (U : TopologicalSpace.Opens M) :
 theorem restrict_bot (U : TopologicalSpace.Opens M) :
     (⊥ : ConeStructure I M).restrict U = ⊥ :=
   rfl
-
-theorem Narrower.restrict {C' : ConeStructure I M} (h : C.Narrower C')
-    (U : TopologicalSpace.Opens M) : (C.restrict U).Narrower (C'.restrict U) :=
-  fun x ↦ h x
 
 /-- In a closed cone structure the closure of every cone is salient: closedness puts it inside the
 cone together with `0`, and a blunt convex cone is salient. -/
@@ -306,9 +411,26 @@ theorem const_le_const_iff {K' : ConvexCone ℝ F} (hK : K.Blunt) (hK' : K'.Blun
 theorem const_bot : const (⊥ : ConvexCone ℝ F) ConvexCone.notMem_bot = ⊥ :=
   rfl
 
+/-- The open cones of a constant cone structure form an open set. -/
+theorem isOpen_interiorTotalSet_const (hK : K.Blunt) : IsOpen (const K hK).interiorTotalSet := by
+  have h : (const K hK).interiorTotalSet =
+      tangentBundleModelSpaceHomeomorph 𝓘(ℝ, F) ⁻¹' (univ ×ˢ interior (K : Set F)) := by
+    ext v
+    exact ⟨fun h ↦ ⟨trivial, h⟩, fun h ↦ h.2⟩
+  rw [h]
+  exact (isOpen_univ.prod isOpen_interior).preimage
+    (tangentBundleModelSpaceHomeomorph _).continuous
+
+/-- The timelike cones of a constant cone structure are the interior of its cone. -/
+@[simp]
+theorem coe_const_timelike_cone (hK : K.Blunt) (x : F) :
+    ((const K hK).timelike.cone x : Set (TangentSpace 𝓘(ℝ, F) x)) = interior (K : Set F) :=
+  (const K hK).timelike_cone_eq_interior (isOpen_interiorTotalSet_const hK) x
+
 theorem const_narrower_const_iff {K' : ConvexCone ℝ F} (hK : K.Blunt) (hK' : K'.Blunt) :
-    (const K hK).Narrower (const K' hK') ↔ (K : Set F) ⊆ interior (K' : Set F) :=
-  ⟨fun h ↦ h 0, fun h _ ↦ h⟩
+    (const K hK).Narrower (const K' hK') ↔ (K : Set F) ⊆ interior (K' : Set F) := by
+  rw [narrower_iff_of_isOpen (isOpen_interiorTotalSet_const hK')]
+  exact ⟨fun h ↦ h 0, fun h _ ↦ h⟩
 
 /-- A constant cone structure is continuous when the cone with `0` is closed and has nonempty
 interior. -/
@@ -321,15 +443,10 @@ theorem const_isContinuous (hK : K.Blunt) (hcl : IsClosed (insert 0 (K : Set F))
       exact ⟨fun h ↦ ⟨trivial, h.symm⟩, fun h ↦ h.2.symm⟩
     rw [IsClosedConeBundle, h]
     exact (isClosed_univ.prod hcl).preimage (tangentBundleModelSpaceHomeomorph _).continuous
-  nonempty_interior _ := hint
-  isOpen_interiorTotalSet := by
-    have h : (const K hK).interiorTotalSet =
-        tangentBundleModelSpaceHomeomorph 𝓘(ℝ, F) ⁻¹' (univ ×ˢ interior (K : Set F)) := by
-      ext v
-      exact ⟨fun h ↦ ⟨trivial, h⟩, fun h ↦ h.2⟩
-    rw [h]
-    exact (isOpen_univ.prod isOpen_interior).preimage
-      (tangentBundleModelSpaceHomeomorph _).continuous
+  nonempty_timelike x := by
+    rw [coe_const_timelike_cone]
+    exact hint
+  isOpen_interiorTotalSet := isOpen_interiorTotalSet_const hK
 
 end Const
 

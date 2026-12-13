@@ -6,7 +6,9 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullCongruence
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRule
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LorentzianLength
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Det
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullFrame
 public import Mathlib.Analysis.SpecialFunctions.Sqrt

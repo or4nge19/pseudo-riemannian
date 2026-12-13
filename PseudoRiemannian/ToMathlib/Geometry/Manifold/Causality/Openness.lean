@@ -13,17 +13,21 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 /-!
 # Openness of the chronological relation
 
-If the open cones of a cone structure form an open subset of the tangent bundle (lower
-semicontinuity), the relation `≪` is open, so the chronological future and past of every set are
-open (O'Neill, Lemma 14.3). O'Neill uses convex normal neighbourhoods of a smooth metric; here
-straight segments in a chart replace geodesics. Every continuous cone structure qualifies; the cone
-structure of a `C⁰` time-oriented metric, which would qualify, is not yet constructed here.
+The relation `≪` of every cone structure is open, so the chronological future and past of every
+set are open (O'Neill, Lemma 14.3). Timelike vectors are the fibres of the interior of the cone
+bundle in `TM` (Minguzzi), an open set: near a timelike vector at `q`, every vector whose
+coordinates in the trivialization of `TM` at `q` are close is timelike, and the straight segments of
+the chart at `q` in those directions are timelike curves. O'Neill uses convex normal neighbourhoods
+of a smooth metric; here chart segments replace geodesics.
 
-This is more general than O'Neill's Lemma 14.3, which assumes a smooth metric: only the openness of
-the bundle of open cones is assumed, and it is forced. On the plane with Minkowski's cone except on
-the half-line `{x = 0, t > 0}`, where the cone degenerates to a ray with empty interior, no timelike
-curve ends on the half-line, and `I⁺((-1, 0))` contains the origin but no point of the half-line
-(`Counterexample.ChronoOpen.not_isOpen_chronoFuture`).
+This is more general than O'Neill's Lemma 14.3, which assumes a smooth metric, and than Minguzzi's,
+which assumes a closed cone structure: there is no hypothesis. For a continuous cone structure, for
+instance that of a `C⁰` time-oriented Lorentzian metric (`PseudoRiemannian.TimeOrientation`), the
+timelike vectors are the open cones (`ConeStructure.timelike_cone_eq_interior`). With the open cones
+in place of the timelike vectors the lemma would fail: on the plane with Minkowski's cone except on
+the half-line `{x = 0, t > 0}`, where the cone degenerates to a ray, the segment from `(-1, 0)` to
+the origin has its velocity in the open cones and the origin is not in `I⁺((-1, 0))`
+(`Counterexample.ChronoOpen`).
 
 ## Main statements
 
@@ -31,7 +35,7 @@ curve ends on the half-line, and `I⁺((-1, 0))` contains the origin but no poin
   time reversal keeps a cone structure closed, proper and continuous
   (`ConeStructure.IsContinuous.reverse`).
 * `ConeStructure.exists_nhds_chronoLT`: in the chart at `q`, two nearby points whose chart
-  difference is a positive multiple of a vector close to an open-cone vector at `q` are
+  difference is a positive multiple of a vector close to a timelike vector at `q` are
   chronologically related, through the straight segment.
 * `ConeStructure.isOpen_chronoFuture`, `ConeStructure.isOpen_chronoPast`,
   `ConeStructure.isOpen_chronoLT`: O'Neill, Lemma 14.3.
@@ -40,6 +44,8 @@ curve ends on the half-line, and `I⁺((-1, 0))` contains the origin but no poin
 
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983),
   Lemma 14.3.
+* E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
+  31 (2019) 1930001, arXiv:1709.06494, Definition 2.4 (p. 15) and p. 18.
 -/
 
 @[expose] public section
@@ -80,31 +86,11 @@ section Neg
 
 variable [IsManifold I 1 M]
 
-/-- In a linear trivialization, fiberwise negation is negation of the fibre coordinate. -/
-theorem Bundle.Trivialization.apply_mk_neg {B F : Type*} [TopologicalSpace B] [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {V : B → Type*} [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
-    [TopologicalSpace (TotalSpace F V)] (e : Trivialization F (π F V)) [e.IsLinear ℝ]
-    {v : TotalSpace F V} (hv : v ∈ e.source) : (e ⟨v.1, -v.2⟩).2 = -(e v).2 := by
-  have hb : v.1 ∈ e.baseSet := e.mem_source.1 hv
-  have h₁ : e.linearMapAt ℝ v.1 (-v.2) = (e ⟨v.1, -v.2⟩).2 := by
-    rw [e.coe_linearMapAt_of_mem hb]
-  have h₂ : e.linearMapAt ℝ v.1 v.2 = (e v).2 := by
-    rw [e.coe_linearMapAt_of_mem hb]
-  rw [← h₁, ← h₂, map_neg]
-
 /-- Fiberwise negation is continuous on the tangent bundle. -/
 theorem TangentBundle.continuous_fiberNeg :
     Continuous fun v : TangentBundle I M ↦ (⟨v.1, -v.2⟩ : TangentBundle I M) := by
-  refine continuous_iff_continuousAt.2 fun v₀ ↦ (FiberBundle.continuousAt_totalSpace E _).2
-    ⟨(FiberBundle.continuous_proj E _).continuousAt, ?_⟩
-  have hsrc : (trivializationAt E (TangentSpace I) v₀.1).source ∈ 𝓝 v₀ :=
-    (trivializationAt E (TangentSpace I) v₀.1).open_source.mem_nhds
-      FiberBundle.mem_trivializationAt_proj_source
-  refine (continuous_neg.continuousAt.comp (continuous_snd.continuousAt.comp
-    ((trivializationAt E (TangentSpace I) v₀.1).toOpenPartialHomeomorph.continuousAt
-      (mem_of_mem_nhds hsrc)))).congr ?_
-  filter_upwards [hsrc] with v hv
-  exact ((trivializationAt E (TangentSpace I) v₀.1).apply_mk_neg hv).symm
+  simpa only [neg_one_smul] using
+    Bundle.continuous_fiberSMul E (TangentSpace I : M → Type _) (-1 : ℝ)
 
 end Neg
 
@@ -139,26 +125,24 @@ theorem IsClosedConeBundle.reverse (hC : C.IsClosedConeBundle) :
 /-- The reversed structure of a proper cone structure is proper. -/
 theorem IsProper.reverse (hC : C.IsProper) : C.reverse.IsProper where
   isClosedConeBundle := hC.isClosedConeBundle.reverse
-  nonempty_interior x := (hC.nonempty_interior x).elim fun v hv ↦
-    ⟨-v, C.mem_interior_reverse_cone.2 (by rwa [neg_neg])⟩
+  nonempty_timelike x := (hC.nonempty_timelike x).elim fun v hv ↦
+    ⟨-v, by rwa [SetLike.mem_coe, reverse_timelike, mem_reverse_cone, neg_neg]⟩
 
 /-- The reversed structure of a continuous cone structure is continuous. -/
 theorem IsContinuous.reverse (hC : C.IsContinuous) : C.reverse.IsContinuous where
   toIsProper := hC.toIsProper.reverse
   isOpen_interiorTotalSet := C.isOpen_interiorTotalSet_reverse hC.isOpen_interiorTotalSet
 
-/-- Near an open-cone vector `v` at `q`, every vector whose coordinates in the trivialization of
-`TM` at `q` are close to `v` lies in the open cone at its base point. -/
-theorem exists_nhds_symm_mem_interior_cone (hC : IsOpen C.interiorTotalSet) {q : M} {v : E}
-    (hv : v ∈ interior (C.cone q : Set (TangentSpace I q))) :
+/-- Near a timelike vector `v` at `q`, every vector whose coordinates in the trivialization of `TM`
+at `q` are close to `v` is timelike. -/
+theorem exists_nhds_symm_mem_timelike_cone {q : M} {v : E} (hv : v ∈ C.timelike.cone q) :
     ∃ N ∈ 𝓝 q, ∃ ε > 0, ∀ y ∈ N, ∀ u : E, dist u v < ε → y ∈ (chartAt H q).source ∧
-      (trivializationAt E (TangentSpace I) q).symm y u ∈
-        interior (C.cone y : Set (TangentSpace I y)) := by
+      (trivializationAt E (TangentSpace I) q).symm y u ∈ C.timelike.cone y := by
   have hopen : IsOpen ((trivializationAt E (TangentSpace I) q).baseSet ×ˢ univ ∩
       (fun z : M × E ↦ (TotalSpace.mk' E z.1 ((trivializationAt E (TangentSpace I) q).symm z.1
-        z.2) : TangentBundle I M)) ⁻¹' C.interiorTotalSet) :=
+        z.2) : TangentBundle I M)) ⁻¹' interior C.totalSet) :=
     (trivializationAt E (TangentSpace I) q).continuousOn_symm.isOpen_inter_preimage
-      ((trivializationAt E (TangentSpace I) q).open_baseSet.prod isOpen_univ) hC
+      ((trivializationAt E (TangentSpace I) q).open_baseSet.prod isOpen_univ) isOpen_interior
   have hq : q ∈ (trivializationAt E (TangentSpace I) q).baseSet :=
     mem_baseSet_trivializationAt E (TangentSpace I) q
   have hsymm : (trivializationAt E (TangentSpace I) q).symm q v = v := by
@@ -167,9 +151,8 @@ theorem exists_nhds_symm_mem_interior_cone (hC : IsOpen C.interiorTotalSet) {q :
     exact tangentCoordChange_self (I := I) (v := v) (mem_extChartAt_source q)
   have hmem : (q, v) ∈ (trivializationAt E (TangentSpace I) q).baseSet ×ˢ univ ∩
       (fun z : M × E ↦ (TotalSpace.mk' E z.1 ((trivializationAt E (TangentSpace I) q).symm z.1
-        z.2) : TangentBundle I M)) ⁻¹' C.interiorTotalSet := by
-    exact ⟨⟨hq, trivial⟩,
-      (congrArg (· ∈ interior (C.cone q : Set (TangentSpace I q))) hsymm).mpr hv⟩
+        z.2) : TangentBundle I M)) ⁻¹' interior C.totalSet := by
+    exact ⟨⟨hq, trivial⟩, (congrArg (· ∈ C.timelike.cone q) hsymm).mpr hv⟩
   obtain ⟨N, hN, B, hB, hNB⟩ := mem_nhds_prod_iff.1 (hopen.mem_nhds hmem)
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hB
   refine ⟨N, hN, ε, hε, fun y hy u hu ↦ ?_⟩
@@ -177,13 +160,12 @@ theorem exists_nhds_symm_mem_interior_cone (hC : IsOpen C.interiorTotalSet) {q :
   exact ⟨(hNB hyu).1.1, (hNB hyu).2⟩
 
 /-- O'Neill's convex neighbourhoods, replaced by chart segments: near `q`, two points whose chart
-difference is a positive multiple of a vector close to an open-cone vector at `q` are joined by a
+difference is a positive multiple of a vector close to a timelike vector at `q` are joined by a
 timelike straight segment in the chart at `q`. -/
-theorem exists_nhds_chronoLT (hC : IsOpen C.interiorTotalSet) {q : M} {v : E}
-    (hv : v ∈ interior (C.cone q : Set (TangentSpace I q))) :
+theorem exists_nhds_chronoLT {q : M} {v : E} (hv : v ∈ C.timelike.cone q) :
     ∃ N ∈ 𝓝 q, ∃ ε > 0, ∀ y₀ ∈ N, ∀ y₁ ∈ N, ∀ l : ℝ, 0 < l →
       dist (l⁻¹ • (extChartAt I q y₁ - extChartAt I q y₀)) v < ε → C.ChronoLT y₀ y₁ := by
-  obtain ⟨N₁, hN₁, ε, hε, hgood⟩ := C.exists_nhds_symm_mem_interior_cone hC hv
+  obtain ⟨N₁, hN₁, ε, hε, hgood⟩ := C.exists_nhds_symm_mem_timelike_cone hv
   obtain ⟨r₁, hr₁, hb₁⟩ := Metric.mem_nhds_iff.1 (extChartAt_preimage_mem_nhds (I := I) hN₁)
   obtain ⟨r₂, hr₂, hb₂⟩ :=
     Metric.mem_nhdsWithin_iff.1 (extChartAt_target_mem_nhdsWithin (I := I) q)
@@ -247,15 +229,15 @@ theorem exists_nhds_chronoLT (hC : IsOpen C.interiorTotalSet) {q : M} {v : E}
         ← map_smul, smul_inv_smul₀ hl.ne']
       rfl
     rw [hw]
-    exact C.smul_mem_interior_cone hl (hgood _ (hKN _ hzt) _ hdist).2
+    exact (C.timelike.cone _).smul_mem hl (hgood _ (hKN _ hzt) _ hdist).2
   · simp only [Function.comp_apply, zero_smul, add_zero]
     exact (extChartAt I q).left_inv hy₀s
   · simp only [Function.comp_apply, one_smul, add_sub_cancel]
     exact (extChartAt I q).left_inv hy₁s
 
 /-- `I⁺(p)` is a neighbourhood of each of its points. -/
-theorem chronoFuture_singleton_mem_nhds (hC : IsOpen C.interiorTotalSet) {p q : M}
-    (h : C.ChronoLT p q) : C.chronoFuture {p} ∈ 𝓝 q := by
+theorem chronoFuture_singleton_mem_nhds {p q : M} (h : C.ChronoLT p q) :
+    C.chronoFuture {p} ∈ 𝓝 q := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   have hpw := IsPiecewiseConeCurveOn.isPiecewiseContMDiffOn hγ 0 1 subset_rfl
   obtain ⟨c₀, ⟨hc₀, hγc₀⟩, hc₀1⟩ :=
@@ -263,7 +245,7 @@ theorem chronoFuture_singleton_mem_nhds (hC : IsOpen C.interiorTotalSet) {p q : 
   have hc₀1 : c₀ < 1 := hc₀1
   have hv := IsPiecewiseConeCurveOn.velocityWithin_mem hγ c₀ 1 hc₀1 (Icc_subset_Icc_left hc₀)
     hγc₀ 1 ⟨hc₀1.le, le_rfl⟩
-  obtain ⟨N, hN, ε, hε, hseg⟩ := C.exists_nhds_chronoLT hC hv
+  obtain ⟨N, hN, ε, hε, hseg⟩ := C.exists_nhds_chronoLT hv
   have hdiff : MDifferentiableWithinAt 𝓘(ℝ) I γ (Icc c₀ 1) 1 :=
     (hγc₀ 1 ⟨hc₀1.le, le_rfl⟩).mdifferentiableWithinAt one_ne_zero
   have hslope := hasDerivWithinAt_iff_tendsto_slope.1 hdiff.hasDerivWithinAt_extChartAt
@@ -302,28 +284,26 @@ theorem chronoFuture_singleton_mem_nhds (hC : IsOpen C.interiorTotalSet) {p q : 
     _ < ε / 2 + ε / 2 := add_lt_add hfirst hcs
     _ = ε := add_halves ε
 
-/-- The chronological future of every set is open (O'Neill, Lemma 14.3). -/
-theorem isOpen_chronoFuture (hC : IsOpen C.interiorTotalSet) (A : Set M) :
-    IsOpen (C.chronoFuture A) := by
+/-- The chronological future of every set is open (O'Neill, Lemma 14.3), for every cone
+structure. -/
+theorem isOpen_chronoFuture (A : Set M) : IsOpen (C.chronoFuture A) := by
   rw [isOpen_iff_mem_nhds]
   rintro q ⟨p, hp, hpq⟩
-  exact mem_of_superset (C.chronoFuture_singleton_mem_nhds hC hpq) fun r ⟨_, hp', hr⟩ ↦
+  exact mem_of_superset (C.chronoFuture_singleton_mem_nhds hpq) fun r ⟨_, hp', hr⟩ ↦
     ⟨p, hp, (mem_singleton_iff.1 hp') ▸ hr⟩
 
 /-- The chronological past of every set is open (O'Neill, Lemma 14.3). -/
-theorem isOpen_chronoPast (hC : IsOpen C.interiorTotalSet) (A : Set M) :
-    IsOpen (C.chronoPast A) := by
+theorem isOpen_chronoPast (A : Set M) : IsOpen (C.chronoPast A) := by
   rw [← reverse_chronoFuture]
-  exact C.reverse.isOpen_chronoFuture (C.isOpen_interiorTotalSet_reverse hC) A
+  exact C.reverse.isOpen_chronoFuture A
 
-/-- The relation `≪` is open (O'Neill, Lemma 14.3). -/
-theorem isOpen_chronoLT (hC : IsOpen C.interiorTotalSet) :
-    IsOpen {x : M × M | C.ChronoLT x.1 x.2} := by
+/-- The relation `≪` is open (O'Neill, Lemma 14.3), for every cone structure. -/
+theorem isOpen_chronoLT : IsOpen {x : M × M | C.ChronoLT x.1 x.2} := by
   rw [isOpen_iff_mem_nhds]
   rintro ⟨p, q⟩ hpq
   obtain ⟨r, hpr, hrq⟩ := ChronoLT.exists_between hpq
-  refine mem_of_superset (prod_mem_nhds ((C.isOpen_chronoPast hC {r}).mem_nhds ⟨r, rfl, hpr⟩)
-    ((C.isOpen_chronoFuture hC {r}).mem_nhds ⟨r, rfl, hrq⟩)) ?_
+  refine mem_of_superset (prod_mem_nhds ((C.isOpen_chronoPast {r}).mem_nhds ⟨r, rfl, hpr⟩)
+    ((C.isOpen_chronoFuture {r}).mem_nhds ⟨r, rfl, hrq⟩)) ?_
   rintro ⟨x, y⟩ ⟨⟨_, hx, h₁⟩, ⟨_, hy, h₂⟩⟩
   rw [mem_singleton_iff] at hx hy
   subst hx hy

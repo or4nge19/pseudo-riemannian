@@ -38,21 +38,23 @@ theorem conformalHorizon_lt_one : conformalHorizon 3 2 < 1 := by
   linarith
 
 /-- **The deformation region is never seen**, for explicit constants. -/
-theorem exists_flrw_not_causalRel :
+theorem exists_flrw_not_causalLE :
     ∃ t₁ s, ∃ h : IsFriedmannScale 3 1 1 2 0 t₁ s, Tendsto s atTop atTop ∧
+      ∀ (C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 3))
+          (timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)),
+        (∀ p, ∀ w ∈ C.cone p, letI := (flrwMetric h).toPseudoInnerProductSpace
+          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3))
+            (timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
+          PseudoInnerProductSpace.IsFutureCausal
+            (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)) p) w) →
       ∀ (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1),
         1 ≤ arccos ((x : EuclideanSpace ℝ (Fin 4)) 0) →
         ∀ (t : ℝ) (ht : t ∈ timeAxis t₁),
-          letI := (flrwMetric h).toPseudoInnerProductSpace
-          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3))
-            (timeAxis t₁ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
-          ¬ CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
-            (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
-            ((⟨0, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := by
+          ¬ C.CausalLE ((⟨0, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := by
   obtain ⟨t₁, s, h, hs⟩ := exists_isFriedmannScale (Λ := 3) (G := 1) (ρ₀ := 1) (a := 2)
     (by norm_num) (by norm_num) (by norm_num) 0
-  exact ⟨t₁, s, h, hs, fun x hx t ht ↦ h.not_causalRel_of_conformalHorizon_lt (by norm_num)
-    (by norm_num) (by norm_num) conformalHorizon_lt_one hx ht⟩
+  exact ⟨t₁, s, h, hs, fun C hC x hx t ht ↦ h.not_causalLE_of_conformalHorizon_lt (by norm_num)
+    (by norm_num) (by norm_num) conformalHorizon_lt_one hx ht hC⟩
 
 open CovariantDerivative in
 /-- On a closed Einstein–dust solution with positive density the material Ricci derivative

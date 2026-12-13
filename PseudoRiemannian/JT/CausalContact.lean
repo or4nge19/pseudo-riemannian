@@ -28,10 +28,10 @@ negatively with `n(v₊)`, the south boundary is `nullBranch v₊ v₋` (`mem_so
 
 (i) No causal curve runs from the south boundary to any point of the causal past of `G`, where the
 observer's worldline lies, because a causal chain from the south boundary to it would join the
-antipodal branches (`not_causalRel_southBoundary`); exactly, `J⁺` of the south boundary is
-`{u > 1/v₋}` (`exists_southBoundary_causalRel_iff'`), which misses the north boundary before and
+antipodal branches (`not_causalLE_southBoundary`); exactly, `J⁺` of the south boundary is
+`{u > 1/v₋}` (`exists_southBoundary_causalLE_iff'`), which misses the north boundary before and
 inside the pulse (`v < 0`, `u ≤ u(v_e)`). (ii) A point `X(u, v)` with `v < v₊` signals to the south
-boundary iff `u < 1/v₊` (`exists_southBoundary_causalRel_iff`). (iii) If the incoming geodesic
+boundary iff `u < 1/v₊` (`exists_southBoundary_causalLE_iff`). (iii) If the incoming geodesic
 `G₀ : t ↦ (sinh t, 0, cosh t)` meets the zero set at `t_H`, so `tanh t_H = Y²/Y⁰`, and
 `t_* = -ln v₊` is its last time of signalling to the south boundary, the lead time `t_H - t_*` has
 `tanh (t_H - t_*) = √C/Y¹`; for a single shock it is `Δ = 2 artanh r`, `r = √C/Φ`, that is
@@ -48,9 +48,9 @@ boundary iff `u < 1/v₊` (`exists_southBoundary_causalRel_iff`). (iii) If the i
 
 * `mem_southBoundary_iff`, `mem_observerBranch_iff`, `neg_mem_observerBranch_iff`: the south
   boundary is the branch ending at `v₊`, the antipode of the observer's branch.
-* `exists_southBoundary_causalRel_iff`: clause (ii), for the south boundary.
-* `not_causalRel_southBoundary`, `exists_southBoundary_causalRel_iff'`,
-  `not_causalRel_southBoundary_of_le`: clause (i), both halves.
+* `exists_southBoundary_causalLE_iff`: clause (ii), for the south boundary.
+* `not_causalLE_southBoundary`, `exists_southBoundary_causalLE_iff'`,
+  `not_causalLE_southBoundary_of_le`: clause (i), both halves.
 * `tanh_sub_eq_sqrt_div_of_signalling`: clause (iii), the lead time `tanh (t_H - t_*) = √C/Y¹`.
 * `tanh_sub_eq_of_shock`: the lead time of a single shock, `tanh Δ = 2r/(1 + r²)`.
 
@@ -63,7 +63,7 @@ for which `PseudoRiemannian.IsLorentzian` holds; the metric `g`, induced from `�
 
 The observer's exit point from the pulse fixes the south boundary, with no continuity argument in
 the pulse strength. Clause (i) needs only `v ≤ v₋`, which is sharp
-(`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`) and contains `v < 0`, since `v₋ > 0`.
+(`DeSitterCausalTest.exists_southBoundary_causalLE_beyond`) and contains `v < 0`, since `v₋ > 0`.
 
 ## Tags
 
@@ -354,53 +354,53 @@ theorem exists_mem_southBoundary_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
 /-- Clause (ii), signalling to the south boundary: a point `X(u, v)` of the null patch with
 `v < v₊` (for the north boundary before or inside the pulse, `v < 0`) can signal to the south
 boundary iff `u < u_* = 1/v₊`. -/
-theorem exists_southBoundary_causalRel_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
+theorem exists_southBoundary_causalLE_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
     (huv : u * v < 1)
     (hv : v < zeroCurveRoot Y 1) :
     (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.CausalRel ⟨dS2Null u v, dS2Null_mem huv.ne⟩ q) ↔
+      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE ⟨dS2Null u v, dS2Null_mem huv.ne⟩ q) ↔
       u * zeroCurveRoot Y 1 < 1 := by
   rw [exists_mem_southBoundary_iff hα hβ hA hY hve,
-    exists_causalRel_nullBranch_iff (nullBranch_root_spec hα hY).1 huv hv]
+    exists_causalLE_nullBranch_iff (nullBranch_root_spec hα hY).1 huv hv]
 
 /-- Clause (i), one-way contact: no causal curve runs from the south boundary to any point of
 the causal past of the observer's branch `G` (the observer's worldline, a future causal curve
 reaching `G` at its exit point from the pulse, lies there), and none runs from a point of `G` to
 the south boundary. A causal chain `q ≤ N ≤ p` would join the antipodal branches. -/
-theorem not_causalRel_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
+theorem not_causalLE_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {p q N : dS₂}
     (hp : p ∈ observerBranch Y ve)
-    (hq : q ∈ southBoundary Y ve) (hN : letI := negMetric (𝓡 2) dS₂; ambientTime.CausalRel N p) :
+    (hq : q ∈ southBoundary Y ve) (hN : letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.CausalLE N p) :
     letI := negMetric (𝓡 2) dS₂
-    ¬ ambientTime.CausalRel q N ∧ ¬ ambientTime.CausalRel p q := by
+    ¬ ambientTime.coneStructure.CausalLE q N ∧ ¬ ambientTime.coneStructure.CausalLE p q := by
   obtain ⟨a, b, -, ha, hb, hab, -, -, he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
   obtain ⟨s, hs⟩ := (mem_southBoundary_iff hα hβ hA hY hve).mp hq
   obtain ⟨s', hs'⟩ := (mem_observerBranch_iff hα hβ hA hY hve).mp hp
   have hqβ : q = ⟨_, cosh_smul_add_sinh_smul_mem_dS2 ha hb hab s⟩ := Subtype.ext (hs.trans (he s))
   have hpβ : p = ⟨_, pseudosphere.neg_mem (cosh_smul_add_sinh_smul_mem_dS2 ha hb hab s')⟩ :=
     Subtype.ext (by rw [hs', he])
-  obtain ⟨h1, h2⟩ := not_causalRel_antipodal_branch
+  obtain ⟨h1, h2⟩ := not_causalLE_antipodal_branch
     (β := fun r ↦ ⟨_, cosh_smul_add_sinh_smul_mem_dS2 ha hb hab r⟩)
     (β' := fun r ↦ ⟨_, pseudosphere.neg_mem (cosh_smul_add_sinh_smul_mem_dS2 ha hb hab r)⟩)
     (fun _ ↦ rfl) (fun _ ↦ rfl) s s'
   subst hqβ hpβ
-  exact ⟨fun h ↦ h1 (letI := negMetric (𝓡 2) dS₂; PseudoRiemannian.CausalRel.trans h hN), h2⟩
+  exact ⟨fun h ↦ h1 (letI := negMetric (𝓡 2) dS₂; h.trans hN), h2⟩
 
 /-- The causal future of the south boundary, exactly: a point `X(u, v)` of the null patch with
 `v ≤ v₋` is reached from the south boundary iff `u > 1/v₋`; `J⁺` of a branch is
 `{η (X, a - b) > 0}`, and `a - b ∝ -n(v₋)`. At `v = v₋` both sides fail. -/
-theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
+theorem exists_southBoundary_causalLE_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
     (huv : u * v < 1)
     (hv : v ≤ zeroCurveRoot Y (-1)) :
     (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
+      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
       1 < u * zeroCurveRoot Y (-1) := by
   obtain ⟨a, b, -, -, -, -, hb0, hℓ', he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
   have hne := (nullBranch_root_spec hα hY).1
   have hdata := southBoundary_data hα hβ hA hY hve
-  have key := exists_causalRel_branch_iff' hb0 (β := fun r ↦ ⟨_, nullBranch_mem hne r⟩) he
+  have key := exists_causalLE_branch_iff' hb0 (β := fun r ↦ ⟨_, nullBranch_mem hne r⟩) he
     ⟨dS2Null u v, dS2Null_mem huv.ne⟩
   set w' := zeroCurveRoot Y (-1)
   have hμ : -4 / (zeroCurveRoot Y 1 - w') ^ 2 < 0 :=
@@ -429,31 +429,31 @@ theorem exists_southBoundary_causalRel_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0
 /-- Clause (i) in null coordinates: the north boundary before and
 inside the pulse has `v < 0` and `0 < u ≤ u_L`, with `u_L = u(v_e)` its value on the last ray; since
 `u_L < 1/v₋`, no causal curve reaches it from the south boundary. The proof needs only `v ≤ v₋`,
-which is sharp (`DeSitterCausalTest.exists_southBoundary_causalRel_beyond`) and contains
+which is sharp (`DeSitterCausalTest.exists_southBoundary_causalLE_beyond`) and contains
 `v < 0`. -/
-theorem not_causalRel_southBoundary_of_le (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
+theorem not_causalLE_southBoundary_of_le (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {u v : ℝ}
     (huv : u * v < 1)
     (hv : v ≤ zeroCurveRoot Y (-1)) (hu : u ≤ zeroCurveU Y ve) {q : dS₂}
     (hq : q ∈ southBoundary Y ve) :
     letI := negMetric (𝓡 2) dS₂
-    ¬ ambientTime.CausalRel q ⟨dS2Null u v, dS2Null_mem huv.ne⟩ := by
+    ¬ ambientTime.coneStructure.CausalLE q ⟨dS2Null u v, dS2Null_mem huv.ne⟩ := by
   obtain ⟨hm0, -, -, -, hum, -⟩ := southBoundary_data hα hβ hA hY hve
   intro h
-  have := (exists_southBoundary_causalRel_iff' hα hβ hA hY hve huv hv).mp ⟨q, hq, h⟩
+  have := (exists_southBoundary_causalLE_iff' hα hβ hA hY hve huv hv).mp ⟨q, hq, h⟩
   nlinarith [mul_le_mul_of_nonneg_right hu hm0.le]
 
-/-- On `G₀(t) = X(eᵗ, -e⁻ᵗ)`, the criterion of `exists_southBoundary_causalRel_iff` reads
+/-- On `G₀(t) = X(eᵗ, -e⁻ᵗ)`, the criterion of `exists_southBoundary_causalLE_iff` reads
 `t < -ln v₊`. -/
-theorem exists_southBoundary_causalRel_exp_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
+theorem exists_southBoundary_causalLE_exp_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) (t : ℝ) :
     (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
+      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < -Real.log (zeroCurveRoot Y 1) := by
   have hw : 0 < zeroCurveRoot Y 1 :=
     (southBoundary_data hα hβ hA hY hve).1.trans (southBoundary_data hα hβ hA hY hve).2.1
-  rw [exists_southBoundary_causalRel_iff hα hβ hA hY hve
+  rw [exists_southBoundary_causalLE_iff hα hβ hA hY hve
     (by rw [mul_neg, ← Real.exp_add, add_neg_cancel, Real.exp_zero]; norm_num)
     (by linarith [Real.exp_pos (-t)]), ← Real.log_lt_log_iff (by positivity) one_pos,
     Real.log_mul (Real.exp_pos t).ne' hw.ne', Real.log_exp, Real.log_one]
@@ -470,7 +470,7 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
     (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {tH tS : ℝ}
     (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
+      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < tS) :
     Real.tanh (tH - tS) = √(η Y) / Y 1 := by
@@ -489,7 +489,7 @@ theorem tanh_sub_eq_sqrt_div_of_signalling (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
   have hw : 0 < zeroCurveRoot Y 1 :=
     (southBoundary_data hα hβ hY1 hY hve).1.trans (southBoundary_data hα hβ hY1 hY hve).2.1
   have key (t : ℝ) : t < tS ↔ t < -Real.log (zeroCurveRoot Y 1) := by
-    rw [← hS t, exists_southBoundary_causalRel_exp_iff hα hβ hY1 hY hve]
+    rw [← hS t, exists_southBoundary_causalLE_exp_iff hα hβ hY1 hY hve]
   have htS : tS = -Real.log (zeroCurveRoot Y 1) :=
     le_antisymm (le_of_forall_lt fun t ht ↦ (key t).mp ht)
       (le_of_forall_lt fun t ht ↦ (key t).mpr ht)
@@ -513,7 +513,7 @@ theorem tanh_sub_eq_of_shock (hY0 : 0 < Y 0) (hY1 : 0 < Y 1)
     (hshock : η (Y - Φ • Pi.single 1 1) = 0)
     {tH tS : ℝ} (hH : associated η Y ![Real.sinh tH, 0, Real.cosh tH] = 0)
     (hS : ∀ t, (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.CausalRel
+      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE
         ⟨dS2Null (Real.exp t) (-Real.exp (-t)), dS2Null_mem (exp_mul_neg_exp_neg_ne_one t)⟩ q) ↔
       t < tS) :
     Real.tanh (tH - tS) = 2 * (√(η Y) / Φ) / (1 + (√(η Y) / Φ) ^ 2) := by

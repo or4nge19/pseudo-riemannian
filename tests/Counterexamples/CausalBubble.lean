@@ -12,11 +12,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 # The hypotheses of push-up and of O'Neill's Lemma 14.6 are forced
 
 **Causal plainness.** Push-up (`ConeStructure.ChronoLT.trans_causalLE`, O'Neill, Corollary 14.1)
-assumes causal plainness besides the openness of the bundle of open cones. On the plane (time
-first), take Minkowski's cone off the line `t = 0` and the empty cone on it. The cones are blunt
-and convex, and the open cones form an open subset of the tangent bundle. A causal curve crosses
-the line in a null set of parameters, while a timelike curve has a velocity in the open cone at
-every parameter and never meets the line. So `(-2, 0) ≪ (-1, 0) ≤ (1, 0)` and `(-2, 0) ≪ (1, 0)`
+assumes causal plainness, and nothing else. On the plane (time first), take Minkowski's cone off the
+line `t = 0` and the empty cone on it. The cones are blunt and convex, and the open cones form an
+open subset of the tangent bundle, so they are the timelike cones. A causal curve crosses the line
+in a null set of parameters, while a timelike curve has a timelike velocity at every parameter and
+never meets the line. So `(-2, 0) ≪ (-1, 0) ≤ (1, 0)` and `(-2, 0) ≪ (1, 0)`
 fails: the half-plane `t > 0` is a causal bubble of every point below the line. The future
 horismos of `(-1, 0)` is not achronal either.
 
@@ -127,7 +127,7 @@ theorem chronoLT_vertical {a b : ℝ} (hab : a < b) (h0 : (0 : ℝ) ∉ Icc a b)
     nlinarith [ht'.1, ht'.2], by
     simp only [Prod.fst_add, Prod.smul_fst, Prod.fst_sub, smul_eq_mul] at h
     nlinarith [ht'.1, ht'.2]⟩
-  simp only [barrier_cone_of_ne hne]
+  simp only [barrier.timelike_cone_eq_interior isOpen_interiorTotalSet, barrier_cone_of_ne hne]
   rw [velocityWithin_model_space, (hasDerivAt_add_smul_sub _ _ t).hasDerivWithinAt.derivWithin
     (uniqueDiffOn_Icc zero_lt_one t ht')]
   exact mem_interior_minkowskiCone (v := ((b, 0) : ℝ × ℝ) - (a, 0)) (by simp [hab])
@@ -142,8 +142,8 @@ theorem not_chronoLT_of_neg_of_pos {p q : ℝ × ℝ} (hp : p.1 < 0) (hq : 0 < q
     subst h
     exact hp.ne hs0
   have h := (chronoLT_of_isTimelikeCurveOn (hγ.mono (Icc_subset_Icc_right hs.2)
-    ordConnected_Icc) hs₀).nonempty_interior_cone_right
-  rw [barrier_cone_of_eq hs0] at h
+    ordConnected_Icc) hs₀).nonempty_timelike_cone_right
+  rw [barrier.timelike_cone_eq_interior isOpen_interiorTotalSet, barrier_cone_of_eq hs0] at h
   simp at h
 
 /-- **Push-up fails**: `(-2, 0) ≪ (-1, 0) ≤ (1, 0)`, and `(-2, 0) ≪ (1, 0)` fails. -/
@@ -165,8 +165,8 @@ theorem not_causalLE_trans_chronoLT :
 
 /-- The barrier is not causally plain: push-up would hold. -/
 theorem not_isCausallyPlain : ¬ barrier.IsCausallyPlain := fun hP ↦
-  not_chronoLT_trans_causalLE.2.2 (not_chronoLT_trans_causalLE.1.trans_causalLE
-    isOpen_interiorTotalSet hP not_chronoLT_trans_causalLE.2.1)
+  not_chronoLT_trans_causalLE.2.2 (not_chronoLT_trans_causalLE.1.trans_causalLE hP
+    not_chronoLT_trans_causalLE.2.1)
 
 /-- The future horismos of `(-1, 0)` contains `(1, 0) ≪ (2, 0)`. -/
 theorem not_isAchronal_horismosFuture :

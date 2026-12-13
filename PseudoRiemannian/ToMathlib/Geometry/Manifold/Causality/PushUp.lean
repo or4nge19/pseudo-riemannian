@@ -15,10 +15,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
 # Push-up
 
 A causally plain cone structure has no causal bubbles: every causal curve is a limit of timelike
-curves with either endpoint fixed. Together with the openness of `≪` this is push-up,
-`p ≪ q ≤ r → p ≪ r` and `p ≤ q ≪ r → p ≪ r` (O'Neill, Corollary 14.1), and conversely push-up
-gives plainness wherever every point is a limit of its chronological future and past (Minguzzi,
-Theorem 2.8). From push-up follow O'Neill's Lemma 14.6, `int J⁺(A) = I⁺(A)` and
+curves with either endpoint fixed. Together with the openness of `≪`, which holds for every cone
+structure, this is push-up, `p ≪ q ≤ r → p ≪ r` and `p ≤ q ≪ r → p ≪ r` (O'Neill, Corollary
+14.1), and conversely push-up gives plainness wherever every point is a limit of its chronological
+future and past (Minguzzi, Theorem 2.8). From push-up follow O'Neill's Lemma 14.6, `int J⁺(A) = I⁺(A)` and
 `J⁺(A) ⊆ cl I⁺(A)`, and the horismos `E⁺(A) = J⁺(A) \ I⁺(A)`: it is achronal, it is
 `∂J⁺(A) ∩ J⁺(A)`, and it is `∂J⁺(A)` when `J⁺(A)` is closed.
 
@@ -39,12 +39,13 @@ accumulation hypotheses, which hold at the interior points of a continuous cone 
 * `ConeStructure.ChronoLT.trans_causalLE`, `ConeStructure.CausalLE.trans_chronoLT`: push-up,
   O'Neill's Corollary 14.1. More general than O'Neill (smooth metrics), PaperLib (smooth metrics,
   Lipschitz curves) and Chruściel–Grant's Lemma 1.22 (continuous causally plain metrics): every
-  causally plain cone structure whose open cones form an open set, on a manifold with corners, and
-  without Minguzzi's closedness and accumulation hypotheses (Theorem 2.8, (b) ⇒ (a)).
+  causally plain cone structure, with no regularity, on a manifold with corners, and without
+  Minguzzi's closedness and accumulation hypotheses (Theorem 2.8, (b) ⇒ (a)).
 * `ConeStructure.chronoFuture_causalFuture`, `ConeStructure.causalFuture_chronoFuture`: O'Neill's
   display `I⁺(J⁺(A)) = J⁺(I⁺(A)) = I⁺(A)`.
 * `ConeStructure.isCausallyPlain_iff_trans`: causal plainness is push-up (Minguzzi, Theorem 2.8),
-  without Minguzzi's closedness of the cones.
+  without Minguzzi's closedness of the cones; `ConeStructure.isCausallyPlain_iff_causalLE` is
+  Minguzzi's form of the condition, with the reflexive `J`.
 * `ConeStructure.isCausallyPlain_iff_forall_nhds`: plainness is local.
 * `ConeStructure.const_isCausallyPlain`: constant cone structures are causally plain.
 * `ConeStructure.interior_causalFuture`,
@@ -87,8 +88,8 @@ namespace Manifold.ConeStructure
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] (C : ConeStructure I M) {p q r : M}
-  {A : Set M}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] (C : ConeStructure I M)
+  {p q r : M} {A : Set M}
 
 /-! ### Causal plainness -/
 
@@ -128,6 +129,22 @@ theorem isCausallyPlain_of_trans (hfut : ∀ x, x ∈ closure (C.chronoFuture {x
   mem_closure_chronoPast p _ hpq := closure_mono (fun _ hz ↦
     C.mem_chronoPast_singleton.2 (h₁ (C.mem_chronoPast_singleton.1 hz) hpq.causalLE))
     (hpast p)
+
+/-- **Minguzzi's form of causal plainness** (Theorem 2.8): when every point is a limit of its
+chronological future and past, causal plainness is the condition with the reflexive `J`: `p ≤ q`
+puts `q` in `cl I⁺(p)` and `p` in `cl I⁻(q)`. -/
+theorem isCausallyPlain_iff_causalLE (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
+    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
+    C.IsCausallyPlain ↔ (∀ ⦃p q⦄, C.CausalLE p q → q ∈ closure (C.chronoFuture {p})) ∧
+      ∀ ⦃p q⦄, C.CausalLE p q → p ∈ closure (C.chronoPast {q}) := by
+  refine ⟨fun hP ↦ ⟨fun p q h ↦ ?_, fun p q h ↦ ?_⟩,
+    fun h ↦ ⟨fun _ _ h' ↦ h.1 h'.causalLE, fun _ _ h' ↦ h.2 h'.causalLE⟩⟩
+  · rcases C.causalLE_iff.1 h with rfl | h
+    · exact hfut p
+    · exact hP.mem_closure_chronoFuture h
+  · rcases C.causalLE_iff.1 h with rfl | h
+    · exact hpast p
+    · exact hP.mem_closure_chronoPast h
 
 /-! ### Closures -/
 
@@ -173,40 +190,38 @@ theorem closure_chronoFuture_eq_closure_causalFuture
 
 section PushUp
 
-variable [IsManifold I 1 M]
-
 section Implicit
 
 variable {C}
 
 /-- **Push-up** (O'Neill, Corollary 14.1): `p ≪ q ≤ r → p ≪ r`. -/
-theorem ChronoLT.trans_causalLE (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem ChronoLT.trans_causalLE (hP : C.IsCausallyPlain)
     (hpq : C.ChronoLT p q) (hqr : C.CausalLE q r) : C.ChronoLT p r := by
   rcases C.causalLE_iff.1 hqr with rfl | hqr
   · exact hpq
   obtain ⟨z, hpz, hzr⟩ := mem_closure_iff_nhds.1 (hP.mem_closure_chronoPast hqr) _
-    ((C.isOpen_chronoFuture hC {p}).mem_nhds (C.mem_chronoFuture_singleton.2 hpq))
+    ((C.isOpen_chronoFuture {p}).mem_nhds (C.mem_chronoFuture_singleton.2 hpq))
   exact (C.mem_chronoFuture_singleton.1 hpz).trans (C.mem_chronoPast_singleton.1 hzr)
 
 /-- **Push-up** (O'Neill, Corollary 14.1): `p ≤ q ≪ r → p ≪ r`. -/
-theorem CausalLE.trans_chronoLT (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem CausalLE.trans_chronoLT (hP : C.IsCausallyPlain)
     (hpq : C.CausalLE p q) (hqr : C.ChronoLT q r) : C.ChronoLT p r :=
-  C.reverse_chronoLT_iff.1 (ChronoLT.trans_causalLE (C.isOpen_interiorTotalSet_reverse hC)
+  C.reverse_chronoLT_iff.1 (ChronoLT.trans_causalLE
     hP.reverse (C.reverse_chronoLT_iff.2 hqr) (C.reverse_causalLE_iff.2 hpq))
 
-theorem ChronoLT.trans_causalPrec (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem ChronoLT.trans_causalPrec (hP : C.IsCausallyPlain)
     (hpq : C.ChronoLT p q) (hqr : C.CausalPrec q r) : C.ChronoLT p r :=
-  hpq.trans_causalLE hC hP hqr.causalLE
+  hpq.trans_causalLE hP hqr.causalLE
 
-theorem CausalPrec.trans_chronoLT (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem CausalPrec.trans_chronoLT (hP : C.IsCausallyPlain)
     (hpq : C.CausalPrec p q) (hqr : C.ChronoLT q r) : C.ChronoLT p r :=
-  hpq.causalLE.trans_chronoLT hC hP hqr
+  hpq.causalLE.trans_chronoLT hP hqr
 
 /-- If `y` is a limit of `I⁺(x)`, then `I⁺(y) ⊆ I⁺(x)`. -/
-theorem chronoFuture_subset_of_mem_closure (hC : IsOpen C.interiorTotalSet) {x y : M}
+theorem chronoFuture_subset_of_mem_closure {x y : M}
     (hy : y ∈ closure (C.chronoFuture {x})) : C.chronoFuture {y} ⊆ C.chronoFuture {x} := by
   intro w hw
-  obtain ⟨z, hzw, hxz⟩ := mem_closure_iff_nhds.1 hy _ ((C.isOpen_chronoPast hC {w}).mem_nhds
+  obtain ⟨z, hzw, hxz⟩ := mem_closure_iff_nhds.1 hy _ ((C.isOpen_chronoPast {w}).mem_nhds
     (C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hw)))
   exact C.mem_chronoFuture_singleton.2
     ((C.mem_chronoFuture_singleton.1 hxz).trans (C.mem_chronoPast_singleton.1 hzw))
@@ -214,102 +229,102 @@ theorem chronoFuture_subset_of_mem_closure (hC : IsOpen C.interiorTotalSet) {x y
 end Implicit
 
 /-- Causal plainness is push-up (Minguzzi, Theorem 2.8), when every point is a limit of its
-chronological future and past. Minguzzi assumes a proper cone structure; here only the openness of
-the bundle of open cones. -/
-theorem isCausallyPlain_iff_trans (hC : IsOpen C.interiorTotalSet)
+chronological future and past. Minguzzi assumes a proper cone structure; here no regularity is
+assumed. -/
+theorem isCausallyPlain_iff_trans
     (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
     C.IsCausallyPlain ↔ (∀ ⦃p q r⦄, C.ChronoLT p q → C.CausalLE q r → C.ChronoLT p r) ∧
       ∀ ⦃p q r⦄, C.CausalLE p q → C.ChronoLT q r → C.ChronoLT p r :=
-  ⟨fun hP ↦ ⟨fun _ _ _ ↦ ChronoLT.trans_causalLE hC hP, fun _ _ _ ↦ CausalLE.trans_chronoLT hC hP⟩,
+  ⟨fun hP ↦ ⟨fun _ _ _ ↦ ChronoLT.trans_causalLE hP, fun _ _ _ ↦ CausalLE.trans_chronoLT hP⟩,
     fun h ↦ C.isCausallyPlain_of_trans hfut hpast h.1 h.2⟩
 
 /-- O'Neill, Corollary 14.1: `I⁺(J⁺(A)) = I⁺(A)`. -/
-theorem chronoFuture_causalFuture (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem chronoFuture_causalFuture (hP : C.IsCausallyPlain)
     (A : Set M) : C.chronoFuture (C.causalFuture A) = C.chronoFuture A := by
   refine Subset.antisymm ?_ (C.chronoFuture_mono (C.subset_causalFuture A))
   rintro r ⟨q, ⟨p, hp, hpq⟩, hqr⟩
-  exact ⟨p, hp, hpq.trans_chronoLT hC hP hqr⟩
+  exact ⟨p, hp, hpq.trans_chronoLT hP hqr⟩
 
 /-- O'Neill, Corollary 14.1: `J⁺(I⁺(A)) = I⁺(A)`. -/
-theorem causalFuture_chronoFuture (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem causalFuture_chronoFuture (hP : C.IsCausallyPlain)
     (A : Set M) : C.causalFuture (C.chronoFuture A) = C.chronoFuture A := by
   refine Subset.antisymm ?_ (C.subset_causalFuture _)
   rintro r ⟨q, ⟨p, hp, hpq⟩, hqr⟩
-  exact ⟨p, hp, hpq.trans_causalLE hC hP hqr⟩
+  exact ⟨p, hp, hpq.trans_causalLE hP hqr⟩
 
-theorem chronoPast_causalPast (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem chronoPast_causalPast (hP : C.IsCausallyPlain)
     (A : Set M) : C.chronoPast (C.causalPast A) = C.chronoPast A := by
   simpa only [reverse_chronoFuture, reverse_causalFuture] using
-    C.reverse.chronoFuture_causalFuture (C.isOpen_interiorTotalSet_reverse hC) hP.reverse A
+    C.reverse.chronoFuture_causalFuture hP.reverse A
 
-theorem causalPast_chronoPast (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem causalPast_chronoPast (hP : C.IsCausallyPlain)
     (A : Set M) : C.causalPast (C.chronoPast A) = C.chronoPast A := by
   simpa only [reverse_chronoFuture, reverse_causalFuture] using
-    C.reverse.causalFuture_chronoFuture (C.isOpen_interiorTotalSet_reverse hC) hP.reverse A
+    C.reverse.causalFuture_chronoFuture hP.reverse A
 
 /-! ### The interior of the causal future -/
 
 /-- O'Neill, Lemma 14.6 (1): `int J⁺(A) = I⁺(A)`, when every point is a limit of its chronological
 past. On a manifold with boundary this hypothesis is forced: at a point `t = 0` of the half-plane
 `t ≥ 0` of Minkowski space, `J⁺` of the boundary line is a neighbourhood, and `I⁺` is not. -/
-theorem interior_causalFuture (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem interior_causalFuture (hP : C.IsCausallyPlain)
     (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) (A : Set M) :
     interior (C.causalFuture A) = C.chronoFuture A := by
   refine Subset.antisymm (fun q hq ↦ ?_)
-    (interior_maximal (C.chronoFuture_subset_causalFuture A) (C.isOpen_chronoFuture hC A))
+    (interior_maximal (C.chronoFuture_subset_causalFuture A) (C.isOpen_chronoFuture A))
   obtain ⟨z, hzJ, hzq⟩ := mem_closure_iff_nhds.1 (hpast q) _ (isOpen_interior.mem_nhds hq)
   obtain ⟨p, hp, hpz⟩ := interior_subset hzJ
-  exact ⟨p, hp, hpz.trans_chronoLT hC hP (C.mem_chronoPast_singleton.1 hzq)⟩
+  exact ⟨p, hp, hpz.trans_chronoLT hP (C.mem_chronoPast_singleton.1 hzq)⟩
 
 /-- The time dual of O'Neill, Lemma 14.6 (1): `int J⁻(A) = I⁻(A)`. -/
-theorem interior_causalPast (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem interior_causalPast (hP : C.IsCausallyPlain)
     (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) (A : Set M) :
     interior (C.causalPast A) = C.chronoPast A := by
   simp_rw [← reverse_chronoPast] at hfut
   simp_rw [← reverse_causalFuture, ← reverse_chronoFuture]
-  exact C.reverse.interior_causalFuture (C.isOpen_interiorTotalSet_reverse hC) hP.reverse hfut A
+  exact C.reverse.interior_causalFuture hP.reverse hfut A
 
 /-- `∂J⁺(A) = ∂I⁺(A)` (Minguzzi, Theorem 2.8), Chruściel–Grant's form of causal plainness. -/
-theorem frontier_causalFuture (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem frontier_causalFuture (hP : C.IsCausallyPlain)
     (hfut : ∀ x ∈ A, x ∈ closure (C.chronoFuture {x}))
     (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
     frontier (C.causalFuture A) = frontier (C.chronoFuture A) := by
   rw [frontier, frontier, ← C.closure_chronoFuture_eq_closure_causalFuture
-    (C.causalFuture_subset_closure_chronoFuture hP hfut), C.interior_causalFuture hC hP hpast,
-    (C.isOpen_chronoFuture hC A).interior_eq]
+    (C.causalFuture_subset_closure_chronoFuture hP hfut), C.interior_causalFuture hP hpast,
+    (C.isOpen_chronoFuture A).interior_eq]
 
 /-! ### The horismos -/
 
 /-- `E⁺(A)` is achronal (O'Neill, text before Definition 14.59). -/
-theorem isAchronal_horismosFuture (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem isAchronal_horismosFuture (hP : C.IsCausallyPlain)
     (A : Set M) : C.IsAchronal (C.horismosFuture A) := by
   rintro p ⟨⟨a, ha, hap⟩, -⟩ q ⟨-, hq⟩ hpq
-  exact hq ⟨a, ha, hap.trans_chronoLT hC hP hpq⟩
+  exact hq ⟨a, ha, hap.trans_chronoLT hP hpq⟩
 
 /-- `E⁺(A) = ∂J⁺(A) ∩ J⁺(A)` (O'Neill, Exercise 14.13 (c)). -/
-theorem horismosFuture_eq_frontier_inter (hC : IsOpen C.interiorTotalSet)
+theorem horismosFuture_eq_frontier_inter
     (hP : C.IsCausallyPlain) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) (A : Set M) :
     C.horismosFuture A = frontier (C.causalFuture A) ∩ C.causalFuture A := by
-  rw [frontier, C.interior_causalFuture hC hP hpast, horismosFuture]
+  rw [frontier, C.interior_causalFuture hP hpast, horismosFuture]
   ext q
   exact ⟨fun h ↦ ⟨⟨subset_closure h.1, h.2⟩, h.1⟩, fun h ↦ ⟨h.2, h.1.2⟩⟩
 
 /-- If `J⁺(A)` is closed, `E⁺(A) = ∂J⁺(A)` (O'Neill, proof of Theorem 14.61). -/
-theorem horismosFuture_eq_frontier (hC : IsOpen C.interiorTotalSet) (hP : C.IsCausallyPlain)
+theorem horismosFuture_eq_frontier (hP : C.IsCausallyPlain)
     (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) (hA : IsClosed (C.causalFuture A)) :
     C.horismosFuture A = frontier (C.causalFuture A) := by
-  rw [C.horismosFuture_eq_frontier_inter hC hP hpast, inter_eq_left]
+  rw [C.horismosFuture_eq_frontier_inter hP hpast, inter_eq_left]
   exact hA.frontier_subset
 
 /-! ### Interior points -/
 
 /-- At an interior point of the manifold with a nonempty open cone, the chronological future
 accumulates: the chart segments in an open-cone direction are timelike. -/
-theorem mem_closure_chronoFuture_self (hC : IsOpen C.interiorTotalSet) {x : M}
-    (hx : I.IsInteriorPoint x) (hv : (interior (C.cone x : Set (TangentSpace I x))).Nonempty) :
+theorem mem_closure_chronoFuture_self {x : M}
+    (hx : I.IsInteriorPoint x) (hv : (C.timelike.cone x : Set (TangentSpace I x)).Nonempty) :
     x ∈ closure (C.chronoFuture {x}) := by
-  obtain ⟨v, hv⟩ : ∃ v : E, v ∈ interior (C.cone x : Set (TangentSpace I x)) := hv
-  obtain ⟨N, hN, ε, hε, hseg⟩ := C.exists_nhds_chronoLT hC hv
+  obtain ⟨v, hv⟩ : ∃ v : E, v ∈ C.timelike.cone x := hv
+  obtain ⟨N, hN, ε, hε, hseg⟩ := C.exists_nhds_chronoLT hv
   have htarget : (extChartAt I x).target ∈ 𝓝 (extChartAt I x x) :=
     mem_interior_iff_mem_nhds.1 (ModelWithCorners.isInteriorPoint_iff.1 hx)
   have hline : Tendsto (fun s : ℝ ↦ extChartAt I x x + s • v) (𝓝[>] 0)
@@ -326,21 +341,21 @@ theorem mem_closure_chronoFuture_self (hC : IsOpen C.interiorTotalSet) {x : M}
 
 /-- At an interior point of the manifold with a nonempty open cone, the chronological past
 accumulates. -/
-theorem mem_closure_chronoPast_self (hC : IsOpen C.interiorTotalSet) {x : M}
-    (hx : I.IsInteriorPoint x) (hv : (interior (C.cone x : Set (TangentSpace I x))).Nonempty) :
+theorem mem_closure_chronoPast_self {x : M}
+    (hx : I.IsInteriorPoint x) (hv : (C.timelike.cone x : Set (TangentSpace I x)).Nonempty) :
     x ∈ closure (C.chronoPast {x}) := by
   obtain ⟨v, hv⟩ := hv
   rw [← reverse_chronoFuture]
-  exact C.reverse.mem_closure_chronoFuture_self (C.isOpen_interiorTotalSet_reverse hC) hx
-    ⟨-v, C.mem_interior_reverse_cone.2 (by rwa [neg_neg])⟩
+  exact C.reverse.mem_closure_chronoFuture_self hx
+    ⟨-v, by rwa [SetLike.mem_coe, reverse_timelike, mem_reverse_cone, neg_neg]⟩
 
 /-- O'Neill, Lemma 14.6 (1), in O'Neill's setting: a continuous cone structure on a manifold
 without boundary. -/
 theorem IsContinuous.interior_causalFuture [BoundarylessManifold I M] {C : ConeStructure I M}
     (hC : C.IsContinuous) (hP : C.IsCausallyPlain) (A : Set M) :
     interior (C.causalFuture A) = C.chronoFuture A :=
-  C.interior_causalFuture hC.isOpen_interiorTotalSet hP (fun x ↦ C.mem_closure_chronoPast_self
-    hC.isOpen_interiorTotalSet BoundarylessManifold.isInteriorPoint (hC.nonempty_interior x)) A
+  C.interior_causalFuture hP (fun x ↦ C.mem_closure_chronoPast_self
+    BoundarylessManifold.isInteriorPoint (hC.nonempty_timelike x)) A
 
 /-- O'Neill, Lemma 14.6 (2), in O'Neill's setting: a continuous cone structure on a manifold
 without boundary. -/
@@ -348,11 +363,10 @@ theorem IsContinuous.causalFuture_subset_closure_chronoFuture [BoundarylessManif
     {C : ConeStructure I M} (hC : C.IsContinuous) (hP : C.IsCausallyPlain) (A : Set M) :
     C.causalFuture A ⊆ closure (C.chronoFuture A) :=
   C.causalFuture_subset_closure_chronoFuture hP fun x _ ↦ C.mem_closure_chronoFuture_self
-    hC.isOpen_interiorTotalSet BoundarylessManifold.isInteriorPoint (hC.nonempty_interior x)
+    BoundarylessManifold.isInteriorPoint (hC.nonempty_timelike x)
 
 /-! ### Locality -/
 
-omit [IsManifold I 1 M] in
 /-- If near `γ u` every causal curve from `γ u` ends in the closure of `I⁺(γ u)`, then so do the
 points of `γ` just after `u`. -/
 theorem eventually_mem_closure_chronoFuture
@@ -376,7 +390,7 @@ theorem eventually_mem_closure_chronoFuture
     ⟨by nlinarith [ht.1, hu'.1, hu.1], by nlinarith [ht.2, hu'.1]⟩⟩
 
 /-- The future half of causal plainness from its local form. -/
-theorem mem_closure_chronoFuture_of_forall_nhds (hC : IsOpen C.interiorTotalSet)
+theorem mem_closure_chronoFuture_of_forall_nhds
     (hloc : ∀ x, ∃ U ∈ 𝓝 x, ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) → γ 0 = x →
       MapsTo γ (Icc 0 1) U → γ 1 ∈ closure (C.chronoFuture {x}))
     (h : C.CausalPrec p q) : q ∈ closure (C.chronoFuture {p}) := by
@@ -390,7 +404,7 @@ theorem mem_closure_chronoFuture_of_forall_nhds (hC : IsOpen C.interiorTotalSet)
       refine Or.inr ?_
       rcases hu.1 with hu₀ | hu₀
       · rwa [mem_singleton_iff.1 hu₀] at hu'
-      · exact closure_minimal ((chronoFuture_subset_of_mem_closure hC hu₀).trans subset_closure)
+      · exact closure_minimal ((chronoFuture_subset_of_mem_closure hu₀).trans subset_closure)
           isClosed_closure hu'
   exact (hs ⟨zero_le_one, le_rfl⟩).resolve_left one_ne_zero
 
@@ -398,20 +412,20 @@ theorem mem_closure_chronoFuture_of_forall_nhds (hC : IsOpen C.interiorTotalSet)
 curves from the point end in the closure of its chronological future, and those to the point start
 in the closure of its chronological past. This is what a regularity theorem proves in a chart
 (Chruściel–Grant, Definition 1.16; Minguzzi, Theorem 2.6). -/
-theorem isCausallyPlain_iff_forall_nhds (hC : IsOpen C.interiorTotalSet) :
+theorem isCausallyPlain_iff_forall_nhds :
     C.IsCausallyPlain ↔ (∀ x, ∃ U ∈ 𝓝 x, ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
       γ 0 = x → MapsTo γ (Icc 0 1) U → γ 1 ∈ closure (C.chronoFuture {x})) ∧
       ∀ x, ∃ U ∈ 𝓝 x, ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
         γ 1 = x → MapsTo γ (Icc 0 1) U → γ 0 ∈ closure (C.chronoPast {x}) := by
   refine ⟨fun hP ↦ ⟨fun x ↦ ⟨univ, univ_mem, fun γ hγ h0 _ ↦ ?_⟩,
     fun x ↦ ⟨univ, univ_mem, fun γ hγ h1 _ ↦ ?_⟩⟩, fun ⟨hfut, hpast⟩ ↦
-    ⟨fun _ _ h ↦ C.mem_closure_chronoFuture_of_forall_nhds hC hfut h, fun _ _ h ↦ ?_⟩⟩
+    ⟨fun _ _ h ↦ C.mem_closure_chronoFuture_of_forall_nhds hfut h, fun _ _ h ↦ ?_⟩⟩
   · subst h0
     exact hP.mem_closure_chronoFuture ⟨γ, hγ, rfl, rfl⟩
   · subst h1
     exact hP.mem_closure_chronoPast ⟨γ, hγ, rfl, rfl⟩
   rw [← reverse_chronoFuture]
-  refine C.reverse.mem_closure_chronoFuture_of_forall_nhds (C.isOpen_interiorTotalSet_reverse hC)
+  refine C.reverse.mem_closure_chronoFuture_of_forall_nhds
     (fun x ↦ ?_) (C.reverse_causalPrec_iff.2 h)
   obtain ⟨U, hU, hloc⟩ := hpast x
   refine ⟨U, hU, fun γ hγ hγ0 hγU ↦ ?_⟩

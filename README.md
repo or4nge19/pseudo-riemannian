@@ -122,10 +122,12 @@ scalar curvature agree with his. The Laplacian is div grad, the d'Alembertian in
 signature. Lorentzian means coindex one, signature (+, −, …, −), as in Physlib, and timelike
 means ⟪*v*, *v*⟫ > 0; O'Neill's statements, in the signature (−, +, …, +), transfer by *g* ↦ −*g*
 (`PseudoRiemannian.negMetric`), and the physics files keep their mostly-plus metrics and state
-their causal claims for −*g*. A time orientation
-(`PseudoRiemannian.TimeOrientation`, a continuous timelike vector field) is defined only for
-Lorentzian metrics, and its causal relations depend only on its timecones. On the curved surface
-`dS₂` the tangential projection of the ambient time is one (`PseudoRiemannian.JT.ambientTime`):
+their causal claims for −*g*. A time orientation (`PseudoRiemannian.TimeOrientation`) is a
+choice of timecones, locally those of a continuous timelike vector field; on a Lorentzian manifold
+its future causal cones form a cone structure (`TimeOrientation.coneStructure`), continuous for a
+continuous metric, and all causal relations are those of the cone structure engine. On the curved
+surface `dS₂` the tangential projection of the ambient time gives one
+(`PseudoRiemannian.JT.ambientTime`):
 `p ≤ q` iff `η (p, q) ≥ 1` with the time increasing, `p ≪ q` iff `η (p, q) > 1` with the time
 increasing, and orthochronous isometries of `ℝ^{1,2}` preserve both. There is deliberately no
 bundled `Spacetime` structure: it would be a wrapper with no consumer.
@@ -152,9 +154,9 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - Normal coordinates as definitions; the Gauss lemma on the domain of exp (O'Neill 5.1), which
   is proved here on a ball; uniqueness of the extremal curves of
   O'Neill 5.34; existence of isometries with prescribed frames (O'Neill 4.30).
-- Causality: O'Neill's piecewise-smooth causal relations and their equivalence with the C¹ ones
-  used here; the preorder structure of the relations of a time orientation; Cauchy hypersurfaces
-  (O'Neill 14.28), the Cauchy problem and global hyperbolicity.
+- Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
+  C² and with chains of C¹ segments at C^{1,1}; causal plainness of C^{0,1} metrics; Cauchy
+  hypersurfaces (O'Neill 14.28), the Cauchy problem and global hyperbolicity.
 - Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not
   the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved

@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Causal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 
@@ -19,7 +20,7 @@ function `τ` on `B` growing at least like this bound and a function `ζ` on `F`
 `-g_F`, `τ ∘ π_B + ζ ∘ π_F` does not decrease along the causal relation. For a Robertson–Walker
 spacetime `dt² - s(t)² h` with `h` Riemannian, `τ` is the conformal time `∫ dt / s`: a causal curve
 travels in `F` no farther than the conformal time it uses
-(`PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalRel`).
+(`PseudoRiemannian.RobertsonWalker.arccos_inner_le_of_causalLE`).
 
 Negating the three metrics of a warped product gives a warped product
 (`PseudoRiemannian.IsWarpedProduct.negMetric`), which carries O'Neill's warped products, with a
@@ -28,7 +29,7 @@ Riemannian fibre, to this convention.
 ## Main statements
 
 * `PseudoRiemannian.IsWarpedProduct.negMetric`: `-g` is the warped product of `-g_B` and `-g_F`.
-* `PseudoRiemannian.IsWarpedProduct.causalRel_le`: `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along
+* `PseudoRiemannian.IsWarpedProduct.causalLE_le`: `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along
   the causal relation.
 
 ## Conventions
@@ -87,24 +88,29 @@ theorem IsWarpedProduct.negMetric (hW : IsWarpedProduct IB IF F f) :
   let _ := PseudoRiemannian.negMetric (IB.prod IF) (B × F)
   exact ⟨hpos, hinner⟩
 
-/-- Monotone functions of warped products: on `B ×_f F`, time-oriented by the horizontal lift of
-`TB`, the function `τ ∘ π_B + ζ ∘ π_F` is non-decreasing along the causal relation when the
-metric of `F` is negative semidefinite, `ζ` is `1`-Lipschitz for `-g_F` (`(dζ w)² ≤ -g_F(w, w)`),
-and `τ` grows at least like proper length over `f` on future causal vectors of `B`
-(`dτ(v) ≥ 0` and `g_B(v, v) ≤ f² (dτ v)²`). A future causal `u = a + w` has `a` future causal
-in `B` and `-f² g_F(w, w) ≤ g_B(a, a)`, so `|dζ(w)| ≤ dτ(a)`. -/
-theorem IsWarpedProduct.causalRel_le (hW : IsWarpedProduct IB IF F f)
+/-- Monotone functions of warped products: on `B ×_f F`, for a cone structure whose cones are
+future causal for the horizontal lift of `TB`, the function `τ ∘ π_B + ζ ∘ π_F` is non-decreasing
+along the causal relation `J` when the metric of `F` is negative semidefinite, `ζ` is `1`-Lipschitz
+for `-g_F` (`(dζ w)² ≤ -g_F(w, w)`), and `τ` grows at least like proper length over `f` on future
+causal vectors of `B` (`dτ(v) ≥ 0` and `g_B(v, v) ≤ f² (dτ v)²`). A future causal `u = a + w` has
+`a` future causal in `B` and `-f² g_F(w, w) ≤ g_B(a, a)`, so `|dζ(w)| ≤ dτ(a)`. -/
+theorem IsWarpedProduct.causalLE_le [IsManifold IB 1 B] [IsManifold IF 1 F]
+    (hW : IsWarpedProduct IB IF F f)
     {TB : Π b : B, TangentSpace IB b} {τ : B → ℝ} {ζ : F → ℝ}
     (hτ : ContMDiff IB 𝓘(ℝ) 1 τ) (hζ : ContMDiff IF 𝓘(ℝ) 1 ζ)
     (hF : ∀ (p : F) (w : TangentSpace IF p), pseudoInner ℝ w w ≤ 0)
     (hdζ : ∀ (p : F) (w : TangentSpace IF p), mvfderiv IF ζ p w ^ 2 ≤ -pseudoInner ℝ w w)
     (hdτ : ∀ (b : B) (v : TangentSpace IB b), IsFutureCausal (TB b) v →
       0 ≤ mvfderiv IB τ b v ∧ pseudoInner ℝ v v ≤ f b ^ 2 * mvfderiv IB τ b v ^ 2)
-    {p q : B × F} (h : CausalRel (IB.prod IF) (liftB IB IF TB) p q) :
+    {C : Manifold.ConeStructure (IB.prod IF) (B × F)}
+    (hC : ∀ x, ∀ u ∈ C.cone x, IsFutureCausal (liftB IB IF TB x) u)
+    {p q : B × F} (h : C.CausalLE p q) :
     τ p.1 + ζ p.2 ≤ τ q.1 + ζ q.2 := by
-  refine CausalRel.le_of_mvfderiv_nonneg (I := IB.prod IF)
-    (f := fun x : B × F ↦ τ x.1 + ζ x.2)
-    ((hτ.comp contMDiff_fst).add (hζ.comp contMDiff_snd)) (fun x u hu ↦ ?_) h
+  refine h.le_of_mvfderiv_nonneg (f := fun x : B × F ↦ τ x.1 + ζ x.2)
+    ((hτ.comp contMDiff_fst).add (hζ.comp contMDiff_snd)) (ContinuousLinearMap.id ℝ ℝ)
+    fun x u hu' ↦ ?_
+  have hu := hC x u hu'
+  rw [ContinuousLinearMap.id_apply]
   set a := mfderiv (IB.prod IF) IB Prod.fst x u
   set w := mfderiv (IB.prod IF) IF Prod.snd x u
   have hτx : MDiffAt (fun y : B × F ↦ τ y.1) x :=

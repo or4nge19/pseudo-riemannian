@@ -39,12 +39,12 @@ parameters. The slice `t = t₀` carries the closed-FLRW initial data of
 
 * `PseudoRiemannian.FLRW.IsFriedmannScale.satisfiesEinstein_flrwMetric`: an Einstein–Λ–dust
   solution.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_inner_le_conformalTime_sub_of_causalRel`:
+* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_inner_le_conformalTime_sub_of_causalLE`:
   angular distance is bounded by conformal time along the causal relation.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_le_conformalHorizon_of_causalRel`: the
+* `PseudoRiemannian.FLRW.IsFriedmannScale.arccos_le_conformalHorizon_of_causalLE`: the
   observer's causal past on the initial slice lies in `χ ≤ r_*`.
-* `PseudoRiemannian.FLRW.IsFriedmannScale.not_causalRel_of_conformalHorizon_lt`,
-  `deformedData_eq_of_causalRel`: the deformation region is never seen.
+* `PseudoRiemannian.FLRW.IsFriedmannScale.not_causalLE_of_conformalHorizon_lt`,
+  `deformedData_eq_of_causalLE`: the deformation region is never seen.
 
 ## Conventions
 
@@ -162,33 +162,37 @@ theorem conformalTime_le (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 �
 
 /-- For any two causally ordered events in the closed dust spacetime, the angular
 distance on the unit three-sphere is bounded by their conformal time difference. -/
-theorem arccos_inner_le_conformalTime_sub_of_causalRel
+theorem arccos_inner_le_conformalTime_sub_of_causalLE
     {u v : timeAxis t₁} {x y : S³}
-    (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
-          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
-      CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
-        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁))) (u, x) (v, y)) :
+    {C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)}
+    (hC : ∀ p, ∀ w ∈ C.cone p, letI := (flrwMetric h).toPseudoInnerProductSpace
+      letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
+      PseudoInnerProductSpace.IsFutureCausal
+        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)) p) w)
+    (hc : C.CausalLE (u, x) (v, y)) :
     arccos (inner ℝ (y : ℝ⁴) (x : ℝ⁴)) ≤ conformalTime s t₀ v - conformalTime s t₀ u := by
   let _ := (RobertsonWalker.base (timeAxis t₁)).toPseudoInnerProductSpace
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   have hW : IsWarpedProduct 𝓘(ℝ, ℝ) (𝓡 3) S³ (s ∘ (Subtype.val : timeAxis t₁ → ℝ)) :=
     RobertsonWalker.isWarpedProduct_metric h.contDiffAt h.pos
-  exact RobertsonWalker.arccos_inner_le_of_causalRel hW (fun b ↦ h.hasDerivAt_conformalTime b.2)
-    h.contMDiff_conformalTime hc
+  exact RobertsonWalker.arccos_inner_le_of_causalLE hW (fun b ↦ h.hasDerivAt_conformalTime b.2)
+    h.contMDiff_conformalTime hC hc
 
 /-- The observer's causal past on the initial slice lies in the cap `χ ≤ r_*`:
 in the closed Λ–dust FLRW spacetime, time-oriented by
 `∂_t`, if `(t₀, x)` causally precedes a point `(t, e₀)` of the central observer's worldline, then
 the polar angle of `x` from the pole is at most `r_* = [a √(Λ/3 - a⁻²)]⁻¹`. -/
-theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
+theorem arccos_le_conformalHorizon_of_causalLE (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
     (hGρ : 0 ≤ G * ρ₀) {x : S³} {t : ℝ} (ht : t ∈ timeAxis t₁)
-    (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
-          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
-      CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
-        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
+    {C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)}
+    (hC : ∀ p, ∀ w ∈ C.cone p, letI := (flrwMetric h).toPseudoInnerProductSpace
+      letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
+      PseudoInnerProductSpace.IsFutureCausal
+        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)) p) w)
+    (hc : C.CausalLE
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole)) :
     arccos ((x : ℝ⁴) 0) ≤ conformalHorizon Λ a := by
-  have hangle := h.arccos_inner_le_conformalTime_sub_of_causalRel hc
+  have hangle := h.arccos_inner_le_conformalTime_sub_of_causalLE hC hc
   simpa [pole, EuclideanSpace.inner_single_left, conformalTime] using
     hangle.trans (show conformalTime s t₀ t - conformalTime s t₀ t₀ ≤ conformalHorizon Λ a by
       simpa [conformalTime] using h.conformalTime_le ha hΛ hGρ ht)
@@ -196,15 +200,16 @@ theorem arccos_le_conformalHorizon_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹
 /-- The central observer never sees the region `χ ≥ χ₀` of the initial slice when
 `r_* < χ₀`: no point `(t₀, x)` with polar angle at least `χ₀` causally precedes a point of the
 worldline `t ↦ (t, e₀)`. -/
-theorem not_causalRel_of_conformalHorizon_lt (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
+theorem not_causalLE_of_conformalHorizon_lt (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3)
     (hGρ : 0 ≤ G * ρ₀) {χ₀ : ℝ} (hχ : conformalHorizon Λ a < χ₀) {x : S³}
-    (hx : χ₀ ≤ arccos ((x : ℝ⁴) 0)) {t : ℝ} (ht : t ∈ timeAxis t₁) :
-    letI := (flrwMetric h).toPseudoInnerProductSpace
-    letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
-    ¬ CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
-        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
-        ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := fun hc ↦
-  absurd (h.arccos_le_conformalHorizon_of_causalRel ha hΛ hGρ ht hc)
+    (hx : χ₀ ≤ arccos ((x : ℝ⁴) 0)) {t : ℝ} (ht : t ∈ timeAxis t₁)
+    {C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)}
+    (hC : ∀ p, ∀ w ∈ C.cone p, letI := (flrwMetric h).toPseudoInnerProductSpace
+      letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
+      PseudoInnerProductSpace.IsFutureCausal
+        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)) p) w) :
+    ¬ C.CausalLE ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole) := fun hc ↦
+  absurd (h.arccos_le_conformalHorizon_of_causalLE ha hΛ hGρ ht hC hc)
     (not_le.mpr (lt_of_lt_of_le hχ hx))
 
 /-- The FLRW spacetime is an Einstein–Λ–dust solution: with the Levi-Civita connection of
@@ -226,21 +231,23 @@ theorem satisfiesEinstein_flrwMetric :
 `exists_seed_subannuli`), every point `(t₀, x)` of the initial slice causally preceding a point
 of the central worldline carries the FLRW data for every deformation parameter `(q, p)`:
 `γ(q) = γ̄`, `S(q, p) = 0`, `ρ = ρ₀`, `j = 0` at `x`. -/
-theorem deformedData_eq_of_causalRel (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 ≤ G * ρ₀)
+theorem deformedData_eq_of_causalLE (ha : 0 < a) (hΛ : (a ^ 2)⁻¹ < Λ / 3) (hGρ : 0 ≤ G * ρ₀)
     (hG : G ≠ 0) {H₀ : ℝ} (hH₀ : H₀ ^ 2 = Λ / 3 - (a ^ 2)⁻¹ + 8 * π * G * ρ₀ / 3)
     {χ₀ χ₁ : ℝ} (h₀ : 0 ≤ χ₀) (h₀₁ : χ₀ < χ₁) (h₁ : χ₁ ≤ π) (hχ : conformalHorizon Λ a < χ₀)
     {k : ℕ} {ψ : Fin k → ℝ → ℝ} (hψ : ∀ i, ContDiff ℝ ∞ (ψ i))
     (hsupp : ∀ i, tsupport (ψ i) ⊆ Ioo (a * Real.cos χ₁) (a * Real.cos χ₀)) (q p : Fin k → ℝ)
     {x : S³} {t : ℝ} (ht : t ∈ timeAxis t₁)
-    (hc : letI := (flrwMetric h).toPseudoInnerProductSpace
-          letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
-      CausalRel (𝓘(ℝ, ℝ).prod (𝓡 3))
-        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)))
+    {C : Manifold.ConeStructure (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)}
+    (hC : ∀ p, ∀ w ∈ C.cone p, letI := (flrwMetric h).toPseudoInnerProductSpace
+      letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 3)) (timeAxis t₁ × S³)
+      PseudoInnerProductSpace.IsFutureCausal
+        (liftB 𝓘(ℝ, ℝ) (𝓡 3) (RobertsonWalker.unitTime (timeAxis t₁)) p) w)
+    (hc : C.CausalLE
         ((⟨t₀, h.lt⟩ : timeAxis t₁), x) ((⟨t, ht⟩ : timeAxis t₁), pole)) :
     (deformedMetric ha.ne' hψ q).pseudoInner x = (roundMetric ha.ne').pseudoInner x ∧
       deformedShear ha.ne' hψ q p x = 0 ∧ deformedDensity ha.ne' hψ Λ G H₀ q p x = ρ₀ ∧
       deformedCurrent ha.ne' hψ G q p x = 0 := by
-  have hx := h.arccos_le_conformalHorizon_of_causalRel ha hΛ hGρ ht hc
+  have hx := h.arccos_le_conformalHorizon_of_causalLE ha hΛ hGρ ht hC hc
   refine deformedData_eq_of_notMem ha.ne' hψ hG hH₀ q p fun i hi ↦ ?_
   have := (arccos_mem_Ioo_of_mul_mem_Ioo ha h₀ h₀₁ h₁ (hsupp i hi)).1
   linarith

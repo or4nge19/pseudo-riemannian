@@ -18,21 +18,26 @@ subset's intrinsic relations imply those of the manifold. The causal order carri
 `Preorder`, with `Set.Ici`, `Set.Iic`, `Set.Icc`, `upperClosure` and `lowerClosure` as `J⁺(p)`,
 `J⁻(p)`, `J(p, q)`, `J⁺(A)` and `J⁻(A)`.
 
-The sets `J±(A)`, `I±(A)`, `E⁺(A)` and the diamonds are monotone in `A` and in the cone structure,
-are unions over the points of `A`, and are computed on `∅`, `univ`, unions and reversal; the
-empty cone structure `⊥` has no causal curve. The simp normal form of a membership is the
+The sets `J±(A)` and `I±(A)` are monotone in `A` and in the cone structure, are unions over the
+points of `A`, and are computed on `∅`, `univ`, unions and reversal; the diamonds are monotone in
+the cone structure; the empty cone structure `⊥` has no causal curve. The future horismos
+`E⁺(A) = J⁺(A) \ I⁺(A)` lies in `J⁺(A)` and misses `I⁺(A)`, and is neither monotone in `A` nor a
+union over its points: in Minkowski space with `p ≪ q`, `q ∈ E⁺({q})` and `q ∉ E⁺({p, q})`. The simp normal form of a membership is the
 existential over `A` (`mem_causalFuture`); the point versions (`mem_causalFuture_singleton`) are
 not simp lemmas.
 
 No hypothesis on the cone structure is used: every statement holds for every cone structure, at
-any regularity, where O'Neill proves them for smooth metrics. Within this engine there is one
-relation of each kind; the older Lorentzian relations of `PseudoRiemannian/Causal.lean` (chains of
-`C¹` segments of an arbitrary vector field) are a separate carrier, whose bridge to these relations
-and retirement are owed to the Lorentzian layer.
+any regularity, where O'Neill proves them for smooth metrics. There is one relation of each kind in
+the library: a time-oriented Lorentzian metric acts through its cone structure
+(`PseudoRiemannian.TimeOrientation.coneStructure`), and chains of `C¹` future causal segments relate
+points by `J` (`ConeStructure.causalPrec_of_contMDiff`).
 
 ## Main statements
 
 * `ConeStructure.CausalPrec.trans`, `ConeStructure.ChronoLT.trans`: concatenation.
+* `ConeStructure.causalPrec_of_contMDiff`, `ConeStructure.chronoLT_of_contMDiff`: a `C¹` curve with
+  causal (timelike) velocity on `[a, b]` joins its ends by `<` (`≪`), so chains of `C¹` causal
+  segments relate points by `J`, at any regularity of the cones.
 * `ConeStructure.causalLE_iff`: `J` is O'Neill's `p = q ∨ p < q`.
 * `ConeStructure.ChronoLT.causalPrec`, `ConeStructure.chronoFuture_subset_causalFuture`: `I ⊆ J`.
 * `ConeStructure.ChronoLT.exists_between`: between `p ≪ q` lies `r` with `p ≪ r ≪ q`.
@@ -90,15 +95,45 @@ theorem causalPrec_of_isCausalCurveOn {γ : ℝ → M} {a b : ℝ} (hγ : C.IsCa
   exact ⟨_, c, by simp, by simp⟩
 
 /-- A timelike curve on `[a, b]`, `a < b`, joins its endpoints by `≪`. -/
-theorem chronoLT_of_isTimelikeCurveOn {γ : ℝ → M} {a b : ℝ}
+theorem chronoLT_of_isTimelikeCurveOn [IsManifold I 1 M] {γ : ℝ → M} {a b : ℝ}
     (hγ : C.IsTimelikeCurveOn γ (Icc a b)) (hab : a < b) : C.ChronoLT (γ a) (γ b) := by
-  have hS : ∀ x, ∀ v ∈ interior (C.cone x : Set (TangentSpace I x)),
-      (b - a) • v ∈ interior (C.cone x : Set (TangentSpace I x)) :=
-    fun x _ hv ↦ C.smul_mem_interior_cone (sub_pos.2 hab) hv
-  have c := IsPiecewiseConeCurveOn.comp_mul_add hγ (sub_pos.2 hab) a le_rfl hS
+  have c := hγ.comp_mul_add_of_pos (sub_pos.2 hab) a
   rw [preimage_mul_add_Icc (sub_pos.2 hab), sub_self, zero_div,
     div_self (sub_pos.2 hab).ne'] at c
   exact ⟨_, c, by simp, by simp⟩
+
+/-- A `C¹` curve on `[a, b]`, `a < b`, with velocity in the cones joins its endpoints by `<`. -/
+theorem causalPrec_of_contMDiffOn {γ : ℝ → M} {a b : ℝ} (hab : a < b)
+    (hγ : ContMDiffOn 𝓘(ℝ) I 1 γ (Icc a b))
+    (hv : ∀ t ∈ Icc a b, (velocityWithin I γ (Icc a b) t).2 ∈ C.cone (γ t)) :
+    C.CausalPrec (γ a) (γ b) :=
+  causalPrec_of_isCausalCurveOn (IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc hγ le_rfl
+    fun _ _ _ hsub t ht ↦ hv t (hsub ht)).isCausalCurveOn hab
+
+/-- A `C¹` curve on `ℝ` with velocity on `[a, b]`, `a < b`, in the cones joins its endpoints by
+`<`. -/
+theorem causalPrec_of_contMDiff {γ : ℝ → M} {a b : ℝ} (hab : a < b)
+    (hγ : ContMDiff 𝓘(ℝ) I 1 γ) (hv : ∀ t ∈ Icc a b, (velocity I γ t).2 ∈ C.cone (γ t)) :
+    C.CausalPrec (γ a) (γ b) :=
+  causalPrec_of_contMDiffOn hab hγ.contMDiffOn fun t ht ↦ by
+    rw [((hγ t).mdifferentiableAt one_ne_zero).velocityWithin_eq (uniqueDiffOn_Icc hab t ht)]
+    exact hv t ht
+
+/-- A `C¹` curve on `[a, b]`, `a < b`, with timelike velocity joins its endpoints by `≪`. -/
+theorem chronoLT_of_contMDiffOn [IsManifold I 1 M] {γ : ℝ → M} {a b : ℝ} (hab : a < b)
+    (hγ : ContMDiffOn 𝓘(ℝ) I 1 γ (Icc a b))
+    (hv : ∀ t ∈ Icc a b, (velocityWithin I γ (Icc a b) t).2 ∈ C.timelike.cone (γ t)) :
+    C.ChronoLT (γ a) (γ b) :=
+  chronoLT_of_isTimelikeCurveOn (IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc hγ le_rfl
+    fun _ _ _ hsub t ht ↦ hv t (hsub ht)) hab
+
+/-- A `C¹` curve on `ℝ` with timelike velocity on `[a, b]`, `a < b`, joins its endpoints by `≪`. -/
+theorem chronoLT_of_contMDiff [IsManifold I 1 M] {γ : ℝ → M} {a b : ℝ} (hab : a < b)
+    (hγ : ContMDiff 𝓘(ℝ) I 1 γ) (hv : ∀ t ∈ Icc a b, (velocity I γ t).2 ∈ C.timelike.cone (γ t)) :
+    C.ChronoLT (γ a) (γ b) :=
+  chronoLT_of_contMDiffOn hab hγ.contMDiffOn fun t ht ↦ by
+    rw [((hγ t).mdifferentiableAt one_ne_zero).velocityWithin_eq (uniqueDiffOn_Icc hab t ht)]
+    exact hv t ht
 
 /-- Causal curves concatenate: O'Neill's `<` is transitive. -/
 theorem CausalPrec.trans (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) : C.CausalPrec p r := by
@@ -121,11 +156,11 @@ theorem CausalPrec.trans (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) : C.C
 instance : IsTrans M C.CausalPrec := ⟨fun _ _ _ ↦ CausalPrec.trans⟩
 
 /-- Timelike curves concatenate: `≪` is transitive. -/
-theorem ChronoLT.trans (hpq : C.ChronoLT p q) (hqr : C.ChronoLT q r) : C.ChronoLT p r := by
+theorem ChronoLT.trans [IsManifold I 1 M]
+    (hpq : C.ChronoLT p q) (hqr : C.ChronoLT q r) : C.ChronoLT p r := by
   obtain ⟨γ₁, h₁, rfl, hq₁⟩ := hpq
   obtain ⟨γ₂, h₂, hq₂, rfl⟩ := hqr
-  have c₂ := IsPiecewiseConeCurveOn.comp_mul_add h₂ one_pos (-1) le_rfl
-    (S' := fun x ↦ interior (C.cone x : Set (TangentSpace I x))) fun x v hv ↦ by rwa [one_smul]
+  have c₂ := IsTimelikeCurveOn.comp_mul_add_of_pos h₂ one_pos (-1)
   have e : (fun t : ℝ ↦ 1 * t + -1) ⁻¹' Icc 0 1 = Icc 1 2 := by
     rw [preimage_mul_add_Icc one_pos]
     norm_num
@@ -140,22 +175,22 @@ theorem ChronoLT.trans (hpq : C.ChronoLT p q) (hqr : C.ChronoLT q r) : C.ChronoL
     · norm_num [hq₁, hq₂]
     · simp only [ite_eq_right (not_le.2 h)]
 
-instance : IsTrans M C.ChronoLT := ⟨fun _ _ _ ↦ ChronoLT.trans⟩
+instance [IsManifold I 1 M] : IsTrans M C.ChronoLT := ⟨fun _ _ _ ↦ ChronoLT.trans⟩
 
-/-- A timelike curve ends with a velocity in the open cone, so the open cone at the endpoint of
-`≪` is nonempty. -/
-theorem ChronoLT.nonempty_interior_cone_right (h : C.ChronoLT p q) :
-    (interior (C.cone q : Set (TangentSpace I q))).Nonempty := by
+/-- A timelike curve ends with a timelike velocity, so the timelike cone at the endpoint of `≪` is
+nonempty. -/
+theorem ChronoLT.nonempty_timelike_cone_right [IsManifold I 1 M] (h : C.ChronoLT p q) :
+    (C.timelike.cone q : Set (TangentSpace I q)).Nonempty := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   obtain ⟨c, ⟨hc, hγc⟩, hc1⟩ := (((IsPiecewiseConeCurveOn.isPiecewiseContMDiffOn hγ 0 1
     subset_rfl).eventually_contMDiffOn_Icc_right zero_lt_one).and self_mem_nhdsWithin).exists
   exact ⟨_, IsPiecewiseConeCurveOn.velocityWithin_mem hγ c 1 hc1 (Icc_subset_Icc_left hc) hγc 1
     ⟨le_of_lt hc1, le_rfl⟩⟩
 
-/-- A timelike curve starts with a velocity in the open cone, so the open cone at the start of `≪`
-is nonempty. -/
-theorem ChronoLT.nonempty_interior_cone_left (h : C.ChronoLT p q) :
-    (interior (C.cone p : Set (TangentSpace I p))).Nonempty := by
+/-- A timelike curve starts with a timelike velocity, so the timelike cone at the start of `≪` is
+nonempty. -/
+theorem ChronoLT.nonempty_timelike_cone_left [IsManifold I 1 M] (h : C.ChronoLT p q) :
+    (C.timelike.cone p : Set (TangentSpace I p)).Nonempty := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   obtain ⟨d, ⟨hd, hγd⟩, hd0⟩ := (((IsPiecewiseConeCurveOn.isPiecewiseContMDiffOn hγ 0 1
     subset_rfl).eventually_contMDiffOn_Icc_left zero_lt_one).and self_mem_nhdsWithin).exists
@@ -185,14 +220,15 @@ theorem CausalLE.trans (hpq : C.CausalLE p q) (hqr : C.CausalLE q r) : C.CausalL
   Relation.ReflTransGen.trans hpq hqr
 
 /-- A timelike curve is causal: `p ≪ q → p < q`. -/
-theorem ChronoLT.causalPrec (h : C.ChronoLT p q) : C.CausalPrec p q :=
-  h.imp fun _ hγ ↦ ⟨IsTimelikeCurveOn.isCausalCurveOn_Icc hγ.1, hγ.2⟩
+theorem ChronoLT.causalPrec [IsManifold I 1 M] (h : C.ChronoLT p q) : C.CausalPrec p q :=
+  h.imp fun _ hγ ↦ ⟨hγ.1.isCausalCurveOn, hγ.2⟩
 
-theorem ChronoLT.causalLE (h : C.ChronoLT p q) : C.CausalLE p q :=
+theorem ChronoLT.causalLE [IsManifold I 1 M] (h : C.ChronoLT p q) : C.CausalLE p q :=
   h.causalPrec.causalLE
 
 /-- Between chronologically related points lies a third (O'Neill, p. 402: infinitely many). -/
-theorem ChronoLT.exists_between (h : C.ChronoLT p q) : ∃ r, C.ChronoLT p r ∧ C.ChronoLT r q := by
+theorem ChronoLT.exists_between [IsManifold I 1 M]
+    (h : C.ChronoLT p q) : ∃ r, C.ChronoLT p r ∧ C.ChronoLT r q := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   exact ⟨γ (1 / 2), chronoLT_of_isTimelikeCurveOn (IsPiecewiseConeCurveOn.mono hγ
       (Icc_subset_Icc_right (by norm_num)) ordConnected_Icc) (by norm_num),
@@ -202,11 +238,13 @@ theorem ChronoLT.exists_between (h : C.ChronoLT p q) : ∃ r, C.ChronoLT p r ∧
 end Implicit
 
 /-- `I⁺(A) ⊆ J⁺(A)` (O'Neill, p. 402). -/
-theorem chronoFuture_subset_causalFuture (A : Set M) : C.chronoFuture A ⊆ C.causalFuture A :=
+theorem chronoFuture_subset_causalFuture [IsManifold I 1 M]
+    (A : Set M) : C.chronoFuture A ⊆ C.causalFuture A :=
   fun _ ⟨p, hp, h⟩ ↦ ⟨p, hp, h.causalLE⟩
 
 /-- `I⁻(A) ⊆ J⁻(A)`. -/
-theorem chronoPast_subset_causalPast (A : Set M) : C.chronoPast A ⊆ C.causalPast A :=
+theorem chronoPast_subset_causalPast [IsManifold I 1 M]
+    (A : Set M) : C.chronoPast A ⊆ C.causalPast A :=
   fun _ ⟨q, hq, h⟩ ↦ ⟨q, hq, h.causalLE⟩
 
 /-- `A ⊆ J⁺(A)`. -/
@@ -240,15 +278,10 @@ theorem reverse_causalLE_iff : C.reverse.CausalLE p q ↔ C.CausalLE q p := by
   rw [CausalLE, CausalLE, h, Relation.reflTransGen_swap]
 
 /-- Reversal exchanges future and past for `≪`. -/
-theorem reverse_chronoLT_iff : C.reverse.ChronoLT p q ↔ C.ChronoLT q p := by
+theorem reverse_chronoLT_iff [IsManifold I 1 M] : C.reverse.ChronoLT p q ↔ C.ChronoLT q p := by
   have key : ∀ (C : ConeStructure I M) {p q : M}, C.ChronoLT q p → C.reverse.ChronoLT p q := by
     rintro C p q ⟨γ, hγ, rfl, rfl⟩
-    have c₁ := IsPiecewiseConeCurveOn.comp_neg hγ le_rfl
-      (S' := fun x ↦ interior (C.reverse.cone x : Set (TangentSpace I x)))
-      fun x v hv ↦ by rwa [mem_interior_reverse_cone, neg_neg]
-    have c₂ := IsPiecewiseConeCurveOn.comp_mul_add c₁ one_pos (-1) le_rfl
-      (S' := fun x ↦ interior (C.reverse.cone x : Set (TangentSpace I x)))
-      fun x v hv ↦ by rwa [one_smul]
+    have c₂ := IsTimelikeCurveOn.comp_mul_add_of_pos (IsTimelikeCurveOn.comp_neg hγ) one_pos (-1)
     have e : (fun t : ℝ ↦ 1 * t + -1) ⁻¹' (Neg.neg ⁻¹' Icc 0 1) = Icc 0 1 := by
       ext t
       simp only [mem_preimage, mem_Icc]
@@ -267,12 +300,14 @@ theorem reverse_causalPast (A : Set M) : C.reverse.causalPast A = C.causalFuture
   simp only [causalFuture, causalPast, mem_ofPred_eq]
   exact exists_congr fun _ ↦ and_congr_right' C.reverse_causalLE_iff
 
-theorem reverse_chronoFuture (A : Set M) : C.reverse.chronoFuture A = C.chronoPast A := by
+theorem reverse_chronoFuture [IsManifold I 1 M]
+    (A : Set M) : C.reverse.chronoFuture A = C.chronoPast A := by
   ext q
   simp only [chronoFuture, chronoPast, mem_ofPred_eq]
   exact exists_congr fun _ ↦ and_congr_right' C.reverse_chronoLT_iff
 
-theorem reverse_chronoPast (A : Set M) : C.reverse.chronoPast A = C.chronoFuture A := by
+theorem reverse_chronoPast [IsManifold I 1 M]
+    (A : Set M) : C.reverse.chronoPast A = C.chronoFuture A := by
   ext q
   simp only [chronoFuture, chronoPast, mem_ofPred_eq]
   exact exists_congr fun _ ↦ and_congr_right' C.reverse_chronoLT_iff
@@ -418,6 +453,69 @@ theorem _root_.mfderivWithin_subtypeVal_comp {U : TopologicalSpace.Opens M} (γ 
   · exact (mfderivWithin_zero_of_not_mdifferentiableWithinAt (mt h.1 hd)).trans
       (mfderivWithin_zero_of_not_mdifferentiableWithinAt hd).symm
 
+/-- The inverse chart of an open subset is the inverse chart of the manifold. -/
+theorem _root_.TopologicalSpace.Opens.coe_extChartAt_symm (U : TopologicalSpace.Opens M) (x : U)
+    {w : E} (hw : w ∈ (extChartAt I x).target) :
+    ((extChartAt I x).symm w : M) = (extChartAt I (x : M)).symm w := by
+  rw [extChartAt_target] at hw
+  rw [extChartAt_coe_symm, extChartAt_coe_symm]
+  exact (chartAt H (x : M)).subtypeRestr_symm_apply ⟨x⟩ hw.1
+
+/-- The coordinate changes of the tangent bundle of an open subset are those of the manifold. -/
+theorem _root_.TopologicalSpace.Opens.tangentCoordChange_subtype [IsManifold I 1 M]
+    (U : TopologicalSpace.Opens M) {x y z : U} (hz : z ∈ (extChartAt I x).source) :
+    tangentCoordChange I x y z = tangentCoordChange I (x : M) y z := by
+  rw [tangentCoordChange_def, tangentCoordChange_def]
+  refine Filter.EventuallyEq.fderivWithin_eq_of_mem ?_ (extChartAt_target_subset_range x
+    ((extChartAt I x).map_source hz))
+  filter_upwards [extChartAt_target_mem_nhdsWithin' hz] with w hw
+  simp only [Function.comp_apply]
+  rw [TopologicalSpace.Opens.extChartAt_subtype_apply, U.coe_extChartAt_symm x hw]
+
+/-- The timelike cones of the restriction of a cone structure to an open subset are those of the
+cone structure: the tangent bundle of the open subset is open in that of the manifold. -/
+@[simp]
+theorem restrict_timelike [IsManifold I 1 M] (U : TopologicalSpace.Opens M) :
+    (C.restrict U).timelike = C.timelike.restrict U := by
+  ext x v
+  refine (mem_timelike_cone (C.restrict U)).trans (Iff.trans ?_
+    (mem_timelike_cone C (x := (x : M)) (v := v)).symm)
+  set eU := trivializationAt E (TangentSpace I) x
+  set e := trivializationAt E (TangentSpace I) (x : M)
+  have hxU : x ∈ eU.baseSet := mem_baseSet_trivializationAt E _ x
+  have hx : (x : M) ∈ e.baseSet := mem_baseSet_trivializationAt E _ (x : M)
+  have hU : ∀ y ∈ eU.baseSet, ∀ u : E, eU.toOpenPartialHomeomorph.symm (y, u) ∈
+      (C.restrict U).totalSet ↔ tangentCoordChange I x y y u ∈ C.cone (y : M) := fun y hy u ↦ by
+    rw [← eU.mk_symm hy, mem_totalSet, ← Bundle.Trivialization.symmL_apply (R := ℝ) eU hy u,
+      TangentBundle.symmL_trivializationAt_eq_core hy]
+    exact Iff.rfl
+  have hM : ∀ y ∈ e.baseSet, ∀ u : E, e.toOpenPartialHomeomorph.symm (y, u) ∈ C.totalSet ↔
+      tangentCoordChange I (x : M) y y u ∈ C.cone y := fun y hy u ↦ by
+    rw [← e.mk_symm hy, mem_totalSet, ← Bundle.Trivialization.symmL_apply (R := ℝ) e hy u,
+      TangentBundle.symmL_trivializationAt_eq_core hy]
+    exact Iff.rfl
+  have hvU : eU ⟨x, v⟩ = ((x, (v : E)) : U × E) :=
+    Prod.ext rfl (tangentCoordChange_self (I := I) (mem_extChartAt_source x))
+  have hv : e ⟨(x : M), v⟩ = (((x : M), (v : E)) : M × E) :=
+    Prod.ext rfl (tangentCoordChange_self (I := I) (mem_extChartAt_source (x : M)))
+  rw [eU.mem_interior_iff (eU.mem_source.2 hxU), e.mem_interior_iff (e.mem_source.2 hx), hvU, hv]
+  have hN : 𝓝 (((x : M), (v : E)) : M × E) =
+      Filter.map (Prod.map ((↑) : U → M) (id : E → E)) (𝓝 ((x, (v : E)) : U × E)) :=
+    ((U.isOpenEmbedding'.prodMap .id).map_nhds_eq (x, (v : E))).symm
+  rw [hN, Filter.eventually_map]
+  refine Filter.eventually_congr ?_
+  filter_upwards [(continuous_fst.tendsto (x, v)).eventually (eU.open_baseSet.mem_nhds hxU)]
+    with p hp
+  have hp' : (p.1 : M) ∈ e.baseSet :=
+    (Set.ext_iff.1 ((chartAt H (x : M)).subtypeRestr_source ⟨x⟩) p.1).1 hp
+  rw [hU p.1 hp p.2, Prod.map_apply, id_eq, hM _ hp' p.2,
+    U.tangentCoordChange_subtype (by rwa [extChartAt_source])]
+
+theorem Narrower.restrict [IsManifold I 1 M] {C' : ConeStructure I M} (h : C.Narrower C')
+    (U : TopologicalSpace.Opens M) : (C.restrict U).Narrower (C'.restrict U) := fun x _ hv ↦ by
+  rw [SetLike.mem_coe, restrict_timelike]
+  exact h x hv
+
 section Implicit
 
 variable {C}
@@ -467,11 +565,13 @@ theorem _root_.IsPiecewiseConeCurveOn.subtypeVal {U : TopologicalSpace.Opens M} 
   exact (congrArg (· ∈ S (γ t : M)) heq).mpr hv
 
 /-- The intrinsic `≪` of an open subset implies that of the manifold (O'Neill, p. 402). -/
-theorem ChronoLT.of_restrict {U : TopologicalSpace.Opens M} {p q : U}
+theorem ChronoLT.of_restrict [IsManifold I 1 M] {U : TopologicalSpace.Opens M} {p q : U}
     (h : (C.restrict U).ChronoLT p q) : C.ChronoLT p q := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   exact ⟨_, IsPiecewiseConeCurveOn.subtypeVal
-    (S := fun y : M ↦ interior (C.cone y : Set (TangentSpace I y))) hγ, rfl, rfl⟩
+    (S := fun y : M ↦ (C.timelike.cone y : Set (TangentSpace I y)))
+    (IsPiecewiseConeCurveOn.mono_set hγ fun x ↦
+      SetLike.coe_subset_coe.2 ((C.restrict_timelike U).le x)), rfl, rfl⟩
 
 end Implicit
 
@@ -489,7 +589,8 @@ theorem CausalLE.mono_cone (h : C.CausalLE p q) (hC : C ≤ C') : C'.CausalLE p 
   Relation.ReflTransGen.mono (fun a b (h' : C.CausalPrec a b) ↦ h'.mono_cone hC) p q h
 
 /-- Wider cones have a larger chronological relation. -/
-theorem ChronoLT.mono_cone (h : C.ChronoLT p q) (hC : C ≤ C') : C'.ChronoLT p q :=
+theorem ChronoLT.mono_cone [IsManifold I 1 M]
+    (h : C.ChronoLT p q) (hC : C ≤ C') : C'.ChronoLT p q :=
   h.imp fun _ hγ ↦ ⟨hγ.1.mono_cone hC, hγ.2⟩
 
 end Implicit
@@ -509,8 +610,8 @@ theorem causalLE_bot_iff : (⊥ : ConeStructure I M).CausalLE p q ↔ p = q := b
   exact or_iff_left not_causalPrec_bot
 
 /-- The empty cone structure has no timelike curve. -/
-theorem not_chronoLT_bot : ¬ (⊥ : ConeStructure I M).ChronoLT p q :=
-  fun h ↦ by simpa using h.nonempty_interior_cone_right
+theorem not_chronoLT_bot [IsManifold I 1 M] : ¬ (⊥ : ConeStructure I M).ChronoLT p q :=
+  fun h ↦ by simpa using h.nonempty_timelike_cone_right
 
 /-! ### Causal paths -/
 
@@ -541,15 +642,17 @@ theorem mem_causalPast {A : Set M} : p ∈ C.causalPast A ↔ ∃ q ∈ A, C.Cau
   Iff.rfl
 
 @[simp]
-theorem mem_chronoFuture {A : Set M} : q ∈ C.chronoFuture A ↔ ∃ p ∈ A, C.ChronoLT p q :=
+theorem mem_chronoFuture [IsManifold I 1 M]
+    {A : Set M} : q ∈ C.chronoFuture A ↔ ∃ p ∈ A, C.ChronoLT p q :=
   Iff.rfl
 
 @[simp]
-theorem mem_chronoPast {A : Set M} : p ∈ C.chronoPast A ↔ ∃ q ∈ A, C.ChronoLT p q :=
+theorem mem_chronoPast [IsManifold I 1 M]
+    {A : Set M} : p ∈ C.chronoPast A ↔ ∃ q ∈ A, C.ChronoLT p q :=
   Iff.rfl
 
 @[simp]
-theorem mem_horismosFuture {A : Set M} :
+theorem mem_horismosFuture [IsManifold I 1 M] {A : Set M} :
     q ∈ C.horismosFuture A ↔ q ∈ C.causalFuture A ∧ q ∉ C.chronoFuture A :=
   Iff.rfl
 
@@ -563,13 +666,15 @@ theorem mem_causalFuture_singleton : q ∈ C.causalFuture {p} ↔ C.CausalLE p q
 theorem mem_causalPast_singleton : p ∈ C.causalPast {q} ↔ C.CausalLE p q := by
   simp
 
-theorem mem_chronoFuture_singleton : q ∈ C.chronoFuture {p} ↔ C.ChronoLT p q := by
+theorem mem_chronoFuture_singleton [IsManifold I 1 M]
+    : q ∈ C.chronoFuture {p} ↔ C.ChronoLT p q := by
   simp
 
-theorem mem_chronoPast_singleton : p ∈ C.chronoPast {q} ↔ C.ChronoLT p q := by
+theorem mem_chronoPast_singleton [IsManifold I 1 M] : p ∈ C.chronoPast {q} ↔ C.ChronoLT p q := by
   simp
 
-theorem mem_horismosFuture_singleton : q ∈ C.horismosFuture {p} ↔ C.Horismos p q := by
+theorem mem_horismosFuture_singleton [IsManifold I 1 M]
+    : q ∈ C.horismosFuture {p} ↔ C.Horismos p q := by
   simp [Horismos]
 
 /-- `J⁺(A)` is the union of the `J⁺(p)`, `p ∈ A` (O'Neill, p. 402). -/
@@ -582,11 +687,13 @@ theorem causalPast_eq_biUnion (A : Set M) : C.causalPast A = ⋃ q ∈ A, C.caus
   simp
 
 /-- `I⁺(A)` is the union of the `I⁺(p)`, `p ∈ A` (O'Neill, p. 402). -/
-theorem chronoFuture_eq_biUnion (A : Set M) : C.chronoFuture A = ⋃ p ∈ A, C.chronoFuture {p} := by
+theorem chronoFuture_eq_biUnion [IsManifold I 1 M]
+    (A : Set M) : C.chronoFuture A = ⋃ p ∈ A, C.chronoFuture {p} := by
   ext q
   simp
 
-theorem chronoPast_eq_biUnion (A : Set M) : C.chronoPast A = ⋃ q ∈ A, C.chronoPast {q} := by
+theorem chronoPast_eq_biUnion [IsManifold I 1 M]
+    (A : Set M) : C.chronoPast A = ⋃ q ∈ A, C.chronoPast {q} := by
   ext p
   simp
 
@@ -599,11 +706,13 @@ theorem causalPast_mono {A B : Set M} (h : A ⊆ B) : C.causalPast A ⊆ C.causa
   fun _ ⟨q, hq, hpq⟩ ↦ ⟨q, h hq, hpq⟩
 
 @[gcongr]
-theorem chronoFuture_mono {A B : Set M} (h : A ⊆ B) : C.chronoFuture A ⊆ C.chronoFuture B :=
+theorem chronoFuture_mono [IsManifold I 1 M]
+    {A B : Set M} (h : A ⊆ B) : C.chronoFuture A ⊆ C.chronoFuture B :=
   fun _ ⟨p, hp, hpq⟩ ↦ ⟨p, h hp, hpq⟩
 
 @[gcongr]
-theorem chronoPast_mono {A B : Set M} (h : A ⊆ B) : C.chronoPast A ⊆ C.chronoPast B :=
+theorem chronoPast_mono [IsManifold I 1 M]
+    {A B : Set M} (h : A ⊆ B) : C.chronoPast A ⊆ C.chronoPast B :=
   fun _ ⟨q, hq, hpq⟩ ↦ ⟨q, h hq, hpq⟩
 
 @[simp]
@@ -617,12 +726,12 @@ theorem causalPast_empty : C.causalPast ∅ = ∅ := by
   simp
 
 @[simp]
-theorem chronoFuture_empty : C.chronoFuture ∅ = ∅ := by
+theorem chronoFuture_empty [IsManifold I 1 M] : C.chronoFuture ∅ = ∅ := by
   ext
   simp
 
 @[simp]
-theorem chronoPast_empty : C.chronoPast ∅ = ∅ := by
+theorem chronoPast_empty [IsManifold I 1 M] : C.chronoPast ∅ = ∅ := by
   ext
   simp
 
@@ -644,12 +753,12 @@ theorem causalPast_union (A B : Set M) :
   ext
   simp [or_and_right, exists_or]
 
-theorem chronoFuture_union (A B : Set M) :
+theorem chronoFuture_union [IsManifold I 1 M] (A B : Set M) :
     C.chronoFuture (A ∪ B) = C.chronoFuture A ∪ C.chronoFuture B := by
   ext
   simp [or_and_right, exists_or]
 
-theorem chronoPast_union (A B : Set M) :
+theorem chronoPast_union [IsManifold I 1 M] (A B : Set M) :
     C.chronoPast (A ∪ B) = C.chronoPast A ∪ C.chronoPast B := by
   ext
   simp [or_and_right, exists_or]
@@ -668,7 +777,7 @@ theorem causalPast_causalPast (A : Set M) : C.causalPast (C.causalPast A) = C.ca
 
 /-- `I⁺(I⁺(A)) = I⁺(A)` (O'Neill, Corollary 14.1): `≪` is transitive and has points in between. -/
 @[simp]
-theorem chronoFuture_chronoFuture (A : Set M) :
+theorem chronoFuture_chronoFuture [IsManifold I 1 M] (A : Set M) :
     C.chronoFuture (C.chronoFuture A) = C.chronoFuture A := by
   refine Subset.antisymm ?_ fun _ ⟨p, hp, hpr⟩ ↦ ?_
   · rintro r ⟨q, ⟨p, hp, hpq⟩, hqr⟩
@@ -677,7 +786,8 @@ theorem chronoFuture_chronoFuture (A : Set M) :
     exact ⟨q, ⟨p, hp, hpq⟩, hqr⟩
 
 @[simp]
-theorem chronoPast_chronoPast (A : Set M) : C.chronoPast (C.chronoPast A) = C.chronoPast A := by
+theorem chronoPast_chronoPast [IsManifold I 1 M]
+    (A : Set M) : C.chronoPast (C.chronoPast A) = C.chronoPast A := by
   simpa only [reverse_chronoFuture] using C.reverse.chronoFuture_chronoFuture A
 
 section Implicit
@@ -691,11 +801,12 @@ theorem causalFuture_mono_cone (hC : C ≤ C') (A : Set M) :
 theorem causalPast_mono_cone (hC : C ≤ C') (A : Set M) : C.causalPast A ⊆ C'.causalPast A :=
   fun _ ⟨q, hq, h⟩ ↦ ⟨q, hq, h.mono_cone hC⟩
 
-theorem chronoFuture_mono_cone (hC : C ≤ C') (A : Set M) :
+theorem chronoFuture_mono_cone [IsManifold I 1 M] (hC : C ≤ C') (A : Set M) :
     C.chronoFuture A ⊆ C'.chronoFuture A :=
   fun _ ⟨p, hp, h⟩ ↦ ⟨p, hp, h.mono_cone hC⟩
 
-theorem chronoPast_mono_cone (hC : C ≤ C') (A : Set M) : C.chronoPast A ⊆ C'.chronoPast A :=
+theorem chronoPast_mono_cone [IsManifold I 1 M]
+    (hC : C ≤ C') (A : Set M) : C.chronoPast A ⊆ C'.chronoPast A :=
   fun _ ⟨q, hq, h⟩ ↦ ⟨q, hq, h.mono_cone hC⟩
 
 theorem diamond_mono_cone (hC : C ≤ C') : C.diamond p q ⊆ C'.diamond p q :=
@@ -714,11 +825,11 @@ theorem causalPast_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
   fun _ ⟨q, hq, h⟩ ↦ ⟨q, ⟨q, hq, rfl⟩, h.of_restrict⟩
 
 /-- `I⁺(A, U) ⊆ I⁺(A) ∩ U` (O'Neill, p. 403). -/
-theorem chronoFuture_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+theorem chronoFuture_restrict_subset [IsManifold I 1 M] {U : TopologicalSpace.Opens M} (A : Set U) :
     (C.restrict U).chronoFuture A ⊆ Subtype.val ⁻¹' C.chronoFuture (Subtype.val '' A) :=
   fun _ ⟨p, hp, h⟩ ↦ ⟨p, ⟨p, hp, rfl⟩, h.of_restrict⟩
 
-theorem chronoPast_restrict_subset {U : TopologicalSpace.Opens M} (A : Set U) :
+theorem chronoPast_restrict_subset [IsManifold I 1 M] {U : TopologicalSpace.Opens M} (A : Set U) :
     (C.restrict U).chronoPast A ⊆ Subtype.val ⁻¹' C.chronoPast (Subtype.val '' A) :=
   fun _ ⟨q, hq, h⟩ ↦ ⟨q, ⟨q, hq, rfl⟩, h.of_restrict⟩
 
@@ -753,81 +864,87 @@ theorem reverse_diamond : C.reverse.diamond p q = C.diamond q p := by
 
 /-! ### The horismos -/
 
-theorem horismos_iff : C.Horismos p q ↔ C.CausalLE p q ∧ ¬ C.ChronoLT p q :=
+theorem horismos_iff [IsManifold I 1 M] : C.Horismos p q ↔ C.CausalLE p q ∧ ¬ C.ChronoLT p q :=
   Iff.rfl
 
-theorem Horismos.causalLE {C : ConeStructure I M} (h : C.Horismos p q) : C.CausalLE p q :=
+theorem Horismos.causalLE [IsManifold I 1 M]
+    {C : ConeStructure I M} (h : C.Horismos p q) : C.CausalLE p q :=
   h.1
 
-theorem Horismos.not_chronoLT {C : ConeStructure I M} (h : C.Horismos p q) : ¬ C.ChronoLT p q :=
+theorem Horismos.not_chronoLT [IsManifold I 1 M]
+    {C : ConeStructure I M} (h : C.Horismos p q) : ¬ C.ChronoLT p q :=
   h.2
 
 /-- A point is in its own horismos iff no closed timelike curve passes through it. -/
-theorem horismos_self_iff : C.Horismos p p ↔ ¬ C.ChronoLT p p :=
+theorem horismos_self_iff [IsManifold I 1 M] : C.Horismos p p ↔ ¬ C.ChronoLT p p :=
   and_iff_right (C.causalLE_refl p)
 
-theorem reverse_horismos_iff : C.reverse.Horismos p q ↔ C.Horismos q p :=
+theorem reverse_horismos_iff [IsManifold I 1 M] : C.reverse.Horismos p q ↔ C.Horismos q p :=
   and_congr C.reverse_causalLE_iff (not_congr C.reverse_chronoLT_iff)
 
-theorem horismosFuture_subset_causalFuture (A : Set M) : C.horismosFuture A ⊆ C.causalFuture A :=
+theorem horismosFuture_subset_causalFuture [IsManifold I 1 M]
+    (A : Set M) : C.horismosFuture A ⊆ C.causalFuture A :=
   sdiff_subset
 
-theorem disjoint_horismosFuture_chronoFuture (A : Set M) :
+theorem disjoint_horismosFuture_chronoFuture [IsManifold I 1 M] (A : Set M) :
     Disjoint (C.horismosFuture A) (C.chronoFuture A) :=
   disjoint_sdiff_left
 
 @[simp]
-theorem horismosFuture_empty : C.horismosFuture ∅ = ∅ := by
+theorem horismosFuture_empty [IsManifold I 1 M] : C.horismosFuture ∅ = ∅ := by
   ext
   simp
 
 /-- The horismos past `E⁻(A) = J⁻(A) \ I⁻(A)` is the future horismos of the reversed structure. -/
-theorem reverse_horismosFuture (A : Set M) :
+theorem reverse_horismosFuture [IsManifold I 1 M] (A : Set M) :
     C.reverse.horismosFuture A = C.causalPast A \ C.chronoPast A := by
   rw [horismosFuture, reverse_causalFuture, reverse_chronoFuture]
 
 /-! ### Achronal sets -/
 
-theorem isAchronal_iff_disjoint {A : Set M} : C.IsAchronal A ↔ Disjoint A (C.chronoFuture A) := by
+theorem isAchronal_iff_disjoint [IsManifold I 1 M]
+    {A : Set M} : C.IsAchronal A ↔ Disjoint A (C.chronoFuture A) := by
   rw [Set.disjoint_left]
   exact ⟨fun h q hq ⟨p, hp, hpq⟩ ↦ h p hp q hq hpq, fun h p hp q hq hpq ↦ h hq ⟨p, hp, hpq⟩⟩
 
 /-- `A ⊆ E⁺(A)` iff `A` is achronal (O'Neill, text before Definition 14.59). -/
-theorem subset_horismosFuture_iff {A : Set M} : A ⊆ C.horismosFuture A ↔ C.IsAchronal A :=
+theorem subset_horismosFuture_iff [IsManifold I 1 M]
+    {A : Set M} : A ⊆ C.horismosFuture A ↔ C.IsAchronal A :=
   ⟨fun h p hp _ hq hpq ↦ (h hq).2 ⟨p, hp, hpq⟩,
     fun h p hp ↦ ⟨C.subset_causalFuture A hp, fun ⟨q, hq, hqp⟩ ↦ h q hq p hp hqp⟩⟩
 
 @[simp]
-theorem isAchronal_empty : C.IsAchronal ∅ :=
+theorem isAchronal_empty [IsManifold I 1 M] : C.IsAchronal ∅ :=
   fun _ hp ↦ hp.elim
 
 @[simp]
-theorem isAchronal_singleton_iff : C.IsAchronal {p} ↔ ¬ C.ChronoLT p p := by
+theorem isAchronal_singleton_iff [IsManifold I 1 M] : C.IsAchronal {p} ↔ ¬ C.ChronoLT p p := by
   refine ⟨fun h ↦ h p rfl p rfl, fun h ↦ ?_⟩
   rintro _ rfl _ rfl
   exact h
 
 @[simp]
-theorem isAchronal_reverse_iff {A : Set M} : C.reverse.IsAchronal A ↔ C.IsAchronal A :=
+theorem isAchronal_reverse_iff [IsManifold I 1 M]
+    {A : Set M} : C.reverse.IsAchronal A ↔ C.IsAchronal A :=
   ⟨fun h p hp q hq hpq ↦ h q hq p hp (C.reverse_chronoLT_iff.2 hpq),
     fun h p hp q hq hpq ↦ h q hq p hp (C.reverse_chronoLT_iff.1 hpq)⟩
 
-theorem isAchronal_bot (A : Set M) : (⊥ : ConeStructure I M).IsAchronal A :=
+theorem isAchronal_bot [IsManifold I 1 M] (A : Set M) : (⊥ : ConeStructure I M).IsAchronal A :=
   fun _ _ _ _ h ↦ not_chronoLT_bot h
 
 section Implicit
 
 variable {C} {C' : ConeStructure I M} {A B : Set M}
 
-theorem IsAchronal.mono (h : C.IsAchronal A) (hB : B ⊆ A) : C.IsAchronal B :=
+theorem IsAchronal.mono [IsManifold I 1 M] (h : C.IsAchronal A) (hB : B ⊆ A) : C.IsAchronal B :=
   fun p hp q hq ↦ h p (hB hp) q (hB hq)
 
 /-- A set achronal for wider cones is achronal. -/
-theorem IsAchronal.of_le (h : C'.IsAchronal A) (hC : C ≤ C') : C.IsAchronal A :=
+theorem IsAchronal.of_le [IsManifold I 1 M] (h : C'.IsAchronal A) (hC : C ≤ C') : C.IsAchronal A :=
   fun p hp q hq hpq ↦ h p hp q hq (hpq.mono_cone hC)
 
 /-- A set achronal in the manifold is achronal in every open subset containing it. -/
-theorem IsAchronal.restrict {U : TopologicalSpace.Opens M} {A : Set U}
+theorem IsAchronal.restrict [IsManifold I 1 M] {U : TopologicalSpace.Opens M} {A : Set U}
     (h : C.IsAchronal (Subtype.val '' A)) : (C.restrict U).IsAchronal A :=
   fun p hp q hq hpq ↦ h p ⟨p, hp, rfl⟩ q ⟨q, hq, rfl⟩ hpq.of_restrict
 
@@ -867,6 +984,7 @@ theorem const_chronoLT {p q : F} (h : q - p ∈ interior (K : Set F)) :
     hs.contMDiffOn le_rfl fun c d _ hsub t ht ↦ ?_, by simp, by simp⟩
   rw [velocityWithin_model_space, (hasDerivAt_add_smul_sub p q t).hasDerivWithinAt.derivWithin
     (uniqueDiffOn_Icc zero_lt_one t (hsub ht))]
+  rw [coe_const_timelike_cone]
   exact h
 
 end Const

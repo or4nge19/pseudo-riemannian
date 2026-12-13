@@ -50,10 +50,10 @@ theorem timelike_time : IsTimelike ((1, 0) : P) := by
   norm_num
 
 /-- A timelike endpoint gives its sharp proper-time bound for every competing causal curve. -/
-example {γ : ℝ → P} {a b : ℝ}
-    (h : IsFutureCausalCurve I (fun _ ↦ (1, 0)) γ a b)
+example {γ : ℝ → P} {a b : ℝ} (hab : a < b) (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
+    (h : ∀ s ∈ Icc a b, IsFutureCausal ((1, 0) : P) (velocity I γ s).2)
     (ha : γ a = (0, 0)) (hb : γ b = (2, 0)) : lorentzianLength I γ a b ≤ 2 := by
-  have hle := h.lorentzianLength_le_lineMap coindex_plane timelike_time
+  have hle := lorentzianLength_le_lineMap coindex_plane timelike_time hab hγ h
   rw [lorentzianLength_lineMap, ha, hb] at hle
   change lorentzianLength I γ a b ≤ √((2 - 0) * (2 - 0) - (0 - 0) * (0 - 0)) at hle
   norm_num at hle ⊢
@@ -61,19 +61,20 @@ example {γ : ℝ → P} {a b : ℝ}
   exact hle
 
 /-- Null-separated endpoints force zero length; they are not excluded by an extra hypothesis. -/
-example {γ : ℝ → P} {a b : ℝ}
-    (h : IsFutureCausalCurve I (fun _ ↦ (1, 0)) γ a b)
+example {γ : ℝ → P} {a b : ℝ} (hab : a < b) (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
+    (h : ∀ s ∈ Icc a b, IsFutureCausal ((1, 0) : P) (velocity I γ s).2)
     (ha : γ a = (0, 0)) (hb : γ b = (1, 1)) : lorentzianLength I γ a b = 0 := by
-  have hle := h.lorentzianLength_le_lineMap coindex_plane timelike_time
+  have hle := lorentzianLength_le_lineMap coindex_plane timelike_time hab hγ h
   rw [lorentzianLength_lineMap, ha, hb] at hle
   change lorentzianLength I γ a b ≤ √((1 - 0) * (1 - 0) - (1 - 0) * (1 - 0)) at hle
   norm_num at hle
-  exact le_antisymm hle (lorentzianLength_nonneg γ h.1.le)
+  exact le_antisymm hle (lorentzianLength_nonneg γ hab.le)
 
 /-- The non-straight curve `(2s, s(1-s))` has future timelike velocity on `[0,1]`. -/
-theorem bent_timelike :
-    IsFutureTimelikeCurve I (fun _ ↦ (1, 0)) (fun s : ℝ ↦ (2 * s, s * (1 - s))) 0 1 := by
-  refine ⟨zero_lt_one, (by fun_prop : ContDiff ℝ 1 _).contMDiff, fun s hs ↦ ?_⟩
+theorem bent_timelike : ∀ s ∈ Icc (0 : ℝ) 1,
+    IsFutureTimelike (E := TangentSpace I ((2 * s, s * (1 - s)) : P)) ((1, 0) : P)
+      (velocity I (fun s : ℝ ↦ (2 * s, s * (1 - s))) s).2 := by
+  intro s hs
   have hd : HasDerivAt (fun s : ℝ ↦ (2 * s, s * (1 - s))) (2, 1 - 2 * s) s := by
     have h₁ : HasDerivAt (fun s : ℝ ↦ s * (1 - s)) (1 - 2 * s) s := by
       convert (hasDerivAt_id s).mul ((hasDerivAt_id s).const_sub 1) using 1 <;>
@@ -95,8 +96,9 @@ theorem bent_timelike :
 
 example :
     lorentzianLength I (fun s : ℝ ↦ (2 * s, s * (1 - s))) 0 1 ≤ 2 := by
-  have h :=
-    bent_timelike.isFutureCausalCurve.lorentzianLength_le_lineMap coindex_plane timelike_time
+  have h := lorentzianLength_le_lineMap coindex_plane timelike_time zero_lt_one
+    (by fun_prop : ContDiff ℝ 1 fun s : ℝ ↦ ((2 * s, s * (1 - s)) : P)).contMDiff
+    fun s hs ↦ (bent_timelike s hs).isFutureCausal
   rw [lorentzianLength_lineMap] at h
   change lorentzianLength I (fun s : ℝ ↦ (2 * s, s * (1 - s))) 0 1 ≤
     √((2 * 1 - 2 * 0) * (2 * 1 - 2 * 0) -
