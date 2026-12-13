@@ -28,8 +28,8 @@ the point end, and those to the point start, in the closure of its chronological
 past, in the manifold (`isCausallyPlain_iff_forall_nhds`). The closures are those of the manifold,
 so this is endpoint approximation, not locality. The restriction-local statement is that
 plainness of the restrictions to the sets of an open cover gives plainness
-(`isCausallyPlain_of_forall_restrict`, Minguzzi, Theorem 2.8); its converse is not claimed here
-(Minguzzi proves it for strongly causal cone structures). Lipschitz metrics are causally plain
+(`isCausallyPlain_of_forall_restrict`, Minguzzi, Theorem 2.8). That small open sets inherit
+plainness is not claimed here (Minguzzi proves it for strongly causal cone structures). Lipschitz metrics are causally plain
 (`PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure_of_locallyLipschitz`). Every
 constant cone structure with open cones of nonempty interior is causally plain
 (`const_isCausallyPlain`), so push-up holds in Minkowski space.

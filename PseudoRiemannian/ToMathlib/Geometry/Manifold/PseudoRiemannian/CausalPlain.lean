@@ -50,10 +50,9 @@ past, and the past half of plainness fails.
   `PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure`: Lipschitz and `C¹` metrics
   are causally plain (Chruściel–Grant, Corollary 1.17 and Theorem 1.20 (ii)).
 
-Beats Chruściel–Grant's Corollary 1.17 (`C¹` manifold, metric Lipschitz in a cylindrical chart)
-by asking Lipschitz continuity only at the centre of each chart of a `C¹` atlas, in any dimension,
-with a model with corners and a manifold without boundary points, and Minguzzi's Theorem 2.6 by
-deriving the timelike approximation from the metric instead of from a Lipschitz cone structure.
+The hypothesis is Lipschitz continuity of the components near the centre of the chart at each
+point, for a `C¹` atlas, in any dimension and for a model with corners; the conclusion is
+endpoint approximation (`ConeStructure.IsCausallyPlain`).
 
 ## References
 
@@ -147,8 +146,9 @@ theorem LipschitzOnWith.abs_apply_apply_sub_le {G : E → E →L[ℝ] E →L[ℝ
     _ ≤ K * ‖p - q‖ * ‖a‖ * ‖b‖ := by gcongr
 
 /-- **The margin of the exponential push.** At `p = q + d • e₀`, a velocity `a` causal at `q`,
-with `c ‖a‖ ≤ G_{z₀} a e₀`, pushed by `d' • e₀` with `d' ≥ L d` and `d' ≥ L ε`, is timelike at `p`
-with margins `c₀ (L ε)²` and `c₀ L ε`, provided `K ‖e₀‖ ‖a‖ ≤ c L` and `K r ‖e₀‖ ≤ c / 2`. -/
+with `c ‖a‖ ≤ G_{z₀} a e₀`, pushed by `d' • e₀` with `d' ≥ L d` and `d' ≥ L ε`, satisfies
+`G_p ≥ c₀ (L ε)²` and `G_p (·, e₀) ≥ c₀ L ε`, provided `‖a‖ ≤ S`, `K ‖e₀‖ S ≤ c L` and
+`K r ‖e₀‖ ≤ c / 2`; the bounds are strict margins when `L ε > 0`. -/
 theorem le_apply_add_smul_of_lipschitzOnWith {G : E → E →L[ℝ] E →L[ℝ] ℝ} {z₀ e₀ p q a : E}
     {r c c₀ S L ε d d' : ℝ} {K : ℝ≥0} (hG : LipschitzOnWith K G (closedBall z₀ r))
     (hKr : K * r * ‖e₀‖ ≤ c / 2) (hLc : K * ‖e₀‖ * S ≤ c * L) (hp : p ∈ closedBall z₀ r)
@@ -334,7 +334,8 @@ theorem eventually_rel_add_smul_of_lipschitzOnWith {G : E → E →L[ℝ] E →L
     rw [hLdef, mul_add, h, mul_one]
     linarith
   have hexpL : 0 < Real.exp L - 1 := by linarith [Real.add_one_lt_exp hL.ne']
-  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < r / (2 * (‖e₀‖ + 1)) by positivity)] with ε' hε'
+  have hr' : (0 : ℝ) < r / (2 * (‖e₀‖ + 1)) := by positivity
+  filter_upwards [Ioo_mem_nhdsGT hr'] with ε' hε'
   have hε'A : ε' * ‖e₀‖ < r / 2 := by
     have h := hε'.2
     rw [lt_div_iff₀ (by positivity)] at h

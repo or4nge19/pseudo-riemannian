@@ -95,7 +95,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable (I M) in
 /-- A *time orientation* (O'Neill, Ch. 5, before Lemma 5.32): a timecone at every point, given near
 every point by the timecones of a continuous timelike vector field. The notion is Lorentzian: in
-other signatures the structure is still inhabited, but its cones are not those of the metric (on the
+other signatures the structure may be inhabited, but its cones are not those of the metric (on the
 Euclidean plane the constant fields `e₁` and `e₂` give two different half-planes), so every theorem
 about time orientations as cones assumes `[IsLorentzian I M]`. -/
 @[ext]
@@ -519,7 +519,7 @@ theorem eq_or_eq_neg [PreconnectedSpace M] : o' = o ∨ o' = -o := by
 
 /-- **A connected time-orientable Lorentzian manifold with a continuous metric has exactly two time
 orientations** (O'Neill, Ch. 5, after Lemma 5.32). Connectedness is forced: each component can be
-oriented independently, and the two half-lines of `ℝ \ {0}` carry four time orientations
+oriented independently, and the two half-lines of `ℝ \ {0}` carry four distinct time orientations
 (`Counterexample.TimeOrientationComponents.not_card_eq_two`). -/
 theorem card_eq_two [ConnectedSpace M] (h : IsTimeOrientable I M) :
     Nat.card (TimeOrientation I M) = 2 := by
