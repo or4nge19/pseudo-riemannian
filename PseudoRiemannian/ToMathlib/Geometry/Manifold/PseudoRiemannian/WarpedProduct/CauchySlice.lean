@@ -6,6 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.CausalCut
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Ladder
 public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
 
 /-! # Maximal causal chains of round Robertson–Walker spacetimes
@@ -220,5 +222,126 @@ theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : S
     · rw [he]
     · exact (hc.1 hy hv he).resolve_right fun h' ↦
         (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h' (Ne.symm he)).not_ge huv
+
+section Cauchy
+
+open Filter
+
+/-- The cone structure is causal: distinct causally related events are strictly ordered in
+cosmic time. -/
+theorem isCausal : C.IsCausal :=
+  C.isCausal_iff_antisymm.2 fun p q hpq hqp ↦ by
+    by_contra hne
+    exact lt_asymm (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hpq hne)
+      (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hqp (Ne.symm hne))
+
+/-- Cosmic time strictly increases along a timelike curve. -/
+theorem lt_of_isTimelikeCurveOn {γ : ℝ → J × S} {s : Set ℝ} (hγ : C.IsTimelikeCurveOn γ s)
+    {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) : (γ a).1 < (γ b).1 := by
+  have h := (hγ.chronoLT_of_lt ha hb hab).causalPrec
+  refine lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE fun he ↦ ?_
+  rw [he] at h
+  exact isCausal hW hη hηC hJ hr hC _ h
+
+/-- Along a future inextendible timelike curve, cosmic time leaves every slice behind: a curve
+whose time stays below `t` has increasing time with a limit in `J`, and its angular part is Cauchy
+since its angular speed is at most one in conformal time; so it has a future endpoint. -/
+theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
+    (hγ : C.IsTimelikeCurveOn γ s) (hf : IsFutureInextendibleOn γ s) (t : J) :
+    ∃ u ∈ s, t ≤ (γ u).1 := by
+  have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
+      rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
+  by_contra hno
+  push Not at hno
+  obtain ⟨u₀, hu₀⟩ := IsFutureInextendibleIn.nonempty hf ⟨γ 0, trivial⟩
+  have : Nonempty s := ⟨⟨u₀, hu₀⟩⟩
+  have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
+    (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
+      (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
+      fun h ↦ (lt_of_isTimelikeCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+  have hbdd : BddAbove (range fun u : s ↦ ((γ u).1 : ℝ)) :=
+    ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
+  have hτ := tendsto_atTop_ciSup hτm hbdd
+  set T := ⨆ u : s, ((γ u).1 : ℝ)
+  have hT : T ∈ (J : Set ℝ) := (convex_iff_ordConnected.1 hJ).out (γ u₀).1.2 t.2
+    ⟨le_ciSup hbdd ⟨u₀, hu₀⟩, ciSup_le fun u ↦ (hno u u.2).le⟩
+  have hηT : Tendsto (fun u : s ↦ η (γ u).1) atTop (𝓝 (η T)) :=
+    (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
+  have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
+    (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
+      (hγ.isCausalCurveOn.causalLE_of_le u.2 v.2 huv))
+  have hcauchy : CauchySeq fun u : s ↦ (γ u).2 := by
+    refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
+    have hc := hηT.cauchySeq
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hc ε hε
+    refine ⟨N, fun u hu ↦ ?_⟩
+    have h := hN u hu
+    rw [Real.dist_eq] at h
+    rw [dist_comm]
+    exact (hangle N u hu).trans_lt ((le_abs_self _).trans_lt h)
+  have : CompleteSpace S := (Metric.isClosed_sphere).completeSpace_coe
+  obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete hcauchy
+  exact hf (⟨T, hT⟩, x) trivial ((tendsto_subtype_rng.2 hτ).prodMk_nhds hx)
+
+/-- Along a past inextendible timelike curve, cosmic time comes from before every slice. -/
+theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
+    (hγ : C.IsTimelikeCurveOn γ s) (hp : IsPastInextendibleOn γ s) (t : J) :
+    ∃ u ∈ s, (γ u).1 ≤ t := by
+  have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
+      rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
+  by_contra hno
+  push Not at hno
+  obtain ⟨u₀, hu₀⟩ := IsPastInextendibleIn.nonempty hp ⟨γ 0, trivial⟩
+  have : Nonempty s := ⟨⟨u₀, hu₀⟩⟩
+  have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
+    (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
+      (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
+      fun h ↦ (lt_of_isTimelikeCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+  have hbdd : BddBelow (range fun u : s ↦ ((γ u).1 : ℝ)) :=
+    ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
+  have hτ := tendsto_atBot_ciInf hτm hbdd
+  set T := ⨅ u : s, ((γ u).1 : ℝ)
+  have hT : T ∈ (J : Set ℝ) := (convex_iff_ordConnected.1 hJ).out t.2 (γ u₀).1.2
+    ⟨le_ciInf fun u ↦ (hno u u.2).le, ciInf_le hbdd ⟨u₀, hu₀⟩⟩
+  have hηT : Tendsto (fun u : s ↦ η (γ u).1) atBot (𝓝 (η T)) :=
+    (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
+  have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
+    (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
+      (hγ.isCausalCurveOn.causalLE_of_le u.2 v.2 huv))
+  have hcauchy : Cauchy (map (fun u : s ↦ (γ u).2) atBot) := by
+    refine Metric.cauchy_iff.2 ⟨map_neBot, fun ε hε ↦ ?_⟩
+    obtain ⟨N, hN⟩ := (Metric.tendsto_nhds.1 hηT) (ε / 2) (half_pos hε) |> eventually_atBot.1
+    refine ⟨(fun u : s ↦ (γ u).2) '' Iic N, image_mem_map (Iic_mem_atBot N), ?_⟩
+    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
+    have hu' := hN u hu
+    have hv' := hN v hv
+    rw [Real.dist_eq] at hu' hv'
+    rcases le_total u v with huv | hvu
+    · exact (hangle u v huv).trans_lt (by rw [abs_lt] at hu' hv'; linarith)
+    · rw [dist_comm]
+      exact (hangle v u hvu).trans_lt (by rw [abs_lt] at hu' hv'; linarith)
+  have : CompleteSpace S := (Metric.isClosed_sphere).completeSpace_coe
+  obtain ⟨x, hx⟩ := CompleteSpace.complete hcauchy
+  exact hp (⟨T, hT⟩, x) trivial ((tendsto_subtype_rng.2 hτ).prodMk_nhds hx)
+
+/-- **The slices `{t} × Sⁿ` are Cauchy hypersurfaces** (O'Neill, Definition 14.28): every
+inextendible timelike curve meets each of them at exactly one parameter. -/
+theorem isCauchyHypersurface_slice (t : J) : C.IsCauchyHypersurface {p : J × S | p.1 = t} := by
+  refine Manifold.ConeStructure.IsAchronal.isCauchyHypersurface (fun p hp q hq h ↦ ?_) fun γ s hγ hp hf ↦ ?_
+  · rcases eq_or_ne p q with rfl | hne
+    · exact isCausal hW hη hηC hJ hr hC p h.causalPrec
+    · exact (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE hne).ne
+        ((mem_ofPred_eq ▸ hp).trans (mem_ofPred_eq ▸ hq).symm)
+  obtain ⟨a, ha, hat⟩ := exists_le_of_isPastInextendibleOn hW hη hηC hJ hr hC hγ hp t
+  obtain ⟨b, hb, htb⟩ := exists_le_of_isFutureInextendibleOn hW hη hηC hJ hr hC hγ hf t
+  have hs : s.OrdConnected := IsPiecewiseConeCurveOn.ordConnected hγ
+  have hcont : ContinuousOn (fun u ↦ ((γ u).1 : ℝ)) (uIcc a b) :=
+    (continuous_subtype_val.comp continuous_fst).comp_continuousOn
+      (hγ.continuousOn.mono (hs.uIcc_subset ha hb))
+  obtain ⟨m, hm, hmt⟩ := intermediate_value_uIcc hcont
+    (mem_uIcc.2 (Or.inl ⟨Subtype.coe_le_coe.2 hat, Subtype.coe_le_coe.2 htb⟩))
+  exact ⟨m, hs.uIcc_subset ha hb hm, Subtype.ext hmt⟩
+
+end Cauchy
 
 end PseudoRiemannian.RobertsonWalker
