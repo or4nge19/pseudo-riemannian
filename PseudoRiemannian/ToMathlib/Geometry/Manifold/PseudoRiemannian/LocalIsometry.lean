@@ -222,7 +222,7 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I 2 M]
 /-- The Hessian under an isometric immersion: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b) +
 dφ (II(a, b))`. The Gauss formula (`pullback_mfderivAlong`) identifies the second covariant
 derivative of `ι` with the shape tensor. -/
-theorem hessian_comp (h : IsIsometricImmersion I J ∞ ι)
+theorem hessian_comp (h : IsIsometricImmersion I J 2 ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ ι) x a b =
@@ -230,14 +230,17 @@ theorem hessian_comp (h : IsIsometricImmersion I J ∞ ι)
         mvfderiv J φ (ι x) (h.shapeTensor covN x a b) := by
   have hY := mdifferentiableAt_extend I E b
   have hc := cov.hessian_trivial_comp_apply covN ι (h.contMDiffAt x (by simp)) hφ hY a
-  rw [h.pullback_mfderivAlong hcovN hcov hY, add_sub_cancel_left, extend_apply_self] at hc
+  have hG : covN.pullback ι (fun y ↦ mfderivAlong I J ι y (extend E b y)) x a =
+      mfderivAlong I J ι x (cov (extend E b) x a) + h.shapeTensor covN x a (extend E b x) :=
+    h.pullback_mfderivAlong hcovN hcov hY a
+  rw [hG, add_sub_cancel_left, extend_apply_self] at hc
   exact hc
 
 omit [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)] in
 /-- A local isometry has no shape tensor: when `dim M = dim N` the differential is onto, so the
 normal space `(dι T_x M)^⊥` is zero. -/
-theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion I J ∞ ι)
+theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
     (hdim : finrank ℝ E = finrank ℝ E')
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) (x : M) :
     h.shapeTensor covN x = 0 := by
@@ -252,7 +255,7 @@ theorem shapeTensor_eq_zero_of_finrank_eq (h : IsIsometricImmersion I J ∞ ι)
 
 /-- A local isometry pulls back the Hessian: `Hess (φ ∘ ι)(a, b) = Hess φ (dι a, dι b)` when
 `dim M = dim N`. -/
-theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion I J ∞ ι)
+theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
     (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) (hφ : CMDiffAt 2 φ (ι x)) (a b : TangentSpace I x) :
     cov.hessian (trivial I M F) (φ ∘ ι) x a b =
@@ -265,7 +268,7 @@ theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion I J ∞ ι)
 /-- A local isometry commutes with the Laplacian: `Δ (φ ∘ ι) = (Δ φ) ∘ ι` when
 `dim M = dim N`, in every signature (the d'Alembertian `□` in Lorentzian signature): the metric
 traces of `Hess (φ ∘ ι) = ι^* Hess φ` and `Hess φ` agree (`metricTrace_eq_of_isometry`). -/
-theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion I J ∞ ι)
+theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
     (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (ι x)) :
     cov.laplacian (φ ∘ ι) x = covN.laplacian φ (ι x) := by
@@ -316,7 +319,7 @@ theorem hessian_coord_opens
       rw [← hΦ]
       exact hφ.comp x (h.contMDiffAt x (by simp))
     exact contMDiffAt_iff_contDiffAt.mp (contMDiffAt_subtype_iff.mp hc)
-  rw [← h.hessian_comp_of_finrank_eq hdim hcovN hcov hφ, hΦ]
+  rw [← (h.of_le (by simp)).hessian_comp_of_finrank_eq hdim hcovN hcov hφ, hΦ]
   exact hcov.hessian_coord_opens hg hΦx u w
 
 end PseudoRiemannian.IsIsometricImmersion

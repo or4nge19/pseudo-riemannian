@@ -69,7 +69,11 @@ theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIs
       pseudoInner ℝ (pseudoLeviCivitaConnection I M K x w) z =
         pseudoInner ℝ (pseudoLeviCivitaConnection J N X (ι x) (mfderiv I J ι x w))
           (mfderiv I J ι x z) := by
-    rw [hι.inner_apply_eq_inner_pullback hcovN hcov (hKd x), hpush,
+    have hi : pseudoInner ℝ (pseudoLeviCivitaConnection I M K x w) z =
+        pseudoInner ℝ ((pseudoLeviCivitaConnection J N).pullback ι
+          (fun y ↦ mfderivAlong I J ι y (K y)) x w) (mfderivAlong I J ι x z) :=
+      (hι.of_le (by simp)).inner_apply_eq_inner_pullback hcovN hcov (hKd x) w z
+    rw [hi, hpush,
       (pseudoLeviCivitaConnection J N).pullback_apply_section ι (hX.mdifferentiable (ι x))]
     rfl
   rw [real_pseudoInner_comm _ u, hD, hD,
