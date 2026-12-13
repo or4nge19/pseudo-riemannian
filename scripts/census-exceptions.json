@@ -22,5 +22,13 @@
       "CovariantDerivative.maximalGeodesic"
     ],
     "reason": "O'Neill's exponential map exp_p(v) = γ_v(1), the canonical object of Riemannian geometry with its own domain API (expDomain, starConvex_expDomainAt, contMDiffOn_exp); fixing the time 1 is the definition, not a renaming."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "PseudoRiemannian.JT.ambientTime",
+      "PseudoRiemannian.TimeOrientation.ofField"
+    ],
+    "reason": "The ambient time orientation of de Sitter space (O'Neill, p. 145): a named model object whose cone structure carries the whole JT causal theory (CausalOrder, CausalContact, Covariance, Charges, tests/DeSitterCausal: 74 uses); it fixes the three arguments of ofField (the field ambientTimeField and its continuity and timelikeness proofs) that every consumer would repeat. Before time orientations became cones it was a structure literal."
   }
 ]

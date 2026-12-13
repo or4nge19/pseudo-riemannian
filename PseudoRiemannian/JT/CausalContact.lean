@@ -359,7 +359,8 @@ theorem exists_southBoundary_causalLE_iff (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 -
     (huv : u * v < 1)
     (hv : v < zeroCurveRoot Y 1) :
     (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE ⟨dS2Null u v, dS2Null_mem huv.ne⟩ q) ↔
+      ∃ q ∈ southBoundary Y ve,
+        ambientTime.coneStructure.CausalLE ⟨dS2Null u v, dS2Null_mem huv.ne⟩ q) ↔
       u * zeroCurveRoot Y 1 < 1 := by
   rw [exists_mem_southBoundary_iff hα hβ hA hY hve,
     exists_causalLE_nullBranch_iff (nullBranch_root_spec hα hY).1 huv hv]
@@ -371,7 +372,8 @@ the south boundary. A causal chain `q ≤ N ≤ p` would join the antipodal bran
 theorem not_causalLE_southBoundary (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 - Y 2)
     (hA : 0 < Y 1) (hY : 0 < η Y) (hve : ve < zeroCurveRoot Y (-1)) {p q N : dS₂}
     (hp : p ∈ observerBranch Y ve)
-    (hq : q ∈ southBoundary Y ve) (hN : letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.CausalLE N p) :
+    (hq : q ∈ southBoundary Y ve)
+    (hN : letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.CausalLE N p) :
     letI := negMetric (𝓡 2) dS₂
     ¬ ambientTime.coneStructure.CausalLE q N ∧ ¬ ambientTime.coneStructure.CausalLE p q := by
   obtain ⟨a, b, -, ha, hb, hab, -, -, he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
@@ -395,7 +397,8 @@ theorem exists_southBoundary_causalLE_iff' (hα : 0 < Y 0 + Y 2) (hβ : 0 < Y 0 
     (huv : u * v < 1)
     (hv : v ≤ zeroCurveRoot Y (-1)) :
     (letI := negMetric (𝓡 2) dS₂;
-      ∃ q ∈ southBoundary Y ve, ambientTime.coneStructure.CausalLE q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
+      ∃ q ∈ southBoundary Y ve,
+        ambientTime.coneStructure.CausalLE q ⟨dS2Null u v, dS2Null_mem huv.ne⟩) ↔
       1 < u * zeroCurveRoot Y (-1) := by
   obtain ⟨a, b, -, -, -, -, hb0, hℓ', he, -, -, -⟩ := exitPoint_spec hα hβ hA hY hve
   have hne := (nullBranch_root_spec hα hY).1

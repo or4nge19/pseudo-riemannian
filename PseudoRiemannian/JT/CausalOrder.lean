@@ -24,9 +24,10 @@ the hyperboloid are related exactly when their embedding product is at least one
   (`chronoLT_ambientTime_iff`).
 
 One inclusion is the bound of `J⁺` and `I⁺` by the ambient future cones
-(`eq_or_isFutureCausal_sub_of_causalLE`, `isFutureTimelike_sub_of_chronoLT`). For the other, a future null `q - p` gives the
-null line `p + s (q - p)` of `dS₂`; a future timelike `q - p` is reached by two null segments
-`p → r → q`, along a future null `n ⊥ p` built from the `η`-cross product, and by the timelike
+(`eq_or_isFutureCausal_sub_of_causalLE`, `isFutureTimelike_sub_of_chronoLT`). For the other, a
+future null `q - p` gives the null line `p + s (q - p)` of `dS₂`; a future timelike `q - p` is
+reached by two null segments `p → r → q`, along a future null `n ⊥ p` built from the `η`-cross
+product, and by the timelike
 geodesic `cosh s p + sinh s w`, whose velocity stays in the timecone of `q - p`.
 
 For a timelike branch `β(s) = cosh s a + sinh s b` with future null end `ℓ = a + b`, the causal past
@@ -469,7 +470,8 @@ theorem eq_of_one_le_associated_η {p q : dS₂} (h : 1 ≤ associated η (p : F
 /-- Two points of `dS₂` are causally related exactly when their embedding product is at least
 one. No `p ≠ q` is assumed; at `p = q` both sides hold. -/
 theorem causalLE_or_causalLE_iff {p q : dS₂} :
-    (letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.CausalLE p q ∨ ambientTime.coneStructure.CausalLE q p) ↔
+    (letI := negMetric (𝓡 2) dS₂;
+      ambientTime.coneStructure.CausalLE p q ∨ ambientTime.coneStructure.CausalLE q p) ↔
       1 ≤ associated η (p : Fin 3 → ℝ) q := by
   have hsym : associated η (q : Fin 3 → ℝ) p = associated η (p : Fin 3 → ℝ) q := by
     rw [associated_isSymm]
@@ -491,7 +493,8 @@ theorem causalLE_or_causalLE_iff {p q : dS₂} :
 /-- Two points of `dS₂` are chronologically related exactly when their embedding product
 exceeds one. -/
 theorem chronoLT_or_chronoLT_iff {p q : dS₂} :
-    (letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.ChronoLT p q ∨ ambientTime.coneStructure.ChronoLT q p) ↔
+    (letI := negMetric (𝓡 2) dS₂;
+      ambientTime.coneStructure.ChronoLT p q ∨ ambientTime.coneStructure.ChronoLT q p) ↔
       1 < associated η (p : Fin 3 → ℝ) q := by
   have hsym : associated η (q : Fin 3 → ℝ) p = associated η (p : Fin 3 → ℝ) q := by
     rw [associated_isSymm]
@@ -651,7 +654,8 @@ theorem not_causalLE_antipodal_branch {a b : Fin 3 → ℝ} {β β' : ℝ → dS
     (hβ : ∀ s, (β s : Fin 3 → ℝ) = Real.cosh s • a + Real.sinh s • b)
     (hβ' : ∀ s, (β' s : Fin 3 → ℝ) = -(Real.cosh s • a + Real.sinh s • b)) (s s' : ℝ) :
     letI := negMetric (𝓡 2) dS₂
-    ¬ ambientTime.coneStructure.CausalLE (β s) (β' s') ∧ ¬ ambientTime.coneStructure.CausalLE (β' s') (β s) := by
+    ¬ ambientTime.coneStructure.CausalLE (β s) (β' s') ∧
+      ¬ ambientTime.coneStructure.CausalLE (β' s') (β s) := by
   obtain ⟨ha, hb, hab⟩ := branch_spec hβ
   have e : associated η (β s : Fin 3 → ℝ) (β' s') = -Real.cosh (s - s') := by
     rw [hβ, hβ', map_neg, associated_η_branch ha hb hab]

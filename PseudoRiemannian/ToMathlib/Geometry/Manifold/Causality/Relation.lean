@@ -22,9 +22,9 @@ The sets `J±(A)` and `I±(A)` are monotone in `A` and in the cone structure, ar
 points of `A`, and are computed on `∅`, `univ`, unions and reversal; the diamonds are monotone in
 the cone structure; the empty cone structure `⊥` has no causal curve. The future horismos
 `E⁺(A) = J⁺(A) \ I⁺(A)` lies in `J⁺(A)` and misses `I⁺(A)`, and is neither monotone in `A` nor a
-union over its points: in Minkowski space with `p ≪ q`, `q ∈ E⁺({q})` and `q ∉ E⁺({p, q})`. The simp normal form of a membership is the
-existential over `A` (`mem_causalFuture`); the point versions (`mem_causalFuture_singleton`) are
-not simp lemmas.
+union over its points: in Minkowski space with `p ≪ q`, `q ∈ E⁺({q})` and `q ∉ E⁺({p, q})`. The
+simp normal form of a membership is the existential over `A` (`mem_causalFuture`); the point
+versions (`mem_causalFuture_singleton`) are not simp lemmas.
 
 No hypothesis on the cone structure is used: every statement holds for every cone structure, at
 any regularity, where O'Neill proves them for smooth metrics. There is one relation of each kind in

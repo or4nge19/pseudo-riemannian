@@ -18,9 +18,9 @@ A causally plain cone structure has no causal bubbles: every causal curve is a l
 curves with either endpoint fixed. Together with the openness of `≪`, which holds for every cone
 structure, this is push-up, `p ≪ q ≤ r → p ≪ r` and `p ≤ q ≪ r → p ≪ r` (O'Neill, Corollary
 14.1), and conversely push-up gives plainness wherever every point is a limit of its chronological
-future and past (Minguzzi, Theorem 2.8). From push-up follow O'Neill's Lemma 14.6, `int J⁺(A) = I⁺(A)` and
-`J⁺(A) ⊆ cl I⁺(A)`, and the horismos `E⁺(A) = J⁺(A) \ I⁺(A)`: it is achronal, it is
-`∂J⁺(A) ∩ J⁺(A)`, and it is `∂J⁺(A)` when `J⁺(A)` is closed.
+future and past (Minguzzi, Theorem 2.8). From push-up follow O'Neill's Lemma 14.6,
+`int J⁺(A) = I⁺(A)` and `J⁺(A) ⊆ cl I⁺(A)`, and the horismos `E⁺(A) = J⁺(A) \ I⁺(A)`: it is
+achronal, it is `∂J⁺(A) ∩ J⁺(A)`, and it is `∂J⁺(A)` when `J⁺(A)` is closed.
 
 Plainness is local: it suffices that near every point the causal curves from the point end, and
 those to the point start, in the closure of its chronological future, resp. past

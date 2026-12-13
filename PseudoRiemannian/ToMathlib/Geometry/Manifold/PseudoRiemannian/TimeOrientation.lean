@@ -31,7 +31,10 @@ and its timelike vectors, the interior of the cone bundle in `TM`, are exactly t
 (`TimeOrientation.timelike_coneStructure`), the interiors of the causal cones. Two time orientations
 of a preconnected Lorentzian manifold with a continuous metric agree or are opposite
 (`TimeOrientation.eq_or_eq_neg`), so a connected time-orientable Lorentzian manifold has exactly two
-(`TimeOrientation.card_eq_two`).
+(`TimeOrientation.card_eq_two`). The timecones are convex, so on a σ-compact Hausdorff
+finite-dimensional manifold a smooth partition of unity glues local fields: every time orientation
+of a continuous metric is that of a `C^n` timelike vector field, for every `n`
+(`TimeOrientation.exists_eq_ofField`, O'Neill, Lemma 5.32).
 
 ## Main definitions
 
@@ -53,13 +56,17 @@ of a preconnected Lorentzian manifold with a continuous metric agree or are oppo
   timelike vectors are the timecones, which are the interiors of the causal cones.
 * `TimeOrientation.eq_or_eq_neg`, `TimeOrientation.card_eq_two`: on a connected manifold there are
   exactly two time orientations, if any.
+* `TimeOrientation.exists_eq_ofField`, `PseudoRiemannian.isTimeOrientable_iff`: a time orientation
+  is that of a `C^n` timelike vector field; time-orientable iff such a field exists (O'Neill,
+  Lemma 5.32).
 * `ConeStructure.CausalLE.eq_or_isFutureCausal_sub`, `ConeStructure.ChronoLT.isFutureTimelike_sub`:
   under a map into a Lorentz vector space that is future causal (timelike) on the cones, `J`
   (`I`) lies in the ambient future cone (timecone).
 
 Beats O'Neill (smooth metrics, smooth fields) by allowing a continuous metric and continuous
-representing fields, and TauCeti's time orientations (a quotient of fields, with no cone structure)
-by equality of cones and a cone structure carrying the whole causal engine.
+representing fields, while still producing a smooth timelike field (Lemma 5.32 for a `C⁰` metric),
+and TauCeti's time orientations (a quotient of fields, with no cone structure) by equality of cones
+and a cone structure carrying the whole causal engine.
 
 ## Conventions
 
@@ -319,6 +326,22 @@ theorem mfderiv_mem_coneStructure_cone_iff {E' : Type*} [NormedAddCommGroup E'] 
     rw [h0, pseudoInner_zero_left] at h
     linarith
 
+/-- On a Lorentzian manifold the timecones are convex. -/
+theorem convex_timecone (x : M) : Convex ℝ (o.timecone x) := by
+  obtain ⟨t, ht⟩ := o.nonempty_timecone x
+  rw [o.timecone_eq_of_mem ht]
+  intro v hv w hw a b ha hb hab
+  rcases ha.eq_or_lt with rfl | ha
+  · rw [zero_add] at hab
+    subst hab
+    simpa using hw
+  rcases hb.eq_or_lt with rfl | hb
+  · rw [add_zero] at hab
+    subst hab
+    simpa using hv
+  exact IsFutureTimelike.add (coindex_eq_one x) (o.isTimelike_of_mem_timecone ht)
+    (IsFutureTimelike.smul hv ha) (IsFutureTimelike.smul hw hb)
+
 end Cone
 
 /-! ### Regularity of the cone structure -/
@@ -443,7 +466,8 @@ theorem isContinuous_coneStructure : o.coneStructure.IsContinuous where
 
 omit [IsLorentzian I M] in
 /-- For a continuous metric, the pairing of two fields continuous on `U` is continuous on `U`. -/
-theorem _root_.PseudoRiemannian.continuousOn_pseudoInner_field {T T' : Π x : M, TangentSpace I x} {U : Set M}
+theorem _root_.PseudoRiemannian.continuousOn_pseudoInner_field {T T' : Π x : M, TangentSpace I x}
+    {U : Set M}
     (hT : ContinuousOn (fun x ↦ (⟨x, T x⟩ : TangentBundle I M)) U)
     (hT' : ContinuousOn (fun x ↦ (⟨x, T' x⟩ : TangentBundle I M)) U) :
     ContinuousOn (fun x ↦ pseudoInner ℝ (T' x) (T x)) U :=
@@ -500,6 +524,68 @@ theorem card_eq_two [ConnectedSpace M] (h : IsTimeOrientable I M) :
   ext o'
   simp only [mem_insert_iff, mem_singleton_iff, mem_univ, iff_true]
   exact o.eq_or_eq_neg o'
+
+omit [IsLorentzian I M] in
+/-- Near every point a time orientation of a `C⁰` metric contains a `C^n` vector field: a vector
+of the timecone, constant in a trivialization of `TM`, stays in the timecones nearby. -/
+theorem exists_contMDiffOn_mem_timecone [IsManifold I ∞ M] (n : ℕ∞) (x₀ : M) :
+    ∃ U ∈ 𝓝 x₀, ∃ s : Π x : M, TangentSpace I x,
+      ContMDiffOn I (I.prod 𝓘(ℝ, E)) n (fun x ↦ (⟨x, s x⟩ : TangentBundle I M)) U ∧
+        ∀ x ∈ U, s x ∈ o.timecone x := by
+  obtain ⟨U, hU, T, hT, hTU⟩ := o.exists_local x₀
+  let e := trivializationAt E (TangentSpace I) x₀
+  have hx₀ : x₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
+  let s : Π x : M, TangentSpace I x := fun x ↦ e.symm x (e ⟨x₀, T x₀⟩).2
+  have hs : ContMDiffOn I (I.prod 𝓘(ℝ, E)) n (fun x ↦ (⟨x, s x⟩ : TangentBundle I M))
+      e.baseSet :=
+    e.contMDiffOn_section_baseSet_iff.2 (contMDiffOn_const.congr fun y hy ↦ by
+      simp only [s]
+      rw [e.apply_mk_symm hy])
+  have hsc := hs.continuousOn.mono (inter_subset_right (s := U))
+  have hN : U ∩ e.baseSet ∈ 𝓝 x₀ := inter_mem hU (e.open_baseSet.mem_nhds hx₀)
+  have hs₀ : s x₀ = T x₀ := e.symm_apply_apply_mk hx₀ (T x₀)
+  have hT₀ : IsTimelike (T x₀) := (hTU x₀ (mem_of_mem_nhds hU)).1
+  have h₁ : 0 < pseudoInner ℝ (s x₀) (s x₀) := by
+    rw [hs₀]
+    exact hT₀
+  have h₂ : 0 < pseudoInner ℝ (s x₀) (T x₀) := by
+    rw [hs₀]
+    exact hT₀
+  refine ⟨_, inter_mem (inter_mem hN
+    (((continuousOn_pseudoInner_field hsc hsc).continuousAt hN).eventually (lt_mem_nhds h₁)))
+    (((continuousOn_pseudoInner_field (hT.mono inter_subset_left) hsc).continuousAt hN).eventually
+      (lt_mem_nhds h₂)), s, hs.mono fun x hx ↦ hx.1.1.2, fun x hx ↦ ?_⟩
+  rw [(hTU x hx.1.1.1).2]
+  exact ⟨hx.1.2, hx.2⟩
+
+/-- **A time orientation of a `C⁰` metric contains a `C^n` vector field** (O'Neill, Lemma 5.32),
+on a σ-compact Hausdorff finite-dimensional manifold: the timecones are convex, so smooth local
+fields glue by a smooth partition of unity. -/
+theorem exists_contMDiffSection_mem_timecone [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+    [T2Space M] [SigmaCompactSpace M] (n : ℕ∞) :
+    ∃ T : Cₛ^n⟮I; E, TangentSpace I⟯, ∀ x, T x ∈ o.timecone x :=
+  exists_contMDiffSection_forall_mem_convex_of_local I (TangentSpace I : M → Type _) o.timecone
+    o.convex_timecone (o.exists_contMDiffOn_mem_timecone n)
+
+/-- A time orientation of a `C⁰` metric is that of a `C^n` timelike vector field (O'Neill,
+Lemma 5.32). -/
+theorem exists_eq_ofField [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M]
+    [SigmaCompactSpace M] (n : ℕ∞) :
+    ∃ (T : Cₛ^n⟮I; E, TangentSpace I⟯) (hT : ∀ x, IsTimelike (T x)),
+      o = ofField T T.contMDiff.continuous hT := by
+  obtain ⟨T, hT⟩ := o.exists_contMDiffSection_mem_timecone n
+  exact ⟨T, fun x ↦ o.isTimelike_of_mem_timecone (hT x),
+    TimeOrientation.ext (funext fun x ↦ o.timecone_eq_of_mem (hT x))⟩
+
+/-- **O'Neill, Lemma 5.32**: a σ-compact Hausdorff finite-dimensional Lorentzian manifold with a
+`C⁰` metric is time-orientable iff it has a `C^n` timelike vector field, for any `n`. -/
+theorem _root_.PseudoRiemannian.isTimeOrientable_iff [FiniteDimensional ℝ E]
+    [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M] (n : ℕ∞) :
+    IsTimeOrientable I M ↔
+      ∃ T : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯, ∀ x, IsTimelike (T x) := by
+  refine ⟨fun ⟨o⟩ ↦ ?_, fun ⟨T, hT⟩ ↦ ⟨ofField T T.contMDiff.continuous hT⟩⟩
+  obtain ⟨T, hT⟩ := o.exists_contMDiffSection_mem_timecone n
+  exact ⟨T, fun x ↦ o.isTimelike_of_mem_timecone (hT x)⟩
 
 end Regularity
 
@@ -592,7 +678,8 @@ attribute [local instance] tangentPseudoInnerProductSpace
 
 /-- **The causal future of a point of a Lorentz vector space** (O'Neill, p. 402): for the time
 orientation of a timelike `τ`, `p ≤ q` exactly when `q = p` or `q - p` is future causal. -/
-theorem causalLE_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (hτ : IsTimelike τ) {p q : W} :
+theorem causalLE_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (hτ : IsTimelike τ)
+    {p q : W} :
     (letI := isLorentzian_vectorSpace W hW;
       (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
         fun _ ↦ hτ).coneStructure.CausalLE p q) ↔ q = p ∨ IsFutureCausal τ (q - p) := by
@@ -615,7 +702,8 @@ theorem causalLE_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) 
 
 /-- **The chronological future of a point of a Lorentz vector space** (O'Neill, p. 402): for the
 time orientation of a timelike `τ`, `p ≪ q` exactly when `q - p` is future timelike. -/
-theorem chronoLT_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (hτ : IsTimelike τ) {p q : W} :
+theorem chronoLT_ofField_const_iff (hW : PseudoInnerProductSpace.coindex W = 1) (hτ : IsTimelike τ)
+    {p q : W} :
     (letI := isLorentzian_vectorSpace W hW;
       (ofField (I := 𝓘(ℝ, W)) (fun _ ↦ τ) (continuous_mk_const τ)
         fun _ ↦ hτ).coneStructure.ChronoLT p q) ↔ IsFutureTimelike τ (q - p) := by

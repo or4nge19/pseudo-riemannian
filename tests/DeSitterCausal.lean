@@ -50,7 +50,8 @@ theorem coe_incoming (t : ℝ) :
 /-- **The incoming geodesic is a chronological chain**: `G₀ s ≪ G₀ t` iff `s < t`, since
 `η (G₀ s, G₀ t) = cosh (t - s)`. -/
 theorem chronoLT_incoming_iff (s t : ℝ) :
-    (letI := negMetric (𝓡 2) dS₂; ambientTime.coneStructure.ChronoLT (incoming s) (incoming t)) ↔ s < t := by
+    (letI := negMetric (𝓡 2) dS₂;
+      ambientTime.coneStructure.ChronoLT (incoming s) (incoming t)) ↔ s < t := by
   rw [chronoLT_ambientTime_iff, coe_incoming, coe_incoming, associated_η_apply]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, mul_zero, add_zero]
