@@ -29,13 +29,24 @@ In dimension two the trace reversal fails: the hyperbolic plane, the pseudospher
 equation and the strong energy condition and violates timelike convergence. So the dimension
 hypothesis of `PseudoRiemannian.timelikeConvergence_iff_strongEnergyCondition` is forced.
 
+A negative cosmological constant breaks timelike convergence in vacuum: de Sitter space in this
+convention, the pseudosphere of `-1` in `ℝ^{1, 3}`, has `Λ = -1` and `Ric = -2 g`. So the sign
+hypothesis on `Λ` in `PseudoRiemannian.StrongEnergyCondition.timelikeConvergence` is forced.
+
+The perfect-fluid criteria need each hypothesis: in `ℝ^{1, 0}` there is no null direction; in the
+positive definite plane every nonzero vector is timelike; and a zero velocity makes the form zero.
+
 ## Main statements
 
 * `Counterexample.EnergyCondition.nonnegOnNullCone_neg`: `-g` is nonnegative on the null cone.
 * `Counterexample.EnergyCondition.not_nonnegOnTimelikeCone_neg`: `-g` is negative on `e₀`.
+* `Counterexample.EnergyCondition.nonnegOnNullCone_smulRight_sub_of_finrank_eq_one`,
+  `not_nonnegOnTimelikeCone_smulRight_sub_of_coindex_eq_two`,
+  `nonnegOnTimelikeCone_smulRight_sub_zero`: dimension, coindex and normalization.
 * `Counterexample.EnergyCondition.exists_satisfiesEinstein_zero_not_nullEnergyCondition`: zero
   coupling, null convergence, and a source violating the null energy condition.
 * `Counterexample.EnergyCondition.not_timelikeConvergence_of_finrank_eq_two`: dimension two.
+* `Counterexample.EnergyCondition.not_timelikeConvergence_of_neg_cosmologicalConstant`: `Λ < 0`.
 -/
 
 @[expose] public section
@@ -64,6 +75,63 @@ theorem not_nonnegOnTimelikeCone_neg :
   rw [neg_apply, neg_apply, pseudoInnerSL_apply] at h₀
   linarith
 
+section PerfectFluid
+
+/-- **The dimension hypothesis of the perfect-fluid criteria is forced**: `ℝ^{1, 0}` has no null
+direction, so the fluid at rest with `ρ = 0`, `p = -1` satisfies the null energy condition while
+`ρ + p < 0`. -/
+theorem nonnegOnNullCone_smulRight_sub_of_finrank_eq_one :
+    NonnegOnNullCone (((0 : ℝ) + -1) •
+        (pseudoInnerSL (𝕜 := ℝ) (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 0 → ℝ)).smulRight
+          (pseudoInnerSL (𝕜 := ℝ) (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 0 → ℝ)) -
+      ((-1 : ℝ) • pseudoInnerSL : (Fin 1 ⊕ Fin 0 → ℝ) →L[ℝ] (Fin 1 ⊕ Fin 0 → ℝ) →L[ℝ] ℝ)) ∧
+      ¬(0 : ℝ) ≤ 0 + -1 := by
+  refine ⟨fun v hv ↦ ?_, by norm_num⟩
+  have h0 : v (Sum.inl 0) = 0 := by
+    rw [pseudoInner_self_fin_one_sum] at hv
+    simpa using hv
+  have hU : pseudoInner ℝ (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 0 → ℝ) v = 0 := by
+    rw [real_pseudoInner_comm, pseudoInner_single_right, h0]
+  simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+    pseudoInnerSL_apply (𝕜 := ℝ), hU, hv]
+  norm_num
+
+/-- **The coindex hypothesis of the perfect-fluid criteria is forced**: in the positive definite
+plane every nonzero vector is timelike, and the fluid with `ρ = p = 1` and unit velocity `e₀`
+meets the weak criterion `ρ ≥ 0`, `ρ + p ≥ 0` while `T(e₁, e₁) = -1`. -/
+theorem not_nonnegOnTimelikeCone_smulRight_sub_of_coindex_eq_two :
+    pseudoInner ℝ (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 0 → ℝ) (Pi.single (Sum.inl 0) 1) = 1 ∧
+      2 ≤ Module.finrank ℝ (Fin 2 ⊕ Fin 0 → ℝ) ∧ ((0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 1 + 1) ∧
+      ¬NonnegOnTimelikeCone (((1 : ℝ) + 1) •
+          (pseudoInnerSL (𝕜 := ℝ) (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 0 → ℝ)).smulRight
+            (pseudoInnerSL (𝕜 := ℝ) (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 0 → ℝ)) -
+        ((1 : ℝ) • pseudoInnerSL : (Fin 2 ⊕ Fin 0 → ℝ) →L[ℝ] (Fin 2 ⊕ Fin 0 → ℝ) →L[ℝ] ℝ)) := by
+  have hi (i j : Fin 2) : pseudoInner ℝ (Pi.single (Sum.inl i) 1 : Fin 2 ⊕ Fin 0 → ℝ)
+      (Pi.single (Sum.inl j) 1) = if i = j then 1 else 0 := by
+    rw [ofIndefiniteDiagonal_inner, LieAlgebra.Orthogonal.indefiniteDiagonal]
+    fin_cases i <;> fin_cases j <;>
+      simp [dotProduct, Matrix.mulVec_diagonal, Pi.single_apply]
+  refine ⟨by simpa using hi 0 0, by simp, by norm_num, fun h ↦ ?_⟩
+  have h' := h (Pi.single (Sum.inl 1) 1) (by rw [IsTimelike, hi]; norm_num)
+  simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+    pseudoInnerSL_apply (𝕜 := ℝ), hi] at h'
+  norm_num at h'
+
+/-- **The normalization of the velocity is forced**: with `U = 0`, `ρ = -1`, `p = 0` the form
+vanishes, so it is nonnegative on the timelike cone of `ℝ^{1, 1}` while `ρ < 0`. -/
+theorem nonnegOnTimelikeCone_smulRight_sub_zero :
+    NonnegOnTimelikeCone (((-1 : ℝ) + 0) •
+        (pseudoInnerSL (𝕜 := ℝ) (0 : Fin 1 ⊕ Fin 1 → ℝ)).smulRight
+          (pseudoInnerSL (𝕜 := ℝ) (0 : Fin 1 ⊕ Fin 1 → ℝ)) -
+      ((0 : ℝ) • pseudoInnerSL : (Fin 1 ⊕ Fin 1 → ℝ) →L[ℝ] (Fin 1 ⊕ Fin 1 → ℝ) →L[ℝ] ℝ)) ∧
+      ¬((0 : ℝ) ≤ -1 ∧ (0 : ℝ) ≤ -1 + 0) :=
+  ⟨fun v _ ↦ by
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      pseudoInnerSL_apply (𝕜 := ℝ), pseudoInner_zero_left]
+    norm_num, by norm_num⟩
+
+end PerfectFluid
+
 section ZeroCoupling
 
 open CovariantDerivative
@@ -89,7 +157,7 @@ theorem exists_satisfiesEinstein_zero_not_nullEnergyCondition :
   have h0 (u v : ℝ × ℝ) : ((0 : ℝ) • B) u v = 0 := by simp
   refine ⟨fun _ ↦ B, fun x ↦ ?_, fun x v _ ↦ by rw [hR x]; rfl, fun h ↦ ?_⟩
   · ext u v
-    have h := congrArg (fun L ↦ L u v) (PseudoRiemannian.satisfiesEinstein_vectorSpace (ℝ × ℝ) x)
+    have h := congrArg (fun L ↦ L u v) (PseudoRiemannian.satisfiesEinstein_vectorSpace (ℝ × ℝ) 1 x)
     simp only [add_apply, smul_apply, zero_apply, smul_eq_mul, zero_mul, add_zero, mul_zero,
       Pi.zero_apply] at h ⊢
     exact h.trans (h0 u v).symm
@@ -140,11 +208,56 @@ theorem not_timelikeConvergence_of_finrank_eq_two :
     omega
   obtain ⟨v, hv⟩ := exists_isTimelike_of_coindex_ne_zero hco
   have hR := h p v hv
-  rw [PseudoRiemannian.isEinstein_pseudoLeviCivitaConnection_pseudosphere p] at hR
+  rw [PseudoRiemannian.isEinstein_pseudosphere p] at hR
   simp only [smul_apply, smul_eq_mul, pseudoInnerSL_apply (𝕜 := ℝ)] at hR
   norm_num at hR
   exact (not_le.mpr hv) hR
 
 end DimensionTwo
+
+section NegativeCosmologicalConstant
+
+open CovariantDerivative
+
+local notation "V₄" => Fin 1 ⊕ Fin 3 → ℝ
+
+local instance : Fact (Module.finrank ℝ V₄ = 3 + 1) := ⟨by simp⟩
+
+local instance : NeZero (-1 : ℝ) := ⟨by norm_num⟩
+
+/-- **A negative cosmological constant breaks timelike convergence in vacuum**: de Sitter space
+in this convention, the pseudosphere of `-1` in `ℝ^{1, 3}`, is Lorentzian and satisfies
+`G + Λ g = 0` with `Λ = -1`, so `T = 0` satisfies the strong energy condition, and `Ric = -2 g`
+violates timelike convergence. -/
+theorem not_timelikeConvergence_of_neg_cosmologicalConstant :
+    PseudoRiemannian.IsLorentzian (𝓡 3) (pseudosphere V₄ (-1)) ∧
+      PseudoRiemannian.SatisfiesEinstein (𝓡 3) (pseudosphere V₄ (-1)) (-1) 1 0 ∧
+      PseudoRiemannian.StrongEnergyCondition
+        (0 : Π x : pseudosphere V₄ (-1), TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) ∧
+      ¬PseudoRiemannian.TimelikeConvergence (𝓡 3) (pseudosphere V₄ (-1)) := by
+  have hE := PseudoRiemannian.satisfiesEinstein_pseudosphere (V := V₄) (c := -1) (n := 3) 1
+  norm_num at hE
+  refine ⟨PseudoRiemannian.isLorentzian_coe_pseudosphere_of_neg (by norm_num)
+    (by rw [coindex_ofIndefiniteDiagonal]; rfl), hE, fun x v _ ↦ by simp, fun h ↦ ?_⟩
+  let p : pseudosphere V₄ (-1) := ⟨Pi.single (.inr 0) 1, by
+    simp [ofIndefiniteDiagonal_inner, LieAlgebra.Orthogonal.indefiniteDiagonal,
+      -pseudoInner_ofBilinForm]⟩
+  have hco : coindex (TangentSpace (𝓡 3) p) ≠ 0 := by
+    have := PseudoRiemannian.coindex_coe_pseudosphere (V := V₄) (c := -1) (n := 3) p
+    rw [coindex_ofIndefiniteDiagonal] at this
+    norm_num at this
+    intro h0
+    have h10 : (1 : ℕ) = 0 := this.symm.trans h0
+    omega
+  obtain ⟨v, hv⟩ := exists_isTimelike_of_coindex_ne_zero hco
+  have hv' : 0 < pseudoInner ℝ v v := hv
+  have hR := h p v hv
+  rw [PseudoRiemannian.isEinstein_pseudosphere p] at hR
+  simp only [smul_apply, smul_eq_mul, pseudoInnerSL_apply (𝕜 := ℝ)] at hR
+  generalize pseudoInner ℝ v v = s at hR hv'
+  norm_num at hR
+  linarith
+
+end NegativeCosmologicalConstant
 
 end Counterexample.EnergyCondition
