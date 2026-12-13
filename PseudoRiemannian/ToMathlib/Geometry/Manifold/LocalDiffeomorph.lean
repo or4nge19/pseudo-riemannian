@@ -16,9 +16,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
 The restriction `Φ.restrOpen s hs` of a partial diffeomorphism `Φ` to an open set `s` has source
 `Φ.source ∩ s` and the same maps, as `OpenPartialHomeomorph.restrOpen` does for partial
 homeomorphisms. Composition with a `C^n` partial diffeomorphism preserves `C^m` regularity,
-`m ≤ n`, at points of its source. On a Banach manifold, a map that is `C^n` at an interior point,
-`minSmoothness 𝕜 1 ≤ n`, with invertible derivative there, maps the neighbourhood filter of the
-point onto that of its image.
+`m ≤ n`, at points of its source. An injective local diffeomorphism on an open set is a partial
+diffeomorphism with that source, inverted by `Function.invFunOn`. On a Banach manifold, a map that
+is `C^n` at an interior point, `minSmoothness 𝕜 1 ≤ n`, with invertible derivative there, maps the
+neighbourhood filter of the point onto that of its image.
 
 ## Main definitions
 
@@ -27,6 +28,8 @@ point onto that of its image.
 ## Main statements
 
 * `PartialDiffeomorph.contMDiffAt_comp_iff`: `f ∘ Φ` is `C^m` at `x` iff `f` is `C^m` at `Φ x`.
+* `IsLocalDiffeomorphOn.exists_partialDiffeomorph`: an injective local diffeomorphism on an open
+  set is a partial diffeomorphism.
 * `ContMDiffAt.map_nhds_eq_of_isInvertible_mfderiv`,
   `Manifold.image_mem_nhds_of_isInvertible_mfderiv`: a map with invertible derivative at an
   interior point maps neighbourhoods onto neighbourhoods.
@@ -91,6 +94,43 @@ end
 end PartialDiffeomorph
 
 public section
+
+/-- An injective local diffeomorphism on an open set `s` is a partial diffeomorphism with source
+`s` and target `f '' s`, inverted by `Function.invFunOn f s`: near each point of the image the
+inverse agrees with a local inverse, by injectivity. `M` must be nonempty: no partial
+diffeomorphism goes from the empty manifold to a nonempty one. -/
+theorem IsLocalDiffeomorphOn.exists_partialDiffeomorph [Nonempty M] {f : M → N} {s : Set M}
+    (hs : IsOpen s) (hf : IsLocalDiffeomorphOn I J n f s) (hinj : InjOn f s) :
+    ∃ Φ : PartialDiffeomorph I J M N n, Φ.source = s ∧ Φ.target = f '' s ∧ (Φ : M → N) = f ∧
+      (Φ.symm : N → M) = Function.invFunOn f s := by
+  have hh := hf.isLocalHomeomorphOn
+  have hd : s.domRestrict f = f ∘ Subtype.val := rfl
+  have ho : IsOpenMap (s.domRestrict f) := by
+    refine IsOpenMap.of_nhds_le fun x ↦ ?_
+    have h : map (s.domRestrict f) (𝓝 x) = 𝓝 (f x) := by
+      rw [hd, ← map_map, map_nhds_subtype_val, nhdsWithin_eq_nhds.2 (hs.mem_nhds x.2),
+        hh.map_nhds_eq x.2]
+    exact h.ge
+  have hinv : ∀ y ∈ f '' s, ContMDiffAt J I n (Function.invFunOn f s) y := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hl := hf ⟨x, hx⟩
+    have hg : ContMDiffAt J I n hl.localInverse (f x) := hl.contMDiffAt_localInverse
+    refine hg.congr_of_eventuallyEq ?_
+    have hgx : hl.localInverse (f x) = x := hl.localInverse_left_inv hl.localInverse_mem_target
+    have hmem : ∀ᶠ y in 𝓝 (f x), hl.localInverse y ∈ s :=
+      hl.continuousAt_localInverse.preimage_mem_nhds (by rw [hgx]; exact hs.mem_nhds hx)
+    filter_upwards [hmem, hl.localInverse_open_source.mem_nhds hl.localInverse_mem_source]
+      with y hys hy
+    have hfy : f (hl.localInverse y) = y := hl.localInverse_right_inv hy
+    have hex : ∃ a ∈ s, f a = y := ⟨_, hys, hfy⟩
+    exact hinj (Function.invFunOn_mem hex) hys
+      ((Function.invFunOn_eq hex).trans hfy.symm)
+  refine ⟨{ toPartialEquiv := hinj.toPartialEquiv f s
+            open_source := hs
+            open_target := by simpa using ho.isOpen_range
+            contMDiffOn_toFun := hf.contMDiffOn
+            contMDiffOn_invFun := fun y hy ↦ (hinv y hy).contMDiffWithinAt }, rfl, rfl, rfl, rfl⟩
+
 
 open Set Filter Topology
 open scoped Manifold ContDiff

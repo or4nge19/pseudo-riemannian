@@ -96,7 +96,7 @@ example (p v : P) (t : ℝ) :
 example (v : TangentBundle I P) (t : ℝ) :
     (trivialTangent ℝ P).maximalGeodesic ⟨v.proj, (2 : ℝ) • v.2⟩ t =
       (trivialTangent ℝ P).maximalGeodesic v (2 * t) :=
-  (trivialTangent ℝ P).maximalGeodesic_smul_apply two_ne_zero t
+  (trivialTangent ℝ P).maximalGeodesic_smul_apply 2 t
 
 /-- The domain of `exp_p` is star-shaped and open. -/
 example (p : P) :

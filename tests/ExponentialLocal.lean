@@ -42,7 +42,8 @@ example (p : dS₂) :
               (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp v = r → v = L (q, r) := by
   let cov := pseudoLeviCivitaConnection (𝓡 2) dS₂
   obtain ⟨U, hU, hpU, Φ, -, hVD, hUT, heq, hdiag⟩ :=
-    cov.exists_partialDiffeomorph_proj_exp (n := 2) (by norm_num) p
+    cov.exists_partialDiffeomorph_proj_exp (n := 2) (by norm_num) (p := p)
+      BoundarylessManifold.isInteriorPoint
   refine ⟨U, hU, hpU, Φ.source, Φ.open_source, hVD, Φ.symm,
     Φ.symm.contMDiffOn.mono hUT, hdiag, ?_⟩
   intro q hq r hr
@@ -68,5 +69,24 @@ example : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω Complex.exp 0 := by
     change z = z * Complex.exp 0
     simp
   · simp
+
+/-- On a generic Hausdorff manifold without boundary and a model with corners, at a symbolic
+order `n`, the two-point exponential map is inverted near the diagonal with exactly the instances
+of the statement: no `[I.Boundaryless]` and no `C³` instance beyond `C^{n+2}`. -/
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
+    [ChartedSpace H M] [T2Space M] [IsManifold I 2 M] [BoundarylessManifold I M]
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) {n : ℕ∞}
+    [IsManifold I (n + 2) M] [cov.ContMDiffCovariantDerivative n] (hn : 1 ≤ n) (p : M) :
+    IsLocalDiffeomorphAt I.tangent (I.prod I) n
+        (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) ⟨p, 0⟩ ∧
+      ∃ U : Set M, IsOpen U ∧ p ∈ U ∧
+        ∃ Φ : PartialDiffeomorph I.tangent (I.prod I) (TangentBundle I M) (M × M) n,
+          (⟨p, 0⟩ : TangentBundle I M) ∈ Φ.source ∧ Φ.source ⊆ cov.expDomain ∧
+          U ×ˢ U ⊆ Φ.target ∧
+          EqOn (fun v : TangentBundle I M ↦ (v.proj, cov.exp v)) Φ Φ.source ∧
+          ∀ q ∈ U, Φ.symm (q, q) = (⟨q, 0⟩ : TangentBundle I M) :=
+  ⟨cov.isLocalDiffeomorphAt_proj_exp_zero hn BoundarylessManifold.isInteriorPoint,
+    cov.exists_partialDiffeomorph_proj_exp hn BoundarylessManifold.isInteriorPoint⟩
 
 end ExponentialLocalTest

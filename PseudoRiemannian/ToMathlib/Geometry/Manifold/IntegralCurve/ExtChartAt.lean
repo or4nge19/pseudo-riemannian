@@ -155,24 +155,24 @@ theorem contDiffWithinAt_writtenInExtChartAt {n : WithTop ℕ∞} {p : M}
   rw [writtenInExtChartAt_eq_extChartAt_snd]
   exact hv.2.snd
 
-/-- The chart field of a vector field `C^n` at the base point `p` of the chart is `C^n` at the
-chart point of `p`, for every `n`: it is the second component of the tangent bundle chart readout
-of the section `x ↦ (x, v x)`. -/
-theorem contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : WithTop ℕ∞} {p : M}
+/-- The chart field of a vector field `C^n` at an interior point `p`, the base point of the
+chart, is `C^n` at the chart point of `p`, for every `n`: it is the second component of the
+tangent bundle chart readout of the section `x ↦ (x, v x)`. -/
+theorem contDiffAt_writtenInExtChartAt {n : WithTop ℕ∞} {p : M} (hp : I.IsInteriorPoint p)
     (hv : CMDiffAt n (T% v) p) :
     ContDiffAt ℝ n (writtenInExtChartAt I p v) (extChartAt I p p) :=
-  (contDiffWithinAt_writtenInExtChartAt hv).contDiffAt
-    (range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint)
+  (contDiffWithinAt_writtenInExtChartAt hv).contDiffAt (range_mem_nhds_isInteriorPoint hp)
 
-/-- The chart field of a vector field `C^n` near `p` is `C^n` near the chart point of `p`, for
-every `n : ℕ∞`: for finite `n` from the base point, and for `n = ∞` from the chart readout of the
-section at each nearby point, the tangent bundle of a smooth manifold being smooth. -/
-theorem eventually_contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n : ℕ∞}
-    [IsManifold I n M] {p : M} (hv : ∀ᶠ y in 𝓝 p, CMDiffAt n (T% v) y) :
+/-- The chart field of a vector field `C^n` near an interior point `p` is `C^n` near the chart
+point of `p`, for every `n : ℕ∞ω`, analytic included: for `n ≠ ∞` from the base point
+(`ContDiffAt.eventually`), and for `n = ∞` from the chart readout of the section at each nearby
+point, the tangent bundle of a smooth manifold being smooth. -/
+theorem eventually_contDiffAt_writtenInExtChartAt {n : ℕ∞ω} [IsManifold I n M] {p : M}
+    (hp : I.IsInteriorPoint p) (hv : ∀ᶠ y in 𝓝 p, CMDiffAt n (T% v) y) :
     ∀ᶠ z in 𝓝 (extChartAt I p p), ContDiffAt ℝ n (writtenInExtChartAt I p v) z := by
-  rcases eq_or_ne n ⊤ with rfl | hn
+  rcases eq_or_ne n ∞ with rfl | hn
   · have hint : extChartAt I p p ∈ interior (extChartAt I p).target :=
-      I.isInteriorPoint_iff.mp BoundarylessManifold.isInteriorPoint
+      I.isInteriorPoint_iff.mp hp
     have hsymm : ∀ᶠ z in 𝓝 (extChartAt I p p),
         ((extChartAt I p).symm z ∈ (chartAt H p).source ∧
           CMDiffAt ∞ (T% v) ((extChartAt I p).symm z)) ∧
@@ -191,6 +191,6 @@ theorem eventually_contDiffAt_writtenInExtChartAt [BoundarylessManifold I M] {n 
     rw [(extChartAt I p).right_inv (interior_subset hzt)] at h
     rw [writtenInExtChartAt_eq_extChartAt_snd]
     exact (h.2.contDiffAt hrange).snd
-  · exact (contDiffAt_writtenInExtChartAt hv.self_of_nhds).eventually (by simpa using hn)
+  · exact (contDiffAt_writtenInExtChartAt hp hv.self_of_nhds).eventually hn
 
 end VectorField

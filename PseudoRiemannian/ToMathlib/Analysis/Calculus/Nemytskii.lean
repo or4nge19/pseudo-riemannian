@@ -49,6 +49,8 @@ via the implicit function theorem.
   `fderivWithin 𝕜 f s`; `ContinuousMap.hasFDerivAt_nemytskii` is the open case, with the readout
   `fderiv 𝕜 (nemytskii f) γ₀ h t = fderiv 𝕜 f (γ₀ t) (h t)`
   (`ContinuousMap.fderiv_nemytskii_apply`).
+* `ContinuousMap.hasFDerivAt_nemytskii_const`: at a constant curve, `nemytskii f` is differentiable
+  as soon as `f` is differentiable at its value and continuous nearby.
 * `ContinuousMap.contDiffOn_nemytskii`: for every smoothness exponent `n ≠ ω`, if `f` is `C^n`
   within `s ∩ U`, then the Nemytskii operator of `f` is `C^n` within `{γ | range γ ⊆ s ∩ U}`; the
   derivative of `nemytskii f` is `clmApplyL ∘ nemytskii (fderivWithin 𝕜 f s)`, and the proof is an
@@ -295,6 +297,31 @@ noncomputable def clmApplyL : C(K, E →L[𝕜] F) →L[𝕜] C(K, E) →L[𝕜]
 theorem clmApplyL_apply (g : C(K, E →L[𝕜] F)) (h : C(K, E)) (t : K) :
     (clmApplyL g h : C(K, F)) t = g t (h t) :=
   rfl
+
+/-- The Nemytskii operator of a map continuous near `x₀` and differentiable at `x₀` is
+differentiable at the constant curve `x₀`, with derivative the pointwise application of the
+derivative at `x₀`. -/
+theorem hasFDerivAt_nemytskii_const {f : E → F} {f' : E →L[𝕜] F} {x₀ : E} {U : Set E}
+    (hU : U ∈ 𝓝 x₀) (hfU : ContinuousOn f U) (hf : HasFDerivAt f f' x₀) :
+    HasFDerivAt (nemytskii f) (clmApplyL (const K f')) (const K x₀) := by
+  refine HasFDerivAt.of_isLittleO (Asymptotics.isLittleO_iff.2 fun ε hε => ?_)
+  obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.1 hU
+  obtain ⟨δ, hδ, hδf⟩ := Metric.eventually_nhds_iff.1 (hf.isLittleO.def hε)
+  have hU₀ : range (const K x₀) ⊆ U := by
+    rintro _ ⟨t, rfl⟩
+    exact mem_of_mem_nhds hU
+  filter_upwards [ball_mem_nhds (const K x₀) (lt_min hr hδ)] with γ hγ
+  have hγt (t : K) : dist (γ t) x₀ < min r δ :=
+    (dist_apply_le_dist (f := γ) (g := const K x₀) t).trans_lt hγ
+  have hγU : range γ ⊆ U := by
+    rintro _ ⟨t, rfl⟩
+    exact hrU ((hγt t).trans_le (min_le_left _ _))
+  refine (norm_le _ (by positivity)).2 fun t => ?_
+  simp only [sub_apply, nemytskii_apply_of_range_subset hfU hγU,
+    nemytskii_apply_of_range_subset hfU hU₀, clmApplyL_apply, const_apply]
+  refine (hδf ((hγt t).trans_le (min_le_right _ _))).trans
+    (mul_le_mul_of_nonneg_left ?_ hε.le)
+  simpa using (γ - const K x₀).norm_coe_le_norm t
 
 end PointwiseApplication
 

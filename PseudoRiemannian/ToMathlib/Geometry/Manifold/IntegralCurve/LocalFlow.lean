@@ -12,8 +12,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChar
 /-!
 # The smooth local flow of a vector field on a manifold
 
-A vector field `v` of class `C^n` (`1 ≤ n ≤ ∞`) near a point `x₀` of a boundaryless manifold
-modelled on a Banach space has a local flow which is `C^n` jointly in time and initial point
+A vector field `v` of class `C^n` (`1 ≤ n ≤ ∞`) near an interior point `x₀` of a manifold with
+corners modelled on a Banach space has a local flow which is `C^n` jointly in time and initial point
 (`exists_contMDiffOn_isMIntegralCurveOn`): there are `ε > 0`, an open `U ∋ x₀` and
 `F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral curve
 of `v` on `(-ε, ε)` for `y ∈ U`. It is the chart transfer of the model-space flow
@@ -60,22 +60,22 @@ theorem IsMIntegralCurveOn.congr {γ γ' : ℝ → M} {s : Set ℝ} (h : IsMInte
   rw [hγ ht]
   exact (h t ht).congr_of_eventuallyEq (eventually_nhdsWithin_of_forall hγ) (hγ ht)
 
-/-- The smooth local flow of a vector field of class `C^n` (`1 ≤ n ≤ ∞`) near `x₀`, on a
-boundaryless manifold modelled on a Banach space: there are `ε > 0`, an open `U ∋ x₀` and
-`F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral curve
-of `v` on `(-ε, ε)` for every `y ∈ U`. The chart transfer of the model-space flow of the chart
-field; no completeness is assumed. -/
-theorem exists_contMDiffOn_isMIntegralCurveOn [CompleteSpace E] [BoundarylessManifold I M]
-    {n : ℕ∞} [IsManifold I n M] (hn : 1 ≤ n) {x₀ : M}
+/-- The smooth local flow of a vector field of class `C^n` (`1 ≤ n ≤ ∞`) near an interior point
+`x₀` of a manifold with corners modelled on a Banach space: there are `ε > 0`, an open `U ∋ x₀`
+and `F : ℝ × M → M`, `C^n` on `(-ε, ε) × U`, with `F (0, ·) = id` and `t ↦ F (t, y)` an integral
+curve of `v` on `(-ε, ε)` for every `y ∈ U`. The chart transfer of the model-space flow of the
+chart field; no completeness is assumed. -/
+theorem exists_contMDiffOn_isMIntegralCurveOn [CompleteSpace E] {n : ℕ∞} [IsManifold I n M]
+    (hn : 1 ≤ n) {x₀ : M} (hx₀ : I.IsInteriorPoint x₀)
     (hv : ∀ᶠ y in 𝓝 x₀, CMDiffAt n (T% v) y) :
     ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ x₀ ∈ U ∧ ∃ F : ℝ × M → M,
       ContMDiffOn (𝓘(ℝ).prod I) I n F (Ioo (-ε) ε ×ˢ U) ∧ (∀ y, F (0, y) = y) ∧
       ∀ y ∈ U, IsMIntegralCurveOn (fun t ↦ F (t, y)) v (Ioo (-ε) ε) := by
   -- the chart field is `C^n` on an open set `U₀` around `c x₀` inside the chart target
   have hint : extChartAt I x₀ x₀ ∈ interior (extChartAt I x₀).target :=
-    I.isInteriorPoint_iff.mp BoundarylessManifold.isInteriorPoint
+    I.isInteriorPoint_iff.mp hx₀
   obtain ⟨U₀, hU₀sub, hU₀o, hU₀m⟩ := mem_nhds_iff.1
-    ((VectorField.eventually_contDiffAt_writtenInExtChartAt hv).and
+    ((VectorField.eventually_contDiffAt_writtenInExtChartAt hx₀ hv).and
       (isOpen_interior.mem_nhds hint))
   have hfU₀ : ContDiffOn ℝ n (VectorField.writtenInExtChartAt I x₀ v) U₀ :=
     fun z hz ↦ (hU₀sub hz).1.contDiffWithinAt
@@ -135,7 +135,8 @@ theorem exists_contMDiff_isMIntegralCurveOn [FiniteDimensional ℝ E] [T2Space M
     ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ x₀ ∈ U ∧ ∃ F : ℝ × M → M,
       ContMDiff (𝓘(ℝ).prod I) I n F ∧ (∀ y, F (0, y) = y) ∧
       ∀ y ∈ U, IsMIntegralCurveOn (fun t ↦ F (t, y)) v (Ioo (-ε) ε) := by
-  obtain ⟨ε, hε, U, hUo, hx₀U, F₀, hF₀, hF₀0, hF₀c⟩ := exists_contMDiffOn_isMIntegralCurveOn hn hv
+  obtain ⟨ε, hε, U, hUo, hx₀U, F₀, hF₀, hF₀0, hF₀c⟩ :=
+    exists_contMDiffOn_isMIntegralCurveOn hn BoundarylessManifold.isInteriorPoint hv
   set D : Set (ℝ × M) := Ioo (-ε) ε ×ˢ U with hD
   have hDo : IsOpen D := isOpen_Ioo.prod hUo
   have h0D : ((0 : ℝ), x₀) ∈ D := ⟨⟨by linarith, hε⟩, hx₀U⟩

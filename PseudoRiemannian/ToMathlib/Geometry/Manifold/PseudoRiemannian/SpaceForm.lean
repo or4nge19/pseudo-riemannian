@@ -640,8 +640,10 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
     exact (lt_of_lt_of_le zero_lt_one this).ne'
   obtain ⟨r₀, hr₀, hiso⟩ :=
     hcov.exists_inner_mfderiv_exp_eq_of_eventually hcov' hn hn hK hK' L.toLinearMap hL
-  obtain ⟨r₁, hr₁, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp hn1 p
-  obtain ⟨r₂, hr₂, Φ', hΦs', hΦ'⟩ := cov'.exists_partialDiffeomorph_exp hn1 p'
+  obtain ⟨r₁, hr₁, Φ, hΦs, hΦ⟩ :=
+    cov.exists_partialDiffeomorph_exp hn1 (p := p) BoundarylessManifold.isInteriorPoint
+  obtain ⟨r₂, hr₂, Φ', hΦs', hΦ'⟩ :=
+    cov'.exists_partialDiffeomorph_exp hn1 (p := p') BoundarylessManifold.isInteriorPoint
   have hiso' : ∀ v ∈ ball (0 : E) r₀, ∀ a b : E,
       pseudoInner ℝ (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L a)) (mfderiv 𝓘(ℝ, E') I' Φ' (L v) (L b)) =
         pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I Φ v a) (mfderiv 𝓘(ℝ, E) I Φ v b) := by
