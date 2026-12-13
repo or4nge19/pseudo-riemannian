@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Curry
@@ -26,7 +27,12 @@ is `δω = -∑ᵢ ι_{bⁱ} ∂_{bᵢ} ω` (`codifferential_eq_sum`); in a pseu
 (`codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one`). Degrees follow Mathlib's `extDeriv`, which
 raises `n` to `n + 1`; `δ` lowers `n + 1` to `n`, and `δ ∘ δ = 0` at `C²` regularity
 (`codifferential_codifferential_apply`). With the pairing of forms induced by the metric, `δ` is the
-formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
+formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`. On an oriented space of
+dimension `m` and index `s`, with the Hodge star `ContinuousAlternatingMap.hodgeStar`, the
+codifferential of an `(n+1)`-form is
+`δω = (-1)^(m(n+2)+1+s) ⋆d⋆ω`
+(`codifferential_eq_hodgeStar_extDeriv_hodgeStar`): the Riemannian sign `(-1)^(m(n+2)+1)` times
+`(-1)^s`. This is the one place the sign is stated.
 
 ## Main definitions
 
@@ -48,6 +54,9 @@ formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
 * `codifferentialWithin_codifferentialWithin_apply`, `codifferential_codifferential`: `δ ∘ δ = 0`.
 * `codifferential_pullback_of_isometry`: `δ` commutes with pullback by linear isometries (Lorentz
   covariance on `ℝ^{1,d}`).
+* `codifferential_eq_hodgeStar_extDeriv_hodgeStar`,
+  `codifferentialWithin_eq_hodgeStar_extDerivWithin_hodgeStar`: `δ = (-1)^(m(n+2)+1+s) ⋆d⋆`, with no
+  regularity assumption, from its pointwise form `hodgeStar_alternatizeUncurryFin_hodgeStar_comp`.
 * `codifferential_extDeriv_constOfIsEmpty`,
   `codifferential_extDeriv_constOfIsEmpty_eq_neg_laplacian`: on functions
   `δ d f = -g^{ab} ∂ₐ ∂_b f` in every signature, and `δ d = -Δ` for Mathlib's Laplacian in a
@@ -65,7 +74,10 @@ formula fails for an orthogonal frame that is not normalized
 weights fail in Lorentzian signature
 (`Counterexample.Codifferential.codifferential_minkowski_ne_euclidean`).
 Beats lgt's `SchwartzMap.formCodifferential e s`, a frame sum with free weights, by a frame-free
-definition valid for every signature and every basis, with no regularity in the definition.
+definition valid for every signature and every basis, with no regularity in the definition. The
+identity `δ = ±⋆d⋆` is a theorem here, not a definition: it beats the Riemannian textbook statement
+(`m`-dimensional, positive definite, smooth forms) by holding in every signature, for every form,
+with the index in the sign.
 
 ## References
 
@@ -559,3 +571,117 @@ theorem codifferential_codifferential_apply {ω : E → E [⋀^Fin (n + 2)]→L[
 theorem codifferential_codifferential {ω : E → E [⋀^Fin (n + 2)]→L[ℝ] F} {r : WithTop ℕ∞}
     (hω : ContDiff ℝ r ω) (hr : 2 ≤ r) : codifferential (codifferential ω) = 0 :=
   funext fun _ ↦ codifferential_codifferential_apply hω.contDiffAt hr
+
+/-! ### The codifferential is `±⋆d⋆` -/
+
+section HodgeStar
+
+/-- **The Hodge star commutes with differentiation**: `D(⋆ ∘ ω) = ⋆ ∘ Dω`. No regularity is
+assumed: `⋆` is invertible (`ContinuousAlternatingMap.hodgeStar_hodgeStar`). -/
+theorem fderiv_hodgeStar_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (o : Orientation ℝ E (Fin (finrank ℝ E))) {k l : ℕ} (hkl : l + k = finrank ℝ E)
+    (ω : G → E [⋀^Fin k]→L[ℝ] F) (x : G) :
+    fderiv ℝ (fun y ↦ hodgeStar o hkl (ω y)) x = hodgeStar o hkl ∘L fderiv ℝ ω x := by
+  have hlk : k + l = finrank ℝ E := (Nat.add_comm k l).trans hkl
+  have hc : (-1 : ℝ) ^ (k * l + index E) * (-1) ^ (k * l + index E) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  let e : (E [⋀^Fin k]→L[ℝ] F) ≃L[ℝ] E [⋀^Fin l]→L[ℝ] F :=
+    .equivOfInverse (hodgeStar o hkl) ((-1 : ℝ) ^ (k * l + index E) • hodgeStar o hlk)
+      (fun β ↦ by
+        rw [_root_.smul_apply, hodgeStar_hodgeStar o hkl hlk, smul_smul, hc,
+          one_smul])
+      (fun γ ↦ by
+        rw [_root_.smul_apply, map_smul, hodgeStar_hodgeStar o hlk hkl, smul_smul,
+          Nat.mul_comm l k, hc, one_smul])
+  exact e.comp_fderiv (f := ω) (x := x)
+
+/-- The Hodge star commutes with differentiation within a set at a point of unique
+differentiability. -/
+theorem fderivWithin_hodgeStar_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (o : Orientation ℝ E (Fin (finrank ℝ E))) {k l : ℕ} (hkl : l + k = finrank ℝ E)
+    (ω : G → E [⋀^Fin k]→L[ℝ] F) {s : Set G} {x : G} (hs : UniqueDiffWithinAt ℝ s x) :
+    fderivWithin ℝ (fun y ↦ hodgeStar o hkl (ω y)) s x =
+      hodgeStar o hkl ∘L fderivWithin ℝ ω s x := by
+  have hlk : k + l = finrank ℝ E := (Nat.add_comm k l).trans hkl
+  have hc : (-1 : ℝ) ^ (k * l + index E) * (-1) ^ (k * l + index E) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  let e : (E [⋀^Fin k]→L[ℝ] F) ≃L[ℝ] E [⋀^Fin l]→L[ℝ] F :=
+    .equivOfInverse (hodgeStar o hkl) ((-1 : ℝ) ^ (k * l + index E) • hodgeStar o hlk)
+      (fun β ↦ by
+        rw [_root_.smul_apply, hodgeStar_hodgeStar o hkl hlk, smul_smul, hc,
+          one_smul])
+      (fun γ ↦ by
+        rw [_root_.smul_apply, map_smul, hodgeStar_hodgeStar o hlk hkl, smul_smul,
+          Nat.mul_comm l k, hc, one_smul])
+  exact e.comp_fderivWithin (f := ω) hs
+
+/-- **`⋆d⋆` at a point**: for a linear map `L` into `(n+1)`-forms, the Hodge dual of the
+alternatization of `⋆ ∘ L` is `(-1)^(p(n+2)+s)` times the metric contraction
+`g^{ab} ι_{eₐ} L(e_b)` (`traceCurryLeft`), `s` the index. It is `ι_v ⋆ = (-1)^p ⋆(v♭ ∧ ·)`
+(`ContinuousAlternatingMap.curryLeft_hodgeStar`) summed over a basis, with `⋆⋆` undone. -/
+theorem hodgeStar_alternatizeUncurryFin_hodgeStar_comp (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E) (h₂ : n + (p + 1) = finrank ℝ E)
+    (L : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
+    hodgeStar o h₂ (alternatizeUncurryFin (hodgeStar o h₁ ∘L L)) =
+      (-1 : ℝ) ^ (p * (n + 2) + index E) • traceCurryLeft L := by
+  set b := Module.finBasis ℝ E
+  set d := metricForm.dualBasis (V := E) toBilinForm_nondegenerate b with hd
+  have h₃ : n + 1 + p = finrank ℝ E := (Nat.add_comm (n + 1) p).trans h₁
+  have hcoord (i : Fin (finrank ℝ E)) (u : E) : flatEquiv ℝ E (d i) u = b.repr u i := by
+    have h : ((flatEquiv ℝ E (d i) : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) = b.coord i := b.ext fun j ↦ by
+      rw [ContinuousLinearMap.coe_coe, flatEquiv_apply, ← metricForm_apply, hd,
+        LinearMap.BilinForm.apply_dualBasis_left, Basis.coord_apply, Basis.repr_self,
+        Finsupp.single_apply]
+    exact LinearMap.congr_fun h u
+  have hL : hodgeStar o h₁ ∘L L =
+      ∑ i, (flatEquiv ℝ E (d i)).smulRight (hodgeStar o h₁ (L (b i))) := by
+    ext1 u
+    rw [ContinuousLinearMap.comp_apply, _root_.sum_apply]
+    conv_lhs => rw [← b.sum_repr u, _root_.map_sum, _root_.map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [map_smul, map_smul, ContinuousLinearMap.smulRight_apply, hcoord]
+  have hterm (i : Fin (finrank ℝ E)) : hodgeStar o h₂ (alternatizeUncurryFin
+      ((flatEquiv ℝ E (d i)).smulRight (hodgeStar o h₁ (L (b i))))) =
+        (-1 : ℝ) ^ p • (-1 : ℝ) ^ ((n + 1) * p + index E) • (L (b i)).curryLeft (d i) := by
+    have h := curryLeft_hodgeStar o h₃ h₂ (hodgeStar o h₁ (L (b i))) (d i)
+    rw [hodgeStar_hodgeStar o h₁ h₃, curryLeft_smul, _root_.smul_apply] at h
+    rw [h, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul]
+  rw [hL, ← alternatizeUncurryFinCLM_apply, _root_.map_sum, _root_.map_sum, traceCurryLeft_eq_sum b,
+    ← hd,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [alternatizeUncurryFinCLM_apply, hterm, smul_smul, ← pow_add,
+    (by ring : p + ((n + 1) * p + index E) = p * (n + 2) + index E)]
+
+/-- **The codifferential is `±⋆d⋆`**, in every signature: for an `(n+1)`-form `ω` on an oriented
+space of dimension `m = p + n + 1` and index `s`,
+`δω = (-1)^(m(n+2)+1+s) ⋆d⋆ω`. No regularity is assumed: both sides are read through `fderiv`.
+The sign is the Riemannian `(-1)^(m(n+2)+1)` (for `n + 1`-forms) times `(-1)^s`. -/
+theorem codifferential_eq_hodgeStar_extDeriv_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E) (h₂ : n + (p + 1) = finrank ℝ E)
+    (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) (x : E) :
+    codifferential ω x = (-1 : ℝ) ^ (finrank ℝ E * (n + 2) + 1 + index E) •
+      hodgeStar o h₂ (extDeriv (fun y ↦ hodgeStar o h₁ (ω y)) x) := by
+  have hodd : Odd (finrank ℝ E * (n + 2) + 1 + index E + (p * (n + 2) + index E)) := by
+    rw [← h₁, (by ring : (p + (n + 1)) * (n + 2) + 1 + index E + (p * (n + 2) + index E) =
+      (n + 1) * (n + 1 + 1) + 1 + 2 * (p * (n + 2) + index E))]
+    exact (Nat.even_mul_succ_self (n + 1)).add_one.add_even (even_two_mul _)
+  rw [extDeriv, fderiv_hodgeStar_comp, hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁ h₂,
+    smul_smul, ← pow_add, hodd.neg_one_pow, neg_one_smul, codifferential_def]
+
+/-- **The codifferential within a set is `±⋆d⋆`**, at a point of unique differentiability. -/
+theorem codifferentialWithin_eq_hodgeStar_extDerivWithin_hodgeStar
+    (o : Orientation ℝ E (Fin (finrank ℝ E))) {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E)
+    (h₂ : n + (p + 1) = finrank ℝ E) (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) {s : Set E} {x : E}
+    (hs : UniqueDiffWithinAt ℝ s x) :
+    codifferentialWithin ω s x = (-1 : ℝ) ^ (finrank ℝ E * (n + 2) + 1 + index E) •
+      hodgeStar o h₂ (extDerivWithin (fun y ↦ hodgeStar o h₁ (ω y)) s x) := by
+  have hodd : Odd (finrank ℝ E * (n + 2) + 1 + index E + (p * (n + 2) + index E)) := by
+    rw [← h₁, (by ring : (p + (n + 1)) * (n + 2) + 1 + index E + (p * (n + 2) + index E) =
+      (n + 1) * (n + 1 + 1) + 1 + 2 * (p * (n + 2) + index E))]
+    exact (Nat.even_mul_succ_self (n + 1)).add_one.add_even (even_two_mul _)
+  rw [extDerivWithin, fderivWithin_hodgeStar_comp o h₁ ω hs,
+    hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁ h₂, smul_smul, ← pow_add,
+    hodd.neg_one_pow, neg_one_smul, codifferentialWithin_def]
+
+end HodgeStar

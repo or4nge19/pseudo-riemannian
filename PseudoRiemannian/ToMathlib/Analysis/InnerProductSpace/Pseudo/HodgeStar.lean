@@ -12,6 +12,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Metri
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.DualBasis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant
 
@@ -35,6 +36,9 @@ The Hodge star of `F`-valued forms, `ContinuousAlternatingMap.hodgeStar o hkl`, 
 `⋆⋆ = (-1)^(k l + s)` (`hodgeStar_hodgeStar`), and from Mathlib's isometry
 `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫` for the metric pairing of forms (`metricPairing_hodgeStar`), through
 the pairing in any basis of `⋀ⁿ E` against its dual basis (`metricPairing_eq_sum_dualBasis`).
+Insertion of a vector into a Hodge dual is the dual of the wedge with its metric covector,
+`ι_v ⋆α = (-1)^k ⋆(v♭ ∧ α)` for a `k`-form `α` (`curryLeft_hodgeStar`), from the interior product
+on exterior powers (`exteriorPower.contractLeft_hodgeStar`).
 
 ## Main definitions
 
@@ -56,6 +60,9 @@ the pairing in any basis of `⋀ⁿ E` against its dual basis (`metricPairing_eq
 * `ContinuousAlternatingMap.metricPairing_eq_sum_dualBasis`: the pairing of `n`-forms is the
   contraction against the bilinear form the metric induces on `⋀ⁿ E`, in any basis.
 * `ContinuousAlternatingMap.metricPairing_hodgeStar`: `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫`.
+* `ContinuousAlternatingMap.alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight`: the wedge
+  `θ ∧ α` of a linear form with a form is the transpose of the interior product `ι_θ`.
+* `ContinuousAlternatingMap.curryLeft_hodgeStar`: `ι_v ⋆α = (-1)^k ⋆(v♭ ∧ α)` for a `k`-form `α`.
 
 ## Implementation notes
 
@@ -508,5 +515,44 @@ theorem metricPairing_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
     _root_.smul_apply, smul_smul, hd, hkl2, one_smul]
 
 end Pairing
+
+/-! ### The Hodge star and insertion -/
+
+section Insertion
+
+/-- **The wedge of a linear form with a form is the transpose of the interior product**:
+`θ ∧ α = alternatizeUncurryFin (θ.smulRight α)`, read on `⋀^(n+1) E`, is `α` read on `⋀^n E`
+after `ι_θ`. It holds over any nontrivially normed field and lives here, beside its consumer. -/
+theorem alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight {𝕜 E' F' : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [NormedAddCommGroup F']
+    [NormedSpace 𝕜 F'] {n : ℕ} (θ : E' →L[𝕜] 𝕜) (α : E' [⋀^Fin n]→L[𝕜] F') :
+    alternatingMapLinearEquiv (alternatizeUncurryFin (θ.smulRight α)).toAlternatingMap =
+      alternatingMapLinearEquiv α.toAlternatingMap ∘ₗ contractLeft n (θ : E' →ₗ[𝕜] 𝕜) := by
+  rw [toAlternatingMap_alternatizeUncurryFin,
+    ← exteriorPower.alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight]
+  rfl
+
+/-- **Insertion into a Hodge dual**: `ι_v ⋆α = (-1)^k ⋆(v♭ ∧ α)` for a `k`-form `α`, in every
+signature, where `ι_v` is `curryLeft v` and `v♭ ∧ α = alternatizeUncurryFin (v♭.smulRight α)`
+(the wedge of `ContinuousAlternatingMap.domCoprodCLM_ofSubsingleton_lsmul`). -/
+theorem curryLeft_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E))) {j k : ℕ}
+    (hkl : j + 1 + k = finrank ℝ E) (hkl' : j + (k + 1) = finrank ℝ E)
+    (α : E [⋀^Fin k]→L[ℝ] F) (v : E) :
+    (hodgeStar o hkl α).curryLeft v =
+      (-1 : ℝ) ^ k • hodgeStar o hkl' (alternatizeUncurryFin ((flatEquiv ℝ E v).smulRight α)) := by
+  have hflat : ((flatEquiv ℝ E v : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) = metricForm.flip v :=
+    LinearMap.ext fun u ↦ real_pseudoInner_comm u v
+  have hsign : (-1 : ℝ) ^ k * (-1) ^ ((k + 1) * j) * (-1) ^ j = (-1) ^ (k * (j + 1)) := by
+    rw [← pow_add, ← pow_add, (by ring : k + (k + 1) * j + j = k * (j + 1) + 2 * j), pow_add,
+      pow_mul (-1 : ℝ) 2 j, neg_one_sq, one_pow, mul_one]
+  ext w
+  have hstar : contractLeft k (metricForm.flip v) (hodgeStarMultivector E o hkl' (ιMulti ℝ j w)) =
+      (-1 : ℝ) ^ j • hodgeStarMultivector E o hkl (ιMul ℝ j v (ιMulti ℝ j w)) :=
+    contractLeft_hodgeStar metricForm bijective_metricForm (volumeEquiv o) hkl' hkl v _
+  rw [curryLeft_apply_apply, hodgeStar_apply, smul_apply, hodgeStar_apply,
+    alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight, LinearMap.comp_apply, hflat, hstar,
+    ← ιMul_ιMulti, map_smul, smul_smul, smul_smul, hsign]
+
+end Insertion
 
 end ContinuousAlternatingMap

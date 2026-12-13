@@ -11,7 +11,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Distribution.SchwartzSpace.Cod
 /-!
 # The sign, the weights and the normalization of the codifferential are forced
 
-Three countermodels on the line and on the Minkowski plane.
+Four countermodels on the line and on the Minkowski plane.
 
 * **Normalization.** The frame formula `δω = -∑ᵢ εᵢ ι_{bᵢ} ∂_{bᵢ} ω`, `εᵢ = ⟪bᵢ, bᵢ⟫`, of
   `codifferential_eq_sum_of_isOrthoᵢ_of_abs_eq_one` needs `|εᵢ| = 1`: on the line the orthogonal
@@ -24,6 +24,10 @@ Three countermodels on the line and on the Minkowski plane.
 * **Sign.** With `+` in front, `δ` is not the formal adjoint of `d`: for a bump function `α` on the
   line, `∫ ⟪dα, dα⟫ > 0`, while adjointness with the opposite sign would force it to vanish
   (`not_integral_metricPairing_extDeriv_eq_neg_codifferential`).
+* **The index in `δ = ±⋆d⋆`.** The sign `(-1)^(m(n+2)+1+s)` of
+  `codifferential_eq_hodgeStar_extDeriv_hodgeStar` needs the index `s`: on `ℝ^{1,1}` the Riemannian
+  sign `(-1)^(m(n+2)+1)` fails on `x¹ dx¹`, for every orientation
+  (`codifferential_ne_hodgeStar_extDeriv_hodgeStar_of_riemannianSign`).
 -/
 
 @[expose] public section
@@ -115,6 +119,38 @@ theorem codifferential_minkowski_ne_euclidean :
   rw [codifferential_minkowski] at hδ
   simp [fderiv_planeForm, Fintype.sum_sum_type, dx₁] at hδ
   norm_num at hδ
+
+theorem finrank_plane : finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) = 2 := by
+  simp
+
+/-- **The index in the sign of `δ = ±⋆d⋆` is forced.** On the Minkowski plane `ℝ^{1,1}`, of index
+`1`, the Riemannian sign `(-1)^(m(n+2)+1)` fails on `x¹ dx¹` for every orientation: with it,
+`δ = -⋆d⋆` and `δ = ⋆d⋆` would force `δ(x¹ dx¹) = 0`, while it is `1`. -/
+theorem codifferential_ne_hodgeStar_extDeriv_hodgeStar_of_riemannianSign
+    (o : Orientation ℝ (Fin 1 ⊕ Fin 1 → ℝ) (Fin (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ))))
+    (h₁ : 1 + (0 + 1) = finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ))
+    (h₂ : 0 + (1 + 1) = finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ)) :
+    codifferential planeForm 0 ≠ (-1 : ℝ) ^ (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) * (0 + 2) + 1) •
+      hodgeStar o h₂ (extDeriv (fun y ↦ hodgeStar o h₁ (planeForm y)) 0) := by
+  intro h
+  have hδ := codifferential_eq_hodgeStar_extDeriv_hodgeStar o h₁ h₂ planeForm 0
+  have hc₁ : (-1 : ℝ) ^ (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) * (0 + 2) + 1) = -1 := by
+    rw [finrank_plane]
+    norm_num
+  have hc₂ : (-1 : ℝ) ^ (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) * (0 + 2) + 1 +
+      index (Fin 1 ⊕ Fin 1 → ℝ)) = 1 := by
+    rw [finrank_plane, index_ofIndefiniteDiagonal]
+    norm_num
+  rw [hc₁, neg_one_smul] at h
+  rw [hc₂, one_smul] at hδ
+  have h2 : (2 : ℝ) • codifferential planeForm 0 = 0 := by
+    rw [two_smul]
+    nth_rewrite 1 [h]
+    rw [hδ, neg_add_cancel]
+  have hval := congrArg (fun η : (Fin 1 ⊕ Fin 1 → ℝ) [⋀^Fin 0]→L[ℝ] ℝ ↦ η 0)
+    ((smul_eq_zero.1 h2).resolve_left two_ne_zero)
+  rw [codifferential_minkowski] at hval
+  simp [fderiv_planeForm, dx₁] at hval
 
 end Minkowski
 

@@ -446,11 +446,13 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.NullCone
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQuotient
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequality
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.BilinForm
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.LinearIndependent.Lemmas
