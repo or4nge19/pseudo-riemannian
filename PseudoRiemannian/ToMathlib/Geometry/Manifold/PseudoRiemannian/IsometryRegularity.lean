@@ -123,15 +123,6 @@ variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensi
   [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
   {g : V → V →L[ℝ] V →L[ℝ] ℝ} {h : W → W →L[ℝ] W →L[ℝ] ℝ} {F : V → W} {z : V}
 
-/-- Regularity of the Christoffel symbols at a point: where `g` is `C^(n + 1)` and
-nondegenerate, `Γ` is `C^n`; the constant family of `contDiffAt_christoffel_family` (the case
-`n = 1` is `PseudoRiemannian.contDiffAt_christoffel`). -/
-theorem _root_.ContDiffAt.christoffel {n : ℕ∞ω} (hg : ContDiffAt ℝ (n + 1) g z)
-    (hz : (g z).IsInvertible) : ContDiffAt ℝ n (christoffel g) z :=
-  (contDiffAt_christoffel_family (P := ℝ) (G := fun p : ℝ × V ↦ g p.2) (p₀ := (0, z))
-    (hg.comp ((0 : ℝ), z) contDiffAt_snd) hz).comp z
-    ((contDiffAt_const (c := (0 : ℝ))).prodMk contDiffAt_id)
-
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
 /-- The derivative of a pulled-back form: `∂_c (F^* h)(a, b) = (∂_{DF c} h)(DF a, DF b) +
 h(D²F(c, a), DF b) + h(DF a, D²F(c, b))`, for `F` twice differentiable at `z`. -/

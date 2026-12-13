@@ -101,6 +101,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
@@ -348,6 +349,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Time
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Null
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Velocity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic

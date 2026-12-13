@@ -1,0 +1,169 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
+import tests.Counterexamples.KinkLine
+meta import Lean.Util.CollectAxioms
+meta import Lean.Elab.Command
+
+/-!
+# Hypotheses of the second variation formula
+
+Two line metrics and a constant bilinear form on the plane separate invertibility,
+second differentiability and symmetry. Two endpoint curves with identical two-jets
+can disagree at every nonzero parameter.
+-/
+
+open ContinuousLinearMap Filter PseudoRiemannian
+open scoped Topology ContDiff
+
+namespace Counterexample.SecondVariation
+
+/-- Invertibility in `hasDerivAt_deriv_sq_speed`. For `X(r) = r` and `Y(r) = 1` the proposed
+right side at zero vanishes because the metric does. The actual second derivative is two. -/
+theorem degenerate_line :
+    ∃ g : ℝ → ℝ →L[ℝ] ℝ →L[ℝ] ℝ,
+      ContDiff ℝ ∞ g ∧ (∀ x u v, g x u v = g x v u) ∧ g 0 = 0 ∧
+      HasDerivAt (deriv (fun r ↦ g r 1 1)) 2 0 ∧
+      ¬ HasDerivAt (deriv (fun r ↦ g r 1 1)) 0 0 := by
+  let g := fun x : ℝ ↦ x ^ 2 • ContinuousLinearMap.mul ℝ ℝ
+  have he : deriv (fun r ↦ g r 1 1) = fun r ↦ 2 * r := by
+    funext r
+    simp [g]
+  have hd : HasDerivAt (deriv (fun r ↦ g r 1 1)) 2 0 := by
+    rw [he]
+    simpa using (hasDerivAt_id' (0 : ℝ)).const_mul 2
+  refine ⟨g, ?_, ?_, ?_, hd, fun h ↦ ?_⟩
+  · rw [← contDiffOn_univ, contDiffOn_clm_apply]
+    intro u
+    rw [contDiffOn_clm_apply]
+    intro v
+    simp only [g, smul_apply, smul_eq_mul]
+    fun_prop
+  · intro x u v
+    simp [g, mul_comm u v]
+  · ext
+    simp [g]
+  · exact two_ne_zero (hd.unique h)
+
+/-- Metric regularity in `hasDerivAt_deriv_sq_speed`. The metric `1 + r + r |r|` is `C¹`
+and invertible at zero. Along `X(r) = r`, `Y(r) = 1`, no second derivative exists there. -/
+theorem kink_line :
+    ∃ g : ℝ → ℝ →L[ℝ] ℝ →L[ℝ] ℝ,
+      ContDiff ℝ 1 g ∧ (∀ x u v, g x u v = g x v u) ∧ (g 0).IsInvertible ∧
+      ¬ DifferentiableAt ℝ (deriv (fun r ↦ g r 1 1)) 0 := by
+  let g := fun x : ℝ ↦ (1 + Kink.kink x) • ContinuousLinearMap.mul ℝ ℝ
+  refine ⟨g, ?_, ?_, ?_, ?_⟩
+  · rw [← contDiffOn_univ, contDiffOn_clm_apply]
+    intro u
+    rw [contDiffOn_clm_apply]
+    intro v
+    simp only [g, smul_apply, smul_eq_mul]
+    exact ((contDiff_const.add Kink.contDiff_kink).mul contDiff_const).contDiffOn
+  · intro x u v
+    simp [g, mul_comm u v]
+  · apply isInvertible_of_nondegenerate
+    intro v hv
+    simpa [g, Kink.kink] using hv 1
+  · have he : deriv (fun r ↦ g r 1 1) = fun r ↦ 1 + 2 * |r| := by
+      funext r
+      simpa [g] using ((Kink.hasDerivAt_kink r).const_add 1).deriv
+    rw [he]
+    intro hd
+    refine not_differentiableAt_abs_zero ?_
+    convert (hd.sub (differentiableAt_const 1)).const_mul (1 / 2 : ℝ) using 1
+    funext s
+    simp only [Pi.sub_apply]
+    ring
+
+/-- Symmetry in `hasDerivAt_deriv_sq_speed`. At constant base point the Christoffel symbols
+vanish. For the velocity `(1, r²)` the squared speed is `3r²`, while twice the pairing of the
+second velocity derivative with the velocity is eight at zero. -/
+theorem asymmetric_plane :
+    ∃ B : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ,
+      B.IsInvertible ∧ B (1, 0) (0, 1) ≠ B (0, 1) (1, 0) ∧
+      HasDerivAt (deriv (fun r : ℝ ↦ B (1, r ^ 2) (1, r ^ 2))) 6 0 ∧
+      2 * B (0, 2) (1, 0) = 8 ∧
+      ¬ HasDerivAt (deriv (fun r : ℝ ↦ B (1, r ^ 2) (1, r ^ 2))) (2 * B (0, 2) (1, 0)) 0 := by
+  let f := ContinuousLinearMap.fst ℝ ℝ ℝ
+  let h := ContinuousLinearMap.snd ℝ ℝ ℝ
+  let B := f.smulRight h + h.smulRight (f + f)
+  have he (u v : ℝ × ℝ) : B u v = u.1 * v.2 + u.2 * (v.1 + v.1) := by
+    simp [B, f, h, mul_add]
+  have hdB : HasDerivAt (deriv (fun r : ℝ ↦ B (1, r ^ 2) (1, r ^ 2))) 6 0 := by
+    have hs : (fun r : ℝ ↦ B (1, r ^ 2) (1, r ^ 2)) = fun r ↦ 3 * r ^ 2 := by
+      funext r
+      rw [he]
+      dsimp only
+      ring
+    have hd : deriv (fun r : ℝ ↦ 3 * r ^ 2) = fun r ↦ 6 * r := by
+      funext r
+      rw [deriv_const_mul _ (by fun_prop), (hasDerivAt_pow 2 r).deriv]
+      norm_num
+      ring
+    rw [hs, hd]
+    simpa using (hasDerivAt_id' (0 : ℝ)).const_mul 6
+  refine ⟨B, isInvertible_of_nondegenerate ?_, ?_, hdB, ?_, ?_⟩
+  · intro u hu
+    apply Prod.ext
+    · simpa [he] using hu (0, 1)
+    · have h₀ := hu (1, 0)
+      norm_num [he] at h₀
+      simpa using h₀
+  · norm_num [he]
+  · norm_num [he]
+  · intro hd
+    have hbad := hdB.unique hd
+    norm_num [he] at hbad
+
+/-- Distinct endpoints in `exists_variation_with_endpoints`. Take all three coefficient
+fields zero on the whole line and both endpoints at zero. The constant and cubic endpoint
+curves have matching two-jets but cannot be the restriction of one variation there. -/
+theorem coincident_endpoints :
+    ∃ R : ℝ → ℝ, ContDiff ℝ ∞ R ∧ R 0 = 0 ∧ deriv R 0 = 0 ∧ deriv (deriv R) 0 = 0 ∧
+      ¬ ∃ X : ℝ → ℝ → ℝ, ∀ r, X r 0 = 0 ∧ X r 0 = R r := by
+  let R (r : ℝ) := r ^ 3
+  have hd : deriv R = fun r ↦ 3 * r ^ 2 := by
+    funext r
+    simp [R]
+  refine ⟨R, by unfold R; fun_prop, by simp [R], by simp [hd], ?_, ?_⟩
+  · rw [hd, deriv_const_mul _ (by fun_prop)]
+    simp
+  · rintro ⟨X, hX⟩
+    have h := (hX 1).1.symm.trans (hX 1).2
+    norm_num [R] at h
+
+end Counterexample.SecondVariation
+
+open Lean Elab Command CovariantDerivative.IsPseudoLeviCivitaConnection in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for name in #[
+    ``exists_variation_with_endpoints,
+    ``PseudoRiemannian.fderiv_apply_eq_apply_christoffel_add,
+    ``PseudoRiemannian.contDiffAt_christoffel_family,
+    ``ContDiffAt.christoffel,
+    ``PseudoRiemannian.contDiffAt_christoffel,
+    ``PseudoRiemannian.fderiv_christoffel_comm,
+    ``PseudoRiemannian.christoffel_secondVariation_eq,
+    ``PseudoRiemannian.hasDerivAt_apply_apply_christoffel,
+    ``PseudoRiemannian.hasDerivAt_sq_speed,
+    ``PseudoRiemannian.hasDerivAt_deriv_sq_speed,
+    ``CovariantDerivative.continuousLinearMapAt_curvatureTensor_fderivWithin,
+    ``continuousLinearMapAt_curvatureTensor_of_mem_interior,
+    ``metricInChart_riemannInChartLM_eq_neg_inner_tidalMap,
+    ``continuousLinearMapAt_covDerivWithin_eq_christoffel,
+    ``indexFormIntegrand_eq_metricInChart,
+    ``Counterexample.SecondVariation.degenerate_line,
+    ``Counterexample.SecondVariation.kink_line,
+    ``Counterexample.SecondVariation.asymmetric_plane,
+    ``Counterexample.SecondVariation.coincident_endpoints] do
+    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+    unless extra.isEmpty do
+      throwError "{name} uses additional axioms {extra}"
