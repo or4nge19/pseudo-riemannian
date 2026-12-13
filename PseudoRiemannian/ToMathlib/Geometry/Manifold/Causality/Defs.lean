@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Logic.Relation
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Order.Interval.Set.ProjIcc
+public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.UnitInterval
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
@@ -68,6 +69,12 @@ this one.
   `ofCausalOrder`.
 * `ConeStructure.IsStronglyCausalAt`, `ConeStructure.IsStronglyCausalOn`: O'Neill's strong
   causality (Definition 14.11), at a point and on a set.
+* The causal ladder: `ConeStructure.IsChronological`, `IsCausal` (O'Neill, p. 407),
+  `IsFutureDistinguishing`, `IsPastDistinguishing`, `IsDistinguishing`, `IsReflecting`,
+  `IsCausallyContinuous`, `IsStablyCausal` (a strictly wider continuous cone structure is causal),
+  `IsCausallySimple` (causal, `J` closed: Mathlib's `OrderClosedTopology` on the causal order),
+  `IsGloballyHyperbolic` (causal with compact diamonds: Mathlib's `CompactIccSpace`), and
+  O'Neill's `IsGloballyHyperbolicOn X` (Definition 14.20).
 
 ## Implementation notes
 
@@ -364,3 +371,84 @@ def IsStronglyCausalOn (K : Set M) : Prop := ∀ p ∈ K, C.IsStronglyCausalAt p
 end Manifold.ConeStructure
 
 end StrongCausality
+
+section Ladder
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+namespace Manifold.ConeStructure
+
+variable (C : ConeStructure I M)
+
+/-- A cone structure is *causal* (O'Neill, p. 407) if there is no closed causal curve. -/
+def IsCausal : Prop := ∀ p, ¬ C.CausalPrec p p
+
+section Definitions
+
+variable [IsManifold I 1 M]
+
+/-- A cone structure is *chronological* (O'Neill, p. 407) if there is no closed timelike curve. -/
+def IsChronological : Prop := ∀ p, ¬ C.ChronoLT p p
+
+/-- A cone structure is *future distinguishing* if the chronological future `I⁺(p)` determines
+`p`. -/
+def IsFutureDistinguishing : Prop := Function.Injective fun p ↦ C.chronoFuture {p}
+
+/-- A cone structure is *past distinguishing* if the chronological past `I⁻(p)` determines `p`. -/
+def IsPastDistinguishing : Prop := Function.Injective fun p ↦ C.chronoPast {p}
+
+/-- A cone structure is *distinguishing* if it is future and past distinguishing. -/
+structure IsDistinguishing : Prop where
+  /-- `I⁺(p)` determines `p`. -/
+  isFutureDistinguishing : C.IsFutureDistinguishing
+  /-- `I⁻(p)` determines `p`. -/
+  isPastDistinguishing : C.IsPastDistinguishing
+
+/-- A cone structure is *reflecting* if `I⁺(q) ⊆ I⁺(p)` exactly when `I⁻(p) ⊆ I⁻(q)`: future and
+past reflectivity. -/
+def IsReflecting : Prop :=
+  ∀ p q, C.chronoFuture {q} ⊆ C.chronoFuture {p} ↔ C.chronoPast {p} ⊆ C.chronoPast {q}
+
+/-- A cone structure is *causally continuous* if it is distinguishing and reflecting. -/
+structure IsCausallyContinuous : Prop extends C.IsDistinguishing where
+  /-- `I⁺(q) ⊆ I⁺(p)` iff `I⁻(p) ⊆ I⁻(q)`. -/
+  isReflecting : C.IsReflecting
+
+/-- A cone structure is *stably causal* (Minguzzi) if a continuous cone structure with strictly
+wider cones is causal. -/
+def IsStablyCausal : Prop :=
+  ∃ C' : ConeStructure I M, C.Narrower C' ∧ C'.IsContinuous ∧ C'.IsCausal
+
+end Definitions
+
+/-- A cone structure is *causally simple* if it is causal and `J` is closed: the causal order has
+Mathlib's `OrderClosedTopology`. -/
+structure IsCausallySimple : Prop where
+  /-- There is no closed causal curve. -/
+  isCausal : C.IsCausal
+  /-- `J` is closed. -/
+  orderClosedTopology : OrderClosedTopology C.CausalOrder
+
+/-- A cone structure is *globally hyperbolic* (Bernal–Sánchez) if it is causal and its causal
+diamonds are compact: the causal order has Mathlib's `CompactIccSpace`. -/
+structure IsGloballyHyperbolic : Prop where
+  /-- There is no closed causal curve. -/
+  isCausal : C.IsCausal
+  /-- The causal diamonds are compact. -/
+  compactIccSpace : CompactIccSpace C.CausalOrder
+
+/-- A subset `X` is *globally hyperbolic* (O'Neill, Definition 14.20) if strong causality holds on
+`X` and the diamond of any two points `p < q` of `X` is compact and contained in `X`. -/
+structure IsGloballyHyperbolicOn (X : Set M) : Prop where
+  /-- Strong causality holds on `X`. -/
+  isStronglyCausalOn : C.IsStronglyCausalOn X
+  /-- The diamonds of points `p < q` of `X` are compact. -/
+  isCompact_diamond : ∀ p ∈ X, ∀ q ∈ X, C.CausalPrec p q → IsCompact (C.diamond p q)
+  /-- The diamonds of points `p < q` of `X` lie in `X`. -/
+  diamond_subset : ∀ p ∈ X, ∀ q ∈ X, C.CausalPrec p q → C.diamond p q ⊆ X
+
+end Manifold.ConeStructure
+
+end Ladder
