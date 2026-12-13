@@ -101,7 +101,7 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
     TangentBundle.contMDiffVectorBundle
   have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := (n : ℕ∞ω)) zero_le
-  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
     Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
     with hvol
   funext x₀

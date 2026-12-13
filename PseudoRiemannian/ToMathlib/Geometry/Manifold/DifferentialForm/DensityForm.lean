@@ -64,14 +64,14 @@ local notation "𝐞" => finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n
 /-- The *twisted top form* of a density (Bourbaki, *Variétés* 10.3.3): at `x` and against the
 orientation `o`, `o.frameSign e • ρ x e • det_e` on the model basis `e`. For `ρ` with the `|det|`
 law its oriented density is `ρ` again (`DifferentialForm.orientedDensity_ofDensity`). -/
-def DifferentialForm.ofDensity (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x : M)
+def DifferentialForm.ofDensity (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M)
     (o : Orientation ℝ E (Fin n)) : TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x :=
   o.frameSign (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) •
     (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).detCLM.smulRight
       (ρ x (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
 /-- The twisted top form of a density is odd in the orientation. -/
-theorem DifferentialForm.ofDensity_neg (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x : M)
+theorem DifferentialForm.ofDensity_neg (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M)
     (o : Orientation ℝ E (Fin n)) :
     DifferentialForm.ofDensity I ρ x (-o) = -DifferentialForm.ofDensity I ρ x o := by
   unfold DifferentialForm.ofDensity
@@ -79,7 +79,7 @@ theorem DifferentialForm.ofDensity_neg (ρ : Π x : M, (Fin n → TangentSpace I
   exact neg_smul _ _
 
 /-- The twisted top form of a density on a frame: `o.frameSign e * det_e v` times `ρ x e`. -/
-theorem DifferentialForm.ofDensity_apply (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x : M)
+theorem DifferentialForm.ofDensity_apply (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M)
     (o : Orientation ℝ E (Fin n)) (v : Fin n → TangentSpace I x) :
     DifferentialForm.ofDensity I ρ x o v =
       (o.frameSign 𝐞 * 𝐞.det v) • ρ x 𝐞 := by
@@ -89,16 +89,17 @@ theorem DifferentialForm.ofDensity_apply (ρ : Π x : M, (Fin n → TangentSpace
 /-- A density with the `|det|` law is the oriented density of its twisted top form, for every
 orientation field. -/
 theorem DifferentialForm.orientedDensity_ofDensity
-    {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (o : M → Orientation ℝ E (Fin n)) :
     DifferentialForm.orientedDensity I o (fun x ↦ DifferentialForm.ofDensity I ρ x (o x)) =
       ρ := by
-  funext x b
+  funext x
+  refine Module.Density.ext fun b ↦ ?_
   have hb : ⇑(LinearMap.toContinuousLinearMap (𝐞.constr (M' := E) ℝ b)) ∘ 𝐞 = b :=
     funext fun i ↦ 𝐞.constr_basis ℝ b i
   calc DifferentialForm.orientedDensity I o (fun x ↦ DifferentialForm.ofDensity I ρ x (o x)) x b
-      = (o x).frameSign b • DifferentialForm.ofDensity I ρ x (o x) b := rfl
+      = (o x).frameSign b • DifferentialForm.ofDensity I ρ x (o x) b :=
+        DifferentialForm.orientedDensity_apply I o _ x b
     _ = |(LinearMap.toContinuousLinearMap (𝐞.constr (M' := E) ℝ b)).det| •
           ((o x).frameSign 𝐞 • DifferentialForm.ofDensity I ρ x (o x) 𝐞) :=
       (congrArg (fun c ↦ (o x).frameSign c • DifferentialForm.ofDensity I ρ x (o x) c)
@@ -108,24 +109,22 @@ theorem DifferentialForm.orientedDensity_ofDensity
         ((congrArg ((o x).frameSign 𝐞 • ·) (DifferentialForm.ofDensity_apply I ρ x (o x) 𝐞)).trans
           (by rw [smul_smul, ← mul_assoc, Orientation.frameSign_mul_frameSign_basis, one_mul,
             𝐞.det_self, one_smul]))
-    _ = ρ x b := (hρ x _ 𝐞).symm.trans (congrArg (ρ x) hb)
+    _ = ρ x b := ((Manifold.density_map_comp ρ) x _ 𝐞).symm.trans (congrArg (ρ x) hb)
 
 variable [IsManifold I 1 M]
 
 /-- The chart density at `x` of a density with the `|det|` law, at the chart image of `y`: the
 density at `y` on the model basis, scaled by `|det|` of the chart transition. -/
-theorem Manifold.chartDensity_extChartAt {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x y : M}
+theorem Manifold.chartDensity_extChartAt {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x y : M}
     (hy : y ∈ (extChartAt I x).source) :
     Manifold.chartDensity I ρ x (extChartAt I x y) =
       |(tangentCoordChange I x y y).det| • ρ y 𝐞 := by
   rw [Manifold.chartDensity, (extChartAt I x).left_inv hy]
-  exact hρ y _ 𝐞
+  exact (Manifold.density_map_comp ρ) y _ 𝐞
 
 /-- Carried along the charts from `x`, the twisted top form of `ρ` reads in the chart at `x` as
 `o.frameSign e • det_e` times the chart density of `ρ` at `x`. -/
-theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (o : Orientation ℝ E (Fin n))
+theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (o : Orientation ℝ E (Fin n))
     {x y : M} (hy : y ∈ (extChartAt I x).source) :
     DifferentialForm.chartRepr I (fun y ↦ DifferentialForm.ofDensity I ρ y
         (if 0 < (tangentCoordChange I x y y).det then o else -o)) x (extChartAt I x y) =
@@ -137,7 +136,7 @@ theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, (Fin n → Tang
   rw [DifferentialForm.chartRepr_extChartAt_apply_tangentCoordChange I _ hy]
   refine (DifferentialForm.ofDensity_apply I ρ y _ _).trans ?_
   rw [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smulRight_apply,
-    Manifold.chartDensity_extChartAt I hρ hy, smul_smul, smul_smul,
+    Manifold.chartDensity_extChartAt I hy, smul_smul, smul_smul,
     (o.frameSign_ite_comp (Manifold.det_tangentCoordChange_ne_zero I
       ⟨hy, mem_extChartAt_source y⟩) 𝐞).symm.trans (Orientation.frameSign_comp _ _ 𝐞)]
   congr 1
@@ -149,8 +148,7 @@ theorem DifferentialForm.chartRepr_ofDensity_ite {ρ : Π x : M, (Fin n → Tang
 /-- Carried along the charts from `x`, the twisted top form of a density with the `|det|` law is
 `C^m` at `x` iff its chart density at `x` is `C^m` within `range I` at the centre. -/
 theorem DifferentialForm.contMDiffAt_ofDensity_iff
-    {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {m : ℕ∞ω}
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x : M} {m : ℕ∞ω}
     (o : Orientation ℝ E (Fin n)) :
     ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin n]→L[ℝ] W)) m (fun y ↦ TotalSpace.mk'
       (E [⋀^Fin n]→L[ℝ] W) y (DifferentialForm.ofDensity I ρ y
@@ -161,7 +159,7 @@ theorem DifferentialForm.contMDiffAt_ofDensity_iff
         fun z ↦ o.frameSign 𝐞 • 𝐞.detCLM.smulRight (Manifold.chartDensity I ρ x z) :=
     eventually_of_mem (extChartAt_target_mem_nhdsWithin x) fun z hz ↦
       (congrArg _ ((extChartAt I x).right_inv hz).symm).trans
-        ((DifferentialForm.chartRepr_ofDensity_ite I hρ o ((extChartAt I x).map_target hz)).trans
+        ((DifferentialForm.chartRepr_ofDensity_ite I o ((extChartAt I x).map_target hz)).trans
           (congrArg (fun w ↦ o.frameSign 𝐞 • 𝐞.detCLM.smulRight (Manifold.chartDensity I ρ x w))
             ((extChartAt I x).right_inv hz)))
   have hx : extChartAt I x x ∈ range I := extChartAt_target_subset_range x
@@ -185,13 +183,12 @@ theorem DifferentialForm.contMDiffAt_ofDensity_iff
 model range has a `C^m` twisted top form, against any orientation carried along the charts from
 `x`. -/
 theorem DifferentialForm.contMDiffAt_ofDensity
-    {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x : M} {m : ℕ∞ω}
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x : M} {m : ℕ∞ω}
     (hc : ContDiffWithinAt ℝ m (Manifold.chartDensity I ρ x) (range I) (extChartAt I x x))
     (o : Orientation ℝ E (Fin n)) :
     ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin n]→L[ℝ] W)) m (fun y ↦ TotalSpace.mk'
       (E [⋀^Fin n]→L[ℝ] W) y (DifferentialForm.ofDensity I ρ y
         (if 0 < (tangentCoordChange I x y y).det then o else -o))) x :=
-  (DifferentialForm.contMDiffAt_ofDensity_iff I hρ o).2 hc
+  (DifferentialForm.contMDiffAt_ofDensity_iff I o).2 hc
 
 end OfDensity

@@ -453,7 +453,7 @@ theorem gs_cover {F : ℝ → Fin 2 → ℝ} (h0 : ∀ t, F t 0 = t - if t ≤ 2
   rw [gs, h0, ψ.one_of_mem_closedBall (by simpa [ψ] using h1 t), mul_one, φ_shift]
 
 /-- On the model line, the chart density at `0` is the reading on the model basis. -/
-theorem chartDensity_line (ρ : Π x : ℝ, (Fin 1 → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ) :
+theorem chartDensity_line (ρ : Π x : ℝ, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, ℝ) x) ℝ (Fin 1)) :
     Manifold.chartDensity (n := 1) 𝓘(ℝ, ℝ) ρ 0 =
       fun y ↦ ρ y (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)) := by
   funext y
@@ -471,12 +471,11 @@ theorem isChartPartition_line (S : Set ℝ) :
 
 /-- On the model line, a density with the `|det|` law is integrable exactly when its reading on
 the model basis is. -/
-theorem densityIntegrable_line_iff {ρ : Π x : ℝ, (Fin 1 → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ}
-    (hρ : ∀ x (L : ℝ →L[ℝ] ℝ) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) :
+theorem densityIntegrable_line_iff {ρ : Π x : ℝ, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, ℝ) x) ℝ (Fin 1)} :
     Manifold.DensityIntegrable 𝓘(ℝ, ℝ) ρ ↔
       Integrable (fun y ↦ ρ y (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)))
         (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)).addHaar := by
-  rw [Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ) hρ (isChartPartition_line _)]
+  rw [Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ) (isChartPartition_line _)]
   simp only [mem_singleton_iff, forall_eq, extChartAt_model_space_eq_id, PartialEquiv.refl_target,
     preimage_univ, inter_univ, integrableOn_univ, chartDensity_line]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, Summable.of_finite⟩⟩

@@ -117,7 +117,7 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCi
                 metricInner (h x) (dilatonOperator cov 1 φ x) * dvol x b)) +
           2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b) = 0) :
     (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
-  set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
   have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
   have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
@@ -381,7 +381,7 @@ theorem relativeAction_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) 
           Imatter (gs s).pseudoInner) 0 0) ↔
       (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
   have : IsManifold I (((3 : ℕ) : ℕ∞ω) + 1) M := by norm_num; infer_instance
-  set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
   have hlaw (f : M → ℝ) :
       ∀ x (L : E →L[ℝ] E) b, f x * vol x (⇑L ∘ b) = |L.det| • (f x * vol x b) :=
@@ -678,7 +678,7 @@ theorem relativeAction_stationary_iff_of_two (hcov : cov.IsPseudoLeviCivitaConne
           Imatter (gs s).pseudoInner) 0 0) ↔
       (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
   have : IsManifold I (((2 : ℕ) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 3) (by norm_num)
-  set vol : Π x : M, (Fin (1 + 1) → TangentSpace I x) → ℝ := Manifold.volumeDensity (n := 1 + 1) I
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) := Manifold.volumeDensity (n := 1 + 1) I
     (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) with hvol
   have hlaw (f : M → ℝ) :
       ∀ x (L : E →L[ℝ] E) b, f x * vol x (⇑L ∘ b) = |L.det| • (f x * vol x b) :=

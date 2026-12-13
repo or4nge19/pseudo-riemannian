@@ -90,7 +90,7 @@ theorem isOrientationOn_univ : Manifold.IsOrientationOn 𝓘(ℝ, ℝ) (fun _ : 
   fun x₀ => continuousOn_const.congr fun x _ => by rw [tangentCoordChange_eq]
 
 /-- The density `dσ` against `o`. -/
-abbrev ρ : Π x : X, (Fin (0 + 1) → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ :=
+abbrev ρ : Π x : X, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, ℝ) x) ℝ (Fin (0 + 1)) :=
   DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ o) (DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ)
 
 theorem writtenInExtChartAt_comp_c (x : X) (f : ℝ → ℝ) :

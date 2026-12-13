@@ -1013,9 +1013,9 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1) with he
   set g₀ : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
     fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y) with hg₀
-  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
     Manifold.volumeDensity (n := k + 1) I g₀ with hvol
-  set ρ : ℝ → Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun s x b ↦
+  set ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun s x b ↦
     ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b with hρ_def
   set S₀ : Set ℝ := {s | (∀ x, (gs s).pseudoInner x =
@@ -1151,7 +1151,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
     (disjoint_empty K)
-  set ρ₀ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦ χ x * vol x b
+  set ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦ χ x * vol x b
   have hρ₀ : Manifold.DensityIntegrable I ρ₀ :=
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
@@ -1195,7 +1195,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
     have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
     exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_pseudoInnerSL y⟩
-  set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
         cov.laplacian (fun y ↦ metricTrace (h y)) x) - Λ * metricTrace (h x)) * vol x b
@@ -1223,11 +1223,11 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
     rw [← contMDiffOn_univ]
     exact contMDiffOn_metricTrace isOpen_univ hh2.contMDiffOn
-  set B₁ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set B₁ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x * vol x b
-  set B₂ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set B₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     cov.laplacian (fun y ↦ metricTrace (h y)) x * vol x b
-  set Gd : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set Gd : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     metricInner (h x) (cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) * vol x b
   have hB₁i : Manifold.DensityIntegrable I B₁ :=

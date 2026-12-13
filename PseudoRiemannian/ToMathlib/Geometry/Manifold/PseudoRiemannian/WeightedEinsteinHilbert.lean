@@ -271,8 +271,7 @@ densities `ρ s` with the `|det|` law have increments `O(|s|)` near `(0, φ x₀
 range), then `‖ρ s - ρ 0‖ ≤ C |s| dvol_g` near `x₀` for `s` near `0`, the volume density being
 that of a continuous metric `g`. -/
 theorem exists_mem_nhds_norm_sub_le_mul_volumeDensity
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b) {x₀ : M} {C : ℝ}
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)} {x₀ : M} {C : ℝ}
     (hC : ∀ᶠ p : ℝ × E in 𝓝 0 ×ˢ 𝓝[range I] (extChartAt I x₀ x₀),
       ‖Manifold.chartDensity I (ρ p.1) x₀ p.2 - Manifold.chartDensity I (ρ 0) x₀ p.2‖ ≤
         C * |p.1|) :
@@ -300,7 +299,7 @@ theorem exists_mem_nhds_norm_sub_le_mul_volumeDensity
   obtain ⟨⟨hxs, hxb⟩, hxD⟩ := hx
   rw [Set.mem_ofPred_eq] at hxD
   obtain ⟨r, hr0, hr⟩ := Manifold.exists_forall_apply_eq_smul_chartDensity I (W := ℝ) hxs b
-  rw [hr (ρ s) (hρ s), hr (ρ 0) (hρ 0), hr dvol (Manifold.volumeDensity_comp I _),
+  rw [hr (ρ s), hr (ρ 0), hr dvol (Manifold.volumeDensity_comp I _),
     smul_eq_mul, smul_eq_mul, smul_eq_mul, ← mul_sub, norm_mul, Real.norm_eq_abs,
     abs_of_nonneg hr0]
   calc r * ‖Manifold.chartDensity I (ρ s) x₀ (extChartAt I x₀ x) -
@@ -320,8 +319,7 @@ density and compactness the uniform constant
 (`Manifold.densityIntegrable_and_hasDerivAt_densityIntegral`). No differentiability of the
 readouts in the chart coordinate is asked, and the manifold may have corners. -/
 theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b)
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     {K : Set M} (hK : IsCompact K) (hoff : ∀ s, ∀ x ∉ K, ρ s x = ρ 0 x)
     (hi : Manifold.DensityIntegrable I (ρ 0))
     (hc : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ K,
@@ -329,25 +327,24 @@ theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le
     (hC : ∀ x₀ ∈ K, ∃ C : ℝ, ∀ᶠ p : ℝ × E in 𝓝 0 ×ˢ 𝓝[range I] (extChartAt I x₀ x₀),
       ‖Manifold.chartDensity I (ρ p.1) x₀ p.2 - Manifold.chartDensity I (ρ 0) x₀ p.2‖ ≤
         C * |p.1|)
-    {ρ' : Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hρ' : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b)
+    {ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     (hderiv : ∀ x b, HasDerivAt (fun s ↦ ρ s x b) (ρ' x b) 0) :
     Manifold.DensityIntegrable I ρ' ∧
       HasDerivAt (fun s ↦ Manifold.densityIntegral I (ρ s)) (Manifold.densityIntegral I ρ') 0 := by
   have hdlaw (s : ℝ) : ∀ x (L : E →L[ℝ] E) b, (ρ s - ρ 0) x (⇑L ∘ b) =
       |L.det| • (ρ s - ρ 0) x b := fun x L b ↦
-    (congrArg₂ (· - ·) (hρ s x L b) (hρ 0 x L b)).trans (smul_sub _ _ _).symm
+    (congrArg₂ (· - ·) ((fun s ↦ Manifold.density_map_comp (ρ s)) 0 x L b)).trans (smul_sub _ _ _).symm
   -- Integrability near `0`: the increments are compactly supported and chart-continuous.
   have hi' : ∀ᶠ s in 𝓝 (0 : ℝ), Manifold.DensityIntegrable I (ρ s) := by
     filter_upwards [hc] with s hs
     rw [← add_sub_cancel (ρ 0) (ρ s)]
-    exact (Manifold.densityIntegrable_add_and_densityIntegral_add I (hρ 0) (hdlaw s) hi
+    exact (Manifold.densityIntegrable_add_and_densityIntegral_add I (hdlaw s) hi
       (Manifold.densityIntegrable_of_continuousWithinAt I (hdlaw s) hK
         (fun x hx ↦ by rw [Pi.sub_apply, hoff s x hx, sub_self])
         fun x hx ↦ (hs x hx).sub (hc.self_of_nhds x hx))).1
   -- Compactness: one constant, and a dominating density `χ dvol_g`, `χ = 1` on `K`.
   choose! C V hV hCV using fun x₀ hx₀ ↦
-    exists_mem_nhds_norm_sub_le_mul_volumeDensity hρ (hC x₀ hx₀).choose_spec
+    exists_mem_nhds_norm_sub_le_mul_volumeDensity (hC x₀ hx₀).choose_spec
   obtain ⟨t, htK, hcover⟩ := hK.elim_nhds_subcover V hV
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
@@ -375,7 +372,7 @@ theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le
         (Manifold.volumeDensity_nonneg I _ x b))
     · rw [hoff s x hx, sub_self, norm_zero]
       exact mul_nonneg (mul_nonneg hC0 (abs_nonneg _)) (norm_nonneg _)
-  exact Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρ hρ' hi' hρ₀ hdom
+  exact Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hi' hρ₀ hdom
     (N := ∅) (fun _ ↦ by simp) fun x _ b ↦ hderiv x b
 
 /-- Differentiation under the density integral for `C¹` chart readouts: densities `ρ s` with
@@ -386,8 +383,7 @@ points of `K` for `s` near `0`, and whose chart readouts `(s, z) ↦ chartDensit
 (`ContDiffAt.exists_eventually_norm_comp_sub_le`), and
 `densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le` applies. -/
 theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b)
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     {K : Set M} (hK : IsCompact K) (hoff : ∀ s, ∀ x ∉ K, ρ s x = ρ 0 x)
     (hi : Manifold.DensityIntegrable I (ρ 0))
     (hc : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ x ∈ K,
@@ -402,17 +398,17 @@ theorem densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDens
     by_cases hx : x ∈ K
     · obtain ⟨r, -, hr⟩ := Manifold.exists_forall_apply_eq_smul_chartDensity I (W := ℝ)
         (mem_extChartAt_source (I := I) x) b
-      rw [funext fun s ↦ hr (ρ s) (hρ s)]
+      rw [funext fun s ↦ hr (ρ s)]
       exact (((hC x hx).differentiableAt one_ne_zero).comp (0 : ℝ)
         (by fun_prop : DifferentiableAt ℝ (fun s : ℝ ↦ ((s, extChartAt I x x) : ℝ × E)) 0)
         ).const_smul r
     · rw [funext fun s ↦ congrFun (hoff s x hx) b]
       exact differentiableAt_const _
-  exact densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le hρ hK hoff hi hc
+  exact densityIntegrable_and_hasDerivAt_densityIntegral_of_chartDensity_sub_le hK hoff hi hc
     (fun x₀ hx₀ ↦ (hC x₀ hx₀).exists_eventually_norm_comp_sub_le
       (tendsto_id'.2 nhdsWithin_le_nhds))
     (fun x L b ↦ by
-      rw [funext fun s ↦ hρ s x L b]
+      rw [funext fun s ↦ (fun s ↦ Manifold.density_map_comp (ρ s)) s x L b]
       simp only [smul_eq_mul]
       exact ((hdiff x b).hasDerivAt.const_mul _).deriv)
     fun x b ↦ (hdiff x b).hasDerivAt
@@ -680,7 +676,7 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
       ext a d
       rw [add_apply, add_apply, smul_apply, zero_apply, smul_apply, zero_apply, smul_eq_mul,
         mul_zero, add_zero]
-  set ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → ℝ := fun s x b ↦
+  set ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) := fun s x b ↦
     (2⁻¹ * α x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (α x)) + c x) *
         Manifold.volumeDensity (n := n) I
@@ -689,7 +685,7 @@ theorem hasDerivAt_densityIntegral_sub_inverse_flatEquiv_add_smul_mul_volumeDens
       (2⁻¹ * pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) +
         c x) *
         dvol x b with hρ
-  set ρ' : Π x : M, (Fin n → TangentSpace I x) → ℝ := fun x b ↦
+  set ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) := fun x b ↦
     -(2⁻¹ * metricInner (h x) ((α x).smulRight (α x) -
         ((pseudoInner ℝ (sharpL (TangentSpace I x) (α x)) (sharpL (TangentSpace I x) (α x)) / 2 +
           c x) •
@@ -936,15 +932,13 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
       ∀ x (L : E →L[ℝ] E) b, f x * Manifold.volumeDensity (n := k + 1) I g' x (⇑L ∘ b) =
         |L.det| • (f x * Manifold.volumeDensity (n := k + 1) I g' x b) :=
     fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
-  have hlawsub {ρ₁ ρ₂ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ}
-      (h₁ : ∀ x (L : E →L[ℝ] E) b, ρ₁ x (⇑L ∘ b) = |L.det| • ρ₁ x b)
-      (h₂ : ∀ x (L : E →L[ℝ] E) b, ρ₂ x (⇑L ∘ b) = |L.det| • ρ₂ x b) :
+  have hlawsub {ρ₁ ρ₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1))} :
       ∀ x (L : E →L[ℝ] E) b, (ρ₁ - ρ₂) x (⇑L ∘ b) = |L.det| • (ρ₁ - ρ₂) x b := fun x L b ↦ by
     change ρ₁ x (⇑L ∘ b) - ρ₂ x (⇑L ∘ b) = |L.det| • (ρ₁ x b - ρ₂ x b)
-    rw [h₁, h₂, smul_sub]
-  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+    rw [(Manifold.density_map_comp ρ₁), (Manifold.density_map_comp ρ₂), smul_sub]
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
     Manifold.volumeDensity (n := k + 1) I g₀ with hvol
-  set ρ : ℝ → Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun s x b ↦ (φ x + s * ψ x) *
+  set ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun s x b ↦ (φ x + s * ψ x) *
     ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
       Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b with hρ_def
   set S₀ : Set ℝ := {s | (∀ x, (gs s).pseudoInner x =
@@ -1140,7 +1134,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
     (disjoint_empty K)
-  set ρ₀ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦ χ x * vol x b
+  set ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦ χ x * vol x b
   have hρ₀ : Manifold.DensityIntegrable I ρ₀ :=
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
@@ -1184,7 +1178,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     have : IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _) :=
       IsContMDiffPseudoRiemannianBundle.of_le (n := 2) (by norm_num)
     exact ⟨congrFun hs.2.torsion y, hs.2.isPseudoMetricCompatible.homBundle_pseudoInnerSL y⟩
-  set ρ' : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     (ψ x * (cov.scalarCurvature x - 2 * Λ) + φ x * (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
         cov.laplacian (fun y ↦ metricTrace (h y)) x)) - Λ * φ x * metricTrace (h x)) * vol x b
@@ -1249,10 +1243,10 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     fun x _ b ↦ (hderiv x b).sub_const _
   -- Green's formula moves the divergences onto `φ`.
   have hh2 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) := hh
-  set Lφ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦ φ x *
+  set Lφ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦ φ x *
     (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
       cov.laplacian (fun y ↦ metricTrace (h y)) x) * vol x b with hLφ
-  set Rφ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set Rφ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
       cov.laplacian φ x * metricTrace (h x)) * vol x b with hRφ
   have hLi : Manifold.DensityIntegrable I Lφ :=
@@ -1260,9 +1254,9 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   obtain ⟨hRi, hLR⟩ :=
     densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity
       (k := k) hcov hK hhK hh2 hφ
-  set Q₁ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set Q₁ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     ψ x * (cov.scalarCurvature x - 2 * Λ) * vol x b with hQ₁
-  set Q₂ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ := fun x b ↦
+  set Q₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x b ↦
     metricInner (h x) (φ x • cov.einsteinTensor x +
       (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -

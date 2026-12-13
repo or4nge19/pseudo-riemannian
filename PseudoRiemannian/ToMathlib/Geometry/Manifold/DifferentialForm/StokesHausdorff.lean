@@ -265,7 +265,7 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
         ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
     (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k))
-    {ρ₀ : Π y : M₀, (Fin k → TangentSpace I₀ y) → W} (hρ₀ : Manifold.DensityIntegrable I₀ ρ₀)
+    {ρ₀ : Π y : M₀, Module.AbsDensity ℝ (TangentSpace I₀ y) W (Fin k)} (hρ₀ : Manifold.DensityIntegrable I₀ ρ₀)
     {C : ℝ} (hdom : ∀ y b, ‖DifferentialForm.orientedDensity I₀ o₀ (fun y ↦
       DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) y b‖ ≤ C * ‖ρ₀ y b‖) :
     Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦

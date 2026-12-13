@@ -103,7 +103,7 @@ omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 2 M] in
 /-- The contraction of a vector field with the twisted top form of a density is odd in the
 orientation. -/
 theorem DifferentialForm.curryLeft_ofDensity_neg
-    (μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W) (X : Π x : M, TangentSpace I x) (x : M)
+    (μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))) (X : Π x : M, TangentSpace I x) (x : M)
     (o : Orientation ℝ E (Fin (k + 1))) :
     curryLeft (E := E) (F := W) (DifferentialForm.ofDensity I μ x (-o)) (X x) =
       -curryLeft (E := E) (F := W) (DifferentialForm.ofDensity I μ x o) (X x) := by
@@ -117,8 +117,7 @@ density `μ` with the `|det|` law, `C^1` in its charts along `A ∩ K`, and a `C
 vanishing off `K`, the integral over `A` of `d̃ (i_X μ)` is the flux of `X` through the regular
 boundary, read along any admissible parametrization `f`. No orientation of `M` is asked. -/
 theorem DifferentialForm.densityIntegral_divergence_eq_flux [T2Space M] {A K Z : Set M}
-    (hK : IsClosed K) {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    (hK : IsClosed K) {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} (hXK : ∀ x ∉ K, X x = 0)
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x) (hc : IsCompact (A ∩ K))
     (hZ : ∀ x₀ : M, Measure.hausdorffMeasure (k : ℝ)
@@ -154,15 +153,14 @@ theorem DifferentialForm.densityIntegral_divergence_eq_flux [T2Space M] {A K Z :
       rw [hXK x hx]
       exact map_zero _) hA hc hZ
     (fun x hx ↦ ⟨o x, DifferentialForm.contMDiffAt_curryLeft I
-      (DifferentialForm.contMDiffAt_ofDensity I hμ (hμc x hx) (o x)) (hX x hx)⟩)
+      (DifferentialForm.contMDiffAt_ofDensity I (hμc x hx) (o x)) (hX x hx)⟩)
     hf hfi hfr hcov hout o o₀ hbi
 
 /-- The **divergence theorem** on a manifold without boundary: `∫_M d̃ (i_X μ) = 0` for a `C^1`
 field of compact support and a density `C^1` in its charts on the support. No orientation of `M`
 is asked. -/
 theorem DifferentialForm.densityIntegral_divergence_eq_zero [T2Space M]
-    [BoundarylessManifold I M] {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    [BoundarylessManifold I M] {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} {K : Set M} (hK : IsCompact K) (hXK : ∀ x ∉ K, X x = 0)
     (hX : ∀ x ∈ K, ContMDiffAt I (I.prod 𝓘(ℝ, E)) 1 (fun y ↦ TotalSpace.mk' E y (X y)) x)
     (hμc : ∀ x ∈ K, ContDiffWithinAt ℝ 1 (Manifold.chartDensity I μ x) (range I)
@@ -178,13 +176,12 @@ theorem DifferentialForm.densityIntegral_divergence_eq_zero [T2Space M]
       rw [hXK x hx]
       exact map_zero _)
     (fun x hx ↦ ⟨o x, DifferentialForm.contMDiffAt_curryLeft I
-      (DifferentialForm.contMDiffAt_ofDensity I hμ (hμc x hx) (o x)) (hX x hx)⟩) o
+      (DifferentialForm.contMDiffAt_ofDensity I (hμc x hx) (o x)) (hX x hx)⟩) o
 
 /-- `∫ div X dμ = 0`: every function `div` with `d̃ (i_X μ) = div • μ` integrates to `0` against
 `μ`, under the hypotheses of `DifferentialForm.densityIntegral_divergence_eq_zero`. -/
 theorem DifferentialForm.densityIntegral_smul_eq_zero_of_divergence [T2Space M]
-    [BoundarylessManifold I M] {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    [BoundarylessManifold I M] {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} {K : Set M} (hK : IsCompact K) (hXK : ∀ x ∉ K, X x = 0)
     (hX : ∀ x ∈ K, ContMDiffAt I (I.prod 𝓘(ℝ, E)) 1 (fun y ↦ TotalSpace.mk' E y (X y)) x)
     (hμc : ∀ x ∈ K, ContDiffWithinAt ℝ 1 (Manifold.chartDensity I μ x) (range I)
@@ -195,15 +192,14 @@ theorem DifferentialForm.densityIntegral_smul_eq_zero_of_divergence [T2Space M]
         x (o x)) = fun x b ↦ div x • μ x b) :
     Manifold.densityIntegral I (fun x b ↦ div x • μ x b) = 0 := by
   rw [← hdiv]
-  exact DifferentialForm.densityIntegral_divergence_eq_zero I hμ hK hXK hX hμc o
+  exact DifferentialForm.densityIntegral_divergence_eq_zero I hK hXK hX hμc o
 
 open Classical in
 /-- `∫_A div X dμ` is the flux of `X`: every function `div` with `d̃ (i_X μ) = div • μ` on `A`
 integrates over `A` to the flux of `X`, under the hypotheses of
 `DifferentialForm.densityIntegral_divergence_eq_flux`. -/
 theorem DifferentialForm.densityIntegral_smul_eq_flux_of_divergence [T2Space M] {A K Z : Set M}
-    (hK : IsClosed K) {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    (hK : IsClosed K) {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} (hXK : ∀ x ∉ K, X x = 0)
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x) (hc : IsCompact (A ∩ K))
     (hZ : ∀ x₀ : M, Measure.hausdorffMeasure (k : ℝ)
@@ -233,7 +229,7 @@ theorem DifferentialForm.densityIntegral_smul_eq_flux_of_divergence [T2Space M] 
       Manifold.densityIntegral I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
         DifferentialForm.pullback I₀ I f (fun x ↦ curryLeft (E := E) (F := W)
           (DifferentialForm.ofDensity I μ x (ĩ y (o₀ y))) (X x)) y) := by
-  rw [← DifferentialForm.densityIntegral_divergence_eq_flux I hK hμ hXK hA hc hZ hX hμc hf hfi hfr
+  rw [← DifferentialForm.densityIntegral_divergence_eq_flux I hK hXK hA hc hZ hX hμc hf hfi hfr
     hcov hout o o₀ hbi]
   congr 1
   funext x b

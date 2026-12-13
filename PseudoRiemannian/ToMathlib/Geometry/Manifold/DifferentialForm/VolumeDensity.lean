@@ -66,7 +66,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The *volume density* of a field of bilinear forms of any signature: on a tangent frame `b`,
 `√|det (g x (b i) (b j))|`. No symmetry or nondegeneracy is asked. -/
 def Manifold.volumeDensity (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    Π x : M, (Fin n → TangentSpace I x) → ℝ :=
+    Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) :=
   fun x b ↦ √|(Matrix.of fun i j ↦ g x (b i) (b j)).det|
 
 /-- The volume density is nonnegative. -/
@@ -163,11 +163,10 @@ theorem Manifold.volumeDensity_pullback {E' : Type*} [NormedAddCommGroup E'] [No
 
 /-- A function times a density, `x b ↦ μ x b • f x`, keeps the `|det|` law of `μ`. -/
 theorem Manifold.smul_density_comp {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {μ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b) (f : M → W) (x : M)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)} (f : M → W) (x : M)
     (L : E →L[ℝ] E) (b : Fin n → E) :
     μ x (⇑L ∘ b) • f x = |L.det| • (μ x b • f x) := by
-  rw [hμ, smul_assoc]
+  rw [(Manifold.density_map_comp μ), smul_assoc]
 
 /-- For a Riemannian metric on `TM`, with no continuity asked, the volume density is positive on
 every basis. -/

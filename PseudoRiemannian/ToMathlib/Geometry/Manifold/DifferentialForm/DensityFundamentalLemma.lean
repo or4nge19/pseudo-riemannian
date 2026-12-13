@@ -68,7 +68,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The chart density of `h • ρ` is `h`, read through the chart, times the chart density of
 `ρ`. -/
-theorem Manifold.chartDensity_smul (h : M → ℝ) (ρ : Π x : M, (Fin n → TangentSpace I x) → W)
+theorem Manifold.chartDensity_smul (h : M → ℝ) (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
     (x₀ : M) (y : E) :
     Manifold.chartDensity I (fun x b ↦ h x • ρ x b) x₀ y =
       h ((extChartAt I x₀).symm y) • Manifold.chartDensity I ρ x₀ y :=
@@ -78,15 +78,14 @@ theorem Manifold.chartDensity_smul (h : M → ℝ) (ρ : Π x : M, (Fin n → Ta
 the chart, integrates as `ψ` against the chart density. No integrability is assumed: off it both
 sides vanish. -/
 theorem Manifold.densityIntegral_indicator_comp_extChartAt_smul
-    {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {x₀ : M} {ψ : E → ℝ}
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x₀ : M} {ψ : E → ℝ}
     (hψ : support ψ ⊆ (extChartAt I x₀).target) :
     Manifold.densityIntegral I (fun x b ↦
         (extChartAt I x₀).source.indicator (ψ ∘ extChartAt I x₀) x • ρ x b) =
       ∫ y, ψ y • Manifold.chartDensity I ρ x₀ y
         ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := by
   rw [Manifold.densityIntegral_eq_setIntegral I (x₀ := x₀)
-      (fun y L b ↦ by rw [hρ y L b, smul_comm])
+      (fun y L b ↦ by rw [(Manifold.density_map_comp ρ) y L b, smul_comm])
       fun x hx ↦ by_contra fun hs ↦ hx (funext fun b ↦ by
         rw [indicator_of_notMem hs, zero_smul, Pi.zero_apply])]
   refine (setIntegral_congr_fun ((inter_eq_left
@@ -102,8 +101,7 @@ theorem Manifold.densityIntegral_indicator_comp_extChartAt_smul
 supported `C^r` function `h`, the chart density at every `x₀` is locally integrable on the
 interior of the chart target. -/
 theorem Manifold.locallyIntegrableOn_chartDensity_interior [T2Space M] {r : ℕ∞ω} (hr : r ≤ ∞)
-    [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    [IsManifold I r M] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
       Manifold.DensityIntegrable I fun x b ↦ h x • ρ x b) (x₀ : M) :
     LocallyIntegrableOn (Manifold.chartDensity I ρ x₀) (interior (extChartAt I x₀).target)
@@ -117,7 +115,7 @@ theorem Manifold.locallyIntegrableOn_chartDensity_interior [T2Space M] {r : ℕ�
     (contMDiff_indicator_comp_extChartAt ((ψ.contDiff (n := ⊤)).of_le hr) ψ.hasCompactSupport
       hψt) (hasCompactSupport_indicator_comp_extChartAt ψ.hasCompactSupport hψt)
   refine ⟨ball z (δ / 4), mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (by positivity)),
-    ((Manifold.integrableOn_chartDensity_target I _ (fun y L b ↦ by rw [hρ y L b, smul_comm])
+    ((Manifold.integrableOn_chartDensity_target I _ (fun y L b ↦ by rw [(Manifold.density_map_comp ρ) y L b, smul_comm])
       hP hint hsum x₀).mono_set fun y hy ↦ interior_subset (hδs (ball_subset_ball
         (by linarith) hy))).congr_fun (fun y hy ↦ ?_) measurableSet_ball⟩
   rw [Manifold.chartDensity_smul, indicator_of_mem ((extChartAt I x₀).map_target
@@ -132,8 +130,7 @@ a Hausdorff manifold with corners: a density with the `|det|` law, with `h • �
 every `C^r` test function `h`, whose integral against every test function vanishes has a
 chart-null support. Test functions are of any class `r ≤ ∞` that the manifold carries. -/
 theorem Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω}
-    (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
       Manifold.DensityIntegrable I fun x b ↦ h x • ρ x b)
     (h0 : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
@@ -146,11 +143,11 @@ theorem Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero [T2Space 
       (fun _ hy ↦ (extChartAt I x₀).map_target hy) ▸
       (isOpen_extChartAt_source x₀).measurableSet_extChartAt_target_inter I x₀
   simpa only [univ_inter] using
-    Manifold.addHaar_extChartAt_target_inter_eq_zero_of_ae_chartDensity_eq_zero I _ hρ hT
+    Manifold.addHaar_extChartAt_target_inter_eq_zero_of_ae_chartDensity_eq_zero I _ hT
     ((ae_restrict_iff' hT).2 (by
       filter_upwards [isOpen_interior.ae_eq_zero_of_integral_contDiff_smul_eq_zero
-        (Manifold.locallyIntegrableOn_chartDensity_interior I hr hρ hi x₀)
-        fun g hg hgc hgs ↦ (Manifold.densityIntegral_indicator_comp_extChartAt_smul I hρ
+        (Manifold.locallyIntegrableOn_chartDensity_interior I hr hi x₀)
+        fun g hg hgc hgs ↦ (Manifold.densityIntegral_indicator_comp_extChartAt_smul I
           ((subset_tsupport g).trans (hgs.trans interior_subset))).symm.trans
           (h0 _ (contMDiff_indicator_comp_extChartAt (hg.of_le hr) hgc
             fun y hy ↦ interior_subset (hgs hy.1))
@@ -167,31 +164,29 @@ theorem Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero [T2Space 
 /-- The fundamental lemma at a point of continuity: under the hypotheses of the integral form,
 `ρ` vanishes wherever its chart density is continuous at the centre. -/
 theorem Manifold.eq_zero_of_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω} (hr : r ≤ ∞)
-    [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    [IsManifold I r M] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
       Manifold.DensityIntegrable I fun x b ↦ h x • ρ x b)
     (h0 : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
       Manifold.densityIntegral I (fun x b ↦ h x • ρ x b) = 0) {x : M}
     (hc : ContinuousWithinAt (Manifold.chartDensity I ρ x) (range I) (extChartAt I x x)) :
     ρ x = 0 :=
-  Manifold.eq_zero_of_continuousWithinAt_chartDensity I hρ
-    (Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero I hr hρ hi h0 x) hc
+  Manifold.eq_zero_of_continuousWithinAt_chartDensity I
+    (Manifold.addHaar_setOf_ne_zero_of_densityIntegral_smul_eq_zero I hr hi h0 x) hc
 
 /-- The fundamental lemma for a density whose chart densities are continuous: no integrability
 hypothesis, the test pairings being compactly supported and continuous
 (`Manifold.densityIntegrable_of_continuousWithinAt`). -/
 theorem Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero [T2Space M] {r : ℕ∞ω}
-    (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    (hr : r ≤ ∞) [IsManifold I r M] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hc : ∀ x, ContinuousWithinAt (Manifold.chartDensity I ρ x) (range I) (extChartAt I x x))
     (h0 : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
       Manifold.densityIntegral I (fun x b ↦ h x • ρ x b) = 0) :
     ρ = 0 := by
   funext x
-  refine Manifold.eq_zero_of_densityIntegral_smul_eq_zero I hr hρ (fun h hh hhc ↦ ?_) h0 (hc x)
+  refine Manifold.eq_zero_of_densityIntegral_smul_eq_zero I hr (fun h hh hhc ↦ ?_) h0 (hc x)
   refine Manifold.densityIntegrable_of_continuousWithinAt I (K := tsupport h)
-    (fun y L b ↦ by rw [hρ y L b, smul_comm]) hhc
+    (fun y L b ↦ by rw [(Manifold.density_map_comp ρ) y L b, smul_comm]) hhc
     (fun y hy ↦ funext fun b ↦ by simp [image_eq_zero_of_notMem_tsupport hy]) fun y _ ↦ ?_
   exact (hh.continuous.continuousAt.comp_continuousWithinAt
     (((continuousOn_extChartAt_symm y).continuousWithinAt
@@ -202,8 +197,7 @@ theorem Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero [T2Space M] {r :
 continuous chart densities, and `f` continuous, `∫ h f dμ = 0` for every test function `h` forces
 `f x = 0` wherever `μ x ≠ 0`. -/
 theorem Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero [T2Space M] {r : ℕ∞ω}
-    (hr : r ≤ ∞) [IsManifold I r M] {μ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    (hr : r ≤ ∞) [IsManifold I r M] {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     (hμc : ∀ x, ContinuousWithinAt (Manifold.chartDensity I μ x) (range I) (extChartAt I x x))
     {f : M → W} (hf : Continuous f)
     (h0 : ∀ h : M → ℝ, ContMDiff I 𝓘(ℝ) r h → HasCompactSupport h →
@@ -211,7 +205,7 @@ theorem Manifold.eq_zero_of_forall_densityIntegral_smul_smul_eq_zero [T2Space M]
     (hx : μ x ≠ 0) : f x = 0 := by
   obtain ⟨b, hb⟩ : ∃ b, μ x b ≠ 0 := not_forall.1 fun h ↦ hx (funext h)
   exact (smul_eq_zero.1 (congrFun (congrFun (Manifold.eq_zero_of_forall_densityIntegral_smul_eq_zero
-    I hr (ρ := fun x b ↦ μ x b • f x) (Manifold.smul_density_comp I hμ f)
+    I hr (ρ := fun x b ↦ μ x b • f x) (Manifold.smul_density_comp I f)
     (fun y ↦ (hμc y).smul (hf.continuousAt.comp_continuousWithinAt
       (((continuousOn_extChartAt_symm y).continuousWithinAt
         (mem_extChartAt_target y)).mono_of_mem_nhdsWithin

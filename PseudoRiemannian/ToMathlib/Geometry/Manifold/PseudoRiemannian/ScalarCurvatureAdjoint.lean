@@ -206,7 +206,7 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
       |L.det| • (f x * Manifold.volumeDensity (n := k + 1) I
         (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) :=
     fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
-  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
     Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
   have htrK : ∀ x ∉ K, metricTrace (h x) = 0 := fun x hx ↦ by rw [hhK x hx, metricTrace_zero]
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
