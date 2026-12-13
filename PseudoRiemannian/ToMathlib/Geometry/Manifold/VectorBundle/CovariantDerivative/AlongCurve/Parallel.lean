@@ -18,8 +18,8 @@ A section `X` of a vector bundle `V` along a curve `γ : ℝ → M` is *parallel
 `s` when it is differentiable within `s` and its covariant derivative within `s` vanishes on `s`
 (O'Neill, Proposition 3.19, before the statement). Let `s` be an interval, of any kind, `γ` a `C¹`
 curve on `s` and the connection `C⁰`, on a finite-rank `C¹` bundle over a manifold with corners.
-Then every vector of `V (γ a)`, `a ∈ s`, is the value at `a` of a unique section parallel within
-`s` (O'Neill, Proposition 3.19).
+Then every vector of `V (γ a)`, `a ∈ s`, is the value at `a` of a section parallel within `s`,
+unique on `s` (O'Neill, Proposition 3.19).
 
 In the frame at a point `p`, a section along `γ` with vanishing covariant derivative solves the
 linear equation `z' = -Γ(γ') z`, whose coefficient is continuous for a `C¹` curve and a `C⁰`
@@ -47,8 +47,9 @@ containing the initial parameter.
 * `CovariantDerivative.IsParallelOn.piecewise`: gluing at a common end.
 * `CovariantDerivative.IsParallelOn.contMDiffOn`: a section parallel for a `C^r` connection along
   a `C^(r+1)` curve is `C^(r+1)`, for every `r ≤ ∞`.
-* `CovariantDerivative.IsGeodesicOn.isParallelOn_velocityWithin`: the velocity of a geodesic is
-  parallel.
+* `CovariantDerivative.exists_isParallelOn_family`: parallel extensions of any family.
+* `CovariantDerivative.isGeodesicOn_iff_isParallelOn_velocityWithin`: geodesics are the curves
+  with parallel velocity.
 
 ## Implementation notes
 
@@ -573,6 +574,16 @@ theorem exists_isParallelOn (hs : s.OrdConnected) (hγ : ContMDiffOn 𝓘(ℝ) I
       (fun u hu ↦ hXY u (hsub ⟨hlt.trans hu.1, hu.2⟩))
   exact ⟨fun t ht ↦ (key t ht).1, fun t ht ↦ (key t ht).2⟩
 
+/-- **Parallel extensions of a family**: along a curve `C¹` on an interval, for a `C⁰`
+connection, every family of vectors at `a ∈ s` extends to a family of sections parallel within
+`s` (O'Neill, Corollary 3.46, for any indexed family). -/
+theorem exists_isParallelOn_family (hs : s.OrdConnected) (hγ : ContMDiffOn 𝓘(ℝ) I 1 γ s)
+    (ha : a ∈ s) {ι : Type*} (v : ι → V (γ a)) :
+    ∃ X : ι → Π t, V (γ t), (∀ i, D.IsParallelOn γ s (X i)) ∧ ∀ i, X i a = v i :=
+  ⟨fun i ↦ (D.exists_isParallelOn hs hγ ha (v i)).choose,
+    fun i ↦ (D.exists_isParallelOn hs hγ ha (v i)).choose_spec.1,
+    fun i ↦ (D.exists_isParallelOn hs hγ ha (v i)).choose_spec.2⟩
+
 end Interval
 
 section Regularity
@@ -660,12 +671,16 @@ section Geodesic
 
 variable [IsManifold I 1 M] {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-/-- The velocity within `s` of a geodesic within `s` is parallel within `s` (O'Neill, Chapter 3,
+/-- **Geodesics are the curves with parallel velocity** within `s` (O'Neill, Chapter 3,
 "Geodesics"). -/
+theorem isGeodesicOn_iff_isParallelOn_velocityWithin :
+    cov.IsGeodesicOn γ s ↔ cov.IsParallelOn γ s (fun t ↦ (velocityWithin I γ s t).2) :=
+  isGeodesicOn_iff_accelerationWithin_eq_zero
+
+/-- The velocity within `s` of a geodesic within `s` is parallel within `s`. -/
 theorem IsGeodesicOn.isParallelOn_velocityWithin (h : cov.IsGeodesicOn γ s) :
-    cov.IsParallelOn γ s (fun t ↦ (mfderivWithin 𝓘(ℝ) I γ s t (1 : ℝ))) :=
-  ⟨(isGeodesicOn_iff_accelerationWithin_eq_zero.mp h).1,
-    (isGeodesicOn_iff_accelerationWithin_eq_zero.mp h).2⟩
+    cov.IsParallelOn γ s (fun t ↦ (velocityWithin I γ s t).2) :=
+  isGeodesicOn_iff_isParallelOn_velocityWithin.mp h
 
 end Geodesic
 

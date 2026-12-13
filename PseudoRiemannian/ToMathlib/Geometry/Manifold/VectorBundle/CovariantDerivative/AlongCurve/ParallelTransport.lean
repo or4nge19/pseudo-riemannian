@@ -40,17 +40,20 @@ orthonormal with the frame it comes from (O'Neill, Corollary 3.46).
   metric connection have constant pairings.
 * `CovariantDerivative.IsPseudoMetricCompatible.inner_parallelTransportAlong`: parallel transport
   is an isometry (O'Neill, Lemma 3.20).
-* `CovariantDerivative.IsPseudoMetricCompatible.inner_basis_map_parallelTransportAlong`:
+* `CovariantDerivative.basis_map_parallelTransportAlong_apply`,
+  `CovariantDerivative.IsPseudoMetricCompatible.inner_basis_map_parallelTransportAlong`:
   transported frames (O'Neill, Corollary 3.46).
+* `CovariantDerivative.IsGeodesicOn.pseudoInner_velocityWithin_eq`: parallel fields keep their
+  pairing with the velocity of a geodesic.
 
 ## Implementation notes
 
 The transport beats O'Neill's (smooth curves on open intervals, the Levi-Civita connection of a
 semi-Riemannian manifold) by acting along `C¹` curves on intervals of every kind, closed ends
 included, for `C⁰` connections on every finite-rank `C¹` bundle over a manifold with corners;
-its isometry property needs only metric compatibility, in every signature. Metric compatibility
-is forced: on the trivial line bundle over `ℝ` the connection `D_t z = z' + z` transports `1` to
-`e^{-t}`.
+its isometry property needs only metric compatibility, in every signature. Without metric
+compatibility the transport is no isometry: on the trivial line bundle over `ℝ` with its
+Euclidean metric, the connection `D_t z = z' + z` transports `1` to `e^{-t}`.
 
 ## References
 
@@ -160,6 +163,14 @@ theorem parallelTransportAlong_trans (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s
   rw [ContinuousLinearEquiv.trans_apply, D.parallelTransportAlong_apply hs hγ ha hb hX,
     D.parallelTransportAlong_apply hs hγ hb hc hX, D.parallelTransportAlong_apply hs hγ ha hc hX]
 
+/-- Transport along a curve composes on vectors. -/
+@[simp]
+theorem parallelTransportAlong_apply_parallelTransportAlong (ha : a ∈ s) (hb : b ∈ s)
+    (hc : c ∈ s) (v : V (γ a)) :
+    D.parallelTransportAlong hs hγ hb hc (D.parallelTransportAlong hs hγ ha hb v) =
+      D.parallelTransportAlong hs hγ ha hc v :=
+  DFunLike.congr_fun (D.parallelTransportAlong_trans hs hγ ha hb hc) v
+
 /-- The inverse of transport from `γ a` to `γ b` is transport from `γ b` to `γ a`. -/
 @[simp]
 theorem parallelTransportAlong_symm (ha : a ∈ s) (hb : b ∈ s) :
@@ -200,6 +211,15 @@ theorem parallelTransportAlong_comp_right {φ : ℝ → ℝ} {s' : Set ℝ} (hs'
   rw [D.parallelTransportAlong_apply hs hγ (hφs ha') (hφs hb') hX]
   exact D.parallelTransportAlong_apply hs' (hγ.comp hφ hφs) ha' hb'
     (hX.comp_right (contMDiffOn_iff_contDiffOn.mp hφ |>.differentiableOn one_ne_zero) hφs)
+
+/-- **Transported bases**: the image of a basis of `V (γ a)` under transport to `γ b` is the
+family of values at `b` of the parallel extensions of the basis. -/
+theorem basis_map_parallelTransportAlong_apply (ha : a ∈ s) (hb : b ∈ s) {ι : Type*}
+    (e : Module.Basis ι ℝ (V (γ a))) {X : ι → Π t, V (γ t)} (hX : ∀ i, D.IsParallelOn γ s (X i))
+    (hXa : ∀ i, X i a = e i) (i : ι) :
+    e.map (D.parallelTransportAlong hs hγ ha hb).toLinearEquiv i = X i b := by
+  rw [Module.Basis.map_apply, ContinuousLinearEquiv.coe_toLinearEquiv, ← hXa i,
+    D.parallelTransportAlong_apply hs hγ ha hb (hX i)]
 
 /-! ### Metric connections -/
 
@@ -252,5 +272,31 @@ theorem IsPseudoMetricCompatible.inner_basis_map_parallelTransportAlong
   exact hm.inner_parallelTransportAlong hs hγ ha hb (e i) (e j)
 
 end Metric
+
+end CovariantDerivative
+
+namespace CovariantDerivative
+
+section Geodesic
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] [FiniteDimensional ℝ E]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} {γ : ℝ → M} {s : Set ℝ}
+  {a b : ℝ} {X : Π t, TangentSpace I (γ t)}
+
+/-- **A parallel field keeps its pairing with the velocity of a geodesic**, for a metric
+connection: in particular a parallel field orthogonal to the velocity at one parameter is
+orthogonal to it on the whole interval. -/
+theorem IsGeodesicOn.pseudoInner_velocityWithin_eq (hm : cov.IsPseudoMetricCompatible)
+    (h : cov.IsGeodesicOn γ s) (hX : cov.IsParallelOn γ s X) (hs : s.OrdConnected) (ha : a ∈ s)
+    (hb : b ∈ s) :
+    pseudoInner ℝ (X b) (velocityWithin I γ s b).2 =
+      pseudoInner ℝ (X a) (velocityWithin I γ s a).2 :=
+  hm.inner_eq_of_isParallelOn hs hX h.isParallelOn_velocityWithin ha hb
+
+end Geodesic
 
 end CovariantDerivative
