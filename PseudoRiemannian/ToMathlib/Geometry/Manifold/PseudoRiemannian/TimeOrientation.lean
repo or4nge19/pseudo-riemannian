@@ -532,12 +532,14 @@ theorem card_eq_two [ConnectedSpace M] (h : IsTimeOrientable I M) :
   exact o.eq_or_eq_neg o'
 
 omit [IsLorentzian I M] in
-/-- Near every point a time orientation of a `C⁰` metric contains a `C^n` vector field: a vector
-of the timecone, constant in a trivialization of `TM`, stays in the timecones nearby. -/
-theorem exists_contMDiffOn_mem_timecone [IsManifold I ∞ M] (n : ℕ∞) (x₀ : M) :
+/-- Near every point a time orientation of a `C⁰` metric on a `C^{n+1}` manifold contains a `C^n`
+vector field: a vector of the timecone, constant in a trivialization of `TM`, stays in the
+timecones nearby. -/
+theorem exists_contMDiffOn_mem_timecone (n : ℕ∞) [IsManifold I (n + 1) M] (x₀ : M) :
     ∃ U ∈ 𝓝 x₀, ∃ s : Π x : M, TangentSpace I x,
       ContMDiffOn I (I.prod 𝓘(ℝ, E)) n (fun x ↦ (⟨x, s x⟩ : TangentBundle I M)) U ∧
         ∀ x ∈ U, s x ∈ o.timecone x := by
+  have := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := n)
   obtain ⟨U, hU, T, hT, hTU⟩ := o.exists_local x₀
   let e := trivializationAt E (TangentSpace I) x₀
   have hx₀ : x₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀

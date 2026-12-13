@@ -24,7 +24,7 @@ positive scaling and addition, and some summand is nonzero at every point.
 
 ## Main statements
 
-* `ConvexCone.sum_mem`: a convex cone contains every nonempty finite sum of its elements.
+* `AddMemClass.finsum_mem`: finitely supported sums in sets closed under addition.
 * `ConeStructure.exists_contMDiffSection_mem_timelike`: a `C^n` timelike vector field on a
   `C^{n+1}` manifold, corners included.
 
@@ -41,47 +41,39 @@ the regularity of the atlas (`SmoothBumpFunction.contMDiff_of_le`), and the tang
 open Set Function Bundle
 open scoped Manifold ContDiff Topology
 
-/-- A convex cone contains every nonempty finite sum of its elements. A cone without `0`, such as
-a blunt one, contains no empty sum. -/
-theorem ConvexCone.sum_mem {𝕜 F ι : Type*} [Semiring 𝕜] [PartialOrder 𝕜] [AddCommMonoid F]
-    [SMul 𝕜 F] {K : ConvexCone 𝕜 F} {t : Finset ι} {g : ι → F} (ht : t.Nonempty)
-    (hg : ∀ i ∈ t, g i ∈ K) : ∑ i ∈ t, g i ∈ K := by
-  induction ht using Finset.Nonempty.cons_induction with
-  | singleton a => simpa using hg a (by simp)
-  | cons a t ha ht ih =>
-    rw [Finset.sum_cons]
-    exact K.add_mem (hg a (by simp)) (ih fun i hi ↦ hg i (by simp [hi]))
-
-/-- A convex cone contains a finitely supported sum of vectors that lie in it wherever they are
-nonzero, when one of them lies in it. -/
-theorem ConvexCone.finsum_mem {𝕜 F ι : Type*} [Semiring 𝕜] [PartialOrder 𝕜] [AddCommMonoid F]
-    [SMul 𝕜 F] {K : ConvexCone 𝕜 F} {g : ι → F} (hfin : (support g).Finite)
-    (hg : ∀ i, g i ≠ 0 → g i ∈ K) (hne : ∃ i, g i ∈ K) : ∑ᶠ i, g i ∈ K := by
+/-- A set closed under addition contains a finitely supported sum of vectors that lie in it
+wherever they are nonzero, when it contains `0` or one of the vectors is nonzero. A blunt convex
+cone is such a set without `0`. -/
+theorem AddMemClass.finsum_mem {S M ι : Type*} [AddCommMonoid M] [SetLike S M] [AddMemClass S M]
+    {K : S} {g : ι → M} (hfin : (support g).Finite) (hg : ∀ i, g i ≠ 0 → g i ∈ K)
+    (hne : (0 : M) ∈ K ∨ (support g).Nonempty) : ∑ᶠ i, g i ∈ K := by
   rw [finsum_eq_sum g hfin]
   rcases hfin.toFinset.eq_empty_or_nonempty with h | h
-  · obtain ⟨i, hi⟩ := hne
-    rw [h, Finset.sum_empty]
-    have hgi : g i = 0 := by
-      by_contra hgi
-      have : i ∈ hfin.toFinset := hfin.mem_toFinset.2 hgi
-      simp [h] at this
-    exact hgi ▸ hi
-  exact K.sum_mem h fun i hi ↦ hg i (hfin.mem_toFinset.1 hi)
+  · rw [h, Finset.sum_empty]
+    refine hne.resolve_right fun ⟨i, hi⟩ ↦ ?_
+    have hi' : i ∈ hfin.toFinset := hfin.mem_toFinset.2 hi
+    simp [h] at hi'
+  exact Finset.sum_induction_nonempty _ (· ∈ K) (fun _ _ ↦ add_mem) h
+    fun i hi ↦ hg i (hfin.mem_toFinset.1 hi)
 
 namespace Manifold.ConeStructure
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {C : ConeStructure I M}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {C : ConeStructure I M}
 
 /-- **Timelike vector fields of finite regularity.** On a σ-compact Hausdorff `C^{n+1}` manifold
 modelled on a finite-dimensional space, corners included, a cone structure with nonempty timelike
-cones has a `C^n` timelike vector field. Beats Mathlib's smooth-atlas selection
-`exists_contMDiffSection_forall_mem_convex_of_local` by asking a `C^{n+1}` atlas only. -/
+cones has a `C^n` timelike vector field. For the timelike cones of the tangent bundle it beats
+Mathlib's selection `exists_contMDiffSection_forall_mem_convex_of_local`, which asks a `C^∞`
+atlas, by asking a `C^{n+1}` one. -/
 theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space M]
     [SigmaCompactSpace M] {n : ℕ∞} [IsManifold I (n + 1) M]
-    (hne : ∀ x, (C.timelike.cone x : Set (TangentSpace I x)).Nonempty) :
+    (hne : haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
+      ∀ x, (C.timelike.cone x : Set (TangentSpace I x)).Nonempty) :
+    haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
     ∃ V : Cₛ^n⟮I; E, TangentSpace I⟯, ∀ x, V x ∈ C.timelike.cone x := by
+  have : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
   have := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := n)
   have : IsManifold I n M := .of_le (n := n + 1) le_self_add
   choose w hw using hne
@@ -111,14 +103,16 @@ theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space 
       ((f i).contMDiff_of_le (n := n) (WithTop.coe_le_coe.2 le_top)).contMDiffOn
       (e (f.c i)).open_baseSet
       ((hf i).trans fun z hz ↦ hz.1) (hs (f.c i))⟩, fun z ↦ ?_⟩
-  refine ConvexCone.finsum_mem ((f.locallyFinite.point_finite z).subset fun i hi ↦
-    mem_support.2 fun h0 ↦ hi (by simp [h0])) (fun i hi ↦ ?_)
-    ⟨f.ind z (mem_univ z), ?_⟩
-  · have hz : z ∈ support (f i) := mem_support.2 fun h0 ↦ hi (by simp [h0])
-    exact (C.timelike.cone z).smul_mem ((f i).nonneg.lt_of_ne' hz)
-      ((hf i) (subset_tsupport _ hz)).2
-  · have h1 := (f.eventuallyEq_one z (mem_univ z)).self_of_nhds
+  have hind : f (f.ind z (mem_univ z)) z • s (f.c (f.ind z (mem_univ z))) z ∈
+      C.timelike.cone z := by
+    have h1 := (f.eventuallyEq_one z (mem_univ z)).self_of_nhds
     rw [h1, Pi.one_apply, one_smul]
     exact ((hf _) (subset_tsupport _ (by rw [mem_support, h1]; exact one_ne_zero))).2
+  refine AddMemClass.finsum_mem ((f.locallyFinite.point_finite z).subset fun i hi ↦
+    mem_support.2 fun h0 ↦ hi (by simp [h0])) (fun i hi ↦ ?_)
+    (Or.inr ⟨_, fun h0 ↦ C.timelike.blunt z (h0 ▸ hind)⟩)
+  have hz : z ∈ support (f i) := mem_support.2 fun h0 ↦ hi (by simp [h0])
+  exact (C.timelike.cone z).smul_mem ((f i).nonneg.lt_of_ne' hz)
+    ((hf i) (subset_tsupport _ hz)).2
 
 end Manifold.ConeStructure

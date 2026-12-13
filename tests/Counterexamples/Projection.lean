@@ -8,6 +8,7 @@ module
 public import tests.Counterexamples.LimitCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
+public import Mathlib.Geometry.Manifold.Instances.Real
 
 /-!
 # The hypotheses of the projection theory are forced
@@ -20,7 +21,7 @@ and the property refuted.
 The plane carries the constant cones of Minkowski's (`CausalEngineTest.minkowski`) and the open
 ones (`Counterexample.LimitCurve.openMinkowski`); for every constant cone inside Minkowski's the
 null coordinates `t ± x` do not decrease along causal curves, so a timelike curve without
-endpoints reaches every time and the slices `t = c` are Cauchy hypersurfaces
+endpoints exceeds every time and precedes every time and the slices `t = c` are Cauchy hypersurfaces
 (`isCauchyHypersurface_slice`). The field `∂ₜ` is smooth, tangent to the boundary and timelike,
 and the slice `t = 0` is not compact.
 
@@ -37,17 +38,23 @@ and the slice `t = 0` is not compact.
   empty (`trapped_univ`), the origin, whose null cone `E⁺(0)` is not compact (`trapped_origin`),
   and the origin for the open cones, where `E⁺(0) = {0}` but `J⁺(0)` misses the null boundary of
   `I⁺(0)` (`trapped_openMinkowski`).
-* **Nonvanishing** (`zero_field_not_isFutureInextendibleOn`): the zero field has constant maximal
-  integral curves, with endpoints.
+* **Nonvanishing** (`zero_field_not_isFutureInextendibleOn`,
+  `zero_field_not_isPastInextendibleOn`): the zero field has constant maximal integral curves, with
+  endpoints.
+* **Tangency to the boundary** (`halfLine_not_isTangentToBoundary`): on the half-line `t ≥ 0`
+  with the cone `t' > 0`, time decreases to a limit along every timelike curve to the past, so no
+  timelike curve is past inextendible and `∅` is a Cauchy hypersurface; the field `∂ₜ` is smooth
+  and timelike, its maximal curve from `0` has a past endpoint, and nothing projects onto `∅`.
 * **Nonempty timelike cones** (`bot_not_exists_timelike_field`).
 * **Connectedness** (`gaps_compact_frontier`, `gaps_trapped`): the time line without the integers
   has one component `(n, n + 1)` for each `n`; timelike curves stay in a component and sweep it,
   so the half-integers form a noncompact Cauchy hypersurface, while the future set `[1/2, 1)` has
   frontier `{1/2}`, and `E⁺(1/2) = {1/2}` because the flow of `∂ₜ` reaches all of `(1/2, 1)`.
 
-Tangency to the boundary, the `C¹` regularity of the field, the Hausdorff and completeness
-hypotheses of the flow, and the σ-compactness, Hausdorff and finite-dimensionality hypotheses of
-the field selection have no compiled countermodel here.
+The `C¹` regularity of the field, the Hausdorff and completeness hypotheses of the flow, each ray
+hypothesis of `IsCauchyHypersurface.isAchronal_of_forall_mem` separately, and the σ-compactness,
+Hausdorff and finite-dimensionality hypotheses of the field selection have no compiled
+countermodel here.
 -/
 
 @[expose] public section
@@ -93,7 +100,7 @@ theorem fst_lt {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsTim
     (fun v hv ↦ (hKm v hv).2) hab ((hγ.mono ((IsPiecewiseConeCurveOn.ordConnected hγ).out ha hb)
       ordConnected_Icc).isCausalCurveOn)
 
-/-- A future inextendible timelike curve reaches every time: otherwise its null coordinates
+/-- A future inextendible timelike curve exceeds every time: otherwise its null coordinates
 increase to finite limits and it has a future endpoint. -/
 theorem exists_lt_fst {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsTimelikeCurveOn γ s)
     (hi : IsFutureInextendibleOn γ s) (c : ℝ) : ∃ t ∈ s, c < (γ t).1 := by
@@ -512,6 +519,14 @@ theorem zero_field_not_isFutureInextendibleOn :
   h 0 (mem_univ _) (tendsto_const_nhds.congr fun t ↦
     (maximalIntegralCurve_eq_self_of_eq_zero (contMDiff_const_field (F := ℝ) 0) rfl t).symm)
 
+/-- The maximal integral curve of the zero field through `0` has past endpoint `0`. -/
+theorem zero_field_not_isPastInextendibleOn :
+    ¬ IsPastInextendibleOn
+      (maximalIntegralCurve (0 : (x : ℝ) → TangentSpace 𝓘(ℝ, ℝ) x) 0)
+      (maximalIntegralCurveDomain (0 : (x : ℝ) → TangentSpace 𝓘(ℝ, ℝ) x) 0) := fun h ↦
+  h 0 (mem_univ _) (tendsto_const_nhds.congr fun t ↦
+    (maximalIntegralCurve_eq_self_of_eq_zero (contMDiff_const_field (F := ℝ) 0) rfl t).symm)
+
 /-! ### Timelike fields -/
 
 /-- **Nonempty timelike cones are forced.** The empty cone structure on the line has no timelike
@@ -836,5 +851,98 @@ theorem gaps_trapped :
     (gaps_isCauchyHypersurface_halves.isCompact_of_isFutureTrapped contMDiff_dtg
       (isTangentToBoundary_of_boundaryless _) dtg_mem_timelike (singleton_nonempty _)
       isCompact_singleton hJ hE)⟩
+
+/-! ### Tangency to the boundary: the half-line -/
+
+/-- The future cone `t' > 0` of the half-line. -/
+def halfCone : ConvexCone ℝ (EuclideanSpace ℝ (Fin 1)) where
+  carrier := {v | 0 < v 0}
+  smul_mem' c hc v hv := by simpa using mul_pos hc hv
+  add_mem' v hv w hw := by simpa using add_pos hv hw
+
+/-- The half-line `t ≥ 0` with the future cone `t' > 0`. -/
+def halfLine : ConeStructure (𝓡∂ 1) (EuclideanHalfSpace 1) where
+  cone _ := halfCone
+  blunt _ h := by
+    have h' : (0 : ℝ) < (0 : EuclideanSpace ℝ (Fin 1)) 0 := h
+    simp at h'
+
+/-- The field `∂ₜ` of the half-line, not tangent to its boundary. -/
+def dtH : (x : EuclideanHalfSpace 1) → TangentSpace (𝓡∂ 1) x :=
+  fun _ ↦ EuclideanSpace.single 0 1
+
+theorem contMDiff_dtH : ContMDiff (𝓡∂ 1) (𝓡∂ 1).tangent 1 (T% dtH) := fun x₀ ↦
+  (Bundle.contMDiffAt_section_iff (E := (TangentSpace (𝓡∂ 1) : EuclideanHalfSpace 1 → Type _))
+    (s := dtH) x₀).2
+    (by simpa [dtH] using contMDiffAt_const (c := EuclideanSpace.single (0 : Fin 1) (1 : ℝ)))
+
+theorem isOpen_halfCone : IsOpen (halfCone : Set (EuclideanSpace ℝ (Fin 1))) :=
+  isOpen_lt continuous_const
+    (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).continuous
+
+theorem dtH_mem_timelike (x : EuclideanHalfSpace 1) : dtH x ∈ halfLine.timelike.cone x := by
+  have h : halfLine.totalSet = tangentBundleModelSpaceHomeomorph (𝓡∂ 1) ⁻¹'
+      (univ ×ˢ (halfCone : Set (EuclideanSpace ℝ (Fin 1)))) := by
+    ext v
+    exact ⟨fun h ↦ ⟨trivial, h⟩, fun h ↦ h.2⟩
+  rw [mem_timelike_cone, h, ((isOpen_univ.prod isOpen_halfCone).preimage
+    (tangentBundleModelSpaceHomeomorph _).continuous).interior_eq]
+  exact ⟨trivial, (by simp : (0 : ℝ) < (EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) 0)⟩
+
+/-- Time does not decrease along causal curves of the half-line. -/
+theorem halfLine_le {γ : ℝ → EuclideanHalfSpace 1} {a b : ℝ} (hab : a ≤ b)
+    (hγ : halfLine.IsCausalCurveOn γ (Icc a b)) : (γ a).val 0 ≤ (γ b).val 0 := by
+  have h := hγ.mul_norm_sub_le (x := (0 : EuclideanHalfSpace 1)) le_rfl (c := 0)
+    (l := EuclideanSpace.proj (0 : Fin 1)) (W := univ) (by simp)
+    (fun y _ v hv ↦ by
+      have hc := Bundle.Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ)
+        (trivializationAt (EuclideanSpace ℝ (Fin 1)) (TangentSpace (𝓡∂ 1))
+          (0 : EuclideanHalfSpace 1)) (b := y) (by simp) v
+      rw [zero_mul]
+      have hv' : (0 : ℝ) < EuclideanSpace.proj (0 : Fin 1) v := hv
+      simpa [hc] using hv'.le) hab (mapsTo_univ _ _)
+  simpa using h
+
+/-- A timelike curve of the half-line has a past endpoint: its time decreases to a limit `≥ 0`. -/
+theorem halfLine_not_isPastInextendibleOn {γ : ℝ → EuclideanHalfSpace 1} {s : Set ℝ}
+    (hγ : halfLine.IsTimelikeCurveOn γ s) : ¬ IsPastInextendibleOn γ s := fun hp ↦ by
+  obtain ⟨t₀, ht₀⟩ := IsPastInextendibleIn.nonempty hp ⟨γ 0, trivial⟩
+  have : Nonempty s := ⟨⟨t₀, ht₀⟩⟩
+  have hs : s.OrdConnected := IsPiecewiseConeCurveOn.ordConnected hγ
+  have hmono : Monotone fun u : s ↦ (γ u).val 0 := fun u v huv ↦
+    halfLine_le huv (hγ.isCausalCurveOn.mono (hs.out u.2 v.2) ordConnected_Icc)
+  have hbdd : BddBelow (range fun u : s ↦ (γ u).val 0) := ⟨0, by
+    rintro _ ⟨u, rfl⟩
+    exact (γ u).2⟩
+  have hL0 : 0 ≤ ⨅ u : s, (γ u).val 0 := le_ciInf fun u ↦ (γ u).2
+  have hx : ∀ x : EuclideanSpace ℝ (Fin 1),
+      (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ x 0) = x := fun x ↦ by
+    rw [ContinuousLinearEquiv.symm_apply_eq]
+    funext i
+    rw [Subsingleton.elim i 0]
+    rfl
+  refine hp ⟨(EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ ⨅ u : s, (γ u).val 0), hL0⟩
+    (mem_univ _) (tendsto_subtype_rng.2 ((((EuclideanSpace.equiv (Fin 1) ℝ).symm.continuous.comp
+      (continuous_pi fun _ ↦ continuous_id)).tendsto _).comp
+        (tendsto_atBot_ciInf hmono hbdd) |>.congr fun u ↦ hx _))
+
+/-- The empty set is a Cauchy hypersurface of the half-line: no timelike curve is past
+inextendible. -/
+theorem halfLine_isCauchyHypersurface_empty : halfLine.IsCauchyHypersurface ∅ :=
+  fun _ _ hγ hp _ ↦ (halfLine_not_isPastInextendibleOn hγ hp).elim
+
+/-- **Tangency to the boundary is forced.** On the half-line `t ≥ 0` the field `∂ₜ` is smooth and
+timelike and `∅` is a Cauchy hypersurface, but nothing projects onto `∅`, and the maximal integral
+curve of `∂ₜ` from the boundary point has a past endpoint; `∂ₜ` is not tangent to the boundary. -/
+theorem halfLine_not_isTangentToBoundary :
+    ¬ IsPastInextendibleOn (maximalIntegralCurve dtH 0) (maximalIntegralCurveDomain dtH 0) ∧
+      ¬ Manifold.IsTangentToBoundary dtH := by
+  have : T2Space (EuclideanHalfSpace 1) :=
+    inferInstanceAs (T2Space {x : EuclideanSpace ℝ (Fin 1) // 0 ≤ x 0})
+  refine ⟨halfLine_not_isPastInextendibleOn
+    (isTimelikeCurveOn_maximalIntegralCurve contMDiff_dtH dtH_mem_timelike 0), fun hb ↦ ?_⟩
+  obtain ⟨π, -⟩ := halfLine_isCauchyHypersurface_empty.exists_projection contMDiff_dtH hb
+    dtH_mem_timelike
+  exact (π 0).2
 
 end Counterexample.Projection

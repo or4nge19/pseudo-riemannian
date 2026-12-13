@@ -193,8 +193,8 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - A non-constant Einstein–scalar solution in dimension ≥ 2.
 - Compiled countermodels for the hypotheses whose necessity no test yet witnesses: the
   variational, divergence-theorem, null-focusing and Robertson–Walker light-cone statements, the
-  Levi-Civita hypothesis and compact support in the action principle, and tangency and `C¹`
-  regularity in the projection onto a Cauchy hypersurface.
+  Levi-Civita hypothesis and compact support in the action principle, and `C¹` regularity in the
+  projection onto a Cauchy hypersurface.
 - The DSO port audit (`scripts/CheckDSOPort.lean`) after the generalizations, and after the
   removal of the deprecated aliases that kept the original names.
 

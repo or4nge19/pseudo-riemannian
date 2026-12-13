@@ -30,19 +30,21 @@ step of Penrose's theorem.
 * `ConeStructure.IsCauchyHypersurface.not_chronoLT_self`: a Cauchy hypersurface excludes closed
   timelike curves, for every cone structure.
 * `ConeStructure.IsCauchyHypersurface.isAchronal_of_forall_mem`: a Cauchy hypersurface whose
-  points end and start inextendible timelike curves, on parameter sets of any shape, is achronal.
-* `ConeStructure.IsAchronal.lt_of_mem_chronoPast`,
-  `ConeStructure.IsAchronal.lt_of_mem_chronoFuture`: on a timelike curve, points before and after
-  an achronal set.
+  points end and start inextendible timelike curves, on arbitrary intervals, is achronal.
+* `ConeStructure.IsAchronal.mem_chronoPast_iff`, `ConeStructure.IsAchronal.mem_chronoFuture_iff`:
+  on a timelike curve, the points before and after its crossing with an achronal set.
 * `ConeStructure.isAchronal_frontier`: the frontier of a future set is achronal (O'Neill,
-  Corollary 14.27).
-* `ConeStructure.IsCauchyHypersurface.continuous_of_forall_mem`: the crossing time is continuous.
+  Corollary 14.27); `ConeStructure.frontier_chronoFuture_subset_horismosFuture`;
+  `IsCompact.exists_forall_not_chronoLT`: chronologically minimal points of compact sets.
+* `ConeStructure.IsAchronal.continuous_of_forall_mem`: the crossing time is continuous.
 * `ConeStructure.IsCauchyHypersurface.exists_projection`: the projection (O'Neill, Proposition
   14.31); `ConeStructure.IsCauchyHypersurface.isPreconnected` and
   `ConeStructure.IsCauchyHypersurface.nonempty_homeomorph` (O'Neill, Corollary 14.32).
-* `ConeStructure.IsCauchyHypersurface.isCompact_of_isCompact_frontier`: the compact-frontier
-  theorem; `ConeStructure.IsCauchyHypersurface.isCompact_of_isFutureTrapped`: Penrose's compactness
-  step (O'Neill, proof of Theorem 14.61; Minguzzi, Theorem 6.23).
+* `ConeStructure.IsCauchyHypersurface.nonempty_homeomorph_frontier`,
+  `ConeStructure.IsCauchyHypersurface.isCompact_of_isCompact_frontier`: a nonempty compact
+  frontier of a future set is homeomorphic to the hypersurface, which is then compact;
+  `ConeStructure.IsCauchyHypersurface.isCompact_of_isFutureTrapped`: Penrose's compactness step
+  (O'Neill, proof of Theorem 14.61; Minguzzi, Theorem 6.23).
 
 ## Implementation notes
 
@@ -54,17 +56,17 @@ points because the flow domain is open and the flow continuous on it. The same b
 frontier, makes the projection of the frontier open. The values of `maximalIntegralCurve` off its
 domain are never used.
 
-Beats O'Neill (Proposition 14.31 and the compactness step of Theorem 14.61: smooth spacetimes,
-invariance of domain, global hyperbolicity and a closed `J⁺(P)`) by asking only a `C¹` timelike
-field tangent to the boundary, on a Hausdorff Banach manifold with corners, for any cone structure;
-of
-the trapped set `A` it asks that `J⁺(A)` contain the closure of `I⁺(A)` and that `E⁺(A)` be
-relatively compact, with no causality, plainness or global hyperbolicity, and no completeness of
-the field.
+Beats O'Neill's Proposition 14.31 (a smooth timelike field on a smooth spacetime, and
+invariance of domain) by asking a `C¹` timelike field tangent to the boundary on a Hausdorff
+Banach manifold with corners, for any cone structure. Beats the compactness step of his Theorem
+14.61 (global hyperbolicity, a closed `J⁺(P)` and a compact `E⁺(P)`) by asking of the compact set
+`A` only that `J⁺(A)` contain the closure of `I⁺(A)` and that `E⁺(A)` be relatively compact:
+causality is not assumed, and chronology comes from the Cauchy hypersurface.
 
-The hypotheses are forced in `Counterexample.Projection`, except tangency to the boundary, the `C¹`
-regularity of the field and the Hausdorff and completeness hypotheses of the flow, which have no
-compiled countermodel yet.
+The hypotheses are forced in `Counterexample.Projection`, except the `C¹` regularity of the field,
+the Hausdorff and completeness hypotheses of the flow, and each ray hypothesis of
+`IsCauchyHypersurface.isAchronal_of_forall_mem` separately, which have no compiled countermodel
+yet.
 
 ## References
 
@@ -92,10 +94,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Integral curves -/
 
-/-- An integral curve of a continuous vector field is `C¹` on its set of times, corners included:
-read in a chart, its derivative is the chart field along it. -/
+/-- An integral curve of a vector field continuous along it is `C¹` on its set of times, corners
+included: read in a chart, its derivative is the chart field along it. -/
 theorem IsMIntegralCurveOn.contMDiffOn [IsManifold I 1 M] (hγ : IsMIntegralCurveOn γ v s)
-    (hv : Continuous (T% v)) : ContMDiffOn 𝓘(ℝ) I 1 γ s := by
+    (hv : ContinuousOn (fun t ↦ (T% v) (γ t)) s) : ContMDiffOn 𝓘(ℝ) I 1 γ s := by
   intro t ht
   have hc : ContinuousOn γ s := fun u hu ↦ (hγ u hu).continuousWithinAt
   set e := extChartAt I (γ t)
@@ -103,7 +105,7 @@ theorem IsMIntegralCurveOn.contMDiffOn [IsManifold I 1 M] (hγ : IsMIntegralCurv
   have hF : ContinuousOn (fun u ↦ (extChartAt I.tangent q₀ ((T% v) (γ u))).2)
       (s ∩ γ ⁻¹' e.source) :=
     continuous_snd.comp_continuousOn ((continuousOn_extChartAt q₀).comp
-      (hv.comp_continuousOn (hc.mono inter_subset_left)) fun u hu ↦ by
+      (hv.mono inter_subset_left) fun u hu ↦ by
         rw [extChartAt_source, TangentBundle.mem_chart_source_iff]
         exact (extChartAt_source I (γ t)).subset hu.2)
   rw [contMDiffWithinAt_iff_target_of_mem_source (mem_chart_source H (γ t)),
@@ -127,11 +129,11 @@ theorem IsMIntegralCurveOn.contMDiffOn [IsManifold I 1 M] (hγ : IsMIntegralCurv
   rw [hx] at hd
   exact hd.hasFDerivWithinAt
 
-/-- An integral curve of a continuous vector field on an interval, with velocities in `S`, is a
-piecewise cone curve for `S` without breaks. -/
+/-- An integral curve on an interval of a vector field continuous along it, with velocities in `S`,
+is a piecewise cone curve for `S` without breaks. -/
 theorem IsMIntegralCurveOn.isPiecewiseConeCurveOn [IsManifold I 1 M]
     {S : ∀ x : M, Set (TangentSpace I x)} (hγ : IsMIntegralCurveOn γ v s) (hs : s.OrdConnected)
-    (hv : Continuous (T% v)) (hS : ∀ t ∈ s, v (γ t) ∈ S (γ t)) :
+    (hv : ContinuousOn (fun t ↦ (T% v) (γ t)) s) (hS : ∀ t ∈ s, v (γ t) ∈ S (γ t)) :
     IsPiecewiseConeCurveOn I 1 S γ s :=
   IsPiecewiseConeCurveOn.of_contMDiffOn hs (hγ.contMDiffOn hv) le_rfl fun c d hcd hsub t htcd ↦ by
     rw [hγ.velocityWithin_eq (hsub htcd) ((uniqueDiffOn_Icc hcd t htcd).mono hsub)]
@@ -290,10 +292,10 @@ section Timelike
 
 variable [IsManifold I 1 M]
 
-/-- An integral curve of a continuous vector field with timelike values along it, on an interval,
-is a timelike curve. -/
+/-- An integral curve on an interval of a vector field continuous and timelike along it is a
+timelike curve. -/
 theorem _root_.IsMIntegralCurveOn.isTimelikeCurveOn (hγ : IsMIntegralCurveOn γ v s)
-    (hs : s.OrdConnected) (hv : Continuous (T% v))
+    (hs : s.OrdConnected) (hv : ContinuousOn (fun t ↦ (T% v) (γ t)) s)
     (ht : ∀ t ∈ s, v (γ t) ∈ C.timelike.cone (γ t)) : C.IsTimelikeCurveOn γ s :=
   hγ.isPiecewiseConeCurveOn hs hv ht
 
@@ -302,7 +304,8 @@ theorem isTimelikeCurveOn_maximalIntegralCurve [T2Space M] (hv : CMDiff 1 (T% v)
     (ht : ∀ x, v x ∈ C.timelike.cone x) (x : M) :
     C.IsTimelikeCurveOn (maximalIntegralCurve v x) (maximalIntegralCurveDomain v x) :=
   (isMIntegralCurveOn_maximalIntegralCurve hv x).isTimelikeCurveOn
-    (ordConnected_maximalIntegralCurveDomain v x) hv.continuous fun _ _ ↦ ht _
+    (ordConnected_maximalIntegralCurveDomain v x) (hv.continuous.comp_continuousOn fun t ht ↦
+      (isMIntegralCurveOn_maximalIntegralCurve hv x t ht).continuousWithinAt) fun _ _ ↦ ht _
 
 /-- **Before the crossing.** On a timelike curve, a parameter whose point is in the chronological
 past of an achronal set precedes every parameter whose point is in the set. -/
@@ -324,9 +327,21 @@ theorem IsAchronal.lt_of_mem_chronoFuture (hS : C.IsAchronal S) (hγ : C.IsTimel
   · exact hS p hp _ haS (hpb.trans (hγ.chronoLT_of_lt hb ha hba))
   · exact hS p hp _ haS hpb
 
+/-- On a timelike curve meeting an achronal set at `b`, the points in the chronological past of
+the set are those before `b`. -/
+theorem IsAchronal.mem_chronoPast_iff (hS : C.IsAchronal S) (hγ : C.IsTimelikeCurveOn γ s)
+    (ha : a ∈ s) (hb : b ∈ s) (hbS : γ b ∈ S) : γ a ∈ C.chronoPast S ↔ a < b :=
+  ⟨fun h ↦ hS.lt_of_mem_chronoPast hγ ha hb h hbS, fun h ↦ ⟨γ b, hbS, hγ.chronoLT_of_lt ha hb h⟩⟩
+
+/-- On a timelike curve meeting an achronal set at `a`, the points in the chronological future of
+the set are those after `a`. -/
+theorem IsAchronal.mem_chronoFuture_iff (hS : C.IsAchronal S) (hγ : C.IsTimelikeCurveOn γ s)
+    (ha : a ∈ s) (hb : b ∈ s) (haS : γ a ∈ S) : γ b ∈ C.chronoFuture S ↔ a < b :=
+  ⟨fun h ↦ hS.lt_of_mem_chronoFuture hγ ha hb haS h, fun h ↦ ⟨γ a, haS, hγ.chronoLT_of_lt ha hb h⟩⟩
+
 /-- A timelike segment on `[0, 1]`, with a past inextendible timelike curve ending at its start
 and a future inextendible timelike curve starting at its end, extends to a timelike curve without
-endpoints. The rays live on any parameter sets with last, respectively first, parameter `0`. -/
+endpoints. The rays live on any intervals with last, respectively first, parameter `0`. -/
 theorem IsTimelikeCurveOn.exists_inextendible_of_isGreatest_of_isLeast {ρ σ : ℝ → M}
     {s₁ s₂ : Set ℝ} (hγ : C.IsTimelikeCurveOn γ (Icc 0 1)) (hs₁ : IsGreatest s₁ 0)
     (hρ : C.IsTimelikeCurveOn ρ s₁) (hρp : IsPastInextendibleOn ρ s₁) (hρ0 : ρ 0 = γ 0)
@@ -363,7 +378,7 @@ theorem IsTimelikeCurveOn.exists_inextendible_of_isGreatest_of_isLeast {ρ σ : 
   · simp [not_le.2 h, not_le.2 (zero_lt_one.trans h)]
 
 /-- A Cauchy hypersurface is achronal when each of its points ends a past inextendible timelike
-curve and starts a future inextendible one, on parameter sets of any shape. -/
+curve and starts a future inextendible one, on arbitrary intervals. -/
 theorem IsCauchyHypersurface.isAchronal_of_forall_mem (hS : C.IsCauchyHypersurface S)
     (hρ : ∀ x ∈ S, ∃ ρ : ℝ → M, ∃ s : Set ℝ, IsGreatest s 0 ∧ C.IsTimelikeCurveOn ρ s ∧
       IsPastInextendibleOn ρ s ∧ ρ 0 = x)
@@ -464,10 +479,40 @@ theorem chronoPast_subset_compl_closure_of_mem_frontier (hF : C.chronoFuture F �
   hx.2 (chronoFuture_subset_interior_of_mem_closure hF hyF
     (C.mem_chronoFuture_singleton.2 (C.mem_chronoPast_singleton.1 hy)))
 
-/-- The frontier of a future set is achronal. -/
+/-- The frontier of a future set is achronal (O'Neill, Corollary 14.27). -/
 theorem isAchronal_frontier (hF : C.chronoFuture F ⊆ F) : C.IsAchronal (frontier F) :=
   fun _ hx _ hy hxy ↦ hy.2 (chronoFuture_subset_interior_of_mem_closure hF hx.1
     (C.mem_chronoFuture_singleton.2 hxy))
+
+/-- When `J⁺(A)` contains the closure of `I⁺(A)`, the frontier of `I⁺(A)` lies in the future
+horismos `E⁺(A)`. -/
+theorem frontier_chronoFuture_subset_horismosFuture
+    (hJ : closure (C.chronoFuture A) ⊆ C.causalFuture A) :
+    frontier (C.chronoFuture A) ⊆ C.horismosFuture A := by
+  rw [(C.isOpen_chronoFuture A).frontier_eq]
+  exact fun x hx ↦ ⟨hJ hx.1, hx.2⟩
+
+/-- Without closed timelike curves, a nonempty compact set has a point with no chronological
+predecessor in the set: finitely many chronological futures of its points cover it otherwise, and
+a finite set has a minimal element for the transitive irreflexive relation `≪`. -/
+theorem _root_.IsCompact.exists_forall_not_chronoLT (hA : IsCompact A) (hne : A.Nonempty)
+    (hc : ∀ p, ¬ C.ChronoLT p p) : ∃ a ∈ A, ∀ b ∈ A, ¬ C.ChronoLT b a := by
+  by_contra hcon
+  push Not at hcon
+  have hcov : A ⊆ ⋃ a ∈ A, C.chronoFuture {a} := fun x hx ↦ by
+    obtain ⟨a, ha, hax⟩ := hcon x hx
+    exact mem_biUnion ha (C.mem_chronoFuture_singleton.2 hax)
+  obtain ⟨t, htA, htf, hcov'⟩ :=
+    hA.elim_finite_subcover_image (fun a _ ↦ C.isOpen_chronoFuture {a}) hcov
+  have : Finite t := htf.to_subtype
+  have : IsTrans t fun x y ↦ C.ChronoLT x y := ⟨fun _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
+  have : Std.Irrefl fun x y : t ↦ C.ChronoLT x y := ⟨fun x ↦ hc x⟩
+  obtain ⟨a₀, ha₀⟩ := hne
+  obtain ⟨b, hbt, -⟩ := mem_iUnion₂.1 (hcov' ha₀)
+  obtain ⟨m, -, hm⟩ := (Finite.wellFounded_of_trans_of_irrefl fun x y : t ↦
+    C.ChronoLT x y).has_min univ ⟨⟨b, hbt⟩, trivial⟩
+  obtain ⟨c, hct, hc'⟩ := mem_iUnion₂.1 (hcov' (htA m.2))
+  exact hm ⟨c, hct⟩ trivial (C.mem_chronoFuture_singleton.1 hc')
 
 /-! ### Projection along a timelike flow -/
 
@@ -507,15 +552,13 @@ theorem IsCauchyHypersurface.isAchronal_of_isTangentToBoundary
       (isFutureInextendibleOn_maximalIntegralCurve hv hb hz x),
     maximalIntegralCurve_zero v x⟩
 
-/-- **Bracketing.** The time at which the maximal integral curve of a `C¹` timelike field tangent to
-the boundary meets a Cauchy hypersurface depends continuously on the starting point: two times
-bracketing the crossing put the curve in the chronological past and future of the hypersurface,
-open conditions that persist nearby. No invariance of domain is used. -/
-theorem IsCauchyHypersurface.continuous_of_forall_mem (hS : C.IsCauchyHypersurface S)
-    {τ : M → ℝ}
+/-- **Bracketing.** If every maximal integral curve of a `C¹` timelike field tangent to the
+boundary meets an achronal set, the time at which it does depends continuously on the starting
+point: two times bracketing the crossing put the curve in the chronological past and future of the
+set, open conditions that persist nearby. No invariance of domain is used. -/
+theorem IsAchronal.continuous_of_forall_mem (hA : C.IsAchronal S) {τ : M → ℝ}
     (hτ : ∀ x, τ x ∈ maximalIntegralCurveDomain v x ∧ maximalIntegralCurve v x (τ x) ∈ S) :
     Continuous τ := by
-  have hA := hS.isAchronal_of_isTangentToBoundary hv hb ht
   have hγ := isTimelikeCurveOn_maximalIntegralCurve hv ht (C := C)
   refine continuous_iff_continuousAt.2 fun x ↦ tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb' ↦ ?_⟩
     <;> obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
@@ -541,16 +584,18 @@ theorem IsCauchyHypersurface.continuous_of_forall_mem (hS : C.IsCauchyHypersurfa
 /-- **Projection onto a Cauchy hypersurface** along the maximal integral curves of a `C¹` timelike
 field tangent to the boundary (O'Neill, Proposition 14.31 and its proof). The retraction `π`, which
 sends `x` to the point where its curve meets `S`, is continuous and open and constant along the
-curves; on the frontier of every future set it is injective with open image. Bracketing replaces
-invariance of domain, and the field need not be complete. -/
+curves; it is injective on every achronal set, and the frontier of every future set has open
+image. Bracketing replaces invariance of domain, and the field need not be complete. -/
 theorem IsCauchyHypersurface.exists_projection (hS : C.IsCauchyHypersurface S) :
     ∃ π : C(M, S), IsOpenMap π ∧ (∀ y : S, π y = y) ∧
       (∀ x, ∃ t ∈ maximalIntegralCurveDomain v x, maximalIntegralCurve v x t = π x) ∧
       (∀ x, ∀ t ∈ maximalIntegralCurveDomain v x, π (maximalIntegralCurve v x t) = π x) ∧
-      ∀ F : Set M, C.chronoFuture F ⊆ F → InjOn π (frontier F) ∧ IsOpen (π '' frontier F) := by
+      (∀ A : Set M, C.IsAchronal A → InjOn π A) ∧
+      ∀ F : Set M, C.chronoFuture F ⊆ F → IsOpen (π '' frontier F) := by
   choose τ hτ hτu using hS.existsUnique_maximalIntegralCurve hv hb ht
   have hγ := isTimelikeCurveOn_maximalIntegralCurve hv ht (C := C)
-  have hτc : Continuous τ := hS.continuous_of_forall_mem hv hb ht hτ
+  have hτc : Continuous τ :=
+    (hS.isAchronal_of_isTangentToBoundary hv hb ht).continuous_of_forall_mem hv hb ht hτ
   have hπc : Continuous fun x ↦ maximalIntegralCurve v x (τ x) :=
     (continuousOn_maximalIntegralCurve hv hb).comp_continuous (hτc.prodMk continuous_id)
       fun x ↦ (hτ x).1
@@ -573,15 +618,14 @@ theorem IsCauchyHypersurface.exists_projection (hS : C.IsCauchyHypersurface S) :
       maximalIntegralCurve v (π x) (-τ x) = x := fun x ↦
     maximalIntegralCurve_maximalIntegralCurve_neg hv (hτ x).1
   refine ⟨π, fun U hU ↦ isOpen_iff_mem_nhds.2 ?_, hfix, fun x ↦ ⟨τ x, (hτ x).1, rfl⟩, horb,
-    fun F hF ↦ ⟨fun x hx x' hx' hxx' ↦ ?_, isOpen_iff_mem_nhds.2 ?_⟩⟩
+    fun A hA x hx x' hx' hxx' ↦ ?_, fun F hF ↦ isOpen_iff_mem_nhds.2 ?_⟩
   · rintro _ ⟨x, hxU, rfl⟩
     have hev := (continuous_subtype_val.tendsto (π x)).eventually
       (eventually_mem_maximalIntegralCurveDomain_and_mem hv hb (hback x).1 hU (by
         rw [(hback x).2]; exact hxU))
     filter_upwards [hev] with z hz
     exact ⟨_, hz.2, (horb z (-τ x) hz.1).trans (hfix z)⟩
-  · have hA := isAchronal_frontier hF
-    have h1 := hback x
+  · have h1 := hback x
     have h2 := hback x'
     rw [← hxx'] at h2
     rcases lt_trichotomy (-τ x) (-τ x') with hlt | heq | hgt
@@ -644,26 +688,34 @@ theorem IsCauchyHypersurface.nonempty_homeomorph (hS : C.IsCauchyHypersurface S)
   exact ⟨⟨⟨fun y ↦ ρ y, fun z ↦ π z, h1, h2⟩, ρ.continuous.comp continuous_subtype_val,
     π.continuous.comp continuous_subtype_val⟩⟩
 
-/-- **The compact-frontier theorem.** On a preconnected manifold with a `C¹` timelike field tangent
-to the boundary, a Cauchy hypersurface is compact as soon as some future set has a nonempty
-compact frontier: the projection along the field carries the frontier onto a nonempty clopen
-subset of the hypersurface. -/
+/-- **The compact-frontier theorem.** On a preconnected manifold with a `C¹` timelike field
+tangent to the boundary, the projection onto a Cauchy hypersurface restricts to a homeomorphism
+from the frontier of any future set, if that frontier is nonempty and compact: its image is open,
+compact and nonempty, hence all of the hypersurface (O'Neill, proof of Theorem 14.61). -/
+theorem IsCauchyHypersurface.nonempty_homeomorph_frontier [PreconnectedSpace M]
+    (hS : C.IsCauchyHypersurface S) (hF : C.chronoFuture F ⊆ F) (hne : (frontier F).Nonempty)
+    (hk : IsCompact (frontier F)) : Nonempty (frontier F ≃ₜ S) := by
+  obtain ⟨π, -, -, -, -, hinj, hfront⟩ := hS.exists_projection hv hb ht
+  have : PreconnectedSpace S :=
+    isPreconnected_iff_preconnectedSpace.1 (hS.isPreconnected hv hb ht)
+  have huniv := IsClopen.eq_univ ⟨(hk.image π.continuous).isClosed, hfront F hF⟩ (hne.image π)
+  have : CompactSpace (frontier F) := isCompact_iff_compactSpace.1 hk
+  have hbij : Bijective fun x : frontier F ↦ π x :=
+    ⟨fun x y h ↦ Subtype.ext (hinj _ (isAchronal_frontier hF) x.2 y.2 h), fun y ↦ by
+      obtain ⟨x, hx, hxy⟩ := huniv.symm ▸ mem_univ y
+      exact ⟨⟨x, hx⟩, hxy⟩⟩
+  exact ⟨Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ hbij)
+    (π.continuous.comp continuous_subtype_val)⟩
+
+/-- **The compact-frontier contradiction.** On a preconnected manifold with a `C¹` timelike field
+tangent to the boundary, a Cauchy hypersurface is compact as soon as some future set has a
+nonempty compact frontier. -/
 theorem IsCauchyHypersurface.isCompact_of_isCompact_frontier [PreconnectedSpace M]
     (hS : C.IsCauchyHypersurface S) (hF : C.chronoFuture F ⊆ F) (hne : (frontier F).Nonempty)
     (hk : IsCompact (frontier F)) : IsCompact S := by
-  obtain ⟨π, -, -, -, -, hπF⟩ := hS.exists_projection hv hb ht
-  have : PreconnectedSpace S :=
-    isPreconnected_iff_preconnectedSpace.1 (hS.isPreconnected hv hb ht)
-  have huniv := IsClopen.eq_univ ⟨(hk.image π.continuous).isClosed, (hπF F hF).2⟩
-    (hne.image π)
-  have hSeq : S = (fun x ↦ (π x : M)) '' frontier F := by
-    refine Subset.antisymm (fun y hy ↦ ?_) ?_
-    · obtain ⟨x, hx, hxy⟩ := huniv.symm ▸ mem_univ (⟨y, hy⟩ : S)
-      exact ⟨x, hx, congrArg Subtype.val hxy⟩
-    · rintro _ ⟨x, -, rfl⟩
-      exact (π x).2
-  rw [hSeq]
-  exact hk.image (continuous_subtype_val.comp π.continuous)
+  obtain ⟨e⟩ := hS.nonempty_homeomorph_frontier hv hb ht hF hne hk
+  have : CompactSpace (frontier F) := isCompact_iff_compactSpace.1 hk
+  exact isCompact_iff_compactSpace.2 e.compactSpace
 
 /-- **Penrose's compactness step** (Penrose 1965; Minguzzi, Living Review, Theorem 6.23): on a
 preconnected manifold with a `C¹` timelike field tangent to the boundary, a Cauchy hypersurface is
@@ -687,22 +739,10 @@ theorem IsCauchyHypersurface.isCompact_of_isFutureTrapped [PreconnectedSpace M]
       (zero_mem_maximalIntegralCurveDomain v a) hD (half_pos hε)
     rw [maximalIntegralCurve_zero] at h
     exact ⟨_, a, ha, h⟩
-  · have hcov : A ⊆ ⋃ a ∈ A, C.chronoFuture {a} := fun x _ ↦ by
-      obtain ⟨a, ha, hax⟩ := huniv.symm ▸ mem_univ x
-      exact mem_biUnion ha (C.mem_chronoFuture_singleton.2 hax)
-    obtain ⟨t, htA, htf, hcov'⟩ :=
-      hA.elim_finite_subcover_image (fun a _ ↦ C.isOpen_chronoFuture {a}) hcov
-    have : Finite t := htf.to_subtype
-    have : IsTrans t fun x y ↦ C.ChronoLT x y := ⟨fun _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
-    have : Std.Irrefl fun x y : t ↦ C.ChronoLT x y := ⟨fun x ↦ hS.not_chronoLT_self x⟩
-    obtain ⟨a₀, ha₀⟩ := hne
-    obtain ⟨b, hbt, -⟩ := mem_iUnion₂.1 (hcov' ha₀)
-    obtain ⟨m, -, hm⟩ := (Finite.wellFounded_of_trans_of_irrefl fun x y : t ↦
-      C.ChronoLT x y).has_min univ ⟨⟨b, hbt⟩, trivial⟩
-    obtain ⟨c, hct, hc⟩ := mem_iUnion₂.1 (hcov' (htA m.2))
-    exact hm ⟨c, hct⟩ trivial (C.mem_chronoFuture_singleton.1 hc)
-  · rw [(C.isOpen_chronoFuture A).frontier_eq]
-    exact fun x hx ↦ subset_closure ⟨hJ hx.1, hx.2⟩
+  · obtain ⟨a, ha, hmin⟩ := hA.exists_forall_not_chronoLT hne hS.not_chronoLT_self
+    obtain ⟨b, hb, hba⟩ := huniv.symm ▸ mem_univ a
+    exact hmin b hb hba
+  · exact (frontier_chronoFuture_subset_horismosFuture hJ).trans subset_closure
 
 end Projection
 
