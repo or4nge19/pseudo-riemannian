@@ -179,38 +179,27 @@ theorem nondegenerate_exteriorPower_metricForm (n : ℕ) :
   LinearMap.BilinForm.nondegenerate_iff_ker_eq_bot.2 <| LinearMap.ker_eq_bot.2
     (LinearMap.BilinForm.bijective_exteriorPower _ n bijective_metricForm).injective
 
-/-- The pseudo-orthonormal basis that normalizes the volume form. Every positively oriented
-pseudo-orthonormal basis gives the same volume form (`volumeForm_apply_of_isOrthoᵢ`). -/
-def volumeBasis (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [PseudoInnerProductSpace ℝ E] [FiniteDimensional ℝ E] : Basis (Fin (finrank ℝ E)) ℝ E :=
-  (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose
-
-theorem isOrthoᵢ_volumeBasis : metricForm.IsOrthoᵢ (volumeBasis E) :=
-  (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose_spec.1
-
-theorem abs_pseudoInner_volumeBasis (i : Fin (finrank ℝ E)) :
-    |pseudoInner ℝ (volumeBasis E i) (volumeBasis E i)| = 1 :=
-  (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose_spec.2 i
-
 /-- The metric volume form of an oriented pseudo-inner product space, in every signature: the
-determinant of a pseudo-orthonormal basis, signed by the orientation. It is `1` on every positively
-oriented pseudo-orthonormal basis (`volumeForm_apply_of_isOrthoᵢ`). -/
+determinant of a chosen pseudo-orthonormal basis, signed by the orientation. It does not depend on
+the choice: it is `1` on every positively oriented pseudo-orthonormal basis
+(`volumeForm_apply_of_isOrthoᵢ`). -/
 def volumeForm (o : Orientation ℝ E (Fin (finrank ℝ E))) : E [⋀^Fin (finrank ℝ E)]→L[ℝ] ℝ :=
-  o.frameSign (volumeBasis E) • (volumeBasis E).detCLM
-
-theorem volumeForm_apply (o : Orientation ℝ E (Fin (finrank ℝ E))) (v : Fin (finrank ℝ E) → E) :
-    volumeForm o v = o.frameSign (volumeBasis E) * (volumeBasis E).det v :=
-  rfl
+  o.frameSign (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose •
+    (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose.detCLM
 
 /-- **The volume form is `1` on every positively oriented pseudo-orthonormal basis.** -/
 theorem volumeForm_apply_of_isOrthoᵢ (o : Orientation ℝ E (Fin (finrank ℝ E)))
     {b : Basis (Fin (finrank ℝ E)) ℝ E} (hb : metricForm.IsOrthoᵢ b)
     (hn : ∀ i, |pseudoInner ℝ (b i) (b i)| = 1) (ho : b.orientation = o) :
     volumeForm o b = 1 := by
-  set e := volumeBasis E
-  have hdet := abs_det_of_isOrthoᵢ isOrthoᵢ_volumeBasis abs_pseudoInner_volumeBasis hb hn
+  set e := (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose with he
+  have hdet := abs_det_of_isOrthoᵢ (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose_spec.1
+    (exists_basis_isOrthoᵢ_abs_eq_one (V := E)).choose_spec.2 hb hn
   have hinv : e.det b * b.det e = 1 := by rw [e.det_mul_det, e.det_self]
-  rw [volumeForm_apply, ← ho, Module.Basis.frameSign_orientation]
+  have hv : volumeForm o b = o.frameSign e * e.det b := by
+    rw [he]
+    rfl
+  rw [hv, ← ho, Module.Basis.frameSign_orientation]
   rcases abs_eq (zero_le_one' ℝ) |>.1 hdet with h | h
   · rw [h, one_mul] at hinv
     rw [hinv, h, sign_one, SignType.coe_one, one_mul]
@@ -237,11 +226,12 @@ Mathlib's `exteriorPower.hodgeStar` takes. -/
 def volumeEquiv (o : Orientation ℝ E (Fin (finrank ℝ E))) : ⋀[ℝ]^(finrank ℝ E) E ≃ₗ[ℝ] ℝ :=
   LinearEquiv.ofBijective (alternatingMapLinearEquiv (volumeForm o).toAlternatingMap) <| by
     set f := alternatingMapLinearEquiv (volumeForm o).toAlternatingMap
-    have hv : |f (ιMulti ℝ _ (volumeBasis E))| = 1 := by
+    obtain ⟨e, he, hen⟩ := exists_basis_isOrthoᵢ_abs_eq_one (V := E)
+    have hv : |f (ιMulti ℝ _ e)| = 1 := by
       rw [alternatingMapLinearEquiv_apply_ιMulti]
-      exact abs_volumeForm_apply_of_isOrthoᵢ o isOrthoᵢ_volumeBasis abs_pseudoInner_volumeBasis
+      exact abs_volumeForm_apply_of_isOrthoᵢ o he hen
     have hsurj : Function.Surjective f := fun r ↦
-      ⟨(r / f (ιMulti ℝ _ (volumeBasis E))) • ιMulti ℝ _ (volumeBasis E), by
+      ⟨(r / f (ιMulti ℝ _ e)) • ιMulti ℝ _ e, by
         rw [map_smul, smul_eq_mul,
           div_mul_cancel₀ _ (abs_ne_zero.1 (by rw [hv]; exact one_ne_zero))]⟩
     refine ⟨?_, hsurj⟩
@@ -256,21 +246,21 @@ theorem volumeEquiv_ιMulti (o : Orientation ℝ E (Fin (finrank ℝ E))) (v : F
 /-- **The discriminant of the metric is `(-1)^s`** against the metric volume, `s` the index. -/
 theorem discr_volumeEquiv (o : Orientation ℝ E (Fin (finrank ℝ E))) :
     (metricForm (V := E)).discr (volumeEquiv o) = (-1) ^ index E := by
-  set e := volumeBasis E
+  obtain ⟨e, he, hen⟩ := exists_basis_isOrthoᵢ_abs_eq_one (V := E)
   have h := (metricForm (V := E)).discr_mul_vol_mul_vol (volumeEquiv o) (ιMulti ℝ _ e)
     (ιMulti ℝ _ e)
-  have hv := abs_volumeForm_apply_of_isOrthoᵢ o isOrthoᵢ_volumeBasis abs_pseudoInner_volumeBasis
+  have hv := abs_volumeForm_apply_of_isOrthoᵢ o he hen
   have hsq : volumeForm o e * volumeForm o e = 1 := by
     rw [← abs_mul_abs_self, hv, one_mul]
   rw [volumeEquiv_ιMulti, hsq, mul_one, LinearMap.BilinForm.bilinForm_ιMulti_ιMulti] at h
-  rw [h, neg_one_pow_index_eq_prod isOrthoᵢ_volumeBasis abs_pseudoInner_volumeBasis]
+  rw [h, neg_one_pow_index_eq_prod he hen]
   have hdiag : (Matrix.of fun i j ↦ metricForm (e j) (e i)) =
       Matrix.diagonal fun i ↦ pseudoInner ℝ (e i) (e i) := by
     ext i j
     rw [Matrix.of_apply]
     rcases eq_or_ne i j with rfl | hij
     · rw [Matrix.diagonal_apply_eq, metricForm_apply]
-    · rw [Matrix.diagonal_apply_ne _ hij, isOrthoᵢ_volumeBasis (Ne.symm hij)]
+    · rw [Matrix.diagonal_apply_ne _ hij, he (Ne.symm hij)]
   rw [hdiag, Matrix.det_diagonal]
 
 end Volume
