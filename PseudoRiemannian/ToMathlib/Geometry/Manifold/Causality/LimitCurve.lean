@@ -382,23 +382,16 @@ section Limit
 
 variable [IsManifold I 1 M] [FiniteDimensional ℝ E]
 
-/-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12, for one closed cone
-structure). Let `Ψ` be a map into a normed space, locally Lipschitz in charts, and locally
-antilipschitz in charts near `K`. If curves `γ n`, eventually causal on `s'`, reparametrized by
-increasing continuous maps `σ n : s → s'`, converge locally uniformly on `s` to a curve `Γ` in `K`
-with `Ψ ∘ Γ` Lipschitz, and on each compact parameter interval their speeds measured by `Ψ` are
-eventually bounded below by `κ > 0`, then `Γ` is a causal curve on `s`. -/
-theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F]
-    (hC : C.IsClosedConeBundle) {Ψ : M → F} {K : Set M}
+/-- The variation condition suffices in any extended pseudometric target, once the
+limit is locally Lipschitz in charts. This permits the intrinsic Riemannian distance. -/
+theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto_edist {F : Type*} [PseudoEMetricSpace F]
+    (hC : C.IsClosedConeBundle) {Ψ : M → F}
     (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
-      dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
-    (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
-      dist (extChartAt I x y) (extChartAt I x z) ≤ A * dist (Ψ y) (Ψ z))
+      edist (Ψ y) (Ψ z) ≤ A * edist (extChartAt I x y) (extChartAt I x z))
     (hs : s.OrdConnected) {s' : Set ℝ} {γ : ℕ → ℝ → M}
     (hγ : ∀ᶠ n in atTop, C.IsCausalCurveOn (γ n) s')
     {σ : ℕ → ℝ → ℝ} (hσ : ∀ n, MonotoneOn (σ n) s) (hσc : ∀ n, ContinuousOn (σ n) s)
-    (hσs : ∀ n, MapsTo (σ n) s s') {Γ : ℝ → M} (hΓ : ContinuousOn Γ s) (hΓK : MapsTo Γ s K)
-    {L : ℝ≥0} (hL : ∀ a ∈ s, ∀ b ∈ s, dist (Ψ (Γ a)) (Ψ (Γ b)) ≤ L * dist a b)
+    (hσs : ∀ n, MapsTo (σ n) s s') {Γ : ℝ → M} (hLL : IsLocallyLipschitzCurveOn I Γ s)
     {κ : ℝ} (hκ : 0 < κ)
     (hspeed : ∀ a ∈ s, ∀ b ∈ s, a ≤ b → ∀ᶠ n in atTop,
       ENNReal.ofReal (κ * (b - a)) ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n a) (σ n b)))
@@ -406,18 +399,6 @@ theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddComm
     (hloc : ∀ a b, Icc a b ⊆ s → ∀ W, IsOpen W → MapsTo Γ (Icc a b) W →
       ∀ᶠ n in atTop, MapsTo (fun t ↦ γ n (σ n t)) (Icc a b) W) :
     C.IsCausalCurveOn Γ s := by
-  have hLL : IsLocallyLipschitzCurveOn I Γ s := by
-    intro t ht
-    obtain ⟨N, hN, A, hA⟩ := hΨK (Γ t) (hΓK ht)
-    refine ⟨s ∩ Γ ⁻¹' (N ∩ (chartAt H (Γ t)).source), inter_mem self_mem_nhdsWithin
-      (hΓ t ht (inter_mem hN (chart_source_mem_nhds H (Γ t)))), A * L, fun u hu ↦ ?_,
-      LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
-    · rw [extChartAt_source]
-      exact hu.2.2
-    · calc dist ((extChartAt I (Γ t) ∘ Γ) u) ((extChartAt I (Γ t) ∘ Γ) v)
-          ≤ A * dist (Ψ (Γ u)) (Ψ (Γ v)) := hA _ hu.2.1 _ hv.2.1
-        _ ≤ A * (L * dist u v) := by gcongr; exact hL u hu.1 v hv.1
-        _ = (A * L : ℝ≥0) * dist u v := by push_cast; ring
   refine (C.isCausalCurveOn_iff).2 ⟨hs, hLL, ?_⟩
   filter_upwards [hLL.ae_mdifferentiableWithinAt hs, hs.ae_restrict_mem_interior] with t hdiff hti
   have hsn : s ∈ 𝓝 t := mem_interior_iff_mem_nhds.1 hti
@@ -502,12 +483,10 @@ theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddComm
         ENNReal.ofReal ((A : ℝ) + 1) *
           eVariationOn (extChartAt I (Γ t) ∘ γ n) (Icc (σ n t) (σ n u)) := by
       refine eVariationOn.le_mul_of_edist_le fun y hy z hz ↦ ?_
-      simp only [Function.comp_apply]
-      rw [edist_dist, edist_dist, ← ENNReal.ofReal_mul (by positivity)]
-      refine ENNReal.ofReal_le_ofReal ((hA _ (hWP _ (hmaps hy)).2 _
-        (hWP _ (hmaps hz)).2).trans ?_)
-      gcongr
-      linarith
+      refine (hA _ (hWP _ (hmaps hy)).2 _ (hWP _ (hmaps hz)).2).trans ?_
+      apply mul_le_mul_left
+      rw [← ENNReal.ofReal_coe_nnreal]
+      exact ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right zero_le_one)
     have hchain : ENNReal.ofReal (κ * (u - t)) ≤ ENNReal.ofReal (((A : ℝ) + 1) *
         ((ω (extChartAt I (Γ t) (γ n (σ n u))) - ω (extChartAt I (Γ t) (γ n (σ n t)))) / c)) := by
       calc ENNReal.ofReal (κ * (u - t))
@@ -529,6 +508,49 @@ theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddComm
       linarith
     · exact absurd hchain (not_le.2 (mul_pos hκ (sub_pos.2 hut.1)))
   exact hmem.resolve_left hne
+
+/-- **The cone condition passes to limits** (Minguzzi, Theorem 2.12, for one closed cone
+structure). Let `Ψ` be a map into a normed space, locally Lipschitz in charts, and locally
+antilipschitz in charts near `K`. If curves `γ n`, eventually causal on `s'`, reparametrized by
+increasing continuous maps `σ n : s → s'`, converge locally uniformly on `s` to a curve `Γ` in `K`
+with `Ψ ∘ Γ` Lipschitz, and on each compact parameter interval their speeds measured by `Ψ` are
+eventually bounded below by `κ > 0`, then `Γ` is a causal curve on `s`. -/
+theorem IsClosedConeBundle.isCausalCurveOn_of_tendsto {F : Type*} [NormedAddCommGroup F]
+    (hC : C.IsClosedConeBundle) {Ψ : M → F} {K : Set M}
+    (hΨ : ∀ x, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (Ψ y) (Ψ z) ≤ A * dist (extChartAt I x y) (extChartAt I x z))
+    (hΨK : ∀ x ∈ K, ∃ N ∈ 𝓝 x, ∃ A : ℝ≥0, ∀ y ∈ N, ∀ z ∈ N,
+      dist (extChartAt I x y) (extChartAt I x z) ≤ A * dist (Ψ y) (Ψ z))
+    (hs : s.OrdConnected) {s' : Set ℝ} {γ : ℕ → ℝ → M}
+    (hγ : ∀ᶠ n in atTop, C.IsCausalCurveOn (γ n) s')
+    {σ : ℕ → ℝ → ℝ} (hσ : ∀ n, MonotoneOn (σ n) s) (hσc : ∀ n, ContinuousOn (σ n) s)
+    (hσs : ∀ n, MapsTo (σ n) s s') {Γ : ℝ → M} (hΓ : ContinuousOn Γ s) (hΓK : MapsTo Γ s K)
+    {L : ℝ≥0} (hL : ∀ a ∈ s, ∀ b ∈ s, dist (Ψ (Γ a)) (Ψ (Γ b)) ≤ L * dist a b)
+    {κ : ℝ} (hκ : 0 < κ)
+    (hspeed : ∀ a ∈ s, ∀ b ∈ s, a ≤ b → ∀ᶠ n in atTop,
+      ENNReal.ofReal (κ * (b - a)) ≤ eVariationOn (Ψ ∘ γ n) (Icc (σ n a) (σ n b)))
+    (hpt : ∀ t ∈ s, Tendsto (fun n ↦ γ n (σ n t)) atTop (𝓝 (Γ t)))
+    (hloc : ∀ a b, Icc a b ⊆ s → ∀ W, IsOpen W → MapsTo Γ (Icc a b) W →
+      ∀ᶠ n in atTop, MapsTo (fun t ↦ γ n (σ n t)) (Icc a b) W) :
+    C.IsCausalCurveOn Γ s := by
+  have hLL : IsLocallyLipschitzCurveOn I Γ s := by
+    intro t ht
+    obtain ⟨N, hN, A, hA⟩ := hΨK (Γ t) (hΓK ht)
+    refine ⟨s ∩ Γ ⁻¹' (N ∩ (chartAt H (Γ t)).source), inter_mem self_mem_nhdsWithin
+      (hΓ t ht (inter_mem hN (chart_source_mem_nhds H (Γ t)))), A * L, fun u hu ↦ ?_,
+      LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
+    · rw [extChartAt_source]
+      exact hu.2.2
+    · calc dist ((extChartAt I (Γ t) ∘ Γ) u) ((extChartAt I (Γ t) ∘ Γ) v)
+          ≤ A * dist (Ψ (Γ u)) (Ψ (Γ v)) := hA _ hu.2.1 _ hv.2.1
+        _ ≤ A * (L * dist u v) := by gcongr; exact hL u hu.1 v hv.1
+        _ = (A * L : ℝ≥0) * dist u v := by push_cast; ring
+  refine hC.isCausalCurveOn_of_tendsto_edist (Ψ := Ψ) (fun x ↦ ?_) hs hγ hσ hσc hσs
+    hLL hκ hspeed hpt hloc
+  obtain ⟨N, hN, A, hA⟩ := hΨ x
+  refine ⟨N, hN, A, fun y hy z hz ↦ ?_⟩
+  rw [edist_dist, edist_dist, ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul A.coe_nonneg]
+  exact ENNReal.ofReal_le_ofReal (hA _ hy _ hz)
 
 /-- **Length bound under strong causality.** Under strong causality on a compact set `K` of a
 closed cone structure, the causal curves contained in `K` have uniformly bounded length, measured by
