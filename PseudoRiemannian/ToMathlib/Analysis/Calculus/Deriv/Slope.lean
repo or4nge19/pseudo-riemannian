@@ -27,6 +27,8 @@ continuous remainder is how first variations of geometric quantities are compute
   which `h → 0` with `h ≠ 0`.
 * `hasDerivAt_of_eventuallyEq_add_sub_smul`, `HasDerivAt.tendsto_slope'`: Carathéodory's
   characterization in a topological vector space.
+* `HasDerivAt.deriv'`, `hasDerivAt_add_const_iff'`: uniqueness of the derivative and invariance
+  under constants, in a topological vector space.
 * `hasDerivAt_clm_of_forall_apply`: a family of linear maps between finite-dimensional spaces has a
   derivative as soon as its values on each vector do.
 * `ContinuousLinearMap.comp_hasDerivAt`: a continuous linear map preserves derivatives, between
@@ -75,6 +77,21 @@ theorem hasDerivAt_of_eventuallyEq_add_sub_smul {𝕜 F : Type*} [NontriviallyNo
   filter_upwards [hf] with s hs
   rw [hs, ContinuousLinearMap.toSpanSingleton_apply, smul_sub]
   abel
+
+/-- Uniqueness of the derivative in a Hausdorff topological vector space: a function with
+derivative `f'` at `x` has `deriv f x = f'`. -/
+theorem HasDerivAt.deriv' {𝕜 F : Type*} [NontriviallyNormedField 𝕜]
+    [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [ContinuousAdd F] [ContinuousSMul 𝕜 F]
+    [T2Space F] {f : 𝕜 → F} {f' : F} {x : 𝕜} (hf : HasDerivAt f f' x) :
+    _root_.deriv f x = f' := by
+  rw [_root_.deriv, (hasDerivAt_iff_hasFDerivAt.1 hf).fderiv,
+    ContinuousLinearMap.toSpanSingleton_apply, one_smul]
+
+/-- Adding a constant does not change the derivative, in every topological vector space. -/
+theorem hasDerivAt_add_const_iff' {𝕜 F : Type*} [NontriviallyNormedField 𝕜]
+    [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [ContinuousSMul 𝕜 F] {f : 𝕜 → F}
+    {f' : F} {x : 𝕜} (c : F) : HasDerivAt (fun y ↦ f y + c) f' x ↔ HasDerivAt f f' x := by
+  simp only [hasDerivAt_iff_hasFDerivAt, hasFDerivAt_iff_isLittleOTVS, add_sub_add_right_eq_sub]
 
 /-- The slope of a differentiable function tends to its derivative, in every topological vector
 space (the converse of Carathéodory's criterion). -/

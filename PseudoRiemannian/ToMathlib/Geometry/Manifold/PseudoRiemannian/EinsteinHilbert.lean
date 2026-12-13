@@ -594,36 +594,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] {m : ℕ∞ω}
 
-/-- The scalar curvature of an installed metric is `tr (g⁻¹ ∘ Ric)` with `g⁻¹` the inverse
-of the metric's form, `ContinuousLinearMap.inverse` (`PseudoInnerProductSpace.inverse_flatEquiv`):
-the form in which the first variations read `scal_{g + s h}`. -/
-theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.scalarCurvature_eq_trace_inverse_comp_ricci
-    (g' : ContMDiffPseudoRiemannianMetric I m E (TangentSpace I : M → Type _))
-    (c : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative c 1]
-    (x : M) :
-    (letI := g'.toPseudoInnerProductSpace; c.scalarCurvature x) =
-      LinearMap.trace ℝ (TangentSpace I x) (((g'.pseudoInner x).inverse) ∘L
-        c.ricci x).toLinearMap := by
-  let _ := g'.toPseudoInnerProductSpace
-  have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
-  have h2 : (g'.pseudoInner x).inverse = sharpL (TangentSpace I x) := by
-    have h := inverse_flatEquiv (V := TangentSpace I x)
-    rwa [coe_flatEquiv] at h
-  rw [h2]
-  rfl
-
-omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
-/-- A Levi-Civita connection of an installed `C³` metric is torsion-free and makes the
-metric's form parallel, read with no ambient pseudo-inner product: the hypothesis of the first
-variations along `g + s h` (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`). -/
-theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.torsion_eq_zero_and_homBundle_metric_eq_zero
-    (g' : ContMDiffPseudoRiemannianMetric I 3 E (TangentSpace I : M → Type _))
-    {c : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hc : letI := g'.toPseudoInnerProductSpace; c.IsPseudoLeviCivitaConnection) (y : M) :
-    c.torsion y = 0 ∧ c.homBundle (c.homBundle (trivial I M ℝ)) g'.pseudoInner y = 0 := by
-  let _ := g'.toPseudoInnerProductSpace
-  exact ⟨congrFun hc.torsion y, hc.isPseudoMetricCompatible.homBundle_pseudoInnerSL y⟩
-
 omit [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I] in
 /-- An installed `C³` metric has a `C¹` Levi-Civita connection (`pseudoLeviCivitaConnection`, of
 class `C¹` by `contMDiffCovariantDerivative_pseudoLeviCivitaConnection`), read with no ambient

@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Scalar
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-! # First variations, end to end
@@ -21,8 +22,11 @@ The pointwise variational layer (`PseudoRiemannian/Variation.lean`,
   `tr_g h = g^{tt} h_{tt} = -1` is that of the inverse metric. Both the formula and a direct
   computation are given.
 * **The conformal variation of scalar curvature** is a corollary of the first variation of scalar
-  curvature (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`): along `h = f g`,
-  `δ scal = -f scal - (n - 1) Δf`, in every signature and dimension. For `f = c` constant the
+  curvature along a family of metrics
+  (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul`): along `g + s f g`,
+  `δ scal = -f scal - (n - 1) Δf`, in every signature and dimension. The same derivative holds along
+  any family of connections Levi-Civita for `(1 + s f) g` near the point
+  (`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature`). For `f = c` constant the
   Levi-Civita connection of `g` is Levi-Civita for every `(1 + s c) g`, so the family hypothesis
   holds, and the derivative `-c scal` is checked against the direct computation
   `scal_{(1 + s c) g} = (1 + s c)⁻¹ scal`. For any `C²` function `f` a family is supplied by
@@ -118,44 +122,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
 
-/-- **The conformal variation of scalar curvature**: along `h = f g`, with `∇ˢ` Levi-Civita for
-`(1 + s f) g` near `x`, `δ scal = -f scal - (n - 1) Δf` with `Δ = div ∘ grad`. -/
-theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
-    (hf : ContMDiff I 𝓘(ℝ) 2 f) {x : M}
-    {covs : ℝ → CovariantDerivative I E (TangentSpace I : M → Type _)}
-    [∀ s, ContMDiffCovariantDerivative (covs s) 1]
-    (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (covs s).torsion y = 0 ∧
-      (covs s).homBundle ((covs s).homBundle (trivial I M ℝ))
-        (fun z ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-          TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) +
-            s • (f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-              TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ))) y = 0) :
-    HasDerivAt (fun s : ℝ ↦ LinearMap.trace ℝ (TangentSpace I x)
-        (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
-          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) +
-            s • (f x • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
-              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))).inverse) ∘L
-          (covs s).ricci x).toLinearMap)
-      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 := by
-  have hfg : (fun z ↦ f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
-      TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) =
-      fun z ↦ f z • pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I z) := by
-    simp_rw [coe_flatEquiv]
-  have hh : ∀ᶠ y in 𝓝 x, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2
+omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
+/-- A conformal perturbation `f g` of a `C²` function `f` is `C²`. -/
+theorem contMDiffAt_smul_flatEquiv {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) (y : M) :
+    ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2
       (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
         (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y
         (f y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) y := by
-    refine Eventually.of_forall fun y ↦ ?_
+  simp_rw [coe_flatEquiv]
+  exact (hf y).smul_section (contMDiff_pseudoInnerSL I 2 E (TangentSpace I : M → Type _) y)
+
+omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+/-- The first variation of scalar curvature in a conformal direction `h = f g`:
+`-⟨f g, Ric⟩ + div div (f g) - Δ tr_g (f g) = -f scal - (n - 1) Δf`, since `⟨f g, Ric⟩ = f scal`,
+`(div (f g))♯ = grad f` and `tr_g (f g) = n f`. -/
+theorem conformal_derivative_eq (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) (x : M) :
+    -metricInner (f x • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) (cov.ricci x) +
+      (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin
+          (fun z ↦ f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
+            TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) y)) x -
+        cov.laplacian (fun y ↦ metricTrace (f y •
+          ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) x) =
+      -f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x := by
+  have hfg : (fun z ↦ f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
+      TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) =
+      fun z ↦ f z • pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I z) := by
     simp_rw [coe_flatEquiv]
-    exact (hf y).smul_section (contMDiff_pseudoInnerSL I 2 E (TangentSpace I : M → Type _) y)
-  have hsymm : ∀ᶠ y in 𝓝 x, ∀ a b : TangentSpace I y,
-      (f y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
-        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) a b =
-      (f y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
-        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) b a :=
-    Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a]
-  convert hcov.hasDerivAt_scalarCurvature hh hsymm hcovs using 1
   -- `⟨f g, Ric⟩ = f scal`.
   have hRic : metricInner (f x • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) (cov.ricci x) =
@@ -180,9 +176,29 @@ theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsPseudoLeviCivitaConne
     rw [metricTrace_smul, coe_flatEquiv, metricTrace_pseudoInnerSL, Pi.smul_apply, smul_eq_mul,
       mul_comm]
     rfl
-  rw [hRic, hdiv, htr, cov.laplacian_const_smul _ (hf x), smul_eq_mul]
-  change _ = _ + (cov.laplacian f x - _)
+  rw [hRic, hdiv, htr, cov.laplacian_const_smul _ (hf x), smul_eq_mul,
+    CovariantDerivative.laplacian]
   ring
+
+/-- **The conformal variation of scalar curvature**: along a family `gs` of metrics equal to
+`(1 + s f) g` near `x` for `s` near `0`, with `C¹` Levi-Civita connections,
+`δ scal = -f scal - (n - 1) Δf` with `Δ = div ∘ grad`
+(`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul`). -/
+theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) {x : M}
+    {gs : ℝ → ContMDiffPseudoRiemannianMetric I 1 E (TangentSpace I : M → Type _)}
+    [∀ s, ContMDiffCovariantDerivative
+      (letI := (gs s).toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M) 1]
+    (hgs : ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (gs s).pseudoInner y =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) +
+          s • (f y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) :
+    HasDerivAt (fun s ↦ letI := (gs s).toPseudoInnerProductSpace
+        (pseudoLeviCivitaConnection I M).scalarCurvature x)
+      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 :=
+  (hcov.hasDerivAt_scalarCurvature_add_smul (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
+    hgs).congr_deriv (conformal_derivative_eq hcov hf x)
 
 omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   [ContMDiffCovariantDerivative cov 1] in
@@ -220,8 +236,11 @@ example (hcov : cov.IsPseudoLeviCivitaConnection) (c : ℝ) (x : M) :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))).inverse) ∘L
           cov.ricci x).toLinearMap)
       (-c * cov.scalarCurvature x) 0 := by
-  have h := hasDerivAt_scalarCurvature_conformal (covs := fun _ ↦ cov) hcov
-    (f := fun _ ↦ c) contMDiff_const (eventually_leviCivita_const hcov c x)
+  have h := (hcov.hasDerivAt_scalarCurvature (covs := fun _ ↦ cov)
+    (Eventually.of_forall (contMDiffAt_smul_flatEquiv (f := fun _ ↦ c) contMDiff_const))
+    (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a])
+    (eventually_leviCivita_const hcov c x)).congr_deriv
+      (conformal_derivative_eq hcov (f := fun _ ↦ c) contMDiff_const x)
   simpa using h
 
 /-- The constant rescaling computed directly: `(1 + s c) g` has inverse `(1 + s c)⁻¹ ♯`, so its
@@ -277,17 +296,6 @@ example (c : ℝ) (x : M) :
     convert h using 1 <;> simp
   exact hd.congr_of_eventuallyEq hev
 
-omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
-/-- A conformal perturbation `f g` of a `C²` function `f` is `C²`. -/
-theorem contMDiffAt_smul_flatEquiv {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f) (y : M) :
-    ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2
-      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
-        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y
-        (f y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
-          TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) y := by
-  simp_rw [coe_flatEquiv]
-  exact (hf y).smul_section (contMDiff_pseudoInnerSL I 2 E (TangentSpace I : M → Type _) y)
-
 /-- **The conformal variation of scalar curvature with no family hypothesis**: for every `C²`
 function `f`, along `h = f g` some family `∇ˢ` of Levi-Civita connections of `(1 + s f) g` near
 `x` exists (`IsPseudoLeviCivitaConnection.exists_leviCivita_family`), and along it
@@ -305,8 +313,79 @@ example (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDif
   obtain ⟨covs, hC, hcovs⟩ := hcov.exists_leviCivita_family
     (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
     (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a])
-  exact ⟨covs, hC, hasDerivAt_scalarCurvature_conformal hcov hf
-    (hcovs.mono fun _ hs ↦ hs.mono fun _ hy ↦ hy.2)⟩
+  exact ⟨covs, hC, (hcov.hasDerivAt_scalarCurvature
+    (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
+    (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a])
+    (hcovs.mono fun _ hs ↦ hs.mono fun _ hy ↦ hy.2)).congr_deriv
+      (conformal_derivative_eq hcov hf x)⟩
+
+/-! ### A family of metrics: the constant rescalings -/
+
+/-- The metric `a g`, `a ≠ 0`, as a `C¹` metric of the tangent bundle. -/
+@[expose] noncomputable def rescale (a : ℝ) (ha : a ≠ 0) :
+    ContMDiffPseudoRiemannianMetric I 1 E (TangentSpace I : M → Type _) where
+  pseudoInner y := a • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+    TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+  symm y v w := by
+    simp only [smul_apply, coe_flatEquiv_apply, smul_eq_mul, real_pseudoInner_comm v w]
+  nondegenerate y v hv := PseudoInnerProductSpace.pseudoInner_nondegenerate v fun w ↦
+    (by simpa [coe_flatEquiv_apply] using hv w : a = 0 ∨ pseudoInner ℝ v w = 0).resolve_left ha
+  contMDiff := (contMDiff_pseudoInnerSL I 1 E (TangentSpace I : M → Type _)).const_smul_section
+
+omit [T2Space M] in
+/-- The Levi-Civita connection of `a g` is `C¹` for a `C²` metric `g` on a `C³` manifold. -/
+theorem contMDiffCovariantDerivative_rescale (a : ℝ) (ha : a ≠ 0) :
+    ContMDiffCovariantDerivative
+      (letI := (rescale (I := I) (M := M) a ha).toPseudoInnerProductSpace;
+        pseudoLeviCivitaConnection I M) 1 :=
+  have h2 :=
+    (contMDiff_pseudoInnerSL I 2 E (TangentSpace I : M → Type _)).const_smul_section (a := a)
+  letI := (rescale (I := I) (M := M) a ha).toPseudoInnerProductSpace
+  haveI : IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _) :=
+    ⟨⟨_, h2, fun _ _ _ ↦ rfl⟩⟩
+  inferInstance
+
+/-- The constant rescalings `(1 + s c) g` as a family of metrics, given as data (the metric `g`
+where `1 + s c = 0`). -/
+@[expose] noncomputable def rescaleFamily (c s : ℝ) :
+    ContMDiffPseudoRiemannianMetric I 1 E (TangentSpace I : M → Type _) :=
+  rescale (if 1 + s * c = 0 then 1 else 1 + s * c) (by split_ifs with h; exacts [one_ne_zero, h])
+
+omit [T2Space M] in
+/-- The rescaled metrics have `C¹` Levi-Civita connections. -/
+instance instContMDiffCovariantDerivativeRescaleFamily (c s : ℝ) :
+    ContMDiffCovariantDerivative
+      (letI := (rescaleFamily (I := I) (M := M) c s).toPseudoInnerProductSpace;
+        pseudoLeviCivitaConnection I M) 1 :=
+  contMDiffCovariantDerivative_rescale _ _
+
+omit [T2Space M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+/-- The rescaled metrics are `g + s (c g)` for `s` near `0`. -/
+theorem eventually_rescaleFamily (c : ℝ) (x : M) :
+    ∀ᶠ s in 𝓝 (0 : ℝ), ∀ᶠ y in 𝓝 x, (rescaleFamily (I := I) c s).pseudoInner y =
+      ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) +
+          s • ((fun _ ↦ c) y • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
+            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) := by
+  filter_upwards [(continuous_const.add (continuous_id.mul continuous_const)).continuousAt
+    |>.eventually_ne (by simp : (1 : ℝ) + 0 * c ≠ 0)] with s hs
+  have hs' : 1 + s * c ≠ 0 := hs
+  refine Eventually.of_forall fun y ↦ ?_
+  simp only [rescaleFamily, rescale, hs', ↓reduceIte]
+  ext v w
+  simp only [smul_apply, add_apply, coe_flatEquiv_apply, smul_eq_mul]
+  ring
+
+/-- **The first variation along a family of metrics is never vacuous**: the constant rescalings
+`(1 + s c) g` satisfy the hypotheses of
+`IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul`, and along them
+`δ scal = -c scal`, the derivative at `0` of `(1 + s c)⁻¹ scal`. -/
+example (hcov : cov.IsPseudoLeviCivitaConnection) (c : ℝ) (x : M) :
+    HasDerivAt (fun s ↦ letI := (rescaleFamily (I := I) (M := M) c s).toPseudoInnerProductSpace;
+        (pseudoLeviCivitaConnection I M).scalarCurvature x)
+      (-c * cov.scalarCurvature x) 0 := by
+  simpa using hasDerivAt_scalarCurvature_conformal hcov (f := fun _ ↦ c) contMDiff_const
+    (eventually_rescaleFamily c x)
 
 end Conformal
 
