@@ -126,15 +126,15 @@ theorem hasDerivAt_scalarFieldAction {φ : M → ℝ} (hφ : ContMDiff I 𝓘(�
     (hV : Continuous fun x ↦ V (φ x)) {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% h))
     {K : Set M} (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0) :
-    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
+    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x ↦
         (2⁻¹ * mvfderiv I φ x ((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse (mvfderiv I φ x)) +
-            V (φ x)) * Manifold.volumeDensity (n :=
+            V (φ x)) • Manifold.volumeDensity (n :=
               n) I (fun x ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
-              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) x b -
-          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
-      (2⁻¹ * Manifold.densityIntegral I (fun x b ↦
-        metricInner (h x) (scalarFieldStress I φ V x) * dvol x b)) 0 := by
+              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x) x -
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x))
+      (2⁻¹ * Manifold.densityIntegral I (fun x ↦
+        metricInner (h x) (scalarFieldStress I φ V x) • dvol x)) 0 := by
   have hT : scalarFieldStress I φ V = fun x ↦ (mvfderiv I φ x).smulRight (mvfderiv I φ x) -
       ((pseudoInner ℝ (sharpL (TangentSpace I x) (mvfderiv I φ x))
         (sharpL (TangentSpace I x) (mvfderiv I φ x)) / 2 + V (φ x)) •
@@ -195,22 +195,22 @@ theorem action_stationary_scalarField_iff (hcov : cov.IsPseudoLeviCivitaConnecti
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * -Manifold.densityIntegral I (fun x b ↦
-              (2⁻¹ * mvfderiv I φ x (((gs s).pseudoInner x).inverse (mvfderiv I φ x)) + V (φ x)) *
-                  Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) *
-                  dvol x b)) 0 0) ↔
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
+            2 * κ * -Manifold.densityIntegral I (fun x ↦
+              (2⁻¹ * mvfderiv I φ x (((gs s).pseudoInner x).inverse (mvfderiv I φ x)) + V (φ x)) •
+                  Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) •
+                  dvol x)) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) :=
   hcov.action_stationary_iff Λ κ (contMDiff_scalarFieldStress hφ hV)
     (fun _ a b ↦ scalarFieldStress_apply_comm a b)
-    (fun G ↦ -Manifold.densityIntegral I fun x b ↦
-      (2⁻¹ * mvfderiv I φ x ((G x).inverse (mvfderiv I φ x)) + V (φ x)) *
-          Manifold.volumeDensity (n := k + 1) I G x b -
-        (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)
+    (fun G ↦ -Manifold.densityIntegral I fun x ↦
+      (2⁻¹ * mvfderiv I φ x ((G x).inverse (mvfderiv I φ x)) + V (φ x)) •
+          Manifold.volumeDensity (n := k + 1) I G x -
+        (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x)
     fun _ hh _ _ hK hhK ↦ hasDerivAt_scalarFieldAction hφ hV (hh.of_le (by norm_num)) hK hhK
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

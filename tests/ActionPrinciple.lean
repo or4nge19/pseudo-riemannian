@@ -65,10 +65,10 @@ def LHSText (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] Tange
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+        HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
             Smatter (gs s).pseudoInner) 0 0
 
 /-- The left-hand side of `action_stationary_iff`. -/
@@ -86,10 +86,10 @@ def LHS (Λ κ : ℝ) (Smatter : (Π x : M, TangentSpace I x →L[ℝ] TangentSp
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
             2 * κ * Smatter (gs s).pseudoInner) 0 0
 
 /-- The matter hypothesis `hT`: `T` is the stress tensor of `S_m`. -/
@@ -102,7 +102,7 @@ def MatterHyp (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[�
             ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
               TangentSpace I x →L[ℝ] ℝ) +
               s • h x)
-          (2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b)) 0
+          (2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)) 0
 
 omit [I.Boundaryless] [T2Space M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
@@ -110,8 +110,8 @@ omit [I.Boundaryless] [T2Space M]
 field. -/
 theorem matterHyp_zero {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hT : ∀ h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ,
-      (∀ x a b, h x a b = h x b a) → Manifold.densityIntegral I (fun x b ↦
-        metricInner (h x) (T x) * dvol x b) = 0) :
+      (∀ x a b, h x a b = h x b a) → Manifold.densityIntegral I (fun x ↦
+        metricInner (h x) (T x) • dvol x) = 0) :
     MatterHyp (k := k) T fun _ ↦ 0 := by
   intro h _ hsymm K _ _
   refine (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_deriv ?_
@@ -126,7 +126,8 @@ theorem matterHyp_zero_zero :
   matterHyp_zero fun h _ ↦ by
     rw [← Manifold.densityIntegral_zero I (M := M) (n := k + 1) (W := ℝ)]
     congr 1
-    funext x b
+    funext x
+    ext b
     simp
 
 /-- The library theorem matches `LHS` (a check of the restatement). -/
@@ -200,9 +201,10 @@ theorem hTs_forced (hcov : cov.IsPseudoLeviCivitaConnection) {Λ₀ : ℝ}
   hT0 (eq_zero_of_lhs_imp hcov hvac (Hdel Λ₀ 1 T hTc _ (matterHyp_zero fun h hsymm ↦ by
     rw [← Manifold.densityIntegral_zero I (M := M) (n := k + 1) (W := ℝ)]
     congr 1
-    funext x b
-    rw [metricInner_eq_zero_of_symm_of_antisymm ⟨hsymm x⟩ (hTa x), zero_mul]
-    rfl)).1 x₀)
+    funext x
+    rw [metricInner_eq_zero_of_symm_of_antisymm ⟨hsymm x⟩ (hTa x)]
+    ext b
+    simp)).1 x₀)
 
 end ActionPrincipleTest
 
@@ -290,10 +292,9 @@ theorem hTc_forced_flat :
     measure_mono_null inter_subset_right (by simp [chartAt_self_eq])
   have hT : MatterHyp (I := 𝓘(ℝ, V2)) (k := 1) pointForm fun _ ↦ 0 :=
     matterHyp_zero fun h _ ↦ by
-      rw [Manifold.densityIntegral_congr 𝓘(ℝ, V2) (fun x L b ↦ by
-          rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]) hN
-          (ρ' := 0) fun x hx ↦ ?_, Manifold.densityIntegral_zero]
-      funext b
+      rw [Manifold.densityIntegral_congr 𝓘(ℝ, V2) hN (ρ' := 0) fun x hx ↦ ?_,
+        Manifold.densityIntegral_zero]
+      ext b
       simp [pointForm, Set.mem_singleton_iff.not.1 hx]
   have h1' : ((ℓ 0).smulRight (ℓ 0) : V2 →L[ℝ] V2 →L[ℝ] ℝ) (EuclideanSpace.single 0 1)
       (EuclideanSpace.single 0 1) = 1 := by

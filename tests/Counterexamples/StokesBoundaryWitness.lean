@@ -76,8 +76,7 @@ theorem lhs_eq_integral : Manifold.densityIntegral 𝓘(ℝ, ℝ)
     ∫ y, (Icc (0 : ℝ) 1).indicator
       (fun _ ↦ -|finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1) 0|) y
       ∂(finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)).addHaar := by
-  rw [Manifold.densityIntegral_modelSpace
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b)]
+  rw [Manifold.densityIntegral_modelSpace]
   exact integral_congr_ae (ae_of_all _ fun y ↦ density_f y _)
 
 /-- `proj 0` of the derivative of a map with derivative `fL` is the identity. -/
@@ -136,7 +135,8 @@ theorem density_of_hasFDerivAt {F : ℝ → Fin 2 → ℝ} {y : ℝ}
       ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (F y) *
         (ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_of_hasFDerivAt hF, ĩ_ξ₀, hζ, frameSign_fin_one ξ₀ b, frameSign_ξ₀]
   by_cases h : F y ∈ K
   · rw [indicator_of_mem h, indicator_of_mem h, ← sign_mul_self (b 0)]
@@ -155,7 +155,8 @@ theorem density_of_notMem {F : ℝ → Fin 2 → ℝ} {y : ℝ} (hy : F y ∉ K)
       (o y).frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (F y) *
         (ĩ' y (o y)).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, indicator_of_notMem hy]
   ring
 
@@ -167,7 +168,7 @@ theorem densityIntegral_pullback_eq_zero {g : ℝ → Fin 2 → ℝ} (hg : ∀ y
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) g (fun x ↦ η x (ĩ' y (o y))) y) = 0 := by
   have h0 : (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) o fun y ↦
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) g (fun x ↦ η x (ĩ' y (o y))) y) = 0 :=
-    funext fun y ↦ funext fun b ↦ density_of_notMem (hg y) ĩ' o b
+    funext fun y ↦ Module.Density.ext fun b ↦ density_of_notMem (hg y) ĩ' o b
   rw [h0, Manifold.densityIntegral_zero]
 
 /-- The constant map at `(0, 1)`, which misses `K`. -/
@@ -228,22 +229,23 @@ theorem densityIntegral_ζ₀ : Manifold.densityIntegral 𝓘(ℝ, ℝ)
         ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (fL y) *
           ζ₀.frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
             ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     have k2 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (ĩ y ξ₀)) y) y b =
         ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (fL y) *
           (ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
             ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     rw [k1, k2, ĩ_ξ₀, Orientation.frameSign_neg]
     ring
   have h : (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) fun y ↦
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x ζ₀) y) =
       -(DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (ĩ y ξ₀)) y) :=
-    funext fun y ↦ funext fun b ↦ hp y b
-  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _
-    fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b)
+    funext fun y ↦ Module.Density.ext fun b ↦ hp y b
+  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _)
 
 /-- Reading against `-ξ₀` negates the boundary integral of `η x ζ₀`. -/
 theorem densityIntegral_neg_ξ₀ : Manifold.densityIntegral 𝓘(ℝ, ℝ)
@@ -256,20 +258,21 @@ theorem densityIntegral_neg_ξ₀ : Manifold.densityIntegral 𝓘(ℝ, ℝ)
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x ζ₀) y) =
       -(DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x ζ₀) y) := by
-    refine funext fun y ↦ funext fun (b : Fin 1 → ℝ) ↦ ?_
+    refine funext fun y ↦ Module.Density.ext fun (b : Fin 1 → ℝ) ↦ ?_
     have k1 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ -ξ₀) (fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x ζ₀) y) y b =
         (-ξ₀).frameSign b * DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL
-          (fun x ↦ η x ζ₀) y b := rfl
+          (fun x ↦ η x ζ₀) y b :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     have k2 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x ζ₀) y) y b =
         ξ₀.frameSign b * DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL
-          (fun x ↦ η x ζ₀) y b := rfl
+          (fun x ↦ η x ζ₀) y b :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     refine k1.trans (Eq.trans ?_ (congrArg Neg.neg k2.symm))
     rw [Orientation.frameSign_neg]
     ring
-  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _
-    fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b)
+  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _)
 
 /-- **Oddness is forced in boundary independence**: the even form `ηe`, with `fL` on both sides
 read against `ξ₀` and `-ξ₀`, meets every other hypothesis, while the two boundary integrals have
@@ -301,24 +304,25 @@ theorem densityIntegral_neg_ĩ : Manifold.densityIntegral 𝓘(ℝ, ℝ)
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (-ĩ y ξ₀)) y) =
       -(DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (ĩ y ξ₀)) y) := by
-    refine funext fun y ↦ funext fun (b : Fin 1 → ℝ) ↦ ?_
+    refine funext fun y ↦ Module.Density.ext fun (b : Fin 1 → ℝ) ↦ ?_
     have k1 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (-ĩ y ξ₀)) y) y b =
         ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (fL y) *
           (-ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
             ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     have k2 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (ĩ y ξ₀)) y) y b =
         ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (fL y) *
           (ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
             ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     refine k1.trans (Eq.trans ?_ (congrArg Neg.neg k2.symm))
     rw [Orientation.frameSign_neg]
     ring
-  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _
-    fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b)
+  exact (congrArg (Manifold.densityIntegral 𝓘(ℝ, ℝ)) h).trans (Manifold.densityIntegral_neg _)
 
 /-- **The outward-first condition is forced in boundary independence**: the inward-first
 orientation `-ĩ` of `fL` meets every other hypothesis and flips the sign of the integral. -/
@@ -470,8 +474,7 @@ theorem rhs_fd : Manifold.densityIntegral 𝓘(ℝ, ℝ) (DifferentialForm.orien
       fun _ ↦ -|finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1) 0|)
       (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)).addHaar :=
     (continuous_const.integrableOn_Icc).integrable_indicator measurableSet_Icc
-  rw [lhs_eq_integral, Manifold.densityIntegral_modelSpace
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b)]
+  rw [lhs_eq_integral, Manifold.densityIntegral_modelSpace]
   rw [integral_congr_ae (ae_of_all _ fun y ↦ density_fd y _), integral_add hi
     (hi.comp_sub_right 3), integral_sub_right_eq_self]
   ring
@@ -578,7 +581,8 @@ theorem density_ηd (y : ℝ) (b : Fin 1 → ℝ) :
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ ηd x (ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * ((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) *
         ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_fL, ĩ_ξ₀, hζ, frameSign_fin_one ξ₀ b, frameSign_ξ₀,
     ← sign_mul_self (b 0)]
   ring
@@ -595,9 +599,7 @@ theorem not_densityIntegrable_ηd : ¬ Manifold.DensityIntegrable 𝓘(ℝ, ℝ)
           0} :=
     ⟨countable_singleton 0, fun _ _ ↦ by simp, fun _ _ ↦ by simp,
       pairwiseDisjoint_singleton _ _, fun _ ↦ by simp⟩
-  have h1 := ((Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ)
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b) hP).1 hi).1 0
-    (mem_singleton 0)
+  have h1 := ((Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ) hP).1 hi).1 0 (mem_singleton 0)
   have hcd : Manifold.chartDensity 𝓘(ℝ, ℝ) (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ)
       (fun _ ↦ ξ₀) fun y ↦ DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL
         (fun x ↦ ηd x (ĩ y ξ₀)) y) 0 =
@@ -686,10 +688,10 @@ theorem lhs_Aint_ne_zero : Manifold.densityIntegral 𝓘(ℝ, Fin 2 → ℝ)
       fun x ↦ if x ∈ id '' Aint then DifferentialForm.extDeriv 𝓘(ℝ, Fin 2 → ℝ) σ x else 0) ≠ 0 := by
   have hsplit (B : Set (Fin 2 → ℝ)) : DifferentialForm.orientedDensity 𝓘(ℝ, Fin 2 → ℝ)
       (fun _ ↦ -ζ₀) (fun x ↦ if x ∈ B then DifferentialForm.extDeriv 𝓘(ℝ, Fin 2 → ℝ) σ x
-        else 0) = fun x b ↦ if x ∈ B then DifferentialForm.orientedDensity 𝓘(ℝ, Fin 2 → ℝ)
-          (fun _ ↦ -ζ₀) (DifferentialForm.extDeriv 𝓘(ℝ, Fin 2 → ℝ) σ) x b else 0 := by
-    funext x b
-    by_cases hx : x ∈ B <;> simp [DifferentialForm.orientedDensity, hx]
+        else 0) = fun x ↦ if x ∈ B then DifferentialForm.orientedDensity 𝓘(ℝ, Fin 2 → ℝ)
+          (fun _ ↦ -ζ₀) (DifferentialForm.extDeriv 𝓘(ℝ, Fin 2 → ℝ) σ) x else 0 := by
+    refine funext fun x ↦ Module.Density.ext fun b ↦ ?_
+    by_cases hx : x ∈ B <;> simp [hx]
   have hA := DifferentialForm.densityIntegral_extDeriv_image_polyhedron_eq (f := fL)
     (o₀ := fun _ ↦ ξ₀) (h := id) (R := A) isCompact_Ksq (fun x _ ↦ polyhedral x) convex_A
     isClosed_A contDiffOn_id (fun y _ ↦ ⟨ContinuousLinearEquiv.refl ℝ _, hasFDerivWithinAt_id y A⟩)
@@ -711,10 +713,10 @@ theorem lhs_Aint_ne_zero : Manifold.densityIntegral 𝓘(ℝ, Fin 2 → ℝ)
       exact measure_empty) (by simpa only [image_id] using hout_fL)
   rw [image_id, hsplit] at hA ⊢
   rw [Manifold.densityIntegral_ite_mem_eq_of_interior_subset 𝓘(ℝ, Fin 2 → ℝ)
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, Fin 2 → ℝ) _ _ x L b)
-    (K := Ksq) (Z := ∅)
-    (fun x hx ↦ funext fun b ↦ by
-      simp [DifferentialForm.orientedDensity, DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem
+    (ρ := DifferentialForm.orientedDensity 𝓘(ℝ, Fin 2 → ℝ) (fun _ ↦ -ζ₀)
+      (DifferentialForm.extDeriv 𝓘(ℝ, Fin 2 → ℝ) σ)) (K := Ksq) (Z := ∅)
+    (fun x hx ↦ Module.Density.ext fun b ↦ by
+      simp [DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem
         𝓘(ℝ, Fin 2 → ℝ) isCompact_Ksq.isClosed.isOpen_compl (fun y hy ↦ σ_of_notMem hy) hx])
     (fun x _ _ ↦ let ⟨_, _, _, _, hx⟩ := polyhedral x
       Manifold.isLocallyPolyhedralAt_of_eventuallyEq hx) (fun _ ↦ by simp)
@@ -744,12 +746,13 @@ theorem not_isCompact_image_Aint_inter : ¬ IsCompact (id '' Aint ∩ Ksq) := fu
     ⟨∅, fun _ ↦ by simp, fun y hy ↦ (fc5_notMem y hy).elim⟩).trans ?_)
   have h0 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀)
       (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 σ) = 0 := by
-    refine funext fun y ↦ funext fun (b : Fin 1 → ℝ) ↦ ?_
+    refine funext fun y ↦ Module.Density.ext fun (b : Fin 1 → ℝ) ↦ ?_
     have key : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀)
         (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 σ) y b =
         ξ₀.frameSign b * ((if fc5 y 1 ≤ 0 then φ (fc5 y 0) * ψ (fc5 y 1) else 0) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     have h5 : ¬ fc5 y 1 ≤ 0 := by norm_num [fc5]
     rw [key, ite_eq_right h5, zero_mul, mul_zero]
     rfl

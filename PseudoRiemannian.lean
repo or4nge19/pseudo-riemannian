@@ -59,6 +59,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearP
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Seeley
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Symmetric
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Abs
@@ -167,6 +168,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.Gre
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpEmbedding
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
@@ -176,9 +178,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LimitCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Map
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Separation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
@@ -239,6 +243,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace

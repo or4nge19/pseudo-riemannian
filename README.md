@@ -93,7 +93,7 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas, the Gauss lemma, causal plainness, energy conditions |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks, parallel transport, geodesics and the exponential map |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, densities and their integrals, Stokes |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity and Cauchy hypersurfaces |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity, Cauchy hypersurfaces, the projection onto them along a timelike flow and Penrose's compactness step |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products |
 | `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter space |
@@ -192,8 +192,9 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - The Kretschmann invariant.
 - A non-constant Einstein–scalar solution in dimension ≥ 2.
 - Compiled countermodels for the hypotheses whose necessity no test yet witnesses: the
-  variational, divergence-theorem, null-focusing and Robertson–Walker light-cone statements, and
-  the Levi-Civita hypothesis and compact support in the action principle.
+  variational, divergence-theorem, null-focusing and Robertson–Walker light-cone statements, the
+  Levi-Civita hypothesis and compact support in the action principle, and `C¹` regularity in the
+  projection onto a Cauchy hypersurface.
 - The DSO port audit (`scripts/CheckDSOPort.lean`) after the generalizations, and after the
   removal of the deprecated aliases that kept the original names.
 

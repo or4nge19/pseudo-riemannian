@@ -13,12 +13,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
 /-!
 # Gluing maps `C^m` at a point, for every `m`, into one map `C^∞` at the point
 
-Let `s` be a set of unique differentiability in a finite-dimensional real normed space and
-`x ∈ s`. If for every `m : ℕ` a map `f` agrees near `x` on `s` with a map `C^m` at `x`, then it
-agrees near `x` on `s` with a single map `C^∞` at `x`
-(`UniqueDiffOn.exists_eventuallyEq_contDiffAt_top`). This is how a pointwise `C^∞` statement is
-obtained from the `C^m` statements for all finite `m`, as in the convex extension theorem
-`Convex.contDiffWithinAt_iff_exists_contDiffAt`.
+Suppose `x ∈ t ⊆ s` in a finite-dimensional real normed space, with unique derivatives on `t`.
+If for every natural number `m` a map `f` agrees near `x` on `s` with a map `C^m` at `x`, then one
+map `C^∞` at `x` suffices. The convex extension theorem applies this to the finite-order
+extensions at a point.
 
 ## Main statements
 
@@ -27,14 +25,14 @@ obtained from the `C^m` statements for all finite `m`, as in the convex extensio
   `C^N`, with no completeness of the target.
 * `exists_contDiff_smul_flat`: a map `C^m` near `x` and flat to order `m` at `x`, cut off by a bump
   function of small enough radius, is a `C^m` map with derivatives as small as wanted.
-* `UniqueDiffOn.exists_eventuallyEq_contDiffAt_top`: the gluing.
-
-`contDiff_tsum_of_flat` beats Mathlib's `contDiff_tsum`, which needs a complete target, for series
-whose supports accumulate only at a point where every term is flat.
+* `UniqueDiffOn.exists_eventuallyEq_contDiffAt_top_of_subset` gives the gluing theorem.
+* `hasFTaylorSeriesUpTo_tsum_of_summable` gives the Taylor series term by term. Mathlib's
+  `contDiff_tsum` uses completeness to obtain pointwise summability from the bounds. Here
+  pointwise summability is explicit, and follows from eventual vanishing in the flat case.
 
 ## Implementation notes
 
-Write `g m` for the maps `C^m` at `x`. Uniqueness of derivatives within `s` makes the difference
+Write `g m` for the maps `C^m` at `x`. Uniqueness of derivatives within `t` makes the difference
 `g (m + 1) - g m`, which vanishes on `s` near `x`, flat to order `m` at `x`. Cut off at a radius
 `t m` small enough, its derivatives of order at most `m` are at most `2⁻ᵐ`. The glued map is
 `g 0 + ∑ m, χ m • (g (m + 1) - g m)`; near `x` it is `g M` plus a tail that is `C^M` by
@@ -53,6 +51,46 @@ section Series
 
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- A series of `C^N` maps with summable uniform bounds on each derivative through `N` has the
+termwise Taylor series if these series converge pointwise. This includes order zero, arbitrary
+index sets and incomplete targets. -/
+theorem hasFTaylorSeriesUpTo_tsum_of_summable {ι : Type*} {u : ι → E → F} {v : ℕ → ι → ℝ}
+    {N : ℕ∞} (hu : ∀ i, ContDiff 𝕜 N (u i)) (hv : ∀ k : ℕ, k ≤ N → Summable (v k))
+    (hbound : ∀ (k : ℕ) i z, k ≤ N → ‖iteratedFDeriv 𝕜 k (u i) z‖ ≤ v k i)
+    (hsum : ∀ z, ∀ k : ℕ, k ≤ N → Summable fun i ↦ iteratedFDeriv 𝕜 k (u i) z) :
+    HasFTaylorSeriesUpTo N (fun z ↦ ∑' i, u i z)
+      (fun z k ↦ ∑' i, iteratedFDeriv 𝕜 k (u i) z) := by
+  have hunif : ∀ k : ℕ, k ≤ N → TendstoUniformly
+      (fun s : Finset ι ↦ fun z ↦ ∑ i ∈ s, iteratedFDeriv 𝕜 k (u i) z)
+      (fun z ↦ ∑' i, iteratedFDeriv 𝕜 k (u i) z) atTop := by
+    intro k hk
+    refine Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_
+    filter_upwards [(tendsto_tsum_compl_atTop_zero (v k)).eventually (gt_mem_nhds hε)]
+      with s hs z
+    rw [dist_eq_norm]
+    have htail := s.hasSum_iff_compl.mp (hsum z k hk).hasSum
+    exact (htail.norm_le_of_bounded ((hv k hk).subtype (· ∉ s)).hasSum
+      fun i ↦ hbound k i z hk).trans_lt hs
+  refine ⟨fun z ↦ ?_, fun k hk z ↦ ?_, fun k hk ↦ ?_⟩
+  · rw [ContinuousMultilinearMap.curry0_apply,
+      ContinuousMultilinearMap.tsum_eval (hsum z 0 (by simp))]
+    simp only [iteratedFDeriv_zero_apply]
+  · have hk' : (k : ℕ∞) < N := by exact_mod_cast hk
+    have hk₁ : ((k + 1 : ℕ) : ℕ∞) ≤ N := by
+      simpa only [ENat.natCast_add, ENat.natCast_one] using Order.add_one_le_of_lt hk'
+    let e := continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (k + 1) ↦ E) F
+    refine hasFDerivAt_of_tendstoUniformly (f := fun s : Finset ι ↦ fun z ↦
+        ∑ i ∈ s, iteratedFDeriv 𝕜 k (u i) z)
+      (f' := fun s : Finset ι ↦ fun z ↦ e (∑ i ∈ s, iteratedFDeriv 𝕜 (k + 1) (u i) z))
+      (e.isometry.uniformContinuous.comp_tendstoUniformly (hunif (k + 1) hk₁))
+      (fun s y ↦ ?_) (fun y ↦ (hsum y k hk'.le).hasSum) z
+    refine (HasFDerivAt.fun_sum fun i _ ↦
+      (hu i).contDiffAt.hasFDerivAt_iteratedFDeriv hk).congr_fderiv ?_
+    ext a w
+    simp [e]
+  · exact (hunif k (by exact_mod_cast hk)).continuous (Frequently.of_forall fun s ↦
+      continuous_finsetSum _ fun i _ ↦ (hu i).continuous_iteratedFDeriv hk)
 
 /-- A series of maps flat to order `N` at `x`, supported in balls around `x` whose radii tend to
 `0`, with summable bounds on the derivatives of order at most `N`, is `C^N`. No completeness is
@@ -76,40 +114,12 @@ theorem contDiff_tsum_of_flat {u : ℕ → E → F} {x : E} {t v : ℕ → ℝ} 
         ).mem_nhds (hi₀ i hi)] with w hw
       exact hsupp i w hw
     rw [(hev.iteratedFDeriv (𝕜 := 𝕜) k).eq_of_nhds, iteratedFDeriv_fun_zero, Pi.zero_apply]
-  have hsum : ∀ z, ∀ k ≤ N, Summable fun i ↦ iteratedFDeriv 𝕜 k (u i) z := by
-    intro z k hk
-    obtain ⟨i₀, hi₀⟩ := hfin z
-    exact summable_of_ne_finset_zero (s := Finset.range i₀) fun i hi ↦
-      hi₀ i (by simpa using hi) k hk
-  -- The partial sums of the derivatives converge uniformly.
-  have hunif : ∀ k ≤ N, TendstoUniformly
-      (fun n z ↦ ∑ i ∈ Finset.range n, iteratedFDeriv 𝕜 k (u i) z)
-      (fun z ↦ ∑' i, iteratedFDeriv 𝕜 k (u i) z) atTop := by
-    intro k hk
-    refine Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_
-    filter_upwards [(tendsto_sum_nat_add v).eventually (gt_mem_nhds hε)] with n hn z
-    rw [dist_eq_norm, ← (hsum z k hk).sum_add_tsum_nat_add n, add_sub_cancel_left]
-    exact (tsum_of_norm_bounded ((hv.comp_injective (add_left_injective n)).hasSum)
-      fun i ↦ hbound (i + n) k z hk).trans_lt hn
-  refine HasFTaylorSeriesUpTo.contDiff (f' := fun z k ↦ ∑' i, iteratedFDeriv 𝕜 k (u i) z)
-    ⟨fun z ↦ ?_, fun k hk z ↦ ?_, fun k hk ↦ ?_⟩
-  · rw [ContinuousMultilinearMap.curry0_apply,
-      ContinuousMultilinearMap.tsum_eval (hsum z 0 (Nat.zero_le N))]
-    simp only [iteratedFDeriv_zero_apply]
-  · have hk' : k < N := by exact_mod_cast hk
-    set e := continuousMultilinearCurryLeftEquiv 𝕜 (fun _ : Fin (k + 1) ↦ E) F
-    refine hasFDerivAt_of_tendstoUniformly (f := fun n z ↦ ∑ i ∈ Finset.range n,
-        iteratedFDeriv 𝕜 k (u i) z)
-      (f' := fun n z ↦ e (∑ i ∈ Finset.range n, iteratedFDeriv 𝕜 (k + 1) (u i) z))
-      (e.isometry.uniformContinuous.comp_tendstoUniformly (hunif (k + 1) hk'))
-      (fun n y ↦ ?_) (fun y ↦ (hsum y k hk'.le).hasSum.tendsto_sum_nat) z
-    refine (HasFDerivAt.fun_sum fun i _ ↦
-      (hu i).contDiffAt.hasFDerivAt_iteratedFDeriv (by exact_mod_cast hk')).congr_fderiv ?_
-    ext a w
-    simp [e]
-  · have hk' : k ≤ N := by exact_mod_cast hk
-    exact (hunif k hk').continuous (Frequently.of_forall fun n ↦
-      continuous_finsetSum _ fun i _ ↦ (hu i).continuous_iteratedFDeriv (by exact_mod_cast hk'))
+  refine (hasFTaylorSeriesUpTo_tsum_of_summable (N := N) (v := fun _ ↦ v) hu
+    (fun _ _ ↦ hv) (fun k i z hk ↦ hbound i k z (by exact_mod_cast hk)) ?_).contDiff
+  intro z k hk
+  obtain ⟨i₀, hi₀⟩ := hfin z
+  exact summable_of_ne_finset_zero (s := Finset.range i₀) fun i hi ↦
+    hi₀ i (by simpa using hi) k (by exact_mod_cast hk)
 
 end Series
 
@@ -240,12 +250,14 @@ theorem exists_contDiff_smul_flat {h : E → F} {x : E} {m : ℕ} {d ε : ℝ} (
   · refine norm_le_zero_iff.1 ((hleib k hk x (mem_ball_self hd)).trans_eq ?_)
     exact Finset.sum_eq_zero fun i _ ↦ by rw [hx (k - i) (by omega), norm_zero, mul_zero]
 
-/-- **Borel gluing.** On a set of unique differentiability, if `f` agrees near `x` on `s` with a
-map `C^m` at `x` for every `m`, it agrees near `x` on `s` with a single map `C^∞` at `x`. -/
-theorem UniqueDiffOn.exists_eventuallyEq_contDiffAt_top {s : Set E} {f : E → F} {x : E}
-    (hs : UniqueDiffOn ℝ s) (hx : x ∈ s)
+/-- **Borel gluing.** To identify the jets at `x` it suffices to have a subset `t` of `s`
+containing `x` on which derivatives are unique. In particular one may take `t = s ∩ U` for
+a neighbourhood `U` of `x`. Agreement of the glued map is on the original germ in `s`. -/
+theorem UniqueDiffOn.exists_eventuallyEq_contDiffAt_top_of_subset {s t : Set E} {f : E → F}
+    {x : E} (ht : UniqueDiffOn ℝ t) (hts : t ⊆ s) (hxt : x ∈ t)
     (h : ∀ m : ℕ, ∃ g, f =ᶠ[𝓝[s] x] g ∧ ContDiffAt ℝ m g x) :
     ∃ g, f =ᶠ[𝓝[s] x] g ∧ ContDiffAt ℝ ∞ g x := by
+  have hx := hts hxt
   have hr : ∀ m : ℕ, ∃ g : E → F, ∃ δ > 0, ContDiffOn ℝ m g (ball x δ) ∧
       ∀ y ∈ s, dist y x < δ → f y = g y := by
     intro m
@@ -270,11 +282,12 @@ theorem UniqueDiffOn.exists_eventuallyEq_contDiffAt_top {s : Set E} {f : E → F
     rw [← hfg (m + 1) y hy (hyd.trans_le (hdm1 m)), ← hfg m y hy (hyd.trans_le (hdm m)),
       sub_self]
   have hwflat : ∀ m, ∀ k ≤ m, iteratedFDeriv ℝ k (w m) x = 0 := fun m k hk ↦ by
-    have hSu : UniqueDiffOn ℝ (s ∩ ball x (d m)) := hs.inter isOpen_ball
-    have hxS : x ∈ s ∩ ball x (d m) := ⟨hx, mem_ball_self (hd m)⟩
+    have hSu : UniqueDiffOn ℝ (t ∩ ball x (d m)) := ht.inter isOpen_ball
+    have hxS : x ∈ t ∩ ball x (d m) := ⟨hxt, mem_ball_self (hd m)⟩
     have hca : ContDiffAt ℝ k (w m) x :=
       ((hwC m).contDiffAt (ball_mem_nhds x (hd m))).of_le (by exact_mod_cast hk)
-    have hEq : EqOn (w m) (fun _ ↦ (0 : F)) (s ∩ ball x (d m)) := fun y hy ↦ hw0 m y hy.1 hy.2
+    have hEq : EqOn (w m) (fun _ ↦ (0 : F)) (t ∩ ball x (d m)) := fun y hy ↦
+      hw0 m y (hts hy.1) hy.2
     rw [← iteratedFDerivWithin_eq_iteratedFDeriv hSu hca hxS, iteratedFDerivWithin_congr hEq hxS,
       iteratedFDerivWithin_fun_zero, Pi.zero_apply]
   choose t ht0 htd χ _hχs hφ1 hφ0 hu hub hux using fun m ↦
@@ -322,5 +335,13 @@ theorem UniqueDiffOn.exists_eventuallyEq_contDiffAt_top {s : Set E} {f : E → F
       exact Finset.sum_congr rfl fun i hi ↦ by simp only [hu_def, hw, hz i hi, one_smul]
     rw [← (hsumm z).sum_add_tsum_nat_add M, hsM]
     abel
+
+/-- **Borel gluing.** On a set of unique differentiability, if `f` agrees near `x` on `s` with a
+map `C^m` at `x` for every `m`, it agrees near `x` on `s` with a single map `C^∞` at `x`. -/
+theorem UniqueDiffOn.exists_eventuallyEq_contDiffAt_top {s : Set E} {f : E → F} {x : E}
+    (hs : UniqueDiffOn ℝ s) (hx : x ∈ s)
+    (h : ∀ m : ℕ, ∃ g, f =ᶠ[𝓝[s] x] g ∧ ContDiffAt ℝ m g x) :
+    ∃ g, f =ᶠ[𝓝[s] x] g ∧ ContDiffAt ℝ ∞ g x :=
+  hs.exists_eventuallyEq_contDiffAt_top_of_subset Subset.rfl hx h
 
 end Cutoff

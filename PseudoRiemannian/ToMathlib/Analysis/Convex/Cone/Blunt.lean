@@ -5,9 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Cone.Dual
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Geometry.Convex.Cone.Basic
 
 /-!
 # Functionals positive on a blunt cone
@@ -21,7 +20,8 @@ intersection of the half-spaces `{l ≥ 0}` of the functionals `l` strictly posi
 
 ## Main statements
 
-* `ConvexCone.convex_insert_zero`: `insert 0 C` is convex.
+* `ConvexCone.insertZero` adjoins the origin as a pointed cone.
+* `ConvexCone.convex_insert_zero` gives convexity of its carrier.
 * `ConvexCone.exists_nonneg_and_neg_of_notMem`: separation from `insert 0 C`.
 * `ConvexCone.exists_pos`: a functional strictly positive on a blunt cone, in finite dimension.
 * `ConvexCone.exists_mul_norm_le_of_pos`: such a functional is bounded below by a positive
@@ -41,33 +41,55 @@ open Set
 
 namespace ConvexCone
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : ConvexCone ℝ E)
+section InsertZero
+
+variable {R E : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
+  [AddCommMonoid E] [Module R E] (C : ConvexCone R E)
+
+/-- The pointed cone obtained by adjoining the origin to a convex cone. -/
+@[expose] def insertZero : PointedCone R E :=
+  let D : ConvexCone R E :=
+    { carrier := insert (0 : E) (C : Set E)
+      smul_mem' := by
+        rintro a ha x (rfl | hx)
+        · simp
+        · exact Or.inr (C.smul_mem ha hx)
+      add_mem' := by
+        rintro x (rfl | hx) y hy
+        · rwa [zero_add]
+        rcases hy with rfl | hy
+        · exact Or.inr (by rwa [add_zero])
+        · exact Or.inr (C.add_mem hx hy) }
+  D.toPointedCone (mem_insert _ _)
+
+/-- The carrier of the pointed cone is obtained by inserting zero. -/
+@[simp, norm_cast]
+theorem coe_insertZero : (C.insertZero : Set E) = insert (0 : E) (C : Set E) := rfl
 
 /-- A convex cone with `0` added is convex. -/
-theorem convex_insert_zero : Convex ℝ (insert (0 : E) (C : Set E)) := by
-  refine convex_iff_forall_pos.2 fun x hx y hy a b ha hb _ ↦ ?_
-  rcases hx with rfl | hx <;> rcases hy with rfl | hy
-  · simp
-  · simpa using Or.inr (C.smul_mem hb hy)
-  · simpa using Or.inr (C.smul_mem ha hx)
-  · exact Or.inr (C.add_mem (C.smul_mem ha hx) (C.smul_mem hb hy))
+theorem convex_insert_zero : Convex R (insert (0 : E) (C : Set E)) :=
+  C.insertZero.convex
+
+end InsertZero
+
+section Separation
+
+variable {E : Type*} [TopologicalSpace E] [AddCommGroup E] [IsTopologicalAddGroup E]
+  [Module ℝ E] [ContinuousSMul ℝ E] [LocallyConvexSpace ℝ E] (C : ConvexCone ℝ E)
 
 /-- A vector outside `insert 0 C`, a closed set, is made negative by a continuous functional
 nonnegative on `C`. -/
 theorem exists_nonneg_and_neg_of_notMem (hC : IsClosed (insert (0 : E) (C : Set E))) {v : E}
     (hv : v ∉ insert (0 : E) (C : Set E)) :
     ∃ μ : StrongDual ℝ E, (∀ a ∈ C, 0 ≤ μ a) ∧ μ v < 0 := by
-  obtain ⟨f, u, hfu, huv⟩ := geometric_hahn_banach_closed_point C.convex_insert_zero hC hv
-  have hu : 0 < u := by simpa using hfu 0 (mem_insert _ _)
-  refine ⟨-f, fun a ha ↦ ?_, by simpa using hu.trans huv⟩
-  by_contra hneg
-  have hfa : 0 < f a := by simpa using hneg
-  have ht : 0 < u / f a + 1 := by positivity
-  have hlt := hfu _ (mem_insert_of_mem _ (C.smul_mem ht ha))
-  rw [map_smul, smul_eq_mul, add_mul, div_mul_cancel₀ _ hfa.ne', one_mul] at hlt
-  linarith
+  let D : ProperCone ℝ E := ⟨C.insertZero, hC⟩
+  obtain ⟨μ, hμ, hμv⟩ := D.hyperplane_separation_point (x₀ := v) hv
+  exact ⟨μ, fun a ha ↦ hμ a (mem_insert_of_mem _ ha), hμv⟩
 
-variable [FiniteDimensional ℝ E]
+end Separation
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : ConvexCone ℝ E)
+  [FiniteDimensional ℝ E]
 
 /-- In finite dimension the unit vectors of a cone that is closed with `0` added form a compact
 set. -/

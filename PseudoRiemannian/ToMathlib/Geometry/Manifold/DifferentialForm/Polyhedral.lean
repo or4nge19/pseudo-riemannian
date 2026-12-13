@@ -1155,13 +1155,12 @@ theorem Manifold.addHaar_extChartAt_target_inter_frontier_eq_zero [IsManifold I 
     exact hZ x₀
 
 open Classical in
-/-- Off `A ∩ K ∩ frontier A`, a function vanishing off `K` restricts alike to `A` and to every `B`
+/-- Off `A ∩ K ∩ frontier A`, a section vanishing off `K` restricts alike to `A` and to every `B`
 between the interior of `A` and `A`. -/
-theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {X : M → Type*} {Y : Type*} [Zero Y]
-    {ρ : Π x, X x → Y} {A B K : Set M} (hρK : ∀ x ∉ K, ρ x = 0) (hB : interior A ⊆ B)
+theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {Y : M → Type*} [∀ x, Zero (Y x)]
+    {ρ : Π x, Y x} {A B K : Set M} (hρK : ∀ x ∉ K, ρ x = 0) (hB : interior A ⊆ B)
     (hBA : B ⊆ A) {x : M} (hx : x ∉ A ∩ K ∩ frontier A) :
-    (fun b ↦ if x ∈ B then ρ x b else 0) = fun b ↦ if x ∈ A then ρ x b else 0 := by
-  funext b
+    (if x ∈ B then ρ x else 0) = if x ∈ A then ρ x else 0 := by
   by_cases hxK : x ∈ K
   · by_cases hxA : x ∈ A
     · rw [ite_eq_left (hB ((mem_interior_iff_notMem_frontier hxA).2 fun hF ↦ hx ⟨⟨hxA, hxK⟩, hF⟩)),
@@ -1173,33 +1172,32 @@ omit [NormedSpace ℝ W] in
 open Classical in
 /-- Every `B` between the interior of `A` and `A` restricts a density vanishing off `K` to an
 integrable density exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a
-set `Z` whose chart readings are Haar-null. No `|det|` law is asked. -/
-theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] {ρ : Π x : M, (Fin n → TangentSpace I x) → W} {A B K Z : Set M}
+set `Z` whose chart readings are Haar-null. -/
+theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [Module ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
     (hZ : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
     (hB : interior A ⊆ B) (hBA : B ⊆ A) :
-    Manifold.DensityIntegrable I (fun x b ↦ if x ∈ B then ρ x b else 0) ↔
-      Manifold.DensityIntegrable I (fun x b ↦ if x ∈ A then ρ x b else 0) :=
+    Manifold.DensityIntegrable I (fun x ↦ if x ∈ B then ρ x else 0) ↔
+      Manifold.DensityIntegrable I (fun x ↦ if x ∈ A then ρ x else 0) :=
   Manifold.densityIntegrable_congr I (Manifold.addHaar_extChartAt_target_inter_frontier_eq_zero I
     hA hZ) fun _ hx ↦ Manifold.ite_mem_eq_ite_mem_of_interior_subset hρK hB hBA hx
 
 open Classical in
-/-- Every `B` between the interior of `A` and `A` integrates a density with the `|det|` law
+/-- Every `B` between the interior of `A` and `A` integrates a density
 vanishing off `K` the same, when `A` is polyhedral at the points of `A ∩ K` off a set `Z` whose
 chart images are Haar-null (Bourbaki 11.3.4, first formula): the frontier of `A` is chart-null
 there. -/
 theorem Manifold.densityIntegral_ite_mem_eq_of_interior_subset [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) {A B K Z : Set M}
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
     (hZ : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
     (hB : interior A ⊆ B) (hBA : B ⊆ A) :
-    Manifold.densityIntegral I (fun x b ↦ if x ∈ B then ρ x b else 0) =
-      Manifold.densityIntegral I (fun x b ↦ if x ∈ A then ρ x b else 0) :=
-  Manifold.densityIntegral_congr I (fun x L b ↦ by
-      split_ifs
-      exacts [hρ x L b, (smul_zero _).symm])
+    Manifold.densityIntegral I (fun x ↦ if x ∈ B then ρ x else 0) =
+      Manifold.densityIntegral I (fun x ↦ if x ∈ A then ρ x else 0) :=
+  Manifold.densityIntegral_congr I
     (Manifold.addHaar_extChartAt_target_inter_frontier_eq_zero I hA hZ)
     fun _ hx ↦ Manifold.ite_mem_eq_ite_mem_of_interior_subset hρK hB hBA hx
 
@@ -1229,13 +1227,13 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
       ((DifferentialForm.extDeriv_smul I 0 _ x).trans (zero_smul ℝ _))
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o
       (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x = 0 := fun x hx ↦
-    funext fun b ↦ by simp [DifferentialForm.orientedDensity, htw x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, htw x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦
-      if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) = fun x b ↦
+      if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) = fun x ↦
       if x ∈ B then DifferentialForm.orientedDensity I o
-        (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x b else 0 :=
-    funext fun x ↦ funext fun b ↦ by
-      by_cases hx : x ∈ B <;> simp [DifferentialForm.orientedDensity, hx]
+        (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x else 0 :=
+    funext fun x ↦ by
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]
@@ -1253,9 +1251,9 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
     fun x _ ↦ (isOpen_biUnion fun y hy ↦ hVo y (htA y hy)).measurableSet_extChartAt_target_inter
       I x
   refine ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
-      (by_contra fun h ↦ hx (funext fun b ↦ ite_eq_right h)),
-      by_contra fun h ↦ hx (funext fun b ↦ by
-        simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦ IntegrableOn.mono_set
+      (by_contra fun h ↦ hx (ite_eq_right h)),
+      by_contra fun h ↦ hx (by simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦
+      IntegrableOn.mono_set
       (((hVi x (htA x hx)).indicator
         ((isOpen_interior (s := A)).measurableSet_extChartAt_target_inter I x)).congr_fun
           (fun w hw ↦ ?_)
@@ -1267,7 +1265,7 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
     simp only [Manifold.chartDensity, ite_eq_left h]
   · rw [indicator_of_notMem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       fun h' ↦ h h'.2]
-    simp only [Manifold.chartDensity, ite_eq_right h]
+    simp only [Manifold.chartDensity, ite_eq_right h, Module.Density.zero_apply]
 
 open Classical in
 /-- A top form `τ` vanishing off `K` and continuous at the points of the compact `A ∩ K` is
@@ -1286,11 +1284,11 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ B then τ x else 0) := by
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o τ x = 0 := fun x hx ↦
-    funext fun b ↦ by simp [DifferentialForm.orientedDensity, hτK x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, hτK x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦ if x ∈ B then τ x else 0) =
-      fun x b ↦ if x ∈ B then DifferentialForm.orientedDensity I o τ x b else 0 :=
-    funext fun x ↦ funext fun b ↦ by
-      by_cases hx : x ∈ B <;> simp [DifferentialForm.orientedDensity, hx]
+      fun x ↦ if x ∈ B then DifferentialForm.orientedDensity I o τ x else 0 :=
+    funext fun x ↦ by
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]
@@ -1307,9 +1305,9 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     fun x _ ↦ (isOpen_biUnion fun y hy ↦ hVo y (htA y hy)).measurableSet_extChartAt_target_inter
       I x
   refine ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
-      (by_contra fun h ↦ hx (funext fun b ↦ ite_eq_right h)),
-      by_contra fun h ↦ hx (funext fun b ↦ by
-        simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦ IntegrableOn.mono_set
+      (by_contra fun h ↦ hx (ite_eq_right h)),
+      by_contra fun h ↦ hx (by simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦
+      IntegrableOn.mono_set
       (((hVi x (htA x hx)).indicator
         ((isOpen_interior (s := A)).measurableSet_extChartAt_target_inter I x)).congr_fun
           (fun w hw ↦ ?_)
@@ -1321,7 +1319,7 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     simp only [Manifold.chartDensity, ite_eq_left h]
   · rw [indicator_of_notMem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       fun h' ↦ h h'.2]
-    simp only [Manifold.chartDensity, ite_eq_right h]
+    simp only [Manifold.chartDensity, ite_eq_right h, Module.Density.zero_apply]
 
 end Frontier
 

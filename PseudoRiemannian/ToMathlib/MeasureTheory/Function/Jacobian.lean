@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.MeasureTheory.Function.Jacobian
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 
 /-!
 # Change of variables for densities
@@ -32,17 +33,15 @@ open MeasureTheory Set Filter
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-/-- Change of variables for densities: a function `ρ` of frames obeying the `|det|` law
-integrates over `f '' s` as `ρ (f x)` of the frame pulled back along `f' x`. No orientation
-enters. -/
+/-- Change of variables for densities: a field `ρ` of densities integrates over `f '' s` as
+`ρ (f x)` of the frame pulled back along `f' x`. No orientation enters. -/
 theorem MeasureTheory.setIntegral_image_density [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
     [μ.IsAddHaarMeasure] {s : Set E} {f : E → E} {f' : E → E →L[ℝ] E} (hs : MeasurableSet s)
     (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) (hf : InjOn f s)
-    (ρ : E → (Fin n → E) → W) (hρ : ∀ y (L : E →L[ℝ] E) b, ρ y (⇑L ∘ b) = |L.det| • ρ y b)
-    (b : Fin n → E) :
+    (ρ : E → Module.AbsDensity ℝ E W (Fin n)) (b : Fin n → E) :
     ∫ y in f '' s, ρ y b ∂μ = ∫ x in s, ρ (f x) (⇑(f' x) ∘ b) ∂μ := by
   rw [integral_image_eq_integral_abs_det_fderiv_smul μ hs hf' hf]
-  exact setIntegral_congr_fun hs fun x _ ↦ (hρ (f x) (f' x) b).symm
+  exact setIntegral_congr_fun hs fun x _ ↦ ((ρ (f x)).map_comp_continuousLinearMap (f' x) b).symm
 
 /-- Integrable against a Jacobian: on a measurable `s` on which `Ψ` is injective with
 derivative `Ψ'` and `Ψ '' s` has finite measure, a function a.e. equal to `|det Ψ'| • G` with `G`

@@ -90,7 +90,7 @@ theorem isOrientationOn_univ : Manifold.IsOrientationOn 𝓘(ℝ, ℝ) (fun _ : 
   fun x₀ => continuousOn_const.congr fun x _ => by rw [tangentCoordChange_eq]
 
 /-- The density `dσ` against `o`. -/
-abbrev ρ : Π x : X, (Fin (0 + 1) → TangentSpace 𝓘(ℝ, ℝ) x) → ℝ :=
+abbrev ρ : Π x : X, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, ℝ) x) ℝ (Fin (0 + 1)) :=
   DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ o) (DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ)
 
 theorem writtenInExtChartAt_comp_c (x : X) (f : ℝ → ℝ) :
@@ -114,9 +114,10 @@ theorem ρ_apply (p : X) : ρ p ![b 0] = b 0 * deriv φ (c p) := by
   have hmd : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p :=
     (g.contMDiff p).mdifferentiableAt (by simp)
   have h1 : ρ p ![b 0] = mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p (b 0) :=
-    (congrArg (· • DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ p ![b 0]) frameSign_o).trans
-      ((one_smul ℝ _).trans (DifferentialForm.extDeriv_zeroForm_apply 𝓘(ℝ, ℝ) ℝ (σ := ⇑σ) hmd
-        (b 0)))
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans
+      ((congrArg (· • DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ p ![b 0]) frameSign_o).trans
+        ((one_smul ℝ _).trans (DifferentialForm.extDeriv_zeroForm_apply 𝓘(ℝ, ℝ) ℝ (σ := ⇑σ)
+          hmd (b 0))))
   have h2 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p (b 0) =
       fderivWithin ℝ (writtenInExtChartAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) p fun x => φ (c x))
         (range 𝓘(ℝ, ℝ)) (extChartAt 𝓘(ℝ, ℝ) p p) (b 0) := by
@@ -128,7 +129,7 @@ theorem ρ_apply (p : X) : ρ p ![b 0] = b 0 * deriv φ (c p) := by
 /-- **The density of `dσ` in every chart** is `b 0 · φ'`. -/
 theorem chartDensity_eq (x₀ : X) :
     Manifold.chartDensity 𝓘(ℝ, ℝ) ρ x₀ = fun y => b 0 * deriv φ y :=
-  funext fun y => (congrArg (ρ _) (tangentCoordChange_comp_b x₀ _ _)).trans
+  funext fun y => (congrArg ⇑(ρ _) (tangentCoordChange_comp_b x₀ _ _)).trans
     ((ρ_apply _).trans (by rw [c_extChartAt_symm]))
 
 open Classical in
@@ -209,16 +210,14 @@ the second `b 0 · ∫_{[0, ∞)} φ' = -b 0 · φ 0`, both against `b.addHaar`,
 Lebesgue measure. -/
 theorem densityIntegral_extDeriv_ne_zero : Manifold.densityIntegral 𝓘(ℝ, ℝ) ρ ≠ 0 := by
   classical
-  have hρ := DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) (fun _ : X ↦ o)
-    (DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ)
   have hi : Manifold.DensityIntegrable 𝓘(ℝ, ℝ) ρ :=
-    (Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ) hρ isChartPartition).2
+    (Manifold.densityIntegrable_iff 𝓘(ℝ, ℝ) isChartPartition).2
       ⟨fun x _ => chartDensity_eq x ▸ integrable_density.integrableOn, Summable.of_finite⟩
   have hμ : (b.addHaar : Measure ℝ) = Measure.addHaarScalarFactor b.addHaar volume • volume :=
     Measure.isAddLeftInvariant_eq_smul _ _
   have hr : (0 : ℝ) < Measure.addHaarScalarFactor b.addHaar volume :=
     Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure _ _
-  rw [Manifold.densityIntegral_eq_tsum 𝓘(ℝ, ℝ) hρ hi isChartPartition,
+  rw [Manifold.densityIntegral_eq_tsum 𝓘(ℝ, ℝ) hi isChartPartition,
     Finset.tsum_subtype' s fun x => ∫ y in (extChartAt 𝓘(ℝ, ℝ) x).target ∩
       (extChartAt 𝓘(ℝ, ℝ) x).symm ⁻¹' P x, Manifold.chartDensity 𝓘(ℝ, ℝ) ρ x y ∂b.addHaar,
     s, Finset.sum_pair (by simp), piece_left, piece_right, chartDensity_eq, chartDensity_eq,

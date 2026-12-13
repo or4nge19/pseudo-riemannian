@@ -88,28 +88,27 @@ every `T` and every `h`; it is `s` times that integral. So the matter hypothesis
 `IsPseudoLeviCivitaConnection.action_stationary_iff` is satisfiable for every stress tensor. -/
 theorem hasDerivAt_densityIntegral_metricInner_sub_pseudoInnerSL
     (T h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    HasDerivAt (fun s : ℝ ↦ 2⁻¹ * Manifold.densityIntegral I (fun x b ↦
+    HasDerivAt (fun s : ℝ ↦ 2⁻¹ * Manifold.densityIntegral I (fun x ↦
         metricInner (((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x -
-            PseudoInnerProductSpace.pseudoInnerSL) (T x) *
-          Manifold.volumeDensity (n := k +
-            1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-            x b))
-      (2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) *
-        Manifold.volumeDensity (n := k +
-          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-          x b)) 0 := by
-  refine (hasDerivAt_mul_const (2⁻¹ * Manifold.densityIntegral I (fun x b ↦
-    metricInner (h x) (T x) * Manifold.volumeDensity (n := k + 1) I
-      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b))).congr_of_eventuallyEq
+            PseudoInnerProductSpace.pseudoInnerSL) (T x) •
+          Manifold.volumeDensity (n := k + 1) I
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x))
+      (2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) •
+        Manifold.volumeDensity (n := k + 1) I
+          (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x)) 0 := by
+  refine (hasDerivAt_mul_const (2⁻¹ * Manifold.densityIntegral I (fun x ↦
+    metricInner (h x) (T x) • Manifold.volumeDensity (n := k + 1) I
+      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x))).congr_of_eventuallyEq
     (Eventually.of_forall fun s ↦ ?_)
   beta_reduce
-  rw [mul_left_comm, ← smul_eq_mul s, ← Manifold.densityIntegral_const_smul I (fun x L b ↦ by
-    rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm])]
+  rw [mul_left_comm, ← smul_eq_mul s, ← Manifold.densityIntegral_const_smul I]
   congr 2
-  funext x b
+  funext x
+  rw [Pi.smul_apply, smul_smul]
+  congr 1
   rw [metricInner_comm, metricInner_sub_right, metricInner_add_right, metricInner_smul_right,
-    coe_flatEquiv, metricInner_comm (T x) (h x), Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
+    coe_flatEquiv, metricInner_comm (T x) (h x)]
   ring
 
 end PseudoRiemannian
@@ -209,7 +208,7 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
             ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
               TangentSpace I x →L[ℝ] ℝ) +
               s • h x)
-          (2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b)) 0) :
+          (2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)) 0) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       IsCompact K → (∀ x ∉ K, h x = 0) →
@@ -222,25 +221,21 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
             2 * κ * Smatter (gs s).pseudoInner) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ κ T := by
   have : IsManifold I (((2 : ℕ) : ℕ∞ω) + 1) M := IsManifold.of_le (n := 3) (by norm_num)
-  have hlaw (f : M → ℝ) :
-      ∀ x (L : E →L[ℝ] E) b, f x * dvol x (⇑L ∘ b) = |L.det| • (f x * dvol x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   -- `∫ ⟨h, κ T⟩ = κ ∫ ⟨h, T⟩`.
   have hκ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-      Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (κ • T x) * dvol x b) =
-        κ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b) := by
-    rw [← smul_eq_mul, ← Manifold.densityIntegral_const_smul I (hlaw _)]
+      Manifold.densityIntegral I (fun x ↦ metricInner (h x) (κ • T x) • dvol x) =
+        κ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x) := by
+    rw [← smul_eq_mul, ← Manifold.densityIntegral_const_smul I]
     congr 1
-    funext x b
-    simp only [Pi.smul_apply, smul_eq_mul, metricInner_smul_right]
-    ring
+    funext x
+    simp only [Pi.smul_apply, smul_smul, metricInner_smul_right]
   -- The first variation of the total action: Hilbert's, and the matter's by definition of `T`.
   have htot : ∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
@@ -254,16 +249,16 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
             2 * κ * Smatter (gs s).pseudoInner)
-          (-Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x +
+          (-Manifold.densityIntegral I (fun x ↦ metricInner (h x) (cov.einsteinTensor x +
               (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-                TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) * dvol x b) +
-            2 * κ * (2⁻¹ * Manifold.densityIntegral I (fun x b ↦
-              metricInner (h x) (T x) * dvol x b))) 0 := by
+                TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) • dvol x) +
+            2 * κ * (2⁻¹ * Manifold.densityIntegral I (fun x ↦
+              metricInner (h x) (T x) • dvol x))) 0 := by
     intro h K hh hsymm hK hhK gs covs _ hgs hcovs
     refine (hcov.hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two
       (k := k) hh hK hhK Λ gs hgs covs hcovs).add
@@ -275,10 +270,10 @@ theorem action_stationary_iff (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ :
     have hEq : ∀ h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ,
         ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
         ∀ K : Set M, IsCompact K → (∀ x ∉ K, h x = 0) →
-          Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (cov.einsteinTensor x +
+          Manifold.densityIntegral I (fun x ↦ metricInner (h x) (cov.einsteinTensor x +
             (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) * dvol x b) =
-          Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (κ • T x) * dvol x b) := by
+              TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) • dvol x) =
+          Manifold.densityIntegral I (fun x ↦ metricInner (h x) (κ • T x) • dvol x) := by
       intro h hh hsymm K hK hhK
       obtain ⟨gs, covs, hc, hgs, hLC⟩ :=
         exists_pseudoLeviCivitaConnection_family_add_smul_of_two hh hsymm hK hhK
@@ -323,7 +318,7 @@ theorem action_stationary_iff_of_ne_zero (hcov : cov.IsPseudoLeviCivitaConnectio
             ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm : TangentSpace I x →L[ℝ]
               TangentSpace I x →L[ℝ] ℝ) +
               s • h x)
-          (2⁻¹ * Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (T x) * dvol x b)) 0) :
+          (2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)) 0) :
     (∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) → (∀ x a b, h x a b = h x b a) →
       IsCompact K → (∀ x ∉ K, h x = 0) →
@@ -336,10 +331,10 @@ theorem action_stationary_iff_of_ne_zero (hcov : cov.IsPseudoLeviCivitaConnectio
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
+        HasDerivAt (fun s ↦ (2 * κ)⁻¹ * Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
             Smatter (gs s).pseudoInner) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ κ T := by
   have h2κ : 2 * κ ≠ 0 := mul_ne_zero two_ne_zero hκ
@@ -373,34 +368,32 @@ theorem action_stationary_vacuumEnergy_iff (hcov : cov.IsPseudoLeviCivitaConnect
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * Manifold.densityIntegral I (fun x b ↦
-              -ρ * Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b - -ρ * dvol x b))
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
+            2 * κ * Manifold.densityIntegral I (fun x ↦
+              -ρ • Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x - -ρ • dvol x))
           0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * ρ) 1 0 := by
-  have hlaw (f : M → ℝ) :
-      ∀ x (L : E →L[ℝ] E) b, f x * dvol x (⇑L ∘ b) = |L.det| • (f x * dvol x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% fun x : M ↦
       ((-ρ) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
     (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).const_smul_section (a := -ρ)
   refine (hcov.action_stationary_iff Λ κ hTc (fun x a b ↦ ?_)
-    (fun G ↦ Manifold.densityIntegral I (fun x b ↦
-      -ρ * Manifold.volumeDensity (n := k + 1) I G x b - -ρ * dvol x b))
+    (fun G ↦ Manifold.densityIntegral I (fun x ↦
+      -ρ • Manifold.volumeDensity (n := k + 1) I G x - -ρ • dvol x))
     fun h hh _ K hK hhK ↦ ?_).trans ?_
   · simp only [smul_apply, PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ), smul_eq_mul]
     rw [real_pseudoInner_comm b a]
   · refine (hasDerivAt_densityIntegral_sub_mul_volumeDensity_add_smul (k := k)
       (hh.of_le zero_le_two) hK hhK (f := fun _ ↦ -ρ) continuous_const).congr_deriv ?_
     rw [← smul_eq_mul (2⁻¹ : ℝ) (Manifold.densityIntegral I _),
-      ← Manifold.densityIntegral_const_smul I (hlaw _)]
+      ← Manifold.densityIntegral_const_smul I]
     congr 1
-    funext x b
-    simp only [Pi.smul_apply, smul_eq_mul]
+    funext x
+    simp only [Pi.smul_apply, smul_smul]
+    congr 1
     rw [metricInner_smul_right, metricInner_pseudoInnerSL]
     ring
   · exact (satisfiesEinstein_smul_pseudoInnerSL_iff (κ' := 1)).trans
@@ -423,10 +416,10 @@ theorem action_stationary_vacuum_iff (hcov : cov.IsPseudoLeviCivitaConnection) (
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b)) 0 0) ↔
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x)) 0 0) ↔
       PseudoRiemannian.SatisfiesEinstein I M Λ 1 0 := by
   simpa only [mul_zero, zero_mul, add_zero] using hcov.action_stationary_vacuumEnergy_iff Λ 0 0
 
@@ -450,12 +443,12 @@ theorem action_stationary_vacuumEnergy_iff_eq (hcov : cov.IsPseudoLeviCivitaConn
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * Manifold.densityIntegral I (fun x b ↦
-              -ρ * Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b - -ρ * dvol x b))
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
+            2 * κ * Manifold.densityIntegral I (fun x ↦
+              -ρ • Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x - -ρ • dvol x))
           0 0) ↔
       Λ + κ * ρ = Λ₀ :=
   (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).trans

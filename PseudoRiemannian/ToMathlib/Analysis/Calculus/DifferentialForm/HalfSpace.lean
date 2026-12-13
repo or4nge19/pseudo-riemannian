@@ -102,9 +102,13 @@ theorem setIntegral_extDeriv_halfSpace_eq (o : Orientation ℝ E (Fin (k + 1)))
   have hμv : bv.addHaar = Measure.map eA (volume.prod b₁.addHaar) := by
     rw [← hμ']
     exact (Basis.map_addHaar b' A).symm
+  have hρ : ∀ x c, Module.Density.ofOrientation o (extDeriv τ x).toAlternatingMap c =
+      o.frameSign c • extDeriv τ x c := fun x c ↦ Module.Density.ofOrientation_apply o _ c
+  simp only [← hρ]
   rw [← Module.Basis.setIntegral_addHaar_eq_of_abs_det
-    (ρ := fun x b ↦ o.frameSign b • extDeriv τ x b) (fun x L b ↦ o.frameSign_comp_smul _ b L) _ bv,
+    (ρ := fun x ↦ Module.Density.ofOrientation o (extDeriv τ x).toAlternatingMap) _ bv,
     hμv, hbv, setIntegral_map_equiv]
+  simp only [hρ]
   have hℓA' : ∀ q, ℓ (A q) = q.1 := hℓA
   have hpre : eA ⁻¹' {x | ℓ x < c} = Iio c ×ˢ univ := by
     ext q

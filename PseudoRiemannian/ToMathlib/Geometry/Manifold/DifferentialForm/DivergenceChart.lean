@@ -35,7 +35,7 @@ formula of O'Neill (Exercise 7.5, with 7.19 and 7.21). It identifies the functio
 ## Implementation notes
 
 The orientation field `o` is arbitrary: no orientation of `M` is asked. The chart formula needs
-the `|det|` law of `μ` and differentiability of the chart density and of `X` at the point.
+differentiability of the chart density and of `X` at the point.
 
 ## References
 
@@ -122,8 +122,7 @@ local notation "𝐞" => finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k
 reads at the chart image of `y` as $i_{\hat X}$ of `o.frameSign e • det_e ⊗ m`, `m` the chart
 density of `μ`. -/
 theorem DifferentialForm.chartRepr_curryLeft_ofDensity_ite [IsManifold I 1 M]
-    {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     (X : Π x : M, TangentSpace I x) (o : Orientation ℝ E (Fin (k + 1))) {x₀ y : M}
     (hy : y ∈ (extChartAt I x₀).source) :
     DifferentialForm.chartRepr I (fun x ↦ curryLeft (E := E) (F := W)
@@ -134,15 +133,14 @@ theorem DifferentialForm.chartRepr_curryLeft_ofDensity_ite [IsManifold I 1 M]
         ).curryLeft (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x₀).symm X (range I)
           (extChartAt I x₀ y)) :=
   (DifferentialForm.chartRepr_curryLeft_extChartAt I _ X hy).trans
-    (congrArg₂ (fun f u ↦ curryLeft f u) ((DifferentialForm.chartRepr_ofDensity_ite I hμ o
+    (congrArg₂ (fun f u ↦ curryLeft f u) ((DifferentialForm.chartRepr_ofDensity_ite I o
       hy).trans (ext fun _ ↦ (mul_smul _ _ _).symm)) rfl)
 
 /-- Carried from `x₀`, the chart representative of the contraction of `X` with the twisted top
 form of `μ` is `w ↦ i_{X̂ w} (o.frameSign e • det_e ⊗ m w)` on a neighbourhood of `z` within
 `range I`. -/
 theorem DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq [IsManifold I 1 M]
-    {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     (X : Π x : M, TangentSpace I x) (o : Orientation ℝ E (Fin (k + 1))) {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target) :
     DifferentialForm.chartRepr I (fun x ↦ curryLeft (E := E) (F := W)
@@ -153,7 +151,7 @@ theorem DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq [IsManifold 
           (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x₀).symm X (range I) w) :=
   eventually_of_mem (extChartAt_target_mem_nhdsWithin_of_mem hz) fun _ hw ↦
     (congrArg _ ((extChartAt I x₀).right_inv hw).symm).trans
-      ((DifferentialForm.chartRepr_curryLeft_ofDensity_ite I hμ X o
+      ((DifferentialForm.chartRepr_curryLeft_ofDensity_ite I X o
         ((extChartAt I x₀).map_target hw)).trans
         (congrArg (fun w ↦ ((o.frameSign 𝐞 • 𝐞.detCLM).smulRight
           (Manifold.chartDensity I μ x₀ w)).curryLeft
@@ -162,9 +160,9 @@ theorem DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq [IsManifold 
 
 omit [NormedAddCommGroup W] [NormedSpace ℝ W] in
 /-- At its own centre a chart reads a density on the model basis: the chart transition is the
-identity there. No `|det|` law. -/
-theorem Manifold.chartDensity_extChartAt_self [IsManifold I 1 M]
-    (ρ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W) (x : M) :
+identity there. -/
+theorem Manifold.chartDensity_extChartAt_self [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))) (x : M) :
     Manifold.chartDensity I ρ x (extChartAt I x x) = ρ x 𝐞 := by
   rw [Manifold.chartDensity, (extChartAt I x).left_inv (mem_extChartAt_source x)]
   exact congrArg (ρ x) (funext fun _ ↦ tangentCoordChange_self (mem_extChartAt_source x) :
@@ -177,8 +175,7 @@ metric): in the chart at `x₀`, at every point `z` of the target, the chart den
 `d̃ (i_X μ)` is `D m (X̂ z) + tr (D X̂) • m z`, `m` the chart density of `μ` and `X̂` the chart
 representative of `X`, for every orientation field `o`. -/
 theorem DifferentialForm.chartDensity_divergence
-    {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} (o : M → Orientation ℝ E (Fin (k + 1))) {x₀ : M} {z : E}
     (hz : z ∈ (extChartAt I x₀).target)
     (hμd : DifferentiableWithinAt ℝ (Manifold.chartDensity I μ x₀) (range I) z)
@@ -194,7 +191,7 @@ theorem DifferentialForm.chartDensity_divergence
           (range I) z) • Manifold.chartDensity I μ x₀ z := by
   have : IsManifold I (minSmoothness ℝ 2) M := .of_le (n := 2) (by simp)
   have hzr : z ∈ range I := extChartAt_target_subset_range x₀ hz
-  have heq := DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq I hμ X (o x₀) hz
+  have heq := DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq I (μ := μ) X (o x₀) hz
   have hXd := (differentiableWithinAt_mpullbackWithin_extChartAt_symm_iff hz).2 hX
   refine (DifferentialForm.chartDensity_twistedExtDeriv I
     (DifferentialForm.curryLeft_ofDensity_neg I μ X) o x₀ (o x₀) hz).trans
@@ -211,14 +208,13 @@ theorem DifferentialForm.chartDensity_divergence
 /-- The oriented density of `d̃ (i_X μ)` at `x` is `c • μ x` iff the chart formula at the centre
 of the chart at `x` is `c • μ x e`, for every orientation field `o` and any value space. -/
 theorem DifferentialForm.orientedDensity_divergence_eq_smul_iff
-    {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → W}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} (o : M → Orientation ℝ E (Fin (k + 1))) {x : M}
     (hμd : DifferentiableWithinAt ℝ (Manifold.chartDensity I μ x) (range I) (extChartAt I x x))
     (hX : MDifferentiableAt I (I.prod 𝓘(ℝ, E)) (fun y ↦ TotalSpace.mk' E y (X y)) x) (c : ℝ) :
     DifferentialForm.orientedDensity I o (fun y ↦ DifferentialForm.twistedExtDeriv I
         (fun y o' ↦ curryLeft (E := E) (F := W) (DifferentialForm.ofDensity I μ y o') (X y))
-          y (o y)) x = (fun b ↦ c • μ x b) ↔
+          y (o y)) x = c • μ x ↔
       fderivWithin ℝ (Manifold.chartDensity I μ x) (range I) (extChartAt I x x)
           (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (X ·) (range I)
             (extChartAt I x x)) +
@@ -226,39 +222,29 @@ theorem DifferentialForm.orientedDensity_divergence_eq_smul_iff
           (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (X ·) (range I))
           (range I) (extChartAt I x x)) • Manifold.chartDensity I μ x (extChartAt I x x) =
         c • μ x 𝐞 := by
-  rw [← DifferentialForm.chartDensity_divergence I hμ o (mem_extChartAt_target x) hμd
+  rw [← DifferentialForm.chartDensity_divergence I o (mem_extChartAt_target x) hμd
     (by rwa [extChartAt_to_inv]), Manifold.chartDensity_extChartAt_self]
-  refine ⟨fun h ↦ congrFun h 𝐞, fun h ↦ funext fun b ↦ ?_⟩
-  calc DifferentialForm.orientedDensity I o _ x b
-      = DifferentialForm.orientedDensity I o _ x
-          (⇑(LinearMap.toContinuousLinearMap (𝐞.constr (M' := E) ℝ b)) ∘ 𝐞) :=
-        congrArg _ (funext fun i ↦ 𝐞.constr_basis ℝ b i).symm
-    _ = |(LinearMap.toContinuousLinearMap (𝐞.constr (M' := E) ℝ b)).det| • (c • μ x 𝐞) :=
-        (DifferentialForm.orientedDensity_comp I o _ x _ 𝐞).trans (congrArg _ h)
-    _ = c • μ x b := by
-        rw [smul_comm, ← hμ x _ 𝐞]
-        exact congrArg (fun v ↦ c • μ x v) (funext fun i ↦ 𝐞.constr_basis ℝ b i)
+  exact Module.Density.ext_basis_iff (V := TangentSpace I x) 𝐞
 
 /-- At a point where a real density `μ` does not vanish on the model basis,
 `d̃ (i_X μ) = div • μ` at `x`, with `div` the chart formula at the centre divided by `μ x e`. -/
 theorem DifferentialForm.orientedDensity_divergence_eq_div_smul
-    {μ : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b)
+    {μ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1))}
     {X : Π x : M, TangentSpace I x} (o : M → Orientation ℝ E (Fin (k + 1))) {x : M}
     (hμd : DifferentiableWithinAt ℝ (Manifold.chartDensity I μ x) (range I) (extChartAt I x x))
     (hX : MDifferentiableAt I (I.prod 𝓘(ℝ, E)) (fun y ↦ TotalSpace.mk' E y (X y)) x)
     (hμx : μ x 𝐞 ≠ 0) :
     DifferentialForm.orientedDensity I o (fun y ↦ DifferentialForm.twistedExtDeriv I
         (fun y o' ↦ curryLeft (E := E) (F := ℝ) (DifferentialForm.ofDensity I μ y o') (X y))
-          y (o y)) x = fun b ↦
+          y (o y)) x =
       ((fderivWithin ℝ (Manifold.chartDensity I μ x) (range I) (extChartAt I x x)
           (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (X ·) (range I)
             (extChartAt I x x)) +
         LinearMap.trace ℝ E (fderivWithin ℝ
           (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (X ·) (range I))
           (range I) (extChartAt I x x)) • Manifold.chartDensity I μ x (extChartAt I x x)) /
-        μ x 𝐞) • μ x b :=
-  (DifferentialForm.orientedDensity_divergence_eq_smul_iff I hμ o hμd hX _).2
+        μ x 𝐞) • μ x :=
+  (DifferentialForm.orientedDensity_divergence_eq_smul_iff I o hμd hX _).2
     (div_mul_cancel₀ _ hμx).symm
 
 end DivergenceChart

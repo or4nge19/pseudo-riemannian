@@ -15,10 +15,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Dens
 # The volume density of a field of bilinear forms
 
 A field `g` of bilinear forms on the tangent spaces of `M`, of any signature, has the *volume
-density* `b ↦ √|det (g x (b i) (b j))|` on tangent frames. It obeys the `|det|` law, so it is a
-density in the sense of `Manifold.densityIntegral`, the frame reading of the volume element of
-a metric (O'Neill 7.19). This file computes it on special frames and proves that its chart
-density is as regular as `g`.
+density* `Module.Density.ofBilin (g x)` at every point, `b ↦ √|det (g x (b i) (b j))|` on tangent
+frames: a density field in the sense of `Manifold.densityIntegral`, the frame reading of the
+volume element of a metric (O'Neill 7.19). This file computes it on special frames and proves
+that its chart density is as regular as `g` at the points where `g` is nondegenerate.
 
 ## Main definitions
 
@@ -26,12 +26,12 @@ density is as regular as `g`.
 
 ## Main statements
 
-* `Manifold.volumeDensity_comp`: the `|det|` law, through the Gram identity
-  `Manifold.volumeDensity_eq_abs_det_mul`.
+* `Manifold.volumeDensity_eq_abs_det_mul`: the Gram identity on the model basis.
 * `Manifold.volumeDensity_ne_zero_iff`: it is nonzero on `b` iff `b` is linearly independent and
   `g x` is nondegenerate; `Manifold.volumeDensity_pos` for a Riemannian metric.
 * `Manifold.volumeDensity_eq_one`: it is `1` on an orthonormal frame of any signature.
-* `Manifold.volumeDensity_pullback`: it is natural under fibrewise maps, in particular isometries.
+* `Manifold.volumeDensity_pullback`: its pullback along a fibrewise map is the volume density of
+  the pulled-back form; in particular isometries preserve it.
 * `Manifold.continuousWithinAt_chartDensity_volumeDensity`,
   `Manifold.contDiffWithinAt_chartDensity_volumeDensity`: its chart density at the chart centre is
   continuous for `g` continuous, and `C^k`, `k = ω` included, for `g` of class `C^k` and
@@ -39,10 +39,12 @@ density is as regular as `g`.
 
 ## Implementation notes
 
-No symmetry, nondegeneracy or sign of `g` is asked for the `|det|` law: the Gram identity uses
-none. Smoothness of the chart density asks nondegeneracy at the point, as `√|·|` is not
-differentiable at `0`; only `IsManifold I 1 M` is asked, the section predicate being read in the
-trivialization at the point.
+No symmetry, nondegeneracy or sign of `g` is asked: the Gram identity uses none. The frame
+values need a basis of the tangent space indexed by `Fin n`, as under `[FiniteDimensional ℝ E]`
+and `[Fact (finrank ℝ E = n)]`, off which the density is `0`. Smoothness of the chart density
+asks nondegeneracy at the point, as `√|·|` is not differentiable at `0` (the smooth field
+`t dx²` on `ℝ` has volume density `√|t|`); only `IsManifold I 1 M` is asked, the section
+predicate being read in the trivialization at the point.
 
 ## References
 
@@ -63,17 +65,31 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ}
 
-/-- The *volume density* of a field of bilinear forms of any signature: on a tangent frame `b`,
-`√|det (g x (b i) (b j))|`. No symmetry or nondegeneracy is asked. -/
-def Manifold.volumeDensity (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    Π x : M, (Fin n → TangentSpace I x) → ℝ :=
-  fun x b ↦ √|(Matrix.of fun i j ↦ g x (b i) (b j)).det|
+/-- The *volume density* of a field of bilinear forms of any signature: at `x`, the volume
+density `Module.Density.ofBilin` of `g x`, `b ↦ √|det (g x (b i) (b j))|` on tangent frames
+(`Manifold.volumeDensity_apply`). No symmetry or nondegeneracy is asked. -/
+def Manifold.volumeDensity (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (x : M) : Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) :=
+  Module.Density.ofBilin (g x).toLinearMap₁₂
+
+/-- On a tangent frame `b`, the volume density is `√|det (g x (b i) (b j))|`, once the tangent
+space has a basis indexed by `Fin n` (in particular under `[FiniteDimensional ℝ E]` and
+`[Fact (finrank ℝ E = n)]`); otherwise it is `0`. -/
+@[simp]
+theorem Manifold.volumeDensity_apply
+    (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
+    [Nonempty (Basis (Fin n) ℝ (TangentSpace I x))] (b : Fin n → TangentSpace I x) :
+    Manifold.volumeDensity I g x b = √|(Matrix.of fun i j ↦ g x (b i) (b j)).det| :=
+  Module.Density.ofBilin_apply _ b
 
 /-- The volume density is nonnegative. -/
 theorem Manifold.volumeDensity_nonneg
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
-    (b : Fin n → TangentSpace I x) : 0 ≤ Manifold.volumeDensity I g x b :=
-  Real.sqrt_nonneg _
+    (b : Fin n → TangentSpace I x) : 0 ≤ Manifold.volumeDensity I g x b := by
+  rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace I x)) with h | h
+  · rw [Module.Density.apply_eq_zero_of_isEmpty]
+  · rw [Manifold.volumeDensity, Module.Density.ofBilin_apply]
+    exact Real.sqrt_nonneg _
 
 /-- The Gram identity: on a frame `b`, the volume density is `|det_e b|` times `√|det G|`, where
 `G` is the matrix of `g x` on the model basis `e`. -/
@@ -83,30 +99,13 @@ theorem Manifold.volumeDensity_eq_abs_det_mul [FiniteDimensional ℝ E] [Fact (f
       |(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).det b| *
         √|(LinearMap.toMatrix₂ (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
           (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) (g x).toLinearMap₁₂).det| :=
-  (congrArg (fun t : ℝ ↦ √|t|) (LinearMap.det_of_apply_eq (g x).toLinearMap₁₂
-    (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-    (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b b)).trans (by
-      rw [mul_right_comm, abs_mul, Real.sqrt_mul (abs_nonneg _), abs_mul_self,
-        Real.sqrt_mul_self_eq_abs]
-      rfl)
-
-/-- The volume density of every field of bilinear forms obeys the `|det|` law: the Gram matrix of
-`L ∘ b` is `Pᵀ G P`. No finite dimension is asked: off it `n = 0` and `det = 1`. -/
-theorem Manifold.volumeDensity_comp [Fact (finrank ℝ E = n)]
-    (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) (L : E →L[ℝ] E)
-    (b : Fin n → E) :
-    Manifold.volumeDensity I g x (⇑L ∘ b) = |L.det| • Manifold.volumeDensity I g x b := by
-  by_cases hE : FiniteDimensional ℝ E
-  · exact (congrArg (fun t : ℝ ↦ √|t|) (LinearMap.det_of_apply_comp (g x).toLinearMap₁₂
+  (Manifold.volumeDensity_apply I g x b).trans
+    ((congrArg (fun t : ℝ ↦ √|t|) (LinearMap.det_of_apply_eq (g x).toLinearMap₁₂
       (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) (L : E →ₗ[ℝ] E) (L : E →ₗ[ℝ] E)
-        b b)).trans (by
-      rw [abs_mul, Real.sqrt_mul (abs_nonneg _), abs_mul_self, Real.sqrt_mul_self_eq_abs,
-        smul_eq_mul]
-      rfl)
-  · obtain rfl : n = 0 := (Fact.out : finrank ℝ E = n).symm.trans (finrank_of_not_finite hE)
-    rw [ContinuousLinearMap.det, LinearMap.det_eq_one_of_not_module_finite hE, abs_one, one_smul]
-    exact congrArg (Manifold.volumeDensity I g x) (Subsingleton.elim _ _)
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b b)).trans (by
+        rw [mul_right_comm, abs_mul, Real.sqrt_mul (abs_nonneg _), abs_mul_self,
+          Real.sqrt_mul_self_eq_abs]
+        rfl))
 
 /-- The volume density is nonzero on `b` exactly when `b` is linearly independent and `g x` is
 nondegenerate. -/
@@ -126,7 +125,8 @@ theorem Manifold.volumeDensity_ne_zero_iff [FiniteDimensional ℝ E] [Fact (finr
 /-- On an orthogonal frame the volume density is `√|∏ g (b i) (b i)|`. -/
 theorem Manifold.volumeDensity_eq_sqrt_prod
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
-    (b : Fin n → TangentSpace I x) (hb : ∀ i j, i ≠ j → g x (b i) (b j) = 0) :
+    [Nonempty (Basis (Fin n) ℝ (TangentSpace I x))] (b : Fin n → TangentSpace I x)
+    (hb : ∀ i j, i ≠ j → g x (b i) (b j) = 0) :
     Manifold.volumeDensity I g x b = √|∏ i, g x (b i) (b i)| := by
   have hdiag : (Matrix.of fun i j ↦ g x (b i) (b j)) = Matrix.diagonal fun i ↦ g x (b i) (b i) :=
     Matrix.ext fun i j ↦ by
@@ -134,40 +134,36 @@ theorem Manifold.volumeDensity_eq_sqrt_prod
       · subst h
         simp
       · simp [Matrix.diagonal_apply_ne _ h, hb i j h]
-  unfold Manifold.volumeDensity
-  rw [hdiag, Matrix.det_diagonal]
+  rw [Manifold.volumeDensity_apply, hdiag, Matrix.det_diagonal]
 
 /-- An orthonormal frame of any signature (`g (b i) (b j) = ε i δ_ij`, `|ε i| = 1`) has volume
 `1`. -/
 theorem Manifold.volumeDensity_eq_one
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
-    (b : Fin n → TangentSpace I x) (ε : Fin n → ℝ)
+    [Nonempty (Basis (Fin n) ℝ (TangentSpace I x))] (b : Fin n → TangentSpace I x)
+    (ε : Fin n → ℝ)
     (hb : ∀ i j, g x (b i) (b j) = if i = j then ε i else 0) (hε : ∀ i, |ε i| = 1) :
     Manifold.volumeDensity I g x b = 1 := by
   rw [Manifold.volumeDensity_eq_sqrt_prod I g x b fun i j h ↦ by rw [hb, ite_eq_right h]]
   simp [hb, Finset.abs_prod, hε]
 
-/-- On the image frame `D x ∘ b` the volume density of `g` is the volume density of any field
-`g'` with `g' x u w = g (f x) (D x u) (D x w)`; at `D = mfderiv f`, an isometry carries volume
-densities to volume densities. -/
+/-- The volume density is natural: its pullback along a fibrewise linear map `D x` is the volume
+density of any field `g'` with `g' x u w = g (f x) (D x u) (D x w)`; at `D = mfderiv f`, an
+isometry carries volume densities to volume densities. The target tangent space is asked to have
+a basis indexed by `Fin n`; the source need not. -/
 theorem Manifold.volumeDensity_pullback {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {H' : Type*} [TopologicalSpace H'] (J : ModelWithCorners ℝ E' H')
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
     (g : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ) {f : M → N}
     (D : Π x : M, TangentSpace I x →L[ℝ] TangentSpace J (f x))
     (g' : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) {x : M}
-    (hg : ∀ u w : TangentSpace I x, g (f x) (D x u) (D x w) = g' x u w)
-    (b : Fin n → TangentSpace I x) :
-    Manifold.volumeDensity J g (f x) (⇑(D x) ∘ b) = Manifold.volumeDensity I g' x b := by
-  simp only [Manifold.volumeDensity, Function.comp_apply, hg]
-
-/-- A function times a density, `x b ↦ μ x b • f x`, keeps the `|det|` law of `μ`. -/
-theorem Manifold.smul_density_comp {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {μ : Π x : M, (Fin n → TangentSpace I x) → ℝ}
-    (hμ : ∀ x (L : E →L[ℝ] E) b, μ x (⇑L ∘ b) = |L.det| • μ x b) (f : M → W) (x : M)
-    (L : E →L[ℝ] E) (b : Fin n → E) :
-    μ x (⇑L ∘ b) • f x = |L.det| • (μ x b • f x) := by
-  rw [hμ, smul_assoc]
+    [Nonempty (Basis (Fin n) ℝ (TangentSpace J (f x)))]
+    (hg : ∀ u w : TangentSpace I x, g (f x) (D x u) (D x w) = g' x u w) :
+    (Manifold.volumeDensity (n := n) J g (f x)).comap
+        (D x : TangentSpace I x →ₗ[ℝ] TangentSpace J (f x)) =
+      Manifold.volumeDensity I g' x := by
+  rw [Manifold.volumeDensity, Manifold.volumeDensity, ← Module.Density.ofBilin_compl₁₂]
+  exact congrArg Module.Density.ofBilin (LinearMap.ext₂ hg)
 
 /-- For a Riemannian metric on `TM`, with no continuity asked, the volume density is positive on
 every basis. -/
@@ -190,7 +186,7 @@ theorem Manifold.chartDensity_volumeDensity_eq [IsManifold I 1 M] [FiniteDimensi
           ⟨(extChartAt I x).symm z, g ((extChartAt I x).symm z)⟩).2
             (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) i)
             (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
-  simp only [Manifold.chartDensity, Manifold.volumeDensity,
+  simp only [Manifold.chartDensity, Manifold.volumeDensity_apply,
     TangentBundle.bilin_trivializationAt_apply
       (extChartAt_source I x ▸ (extChartAt I x).map_target hz)]
   rfl
@@ -237,9 +233,11 @@ theorem Manifold.contDiffWithinAt_chartDensity_volumeDensity [IsManifold I 1 M]
     rw [extChartAt_to_inv x]
     simp only [TangentBundle.bilin_trivializationAt_apply (mem_chart_source H x),
       tangentCoordChange_self (mem_extChartAt_source x)]
-    exact abs_pos.1 (Real.sqrt_ne_zero'.1 ((Manifold.volumeDensity_ne_zero_iff I g x
+    have h0 := (Manifold.volumeDensity_ne_zero_iff I g x
       (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))).2
-        ⟨(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).linearIndependent, hnd⟩))
+        ⟨(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).linearIndependent, hnd⟩
+    exact abs_pos.1 (Real.sqrt_ne_zero'.1
+      (ne_of_eq_of_ne (Manifold.volumeDensity_apply I g x _).symm h0))
   exact (((ContDiffWithinAt.matrix_det (A := fun z ↦ Matrix.of fun i j ↦
       (trivializationAt (E →L[ℝ] E →L[ℝ] ℝ)
         (fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) x
