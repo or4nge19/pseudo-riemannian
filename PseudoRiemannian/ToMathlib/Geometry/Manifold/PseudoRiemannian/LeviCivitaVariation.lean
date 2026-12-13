@@ -582,8 +582,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The _first variation of the Levi-Civita connection_ along a family `gs` of `C¹` metrics, given
 as data: the derivative at `s = 0` of the difference `∇ˢ - ∇⁰` at `x` of the Levi-Civita
 connections `pseudoLeviCivitaConnection` of `gs s` and `gs 0`, in the slot order of
-`CovariantDerivative.difference`: `leviCivitaVariation gs x Y X = d/ds (∇ˢ_X Y - ∇⁰_X Y)` at
-`s = 0`. As for `deriv`, it is `0` where the family is not differentiable. Along `g + s h` it is
+`CovariantDerivative.difference`. Where `s ↦ ∇ˢ - ∇⁰` at `x` is differentiable at `s = 0`,
+`leviCivitaVariation gs x Y X = d/ds (∇ˢ_X Y - ∇⁰_X Y)` there; otherwise it is `0`, as for
+`deriv`, even if some components are differentiable. Along `g + s h` it is
 the Koszul tensor of `h` (Besse, 1.174(a);
 `CovariantDerivative.IsPseudoLeviCivitaConnection.leviCivitaVariation_eq_koszulTensor`). -/
 noncomputable def leviCivitaVariation

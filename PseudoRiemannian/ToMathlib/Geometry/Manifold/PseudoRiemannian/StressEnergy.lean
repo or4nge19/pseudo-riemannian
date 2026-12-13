@@ -470,7 +470,7 @@ theorem SatisfiesEinstein.cov_self_eq_zero_of_dust {ρ : M → ℝ} {U : Π x : 
 
 /-- Einstein's equation imposes the Klein–Gordon equation `□φ = V'(φ)` on a scalar-field
 source, wherever `dφ ≠ 0`. That hypothesis is forced: flat space with `φ ≡ 0`, `V(φ) = φ`
-satisfies every other hypothesis, at every coupling, and `□φ = 0 ≠ 1 = V'(φ)`
+satisfies every other hypothesis, at every nonzero coupling, and `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
 theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
     (h : SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)

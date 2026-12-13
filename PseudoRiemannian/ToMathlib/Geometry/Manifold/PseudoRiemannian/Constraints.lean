@@ -169,6 +169,26 @@ theorem IsPseudoMetricCompatible.divergenceBilin_smul_pseudoInnerSL_add_sub_mvfd
       mvfderiv_const]
   rw [htr.mvfderiv_eq, mvfderiv_const, hfun, divergenceBilin_add hg hSd, h0, zero_add, sub_zero]
 
+/-- For a metric connection, `K = f γ + p S`, with `f`, `p` constant and `S` trace-free near the
+point, has `div K - d (tr K) = κ ((p / κ) div S)` for every nonzero coupling `κ`: the momentum
+constraint with the completed current. -/
+theorem IsPseudoMetricCompatible.divergenceBilin_smul_add_smul_sub_mvfderiv_metricTrace
+    (hcov : cov.IsPseudoMetricCompatible) {κ : ℝ} (hκ : κ ≠ 0) (f p : ℝ)
+    {S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
+    (hSd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+      (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (S y)) x)
+    (hS : ∀ᶠ y in nhds x, metricTrace (S y) = 0) :
+    cov.divergenceBilin (fun y ↦ (f • pseudoInnerSL :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + p • S y) x -
+      mvfderiv I (fun y ↦ metricTrace ((f • pseudoInnerSL :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + p • S y)) x =
+      κ • ((p / κ) • cov.divergenceBilin S x) := by
+  have h := hcov.divergenceBilin_smul_pseudoInnerSL_add_sub_mvfderiv_metricTrace f (S := p • S)
+    (mdifferentiableAt_const.smul_section hSd)
+    (hS.mono fun y hy ↦ by rw [Pi.smul_apply, metricTrace_smul, hy, mul_zero])
+  simp only [Pi.smul_apply] at h
+  rw [h, divergenceBilin_const_smul p hSd, smul_smul, mul_div_cancel₀ p hκ]
+
 end Momentum
 
 end CovariantDerivative
@@ -196,6 +216,21 @@ theorem metricTrace_sq_sub_metricNormSq_smul_pseudoInnerSL_add (a : ℝ)
       Module.finrank ℝ V * ((Module.finrank ℝ V : ℝ) - 1) * a ^ 2 - metricNormSq S := by
   rw [metricNormSq_smul_pseudoInnerSL_add, metricTrace_add, metricTrace_smul_pseudoInnerSL, hS]
   ring
+
+/-- The Hamiltonian constraint of `K = a γ + p S`, `S` trace-free, holds with the completed energy
+density, for every value `s` of the scalar curvature, every connection and every nonzero
+coupling `κ`. -/
+theorem sub_metricNormSq_add_metricTrace_sq_smul_pseudoInnerSL_add_smul (s : ℝ) {κ : ℝ}
+    (hκ : κ ≠ 0) (a p Λ : ℝ) {S : V →L[ℝ] V →L[ℝ] ℝ} (hS : metricTrace S = 0) :
+    s - metricNormSq ((a • pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) + p • S) +
+      metricTrace ((a • pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) + p • S) ^ 2 =
+      2 * Λ + 2 * κ * ((s + Module.finrank ℝ V * ((Module.finrank ℝ V : ℝ) - 1) * a ^ 2 -
+        p ^ 2 * metricNormSq S - 2 * Λ) / (2 * κ)) := by
+  have h := metricTrace_sq_sub_metricNormSq_smul_pseudoInnerSL_add a (S := p • S)
+    (by rw [metricTrace_smul, hS, mul_zero])
+  rw [metricNormSq_smul] at h
+  field_simp
+  linear_combination h
 
 end PseudoInnerProductSpace
 
@@ -348,7 +383,7 @@ theorem satisfiesConstraints_smul_pseudoInnerSL_iff
 
 /-- Constraint completion of constant-mean-curvature data: for constants
 `f`, `p` and a differentiable trace-free field `S`, the data `K = f γ + p S` (mean curvature `n f`,
-trace-free part `p S`) satisfy the constraint equations exactly for the energy and momentum
+trace-free part `p S`) satisfy the constraint equations for the energy and momentum
 densities `ρ = (scal + n (n - 1) f² - p² |S|² - 2Λ) / (2κ)` and `j = (p / κ) div S`
 (`hamiltonianConstraint_smul_pseudoInnerSL_add`,
 `momentumConstraint_smul_pseudoInnerSL_add`). In dimension three with
@@ -367,18 +402,14 @@ theorem satisfiesConstraints_smul_pseudoInnerSL_add_smul
         Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) * f ^ 2 -
         p ^ 2 * metricNormSq (S x) - 2 * Λ) / (2 * κ))
       (fun x ↦ (p / κ) • (pseudoLeviCivitaConnection I M).divergenceBilin S x) := by
-  have hpS (x : M) : metricTrace ((p • S) x) = 0 := by
-    rw [Pi.smul_apply, metricTrace_smul, hS, mul_zero]
-  refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
-  · have h := hamiltonianConstraint_smul_pseudoInnerSL_add (I := I) (M := M) f (S := p • S) (hpS x)
-    simp only [Pi.smul_apply] at h
-    rw [h, metricNormSq_smul]
-    field_simp
-    ring
-  · have h := momentumConstraint_smul_pseudoInnerSL_add (I := I) f (S := p • S) (x := x)
-      (mdifferentiableAt_const.smul_section (hSd x)) (Filter.Eventually.of_forall hpS)
-    simp only [Pi.smul_apply] at h
-    rw [h, divergenceBilin_const_smul p (hSd x), smul_smul, mul_div_cancel₀ p hκ]
+  refine ⟨fun x ↦ ?_, fun x ↦ (isPseudoMetricCompatible_pseudoLeviCivitaConnection I
+    ).divergenceBilin_smul_add_smul_sub_mvfderiv_metricTrace hκ f p (hSd x)
+      (Filter.Eventually.of_forall hS)⟩
+  have h := sub_metricNormSq_add_metricTrace_sq_smul_pseudoInnerSL_add_smul (V := TangentSpace I x)
+    ((pseudoLeviCivitaConnection I M).scalarCurvature x) hκ f p Λ (hS x)
+  have hdim : (Module.finrank ℝ (TangentSpace I x) : ℝ) = Module.finrank ℝ E := rfl
+  rw [hdim] at h
+  exact h
 
 end Hamiltonian
 
