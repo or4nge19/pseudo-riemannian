@@ -530,6 +530,21 @@ theorem IsCausalCurveOn.subtypeVal {U : TopologicalSpace.Opens M} {γ : ℝ → 
       L ((NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1)) (mfderivWithin_subtypeVal_comp γ s t)
   exact (congrArg (· ∈ C.cone (γ t : M)) hv).mpr ht.2
 
+/-- A curve in an open subset that is causal in the manifold is causal for the restriction. -/
+theorem IsCausalCurveOn.of_subtypeVal {U : TopologicalSpace.Opens M} {γ : ℝ → U} {s : Set ℝ}
+    (h : C.IsCausalCurveOn (fun t ↦ (γ t : M)) s) : (C.restrict U).IsCausalCurveOn γ s := by
+  refine ⟨h.ordConnected, fun t ht ↦ ?_, ?_⟩
+  · obtain ⟨V, hV, K, hmaps, hlip⟩ := h.isLocallyLipschitzCurveOn t ht
+    refine ⟨V, hV, K, fun u hu ↦ ?_, hlip⟩
+    rw [TopologicalSpace.Opens.extChartAt_subtype_source]
+    exact hmaps hu
+  · filter_upwards [h.ae_mem_cone] with t ht
+    refine ⟨(ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff γ s t).1 ht.1, ?_⟩
+    have hv : (velocityWithin I (fun u ↦ (γ u : M)) s t).2 = (velocityWithin I γ s t).2 :=
+      congrArg (fun L : TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (γ t : M) ↦
+        L ((NormedSpace.fromTangentSpace (𝕜 := ℝ) t).symm 1)) (mfderivWithin_subtypeVal_comp γ s t)
+    exact (congrArg (· ∈ C.cone (γ t : M)) hv).mp ht.2
+
 /-- The intrinsic `<` of an open subset implies that of the manifold (O'Neill, p. 402). -/
 theorem CausalPrec.of_restrict {U : TopologicalSpace.Opens M} {p q : U}
     (h : (C.restrict U).CausalPrec p q) : C.CausalPrec p q := by

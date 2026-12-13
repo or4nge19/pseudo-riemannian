@@ -89,8 +89,10 @@ It is stated with O'Neill's
 `<` rather than `J`, so that a boundary point with empty chronological past, such as a point of
 `t = 0` in the half-plane `t ≥ 0` of Minkowski space, is not a bubble of itself. Chruściel–Grant
 state the absence of bubbles as `∂I^±(p, U) = ∂J^±(p, U)` on cylindrical neighbourhoods of a
-continuous metric, where both frontiers are Lipschitz graphs; the local form here is
-`ConeStructure.isCausallyPlain_iff_forall_nhds`.
+continuous metric, where both frontiers are Lipschitz graphs. Here plainness from short curves is
+`ConeStructure.isCausallyPlain_iff_forall_nhds`, plainness from an open cover is
+`ConeStructure.isCausallyPlain_of_forall_restrict`, and Lipschitz metrics are plain
+(`PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure_of_locallyLipschitz`).
 
 ## References
 

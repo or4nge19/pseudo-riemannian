@@ -14,17 +14,23 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
 /-!
 # Push-up
 
-A causally plain cone structure has no causal bubbles: every causal curve is a limit of timelike
-curves with either endpoint fixed. Together with the openness of `≪`, which holds for every cone
-structure, this is push-up, `p ≪ q ≤ r → p ≪ r` and `p ≤ q ≪ r → p ≪ r` (O'Neill, Corollary
+A causally plain cone structure has no causal bubbles: the end of every causal curve is a limit of
+the chronological future of its start, and its start a limit of the chronological past of its end.
+This controls the endpoints only, not the curves. Together with the openness of `≪`, which holds
+for every cone structure, this is push-up, `p ≪ q ≤ r → p ≪ r` and `p ≤ q ≪ r → p ≪ r` (O'Neill, Corollary
 14.1), and conversely push-up gives plainness wherever every point is a limit of its chronological
 future and past (Minguzzi, Theorem 2.8). From push-up follow O'Neill's Lemma 14.6,
 `int J⁺(A) = I⁺(A)` and `J⁺(A) ⊆ cl I⁺(A)`, and the horismos `E⁺(A) = J⁺(A) \ I⁺(A)`: it is
 achronal, it is `∂J⁺(A) ∩ J⁺(A)`, and it is `∂J⁺(A)` when `J⁺(A)` is closed.
 
-Plainness is local: it suffices that near every point the causal curves from the point end, and
-those to the point start, in the closure of its chronological future, resp. past
-(`isCausallyPlain_iff_forall_nhds`), which is what a regularity theorem proves in a chart. Every
+Plainness can be tested on short curves: it suffices that near every point the causal curves from
+the point end, and those to the point start, in the closure of its chronological future, resp.
+past, in the manifold (`isCausallyPlain_iff_forall_nhds`). The closures are those of the manifold,
+so this is endpoint approximation, not locality. The restriction-local statement is that
+plainness of the restrictions to the sets of an open cover gives plainness
+(`isCausallyPlain_of_forall_restrict`, Minguzzi, Theorem 2.8); its converse is not claimed here
+(Minguzzi proves it for strongly causal cone structures). Lipschitz metrics are causally plain
+(`PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure_of_locallyLipschitz`). Every
 constant cone structure with open cones of nonempty interior is causally plain
 (`const_isCausallyPlain`), so push-up holds in Minkowski space.
 
@@ -46,7 +52,10 @@ accumulation hypotheses, which hold at the interior points of a continuous cone 
 * `ConeStructure.isCausallyPlain_iff_trans`: causal plainness is push-up (Minguzzi, Theorem 2.8),
   without Minguzzi's closedness of the cones; `ConeStructure.isCausallyPlain_iff_causalLE` is
   Minguzzi's form of the condition, with the reflexive `J`.
-* `ConeStructure.isCausallyPlain_iff_forall_nhds`: plainness is local.
+* `ConeStructure.isCausallyPlain_iff_forall_nhds`: plainness from short curves, with the closures
+  taken in the manifold.
+* `ConeStructure.isCausallyPlain_of_forall_restrict`: plainness of the restrictions to an open
+  cover gives plainness (Minguzzi, Theorem 2.8, local to global).
 * `ConeStructure.const_isCausallyPlain`: constant cone structures are causally plain.
 * `ConeStructure.interior_causalFuture`,
   `ConeStructure.causalFuture_subset_closure_chronoFuture_iff`: O'Neill's Lemma 14.6, with the
@@ -408,10 +417,11 @@ theorem mem_closure_chronoFuture_of_forall_nhds
           isClosed_closure hu'
   exact (hs ⟨zero_le_one, le_rfl⟩).resolve_left one_ne_zero
 
-/-- **Causal plainness is local**: it holds iff every point has a neighbourhood in which the causal
-curves from the point end in the closure of its chronological future, and those to the point start
-in the closure of its chronological past. This is what a regularity theorem proves in a chart
-(Chruściel–Grant, Definition 1.16; Minguzzi, Theorem 2.6). -/
+/-- **Causal plainness from short curves**: it holds iff every point has a neighbourhood in which
+the causal curves from the point end in the closure of its chronological future, and those to the
+point start in the closure of its chronological past. The closures are those of the manifold, so
+this is endpoint approximation; the restriction-local statement is
+`isCausallyPlain_of_forall_restrict`. -/
 theorem isCausallyPlain_iff_forall_nhds :
     C.IsCausallyPlain ↔ (∀ x, ∃ U ∈ 𝓝 x, ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
       γ 0 = x → MapsTo γ (Icc 0 1) U → γ 1 ∈ closure (C.chronoFuture {x})) ∧
@@ -438,6 +448,32 @@ theorem isCausallyPlain_iff_forall_nhds :
   rw [reverse_chronoFuture]
   simpa using hloc _ hγ' (by simpa using hγ0)
     fun t ht ↦ hγU ⟨by linarith [ht.2], by linarith [ht.1]⟩
+
+/-- **Plainness from an open cover** (Minguzzi, Theorem 2.8, local to global): if every point has
+an open neighbourhood on which the restricted cone structure is causally plain, the cone structure
+is causally plain. -/
+theorem isCausallyPlain_of_forall_restrict
+    (h : ∀ x, ∃ U : TopologicalSpace.Opens M, x ∈ U ∧ (C.restrict U).IsCausallyPlain) :
+    C.IsCausallyPlain := by
+  have key : ∀ C' : ConeStructure I M,
+      (∀ x, ∃ U : TopologicalSpace.Opens M, x ∈ U ∧ (C'.restrict U).IsCausallyPlain) →
+        ∀ ⦃p q⦄, C'.CausalPrec p q → q ∈ closure (C'.chronoFuture {p}) := by
+    intro C' h' p q hpq
+    refine C'.mem_closure_chronoFuture_of_forall_nhds (fun x ↦ ?_) hpq
+    obtain ⟨U, hxU, hU⟩ := h' x
+    refine ⟨U, U.isOpen.mem_nhds hxU, fun γ hγ hγ0 hγU ↦ ?_⟩
+    have hmem : ∀ t : ℝ, γ (projIcc 0 1 zero_le_one t) ∈ U := fun t ↦
+      hγU (projIcc 0 1 zero_le_one t).2
+    have heq : EqOn γ (fun t ↦ ((⟨γ (projIcc 0 1 zero_le_one t), hmem t⟩ : U) : M)) (Icc 0 1) :=
+      fun t ht ↦ by simp [projIcc_of_mem _ ht]
+    have h₁ := hU.mem_closure_chronoFuture ⟨_, IsCausalCurveOn.of_subtypeVal (hγ.congr heq), rfl, rfl⟩
+    have h₂ := closure_mono (image_subset_iff.2 (chronoFuture_restrict_subset (C := C') _))
+      (image_closure_subset_closure_image continuous_subtype_val ⟨_, h₁, rfl⟩)
+    simpa [hγ0] using h₂
+  refine ⟨key C h, fun p q hpq ↦ ?_⟩
+  have h' := key C.reverse (fun x ↦ (h x).imp fun U hU ↦ ⟨hU.1, hU.2.reverse⟩)
+    (C.reverse_causalPrec_iff.2 hpq)
+  rwa [reverse_chronoFuture] at h'
 
 end PushUp
 
