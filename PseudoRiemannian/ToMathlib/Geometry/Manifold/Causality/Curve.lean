@@ -289,6 +289,20 @@ theorem isPastInextendibleIn_union_iff (ht : t ⊆ Ici b) (hbs : b ∈ s) :
     exact hbs
   rw [← isPastInextendibleIn_inter_Iic (Or.inl hbs), h, isPastInextendibleIn_inter_Iic hbs]
 
+/-- A curve without a limit in `D` along some map tending to the top of its parameter set is
+future inextendible in `D`. -/
+theorem isFutureInextendibleIn_of_tendsto {α : Type*} {l : Filter α} {u : α → s}
+    (hu : Tendsto u l atTop) (h : ∀ p ∈ D, ¬ Tendsto (fun a ↦ γ (u a)) l (𝓝 p)) :
+    IsFutureInextendibleIn D γ s :=
+  fun p hp hγ ↦ h p hp (hγ.comp hu)
+
+/-- A curve without a limit in `D` along some map tending to the bottom of its parameter set is
+past inextendible in `D`. -/
+theorem isPastInextendibleIn_of_tendsto {α : Type*} {l : Filter α} {u : α → s}
+    (hu : Tendsto u l atBot) (h : ∀ p ∈ D, ¬ Tendsto (fun a ↦ γ (u a)) l (𝓝 p)) :
+    IsPastInextendibleIn D γ s :=
+  fun p hp hγ ↦ h p hp (hγ.comp hu)
+
 /-- A curve sampled along parameters tending to `+∞` without a limit in `D` is future inextendible
 in `D`. -/
 theorem isFutureInextendibleIn_of_seq {u : ℕ → ℝ} (hus : ∀ n, u n ∈ s)

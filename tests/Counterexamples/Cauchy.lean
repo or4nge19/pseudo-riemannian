@@ -26,24 +26,33 @@ Cauchy hypersurface and satisfies the strict causal criterion, among them two ch
 related points (`isAchronal`, `isAcausal_of_forall_existsUnique`).
 
 **Causal plainness.** On the plane (time first) take the cones `x' ≥ 0`, `t' ≥ √|t| x'`: a
-continuous cone structure (`sqrtPlane_isContinuous`), not Lipschitz at `t = 0`, where the cone is the
-closed quadrant.
-Timelike curves have `t' > 0`, and the time function `2 sign(t) √|t|` grows along them at least as
+continuous cone structure (`sqrtPlane_isContinuous`), whose cone at `t = 0` is the closed quadrant.
+Timelike curves have `t' > 0`, and the function `2 sign(t) √|t|` grows along them at least as
 fast as `x`, so an inextendible timelike curve meets every time slice exactly once: every slice is a
 Cauchy hypersurface. Every point has a nonempty chronological past and future, and the plane is
 metrizable. The spatial line `t = 0` is an inextendible causal curve that never enters the
 chronological future of the slice `t = 1` and never meets it, so crossing
 (`IsCauchyHypersurface.eventually_mem_chronoFuture`) and O'Neill's Lemma 14.29
 (`IsCauchyHypersurface.exists_mem_of_isCausalCurveOn`) fail: the plane is not causally plain. This
-is a cone-structure form of Chruściel–Grant's bubbling metric (arXiv:1111.0400, Example 1.11).
+is a cone-structure form of Chruściel–Grant's bubbling metric (arXiv:1111.0400, Example 1.11). The
+slice `t = 1` is moreover acausal, so the line refutes the strict causal criterion for an acausal
+Cauchy hypersurface.
+
+**Timelike rays in strict crossing.** For the cone structure of the vertical ray `x' = 0, t' > 0`,
+causal curves are vertical and time bounds their chords, so the slice `t = 0` meets every
+inextendible causal curve at exactly one parameter; there is no timelike curve, and the vertical
+line never enters the empty chronological future of the slice.
 
 ## Main statements
 
 * `Counterexample.Cauchy.bot_isCauchyHypersurface_Ioo`, `bot_compl_empty_ne`, `bot_frontier_ne`,
   `strip_not_isAchronal`, `strip_forall_existsUnique`, `strip_not_isAcausal`: `hext` is forced.
-* `Counterexample.Cauchy.sqrtPlane_isContinuous`, `isCauchyHypersurface_slice`, `isCausalCurveOn_line`,
-  `chronoPast_chronoFuture_nonempty`, `not_eventually_mem_chronoFuture`, `not_exists_mem_slice`,
+* `Counterexample.Cauchy.sqrtPlane_isContinuous`, `isCauchyHypersurface_slice`,
+  `isAcausal_slice`, `isCausalCurveOn_line`, `chronoPast_chronoFuture_nonempty`,
+  `not_eventually_mem_chronoFuture`, `not_exists_mem_slice`, `not_forall_existsUnique_slice`,
   `not_isCausallyPlain`: causal plainness is forced.
+* `Counterexample.Cauchy.ray_forall_existsUnique`, `ray_not_eventually_mem_chronoFuture`: timelike
+  rays are forced in crossing for the strict causal criterion.
 -/
 
 @[expose] public section
@@ -115,32 +124,10 @@ theorem mem_sqrtCone {t : ℝ} {v : ℝ × ℝ} : v ∈ sqrtCone t ↔ 0 ≤ v.2
 
 theorem sqrtCone_blunt (t : ℝ) : (sqrtCone t).Blunt := fun h ↦ (mem_sqrtCone.1 h).2.2 rfl
 
-/-- The `√|t|` cone structure of the plane: a continuous cone field, not Lipschitz at `t = 0`. -/
+/-- The `√|t|` cone structure of the plane; it is continuous (`sqrtPlane_isContinuous`). -/
 def sqrtPlane : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) where
   cone p := sqrtCone p.1
   blunt p := sqrtCone_blunt p.1
-
-/-- The closed quadrant without `0`. -/
-def quadrant : ConvexCone ℝ (ℝ × ℝ) where
-  carrier := {v | 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v ≠ 0}
-  smul_mem' c hc v := by
-    rintro ⟨h1, h2, h3⟩
-    exact ⟨by simpa using mul_nonneg hc.le h1, by simpa using mul_nonneg hc.le h2,
-      smul_ne_zero hc.ne' h3⟩
-  add_mem' v := by
-    rintro ⟨hv1, hv2, hv3⟩ w ⟨hw1, hw2, hw3⟩
-    refine ⟨by simp only [Prod.fst_add]; linarith, by simp only [Prod.snd_add]; linarith,
-      fun h ↦ hv3 (Prod.ext ?_ ?_)⟩
-    · have h1 : v.1 + w.1 = 0 := by simpa using congrArg Prod.fst h
-      simp only [Prod.fst_zero]
-      linarith
-    · have h2 : v.2 + w.2 = 0 := by simpa using congrArg Prod.snd h
-      simp only [Prod.snd_zero]
-      linarith
-
-theorem mem_quadrant {v : ℝ × ℝ} : v ∈ quadrant ↔ 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v ≠ 0 := Iff.rfl
-
-theorem quadrant_blunt : quadrant.Blunt := fun h ↦ (mem_quadrant.1 h).2.2 rfl
 
 /-- The open half-plane `t' > 0`. -/
 def future : ConvexCone ℝ (ℝ × ℝ) where
@@ -156,9 +143,10 @@ theorem mem_future {v : ℝ × ℝ} : v ∈ future ↔ 0 < v.1 := Iff.rfl
 
 theorem future_blunt : future.Blunt := fun h ↦ lt_irrefl (0 : ℝ) (mem_future.1 h)
 
-theorem sqrtPlane_le_quadrant : sqrtPlane ≤ ConeStructure.const quadrant quadrant_blunt :=
-  ConeStructure.le_def.2 fun _ _ hv ↦
-    ⟨(mul_nonneg (Real.sqrt_nonneg _) hv.1).trans hv.2.1, hv.1, hv.2.2⟩
+/-- The cones of `sqrtPlane` lie in the closed quadrant, its cone at `t = 0`. -/
+theorem sqrtPlane_le_const : sqrtPlane ≤ ConeStructure.const (sqrtCone 0) (sqrtCone_blunt 0) :=
+  ConeStructure.le_def.2 fun _ _ hv ↦ mem_sqrtCone.2
+    ⟨hv.1, by simpa using (mul_nonneg (Real.sqrt_nonneg _) hv.1).trans hv.2.1, hv.2.2⟩
 
 /-- A vector interior to a cone of `sqrtPlane` has positive time component. -/
 theorem fst_pos_of_mem_interior {t : ℝ} {v : ℝ × ℝ} (hv : v ∈ interior (sqrtCone t : Set (ℝ × ℝ))) :
@@ -187,19 +175,28 @@ theorem fst_lt {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane.IsTimeli
 /-- Space does not decrease along a causal curve. -/
 theorem snd_le {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane.IsCausalCurveOn γ s) {a b : ℝ}
     (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : (γ a).2 ≤ (γ b).2 := by
-  have h := LimitCurve.mul_norm_sub_le_of_isCausalCurveOn quadrant_blunt le_rfl
-    (l := ContinuousLinearMap.snd ℝ ℝ ℝ) (fun v hv ↦ by simpa using hv.2.1) hab
-    ((hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc).mono_cone sqrtPlane_le_quadrant)
+  have h := LimitCurve.mul_norm_sub_le_of_isCausalCurveOn (sqrtCone_blunt 0) le_rfl
+    (l := ContinuousLinearMap.snd ℝ ℝ ℝ) (fun v hv ↦ by simpa using (mem_sqrtCone.1 hv).1) hab
+    ((hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc).mono_cone sqrtPlane_le_const)
+  simpa using h
+
+/-- Time does not decrease along a causal curve. -/
+theorem fst_le {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane.IsCausalCurveOn γ s) {a b : ℝ}
+    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : (γ a).1 ≤ (γ b).1 := by
+  have h := LimitCurve.mul_norm_sub_le_of_isCausalCurveOn (sqrtCone_blunt 0) le_rfl
+    (l := ContinuousLinearMap.fst ℝ ℝ ℝ) (fun v hv ↦ by simpa using (mem_sqrtCone.1 hv).2.1) hab
+    ((hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc).mono_cone sqrtPlane_le_const)
   simpa using h
 
 theorem fst_lt_of_chronoLT {p q : ℝ × ℝ} (h : sqrtPlane.ChronoLT p q) : p.1 < q.1 := by
   obtain ⟨γ, hγ, rfl, rfl⟩ := h
   exact fst_lt hγ ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_lt_one
 
-/-! #### The time function `2 sign(t) √|t|` -/
+/-! #### The comparison function `2 sign(t) √|t|` -/
 
-/-- The time function `2 sign(t) √|t|`: its derivative `1 / √|t|` bounds the slope `x' / t'` of
-the cones. -/
+/-- The comparison function `2 sign(t) √|t|`: off `t = 0` its derivative `1 / √|t|` bounds the
+slope `x' / t'` of the cones, so it grows along timelike curves at least as fast as `x`
+(`sqrtTime_sub_le`). It is constant along the causal line `t = 0`. -/
 def sqrtTime (t : ℝ) : ℝ := if 0 ≤ t then 2 * √t else -(2 * √(-t))
 
 theorem continuous_sqrtTime : Continuous sqrtTime :=
@@ -235,7 +232,7 @@ theorem hasDerivAt_sqrtTime {t : ℝ} (ht : t ≠ 0) : HasDerivAt sqrtTime (1 / 
     have : 0 < √t := Real.sqrt_pos.2 ht
     field_simp
 
-/-- On a convex set of times bounded away from `0`, the time function is Lipschitz. -/
+/-- On a convex set of times bounded away from `0`, the comparison function is Lipschitz. -/
 theorem lipschitzOnWith_sqrtTime {J : Set ℝ} (hJ : Convex ℝ J) {δ : ℝ} (hδ : 0 < δ)
     (hJδ : ∀ t ∈ J, δ ≤ |t|) : LipschitzOnWith (Real.toNNReal (1 / √δ)) sqrtTime J := by
   refine hJ.lipschitzOnWith_of_nnNorm_hasDerivWithin_le (f' := fun t ↦ 1 / √|t|)
@@ -246,8 +243,8 @@ theorem lipschitzOnWith_sqrtTime {J : Set ℝ} (hJ : Convex ℝ J) {δ : ℝ} (h
   gcongr
   exact hJδ t ht
 
-/-- Along a causal curve on `[a, b]` with times in a convex set bounded away from `0`, the time
-function grows at least as fast as space. -/
+/-- Along a causal curve on `[a, b]` with times in a convex set bounded away from `0`, the
+comparison function grows at least as fast as space. -/
 theorem sqrtTime_sub_le_of_mapsTo {γ : ℝ → ℝ × ℝ} {a b : ℝ} (hab : a ≤ b)
     (hγ : sqrtPlane.IsCausalCurveOn γ (Icc a b)) {J : Set ℝ} (hJ : Convex ℝ J) {δ : ℝ}
     (hδ : 0 < δ) (hJδ : ∀ t ∈ J, δ ≤ |t|) (hmaps : ∀ u ∈ Icc a b, (γ u).1 ∈ J) :
@@ -280,7 +277,7 @@ theorem sqrtTime_sub_le_of_mapsTo {γ : ℝ → ℝ × ℝ} {a b : ℝ} (hab : a
   rw [hac.integral_deriv_eq_sub] at hnonneg
   linarith
 
-/-- Along a timelike curve the time function grows at least as fast as space, across `t = 0`
+/-- Along a timelike curve the comparison function grows at least as fast as space, across `t = 0`
 too: each side is a limit of pieces bounded away from `0`. -/
 theorem sqrtTime_sub_le {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane.IsTimelikeCurveOn γ s)
     {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) :
@@ -340,7 +337,7 @@ theorem sqrtTime_sub_le {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane
   exact (hneg a ha m hms hm.1 hm0.le).trans (hpos m hms b hb hm.2 hm0.ge)
 
 /-- A future inextendible timelike curve reaches every time: otherwise its time is bounded and
-increasing, its space increasing and bounded by the time function, and it has a future
+increasing, its space increasing and bounded by the comparison function, and it has a future
 endpoint. -/
 theorem exists_lt_fst {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : sqrtPlane.IsTimelikeCurveOn γ s)
     (hi : IsFutureInextendibleOn γ s) (c : ℝ) : ∃ t ∈ s, c < (γ t).1 := by
@@ -646,39 +643,70 @@ theorem fst_le_one {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : strip.IsCausal
   rw [hcone] at hvel
   exact ConvexCone.notMem_bot hvel
 
-/-- **No causal curve of `strip` is future inextendible**: it stays over `t ≤ 1`, time increases
-and bounds its space, and it converges. -/
-theorem not_isFutureInextendibleOn_strip {γ : ℝ → ℝ × ℝ} {s : Set ℝ}
-    (hγ : strip.IsCausalCurveOn γ s) : ¬ IsFutureInextendibleOn γ s := fun hi ↦ by
+/-! ### Curves whose time bounds their chords -/
+
+/-- A curve whose chords are bounded by the increase of time, with time bounded above, has a
+future endpoint: time and time plus space increase and are bounded. -/
+theorem not_isFutureInextendibleOn_of_chord {γ : ℝ → ℝ × ℝ} {s : Set ℝ}
+    (hchord : ∀ u ∈ s, ∀ v ∈ s, u ≤ v → |(γ v).2 - (γ u).2| ≤ (γ v).1 - (γ u).1) {c : ℝ}
+    (hc : ∀ u ∈ s, (γ u).1 ≤ c) : ¬ IsFutureInextendibleOn γ s := fun hi ↦ by
   obtain ⟨t₀, ht₀⟩ := IsFutureInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
-  have hs : s.OrdConnected := hγ.ordConnected
-  have hchord : ∀ u ∈ s, ∀ v ∈ s, u ≤ v → |(γ v).2 - (γ u).2| ≤ (γ v).1 - (γ u).1 :=
-    fun u hu v hv huv ↦ by
-      have h := LimitCurve.norm_sub_le_of_isCausalCurveOn CausalEngineTest.minkowskiCone_blunt
-        (fun w hw ↦ hw.1) huv ((hγ.mono (hs.out hu hv) ordConnected_Icc).mono_cone
-          strip_le_minkowski)
-      exact (le_trans (by simp [Prod.norm_def]) h)
-  have hle1 : ∀ u ∈ s, (γ u).1 ≤ 1 := fun u hu ↦ by
-    obtain ⟨v, hv, huv⟩ := IsFutureInextendibleIn.exists_gt hi hu trivial
-    exact fst_le_one hγ hu hv huv
   have hTm : Monotone fun u : s ↦ (γ u).1 := fun u v huv ↦
     sub_nonneg.1 ((abs_nonneg _).trans (hchord u u.2 v v.2 huv))
   have hPm : Monotone fun u : s ↦ (γ u).1 + (γ u).2 := fun u v huv ↦ by
     have h := hchord u u.2 v v.2 huv
     linarith [neg_abs_le ((γ v).2 - (γ u).2)]
-  have hT := tendsto_atTop_ciSup hTm ⟨1, by rintro _ ⟨u, rfl⟩; exact hle1 u u.2⟩
+  have hT := tendsto_atTop_ciSup hTm ⟨c, by rintro _ ⟨u, rfl⟩; exact hc u u.2⟩
   have hPb : BddAbove (range fun u : s ↦ (γ u).1 + (γ u).2) := by
-    refine ⟨max ((γ t₀).1 + (γ t₀).2) (2 + (γ t₀).2 - (γ t₀).1), ?_⟩
+    refine ⟨max ((γ t₀).1 + (γ t₀).2) (2 * c + (γ t₀).2 - (γ t₀).1), ?_⟩
     rintro _ ⟨u, rfl⟩
     rcases le_total (u : ℝ) t₀ with h | h
     · exact le_max_of_le_left (hPm (Subtype.coe_le_coe.1 h : u ≤ ⟨t₀, ht₀⟩))
     · have h₁ := hchord t₀ ht₀ u u.2 h
-      have h₂ := hle1 u u.2
+      have h₂ := hc u u.2
       exact le_max_of_le_right (by linarith [le_abs_self ((γ u).2 - (γ t₀).2)])
   have hX : Tendsto (fun u : s ↦ (γ u).2) atTop
       (𝓝 ((⨆ u : s, (γ u).1 + (γ u).2) - ⨆ u : s, (γ u).1)) :=
     ((tendsto_atTop_ciSup hPm hPb).sub hT).congr fun u ↦ by ring
   exact hi _ (mem_univ _) (hT.prodMk_nhds hX)
+
+/-- A curve whose chords are bounded by the increase of time, with time bounded below, has a past
+endpoint. -/
+theorem not_isPastInextendibleOn_of_chord {γ : ℝ → ℝ × ℝ} {s : Set ℝ}
+    (hchord : ∀ u ∈ s, ∀ v ∈ s, u ≤ v → |(γ v).2 - (γ u).2| ≤ (γ v).1 - (γ u).1) {c : ℝ}
+    (hc : ∀ u ∈ s, c ≤ (γ u).1) : ¬ IsPastInextendibleOn γ s := fun hi ↦ by
+  obtain ⟨t₀, ht₀⟩ := IsPastInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
+  have hTm : Monotone fun u : s ↦ (γ u).1 := fun u v huv ↦
+    sub_nonneg.1 ((abs_nonneg _).trans (hchord u u.2 v v.2 huv))
+  have hPm : Monotone fun u : s ↦ (γ u).1 + (γ u).2 := fun u v huv ↦ by
+    have h := hchord u u.2 v v.2 huv
+    linarith [neg_abs_le ((γ v).2 - (γ u).2)]
+  have hT := tendsto_atBot_ciInf hTm ⟨c, by rintro _ ⟨u, rfl⟩; exact hc u u.2⟩
+  have hPb : BddBelow (range fun u : s ↦ (γ u).1 + (γ u).2) := by
+    refine ⟨min ((γ t₀).1 + (γ t₀).2) (2 * c + (γ t₀).2 - (γ t₀).1), ?_⟩
+    rintro _ ⟨u, rfl⟩
+    rcases le_total t₀ (u : ℝ) with h | h
+    · exact min_le_of_left_le (hPm (Subtype.coe_le_coe.1 h : ⟨t₀, ht₀⟩ ≤ u))
+    · have h₁ := hchord u u.2 t₀ ht₀ h
+      have h₂ := hc u u.2
+      exact min_le_of_right_le (by linarith [le_abs_self ((γ t₀).2 - (γ u).2)])
+  have hX : Tendsto (fun u : s ↦ (γ u).2) atBot
+      (𝓝 ((⨅ u : s, (γ u).1 + (γ u).2) - ⨅ u : s, (γ u).1)) :=
+    ((tendsto_atBot_ciInf hPm hPb).sub hT).congr fun u ↦ by ring
+  exact hi _ (mem_univ _) (hT.prodMk_nhds hX)
+
+/-- **No causal curve of `strip` is future inextendible**: it stays over `t ≤ 1`, and time bounds
+its chords. -/
+theorem not_isFutureInextendibleOn_strip {γ : ℝ → ℝ × ℝ} {s : Set ℝ}
+    (hγ : strip.IsCausalCurveOn γ s) : ¬ IsFutureInextendibleOn γ s := fun hi ↦
+  not_isFutureInextendibleOn_of_chord (c := 1) (fun u hu v hv huv ↦ by
+      have h := LimitCurve.norm_sub_le_of_isCausalCurveOn CausalEngineTest.minkowskiCone_blunt
+        (fun w hw ↦ hw.1) huv ((hγ.mono (hγ.ordConnected.out hu hv) ordConnected_Icc).mono_cone
+          strip_le_minkowski)
+      exact le_trans (by simp [Prod.norm_def]) h)
+    (fun u hu ↦ by
+      obtain ⟨v, hv, huv⟩ := IsFutureInextendibleIn.exists_gt hi hu trivial
+      exact fst_le_one hγ hu hv huv) hi
 
 /-- Every set is a Cauchy hypersurface of `strip`. -/
 theorem isCauchyHypersurface_strip (S : Set (ℝ × ℝ)) : strip.IsCauchyHypersurface S :=
@@ -737,5 +765,127 @@ causal criterion of `strip`, including two causally related points. -/
 theorem strip_not_isAcausal :
     ¬ strip.IsAcausal {((1 / 4 : ℝ), (0 : ℝ)), ((3 / 4 : ℝ), (0 : ℝ))} :=
   fun h ↦ h _ (by simp) _ (by simp) strip_chronoLT.causalPrec
+
+
+/-- Off `t = 0` the cones of `sqrtPlane` lie in the open half-plane `t' > 0`. -/
+theorem mem_future_of_mem_sqrtCone {t : ℝ} (ht : t ≠ 0) {v : ℝ × ℝ} (hv : v ∈ sqrtCone t) :
+    v ∈ future := by
+  obtain ⟨h1, h2, h3⟩ := mem_sqrtCone.1 hv
+  have hs : 0 < √|t| := Real.sqrt_pos.2 (abs_pos.2 ht)
+  refine mem_future.2 (lt_of_not_ge fun h ↦ h3 (Prod.ext ?_ ?_))
+  · have : 0 ≤ v.1 := (mul_nonneg hs.le h1).trans h2
+    simp only [Prod.fst_zero]
+    linarith
+  · have : v.2 ≤ 0 := by nlinarith
+    simp only [Prod.snd_zero]
+    linarith
+
+/-- Off `t = 0` the time slices of `sqrtPlane` are acausal: a causal curve between two points of
+the slice stays in it, where the cones lie in `t' > 0`. -/
+theorem isAcausal_slice {c : ℝ} (hc : c ≠ 0) : sqrtPlane.IsAcausal {p | p.1 = c} := by
+  rintro p hp q hq ⟨γ, hγ, rfl, rfl⟩
+  have hp' : (γ 0).1 = c := hp
+  have hq' : (γ 1).1 = c := hq
+  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hconst : ∀ u ∈ Icc (0 : ℝ) 1, (γ u).1 = c := fun u hu ↦ le_antisymm
+    ((fst_le hγ hu h1 hu.2).trans_eq hq') (hp'.symm.trans_le (fst_le hγ h0 hu hu.1))
+  have hγ' : (ConeStructure.const future future_blunt).IsCausalCurveOn γ (Icc 0 1) := by
+    refine ⟨hγ.ordConnected, hγ.isLocallyLipschitzCurveOn, ?_⟩
+    filter_upwards [hγ.ae_mem_cone, ae_restrict_mem measurableSet_Icc] with u hu hu'
+    exact ⟨hu.1, mem_future_of_mem_sqrtCone (by rw [hconst u hu']; exact hc) hu.2⟩
+  have h := LimitCurve.lt_of_isCausalCurveOn future_blunt (l := ContinuousLinearMap.fst ℝ ℝ ℝ)
+    (fun _ hv ↦ hv) zero_lt_one hγ'
+  simp only [ContinuousLinearMap.coe_fst'] at h
+  linarith
+
+/-- The line `t = 0` misses the slice `t = 1`, so the slice fails the strict causal criterion. -/
+theorem not_forall_existsUnique_slice :
+    ¬ ∀ γ : ℝ → ℝ × ℝ, ∀ s : Set ℝ, sqrtPlane.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ {p : ℝ × ℝ | p.1 = 1} := fun h ↦ by
+  obtain ⟨t, ⟨-, ht⟩, -⟩ := h line univ isCausalCurveOn_line isPastInextendibleOn_line
+    isFutureInextendibleOn_line
+  exact not_exists_mem_slice ⟨t, trivial, ht⟩
+
+/-- **Causal plainness is forced in
+`ConeStructure.forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal`**: the slice `t = 1` is
+an acausal Cauchy hypersurface failing the strict causal criterion. -/
+example : ¬ sqrtPlane.IsCausallyPlain := fun hP ↦ not_forall_existsUnique_slice
+  ((forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal chronoPast_chronoFuture_nonempty
+    hP).2 ⟨isCauchyHypersurface_slice 1, isAcausal_slice one_ne_zero⟩)
+
+/-! ### The ray: the strict causal criterion without timelike curves -/
+
+/-- The vertical line `x = 0`. -/
+def vline (u : ℝ) : ℝ × ℝ := (u, 0)
+
+theorem hasDerivAt_vline (u : ℝ) : HasDerivAt vline ((1, 0) : ℝ × ℝ) u :=
+  (hasDerivAt_id u).prodMk (hasDerivAt_const u (0 : ℝ))
+
+/-- The vertical line is a causal curve of the ray structure. -/
+theorem ray_isCausalCurveOn_vline : CausalEngineTest.ray.IsCausalCurveOn vline univ := by
+  have hL : LipschitzWith 1 vline := LipschitzWith.of_dist_le_mul fun x y ↦ by
+    simp [vline, Prod.dist_eq]
+  refine CausalEngineTest.ray.isCausalCurveOn_iff.2 ⟨ordConnected_univ,
+    isLocallyLipschitzCurveOn_iff_locallyLipschitzOn.2 hL.locallyLipschitz.locallyLipschitzOn,
+    Eventually.of_forall fun u ↦ ⟨(hasDerivAt_vline u).differentiableAt.mdifferentiableAt, ?_⟩⟩
+  rw [velocity_model_space, (hasDerivAt_vline u).deriv]
+  have h10 : ((1 : ℝ), (0 : ℝ)) ∈ CausalEngineTest.rayCone := ⟨rfl, one_pos⟩
+  exact h10
+
+theorem isFutureInextendibleOn_vline : IsFutureInextendibleOn vline univ :=
+  isFutureInextendibleIn_of_seq (u := fun n : ℕ ↦ (n : ℝ)) (fun _ ↦ trivial)
+    tendsto_natCast_atTop_atTop fun p _ h ↦
+      not_tendsto_nhds_of_tendsto_atTop tendsto_natCast_atTop_atTop p.1 (by
+        simpa [vline, Function.comp_def] using (continuous_fst.tendsto p).comp h)
+
+/-- Time bounds the chords of the causal curves of the ray structure. -/
+theorem ray_chord {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : CausalEngineTest.ray.IsCausalCurveOn γ s) :
+    ∀ u ∈ s, ∀ v ∈ s, u ≤ v → |(γ v).2 - (γ u).2| ≤ (γ v).1 - (γ u).1 := fun u hu v hv huv ↦ by
+  have h := LimitCurve.norm_sub_le_of_isCausalCurveOn CausalEngineTest.rayCone_blunt
+    (fun w hw ↦ by rw [hw.1, abs_zero]; exact hw.2.le) huv
+    (hγ.mono (hγ.ordConnected.out hu hv) ordConnected_Icc)
+  exact le_trans (by simp [Prod.norm_def]) h
+
+/-- The slice `t = 0` meets every inextendible causal curve of the ray structure at exactly one
+parameter. -/
+theorem ray_forall_existsUnique :
+    ∀ γ : ℝ → ℝ × ℝ, ∀ s : Set ℝ, CausalEngineTest.ray.IsCausalCurveOn γ s →
+      IsPastInextendibleOn γ s → IsFutureInextendibleOn γ s →
+        ∃! t, t ∈ s ∧ γ t ∈ {p : ℝ × ℝ | p.1 = 0} := by
+  intro γ s hγ hp hf
+  have hlt : ∀ a ∈ s, ∀ b ∈ s, a < b → (γ a).1 < (γ b).1 := fun a ha b hb hab ↦
+    LimitCurve.lt_of_isCausalCurveOn CausalEngineTest.rayCone_blunt
+      (l := ContinuousLinearMap.fst ℝ ℝ ℝ) (fun v hv ↦ hv.2) hab
+      (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc)
+  obtain ⟨b, hb, hb0⟩ : ∃ b ∈ s, 0 < (γ b).1 := by
+    by_contra h
+    push Not at h
+    exact not_isFutureInextendibleOn_of_chord (ray_chord hγ) h hf
+  obtain ⟨a, ha, ha0⟩ : ∃ a ∈ s, (γ a).1 < 0 := by
+    by_contra h
+    push Not at h
+    exact not_isPastInextendibleOn_of_chord (ray_chord hγ) h hp
+  have hab : a ≤ b := not_lt.1 fun h ↦ (hlt b hb a ha h).not_gt (ha0.trans hb0)
+  have hms : Icc a b ⊆ s := hγ.ordConnected.out ha hb
+  obtain ⟨m, hm, hm0⟩ := intermediate_value_Icc hab ((continuous_fst.comp_continuousOn
+    (hγ.continuousOn.mono hms))) ⟨ha0.le, hb0.le⟩
+  have hm0' : (γ m).1 = 0 := hm0
+  refine ⟨m, ⟨hms hm, hm0⟩, fun t ⟨hts, ht0⟩ ↦ ?_⟩
+  have ht0' : (γ t).1 = 0 := ht0
+  rcases lt_trichotomy t m with h | h | h
+  · exact absurd (hlt t hts m (hms hm) h) (by rw [ht0', hm0']; exact lt_irrefl 0)
+  · exact h
+  · exact absurd (hlt m (hms hm) t hts h) (by rw [ht0', hm0']; exact lt_irrefl 0)
+
+/-- **Timelike rays are forced in
+`ConeStructure.eventually_mem_chronoFuture_of_forall_existsUnique`**: the slice `t = 0` satisfies
+the strict causal criterion of the ray structure, which has no timelike curve, and the vertical
+line never enters the empty chronological future of the slice. -/
+theorem ray_not_eventually_mem_chronoFuture :
+    ¬ ∀ᶠ t : (univ : Set ℝ) in atTop,
+      vline t ∈ CausalEngineTest.ray.chronoFuture {p : ℝ × ℝ | p.1 = 0} := fun h ↦ by
+  obtain ⟨t, q, -, hq⟩ := h.exists
+  exact CausalEngineTest.ray_not_chronoLT _ _ hq
 
 end Counterexample.Cauchy
