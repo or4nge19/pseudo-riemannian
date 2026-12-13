@@ -233,6 +233,23 @@ def IsClosedFutureTrappedSurface
         (hi.isIsometricImmersion one_le_two).nullExpansion
           (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0
 
+/-- Unpack strict trapping for any proof of spacelikeness of the given immersion. -/
+theorem IsClosedFutureTrappedSurface.nullExpansion_neg
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι)
+    (hk : o.IsFutureNullNormal J ι p k) :
+    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    (hi.isIsometricImmersion one_le_two).nullExpansion
+      (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0 := by
+  obtain ⟨-, -, -, -, _, hθ⟩ := hP
+  exact hθ p k hk
+
+/-- A closed future trapped surface has codimension two. -/
+theorem IsClosedFutureTrappedSurface.finrank_eq
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : finrank ℝ E = finrank ℝ F + 2 :=
+  hP.2.2.2.1
+
 /-! ### Normalized future null normals -/
 
 section Normalized

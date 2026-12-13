@@ -286,6 +286,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Grad
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hypersurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hypersurface.Constraints
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IndexComparison
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IndexForm
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IndexForm.Piecewise
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced.AlongCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
@@ -309,6 +312,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metr
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Neg
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NormalCoordinates
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NormalGenerator
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NormalLength
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullCongruence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullConvergence
@@ -316,6 +320,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Null
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullCutAreaExpansion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullEinstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullFocusing
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullIndex
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullScreen
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.OpenSubmanifold
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.OpenSubset
@@ -342,6 +347,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Subm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Null
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Velocity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic
