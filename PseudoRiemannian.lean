@@ -470,6 +470,7 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.AbsolutelyContin
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.Jacobian
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntegralEqImproper
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.Density
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Hausdorff
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.EqHaar

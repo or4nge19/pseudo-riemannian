@@ -33,6 +33,39 @@ carries a nowhere-vanishing continuous top form.
 * `VectorBundleOrientation.nonempty_iff_exists_ne_zero`: orientability is the existence of a
   nowhere-vanishing continuous top form (Bourbaki, *Variétés* 10.2.4; O'Neill, Exercise 7.8).
 
+## Bridge to Mathlib's manifold orientations (mathlib4#35376, open)
+
+The pull request defines `Manifold.Orientation I M ι` as chart-sign data (`OrientationLift`)
+modulo simultaneous reversal, and the classes `Manifold.Orientable I M ι` and
+`Manifold.OrientedManifold I M ι`, under `[IsManifold I 1 M] [FiniteDimensional ℝ E]` and
+`[Fact (Fintype.card ι = finrank ℝ E)]`. Its point orientation `Manifold.Orientation.orientationAt
+o z : Orientation ℝ E ι` is the orientation of `TangentSpace I z = E` in the preferred chart at
+`z`, which is the value at `z` of an orientation of the tangent bundle, since the preferred
+trivialization at `z` reads the fibre over `z` by the identity. When it lands, the bridge is the
+equivalence
+
+```
+noncomputable def VectorBundleOrientation.manifoldOrientationEquiv :
+    VectorBundleOrientation E (TangentSpace I : M → Type _) ι ≃ Manifold.Orientation I M ι
+
+theorem VectorBundleOrientation.orientationAt_manifoldOrientationEquiv
+    (o : VectorBundleOrientation E (TangentSpace I : M → Type _) ι) (z : M) :
+    (VectorBundleOrientation.manifoldOrientationEquiv o).orientationAt z = o z
+
+theorem VectorBundleOrientation.orientable_iff :
+    Manifold.Orientable I M ι ↔
+      Nonempty (VectorBundleOrientation E (TangentSpace I : M → Type _) ι)
+```
+
+The forward map picks a model orientation `ω` and sets `chartSign x z` to `1` when `o z`, read in
+the preferred trivialization at `x`, is `ω`, to `-1` otherwise, and to `1` off the chart domain;
+`compatible` is `Bundle.Trivialization.mapOrientation_eq_map_coordChangeL`, continuity on the
+chart domain is `VectorBundleOrientation.eventually_mapOrientation_eq`, and another `ω` changes the
+lift by the diagonal action, so the class does not depend on it. The inverse is
+`fun o ↦ ⟨o.orientationAt, _⟩`, its local constancy being `continuousOn_chartSign`.
+`orientable_iff` is `⟨fun h ↦ h.1.map _, fun h ↦ ⟨h.map _⟩⟩` through the equivalence. Mathlib's
+Möbius band (#40652) then transfers as `IsEmpty (VectorBundleOrientation … MoebiusBand …)`.
+
 ## References
 
 * N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.2.3 and

@@ -1,0 +1,176 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
+
+/-!
+# Densities and Haar measures
+
+On a finite-dimensional real normed space, a real density is a Haar measure read on frames: the
+measure `ρ.addHaar` of a density gives each parallelepiped the absolute value of the density on its
+frame (`Module.Density.addHaar_parallelepiped`), and an additive Haar measure `μ` is the measure of
+the density `μ.toDensity` that reads `μ` on parallelepipeds
+(`MeasureTheory.Measure.toDensity_apply`, `MeasureTheory.Measure.addHaar_toDensity`). Nonnegative
+densities and additive Haar measures correspond one to one (`Module.Density.toDensity_addHaar`),
+`0` to `0`. This is the pointwise form of Bourbaki's measure of a density (*Variétés* 10.1.6): on a
+vector space, the module of a top form is a Haar measure.
+
+## Main definitions
+
+* `Module.Density.addHaar`: the Haar measure of a real density, `|ρ e| • e.addHaar` for any basis.
+* `MeasureTheory.Measure.toDensity`: the density of a measure, read on parallelepipeds.
+
+## References
+
+* N. Bourbaki, *Variétés différentielles et analytiques. Fascicule de résultats*, 10.1.6.
+-/
+
+@[expose] public section
+
+open MeasureTheory Module
+
+noncomputable section
+
+variable {V ι : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [MeasurableSpace V]
+  [BorelSpace V] [Fintype ι]
+
+namespace Module.Density
+
+open Classical in
+/-- The **Haar measure of a real density**: `|ρ e| • e.addHaar` for a basis `e` of `V` indexed by
+`ι`, which does not depend on `e`, and `0` when there is none. -/
+def addHaar (ρ : Module.AbsDensity ℝ V ℝ ι) : Measure V :=
+  if h : Nonempty (Basis ι ℝ V) then ENNReal.ofReal |ρ h.some| • h.some.addHaar else 0
+
+/-- The Haar measure of a density reads it on parallelepipeds: the parallelepiped of a frame `b`
+has measure `|ρ b|`. -/
+@[simp]
+theorem addHaar_parallelepiped (ρ : Module.AbsDensity ℝ V ℝ ι) (b : ι → V) :
+    ρ.addHaar (parallelepiped b) = ENNReal.ofReal |ρ b| := by
+  classical
+  rw [addHaar]
+  split_ifs with h
+  · rw [_root_.smul_apply, Measure.addHaar_parallelepiped, smul_eq_mul,
+      ← ENNReal.ofReal_mul (abs_nonneg _), ρ.apply_eq_det_smul h.some b, MulChar.abs_apply,
+      smul_eq_mul, abs_mul, abs_abs, mul_comm]
+  · have : IsEmpty (Basis ι ℝ V) := not_nonempty_iff.1 h
+    rw [ρ.apply_eq_zero_of_isEmpty, abs_zero, ENNReal.ofReal_zero]
+    rfl
+
+theorem addHaar_eq_smul [DecidableEq ι] (ρ : Module.AbsDensity ℝ V ℝ ι) (e : Basis ι ℝ V) :
+    ρ.addHaar = ENNReal.ofReal |ρ e| • e.addHaar := by
+  have : FiniteDimensional ℝ V := Module.Finite.of_basis e
+  have hl : ρ.addHaar.IsAddLeftInvariant := by
+    rw [addHaar, dite_eq_left (⟨e⟩ : Nonempty (Basis ι ℝ V))]
+    infer_instance
+  have : IsFiniteMeasureOnCompacts ρ.addHaar := by
+    rw [addHaar, dite_eq_left (⟨e⟩ : Nonempty (Basis ι ℝ V))]
+    exact IsFiniteMeasureOnCompacts.smul _ ENNReal.ofReal_ne_top
+  rw [Measure.addHaarMeasure_unique ρ.addHaar e.parallelepiped, ← Basis.addHaar_def,
+    Basis.coe_parallelepiped, addHaar_parallelepiped]
+
+@[simp]
+theorem addHaar_zero : (0 : Module.AbsDensity ℝ V ℝ ι).addHaar = 0 := by
+  classical
+  rw [addHaar]
+  split_ifs
+  · rw [zero_apply, abs_zero, ENNReal.ofReal_zero, zero_smul]
+  · rfl
+
+/-- The Haar measure of a nonzero density is an additive Haar measure. -/
+theorem isAddHaarMeasure_addHaar {ρ : Module.AbsDensity ℝ V ℝ ι} (hρ : ρ ≠ 0) :
+    ρ.addHaar.IsAddHaarMeasure := by
+  classical
+  obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
+  set e := ρ.basisOfApplyNeZero hb
+  have : FiniteDimensional ℝ V := Module.Finite.of_basis e
+  rw [addHaar_eq_smul ρ e, coe_basisOfApplyNeZero]
+  exact Measure.IsAddHaarMeasure.smul _ (by simpa using hb) ENNReal.ofReal_ne_top
+
+/-- The Haar measure of a density is the Haar measure of its absolute value. -/
+@[simp]
+theorem addHaar_neg (ρ : Module.AbsDensity ℝ V ℝ ι) : (-ρ).addHaar = ρ.addHaar := by
+  classical
+  rw [addHaar, addHaar]
+  split_ifs
+  · rw [neg_apply, abs_neg]
+  · rfl
+
+end Module.Density
+
+namespace MeasureTheory.Measure
+
+open Classical in
+/-- The **density of a measure** in degree `ι`: the density whose value on a basis `e` is the
+measure of the parallelepiped of `e`, read on a basis indexed by `ι`, `0` when there is none. For
+an additive Haar measure it reads the measure on every parallelepiped
+(`MeasureTheory.Measure.toDensity_apply`). -/
+def toDensity (μ : Measure V) : Module.AbsDensity ℝ V ℝ ι :=
+  if h : Nonempty (Basis ι ℝ V) then Module.Density.ofBasis h.some (μ.real (parallelepiped h.some))
+  else 0
+
+/-- An additive Haar measure is read by its density on parallelepipeds, in the degree of the
+dimension. The degree is forced: on `ℝ`, the parallelepiped of the frame `(1, 1)` has Haar measure
+`2`, while in degree two every density of `ℝ` is `0`. -/
+@[simp]
+theorem toDensity_apply (μ : Measure V) [μ.IsAddHaarMeasure] [h : Nonempty (Basis ι ℝ V)]
+    (b : ι → V) : μ.toDensity b = μ.real (parallelepiped b) := by
+  classical
+  rw [toDensity, dite_eq_left h]
+  have : FiniteDimensional ℝ V := Module.Finite.of_basis h.some
+  have hμ : μ = μ (parallelepiped h.some) • h.some.addHaar := by
+    rw [← Basis.coe_parallelepiped, Basis.addHaar_def]
+    exact Measure.addHaarMeasure_unique μ _
+  rw [Module.Density.ofBasis_apply, MulChar.abs_apply, smul_eq_mul]
+  conv_rhs => rw [hμ]
+  rw [measureReal_def, measureReal_def, _root_.smul_apply, Measure.addHaar_parallelepiped,
+    smul_eq_mul,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _)]
+  exact mul_comm _ _
+
+/-- The density of an additive Haar measure is nonnegative. -/
+theorem toDensity_nonneg (μ : Measure V) [μ.IsAddHaarMeasure] (b : ι → V) :
+    0 ≤ μ.toDensity b := by
+  rcases isEmpty_or_nonempty (Basis ι ℝ V) with h | h
+  · rw [Module.Density.apply_eq_zero_of_isEmpty]
+  · rw [toDensity_apply]
+    rw [measureReal_def]
+    exact ENNReal.toReal_nonneg
+
+/-- **Haar measures are densities**: an additive Haar measure is the measure of its density, in
+the degree of the dimension. -/
+theorem addHaar_toDensity (μ : Measure V) [μ.IsAddHaarMeasure] [Nonempty (Basis ι ℝ V)] :
+    (μ.toDensity (ι := ι)).addHaar = μ := by
+  classical
+  set e := Classical.arbitrary (Basis ι ℝ V)
+  have : FiniteDimensional ℝ V := Module.Finite.of_basis e
+  rw [Module.Density.addHaar_eq_smul _ e, toDensity_apply, measureReal_def,
+    abs_of_nonneg ENNReal.toReal_nonneg, ← Basis.coe_parallelepiped,
+    ENNReal.ofReal_toReal e.parallelepiped.isCompact.measure_ne_top, Basis.addHaar_def]
+  exact (Measure.addHaarMeasure_unique μ e.parallelepiped).symm
+
+end MeasureTheory.Measure
+
+/-- **Nonnegative densities are Haar measures**: a nonnegative density is the density of its Haar
+measure. -/
+theorem Module.Density.toDensity_addHaar {ρ : Module.AbsDensity ℝ V ℝ ι} (hρ : ∀ b, 0 ≤ ρ b) :
+    ρ.addHaar.toDensity = ρ := by
+  classical
+  rcases isEmpty_or_nonempty (Basis ι ℝ V) with h | ⟨⟨e⟩⟩
+  · exact Subsingleton.elim _ _
+  have : Nonempty (Basis ι ℝ V) := ⟨e⟩
+  by_cases hρ0 : ρ = 0
+  · subst hρ0
+    rw [addHaar_zero, MeasureTheory.Measure.toDensity, dite_eq_left ⟨e⟩]
+    exact ext fun b ↦ by
+      rw [ofBasis_apply, measureReal_def, zero_apply]
+      simp
+  have := isAddHaarMeasure_addHaar hρ0
+  exact ext fun b ↦ by
+    rw [MeasureTheory.Measure.toDensity_apply, measureReal_def, addHaar_parallelepiped,
+      ENNReal.toReal_ofReal (abs_nonneg _), abs_of_nonneg (hρ b)]
