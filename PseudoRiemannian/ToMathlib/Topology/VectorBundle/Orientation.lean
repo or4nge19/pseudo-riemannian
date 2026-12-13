@@ -7,16 +7,18 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.Connected.Clopen
+public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Topology.VectorBundle.Constructions
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation.Defs
 
 /-!
 # Orientations of real vector bundles
 
 An orientation of a real vector bundle `E` with model fibre `F` (`VectorBundleOrientation F E ι`,
-defined with the differential-form definitions) is an orientation of every fibre that is locally
-constant when read in the preferred trivializations (`Bundle.Trivialization.mapOrientation`): a
-continuous section of the orientation double cover (Bourbaki, *Variétés* 10.2.3). When `card ι`
+defined in `PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation.Defs`) is an orientation
+of every fibre that is locally constant when read in the preferred trivializations
+(`Bundle.Trivialization.mapOrientation`): a continuous section of the orientation double cover
+(Bourbaki, *Variétés* 10.2.3). When `card ι`
 is the rank, the coordinate changes between linear trivializations have continuous nonvanishing
 determinants, so local constancy in one trivialization gives it in every other. Over a
 preconnected base two orientations agree or are opposite.

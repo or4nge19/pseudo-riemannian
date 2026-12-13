@@ -444,6 +444,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQu
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequality
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.BilinForm
@@ -505,4 +506,5 @@ public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Interior
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation.Defs
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.ZeroSet

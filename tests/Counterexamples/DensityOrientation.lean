@@ -5,26 +5,29 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation
 
 /-!
-# The rank and connectedness hypotheses on densities and orientations are forced
+# Densities have no junk index; the orientation hypotheses are forced
 
-The line structure of `Module.Density V W ι` (`Module.Density.unit_eq`,
-`Module.Density.unit_smul_norm`, `Module.Density.ratio_smul_self`,
-`Module.Density.map_eq_zero_of_not_linearIndependent`) assumes `finrank ℝ V = card ι`, and
-`VectorBundleOrientation.eq_or_eq_neg` assumes that the degree is the rank and that the base is
-preconnected. This file shows that none of these hypotheses can be dropped, and that
-`Module.Density.ofTwisted_eq` needs the twisted form to be odd.
+A density (`Module.Density χ V W ι`) obeys the frame law and vanishes off the bases. This file
+shows that the second law is not a consequence of the first, and that it is what removes the junk:
+on `V = ℝ` with frames of two vectors, `b ↦ (|b 0|, |b 1|) ∈ ℝ × ℝ` obeys the `|det|` law, does not
+vanish on the degenerate frame `(1, 0)`, and its direction depends on the frame; it is not a
+density, and the only density in that index type is `0`. It also shows that
+`Module.Density.comap_comp` needs a basis of the intermediate space, that
+`Module.Density.ofTwisted_eq` needs the twisted form to be odd, and that
+`VectorBundleOrientation.eq_or_eq_neg` needs the degree to be the rank and the base to be
+preconnected.
 
 ## The countermodels
 
-* On `V = ℝ` with frames of two vectors, `b ↦ (|b 0|, |b 1|) ∈ ℝ × ℝ` is a density
-  (`ρ₀`): every frame is degenerate, `ρ₀` vanishes on none of the two coordinate frames, and its
-  direction is `(1, 0)` on one and `(0, 1)` on the other. Its two coordinates are real densities
-  neither of which is a multiple of the other.
+* `ρ₀ b = (|b 0|, |b 1|)` on `ℝ`, frames of two vectors: the frame law without the second law.
+* Through `ℝ ⊆ ℝ × ℝ → ℝ`, in degree one, the composite pulls back every density of `ℝ` to itself,
+  while the intermediate pullback to `ℝ × ℝ` is `0`.
 * On the trivial bundle with fibre the real plane `ℂ` over a point, in degree `Fin 1`, the
   orientations given by the real and imaginary parts are neither equal nor opposite.
 * On the trivial line bundle over the two-point space `Bool`, the constant orientation and the
@@ -41,107 +44,84 @@ noncomputable section
 
 namespace Counterexample.DensityOrientation
 
-/-! ### Densities in the wrong rank -/
+/-! ### The frame law alone admits junk -/
 
 theorem linearMap_apply_eq (L : ℝ →ₗ[ℝ] ℝ) (x : ℝ) : L x = x * L 1 := by
   rw [← smul_eq_mul, ← L.map_smul, smul_eq_mul, mul_one]
 
-/-- `b ↦ (|b 0|, |b 1|)`, a density on `ℝ` read on frames of two vectors. -/
-def ρ₀ : Module.Density ℝ (ℝ × ℝ) (Fin 2) where
-  toFun b := (|b 0|, |b 1|)
-  map_comp' L b := by
-    simp only [Function.comp_apply, LinearMap.det_ring, Prod.smul_mk, smul_eq_mul,
-      linearMap_apply_eq L (b 0), linearMap_apply_eq L (b 1), abs_mul, mul_comm]
+/-- `b ↦ (|b 0|, |b 1|)`, a function of frames of two vectors in `ℝ`. -/
+def ρ₀ (b : Fin 2 → ℝ) : ℝ × ℝ :=
+  (|b 0|, |b 1|)
 
-/-- The first coordinate of `ρ₀`, a real density. -/
-def σ₁ : Module.Density ℝ ℝ (Fin 2) where
-  toFun b := |b 0|
-  map_comp' L b := by
-    simp only [Function.comp_apply, LinearMap.det_ring, smul_eq_mul,
-      linearMap_apply_eq L (b 0), abs_mul, mul_comm]
+/-- `ρ₀` obeys the `|det|` frame law. -/
+theorem ρ₀_comp (L : ℝ →ₗ[ℝ] ℝ) (b : Fin 2 → ℝ) :
+    ρ₀ (⇑L ∘ b) = |LinearMap.det L| • ρ₀ b := by
+  simp only [ρ₀, Function.comp_apply, LinearMap.det_ring, Prod.smul_mk, smul_eq_mul,
+    linearMap_apply_eq L (b 0), linearMap_apply_eq L (b 1), abs_mul, mul_comm]
 
-/-- The second coordinate of `ρ₀`, a real density. -/
-def σ₂ : Module.Density ℝ ℝ (Fin 2) where
-  toFun b := |b 1|
-  map_comp' L b := by
-    simp only [Function.comp_apply, LinearMap.det_ring, smul_eq_mul,
-      linearMap_apply_eq L (b 1), abs_mul, mul_comm]
-
-theorem finrank_ne_card : finrank ℝ ℝ ≠ Fintype.card (Fin 2) := by
-  simp
-
-theorem ρ₀_apply (b : Fin 2 → ℝ) : ρ₀ b = (|b 0|, |b 1|) :=
-  rfl
+/-- `ρ₀` does not vanish on the degenerate frame `(1, 0)`. -/
+theorem ρ₀_ne_zero : ρ₀ ![1, 0] ≠ 0 := by
+  simp [ρ₀]
 
 /-- The direction of `ρ₀` depends on the frame. -/
 theorem inv_norm_smul_ne :
     ‖ρ₀ ![1, 0]‖⁻¹ • ρ₀ ![1, 0] ≠ ‖ρ₀ ![0, 1]‖⁻¹ • ρ₀ ![0, 1] := by
-  simp [ρ₀_apply]
+  simp [ρ₀]
 
-/-- `Module.Density.unit_eq` is false without `finrank ℝ V = card ι`. -/
-theorem not_forall_unit_eq :
-    ¬∀ (ρ : Module.Density ℝ (ℝ × ℝ) (Fin 2)) (b : Fin 2 → ℝ), ρ b ≠ 0 →
-      ρ.unit = ‖ρ b‖⁻¹ • ρ b := fun h ↦
-  inv_norm_smul_ne ((h ρ₀ ![1, 0] (by simp [ρ₀_apply])).symm.trans
-    (h ρ₀ ![0, 1] (by simp [ρ₀_apply])))
+instance isEmpty_basis_fin_two : IsEmpty (Basis (Fin 2) ℝ ℝ) :=
+  ⟨fun e ↦ by simpa using (finrank_eq_card_basis e).symm⟩
 
-/-- `Module.Density.unit_smul_norm` is false without `finrank ℝ V = card ι`. -/
-theorem not_forall_unit_smul_norm :
-    ¬∀ (ρ : Module.Density ℝ (ℝ × ℝ) (Fin 2)) (b : Fin 2 → ℝ), ρ.norm b • ρ.unit = ρ b :=
-  fun h ↦ not_forall_unit_eq fun ρ b hb ↦
-    calc ρ.unit = (‖ρ b‖⁻¹ * ‖ρ b‖) • ρ.unit := by
-          rw [inv_mul_cancel₀ (norm_ne_zero_iff.2 hb), one_smul]
-      _ = ‖ρ b‖⁻¹ • ρ b := by
-          rw [mul_smul]
-          exact congrArg (‖ρ b‖⁻¹ • ·) (h ρ b)
+/-- **The second law is forced**: in degree two on `ℝ` every density vanishes, so `ρ₀`, which
+obeys the frame law, is not a density. -/
+theorem not_exists_density_coe_eq_ρ₀ :
+    ¬∃ ρ : Module.AbsDensity ℝ ℝ (ℝ × ℝ) (Fin 2), ⇑ρ = ρ₀ := fun ⟨ρ, h⟩ ↦
+  ρ₀_ne_zero (by rw [← h, ρ.apply_eq_zero_of_isEmpty])
 
-/-- `Module.Density.ratio_smul_self` is false without `finrank ℝ V = card ι`: `σ₁` is not a
-multiple of the nonzero `σ₂`. -/
-theorem not_forall_ratio_smul_self :
-    ¬∀ σ ρ : Module.Density ℝ ℝ (Fin 2), ρ ≠ 0 → σ.ratio ρ • ρ = σ := fun h ↦ by
-  have hρ : σ₂ ≠ 0 := fun h0 ↦ by
-    simpa [σ₂] using congrArg (fun ρ : Module.Density ℝ ℝ (Fin 2) ↦ ρ ![0, 1]) h0
-  have h₁ := congrArg (fun ρ : Module.Density ℝ ℝ (Fin 2) ↦ ρ ![1, 0]) (h σ₁ σ₂ hρ)
-  simp [σ₁, σ₂, Module.Density.smul_apply] at h₁
+/-! ### Pullbacks compose only through a space of the right rank -/
 
-/-- `Module.Density.map_eq_zero_of_not_linearIndependent` is false without
-`finrank ℝ V = card ι`: `ρ₀` does not vanish on the degenerate frame `(1, 0)`. -/
-theorem not_forall_map_eq_zero_of_not_linearIndependent :
-    ¬∀ (ρ : Module.Density ℝ (ℝ × ℝ) (Fin 2)) (b : Fin 2 → ℝ), ¬LinearIndependent ℝ b →
-      ρ b = 0 := fun h ↦ by
-  have hb : ¬LinearIndependent ℝ ![(1 : ℝ), 0] := fun hli ↦ hli.ne_zero 1 (by simp)
-  simpa [ρ₀_apply] using h ρ₀ _ hb
+instance isEmpty_basis_fin_one_prod : IsEmpty (Basis (Fin 1) ℝ (ℝ × ℝ)) :=
+  ⟨fun e ↦ by simpa using (finrank_eq_card_basis e).symm⟩
 
-/-- `Module.Density.ratio_smul_self` is false for `ρ = 0`. -/
-theorem not_forall_ratio_smul_zero :
-    ¬∀ σ : Module.Density ℝ ℝ (Fin 1), σ.ratio 0 • (0 : Module.Density ℝ ℝ (Fin 1)) = σ :=
-  fun h ↦ by
-    have h₁ := congrArg (fun ρ : Module.Density ℝ ℝ (Fin 1) ↦ ρ ![1])
-      (h (Module.Density.ofBasis (Basis.singleton (Fin 1) ℝ) 1))
-    simp [Basis.det_apply, Basis.toMatrix_apply] at h₁
+/-- The density `|b 0|` on `ℝ`, in degree one. -/
+def σ₀ : Module.AbsDensity ℝ ℝ ℝ (Fin 1) :=
+  Module.Density.ofBasis (Basis.singleton (Fin 1) ℝ) 1
+
+theorem σ₀_ne_zero : σ₀ ≠ 0 := fun h ↦ by
+  have h1 := DFunLike.congr_fun h ⇑(Basis.singleton (Fin 1) ℝ)
+  rw [σ₀, Module.Density.ofBasis_apply_self] at h1
+  exact one_ne_zero h1
+
+/-- `Module.Density.comap_comp` is false through an intermediate space of the wrong rank: through
+`ℝ ⊆ ℝ × ℝ → ℝ` the composite pulls back `σ₀` to itself, the two-step pullback is `0`. -/
+theorem comap_comp_ne :
+    Module.Density.comap (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.inl ℝ ℝ ℝ) σ₀ ≠
+      Module.Density.comap (LinearMap.inl ℝ ℝ ℝ)
+        (Module.Density.comap (LinearMap.fst ℝ ℝ ℝ) σ₀) := by
+  rw [Module.Density.comap_of_isEmpty (LinearMap.fst ℝ ℝ ℝ) σ₀, Module.Density.comap_zero,
+    LinearMap.fst_comp_inl, Module.Density.comap_id]
+  exact σ₀_ne_zero
 
 /-! ### Twisted forms must be odd -/
+
+instance nonempty_basis_fin_one : Nonempty (Basis (Fin 1) ℝ ℝ) :=
+  ⟨Basis.singleton (Fin 1) ℝ⟩
 
 /-- The identity of `ℝ` as an alternating map of degree `Fin 1`. -/
 def φ₁ : ℝ [⋀^Fin 1]→ₗ[ℝ] ℝ :=
   AlternatingMap.ofSubsingleton ℝ ℝ ℝ 0 LinearMap.id
 
-theorem finrank_real : finrank ℝ ℝ = Fintype.card (Fin 1) := by
-  simp
-
 /-- `Module.Density.ofTwisted_eq` is false for a twisted form that is not odd. -/
 theorem not_forall_ofTwisted_eq :
     ¬∀ (η : Orientation ℝ ℝ (Fin 1) → ℝ [⋀^Fin 1]→ₗ[ℝ] ℝ) (o : Orientation ℝ ℝ (Fin 1)),
-      Module.Density.ofTwisted finrank_real η = Module.Density.ofOrientation finrank_real o (η o) :=
+      Module.Density.ofTwisted η = Module.Density.ofOrientation o (η o) :=
   fun h ↦ by
     set o := (Basis.singleton (Fin 1) ℝ).orientation
-    have h₀ : Module.Density.ofOrientation finrank_real o φ₁ =
-        -Module.Density.ofOrientation finrank_real o φ₁ := by
+    have h₀ : Module.Density.ofOrientation o φ₁ = -Module.Density.ofOrientation o φ₁ := by
       rw [← Module.Density.ofOrientation_neg_left, ← h (fun _ ↦ φ₁) (-o), h (fun _ ↦ φ₁) o]
-    have h₁ := congrArg (fun ρ : Module.Density ℝ ℝ (Fin 1) ↦ ρ (Basis.singleton (Fin 1) ℝ)) h₀
+    have h₁ := DFunLike.congr_fun h₀ ⇑(Basis.singleton (Fin 1) ℝ)
     have hφ : φ₁ (Basis.singleton (Fin 1) ℝ) = 1 := by simp [φ₁]
-    simp only [Module.Density.neg_apply, Module.Density.ofOrientation_apply] at h₁
-    rw [hφ, smul_eq_mul, mul_one] at h₁
+    rw [Module.Density.neg_apply, Module.Density.ofOrientation_apply, hφ, smul_eq_mul,
+      mul_one] at h₁
     exact o.frameSign_ne_zero (Basis.singleton (Fin 1) ℝ) (by linarith)
 
 /-! ### Orientations of bundles in the wrong degree, or over a disconnected base -/
@@ -173,13 +153,17 @@ theorem not_sameRay_re₁ {g : ℂ [⋀^Fin 1]→ₗ[ℝ] ℝ} (hg : g ≠ 0) (h
   simp only [smul_apply, re₁_one, h₀, smul_eq_mul, mul_one, mul_zero] at this
   exact h₁.ne' this
 
+/-- The orientation of the real plane `ℂ` in degree `Fin 1` given by the imaginary part. -/
+def oIm : Orientation ℝ ℂ (Fin 1) :=
+  rayOfNeZero ℝ im₁ im₁_ne_zero
+
 /-- `VectorBundleOrientation.eq_or_eq_neg` is false in a degree below the rank: two orientations of
 the real plane over a point, in degree `Fin 1`. -/
 theorem not_eq_or_eq_neg_of_degree_lt_rank :
     ¬(VectorBundleOrientation.trivial Unit (rayOfNeZero ℝ re₁ re₁_ne_zero) =
-          VectorBundleOrientation.trivial Unit (rayOfNeZero ℝ im₁ im₁_ne_zero) ∨
+          VectorBundleOrientation.trivial Unit oIm ∨
         VectorBundleOrientation.trivial Unit (rayOfNeZero ℝ re₁ re₁_ne_zero) =
-          -VectorBundleOrientation.trivial Unit (rayOfNeZero ℝ im₁ im₁_ne_zero)) := by
+          -VectorBundleOrientation.trivial Unit oIm) := by
   rintro (h | h) <;> have h' := DFunLike.congr_fun h ()
   · exact not_sameRay_re₁ im₁_ne_zero im₁_one ((ray_eq_iff re₁_ne_zero im₁_ne_zero).1 h')
   · rw [VectorBundleOrientation.neg_apply] at h'
