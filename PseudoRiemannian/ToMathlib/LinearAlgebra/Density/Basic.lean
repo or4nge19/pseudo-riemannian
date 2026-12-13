@@ -1069,6 +1069,35 @@ instance nonempty_basis_fin_of_fact {K V : Type*} [DivisionRing K] [AddCommGroup
 
 end Module.Density
 
+namespace Module.AbsDensity
+
+variable {K V ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  [AddCommGroup V] [Module K V]
+
+/-- Zero scales a scalar density to zero, with the pointwise scalar action. -/
+@[simp]
+theorem zero_smul (ρ : Module.AbsDensity K V K ι) : (0 : K) • ρ = 0 :=
+  Density.ext fun b ↦ _root_.zero_smul K (ρ b)
+
+/-- A scalar multiple of the zero scalar density is zero. -/
+@[simp]
+theorem smul_zero (a : K) : a • (0 : Module.AbsDensity K V K ι) = 0 :=
+  Density.ext fun _ ↦ _root_.smul_zero a
+
+/-- Addition of coefficients distributes over the pointwise action on scalar densities. -/
+@[simp]
+theorem add_smul (a b : K) (ρ : Module.AbsDensity K V K ι) :
+    (a + b) • ρ = a • ρ + b • ρ :=
+  Density.ext fun v ↦ _root_.add_smul a b (ρ v)
+
+/-- Subtraction of coefficients distributes over the pointwise action on scalar densities. -/
+@[simp]
+theorem sub_smul (a b : K) (ρ : Module.AbsDensity K V K ι) :
+    (a - b) • ρ = a • ρ - b • ρ :=
+  Density.ext fun v ↦ _root_.sub_smul a b (ρ v)
+
+end Module.AbsDensity
+
 namespace MulChar
 
 /-- `x ↦ |x| ^ s` on the nonzero reals, `0` at `0`: the character of the `s`-densities, the

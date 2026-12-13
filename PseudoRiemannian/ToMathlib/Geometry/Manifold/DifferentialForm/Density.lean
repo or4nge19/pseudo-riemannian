@@ -41,7 +41,10 @@ partition, and it is additive, local and invariant under `C¹` diffeomorphisms.
 * `Manifold.densityIntegral_comp_diffeomorph`, `Manifold.densityIntegrable_comp_diffeomorph_iff`:
   invariance under `C¹` diffeomorphisms.
 * `Manifold.densityIntegrable_and_tendsto_densityIntegral`: dominated convergence.
-* `DifferentialForm.orientedDensity_eq_of_odd`: a twisted top form has one density.
+* `Manifold.IsChartPartition.exists_densityIntegrable_dominating` realizes chartwise
+  absolute values on `Manifold.chartFrame` by one integrable density.
+* `DifferentialForm.ofTwisted_eq_orientedDensity` identifies the density of an odd top form
+  with its reading in any orientation.
 * `DifferentialForm.absDensity`, `DifferentialForm.normDensity_orientedDensity`: the module `|σ|`
   of a top form, with no orientation; the norm of every oriented density of `σ`.
 
@@ -1972,6 +1975,19 @@ theorem DifferentialForm.orientedDensity_eq_ofOrientation (o : M → Orientation
   rfl
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The fibrewise density of an odd top form can be evaluated using any pointwise
+orientation. The density itself needs no orientation field. -/
+theorem DifferentialForm.ofTwisted_eq_orientedDensity [Fact (finrank ℝ E = n)]
+    {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x}
+    (hη : ∀ x o, η x (-o) = -η x o) (o : M → Orientation ℝ E (Fin n)) :
+    (fun x : M ↦ Module.Density.ofTwisted (V := TangentSpace I x) (W := W)
+      (fun ξ ↦ (η x ξ).toAlternatingMap)) =
+        DifferentialForm.orientedDensity I o (fun x ↦ η x (o x)) :=
+  funext fun x ↦ Module.Density.ofTwisted_eq (V := E) (W := W)
+    (fun ξ ↦ (η x ξ).toAlternatingMap)
+    (fun ξ ↦ congrArg ContinuousAlternatingMap.toAlternatingMap (hη x ξ)) (o x)
+
+omit [MeasurableSpace E] [BorelSpace E] in
 /-- A twisted top form has one density (Bourbaki, *Variétés* 10.3.3, 10.4.3): for `η` odd in the
 orientation, `orientedDensity o (η · (o ·))` does not depend on the orientation field `o`, which
 need not be continuous. -/
@@ -1979,15 +1995,9 @@ theorem DifferentialForm.orientedDensity_eq_of_odd [Fact (finrank ℝ E = n)]
     {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x}
     (hη : ∀ x o, η x (-o) = -η x o) (o o' : M → Orientation ℝ E (Fin n)) :
     DifferentialForm.orientedDensity I o (fun x ↦ η x (o x)) =
-      DifferentialForm.orientedDensity I o' (fun x ↦ η x (o' x)) := by
-  funext x
-  refine Module.Density.ext fun b ↦ ?_
-  rw [DifferentialForm.orientedDensity_apply, DifferentialForm.orientedDensity_apply]
-  rcases (o x).eq_or_eq_neg (o' x) ((Fintype.card_fin n).trans (Fact.out : finrank ℝ E = n).symm)
-    with h | h
-  · rw [h]
-  · rw [h, hη, ContinuousAlternatingMap.neg_apply, Orientation.frameSign_neg (o' x) b,
-      neg_smul_neg]
+      DifferentialForm.orientedDensity I o' (fun x ↦ η x (o' x)) :=
+  (DifferentialForm.ofTwisted_eq_orientedDensity I hη o).symm.trans
+    (DifferentialForm.ofTwisted_eq_orientedDensity I hη o')
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 open Classical in
@@ -2010,6 +2020,24 @@ theorem DifferentialForm.absDensity_apply
     DifferentialForm.absDensity I σ x b = ‖σ x b‖ := by
   rw [DifferentialForm.absDensity, dite_eq_left h]
   exact Module.Density.normDensity_ofOrientation_apply _ _ b
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Evaluate an oriented density on a frame written in the model space. -/
+@[simp]
+theorem DifferentialForm.orientedDensity_apply_model (o : M → Orientation ℝ E (Fin n))
+    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M)
+    [h : Nonempty (Basis (Fin n) ℝ E)] (b : Fin n → E) :
+    DifferentialForm.orientedDensity I o σ x b = (o x).frameSign b • σ x b :=
+  DifferentialForm.orientedDensity_apply I o σ x (h := h) b
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Evaluate the absolute density on a frame written in the model space. -/
+@[simp]
+theorem DifferentialForm.absDensity_apply_model
+    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M)
+    [h : Nonempty (Basis (Fin n) ℝ E)] (b : Fin n → E) :
+    DifferentialForm.absDensity I σ x b = ‖σ x b‖ :=
+  DifferentialForm.absDensity_apply I σ x (h := h) b
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The norm of the oriented density of a top form is its module `|σ|`, against every orientation
@@ -2061,6 +2089,84 @@ theorem Manifold.det_tangentCoordChange_ne_zero [IsManifold I 1 M] {a b p : M}
       (tangentCoordChange_self hp.1)
   exact right_ne_zero_of_mul_eq_one ((LinearMap.det_comp _ _).symm.trans
     ((congrArg ContinuousLinearMap.det h).trans LinearMap.det_id))
+
+section ChartFrame
+
+variable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+
+/-- The basis used for the chart integral. -/
+local notation "𝐞" => finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The model basis carried from the chart at `c` to the tangent fibre at `x`. -/
+def Manifold.chartFrame (c x : M) : Fin n → TangentSpace I x :=
+  ⇑(tangentCoordChange I c x x) ∘ ⇑𝐞
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- A chart density evaluates the density at the inverse chart point on its chart frame. -/
+theorem Manifold.chartDensity_eq_apply_chartFrame
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (c : M) (y : E) :
+    Manifold.chartDensity I ρ c y =
+      ρ ((extChartAt I c).symm y) (Manifold.chartFrame I c ((extChartAt I c).symm y)) :=
+  rfl
+
+/-- Prescribe the value of a density on each piece of a chart partition in the chart's own
+frame. The density vanishes outside the pieces, even when they cover the set only almost
+everywhere. Integrability and summability are required only in the respective charts. -/
+theorem Manifold.IsChartPartition.exists_densityIntegrable
+    {s A : Set M} {P : M → Set M} (hP : Manifold.IsChartPartition I s P A)
+    {g : M → W} (hi : ∀ c ∈ s, IntegrableOn (g ∘ (extChartAt I c).symm)
+      ((extChartAt I c).target ∩ (extChartAt I c).symm ⁻¹' P c) 𝐞.addHaar)
+    (hs : Summable fun c : s ↦ ∫ y in (extChartAt I (c : M)).target ∩
+      (extChartAt I (c : M)).symm ⁻¹' P c, ‖g ((extChartAt I (c : M)).symm y)‖ ∂𝐞.addHaar) :
+    ∃ ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n),
+      Manifold.DensityIntegrable I ρ ∧
+      (∀ c ∈ s, ∀ x ∈ P c, ρ x (Manifold.chartFrame I c x) = g x) ∧
+      ∀ x ∉ ⋃ c ∈ s, P c, ρ x = 0 := by
+  have lift : ∀ x : M, ∃ ρ : Module.AbsDensity ℝ (TangentSpace I x) W (Fin n),
+      (∀ c ∈ s, x ∈ P c → ρ (Manifold.chartFrame I c x) = g x) ∧
+        (x ∉ ⋃ c ∈ s, P c → ρ = 0) := by
+    intro x
+    by_cases h : x ∈ ⋃ c ∈ s, P c
+    · obtain ⟨c, hc, hx⟩ := mem_iUnion₂.1 h
+      obtain ⟨L, hL⟩ := Manifold.isInvertible_tangentCoordChange I
+        ⟨hP.2.2.1 c hc hx, mem_extChartAt_source x⟩
+      let b := 𝐞.map L.toLinearEquiv
+      refine ⟨Module.Density.ofBasis (χ := MulChar.abs ℝ) b (g x), ?_, fun hn ↦ (hn h).elim⟩
+      intro c' hc' hx'
+      obtain rfl : c = c' := by
+        by_contra hn
+        exact disjoint_left.1 (hP.2.2.2.1 hc hc' hn) hx hx'
+      unfold Manifold.chartFrame
+      rw [← hL]
+      exact Module.Density.ofBasis_apply_self (χ := MulChar.abs ℝ) b (g x)
+    · exact ⟨0, fun c hc hx ↦ (h (mem_iUnion₂.2 ⟨c, hc, hx⟩)).elim, fun _ ↦ rfl⟩
+  choose ρ he hz using lift
+  have he' : ∀ c ∈ s, EqOn (g ∘ (extChartAt I c).symm) (Manifold.chartDensity I ρ c)
+      ((extChartAt I c).target ∩ (extChartAt I c).symm ⁻¹' P c) :=
+    fun c hc _ hy ↦ (he _ c hc hy.2).symm
+  refine ⟨ρ, ⟨(s, P), ⟨hP.1, hP.2.1, hP.2.2.1, hP.2.2.2.1, fun c ↦ ?_⟩,
+    fun c hc ↦ (hi c hc).congr_fun (he' c hc) (hP.2.1 c hc),
+    hs.congr fun c ↦ setIntegral_congr_fun (hP.2.1 c c.2)
+      fun _ hy ↦ congrArg norm (he' c c.2 hy)⟩, fun c hc x hx ↦ he x c hc hx, hz⟩
+  exact measure_mono_null (t := ∅) (fun _ hy ↦ (hy.2.1 (hz _ hy.2.2)).elim) measure_empty
+
+/-- The absolute value of a chartwise integrable scalar majorant with summable piece integrals
+is realized by a single integrable density on the chart frames. -/
+theorem Manifold.IsChartPartition.exists_densityIntegrable_dominating
+    {s A : Set M} {P : M → Set M} (hP : Manifold.IsChartPartition I s P A)
+    {g : M → ℝ} (hi : ∀ c ∈ s, IntegrableOn (g ∘ (extChartAt I c).symm)
+      ((extChartAt I c).target ∩ (extChartAt I c).symm ⁻¹' P c) 𝐞.addHaar)
+    (hs : Summable fun c : s ↦ ∫ y in (extChartAt I (c : M)).target ∩
+      (extChartAt I (c : M)).symm ⁻¹' P c, |g ((extChartAt I (c : M)).symm y)| ∂𝐞.addHaar) :
+    ∃ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n),
+      Manifold.DensityIntegrable I ρ₀ ∧ ∀ c ∈ s, ∀ x ∈ P c,
+        ρ₀ x (Manifold.chartFrame I c x) = |g x| := by
+  obtain ⟨ρ, hρ, he, -⟩ := hP.exists_densityIntegrable I (g := fun x ↦ ‖g x‖)
+    (fun c hc ↦ (hi c hc).norm) (by simpa only [norm_norm, Real.norm_eq_abs, abs_abs] using hs)
+  exact ⟨ρ, hρ, fun c hc x hx ↦ (he c hc x hx).trans (Real.norm_eq_abs _)⟩
+
+end ChartFrame
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Carrying an orientation along charts is a cocycle near a point: carrying `o` from the chart
@@ -2152,53 +2258,6 @@ theorem DifferentialForm.chartDensity_twistedExtDeriv [IsManifold I 1 M] {k : �
   exact congrArg (· • _) (Orientation.frameSign_ite_comp o₀
     (Manifold.det_tangentCoordChange_ne_zero I
       ⟨(extChartAt I x₀).map_target hz, mem_extChartAt_source _⟩) _)
-
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- Near `x` in an open `U`, an orientation on `U` is its value at `x` carried by the sign of the
-preferred chart transition: the frame sign against the chart at `x` is continuous with values in
-`{-1, 0, 1}` and `± 1` at `x`. -/
-theorem Manifold.IsOrientationOn.eventually_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    {o : M → Orientation ℝ E (Fin n)} {U : Set M} (ho : Manifold.IsOrientationOn I o U)
-    (hU : IsOpen U) {x : M} (hx : x ∈ U) :
-    ∀ᶠ y in 𝓝 x, (if 0 < (tangentCoordChange I x y y).det then o x else -o x) = o y := by
-  have hx0 : ⇑(tangentCoordChange I x x x) ∘ ⇑(finBasisOfFinrankEq ℝ E
-      (Fact.out : finrank ℝ E = n)) = ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) :=
-    funext fun _ ↦ tangentCoordChange_self (mem_extChartAt_source x)
-  filter_upwards [((ho x).continuousAt (inter_mem (chart_source_mem_nhds H x)
-    (hU.mem_nhds hx))).eventually_mem (Metric.ball_mem_nhds _ one_pos)] with y hy
-  rw [Metric.mem_ball, Real.dist_eq, hx0, Orientation.frameSign_comp] at hy
-  rcases lt_trichotomy (tangentCoordChange I x y y).det 0 with hd | hd | hd
-  · rw [ite_eq_right (not_lt.2 hd.le)]
-    rw [sign_neg hd, SignType.coe_neg, SignType.coe_one, neg_one_mul,
-      ← Orientation.frameSign_neg] at hy
-    rw [← Orientation.eq_of_frameSign_eq (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-      (Orientation.frameSign_eq_of_abs_sub_lt_one hy), neg_neg (o y)]
-  · rw [hd, sign_zero, SignType.coe_zero, zero_mul, zero_sub, abs_neg,
-      Orientation.frameSign] at hy
-    rcases ((o x).someVector_apply_basis_ne_zero
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))).lt_or_gt with h | h
-    · rw [sign_neg h] at hy
-      norm_num at hy
-    · rw [sign_pos h] at hy
-      norm_num at hy
-  · rw [ite_eq_left hd]
-    rw [sign_pos hd, SignType.coe_one, one_mul] at hy
-    exact (Orientation.eq_of_frameSign_eq (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-      (Orientation.frameSign_eq_of_abs_sub_lt_one hy)).symm
-
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- On an orientation of an open set, the twisted `d` of a twisted form is `d` of the ordinary
-form that the orientation reads (Bourbaki, *Variétés* 10.3.4): it does not depend on the chart used
-to transport the orientation. -/
-theorem DifferentialForm.twistedExtDeriv_eq_extDeriv [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    {k : ℕ}
-    {η : Π x : M, Orientation ℝ E (Fin n) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
-    {o : M → Orientation ℝ E (Fin n)} {U : Set M} (ho : Manifold.IsOrientationOn I o U)
-    (hU : IsOpen U) {x : M} (hx : x ∈ U) :
-    DifferentialForm.twistedExtDeriv I η x (o x) =
-      DifferentialForm.extDeriv I (fun y ↦ η y (o y)) x :=
-  DifferentialForm.extDeriv_congr_of_eventuallyEq I
-    ((ho.eventually_eq I hU hx).mono fun y hy ↦ by simp only [hy])
 
 /-- The twisted `d` of a `C¹` twisted form is locally integrable in the chart at `x`: if the
 ordinary form read by carrying `o₀` from the chart at `x` is `C¹` at `x`, then on a neighbourhood

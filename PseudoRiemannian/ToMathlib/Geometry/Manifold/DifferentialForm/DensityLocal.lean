@@ -16,6 +16,8 @@ on an open subset containing the support, and in a single chart of the maximal a
 
 ## Main statements
 
+* `Manifold.zeroExtendDensity` extends a density by zero from an open submanifold.
+  `Manifold.densityIntegral_zeroExtendDensity` identifies the ambient and submanifold integrals.
 * `Manifold.densityIntegrable_subtype_iff`, `Manifold.densityIntegral_subtype`: a density
   supported in an open `U` has the same integrability and the same integral on the manifold `U`
   (`TopologicalSpace.Opens.instChartedSpace`) as on `M`, the manifold form of
@@ -337,6 +339,98 @@ theorem Manifold.densityIntegral_subtype [IsManifold I 1 M] [Fact (finrank ℝ E
       Manifold.densityIntegral_eq_tsum I (ρ := fun x : U ↦ ρ x) hi hi.choose_spec.1]
   · unfold Manifold.densityIntegral
     rw [dite_eq_right hi, dite_eq_right ((Manifold.densityIntegrable_subtype_iff hρU).not.1 hi)]
+
+section ZeroExtension
+
+variable {F : Type*} [AddCommGroup F] [Module ℝ F]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+open Classical in
+/-- Extend a density on an open submanifold by zero in every fibre outside it. -/
+def Manifold.zeroExtendDensity (I : ModelWithCorners ℝ E H) (U : Opens M)
+    (ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) F (Fin n)) (x : M) :
+    Module.AbsDensity ℝ (TangentSpace I x) F (Fin n) :=
+  if hx : x ∈ U then ρ ⟨x, hx⟩ else 0
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The extension agrees with the given density on the open submanifold. -/
+@[simp]
+theorem Manifold.zeroExtendDensity_apply_coe
+    (ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) F (Fin n)) (x : U) :
+    Manifold.zeroExtendDensity I U ρ x = ρ x := by
+  unfold Manifold.zeroExtendDensity
+  exact dite_eq_left x.2
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The extension vanishes outside the open submanifold. -/
+@[simp]
+theorem Manifold.zeroExtendDensity_of_notMem
+    (ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) F (Fin n)) {x : M} (hx : x ∉ U) :
+    Manifold.zeroExtendDensity I U ρ x = 0 := by
+  unfold Manifold.zeroExtendDensity
+  exact dite_eq_right hx
+
+variable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+
+/-- Extension by zero preserves and reflects integrability. -/
+@[simp]
+theorem Manifold.densityIntegrable_zeroExtendDensity_iff
+    (ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.DensityIntegrable I (Manifold.zeroExtendDensity I U ρ) ↔
+      Manifold.DensityIntegrable I ρ := by
+  rw [← Manifold.densityIntegrable_subtype_iff (U := U) (ρ := Manifold.zeroExtendDensity I U ρ)
+    (fun _ h ↦ of_not_not fun hx ↦ h (Manifold.zeroExtendDensity_of_notMem ρ hx))]
+  simp only [Manifold.zeroExtendDensity_apply_coe]
+
+/-- The integral of the extension by zero is the integral on the open submanifold,
+including when the integral is defined to be zero for lack of integrability. -/
+@[simp]
+theorem Manifold.densityIntegral_zeroExtendDensity
+    (ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I (Manifold.zeroExtendDensity I U ρ) =
+      Manifold.densityIntegral I ρ := by
+  rw [← Manifold.densityIntegral_subtype (U := U) (ρ := Manifold.zeroExtendDensity I U ρ)
+    (fun _ h ↦ of_not_not fun hx ↦ h (Manifold.zeroExtendDensity_of_notMem ρ hx))]
+  simp only [Manifold.zeroExtendDensity_apply_coe]
+
+end ZeroExtension
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+open Classical in
+/-- Extending an oriented density from an open set by zero amounts to cutting down the
+form. Only the values of the pointwise orientations on the open set have to agree. -/
+theorem DifferentialForm.zeroExtendDensity_orientedDensity
+    (o : U → Orientation ℝ E (Fin n)) (ω : M → Orientation ℝ E (Fin n))
+    (hω : ∀ x : U, ω x = o x)
+    (τ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
+    Manifold.zeroExtendDensity I U
+      (DifferentialForm.orientedDensity I o (fun x : U ↦ τ x)) =
+        DifferentialForm.orientedDensity I ω (fun x ↦ if x ∈ U then τ x else 0) := by
+  funext x
+  by_cases hx : x ∈ U
+  · refine (Manifold.zeroExtendDensity_apply_coe _ (⟨x, hx⟩ : U)).trans ?_
+    rw [DifferentialForm.orientedDensity_eq_ofOrientation, ite_eq_left hx]
+    exact congrArg (fun ξ : Orientation ℝ E (Fin n) ↦
+      Module.Density.ofOrientation ξ (τ x).toAlternatingMap) (hω ⟨x, hx⟩).symm
+  · rw [Manifold.zeroExtendDensity_of_notMem _ hx,
+      DifferentialForm.orientedDensity_eq_ofOrientation, ite_eq_right hx]
+    exact (Module.Density.ofOrientation_zero (ω x)).symm
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- For a form vanishing off the open set, extending the oriented density recovers the
+ambient density for every extension of the pointwise orientations. -/
+theorem DifferentialForm.zeroExtendDensity_orientedDensity_of_eq_zero
+    (o : U → Orientation ℝ E (Fin n)) (ω : M → Orientation ℝ E (Fin n))
+    (hω : ∀ x : U, ω x = o x)
+    (τ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x)
+    (hτ : ∀ x ∉ U, τ x = 0) :
+    Manifold.zeroExtendDensity I U
+      (DifferentialForm.orientedDensity I o (fun x : U ↦ τ x)) =
+        DifferentialForm.orientedDensity I ω τ := by
+  classical
+  rw [DifferentialForm.zeroExtendDensity_orientedDensity o ω hω τ]
+  exact congrArg (DifferentialForm.orientedDensity I ω)
+    (funext fun x ↦ by by_cases hx : x ∈ U <;> simp [hx, hτ])
 
 end Opens
 
