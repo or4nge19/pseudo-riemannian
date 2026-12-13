@@ -145,9 +145,8 @@ example (p : P) (v w : TangentSpace I p) :
       fun t _ ↦ acceleration_line (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) p u t
     rw [velocity_line_zero] at hsub
     exact hsub (mem_univ 1)
-  refine PseudoRiemannian.inner_mfderiv_expAt_radial ?_ w
-  rw [eq_univ_of_forall hdom, interior_univ]
-  exact mem_univ v
+  exact PseudoRiemannian.inner_mfderiv_expAt_radial
+    (mem_interior_iff_mem_nhds.2 (Filter.univ_mem' hdom)) w
 
 end Minkowski
 
