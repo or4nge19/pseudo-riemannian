@@ -59,6 +59,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearP
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Seeley
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Symmetric
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Abs

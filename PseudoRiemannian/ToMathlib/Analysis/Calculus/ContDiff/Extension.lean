@@ -23,10 +23,11 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # `C^r` extension across a polyhedral cone
 
-Let `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` be a polyhedral cone in a real normed space, and `U` an open
-set. A map `C^r` within `C ∩ U`, `r : ℕ∞`, is the restriction of a map `C^r` on an open set
-containing `C ∩ U`, and one map serves every order and every open set. This is Seeley's operator,
-one facet at a time. Below the facet `ℓ = 0` (`ℓ u = 1`) the extension is
+Let `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` be a polyhedral cone in a real normed space. A map
+`C^r` within a relatively open part `C ∩ U`, `r : ℕ∞`, extends to a map `C^r` on an ambient open
+neighbourhood of that part. The same extension serves every order and every relatively open
+part. The construction applies Seeley reflections one facet at a time.
+Below the facet `ℓ = 0` (`ℓ u = 1`) the extension is
 `∑ₖ aₖ φ(4 ^ k (-ℓ y)) f(y - (1 + 2 ^ k) ℓ(y) u)`, a locally finite sum over the reflections that
 scale `ℓ` by `-2 ^ k`, cut off by `φ`, equal to `1` on `(-∞, 1]` and to `0` on `[2, ∞)`. Seeley's
 weights have `∑ₖ aₖ (-2 ^ k) ^ m = 1` and `∑ₖ |aₖ| (2 ^ k) ^ m < ∞` for every `m`: they are the
@@ -36,9 +37,9 @@ so a kept reflection moves `y` by `O(|ℓ y| ^ (1 / 2))`: the operator is local,
 one map serve every open set and every order. A cone with empty interior is first projected onto
 the subspace cut out by its implicit equalities.
 
-At finite order, Hestenes' finite combination of reflections extends across one facet within any
-set stable under the reflecting direction; Seeley's operator asks for unique derivatives below the
-facet, which every polyhedral cone with nonempty interior provides.
+At finite order, the Hestenes construction uses finitely many reflections and requires only
+forward stability of the side constraint. For the infinite sum, the proof uses uniqueness of
+derivatives within that constraint on a strip below the facet.
 
 Pointwise, a map is `C^r` within `C` at `x` iff it agrees near `x` on `insert x C` with a map
 `C^r` at `x`, as an analytic map within any set agrees with an analytic map at the point
@@ -49,8 +50,10 @@ models are polyhedral cones.
 
 ## Main statements
 
-* `exists_forall_contDiffOn_extension_polyhedralCone`: one extension across a polyhedral cone for
-  every order and every open set.
+* `exists_linearMap_extension_of_nonneg` gives a linear extension with estimates for each
+  derivative on a fixed segment in the reflecting direction.
+* `exists_forall_contDiffOn_extension_polyhedralCone_of_isOpen_preimage` gives one extension
+  across a polyhedral cone for every order and every relatively open part.
 * `ContDiffOn.exists_isOpen_contDiffOn_extension`: extension across a polyhedral cone.
 * `ContDiffOn.exists_contDiffOn_extension`: its local form.
 * `contDiffWithinAt_polyhedralCone_iff_exists_contDiffAt`: its pointwise form.
@@ -65,11 +68,12 @@ models are polyhedral cones.
   differentiability, the derivatives of the map within it.
 * `HasFTaylorSeriesUpToOn.union`: Taylor series glue across relatively closed pieces.
 
-The polyhedral statements beat Hestenes' and Seeley's half-space theorems (`ℝⁿ`, one closed
-half-space) by allowing corners and cones with empty interior, in any real normed space, without
-completeness, and by one extension for every order and open set. Rayskin's Seeley-type extension
-is for a half-space of `C[0, 1]` and maps with bounded derivatives, whose bounds it keeps; these
-statements need neither the space nor the bounds.
+The finite reflection argument treats one facet and a fixed finite order. The Seeley sum
+works simultaneously at all finite orders and at `∞`, for arbitrary real normed sources and
+targets. Iteration handles corners and cones with empty interior. The polyhedral conclusion
+gives regularity on open neighbourhoods. The separate half-space theorem
+`exists_continuousLinearMap_extension_of_nonneg` in `ContDiff.Seeley` gives a continuous linear
+operator into globally smooth functions.
 
 ## Implementation notes
 
@@ -78,10 +82,9 @@ from the facet, and at the facet only their real coefficients are summed. Across
 nonempty interior, an interior point makes derivatives within the cone unique. A cone with empty
 interior lies in the closed subspace of its implicit equalities, which has finite codimension and
 so a continuous projection `π` onto it in any normed space; `π ⁻¹' C` has nonempty interior.
-Openness of `U` is needed: with `s = ∅`, `U = {0} ∪ {1 / n}` and `f (1 / n) = (-1) ^ n / n²`, `f`
-is `C¹` within `U` but has no `C¹` extension. Convexity is needed beyond polyhedral cones: on the
-closed set `{y ≤ 0} ∪ {x⁴ ≤ y}` of the plane, with nonempty interior, the map `x³ • 1_{y > 0}` is
-`C¹` within the set and agrees near the origin with no map `C¹` there
+The relative openness hypothesis cannot simply be omitted. For the empty family of constraints,
+take `U = {y ≤ 0} ∪ {x⁴ ≤ y}` in the plane. The map `x³ • 1_{y > 0}` is `C¹` within this closed set
+and agrees near the origin with no map `C¹` there
 (`Counterexample.ContDiffExtension.not_exists_contDiffAt` in `tests/Counterexamples`). The decay
 `∑ₖ |aₖ| (2 ^ k) ^ m < ∞` is what bounds the cutoff terms by `O(ℓ(y) ²)` at the facet.
 In finite dimension, Whitney's `Convex.contDiffWithinAt_iff_exists_contDiffAt` covers every closed
@@ -99,13 +102,11 @@ convex set, these cones included; the polyhedral statements here hold in every r
   183–192.
 * R. T. Seeley, *Extension of `C^∞` functions defined in a half space*, Proc. Amer. Math. Soc. 15
   (1964), 625–626.
-* V. Rayskin, *Whitney's and Seeley's type of extensions for maps defined on some Banach spaces*,
-  arXiv:1910.14248.
 -/
 
 @[expose] public section
 
-open Set Filter Topology
+open Set Set.Notation Filter Topology
 open scoped ContDiff
 
 open Matrix in
@@ -859,21 +860,26 @@ theorem hasFDerivWithinAt_of_hasSum_seeley {E F : Type*} [NormedAddCommGroup E]
         linarith
     _ = ε * ‖y - y0‖ := by ring
 
-/-- **Seeley extension across one facet.** For `A` stable under `y ↦ y + t • v` (`t ≥ 0`,
-`0 < ℓ v`) with unique derivatives below the facet, one map `G`, equal to `f` on `{0 ≤ ℓ}`, is `C^n`
-within `A ∩ W`, `W` an open set containing `{0 ≤ ℓ} ∩ U`, whenever `f` has a Taylor series up to
-order `n` on `A ∩ {0 ≤ ℓ} ∩ U`, `U` open, for every `n : ℕ∞`. Below the facet `G` is Seeley's
-locally finite sum `∑ₖ aₖ φ(4 ^ k (-ℓ y)) f(y - (1 + 2 ^ k) ℓ(y) u)`, `ℓ u = 1`. This beats
-Seeley's half-space theorem (`ℝⁿ`) by any real normed spaces `E` and `F`, neither complete, a
-side constraint `A`, and one map for every order and open set. -/
-theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {A : Set E} {ℓ : E →L[ℝ] ℝ}
-    {v : E} (hv : 0 < ℓ v) (hA : ∀ y ∈ A, ∀ t : ℝ, 0 ≤ t → y + t • v ∈ A)
-    (hAu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0})) (f : E → F) :
-    ∃ G : E → F, EqOn G f {y | 0 ≤ ℓ y} ∧ ∀ (n : ℕ∞) (U : Set E)
-      (p : E → FormalMultilinearSeries ℝ E F), IsOpen U →
+/-- **Linear Seeley extension.** A single linear map extends across the facet for all orders
+and open sets. It only uses values in the closed half-space. The output jet of order `j` at
+`y` is bounded in terms of the input jet through order `j` on a fixed segment from `y`.
+For global data one can take the entire region `V` of uniqueness below the facet. -/
+theorem exists_linearMap_extension_of_nonneg {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {A V : Set E} {ℓ : E →L[ℝ] ℝ} {v : E} (hv : 0 < ℓ v)
+    (hA : ∀ y ∈ A, ∀ t : ℝ, 0 ≤ t → y + t • v ∈ A)
+    (hV : IsOpen V) (hHV : {y | 0 ≤ ℓ y} ⊆ V)
+    (hAu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0} ∩ V)) :
+    ∃ (R : (E → F) →ₗ[ℝ] E → F) (c : ℕ → ℝ), (∀ j, 1 ≤ c j) ∧ ∀ f,
+      EqOn (R f) f {y | 0 ≤ ℓ y} ∧ (∀ g, EqOn f g {y | 0 ≤ ℓ y} → R f = R g) ∧
+      ∀ (n : ℕ∞) (U : Set E) (p : E → FormalMultilinearSeries ℝ E F), IsOpen U →
       HasFTaylorSeriesUpToOn n f p (A ∩ {y | 0 ≤ ℓ y} ∩ U) →
-      ∃ W, IsOpen W ∧ {y | 0 ≤ ℓ y} ∩ U ⊆ W ∧ ContDiffOn ℝ n G (A ∩ W) := by
+      ∃ W, IsOpen W ∧ {y | 0 ≤ ℓ y} ∩ U ⊆ W ∧ (U = univ → W = V) ∧
+        ∃ q : E → FormalMultilinearSeries ℝ E F, HasFTaylorSeriesUpToOn n (R f) q (A ∩ W) ∧
+          ∀ j : ℕ, (j : ℕ∞ω) ≤ n → ∀ y ∈ A ∩ W, ∀ B : ℝ, 0 ≤ B →
+            (∀ t ∈ Icc (0 : ℝ) 4, y + t • ((ℓ v)⁻¹ • v) ∈ A ∩ {y | 0 ≤ ℓ y} ∩ U →
+              ∑ i ∈ Finset.range (j + 1), ‖p (y + t • ((ℓ v)⁻¹ • v)) i‖ ≤ B) →
+            ‖q y j‖ ≤ c j * B := by
   obtain ⟨a, ha, haS⟩ := Real.exists_summable_hasSum_mul_neg_two_pow_pow
   obtain ⟨u, hu⟩ : ∃ u : E, u = (ℓ v)⁻¹ • v := ⟨_, rfl⟩
   have hℓu : ℓ u = 1 := by rw [hu, map_smul, smul_eq_mul, inv_mul_cancel₀ hv.ne']
@@ -914,6 +920,48 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
     calc (2 : ℝ) < 2 ^ K * (-ℓ y / 2) := by linarith
       _ ≤ 2 ^ K * -ℓ z := by gcongr; linarith
       _ ≤ ((2 : ℝ) ^ k) ^ 2 * -ℓ z := mul_le_mul_of_nonneg_right (h1.trans h2) (by linarith)
+  let b (y : E) (k : ℕ) := a k * φ (((2 : ℝ) ^ k) ^ 2 * -ℓ y)
+  let r (f : E → F) (y : E) := if 0 ≤ ℓ y then f y else ∑ᶠ k, b y k • f (L k y)
+  have hr (y : E) (hy : ℓ y < 0) : ∃ K, ∀ f : E → F,
+      r f y = ∑ k ∈ Finset.range K, b y k • f (L k y) := by
+    obtain ⟨K, hK⟩ := hfin y hy
+    refine ⟨K, fun f ↦ ?_⟩
+    simp only [r, ite_eq_right (not_le.mpr hy)]
+    refine finsum_eq_sum_of_support_subset _ fun k hk ↦ ?_
+    by_contra h
+    apply hk
+    have ht := hK y (by linarith) k (by simpa using h)
+    simp only [b, hφ0 _ ht.le, mul_zero, zero_smul]
+  let R : (E → F) →ₗ[ℝ] E → F :=
+    { toFun := r
+      map_add' := fun f g ↦ by
+        funext y
+        rw [Pi.add_apply]
+        rcases le_or_gt 0 (ℓ y) with hy | hy
+        · simp [r, hy]
+        obtain ⟨K, hK⟩ := hr y hy
+        simp only [hK, Pi.add_apply, smul_add, Finset.sum_add_distrib]
+      map_smul' := fun t f ↦ by
+        funext y
+        rw [Pi.smul_apply, RingHom.id_apply]
+        rcases le_or_gt 0 (ℓ y) with hy | hy
+        · simp [r, hy]
+        obtain ⟨K, hK⟩ := hr y hy
+        simp only [hK, Pi.smul_apply, Finset.smul_sum]
+        exact Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _ }
+  have hχ : ContDiff ℝ ∞ fun t ↦ φ t - 1 := (hφc ⊤).sub contDiff_const
+  have hb₀ (j : ℕ) := (isCompact_Icc (a := (1 : ℝ)) (b := 2)).exists_bound_of_continuousOn
+    (f := fun t ↦ ∑ i ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ i (fun t ↦ φ t - 1) t‖)
+    (continuous_finsetSum _ fun i _ ↦
+      (hχ.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm).continuousOn
+  choose M₀ hM₀ using hb₀
+  let D (j : ℕ) := 2 ^ j * |M₀ j| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j
+  have hD (j : ℕ) : 0 ≤ D j := by unfold D; positivity
+  let C₀ (j : ℕ) := (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j + 4 * D j
+  have hC₀ (j : ℕ) : 0 ≤ C₀ j := by unfold C₀; have := hD j; positivity
+  let S (j : ℕ) := ∑' k, |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4)
+  let c (j : ℕ) := max 1 (S j * C₀ j)
+  refine ⟨R, c, fun j ↦ le_max_left _ _, fun f ↦ ?_⟩
   obtain ⟨T, hT⟩ : ∃ T : ℕ → E → F,
       T = fun k z ↦ (a k * φ (((2 : ℝ) ^ k) ^ 2 * -ℓ z)) • f (L k z) := ⟨_, rfl⟩
   obtain ⟨C, hC⟩ : ∃ C : ℕ → E → F,
@@ -923,17 +971,35 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
     simp only [hT, hC, Pi.add_apply, Pi.smul_apply, Function.comp_apply, ← add_smul]
     congr 1
     ring
-  obtain ⟨G, hG⟩ : ∃ G : E → F, ∀ y, G y = if 0 ≤ ℓ y then f y else ∑ᶠ k, T k y :=
-    ⟨_, fun _ ↦ rfl⟩
+  let G := R f
+  have hG (y : E) : G y = if 0 ≤ ℓ y then f y else ∑ᶠ k, T k y := by rw [hT]; rfl
   have hGf (y : E) (h : 0 ≤ ℓ y) : G y = f y := by rw [hG, ite_eq_left h]
   have hGn (y : E) (h : ¬0 ≤ ℓ y) : G y = ∑ᶠ k, T k y := by rw [hG, ite_eq_right h]
-  refine ⟨G, fun y hy ↦ hGf y hy, fun n U p hU hf ↦ ?_⟩
-  obtain ⟨W, hWo, hWU, hWL, hsub⟩ : ∃ W : Set E, IsOpen W ∧ (∀ y ∈ W, 0 ≤ ℓ y → y ∈ U) ∧
+  refine ⟨fun y hy ↦ hGf y hy, ?_, fun n U p hU hf ↦ ?_⟩
+  · intro g hfg
+    suffices r f = r g from this
+    funext y
+    rcases le_or_gt 0 (ℓ y) with hy | hy
+    · simp only [r, ite_eq_left hy]
+      exact hfg hy
+    obtain ⟨K, hK⟩ := hr y hy
+    rw [hK, hK]
+    refine Finset.sum_congr rfl fun k _ ↦ congrArg (b y k • ·) (hfg ?_)
+    rw [Set.mem_ofPred_eq, hLℓ]
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith [h2k k]) hy.le
+  obtain ⟨W, hWo, hWU, hWL, hsub, hstrip, hall⟩ : ∃ W : Set E, IsOpen W ∧
+      (∀ y ∈ W, 0 ≤ ℓ y → y ∈ U) ∧
       (∀ y ∈ W, ℓ y < 0 → ∀ k, ((2 : ℝ) ^ k) ^ 2 * -ℓ y ≤ 2 → L k y ∈ U) ∧
-      {y | 0 ≤ ℓ y} ∩ U ⊆ W := by
+      {y | 0 ≤ ℓ y} ∩ U ⊆ W ∧ W ⊆ V ∧ (U = univ → W = V) := by
+    by_cases h : U = univ
+    · subst U
+      exact ⟨V, hV, fun _ _ _ ↦ trivial, fun _ _ _ _ _ ↦ trivial,
+        inter_subset_left.trans hHV, Subset.rfl, fun _ ↦ rfl⟩
     refine ⟨interior {y | (0 ≤ ℓ y → y ∈ U) ∧
-      (ℓ y < 0 → ∀ k, ((2 : ℝ) ^ k) ^ 2 * -ℓ y ≤ 2 → L k y ∈ U)}, isOpen_interior,
-      fun y hy ↦ (interior_subset hy).1, fun y hy ↦ (interior_subset hy).2, fun y0 hy0 ↦ ?_⟩
+      (ℓ y < 0 → ∀ k, ((2 : ℝ) ^ k) ^ 2 * -ℓ y ≤ 2 → L k y ∈ U)} ∩ V,
+      isOpen_interior.inter hV,
+      fun y hy ↦ (interior_subset hy.1).1, fun y hy ↦ (interior_subset hy.1).2,
+      fun y0 hy0 ↦ ⟨?_, hHV hy0.1⟩, inter_subset_right, fun hu ↦ (h hu).elim⟩
     rw [mem_interior_iff_mem_nhds]
     have h00 : 0 ≤ ℓ y0 := hy0.1
     rcases h00.eq_or_lt with h | h
@@ -992,7 +1058,9 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
             (hterm_zero k y (not_le.1 hk)).self_of_nhds
     exact hsum.congr_of_eventuallyEq (eventually_nhdsWithin_of_eventually_nhds hK')
       hK'.self_of_nhds
-  have hSu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0} ∩ W) := hAu.inter hWo
+  have hSu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0} ∩ W) := by
+    have hu := hAu.inter hWo
+    rwa [inter_assoc, inter_eq_self_of_subset_right hstrip] at hu
   have hScd : ContDiffOn ℝ n G (A ∩ {y | ℓ y < 0} ∩ W) := fun y hy ↦
     (hlow y hy.1.1 hy.2 hy.1.2).mono fun z hz ↦ hz.1.1
   have hSser := hScd.ftaylorSeriesWithin hSu
@@ -1063,21 +1131,16 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
     exact hasSum_sum_of_ne_finset_zero fun k hk ↦ ite_eq_right (not_le.2
       (hK y (by linarith) k (by simpa using hk)))
   have hc0 : (1 : ℝ) ≤ 1 + 2 * ‖ℓ‖ * ‖u‖ := le_add_of_nonneg_right (by positivity)
-  have hcut (j : ℕ) (hj : (j : ℕ∞ω) ≤ n) : ∃ M : ℝ, 0 ≤ M ∧ ∀ k : ℕ,
+  have hcut (j : ℕ) (hj : (j : ℕ∞ω) ≤ n) : ∀ k : ℕ,
       ∀ y ∈ A ∩ {y | ℓ y < 0} ∩ W, ((2 : ℝ) ^ k) ^ 2 * -ℓ y ≤ 2 →
       ‖iteratedFDerivWithin ℝ j (C k) (A ∩ {y | ℓ y < 0} ∩ W ∩ L k ⁻¹' U) y‖ ≤
         |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4) * ℓ y ^ 2 *
-          (M * ∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) := by
-    have hχ : ContDiff ℝ ∞ fun t ↦ φ t - 1 := (hφc ⊤).sub contDiff_const
-    obtain ⟨M₀, hM₀⟩ := (isCompact_Icc (a := (1 : ℝ)) (b := 2)).exists_bound_of_continuousOn
-      (f := fun t ↦ ∑ i ∈ Finset.range (j + 1), ‖iteratedFDeriv ℝ i (fun t ↦ φ t - 1) t‖)
-      (continuous_finsetSum _ fun i _ ↦
-        (hχ.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm).continuousOn
-    refine ⟨2 ^ j * |M₀| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j, by positivity,
-      fun k y hy hk ↦ ?_⟩
+          (D j * ∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) := by
+    intro k y hy hk
+    unfold D
     have hyV : y ∈ A ∩ {y | ℓ y < 0} ∩ W ∩ L k ⁻¹' U := ⟨hy, hWL y hy.2 hy.1.2 k hk⟩
     have hRnn : 0 ≤ |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4) * ℓ y ^ 2 *
-        (2 ^ j * |M₀| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
+        (2 ^ j * |M₀ j| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
           ∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) := by positivity
     rcases lt_or_ge (((2 : ℝ) ^ k) ^ 2 * -ℓ y) 1 with ht | ht
     · have hz : C k =ᶠ[𝓝 y] fun _ ↦ 0 := by
@@ -1103,13 +1166,13 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
     rw [hCg]
     refine hb.trans ?_
     have hM (i : ℕ) (hi : i ≤ j) :
-        ‖iteratedFDeriv ℝ i (fun t ↦ a k * (φ t - 1)) (g y)‖ ≤ |a k| * |M₀| := by
+        ‖iteratedFDeriv ℝ i (fun t ↦ a k * (φ t - 1)) (g y)‖ ≤ |a k| * |M₀ j| := by
       have hfun : (fun t ↦ a k * (φ t - 1)) = a k • fun t ↦ φ t - 1 := by
         funext t; simp
       rw [hfun, iteratedFDeriv_const_smul_apply (hχ.contDiffAt.of_le
         (by exact_mod_cast le_top)), norm_smul, Real.norm_eq_abs]
       refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-      have h1 := hM₀ (g y) ⟨by rw [hgy]; exact ht, by rw [hgy]; exact hk⟩
+      have h1 := hM₀ j (g y) ⟨by rw [hgy]; exact ht, by rw [hgy]; exact hk⟩
       rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)] at h1
       exact (Finset.single_le_sum (f := fun i ↦ ‖iteratedFDeriv ℝ i (fun t ↦ φ t - 1) (g y)‖)
         (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))).trans
@@ -1137,7 +1200,7 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
           (‖iteratedFDeriv ℝ i (fun t ↦ a k * (φ t - 1)) (g y)‖ * ‖g‖ ^ i) *
           ‖(p (L k y) (j - i)).compContinuousLinearMap fun _ ↦ L k‖
         ≤ ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) *
-          (|a k| * |M₀| * ((((2 : ℝ) ^ k) ^ 2) ^ j * (‖ℓ‖ + 1) ^ j)) *
+          (|a k| * |M₀ j| * ((((2 : ℝ) ^ k) ^ 2) ^ j * (‖ℓ‖ + 1) ^ j)) *
           ((∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) *
             ((1 + 2 * ‖ℓ‖ * ‖u‖) ^ j * ((2 : ℝ) ^ k) ^ j)) :=
           Finset.sum_le_sum fun i hi ↦ by
@@ -1145,14 +1208,14 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
             exact mul_le_mul (mul_le_mul_of_nonneg_left (mul_le_mul (hM i hi') (hgi i hi')
               (by positivity) (by positivity)) (by positivity)) (hpi i hi') (norm_nonneg _)
               (by positivity)
-      _ = 2 ^ j * |a k| * |M₀| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
+      _ = 2 ^ j * |a k| * |M₀ j| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
           (∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) * ((((2 : ℝ) ^ k) ^ 2) ^ j *
             ((2 : ℝ) ^ k) ^ j) := by
           rw [← Finset.sum_mul, ← Finset.sum_mul,
             (by exact_mod_cast Nat.sum_range_choose j :
               ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) = 2 ^ j)]
           ring
-      _ ≤ 2 ^ j * |a k| * |M₀| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
+      _ ≤ 2 ^ j * |a k| * |M₀ j| * (‖ℓ‖ + 1) ^ j * (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j *
           (∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) * ((((2 : ℝ) ^ k) ^ 2) ^ j *
             ((2 : ℝ) ^ k) ^ j * (((2 : ℝ) ^ k) ^ 4 * ℓ y ^ 2)) :=
           mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) ht4) (by positivity)
@@ -1163,14 +1226,15 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
       ∃ K : ℝ, ∀ᶠ y in 𝓝[A ∩ {y | ℓ y < 0} ∩ W] y0, ∀ k, ((2 : ℝ) ^ k) ^ 2 * -ℓ y ≤ 2 →
         ‖iteratedFDerivWithin ℝ j (C k) (A ∩ {y | ℓ y < 0} ∩ W ∩ L k ⁻¹' U) y‖ ≤
           |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4) * ℓ y ^ 2 * K := by
-    obtain ⟨M, hM, hMb⟩ := hcut j hj
+    have hMb := hcut j hj
+    have hM := hD j
     have ht : Tendsto (fun z ↦ ∑ i ∈ Finset.range (j + 1), ‖p z i‖)
         (𝓝[A ∩ {y | 0 ≤ ℓ y} ∩ U] y0) (𝓝 (∑ i ∈ Finset.range (j + 1), ‖p y0 i‖)) :=
       tendsto_finsetSum _ fun i hi ↦ by
         have hij : (i : ℕ∞ω) ≤ j := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
         exact ((hf.cont i (hij.trans hj)) y0 (hy0S y0 hy0 h0)).norm
     obtain ⟨δ, hδ, hS⟩ := Metric.mem_nhdsWithin_iff.1 (ht (Iic_mem_nhds (lt_add_one _)))
-    refine ⟨M * (∑ i ∈ Finset.range (j + 1), ‖p y0 i‖ + 1), ?_⟩
+    refine ⟨D j * (∑ i ∈ Finset.range (j + 1), ‖p y0 i‖ + 1), ?_⟩
     filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
       (eventually_norm_id_add_smul_smulRight_sub_lt ℓ u h0 hδ)] with y hy hyL k hk
     have hLk := hyL hy.1.2 k hk
@@ -1180,7 +1244,7 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
       hS ⟨by rwa [Metric.mem_ball, dist_eq_norm],
         hmapsL k U y hy.1.1 (le_of_lt hy.1.2) (hWL y hy.2 hy.1.2 k hk)⟩
     calc _ ≤ |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4) * ℓ y ^ 2 *
-          (M * ∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) := hMb k y hy hk
+          (D j * ∑ i ∈ Finset.range (j + 1), ‖p (L k y) i‖) := hMb k y hy hk
       _ ≤ _ := by gcongr
   have hLfun (k : ℕ) := hL k
   have hVS (y : E) (hy : y ∈ A ∩ {y | ℓ y < 0} ∩ W) (k : ℕ)
@@ -1239,11 +1303,94 @@ theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCom
             (hSnhds y hy h)).congr_of_eventuallyEq
             (eventually_nhdsWithin_of_eventually_nhds (hPeq y h j)) (hPn y h j)
         · exact ((hpos.cont j hj y ⟨hy.1, h.ge⟩).union (hFC j hj y hy.1 h)).mono hcover }
-  refine ⟨W, hWo, hsub, ((hpos.union hneg (fun y hy ↦ ⟨hy.1.1, closure_minimal
-    Set.inter_subset_right (isClosed_le ℓ.continuous continuous_const) hy.2⟩) (fun y hy ↦
-      ⟨hy.1.1, closure_minimal Set.inter_subset_right (isClosed_le continuous_const ℓ.continuous)
-        hy.2⟩)).contDiffOn).mono fun y hy ↦
-    (le_total 0 (ℓ y)).elim (fun h ↦ Or.inl ⟨hy, h⟩) fun h ↦ Or.inr ⟨hy, h⟩⟩
+  have hser : HasFTaylorSeriesUpToOn n G P (A ∩ W) :=
+    (hpos.union hneg (fun y hy ↦ ⟨hy.1.1, closure_minimal
+      Set.inter_subset_right (isClosed_le ℓ.continuous continuous_const) hy.2⟩) (fun y hy ↦
+        ⟨hy.1.1, closure_minimal Set.inter_subset_right (isClosed_le continuous_const ℓ.continuous)
+          hy.2⟩)).mono fun y hy ↦
+      (le_total 0 (ℓ y)).elim (fun h ↦ Or.inl ⟨hy, h⟩) fun h ↦ Or.inr ⟨hy, h⟩
+  refine ⟨W, hWo, hsub, hall, P, hser, fun j hj y hy B hB hb ↦ ?_⟩
+  rw [← hu] at hb
+  have hsingle (z : E) : ‖p z j‖ ≤ ∑ i ∈ Finset.range (j + 1), ‖p z i‖ :=
+    Finset.single_le_sum (f := fun i ↦ ‖p z i‖) (fun i _ ↦ norm_nonneg _)
+      (Finset.self_mem_range_succ _)
+  rcases le_or_gt 0 (ℓ y) with hyℓ | hyℓ
+  · rw [hPp y hyℓ]
+    have h := hb 0 ⟨le_rfl, by norm_num⟩
+    simp only [zero_smul, add_zero] at h
+    exact (hsingle y).trans ((h ⟨⟨hy.1, hyℓ⟩, hWU y hy.2 hyℓ⟩).trans
+      (le_mul_of_one_le_left hB (le_max_left _ _)))
+  have hy' : y ∈ A ∩ {y | ℓ y < 0} ∩ W := ⟨⟨hy.1, hyℓ⟩, hy.2⟩
+  rw [hPn y hyℓ]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right 1 (S j * C₀ j)) hB)
+  rw [mul_assoc]
+  refine (hexp j hj y hy').norm_le_of_bounded
+    ((ha (3 * j + 4)).hasSum.mul_right (C₀ j * B)) fun k ↦ ?_
+  have hbase := h2k k
+  split_ifs with hk
+  swap
+  · rw [norm_zero]
+    exact mul_nonneg (by positivity) (mul_nonneg (hC₀ j) hB)
+  have ht : (-(2 : ℝ) ^ k - 1) * ℓ y ∈ Icc (0 : ℝ) 4 := by
+    refine ⟨mul_nonneg_of_nonpos_of_nonpos (by linarith) hyℓ.le, ?_⟩
+    have hh := mul_le_mul_of_nonneg_right (by nlinarith :
+      (2 : ℝ) ^ k + 1 ≤ 2 * ((2 : ℝ) ^ k) ^ 2) (neg_nonneg.mpr hyℓ.le)
+    linarith
+  have hby := hb _ ht
+  rw [← hLy] at hby
+  have hp := hby (hVS y hy' k hk)
+  have hsq : ℓ y ^ 2 ≤ 4 := by
+    have h := (le_mul_of_one_le_left (neg_nonneg.mpr hyℓ.le) (one_le_pow₀ hbase)).trans hk
+    nlinarith
+  have hd := hD j
+  have h₁ := (hsingle (L k y)).trans hp
+  have h₂ : ‖L k‖ ^ j ≤ (1 + 2 * ‖ℓ‖ * ‖u‖) ^ j * ((2 : ℝ) ^ k) ^ (3 * j + 4) := by
+    refine (pow_le_pow_left₀ (norm_nonneg _) (hLn k) j).trans ?_
+    rw [mul_pow]
+    gcongr
+    omega
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_smul, Real.norm_eq_abs]
+  refine (add_le_add (mul_le_mul_of_nonneg_left ((hTn _ _ _).trans
+    (mul_le_mul h₁ h₂ (by positivity) hB)) (abs_nonneg _)) (hcut j hj k y hy' hk)).trans ?_
+  calc _ ≤ |a k| * (B * ((1 + 2 * ‖ℓ‖ * ‖u‖) ^ j * ((2 : ℝ) ^ k) ^ (3 * j + 4))) +
+        |a k| * ((2 : ℝ) ^ k) ^ (3 * j + 4) * 4 * (D j * B) := by gcongr
+    _ = _ := by unfold C₀; ring
+
+/-- Seeley extension with uniqueness required only on the part of `A` in the open strip
+`-ε < ℓ y < 0`. The chosen neighbourhood is cut down to `-ε < ℓ y`. -/
+theorem exists_forall_contDiffOn_extension_of_nonneg_of_strip {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {A : Set E} {ℓ : E →L[ℝ] ℝ} {v : E} {ε : ℝ} (hε : 0 < ε)
+    (hv : 0 < ℓ v) (hA : ∀ y ∈ A, ∀ t : ℝ, 0 ≤ t → y + t • v ∈ A)
+    (hAu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0} ∩ {y | -ε < ℓ y})) (f : E → F) :
+    ∃ G : E → F, EqOn G f {y | 0 ≤ ℓ y} ∧ ∀ (n : ℕ∞) (U : Set E)
+      (p : E → FormalMultilinearSeries ℝ E F), IsOpen U →
+      HasFTaylorSeriesUpToOn n f p (A ∩ {y | 0 ≤ ℓ y} ∩ U) →
+      ∃ W, IsOpen W ∧ {y | 0 ≤ ℓ y} ∩ U ⊆ W ∧ ContDiffOn ℝ n G (A ∩ W) := by
+  obtain ⟨R, _, _, hR⟩ := exists_linearMap_extension_of_nonneg (F := F) hv hA
+    (isOpen_lt continuous_const ℓ.continuous) (fun y hy ↦ (neg_neg_of_pos hε).trans_le hy) hAu
+  refine ⟨R f, (hR f).1, fun n U p hU hf ↦ ?_⟩
+  obtain ⟨W, hW, hsub, -, q, hq, -⟩ := (hR f).2.2 n U p hU hf
+  exact ⟨W, hW, hsub, hq.contDiffOn⟩
+
+/-- **Seeley extension across one facet.** For `A` stable under `y ↦ y + t • v` (`t ≥ 0`,
+`0 < ℓ v`) with unique derivatives below the facet, one map `G`, equal to `f` on `{0 ≤ ℓ}`, is `C^n`
+within `A ∩ W`, `W` an open set containing `{0 ≤ ℓ} ∩ U`, whenever `f` has a Taylor series up to
+order `n` on `A ∩ {0 ≤ ℓ} ∩ U`, `U` open, for every `n : ℕ∞`. Below the facet `G` is Seeley's
+locally finite sum `∑ₖ aₖ φ(4 ^ k (-ℓ y)) f(y - (1 + 2 ^ k) ℓ(y) u)`, `ℓ u = 1`. The
+source and target can be arbitrary real normed spaces. The strip version requires uniqueness
+only near the facet. -/
+theorem exists_forall_contDiffOn_extension_of_nonneg {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {A : Set E} {ℓ : E →L[ℝ] ℝ}
+    {v : E} (hv : 0 < ℓ v) (hA : ∀ y ∈ A, ∀ t : ℝ, 0 ≤ t → y + t • v ∈ A)
+    (hAu : UniqueDiffOn ℝ (A ∩ {y | ℓ y < 0})) (f : E → F) :
+    ∃ G : E → F, EqOn G f {y | 0 ≤ ℓ y} ∧ ∀ (n : ℕ∞) (U : Set E)
+      (p : E → FormalMultilinearSeries ℝ E F), IsOpen U →
+      HasFTaylorSeriesUpToOn n f p (A ∩ {y | 0 ≤ ℓ y} ∩ U) →
+      ∃ W, IsOpen W ∧ {y | 0 ≤ ℓ y} ∩ U ⊆ W ∧ ContDiffOn ℝ n G (A ∩ W) := by
+  exact exists_forall_contDiffOn_extension_of_nonneg_of_strip one_pos hv hA
+    (hAu.inter (isOpen_lt continuous_const ℓ.continuous)) f
 
 /-- Seeley extension across a polyhedral cone with nonempty interior: one map `G`, equal to `f`
 on `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}`, is `C^n` on an open set containing `C ∩ U` whenever `f` is
@@ -1295,18 +1442,14 @@ theorem exists_forall_contDiffOn_extension_polyhedralCone_of_nonempty_interior {
     exact ⟨W, hW, fun y hy ↦ hsub ⟨fun j hj ↦ hy.1 j (Finset.mem_insert_of_mem hj),
       hsub₁ ⟨hy.1 k (Finset.mem_insert_self k T), hy.2⟩⟩, hGW⟩
 
-/-- **Seeley extension across a polyhedral cone.** One map `G`, equal to `f` on
-`C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}`, is `C^n` on an open set containing `C ∩ U` whenever `f` is `C^n`
-within `C ∩ U`, `U` open, for every `n : ℕ∞` and every such `U` at once. No hypothesis on the
-cone: one with empty interior lies in the closed subspace cut out by its implicit equalities,
-which has finite codimension; for a continuous projection `π` onto it, `π ⁻¹' C` is a cone with
-nonempty interior and `f ∘ π` agrees with `f` on `C`. This beats Seeley's half-space theorem
-(`ℝⁿ`, one closed half-space) by allowing corners and degenerate cones in any real normed space,
-and by serving every order and every open set with one map. -/
-theorem exists_forall_contDiffOn_extension_polyhedralCone {E F : Type*} [NormedAddCommGroup E]
+/-- One extension works for every order and every relatively open part of the cone.
+Relative openness is expressed by pulling `U` back along the inclusion of the cone. -/
+theorem exists_forall_contDiffOn_extension_polyhedralCone_of_isOpen_preimage
+    {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} (s : Finset ι)
     (ℓ : ι → E →L[ℝ] ℝ) (f : E → F) :
-    ∃ G : E → F, EqOn G f {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∧ ∀ (n : ℕ∞) (U : Set E), IsOpen U →
+    ∃ G : E → F, EqOn G f {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∧ ∀ (n : ℕ∞) (U : Set E),
+      IsOpen ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ↓∩ U) →
       ContDiffOn ℝ n f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) →
       ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧ ContDiffOn ℝ n G W := by
   classical
@@ -1356,24 +1499,73 @@ theorem exists_forall_contDiffOn_extension_polyhedralCone {E F : Type*} [NormedA
     exists_forall_contDiffOn_extension_polyhedralCone_of_nonempty_interior hint (f ∘ π)
   refine ⟨G, fun y hy ↦ (hGf (hmem univ y ⟨hy, mem_univ y⟩).1).trans (congrArg f (hπ y hy)),
     fun n U hU hf ↦ ?_⟩
-  obtain ⟨W, hW, hsub, hGW⟩ := hG n (π ⁻¹' U) (hU.preimage π.continuous)
+  obtain ⟨V, hV, hVU⟩ := isOpen_induced_iff.mp hU
+  rw [← Subtype.preimage_coe_eq_preimage_coe_iff.mp hVU] at hf ⊢
+  obtain ⟨W, hW, hsub, hGW⟩ := hG n (π ⁻¹' V) (hV.preimage π.continuous)
     ((hf.comp_continuousLinearMap π).mono fun y hy ↦ ⟨hy.1, hy.2⟩)
-  exact ⟨W, hW, fun y hy ↦ hsub (hmem U y hy), hGW⟩
+  exact ⟨W, hW, fun y hy ↦ hsub (hmem V y hy), hGW⟩
+
+/-- **Seeley extension across a polyhedral cone.** One map `G`, equal to `f` on
+`C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}`, is `C^n` on an open set containing `C ∩ U` whenever `f` is `C^n`
+within `C ∩ U`, `U` open, for every `n : ℕ∞` and every such `U` at once. No hypothesis on the
+cone: one with empty interior lies in the closed subspace cut out by its implicit equalities,
+which has finite codimension; for a continuous projection `π` onto it, `π ⁻¹' C` is a cone with
+nonempty interior and `f ∘ π` agrees with `f` on `C`. The extension is defined everywhere.
+Its asserted regularity is on an open neighbourhood of each part under consideration. -/
+theorem exists_forall_contDiffOn_extension_polyhedralCone {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} (s : Finset ι)
+    (ℓ : ι → E →L[ℝ] ℝ) (f : E → F) :
+    ∃ G : E → F, EqOn G f {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∧ ∀ (n : ℕ∞) (U : Set E), IsOpen U →
+      ContDiffOn ℝ n f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) →
+      ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧ ContDiffOn ℝ n G W := by
+  obtain ⟨G, hGf, hG⟩ :=
+    exists_forall_contDiffOn_extension_polyhedralCone_of_isOpen_preimage s ℓ f
+  exact ⟨G, hGf, fun n U hU ↦ hG n U (hU.preimage continuous_subtype_val)⟩
+
+/-- Extension to an ambient open neighbourhood of a relatively open part of a polyhedral
+cone, including cones with empty interior. -/
+theorem ContDiffOn.exists_isOpen_contDiffOn_extension_of_isOpen_preimage
+    {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} {s : Finset ι}
+    {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ∞} {U : Set E}
+    (hU : IsOpen ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ↓∩ U)) {f : E → F}
+    (hf : ContDiffOn ℝ r f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U)) :
+    ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧
+      ∃ G : E → F, ContDiffOn ℝ r G W ∧ EqOn G f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) := by
+  obtain ⟨G, hGf, hG⟩ :=
+    exists_forall_contDiffOn_extension_polyhedralCone_of_isOpen_preimage s ℓ f
+  obtain ⟨W, hW, hsub, hGW⟩ := hG r U hU hf
+  exact ⟨W, hW, hsub, G, hGW, fun y hy ↦ hGf hy.1⟩
 
 /-- **`C^r` extension across a polyhedral cone.** A map `C^r` (`r : ℕ∞`) within
 `C ∩ U`, `C = {y | ∀ j ∈ s, 0 ≤ ℓ j y}` and `U` open, is the restriction of a map `C^r` on an open
 set containing `C ∩ U`; `exists_forall_contDiffOn_extension_polyhedralCone` gives one map for
-every order. This beats Hestenes' and Seeley's half-space theorems (`ℝⁿ`, one closed half-space)
-by allowing corners and degenerate cones, in any real normed space. -/
+every order. The relative version applies whenever the trace of `U` on `C` is open in `C`. -/
 theorem ContDiffOn.exists_isOpen_contDiffOn_extension {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} {s : Finset ι}
     {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ∞} {U : Set E} (hU : IsOpen U) {f : E → F}
     (hf : ContDiffOn ℝ r f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U)) :
     ∃ W, IsOpen W ∧ {y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U ⊆ W ∧
       ∃ G : E → F, ContDiffOn ℝ r G W ∧ EqOn G f ({y | ∀ j ∈ s, 0 ≤ ℓ j y} ∩ U) := by
-  obtain ⟨G, hGf, hG⟩ := exists_forall_contDiffOn_extension_polyhedralCone s ℓ f
-  obtain ⟨W, hW, hsub, hGW⟩ := hG r U hU hf
-  exact ⟨W, hW, hsub, G, hGW, fun y hy ↦ hGf hy.1⟩
+  exact hf.exists_isOpen_contDiffOn_extension_of_isOpen_preimage
+    (hU.preimage continuous_subtype_val)
+
+/-- Local extension on a relatively open part of a polyhedral cone. -/
+theorem ContDiffOn.exists_contDiffOn_extension_of_isOpen_preimage
+    {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : Type*} [Fintype ι]
+    {ℓ : ι → E →L[ℝ] ℝ} {r : ℕ∞} {U : Set E}
+    (hU : IsOpen ({y | ∀ j, 0 ≤ ℓ j y} ↓∩ U)) {f : E → F}
+    (hf : ContDiffOn ℝ r f ({y | ∀ j, 0 ≤ ℓ j y} ∩ U)) {x₀ : E}
+    (hx₀ : x₀ ∈ {y | ∀ j, 0 ≤ ℓ j y} ∩ U) :
+    ∃ V ∈ 𝓝 x₀, ∃ G : E → F, ContDiffOn ℝ r G V ∧ EqOn G f ({y | ∀ j, 0 ≤ ℓ j y} ∩ V) := by
+  obtain ⟨V, hV, hVU⟩ := isOpen_induced_iff.mp hU
+  rw [← Subtype.preimage_coe_eq_preimage_coe_iff.mp hVU] at hf hx₀
+  obtain ⟨G, hGf, hG⟩ := exists_forall_contDiffOn_extension_polyhedralCone Finset.univ ℓ f
+  obtain ⟨W, hW, hsub, hGW⟩ := hG r V hV
+    (hf.mono fun y hy ↦ ⟨fun j ↦ hy.1 j (Finset.mem_univ j), hy.2⟩)
+  exact ⟨W, hW.mem_nhds (hsub ⟨fun j _ ↦ hx₀.1 j, hx₀.2⟩), G, hGW,
+    fun y hy ↦ hGf fun j _ ↦ hy.1 j⟩
 
 /-- Extension across a polyhedral cone near a point: a map `C^r` (`r : ℕ∞`) within
 `{y | ∀ j, 0 ≤ ℓ j y} ∩ U`, `U` open, is near each point of `{y | ∀ j, 0 ≤ ℓ j y} ∩ U` the
@@ -1385,10 +1577,8 @@ theorem ContDiffOn.exists_contDiffOn_extension {E F : Type*} [NormedAddCommGroup
     (hf : ContDiffOn ℝ r f ({y | ∀ j, 0 ≤ ℓ j y} ∩ U)) {x₀ : E}
     (hx₀ : x₀ ∈ {y | ∀ j, 0 ≤ ℓ j y} ∩ U) :
     ∃ V ∈ 𝓝 x₀, ∃ G : E → F, ContDiffOn ℝ r G V ∧ EqOn G f ({y | ∀ j, 0 ≤ ℓ j y} ∩ V) := by
-  obtain ⟨W, hW, hsub, G, hG, hEq⟩ := ContDiffOn.exists_isOpen_contDiffOn_extension
-    (s := Finset.univ) (ℓ := ℓ) hU (hf.mono fun y hy ↦ ⟨fun j ↦ hy.1 j (Finset.mem_univ j), hy.2⟩)
-  exact ⟨W ∩ U, inter_mem (hW.mem_nhds (hsub ⟨fun j _ ↦ hx₀.1 j, hx₀.2⟩)) (hU.mem_nhds hx₀.2),
-    G, hG.mono inter_subset_left, fun y hy ↦ hEq ⟨fun j _ ↦ hy.1 j, hy.2.2⟩⟩
+  exact hf.exists_contDiffOn_extension_of_isOpen_preimage
+    (hU.preimage continuous_subtype_val) hx₀
 
 /-- On a closed set `s`, if every map `C^n` on `s ∩ u`, `u` open, agrees on `s ∩ u` with a map
 `C^n` on an open set containing `s ∩ u`, then a map is `C^n` within `s` at `x` iff it agrees near
