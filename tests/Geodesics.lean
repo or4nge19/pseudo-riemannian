@@ -20,8 +20,8 @@ The geodesic layer of `VectorBundle/CovariantDerivative/Geodesic.lean` and the c
   constant form vanishing (O'Neill, Lemma 3.14 and Corollary 3.21); and the geodesic that the
   existence theorem produces for the library's `pseudoLeviCivitaConnection` from `(p, v)` is the
   straight line `t ↦ p + t v` near `0`, by the uniqueness theorem (O'Neill, Lemmas 3.22 and 3.23),
-  and its exponential map is `exp_p v = p + v`; the Gauss lemma applies. Timelike, null and
-  spacelike `v` are all covered.
+  and its exponential map is `exp_p v = p + v`; the Gauss lemma applies on all of `T_pM`.
+  Timelike, null and spacelike `v` are all covered.
 * Flat FLRW `-dt² + a(t)² dx²`, for any `C¹` scale factor: the comoving observers
   `t ↦ (t, x)` are geodesics of every Levi-Civita connection (O'Neill, Corollary 12.8(1)), since
   `g(∂_t, ·) = -dt` does not depend on the point, so the Koszul formula gives `Γ(∂_t, ∂_t) = 0`.
@@ -130,6 +130,24 @@ example (p : P) : ∃ r > (0 : ℝ), ∀ v ∈ Metric.ball (0 : P) r, ∀ w : P,
   exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
     _).exists_inner_mfderiv_exp (n := 2)
     (by norm_num) p
+
+/-- **The Gauss lemma on all of `T_pM`** (O'Neill, Lemma 5.1) for Minkowski space, through
+`PseudoRiemannian.inner_mfderiv_expAt_radial`: Minkowski space is geodesically complete, so every
+vector, timelike, null or spacelike, is an interior point of the domain of `exp_p`. -/
+example (p : P) (v w : TangentSpace I p) :
+    pseudoInner ℝ (mfderiv I I (fun u : P ↦ (pseudoLeviCivitaConnection I P).expAt p u) v v)
+        (mfderiv I I (fun u : P ↦ (pseudoLeviCivitaConnection I P).expAt p u) v w) =
+      pseudoInner ℝ v w := by
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 1)
+  have hdom (u : P) : u ∈ (pseudoLeviCivitaConnection I P).expDomainAt p := by
+    have hsub := (pseudoLeviCivitaConnection I P).subset_geodesicDomain (γ := line p u)
+      isOpen_univ isPreconnected_univ (mem_univ 0) (fun t _ ↦ line_smooth p u 2 t)
+      fun t _ ↦ acceleration_line (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) p u t
+    rw [velocity_line_zero] at hsub
+    exact hsub (mem_univ 1)
+  refine PseudoRiemannian.inner_mfderiv_expAt_radial ?_ w
+  rw [eq_univ_of_forall hdom, interior_univ]
+  exact mem_univ v
 
 end Minkowski
 
