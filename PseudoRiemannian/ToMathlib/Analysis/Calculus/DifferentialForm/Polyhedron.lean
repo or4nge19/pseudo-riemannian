@@ -6,9 +6,9 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Cutoff
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.HalfSpace
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.IntegrationByParts
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Hausdorff
 
 /-!
@@ -381,7 +381,7 @@ end Integrable
 
 section Sheets
 
-open scoped ContDiff Manifold
+open scoped ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -559,10 +559,10 @@ theorem setIntegral_interior_extDeriv_eq_sum_sheets_of_eventually_eq_zero
         exact ⟨U, hU, fun _ ↦ ⟨hyU, h⟩, fun h' ↦ absurd hy h'⟩
       · exact ⟨∅, isOpen_empty, fun h' ↦ absurd h' hy, fun _ ↦ rfl⟩
   choose U hUo hUK hU0 using hclU
-  obtain ⟨s, ψ, hψ, hψ1⟩ := Manifold.exists_finset_contMDiff_sum_eq_one 𝓘(ℝ, E) (n := 1) (by simp)
-    (hK.diff hOo) U fun y hy ↦ (hUo y).mem_nhds (hUK y ⟨hy.1, fun hz ↦ hy.2 (hZO hz)⟩).1
+  obtain ⟨s, ψ, hψ, hψ1⟩ := (hK.diff hOo).exists_finset_contDiff_sum_eq_one U
+    fun y hy ↦ (hUo y).mem_nhds (hUK y ⟨hy.1, fun hz ↦ hy.2 (hZO hz)⟩).1
   have hτs : ∀ y ∈ s, ContDiffOn ℝ 1 (fun x ↦ ψ y x • τ x) P := fun y hy ↦
-    (contMDiff_iff_contDiff.1 (hψ y hy).1).contDiffOn.smul hτ
+    ((hψ y hy).1.of_le (m := 1) (by simp)).contDiffOn.smul hτ
   have hτU : ∀ y ∈ s, tsupport (fun x ↦ ψ y x • τ x) ⊆ U y := fun y hy ↦
     (tsupport_smul_subset_left _ _).trans (hψ y hy).2.2
   have hT : ∀ x, τ x = ∑ y ∈ s, ψ y x • τ x := fun x ↦ by

@@ -15,8 +15,8 @@ This file restates, verbatim, the coordinate objects of Minkowski space `ℝ^{1+
 cones and spacelike separation of sets. Each is identified with the library's object in one line:
 the form of signature `(1, d)`, the cones `futureTimelikeCone` and `closedFutureCone` of `e₀`, the
 causal complement and causal separation in the Minkowski cone structure. The library's theorems
-then apply to them: self-duality of the closed cone, Haag duality of double cones, transitivity on
-the mass shells, and the symmetry and heredity of causal separation that a causal orthogonality
+then give self-duality of the closed cone, causal completeness of double cones, transitivity
+on the mass shells, and the symmetry and heredity of causal separation that a causal orthogonality
 relation on regions asks for.
 -/
 
@@ -81,7 +81,7 @@ example : ProperCone.dual (pseudoInnerSL (𝕜 := ℝ) (E := Spacetime d)).toBil
 theorem finrank_spacetime : finrank ℝ (Spacetime d) = 1 + d := by
   simp
 
-/-- Haag duality for the double cones of `ℝ^{1+d}`, `d ≥ 1`. -/
+/-- Causal completeness of the double cones of `ℝ^{1+d}`, `d ≥ 1`. -/
 example (hd : 1 ≤ d) (x y : Spacetime d) :
     causalComplement (causalComplement (doubleCone (Pi.single (Sum.inl 0) 1) x y)) =
       doubleCone (Pi.single (Sum.inl 0) 1) x y :=

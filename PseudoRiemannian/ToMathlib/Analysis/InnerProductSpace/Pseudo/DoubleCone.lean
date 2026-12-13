@@ -21,10 +21,11 @@ neighbourhoods of `z`, so the double cones form a basis of the topology.
 The *causal complement* `O′` of a set `O` is the set of points strictly spacelike to every point
 of `O`, `⟪x - y, x - y⟫ < 0`. It is the polar of `O` for a symmetric relation (Mathlib's
 `upperPolar`), so `O ↦ O′` is an antitone Galois connection with itself: `O ⊆ O′′` and
-`O′′′ = O′`. **Haag duality** for double cones holds in every Lorentz vector space of dimension at
-least `2`: `D(x, y)′′ = D(x, y)`. The proof separates a point outside `x + V⁺` from it by a future
+`O′′′ = O′`. Double cones are **causally complete** in dimension at least `2`, that is,
+`D(x, y)′′ = D(x, y)`. The proof separates a point outside `x + V⁺` from it by a future
 null vector `k` (`exists_isNull_inner_nonpos`) and slides along `k` to a point of `D(x, y)′`
-lightlike to it. In dimension `1` there are no spacelike vectors, `D′ = ∅` and `D′′ = E`.
+lightlike to it. In dimension `1` no two points are strictly spacelike separated.
+For nonempty `D` this gives `D′ = ∅` and `D′′ = E`. For `D = ∅` we have `D′ = E` and `D′′ = ∅`.
 
 The causal complement needs no time orientation. Spacelike separation is strict, as in lgt's
 `AreSpacelikeSeparated` (`(x⁰ - y⁰)² < |x⃗ - y⃗|²`): no point is in its own causal complement.
@@ -45,12 +46,12 @@ The causal complement needs no time orientation. Spacelike separation is strict,
   connection.
 * `PseudoInnerProductSpace.causalComplement_doubleCone`: `D(x, y)′` is the complement of
   `(x + V⁺) ∪ (y - V⁺)` when `x ≪ y`.
-* `PseudoInnerProductSpace.causalComplement_causalComplement_doubleCone`: **Haag duality**
+* `PseudoInnerProductSpace.causalComplement_causalComplement_doubleCone`: causal completeness
   `D(x, y)′′ = D(x, y)`.
 
 Beats lgt's `AreSpacelikeSeparated` on `ℝ^{1+d}` (a relation on one coordinate space, with no
-complement, no Galois connection and no duality) by holding in every Lorentz vector space, with
-the dimension hypothesis of Haag duality forced (`Counterexample.DoubleCone`).
+complement or Galois connection) by proving causal completeness in every Lorentz vector space of
+dimension at least two. The line witnesses the dimension bound (`Counterexample.DoubleCone`).
 
 ## References
 
@@ -333,9 +334,21 @@ theorem vadd_causalComplement (a : E) (O : Set E) :
   refine forall₂_congr fun y _ ↦ ?_
   rw [vadd_eq_add, vadd_eq_add, (by abel : -a + x - y = x - (a + y))]
 
-/-! ### Haag duality -/
+/-- On a timelike line the causal complement is empty exactly for nonempty sets. -/
+theorem causalComplement_eq_empty_iff_of_finrank_eq_one (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 1) : causalComplement O = ∅ ↔ O.Nonempty := by
+  refine ⟨fun h ↦ ?_, fun ⟨y, hy⟩ ↦ eq_empty_of_forall_notMem fun x hx ↦ ?_⟩
+  · by_contra hO
+    rw [not_nonempty_iff_eq_empty.mp hO, causalComplement_empty] at h
+    exact univ_nonempty.ne_empty h
+  · have h := mem_causalComplement.1 hx y hy
+    obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' t ht.ne_zero).1 hdim (x - y)
+    rw [← ha, pseudoInner_smul_self] at h
+    exact (mul_nonneg (mul_self_nonneg a) ht.le).not_gt h
 
-section Haag
+/-! ### Causal completeness -/
+
+section CausalCompleteness
 
 variable (hE : coindex E = 1) (ht : IsTimelike t)
 include hE ht
@@ -400,11 +413,12 @@ theorem causalComplement_doubleCone [IsTopologicalAddGroup E] [ContinuousSMul �
       pseudoInner_neg_right, neg_neg] at this
     exact lt_asymm (hyz.smul (sub_pos.2 hs0.2)).1 this
 
-/-- **Haag duality for double cones**: `D(x, y)′′ = D(x, y)` in every Lorentz vector space of
+/-- **Causal completeness of double cones**. `D(x, y)′′ = D(x, y)` in every Lorentz vector space of
 dimension at least `2`. A point `z ∉ D(x, y)` is lightlike to a point of `D(x, y)′`: if
 `z - x ∉ V⁺` and `y - z ∈ V⁺`, a future null `k` with `⟪z - x, k⟫ ≤ 0` carries `z` along `k` to
 the null cone of `y`, and symmetrically. The dimension hypothesis is forced: in dimension `1`,
-`D(x, y)′ = ∅` (`Counterexample.DoubleCone.causalComplement_causalComplement_ne`). -/
+every nonempty double cone has empty causal complement
+(`Counterexample.DoubleCone.causalComplement_causalComplement_ne`). -/
 theorem causalComplement_causalComplement_doubleCone (hdim : 2 ≤ finrank ℝ E) (x y : E) :
     causalComplement (causalComplement (doubleCone t x y)) = doubleCone t x y := by
   refine subset_antisymm (fun z hz ↦ by_contra fun hzD ↦ ?_)
@@ -447,6 +461,6 @@ theorem causalComplement_causalComplement_doubleCone (hdim : 2 ≤ finrank ℝ E
       · exact ⟨z, mem_causalComplement_doubleCone hE ht hzx hyz, by simp⟩
   exact (mem_causalComplement.1 hz w hw).ne hzw
 
-end Haag
+end CausalCompleteness
 
 end PseudoInnerProductSpace

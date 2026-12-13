@@ -28,7 +28,7 @@ codifferential, and it is the normalization under which decomposable forms pair 
 determinant `det(g⁻¹(αᵢ, βⱼ))` (that identity is not stated here). In a Euclidean space the pairing
 by an inner product of the values is positive definite (`metricPairing_innerSL_self_nonneg`,
 `metricPairing_innerSL_self_eq_zero_iff`); in mixed signature positivity can fail, in degree one
-on `⟪v, ·⟫` for a timelike `v` (`metricPairing_ofSubsingleton_pseudoInnerSL_self_neg`).
+on `⟪v, ·⟫` for a nonzero spacelike `v` (`metricPairing_ofSubsingleton_pseudoInnerSL_self_neg`).
 
 ## Main definitions
 
@@ -159,7 +159,7 @@ theorem metricPairing_ofSubsingleton_pseudoInnerSL (v w : E) :
   rfl
 
 /-- **Positivity fails in mixed signature**, already in degree one: `⟪v, ·⟫` pairs with itself to
-`⟪v, v⟫ < 0` for a timelike `v`. -/
+`⟪v, v⟫ < 0` for a nonzero spacelike `v`. -/
 theorem metricPairing_ofSubsingleton_pseudoInnerSL_self_neg {v : E} (hv : pseudoInner ℝ v v < 0) :
     metricPairing (ContinuousLinearMap.mul ℝ ℝ) 1
       (ofSubsingleton ℝ E ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) v))
@@ -272,7 +272,7 @@ theorem metricPairing_innerSL_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- In a Euclidean space the pairing of forms by the inner product of the values is positive
 semidefinite. In mixed signature positivity can fail, depending on the degree: in degree `0` the
 pairing is `B(α(), α())` (`metricPairing_zero_apply`), still nonnegative; in degree one it is the
-inverse metric on covectors, negative on `⟪v, ·⟫` for a timelike `v`
+inverse metric on covectors, negative on `⟪v, ·⟫` for a nonzero spacelike `v`
 (`metricPairing_ofSubsingleton_pseudoInnerSL_self_neg`); on top forms it has the sign `(-1)^s` of
 the index `s` (`metricPairing_hodgeStar`), positive in signature `(+, -, -)`. -/
 theorem metricPairing_innerSL_self_nonneg (n : ℕ) (α : V [⋀^Fin n]→L[ℝ] W) :

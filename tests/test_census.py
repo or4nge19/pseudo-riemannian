@@ -36,7 +36,9 @@ LINES = [
     f'HEADER {{"module":"PseudoRiemannian.FLRW.W","imports":["{GEOMETRY}"]}}',
     'DONE {"statements":3,"definitions":1,"host_constants":100}']
 
+PRIVATE = '_private.PseudoRiemannian.A.B.0.aux'
 BASELINE = {
+    'names': {'deprecated': [], 'private': [PRIVATE]},
     'counts': {'duplicates': 1, 'host_duplicates': 1, 'wrappers': 1, 'layering': 1,
                'deprecated': 0, 'private': 1},
     'duplicates': [['t₁', 't₂']],
@@ -49,11 +51,11 @@ def current(**sets):
     """The baseline with some sets and counts replaced."""
     out = json.loads(json.dumps(BASELINE))
     for kind, value in sets.items():
-        if kind in census.CENSUS_COUNTS:
-            out['counts'][kind] = value
+        if kind in census.CENSUS_NAMES:
+            out['names'][kind] = value
         else:
             out[kind] = value
-            out['counts'][kind] = len(value)
+        out['counts'][kind] = len(value)
     return out
 
 
@@ -61,8 +63,6 @@ class ParseTests(unittest.TestCase):
     def test_report_and_sets(self):
         report = census.parse_census(LINES)
         sets = census.census_sets(report)
-        self.assertEqual(sets.pop('names'), {'deprecated': [],
-                                             'private': ['_private.PseudoRiemannian.A.B.0.aux']})
         self.assertEqual(sets, BASELINE)
         self.assertEqual(report['directories'], {
             'PseudoRiemannian': {'definitions': 1, 'theorems': 0, 'instance': 1,
@@ -97,14 +97,15 @@ class RatchetTests(unittest.TestCase):
     def test_growth_fails(self):
         failures, _ = census.ratchet(BASELINE, current(wrappers=[
             ['inlT', 'ContinuousLinearMap.inl'], ['inrT', 'ContinuousLinearMap.inr']]))
-        self.assertEqual(failures, ['new wrapper: inrT'])
+        self.assertEqual(failures, ['new wrapper: inrT → ContinuousLinearMap.inr'])
         failures, _ = census.ratchet(BASELINE, current(layering=[
             ['PseudoRiemannian/ToMathlib/Analysis/X.lean', GEOMETRY],
             ['PseudoRiemannian/ToMathlib/Data/V.lean', GEOMETRY]]))
         self.assertEqual(failures, ['new layering violation: '
                                     f'PseudoRiemannian/ToMathlib/Data/V.lean imports {GEOMETRY}'])
-        failures, _ = census.ratchet(BASELINE, current(private=2))
-        self.assertEqual(failures, ['2 private declarations, above the baseline\'s 1'])
+        failures, _ = census.ratchet(BASELINE, current(private=[PRIVATE, 'aux']))
+        self.assertEqual(failures, ['new private declaration: aux'])
+
 
     def test_swap_fails(self):
         """A new duplicate fails even when an old one is removed: the set, not the count."""
@@ -113,15 +114,30 @@ class RatchetTests(unittest.TestCase):
         self.assertEqual(notices, ['resolved duplicate statement: t₁ = t₂'])
 
     def test_shrink_passes_with_notice(self):
-        failures, notices = census.ratchet(BASELINE, current(host_duplicates=[], private=0))
+        failures, notices = census.ratchet(BASELINE, current(host_duplicates=[], private=[]))
         self.assertEqual(failures, [])
         self.assertEqual(notices, ['resolved statement Mathlib has: t₃ = mul_comm',
-                                   '0 private declarations, below the baseline\'s 1'])
+                                   f'resolved private declaration: {PRIVATE}'])
 
-    def test_wrapper_keyed_by_name(self):
-        """A wrapper that wraps another constant is the same entry."""
-        self.assertEqual(census.ratchet(BASELINE, current(wrappers=[['inlT', 'Prod.inl']])),
-                         ([], []))
+    def test_wrapper_target_swap_fails(self):
+        now = current(wrappers=[['inlT', 'Prod.inl']])
+        self.assertEqual(census.ratchet(BASELINE, now), (
+            ['new wrapper: inlT → Prod.inl'], ['resolved wrapper: inlT → ContinuousLinearMap.inl']))
+
+    def test_forbidden_name_swap_fails(self):
+        for kind in ('private', 'deprecated'):
+            with self.subTest(kind=kind):
+                old = current(**{kind: ['original']})
+                now = current(**{kind: ['replacement']})
+                self.assertEqual(census.ratchet(old, now), (
+                    [f'new {kind} declaration: replacement'],
+                    [f'resolved {kind} declaration: original']))
+
+    def test_legacy_count_cannot_authorize_new_names(self):
+        legacy = current()
+        del legacy['names']
+        self.assertEqual(census.ratchet(legacy, current())[0],
+                         [f'new private declaration: {PRIVATE}'])
 
 
 # Reviewed exceptions, as `scripts/census-exceptions.json` holds them.
@@ -135,11 +151,6 @@ EXCEPTIONS = json.loads('''[
 ]''')
 
 
-def with_names(baseline, private=('_private.PseudoRiemannian.A.B.0.aux',)):
-    """A current census in `census_sets` form: `baseline` with the private names."""
-    return baseline | {'names': {'deprecated': [], 'private': list(private)}}
-
-
 class ExceptionTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -149,10 +160,9 @@ class ExceptionTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_listed_entries_pass_and_are_printed(self):
-        now = with_names(current(
+        now = current(
             wrappers=[['inlT', 'ContinuousLinearMap.inl'], ['inrT', 'ContinuousLinearMap.inr']],
-            duplicates=[['t₁', 't₂'], ['t₁', 't₄']], private=2),
-            private=['_private.PseudoRiemannian.A.B.0.aux', '_private.M.0.aux₂'])
+            duplicates=[['t₁', 't₂'], ['t₁', 't₄']], private=[PRIVATE, '_private.M.0.aux₂'])
         debt, used, stale = census.apply_exceptions(now, EXCEPTIONS)
         self.assertEqual(census.ratchet(BASELINE, debt), ([], []))
         self.assertEqual(used, [
@@ -163,18 +173,49 @@ class ExceptionTests(unittest.TestCase):
         self.assertEqual(stale, ['layering: PseudoRiemannian/ToMathlib/Data/V.lean Gone'])
 
     def test_unlisted_entry_fails(self):
-        now = with_names(current(wrappers=[['inlT', 'ContinuousLinearMap.inl'], ['secondFDeriv',
-                                                                                   'fderiv']]))
+        now = current(wrappers=[*BASELINE['wrappers'], ['secondFDeriv', 'fderiv']])
         debt, used, _ = census.apply_exceptions(now, EXCEPTIONS)
         self.assertEqual(used, [])
-        self.assertEqual(census.ratchet(BASELINE, debt)[0], ['new wrapper: secondFDeriv'])
+        self.assertEqual(census.ratchet(BASELINE, debt)[0], ['new wrapper: secondFDeriv → fderiv'])
 
     def test_listed_baseline_entry_leaves_the_debt(self):
         """An exception for an entry of the baseline moves it from debt to reviewed design."""
-        listed = [{'set': 'wrappers', 'entry': ['inlT'], 'reason': 'reviewed'}]
-        debt, used, _ = census.apply_exceptions(with_names(BASELINE), listed)
+        listed = [{'set': 'wrappers', 'entry': BASELINE['wrappers'][0], 'reason': 'reviewed'}]
+        debt, used, _ = census.apply_exceptions(BASELINE, listed)
         self.assertEqual(used, ['wrappers: inlT ContinuousLinearMap.inl: reviewed'])
-        self.assertEqual(census.ratchet(BASELINE, debt), ([], ['resolved wrapper: inlT']))
+        self.assertEqual(census.ratchet(BASELINE, debt),
+                         ([], ['resolved wrapper: inlT → ContinuousLinearMap.inl']))
+
+    def test_wrapper_exception_requires_exact_ordered_pair(self):
+        a, b = EXCEPTIONS[0]['entry']
+        debt, used, stale = census.apply_exceptions(
+            current(wrappers=[[a, b], [a, 'other'], [b, a]]), [EXCEPTIONS[0]])
+        self.assertEqual(debt['wrappers'], [[a, 'other'], [b, a]])
+        self.assertEqual(len(used), 1)
+        self.assertEqual(stale, [])
+
+    def test_exception_arities(self):
+        for kind in census.CENSUS_SETS | census.CENSUS_NAMES:
+            with self.subTest(kind=kind):
+                entries = [{'set': kind, 'entry': ['x'] * n, 'reason': 'reviewed'}
+                           for n in range(4)]
+                self.path.write_text(json.dumps(entries), encoding='utf-8')
+                good, bad = census.read_exceptions(self.path)
+                self.assertEqual(good, [entries[1 if kind in ('private', 'deprecated') else 2]])
+                self.assertEqual(len(bad), 3)
+
+    def test_duplicate_keys(self):
+        for item in EXCEPTIONS:
+            with self.subTest(kind=item['set']):
+                other = item | {'reason': 'a different reason'}
+                items = [item, other]
+                if len(item['entry']) == 2:
+                    items.append(other | {'entry': item['entry'][::-1]})
+                self.path.write_text(json.dumps(items), encoding='utf-8')
+                good, bad = census.read_exceptions(self.path)
+                self.assertEqual(len(good), 2 if item['set'] in ('wrappers', 'layering') else 1)
+                self.assertEqual(len(bad), len(items) - len(good))
+                self.assertTrue(all('duplicate exception key' in msg for msg in bad))
 
     def test_malformed(self):
         self.path.write_text(json.dumps([
@@ -182,11 +223,13 @@ class ExceptionTests(unittest.TestCase):
             {'set': 'wrappers', 'entry': ['inrT']},
             {'set': 'statements', 'entry': ['x'], 'reason': 'unknown set'},
             {'set': 'wrappers', 'entry': [], 'reason': 'empty entry'},
+            {'set': [], 'entry': ['foo'], 'reason': 'invalid set type'},
+            {'set': 'wrappers', 'entry': ['inrT', ' '], 'reason': 'blank target'},
             ['wrappers', 'inrT'],
             EXCEPTIONS[0]]), encoding='utf-8')
         good, bad = census.read_exceptions(self.path)
         self.assertEqual(good, [EXCEPTIONS[0]])
-        self.assertEqual(len(bad), 5)
+        self.assertEqual(len(bad), 7)
         self.assertTrue(all('non-empty reason' in b for b in bad))
         self.assertEqual(census.read_exceptions(self.path.with_name('absent.json')), ([], []))
         for text in ('[{"set": ', '{"set": "wrappers"}'):
@@ -209,17 +252,22 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(census.update_baseline(self.path, shrunk), [])
         self.assertEqual(census.read_baseline(self.path), shrunk)
         refused = census.update_baseline(self.path, BASELINE)
-        self.assertEqual(refused[0], 'new wrapper: inlT')
+        self.assertEqual(refused[0], 'new wrapper: inlT → ContinuousLinearMap.inl')
         self.assertEqual(census.read_baseline(self.path), shrunk)
+
+    def test_update_rejects_private_replacement(self):
+        self.assertEqual(census.update_baseline(self.path, BASELINE), [])
+        refused = census.update_baseline(self.path, current(private=['aux']))
+        self.assertEqual(refused[0], 'new private declaration: aux')
+        self.assertEqual(census.read_baseline(self.path), BASELINE)
 
     def test_excepted_entry_is_admitted_but_not_recorded(self):
         """`--update-baseline` refuses an unlisted new entry; a listed one passes and the
         baseline, which records debt only, does not hold it."""
         self.assertEqual(census.update_baseline(self.path, BASELINE), [])
-        now = with_names(current(wrappers=[['inlT', 'ContinuousLinearMap.inl'],
-                                           ['inrT', 'ContinuousLinearMap.inr']]))
+        now = current(wrappers=[*BASELINE['wrappers'], ['inrT', 'ContinuousLinearMap.inr']])
         self.assertEqual(census.update_baseline(self.path, census.apply_exceptions(now, [])[0])[0],
-                         'new wrapper: inrT')
+                         'new wrapper: inrT → ContinuousLinearMap.inr')
         debt = census.apply_exceptions(now, EXCEPTIONS)[0]
         self.assertEqual(census.update_baseline(self.path, debt), [])
         self.assertEqual(census.read_baseline(self.path), BASELINE)

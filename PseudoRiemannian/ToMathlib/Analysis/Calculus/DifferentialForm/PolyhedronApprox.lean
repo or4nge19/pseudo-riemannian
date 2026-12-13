@@ -59,7 +59,7 @@ instances, since their synthesis fails at this library's default `maxSynthPendin
 open Set Filter Module MeasureTheory Function Metric
 open scoped Topology NNReal ENNReal
 open Topology
-open scoped ContDiff Manifold
+open scoped ContDiff
 
 noncomputable section
 
@@ -556,14 +556,14 @@ theorem setIntegral_interior_eq_sum_sheets_of_tendsto (o : Orientation ℝ E (Fi
       (hL j) (hflat j) _ _
   -- for each cutoff, Stokes for `χ_m τ` with the weak derivative `χ_m ρ + dχ_m ∧ τ`
   choose O hOo hZO hO0 using fun m ↦ mem_nhdsSet_iff_exists.1 (hχ0 m)
-  choose s ψ hψ hψ1 using fun m ↦ Manifold.exists_finset_contMDiff_sum_eq_one 𝓘(ℝ, E)
-    (n := 1) (by simp) (hK.diff (hOo m)) U' fun y hy ↦ (hU'o y).mem_nhds (by
+  choose s ψ hψ hψ1 using fun m ↦
+    (hK.diff (hOo m)).exists_finset_contDiff_sum_eq_one U' fun y hy ↦ (hU'o y).mem_nhds (by
       simp only [hU'def]
       rw [ite_eq_left (mem_sdiff_of_mem hy.1 fun hz ↦ hy.2 (hZO m hz))]
       exact hyU y (mem_sdiff_of_mem hy.1 fun hz ↦ hy.2 (hZO m hz)))
   set φ : ℕ → E → E → ℝ := fun m y x ↦ ψ m y x * χ m x with hφdef
   have hφs : ∀ m, ∀ y ∈ s m, ContDiff ℝ 1 (φ m y) := fun m y hy ↦
-    (contMDiff_iff_contDiff.1 (hψ m y hy).1).mul (hχ1s m)
+    ((hψ m y hy).1.of_le (m := 1) (by simp)).mul (hχ1s m)
   have hφc : ∀ m, ∀ y ∈ s m, HasCompactSupport (φ m y) := fun m y hy ↦
     (hψ m y hy).2.1.mul_right
   have hφU : ∀ m, ∀ y ∈ s m, tsupport (φ m y) ⊆ U' y := fun m y hy ↦

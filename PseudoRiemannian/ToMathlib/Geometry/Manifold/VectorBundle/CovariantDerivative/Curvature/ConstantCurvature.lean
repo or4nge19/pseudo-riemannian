@@ -34,6 +34,10 @@ isolated and continuity concludes. Two polarizations and the first Bianchi ident
 
 ## Main statements
 
+* `CovariantDerivative.inner_curvatureTensor_eq_of_hasConstantCurvatureAt`: for any connection,
+  constant curvature `K` on the nondegenerate planes gives
+  `⟪R(v, w)w, v⟫ = K (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` on every pair (O'Neill, Lemma 3.40).
+
 For a torsion-free metric connection:
 * `CovariantDerivative.IsPseudoMetricCompatible.curvatureTensor_eq_of_hasConstantCurvatureAt`,
   `CovariantDerivative.IsPseudoMetricCompatible.hasConstantCurvatureAt_iff_curvatureTensor_eq`,
@@ -57,6 +61,105 @@ public section
 
 open Bundle Filter Topology
 open scoped Manifold ContDiff
+
+namespace CovariantDerivative
+
+section Numerator
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- **Constant curvature on every pair** (O'Neill, Lemma 3.40): if every nondegenerate plane at
+`x` has sectional curvature `K`, then `⟪R(v, w)w, v⟫ = K (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` for every pair,
+degenerate ones included, in every signature. Neither metric compatibility nor torsion-freeness
+is used. -/
+theorem inner_curvatureTensor_eq_of_hasConstantCurvatureAt {K : ℝ} {x : M}
+    (h : cov.HasConstantCurvatureAt K x) (v w : TangentSpace I x) :
+    pseudoInner ℝ (cov.curvatureTensor x v w w) v =
+      K * (pseudoInner ℝ v v * pseudoInner ℝ w w - pseudoInner ℝ v w ^ 2) := by
+  have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
+  obtain ⟨G, hG⟩ : ∃ G : TangentSpace I x → TangentSpace I x → ℝ, ∀ a b,
+      G a b = pseudoInner ℝ (cov.curvatureTensor x a b b) a -
+        K * (pseudoInner ℝ a a * pseudoInner ℝ b b - pseudoInner ℝ a b ^ 2) :=
+    ⟨_, fun _ _ ↦ rfl⟩
+  -- the defect `G` vanishes on nondegenerate pairs
+  have hnd (v w : TangentSpace I x) (hvw : pseudoInner ℝ v v * pseudoInner ℝ w w -
+    pseudoInner ℝ v w ^ 2 ≠ 0) : G v w = 0 := by
+    have hs := h v w hvw
+    rw [sectionalCurvature, div_eq_iff hvw] at hs
+    rw [hG, hs, sub_self]
+  -- and on degenerate ones, by approximation
+  suffices hG0 : G v w = 0 by
+    rw [hG, sub_eq_zero] at hG0
+    exact hG0
+  by_cases hdim : 2 ≤ Module.finrank ℝ (TangentSpace I x)
+  · -- an orthogonal basis provides a nondegenerate pair `(a, c)`
+    obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_orthogonal_basis
+      (K := ℝ) (B := (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
+        (E := TangentSpace I x)).toBilinForm)
+      (LinearMap.BilinForm.isSymm_iff.mp PseudoInnerProductSpace.toBilinForm_isSymm)
+    have hnd' := PseudoInnerProductSpace.toBilinForm_nondegenerate (E := TangentSpace I x)
+    let i₀ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨0, by omega⟩
+    let i₁ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨1, by omega⟩
+    have hself (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
+        pseudoInner ℝ (b i) (b i) ≠ 0 := fun h0 ↦
+      hb.not_isOrtho_basis_self_of_separatingLeft hnd'.1 i
+        ((PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) (b i) (b i)).trans h0)
+    have h₀₁ : pseudoInner ℝ (b i₀) (b i₁) = 0 :=
+      (PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) (b i₀) (b i₁)).symm.trans
+        (hb (by simp [i₀, i₁, Fin.ext_iff] : i₀ ≠ i₁))
+    -- along the line from `(v, w)` to `(b i₀, b i₁)`, `Q` is a nonzero polynomial
+    let q : ℝ → ℝ := fun t ↦
+      pseudoInner ℝ (v + t • (b i₀ - v)) (v + t • (b i₀ - v)) *
+          pseudoInner ℝ (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) -
+        pseudoInner ℝ (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) ^ 2
+    let g : ℝ → ℝ := fun t ↦
+      G (v + t • (b i₀ - v)) (w + t • (b i₁ - w))
+    have hq : AnalyticOnNhd ℝ q Set.univ := by
+      intro t _
+      simp only [q, pseudoInner_add_left,
+        pseudoInner_add_right, real_pseudoInner_smul_left,
+        pseudoInner_smul_right]
+      fun_prop
+    have hg : Continuous g := by
+      simp only [g, hG, map_add, map_smul, add_apply, smul_apply,
+        pseudoInner_add_left, pseudoInner_add_right,
+        real_pseudoInner_smul_left, pseudoInner_smul_right]
+      fun_prop
+    have hq1 : q 1 ≠ 0 := by
+      simp only [q, one_smul, add_sub_cancel, h₀₁]
+      simpa using mul_ne_zero (hself i₀) (hself i₁)
+    have hev : ∀ᶠ t in 𝓝[≠] (0 : ℝ), q t ≠ 0 := by
+      rcases (hq 0 (Set.mem_univ 0)).eventually_eq_zero_or_eventually_ne_zero with h0 | h0
+      · exact absurd (hq.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+          (Set.mem_univ 0) h0 (Set.mem_univ 1)) hq1
+      · exact h0
+    have hlim₁ : Tendsto g (𝓝[≠] (0 : ℝ)) (𝓝 (g 0)) :=
+      (hg.tendsto 0).mono_left nhdsWithin_le_nhds
+    have hlim₂ : Tendsto g (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hev] with t ht
+      exact (hnd _ _ ht).symm
+    have h0 := tendsto_nhds_unique hlim₁ hlim₂
+    simpa [g] using h0
+  · -- in dimension at most one, `v` and `w` are dependent
+    obtain ⟨e, he⟩ := finrank_le_one_iff.mp (by omega : Module.finrank ℝ (TangentSpace I x) ≤ 1)
+    obtain ⟨s, rfl⟩ := he v
+    obtain ⟨r, rfl⟩ := he w
+    rw [hG]
+    simp only [map_smul, smul_apply, cov.curvatureTensor_self, smul_zero, zero_apply,
+      pseudoInner_zero_left, real_pseudoInner_smul_left,
+      pseudoInner_smul_right]
+    ring
+
+end Numerator
+
+end CovariantDerivative
 
 namespace CovariantDerivative.IsPseudoMetricCompatible
 
@@ -104,78 +207,10 @@ theorem curvatureTensor_eq_of_hasConstantCurvatureAt (hcov : cov.IsPseudoMetricC
       real_pseudoInner_comm c b, real_pseudoInner_comm c a,
       real_pseudoInner_comm d b, real_pseudoInner_comm d a]
     ring
-  -- `F(v, w, w, v)` vanishes on nondegenerate planes
-  have hnd (v w : TangentSpace I x) (hvw : pseudoInner ℝ v v * pseudoInner ℝ w w -
-    pseudoInner ℝ v w ^ 2 ≠ 0) :
-      F v w w v = 0 := by
-    have hs := h v w hvw
-    rw [sectionalCurvature, div_eq_iff hvw] at hs
-    rw [hF, hs, real_pseudoInner_comm v w]
-    ring
-  -- and on degenerate planes, by approximation (O'Neill, Lemma 3.40)
+  -- `F(v, w, w, v)` vanishes on every pair (O'Neill, Lemma 3.40)
   have F0 (v w : TangentSpace I x) : F v w w v = 0 := by
-    by_cases hdim : 2 ≤ Module.finrank ℝ (TangentSpace I x)
-    · -- an orthogonal basis provides a nondegenerate pair `(a, c)`
-      obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_orthogonal_basis
-        (K := ℝ) (B := (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
-          (E := TangentSpace I x)).toBilinForm)
-        (LinearMap.BilinForm.isSymm_iff.mp PseudoInnerProductSpace.toBilinForm_isSymm)
-      have hnd' := PseudoInnerProductSpace.toBilinForm_nondegenerate (E := TangentSpace I x)
-      let i₀ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨0, by omega⟩
-      let i₁ : Fin (Module.finrank ℝ (TangentSpace I x)) := ⟨1, by omega⟩
-      have hself (i : Fin (Module.finrank ℝ (TangentSpace I x))) :
-          pseudoInner ℝ (b i) (b i) ≠ 0 := by
-        intro h0
-        apply hb.not_isOrtho_basis_self_of_separatingLeft hnd'.1 i
-        change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (b i) (b i) = 0
-        rwa [PseudoInnerProductSpace.pseudoInnerSL_apply]
-      have h₀₁ : pseudoInner ℝ (b i₀) (b i₁) = 0 := by
-        have h' := hb (show i₀ ≠ i₁ by simp [i₀, i₁, Fin.ext_iff])
-        change PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (b i₀) (b i₁) = 0 at h'
-        rwa [PseudoInnerProductSpace.pseudoInnerSL_apply] at h'
-      -- along the line from `(v, w)` to `(b i₀, b i₁)`, `Q` is a nonzero polynomial
-      let q : ℝ → ℝ := fun t ↦
-        pseudoInner ℝ (v + t • (b i₀ - v)) (v + t • (b i₀ - v)) *
-            pseudoInner ℝ (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) -
-          pseudoInner ℝ (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) ^ 2
-      let g : ℝ → ℝ := fun t ↦
-        F (v + t • (b i₀ - v)) (w + t • (b i₁ - w)) (w + t • (b i₁ - w)) (v + t • (b i₀ - v))
-      have hq : AnalyticOnNhd ℝ q Set.univ := by
-        intro t _
-        simp only [q, pseudoInner_add_left,
-          pseudoInner_add_right, real_pseudoInner_smul_left,
-          pseudoInner_smul_right]
-        fun_prop
-      have hg : Continuous g := by
-        simp only [g, hF, map_add, map_smul, add_apply, smul_apply,
-          pseudoInner_add_left, pseudoInner_add_right,
-          real_pseudoInner_smul_left, pseudoInner_smul_right]
-        fun_prop
-      have hq1 : q 1 ≠ 0 := by
-        simp only [q, one_smul, add_sub_cancel, h₀₁]
-        simpa using mul_ne_zero (hself i₀) (hself i₁)
-      have hev : ∀ᶠ t in 𝓝[≠] (0 : ℝ), q t ≠ 0 := by
-        rcases (hq 0 (Set.mem_univ 0)).eventually_eq_zero_or_eventually_ne_zero with h0 | h0
-        · exact absurd (hq.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
-            (Set.mem_univ 0) h0 (Set.mem_univ 1)) hq1
-        · exact h0
-      have hlim₁ : Tendsto g (𝓝[≠] (0 : ℝ)) (𝓝 (g 0)) :=
-        (hg.tendsto 0).mono_left nhdsWithin_le_nhds
-      have hlim₂ : Tendsto g (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [hev] with t ht
-        exact (hnd _ _ ht).symm
-      have h0 := tendsto_nhds_unique hlim₁ hlim₂
-      simpa [g] using h0
-    · -- in dimension at most one, `v` and `w` are dependent
-      obtain ⟨e, he⟩ := finrank_le_one_iff.mp (by omega : Module.finrank ℝ (TangentSpace I x) ≤ 1)
-      obtain ⟨s, rfl⟩ := he v
-      obtain ⟨r, rfl⟩ := he w
-      rw [hF]
-      simp only [map_smul, smul_apply, cov.curvatureTensor_self, smul_zero, zero_apply,
-        pseudoInner_zero_left, real_pseudoInner_smul_left,
-        pseudoInner_smul_right]
-      ring
+    rw [hF, inner_curvatureTensor_eq_of_hasConstantCurvatureAt h v w, real_pseudoInner_comm v w]
+    ring
   -- polarizations (O'Neill, proof of Proposition 3.41, steps (2) and (3))
   have step2 (v w y : TangentSpace I x) : F v w y v = 0 := by
     have hexp : F v (w + y) (w + y) v = F v w w v + F v w y v + F v y w v + F v y y v := by
