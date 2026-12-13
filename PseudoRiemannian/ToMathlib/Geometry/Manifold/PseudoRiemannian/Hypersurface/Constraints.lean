@@ -206,7 +206,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 Einstein tensor of `N` on the unit normal is
 `2 G(ν, ν) = -ε scal + (tr_γ B)² - |B|²_γ`, in every signature and for both signs `ε = ±1`. -/
 theorem two_mul_einsteinTensor_apply_self (hν : IsUnitNormal ι ν ε)
-    (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (h : IsIsometricImmersion I J ∞ ι) (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     2 * covN.einsteinTensor (ι x) (ν x) (ν x) =
       -ε * cov.scalarCurvature x + metricTrace (covN.secondFundamentalForm ι ν x) ^ 2 -
@@ -288,7 +288,7 @@ omit [ContMDiffCovariantDerivative cov 1] in
 /-- The **contracted Codazzi equation** (the momentum constraint as a curvature identity): the
 Einstein tensor of `N` on the unit normal and a tangent vector is
 `G(ν, dι u) = -(div_γ B - d (tr_γ B))(u)`, in every signature and for both signs `ε = ±1`. -/
-theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u : TangentSpace I x) :
     covN.einsteinTensor (ι x) (ν x) (mfderiv I J ι x u) =
@@ -340,7 +340,7 @@ theorem einsteinTensor_apply_mfderiv (hν : IsUnitNormal ι ν ε) (h : IsIsomet
 in O'Neill's signature `(-, +, …, +)`: if `G + Λ g = κ T` on `N`, the induced metric `γ` and the
 second fundamental form `B` of `ι` satisfy the constraints with energy density `ρ = T(ν, ν)` and
 momentum density `j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` in O'Neill's sign. -/
-theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion ι)
+theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (hE : covN.SatisfiesEinstein Λ κ T) :

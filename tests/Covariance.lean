@@ -332,14 +332,11 @@ attribute [local instance] tangentPseudoInnerProductSpace
 isometric immersion of codimension one, `ℝ⁴` solves `G = 0`, and `S³`, which solves `G + g = 0`,
 does not solve the pulled-back equation `G = 0`. -/
 theorem not_satisfiesEinstein_mpullbackBilin_coe_sphere :
-    ContMDiff (𝓡 3) 𝓘(ℝ, W) ω (Subtype.val : Metric.sphere (0 : W) 1 → W) ∧
-      (∀ (x : Metric.sphere (0 : W) 1) (u w : TangentSpace (𝓡 3) x),
-        pseudoInner ℝ (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x u)
-          (mfderiv (𝓡 3) 𝓘(ℝ, W) Subtype.val x w) = pseudoInner ℝ u w) ∧
+    IsIsometricImmersion (𝓡 3) 𝓘(ℝ, W) ω (Subtype.val : Metric.sphere (0 : W) 1 → W) ∧
       (trivialTangent ℝ W).SatisfiesEinstein 0 1 0 ∧
       ¬ (pseudoLeviCivitaConnection (𝓡 3) (Metric.sphere (0 : W) 1)).SatisfiesEinstein 0 1
         (mpullbackBilin (𝓡 3) 𝓘(ℝ, W) Subtype.val 0) := by
-  refine ⟨contMDiff_coe_sphere, isIsometricImmersion_coe_sphere.inner_mfderiv,
+  refine ⟨⟨contMDiff_coe_sphere, isIsometricImmersion_coe_sphere.isIsometricAt⟩,
     isEinsteinVacuum_trivialTangent, fun h ↦ ?_⟩
   rw [mpullbackBilin_zero] at h
   let x₀ : Metric.sphere (0 : W) 1 := ⟨EuclideanSpace.single 0 1, by simp⟩
@@ -446,27 +443,20 @@ theorem form_eq_of_discreteReal (x : DiscreteReal)
 `G + g = 0` holds on `DiscreteReal`, where every form vanishes, and `G + g = 0` fails on `ℝ`. -/
 theorem satisfiesEinstein_discreteReal_and_not :
     ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) ω discreteRealId ∧
-      (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
-        pseudoInner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x u)
-          (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x w) = pseudoInner ℝ u w) ∧
+      (∀ x : DiscreteReal, IsIsometricAt 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId x) ∧
       Function.Surjective discreteRealId ∧ Module.finrank ℝ E₀ ≠ Module.finrank ℝ ℝ ∧
       PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
         (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) discreteRealId 0) ∧
       ¬ PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 1 1 0 := by
-  refine ⟨contMDiff_of_discreteTopology, fun x u w ↦ ?_, fun y ↦ ⟨y, rfl⟩, by simp,
-    fun x ↦ form_eq_of_discreteReal x _ _, not_satisfiesEinstein_vectorSpace ℝ one_ne_zero⟩
-  have hu : u = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
-  have hw : w = (0 : TangentSpace 𝓘(ℝ, E₀) x) := Subsingleton.elim (α := E₀) _ _
-  rw [hu, hw, map_zero, pseudoInner_zero_left,
-    pseudoInner_zero_left]
+  exact ⟨contMDiff_of_discreteTopology, fun _ ↦ isIsometricAt_of_subsingleton,
+    fun y ↦ ⟨y, rfl⟩, by simp, fun x ↦ form_eq_of_discreteReal x _ _,
+    not_satisfiesEinstein_vectorSpace ℝ one_ne_zero⟩
 
 /-- **`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` without equal dimension is
 false.** -/
 theorem not_forall_satisfiesEinstein_mpullbackBilin_iff :
     ¬ ∀ f : DiscreteReal → ℝ, ContMDiff 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) 3 f →
-      (∀ (x : DiscreteReal) (u w : TangentSpace 𝓘(ℝ, E₀) x),
-        pseudoInner ℝ (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x u) (mfderiv 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x w) =
-          pseudoInner ℝ u w) → Function.Surjective f →
+      (∀ x : DiscreteReal, IsIsometricAt 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f x) → Function.Surjective f →
       (PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, E₀) DiscreteReal 1 1
           (mpullbackBilin 𝓘(ℝ, E₀) 𝓘(ℝ, ℝ) f 0) ↔
         PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 1 1 0) := fun h ↦

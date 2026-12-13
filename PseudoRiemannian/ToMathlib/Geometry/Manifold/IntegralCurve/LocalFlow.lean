@@ -33,7 +33,7 @@ On a finite-dimensional Hausdorff manifold, a bump function in time and space gl
 
 ## Implementation notes
 
-The globalized form is the one the families of `PseudoRiemannian.IsKilling.inner_mfderiv_slice`
+The globalized form is the one the families of `PseudoRiemannian.IsKilling.isIsometricAt_slice`
 need, since their pullback connections are defined along `C¹` maps of the whole product.
 
 ## References

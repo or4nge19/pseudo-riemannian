@@ -279,8 +279,7 @@ and isometric, the metric in the chart at `x` is the pullback of the metric in t
 by the derivative of `f` written in these charts. -/
 theorem eventually_metricInChart_apply_eq [IsManifold I 1 M] [IsManifold J 1 N]
     (hx : I.IsInteriorPoint x) (hf : ∀ᶠ y in 𝓝 x, MDifferentiableAt I J f y)
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     ∀ᶠ z in 𝓝 (extChartAt I x x), ∀ a b, metricInChart I x z a b =
       metricInChart J (f x) (writtenInExtChartAt I J x f z)
         (fderiv ℝ (writtenInExtChartAt I J x f) z a)
@@ -306,8 +305,7 @@ manifolds of the same dimension, sends `x` to an interior point. -/
 theorem isInteriorPoint_of_isometry [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
     (hx : I.IsInteriorPoint x) (hf : MDifferentiableAt I J f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     J.IsInteriorPoint (f x) :=
   hf.isInteriorPoint_of_surjective_mfderiv
     (CovariantDerivative.IsPseudoLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
@@ -322,8 +320,7 @@ theorem fderiv_fderiv_writtenInExtChartAt_eq_christoffel [FiniteDimensional ℝ 
     [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)]
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) (a b : E) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) (a b : E) :
     fderiv ℝ (fderiv ℝ (writtenInExtChartAt I J x f)) (extChartAt I x x) a b =
       fderiv ℝ (writtenInExtChartAt I J x f) (extChartAt I x x)
           (christoffel (metricInChart I x) (extChartAt I x x) a b) -
@@ -359,8 +356,7 @@ theorem contMDiffAt_succ_of_isometry [FiniteDimensional ℝ E] [FiniteDimensiona
     [IsContMDiffPseudoRiemannianBundle J n E' (TangentSpace J : N → Type _)]
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     ContMDiffAt I J (n + 1) f x := by
   obtain _ | n := n
   · exact hf.of_le (by norm_num)
@@ -397,8 +393,7 @@ theorem contMDiffAt_three_of_isometry [FiniteDimensional ℝ E] [FiniteDimension
     [IsContMDiffPseudoRiemannianBundle J 2 E' (TangentSpace J : N → Type _)]
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     ContMDiffAt I J 3 f x := by
   have : IsManifold I ((2 : ℕ) + 1) M := by norm_num; infer_instance
   have : IsManifold J ((2 : ℕ) + 1) N := by norm_num; infer_instance
@@ -418,8 +413,7 @@ theorem contMDiffAt_infty_of_isometry [FiniteDimensional ℝ E] [FiniteDimension
     [IsContMDiffPseudoRiemannianBundle J ∞ E' (TangentSpace J : N → Type _)]
     (hx : I.IsInteriorPoint x) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     ContMDiffAt I J ∞ f x :=
   contMDiffAt_infty.2 fun n ↦
     have : ENat.LEInfty ((n : ℕ∞ω) + 1) := ⟨mod_cast le_top⟩
@@ -461,8 +455,7 @@ variable {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 theorem mfderiv_curvatureTensor_of_isometry_of_two (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y)
     (u v w : TangentSpace I x) :
     mfderiv I J f x (cov.curvatureTensor x u v w) =
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
@@ -476,8 +469,7 @@ of `einsteinTensor_add_smul_eq_iff_of_isometry` via `contMDiffAt_three_of_isomet
 theorem einsteinTensor_add_smul_eq_iff_of_isometry_of_two (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hx : I.IsInteriorPoint x)
     (hf : ContMDiffAt I J 2 f x) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • mpullbackBilin I J f T x ↔
@@ -492,8 +484,7 @@ on a manifold without boundary. A corollary of `satisfiesEinstein_mpullbackBilin
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   hcov.satisfiesEinstein_mpullbackBilin hcovN (fun x ↦ contMDiffAt_three_of_isometry
@@ -506,8 +497,7 @@ on a manifold without boundary, `G + Λ g = κ f^* T` holds on `M` iff `G + Λ g
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
+    (hiso : ∀ x, IsIsometricAt I J f x)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T :=
@@ -528,8 +518,7 @@ A corollary of `PseudoRiemannian.satisfiesEinstein_mpullbackBilin` via
 `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
@@ -543,8 +532,7 @@ holds on `N`. A corollary of
 `PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff` via `contMDiffAt_three_of_isometry`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
     (hf : ContMDiff I J 2 f) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
+    (hiso : ∀ x, IsIsometricAt I J f x)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔
@@ -556,3 +544,69 @@ theorem satisfiesEinstein_mpullbackBilin_iff_of_two [BoundarylessManifold I M]
 end PseudoRiemannian
 
 end Covariance
+
+/-! ### The isometry group -/
+
+section IsometryGroup
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [BoundarylessManifold I M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {k : ℕ∞} [IsManifold I 1 M]
+  [IsManifold I (k + 1) M] [IsContMDiffPseudoRiemannianBundle I k E (TangentSpace I : M → Type _)]
+
+namespace Diffeomorph.IsIsometry
+
+open PseudoRiemannian
+
+/-- Regularity is free for isometries: a `C²` isometry of a manifold without boundary whose
+metric is `C^k` is `C^(k + 1)`, by the transformation law of the Christoffel symbols
+(`PseudoRiemannian.contMDiffAt_succ_of_isometry`). -/
+theorem contMDiff_succ {Φ : M ≃ₘ^2⟮I, I⟯ M} (hΦ : Φ.IsIsometry) : ContMDiff I I (k + 1) Φ := by
+  intro x
+  have hx : I.IsInteriorPoint x := BoundarylessManifold.isInteriorPoint
+  have hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I I Φ y := .of_forall hΦ
+  rcases eq_or_ne k ⊤ with rfl | hk
+  · have he : (((⊤ : ℕ∞) : ℕ∞ω) + 1) = ∞ := by
+      rw [← WithTop.coe_one, ← WithTop.coe_add, top_add]
+    have : IsManifold I ∞ M := .of_le (n := ((⊤ : ℕ∞) : ℕ∞ω) + 1) le_self_add
+    exact (contMDiffAt_infty_of_isometry hx Φ.contMDiffAt rfl hiso).of_le he.le
+  · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1 hk
+    have hm : (((m : ℕ∞)) : ℕ∞ω) = (m : ℕ∞ω) := rfl
+    have : IsManifold I ((m : ℕ) + 1) M := by rw [← hm]; infer_instance
+    have : IsContMDiffPseudoRiemannianBundle I (m : ℕ) E (TangentSpace I : M → Type _) := by
+      rw [← hm]; infer_instance
+    rw [hm]
+    exact contMDiffAt_succ_of_isometry (n := m) hx Φ.contMDiffAt rfl hiso
+
+/-- A `C²` isometry of a manifold without boundary whose metric is `C^k` is a `C^(k + 1)`
+isometry, with the same underlying map. -/
+theorem exists_coe_eq {Φ : M ≃ₘ^2⟮I, I⟯ M} (hΦ : Φ.IsIsometry) :
+    ∃ Ψ : M ≃ₘ^(k + 1)⟮I, I⟯ M, (Ψ : M → M) = Φ ∧ Ψ.IsIsometry :=
+  ⟨⟨Φ.toEquiv, hΦ.contMDiff_succ, (hΦ.symm (by norm_num)).contMDiff_succ⟩, rfl, hΦ⟩
+
+end Diffeomorph.IsIsometry
+
+namespace PseudoRiemannian
+
+/-- **The isometry group does not depend on the regularity** (the bootstrap as a group statement):
+for a `C^k` metric on a manifold without boundary and `2 ≤ m ≤ k + 1`, every `C^m` isometry is a
+`C^(k + 1)` one, so forgetting regularity maps `I(M)` of class `k + 1` onto `I(M)` of class `m`.
+Beats O'Neill and the competitors (`C^∞` isometries of `C^∞` metrics only) by allowing `C²`
+isometries of `C^k` metrics in every signature. -/
+theorem isometryGroup_eq {m : ℕ∞ω} (hm : 2 ≤ m) (hmk : m ≤ k + 1) :
+    (isometryGroup I M (k + 1)).map (Diffeomorph.ofLEHom hmk) = isometryGroup I M m := by
+  have hm0 : m ≠ 0 := (lt_of_lt_of_le (by norm_num) hm).ne'
+  have hk0 : (k : ℕ∞ω) + 1 ≠ 0 := (lt_of_lt_of_le hm0.bot_lt hmk).ne'
+  ext Φ
+  rw [Subgroup.mem_map, mem_isometryGroup_iff hm0]
+  constructor
+  · rintro ⟨Ψ, hΨ, rfl⟩
+    exact ((mem_isometryGroup_iff hk0).1 hΨ).ofLE hmk
+  · intro hΦ
+    obtain ⟨Ψ, hΨΦ, hΨ⟩ := (hΦ.ofLE hm).exists_coe_eq (k := k)
+    exact ⟨Ψ, (mem_isometryGroup_iff hk0).2 hΨ, Diffeomorph.coeFn_injective hΨΦ⟩
+
+end PseudoRiemannian
+
+end IsometryGroup

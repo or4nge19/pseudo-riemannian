@@ -164,8 +164,7 @@ the same dimension, and a field `Y` that is `f`-related to `Y'` near `x`,
 theorem mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y)
     {Y : Π y : M, TangentSpace I y} {Y' : Π z : N, TangentSpace J z}
     (hY : MDiffAt (T% Y) x) (hY' : MDiffAt (T% Y') (f x))
     (hYY' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Y y) = Y' (f y)) (v : TangentSpace I x) :
@@ -176,8 +175,8 @@ theorem mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
   have hX' : MDiffAt (T% X') (f x) := mdifferentiableAt_extend J E' _
   have hXX' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (mpullback I J f X' y) = X' (f y) :=
     hinv.mono fun y hy ↦ by rw [mpullback_apply, hy.self_apply_inverse]
-  have h := mfderiv_apply_eq_of_related hcov hcovN hf le_rfl hiso hinv
-    (hX'.mpullback_vectorField hf hinv.self_of_nhds le_rfl) hY hX' hY' hXX' hYY'
+  have h := mfderiv_apply_eq_of_related hcov hcovN (isLocalIsometryAt_of_finrank_eq hdim hf hiso)
+    le_rfl (hX'.mpullback_vectorField hf hinv.self_of_nhds le_rfl) hY hX' hY' hXX' hYY'
   rwa [mpullback_apply, hX'def, extend_apply_self, hinv.self_of_nhds.inverse_apply_self] at h
 
 /-- The covariant derivatives of related fields are related near `x`: if `f` is `C²` and
@@ -186,8 +185,7 @@ isometric near `x` and `Y`, `Y'` are related and differentiable near `x` and `f 
 theorem eventually_mfderiv_apply_eq_apply_mfderiv (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y)
     {Y : Π y : M, TangentSpace I y} {Y' : Π z : N, TangentSpace J z}
     (hY : ∀ᶠ y in 𝓝 x, MDiffAt (T% Y) y) (hY' : ∀ᶠ z in 𝓝 (f x), MDiffAt (T% Y') z)
     (hYY' : ∀ᶠ y in 𝓝 x, mfderiv I J f y (Y y) = Y' (f y)) :
@@ -212,8 +210,7 @@ fields `∇_Y Z` and `∇'_{Y'} Z'` are related near `x`
 theorem mfderiv_curvature_of_related (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 2 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y)
     {X Y Z : Π y : M, TangentSpace I y} {X' Y' Z' : Π z : N, TangentSpace J z}
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : CMDiffAt 2 (T% Z) x)
     (hX' : MDiffAt (T% X') (f x)) (hY' : MDiffAt (T% Y') (f x))
@@ -249,8 +246,7 @@ fields extending `df u`, `df v`, `df w`; the third pullback is `C²` because `f`
 theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y)
     (u v w : TangentSpace I x) :
     mfderiv I J f x (cov.curvatureTensor x u v w) =
       covN.curvatureTensor (f x) (mfderiv I J f x u) (mfderiv I J f x v)
@@ -283,8 +279,7 @@ theorem mfderiv_curvatureTensor_of_isometry (hcov : cov.IsPseudoLeviCivitaConnec
 theorem ricci_eq_mpullbackBilin_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     cov.ricci x = mpullbackBilin I J f covN.ricci x := by
   obtain ⟨e, he⟩ := (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds
   have hR := hcov.mfderiv_curvatureTensor_of_isometry hcovN hf hdim hiso
@@ -306,8 +301,7 @@ of forms related by an isometry agree (`PseudoInnerProductSpace.metricTrace_eq_o
 theorem scalarCurvature_eq_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     cov.scalarCurvature x = covN.scalarCurvature (f x) :=
   PseudoInnerProductSpace.metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap
     hiso.self_of_nhds (eventually_isInvertible_mfderiv hdim hiso).self_of_nhds.surjective
@@ -317,13 +311,12 @@ theorem scalarCurvature_eq_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
 theorem einsteinTensor_eq_mpullbackBilin_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) :
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) :
     cov.einsteinTensor x = mpullbackBilin I J f covN.einsteinTensor x := by
   ext u v
   rw [mpullbackBilin_apply, einsteinTensor_apply, einsteinTensor_apply,
     hcov.ricci_eq_mpullbackBilin_of_isometry hcovN hf hdim hiso, mpullbackBilin_apply,
-    hcov.scalarCurvature_eq_of_isometry hcovN hf hdim hiso, hiso.self_of_nhds]
+    hcov.scalarCurvature_eq_of_isometry hcovN hf hdim hiso, hiso.self_of_nhds _ _]
 
 /-! ### Einstein's equation -/
 
@@ -334,8 +327,7 @@ pullback by the invertible `df` is injective on bilinear forms. -/
 theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiffAt I J 3 f x)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • mpullbackBilin I J f T x ↔
@@ -351,13 +343,13 @@ theorem einsteinTensor_add_smul_eq_iff_of_isometry (hcov : cov.IsPseudoLeviCivit
     have h' := congr($h u v)
     simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
     rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h' ⊢
-    rwa [hiso.self_of_nhds]
+    rwa [hiso.self_of_nhds _ _]
   · intro h
     ext u v
     have h' := congr($h (mfderiv I J f x u) (mfderiv I J f x v))
     simp only [add_apply, smul_apply, smul_eq_mul, mpullbackBilin_apply] at h' ⊢
     rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at h' ⊢
-    rwa [hiso.self_of_nhds] at h'
+    rwa [hiso.self_of_nhds _ _] at h'
 
 /-- Solutions of Einstein's equation pull back along local isometries: for a `C³` map whose
 differential preserves the metric, between manifolds of the same dimension, a solution
@@ -365,8 +357,7 @@ differential preserves the metric, between manifolds of the same dimension, a so
 theorem satisfiesEinstein_mpullbackBilin (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : covN.SatisfiesEinstein Λ κ T) : cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) :=
   fun x ↦ (hcov.einsteinTensor_add_smul_eq_iff_of_isometry hcovN (hf x) hdim
@@ -378,8 +369,7 @@ iff `G + Λ g = κ T` holds on `N`. -/
 theorem satisfiesEinstein_mpullbackBilin_iff (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
+    (hiso : ∀ x, IsIsometricAt I J f x)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     cov.SatisfiesEinstein Λ κ (mpullbackBilin I J f T) ↔ covN.SatisfiesEinstein Λ κ T := by
@@ -419,8 +409,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 (`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin`). -/
 theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w) {Λ κ : ℝ}
+    (hiso : ∀ x, IsIsometricAt I J f x) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein J N Λ κ T) :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) :=
@@ -433,8 +422,7 @@ theorem satisfiesEinstein_mpullbackBilin (hf : ContMDiff I J 3 f)
 (`IsPseudoLeviCivitaConnection.satisfiesEinstein_mpullbackBilin_iff`). -/
 theorem satisfiesEinstein_mpullbackBilin_iff (hf : ContMDiff I J 3 f)
     (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ (x : M) (u w : TangentSpace I x),
-      pseudoInner ℝ (mfderiv I J f x u) (mfderiv I J f x w) = pseudoInner ℝ u w)
+    (hiso : ∀ x, IsIsometricAt I J f x)
     (hsurj : Function.Surjective f) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ} :
     PseudoRiemannian.SatisfiesEinstein I M Λ κ (mpullbackBilin I J f T) ↔

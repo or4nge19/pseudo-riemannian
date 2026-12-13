@@ -191,7 +191,7 @@ on a preconnected open subset `U` of an isometric quadric `⟪ι, ι⟫ = c` of 
 `Λ = (n - 1) / c`, the classical solutions of the vacuum equation are the `C²` functions equal to
 `⟪Z, ι⟫` on `U`. The equation says `Hess φ = -(φ / c) g` (trace reversal), whose solutions
 are characterized by `IsQuadricImmersion.exists_eq_inner_of_hessian_eq`. -/
-theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
+theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) {φ : M → ℝ} :
@@ -227,7 +227,7 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion ι)
 /-- A vacuum solution on a nonempty preconnected open subset of a quadric is `⟪Z, ι⟫` for a
 unique `Z` (`isSolutionOn_zero_iff_exists_inner`, `IsQuadricImmersion.eq_of_inner_eq_inner`).
 -/
-theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
+theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hn : finrank ℝ E ≠ 1)
     {κ : ℝ} {U : Set M} (hU : IsOpen U) (hU' : IsPreconnected U) (hne : U.Nonempty)
@@ -243,7 +243,8 @@ theorem isSolutionOn_zero_iff_existsUnique_inner (hι : IsIsometricImmersion ι)
 source that agree on a nonempty open subset of `U` agree on `U`: their difference is a vacuum
 solution `⟪Z, ι⟫` (`isSolutionOn_zero_iff_exists_inner`) vanishing on an open set, so `Z = 0`
 (`IsQuadricImmersion.eq_of_inner_eq_inner`). -/
-theorem IsSolutionOn.eqOn_of_eqOn (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem IsSolutionOn.eqOn_of_eqOn (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (hn : finrank ℝ E ≠ 1) {κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U V : Set M}
     (hU : IsOpen U) (hU' : IsPreconnected U) (hV : IsOpen V) (hVne : V.Nonempty) (hVU : V ⊆ U)
@@ -299,41 +300,33 @@ theorem isSolutionOn_congr (hcov : cov.IsPseudoMetricCompatible) {Λ κ : ℝ}
   · rw [dilatonOperator_congr hcov ((hψ x hx).1.congr_of_eventuallyEq (hev x hx)) (hev x hx),
       (hψ x hx).2]
 
-/-- The dilaton operator is natural under local isometries: for a `C²` map `f` whose
-differential preserves the metric near `x`, between manifolds of the same dimension,
+/-- The dilaton operator is natural under local isometries: for a `C²` local isometry `f` at `x`,
 `D(ψ ∘ f)(a, b) = D ψ (df a, df b)` with `D = (□ + Λ) g - Hess`
 (`IsPseudoLeviCivitaConnection.laplacian_comp_of_isometry`, `hessian_comp_of_isometry`). -/
 theorem dilatonOperator_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hcovN : covN.IsPseudoLeviCivitaConnection) {f : M → N} {x : M} (hf : ContMDiffAt I J n f x)
-    (hn : 2 ≤ n) (hdim : finrank ℝ E = finrank ℝ E')
-    (hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J f y u) (mfderiv I J f y w) = pseudoInner ℝ u w)
+    (hcovN : covN.IsPseudoLeviCivitaConnection) {f : M → N} {x : M}
+    (hf : IsLocalIsometryAt I J n f x) (hn : 2 ≤ n)
     {Λ : ℝ} {ψ : N → ℝ} (hψ : ContMDiffAt J 𝓘(ℝ) 2 ψ (f x)) (a b : TangentSpace I x) :
     dilatonOperator cov Λ (ψ ∘ f) x a b =
       dilatonOperator covN Λ ψ (f x) (mfderiv I J f x a) (mfderiv I J f x b) := by
   simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul]
-  rw [hcov.laplacian_comp_of_isometry hcovN hf hn hdim hiso hψ,
-    hcov.hessian_comp_of_isometry hcovN hf hn hdim hiso hψ, Function.comp_apply,
+  rw [hcov.laplacian_comp_of_isometry hcovN hf hn hψ,
+    hcov.hessian_comp_of_isometry hcovN hf hn hψ, Function.comp_apply,
     PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 :=
       ℝ), PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ),
-    hiso.self_of_nhds]
+    hf.isIsometricAt _ _]
 
 /-- Vacuum solutions are transported by isometric partial diffeomorphisms: for a `C^n` partial
-diffeomorphism `Ψ`, `2 ≤ n`, between manifolds of the same dimension whose differential preserves
-the metric on its source, and `V` in the source, `ψ ∘ Ψ` solves the vacuum dilaton equation on `V`
-exactly when `ψ` solves it on `Ψ '' V`. -/
+diffeomorphism `Ψ`, `2 ≤ n`, whose differential preserves the metric on its source, and `V` in
+the source, `ψ ∘ Ψ` solves the vacuum dilaton equation on `V` exactly when `ψ` solves it on
+`Ψ '' V`. -/
 theorem isSolutionOn_zero_comp_iff (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
-    (hdim : finrank ℝ E = finrank ℝ E')
-    (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w)
+    (hΨ : ∀ y ∈ Ψ.source, IsIsometricAt I J Ψ y)
     {V : Set M} (hV : V ⊆ Ψ.source) {Λ κ : ℝ} {ψ : N → ℝ} :
     IsSolutionOn cov Λ κ 0 V (ψ ∘ Ψ) ↔ IsSolutionOn covN Λ κ 0 (Ψ '' V) ψ := by
-  have hiso (x : M) (hx : x ∈ Ψ.source) : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I J Ψ y u) (mfderiv I J Ψ y w) = pseudoInner ℝ u w :=
-    Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ
-  have hΨc (x : M) (hx : x ∈ Ψ.source) : ContMDiffAt I J n Ψ x :=
-    Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hx)
+  have hiso (x : M) (hx : x ∈ Ψ.source) : IsLocalIsometryAt I J n Ψ x :=
+    Ψ.isLocalIsometryAt (lt_of_lt_of_le (by norm_num) hn).ne' hΨ hx
   -- `C²` transports both ways
   have hC2 (x : M) (hx : x ∈ Ψ.source) :
       ContMDiffAt I 𝓘(ℝ) 2 (ψ ∘ Ψ) x ↔ ContMDiffAt J 𝓘(ℝ) 2 ψ (Ψ x) :=
@@ -344,20 +337,18 @@ theorem isSolutionOn_zero_comp_iff (hcov : cov.IsPseudoLeviCivitaConnection)
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x ↔
         dilatonOperator covN Λ ψ (Ψ x) = κ • (0 : Π y : N,
           TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ) (Ψ x) := by
-    have hs : Function.Surjective (mfderiv I J Ψ x) :=
-      (IsPseudoLeviCivitaConnection.eventually_isInvertible_mfderiv hdim
-        (hiso x hx)).self_of_nhds.surjective
+    have hs : Function.Surjective (mfderiv I J Ψ x) := (hiso x hx).isInvertible_mfderiv.surjective
     simp only [Pi.zero_apply]
     constructor
     · intro h
       ext u w
       obtain ⟨a, rfl⟩ := hs u
       obtain ⟨b, rfl⟩ := hs w
-      rw [← dilatonOperator_comp_of_isometry hcov hcovN (hΨc x hx) hn hdim (hiso x hx) h2, h]
+      rw [← dilatonOperator_comp_of_isometry hcov hcovN (hiso x hx) hn h2, h]
       rfl
     · intro h
       ext a b
-      rw [dilatonOperator_comp_of_isometry hcov hcovN (hΨc x hx) hn hdim (hiso x hx) h2, h]
+      rw [dilatonOperator_comp_of_isometry hcov hcovN (hiso x hx) hn h2, h]
       rfl
   constructor
   · rintro hsol _ ⟨x, hx, rfl⟩

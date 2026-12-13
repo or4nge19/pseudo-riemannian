@@ -207,7 +207,7 @@ public section
 curve differentiable on `[a, b]`, since `(ι ∘ γ)' = dι γ'` and `dι` is isometric. The length of a
 curve on a quadric is thus computed in the ambient space. -/
 theorem IsIsometricImmersion.lorentzianLength_comp {ι : C^1⟮I, M; J, N⟯}
-    (hι : IsIsometricImmersion ι)
+    (hι : IsIsometricImmersion I J ∞ ι)
     (hγ : ∀ t ∈ uIcc a b, MDifferentiableAt 𝓘(ℝ) I γ t) :
     lorentzianLength J (ι ∘ γ) a b = lorentzianLength I γ a b := by
   refine integral_congr fun t ht ↦ ?_

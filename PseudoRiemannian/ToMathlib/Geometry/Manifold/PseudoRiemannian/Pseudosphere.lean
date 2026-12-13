@@ -120,13 +120,15 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
   {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
 
 /-- The index of a quadric: `index M = index W - [c < 0]`. -/
-theorem index_eq_sub (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+theorem index_eq_sub (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
+    (x : M) :
     index I x = PseudoInnerProductSpace.index W - if c < 0 then 1 else 0 := by
   have := h.index_add_ite hι x
   lia
 
 /-- The coindex of a quadric: `coindex M = coindex W - [0 < c]`. -/
-theorem coindex_eq_sub (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+theorem coindex_eq_sub (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
+    (x : M) :
     coindex I x = PseudoInnerProductSpace.coindex W - if 0 < c then 1 else 0 := by
   have := h.coindex_add_ite hι x
   lia
@@ -144,7 +146,7 @@ variable [T2Space M] [IsManifold I ∞ M]
 
 /-- The Einstein tensor of a quadric of dimension `n` is `-((n - 1)(n - 2) / (2c)) g`, for
 every Levi-Civita connection of the induced metric and in every signature. -/
-theorem einsteinTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem einsteinTensor_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.einsteinTensor x = (-(((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) / (2 * c))) •
       PseudoInnerProductSpace.pseudoInnerSL := by
@@ -155,14 +157,14 @@ theorem einsteinTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersio
 
 /-- A quadric is an Einstein space in the sense of O'Neill, Exercise 3.21: constant curvature
 `1 / c` gives `Ric = ((n - 1) / c) g` (O'Neill, Exercise 3.5). -/
-theorem isEinstein (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem isEinstein (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) :
     cov.IsEinstein (c⁻¹ * ((finrank ℝ E : ℝ) - 1)) :=
   (h.hasConstantCurvature hι hcov).isEinstein
 
 /-- The Einstein tensor of a quadric: in dimension `n` every Levi-Civita connection of the
 induced metric satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`. -/
-theorem isEinsteinVacuum (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem isEinsteinVacuum (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) :
     cov.IsEinsteinVacuum (((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) / (2 * c)) := by
   have key := (h.hasConstantCurvature hι hcov).isEinsteinVacuum
@@ -211,8 +213,8 @@ attribute [local instance] tangentPseudoInnerProductSpace
 
 /-- The inclusion of the pseudosphere is an isometric immersion. -/
 theorem isIsometricImmersion_coe_pseudosphere :
-    IsIsometricImmersion (⟨(↑), contMDiff_coe_pseudosphere⟩ :
-      C^1⟮(𝓡 n), pseudosphere V c; 𝓘(ℝ, V), V⟯) :=
+    IsIsometricImmersion (𝓡 n) 𝓘(ℝ, V) ∞ ((⟨(↑), contMDiff_coe_pseudosphere⟩ :
+      C^1⟮(𝓡 n), pseudosphere V c; 𝓘(ℝ, V), V⟯) : pseudosphere V c → V) :=
   (isQuadricImmersion_coe_pseudosphere.of_le (m := ∞) le_top).isIsometricImmersion_metric
 
 end Isometric

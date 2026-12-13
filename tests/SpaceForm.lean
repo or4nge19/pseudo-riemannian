@@ -32,31 +32,28 @@ namespace SpaceFormTest
 partial diffeomorphism, from V6 with `M = dS₂` (`scalarCurvature_dS2`). -/
 theorem dS2_locally_homogeneous (p p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞), p ∈ Ψ.source ∧ Ψ p = p' ∧
-      ∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-        pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w :=
+      ∀ x ∈ Ψ.source, IsIsometricAt (𝓡 2) (𝓡 2) Ψ x :=
   exists_isometric_partialDiffeomorph_dS2 (finrank_euclideanSpace_fin)
     (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) le_rfl scalarCurvature_dS2 p p'
 
 /-- **The Hessian pulls back along the local isometries of `dS₂`**: for the isometric partial
 diffeomorphisms of `dS2_locally_homogeneous` and any `C²` function `φ` near `Ψ x`. -/
 theorem hessian_comp_dS2 {Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞)}
-    (hΨ : ∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-      pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w)
+    (hΨ : ∀ x ∈ Ψ.source, IsIsometricAt (𝓡 2) (𝓡 2) Ψ x)
     {x : dS₂} (hx : x ∈ Ψ.source) {φ : dS₂ → ℝ} (hφ : ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ (Ψ x))
     (a b : TangentSpace (𝓡 2) x) :
     (pseudoLeviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) (φ ∘ Ψ) x a b =
       (pseudoLeviCivitaConnection (𝓡 2) dS₂).hessian (trivial (𝓡 2) dS₂ ℝ) φ (Ψ x)
         (mfderiv (𝓡 2) (𝓡 2) Ψ x a) (mfderiv (𝓡 2) (𝓡 2) Ψ x b) :=
   (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _).hessian_comp_partialDiffeomorph
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (by norm_num) rfl hΨ hx hφ a b
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) (by norm_num) hΨ hx hφ a b
 
 /-- **Vacuum dilatons near a point, through V6** (CK (4.62) for abstract surfaces), on `dS₂`
 itself: around every `p`, the vacuum solutions on connected open subsets of the source of the
 isometry `Ψ` are `η (Y, Ψ ·)` for a unique `Y`. -/
 theorem dS2_vacuum_near (p p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ (3 : ℕ∞), p ∈ Ψ.source ∧ Ψ p = p' ∧
-      (∀ x ∈ Ψ.source, ∀ u w : TangentSpace (𝓡 2) x,
-        pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) Ψ x u) (mfderiv (𝓡 2) (𝓡 2) Ψ x w) = pseudoInner ℝ u w) ∧
+      (∀ x ∈ Ψ.source, IsIsometricAt (𝓡 2) (𝓡 2) Ψ x) ∧
       ∀ V ⊆ Ψ.source, IsOpen V → IsPreconnected V → V.Nonempty → ∀ (κ : ℝ) (φ : dS₂ → ℝ),
         (IsSolutionOn (pseudoLeviCivitaConnection (𝓡 2) dS₂) 1 κ 0 V φ ↔
           (∀ x ∈ V, ContMDiffAt (𝓡 2) 𝓘(ℝ) 2 φ x) ∧

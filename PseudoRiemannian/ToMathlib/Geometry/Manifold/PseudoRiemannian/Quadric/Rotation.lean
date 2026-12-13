@@ -121,7 +121,8 @@ theorem mvfderiv_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
 
 /-- The gradient of a height is the tangential part of its vector:
 `dι (grad ⟪Z, ι⟫) = Z - (⟪Z, ι⟫ / c) ι`. -/
-theorem mvfderiv_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem mvfderiv_gradient_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (Z : W) (x : M) :
     mvfderiv I ι x (gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x) =
       Z - (pseudoInner ℝ Z (ι x) / c) • ι x := by
@@ -144,7 +145,7 @@ theorem inner_gradient_inner (h : IsQuadricImmersion I n ι c) (Z : W) (x : M)
 
 /-- Gradients of heights pair as their vectors, up to the normal part:
 `⟪grad h_Z, grad h_Y⟫ = ⟪Z, Y⟫ - h_Z h_Y / c`. -/
-theorem inner_gradient_inner_gradient_inner (hι : IsIsometricImmersion ι)
+theorem inner_gradient_inner_gradient_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (Z Y : W) (x : M) :
     pseudoInner ℝ (gradient I (fun y ↦ pseudoInner ℝ Z (ι y)) x)
       (gradient I (fun y ↦ pseudoInner ℝ Y (ι y)) x) =
@@ -159,7 +160,8 @@ variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpa
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A height is `C^k` for every `k ≤ ∞`. -/
-theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner (hι : IsIsometricImmersion ι)
+theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (Z : W) {k : ℕ∞ω} (hk : k ≤ ∞) :
     ContMDiff I 𝓘(ℝ) k (fun y ↦ pseudoInner ℝ Z (ι y)) := by
   have := ((pseudoInnerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := k)).comp
@@ -167,7 +169,8 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_inner (hι : IsIs
   simpa [Function.comp_def, pseudoInnerSL_apply] using this
 
 /-- The Hessian of a height with one index raised: `∇_a grad ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) a`. -/
-theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem cov_gradient_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) (a : TangentSpace I x) :
     cov (gradient I (fun y ↦ pseudoInner ℝ Z (ι y))) x a = -(pseudoInner ℝ Z (ι x) / c) • a := by
   rw [hcov.isPseudoMetricCompatible.cov_gradient ((hι.contMDiff_inner Z (by simp)).contMDiffAt),
@@ -177,7 +180,8 @@ theorem cov_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
 /-- The derivative of a radial field `φ(h_Z) grad h_Z`:
 `∇_a = φ'(h_Z) ⟪Z, dι a⟫ grad h_Z - (φ(h_Z) h_Z / c) a`, by the Leibniz rule and
 `cov_gradient_inner`. -/
-theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem cov_smul_gradient_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
     (hφ : HasDerivAt φ φ' (pseudoInner ℝ Z (ι x))) (a : TangentSpace I x) :
     cov ((fun y ↦ φ (pseudoInner ℝ Z (ι y))) • gradient I (fun y ↦ pseudoInner ℝ Z (ι y))) x a =
@@ -196,7 +200,8 @@ theorem cov_smul_gradient_inner (hι : IsIsometricImmersion ι) (h : IsQuadricIm
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- The tangent field of a rotation: `dι K_{u v} = ⟪u, ι⟫ v - ⟪v, ι⟫ u`; the normal parts of
 the two gradients cancel. -/
-theorem mvfderiv_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem mvfderiv_rotationField (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (u v : W) (x : M) :
     mvfderiv I ι x (rotationField I ι u v x) = pseudoInner ℝ u (ι x) • v - pseudoInner ℝ v (ι x) •
       u := by
@@ -207,7 +212,7 @@ theorem mvfderiv_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImm
 omit [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A rotation is `C^k` for a `C^k` metric, `k ≤ ∞`. -/
 theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_rotationField
-    (hι : IsIsometricImmersion ι) {k : ℕ∞ω}
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) {k : ℕ∞ω}
     [IsContMDiffPseudoRiemannianBundle I k E (TangentSpace I : M → Type _)] (hk : k + 1 ≤ ∞)
     (u v : W) : ContMDiff I I.tangent k (T% (rotationField I ι u v)) := fun x ↦ by
   have hk' : k ≤ ∞ := le_self_add.trans hk
@@ -217,7 +222,7 @@ theorem _root_.PseudoRiemannian.IsIsometricImmersion.contMDiff_rotationField
 
 /-- The covariant derivative of a rotation: `∇_a K_{u v} = (a h_u) grad h_v - (a h_v) grad h_u`.
 The terms `∓ (h_u h_v / c) a` from `cov_gradient_inner` cancel. -/
-theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem cov_rotationField (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (u v : W) (x : M) (a : TangentSpace I x) :
     cov (rotationField I ι u v) x a =
       pseudoInner ℝ u (mvfderiv I ι x a) • gradient I (fun y ↦ pseudoInner ℝ v (ι y)) x -
@@ -242,7 +247,7 @@ theorem cov_rotationField (hι : IsIsometricImmersion ι) (h : IsQuadricImmersio
 
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A rotation in a plane orthogonal to `e` preserves the height `h_e`: `⟪e, dι K⟫ = 0`. -/
-theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion ι)
+theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : pseudoInner ℝ e u =
       0) (hv : pseudoInner ℝ e v = 0)
     (x : M) : pseudoInner ℝ e (mvfderiv I ι x (rotationField I ι u v x)) = 0 := by
@@ -254,7 +259,7 @@ theorem inner_mvfderiv_rotationField (hι : IsIsometricImmersion ι)
 `⟪e, u⟫ = ⟪e, v⟫ = 0`, `[φ(h_e) grad h_e, K_{u v}] = 0`. In the torsion formula both covariant
 derivatives are `-(φ h_e / c) K`: `∇_X K` by `cov_rotationField` and `⟪u, e⟫ = ⟪v, e⟫ = 0`, `∇_K X`
 by `cov_smul_gradient_inner` and `K h_e = 0`. -/
-theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersion ι)
+theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {e u v : W}
     (hu : pseudoInner ℝ e u = 0) (hv : pseudoInner ℝ e v = 0) {φ : ℝ → ℝ} {φ' : ℝ} {x : M}
     (hφ : HasDerivAt φ φ' (pseudoInner ℝ e (ι x))) :
@@ -292,7 +297,7 @@ theorem mlieBracket_smul_gradient_inner_rotationField (hι : IsIsometricImmersio
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- Rotations pair as their linear fields:
 `⟪K_{u v}, K_{u' v'}⟫ = ⟪h_u v - h_v u, h_u' v' - h_v' u'⟫`. -/
-theorem inner_rotationField_rotationField (hι : IsIsometricImmersion ι)
+theorem inner_rotationField_rotationField (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (u v u' v' : W) (x : M) :
     pseudoInner ℝ (rotationField I ι u v x) (rotationField I ι u' v' x) =
       pseudoInner ℝ (pseudoInner ℝ u (ι x) • v - pseudoInner ℝ v (ι x) • u)
@@ -302,7 +307,7 @@ theorem inner_rotationField_rotationField (hι : IsIsometricImmersion ι)
 omit [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- A rotation in a plane orthogonal to `e` is tangent to the level sets of the height `h_e`:
 `⟪K_{u v}, grad h_e⟫ = 0`. -/
-theorem inner_rotationField_gradient_inner (hι : IsIsometricImmersion ι)
+theorem inner_rotationField_gradient_inner (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) {e u v : W} (hu : pseudoInner ℝ e u =
       0) (hv : pseudoInner ℝ e v = 0)
     (x : M) :

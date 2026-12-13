@@ -299,7 +299,8 @@ theorem inner_metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) (x
 theorems below. -/
 theorem isIsometricImmersion_metric [IsManifold I ∞ M] (h : IsQuadricImmersion I ∞ ι c) :
     letI := h.metric.toPseudoInnerProductSpace
-    IsIsometricImmersion (⟨ι, h.contMDiff.of_le (by simp)⟩ : C^1⟮I, M; 𝓘(ℝ, W), W⟯) :=
+    IsIsometricImmersion I 𝓘(ℝ, W) ∞
+      ((⟨ι, h.contMDiff.of_le (by simp)⟩ : C^1⟮I, M; 𝓘(ℝ, W), W⟯) : M → W) :=
   letI := h.metric.toPseudoInnerProductSpace
   .of_inner_mvfderiv h.contMDiff fun x u v ↦ (h.inner_metric x u v).symm
 
@@ -322,7 +323,8 @@ public section
 
 /-- The index of a quadric: `index M + [c < 0] = index W`. A quadric with `c > 0` keeps the
 index of `W`; one with `c < 0` loses the negative normal direction. -/
-theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+theorem index_add_ite (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
+    (x : M) :
     index I x + (if c < 0 then 1 else 0) = PseudoInnerProductSpace.index W := by
   have := h.finiteDimensional
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
@@ -334,7 +336,8 @@ theorem index_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I 
 /-- The coindex of a quadric: `coindex M + [0 < c] = coindex W`. A quadric with `c < 0` keeps the
 coindex of `W`, as de Sitter space in Minkowski space of coindex one does; one with `c > 0` loses
 the positive normal direction. -/
-theorem coindex_add_ite (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c) (x : M) :
+theorem coindex_add_ite (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
+    (x : M) :
     coindex I x + (if 0 < c then 1 else 0) = PseudoInnerProductSpace.coindex W := by
   have hi := h.index_add_ite hι x
   have hM := coindex_add_index_eq_finrank (I := I) x
@@ -356,7 +359,7 @@ variable [IsManifold I 2 M]
 `D_u (dι Y) = dι (∇_u Y) - (⟪u, Y⟫ / c) ι`, the second fundamental form being `-g / c` times the
 position vector (O'Neill, Lemma 4.27: the hyperquadric is totally umbilic). Here `∇` is any
 Levi-Civita connection of the induced metric. -/
-theorem mvfderiv_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem mvfderiv_cov (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {Y : Π y, TangentSpace I y} {x : M}
     (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     mvfderiv I ι x (cov Y x u) =
@@ -395,7 +398,7 @@ public section
 /-- The second covariant derivative of a quadric, paired with a tangent vector: by the Gauss
 formula at nearby points, `⟪∇_X ∇_V Z, t⟫ = ⟪D_X D_V (dι Z), dι t⟫ + (⟪V, Z⟫ / c) ⟪X, t⟫`. The
 derivative of the coefficient `⟪V, Z⟫ / c` multiplies the normal `ι x` and drops out. -/
-theorem inner_cov_cov (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem inner_cov_cov (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {X V Z : Π y, TangentSpace I y} {x : M}
     (hV : MDiffAt (T% V) x) (hZ : CMDiffAt 2 (T% Z) x) (t : TangentSpace I x) :
     pseudoInner ℝ (cov (fun y ↦ cov Z y (V y)) x (X x)) t =
@@ -436,7 +439,8 @@ equation): `R(u, v) w = c⁻¹ (⟪v, w⟫ u - ⟪u, w⟫ v)`, for every Levi-Ci
 metric and in every signature. Pairing with a tangent vector `t`, the Gauss formula reduces each
 term to `⟪D D (dι Z), dι t⟫` plus a multiple of the metric; the second derivatives cancel by the
 derivation identity of the Lie bracket. -/
-theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem curvatureTensor_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) (u v w : TangentSpace I x) :
     cov.curvatureTensor x u v w = c⁻¹ • (pseudoInner ℝ v w • u - pseudoInner ℝ u w • v) := by
   have hg (y : M) (u v : TangentSpace I y) := (hι.inner_mvfderiv y u v).symm
@@ -459,18 +463,20 @@ theorem curvatureTensor_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
   ring
 
 /-- A quadric has constant curvature `1 / c` (O'Neill, Proposition 4.29), as a predicate. -/
-theorem hasConstantCurvature (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem hasConstantCurvature (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) : cov.HasConstantCurvature c⁻¹ :=
   fun x ↦ h.curvatureTensor_eq hι hcov x
 
 /-- Ricci curvature of a quadric: `Ric = ((n - 1) / c) g` in dimension `n`. -/
-theorem ricci_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem ricci_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.ricci x = (c⁻¹ * ((Module.finrank ℝ E : ℝ) - 1)) • PseudoInnerProductSpace.pseudoInnerSL :=
   (h.hasConstantCurvature hι hcov x).ricci_eq
 
 /-- Scalar curvature of a quadric: `scal = n (n - 1) / c` in dimension `n`. -/
-theorem scalarCurvature_eq (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem scalarCurvature_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (x : M) :
     cov.scalarCurvature x =
       Module.finrank ℝ E * ((Module.finrank ℝ E : ℝ) - 1) / c := by
@@ -526,8 +532,8 @@ attribute [local instance] tangentPseudoInnerProductSpace
 
 /-- The inclusion of the round unit sphere is an isometric immersion. -/
 theorem isIsometricImmersion_coe_sphere :
-    IsIsometricImmersion (⟨(↑), contMDiff_coe_sphere (n := n)⟩ :
-      C^1⟮(𝓡 n), Metric.sphere (0 : V) 1; 𝓘(ℝ, V), V⟯) :=
+    IsIsometricImmersion (𝓡 n) 𝓘(ℝ, V) ∞ ((⟨(↑), contMDiff_coe_sphere (n := n)⟩ :
+      C^1⟮(𝓡 n), Metric.sphere (0 : V) 1; 𝓘(ℝ, V), V⟯) : Metric.sphere (0 : V) 1 → V) :=
   isQuadricImmersion_coe_sphere.isIsometricImmersion_metric
 
 end Isometric

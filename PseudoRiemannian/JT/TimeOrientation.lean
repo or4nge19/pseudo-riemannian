@@ -126,8 +126,8 @@ theorem isIsometricImmersion_coe_dS2_neg :
     letI := negMetric (𝓡 2) dS₂
     letI : ∀ y : Fin 3 → ℝ, PseudoInnerProductSpace ℝ (TangentSpace 𝓘(ℝ, Fin 3 → ℝ) y) :=
       letI := negη; tangentPseudoInnerProductSpace (Fin 3 → ℝ)
-    IsIsometricImmersion (⟨(↑), contMDiff_coe_pseudosphere⟩ :
-      C^1⟮(𝓡 2), dS₂; 𝓘(ℝ, Fin 3 → ℝ), Fin 3 → ℝ⟯) := by
+    IsIsometricImmersion (𝓡 2) 𝓘(ℝ, Fin 3 → ℝ) ∞ ((⟨(↑), contMDiff_coe_pseudosphere⟩ :
+      C^1⟮(𝓡 2), dS₂; 𝓘(ℝ, Fin 3 → ℝ), Fin 3 → ℝ⟯) : dS₂ → Fin 3 → ℝ) := by
   have h := isIsometricImmersion_coe_pseudosphere (V := Fin 3 → ℝ) (c := 1) (n := 2)
   have hc := h.contMDiff
   have hi (x : dS₂) (u v : TangentSpace (𝓡 2) x) :=

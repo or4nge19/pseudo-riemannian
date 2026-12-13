@@ -10,6 +10,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Quadr
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Exponential
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional
 
 /-!
@@ -632,8 +633,7 @@ theorem exists_isometric_partialDiffeomorph_of_eventually [IsManifold I' (n + 2)
       pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
         pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
-      ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w := by
+      ∀ x ∈ Ψ.source, IsIsometricAt I I' Ψ x := by
   have hn1 : 1 ≤ n := le_trans (by norm_num) hn
   have hn0 : (n : ℕ∞ω) ≠ 0 := by
     have : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn1
@@ -707,8 +707,7 @@ theorem exists_isometric_partialDiffeomorph [IsManifold I' (n + 2) M']
       pseudoInner ℝ (show TangentSpace I' p' from L u) (show TangentSpace I' p' from L w) =
         pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w)) :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
-      ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w :=
+      ∀ x ∈ Ψ.source, IsIsometricAt I I' Ψ x :=
   hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn (.of_forall hK)
     (.of_forall hK') L hL
 
@@ -727,8 +726,7 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq_of_eventually
     (hK' : ∀ᶠ x in 𝓝 p', cov'.HasConstantCurvatureAt K x)
     (hdim : Module.finrank ℝ E = Module.finrank ℝ E') (hidx : index I p = index I' p') :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
-      ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w := by
+      ∀ x ∈ Ψ.source, IsIsometricAt I I' Ψ x := by
   have hfin : Module.finrank ℝ (TangentSpace I p) = Module.finrank ℝ (TangentSpace I' p') := hdim
   obtain ⟨L, hL⟩ := PseudoInnerProductSpace.exists_linearEquiv_inner_eq hfin hidx
   exact hcov.exists_isometric_partialDiffeomorph_of_eventually hcov' hn hK hK'
@@ -744,8 +742,7 @@ theorem exists_isometric_partialDiffeomorph_of_index_eq [IsManifold I' (n + 2) M
     (hdim : Module.finrank ℝ E = Module.finrank ℝ E') {p : M} {p' : M'}
     (hidx : index I p = index I' p') :
     ∃ Ψ : PartialDiffeomorph I I' M M' n, p ∈ Ψ.source ∧ Ψ p = p' ∧
-      ∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        pseudoInner ℝ (mfderiv I I' Ψ x u) (mfderiv I I' Ψ x w) = pseudoInner ℝ u w :=
+      ∀ x ∈ Ψ.source, IsIsometricAt I I' Ψ x :=
   hcov.exists_isometric_partialDiffeomorph_of_index_eq_of_eventually hcov' hn (.of_forall hK)
     (.of_forall hK') hdim hidx
 

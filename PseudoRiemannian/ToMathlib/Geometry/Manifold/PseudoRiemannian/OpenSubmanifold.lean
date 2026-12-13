@@ -116,8 +116,8 @@ scoped instance instIsContMDiffPseudoRiemannianBundle {n : ℕ∞ω} [IsManifold
 omit [FiniteDimensional ℝ E] in
 /-- The inclusion of an open submanifold is an isometric immersion, of the same dimension. -/
 theorem isIsometricImmersion_subtypeVal :
-    IsIsometricImmersion (⟨Subtype.val, contMDiff_subtype_val⟩ : C^1⟮I, U; I, M⟯) :=
-  ⟨contMDiff_subtype_val, fun x u v ↦ by
+    IsIsometricImmersion I I ∞ ((⟨Subtype.val, contMDiff_subtype_val⟩ : C^1⟮I, U; I, M⟯) : U → M) :=
+  ⟨contMDiff_subtype_val, fun x ↦ isIsometricAt_iff.2 fun u v ↦ by
     change pseudoInner ℝ (mfderiv I I (Subtype.val : U → M) x u) (mfderiv I I (Subtype.val : U →
       M) x v) =
       _
@@ -184,19 +184,16 @@ theorem apply_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     covU (VectorField.mpullback I I (Subtype.val : U → M) Y) x v = cov Y x v := by
   set X' : Π y : M, TangentSpace I y := extend E (show TangentSpace I (x : M) from v) with hX'def
   have hX' : MDiffAt (T% X') (x : M) := mdifferentiableAt_extend I E _
-  have hiso : ∀ᶠ y in 𝓝 x, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I I (Subtype.val : U → M) y u) (mfderiv I I (Subtype.val : U →
-        M) y w) =
-        pseudoInner ℝ u w :=
-    Eventually.of_forall (isIsometricImmersion_subtypeVal U).inner_mfderiv
+  have hiso : IsLocalIsometryAt I I 2 (Subtype.val : U → M) x :=
+    ⟨contMDiff_subtype_val x, .of_forall (isIsometricImmersion_subtypeVal U).isIsometricAt,
+      isInvertible_mfderiv_subtypeVal x⟩
   have hrel (Z : Π y : M, TangentSpace I y) : ∀ᶠ y in 𝓝 x,
       mfderiv I I (Subtype.val : U → M) y
         (VectorField.mpullback I I (Subtype.val : U → M) Z y) = Z y :=
     Eventually.of_forall fun y ↦ by
       rw [mpullback_subtypeVal_apply, mfderiv_subtype_val]
       rfl
-  have h := mfderiv_apply_eq_of_related (f := (Subtype.val : U → M)) (n := 2) hcovU hcov
-    (contMDiff_subtype_val x) le_rfl hiso (Eventually.of_forall isInvertible_mfderiv_subtypeVal)
+  have h := mfderiv_apply_eq_of_related hcovU hcov hiso le_rfl
     (mdifferentiableAt_mpullback_subtypeVal hX') (mdifferentiableAt_mpullback_subtypeVal hY) hX'
     hY (hrel X') (hrel Y)
   rw [mfderiv_subtype_val, mpullback_subtypeVal_apply, hX'def, extend_apply_self] at h

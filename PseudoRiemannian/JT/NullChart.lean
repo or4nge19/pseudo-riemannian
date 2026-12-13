@@ -452,11 +452,12 @@ theorem associated_η_fderiv_dS2Null_prod {p : ℝ × ℝ} (hp : p ∈ nullDomai
 attribute [local instance] PseudoRiemannian.tangentPseudoInnerProductSpace in
 /-- The null chart is a local isometry from `(u v < 1, -4 du dv / (1 - u v)²)` onto the null
 patch of `dS₂`. -/
-theorem isIsometricImmersion_nullChart : IsIsometricImmersion nullChart := by
+theorem isIsometricImmersion_nullChart :
+    IsIsometricImmersion 𝓘(ℝ, ℝ × ℝ) (𝓡 2) ∞ nullChart := by
   have hι := isIsometricImmersion_coe_pseudosphere (V := Fin 3 → ℝ) (c := 1) (n := 2)
   refine IsIsometricImmersion.of_comp hι (.of_inner_mvfderiv
     ((contMDiff_coe_pseudosphere (m := ∞)).comp contMDiff_nullChart) fun p a b ↦ ?_)
-    contMDiff_nullChart
+    contMDiff_nullChart (by simp)
   change pseudoInner ℝ (mvfderiv 𝓘(ℝ, ℝ × ℝ) ((fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) ∘ Subtype.val) p a)
     (mvfderiv 𝓘(ℝ, ℝ × ℝ) ((fun q : ℝ × ℝ ↦ dS2Null q.1 q.2) ∘ Subtype.val) p b) = _
   rw [TopologicalSpace.Opens.mvfderiv_comp_val, TopologicalSpace.Opens.mvfderiv_comp_val,

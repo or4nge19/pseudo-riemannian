@@ -181,6 +181,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimen
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Diffeomorph.Group
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Density
@@ -268,6 +269,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hype
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hypersurface.Constraints
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced.AlongCurve
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRegularity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Flow

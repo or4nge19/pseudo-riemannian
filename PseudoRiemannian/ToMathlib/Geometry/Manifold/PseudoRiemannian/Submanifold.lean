@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoint
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackCurvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackSmooth
@@ -27,7 +28,6 @@ arbitrary.
 
 ## Main definitions
 
-* `PseudoRiemannian.IsIsometricImmersion ι`: `ι` is smooth and `⟪dι u, dι v⟫ = ⟪u, v⟫`.
 * `PseudoRiemannian.IsIsometricImmersion.shapeTensor`: the shape tensor
   `II(u, v) = nor D̄_u (dι V)`.
 
@@ -35,9 +35,10 @@ arbitrary.
 
 * `ContMDiffAt.contMDiffAt_mfderiv_section`, `ContMDiffAt.mdifferentiableAt_mfderiv_section`:
   pushforwards of regular fields are regular sections along a map.
-* `PseudoRiemannian.IsIsometricImmersion.injective`, `inner_mfderivAlong`,
-  `isIsometricImmersion_pullback`: basic API and the constructor; `comp` and `of_comp`:
-  compositions, and maps through which an isometric immersion factors isometrically.
+* `PseudoRiemannian.IsIsometricImmersion.inner_mfderivAlong`, `isDiffImmersionAt`,
+  `isIsometricImmersion_pullback`: the isometry along `ι`, immersions, and the constructor from
+  the pullback metric. The predicate `PseudoRiemannian.IsIsometricImmersion I J n ι` and its
+  basic API are in `PseudoRiemannian.Isometry`.
 * `PseudoRiemannian.IsIsometricImmersion.shapeTensor_apply`, `inner_shapeTensor_mfderivAlong`,
   `shapeTensor_comm`: the shape tensor is the normal part, is normal and is symmetric (O'Neill,
   Lemma 4.4).
@@ -66,10 +67,10 @@ identity of the induced connection (`CovariantDerivative.pullback_mfderivAlong_s
 equation pairs second derivatives with tangent vectors, as O'Neill does, and uses that the
 curvature of `D̄` is the pullback of the curvature of `∇̄` (`curvatureTensor_pullback`). Theorems
 take the fibrewise instance `[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` with the
-hypothesis `h : IsIsometricImmersion ι`; `isIsometricImmersion_pullback` provides the pullback
-metric `ι^* g` (`Bundle.ContMDiffPseudoRiemannianMetric.pullback`) when it is nondegenerate.
-O'Neill works with a submanifold `M ⊆ N` and transfers the results to immersions locally
-(Lemma 4.43); here they are proved for an isometric immersion directly.
+hypothesis `h : IsIsometricImmersion I J ∞ ι`; `isIsometricImmersion_pullback` provides the
+pullback metric `ι^* g` (`Bundle.ContMDiffPseudoRiemannianMetric.pullback`) when it is
+nondegenerate. O'Neill works with a submanifold `M ⊆ N` and transfers the results to immersions
+locally (Lemma 4.43); here they are proved for an isometric immersion directly.
 
 ## References
 
@@ -128,74 +129,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
 
-/-- An _isometric immersion_ (O'Neill, Definition 4.42) of a pseudo-Riemannian manifold `M` into a
-pseudo-Riemannian manifold `N`: a smooth map with `ι^* g_N = g_M`, that is
-`⟪dι u, dι v⟫ = ⟪u, v⟫`. The differential is then injective, since the metric of `M` is
-nondegenerate, and the image of each `dι` is a nondegenerate subspace. A semi-Riemannian
-submanifold is the case of an inclusion. -/
-structure IsIsometricImmersion (ι : C^1⟮I, M; J, N⟯) : Prop where
-  /-- The immersion is smooth. -/
-  contMDiff : ContMDiff I J ∞ ι
-  /-- The metric of `M` is induced by `ι`. -/
-  inner_mfderiv : ∀ x (u v : TangentSpace I x),
-    pseudoInner ℝ (mfderiv I J ι x u) (mfderiv I J ι x v) = pseudoInner ℝ u v
-
 namespace IsIsometricImmersion
 
 variable {ι : C^1⟮I, M; J, N⟯}
 
-theorem contMDiffAt (h : IsIsometricImmersion ι) (x : M) {n : ℕ∞ω} (hn : n ≤ ∞) :
-    ContMDiffAt I J n ι x :=
-  (h.contMDiff x).of_le hn
-
 /-- The isometry, read in the fibres of `ι^* TN`. -/
-theorem inner_mfderivAlong (h : IsIsometricImmersion ι) (x : M) (u v : TangentSpace I x) :
+theorem inner_mfderivAlong (h : IsIsometricImmersion I J ∞ ι) (x : M) (u v : TangentSpace I x) :
     pseudoInner ℝ (mfderivAlong I J ι x u) (mfderivAlong I J ι x v) = pseudoInner ℝ u v :=
   h.inner_mfderiv x u v
 
-/-- The differential of an isometric immersion is injective. -/
-theorem injective (h : IsIsometricImmersion ι) (x : M) : Function.Injective (mfderiv I J ι x) :=
-  injective_of_inner_eq (A := (mfderiv I J ι x).toLinearMap) one_ne_zero fun u v ↦ by
-    rw [one_mul]; exact h.inner_mfderiv x u v
-
 /-- An isometric immersion is an immersion in the sense of differentials, when the target is
 finite-dimensional. -/
-theorem isDiffImmersionAt [FiniteDimensional ℝ E'] (h : IsIsometricImmersion ι) (x : M) :
-    IsDiffImmersionAt I J ι x :=
+theorem isDiffImmersionAt [FiniteDimensional ℝ E'] {n : ℕ∞ω} {f : M → N}
+    (h : IsIsometricImmersion I J n f) (x : M) : IsDiffImmersionAt I J f x :=
   .of_injective_of_finiteDimensional (h.injective x)
-
-section Comp
-
-variable {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
-  {H'' : Type*} [TopologicalSpace H''] {K : ModelWithCorners ℝ E'' H''}
-  {P : Type*} [TopologicalSpace P] [ChartedSpace H'' P]
-  [∀ z : P, PseudoInnerProductSpace ℝ (TangentSpace K z)] {ψ : C^1⟮J, N; K, P⟯}
-
-/-- A composition of isometric immersions is an isometric immersion. -/
-theorem comp (hψ : IsIsometricImmersion ψ) (hι : IsIsometricImmersion ι) :
-    IsIsometricImmersion (ψ.comp ι) where
-  contMDiff := hψ.contMDiff.comp hι.contMDiff
-  inner_mfderiv x u v := by
-    have hd : mfderiv I K (ψ.comp ι) x = (mfderiv J K ψ (ι x)).comp (mfderiv I J ι x) :=
-      mfderiv_comp x ((hψ.contMDiff (ι x)).mdifferentiableAt (by simp))
-        ((hι.contMDiff x).mdifferentiableAt (by simp))
-    rw [hd]
-    exact (hψ.inner_mfderiv _ _ _).trans (hι.inner_mfderiv x u v)
-
-/-- A smooth map through which an isometric immersion factors isometrically is an isometric
-immersion: if `ψ` and `ψ ∘ φ` are isometric immersions, so is `φ`. Ambient isometries that
-preserve a submanifold restrict to isometries of it this way. -/
-theorem of_comp {φ : C^1⟮I, M; J, N⟯} (hψ : IsIsometricImmersion ψ)
-    (h : IsIsometricImmersion (ψ.comp φ)) (hφ : ContMDiff I J ∞ φ) : IsIsometricImmersion φ where
-  contMDiff := hφ
-  inner_mfderiv x u v := by
-    have hd : mfderiv I K (ψ.comp φ) x = (mfderiv J K ψ (φ x)).comp (mfderiv I J φ x) :=
-      mfderiv_comp x ((hψ.contMDiff (φ x)).mdifferentiableAt (by simp))
-        ((hφ x).mdifferentiableAt (by simp))
-    rw [← hψ.inner_mfderiv, ← h.inner_mfderiv, hd]
-    rfl
-
-end Comp
 
 variable [FiniteDimensional ℝ E]
 
@@ -205,15 +152,13 @@ nondegenerate, the metric it defines (`Bundle.ContMDiffPseudoRiemannianMetric.pu
 `ι` into an isometric immersion. -/
 theorem isIsometricImmersion_pullback [IsManifold I 1 M] [IsManifold J 1 N] {n : ℕ∞ω}
     [IsManifold I (n + 1) M]
-    [IsContMDiffPseudoRiemannianBundle J n E' (TangentSpace J : N → Type _)]
-    (hι : ContMDiff I J ∞ ι) (hn : n + 1 ≤ ∞)
-    (hnd : ∀ x (v : TangentSpace I x), (∀ w, pullbackForm I J ι x v w = 0) → v = 0) :
-    letI := (Bundle.ContMDiffPseudoRiemannianMetric.pullback (ι : M → N) (hι.of_le hn)
-      hnd).toPseudoInnerProductSpace
-    IsIsometricImmersion ι :=
-  letI := (Bundle.ContMDiffPseudoRiemannianMetric.pullback (ι : M → N) (hι.of_le hn)
-    hnd).toPseudoInnerProductSpace
-  ⟨hι, fun x u v ↦ (pullbackForm_apply I J ι x u v).symm⟩
+    [IsContMDiffPseudoRiemannianBundle J n E' (TangentSpace J : N → Type _)] {f : M → N}
+    (hf : ContMDiff I J (n + 1) f)
+    (hnd : ∀ x (v : TangentSpace I x), (∀ w, pullbackForm I J f x v w = 0) → v = 0) :
+    letI := (Bundle.ContMDiffPseudoRiemannianMetric.pullback f hf hnd).toPseudoInnerProductSpace
+    IsIsometricImmersion I J (n + 1) f :=
+  letI := (Bundle.ContMDiffPseudoRiemannianMetric.pullback f hf hnd).toPseudoInnerProductSpace
+  ⟨hf, fun x ↦ isIsometricAt_iff.2 fun u v ↦ (pullbackForm_apply I J f x u v).symm⟩
 
 /-! ### The shape tensor -/
 
@@ -222,7 +167,7 @@ section ShapeTensor
 variable [FiniteDimensional ℝ E'] [IsManifold I 2 M] [IsManifold J 2 N]
 
 /-- The normal part of the induced derivative of a pushforward is tensorial in the field. -/
-theorem tensorialAt_normalPart_pullback (h : IsIsometricImmersion ι)
+theorem tensorialAt_normalPart_pullback (h : IsIsometricImmersion I J ∞ ι)
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) {x : M}
     (U : Π y, TangentSpace I y) :
     TensorialAt I E (fun V : Π y, TangentSpace I y ↦ normalPart (mfderivAlong I J ι x)
@@ -258,7 +203,7 @@ theorem tensorialAt_normalPart_pullback_left
 /-- The _shape tensor_ (second fundamental form tensor, O'Neill, Lemma 4.4) of an isometric
 immersion: `II(u, v) = nor D̄_u (dι V)` for any field `V` with `V x = v`, the normal part of the
 induced derivative of a pushforward. It takes values in the normal space `(dι T_x M)^⊥`. -/
-noncomputable def shapeTensor (h : IsIsometricImmersion ι)
+noncomputable def shapeTensor (h : IsIsometricImmersion I J ∞ ι)
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ((ι : M → N) *ᵖ (TangentSpace J)) x :=
   TensorialAt.mkHom₂ (fun U V : Π y, TangentSpace I y ↦ normalPart (mfderivAlong I J ι x)
@@ -269,7 +214,7 @@ noncomputable def shapeTensor (h : IsIsometricImmersion ι)
 end
 
 /-- The shape tensor on a differentiable field: `II(u, V x) = nor D̄_u (dι V)`. -/
-theorem shapeTensor_apply (h : IsIsometricImmersion ι)
+theorem shapeTensor_apply (h : IsIsometricImmersion I J ∞ ι)
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) {V : Π y, TangentSpace I y}
     {x : M} (hV : MDiffAt (T% V) x) (u : TangentSpace I x) :
     h.shapeTensor covN x u (V x) = normalPart (mfderivAlong I J ι x)
@@ -284,7 +229,7 @@ theorem shapeTensor_apply (h : IsIsometricImmersion ι)
 
 /-- The shape tensor is normal: `⟪II(u, v), dι w⟫ = 0`. -/
 @[simp]
-theorem inner_shapeTensor_mfderivAlong (h : IsIsometricImmersion ι)
+theorem inner_shapeTensor_mfderivAlong (h : IsIsometricImmersion I J ∞ ι)
     (covN : CovariantDerivative J E' (TangentSpace J : N → Type _)) (x : M)
     (u v w : TangentSpace I x) :
     pseudoInner ℝ (h.shapeTensor covN x u v) (mfderivAlong I J ι x w) = 0 := by
@@ -296,7 +241,8 @@ variable {covN : CovariantDerivative J E' (TangentSpace J : N → Type _)}
 
 /-- **Weingarten's identity** for a normal section `ξ` along `ι`:
 `⟪D̄_u ξ, dι v⟫ = -⟪ξ, II(u, v)⟫`. -/
-theorem inner_pullback_normal (h : IsIsometricImmersion ι) (hcovN : covN.IsPseudoMetricCompatible)
+theorem inner_pullback_normal (h : IsIsometricImmersion I J ∞ ι)
+    (hcovN : covN.IsPseudoMetricCompatible)
     {ξ : Π y, ((ι : M → N) *ᵖ (TangentSpace J)) y}
     (hξ : ∀ y (w : TangentSpace I y), pseudoInner ℝ (ξ y) (mfderivAlong I J ι y w) = 0) {x : M}
     (hξx : MDifferentiableAt I (I.prod 𝓘(ℝ, E'))
@@ -325,7 +271,7 @@ theorem inner_pullback_normal (h : IsIsometricImmersion ι) (hcovN : covN.IsPseu
 omit [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)] in
 /-- The shape tensor is symmetric (O'Neill, Lemma 4.4), by the torsion identity of the induced
 connection. -/
-theorem shapeTensor_comm (h : IsIsometricImmersion ι) (hcovN : covN.torsion = 0) (x : M)
+theorem shapeTensor_comm (h : IsIsometricImmersion I J ∞ ι) (hcovN : covN.torsion = 0) (x : M)
     (u v : TangentSpace I x) :
     h.shapeTensor covN x u v = h.shapeTensor covN x v u := by
   have hU := mdifferentiableAt_extend I E u
@@ -346,7 +292,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 (O'Neill, Lemma 4.3): `⟪∇_u Y, v⟫ = ⟪D̄_u (dι Y), dι v⟫`, with `D̄` the pullback of the Levi-Civita
 connection of `N`. The Koszul formula of `M` is evaluated in `N`, where the brackets are the
 torsion of `D̄` along `ι`. -/
-theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
+theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u v : TangentSpace I x) :
     pseudoInner ℝ (cov Y x u) v =
@@ -397,7 +343,7 @@ theorem inner_apply_eq_inner_pullback (h : IsIsometricImmersion ι)
 
 /-- The tangential part of the induced derivative is the Levi-Civita connection of `M`
 (O'Neill, Lemma 4.3): `D_u Y = tan D̄_u (dι Y)`, read through the adjoint of `dι`. -/
-theorem adjoint_pullback_apply (h : IsIsometricImmersion ι)
+theorem adjoint_pullback_apply (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     PseudoInnerProductSpace.adjoint (mfderivAlong I J ι x)
@@ -409,7 +355,7 @@ theorem adjoint_pullback_apply (h : IsIsometricImmersion ι)
 /-- The **Gauss formula** (O'Neill, after Lemma 4.4): the induced derivative of a pushforward splits
 into its tangential part, the pushforward of the Levi-Civita derivative of `M`, and its normal
 part, the shape tensor: `D̄_u (dι Y) = dι (∇_u Y) + II(u, Y x)`. -/
-theorem pullback_mfderivAlong (h : IsIsometricImmersion ι)
+theorem pullback_mfderivAlong (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u =
@@ -438,7 +384,7 @@ curvature of `N` corrected by the shape tensor,
 `⟪R(u, v) w, t⟫ = ⟪R̄(dι u, dι v) dι w, dι t⟫ + ⟪II(u, t), II(v, w)⟫ - ⟪II(u, w), II(v, t)⟫`,
 in the curvature convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (O'Neill's `R_{XY}` is its
 negative). -/
-theorem inner_curvatureTensor (h : IsIsometricImmersion ι)
+theorem inner_curvatureTensor (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w t : TangentSpace I x) :
     pseudoInner ℝ (cov.curvatureTensor x u v w) t =
@@ -532,32 +478,32 @@ attribute [local instance] tangentPseudoInnerProductSpace
 omit [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
 /-- An isometric immersion into a pseudo-inner product space `W`, with its constant metric,
 read in `W`: `⟪dι u, dι v⟫ = ⟪u, v⟫` for the `W`-valued derivative `mvfderiv`. -/
-theorem IsIsometricImmersion.inner_mvfderiv {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
-    (h : IsIsometricImmersion ι) (x : M) (u v : TangentSpace I x) :
+theorem IsIsometricImmersion.inner_mvfderiv {n : ℕ∞ω} {ι : M → W}
+    (h : IsIsometricImmersion I 𝓘(ℝ, W) n ι) (x : M) (u v : TangentSpace I x) :
     pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) = pseudoInner ℝ u v :=
   (pseudoInnerSL_apply (𝕜 := ℝ) (E := W) _ _).symm.trans (h.inner_mfderiv x u v)
 
 omit [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
-/-- A smooth map into a pseudo-inner product space with `⟪dι u, dι v⟫ = ⟪u, v⟫` is an isometric
+/-- A `C^n` map into a pseudo-inner product space with `⟪dι u, dι v⟫ = ⟪u, v⟫` is an isometric
 immersion. -/
-theorem IsIsometricImmersion.of_inner_mvfderiv {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯}
-    (hι : ContMDiff I 𝓘(ℝ, W) ∞ ι)
+theorem IsIsometricImmersion.of_inner_mvfderiv {n : ℕ∞ω} {ι : M → W}
+    (hι : ContMDiff I 𝓘(ℝ, W) n ι)
     (h : ∀ x (u v : TangentSpace I x), pseudoInner ℝ (mvfderiv I ι x u) (mvfderiv I ι x v) =
       pseudoInner ℝ u v) :
-    IsIsometricImmersion ι :=
-  ⟨hι, fun x u v ↦ (pseudoInnerSL_apply (𝕜 := ℝ) (E := W) _ _).trans (h x u v)⟩
+    IsIsometricImmersion I 𝓘(ℝ, W) n ι :=
+  ⟨hι, fun x ↦ isIsometricAt_iff.2 fun u v ↦
+    (pseudoInnerSL_apply (𝕜 := ℝ) (E := W) _ _).trans (h x u v)⟩
 
 omit [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)] in
 /-- A linear isometry of a pseudo-inner product space is an isometric immersion of its
-constant metric (O'Neill, Lemma 3.7). -/
-theorem isIsometricImmersion_continuousLinearMap {f : W →L[ℝ] W}
+constant metric, of every class (O'Neill, Lemma 3.7). -/
+theorem isIsometricImmersion_continuousLinearMap {n : ℕ∞ω} {f : W →L[ℝ] W}
     (hf : (pseudoInnerSL (𝕜 := ℝ) (E := W)).toBilinForm.IsOrthogonal f) :
-    IsIsometricImmersion (⟨f, f.contMDiff⟩ : C^1⟮𝓘(ℝ, W), W; 𝓘(ℝ, W), W⟯) :=
+    IsIsometricImmersion 𝓘(ℝ, W) 𝓘(ℝ, W) n
+      ((⟨f, f.contMDiff⟩ : C^1⟮𝓘(ℝ, W), W; 𝓘(ℝ, W), W⟯) : W → W) :=
   .of_inner_mvfderiv f.contMDiff fun x u v ↦ by
-    change pseudoInner ℝ (mvfderiv 𝓘(ℝ, W) f x u) (mvfderiv 𝓘(ℝ, W) f x v) =
-      pseudoInnerSL (𝕜 := ℝ) (E := W) u v
-    rw [mvfderiv_eq_fderiv, f.fderiv, ← pseudoInnerSL_apply]
+    rw [mvfderiv_eq_fderiv, f.fderiv]
     exact hf u v
 
 end VectorSpace

@@ -168,7 +168,8 @@ differential of `⟪Z, ι⟫` is `⟪Z, dι⟫` near `x`, which is differentiabl
 (`CovariantDerivative.mdifferentiableAt_clm_comp_trivial`), and the Gauss formula
 (`IsQuadricImmersion.mvfderiv_cov`) turns `dι (∇_a Y)` into `D_a (dι Y) + (⟪a, Y⟫ / c) ι`. No
 second derivative of `Z` is needed. -/
-theorem hessian_inner_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem hessian_inner_apply (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {Z : M → W} {x : M} (hZ : ∀ᶠ y in 𝓝 x, MDiffAt Z y)
     (hZι : ∀ᶠ y in 𝓝 x, ∀ v : TangentSpace I y, pseudoInner ℝ (mvfderiv I Z y v) (ι y) = 0)
     (a b : TangentSpace I x) :
@@ -208,7 +209,8 @@ theorem hessian_inner_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmers
 
 /-- The Hessian of a restricted linear function: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` for constant
 `Z`, the case `dZ = 0` of `hessian_inner_apply`. -/
-theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem hessian_inner_const (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) :
     cov.hessian (trivial I M ℝ) (fun y ↦ pseudoInner ℝ Z (ι y)) x =
       (-(pseudoInner ℝ Z (ι x) / c)) • PseudoInnerProductSpace.pseudoInnerSL := by
@@ -224,7 +226,8 @@ theorem hessian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmers
 `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` in dimension `n`: the metric trace of
 `hessian_inner_const`. On the round sphere these are the first spherical harmonics; in
 Lorentzian signature `Δ` is the d'Alembertian. -/
-theorem laplacian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem laplacian_inner_const (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) :
     cov.laplacian (fun y ↦ pseudoInner ℝ Z (ι y)) x =
       -(Module.finrank ℝ E / c) * pseudoInner ℝ Z (ι x) := by
@@ -244,7 +247,8 @@ theorem laplacian_inner_const (hι : IsIsometricImmersion ι) (h : IsQuadricImme
 `Hess (f ∘ ι)(a, b) = D²f(dι a, dι b) - (⟪a, b⟫ / c) Df(ι)`: the Gauss formula
 `dι (∇_a Y) = D_a (dι Y) + (⟪a, Y⟫ / c) ι` (`IsQuadricImmersion.mvfderiv_cov`) leaves the
 second fundamental form `-(g / c) ι` as the only correction to the ambient Hessian. -/
-theorem hessian_comp_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem hessian_comp_apply (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {f : W → ℝ} {x : M} (hf : ContDiffAt ℝ 2 f (ι x))
     (a b : TangentSpace I x) :
     cov.hessian (trivial I M ℝ) (f ∘ ι) x a b =
@@ -289,7 +293,7 @@ theorem hessian_comp_apply (hι : IsIsometricImmersion ι) (h : IsQuadricImmersi
 a Euclidean space this is the classical formula for the Laplace–Beltrami operator of a
 restriction. -/
 theorem laplacian_comp [FiniteDimensional ℝ W]
-    (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {f : W → ℝ} {x : M} (hf : ContDiffAt ℝ 2 f (ι x)) :
     cov.laplacian (f ∘ ι) x = metricTrace (fderiv ℝ (fderiv ℝ f) (ι x)) -
       fderiv ℝ (fderiv ℝ f) (ι x) (ι x) (ι x) / c -
@@ -313,7 +317,7 @@ theorem laplacian_comp [FiniteDimensional ℝ W]
 
 /-- The derivative of `F = (f / c) ι + dι (grad f)` is `dF(a) = dι (∇_a grad f + (f / c) a)`:
 the Gauss formula for `D_a (dι grad f)` cancels the derivative of the coefficient `f / c`. -/
-theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion ι)
+theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} {x : M}
     (hf : CMDiffAt 2 f x) (a : TangentSpace I x) :
     mvfderiv I (fun y ↦ (f y / c) • ι y + mvfderiv I ι y (gradient I f y)) x a =
@@ -336,7 +340,7 @@ theorem mvfderiv_smul_add_mvfderiv_gradient (hι : IsIsometricImmersion ι)
 /-- `F = (f / c) ι + dι (grad f)` is parallel for a solution: if
 `Hess f = -(f / c) g` at `x` then `dF = 0` there, since `∇_a grad f = -(f / c) a`
 (`IsPseudoMetricCompatible.cov_gradient`). -/
-theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion ι)
+theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} {x : M}
     (hf : CMDiffAt 2 f x)
     (hH : cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.pseudoInnerSL) :
@@ -351,7 +355,7 @@ theorem mvfderiv_smul_add_mvfderiv_gradient_eq_zero (hι : IsIsometricImmersion 
 functions, `f = ⟪Z, ι⟫`, with no ODE: `F = (f / c) ι + dι (grad f)` has vanishing derivative
 (`mvfderiv_smul_add_mvfderiv_gradient_eq_zero`), so it is a constant `Z` on the set
 (`IsOpen.exists_is_const_of_mfderiv_eq_zero`), and `⟪F, ι⟫ = (f / c) c = f`. -/
-theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
+theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {U : Set M}
     (hU : IsOpen U) (hU' : IsPreconnected U) (hf : ∀ x ∈ U, CMDiffAt 2 f x)
@@ -381,7 +385,8 @@ theorem exists_eq_inner_of_hessian_eq (hι : IsIsometricImmersion ι)
 /-- The solutions of `Hess f = -(f / c) g` on a preconnected quadric are exactly the restricted
 linear functions `⟪Z, ι⟫`, among `C²` functions (`exists_eq_inner_of_hessian_eq` and
 `hessian_inner_const`). -/
-theorem hessian_eq_smul_pseudoInnerSL_iff [PreconnectedSpace M] (hι : IsIsometricImmersion ι)
+theorem hessian_eq_smul_pseudoInnerSL_iff [PreconnectedSpace M]
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ}
     (hf : ContMDiff I 𝓘(ℝ) 2 f) :
     (∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) • PseudoInnerProductSpace.pseudoInnerSL) ↔
@@ -396,7 +401,7 @@ theorem hessian_eq_smul_pseudoInnerSL_iff [PreconnectedSpace M] (hι : IsIsometr
 /-- A solution of `Hess f = -(f / c) g` on a nonempty preconnected quadric is `⟪Z, ι⟫` for a
 unique `Z` (`exists_eq_inner_of_hessian_eq`, `eq_of_inner_eq_inner`). -/
 theorem existsUnique_eq_inner_of_hessian_eq [PreconnectedSpace M] [Nonempty M]
-    (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) 2 f)
     (hH : ∀ x, cov.hessian (trivial I M ℝ) f x = (-(f x / c)) •
       PseudoInnerProductSpace.pseudoInnerSL) :

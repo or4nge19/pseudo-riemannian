@@ -638,23 +638,20 @@ public section
 source, the classical vacuum solutions on `V` are the `C²` functions `φ = η (Y, Ψ ·)` on `V`, for
 a unique `Y`. The equation is transported by `Ψ` (`isSolutionOn_zero_comp_iff`) to `Ψ '' V`, where
 `isSolutionOn_zero_iff_existsUnique_dS2` applies. -/
-theorem isSolutionOn_zero_iff_existsUnique_comp (hdim : finrank ℝ E = 2)
+theorem isSolutionOn_zero_iff_existsUnique_comp
     (hcov : cov.IsPseudoLeviCivitaConnection) {n : ℕ∞ω} {Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n}
-    (hn : 2 ≤ n) (hΨ : ∀ y ∈ Ψ.source, ∀ u w : TangentSpace I y,
-      pseudoInner ℝ (mfderiv I (𝓡 2) Ψ y u) (mfderiv I (𝓡 2) Ψ y w) = pseudoInner ℝ u w)
+    (hn : 2 ≤ n) (hΨ : ∀ y ∈ Ψ.source, IsIsometricAt I (𝓡 2) Ψ y)
     {V : Set M} (hV : V ⊆ Ψ.source) (hVo : IsOpen V) (hV' : IsPreconnected V)
     (hne : V.Nonempty) {κ : ℝ} {φ : M → ℝ} :
     IsSolutionOn cov 1 κ 0 V φ ↔ (∀ x ∈ V, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧
       ∃! Y : Fin 3 → ℝ, ∀ x ∈ V, φ x = associated η Y (Ψ x) := by
   have hcovS := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2) (M := dS₂)
-  have hdim' : finrank ℝ E = finrank ℝ (EuclideanSpace ℝ (Fin 2)) := by
-    rw [hdim, finrank_euclideanSpace_fin]
   set ψ : dS₂ → ℝ := φ ∘ Ψ.symm with hψ
   have hEq : EqOn φ (ψ ∘ Ψ) V := fun x hx ↦ (congrArg φ (Ψ.left_inv (hV hx))).symm
   have hW : IsOpen (Ψ '' V) := Ψ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hVo hV
   have hW' : IsPreconnected (Ψ '' V) := hV'.image _ (Ψ.contMDiffOn.continuousOn.mono hV)
   rw [isSolutionOn_congr hcov.isPseudoMetricCompatible hVo hEq,
-    isSolutionOn_zero_comp_iff hcov hcovS hn hdim' hΨ hV,
+    isSolutionOn_zero_comp_iff hcov hcovS hn hΨ hV,
     isSolutionOn_zero_iff_existsUnique_dS2 hcovS hW hW' (hne.image _)]
   simp only [forall_mem_image]
   refine and_congr (forall₂_congr fun x hx ↦ ?_) (existsUnique_congr fun Y ↦ forall₂_congr
@@ -692,8 +689,7 @@ theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff
     (hdim : finrank ℝ E = 2) (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 3 ≤ n) {p : M}
     (hscal : ∀ᶠ x in 𝓝 p, cov.scalarCurvature x = 2) (p' : dS₂) :
     ∃ Ψ : PartialDiffeomorph I (𝓡 2) M dS₂ n, p ∈ Ψ.source ∧ Ψ p = p' ∧
-      (∀ x ∈ Ψ.source, ∀ u w : TangentSpace I x,
-        pseudoInner ℝ (mfderiv I (𝓡 2) Ψ x u) (mfderiv I (𝓡 2) Ψ x w) = pseudoInner ℝ u w) ∧
+      (∀ x ∈ Ψ.source, IsIsometricAt I (𝓡 2) Ψ x) ∧
       ∀ V ⊆ Ψ.source, IsOpen V → IsPreconnected V → V.Nonempty → ∀ (κ : ℝ) (φ : M → ℝ),
         (IsSolutionOn cov 1 κ 0 V φ ↔ (∀ x ∈ V, ContMDiffAt I 𝓘(ℝ) 2 φ x) ∧
           ∃! Y : Fin 3 → ℝ, ∀ x ∈ V, φ x = associated η Y (Ψ x)) := by
@@ -704,7 +700,7 @@ theorem exists_isometric_partialDiffeomorph_dS2_isSolutionOn_zero_iff
   obtain ⟨Ψ, hp, hpp, hΨ⟩ := exists_isometric_partialDiffeomorph_dS2_of_eventually hdim hcov hn
     hscal p'
   exact ⟨Ψ, hp, hpp, hΨ, fun V hV hVo hV' hne κ φ ↦
-    isSolutionOn_zero_iff_existsUnique_comp hdim hcov hn2 hΨ hV hVo hV' hne⟩
+    isSolutionOn_zero_iff_existsUnique_comp hcov hn2 hΨ hV hVo hV' hne⟩
 
 end
 

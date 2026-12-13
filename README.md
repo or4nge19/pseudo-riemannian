@@ -108,7 +108,13 @@ between manifolds of the same dimension, and the equation is invariant under sur
 metrics is `C^(n+1)` at interior points (`PseudoRiemannian.contMDiffAt_succ_of_isometry`, from
 the transformation law of the Christoffel symbols), so on manifolds without boundary the same
 holds for `C²` maps between `C²` metrics
-(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`). The static region of the
+(`PseudoRiemannian.satisfiesEinstein_mpullbackBilin_iff_of_two`). Isometries are objects with a
+regularity parameter (`PseudoRiemannian.IsIsometricAt`, `IsLocalIsometryAt`,
+`IsIsometricImmersion I J n`, `Diffeomorph.IsIsometry`); the isometry group is a subgroup of the
+group of diffeomorphisms (`PseudoRiemannian.isometryGroup`, `Diffeomorph.instGroup`) and does not
+depend on the regularity of `C²` isometries (`PseudoRiemannian.isometryGroup_eq`); every linear
+isometry of tangent spaces of a pseudosphere is the differential of a unique ambient isometry
+(O'Neill 4.30, `PseudoRiemannian.existsUnique_linearIsometry_pseudosphere`). The static region of the
 Kottler metric is nonempty exactly when *m* ≤ 0 or 9*m*²Λ < 1
 (`PseudoRiemannian.SdS.exists_lapse_pos_iff`). The test suite builds Schwarzschild–de Sitter end
 to end and checks that for *m* ≠ 0 the Schwarzschild metric is Ricci-flat and flat at no point.
@@ -153,7 +159,7 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - The contracted Bianchi identity at low regularity.
 - Normal coordinates as definitions; the Gauss lemma on the domain of exp (O'Neill 5.1), which
   is proved here on a ball; uniqueness of the extremal curves of
-  O'Neill 5.34; existence of isometries with prescribed frames (O'Neill 4.30).
+  O'Neill 5.34; rigidity of local isometries (O'Neill 3.62).
 - Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
   C² and with chains of C¹ segments at C^{1,1}; causal plainness of C^{0,1} metrics; Cauchy
   hypersurfaces (O'Neill 14.28), the Cauchy problem and global hyperbolicity.

@@ -161,7 +161,7 @@ public section
 
 /-- The metric trace of a restricted bilinear form is the ambient trace minus the normal term,
 `tr_g ι^* B = tr B - B(ι, ι) / c`. -/
-theorem metricTrace_pullbackBilin [FiniteDimensional ℝ W] (hι : IsIsometricImmersion ι)
+theorem metricTrace_pullbackBilin [FiniteDimensional ℝ W] (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (B : M → W →L[ℝ] W →L[ℝ] ℝ) (x : M) :
     metricTrace (pullbackBilin I ι B x) = metricTrace (B x) - B x (ι x) (ι x) / c := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
@@ -182,7 +182,8 @@ whose pullback is differentiable there,
 The Leibniz rule (`CovariantDerivative.homBundle_homBundle_apply`) and the Gauss formula
 `D_z (dι Y) = dι (∇_z Y) - (⟪z, Y⟫ / c) ι` (`IsQuadricImmersion.mvfderiv_cov`) leave only the
 normal terms. -/
-theorem homBundle_pullbackBilin (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I n ι c)
+theorem homBundle_pullbackBilin (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {B : M → W →L[ℝ] W →L[ℝ] ℝ} {x : M} (hB : MDiffAt B x)
     (hBs : MDiffAt (TB% pullbackBilin I ι B) x) (z u v : TangentSpace I x) :
     cov.homBundle (cov.homBundle (trivial I M ℝ)) (pullbackBilin I ι B) x z u v =
@@ -212,7 +213,7 @@ form `D` with `D(z, w) = (D_z B)(dι v, dι w)`,
 `(div ι^* B)(v) = tr_g D - (B(ι, dι v) + n B(dι v, ι)) / c` in dimension `n`. It is the metric
 trace (`CovariantDerivative.divergenceBilin_eq_metricTrace`) of the Gauss formula
 `homBundle_pullbackBilin`: the two normal terms trace to `B(ι, dι v)` and `n B(dι v, ι)`. -/
-theorem divergenceBilin_pullbackBilin (hι : IsIsometricImmersion ι)
+theorem divergenceBilin_pullbackBilin (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     {B : M → W →L[ℝ] W →L[ℝ] ℝ} (hB : ContMDiff I 𝓘(ℝ, W →L[ℝ] W →L[ℝ] ℝ) 1 B) {x : M}
     (v : TangentSpace I x) {D : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}

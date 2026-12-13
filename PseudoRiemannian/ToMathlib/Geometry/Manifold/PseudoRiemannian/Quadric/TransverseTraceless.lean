@@ -572,7 +572,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The restricted axial form is trace-free, for every `F` and `Φ`: the ambient trace vanishes
 (`IsAxialFamily.metricTrace_axialForm`) and so does the normal term `T(ι, ι)`. -/
-theorem metricTrace_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
+theorem metricTrace_pullbackBilin_axialForm (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hA : IsAxialFamily e 𝒜) (x : M) :
     metricTrace (pullbackBilin I ι (axialForm e 𝒜 F Φ ∘ ι) x) = 0 := by
   rw [h.metricTrace_pullbackBilin hι, Function.comp_apply, hA.metricTrace_axialForm,
@@ -617,7 +617,7 @@ variable [IsManifold I 2 M] [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpa
 (`IsQuadricImmersion.divergenceBilin_pullbackBilin`) it is the trace over `W` of `DT(·)(V, ·)`
 (`IsAxialFamily.metricTrace_fderiv_axialForm`, `F'(u) ε ⟪ξ, V⟫`) minus the normal terms
 `DT(ι)(V, ι) = (F' u² + 2uF + uΦ' + Φ) ⟪ξ, V⟫` and `T(ι, V) = T(V, ι) = (uF + Φ) ⟪ξ, V⟫`. -/
-theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
+theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hA : IsAxialFamily e 𝒜)
     (hF : ContDiff ℝ 1 F) (hΦ : ContDiff ℝ 1 Φ) (x : M) (v : TangentSpace I x) :
@@ -677,7 +677,7 @@ theorem divergenceBilin_pullbackBilin_axialForm (hι : IsIsometricImmersion ι)
 of the axial form with coefficients `axialRadial`, `axialAngular` is transverse-traceless for every
 Levi-Civita connection: trace-free by `metricTrace_pullbackBilin_axialForm`, divergence-free
 by `divergenceBilin_pullbackBilin_axialForm` and `axialRadial_bracket`. -/
-theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion ι)
+theorem isTransverseTraceless_axialForm (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection)
     (hA : IsAxialFamily e 𝒜)
     (hε : pseudoInner ℝ e e ≠ 0) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ 2 ψ) :

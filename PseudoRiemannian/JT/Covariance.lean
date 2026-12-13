@@ -219,25 +219,6 @@ theorem isFutureCausal_of_isOrthogonal
   · rw [pseudoInner_negη, hf, ← pseudoInner_negη]
     exact hw.2
 
-/-- The derivative of the action, read in `ℝ³`: `dι(dφ v) = f(dι v)` for the restriction `φ` of
-`f` to `dS₂`. -/
-theorem mvfderiv_coe_diffeomorphOfIsOrthogonal (x : dS₂) (v : TangentSpace (𝓡 2) x) :
-    mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)
-        (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x v) =
-      f (mvfderiv (𝓡 2) ((↑) : dS₂ → Fin 3 → ℝ) x v) := by
-  have hcoe (y : dS₂) : MDifferentiableAt (𝓡 2) 𝓘(ℝ, Fin 3 → ℝ) ((↑) : dS₂ → Fin 3 → ℝ) y :=
-    (contMDiff_coe_pseudosphere (m := 1) y).mdifferentiableAt one_ne_zero
-  have hφ : MDifferentiableAt (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x :=
-    ((pseudosphere.diffeomorphOfIsOrthogonal 2 f hf).contMDiff x).mdifferentiableAt (by simp)
-  have h1 := mvfderiv_comp_apply x (hcoe (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) hφ v
-  have hcomp : ((↑) : dS₂ → Fin 3 → ℝ) ∘ pseudosphere.diffeomorphOfIsOrthogonal 2 f hf =
-      f ∘ ((↑) : dS₂ → Fin 3 → ℝ) := funext fun _ ↦ rfl
-  rw [hcomp] at h1
-  have h2 := mvfderiv_comp_apply x (f.contMDiff.mdifferentiableAt (n := 1) one_ne_zero) (hcoe x) v
-  rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv] at h2
-  rw [← h1, h2]
-  rfl
-
 include hf in
 /-- The action preserves the ambient time orientation: for orthochronous `f`,
 `⟪dφ(T x), T(φ x)⟫ = ⟪f(e₀ + X⁰ x), e₀⟫ < 0`. -/
@@ -246,7 +227,7 @@ theorem inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg
     pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf) x
       (ambientTimeField x)) (ambientTimeField (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf x)) <
       0 := by
-  rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal hf,
+  rw [← inner_mvfderiv_coe_single, mvfderiv_coe_diffeomorphOfIsOrthogonal f hf,
     mvfderiv_coe_ambientTimeField]
   have hT : letI := negη
       IsFutureCausal (Pi.single 0 1 : Fin 3 → ℝ)
@@ -275,7 +256,7 @@ theorem causalLE_diffeomorphOfIsOrthogonal_iff
         (pseudosphere.diffeomorphOfIsOrthogonal 2 f hf q) ↔
           ambientTime.coneStructure.ChronoLT p q) := by
   set φ : Diffeomorph (𝓡 2) (𝓡 2) dS₂ dS₂ ω := pseudosphere.diffeomorphOfIsOrthogonal 2 f hf
-  have hι := isIsometricImmersion_diffeomorphOfIsOrthogonal (c := 1) (n := 2) f hf
+  have hι := (isIsometry_diffeomorphOfIsOrthogonal (c := 1) (n := 2) f hf).isIsometricImmersion
   have hc : ContMDiff (𝓡 2) (𝓡 2) 1 φ := φ.contMDiff.of_le le_top
   have hψ : ContMDiff (𝓡 2) (𝓡 2) 1 φ.symm := φ.symm.contMDiff.of_le le_top
   have hg (x : dS₂) (u w : TangentSpace (𝓡 2) x) : -1 * pseudoInner ℝ

@@ -58,8 +58,8 @@ fundamental form is O'Neill's `⟨S u, v⟩` with `S = -D̄ ν`, so `B(u, v) = -
 ## Implementation notes
 
 The definitions of `B` and `S` need no hypothesis; theorems take `hν : IsUnitNormal ι ν ε` and,
-when the metric of `M` enters, `h : IsIsometricImmersion ι`. `IsUnitNormal.metric` provides the
-induced metric, nondegenerate because `ν` is not null.
+when the metric of `M` enters, `h : IsIsometricImmersion I J ∞ ι`. `IsUnitNormal.metric` provides
+the induced metric, nondegenerate because `ν` is not null.
 
 ## References
 
@@ -186,7 +186,7 @@ end
 theorem isIsometricImmersion_metric (hν : IsUnitNormal ι ν ε) (hι : ContMDiff I J ∞ ι)
     (hinj : ∀ x, Function.Injective (mfderiv I J ι x)) :
     letI := (hν.metric hι hinj).toPseudoInnerProductSpace
-    IsIsometricImmersion ι :=
+    IsIsometricImmersion I J ∞ ι :=
   letI := (hν.metric hι hinj).toPseudoInnerProductSpace
   ⟨hι, fun x u v ↦ (pullbackForm_apply I J ι x u v).symm⟩
 
@@ -306,7 +306,7 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
 
 /-- The shape tensor of a hypersurface is `II(u, v) = ε B(u, v) ν` (O'Neill, proof of
 Corollary 4.20). -/
-theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     h.shapeTensor covN x u v = (ε * covN.secondFundamentalForm ι ν x u v) • ν x := by
   have : FiniteDimensional ℝ (((ι : M → N) *ᵖ (TangentSpace J)) x) :=
@@ -323,7 +323,7 @@ theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion �
 
 /-- The second fundamental form is the normal component of the shape tensor (O'Neill,
 Definition 4.18): `⟪II(u, v), ν⟫ = B(u, v)`. -/
-theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     pseudoInner ℝ (h.shapeTensor covN x u v) (ν x) = covN.secondFundamentalForm ι ν x u v := by
   rw [hν.shapeTensor_eq h hcovN, real_pseudoInner_smul_left, hν.inner_self]
@@ -346,7 +346,7 @@ theorem secondFundamentalForm_neg (hν : IsUnitNormal ι ν ε) (x : M) :
 
 omit [IsManifold I 2 M] in
 /-- The shape operator `S u = -D̄_u ν` (O'Neill, Lemma 4.19) is tangent: `dι (S u) = -D̄_u ν`. -/
-theorem mfderivAlong_shapeOperator (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem mfderivAlong_shapeOperator (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u : TangentSpace I x) :
     mfderivAlong I J ι x (covN.shapeOperator ι ν x u) = -covN.pullback ι ν x u := by
   have : FiniteDimensional ℝ (((ι : M → N) *ᵖ (TangentSpace J)) x) :=
@@ -366,7 +366,7 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- The **Gauss formula** of a hypersurface: `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y x) ν`. -/
-theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u =
@@ -396,7 +396,7 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [T2Space M] [IsMan
 /-- The **Gauss equation** of a hypersurface (O'Neill, Theorem 4.5 and Corollary 4.20):
 `⟪R(u, v) w, t⟫ = ⟪R̄(dι u, dι v) dι w, dι t⟫ + ε (B(u, t) B(v, w) - B(u, w) B(v, t))`, in the
 convention `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]`. -/
-theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w t : TangentSpace I x) :
     pseudoInner ℝ (cov.curvatureTensor x u v w) t =
@@ -476,7 +476,7 @@ omit [ContMDiffCovariantDerivative cov 1] in
 of the ambient curvature on tangent vectors is the antisymmetrized derivative of the second
 fundamental form, `⟪R̄(dι u, dι v) dι w, ν⟫ = (∇_u B)(v, w) - (∇_v B)(u, w)`, in the convention
 `R(X, Y) = ∇_X ∇_Y - ∇_Y ∇_X - ∇_[X, Y]` (O'Neill's `R_{XY}` is its negative). -/
-theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion ι)
+theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection) (x : M)
     (u v w : TangentSpace I x) :
     pseudoInner ℝ (covN.curvatureTensor (ι x) (mfderiv I J ι x u) (mfderiv I J ι x v)

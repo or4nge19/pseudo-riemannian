@@ -55,7 +55,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- A Killing field tangent to a semi-Riemannian submanifold restricts to a Killing field
 (O'Neill, Exercise 9.7(a)): if `ι` is an isometric immersion, `X` is Killing on `N` and the
 differentiable field `K` on `M` satisfies `dι K = X ∘ ι`, then `K` is Killing. -/
-theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIsometricImmersion ι)
+theorem IsKilling.of_isIsometricImmersion {ι : C^1⟮I, M; J, N⟯} (hι : IsIsometricImmersion I J ∞ ι)
     {X : Π y : N, TangentSpace J y} (hX : IsKilling J X) {K : Π x : M, TangentSpace I x}
     (hK : ∀ x, mfderiv I J ι x (K x) = X (ι x)) (hKd : MDifferentiable I I.tangent (T% K)) :
     IsKilling I K := by

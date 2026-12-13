@@ -62,7 +62,7 @@ theorem deriv_comp_eq_mvfderiv_velocity {γ : ℝ → M} {t : ℝ}
 
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
 /-- The speed of a curve is its ambient speed: `⟪γ', γ'⟫ = ⟪(ι ∘ γ)', (ι ∘ γ)'⟫`. -/
-theorem inner_velocity (hι : IsIsometricImmersion ι) {γ : ℝ → M} {t : ℝ}
+theorem inner_velocity (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) {γ : ℝ → M} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ) I γ t) :
     pseudoInner ℝ (velocity I γ t).2 (velocity I γ t).2 =
       pseudoInner ℝ (deriv (ι ∘ γ) t) (deriv (ι ∘ γ) t) := by
@@ -110,7 +110,8 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
 /-- **The Gauss formula along curves** for a quadric `⟪ι, ι⟫ = c` (O'Neill, Corollary 4.9 with
 Lemma 4.27): `dι (∇_t γ') = (ι ∘ γ)'' + (⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`, for every Levi-Civita
 connection of the induced metric. -/
-theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I m ι c)
+theorem mvfderiv_acceleration (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I m ι c)
     (hm : 2 ≤ m) (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     mvfderiv I ι (γ t) (cov.acceleration γ t) =
@@ -135,7 +136,8 @@ theorem mvfderiv_acceleration (hι : IsIsometricImmersion ι) (h : IsQuadricImme
 /-- The geodesic equation of a quadric (O'Neill, Corollary 4.9 with Lemma 4.27): a curve has
 zero acceleration at `t` exactly when its ambient acceleration is normal,
 `(ι ∘ γ)'' = -(⟪(ι ∘ γ)', (ι ∘ γ)'⟫ / c) ι ∘ γ`. -/
-theorem acceleration_eq_zero_iff (hι : IsIsometricImmersion ι) (h : IsQuadricImmersion I m ι c)
+theorem acceleration_eq_zero_iff (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+    (h : IsQuadricImmersion I m ι c)
     (hm : 2 ≤ m) (hcov : cov.IsPseudoLeviCivitaConnection) (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {t : ℝ}
     (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) :
     cov.acceleration γ t = 0 ↔

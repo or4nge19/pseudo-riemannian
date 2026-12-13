@@ -593,7 +593,7 @@ variable (n) in
 restriction step in the proof of O'Neill, Proposition 4.30). A linear map preserving the
 nondegenerate form is injective, hence invertible in finite dimension, and its inverse preserves
 the form as well. It is an isometry of the induced metric
-(`PseudoRiemannian.isIsometricImmersion_diffeomorphOfIsOrthogonal`). -/
+(`PseudoRiemannian.isIsometry_diffeomorphOfIsOrthogonal`). -/
 def diffeomorphOfIsOrthogonal (f : V →L[ℝ] V)
     (hf : (PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := V)).toBilinForm.IsOrthogonal f) :
     Diffeomorph (𝓡 n) (𝓡 n) (pseudosphere V c) (pseudosphere V c) ω :=

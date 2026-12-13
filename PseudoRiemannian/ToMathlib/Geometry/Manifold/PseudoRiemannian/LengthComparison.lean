@@ -117,7 +117,7 @@ vector space whose differential maps future causal vectors (for `T`) to future c
 covers null endpoint displacements. -/
 theorem lorentzianLength_le_sqrt_inner_sub
     (hW : PseudoInnerProductSpace.coindex W = 1) (ht : IsTimelike t)
-    {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion ι)
+    {ι : C^1⟮I, M; 𝓘(ℝ, W), W⟯} (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (hT : ∀ x (v : TangentSpace I x), IsFutureCausal (T x) v →
       IsFutureCausal t (mvfderiv I ι x v))
     (hab : a < b) (hγ : ContMDiff 𝓘(ℝ) I 1 γ)
@@ -207,7 +207,7 @@ theorem lorentzianLength_le_lineMap
     lorentzianLength 𝓘(ℝ, W) δ a b ≤
       lorentzianLength 𝓘(ℝ, W) (fun s : ℝ ↦ δ a + s • (δ b - δ a)) 0 1 := by
   rw [lorentzianLength_lineMap]
-  have hι := isIsometricImmersion_continuousLinearMap (W := W)
+  have hι := isIsometricImmersion_continuousLinearMap (n := ∞) (W := W)
     (f := ContinuousLinearMap.id ℝ W) fun u v ↦ rfl
   refine lorentzianLength_le_sqrt_inner_sub (T := fun _ ↦ t) hW ht hι (fun x v hv ↦ ?_) hab hδ hδt
   have h' : IsFutureCausal t (mvfderiv 𝓘(ℝ, W) (ContinuousLinearMap.id ℝ W) x v) := by

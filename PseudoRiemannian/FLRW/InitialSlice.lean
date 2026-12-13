@@ -175,11 +175,11 @@ theorem inner_mfderiv_initialSlice (x : S³) (u v : TangentSpace (𝓡 3) x) :
 theorem isIsometricImmersion_initialSlice (ha : 0 < a) :
     letI := (flrwMetric h).toPseudoInnerProductSpace
     letI := (roundMetric ha.ne').toPseudoInnerProductSpace
-    IsIsometricImmersion (initialSlice h) := by
+    IsIsometricImmersion (𝓡 3) (𝓘(ℝ, ℝ).prod (𝓡 3)) ∞ (initialSlice h) := by
   have key := h.inner_mfderiv_initialSlice
   let _ := (flrwMetric h).toPseudoInnerProductSpace
   let _ := (roundMetric ha.ne').toPseudoInnerProductSpace
-  refine ⟨h.contMDiff_initialSlice, fun x u v ↦ ?_⟩
+  refine ⟨h.contMDiff_initialSlice, fun x ↦ isIsometricAt_iff.2 fun u v ↦ ?_⟩
   rw [key x u v]
   exact (roundMetric_apply ha.ne' x u v).symm
 

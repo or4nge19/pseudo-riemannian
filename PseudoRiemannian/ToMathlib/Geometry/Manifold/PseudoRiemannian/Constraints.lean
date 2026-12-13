@@ -348,7 +348,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Constant umbilic data on a quadric: on a nonempty quadric `⟪y, y⟫ = c` of dimension `n`,
 isometrically immersed, with its Levi-Civita connection, `K = k γ`, constant energy density `ρ₀`
 and no current satisfy the constraint equations iff `n (n - 1) (c⁻¹ + k²) = 2Λ + 2κ ρ₀`. -/
-theorem satisfiesConstraints_smul_pseudoInnerSL_iff [Nonempty M] (hι : IsIsometricImmersion ι)
+theorem satisfiesConstraints_smul_pseudoInnerSL_iff [Nonempty M]
+    (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c) (hcov : cov.IsPseudoLeviCivitaConnection) (k Λ κ ρ₀ : ℝ) :
     cov.SatisfiesConstraints
         (fun y ↦ (k • PseudoInnerProductSpace.pseudoInnerSL :
