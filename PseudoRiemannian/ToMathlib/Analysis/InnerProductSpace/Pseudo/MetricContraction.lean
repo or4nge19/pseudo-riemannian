@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Contraction
 public import Mathlib.LinearAlgebra.Coevaluation
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -44,6 +45,8 @@ metric trace (`metricContraction_toLinearMap₁₂`).
 * `PseudoInnerProductSpace.metricContraction_flip`: contraction does not see the order of the two
   slots.
 * `PseudoInnerProductSpace.metricContraction_toLinearMap₁₂`: for `W = ℝ` it is `metricTrace`.
+* `PseudoInnerProductSpace.metricContraction_eq_contraction`: it is the contraction
+  `LinearMap.BilinForm.contraction` by the inverse of `metricForm`.
 
 ## Implementation notes
 
@@ -205,6 +208,14 @@ theorem metricContraction_metricForm : metricContraction (metricForm (V := V)) =
   rw [metricContraction_eq_sum (Module.finBasis ℝ V)]
   simp only [LinearMap.BilinForm.apply_dualBasis_right toBilinForm_nondegenerate toBilinForm_isSymm,
     ↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+
+/-- The metric contraction is the contraction by the inverse of `metricForm`, defined over any
+field and for any nondegenerate form (`LinearMap.BilinForm.contraction`). -/
+theorem metricContraction_eq_contraction (h : V →ₗ[ℝ] V →ₗ[ℝ] W) :
+    metricContraction h = metricForm.contraction toBilinForm_nondegenerate h := by
+  classical
+  rw [metricContraction_eq_sum (Module.finBasis ℝ V),
+    LinearMap.BilinForm.contraction_eq_sum _ _ (Module.finBasis ℝ V)]
 
 section InnerProductSpace
 
