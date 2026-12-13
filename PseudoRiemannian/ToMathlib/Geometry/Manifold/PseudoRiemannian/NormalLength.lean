@@ -199,7 +199,7 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
       exact Φ.left_inv hu
     have hΦder : mfderiv 𝓘(ℝ, E) I Φ 0 = ContinuousLinearMap.id ℝ E := by
       rw [hΦ]
-      exact (cov.hasMFDerivAt_exp_zero (γ a)).mfderiv
+      exact (cov.hasMFDerivAt_exp_zero (p := γ a) BoundarylessManifold.isInteriorPoint).mfderiv
     have hcomp := mvfderiv_comp_apply (g := Φ.symm) (f := Φ) 0
       (hΦ0.symm ▸ hψd) (Φ.mdifferentiableAt hn0 h0) w
     rw [mvfderiv_eq_fderiv, he.fderiv_eq, fderiv_id, hΦder] at hcomp

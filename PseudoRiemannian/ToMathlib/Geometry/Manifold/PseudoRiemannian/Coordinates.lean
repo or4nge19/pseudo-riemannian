@@ -45,9 +45,10 @@ inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
   pairings of coordinate vectors.
 * `PseudoRiemannian.metricInChart_comm`, `isInvertible_metricInChart`,
   `contDiffOn_metricInChart`: symmetry, nondegeneracy and regularity on the chart target.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`: the connection
-  coefficients of a Levi-Civita connection are the Christoffel symbols of the metric in the
-  chart (O'Neill, Definition 3.12 and Proposition 3.13(2)).
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel_of_mem_interior`,
+  `connectionCoeff_eq_christoffel`: the connection coefficients of a Levi-Civita connection are
+  the Christoffel symbols of the metric in the chart, at interior points (O'Neill, Definition 3.12
+  and Proposition 3.13(2)).
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.continuousLinearMapAt_apply`,
   `continuousLinearMapAt_apply_symmL`: `∇_u Y = DY(u) + Γ(u, Y)` in the chart (O'Neill,
   Proposition 3.13(1)).
@@ -182,14 +183,17 @@ variable [I.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} {x₀ : M}
 
+omit [I.Boundaryless] in
 /-- The connection coefficients of a Levi-Civita connection are the Christoffel symbols of the
-metric in every chart (O'Neill, Definition 3.12 and Proposition 3.13(2)): torsion-freeness makes
-the coefficients symmetric, and metric compatibility on coordinate fields,
-`∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`, then forces the Koszul formula. -/
-theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
-    (hz : z ∈ (extChartAt I x₀).target) :
+metric at every interior point of every chart, corners allowed (O'Neill, Definition 3.12 and
+Proposition 3.13(2)): torsion-freeness makes the coefficients symmetric, and metric compatibility
+on coordinate fields, `∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`, then forces the Koszul
+formula. -/
+theorem connectionCoeff_eq_christoffel_of_mem_interior (hcov : cov.IsPseudoLeviCivitaConnection)
+    {z : E} (hzi : z ∈ interior (extChartAt I x₀).target) :
     cov.connectionCoeff x₀ z = christoffel (metricInChart I x₀) z := by
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
+  have hz : z ∈ (extChartAt I x₀).target := interior_subset hzi
   have hx : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
     simpa using (extChartAt I x₀).map_target hz
   have hzx : extChartAt I x₀ ((extChartAt I x₀).symm z) = z := (extChartAt I x₀).right_inv hz
@@ -198,13 +202,13 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
   set Γ := cov.connectionCoeff x₀
   set x := (extChartAt I x₀).symm z
   have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
-  have hopen : IsOpen (extChartAt I x₀).target := isOpen_extChartAt_target x₀
   have hG : DifferentiableAt ℝ G z :=
     ((contDiffOn_metricInChart (n := 1) x₀).differentiableOn one_ne_zero).differentiableAt
-      (hopen.mem_nhds hz)
+      (mem_of_superset (isOpen_interior.mem_nhds hzi) interior_subset)
   have hinv : (G z).IsInvertible := isInvertible_metricInChart hz
   have hsymm : ∀ᶠ y in 𝓝 z, ∀ u v, G y u v = G y v u := by
-    filter_upwards [hopen.mem_nhds hz] with y hy using metricInChart_comm hy
+    filter_upwards [isOpen_interior.mem_nhds hzi] with y hy
+      using metricInChart_comm (interior_subset hy)
   have hc (a : E) : MDiffAt (T% (fun y ↦ eT.symmL ℝ y a)) x :=
     ((eT.contMDiffOn_symmL_const (n := 1) a).contMDiffAt
       (eT.open_baseSet.mem_nhds hxT)).mdifferentiableAt one_ne_zero
@@ -234,6 +238,15 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
   rw [apply_christoffel hinv a b c, hmet a b c, hmet b a c, hmet c a b, hcomm b a, hcomm c a,
     hcomm c b, metricInChart_comm hz b (Γ z a c)]
   ring
+
+/-- The connection coefficients of a Levi-Civita connection are the Christoffel symbols of the
+metric in every chart of a manifold without boundary
+(`IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel_of_mem_interior`). -/
+theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
+    (hz : z ∈ (extChartAt I x₀).target) :
+    cov.connectionCoeff x₀ z = christoffel (metricInChart I x₀) z :=
+  hcov.connectionCoeff_eq_christoffel_of_mem_interior
+    (by rwa [(isOpen_extChartAt_target x₀).interior_eq])
 
 /-- Near a chart point, the connection coefficients of a Levi-Civita connection are the
 Christoffel symbols. -/

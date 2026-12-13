@@ -614,7 +614,8 @@ theorem exists_extChartAt_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 
     TangentBundle.contMDiffVectorBundle
   have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
-  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn1' p
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ :=
+    cov.exists_exp_eq_extChartAt_symm hn1' (p := p) BoundarylessManifold.isInteriorPoint
   set φ := extChartAt I p with hφ
   set eT := trivializationAt E (TangentSpace I) p with heT
   set z₀ := φ p with hz₀
@@ -637,7 +638,8 @@ theorem exists_extChartAt_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 
     rw [hrep w hw]
     exact φ.right_inv (hGT w hw)
   have hG0 : fderiv ℝ G 0 = ContinuousLinearMap.id ℝ E :=
-    ((cov.hasFDerivAt_extChartAt_exp p).congr_of_eventuallyEq hφexp.symm).fderiv
+    ((cov.hasFDerivAt_extChartAt_exp (p := p) BoundarylessManifold.isInteriorPoint)
+      |>.congr_of_eventuallyEq hφexp.symm).fderiv
   have hGz : G 0 = z₀ := by
     rw [← hφexp.eq_of_nhds]
     exact congrArg φ (cov.exp_zero p)

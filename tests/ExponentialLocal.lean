@@ -42,7 +42,8 @@ example (p : dS₂) :
               (pseudoLeviCivitaConnection (𝓡 2) dS₂).exp v = r → v = L (q, r) := by
   let cov := pseudoLeviCivitaConnection (𝓡 2) dS₂
   obtain ⟨U, hU, hpU, Φ, -, hVD, hUT, heq, hdiag⟩ :=
-    cov.exists_partialDiffeomorph_proj_exp (n := 2) (by norm_num) p
+    cov.exists_partialDiffeomorph_proj_exp (n := 2) (by norm_num) (p := p)
+      BoundarylessManifold.isInteriorPoint
   refine ⟨U, hU, hpU, Φ.source, Φ.open_source, hVD, Φ.symm,
     Φ.symm.contMDiffOn.mono hUT, hdiag, ?_⟩
   intro q hq r hr
