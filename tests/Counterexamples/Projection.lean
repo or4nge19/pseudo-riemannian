@@ -19,9 +19,10 @@ and the property refuted.
 
 The plane carries the constant cones of Minkowski's (`CausalEngineTest.minkowski`) and the open
 ones (`Counterexample.LimitCurve.openMinkowski`); for every constant cone inside Minkowski's the
-null coordinates `t ± x` do not decrease along causal curves, so a timelike curve without endpoints
-reaches every time and the slices `t = c` are Cauchy hypersurfaces (`isCauchyHypersurface_slice`).
-The field `∂ₜ` is smooth, tangent to the boundary and timelike, and the slice `t = 0` is not compact.
+null coordinates `t ± x` do not decrease along causal curves, so a timelike curve without
+endpoints reaches every time and the slices `t = c` are Cauchy hypersurfaces
+(`isCauchyHypersurface_slice`). The field `∂ₜ` is smooth, tangent to the boundary and timelike,
+and the slice `t = 0` is not compact.
 
 * **Timelikeness** (`zero_field`): the zero field's constant curves miss the slice.
 * **The Cauchy property** (`empty_not_projection`): nothing projects onto `∅`. On the time line
@@ -39,11 +40,14 @@ The field `∂ₜ` is smooth, tangent to the boundary and timelike, and the slic
 * **Nonvanishing** (`zero_field_not_isFutureInextendibleOn`): the zero field has constant maximal
   integral curves, with endpoints.
 * **Nonempty timelike cones** (`bot_not_exists_timelike_field`).
+* **Connectedness** (`gaps_compact_frontier`, `gaps_trapped`): the time line without the integers
+  has one component `(n, n + 1)` for each `n`; timelike curves stay in a component and sweep it,
+  so the half-integers form a noncompact Cauchy hypersurface, while the future set `[1/2, 1)` has
+  frontier `{1/2}`, and `E⁺(1/2) = {1/2}` because the flow of `∂ₜ` reaches all of `(1/2, 1)`.
 
 Tangency to the boundary, the `C¹` regularity of the field, the Hausdorff and completeness
-hypotheses of the flow, connectedness in the compactness theorems, and the σ-compactness,
-Hausdorff and finite-dimensionality hypotheses of the field selection have no compiled
-countermodel here.
+hypotheses of the flow, and the σ-compactness, Hausdorff and finite-dimensionality hypotheses of
+the field selection have no compiled countermodel here.
 -/
 
 @[expose] public section
@@ -519,5 +523,318 @@ theorem bot_not_exists_timelike_field :
   have h := hV 0
   rw [timelike_bot, bot_cone] at h
   exact ConvexCone.notMem_bot h
+
+/-! ### A disconnected time line -/
+
+/-- The time line without the integers: countably many components `(n, n + 1)`. -/
+def gaps : TopologicalSpace.Opens ℝ :=
+  ⟨(range ((↑) : ℤ → ℝ))ᶜ, Int.isClosedEmbedding_coe_real.isClosed_range.isOpen_compl⟩
+
+theorem mem_gaps {x : ℝ} : x ∈ gaps ↔ ∀ n : ℤ, (n : ℝ) ≠ x := by
+  simp [gaps]
+
+/-- The time line restricted to `gaps`. -/
+def gapLine : ConeStructure 𝓘(ℝ, ℝ) gaps := timeLine.restrict gaps
+
+/-- The field `∂ₜ` on `gaps`. -/
+def dtg : (x : gaps) → TangentSpace 𝓘(ℝ, ℝ) x := fun _ ↦ (1 : ℝ)
+
+theorem contMDiff_dtg : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ).tangent 1 (T% dtg) := fun x₀ ↦ by
+  refine (Bundle.contMDiffAt_section_iff (E := (TangentSpace 𝓘(ℝ, ℝ) : gaps → Type _))
+    (s := dtg) x₀).2 ((contMDiffAt_const (c := (1 : ℝ))).congr_of_eventuallyEq ?_)
+  filter_upwards [(chartAt ℝ x₀).open_source.mem_nhds (mem_chart_source ℝ x₀)] with x hx
+  rw [TangentBundle.trivializationAt_apply]
+  simp only [dtg]
+  simp
+  have h := TopologicalSpace.Opens.chartAt_subtype_val_symm_eventuallyEq (H := ℝ) gaps (x := x)
+  have hx' : chartAt ℝ x x = (x : ℝ) := by simp [TopologicalSpace.Opens.chartAt_eq]
+  have hfun : (chartAt ℝ x₀ ∘ (chartAt ℝ x).symm) =ᶠ[𝓝 (chartAt ℝ x x)] id := by
+    rw [hx']
+    simp only [chartAt_self_eq, OpenPartialHomeomorph.refl_symm, OpenPartialHomeomorph.refl_apply]
+      at h
+    filter_upwards [h] with z hz
+    exact hz.symm
+  rw [hfun.deriv_eq, deriv_id]
+
+theorem dtg_mem_timelike (x : gaps) : dtg x ∈ gapLine.timelike.cone x := by
+  rw [gapLine, restrict_timelike]
+  exact dt₁_mem_timelike x
+
+/-- Time increases along a timelike curve of `gaps`. -/
+theorem gaps_lt {γ : ℝ → gaps} {s : Set ℝ} (hγ : gapLine.IsTimelikeCurveOn γ s) {a b : ℝ}
+    (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) : (γ a : ℝ) < γ b :=
+  lt_of_chronoLT (ChronoLT.of_restrict (C := timeLine) (hγ.chronoLT_of_lt ha hb hab))
+
+/-- A timelike curve of `gaps` stays in one component. -/
+theorem gaps_floor_eq {γ : ℝ → gaps} {s : Set ℝ} (hγ : gapLine.IsTimelikeCurveOn γ s) {a b : ℝ}
+    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : ⌊(γ a : ℝ)⌋ = ⌊(γ b : ℝ)⌋ := by
+  have hle : (γ a : ℝ) ≤ γ b := hab.eq_or_lt.elim (fun h ↦ h ▸ le_rfl)
+    fun h ↦ (gaps_lt hγ ha hb h).le
+  by_contra hne
+  have hlt : ⌊(γ a : ℝ)⌋ < ⌊(γ b : ℝ)⌋ := (Int.floor_mono hle).lt_of_ne hne
+  have hsub : Icc a b ⊆ s := (IsPiecewiseConeCurveOn.ordConnected hγ).out ha hb
+  have h1 : (γ a : ℝ) < ⌊(γ b : ℝ)⌋ := by
+    have h := Int.lt_floor_add_one (γ a : ℝ)
+    have h' : ((⌊(γ a : ℝ)⌋ : ℤ) : ℝ) + 1 ≤ ⌊(γ b : ℝ)⌋ := by exact_mod_cast hlt
+    linarith
+  obtain ⟨c, -, hcv⟩ := intermediate_value_Icc hab (continuous_subtype_val.comp_continuousOn
+    (hγ.continuousOn.mono hsub)) ⟨h1.le, Int.floor_le _⟩
+  exact (mem_gaps.1 (γ c).2) _ hcv.symm
+
+/-- A point strictly between consecutive integers is in `gaps`. -/
+theorem mem_gaps_of_lt (n : ℤ) {x : ℝ} (h₁ : (n : ℝ) < x) (h₂ : x < n + 1) : x ∈ gaps :=
+  mem_gaps.2 fun m hm ↦ by
+    rw [← hm] at h₁ h₂
+    have h₃ : (m : ℝ) < ((n + 1 : ℤ) : ℝ) := by push_cast; exact h₂
+    have := Int.cast_lt.1 h₁
+    have := Int.cast_lt.1 h₃
+    omega
+
+/-- The half-integer points of `gaps`, one in each component. -/
+def halves : Set gaps := {x | Int.fract (x : ℝ) = 1 / 2}
+
+theorem gaps_isAchronal_halves : gapLine.IsAchronal halves := by
+  rintro p hp q hq ⟨γ, hγ, rfl, rfl⟩
+  have hlt := gaps_lt hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one) zero_lt_one
+  have hfl := gaps_floor_eq hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one)
+    zero_le_one
+  have hp' : Int.fract (γ 0 : ℝ) = 1 / 2 := hp
+  have hq' : Int.fract (γ 1 : ℝ) = 1 / 2 := hq
+  have h1 := Int.floor_add_fract (γ 0 : ℝ)
+  have h2 := Int.floor_add_fract (γ 1 : ℝ)
+  rw [hp', hfl] at h1
+  rw [hq'] at h2
+  linarith
+
+/-- Every timelike curve of `gaps` without endpoints meets `halves`: it sweeps out a whole
+component `(n, n + 1)`. -/
+theorem gaps_exists_mem_halves {γ : ℝ → gaps} {s : Set ℝ} (hγ : gapLine.IsTimelikeCurveOn γ s)
+    (hp : IsPastInextendibleOn γ s) (hf : IsFutureInextendibleOn γ s) :
+    ∃ t ∈ s, γ t ∈ halves := by
+  obtain ⟨t₀, ht₀⟩ := IsFutureInextendibleIn.nonempty hf ⟨γ 0, trivial⟩
+  have : Nonempty s := ⟨⟨t₀, ht₀⟩⟩
+  have hs : s.OrdConnected := IsPiecewiseConeCurveOn.ordConnected hγ
+  have hbound : ∀ t ∈ s, (⌊(γ t₀ : ℝ)⌋ : ℝ) < γ t ∧ (γ t : ℝ) < ⌊(γ t₀ : ℝ)⌋ + 1 :=
+    fun t ht ↦ by
+      have hfl : ⌊(γ t : ℝ)⌋ = ⌊(γ t₀ : ℝ)⌋ := by
+        rcases le_total t t₀ with h | h
+        · exact gaps_floor_eq hγ ht ht₀ h
+        · exact (gaps_floor_eq hγ ht₀ ht h).symm
+      have hne : ((⌊(γ t₀ : ℝ)⌋ : ℤ) : ℝ) ≠ γ t := (mem_gaps.1 (γ t).2) _
+      refine ⟨(hfl ▸ Int.floor_le (γ t : ℝ)).lt_of_ne hne, ?_⟩
+      have := Int.lt_floor_add_one (γ t : ℝ)
+      rwa [hfl] at this
+  have hmono : Monotone fun u : s ↦ (γ u : ℝ) := fun u v huv ↦
+    (Subtype.coe_le_coe.2 huv).eq_or_lt.elim (fun h ↦ (congrArg (fun x : ℝ ↦ (γ x : ℝ)) h).le)
+      fun h ↦ (gaps_lt hγ u.2 v.2 h).le
+  have hup : ∃ b ∈ s, (⌊(γ t₀ : ℝ)⌋ : ℝ) + 1 / 2 < γ b := by
+    by_contra hc
+    push Not at hc
+    have hbdd : BddAbove (range fun u : s ↦ (γ u : ℝ)) := ⟨_, by
+      rintro _ ⟨u, rfl⟩
+      exact hc u u.2⟩
+    have hL1 := (hbound t₀ ht₀).1.trans_le (le_ciSup hbdd ⟨t₀, ht₀⟩)
+    have hL2 := ciSup_le fun u : s ↦ hc u u.2
+    exact hf ⟨_, mem_gaps_of_lt _ hL1 (by linarith)⟩ (mem_univ _)
+      (tendsto_subtype_rng.2 (tendsto_atTop_ciSup hmono hbdd))
+  have hdown : ∃ a ∈ s, (γ a : ℝ) < (⌊(γ t₀ : ℝ)⌋ : ℝ) + 1 / 2 := by
+    by_contra hc
+    push Not at hc
+    have hbdd : BddBelow (range fun u : s ↦ (γ u : ℝ)) := ⟨_, by
+      rintro _ ⟨u, rfl⟩
+      exact hc u u.2⟩
+    have hL1 := (ciInf_le hbdd ⟨t₀, ht₀⟩).trans_lt (hbound t₀ ht₀).2
+    have hL2 := le_ciInf fun u : s ↦ hc u u.2
+    exact hp ⟨_, mem_gaps_of_lt ⌊(γ t₀ : ℝ)⌋ (by linarith) hL1⟩ (mem_univ _)
+      (tendsto_subtype_rng.2 (tendsto_atBot_ciInf hmono hbdd))
+  obtain ⟨a, ha, hav⟩ := hdown
+  obtain ⟨b, hb, hbv⟩ := hup
+  have hab : a ≤ b := not_lt.1 fun h ↦ (gaps_lt hγ hb ha h).not_gt (hav.trans hbv)
+  obtain ⟨m, hm, hmv⟩ := intermediate_value_Icc hab (continuous_subtype_val.comp_continuousOn
+    (hγ.continuousOn.mono (hs.out ha hb))) ⟨hav.le, hbv.le⟩
+  refine ⟨m, hs.out ha hb hm, ?_⟩
+  have hmv' : (γ m : ℝ) = (⌊(γ t₀ : ℝ)⌋ : ℝ) + 1 / 2 := hmv
+  have hhalf : Int.fract ((1 : ℝ) / 2) = 1 / 2 := Int.fract_eq_self.2 ⟨by norm_num, by norm_num⟩
+  simp only [halves, mem_ofPred_eq, hmv', Int.fract_intCast_add, hhalf]
+
+/-- **The half-integers are a Cauchy hypersurface of `gaps`.** -/
+theorem gaps_isCauchyHypersurface_halves : gapLine.IsCauchyHypersurface halves :=
+  gaps_isAchronal_halves.isCauchyHypersurface fun _ _ hγ hp hf ↦ gaps_exists_mem_halves hγ hp hf
+
+/-- The upper half `[1/2, 1)` of the component `(0, 1)`. -/
+def upperHalf : Set gaps := Subtype.val ⁻¹' Ico (1 / 2) 1
+
+/-- `[1/2, 1)` is a future set of `gaps`: timelike curves from it stay in `(0, 1)`. -/
+theorem gaps_chronoFuture_upperHalf : gapLine.chronoFuture upperHalf ⊆ upperHalf := by
+  rintro q ⟨p, hp, γ, hγ, rfl, rfl⟩
+  have hlt := gaps_lt hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one) zero_lt_one
+  have hfl := gaps_floor_eq hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one)
+    zero_le_one
+  have hp' : (γ 0 : ℝ) ∈ Ico (1 / 2) 1 := hp
+  have h0 : ⌊(γ 0 : ℝ)⌋ = 0 :=
+    Int.floor_eq_iff.2 ⟨by push_cast; linarith [hp'.1], by push_cast; linarith [hp'.2]⟩
+  rw [h0] at hfl
+  have h1 := Int.lt_floor_add_one (γ 1 : ℝ)
+  rw [← hfl] at h1
+  exact ⟨by linarith [hp'.1], by simpa using h1⟩
+
+theorem half_mem_gaps : (1 / 2 : ℝ) ∈ gaps := mem_gaps_of_lt 0 (by norm_num) (by norm_num)
+
+theorem gaps_frontier_upperHalf : frontier upperHalf = Subtype.val ⁻¹' ({1 / 2, 1} : Set ℝ) := by
+  have h := gaps.isOpen.isOpenMap_subtype_val.preimage_frontier_eq_frontier_preimage
+    continuous_subtype_val (Ico (1 / 2 : ℝ) 1)
+  rw [frontier_Ico (by norm_num)] at h
+  exact h.symm
+
+theorem gaps_not_isCompact_halves : ¬ IsCompact halves := fun h ↦ by
+  obtain ⟨B, hB⟩ := (h.image continuous_subtype_val).bddAbove
+  obtain ⟨n, hn⟩ := exists_nat_gt B
+  have hmem : (n : ℝ) + 1 / 2 ∈ gaps :=
+    mem_gaps_of_lt n (by push_cast; linarith) (by push_cast; linarith)
+  have hhalf : Int.fract ((1 : ℝ) / 2) = 1 / 2 := Int.fract_eq_self.2 ⟨by norm_num, by norm_num⟩
+  have h1 := hB ⟨⟨_, hmem⟩, by simp only [halves, mem_ofPred_eq, Int.fract_natCast_add, hhalf],
+    rfl⟩
+  linarith
+
+/-- **Connectedness is forced in the compact-frontier theorem.** On the time line without the
+integers, a manifold with countably many components `(n, n + 1)`, the half-integers form a
+noncompact Cauchy hypersurface, and the future set `[1/2, 1)` has frontier `{1/2}`. -/
+theorem gaps_compact_frontier :
+    gapLine.IsCauchyHypersurface halves ∧ gapLine.chronoFuture upperHalf ⊆ upperHalf ∧
+      (frontier upperHalf).Nonempty ∧ IsCompact (frontier upperHalf) ∧ ¬ IsCompact halves ∧
+      ¬ PreconnectedSpace gaps := by
+  have hne : (frontier upperHalf).Nonempty := ⟨⟨_, half_mem_gaps⟩, by
+    rw [gaps_frontier_upperHalf]
+    simp⟩
+  have hk : IsCompact (frontier upperHalf) := by
+    rw [gaps_frontier_upperHalf]
+    exact ((Set.toFinite _).preimage Subtype.val_injective.injOn).isCompact
+  exact ⟨gaps_isCauchyHypersurface_halves, gaps_chronoFuture_upperHalf, hne, hk,
+    gaps_not_isCompact_halves, fun h ↦ gaps_not_isCompact_halves
+      (gaps_isCauchyHypersurface_halves.isCompact_of_isCompact_frontier contMDiff_dtg
+        (isTangentToBoundary_of_boundaryless _) dtg_mem_timelike gaps_chronoFuture_upperHalf
+        hne hk)⟩
+
+/-- A causal curve of `gaps` stays in one component. -/
+theorem gaps_floor_eq_of_causalPrec {p q : gaps} (h : gapLine.CausalPrec p q) :
+    ⌊(p : ℝ)⌋ = ⌊(q : ℝ)⌋ := by
+  obtain ⟨γ, hγ, rfl, rfl⟩ := h
+  have hle : (γ 0 : ℝ) ≤ γ 1 := le_of_isCausalCurveOn zero_le_one (hγ.subtypeVal (C := timeLine))
+  by_contra hne
+  have hlt : ⌊(γ 0 : ℝ)⌋ < ⌊(γ 1 : ℝ)⌋ := (Int.floor_mono hle).lt_of_ne hne
+  have h1 : (γ 0 : ℝ) < ⌊(γ 1 : ℝ)⌋ := by
+    have h := Int.lt_floor_add_one (γ 0 : ℝ)
+    have h' : ((⌊(γ 0 : ℝ)⌋ : ℤ) : ℝ) + 1 ≤ ⌊(γ 1 : ℝ)⌋ := by exact_mod_cast hlt
+    linarith
+  obtain ⟨c, -, hcv⟩ := intermediate_value_Icc zero_le_one
+    (continuous_subtype_val.comp_continuousOn hγ.continuousOn) ⟨h1.le, Int.floor_le _⟩
+  exact (mem_gaps.1 (γ c).2) _ hcv.symm
+
+theorem gaps_floor_eq_of_causalLE {p q : gaps} (h : gapLine.CausalLE p q) :
+    ⌊(p : ℝ)⌋ = ⌊(q : ℝ)⌋ := by
+  induction h with
+  | refl => rfl
+  | tail _ hbc ih => exact ih.trans (gaps_floor_eq_of_causalPrec hbc)
+
+/-- A future inextendible timelike curve of `gaps` sweeps its component up to its top. -/
+theorem gaps_exists_lt {γ : ℝ → gaps} {s : Set ℝ} (hγ : gapLine.IsTimelikeCurveOn γ s)
+    (hf : IsFutureInextendibleOn γ s) {t₀ : ℝ} (ht₀ : t₀ ∈ s) {c : ℝ}
+    (hc : c < ⌊(γ t₀ : ℝ)⌋ + 1) : ∃ b ∈ s, c < γ b := by
+  by_contra hcon
+  push Not at hcon
+  have : Nonempty s := ⟨⟨t₀, ht₀⟩⟩
+  have hmono : Monotone fun u : s ↦ (γ u : ℝ) := fun u v huv ↦
+    (Subtype.coe_le_coe.2 huv).eq_or_lt.elim (fun h ↦ (congrArg (fun x : ℝ ↦ (γ x : ℝ)) h).le)
+      fun h ↦ (gaps_lt hγ u.2 v.2 h).le
+  have hbdd : BddAbove (range fun u : s ↦ (γ u : ℝ)) := ⟨c, by
+    rintro _ ⟨u, rfl⟩
+    exact hcon u u.2⟩
+  have hL1 := ((Int.floor_le (γ t₀ : ℝ)).lt_of_ne ((mem_gaps.1 (γ t₀).2) _)).trans_le
+    (le_ciSup hbdd ⟨t₀, ht₀⟩)
+  have hL2 := ciSup_le fun u : s ↦ hcon u u.2
+  exact hf ⟨_, mem_gaps_of_lt _ hL1 (by linarith)⟩ (mem_univ _)
+    (tendsto_subtype_rng.2 (tendsto_atTop_ciSup hmono hbdd))
+
+/-- The point `1/2` of `gaps`. -/
+def halfPt : gaps := ⟨1 / 2, half_mem_gaps⟩
+
+theorem floor_half : ⌊((halfPt : gaps) : ℝ)⌋ = 0 :=
+  Int.floor_eq_iff.2 ⟨by norm_num [halfPt], by norm_num [halfPt]⟩
+
+/-- Every point of `(1/2, 1)` is in the chronological future of `1/2`: the flow of `∂ₜ` gets
+there. -/
+theorem gaps_chronoLT_halfPt {r : gaps} (h₁ : (1 / 2 : ℝ) < r) (h₂ : (r : ℝ) < 1) :
+    gapLine.ChronoLT halfPt r := by
+  have hγ := isTimelikeCurveOn_maximalIntegralCurve contMDiff_dtg dtg_mem_timelike
+    (C := gapLine) halfPt
+  have hf := isFutureInextendibleOn_maximalIntegralCurve contMDiff_dtg
+    (isTangentToBoundary_of_boundaryless _) (fun _ h ↦ (one_ne_zero : (1 : ℝ) ≠ 0) h) halfPt
+  have h0 := zero_mem_maximalIntegralCurveDomain dtg halfPt
+  have hγ0 : maximalIntegralCurve dtg halfPt 0 = halfPt := maximalIntegralCurve_zero _ _
+  have hγ0' : ((maximalIntegralCurve dtg halfPt 0 : gaps) : ℝ) = 1 / 2 := by rw [hγ0]; rfl
+  obtain ⟨b, hb, hrb⟩ := gaps_exists_lt hγ hf h0 (c := r) (by
+    have hfh : ⌊(1 / 2 : ℝ)⌋ = 0 := floor_half
+    rw [hγ0', hfh]
+    simpa using h₂)
+  have hb0 : 0 < b := lt_of_not_ge fun h ↦ by
+    rcases h.eq_or_lt with h | h
+    · rw [h, hγ0'] at hrb
+      linarith
+    · have := gaps_lt hγ hb h0 h
+      rw [hγ0'] at this
+      linarith
+  have hsub := (ordConnected_maximalIntegralCurveDomain dtg halfPt).out h0 hb
+  obtain ⟨m, hm, hmv⟩ := intermediate_value_Icc hb0.le
+    (continuous_subtype_val.comp_continuousOn (hγ.continuousOn.mono hsub))
+    ⟨by rw [Function.comp_apply, hγ0']; exact h₁.le, hrb.le⟩
+  have hm0 : 0 < m := lt_of_le_of_ne hm.1 fun h ↦ by
+    rw [← h, Function.comp_apply, hγ0'] at hmv
+    exact h₁.ne hmv
+  have hc := hγ.chronoLT_of_lt h0 (hsub hm) hm0
+  have hmr : maximalIntegralCurve dtg halfPt m = r := Subtype.ext hmv
+  rwa [hγ0, hmr] at hc
+
+/-- **Connectedness is forced in Penrose's compactness step.** In `gaps` the point `1/2` is
+compact, `J⁺(1/2) = [1/2, 1)` contains the closure of `I⁺(1/2) = (1/2, 1)`, and `E⁺(1/2) = {1/2}`,
+while the Cauchy hypersurface of half-integers is not compact. -/
+theorem gaps_trapped :
+    closure (gapLine.chronoFuture {halfPt}) ⊆ gapLine.causalFuture {halfPt} ∧
+      IsCompact (closure (gapLine.horismosFuture {halfPt})) ∧ ¬ PreconnectedSpace gaps := by
+  have hI : gapLine.chronoFuture {halfPt} ⊆ Subtype.val ⁻¹' Ioo (1 / 2) 1 := fun q hq ↦ by
+    obtain ⟨γ, hγ, h0, h1⟩ := gapLine.mem_chronoFuture_singleton.1 hq
+    have hlt := gaps_lt hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one) zero_lt_one
+    have hfl := gaps_floor_eq hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one)
+      zero_le_one
+    rw [h0, h1] at hlt hfl
+    have h2 := Int.lt_floor_add_one (q : ℝ)
+    rw [← hfl, floor_half] at h2
+    exact ⟨hlt, by simpa using h2⟩
+  have hJ : closure (gapLine.chronoFuture {halfPt}) ⊆ gapLine.causalFuture {halfPt} := by
+    refine (closure_mono hI).trans ((closure_minimal (preimage_mono Ioo_subset_Icc_self)
+      (isClosed_Icc.preimage continuous_subtype_val)).trans fun r hr ↦ ⟨halfPt, rfl, ?_⟩)
+    rcases hr.1.eq_or_lt with h | h
+    · have hr' : r = halfPt := Subtype.ext h.symm
+      rw [hr']
+    · rcases hr.2.eq_or_lt with h' | h'
+      · exact absurd h' ((mem_gaps.1 r.2) 1 ∘ by simpa using Eq.symm)
+      · exact (gaps_chronoLT_halfPt h h').causalLE
+  have hE0 : gapLine.horismosFuture {halfPt} ⊆ {halfPt} := by
+    rintro q ⟨⟨p, hp, hpq⟩, hnot⟩
+    rw [mem_singleton_iff] at hp ⊢
+    subst hp
+    have hle := le_of_causalLE (CausalLE.of_restrict (C := timeLine) hpq)
+    have hfl := gaps_floor_eq_of_causalLE hpq
+    rcases hle.eq_or_lt with h | h
+    · exact Subtype.ext h.symm
+    · have h2 := Int.lt_floor_add_one (q : ℝ)
+      rw [← hfl, floor_half] at h2
+      exact absurd (gapLine.mem_chronoFuture_singleton.2
+        (gaps_chronoLT_halfPt h (by simpa using h2))) hnot
+  have hE := isCompact_singleton.of_isClosed_subset isClosed_closure
+    (closure_minimal hE0 isClosed_singleton)
+  exact ⟨hJ, hE, fun h ↦ gaps_not_isCompact_halves
+    (gaps_isCauchyHypersurface_halves.isCompact_of_isFutureTrapped contMDiff_dtg
+      (isTangentToBoundary_of_boundaryless _) dtg_mem_timelike (singleton_nonempty _)
+      isCompact_singleton hJ hE)⟩
 
 end Counterexample.Projection

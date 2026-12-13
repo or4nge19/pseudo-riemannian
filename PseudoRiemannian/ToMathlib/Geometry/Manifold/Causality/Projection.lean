@@ -62,7 +62,9 @@ the trapped set `A` it asks that `J⁺(A)` contain the closure of `I⁺(A)` and 
 relatively compact, with no causality, plainness or global hyperbolicity, and no completeness of
 the field.
 
-The hypotheses are forced in `Counterexample.Projection`.
+The hypotheses are forced in `Counterexample.Projection`, except tangency to the boundary, the `C¹`
+regularity of the field and the Hausdorff and completeness hypotheses of the flow, which have no
+compiled countermodel yet.
 
 ## References
 
