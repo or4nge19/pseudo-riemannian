@@ -115,16 +115,16 @@ theorem hasDerivAt_densityIntegral_sub_pseudosphere
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
-    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦
-        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-            Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (gs s).pseudoInner x b -
-          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1))
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 (k + 1)) (fun x ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+            Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (gs s).pseudoInner x -
+          (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1))
             (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
-              (E := TangentSpace (𝓡 (k + 1)) y)) x b))
-      ((k * (k - 1) / (2 * c) - Λ) * Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦
-        metricTrace (h x) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
+              (E := TangentSpace (𝓡 (k + 1)) y)) x))
+      ((k * (k - 1) / (2 * c) - Λ) * Manifold.densityIntegral (𝓡 (k + 1)) (fun x ↦
+        metricTrace (h x) • Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
           PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-            TangentSpace (𝓡 (k + 1)) y)) x b)) 0 := by
+            TangentSpace (𝓡 (k + 1)) y)) x)) 0 := by
   have hG (x : pseudosphere V c) : metricInner (h x) (cov.einsteinTensor x +
       (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) =
@@ -153,21 +153,20 @@ theorem hasDerivAt_densityIntegral_sub_pseudosphere
           ring
   refine (hcov.hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two
     hh hK hhK Λ gs hgs covs hcovs).congr_deriv ?_
-  calc -Manifold.densityIntegral (𝓡 (k + 1)) (fun x b ↦ metricInner (h x)
+  calc -Manifold.densityIntegral (𝓡 (k + 1)) (fun x ↦ metricInner (h x)
           (cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-            TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) *
+            TangentSpace (𝓡 (k + 1)) x →L[ℝ] TangentSpace (𝓡 (k + 1)) x →L[ℝ] ℝ)) •
         Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
-          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x b)
-      = -Manifold.densityIntegral (𝓡 (k + 1)) ((Λ - k * (k - 1) / (2 * c)) • fun x b ↦
-        metricTrace (h x) * Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
-          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x b) :=
+          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x)
+      = -Manifold.densityIntegral (𝓡 (k + 1)) ((Λ - k * (k - 1) / (2 * c)) • fun x ↦
+        metricTrace (h x) • Manifold.volumeDensity (n := k + 1) (𝓡 (k + 1)) (fun y ↦
+          PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 (k + 1)) y)) x) :=
             by
         congr 2
-        funext x b
-        rw [hG x, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, mul_assoc]
+        funext x
+        rw [hG x, Pi.smul_apply, smul_smul]
     _ = _ := by
-        rw [Manifold.densityIntegral_const_smul (𝓡 (k + 1)) (fun x L b ↦ by
-          rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]), smul_eq_mul]
+        rw [Manifold.densityIntegral_const_smul (𝓡 (k + 1)), smul_eq_mul]
         ring
 
 end Pseudosphere
@@ -205,12 +204,12 @@ theorem hasDerivAt_densityIntegral_sub_deSitter_four [Fact (finrank ℝ (F × �
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
-    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x ↦
         ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) -
-              2 * (3 / ℓ ^ 2)) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-          (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+              2 * (3 / ℓ ^ 2)) • Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+          (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
             (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-              TangentSpace (𝓡 4) y)) x b))
+              TangentSpace (𝓡 4) y)) x))
       0 0 :=
   (hasDerivAt_densityIntegral_sub_pseudosphere (k := 3) hcov hh hK hhK (3 / ℓ ^ 2) gs hgs covs
     hcovs).congr_deriv (mul_eq_zero_of_left (by field_simp; norm_num) _)
@@ -255,17 +254,17 @@ theorem action_stationary_vacuumEnergy_deSitter_four [Fact (finrank ℝ (F × �
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
-    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
-        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+          (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
             (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-              TangentSpace (𝓡 4) y)) x b) +
-        2 * κ * Manifold.densityIntegral (𝓡 4) (fun x b ↦
-          -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-            -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+              TangentSpace (𝓡 4) y)) x) +
+        2 * κ * Manifold.densityIntegral (𝓡 4) (fun x ↦
+          -ρ • Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+            -ρ • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
               (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-                TangentSpace (𝓡 4) y)) x b))
+                TangentSpace (𝓡 4) y)) x))
       0 0 :=
   (hcov.action_stationary_vacuumEnergy_iff Λ κ ρ).2
     (by rw [hΛ]; exact satisfiesEinstein_deSitter_four F 1) h K hh hsymm hK hhK gs covs hgs hcovs
@@ -311,21 +310,21 @@ theorem action_stationary_scalarField_const_deSitter_four [Fact (finrank ℝ (F 
     [∀ s, ContMDiffCovariantDerivative (covs s) 1]
     (hcovs : ∀ᶠ s in 𝓝 (0 : ℝ),
       letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) :
-    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
-        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-          (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+    HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x ↦
+        ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+            Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+          (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
             (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-              TangentSpace (𝓡 4) y)) x b) +
-        2 * κ * -Manifold.densityIntegral (𝓡 4) (fun x b ↦
+              TangentSpace (𝓡 4) y)) x) +
+        2 * κ * -Manifold.densityIntegral (𝓡 4) (fun x ↦
           (2⁻¹ * mvfderiv (𝓡 4) (fun _ ↦ c) x (((gs s).pseudoInner x).inverse
-              (mvfderiv (𝓡 4) (fun _ ↦ c) x)) + V c) *
-              Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
+              (mvfderiv (𝓡 4) (fun _ ↦ c) x)) + V c) •
+              Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
             (2⁻¹ * pseudoInner ℝ (gradient (𝓡 4) (fun _ ↦ c) x) (gradient (𝓡 4) (fun _ ↦ c) x) +
-              V c) *
+              V c) •
               Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
                 (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y))
-                  x b))
+                  x))
       0 0 :=
   (hcov.action_stationary_scalarField_iff Λ κ contMDiff_const continuous_const).2
     ((satisfiesEinstein_scalarFieldStress_const_iff c V).2
@@ -345,18 +344,18 @@ theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
     (hc : HasDerivAt V 0 c) {ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ}
     (hψ : ContMDiff (𝓡 4) 𝓘(ℝ) 1 ψ) {K : Set (pseudosphere (F × ℝ) (ℓ ^ 2))}
     (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
-    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral (𝓡 4) (fun x b ↦
+    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral (𝓡 4) (fun x ↦
         (2⁻¹ * pseudoInner ℝ (gradient (𝓡 4) ((fun _ : pseudosphere (F × ℝ) (ℓ ^ 2) ↦ c) + s • ψ) x)
             (gradient (𝓡 4) ((fun _ : pseudosphere (F × ℝ) (ℓ ^ 2) ↦ c) + s • ψ) x) +
-              V (((fun _ ↦ c) + s • ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ) x)) *
+              V (((fun _ ↦ c) + s • ψ : pseudosphere (F × ℝ) (ℓ ^ 2) → ℝ) x)) •
             Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
               (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-                TangentSpace (𝓡 4) y)) x b -
+                TangentSpace (𝓡 4) y)) x -
           (2⁻¹ * pseudoInner ℝ (gradient (𝓡 4) (fun _ ↦ c) x) (gradient (𝓡 4) (fun _ ↦ c) x) +
-            V c) *
+            V c) •
             Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
               (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E :=
-                TangentSpace (𝓡 4) y)) x b))
+                TangentSpace (𝓡 4) y)) x))
       0 0 :=
   (hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 3) le_rfl (by norm_num)
     contMDiff_const hV).2 (fun x ↦ by rw [laplacian_const, Pi.zero_apply, hc.deriv]) ψ K hψ hK hψK
@@ -414,17 +413,17 @@ theorem action_stationary_vacuumEnergy_deSitter_four_iff [Fact (finrank ℝ (F �
           TangentSpace (𝓡 4) x →L[ℝ] TangentSpace (𝓡 4) x →L[ℝ] ℝ) + s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+        HasDerivAt (fun s ↦ Manifold.densityIntegral (𝓡 4) (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
                 (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
-                  (E := TangentSpace (𝓡 4) y)) x b) +
-            2 * κ * Manifold.densityIntegral (𝓡 4) (fun x b ↦
-              -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x b -
-                -ρ * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+                  (E := TangentSpace (𝓡 4) y)) x) +
+            2 * κ * Manifold.densityIntegral (𝓡 4) (fun x ↦
+              -ρ • Manifold.volumeDensity (n := 3 + 1) (𝓡 4) (gs s).pseudoInner x -
+                -ρ • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
                   (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
-                    (E := TangentSpace (𝓡 4) y)) x b))
+                    (E := TangentSpace (𝓡 4) y)) x))
           0 0) ↔
       Λ + κ * ρ = 3 / ℓ ^ 2 := by
   obtain ⟨x⟩ := nonempty_deSitter_four F ℓ
@@ -608,7 +607,7 @@ theorem _root_.pseudosphere.chartDensity_volumeDensity
         √|(A * (1 + Matrix.replicateCol Unit ((c - q)⁻¹ • r) *
           Matrix.replicateRow Unit ℓ)).det| := by
         rw [← hM]
-        rfl
+        exact Manifold.volumeDensity_apply _ _ _ _
     _ = _ := by
         rw [Matrix.det_mul, Matrix.det_one_add_replicateCol_mul_replicateRow, hdet, abs_mul,
           abs_of_pos hX, Real.sqrt_mul (abs_nonneg _)]
@@ -641,7 +640,8 @@ theorem _root_.pseudosphere.det_gram_tangentEmbedding_ne_zero
   have h2 : √|(Matrix.of fun i j ↦ pseudoInner ℝ (tangentEmbedding n x (𝐛 i))
       (tangentEmbedding n x (𝐛 j))).det| ≠ 0 := by
     rw [← hM]
-    exact h
+    exact ne_of_eq_of_ne (Manifold.volumeDensity_apply (n := n) (𝓡 n)
+      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 n) y)) x _).symm h
   exact abs_pos.1 (Real.sqrt_ne_zero'.1 h2)
 
 /-- The metric of a pseudosphere at `x` is the ambient pairing of the tangent vectors carried into
@@ -663,9 +663,9 @@ the positive finite integral an integrable density would have there
 theorem not_densityIntegrable_mul_volumeDensity_pseudosphere
     [Fact (finrank ℝ (EuclideanSpace ℝ (Fin n)) = n)] (hn : 2 ≤ n) {x : pseudosphere V c}
     {v : TangentSpace (𝓡 n) x} (hv : pseudoInner ℝ v v / c < 0) {a : ℝ} (ha : a ≠ 0) :
-    ¬ Manifold.DensityIntegrable (𝓡 n) (fun (y : pseudosphere V c) b ↦
-      a * Manifold.volumeDensity (n := n) (𝓡 n)
-        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 n) y)) y b) := by
+    ¬ Manifold.DensityIntegrable (𝓡 n) (fun (y : pseudosphere V c) ↦
+      a • Manifold.volumeDensity (n := n) (𝓡 n)
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 n) y)) y) := by
   intro hd
   obtain ⟨q, hq⟩ : ∃ q : EuclideanSpace ℝ (Fin n) → ℝ,
       q = fun w ↦ pseudoInner ℝ (tangentEmbedding n x w) (tangentEmbedding n x w) := ⟨_, rfl⟩
@@ -676,8 +676,7 @@ theorem not_densityIntegrable_mul_volumeDensity_pseudosphere
       (tangentEmbedding n x (𝐛 j))).det| := ⟨_, rfl⟩
   set C : Set (EuclideanSpace ℝ (Fin n)) := {w | q w / c < 0} with hC
   set μ := (𝐛).addHaar with hμ
-  have hT := Manifold.integrableOn_chartDensity_target (𝓡 n) μ (fun y L b ↦ by
-    rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm])
+  have hT := Manifold.integrableOn_chartDensity_target (𝓡 n) μ
     hd.choose_spec.1 hd.choose_spec.2.1 hd.choose_spec.2.2 x
   have hfT : IntegrableOn f (extChartAt (𝓡 n) x).target μ := by
     rw [hf]
@@ -753,9 +752,9 @@ its volume density is integrable (`not_densityIntegrable_mul_volumeDensity_pseud
 `(u, 0)`, whose tangent hyperplane holds the timelike vector `(0, 1)`). -/
 theorem not_densityIntegrable_mul_volumeDensity_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4 + 1)]
     {ℓ : ℝ} [NeZero ℓ] {a : ℝ} (ha : a ≠ 0) :
-    ¬ Manifold.DensityIntegrable (𝓡 4) (fun (y : pseudosphere (F × ℝ) (ℓ ^ 2)) b ↦
-      a * Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
-        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) y b) := by
+    ¬ Manifold.DensityIntegrable (𝓡 4) (fun (y : pseudosphere (F × ℝ) (ℓ ^ 2)) ↦
+      a • Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) y) := by
   obtain ⟨u, hu⟩ := exists_mem_deSitter_four F ℓ
   have hperp : ((0 : F), (1 : ℝ)) ∈
       (pseudoInnerSL (𝕜 := ℝ) (((⟨(u, 0), hu⟩ : pseudosphere (F × ℝ) (ℓ ^ 2))) : F × ℝ)).ker := by
@@ -783,9 +782,9 @@ theorem not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_fou
     {cov : CovariantDerivative (𝓡 4) (EuclideanSpace ℝ (Fin 4))
       (TangentSpace (𝓡 4) : pseudosphere (F × ℝ) (ℓ ^ 2) → Type _)}
     [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection) :
-    ¬ Manifold.DensityIntegrable (𝓡 4) (fun x b ↦ (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) *
+    ¬ Manifold.DensityIntegrable (𝓡 4) (fun x ↦ (cov.scalarCurvature x - 2 * (3 / ℓ ^ 2)) •
       Manifold.volumeDensity (n := 3 + 1) (𝓡 4)
-        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x b) := by
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 4) y)) x) := by
   have hℓ : ℓ ≠ 0 := NeZero.ne ℓ
   have hs (x : pseudosphere (F × ℝ) (ℓ ^ 2)) :
       cov.scalarCurvature x - 2 * (3 / ℓ ^ 2) = 6 / ℓ ^ 2 := by

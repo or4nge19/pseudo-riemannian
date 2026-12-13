@@ -145,9 +145,9 @@ vanishes off the compact set, where `X` vanishes near every point. -/
 theorem densityIntegrable_divergence_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {X : Π x : M, TangentSpace I x} {K : Set M} (hK : IsCompact K) (hXK : ∀ x ∉ K, X x = 0)
     (hX : ∀ x ∈ K, CMDiffAt 1 (T% X) x) :
-    Manifold.DensityIntegrable I (fun x b ↦ cov.divergence X x *
+    Manifold.DensityIntegrable I (fun x ↦ cov.divergence X x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-        x b) := by
+        x) := by
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
   have : IsManifold I (0 + 1) M := by rw [zero_add]; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
@@ -165,9 +165,9 @@ omit [I.Boundaryless] in
 theorem densityIntegrable_laplacian_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    Manifold.DensityIntegrable I (fun x b ↦ cov.laplacian f x *
+    Manifold.DensityIntegrable I (fun x ↦ cov.laplacian f x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-        x b) :=
+        x) :=
   hcov.densityIntegrable_divergence_mul_volumeDensity hK
     (fun _ hx ↦ PseudoRiemannian.gradient_eq_zero_of_isClosed hK.isClosed hfK hx)
     fun x hx ↦ (hf x hx).gradient (n := 1)
@@ -180,9 +180,9 @@ theorem densityIntegral_laplacian_mul_volumeDensity_eq_zero
     (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    Manifold.densityIntegral I (fun x b ↦ cov.laplacian f x *
+    Manifold.densityIntegral I (fun x ↦ cov.laplacian f x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-        x b) = 0 :=
+        x) = 0 :=
   hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK
     (fun _ hx ↦ PseudoRiemannian.gradient_eq_zero_of_isClosed hK.isClosed hfK hx)
     fun x hx ↦ (hf x hx).gradient (n := 1)
@@ -203,12 +203,9 @@ theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity
     {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) {f : M → ℝ}
     (hf : ∀ x ∈ K, ContinuousAt f x) :
-    Manifold.densityIntegral I (fun x b ↦ ψ x * (cov.laplacian φ x - f x) * dvol x b) =
-      -Manifold.densityIntegral I (fun x b ↦
-        (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) * dvol x b) := by
-  have hlaw (g : M → ℝ) :
-      ∀ x (L : E →L[ℝ] E) b, g x * dvol x (⇑L ∘ b) = |L.det| • (g x * dvol x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
+    Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.laplacian φ x - f x)) • dvol x) =
+      -Manifold.densityIntegral I (fun x ↦
+        (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) • dvol x) := by
   have hXK : ∀ x ∉ K, (ψ • gradient I φ) x = 0 := fun x hx ↦ by
     rw [Pi.smul_apply', hψK x hx, zero_smul]
   have hX : ∀ x ∈ K, CMDiffAt 1 (T% (ψ • gradient I φ)) x := fun x hx ↦
@@ -226,15 +223,16 @@ theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity
     fun x hx ↦ by
     rw [gradient_eq_zero_of_isClosed hK.isClosed hψK hx, pseudoInner_zero_right,
       hψK x hx, mul_zero, add_zero]
-  obtain ⟨-, h⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _) (hlaw _)
+  obtain ⟨-, h⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I
     (hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hXK hX)
     (Manifold.densityIntegrable_mul_volumeDensity (n := k + 1) I hK hcK hc
       fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)
   rw [hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK hXK hX, zero_sub] at h
   rw [← h]
   congr 1
-  funext x b
-  rw [Pi.sub_apply, Pi.sub_apply]
+  funext x
+  ext b
+  simp only [Pi.sub_apply, Module.Density.sub_apply, Module.Density.smul_apply, smul_eq_mul]
   by_cases hx : x ∈ K
   · rw [hdiv x hx]
     ring
@@ -248,9 +246,9 @@ the points of `K`, `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, in eve
 theorem densityIntegral_mul_laplacian_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
-    Manifold.densityIntegral I (fun x b ↦ ψ x * cov.laplacian φ x * dvol x b) =
-      -Manifold.densityIntegral I (fun x b ↦
-        pseudoInner ℝ (gradient I φ x) (gradient I ψ x) * dvol x b) := by
+    Manifold.densityIntegral I (fun x ↦ (ψ x * cov.laplacian φ x) • dvol x) =
+      -Manifold.densityIntegral I (fun x ↦
+        pseudoInner ℝ (gradient I φ x) (gradient I ψ x) • dvol x) := by
   simpa using hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK
     (f := 0) fun _ _ ↦ continuousAt_const
 
@@ -276,11 +274,10 @@ omit [I.Boundaryless] in
 theorem densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity
     (hcov : cov.IsPseudoLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h)) :
-    Manifold.DensityIntegrable I (fun x b ↦
-      cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x *
-        Manifold.volumeDensity (n := k +
-          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-          x b) :=
+    Manifold.DensityIntegrable I (fun x ↦
+      cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x •
+        Manifold.volumeDensity (n := k + 1) I
+          (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) :=
   hcov.densityIntegrable_divergence_mul_volumeDensity hK
     (fun x hx ↦ cov.sharpL_divergenceBilin_eq_zero_of_isClosed hK.isClosed hhK
       ((hh x).mdifferentiableAt (by norm_num)) hx)
@@ -294,11 +291,10 @@ off the compact set. -/
 theorem densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero
     (hcov : cov.IsPseudoLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h)) :
-    Manifold.densityIntegral I (fun x b ↦
-      cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x *
-        Manifold.volumeDensity (n := k +
-          1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-          x b) = 0 :=
+    Manifold.densityIntegral I (fun x ↦
+      cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x •
+        Manifold.volumeDensity (n := k + 1) I
+          (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) = 0 :=
   hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK
     (fun x hx ↦ cov.sharpL_divergenceBilin_eq_zero_of_isClosed hK.isClosed hhK
       ((hh x).mdifferentiableAt (by norm_num)) hx)
@@ -359,11 +355,6 @@ theorem eq_zero_of_eq_lieDerivativeMetric [CompactSpace M] (hcov : cov.IsPseudoL
   have : BorelSpace E := ⟨rfl⟩
   have hint := hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero (k := k) isCompact_univ
     (X := Y) (fun x hx ↦ (hx (mem_univ x)).elim) fun x _ ↦ hYc x
-  have hρlaw : ∀ x (L : E →L[ℝ] E) b, cov.divergence Y x * Manifold.volumeDensity (n := k + 1) I
-      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x (⇑L ∘ b) = |L.det| •
-        (cov.divergence Y x * Manifold.volumeDensity (n := k + 1) I
-          (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
   have : IsManifold I (0 + 1) M := by rw [zero_add]; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
@@ -378,17 +369,20 @@ theorem eq_zero_of_eq_lieDerivativeMetric [CompactSpace M] (hcov : cov.IsPseudoL
     exact mul_nonneg (by norm_num) (metricNormSq_nonneg (hpos x))
   have hi := hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) isCompact_univ
     (X := Y) (fun x hx ↦ (hx (mem_univ x)).elim) fun x _ ↦ hYc x
-  have hne0 : (fun b ↦ cov.divergence Y x₀ * Manifold.volumeDensity (n := k + 1) I
-      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x₀ b) ≠ 0 := by
+  have hne0 : cov.divergence Y x₀ • Manifold.volumeDensity (n := k + 1) I
+      (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x₀ ≠ 0 := by
     intro h0
-    have h1 := congrFun h0 (finBasisOfFinrankEq ℝ E hk)
+    have h1 : cov.divergence Y x₀ * Manifold.volumeDensity (n := k + 1) I
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x₀
+          (finBasisOfFinrankEq ℝ E hk) = 0 :=
+      DFunLike.congr_fun h0 ⇑(finBasisOfFinrankEq ℝ E hk)
     rcases mul_eq_zero.1 h1 with h2 | h2
     · rw [hdivY] at h2
       exact (mul_pos (by norm_num) (metricNormSq_pos (hpos x₀) hx₀)).ne' h2
     · exact (Manifold.volumeDensity_ne_zero_iff I _ x₀ _).2
         ⟨(finBasisOfFinrankEq ℝ E hk).linearIndependent, fun v hv ↦
           PseudoInnerProductSpace.pseudoInner_nondegenerate v hv⟩ h2
-  have hpos' := Manifold.densityIntegral_pos I hρlaw hi
+  have hpos' := Manifold.densityIntegral_pos I hi
     (fun x b ↦ mul_nonneg (hnn x) (Manifold.volumeDensity_nonneg I _ x b)) hne0
     (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I (hcont x₀)
       (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt)

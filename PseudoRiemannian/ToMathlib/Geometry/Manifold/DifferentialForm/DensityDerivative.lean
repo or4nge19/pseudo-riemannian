@@ -16,11 +16,15 @@ parameter: for a family `ρ s` of densities with dominated increments and a poin
 `ρ'` at `s₀`, `d/ds ∫ ρ s = ∫ ρ'` at `s₀`. It also proves that continuous functions of compact
 support are integrable against the volume density of a continuous field of bilinear forms.
 
+## Main definitions
+
+* `Module.Density.deriv`: the derivative of a one-parameter family of densities, a density.
+
 ## Main statements
 
 * `Manifold.densityIntegral_const_smul`: `∫ c • ρ = c • ∫ ρ`.
 * `Manifold.apply_eq_abs_det_smul_apply_finBasis`,
-  `Manifold.exists_forall_apply_eq_smul_chartDensity`: a density with the `|det|` law is read on
+  `Manifold.exists_forall_apply_eq_smul_chartDensity`: a density is read on
   any frame from the model basis, and from the chart frame in any chart, with a factor independent
   of the density.
 * `Manifold.densityIntegrable_mul_volumeDensity`: on a Hausdorff manifold, a function of compact
@@ -53,6 +57,30 @@ open scoped Manifold Topology
 
 public section
 
+section Family
+
+variable {K 𝕜 V W ι : Type*} [CommRing K] [NontriviallyNormedField 𝕜] {χ : MulChar K 𝕜}
+  [AddCommGroup V] [Module K V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+
+/-- The derivative at `s₀` of a one-parameter family of densities, read frame by frame: a density,
+since `d/ds` commutes with the scaling by `χ (det L)` (`deriv_fun_const_smul_field`). Where a
+frame reading is not differentiable it is `0`, as `deriv`. -/
+@[expose] noncomputable def Module.Density.deriv (ρ : 𝕜 → Module.Density χ V W ι) (s₀ : 𝕜) :
+    Module.Density χ V W ι where
+  toFun b := _root_.deriv (fun s ↦ ρ s b) s₀
+  map_comp' L b := by
+    simp only [Module.Density.map_comp]
+    exact deriv_fun_const_smul_field _ _
+  map_eq_zero_of_not_basis' b hb := by
+    simp only [Module.Density.map_eq_zero_of_not_basis _ hb, deriv_const]
+
+@[simp]
+theorem Module.Density.deriv_apply (ρ : 𝕜 → Module.Density χ V W ι) (s₀ : 𝕜) (b : ι → V) :
+    Module.Density.deriv ρ s₀ b = _root_.deriv (fun s ↦ ρ s b) s₀ :=
+  rfl
+
+end Family
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
@@ -62,7 +90,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-! ### Homogeneity -/
 
 /-- A scalar multiple of an integrable density is integrable: the same chart partition serves. -/
-theorem Manifold.DensityIntegrable.const_smul {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
+theorem Manifold.DensityIntegrable.const_smul
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ) (c : ℝ) : Manifold.DensityIntegrable I (c • ρ) := by
   obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi
   refine ⟨(s, P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h]))
@@ -71,21 +100,19 @@ theorem Manifold.DensityIntegrable.const_smul {ρ : Π x : M, (Fin n → Tangent
   rw [← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ fun y ↦ (norm_smul c (Manifold.chartDensity I ρ x y)).symm)
 
-/-- The density integral is homogeneous: `∫ c • ρ = c • ∫ ρ` for a density with the `|det|` law.
+/-- The density integral is homogeneous: `∫ c • ρ = c • ∫ ρ` for a density.
 Off integrability both sides vanish. -/
-theorem Manifold.densityIntegral_const_smul {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (c : ℝ) :
+theorem Manifold.densityIntegral_const_smul
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (c : ℝ) :
     Manifold.densityIntegral I (c • ρ) = c • Manifold.densityIntegral I ρ := by
   rcases eq_or_ne c 0 with rfl | hc
   · rw [zero_smul, zero_smul, Manifold.densityIntegral_zero]
   by_cases hi : Manifold.DensityIntegrable I ρ
   · obtain ⟨⟨s, P⟩, hP, -, -⟩ := id hi
-    have hcρ : ∀ x (L : E →L[ℝ] E) b, (c • ρ) x (⇑L ∘ b) = |L.det| • (c • ρ) x b :=
-      fun x L b ↦ (congrArg (c • ·) (hρ x L b)).trans (smul_comm c |L.det| (ρ x b))
     have hPc : Manifold.IsChartPartition I s P {x | (c • ρ) x ≠ 0} :=
       hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h])) (fun _ ↦ by simp)
-    rw [Manifold.densityIntegral_eq_tsum I hcρ (hi.const_smul I c) hPc,
-      Manifold.densityIntegral_eq_tsum I hρ hi hP, ← tsum_const_smul'']
+    rw [Manifold.densityIntegral_eq_tsum I (hi.const_smul I c) hPc,
+      Manifold.densityIntegral_eq_tsum I hi hP, ← tsum_const_smul'']
     refine tsum_congr fun x ↦ ?_
     rw [← integral_smul]
     rfl
@@ -97,12 +124,11 @@ theorem Manifold.densityIntegral_const_smul {ρ : Π x : M, (Fin n → TangentSp
 /-! ### Reading a density on the model basis -/
 
 omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] in
-/-- With the `|det|` law, `ρ x b = |det L| • ρ x e` for the linear map `L` sending the model basis
-`e` to the frame `b`. -/
+/-- A density reads `ρ x b = |det L| • ρ x e` for the linear map `L` sending the model basis `e` to
+the frame `b`. -/
 theorem Manifold.apply_eq_abs_det_smul_apply_finBasis
-    {ρ : Π x : M, (Fin n → TangentSpace I x) → W}
-    (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) (x : M)
-    (b : Fin n → E) :
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (x : M)
+    (b : Fin n → TangentSpace I x) :
     ρ x b = |(LinearMap.toContinuousLinearMap
         ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).constr ℝ b)).det| •
       ρ x (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) := by
@@ -110,17 +136,16 @@ theorem Manifold.apply_eq_abs_det_smul_apply_finBasis
       ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).constr ℝ b)) ∘
         ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) = b :=
     funext fun i ↦ by simp
-  exact (congrArg (ρ x) hb).symm.trans (hρ x _ _)
+  exact (congrArg (ρ x) hb).symm.trans ((ρ x).map_comp_continuousLinearMap _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- At a point `x` of the chart at `x₀`, every frame `b` is `L ∘ c` for the chart frame `c`, so
-`ρ x b` is `|det L|` times the chart density of `ρ` at the chart image of `x`, for every density
-with the `|det|` law, with `L` depending only on `x` and `b`. -/
+`ρ x b` is `|det L|` times the chart density of `ρ` at the chart image of `x`, for every density,
+with `L` depending only on `x` and `b`. -/
 theorem Manifold.exists_forall_apply_eq_smul_chartDensity {x₀ x : M}
-    (hx : x ∈ (extChartAt I x₀).source) (b : Fin n → E) :
-    ∃ r : ℝ, 0 ≤ r ∧ ∀ ρ : Π x : M, (Fin n → TangentSpace I x) → W,
-      (∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b) →
-        ρ x b = r • Manifold.chartDensity I ρ x₀ (extChartAt I x₀ x) := by
+    (hx : x ∈ (extChartAt I x₀).source) (b : Fin n → TangentSpace I x) :
+    ∃ r : ℝ, 0 ≤ r ∧ ∀ ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n),
+      ρ x b = r • Manifold.chartDensity I ρ x₀ (extChartAt I x₀ x) := by
   set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
   set T := tangentCoordChange I x₀ x x
   set T' := tangentCoordChange I x x₀ x
@@ -129,10 +154,12 @@ theorem Manifold.exists_forall_apply_eq_smul_chartDensity {x₀ x : M}
     (tangentCoordChange_comp ⟨⟨hx, mem_extChartAt_source x⟩, hx⟩).trans
       (tangentCoordChange_self hx)
   have hb : ⇑(B.comp T') ∘ (⇑T ∘ ⇑e) = b := funext fun i ↦ by
-    simp [B, hTT]
-  refine ⟨|(B.comp T').det|, abs_nonneg _, fun ρ hρ ↦ ?_⟩
+    simp only [B, comp_apply, ContinuousLinearMap.comp_apply, hTT,
+      LinearMap.coe_toContinuousLinearMap']
+    exact e.constr_basis ℝ b i
+  refine ⟨|(B.comp T').det|, abs_nonneg _, fun ρ ↦ ?_⟩
   have h1 : ρ x b = |(B.comp T').det| • ρ x (⇑T ∘ ⇑e) :=
-    (congrArg (ρ x) hb).symm.trans (hρ x _ _)
+    (congrArg (ρ x) hb).symm.trans ((ρ x).map_comp_continuousLinearMap _ _)
   rw [h1]
   unfold Manifold.chartDensity
   rw [(extChartAt I x₀).left_inv hx]
@@ -148,7 +175,7 @@ theorem Manifold.continuousWithinAt_chartDensity_mul_volumeDensity {f : M → �
     (hg : ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (fun y ↦ Bundle.TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ) y (g y)) x) :
     ContinuousWithinAt (Manifold.chartDensity I
-      (fun y b ↦ f y * Manifold.volumeDensity (n := n) I g y b) x) (range I)
+      (fun y ↦ f y • Manifold.volumeDensity (n := n) I g y) x) (range I)
       (extChartAt I x x) := by
   have hs : ContinuousWithinAt (extChartAt I x).symm (range I) (extChartAt I x x) :=
     ((continuousOn_extChartAt_symm x).continuousWithinAt (mem_extChartAt_target x)
@@ -165,10 +192,9 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
     {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0) (hf : ∀ x ∈ K, ContinuousAt f x)
     (hg : ∀ x ∈ K, ContMDiffAt I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (fun y ↦ Bundle.TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ) y (g y)) x) :
-    Manifold.DensityIntegrable I (fun y b ↦ f y * Manifold.volumeDensity (n := n) I g y b) :=
-  Manifold.densityIntegrable_of_continuousWithinAt I
-    (fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm])
-    hK (fun x hx ↦ funext fun b ↦ by rw [hfK x hx, zero_mul]; rfl)
+    Manifold.DensityIntegrable I (fun y ↦ f y • Manifold.volumeDensity (n := n) I g y) :=
+  Manifold.densityIntegrable_of_continuousWithinAt I hK
+    (fun x hx ↦ by rw [hfK x hx]; exact zero_smul ℝ _)
     fun x hx ↦ Manifold.continuousWithinAt_chartDensity_mul_volumeDensity I (hf x hx) (hg x hx)
 
 /-! ### Integrability under domination -/
@@ -176,7 +202,8 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 omit [NormedSpace ℝ W] in
 /-- A density measurable in every chart and dominated by an integrable one is integrable, on the
 chart partition of the dominating density. -/
-theorem Manifold.DensityIntegrable.of_norm_le {ρ ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W}
+theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
+    {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
     (hm : ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)
       ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar.restrict
@@ -191,7 +218,7 @@ theorem Manifold.DensityIntegrable.of_norm_le {ρ ρ₀ : Π x : M, (Fin n → T
     Integrable.mono' ((hint x hx).norm.const_mul C)
       ((hm x).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
       (Eventually.of_forall fun _ ↦ hdom _ _)
-  refine ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (funext (hz x h0))) (N := ∅)
+  refine ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (Module.Density.ext (hz x h0))) (N := ∅)
     (fun _ ↦ by simp), hint', Summable.of_nonneg_of_le
       (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _) (fun x ↦ ?_) (hsum.mul_left C)⟩
   rw [← integral_const_mul]
@@ -204,10 +231,8 @@ theorem Manifold.DensityIntegrable.of_norm_le {ρ ρ₀ : Π x : M, (Fin n → T
 integrable and, along every sequence tending to `s₀` from either side, the slopes of `∫ ρ s` tend
 to `∫ ρ'`: the slopes are densities dominated by `C ‖ρ₀‖` that converge to `ρ'`. -/
 theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
-    {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b)
-    (hρ' : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b)
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {ρ' ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {s₀ : ℝ}
     (hi : ∀ᶠ s in 𝓝 s₀, Manifold.DensityIntegrable I (ρ s))
     (hρ₀ : Manifold.DensityIntegrable I ρ₀) {C : ℝ}
     (hdom : ∀ᶠ s in 𝓝 s₀, ∀ x b, ‖ρ s x b - ρ s₀ x b‖ ≤ C * |s - s₀| * ‖ρ₀ x b‖)
@@ -218,11 +243,8 @@ theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
     Manifold.DensityIntegrable I ρ' ∧
       Tendsto (fun m ↦ slope (fun s ↦ Manifold.densityIntegral I (ρ s)) s₀ (u m)) atTop
         (𝓝 (Manifold.densityIntegral I ρ')) := by
-  set q : ℝ → Π x : M, (Fin n → TangentSpace I x) → W := fun s ↦ (s - s₀)⁻¹ • (ρ s - ρ s₀)
-  have hlaw : ∀ s x (L : E →L[ℝ] E) b, (ρ s - ρ s₀) x (⇑L ∘ b) = |L.det| • (ρ s - ρ s₀) x b :=
-    fun s x L b ↦ (congrArg₂ (· - ·) (hρ s x L b) (hρ s₀ x L b)).trans (smul_sub _ _ _).symm
-  have hq : ∀ s x (L : E →L[ℝ] E) b, q s x (⇑L ∘ b) = |L.det| • q s x b :=
-    fun s x L b ↦ (congrArg ((s - s₀)⁻¹ • ·) (hlaw s x L b)).trans (smul_comm _ _ _)
+  set q : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
+    fun s ↦ (s - s₀)⁻¹ • (ρ s - ρ s₀)
   have hi₀ : Manifold.DensityIntegrable I (ρ s₀) := hi.self_of_nhds
   -- On the good set: the slope of the integral is the integral of the slope density.
   set S : Set ℝ := {s | Manifold.DensityIntegrable I (ρ s) ∧
@@ -232,14 +254,14 @@ theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
     rw [inter_comm]
     exact inter_mem_nhdsWithin _ (hi.and hdom)
   have hqi : ∀ s ∈ S, Manifold.DensityIntegrable I (q s) := fun s hs ↦
-    ((Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hρ s) (hρ s₀) hs.1.1 hi₀).1
-      ).const_smul I _
+    ((Manifold.densityIntegrable_sub_and_densityIntegral_sub I hs.1.1 hi₀).1).const_smul I _
   have hqint : ∀ s ∈ S, Manifold.densityIntegral I (q s) =
       slope (fun s ↦ Manifold.densityIntegral I (ρ s)) s₀ s := fun s hs ↦ by
-    rw [slope_def_module, Manifold.densityIntegral_const_smul I (hlaw s),
-      (Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hρ s) (hρ s₀) hs.1.1 hi₀).2]
+    rw [slope_def_module, Manifold.densityIntegral_const_smul I,
+      (Manifold.densityIntegrable_sub_and_densityIntegral_sub I hs.1.1 hi₀).2]
   have hqb : ∀ s ∈ S, ∀ x b, ‖q s x b‖ ≤ C * ‖ρ₀ x b‖ := fun s hs x b ↦ by
-    simp only [q, Pi.smul_apply, Pi.sub_apply, norm_smul, norm_inv, Real.norm_eq_abs]
+    simp only [q, Pi.smul_apply, Pi.sub_apply, Module.Density.smul_apply,
+      Module.Density.sub_apply, norm_smul, norm_inv, Real.norm_eq_abs]
     rw [inv_mul_le_iff₀ (abs_pos.2 (sub_ne_zero.2 hs.2))]
     linarith [hs.1.2 x b, mul_comm C |s - s₀|, mul_assoc (|s - s₀|) C ‖ρ₀ x b‖,
       mul_assoc C |s - s₀| ‖ρ₀ x b‖]
@@ -249,21 +271,19 @@ theorem Manifold.densityIntegrable_and_tendsto_slope_densityIntegral
   have hv : ∀ m, v m ∈ S := fun m ↦ hm₀ _ (Nat.le_add_left _ _)
   have hvt : Tendsto v atTop (𝓝[≠] s₀) := (tendsto_add_atTop_iff_nat m₀).2 hu
   obtain ⟨hint, hlim⟩ := Manifold.densityIntegrable_and_tendsto_densityIntegral I
-    (ρ := fun m ↦ q (v m)) (fun m ↦ hq (v m)) hρ' (fun m ↦ hqi _ (hv m)) hρ₀
+    (ρ := fun m ↦ q (v m)) (fun m ↦ hqi _ (hv m)) hρ₀
     (fun m ↦ hqb _ (hv m)) hN fun x hx b ↦
       ((hasDerivAt_iff_tendsto_slope.1 (hderiv x hx b)).comp hvt).congr fun m ↦ by
-        simp [q, slope_def_module]
+        simp [q, slope_def_module, Module.Density.smul_apply, Module.Density.sub_apply]
   exact ⟨hint, (tendsto_add_atTop_iff_nat m₀).1 (hlim.congr fun m ↦ hqint _ (hv m))⟩
 
-/-- Differentiation under the density integral: densities `ρ s` with the `|det|` law, integrable
+/-- Differentiation under the density integral: densities `ρ s`, integrable
 for `s` near `s₀`, whose increments are dominated, `‖ρ s - ρ s₀‖ ≤ C |s - s₀| ‖ρ₀‖` with `ρ₀`
 integrable, and which have pointwise derivative `ρ'` at `s₀` off a chart-null set, have an
 integrable derivative density, and `d/ds ∫ ρ s = ∫ ρ'` at `s₀`. -/
 theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
-    {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b)
-    (hρ' : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b)
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {ρ' ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {s₀ : ℝ}
     (hi : ∀ᶠ s in 𝓝 s₀, Manifold.DensityIntegrable I (ρ s))
     (hρ₀ : Manifold.DensityIntegrable I ρ₀) {C : ℝ}
     (hdom : ∀ᶠ s in 𝓝 s₀, ∀ x b, ‖ρ s x b - ρ s₀ x b‖ ≤ C * |s - s₀| * ‖ρ₀ x b‖)
@@ -274,9 +294,9 @@ theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral
       HasDerivAt (fun s ↦ Manifold.densityIntegral I (ρ s))
         (Manifold.densityIntegral I ρ') s₀ := by
   obtain ⟨u, hu⟩ := exists_seq_tendsto (𝓝[≠] s₀)
-  exact ⟨(Manifold.densityIntegrable_and_tendsto_slope_densityIntegral I hρ hρ' hi hρ₀ hdom hN
+  exact ⟨(Manifold.densityIntegrable_and_tendsto_slope_densityIntegral I hi hρ₀ hdom hN
     hderiv hu).1, hasDerivAt_iff_tendsto_slope.2 (tendsto_iff_seq_tendsto.2 fun _ hu ↦
-      (Manifold.densityIntegrable_and_tendsto_slope_densityIntegral I hρ hρ' hi hρ₀ hdom hN
+      (Manifold.densityIntegrable_and_tendsto_slope_densityIntegral I hi hρ₀ hdom hN
         hderiv hu).2)⟩
 
 /-- Differentiation under the density integral, as
@@ -284,10 +304,8 @@ theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral
 weakened to measurability in every chart near `s₀` and integrability at `s₀`, the hypotheses of
 `hasDerivAt_integral_of_dominated_loc_of_lip`: the domination makes `ρ s - ρ s₀` integrable. -/
 theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyMeasurable
-    {ρ : ℝ → Π x : M, (Fin n → TangentSpace I x) → W}
-    {ρ' ρ₀ : Π x : M, (Fin n → TangentSpace I x) → W} {s₀ : ℝ}
-    (hρ : ∀ s x (L : E →L[ℝ] E) b, ρ s x (⇑L ∘ b) = |L.det| • ρ s x b)
-    (hρ' : ∀ x (L : E →L[ℝ] E) b, ρ' x (⇑L ∘ b) = |L.det| • ρ' x b)
+    {ρ : ℝ → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {ρ' ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {s₀ : ℝ}
     (hm : ∀ᶠ s in 𝓝 s₀, ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I (ρ s) x₀)
       ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar.restrict
         (extChartAt I x₀).target))
@@ -299,11 +317,10 @@ theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyM
     Manifold.DensityIntegrable I ρ' ∧
       HasDerivAt (fun s ↦ Manifold.densityIntegral I (ρ s))
         (Manifold.densityIntegral I ρ') s₀ :=
-  Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I hρ hρ'
+  Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
     ((hm.and hdom).mono fun s hs ↦ by
       rw [← sub_add_cancel (ρ s) (ρ s₀)]
       exact (Manifold.densityIntegrable_add_and_densityIntegral_add I
-        (fun x L b ↦ (congrArg₂ (· - ·) (hρ s x L b) (hρ s₀ x L b)).trans (smul_sub _ _ _).symm)
-        (hρ s₀) (hρ₀.of_norm_le I (ρ := ρ s - ρ s₀) (fun x₀ ↦ (hs.1 x₀).sub (hm.self_of_nhds x₀))
+        (hρ₀.of_norm_le I (ρ := ρ s - ρ s₀) (fun x₀ ↦ (hs.1 x₀).sub (hm.self_of_nhds x₀))
           hs.2) hi₀).1)
     hρ₀ hdom hN hderiv

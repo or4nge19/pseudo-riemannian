@@ -167,6 +167,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.Gre
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpEmbedding
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
@@ -241,6 +242,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace

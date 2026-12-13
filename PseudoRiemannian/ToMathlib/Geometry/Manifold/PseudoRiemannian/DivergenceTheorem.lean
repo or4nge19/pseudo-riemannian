@@ -79,7 +79,8 @@ theorem chartDensity_volumeDensity_pseudoInnerSL (hz : z ∈ (extChartAt I x₀)
         (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
   have hy : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
     simpa using (extChartAt I x₀).map_target hz
-  simp only [Manifold.chartDensity, Manifold.volumeDensity, metricInChart_apply_of_mem_target hz,
+  simp only [Manifold.chartDensity, Manifold.volumeDensity_apply,
+    metricInChart_apply_of_mem_target hz,
     TangentBundle.symmL_trivializationAt_eq_core hy]
   congr 3
 
@@ -125,8 +126,8 @@ theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsPseudoLeviCivitaC
           (Manifold.volumeDensity (n := k + 1) I fun y ↦
             PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) y o') (X y))
           y (o y)) x =
-      fun b ↦ cov.divergence X x * Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b := by
+      cov.divergence X x • Manifold.volumeDensity (n := k + 1) I (fun y ↦
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x := by
   set g : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ := fun y ↦
     PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)
   set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)
@@ -137,10 +138,7 @@ theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsPseudoLeviCivitaC
     ).differentiableWithinAt one_ne_zero
   have hμx : Manifold.volumeDensity (n := k + 1) I g x e ≠ 0 :=
     (Manifold.volumeDensity_ne_zero_iff I g x e).2 ⟨e.linearIndependent, hnd⟩
-  rw [DifferentialForm.orientedDensity_divergence_eq_div_smul I (Manifold.volumeDensity_comp I g)
-    o hμd hX hμx]
-  funext b
-  rw [smul_eq_mul]
+  rw [DifferentialForm.orientedDensity_divergence_eq_div_smul I o hμd hX hμx]
   congr 1
   have hev : Manifold.chartDensity I (Manifold.volumeDensity (n := k + 1) I g) x
       =ᶠ[𝓝 (extChartAt I x x)]
@@ -176,9 +174,9 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_zero
     (hcov : cov.IsPseudoLeviCivitaConnection)
     {K : Set M} (hK : IsCompact K) (hXK : ∀ x ∉ K, X x = 0)
     (hX : ∀ x ∈ K, CMDiffAt 1 (T% X) x) :
-    Manifold.densityIntegral I (fun x b ↦ cov.divergence X x *
+    Manifold.densityIntegral I (fun x ↦ cov.divergence X x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) = 0 := by
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) = 0 := by
   have hXd (x : M) : MDiffAt (T% X) x := by
     by_cases hx : x ∈ K
     · exact (hX x hx).mdifferentiableAt one_ne_zero
@@ -229,9 +227,9 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_flux
         (DifferentialForm.ofDensity I (Manifold.volumeDensity (n := k + 1) I fun y ↦
           PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x (ĩ y (o₀ y)))
         (X x)) y)) :
-    Manifold.densityIntegral I (fun x b ↦ if x ∈ A then cov.divergence X x *
+    Manifold.densityIntegral I (fun x ↦ if x ∈ A then cov.divergence X x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦
-        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b else 0) =
+        PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x else 0) =
       Manifold.densityIntegral I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
         DifferentialForm.pullback I₀ I f (fun x ↦ curryLeft (E := E) (F := ℝ)
           (DifferentialForm.ofDensity I (Manifold.volumeDensity (n := k + 1) I fun y ↦
@@ -245,8 +243,7 @@ theorem densityIntegral_divergence_mul_volumeDensity_eq_flux
       filter_upwards [hK.isOpen_compl.mem_nhds hxK] with y hy
       rw [hXK y hy]
       rfl
-  exact DifferentialForm.densityIntegral_smul_eq_flux_of_divergence I hK
-    (Manifold.volumeDensity_comp I _) hXK hA hc hZ hX
+  exact DifferentialForm.densityIntegral_smul_eq_flux_of_divergence I hK hXK hA hc hZ hX
     (fun _ _ ↦ Manifold.contDiffWithinAt_chartDensity_volumeDensity I
       (contMDiff_pseudoInnerSL I 1 E (TangentSpace I : M → Type _)).contMDiffAt
       fun v hv ↦ PseudoInnerProductSpace.pseudoInner_nondegenerate v hv)
