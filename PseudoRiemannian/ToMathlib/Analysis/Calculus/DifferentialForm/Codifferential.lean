@@ -31,8 +31,8 @@ formal adjoint of `d`: see `SchwartzMap.integral_metricPairing_extDeriv_eq`.
 ## Main definitions
 
 * `ContinuousAlternatingMap.traceCurryLeft`: the metric contraction `g^{ab} ι_{eₐ} f(e_b)` of a
-  linear map `f` into `(n+1)`-forms; `traceCurryLeftL` and `traceCurryLeftCLM` bundle it as a
-  continuous map linear over the scalars of the values.
+  linear map `f` into `(n+1)`-forms; `traceCurryLeftCLM` bundles it as a continuous map linear
+  over the scalars of the values.
 * `codifferentialWithin`, `codifferential`: the codifferential within a set and at a point.
 
 ## Main statements
@@ -148,21 +148,6 @@ theorem traceCurryLeft_sub (f g : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
     traceCurryLeft (f - g) = traceCurryLeft f - traceCurryLeft g := by
   simp only [traceCurryLeft, ContinuousLinearMap.comp_sub, map_sub]
 
-variable (E F n) in
-/-- `traceCurryLeft` as a real continuous linear map. -/
-def traceCurryLeftL : (E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) →L[ℝ] E [⋀^Fin n]→L[ℝ] F where
-  toFun := traceCurryLeft
-  map_add' := traceCurryLeft_add
-  map_smul' := traceCurryLeft_smul
-  cont := (metricContractionCLM ℝ E (E [⋀^Fin n]→L[ℝ] F)).continuous.comp
-    (ContinuousLinearMap.compL ℝ E _ _
-      (curryLeftLI (𝕜 := ℝ) (E := E) (F := F) (n := n)).toContinuousLinearMap).continuous
-
-@[simp]
-theorem traceCurryLeftL_apply (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
-    traceCurryLeftL E F n f = traceCurryLeft f :=
-  rfl
-
 variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
 
 variable (E F n) in
@@ -180,19 +165,19 @@ theorem traceCurryLeftCLM_apply (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F)
     traceCurryLeftCLM E F n 𝕜 f = traceCurryLeft f :=
   rfl
 
-/-- `traceCurryLeft` of `traceCurryLeftL ∘ f` vanishes for a symmetric bilinear `f`: the
+/-- `traceCurryLeft` of `traceCurryLeftCLM ∘ f` vanishes for a symmetric bilinear `f`: the
 contraction pairs the antisymmetric `ι_u ι_v` with the symmetric `f(u, v)`. -/
-theorem traceCurryLeft_traceCurryLeftL_comp_of_symmetric
+theorem traceCurryLeft_traceCurryLeftCLM_comp_of_symmetric
     {f : E →L[ℝ] E →L[ℝ] E [⋀^Fin (n + 2)]→L[ℝ] F} (hf : ∀ u v, f u v = f v u) :
-    traceCurryLeft (traceCurryLeftL E F (n + 1) ∘L f) = 0 := by
+    traceCurryLeft (traceCurryLeftCLM E F (n + 1) ℝ ∘L f) = 0 := by
   set b := Module.finBasis ℝ E
   set d := metricForm.dualBasis (V := E) toBilinForm_nondegenerate b with hd
   set T : Fin (finrank ℝ E) → Fin (finrank ℝ E) → E [⋀^Fin n]→L[ℝ] F :=
     fun i j ↦ ((f (b i) (b j)).curryLeft (d j)).curryLeft (d i) with hT
-  have hexp : traceCurryLeft (traceCurryLeftL E F (n + 1) ∘L f) = ∑ i, ∑ j, T i j := by
+  have hexp : traceCurryLeft (traceCurryLeftCLM E F (n + 1) ℝ ∘L f) = ∑ i, ∑ j, T i j := by
     rw [traceCurryLeft_eq_sum b]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [ContinuousLinearMap.comp_apply, traceCurryLeftL_apply, traceCurryLeft_eq_sum b]
+    rw [ContinuousLinearMap.comp_apply, traceCurryLeftCLM_apply, traceCurryLeft_eq_sum b]
     ext v
     simp only [hT, ← hd, curryLeft_apply_apply, ContinuousAlternatingMap.sum_apply]
   have hanti (i j : Fin (finrank ℝ E)) : T j i = -T i j := by
@@ -493,11 +478,11 @@ derivative within `s`, when the first derivative is differentiable. -/
 theorem fderivWithin_codifferentialWithin
     (hω : DifferentiableWithinAt ℝ (fderivWithin ℝ ω s) s x) (hs : UniqueDiffWithinAt ℝ s x) :
     fderivWithin ℝ (codifferentialWithin ω s) s x =
-      -(traceCurryLeftL E F n ∘L fderivWithin ℝ (fderivWithin ℝ ω s) s x) := by
-  have h := (HasFDerivAt.comp_hasFDerivWithinAt (𝕜 := ℝ) (g := traceCurryLeftL E F n)
-    (f := fderivWithin ℝ ω s) x (traceCurryLeftL E F n).hasFDerivAt hω.hasFDerivWithinAt).neg
+      -(traceCurryLeftCLM E F n ℝ ∘L fderivWithin ℝ (fderivWithin ℝ ω s) s x) := by
+  have h := (HasFDerivAt.comp_hasFDerivWithinAt (𝕜 := ℝ) (g := traceCurryLeftCLM E F n ℝ)
+    (f := fderivWithin ℝ ω s) x (traceCurryLeftCLM E F n ℝ).hasFDerivAt hω.hasFDerivWithinAt).neg
   have heq : codifferentialWithin ω s =
-      fun y ↦ -(⇑(traceCurryLeftL E F n) ∘ fderivWithin ℝ ω s) y :=
+      fun y ↦ -(⇑(traceCurryLeftCLM E F n ℝ) ∘ fderivWithin ℝ ω s) y :=
     rfl
   rw [heq]
   exact h.fderivWithin hs
@@ -514,7 +499,7 @@ theorem codifferentialWithin_codifferentialWithin_apply
       one_ne_zero
   rw [codifferentialWithin, fderivWithin_codifferentialWithin hd (hs x h'x), traceCurryLeft_neg,
     neg_neg]
-  exact traceCurryLeft_traceCurryLeftL_comp_of_symmetric
+  exact traceCurryLeft_traceCurryLeftCLM_comp_of_symmetric
     (hω.isSymmSndFDerivWithinAt hr' hs hx h'x)
 
 /-- **`δ ∘ δ = 0` within a set**, on the points of `s` in the closure of its interior. -/

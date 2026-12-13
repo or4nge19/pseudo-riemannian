@@ -161,32 +161,6 @@ theorem metricContraction_compr₂_smul {S : Type*} [Monoid S] [DistribMulAction
       c • metricContraction h :=
   (map_metricContraction (DistribSMul.toLinearMap ℝ W c) h).symm
 
-omit [FiniteDimensional ℝ V] in
-/-- An orthogonal basis has no null vector. -/
-theorem pseudoInner_self_ne_zero_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Basis ι ℝ V}
-    (hb : metricForm.IsOrthoᵢ b) (i : ι) : pseudoInner ℝ (b i) (b i) ≠ 0 := by
-  intro hi
-  refine b.ne_zero i (eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  rw [← metricForm_apply, ← b.sum_repr w, map_sum]
-  refine Finset.sum_eq_zero fun j _ ↦ ?_
-  rw [map_smul, smul_eq_mul]
-  rcases eq_or_ne i j with rfl | hij
-  · rw [metricForm_apply, hi, mul_zero]
-  · rw [hb hij, mul_zero]
-
-omit [FiniteDimensional ℝ V] in
-/-- The metric dual basis of an orthogonal basis is `bⁱ = ⟪bᵢ, bᵢ⟫⁻¹ bᵢ`. -/
-theorem dualBasis_eq_inv_smul_of_isOrthoᵢ {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {b : Basis ι ℝ V} (hb : metricForm.IsOrthoᵢ b) (i : ι) :
-    metricForm.dualBasis toBilinForm_nondegenerate b i = (pseudoInner ℝ (b i) (b i))⁻¹ • b i := by
-  refine (metricForm.dualBasis toBilinForm_nondegenerate b).ext_elem fun j ↦ ?_
-  rw [LinearMap.BilinForm.dualBasis_repr_apply, LinearMap.BilinForm.dualBasis_repr_apply,
-    LinearMap.BilinForm.apply_dualBasis_left, map_smul, LinearMap.smul_apply, smul_eq_mul]
-  rcases eq_or_ne j i with rfl | hji
-  · rw [ite_eq_left_iff.2 fun h ↦ (h rfl).elim, metricForm_apply,
-      inv_mul_cancel₀ (pseudoInner_self_ne_zero_of_isOrthoᵢ hb j)]
-  · rw [ite_eq_right_iff.2 fun h ↦ (hji h).elim, hb hji.symm, mul_zero]
-
 /-- The metric contraction in an orthogonal basis: `g^{ab} h(eₐ, e_b) = ∑ᵢ ⟪bᵢ, bᵢ⟫⁻¹ h(bᵢ, bᵢ)`.
 -/
 theorem metricContraction_eq_sum_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Basis ι ℝ V}
@@ -195,7 +169,8 @@ theorem metricContraction_eq_sum_of_isOrthoᵢ {ι : Type*} [Fintype ι] {b : Ba
   classical
   rw [metricContraction_eq_sum b]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [dualBasis_eq_inv_smul_of_isOrthoᵢ hb, map_smul]
+  rw [dualBasis_of_inner_eq_zero b (fun i j hij ↦ (metricForm_apply _ _).symm.trans (hb hij)),
+    map_smul]
 
 /-- The metric contraction in a pseudo-orthonormal basis, `⟪bᵢ, bⱼ⟫ = εᵢ δᵢⱼ` with `εᵢ = ±1`:
 `g^{ab} h(eₐ, e_b) = ∑ᵢ εᵢ h(bᵢ, bᵢ)`. -/
@@ -239,11 +214,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 theorem dualBasis_toBasis_orthonormalBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : OrthonormalBasis ι ℝ V) :
     metricForm.dualBasis toBilinForm_nondegenerate b.toBasis = b.toBasis := by
-  have hb : metricForm.IsOrthoᵢ b.toBasis := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
-    rw [metricForm_apply, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
-      b.orthonormal.inner_eq_zero hij]
+  have hb (i j : ι) (hij : i ≠ j) : pseudoInner ℝ (b.toBasis i) (b.toBasis j) = 0 := by
+    rw [pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis, b.orthonormal.inner_eq_zero hij]
   refine Basis.eq_of_apply_eq fun i ↦ ?_
-  rw [dualBasis_eq_inv_smul_of_isOrthoᵢ hb, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
+  rw [dualBasis_of_inner_eq_zero _ hb, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
     real_inner_self_eq_norm_sq, b.orthonormal.1 i, one_pow, inv_one, one_smul]
 
 /-- On a Euclidean space the metric contraction is the sum over any orthonormal basis:

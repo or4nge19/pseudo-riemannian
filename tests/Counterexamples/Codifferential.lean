@@ -132,7 +132,7 @@ def bumpForm : 𝓢(ℝ, ℝ [⋀^Fin 0]→L[ℝ] ℝ) :=
 
 theorem dualBasis_singleton (i : Fin 1) :
     metricForm.dualBasis toBilinForm_nondegenerate (Basis.singleton (Fin 1) ℝ) i = 1 := by
-  rw [dualBasis_eq_inv_smul_of_isOrthoᵢ fun i j hij ↦ (hij (Subsingleton.elim i j)).elim,
+  rw [dualBasis_of_inner_eq_zero _ fun i j hij ↦ (hij (Subsingleton.elim i j)).elim,
     Basis.singleton_apply, pseudoInner_eq_inner]
   norm_num
 
