@@ -261,6 +261,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Eins
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalarAction
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EnergyCondition
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FinrankOne
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FirstIntegrals
@@ -316,6 +317,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quad
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric.SphereAngle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric.TransverseTraceless
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ScalarCurvatureAdjoint
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ScreenCurvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SpaceForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy.DustPropagation
@@ -347,6 +349,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDif
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Parallel
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.ParallelTransport
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Reparametrization
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Smooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Transport
