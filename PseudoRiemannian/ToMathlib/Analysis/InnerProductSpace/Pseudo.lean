@@ -278,7 +278,8 @@ lemma surjective_pseudoInnerSL :
   let e := LinearEquiv.ofInjective φ injective_pseudoInnerSL
   have hrank := lift_rank_eq_of_equiv_equiv (starRingEnd 𝕜) e.toAddEquiv
     (starRingAut (R := 𝕜)).bijective fun r v ↦ map_smulₛₗ e r v
-  simp only [← finrank_eq_rank, Cardinal.lift_natCast, Nat.cast_inj] at hrank
+  rw [← finrank_eq_rank, ← finrank_eq_rank, Cardinal.lift_natCast, Cardinal.lift_natCast,
+    Nat.cast_inj] at hrank
   have hdual : finrank 𝕜 (StrongDual 𝕜 E) = finrank 𝕜 E :=
     (LinearMap.toContinuousLinearMap (𝕜 := 𝕜) (E := E) (F' := 𝕜)).finrank_eq.symm.trans
       Subspace.dual_finrank_eq

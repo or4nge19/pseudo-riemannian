@@ -107,7 +107,7 @@ theorem sum_of_contMDiff {ι : Type*} {s : Finset ι} (σ : ι → Π x : M, V x
     simp only [Finset.sum_empty]
     exact zero_of_contMDiff hsmul
   | insert a s ha ih =>
-    simp only [Finset.mem_insert, forall_eq_or_imp] at hσ
+    rw [Finset.forall_mem_insert] at hσ
     simp only [Finset.sum_insert ha, ← ih hσ.2]
     exact hadd hσ.1 (.sum_section hσ.2)
 
