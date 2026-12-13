@@ -160,8 +160,9 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   is proved here on a ball; uniqueness of the extremal curves of
   O'Neill 5.34; rigidity of local isometries (O'Neill 3.62).
 - Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
-  C² and with chains of C¹ segments at C^{1,1}; causal plainness of C^{0,1} metrics; Cauchy
-  hypersurfaces (O'Neill 14.28), the Cauchy problem and global hyperbolicity.
+  C² and with chains of C¹ segments at C^{1,1}; causal plainness of C^{0,1} metrics; that a
+  Cauchy hypersurface is a topological hypersurface (the rest of O'Neill 14.29), the Cauchy
+  problem and global hyperbolicity.
 - Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not
   the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved

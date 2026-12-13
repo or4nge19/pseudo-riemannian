@@ -17,7 +17,8 @@ crossing theorems that push inextendible causal curves across it, and the strict
 of Sämann and Minguzzi, on cone structures of any regularity, on manifolds with corners.
 
 The elementary theory asks one thing of the cone structure: every point lies on an inextendible
-timelike curve (the hypothesis `hext`). On a metrizable manifold this follows from nonempty
+timelike curve (the hypothesis `hext`); the crossing theorems and the strict criterion ask only for
+rays at the points they use. On a metrizable manifold this follows from nonempty
 chronological pasts and futures (`ConeStructure.exists_isTimelikeCurveOn_univ`), with no timelike
 vector field: the curve is a chain of timelike segments chosen greedily in a compatible metric.
 
@@ -32,21 +33,27 @@ vector field: the curve is a chain of timelike segments chosen greedily in a com
   `exists_isTimelikeCurveOn_univ`: inextendible timelike rays and curves through every point of a
   metrizable manifold; the future ray needs only nonempty chronological futures.
 * `ConeStructure.IsCausalCurveOn.exists_isCausalCurveOn_univ`,
-  `ConeStructure.IsTimelikeCurveOn.exists_isTimelikeCurveOn_univ`: segments extend to curves
-  without endpoints.
+  `ConeStructure.IsTimelikeCurveOn.exists_isTimelikeCurveOn_univ`: segments extend by rays at
+  their ends to curves without endpoints; `ConeStructure.IsCausalCurveOn.exists_prefix`: a causal
+  curve prefixed by a past timelike ray.
 * `ConeStructure.IsCauchyHypersurface.isClosed_isAchronal`, `compl_eq`, `frontier_chronoFuture`,
   `frontier_chronoPast`: the first half of O'Neill's Lemma 14.29.
-* `ConeStructure.IsCauchyHypersurface.eventually_mem_chronoFuture`, `eventually_mem_chronoPast`:
-  **crossing** (O'Neill, Lemmas 14.29 and 14.30 (1)); under causal plainness a future
-  inextendible causal curve ends in `I⁺(S)`, and a past inextendible one starts in `I⁻(S)`.
+* `ConeStructure.eventually_mem_chronoFuture_of_forall_exists`,
+  `eventually_mem_chronoPast_of_forall_exists`: **crossing** (O'Neill, Lemmas 14.29 and
+  14.30 (1)), for every set met by all inextendible timelike curves; under causal plainness a
+  future inextendible causal curve with one past timelike ray ending on it ends in `I⁺(S)`, and
+  dually. `ConeStructure.IsCauchyHypersurface.eventually_mem_chronoFuture`,
+  `eventually_mem_chronoPast` specialize them to Cauchy hypersurfaces.
 * `ConeStructure.IsCauchyHypersurface.exists_mem_of_isCausalCurveOn`,
   `ConeStructure.isCauchyHypersurface_iff_forall_isCausalCurveOn`: the second half of Lemma 14.29;
   under plainness, Cauchy hypersurfaces are the achronal sets met by every inextendible causal
   curve.
 * `ConeStructure.forall_existsUnique_iff`: the strict causal criterion (exactly one parameter on
   every inextendible causal curve) is acausality and the causal hitting property, without
-  plainness; `eventually_mem_chronoFuture_of_forall_existsUnique`,
-  `eventually_mem_chronoPast_of_forall_existsUnique`: crossing for it, without plainness;
+  plainness, for sets whose points end and start inextendible causal rays;
+  `eventually_mem_chronoFuture_of_forall_existsUnique`,
+  `eventually_mem_chronoPast_of_forall_existsUnique`: crossing for it, without plainness, from
+  timelike rays at the points of the curve;
   `forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal`: under plainness it is an acausal
   Cauchy hypersurface.
 
@@ -58,13 +65,13 @@ the future crossing) or futures (for the past crossing).
 
 Uniqueness is of the parameter, not of the point, so a closed timelike curve through `S` fails the
 test (O'Neill's "met exactly once"). The two conventions are kept apart: the strict causal
-criterion is stated as a hypothesis on causal curves, and an O'Neill Cauchy hypersurface may
-contain null segments, so that it meets some inextendible causal curves along an interval.
+criterion is stated as a hypothesis on causal curves, not as a second notion of Cauchy
+hypersurface.
 
 Plainness is essential to crossing, even for continuous cone structures: on the plane with the
 cones `x' ≥ 0`, `t' ≥ √|t| x'` every time slice is a Cauchy hypersurface, and the causal line
-`t = 0` never enters the chronological future of the slice `t = 1` (`Counterexample.Cauchy`). Without
-inextendible timelike curves every set is a Cauchy hypersurface, closed or not.
+`t = 0` never enters the chronological future of the slice `t = 1` (`Counterexample.Cauchy`).
+Without inextendible timelike curves every set is a Cauchy hypersurface, closed or not.
 
 That a Cauchy hypersurface is a topological hypersurface (the rest of Lemma 14.29) is not proved
 here.
@@ -134,6 +141,7 @@ theorem isAcausal_iff_isAntichain :
 @[simp]
 theorem isAcausal_empty : C.IsAcausal ∅ := fun _ h ↦ h.elim
 
+@[simp]
 theorem isAcausal_singleton_iff : C.IsAcausal {p} ↔ ¬ C.CausalPrec p p :=
   ⟨fun h ↦ h p rfl p rfl, fun h _ hp _ hq ↦ by rw [hp, hq]; exact h⟩
 
@@ -157,6 +165,11 @@ theorem IsAcausal.of_le {C' : ConeStructure I M} (h : C'.IsAcausal S) (hC : C �
 
 theorem IsAcausal.reverse (h : C.IsAcausal S) : C.reverse.IsAcausal S :=
   (isAcausal_reverse_iff C).2 h
+
+/-- A set acausal in the manifold is acausal in every open subset containing it. -/
+theorem IsAcausal.restrict {U : TopologicalSpace.Opens M} {A : Set U}
+    (h : C.IsAcausal (Subtype.val '' A)) : (C.restrict U).IsAcausal A :=
+  fun p hp q hq hpq ↦ h p ⟨p, hp, rfl⟩ q ⟨q, hq, rfl⟩ hpq.of_restrict
 
 /-! ### Relations along curves -/
 
@@ -195,6 +208,100 @@ theorem reverse_forall_existsUnique
     (isFutureInextendibleIn_comp_neg_iff.2 hp)
   exact ⟨-t, ⟨hts, htS⟩, fun t' ⟨ht's, ht'S⟩ ↦ by
     rw [← hu (-t') ⟨by simpa using ht's, by simpa using ht'S⟩, neg_neg]⟩
+
+/-! ### Extension of segments -/
+
+/-- A causal segment, with a past inextendible causal ray ending at its start and a future
+inextendible causal ray starting at its end, extends to a causal curve without endpoints. -/
+theorem IsCausalCurveOn.exists_isCausalCurveOn_univ (hγ : C.IsCausalCurveOn γ (Icc a b))
+    (hab : a ≤ b)
+    (hρ : ∃ ρ : ℝ → M, ρ 0 = γ a ∧ C.IsCausalCurveOn ρ (Iic 0) ∧ IsPastInextendibleOn ρ (Iic 0))
+    (hσ : ∃ σ : ℝ → M, σ 0 = γ b ∧ C.IsCausalCurveOn σ (Ici 0) ∧ IsFutureInextendibleOn σ (Ici 0)) :
+    ∃ γ' : ℝ → M, EqOn γ' γ (Icc a b) ∧ C.IsCausalCurveOn γ' univ ∧
+      IsPastInextendibleOn γ' univ ∧ IsFutureInextendibleOn γ' univ := by
+  obtain ⟨ρ, hρa, hρ, hρp⟩ := hρ
+  obtain ⟨σ, hσb, hσ, hσf⟩ := hσ
+  have eρ : (fun u : ℝ ↦ 1 * u + -a) ⁻¹' Iic 0 = Iic a := by
+    ext u
+    simp only [mem_preimage, mem_Iic]
+    constructor <;> intro h <;> linarith
+  have eσ : (fun u : ℝ ↦ 1 * u + -b) ⁻¹' Ici 0 = Ici b := by
+    ext u
+    simp only [mem_preimage, mem_Ici]
+    constructor <;> intro h <;> linarith
+  have hρ' := hρ.comp_mul_add_of_pos one_pos (-a)
+  have hσ' := hσ.comp_mul_add_of_pos one_pos (-b)
+  have hρp' := (isPastInextendibleIn_comp_mul_add_iff one_pos (b := -a)).2 hρp
+  have hσf' := (isFutureInextendibleIn_comp_mul_add_iff one_pos (b := -b)).2 hσf
+  rw [eρ] at hρ' hρp'
+  rw [eσ] at hσ' hσf'
+  have hρa' : ρ (1 * a + -a) = γ a := by rw [one_mul, add_neg_cancel, hρa]
+  have hσb' : σ (1 * b + -b) = γ b := by rw [one_mul, add_neg_cancel, hσb]
+  set γ₁ := (Iic b).piecewise γ fun u ↦ σ (1 * u + -b) with hγ₁
+  have hT : Icc a b ∪ Ici b ⊆ Ici a := union_subset (fun u hu ↦ hu.1) fun u hu ↦ hab.trans hu
+  have hγ₁a : ρ (1 * a + -a) = γ₁ a := by
+    rw [hρa', hγ₁, piecewise_eq_of_mem _ _ _ (mem_Iic.2 hab)]
+  have hU : Iic a ∪ (Icc a b ∪ Ici b) = univ := by
+    refine eq_univ_of_forall fun u ↦ ?_
+    rcases le_total u a with hua | hau
+    · exact Or.inl hua
+    rcases le_total u b with hub | hbu
+    · exact Or.inr (Or.inl ⟨hau, hub⟩)
+    · exact Or.inr (Or.inr hbu)
+  have h₁ : C.IsCausalCurveOn γ₁ (Icc a b ∪ Ici b) :=
+    hγ.piecewise hσ' (fun u hu ↦ hu.2) subset_rfl ⟨hab, le_rfl⟩ self_mem_Ici hσb'.symm
+  refine ⟨(Iic a).piecewise (fun u ↦ ρ (1 * u + -a)) γ₁, fun u hu ↦ ?_, ?_, ?_, ?_⟩
+  · rcases hu.1.eq_or_lt with rfl | hau
+    · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 le_rfl), hρa']
+    · rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hau), hγ₁, piecewise_eq_of_mem _ _ _ hu.2]
+  · rw [← hU]
+    exact hρ'.piecewise h₁ subset_rfl hT self_mem_Iic (Or.inl ⟨le_rfl, hab⟩) hγ₁a
+  · rw [← hU]
+    exact (isPastInextendibleIn_union_iff hT self_mem_Iic).2
+      (hρp'.congr (piecewise_eqOn _ _ _).symm)
+  · rw [← hU]
+    refine (isFutureInextendibleIn_union_iff subset_rfl (Or.inl ⟨le_rfl, hab⟩)).2
+      ((isFutureInextendibleIn_union_iff (s := Icc a b) (fun u hu ↦ hu.2) self_mem_Ici).2 ?_)
+    exact (hσf'.congr (eqOn_piecewise_Iic hσb'.symm)).congr
+      ((eqOn_piecewise_Iic hγ₁a).mono fun u hu ↦ hab.trans hu)
+
+/-! ### The strict causal criterion -/
+
+/-- A set met at exactly one parameter by every inextendible causal curve is acausal, when its
+points end past inextendible causal rays and start future inextendible ones: a causal segment
+between two of its points, or a causal loop through one, extends to an inextendible causal curve
+meeting it twice. -/
+theorem isAcausal_of_forall_existsUnique
+    (hρ : ∀ x ∈ S, ∃ ρ : ℝ → M, ρ 0 = x ∧ C.IsCausalCurveOn ρ (Iic 0) ∧
+      IsPastInextendibleOn ρ (Iic 0))
+    (hσ : ∀ x ∈ S, ∃ σ : ℝ → M, σ 0 = x ∧ C.IsCausalCurveOn σ (Ici 0) ∧
+      IsFutureInextendibleOn σ (Ici 0))
+    (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) : C.IsAcausal S := by
+  rintro p hp q hq ⟨γ, hγ, rfl, rfl⟩
+  obtain ⟨γ', hγ'γ, hγ', hp', hf'⟩ :=
+    hγ.exists_isCausalCurveOn_univ zero_le_one (hρ _ hp) (hσ _ hq)
+  obtain ⟨t, -, hu⟩ := hS γ' univ hγ' hp' hf'
+  have h0 := hu 0 ⟨mem_univ _, by rw [hγ'γ ⟨le_rfl, zero_le_one⟩]; exact hp⟩
+  have h1 := hu 1 ⟨mem_univ _, by rw [hγ'γ ⟨zero_le_one, le_rfl⟩]; exact hq⟩
+  exact zero_ne_one (h0.trans h1.symm)
+
+/-- **The strict causal criterion** (Sämann, Definition 5.1; Minguzzi, Definition 2.21): a set
+whose points end and start inextendible causal rays is met at exactly one parameter by every
+inextendible causal curve exactly when it is acausal and met by every such curve. No plainness
+is assumed. -/
+theorem forall_existsUnique_iff
+    (hρ : ∀ x ∈ S, ∃ ρ : ℝ → M, ρ 0 = x ∧ C.IsCausalCurveOn ρ (Iic 0) ∧
+      IsPastInextendibleOn ρ (Iic 0))
+    (hσ : ∀ x ∈ S, ∃ σ : ℝ → M, σ 0 = x ∧ C.IsCausalCurveOn σ (Ici 0) ∧
+      IsFutureInextendibleOn σ (Ici 0)) :
+    (∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) ↔ C.IsAcausal S ∧
+      ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+        IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S :=
+  ⟨fun hS ↦ ⟨isAcausal_of_forall_existsUnique hρ hσ hS,
+      fun γ s hγ hp hf ↦ (hS γ s hγ hp hf).exists⟩,
+    fun h γ s hγ hp hf ↦ h.1.existsUnique hγ (h.2 γ s hγ hp hf)⟩
 
 section Timelike
 
@@ -263,9 +370,10 @@ theorem exists_isTimelikeCurveOn_Ici_of_chronoLT {x : ℕ → M}
 
 
 /-- **Future timelike rays.** On a metrizable manifold where every point has a nonempty
-chronological future, every point starts a future inextendible timelike curve. The points are
-chosen greedily, each at least half as far from its predecessor as any point of its chronological
-future: a limit `p` of the chain is then excluded by any `y ≫ p`, `y ≠ p`. -/
+chronological future, every point starts a future inextendible timelike curve. In a compatible
+metric capped at `1`, each point of the chain is at least half as far from its predecessor as any
+point of the chronological future of the predecessor: a limit `p` of the chain is then excluded by
+any `y ≫ p`, `y ≠ p`. -/
 theorem exists_isTimelikeCurveOn_Ici [MetrizableSpace M]
     (h : ∀ x : M, (C.chronoFuture {x}).Nonempty) (x : M) :
     ∃ γ : ℝ → M, γ 0 = x ∧ C.IsTimelikeCurveOn γ (Ici 0) ∧ IsFutureInextendibleOn γ (Ici 0) := by
@@ -327,69 +435,55 @@ theorem exists_isTimelikeCurveOn_univ [MetrizableSpace M]
     exact (isFutureInextendibleIn_union_iff subset_rfl self_mem_Ici).2
       (hi₂.congr (eqOn_piecewise_Iic hb))
 
-section Extension
 
-variable {C} (hext : ∀ x : M, ∃ γ : ℝ → M, γ 0 = x ∧ C.IsTimelikeCurveOn γ univ ∧
-  IsPastInextendibleOn γ univ ∧ IsFutureInextendibleOn γ univ)
-include hext
+/-! ### Extension of timelike segments and prefixes of causal curves -/
 
-/-- Inextendible timelike curves through every point can be made to pass at any parameter. -/
-theorem exists_isTimelikeCurveOn_univ_apply_eq (x : M) (a : ℝ) :
-    ∃ γ : ℝ → M, γ a = x ∧ C.IsTimelikeCurveOn γ univ ∧ IsPastInextendibleOn γ univ ∧
-      IsFutureInextendibleOn γ univ := by
-  obtain ⟨γ, h0, hγ, hp, hf⟩ := hext x
-  refine ⟨fun t ↦ γ (1 * t + -a), by simpa using h0, ?_, ?_, ?_⟩
-  · simpa using hγ.comp_mul_add_of_pos one_pos (-a)
-  · simpa using (isPastInextendibleIn_comp_mul_add_iff one_pos (b := -a)).2 hp
-  · simpa using (isFutureInextendibleIn_comp_mul_add_iff one_pos (b := -a)).2 hf
+variable {C}
 
-/-- A causal segment extends, by timelike tails, to a causal curve without endpoints. -/
-theorem IsCausalCurveOn.exists_isCausalCurveOn_univ (hγ : C.IsCausalCurveOn γ (Icc a b))
-    (hab : a ≤ b) : ∃ γ' : ℝ → M, EqOn γ' γ (Icc a b) ∧ C.IsCausalCurveOn γ' univ ∧
-      IsPastInextendibleOn γ' univ ∧ IsFutureInextendibleOn γ' univ := by
-  obtain ⟨ρ, hρa, hρ, hρp, -⟩ := exists_isTimelikeCurveOn_univ_apply_eq hext (γ a) a
-  obtain ⟨σ, hσb, hσ, -, hσf⟩ := exists_isTimelikeCurveOn_univ_apply_eq hext (γ b) b
-  set γ₁ := (Iic b).piecewise γ σ with hγ₁
-  have hT : Icc a b ∪ Ici b ⊆ Ici a := union_subset (fun u hu ↦ hu.1) fun u hu ↦ hab.trans hu
-  have hγ₁a : ρ a = γ₁ a := by rw [hρa, hγ₁, piecewise_eq_of_mem _ _ _ (mem_Iic.2 hab)]
-  have hU : Iic a ∪ (Icc a b ∪ Ici b) = univ := by
-    refine eq_univ_of_forall fun u ↦ ?_
-    rcases le_total u a with hua | hau
-    · exact Or.inl hua
-    rcases le_total u b with hub | hbu
-    · exact Or.inr (Or.inl ⟨hau, hub⟩)
-    · exact Or.inr (Or.inr hbu)
-  have h₁ : C.IsCausalCurveOn γ₁ (Icc a b ∪ Ici b) :=
-    hγ.piecewise (hσ.isCausalCurveOn.mono (subset_univ _) ordConnected_Ici) (fun u hu ↦ hu.2)
-      subset_rfl ⟨hab, le_rfl⟩ self_mem_Ici hσb.symm
-  refine ⟨(Iic a).piecewise ρ γ₁, fun u hu ↦ ?_, ?_, ?_, ?_⟩
-  · rcases hu.1.eq_or_lt with rfl | hau
-    · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 le_rfl), hρa]
-    · rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hau), hγ₁, piecewise_eq_of_mem _ _ _ hu.2]
-  · rw [← hU]
-    exact (hρ.isCausalCurveOn.mono (subset_univ _) ordConnected_Iic).piecewise h₁ subset_rfl hT
-      self_mem_Iic (Or.inl ⟨le_rfl, hab⟩) hγ₁a
-  · rw [← hU]
-    refine (isPastInextendibleIn_union_iff hT self_mem_Iic).2
-      (IsPastInextendibleIn.congr ?_ (piecewise_eqOn _ _ _).symm)
-    simpa using (isPastInextendibleIn_inter_Iic (D := univ) (γ := ρ) (mem_univ a)).2 hρp
-  · rw [← hU]
-    refine (isFutureInextendibleIn_union_iff subset_rfl (Or.inl ⟨le_rfl, hab⟩)).2
-      ((isFutureInextendibleIn_union_iff (s := Icc a b) (fun u hu ↦ hu.2) self_mem_Ici).2 ?_)
-    refine IsFutureInextendibleIn.congr ?_ ((eqOn_piecewise_Iic hγ₁a).mono
-      (fun u hu ↦ hab.trans hu))
-    refine IsFutureInextendibleIn.congr ?_ (eqOn_piecewise_Iic hσb.symm)
-    simpa using (isFutureInextendibleIn_inter_Ici (D := univ) (γ := σ) (mem_univ b)).2 hσf
+/-- An inextendible timelike curve through `x` splits into a past ray ending at `x` and a future
+ray starting at it. -/
+theorem exists_isTimelikeCurveOn_Iic_and_Ici {x : M}
+    (h : ∃ γ : ℝ → M, γ 0 = x ∧ C.IsTimelikeCurveOn γ univ ∧ IsPastInextendibleOn γ univ ∧
+      IsFutureInextendibleOn γ univ) :
+    (∃ ρ : ℝ → M, ρ 0 = x ∧ C.IsTimelikeCurveOn ρ (Iic 0) ∧ IsPastInextendibleOn ρ (Iic 0)) ∧
+      ∃ σ : ℝ → M, σ 0 = x ∧ C.IsTimelikeCurveOn σ (Ici 0) ∧ IsFutureInextendibleOn σ (Ici 0) := by
+  obtain ⟨γ, h0, hγ, hp, hf⟩ := h
+  exact ⟨⟨γ, h0, hγ.mono (subset_univ _) ordConnected_Iic,
+      by simpa using (isPastInextendibleIn_inter_Iic (D := univ) (γ := γ) (mem_univ 0)).2 hp⟩,
+    ⟨γ, h0, hγ.mono (subset_univ _) ordConnected_Ici,
+      by simpa using (isFutureInextendibleIn_inter_Ici (D := univ) (γ := γ) (mem_univ 0)).2 hf⟩⟩
 
-/-- A timelike segment extends to a timelike curve without endpoints. -/
+/-- A timelike segment, with a past inextendible timelike ray ending at its start and a future
+inextendible timelike ray starting at its end, extends to a timelike curve without endpoints. -/
 theorem IsTimelikeCurveOn.exists_isTimelikeCurveOn_univ (hγ : C.IsTimelikeCurveOn γ (Icc a b))
-    (hab : a ≤ b) : ∃ γ' : ℝ → M, EqOn γ' γ (Icc a b) ∧ C.IsTimelikeCurveOn γ' univ ∧
+    (hab : a ≤ b)
+    (hρ : ∃ ρ : ℝ → M, ρ 0 = γ a ∧ C.IsTimelikeCurveOn ρ (Iic 0) ∧ IsPastInextendibleOn ρ (Iic 0))
+    (hσ : ∃ σ : ℝ → M, σ 0 = γ b ∧ C.IsTimelikeCurveOn σ (Ici 0) ∧
+      IsFutureInextendibleOn σ (Ici 0)) :
+    ∃ γ' : ℝ → M, EqOn γ' γ (Icc a b) ∧ C.IsTimelikeCurveOn γ' univ ∧
       IsPastInextendibleOn γ' univ ∧ IsFutureInextendibleOn γ' univ := by
-  obtain ⟨ρ, hρa, hρ, hρp, -⟩ := exists_isTimelikeCurveOn_univ_apply_eq hext (γ a) a
-  obtain ⟨σ, hσb, hσ, -, hσf⟩ := exists_isTimelikeCurveOn_univ_apply_eq hext (γ b) b
-  set γ₁ := (Iic b).piecewise γ σ with hγ₁
+  obtain ⟨ρ, hρa, hρ, hρp⟩ := hρ
+  obtain ⟨σ, hσb, hσ, hσf⟩ := hσ
+  have eρ : (fun u : ℝ ↦ 1 * u + -a) ⁻¹' Iic 0 = Iic a := by
+    ext u
+    simp only [mem_preimage, mem_Iic]
+    constructor <;> intro h <;> linarith
+  have eσ : (fun u : ℝ ↦ 1 * u + -b) ⁻¹' Ici 0 = Ici b := by
+    ext u
+    simp only [mem_preimage, mem_Ici]
+    constructor <;> intro h <;> linarith
+  have hρ' := hρ.comp_mul_add_of_pos one_pos (-a)
+  have hσ' := hσ.comp_mul_add_of_pos one_pos (-b)
+  have hρp' := (isPastInextendibleIn_comp_mul_add_iff one_pos (b := -a)).2 hρp
+  have hσf' := (isFutureInextendibleIn_comp_mul_add_iff one_pos (b := -b)).2 hσf
+  rw [eρ] at hρ' hρp'
+  rw [eσ] at hσ' hσf'
+  have hρa' : ρ (1 * a + -a) = γ a := by rw [one_mul, add_neg_cancel, hρa]
+  have hσb' : σ (1 * b + -b) = γ b := by rw [one_mul, add_neg_cancel, hσb]
+  set γ₁ := (Iic b).piecewise γ fun u ↦ σ (1 * u + -b) with hγ₁
   have hT : Icc a b ∪ Ici b ⊆ Ici a := union_subset (fun u hu ↦ hu.1) fun u hu ↦ hab.trans hu
-  have hγ₁a : ρ a = γ₁ a := by rw [hρa, hγ₁, piecewise_eq_of_mem _ _ _ (mem_Iic.2 hab)]
+  have hγ₁a : ρ (1 * a + -a) = γ₁ a := by
+    rw [hρa', hγ₁, piecewise_eq_of_mem _ _ _ (mem_Iic.2 hab)]
   have hU : Iic a ∪ (Icc a b ∪ Ici b) = univ := by
     refine eq_univ_of_forall fun u ↦ ?_
     rcases le_total u a with hua | hau
@@ -398,29 +492,54 @@ theorem IsTimelikeCurveOn.exists_isTimelikeCurveOn_univ (hγ : C.IsTimelikeCurve
     · exact Or.inr (Or.inl ⟨hau, hub⟩)
     · exact Or.inr (Or.inr hbu)
   have h₁ : C.IsTimelikeCurveOn γ₁ (Icc a b ∪ Ici b) :=
-    hγ.piecewise (hσ.mono (subset_univ _) ordConnected_Ici) (fun u hu ↦ hu.2)
-      subset_rfl ⟨hab, le_rfl⟩ self_mem_Ici hσb.symm
-  refine ⟨(Iic a).piecewise ρ γ₁, fun u hu ↦ ?_, ?_, ?_, ?_⟩
+    hγ.piecewise hσ' (fun u hu ↦ hu.2) subset_rfl ⟨hab, le_rfl⟩ self_mem_Ici hσb'.symm
+  refine ⟨(Iic a).piecewise (fun u ↦ ρ (1 * u + -a)) γ₁, fun u hu ↦ ?_, ?_, ?_, ?_⟩
   · rcases hu.1.eq_or_lt with rfl | hau
-    · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 le_rfl), hρa]
+    · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 le_rfl), hρa']
     · rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hau), hγ₁, piecewise_eq_of_mem _ _ _ hu.2]
   · rw [← hU]
-    exact (hρ.mono (subset_univ _) ordConnected_Iic).piecewise h₁ subset_rfl hT
-      self_mem_Iic (Or.inl ⟨le_rfl, hab⟩) hγ₁a
+    exact hρ'.piecewise h₁ subset_rfl hT self_mem_Iic (Or.inl ⟨le_rfl, hab⟩) hγ₁a
   · rw [← hU]
-    refine (isPastInextendibleIn_union_iff hT self_mem_Iic).2
-      (IsPastInextendibleIn.congr ?_ (piecewise_eqOn _ _ _).symm)
-    simpa using (isPastInextendibleIn_inter_Iic (D := univ) (γ := ρ) (mem_univ a)).2 hρp
+    exact (isPastInextendibleIn_union_iff hT self_mem_Iic).2
+      (hρp'.congr (piecewise_eqOn _ _ _).symm)
   · rw [← hU]
     refine (isFutureInextendibleIn_union_iff subset_rfl (Or.inl ⟨le_rfl, hab⟩)).2
       ((isFutureInextendibleIn_union_iff (s := Icc a b) (fun u hu ↦ hu.2) self_mem_Ici).2 ?_)
-    refine IsFutureInextendibleIn.congr ?_ ((eqOn_piecewise_Iic hγ₁a).mono
-      (fun u hu ↦ hab.trans hu))
-    refine IsFutureInextendibleIn.congr ?_ (eqOn_piecewise_Iic hσb.symm)
-    simpa using (isFutureInextendibleIn_inter_Ici (D := univ) (γ := σ) (mem_univ b)).2 hσf
+    exact (hσf'.congr (eqOn_piecewise_Iic hσb'.symm)).congr
+      ((eqOn_piecewise_Iic hγ₁a).mono fun u hu ↦ hab.trans hu)
 
-end Extension
+/-- A causal curve prefixed at a parameter `t` by a past inextendible timelike ray ending at `γ t`:
+a past inextendible causal curve agreeing with `γ` from `t` on, future inextendible when `γ` is,
+whose points before `t` are in the chronological past of `γ t`. -/
+theorem IsCausalCurveOn.exists_prefix {t : ℝ} (hγ : C.IsCausalCurveOn γ s) (ht : t ∈ s)
+    (hρ : ∃ ρ : ℝ → M, ρ 0 = γ t ∧ C.IsTimelikeCurveOn ρ (Iic 0) ∧
+      IsPastInextendibleOn ρ (Iic 0)) :
+    ∃ c : ℝ → M, EqOn c γ (s ∩ Ici t) ∧ C.IsCausalCurveOn c (Iic t ∪ s ∩ Ici t) ∧
+      IsPastInextendibleOn c (Iic t ∪ s ∩ Ici t) ∧
+      (IsFutureInextendibleOn γ s → IsFutureInextendibleOn c (Iic t ∪ s ∩ Ici t)) ∧
+      ∀ u < t, C.ChronoLT (c u) (γ t) := by
+  obtain ⟨ρ, hρt, hρ, hρp⟩ := hρ
+  have eρ : (fun u : ℝ ↦ 1 * u + -t) ⁻¹' Iic 0 = Iic t := by
+    ext u
+    simp only [mem_preimage, mem_Iic]
+    constructor <;> intro h <;> linarith
+  have hρ' := hρ.comp_mul_add_of_pos one_pos (-t)
+  have hρp' := (isPastInextendibleIn_comp_mul_add_iff one_pos (b := -t)).2 hρp
+  rw [eρ] at hρ' hρp'
+  have hρt' : ρ (1 * t + -t) = γ t := by rw [one_mul, add_neg_cancel, hρt]
+  have hs₀ : s ∩ Ici t ⊆ Ici t := inter_subset_right
+  have ht' : t ∈ s ∩ Ici t := ⟨ht, self_mem_Ici⟩
+  refine ⟨(Iic t).piecewise (fun u ↦ ρ (1 * u + -t)) γ, (eqOn_piecewise_Iic hρt').symm.mono hs₀,
+    hρ'.isCausalCurveOn.piecewise (hγ.mono inter_subset_left (hγ.ordConnected.inter
+      ordConnected_Ici)) subset_rfl hs₀ self_mem_Iic ht' hρt',
+    (isPastInextendibleIn_union_iff hs₀ self_mem_Iic).2 (hρp'.congr (piecewise_eqOn _ _ _).symm),
+    fun hi ↦ (isFutureInextendibleIn_union_iff subset_rfl ht').2
+      (((isFutureInextendibleIn_inter_Ici ht).2 hi).congr ((eqOn_piecewise_Iic hρt').mono hs₀)),
+    fun u hu ↦ ?_⟩
+  rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 hu.le), ← hρt']
+  exact hρ'.chronoLT_of_lt (mem_Iic.2 hu.le) self_mem_Iic hu
 
+variable (C)
 
 /-! ### Uniqueness of crossings -/
 
@@ -519,7 +638,9 @@ theorem reverse_exists_isTimelikeCurveOn_univ (x : M) :
 /-- A Cauchy hypersurface is achronal (O'Neill, Lemma 14.29). -/
 theorem IsCauchyHypersurface.isAchronal (hS : C.IsCauchyHypersurface S) : C.IsAchronal S := by
   rintro p hp q hq ⟨γ, hγ, rfl, rfl⟩
-  obtain ⟨γ', hγ'γ, hγ', hp', hf'⟩ := hγ.exists_isTimelikeCurveOn_univ hext zero_le_one
+  obtain ⟨γ', hγ'γ, hγ', hp', hf'⟩ := hγ.exists_isTimelikeCurveOn_univ zero_le_one
+    (exists_isTimelikeCurveOn_Iic_and_Ici (hext _)).1
+    (exists_isTimelikeCurveOn_Iic_and_Ici (hext _)).2
   obtain ⟨t, -, hu⟩ := hS γ' univ hγ' hp' hf'
   have h0 := hu 0 ⟨mem_univ _, by rw [hγ'γ ⟨le_rfl, zero_le_one⟩]; exact hp⟩
   have h1 := hu 1 ⟨mem_univ _, by rw [hγ'γ ⟨zero_le_one, le_rfl⟩]; exact hq⟩
@@ -572,6 +693,12 @@ theorem IsCauchyHypersurface.closure_chronoFuture (hS : C.IsCauchyHypersurface S
     exact closure_mono (C.chronoFuture_mono (singleton_subset_iff.2 hp))
       hlt.mem_closure_chronoFuture
 
+/-- The closure of the chronological past of a Cauchy hypersurface adds the hypersurface. -/
+theorem IsCauchyHypersurface.closure_chronoPast (hS : C.IsCauchyHypersurface S) :
+    closure (C.chronoPast S) = C.chronoPast S ∪ S := by
+  rw [← reverse_chronoFuture]
+  exact hS.reverse.closure_chronoFuture (reverse_exists_isTimelikeCurveOn_univ hext)
+
 /-- A Cauchy hypersurface is the frontier of its chronological future (O'Neill, Lemma 14.29). -/
 theorem IsCauchyHypersurface.frontier_chronoFuture (hS : C.IsCauchyHypersurface S) :
     frontier (C.chronoFuture S) = S := by
@@ -600,15 +727,19 @@ section Crossing
 
 variable [MetrizableSpace M]
 
-/-- **Crossing** (O'Neill, Lemmas 14.29 and 14.30 (1)): a future inextendible causal curve ends in
-the chronological future of a Cauchy hypersurface. The curve is pushed slightly to the past along
-a chain `x n ≪ γ (τ n)`, with parameters `τ n` chosen greedily so that a limit of `γ (τ n)` would
-be a future endpoint of `γ`; with a past timelike ray at `x 0` this is an inextendible timelike
-curve, and its crossing with `S` puts a point of `γ` in `I⁺(S)`, whence all later ones by push-up.
-Only the past half of the availability hypothesis is used. -/
-theorem IsCauchyHypersurface.eventually_mem_chronoFuture
-    (hpast : ∀ x : M, (C.chronoPast {x}).Nonempty) (hS : C.IsCauchyHypersurface S)
-    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s) :
+/-- **Crossing** (O'Neill, Lemmas 14.29 and 14.30 (1)), for any set met by every inextendible
+timelike curve: under causal plainness, a future inextendible causal curve with one past
+inextendible timelike ray ending on it ends in the chronological future of the set. The curve is
+pushed slightly to the past along a chain `x n ≪ γ (τ n)` starting on the ray, with parameters
+`τ n` chosen greedily in a compatible metric so that a limit of `γ (τ n)` would be a future endpoint
+of `γ`; with the ray this is an inextendible timelike curve, and its crossing with `S` puts a point
+of `γ` in `I⁺(S)`, whence all later ones by push-up. -/
+theorem eventually_mem_chronoFuture_of_forall_exists
+    (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsTimelikeCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S)
+    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s)
+    (hr : ∃ u ∈ s, ∃ r : ℝ → M, r 0 = γ u ∧ C.IsTimelikeCurveOn r (Iic 0) ∧
+      IsPastInextendibleOn r (Iic 0)) :
     ∀ᶠ t : s in atTop, γ t ∈ C.chronoFuture S := by
   suffices h : ∃ t ∈ s, γ t ∈ C.chronoFuture S by
     obtain ⟨t₀, ht₀, p, hp, hpt⟩ := h
@@ -617,7 +748,7 @@ theorem IsCauchyHypersurface.eventually_mem_chronoFuture
   by_contra hno
   push Not at hno
   let _i : MetricSpace M := TopologicalSpace.metrizableSpaceMetric M
-  obtain ⟨t₀, ht₀⟩ := IsFutureInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
+  obtain ⟨t₀, ht₀, r, hr0, hr, hrp⟩ := hr
   have hnext : ∀ u : s, ∃ v : s, u ≤ v ∧ ∀ w : s, u ≤ w →
       min 1 (dist (γ u) (γ w)) ≤ 2 * min 1 (dist (γ u) (γ v)) := by
     intro u
@@ -648,29 +779,45 @@ theorem IsCauchyHypersurface.eventually_mem_chronoFuture
     calc dist (γ w) p ≤ dist (γ w) (γ (τ n)) + dist (γ (τ n)) p := dist_triangle _ _ _
       _ < ε := by rw [dist_comm]; linarith
   -- a chain `x n ≪ γ (τ n)`, `x n ≪ x (n + 1)`, with `x n` close to `γ (τ n)`
-  have hacc : ∀ y : M, y ∈ closure (C.chronoPast {y}) := fun y ↦
-    (C.mem_chronoPast_singleton.1 (hpast y).some_mem).mem_closure_chronoPast
+  have hr₀ : C.ChronoLT (r (-1)) (γ t₀) := by
+    rw [← hr0]
+    exact hr.chronoLT_of_lt (by norm_num) self_mem_Iic (by norm_num)
+  have hacc : ∀ n, γ (τ n) ∈ closure (C.chronoPast {γ (τ n)}) := fun n ↦
+    (hr₀.trans_causalLE hP
+      (hγ.causalLE_of_le ht₀ (τ n).2 (hτm (Nat.zero_le n)))).mem_closure_chronoPast
   have step : ∀ n : ℕ, ∀ y : M, C.ChronoLT y (γ (τ n)) → ∃ z, (C.ChronoLT z (γ (τ (n + 1))) ∧
       dist (γ (τ (n + 1))) z < 1 / (((n + 1 : ℕ) : ℝ) + 1)) ∧ C.ChronoLT y z := by
     intro n y hy
     have hy' : C.ChronoLT y (γ (τ (n + 1))) :=
       hy.trans_causalLE hP (hγ.causalLE_of_le (τ n).2 (τ (n + 1)).2 (hτm n.le_succ))
-    obtain ⟨z, hz, hzy⟩ := mem_closure_iff_nhds.1 (hacc (γ (τ (n + 1))))
+    obtain ⟨z, hz, hzy⟩ := mem_closure_iff_nhds.1 (hacc (n + 1))
       (C.chronoFuture {y} ∩ Metric.ball (γ (τ (n + 1))) (1 / (((n + 1 : ℕ) : ℝ) + 1)))
       (inter_mem ((C.isOpen_chronoFuture {y}).mem_nhds (C.mem_chronoFuture_singleton.2 hy'))
         (Metric.ball_mem_nhds _ (by positivity)))
     exact ⟨z, ⟨C.mem_chronoPast_singleton.1 hzy, by rw [dist_comm]; exact hz.2⟩,
       C.mem_chronoFuture_singleton.1 hz.1⟩
-  obtain ⟨y₀, hy₀, hd₀⟩ := Metric.mem_closure_iff.1 (hacc (γ (τ 0))) 1 one_pos
+  -- the chain starts on the ray, near its end
+  have hrc : Tendsto r (𝓝[<] 0) (𝓝 (γ t₀)) := by
+    rw [← hr0]
+    exact ((hr.continuousOn 0 self_mem_Iic).mono_of_mem_nhdsWithin
+      (mem_of_superset self_mem_nhdsWithin Iio_subset_Iic_self)).tendsto
+  obtain ⟨t₁, ht₁d, ht₁⟩ := ((Metric.tendsto_nhds.1 hrc 1 one_pos).and self_mem_nhdsWithin).exists
+  have ht₁' : t₁ < 0 := ht₁
+  have hy₀ : C.ChronoLT (r t₁) (γ t₀) := by
+    rw [← hr0]
+    exact hr.chronoLT_of_lt ht₁'.le self_mem_Iic ht₁'
+  have hd₀ : dist (γ t₀) (r t₁) < 1 := by
+    rw [dist_comm]
+    exact ht₁d
   choose g hg using step
   classical
   let F : ℕ → M → M := fun n y ↦ if h : C.ChronoLT y (γ (τ n)) then g n y h else y
-  let x : ℕ → M := fun n ↦ Nat.rec (motive := fun _ ↦ M) y₀ F n
+  let x : ℕ → M := fun n ↦ Nat.rec (motive := fun _ ↦ M) (r t₁) F n
   have hx : ∀ n, C.ChronoLT (x n) (γ (τ n)) ∧ dist (γ (τ n)) (x n) < 1 / ((n : ℝ) + 1) := by
     intro n
     induction n with
     | zero =>
-      exact ⟨C.mem_chronoPast_singleton.1 hy₀, by rw [Nat.cast_zero, zero_add, div_one]; exact hd₀⟩
+      exact ⟨hy₀, by rw [Nat.cast_zero, zero_add, div_one]; exact hd₀⟩
     | succ n ih =>
       have e : x (n + 1) = g n (x n) ih.1 := dite_eq_left ih.1
       rw [e]
@@ -687,8 +834,24 @@ theorem IsCauchyHypersurface.eventually_mem_chronoFuture
         simp only [hσk] at hp
         exact hp.congr_dist (squeeze_zero (fun n ↦ dist_nonneg)
           (fun n ↦ by rw [dist_comm]; exact (hx n).2.le) tendsto_one_div_add_atTop_nhds_zero_nat))
-  obtain ⟨ρ, hρ0, hρ, hρp⟩ := C.exists_isTimelikeCurveOn_Iic hpast (x 0)
-  have hb : ρ 0 = σ 0 := by rw [hρ0]; simpa using (hσk 0).symm
+  -- the ray up to `x 0 = r t₁`, reparametrized to end at `0`
+  have eρ : (fun v : ℝ ↦ 1 * v + t₁) ⁻¹' Iic 0 = Iic (-t₁) := by
+    ext v
+    simp only [mem_preimage, mem_Iic]
+    constructor <;> intro h <;> linarith
+  have hsub : Iic (0 : ℝ) ⊆ Iic (-t₁) := Iic_subset_Iic.2 (by linarith)
+  have hρ' := hr.comp_mul_add_of_pos one_pos t₁
+  have hρp' := (isPastInextendibleIn_comp_mul_add_iff one_pos (b := t₁)).2 hrp
+  rw [eρ] at hρ' hρp'
+  set ρ : ℝ → M := fun v ↦ r (1 * v + t₁) with hρdef
+  have hρ0 : ρ 0 = x 0 := by
+    simp only [ρ, mul_zero, zero_add]
+    rfl
+  have hρ : C.IsTimelikeCurveOn ρ (Iic 0) := hρ'.mono hsub ordConnected_Iic
+  have hρp : IsPastInextendibleOn ρ (Iic 0) := by
+    have h := (isPastInextendibleIn_inter_Iic (D := univ) (γ := ρ) (hsub self_mem_Iic)).2 hρp'
+    rwa [inter_eq_right.2 hsub] at h
+  have hb : ρ 0 = σ 0 := by rw [hρ0, ← hσk 0, Nat.cast_zero]
   have hU : Iic (0 : ℝ) ∪ Ici 0 = univ := Iic_union_Ici
   have hc : C.IsTimelikeCurveOn ((Iic 0).piecewise ρ σ) univ := by
     rw [← hU]
@@ -701,7 +864,7 @@ theorem IsCauchyHypersurface.eventually_mem_chronoFuture
     rw [← hU]
     exact (isFutureInextendibleIn_union_iff subset_rfl self_mem_Ici).2
       (hσf.congr (eqOn_piecewise_Iic hb))
-  obtain ⟨t, ⟨-, htS⟩, -⟩ := hS _ univ hc hcp hcf
+  obtain ⟨t, -, htS⟩ := hS _ univ hc hcp hcf
   have hm : t < ((⌊t⌋₊ + 1 : ℕ) : ℝ) := by
     push_cast
     exact Nat.lt_floor_add_one t
@@ -711,21 +874,60 @@ theorem IsCauchyHypersurface.eventually_mem_chronoFuture
   rw [hcm] at hlt
   exact hno _ (τ (⌊t⌋₊ + 1)).2 ⟨_, htS, hlt.trans (hx (⌊t⌋₊ + 1)).1⟩
 
-/-- **Crossing**, past form: a past inextendible causal curve starts in the chronological past of a
-Cauchy hypersurface. Only the future half of the availability hypothesis is used. -/
-theorem IsCauchyHypersurface.eventually_mem_chronoPast
-    (hfut : ∀ x : M, (C.chronoFuture {x}).Nonempty) (hS : C.IsCauchyHypersurface S)
-    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsPastInextendibleOn γ s) :
+/-- **Crossing**, past form, for any set met by every inextendible timelike curve: under causal
+plainness, a past inextendible causal curve with one future inextendible timelike ray starting
+on it starts in the chronological past of the set. -/
+theorem eventually_mem_chronoPast_of_forall_exists
+    (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsTimelikeCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S)
+    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsPastInextendibleOn γ s)
+    (hr : ∃ u ∈ s, ∃ r : ℝ → M, r 0 = γ u ∧ C.IsTimelikeCurveOn r (Ici 0) ∧
+      IsFutureInextendibleOn r (Ici 0)) :
     ∀ᶠ t : s in atBot, γ t ∈ C.chronoPast S := by
-  have h := hS.reverse.eventually_mem_chronoFuture
-    (fun x ↦ by rw [reverse_chronoPast]; exact hfut x) hP.reverse hγ.comp_neg
-    (isFutureInextendibleIn_comp_neg_iff.2 hi)
+  have e : Neg.neg ⁻¹' Ici (0 : ℝ) = Iic 0 := by ext; simp
+  have hS' : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.reverse.IsTimelikeCurveOn γ s →
+      IsPastInextendibleOn γ s → IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S := by
+    intro γ' s' hγ' hp' hf'
+    have h' := hγ'.comp_neg
+    rw [reverse_reverse] at h'
+    obtain ⟨t, ht, htS⟩ := hS _ _ h' (isPastInextendibleIn_comp_neg_iff.2 hf')
+      (isFutureInextendibleIn_comp_neg_iff.2 hp')
+    exact ⟨-t, ht, htS⟩
+  obtain ⟨u, hu, r, hr0, hr, hrf⟩ := hr
+  have h := eventually_mem_chronoFuture_of_forall_exists hS' hP.reverse hγ.comp_neg
+    (isFutureInextendibleIn_comp_neg_iff.2 hi) ⟨-u, by simpa using hu, fun v ↦ r (-v),
+      by simpa using hr0, by simpa [e] using hr.comp_neg,
+      by rw [← e]; exact isPastInextendibleIn_comp_neg_iff.2 hrf⟩
   rw [reverse_chronoFuture] at h
   have hψ : Tendsto (fun v : s ↦ (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))) atBot atTop :=
     tendsto_atTop.2 fun u ↦ (eventually_le_atBot (⟨-u, u.2⟩ : s)).mono
       fun v hv ↦ le_neg.1 (Subtype.coe_le_coe.2 hv)
   filter_upwards [hψ.eventually h] with v hv
   simpa using hv
+
+/-- **Crossing** (O'Neill, Lemmas 14.29 and 14.30 (1)): under causal plainness, on a metrizable
+manifold where every point has a nonempty chronological past, a future inextendible causal curve
+ends in the chronological future of a Cauchy hypersurface. -/
+theorem IsCauchyHypersurface.eventually_mem_chronoFuture
+    (hpast : ∀ x : M, (C.chronoPast {x}).Nonempty) (hS : C.IsCauchyHypersurface S)
+    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s) :
+    ∀ᶠ t : s in atTop, γ t ∈ C.chronoFuture S := by
+  obtain ⟨t₀, ht₀⟩ := IsFutureInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
+  exact eventually_mem_chronoFuture_of_forall_exists
+    (fun γ s hγ hp hf ↦ (hS γ s hγ hp hf).exists) hP hγ hi
+    ⟨t₀, ht₀, C.exists_isTimelikeCurveOn_Iic hpast (γ t₀)⟩
+
+/-- **Crossing**, past form: under causal plainness, on a metrizable manifold where every point
+has a nonempty chronological future, a past inextendible causal curve starts in the chronological
+past of a Cauchy hypersurface. -/
+theorem IsCauchyHypersurface.eventually_mem_chronoPast
+    (hfut : ∀ x : M, (C.chronoFuture {x}).Nonempty) (hS : C.IsCauchyHypersurface S)
+    (hP : C.IsCausallyPlain) (hγ : C.IsCausalCurveOn γ s) (hi : IsPastInextendibleOn γ s) :
+    ∀ᶠ t : s in atBot, γ t ∈ C.chronoPast S := by
+  obtain ⟨t₀, ht₀⟩ := IsPastInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
+  exact eventually_mem_chronoPast_of_forall_exists
+    (fun γ s hγ hp hf ↦ (hS γ s hγ hp hf).exists) hP hγ hi
+    ⟨t₀, ht₀, C.exists_isTimelikeCurveOn_Ici hfut (γ t₀)⟩
 
 /-- A Cauchy hypersurface is met by every inextendible causal curve (O'Neill, Lemma 14.29). -/
 theorem IsCauchyHypersurface.exists_mem_of_isCausalCurveOn
@@ -761,7 +963,7 @@ theorem isCauchyHypersurface_iff_forall_isCausalCurveOn
 end Crossing
 
 
-/-! ### The strict causal criterion -/
+/-! ### Crossing for the strict causal criterion -/
 
 /-- A set met at exactly one parameter by every inextendible causal curve is a Cauchy
 hypersurface. -/
@@ -770,90 +972,62 @@ theorem isCauchyHypersurface_of_forall_existsUnique
       IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) : C.IsCauchyHypersurface S :=
   fun γ s hγ hp hf ↦ hS γ s hγ.isCausalCurveOn hp hf
 
-section Strict
-
-variable (hext : ∀ x : M, ∃ γ : ℝ → M, γ 0 = x ∧ C.IsTimelikeCurveOn γ univ ∧
-  IsPastInextendibleOn γ univ ∧ IsFutureInextendibleOn γ univ)
-include hext
-
-/-- A set met at exactly one parameter by every inextendible causal curve is acausal: a causal
-segment between two of its points, or a causal loop through one, extends by timelike tails to an
-inextendible causal curve meeting it twice. -/
-theorem isAcausal_of_forall_existsUnique
-    (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
-      IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) : C.IsAcausal S := by
-  rintro p hp q hq ⟨γ, hγ, rfl, rfl⟩
-  obtain ⟨γ', hγ'γ, hγ', hp', hf'⟩ := hγ.exists_isCausalCurveOn_univ hext zero_le_one
-  obtain ⟨t, -, hu⟩ := hS γ' univ hγ' hp' hf'
-  have h0 := hu 0 ⟨mem_univ _, by rw [hγ'γ ⟨le_rfl, zero_le_one⟩]; exact hp⟩
-  have h1 := hu 1 ⟨mem_univ _, by rw [hγ'γ ⟨zero_le_one, le_rfl⟩]; exact hq⟩
-  exact zero_ne_one (h0.trans h1.symm)
-
-/-- **The strict causal criterion** (Sämann, Definition 5.1; Minguzzi, Definition 2.21): a set is
-met at exactly one parameter by every inextendible causal curve exactly when it is acausal and met
-by every such curve. No plainness is assumed. -/
-theorem forall_existsUnique_iff :
-    (∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
-      IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) ↔ C.IsAcausal S ∧
-      ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
-        IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S :=
-  ⟨fun hS ↦ ⟨isAcausal_of_forall_existsUnique hext hS, fun γ s hγ hp hf ↦ (hS γ s hγ hp hf).exists⟩,
-    fun h γ s hγ hp hf ↦ h.1.existsUnique hγ (h.2 γ s hγ hp hf)⟩
-
-/-- **Crossing for the strict causal criterion**, without plainness: a future inextendible causal
-curve ends in the chronological future of a set met at exactly one parameter by every inextendible
-causal curve. Prefix a past timelike ray: after its crossing the curve avoids the set, and a point
-of `I⁻(S)` would follow the crossing causally, against acausality. -/
+/-- **Crossing for the strict causal criterion**, without plainness or availability elsewhere: a
+future inextendible causal curve whose points end past inextendible timelike rays ends in the
+chronological future of a set met at exactly one parameter by every inextendible causal curve.
+Prefix the curve at some parameter by a ray: past its crossing the curve avoids the set; prefixed
+again at a later parameter, its crossing lies on the new ray, in the chronological past of the
+splice. -/
 theorem eventually_mem_chronoFuture_of_forall_existsUnique
     (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
       IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S)
+    (hρ : ∀ t ∈ s, ∃ ρ : ℝ → M, ρ 0 = γ t ∧ C.IsTimelikeCurveOn ρ (Iic 0) ∧
+      IsPastInextendibleOn ρ (Iic 0))
     (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s) :
     ∀ᶠ t : s in atTop, γ t ∈ C.chronoFuture S := by
-  have hA := isAcausal_of_forall_existsUnique hext hS
-  have hC := isCauchyHypersurface_of_forall_existsUnique hS
   obtain ⟨t₀, ht₀⟩ := IsFutureInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
-  obtain ⟨ρ, hρ0, hρ, hρp, -⟩ := exists_isTimelikeCurveOn_univ_apply_eq hext (γ t₀) t₀
-  have hs₀ : s ∩ Ici t₀ ⊆ Ici t₀ := inter_subset_right
-  have ht₀' : t₀ ∈ s ∩ Ici t₀ := ⟨ht₀, self_mem_Ici⟩
-  have hc : C.IsCausalCurveOn ((Iic t₀).piecewise ρ γ) (Iic t₀ ∪ s ∩ Ici t₀) :=
-    (hρ.isCausalCurveOn.mono (subset_univ _) ordConnected_Iic).piecewise
-      (hγ.mono inter_subset_left (hγ.ordConnected.inter ordConnected_Ici)) subset_rfl hs₀
-      self_mem_Iic ht₀' hρ0
-  have hcp : IsPastInextendibleOn ((Iic t₀).piecewise ρ γ) (Iic t₀ ∪ s ∩ Ici t₀) :=
-    (isPastInextendibleIn_union_iff hs₀ self_mem_Iic).2 (IsPastInextendibleIn.congr
-      (by simpa using (isPastInextendibleIn_inter_Iic (D := univ) (γ := ρ) (mem_univ t₀)).2 hρp)
-      (piecewise_eqOn _ _ _).symm)
-  have hcf : IsFutureInextendibleOn ((Iic t₀).piecewise ρ γ) (Iic t₀ ∪ s ∩ Ici t₀) :=
-    (isFutureInextendibleIn_union_iff subset_rfl ht₀').2
-      (((isFutureInextendibleIn_inter_Ici ht₀).2 hi).congr ((eqOn_piecewise_Iic hρ0).mono hs₀))
-  obtain ⟨τ, ⟨hτ, hτS⟩, hu⟩ := hS _ _ hc hcp hcf
-  have hmax : max τ t₀ ∈ s := by
-    rcases le_total τ t₀ with h | h
+  obtain ⟨c₀, hc₀γ, hc₀, hc₀p, hc₀f, -⟩ := hγ.exists_prefix ht₀ (hρ t₀ ht₀)
+  obtain ⟨τ₀, ⟨hτ₀, -⟩, hu₀⟩ := hS c₀ _ hc₀ hc₀p (hc₀f hi)
+  have hmax : max τ₀ t₀ ∈ s := by
+    rcases le_total τ₀ t₀ with h | h
     · rw [max_eq_right h]
       exact ht₀
     · rw [max_eq_left h]
-      exact hτ.elim (fun h' ↦ by rw [le_antisymm h' h]; exact ht₀) fun h' ↦ h'.1
+      exact hτ₀.elim (fun h' ↦ by rw [le_antisymm h' h]; exact ht₀) fun h' ↦ h'.1
   obtain ⟨b, hb, hlt⟩ := IsFutureInextendibleIn.exists_gt hi hmax trivial
   filter_upwards [eventually_ge_atTop (⟨b, hb⟩ : s)] with t ht
-  have hτt : τ < t := (le_max_left τ t₀).trans_lt (hlt.trans_le ht)
-  have ht₀t : t₀ < t := (le_max_right τ t₀).trans_lt (hlt.trans_le ht)
-  have hts : (t : ℝ) ∈ Iic t₀ ∪ s ∩ Ici t₀ := Or.inr ⟨t.2, ht₀t.le⟩
-  have hct : (Iic t₀).piecewise ρ γ t = γ t := piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 ht₀t)
-  have hnS : γ t ∉ S := fun h ↦ hτt.ne' (hu t ⟨hts, by rw [hct]; exact h⟩)
-  rcases hC.compl_subset hext hnS with ⟨q, hq, hγq⟩ | h
-  · have hτq := hc.causalPrec_of_lt hτ hts hτt
-    rw [hct] at hτq
-    exact absurd (hτq.trans hγq.causalPrec) (hA _ hτS q hq)
-  · exact h
+  have hbt : b ≤ t := ht
+  obtain ⟨c, hcγ, hc, hcp, hcf, hcρ⟩ := hγ.exists_prefix t.2 (hρ t t.2)
+  obtain ⟨τ, ⟨hτ, hτS⟩, -⟩ := hS c _ hc hcp (hcf hi)
+  have hτt : τ < t := by
+    by_contra hle
+    push Not at hle
+    have hτs : τ ∈ s := hτ.elim (fun h ↦ by rw [le_antisymm h hle]; exact t.2) fun h ↦ h.1
+    have h₀ : t₀ ≤ τ := (le_max_right τ₀ t₀).trans (hlt.le.trans (hbt.trans hle))
+    have h₁ : τ₀ < τ := (le_max_left τ₀ t₀).trans_lt (hlt.trans_le (hbt.trans hle))
+    refine h₁.ne' (hu₀ τ ⟨Or.inr ⟨hτs, h₀⟩, ?_⟩)
+    rw [hc₀γ ⟨hτs, h₀⟩, ← hcγ ⟨hτs, hle⟩]
+    exact hτS
+  exact ⟨c τ, hτS, hcρ τ hτt⟩
 
-/-- **Crossing for the strict causal criterion**, past form. -/
+/-- **Crossing for the strict causal criterion**, past form: a past inextendible causal curve
+whose points start future inextendible timelike rays starts in the chronological past. -/
 theorem eventually_mem_chronoPast_of_forall_existsUnique
     (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
       IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S)
+    (hσ : ∀ t ∈ s, ∃ σ : ℝ → M, σ 0 = γ t ∧ C.IsTimelikeCurveOn σ (Ici 0) ∧
+      IsFutureInextendibleOn σ (Ici 0))
     (hγ : C.IsCausalCurveOn γ s) (hi : IsPastInextendibleOn γ s) :
     ∀ᶠ t : s in atBot, γ t ∈ C.chronoPast S := by
-  have h := eventually_mem_chronoFuture_of_forall_existsUnique
-    (reverse_exists_isTimelikeCurveOn_univ hext) (reverse_forall_existsUnique hS) hγ.comp_neg
+  have e : Neg.neg ⁻¹' Ici (0 : ℝ) = Iic 0 := by ext; simp
+  have h := eventually_mem_chronoFuture_of_forall_existsUnique (reverse_forall_existsUnique hS)
+    (fun t ht ↦ by
+      obtain ⟨σ, hσ0, hσt, hσf⟩ := hσ (-t) ht
+      refine ⟨fun u ↦ σ (-u), by simpa using hσ0, ?_, ?_⟩
+      · have h' := hσt.comp_neg
+        rwa [e] at h'
+      · rw [← e]
+        exact isPastInextendibleIn_comp_neg_iff.2 hσf) hγ.comp_neg
     (isFutureInextendibleIn_comp_neg_iff.2 hi)
   rw [reverse_chronoFuture] at h
   have hψ : Tendsto (fun v : s ↦ (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))) atBot atTop :=
@@ -862,8 +1036,6 @@ theorem eventually_mem_chronoPast_of_forall_existsUnique
   filter_upwards [hψ.eventually h] with v hv
   simpa using hv
 
-end Strict
-
 /-- Under causal plainness, the strict causal criterion is a Cauchy hypersurface that is
 acausal. -/
 theorem forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal [MetrizableSpace M]
@@ -871,11 +1043,15 @@ theorem forall_existsUnique_iff_isCauchyHypersurface_and_isAcausal [MetrizableSp
     (hP : C.IsCausallyPlain) :
     (∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
       IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) ↔
-      C.IsCauchyHypersurface S ∧ C.IsAcausal S :=
-  ⟨fun h ↦ ⟨isCauchyHypersurface_of_forall_existsUnique h,
-      isAcausal_of_forall_existsUnique (C.exists_isTimelikeCurveOn_univ hT) h⟩,
+      C.IsCauchyHypersurface S ∧ C.IsAcausal S := by
+  refine ⟨fun h ↦ ⟨isCauchyHypersurface_of_forall_existsUnique h,
+      isAcausal_of_forall_existsUnique (fun x _ ↦ ?_) (fun x _ ↦ ?_) h⟩,
     fun ⟨hS, hA⟩ _ _ hγ hp hf ↦
       hA.existsUnique hγ (hS.exists_mem_of_isCausalCurveOn hT hP hγ hp hf)⟩
+  · obtain ⟨ρ, hρ0, hρ, hρp⟩ := C.exists_isTimelikeCurveOn_Iic (fun y ↦ (hT y).1) x
+    exact ⟨ρ, hρ0, hρ.isCausalCurveOn, hρp⟩
+  · obtain ⟨σ, hσ0, hσ, hσf⟩ := C.exists_isTimelikeCurveOn_Ici (fun y ↦ (hT y).2) x
+    exact ⟨σ, hσ0, hσ.isCausalCurveOn, hσf⟩
 
 end Timelike
 
