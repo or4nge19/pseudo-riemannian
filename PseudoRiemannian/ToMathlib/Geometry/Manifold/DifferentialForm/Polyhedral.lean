@@ -1224,13 +1224,13 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
       ((DifferentialForm.extDeriv_smul I 0 _ x).trans (zero_smul ℝ _))
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o
       (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x = 0 := fun x hx ↦
-    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, htw x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity, htw x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) = fun x ↦
       if x ∈ B then DifferentialForm.orientedDensity I o
         (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x else 0 :=
     funext fun x ↦ by
-      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]
@@ -1280,11 +1280,11 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ B then τ x else 0) := by
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o τ x = 0 := fun x hx ↦
-    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, hτK x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity, hτK x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦ if x ∈ B then τ x else 0) =
       fun x ↦ if x ∈ B then DifferentialForm.orientedDensity I o τ x else 0 :=
     funext fun x ↦ by
-      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]

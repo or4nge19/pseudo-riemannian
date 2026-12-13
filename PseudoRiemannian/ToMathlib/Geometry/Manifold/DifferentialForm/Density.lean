@@ -1928,7 +1928,16 @@ theorem DifferentialForm.orientedDensity_apply [Fact (finrank ℝ E = n)]
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M)
     (b : Fin n → TangentSpace I x) :
     DifferentialForm.orientedDensity I o σ x b = (o x).frameSign b • σ x b :=
-  Module.Density.ofOrientation_apply (o x) (σ x).toAlternatingMap b
+  rfl
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The oriented density of a top form is the density of the form against the orientation. -/
+theorem DifferentialForm.orientedDensity_eq_ofOrientation [Fact (finrank ℝ E = n)]
+    (o : M → Orientation ℝ E (Fin n))
+    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M) :
+    DifferentialForm.orientedDensity I o σ x =
+      Module.Density.ofOrientation (o x) (σ x).toAlternatingMap :=
+  Module.Density.ext fun b ↦ (Module.Density.ofOrientation_apply (o x) _ b).symm
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- A twisted top form has one density (Bourbaki, *Variétés* 10.3.3, 10.4.3): for `η` odd in the

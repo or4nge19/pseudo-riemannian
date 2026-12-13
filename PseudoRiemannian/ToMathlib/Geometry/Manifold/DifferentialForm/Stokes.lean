@@ -226,8 +226,8 @@ omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] [FiniteDimensional �
 /-- The boundary density read through an outward vector: where the orientation `ĩ` of `f` is
 outward-first along `u`, the pulled-back oriented density of a twisted form `η` on a frame `b` is
 `ζ.frameSign (u, T f b) • η ζ (T f b)` for every orientation `ζ` of the model. -/
-theorem DifferentialForm.orientedDensity_pullback_eq_frameSign_cons
-    {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
+theorem DifferentialForm.orientedDensity_pullback_eq_frameSign_cons [FiniteDimensional ℝ E₀]
+    [Fact (finrank ℝ E₀ = k)] {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
     (hodd : ∀ x o, η x (-o) = -η x o) {f : M₀ → M}
     {ĩ : M₀ → Orientation ℝ E₀ (Fin k) → Orientation ℝ E (Fin (k + 1))}
     (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) {y : M₀} {u : E}
@@ -241,7 +241,7 @@ theorem DifferentialForm.orientedDensity_pullback_eq_frameSign_cons
   have h1 : DifferentialForm.orientedDensity I₀ o₀ (fun y ↦
       DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) y b =
       (o₀ y).frameSign b • η (f y) (ĩ y (o₀ y)) (fun l ↦ mfderiv I₀ I f y (b l)) :=
-    DifferentialForm.orientedDensity_apply I₀ o₀ _ y b
+    DifferentialForm.orientedDensity I₀ o₀ _ y b
   rw [h1, hy (o₀ y) b]
   rcases (ĩ y (o₀ y)).eq_or_eq_neg ζ
     ((Fintype.card_fin (k + 1)).trans (Fact.out : finrank ℝ E = k + 1).symm) with h | h
@@ -480,11 +480,11 @@ theorem DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable
           (hfi.mono fun p hp ↦ (hP₀G y hy hp).1)) (f₁ a))
   have hρ₀K : ∀ p, ρ₀ p ≠ 0 → f p ∈ K := fun p hp ↦ not_not.1 fun h ↦ hp
     (Module.Density.ext fun b ↦ by
-      simp [hρ₀def, DifferentialForm.orientedDensity_apply, DifferentialForm.pullback_apply,
+      simp [hρ₀def, DifferentialForm.orientedDensity, DifferentialForm.pullback_apply,
         hηK _ h])
   have hρ₁K : ∀ b, ρ₁ b ≠ 0 → f₁ b ∈ K := fun b hb ↦ not_not.1 fun h ↦ hb
     (Module.Density.ext fun c ↦ by
-      simp [hρ₁def, DifferentialForm.orientedDensity_apply, DifferentialForm.pullback_apply,
+      simp [hρ₁def, DifferentialForm.orientedDensity, DifferentialForm.pullback_apply,
         hηK _ h])
   have hQpart : Manifold.IsChartPartition I₀ t₀
       (fun y ↦ ⋃ a : t₁, P₀ y ∩ f ⁻¹' (f₁ '' P₁ a)) {p | ρ₀ p ≠ 0} := by
@@ -778,7 +778,7 @@ theorem DifferentialForm.densityIntegral_ite_extDeriv_modelSpace {P K : Set E} (
       with hρdef
   have hρK : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ by
     refine Module.Density.ext fun b ↦ ?_
-    rw [hρdef, DifferentialForm.orientedDensity_apply, DifferentialForm.extDeriv_modelSpace]
+    rw [hρdef, DifferentialForm.orientedDensity, DifferentialForm.extDeriv_modelSpace]
     exact (congrArg (o.frameSign b • ·) (extDeriv_apply_eq_zero_of_notMem_tsupport
       ((notMem_tsupport_iff_eventuallyEq (f := fun y : E ↦ (σ y : E [⋀^Fin k]→L[ℝ] W))).2
         (eventually_of_mem (hK.isOpen_compl.mem_nhds hx) fun y hy ↦ hσK y hy)) b)).trans
@@ -787,7 +787,7 @@ theorem DifferentialForm.densityIntegral_ite_extDeriv_modelSpace {P K : Set E} (
       (fun x ↦ if x ∈ P then DifferentialForm.extDeriv 𝓘(ℝ, E) σ x else 0) =
       fun x ↦ if x ∈ P then ρ x else 0 := by
     funext x
-    by_cases hx : x ∈ P <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx, hρdef]
+    by_cases hx : x ∈ P <;> ext b <;> simp [DifferentialForm.orientedDensity, hx, hρdef]
   rw [h1, ← Manifold.densityIntegral_ite_mem_eq_of_interior_subset 𝓘(ℝ, E) (Z := ∅) hρK
     (fun x hx _ ↦ hPp x hx) (fun _ ↦ by simp) subset_rfl interior_subset]
   rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, E) (x₀ := (0 : E))
@@ -797,9 +797,11 @@ theorem DifferentialForm.densityIntegral_ite_extDeriv_modelSpace {P K : Set E} (
   refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
   unfold Manifold.chartDensity
   by_cases hy : y ∈ interior P
-  · simp [chartAt_self_eq, hy, hρdef, DifferentialForm.extDeriv_modelSpace]
+  · simp [chartAt_self_eq, hy, hρdef, DifferentialForm.extDeriv_modelSpace,
+      DifferentialForm.orientedDensity]
     rfl
-  · simp [chartAt_self_eq, hy, Module.Density.zero_apply]
+  · simp [chartAt_self_eq, hy]
+    rfl
 
 end ModelStokes
 
@@ -1300,23 +1302,19 @@ theorem DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_inter
     rw [DifferentialForm.extDeriv_modelSpace]
     exact hdσK y hy
   have hgK : ∀ y ∉ K, g y = 0 := fun y hy ↦ by simp [hg, hdσK y hy]
-  set ρd : Π x : E, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, E) x) W (Fin (k + 1)) := fun x b ↦
-    if x ∈ h '' P then o.frameSign b • DifferentialForm.extDeriv 𝓘(ℝ, E) σ x b else 0 with hρd
+  set ρd : Π x : E, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, E) x) W (Fin (k + 1)) := fun x ↦
+    if x ∈ h '' P then DifferentialForm.orientedDensity 𝓘(ℝ, E) (fun _ ↦ o)
+      (DifferentialForm.extDeriv 𝓘(ℝ, E) σ) x else 0 with hρd
   have h1 : DifferentialForm.orientedDensity 𝓘(ℝ, E) (fun _ ↦ o)
       (fun x ↦ if x ∈ h '' P then DifferentialForm.extDeriv 𝓘(ℝ, E) σ x else 0) = ρd := by
-    funext x b
+    funext x
     by_cases hx : x ∈ h '' P
-    · simp only [DifferentialForm.orientedDensity, hρd, ite_eq_left hx]
-    · simp only [DifferentialForm.orientedDensity, hρd, ite_eq_right hx,
-        ContinuousAlternatingMap.coe_zero, Pi.zero_apply, smul_zero]
-  have hρ' : ∀ x (L : E →L[ℝ] E) b, ρd x (⇑L ∘ b) = |L.det| • ρd x b := fun x L b ↦ by
-    by_cases hx : x ∈ h '' P
-    · simp only [hρd, hx, ite_true]
-      exact o.frameSign_comp_smul _ b L
-    · simp only [hρd, hx, ite_false, smul_zero]
+    · simp only [DifferentialForm.orientedDensity, hρd, if_pos hx]
+    · ext b
+      simp [DifferentialForm.orientedDensity, hρd, if_neg hx]
   have hKpi : IsCompact (h '' Kp) :=
     hKp.image_of_continuousOn (hh.continuousOn.mono inter_subset_left)
-  rw [h1, Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, E) hρ' (x₀ := (0 : E))
+  rw [h1, Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, E) (x₀ := (0 : E))
     (by rw [extChartAt_model_space_eq_id]; exact subset_univ _)]
   simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_target, Measure.restrict_univ]
   have h2 : ∫ y, Manifold.chartDensity 𝓘(ℝ, E) ρd 0 y ∂μ = ∫ y in h '' Kp, g y ∂μ := by
@@ -1327,17 +1325,19 @@ theorem DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_inter
       id_eq]
     by_cases hy : y ∈ h '' Kp
     · rw [ite_eq_left (image_mono inter_subset_left hy), indicator_of_mem hy]
-      simp [chartAt_self_eq, hg, DifferentialForm.extDeriv_modelSpace]
+      simp [chartAt_self_eq, hg, DifferentialForm.extDeriv_modelSpace,
+        DifferentialForm.orientedDensity]
       rfl
     · rw [indicator_of_notMem hy]
       by_cases hy' : y ∈ h '' P
-      · rw [ite_eq_left hy', hdσK' ((extChartAt 𝓘(ℝ, E) 0).symm y)
+      · rw [ite_eq_left hy', DifferentialForm.orientedDensity_apply,
+          hdσK' ((extChartAt 𝓘(ℝ, E) 0).symm y)
           (by simpa [extChartAt_model_space_eq_id, chartAt_self_eq] using (fun hyK ↦ hy (by
             obtain ⟨x, hx, rfl⟩ := hy'
             exact ⟨x, ⟨hx, hyK⟩, rfl⟩) : y ∉ K)),
           ContinuousAlternatingMap.coe_zero,
           Pi.zero_apply, smul_zero]
-      · rw [ite_eq_right hy']
+      · rw [ite_eq_right hy', Module.Density.zero_apply]
   rw [h2]
   have hPloc : ∀ x ∈ Kp, x ∉ (∅ : Set E) → Manifold.IsLocallyPolyhedralAt 𝓘(ℝ, E) 1 P x :=
     fun x hx _ ↦ by
@@ -1929,7 +1929,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
-omit [FiniteDimensional ℝ E₀] [Fact (finrank ℝ E₀ = k)] in
+
 /-- The boundary density through a straightening, read in the chart at `x`, pointwise: at a
 parameter `q` where the orientation of `f` is outward-first, `φ` carries `A` near `f q` into
 `{ℓ ≤ ℓ (φ (f q))}` with derivative `D₀` read from the chart at `x`, and a frame `b` reads in
@@ -2345,10 +2345,10 @@ theorem DifferentialForm.orientedDensity_pullback_eq_zero_of_eq_zero
     (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) {q : M₀} (h : η (f q) = 0) :
     DifferentialForm.orientedDensity I₀ o₀ (fun y ↦
       DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) q = 0 := by
-  funext b
+  ext b
   simp [DifferentialForm.orientedDensity, DifferentialForm.pullback_apply, h]
 
-omit [FiniteDimensional ℝ E₀] [Fact (finrank ℝ E₀ = k)] in
+
 /-- The boundary density lives over the interior of `K`: where it is nonzero, the form is nonzero
 at the image point, which therefore lies in the interior of `K` (the form is `C¹` along `A ∩ K`
 and vanishes off `K`). -/
@@ -2926,8 +2926,7 @@ theorem DifferentialForm.densityIntegrable_pullback_of_regularBoundary_of_t2Spac
             (hV q (htTG q hq) y hy).2.1⟩).trans (le_max_left _ _))
       (hPV q hq) (hP.2.1 q hq)
       ((measure_mono (hball q hq)).trans_lt measure_closedBall_lt_top).ne
-  refine (Manifold.densityIntegrable_iff I₀ (fun x L' b ↦
-    DifferentialForm.orientedDensity_comp I₀ o₀ _ x L' b) hP').2
+  refine (Manifold.densityIntegrable_iff I₀ hP').2
       ⟨fun q hq ↦ (hLD q hq).1, summable_of_sum_le (c := ∑ g ∈ G, max (B g) 0 *
         (finBasisOfFinrankEq ℝ E₀ (Fact.out : finrank ℝ E₀ = k)).addHaar.real
           (closedBall 0 (‖Linv g.2.1 g.2.2‖ * (‖φ g.1 g.1‖ + 1 + ‖p g.2.1 g.2.2‖))))

@@ -207,13 +207,31 @@ def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
   else 0
 
 /-- The *oriented density* of a top form `σ` against a pointwise orientation `o`, the density
-`b ↦ (o x).frameSign b • σ x b` at every point (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`). A twisted
-top form `η` has the density `orientedDensity o (η · (o ·))`, the same for every `o`
+`b ↦ (o x).frameSign b • σ x b` at every point (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`); it is a
+density because the degree is the dimension. A twisted top form `η` has the density
+`orientedDensity o (η · (o ·))`, the same for every `o`
 (`DifferentialForm.orientedDensity_eq_of_odd`). -/
-def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
+def DifferentialForm.orientedDensity [Fact (finrank ℝ E = n)] (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
     Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
-  fun x ↦ Module.Density.ofOrientation (o x) (σ x).toAlternatingMap
+  fun x ↦ ⟨fun b ↦ (o x).frameSign b • (σ x).toAlternatingMap b, fun L b ↦ by
+    have h₁ : (o x).frameSign (⇑L ∘ b) =
+        (SignType.sign (LinearMap.det L) : ℝ) * (o x).frameSign b :=
+      (o x).frameSign_comp_eq (finBasisOfFinrankEq ℝ E Fact.out) L b
+    have h₂ : (σ x).toAlternatingMap (⇑L ∘ b) = LinearMap.det L • (σ x).toAlternatingMap b :=
+      (σ x).toAlternatingMap.apply_comp_eq_det_smul (finBasisOfFinrankEq ℝ E Fact.out) L b
+    refine (congrArg₂ (· • ·) h₁ h₂).trans ?_
+    rw [MulChar.abs_apply, smul_smul, smul_smul, mul_right_comm, sign_mul_self],
+    fun b hb ↦ by
+    have h₃ : (σ x).toAlternatingMap b = (finBasisOfFinrankEq ℝ E Fact.out).det b •
+        (σ x).toAlternatingMap (finBasisOfFinrankEq ℝ E Fact.out) :=
+      congrArg (fun φ : E [⋀^Fin n]→ₗ[ℝ] W ↦ φ b)
+        ((σ x).toAlternatingMap.eq_smulRight_basis_det (finBasisOfFinrankEq ℝ E Fact.out))
+    have h₄ : (finBasisOfFinrankEq ℝ E Fact.out).det b = 0 :=
+      not_not.1 (mt isUnit_iff_ne_zero.2
+        (mt (finBasisOfFinrankEq ℝ E Fact.out).is_basis_iff_det.2 hb))
+    refine (congrArg ((o x).frameSign b • ·) h₃).trans ?_
+    rw [h₄, zero_smul, smul_zero]⟩
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model

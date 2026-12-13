@@ -537,6 +537,13 @@ theorem ofOrientation_of_isEmpty [IsEmpty (Basis ι K V)] (o : Orientation K V �
     (φ : V [⋀^ι]→ₗ[K] W) : ofOrientation o φ = 0 :=
   eq_zero_of_isEmpty _
 
+@[simp]
+theorem ofOrientation_zero (o : Orientation K V ι) :
+    ofOrientation o (0 : V [⋀^ι]→ₗ[K] W) = 0 := by
+  rcases isEmpty_or_nonempty (Basis ι K V) with h | h
+  · exact eq_zero_of_isEmpty _
+  · exact ext fun b ↦ by rw [ofOrientation_apply, _root_.zero_apply, smul_zero, zero_apply]
+
 variable [Nonempty (Basis ι K V)]
 
 theorem ofOrientation_neg_left (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[K] W) :
@@ -548,11 +555,6 @@ theorem ofOrientation_neg_right (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[
     ofOrientation o (-φ) = -ofOrientation o φ :=
   ext fun b ↦ by rw [neg_apply, ofOrientation_apply, ofOrientation_apply,
     _root_.neg_apply, smul_neg]
-
-@[simp]
-theorem ofOrientation_zero (o : Orientation K V ι) :
-    ofOrientation o (0 : V [⋀^ι]→ₗ[K] W) = 0 :=
-  ext fun b ↦ by rw [ofOrientation_apply, _root_.zero_apply, smul_zero, zero_apply]
 
 theorem ofOrientation_add (o : Orientation K V ι) (φ ψ : V [⋀^ι]→ₗ[K] W) :
     ofOrientation o (φ + ψ) = ofOrientation o φ + ofOrientation o ψ :=
