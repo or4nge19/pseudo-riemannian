@@ -28,6 +28,9 @@ inequality applies. A `C⁰` connection and a curve with continuous velocity pro
   section along a curve.
 * `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter`: uniqueness
   under a locally integrable bound on the connection coefficients.
+* `CovariantDerivative.continuousWithinAt_connectionCoeff_apply`: the coefficients of a `C⁰`
+  connection in the velocity direction are continuous, in the chart and frame at any point whose
+  domains contain the curve.
 * `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq`: uniqueness for a `C⁰` connection
   along a curve with a continuous velocity.
 * `IsMIntegralCurveOn.eqOn_of_covariantDerivative_eq`: uniqueness along an integral curve of a
@@ -206,36 +209,37 @@ theorem eqOn_comp_of_covariantDerivative_eq_of_eventually_le (D : CovariantDeriv
     (hK.filter_mono inf_le_left).mono fun _ ht ↦ (show (_ : ℝ) ≤ K from ht)⟩
 
 /-- For a `C⁰` connection and a continuous lift `t ↦ (γ t, v t)` to the tangent bundle, the
-connection coefficients in the direction `v t`, in the frame at `γ o`, are continuous at `o`. -/
+connection coefficients in the direction `v t`, in the chart and frame at any `p` whose domains
+contain `γ o`, are continuous at `o`. -/
 theorem continuousWithinAt_connectionCoeff_apply [FiniteDimensional ℝ E] [T2Space M]
     (D : CovariantDerivative I F V) [ContMDiffCovariantDerivative D 0]
-    {γ : ℝ → M} {v : Π t, TangentSpace I (γ t)} {s : Set ℝ} {o : ℝ}
+    {γ : ℝ → M} {v : Π t, TangentSpace I (γ t)} {s : Set ℝ} {o : ℝ} {p : M}
+    (ho : γ o ∈ (chartAt H p).source) (he : γ o ∈ (trivializationAt F V p).baseSet)
     (hv : ContinuousWithinAt (fun t ↦ (⟨γ t, v t⟩ : TangentBundle I M)) s o) :
-    ContinuousWithinAt (fun t ↦ D.connectionCoeff (γ o) (extChartAt I (γ o) (γ t))
-      ((trivializationAt E (TangentSpace I) (γ o)).continuousLinearMapAt ℝ (γ t) (v t))) s o := by
-  let φ := extChartAt I (γ o)
-  let e := trivializationAt F V (γ o)
-  let eT := trivializationAt E (TangentSpace I) (γ o)
+    ContinuousWithinAt (fun t ↦ D.connectionCoeff p (extChartAt I p (γ t))
+      ((trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ (γ t) (v t))) s o := by
+  let φ := extChartAt I p
+  let e := trivializationAt F V p
+  let eT := trivializationAt E (TangentSpace I) p
   have : ContMDiffVectorBundle (0 + 1) F V I := by simpa using ‹ContMDiffVectorBundle 1 F V I›
   have : IsManifold I (0 + 1) M := by simpa using ‹IsManifold I 1 M›
   have hγ : ContinuousWithinAt γ s o :=
     (continuous_proj E (TangentSpace I)).continuousAt.comp_continuousWithinAt hv
-  have ho : γ o ∈ φ.source := mem_extChartAt_source _
-  have he : γ o ∈ e.baseSet := mem_baseSet_trivializationAt _ _ _
+  have ho' : γ o ∈ φ.source := by rwa [extChartAt_source]
   have hloc : ∀ᶠ t in 𝓝[s] o, γ t ∈ φ.source ∩ e.baseSet :=
-    hγ.preimage_mem_nhdsWithin ((isOpen_extChartAt_source (I := I) (γ o)).inter e.open_baseSet
-      |>.mem_nhds ⟨ho, he⟩)
+    hγ.preimage_mem_nhdsWithin ((isOpen_extChartAt_source (I := I) p).inter e.open_baseSet
+      |>.mem_nhds ⟨ho', he⟩)
   have hφ : Tendsto (φ ∘ γ) (𝓝[s] o) (𝓝[φ.target ∩ φ.symm ⁻¹' e.baseSet] (φ (γ o))) := by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨(continuousAt_extChartAt (I := I) (γ o)).tendsto.comp hγ, ?_⟩
+    refine ⟨(continuousAt_extChartAt' (I := I) ho').tendsto.comp hγ, ?_⟩
     filter_upwards [hloc] with t ht
     exact ⟨φ.map_source ht.1, by simpa only [Function.comp_apply, mem_preimage, φ.left_inv ht.1]
       using ht.2⟩
   have hdom : φ (γ o) ∈ φ.target ∩ φ.symm ⁻¹' e.baseSet :=
-    ⟨φ.map_source ho, by simpa only [mem_preimage, φ.left_inv ho] using he⟩
-  have hG := ((D.contDiffOn_connectionCoeff (n := 0) (by norm_num) (γ o)).continuousOn
+    ⟨φ.map_source ho', by simpa only [mem_preimage, φ.left_inv ho'] using he⟩
+  have hG := ((D.contDiffOn_connectionCoeff (n := 0) (by norm_num) p).continuousOn
     (φ (γ o)) hdom).tendsto.comp hφ
-  have hT : γ o ∈ eT.baseSet := mem_baseSet_trivializationAt _ _ _
+  have hT : γ o ∈ eT.baseSet := by simpa [eT] using ho
   have hV : ContinuousWithinAt (fun t ↦ eT.continuousLinearMapAt ℝ (γ t) (v t)) s o := by
     have hmem : (⟨γ o, v o⟩ : TangentBundle I M) ∈ eT.source := eT.mem_source.mpr hT
     have h := (eT.continuousOn.continuousAt (eT.open_source.mem_nhds hmem)).snd
@@ -266,7 +270,8 @@ theorem eqOn_comp_of_covariantDerivative_eq [FiniteDimensional ℝ E] [T2Space M
   apply D.eqOn_comp_of_covariantDerivative_eq_of_eventually_le hs hcγ
     (fun t ht ↦ (hγ t ht).mdifferentiableAt) _ hcσ hcτ hdσ hdτ _ ha hinit
   · intro o ho
-    have h := D.continuousWithinAt_connectionCoeff_apply (hv o ho)
+    have h := D.continuousWithinAt_connectionCoeff_apply (mem_chart_source H (γ o))
+      (mem_baseSet_trivializationAt F V (γ o)) (hv o ho)
     obtain ⟨K, hK⟩ := h.nnNorm.tendsto.isBoundedUnder_le
     refine ⟨K, ?_⟩
     filter_upwards [hK.filter_mono (nhdsWithin_mono o interior_subset),
