@@ -8,7 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.DoubleCone
 
 /-!
-# Haag duality needs dimension at least two
+# Causal completeness of all double cones needs dimension at least two
 
 On the real line with its inner product, a Lorentz vector space of dimension `1` time-oriented by
 `1`, no vector is strictly spacelike. The double cone `D(0, 2) = (0, 2)` is nonempty, its causal
@@ -42,14 +42,19 @@ theorem isTimelike_one : IsTimelike (1 : ℝ) := by
   simp [IsTimelike]
 
 /-- No point of the line is strictly spacelike to another. -/
-theorem causalComplement_eq_empty {O : Set ℝ} (hO : O.Nonempty) : causalComplement O = ∅ := by
-  obtain ⟨y, hy⟩ := hO
-  refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-  have := mem_causalComplement.1 hx y hy
-  simp only [pseudoInner_eq_inner, RCLike.inner_apply, conj_trivial] at this
-  nlinarith
+theorem causalComplement_eq_empty {O : Set ℝ} (hO : O.Nonempty) : causalComplement O = ∅ :=
+  (causalComplement_eq_empty_iff_of_finrank_eq_one isTimelike_one finrank_real).2 hO
 
-/-- **Haag duality fails in dimension `1`**: `D(0, 2)′′ = ℝ ≠ D(0, 2)`. -/
+/-- Coincident tips give an empty double cone on the timelike line. This isolates the
+nonemptiness hypothesis of `causalComplement_eq_empty`. -/
+theorem causalComplement_doubleCone_self_ne_empty :
+    causalComplement (doubleCone (1 : ℝ) 0 0) ≠ ∅ := by
+  have h : doubleCone (1 : ℝ) 0 0 = ∅ :=
+    (doubleCone_eq_empty_iff coindex_real isTimelike_one).2 (by simp)
+  rw [h, causalComplement_empty]
+  exact univ_nonempty.ne_empty
+
+/-- **Causal completeness fails in dimension `1`**: `D(0, 2)′′ = ℝ ≠ D(0, 2)`. -/
 theorem causalComplement_causalComplement_ne :
     causalComplement (causalComplement (doubleCone (1 : ℝ) 0 2)) ≠ doubleCone 1 0 2 := by
   have hne : (doubleCone (1 : ℝ) 0 2).Nonempty := ⟨1, by simp [IsFutureTimelike, IsTimelike]⟩

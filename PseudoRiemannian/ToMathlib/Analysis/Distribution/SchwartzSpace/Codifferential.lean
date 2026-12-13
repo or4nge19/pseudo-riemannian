@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Normed.Module.Completion
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Codifferential
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
 
@@ -24,6 +25,8 @@ values (`ContinuousAlternatingMap.metricPairing`), `δ` is the formal adjoint of
 additive Haar measure (`integral_metricPairing_extDeriv_eq`):
 `∫ ⟪dα, β⟫ dμ = ∫ ⟪α, δβ⟫ dμ`. Its content needs a complete target `H`, since Mathlib's Bochner
 integral is `0` otherwise; like Mathlib's integration by parts, the statement omits the hypothesis.
+For an incomplete `H`, `integral_metricPairing_extDeriv_eq_completion` states the same identity
+with both integrals taken in the completion of `H`.
 
 ## Main definitions
 
@@ -33,8 +36,9 @@ integral is `0` otherwise; like Mathlib's integration by parts, the statement om
 ## Main statements
 
 * `SchwartzMap.integral_metricPairing_extDeriv_eq`: formal adjointness for any pairing `B` of the
-  values and any additive Haar measure; `integral_metricPairing_extDeriv_eq_inner` (values in a
-  real inner product space, e.g. a Lie algebra with an invariant inner product) and
+  values and any additive Haar measure; `integral_metricPairing_extDeriv_eq_completion` takes the
+  integrals in the completion of the target; `integral_metricPairing_extDeriv_eq_inner` (values in
+  a real inner product space, e.g. a Lie algebra with an invariant inner product) and
   `integral_metricPairing_extDeriv_eq_conj_mul` (complex values, Hermitian product) are its
   instances.
 * `SchwartzMap.codifferentialCLM_apply_eq_sum_of_isOrthoᵢ_of_abs_eq_one`: frame independence,
@@ -148,7 +152,8 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasur
 `∫ ⟪dα, β⟫ dμ = ∫ ⟪α, δβ⟫ dμ` for the pairing `ContinuousAlternatingMap.metricPairing B`
 induced by the metric. The content needs `[CompleteSpace H]`: otherwise both Bochner integrals are
 `0` (`MeasureTheory.integral_of_not_completeSpace`). As in Mathlib's
-`integral_bilinear_hasFDerivAt_right_eq_neg_left_of_integrable`, the statement omits it. -/
+`integral_bilinear_hasFDerivAt_right_eq_neg_left_of_integrable`, the statement omits it; see
+`integral_metricPairing_extDeriv_eq_completion` for the substantive form at an incomplete target. -/
 theorem integral_metricPairing_extDeriv_eq (B : F →L[ℝ] G →L[ℝ] H)
     (α : 𝓢(E, E [⋀^Fin n]→L[ℝ] F)) (β : 𝓢(E, E [⋀^Fin (n + 1)]→L[ℝ] G)) :
     ∫ x, metricPairing B (n + 1) (extDeriv (⇑α) x) (β x) ∂μ =
@@ -176,6 +181,17 @@ theorem integral_metricPairing_extDeriv_eq (B : F →L[ℝ] G →L[ℝ] H)
     integral_finsetSum _ fun i _ ↦ hint _ _, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [integral_bilinear_lineDerivOp_right_eq_neg_left, neg_neg]
+
+open UniformSpace in
+/-- Formal adjointness for arbitrary normed pairing targets, embedding the integrands in the
+completion before taking their Bochner integrals. -/
+theorem integral_metricPairing_extDeriv_eq_completion (B : F →L[ℝ] G →L[ℝ] H)
+    (α : 𝓢(E, E [⋀^Fin n]→L[ℝ] F)) (β : 𝓢(E, E [⋀^Fin (n + 1)]→L[ℝ] G)) :
+    ∫ x, (metricPairing B (n + 1) (extDeriv (⇑α) x) (β x) : Completion H) ∂μ =
+      ∫ x, (metricPairing B n (α x) (codifferential (⇑β) x) : Completion H) ∂μ := by
+  simpa only [metricPairing_compL, Completion.coe_toComplL] using
+    integral_metricPairing_extDeriv_eq (μ := μ)
+      (ContinuousLinearMap.compL ℝ G H (Completion H) Completion.toComplL ∘L B) α β
 
 /-- Formal adjointness for forms with values in a real inner product space, such as a Lie algebra
 with an invariant inner product: `∫ ⟪dα, β⟫ = ∫ ⟪α, δβ⟫` for the inner product of the values. -/

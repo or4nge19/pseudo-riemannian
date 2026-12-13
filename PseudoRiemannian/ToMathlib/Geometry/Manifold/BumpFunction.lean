@@ -6,7 +6,9 @@ Authors: Yury Kudryashov, Matteo Cipollina
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Algebra.Structures
 public import Mathlib.Geometry.Manifold.BumpFunction
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.PartitionOfUnity
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
@@ -14,7 +16,9 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 
 A smooth bump in coordinates has the regularity of the manifold's chart transitions: on a `C^n`
 manifold, `n ≤ ∞`, it is `C^n` (`SmoothBumpFunction.contMDiff_of_le`; the proof is that of
-`SmoothBumpFunction.contMDiff`, with the regularity exposed). Over any nontrivially normed field,
+`SmoothBumpFunction.contMDiff`, with the regularity exposed). On a compact set finitely many
+such bumps give a subordinate partition of unity (`Manifold.exists_finset_contMDiff_sum_eq_one`).
+Over any nontrivially normed field,
 a compactly supported `C^n` function on the model whose support meets `range I` inside the target
 of an extended chart, pulled back by that chart and extended by zero, is `C^n` on a Hausdorff
 manifold (`contMDiff_indicator_comp_extChartAt`).
@@ -23,6 +27,7 @@ manifold (`contMDiff_indicator_comp_extChartAt`).
 public section
 
 open Set Function
+open scoped Topology
 open scoped Manifold ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -38,6 +43,30 @@ theorem SmoothBumpFunction.contMDiff_of_le (f : SmoothBumpFunction I x) (hn : n 
   refine ContMDiffAt.congr_of_eventuallyEq ?_
     (f.eqOn_source.eventuallyEq_of_mem ((chartAt H x).open_source.mem_nhds hys))
   exact (f.contDiffAt.of_le hn).contMDiffAt.comp _ (contMDiffAt_extChartAt' hys)
+
+/-- Finitely many `C^n` bumps, `n ≤ ∞`, summing to `1` on a compact set. -/
+theorem Manifold.exists_finset_contMDiff_sum_eq_one {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H]
+    (I : ModelWithCorners ℝ E H) {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞ω}
+    [IsManifold I n M] [T2Space M] (hn : n ≤ ∞) {K : Set M} (hK : IsCompact K) (U : M → Set M)
+    (hU : ∀ x ∈ K, U x ∈ 𝓝 x) :
+    ∃ (s : Finset M) (ψ : M → M → ℝ), (∀ x ∈ s, ContMDiff I 𝓘(ℝ) n (ψ x) ∧
+      HasCompactSupport (ψ x) ∧ tsupport (ψ x) ⊆ U x) ∧ ∀ y ∈ K, ∑ x ∈ s, ψ x y = 1 := by
+  classical
+  let : LinearOrder M := linearOrderOfSTO WellOrderingRel
+  choose b hb using (fun x ↦ (em (x ∈ K)).elim
+    (fun hx ↦ ((SmoothBumpFunction.nhds_basis_tsupport (I := I) x).mem_iff.1 (hU x hx)).imp
+      fun _ h _ ↦ h.2)
+    fun hx ↦ ⟨Classical.arbitrary _, fun h ↦ absurd h hx⟩ :
+      ∀ x, ∃ f : SmoothBumpFunction I x, x ∈ K → tsupport f ⊆ U x)
+  obtain ⟨s, hsK, hs⟩ := hK.exists_finset_sum_mul_prod_eq_one (fun x ↦ ⇑(b x))
+    fun x _ ↦ (b x).eventuallyEq_one
+  exact ⟨s, fun x y ↦ b x y * ∏ j ∈ s with j < x, (1 - b j y), fun x hx ↦
+    ⟨((b x).contMDiff_of_le (n := n) hn).mul
+      (contMDiff_finsetProd fun j _ ↦ contMDiff_const.sub
+        ((b j).contMDiff_of_le (n := n) hn)),
+    (b x).hasCompactSupport.mul_right, tsupport_mul_subset_left.trans (hb x (hsK x hx))⟩,
+    hs⟩
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

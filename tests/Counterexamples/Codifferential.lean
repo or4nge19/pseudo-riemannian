@@ -127,13 +127,13 @@ theorem finrank_plane : finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) = 2 := by
 `1`, the Riemannian sign `(-1)^(m(n+2)+1)` fails on `x¹ dx¹` for every orientation: with it,
 `δ = -⋆d⋆` and `δ = ⋆d⋆` would force `δ(x¹ dx¹) = 0`, while it is `1`. -/
 theorem codifferential_ne_hodgeStar_extDeriv_hodgeStar_of_riemannianSign
-    (o : Orientation ℝ (Fin 1 ⊕ Fin 1 → ℝ) (Fin (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ))))
-    (h₁ : 1 + (0 + 1) = finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ))
-    (h₂ : 0 + (1 + 1) = finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ)) :
+    (o : Orientation ℝ (Fin 1 ⊕ Fin 1 → ℝ) (Fin (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ)))) :
     codifferential planeForm 0 ≠ (-1 : ℝ) ^ (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) * (0 + 2) + 1) •
-      hodgeStar o h₂ (extDeriv (fun y ↦ hodgeStar o h₁ (planeForm y)) 0) := by
+      hodgeStar o (l := 0) (by rw [finrank_plane])
+        (extDeriv (fun y ↦ hodgeStar o (l := 1) (by rw [finrank_plane]) (planeForm y)) 0) := by
   intro h
-  have hδ := codifferential_eq_hodgeStar_extDeriv_hodgeStar o h₁ h₂ planeForm 0
+  have hδ := codifferential_eq_hodgeStar_extDeriv_hodgeStar o (p := 1)
+    (by rw [finrank_plane]) planeForm 0
   have hc₁ : (-1 : ℝ) ^ (finrank ℝ (Fin 1 ⊕ Fin 1 → ℝ) * (0 + 2) + 1) = -1 := by
     rw [finrank_plane]
     norm_num
