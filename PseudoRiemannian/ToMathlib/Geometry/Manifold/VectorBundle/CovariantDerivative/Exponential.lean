@@ -26,9 +26,10 @@ Every geodesic on a preconnected parameter set containing `0` is a restriction o
 geodesic of its initial velocity, and `γ_v(t) = exp (t v)` (O'Neill, Proposition 3.24 and Lemma
 3.26). The domain of `exp_p` is star-shaped about `0` with no hypothesis at all, and the domain of
 `exp` is open when `M` has no boundary (O'Neill, Corollary 5.4). For a `C^n` connection on a
-`C^{n+2}` manifold without boundary, `1 ≤ n ≤ ∞`, `exp` is `C^n` on its domain and `exp_p` is a
-`C^n` diffeomorphism from a ball around `0` onto a neighbourhood of `p` (O'Neill, Proposition
-3.30).
+`C^{n+2}` manifold with corners, `1 ≤ n ≤ ∞`, `exp` is `C^n` near every vector of its domain whose
+geodesic stays in the interior of `M` on `[0, 1]`, hence on its whole domain without boundary, and
+at an interior point `p` the map `exp_p` is a `C^n` diffeomorphism from a ball around `0` onto a
+neighbourhood of `p` (O'Neill, Proposition 3.30).
 
 ## Main definitions
 
@@ -49,14 +50,17 @@ geodesic of its initial velocity, and `γ_v(t) = exp (t v)` (O'Neill, Propositio
 * `CovariantDerivative.starConvex_expDomainAt`, `CovariantDerivative.isOpen_expDomain`,
   `CovariantDerivative.isOpen_expDomain_of_isTangentToBoundary`: the domain of `exp` (O'Neill,
   Corollary 5.4).
-* `CovariantDerivative.contMDiffOn_exp`,
-  `CovariantDerivative.continuousOn_exp_of_isTangentToBoundary`: `exp` is `C^n` on its domain, and
-  continuous on it when the spray is tangent to the boundary.
+* `CovariantDerivative.eventually_contMDiffAt_exp`, `CovariantDerivative.contMDiffOn_exp`,
+  `CovariantDerivative.continuousOn_exp_of_isTangentToBoundary`: `exp` is `C^n` near the vectors
+  whose geodesic is interior, and on its domain without boundary, and continuous on it when the
+  spray is tangent to the boundary.
 * `CovariantDerivative.exp_eq`, `CovariantDerivative.exp_smul_velocity`: `exp` along `C²` curves
   on `ℝ` of zero acceleration.
+* `CovariantDerivative.exists_exp_smul_eq_extChartAt_symm`: the rays of `exp` near the zero
+  vector at an interior point, read through the flow of the spray in the chart.
 * `CovariantDerivative.exists_contMDiffOn_exp`, `CovariantDerivative.hasMFDerivAt_exp_zero`,
-  `CovariantDerivative.exists_partialDiffeomorph_exp`: normal neighbourhoods (O'Neill,
-  Proposition 3.30).
+  `CovariantDerivative.exists_partialDiffeomorph_exp`: normal neighbourhoods at interior points
+  (O'Neill, Proposition 3.30).
 * `CovariantDerivative.symm_exp_smul`: radial geodesics are straight lines in normal coordinates.
 
 ## Implementation notes
@@ -206,6 +210,11 @@ theorem zero_mem_expDomainAt (p : M) : (0 : TangentSpace I p) ∈ cov.expDomainA
 /-- Every zero vector is in the domain of `exp`. -/
 theorem mk_zero_mem_expDomain (p : M) : (⟨p, 0⟩ : TangentBundle I M) ∈ cov.expDomain :=
   cov.zero_mem_expDomainAt p
+
+/-- The maximal geodesic of a vector of the domain of `exp` is defined on `[0, 1]`. -/
+theorem Icc_subset_geodesicDomain {v : TangentBundle I M} (hv : v ∈ cov.expDomain) :
+    Icc 0 1 ⊆ cov.geodesicDomain v :=
+  (cov.ordConnected_geodesicDomain v).out (cov.zero_mem_geodesicDomain v) hv
 
 variable {cov} in
 /-- The parameters of a geodesic on a preconnected set containing `0` are parameters of the maximal
@@ -449,6 +458,33 @@ theorem continuousOn_exp_of_isTangentToBoundary
       ((continuous_const : Continuous fun _ : TangentBundle I M ↦ (1 : ℝ)).prodMk
         continuous_id).continuousOn fun _ hw ↦ hw)
 
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- `exp` is `C^n` near every vector `v` of its domain whose geodesic stays in the interior of `M`
+on `[0, 1]`, for a `C^n` connection on a `C^{n+2}` manifold with corners, `1 ≤ n ≤ ∞`; in
+particular the domain of `exp` is a neighbourhood of `v`. The geodesic may not touch the boundary:
+a `C^n` dependence there needs a `C^n` extension of the spray across the model range. -/
+theorem eventually_contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
+    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {v : TangentBundle I M}
+    (hv : v ∈ cov.expDomain)
+    (hint : ∀ t ∈ Icc (0 : ℝ) 1, I.IsInteriorPoint (cov.maximalGeodesic v t)) :
+    ∀ᶠ w in 𝓝 v, w ∈ cov.expDomain ∧ ContMDiffAt I.tangent I n cov.exp w := by
+  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
+  have : IsManifold I (n + 1) M := IsManifold.of_le hle
+  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  have hflow := eventually_contMDiffAt_maximalIntegralCurve (I := I.tangent)
+    (M := TangentBundle I M) (p := ((1 : ℝ), v)) hn
+    (cov.contMDiff_geodesicSpray (n := n) (by simp)) hv fun t ht ↦
+      (Bundle.isInteriorPoint_totalSpace_iff _).mpr
+        (hint t (by rwa [uIcc_of_le zero_le_one] at ht))
+  have hc : Continuous fun w : TangentBundle I M ↦ ((1 : ℝ), w) :=
+    continuous_const.prodMk continuous_id
+  filter_upwards [hc.continuousAt.eventually hflow] with w hw
+  exact ⟨hw.1, (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffAt.comp w
+    (hw.2.comp w (contMDiffAt_const.prodMk contMDiffAt_id))⟩
+
 variable [BoundarylessManifold I M]
 
 /-- **The domain of `exp` is open** (O'Neill, Corollary 5.4), for a `C¹` connection on a Hausdorff
@@ -495,14 +531,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 section Chart
 
-variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+variable [T2Space M] [IsManifold I 3 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
 
 public section
 
-/-- The exponential map near the zero vector at `p`, in the chart at `p`: there are an open
-`V ∋ (φ p, 0)` and a `C^n` map `X` on `V` with values in the chart image such that every tangent
+/-- The exponential map near the zero vector at an interior point `p`, in the chart at `p`: there
+are an open `V ∋ (φ p, 0)` and a `C^n` map `X` on `V` with values in the chart image such that every
+tangent
 vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is the initial velocity of a
 `C²` curve on `ℝ` of zero acceleration on an open interval containing `[0, 1]` (so it lies in
 `expDomain`, `CovariantDerivative.velocity_mem_expDomain`), with
@@ -510,7 +547,7 @@ vector `v` whose chart and frame readout `(φ v.proj, eT v)` lies in `V` is the 
 quadratic spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection coefficients, run on `(-3, 3)`
 (`ContDiffOn.exists_contDiffOn_spray_flow`); its solutions are geodesics
 (`exists_acceleration_eq_zero_of_hasDerivAt`). -/
-theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
+theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
     ∃ V : Set (E × E), IsOpen V ∧ (extChartAt I p p, 0) ∈ V ∧ ∃ X : E × E → E,
       ContDiffOn ℝ n X V ∧ MapsTo X V (extChartAt I p).target ∧
       ∀ v : TangentBundle I M, v.proj ∈ (chartAt H p).source →
@@ -521,23 +558,24 @@ theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
           cov.exp v = (extChartAt I p).symm
             (X (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2)) := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
-  have hn2 : (n : ℕ∞ω) + 1 ≤ n + 2 := add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _
+  have hn2 : (n : ℕ∞ω) + 1 ≤ n + 2 := add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _
   have : IsManifold I (n + 1) M := IsManifold.of_le (n := n + 2) hn2
   have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
   have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  have hΓ : ContDiffOn ℝ n (cov.connectionCoeff p) (extChartAt I p).target :=
+  have hΓ : ContDiffOn ℝ n (cov.connectionCoeff p) (interior (extChartAt I p).target) :=
     (cov.contDiffOn_connectionCoeff (n := n) hninf p).mono fun z hz ↦
-      ⟨hz, by simpa using (extChartAt I p).map_target hz⟩
+      ⟨interior_subset hz, by simpa using (extChartAt I p).map_target (interior_subset hz)⟩
   set φ := extChartAt I p with hφ
   set eT := trivializationAt E (TangentSpace I) p with heT
   obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd⟩ :=
-    hΓ.exists_contDiffOn_spray_flow hn (isOpen_extChartAt_target p) (mem_extChartAt_target p)
+    hΓ.exists_contDiffOn_spray_flow hn isOpen_interior (I.isInteriorPoint_iff.mp hp)
       (T := 3) (by norm_num)
   have h1 : (1 : ℝ) ∈ Ioo (-3) 3 := ⟨by norm_num, by norm_num⟩
-  refine ⟨V, hV, hV0, fun q ↦ (Φ (1, q)).1, ?_, fun q hq ↦ hΦU (1, q) ⟨h1, hq⟩, ?_⟩
+  refine ⟨V, hV, hV0, fun q ↦ (Φ (1, q)).1, ?_, fun q hq ↦ interior_subset (hΦU (1, q) ⟨h1, hq⟩),
+    ?_⟩
   · have hm : MapsTo (fun q : E × E ↦ ((1 : ℝ), q)) V (Ioo (-3) 3 ×ˢ V) := fun q hq ↦ ⟨h1, hq⟩
     exact contDiff_fst.contDiffOn.comp
       (hΦ.comp (contDiff_const.prodMk contDiff_id).contDiffOn hm) (mapsTo_univ _ _)
@@ -545,7 +583,7 @@ theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
   set q : E × E := (φ v.proj, (eT v).2) with hq
   obtain ⟨γ, hγ2, hγs, hread⟩ := cov.exists_acceleration_eq_zero_of_hasDerivAt (x := p)
     (z := fun t ↦ (Φ (t, q)).1) (w := fun t ↦ (Φ (t, q)).2) (δ := 3) (by norm_num)
-    (fun t ht ↦ hΦU (t, q) ⟨ht, hvV⟩)
+    (fun t ht ↦ interior_subset (hΦU (t, q) ⟨ht, hvV⟩))
     (fun t ht ↦ (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
     (fun t ht ↦ (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
   have hK0 : (0 : ℝ) ∈ Ioo (-(3 / 2)) (3 / 2) := ⟨by norm_num, by norm_num⟩
@@ -569,17 +607,80 @@ theorem exists_exp_eq_extChartAt_symm (hn : 1 ≤ n) (p : M) :
   change γ 1 = (extChartAt I p).symm (Φ (1, q)).1
   rw [← (hread 1 hK1).2.1, (extChartAt I p).left_inv (by rw [extChartAt_source]; exact hγs 1)]
 
-/-- The exponential map is `C^n` near the zero section (compare O'Neill, Lemma 3.27): for a `C^n`
-connection on a `C^(n+2)` manifold (`1 ≤ n`), there is an open neighbourhood of the zero vector
-`0_p` in `TM`, contained in `expDomain`, on which `exp` is `C^n` jointly in the foot point and the
-vector. -/
-theorem exists_contMDiffOn_exp (hn : 1 ≤ n) (p : M) :
+/-- The exponential map along rays near the zero vector at an interior point `p`, in the chart at
+`p`: the flow `Φ` of the quadratic spray `(z, w) ↦ (w, -Γ(z)(w, w))` of the connection
+coefficients, `C^n` on `(-3, 3) × V` for an open `V ∋ (φ p, 0)` and with positions in the
+interior of the chart image, reads `t ↦ exp (t v)` for `|t| < 3 / 2` and every tangent vector `v`
+whose chart and frame readout `(φ v.proj, eT v)` lies in `V`. -/
+theorem exists_exp_smul_eq_extChartAt_symm (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
+    ∃ V : Set (E × E), IsOpen V ∧ (extChartAt I p p, 0) ∈ V ∧ ∃ Φ : ℝ × (E × E) → E × E,
+      ContDiffOn ℝ n Φ (Ioo (-3) 3 ×ˢ V) ∧
+      (∀ q ∈ Ioo (-3) 3 ×ˢ V, (Φ q).1 ∈ interior (extChartAt I p).target) ∧
+      (∀ q ∈ V, Φ (0, q) = q) ∧
+      (∀ q ∈ V, ∀ t ∈ Ioo (-3) 3, HasDerivAt (fun t ↦ Φ (t, q))
+        ((Φ (t, q)).2, -cov.connectionCoeff p (Φ (t, q)).1 (Φ (t, q)).2 (Φ (t, q)).2) t) ∧
+      ∀ v : TangentBundle I M, v.proj ∈ (chartAt H p).source →
+        (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2) ∈ V →
+          ∀ t ∈ Ioo (-(3 / 2) : ℝ) (3 / 2),
+            (⟨v.proj, t • v.2⟩ : TangentBundle I M) ∈ cov.expDomain ∧
+            cov.exp ⟨v.proj, t • v.2⟩ = (extChartAt I p).symm
+              (Φ (t, (extChartAt I p v.proj, (trivializationAt E (TangentSpace I) p v).2))).1 := by
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have hn2 : (n : ℕ∞ω) + 1 ≤ n + 2 := add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _
+  have : IsManifold I (n + 1) M := IsManifold.of_le (n := n + 2) hn2
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
+  have hΓ : ContDiffOn ℝ n (cov.connectionCoeff p) (interior (extChartAt I p).target) :=
+    (cov.contDiffOn_connectionCoeff (n := n) hninf p).mono fun z hz ↦
+      ⟨interior_subset hz, by simpa using (extChartAt I p).map_target (interior_subset hz)⟩
+  obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd⟩ :=
+    hΓ.exists_contDiffOn_spray_flow hn isOpen_interior (I.isInteriorPoint_iff.mp hp)
+      (T := 3) (by norm_num)
+  refine ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd, fun v hvs hvV t ht ↦ ?_⟩
+  set eT := trivializationAt E (TangentSpace I) p with heT
+  set q : E × E := (extChartAt I p v.proj, (eT v).2) with hq
+  obtain ⟨γ, hγ2, hγs, hread⟩ := cov.exists_acceleration_eq_zero_of_hasDerivAt (x := p)
+    (z := fun t ↦ (Φ (t, q)).1) (w := fun t ↦ (Φ (t, q)).2) (δ := 3) (by norm_num)
+    (fun t ht ↦ interior_subset (hΦU (t, q) ⟨ht, hvV⟩))
+    (fun t ht ↦ (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
+    (fun t ht ↦ (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt t (hΦd q hvV t ht))
+  have hK0 : (0 : ℝ) ∈ Ioo (-(3 / 2)) (3 / 2) := ⟨by norm_num, by norm_num⟩
+  obtain ⟨-, hz0, hv0⟩ := hread 0 hK0
+  rw [hΦ0 q hvV] at hz0 hv0
+  have hγ0 : γ 0 = v.proj :=
+    (extChartAt I p).injOn (by rw [extChartAt_source]; exact hγs 0)
+      (by rw [extChartAt_source]; exact hvs) hz0
+  have hvs' : v.proj ∈ eT.baseSet := by simpa [heT] using hvs
+  have hvel : velocity I γ 0 = v := by
+    rw [hv0, hγ0]
+    refine Bundle.TotalSpace.ext rfl (heq_of_eq ?_)
+    rw [Trivialization.symmL_apply _ hvs']
+    exact eT.symm_proj_apply v hvs'
+  have hgeo (t : ℝ) (ht : t ∈ Ioo (-(3 / 2)) (3 / 2)) : cov.acceleration γ t = 0 :=
+    (hread t ht).1
+  have hD := cov.subset_geodesicDomain isOpen_Ioo isPreconnected_Ioo hK0 (fun t _ ↦ hγ2 t) hgeo
+  rw [hvel] at hD
+  have hexp := cov.exp_smul_velocity isOpen_Ioo isPreconnected_Ioo hK0 (fun t _ ↦ hγ2 t) hgeo ht
+  have hpt : (⟨γ 0, t • (velocity I γ 0).2⟩ : TangentBundle I M) = ⟨v.proj, t • v.2⟩ := by
+    rw [hvel, hγ0]
+  rw [hpt] at hexp
+  refine ⟨(cov.maximalGeodesic_eq_expAt (hD ht)).1, hexp.trans ?_⟩
+  rw [← (hread t ht).2.1, (extChartAt I p).left_inv (by rw [extChartAt_source]; exact hγs t)]
+
+/-- The exponential map is `C^n` near the zero section over the interior (compare O'Neill, Lemma
+3.27): for a `C^n` connection on a `C^(n+2)` manifold (`1 ≤ n`) and an interior point `p`, there
+is an open neighbourhood of the zero vector `0_p` in `TM`, contained in `expDomain`, on which `exp`
+is `C^n` jointly in the foot point and the vector. -/
+theorem exists_contMDiffOn_exp (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
     ∃ W : Set (TangentBundle I M), IsOpen W ∧ (⟨p, 0⟩ : TangentBundle I M) ∈ W ∧
       W ⊆ cov.expDomain ∧ ContMDiffOn I.tangent I n cov.exp W := by
-  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn p
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn hp
   have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
   have : IsManifold I (n + 1) M :=
-    IsManifold.of_le (n := n + 2) (add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _)
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   set φ := extChartAt I p with hφ
@@ -615,99 +716,104 @@ end Chart
 
 section Differential
 
-variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+variable [T2Space M] [IsManifold I 3 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) [ContMDiffCovariantDerivative cov 1]
 
 public section
 
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] in
+omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M] in
 /-- The frame at `p` reads the tangent vectors at `p` identically. -/
-theorem _root_.TangentBundle.trivializationAt_mk_self_snd (p : M) (w : TangentSpace I p) :
+theorem _root_.TangentBundle.trivializationAt_mk_self_snd [IsManifold I 1 M] (p : M)
+    (w : TangentSpace I p) :
     (trivializationAt E (TangentSpace I) p ⟨p, w⟩).2 = w := by
   change tangentCoordChange I p p p w = w
   exact tangentCoordChange_self (mem_extChartAt_source p)
 
-/-- The differential of $\exp_p$ at `0` is the identity, read in the chart at `p`, whose frame
-reads the tangent space at `p` identically (`TangentBundle.trivializationAt_mk_self_snd`). -/
-theorem hasFDerivAt_extChartAt_exp (p : M) :
+/-- The differential of $\exp_p$ at `0`, for an interior point `p`, is the identity, read in the
+chart at `p`, whose frame reads the tangent space at `p` identically
+(`TangentBundle.trivializationAt_mk_self_snd`). -/
+theorem hasFDerivAt_extChartAt_exp {p : M} (hp : I.IsInteriorPoint p) :
     HasFDerivAt (fun w : E ↦ extChartAt I p (cov.exp ⟨p, w⟩)) (ContinuousLinearMap.id ℝ E) 0 := by
   have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
-    rw [show (((1 : ℕ∞) : ℕ∞ω) + 2) = 3 by norm_num]; infer_instance
+    rw [(by norm_num : (((1 : ℕ∞) : ℕ∞ω) + 2) = 3)]; infer_instance
   have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
-  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl p
+  obtain ⟨V, hV, hV0, Φ, hΦ, hΦU, hΦ0, hΦd, hexp⟩ :=
+    cov.exists_exp_smul_eq_extChartAt_symm (n := 1) le_rfl hp
   set z₀ := extChartAt I p p with hz₀
-  set G : E → E := fun w ↦ X (z₀, w) with hGdef
+  set G : E → E := fun w ↦ (Φ (1, (z₀, w))).1 with hGdef
+  have hpw (w : E) := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
+  have h1 : (1 : ℝ) ∈ Ioo (-(3 / 2) : ℝ) (3 / 2) := ⟨by norm_num, by norm_num⟩
+  -- along the ray of `w`, `exp_p` is the flow read in the chart
+  have hline (w : E) (hw : (z₀, w) ∈ V) (t : ℝ) (ht : t ∈ Ioo (-(3 / 2) : ℝ) (3 / 2)) :
+      extChartAt I p (cov.exp ⟨p, t • w⟩) = (Φ (t, (z₀, w))).1 := by
+    have h : cov.exp ⟨p, t • w⟩ = (extChartAt I p).symm (Φ (t, (z₀, w))).1 := by
+      have h' := (hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw) t ht).2
+      rwa [hpw] at h'
+    rw [h]
+    exact (extChartAt I p).right_inv
+      (interior_subset (hΦU _ ⟨⟨by linarith [ht.1], by linarith [ht.2]⟩, hw⟩))
   have hfib : ∀ᶠ w : E in 𝓝 0, (z₀, w) ∈ V :=
     (continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds (hV.mem_nhds hV0)
   have hrep : ∀ᶠ w : E in 𝓝 0, extChartAt I p (cov.exp ⟨p, w⟩) = G w := by
     filter_upwards [hfib] with w hw
-    have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
-    have h := (hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2
-    rw [h, hpw]
-    exact (extChartAt I p).right_inv (hXT hw)
+    simpa using hline w hw 1 h1
+  have hΦ1 : DifferentiableAt ℝ Φ (1, (z₀, 0)) :=
+    (hΦ.contDiffAt ((isOpen_Ioo.prod hV).mem_nhds ⟨⟨by norm_num, by norm_num⟩, hV0⟩))
+      |>.differentiableAt one_ne_zero
   have hG : DifferentiableAt ℝ G 0 :=
-    ((hX.contDiffAt (hV.mem_nhds hV0)).differentiableAt one_ne_zero).comp (0 : E)
-      ((differentiableAt_const z₀).prodMk differentiableAt_id)
-  have hD : fderiv ℝ G 0 = ContinuousLinearMap.id ℝ E := by
-    ext w
-    obtain ⟨γ, hγ2, hvel, ε, hε, hgeo⟩ := cov.exists_acceleration_eq_zero ⟨p, w⟩ 0
-    have hγ0 : γ 0 = p := congrArg Bundle.TotalSpace.proj hvel
-    have hmem : (0 : ℝ) ∈ Ioo (0 - ε) (0 + ε) := ⟨by linarith, by linarith⟩
-    -- `t ↦ cov.exp ⟨p, t • w⟩` is `γ` near `0`
-    have hline : ∀ᶠ t : ℝ in 𝓝 0, cov.exp ⟨p, t • w⟩ = γ t := by
-      filter_upwards [isOpen_Ioo.mem_nhds hmem] with t ht
-      have h := cov.exp_smul_velocity isOpen_Ioo isPreconnected_Ioo hmem (fun t _ ↦ hγ2 t) hgeo
-        ht
-      have hpt : (⟨γ 0, t • (velocity I γ 0).2⟩ : TangentBundle I M) = ⟨p, t • w⟩ := by
-        change (⟨(velocity I γ 0).proj, t • (velocity I γ 0).2⟩ : TangentBundle I M) = _
-        rw [hvel]
-        rfl
-      rwa [hpt] at h
-    -- the chart velocity of `γ` at `0` is `w`
-    have hsrc : γ 0 ∈ (chartAt H p).source := hγ0 ▸ mem_chart_source H p
-    have hγd : DifferentiableAt ℝ (extChartAt I p ∘ γ) 0 :=
-      (contMDiffAt_iff_contDiffAt.mp (((contMDiffOn_extChartAt (n := 2)).contMDiffAt
-        ((chartAt H p).open_source.mem_nhds (hγ0 ▸ mem_chart_source H p))).comp 0
-          (hγ2 0))).differentiableAt two_ne_zero
-    have hderiv : deriv (extChartAt I p ∘ γ) 0 = w := by
-      have h := trivializationAt_velocity_snd (I := I) (x₀ := p) hsrc
-        ((hγ2 0).mdifferentiableAt two_ne_zero)
-      rw [hvel] at h
-      exact h.symm.trans (TangentBundle.trivializationAt_mk_self_snd (I := I) p w)
-    -- compare the two derivatives of `t ↦ φ (γ t) = G (t w)` at `0`
+    (hΦ1.comp (0 : E) ((differentiableAt_const _).prodMk
+      ((differentiableAt_const z₀).prodMk differentiableAt_id))).fst
+  -- the derivative in the direction of `w`, for `(φ p, w) ∈ V`
+  have hdir (w : E) (hw : (z₀, w) ∈ V) : fderiv ℝ G 0 w = w := by
+    have ht : Tendsto (fun t : ℝ ↦ t • w) (𝓝 0) (𝓝 0) :=
+      (continuous_id.smul continuous_const : Continuous fun t : ℝ ↦ t • w).tendsto' 0 0
+        (zero_smul ℝ w)
     have hcomp : HasDerivAt (fun t : ℝ ↦ G (t • w)) (fderiv ℝ G 0 w) 0 := by
       have h := hG.hasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ)) (f := fun t : ℝ ↦ t • w)
         (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const w) (zero_smul ℝ w).symm
       simpa [Function.comp_def] using h
-    have heq : (fun t : ℝ ↦ G (t • w)) =ᶠ[𝓝 0] extChartAt I p ∘ γ := by
-      have ht : Tendsto (fun t : ℝ ↦ t • w) (𝓝 0) (𝓝 0) := by
-        have hc : Continuous fun t : ℝ ↦ t • w := continuous_id.smul continuous_const
-        simpa using hc.tendsto 0
-      filter_upwards [hline, ht.eventually hrep] with t h1 h2
-      rw [Function.comp_apply, ← h1, h2]
-    have h := (hcomp.congr_of_eventuallyEq heq.symm).deriv
-    rw [hderiv] at h
-    simpa using h.symm
+    have hflow : HasDerivAt (fun t : ℝ ↦ (Φ (t, (z₀, w))).1) w 0 := by
+      have h := (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+        (hΦd _ hw 0 ⟨by norm_num, by norm_num⟩)
+      simpa [Function.comp_def, hΦ0 _ hw] using h
+    have heq : (fun t : ℝ ↦ G (t • w)) =ᶠ[𝓝 0] fun t ↦ (Φ (t, (z₀, w))).1 := by
+      filter_upwards [ht.eventually hrep,
+        Ioo_mem_nhds (by norm_num : (-(3 / 2) : ℝ) < 0) (by norm_num : (0 : ℝ) < 3 / 2)]
+        with t h2 ht'
+      rw [← h2, hline w hw t ht']
+    exact hcomp.unique (hflow.congr_of_eventuallyEq heq)
+  have hD : fderiv ℝ G 0 = ContinuousLinearMap.id ℝ E := by
+    ext w
+    obtain ⟨c, hcV, hc0⟩ : ∃ c : ℝ, (z₀, c • w) ∈ V ∧ c ≠ 0 := by
+      have hc : Continuous fun c : ℝ ↦ (z₀, c • w) :=
+        continuous_const.prodMk (continuous_id.smul continuous_const)
+      have h : ∀ᶠ c : ℝ in 𝓝[≠] 0, (z₀, c • w) ∈ V :=
+        nhdsWithin_le_nhds (hc.continuousAt.preimage_mem_nhds (by simpa using hV.mem_nhds hV0))
+      exact (h.and self_mem_nhdsWithin).exists
+    have h := hdir (c • w) hcV
+    rw [map_smul] at h
+    simpa using smul_right_injective E hc0 h
   exact ((hG.hasFDerivAt).congr_of_eventuallyEq hrep).congr_fderiv hD
 
-/-- Near the origin of the tangent space at `p`, $\exp_p$ stays in the chart at `p`. -/
-theorem eventually_exp_mem_chart_source (p : M) :
+/-- Near the origin of the tangent space at an interior point `p`, $\exp_p$ stays in the chart at
+`p`. -/
+theorem eventually_exp_mem_chart_source {p : M} (hp : I.IsInteriorPoint p) :
     ∀ᶠ w : E in 𝓝 0, cov.exp ⟨p, w⟩ ∈ (chartAt H p).source := by
   have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := by
-    rw [show (((1 : ℕ∞) : ℕ∞ω) + 2) = 3 by norm_num]; infer_instance
+    rw [(by norm_num : (((1 : ℕ∞) : ℕ∞ω) + 2) = 3)]; infer_instance
   have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
-  obtain ⟨V, hV, hV0, X, -, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl p
+  obtain ⟨V, hV, hV0, X, -, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm (n := 1) le_rfl hp
   filter_upwards [(continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
     (hV.mem_nhds hV0)] with w hw
   have hpw := TangentBundle.trivializationAt_mk_self_snd (I := I) p w
   rw [(hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2, ← extChartAt_source (I := I)]
   exact (extChartAt I p).map_target (hXT (by rw [hpw]; exact hw))
 
-/-- The differential of $\exp_p$ at the origin is the identity of the model space `E` (from the
-proof of O'Neill, Proposition 3.30). -/
-theorem hasMFDerivAt_exp_zero (p : M) :
+/-- The differential of $\exp_p$ at the origin, for an interior point `p`, is the identity of the
+model space `E` (from the proof of O'Neill, Proposition 3.30). -/
+theorem hasMFDerivAt_exp_zero {p : M} (hp : I.IsInteriorPoint p) :
     HasMFDerivAt 𝓘(ℝ, E) I (fun w : E ↦ cov.exp ⟨p, w⟩) 0 (ContinuousLinearMap.id ℝ E) := by
-  have hφ := cov.hasFDerivAt_extChartAt_exp p
+  have hφ := cov.hasFDerivAt_extChartAt_exp hp
   have h0 : cov.exp ⟨p, (0 : E)⟩ = p := cov.exp_zero p
   refine ⟨?_, ?_⟩
   · have hc : ContinuousAt ((extChartAt I p).symm ∘ fun w : E ↦ extChartAt I p (cov.exp ⟨p, w⟩))
@@ -715,7 +821,7 @@ theorem hasMFDerivAt_exp_zero (p : M) :
       refine ContinuousAt.comp_of_eq ?_ hφ.continuousAt (by rw [h0])
       exact continuousAt_extChartAt_symm p
     refine hc.congr ?_
-    filter_upwards [cov.eventually_exp_mem_chart_source p] with w hw
+    filter_upwards [cov.eventually_exp_mem_chart_source hp] with w hw
     exact (extChartAt I p).left_inv (by rwa [extChartAt_source])
   · simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_symm,
       PartialEquiv.refl_coe, Function.comp_id, modelWithCornersSelf_coe, range_id, id_eq]
@@ -730,28 +836,29 @@ end Differential
 
 section Normal
 
-variable [I.Boundaryless] [T2Space M] [IsManifold I 3 M]
+variable [T2Space M] [IsManifold I 3 M]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
 
 public section
 
 /-- Normal neighbourhoods (O'Neill, Proposition 3.30): for a `C^n` connection on a `C^{n+2}`
-manifold, `1 ≤ n`, $\exp_p$ restricts to a `C^n` diffeomorphism from a ball around the origin of
-the model space `E`, a star-shaped neighbourhood of `0`, onto an open neighbourhood of `p`. -/
-theorem exists_partialDiffeomorph_exp (hn : 1 ≤ n) (p : M) :
+manifold, `1 ≤ n`, and an interior point `p`, $\exp_p$ restricts to a `C^n` diffeomorphism from a
+ball around the origin of the model space `E`, a star-shaped neighbourhood of `0`, onto an open
+neighbourhood of `p`. -/
+theorem exists_partialDiffeomorph_exp (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n, Φ.source = ball 0 r ∧
       (Φ : E → M) = fun w : E ↦ cov.exp ⟨p, w⟩ := by
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
   have : IsManifold I n M := IsManifold.of_le (n := n + 2) le_self_add
   have : IsManifold I (n + 1) M :=
-    IsManifold.of_le (n := n + 2) (add_le_add_right (show (1 : ℕ∞ω) ≤ 2 by norm_num) _)
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
   have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
   have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
-  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn p
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn hp
   set φ := extChartAt I p with hφ
   set z₀ := φ p with hz₀
   set G : E → E := fun w ↦ X (z₀, w) with hGdef
@@ -766,7 +873,7 @@ theorem exists_partialDiffeomorph_exp (hn : 1 ≤ n) (p : M) :
     rw [(hexp ⟨p, w⟩ (mem_chart_source H p) (by rw [hpw]; exact hw)).2, hpw]
   -- the differential of `G` at `0` is the identity
   have hGid : HasFDerivAt G ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E) 0 := by
-    refine (cov.hasFDerivAt_extChartAt_exp p).congr_of_eventuallyEq ?_
+    refine (cov.hasFDerivAt_extChartAt_exp hp).congr_of_eventuallyEq ?_
     filter_upwards [hVfo.mem_nhds h0Vf] with w hw
     rw [hrep w hw]
     exact (φ.right_inv (hGT w hw)).symm
@@ -828,14 +935,14 @@ theorem exists_partialDiffeomorph_exp (hn : 1 ≤ n) (p : M) :
       rw [← extChartAt_source (I := I)]; exact hy.1) fun y hy ↦ hy.2
 
 /-- $\exp_p$ is a local diffeomorphism at the origin of the model space `E`, for a `C^n`
-connection on a `C^{n+2}` manifold, `1 ≤ n`. -/
-theorem isLocalDiffeomorphAt_exp (hn : 1 ≤ n) (p : M) :
+connection on a `C^{n+2}` manifold, `1 ≤ n`, and an interior point `p`. -/
+theorem isLocalDiffeomorphAt_exp (hn : 1 ≤ n) {p : M} (hp : I.IsInteriorPoint p) :
     IsLocalDiffeomorphAt 𝓘(ℝ, E) I n (fun w : E ↦ cov.exp ⟨p, w⟩) 0 := by
-  obtain ⟨r, hr, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp hn p
+  obtain ⟨r, hr, Φ, hΦs, hΦ⟩ := cov.exists_partialDiffeomorph_exp hn hp
   have hx : (0 : E) ∈ Φ.source := by rw [hΦs]; exact mem_ball_self hr
   exact hΦ ▸ PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hx
 
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [IsManifold I (n + 2) M]
+omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I (n + 2) M]
   [ContMDiffCovariantDerivative cov n] in
 /-- Radial geodesics are straight lines in normal coordinates (the radial geodesics of O'Neill,
 Proposition 3.31): if $\exp_p$ agrees on `ball 0 r` with a partial diffeomorphism `Φ` of source
