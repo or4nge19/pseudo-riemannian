@@ -109,13 +109,17 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.NormPow
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PiL2
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.DoubleCone
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShell
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTraceHyperplane
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Minkowski
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullFrame
@@ -168,6 +172,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Separation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
@@ -453,6 +458,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Isometry
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Radical
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Real
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.QuadraticForm.Signature
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Reflection
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
