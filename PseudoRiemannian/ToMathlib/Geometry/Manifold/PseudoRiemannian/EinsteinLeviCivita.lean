@@ -68,12 +68,12 @@ section LeviCivita
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [IsContMDiffPseudoRiemannianBundle I ∞ E (TangentSpace I : M → Type _)]
+  [IsContMDiffPseudoRiemannianBundle I 3 E (TangentSpace I : M → Type _)]
 
-/-- `d scal = 2 div Ric` for the Levi-Civita connection of a smooth metric of any
-signature. -/
+/-- `d scal = 2 div Ric` for the Levi-Civita connection of a `C³` metric of any signature on a
+`C⁴` manifold with corners; smooth metrics are the special case. -/
 theorem mvfderiv_scalarCurvature_pseudoLeviCivitaConnection (x : M) :
     mvfderiv I (pseudoLeviCivitaConnection I M).scalarCurvature x =
       (2 : ℝ) • (pseudoLeviCivitaConnection I M).divergenceBilin
@@ -81,7 +81,8 @@ theorem mvfderiv_scalarCurvature_pseudoLeviCivitaConnection (x : M) :
   (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).mvfderiv_scalarCurvature
     (torsion_pseudoLeviCivitaConnection_eq_zero I) x
 
-/-- The Einstein tensor of a smooth metric is divergence-free, in every signature. -/
+/-- The Einstein tensor of a `C³` metric on a `C⁴` manifold is divergence-free, in every
+signature. -/
 theorem divergenceBilin_einsteinTensor_pseudoLeviCivitaConnection (x : M) :
     (pseudoLeviCivitaConnection I M).divergenceBilin
     (pseudoLeviCivitaConnection I M).einsteinTensor x = 0 :=
