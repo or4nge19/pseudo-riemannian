@@ -175,7 +175,8 @@ theorem density_ηs {F : ℝ → Fin 2 → ℝ} {y : ℝ}
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F (fun x ↦ ηs x (ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * (((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (F y)) *
         ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) := rfl
+          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_of_hasFDerivAt hF, ĩ_ξ₀, hζ, frameSign_fin_one ξ₀ b, frameSign_ξ₀,
     ← sign_mul_self (b 0)]
   ring
@@ -238,7 +239,8 @@ theorem rhs_fc5 (ĩ' : ℝ → Orientation ℝ ℝ (Fin 1) → Orientation ℝ (
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 (fun x ↦ ηs x (ĩ' y ξ₀)) y) y b =
       ξ₀.frameSign b * (((ĩ' y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fc5 y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, gs_of_notMem (fc5_notMem_Kb y), mul_zero, zero_mul, mul_zero]
   rfl
 
@@ -292,12 +294,14 @@ theorem orientedDensity_neg_ĩ : (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ ηs x (-ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * (((-ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fL y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   have k2 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ ηs x (ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * (((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fL y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   refine k1.trans (Eq.trans ?_ (congrArg Neg.neg k2.symm))
   rw [Orientation.frameSign_neg]
   ring
@@ -358,12 +362,14 @@ theorem orientedDensity_ηe : (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ ηe x (ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * (((ζ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fL y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   have k2 : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) (fun y ↦
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ ηs x (ĩ y ξ₀)) y) y b =
       ξ₀.frameSign b * (((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fL y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   refine k1.trans (Eq.trans ?_ (congrArg Neg.neg k2.symm))
   rw [ĩ_ξ₀, Orientation.frameSign_neg]
   ring
@@ -506,7 +512,8 @@ theorem rhs_cover {F : ℝ → Fin 2 → ℝ}
           DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F (fun x ↦ ηs x (ĩ y ξ₀)) y) 2 b =
           ξ₀.frameSign b * (((ĩ 2 ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (F 2)) *
             ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F 2 (b 0))) := rfl
+              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) F 2 (b 0))) :=
+        (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
       rw [key, hg 2, h2]
       ring
     · exact (density_ηs (hF y hy) b).trans (by rw [hg])
@@ -697,7 +704,8 @@ theorem density_fp (y : ℝ) (b : Fin 1 → ℝ) : DifferentialForm.orientedDens
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fp (fun x ↦ ηs x (ĩ y ξ₀)) y) y b =
         ξ₀.frameSign b * (((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fp y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fp y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fp y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     rw [key, gs_fp, hφ]
     ring
   · exact (density_ηs (hasFDerivAt_fp h) b).trans (by rw [gs_fp])
@@ -911,7 +919,8 @@ theorem density_fq (y : ℝ) (b : Fin 1 → ℝ) : DifferentialForm.orientedDens
         DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fq (fun x ↦ ηs x (ĩ y ξ₀)) y) y b =
         ξ₀.frameSign b * (((ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2)) * gs (fq y)) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fq y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fq y (b 0))) :=
+  (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     rw [key, gs_of_notMem hK]
     ring
 
@@ -1103,7 +1112,8 @@ theorem density_σg (y : ℝ) (b : Fin 1 → ℝ) :
   have key : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀)
       (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL σg) y b =
       ξ₀.frameSign b * (gs (fL y) * ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+        (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_fL, gs_fL, frameSign_fin_one ξ₀ b, frameSign_ξ₀, ← sign_mul_self (b 0)]
   ring
 
@@ -1143,7 +1153,8 @@ theorem lhs_fold_eq_zero : Manifold.densityIntegral 𝓘(ℝ, Fin 2 → ℝ)
     have key : DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀)
         (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 σg) y b =
         ξ₀.frameSign b * (gs (fc5 y) * ContinuousLinearMap.proj (R := ℝ)
-          (φ := fun _ : Fin 2 ↦ ℝ) 0 (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) := rfl
+          (φ := fun _ : Fin 2 ↦ ℝ) 0 (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fc5 y (b 0))) :=
+      (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
     rw [key, gs_of_notMem (fc5_notMem_Kb y), zero_mul, mul_zero]
     rfl
   rw [h0, Manifold.densityIntegral_zero]

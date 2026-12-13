@@ -1168,11 +1168,12 @@ theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {Y : M → Type*} [∀ x,
     · rw [ite_eq_right fun hxB ↦ hxA (hBA hxB), ite_eq_right hxA]
   · simp [hρK x hxK]
 
+omit [NormedSpace ℝ W] in
 open Classical in
 /-- Every `B` between the interior of `A` and `A` restricts a density vanishing off `K` to an
 integrable density exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a
 set `Z` whose chart readings are Haar-null. -/
-theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 1 M]
+theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [Module ℝ W] [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
@@ -1226,13 +1227,13 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
       ((DifferentialForm.extDeriv_smul I 0 _ x).trans (zero_smul ℝ _))
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o
       (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x = 0 := fun x hx ↦
-    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity, htw x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, htw x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0) = fun x ↦
       if x ∈ B then DifferentialForm.orientedDensity I o
         (fun y ↦ DifferentialForm.twistedExtDeriv I η y (o y)) x else 0 :=
     funext fun x ↦ by
-      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity, hx]
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]
@@ -1283,11 +1284,11 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ B then τ x else 0) := by
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o τ x = 0 := fun x hx ↦
-    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity, hτK x hx]
+    Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, hτK x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦ if x ∈ B then τ x else 0) =
       fun x ↦ if x ∈ B then DifferentialForm.orientedDensity I o τ x else 0 :=
     funext fun x ↦ by
-      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity, hx]
+      by_cases hx : x ∈ B <;> ext b <;> simp [DifferentialForm.orientedDensity_apply, hx]
   rw [heq, Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ hB hBA,
     ← Manifold.densityIntegrable_ite_mem_iff_of_interior_subset I hρK hA hZ subset_rfl
       interior_subset]

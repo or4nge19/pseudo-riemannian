@@ -14,9 +14,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 /-!
 # The fundamental lemma of the calculus of variations, integral form
 
-On a Hausdorff manifold, a density with values in a Banach space whose integral against every
-compactly supported `C^r` test function vanishes has a chart-null support, that is Haar-null in
-every chart (du Bois-Reymond; Bourbaki's *localement négligeable*, *Variétés* 10.1.3). At a point
+On a Hausdorff manifold, a density with values in a Banach space whose product with every
+compactly supported `C^r` test function, `r ≤ ∞`, is integrable with vanishing integral has a
+chart-null support, that is Haar-null in every chart (du Bois-Reymond; Bourbaki's *localement
+négligeable*, *Variétés* 10.1.3). At a point
 where its chart density is continuous it vanishes; a continuous `f` with `∫ h f dμ_g = 0` for
 every test function `h` vanishes where `g` is nondegenerate, in any signature.
 

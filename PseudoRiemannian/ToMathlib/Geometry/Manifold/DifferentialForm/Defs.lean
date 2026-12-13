@@ -175,16 +175,20 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
       (extChartAt I x₀).symm ⁻¹' (A \ ⋃ x ∈ s, P x)) = 0
 
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
-`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
-def Manifold.chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x₀ : M) (y : E) : W :=
+`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. It asks of the values
+only what the densities ask. -/
+def Manifold.chartDensity {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
+    (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
 /-- A density is *integrable* if some chart partition of its support has pieces on which the chart
-densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). -/
-def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : Prop :=
+densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). The norm of `W` need
+not be compatible with its scalars. -/
+def Manifold.DensityIntegrable {W : Type*} [NormedAddCommGroup W] [Module ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
     (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
@@ -206,32 +210,15 @@ def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
         (Fact.out : finrank ℝ E = n)).addHaar
   else 0
 
-/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`, the density
-`b ↦ (o x).frameSign b • σ x b` at every point (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`); it is a
-density because the degree is the dimension. A twisted top form `η` has the density
-`orientedDensity o (η · (o ·))`, the same for every `o`
+/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`: at every point
+the density `Module.Density.ofOrientation` of `σ x`, `b ↦ (o x).frameSign b • σ x b` when the
+degree is the dimension and `0` otherwise (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`). A twisted top
+form `η` has the density `orientedDensity o (η · (o ·))`, the same for every `o`
 (`DifferentialForm.orientedDensity_eq_of_odd`). -/
-def DifferentialForm.orientedDensity [Fact (finrank ℝ E = n)] (o : M → Orientation ℝ E (Fin n))
+def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
     Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
-  fun x ↦ ⟨fun b ↦ (o x).frameSign b • (σ x).toAlternatingMap b, fun L b ↦ by
-    have h₁ : (o x).frameSign (⇑L ∘ b) =
-        (SignType.sign (LinearMap.det L) : ℝ) * (o x).frameSign b :=
-      (o x).frameSign_comp_eq (finBasisOfFinrankEq ℝ E Fact.out) L b
-    have h₂ : (σ x).toAlternatingMap (⇑L ∘ b) = LinearMap.det L • (σ x).toAlternatingMap b :=
-      (σ x).toAlternatingMap.apply_comp_eq_det_smul (finBasisOfFinrankEq ℝ E Fact.out) L b
-    refine (congrArg₂ (· • ·) h₁ h₂).trans ?_
-    rw [MulChar.abs_apply, smul_smul, smul_smul, mul_right_comm, sign_mul_self],
-    fun b hb ↦ by
-    have h₃ : (σ x).toAlternatingMap b = (finBasisOfFinrankEq ℝ E Fact.out).det b •
-        (σ x).toAlternatingMap (finBasisOfFinrankEq ℝ E Fact.out) :=
-      congrArg (fun φ : E [⋀^Fin n]→ₗ[ℝ] W ↦ φ b)
-        ((σ x).toAlternatingMap.eq_smulRight_basis_det (finBasisOfFinrankEq ℝ E Fact.out))
-    have h₄ : (finBasisOfFinrankEq ℝ E Fact.out).det b = 0 :=
-      not_not.1 (mt isUnit_iff_ne_zero.2
-        (mt (finBasisOfFinrankEq ℝ E Fact.out).is_basis_iff_det.2 hb))
-    refine (congrArg ((o x).frameSign b • ·) h₃).trans ?_
-    rw [h₄, zero_smul, smul_zero]⟩
+  fun x ↦ Module.Density.ofOrientation (o x) (σ x).toAlternatingMap
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model

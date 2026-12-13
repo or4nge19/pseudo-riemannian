@@ -410,7 +410,7 @@ theorem green_without_compact_support_false
       (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x).smulRight (1 : ℝ)) =
       fun x ↦ h x • Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
         (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x :=
-    funext fun x ↦ Module.Density.ext fun b ↦ mul_one _
+    funext fun x ↦ Module.Density.smulRight_one _
   have HH := H _ hψ
   simp only [laplacian_id_line, mul_zero, inner_gradient_id_gradient (hd _)] at HH
   rw [hz, Manifold.densityIntegral_zero] at HH

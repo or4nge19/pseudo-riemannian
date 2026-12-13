@@ -158,9 +158,10 @@ theorem DifferentialForm.chartRepr_curryLeft_ofDensity_eventuallyEq [IsManifold 
             (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x₀).symm X (range I) w))
           ((extChartAt I x₀).right_inv hw)))
 
+omit [NormedAddCommGroup W] [NormedSpace ℝ W] in
 /-- At its own centre a chart reads a density on the model basis: the chart transition is the
 identity there. -/
-theorem Manifold.chartDensity_extChartAt_self [IsManifold I 1 M]
+theorem Manifold.chartDensity_extChartAt_self [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))) (x : M) :
     Manifold.chartDensity I ρ x (extChartAt I x x) = ρ x 𝐞 := by
   rw [Manifold.chartDensity, (extChartAt I x).left_inv (mem_extChartAt_source x)]

@@ -26,10 +26,11 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ExtD
 
 A *density* on a real manifold `M` of dimension `n` is a density on every tangent space,
 `ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)`: on tangent frames it obeys the
-`|det|` law `ρ x (L ∘ b) = |det L| • ρ x b` (`Manifold.density_map_comp`). A density is
-integrable when a countable chart partition of its support carries integrable chart densities with
-summable norms, and its integral is the sum of the chart integrals. It does not depend on the
-partition, and the integral is additive, local and invariant under `C¹` diffeomorphisms.
+`|det|` law `ρ x (L ∘ b) = |det L| • ρ x b` (`Module.Density.map_comp_continuousLinearMap`). A
+density is integrable when a countable chart partition of its support carries integrable chart
+densities with summable norms, and its integral is the sum of the chart integrals, `0` for a
+density that is not integrable. For integrable densities the integral does not depend on the
+partition, and it is additive, local and invariant under `C¹` diffeomorphisms.
 
 ## Main statements
 
@@ -37,7 +38,8 @@ partition, and the integral is additive, local and invariant under `C¹` diffeom
 * `Manifold.densityIntegrable_add_and_densityIntegral_add`, `Manifold.densityIntegral_congr`,
   `Manifold.densityIntegral_eq_setIntegral`: additivity; chart-null sets do not count; a density
   supported in one chart integrates as its chart density.
-* `Manifold.densityIntegral_comp_diffeomorph`: invariance under `C¹` diffeomorphisms.
+* `Manifold.densityIntegral_comp_diffeomorph`, `Manifold.densityIntegrable_comp_diffeomorph_iff`:
+  invariance under `C¹` diffeomorphisms.
 * `Manifold.densityIntegrable_and_tendsto_densityIntegral`: dominated convergence.
 * `DifferentialForm.orientedDensity_eq_of_odd`: a twisted top form has one density.
 * `DifferentialForm.absDensity`, `DifferentialForm.normDensity_orientedDensity`: the module `|σ|`
@@ -555,15 +557,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-variable {I} in
-/-- The `|det|` law of a density field, for a continuous linear endomorphism of the model space
-acting on tangent frames. -/
-theorem Manifold.density_map_comp
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M) (L : E →L[ℝ] E)
-    (b : Fin n → TangentSpace I x) : ρ x (⇑L ∘ b) = |L.det| • ρ x b :=
-  (ρ x).map_comp (L : E →ₗ[ℝ] E) b
-
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- In the dimension of the manifold, every tangent space has a basis indexed by `Fin n`. -/
 instance Manifold.nonempty_basis_tangentSpace [Fact (finrank ℝ E = n)] (x : M) :
@@ -591,9 +584,11 @@ theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
   · simp [integral_of_not_completeSpace hW]
   · rfl
 
+omit [NormedSpace ℝ W] in
 /-- On an empty manifold every density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_of_isEmpty [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    [IsEmpty M] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] [IsEmpty M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
     Manifold.DensityIntegrable I ρ :=
   ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun x _ ↦ isEmptyElim x, fun x _ ↦ isEmptyElim x,
     pairwiseDisjoint_empty, fun x₀ ↦ isEmptyElim x₀⟩, fun x _ ↦ isEmptyElim x, summable_empty⟩
@@ -607,8 +602,10 @@ theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [Fact (finrank �
   · exact tsum_empty
   · rfl
 
+omit [NormedSpace ℝ W] in
 /-- The zero density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_zero [IsManifold I 1 M] [Fact (finrank ℝ E = n)] :
+theorem Manifold.densityIntegrable_zero [Module ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] :
     Manifold.DensityIntegrable I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :=
   ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim,
     pairwiseDisjoint_empty, fun x₀ ↦ by simp⟩, fun _ h ↦ h.elim, summable_empty⟩
@@ -704,7 +701,7 @@ theorem Manifold.abs_det_smul_chartDensity [IsManifold I 1 M] [Fact (finrank ℝ
   unfold Manifold.chartDensity
   rw [(extChartAt I a).left_inv hz.1, (extChartAt I b).left_inv hz.2,
     ← Manifold.det_tangentCoordChange_conj I hz.2]
-  exact ((Manifold.density_map_comp ρ) z _ _).symm.trans (congrArg (ρ z) key)
+  exact ((ρ z).map_comp_continuousLinearMap _ _).symm.trans (congrArg (ρ z) key)
 
 /-- A set inside two chart domains, measurable in the chart at `a`, has the same chart integral
 at `a` and at `b` (`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`). -/
@@ -924,10 +921,12 @@ theorem Manifold.densityIntegral_eq_tsum [IsManifold I 1 M] [Fact (finrank ℝ E
   exact (Manifold.tsum_setIntegral_chartDensity_eq I _ hi.choose_spec.1 hi.choose_spec.2.1
     hi.choose_spec.2.2 hP).symm
 
+omit [NormedAddCommGroup W] [NormedSpace ℝ W] in
 /-- Densities agreeing off a chart-null set have almost everywhere equal chart densities on every
 chart domain. -/
-theorem Manifold.ae_chartDensity_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {N : Set M}
+theorem Manifold.ae_chartDensity_eq [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {N : Set M}
     (hN : ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' N) = 0)
     (h : ∀ x ∉ N, ρ x = ρ' x) (x₀ : M) :
     ∀ᵐ w ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar,
@@ -939,8 +938,9 @@ theorem Manifold.ae_chartDensity_eq [IsManifold I 1 M] [Fact (finrank ℝ E = n)
   unfold Manifold.chartDensity
   rw [h _ fun hwN ↦ hw ⟨hwt, hwN⟩]
 
+omit [NormedSpace ℝ W] in
 /-- A density agreeing with an integrable one off a set Haar-null in every chart is integrable. -/
-theorem Manifold.DensityIntegrable.congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.DensityIntegrable.congr [Module ℝ W] [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ)
     {N : Set M}
@@ -954,8 +954,9 @@ theorem Manifold.DensityIntegrable.congr [IsManifold I 1 M] [Fact (finrank ℝ E
     hsum.congr fun x ↦ setIntegral_congr_ae (hP.2.1 x x.2)
       ((Manifold.ae_chartDensity_eq I hN h x).mono fun w hw hwQ ↦ by rw [hw hwQ.1])⟩
 
+omit [NormedSpace ℝ W] in
 /-- Integrability of densities agreeing off a chart-null set is the same. -/
-theorem Manifold.densityIntegrable_congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.densityIntegrable_congr [Module ℝ W] [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {N : Set M}
     (hN : ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' N) = 0)
     (h : ∀ x ∉ N, ρ x = ρ' x) :
@@ -1445,7 +1446,7 @@ theorem Manifold.abs_det_smul_chartDensity_eq [IsManifold J 1 N] [Fact (finrank 
   rw [(extChartAt J y).left_inv hp]
   exact (congrArg (fun r : ℝ ↦ |r| • ρ p _) ((Manifold.det_tangentCoordChange_conj J hp _).trans
     (LinearMap.det_conj _ T.toLinearEquiv))).symm.trans
-      ((Manifold.density_map_comp ρ p _ _).symm.trans (congrArg (ρ p) key))
+      (((ρ p).map_comp_continuousLinearMap _ _).symm.trans (congrArg (ρ p) key))
 
 /-- The preimage under a `C¹` diffeomorphism of a set Haar-null in every chart of `N` is Haar-null
 in every chart of `M`. -/
@@ -1470,15 +1471,18 @@ theorem Manifold.addHaar_extChartAt_target_inter_preimage_eq_zero [IsManifold I 
     rw [mem_preimage, Φ.symm_apply_apply]; exact (extChartAt I x).map_target hz.1⟩,
     Φ.symm_apply_apply _⟩
 
-omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace E'] [BorelSpace E'] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup W]
+  [NormedSpace ℝ W] [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] in
 /-- Pulling back along `Φ` and then along `Φ⁻¹` returns the density. -/
-theorem Manifold.comp_diffeomorph_symm_comp [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
+theorem Manifold.comp_diffeomorph_symm_comp [AddCommGroup W] [Module ℝ W]
     (Φ : Diffeomorph I J M N 1) (ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)) :
-    (fun y ↦ ((ρ (Φ (Φ.symm y))).comap
-        (mfderiv I J Φ (Φ.symm y)).toLinearMap
-        ).comap
+    (fun y ↦ ((ρ (Φ (Φ.symm y))).comap (mfderiv I J Φ (Φ.symm y)).toLinearMap).comap
         (mfderiv J I Φ.symm y).toLinearMap) = ρ := by
   funext y
+  rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace J y)) with h | h
+  · exact Subsingleton.elim _ _
+  have : Nonempty (Basis (Fin n) ℝ (TangentSpace I (Φ.symm y))) :=
+    ⟨h.some.map (Φ.symm.mfderivToContinuousLinearEquiv one_ne_zero y).toLinearEquiv⟩
   refine Module.Density.ext fun b ↦ ?_
   rw [Module.Density.comap_apply, Module.Density.comap_apply, ContinuousLinearMap.coe_coe,
     ContinuousLinearMap.coe_coe, ← comp_assoc, ← ContinuousLinearMap.coe_comp, ← mfderiv_comp y
@@ -1907,6 +1911,25 @@ theorem Manifold.densityIntegrable_and_densityIntegral_eq_of_matched [IsManifold
 
 end Naturality
 
+/-- Every `C^1` diffeomorphism preserves the integrability of a density; no orientation is
+asked. -/
+theorem Manifold.densityIntegrable_comp_diffeomorph_iff [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] [Fact (finrank ℝ E' = n)]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
+    (Φ : Diffeomorph I J M N 1) {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.DensityIntegrable I (fun x ↦ (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap) ↔
+      Manifold.DensityIntegrable J ρ := by
+  refine ⟨fun hi' ↦ ?_, fun hi ↦ ?_⟩
+  · obtain ⟨tQ, hQ, hQi, hQs, -⟩ := Manifold.exists_isChartPartition_comp_diffeomorph J I Φ.symm
+      hi'.choose_spec.1 hi'.choose_spec.2.1 hi'.choose_spec.2.2
+    rw [← Manifold.comp_diffeomorph_symm_comp I J Φ ρ]
+    exact ⟨tQ, hQ, hQi, hQs⟩
+  · obtain ⟨tQ, hQ, hQi, hQs, -⟩ := Manifold.exists_isChartPartition_comp_diffeomorph I J Φ
+      hi.choose_spec.1 hi.choose_spec.2.1 hi.choose_spec.2.2
+    exact ⟨tQ, hQ, hQi, hQs⟩
+
 /-- Every `C^1` diffeomorphism preserves the integral of a density; no
 orientation is asked (Bourbaki, *Variétés* 10.4). -/
 theorem Manifold.densityIntegral_comp_diffeomorph [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
@@ -1930,24 +1953,23 @@ theorem Manifold.densityIntegral_comp_diffeomorph [IsManifold I 1 M] [Fact (finr
     rw [← Manifold.comp_diffeomorph_symm_comp I J Φ ρ]
     exact ⟨tQ, hQ, hQi, hQs⟩
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- The oriented density of a top form reads `(o x).frameSign b • σ x b` on every frame. -/
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The oriented density of a top form reads `(o x).frameSign b • σ x b` on every frame, in the
+degree of the dimension. -/
 @[simp]
-theorem DifferentialForm.orientedDensity_apply [Fact (finrank ℝ E = n)]
-    (o : M → Orientation ℝ E (Fin n))
+theorem DifferentialForm.orientedDensity_apply (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M)
-    (b : Fin n → TangentSpace I x) :
+    [h : Nonempty (Basis (Fin n) ℝ (TangentSpace I x))] (b : Fin n → TangentSpace I x) :
     DifferentialForm.orientedDensity I o σ x b = (o x).frameSign b • σ x b :=
-  rfl
+  Module.Density.ofOrientation_apply (h := h) (o x) _ b
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The oriented density of a top form is the density of the form against the orientation. -/
-theorem DifferentialForm.orientedDensity_eq_ofOrientation [Fact (finrank ℝ E = n)]
-    (o : M → Orientation ℝ E (Fin n))
+theorem DifferentialForm.orientedDensity_eq_ofOrientation (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M) :
     DifferentialForm.orientedDensity I o σ x =
       Module.Density.ofOrientation (o x) (σ x).toAlternatingMap :=
-  Module.Density.ext fun b ↦ (Module.Density.ofOrientation_apply (o x) _ b).symm
+  rfl
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- A twisted top form has one density (Bourbaki, *Variétés* 10.3.3, 10.4.3): for `η` odd in the
@@ -1967,51 +1989,39 @@ theorem DifferentialForm.orientedDensity_eq_of_odd [Fact (finrank ℝ E = n)]
   · rw [h, hη, ContinuousAlternatingMap.neg_apply, Orientation.frameSign_neg (o' x) b,
       neg_smul_neg]
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+open Classical in
 /-- The *module* `|σ|` of a top form (Bourbaki, *Variétés* 10.1.6): the density `b ↦ ‖σ x b‖` at
-every point, with no orientation. It is the norm of the oriented density of `σ` against every
+every point when the degree is the dimension (`DifferentialForm.absDensity_apply`), `0`
+otherwise, with no orientation. It is the norm of the oriented density of `σ` against every
 orientation field (`DifferentialForm.normDensity_orientedDensity`). -/
-def DifferentialForm.absDensity [Fact (finrank ℝ E = n)]
+def DifferentialForm.absDensity
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
     Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) := fun x ↦
-  ⟨fun b ↦ ‖(σ x).toAlternatingMap b‖, fun L b ↦ by
-    have h₂ : (σ x).toAlternatingMap (⇑L ∘ b) = LinearMap.det L • (σ x).toAlternatingMap b :=
-      (σ x).toAlternatingMap.apply_comp_eq_det_smul (finBasisOfFinrankEq ℝ E Fact.out) L b
-    refine (congrArg norm h₂).trans ((norm_smul _ _).trans ?_)
-    rw [MulChar.abs_apply, Real.norm_eq_abs, smul_eq_mul],
-    fun b hb ↦ by
-    have h₃ : (σ x).toAlternatingMap b = (finBasisOfFinrankEq ℝ E Fact.out).det b •
-        (σ x).toAlternatingMap (finBasisOfFinrankEq ℝ E Fact.out) :=
-      congrArg (fun φ : E [⋀^Fin n]→ₗ[ℝ] W ↦ φ b)
-        ((σ x).toAlternatingMap.eq_smulRight_basis_det (finBasisOfFinrankEq ℝ E Fact.out))
-    have h₄ : (finBasisOfFinrankEq ℝ E Fact.out).det b = 0 :=
-      not_not.1 (mt isUnit_iff_ne_zero.2
-        (mt (finBasisOfFinrankEq ℝ E Fact.out).is_basis_iff_det.2 hb))
-    refine (congrArg norm h₃).trans ?_
-    rw [h₄, zero_smul, norm_zero]⟩
+  if h : Nonempty (Basis (Fin n) ℝ (TangentSpace I x)) then
+    (Module.Density.ofOrientation h.some.orientation (σ x).toAlternatingMap).normDensity
+  else 0
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 @[simp]
-theorem DifferentialForm.absDensity_apply [Fact (finrank ℝ E = n)]
+theorem DifferentialForm.absDensity_apply
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M)
-    (b : Fin n → TangentSpace I x) :
-    DifferentialForm.absDensity I σ x b = ‖σ x b‖ :=
-  rfl
+    [h : Nonempty (Basis (Fin n) ℝ (TangentSpace I x))] (b : Fin n → TangentSpace I x) :
+    DifferentialForm.absDensity I σ x b = ‖σ x b‖ := by
+  rw [DifferentialForm.absDensity, dite_eq_left h]
+  exact Module.Density.normDensity_ofOrientation_apply _ _ b
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The norm of the oriented density of a top form is its module `|σ|`, against every orientation
-field: the frame sign of a basis is `± 1`. -/
-theorem DifferentialForm.normDensity_orientedDensity [Fact (finrank ℝ E = n)]
+field. -/
+theorem DifferentialForm.normDensity_orientedDensity
     (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) (x : M) :
     (DifferentialForm.orientedDensity I o σ x).normDensity = DifferentialForm.absDensity I σ x := by
-  set e := finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
-  have h1 : ‖(o x).frameSign ⇑e‖ = 1 :=
-    (mul_self_eq_one_iff.1 ((o x).frameSign_mul_frameSign_basis e)).elim
-      (fun h ↦ (congrArg norm h).trans norm_one)
-      fun h ↦ (congrArg norm h).trans ((norm_neg (1 : ℝ)).trans norm_one)
-  exact Module.Density.ext_basis (V := TangentSpace I x) e
-    ((norm_smul _ _).trans ((congrArg (· * _) h1).trans (one_mul _)))
+  rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace I x)) with h | h
+  · exact Subsingleton.elim _ _
+  · rw [DifferentialForm.absDensity, dite_eq_left h]
+    exact Module.Density.normDensity_ofOrientation (o x) _ _
 
 /-- On a set where `g` is `C¹` with injective derivative, `g` pulls sets null for the
 `k`-dimensional Hausdorff measure back to chart-null sets, `k` the dimension of `M`. -/

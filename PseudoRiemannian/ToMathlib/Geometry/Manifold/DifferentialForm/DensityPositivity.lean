@@ -60,8 +60,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-! ### Signs -/
 
+omit [NormedSpace ℝ W] in
 /-- The negative of an integrable density is integrable: the same chart partition serves. -/
-theorem Manifold.DensityIntegrable.neg
+theorem Manifold.DensityIntegrable.neg [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ) : Manifold.DensityIntegrable I (-ρ) := by
   obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi
@@ -70,8 +71,9 @@ theorem Manifold.DensityIntegrable.neg
     hsum.congr fun x ↦ integral_congr_ae (ae_of_all _ fun y ↦
       (norm_neg (Manifold.chartDensity I ρ x y)).symm)⟩
 
+omit [NormedSpace ℝ W] in
 /-- A density is integrable exactly when its negative is. -/
-theorem Manifold.densityIntegrable_neg_iff
+theorem Manifold.densityIntegrable_neg_iff [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
     Manifold.DensityIntegrable I (-ρ) ↔ Manifold.DensityIntegrable I ρ :=
   ⟨fun h ↦ neg_neg ρ ▸ h.neg, fun h ↦ h.neg⟩
@@ -127,8 +129,8 @@ theorem Manifold.chartDensity_eq_zero_iff
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x : M} {w : E}
     (hw : w ∈ (extChartAt I x).target) :
     Manifold.chartDensity I ρ x w = 0 ↔ ρ ((extChartAt I x).symm w) = 0 :=
-  (Iff.of_eq (congrArg (· = 0) (Manifold.density_map_comp ρ ((extChartAt I x).symm w)
-    (tangentCoordChange I x ((extChartAt I x).symm w) ((extChartAt I x).symm w))
+  (Iff.of_eq (congrArg (· = 0) ((ρ ((extChartAt I x).symm w)).map_comp
+    (tangentCoordChange I x ((extChartAt I x).symm w) ((extChartAt I x).symm w) : E →ₗ[ℝ] E)
     (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))))).trans
     ((smul_eq_zero_iff_right (abs_ne_zero.2 (Manifold.det_tangentCoordChange_ne_zero I
       ⟨(extChartAt I x).map_target hw, mem_extChartAt_source _⟩))).trans

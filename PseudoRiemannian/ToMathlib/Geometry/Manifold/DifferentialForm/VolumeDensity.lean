@@ -18,7 +18,7 @@ A field `g` of bilinear forms on the tangent spaces of `M`, of any signature, ha
 density* `Module.Density.ofBilin (g x)` at every point, `b ↦ √|det (g x (b i) (b j))|` on tangent
 frames: a density field in the sense of `Manifold.densityIntegral`, the frame reading of the
 volume element of a metric (O'Neill 7.19). This file computes it on special frames and proves
-that its chart density is as regular as `g`.
+that its chart density is as regular as `g` at the points where `g` is nondegenerate.
 
 ## Main definitions
 
@@ -40,10 +40,11 @@ that its chart density is as regular as `g`.
 ## Implementation notes
 
 No symmetry, nondegeneracy or sign of `g` is asked: the Gram identity uses none. The frame
-values need a basis of the tangent space indexed by `Fin n`, as under `[Fact (finrank ℝ E = n)]`,
-off which the density is `0`. Smoothness of the chart density asks nondegeneracy at the point, as
-`√|·|` is not differentiable at `0`; only `IsManifold I 1 M` is asked, the section predicate being
-read in the trivialization at the point.
+values need a basis of the tangent space indexed by `Fin n`, as under `[FiniteDimensional ℝ E]`
+and `[Fact (finrank ℝ E = n)]`, off which the density is `0`. Smoothness of the chart density
+asks nondegeneracy at the point, as `√|·|` is not differentiable at `0` (the smooth field
+`t dx²` on `ℝ` has volume density `√|t|`); only `IsManifold I 1 M` is asked, the section
+predicate being read in the trivialization at the point.
 
 ## References
 
@@ -72,8 +73,8 @@ def Manifold.volumeDensity (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpac
   Module.Density.ofBilin (g x).toLinearMap₁₂
 
 /-- On a tangent frame `b`, the volume density is `√|det (g x (b i) (b j))|`, once the tangent
-space has a basis indexed by `Fin n` (in particular under `[Fact (finrank ℝ E = n)]`); otherwise
-it is `0`. -/
+space has a basis indexed by `Fin n` (in particular under `[FiniteDimensional ℝ E]` and
+`[Fact (finrank ℝ E = n)]`); otherwise it is `0`. -/
 @[simp]
 theorem Manifold.volumeDensity_apply
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)

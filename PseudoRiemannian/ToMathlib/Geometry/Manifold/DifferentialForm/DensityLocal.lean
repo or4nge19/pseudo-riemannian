@@ -30,7 +30,8 @@ on an open subset containing the support, and in a single chart of the maximal a
   for an oriented top form on positively oriented charts.
 * `Manifold.DensityIntegrable.ite`: an integrable density restricted to a set measurable in every
   chart is integrable.
-* `Manifold.DensityIntegrable.exists_subtype_dominating`: a density dominated by an integrable one
+* `Manifold.DensityIntegrable.subtype`: an integrable density restricts to every open subset;
+  `Manifold.DensityIntegrable.exists_subtype_dominating`: a density dominated by an integrable one
   is dominated on `U` by an integrable density on `U`.
 
 ## Implementation notes
@@ -88,10 +89,11 @@ theorem TopologicalSpace.Opens.extChartAt_target_inter_symm_preimage (x : U) {P 
     exact ⟨(extChartAt I x).map_source (hP hp), by
       rw [mem_preimage, (extChartAt I x).left_inv (hP hp)]; exact hp⟩
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup W] [NormedSpace ℝ W] in
 /-- The chart density of the restriction of a density to an open subset is the ambient chart
 density, on the chart target of the subset. -/
-theorem Manifold.chartDensity_subtype [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.chartDensity_subtype [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : U) {z : E}
     (hz : z ∈ (extChartAt I x).target) :
     Manifold.chartDensity I (fun y : U ↦ ρ y) x z = Manifold.chartDensity I ρ x z := by
@@ -170,10 +172,11 @@ theorem TopologicalSpace.Opens.extChartAt_target_inter_symm_preimage_preimage (u
           image_preimage_eq_inter_range, Subtype.range_coe_subtype]
         rfl
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [NormedSpace ℝ W] in
 /-- On a piece inside the chart of `U` at `x`, measurable there, the chart density of the
 restriction is integrable iff the ambient chart density is integrable on the image of the piece. -/
-theorem Manifold.integrableOn_chartDensity_subtype_iff [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.integrableOn_chartDensity_subtype_iff [SMul ℝ W] [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)]
     [MeasurableSpace E] (μ : Measure E)
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : U)
     {P : Set U} (hP : P ⊆ (extChartAt I x).source)
@@ -298,10 +301,10 @@ theorem Manifold.integrableOn_and_tsum_chartDensity_subtype [IsManifold I 1 M]
     exact summable_congr fun x ↦ (hN x x.2).symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The support of the restriction of a density to an open subset containing its support, carried
+/-- The support of the restriction of a section to an open subset containing its support, carried
 by the inclusion, is its support. -/
-theorem Manifold.image_subtypeVal_support {m : ℕ}
-    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin m)} (hρU : ∀ x, ρ x ≠ 0 → x ∈ U) :
+theorem Manifold.image_subtypeVal_support {Y : M → Type*} [∀ x, Zero (Y x)] {ρ : Π x, Y x}
+    (hρU : ∀ x, ρ x ≠ 0 → x ∈ U) :
     Subtype.val '' {x : U | ρ x ≠ 0} = {x | ρ x ≠ 0} :=
   Subset.antisymm (image_subset_iff.2 fun _ hx ↦ hx) fun x hx ↦ ⟨⟨x, hρU x hx⟩, hx, rfl⟩
 
@@ -456,7 +459,10 @@ theorem DifferentialForm.densityIntegral_orientedDensity_eq_sum_setIntegral [IsM
     (ρ := DifferentialForm.orientedDensity I o σ) s he hχ
     (fun x hx ↦ h1 x fun h0 ↦ hx (Module.Density.ext fun v ↦ by simp [h0]))
     (fun i hi' ↦ (congrArg (Manifold.DensityIntegrable I) (funext fun x ↦
-      Module.Density.ext fun v ↦ smul_comm ((o x).frameSign v) (χ i x) (σ x v))).mp (hi i hi'))
+      Module.Density.ext fun v ↦ by
+        rw [DifferentialForm.orientedDensity_apply, Module.Density.smul_apply,
+          DifferentialForm.orientedDensity_apply, ContinuousAlternatingMap.smul_apply]
+        exact smul_comm ((o x).frameSign v) (χ i x) (σ x v))).mp (hi i hi'))
     b]
   refine Finset.sum_congr rfl fun i hi' ↦ setIntegral_congr_fun (by
     rw [(e i).extend_target]
@@ -464,7 +470,8 @@ theorem DifferentialForm.densityIntegral_orientedDensity_eq_sum_setIntegral [IsM
       I.isClosed_range.measurableSet) fun y hy ↦ ?_
   by_cases h0 : χ i (((e i).extend I).symm y) = 0
   · rw [h0, zero_smul, zero_smul]
-  · exact congrArg (χ i _ • ·) ((congrArg (· • _) (ho i hi' y hy h0)).trans (one_smul ℝ _))
+  · exact congrArg (χ i _ • ·) ((DifferentialForm.orientedDensity_apply _ _ _ _ _).trans
+      ((congrArg (· • _) (ho i hi' y hy h0)).trans (one_smul ℝ _)))
 
 end MaximalAtlas
 
@@ -532,8 +539,20 @@ theorem Manifold.DensityIntegrable.ite
           split_ifs
           exacts [le_rfl, by simp]) hsum⟩
 
+/-- **An integrable density restricts to an integrable density on every open subset.** -/
+theorem Manifold.DensityIntegrable.subtype
+    {ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (hi : Manifold.DensityIntegrable I ρ₀) (U : TopologicalSpace.Opens M) :
+    Manifold.DensityIntegrable I (fun x : U ↦ ρ₀ x) := by
+  classical
+  exact (congrArg (Manifold.DensityIntegrable I)
+    (funext fun x : U ↦ ite_eq_left (t := ρ₀ x) (e := 0) x.2)).mp
+      ((Manifold.densityIntegrable_subtype_iff (ρ := fun x ↦ if x ∈ U then ρ₀ x else 0)
+        fun x h ↦ of_not_not fun hx ↦ h (ite_eq_right hx)).2
+          (hi.ite I (IsOpen.measurableSet_extChartAt_target_inter I U.isOpen)))
+
 /-- **A dominated density restricts with a dominating integrable density on an open subset**: the
-restriction of the dominating density. -/
+restriction of the dominating density (`Manifold.DensityIntegrable.subtype`). -/
 theorem Manifold.DensityIntegrable.exists_subtype_dominating
     {ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ₀)
@@ -541,13 +560,7 @@ theorem Manifold.DensityIntegrable.exists_subtype_dominating
     {σ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W' (Fin n)} {C : ℝ}
     (hdom : ∀ x b, ‖σ x b‖ ≤ C * ‖ρ₀ x b‖) :
     ∃ ρ : Π x : U, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n),
-      Manifold.DensityIntegrable I ρ ∧ ∀ (x : U) b, ‖σ x b‖ ≤ C * ‖ρ x b‖ := by
-  classical
-  exact ⟨fun x ↦ ρ₀ x, (congrArg (Manifold.DensityIntegrable I)
-    (funext fun x : U ↦ ite_eq_left (t := ρ₀ x) (e := 0) x.2)).mp
-      ((Manifold.densityIntegrable_subtype_iff (ρ := fun x ↦ if x ∈ U then ρ₀ x else 0)
-        fun x h ↦ of_not_not fun hx ↦ h (ite_eq_right hx)).2
-          (hi.ite I (IsOpen.measurableSet_extChartAt_target_inter I U.isOpen))),
-    fun x ↦ hdom x⟩
+      Manifold.DensityIntegrable I ρ ∧ ∀ (x : U) b, ‖σ x b‖ ≤ C * ‖ρ x b‖ :=
+  ⟨fun x ↦ ρ₀ x, hi.subtype I U, fun x ↦ hdom x⟩
 
 end Domination

@@ -313,19 +313,20 @@ end Comap
 section Prod
 
 variable {R : Type*} [CommSemiring R] {χ : MulChar K R} {W : Type*} [AddCommGroup W]
-  [Module R W] {V' ι' : Type*} [AddCommGroup V'] [Module K V'] [Fintype ι] [DecidableEq ι]
-  [Fintype ι'] [DecidableEq ι']
+  [Module R W] {V' ι' : Type*} [AddCommGroup V'] [Module K V']
 
 open Classical in
 /-- The **product** of a scalar density on `V` and a `W`-valued density on `V'` (Bourbaki,
 *Variétés* 10.2.6): `ofBasis (e.prod e') (ρ e • σ e')` for bases `e` of `V` and `e'` of `V'`,
-which does not depend on them (`Module.Density.prod_eq_ofBasis`), and `0` when `V` or `V'` has no
-basis indexed by its frames. On a product frame it is the product of the values
-(`Module.Density.prod_apply_sumElim`). -/
+which does not depend on them (`Module.Density.prod_eq_ofBasis`), and `0` when `ι` or `ι'` is
+infinite or `V` or `V'` has no basis indexed by its frames. On a product frame it is the product
+of the values (`Module.Density.prod_apply_sumElim`). -/
 def prod (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
     Module.Density χ (V × V') W (ι ⊕ ι') :=
-  if h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V') then
-    ofBasis (h.1.some.prod h.2.some) (ρ h.1.some • σ h.2.some)
+  if h : Finite ι ∧ Finite ι' ∧ Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V') then
+    letI := @Fintype.ofFinite ι h.1
+    letI := @Fintype.ofFinite ι' h.2.1
+    ofBasis (h.2.2.1.some.prod h.2.2.2.some) (ρ h.2.2.1.some • σ h.2.2.2.some)
   else 0
 
 end Prod

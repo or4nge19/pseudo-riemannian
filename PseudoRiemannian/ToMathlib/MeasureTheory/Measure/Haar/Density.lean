@@ -12,14 +12,16 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 /-!
 # Densities and Haar measures
 
-On a finite-dimensional real normed space, a real density is a Haar measure read on frames: the
-measure `ρ.addHaar` of a density gives each parallelepiped the absolute value of the density on its
-frame (`Module.Density.addHaar_parallelepiped`), and an additive Haar measure `μ` is the measure of
-the density `μ.toDensity` that reads `μ` on parallelepipeds
-(`MeasureTheory.Measure.toDensity_apply`, `MeasureTheory.Measure.addHaar_toDensity`). Nonnegative
-densities correspond one to one to the measures that are additive Haar measures or `0`
-(`Module.Density.toDensity_addHaar`). This is the pointwise form of Bourbaki's measure of a
-density (*Variétés* 10.1.6): on a vector space, the module of a top form is a Haar measure.
+On a finite-dimensional real normed space, a nonzero real density of the degree of the dimension
+is a Haar measure read on frames: the measure `ρ.addHaar` of a density gives each parallelepiped
+the absolute value of the density on its frame (`Module.Density.addHaar_parallelepiped`), `0` for
+the zero density, and an additive Haar measure `μ` is the measure of the density `μ.toDensity`
+that reads `μ` on parallelepipeds, in the degree of the dimension
+(`MeasureTheory.Measure.toDensity_apply`, `MeasureTheory.Measure.addHaar_toDensity`). In that
+degree, nonnegative densities correspond one to one to the measures that are additive Haar
+measures or `0` (`Module.Density.toDensity_addHaar`). This is the pointwise form of Bourbaki's
+measure of a density (*Variétés* 10.1.6): on a vector space, the module of a nonzero top form is a
+Haar measure.
 
 ## Main definitions
 

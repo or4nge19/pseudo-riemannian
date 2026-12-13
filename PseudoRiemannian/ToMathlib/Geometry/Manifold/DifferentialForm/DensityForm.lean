@@ -111,7 +111,7 @@ theorem DifferentialForm.orientedDensity_ofDensity
         ((congrArg ((o x).frameSign 𝐞 • ·) (DifferentialForm.ofDensity_apply I ρ x (o x) 𝐞)).trans
           (by rw [smul_smul, ← mul_assoc, Orientation.frameSign_mul_frameSign_basis, one_mul,
             𝐞.det_self, one_smul]))
-    _ = ρ x b := ((Manifold.density_map_comp ρ) x _ 𝐞).symm.trans (congrArg (ρ x) hb)
+    _ = ρ x b := ((ρ x).map_comp_continuousLinearMap _ 𝐞).symm.trans (congrArg (ρ x) hb)
 
 variable [IsManifold I 1 M]
 
@@ -123,7 +123,7 @@ theorem Manifold.chartDensity_extChartAt
     Manifold.chartDensity I ρ x (extChartAt I x y) =
       |(tangentCoordChange I x y y).det| • ρ y 𝐞 := by
   rw [Manifold.chartDensity, (extChartAt I x).left_inv hy]
-  exact (Manifold.density_map_comp ρ) y _ 𝐞
+  exact (ρ y).map_comp_continuousLinearMap _ 𝐞
 
 /-- Carried along the charts from `x`, the twisted top form of `ρ` reads in the chart at `x` as
 `o.frameSign e • det_e` times the chart density of `ρ` at `x`. -/

@@ -114,9 +114,10 @@ theorem ρ_apply (p : X) : ρ p ![b 0] = b 0 * deriv φ (c p) := by
   have hmd : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p :=
     (g.contMDiff p).mdifferentiableAt (by simp)
   have h1 : ρ p ![b 0] = mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p (b 0) :=
-    (congrArg (· • DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ p ![b 0]) frameSign_o).trans
-      ((one_smul ℝ _).trans (DifferentialForm.extDeriv_zeroForm_apply 𝓘(ℝ, ℝ) ℝ (σ := ⇑σ) hmd
-        (b 0)))
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans
+      ((congrArg (· • DifferentialForm.extDeriv 𝓘(ℝ, ℝ) σ p ![b 0]) frameSign_o).trans
+        ((one_smul ℝ _).trans (DifferentialForm.extDeriv_zeroForm_apply 𝓘(ℝ, ℝ) ℝ (σ := ⇑σ)
+          hmd (b 0))))
   have h2 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun x => φ (c x)) p (b 0) =
       fderivWithin ℝ (writtenInExtChartAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) p fun x => φ (c x))
         (range 𝓘(ℝ, ℝ)) (extChartAt 𝓘(ℝ, ℝ) p p) (b 0) := by

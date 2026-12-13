@@ -314,7 +314,8 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
       hρV (C := C) fun y b ↦ by
         rw [DifferentialForm.orientedDensity_apply,
           DifferentialForm.pullback_subtype V U hfV (fun x ↦ η x (ĩ y (o₀ y))) y]
-        exact hdomV y b
+        exact (congrArg (fun r ↦ ‖r‖ ≤ C * ‖ρV y b‖)
+          (DifferentialForm.orientedDensity_apply I₀ o₀ _ (y : M₀) b)).mp (hdomV y b)
   exact ⟨(DifferentialForm.densityIntegrable_pullback_subtype_iff_and_densityIntegral_subtype I
         (I₀ := I₀) V U hfV hηK hKV ĩ o₀).1.1 hiV,
     (DifferentialForm.densityIntegral_ite_twistedExtDeriv_subtype I U hK hηK

@@ -136,7 +136,7 @@ theorem Manifold.apply_eq_abs_det_smul_apply_finBasis
       ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).constr ℝ b)) ∘
         ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) = b :=
     funext fun i ↦ by simp
-  exact (congrArg (ρ x) hb).symm.trans (Manifold.density_map_comp ρ x _ _)
+  exact (congrArg (ρ x) hb).symm.trans ((ρ x).map_comp_continuousLinearMap _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- At a point `x` of the chart at `x₀`, every frame `b` is `L ∘ c` for the chart frame `c`, so
@@ -159,7 +159,7 @@ theorem Manifold.exists_forall_apply_eq_smul_chartDensity {x₀ x : M}
     exact e.constr_basis ℝ b i
   refine ⟨|(B.comp T').det|, abs_nonneg _, fun ρ ↦ ?_⟩
   have h1 : ρ x b = |(B.comp T').det| • ρ x (⇑T ∘ ⇑e) :=
-    (congrArg (ρ x) hb).symm.trans (Manifold.density_map_comp ρ x _ _)
+    (congrArg (ρ x) hb).symm.trans ((ρ x).map_comp_continuousLinearMap _ _)
   rw [h1]
   unfold Manifold.chartDensity
   rw [(extChartAt I x₀).left_inv hx]
@@ -199,9 +199,10 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 
 /-! ### Integrability under domination -/
 
+omit [NormedSpace ℝ W] in
 /-- A density measurable in every chart and dominated by an integrable one is integrable, on the
 chart partition of the dominating density. -/
-theorem Manifold.DensityIntegrable.of_norm_le
+theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
     {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
     (hm : ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)

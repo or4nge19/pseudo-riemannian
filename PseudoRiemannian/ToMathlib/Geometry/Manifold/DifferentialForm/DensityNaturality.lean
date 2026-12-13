@@ -16,10 +16,10 @@ import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 
 A partial diffeomorphism `Φ : M ⇀ N` (Mathlib's `PartialDiffeomorph`, of any class `m ≠ 0`)
 carries the integral of a density `ρ` on `N` over `Φ.target` to the integral of its pullback
-`x ↦ (ρ (Φ x)).comap (dΦ x)` over `Φ.source`: the invariance of the measure defined by a twisted
-form under diffeomorphisms (Bourbaki, *Variétés* 10.4), in local form. Bourbaki defines that
-measure on a Hausdorff manifold (10.4.3); here no separation, countability or orientation is
-assumed.
+`x ↦ (ρ (Φ x)).comap (dΦ x)` over `Φ.source`: in local form and for integrals, the invariance
+under diffeomorphisms of the measure defined by a twisted form (Bourbaki, *Variétés* 10.4); no
+measure on the manifold is built. Bourbaki defines that measure on a Hausdorff manifold (10.4.3);
+here no separation, countability or orientation is assumed.
 
 ## Main statements
 
@@ -71,13 +71,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
   [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
 
-omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace E'] [BorelSpace E'] [IsManifold I 1 M]
-  [IsManifold J 1 N] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M]
+  [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] [IsManifold J 1 N]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)] in
 open Classical in
 /-- Pulling back along `Φ`, restricted to the source, and then along `Φ⁻¹`, restricted to the
 target, returns the density restricted to the target. -/
-theorem Manifold.comp_partialDiffeomorph_symm_comp {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m)
+theorem Manifold.comp_partialDiffeomorph_symm_comp [AddCommGroup W] [Module ℝ W] {m : ℕ∞ω}
+    (hm : m ≠ 0) (Φ : PartialDiffeomorph I J M N m)
     (ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)) :
     (fun y ↦ if y ∈ Φ.target then (if Φ.symm y ∈ Φ.source then
         (ρ (Φ (Φ.symm y))).comap (mfderiv I J Φ (Φ.symm y)).toLinearMap else 0).comap
@@ -86,6 +87,11 @@ theorem Manifold.comp_partialDiffeomorph_symm_comp {m : ℕ∞ω} (hm : m ≠ 0)
   funext y
   by_cases hy : y ∈ Φ.target
   · rw [ite_eq_left hy, ite_eq_left hy]
+    rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace J y)) with h | h
+    · exact Subsingleton.elim _ _
+    have : Nonempty (Basis (Fin n) ℝ (TangentSpace I (Φ.symm y))) :=
+      ⟨h.some.map ((PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ.symm
+        hy).mfderivToContinuousLinearEquiv hm).toLinearEquiv⟩
     refine Module.Density.ext fun b ↦ ?_
     rw [Module.Density.comap_apply]
     refine (DFunLike.congr_fun (ite_eq_left (Φ.map_target hy)) _).trans ?_
@@ -359,17 +365,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-omit [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] in
 /-- The module `|σ|` is natural: its pullback along the derivative of `f` at `x` is the module of
-the pulled-back form `f^* σ` at `x`. -/
-theorem DifferentialForm.comap_absDensity {n : ℕ} [Fact (finrank ℝ E = n)] (f : M → M)
-    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M ℝ x) (x : M) :
-    (DifferentialForm.absDensity I σ (f x)).comap (mfderiv I I f x).toLinearMap =
-      DifferentialForm.absDensity I (DifferentialForm.pullback I I f σ) x := by
-  refine (Module.Density.ext_basis_iff
-    (Classical.arbitrary (Basis (Fin n) ℝ (TangentSpace I x)))).2 ?_
-  rw [Module.Density.comap_apply]
-  rfl
+the pulled-back form `f^* σ` at `x`, when the tangent space at `f x` has a basis indexed by
+`Fin n`; without one, the module of `σ` at `f x` is `0`. -/
+theorem DifferentialForm.comap_absDensity {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} {N : Type*}
+    [TopologicalSpace N] [ChartedSpace H' N] {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {n : ℕ} (f : M → N) (σ : Π y : N, TangentSpace J y [⋀^Fin n]→L[ℝ] Bundle.Trivial N W y)
+    (x : M) [Nonempty (Basis (Fin n) ℝ (TangentSpace J (f x)))] :
+    (DifferentialForm.absDensity J σ (f x)).comap (mfderiv I J f x).toLinearMap =
+      DifferentialForm.absDensity I (DifferentialForm.pullback I J f σ) x := by
+  rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace I x)) with h | h
+  · exact Subsingleton.elim _ _
+  · refine Module.Density.ext fun b ↦ ?_
+    rw [Module.Density.comap_apply, DifferentialForm.absDensity_apply,
+      DifferentialForm.absDensity_apply]
+    rfl
 
 open Classical in
 /-- **An invariant top form has an invariant density**: if a partial diffeomorphism `Φ` pulls
@@ -395,7 +407,8 @@ theorem Manifold.densityIntegral_abs_image_eq {n : ℕ} [Fact (finrank ℝ E = n
   · by_cases hx : x ∈ A
     · rw [ite_eq_left (hA hx), ite_eq_left (mem_image_of_mem Φ hx), ite_eq_left hx]
       exact (DifferentialForm.comap_absDensity Φ σ x).trans
-        (Module.Density.ext fun b ↦ congrArg norm (DFunLike.congr_fun (hσ x (hA hx)) b))
+        (Module.Density.ext fun b ↦ by
+          rw [DifferentialForm.absDensity_apply, DifferentialForm.absDensity_apply, hσ x (hA hx)])
     · rw [ite_eq_right hx]
       by_cases hxs : x ∈ Φ.source
       · rw [ite_eq_left hxs, ite_eq_right fun ⟨z, hz, hzx⟩ ↦
