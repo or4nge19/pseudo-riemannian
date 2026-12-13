@@ -50,24 +50,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 `s ↦ γ s τ` has a derivative `Z τ` within `A` at `s₀` for `τ` near `t₀` in `[a, b]`, and `Z · h`
 solves the variational equation `Z' = DF (Z)` at `t₀`, where `DF` is the derivative within the
 model range of the chart field `F` of `v` at the chart point of `p`. -/
-theorem IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational (hv : CMDiff 1 (T% v))
-    {γ : G → ℝ → M} {A : Set G} {s₀ : G} (hs₀ : s₀ ∈ A) {a b : ℝ}
+theorem IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational
+    {γ : G → ℝ → M} {A : Set G} {s₀ : G} (hs₀ : s₀ ∈ A) {a b : ℝ} {t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc a b) (hv : CMDiffAt 1 (T% v) (γ s₀ t₀))
     (hγ : ∀ᶠ s in 𝓝[A] s₀, IsMIntegralCurveOn (γ s) v (Icc a b))
-    (hd : ∀ τ ∈ Icc a b, MDifferentiableWithinAt 𝓘(ℝ, G) I (fun s ↦ γ s τ) A s₀)
-    {t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b) :
+    (hd : ∀ τ ∈ Icc a b, MDifferentiableWithinAt 𝓘(ℝ, G) I (fun s ↦ γ s τ) A s₀) :
     ∃ Z : ℝ → G →L[ℝ] E,
       (∀ᶠ τ in 𝓝[Icc a b] t₀,
         HasFDerivWithinAt (fun s ↦ extChartAt I (γ s₀ t₀) (γ s τ)) (Z τ) A s₀) ∧
-      ∀ h : G, HasDerivWithinAt (fun τ ↦ Z τ h)
+      ∀ᶠ τ in 𝓝[Icc a b] t₀, ∀ h : G, HasDerivWithinAt (fun τ ↦ Z τ h)
         (fderivWithin ℝ (VectorField.writtenInExtChartAt I (γ s₀ t₀) v) (range I)
-          (extChartAt I (γ s₀ t₀) (γ s₀ t₀)) (Z t₀ h)) (Icc a b) t₀ := by
+          (extChartAt I (γ s₀ t₀) (γ s₀ τ)) (Z τ h)) (Icc a b) τ := by
   set p := γ s₀ t₀ with hp
   set c := extChartAt I p with hc
   set F := VectorField.writtenInExtChartAt I p v with hF
   have hΓ₀ : IsMIntegralCurveOn (γ s₀) v (Icc a b) := hγ.self_of_nhdsWithin hs₀
   -- the chart field is `C¹` within the model range near the chart point of `p`
   obtain ⟨O, hO, hpO, hFO⟩ := (VectorField.contDiffWithinAt_writtenInExtChartAt (n := 1)
-    (hv p)).contDiffOn' le_rfl (by simp)
+    hv).contDiffOn' le_rfl (by simp)
   have hpt := c.map_source (mem_extChartAt_source p)
   rw [insert_eq_of_mem (extChartAt_target_subset_range p hpt)] at hFO
   rw [extChartAt_target] at hpt
@@ -94,9 +94,12 @@ theorem IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational (hv :
     rw [mem_ball, Real.dist_eq, abs_lt]
     constructor <;> linarith [hσ.1, hσ.2, le_max_right a (t₀ - ε / 2),
       min_le_right b (t₀ + ε / 2)], hsub hσ⟩
-  have hwinN : Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)) ∈ 𝓝[Icc a b] t₀ :=
-    mem_nhdsWithin.2 ⟨Ioo (t₀ - ε / 2) (t₀ + ε / 2), isOpen_Ioo,
-      ⟨by linarith, by linarith⟩, fun σ hσ ↦ ⟨max_le hσ.2.1 hσ.1.1.le, le_min hσ.2.2 hσ.1.2.le⟩⟩
+  have hwinN (τ : ℝ) (hτ : τ ∈ Ioo (t₀ - ε / 2) (t₀ + ε / 2)) :
+      Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)) ∈ 𝓝[Icc a b] τ :=
+    mem_nhdsWithin.2 ⟨Ioo (t₀ - ε / 2) (t₀ + ε / 2), isOpen_Ioo, hτ,
+      fun σ hσ ↦ ⟨max_le hσ.2.1 hσ.1.1.le, le_min hσ.2.2 hσ.1.2.le⟩⟩
+  have ht₀N : Icc a b ∩ Ioo (t₀ - ε / 2) (t₀ + ε / 2) ∈ 𝓝[Icc a b] t₀ :=
+    inter_mem_nhdsWithin _ (isOpen_Ioo.mem_nhds ⟨by linarith, by linarith⟩)
   have ha'mem : max a (t₀ - ε / 2) ∈ Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)) :=
     left_mem_Icc.2 hab'
   -- the nearby curves stay in the chart on the window
@@ -138,6 +141,9 @@ theorem IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational (hv :
       (hgood s hs).1.hasDerivWithinAt_extChartAt hτ ((hgood s hs).2 τ hτ).1⟩⟩)
     (hq.hasFDerivWithinAt.mono inter_subset_left) ⟨hs₀, mem_ball_self hr⟩
   have hAr : A ∩ ball s₀ r ∈ 𝓝[A] s₀ := inter_mem_nhdsWithin A (ball_mem_nhds s₀ hr)
-  exact ⟨Z, eventually_of_mem hwinN fun τ hτ ↦ (hZ τ hτ).mono_of_mem_nhdsWithin hAr,
-    fun h ↦ (hZ' h t₀ ⟨max_le ht₀.1 (by linarith), le_min ht₀.2 (by linarith)⟩)
-      |>.mono_of_mem_nhdsWithin hwinN⟩
+  have hmem (τ : ℝ) (hτ : τ ∈ Icc a b ∩ Ioo (t₀ - ε / 2) (t₀ + ε / 2)) :
+      τ ∈ Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)) :=
+    ⟨max_le hτ.1.1 hτ.2.1.le, le_min hτ.1.2 hτ.2.2.le⟩
+  exact ⟨Z, eventually_of_mem ht₀N fun τ hτ ↦ (hZ τ (hmem τ hτ)).mono_of_mem_nhdsWithin hAr,
+    eventually_of_mem ht₀N fun τ hτ h ↦ (hZ' h τ (hmem τ hτ)).mono_of_mem_nhdsWithin
+      (hwinN τ hτ.2)⟩

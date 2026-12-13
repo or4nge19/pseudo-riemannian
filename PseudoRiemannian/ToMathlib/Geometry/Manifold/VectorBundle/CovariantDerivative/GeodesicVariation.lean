@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin.Torsion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Variation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
 
 /-!
 # Variations through geodesics
@@ -15,8 +16,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Variati
 Let `∇` be a `C¹` connection on the tangent bundle and `Φ s`, for `s` near `s₀` in a parameter
 set `A` (an interval, possibly one-sided), integral curves of its geodesic spray on a common
 interval `[a, b]`, differentiable within `A` in `s`; for instance the maximal integral curves
-through a `C¹` family of tangent vectors whose maximal geodesics reach `[a, b]`. Their projections form a variation `x(s, t)` through geodesics, with longitudinal
-velocity `T = x_t` and variation field `J = x_s`. The variation is only `C¹` in `s`, since the
+through a `C¹` family of tangent vectors whose maximal geodesics reach `[a, b]`. Their
+projections form a variation `x(s, t)` through geodesics, with longitudinal velocity `T = x_t`
+(for `a < b`) and variation field `J = x_s`. The variation is only `C¹` in `s`, since the
 spray is only `C¹`, so `x_{st}` and `x_{ts}` need not exist as second derivatives of a `C²` map.
 Nevertheless `J` is differentiable along each geodesic, `T` is differentiable along each
 transverse curve, and their derivatives agree in a chart, by the variational equation of the
@@ -33,10 +35,13 @@ interior point of its domain (`CovariantDerivative.contMDiffAt_expAt`).
 
 ## Main statements
 
-* `CovariantDerivative.fst_writtenInExtChartAt_geodesicSpray`: the spray is second order in every
-  chart of `TM`.
+* `CovariantDerivative.fst_writtenInExtChartAt_geodesicSpray`: the spray is second order in the
+  induced charts of `TM`.
 * `CovariantDerivative.contMDiffWithinAt_exp`, `CovariantDerivative.contMDiffWithinAt_expAt`,
-  `CovariantDerivative.contMDiffAt_expAt`: regularity of `exp` on its domain, corners included.
+  `CovariantDerivative.contMDiffOn_expAt`, `CovariantDerivative.contMDiffAt_expAt`: regularity of
+  `exp` on its domain, corners included.
+* `CovariantDerivative.mfderivWithin_expAt_apply_self`: the radial derivative of `exp_p` is the
+  velocity of the geodesic.
 * `CovariantDerivative.exists_hasDerivWithinAt_variation`: the mixed partial
   derivatives of a variation through geodesics agree in a chart.
 * `CovariantDerivative.mdifferentiableWithinAt_velocityWithin_variation`: the variation field is
@@ -49,10 +54,12 @@ interior point of its domain (`CovariantDerivative.contMDiffAt_expAt`).
 `CovariantDerivative.pullbackWithin_mfderivWithin_comm` asks the variation to be `C²`; a `C¹`
 spray gives only `C¹` dependence on the initial vector, so it does not apply here. The
 coordinate identity `∂_t (∂_s x) = ∂_s (∂_t x)` is read instead off the variational equation of
-the spray in a chart of `TM` (`IsMIntegralCurveOn.exists_hasFDerivAt_extChartAt_variational`),
-whose first component is `(δx, δv) ↦ δv` because the spray is second order. Beats O'Neill
-(smooth variations of smooth metrics, open rectangles) and TauCeti (`C^∞` Riemannian) by asking
-a `C¹` connection, any signature or none, and allowing corners.
+the spray in a chart of `TM`
+(`IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational`),
+whose first component is `(δx, δv) ↦ δv` because the spray is second order. The identity is
+O'Neill's Proposition 4.44 (1) for variations through geodesics only, not for arbitrary
+two-parameter maps; for those, at class `C²`, it is
+`CovariantDerivative.pullbackWithin_mfderivWithin_comm`.
 
 ## References
 
@@ -67,16 +74,20 @@ open scoped Manifold Topology ContDiff
 
 namespace CovariantDerivative
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-! ### The spray in a chart of the tangent bundle -/
 
-omit [FiniteDimensional ℝ E] [T2Space M] in
-/-- **The spray is second order in every chart of `TM`**: its base component at the chart point
-`z` is the fibre coordinate `z.2`. -/
+section SecondOrder
+
+variable [IsManifold I 2 M]
+
+/-- **The spray is second order in the charts of `TM`**: in the chart `extChartAt I.tangent ξ₀`
+induced by the chart of `M` and the tangent frame, its base component at the chart point `z` is the
+fibre coordinate `z.2`. -/
 theorem fst_writtenInExtChartAt_geodesicSpray (ξ₀ : TangentBundle I M) {z : E × E}
     (hz : z ∈ (extChartAt I.tangent ξ₀).target) :
     (VectorField.writtenInExtChartAt I.tangent ξ₀ cov.geodesicSpray z).1 = z.2 := by
@@ -114,10 +125,66 @@ theorem fst_writtenInExtChartAt_geodesicSpray (ξ₀ : TangentBundle I M) {z : E
     (trivializationAt E (TangentSpace I) ξ₀.proj).continuousLinearMapAt_apply_of_mem
       (R := ℝ) hb, ← extChartAt_totalSpace_apply_snd (IB := I) ξ₀ ζ, hζ, ψ.right_inv hz]
 
-variable [ContMDiffCovariantDerivative cov 1]
+end SecondOrder
 
-/-- The derivative within the model range of the spray in a chart of `TM`, at the chart point of
-its centre, has base component `(δx, δv) ↦ δv`: the variational equation of a second-order field. -/
+/-! ### The exponential map on its domain -/
+
+section Exp
+
+variable [FiniteDimensional ℝ E] [T2Space M]
+
+variable (cov) in
+/-- **`exp` is `C^n` within its domain** at every point of it, for a `C^n` connection on a
+`C^{n+2}` manifold, `1 ≤ n`, corners included: the time-one map of the flow of the spray, by the
+dependence of maximal integral curves on their initial point. -/
+theorem contMDiffWithinAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
+    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {v : TangentBundle I M}
+    (hv : v ∈ cov.expDomain) : ContMDiffWithinAt I.tangent I n cov.exp cov.expDomain v := by
+  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
+  have : IsManifold I (n + 1) M := IsManifold.of_le hle
+  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
+  have : IsManifold I 2 M := IsManifold.of_le (n := n + 2) le_add_self
+  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  exact (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffAt.comp_contMDiffWithinAt v
+    (contMDiffWithinAt_id.maximalIntegralCurve hn (cov.contMDiff_geodesicSpray (n := n) (by simp))
+      hv (eventually_nhdsWithin_of_forall fun _ hw ↦ hw))
+
+variable (cov) in
+/-- **`exp_p` is `C^n` within its domain** at every point of it, for a `C^n` connection on a
+`C^{n+2}` manifold, `1 ≤ n`, corners included. -/
+theorem contMDiffWithinAt_expAt {n : ℕ∞} [IsManifold I (n + 2) M]
+    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {p : M} {v : E}
+    (hv : v ∈ cov.expDomainAt p) :
+    ContMDiffWithinAt 𝓘(ℝ, E) I n (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v :=
+  (cov.contMDiffWithinAt_exp hn hv).comp v
+    (Bundle.contMDiffAt_fiberInclusion_tangentBundle p v).contMDiffWithinAt fun _ hu ↦ hu
+
+variable (cov) in
+/-- `exp_p` is `C^n` on its domain, for a `C^n` connection on a `C^{n+2}` manifold, `1 ≤ n`,
+corners included. -/
+theorem contMDiffOn_expAt {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) (p : M) :
+    ContMDiffOn 𝓘(ℝ, E) I n (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) :=
+  fun _ hv ↦ cov.contMDiffWithinAt_expAt hn hv
+
+variable (cov) in
+/-- **`exp_p` is `C^n` at every interior point of its domain**, for a `C^n` connection on a
+`C^{n+2}` manifold, `1 ≤ n`, corners included. -/
+theorem contMDiffAt_expAt {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
+    (hn : 1 ≤ n) {p : M} {v : E} (hv : v ∈ interior (cov.expDomainAt p)) :
+    ContMDiffAt 𝓘(ℝ, E) I n (fun u : E ↦ cov.expAt p u) v :=
+  (cov.contMDiffWithinAt_expAt hn (interior_subset hv)).contMDiffAt (mem_interior_iff_mem_nhds.1 hv)
+
+end Exp
+
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- The derivative within the model range of the spray in the induced chart of `TM` at `ξ₀`, at
+the chart point of `ξ₀`, has base component `(δx, δv) ↦ δv`: the variational equation of a
+second-order field. -/
 theorem fst_fderivWithin_writtenInExtChartAt_geodesicSpray (ξ₀ : TangentBundle I M) (z : E × E) :
     (fderivWithin ℝ (VectorField.writtenInExtChartAt I.tangent ξ₀ cov.geodesicSpray)
       (range I.tangent) (extChartAt I.tangent ξ₀ ξ₀) z).1 = z.2 := by
@@ -142,53 +209,50 @@ theorem fst_fderivWithin_writtenInExtChartAt_geodesicSpray (ξ₀ : TangentBundl
   exact congrArg (fun L ↦ L z)
     ((I.tangent.uniqueDiffOn _ (extChartAt_target_subset_range ξ₀ hx₀)).eq h1 h2)
 
-/-! ### The exponential map on its domain -/
-
-omit [ContMDiffCovariantDerivative cov 1] in
-variable (cov) in
-/-- **`exp` is `C^n` within its domain** at every point of it, for a `C^n` connection on a
-`C^{n+2}` manifold, `1 ≤ n`, corners included: the time-one map of the flow of the spray, by the
-dependence of maximal integral curves on their initial point. -/
-theorem contMDiffWithinAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
-    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {v : TangentBundle I M}
-    (hv : v ∈ cov.expDomain) : ContMDiffWithinAt I.tangent I n cov.exp cov.expDomain v := by
-  have hle : (n : ℕ∞ω) + 1 ≤ n + 2 := by gcongr; norm_num
-  have : IsManifold I (n + 1) M := IsManifold.of_le hle
-  have : IsManifold I n M := IsManifold.of_le (le_self_add.trans hle)
-  have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
-    TangentBundle.contMDiffVectorBundle
-  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  exact (Bundle.contMDiff_proj (TangentSpace I : M → Type _)).contMDiffAt.comp_contMDiffWithinAt v
-    (contMDiffWithinAt_id.maximalIntegralCurve hn (cov.contMDiff_geodesicSpray (n := n) (by simp))
-      hv (eventually_nhdsWithin_of_forall fun _ hw ↦ hw))
-
-omit [FiniteDimensional ℝ E] [T2Space M] in
-/-- The inclusion of the tangent space at `p` into `TM` is smooth. -/
-theorem _root_.TangentBundle.contMDiff_mk (p : M) {n : ℕ∞ω} :
-    ContMDiff 𝓘(ℝ, E) I.tangent n (fun u : E ↦ (⟨p, u⟩ : TangentBundle I M)) := fun u ↦ by
-  rw [contMDiffAt_totalSpace_iff]
-  exact ⟨contMDiffAt_const, contMDiffAt_id.congr_of_eventuallyEq (Eventually.of_forall fun w ↦
-    TangentBundle.trivializationAt_self_snd (⟨p, w⟩ : TangentBundle I M))⟩
-
-omit [ContMDiffCovariantDerivative cov 1] in
-variable (cov) in
-/-- **`exp_p` is `C^n` within its domain** at every point of it, for a `C^n` connection on a
-`C^{n+2}` manifold, `1 ≤ n`, corners included. -/
-theorem contMDiffWithinAt_expAt {n : ℕ∞} [IsManifold I (n + 2) M]
-    [ContMDiffCovariantDerivative cov n] (hn : 1 ≤ n) {p : M} {v : E}
+/-- **The radial derivative of `exp_p` is the velocity of the geodesic**: for `v` in the domain of
+`exp_p`, the derivative of `exp_p` within its domain at `v`, in the direction `v`, is the velocity
+`γ_v'(1)` of the maximal geodesic of `v` at time `1`, corners included. No metric enters. -/
+theorem mfderivWithin_expAt_apply_self {p : M} {v : TangentSpace I p}
     (hv : v ∈ cov.expDomainAt p) :
-    ContMDiffWithinAt 𝓘(ℝ, E) I n (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v :=
-  (cov.contMDiffWithinAt_exp hn hv).comp v
-    (TangentBundle.contMDiff_mk p).contMDiffAt.contMDiffWithinAt fun _ hu ↦ hu
-
-omit [ContMDiffCovariantDerivative cov 1] in
-variable (cov) in
-/-- **`exp_p` is `C^n` at every interior point of its domain**, for a `C^n` connection on a
-`C^{n+2}` manifold, `1 ≤ n`, corners included. -/
-theorem contMDiffAt_expAt {n : ℕ∞} [IsManifold I (n + 2) M] [ContMDiffCovariantDerivative cov n]
-    (hn : 1 ≤ n) {p : M} {v : E} (hv : v ∈ interior (cov.expDomainAt p)) :
-    ContMDiffAt 𝓘(ℝ, E) I n (fun u : E ↦ cov.expAt p u) v :=
-  (cov.contMDiffWithinAt_expAt hn (interior_subset hv)).contMDiffAt (mem_interior_iff_mem_nhds.1 hv)
+    mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v v =
+      (maximalIntegralCurve cov.geodesicSpray (⟨p, v⟩ : TangentBundle I M) 1).2 := by
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  have : IsManifold I ((1 : ℕ∞) + 2) M := by norm_num; infer_instance
+  let v₀ : E := v
+  have hexp : MDifferentiableWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u)
+      (cov.expDomainAt p) v₀ :=
+    (cov.contMDiffWithinAt_expAt (n := 1) le_rfl hv).mdifferentiableWithinAt one_ne_zero
+  have h01 : Icc 0 1 ⊆ cov.geodesicDomain (⟨p, v⟩ : TangentBundle I M) :=
+    (cov.ordConnected_geodesicDomain _).out (cov.zero_mem_geodesicDomain _) hv
+  have hU1 : UniqueMDiffWithinAt 𝓘(ℝ) (Icc (0 : ℝ) 1) 1 :=
+    (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩).uniqueMDiffWithinAt
+  have hc := ((isMIntegralCurveOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one
+    (⟨p, v⟩ : TangentBundle I M)).mono h01).hasMFDerivWithinAt_proj ⟨zero_le_one, le_rfl⟩
+  have hev : EqOn (fun τ ↦ (maximalIntegralCurve cov.geodesicSpray
+      (⟨p, v⟩ : TangentBundle I M) τ).proj)
+      ((fun u : E ↦ cov.expAt p u) ∘ fun τ : ℝ ↦ τ • v₀) (Icc 0 1) :=
+    fun τ hτ ↦ (cov.maximalGeodesic_eq_expAt (h01 hτ)).2
+  have hl : HasMFDerivWithinAt 𝓘(ℝ) 𝓘(ℝ, E) (fun τ : ℝ ↦ τ • v₀) (Icc 0 1) 1
+      ((1 : ℝ →L[ℝ] ℝ).smulRight ((1 : ℝ) • v₀)) :=
+    (hasMFDerivAt_iff_hasFDerivAt.2
+      ((hasDerivAt_id (1 : ℝ)).smul_const v₀).hasFDerivAt).hasMFDerivWithinAt
+  have hg : HasMFDerivWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
+      ((1 : ℝ) • v₀)
+      (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
+        ((1 : ℝ) • v₀)) := by
+    rw [one_smul]
+    exact hexp.hasMFDerivWithinAt
+  have hst : Icc (0 : ℝ) 1 ⊆ (fun τ : ℝ ↦ τ • v₀) ⁻¹' cov.expDomainAt p :=
+    fun τ hτ ↦ (cov.starConvex_expDomainAt p).smul_mem hv hτ.1 hτ.2
+  have hcX := (hg.comp 1 hl hst).congr_of_eventuallyEq
+    (eventually_nhdsWithin_of_forall hev) (hev ⟨zero_le_one, le_rfl⟩)
+  have h2 := DFunLike.congr_fun ((hcX.mfderivWithin hU1).symm.trans (hc.mfderivWithin hU1))
+    ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : ℝ)).symm 1)
+  have h3 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v₀ v₀ =
+      mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) ((1 : ℝ) • v₀)
+        ((1 : ℝ) • (1 : ℝ) • v₀) := by
+    rw [one_smul, one_smul]
+  exact h3.trans (h2.trans (one_smul ℝ _))
 
 /-! ### Variations through geodesics -/
 
@@ -214,8 +278,8 @@ theorem exists_hasDerivWithinAt_variation (hs₀ : s₀ ∈ A) (hA : UniqueDiffW
         (trivializationAt E (TangentSpace I) (Φ s₀ t).proj).continuousLinearMapAt ℝ
           (Φ s t).proj (Φ s t).2) d A s₀ := by
   have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  obtain ⟨Z, hZ, hZ'⟩ := IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational
-    cov.contMDiff_geodesicSpray_one hs₀ hΦ hd ht
+  obtain ⟨Z, hZ, hZ'⟩ := IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational hs₀ ht
+    (cov.contMDiff_geodesicSpray_one _) hΦ hd
   have hΦ₀ : IsMIntegralCurveOn (Φ s₀) cov.geodesicSpray (Icc a b) := hΦ.self_of_nhdsWithin hs₀
   -- the chart of `TM` at `Φ s₀ t` reads the base point and the frame coordinates
   have hsnd (ζ : TangentBundle I M) (hζ : ζ.proj ∈ (chartAt H (Φ s₀ t).proj).source) :
@@ -257,7 +321,8 @@ theorem exists_hasDerivWithinAt_variation (hs₀ : s₀ ∈ A) (hA : UniqueDiffW
     exact h1
   refine ⟨(Z t 1).2, ?_, ?_⟩
   · have hd1 : HasDerivWithinAt (fun τ ↦ (Z τ 1).1) (Z t 1).2 (Icc a b) t := by
-      have h := (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivWithinAt t (hZ' 1)
+      have h := (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivWithinAt t
+        (hZ'.self_of_nhdsWithin ht 1)
       rwa [ContinuousLinearMap.coe_fst', fst_fderivWithin_writtenInExtChartAt_geodesicSpray] at h
     have hcont : ∀ᶠ τ in 𝓝[Icc a b] t, (Φ s₀ τ).proj ∈ (chartAt H (Φ s₀ t).proj).source :=
       ((FiberBundle.continuous_proj E (TangentSpace I : M → Type _)).continuousAt
