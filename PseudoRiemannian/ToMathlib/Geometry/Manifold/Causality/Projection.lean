@@ -27,7 +27,7 @@ step of Penrose's theorem.
 * `eq_zero_of_tendsto_maximalIntegralCurve_atTop`, `eq_zero_of_tendsto_maximalIntegralCurve_atBot`:
   an endpoint of a maximal integral curve of a `C¹` field tangent to the boundary is a zero of the
   field; `isFutureInextendibleOn_maximalIntegralCurve`, `isPastInextendibleOn_maximalIntegralCurve`.
-* `ConeStructure.IsCauchyHypersurface.not_chronoLT_self`: a Cauchy hypersurface excludes closed
+* `ConeStructure.IsCauchyHypersurface.isChronological`: a Cauchy hypersurface excludes closed
   timelike curves, for every cone structure.
 * `ConeStructure.IsCauchyHypersurface.isAchronal_of_forall_mem`: a Cauchy hypersurface whose
   points end and start inextendible timelike curves, on arbitrary intervals, is achronal.
@@ -397,12 +397,12 @@ theorem IsCauchyHypersurface.isAchronal_of_forall_mem (hS : C.IsCauchyHypersurfa
     rw [heq (right_mem_Icc.2 zero_le_one)]; exact hq⟩
   exact zero_ne_one (h0.trans h1.symm)
 
-/-- **A Cauchy hypersurface excludes closed timelike curves**, for every cone structure: repeated
-periodically, a closed timelike curve is a timelike curve without endpoints that meets the
+/-- **A cone structure with a Cauchy hypersurface is chronological**, with no further hypothesis:
+repeated periodically, a closed timelike curve is a timelike curve without endpoints that meets the
 hypersurface at no parameter or at two. -/
-theorem IsCauchyHypersurface.not_chronoLT_self (hS : C.IsCauchyHypersurface S) (p : M) :
-    ¬ C.ChronoLT p p := by
-  rintro ⟨σ, hσ, hσ0, hσ1⟩
+theorem IsCauchyHypersurface.isChronological (hS : C.IsCauchyHypersurface S) :
+    C.IsChronological := by
+  rintro p ⟨σ, hσ, hσ0, hσ1⟩
   have hpiece : ∀ k : ℤ, C.IsTimelikeCurveOn (fun t ↦ σ (Int.fract t)) (Icc (k : ℝ) (k + 1)) := by
     intro k
     have hpre : (fun t : ℝ ↦ 1 * t + -(k : ℝ)) ⁻¹' Icc 0 1 = Icc (k : ℝ) (k + 1) := by
@@ -492,11 +492,11 @@ theorem frontier_chronoFuture_subset_horismosFuture
   rw [(C.isOpen_chronoFuture A).frontier_eq]
   exact fun x hx ↦ ⟨hJ hx.1, hx.2⟩
 
-/-- Without closed timelike curves, a nonempty compact set has a point with no chronological
+/-- In a chronological cone structure, a nonempty compact set has a point with no chronological
 predecessor in the set: finitely many chronological futures of its points cover it otherwise, and
 a finite set has a minimal element for the transitive irreflexive relation `≪`. -/
 theorem _root_.IsCompact.exists_forall_not_chronoLT (hA : IsCompact A) (hne : A.Nonempty)
-    (hc : ∀ p, ¬ C.ChronoLT p p) : ∃ a ∈ A, ∀ b ∈ A, ¬ C.ChronoLT b a := by
+    (hc : C.IsChronological) : ∃ a ∈ A, ∀ b ∈ A, ¬ C.ChronoLT b a := by
   by_contra hcon
   push Not at hcon
   have hcov : A ⊆ ⋃ a ∈ A, C.chronoFuture {a} := fun x hx ↦ by
@@ -739,7 +739,7 @@ theorem IsCauchyHypersurface.isCompact_of_isFutureTrapped [PreconnectedSpace M]
       (zero_mem_maximalIntegralCurveDomain v a) hD (half_pos hε)
     rw [maximalIntegralCurve_zero] at h
     exact ⟨_, a, ha, h⟩
-  · obtain ⟨a, ha, hmin⟩ := hA.exists_forall_not_chronoLT hne hS.not_chronoLT_self
+  · obtain ⟨a, ha, hmin⟩ := hA.exists_forall_not_chronoLT hne hS.isChronological
     obtain ⟨b, hb, hba⟩ := huniv.symm ▸ mem_univ a
     exact hmin b hb hba
   · exact (frontier_chronoFuture_subset_horismosFuture hJ).trans subset_closure
