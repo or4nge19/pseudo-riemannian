@@ -26,7 +26,8 @@ Cauchy hypersurface and satisfies the strict causal criterion, among them two ch
 related points (`isAchronal`, `isAcausal_of_forall_existsUnique`).
 
 **Causal plainness.** On the plane (time first) take the cones `x' ≥ 0`, `t' ≥ √|t| x'`: a
-continuous cone field, Hölder of exponent `1/2` at `t = 0`, where the cone is the closed quadrant.
+continuous cone structure (`sqrtPlane_isContinuous`), not Lipschitz at `t = 0`, where the cone is the
+closed quadrant.
 Timelike curves have `t' > 0`, and the time function `2 sign(t) √|t|` grows along them at least as
 fast as `x`, so an inextendible timelike curve meets every time slice exactly once: every slice is a
 Cauchy hypersurface. Every point has a nonempty chronological past and future, and the plane is
@@ -40,7 +41,7 @@ is a cone-structure form of Chruściel–Grant's bubbling metric (arXiv:1111.040
 
 * `Counterexample.Cauchy.bot_isCauchyHypersurface_Ioo`, `bot_compl_empty_ne`, `bot_frontier_ne`,
   `strip_not_isAchronal`, `strip_forall_existsUnique`, `strip_not_isAcausal`: `hext` is forced.
-* `Counterexample.Cauchy.isCauchyHypersurface_slice`, `isCausalCurveOn_line`,
+* `Counterexample.Cauchy.sqrtPlane_isContinuous`, `isCauchyHypersurface_slice`, `isCausalCurveOn_line`,
   `chronoPast_chronoFuture_nonempty`, `not_eventually_mem_chronoFuture`, `not_exists_mem_slice`,
   `not_isCausallyPlain`: causal plainness is forced.
 -/
@@ -486,6 +487,74 @@ theorem chronoPast_chronoFuture_nonempty (p : ℝ × ℝ) :
     nlinarith [abs_nonneg p.1]
   · rw [Real.sqrt_lt' (by positivity)]
     nlinarith [abs_nonneg p.1]
+
+/-! #### The `√|t|` plane is a continuous cone structure -/
+
+/-- The interior of a cone of `sqrtPlane` is cut out by the strict inequalities. -/
+theorem mem_interior_sqrtCone {t : ℝ} {v : ℝ × ℝ} :
+    v ∈ interior (sqrtCone t : Set (ℝ × ℝ)) ↔ 0 < v.2 ∧ √|t| * v.2 < v.1 := by
+  constructor
+  · intro hv
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hv)
+    have hd : ∀ w : ℝ × ℝ, |w.1 - v.1| ≤ ε / 2 → |w.2 - v.2| ≤ ε / 2 → w ∈ sqrtCone t :=
+      fun w h1 h2 ↦ hball (by
+        rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+        exact max_lt (h1.trans_lt (half_lt_self hε)) (h2.trans_lt (half_lt_self hε)))
+    have hc1 := mem_sqrtCone.1 (hd (v.1, v.2 - ε / 2) (by simp [(half_pos hε).le])
+      (by simp [abs_of_pos (half_pos hε)]))
+    have hc2 := mem_sqrtCone.1 (hd (v.1 - ε / 2, v.2) (by simp [abs_of_pos (half_pos hε)])
+      (by simp [(half_pos hε).le]))
+    exact ⟨by linarith [hc1.1], by linarith [hc2.2.1]⟩
+  · rintro ⟨h1, h2⟩
+    have hU : IsOpen {w : ℝ × ℝ | 0 < w.2 ∧ √|t| * w.2 < w.1} :=
+      (isOpen_lt continuous_const continuous_snd).inter (isOpen_lt (by fun_prop) continuous_fst)
+    exact interior_maximal (t := {w : ℝ × ℝ | 0 < w.2 ∧ √|t| * w.2 < w.1})
+      (fun w hw ↦ mem_sqrtCone.2 ⟨hw.1.le, hw.2.le, ne_of_apply_ne Prod.snd hw.1.ne'⟩) hU
+      ⟨h1, h2⟩
+
+/-- **The `√|t|` plane is a continuous cone structure** (Minguzzi's `C⁰`): its cone bundle with the
+zero section is closed, its open cones form an open set, and every point has a timelike vector.
+-/
+theorem sqrtPlane_isContinuous : sqrtPlane.IsContinuous where
+  isClosedConeBundle := by
+    have h : sqrtPlane.totalSet ∪ {v : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) | v.2 = 0} =
+        tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ) ⁻¹'
+          {w : (ℝ × ℝ) × (ℝ × ℝ) | 0 ≤ w.2.2 ∧ √|w.1.1| * w.2.2 ≤ w.2.1} := by
+      ext ⟨x, w⟩
+      have e : (⟨x, w⟩ : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) ∈ tangentBundleModelSpaceHomeomorph
+          𝓘(ℝ, ℝ × ℝ) ⁻¹' {w : (ℝ × ℝ) × (ℝ × ℝ) | 0 ≤ w.2.2 ∧ √|w.1.1| * w.2.2 ≤ w.2.1} ↔
+          0 ≤ (w : ℝ × ℝ).2 ∧ √|x.1| * (w : ℝ × ℝ).2 ≤ (w : ℝ × ℝ).1 := Iff.rfl
+      rw [e]
+      constructor
+      · rintro (hw | hw)
+        · exact ⟨(mem_sqrtCone.1 hw).1, (mem_sqrtCone.1 hw).2.1⟩
+        · have hw' : (w : ℝ × ℝ) = 0 := hw
+          have h1 : (w : ℝ × ℝ).1 = 0 := (congrArg Prod.fst hw').trans Prod.fst_zero
+          have h2 : (w : ℝ × ℝ).2 = 0 := (congrArg Prod.snd hw').trans Prod.snd_zero
+          exact ⟨h2.ge, by rw [h1, h2, mul_zero]⟩
+      · intro hw
+        by_cases h0 : (w : ℝ × ℝ) = 0
+        · exact Or.inr h0
+        · exact Or.inl (mem_sqrtCone.2 ⟨hw.1, hw.2, h0⟩)
+    rw [IsClosedConeBundle, h]
+    exact ((isClosed_le continuous_const (continuous_snd.comp continuous_snd)).inter
+      (isClosed_le (by fun_prop) (continuous_fst.comp continuous_snd))).preimage
+      (tangentBundleModelSpaceHomeomorph _).continuous
+  nonempty_timelike p := ⟨((√|p.1| + 1 : ℝ), (1 : ℝ)), mem_timelike_cone one_pos (by linarith)⟩
+  isOpen_interiorTotalSet := by
+    have h : sqrtPlane.interiorTotalSet = tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ × ℝ) ⁻¹'
+        {w : (ℝ × ℝ) × (ℝ × ℝ) | 0 < w.2.2 ∧ √|w.1.1| * w.2.2 < w.2.1} := by
+      ext ⟨x, w⟩
+      have e : (⟨x, w⟩ : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)) ∈ tangentBundleModelSpaceHomeomorph
+          𝓘(ℝ, ℝ × ℝ) ⁻¹' {w : (ℝ × ℝ) × (ℝ × ℝ) | 0 < w.2.2 ∧ √|w.1.1| * w.2.2 < w.2.1} ↔
+          0 < (w : ℝ × ℝ).2 ∧ √|x.1| * (w : ℝ × ℝ).2 < (w : ℝ × ℝ).1 := Iff.rfl
+      rw [e]
+      exact mem_interior_sqrtCone
+    have hU : IsOpen {w : (ℝ × ℝ) × (ℝ × ℝ) | 0 < w.2.2 ∧ √|w.1.1| * w.2.2 < w.2.1} :=
+      (isOpen_lt continuous_const (continuous_snd.comp continuous_snd)).inter
+        (isOpen_lt (by fun_prop) (continuous_fst.comp continuous_snd))
+    rw [h]
+    exact hU.preimage (tangentBundleModelSpaceHomeomorph _).continuous
 
 /-! #### The falsifiers -/
 
