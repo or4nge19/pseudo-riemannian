@@ -265,7 +265,8 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
         ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
     (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k))
-    {ρ₀ : Π y : M₀, (Fin k → TangentSpace I₀ y) → W} (hρ₀ : Manifold.DensityIntegrable I₀ ρ₀)
+    {ρ₀ : Π y : M₀, Module.AbsDensity ℝ (TangentSpace I₀ y) W (Fin k)}
+    (hρ₀ : Manifold.DensityIntegrable I₀ ρ₀)
     {C : ℝ} (hdom : ∀ y b, ‖DifferentialForm.orientedDensity I₀ o₀ (fun y ↦
       DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y) y b‖ ≤ C * ‖ρ₀ y b‖) :
     Manifold.DensityIntegrable I₀ (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
@@ -287,8 +288,7 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
     ⟨⟨interior (f ⁻¹' U), isOpen_interior⟩, fun y hy ↦ interior_subset (s := f ⁻¹' U) hy,
       fun y hy ↦ mem_interior_iff_mem_nhds.2 ((hf y hy).continuousAt.preimage_mem_nhds
         (U.isOpen.mem_nhds (hKU hy)))⟩
-  obtain ⟨ρV, hρV, hdomV⟩ := hρ₀.exists_subtype_dominating I₀ V
-    (DifferentialForm.orientedDensity_comp I₀ o₀ _) hdom
+  obtain ⟨ρV, hρV, hdomV⟩ := hρ₀.exists_subtype_dominating I₀ V hdom
   obtain ⟨hiV, heq⟩ :=
     DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_source_of_t2Space I
       (A := (Subtype.val ⁻¹' A : Set U)) (K := Subtype.val ⁻¹' K) (Z := Subtype.val ⁻¹' Z)
@@ -312,8 +312,8 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
       (Manifold.measure_extChartAt_image_regularBoundary_inter_diff_range_subtype I V U hfV hKV
         hcov) (Manifold.exists_outwardFirst_subtype I V U hfV hout) (fun x ↦ o x) (fun y ↦ o₀ y)
       hρV (C := C) fun y b ↦ by
-        simp only [DifferentialForm.orientedDensity]
-        rw [DifferentialForm.pullback_subtype V U hfV (fun x ↦ η x (ĩ y (o₀ y))) y]
+        rw [DifferentialForm.orientedDensity_apply,
+          DifferentialForm.pullback_subtype V U hfV (fun x ↦ η x (ĩ y (o₀ y))) y]
         exact hdomV y b
   exact ⟨(DifferentialForm.densityIntegrable_pullback_subtype_iff_and_densityIntegral_subtype I
         (I₀ := I₀) V U hfV hηK hKV ĩ o₀).1.1 hiV,
@@ -418,15 +418,16 @@ theorem DifferentialForm.densityIntegral_extDeriv_eq_zero [BoundarylessManifold 
     (Manifold.regularBoundary_univ_eq_empty (M := U) I le_rfl).subset
       (by rw [← hpre, Manifold.regularBoundary_subtype]; exact hx :
         (⟨x, Manifold.regularBoundary_subset I 1 _ hx⟩ : U) ∈ Manifold.regularBoundary I 1 univ)
-  rw [Manifold.densityIntegral_congr I (DifferentialForm.orientedDensity_comp I o _)
+  rw [Manifold.densityIntegral_congr I
     (ρ' := DifferentialForm.orientedDensity I o fun x ↦
       if x ∈ (U : Set M) then DifferentialForm.extDeriv I σ x else 0)
     (DifferentialForm.measure_extChartAt_target_inter_preimage_extDeriv_ne_zero I Measure.addHaar
       (S := (U : Set M)ᶜ) fun y hy ↦ hσK y fun h ↦ hy (hUD h))
-    fun x hx ↦ funext fun b ↦ by
+    fun x hx ↦ Module.Density.ext fun b ↦ by
+      rw [DifferentialForm.orientedDensity_apply, DifferentialForm.orientedDensity_apply]
       by_cases hxU : x ∈ (U : Set M)
-      · simp [DifferentialForm.orientedDensity, hxU]
-      · simp [DifferentialForm.orientedDensity, hxU, not_not.1 fun h ↦ hx ⟨hxU, h⟩]]
+      · rw [ite_eq_left hxU]
+      · rw [ite_eq_right hxU, not_not.1 fun h ↦ hx ⟨hxU, h⟩]]
   exact (DifferentialForm.densityIntegral_extDeriv_eq_densityIntegral_pullback I
     (M₀ := Empty) (I₀ := 𝓘(ℝ, EuclideanSpace ℝ (Fin k))) (A := U) (Z := ∅) isClosed_closure
     (fun x hx ↦ hσK x fun h ↦ hx (subset_closure h))

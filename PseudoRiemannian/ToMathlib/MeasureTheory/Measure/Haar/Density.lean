@@ -17,9 +17,9 @@ measure `ρ.addHaar` of a density gives each parallelepiped the absolute value o
 frame (`Module.Density.addHaar_parallelepiped`), and an additive Haar measure `μ` is the measure of
 the density `μ.toDensity` that reads `μ` on parallelepipeds
 (`MeasureTheory.Measure.toDensity_apply`, `MeasureTheory.Measure.addHaar_toDensity`). Nonnegative
-densities and additive Haar measures correspond one to one (`Module.Density.toDensity_addHaar`),
-`0` to `0`. This is the pointwise form of Bourbaki's measure of a density (*Variétés* 10.1.6): on a
-vector space, the module of a top form is a Haar measure.
+densities correspond one to one to the measures that are additive Haar measures or `0`
+(`Module.Density.toDensity_addHaar`). This is the pointwise form of Bourbaki's measure of a
+density (*Variétés* 10.1.6): on a vector space, the module of a top form is a Haar measure.
 
 ## Main definitions
 
@@ -205,8 +205,7 @@ theorem modulusChar_real (x : ℝ) : (modulusChar ℝ x : ℝ) = MulChar.abs ℝ
     have hs' : volume (Set.Icc (0 : ℝ) 1) ≠ ⊤ := by simp
     have h := distribHaarChar_eq_of_measure_smul_eq_mul (G := ℝˣ) (μ := volume)
       (g := Units.mk0 x hx) (r := Real.nnabs x) hs hs' (by
-        rw [show (Units.mk0 x hx) • Set.Icc (0 : ℝ) 1 = x • Set.Icc (0 : ℝ) 1 from rfl,
-          Measure.addHaar_smul, Module.finrank_self, pow_one]
+        rw [Units.smul_def, Units.val_mk0, Measure.addHaar_smul, Module.finrank_self, pow_one]
         simp only [ENNReal.ofReal, Real.toNNReal_abs])
     have hu := modulusChar_coe_units (Units.mk0 x hx)
     rw [Units.val_mk0] at hu

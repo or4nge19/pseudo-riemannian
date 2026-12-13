@@ -7,6 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 public import PseudoRiemannian.ToMathlib.Topology.MetricSpace.Thickening
 
@@ -184,12 +185,12 @@ theorem MeasureTheory.Measure.addHaar_preimage_setOf_eq_inter_eq_zero {E E₁ : 
     simp only [mem_ofPred_eq, map_add] at this
     linarith
 
-/-- The integral of a density does not depend on the basis: a function of frames obeying the
-`|det|` law integrates to the same value against the Haar measure of any basis, on any set. -/
+/-- The integral of a density does not depend on the basis: a field of densities integrates to
+the same value against the Haar measure of any basis, on any set. -/
 theorem Module.Basis.setIntegral_addHaar_eq_of_abs_det {E W : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
-    {ρ : E → (Fin n → E) → W} (hρ : ∀ x (L : E →L[ℝ] E) b, ρ x (⇑L ∘ b) = |L.det| • ρ x b)
+    {ρ : E → Module.AbsDensity ℝ E W (Fin n)}
     (e e' : Basis (Fin n) ℝ E) (s : Set E) :
     ∫ x in s, ρ x e' ∂e'.addHaar = ∫ x in s, ρ x e ∂e.addHaar := by
   set L : E ≃L[ℝ] E := (e.equiv e' (Equiv.refl _)).toContinuousLinearEquiv
@@ -203,6 +204,6 @@ theorem Module.Basis.setIntegral_addHaar_eq_of_abs_det {E W : Type*} [NormedAddC
     congr 1
     exact Basis.eq_of_apply_eq fun i ↦ by simp [L]
   rw [hmap, Measure.restrict_smul, integral_smul_measure, he']
-  simp_rw [hρ]
+  simp_rw [fun x ↦ (ρ x).map_comp_continuousLinearMap]
   rw [integral_smul, smul_smul, ENNReal.toReal_ofReal (abs_nonneg _), abs_inv,
     inv_mul_cancel₀ (abs_ne_zero.2 hdet), one_smul]

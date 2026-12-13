@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 public import Mathlib.Topology.Algebra.Module.Determinant
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.Instances.Matrix
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 
 /-!
@@ -101,12 +102,11 @@ theorem Orientation.frameSign_comp_smul [Fact (finrank ℝ E = n)] (o : Orientat
   ring_nf
 
 /-- Every density is an oriented top form (Bourbaki, *Variétés* 10.3–10.4, pointwise): a
-`W`-valued function of frames scaling by `|det|` is `o.frameSign • φ` for a continuous alternating
-`φ`, for any orientation `o`. With `Orientation.frameSign_comp_smul`, densities are exactly the
+`W`-valued density is `o.frameSign • φ` for a continuous alternating `φ`, for any orientation
+`o`. With `Orientation.frameSign_comp_smul`, densities are exactly the
 pairs `(φ, o)` up to `(-φ, -o)`. -/
 theorem Orientation.exists_eq_frameSign_smul [Fact (finrank ℝ E = n)]
-    (o : Orientation ℝ E (Fin n)) (ρ : (Fin n → E) → W)
-    (hρ : ∀ (L : E →L[ℝ] E) b, ρ (⇑L ∘ b) = |L.det| • ρ b) :
+    (o : Orientation ℝ E (Fin n)) (ρ : Module.AbsDensity ℝ E W (Fin n)) :
     ∃ φ : E [⋀^Fin n]→L[ℝ] W, ∀ b, ρ b = o.frameSign b • φ b := by
   set e := Module.finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)
   refine ⟨o.frameSign e • e.detCLM.smulRight (ρ e), fun b ↦ ?_⟩
@@ -122,7 +122,7 @@ theorem Orientation.exists_eq_frameSign_smul [Fact (finrank ℝ E = n)]
     · rw [sign_neg h]; norm_num
     · rw [sign_pos h]; norm_num
   calc ρ b = ρ (⇑L ∘ e) := by rw [hb]
-    _ = |L.det| • ρ e := hρ L e
+    _ = |L.det| • ρ e := ρ.map_comp_continuousLinearMap L e
     _ = o.frameSign (⇑L ∘ e) • (o.frameSign e • e.detCLM.smulRight (ρ e)) (⇑L ∘ e) := by
       rw [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smulRight_apply, hd,
         Orientation.frameSign, Orientation.frameSign, ha, sign_mul, SignType.coe_mul,

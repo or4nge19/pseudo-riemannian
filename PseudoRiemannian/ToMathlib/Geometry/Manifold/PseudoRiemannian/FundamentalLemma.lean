@@ -87,23 +87,20 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
     (h0 : ∀ h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ,
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) → (∀ x a b, h x a b = h x b a) →
       ∀ K : Set M, IsCompact K → (∀ x ∉ K, h x = 0) →
-        Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (A x) *
-          Manifold.volumeDensity (n := k +
-            1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-            x b) =
-        Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (B x) *
-          Manifold.volumeDensity (n := k +
-            1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-            x b)) :
+        Manifold.densityIntegral I (fun x ↦ metricInner (h x) (A x) •
+          Manifold.volumeDensity (n := k + 1) I
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) =
+        Manifold.densityIntegral I (fun x ↦ metricInner (h x) (B x) •
+          Manifold.volumeDensity (n := k + 1) I
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x)) :
     A = B := by
   have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
   have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := (n : ℕ∞ω)) zero_le
-  set vol : Π x : M, (Fin (k + 1) → TangentSpace I x) → ℝ :=
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
     Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-    with hvol
   funext x₀
   -- Polarization: a symmetric form is determined by its diagonal.
   suffices hd : ∀ v : TangentSpace I x₀, A x₀ v v = B x₀ v v by
@@ -136,9 +133,6 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
     (pseudoInnerSL (𝕜 := ℝ) (X y)).smulRight (pseudoInnerSL (𝕜 := ℝ) (X y)) with hq_def
   have hq : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% q) := fun y ↦
     ((hX y).pseudoInnerSL_bundle).smulRight_bundle (hX y).pseudoInnerSL_bundle
-  have hlaw (g : M → ℝ) : ∀ x (L : E →L[ℝ] E) b, g x * vol x (⇑L ∘ b) =
-      |L.det| • (g x * vol x b) :=
-    fun x L b ↦ by rw [hvol, Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have key := Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero I
     (r := (n : ℕ∞ω)) (by exact_mod_cast le_top) (n := k + 1)
     (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)) hf (fun χ hχ hχc ↦ ?_) (x := x₀)
@@ -155,7 +149,7 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
     exact congrArg (χ y * ·) (metricInner_smulRight_pseudoInnerSL (X y) (C y))
   have hint (C : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
       (hC : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% C)) :
-      Manifold.DensityIntegrable I (fun x b ↦ metricInner (χ x • q x) (C x) * vol x b) := by
+      Manifold.DensityIntegrable I (fun x ↦ metricInner (χ x • q x) (C x) • vol x) := by
     simp only [hpair]
     exact Manifold.densityIntegrable_mul_volumeDensity I hK
       (fun x hx ↦ by rw [hχK x hx, zero_mul])
@@ -168,13 +162,14 @@ theorem eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq
       simp only [hq_def, smul_apply, ContinuousLinearMap.smulRight_apply,
         smul_eq_mul, real_pseudoInnerSL_apply]
       ring) (tsupport χ) hK (fun x hx ↦ by ext a b; simp [hχK x hx])
-  have h2 := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hlaw _) (hlaw _)
-    (hint A hA) (hint B hB)
+  have h2 := Manifold.densityIntegrable_sub_and_densityIntegral_sub I (hint A hA) (hint B hB)
   rw [hE, sub_self] at h2
   rw [← h2.2]
   congr 1
-  funext x b
-  simp only [Pi.sub_apply, hpair, hf_def, smul_eq_mul]
+  funext x
+  ext b
+  simp only [Pi.sub_apply, Module.Density.sub_apply, Module.Density.smulRight_apply,
+    Module.Density.smul_apply, hpair, hf_def, smul_eq_mul]
   ring
 
 /-- The **fundamental lemma** for symmetric two-tensors, homogeneous form: a continuous
@@ -187,10 +182,9 @@ theorem eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero
     (h0 : ∀ h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ,
       ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) → (∀ x a b, h x a b = h x b a) →
       ∀ K : Set M, IsCompact K → (∀ x ∉ K, h x = 0) →
-        Manifold.densityIntegral I (fun x b ↦ metricInner (h x) (S x) *
-          Manifold.volumeDensity (n := k +
-            1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-            x b) = 0) :
+        Manifold.densityIntegral I (fun x ↦ metricInner (h x) (S x) •
+          Manifold.volumeDensity (n := k + 1) I
+            (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) = 0) :
     S = 0 := by
   have hz : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
@@ -198,11 +192,12 @@ theorem eq_zero_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq_zero
   refine eq_of_forall_densityIntegral_metricInner_mul_volumeDensity_eq (n := n) (k := k) hS hz hSs
     (fun _ _ _ ↦ rfl) fun h hh hsymm K hK hhK ↦ ?_
   rw [h0 h hh hsymm K hK hhK]
-  have h00 : (fun x b ↦ metricInner (h x)
-      ((0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x) *
+  have h00 : (fun x ↦ metricInner (h x)
+      ((0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x) •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-        x b) = 0 := by
-    funext x b
+        x) = 0 := by
+    funext x
+    ext b
     simp
   rw [h00, Manifold.densityIntegral_zero]
 

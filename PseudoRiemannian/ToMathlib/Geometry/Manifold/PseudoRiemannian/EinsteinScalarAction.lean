@@ -186,15 +186,12 @@ so the integral is differentiated under the sign
 theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → ℝ} {K : Set M}
     (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 1 φ x) (hV : ∀ x ∈ K, ContDiffAt ℝ 1 V (φ x))
     (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
-    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
+    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x ↦
         (2⁻¹ * pseudoInner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
-            V ((φ + s • ψ) x)) * dvol x b -
-          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
-      (-Manifold.densityIntegral I (fun x b ↦
-        (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + deriv V (φ x) * ψ x) * dvol x b)) 0 := by
-  have hlaw (f : M → ℝ) :
-      ∀ x (L : E →L[ℝ] E) b, f x * dvol x (⇑L ∘ b) = |L.det| • (f x * dvol x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
+            V ((φ + s • ψ) x)) • dvol x -
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x))
+      (-Manifold.densityIntegral I (fun x ↦
+        (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + deriv V (φ x) * ψ x) • dvol x)) 0 := by
   have hv (x : M) (b : Fin n → TangentSpace I x) : 0 ≤ dvol x b :=
     Manifold.volumeDensity_nonneg I _ x b
   have hgc : Continuous fun x ↦ pseudoInner ℝ (gradient I ψ x) (gradient I ψ x) :=
@@ -250,7 +247,7 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → �
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   obtain ⟨χ, hχK, -, hχc, -⟩ := exists_continuous_one_zero_of_isCompact hK isClosed_empty
     (disjoint_empty K)
-  have hρ₀ : Manifold.DensityIntegrable I (fun x b ↦ χ x * dvol x b) :=
+  have hρ₀ : Manifold.DensityIntegrable I (fun x ↦ χ x • dvol x) :=
     Manifold.densityIntegrable_mul_volumeDensity I hχc.isCompact
       (fun _ hx ↦ image_eq_zero_of_notMem_tsupport hx) (fun _ _ ↦ χ.continuous.continuousAt)
       fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
@@ -279,7 +276,8 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → �
       exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq
         (Eventually.of_forall fun s ↦ by beta_reduce; rw [hfK s x hx, zero_mul])
   obtain ⟨-, hD⟩ := Manifold.densityIntegrable_and_hasDerivAt_densityIntegral I
-    (ρ := fun s x b ↦ f s x * dvol x b) (fun s ↦ hlaw (f s)) (hlaw _)
+    (ρ := fun s x ↦ f s x • dvol x)
+    (ρ' := fun x ↦ (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + deriv V (φ x) * ψ x) • dvol x)
     (Filter.mem_of_superset (Metric.closedBall_mem_nhds (0 : ℝ) hε0) fun s hs ↦
       Manifold.densityIntegrable_mul_volumeDensity I hK (hfK s)
         (hfc s (by rwa [Metric.mem_closedBall, Real.dist_eq, sub_zero] at hs))
@@ -288,8 +286,10 @@ theorem hasDerivAt_scalarFieldAction_add_smul {φ ψ : M → ℝ} {V : ℝ → �
   refine hD.neg.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
   beta_reduce
   congr 2
-  funext x b
-  rw [← sub_mul]
+  funext x
+  ext b
+  simp only [Module.Density.sub_apply, Module.Density.smul_apply, smul_eq_mul, hf]
+  ring
 
 end FieldVariation
 
@@ -327,12 +327,12 @@ theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsPseudoLevi
     {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V)
     {ψ : M → ℝ} (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) {K : Set M} (hK : IsCompact K)
     (hψK : ∀ x ∉ K, ψ x = 0) :
-    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
+    HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x ↦
         (2⁻¹ * pseudoInner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
-            V ((φ + s • ψ) x)) * dvol x b -
-          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b))
-      (Manifold.densityIntegral I (fun x b ↦
-        ψ x * (cov.laplacian φ x - deriv V (φ x)) * dvol x b)) 0 := by
+            V ((φ + s • ψ) x)) • dvol x -
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x))
+      (Manifold.densityIntegral I (fun x ↦
+        (ψ x * (cov.laplacian φ x - deriv V (φ x))) • dvol x)) 0 := by
   refine (hasDerivAt_scalarFieldAction_add_smul (fun x _ ↦ (hφ.of_le one_le_two) x)
     (fun x _ ↦ hV.contDiffAt) hψ hK hψK).congr_deriv ?_
   exact (hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity (fun x _ ↦ hφ x) hψ hK hψK
@@ -351,10 +351,10 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLev
     {r : ℕ∞ω} (hr₁ : 1 ≤ r) (hr : r ≤ ∞) [IsManifold I r M] {φ : M → ℝ}
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) {V : ℝ → ℝ} (hV : ContDiff ℝ 1 V) :
     (∀ (ψ : M → ℝ) (K : Set M), ContMDiff I 𝓘(ℝ) r ψ → IsCompact K → (∀ x ∉ K, ψ x = 0) →
-      HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x b ↦
+      HasDerivAt (fun s : ℝ ↦ -Manifold.densityIntegral I (fun x ↦
         (2⁻¹ * pseudoInner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
-            V ((φ + s • ψ) x)) * dvol x b -
-          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) * dvol x b)) 0 0) ↔
+            V ((φ + s • ψ) x)) • dvol x -
+          (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x)) 0 0) ↔
       ∀ x, cov.laplacian φ x = deriv V (φ x) := by
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
@@ -372,13 +372,17 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLev
       fun _ ↦ image_eq_zero_of_notMem_tsupport).unique
       (hst h (tsupport h) hh hhc fun _ ↦ image_eq_zero_of_notMem_tsupport)]
     congr 1
-    funext y b
-    rw [smul_eq_mul]
+    funext y
+    ext b
+    simp only [Module.Density.smulRight_apply, Module.Density.smul_apply, smul_eq_mul]
     ring
   · refine (hcov.hasDerivAt_scalarFieldAction_add_smul_laplacian hφ hV (hψ.of_le hr₁) hK
       hψK).congr_deriv ?_
-    simp only [hKG, sub_self, mul_zero, zero_mul]
-    exact Manifold.densityIntegral_zero I
+    have h0 : (fun x ↦ (ψ x * (cov.laplacian φ x - deriv V (φ x))) • dvol x) = 0 :=
+      funext fun x ↦ by
+        rw [hKG x, sub_self, mul_zero]
+        exact zero_smul ℝ (dvol x)
+    rw [h0, Manifold.densityIntegral_zero]
 
 end FieldEquation
 
@@ -436,31 +440,31 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsPseudoLeviCivitaConne
             s • h x) →
         (∀ᶠ s in 𝓝 (0 : ℝ),
           letI := (gs s).toPseudoInnerProductSpace; (covs s).IsPseudoLeviCivitaConnection) →
-        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x b ↦
-            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) *
-                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * -Manifold.densityIntegral I (fun x b ↦
-              (2⁻¹ * mvfderiv I φ x (((gs s).pseudoInner x).inverse (mvfderiv I φ x)) + V (φ x)) *
-                  Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x b -
-                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) *
-                  dvol x b)) 0 0) ∧
+        HasDerivAt (fun s ↦ Manifold.densityIntegral I (fun x ↦
+            ((letI := (gs s).toPseudoInnerProductSpace; (covs s).scalarCurvature x) - 2 * Λ) •
+                Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
+            2 * κ * -Manifold.densityIntegral I (fun x ↦
+              (2⁻¹ * mvfderiv I φ x (((gs s).pseudoInner x).inverse (mvfderiv I φ x)) + V (φ x)) •
+                  Manifold.volumeDensity (n := k + 1) I (gs s).pseudoInner x -
+                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) •
+                  dvol x)) 0 0) ∧
       ∀ (ψ : M → ℝ) (K : Set M), ContMDiff I 𝓘(ℝ) r ψ → IsCompact K → (∀ x ∉ K, ψ x = 0) →
-        HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x b ↦
-            (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I g% x b -
-              (cov.scalarCurvature x - 2 * Λ) * dvol x b) +
-            2 * κ * -Manifold.densityIntegral I (fun x b ↦
+        HasDerivAt (fun s : ℝ ↦ Manifold.densityIntegral I (fun x ↦
+            (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := k + 1) I g% x -
+              (cov.scalarCurvature x - 2 * Λ) • dvol x) +
+            2 * κ * -Manifold.densityIntegral I (fun x ↦
               (2⁻¹ * mvfderiv I (φ + s • ψ) x ((g% x).inverse (mvfderiv I (φ + s • ψ) x)) +
-                  V ((φ + s • ψ) x)) * Manifold.volumeDensity (n := k + 1) I g% x b -
-                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) *
-                  dvol x b)) 0 0) ↔
+                  V ((φ + s • ψ) x)) • Manifold.volumeDensity (n := k + 1) I g% x -
+                (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) •
+                  dvol x)) 0 0) ↔
       IsEinsteinScalarSolution I M Λ κ φ V := by
   have h2κ : 2 * κ ≠ 0 := mul_ne_zero two_ne_zero hκ
   have hvol : Manifold.volumeDensity (n := k + 1) I g% = dvol := by
     simp only [coe_flatEquiv]
-  have hrel : Manifold.densityIntegral I (fun x b ↦
-      (cov.scalarCurvature x - 2 * Λ) * Manifold.volumeDensity (n := k + 1) I g% x b -
-        (cov.scalarCurvature x - 2 * Λ) * dvol x b) = 0 := by
+  have hrel : Manifold.densityIntegral I (fun x ↦
+      (cov.scalarCurvature x - 2 * Λ) • Manifold.volumeDensity (n := k + 1) I g% x -
+        (cov.scalarCurvature x - 2 * Λ) • dvol x) = 0 := by
     simp only [hvol, sub_self]
     exact Manifold.densityIntegral_zero I
   have key (F : ℝ → ℝ) : HasDerivAt (fun s ↦ 0 + 2 * κ * F s) 0 0 ↔ HasDerivAt F 0 0 :=

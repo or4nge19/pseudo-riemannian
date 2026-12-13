@@ -313,18 +313,19 @@ end Comap
 section Prod
 
 variable {R : Type*} [CommSemiring R] {χ : MulChar K R} {W : Type*} [AddCommGroup W]
-  [Module R W] {V' ι' : Type*} [AddCommGroup V'] [Module K V']
+  [Module R W] {V' ι' : Type*} [AddCommGroup V'] [Module K V'] [Fintype ι] [DecidableEq ι]
+  [Fintype ι'] [DecidableEq ι']
 
 open Classical in
 /-- The **product** of a scalar density on `V` and a `W`-valued density on `V'` (Bourbaki,
-*Variétés* 10.2.6): the density on `V × V'` whose value on a product frame is the product of the
-values (`Module.Density.prod_apply_sumElim`). It is defined by that property, and exists for
-every pair (`Module.Density.exists_prod`). -/
+*Variétés* 10.2.6): `ofBasis (e.prod e') (ρ e • σ e')` for bases `e` of `V` and `e'` of `V'`,
+which does not depend on them (`Module.Density.prod_eq_ofBasis`), and `0` when `V` or `V'` has no
+basis indexed by its frames. On a product frame it is the product of the values
+(`Module.Density.prod_apply_sumElim`). -/
 def prod (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
     Module.Density χ (V × V') W (ι ⊕ ι') :=
-  if h : ∃ τ : Module.Density χ (V × V') W (ι ⊕ ι'),
-      ∀ b b', τ (Sum.elim (fun i ↦ (b i, 0)) fun j ↦ (0, b' j)) = ρ b • σ b' then
-    h.choose
+  if h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V') then
+    ofBasis (h.1.some.prod h.2.some) (ρ h.1.some • σ h.2.some)
   else 0
 
 end Prod
@@ -473,8 +474,9 @@ def normDensity (ρ : Module.AbsDensity ℝ V W ι) : Module.AbsDensity ℝ V �
 
 open Classical in
 /-- The *direction* of a density: `ρ b / ‖ρ b‖` on a frame where `ρ` does not vanish, `0` if
-`ρ = 0`. It does not depend on the frame, and `ρ b = ρ.normDensity b • ρ.unit` (Bourbaki's polar
-decomposition of the vector measure, *Variétés* 10.4.3). -/
+`ρ = 0`. For a normed `W` (`NormedAddCommGroup`) it does not depend on the frame
+(`Module.Density.unit_eq`), and `ρ b = ρ.normDensity b • ρ.unit` (Bourbaki's polar decomposition of
+the vector measure, *Variétés* 10.4.3). -/
 def unit (ρ : Module.AbsDensity ℝ V W ι) : W :=
   if h : ∃ b, ρ b ≠ 0 then ‖ρ h.choose‖⁻¹ • ρ h.choose else 0
 

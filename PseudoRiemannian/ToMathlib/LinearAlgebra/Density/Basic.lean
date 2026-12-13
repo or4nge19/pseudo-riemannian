@@ -24,6 +24,7 @@ pointwise norm and the polar decomposition for `χ = |·|`.
 
 * `Module.Density.evalEquiv`: evaluation at a basis, a linear equivalence onto `W`.
 * `Module.Density.domDomCongrₗ`, `Module.Density.comapₗ`: reindexing and pullback, linearly.
+* `Module.Density.smulRight`: the vector-valued density `b ↦ μ b • w`.
 * `Module.Density.orientationEquiv`: top-degree alternating maps are densities, against any
   orientation (Bourbaki, *Variétés* 10.3.3).
 * `MulChar.absRpow s`: the character `x ↦ |x| ^ s` of the `s`-densities (`MulChar.absRpow_one`:
@@ -36,7 +37,9 @@ pointwise norm and the polar decomposition for `χ = |·|`.
   density is determined by its value on one basis.
 * `Module.Density.eq_zero_of_isEmpty`: without a basis indexed by `ι` the only density is `0`; no
   index type carries junk densities.
-* `Module.Density.comap_apply`, `Module.Density.prod_apply_sumElim`: pullback and product.
+* `Module.Density.comap_apply`, `Module.Density.prod_apply_sumElim`: pullback and product; the
+  product does not depend on the bases that define it (`Module.Density.prod_eq_ofBasis`) and is
+  bilinear (`Module.Density.add_prod`, `Module.Density.smul_prod`, …).
 * `Module.Density.ratio_smul_self`: `σ = (σ / ρ) • ρ` for `ρ ≠ 0`.
 * `Module.Density.ofTwisted_eq`: a twisted form gives the same density against every orientation.
 * `Module.Density.unit_eq`, `Module.Density.unit_smul_normDensity`: the direction of a density
@@ -178,6 +181,20 @@ theorem sum_apply {α : Type*} (s : Finset α) (ρ : α → Module.Density χ V 
     (∑ a ∈ s, ρ a) b = ∑ a ∈ s, ρ a b := by
   rw [coe_sum, Finset.sum_apply]
 
+/-- The `W`-valued density `b ↦ μ b • w` of a scalar density `μ` and a vector `w`. -/
+def smulRight (μ : Module.Density χ V R ι) (w : W) : Module.Density χ V W ι :=
+  ⟨fun b ↦ μ b • w, fun L b ↦ by rw [μ.map_comp, smul_assoc],
+    fun b hb ↦ by rw [μ.map_eq_zero_of_not_basis hb, zero_smul]⟩
+
+@[simp]
+theorem smulRight_apply (μ : Module.Density χ V R ι) (w : W) (b : ι → V) :
+    μ.smulRight w b = μ b • w :=
+  rfl
+
+@[simp]
+theorem smulRight_zero (μ : Module.Density χ V R ι) : μ.smulRight (0 : W) = 0 :=
+  ext fun b ↦ smul_zero (μ b)
+
 /-- Without a basis indexed by `ι` there is only one density. -/
 instance instSubsingleton [IsEmpty (Basis ι K V)] : Subsingleton (Module.Density χ V W ι) :=
   ⟨fun ρ σ ↦ by rw [ρ.eq_zero_of_isEmpty, σ.eq_zero_of_isEmpty]⟩
@@ -226,6 +243,20 @@ theorem domDomCongrₗ_symm {ι' : Type*} (σ : ι ≃ ι') :
   rfl
 
 end Group
+
+section RingGroup
+
+variable {R : Type*} [CommRing R] {χ : MulChar K R} {W : Type*} [AddCommGroup W] [Module R W]
+
+@[simp]
+theorem zero_smulRight (w : W) : (0 : Module.Density χ V R ι).smulRight w = 0 :=
+  ext fun _ ↦ zero_smul R w
+
+theorem smul_smulRight (c : R) (μ : Module.Density χ V R ι) (w : W) :
+    (c • μ).smulRight w = c • μ.smulRight w :=
+  ext fun b ↦ smul_assoc c (μ b) w
+
+end RingGroup
 
 section Line
 
@@ -404,18 +435,11 @@ theorem _root_.Module.Basis.det_prod_sumElim (e : Basis ι K V) (e' : Basis ι' 
   congr 1
   ext (i | i) (j | j) <;> simp [Basis.toMatrix_apply, Basis.prod_repr_inl, Basis.prod_repr_inr]
 
-/-- The product density exists for every pair of densities. -/
-theorem exists_prod (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
-    ∃ τ : Module.Density χ (V × V') W (ι ⊕ ι'),
-      ∀ b b', τ (Sum.elim (fun i ↦ (b i, 0)) fun j ↦ (0, b' j)) = ρ b • σ b' := by
-  rcases isEmpty_or_nonempty (Basis ι K V) with h | ⟨⟨e⟩⟩
-  · exact ⟨0, fun b b' ↦ by rw [zero_apply, ρ.apply_eq_zero_of_isEmpty, zero_smul]⟩
-  rcases isEmpty_or_nonempty (Basis ι' K V') with h' | ⟨⟨e'⟩⟩
-  · exact ⟨0, fun b b' ↦ by rw [zero_apply, σ.apply_eq_zero_of_isEmpty, smul_zero]⟩
-  refine ⟨ofBasis (e.prod e') (ρ e • σ e'), fun b b' ↦ ?_⟩
-  rw [ofBasis_apply, Basis.det_prod_sumElim, ρ.apply_eq_det_smul e b, σ.apply_eq_det_smul e' b',
-    map_mul, smul_eq_mul, smul_smul, smul_smul]
-  exact congrArg (· • σ e') (mul_right_comm _ _ _)
+omit [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι'] in
+/-- A product basis reads the two bases on the two factors. -/
+theorem _root_.Module.Basis.coe_prod_eq_sumElim (e : Basis ι K V) (e' : Basis ι' K V') :
+    ⇑(e.prod e') = Sum.elim (fun i ↦ (e i, 0)) fun j ↦ (0, e' j) := by
+  ext (i | j) <;> simp [Basis.prod_apply]
 
 /-- **Products of densities** (Bourbaki, *Variétés* 10.2.6): on a product frame, the product
 density is the product of the values, with a vector-valued second factor. -/
@@ -423,10 +447,88 @@ density is the product of the values, with a vector-valued second factor. -/
 theorem prod_apply_sumElim (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι')
     (b : ι → V) (b' : ι' → V') :
     prod ρ σ (Sum.elim (fun i ↦ (b i, 0)) fun j ↦ (0, b' j)) = ρ b • σ b' := by
-  rw [prod, dite_eq_left (exists_prod ρ σ)]
-  exact (exists_prod ρ σ).choose_spec b b'
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod, dite_eq_left h, ofBasis_apply, Basis.det_prod_sumElim, ρ.apply_eq_det_smul h.1.some b,
+      σ.apply_eq_det_smul h.2.some b', map_mul, smul_eq_mul, smul_smul, smul_smul]
+    exact congrArg (· • σ h.2.some) (mul_right_comm _ _ _)
+  · rw [prod, dite_eq_right h, zero_apply]
+    rcases not_and_or.1 h with h | h
+    · have := not_nonempty_iff.1 h
+      rw [ρ.apply_eq_zero_of_isEmpty, zero_smul]
+    · have := not_nonempty_iff.1 h
+      rw [σ.apply_eq_zero_of_isEmpty, smul_zero]
+
+/-- The product does not depend on the bases that define it: against any bases `e` of `V` and `e'`
+of `V'` it is `ofBasis (e.prod e') (ρ e • σ e')`. -/
+theorem prod_eq_ofBasis (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι')
+    (e : Basis ι K V) (e' : Basis ι' K V') :
+    prod ρ σ = ofBasis (e.prod e') (ρ e • σ e') :=
+  ext_basis (e.prod e') (by rw [ofBasis_apply_self, Basis.coe_prod_eq_sumElim, prod_apply_sumElim])
+
+/-- The product density exists for every pair of densities. -/
+theorem exists_prod (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
+    ∃ τ : Module.Density χ (V × V') W (ι ⊕ ι'),
+      ∀ b b', τ (Sum.elim (fun i ↦ (b i, 0)) fun j ↦ (0, b' j)) = ρ b • σ b' :=
+  ⟨prod ρ σ, prod_apply_sumElim ρ σ⟩
+
+/-- Without a basis of either factor indexed by its frames, the product is `0`. -/
+theorem prod_of_not_nonempty (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι')
+    (h : ¬(Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V'))) : prod ρ σ = 0 := by
+  rw [prod, dite_eq_right h]
+
+@[simp]
+theorem prod_zero (ρ : Module.Density χ V R ι) : prod ρ (0 : Module.Density χ V' W ι') = 0 := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, zero_apply, smul_zero, ofBasis_zero]
+  · exact prod_of_not_nonempty _ _ h
+
+theorem prod_add (ρ : Module.Density χ V R ι) (σ₁ σ₂ : Module.Density χ V' W ι') :
+    prod ρ (σ₁ + σ₂) = prod ρ σ₁ + prod ρ σ₂ := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, prod_eq_ofBasis _ _ h.1.some h.2.some,
+      prod_eq_ofBasis _ _ h.1.some h.2.some, add_apply, smul_add, ofBasis_add]
+  · rw [prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h]
+    exact (add_zero 0).symm
+
+theorem prod_smul (c : R) (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
+    prod ρ (c • σ) = c • prod ρ σ := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, prod_eq_ofBasis _ _ h.1.some h.2.some, smul_apply,
+      smul_comm, ofBasis_smul]
+  · rw [prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h]
+    exact (smul_zero c).symm
 
 end Prod
+
+section RingProd
+
+variable {R : Type*} [CommRing R] {χ : MulChar K R} {W : Type*} [AddCommGroup W]
+  [Module R W] {V' ι' : Type*} [AddCommGroup V'] [Module K V'] [Fintype ι] [DecidableEq ι]
+  [Fintype ι'] [DecidableEq ι']
+
+@[simp]
+theorem zero_prod (σ : Module.Density χ V' W ι') : prod (0 : Module.Density χ V R ι) σ = 0 := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, zero_apply, zero_smul, ofBasis_zero]
+  · exact prod_of_not_nonempty _ _ h
+
+theorem add_prod (ρ₁ ρ₂ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
+    prod (ρ₁ + ρ₂) σ = prod ρ₁ σ + prod ρ₂ σ := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, prod_eq_ofBasis _ _ h.1.some h.2.some,
+      prod_eq_ofBasis _ _ h.1.some h.2.some, add_apply, add_smul, ofBasis_add]
+  · rw [prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h]
+    exact (add_zero 0).symm
+
+theorem smul_prod (c : R) (ρ : Module.Density χ V R ι) (σ : Module.Density χ V' W ι') :
+    prod (c • ρ) σ = c • prod ρ σ := by
+  by_cases h : Nonempty (Basis ι K V) ∧ Nonempty (Basis ι' K V')
+  · rw [prod_eq_ofBasis _ _ h.1.some h.2.some, prod_eq_ofBasis _ _ h.1.some h.2.some, smul_apply,
+      smul_assoc, ofBasis_smul]
+  · rw [prod_of_not_nonempty _ _ h, prod_of_not_nonempty _ _ h]
+    exact (smul_zero c).symm
+
+end RingProd
 
 section Ratio
 
@@ -537,6 +639,13 @@ theorem ofOrientation_of_isEmpty [IsEmpty (Basis ι K V)] (o : Orientation K V �
     (φ : V [⋀^ι]→ₗ[K] W) : ofOrientation o φ = 0 :=
   eq_zero_of_isEmpty _
 
+@[simp]
+theorem ofOrientation_zero (o : Orientation K V ι) :
+    ofOrientation o (0 : V [⋀^ι]→ₗ[K] W) = 0 := by
+  rcases isEmpty_or_nonempty (Basis ι K V) with h | h
+  · exact eq_zero_of_isEmpty _
+  · exact ext fun b ↦ by rw [ofOrientation_apply, _root_.zero_apply, smul_zero, zero_apply]
+
 variable [Nonempty (Basis ι K V)]
 
 theorem ofOrientation_neg_left (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[K] W) :
@@ -548,11 +657,6 @@ theorem ofOrientation_neg_right (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[
     ofOrientation o (-φ) = -ofOrientation o φ :=
   ext fun b ↦ by rw [neg_apply, ofOrientation_apply, ofOrientation_apply,
     _root_.neg_apply, smul_neg]
-
-@[simp]
-theorem ofOrientation_zero (o : Orientation K V ι) :
-    ofOrientation o (0 : V [⋀^ι]→ₗ[K] W) = 0 :=
-  ext fun b ↦ by rw [ofOrientation_apply, _root_.zero_apply, smul_zero, zero_apply]
 
 theorem ofOrientation_add (o : Orientation K V ι) (φ ψ : V [⋀^ι]→ₗ[K] W) :
     ofOrientation o (φ + ψ) = ofOrientation o φ + ofOrientation o ψ :=
@@ -779,6 +883,14 @@ theorem normDensity_eq_zero {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
     {ρ : Module.AbsDensity ℝ V W ι} : ρ.normDensity = 0 ↔ ρ = 0 :=
   ⟨fun h ↦ ext fun b ↦ norm_eq_zero.1 (DFunLike.congr_fun h b), fun h ↦ h ▸ normDensity_zero⟩
 
+/-- The pointwise norm commutes with pullbacks. -/
+theorem normDensity_comap {V' : Type*} [AddCommGroup V'] [Module ℝ V'] [Fintype ι]
+    (f : V' →ₗ[ℝ] V) (ρ : Module.AbsDensity ℝ V W ι) :
+    (comap f ρ).normDensity = comap f ρ.normDensity := by
+  rcases isEmpty_or_nonempty (Basis ι ℝ V') with h | h
+  · exact Subsingleton.elim _ _
+  · exact ext fun b ↦ by rw [normDensity_apply, comap_apply, comap_apply, normDensity_apply]
+
 theorem normDensity_ofBasis [Fintype ι] [DecidableEq ι] (e : Basis ι ℝ V) (w : W) :
     (ofBasis (χ := MulChar.abs ℝ) e w).normDensity = ofBasis e ‖w‖ :=
   ext fun _ ↦ by rw [normDensity_apply, ofBasis_apply, ofBasis_apply, norm_smul,
@@ -888,7 +1000,7 @@ noncomputable def absRpow (s : ℝ) : MulChar ℝ ℝ :=
       ℝˣ →* ℝ).toHomUnits
 
 theorem absRpow_apply_of_ne_zero (s : ℝ) {x : ℝ} (hx : x ≠ 0) : absRpow s x = |x| ^ s := by
-  rw [show x = (Units.mk0 x hx : ℝ) from rfl, absRpow, MulChar.ofUnitHom_coe]
+  rw [← Units.val_mk0 hx, absRpow, MulChar.ofUnitHom_coe]
   rfl
 
 @[simp]
