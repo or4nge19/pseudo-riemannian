@@ -26,8 +26,9 @@ spacelike (O'Neill, Lemma 5.26), whence the Cauchy–Schwarz inequality on it. F
 * a causal vector is future- or past-directed;
 * Cauchy–Schwarz runs backwards on timelike vectors (O'Neill, Proposition 5.30), and so does the
   triangle inequality on future causal vectors (O'Neill, Corollary 5.31);
-* the future causal cone is self-dual: a vector pairing non-negatively with every future causal
-  vector is causal or zero (in every signature).
+* a vector pairing non-negatively with every future causal vector is causal or zero, in every
+  signature. The converse, and with it the self-duality of the closed future cone, needs coindex `1`
+  (`PseudoInnerProductSpace.dual_closedFutureCone`).
 
 ## Main definitions
 
@@ -46,7 +47,8 @@ spacelike (O'Neill, Lemma 5.26), whence the Cauchy–Schwarz inequality on it. F
 * `IsFutureCausal.add`, `IsFutureTimelike.add`, `isFutureCausal_congr`, `isFutureTimelike_congr`,
   `IsCausal.isFutureCausal_or_neg`: convexity of the cones, change of reference vector, and the
   past/future dichotomy.
-* `inner_self_nonneg_of_forall_inner_nonneg`: self-duality of the future causal cone.
+* `inner_self_nonneg_of_forall_inner_nonneg`: the dual of the future causal cone lies in
+  `0 ≤ ⟪v, v⟫`, in every signature.
 * `sqrt_inner_add_le`: the **reversed triangle inequality** (O'Neill 5.31).
 * `isTimelike_rescale_neg_iff`, `isCausal_rescale_neg_iff`, `isFutureCausal_rescale_neg_iff`,
   `isFutureTimelike_rescale_neg_iff`: the causal character of `-⟪·, ·⟫`, O'Neill's of `⟪·, ·⟫`.
@@ -498,9 +500,12 @@ theorem isFutureTimelike_congr (hE : coindex E = 1) (ht : IsCausal t)
       linarith [h.2]
   · exact IsFutureCausal.inner_pos_of_isTimelike hE ht'.1 ⟨h.1.isCausal, h.2⟩ h.1 htf
 
-/-- The future causal cone is self-dual: a vector pairing non-negatively with every future
-causal vector is causal or zero. If `Δ = α t + δ` were spacelike, the future null vector
-`μ t + δ`, `μ² ⟪t, t⟫ = -⟪δ, δ⟫`, would pair negatively with it. No signature is assumed. -/
+/-- A vector pairing non-negatively with every future causal vector is causal or zero. If
+`Δ = α t + δ` were spacelike, the future null vector `μ t + δ`, `μ² ⟪t, t⟫ = -⟪δ, δ⟫`, would pair
+negatively with it. No signature is assumed. This is one half of self-duality; the other half, and
+the self-duality of the closed future cone, holds in coindex `1`
+(`PseudoInnerProductSpace.dual_closedFutureCone`) and fails otherwise: in the positive definite
+plane with `t = (1, 0)` the future causal vectors `(1, 2)` and `(1, -2)` pair to `-3`. -/
 theorem inner_self_nonneg_of_forall_inner_nonneg (ht : IsTimelike t)
     {Δ : E} (h : ∀ w, IsFutureCausal t w → 0 ≤ pseudoInner ℝ Δ w) : 0 ≤ pseudoInner ℝ Δ Δ := by
   set α := pseudoInner ℝ t Δ / pseudoInner ℝ t t

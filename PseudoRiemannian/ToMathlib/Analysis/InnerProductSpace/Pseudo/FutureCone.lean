@@ -19,7 +19,8 @@ and with `0` they form the closed future cone `V̄⁺ = {v | 0 ≤ ⟪v, v⟫, 0
 `(V̄⁺)* = V̄⁺`, and it is also the dual of the open cone, `(V⁺)* = V̄⁺`, with Mathlib's
 `PointedCone.dual` of the bilinear form `⟪·, ·⟫`; in finite dimension `⟪·, ·⟫` is a continuous
 perfect pairing, and the same holds for `ProperCone.dual`. The cones depend on `t` only through
-its time orientation.
+its time orientation. The coindex hypothesis is forced: in the Euclidean plane two future causal
+vectors pair negatively (`Counterexample.FutureCone`).
 
 In a Hausdorff topological vector space the open cone is open, it is the interior of the closed
 cone, and the closed cone is the closure of the open one and of the future causal cone. Every
