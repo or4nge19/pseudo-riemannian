@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Orientation
 public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 public import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
@@ -46,7 +47,8 @@ on exterior powers (`exteriorPower.contractLeft_hodgeStar`).
   volume form and the volume on the top exterior power.
 * `AlternatingMap.toContinuousAlternatingMap`: an alternating map on a finite-dimensional space
   as a continuous one.
-* `ContinuousAlternatingMap.hodgeStar o hkl`: the Hodge star of `F`-valued forms.
+* `ContinuousAlternatingMap.hodgeStar o hkl` and `ContinuousAlternatingMap.hodgeStarEquiv o hkl`
+  give the star on `F`-valued forms and its continuous linear equivalence.
 
 ## Main statements
 
@@ -55,6 +57,9 @@ on exterior powers (`exteriorPower.contractLeft_hodgeStar`).
   pseudo-orthonormal basis.
 * `PseudoInnerProductSpace.volumeForm_apply_of_isOrthoᵢ`: the volume form is `1` on positively
   oriented pseudo-orthonormal bases.
+* `PseudoInnerProductSpace.toAlternatingMap_volumeForm` identifies the Euclidean specialization
+  with `Orientation.volumeForm`, including in dimension zero.
+* `ContinuousAlternatingMap.hodgeStar_neg_orientation` describes reversal of orientation.
 * `PseudoInnerProductSpace.discr_volumeEquiv`: the discriminant is `(-1)^s`.
 * `ContinuousAlternatingMap.hodgeStar_hodgeStar`: `⋆⋆ = (-1)^(k l + s)`.
 * `ContinuousAlternatingMap.metricPairing_eq_sum_dualBasis`: the pairing of `n`-forms is the
@@ -215,6 +220,7 @@ theorem volumeForm_apply_of_isOrthoᵢ (o : Orientation ℝ E (Fin (finrank ℝ 
       mul_neg, mul_one, neg_neg]
 
 /-- Reversing the orientation reverses the volume form. -/
+@[simp]
 theorem volumeForm_neg (o : Orientation ℝ E (Fin (finrank ℝ E))) :
     volumeForm (-o) = -volumeForm o := by
   rw [volumeForm, volumeForm, Orientation.frameSign_neg, neg_smul]
@@ -250,6 +256,17 @@ theorem volumeEquiv_ιMulti (o : Orientation ℝ E (Fin (finrank ℝ E))) (v : F
     volumeEquiv o (ιMulti ℝ _ v) = volumeForm o v :=
   alternatingMapLinearEquiv_apply_ιMulti _ v
 
+/-- The linearized volume changes sign under reversal of orientation. -/
+@[simp]
+theorem volumeEquiv_neg_apply (o : Orientation ℝ E (Fin (finrank ℝ E))) (x : ⋀[ℝ]^(finrank ℝ E) E) :
+    volumeEquiv (-o) x = -volumeEquiv o x := by
+  have h : (volumeEquiv (-o)).toLinearMap = -(volumeEquiv o).toLinearMap := by
+    refine exteriorPower.linearMap_ext ?_
+    ext w
+    simp only [LinearMap.compAlternatingMap_apply, LinearEquiv.coe_coe, LinearMap.neg_apply,
+      volumeEquiv_ιMulti, volumeForm_neg, ContinuousAlternatingMap.neg_apply]
+  exact LinearMap.congr_fun h x
+
 /-- **The discriminant of the metric is `(-1)^s`** against the metric volume, `s` the index. -/
 theorem discr_volumeEquiv (o : Orientation ℝ E (Fin (finrank ℝ E))) :
     (metricForm (V := E)).discr (volumeEquiv o) = (-1) ^ index E := by
@@ -271,6 +288,30 @@ theorem discr_volumeEquiv (o : Orientation ℝ E (Fin (finrank ℝ E))) :
   rw [hdiag, Matrix.det_diagonal]
 
 end Volume
+
+/-- For the pseudo-inner product induced by a real inner product, the metric volume form is
+Mathlib's oriented volume form. Both orientations are covered even in dimension zero. -/
+theorem toAlternatingMap_volumeForm {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] (o : Orientation ℝ V (Fin (finrank ℝ V))) :
+    letI : Fact (finrank ℝ V = finrank ℝ V) := ⟨rfl⟩
+    (volumeForm o).toAlternatingMap = o.volumeForm := by
+  let : Fact (finrank ℝ V = finrank ℝ V) := ⟨rfl⟩
+  let b := stdOrthonormalBasis ℝ V
+  have hb : metricForm.IsOrthoᵢ b.toBasis := LinearMap.isOrthoᵢ_def.2 fun i j hij ↦ by
+    rw [metricForm_apply, pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis,
+      b.orthonormal.inner_eq_zero hij]
+  have hn (i) : |pseudoInner ℝ (b.toBasis i) (b.toBasis i)| = 1 := by
+    rw [pseudoInner_eq_inner, OrthonormalBasis.coe_toBasis, real_inner_self_eq_norm_sq,
+      b.orthonormal.1 i, one_pow, abs_one]
+  rw [AlternatingMap.eq_smul_basis_det b.toBasis (volumeForm o).toAlternatingMap]
+  by_cases ho : b.toBasis.orientation = o
+  · rw [o.volumeForm_robust b ho, ContinuousAlternatingMap.coe_toAlternatingMap,
+      volumeForm_apply_of_isOrthoᵢ o hb hn ho, one_smul]
+  · rw [o.volumeForm_robust_neg b ho, (b.toBasis.orientation_ne_iff_eq_neg o).1 (Ne.symm ho),
+      volumeForm_neg, ContinuousAlternatingMap.coe_toAlternatingMap,
+      ContinuousAlternatingMap.neg_apply, volumeForm_apply_of_isOrthoᵢ _ hb hn rfl]
+    ext v
+    rw [_root_.smul_apply, smul_eq_mul, neg_one_mul, _root_.neg_apply]
 
 end PseudoInnerProductSpace
 
@@ -324,6 +365,18 @@ variable (E) in
 abbrev hodgeStarMultivector (o : Orientation ℝ E (Fin (finrank ℝ E)))
     (hkl : l + k = finrank ℝ E) : ⋀[ℝ]^l E ≃ₗ[ℝ] ⋀[ℝ]^k E :=
   exteriorPower.hodgeStar metricForm bijective_metricForm (volumeEquiv o) hkl
+
+/-- Reversing the orientation negates the Hodge star on multivectors. -/
+@[simp]
+theorem hodgeStarMultivector_neg_orientation (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    (hkl : l + k = finrank ℝ E) (x : ⋀[ℝ]^l E) :
+    hodgeStarMultivector E (-o) hkl x = -hodgeStarMultivector E o hkl x := by
+  apply (metricForm.bijective_exteriorPower k bijective_metricForm).injective
+  rw [map_neg, hodgeStarMultivector, hodgeStarMultivector,
+    exteriorPower_hodgeStar_eq_wedgePairing, exteriorPower_hodgeStar_eq_wedgePairing,
+    wedgePairing_eq_apply_topVector_smul _ _ (Module.finBasis ℝ E),
+    wedgePairing_eq_apply_topVector_smul _ _ (Module.finBasis ℝ E),
+    volumeEquiv_neg_apply, LinearMap.smul_apply, LinearMap.smul_apply, _root_.neg_smul]
 
 /-- The alternating map `w ↦ (-1)^(k l) β̃(★(w₁ ∧ ⋯ ∧ w_l))`, before continuity. -/
 def hodgeStarAlternating (o : Orientation ℝ E (Fin (finrank ℝ E)))
@@ -396,6 +449,15 @@ theorem hodgeStar_apply (o : Orientation ℝ E (Fin (finrank ℝ E))) (hkl : l +
       alternatingMapLinearEquiv β.toAlternatingMap (hodgeStarMultivector E o hkl (ιMulti ℝ l w)) :=
   rfl
 
+/-- Reversing the orientation negates the Hodge star in every signature. -/
+@[simp]
+theorem hodgeStar_neg_orientation (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    (hkl : l + k = finrank ℝ E) :
+    hodgeStar (F := F) (-o) hkl = -hodgeStar o hkl := by
+  ext β w
+  rw [hodgeStar_apply, hodgeStarMultivector_neg_orientation, map_neg, smul_neg,
+    _root_.neg_apply, neg_apply, hodgeStar_apply]
+
 /-- The Hodge star of a form, read on `⋀^l E`, is the transpose of the Hodge star of
 multivectors. -/
 theorem alternatingMapLinearEquiv_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
@@ -409,8 +471,10 @@ theorem alternatingMapLinearEquiv_hodgeStar (o : Orientation ℝ E (Fin (finrank
 
 /-- **`⋆⋆ = (-1)^(k l + s)`** on `k`-forms, `s` the index of the metric. -/
 theorem hodgeStar_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
-    (hkl : l + k = finrank ℝ E) (hlk : k + l = finrank ℝ E) (β : E [⋀^Fin k]→L[ℝ] F) :
-    hodgeStar o hlk (hodgeStar o hkl β) = (-1 : ℝ) ^ (k * l + index E) • β := by
+    (hkl : l + k = finrank ℝ E) (β : E [⋀^Fin k]→L[ℝ] F) :
+    hodgeStar o (l := k) (by omega) (hodgeStar o hkl β) =
+      (-1 : ℝ) ^ (k * l + index E) • β := by
+  have hlk : k + l = finrank ℝ E := by omega
   have hinv (x : ⋀[ℝ]^k E) : hodgeStarMultivector E o hkl (hodgeStarMultivector E o hlk x) =
       ((-1 : ℝ) ^ index E * (-1 : ℝ) ^ (k * l)) • x := by
     have h := exteriorPower.discr_smul_hodgeStar_hodgeStar metricForm bijective_metricForm
@@ -425,6 +489,34 @@ theorem hodgeStar_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
     alternatingMapLinearEquiv_apply_ιMulti, smul_apply, smul_smul, smul_smul]
   congr 1
   rw [← mul_assoc, h2, one_mul, pow_add, mul_comm]
+
+/-- The Hodge star as a continuous linear equivalence, with inverse the complementary star
+times `(-1)^(k l + s)`. The coefficient space need not be complete. -/
+def hodgeStarEquiv (o : Orientation ℝ E (Fin (finrank ℝ E))) (hkl : l + k = finrank ℝ E) :
+    (E [⋀^Fin k]→L[ℝ] F) ≃L[ℝ] E [⋀^Fin l]→L[ℝ] F := by
+  have hlk : k + l = finrank ℝ E := by omega
+  have hc : (-1 : ℝ) ^ (k * l + index E) * (-1) ^ (k * l + index E) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  exact .equivOfInverse (hodgeStar o hkl) ((-1 : ℝ) ^ (k * l + index E) • hodgeStar o hlk)
+    (fun β ↦ by rw [_root_.smul_apply, hodgeStar_hodgeStar, smul_smul, hc, one_smul])
+    (fun γ ↦ by
+      rw [_root_.smul_apply, map_smul, hodgeStar_hodgeStar, smul_smul, Nat.mul_comm l k, hc,
+        one_smul])
+
+/-- The forward map of the Hodge equivalence is the Hodge star. -/
+@[simp]
+theorem hodgeStarEquiv_apply (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    (hkl : l + k = finrank ℝ E) (β : E [⋀^Fin k]→L[ℝ] F) :
+    hodgeStarEquiv o hkl β = hodgeStar o hkl β :=
+  rfl
+
+/-- The inverse Hodge star in terms of the complementary star and the index. -/
+@[simp]
+theorem hodgeStarEquiv_symm_apply (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    (hkl : l + k = finrank ℝ E) (γ : E [⋀^Fin l]→L[ℝ] F) :
+    (hodgeStarEquiv o hkl).symm γ =
+      (-1 : ℝ) ^ (k * l + index E) • hodgeStar o (l := k) (by omega) γ :=
+  rfl
 
 /-! ### The Hodge star is an isometry up to the sign `(-1)^s` -/
 
@@ -536,10 +628,11 @@ theorem alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight {𝕜 E' F' : 
 signature, where `ι_v` is `curryLeft v` and `v♭ ∧ α = alternatizeUncurryFin (v♭.smulRight α)`
 (the wedge of `ContinuousAlternatingMap.domCoprodCLM_ofSubsingleton_lsmul`). -/
 theorem curryLeft_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E))) {j k : ℕ}
-    (hkl : j + 1 + k = finrank ℝ E) (hkl' : j + (k + 1) = finrank ℝ E)
-    (α : E [⋀^Fin k]→L[ℝ] F) (v : E) :
+    (hkl : j + 1 + k = finrank ℝ E) (α : E [⋀^Fin k]→L[ℝ] F) (v : E) :
     (hodgeStar o hkl α).curryLeft v =
-      (-1 : ℝ) ^ k • hodgeStar o hkl' (alternatizeUncurryFin ((flatEquiv ℝ E v).smulRight α)) := by
+      (-1 : ℝ) ^ k • hodgeStar o (l := j) (by omega)
+        (alternatizeUncurryFin ((flatEquiv ℝ E v).smulRight α)) := by
+  have hkl' : j + (k + 1) = finrank ℝ E := by omega
   have hflat : ((flatEquiv ℝ E v : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) = metricForm.flip v :=
     LinearMap.ext fun u ↦ real_pseudoInner_comm u v
   have hsign : (-1 : ℝ) ^ k * (-1) ^ ((k + 1) * j) * (-1) ^ j = (-1) ^ (k * (j + 1)) := by
@@ -548,7 +641,7 @@ theorem curryLeft_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E))) {j k :
   ext w
   have hstar : contractLeft k (metricForm.flip v) (hodgeStarMultivector E o hkl' (ιMulti ℝ j w)) =
       (-1 : ℝ) ^ j • hodgeStarMultivector E o hkl (ιMul ℝ j v (ιMulti ℝ j w)) :=
-    contractLeft_hodgeStar metricForm bijective_metricForm (volumeEquiv o) hkl' hkl v _
+    contractLeft_hodgeStar metricForm bijective_metricForm (volumeEquiv o) hkl' v _
   rw [curryLeft_apply_apply, hodgeStar_apply, smul_apply, hodgeStar_apply,
     alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight, LinearMap.comp_apply, hflat, hstar,
     ← ιMul_ιMulti, map_smul, smul_smul, smul_smul, hsign]

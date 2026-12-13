@@ -12,8 +12,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Minko
 
 In two-dimensional Minkowski space `ℝ^{1, 1}` the future null vectors `p = (1, 1)` and
 `q = (1, -1)` lie on the future light cone `H_0`, and no proper orthochronous isometry maps `p` to
-`q`. Such an isometry also maps `q` to `p` (the null vector `w = f q` has `⟪w, q⟫ = ⟪q, p⟫ = 2`),
-hence fixes `e₀` and reverses `e₁`, and has determinant `-1`. So the hypothesis
+`q`. Their pairing is `2`, so they lie on distinct rays. Thus the hypothesis
 `m ≠ 0 ∨ finrank E ≠ 2` of
 `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_of_ne` is forced.
 
@@ -25,7 +24,7 @@ hence fixes `e₀` and reverses `e₁`, and has determinant `-1`. So the hypothe
 
 @[expose] public section
 
-open PseudoInnerProductSpace Module Matrix LieAlgebra.Orthogonal
+open PseudoInnerProductSpace Module
 
 namespace Counterexample.MassShell
 
@@ -53,47 +52,48 @@ theorem q_mem_massShell : q ∈ massShell (Pi.single (Sum.inl 0) 1) 0 := by
   rw [mem_massShell, pseudoInner_fin_one_sum, pseudoInner_single_right]
   simp
 
-/-- **No proper orthochronous isometry of `ℝ^{1, 1}` maps `(1, 1)` to `(1, -1)`.** -/
+/-- The nonzero pairing distinguishes the two rays. -/
+theorem pseudoInner_p_q : pseudoInner ℝ p q = 2 := by
+  rw [pseudoInner_fin_one_sum]
+  norm_num [Finset.univ_unique]
+
+/-- With all other hypotheses of `exists_mem_properOrthochronousGroup_apply_eq_of_ne`, the
+conclusion fails at zero mass in dimension two. -/
 theorem not_exists_apply_eq :
     ¬ ∃ f ∈ properOrthochronousGroup (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 1 → ℝ), f p = q := by
+  rw [exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay coindex_fin_one_sum
+      isTimelike_single finrank_eq_two p_mem_massShell q_mem_massShell,
+    sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero coindex_fin_one_sum isTimelike_single
+      p_mem_massShell q_mem_massShell, pseudoInner_p_q]
+  exact two_ne_zero
+
+/-- Only positivity fails in `exists_mem_properOrthochronousGroup_apply_eq_smul` for `p, q`
+and scale `-1`. Even the prescribed image of the first vector would be past-directed. -/
+theorem not_exists_apply_eq_neg :
+    ¬ ∃ f ∈ properOrthochronousGroup (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 1 → ℝ),
+      f p = (-1 : ℝ) • p := by
   rintro ⟨f, hf, hfp⟩
-  obtain ⟨hiso, hdet, -⟩ :=
-    (mem_properOrthochronousGroup_iff coindex_fin_one_sum isTimelike_single).1 hf
-  have h1 := pseudoInner_map_map hiso q q
-  have h2 := pseudoInner_map_map hiso q p
-  rw [hfp] at h2
-  rw [pseudoInner_fin_one_sum, pseudoInner_fin_one_sum] at h1 h2
-  simp only [p_inl, p_inr, q_inl, q_inr, Finset.univ_unique, Fin.default_eq_zero,
-    Finset.sum_singleton] at h1 h2
-  have hw : f q (Sum.inl 0) - f q (Sum.inr 0) = 0 := by
-    have : (f q (Sum.inl 0) - f q (Sum.inr 0)) * (f q (Sum.inl 0) + f q (Sum.inr 0)) = 0 := by
-      linear_combination h1
-    rcases mul_eq_zero.1 this with h | h
-    · exact h
-    · linarith
-  have hfq : f q = p := by
-    funext i
-    rcases i with i | i <;> rw [Fin.fin_one_eq_zero i] <;> simp only [p_inl, p_inr] <;> linarith
-  have he0 : (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 1 → ℝ) = (1 / 2 : ℝ) • (q + p) := by
-    funext i
-    rcases i with i | i <;> rw [Fin.fin_one_eq_zero i] <;> norm_num
-  have he1 : (Pi.single (Sum.inr 0) 1 : Fin 1 ⊕ Fin 1 → ℝ) = (1 / 2 : ℝ) • (p - q) := by
-    funext i
-    rcases i with i | i <;> rw [Fin.fin_one_eq_zero i] <;> norm_num
-  have hf0 : f (Pi.single (Sum.inl 0) 1) = Pi.single (Sum.inl 0) 1 := by
-    rw [he0, map_smul, map_add, hfq, hfp]
-    module
-  have hf1 : f (Pi.single (Sum.inr 0) 1) = -Pi.single (Sum.inr 0) 1 := by
-    rw [he1, map_smul, map_sub, hfq, hfp]
-    module
-  have hmat : LinearMap.toMatrix' f.toLinearMap = indefiniteDiagonal (Fin 1) (Fin 1) ℝ := by
-    ext (i | i) (j | j) <;> rw [Fin.fin_one_eq_zero i, Fin.fin_one_eq_zero j] <;>
-      simp [LinearMap.toMatrix'_apply, hf0, hf1, indefiniteDiagonal]
-  have hdet' : LinearEquiv.det f = -1 := Units.ext (by
-    rw [LinearEquiv.coe_det, ← LinearMap.det_toMatrix', hmat, det_indefiniteDiagonal]
-    norm_num)
-  rw [hdet'] at hdet
-  have := congrArg Units.val hdet
-  norm_num at this
+  have h := (mapsTo_massShell coindex_fin_one_sum isTimelike_single hf 0 p_mem_massShell).2
+  rw [hfp, neg_one_smul, pseudoInner_neg_left, pseudoInner_single_right, p_inl] at h
+  norm_num at h
+
+/-- Only the dimension condition of
+`exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay` fails in three-dimensional Minkowski
+space. Two transverse null vectors belong to the same orbit. -/
+theorem exists_apply_eq_not_sameRay :
+    let t := (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 2 → ℝ)
+    ∃ p ∈ massShell t 0, ∃ q ∈ massShell t 0, ¬ SameRay ℝ p q ∧
+      ∃ f ∈ properOrthochronousGroup t, f p = q := by
+  let t := (Pi.single (Sum.inl 0) 1 : Fin 1 ⊕ Fin 2 → ℝ)
+  have ht : IsTimelike t := isTimelike_single
+  have hdim : 3 ≤ finrank ℝ (Fin 1 ⊕ Fin 2 → ℝ) := by simp
+  obtain ⟨p, hp, hp0, -⟩ := exists_isNull_inner_nonpos coindex_fin_one_sum ht (by omega)
+    (not_isFutureTimelike_zero (t := t))
+  have hpm : p ∈ massShell t 0 := ⟨by simpa using hp0, hp.2⟩
+  obtain ⟨q, hq, hpq⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hpm
+  exact ⟨p, hpm, q, hq, fun h ↦ hpq
+    ((sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero coindex_fin_one_sum ht hpm hq).1 h),
+    exists_mem_properOrthochronousGroup_apply_eq_of_massShell_zero coindex_fin_one_sum ht hdim
+      hpm hq⟩
 
 end Counterexample.MassShell

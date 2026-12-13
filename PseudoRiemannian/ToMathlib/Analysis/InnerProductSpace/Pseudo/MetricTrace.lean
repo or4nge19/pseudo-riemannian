@@ -507,6 +507,7 @@ theorem nondegenerate_metricInnerₗ : (metricInnerₗ V).Nondegenerate := by
   exact ⟨hsep, fun k hk ↦ hsep k fun h ↦ by rw [metricInnerₗ_apply, metricInner_comm]; exact hk h⟩
 
 /-- `⟨h, g⟩_g = tr_g h`. -/
+@[simp]
 theorem metricInner_pseudoInnerSL (h : V →L[ℝ] V →L[ℝ] ℝ) :
     metricInner h (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = metricTrace h := by
   have hid : (sharpL V).comp (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) = ContinuousLinearMap.id ℝ V := by
@@ -514,6 +515,12 @@ theorem metricInner_pseudoInnerSL (h : V →L[ℝ] V →L[ℝ] ℝ) :
     exact sharpL_pseudoInnerSL v
   rw [metricInner_eq_trace_sharpL h toBilinForm_isSymm, hid, ContinuousLinearMap.comp_id,
     metricTrace_eq_trace_sharpL]
+
+/-- Contracting the metric in the left slot takes the metric trace. -/
+@[simp]
+theorem metricInner_pseudoInnerSL_left (h : V →L[ℝ] V →L[ℝ] ℝ) :
+    metricInner (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) h = metricTrace h := by
+  rw [metricInner_comm, metricInner_pseudoInnerSL]
 
 /-- The metric square of a multiple of the metric: `|a g|² = a² n`, in every signature. -/
 theorem metricNormSq_smul_pseudoInnerSL (a : ℝ) :
@@ -528,7 +535,7 @@ theorem metricNormSq_smul_pseudoInnerSL_add (a : ℝ) (S : V →L[ℝ] V →L[�
     metricNormSq ((a • pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ) + S) =
       a ^ 2 * Module.finrank ℝ V + 2 * a * metricTrace S + metricNormSq S := by
   have hS : metricInner (a • (pseudoInnerSL : V →L[ℝ] V →L[ℝ] ℝ)) S = a * metricTrace S := by
-    rw [metricInner_comm, metricInner_smul_right, metricInner_pseudoInnerSL]
+    rw [metricInner_smul_left, metricInner_pseudoInnerSL_left]
   rw [metricNormSq, metricInner_add_left, metricInner_add_right, metricInner_add_right, hS,
     metricInner_comm S, hS, ← metricNormSq, ← metricNormSq, metricNormSq_smul_pseudoInnerSL]
   ring
@@ -647,14 +654,11 @@ theorem metricTrace_eq_of_isometry {U : Type*} [AddCommGroup U] [Module ℝ U] [
     exact hsharp u
   rw [metricTrace_eq_trace_sharpL, metricTrace_eq_trace_sharpL, key, LinearMap.trace_conj']
 
-/-- The metric trace in a null frame of a plane: if `⟪a, a⟫ = ⟪b, b⟫ = 0` and `⟪a, b⟫ ≠ 0` in a
-two-dimensional space, then `tr_g h = (h(a, b) + h(b, a)) / ⟪a, b⟫`. The pair is a basis, with
-metric dual basis `(b / ⟪a, b⟫, a / ⟪a, b⟫)` (`metricTrace_eq_sum`). In Lorentzian signature these
-are the light-cone frames of null coordinates. -/
-theorem metricTrace_eq_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : V}
-    (ha : pseudoInner ℝ a a = 0) (hb : pseudoInner ℝ b b = 0) (hab : pseudoInner ℝ a b ≠ 0)
-    (h : V →L[ℝ] V →L[ℝ] ℝ) :
-    metricTrace h = (h a b + h b a) / pseudoInner ℝ a b := by
+omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] [FiniteDimensional ℝ V] in
+/-- Two nonorthogonal isotropic vectors give a basis of a plane. -/
+theorem exists_basis_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : V}
+    (ha : pseudoInner ℝ a a = 0) (hb : pseudoInner ℝ b b = 0) (hab : pseudoInner ℝ a b ≠ 0) :
+    ∃ B : Module.Basis (Fin 2) ℝ V, ⇑B = ![a, b] := by
   have hba : pseudoInner ℝ b a ≠ 0 := by rwa [real_pseudoInner_comm]
   have hli : LinearIndependent ℝ ![a, b] := by
     refine LinearIndependent.pair_iff.mpr fun s t hst ↦ ?_
@@ -663,8 +667,18 @@ theorem metricTrace_eq_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : 
     simp only [pseudoInner_add_right, pseudoInner_smul_right, ha, hb, mul_zero, zero_add, add_zero,
       pseudoInner_zero_right] at h1 h2
     exact ⟨(mul_eq_zero.mp h2).resolve_right hba, (mul_eq_zero.mp h1).resolve_right hab⟩
-  let B := basisOfLinearIndependentOfCardEqFinrank hli (by simp [hV])
-  have hB : ⇑B = ![a, b] := coe_basisOfLinearIndependentOfCardEqFinrank hli _
+  exact ⟨basisOfLinearIndependentOfCardEqFinrank hli (by simp [hV]),
+    coe_basisOfLinearIndependentOfCardEqFinrank hli _⟩
+
+/-- The metric trace in a null frame of a plane: if `⟪a, a⟫ = ⟪b, b⟫ = 0` and `⟪a, b⟫ ≠ 0` in a
+two-dimensional space, then `tr_g h = (h(a, b) + h(b, a)) / ⟪a, b⟫`. The pair is a basis, with
+metric dual basis `(b / ⟪a, b⟫, a / ⟪a, b⟫)` (`metricTrace_eq_sum`). In Lorentzian signature these
+are the light-cone frames of null coordinates. -/
+theorem metricTrace_eq_of_isotropic_pair (hV : Module.finrank ℝ V = 2) {a b : V}
+    (ha : pseudoInner ℝ a a = 0) (hb : pseudoInner ℝ b b = 0) (hab : pseudoInner ℝ a b ≠ 0)
+    (h : V →L[ℝ] V →L[ℝ] ℝ) :
+    metricTrace h = (h a b + h b a) / pseudoInner ℝ a b := by
+  obtain ⟨B, hB⟩ := exists_basis_of_isotropic_pair hV ha hb hab
   have hsharp (i : Fin 2) (v : V) (hv : ∀ j, pseudoInner ℝ v (B j) = B.coord i (B j)) :
       sharpL V (LinearMap.toContinuousLinearMap (B.coord i)) = v := by
     refine (flatEquiv ℝ V).injective (ContinuousLinearMap.ext fun w ↦ ?_)

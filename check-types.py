@@ -16,8 +16,8 @@ Lean expressions embedded in interpolated strings.
 `--census` measures the compiled library together with Mathlib (`CENSUS`) and ratchets it against
 `scripts/census-baseline.json`: (a) theorems with equal statements, in the library or in Mathlib;
 (b) wrappers; (c) deprecated and (d) private declarations; (g) imports of `ToMathlib/Geometry` by
-the layers below it (`LOWER_LAYERS`). It fails when the set of (a), (b) or (g) holds an entry
-that the baseline does not, even if another was removed, or when (c) or (d) counts more. The full
+the layers below it (`LOWER_LAYERS`). It fails on each new entry, even after removals. Wrappers
+are ordered pairs of names. Private and deprecated declarations are keyed by name. The full
 report, with (e) the API counts per definition and (f) the counts per directory, is
 `.lake/census.json`. `--census --update-baseline` rewrites the baseline: use it only when a PR
 removes entries, never to admit new ones. It refuses a new entry that no exception lists.
@@ -1079,11 +1079,10 @@ def open_targets_main() -> int:
 BASELINE = pathlib.Path("scripts") / "census-baseline.json"
 EXCEPTIONS = pathlib.Path("scripts") / "census-exceptions.json"
 CENSUS_REPORT = pathlib.Path(".lake") / "census.json"
-# The ratcheted sets (a pair of equal statements is keyed by both names, a wrapper by its own name,
-# a layering violation by the file and the module it imports) and counts.
+# Only duplicate statements have unordered keys. All other pairs are directional.
 CENSUS_SETS = {"duplicates": "duplicate statement", "host_duplicates": "statement Mathlib has",
                "wrappers": "wrapper", "layering": "layering violation"}
-CENSUS_COUNTS = {"deprecated": "deprecated declarations", "private": "private declarations"}
+CENSUS_NAMES = {"deprecated": "deprecated declaration", "private": "private declaration"}
 CENSUS_TAGS = {"DUPLICATE": "duplicates", "HOST": "host_duplicates", "WRAPPER": "wrappers",
                "DEPRECATED": "deprecated", "PRIVATE": "private", "DEF": "api",
                "HEADER": "headers"}
@@ -1144,8 +1143,7 @@ def parse_census(lines: list[str]) -> dict:
 
 
 def census_sets(report: dict) -> dict:
-    """The baseline form of a report: the counts of (a)-(d) and (g), the sorted sets of (a), (b)
-    and (g)."""
+    """Return all ratcheted pairs and names in sorted order, with their counts."""
     sets = {
         "duplicates": sorted(sorted([d["first"]["name"], d["second"]["name"]])
                              for d in report["duplicates"]),
@@ -1154,21 +1152,18 @@ def census_sets(report: dict) -> dict:
         "wrappers": sorted([w["name"], w["target"]] for w in report["wrappers"]),
         "layering": sorted([g["file"], g["imports"]] for g in report["layering"])}
     counts = {kind: len(entries) for kind, entries in sets.items()}
-    names = {kind: sorted(d["name"] for d in report[kind]) for kind in CENSUS_COUNTS}
-    return {"counts": counts | {kind: len(report[kind]) for kind in CENSUS_COUNTS}, **sets,
+    names = {kind: sorted(d["name"] for d in report[kind]) for kind in CENSUS_NAMES}
+    return {"counts": counts | {kind: len(report[kind]) for kind in CENSUS_NAMES}, **sets,
             "names": names}
 
 
 def census_key(kind: str, entry: list[str]) -> tuple[str, ...]:
-    if kind == "duplicates":
-        return tuple(sorted(entry))
-    return (entry[0],) if kind == "wrappers" or kind in CENSUS_COUNTS else tuple(entry)
+    """Preserve both ends of a directed pair, including the target of a wrapper."""
+    return tuple(sorted(entry)) if kind == "duplicates" else tuple(entry)
 
 
 def read_exceptions(path: pathlib.Path) -> tuple[list[dict], list[str]]:
-    """The exceptions at `path` (none if it is absent) and a failure for each malformed one: an
-    exception names a set of `CENSUS_SETS` or `CENSUS_COUNTS`, an entry (a non-empty list of
-    strings) and a non-empty reason."""
+    """Read reviewed exceptions, rejecting malformed entries and repeated canonical keys."""
     if not path.exists():
         return [], []
     try:
@@ -1177,16 +1172,23 @@ def read_exceptions(path: pathlib.Path) -> tuple[list[dict], list[str]]:
         return [], [f"{path.name} is not JSON: {e}"]
     if not isinstance(items, list):
         return [], [f"{path.name} must hold a list of exceptions"]
-    good, bad = [], []
+    good, bad, seen = [], [], set()
     for e in items:
+        kind = e.get("set") if isinstance(e, dict) else None
         entry = e.get("entry") if isinstance(e, dict) else None
-        if (isinstance(e, dict) and e.get("set") in CENSUS_SETS | CENSUS_COUNTS
-                and isinstance(entry, list) and entry and all(isinstance(x, str) for x in entry)
+        if not (isinstance(kind, str) and kind in CENSUS_SETS | CENSUS_NAMES
+                and isinstance(entry, list) and len(entry) == (1 if kind in CENSUS_NAMES else 2)
+                and all(isinstance(x, str) and x.strip() for x in entry)
                 and isinstance(e.get("reason"), str) and e["reason"].strip()):
-            good.append(e)
-        else:
             bad.append(f"malformed exception {json.dumps(e, ensure_ascii=False)}: it needs a set, "
-                       f"an entry and a non-empty reason")
+                       "a single name or a pair as appropriate, and a non-empty reason")
+            continue
+        key = (kind, census_key(kind, entry))
+        if key in seen:
+            bad.append(f"duplicate exception key for {kind}: {' '.join(entry)}")
+            continue
+        seen.add(key)
+        good.append(e)
     return good, bad
 
 
@@ -1194,9 +1196,10 @@ def apply_exceptions(current: dict, exceptions: list[dict]) -> tuple[dict, list[
     """The debt of `current` (its sets and counts without the excepted entries), each exception
     used (with its reason) and each exception that matches no current entry."""
     debt = {"counts": dict(current["counts"])}
+    names = {}
     used, matched = [], set()
     reasons = {(e["set"], census_key(e["set"], e["entry"])): e["reason"] for e in exceptions}
-    for kind in [*CENSUS_SETS, *CENSUS_COUNTS]:
+    for kind in [*CENSUS_SETS, *CENSUS_NAMES]:
         entries = current[kind] if kind in CENSUS_SETS else [[n] for n in current["names"][kind]]
         kept = []
         for entry in entries:
@@ -1209,27 +1212,26 @@ def apply_exceptions(current: dict, exceptions: list[dict]) -> tuple[dict, list[
         debt["counts"][kind] = len(kept)
         if kind in CENSUS_SETS:
             debt[kind] = kept
+        else:
+            names[kind] = [entry[0] for entry in kept]
     stale = [f"{kind}: {' '.join(key)}" for kind, key in reasons if (kind, key) not in matched]
-    return debt, used, stale
+    return debt | {"names": names}, used, stale
 
 
 def ratchet(baseline: dict, current: dict) -> tuple[list[str], list[str]]:
-    """The failures of `current` against `baseline` (an entry of a ratcheted set that the baseline
-    lacks, a count above the baseline's) and the notices (each entry resolved, a count below); both
-    in the form `census_sets` returns."""
+    """Report each new and resolved key. A legacy count authorizes no unnamed declarations."""
     failures, notices = [], []
     for kind, label in CENSUS_SETS.items():
         old = {census_key(kind, e) for e in baseline.get(kind, [])}
         new = {census_key(kind, e) for e in current[kind]}
-        join = " imports " if kind == "layering" else " = "
+        join = {"layering": " imports ", "wrappers": " → "}.get(kind, " = ")
         failures += [f"new {label}: {join.join(k)}" for k in sorted(new - old)]
         notices += [f"resolved {label}: {join.join(k)}" for k in sorted(old - new)]
-    for kind, label in CENSUS_COUNTS.items():
-        old, new = baseline.get("counts", {}).get(kind, 0), current["counts"][kind]
-        if new > old:
-            failures.append(f"{new} {label}, above the baseline's {old}")
-        elif new < old:
-            notices.append(f"{new} {label}, below the baseline's {old}")
+    for kind, label in CENSUS_NAMES.items():
+        old = set(baseline.get("names", {}).get(kind, []))
+        new = set(current["names"][kind])
+        failures += [f"new {label}: {name}" for name in sorted(new - old)]
+        notices += [f"resolved {label}: {name}" for name in sorted(old - new)]
     return failures, notices
 
 
@@ -1238,18 +1240,11 @@ def read_baseline(path: pathlib.Path) -> dict:
 
 
 def update_baseline(path: pathlib.Path, current: dict) -> list[str]:
-    """Write `current` to the baseline at `path`, one entry per line, unless the ratchet against the
-    baseline there fails: then nothing is written and the failures are returned."""
+    """Write `current` to the baseline at `path` only if no new key is introduced."""
     if path.exists() and (failures := ratchet(read_baseline(path), current)[0]):
         return failures + ["the baseline only shrinks; remove the new entries instead"]
-    lines = ["{", f' "counts": {json.dumps(current["counts"])},']
-    for i, kind in enumerate(CENSUS_SETS):
-        entries = [json.dumps(e, ensure_ascii=False) for e in current[kind]]
-        end = "]" + ("," if i + 1 < len(CENSUS_SETS) else "")
-        lines += ([f' "{kind}": [', *(f"  {e}," for e in entries[:-1]), f"  {entries[-1]}",
-                   f" {end}"] if entries else [f' "{kind}": [{end}'])
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines + ["}"]) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return []
 
 

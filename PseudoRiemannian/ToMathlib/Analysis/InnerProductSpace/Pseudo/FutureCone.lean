@@ -181,8 +181,8 @@ theorem exists_isNull_inner_nonpos_of_ne_smul (hE : coindex E = 1) (ht : IsTimel
   · simp only [pseudoInner_add_left, real_pseudoInner_smul_left, h0', add_zero]
     nlinarith [mul_pos hμ hc]
 
-/-- **The open cone is the strict dual of the null cone**, the separation used by Haag duality:
-in a Lorentz vector space of dimension at least `2`, a vector outside the open future cone pairs
+/-- **The open cone is the strict dual of the null cone**, used for causal completeness.
+In a Lorentz vector space of dimension at least `2`, a vector outside the open future cone pairs
 non-positively with a future null vector. In dimension `1` there is no null vector. -/
 theorem exists_isNull_inner_nonpos (hE : coindex E = 1) (ht : IsTimelike t)
     (hdim : 2 ≤ finrank ℝ E) (hw : ¬ IsFutureTimelike t w) :

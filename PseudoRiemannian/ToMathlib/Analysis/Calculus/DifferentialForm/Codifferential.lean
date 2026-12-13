@@ -582,18 +582,7 @@ theorem fderiv_hodgeStar_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace �
     (o : Orientation ℝ E (Fin (finrank ℝ E))) {k l : ℕ} (hkl : l + k = finrank ℝ E)
     (ω : G → E [⋀^Fin k]→L[ℝ] F) (x : G) :
     fderiv ℝ (fun y ↦ hodgeStar o hkl (ω y)) x = hodgeStar o hkl ∘L fderiv ℝ ω x := by
-  have hlk : k + l = finrank ℝ E := (Nat.add_comm k l).trans hkl
-  have hc : (-1 : ℝ) ^ (k * l + index E) * (-1) ^ (k * l + index E) = 1 := by
-    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  let e : (E [⋀^Fin k]→L[ℝ] F) ≃L[ℝ] E [⋀^Fin l]→L[ℝ] F :=
-    .equivOfInverse (hodgeStar o hkl) ((-1 : ℝ) ^ (k * l + index E) • hodgeStar o hlk)
-      (fun β ↦ by
-        rw [_root_.smul_apply, hodgeStar_hodgeStar o hkl hlk, smul_smul, hc,
-          one_smul])
-      (fun γ ↦ by
-        rw [_root_.smul_apply, map_smul, hodgeStar_hodgeStar o hlk hkl, smul_smul,
-          Nat.mul_comm l k, hc, one_smul])
-  exact e.comp_fderiv (f := ω) (x := x)
+  exact (hodgeStarEquiv o hkl (F := F)).comp_fderiv (f := ω) (x := x)
 
 /-- The Hodge star commutes with differentiation within a set at a point of unique
 differentiability. -/
@@ -602,31 +591,21 @@ theorem fderivWithin_hodgeStar_comp {G : Type*} [NormedAddCommGroup G] [NormedSp
     (ω : G → E [⋀^Fin k]→L[ℝ] F) {s : Set G} {x : G} (hs : UniqueDiffWithinAt ℝ s x) :
     fderivWithin ℝ (fun y ↦ hodgeStar o hkl (ω y)) s x =
       hodgeStar o hkl ∘L fderivWithin ℝ ω s x := by
-  have hlk : k + l = finrank ℝ E := (Nat.add_comm k l).trans hkl
-  have hc : (-1 : ℝ) ^ (k * l + index E) * (-1) ^ (k * l + index E) = 1 := by
-    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  let e : (E [⋀^Fin k]→L[ℝ] F) ≃L[ℝ] E [⋀^Fin l]→L[ℝ] F :=
-    .equivOfInverse (hodgeStar o hkl) ((-1 : ℝ) ^ (k * l + index E) • hodgeStar o hlk)
-      (fun β ↦ by
-        rw [_root_.smul_apply, hodgeStar_hodgeStar o hkl hlk, smul_smul, hc,
-          one_smul])
-      (fun γ ↦ by
-        rw [_root_.smul_apply, map_smul, hodgeStar_hodgeStar o hlk hkl, smul_smul,
-          Nat.mul_comm l k, hc, one_smul])
-  exact e.comp_fderivWithin (f := ω) hs
+  exact (hodgeStarEquiv o hkl (F := F)).comp_fderivWithin (f := ω) hs
 
 /-- **`⋆d⋆` at a point**: for a linear map `L` into `(n+1)`-forms, the Hodge dual of the
 alternatization of `⋆ ∘ L` is `(-1)^(p(n+2)+s)` times the metric contraction
 `g^{ab} ι_{eₐ} L(e_b)` (`traceCurryLeft`), `s` the index. It is `ι_v ⋆ = (-1)^p ⋆(v♭ ∧ ·)`
 (`ContinuousAlternatingMap.curryLeft_hodgeStar`) summed over a basis, with `⋆⋆` undone. -/
 theorem hodgeStar_alternatizeUncurryFin_hodgeStar_comp (o : Orientation ℝ E (Fin (finrank ℝ E)))
-    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E) (h₂ : n + (p + 1) = finrank ℝ E)
+    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E)
     (L : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
-    hodgeStar o h₂ (alternatizeUncurryFin (hodgeStar o h₁ ∘L L)) =
+    hodgeStar o (l := n) (by omega) (alternatizeUncurryFin (hodgeStar o h₁ ∘L L)) =
       (-1 : ℝ) ^ (p * (n + 2) + index E) • traceCurryLeft L := by
   set b := Module.finBasis ℝ E
   set d := metricForm.dualBasis (V := E) toBilinForm_nondegenerate b with hd
-  have h₃ : n + 1 + p = finrank ℝ E := (Nat.add_comm (n + 1) p).trans h₁
+  have h₂ : n + (p + 1) = finrank ℝ E := by omega
+  have h₃ : n + 1 + p = finrank ℝ E := by omega
   have hcoord (i : Fin (finrank ℝ E)) (u : E) : flatEquiv ℝ E (d i) u = b.repr u i := by
     have h : ((flatEquiv ℝ E (d i) : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ) = b.coord i := b.ext fun j ↦ by
       rw [ContinuousLinearMap.coe_coe, flatEquiv_apply, ← metricForm_apply, hd,
@@ -643,8 +622,8 @@ theorem hodgeStar_alternatizeUncurryFin_hodgeStar_comp (o : Orientation ℝ E (F
   have hterm (i : Fin (finrank ℝ E)) : hodgeStar o h₂ (alternatizeUncurryFin
       ((flatEquiv ℝ E (d i)).smulRight (hodgeStar o h₁ (L (b i))))) =
         (-1 : ℝ) ^ p • (-1 : ℝ) ^ ((n + 1) * p + index E) • (L (b i)).curryLeft (d i) := by
-    have h := curryLeft_hodgeStar o h₃ h₂ (hodgeStar o h₁ (L (b i))) (d i)
-    rw [hodgeStar_hodgeStar o h₁ h₃, curryLeft_smul, _root_.smul_apply] at h
+    have h := curryLeft_hodgeStar o h₃ (hodgeStar o h₁ (L (b i))) (d i)
+    rw [hodgeStar_hodgeStar o h₁, curryLeft_smul, _root_.smul_apply] at h
     rw [h, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul]
   rw [hL, ← alternatizeUncurryFinCLM_apply, _root_.map_sum, _root_.map_sum, traceCurryLeft_eq_sum b,
     ← hd,
@@ -658,30 +637,30 @@ space of dimension `m = p + n + 1` and index `s`,
 `δω = (-1)^(m(n+2)+1+s) ⋆d⋆ω`. No regularity is assumed: both sides are read through `fderiv`.
 The sign is the Riemannian `(-1)^(m(n+2)+1)` (for `n + 1`-forms) times `(-1)^s`. -/
 theorem codifferential_eq_hodgeStar_extDeriv_hodgeStar (o : Orientation ℝ E (Fin (finrank ℝ E)))
-    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E) (h₂ : n + (p + 1) = finrank ℝ E)
+    {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E)
     (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) (x : E) :
     codifferential ω x = (-1 : ℝ) ^ (finrank ℝ E * (n + 2) + 1 + index E) •
-      hodgeStar o h₂ (extDeriv (fun y ↦ hodgeStar o h₁ (ω y)) x) := by
+      hodgeStar o (l := n) (by omega) (extDeriv (fun y ↦ hodgeStar o h₁ (ω y)) x) := by
   have hodd : Odd (finrank ℝ E * (n + 2) + 1 + index E + (p * (n + 2) + index E)) := by
     rw [← h₁, (by ring : (p + (n + 1)) * (n + 2) + 1 + index E + (p * (n + 2) + index E) =
       (n + 1) * (n + 1 + 1) + 1 + 2 * (p * (n + 2) + index E))]
     exact (Nat.even_mul_succ_self (n + 1)).add_one.add_even (even_two_mul _)
-  rw [extDeriv, fderiv_hodgeStar_comp, hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁ h₂,
+  rw [extDeriv, fderiv_hodgeStar_comp, hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁,
     smul_smul, ← pow_add, hodd.neg_one_pow, neg_one_smul, codifferential_def]
 
 /-- **The codifferential within a set is `±⋆d⋆`**, at a point of unique differentiability. -/
 theorem codifferentialWithin_eq_hodgeStar_extDerivWithin_hodgeStar
     (o : Orientation ℝ E (Fin (finrank ℝ E))) {n p : ℕ} (h₁ : p + (n + 1) = finrank ℝ E)
-    (h₂ : n + (p + 1) = finrank ℝ E) (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) {s : Set E} {x : E}
+    (ω : E → E [⋀^Fin (n + 1)]→L[ℝ] F) {s : Set E} {x : E}
     (hs : UniqueDiffWithinAt ℝ s x) :
     codifferentialWithin ω s x = (-1 : ℝ) ^ (finrank ℝ E * (n + 2) + 1 + index E) •
-      hodgeStar o h₂ (extDerivWithin (fun y ↦ hodgeStar o h₁ (ω y)) s x) := by
+      hodgeStar o (l := n) (by omega) (extDerivWithin (fun y ↦ hodgeStar o h₁ (ω y)) s x) := by
   have hodd : Odd (finrank ℝ E * (n + 2) + 1 + index E + (p * (n + 2) + index E)) := by
     rw [← h₁, (by ring : (p + (n + 1)) * (n + 2) + 1 + index E + (p * (n + 2) + index E) =
       (n + 1) * (n + 1 + 1) + 1 + 2 * (p * (n + 2) + index E))]
     exact (Nat.even_mul_succ_self (n + 1)).add_one.add_even (even_two_mul _)
   rw [extDerivWithin, fderivWithin_hodgeStar_comp o h₁ ω hs,
-    hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁ h₂, smul_smul, ← pow_add,
+    hodgeStar_alternatizeUncurryFin_hodgeStar_comp o h₁, smul_smul, ← pow_add,
     hodd.neg_one_pow, neg_one_smul, codifferentialWithin_def]
 
 end HodgeStar

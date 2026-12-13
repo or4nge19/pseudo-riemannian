@@ -5,6 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
+public import Mathlib.LinearAlgebra.Ray
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoint
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Reflection
@@ -23,10 +25,10 @@ The **mass shell** `H_m = {p | ⟪p, p⟫ = m², 0 < ⟪p, t⟫}` is preserved b
 group, and for `m ≠ 0` the group acts transitively on it: the product of the reflections in `p^⊥`
 and in `(p + q)^⊥` is a proper orthochronous isometry mapping `p` to `q`. For `m = 0`, `H_0` is
 the future light cone without its vertex, and the group acts transitively on it in dimension at
-least `3`: the reflection in `(p - q)^⊥` maps `p` to `q` when `⟪p, q⟫ ≠ 0`, a reflection in a
-spacelike hyperplane containing `q` restores the determinant, and orthogonal future null vectors
-are connected through a third one. In dimension `2` the light cone has two orbits, the two null
-rays (`Counterexample.MassShell`), and in dimension `1` it is empty.
+least `3`. When `⟪p, q⟫ ≠ 0`, reflection in `(p - q)^⊥` maps `p` to `q`. Choose a spacelike
+normal `s ≠ 0` in the null hyperplane `q^⊥`. Reflection in `s^⊥` fixes `q` and restores the
+determinant. A boost connects vectors on the same ray. In dimension `2` the future light cone
+has two orbits, the two null rays. In dimension `1` it is empty.
 
 The reflection in the hyperplane `u^⊥` of a non-null `u` is Mathlib's `Module.reflection` of `u`
 and `2 ⟪u, ·⟫ / ⟪u, u⟫`, with no new definition; it is an isometry of determinant `-1`
@@ -43,6 +45,8 @@ and `2 ⟪u, ·⟫ / ⟪u, u⟫`, with no new definition; it is an isometry of d
 
 * `PseudoInnerProductSpace.mem_isometryGroup_iff_isOrthogonal`: the bridge to Mathlib's orthogonal
   maps of a bilinear form.
+* `PseudoInnerProductSpace.isometryGroupEquiv` identifies the subgroup with the self-isometries
+  of the metric in Mathlib's `LinearMap.BilinForm.IsometryEquiv`.
 * `PseudoInnerProductSpace.mem_properOrthochronousGroup_iff`: isometry, determinant `1`,
   `0 < ⟪f t, t⟫`.
 * `PseudoInnerProductSpace.reflection_pseudoInnerSL_apply`,
@@ -50,6 +54,10 @@ and `2 ⟪u, ·⟫ / ⟪u, u⟫`, with no new definition; it is an isometry of d
 * `PseudoInnerProductSpace.mapsTo_massShell`: the proper orthochronous group preserves `H_m`.
 * `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq`: **transitivity on the
   mass shells** `H_m`, `m ≠ 0`.
+* `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_smul` gives the boost
+  diagonal in any null pair, acting trivially on the common orthogonal space.
+* `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay` and
+  `PseudoInnerProductSpace.exists_two_null_rays` classify the two orbits in a Lorentz plane.
 * `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_of_massShell_zero`:
   **transitivity on the future light cone** in dimension at least `3`.
 * `PseudoInnerProductSpace.exists_mem_properOrthochronousGroup_apply_eq_of_ne`: transitivity on
@@ -109,6 +117,29 @@ theorem pseudoInner_map_map (hf : f ∈ isometryGroup E) (v w : E) :
 theorem mem_isometryGroup_iff_isOrthogonal :
     f ∈ isometryGroup E ↔ (pseudoInnerSL (𝕜 := ℝ) (E := E)).toBilinForm.IsOrthogonal f :=
   isOrthogonal_toBilinForm_iff.symm
+
+variable (E) in
+/-- The isometry subgroup and Mathlib's bundled self-isometries of the metric have the same
+underlying linear equivalences, in every signature and dimension. -/
+def isometryGroupEquiv :
+    isometryGroup E ≃ (metricForm (V := E)).IsometryEquiv (metricForm (V := E)) where
+  toFun f := ⟨f.val, f.property⟩
+  invFun f := ⟨f.toLinearEquiv, f.map_app'⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- Passing to the bundled isometry preserves the underlying linear equivalence. -/
+@[simp]
+theorem isometryGroupEquiv_toLinearEquiv (f : isometryGroup E) :
+    (isometryGroupEquiv E f).toLinearEquiv = f.val :=
+  rfl
+
+/-- Forgetting the bundled isometry gives its original linear equivalence. -/
+@[simp]
+theorem isometryGroupEquiv_symm_val
+    (f : (metricForm (V := E)).IsometryEquiv (metricForm (V := E))) :
+    ((isometryGroupEquiv E).symm f).val = f.toLinearEquiv :=
+  rfl
 
 /-- The point reflection `v ↦ -v` is an isometry. -/
 theorem neg_mem_isometryGroup : LinearEquiv.neg ℝ ∈ isometryGroup E := fun v w ↦ by
@@ -344,50 +375,58 @@ theorem exists_ne_zero_pseudoInner_eq_zero [FiniteDimensional ℝ E] (hdim : 3 �
   exact ⟨s, hs0, congrArg Prod.fst (LinearMap.mem_ker.1 hs),
     congrArg Prod.snd (LinearMap.mem_ker.1 hs)⟩
 
-/-- Two future null vectors with `⟪p, q⟫ ≠ 0` lie in one orbit of the proper orthochronous group
-in dimension at least `3`: the reflection in `(p - q)^⊥` maps `p` to `q`, and the reflection in
-`s^⊥`, `s ≠ 0` orthogonal to `t` and `q`, fixes `q` and restores the determinant. -/
-theorem exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero (hE : coindex E = 1)
-    (ht : IsTimelike t) (hdim : 3 ≤ finrank ℝ E) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
-    (hpq : pseudoInner ℝ p q ≠ 0) : ∃ f ∈ properOrthochronousGroup t, f p = q := by
-  have := finiteDimensional_of_coindex_eq_one hE
-  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
-  have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
+/-- Reflection in `(p - q)ᗮ` exchanges nonorthogonal isotropic vectors and fixes their common
+orthogonal space pointwise. -/
+theorem exists_mem_isometryGroup_swap_of_isotropic_pair [FiniteDimensional ℝ E]
+    (hp0 : pseudoInner ℝ p p = 0) (hq0 : pseudoInner ℝ q q = 0) (hpq : pseudoInner ℝ p q ≠ 0) :
+    ∃ f ∈ isometryGroup E, LinearEquiv.det f = -1 ∧ f p = q ∧ f q = p ∧
+      ∀ v, pseudoInner ℝ p v = 0 → pseudoInner ℝ q v = 0 → f v = v := by
   have hu : pseudoInner ℝ (p - q) (p - q) ≠ 0 := by
     rw [pseudoInner_sub_left, pseudoInner_sub_right, pseudoInner_sub_right, hp0, hq0,
       real_pseudoInner_comm p q]
     intro h
     exact hpq (by linarith)
-  obtain ⟨s, hs0, hts, hqs⟩ := exists_ne_zero_pseudoInner_eq_zero hdim t q
-  have hs : pseudoInner ℝ s s ≠ 0 := (inner_self_neg_of_inner_eq_zero hE ht hts hs0).ne
-  have hfp : (Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) *
-      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu)) p = q := by
-    rw [mul_apply_eq_comp, reflection_pseudoInnerSL_apply hu, reflection_pseudoInnerSL_apply hs]
+  have hfp : Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) p = q := by
     have hc : 2 * pseudoInner ℝ (p - q) p / pseudoInner ℝ (p - q) (p - q) = 1 := by
       rw [div_eq_one_iff_eq hu]
       simp only [pseudoInner_sub_left, pseudoInner_sub_right, hp0, hq0, real_pseudoInner_comm p q]
       ring
-    rw [hc, one_smul, sub_sub_cancel, real_pseudoInner_comm, hqs, mul_zero, zero_div, zero_smul,
-      sub_zero]
-  have hiso : Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) *
-      Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu) ∈ isometryGroup E :=
-    mul_mem (reflection_pseudoInnerSL_mem_isometryGroup hs)
-      (reflection_pseudoInnerSL_mem_isometryGroup hu)
-  refine ⟨_, (mem_properOrthochronousGroup_iff hE ht).2 ⟨hiso, ?_, ?_⟩, hfp⟩
-  · rw [map_mul, Module.linearEquiv_det_reflection, Module.linearEquiv_det_reflection,
-      neg_one_mul, neg_neg]
-  · exact pseudoInner_apply_self_pos hE ht hiso (IsFutureCausal.of_mem_massShell hp)
-      (by rw [hfp]; exact IsFutureCausal.of_mem_massShell hq)
+    rw [reflection_pseudoInnerSL_apply hu, hc, one_smul, sub_sub_cancel]
+  refine ⟨_, reflection_pseudoInnerSL_mem_isometryGroup hu, Module.linearEquiv_det_reflection _,
+    hfp, ?_, fun v hpv hqv ↦ reflection_pseudoInnerSL_of_pseudoInner_eq_zero hu ?_⟩
+  · exact (congrArg (Module.reflection (two_div_smul_pseudoInnerSL_apply_self hu)) hfp).symm.trans
+      (Module.involutive_reflection _ p)
+  · rw [pseudoInner_sub_left, hpv, hqv, sub_self]
 
-/-- **Transitivity on the future light cone** in dimension at least `3`. Two orthogonal future null
-vectors `p`, `q` are both non-orthogonal to the future null vector `r = (2 ⟪p, t⟫ / ⟪t, t⟫) t - p`,
-through which they are connected. -/
-theorem exists_mem_properOrthochronousGroup_apply_eq_of_massShell_zero (hE : coindex E = 1)
-    (ht : IsTimelike t) (hdim : 3 ≤ finrank ℝ E) (hp : p ∈ massShell t 0)
-    (hq : q ∈ massShell t 0) : ∃ f ∈ properOrthochronousGroup t, f p = q := by
-  by_cases hpq : pseudoInner ℝ p q = 0
-  swap
-  · exact exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero hE ht hdim hp hq hpq
+/-- **Null-coordinate boost**. On the null pair `p, q` the matrix is `diag(a, a⁻¹)`, for
+`a > 0`. The two reflections exchange `p` with `q` and then `q` with `a • p`. -/
+theorem exists_mem_properOrthochronousGroup_apply_eq_smul (hE : coindex E = 1)
+    (ht : IsTimelike t) (hp : p ∈ massShell t 0) (hq : pseudoInner ℝ q q = 0)
+    (hpq : pseudoInner ℝ p q ≠ 0) {a : ℝ} (ha : 0 < a) :
+    ∃ f ∈ properOrthochronousGroup t, f p = a • p ∧ f q = a⁻¹ • q ∧
+      ∀ v, pseudoInner ℝ p v = 0 → pseudoInner ℝ q v = 0 → f v = v := by
+  have := finiteDimensional_of_coindex_eq_one hE
+  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
+  obtain ⟨f, hf, df, fp, fq, fv⟩ := exists_mem_isometryGroup_swap_of_isotropic_pair hp0 hq hpq
+  have hap : pseudoInner ℝ (a • p) (a • p) = 0 := by rw [pseudoInner_smul_self, hp0, mul_zero]
+  have haq : pseudoInner ℝ (a • p) q ≠ 0 := by
+    rw [real_pseudoInner_smul_left]
+    exact mul_ne_zero ha.ne' hpq
+  obtain ⟨g, hg, dg, gp, gq, gv⟩ := exists_mem_isometryGroup_swap_of_isotropic_pair hap hq haq
+  have hfp : (g * f) p = a • p := by rw [mul_apply_eq_comp, fp, gq]
+  have hiso : g * f ∈ isometryGroup E := mul_mem hg hf
+  have hpc := IsFutureCausal.of_mem_massShell hp
+  refine ⟨_, (mem_properOrthochronousGroup_iff hE ht).2 ⟨hiso, ?_, ?_⟩, hfp, ?_, ?_⟩
+  · rw [map_mul, dg, df, neg_one_mul, neg_neg]
+  · exact pseudoInner_apply_self_pos hE ht hiso hpc (by rw [hfp]; exact hpc.smul ha)
+  · rw [mul_apply_eq_comp, fq, ← gp, map_smul, inv_smul_smul₀ ha.ne']
+  · intro v hpv hqv
+    rw [mul_apply_eq_comp, fv v hpv hqv, gv v _ hqv]
+    rw [real_pseudoInner_smul_left, hpv, mul_zero]
+
+/-- The opposite spatial direction at the same energy gives a transverse future null vector. -/
+theorem exists_mem_massShell_zero_pseudoInner_ne_zero (ht : IsTimelike t)
+    (hp : p ∈ massShell t 0) : ∃ q ∈ massShell t 0, pseudoInner ℝ p q ≠ 0 := by
   have hc : 0 < pseudoInner ℝ t t := ht
   have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
   have hpt : 0 < pseudoInner ℝ p t := hp.2
@@ -407,14 +446,129 @@ theorem exists_mem_properOrthochronousGroup_apply_eq_of_massShell_zero (hE : coi
   have hpr : pseudoInner ℝ p r ≠ 0 := by
     rw [hr, pseudoInner_sub_right, pseudoInner_smul_right, hp0, sub_zero]
     exact (mul_pos hk hpt).ne'
-  have hrq : pseudoInner ℝ r q ≠ 0 := by
-    rw [hr, pseudoInner_sub_left, real_pseudoInner_smul_left, hpq, sub_zero]
-    exact (mul_pos hk (by rw [real_pseudoInner_comm]; exact hq.2)).ne'
-  obtain ⟨f, hf, hfp⟩ :=
-    exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero hE ht hdim hp hrm hpr
-  obtain ⟨g, hg, hgr⟩ :=
-    exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero hE ht hdim hrm hq hrq
-  exact ⟨g * f, mul_mem hg hf, by rw [mul_apply_eq_comp, hfp, hgr]⟩
+  exact ⟨r, hrm, hpr⟩
+
+/-- Two future null vectors are orthogonal exactly when they lie on the same ray. -/
+theorem sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero (hE : coindex E = 1)
+    (ht : IsTimelike t) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0) :
+    SameRay ℝ p q ↔ pseudoInner ℝ p q = 0 := by
+  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
+  have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
+  constructor
+  · intro h
+    obtain ⟨a, -, rfl⟩ := h.exists_pos_left (IsFutureCausal.of_mem_massShell hp).ne_zero
+      (IsFutureCausal.of_mem_massShell hq).ne_zero
+    rw [pseudoInner_smul_right, hp0, mul_zero]
+  intro hpq
+  set a := pseudoInner ℝ q t / pseudoInner ℝ p t with ha
+  have horth : pseudoInner ℝ t (q - a • p) = 0 := by
+    rw [real_pseudoInner_comm, pseudoInner_sub_left, real_pseudoInner_smul_left,
+      ha, div_mul_cancel₀ _ hp.2.ne', sub_self]
+  have heq : q = a • p := by
+    by_contra h
+    have hneg := inner_self_neg_of_inner_eq_zero hE ht horth (sub_ne_zero.mpr h)
+    simp only [pseudoInner_sub_left, pseudoInner_sub_right, real_pseudoInner_smul_left,
+      pseudoInner_smul_right, real_pseudoInner_comm p q, hpq, hp0, hq0, mul_zero, sub_zero,
+      lt_self_iff_false] at hneg
+  rw [heq]
+  exact SameRay.sameRay_pos_smul_right p (div_pos hq.2 hp.2)
+
+/-- The proper orthochronous group acts transitively along each future null ray in every
+dimension. -/
+theorem exists_mem_properOrthochronousGroup_apply_eq_of_sameRay (hE : coindex E = 1)
+    (ht : IsTimelike t) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0) (h : SameRay ℝ p q) :
+    ∃ f ∈ properOrthochronousGroup t, f p = q := by
+  obtain ⟨a, ha, rfl⟩ := h.exists_pos_left (IsFutureCausal.of_mem_massShell hp).ne_zero
+    (IsFutureCausal.of_mem_massShell hq).ne_zero
+  obtain ⟨r, hr, hpr⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hp
+  obtain ⟨f, hf, hfp, -⟩ := exists_mem_properOrthochronousGroup_apply_eq_smul hE ht hp
+    (by simpa using hr.1) hpr ha
+  exact ⟨f, hf, hfp⟩
+
+/-- Two future null vectors with `⟪p, q⟫ ≠ 0` lie in one orbit of the proper orthochronous group
+in dimension at least `3`: the reflection in `(p - q)^⊥` maps `p` to `q`, and the reflection in
+`s^⊥`, `s ≠ 0` orthogonal to `t` and `q`, fixes `q` and restores the determinant. -/
+theorem exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero (hE : coindex E = 1)
+    (ht : IsTimelike t) (hdim : 3 ≤ finrank ℝ E) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
+    (hpq : pseudoInner ℝ p q ≠ 0) : ∃ f ∈ properOrthochronousGroup t, f p = q := by
+  have := finiteDimensional_of_coindex_eq_one hE
+  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
+  have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
+  obtain ⟨f, hf, df, hfp, -⟩ := exists_mem_isometryGroup_swap_of_isotropic_pair hp0 hq0 hpq
+  obtain ⟨s, hs0, hts, hqs⟩ := exists_ne_zero_pseudoInner_eq_zero hdim t q
+  have hs : pseudoInner ℝ s s ≠ 0 := (inner_self_neg_of_inner_eq_zero hE ht hts hs0).ne
+  have hgf : (Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) * f) p = q := by
+    rw [mul_apply_eq_comp, hfp, reflection_pseudoInnerSL_of_pseudoInner_eq_zero hs]
+    rwa [real_pseudoInner_comm]
+  have hiso : Module.reflection (two_div_smul_pseudoInnerSL_apply_self hs) * f ∈ isometryGroup E :=
+    mul_mem (reflection_pseudoInnerSL_mem_isometryGroup hs) hf
+  refine ⟨_, (mem_properOrthochronousGroup_iff hE ht).2 ⟨hiso, ?_, ?_⟩, hgf⟩
+  · rw [map_mul, Module.linearEquiv_det_reflection, df, neg_one_mul, neg_neg]
+  · exact pseudoInner_apply_self_pos hE ht hiso (IsFutureCausal.of_mem_massShell hp)
+      (by rw [hgf]; exact IsFutureCausal.of_mem_massShell hq)
+
+/-- **Transitivity on the future light cone** in dimension at least three. Boosts act along
+each ray, and two reflections connect distinct rays. -/
+theorem exists_mem_properOrthochronousGroup_apply_eq_of_massShell_zero (hE : coindex E = 1)
+    (ht : IsTimelike t) (hdim : 3 ≤ finrank ℝ E) (hp : p ∈ massShell t 0)
+    (hq : q ∈ massShell t 0) : ∃ f ∈ properOrthochronousGroup t, f p = q := by
+  by_cases hpq : pseudoInner ℝ p q = 0
+  · exact exists_mem_properOrthochronousGroup_apply_eq_of_sameRay hE ht hp hq
+      ((sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hq).2 hpq)
+  · exact exists_mem_properOrthochronousGroup_apply_eq_of_pseudoInner_ne_zero hE ht hdim hp hq hpq
+
+/-- **The orbits in a Lorentz plane are exactly the future null rays.** In a null basis
+`(p, q)`, an isometry taking `p` to `q` has first column `(0, 1)`. Preservation of the pairing
+forces the first entry of the second column to be `1`, hence the determinant is `-1`. -/
+theorem exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay (hE : coindex E = 1)
+    (ht : IsTimelike t) (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0)
+    (hq : q ∈ massShell t 0) :
+    (∃ f ∈ properOrthochronousGroup t, f p = q) ↔ SameRay ℝ p q := by
+  refine ⟨?_, exists_mem_properOrthochronousGroup_apply_eq_of_sameRay hE ht hp hq⟩
+  rintro ⟨f, hf, hfp⟩
+  rw [sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hq]
+  by_contra hpq
+  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
+  have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
+  obtain ⟨b, hb⟩ := exists_basis_of_isotropic_pair hdim hp0 hq0 hpq
+  obtain ⟨hiso, hd, -⟩ := (mem_properOrthochronousGroup_iff hE ht).1 hf
+  have hb₀ : b 0 = p := by simp [hb]
+  have hb₁ : b 1 = q := by simp [hb]
+  have hcol : b.repr (f q) 0 = 1 := by
+    have h := pseudoInner_map_map hiso p q
+    rw [hfp, ← b.sum_repr (f q), Fin.sum_univ_two, hb₀, hb₁, pseudoInner_add_right,
+      pseudoInner_smul_right, pseudoInner_smul_right, hq0, mul_zero, add_zero,
+      real_pseudoInner_comm p q] at h
+    exact mul_right_cancel₀ hpq (h.trans (one_mul _).symm)
+  have hdet := congrArg Units.val hd
+  rw [LinearEquiv.coe_det, ← LinearMap.det_toMatrix b, Matrix.det_fin_two, Units.val_one] at hdet
+  have hqrepr : b.repr q = Finsupp.single 1 1 := hb₁ ▸ b.repr_self 1
+  norm_num [LinearMap.toMatrix_apply, hb₀, hb₁, hfp, hcol, hqrepr, Finsupp.single_apply] at hdet
+
+/-- In a Lorentz plane two distinct future null rays exhaust the massless shell. -/
+theorem exists_two_null_rays (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) :
+    ∃ p ∈ massShell t 0, ∃ q ∈ massShell t 0, ¬ SameRay ℝ p q ∧
+      ∀ z ∈ massShell t 0, SameRay ℝ p z ∨ SameRay ℝ q z := by
+  obtain ⟨p, hp, hp0, -⟩ := exists_isNull_inner_nonpos hE ht hdim.ge
+    (not_isFutureTimelike_zero (t := t))
+  have hpm : p ∈ massShell t 0 := ⟨by simpa using hp0, hp.2⟩
+  obtain ⟨q, hq, hpq⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hpm
+  have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
+  obtain ⟨b, hb⟩ := exists_basis_of_isotropic_pair hdim hp0 hq0 hpq
+  refine ⟨p, hpm, q, hq, fun h ↦ hpq
+    ((sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hpm hq).1 h), fun z hz ↦ ?_⟩
+  rw [sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hpm hz,
+    sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hq hz]
+  have he : b.repr z 0 • p + b.repr z 1 • q = z := by
+    simpa only [Fin.sum_univ_two, hb, Matrix.cons_val_zero, Matrix.cons_val_one] using b.sum_repr z
+  have hz0 : pseudoInner ℝ z z = 0 := by simpa using hz.1
+  rw [← he] at hz0 ⊢
+  simp only [pseudoInner_add_left, pseudoInner_add_right, real_pseudoInner_smul_left,
+    pseudoInner_smul_right, hp0, hq0, real_pseudoInner_comm p q, mul_zero, add_zero, zero_add]
+    at hz0 ⊢
+  have h : b.repr z 0 * b.repr z 1 * pseudoInner ℝ p q = 0 := by linarith
+  rcases mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hpq) with h | h <;> simp [h]
 
 /-- **Transitivity on every mass shell.** The proper orthochronous group acts transitively on
 `H_m` whenever `m ≠ 0` or `finrank E ≠ 2`. The hypothesis is forced: in `ℝ^{1, 1}` the two future

@@ -371,9 +371,11 @@ open LinearMap.BilinForm
 variable (B : LinearMap.BilinForm R M) (hB : Bijective B) (vol : ⋀[R]^(finrank R M) M ≃ₗ[R] R)
 
 /-- The wedge pairing moves a vector across the left factor with the sign `(-1)^j`. -/
-theorem wedgePairing_ιMul {j k : ℕ} (h : j + (k + 1) = finrank R M) (h' : j + 1 + k = finrank R M)
+theorem wedgePairing_ιMul {j k : ℕ} (h : j + (k + 1) = finrank R M)
     (v : M) (x : ⋀[R]^j M) (z : ⋀[R]^k M) :
-    wedgePairing vol h x (ιMul R k v z) = (-1 : R) ^ j * wedgePairing vol h' (ιMul R j v x) z := by
+    wedgePairing vol h x (ιMul R k v z) =
+      (-1 : R) ^ j * wedgePairing vol (by omega) (ιMul R j v x) z := by
+  have h' : j + 1 + k = finrank R M := by omega
   have hcoe : (wedge R M j (k + 1) x (ιMul R k v z) : ExteriorAlgebra R M) =
       (((-1 : R) ^ j • wedge R M (j + 1) k (ιMul R j v x) z : ⋀[R]^(j + 1 + k) M) :
         ExteriorAlgebra R M) := by
@@ -391,12 +393,12 @@ variable [Module.Finite R M] [Module.Free R M]
 `ι_{Bᵀ v} (★x) = (-1)^j ★(v ∧ x)` for `x` of degree `j`, for any bijective bilinear form `B` and
 any volume. -/
 theorem contractLeft_hodgeStar {j k : ℕ} (h : j + (k + 1) = finrank R M)
-    (h' : j + 1 + k = finrank R M) (v : M) (x : ⋀[R]^j M) :
+    (v : M) (x : ⋀[R]^j M) :
     contractLeft k (B.flip v) (hodgeStar B hB vol h x) =
-      (-1 : R) ^ j • hodgeStar B hB vol h' (ιMul R j v x) := by
+      (-1 : R) ^ j • hodgeStar B hB vol (l := k) (by omega) (ιMul R j v x) := by
   refine (B.bijective_exteriorPower k hB).injective (LinearMap.ext fun z ↦ ?_)
   rw [exteriorPower_contractLeft_apply, exteriorPower_hodgeStar_eq_wedgePairing, map_smul,
-    LinearMap.smul_apply, exteriorPower_hodgeStar_eq_wedgePairing, wedgePairing_ιMul vol h h',
+    LinearMap.smul_apply, exteriorPower_hodgeStar_eq_wedgePairing, wedgePairing_ιMul vol h,
     smul_eq_mul]
 
 end exteriorPower

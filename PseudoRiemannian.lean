@@ -48,6 +48,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Analytic.PolynomialOnLines
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convergence
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Cutoff
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.SmoothApprox
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.CodRestrict
