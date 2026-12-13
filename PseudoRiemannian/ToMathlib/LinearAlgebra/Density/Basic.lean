@@ -512,6 +512,18 @@ section Ordered
 variable {K V W ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [AddCommGroup V]
   [Module K V] [AddCommGroup W] [Module K W] [Fintype ι]
 
+/-- The `|det|` law on frames: a density of an ordered field is `|e.det b|` times its value on a
+basis `e`. -/
+theorem apply_eq_abs_det_smul [DecidableEq ι] (ρ : Module.AbsDensity K V W ι) (e : Basis ι K V)
+    (b : ι → V) : ρ b = |e.det b| • ρ e := by
+  rw [ρ.apply_eq_det_smul e b, MulChar.abs_apply]
+
+omit [Fintype ι] in
+/-- A density is unchanged by a linear endomorphism with `|det L| = 1`. -/
+theorem map_comp_of_abs_det_eq_one (ρ : Module.AbsDensity K V W ι) {L : V →ₗ[K] V}
+    (hL : |LinearMap.det L| = 1) (b : ι → V) : ρ (⇑L ∘ b) = ρ b :=
+  ρ.map_comp_of_apply_det_eq_one (by rw [MulChar.abs_apply, hL]) b
+
 /-- A frame sign is the sign of the determinant against a basis times the frame sign of that
 basis. -/
 theorem _root_.Orientation.frameSign_eq_sign_det_mul [DecidableEq ι] (o : Orientation K V ι)

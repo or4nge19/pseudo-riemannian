@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 
 /-!
 # Expansion of an alternating map along a top-degree one
