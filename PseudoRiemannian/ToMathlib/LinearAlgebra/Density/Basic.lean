@@ -779,6 +779,14 @@ theorem normDensity_eq_zero {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
     {ρ : Module.AbsDensity ℝ V W ι} : ρ.normDensity = 0 ↔ ρ = 0 :=
   ⟨fun h ↦ ext fun b ↦ norm_eq_zero.1 (DFunLike.congr_fun h b), fun h ↦ h ▸ normDensity_zero⟩
 
+/-- The pointwise norm commutes with pullbacks. -/
+theorem normDensity_comap {V' : Type*} [AddCommGroup V'] [Module ℝ V'] [Fintype ι]
+    (f : V' →ₗ[ℝ] V) (ρ : Module.AbsDensity ℝ V W ι) :
+    (comap f ρ).normDensity = comap f ρ.normDensity := by
+  rcases isEmpty_or_nonempty (Basis ι ℝ V') with h | h
+  · exact Subsingleton.elim _ _
+  · exact ext fun b ↦ by rw [normDensity_apply, comap_apply, comap_apply, normDensity_apply]
+
 theorem normDensity_ofBasis [Fintype ι] [DecidableEq ι] (e : Basis ι ℝ V) (w : W) :
     (ofBasis (χ := MulChar.abs ℝ) e w).normDensity = ofBasis e ‖w‖ :=
   ext fun _ ↦ by rw [normDensity_apply, ofBasis_apply, ofBasis_apply, norm_smul,

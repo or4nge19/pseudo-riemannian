@@ -38,7 +38,8 @@ import them.
 * `DifferentialForm.pullback`: the pullback of a form field along a map.
 * `Manifold.IsChartPartition`: countably many chart centres with disjoint pieces, measurable in
   their charts, covering a set up to a set that is Haar-null in every chart.
-* `Manifold.chartDensity`: a density read in a chart, on the chart frame of the model basis.
+* `Manifold.chartDensity`: a density field `ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W
+  (Fin n)` read in a chart, on the chart frame of the model basis.
 * `Manifold.DensityIntegrable`, `Manifold.densityIntegral`: the integral of a density, `0` unless
   integrable.
 * `DifferentialForm.orientedDensity`, `DifferentialForm.twistedExtDeriv`: the density of a top form
@@ -176,14 +177,14 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
 `Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. -/
 def Manifold.chartDensity [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) (x₀ : M) (y : E) : W :=
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
 /-- A density is *integrable* if some chart partition of its support has pieces on which the chart
 densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). -/
 def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : Prop :=
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
     (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
       ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
@@ -197,7 +198,7 @@ open Classical in
 support, `0` unless the density is integrable (Bourbaki, *Variétés* 10.1–10.4). A top form enters
 against an orientation, as `DifferentialForm.orientedDensity`. -/
 def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, (Fin n → TangentSpace I x) → W) : W :=
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : W :=
   if h : Manifold.DensityIntegrable I ρ then
     ∑' x : h.choose.1, ∫ y in (extChartAt I (x : M)).target ∩
       (extChartAt I (x : M)).symm ⁻¹' h.choose.2 x,
@@ -205,14 +206,14 @@ def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
         (Fact.out : finrank ℝ E = n)).addHaar
   else 0
 
-/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`:
-`b ↦ (o x).frameSign b • σ x b` (Bourbaki, *Variétés* 10.4.3). A twisted top form `η` has the
-density `orientedDensity o (η · (o ·))`, the same for every `o`
+/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`, the density
+`b ↦ (o x).frameSign b • σ x b` at every point (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`). A twisted
+top form `η` has the density `orientedDensity o (η · (o ·))`, the same for every `o`
 (`DifferentialForm.orientedDensity_eq_of_odd`). -/
 def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
     (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
-    Π x : M, (Fin n → TangentSpace I x) → W :=
-  fun x b ↦ (o x).frameSign b • σ x b
+    Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
+  fun x ↦ Module.Density.ofOrientation (o x) (σ x).toAlternatingMap
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
