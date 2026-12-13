@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "levi_civita",
+    "einstein_equation",
+    "stokes",
+    "orientable_iff_volume_form",
+    "index_locally_constant"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -86,6 +86,18 @@ at the extraction revision, following the original geometry module imports.
 DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 ```
 
+## Comparator
+
+`Challenge.lean` states the library's capstones over verbatim copies of its definitions, and
+imports only Mathlib; `Solution.lean` proves them from the library; `comparator.json` lists them
+for the [comparator](https://github.com/leanprover/comparator) judge, which runs on Linux. Without
+the judge's sandbox, `scripts/check_comparator.sh` replicates its comparison by name:
+
+```bash
+lake build Challenge Solution
+scripts/check_comparator.sh
+```
+
 ## Layout
 
 | Path | Contents |
