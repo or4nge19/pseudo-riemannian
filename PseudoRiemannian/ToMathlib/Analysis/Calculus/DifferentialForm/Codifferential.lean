@@ -400,6 +400,19 @@ theorem codifferential_const (η : E [⋀^Fin (n + 1)]→L[ℝ] F) :
 theorem codifferential_zero : codifferential (0 : E → E [⋀^Fin (n + 1)]→L[ℝ] F) = 0 :=
   codifferential_const 0
 
+/-- A constant form is coclosed within any set. -/
+@[simp]
+theorem codifferentialWithin_const (η : E [⋀^Fin (n + 1)]→L[ℝ] F) (s : Set E) :
+    codifferentialWithin (fun _ : E ↦ η) s = 0 := by
+  ext1 x
+  rw [codifferentialWithin, fderivWithin_const_apply, traceCurryLeft_zero, neg_zero,
+    Pi.zero_apply]
+
+@[simp]
+theorem codifferentialWithin_zero (s : Set E) :
+    codifferentialWithin (0 : E → E [⋀^Fin (n + 1)]→L[ℝ] F) s = 0 :=
+  codifferentialWithin_const 0 s
+
 theorem Filter.EventuallyEq.codifferentialWithin_eq (hs : ω₁ =ᶠ[𝓝[s] x] ω₂) (hx : ω₁ x = ω₂ x) :
     codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x := by
   rw [codifferentialWithin, codifferentialWithin, hs.fderivWithin_eq hx]
@@ -408,9 +421,33 @@ theorem Filter.EventuallyEq.codifferentialWithin_eq_of_mem (hs : ω₁ =ᶠ[𝓝
     (hx : x ∈ s) : codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
   hs.codifferentialWithin_eq (hs.eq_of_nhdsWithin hx)
 
+theorem Filter.EventuallyEq.codifferentialWithin_eq_of_insert
+    (hs : ω₁ =ᶠ[𝓝[insert x s] x] ω₂) :
+    codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
+  (hs.filter_mono (nhdsWithin_mono _ (subset_insert x s))).codifferentialWithin_eq
+    (mem_of_mem_nhdsWithin (mem_insert x s) hs :)
+
+theorem Filter.EventuallyEq.codifferentialWithin' (hs : ω₁ =ᶠ[𝓝[s] x] ω₂) (ht : t ⊆ s) :
+    codifferentialWithin ω₁ t =ᶠ[𝓝[s] x] codifferentialWithin ω₂ t :=
+  (eventually_eventually_nhdsWithin.2 hs).mp <| eventually_mem_nhdsWithin.mono fun _ hys hs ↦
+    Filter.EventuallyEq.codifferentialWithin_eq (hs.filter_mono <| nhdsWithin_mono _ ht)
+      (hs.self_of_nhdsWithin hys)
+
+protected theorem Filter.EventuallyEq.codifferentialWithin (hs : ω₁ =ᶠ[𝓝[s] x] ω₂) :
+    codifferentialWithin ω₁ s =ᶠ[𝓝[s] x] codifferentialWithin ω₂ s :=
+  hs.codifferentialWithin' subset_rfl
+
+theorem Filter.EventuallyEq.codifferentialWithin_eq_nhds (h : ω₁ =ᶠ[𝓝 x] ω₂) :
+    codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
+  (h.filter_mono nhdsWithin_le_nhds).codifferentialWithin_eq h.self_of_nhds
+
 theorem codifferentialWithin_congr (hs : EqOn ω₁ ω₂ s) (hx : ω₁ x = ω₂ x) :
     codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
   (eventuallyEq_nhdsWithin_of_eqOn hs).codifferentialWithin_eq hx
+
+theorem codifferentialWithin_congr' (hs : EqOn ω₁ ω₂ s) (hx : x ∈ s) :
+    codifferentialWithin ω₁ s x = codifferentialWithin ω₂ s x :=
+  codifferentialWithin_congr hs (hs hx)
 
 theorem Filter.EventuallyEq.codifferential_eq (h : ω₁ =ᶠ[𝓝 x] ω₂) :
     codifferential ω₁ x = codifferential ω₂ x := by
@@ -424,22 +461,24 @@ protected theorem Filter.EventuallyEq.codifferential (h : ω₁ =ᶠ[𝓝 x] ω�
 
 /-- **Isometry covariance**: the codifferential commutes with pullback by a linear isometry, in
 every signature; on `ℝ^{1,d}` this is Lorentz covariance. The companion of Mathlib's
-`extDeriv_pullback`. -/
+`extDeriv_pullback`. No regularity is assumed: pullback by `L` is a continuous linear equivalence,
+so both sides are read through `fderiv`. -/
 theorem codifferential_pullback_of_isometry {E' : Type*} [NormedAddCommGroup E']
     [NormedSpace ℝ E'] [PseudoInnerProductSpace ℝ E'] [FiniteDimensional ℝ E'] (L : E ≃L[ℝ] E')
     (hL : ∀ u v, pseudoInner ℝ (L u) (L v) = pseudoInner ℝ u v)
-    {ω : E' → E' [⋀^Fin (n + 1)]→L[ℝ] F} (hω : DifferentiableAt ℝ ω (L x)) :
+    (ω : E' → E' [⋀^Fin (n + 1)]→L[ℝ] F) :
     codifferential (fun y ↦ (ω (L y)).compContinuousLinearMap (L : E →L[ℝ] E')) x =
       (codifferential ω (L x)).compContinuousLinearMap (L : E →L[ℝ] E') := by
   set b := Module.finBasis ℝ E
-  have hD := HasFDerivAt.comp (𝕜 := ℝ) x
-    (g := ⇑(compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')))
-    (compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')).hasFDerivAt
-    (HasFDerivAt.comp (𝕜 := ℝ) x (g := ω) (f := ⇑L) hω.hasFDerivAt L.hasFDerivAt)
   have heq : (fun y ↦ (ω (L y)).compContinuousLinearMap (L : E →L[ℝ] E')) =
-      ⇑(compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E')) ∘ ω ∘ ⇑L :=
+      ⇑(L.symm.continuousAlternatingMapCongrLeft (ι := Fin (n + 1)) (F := F)) ∘ (ω ∘ ⇑L) :=
     rfl
-  rw [codifferential_eq_sum b, heq, hD.fderiv, codifferential_eq_sum (b.map L.toLinearEquiv),
+  have hD : fderiv ℝ (fun y ↦ (ω (L y)).compContinuousLinearMap (L : E →L[ℝ] E')) x =
+      compContinuousLinearMapCLM (ι := Fin (n + 1)) (F := F) (L : E →L[ℝ] E') ∘L
+        (fderiv ℝ ω (L x) ∘L (L : E →L[ℝ] E')) := by
+    rw [heq, ContinuousLinearEquiv.comp_fderiv, L.comp_right_fderiv]
+    rfl
+  rw [codifferential_eq_sum b, hD, codifferential_eq_sum (b.map L.toLinearEquiv),
     dualBasis_map_of_isometry L.toLinearEquiv hL]
   ext v
   simp [Basis.map_apply, compContinuousLinearMap_apply, Function.comp_def]

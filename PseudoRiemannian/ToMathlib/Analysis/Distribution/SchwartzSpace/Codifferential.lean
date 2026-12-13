@@ -22,7 +22,8 @@ the frame-free `codifferential` (`extDerivCLM_apply`, `codifferentialCLM_apply`)
 With the pairing of forms induced by the metric and any continuous bilinear pairing `B` of the
 values (`ContinuousAlternatingMap.metricPairing`), `δ` is the formal adjoint of `d` for every
 additive Haar measure (`integral_metricPairing_extDeriv_eq`):
-`∫ ⟪dα, β⟫ dμ = ∫ ⟪α, δβ⟫ dμ`.
+`∫ ⟪dα, β⟫ dμ = ∫ ⟪α, δβ⟫ dμ`. Its content needs a complete target `H`, since Mathlib's Bochner
+integral is `0` otherwise; like Mathlib's integration by parts, the statement omits the hypothesis.
 
 ## Main definitions
 
@@ -145,7 +146,9 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasur
 /-- **Formal adjointness of `d` and `δ`**: for Schwartz forms `α` of degree `n` and `β` of degree
 `n + 1`, any continuous bilinear pairing `B` of the values, and any additive Haar measure `μ`,
 `∫ ⟪dα, β⟫ dμ = ∫ ⟪α, δβ⟫ dμ` for the pairing `ContinuousAlternatingMap.metricPairing B`
-induced by the metric. -/
+induced by the metric. The content needs `[CompleteSpace H]`: otherwise both Bochner integrals are
+`0` (`MeasureTheory.integral_of_not_completeSpace`). As in Mathlib's
+`integral_bilinear_hasFDerivAt_right_eq_neg_left_of_integrable`, the statement omits it. -/
 theorem integral_metricPairing_extDeriv_eq (B : F →L[ℝ] G →L[ℝ] H)
     (α : 𝓢(E, E [⋀^Fin n]→L[ℝ] F)) (β : 𝓢(E, E [⋀^Fin (n + 1)]→L[ℝ] G)) :
     ∫ x, metricPairing B (n + 1) (extDeriv (⇑α) x) (β x) ∂μ =

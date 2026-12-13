@@ -27,7 +27,8 @@ derivative satisfies the pointwise identity
 codifferential, and it is the normalization under which decomposable forms pair by the Gram
 determinant `det(g⁻¹(αᵢ, βⱼ))` (that identity is not stated here). In a Euclidean space the pairing
 by an inner product of the values is positive definite (`metricPairing_innerSL_self_nonneg`,
-`metricPairing_innerSL_self_eq_zero_iff`).
+`metricPairing_innerSL_self_eq_zero_iff`); in mixed signature positivity can fail, in degree one
+on `⟪v, ·⟫` for a timelike `v` (`metricPairing_ofSubsingleton_pseudoInnerSL_self_neg`).
 
 ## Main definitions
 
@@ -142,6 +143,29 @@ theorem metricPairing_ofSubsingleton (α : E →L[ℝ] F) (β : E →L[ℝ] G) :
   rw [metricPairing_succ_apply, Nat.cast_zero, zero_add, inv_one, one_smul]
   rfl
 
+/-- The real one-forms `⟪v, ·⟫` and `⟪w, ·⟫` pair to `⟪v, w⟫`: the pairing of covectors is the
+inverse metric, of either sign in mixed signature. -/
+theorem metricPairing_ofSubsingleton_pseudoInnerSL (v w : E) :
+    metricPairing (ContinuousLinearMap.mul ℝ ℝ) 1
+      (ofSubsingleton ℝ E ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) v))
+      (ofSubsingleton ℝ E ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) w)) = pseudoInner ℝ v w := by
+  set b := Module.finBasis ℝ E
+  rw [metricPairing_ofSubsingleton, metricContraction_eq_sum b, ← metricForm_apply]
+  conv_rhs => rw [← (metricForm.dualBasis toBilinForm_nondegenerate b).sum_repr v]
+  rw [_root_.map_sum, LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [_root_.map_smul, LinearMap.smul_apply, LinearMap.BilinForm.dualBasis_repr_apply, smul_eq_mul,
+    metricForm_apply, metricForm_apply, real_pseudoInner_comm w]
+  rfl
+
+/-- **Positivity fails in mixed signature**, already in degree one: `⟪v, ·⟫` pairs with itself to
+`⟪v, v⟫ < 0` for a timelike `v`. -/
+theorem metricPairing_ofSubsingleton_pseudoInnerSL_self_neg {v : E} (hv : pseudoInner ℝ v v < 0) :
+    metricPairing (ContinuousLinearMap.mul ℝ ℝ) 1
+      (ofSubsingleton ℝ E ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) v))
+      (ofSubsingleton ℝ E ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) v)) < 0 := by
+  rwa [metricPairing_ofSubsingleton_pseudoInnerSL]
+
 /-- The pairing in a basis `bᵢ` with metric dual basis `bⁱ`:
 `⟪α, β⟫ₙ = (n!)⁻¹ ∑_{i₁ … iₙ} B(α(b_{i₁}, …, b_{iₙ}), β(b^{i₁}, …, b^{iₙ}))`, the contraction of
 all slots normalized by `n!`. -/
@@ -246,7 +270,11 @@ theorem metricPairing_innerSL_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- In a Euclidean space the pairing of forms by the inner product of the values is positive
-semidefinite. In mixed signature it is not (`metricNormSq` already fails on bilinear forms). -/
+semidefinite. In mixed signature positivity can fail, depending on the degree: in degree `0` the
+pairing is `B(α(), α())` (`metricPairing_zero_apply`), still nonnegative; in degree one it is the
+inverse metric on covectors, negative on `⟪v, ·⟫` for a timelike `v`
+(`metricPairing_ofSubsingleton_pseudoInnerSL_self_neg`); on top forms it has the sign `(-1)^s` of
+the index `s` (`metricPairing_hodgeStar`), positive in signature `(+, -, -)`. -/
 theorem metricPairing_innerSL_self_nonneg (n : ℕ) (α : V [⋀^Fin n]→L[ℝ] W) :
     0 ≤ metricPairing (innerSL ℝ) n α α := by
   rw [metricPairing_innerSL_eq_sum (stdOrthonormalBasis ℝ V)]
