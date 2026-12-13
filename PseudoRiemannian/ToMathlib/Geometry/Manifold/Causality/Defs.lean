@@ -69,12 +69,14 @@ this one.
   `ofCausalOrder`.
 * `ConeStructure.IsStronglyCausalAt`, `ConeStructure.IsStronglyCausalOn`: O'Neill's strong
   causality (Definition 14.11), at a point and on a set.
-* The causal ladder: `ConeStructure.IsChronological`, `IsCausal` (O'Neill, p. 407),
-  `IsFutureDistinguishing`, `IsPastDistinguishing`, `IsDistinguishing`, `IsReflecting`,
-  `IsCausallyContinuous`, `IsStablyCausal` (a strictly wider continuous cone structure is causal),
-  `IsCausallySimple` (causal, `J` closed: Mathlib's `OrderClosedTopology` on the causal order),
-  `IsGloballyHyperbolic` (causal with compact diamonds: Mathlib's `CompactIccSpace`), and
-  O'Neill's `IsGloballyHyperbolicOn X` (Definition 14.20).
+* The causal ladder (Minguzzi 2019, Definition 2.23): `ConeStructure.IsChronological`,
+  `IsCausal` (O'Neill, p. 407); `IsFutureDistinguishing`, `IsPastDistinguishing` and
+  `IsDistinguishing`, by distinguishing neighbourhoods (Definition 2.16); `IsReflective`, the
+  closure of `J` is `D_f = D_p` (Definition 2.15); `IsCausallyContinuous`, distinguishing and
+  reflective; `IsStablyCausal`, a strictly wider continuous cone structure is causal (Definition
+  2.13); `IsCausallySimple`, causal with `J` closed; `IsGloballyHyperbolic`, causal with compact
+  causal emeralds `J⁺(K₁) ∩ J⁻(K₂)` (Definition 2.20 (β)); and O'Neill's
+  `IsGloballyHyperbolicOn X` (Definition 14.20).
 
 ## Implementation notes
 
@@ -106,7 +108,10 @@ continuous metric, where both frontiers are Lipschitz graphs; the local form her
   (the causality relations and the intrinsic causality of open subsets).
 * E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
   31 (2019) 1930001, arXiv:1709.06494 (cone structures and their regularity, Definitions 2.2–2.4,
-  pp. 11–15; causal bubbles, Theorem 2.8, pp. 24–25).
+  pp. 11–15; causal bubbles, Theorem 2.8, pp. 24–25; the ladder, Definitions 2.13, p. 40, 2.15,
+  p. 41, 2.16, p. 42, 2.20, p. 48, and 2.23, p. 57).
+* E. Minguzzi, *Lorentzian causality theory*, Living Rev. Relativ. 22 (2019) 3, cited as
+  Minguzzi 2019b (future distinguishing neighbourhoods, Theorem 4.44, p. 121).
 * P. T. Chruściel, J. D. E. Grant, *On Lorentzian causality with continuous metrics*, Classical
   Quantum Gravity 29 (2012), arXiv:1111.0400 (locally Lipschitz causal curves; causal plainness,
   Definition 1.16, p. 15).
@@ -385,6 +390,66 @@ variable (C : ConeStructure I M)
 /-- A cone structure is *causal* (O'Neill, p. 407) if there is no closed causal curve. -/
 def IsCausal : Prop := ∀ p, ¬ C.CausalPrec p p
 
+/-- A cone structure is *future distinguishing* (Minguzzi 2019, Definition 2.16, future half;
+Minguzzi 2019b, Theorem 4.44 (iii)) if every neighbourhood `U` of a point `p` contains a
+neighbourhood `V` of `p` such that a causal curve from `p` ending in `V` stays in `U`. This is
+the form of `IsStronglyCausalAt` (O'Neill, Definition 14.11); Minguzzi's open `V` met by each such
+curve in a connected set gives it. -/
+def IsFutureDistinguishing : Prop :=
+  ∀ p, ∀ U ∈ 𝓝 p, ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
+    γ 0 = p → γ 1 ∈ V → MapsTo γ (Icc 0 1) U
+
+/-- A cone structure is *past distinguishing* if every neighbourhood `U` of a point `p` contains a
+neighbourhood `V` of `p` such that a causal curve from `V` ending at `p` stays in `U`. -/
+def IsPastDistinguishing : Prop :=
+  ∀ p, ∀ U ∈ 𝓝 p, ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) →
+    γ 0 ∈ V → γ 1 = p → MapsTo γ (Icc 0 1) U
+
+/-- A cone structure is *distinguishing* (Minguzzi 2019, Definition 2.16) if it is future and past
+distinguishing: every neighbourhood of `p` contains one whose causal curves through `p` with ends
+in it do not leave the first (`ConeStructure.isDistinguishing_iff`). -/
+structure IsDistinguishing : Prop where
+  /-- Causal curves from `p` returning near `p` stay near `p`. -/
+  isFutureDistinguishing : C.IsFutureDistinguishing
+  /-- Causal curves to `p` starting near `p` stay near `p`. -/
+  isPastDistinguishing : C.IsPastDistinguishing
+
+/-- A cone structure is *reflective* (Minguzzi 2019, Definition 2.15) if the closure of `J` is
+`D_f = {(p, q) | q ∈ closure J⁺(p)}` and `D_p = {(p, q) | p ∈ closure J⁻(q)}`. Both lie in the
+closure of `J`, so only the reverse inclusions are asked (`ConeStructure.isReflective_iff`). -/
+structure IsReflective : Prop where
+  /-- The closure of `J` lies in `D_f`. -/
+  mem_closure_causalFuture ⦃p q : M⦄ :
+    (p, q) ∈ closure {x : M × M | C.CausalLE x.1 x.2} → q ∈ closure (C.causalFuture {p})
+  /-- The closure of `J` lies in `D_p`. -/
+  mem_closure_causalPast ⦃p q : M⦄ :
+    (p, q) ∈ closure {x : M × M | C.CausalLE x.1 x.2} → p ∈ closure (C.causalPast {q})
+
+/-- A cone structure is *causally continuous* (Minguzzi 2019, Definition 2.23) if it is
+distinguishing and reflective. -/
+structure IsCausallyContinuous : Prop extends C.IsDistinguishing where
+  /-- The closure of `J` is `D_f = D_p`. -/
+  isReflective : C.IsReflective
+
+/-- A cone structure is *causally simple* (Minguzzi 2019, Definition 2.23) if it is causal and `J`
+is closed: the causal order has Mathlib's `OrderClosedTopology`. -/
+structure IsCausallySimple : Prop where
+  /-- There is no closed causal curve. -/
+  isCausal : C.IsCausal
+  /-- `J` is closed. -/
+  orderClosedTopology : OrderClosedTopology C.CausalOrder
+
+/-- A cone structure is *globally hyperbolic* (Minguzzi 2019, Definition 2.20 (β)) if it is causal
+and its causal emeralds `J⁺(K₁) ∩ J⁻(K₂)`, `K₁` and `K₂` compact, are compact. Compact diamonds
+`J(p, q)` characterize it only under chronological accessibility
+(`ConeStructure.isGloballyHyperbolic_iff_compactIccSpace`). -/
+structure IsGloballyHyperbolic : Prop where
+  /-- There is no closed causal curve. -/
+  isCausal : C.IsCausal
+  /-- The causal emeralds are compact. -/
+  isCompact_causalFuture_inter_causalPast ⦃K₁ K₂ : Set M⦄ :
+    IsCompact K₁ → IsCompact K₂ → IsCompact (C.causalFuture K₁ ∩ C.causalPast K₂)
+
 section Definitions
 
 variable [IsManifold I 1 M]
@@ -392,52 +457,12 @@ variable [IsManifold I 1 M]
 /-- A cone structure is *chronological* (O'Neill, p. 407) if there is no closed timelike curve. -/
 def IsChronological : Prop := ∀ p, ¬ C.ChronoLT p p
 
-/-- A cone structure is *future distinguishing* if the chronological future `I⁺(p)` determines
-`p`. -/
-def IsFutureDistinguishing : Prop := Function.Injective fun p ↦ C.chronoFuture {p}
-
-/-- A cone structure is *past distinguishing* if the chronological past `I⁻(p)` determines `p`. -/
-def IsPastDistinguishing : Prop := Function.Injective fun p ↦ C.chronoPast {p}
-
-/-- A cone structure is *distinguishing* if it is future and past distinguishing. -/
-structure IsDistinguishing : Prop where
-  /-- `I⁺(p)` determines `p`. -/
-  isFutureDistinguishing : C.IsFutureDistinguishing
-  /-- `I⁻(p)` determines `p`. -/
-  isPastDistinguishing : C.IsPastDistinguishing
-
-/-- A cone structure is *reflecting* if `I⁺(q) ⊆ I⁺(p)` exactly when `I⁻(p) ⊆ I⁻(q)`: future and
-past reflectivity. -/
-def IsReflecting : Prop :=
-  ∀ p q, C.chronoFuture {q} ⊆ C.chronoFuture {p} ↔ C.chronoPast {p} ⊆ C.chronoPast {q}
-
-/-- A cone structure is *causally continuous* if it is distinguishing and reflecting. -/
-structure IsCausallyContinuous : Prop extends C.IsDistinguishing where
-  /-- `I⁺(q) ⊆ I⁺(p)` iff `I⁻(p) ⊆ I⁻(q)`. -/
-  isReflecting : C.IsReflecting
-
-/-- A cone structure is *stably causal* (Minguzzi) if a continuous cone structure with strictly
-wider cones is causal. -/
+/-- A cone structure is *stably causal* (Minguzzi 2019, Definition 2.13) if a continuous cone
+structure with strictly wider cones is causal. -/
 def IsStablyCausal : Prop :=
   ∃ C' : ConeStructure I M, C.Narrower C' ∧ C'.IsContinuous ∧ C'.IsCausal
 
 end Definitions
-
-/-- A cone structure is *causally simple* if it is causal and `J` is closed: the causal order has
-Mathlib's `OrderClosedTopology`. -/
-structure IsCausallySimple : Prop where
-  /-- There is no closed causal curve. -/
-  isCausal : C.IsCausal
-  /-- `J` is closed. -/
-  orderClosedTopology : OrderClosedTopology C.CausalOrder
-
-/-- A cone structure is *globally hyperbolic* (Bernal–Sánchez) if it is causal and its causal
-diamonds are compact: the causal order has Mathlib's `CompactIccSpace`. -/
-structure IsGloballyHyperbolic : Prop where
-  /-- There is no closed causal curve. -/
-  isCausal : C.IsCausal
-  /-- The causal diamonds are compact. -/
-  compactIccSpace : CompactIccSpace C.CausalOrder
 
 /-- A subset `X` is *globally hyperbolic* (O'Neill, Definition 14.20) if strong causality holds on
 `X` and the diamond of any two points `p < q` of `X` is compact and contained in `X`. -/

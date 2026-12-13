@@ -135,8 +135,9 @@ theorem chronoLT_of_contMDiff [IsManifold I 1 M] {γ : ℝ → M} {a b : ℝ} (h
     rw [((hγ t).mdifferentiableAt one_ne_zero).velocityWithin_eq (uniqueDiffOn_Icc hab t ht)]
     exact hv t ht
 
-/-- Causal curves concatenate: O'Neill's `<` is transitive. -/
-theorem CausalPrec.trans (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) : C.CausalPrec p r := by
+/-- Two causal curves concatenate to a causal curve on `[0, 2]` through the common point at `1`. -/
+theorem CausalPrec.exists_isCausalCurveOn_Icc (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) :
+    ∃ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 2) ∧ γ 0 = p ∧ γ 1 = q ∧ γ 2 = r := by
   obtain ⟨γ₁, h₁, rfl, hq₁⟩ := hpq
   obtain ⟨γ₂, h₂, hq₂, rfl⟩ := hqr
   have c₂ := h₂.comp_mul_add_of_pos one_pos (-1)
@@ -144,14 +145,20 @@ theorem CausalPrec.trans (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) : C.C
     rw [preimage_mul_add_Icc one_pos]
     norm_num
   rw [e] at c₂
-  have hγ : C.IsCausalCurveOn (fun t ↦ if t ≤ 1 then γ₁ t else γ₂ (1 * t + -1)) (Icc 0 2) :=
-    (h₁.congr fun t ht ↦ (ite_eq_left ht.2).symm).union_Icc (c₂.congr fun t ht ↦ ?_)
-  · have h := causalPrec_of_isCausalCurveOn hγ two_pos
-    norm_num at h
-    exact h
+  refine ⟨fun t ↦ if t ≤ 1 then γ₁ t else γ₂ (1 * t + -1),
+    (h₁.congr fun t ht ↦ (ite_eq_left ht.2).symm).union_Icc (c₂.congr fun t ht ↦ ?_), ?_, ?_, ?_⟩
   · rcases eq_or_lt_of_le ht.1 with rfl | h
     · norm_num [hq₁, hq₂]
     · simp only [ite_eq_right (not_le.2 h)]
+  · norm_num
+  · norm_num [hq₁]
+  · norm_num
+
+/-- Causal curves concatenate: O'Neill's `<` is transitive. -/
+theorem CausalPrec.trans (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) : C.CausalPrec p r := by
+  obtain ⟨γ, hγ, h0, -, h2⟩ := hpq.exists_isCausalCurveOn_Icc hqr
+  rw [← h0, ← h2]
+  exact causalPrec_of_isCausalCurveOn hγ two_pos
 
 instance : IsTrans M C.CausalPrec := ⟨fun _ _ _ ↦ CausalPrec.trans⟩
 
@@ -218,6 +225,18 @@ theorem CausalPrec.causalLE (h : C.CausalPrec p q) : C.CausalLE p q :=
 
 theorem CausalLE.trans (hpq : C.CausalLE p q) (hqr : C.CausalLE q r) : C.CausalLE p r :=
   Relation.ReflTransGen.trans hpq hqr
+
+theorem CausalPrec.trans_causalLE (hpq : C.CausalPrec p q) (hqr : C.CausalLE q r) :
+    C.CausalPrec p r := by
+  rcases C.causalLE_iff.1 hqr with rfl | hqr
+  · exact hpq
+  · exact hpq.trans hqr
+
+theorem CausalLE.trans_causalPrec (hpq : C.CausalLE p q) (hqr : C.CausalPrec q r) :
+    C.CausalPrec p r := by
+  rcases C.causalLE_iff.1 hpq with rfl | hpq
+  · exact hqr
+  · exact hpq.trans hqr
 
 /-- A timelike curve is causal: `p ≪ q → p < q`. -/
 theorem ChronoLT.causalPrec [IsManifold I 1 M] (h : C.ChronoLT p q) : C.CausalPrec p q :=
@@ -608,6 +627,18 @@ theorem not_causalPrec_bot : ¬ (⊥ : ConeStructure I M).CausalPrec p q := by
 theorem causalLE_bot_iff : (⊥ : ConeStructure I M).CausalLE p q ↔ p = q := by
   rw [causalLE_iff]
   exact or_iff_left not_causalPrec_bot
+
+/-- In the empty cone structure, `J⁺(A) = A`. -/
+@[simp]
+theorem causalFuture_bot (A : Set M) : (⊥ : ConeStructure I M).causalFuture A = A := by
+  ext q
+  simp [causalFuture]
+
+/-- In the empty cone structure, `J⁻(A) = A`. -/
+@[simp]
+theorem causalPast_bot (A : Set M) : (⊥ : ConeStructure I M).causalPast A = A := by
+  ext p
+  simp [causalPast]
 
 /-- The empty cone structure has no timelike curve. -/
 theorem not_chronoLT_bot [IsManifold I 1 M] : ¬ (⊥ : ConeStructure I M).ChronoLT p q :=
