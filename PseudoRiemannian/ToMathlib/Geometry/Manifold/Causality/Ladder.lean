@@ -11,92 +11,102 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 /-!
 # The causal ladder
 
-The rungs of the causal ladder of a cone structure and the inclusions between them, with
-O'Neill's Lemma 14.10 and the two forms of global hyperbolicity.
+The rungs of the causal ladder of a cone structure, in Minguzzi's definitions for closed cone
+structures (`Causality/Defs.lean`), the inclusions between them, their chronological and
+point-diamond characterizations under the hypotheses that force them, and O'Neill's Lemmas 14.10
+and 14.22.
 
-A cone structure is *chronological* when no point satisfies `p ≪ p` and *causal* when there is no
-closed causal curve (O'Neill, p. 407), equivalently when `J` is antisymmetric. It is *future
-distinguishing* when `p ↦ I⁺(p)` is injective, *reflecting* when `I⁺(q) ⊆ I⁺(p)` iff
-`I⁻(p) ⊆ I⁻(q)`, *causally continuous* when distinguishing and reflecting, *stably causal* when
-some strictly wider continuous cone structure is causal, *causally simple* when causal with `J`
-closed, and *globally hyperbolic* when causal with compact diamonds (Bernal–Sánchez). The last two
-are Mathlib's order-topology classes on the causal order: `J` closed is `OrderClosedTopology`, and
-compact diamonds are `CompactIccSpace`.
+Distinction is by distinguishing neighbourhoods, reflectivity is `D_f = D_p = closure J`, and
+global hyperbolicity asks compact causal emeralds `J⁺(K₁) ∩ J⁻(K₂)`. The smooth-spacetime forms
+are theorems here, under their hypotheses: injective `p ↦ I^±(p)` under accumulation
+(`IsFutureDistinguishing.injective_chronoFuture`), reflectivity through `I^±` under push-up and
+accumulation (`isReflective_iff_chronoFuture_subset_iff`), and compact diamonds under
+chronological accessibility (`isGloballyHyperbolic_iff_compactIccSpace`). Without those
+hypotheses the smooth forms are not the rungs: the witnesses are in `Counterexample.CausalLadder`,
+and Minguzzi gives one for compact diamonds after Proposition 2.21, p. 51.
 
-Global hyperbolicity in this sense is O'Neill's (strong causality and compact diamonds,
-`isGloballyHyperbolic_iff_oneill`). Compact diamonds already close `J`, and closed `J` with
-causality gives strong causality through a compactness argument on a barrier around the point:
-no causal curve with ends near `p` may cross a compact set avoiding `p`. Neither step uses push-up
-or limit curves.
-
-The rungs are defined in `Causality/Defs.lean`.
+Compact emeralds close `J` (Minguzzi, Theorem 2.38), and with causality they give strong causality
+through a compactness argument on a barrier around the point: no causal curve with ends near `p`
+may cross a compact set avoiding `p`. Neither step uses chronology, push-up or limit curves.
 
 ## Main statements
 
-* `ConeStructure.isCausal_iff_antisymm`: causality is antisymmetry of `J`.
-* `ConeStructure.not_isChronological_of_compactSpace`: O'Neill, Lemma 14.10, for every cone
-  structure whose points have nonempty chronological pasts; `not_isChronological_of_boundaryless`
-  is O'Neill's setting. On a manifold with boundary the hypothesis is forced.
-* `ConeStructure.isClosed_causalLE_of_isCompact_diamond`,
-  `ConeStructure.IsGloballyHyperbolic.isClosed_causalLE`: compact diamonds close `J` (O'Neill,
-  Lemma 14.22, which assumes strong causality and a smooth metric).
-* `ConeStructure.IsCausal.exists_nhds_not_causalLE`: with `J` closed, no causal curve with ends
-  near `p` meets a given compact set avoiding `p`.
-* `ConeStructure.isGloballyHyperbolic_iff_oneill`: Bernal–Sánchez, causal with compact diamonds
-  is O'Neill's strongly causal with compact diamonds;
-  `ConeStructure.isGloballyHyperbolic_iff_isGloballyHyperbolicOn_univ` is Definition 14.20 at
-  `X = M`.
-* The ladder: `ConeStructure.IsCausal.isChronological`,
-  `ConeStructure.IsFutureDistinguishing.isCausal`,
-  `ConeStructure.IsStronglyCausalOn.isDistinguishing`, `ConeStructure.IsStablyCausal.isCausal`,
-  `ConeStructure.IsCausallySimple.isCausallyContinuous`,
-  `ConeStructure.IsCausallySimple.isStronglyCausalOn`,
-  `ConeStructure.IsGloballyHyperbolic.isCausallySimple`.
-* `ConeStructure.isCausallySimple_iff_isClosed_causalFuture`: closed `J` is closed `J⁺(p)` and
-  `J⁻(p)`, Mathlib's `ClosedIciTopology` and `ClosedIicTopology`.
+* `ConeStructure.isCausal_iff_antisymm`: causality is antisymmetry of `J`;
+  `IsCausal.partialOrder`, `IsCausal.toCausalOrder_lt_toCausalOrder`: `J` is then a partial order
+  whose strict part is O'Neill's `<`.
+* `ConeStructure.isClosed_causalFuture_of_isClosed`: closed `J` closes `J^±(K)` for compact `K`
+  (Minguzzi, Theorem 2.37; Minguzzi 2019b, Proposition 2.143).
+* `ConeStructure.IsCausallySimple.t2Space`: a causally simple cone structure is Hausdorff.
+* `ConeStructure.IsGloballyHyperbolic.isClosed_causalLE`: compact emeralds close `J`;
+  `isGloballyHyperbolic_iff_isCausallySimple`: Minguzzi's Definition 2.20 (β) is (γ).
+* `ConeStructure.IsGloballyHyperbolicOn.isClosed_causalLE`: O'Neill, Lemma 14.22: the causal
+  relation of `M` is closed on a globally hyperbolic open set.
+* `ConeStructure.isGloballyHyperbolic_iff_compactIccSpace`, `isGloballyHyperbolic_iff_oneill`:
+  compact diamonds (Bernal–Sánchez) and O'Neill's definition, under chronological accessibility.
+* `ConeStructure.IsFutureDistinguishing.injective_chronoFuture`,
+  `ConeStructure.isCausal_of_injective_chronoFuture`, `isReflective_iff_chronoFuture_subset_iff`:
+  the smooth-spacetime forms of distinction and reflectivity, with exactly the accumulation and
+  push-up they need; `isReflective_iff_mem_closure_causalFuture_iff` is Minguzzi's Proposition
+  2.16.
+* `ConeStructure.not_isChronological_of_compactSpace`: O'Neill, Lemma 14.10.
+* The inclusions, for every cone structure: `IsGloballyHyperbolic.isCausallySimple`,
+  `IsGloballyHyperbolic.isCausallyContinuous`, `IsGloballyHyperbolic.isStronglyCausalOn` (on a
+  Hausdorff manifold); `IsCausallySimple.isCausallyContinuous`,
+  `IsCausallySimple.isStronglyCausalOn` (locally compact); `IsStronglyCausalOn.isDistinguishing`;
+  `IsFutureDistinguishing.isCausal`; `IsStablyCausal.isCausal`; `IsCausal.isChronological`.
 
-The hypotheses are forced, by compiled witnesses (`Counterexample.CausalLadder`). The accumulation
-hypotheses `p ∈ cl I^±(p)`, which hold at the interior points of a proper cone structure
-(`ConeStructure.IsProper.mem_closure_chronoFuture`), by cone structures without timelike vectors:
-a ray blocked along a line has compact diamonds and `J` not closed, and a ray is globally
-hyperbolic and not distinguishing. Causality, in global hyperbolicity and causal simplicity, by the
-rotation of `ℂ`, with closed `J`, circles as diamonds, and closed causal curves. Push-up, in
-`IsFutureDistinguishing.isCausal`, by a cone structure widened along a triangle: distinguishing,
-chronological and not causal. The nonempty chronological pasts of Lemma 14.10 by the empty cone
-structures of `[0, 1]` and of the circle. The strict inclusions chronological ⊋ causal ⊋
-distinguishing and causally simple ⊋ globally hyperbolic have compiled witnesses there too.
+Beats Minguzzi's Theorem 2.38 (finite-dimensional manifolds, through compact neighbourhoods) by
+closing `J` and giving strong causality from compact emeralds on every Hausdorff manifold with
+corners modelled on a real normed space, through sequences; beats O'Neill's Lemma 14.22 (smooth
+metrics) by holding for every cone structure, with the accumulation hypotheses in place of the
+metric.
 
-Beats O'Neill (smooth metrics) by holding for every cone structure, at any regularity, on
-manifolds with corners, with exact accumulation hypotheses in place of a smooth metric; beats
-PaperLib (global hyperbolicity only, with the signature in the definition) and the TauCeti
-roadmap (statements only) by the ladder with its inclusions.
+## Domain of the ladder
+
+Minguzzi's cones are nonempty (Definition 2.2, p. 11); here they may be empty. The inclusions above
+hold for every cone structure. The rest of Minguzzi's ladder (Theorem 2.47, p. 57) fails outside
+his domain: the empty cone structure of the circle is globally hyperbolic and not stably causal
+(`Counterexample.CausalLadder`).
 
 ## TODO
 
-Two inclusions of the ladder are not proved here:
-* stably causal ⇒ strongly causal: for `C.Narrower C'` with `C'` continuous, the closure of `J`
-  of `C` lies in `J` of `C'` (Minguzzi), which with the barrier argument of
-  `IsCausal.exists_nhds_not_causalLE` gives
-  `C.IsStablyCausal → C.IsStronglyCausalOn univ` for closed `C`;
-* causally continuous ⇒ stably causal (Hawking–Sachs), through volume time functions.
+* stably causal ⇒ strongly causal (Minguzzi, Theorem 2.29);
+* causally continuous ⇒ stably causal (Hawking–Sachs; Minguzzi, Theorem 2.47), through the
+  `K`-causality of reflective distinguishing cone structures;
+* injective `p ↦ I⁺(p)` ⇒ future distinction under push-up, through the limit curve theorem
+  (Minguzzi, Proposition 2.18 (a));
+* stable causality of open restrictions, which needs `ConeStructure.IsContinuous.restrict`.
 
 ## References
 
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983),
-  pp. 407–412: the chronology and causality conditions, Lemma 14.10, Definition 14.11, the
-  definition of global hyperbolicity before Definition 14.20, Lemma 14.22.
+  pp. 407–412: the chronology and causality conditions, Lemma 14.10, Definitions 14.11 and 14.20,
+  Lemma 14.22; Exercise 14.4, p. 438.
+* E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
+  31 (2019) 1930001, arXiv:1709.06494: Definitions 2.13–2.16, pp. 40–42; Theorems 2.37 and 2.38,
+  Definition 2.20, pp. 47–48; Propositions 2.20 and 2.21, p. 51; Definition 2.23 and Theorem 2.47,
+  p. 57.
+* E. Minguzzi, *Lorentzian causality theory*, Living Rev. Relativ. 22 (2019) 3, cited as
+  Minguzzi 2019b: Proposition 2.143, p. 79; Theorem 4.44, p. 121.
 * A. N. Bernal, M. Sánchez, *Globally hyperbolic spacetimes can be defined as 'causal' instead of
   'strongly causal'*, Classical Quantum Gravity 24 (2007), arXiv:gr-qc/0611138.
-* E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
-  31 (2019) 1930001, arXiv:1709.06494 (stable causality and the ladder for cone structures).
-* E. Minguzzi, M. Sánchez, *The causal hierarchy of spacetimes*, in *Recent developments in
-  pseudo-Riemannian geometry*, EMS (2008), arXiv:gr-qc/0609119.
 -/
 
 @[expose] public section
 
 open Set Filter
 open scoped Topology Manifold
+
+/-- A manifold modelled on a normed space is first countable: its neighbourhood filters are images
+of those of the model space. -/
+protected theorem ModelWithCorners.firstCountableTopology {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) (M : Type*) [TopologicalSpace M] [ChartedSpace H M] :
+    FirstCountableTopology M :=
+  have := I.isClosedEmbedding.isEmbedding.firstCountableTopology
+  ⟨fun x ↦ by
+    rw [← (chartAt H x).symm_map_nhds_eq (mem_chart_source H x)]
+    infer_instance⟩
 
 namespace Manifold.ConeStructure
 
@@ -110,38 +120,20 @@ section Implicit
 
 variable {C}
 
+/-- Along a causal curve, `J` follows the parameter. -/
+theorem IsCausalCurveOn.causalLE_of_le {γ : ℝ → M} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
+    {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : C.CausalLE (γ a) (γ b) := by
+  rcases hab.eq_or_lt with rfl | hab
+  · exact C.causalLE_refl _
+  · exact (causalPrec_of_isCausalCurveOn (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc)
+      hab).causalLE
+
 /-- A causal curve on `[a, b]` relates its start, each of its points and its end by `J`. -/
 theorem IsCausalCurveOn.causalLE_of_mem {γ : ℝ → M} {a b t : ℝ}
     (hγ : C.IsCausalCurveOn γ (Icc a b)) (ht : t ∈ Icc a b) :
-    C.CausalLE (γ a) (γ t) ∧ C.CausalLE (γ t) (γ b) := by
-  refine ⟨?_, ?_⟩
-  · rcases ht.1.eq_or_lt with rfl | hat
-    · exact C.causalLE_refl _
-    · exact (causalPrec_of_isCausalCurveOn (hγ.mono (Icc_subset_Icc_right ht.2) ordConnected_Icc)
-        hat).causalLE
-  · rcases ht.2.eq_or_lt with rfl | htb
-    · exact C.causalLE_refl _
-    · exact (causalPrec_of_isCausalCurveOn (hγ.mono (Icc_subset_Icc_left ht.1) ordConnected_Icc)
-        htb).causalLE
-
-/-- Two causal curves concatenate to a causal curve on `[0, 2]` through the common point at `1`. -/
-theorem CausalPrec.exists_isCausalCurveOn_Icc (hpq : C.CausalPrec p q) (hqr : C.CausalPrec q r) :
-    ∃ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 2) ∧ γ 0 = p ∧ γ 1 = q ∧ γ 2 = r := by
-  obtain ⟨γ₁, h₁, rfl, hq₁⟩ := hpq
-  obtain ⟨γ₂, h₂, hq₂, rfl⟩ := hqr
-  have c₂ := h₂.comp_mul_add_of_pos one_pos (-1)
-  have e : (fun t : ℝ ↦ 1 * t + -1) ⁻¹' Icc 0 1 = Icc 1 2 := by
-    rw [preimage_mul_add_Icc one_pos]
-    norm_num
-  rw [e] at c₂
-  refine ⟨fun t ↦ if t ≤ 1 then γ₁ t else γ₂ (1 * t + -1),
-    (h₁.congr fun t ht ↦ (ite_eq_left ht.2).symm).union_Icc (c₂.congr fun t ht ↦ ?_), ?_, ?_, ?_⟩
-  · rcases eq_or_lt_of_le ht.1 with rfl | h
-    · norm_num [hq₁, hq₂]
-    · simp only [ite_eq_right (not_le.2 h)]
-  · norm_num
-  · norm_num [hq₁]
-  · norm_num
+    C.CausalLE (γ a) (γ t) ∧ C.CausalLE (γ t) (γ b) :=
+  ⟨hγ.causalLE_of_le (left_mem_Icc.2 (ht.1.trans ht.2)) ht ht.1,
+    hγ.causalLE_of_le ht (right_mem_Icc.2 (ht.1.trans ht.2)) ht.2⟩
 
 /-- **Strong causality through `J`**: at `p`, every neighbourhood `U` contains a neighbourhood `V`
 such that `x ≤ y ≤ z` with `x, z ∈ V` puts `y` in `U`. -/
@@ -161,6 +153,22 @@ theorem isStronglyCausalAt_iff_causalLE : C.IsStronglyCausalAt p ↔ ∀ U ∈ �
     refine ⟨V, hV, hVU, fun γ hγ h0 h1 t ht ↦ ?_⟩
     obtain ⟨h₁, h₂⟩ := hγ.causalLE_of_mem ht
     exact hrel _ h0 _ _ h1 h₁ h₂
+
+/-- Strong causality at `p` forbids a closed causal curve through `p`. -/
+theorem IsStronglyCausalAt.not_causalPrec_self (h : C.IsStronglyCausalAt p) :
+    ¬ C.CausalPrec p p := by
+  have := I.t1Space M
+  rintro ⟨γ, hγ, h0, h1⟩
+  obtain ⟨t, ht, hne⟩ := hγ.exists_ne zero_lt_one
+  obtain ⟨V, hV, -, hmaps⟩ :=
+    h _ (isOpen_compl_singleton.mem_nhds fun h' ↦ hne (h0.trans h').symm)
+  have h0V : γ 0 ∈ V := by
+    rw [h0]
+    exact mem_of_mem_nhds hV
+  have h1V : γ 1 ∈ V := by
+    rw [h1]
+    exact mem_of_mem_nhds hV
+  exact hmaps γ hγ h0V h1V ht rfl
 
 end Implicit
 
@@ -191,6 +199,25 @@ variable {C}
 theorem IsCausal.antisymm (h : C.IsCausal) (hpq : C.CausalLE p q) (hqp : C.CausalLE q p) : p = q :=
   C.isCausal_iff_antisymm.1 h hpq hqp
 
+/-- Under causality `J` is a partial order on the causal order. It depends on the proof of
+causality, so it is not an instance. -/
+abbrev IsCausal.partialOrder (h : C.IsCausal) : PartialOrder C.CausalOrder where
+  __ := C.instPreorderCausalOrder
+  le_antisymm _ _ hab hba := C.ofCausalOrder_inj.1 (h.antisymm hab hba)
+
+/-- Under causality the strict causal order is O'Neill's `<`; without it a causal loop is invisible
+to the strict order (`toCausalOrder_lt_toCausalOrder`). -/
+theorem IsCausal.toCausalOrder_lt_toCausalOrder (h : C.IsCausal) :
+    C.toCausalOrder p < C.toCausalOrder q ↔ C.CausalPrec p q := by
+  rw [C.toCausalOrder_lt_toCausalOrder]
+  refine ⟨fun ⟨hpq, hqp⟩ ↦ ?_, fun hpq ↦ ⟨hpq.causalLE, fun hqp ↦ h p ?_⟩⟩
+  · rcases C.causalLE_iff.1 hpq with rfl | hpq
+    · exact (hqp (C.causalLE_refl _)).elim
+    · exact hpq
+  · rcases C.causalLE_iff.1 hqp with rfl | hqp
+    · exact hpq
+    · exact hpq.trans hqp
+
 /-- In a causal cone structure the diamond of a point with itself is the point. -/
 theorem IsCausal.diamond_self (h : C.IsCausal) (p : M) : C.diamond p p = {p} := by
   ext r
@@ -207,6 +234,10 @@ theorem IsCausal.mono_cone {C' : ConeStructure I M} (h : C'.IsCausal) (hC : C �
 theorem IsCausal.restrict (h : C.IsCausal) (U : TopologicalSpace.Opens M) :
     (C.restrict U).IsCausal :=
   fun _ hp ↦ h _ hp.of_restrict
+
+/-- **Strong causality implies causality** (O'Neill, p. 408). -/
+theorem IsStronglyCausalOn.isCausal (h : C.IsStronglyCausalOn univ) : C.IsCausal :=
+  fun p ↦ (h p (mem_univ p)).not_causalPrec_self
 
 end Implicit
 
@@ -251,16 +282,54 @@ theorem closedIicTopology_iff :
   · rw [← isClosed_preimage_toCausalOrder, ← C.toCausalOrder_ofCausalOrder a, preimage_Iic]
     exact h _
 
+/-- The causal diamonds are compact iff the causal order has Mathlib's `CompactIccSpace`. -/
+theorem compactIccSpace_iff :
+    CompactIccSpace C.CausalOrder ↔ ∀ p q, IsCompact (C.diamond p q) := by
+  refine ⟨fun h p q ↦ ?_, fun h ↦ ⟨fun {a b} ↦ ?_⟩⟩
+  · rw [← preimage_Icc, isCompact_preimage_toCausalOrder]
+    exact isCompact_Icc
+  · have := h (C.ofCausalOrder a) (C.ofCausalOrder b)
+    rwa [← preimage_Icc, isCompact_preimage_toCausalOrder, toCausalOrder_ofCausalOrder,
+      toCausalOrder_ofCausalOrder] at this
+
+/-- Reversal transposes `J`. -/
+theorem setOf_reverse_causalLE :
+    {x : M × M | C.reverse.CausalLE x.1 x.2} =
+      Homeomorph.prodComm M M ⁻¹' {x : M × M | C.CausalLE x.1 x.2} :=
+  ext fun _ ↦ C.reverse_causalLE_iff
+
 /-- Reversal transposes `J`, so it keeps `J` closed. -/
 @[simp]
 theorem isClosed_reverse_causalLE_iff :
     IsClosed {x : M × M | C.reverse.CausalLE x.1 x.2} ↔
       IsClosed {x : M × M | C.CausalLE x.1 x.2} := by
-  have : {x : M × M | C.reverse.CausalLE x.1 x.2} =
-      Homeomorph.prodComm M M ⁻¹' {x : M × M | C.CausalLE x.1 x.2} := by
-    ext x
-    exact C.reverse_causalLE_iff
-  rw [this, Homeomorph.isClosed_preimage]
+  rw [setOf_reverse_causalLE, Homeomorph.isClosed_preimage]
+
+/-- Reversal transposes the closure of `J`. -/
+theorem closure_reverse_causalLE :
+    closure {x : M × M | C.reverse.CausalLE x.1 x.2} =
+      Homeomorph.prodComm M M ⁻¹' closure {x : M × M | C.CausalLE x.1 x.2} := by
+  rw [setOf_reverse_causalLE, Homeomorph.preimage_closure]
+
+/-- **`J⁺(K)` is closed for compact `K` when `J` is closed** (Minguzzi, Theorem 2.37, p. 47;
+Minguzzi 2019b, Proposition 2.143, p. 79; O'Neill, Exercise 14.4, p. 438, from closed sections
+in the smooth case): it is the projection of the closed set `J ∩ (K × M)` along the compact
+factor. -/
+theorem isClosed_causalFuture_of_isClosed (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2})
+    {K : Set M} (hK : IsCompact K) : IsClosed (C.causalFuture K) := by
+  have := isCompact_iff_compactSpace.1 hK
+  have h : C.causalFuture K = Prod.snd '' {x : K × M | C.CausalLE x.1 x.2} :=
+    ext fun q ↦ ⟨fun ⟨p, hp, hpq⟩ ↦ ⟨(⟨p, hp⟩, q), hpq, rfl⟩,
+      fun ⟨x, hx, hxq⟩ ↦ ⟨x.1, x.1.2, hxq ▸ hx⟩⟩
+  rw [h]
+  exact isClosedMap_snd_of_compactSpace _
+    (hJ.preimage (continuous_subtype_val.prodMap continuous_id))
+
+/-- `J⁻(K)` is closed for compact `K` when `J` is closed. -/
+theorem isClosed_causalPast_of_isClosed (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2})
+    {K : Set M} (hK : IsCompact K) : IsClosed (C.causalPast K) := by
+  rw [← reverse_causalFuture]
+  exact C.reverse.isClosed_causalFuture_of_isClosed (C.isClosed_reverse_causalLE_iff.2 hJ) hK
 
 /-! ### Strong causality from closed `J` -/
 
@@ -293,22 +362,241 @@ theorem IsCausal.exists_nhds_not_causalLE (hC : C.IsCausal)
     (r := fun x z ↦ ∀ y ∈ K, ¬ (C.CausalLE x y ∧ C.CausalLE y z)).1 h
   exact ⟨V, hV, fun x hx y hy z hz ↦ hVV x hx z hz y hy⟩
 
-/-- **Strong causality implies causality** (O'Neill, p. 408). -/
-theorem IsStronglyCausalOn.isCausal (h : C.IsStronglyCausalOn univ) : C.IsCausal := by
+end Implicit
+
+/-! ### Distinction -/
+
+/-- Future distinction through `J`: every neighbourhood `U` of `p` contains a neighbourhood `V` of
+`p` such that `p ≤ y ≤ z` with `z ∈ V` puts `y` in `U`. -/
+theorem isFutureDistinguishing_iff_causalLE : C.IsFutureDistinguishing ↔ ∀ p, ∀ U ∈ 𝓝 p,
+    ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ y, ∀ z ∈ V, C.CausalLE p y → C.CausalLE y z → y ∈ U := by
+  refine ⟨fun h p U hU ↦ ?_, fun h p U hU ↦ ?_⟩
+  · obtain ⟨V, hV, hVU, hγ⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun y z hz hpy hyz ↦ ?_⟩
+    rcases C.causalLE_iff.1 hpy with rfl | hpy
+    · exact mem_of_mem_nhds hU
+    rcases C.causalLE_iff.1 hyz with rfl | hyz
+    · exact hVU hz
+    obtain ⟨γ, hc, h0, h1, h2⟩ := hpy.exists_isCausalCurveOn_Icc hyz
+    have hc' := hc.comp_mul_add_of_pos two_pos 0
+    rw [preimage_mul_add_Icc two_pos] at hc'
+    norm_num at hc'
+    have hy := hγ _ hc' (by norm_num [h0]) (by norm_num [h2, hz])
+      (show (1 / 2 : ℝ) ∈ Icc 0 1 by norm_num)
+    norm_num [h1] at hy
+    exact hy
+  · obtain ⟨V, hV, hVU, hrel⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun γ hγ h0 h1 t ht ↦ ?_⟩
+    obtain ⟨h₁, h₂⟩ := hγ.causalLE_of_mem ht
+    rw [h0] at h₁
+    exact hrel _ _ h1 h₁ h₂
+
+/-- Past distinction through `J`: every neighbourhood `U` of `p` contains a neighbourhood `V` of `p`
+such that `x ≤ y ≤ p` with `x ∈ V` puts `y` in `U`. -/
+theorem isPastDistinguishing_iff_causalLE : C.IsPastDistinguishing ↔ ∀ p, ∀ U ∈ 𝓝 p,
+    ∃ V ∈ 𝓝 p, V ⊆ U ∧ ∀ x ∈ V, ∀ y, C.CausalLE x y → C.CausalLE y p → y ∈ U := by
+  refine ⟨fun h p U hU ↦ ?_, fun h p U hU ↦ ?_⟩
+  · obtain ⟨V, hV, hVU, hγ⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun x hx y hxy hyp ↦ ?_⟩
+    rcases C.causalLE_iff.1 hxy with rfl | hxy
+    · exact hVU hx
+    rcases C.causalLE_iff.1 hyp with rfl | hyp
+    · exact mem_of_mem_nhds hU
+    obtain ⟨γ, hc, h0, h1, h2⟩ := hxy.exists_isCausalCurveOn_Icc hyp
+    have hc' := hc.comp_mul_add_of_pos two_pos 0
+    rw [preimage_mul_add_Icc two_pos] at hc'
+    norm_num at hc'
+    have hy := hγ _ hc' (by norm_num [h0, hx]) (by norm_num [h2])
+      (show (1 / 2 : ℝ) ∈ Icc 0 1 by norm_num)
+    norm_num [h1] at hy
+    exact hy
+  · obtain ⟨V, hV, hVU, hrel⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun γ hγ h0 h1 t ht ↦ ?_⟩
+    obtain ⟨h₁, h₂⟩ := hγ.causalLE_of_mem ht
+    rw [h1] at h₂
+    exact hrel _ h0 _ h₁ h₂
+
+@[simp]
+theorem isFutureDistinguishing_reverse_iff :
+    C.reverse.IsFutureDistinguishing ↔ C.IsPastDistinguishing := by
+  rw [isFutureDistinguishing_iff_causalLE, isPastDistinguishing_iff_causalLE]
+  simp only [reverse_causalLE_iff]
+  exact forall_congr' fun p ↦ forall₂_congr fun U _ ↦ exists_congr fun V ↦
+    and_congr_right' (and_congr_right' ⟨fun h x hx y hxy hyp ↦ h y x hx hyp hxy,
+      fun h y z hz hyp hzy ↦ h z hz y hzy hyp⟩)
+
+@[simp]
+theorem isPastDistinguishing_reverse_iff :
+    C.reverse.IsPastDistinguishing ↔ C.IsFutureDistinguishing := by
+  rw [← isFutureDistinguishing_reverse_iff, reverse_reverse]
+
+@[simp]
+theorem isDistinguishing_reverse_iff : C.reverse.IsDistinguishing ↔ C.IsDistinguishing :=
+  ⟨fun h ↦ ⟨C.isPastDistinguishing_reverse_iff.1 h.2, C.isFutureDistinguishing_reverse_iff.1 h.1⟩,
+    fun h ↦ ⟨C.isFutureDistinguishing_reverse_iff.2 h.2, C.isPastDistinguishing_reverse_iff.2 h.1⟩⟩
+
+theorem isDistinguishing_iff_and :
+    C.IsDistinguishing ↔ C.IsFutureDistinguishing ∧ C.IsPastDistinguishing :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- **Distinction is Minguzzi's Definition 2.16**: every neighbourhood `U` of `p` contains a
+neighbourhood `V` of `p` such that a causal curve through `p` with both ends in `V` stays in `U`. -/
+theorem isDistinguishing_iff : C.IsDistinguishing ↔ ∀ p, ∀ U ∈ 𝓝 p, ∃ V ∈ 𝓝 p, V ⊆ U ∧
+    ∀ γ : ℝ → M, C.IsCausalCurveOn γ (Icc 0 1) → p ∈ γ '' Icc 0 1 → γ 0 ∈ V → γ 1 ∈ V →
+      MapsTo γ (Icc 0 1) U := by
+  refine ⟨fun h p U hU ↦ ?_, fun h ↦ ⟨fun p U hU ↦ ?_, fun p U hU ↦ ?_⟩⟩
+  · obtain ⟨V₁, hV₁, hV₁U, h₁⟩ := C.isFutureDistinguishing_iff_causalLE.1 h.1 p U hU
+    obtain ⟨V₂, hV₂, -, h₂⟩ := C.isPastDistinguishing_iff_causalLE.1 h.2 p U hU
+    refine ⟨V₁ ∩ V₂, inter_mem hV₁ hV₂, inter_subset_left.trans hV₁U, ?_⟩
+    rintro γ hγ ⟨t₀, ht₀, hp⟩ h0 h1 s hs
+    subst hp
+    have h₀ : (0 : ℝ) ∈ Icc 0 1 := left_mem_Icc.2 zero_le_one
+    have h₁' : (1 : ℝ) ∈ Icc 0 1 := right_mem_Icc.2 zero_le_one
+    rcases le_total s t₀ with hst | hts
+    · exact h₂ _ h0.2 _ (hγ.causalLE_of_le h₀ hs hs.1) (hγ.causalLE_of_le hs ht₀ hst)
+    · exact h₁ _ _ h1.1 (hγ.causalLE_of_le ht₀ hs hts) (hγ.causalLE_of_le hs h₁' hs.2)
+  · obtain ⟨V, hV, hVU, hγ⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun γ hc h0 h1 ↦ hγ γ hc ⟨0, left_mem_Icc.2 zero_le_one, h0⟩ ?_ h1⟩
+    rw [h0]
+    exact mem_of_mem_nhds hV
+  · obtain ⟨V, hV, hVU, hγ⟩ := h p U hU
+    refine ⟨V, hV, hVU, fun γ hc h0 h1 ↦ hγ γ hc ⟨1, right_mem_Icc.2 zero_le_one, h1⟩ h0 ?_⟩
+    rw [h1]
+    exact mem_of_mem_nhds hV
+
+section Implicit
+
+variable {C}
+
+/-- **Strongly causal ⇒ distinguishing** (Minguzzi, Theorem 2.47). -/
+theorem IsStronglyCausalOn.isDistinguishing (h : C.IsStronglyCausalOn univ) :
+    C.IsDistinguishing :=
+  C.isDistinguishing_iff.2 fun p U hU ↦
+    let ⟨V, hV, hVU, hγ⟩ := h p (mem_univ p) U hU
+    ⟨V, hV, hVU, fun γ hc _ h0 h1 ↦ hγ γ hc h0 h1⟩
+
+/-- **Future distinguishing ⇒ causal**: a closed causal curve through `p` leaves a neighbourhood
+of `p` and returns to `p`. -/
+theorem IsFutureDistinguishing.isCausal (h : C.IsFutureDistinguishing) : C.IsCausal := by
   have := I.t1Space M
   rintro p ⟨γ, hγ, h0, h1⟩
   obtain ⟨t, ht, hne⟩ := hγ.exists_ne zero_lt_one
-  have hp : p ∈ ({γ t}ᶜ : Set M) := fun h' ↦ hne (h0.trans h').symm
-  obtain ⟨V, hV, -, hmaps⟩ := h p (mem_univ p) _ (isOpen_compl_singleton.mem_nhds hp)
-  have h0V : γ 0 ∈ V := by
-    rw [h0]
-    exact mem_of_mem_nhds hV
+  obtain ⟨V, hV, -, hmaps⟩ :=
+    h p _ (isOpen_compl_singleton.mem_nhds fun h' ↦ hne (h0.trans h').symm)
   have h1V : γ 1 ∈ V := by
     rw [h1]
     exact mem_of_mem_nhds hV
-  exact hmaps γ hγ h0V h1V ht rfl
+  exact hmaps γ hγ h0 h1V ht rfl
+
+/-- **Past distinguishing ⇒ causal.** -/
+theorem IsPastDistinguishing.isCausal (h : C.IsPastDistinguishing) : C.IsCausal :=
+  C.isCausal_reverse_iff.1 (C.isFutureDistinguishing_reverse_iff.2 h).isCausal
+
+/-- **Distinguishing ⇒ causal** (Minguzzi, Theorem 2.47). -/
+theorem IsDistinguishing.isCausal (h : C.IsDistinguishing) : C.IsCausal :=
+  h.isFutureDistinguishing.isCausal
+
+/-- Future distinction passes to narrower cones. -/
+theorem IsFutureDistinguishing.mono_cone {C' : ConeStructure I M}
+    (h : C'.IsFutureDistinguishing) (hC : C ≤ C') : C.IsFutureDistinguishing :=
+  C.isFutureDistinguishing_iff_causalLE.2 fun p U hU ↦
+    let ⟨V, hV, hVU, hrel⟩ := C'.isFutureDistinguishing_iff_causalLE.1 h p U hU
+    ⟨V, hV, hVU, fun y z hz hpy hyz ↦ hrel y z hz (hpy.mono_cone hC) (hyz.mono_cone hC)⟩
+
+/-- Past distinction passes to narrower cones. -/
+theorem IsPastDistinguishing.mono_cone {C' : ConeStructure I M}
+    (h : C'.IsPastDistinguishing) (hC : C ≤ C') : C.IsPastDistinguishing :=
+  C.isPastDistinguishing_iff_causalLE.2 fun p U hU ↦
+    let ⟨V, hV, hVU, hrel⟩ := C'.isPastDistinguishing_iff_causalLE.1 h p U hU
+    ⟨V, hV, hVU, fun x hx y hxy hyp ↦ hrel x hx y (hxy.mono_cone hC) (hyp.mono_cone hC)⟩
+
+/-- Distinction passes to narrower cones. -/
+theorem IsDistinguishing.mono_cone {C' : ConeStructure I M} (h : C'.IsDistinguishing)
+    (hC : C ≤ C') : C.IsDistinguishing :=
+  ⟨h.1.mono_cone hC, h.2.mono_cone hC⟩
 
 end Implicit
+
+/-- The empty cone structure is distinguishing. -/
+theorem isDistinguishing_bot : (⊥ : ConeStructure I M).IsDistinguishing :=
+  (isDistinguishing_iff _).2 fun _ U hU ↦ ⟨U, hU, subset_rfl, fun γ hγ _ _ _ ↦
+    (not_causalPrec_bot ⟨γ, hγ, rfl, rfl⟩).elim⟩
+
+/-! ### Reflectivity -/
+
+/-- `D_f` lies in the closure of `J`. -/
+theorem mem_closure_causalLE_of_mem_closure_causalFuture
+    (h : q ∈ closure (C.causalFuture {p})) :
+    (p, q) ∈ closure {x : M × M | C.CausalLE x.1 x.2} :=
+  map_mem_closure (f := fun y ↦ (p, y)) (by fun_prop) h
+    fun _ hy ↦ C.mem_causalFuture_singleton.1 hy
+
+/-- `D_p` lies in the closure of `J`. -/
+theorem mem_closure_causalLE_of_mem_closure_causalPast (h : p ∈ closure (C.causalPast {q})) :
+    (p, q) ∈ closure {x : M × M | C.CausalLE x.1 x.2} :=
+  map_mem_closure (f := fun x ↦ (x, q)) (by fun_prop) h
+    fun _ hy ↦ C.mem_causalPast_singleton.1 hy
+
+/-- **Reflectivity is Minguzzi's Definition 2.15**: `D_f` and `D_p` are the closure of `J`. -/
+theorem isReflective_iff : C.IsReflective ↔
+    {x : M × M | x.2 ∈ closure (C.causalFuture {x.1})} =
+        closure {x : M × M | C.CausalLE x.1 x.2} ∧
+      {x : M × M | x.1 ∈ closure (C.causalPast {x.2})} =
+        closure {x : M × M | C.CausalLE x.1 x.2} := by
+  refine ⟨fun h ↦ ⟨Subset.antisymm
+    (fun x hx ↦ C.mem_closure_causalLE_of_mem_closure_causalFuture hx) fun x hx ↦ h.1 hx,
+    Subset.antisymm
+      (fun x hx ↦ C.mem_closure_causalLE_of_mem_closure_causalPast hx) fun x hx ↦ h.2 hx⟩,
+    fun h ↦ ⟨fun p q hpq ↦ ?_, fun p q hpq ↦ ?_⟩⟩
+  · rw [← h.1] at hpq
+    exact hpq
+  · rw [← h.2] at hpq
+    exact hpq
+
+/-- A cone structure with `J` closed is reflective: `J`, its closure, `D_f` and `D_p` agree. -/
+theorem isReflective_of_isClosed (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2}) :
+    C.IsReflective where
+  mem_closure_causalFuture p q hpq := by
+    rw [hJ.closure_eq] at hpq
+    exact subset_closure (C.mem_causalFuture_singleton.2 hpq)
+  mem_closure_causalPast p q hpq := by
+    rw [hJ.closure_eq] at hpq
+    exact subset_closure (C.mem_causalPast_singleton.2 hpq)
+
+section Implicit
+
+variable {C}
+
+/-- Time reversal keeps a cone structure reflective: it swaps `D_f` and `D_p`. -/
+theorem IsReflective.reverse (h : C.IsReflective) : C.reverse.IsReflective where
+  mem_closure_causalFuture p q hpq := by
+    rw [closure_reverse_causalLE] at hpq
+    rw [reverse_causalFuture]
+    exact h.2 hpq
+  mem_closure_causalPast p q hpq := by
+    rw [closure_reverse_causalLE] at hpq
+    rw [reverse_causalPast]
+    exact h.1 hpq
+
+/-- Time reversal keeps a cone structure causally continuous. -/
+theorem IsCausallyContinuous.reverse (h : C.IsCausallyContinuous) :
+    C.reverse.IsCausallyContinuous :=
+  ⟨C.isDistinguishing_reverse_iff.2 h.toIsDistinguishing, h.isReflective.reverse⟩
+
+end Implicit
+
+@[simp]
+theorem isReflective_reverse_iff : C.reverse.IsReflective ↔ C.IsReflective :=
+  ⟨fun h ↦ C.reverse_reverse ▸ h.reverse, IsReflective.reverse⟩
+
+theorem isCausallyContinuous_iff :
+    C.IsCausallyContinuous ↔ C.IsDistinguishing ∧ C.IsReflective :=
+  ⟨fun h ↦ ⟨h.toIsDistinguishing, h.isReflective⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+@[simp]
+theorem isCausallyContinuous_reverse_iff :
+    C.reverse.IsCausallyContinuous ↔ C.IsCausallyContinuous :=
+  ⟨fun h ↦ C.reverse_reverse ▸ h.reverse, IsCausallyContinuous.reverse⟩
 
 /-! ### Causal simplicity -/
 
@@ -316,37 +604,43 @@ section Implicit
 
 variable {C}
 
-
 /-- In a causally simple cone structure `J` is closed. -/
 theorem IsCausallySimple.isClosed_causalLE (h : C.IsCausallySimple) :
     IsClosed {x : M × M | C.CausalLE x.1 x.2} :=
   C.orderClosedTopology_iff.1 h.orderClosedTopology
 
-/-- In a causally simple cone structure `J⁺(p)` is closed. -/
-theorem IsCausallySimple.isClosed_causalFuture (h : C.IsCausallySimple) (p : M) :
-    IsClosed (C.causalFuture {p}) := by
-  have : C.causalFuture {p} = (fun q ↦ (p, q)) ⁻¹' {x : M × M | C.CausalLE x.1 x.2} := by
-    ext q
-    exact C.mem_causalFuture_singleton
-  rw [this]
-  exact h.isClosed_causalLE.preimage (by fun_prop)
+/-- In a causally simple cone structure `J⁺(K)` is closed for compact `K`. -/
+theorem IsCausallySimple.isClosed_causalFuture (h : C.IsCausallySimple) {K : Set M}
+    (hK : IsCompact K) : IsClosed (C.causalFuture K) :=
+  C.isClosed_causalFuture_of_isClosed h.isClosed_causalLE hK
 
-/-- In a causally simple cone structure `J⁻(q)` is closed. -/
-theorem IsCausallySimple.isClosed_causalPast (h : C.IsCausallySimple) (q : M) :
-    IsClosed (C.causalPast {q}) := by
-  have : C.causalPast {q} = (fun p ↦ (p, q)) ⁻¹' {x : M × M | C.CausalLE x.1 x.2} := by
-    ext p
-    exact C.mem_causalPast_singleton
-  rw [this]
-  exact h.isClosed_causalLE.preimage (by fun_prop)
+/-- In a causally simple cone structure `J⁻(K)` is closed for compact `K`. -/
+theorem IsCausallySimple.isClosed_causalPast (h : C.IsCausallySimple) {K : Set M}
+    (hK : IsCompact K) : IsClosed (C.causalPast K) :=
+  C.isClosed_causalPast_of_isClosed h.isClosed_causalLE hK
 
-/-- **Causally simple ⇒ strongly causal**, on a finite-dimensional Hausdorff manifold: a causal
-curve with ends near `p` leaving a compact neighbourhood `K` of `p` crosses `K \ int K`, which
-the barrier argument forbids. -/
-theorem IsCausallySimple.isStronglyCausalOn [T2Space M] [FiniteDimensional ℝ E]
-    (h : C.IsCausallySimple) : C.IsStronglyCausalOn univ := fun p _ U hU ↦ by
-  have : LocallyCompactSpace H := I.locallyCompactSpace
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+/-- **A causally simple cone structure is Hausdorff**: the diagonal is `J ∩ J⁻¹`, closed. -/
+theorem IsCausallySimple.t2Space (h : C.IsCausallySimple) : T2Space M := by
+  refine t2_iff_isClosed_diagonal.2 ?_
+  have hd : diagonal M = {x : M × M | C.CausalLE x.1 x.2} ∩
+      Prod.swap ⁻¹' {x : M × M | C.CausalLE x.1 x.2} := by
+    ext ⟨a, b⟩
+    refine ⟨fun hx ↦ ?_, fun hx ↦ mem_diagonal_iff.2 (h.isCausal.antisymm hx.1 hx.2)⟩
+    obtain rfl : a = b := hx
+    exact ⟨C.causalLE_refl a, C.causalLE_refl a⟩
+  rw [hd]
+  exact h.isClosed_causalLE.inter (h.isClosed_causalLE.preimage continuous_swap)
+
+/-- **Causally simple ⇒ reflective**: `J` is its closure, `D_f` and `D_p`. -/
+theorem IsCausallySimple.isReflective (h : C.IsCausallySimple) : C.IsReflective :=
+  C.isReflective_of_isClosed h.isClosed_causalLE
+
+/-- **Causally simple ⇒ strongly causal**, on a locally compact manifold: a causal curve with ends
+near `p` leaving a compact neighbourhood `K` of `p` crosses `K \ int K`, which the barrier
+argument forbids. -/
+theorem IsCausallySimple.isStronglyCausalOn [LocallyCompactSpace M] (h : C.IsCausallySimple) :
+    C.IsStronglyCausalOn univ := fun p _ U hU ↦ by
+  have := h.t2Space
   obtain ⟨K, hK, hKU, hKc⟩ := local_compact_nhds hU
   obtain ⟨V, hV, hVK⟩ := h.isCausal.exists_nhds_not_causalLE h.isClosed_causalLE
     (hKc.diff isOpen_interior) fun h' ↦ h'.2 (mem_interior_iff_mem_nhds.2 hK)
@@ -361,6 +655,17 @@ theorem IsCausallySimple.isStronglyCausalOn [T2Space M] [FiniteDimensional ℝ E
     isOpen_interior hKc.isClosed.isOpen_compl (disjoint_compl_right.mono_left interior_subset) hS
     ⟨γ 0, mem_image_of_mem γ (left_mem_Icc.2 zero_le_one), h0.2⟩
   exact fun t ht ↦ hKU (interior_subset (hsub (mem_image_of_mem γ ht)))
+
+/-- **Causally simple ⇒ distinguishing**, on a locally compact manifold. -/
+theorem IsCausallySimple.isDistinguishing [LocallyCompactSpace M] (h : C.IsCausallySimple) :
+    C.IsDistinguishing :=
+  h.isStronglyCausalOn.isDistinguishing
+
+/-- **Causally simple ⇒ causally continuous** (Minguzzi, Theorem 2.47), on a locally compact
+manifold. -/
+theorem IsCausallySimple.isCausallyContinuous [LocallyCompactSpace M] (h : C.IsCausallySimple) :
+    C.IsCausallyContinuous :=
+  ⟨h.isDistinguishing, h.isReflective⟩
 
 end Implicit
 
@@ -383,36 +688,156 @@ variable {C}
 
 /-- The causal diamonds of a globally hyperbolic cone structure are compact. -/
 theorem IsGloballyHyperbolic.isCompact_diamond (h : C.IsGloballyHyperbolic) (p q : M) :
-    IsCompact (C.diamond p q) := by
-  have := h.compactIccSpace
-  rw [← preimage_Icc, isCompact_preimage_toCausalOrder]
-  exact isCompact_Icc
+    IsCompact (C.diamond p q) :=
+  h.isCompact_causalFuture_inter_causalPast isCompact_singleton isCompact_singleton
+
+/-- A globally hyperbolic causal order has compact intervals. -/
+theorem IsGloballyHyperbolic.compactIccSpace (h : C.IsGloballyHyperbolic) :
+    CompactIccSpace C.CausalOrder :=
+  C.compactIccSpace_iff.2 h.isCompact_diamond
+
+/-- Time reversal keeps a cone structure globally hyperbolic: it swaps the two halves of an
+emerald. -/
+theorem IsGloballyHyperbolic.reverse (h : C.IsGloballyHyperbolic) :
+    C.reverse.IsGloballyHyperbolic where
+  isCausal := C.isCausal_reverse_iff.2 h.isCausal
+  isCompact_causalFuture_inter_causalPast _ _ h₁ h₂ := by
+    rw [reverse_causalFuture, reverse_causalPast, inter_comm]
+    exact h.isCompact_causalFuture_inter_causalPast h₂ h₁
+
+/-- `J⁺(p)` of a globally hyperbolic cone structure is closed: a limit `q` of `u n ∈ J⁺(p)` lies
+in the compact emerald `J⁺(p) ∩ J⁻({q} ∪ range u)` (Minguzzi, Theorem 2.38). -/
+theorem IsGloballyHyperbolic.isClosed_causalFuture_singleton [T2Space M]
+    (h : C.IsGloballyHyperbolic) (p : M) : IsClosed (C.causalFuture {p}) := by
+  have := I.firstCountableTopology M
+  refine isClosed_of_closure_subset fun q hq ↦ ?_
+  obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 hq
+  have hB := (h.isCompact_causalFuture_inter_causalPast (isCompact_singleton (x := p))
+    hlim.isCompact_insert_range).isClosed
+  exact (hB.mem_of_tendsto hlim (Eventually.of_forall fun n ↦ ⟨hu n,
+    C.mem_causalPast.2 ⟨u n, mem_insert_of_mem _ (mem_range_self n), C.causalLE_refl _⟩⟩)).1
+
+/-- `J⁻(q)` of a globally hyperbolic cone structure is closed. -/
+theorem IsGloballyHyperbolic.isClosed_causalPast_singleton [T2Space M]
+    (h : C.IsGloballyHyperbolic) (q : M) : IsClosed (C.causalPast {q}) := by
+  rw [← reverse_causalFuture]
+  exact h.reverse.isClosed_causalFuture_singleton q
+
+/-- **Compact emeralds close `J`** (Minguzzi, Theorem 2.38, p. 48), on a Hausdorff manifold: for
+`(a n, b n) → (p, q)` in `J`, the emeralds of the tails of `a` and `b` are nested, compact and
+nonempty, and a point `r` of their intersection has `p ≤ r ≤ q`. No chronology, push-up or limit
+curve enters. -/
+theorem IsGloballyHyperbolic.isClosed_causalLE [T2Space M] (h : C.IsGloballyHyperbolic) :
+    IsClosed {x : M × M | C.CausalLE x.1 x.2} := by
+  have := I.firstCountableTopology M
+  refine isClosed_of_closure_subset fun ⟨p, q⟩ hpq ↦ ?_
+  obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 hpq
+  have ha : Tendsto (fun n ↦ (u n).1) atTop (𝓝 p) := (continuous_fst.tendsto _).comp hlim
+  have hb : Tendsto (fun n ↦ (u n).2) atTop (𝓝 q) := (continuous_snd.tendsto _).comp hlim
+  have hK₁ : ∀ N, IsCompact (insert p (range fun n ↦ (u (n + N)).1)) := fun N ↦
+    (ha.comp (tendsto_add_atTop_nat N)).isCompact_insert_range
+  have hK₂ : ∀ N, IsCompact (insert q (range fun n ↦ (u (n + N)).2)) := fun N ↦
+    (hb.comp (tendsto_add_atTop_nat N)).isCompact_insert_range
+  have hshift : ∀ (f : ℕ → M) (N : ℕ),
+      range (fun n ↦ f (n + (N + 1))) ⊆ range fun n ↦ f (n + N) := fun f N _ ⟨n, hn⟩ ↦
+    ⟨n + 1, by rw [← hn]; exact congrArg f (by omega)⟩
+  obtain ⟨r, hr⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+    (fun N ↦ C.causalFuture (insert p (range fun n ↦ (u (n + N)).1)) ∩
+      C.causalPast (insert q (range fun n ↦ (u (n + N)).2)))
+    (fun N ↦ inter_subset_inter
+      (C.causalFuture_mono (insert_subset_insert (hshift (fun n ↦ (u n).1) N)))
+      (C.causalPast_mono (insert_subset_insert (hshift (fun n ↦ (u n).2) N))))
+    (fun N ↦ ⟨(u N).1, C.mem_causalFuture.2 ⟨(u N).1, mem_insert_of_mem _ ⟨0, by simp⟩,
+      C.causalLE_refl _⟩, C.mem_causalPast.2 ⟨(u N).2, mem_insert_of_mem _ ⟨0, by simp⟩, hu N⟩⟩)
+    (h.isCompact_causalFuture_inter_causalPast (hK₁ 0) (hK₂ 0))
+    (fun N ↦ (h.isCompact_causalFuture_inter_causalPast (hK₁ N) (hK₂ N)).isClosed)
+  rw [mem_iInter] at hr
+  have hpr : C.CausalLE p r := by
+    by_contra hpr
+    refine hpr (C.mem_causalPast_singleton.1 ((h.isClosed_causalPast_singleton r)
+      |>.mem_of_frequently_of_tendsto (frequently_atTop.2 fun N ↦ ?_) ha))
+    obtain ⟨x, hx, hxr⟩ := C.mem_causalFuture.1 (hr N).1
+    rcases hx with rfl | ⟨n, rfl⟩
+    · exact (hpr hxr).elim
+    · exact ⟨n + N, Nat.le_add_left N n, C.mem_causalPast_singleton.2 hxr⟩
+  have hrq : C.CausalLE r q := by
+    by_contra hrq
+    refine hrq (C.mem_causalFuture_singleton.1 ((h.isClosed_causalFuture_singleton r)
+      |>.mem_of_frequently_of_tendsto (frequently_atTop.2 fun N ↦ ?_) hb))
+    obtain ⟨y, hy, hry⟩ := C.mem_causalPast.1 (hr N).2
+    rcases hy with rfl | ⟨n, rfl⟩
+    · exact (hrq hry).elim
+    · exact ⟨n + N, Nat.le_add_left N n, C.mem_causalFuture_singleton.2 hry⟩
+  exact hpr.trans hrq
+
+/-- **Globally hyperbolic ⇒ causally simple** (Minguzzi, Theorem 2.47), on a Hausdorff
+manifold. -/
+theorem IsGloballyHyperbolic.isCausallySimple [T2Space M] (h : C.IsGloballyHyperbolic) :
+    C.IsCausallySimple :=
+  C.isCausallySimple_iff.2 ⟨h.isCausal, h.isClosed_causalLE⟩
+
+/-- **Globally hyperbolic ⇒ strongly causal** (Bernal–Sánchez), on a Hausdorff manifold. If causal
+curves with ends `x n, z n → p` pass through `y n ∉ U`, the `y n` lie in the compact emerald of
+`{p} ∪ range x ∪ range z`, which the barrier argument keeps away from causal curves with ends
+near `p`. -/
+theorem IsGloballyHyperbolic.isStronglyCausalOn [T2Space M] (h : C.IsGloballyHyperbolic) :
+    C.IsStronglyCausalOn univ := fun p _ ↦ by
+  have := I.firstCountableTopology M
+  refine isStronglyCausalAt_iff_causalLE.2 fun U hU ↦ ?_
+  obtain ⟨W, hW⟩ := (𝓝 p).exists_antitone_basis
+  by_contra hbad
+  have key : ∀ n, ∃ x ∈ W n, ∃ y, ∃ z ∈ W n, C.CausalLE x y ∧ C.CausalLE y z ∧ y ∉ U := by
+    intro n
+    by_contra hn
+    push Not at hn
+    exact hbad ⟨W n ∩ interior U, inter_mem (hW.mem n) (interior_mem_nhds.2 hU),
+      inter_subset_right.trans interior_subset, fun x hx y z hz hxy hyz ↦
+        hn x hx.1 y z hz.1 hxy hyz⟩
+  choose x hx y z hz hxy hyz hyU using key
+  have hxp := hW.tendsto hx
+  have hzp := hW.tendsto hz
+  have hK := hxp.isCompact_insert_range.union hzp.isCompact_insert_range
+  obtain ⟨V, hV, hVK⟩ := h.isCausal.exists_nhds_not_causalLE h.isClosed_causalLE
+    ((h.isCompact_causalFuture_inter_causalPast hK hK).diff isOpen_interior)
+    fun h' ↦ h'.2 (mem_interior_iff_mem_nhds.2 hU)
+  obtain ⟨n, hxn, hzn⟩ := ((hxp.eventually hV).and (hzp.eventually hV)).exists
+  refine hVK _ hxn (y n) ⟨⟨C.mem_causalFuture.2 ⟨x n, Or.inl (mem_insert_of_mem _
+    (mem_range_self n)), hxy n⟩, C.mem_causalPast.2 ⟨z n, Or.inr (mem_insert_of_mem _
+      (mem_range_self n)), hyz n⟩⟩, fun h' ↦ hyU n (interior_subset h')⟩ _ hzn ⟨hxy n, hyz n⟩
+
+/-- **Globally hyperbolic ⇒ causally continuous**, on a Hausdorff manifold, without local
+compactness. -/
+theorem IsGloballyHyperbolic.isCausallyContinuous [T2Space M] (h : C.IsGloballyHyperbolic) :
+    C.IsCausallyContinuous :=
+  ⟨h.isStronglyCausalOn.isDistinguishing, h.isCausallySimple.isReflective⟩
 
 end Implicit
 
-/-- Global hyperbolicity is causality with compact diamonds (Bernal–Sánchez). -/
-theorem isGloballyHyperbolic_iff :
-    C.IsGloballyHyperbolic ↔ C.IsCausal ∧ ∀ p q, IsCompact (C.diamond p q) := by
-  refine ⟨fun h ↦ ⟨h.isCausal, h.isCompact_diamond⟩, fun h ↦ ⟨h.1, ⟨fun {a b} ↦ ?_⟩⟩⟩
-  have := h.2 (C.ofCausalOrder a) (C.ofCausalOrder b)
-  rwa [← preimage_Icc, isCompact_preimage_toCausalOrder, toCausalOrder_ofCausalOrder,
-    toCausalOrder_ofCausalOrder] at this
+/-- **Minguzzi's Definition 2.20: (β) is (γ)** (Theorem 2.38, p. 48): compact emeralds are causal
+simplicity with compact causally convex hulls `J⁺(K) ∩ J⁻(K)`, on a Hausdorff manifold. -/
+theorem isGloballyHyperbolic_iff_isCausallySimple [T2Space M] : C.IsGloballyHyperbolic ↔
+    C.IsCausallySimple ∧ ∀ K, IsCompact K → IsCompact (C.causalFuture K ∩ C.causalPast K) := by
+  refine ⟨fun h ↦ ⟨h.isCausallySimple, fun K hK ↦ h.isCompact_causalFuture_inter_causalPast hK hK⟩,
+    fun ⟨h, hK⟩ ↦ ⟨h.isCausal, fun K₁ K₂ h₁ h₂ ↦ ?_⟩⟩
+  exact (hK _ (h₁.union h₂)).of_isClosed_subset
+    ((h.isClosed_causalFuture h₁).inter (h.isClosed_causalPast h₂))
+    (inter_subset_inter (C.causalFuture_mono subset_union_left)
+      (C.causalPast_mono subset_union_right))
 
 @[simp]
 theorem isGloballyHyperbolic_reverse_iff :
-    C.reverse.IsGloballyHyperbolic ↔ C.IsGloballyHyperbolic := by
-  rw [isGloballyHyperbolic_iff, isGloballyHyperbolic_iff, isCausal_reverse_iff]
-  exact and_congr_right' ⟨fun h p q ↦ C.reverse_diamond (p := q) (q := p) ▸ h q p,
-    fun h p q ↦ C.reverse_diamond (p := p) (q := q) ▸ h q p⟩
+    C.reverse.IsGloballyHyperbolic ↔ C.IsGloballyHyperbolic :=
+  ⟨fun h ↦ C.reverse_reverse ▸ h.reverse, IsGloballyHyperbolic.reverse⟩
 
-/-- The empty cone structure is globally hyperbolic: its diamonds are points or empty. -/
-theorem isGloballyHyperbolic_bot : (⊥ : ConeStructure I M).IsGloballyHyperbolic := by
-  refine (isGloballyHyperbolic_iff _).2 ⟨isCausal_bot, fun p q ↦ ?_⟩
-  by_cases hpq : p = q
-  · rw [hpq, isCausal_bot.diamond_self]
-    exact isCompact_singleton
-  · rw [(⊥ : ConeStructure I M).diamond_eq_empty_iff.2 fun h ↦ hpq (causalLE_bot_iff.1 h)]
-    exact isCompact_empty
+/-- The empty cone structure of a Hausdorff manifold is globally hyperbolic: its emeralds are
+`K₁ ∩ K₂`. -/
+theorem isGloballyHyperbolic_bot [T2Space M] : (⊥ : ConeStructure I M).IsGloballyHyperbolic where
+  isCausal := isCausal_bot
+  isCompact_causalFuture_inter_causalPast _ _ h₁ h₂ := by
+    rw [causalFuture_bot, causalPast_bot]
+    exact h₁.inter h₂
+
+/-! ### Global hyperbolicity on a subset (O'Neill, Definition 14.20) -/
 
 /-- O'Neill's Definition 14.20 at `X = M` is strong causality with compact diamonds: the diamonds
 of unrelated points are empty, and those of a point with itself are the point. -/
@@ -427,6 +852,75 @@ theorem isGloballyHyperbolicOn_univ_iff : C.IsGloballyHyperbolicOn univ ↔
     · exact h.isCompact_diamond p (mem_univ p) q (mem_univ q) hpq
   · rw [C.diamond_eq_empty_iff.2 hpq]
     exact isCompact_empty
+
+@[simp]
+theorem isGloballyHyperbolicOn_reverse_iff {X : Set M} :
+    C.reverse.IsGloballyHyperbolicOn X ↔ C.IsGloballyHyperbolicOn X := by
+  refine ⟨fun h ↦ ⟨isStronglyCausalOn_reverse_iff.1 h.1, fun p hp q hq hpq ↦ ?_,
+    fun p hp q hq hpq ↦ ?_⟩, fun h ↦ ⟨isStronglyCausalOn_reverse_iff.2 h.1, fun p hp q hq hpq ↦ ?_,
+    fun p hp q hq hpq ↦ ?_⟩⟩
+  · rw [← reverse_diamond]
+    exact h.2 q hq p hp (C.reverse_causalPrec_iff.2 hpq)
+  · rw [← reverse_diamond]
+    exact h.3 q hq p hp (C.reverse_causalPrec_iff.2 hpq)
+  · rw [reverse_diamond]
+    exact h.2 q hq p hp (C.reverse_causalPrec_iff.1 hpq)
+  · rw [reverse_diamond]
+    exact h.3 q hq p hp (C.reverse_causalPrec_iff.1 hpq)
+
+/-- The empty set is globally hyperbolic. -/
+@[simp]
+theorem isGloballyHyperbolicOn_empty : C.IsGloballyHyperbolicOn ∅ :=
+  ⟨fun _ h ↦ h.elim, fun _ h ↦ h.elim, fun _ h ↦ h.elim⟩
+
+/-- A point is a globally hyperbolic set iff strong causality holds there: it excludes a closed
+causal curve through the point. -/
+@[simp]
+theorem isGloballyHyperbolicOn_singleton_iff :
+    C.IsGloballyHyperbolicOn {p} ↔ C.IsStronglyCausalAt p := by
+  refine ⟨fun h ↦ h.1 p rfl, fun h ↦ ⟨fun _ hq ↦ hq ▸ h, ?_, ?_⟩⟩ <;>
+  · rintro _ rfl _ rfl hpp
+    exact (h.not_causalPrec_self hpp).elim
+
+section Implicit
+
+variable {C} {X Y : Set M}
+
+/-- A globally hyperbolic set is causally convex: `p ≤ r ≤ q` with `p, q ∈ X` puts `r` in `X`. -/
+theorem IsGloballyHyperbolicOn.ordConnected (h : C.IsGloballyHyperbolicOn X) :
+    (C.ofCausalOrder ⁻¹' X).OrdConnected := by
+  refine ⟨fun a ha b hb c hc ↦ ?_⟩
+  have hac : C.CausalLE (C.ofCausalOrder a) (C.ofCausalOrder c) := hc.1
+  have hcb : C.CausalLE (C.ofCausalOrder c) (C.ofCausalOrder b) := hc.2
+  rcases C.causalLE_iff.1 (hac.trans hcb) with hab | hab
+  · rcases C.causalLE_iff.1 hac with hac' | hac'
+    · rw [mem_preimage, ← hac']
+      exact ha
+    · rw [← hab] at hcb
+      exact h.diamond_subset _ ha _ ha (hac'.trans_causalLE hcb) (C.mem_diamond.2 ⟨hac, hcb⟩)
+  · exact h.diamond_subset _ ha _ hb hab (C.mem_diamond.2 ⟨hac, hcb⟩)
+
+/-- A causally convex subset of a globally hyperbolic set is globally hyperbolic. Arbitrary
+subsets need not be: the diamonds must stay inside. -/
+theorem IsGloballyHyperbolicOn.mono (h : C.IsGloballyHyperbolicOn X) (hYX : Y ⊆ X)
+    (hY : (C.ofCausalOrder ⁻¹' Y).OrdConnected) : C.IsGloballyHyperbolicOn Y where
+  isStronglyCausalOn p hp := h.1 p (hYX hp)
+  isCompact_diamond p hp q hq hpq := h.2 p (hYX hp) q (hYX hq) hpq
+  diamond_subset p hp q hq _ _ hr :=
+    hY.out (hp : C.toCausalOrder p ∈ C.ofCausalOrder ⁻¹' Y)
+      (hq : C.toCausalOrder q ∈ C.ofCausalOrder ⁻¹' Y)
+      ⟨C.toCausalOrder_le_toCausalOrder.2 (C.mem_diamond.1 hr).1,
+        C.toCausalOrder_le_toCausalOrder.2 (C.mem_diamond.1 hr).2⟩
+
+/-- The intersection of two globally hyperbolic sets is globally hyperbolic. -/
+theorem IsGloballyHyperbolicOn.inter (hX : C.IsGloballyHyperbolicOn X)
+    (hY : C.IsGloballyHyperbolicOn Y) : C.IsGloballyHyperbolicOn (X ∩ Y) where
+  isStronglyCausalOn p hp := hX.1 p hp.1
+  isCompact_diamond p hp q hq hpq := hX.2 p hp.1 q hq.1 hpq
+  diamond_subset p hp q hq hpq :=
+    subset_inter (hX.3 p hp.1 q hq.1 hpq) (hY.3 p hp.2 q hq.2 hpq)
+
+end Implicit
 
 section Manifold
 
@@ -454,6 +948,11 @@ theorem IsChronological.mono_cone {C' : ConeStructure I M} (h : C'.IsChronologic
 theorem IsChronological.restrict (h : C.IsChronological) (U : TopologicalSpace.Opens M) :
     (C.restrict U).IsChronological :=
   fun _ hp ↦ h _ hp.of_restrict
+
+/-- Strong causality implies chronology. -/
+theorem IsStronglyCausalOn.isChronological (h : C.IsStronglyCausalOn univ) :
+    C.IsChronological :=
+  h.isCausal.isChronological
 
 end Implicit
 
@@ -523,7 +1022,43 @@ theorem IsProper.not_isChronological [BoundarylessManifold I M] [CompactSpace M]
 
 end Implicit
 
-/-! ### Closedness of `J` -/
+/-! ### Stable causality -/
+
+section Implicit
+
+variable {C}
+
+/-- A stably causal cone structure is causal. -/
+theorem IsStablyCausal.isCausal (h : C.IsStablyCausal) : C.IsCausal := by
+  obtain ⟨C', hC', -, hcaus⟩ := h
+  exact hcaus.mono_cone hC'.le
+
+/-- A stably causal cone structure is chronological. -/
+theorem IsStablyCausal.isChronological (h : C.IsStablyCausal) : C.IsChronological :=
+  h.isCausal.isChronological
+
+/-- Time reversal keeps a cone structure stably causal. -/
+theorem IsStablyCausal.reverse (h : C.IsStablyCausal) : C.reverse.IsStablyCausal := by
+  obtain ⟨C', h₁, h₂, h₃⟩ := h
+  exact ⟨C'.reverse, h₁.reverse, h₂.reverse, C'.isCausal_reverse_iff.2 h₃⟩
+
+/-- Stable causality passes to narrower cones. -/
+theorem IsStablyCausal.mono_cone {C' : ConeStructure I M} (h : C'.IsStablyCausal)
+    (hC : C ≤ C') : C.IsStablyCausal := by
+  obtain ⟨C'', h₁, h₂, h₃⟩ := h
+  exact ⟨C'', h₁.mono_left hC, h₂, h₃⟩
+
+end Implicit
+
+theorem isStablyCausal_iff : C.IsStablyCausal ↔
+    ∃ C' : ConeStructure I M, C.Narrower C' ∧ C'.IsContinuous ∧ C'.IsCausal :=
+  Iff.rfl
+
+@[simp]
+theorem isStablyCausal_reverse_iff : C.reverse.IsStablyCausal ↔ C.IsStablyCausal :=
+  ⟨fun h ↦ by simpa using h.reverse, IsStablyCausal.reverse⟩
+
+/-! ### Closedness of `J` and O'Neill's Lemma 14.22 -/
 
 /-- If `J⁺(p)` is closed, a point `q` that is a limit of `I⁺(q)` with `I⁺(q) ⊆ I⁺(p)` lies in
 `J⁺(p)`. -/
@@ -557,322 +1092,150 @@ theorem isClosed_causalLE_of_isClosed (hJ₁ : ∀ p, IsClosed (C.causalFuture {
     exact C.mem_causalPast_singleton.2 (C.mem_causalFuture_singleton.1 ((hJ₁ x).closure_subset hq))
   exact C.mem_causalPast_singleton.1 ((hJ₂ q).closure_subset (closure_mono hx (hpast p)))
 
-/-- **Compact diamonds close `J⁺(p)`** (O'Neill, Lemma 14.22), when every point has a nonempty
-chronological future: near a limit `q` of `J⁺(p)`, `J⁺(p) ∩ I⁻(r)` lies in the compact diamond
-`J(p, r)` for any `r ≫ q`. -/
-theorem isClosed_causalFuture_of_isCompact_diamond [T2Space M]
-    (hdiam : ∀ p q, IsCompact (C.diamond p q)) (hfut : ∀ x, (C.chronoFuture {x}).Nonempty)
-    (p : M) : IsClosed (C.causalFuture {p}) := by
-  refine isClosed_of_closure_subset fun q hq ↦ ?_
-  obtain ⟨r, hr⟩ := hfut q
-  have hqr : q ∈ C.chronoPast {r} :=
-    C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hr)
+/-- Causal simplicity is causality with `J⁺(p)` and `J⁻(p)` closed, when every point is a limit
+of its chronological past: `OrderClosedTopology` is `ClosedIciTopology` and `ClosedIicTopology` on
+the causal order. -/
+theorem isCausallySimple_iff_isClosed_causalFuture_isClosed_causalPast
+    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsCausallySimple ↔
+      C.IsCausal ∧ (∀ p, IsClosed (C.causalFuture {p})) ∧ ∀ q, IsClosed (C.causalPast {q}) :=
+  ⟨fun h ↦ ⟨h.isCausal, fun _ ↦ h.isClosed_causalFuture isCompact_singleton,
+    fun _ ↦ h.isClosed_causalPast isCompact_singleton⟩, fun h ↦
+    C.isCausallySimple_iff.2 ⟨h.1, C.isClosed_causalLE_of_isClosed h.2.1 h.2.2 hpast⟩⟩
+
+/-- Inside a set `U` with compact diamonds, a point `q ∈ U` that is a limit of `J⁺(p)`, `p ∈ U`,
+lies in `J⁺(p)` when `I⁺(q)` meets `U`: near `q`, `J⁺(p) ∩ I⁻(r)` lies in the compact diamond
+`J(p, r)` for `r ∈ I⁺(q) ∩ U`. -/
+theorem causalLE_of_mem_closure_causalFuture [T2Space M] {U : Set M}
+    (hdiam : ∀ p ∈ U, ∀ q ∈ U, C.CausalPrec p q → IsCompact (C.diamond p q))
+    (hfut : ∀ x ∈ U, (C.chronoFuture {x} ∩ U).Nonempty) (hp : p ∈ U) (hq : q ∈ U)
+    (hpq : q ∈ closure (C.causalFuture {p})) : C.CausalLE p q := by
+  obtain ⟨r, hr, hrU⟩ := hfut q hq
+  have hqr := C.mem_chronoFuture_singleton.1 hr
+  have hcl : q ∈ closure (C.chronoPast {r} ∩ C.causalFuture {p}) :=
+    (C.isOpen_chronoPast {r}).inter_closure ⟨C.mem_chronoPast_singleton.2 hqr, hpq⟩
+  obtain ⟨x, hxr, hpx⟩ := closure_nonempty_iff.1 ⟨q, hcl⟩
+  have hxr' := C.mem_chronoPast_singleton.1 hxr
+  have hpr := (C.mem_causalFuture_singleton.1 hpx).trans_causalPrec hxr'.causalPrec
   have hsub : C.chronoPast {r} ∩ C.causalFuture {p} ⊆ C.diamond p r := fun x ⟨hx, hx'⟩ ↦
     C.mem_diamond.2 ⟨C.mem_causalFuture_singleton.1 hx', (C.mem_chronoPast_singleton.1 hx).causalLE⟩
-  have hmem := (hdiam p r).isClosed.closure_subset
-    (closure_mono hsub ((C.isOpen_chronoPast {r}).inter_closure ⟨hqr, hq⟩))
-  exact C.mem_causalFuture_singleton.2 (C.mem_diamond.1 hmem).1
+  exact (C.mem_diamond.1 ((hdiam p hp r hrU hpr).isClosed.closure_subset
+    (closure_mono hsub hcl))).1
 
-/-- Compact diamonds close `J⁻(q)`, when every point has a nonempty chronological past. -/
-theorem isClosed_causalPast_of_isCompact_diamond [T2Space M]
-    (hdiam : ∀ p q, IsCompact (C.diamond p q)) (hpast : ∀ x, (C.chronoPast {x}).Nonempty)
-    (q : M) : IsClosed (C.causalPast {q}) := by
-  rw [← reverse_causalFuture]
-  exact C.reverse.isClosed_causalFuture_of_isCompact_diamond
-    (fun a b ↦ by rw [reverse_diamond]; exact hdiam b a)
-    (fun x ↦ by rw [reverse_chronoFuture]; exact hpast x) q
+/-- Inside a set `U` with compact diamonds, a point `p ∈ U` that is a limit of `J⁻(q)`, `q ∈ U`,
+lies in `J⁻(q)` when `I⁻(p)` meets `U`. -/
+theorem causalLE_of_mem_closure_causalPast [T2Space M] {U : Set M}
+    (hdiam : ∀ p ∈ U, ∀ q ∈ U, C.CausalPrec p q → IsCompact (C.diamond p q))
+    (hpast : ∀ x ∈ U, (C.chronoPast {x} ∩ U).Nonempty) (hp : p ∈ U) (hq : q ∈ U)
+    (hpq : p ∈ closure (C.causalPast {q})) : C.CausalLE p q := by
+  rw [← reverse_causalFuture] at hpq
+  refine C.reverse_causalLE_iff.1 (C.reverse.causalLE_of_mem_closure_causalFuture (U := U)
+    (fun a ha b hb hab ↦ ?_) (fun x hx ↦ ?_) hq hp hpq)
+  · rw [reverse_diamond]
+    exact hdiam b hb a ha (C.reverse_causalPrec_iff.1 hab)
+  · rw [reverse_chronoFuture]
+    exact hpast x hx
 
-/-- **Compact diamonds close `J`** (O'Neill, Lemma 14.22), when every point has a nonempty
-chronological future and is a limit of its chronological past. O'Neill assumes strong causality
-and a smooth metric; neither is needed. The accumulation hypotheses are forced: on a cone
-structure without timelike vectors `J` may fail to be closed with compact diamonds. -/
+/-- **`J` is closed inside an open set with compact diamonds** whose points have chronological
+futures meeting it and are limits of their chronological pasts (O'Neill, Lemma 14.22, p. 412, for
+a globally hyperbolic open set). -/
+theorem causalLE_of_mem_closure_of_isCompact_diamond [T2Space M] {U : Set M} (hU : IsOpen U)
+    (hdiam : ∀ p ∈ U, ∀ q ∈ U, C.CausalPrec p q → IsCompact (C.diamond p q))
+    (hfut : ∀ x ∈ U, (C.chronoFuture {x} ∩ U).Nonempty)
+    (hpast : ∀ x ∈ U, x ∈ closure (C.chronoPast {x})) (hp : p ∈ U) (hq : q ∈ U)
+    (hpq : (p, q) ∈ closure {x : M × M | C.CausalLE x.1 x.2}) : C.CausalLE p q := by
+  have hpast' : ∀ x ∈ U, (C.chronoPast {x} ∩ U).Nonempty := fun x hx ↦
+    (closure_nonempty_iff.1 ⟨x, hU.inter_closure ⟨hx, hpast x hx⟩⟩).mono
+      (inter_comm U _).subset
+  have hx : U ∩ C.chronoPast {p} ⊆ C.causalPast {q} := fun x ⟨hxU, hxp⟩ ↦ by
+    have hq' : q ∈ closure (C.causalFuture {x}) := mem_closure_iff_nhds.2 fun N hN ↦ by
+      obtain ⟨⟨a, b⟩, ⟨ha, hb⟩, hab⟩ := mem_closure_iff_nhds.1 hpq _ (prod_mem_nhds
+        ((C.isOpen_chronoFuture {x}).mem_nhds
+          (C.mem_chronoFuture_singleton.2 (C.mem_chronoPast_singleton.1 hxp))) hN)
+      exact ⟨b, hb, C.mem_causalFuture_singleton.2
+        ((C.mem_chronoFuture_singleton.1 ha).causalLE.trans (hab : C.CausalLE a b))⟩
+    exact C.mem_causalPast_singleton.2
+      (C.causalLE_of_mem_closure_causalFuture hdiam hfut hxU hq hq')
+  exact C.causalLE_of_mem_closure_causalPast hdiam hpast' hp hq
+    (closure_mono hx (hU.inter_closure ⟨hp, hpast p hp⟩))
+
+section Implicit
+
+variable {C}
+
+/-- **O'Neill, Lemma 14.22**: the causal relation of `M` is closed on a globally hyperbolic open
+set `U` whose points have chronological futures meeting `U` and are limits of their chronological
+pasts. O'Neill assumes a smooth metric; strong causality is not used. -/
+theorem IsGloballyHyperbolicOn.isClosed_causalLE [T2Space M] {U : Set M}
+    (h : C.IsGloballyHyperbolicOn U) (hU : IsOpen U)
+    (hfut : ∀ x ∈ U, (C.chronoFuture {x} ∩ U).Nonempty)
+    (hpast : ∀ x ∈ U, x ∈ closure (C.chronoPast {x})) :
+    IsClosed {x : U × U | C.CausalLE x.1 x.2} :=
+  isClosed_of_closure_subset fun x hx ↦ C.causalLE_of_mem_closure_of_isCompact_diamond hU
+    h.isCompact_diamond hfut hpast x.1.2 x.2.2
+    (map_mem_closure (f := fun x : U × U ↦ ((x.1 : M), (x.2 : M))) (by fun_prop) hx
+      fun _ hy ↦ hy)
+
+end Implicit
+
+/-- **Compact diamonds close `J`**, when every point has a nonempty chronological future and is a
+limit of its chronological past (O'Neill, Lemma 14.22, at `U = M`). -/
 theorem isClosed_causalLE_of_isCompact_diamond [T2Space M]
     (hdiam : ∀ p q, IsCompact (C.diamond p q)) (hfut : ∀ x, (C.chronoFuture {x}).Nonempty)
     (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
     IsClosed {x : M × M | C.CausalLE x.1 x.2} :=
-  C.isClosed_causalLE_of_isClosed (C.isClosed_causalFuture_of_isCompact_diamond hdiam hfut)
-    (C.isClosed_causalPast_of_isCompact_diamond hdiam fun x ↦
-      closure_nonempty_iff.1 ⟨x, hpast x⟩) hpast
+  isClosed_of_closure_subset fun _ hx ↦ C.causalLE_of_mem_closure_of_isCompact_diamond isOpen_univ
+    (fun p _ q _ _ ↦ hdiam p q) (fun x _ ↦ by rw [inter_univ]; exact hfut x) (fun x _ ↦ hpast x)
+    (mem_univ _) (mem_univ _) hx
 
-section Implicit
+/-- **Compact diamonds give compact emeralds** (Minguzzi, Proposition 2.21, p. 51), when every
+point has a nonempty chronological future and is a limit of its chronological past: finitely many
+`I⁺(q)` cover `K₁` and `I⁻(r)` cover `K₂`, and the emerald lies in the union of the diamonds
+`J(q, r)`. -/
+theorem isCompact_causalFuture_inter_causalPast_of_isCompact_diamond [T2Space M]
+    (hdiam : ∀ p q, IsCompact (C.diamond p q)) (hfut : ∀ x, (C.chronoFuture {x}).Nonempty)
+    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) {K₁ K₂ : Set M} (hK₁ : IsCompact K₁)
+    (hK₂ : IsCompact K₂) : IsCompact (C.causalFuture K₁ ∩ C.causalPast K₂) := by
+  have hJ := C.isClosed_causalLE_of_isCompact_diamond hdiam hfut hpast
+  obtain ⟨t₁, ht₁⟩ := hK₁.elim_finite_subcover (fun q ↦ C.chronoFuture {q})
+    (fun q ↦ C.isOpen_chronoFuture {q}) fun a _ ↦ by
+      obtain ⟨q, hq⟩ := closure_nonempty_iff.1 ⟨a, hpast a⟩
+      exact mem_iUnion.2 ⟨q, C.mem_chronoFuture_singleton.2 (C.mem_chronoPast_singleton.1 hq)⟩
+  obtain ⟨t₂, ht₂⟩ := hK₂.elim_finite_subcover (fun r ↦ C.chronoPast {r})
+    (fun r ↦ C.isOpen_chronoPast {r}) fun b _ ↦ by
+      obtain ⟨r, hr⟩ := hfut b
+      exact mem_iUnion.2 ⟨r, C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hr)⟩
+  refine IsCompact.of_isClosed_subset (t₁.finite_toSet.isCompact_biUnion fun q _ ↦
+    t₂.finite_toSet.isCompact_biUnion fun r _ ↦ hdiam q r)
+    ((C.isClosed_causalFuture_of_isClosed hJ hK₁).inter (C.isClosed_causalPast_of_isClosed hJ hK₂))
+    ?_
+  rintro x ⟨hx₁, hx₂⟩
+  obtain ⟨a, ha, hax⟩ := C.mem_causalFuture.1 hx₁
+  obtain ⟨b, hb, hxb⟩ := C.mem_causalPast.1 hx₂
+  obtain ⟨q, hq, haq⟩ := mem_iUnion₂.1 (ht₁ ha)
+  obtain ⟨r, hr, hbr⟩ := mem_iUnion₂.1 (ht₂ hb)
+  exact mem_iUnion₂.2 ⟨q, hq, mem_iUnion₂.2 ⟨r, hr, C.mem_diamond.2
+    ⟨(C.mem_chronoFuture_singleton.1 haq).causalLE.trans hax,
+      hxb.trans (C.mem_chronoPast_singleton.1 hbr).causalLE⟩⟩⟩
 
-variable {C}
-
-/-- Strong causality implies chronology. -/
-theorem IsStronglyCausalOn.isChronological (h : C.IsStronglyCausalOn univ) :
-    C.IsChronological :=
-  h.isCausal.isChronological
-
-end Implicit
-
-section Implicit
-
-variable {C}
-
-/-- A causal cone structure with `J` closed is strongly causal at every `p` lying in the open
-diamond `I⁺(a) ∩ I⁻(b)` of a compact diamond `J(a, b)`. -/
-theorem IsCausal.isStronglyCausalAt_of_isCompact (hC : C.IsCausal)
-    (hJ : IsClosed {x : M × M | C.CausalLE x.1 x.2}) {a b : M} (ha : C.ChronoLT a p)
-    (hb : C.ChronoLT p b) (hK : IsCompact (C.diamond a b)) : C.IsStronglyCausalAt p := by
-  refine isStronglyCausalAt_iff_causalLE.2 fun U hU ↦ ?_
-  obtain ⟨U', hU'U, hU'o, hpU'⟩ := mem_nhds_iff.1 hU
-  obtain ⟨V, hV, hVK⟩ := hC.exists_nhds_not_causalLE hJ (hK.diff hU'o) fun h ↦ h.2 hpU'
-  have hW : C.chronoFuture {a} ∩ C.chronoPast {b} ∈ 𝓝 p :=
-    inter_mem ((C.isOpen_chronoFuture _).mem_nhds (C.mem_chronoFuture_singleton.2 ha))
-      ((C.isOpen_chronoPast _).mem_nhds (C.mem_chronoPast_singleton.2 hb))
-  refine ⟨V ∩ (C.chronoFuture {a} ∩ C.chronoPast {b}) ∩ U',
-    inter_mem (inter_mem hV hW) (hU'o.mem_nhds hpU'), inter_subset_right.trans hU'U,
-    fun x hx y z hz hxy hyz ↦ hU'U ?_⟩
-  by_contra hy
-  have hax : C.CausalLE a x := (C.mem_chronoFuture_singleton.1 hx.1.2.1).causalLE
-  have hzb : C.CausalLE z b := (C.mem_chronoPast_singleton.1 hz.1.2.2).causalLE
-  exact hVK x hx.1.1 y ⟨C.mem_diamond.2 ⟨hax.trans hxy, hyz.trans hzb⟩, hy⟩ z hz.1.1 ⟨hxy, hyz⟩
-
-end Implicit
-
-/-! ### Distinguishing cone structures -/
-
-theorem isFutureDistinguishing_iff : C.IsFutureDistinguishing ↔
-    ∀ ⦃p q⦄, C.chronoFuture {p} = C.chronoFuture {q} → p = q :=
-  Iff.rfl
-
-theorem isPastDistinguishing_iff : C.IsPastDistinguishing ↔
-    ∀ ⦃p q⦄, C.chronoPast {p} = C.chronoPast {q} → p = q :=
-  Iff.rfl
-
-@[simp]
-theorem isFutureDistinguishing_reverse_iff :
-    C.reverse.IsFutureDistinguishing ↔ C.IsPastDistinguishing := by
-  simp only [IsFutureDistinguishing, IsPastDistinguishing, reverse_chronoFuture]
-
-@[simp]
-theorem isPastDistinguishing_reverse_iff :
-    C.reverse.IsPastDistinguishing ↔ C.IsFutureDistinguishing := by
-  simp only [IsFutureDistinguishing, IsPastDistinguishing, reverse_chronoPast]
-
-@[simp]
-theorem isDistinguishing_reverse_iff : C.reverse.IsDistinguishing ↔ C.IsDistinguishing :=
-  ⟨fun h ↦ ⟨C.isPastDistinguishing_reverse_iff.1 h.2, C.isFutureDistinguishing_reverse_iff.1 h.1⟩,
-    fun h ↦ ⟨C.isFutureDistinguishing_reverse_iff.2 h.2, C.isPastDistinguishing_reverse_iff.2 h.1⟩⟩
-
-theorem isDistinguishing_iff :
-    C.IsDistinguishing ↔ C.IsFutureDistinguishing ∧ C.IsPastDistinguishing :=
-  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-theorem isReflecting_iff : C.IsReflecting ↔
-    ∀ p q, C.chronoFuture {q} ⊆ C.chronoFuture {p} ↔ C.chronoPast {p} ⊆ C.chronoPast {q} :=
-  Iff.rfl
-
-@[simp]
-theorem isReflecting_reverse_iff : C.reverse.IsReflecting ↔ C.IsReflecting := by
-  simp only [IsReflecting, reverse_chronoFuture, reverse_chronoPast]
-  exact ⟨fun h p q ↦ (h q p).symm, fun h p q ↦ (h q p).symm⟩
-
-theorem isCausallyContinuous_iff :
-    C.IsCausallyContinuous ↔ C.IsDistinguishing ∧ C.IsReflecting :=
-  ⟨fun h ↦ ⟨h.toIsDistinguishing, h.isReflecting⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-@[simp]
-theorem isCausallyContinuous_reverse_iff :
-    C.reverse.IsCausallyContinuous ↔ C.IsCausallyContinuous := by
-  rw [isCausallyContinuous_iff, isCausallyContinuous_iff, isDistinguishing_reverse_iff,
-    isReflecting_reverse_iff]
-
-theorem isStablyCausal_iff : C.IsStablyCausal ↔
-    ∃ C' : ConeStructure I M, C.Narrower C' ∧ C'.IsContinuous ∧ C'.IsCausal :=
-  Iff.rfl
-
-section Implicit
-
-variable {C}
-
-/-- **Future distinguishing ⇒ causal**, for a causally plain cone structure: two points of a closed
-causal curve have the same chronological future by push-up. Without plainness this fails
-(`Counterexample.CausalLadder`). -/
-theorem IsFutureDistinguishing.isCausal (h : C.IsFutureDistinguishing) (hP : C.IsCausallyPlain) :
-    C.IsCausal := by
-  rintro p ⟨γ, hγ, h0, h1⟩
-  obtain ⟨t, ht, hne⟩ := hγ.exists_ne zero_lt_one
-  obtain ⟨h₁, h₂⟩ := hγ.causalLE_of_mem ht
-  rw [h0] at h₁ hne
-  rw [h1] at h₂
-  refine hne (h (Subset.antisymm (fun r hr ↦ ?_) fun r hr ↦ ?_))
-  · exact C.mem_chronoFuture_singleton.2 (h₁.trans_chronoLT hP (C.mem_chronoFuture_singleton.1 hr))
-  · exact C.mem_chronoFuture_singleton.2 (h₂.trans_chronoLT hP (C.mem_chronoFuture_singleton.1 hr))
-
-/-- **Past distinguishing ⇒ causal**, for a causally plain cone structure. -/
-theorem IsPastDistinguishing.isCausal (h : C.IsPastDistinguishing) (hP : C.IsCausallyPlain) :
-    C.IsCausal :=
-  C.isCausal_reverse_iff.1 ((C.isFutureDistinguishing_reverse_iff.2 h).isCausal hP.reverse)
-
-/-- **Distinguishing ⇒ causal**, for a causally plain cone structure. -/
-theorem IsDistinguishing.isCausal (h : C.IsDistinguishing) (hP : C.IsCausallyPlain) :
-    C.IsCausal :=
-  h.isFutureDistinguishing.isCausal hP
-
-/-- **Strongly causal ⇒ future distinguishing**, when every point is a limit of its chronological
-future and past. If `I⁺(p) = I⁺(q)` with `p ≠ q`, a timelike curve leaves every small
-neighbourhood of `q` towards `p` and returns: from `w ≪ q` near `q` through a point near `p` to
-`z ≫ p` near `q`. Without the accumulation hypotheses this fails. -/
-theorem IsStronglyCausalOn.isFutureDistinguishing [T2Space M] (h : C.IsStronglyCausalOn univ)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsFutureDistinguishing := by
-  intro p q hpq
-  have hpq' : C.chronoFuture {p} = C.chronoFuture {q} := hpq
-  by_contra hne
-  obtain ⟨U, U', hU, hU', hqU, hpU', hUU'⟩ := t2_separation (Ne.symm hne)
-  obtain ⟨V, hV, -, hrel⟩ :=
-    isStronglyCausalAt_iff_causalLE.1 (h q (mem_univ q)) U (hU.mem_nhds hqU)
-  have hq : q ∈ closure (C.chronoFuture {p}) := hpq' ▸ hfut q
-  obtain ⟨z, hzV, hz⟩ := mem_closure_iff_nhds.1 hq V hV
-  obtain ⟨w, hwV, hw⟩ := mem_closure_iff_nhds.1 (hpast q) V hV
-  have hpz := C.mem_chronoFuture_singleton.1 hz
-  have hwq := C.mem_chronoPast_singleton.1 hw
-  have hsub : C.chronoFuture {p} ⊆ C.chronoFuture {w} := fun x hx ↦
-    C.mem_chronoFuture_singleton.2 (hwq.trans (C.mem_chronoFuture_singleton.1 (hpq' ▸ hx)))
-  obtain ⟨u, ⟨huU', huz⟩, hu⟩ := mem_closure_iff_nhds.1 (closure_mono hsub (hfut p))
-    (U' ∩ C.chronoPast {z}) (inter_mem (hU'.mem_nhds hpU')
-      ((C.isOpen_chronoPast {z}).mem_nhds (C.mem_chronoPast_singleton.2 hpz)))
-  exact Set.disjoint_left.1 hUU' (hrel w hwV u z hzV (C.mem_chronoFuture_singleton.1 hu).causalLE
-    (C.mem_chronoPast_singleton.1 huz).causalLE) huU'
-
-/-- **Strongly causal ⇒ past distinguishing**, when every point is a limit of its chronological
-future and past. -/
-theorem IsStronglyCausalOn.isPastDistinguishing [T2Space M] (h : C.IsStronglyCausalOn univ)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsPastDistinguishing := by
-  rw [← isFutureDistinguishing_reverse_iff]
-  exact (isStronglyCausalOn_reverse_iff.2 h).isFutureDistinguishing
-    (fun x ↦ by rw [reverse_chronoFuture]; exact hpast x)
-    (fun x ↦ by rw [reverse_chronoPast]; exact hfut x)
-
-/-- **Strongly causal ⇒ distinguishing**, when every point is a limit of its chronological future
-and past. -/
-theorem IsStronglyCausalOn.isDistinguishing [T2Space M] (h : C.IsStronglyCausalOn univ)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsDistinguishing :=
-  ⟨h.isFutureDistinguishing hfut hpast, h.isPastDistinguishing hfut hpast⟩
-
-/-! ### Stable causality and causal continuity -/
-
-/-- A stably causal cone structure is causal. -/
-theorem IsStablyCausal.isCausal (h : C.IsStablyCausal) : C.IsCausal := by
-  obtain ⟨C', hC', -, hcaus⟩ := h
-  exact hcaus.mono_cone hC'.le
-
-/-- A stably causal cone structure is chronological. -/
-theorem IsStablyCausal.isChronological (h : C.IsStablyCausal) : C.IsChronological :=
-  h.isCausal.isChronological
-
-/-- Time reversal keeps a cone structure stably causal. -/
-theorem IsStablyCausal.reverse (h : C.IsStablyCausal) : C.reverse.IsStablyCausal := by
-  obtain ⟨C', h₁, h₂, h₃⟩ := h
-  exact ⟨C'.reverse, h₁.reverse, h₂.reverse, C'.isCausal_reverse_iff.2 h₃⟩
-
-/-! ### Causal simplicity -/
-
-/-- **Causally simple ⇒ future distinguishing**, when every point is a limit of its chronological
-future. -/
-theorem IsCausallySimple.isFutureDistinguishing (h : C.IsCausallySimple)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) : C.IsFutureDistinguishing := fun p q hpq ↦
-  h.isCausal.antisymm
-    (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture p) (hfut q) hpq.ge)
-    (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture q) (hfut p) hpq.le)
-
-/-- **Causally simple ⇒ past distinguishing**, when every point is a limit of its chronological
-past. -/
-theorem IsCausallySimple.isPastDistinguishing (h : C.IsCausallySimple)
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsPastDistinguishing := fun p q hpq ↦
-  h.isCausal.antisymm
-    (C.causalLE_of_chronoPast_subset (h.isClosed_causalPast q) (hpast p) hpq.le)
-    (C.causalLE_of_chronoPast_subset (h.isClosed_causalPast p) (hpast q) hpq.ge)
-
-/-- **Causally simple ⇒ reflecting**, for a causally plain cone structure whose points are limits
-of their chronological futures and pasts: `I⁺(q) ⊆ I⁺(p)` and `I⁻(p) ⊆ I⁻(q)` each give `p ≤ q`,
-and push-up gives the other inclusion. -/
-theorem IsCausallySimple.isReflecting (h : C.IsCausallySimple) (hP : C.IsCausallyPlain)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsReflecting := by
-  refine fun p q ↦ ⟨fun hqp x hx ↦ ?_, fun hpq y hy ↦ ?_⟩
-  · have hle := C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture p) (hfut q) hqp
-    exact C.mem_chronoPast_singleton.2 ((C.mem_chronoPast_singleton.1 hx).trans_causalLE hP hle)
-  · have hle := C.causalLE_of_chronoPast_subset (h.isClosed_causalPast q) (hpast p) hpq
-    exact C.mem_chronoFuture_singleton.2 (hle.trans_chronoLT hP (C.mem_chronoFuture_singleton.1 hy))
-
-/-- **Causally simple ⇒ causally continuous**, for a causally plain cone structure whose points
-are limits of their chronological futures and pasts. -/
-theorem IsCausallySimple.isCausallyContinuous (h : C.IsCausallySimple) (hP : C.IsCausallyPlain)
-    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x}))
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsCausallyContinuous where
-  isFutureDistinguishing := h.isFutureDistinguishing hfut
-  isPastDistinguishing := h.isPastDistinguishing hpast
-  isReflecting := h.isReflecting hP hfut hpast
-
-end Implicit
-
-
-@[simp]
-theorem isStablyCausal_reverse_iff : C.reverse.IsStablyCausal ↔ C.IsStablyCausal :=
-  ⟨fun h ↦ by simpa using h.reverse, IsStablyCausal.reverse⟩
-
-/-- Causal simplicity is causality with `J⁺(p)` and `J⁻(p)` closed, when every point is a limit
-of its chronological past: `OrderClosedTopology` is `ClosedIciTopology` and `ClosedIicTopology` on
-the causal order. -/
-theorem isCausallySimple_iff_isClosed_causalFuture
-    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsCausallySimple ↔
-      C.IsCausal ∧ (∀ p, IsClosed (C.causalFuture {p})) ∧ ∀ q, IsClosed (C.causalPast {q}) :=
-  ⟨fun h ↦ ⟨h.isCausal, h.isClosed_causalFuture, h.isClosed_causalPast⟩, fun h ↦
-    C.isCausallySimple_iff.2 ⟨h.1, C.isClosed_causalLE_of_isClosed h.2.1 h.2.2 hpast⟩⟩
-
-
-section Implicit
-
-variable {C}
-
-/-- **The causal relation of a globally hyperbolic cone structure is closed** (O'Neill, Lemma
-14.22), when every point has a nonempty chronological future and is a limit of its chronological
-past. -/
-theorem IsGloballyHyperbolic.isClosed_causalLE [T2Space M] (h : C.IsGloballyHyperbolic)
+/-- **Global hyperbolicity through compact diamonds** (Bernal–Sánchez; Minguzzi, Corollary 2.4,
+p. 52): causality with Mathlib's `CompactIccSpace` on the causal order, when every point has a
+nonempty chronological future and is a limit of its chronological past. Without these the
+compact diamonds do not suffice (Minguzzi, Proposition 2.21). -/
+theorem isGloballyHyperbolic_iff_compactIccSpace [T2Space M]
     (hfut : ∀ x, (C.chronoFuture {x}).Nonempty) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
-    IsClosed {x : M × M | C.CausalLE x.1 x.2} :=
-  C.isClosed_causalLE_of_isCompact_diamond h.isCompact_diamond hfut hpast
+    C.IsGloballyHyperbolic ↔ C.IsCausal ∧ CompactIccSpace C.CausalOrder :=
+  ⟨fun h ↦ ⟨h.isCausal, h.compactIccSpace⟩, fun h ↦ ⟨h.1, fun _ _ h₁ h₂ ↦
+    C.isCompact_causalFuture_inter_causalPast_of_isCompact_diamond (C.compactIccSpace_iff.1 h.2)
+      hfut hpast h₁ h₂⟩⟩
 
-/-- O'Neill, Lemma 14.22, in O'Neill's setting: for a proper cone structure on a Hausdorff
-manifold without boundary, global hyperbolicity closes `J`. -/
-theorem IsGloballyHyperbolic.isClosed_causalLE_of_isProper [T2Space M]
-    [BoundarylessManifold I M] (h : C.IsGloballyHyperbolic) (hC : C.IsProper) :
-    IsClosed {x : M × M | C.CausalLE x.1 x.2} :=
-  h.isClosed_causalLE (fun x ↦ closure_nonempty_iff.1 ⟨x, hC.mem_closure_chronoFuture x⟩)
-    hC.mem_closure_chronoPast
-
-/-- **Globally hyperbolic ⇒ causally simple**, when every point has a nonempty chronological
-future and is a limit of its chronological past. -/
-theorem IsGloballyHyperbolic.isCausallySimple [T2Space M] (h : C.IsGloballyHyperbolic)
-    (hfut : ∀ x, (C.chronoFuture {x}).Nonempty) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
-    C.IsCausallySimple :=
-  C.isCausallySimple_iff.2 ⟨h.isCausal, h.isClosed_causalLE hfut hpast⟩
-
-/-- **Globally hyperbolic ⇒ strongly causal** (Bernal–Sánchez), when every point has a nonempty
-chronological future and is a limit of its chronological past. -/
-theorem IsGloballyHyperbolic.isStronglyCausalOn [T2Space M] (h : C.IsGloballyHyperbolic)
-    (hfut : ∀ x, (C.chronoFuture {x}).Nonempty) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
-    C.IsStronglyCausalOn univ := fun p _ ↦ by
-  obtain ⟨a, ha⟩ := closure_nonempty_iff.1 ⟨p, hpast p⟩
-  obtain ⟨b, hb⟩ := hfut p
-  exact h.isCausal.isStronglyCausalAt_of_isCompact (h.isClosed_causalLE hfut hpast)
-    (C.mem_chronoPast_singleton.1 ha) (C.mem_chronoFuture_singleton.1 hb) (h.isCompact_diamond a b)
-
-end Implicit
-
-/-- **Bernal–Sánchez**: global hyperbolicity (causality and compact diamonds) is O'Neill's
-(strong causality and compact diamonds, p. 411), when every point has a nonempty chronological
-future and is a limit of its chronological past. Beats O'Neill and Bernal–Sánchez (smooth metrics)
-by holding for every cone structure, and needs neither push-up nor limit curves. -/
+/-- **Global hyperbolicity is O'Neill's** (strong causality and compact diamonds, p. 411), when
+every point has a nonempty chronological future and is a limit of its chronological past. -/
 theorem isGloballyHyperbolic_iff_oneill [T2Space M] (hfut : ∀ x, (C.chronoFuture {x}).Nonempty)
     (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) : C.IsGloballyHyperbolic ↔
       C.IsStronglyCausalOn univ ∧ ∀ p q, IsCompact (C.diamond p q) :=
-  ⟨fun h ↦ ⟨h.isStronglyCausalOn hfut hpast, h.isCompact_diamond⟩,
-    fun h ↦ C.isGloballyHyperbolic_iff.2 ⟨h.1.isCausal, h.2⟩⟩
+  ⟨fun h ↦ ⟨h.isStronglyCausalOn, h.isCompact_diamond⟩, fun h ↦
+    (C.isGloballyHyperbolic_iff_compactIccSpace hfut hpast).2
+      ⟨h.1.isCausal, C.compactIccSpace_iff.2 h.2⟩⟩
 
 /-- Global hyperbolicity is O'Neill's Definition 14.20 at `X = M`, when every point has a nonempty
 chronological future and is a limit of its chronological past. -/
@@ -880,6 +1243,187 @@ theorem isGloballyHyperbolic_iff_isGloballyHyperbolicOn_univ [T2Space M]
     (hfut : ∀ x, (C.chronoFuture {x}).Nonempty) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
     C.IsGloballyHyperbolic ↔ C.IsGloballyHyperbolicOn univ := by
   rw [C.isGloballyHyperbolic_iff_oneill hfut hpast, isGloballyHyperbolicOn_univ_iff]
+
+/-- Global hyperbolicity through compact diamonds for a proper cone structure on a Hausdorff
+manifold without boundary (O'Neill's setting). -/
+theorem IsProper.isGloballyHyperbolic_iff_compactIccSpace [T2Space M] [BoundarylessManifold I M]
+    {C : ConeStructure I M} (hC : C.IsProper) :
+    C.IsGloballyHyperbolic ↔ C.IsCausal ∧ CompactIccSpace C.CausalOrder :=
+  C.isGloballyHyperbolic_iff_compactIccSpace
+    (fun x ↦ closure_nonempty_iff.1 ⟨x, hC.mem_closure_chronoFuture x⟩) hC.mem_closure_chronoPast
+
+/-! ### The chronological forms of distinction and reflectivity -/
+
+section Implicit
+
+variable {C}
+
+/-- **Future push-up** `p ≤ q ≪ r → p ≪ r`, when the end of every causal curve is a limit of the
+chronological future of its start (the future half of `IsCausallyPlain`). -/
+theorem CausalLE.trans_chronoLT_of_mem_closure
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → b ∈ closure (C.chronoFuture {a}))
+    (hpq : C.CausalLE p q) (hqr : C.ChronoLT q r) : C.ChronoLT p r := by
+  rcases C.causalLE_iff.1 hpq with rfl | hpq
+  · exact hqr
+  obtain ⟨y, hyr, hpy⟩ := mem_closure_iff_nhds.1 (hP hpq) _
+    ((C.isOpen_chronoPast {r}).mem_nhds (C.mem_chronoPast_singleton.2 hqr))
+  exact (C.mem_chronoFuture_singleton.1 hpy).trans (C.mem_chronoPast_singleton.1 hyr)
+
+/-- **Past push-up** `p ≪ q ≤ r → p ≪ r`, when the start of every causal curve is a limit of the
+chronological past of its end (the past half of `IsCausallyPlain`). -/
+theorem ChronoLT.trans_causalLE_of_mem_closure
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → a ∈ closure (C.chronoPast {b}))
+    (hpq : C.ChronoLT p q) (hqr : C.CausalLE q r) : C.ChronoLT p r := by
+  refine C.reverse_chronoLT_iff.1 (CausalLE.trans_chronoLT_of_mem_closure (C := C.reverse)
+    (fun a b hab ↦ ?_) (C.reverse_causalLE_iff.2 hqr) (C.reverse_chronoLT_iff.2 hpq))
+  rw [reverse_chronoFuture]
+  exact hP (C.reverse_causalPrec_iff.1 hab)
+
+/-- **Injective chronological futures give causality** under future push-up: the points of a
+closed causal curve share their chronological future. Without push-up this fails
+(`Counterexample.CausalLadder.not_forall_injective_chronoFuture_isCausal`). -/
+theorem isCausal_of_injective_chronoFuture
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → b ∈ closure (C.chronoFuture {a}))
+    (h : Function.Injective fun p ↦ C.chronoFuture {p}) : C.IsCausal := by
+  rintro p ⟨γ, hγ, h0, h1⟩
+  obtain ⟨t, ht, hne⟩ := hγ.exists_ne zero_lt_one
+  obtain ⟨h₁, h₂⟩ := hγ.causalLE_of_mem ht
+  rw [h0] at h₁ hne
+  rw [h1] at h₂
+  refine hne (h (Subset.antisymm (fun r hr ↦ ?_) fun r hr ↦ ?_))
+  · exact C.mem_chronoFuture_singleton.2
+      (h₁.trans_chronoLT_of_mem_closure hP (C.mem_chronoFuture_singleton.1 hr))
+  · exact C.mem_chronoFuture_singleton.2
+      (h₂.trans_chronoLT_of_mem_closure hP (C.mem_chronoFuture_singleton.1 hr))
+
+/-- **Injective chronological pasts give causality** under past push-up. -/
+theorem isCausal_of_injective_chronoPast
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → a ∈ closure (C.chronoPast {b}))
+    (h : Function.Injective fun p ↦ C.chronoPast {p}) : C.IsCausal := by
+  refine C.isCausal_reverse_iff.1 (isCausal_of_injective_chronoFuture (C := C.reverse)
+    (fun a b hab ↦ ?_) ?_)
+  · rw [reverse_chronoFuture]
+    exact hP (C.reverse_causalPrec_iff.1 hab)
+  · simpa only [reverse_chronoFuture] using h
+
+/-- **Future distinction separates chronological futures**, when every point is a limit of its
+chronological future: if `I⁺(p) = I⁺(q)` with `p ≠ q`, a timelike curve from `q` passes near `p`
+and returns near `q`. Push-up is not needed. -/
+theorem IsFutureDistinguishing.injective_chronoFuture [T2Space M] (h : C.IsFutureDistinguishing)
+    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) :
+    Function.Injective fun p ↦ C.chronoFuture {p} := by
+  intro p q hpq
+  have hpq' : C.chronoFuture {p} = C.chronoFuture {q} := hpq
+  by_contra hne
+  obtain ⟨U, W, hU, hW, hqU, hpW, hUW⟩ := t2_separation (Ne.symm hne)
+  obtain ⟨V, hV, -, hrel⟩ :=
+    C.isFutureDistinguishing_iff_causalLE.1 h q U (hU.mem_nhds hqU)
+  have hq : q ∈ closure (C.chronoFuture {p}) := hpq' ▸ hfut q
+  have hp : p ∈ closure (C.chronoFuture {q}) := hpq' ▸ hfut p
+  obtain ⟨z, hzV, hz⟩ := mem_closure_iff_nhds.1 hq V hV
+  obtain ⟨u, ⟨huW, huz⟩, hu⟩ := mem_closure_iff_nhds.1 hp (W ∩ C.chronoPast {z}) (inter_mem
+    (hW.mem_nhds hpW) ((C.isOpen_chronoPast {z}).mem_nhds
+      (C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hz))))
+  exact disjoint_left.1 hUW (hrel u z hzV (C.mem_chronoFuture_singleton.1 hu).causalLE
+    (C.mem_chronoPast_singleton.1 huz).causalLE) huW
+
+/-- **Past distinction separates chronological pasts**, when every point is a limit of its
+chronological past. -/
+theorem IsPastDistinguishing.injective_chronoPast [T2Space M] (h : C.IsPastDistinguishing)
+    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
+    Function.Injective fun p ↦ C.chronoPast {p} := by
+  have h' := (C.isFutureDistinguishing_reverse_iff.2 h).injective_chronoFuture fun x ↦ by
+    rw [reverse_chronoFuture]
+    exact hpast x
+  simpa only [reverse_chronoFuture] using h'
+
+/-- A causally simple cone structure separates chronological futures, when every point is a limit
+of its chronological future: `I⁺(p) = I⁺(q)` gives `p ≤ q ≤ p`. -/
+theorem IsCausallySimple.injective_chronoFuture (h : C.IsCausallySimple)
+    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) :
+    Function.Injective fun p ↦ C.chronoFuture {p} := fun p q hpq ↦
+  h.isCausal.antisymm
+    (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture isCompact_singleton) (hfut q)
+      hpq.ge)
+    (C.causalLE_of_chronoFuture_subset (h.isClosed_causalFuture isCompact_singleton) (hfut p)
+      hpq.le)
+
+/-- A causally simple cone structure separates chronological pasts, when every point is a limit of
+its chronological past. -/
+theorem IsCausallySimple.injective_chronoPast (h : C.IsCausallySimple)
+    (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
+    Function.Injective fun p ↦ C.chronoPast {p} := fun p q hpq ↦
+  h.isCausal.antisymm
+    (C.causalLE_of_chronoPast_subset (h.isClosed_causalPast isCompact_singleton) (hpast p)
+      hpq.le)
+    (C.causalLE_of_chronoPast_subset (h.isClosed_causalPast isCompact_singleton) (hpast q)
+      hpq.ge)
+
+end Implicit
+
+/-- **`D_f` through `I⁺`** (Minguzzi 2019b, p. 121): `q` is a limit of `J⁺(p)` iff
+`I⁺(q) ⊆ I⁺(p)`, under future push-up (the end of a causal curve is a limit of the chronological
+future of its start) and when `q` is a limit of `I⁺(q)`. -/
+theorem mem_closure_causalFuture_iff
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → b ∈ closure (C.chronoFuture {a}))
+    (hq : q ∈ closure (C.chronoFuture {q})) :
+    q ∈ closure (C.causalFuture {p}) ↔ C.chronoFuture {q} ⊆ C.chronoFuture {p} := by
+  refine ⟨fun h r hr ↦ ?_,
+    fun h ↦ closure_mono (h.trans (C.chronoFuture_subset_causalFuture _)) hq⟩
+  have hN := (C.isOpen_chronoPast {r}).mem_nhds
+    (C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hr))
+  obtain ⟨x, hxr, hpx⟩ := mem_closure_iff_nhds.1 h _ hN
+  exact C.mem_chronoFuture_singleton.2 ((C.mem_causalFuture_singleton.1 hpx)
+    |>.trans_chronoLT_of_mem_closure hP (C.mem_chronoPast_singleton.1 hxr))
+
+/-- **`D_p` through `I⁻`**: `p` is a limit of `J⁻(q)` iff `I⁻(p) ⊆ I⁻(q)`, under past push-up and
+when `p` is a limit of `I⁻(p)`. -/
+theorem mem_closure_causalPast_iff
+    (hP : ∀ ⦃a b : M⦄, C.CausalPrec a b → a ∈ closure (C.chronoPast {b}))
+    (hp : p ∈ closure (C.chronoPast {p})) :
+    p ∈ closure (C.causalPast {q}) ↔ C.chronoPast {p} ⊆ C.chronoPast {q} := by
+  rw [← reverse_causalFuture, ← reverse_chronoFuture, ← reverse_chronoFuture]
+  refine C.reverse.mem_closure_causalFuture_iff (fun a b hab ↦ ?_) (by rwa [reverse_chronoFuture])
+  rw [reverse_chronoFuture]
+  exact hP (C.reverse_causalPrec_iff.1 hab)
+
+/-- **Minguzzi's Proposition 2.16** (p. 41): when every point is a limit of its chronological future
+and past, reflectivity is `D_f = D_p`. -/
+theorem isReflective_iff_mem_closure_causalFuture_iff
+    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
+    C.IsReflective ↔
+      ∀ p q, q ∈ closure (C.causalFuture {p}) ↔ p ∈ closure (C.causalPast {q}) := by
+  refine ⟨fun h p q ↦ ⟨fun hpq ↦ h.2 (C.mem_closure_causalLE_of_mem_closure_causalFuture hpq),
+    fun hpq ↦ h.1 (C.mem_closure_causalLE_of_mem_closure_causalPast hpq)⟩,
+    fun h ↦ ⟨fun p q hpq ↦ ?_, fun p q hpq ↦ ?_⟩⟩
+  · -- `J⁻(q') ∋` points near `p` for `q' ≫ q`, so `(p, q') ∈ D_p = D_f`.
+    refine closure_minimal (fun q' hq' ↦ (h p q').2 (mem_closure_iff_nhds.2 fun N hN ↦ ?_))
+      isClosed_closure (hfut q)
+    obtain ⟨⟨a, b⟩, ⟨ha, hb⟩, hab⟩ := mem_closure_iff_nhds.1 hpq _ (prod_mem_nhds hN
+      ((C.isOpen_chronoPast {q'}).mem_nhds
+        (C.mem_chronoPast_singleton.2 (C.mem_chronoFuture_singleton.1 hq'))))
+    exact ⟨a, ha, C.mem_causalPast_singleton.2
+      ((hab : C.CausalLE a b).trans (C.mem_chronoPast_singleton.1 hb).causalLE)⟩
+  · refine closure_minimal (fun p' hp' ↦ (h p' q).1 (mem_closure_iff_nhds.2 fun N hN ↦ ?_))
+      isClosed_closure (hpast p)
+    obtain ⟨⟨a, b⟩, ⟨ha, hb⟩, hab⟩ := mem_closure_iff_nhds.1 hpq _ (prod_mem_nhds
+      ((C.isOpen_chronoFuture {p'}).mem_nhds
+        (C.mem_chronoFuture_singleton.2 (C.mem_chronoPast_singleton.1 hp'))) hN)
+    exact ⟨b, hb, C.mem_causalFuture_singleton.2
+      ((C.mem_chronoFuture_singleton.1 ha).causalLE.trans (hab : C.CausalLE a b))⟩
+
+/-- **Reflectivity through `I^±`**: for a causally plain cone structure whose points are limits of
+their chronological futures and pasts, reflectivity is `I⁺(q) ⊆ I⁺(p) ↔ I⁻(p) ⊆ I⁻(q)`, the
+smooth-spacetime definition. Without plainness that condition holds on non-causal cone
+structures. -/
+theorem isReflective_iff_chronoFuture_subset_iff (hP : C.IsCausallyPlain)
+    (hfut : ∀ x, x ∈ closure (C.chronoFuture {x})) (hpast : ∀ x, x ∈ closure (C.chronoPast {x})) :
+    C.IsReflective ↔
+      ∀ p q, C.chronoFuture {q} ⊆ C.chronoFuture {p} ↔ C.chronoPast {p} ⊆ C.chronoPast {q} := by
+  rw [C.isReflective_iff_mem_closure_causalFuture_iff hfut hpast]
+  exact forall₂_congr fun p q ↦ by
+    rw [C.mem_closure_causalFuture_iff hP.mem_closure_chronoFuture (hfut q),
+      C.mem_closure_causalPast_iff hP.mem_closure_chronoPast (hpast p)]
 
 end Manifold
 

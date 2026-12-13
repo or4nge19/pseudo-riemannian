@@ -16,69 +16,77 @@ public import tests.Counterexamples.LimitCurve
 /-!
 # Witnesses for the causal ladder
 
-Compiled witnesses for the strict inclusions of the causal ladder and falsifiers for the hypotheses
-of `Causality/Ladder.lean`, on cone structures of the plane (time first) and of `ℂ`.
+Compiled witnesses for the hypotheses of `Causality/Ladder.lean`, on cone structures of the plane
+(time first), of `ℂ` and of the circle. Each `not_forall_*` statement drops one hypothesis of the
+theorem it names, or the pair the witness removes together, as said there.
 
 **The ray.** The ray `x = 0`, `t > 0` of `CausalEngineTest.ray` has no timelike vector. Its `J` is
-`q ∈ p + [0, ∞) × {0}`: closed, with compact diamonds, and strongly causal. So it is globally
-hyperbolic and causally simple, and not distinguishing: every chronological future is empty. It
-witnesses causal ⊋ distinguishing, and shows that the accumulation hypotheses of
-`IsStronglyCausalOn.isFutureDistinguishing` and `IsCausallySimple.isFutureDistinguishing` are
-forced.
+`q ∈ p + [0, ∞) × {0}`: closed, with compact emeralds, and strongly causal. So it is globally
+hyperbolic, hence distinguishing, while every chronological future is empty: the accumulation
+hypothesis of `IsFutureDistinguishing.injective_chronoFuture` and of
+`IsCausallySimple.injective_chronoFuture` is forced.
 
 **The blocked ray.** The ray off the axis `x = 0` and the empty cone on the axis. A causal curve
 from a point of the axis would stay on it, where its velocity cannot lie in the empty cone; off
 the axis `J` is that of the ray. So `(0, 1 / (n + 1)) ≤ (1, 1 / (n + 1))` and `(0, 0) ≰ (1, 0)`:
-`J` is not closed, while the cone structure is strongly causal with compact diamonds. The
-accumulation hypotheses of O'Neill's Lemma 14.22 (`isClosed_causalLE_of_isCompact_diamond`,
-`IsGloballyHyperbolic.isClosed_causalLE`) and of `IsGloballyHyperbolic.isCausallySimple` are
-forced.
+`J` is not closed, while the cone structure is strongly causal with compact diamonds. It is not
+globally hyperbolic. The chronological hypotheses of `isClosed_causalLE_of_isCompact_diamond`
+(O'Neill, Lemma 14.22) and of `isGloballyHyperbolic_iff_compactIccSpace` (Minguzzi, Proposition
+2.21) are forced; the blocked ray drops both of them.
 
 **Rotation.** On `ℂ`, the ray of `i z` at `z ≠ 0` and the empty cone at `0`. Causal curves turn
 around the circles `|z| = r` (`|z|²` is a first integral), and every two points of a circle are
-related along an arc, so `J` is `|p| = |q|`: closed, with the circles as diamonds, compact. A
-circle is a closed causal curve and no vector is timelike. So the cone structure is chronological
-and not causal, and causality is forced in the definitions of global hyperbolicity and causal
-simplicity: closed `J` and compact diamonds do not give it. It witnesses chronological ⊋ causal.
+related along an arc, so `J` is `|p| = |q|`: closed, with compact emeralds. A circle is a closed
+causal curve and no vector is timelike. So the cone structure is chronological and not causal, and
+causality is forced in the definitions of global hyperbolicity and causal simplicity.
 
 **A strip.** The cone `|v.2| ≤ (1 + x²) v.1` at `(t, x)` is Minkowski's cone on the strip
 `|θ| < π / 2` through `θ = arctan x`. The functions `t ± arctan x` do not decrease along causal
 curves, and curves `u ↦ (p.1 + u Δt, tan (arctan p.2 + u Δθ))` join every pair with
 `|Δθ| ≤ Δt`, so `J` is `|arctan q.2 - arctan p.2| ≤ q.1 - p.1`: closed and antisymmetric. The
-diamond of `(0, 0)` and `(4, 0)` contains the line `t = 2`. It witnesses causally simple ⊋
-globally hyperbolic.
+diamond of `(0, 0)` and `(4, 0)` contains the line `t = 2`. It is causally simple and not globally
+hyperbolic.
 
 **Minkowski space** (`CausalEngineTest.minkowski`) has `J = {|Δx| ≤ Δt}`: causally simple,
-globally hyperbolic, and distinguishing by `IsCausallySimple.isFutureDistinguishing`.
+globally hyperbolic, and causally continuous.
 
 **A bubbling triangle.** Minkowski's cone, widened along the open edges `(1, 0) → (1 / 2, 1)` and
 `(1 / 2, 1) → (0, 0)` by their directions. The triangle `(0, 0) → (1, 0) → (1 / 2, 1) → (0, 0)`
 is a closed causal curve, while the cones change only on two lines, so the timelike vectors, `I`,
-and `I±(p)` are Minkowski's: the cone structure is distinguishing and chronological, and not
-causal. Push-up in `IsFutureDistinguishing.isCausal` is forced, and the triangle is not causally
-plain. It witnesses chronological ⊋ causal with distinguishing chronological futures.
+and `I^±(p)` are Minkowski's. Its chronological futures and pasts separate points, and it is
+chronological and not causal: push-up in `isCausal_of_injective_chronoFuture` is forced, and the
+triangle is not causally plain.
 
 **Lemma 14.10.** The empty cone structures of `[0, 1]` and of the circle are chronological on
 compact manifolds: the nonempty chronological pasts of `not_isChronological_of_compactSpace` and
 the timelike vectors of `not_isChronological_of_boundaryless` are forced.
 
+**The domain of the ladder.** The empty cone structure of the circle is globally hyperbolic and
+causally continuous, and not stably causal: a wider continuous cone structure would be proper on a
+compact manifold without boundary. Minguzzi's ladder above global hyperbolicity needs his
+nonempty cones.
+
 ## Main statements
 
-* `Counterexample.CausalLadder.ray_isGloballyHyperbolic`, `ray_isCausallySimple`,
-  `ray_isStronglyCausalOn`, `ray_not_isFutureDistinguishing`, `isCausal_not_isDistinguishing`.
-* `Counterexample.CausalLadder.blockedRay_isGloballyHyperbolic`,
-  `blockedRay_not_isClosed_causalLE`, `blockedRay_not_isCausallySimple`.
+* `Counterexample.CausalLadder.ray_isGloballyHyperbolic`, `ray_isDistinguishing`,
+  `ray_not_injective_chronoFuture`, `not_forall_isFutureDistinguishing_injective_chronoFuture`,
+  `not_forall_isGloballyHyperbolic_injective_chronoFuture`.
+* `Counterexample.CausalLadder.blockedRay_compactIccSpace`, `blockedRay_not_isClosed_causalLE`,
+  `blockedRay_not_isGloballyHyperbolic`, `not_forall_isCompact_diamond_isClosed_causalLE`,
+  `not_forall_compactIccSpace_isGloballyHyperbolic`.
 * `Counterexample.CausalLadder.rotation_isChronological`, `rotation_not_isCausal`,
-  `rotation_isClosed_causalLE`, `rotation_isCompact_diamond`,
+  `rotation_isClosed_causalLE`, `rotation_isCompact_causalFuture_inter_causalPast`,
   `rotation_not_isGloballyHyperbolic`, `rotation_not_isCausallySimple`.
 * `Counterexample.CausalLadder.strip_causalLE_iff`, `strip_isCausallySimple`,
   `strip_not_isCompact_diamond`, `isCausallySimple_not_isGloballyHyperbolic`.
 * `Counterexample.CausalLadder.minkowski_causalLE_iff`, `minkowski_isCausallySimple`,
-  `minkowski_isGloballyHyperbolic`, `minkowski_isFutureDistinguishing`.
-* `Counterexample.CausalLadder.triangle_isDistinguishing`, `triangle_isChronological`,
-  `triangle_not_isCausal`, `not_forall_isDistinguishing_isCausal`,
+  `minkowski_isGloballyHyperbolic`, `minkowski_isCausallyContinuous`.
+* `Counterexample.CausalLadder.triangle_injective_chronoFuture`, `triangle_isChronological`,
+  `triangle_not_isCausal`, `not_forall_injective_chronoFuture_isCausal`,
   `triangle_not_isCausallyPlain`.
 * `Counterexample.CausalLadder.icc_isChronological`, `circle_isChronological`.
+* `Counterexample.CausalLadder.circle_isGloballyHyperbolic`, `circle_not_isStablyCausal`,
+  `not_forall_isGloballyHyperbolic_isStablyCausal`.
 -/
 
 @[expose] public section
@@ -140,10 +148,15 @@ theorem ray_isCausal : ray.IsCausal :=
 theorem ray_chronoFuture (p : ℝ × ℝ) : ray.chronoFuture {p} = ∅ :=
   eq_empty_iff_forall_notMem.2 fun q hq ↦ ray_not_chronoLT p q (ray.mem_chronoFuture_singleton.1 hq)
 
-/-- The ray is not future distinguishing: all its chronological futures are empty. -/
-theorem ray_not_isFutureDistinguishing : ¬ ray.IsFutureDistinguishing := fun h ↦ by
-  have h' : ((0, 0) : ℝ × ℝ) = (1, 0) := h ((ray_chronoFuture _).trans (ray_chronoFuture _).symm)
-  simp at h'
+/-- The ray is distinguishing: it is strongly causal. -/
+theorem ray_isDistinguishing : ray.IsDistinguishing :=
+  ray_isStronglyCausalOn.isDistinguishing
+
+/-- The chronological futures of the ray do not separate points: they are all empty. -/
+theorem ray_not_injective_chronoFuture : ¬ Function.Injective fun p ↦ ray.chronoFuture {p} :=
+  fun h ↦ by
+    have h' : ((0, 0) : ℝ × ℝ) = (1, 0) := h ((ray_chronoFuture _).trans (ray_chronoFuture _).symm)
+    simp at h'
 
 theorem ray_isClosed_causalLE : IsClosed {x : (ℝ × ℝ) × (ℝ × ℝ) | ray.CausalLE x.1 x.2} := by
   have h : {x : (ℝ × ℝ) × (ℝ × ℝ) | ray.CausalLE x.1 x.2} =
@@ -163,29 +176,43 @@ theorem ray_isCompact_diamond (p q : ℝ × ℝ) : IsCompact (ray.diamond p q) :
     rw [ray_causalLE_iff] at h1 h2
     exact ⟨⟨h1.2, h2.2⟩, h1.1⟩
   exact (isCompact_Icc.prod isCompact_singleton).of_isClosed_subset
-    ((ray_isCausallySimple.isClosed_causalFuture p).inter
-      (ray_isCausallySimple.isClosed_causalPast q)) hsub
+    ((ray_isCausallySimple.isClosed_causalFuture isCompact_singleton).inter
+      (ray_isCausallySimple.isClosed_causalPast isCompact_singleton)) hsub
 
-theorem ray_isGloballyHyperbolic : ray.IsGloballyHyperbolic :=
-  ray.isGloballyHyperbolic_iff.2 ⟨ray_isCausal, ray_isCompact_diamond⟩
+/-- The ray is globally hyperbolic: an emerald is closed, and its points lie on rays from `K₁` to
+`K₂`, in a box. -/
+theorem ray_isGloballyHyperbolic : ray.IsGloballyHyperbolic where
+  isCausal := ray_isCausal
+  isCompact_causalFuture_inter_causalPast K₁ K₂ h₁ h₂ := by
+    obtain ⟨R, hR⟩ := (h₁.union h₂).isBounded.subset_closedBall 0
+    refine Metric.isCompact_of_isClosed_isBounded ((ray_isCausallySimple.isClosed_causalFuture
+      h₁).inter (ray_isCausallySimple.isClosed_causalPast h₂))
+      ((Metric.isBounded_closedBall (x := (0 : ℝ × ℝ)) (r := R)).subset fun x ⟨hx₁, hx₂⟩ ↦ ?_)
+    obtain ⟨a, ha, hax⟩ := ray.mem_causalFuture.1 hx₁
+    obtain ⟨b, hb, hxb⟩ := ray.mem_causalPast.1 hx₂
+    rw [ray_causalLE_iff] at hax hxb
+    have ha' := norm_prod_le_iff.1 (mem_closedBall_zero_iff.1 (hR (Or.inl ha)))
+    have hb' := norm_prod_le_iff.1 (mem_closedBall_zero_iff.1 (hR (Or.inr hb)))
+    rw [Real.norm_eq_abs, Real.norm_eq_abs] at ha' hb'
+    refine mem_closedBall_zero_iff.2 (norm_prod_le_iff.2 ⟨?_, ?_⟩)
+    · rw [Real.norm_eq_abs, abs_le]
+      constructor <;> linarith [(abs_le.1 ha'.1).1, (abs_le.1 hb'.1).2, hax.2, hxb.2]
+    · rw [Real.norm_eq_abs, hax.1]
+      exact ha'.2
 
-/-- **Causal ⊋ distinguishing**: the ray is causal, even globally hyperbolic, and not
-distinguishing. -/
-theorem isCausal_not_isDistinguishing : ray.IsCausal ∧ ¬ ray.IsDistinguishing :=
-  ⟨ray_isCausal, fun h ↦ ray_not_isFutureDistinguishing h.isFutureDistinguishing⟩
-
-/-- **The accumulation hypotheses of `IsStronglyCausalOn.isFutureDistinguishing` are forced.** -/
-theorem not_forall_isStronglyCausalOn_isFutureDistinguishing :
+/-- **The accumulation hypothesis of `IsFutureDistinguishing.injective_chronoFuture` is forced**:
+the ray is distinguishing, and its chronological futures do not separate points. -/
+theorem not_forall_isFutureDistinguishing_injective_chronoFuture :
     ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
-      C.IsStronglyCausalOn univ → C.IsFutureDistinguishing :=
-  fun h ↦ ray_not_isFutureDistinguishing (h ray ray_isStronglyCausalOn)
+      C.IsFutureDistinguishing → Function.Injective fun p ↦ C.chronoFuture {p} :=
+  fun h ↦ ray_not_injective_chronoFuture (h ray ray_isDistinguishing.isFutureDistinguishing)
 
-/-- **The accumulation hypothesis of `IsCausallySimple.isFutureDistinguishing` is forced**, even
-for globally hyperbolic cone structures. -/
-theorem not_forall_isGloballyHyperbolic_isFutureDistinguishing :
+/-- **The accumulation hypothesis of `IsCausallySimple.injective_chronoFuture` is forced**, even for
+globally hyperbolic cone structures. -/
+theorem not_forall_isGloballyHyperbolic_injective_chronoFuture :
     ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
-      C.IsGloballyHyperbolic → C.IsCausallySimple → C.IsFutureDistinguishing :=
-  fun h ↦ ray_not_isFutureDistinguishing (h ray ray_isGloballyHyperbolic ray_isCausallySimple)
+      C.IsGloballyHyperbolic → Function.Injective fun p ↦ C.chronoFuture {p} :=
+  fun h ↦ ray_not_injective_chronoFuture (h ray ray_isGloballyHyperbolic)
 
 /-! ### The blocked ray -/
 
@@ -274,8 +301,8 @@ theorem blockedRay_isCompact_diamond (p q : ℝ × ℝ) : IsCompact (blockedRay.
     rw [heq]
     exact ray_isCompact_diamond p q
 
-theorem blockedRay_isGloballyHyperbolic : blockedRay.IsGloballyHyperbolic :=
-  blockedRay.isGloballyHyperbolic_iff.2 ⟨blockedRay_isCausal, blockedRay_isCompact_diamond⟩
+theorem blockedRay_compactIccSpace : CompactIccSpace blockedRay.CausalOrder :=
+  blockedRay.compactIccSpace_iff.2 blockedRay_isCompact_diamond
 
 /-- `J` of the blocked ray is not closed: `(0, 1 / (n + 1)) ≤ (1, 1 / (n + 1))` and
 `(0, 0) ≰ (1, 0)`. -/
@@ -295,13 +322,29 @@ theorem blockedRay_not_isClosed_causalLE :
 theorem blockedRay_not_isCausallySimple : ¬ blockedRay.IsCausallySimple :=
   fun h ↦ blockedRay_not_isClosed_causalLE h.isClosed_causalLE
 
-/-- **The accumulation hypotheses of O'Neill's Lemma 14.22 are forced**: the blocked ray is
-strongly causal with compact diamonds, and `J` is not closed. -/
-theorem not_forall_isGloballyHyperbolic_isClosed_causalLE :
-    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ), C.IsGloballyHyperbolic →
-      C.IsStronglyCausalOn univ → IsClosed {x : (ℝ × ℝ) × (ℝ × ℝ) | C.CausalLE x.1 x.2} :=
+/-- The blocked ray is not globally hyperbolic, although its diamonds are compact: compact
+emeralds would close `J`. -/
+theorem blockedRay_not_isGloballyHyperbolic : ¬ blockedRay.IsGloballyHyperbolic :=
+  fun h ↦ blockedRay_not_isClosed_causalLE h.isClosed_causalLE
+
+/-- **The chronological hypotheses of O'Neill's Lemma 14.22 are forced**
+(`isClosed_causalLE_of_isCompact_diamond`): the blocked ray is strongly causal with compact
+diamonds, and `J` is not closed. -/
+theorem not_forall_isCompact_diamond_isClosed_causalLE :
+    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ), C.IsStronglyCausalOn univ →
+      (∀ p q, IsCompact (C.diamond p q)) →
+        IsClosed {x : (ℝ × ℝ) × (ℝ × ℝ) | C.CausalLE x.1 x.2} :=
   fun h ↦ blockedRay_not_isClosed_causalLE
-    (h blockedRay blockedRay_isGloballyHyperbolic blockedRay_isStronglyCausalOn)
+    (h blockedRay blockedRay_isStronglyCausalOn blockedRay_isCompact_diamond)
+
+/-- **The chronological hypotheses of `isGloballyHyperbolic_iff_compactIccSpace` are forced**
+(Minguzzi, Proposition 2.21): the blocked ray is causal with compact diamonds, and not globally
+hyperbolic. -/
+theorem not_forall_compactIccSpace_isGloballyHyperbolic :
+    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ), C.IsCausal →
+      CompactIccSpace C.CausalOrder → C.IsGloballyHyperbolic :=
+  fun h ↦ blockedRay_not_isGloballyHyperbolic
+    (h blockedRay blockedRay_isCausal blockedRay_compactIccSpace)
 
 /-! ### Rotation -/
 
@@ -477,7 +520,20 @@ theorem rotation_isCompact_diamond (p q : ℂ) : IsCompact (rotation.diamond p q
     exact (isClosed_eq (by fun_prop) (by fun_prop)).inter (isClosed_eq (by fun_prop) (by fun_prop))
   exact (isCompact_sphere 0 ‖p‖).of_isClosed_subset hcl hsub
 
-/-- **Causality is forced in global hyperbolicity**: the rotation has compact diamonds and is not
+/-- The emeralds of the rotation are compact: `J` is closed, and an emerald lies in the disc
+bounding `K₁`. -/
+theorem rotation_isCompact_causalFuture_inter_causalPast {K₁ K₂ : Set ℂ} (h₁ : IsCompact K₁)
+    (h₂ : IsCompact K₂) : IsCompact (rotation.causalFuture K₁ ∩ rotation.causalPast K₂) := by
+  obtain ⟨R, hR⟩ := h₁.isBounded.subset_closedBall 0
+  refine Metric.isCompact_of_isClosed_isBounded
+    ((rotation.isClosed_causalFuture_of_isClosed rotation_isClosed_causalLE h₁).inter
+      (rotation.isClosed_causalPast_of_isClosed rotation_isClosed_causalLE h₂))
+    ((Metric.isBounded_closedBall (x := (0 : ℂ)) (r := R)).subset fun z hz ↦ ?_)
+  obtain ⟨a, ha, haz⟩ := rotation.mem_causalFuture.1 hz.1
+  rw [mem_closedBall_zero_iff, ← norm_eq_of_causalLE haz]
+  exact mem_closedBall_zero_iff.1 (hR ha)
+
+/-- **Causality is forced in global hyperbolicity**: the rotation has compact emeralds and is not
 causal. -/
 theorem rotation_not_isGloballyHyperbolic : ¬ rotation.IsGloballyHyperbolic :=
   fun h ↦ rotation_not_isCausal h.isCausal
@@ -692,9 +748,8 @@ theorem minkowski_isClosed_causalLE :
 theorem minkowski_isCausallySimple : minkowski.IsCausallySimple :=
   minkowski.isCausallySimple_iff.2 ⟨minkowski_isCausal, minkowski_isClosed_causalLE⟩
 
-/-- **Minkowski space is globally hyperbolic**: its diamonds are closed and lie in boxes. -/
-theorem minkowski_isGloballyHyperbolic : minkowski.IsGloballyHyperbolic := by
-  refine minkowski.isGloballyHyperbolic_iff.2 ⟨minkowski_isCausal, fun p q ↦ ?_⟩
+/-- The diamonds of Minkowski space are closed and lie in boxes. -/
+theorem minkowski_isCompact_diamond (p q : ℝ × ℝ) : IsCompact (minkowski.diamond p q) := by
   have hsub : minkowski.diamond p q ⊆ Icc p.1 q.1 ×ˢ Icc (p.2 - (q.1 - p.1)) (p.2 + (q.1 - p.1)) :=
     fun x hx ↦ by
       obtain ⟨h1, h2⟩ := minkowski.mem_diamond.1 hx
@@ -703,15 +758,24 @@ theorem minkowski_isGloballyHyperbolic : minkowski.IsGloballyHyperbolic := by
       exact ⟨⟨by linarith [abs_nonneg (x.2 - p.2)], by linarith [abs_nonneg (q.2 - x.2)]⟩,
         by linarith [abs_nonneg (q.2 - x.2)], by linarith [abs_nonneg (q.2 - x.2)]⟩
   exact (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset
-    ((minkowski_isCausallySimple.isClosed_causalFuture p).inter
-      (minkowski_isCausallySimple.isClosed_causalPast q)) hsub
+    ((minkowski_isCausallySimple.isClosed_causalFuture isCompact_singleton).inter
+      (minkowski_isCausallySimple.isClosed_causalPast isCompact_singleton)) hsub
 
-theorem minkowski_isFutureDistinguishing : minkowski.IsFutureDistinguishing :=
-  minkowski_isCausallySimple.isFutureDistinguishing
+/-- **Minkowski space is globally hyperbolic**: it is proper, causal, with compact diamonds. -/
+theorem minkowski_isGloballyHyperbolic : minkowski.IsGloballyHyperbolic :=
+  (minkowski_isContinuous.toIsProper.isGloballyHyperbolic_iff_compactIccSpace).2
+    ⟨minkowski_isCausal, minkowski.compactIccSpace_iff.2 minkowski_isCompact_diamond⟩
+
+theorem minkowski_isCausallyContinuous : minkowski.IsCausallyContinuous :=
+  minkowski_isGloballyHyperbolic.isCausallyContinuous
+
+theorem minkowski_injective_chronoFuture :
+    Function.Injective fun p ↦ minkowski.chronoFuture {p} :=
+  minkowski_isCausallySimple.injective_chronoFuture
     minkowski_isContinuous.toIsProper.mem_closure_chronoFuture
 
-theorem minkowski_isPastDistinguishing : minkowski.IsPastDistinguishing :=
-  minkowski_isCausallySimple.isPastDistinguishing
+theorem minkowski_injective_chronoPast : Function.Injective fun p ↦ minkowski.chronoPast {p} :=
+  minkowski_isCausallySimple.injective_chronoPast
     minkowski_isContinuous.toIsProper.mem_closure_chronoPast
 
 /-! ### A bubbling triangle -/
@@ -916,10 +980,14 @@ theorem triangle_chronoPast (q : ℝ × ℝ) : triangle.chronoPast {q} = minkows
   rw [triangle.mem_chronoPast_singleton, minkowski.mem_chronoPast_singleton,
     triangle_chronoLT_iff]
 
-theorem triangle_isDistinguishing : triangle.IsDistinguishing where
-  isFutureDistinguishing p q h := minkowski_isFutureDistinguishing
+/-- The chronological futures of the triangle separate points: they are Minkowski's. -/
+theorem triangle_injective_chronoFuture : Function.Injective fun p ↦ triangle.chronoFuture {p} :=
+  fun p q h ↦ minkowski_injective_chronoFuture
     ((triangle_chronoFuture p).symm.trans (h.trans (triangle_chronoFuture q)))
-  isPastDistinguishing p q h := minkowski_isPastDistinguishing
+
+/-- The chronological pasts of the triangle separate points: they are Minkowski's. -/
+theorem triangle_injective_chronoPast : Function.Injective fun p ↦ triangle.chronoPast {p} :=
+  fun p q h ↦ minkowski_injective_chronoPast
     ((triangle_chronoPast p).symm.trans (h.trans (triangle_chronoPast q)))
 
 theorem triangle_isChronological : triangle.IsChronological :=
@@ -955,15 +1023,28 @@ theorem triangle_not_isCausal : ¬ triangle.IsCausal := fun h ↦ by
     exact hv
   exact h (0, 0) (hAB.trans (hBC.trans hCA))
 
-/-- **Push-up is forced in `IsFutureDistinguishing.isCausal`**: the triangle is distinguishing and
-chronological, and not causal. -/
-theorem not_forall_isDistinguishing_isCausal :
-    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ), C.IsDistinguishing → C.IsCausal :=
-  fun h ↦ triangle_not_isCausal (h triangle triangle_isDistinguishing)
+/-- **Push-up is forced in `isCausal_of_injective_chronoFuture`**: the triangle is chronological
+with Minkowski's chronological futures and pasts, which separate points, and is not causal. The
+smooth-spacetime form of distinction does not give causality. -/
+theorem not_forall_injective_chronoFuture_isCausal :
+    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
+      (Function.Injective fun p ↦ C.chronoFuture {p}) → C.IsCausal :=
+  fun h ↦ triangle_not_isCausal (h triangle triangle_injective_chronoFuture)
+
+/-- **Push-up is forced in `isCausal_of_injective_chronoPast`.** -/
+theorem not_forall_injective_chronoPast_isCausal :
+    ¬ ∀ C : ConeStructure 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ),
+      (Function.Injective fun p ↦ C.chronoPast {p}) → C.IsCausal :=
+  fun h ↦ triangle_not_isCausal (h triangle triangle_injective_chronoPast)
 
 /-- The triangle bubbles: it is not causally plain. -/
 theorem triangle_not_isCausallyPlain : ¬ triangle.IsCausallyPlain :=
-  fun hP ↦ triangle_not_isCausal (triangle_isDistinguishing.isCausal hP)
+  fun hP ↦ triangle_not_isCausal
+    (isCausal_of_injective_chronoFuture hP.mem_closure_chronoFuture triangle_injective_chronoFuture)
+
+/-- The triangle is not distinguishing: it is not causal. -/
+theorem triangle_not_isDistinguishing : ¬ triangle.IsDistinguishing :=
+  fun h ↦ triangle_not_isCausal h.isCausal
 
 /-! ### O'Neill's Lemma 14.10 -/
 
@@ -987,5 +1068,26 @@ theorem circle_isChronological : (⊥ : ConeStructure (𝓡 1) Circle).IsChronol
 theorem not_forall_boundaryless_not_isChronological :
     ¬ ∀ C : ConeStructure (𝓡 1) Circle, ¬ C.IsChronological :=
   fun h ↦ h ⊥ circle_isChronological
+
+/-! ### The empty cone structure: the domain of the ladder -/
+
+/-- The empty cone structure of the circle is globally hyperbolic. -/
+theorem circle_isGloballyHyperbolic : (⊥ : ConeStructure (𝓡 1) Circle).IsGloballyHyperbolic :=
+  isGloballyHyperbolic_bot
+
+/-- The empty cone structure of the circle is causally continuous. -/
+theorem circle_isCausallyContinuous : (⊥ : ConeStructure (𝓡 1) Circle).IsCausallyContinuous :=
+  circle_isGloballyHyperbolic.isCausallyContinuous
+
+/-- The empty cone structure of the circle is not stably causal: a wider continuous cone structure
+is proper, hence has a closed timelike curve (O'Neill, Lemma 14.10). -/
+theorem circle_not_isStablyCausal : ¬ (⊥ : ConeStructure (𝓡 1) Circle).IsStablyCausal :=
+  fun ⟨_, _, hC, hcaus⟩ ↦ hC.toIsProper.not_isChronological hcaus.isChronological
+
+/-- **The ladder above global hyperbolicity needs Minguzzi's nonempty cones** (Definition 2.2):
+globally hyperbolic does not imply stably causal for every cone structure. -/
+theorem not_forall_isGloballyHyperbolic_isStablyCausal :
+    ¬ ∀ C : ConeStructure (𝓡 1) Circle, C.IsGloballyHyperbolic → C.IsStablyCausal :=
+  fun h ↦ circle_not_isStablyCausal (h ⊥ circle_isGloballyHyperbolic)
 
 end Counterexample.CausalLadder
