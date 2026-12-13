@@ -327,7 +327,8 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
 /-- **The slices `{t} × Sⁿ` are Cauchy hypersurfaces** (O'Neill, Definition 14.28): every
 inextendible timelike curve meets each of them at exactly one parameter. -/
 theorem isCauchyHypersurface_slice (t : J) : C.IsCauchyHypersurface {p : J × S | p.1 = t} := by
-  refine Manifold.ConeStructure.IsAchronal.isCauchyHypersurface (fun p hp q hq h ↦ ?_) fun γ s hγ hp hf ↦ ?_
+  refine Manifold.ConeStructure.IsAchronal.isCauchyHypersurface (fun p hp q hq h ↦ ?_)
+    fun γ s hγ hp hf ↦ ?_
   · rcases eq_or_ne p q with rfl | hne
     · exact isCausal hW hη hηC hJ hr hC p h.causalPrec
     · exact (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE hne).ne

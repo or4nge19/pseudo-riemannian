@@ -23,7 +23,8 @@ to one point, the sequence converges to it by strong causality. Neither time fun
 timelike vectors, nor causal plainness, nor closedness of `J` enter.
 
 A Cauchy hypersurface excludes such pairs: under causal plainness the rays end in its
-chronological future and past (crossing, `ConeStructure.IsCauchyHypersurface.eventually_mem_chronoFuture`),
+chronological future and past (crossing,
+`ConeStructure.IsCauchyHypersurface.eventually_mem_chronoFuture`),
 and a relation between them would join two of its points chronologically by push-up. Without
 plainness the strict causal criterion does the same through acausality.
 
@@ -37,17 +38,20 @@ plainness the strict causal criterion does the same through acausality.
 * `ConeStructure.isCausallySimple_of_no_inextendible_pair`: `J` is then closed.
 * `ConeStructure.isGloballyHyperbolic_of_no_inextendible_pair`: **no inextendible pair
   gives global hyperbolicity.**
+* `ConeStructure.IsCauchyHypersurface.exists_notMem_closure_causalLE`,
+  `ConeStructure.exists_notMem_closure_causalLE_of_forall_existsUnique`: Cauchy hypersurfaces, and
+  sets meeting the strict causal criterion, exclude inextendible pairs.
 * `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic_of_nonempty`,
   `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic`: **a Cauchy hypersurface of a closed
-  causally plain cone structure gives global hyperbolicity** (O'Neill, Corollary 14.39, converse
-  half).
+  causally plain cone structure gives global hyperbolicity** (O'Neill, Corollary 14.39).
 * `ConeStructure.isGloballyHyperbolic_of_forall_existsUnique`: the same for the strict causal
-  criterion, without plainness.
+  criterion, without plainness (Minguzzi, Theorem 2.43, second part).
 
-The Cauchy theorems beat O'Neill's Corollary 14.39 (smooth spacetimes, through a time function)
-and Minguzzi's Theorem 2.42 (proper cone structures) by asking a closed cone structure, causal
-plainness and nonempty chronological pasts and futures, on a manifold with corners; for the strict
-criterion plainness is dropped.
+Beats O'Neill's Corollary 14.39 (smooth spacetimes, through Cauchy developments) by asking a closed
+causally plain cone structure with nonempty chronological pasts and futures, on a manifold with
+corners. Minguzzi's Theorem 2.43 asks an acausal topological hypersurface `S` with `D(S) = M`; the
+strict criterion here asks no hypersurface structure, and nonempty chronological pasts and futures
+instead.
 
 ## Implementation notes
 
@@ -55,16 +59,17 @@ The limit curve theorem asks for distinct limit endpoints; the diagonal case is 
 which causal simplicity gives on a locally compact manifold
 (`ConeStructure.IsCausallySimple.isStronglyCausalOn`).
 
-Causal plainness, or the strict criterion, cannot be dropped: on the cylinder `ℝ × ℝ/ℤ` with the
-cones `x' ≥ 0`, `t' ≥ √|t| x'` every time slice is met exactly once by every inextendible timelike
-curve, and `t = 0` is a closed causal curve; the plane with two such bubbles of opposite spatial
-direction, at `t = 0` and `t = 1`, has noncompact diamonds (`Counterexample.CauchyHyperbolic`).
+Causal plainness, or the strict criterion, cannot be dropped: the plane with Minkowski's cones
+widened on `t = 0` to admit the spatial direction `x' > 0` and on `t = 1` to admit `x' < 0` is
+proper, its time slices are Cauchy hypersurfaces, and its diamonds are unbounded. Closedness of
+the cones cannot be dropped either: Minkowski's open cone satisfies the strict criterion and has
+a noncompact emerald (`Counterexample.CauchyHyperbolic`).
 
 ## References
 
 * E. Minguzzi, *Causality theory for closed cone structures with applications*, Rev. Math. Phys.
-  31 (2019) 1930001, arXiv:1709.06494: Theorem 2.14, pp. 28–29; Definition 2.20, p. 47; Theorem
-  2.42, p. 53.
+  31 (2019) 1930001, arXiv:1709.06494: Theorem 2.14, pp. 28–29; Definition 2.20, p. 47;
+  Definition 2.21 and Theorem 2.43, pp. 52–55.
 * B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983),
   Definition 14.28, p. 415; Corollary 14.39, p. 422.
 -/
@@ -117,7 +122,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `ConeStructure.IsAcausal` on causal loops through the set is then automatic. -/
 theorem IsCausal.isAcausal_iff_isAntichain (hC : C.IsCausal) :
     C.IsAcausal S ↔ IsAntichain C.CausalLE S :=
-  (_root_.Manifold.ConeStructure.isAcausal_iff_isAntichain C).trans ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun p _ ↦ hC p⟩⟩
+  (_root_.Manifold.ConeStructure.isAcausal_iff_isAntichain C).trans
+    ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun p _ ↦ hC p⟩⟩
 
 /-! ### Causal loops -/
 
@@ -209,8 +215,9 @@ theorem exists_isCausalPath_of_mem_diamond (hz : z ∈ C.diamond p q) (hpq : p �
   rcases eq_or_ne z q with rfl | hzq
   · obtain ⟨c, hc, h0, h1⟩ := hprec hz.1 hpq
     exact ⟨c, hc, h0, h1, 1, h1⟩
-  obtain ⟨γ, hγ, h0, h1, h2⟩ := ((C.causalLE_iff.1 hz.1).resolve_left hpz).exists_isCausalCurveOn_Icc
-    ((C.causalLE_iff.1 hz.2).resolve_left hzq)
+  obtain ⟨γ, hγ, h0, h1, h2⟩ :=
+    ((C.causalLE_iff.1 hz.1).resolve_left hpz).exists_isCausalCurveOn_Icc
+      ((C.causalLE_iff.1 hz.2).resolve_left hzq)
   have e : (fun t : ℝ ↦ 2 * t + 0) ⁻¹' Icc 0 2 = Icc 0 1 := by
     rw [preimage_mul_add_Icc two_pos]
     norm_num
@@ -420,8 +427,8 @@ section Cauchy
 
 variable [IsManifold I 1 M] [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
 
-/-- **A Cauchy hypersurface gives global hyperbolicity** (O'Neill, Corollary 14.39, converse half;
-Minguzzi, Theorem 2.42), for a closed causally plain cone structure on a Hausdorff `σ`-compact
+/-- **A Cauchy hypersurface gives global hyperbolicity** (O'Neill, Corollary 14.39), for a closed
+causally plain cone structure on a Hausdorff `σ`-compact
 manifold modelled on a finite-dimensional space, whose points have nonempty chronological pasts and
 futures. -/
 theorem IsCauchyHypersurface.isGloballyHyperbolic_of_nonempty (hS : C.IsCauchyHypersurface S)
@@ -442,11 +449,11 @@ theorem IsCauchyHypersurface.isGloballyHyperbolic [BoundarylessManifold I M]
     ⟨closure_nonempty_iff.1 ⟨x, hc.mem_closure_chronoPast x⟩,
       closure_nonempty_iff.1 ⟨x, hc.mem_closure_chronoFuture x⟩⟩) hP
 
-/-- **The strict causal criterion gives global hyperbolicity** (Sämann, Theorem 5.7 for
-continuous metrics; Minguzzi, Theorem 2.42), without plainness: a closed cone structure on a
-Hausdorff `σ`-compact manifold modelled on a finite-dimensional space, whose points have nonempty
-chronological pasts and futures, with a set met at exactly one parameter by every inextendible
-causal curve. -/
+/-- **The strict causal criterion gives global hyperbolicity** (Minguzzi, Theorem 2.43, for an
+acausal topological hypersurface `S` with `D(S) = M`), without plainness: a closed cone structure
+on a Hausdorff `σ`-compact manifold modelled on a finite-dimensional space, whose points have
+nonempty chronological pasts and futures, with a set met at exactly one parameter by every
+inextendible causal curve. -/
 theorem isGloballyHyperbolic_of_forall_existsUnique (hc : C.IsClosedConeBundle)
     (hT : ∀ x : M, (C.chronoPast {x}).Nonempty ∧ (C.chronoFuture {x}).Nonempty)
     (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
