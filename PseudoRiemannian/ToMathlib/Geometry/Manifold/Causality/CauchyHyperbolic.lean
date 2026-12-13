@@ -44,8 +44,9 @@ plainness the strict causal criterion does the same through acausality.
 * `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic_of_nonempty`,
   `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic`: **a Cauchy hypersurface of a closed
   causally plain cone structure gives global hyperbolicity** (O'Neill, Corollary 14.39).
-* `ConeStructure.isGloballyHyperbolic_of_forall_existsUnique`: the same for the strict causal
-  criterion, without plainness (Minguzzi, Theorem 2.43, second part).
+* `ConeStructure.isGloballyHyperbolic_of_forall_existsUnique`,
+  `ConeStructure.IsAcausal.isGloballyHyperbolic`: the same for the strict causal criterion,
+  without plainness (Minguzzi, Theorem 2.43, second part).
 
 Beats O'Neill's Corollary 14.39 (smooth spacetimes, through Cauchy developments) by asking a closed
 causally plain cone structure with nonempty chronological pasts and futures, on a manifold with
@@ -462,6 +463,16 @@ theorem isGloballyHyperbolic_of_forall_existsUnique (hc : C.IsClosedConeBundle)
   have := Manifold.metrizableSpace I M
   isGloballyHyperbolic_of_no_inextendible_pair hc fun _ _ hα hαi hβ hβi ↦
     exists_notMem_closure_causalLE_of_forall_existsUnique hT hS hα hαi hβ hβi
+
+/-- **An acausal set met by every inextendible causal curve gives global hyperbolicity**: the
+strict causal criterion in its textbook form. -/
+theorem IsAcausal.isGloballyHyperbolic (hA : C.IsAcausal S) (hc : C.IsClosedConeBundle)
+    (hT : ∀ x : M, (C.chronoPast {x}).Nonempty ∧ (C.chronoFuture {x}).Nonempty)
+    (hm : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃ t ∈ s, γ t ∈ S) :
+    C.IsGloballyHyperbolic :=
+  isGloballyHyperbolic_of_forall_existsUnique hc hT fun γ s hγ hp hf ↦
+    hA.existsUnique hγ (hm γ s hγ hp hf)
 
 end Cauchy
 
