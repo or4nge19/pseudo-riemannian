@@ -12,6 +12,22 @@ checks the transitive axiom dependencies
 of the library theorems. Test files are read separately because they can introduce local fixtures
 under the same declaration name. The source scanner ignores comments and literals and scans
 Lean expressions embedded in interpolated strings.
+
+`--census` measures the compiled library together with Mathlib (`CENSUS`) and ratchets it against
+`scripts/census-baseline.json`: (a) theorems with equal statements, in the library or in Mathlib;
+(b) wrappers; (c) deprecated and (d) private declarations; (g) imports of `ToMathlib/Geometry` by
+the layers below it (`LOWER_LAYERS`). It fails when the set of (a), (b) or (g) holds an entry
+that the baseline does not, even if another was removed, or when (c) or (d) counts more. The full
+report, with (e) the API counts per definition and (f) the counts per directory, is
+`.lake/census.json`. `--census --update-baseline` rewrites the baseline: use it only when a PR
+removes entries, never to admit new ones. It refuses a new entry that no exception lists.
+
+`scripts/census-exceptions.json` lists reviewed exceptions, after Mathlib's `scripts/nolints.json`:
+`{"set", "entry", "reason"}`, the entry as the baseline or the report prints it (a declaration name
+for (c) and (d)). An exception is a reviewed claim that the entry is the right design, for example
+a deliberate abbreviation that fixes arguments every consumer repeats; the PR that adds it must
+justify it. `--census` passes a new entry only if an exception with a non-empty reason lists it,
+and prints every exception it uses; the baseline records debt only, never an excepted entry.
 """
 
 from __future__ import annotations
@@ -23,6 +39,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
@@ -493,6 +510,239 @@ open Lean
     IO.println s!"READ {m}"
 """
 
+# The census (`--census`), on the library imported together with Mathlib as in the joint-import
+# test. Every library constant written in the source (with a declaration range, not one of Lean's
+# auxiliaries) is classified (`kindOf`) and counted per module (`COUNT`). Printed: (a) `DUPLICATE`
+# pairs of library theorems, and `HOST` library theorems with a Mathlib constant, whose statements
+# are equal (`==`: binder names and binder info ignored) after renaming universe parameters in
+# order of occurrence; nothing is unfolded or reduced, the statements are bucketed by hash and the
+# Mathlib ones prefiltered by `skeleton`; (b) `WRAPPER` definitions (`wrapped?`); (c) `DEPRECATED`
+# and (d) `PRIVATE` declarations (local notations excluded); (e) per definition (`DEF`), the library
+# statements that mention it, the `@[simp]` theorems headed by it, and for a data structure whether
+# an `@[ext]` theorem is about it; (g) per library module, its library imports (`HEADER`).
+CENSUS = r"""
+IMPORTS
+open Lean Meta
+
+def hostRoots : List Name := HOST_ROOTS
+def libraryRoot : Name := `PseudoRiemannian
+
+/-- Lean's auxiliary constants, and anything under one: matchers, recursors, `_proof_N`, and the
+reserved names (equation, congruence and injectivity lemmas) that Lean realizes in any module. -/
+def auxiliary (env : Environment) (n : Name) : Bool :=
+  internal (privateToUserName n) || isReservedName env n || isAuxRecursor env n ||
+    isNoConfusion env n || isMatcherCore env n
+where
+  internal : Name → Bool
+    | n@(.str p _) => n.isInternalDetail || internal p
+    | .num .. => true
+    | .anonymous => false
+
+/-- `t` with its universe parameters renamed `u_1, u_2, …` in order of first occurrence. -/
+def canonical (t : Expr) : Expr :=
+  let ps := (collectLevelParams {} t).params.toList
+  t.instantiateLevelParams ps (ps.mapIdx fun i _ => .param (.mkSimple s!"u_{i + 1}"))
+
+/-- A key invariant under binder names, binder info and universe names, which prefilters the host
+constants: the approximate depth, the number of leading `∀`, the head of the conclusion. -/
+def skeleton (t : Expr) : UInt32 × Nat × Name := Id.run do
+  let mut e := t
+  let mut n := 0
+  while e.isForall do
+    e := e.bindingBody!
+    n := n + 1
+  return (t.approxDepth, n, e.getAppFn.constName?.getD .anonymous)
+
+/-- The line of `n`, or of the declaration that generated it. -/
+def lineOf (n : Name) : MetaM Nat := do
+  for c in [n, n.getPrefix] do
+    if let some r ← findDeclarationRanges? c then return r.selectionRange.pos.line
+  return 0
+
+/-- The line of a declaration written in the source; `none` for one that Lean generated
+(`ctorIdx`, `noConfusionType`, `mk.injEq`, `mk.sizeOf_spec`). -/
+def sourceLine? (n : Name) : MetaM (Option Nat) :=
+  return (← findDeclarationRanges? n).map (·.selectionRange.pos.line)
+
+/-- The kind of a library constant: `theorem`, `prop instance`, a definition kind (`prop structure`
+for a structure in `Prop`), `syntax` for notations, or `none` for constructors, recursors and
+projections. -/
+def kindOf (ci : ConstantInfo) : MetaM (Option String) := do
+  let env ← getEnv
+  let n := ci.name
+  match ci with
+  | .thmInfo _ => return some (if isInstanceCore env n then "prop instance" else "theorem")
+  | .inductInfo _ =>
+    if isClass env n then return "class"
+    if !isStructure env n then return "inductive"
+    return some (if ci.type.getForallBody.isProp then "prop structure" else "structure")
+  | .defnInfo _ | .opaqueInfo _ =>
+    if env.isProjectionFn n then return none
+    if isInstanceCore env n then
+      return some (if (← isProp ci.type) then "prop instance" else "instance")
+    if ci.type.getForallBody.getAppFn.constName?.any (·.getRoot == `Lean) then return "syntax"
+    if ci matches .opaqueInfo _ then return "opaque"
+    return some (if (← getReducibilityStatus n) matches .reducible then "abbrev" else "def")
+  | _ => return none
+
+/-- A term fixed by typing: a proof, or a type or type family (not a proposition). -/
+def typed (a : Expr) : MetaM Bool := do
+  if ← isProof a then return true
+  forallTelescopeReducing (← inferType a) fun _ s => return s.isSort && !s.isProp
+
+/-- Argument `i` of an application is fixed by typing: implicit, an instance, or `typed`. -/
+def typedArg (info : FunInfo) (i : Nat) (a : Expr) : MetaM Bool := do
+  if info.paramInfo[i]?.any (!·.binderInfo.isExplicit) then return true
+  typed a
+
+/-- A fixed argument: a literal, or a constant applied to literals and arguments fixed by typing
+only (`1`, `Set.univ`, `ContinuousLinearMap.id 𝕜 E`), possibly under `fun`. -/
+def fixedArg (a : Expr) : MetaM Bool := lambdaTelescope a fun _ b => do
+  if b.isLit then return true
+  let .const .. := b.getAppFn | return false
+  let args := b.getAppArgs
+  let info ← getFunInfoNArgs b.getAppFn args.size
+  for h : i in [:args.size] do
+    unless args[i].isLit || (← typedArg info i args[i]) do return false
+  return true
+
+/-- `a` without a coercion (`⇑f` is `f`). -/
+def uncoe (a : Expr) : MetaM Expr := do
+  let .const c _ := a.getAppFn | return a
+  let some info ← getCoeFnInfo? c | return a
+  return if a.getAppNumArgs == info.numArgs then a.getArg! info.coercee else a
+
+/-- If the definition `n := v` is a wrapper, the constant it applies and, through `inferInstance`,
+the instance: after eta-reduction `v = fun xs => c a₁ … aₘ`, where `c` is not a constructor, each
+`aᵢ` not fixed by typing is one of `xs` (possibly coerced), in order, or a fixed argument, and every
+explicit `x` not fixed by typing occurs in the value or in the type `t`. -/
+def wrapped? (n : Name) (t v : Expr) : MetaM (Option (Name × Name)) := do
+  let env ← getEnv
+  lambdaTelescope v.eta fun xs body => do
+    let type ← instantiateForall t xs
+    let .const c _ := body.getAppFn | return none
+    if c == n || auxiliary env c || (env.find? c).any (· matches .recInfo _ | .ctorInfo _) then
+      return none
+    for x in xs do
+      unless (← x.fvarId!.getDecl).binderInfo.isExplicit do continue
+      if !(← typed x) && !body.containsFVar x.fvarId! && !type.containsFVar x.fvarId! then
+        return none
+    let args := body.getAppArgs
+    let info ← getFunInfoNArgs body.getAppFn args.size
+    let mut next := 0
+    for h : i in [:args.size] do
+      let a := args[i]
+      if ← typedArg info i a then continue
+      let x ← uncoe a
+      match xs.findIdx? (· == x) with
+      | some k => if k < next then return none else next := k + 1
+      | none => unless ← fixedArg a do return none
+    let target := if c == ``inferInstance || c == .mkSimple "inferInstanceAs" then
+      (args.back?.bind (·.getAppFn.constName?)).getD c else c
+    return some (c, target)
+
+/-- The head of a statement and of its left-hand side (`=`, `≠`, `↔`, `HEq`); `¬ p` reads as `p`,
+`⇑f x` as `f`. -/
+def statementHeads (t : Expr) : List Name :=
+  let p := t.getForallBody
+  let p := if p.isAppOfArity ``Not 1 then p.appArg! else p
+  let head := fun (e : Expr) =>
+    (if e.isAppOf ``DFunLike.coe && e.getAppNumArgs ≥ 5 then e.getArg! 4 else e).getAppFn.constName?
+  let lhs := if p.isAppOfArity ``Eq 3 || p.isAppOfArity ``Ne 3 then some (p.getArg! 1)
+    else if p.isAppOfArity ``Iff 2 then some (p.getArg! 0)
+    else if p.isAppOfArity ``HEq 4 then some (p.getArg! 1) else none
+  (head p).toList ++ (lhs.bind head).toList
+
+def place (n m : Name) (line : Nat) : Json :=
+  Json.mkObj [("name", toJson n.toString), ("module", toJson m.toString), ("line", toJson line)]
+
+def emit (tag : String) (j : Json) : IO Unit := IO.println s!"{tag} {j.compress}"
+
+#eval show MetaM Unit from do
+  let env ← getEnv
+  let simps ← getSimpTheorems
+  let extHeads : NameSet := (Ext.extExtension.getState env).tree.values.foldl (init := {})
+    fun s (t : Ext.ExtTheorem) => match t.keys[0]? with
+      | some (DiscrTree.Key.const c _) => s.insert c | _ => s
+  -- The library theorems and Prop instances with their canonical statements, and its definitions.
+  let mut thms : Array (Name × Name × Nat × Expr) := #[]
+  let mut defs : Array (Name × Name × Nat × String) := #[]
+  let mut counts : Std.HashMap (Name × String) Nat := {}
+  for h : i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]
+    unless m.getRoot == libraryRoot do continue
+    let imports := env.header.moduleData[i]!.imports.filterMap fun j =>
+      if j.module.getRoot == libraryRoot then some (toJson j.module.toString) else none
+    emit "HEADER" (Json.mkObj [("module", toJson m.toString), ("imports", Json.arr imports)])
+    for ci in env.header.moduleData[i]!.constants do
+      let n := ci.name
+      if auxiliary env n then continue
+      let some line ← sourceLine? n | continue
+      let some kind ← withCurrHeartbeats (kindOf ci) | continue
+      counts := counts.insert (m, kind) (counts.getD (m, kind) 0 + 1)
+      if Linter.isDeprecated env n then
+        emit "DEPRECATED" (place n m line)
+      if isPrivateName n && kind != "syntax" then
+        emit "PRIVATE" ((place n m line).setObjVal! "kind" (toJson kind))
+      if kind == "theorem" || kind == "prop instance" then
+        thms := thms.push (n, m, line, canonical ci.type)
+      else if kind != "syntax" then
+        defs := defs.push (n, m, line, kind)
+        if let .defnInfo d := ci then
+          if let some (c, target) ← withCurrHeartbeats (wrapped? n d.type d.value) then
+            emit "WRAPPER" (((place n m line).setObjVal! "kind" (toJson kind)).setObjVal!
+              "wrapped" (toJson c.toString) |>.setObjVal! "target" (toJson target.toString))
+  for ((m, kind), k) in counts.toArray do
+    emit "COUNT" (Json.mkObj [("module", toJson m.toString), ("kind", toJson kind),
+      ("count", toJson k)])
+  -- Per definition: theorems mentioning it, `@[simp]` theorems headed by it, an `@[ext]` theorem.
+  let defNames : NameSet := defs.foldl (fun s d => s.insert d.1) {}
+  let mut mentions : Std.HashMap Name Nat := {}
+  let mut simpHeads : Std.HashMap Name Nat := {}
+  for (n, _, _, t) in thms do
+    for c in t.getUsedConstants do
+      if defNames.contains c then mentions := mentions.insert c (mentions.getD c 0 + 1)
+    if simps.isLemma (.decl n) then
+      for c in (statementHeads t).eraseDups do
+        if defNames.contains c then simpHeads := simpHeads.insert c (simpHeads.getD c 0 + 1)
+  for (n, m, line, kind) in defs do
+    let mut j := ((place n m line).setObjVal! "kind" (toJson kind)).setObjVal! "mentions"
+      (toJson (mentions.getD n 0)) |>.setObjVal! "simp" (toJson (simpHeads.getD n 0))
+    if kind == "structure" then j := j.setObjVal! "ext" (toJson (extHeads.contains n))
+    emit "DEF" j
+  -- Duplicate statements: library pairs, then library theorems that a host constant states.
+  let mut byHash : Std.HashMap UInt64 (Array Nat) := {}
+  let mut skeletons : Std.HashSet (UInt32 × Nat × Name) := {}
+  for h : k in [:thms.size] do
+    let t := thms[k].2.2.2
+    byHash := byHash.insert t.hash ((byHash.getD t.hash #[]).push k)
+    skeletons := skeletons.insert (skeleton t)
+  for (_, ks) in byHash.toArray do
+    for h : a in [:ks.size] do
+      for h' : b in [a + 1:ks.size] do
+        let (n₁, m₁, l₁, t₁) := thms[ks[a]]!
+        let (n₂, m₂, l₂, t₂) := thms[ks[b]]!
+        if t₁ == t₂ then
+          emit "DUPLICATE" (Json.mkObj [("first", place n₁ m₁ l₁), ("second", place n₂ m₂ l₂)])
+  let mut hostConstants := 0
+  for h : i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]
+    unless hostRoots.contains m.getRoot do continue
+    for ci in env.header.moduleData[i]!.constants do
+      let n := ci.name
+      if isPrivateName n || auxiliary env n then continue
+      hostConstants := hostConstants + 1
+      unless skeletons.contains (skeleton ci.type) do continue
+      let t := canonical ci.type
+      for k in byHash.getD t.hash #[] do
+        let (n₁, m₁, l₁, t₁) := thms[k]!
+        if t₁ == t then
+          emit "HOST" (Json.mkObj [("theorem", place n₁ m₁ l₁),
+            ("host", place n m (← lineOf n))])
+  emit "DONE" (Json.mkObj [("statements", toJson thms.size), ("definitions", toJson defs.size),
+    ("host_constants", toJson hostConstants)])
+"""
+
 
 def host_roots() -> str:
     return "[" + ", ".join(f"`{r}" for r in HOST_ROOTS) + "]"
@@ -826,13 +1076,239 @@ def open_targets_main() -> int:
     return 0
 
 
-MODES = {"--axioms": axioms_main, "--imports": imports_main, "--test-axioms": test_axioms_main}
+BASELINE = pathlib.Path("scripts") / "census-baseline.json"
+EXCEPTIONS = pathlib.Path("scripts") / "census-exceptions.json"
+CENSUS_REPORT = pathlib.Path(".lake") / "census.json"
+# The ratcheted sets (a pair of equal statements is keyed by both names, a wrapper by its own name,
+# a layering violation by the file and the module it imports) and counts.
+CENSUS_SETS = {"duplicates": "duplicate statement", "host_duplicates": "statement Mathlib has",
+               "wrappers": "wrapper", "layering": "layering violation"}
+CENSUS_COUNTS = {"deprecated": "deprecated declarations", "private": "private declarations"}
+CENSUS_TAGS = {"DUPLICATE": "duplicates", "HOST": "host_duplicates", "WRAPPER": "wrappers",
+               "DEPRECATED": "deprecated", "PRIVATE": "private", "DEF": "api",
+               "HEADER": "headers"}
+# (g) The directories of `ToMathlib` below geometry: none of their files imports `GEOMETRY`.
+LOWER_LAYERS = {"Analysis", "LinearAlgebra", "Topology", "Algebra", "RingTheory", "MeasureTheory",
+                "Order", "Data", "Logic"}
+GEOMETRY = "PseudoRiemannian.ToMathlib.Geometry"
+# The kinds that `CENSUS` counts as definitions (the keywords, and data-carrying instances); a Prop
+# instance and a notation are not.
+DEFINITION_KINDS = {"def", "abbrev", "opaque", "structure", "prop structure", "class", "inductive",
+                    "instance"}
+
+
+def directory_counts(counts: list[dict], depth: int | None = None) -> dict[str, dict[str, int]]:
+    """Per directory of the library (or per subtree at `depth`, 2 for `PseudoRiemannian/ToMathlib`):
+    the number of definitions, of theorems and of each kind, from the `COUNT` lines."""
+    out: dict[str, dict[str, int]] = {}
+    for c in counts:
+        directory = "/".join(c["module"].split(".")[:-1][:depth]) or "."
+        row = out.setdefault(directory, {"definitions": 0, "theorems": 0})
+        row[c["kind"]] = row.get(c["kind"], 0) + c["count"]
+        row["definitions"] += c["count"] if c["kind"] in DEFINITION_KINDS else 0
+        row["theorems"] += c["count"] if c["kind"] == "theorem" else 0
+    return dict(sorted(out.items()))
+
+
+def layering(headers: list[dict]) -> list[dict]:
+    """Each import of a module under `GEOMETRY` by a file of `LOWER_LAYERS`, from the `HEADER`
+    lines (a library module and the library modules it imports)."""
+    out = []
+    for header in headers:
+        parts = header["module"].split(".")
+        if parts[:2] == ["PseudoRiemannian", "ToMathlib"] and set(parts[2:3]) & LOWER_LAYERS:
+            out += [{"file": "/".join(parts) + ".lean", "imports": m} for m in header["imports"]
+                    if m == GEOMETRY or m.startswith(GEOMETRY + ".")]
+    return out
+
+
+def parse_census(lines: list[str]) -> dict:
+    """The report of a `CENSUS` run from its output; `ValueError` if it did not run to its end."""
+    report: dict = {kind: [] for kind in CENSUS_TAGS.values()}
+    counts, done = [], None
+    for line in lines:
+        tag, _, payload = line.partition(" ")
+        if tag in CENSUS_TAGS:
+            report[CENSUS_TAGS[tag]].append(json.loads(payload))
+        elif tag == "COUNT":
+            counts.append(json.loads(payload))
+        elif tag == "DONE":
+            done = json.loads(payload)
+    if done is None:
+        raise ValueError("the census did not run to its end")
+    if len(report["api"]) != done["definitions"]:
+        raise ValueError(f"{len(report['api'])} definitions printed of {done['definitions']}")
+    report["layering"] = layering(report.pop("headers"))
+    return report | done | {"top_directories": directory_counts(counts, 2),
+                            "directories": directory_counts(counts)}
+
+
+def census_sets(report: dict) -> dict:
+    """The baseline form of a report: the counts of (a)-(d) and (g), the sorted sets of (a), (b)
+    and (g)."""
+    sets = {
+        "duplicates": sorted(sorted([d["first"]["name"], d["second"]["name"]])
+                             for d in report["duplicates"]),
+        "host_duplicates": sorted([d["theorem"]["name"], d["host"]["name"]]
+                                  for d in report["host_duplicates"]),
+        "wrappers": sorted([w["name"], w["target"]] for w in report["wrappers"]),
+        "layering": sorted([g["file"], g["imports"]] for g in report["layering"])}
+    counts = {kind: len(entries) for kind, entries in sets.items()}
+    names = {kind: sorted(d["name"] for d in report[kind]) for kind in CENSUS_COUNTS}
+    return {"counts": counts | {kind: len(report[kind]) for kind in CENSUS_COUNTS}, **sets,
+            "names": names}
+
+
+def census_key(kind: str, entry: list[str]) -> tuple[str, ...]:
+    if kind == "duplicates":
+        return tuple(sorted(entry))
+    return (entry[0],) if kind == "wrappers" or kind in CENSUS_COUNTS else tuple(entry)
+
+
+def read_exceptions(path: pathlib.Path) -> tuple[list[dict], list[str]]:
+    """The exceptions at `path` (none if it is absent) and a failure for each malformed one: an
+    exception names a set of `CENSUS_SETS` or `CENSUS_COUNTS`, an entry (a non-empty list of
+    strings) and a non-empty reason."""
+    if not path.exists():
+        return [], []
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [], [f"{path.name} is not JSON: {e}"]
+    if not isinstance(items, list):
+        return [], [f"{path.name} must hold a list of exceptions"]
+    good, bad = [], []
+    for e in items:
+        entry = e.get("entry") if isinstance(e, dict) else None
+        if (isinstance(e, dict) and e.get("set") in CENSUS_SETS | CENSUS_COUNTS
+                and isinstance(entry, list) and entry and all(isinstance(x, str) for x in entry)
+                and isinstance(e.get("reason"), str) and e["reason"].strip()):
+            good.append(e)
+        else:
+            bad.append(f"malformed exception {json.dumps(e, ensure_ascii=False)}: it needs a set, "
+                       f"an entry and a non-empty reason")
+    return good, bad
+
+
+def apply_exceptions(current: dict, exceptions: list[dict]) -> tuple[dict, list[str], list[str]]:
+    """The debt of `current` (its sets and counts without the excepted entries), each exception
+    used (with its reason) and each exception that matches no current entry."""
+    debt = {"counts": dict(current["counts"])}
+    used, matched = [], set()
+    reasons = {(e["set"], census_key(e["set"], e["entry"])): e["reason"] for e in exceptions}
+    for kind in [*CENSUS_SETS, *CENSUS_COUNTS]:
+        entries = current[kind] if kind in CENSUS_SETS else [[n] for n in current["names"][kind]]
+        kept = []
+        for entry in entries:
+            key = (kind, census_key(kind, entry))
+            if key in reasons:
+                matched.add(key)
+                used.append(f"{kind}: {' '.join(entry)}: {reasons[key]}")
+            else:
+                kept.append(entry)
+        debt["counts"][kind] = len(kept)
+        if kind in CENSUS_SETS:
+            debt[kind] = kept
+    stale = [f"{kind}: {' '.join(key)}" for kind, key in reasons if (kind, key) not in matched]
+    return debt, used, stale
+
+
+def ratchet(baseline: dict, current: dict) -> tuple[list[str], list[str]]:
+    """The failures of `current` against `baseline` (an entry of a ratcheted set that the baseline
+    lacks, a count above the baseline's) and the notices (each entry resolved, a count below); both
+    in the form `census_sets` returns."""
+    failures, notices = [], []
+    for kind, label in CENSUS_SETS.items():
+        old = {census_key(kind, e) for e in baseline.get(kind, [])}
+        new = {census_key(kind, e) for e in current[kind]}
+        join = " imports " if kind == "layering" else " = "
+        failures += [f"new {label}: {join.join(k)}" for k in sorted(new - old)]
+        notices += [f"resolved {label}: {join.join(k)}" for k in sorted(old - new)]
+    for kind, label in CENSUS_COUNTS.items():
+        old, new = baseline.get("counts", {}).get(kind, 0), current["counts"][kind]
+        if new > old:
+            failures.append(f"{new} {label}, above the baseline's {old}")
+        elif new < old:
+            notices.append(f"{new} {label}, below the baseline's {old}")
+    return failures, notices
+
+
+def read_baseline(path: pathlib.Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def update_baseline(path: pathlib.Path, current: dict) -> list[str]:
+    """Write `current` to the baseline at `path`, one entry per line, unless the ratchet against the
+    baseline there fails: then nothing is written and the failures are returned."""
+    if path.exists() and (failures := ratchet(read_baseline(path), current)[0]):
+        return failures + ["the baseline only shrinks; remove the new entries instead"]
+    lines = ["{", f' "counts": {json.dumps(current["counts"])},']
+    for i, kind in enumerate(CENSUS_SETS):
+        entries = [json.dumps(e, ensure_ascii=False) for e in current[kind]]
+        end = "]" + ("," if i + 1 < len(CENSUS_SETS) else "")
+        lines += ([f' "{kind}": [', *(f"  {e}," for e in entries[:-1]), f"  {entries[-1]}",
+                   f" {end}"] if entries else [f' "{kind}": [{end}'])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines + ["}"]) + "\n", encoding="utf-8")
+    return []
+
+
+def census_main(update: bool = False) -> int:
+    """Run `CENSUS` on the compiled library with Mathlib, write the report, and ratchet it against
+    the baseline (or, with `update`, rewrite the baseline when nothing is new)."""
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory() as tmp:
+        lines = run_lean("Census", CENSUS
+                         .replace("IMPORTS", "\n".join(f"import {m}" for m in JOINT_IMPORTS))
+                         .replace("HOST_ROOTS", host_roots()), pathlib.Path(tmp))
+    try:
+        found = parse_census(lines)
+    except ValueError as e:
+        return report([str(e)])
+    found["seconds"] = round(time.monotonic() - start, 1)
+    (HERE / CENSUS_REPORT).parent.mkdir(exist_ok=True)
+    (HERE / CENSUS_REPORT).write_text(json.dumps(found, ensure_ascii=False, indent=1) + "\n",
+                                      encoding="utf-8")
+    current = census_sets(found)
+    counts = current["counts"]
+    print(f"Census of {found['statements']} library statements and {found['definitions']} "
+          f"definitions against {found['host_constants']} Mathlib constants in "
+          f"{found['seconds']} s: (a) {counts['duplicates']} duplicate pairs and "
+          f"{counts['host_duplicates']} statements Mathlib has, (b) {counts['wrappers']} "
+          f"wrappers, (c) {counts['deprecated']} deprecated, (d) {counts['private']} private, "
+          f"(g) {counts['layering']} layering violations; report in {CENSUS_REPORT}")
+    exceptions, malformed = read_exceptions(HERE / EXCEPTIONS)
+    debt, used, stale = apply_exceptions(current, exceptions)
+    for exception in used:
+        print(f"EXCEPTION: {exception}")
+    for exception in stale:
+        print(f"NOTICE: unused exception {exception}; remove it from {EXCEPTIONS}")
+    if update:
+        if report(malformed or update_baseline(HERE / BASELINE, debt)):
+            return 1
+        print(f"Wrote {BASELINE}")
+        return 0
+    if not (HERE / BASELINE).exists():
+        return report([f"{BASELINE} is missing; run --census --update-baseline"])
+    failures, notices = ratchet(read_baseline(HERE / BASELINE), debt)
+    for notice in notices:
+        print(f"NOTICE: {notice}")
+    if notices:
+        print("NOTICE: run `check-types.py --census --update-baseline` to lock the gain in")
+    return report(malformed + failures)
+
+
+MODES = {"--axioms": axioms_main, "--imports": imports_main, "--test-axioms": test_axioms_main,
+         "--census": census_main}
 if (HERE / "OpenTargets.lean").is_file():
     MODES["--open-targets"] = open_targets_main
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 or (sys.argv[1:] and sys.argv[1] not in MODES):
-        sys.exit(f"usage: check-types.py [{' | '.join(MODES)}]")
+    update = sys.argv[1:] == ["--census", "--update-baseline"]
+    if not update and (len(sys.argv) > 2 or (sys.argv[1:] and sys.argv[1] not in MODES)):
+        sys.exit(f"usage: check-types.py [{' | '.join(MODES)} | --census --update-baseline]")
+    if update:
+        sys.exit(census_main(update=True))
     if sys.argv[1:]:
         sys.exit(MODES[sys.argv[1]]())
     sys.exit(axioms_main() or imports_main() or test_axioms_main())

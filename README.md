@@ -52,11 +52,17 @@ lake build --wfail PseudoRiemannian tests
 python3 check-types.py --axioms
 python3 check-types.py --imports
 python3 check-types.py --test-axioms
+python3 check-types.py --census
 ```
 
-`import PseudoRiemannian` imports every library module. The reference audit compares the public
-declaration types against an already-built checkout of DSO at the extraction revision, following
-the original geometry module imports.
+`import PseudoRiemannian` imports every library module. `--census` reads the compiled library
+together with Mathlib and fails on any duplicate statement, wrapper, deprecated or private
+declaration, or import of `ToMathlib/Geometry` from a lower layer, that
+`scripts/census-baseline.json` does not already record; the baseline only shrinks. A new entry
+passes only as a reviewed exception in `scripts/census-exceptions.json`, with its reason.
+
+The reference audit compares the public declaration types against an already-built checkout of DSO
+at the extraction revision, following the original geometry module imports.
 
 ```bash
 DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
