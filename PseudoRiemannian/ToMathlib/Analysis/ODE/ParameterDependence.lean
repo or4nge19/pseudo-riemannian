@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitFunction.Branch
 public import Mathlib.Analysis.ODE.Gronwall
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 
 /-!
 # Differentiable dependence of a family of solutions on parameters
@@ -330,28 +331,39 @@ theorem exists_hasDerivWithinAt_Icc {A : ℝ → E →L[ℝ] E} (hA : Continuous
     exact (hasDerivWithinAt_linearSolution ⟨t₀, ht₀⟩ g w ht).congr_deriv
       (by simp only [hzt, g, ContinuousMap.coe_mk])
 
+omit [CompleteSpace E] in
 /-- **Uniqueness for the linear equation on a compact interval**, for curves `ℝ → E`: if `A` is
 continuous on `Icc a b`, two curves solving `z' = A t (z t)` within `Icc a b` at every point of
-`Icc a b` that agree at one point of `Icc a b` agree on `Icc a b`. -/
+`Icc a b` that agree at one point of `Icc a b` agree on `Icc a b`. No completeness of `E` is
+asked: Grönwall's inequality with the bound `‖A t‖` applies to `z - w`. -/
 theorem eqOn_Icc_of_hasDerivWithinAt {A : ℝ → E →L[ℝ] E} (hA : ContinuousOn A (Icc a b))
     {z w : ℝ → E} (hz : ∀ t ∈ Icc a b, HasDerivWithinAt z (A t (z t)) (Icc a b) t)
     (hw : ∀ t ∈ Icc a b, HasDerivWithinAt w (A t (w t)) (Icc a b) t) {t₀ : ℝ}
     (ht₀ : t₀ ∈ Icc a b) (h : z t₀ = w t₀) : EqOn z w (Icc a b) := by
-  have hab : a ≤ b := ht₀.1.trans ht₀.2
-  let g : C(Icc a b, E →L[ℝ] E) :=
-    ⟨fun t ↦ A t, hA.comp_continuous continuous_subtype_val Subtype.prop⟩
-  have key (y : ℝ → E) (hy : ∀ t ∈ Icc a b, HasDerivWithinAt y (A t (y t)) (Icc a b) t) :
-      (⟨fun t : Icc a b ↦ y t, ContinuousOn.comp_continuous
-        (fun t ht ↦ (hy t ht).continuousWithinAt) continuous_subtype_val Subtype.prop⟩ :
-          C(Icc a b, E)) = linearSolution ⟨t₀, ht₀⟩ g (y t₀) :=
-    eq_linearSolution_of_hasDerivWithinAt _ _ _ rfl fun t ↦ (hy t t.2).congr
-      (fun τ hτ ↦ by simp only [projIcc_of_mem hab hτ, ContinuousMap.coe_mk])
-      (by simp only [projIcc_of_mem hab t.2, ContinuousMap.coe_mk])
-  have hsol : linearSolution ⟨t₀, ht₀⟩ g (z t₀) = linearSolution ⟨t₀, ht₀⟩ g (w t₀) := by
-    rw [h]
   intro t ht
-  simpa only [ContinuousMap.coe_mk] using
-    DFunLike.congr_fun (((key z hz).trans hsol).trans (key w hw).symm) ⟨t, ht⟩
+  have hd (τ : ℝ) (hτ : τ ∈ Icc a b) :
+      HasDerivWithinAt (z - w) (A τ ((z - w) τ)) (Icc a b) τ := by
+    simpa only [Pi.sub_apply, map_sub] using (hz τ hτ).sub (hw τ hτ)
+  have hJ : Icc (min t₀ t) (max t₀ t) ⊆ Icc a b := uIcc_subset_Icc ht₀ ht
+  have hint (τ : ℝ) (hτ : τ ∈ Ioo (min t₀ t) (max t₀ t)) : HasDerivAt (z - w)
+      (A τ ((z - w) τ)) τ :=
+    (hd τ (hJ (Ioo_subset_Icc_self hτ))).hasDerivAt (Icc_mem_nhds
+      ((hJ (left_mem_Icc.mpr min_le_max)).1.trans_lt hτ.1)
+      (hτ.2.trans_le (hJ (right_mem_Icc.mpr min_le_max)).2))
+  have key := eq_zero_iff_of_norm_deriv_le_mul_of_intervalIntegrable (f := z - w)
+    (k := fun τ ↦ ‖A τ‖) min_le_max
+    (fun τ hτ ↦ (hd τ (hJ hτ)).continuousWithinAt.mono hJ)
+    (fun τ hτ ↦ (hint τ hτ).differentiableAt.differentiableWithinAt)
+    ((hA.mono hJ).norm.intervalIntegrable_of_Icc min_le_max)
+    (Filter.Eventually.of_forall fun τ hτ ↦ by
+      rw [(hint τ hτ).deriv]
+      exact (A τ).le_opNorm _)
+  have h0 : (z - w) t₀ = 0 := sub_eq_zero.mpr h
+  rcases le_total t₀ t with htt | htt
+  · rw [min_eq_left htt, max_eq_right htt] at key
+    exact sub_eq_zero.mp (key.mp h0)
+  · rw [min_eq_right htt, max_eq_left htt] at key
+    exact sub_eq_zero.mp (key.mpr h0)
 
 omit [CompleteSpace E] in
 /-- **Regularity for the linear equation**: on a set `s` of unique derivatives, a curve solving

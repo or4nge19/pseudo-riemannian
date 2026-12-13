@@ -35,8 +35,9 @@ argument does not.
   `CovariantDerivative.continuousOn_curvatureTensor_apply`: one derivative lower, a `C¹`
   connection on a `C²` bundle over a `C²` manifold has a continuous curvature tensor, corners
   included.
-* `CovariantDerivative.continuousOn_curvatureTensor_apply_apply_apply`: curvature evaluated on
-  continuous sections is continuous.
+* `CovariantDerivative.continuousWithinAt_curvatureTensor_apply_apply_apply`,
+  `CovariantDerivative.continuousOn_curvatureTensor_apply_apply_apply`: curvature evaluated on
+  continuous sections along any map, a curve for instance, is continuous.
 
 ## References
 
@@ -222,47 +223,84 @@ theorem continuousOn_curvatureTensor_apply {t : Set M} (ht : IsOpen t)
       ((hc.contMDiffAt hy').of_le (by norm_num))]
   exact (h.contMDiffAt (hs.mem_nhds hxs)).contMDiffWithinAt
 
+/-- **Curvature in a frame of `TM`**: on the domain of the frame `eᵢ` at `p`,
+`R(u, w) z = -Σᵢ wⁱ R(eᵢ, u) z`, with `wⁱ` the coordinates of `w`. -/
+theorem curvatureTensor_apply_eq_sum_frame {p x : M}
+    (hx : x ∈ (trivializationAt E (TangentSpace I : M → Type _) p).baseSet)
+    (u w : TangentSpace I x) (z : V x) :
+    cov.curvatureTensor x u w z = ∑ i, (Module.finBasis ℝ E).repr
+      ((trivializationAt E (TangentSpace I : M → Type _) p) ⟨x, w⟩).2 i •
+        -cov.curvatureTensor x ((trivializationAt E (TangentSpace I : M → Type _) p).symmL ℝ x
+          (Module.finBasis ℝ E i)) u z := by
+  set eT := trivializationAt E (TangentSpace I : M → Type _) p
+  set b := Module.finBasis ℝ E
+  have hw : w = ∑ i, b.repr (eT ⟨x, w⟩).2 i • eT.symmL ℝ x (b i) := by
+    simp_rw [← map_smul, ← map_sum, b.sum_repr, eT.symmL_apply hx, eT.symm_apply_apply_mk hx]
+  conv_lhs => rw [hw, map_sum, sum_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [map_smul, smul_apply, cov.curvatureTensor_swap x u, neg_apply]
+
+/-- **Curvature along a map is continuous**: for a map `f : N → M` and sections `X`, `Y` of `TM`
+and `σ` of `V` along `f`, continuous within `u` at `y₀`, the section `y ↦ R(X y, Y y) σ y` along
+`f` is continuous within `u` at `y₀`, for a `C¹` connection on a `C²` bundle over a `C²` manifold
+with corners. In the frame `eᵢ` of `TM` at `f y₀`, `R(X, Y)σ = -Σᵢ Yⁱ R(eᵢ, X)σ` with continuous
+coefficients, and `R(eᵢ)` is continuous (`CovariantDerivative.continuousOn_curvatureTensor_apply`).
+Along a curve, `f = γ`, this is the continuity of the curvature term of an index form. -/
+theorem continuousWithinAt_curvatureTensor_apply_apply_apply {E' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+    {f : N → M} {u : Set N} {y₀ : N} {X Y : Π y, TangentSpace I (f y)} {σ : Π y, V (f y)}
+    (hX : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, X y⟩ : TangentBundle I M)) u y₀)
+    (hY : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, Y y⟩ : TangentBundle I M)) u y₀)
+    (hσ : ContMDiffWithinAt J (I.prod 𝓘(ℝ, F)) 0 (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u y₀) :
+    ContMDiffWithinAt J (I.prod 𝓘(ℝ, F)) 0
+      (fun y ↦ (⟨f y, cov.curvatureTensor (f y) (X y) (Y y) (σ y)⟩ : TotalSpace F V)) u y₀ := by
+  let eT := trivializationAt E (TangentSpace I : M → Type _) (f y₀)
+  let eV := trivializationAt F V (f y₀)
+  let b := Module.finBasis ℝ E
+  have hT₀ : f y₀ ∈ eT.baseSet := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) _
+  have hV₀ : f y₀ ∈ eV.baseSet := FiberBundle.mem_baseSet_trivializationAt F V _
+  have hf : ContMDiffWithinAt J I 0 f u y₀ := (contMDiffWithinAt_totalSpace_iff.mp hσ).1
+  -- the coordinates of `Y` in the frame at `f y₀`
+  have hc (i : Fin (Module.finrank ℝ E)) :
+      ContMDiffWithinAt J 𝓘(ℝ) 0 (fun y ↦ b.repr (eT ⟨f y, Y y⟩).2 i) u y₀ :=
+    ContMDiffAt.comp_contMDiffWithinAt y₀
+      ((LinearMap.toContinuousLinearMap (b.coord i)).contMDiff _)
+      ((eT.contMDiffWithinAt_iff (eT.mem_source.mpr hT₀)).mp hY).2
+  -- the coordinates of `R(eᵢ, X)σ` in the frame of `V` at `f y₀`
+  have hR (i : Fin (Module.finrank ℝ E)) : ContMDiffWithinAt J 𝓘(ℝ, F) 0
+      (fun y ↦ (eV ⟨f y, cov.curvatureTensor (f y) (eT.symmL ℝ (f y) (b i)) (X y) (σ y)⟩).2)
+        u y₀ := by
+    have h := ((ContMDiffAt.comp_contMDiffWithinAt (g := fun x ↦ TotalSpace.mk'
+      (E →L[ℝ] F →L[ℝ] F) (E := fun x ↦ TangentSpace I x →L[ℝ] V x →L[ℝ] V x) x
+        (cov.curvatureTensor x (eT.symmL ℝ x (b i)))) y₀
+      (((cov.continuousOn_curvatureTensor_apply eT.open_baseSet
+        (eT.contMDiffOn_symmL_const (b i))).contMDiffAt
+          (eT.open_baseSet.mem_nhds hT₀))) hf).clm_bundle_apply hX).clm_bundle_apply hσ
+    exact ((eV.contMDiffWithinAt_iff (eV.mem_source.mpr hV₀)).mp h).2
+  have hsum := ContMDiffWithinAt.sum (t := Finset.univ) fun i _ ↦ (hc i).smul (hR i).neg
+  refine (eV.contMDiffWithinAt_iff (eV.mem_source.mpr hV₀)).mpr ⟨hf, ?_⟩
+  have key (y : N) (hy : f y ∈ eT.baseSet ∩ eV.baseSet) :
+      (eV ⟨f y, cov.curvatureTensor (f y) (X y) (Y y) (σ y)⟩).2 = ∑ i, b.repr (eT ⟨f y, Y y⟩).2 i •
+        -(eV ⟨f y, cov.curvatureTensor (f y) (eT.symmL ℝ (f y) (b i)) (X y) (σ y)⟩).2 := by
+    rw [← eV.continuousLinearMapAt_apply_of_mem ℝ hy.2,
+      cov.curvatureTensor_apply_eq_sum_frame hy.1, map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [map_smul, map_neg, eV.continuousLinearMapAt_apply_of_mem ℝ hy.2]
+  refine hsum.congr_of_eventuallyEq ?_ (key y₀ ⟨hT₀, hV₀⟩)
+  filter_upwards [hf.continuousWithinAt.preimage_mem_nhdsWithin
+    ((eT.open_baseSet.inter eV.open_baseSet).mem_nhds ⟨hT₀, hV₀⟩)] with y hy
+  exact key y hy
+
 /-- **Curvature evaluated on continuous sections is continuous**: for continuous fields `X`, `Y`
 and a continuous section `σ` on `t`, the section `x ↦ R(X x, Y x) σ x` is continuous on `t`, for a
-`C¹` connection on a `C²` bundle over a `C²` manifold with corners. In a frame `eᵢ` of `TM`,
-`R(X, Y)σ = Σᵢ Yⁱ R(X, eᵢ)σ` with continuous coefficients, and `R(·, eᵢ)` is continuous
-(`CovariantDerivative.continuousOn_curvatureTensor_apply`). -/
+`C¹` connection on a `C²` bundle over a `C²` manifold with corners. -/
 theorem continuousOn_curvatureTensor_apply_apply_apply {t : Set M}
     {X Y : Π x : M, TangentSpace I x} {σ : Π x : M, V x} (hX : CMDiff[t] 0 (T% X))
     (hY : CMDiff[t] 0 (T% Y)) (hσ : CMDiff[t] 0 (T% σ)) :
-    CMDiff[t] 0 (T% (fun x ↦ cov.curvatureTensor x (X x) (Y x) (σ x))) := by
-  intro x₀ hx₀
-  let eT := trivializationAt E (TangentSpace I : M → Type _) x₀
-  let b := Module.finBasis ℝ E
-  have hU : eT.baseSet ∈ 𝓝 x₀ :=
-    eT.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x₀)
-  -- the coordinates of `Y` in the frame at `x₀` are continuous within `t` at `x₀`
-  have hc (i : Fin (Module.finrank ℝ E)) :
-      ContMDiffWithinAt I 𝓘(ℝ) 0 (fun x ↦ b.repr (eT ⟨x, Y x⟩).2 i) t x₀ :=
-    ContMDiffAt.comp_contMDiffWithinAt x₀
-      ((LinearMap.toContinuousLinearMap (b.coord i)).contMDiff _)
-      ((contMDiffWithinAt_section_iff ..).mp (hY x₀ hx₀))
-  -- `R(eᵢ)` on the frame field `eᵢ` is continuous near `x₀`
-  have hR (i : Fin (Module.finrank ℝ E)) :
-      CMDiffAt[t] 0 (T% (fun x ↦ cov.curvatureTensor x (eT.symmL ℝ x (b i)) (X x) (σ x))) x₀ :=
-    ((((cov.continuousOn_curvatureTensor_apply eT.open_baseSet
-      (eT.contMDiffOn_symmL_const (b i))).contMDiffAt hU).contMDiffWithinAt
-        (s := t)).clm_bundle_apply (hX x₀ hx₀)).clm_bundle_apply (hσ x₀ hx₀)
-  have hsum := ContMDiffWithinAt.sum_section (s := Finset.univ)
-    (t := fun i x ↦ (b.repr (eT ⟨x, Y x⟩).2 i) • -cov.curvatureTensor x (eT.symmL ℝ x (b i))
-      (X x) (σ x)) fun i _ ↦ (hc i).smul_section (hR i).neg_section
-  -- the expansion of `R(X, Y)σ` in the frame, on its domain
-  have key (x : M) (hx : x ∈ eT.baseSet) : cov.curvatureTensor x (X x) (Y x) (σ x) =
-      ∑ i, b.repr (eT ⟨x, Y x⟩).2 i • -cov.curvatureTensor x (eT.symmL ℝ x (b i)) (X x) (σ x) := by
-    have hYx : Y x = ∑ i, b.repr (eT ⟨x, Y x⟩).2 i • eT.symmL ℝ x (b i) := by
-      simp_rw [← map_smul, ← map_sum, b.sum_repr, eT.symmL_apply hx, eT.symm_apply_apply_mk hx]
-    conv_lhs => rw [hYx, map_sum, sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_smul, smul_apply, cov.curvatureTensor_swap x (X x), neg_apply]
-  refine hsum.congr_of_eventuallyEq ?_ ?_
-  · filter_upwards [mem_nhdsWithin_of_mem_nhds hU] with x hx
-    rw [key x hx]
-  · rw [key x₀ (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x₀)]
+    CMDiff[t] 0 (T% (fun x ↦ cov.curvatureTensor x (X x) (Y x) (σ x))) := fun x hx ↦
+  cov.continuousWithinAt_curvatureTensor_apply_apply_apply (f := id) (hX x hx) (hY x hx)
+    (hσ x hx)
 
 end Continuous
 

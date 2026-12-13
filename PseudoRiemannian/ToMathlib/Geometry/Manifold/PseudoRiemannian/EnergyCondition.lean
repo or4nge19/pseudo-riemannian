@@ -8,6 +8,8 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullConvergence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Einstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.FinrankOne
 
 /-!
 # Energy and convergence conditions
@@ -30,6 +32,8 @@ connection has the Ricci curvature of the chosen one.
 ## Main definitions
 
 * `PseudoInnerProductSpace.NonnegOnTimelikeCone B`: `B(v, v) ≥ 0` for every timelike `v`.
+* `PseudoInnerProductSpace.NonnegOnTimelikePairs B`: `B(u, v) ≥ 0` for timelike `u`, `v` in one
+  time cone.
 * `PseudoRiemannian.NullConvergence`, `PseudoRiemannian.TimelikeConvergence`: the convergence
   conditions on the Ricci curvature of the metric.
 * `PseudoRiemannian.NullEnergyCondition`, `PseudoRiemannian.WeakEnergyCondition`,
@@ -41,11 +45,15 @@ connection has the Ricci curvature of the chosen one.
 * `PseudoInnerProductSpace.NonnegOnTimelikeCone.nonnegOnNullCone`: timelike implies null.
 * `PseudoInnerProductSpace.nonnegOnTimelikeCone_iff_forall_isCausal`: timelike nonnegativity is
   nonnegativity on the causal vectors.
+* `PseudoInnerProductSpace.nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone`: the dominant
+  energy condition is nonnegativity on all pairs of future causal vectors.
 * `PseudoRiemannian.TimelikeConvergence.nullConvergence`,
   `PseudoRiemannian.timelikeConvergence_iff_forall_isCausal`.
 * `PseudoRiemannian.nullConvergence_iff_nullEnergyCondition`: Einstein's equation on the null
   cone.
-* `PseudoRiemannian.timelikeConvergence_iff_strongEnergyCondition`,
+* `PseudoRiemannian.SatisfiesEinstein.ricci_apply_of_finrank_ne_two`,
+  `PseudoRiemannian.timelikeConvergence_iff_of_satisfiesEinstein`,
+  `PseudoRiemannian.timelikeConvergence_iff_strongEnergyCondition`,
   `PseudoRiemannian.StrongEnergyCondition.timelikeConvergence`: Einstein's equation on the
   timelike cone, with a cosmological constant.
 * `PseudoRiemannian.DominantEnergyCondition.weakEnergyCondition`,
@@ -61,9 +69,11 @@ data) by holding in every dimension and signature, for a `C²` metric, with no t
 the implication from timelike to null nonnegativity needs only nondegeneracy. Each hypothesis is
 forced: the form `-g` is nonnegative on the null cone and not on the timelike cone
 (`Counterexample.EnergyCondition.not_nonnegOnTimelikeCone_neg`); at `κ = 0`
-Einstein's equation says nothing about `T`, and `κ < 0` reverses the sign; in dimension two the
-trace reversal divides by zero; and a negative cosmological constant breaks timelike
-convergence in vacuum (anti-de Sitter space). Positivity of the coupling, Einstein's equation and
+Einstein's equation says nothing about `T`
+(`Counterexample.EnergyCondition.exists_satisfiesEinstein_zero_not_nullEnergyCondition`), and
+`κ < 0` reverses the sign; in dimension two the trace reversal divides by zero; and a negative
+cosmological constant breaks timelike convergence in vacuum (de Sitter space, in this
+`(+, -, …, -)` convention). Positivity of the coupling, Einstein's equation and
 timelike convergence are not hypotheses of Penrose's theorem, which uses null convergence only.
 In dimension two `StrongEnergyCondition` reads Lean's `x / 0 = 0` and is the weak energy
 condition.
@@ -162,6 +172,68 @@ theorem nonnegOnTimelikeCone_iff_forall_isCausal :
   · exact h v hlt
   · exact h.nonnegOnNullCone v heq.symm
 
+/-- Nonnegativity of a covariant two-tensor on pairs of timelike vectors in one time cone:
+`B(u, v) ≥ 0` for timelike `u`, `v` with `0 < ⟪u, v⟫`. Applied to stress-energy this is the
+dominant energy condition; no time orientation enters, and in a Lorentz vector space it is
+nonnegativity on all pairs of future causal vectors
+(`PseudoInnerProductSpace.nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone`). -/
+@[expose] def NonnegOnTimelikePairs (B : W →L[ℝ] W →L[ℝ] ℝ) : Prop :=
+  ∀ u v : W, IsTimelike u → IsTimelike v → 0 < pseudoInner ℝ u v → 0 ≤ B u v
+
+theorem nonnegOnTimelikePairs_iff : NonnegOnTimelikePairs B ↔
+    ∀ u v : W, IsTimelike u → IsTimelike v → 0 < pseudoInner ℝ u v → 0 ≤ B u v :=
+  Iff.rfl
+
+/-- Nonnegativity on timelike pairs gives nonnegativity on the timelike cone. -/
+theorem NonnegOnTimelikePairs.nonnegOnTimelikeCone (h : NonnegOnTimelikePairs B) :
+    NonnegOnTimelikeCone B :=
+  fun v hv ↦ h v v hv hv hv
+
+/-- **The dominant energy condition in a time orientation**: in a Lorentz vector space,
+nonnegativity on pairs of timelike vectors in one time cone is nonnegativity on all pairs of the
+closed future cone of any timelike `τ`, that is on `0` and the future causal vectors. -/
+theorem nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone {τ : W} (hW : coindex W = 1)
+    (hτ : IsTimelike τ) :
+    NonnegOnTimelikePairs B ↔
+      ∀ u ∈ closedFutureCone hW hτ, ∀ v ∈ closedFutureCone hW hτ, 0 ≤ B u v := by
+  constructor
+  · intro h u hu v hv
+    have hexp (ε : ℝ) : B (u + ε • τ) (v + ε • τ) =
+        B u v + ε * (B u τ + B τ v) + ε ^ 2 * B τ τ := by
+      simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul]
+      ring
+    have hB : Tendsto (fun ε : ℝ ↦ B u v + ε * (B u τ + B τ v) + ε ^ 2 * B τ τ) (𝓝[>] 0)
+        (𝓝 (B u v)) :=
+      ((by fun_prop : Continuous fun ε : ℝ ↦ B u v + ε * (B u τ + B τ v) + ε ^ 2 * B τ τ).tendsto'
+        0 _ (by ring)).mono_left nhdsWithin_le_nhds
+    refine ge_of_tendsto hB ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    have hu' := (mem_futureTimelikeCone hW hτ).mp (add_smul_mem_futureTimelikeCone hW hτ hu hε)
+    have hv' := (mem_futureTimelikeCone hW hτ).mp (add_smul_mem_futureTimelikeCone hW hτ hv hε)
+    rw [← hexp]
+    exact h _ _ hu'.1 hv'.1 (hu'.inner_pos_of_isFutureCausal hW hτ hv'.isFutureCausal)
+  · intro h
+    have key (u v : W) (hu : IsTimelike u) (hv : IsTimelike v) (huv : 0 < pseudoInner ℝ u v)
+        (huτ : 0 < pseudoInner ℝ u τ) : 0 ≤ B u v := by
+      have hvτ : 0 < pseudoInner ℝ v τ := by
+        rcases (real_pseudoInner_comm v τ ▸ hτ.inner_ne_zero hW hv.isCausal).lt_or_gt with h' | h'
+        · have hneg : IsFutureTimelike τ (-v) :=
+            ⟨isTimelike_neg_iff.mpr hv, by rw [pseudoInner_neg_left]; linarith⟩
+          have := IsFutureTimelike.inner_pos_of_isFutureCausal hW hτ ⟨hu, huτ⟩
+            hneg.isFutureCausal
+          rw [pseudoInner_neg_right] at this
+          linarith
+        · exact h'
+      exact h u (futureTimelikeCone_subset_closedFutureCone hW hτ ⟨hu, huτ⟩) v
+        (futureTimelikeCone_subset_closedFutureCone hW hτ ⟨hv, hvτ⟩)
+    intro u v hu hv huv
+    rcases (real_pseudoInner_comm u τ ▸ hτ.inner_ne_zero hW hu.isCausal).lt_or_gt with h' | h'
+    · have := key (-u) (-v) (isTimelike_neg_iff.mpr hu) (isTimelike_neg_iff.mpr hv)
+        (by rw [pseudoInner_neg_left, pseudoInner_neg_right, neg_neg]; exact huv)
+        (by rw [pseudoInner_neg_left]; linarith)
+      rwa [map_neg, map_neg, neg_apply, neg_neg] at this
+    · exact key u v hu hv huv h'
+
 end PseudoInnerProductSpace
 
 namespace PseudoRiemannian
@@ -189,11 +261,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   ∀ x, NonnegOnTimelikeCone (T x)
 
 /-- The *dominant energy condition*: `T(u, v) ≥ 0` for timelike `u`, `v` in one time cone,
-`0 < ⟪u, v⟫`; no time orientation enters. -/
+`0 < ⟪u, v⟫`; no time orientation enters, and in coindex one it is nonnegativity on all pairs of
+future causal vectors
+(`PseudoInnerProductSpace.nonnegOnTimelikePairs_iff_forall_mem_closedFutureCone`). -/
 @[expose] def DominantEnergyCondition
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
-  ∀ x, ∀ u v : TangentSpace I x, IsTimelike u → IsTimelike v → 0 < pseudoInner ℝ u v →
-    0 ≤ T x u v
+  ∀ x, NonnegOnTimelikePairs (T x)
 
 variable {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
 
@@ -204,8 +277,7 @@ theorem weakEnergyCondition_iff : WeakEnergyCondition T ↔ ∀ x, NonnegOnTimel
   Iff.rfl
 
 theorem dominantEnergyCondition_iff : DominantEnergyCondition T ↔
-    ∀ x, ∀ u v : TangentSpace I x, IsTimelike u → IsTimelike v → 0 < pseudoInner ℝ u v →
-      0 ≤ T x u v :=
+    ∀ x, NonnegOnTimelikePairs (T x) :=
   Iff.rfl
 
 /-- The weak energy condition implies the null one. -/
@@ -216,13 +288,14 @@ theorem WeakEnergyCondition.nullEnergyCondition (h : WeakEnergyCondition T) :
 /-- The dominant energy condition implies the weak one. -/
 theorem DominantEnergyCondition.weakEnergyCondition (h : DominantEnergyCondition T) :
     WeakEnergyCondition T :=
-  fun x v hv ↦ h x v v hv hv hv
+  fun x ↦ (h x).nonnegOnTimelikeCone
 
 variable [FiniteDimensional ℝ E]
 
-/-- The *strong energy condition*: the trace-adjusted tensor `T - (tr_g T / (n - 2)) g`, which
-Einstein's equation makes `Ric / κ` in vacuum of the cosmological term, is nonnegative on every
-timelike vector. -/
+/-- The *strong energy condition*: the trace-adjusted tensor `T - (tr_g T / (n - 2)) g` is
+nonnegative on every timelike vector. Outside dimension two, with `κ ≠ 0` and `Λ = 0`, Einstein's
+equation makes it `Ric / κ` (`PseudoRiemannian.SatisfiesEinstein.ricci_apply_of_finrank_ne_two`);
+in dimension two it reads Lean's `x / 0 = 0` and is the weak energy condition. -/
 @[expose] def StrongEnergyCondition
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) : Prop :=
   ∀ x, NonnegOnTimelikeCone (T x - ((metricTrace (T x) / ((finrank ℝ E : ℝ) - 2)) •
@@ -296,41 +369,45 @@ theorem timelikeConvergence_iff_of_isPseudoLeviCivitaConnection
 
 /-! ### Einstein's equation -/
 
+section Einstein
+
+open CovariantDerivative
+
 variable {Λ κ : ℝ}
 
 /-- **Null convergence is the null energy condition** for a metric satisfying Einstein's equation
-`G + Λ g = κ T` with `κ > 0`, for every cosmological constant and in every dimension. -/
+`G + Λ g = κ T` with `κ > 0`, for every cosmological constant and in every dimension: the
+fibrewise statement `SatisfiesEinstein.nullConvergence_iff_nullEnergy` at every point. -/
 theorem nullConvergence_iff_nullEnergyCondition (he : SatisfiesEinstein I M Λ κ T) (hκ : 0 < κ) :
-    NullConvergence I M ↔ NullEnergyCondition T := by
-  refine forall_congr' fun x ↦ ⟨fun h v hv ↦ ?_, fun h v hv ↦ ?_⟩
-  · exact nonneg_of_mul_nonneg_right ((he.ricci_null hv) ▸ h v hv) hκ
-  · rw [he.ricci_null hv]
-    exact mul_nonneg hκ.le (h v hv)
+    NullConvergence I M ↔ NullEnergyCondition T :=
+  forall_congr' fun _ ↦ he.nullConvergence_iff_nullEnergy hκ
 
-/-- Einstein's equation `G + Λ g = κ T`, outside dimension two, on a pair of equal vectors:
-`Ric(v, v) = κ (T - (tr_g T / (n - 2)) g)(v, v) + (2Λ / (n - 2)) ⟪v, v⟫`. -/
-theorem SatisfiesEinstein.ricci_apply_self (he : SatisfiesEinstein I M Λ κ T)
-    (hn : finrank ℝ E ≠ 2) (x : M) (v : TangentSpace I x) :
-    (pseudoLeviCivitaConnection I M).ricci x v v =
+/-- Einstein's equation `G + Λ g = κ T` outside dimension two, on a pair of vectors, from the
+trace-reversed equation `satisfiesEinstein_iff_ricci_eq`:
+`Ric(u, v) = κ (T - (tr_g T / (n - 2)) g)(u, v) + (2Λ / (n - 2)) ⟪u, v⟫`. -/
+theorem SatisfiesEinstein.ricci_apply_of_finrank_ne_two (he : SatisfiesEinstein I M Λ κ T)
+    (hn : finrank ℝ E ≠ 2) (x : M) (u v : TangentSpace I x) :
+    (pseudoLeviCivitaConnection I M).ricci x u v =
       κ * (T x - ((metricTrace (T x) / ((finrank ℝ E : ℝ) - 2)) • pseudoInnerSL :
-          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) v v +
-        2 * Λ / ((finrank ℝ E : ℝ) - 2) * pseudoInner ℝ v v := by
-  have hn' : (finrank ℝ E : ℝ) - 2 ≠ 0 := by
-    rw [sub_ne_zero]
-    exact_mod_cast hn
-  have hdim : (finrank ℝ (TangentSpace I x) : ℝ) = finrank ℝ E := rfl
-  have hex : (pseudoLeviCivitaConnection I M).einsteinTensor x +
-      (Λ • pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x := he x
-  have hG : (pseudoLeviCivitaConnection I M).einsteinTensor x =
-      κ • T x - (Λ • pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) := by
-    rw [← hex]
-    abel
-  have htr := congrArg metricTrace hG
-  rw [metricTrace_sub, metricTrace_smul, metricTrace_smul, metricTrace_pseudoInnerSL, hdim] at htr
-  rw [CovariantDerivative.ricci_eq_einsteinTensor_sub hn x, htr, hG]
-  simp only [sub_apply, smul_apply, smul_eq_mul, pseudoInnerSL_apply (𝕜 := ℝ)]
-  field_simp
-  ring
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) u v +
+        2 * Λ / ((finrank ℝ E : ℝ) - 2) * pseudoInner ℝ u v := by
+  have h := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L u v)
+    ((satisfiesEinstein_iff_ricci_eq hn).1 he x)
+  simpa only [add_apply, smul_apply, smul_eq_mul, pseudoInnerSL_apply (𝕜 := ℝ)] using h
+
+/-- **Timelike convergence under Einstein's equation**, with the exact cosmological and
+coupling terms: outside dimension two, `G + Λ g = κ T` makes timelike convergence the
+nonnegativity of `κ (T - (tr_g T / (n - 2)) g) + (2Λ / (n - 2)) g` on the timelike cone; for
+`κ > 0` it is that of `T - (tr_g T / (n - 2)) g + (2Λ / (κ (n - 2))) g`. -/
+theorem timelikeConvergence_iff_of_satisfiesEinstein (he : SatisfiesEinstein I M Λ κ T)
+    (hn : finrank ℝ E ≠ 2) : TimelikeConvergence I M ↔ ∀ x, NonnegOnTimelikeCone
+      (κ • (T x - ((metricTrace (T x) / ((finrank ℝ E : ℝ) - 2)) • pseudoInnerSL :
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) +
+        ((2 * Λ / ((finrank ℝ E : ℝ) - 2)) • pseudoInnerSL :
+          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) := by
+  refine forall_congr' fun x ↦ forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
+  rw [he.ricci_apply_of_finrank_ne_two hn x v v]
+  simp only [add_apply, smul_apply, smul_eq_mul, pseudoInnerSL_apply (𝕜 := ℝ)]
 
 /-- **Timelike convergence is the strong energy condition** for a metric satisfying Einstein's
 equation `G = κ T` with `κ > 0`, outside dimension two. -/
@@ -338,21 +415,31 @@ theorem timelikeConvergence_iff_strongEnergyCondition (he : SatisfiesEinstein I 
     (hκ : 0 < κ) (hn : finrank ℝ E ≠ 2) :
     TimelikeConvergence I M ↔ StrongEnergyCondition T := by
   refine forall_congr' fun x ↦ forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
-  rw [he.ricci_apply_self hn x v, mul_zero, zero_div, zero_mul, add_zero]
+  rw [he.ricci_apply_of_finrank_ne_two hn x v v, mul_zero, zero_div, zero_mul, add_zero]
   exact ⟨fun h ↦ nonneg_of_mul_nonneg_right h hκ, fun h ↦ mul_nonneg hκ.le h⟩
 
 /-- **The strong energy condition gives timelike convergence** under Einstein's equation
-`G + Λ g = κ T` with `κ ≥ 0` and a nonnegative cosmological constant, in dimension at least
-three. -/
+`G + Λ g = κ T` with `κ ≥ 0` and a nonnegative cosmological constant, outside dimension two: in
+dimension at least three the cosmological term is nonnegative on timelike vectors, in dimension
+one Ricci curvature vanishes, and in dimension zero there is no timelike vector. -/
 theorem StrongEnergyCondition.timelikeConvergence (h : StrongEnergyCondition T)
-    (he : SatisfiesEinstein I M Λ κ T) (hκ : 0 ≤ κ) (hΛ : 0 ≤ Λ) (hn : 2 < finrank ℝ E) :
+    (he : SatisfiesEinstein I M Λ κ T) (hκ : 0 ≤ κ) (hΛ : 0 ≤ Λ) (hn : finrank ℝ E ≠ 2) :
     TimelikeConvergence I M := by
   intro x v hv
-  have hn' : (0 : ℝ) < (finrank ℝ E : ℝ) - 2 := by
-    rw [sub_pos]
-    exact_mod_cast hn
-  rw [he.ricci_apply_self hn.ne' x v]
-  exact add_nonneg (mul_nonneg hκ (h x v hv))
-    (mul_nonneg (div_nonneg (by linarith) hn'.le) (le_of_lt hv))
+  rcases Nat.lt_or_ge (finrank ℝ E) 2 with hlt | hge
+  · obtain h0 | h1 : finrank ℝ E = 0 ∨ finrank ℝ E = 1 := by omega
+    · have : Subsingleton (TangentSpace I x) := (Module.finrank_zero_iff (R := ℝ) (M := E)).mp h0
+      rw [Subsingleton.elim v 0] at hv
+      exact absurd hv (by simp [IsTimelike])
+    · rw [ricci_eq_zero_of_finrank_eq_one h1 x]
+      exact le_rfl
+  · have hn' : (0 : ℝ) < (finrank ℝ E : ℝ) - 2 := by
+      rw [sub_pos]
+      exact_mod_cast lt_of_le_of_ne hge (Ne.symm hn)
+    rw [he.ricci_apply_of_finrank_ne_two hn x v v]
+    exact add_nonneg (mul_nonneg hκ (h x v hv))
+      (mul_nonneg (div_nonneg (by linarith) hn'.le) (le_of_lt hv))
+
+end Einstein
 
 end PseudoRiemannian

@@ -29,7 +29,8 @@ inequality applies. A `C⁰` connection and a curve with continuous velocity pro
 * `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq_of_integrableAtFilter`: uniqueness
   under a locally integrable bound on the connection coefficients.
 * `CovariantDerivative.continuousWithinAt_connectionCoeff_apply`: the coefficients of a `C⁰`
-  connection in the velocity direction are continuous, in any chart and frame.
+  connection in the velocity direction are continuous, in the chart and frame at any point whose
+  domains contain the curve.
 * `CovariantDerivative.eqOn_comp_of_covariantDerivative_eq`: uniqueness for a `C⁰` connection
   along a curve with a continuous velocity.
 * `IsMIntegralCurveOn.eqOn_of_covariantDerivative_eq`: uniqueness along an integral curve of a
