@@ -247,6 +247,14 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Cauc
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Connection
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Cotton
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Curvature
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.LeviCivita
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Metric
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Ricci
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Transformation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Yamabe
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Constraints
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Covariance
@@ -466,6 +474,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.TraceRankOne
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.AlgebraicCurvature
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Curvature
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.CurvatureNaturality
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.DualBasis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.NullCone
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQuotient
