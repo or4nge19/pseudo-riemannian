@@ -29,8 +29,9 @@ form `h` (`LinearMap.BilinForm.ricci_kulkarniNomizu`). When `n - 2` and `2 (n - 
 it inverts: the *Schouten form* `P = (Ric - scal / (2 (n - 1)) B) / (n - 2)` is the unique `h` with
 `Ric(T - B ⊙ h) = 0`, and `T = W + B ⊙ P` with Ricci-flat *Weyl part* `W`
 (`LinearMap.BilinForm.eq_add_kulkarniNomizu_and_ricci_eq_zero_iff`). Both hypotheses are forced,
-in dimensions two and one. In dimension three the Weyl part of an algebraic curvature tensor
-vanishes, and in dimension two an algebraic curvature tensor is `(scal / 4) B ⊙ B`, once `2 ≠ 0`.
+in dimensions two and one. In dimension three the Ricci form is injective on tensors alternating
+in both lowered pairs, so such a tensor is `B ⊙ P`; in dimension two such a tensor is
+`(scal / 4) B ⊙ B`; both once `2 ≠ 0`, which is forced.
 
 ## Main definitions
 
@@ -39,7 +40,8 @@ vanishes, and in dimension two an algebraic curvature tensor is `(scal / 4) B �
   curvature tensors for `B`, as a predicate and as a submodule.
 * `LinearMap.BilinForm.kulkarniNomizu`: the Kulkarni–Nomizu product, last index raised by `B`.
 * `LinearMap.BilinForm.scalarCurvature`: `tr_B Ric(T)`.
-* `LinearMap.BilinForm.traceFree`: the trace-free part `h - (tr_B h / n) B` of a bilinear form.
+* `LinearMap.BilinForm.traceFree`: `h - (tr_B h / n) B`, trace-free for symmetric `B` with
+  `n ≠ 0` in the field (`LinearMap.BilinForm.contraction_traceFree`).
 * `LinearMap.BilinForm.schouten`, `LinearMap.BilinForm.weyl`: the Schouten form and the Weyl part.
 
 ## Main statements
@@ -54,8 +56,11 @@ vanishes, and in dimension two an algebraic curvature tensor is `(scal / 4) B �
   `T = W + B ⊙ h` with `Ric W = 0` is unique: `W` is the Weyl part and `h` the Schouten form.
 * `LinearMap.BilinForm.IsAlgebraicCurvature.weyl`: the Weyl part of an algebraic curvature
   tensor is one.
-* `LinearMap.BilinForm.IsAlgebraicCurvature.eq_kulkarniNomizu_schouten_of_finrank_eq_three`: in
-  dimension three `T = B ⊙ P`.
+* `LinearMap.BilinForm.schouten_kulkarniNomizu`, `LinearMap.BilinForm.weyl_kulkarniNomizu`:
+  `P(B ⊙ h) = h` and `W(B ⊙ h) = 0`.
+* `LinearMap.BilinForm.eq_zero_of_ricci_eq_zero_of_finrank_eq_three`,
+  `LinearMap.BilinForm.eq_kulkarniNomizu_schouten_of_finrank_eq_three`: in dimension three the
+  Ricci form is injective on tensors alternating in both lowered pairs, and `T = B ⊙ P`.
 * `LinearMap.BilinForm.eq_smul_kulkarniNomizu_self_of_finrank_eq_two`: in dimension two
   `T = (scal / 4) B ⊙ B`.
 
@@ -63,12 +68,12 @@ vanishes, and in dimension two an algebraic curvature tensor is `(scal / 4) B �
 
 The carrier is the curried `(1, 3)`-tensor `V →ₗ V →ₗ V →ₗ V` of
 `LinearMap.BilinForm.exists_eq_constant_curvature_of_finrank_eq_two` and of the curvature tensor
-of a connection: no new encoding, and the Ricci form is a trace without a metric. The metric is any
-nondegenerate symmetric bilinear form over any field; no signature, positivity or characteristic
-zero is assumed, and the characteristic enters only through `n - 2`, `2 (n - 1)` and `2`. This
-beats the real, definite or Lorentzian developments of the decomposition by holding over every
-field and in every signature, each scalar hypothesis forced
-(`tests/Counterexamples/WeylDecomposition.lean`).
+of a connection: no new encoding, and the Ricci form is a trace without a metric (Mathlib's
+`LinearMap.trace`, which is zero on modules that are not finite and free). The metric is any
+nondegenerate symmetric bilinear form over any field: no signature, positivity or characteristic
+zero is assumed, and the characteristic enters only through `n - 2`, `2 (n - 1)` and `2`, each
+forced (`tests/Counterexamples/WeylDecomposition.lean`). Besse states the decomposition for
+Riemannian metrics over `ℝ`; here it holds over every field and in every signature.
 
 ## References
 
@@ -328,7 +333,8 @@ theorem scalarCurvature_apply (T : V →ₗ[K] V →ₗ[K] V →ₗ[K] V) :
     B.scalarCurvature hB T = B.contraction hB (ricci T) :=
   rfl
 
-/-- The *trace-free part* `h - (tr_B h / n) B` of a bilinear form. -/
+/-- The *trace-free part* `h - (tr_B h / n) B` of a bilinear form; its trace vanishes for
+symmetric `B` when `n ≠ 0` in the field (`contraction_traceFree`), and not in general. -/
 noncomputable def traceFree : LinearMap.BilinForm K V →ₗ[K] LinearMap.BilinForm K V where
   toFun h := h - (B.contraction hB h / finrank K V) • B
   map_add' h h' := by ext; simp [add_div]; ring
@@ -472,20 +478,37 @@ theorem schouten_isSymm (hT : B.IsAlgebraicCurvature T) : (B.schouten hB T).IsSy
 theorem weyl (hT : B.IsAlgebraicCurvature T) : B.IsAlgebraicCurvature (B.weyl hB T) :=
   hT.sub (isAlgebraicCurvature_kulkarniNomizu hB hs (hT.schouten_isSymm hB hs))
 
-omit hB hs in
-/-- In dimension at most one an algebraic curvature tensor vanishes: it is alternating. -/
-theorem eq_zero_of_finrank_le_one (hT : B.IsAlgebraicCurvature T) (hn : finrank K V ≤ 1) :
-    T = 0 := by
+end IsAlgebraicCurvature
+
+/-- A `(1, 3)`-tensor alternating in its first two slots vanishes in dimension at most one. -/
+theorem eq_zero_of_apply_self_of_finrank_le_one {T : V →ₗ[K] V →ₗ[K] V →ₗ[K] V}
+    (hself : ∀ x, T x x = 0) (hn : finrank K V ≤ 1) : T = 0 := by
   obtain ⟨v, hv⟩ := finrank_le_one_iff.mp hn
   ext x y
   obtain ⟨a, rfl⟩ := hv x
   obtain ⟨c, rfl⟩ := hv y
-  simp [hT.apply_self]
+  simp [hself]
 
-/-- **In dimension three a Ricci-flat algebraic curvature tensor vanishes**, once `2 ≠ 0`; in
-characteristic two the constant-curvature tensor is a nonzero counterexample. -/
-theorem eq_zero_of_ricci_eq_zero_of_finrank_eq_three (h2 : (2 : K) ≠ 0)
-    (hn : finrank K V = 3) (hT : B.IsAlgebraicCurvature T) (hric : ricci T = 0) : T = 0 := by
+/-- `h ⊙ k` is alternating in its first two slots. -/
+theorem kulkarniNomizu_apply_self (h k : LinearMap.BilinForm K V) (x : V) :
+    B.kulkarniNomizu hB h k x x = 0 := by
+  ext
+  simp [kulkarniNomizu_apply]
+
+/-- The lowered `h ⊙ k` is alternating in its last two slots. -/
+theorem apply_kulkarniNomizu_apply_swap (h k : LinearMap.BilinForm K V) (x y z w : V) :
+    B (B.kulkarniNomizu hB h k x y w) z = -B (B.kulkarniNomizu hB h k x y z) w := by
+  rw [apply_kulkarniNomizu_apply, apply_kulkarniNomizu_apply]
+  ring
+
+include hB in
+/-- **In dimension three the Ricci form is injective** on `(1, 3)`-tensors alternating in their
+first two slots with each `T x y` skew for `B`, once `2 ≠ 0`; neither the Bianchi identity nor
+symmetry by pairs is used. In characteristic two the constant-curvature tensor is a nonzero
+counterexample (`WeylDecompositionTest.ricci_constCurv_B₃`). -/
+theorem eq_zero_of_ricci_eq_zero_of_finrank_eq_three (hs : B.IsSymm) (h2 : (2 : K) ≠ 0)
+    (hn : finrank K V = 3) {T : V →ₗ[K] V →ₗ[K] V →ₗ[K] V} (hself : ∀ x, T x x = 0)
+    (hskew : ∀ x y z w, B (T x y w) z = -B (T x y z) w) (hric : ricci T = 0) : T = 0 := by
   have : Invertible (2 : K) := invertibleOfNonzero h2
   obtain ⟨e, he⟩ : ∃ e : Basis (Fin 3) K V, B.IsOrthoᵢ e := by
     have hh := exists_orthogonal_basis (isSymm_iff.mp hs)
@@ -502,45 +525,48 @@ theorem eq_zero_of_ricci_eq_zero_of_finrank_eq_three (h2 : (2 : K) ≠ 0)
   have hr (a c : Fin 3) : ∑ i, (B (e i) (e i))⁻¹ * B (T (e i) (e a) (e c)) (e i) = 0 := by
     simpa [ricci_apply_eq_sum hB hs e, hd] using
       congrArg (fun F : LinearMap.BilinForm K V ↦ F (e a) (e c)) hric
+  have hswap (x y : V) : T y x = -T x y := by
+    have h := hself (x + y)
+    simp only [map_add, LinearMap.add_apply, hself, zero_add, add_zero] at h
+    exact eq_neg_of_add_eq_zero_left h
+  have hzz (x y z : V) : B (T x y z) z = 0 := by
+    have h := hskew x y z z
+    rw [eq_neg_iff_add_eq_zero, ← two_mul] at h
+    exact (mul_eq_zero.mp h).resolve_left h2
   have s1 (i j k l : Fin 3) : B (T (e j) (e i) (e k)) (e l) = -B (T (e i) (e j) (e k)) (e l) := by
-    rw [hT.apply_swap, LinearMap.neg_apply, map_neg, LinearMap.neg_apply]
+    rw [hswap, LinearMap.neg_apply, map_neg, LinearMap.neg_apply]
   have s2 (i j k l : Fin 3) : B (T (e i) (e j) (e l)) (e k) = -B (T (e i) (e j) (e k)) (e l) :=
-    hT.apply_apply_swap _ _ _ _
-  have p (i j k l : Fin 3) : B (T (e i) (e j) (e k)) (e l) = B (T (e k) (e l) (e i)) (e j) :=
-    hT.pair_swap _ _ _ _
+    hskew _ _ _ _
   have inv0 {a : K} (i : Fin 3) (h : (B (e i) (e i))⁻¹ * a = 0) : a = 0 :=
     (mul_eq_zero.mp h).resolve_left (inv_ne_zero (hε i))
-  have c1 := inv0 0 (by simpa [Fin.sum_univ_three, hT.apply_self, hT.apply_apply_self] using hr 1 2)
-  have c2 := inv0 1 (by simpa [Fin.sum_univ_three, hT.apply_self, hT.apply_apply_self] using hr 0 2)
-  have c3 := inv0 2 (by simpa [Fin.sum_univ_three, hT.apply_self, hT.apply_apply_self] using hr 0 1)
+  have c12 := inv0 0 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 1 2)
+  have c21 := inv0 0 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 2 1)
+  have c02 := inv0 1 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 0 2)
+  have c20 := inv0 1 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 2 0)
+  have c01 := inv0 2 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 0 1)
+  have c10 := inv0 2 (by simpa [Fin.sum_univ_three, hself, hzz] using hr 1 0)
   have d0 := hr 0 0
   have d1 := hr 1 1
   have d2 := hr 2 2
-  simp only [Fin.sum_univ_three, hT.apply_self, LinearMap.zero_apply, map_zero, mul_zero,
+  simp only [Fin.sum_univ_three, hself, LinearMap.zero_apply, map_zero, mul_zero,
     zero_add, add_zero] at d0 d1 d2
-  rw [p 1 0 0 1] at d0
-  rw [p 2 0 0 2] at d0
-  rw [p 2 1 1 2] at d1
+  rw [s1 0 1 0 1, s2 0 1 1 0, neg_neg, s1 0 2 0 2, s2 0 2 2 0, neg_neg] at d0
+  rw [s1 1 2 1 2, s2 1 2 2 1, neg_neg] at d1
   have ha : B (T (e 0) (e 1) (e 1)) (e 0) = 0 := by
-    have h := (inv_ne_zero (hε 0))
-    have h' := (inv_ne_zero (hε 1))
+    have h := inv_ne_zero (hε 0)
+    have h' := inv_ne_zero (hε 1)
     have hz : 2 * ((B (e 0) (e 0))⁻¹ * (B (e 1) (e 1))⁻¹) * B (T (e 0) (e 1) (e 1)) (e 0) = 0 := by
       linear_combination (B (e 0) (e 0))⁻¹ * d0 + (B (e 1) (e 1))⁻¹ * d1 -
         (B (e 2) (e 2))⁻¹ * d2
     simpa [h2, h, h'] using hz
   have hb : B (T (e 0) (e 2) (e 2)) (e 0) = 0 := inv0 2 (by simpa [ha] using d0)
   have hc : B (T (e 1) (e 2) (e 2)) (e 1) = 0 := inv0 2 (by simpa [ha] using d1)
-  have n1 : B (T (e 0) (e 1) (e 0)) (e 1) = 0 := by rw [s2, ha, neg_zero]
-  have n2 : B (T (e 0) (e 1) (e 0)) (e 2) = 0 := by rw [s2, c1, neg_zero]
-  have n3 : B (T (e 0) (e 1) (e 1)) (e 2) = 0 := by
-    rw [s2, ← neg_neg (B _ _), ← s1, c2, neg_zero, neg_zero]
-  have n4 : B (T (e 0) (e 2) (e 0)) (e 2) = 0 := by rw [s2, hb, neg_zero]
-  have n5 : B (T (e 0) (e 2) (e 1)) (e 2) = 0 := by rw [← neg_neg (B _ _), ← s1, c3, neg_zero]
-  have n6 : B (T (e 1) (e 2) (e 1)) (e 2) = 0 := by rw [s2, hc, neg_zero]
+  simp only [s1 0 1, s1 0 2, s1 1 2, s2 _ _ 0 1, s2 _ _ 0 2, s2 _ _ 1 2, neg_eq_zero,
+    neg_neg] at ha hb hc c12 c21 c02 c20 c01 c10
   have hall (i j k l : Fin 3) : B (T (e i) (e j) (e k)) (e l) = 0 := by
     fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      simp [s1 0 1, s1 0 2, s1 1 2, s2 _ _ 0 1, s2 _ _ 0 2, s2 _ _ 1 2, p 0 2 0 1, p 1 2 0 1,
-        p 1 2 0 2, n1, n2, n3, n4, n5, n6, hT.apply_self, hT.apply_apply_self]
+      simp [s1 0 1, s1 0 2, s1 1 2, s2 _ _ 0 1, s2 _ _ 0 2, s2 _ _ 1 2, ha, hb, hc, c12, c21,
+        c02, c20, c01, c10, hself, hzz]
   have hT0 (i j k : Fin 3) : T (e i) (e j) (e k) = 0 :=
     hB.1 _ fun w ↦ by
       rw [← e.sum_repr w]
@@ -548,22 +574,41 @@ theorem eq_zero_of_ricci_eq_zero_of_finrank_eq_three (h2 : (2 : K) ≠ 0)
   refine e.ext fun i ↦ e.ext fun j ↦ e.ext fun k ↦ ?_
   simpa using hT0 i j k
 
-/-- **In dimension three the Weyl part vanishes**: an algebraic curvature tensor is `B ⊙ P`, the
-Kulkarni–Nomizu product with its Schouten form, once `2 ≠ 0`. -/
-theorem eq_kulkarniNomizu_schouten_of_finrank_eq_three (h2 : (2 : K) ≠ 0)
-    (hn : finrank K V = 3) (hT : B.IsAlgebraicCurvature T) :
+/-- **In dimension three the Weyl part vanishes**: a `(1, 3)`-tensor alternating in its first two
+slots with each `T x y` skew for `B` is `B ⊙ P`, the Kulkarni–Nomizu product with its Schouten
+form, once `2 ≠ 0`. The curvature of every metric connection is one, torsion-free or not. -/
+theorem eq_kulkarniNomizu_schouten_of_finrank_eq_three (hs : B.IsSymm) (h2 : (2 : K) ≠ 0)
+    (hn : finrank K V = 3) {T : V →ₗ[K] V →ₗ[K] V →ₗ[K] V} (hself : ∀ x, T x x = 0)
+    (hskew : ∀ x y z w, B (T x y w) z = -B (T x y z) w) :
     T = B.kulkarniNomizu hB B (B.schouten hB T) := by
-  have hn2 : (finrank K V : K) - 2 ≠ 0 := by rw [hn]; norm_num
   have h31 : (3 : K) - 1 = 2 := by norm_num
+  have hn2 : (finrank K V : K) - 2 ≠ 0 := by rw [hn]; norm_num
   have hn1 : 2 * ((finrank K V : K) - 1) ≠ 0 := by
     rw [hn, Nat.cast_ofNat, h31]
     exact mul_ne_zero h2 h2
-  have hW := (hT.weyl hB hs).eq_zero_of_ricci_eq_zero_of_finrank_eq_three hB hs h2 hn
+  have hW := eq_zero_of_ricci_eq_zero_of_finrank_eq_three hB hs h2 hn
+    (T := B.weyl hB T) (fun x ↦ by rw [weyl_apply, LinearMap.sub_apply, LinearMap.sub_apply,
+      hself, kulkarniNomizu_apply_self, sub_self])
+    (fun x y z w ↦ by
+      simp only [weyl_apply, LinearMap.sub_apply, map_sub]
+      rw [hskew x y z w, apply_kulkarniNomizu_apply_swap]
+      ring)
     (ricci_weyl hB hs hn2 hn1 T)
   conv_lhs => rw [← weyl_add_kulkarniNomizu_schouten B hB T, hW, zero_add]
 
+/-- `P(B ⊙ h) = h` when `n - 2` and `2 (n - 1)` are invertible. -/
+theorem schouten_kulkarniNomizu (hs : B.IsSymm) (h2 : (finrank K V : K) - 2 ≠ 0)
+    (h1 : 2 * ((finrank K V : K) - 1) ≠ 0) (h : LinearMap.BilinForm K V) :
+    B.schouten hB (B.kulkarniNomizu hB B h) = h :=
+  ((eq_add_kulkarniNomizu_and_ricci_eq_zero_iff hB hs h2 h1).1
+    ⟨(zero_add _).symm, map_zero _⟩).2.symm
 
-end IsAlgebraicCurvature
+/-- `B ⊙ h` has zero Weyl part when `n - 2` and `2 (n - 1)` are invertible. -/
+theorem weyl_kulkarniNomizu (hs : B.IsSymm) (h2 : (finrank K V : K) - 2 ≠ 0)
+    (h1 : 2 * ((finrank K V : K) - 1) ≠ 0) (h : LinearMap.BilinForm K V) :
+    B.weyl hB (B.kulkarniNomizu hB B h) = 0 :=
+  ((eq_add_kulkarniNomizu_and_ricci_eq_zero_iff hB hs h2 h1).1
+    ⟨(zero_add _).symm, map_zero _⟩).1.symm
 
 /-- **In dimension two a curvature tensor is `(scal / 4) B ⊙ B`**, for a symmetric nondegenerate
 `B` and `2 ≠ 0`: only alternation and skewness of each `T x y` are used. -/

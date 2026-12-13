@@ -14,7 +14,7 @@ public import Mathlib.Tactic.NormNum
 # The scalar hypotheses of the Weyl decomposition are forced
 
 `LinearMap.BilinForm.ricci_weyl` asks `n - 2 ≠ 0` and `2 (n - 1) ≠ 0`, and
-`LinearMap.BilinForm.IsAlgebraicCurvature.eq_zero_of_ricci_eq_zero_of_finrank_eq_three` asks
+`LinearMap.BilinForm.eq_zero_of_ricci_eq_zero_of_finrank_eq_three` asks
 `2 ≠ 0`. Each fails without its hypothesis, the others holding:
 
 * `n = 2` over `ℚ` with the dot product: `B ⊙ B` keeps its Ricci form `2 B` as Weyl part
