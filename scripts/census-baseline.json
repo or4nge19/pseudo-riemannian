@@ -1,5 +1,5 @@
 {
- "counts": {"duplicates": 6, "host_duplicates": 0, "wrappers": 60, "layering": 5, "deprecated": 0, "private": 78},
+ "counts": {"duplicates": 6, "host_duplicates": 0, "wrappers": 58, "layering": 5, "deprecated": 0, "private": 78},
  "duplicates": [
   ["Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle", "Bundle.ContMDiffPseudoRiemannianMetric.isContMDiffPseudoRiemannianBundle"],
   ["Bundle.trivializationAt_tangent_verticalAt", "Bundle.trivializationAt_verticalAt"],
@@ -46,8 +46,6 @@
   ["PseudoRiemannian.JT.instPseudoInnerProductSpaceNullDomain", "Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace"],
   ["PseudoRiemannian.JT.nullMetric", "TopologicalSpace.Opens.metricOfContDiffOn"],
   ["PseudoRiemannian.RobertsonWalker.base", "TopologicalSpace.Opens.metricOfContDiffOn"],
-  ["PseudoRiemannian.TimeOrientation.CausalRel", "PseudoRiemannian.CausalRel"],
-  ["PseudoRiemannian.TimeOrientation.ChronoRel", "PseudoRiemannian.ChronoRel"],
   ["PseudoRiemannian.coindex", "PseudoInnerProductSpace.coindex"],
   ["PseudoRiemannian.dust", "PseudoRiemannian.perfectFluid"],
   ["PseudoRiemannian.index", "PseudoInnerProductSpace.index"],
