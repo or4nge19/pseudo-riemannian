@@ -46,5 +46,13 @@
       "MonoidWithZeroHom.toMulChar"
     ],
     "reason": "The absolute value as a multiplicative character, Mathlib's absHom read as a MulChar: the named character of the real densities, whose simp lemma MulChar.abs_apply turns χ (det L) into |det L| in every density statement."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "PseudoRiemannian.IsSpacelikeImmersion.metric",
+      "Bundle.ContMDiffPseudoRiemannianMetric.pullback"
+    ],
+    "reason": "O'Neill's induced metric of a spacelike immersion (Ch. 4): the pullback metric with nondegeneracy supplied by strict negativity of ι^*g, a named object that the expansion, IsClosedFutureTrappedSurface, the normalized null normals and the index form (T4-C) all read; inlining would repeat the nondegeneracy proof at every consumer (JT.ambientTime precedent)."
   }
 ]
