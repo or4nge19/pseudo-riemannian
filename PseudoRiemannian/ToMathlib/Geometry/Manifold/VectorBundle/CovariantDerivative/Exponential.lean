@@ -560,7 +560,9 @@ theorem eventually_contMDiffAt_exp {n : ℕ∞} [IsManifold I (n + 2) M]
 variable [BoundarylessManifold I M]
 
 /-- **The domain of `exp` is open** (O'Neill, Corollary 5.4), for a `C¹` connection on a Hausdorff
-`C³` manifold without boundary. -/
+`C³` manifold without boundary. The boundary has to be excluded: on the flat closed half-line a
+vector of the domain of `exp_p` need not be interior to it
+(`Counterexample.GaussHalfLine.gauss_fails`). -/
 theorem isOpen_expDomain : IsOpen cov.expDomain :=
   cov.isOpen_expDomain_of_isTangentToBoundary (Manifold.isTangentToBoundary_of_boundaryless _)
 
