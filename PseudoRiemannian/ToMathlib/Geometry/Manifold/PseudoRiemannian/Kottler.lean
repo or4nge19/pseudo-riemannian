@@ -202,8 +202,7 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
   [ContMDiffCovariantDerivative (CovariantDerivative.pseudoLeviCivitaConnection
     (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F)) 1]
   {covB : CovariantDerivative 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)}
-  {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  [ContMDiffCovariantDerivative covB 1] [ContMDiffCovariantDerivative covF 1]
+  [ContMDiffCovariantDerivative covB 1]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ} {κ : ℝ}
 
 namespace PseudoRiemannian.IsWarpedProduct
@@ -229,10 +228,15 @@ theorem satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
       -((k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 ^ n - 2 * Λ * p.2 ^ 2 / ((n + 1) * (n + 2))))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcovB : covB.IsPseudoLeviCivitaConnection) (hcovF : covF.IsPseudoLeviCivitaConnection)
     (hd : finrank ℝ EF = n + 1)
-    (hRicF : ∀ q : F, covF.ricci q = (n * k) • PseudoInnerProductSpace.pseudoInnerSL) :
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    (hF : IsEinstein IF F (n * k)) :
     SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 := by
+  have hcovB :=
+    CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := U) 𝓘(ℝ, ℝ × ℝ)
+  have hcovF :=
+    CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := F) IF
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
   set L : ℝ → ℝ := fun r ↦ k - 2 * m / r ^ n - 2 * Λ * r ^ 2 / ((n + 1) * (n + 2)) with hL
@@ -289,7 +293,7 @@ theorem satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
   have hx0 := (hpos x.1.1 x.1.2).ne'
   rw [hW.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two
     (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF
-    (by simp [Module.finrank_prod]) (hRicF x.2) hr Λ,
+    (by simp [Module.finrank_prod]) (hF x.2) hr Λ,
     hcovB.hessian_snd_of_static_opens hg hgs' hLC x.1,
     hcovB.laplacian_snd_of_static_opens hg hgs' hLC x.1,
     inner_gradient_snd_of_static_opens hg hgs' x.1,
@@ -312,17 +316,18 @@ theorem satisfiesEinstein_of_kottler {m k Λ : ℝ}
       -((k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3) * (u.1 * v.1)) +
         u.2 * v.2 / (k - 2 * m / p.2 - Λ * p.2 ^ 2 / 3))
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcovB : covB.IsPseudoLeviCivitaConnection) (hcovF : covF.IsPseudoLeviCivitaConnection)
     (hd : finrank ℝ EF = 2)
-    (hRicF : ∀ q : F, covF.ricci q = k • PseudoInnerProductSpace.pseudoInnerSL) :
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    (hF : IsEinstein IF F k) :
     SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 := by
   have e (r : ℝ) : k - 2 * m / r - Λ * r ^ 2 / 3 =
       k - 2 * m / r ^ 1 - 2 * Λ * r ^ 2 / ((((1 : ℕ) : ℝ) + 1) * (((1 : ℕ) : ℝ) + 2)) := by
     push_cast
     ring
   refine satisfiesEinstein_of_tangherlini (n := 1) hg (fun p hp u v ↦ by rw [hgs p hp, e]) hW
-    hcovB hcovF hd fun q ↦ ?_
-  rw [hRicF q, Nat.cast_one, one_mul]
+    hd (isEinstein_iff.2 fun q ↦ ?_)
+  rw [hF q, Nat.cast_one, one_mul]
 
 end
 

@@ -318,7 +318,6 @@ momentum density `j = -T(ν, dι ·)`, with `B(u, v) = -⟪D̄_u ν, dι v⟫` i
 theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImmersion I J ∞ ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Λ κ : ℝ}
     {T : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
-    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection J N) 1]
     (hE : SatisfiesEinstein J N Λ κ T) :
     SatisfiesConstraints I M (covN.secondFundamentalForm ι ν) Λ κ
       (fun x ↦ T (ι x) (ν x) (ν x)) (fun x ↦ -((T (ι x) (ν x)).comp (mfderiv I J ι x))) where
@@ -330,8 +329,8 @@ theorem satisfiesConstraints (hν : IsUnitNormal ι ν (-1)) (h : IsIsometricImm
     have hEx := hE.apply (ι x) n n
     rw [← hcovN.einsteinTensor_eq] at hEx
     have hnn : pseudoInner ℝ n n = -1 := hν.inner_self x
-    rw [hamiltonianConstraint]
-    change (pseudoLeviCivitaConnection I M).scalarCurvature x - _ + _ = 2 * Λ + 2 * κ * T (ι x) n n
+    have hρ : T (ι x) (ν x) (ν x) = T (ι x) n n := rfl
+    rw [hamiltonianConstraint, hρ]
     rw [hnn] at hEx
     linarith
   momentum x := by

@@ -11,21 +11,23 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.TrivialTangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.RicciSymmetry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 
 /-!
 # The Einstein tensor and Einstein's equation
 
 The Einstein tensor `G = Ric - (scal / 2) g` of a connection `∇` on the tangent bundle of a
-pseudo-Riemannian manifold is a field of bilinear forms of the same type as `ricci`; its identities
-are pointwise algebra and hold for every connection. Einstein's equation
+pseudo-Riemannian manifold is a field of bilinear forms of the same type as `ricci`; its algebraic
+identities are pointwise and hold for every connection unless they say otherwise, and so do the
+pointwise forms of Einstein's equation. Einstein's equation
 `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`, `G + Λ g = κ T`, and the Einstein condition
 `PseudoRiemannian.IsEinstein I M c`, `Ric = c g`, are statements about the metric, read on its
 Levi-Civita connection.
 
 In every signature, `G` is symmetric and divergence-free for a torsion-free metric connection;
-outside dimension two `G` and `Ric` determine each other by trace reversal; `G` vanishes in
-dimension two; and Einstein metrics and metrics of constant curvature `K` solve the vacuum
-equation, the latter with `Λ = (n - 1)(n - 2)K / 2`.
+outside dimension two `G` and `Ric` determine each other by trace reversal, for every connection;
+in dimension two `G` vanishes for a metric connection; and Einstein metrics and metrics of
+constant curvature `K` solve the vacuum equation, the latter with `Λ = (n - 1)(n - 2)K / 2`.
 
 ## Main statements
 
@@ -43,6 +45,9 @@ equation, the latter with `Λ = (n - 1)(n - 2)K / 2`.
   `Ric = G - (tr_g G / (n - 2)) g` for `n ≠ 2` (O'Neill, Lemma 12.2(2), for `n = 4`).
 * `CovariantDerivative.einsteinTensor_add_smul_eq_iff_ricci_eq`: the trace-reversed field equation
   at a point, for every connection.
+* `CovariantDerivative.einsteinTensor_add_smul_eq_iff_apply`,
+  `CovariantDerivative.einsteinTensor_add_smul_eq_smul_smul_iff`: the equation at a point on pairs
+  of vectors, and a source `c g` shifting `Λ`, for every connection.
 * `PseudoRiemannian.satisfiesEinstein_iff_ricci_eq`: the trace-reversed field equation of the
   metric.
 * `PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero`: a solution with `κ ≠ 0` has
@@ -296,6 +301,37 @@ theorem einsteinTensor_add_smul_eq_iff_ricci_eq {Λ κ : ℝ} {x : M}
     field_simp
     ring
 
+/-- Einstein's equation at a point on pairs of vectors, for every connection: `G + Λ g = κ T`
+exactly when `G(u, v) + Λ ⟪u, v⟫ = κ T(u, v)` for all `u` and `v`. -/
+theorem einsteinTensor_add_smul_eq_iff_apply {Λ κ : ℝ} {x : M}
+    {T : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} :
+    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T ↔
+      ∀ u v, cov.einsteinTensor x u v + Λ * pseudoInner ℝ u v = κ * T u v := by
+  refine ⟨fun h u v ↦ ?_, fun h ↦ ?_⟩
+  · have h' := congrArg (fun F : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ F u v) h
+    simp only [add_apply, smul_apply, smul_eq_mul] at h'
+    rw [← PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v]
+    exact h'
+  · ext u v
+    simp only [add_apply, smul_apply, smul_eq_mul]
+    rw [PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v]
+    exact h u v
+
+/-- A source proportional to the metric shifts `Λ`, at a point and for every connection:
+`G + Λ g = κ (c g)` is `G + (Λ - κ c) g = 0`. -/
+theorem einsteinTensor_add_smul_eq_smul_smul_iff {Λ κ c : ℝ} {x : M} :
+    cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
+      κ • (c • PseudoInnerProductSpace.pseudoInnerSL :
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ↔
+      cov.einsteinTensor x + ((Λ - κ * c) • PseudoInnerProductSpace.pseudoInnerSL :
+        TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> ext a b <;>
+    have h' := congrArg (fun L ↦ L a b) h <;>
+    simp only [add_apply, smul_apply, smul_eq_mul, zero_apply] at h' ⊢ <;>
+    linear_combination h'
+
 end Pointwise
 
 section Surface
@@ -371,31 +407,6 @@ theorem mdifferentiableAt_einsteinTensor (x : M) :
     exact (cov.mdifferentiableAt_scalarCurvature x).const_smul _
   exact mdifferentiableAt_sub_section hRic (hs.smul_section (mdifferentiableAt_pseudoInnerSL x))
 
-/-- A field `T` with `G + Λ g = κ T`, `κ ≠ 0`, for a torsion-free metric connection is
-divergence-free: `T` is a combination of `G` and the parallel `g`. Nothing is assumed of `T`. -/
-theorem divergenceBilin_eq_zero_of_einsteinTensor_add_smul_eq (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) {Λ κ : ℝ}
-    {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (h : ∀ y : M, cov.einsteinTensor y + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-      TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) = κ • T y) (hκ : κ ≠ 0) (x : M) :
-    cov.divergenceBilin T x = 0 := by
-  have hT : T = κ⁻¹ • (cov.einsteinTensor + (fun _ : M ↦ Λ) • fun y ↦
-      (PseudoInnerProductSpace.pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) :=
-        by
-    funext y
-    rw [Pi.smul_apply, Pi.add_apply, Pi.smul_apply', h y, smul_smul, inv_mul_cancel₀ hκ,
-      one_smul]
-  have hG := mdifferentiableAt_einsteinTensor (cov := cov) x
-  have hg : MDifferentiableAt I 𝓘(ℝ) (fun _ : M ↦ Λ) x := mdifferentiableAt_const
-  have hΛ := hg.smul_section (mdifferentiableAt_pseudoInnerSL (I := I) x)
-  have hdg : cov.divergenceBilin ((fun _ : M ↦ Λ) • fun y ↦ (PseudoInnerProductSpace.pseudoInnerSL :
-      TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x = 0 := by
-    have := hcov.divergenceBilin_smul_pseudoInnerSL hg
-    rw [mvfderiv_const] at this
-    exact this
-  rw [hT, divergenceBilin_const_smul _ (mdifferentiableAt_add_section hG hΛ),
-    divergenceBilin_add hG hΛ, divergenceBilin_einsteinTensor hcov ht, hdg, add_zero, smul_zero]
-
 end Divergence
 
 section Uniqueness
@@ -462,12 +473,15 @@ theorem isEinstein_iff {c : ℝ} :
 theorem SatisfiesEinstein.apply (hE : SatisfiesEinstein I M Λ κ T) (x : M)
     (u v : TangentSpace I x) :
     (pseudoLeviCivitaConnection I M).einsteinTensor x u v + Λ * pseudoInner ℝ u v =
-      κ * T x u v := by
-  have h := congrArg (fun F : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ F u v) (hE x)
-  have hi := PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ) u v
-  simp only [add_apply, smul_apply, smul_eq_mul] at h
-  rw [← hi]
-  exact h
+      κ * T x u v :=
+  einsteinTensor_add_smul_eq_iff_apply.1 (hE x) u v
+
+/-- Einstein's equation holds exactly when it holds on all pairs of vectors. -/
+theorem satisfiesEinstein_iff_apply :
+    SatisfiesEinstein I M Λ κ T ↔ ∀ (x : M) (u v : TangentSpace I x),
+      (pseudoLeviCivitaConnection I M).einsteinTensor x u v + Λ * pseudoInner ℝ u v =
+        κ * T x u v :=
+  forall_congr' fun _ ↦ einsteinTensor_add_smul_eq_iff_apply
 
 /-- Einstein's equation without matter is `G + Λ g = 0`, for every coupling. -/
 theorem satisfiesEinstein_zero_iff :
@@ -498,16 +512,15 @@ theorem satisfiesEinstein_zero_coupling_iff :
   rw [h0]
 
 /-- A source proportional to the metric shifts `Λ`: `G + Λ g = κ (c g)` is the vacuum equation
-`G + (Λ - κ c) g = 0`. With `c = -ρ` this is vacuum energy of density `ρ`. -/
+`G + (Λ - κ c) g = 0`. With `c = -ρ` it is vacuum energy of density `ρ` for unit observers of
+negative square, `T(ν, ν) = ρ` when `⟪ν, ν⟫ = -1`; for unit timelike observers in the
+`(+, -, …, -)` convention, `⟪ν, ν⟫ = 1`, vacuum energy of density `ρ` is `c = ρ`. -/
 theorem satisfiesEinstein_smul_pseudoInnerSL_iff {c κ' : ℝ} :
     SatisfiesEinstein I M Λ κ (fun x ↦ (c • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) ↔
       SatisfiesEinstein I M (Λ - κ * c) κ' 0 := by
   rw [satisfiesEinstein_zero_iff]
-  refine forall_congr' fun x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> ext a b <;>
-    have h' := congrArg (fun L ↦ L a b) h <;>
-    simp only [add_apply, smul_apply, smul_eq_mul, zero_apply] at h' ⊢ <;>
-    linear_combination h'
+  exact forall_congr' fun _ ↦ einsteinTensor_add_smul_eq_smul_smul_iff
 
 /-- The trace-reversed field equation: outside dimension two, `G + Λ g = κ T` holds exactly
 when `Ric = κ (T - (tr_g T / (n - 2)) g) + (2Λ / (n - 2)) g`; in dimension four,
@@ -608,8 +621,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1] {K : ℝ}
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] {K : ℝ}
 
 /-- Metrics of constant curvature `K` are Einstein, `Ric = (n - 1) K g`. -/
 theorem isEinstein_of_hasConstantCurvature
@@ -647,10 +659,27 @@ equation. The binder is a `C²` Levi-Civita connection: smooth metrics supply it
 theorem SatisfiesEinstein.divergenceBilin_eq_zero {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : SatisfiesEinstein I M Λ κ T) (hκ : κ ≠ 0) (x : M) :
-    (pseudoLeviCivitaConnection I M).divergenceBilin T x = 0 :=
-  divergenceBilin_eq_zero_of_einsteinTensor_add_smul_eq
-    (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
-      (torsion_pseudoLeviCivitaConnection_eq_zero I) h hκ x
+    (pseudoLeviCivitaConnection I M).divergenceBilin T x = 0 := by
+  have hT : T = κ⁻¹ • ((pseudoLeviCivitaConnection I M).einsteinTensor + (fun _ : M ↦ Λ) •
+      fun y ↦ (PseudoInnerProductSpace.pseudoInnerSL :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) := by
+    funext y
+    rw [Pi.smul_apply, Pi.add_apply, Pi.smul_apply', satisfiesEinstein_iff.1 h y, smul_smul,
+      inv_mul_cancel₀ hκ, one_smul]
+  have hG := mdifferentiableAt_einsteinTensor (cov := pseudoLeviCivitaConnection I M) x
+  have hg : MDifferentiableAt I 𝓘(ℝ) (fun _ : M ↦ Λ) x := mdifferentiableAt_const
+  have hΛ := hg.smul_section (mdifferentiableAt_pseudoInnerSL (I := I) x)
+  have hdg : (pseudoLeviCivitaConnection I M).divergenceBilin ((fun _ : M ↦ Λ) • fun y ↦
+      (PseudoInnerProductSpace.pseudoInnerSL :
+        TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) x = 0 := by
+    have h0 :=
+      (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergenceBilin_smul_pseudoInnerSL hg
+    rw [mvfderiv_const] at h0
+    exact h0
+  rw [hT, divergenceBilin_const_smul _ (mdifferentiableAt_add_section hG hΛ),
+    divergenceBilin_add hG hΛ, divergenceBilin_einsteinTensor
+      (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
+      (torsion_pseudoLeviCivitaConnection_eq_zero I), hdg, add_zero, smul_zero]
 
 end Conservation
 

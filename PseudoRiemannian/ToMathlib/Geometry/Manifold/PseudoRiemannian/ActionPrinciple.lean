@@ -114,9 +114,35 @@ theorem hasDerivAt_densityIntegral_metricInner_sub_pseudoInnerSL
 
 end PseudoRiemannian
 
-namespace PseudoRiemannian
+namespace CovariantDerivative
 
-open CovariantDerivative
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+/-- The cosmological constant is unique at a point, for every connection: `G + Λ₁ g = κ T` and
+`G + Λ₂ g = κ T` at `x` force `Λ₁ = Λ₂` when `T_x M` has a nonzero vector, which the metric
+pairs nontrivially. In dimension zero every `Λ` solves the vacuum equation. -/
+theorem cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ} {x : M}
+    {T : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (h₁ : cov.einsteinTensor x + (Λ₁ • PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T)
+    (h₂ : cov.einsteinTensor x + (Λ₂ • PseudoInnerProductSpace.pseudoInnerSL :
+      TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T)
+    {v : TangentSpace I x} (hv : v ≠ 0) : Λ₁ = Λ₂ := by
+  by_contra hΛ
+  refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
+  have e₁ := einsteinTensor_add_smul_eq_iff_apply.1 h₁ v w
+  have e₂ := einsteinTensor_add_smul_eq_iff_apply.1 h₂ v w
+  exact (mul_eq_zero.1 (by linear_combination e₁ - e₂ : (Λ₁ - Λ₂) * pseudoInner ℝ v w =
+    0)).resolve_left (sub_ne_zero.2 hΛ)
+
+end CovariantDerivative
+
+namespace PseudoRiemannian
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -124,7 +150,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
+  [ContMDiffCovariantDerivative (CovariantDerivative.pseudoLeviCivitaConnection I M) 1]
 
 /-- The cosmological constant of a solution is unique: `G + Λ₁ g = κ T` and `G + Λ₂ g = κ T`
 force `Λ₁ = Λ₂` at a point with a nonzero tangent vector, where the metric pairs it nontrivially.
@@ -132,18 +158,8 @@ On the empty manifold or in dimension zero every `Λ` solves the vacuum equation
 theorem SatisfiesEinstein.cosmologicalConstant_eq {Λ₁ Λ₂ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h₁ : SatisfiesEinstein I M Λ₁ κ T) (h₂ : SatisfiesEinstein I M Λ₂ κ T) {x : M}
-    {v : TangentSpace I x} (hv : v ≠ 0) : Λ₁ = Λ₂ := by
-  by_contra hΛ
-  refine hv (PseudoInnerProductSpace.eq_zero_of_pseudoInner_eq_zero (𝕜 := ℝ) fun w ↦ ?_)
-  have e₁ := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) (h₁ x)
-  have e₂ := congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ L v w) (h₂ x)
-  beta_reduce at e₁ e₂
-  rw [add_apply, add_apply] at e₁ e₂
-  simp only [smul_apply, smul_eq_mul] at e₁ e₂
-  rw [PseudoInnerProductSpace.pseudoInnerSL_apply] at e₁ e₂
-  exact (mul_eq_zero.1 (by linear_combination e₁ - e₂ : (Λ₁ - Λ₂) * pseudoInner ℝ v w =
-    0)).resolve_left
-    (sub_ne_zero.2 hΛ)
+    {v : TangentSpace I x} (hv : v ≠ 0) : Λ₁ = Λ₂ :=
+  CovariantDerivative.cosmologicalConstant_eq (h₁ x) (h₂ x) hv
 
 end PseudoRiemannian
 

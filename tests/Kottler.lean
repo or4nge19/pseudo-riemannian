@@ -161,17 +161,12 @@ theorem satisfiesEinstein_metric (hU : U ≤ lapseRegion m Λ) :
   let _ := (base hU).toPseudoInnerProductSpace
   let _ := (metric hU (V := V)).toPseudoInnerProductSpace
   refine PseudoRiemannian.SdS.satisfiesEinstein_of_lapse
-    (covB := pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U)
-    (covF := pseudoLeviCivitaConnection (𝓡 2) (Metric.sphere (0 : V) 1))
     (Opens.inner_metricOfContDiffOn _ _ _ _ _) (fun q _ ↦ staticForm_apply _ q)
     (isWarpedProduct_warpedMetric 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (Metric.sphere (0 : V) 1) (radius U)
-      (contMDiff_radius U) (radius_pos hU))
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
-      finrank_euclideanSpace_fin fun q ↦ ?_
+      (contMDiff_radius U) (radius_pos hU)) finrank_euclideanSpace_fin
+      (isEinstein_iff.2 fun q ↦ ?_)
   rw [isQuadricImmersion_coe_sphere.ricci_eq isIsometricImmersion_coe_sphere
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) q,
-    finrank_euclideanSpace_fin]
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) q, finrank_euclideanSpace_fin]
   norm_num
 
 /-! ### Ricci-flat, not flat -/

@@ -371,26 +371,33 @@ theorem einsteinTensor_add_smul_eq_smul_perfectFluid_iff_of_finrank_eq_three
   constructor <;> rintro ⟨h1, h2⟩ <;>
     exact ⟨by linear_combination h1, by linear_combination h2⟩
 
-omit hcov in
+omit hcov hcovB hcovF in
 /-- **Friedmann's equations** are Einstein's equation of the metric, at every point of a
 Robertson–Walker spacetime: a warped product over a one-dimensional base with a unit timelike
 field `T` and an Einstein fibre `Ric^F = λ g_F` of dimension `d ≥ 1`, with a perfect fluid
-comoving with `T`. -/
+comoving with `T`. Base, fibre and total space carry their Levi-Civita connections; their `C¹`
+binders are those of any Levi-Civita connection
+(`IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative_of`). -/
 theorem satisfiesEinstein_perfectFluid_iff [Nontrivial EF] (hB : finrank ℝ EB = 1) {lam : ℝ}
     [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (IB.prod IF) (B × F)) 1]
-    (hRicF : ∀ q : F, covF.ricci q = lam • PseudoInnerProductSpace.pseudoInnerSL)
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IB B) 1]
+    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
+    (hF : IsEinstein IF F lam)
     {T : Π b : B, TangentSpace IB b} (hT : ∀ b, pseudoInner ℝ (T b) (T b) = -1)
     (hf : ContMDiff IB 𝓘(ℝ) 2 f) (Λ κ : ℝ) (ρ p : B × F → ℝ) :
     SatisfiesEinstein (IB.prod IF) (B × F) Λ κ (perfectFluid ρ p (liftB IB IF T)) ↔
       ∀ x : B × F,
       finrank ℝ EF * (lam + (finrank ℝ EF - 1) * mvfderiv IB f x.1 (T x.1) ^ 2) /
           (2 * f x.1 ^ 2) - Λ = κ * ρ x ∧
-        -(finrank ℝ EF - 1) * (covB.hessian (trivial IB B ℝ) f x.1 (T x.1) (T x.1) : ℝ) /
-            f x.1 + (2 - finrank ℝ EF) *
+        -(finrank ℝ EF - 1) *
+            ((pseudoLeviCivitaConnection IB B).hessian (trivial IB B ℝ) f x.1 (T x.1) (T x.1) :
+              ℝ) / f x.1 + (2 - finrank ℝ EF) *
               (lam + (finrank ℝ EF - 1) * mvfderiv IB f x.1 (T x.1) ^ 2) / (2 * f x.1 ^ 2) + Λ =
           κ * p x :=
   forall_congr' fun x ↦ hW.einsteinTensor_add_smul_eq_smul_perfectFluid_iff
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF hB (hRicF x.2)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection IB)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection IF) hB (hF x.2)
     (hT x.1) (hf x.1) Λ κ ρ p
 
 /-! ### Two-dimensional bases -/

@@ -91,8 +91,8 @@ family of metrics `gₛ = g + s h` with Levi-Civita connections `∇ˢ`,
 `(k (k - 1) / (2c) - Λ) ∫ tr_g h dvol_g` at `s = 0`: the relative first variation
 (`hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_two` in
 `IsPseudoLeviCivitaConnection`) with `G = -(k (k - 1) / (2c)) g`
-(`einsteinTensor_coe_pseudosphere`). No integrability of `(scal - 2Λ) dvol_g` is asked, so
-noncompact pseudospheres are covered. -/
+(`einsteinTensor_pseudoLeviCivitaConnection_pseudosphere`). No integrability of
+`(scal - 2Λ) dvol_g` is asked, so noncompact pseudospheres are covered. -/
 theorem hasDerivAt_densityIntegral_sub_pseudosphere
     {cov : CovariantDerivative (𝓡 (k + 1)) (EuclideanSpace ℝ (Fin (k + 1)))
       (TangentSpace (𝓡 (k + 1)) : pseudosphere V c → Type _)}
@@ -143,7 +143,7 @@ theorem hasDerivAt_densityIntegral_sub_pseudosphere
       _ = metricInner (h x) 0 +
           (Λ - (((k + 1 : ℕ) : ℝ) - 1) * (((k + 1 : ℕ) : ℝ) - 2) / (2 * c)) *
             metricTrace (h x) := by
-          rw [einsteinTensor_coe_pseudosphere hcov x]
+          rw [hcov.einsteinTensor_eq, einsteinTensor_pseudoLeviCivitaConnection_pseudosphere x]
           congr 2
           ext u v
           simp
@@ -775,7 +775,7 @@ theorem not_densityIntegrable_mul_volumeDensity_deSitter_four [Fact (finrank ℝ
 
 /-- The Einstein–Hilbert action of four-dimensional de Sitter space is not an integral: with
 `Λ = 3 / ℓ²` the density `(scal - 2Λ) dvol` is `(6 / ℓ²) dvol` (`scal = 12 / ℓ²`,
-`scalarCurvature_coe_pseudosphere`), and de Sitter space has infinite volume
+`scalarCurvature_pseudoLeviCivitaConnection_pseudosphere`), and de Sitter space has infinite volume
 (`not_densityIntegrable_mul_volumeDensity_deSitter_four`). So the first variation of the absolute
 action does not apply; the relative one does (`hasDerivAt_densityIntegral_sub_deSitter_four`). -/
 theorem not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_four
@@ -789,7 +789,9 @@ theorem not_densityIntegrable_scalarCurvature_sub_mul_volumeDensity_deSitter_fou
   have hℓ : ℓ ≠ 0 := NeZero.ne ℓ
   have hs (x : pseudosphere (F × ℝ) (ℓ ^ 2)) :
       cov.scalarCurvature x - 2 * (3 / ℓ ^ 2) = 6 / ℓ ^ 2 := by
-    rw [scalarCurvature_coe_pseudosphere hcov x]
+    rw [scalarCurvature_congr (hcov.curvatureTensor_eq
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _)),
+      scalarCurvature_pseudoLeviCivitaConnection_pseudosphere x]
     field_simp
     norm_num
   simp only [hs]

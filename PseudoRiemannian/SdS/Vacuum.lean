@@ -58,9 +58,8 @@ variable {U : Opens (ℝ × ℝ)} [∀ p : U, PseudoInnerProductSpace ℝ (Tange
   [IsContMDiffPseudoRiemannianBundle (𝓘(ℝ, ℝ × ℝ).prod IF) 1 ((ℝ × ℝ) × EF)
     (TangentSpace (𝓘(ℝ, ℝ × ℝ).prod IF) : U × F → Type _)]
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F)) 1]
-  {covB : CovariantDerivative 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ) : U → Type _)}
-  {covF : CovariantDerivative IF EF (TangentSpace IF : F → Type _)}
-  [ContMDiffCovariantDerivative covB 1] [ContMDiffCovariantDerivative covF 1]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ × ℝ) U) 1]
+  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection IF F) 1]
   {g : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ}
 
 /-- The Schwarzschild–de Sitter spacetime ([CK], (2.1)) is a vacuum with cosmological constant
@@ -75,11 +74,8 @@ theorem satisfiesEinstein_of_lapse {m Λ κ : ℝ}
     (hgs : ∀ p ∈ U, ∀ u v : ℝ × ℝ,
       g p u v = -(lapse m Λ p.2 * (u.1 * v.1)) + u.2 * v.2 / lapse m Λ p.2)
     (hW : IsWarpedProduct 𝓘(ℝ, ℝ × ℝ) IF F (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)))
-    (hcovB : covB.IsPseudoLeviCivitaConnection) (hcovF : covF.IsPseudoLeviCivitaConnection)
-    (hd : finrank ℝ EF = 2)
-    (hRicF : ∀ q : F, covF.ricci q = PseudoInnerProductSpace.pseudoInnerSL) :
+    (hd : finrank ℝ EF = 2) (hF : IsEinstein IF F 1) :
     SatisfiesEinstein (𝓘(ℝ, ℝ × ℝ).prod IF) (U × F) Λ κ 0 :=
-  IsWarpedProduct.satisfiesEinstein_of_kottler (k := 1) hg hgs hW hcovB hcovF hd
-    fun q ↦ by rw [hRicF q, one_smul]
+  IsWarpedProduct.satisfiesEinstein_of_kottler (k := 1) hg hgs hW hd hF
 
 end PseudoRiemannian.SdS

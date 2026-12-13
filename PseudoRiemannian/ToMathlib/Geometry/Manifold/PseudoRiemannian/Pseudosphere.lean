@@ -57,11 +57,10 @@ In `PseudoRiemannian`:
   `scal = n (n - 1) / c` and `G = -Λ g`, for `CovariantDerivative.pseudoLeviCivitaConnection`;
   `isEinstein_pseudosphere`, `satisfiesEinstein_pseudosphere`: the metric is Einstein,
   `Ric = ((n - 1) / c) g`, and solves `G + Λ g = 0`.
-* `scalarCurvature_coe_pseudosphere`, `einsteinTensor_coe_pseudosphere`: the same for every
-  Levi-Civita connection; `einsteinTensor_pseudosphere_sheet`: `G = -Λ g` on a sheet.
+* `satisfiesEinstein_pseudosphere_sheet`: a sheet solves `G + Λ g = 0`.
 * `isLorentzian_deSitter`, `isLorentzian_antiDeSitter`, `index_hyperbolic`: de Sitter and
   anti-de Sitter space are Lorentzian, hyperbolic space is Riemannian.
-* `einsteinTensor_smul_coe_sphere`: the round sphere of radius `a`, `G = -Λ g`;
+* `satisfiesEinstein_smul_coe_sphere`: the round sphere of radius `a`, `G + Λ g = 0`;
   `isEinstein_sphere`, `satisfiesEinstein_sphere`: the unit sphere, `Ric = (n - 1) g` and
   `Λ = (n - 1)(n - 2) / 2`.
 
@@ -251,27 +250,6 @@ theorem index_coe_pseudosphere_eq_zero_of_neg (hc : c < 0)
 
 open CovariantDerivative
 
-section General
-
-variable {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
-    (TangentSpace (𝓡 n) : pseudosphere V c → Type _)}
-  [ContMDiffCovariantDerivative cov 1]
-
-/-- Scalar curvature of a pseudosphere: `scal = n (n - 1) / c`, for every Levi-Civita
-connection. -/
-theorem scalarCurvature_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnection)
-    (x : pseudosphere V c) : cov.scalarCurvature x = n * (n - 1) / c := by
-  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.scalarCurvature_eq
-    isIsometricImmersion_coe_pseudosphere hcov x
-
-/-- The Einstein tensor of a pseudosphere is `-((n - 1)(n - 2) / (2c)) g`. -/
-theorem einsteinTensor_coe_pseudosphere (hcov : cov.IsPseudoLeviCivitaConnection)
-    (x : pseudosphere V c) : cov.einsteinTensor x =
-      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL := by
-  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.einsteinTensor_eq
-    isIsometricImmersion_coe_pseudosphere hcov x
-
-end General
 
 /-- A pseudosphere has constant curvature `1 / c` (O'Neill, Proposition 4.29). -/
 theorem hasConstantCurvature_pseudoLeviCivitaConnection_pseudosphere :
@@ -281,14 +259,18 @@ theorem hasConstantCurvature_pseudoLeviCivitaConnection_pseudosphere :
 
 /-- Scalar curvature of a pseudosphere: `scal = n (n - 1) / c`. -/
 theorem scalarCurvature_pseudoLeviCivitaConnection_pseudosphere (x : pseudosphere V c) :
-    (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).scalarCurvature x = n * (n - 1) / c :=
-  scalarCurvature_coe_pseudosphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
+    (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).scalarCurvature x = n * (n - 1) / c := by
+  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.scalarCurvature_eq
+    isIsometricImmersion_coe_pseudosphere
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
 
 /-- The Einstein tensor of a pseudosphere is `-((n - 1)(n - 2) / (2c)) g`. -/
 theorem einsteinTensor_pseudoLeviCivitaConnection_pseudosphere (x : pseudosphere V c) :
     (pseudoLeviCivitaConnection (𝓡 n) (pseudosphere V c)).einsteinTensor x =
-      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL :=
-  einsteinTensor_coe_pseudosphere (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
+      (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL := by
+  simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.einsteinTensor_eq
+    isIsometricImmersion_coe_pseudosphere
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) x
 
 /-- A pseudosphere is an Einstein space, `Ric = ((n - 1) / c) g`. -/
 theorem isEinstein_pseudosphere :
@@ -302,24 +284,23 @@ theorem satisfiesEinstein_pseudosphere (κ : ℝ) :
   simpa [finrank_euclideanSpace_fin] using isQuadricImmersion_coe_pseudosphere.satisfiesEinstein
     isIsometricImmersion_coe_pseudosphere κ
 
-/-- A sheet of a pseudosphere is Einstein: the open subset `{x | ⟪x, e⟫ < 0}` of the
-pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so `G = -Λ g` with
-`Λ = (n - 1)(n - 2) / (2c)`, for every Levi-Civita connection, every `c ≠ 0`, every `e` and every
+/-- A sheet of a pseudosphere solves the vacuum equation: the open subset `{x | ⟪x, e⟫ < 0}` of
+the pseudosphere of `c` is a quadric (`IsQuadricImmersion.restrict`), so its induced metric
+satisfies `G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2c)`, for every `c ≠ 0`, every `e` and every
 signature. In `F × ℝ`, of index one, with `c < 0` the sheet is hyperbolic space
 (`index_hyperbolic`). -/
-theorem einsteinTensor_pseudosphere_sheet (e : V) :
-    letI := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
-      (pseudosphere.sheet e) |>.of_le (m := ∞) le_top |>.metric |>.toPseudoInnerProductSpace
-    ∀ {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
-        (TangentSpace (𝓡 n) : pseudosphere.sheet (c := c) e → Type _)}
-      [ContMDiffCovariantDerivative cov 1],
-      cov.IsPseudoLeviCivitaConnection → ∀ x, cov.einsteinTensor x =
-        (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c))) • PseudoInnerProductSpace.pseudoInnerSL := by
+theorem satisfiesEinstein_pseudosphere_sheet (e : V) (κ : ℝ) :
+    letI h := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
+      (pseudosphere.sheet e) |>.of_le (m := ∞) le_top
+    letI := h.metric.toPseudoInnerProductSpace
+    letI := Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle h.metric
+    SatisfiesEinstein (𝓡 n) (pseudosphere.sheet (c := c) e)
+      (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * c)) κ 0 := by
   let h := (isQuadricImmersion_coe_pseudosphere (V := V) (c := c) (n := n)).restrict
     (pseudosphere.sheet e) |>.of_le (m := ∞) le_top
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov _ hcov x
-  simpa [finrank_euclideanSpace_fin] using h.einsteinTensor_eq h.isIsometricImmersion_metric hcov x
+  let _ := Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle h.metric
+  simpa [finrank_euclideanSpace_fin] using h.satisfiesEinstein h.isIsometricImmersion_metric κ
 
 end Pseudosphere
 
@@ -373,21 +354,18 @@ open CovariantDerivative
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
   [Fact (finrank ℝ V = n + 1)]
 
-/-- The round `n`-sphere of radius `a` is Einstein: every Levi-Civita connection of its
-metric has `G = -Λ g` with `Λ = (n - 1)(n - 2) / (2a²)`. -/
-theorem einsteinTensor_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) :
-    letI := (isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha).metric
-      |>.toPseudoInnerProductSpace
-    ∀ {cov : CovariantDerivative (𝓡 n) (EuclideanSpace ℝ (Fin n))
-        (TangentSpace (𝓡 n) : Metric.sphere (0 : V) 1 → Type _)}
-      [ContMDiffCovariantDerivative cov 1],
-      cov.IsPseudoLeviCivitaConnection → ∀ x, cov.einsteinTensor x =
-        (-(((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * a ^ 2))) •
-          PseudoInnerProductSpace.pseudoInnerSL := by
+/-- The round `n`-sphere of radius `a` solves the vacuum equation: its metric satisfies
+`G + Λ g = 0` with `Λ = (n - 1)(n - 2) / (2a²)`. -/
+theorem satisfiesEinstein_smul_coe_sphere {a : ℝ} (ha : a ≠ 0) (κ : ℝ) :
+    letI h := isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha
+    letI := h.metric.toPseudoInnerProductSpace
+    letI := Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle h.metric
+    SatisfiesEinstein (𝓡 n) (Metric.sphere (0 : V) 1)
+      (((n : ℝ) - 1) * ((n : ℝ) - 2) / (2 * a ^ 2)) κ 0 := by
   let h := isQuadricImmersion_smul_coe_sphere (V := V) (n := n) ha
   let _ := h.metric.toPseudoInnerProductSpace
-  intro cov _ hcov x
-  simpa [finrank_euclideanSpace_fin] using h.einsteinTensor_eq h.isIsometricImmersion_metric hcov x
+  let _ := Bundle.ContMDiffPseudoRiemannianMetric.instIsContMDiffPseudoRiemannianBundle h.metric
+  simpa [finrank_euclideanSpace_fin] using h.satisfiesEinstein h.isIsometricImmersion_metric κ
 
 /-- The round unit `n`-sphere is an Einstein space, `Ric = (n - 1) g`. -/
 theorem isEinstein_sphere :

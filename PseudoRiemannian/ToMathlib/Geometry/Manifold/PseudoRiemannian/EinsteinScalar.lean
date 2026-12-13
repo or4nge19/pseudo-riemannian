@@ -37,7 +37,7 @@ with the scalar source. The coupled system `IsEinsteinScalarSolution` adds the K
 * `PseudoRiemannian.contMDiff_scalarFieldStress`: the stress tensor of a `C¹` field is continuous.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_scalarField_iff`: the action
   principle in the metric, `δ (S_rel + 2κ S_φ) = 0 ↔ G + Λ g = κ T_φ`.
-* `PseudoRiemannian.laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`: Einstein's
+* `PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`: Einstein's
   equation gives Klein–Gordon where `dφ ≠ 0`; `isEinsteinScalarSolution_iff_of_dense`: if
   `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation.
 * `PseudoRiemannian.satisfiesEinstein_scalarFieldStress_const_iff`,
@@ -239,7 +239,7 @@ equation `□φ = V'(φ)` for the metric's Levi-Civita connection, with `V'(φ)`
 are `0` where they are not differentiable (`EinsteinScalarTest.step_not_isEinsteinScalarSolution`,
 `EinsteinScalarTest.abs_not_isEinsteinScalarSolution`). The field equation is a conjunct of its
 own: Einstein's equation implies it only where `dφ ≠ 0`
-(`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`), and the flat metric with
+(`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`), and the flat metric with
 `φ ≡ 0`, `V(φ) = φ` solves Einstein's equation at every coupling while `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`). -/
 @[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
@@ -301,20 +301,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2]
   {Λ κ : ℝ} {φ : M → ℝ} {V : ℝ → ℝ}
 
-/-- Einstein's equation with a scalar source gives Klein–Gordon where `dφ ≠ 0`, for the
-metric: a solution of `G + Λ g = κ T_φ` with `κ ≠ 0` has `□φ = V'(φ)` at every point where `φ` is
-`C²`, `V` is differentiable at `φ x` and `dφ ≠ 0` (conservation of `T_φ`,
-`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`). The hypothesis `dφ ≠ 0` cannot be dropped
-(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`). -/
-theorem laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress
-    (h : PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
-    {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
-    (hdφ : mvfderiv I φ x ≠ 0) : (pseudoLeviCivitaConnection I M).laplacian φ x = deriv V (φ x) :=
-  h.kleinGordon_of_scalarFieldStress hκ hφ hV hdφ
-
 /-- Where `dφ ≠ 0` on a dense set, the Einstein–scalar system is Einstein's equation: for a
 `C²` field and a `C¹` potential with `κ ≠ 0`, Klein–Gordon holds on the dense set
-(`laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress`) and both sides are continuous, so
+(`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`) and both sides are continuous, so
 it holds everywhere. -/
 theorem isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     (hV : ContDiff ℝ 1 V) (hd : Dense {x | mvfderiv I φ x ≠ 0}) :
@@ -332,8 +321,8 @@ theorem isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff 
     (contMDiff_zero_iff.1 ((pseudoLeviCivitaConnection I M).contMDiff_laplacian
       (hφ.of_le (by norm_num))))
     ((hV.continuous_deriv le_rfl).comp hφ.continuous) fun x hx ↦
-      laplacian_eq_deriv_of_satisfiesEinstein_scalarFieldStress h hκ (hφ x)
-        ((hV.differentiable one_ne_zero) (φ x)) hx) x, Function.comp_apply]
+      h.kleinGordon_of_scalarFieldStress hκ (hφ x) ((hV.differentiable one_ne_zero) (φ x)) hx) x,
+    Function.comp_apply]
   exact ((hV.differentiable one_ne_zero) (φ x)).hasDerivAt
 
 end KleinGordon
