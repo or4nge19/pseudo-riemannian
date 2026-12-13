@@ -11,19 +11,19 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Paramet
 # The variational equation of a family of integral curves, corners included
 
 Let `v` be a `C¹` vector field on a Hausdorff Banach manifold with corners, and `γ s` a family of
-integral curves of `v` on `[a, b]`, parametrized by `s` in a normed space, whose points at each
-time are differentiable in `s` at `s₀`. Read in the chart at the point `p = γ s₀ t₀`, the
-derivative in `s` at `s₀` of the curves near `t₀` solves the variational equation
-`Z' = DF(γ s₀) Z` of the chart field `F` there, `DF` its derivative within the model range
-(`IsMIntegralCurveOn.exists_hasFDerivAt_extChartAt_variational`).
+integral curves of `v` on `[a, b]`, parametrized by `s` in a set `A` of a normed space, whose
+points at each time are differentiable within `A` in `s` at `s₀`. Read in the chart at the point
+`p = γ s₀ t₀`, the derivative within `A` in `s` at `s₀` of the curves near `t₀` solves the
+variational equation `Z' = DF(γ s₀) Z` of the chart field `F` there, `DF` its derivative within
+the model range (`IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational`).
 
 The field need not be tangent to the boundary and the curves may run along it: the derivative of
 the chart field is taken within the model range, which is convex.
 
 ## Main statements
 
-* `IsMIntegralCurveOn.exists_hasFDerivAt_extChartAt_variational`: the derivative of a family of
-  integral curves in its parameter solves the variational equation in a chart.
+* `IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational`: the derivative of a family
+  of integral curves in its parameter solves the variational equation in a chart.
 
 ## Implementation notes
 
@@ -45,26 +45,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- **The variational equation in a chart**, corners included. Let `v` be a `C¹` vector field, and
-`γ s`, for `s` near `s₀`, integral curves of `v` on `[a, b]` whose points `γ s τ` are differentiable
-in `s` at `s₀`. Read in the chart at `p = γ s₀ t₀`, `s ↦ γ s τ` has a derivative `Z τ` at `s₀` for
-`τ` near `t₀` in `[a, b]`, and `Z · h` solves the variational equation `Z' = DF (Z)` at `t₀`, where
-`DF` is the derivative within the model range of the chart field `F` of `v` at the chart point of
-`p`. -/
-theorem IsMIntegralCurveOn.exists_hasFDerivAt_extChartAt_variational (hv : CMDiff 1 (T% v))
-    {γ : G → ℝ → M} {s₀ : G} {a b : ℝ}
-    (hγ : ∀ᶠ s in 𝓝 s₀, IsMIntegralCurveOn (γ s) v (Icc a b))
-    (hd : ∀ τ ∈ Icc a b, MDifferentiableAt 𝓘(ℝ, G) I (fun s ↦ γ s τ) s₀)
+`γ s`, for `s` near `s₀` in a parameter set `A`, integral curves of `v` on `[a, b]` whose points
+`γ s τ` are differentiable within `A` in `s` at `s₀`. Read in the chart at `p = γ s₀ t₀`,
+`s ↦ γ s τ` has a derivative `Z τ` within `A` at `s₀` for `τ` near `t₀` in `[a, b]`, and `Z · h`
+solves the variational equation `Z' = DF (Z)` at `t₀`, where `DF` is the derivative within the
+model range of the chart field `F` of `v` at the chart point of `p`. -/
+theorem IsMIntegralCurveOn.exists_hasFDerivWithinAt_extChartAt_variational (hv : CMDiff 1 (T% v))
+    {γ : G → ℝ → M} {A : Set G} {s₀ : G} (hs₀ : s₀ ∈ A) {a b : ℝ}
+    (hγ : ∀ᶠ s in 𝓝[A] s₀, IsMIntegralCurveOn (γ s) v (Icc a b))
+    (hd : ∀ τ ∈ Icc a b, MDifferentiableWithinAt 𝓘(ℝ, G) I (fun s ↦ γ s τ) A s₀)
     {t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b) :
     ∃ Z : ℝ → G →L[ℝ] E,
       (∀ᶠ τ in 𝓝[Icc a b] t₀,
-        HasFDerivAt (fun s ↦ extChartAt I (γ s₀ t₀) (γ s τ)) (Z τ) s₀) ∧
+        HasFDerivWithinAt (fun s ↦ extChartAt I (γ s₀ t₀) (γ s τ)) (Z τ) A s₀) ∧
       ∀ h : G, HasDerivWithinAt (fun τ ↦ Z τ h)
         (fderivWithin ℝ (VectorField.writtenInExtChartAt I (γ s₀ t₀) v) (range I)
           (extChartAt I (γ s₀ t₀) (γ s₀ t₀)) (Z t₀ h)) (Icc a b) t₀ := by
   set p := γ s₀ t₀ with hp
   set c := extChartAt I p with hc
   set F := VectorField.writtenInExtChartAt I p v with hF
-  have hΓ₀ : IsMIntegralCurveOn (γ s₀) v (Icc a b) := hγ.self_of_nhds
+  have hΓ₀ : IsMIntegralCurveOn (γ s₀) v (Icc a b) := hγ.self_of_nhdsWithin hs₀
   -- the chart field is `C¹` within the model range near the chart point of `p`
   obtain ⟨O, hO, hpO, hFO⟩ := (VectorField.contDiffWithinAt_writtenInExtChartAt (n := 1)
     (hv p)).contDiffOn' le_rfl (by simp)
@@ -102,36 +102,42 @@ theorem IsMIntegralCurveOn.exists_hasFDerivAt_extChartAt_variational (hv : CMDif
   -- the nearby curves stay in the chart on the window
   obtain ⟨δ, hδ, C, hC⟩ :=
     (hΓ₀.mono hsub).exists_forall_mem_source_norm_sub_le hU hUt hFU hwin
-  have ha'c : ContinuousAt (fun s ↦ γ s (max a (t₀ - ε / 2))) s₀ :=
-    (hd _ (hsub ha'mem)).continuousAt
-  have hca' : ContinuousAt (fun s ↦ c (γ s (max a (t₀ - ε / 2)))) s₀ :=
-    ContinuousAt.comp (f := fun s ↦ γ s (max a (t₀ - ε / 2)))
+  have ha'c : ContinuousWithinAt (fun s ↦ γ s (max a (t₀ - ε / 2))) A s₀ :=
+    (hd _ (hsub ha'mem)).continuousWithinAt
+  have hca' : ContinuousWithinAt (fun s ↦ c (γ s (max a (t₀ - ε / 2)))) A s₀ :=
+    ContinuousAt.comp_continuousWithinAt (f := fun s ↦ γ s (max a (t₀ - ε / 2)))
       (continuousAt_extChartAt' (hwin _ ha'mem).1) ha'c
-  have hev : ∀ᶠ s in 𝓝 s₀,
+  have hev : ∀ᶠ s in 𝓝[A] s₀,
       IsMIntegralCurveOn (γ s) v (Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2))) ∧
         ∀ σ ∈ Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)),
           γ s σ ∈ c.source ∧ c (γ s σ) ∈ U := by
-    have h1 : ∀ᶠ s in 𝓝 s₀, γ s (max a (t₀ - ε / 2)) ∈ c.source :=
-      ha'c.preimage_mem_nhds ((isOpen_extChartAt_source p).mem_nhds (hwin _ ha'mem).1)
-    have h2 : ∀ᶠ s in 𝓝 s₀,
+    have h1 : ∀ᶠ s in 𝓝[A] s₀, γ s (max a (t₀ - ε / 2)) ∈ c.source :=
+      ha'c.preimage_mem_nhdsWithin ((isOpen_extChartAt_source p).mem_nhds (hwin _ ha'mem).1)
+    have h2 : ∀ᶠ s in 𝓝[A] s₀,
         ‖c (γ s (max a (t₀ - ε / 2))) - c (γ s₀ (max a (t₀ - ε / 2)))‖ < δ :=
       (hca'.eventually (ball_mem_nhds _ hδ)).mono fun s hs ↦ by rwa [dist_eq_norm] at hs
     filter_upwards [hγ, h1, h2] with s hs hs1 hs2
     exact ⟨hs.mono hsub, fun σ hσ ↦
       ⟨(hC (γ s) (hs.mono hsub) hs1 hs2 σ hσ).1, (hC (γ s) (hs.mono hsub) hs1 hs2 σ hσ).2.1⟩⟩
-  obtain ⟨r, hr, hrball⟩ := Metric.eventually_nhds_iff.1 hev
+  obtain ⟨r, hr, hrball⟩ := Metric.mem_nhdsWithin_iff.1 hev
   -- the initial points of the window, in the chart, are differentiable in the parameter
-  have hq : DifferentiableAt ℝ (fun s ↦ c (γ s (max a (t₀ - ε / 2)))) s₀ :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by rw [← extChartAt_source (I := I)]; exact (hwin _ ha'mem).1)).comp s₀
-        (hd _ (hsub ha'mem)))
+  have hq : DifferentiableWithinAt ℝ (fun s ↦ c (γ s (max a (t₀ - ε / 2)))) A s₀ :=
+    mdifferentiableWithinAt_iff_differentiableWithinAt.1 ((mdifferentiableAt_extChartAt
+      (by rw [← extChartAt_source (I := I)]; exact (hwin _ ha'mem).1)).comp_mdifferentiableWithinAt
+        s₀ (hd _ (hsub ha'mem)))
+  have hgood (s : G) (hs : s ∈ A ∩ ball s₀ r) :
+      IsMIntegralCurveOn (γ s) v (Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2))) ∧
+        ∀ σ ∈ Icc (max a (t₀ - ε / 2)) (min b (t₀ + ε / 2)),
+          γ s σ ∈ c.source ∧ c (γ s σ) ∈ U :=
+    hrball ⟨hs.2, hs.1⟩
   obtain ⟨Z, hZ, -, hZ'⟩ := ODE.exists_hasFDerivWithinAt_apply_of_hasDerivWithinAt
-    (q := fun s ↦ c (γ s (max a (t₀ - ε / 2)))) (s := ball s₀ r) (u₀ := s₀)
+    (q := fun s ↦ c (γ s (max a (t₀ - ε / 2)))) (s := A ∩ ball s₀ r) (u₀ := s₀)
     (w := fun s τ ↦ c (γ s τ)) ha'mem I.convex_range I.uniqueDiffOn hU hFU
     (fun s hs ↦ ⟨rfl, fun τ hτ ↦ ⟨⟨extChartAt_target_subset_range p
-      (c.map_source ((hrball hs).2 τ hτ).1), ((hrball hs).2 τ hτ).2⟩,
-      (hrball hs).1.hasDerivWithinAt_extChartAt hτ ((hrball hs).2 τ hτ).1⟩⟩)
-    hq.hasFDerivAt.hasFDerivWithinAt (mem_ball_self hr)
-  exact ⟨Z, eventually_of_mem hwinN fun τ hτ ↦ (hZ τ hτ).hasFDerivAt (ball_mem_nhds s₀ hr),
+      (c.map_source ((hgood s hs).2 τ hτ).1), ((hgood s hs).2 τ hτ).2⟩,
+      (hgood s hs).1.hasDerivWithinAt_extChartAt hτ ((hgood s hs).2 τ hτ).1⟩⟩)
+    (hq.hasFDerivWithinAt.mono inter_subset_left) ⟨hs₀, mem_ball_self hr⟩
+  have hAr : A ∩ ball s₀ r ∈ 𝓝[A] s₀ := inter_mem_nhdsWithin A (ball_mem_nhds s₀ hr)
+  exact ⟨Z, eventually_of_mem hwinN fun τ hτ ↦ (hZ τ hτ).mono_of_mem_nhdsWithin hAr,
     fun h ↦ (hZ' h t₀ ⟨max_le ht₀.1 (by linarith), le_min ht₀.2 (by linarith)⟩)
       |>.mono_of_mem_nhdsWithin hwinN⟩
