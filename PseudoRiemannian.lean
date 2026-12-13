@@ -165,6 +165,7 @@ public import PseudoRiemannian.ToMathlib.Data.Nat.Factorial.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Euclidean.Angle.Unoriented.GreatCircle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpEmbedding
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
