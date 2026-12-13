@@ -52,6 +52,9 @@ zeros of `Φ (q u, ·)`, hence differentiable with the implicit derivative
   `ODE.linearSolution_apply_self`, `ODE.eq_linearSolution_of_hasDerivWithinAt`,
   `ODE.contDiff_linearSolution`: the linear solution operator solves the linear equation, uniquely,
   and depends smoothly on the coefficient.
+* `ODE.exists_hasDerivWithinAt_Icc`, `ODE.eqOn_Icc_of_hasDerivWithinAt`,
+  `ODE.contDiffOn_add_one_of_hasDerivWithinAt`: existence, uniqueness and regularity for curves
+  solving a linear equation with a continuous coefficient on a compact interval.
 * `ODE.exists_forall_norm_sub_le_of_hasDerivWithinAt`: solutions near a solution depend
   Lipschitz on their initial value.
 * `ODE.hasFDerivWithinAt_of_solutions`: the family is differentiable, with derivative the
@@ -309,6 +312,75 @@ theorem contDiff_linearSolution {n : WithTop ℕ∞} :
   exact ((isInvertible_one_sub_volterraCLM_comp_clmApplyL t₀ g).contDiffAt_map_inverse.comp g
     h1.contDiffAt).clm_comp (contDiffAt_const (c := (ContinuousLinearMap.const ℝ (Icc a b) :
       E →L[ℝ] C(Icc a b, E))))
+
+/-- **Existence for the linear equation on a compact interval**, for curves `ℝ → E`: if `A` is
+continuous on `Icc a b`, then from every point `t₀` of `Icc a b` and every initial value `w`, a
+curve with `z t₀ = w` solves `z' = A t (z t)` within `Icc a b` at every point of `Icc a b`. -/
+theorem exists_hasDerivWithinAt_Icc {A : ℝ → E →L[ℝ] E} (hA : ContinuousOn A (Icc a b))
+    {t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b) (w : E) :
+    ∃ z : ℝ → E, z t₀ = w ∧ ∀ t ∈ Icc a b, HasDerivWithinAt z (A t (z t)) (Icc a b) t := by
+  have hab : a ≤ b := ht₀.1.trans ht₀.2
+  let g : C(Icc a b, E →L[ℝ] E) :=
+    ⟨fun t ↦ A t, hA.comp_continuous continuous_subtype_val Subtype.prop⟩
+  refine ⟨fun τ ↦ linearSolution ⟨t₀, ht₀⟩ g w (projIcc a b hab τ), ?_, fun t ht ↦ ?_⟩
+  · simp only [projIcc_of_mem hab ht₀, linearSolution_apply_self]
+  · have hzt : linearSolution ⟨t₀, ht₀⟩ g w (projIcc a b hab t) =
+        linearSolution ⟨t₀, ht₀⟩ g w ⟨t, ht⟩ := by
+      rw [projIcc_of_mem hab ht]
+    exact (hasDerivWithinAt_linearSolution ⟨t₀, ht₀⟩ g w ht).congr_deriv
+      (by simp only [hzt, g, ContinuousMap.coe_mk])
+
+/-- **Uniqueness for the linear equation on a compact interval**, for curves `ℝ → E`: if `A` is
+continuous on `Icc a b`, two curves solving `z' = A t (z t)` within `Icc a b` at every point of
+`Icc a b` that agree at one point of `Icc a b` agree on `Icc a b`. -/
+theorem eqOn_Icc_of_hasDerivWithinAt {A : ℝ → E →L[ℝ] E} (hA : ContinuousOn A (Icc a b))
+    {z w : ℝ → E} (hz : ∀ t ∈ Icc a b, HasDerivWithinAt z (A t (z t)) (Icc a b) t)
+    (hw : ∀ t ∈ Icc a b, HasDerivWithinAt w (A t (w t)) (Icc a b) t) {t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc a b) (h : z t₀ = w t₀) : EqOn z w (Icc a b) := by
+  have hab : a ≤ b := ht₀.1.trans ht₀.2
+  let g : C(Icc a b, E →L[ℝ] E) :=
+    ⟨fun t ↦ A t, hA.comp_continuous continuous_subtype_val Subtype.prop⟩
+  have key (y : ℝ → E) (hy : ∀ t ∈ Icc a b, HasDerivWithinAt y (A t (y t)) (Icc a b) t) :
+      (⟨fun t : Icc a b ↦ y t, ContinuousOn.comp_continuous
+        (fun t ht ↦ (hy t ht).continuousWithinAt) continuous_subtype_val Subtype.prop⟩ :
+          C(Icc a b, E)) = linearSolution ⟨t₀, ht₀⟩ g (y t₀) :=
+    eq_linearSolution_of_hasDerivWithinAt _ _ _ rfl fun t ↦ (hy t t.2).congr
+      (fun τ hτ ↦ by simp only [projIcc_of_mem hab hτ, ContinuousMap.coe_mk])
+      (by simp only [projIcc_of_mem hab t.2, ContinuousMap.coe_mk])
+  have hsol : linearSolution ⟨t₀, ht₀⟩ g (z t₀) = linearSolution ⟨t₀, ht₀⟩ g (w t₀) := by
+    rw [h]
+  intro t ht
+  simpa only [ContinuousMap.coe_mk] using
+    DFunLike.congr_fun (((key z hz).trans hsol).trans (key w hw).symm) ⟨t, ht⟩
+
+omit [CompleteSpace E] in
+/-- **Regularity for the linear equation**: on a set `s` of unique derivatives, a curve solving
+`z' = A t (z t)` within `s` at every point of `s` is `C^(n+1)` on `s` when `A` is `C^n` on `s`,
+for every `n ≤ ∞`. -/
+theorem contDiffOn_add_one_of_hasDerivWithinAt {A : ℝ → E →L[ℝ] E} {z : ℝ → E} {s : Set ℝ}
+    (hs : UniqueDiffOn ℝ s) {n : ℕ∞} (hA : ContDiffOn ℝ n A s)
+    (hz : ∀ t ∈ s, HasDerivWithinAt z (A t (z t)) s t) : ContDiffOn ℝ (n + 1 : ℕ∞) z s := by
+  have hderiv : EqOn (derivWithin z s) (fun t ↦ A t (z t)) s :=
+    fun t ht ↦ (hz t ht).derivWithin (hs t ht)
+  have hdiff : DifferentiableOn ℝ z s := fun t ht ↦ (hz t ht).differentiableWithinAt
+  have hz0 : ContDiffOn ℝ ((0 : ℕ) : WithTop ℕ∞) z s := by
+    rw [Nat.cast_zero, contDiffOn_zero]
+    exact hdiff.continuousOn
+  have step (m : ℕ) (hm : (m : ℕ∞) ≤ n) (hzm : ContDiffOn ℝ m z s) :
+      ContDiffOn ℝ ((m + 1 : ℕ) : WithTop ℕ∞) z s := by
+    rw [Nat.cast_succ, contDiffOn_succ_iff_derivWithin hs]
+    exact ⟨hdiff, fun h ↦ absurd h (by simp),
+      ((hA.of_le (by exact_mod_cast hm)).clm_apply hzm).congr hderiv⟩
+  have key (m : ℕ) (hm : (m : ℕ∞) ≤ n) : ContDiffOn ℝ ((m + 1 : ℕ) : WithTop ℕ∞) z s := by
+    induction m with
+    | zero => exact step 0 hm hz0
+    | succ m ih =>
+      exact step (m + 1) hm (ih ((by exact_mod_cast m.le_succ : (m : ℕ∞) ≤ _).trans hm))
+  refine contDiffOn_iff_forall_nat_le.mpr fun k hk ↦ ?_
+  rcases k with _ | k
+  · exact hz0
+  · refine key k ((ENat.add_le_add_iff_right ENat.one_ne_top).mp ?_)
+    exact_mod_cast hk
 
 end Linear
 
