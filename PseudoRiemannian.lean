@@ -217,6 +217,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Inward
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ParameterDependence
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.DiscreteProd
@@ -374,6 +375,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.ExponentialLocal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicVariation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian.Function
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
