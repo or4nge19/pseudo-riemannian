@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "set": "wrappers",
+    "entry": [
+      "CovariantDerivative.covDerivAlong",
+      "CovariantDerivative.covDerivWithin"
+    ],
+    "reason": "Mathlib's fderiv := fderivWithin 𝕜 f univ precedent: the along-curve derivative is the within-set derivative on univ, kept as the simp normal form (covDerivWithin_univ is rfl and simp) so statements on open parameter domains read without a set."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "CovariantDerivative.acceleration",
+      "CovariantDerivative.accelerationWithin"
+    ],
+    "reason": "Same fderiv/fderivWithin precedent as covDerivAlong: acceleration is accelerationWithin on univ, the simp normal form via the rfl simp lemma accelerationWithin_univ."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "CovariantDerivative.exp",
+      "CovariantDerivative.maximalGeodesic"
+    ],
+    "reason": "O'Neill's exponential map exp_p(v) = γ_v(1), the canonical object of Riemannian geometry with its own domain API (expDomain, starConvex_expDomainAt, contMDiffOn_exp); fixing the time 1 is the definition, not a renaming."
+  }
+]
