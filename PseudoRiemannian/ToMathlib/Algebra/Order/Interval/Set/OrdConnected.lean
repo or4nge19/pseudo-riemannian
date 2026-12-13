@@ -19,6 +19,7 @@ On `ℝ` these are the intervals, and the affine maps are the changes of paramet
 ## Main statements
 
 * `Set.OrdConnected.preimage_mul_add`: affine preimages of order-connected sets.
+* `Set.OrdConnected.union`: two order-connected sets that meet have an order-connected union.
 -/
 
 @[expose] public section
@@ -29,5 +30,17 @@ theorem Set.OrdConnected.preimage_mul_add {𝕜 : Type*} [Ring 𝕜] [LinearOrde
   rcases le_total 0 a with ha | ha
   · exact hs.preimage_mono fun _ _ h ↦ by gcongr
   · exact hs.preimage_anti fun _ _ h ↦ add_le_add_left (mul_le_mul_of_nonpos_left h ha) b
+
+
+/-- Two order-connected subsets of a linear order that meet have an order-connected union. -/
+theorem Set.OrdConnected.union {α : Type*} [LinearOrder α] {s t : Set α} (hs : s.OrdConnected)
+    (ht : t.OrdConnected) (hst : (s ∩ t).Nonempty) : (s ∪ t).OrdConnected := by
+  obtain ⟨z, hzs, hzt⟩ := hst
+  refine ⟨fun x hx y hy w hw ↦ ?_⟩
+  rcases le_total w z with hwz | hzw
+  · exact hx.elim (fun hx ↦ Or.inl (hs.out hx hzs ⟨hw.1, hwz⟩))
+      fun hx ↦ Or.inr (ht.out hx hzt ⟨hw.1, hwz⟩)
+  · exact hy.elim (fun hy ↦ Or.inl (hs.out hzs hy ⟨hzw, hw.2⟩))
+      fun hy ↦ Or.inr (ht.out hzt hy ⟨hzw, hw.2⟩)
 
 end

@@ -161,7 +161,7 @@ section Curves
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {γ γ' : ℝ → M} {s s' : Set ℝ} {a b c c' : ℝ}
+  {γ γ' : ℝ → M} {s s' t : Set ℝ} {a b c c' : ℝ}
 
 /-! ### Inextendibility -/
 
@@ -234,6 +234,170 @@ theorem IsFutureInextendibleOn.isFutureInextendibleIn (h : IsFutureInextendibleO
 theorem IsPastInextendibleOn.isPastInextendibleIn (h : IsPastInextendibleOn γ s)
     (D : Set M) : IsPastInextendibleIn D γ s :=
   IsPastInextendibleIn.mono h (subset_univ D)
+
+section Inextendible
+
+variable {D : Set M}
+
+/-- Future inextendibility only sees a final segment of the parameter set. -/
+theorem isFutureInextendibleIn_inter_Ici (ha : a ∈ s) :
+    IsFutureInextendibleIn D γ (s ∩ Ici a) ↔ IsFutureInextendibleIn D γ s := by
+  have hmax : ∀ u ∈ s, max u a ∈ s ∩ Ici a := fun u hu ↦
+    ⟨by rcases max_choice u a with h | h <;> rw [h] <;> assumption, le_max_right u a⟩
+  have hι : Tendsto (fun u : ↥(s ∩ Ici a) ↦ (⟨u, u.2.1⟩ : s)) atTop atTop :=
+    tendsto_atTop_atTop_of_monotone (fun _ _ h ↦ h) fun u ↦
+      ⟨⟨max u a, hmax u u.2⟩, le_max_left (u : ℝ) a⟩
+  have hρ : Tendsto (fun u : s ↦ (⟨max u a, hmax u u.2⟩ : ↥(s ∩ Ici a))) atTop atTop :=
+    tendsto_atTop_atTop_of_monotone (fun _ _ h ↦ max_le_max h le_rfl) fun u ↦
+      ⟨⟨u, u.2.1⟩, le_max_left (u : ℝ) a⟩
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hι), fun h p hp hγ ↦ h p hp ((hγ.comp hρ).congr' ?_)⟩
+  filter_upwards [eventually_ge_atTop (⟨a, ha⟩ : s)] with u hu
+  simp [max_eq_left (Subtype.coe_le_coe.2 hu)]
+
+/-- Past inextendibility only sees an initial segment of the parameter set. -/
+theorem isPastInextendibleIn_inter_Iic (ha : a ∈ s) :
+    IsPastInextendibleIn D γ (s ∩ Iic a) ↔ IsPastInextendibleIn D γ s := by
+  have hmin : ∀ u ∈ s, min u a ∈ s ∩ Iic a := fun u hu ↦
+    ⟨by rcases min_choice u a with h | h <;> rw [h] <;> assumption, min_le_right u a⟩
+  have hι : Tendsto (fun u : ↥(s ∩ Iic a) ↦ (⟨u, u.2.1⟩ : s)) atBot atBot :=
+    tendsto_atBot_atBot_of_monotone (fun _ _ h ↦ h) fun u ↦
+      ⟨⟨min u a, hmin u u.2⟩, min_le_left (u : ℝ) a⟩
+  have hρ : Tendsto (fun u : s ↦ (⟨min u a, hmin u u.2⟩ : ↥(s ∩ Iic a))) atBot atBot :=
+    tendsto_atBot_atBot_of_monotone (fun _ _ h ↦ min_le_min h le_rfl) fun u ↦
+      ⟨⟨u, u.2.1⟩, min_le_left (u : ℝ) a⟩
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hι), fun h p hp hγ ↦ h p hp ((hγ.comp hρ).congr' ?_)⟩
+  filter_upwards [eventually_le_atBot (⟨a, ha⟩ : s)] with u hu
+  simp [min_eq_left (Subtype.coe_le_coe.2 hu)]
+
+/-- A curve glued after a point `b` is future inextendible exactly when its last piece is. -/
+theorem isFutureInextendibleIn_union_iff (hs : s ⊆ Iic b) (hbt : b ∈ t) :
+    IsFutureInextendibleIn D γ (s ∪ t) ↔ IsFutureInextendibleIn D γ t := by
+  have h : (s ∪ t) ∩ Ici b = t ∩ Ici b := by
+    ext u
+    refine ⟨fun ⟨hu, hbu⟩ ↦ ⟨hu.elim (fun hus ↦ ?_) id, hbu⟩, fun ⟨hu, hbu⟩ ↦ ⟨Or.inr hu, hbu⟩⟩
+    rw [le_antisymm (hs hus) hbu]
+    exact hbt
+  rw [← isFutureInextendibleIn_inter_Ici (Or.inr hbt), h, isFutureInextendibleIn_inter_Ici hbt]
+
+/-- A curve glued before a point `b` is past inextendible exactly when its first piece is. -/
+theorem isPastInextendibleIn_union_iff (ht : t ⊆ Ici b) (hbs : b ∈ s) :
+    IsPastInextendibleIn D γ (s ∪ t) ↔ IsPastInextendibleIn D γ s := by
+  have h : (s ∪ t) ∩ Iic b = s ∩ Iic b := by
+    ext u
+    refine ⟨fun ⟨hu, hub⟩ ↦ ⟨hu.elim id fun hut ↦ ?_, hub⟩, fun ⟨hu, hub⟩ ↦ ⟨Or.inl hu, hub⟩⟩
+    rw [le_antisymm hub (ht hut)]
+    exact hbs
+  rw [← isPastInextendibleIn_inter_Iic (Or.inl hbs), h, isPastInextendibleIn_inter_Iic hbs]
+
+/-- A curve sampled along parameters tending to `+∞` without a limit in `D` is future inextendible
+in `D`. -/
+theorem isFutureInextendibleIn_of_seq {u : ℕ → ℝ} (hus : ∀ n, u n ∈ s)
+    (hu : Tendsto u atTop atTop) (h : ∀ p ∈ D, ¬ Tendsto (fun n ↦ γ (u n)) atTop (𝓝 p)) :
+    IsFutureInextendibleIn D γ s := fun p hp hγ ↦
+  h p hp (hγ.comp (tendsto_atTop.2 fun b ↦ (tendsto_atTop.1 hu b).mono fun _ hn ↦ hn :
+    Tendsto (fun n ↦ (⟨u n, hus n⟩ : s)) atTop atTop))
+
+/-- A curve sampled along parameters tending to `-∞` without a limit in `D` is past inextendible
+in `D`. -/
+theorem isPastInextendibleIn_of_seq {u : ℕ → ℝ} (hus : ∀ n, u n ∈ s)
+    (hu : Tendsto u atTop atBot) (h : ∀ p ∈ D, ¬ Tendsto (fun n ↦ γ (u n)) atTop (𝓝 p)) :
+    IsPastInextendibleIn D γ s := fun p hp hγ ↦
+  h p hp (hγ.comp (tendsto_atBot.2 fun b ↦ (tendsto_atBot.1 hu b).mono fun _ hn ↦ hn :
+    Tendsto (fun n ↦ (⟨u n, hus n⟩ : s)) atTop atBot))
+
+/-- An increasing affine change of parameter keeps future inextendibility. -/
+theorem isFutureInextendibleIn_comp_mul_add_iff (ha : 0 < a) :
+    IsFutureInextendibleIn D (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) ↔
+      IsFutureInextendibleIn D γ s := by
+  have hinv : ∀ v : ℝ, a * ((v - b) / a) + b = v := fun v ↦ by field_simp; ring
+  have hφ : Tendsto (fun u : ↥((fun t ↦ a * t + b) ⁻¹' s) ↦ (⟨a * u + b, u.2⟩ : s)) atTop atTop :=
+    tendsto_atTop_atTop_of_monotone (fun u v h ↦ by
+      simpa using mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.2 h) ha.le) fun v ↦
+      ⟨⟨(v - b) / a, by simp [hinv]⟩, by simp [hinv]⟩
+  have hψ : Tendsto (fun v : s ↦
+      (⟨(v - b) / a, by simp [hinv]⟩ : ↥((fun t ↦ a * t + b) ⁻¹' s))) atTop atTop :=
+    tendsto_atTop_atTop_of_monotone (fun u v h ↦ by
+      simpa using div_le_div_of_nonneg_right (sub_le_sub_right (Subtype.coe_le_coe.2 h) b)
+        ha.le) fun u ↦ ⟨⟨a * u + b, u.2⟩, by simp [mul_comm a, ha.ne']⟩
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hφ), fun h p hp hγ ↦ h p hp ?_⟩
+  exact (hγ.comp hψ).congr fun v ↦ by simp only [Function.comp_apply, hinv]
+
+/-- An increasing affine change of parameter keeps past inextendibility. -/
+theorem isPastInextendibleIn_comp_mul_add_iff (ha : 0 < a) :
+    IsPastInextendibleIn D (fun t ↦ γ (a * t + b)) ((fun t ↦ a * t + b) ⁻¹' s) ↔
+      IsPastInextendibleIn D γ s := by
+  have hinv : ∀ v : ℝ, a * ((v - b) / a) + b = v := fun v ↦ by field_simp; ring
+  have hφ : Tendsto (fun u : ↥((fun t ↦ a * t + b) ⁻¹' s) ↦ (⟨a * u + b, u.2⟩ : s)) atBot atBot :=
+    tendsto_atBot_atBot_of_monotone (fun u v h ↦ by
+      simpa using mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.2 h) ha.le) fun v ↦
+      ⟨⟨(v - b) / a, by simp [hinv]⟩, by simp [hinv]⟩
+  have hψ : Tendsto (fun v : s ↦
+      (⟨(v - b) / a, by simp [hinv]⟩ : ↥((fun t ↦ a * t + b) ⁻¹' s))) atBot atBot :=
+    tendsto_atBot_atBot_of_monotone (fun u v h ↦ by
+      simpa using div_le_div_of_nonneg_right (sub_le_sub_right (Subtype.coe_le_coe.2 h) b)
+        ha.le) fun u ↦ ⟨⟨a * u + b, u.2⟩, by simp [mul_comm a, ha.ne']⟩
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hφ), fun h p hp hγ ↦ h p hp ?_⟩
+  exact (hγ.comp hψ).congr fun v ↦ by simp only [Function.comp_apply, hinv]
+
+/-- Reversing the parameter exchanges future and past inextendibility. -/
+theorem isPastInextendibleIn_comp_neg_iff :
+    IsPastInextendibleIn D (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) ↔ IsFutureInextendibleIn D γ s := by
+  have hφ : Tendsto (fun u : ↥(Neg.neg ⁻¹' s) ↦ (⟨-u, u.2⟩ : s)) atBot atTop :=
+    tendsto_atTop.2 fun v ↦ (eventually_le_atBot (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))).mono
+      fun u hu ↦ le_neg.1 (Subtype.coe_le_coe.2 hu)
+  have hψ : Tendsto (fun v : s ↦ (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))) atTop atBot :=
+    tendsto_atBot.2 fun u ↦ (eventually_ge_atTop (⟨-u, u.2⟩ : s)).mono
+      fun v hv ↦ neg_le.1 (Subtype.coe_le_coe.2 hv)
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hφ), fun h p hp hγ ↦ h p hp ?_⟩
+  exact (hγ.comp hψ).congr fun v ↦ by simp
+
+/-- Reversing the parameter exchanges past and future inextendibility. -/
+theorem isFutureInextendibleIn_comp_neg_iff :
+    IsFutureInextendibleIn D (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) ↔ IsPastInextendibleIn D γ s := by
+  have hφ : Tendsto (fun u : ↥(Neg.neg ⁻¹' s) ↦ (⟨-u, u.2⟩ : s)) atTop atBot :=
+    tendsto_atBot.2 fun v ↦ (eventually_ge_atTop (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))).mono
+      fun u hu ↦ neg_le.1 (Subtype.coe_le_coe.2 hu)
+  have hψ : Tendsto (fun v : s ↦ (⟨-v, by simp⟩ : ↥(Neg.neg ⁻¹' s))) atBot atTop :=
+    tendsto_atTop.2 fun u ↦ (eventually_le_atBot (⟨-u, u.2⟩ : s)).mono
+      fun v hv ↦ le_neg.1 (Subtype.coe_le_coe.2 hv)
+  refine ⟨fun h p hp hγ ↦ h p hp (hγ.comp hφ), fun h p hp hγ ↦ h p hp ?_⟩
+  exact (hγ.comp hψ).congr fun v ↦ by simp
+
+/-- A future inextendible curve in a nonempty set has a nonempty parameter set. -/
+theorem IsFutureInextendibleIn.nonempty (h : IsFutureInextendibleIn D γ s) (hD : D.Nonempty) :
+    s.Nonempty :=
+  nonempty_iff_ne_empty.2 fun hs ↦ not_isFutureInextendibleIn_empty hD (hs ▸ h)
+
+/-- A past inextendible curve in a nonempty set has a nonempty parameter set. -/
+theorem IsPastInextendibleIn.nonempty (h : IsPastInextendibleIn D γ s) (hD : D.Nonempty) :
+    s.Nonempty :=
+  nonempty_iff_ne_empty.2 fun hs ↦ not_isPastInextendibleIn_empty hD (hs ▸ h)
+
+/-- Past a parameter whose value lies in `D`, a curve future inextendible in `D` has a later
+parameter. -/
+theorem IsFutureInextendibleIn.exists_gt (h : IsFutureInextendibleIn D γ s) (ha : a ∈ s)
+    (hD : γ a ∈ D) : ∃ b ∈ s, a < b := by
+  by_contra hc
+  push Not at hc
+  exact not_isFutureInextendibleIn_of_isGreatest ⟨ha, hc⟩ hD h
+
+/-- Before a parameter whose value lies in `D`, a curve past inextendible in `D` has an earlier
+parameter. -/
+theorem IsPastInextendibleIn.exists_lt (h : IsPastInextendibleIn D γ s) (ha : a ∈ s)
+    (hD : γ a ∈ D) : ∃ b ∈ s, b < a := by
+  by_contra hc
+  push Not at hc
+  exact not_isPastInextendibleIn_of_isLeast ⟨ha, hc⟩ hD h
+
+/-- A function glued after `b` agrees with its second piece after `b` when the pieces agree at
+`b`. -/
+theorem Set.eqOn_piecewise_Iic {β : Type*} {f g : ℝ → β} (hb : f b = g b) :
+    EqOn g ((Iic b).piecewise f g) (Ici b) := fun u hu ↦ by
+  rcases (mem_Ici.1 hu).eq_or_lt with rfl | hbu
+  · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 le_rfl), hb]
+  · rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hbu)]
+
+end Inextendible
 
 /-! ### Locally Lipschitz curves -/
 
@@ -542,6 +706,43 @@ theorem of_contMDiffOn (hs : s.OrdConnected) (hγ : ContMDiffOn 𝓘(ℝ) I n γ
     (((hγ t (hsub ht)).of_le hn).mdifferentiableWithinAt one_ne_zero)]
   exact hv c d hcd hsub t ht
 
+/-- Piecewise cone curves are checked on compact subintervals. -/
+theorem of_forall_Icc (hs : s.OrdConnected)
+    (h : ∀ a b, Icc a b ⊆ s → IsPiecewiseConeCurveOn I n S γ (Icc a b)) :
+    IsPiecewiseConeCurveOn I n S γ s :=
+  ⟨hs, fun a b hab ↦ (h a b hab).isPiecewiseContMDiffOn a b subset_rfl,
+    fun c d hcd hsub ↦ (h c d hsub).velocityWithin_mem c d hcd subset_rfl⟩
+
+/-- Gluing at a common endpoint `b` of an interval `s` before it and an interval `t` after it. -/
+theorem union (h₁ : IsPiecewiseConeCurveOn I n S γ s) (h₂ : IsPiecewiseConeCurveOn I n S γ t)
+    (hs : s ⊆ Iic b) (ht : t ⊆ Ici b) (hbs : b ∈ s) (hbt : b ∈ t) (hn : 1 ≤ n) :
+    IsPiecewiseConeCurveOn I n S γ (s ∪ t) := by
+  refine of_forall_Icc (h₁.ordConnected.union h₂.ordConnected ⟨b, hbs, hbt⟩) fun c d hcd ↦ ?_
+  have hs' : ∀ d', d' ≤ b → Icc c d' ⊆ s ∪ t → Icc c d' ⊆ s := fun d' hd' h x hx ↦
+    (h hx).elim id fun hxt ↦ by rw [le_antisymm (hx.2.trans hd') (ht hxt)]; exact hbs
+  have ht' : ∀ c', b ≤ c' → Icc c' d ⊆ s ∪ t → Icc c' d ⊆ t := fun c' hc' h x hx ↦
+    (h hx).elim (fun hxs ↦ by rw [le_antisymm (hs hxs) (hc'.trans hx.1)]; exact hbt) id
+  rcases le_total d b with hdb | hbd
+  · exact h₁.mono (hs' d hdb hcd) ordConnected_Icc
+  rcases le_total b c with hbc | hcb
+  · exact h₂.mono (ht' c hbc hcd) ordConnected_Icc
+  exact (h₁.mono (hs' b le_rfl ((Icc_subset_Icc_right hbd).trans hcd)) ordConnected_Icc).union_Icc
+    (h₂.mono (ht' b le_rfl ((Icc_subset_Icc_left hcb).trans hcd)) ordConnected_Icc) hn
+
+/-- A curve that is a piecewise cone curve on every `[k, k + 1]`, `k : ℕ`, is one on `[0, ∞)`. -/
+theorem of_forall_nat (h : ∀ k : ℕ, IsPiecewiseConeCurveOn I n S γ (Icc (k : ℝ) (k + 1)))
+    (hn : 1 ≤ n) : IsPiecewiseConeCurveOn I n S γ (Ici 0) := by
+  have hN : ∀ N : ℕ, IsPiecewiseConeCurveOn I n S γ (Icc 0 (N : ℝ)) := by
+    intro N
+    induction N with
+    | zero => exact (h 0).mono (Icc_subset_Icc (by simp) (by simp)) ordConnected_Icc
+    | succ N ih => simpa using ih.union_Icc (h N) hn
+  refine of_forall_Icc ordConnected_Ici fun a b hab ↦ ?_
+  obtain ⟨N, hN'⟩ := exists_nat_ge b
+  rcases lt_or_ge b a with hba | hab'
+  · exact (hN 0).mono (fun x hx ↦ absurd (hx.1.trans hx.2) (not_le.2 hba)) ordConnected_Icc
+  exact (hN N).mono (Icc_subset_Icc (hab ⟨le_rfl, hab'⟩) hN') ordConnected_Icc
+
 end IsPiecewiseConeCurveOn
 
 /-! ### Causal and timelike curves -/
@@ -669,6 +870,37 @@ theorem isCausalCurveOn_of_forall_Icc (hs : s.OrdConnected)
     IsLocallyLipschitzCurveOn.of_forall_Icc hs fun a b hab ↦ (h a b hab).isLocallyLipschitzCurveOn,
     hs.ae_restrict_of_forall_Icc fun a b hab ↦ (h a b hab).ae_velocity_mem⟩
 
+/-- Reversing the parameter makes a causal curve causal for the reversed cones. -/
+theorem IsCausalCurveOn.comp_neg (h : C.IsCausalCurveOn γ s) :
+    C.reverse.IsCausalCurveOn (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) := by
+  have h' := h.comp_mul_add_of_neg (a := -1) neg_one_lt_zero 0
+  simp only [neg_one_mul, add_zero] at h'
+  exact h'
+
+/-- Gluing at a common endpoint `b` of an interval `s` before it and an interval `t` after it. -/
+theorem IsCausalCurveOn.union (h₁ : C.IsCausalCurveOn γ s) (h₂ : C.IsCausalCurveOn γ t)
+    (hs : s ⊆ Iic b) (ht : t ⊆ Ici b) (hbs : b ∈ s) (hbt : b ∈ t) :
+    C.IsCausalCurveOn γ (s ∪ t) := by
+  refine isCausalCurveOn_of_forall_Icc (h₁.ordConnected.union h₂.ordConnected ⟨b, hbs, hbt⟩)
+    fun c d hcd ↦ ?_
+  have hs' : ∀ d', d' ≤ b → Icc c d' ⊆ s ∪ t → Icc c d' ⊆ s := fun d' hd' h x hx ↦
+    (h hx).elim id fun hxt ↦ by rw [le_antisymm (hx.2.trans hd') (ht hxt)]; exact hbs
+  have ht' : ∀ c', b ≤ c' → Icc c' d ⊆ s ∪ t → Icc c' d ⊆ t := fun c' hc' h x hx ↦
+    (h hx).elim (fun hxs ↦ by rw [le_antisymm (hs hxs) (hc'.trans hx.1)]; exact hbt) id
+  rcases le_total d b with hdb | hbd
+  · exact h₁.mono (hs' d hdb hcd) ordConnected_Icc
+  rcases le_total b c with hbc | hcb
+  · exact h₂.mono (ht' c hbc hcd) ordConnected_Icc
+  exact (h₁.mono (hs' b le_rfl ((Icc_subset_Icc_right hbd).trans hcd)) ordConnected_Icc).union_Icc
+    (h₂.mono (ht' b le_rfl ((Icc_subset_Icc_left hcb).trans hcd)) ordConnected_Icc)
+
+/-- Two causal curves agreeing at a common endpoint `b` glue to a causal curve. -/
+theorem IsCausalCurveOn.piecewise (h₁ : C.IsCausalCurveOn γ s) (h₂ : C.IsCausalCurveOn γ' t)
+    (hs : s ⊆ Iic b) (ht : t ⊆ Ici b) (hbs : b ∈ s) (hbt : b ∈ t) (hb : γ b = γ' b) :
+    C.IsCausalCurveOn ((Iic b).piecewise γ γ') (s ∪ t) :=
+  (h₁.congr fun _ hu ↦ (piecewise_eq_of_mem _ _ _ (hs hu)).symm).union
+    (h₂.congr ((eqOn_piecewise_Iic hb).mono ht)) hs ht hbs hbt
+
 /-- A piecewise `C¹` curve with one-sided velocities in the cones is causal, on a compact
 interval. -/
 theorem _root_.IsPiecewiseConeCurveOn.isCausalCurveOn_Icc
@@ -747,6 +979,25 @@ theorem IsTimelikeCurveOn.comp_neg (h : C.IsTimelikeCurveOn γ s) :
     C.reverse.IsTimelikeCurveOn (fun t ↦ γ (-t)) (Neg.neg ⁻¹' s) :=
   IsPiecewiseConeCurveOn.comp_neg h le_rfl fun _ _ hv ↦ by
     rwa [SetLike.mem_coe, reverse_timelike, mem_reverse_cone, neg_neg]
+
+/-- Gluing at a common endpoint `b` of an interval `s` before it and an interval `t` after it. -/
+theorem IsTimelikeCurveOn.union (h₁ : C.IsTimelikeCurveOn γ s) (h₂ : C.IsTimelikeCurveOn γ t)
+    (hs : s ⊆ Iic b) (ht : t ⊆ Ici b) (hbs : b ∈ s) (hbt : b ∈ t) :
+    C.IsTimelikeCurveOn γ (s ∪ t) :=
+  IsPiecewiseConeCurveOn.union h₁ h₂ hs ht hbs hbt le_rfl
+
+/-- Two timelike curves agreeing at a common endpoint `b` glue to a timelike curve. -/
+theorem IsTimelikeCurveOn.piecewise (h₁ : C.IsTimelikeCurveOn γ s)
+    (h₂ : C.IsTimelikeCurveOn γ' t) (hs : s ⊆ Iic b) (ht : t ⊆ Ici b) (hbs : b ∈ s)
+    (hbt : b ∈ t) (hb : γ b = γ' b) :
+    C.IsTimelikeCurveOn ((Iic b).piecewise γ γ') (s ∪ t) :=
+  (h₁.congr fun _ hu ↦ (piecewise_eq_of_mem _ _ _ (hs hu)).symm).union
+    (h₂.congr ((eqOn_piecewise_Iic hb).mono ht)) hs ht hbs hbt
+
+/-- A curve that is timelike on every `[k, k + 1]`, `k : ℕ`, is timelike on `[0, ∞)`. -/
+theorem IsTimelikeCurveOn.of_forall_nat (h : ∀ k : ℕ, C.IsTimelikeCurveOn γ (Icc (k : ℝ) (k + 1))) :
+    C.IsTimelikeCurveOn γ (Ici 0) :=
+  IsPiecewiseConeCurveOn.of_forall_nat h le_rfl
 
 end Timelike
 
