@@ -654,8 +654,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- Matter is conserved: a solution of Einstein's equation with `κ ≠ 0` has a divergence-free
 `T` for the Levi-Civita connection. Nothing is assumed of `T`; its regularity is forced by the
-equation. The binder is a `C²` Levi-Civita connection: smooth metrics supply it by instance, a
-`C³` metric on a `C⁴` manifold by `contMDiffCovariantDerivative_pseudoLeviCivitaConnection`. -/
+equation. The binder is a `C²` Levi-Civita connection, which instances supply for smooth
+metrics and for a `C³` metric on a `C⁴` manifold
+(`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionTwo`). -/
 theorem SatisfiesEinstein.divergenceBilin_eq_zero {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (h : SatisfiesEinstein I M Λ κ T) (hκ : κ ≠ 0) (x : M) :

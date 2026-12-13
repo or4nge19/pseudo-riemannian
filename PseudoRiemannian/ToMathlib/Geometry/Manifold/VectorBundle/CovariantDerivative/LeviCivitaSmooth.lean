@@ -34,10 +34,12 @@ regularity, and so does its geodesic spray, with no Hausdorff hypothesis.
 The `C¹` metric and the `C²` manifold are separate instance arguments because
 `CovariantDerivative.pseudoLeviCivitaConnection` needs them to be stated; the `C^{n+1}` and
 `C^{n+2}` hypotheses imply them. The instances
-`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnection` and
-`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionOne` provide the
-regularity at which curvature is stated: every `C^n`, `n ≤ ∞`, for smooth data, and `C¹` for a
-`C²` metric on a `C³` manifold.
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnection`,
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionOne` and
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionTwo` provide the
+regularity at which curvature and its contracted Bianchi identity are stated: every `C^n`,
+`n ≤ ∞`, for smooth data, `C¹` for a `C²` metric on a `C³` manifold, and `C²` for a `C³` metric
+on a `C⁴` manifold.
 -/
 
 public section
@@ -263,6 +265,16 @@ instance CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaCon
     ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1 := by
   have : IsManifold I (1 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
+    norm_num; infer_instance
+  exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
+
+/-- The Levi-Civita connection of a `C³` metric on a `C⁴` manifold is `C²`: the regularity of the
+contracted Bianchi identity. -/
+instance CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionTwo
+    [IsManifold I 4 M] [IsContMDiffPseudoRiemannianBundle I 3 E (TangentSpace I : M → Type _)] :
+    ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2 := by
+  have : IsManifold I (2 + 2) M := by norm_num; infer_instance
+  have : IsContMDiffPseudoRiemannianBundle I (2 + 1) E (TangentSpace I : M → Type _) := by
     norm_num; infer_instance
   exact contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
 
