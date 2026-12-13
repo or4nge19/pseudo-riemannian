@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Chri
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
 
 /-!
 # The metric and its Levi-Civita connection in a chart
@@ -18,7 +19,9 @@ Let `M` be a pseudo-Riemannian manifold, of any signature, and `x₀ : M`. In th
 `φ⁻¹ z` read in the tangent frame `trivializationAt E (TangentSpace I) x₀`, as
 `ContinuousLinearMap.inCoordinates` of `pseudoInnerSL`: `g(z)(v, w) = ⟪∂_v, ∂_w⟫` for the coordinate
 vectors `∂_v, ∂_w`. This is a `C^n` map `E → (E →L[ℝ] E →L[ℝ] ℝ)` on the chart target for a `C^n`
-metric, symmetric and pointwise invertible there.
+metric, symmetric and, in finite dimension, pointwise invertible there. Coordinate regularity
+of any bilinear form field follows from the trivialization of the iterated Hom bundle.
+On a `C¹` manifold, `C^n` base and tangent bundle atlases suffice even in infinite dimension.
 
 Its Christoffel symbols are `christoffel (metricInChart I x₀)`, given by the Koszul formula
 (O'Neill, Proposition 3.13(2)). The theorem of this file is that they are the connection
@@ -37,6 +40,7 @@ inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
 
 ## Main definitions
 
+* `PseudoRiemannian.formInChart x₀ h`: a field of bilinear forms in the chart at `x₀`.
 * `PseudoRiemannian.metricInChart I x₀ z`: the metric components in the chart at `x₀`.
 
 ## Main statements
@@ -72,7 +76,48 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace PseudoRiemannian
 
-variable [IsManifold I 1 M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+variable [IsManifold I 1 M]
+
+@[expose] public section
+
+/-- A field of bilinear forms in the chart at `x₀`: at the chart coordinate `z`, the field at
+`φ⁻¹ z` read in the tangent frame at `x₀`, `h(z)(v, w) = h(∂_v, ∂_w)`; the metric is
+`metricInChart`. -/
+noncomputable def formInChart (x₀ : M)
+    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (z : E) : E →L[ℝ] E →L[ℝ] ℝ :=
+  ContinuousLinearMap.inCoordinates E (TangentSpace I) (E →L[ℝ] ℝ)
+    (fun x ↦ TangentSpace I x →L[ℝ] ℝ) x₀ ((extChartAt I x₀).symm z) x₀ ((extChartAt I x₀).symm z)
+    (h ((extChartAt I x₀).symm z))
+
+end
+
+public section
+
+/-- A bilinear form field in the chart is just the readout of a section of the
+iterated Hom bundle. Its regularity needs only that of the tangent bundle atlas. -/
+theorem contDiffOn_formInChart_of_contMDiffVectorBundle {n : ℕ∞ω} [IsManifold I n M]
+    [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I] {x₀ : M}
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hh : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun z ↦ TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) y (h y))
+        (chartAt H x₀).source) :
+    ContDiffOn ℝ n (formInChart x₀ h) (extChartAt I x₀).target := by
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := toNormedSpace
+  have : ∀ x : M, ContinuousAdd (TangentSpace I x →L[ℝ] ℝ) :=
+    fun _ ↦ inferInstanceAs (ContinuousAdd (E →L[ℝ] ℝ))
+  let e := trivializationAt (E →L[ℝ] E →L[ℝ] ℝ)
+    (fun z ↦ TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) x₀
+  have he : (chartAt H x₀).source ⊆ e.baseSet := by simp [e]
+  have hr := (e.contMDiffOn_section_iff (s := h) (chartAt H x₀).open_source he).mp hh
+  rw [← contMDiffOn_iff_contDiffOn]
+  exact hr.comp (contMDiffOn_extChartAt_symm x₀) (fun z hz ↦ by
+    simpa using (extChartAt I x₀).map_target hz)
+
+end
+
+variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 @[expose] public section
 
@@ -145,26 +190,28 @@ theorem isInvertible_metricInChart [FiniteDimensional ℝ E] {z : E}
         Trivialization.symmL_continuousLinearMapAt _ hzT] at h
   rw [← Trivialization.continuousLinearMapAt_symmL (R := ℝ) _ hzT v, h0, map_zero]
 
+/-- The metric in a chart is the readout of the metric. -/
+theorem metricInChart_eq_formInChart (x₀ : M) :
+    metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
+      (E := TangentSpace I x)) := rfl
+
+/-- Coordinate regularity of the metric from base and tangent bundle regularity of
+the same order, in arbitrary dimension. -/
+theorem contDiffOn_metricInChart_of_contMDiffVectorBundle
+    {n : ℕ∞ω} [IsManifold I n M] [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I]
+    [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] (x₀ : M) :
+    ContDiffOn ℝ n (metricInChart I x₀) (extChartAt I x₀).target :=
+  contDiffOn_formInChart_of_contMDiffVectorBundle
+    (contMDiff_pseudoInnerSL I n E (TangentSpace I : M → Type _)).contMDiffOn
+
 /-- Regularity in coordinates: a `C^n` metric has `C^n` components on the chart target. -/
-theorem contDiffOn_metricInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManifold I (n + 1) M]
+theorem contDiffOn_metricInChart {n : ℕ∞ω} [IsManifold I (n + 1) M]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] (x₀ : M) :
     ContDiffOn ℝ n (metricInChart I x₀) (extChartAt I x₀).target := by
   have : IsManifold I n M := .of_le (n := n + 1) le_self_add
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  set eT := trivializationAt E (TangentSpace I) x₀
-  rw [contDiffOn_clm_apply]
-  intro v
-  rw [contDiffOn_clm_apply]
-  intro w
-  have h : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ pseudoInner ℝ (eT.symmL ℝ y v) (eT.symmL ℝ y w))
-      (chartAt H x₀).source :=
-    ((eT.contMDiffOn_symmL_const v).pseudoInner_bundle (eT.contMDiffOn_symmL_const w)).mono
-      (by simp [eT])
-  rw [← contMDiffOn_iff_contDiffOn]
-  refine (h.comp (contMDiffOn_extChartAt_symm x₀) fun z hz ↦ ?_).congr fun z hz ↦ ?_
-  · simpa using (extChartAt I x₀).map_target hz
-  · exact metricInChart_apply_of_mem_target hz v w
+  exact contDiffOn_metricInChart_of_contMDiffVectorBundle x₀
 
 end
 

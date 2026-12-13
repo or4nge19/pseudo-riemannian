@@ -24,6 +24,9 @@ and the covariant derivative along the curve of the variation acceleration.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.indexFormIntegrand_eq_metricInChart`
   identifies the first two terms of the half second derivative at interior chart points.
   The sign follows from the skew symmetry of curvature in the metric pairing.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hasDerivAt_sq_speed_of_variation` gives
+  both speed derivatives in terms of covariant derivatives and the index density. It uses
+  the two one-sided longitudinal derivatives of the prescribed transverse fields.
 -/
 
 public section
@@ -239,5 +242,160 @@ theorem indexFormIntegrand_eq_metricInChart
     (velocityWithin I γ s t).2 (V t)).symm
 
 end Index
+
+end CovariantDerivative.IsPseudoLeviCivitaConnection
+
+namespace PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {g : E → E →L[ℝ] E →L[ℝ] ℝ} {x v a : ℝ → E} {s : Set ℝ} {t : ℝ}
+
+/-- The two derivatives of signed squared speed for a prescribed variation in a chart.
+`Z` pairs position and longitudinal velocity, and `U` is its transverse derivative.
+Only the prescribed fields need a longitudinal derivative, possibly one-sided. -/
+theorem hasDerivAt_sq_speed_of_variation
+    (hs : ∀ᶠ p in 𝓝 (x t), ∀ u v, g p u v = g p v u)
+    (hi : (g (x t)).IsInvertible) (hg : ContDiffAt ℝ 2 g (x t))
+    (hu : UniqueDiffWithinAt ℝ s t)
+    (hx : DifferentiableWithinAt ℝ x s t) (hv : DifferentiableWithinAt ℝ v s t)
+    (ha : DifferentiableWithinAt ℝ a s t) {Z U : ℝ → E × E}
+    (hZ : ∀ᶠ r in 𝓝 (0 : ℝ), HasDerivAt Z (U r) r)
+    (hz : Z 0 = (x t, derivWithin x s t)) (hv₀ : U 0 = (v t, derivWithin v s t))
+    (hU : let w := fun u ↦ a u - christoffel g (x u) (v u) (v u)
+          HasDerivAt U (w t, derivWithin w s t) 0) :
+    let T := derivWithin x s t
+    let D := derivWithin v s t + christoffel g (x t) T (v t)
+    let B := derivWithin a s t + christoffel g (x t) T (a t)
+    let f := fun r ↦ g (Z r).1 (Z r).2 (Z r).2
+    HasDerivAt f (2 * g (x t) D T) 0 ∧ HasDerivAt (deriv f)
+      (2 * (g (x t) D D + g (x t) (riemannInChartLM g (x t) T (v t) (v t)) T +
+        g (x t) B T)) 0 := by
+  have : CompleteSpace E :=
+    (completeSpace_congr (e := hi.choose.toLinearEquiv.toEquiv)
+      hi.choose.isUniformEmbedding).mpr inferInstance
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := toNormedSpace
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] E) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] E) := toNormedSpace
+  let T := derivWithin x s t
+  let v' := derivWithin v s t
+  let Γ := christoffel g
+  let w := fun u ↦ a u - Γ (x u) (v u) (v u)
+  have hΓ : DifferentiableAt ℝ Γ (x t) :=
+    (ContDiffAt.christoffel (n := 1) (hg.of_le (by norm_num)) hi).differentiableAt one_ne_zero
+  have hw : derivWithin w s t + fderiv ℝ Γ (x t) T (v t) (v t) + Γ (x t) v' (v t) +
+      Γ (x t) (v t) v' = derivWithin a s t := by
+    have hc := (hΓ.hasFDerivAt.comp_hasDerivWithinAt t hx.hasDerivWithinAt).clm_apply
+      hv.hasDerivWithinAt
+    have hd := (ha.hasDerivWithinAt.sub (hc.clm_apply hv.hasDerivWithinAt)).derivWithin hu
+    simp only [Function.comp_apply, add_apply] at hd
+    have hd' : derivWithin w s t = _ := hd
+    rw [hd']
+    unfold T v'
+    abel
+  have hX : ∀ᶠ r in 𝓝 (0 : ℝ), HasDerivAt (fun u ↦ (Z u).1) (U r).1 r :=
+    hZ.mono fun r h ↦ (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt r h
+  have hY : ∀ᶠ r in 𝓝 (0 : ℝ), HasDerivAt (fun u ↦ (Z u).2) (U r).2 r :=
+    hZ.mono fun r h ↦ (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt r h
+  have hX₁ : HasDerivAt (fun r ↦ (U r).1) (w t) 0 :=
+    (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp_hasDerivAt 0 hU
+  have hY₁ : HasDerivAt (fun r ↦ (U r).2) (derivWithin w s t) 0 :=
+    (ContinuousLinearMap.snd ℝ E E).hasFDerivAt.comp_hasDerivAt 0 hU
+  have he : (Z 0).1 = x t := congrArg Prod.fst hz
+  have hs' : ∀ᶠ p in 𝓝 (Z 0).1, ∀ u v, g p u v = g p v u := by rw [he]; exact hs
+  have hi' : (g (Z 0).1).IsInvertible := by rw [he]; exact hi
+  have hg' : ContDiffAt ℝ 2 g (Z 0).1 := by rw [he]; exact hg
+  constructor
+  · have h := hasDerivAt_sq_speed hs' hi' (hg'.differentiableAt two_ne_zero)
+      hX.self_of_nhds hY.self_of_nhds
+    simp only [hz, hv₀, christoffel_comm hs (v t) (derivWithin x s t)] at h
+    exact h
+  · have h := hasDerivAt_deriv_sq_speed hs' hi' hg' hX hY hX₁ hY₁
+    have hw₀ : w t + Γ (x t) (v t) (v t) = a t := sub_add_cancel _ _
+    dsimp only at h
+    unfold T v' Γ at hw
+    unfold Γ at hw₀
+    simp only [hz, hv₀, hw, hw₀] at h
+    exact h
+
+end PseudoRiemannian
+
+namespace CovariantDerivative.IsPseudoLeviCivitaConnection
+
+open PseudoRiemannian PseudoInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1] {p : M}
+  {γ : ℝ → M} {s : Set ℝ} {t : ℝ} {V A : ∀ u, TangentSpace I (γ u)}
+
+/-- The second variation of signed squared speed is twice the diagonal index density
+plus twice the pairing of the covariant derivative of the variation acceleration with
+the velocity. This is a pointwise identity even when the central curve is not geodesic. -/
+theorem hasDerivAt_sq_speed_of_variation
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hp : γ t ∈ (chartAt H p).source)
+    (hz : extChartAt I p (γ t) ∈ interior (extChartAt I p).target)
+    (hu : UniqueDiffWithinAt ℝ s t)
+    (hV : MDifferentiableWithinAt 𝓘(ℝ) I.tangent
+      (fun u ↦ (⟨γ u, V u⟩ : TangentBundle I M)) s t)
+    (hA : MDifferentiableWithinAt 𝓘(ℝ) I.tangent
+      (fun u ↦ (⟨γ u, A u⟩ : TangentBundle I M)) s t)
+    {Z U : ℝ → E × E} (hZ : ∀ᶠ r in 𝓝 (0 : ℝ), HasDerivAt Z (U r) r) :
+    let e := trivializationAt E (TangentSpace I) p
+    let x := extChartAt I p ∘ γ
+    let v := fun u ↦ e.continuousLinearMapAt ℝ (γ u) (V u)
+    let w := fun u ↦ e.continuousLinearMapAt ℝ (γ u) (A u) -
+      cov.connectionCoeff p (x u) (v u) (v u)
+    let T := (velocityWithin I γ s t).2
+    let f := fun r ↦ metricInChart I p (Z r).1 (Z r).2 (Z r).2
+    Z 0 = (x t, derivWithin x s t) → U 0 = (v t, derivWithin v s t) →
+    HasDerivAt U (w t, derivWithin w s t) 0 →
+    HasDerivAt f (2 * pseudoInner ℝ (cov.covDerivWithin γ s V t) T) 0 ∧
+      HasDerivAt (deriv f) (2 * (cov.indexFormIntegrand γ s V V t +
+        pseudoInner ℝ (cov.covDerivWithin γ s A t) T)) 0 := by
+  intro e x v w T f hz₀ hv₀ hU
+  let g := metricInChart I p
+  let a := fun u ↦ e.continuousLinearMapAt ℝ (γ u) (A u)
+  have he : γ t ∈ e.baseSet := by simpa [e] using hp
+  have hγ : MDifferentiableWithinAt 𝓘(ℝ) I γ s t :=
+    (Trivialization.mdifferentiableWithinAt_totalSpace_iff_trivializationAt.mp hV).1
+  have hx : DifferentiableWithinAt ℝ x s t :=
+    mdifferentiableWithinAt_iff_differentiableWithinAt.mp
+      ((mdifferentiableAt_extChartAt hp).comp_mdifferentiableWithinAt t hγ)
+  have hv : DifferentiableWithinAt ℝ v s t :=
+    mdifferentiableWithinAt_iff_differentiableWithinAt.mp
+      (e.mdifferentiableWithinAt_continuousLinearMapAt he hV)
+  have ha : DifferentiableWithinAt ℝ a s t :=
+    mdifferentiableWithinAt_iff_differentiableWithinAt.mp
+      (e.mdifferentiableWithinAt_continuousLinearMapAt he hA)
+  have htar : (extChartAt I p).target ∈ 𝓝 (x t) := mem_interior_iff_mem_nhds.mp hz
+  have hg : ContDiffAt ℝ 2 g (x t) :=
+    (contDiffOn_metricInChart_of_contMDiffVectorBundle p).contDiffAt htar
+  have hs : ∀ᶠ y in 𝓝 (x t), ∀ u v, g y u v = g y v u := by
+    filter_upwards [htar] with y hy using metricInChart_comm hy
+  have hw : w =ᶠ[𝓝[s] t] fun u ↦ a u - christoffel g (x u) (v u) (v u) := by
+    filter_upwards [hx.continuousWithinAt.preimage_mem_nhdsWithin
+      (isOpen_interior.mem_nhds hz)] with u h
+    unfold w
+    rw [hcov.connectionCoeff_eq_christoffel_of_mem_interior (z := x u) (x₀ := p) h]
+  have hw₀ : w t = a t - christoffel g (x t) (v t) (v t) := by
+    unfold w
+    rw [hcov.connectionCoeff_eq_christoffel_of_mem_interior (z := x t) hz]
+  rw [hw.derivWithin_eq hw₀, hw₀] at hU
+  have h := PseudoRiemannian.hasDerivAt_sq_speed_of_variation hs
+    (isInvertible_metricInChart (mem_of_mem_nhds htar)) hg hu hx hv ha hZ hz₀ hv₀ hU
+  rw [hcov.indexFormIntegrand_eq_metricInChart hp hz hu hV,
+    inner_eq_metricInChart hp (cov.covDerivWithin γ s V t) T,
+    inner_eq_metricInChart hp (cov.covDerivWithin γ s A t) T,
+    hcov.continuousLinearMapAt_covDerivWithin_eq_christoffel hp hz hu hV,
+    hcov.continuousLinearMapAt_covDerivWithin_eq_christoffel hp hz hu hA]
+  dsimp only [T]
+  rw [continuousLinearMapAt_velocityWithin hp hγ hu]
+  exact h
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection
