@@ -267,10 +267,7 @@ theorem causalLE_diffeomorphOfIsOrthogonal_iff
     linarith [inner_mfderiv_diffeomorphOfIsOrthogonal_ambientTime_neg hf horth x]
   have hφψ (y : dS₂) : φ (φ.symm y) = y := φ.apply_symm_apply y
   let _ := negMetric (𝓡 2) dS₂
-  have hi (x : dS₂) (u w : TangentSpace (𝓡 2) x) :
-      pseudoInner ℝ (mfderiv (𝓡 2) (𝓡 2) φ x u) (mfderiv (𝓡 2) (𝓡 2) φ x w) =
-        pseudoInner ℝ u w :=
-    hg x u w
+  have hi (x : dS₂) : IsIsometricAt (𝓡 2) (𝓡 2) φ x := hg x
   have hT (x : dS₂) : ambientTimeField x ∈ ambientTime.timecone x :=
     (isTimelike_ambientTimeField x).isFutureTimelike_self
   have hT' (x : dS₂) :

@@ -10,6 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LocalTime
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Map
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
 
 /-!
 # Time orientations and their cone structures
@@ -310,14 +311,13 @@ theorem mfderiv_mem_coneStructure_cone_iff {E' : Type*} [NormedAddCommGroup E'] 
     [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' 1 M']
     [∀ y : M', PseudoInnerProductSpace ℝ (TangentSpace I' y)] [IsLorentzian I' M']
     (o' : TimeOrientation I' M') {φ : M → M'}
-    (hφ : ∀ u w : TangentSpace I x,
-      pseudoInner ℝ (mfderiv I I' φ x u) (mfderiv I I' φ x w) = pseudoInner ℝ u w)
-    (ht : t ∈ o.timecone x) (ht' : mfderiv I I' φ x t ∈ o'.timecone (φ x)) :
+    (hφ : IsIsometricAt I I' φ x) (ht : t ∈ o.timecone x) (ht' : mfderiv I I' φ x t ∈ o'.timecone (φ x)) :
     (mfderiv I I' φ x v ∈ o'.coneStructure.cone (φ x) ↔ v ∈ o.coneStructure.cone x) ∧
       (mfderiv I I' φ x v ∈ o'.timecone (φ x) ↔ v ∈ o.timecone x) := by
   rw [o'.mem_coneStructure_cone_iff ht', o.mem_coneStructure_cone_iff ht,
     o'.timecone_eq_of_mem ht', o.timecone_eq_of_mem ht]
-  simp only [mem_ofPred_eq, IsFutureCausal, IsFutureTimelike, IsCausal, IsTimelike, hφ]
+  simp only [mem_ofPred_eq, IsFutureCausal, IsFutureTimelike, IsCausal, IsTimelike,
+    isIsometricAt_iff.1 hφ]
   refine ⟨⟨fun ⟨⟨h₁, _⟩, h₂⟩ ↦ ⟨⟨h₁, fun h0 ↦ ?_⟩, h₂⟩, fun ⟨⟨h₁, _⟩, h₂⟩ ↦
     ⟨⟨h₁, fun h0 ↦ ?_⟩, h₂⟩⟩, trivial⟩
   · rw [h0, pseudoInner_zero_left] at h₂
