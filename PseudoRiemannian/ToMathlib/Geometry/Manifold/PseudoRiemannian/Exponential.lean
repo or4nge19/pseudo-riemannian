@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicVariation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricPullbackWithin
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 
 /-!
 # The Gauss lemma
@@ -41,15 +42,21 @@ coordinate calculus of normal coordinates and of space forms.
 
 * `CovariantDerivative.IsPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn`: the
   speed of a geodesic is constant, within closed intervals.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.pseudoInner_velocityWithin_variation_eq`:
-  along a variation through geodesics, `⟪T, J⟫` grows linearly, at half the rate of the energy.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.inner_mfderivWithin_expAt_radial`: the **Gauss
-  lemma** (O'Neill, Lemma 5.1) on the domain of `exp_p`, within it;
-  `CovariantDerivative.IsPseudoLeviCivitaConnection.inner_mfderiv_expAt_radial` at its interior
-  points; `PseudoRiemannian.inner_mfderivWithin_expAt_radial`,
-  `PseudoRiemannian.inner_mfderiv_expAt_radial` for the exponential map of the metric;
-  `CovariantDerivative.IsPseudoLeviCivitaConnection.exists_inner_mfderiv_exp` on a ball, without
-  boundary.
+
+In `CovariantDerivative.IsPseudoLeviCivitaConnection`:
+* `hasDerivWithinAt_pseudoInner_velocityWithin_variation`,
+  `pseudoInner_velocityWithin_variation_eq`: along a variation through geodesics, `⟪T, J⟫` grows
+  linearly, at half the rate of the energy.
+* `inner_mfderivWithin_expAt_radial_of_hasDerivWithinAt`: the **Gauss lemma** (O'Neill, Lemma 5.1)
+  on the domain of `exp_p`, within it, along any `C¹` curve of initial vectors;
+  `inner_mfderivWithin_expAt_radial` along the directions into which the domain extends;
+  `inner_mfderiv_expAt_radial` at its interior points; `exists_inner_mfderiv_exp` on a ball,
+  without boundary.
+
+Elsewhere:
+* `PseudoRiemannian.inner_mfderivWithin_expAt_radial`,
+  `PseudoRiemannian.inner_mfderiv_expAt_radial`: the Gauss lemma for the exponential map of the
+  metric.
 * `PseudoRiemannian.hasDerivAt_apply_apply`,
   `PseudoRiemannian.fderiv_apply_eq_apply_christoffel_add`,
   `PseudoRiemannian.hasDerivAt_apply_apply_christoffel`: metric compatibility of the Christoffel
@@ -282,7 +289,7 @@ section Gauss
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -291,7 +298,10 @@ namespace CovariantDerivative
 
 public section
 
-omit [T2Space M] in
+section Speed
+
+variable [IsManifold I 2 M]
+
 /-- **The speed of a geodesic is constant** within a closed interval, for a metric connection:
 along an integral curve `c` of the spray on `[a, b]`, `⟪c t, c t⟫ = ⟪c a, c a⟫`, in every signature
 and with the curve allowed to run along the boundary. -/
@@ -318,17 +328,68 @@ theorem IsPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn
     (hcd u (Ico_subset_Icc_self hu)), hD u (Ico_subset_Icc_self hu), pseudoInner_zero_left,
     pseudoInner_zero_right, add_zero]
 
-variable [ContMDiffCovariantDerivative cov 1]
+end Speed
+
+variable [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
+
+/-- **The pairing of the velocity with the variation field has half the derivative of the energy**
+along a variation through geodesics of a Levi-Civita connection (the computation of O'Neill,
+Lemma 5.1): let `Φ s`, for `s` near `s₀` in a parameter set `A` with unique derivatives at `s₀`, be
+integral curves of the spray on `[a, b]`, `a < b`, differentiable within `A` in `s` at `s₀`, with
+projections `x(s, τ)`. Along `x(s₀, ·)`, `τ ↦ ⟪T(τ), J(τ)⟫` has derivative `ε'(s₀) / 2` within
+`[a, b]`, where `T = x_τ`, `J = x_s`, and `ε(s) = ⟪T(a), T(a)⟫` along `x(·, a)` is the energy of
+the geodesic `x(s, ·)`, `ε'` its derivative within `A`. -/
+theorem IsPseudoLeviCivitaConnection.hasDerivWithinAt_pseudoInner_velocityWithin_variation
+    (hcov : cov.IsPseudoLeviCivitaConnection) {Φ : ℝ → ℝ → TangentBundle I M} {A : Set ℝ}
+    {s₀ a b : ℝ} (hs₀ : s₀ ∈ A) (hA : UniqueDiffWithinAt ℝ A s₀)
+    (hΦ : ∀ᶠ s in 𝓝[A] s₀, IsMIntegralCurveOn (Φ s) cov.geodesicSpray (Icc a b))
+    (hd : ∀ τ ∈ Icc a b, MDifferentiableWithinAt 𝓘(ℝ) I.tangent (fun s ↦ Φ s τ) A s₀)
+    (hab : a < b) {τ : ℝ} (hτ : τ ∈ Icc a b) :
+    HasDerivWithinAt
+      (fun τ ↦ pseudoInner ℝ (Φ s₀ τ).2 (velocityWithin I (fun s ↦ (Φ s τ).proj) A s₀).2)
+      (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2) (Icc a b) τ := by
+  have hU : UniqueDiffOn ℝ (Icc a b) := uniqueDiffOn_Icc hab
+  have hΦ₀ : IsMIntegralCurveOn (Φ s₀) cov.geodesicSpray (Icc a b) := hΦ.self_of_nhdsWithin hs₀
+  have hacc := (isGeodesicOn_iff_accelerationWithin_eq_zero.1 (hΦ₀.isGeodesicOn_proj hU)).2
+  have hTd : MDifferentiableWithinAt 𝓘(ℝ) I.tangent (Φ s₀) (Icc a b) τ :=
+    (hΦ₀ τ hτ).mdifferentiableWithinAt
+  have hJd := cov.mdifferentiableWithinAt_velocityWithin_variation hs₀ hA hΦ hd hτ
+  have hfd := mdifferentiableWithinAt_iff_differentiableWithinAt.1 (hTd.pseudoInner_bundle hJd)
+  -- metric compatibility along the geodesic, where `D_t T = 0` and `D_t J = D_s T`
+  have h1 := hcov.isPseudoMetricCompatible.derivWithin_inner_covDerivWithin
+    (γ := fun u ↦ (Φ s₀ u).proj) (σ := fun u ↦ (Φ s₀ u).2)
+    (τ := fun u ↦ mfderivWithin 𝓘(ℝ) I (fun s ↦ (Φ s u).proj) A s₀
+      ((NormedSpace.fromTangentSpace (𝕜 := ℝ) s₀).symm 1)) (hU τ hτ) hTd hJd
+  have hDT : cov.covDerivWithin (fun u ↦ (Φ s₀ u).proj) (Icc a b) (fun u ↦ (Φ s₀ u).2) τ = 0 :=
+    (cov.covDerivWithin_congr_of_mem (fun w hw ↦ by rw [hΦ₀.velocityWithin_proj_eq hw (hU w hw)])
+      hτ).trans (hacc τ hτ)
+  rw [hDT, pseudoInner_zero_left, zero_add,
+    covDerivWithin_variation_eq hcov.torsion hs₀ hA hΦ hd hab hτ] at h1
+  -- metric compatibility along the transverse curve, where the speed is the energy
+  have h2 := hcov.isPseudoMetricCompatible.derivWithin_inner_covDerivWithin
+    (γ := fun s ↦ (Φ s τ).proj) (σ := fun s ↦ (Φ s τ).2) (τ := fun s ↦ (Φ s τ).2)
+    hA (hd τ hτ) (hd τ hτ)
+  have hev : (fun s ↦ pseudoInner ℝ (Φ s τ).2 (Φ s τ).2) =ᶠ[𝓝[A] s₀]
+      fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2 :=
+    hΦ.mono fun s hs ↦
+      hcov.isPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn hs hτ
+  rw [hev.derivWithin_eq
+      (hcov.isPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn hΦ₀ hτ),
+    real_pseudoInner_comm (Φ s₀ τ).2
+      (cov.covDerivWithin (fun s ↦ (Φ s τ).proj) A (fun s ↦ (Φ s τ).2) s₀)] at h2
+  refine hfd.hasDerivWithinAt.congr_deriv ?_
+  rw [h1, h2]
+  ring
 
 /-- **The pairing of the velocity with the variation field grows linearly** along a variation
 through geodesics of a Levi-Civita connection (the computation of O'Neill, Lemma 5.1): let `Φ s`,
 for `s` near `s₀` in a parameter set `A` with unique derivatives at `s₀`, be integral curves of the
 spray on `[a, b]`, differentiable within `A` in `s` at `s₀`, with projections `x(s, τ)`. Then for
-`t ∈ [a, b]`, with `T = x_t` and `J = x_s` along `x(s₀, ·)`,
-`⟪T(t), J(t)⟫ = ⟪T(a), J(a)⟫ + (t - a) ε'(s₀) / 2`, where `ε(s) = ⟪T(a), T(a)⟫` along `x(·, a)` is
-the energy of the geodesic `x(s, ·)` and `ε'` its derivative within `A`. The connection is `C¹`,
-of any signature; the base points of the geodesics may vary, and the geodesics may run along the
-boundary. -/
+`t ∈ [a, b]`, with `J = x_s` along `x(s₀, ·)`,
+`⟪Φ s₀ t, J(t)⟫ = ⟪Φ s₀ a, J(a)⟫ + (t - a) ε'(s₀) / 2`, where `ε(s) = ⟪Φ s a, Φ s a⟫` is the energy
+of the geodesic `x(s, ·)` and `ε'` its derivative within `A`; for `a < b`, `Φ s₀ τ` is the velocity
+`T = x_τ`. The connection is `C¹`, of any signature; the base points of the geodesics may vary,
+and the geodesics may run along the boundary. -/
 theorem IsPseudoLeviCivitaConnection.pseudoInner_velocityWithin_variation_eq
     (hcov : cov.IsPseudoLeviCivitaConnection) {Φ : ℝ → ℝ → TangentBundle I M} {A : Set ℝ}
     {s₀ a b : ℝ} (hs₀ : s₀ ∈ A) (hA : UniqueDiffWithinAt ℝ A s₀)
@@ -341,69 +402,128 @@ theorem IsPseudoLeviCivitaConnection.pseudoInner_velocityWithin_variation_eq
   rcases eq_or_lt_of_le (ht.1.trans ht.2) with hab | hab
   · rw [le_antisymm (ht.2.trans_eq hab.symm) ht.1, sub_self, zero_div, zero_mul, add_zero]
   have hU : UniqueDiffOn ℝ (Icc a b) := uniqueDiffOn_Icc hab
-  have hΦ₀ : IsMIntegralCurveOn (Φ s₀) cov.geodesicSpray (Icc a b) := hΦ.self_of_nhdsWithin hs₀
-  have hacc := (isGeodesicOn_iff_accelerationWithin_eq_zero.1 (hΦ₀.isGeodesicOn_proj hU)).2
-  -- the derivative of `⟪T, J⟫` along the geodesic is half the derivative of the energy
-  have hkey (τ : ℝ) (hτ : τ ∈ Icc a b) : HasDerivWithinAt
-      (fun τ ↦ pseudoInner ℝ (Φ s₀ τ).2 (mfderivWithin 𝓘(ℝ) I (fun s ↦ (Φ s τ).proj) A s₀
-        ((NormedSpace.fromTangentSpace (𝕜 := ℝ) s₀).symm 1)))
-      (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2) (Icc a b) τ := by
-    have hTd : MDifferentiableWithinAt 𝓘(ℝ) I.tangent (Φ s₀) (Icc a b) τ :=
-      (hΦ₀ τ hτ).mdifferentiableWithinAt
-    have hJd := cov.mdifferentiableWithinAt_velocityWithin_variation hs₀ hA hΦ hd hτ
-    have hfd := mdifferentiableWithinAt_iff_differentiableWithinAt.1 (hTd.pseudoInner_bundle hJd)
-    -- metric compatibility along the geodesic, where `D_t T = 0` and `D_t J = D_s T`
-    have h1 := hcov.isPseudoMetricCompatible.derivWithin_inner_covDerivWithin
-      (γ := fun u ↦ (Φ s₀ u).proj) (σ := fun u ↦ (Φ s₀ u).2)
-      (τ := fun u ↦ mfderivWithin 𝓘(ℝ) I (fun s ↦ (Φ s u).proj) A s₀
-        ((NormedSpace.fromTangentSpace (𝕜 := ℝ) s₀).symm 1)) (hU τ hτ) hTd hJd
-    have hDT : cov.covDerivWithin (fun u ↦ (Φ s₀ u).proj) (Icc a b) (fun u ↦ (Φ s₀ u).2) τ = 0 :=
-      (cov.covDerivWithin_congr_of_mem (fun w hw ↦ by rw [hΦ₀.velocityWithin_proj_eq hw (hU w hw)])
-        hτ).trans (hacc τ hτ)
-    rw [hDT, pseudoInner_zero_left, zero_add,
-      covDerivWithin_variation_eq hcov.torsion hs₀ hA hΦ hd hab hτ] at h1
-    -- metric compatibility along the transverse curve, where the speed is the energy
-    have h2 := hcov.isPseudoMetricCompatible.derivWithin_inner_covDerivWithin
-      (γ := fun s ↦ (Φ s τ).proj) (σ := fun s ↦ (Φ s τ).2) (τ := fun s ↦ (Φ s τ).2)
-      hA (hd τ hτ) (hd τ hτ)
-    have hev : (fun s ↦ pseudoInner ℝ (Φ s τ).2 (Φ s τ).2) =ᶠ[𝓝[A] s₀]
-        fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2 :=
-      hΦ.mono fun s hs ↦
-        hcov.isPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn hs hτ
-    rw [hev.derivWithin_eq
-        (hcov.isPseudoMetricCompatible.pseudoInner_snd_eq_of_isMIntegralCurveOn hΦ₀ hτ),
-      real_pseudoInner_comm (Φ s₀ τ).2
-        (cov.covDerivWithin (fun s ↦ (Φ s τ).proj) A (fun s ↦ (Φ s τ).2) s₀)] at h2
-    refine hfd.hasDerivWithinAt.congr_deriv ?_
-    rw [h1, h2]
-    ring
-  -- integrate
   have hg (τ : ℝ) (hτ : τ ∈ Icc a b) : HasDerivWithinAt
-      (fun τ ↦ pseudoInner ℝ (Φ s₀ τ).2 (mfderivWithin 𝓘(ℝ) I (fun s ↦ (Φ s τ).proj) A s₀
-        ((NormedSpace.fromTangentSpace (𝕜 := ℝ) s₀).symm 1)) -
+      (fun τ ↦ pseudoInner ℝ (Φ s₀ τ).2 (velocityWithin I (fun s ↦ (Φ s τ).proj) A s₀).2 -
         (τ - a) * (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2))
       0 (Icc a b) τ := by
-    have h := (hkey τ hτ).sub (((hasDerivWithinAt_id τ (Icc a b)).sub_const a).mul_const
-      (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2))
+    have h := (hcov.hasDerivWithinAt_pseudoInner_velocityWithin_variation hs₀ hA hΦ hd hab
+      hτ).sub (((hasDerivWithinAt_id τ (Icc a b)).sub_const a).mul_const
+        (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2))
     rwa [one_mul, sub_self] at h
   have hc := constant_of_derivWithin_zero (fun τ hτ ↦ (hg τ hτ).differentiableWithinAt)
     (fun τ hτ ↦ (hg τ (Ico_subset_Icc_self hτ)).derivWithin (hU τ (Ico_subset_Icc_self hτ))) t ht
   rw [sub_self, zero_mul, sub_zero] at hc
-  have hc' : pseudoInner ℝ (Φ s₀ t).2 (velocityWithin I (fun s ↦ (Φ s t).proj) A s₀).2 -
-      (t - a) * (derivWithin (fun s ↦ pseudoInner ℝ (Φ s a).2 (Φ s a).2) A s₀ / 2) =
-      pseudoInner ℝ (Φ s₀ a).2 (velocityWithin I (fun s ↦ (Φ s a).proj) A s₀).2 := hc
-  linear_combination hc'
+  linear_combination hc
+
+/-- **The Gauss lemma along a curve of initial vectors** (O'Neill, Lemma 5.1, in the form used for
+his Lemma 5.34): for a Levi-Civita connection and a curve `β` of class `C¹` within a parameter set
+`A`, with values in the domain `𝒟_p` of `exp_p`, `β s₀ = v` and derivative `w` within `A` at `s₀`,
+the derivative of `exp_p` within `𝒟_p` at `v` satisfies `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`.
+
+The vector `v` may be conjugate to `0`, and `exp_p` need not be injective near `v`: no normal
+neighbourhood enters. At a point of the boundary of `𝒟_p`, where the radial geodesic runs into the
+boundary of `M`, the derivatives are taken within `𝒟_p`, and `A` may be one-sided, as at the
+breaks of a broken curve. Beats O'Neill (smooth metrics, no boundary) and TauCeti (`C^∞`
+Riemannian, no boundary) by holding in every signature, for a `C¹` Levi-Civita connection, on
+manifolds with corners, on all of `𝒟_p`. -/
+theorem IsPseudoLeviCivitaConnection.inner_mfderivWithin_expAt_radial_of_hasDerivWithinAt
+    (hcov : cov.IsPseudoLeviCivitaConnection) {p : M} {v w : TangentSpace I p} {β : ℝ → E}
+    {A : Set ℝ} {s₀ : ℝ} (hs₀ : s₀ ∈ A) (hA : UniqueDiffWithinAt ℝ A s₀)
+    (hβ : ContDiffWithinAt ℝ 1 β A s₀) (hβA : MapsTo β A (cov.expDomainAt p))
+    (hβv : β s₀ = v) (hβw : HasDerivWithinAt β w A s₀) :
+    pseudoInner ℝ
+      (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v v)
+      (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v w) =
+      pseudoInner ℝ v w := by
+  subst hβv
+  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
+  have : IsManifold I ((1 : ℕ∞) + 2) M := by norm_num; infer_instance
+  have : IsManifold I.tangent ((1 : ℕ∞) : ℕ∞ω) (TangentBundle I M) := by
+    norm_num
+    infer_instance
+  have hS := cov.contMDiff_geodesicSpray_one
+  have hvD : β s₀ ∈ cov.expDomainAt p := hβA hs₀
+  have hexp : MDifferentiableWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u)
+      (cov.expDomainAt p) (β s₀) :=
+    (cov.contMDiffWithinAt_expAt (n := 1) le_rfl hvD).mdifferentiableWithinAt one_ne_zero
+  have hdom (s : ℝ) (hs : s ∈ A) :
+      Icc 0 1 ⊆ cov.geodesicDomain (⟨p, β s⟩ : TangentBundle I M) :=
+    (cov.ordConnected_geodesicDomain _).out (cov.zero_mem_geodesicDomain _) (hβA hs)
+  -- the variation `(s, τ) ↦ γ_{β s}(τ)` through geodesics on `[0, 1]`, `s ∈ A`
+  have hξ : ContMDiffWithinAt 𝓘(ℝ) I.tangent 1
+      (fun s : ℝ ↦ (⟨p, β s⟩ : TangentBundle I M)) A s₀ :=
+    (Bundle.contMDiffAt_fiberInclusion_tangentBundle p (β s₀)).comp_contMDiffWithinAt s₀
+      (contMDiffWithinAt_iff_contDiffWithinAt.2 hβ)
+  have hΦ : ∀ᶠ s in 𝓝[A] s₀, IsMIntegralCurveOn
+      (maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M))
+      cov.geodesicSpray (Icc 0 1) :=
+    eventually_nhdsWithin_of_forall fun s hs ↦
+      (isMIntegralCurveOn_maximalIntegralCurve hS _).mono (hdom s hs)
+  have hd (τ : ℝ) (hτ : τ ∈ Icc (0 : ℝ) 1) : MDifferentiableWithinAt 𝓘(ℝ) I.tangent
+      (fun s : ℝ ↦ maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M) τ)
+      A s₀ :=
+    (hξ.maximalIntegralCurve (n := 1) le_rfl hS hs₀
+      (eventually_nhdsWithin_of_forall fun s hs ↦ hdom s hs hτ)).mdifferentiableWithinAt
+        one_ne_zero
+  have hcore := hcov.pseudoInner_velocityWithin_variation_eq
+    (Φ := fun s ↦ maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M))
+    hs₀ hA hΦ hd (t := 1) ⟨zero_le_one, le_rfl⟩
+  -- at time `0` the variation field vanishes and the energy is `⟪β s, β s⟫`
+  have hJ0 : pseudoInner ℝ
+      (maximalIntegralCurve cov.geodesicSpray (⟨p, β s₀⟩ : TangentBundle I M) 0).2
+      (velocityWithin I (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
+        (⟨p, β s⟩ : TangentBundle I M) 0).proj) A s₀).2 = 0 := by
+    have h : (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
+        (⟨p, β s⟩ : TangentBundle I M) 0).proj) = fun _ ↦ p :=
+      funext fun _ ↦ congrArg Bundle.TotalSpace.proj (maximalIntegralCurve_zero _ _)
+    rw [h, velocityWithin, mfderivWithin_const]
+    exact pseudoInner_zero_right _
+  have hE : derivWithin (fun s : ℝ ↦ pseudoInner ℝ
+      (maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M) 0).2
+      (maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M) 0).2) A s₀ =
+      2 * pseudoInner ℝ w (β s₀) := by
+    -- metric compatibility along the constant curve at `p`, where `D_s β = β'`
+    have hfun : (fun s : ℝ ↦ pseudoInner ℝ
+        (maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M) 0).2
+        (maximalIntegralCurve cov.geodesicSpray (⟨p, β s⟩ : TangentBundle I M) 0).2) =
+        fun s : ℝ ↦ pseudoInner ℝ ((⟨p, β s⟩ : TangentBundle I M).2)
+          ((⟨p, β s⟩ : TangentBundle I M).2) :=
+      funext fun s ↦ by rw [maximalIntegralCurve_zero]
+    have hσ : MDifferentiableWithinAt 𝓘(ℝ) (I.prod 𝓘(ℝ, E)) (fun s ↦ (⟨(fun _ : ℝ ↦ p) s,
+        (⟨p, β s⟩ : TangentBundle I M).2⟩ : TangentBundle I M)) A s₀ :=
+      hξ.mdifferentiableWithinAt one_ne_zero
+    have h := hcov.isPseudoMetricCompatible.derivWithin_inner_covDerivWithin
+      (γ := fun _ : ℝ ↦ p) (σ := fun s ↦ (⟨p, β s⟩ : TangentBundle I M).2)
+      (τ := fun s ↦ (⟨p, β s⟩ : TangentBundle I M).2) hA hσ hσ
+    have hD : cov.covDerivWithin (fun _ : ℝ ↦ p) A
+        (fun s ↦ (⟨p, β s⟩ : TangentBundle I M).2) s₀ = w := by
+      rw [covDerivWithin_def, pullbackWithin_eq_localConnectionForm, add_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, mfderivWithin_const,
+        zero_apply, map_zero, add_zero,
+        TangentBundle.continuousLinearMapAt_trivializationAt_self,
+        TangentBundle.symmL_trivializationAt_self, mvfderivWithin_eq_fderivWithin]
+      exact hβw.derivWithin hA
+    rw [hfun]
+    exact h.trans (by rw [hD, real_pseudoInner_comm w (β s₀)]; ring)
+  rw [hJ0, zero_add, hE] at hcore
+  -- at time `1` the velocity and the variation field are the derivatives of `exp_p`
+  have hJ1 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) (β s₀) w =
+      (velocityWithin I (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
+        (⟨p, β s⟩ : TangentBundle I M) 1).proj) A s₀).2 := by
+    have hl : HasMFDerivWithinAt 𝓘(ℝ) 𝓘(ℝ, E) β A s₀ ((1 : ℝ →L[ℝ] ℝ).smulRight w) :=
+      hasMFDerivWithinAt_iff_hasFDerivWithinAt.2 hβw.hasFDerivWithinAt
+    have h2 := DFunLike.congr_fun ((hexp.hasMFDerivWithinAt.comp s₀ hl hβA).mfderivWithin
+      hA.uniqueMDiffWithinAt) ((NormedSpace.fromTangentSpace (𝕜 := ℝ) s₀).symm 1)
+    exact (congrArg (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
+      (β s₀)) (one_smul ℝ w).symm).trans h2.symm
+  rw [cov.mfderivWithin_expAt_apply_self hvD, hJ1]
+  exact hcore.trans (by rw [real_pseudoInner_comm w (β s₀)]; ring)
 
 /-- **The Gauss lemma** (O'Neill, Lemma 5.1) on the domain `𝒟_p` of the exponential map, within
 `𝒟_p`: for a Levi-Civita connection and every `v ∈ 𝒟_p`, the derivative of `exp_p` within `𝒟_p`
 at `v` preserves the pairing of the radial direction with every direction `w` along which `𝒟_p`
-extends from `v`, `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`.
-
-The vector `v` may be conjugate to `0`, and `exp_p` need not be injective near `v`: no normal
-neighbourhood enters. At a point of the boundary of `𝒟_p`, where the radial geodesic runs into
-the boundary of `M`, the derivatives are taken within `𝒟_p`. Beats O'Neill (smooth metrics, no
-boundary) and TauCeti (`C^∞` Riemannian, no boundary) by holding in every signature, for a `C¹`
-Levi-Civita connection, on manifolds with corners, on all of `𝒟_p`. -/
+extends from `v`, `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫`, conjugate vectors and corners
+included. -/
 theorem IsPseudoLeviCivitaConnection.inner_mfderivWithin_expAt_radial
     (hcov : cov.IsPseudoLeviCivitaConnection) {p : M} {v w : TangentSpace I p}
     (hw : ∀ᶠ s in 𝓝[≥] (0 : ℝ), v + s • w ∈ cov.expDomainAt p) :
@@ -411,133 +531,16 @@ theorem IsPseudoLeviCivitaConnection.inner_mfderivWithin_expAt_radial
       (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v v)
       (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v w) =
       pseudoInner ℝ v w := by
-  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  have : IsManifold I ((1 : ℕ∞) + 2) M := by norm_num; infer_instance
-  have : IsManifold I.tangent ((1 : ℕ∞) : ℕ∞ω) (TangentBundle I M) := by
-    norm_num
-    infer_instance
-  have hS := cov.contMDiff_geodesicSpray_one
-  -- `v` and `w` as vectors of the model space
   let v₀ : E := v
   let w₀ : E := w
-  -- a one-sided interval of parameters along which `v + s w` stays in the domain
   obtain ⟨ε, hε, hεD⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 hw
   have hs₀ : (0 : ℝ) ∈ Ico 0 ε := left_mem_Ico.2 hε
-  have hA : UniqueDiffWithinAt ℝ (Ico 0 ε) 0 := uniqueDiffOn_Ico 0 ε 0 hs₀
-  have hvD : v ∈ cov.expDomainAt p := by simpa using hεD hs₀
-  have hexp : MDifferentiableWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u)
-      (cov.expDomainAt p) v₀ :=
-    (cov.contMDiffWithinAt_expAt (n := 1) le_rfl hvD).mdifferentiableWithinAt one_ne_zero
-  have hdom (s : ℝ) (hs : s ∈ Ico 0 ε) :
-      Icc 0 1 ⊆ cov.geodesicDomain (⟨p, v + s • w⟩ : TangentBundle I M) :=
-    (cov.ordConnected_geodesicDomain _).out (cov.zero_mem_geodesicDomain _) (hεD hs)
-  -- the variation `(s, τ) ↦ γ_{v + s w}(τ)` through geodesics on `[0, 1]`, `s ∈ [0, ε)`
-  have hξ : ContMDiffAt 𝓘(ℝ) I.tangent 1
-      (fun s : ℝ ↦ (⟨p, v₀ + s • w₀⟩ : TangentBundle I M)) 0 :=
-    (TangentBundle.contMDiff_mk p).contMDiffAt.comp (0 : ℝ)
-      (contMDiffAt_iff_contDiffAt.2 (contDiffAt_const.add (contDiffAt_id.smul contDiffAt_const)))
-  have hΦ : ∀ᶠ s in 𝓝[Ico 0 ε] (0 : ℝ), IsMIntegralCurveOn
-      (maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M))
-      cov.geodesicSpray (Icc 0 1) :=
-    eventually_nhdsWithin_of_forall fun s hs ↦
-      (isMIntegralCurveOn_maximalIntegralCurve hS _).mono (hdom s hs)
-  have hd (τ : ℝ) (hτ : τ ∈ Icc (0 : ℝ) 1) : MDifferentiableWithinAt 𝓘(ℝ) I.tangent
-      (fun s : ℝ ↦ maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M) τ)
-      (Ico 0 ε) 0 :=
-    (hξ.contMDiffWithinAt.maximalIntegralCurve (n := 1) le_rfl hS hs₀
-      (eventually_nhdsWithin_of_forall fun s hs ↦ hdom s hs hτ)).mdifferentiableWithinAt
-        one_ne_zero
-  have hcore := hcov.pseudoInner_velocityWithin_variation_eq
-    (Φ := fun s ↦ maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M))
-    hs₀ hA hΦ hd (t := 1) ⟨zero_le_one, le_rfl⟩
-  -- at time `0` the variation field vanishes and the energy is `⟪v + s w, v + s w⟫`
-  have hJ0 : pseudoInner ℝ
-      (maximalIntegralCurve cov.geodesicSpray (⟨p, v + (0 : ℝ) • w⟩ : TangentBundle I M) 0).2
-      (velocityWithin I (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
-        (⟨p, v + s • w⟩ : TangentBundle I M) 0).proj) (Ico 0 ε) 0).2 = 0 := by
-    have h : (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
-        (⟨p, v + s • w⟩ : TangentBundle I M) 0).proj) = fun _ ↦ p :=
-      funext fun _ ↦ congrArg Bundle.TotalSpace.proj (maximalIntegralCurve_zero _ _)
-    rw [h, velocityWithin, mfderivWithin_const]
-    exact pseudoInner_zero_right _
-  have hE : derivWithin (fun s : ℝ ↦ pseudoInner ℝ
-      (maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M) 0).2
-      (maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M) 0).2)
-      (Ico 0 ε) 0 = 2 * pseudoInner ℝ v w := by
-    have hfun : (fun s : ℝ ↦ pseudoInner ℝ
-        (maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M) 0).2
-        (maximalIntegralCurve cov.geodesicSpray (⟨p, v + s • w⟩ : TangentBundle I M) 0).2) =
-        fun s : ℝ ↦ pseudoInner ℝ v v + s * (2 * pseudoInner ℝ v w) +
-          s ^ 2 * pseudoInner ℝ w w := by
-      funext s
-      rw [maximalIntegralCurve_zero]
-      dsimp only
-      simp only [pseudoInner_add_left, pseudoInner_add_right, real_pseudoInner_smul_left,
-        pseudoInner_smul_right]
-      rw [real_pseudoInner_comm v w]
-      ring
-    have h := ((hasDerivAt_const (0 : ℝ) (pseudoInner ℝ v v)).add
-      ((hasDerivAt_id (0 : ℝ)).mul_const (2 * pseudoInner ℝ v w))).add
-      ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (pseudoInner ℝ w w))
-    rw [hfun]
-    exact (h.hasDerivWithinAt.derivWithin hA).trans (by simp)
-  rw [hJ0, zero_add, hE, zero_smul, add_zero] at hcore
-  -- at time `1` the velocity and the variation field are the derivatives of `exp_p`
-  have hT1 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v v =
-      (maximalIntegralCurve cov.geodesicSpray (⟨p, v⟩ : TangentBundle I M) 1).2 := by
-    have h01 : Icc 0 1 ⊆ cov.geodesicDomain (⟨p, v⟩ : TangentBundle I M) :=
-      (cov.ordConnected_geodesicDomain _).out (cov.zero_mem_geodesicDomain _) hvD
-    have hU1 : UniqueMDiffWithinAt 𝓘(ℝ) (Icc (0 : ℝ) 1) 1 :=
-      (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩).uniqueMDiffWithinAt
-    have hc := ((isMIntegralCurveOn_maximalIntegralCurve hS (⟨p, v⟩ : TangentBundle I M)).mono
-      h01).hasMFDerivWithinAt_proj ⟨zero_le_one, le_rfl⟩
-    have hev : EqOn (fun τ ↦ (maximalIntegralCurve cov.geodesicSpray
-        (⟨p, v⟩ : TangentBundle I M) τ).proj)
-        ((fun u : E ↦ cov.expAt p u) ∘ fun τ : ℝ ↦ τ • v₀) (Icc 0 1) :=
-      fun τ hτ ↦ (cov.maximalGeodesic_eq_expAt (h01 hτ)).2
-    have hl : HasMFDerivWithinAt 𝓘(ℝ) 𝓘(ℝ, E) (fun τ : ℝ ↦ τ • v₀) (Icc 0 1) 1
-        ((1 : ℝ →L[ℝ] ℝ).smulRight ((1 : ℝ) • v₀)) :=
-      (hasMFDerivAt_iff_hasFDerivAt.2
-        ((hasDerivAt_id (1 : ℝ)).smul_const v₀).hasFDerivAt).hasMFDerivWithinAt
-    have hg : HasMFDerivWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
-        ((1 : ℝ) • v₀)
-        (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
-          ((1 : ℝ) • v₀)) := by
-      rw [one_smul]
-      exact hexp.hasMFDerivWithinAt
-    have hst : Icc (0 : ℝ) 1 ⊆ (fun τ : ℝ ↦ τ • v₀) ⁻¹' cov.expDomainAt p :=
-      fun τ hτ ↦ (cov.starConvex_expDomainAt p).smul_mem hvD hτ.1 hτ.2
-    have hcX := (hg.comp 1 hl hst).congr_of_eventuallyEq
-      (eventually_nhdsWithin_of_forall hev) (hev ⟨zero_le_one, le_rfl⟩)
-    have h2 := DFunLike.congr_fun ((hcX.mfderivWithin hU1).symm.trans (hc.mfderivWithin hU1))
-      ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : ℝ)).symm 1)
-    have h3 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v₀ v₀ =
-        mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) ((1 : ℝ) • v₀)
-          ((1 : ℝ) • (1 : ℝ) • v₀) := by
-      rw [one_smul, one_smul]
-    exact h3.trans (h2.trans (one_smul ℝ _))
-  have hJ1 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v w =
-      (velocityWithin I (fun s : ℝ ↦ (maximalIntegralCurve cov.geodesicSpray
-        (⟨p, v + s • w⟩ : TangentBundle I M) 1).proj) (Ico 0 ε) 0).2 := by
-    have hl : HasMFDerivWithinAt 𝓘(ℝ) 𝓘(ℝ, E) (fun s : ℝ ↦ v₀ + s • w₀) (Ico 0 ε) 0
-        ((1 : ℝ →L[ℝ] ℝ).smulRight ((1 : ℝ) • w₀)) :=
-      (hasMFDerivAt_iff_hasFDerivAt.2
-        (((hasDerivAt_id (0 : ℝ)).smul_const w₀).const_add v₀).hasFDerivAt).hasMFDerivWithinAt
-    have hg : HasMFDerivWithinAt 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
-        (v₀ + (0 : ℝ) • w₀)
-        (mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
-          (v₀ + (0 : ℝ) • w₀)) := by
-      rw [zero_smul, add_zero]
-      exact hexp.hasMFDerivWithinAt
-    have h2 := DFunLike.congr_fun ((hg.comp 0 hl fun _ hs ↦ hεD hs).mfderivWithin
-      hA.uniqueMDiffWithinAt) ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (0 : ℝ)).symm 1)
-    have h3 : mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p) v₀ w₀ =
-        mfderivWithin 𝓘(ℝ, E) I (fun u : E ↦ cov.expAt p u) (cov.expDomainAt p)
-          (v₀ + (0 : ℝ) • w₀) ((1 : ℝ) • (1 : ℝ) • w₀) := by
-      rw [zero_smul, add_zero, one_smul, one_smul]
-    exact h3.trans h2.symm
-  rw [hT1, hJ1]
-  exact hcore.trans (by ring)
+  exact hcov.inner_mfderivWithin_expAt_radial_of_hasDerivWithinAt (β := fun s ↦ v₀ + s • w₀)
+    hs₀ (uniqueDiffOn_Ico 0 ε 0 hs₀)
+    (contDiff_const.add (contDiff_id.smul contDiff_const)).contDiffWithinAt
+    (fun _ hs ↦ hεD hs) ((congrArg (v₀ + ·) (zero_smul ℝ w₀)).trans (add_zero v₀))
+    ((((hasDerivAt_id (0 : ℝ)).smul_const w₀).const_add v₀).hasDerivWithinAt.congr_deriv
+      (one_smul ℝ w₀))
 
 /-- **The Gauss lemma** (O'Neill, Lemma 5.1) at every interior point `v` of the domain of the
 exponential map: for a Levi-Civita connection, the differential of `exp_p` at `v` preserves the
@@ -797,8 +800,9 @@ open CovariantDerivative
 
 /-- **The Gauss lemma** (O'Neill, Lemma 5.1) for the exponential map of the metric, on its
 domain `𝒟_p`, within `𝒟_p`: `⟪d(exp_p)_v v, d(exp_p)_v w⟫ = ⟪v, w⟫` for every direction `w` along
-which `𝒟_p` extends from `v`, in every signature, corners included. The binder is the weakest that
-names the exponential map of the metric, a `C¹` Levi-Civita connection; an instance supplies it
+which `𝒟_p` extends from `v`, in every signature, corners included. The proof uses a `C¹`
+Levi-Civita connection; the instance
+`CovariantDerivative.instContMDiffCovariantDerivativePseudoLeviCivitaConnectionOne` supplies it
 for a `C²` metric on a `C³` manifold. -/
 theorem inner_mfderivWithin_expAt_radial {p : M} {v w : TangentSpace I p}
     (hw : ∀ᶠ s in 𝓝[≥] (0 : ℝ), v + s • w ∈ (pseudoLeviCivitaConnection I M).expDomainAt p) :
