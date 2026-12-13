@@ -247,7 +247,8 @@ theorem density_f (y : ℝ) (b : Fin 1 → ℝ) :
       ξ₀.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (fL y) *
         (ĩ y ξ₀).frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_fL]
   simp only [ĩ_ξ₀, hζ, frameSign_fin_one ξ₀ b, frameSign_ξ₀]
   by_cases hy : y ∈ Icc (0 : ℝ) 1
@@ -259,8 +260,7 @@ theorem density_f (y : ℝ) (b : Fin 1 → ℝ) :
 theorem lhs_ne_zero : Manifold.densityIntegral 𝓘(ℝ, ℝ)
     (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀) fun y ↦
       DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL (fun x ↦ η x (ĩ y ξ₀)) y) ≠ 0 := by
-  rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, ℝ)
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b) (x₀ := (0 : ℝ))
+  rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, ℝ) (x₀ := (0 : ℝ))
     (by rw [extChartAt_model_space_eq_id]; exact subset_univ _)]
   have hcd : Manifold.chartDensity 𝓘(ℝ, ℝ) (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ)
       (fun _ ↦ ξ₀) fun y ↦ DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL
@@ -304,13 +304,14 @@ theorem null_f₁ (y₀ : D × ℝ) : Measure.addHaar
 theorem density_f₁_eq_zero {y : D × ℝ} (hy : f₁ y ∉ K) :
     DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁) (fun y ↦
       DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ (fun x ↦ η x ζ₀) y) y = 0 := by
-  funext b
+  refine Module.Density.ext fun b ↦ ?_
   have key : DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁) (fun y ↦
       DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ (fun x ↦ η x ζ₀) y) y b =
       o₁.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (f₁ y) *
         ζ₀.frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ y (b 0))) := rfl
+            (mfderiv I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   refine key.trans ?_
   rw [indicator_of_notMem hy, zero_mul, zero_mul, mul_zero]
   rfl
@@ -325,9 +326,8 @@ theorem rhs_eq_zero : Manifold.densityIntegral I₁
     ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim, pairwiseDisjoint_empty, fun y₀ ↦
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (density_f₁_eq_zero h))) (null_f₁ y₀)⟩
-  rw [Manifold.densityIntegral_eq_tsum I₁
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp I₁ _ _ x L b)
-    ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩ hP]
+  rw [Manifold.densityIntegral_eq_tsum I₁ ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩
+    hP]
   simp
 
 theorem contMDiff_f₁ : ContMDiff I₁ 𝓘(ℝ, Fin 2 → ℝ) 1 f₁ := by
@@ -393,13 +393,14 @@ along which `f₁` does not move. -/
 theorem orientedDensity_f₁_eq_zero (y : D × ℝ) :
     DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁) (fun y ↦
       DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ (fun x ↦ η x ζ₀) y) y = 0 := by
-  funext b
+  refine Module.Density.ext fun b ↦ ?_
   have key : DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁) (fun y ↦
       DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ (fun x ↦ η x ζ₀) y) y b =
       o₁.frameSign b * ((K.indicator (fun _ ↦ (1 : ℝ)) (f₁ y) *
         ζ₀.frameSign ⇑(Pi.basisFun ℝ (Fin 2))) *
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-            (mfderiv I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ y (b 0))) := rfl
+            (mfderiv I₁ 𝓘(ℝ, Fin 2 → ℝ) f₁ y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   rw [key, proj_mfderiv_f₁, mul_zero, mul_zero]
   rfl
 
@@ -530,7 +531,8 @@ theorem density_fL (y : ℝ) (b : Fin 1 → ℝ) :
       (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL σ) y b =
       ξ₀.frameSign b * ((if fL y 1 ≤ 0 then φ (fL y 0) * ψ (fL y 1) else 0) *
         ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
-          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) := rfl
+          (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL y (b 0))) :=
+    (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans rfl
   have h1 : fL y 1 = 0 := by simp [fL]
   have h0 : fL y 0 = y := by simp [fL]
   have hψ : ψ 0 = 1 := ψ.one_of_mem_closedBall (Metric.mem_closedBall_self ψ.rIn_pos.le)
@@ -542,8 +544,7 @@ theorem density_fL (y : ℝ) (b : Fin 1 → ℝ) :
 theorem lhs_fL_ne_zero : Manifold.densityIntegral 𝓘(ℝ, ℝ)
     (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ) (fun _ ↦ ξ₀)
       (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL σ)) ≠ 0 := by
-  rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, ℝ)
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp 𝓘(ℝ, ℝ) _ _ x L b) (x₀ := (0 : ℝ))
+  rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, ℝ) (x₀ := (0 : ℝ))
     (by rw [extChartAt_model_space_eq_id]; exact subset_univ _)]
   have hcd : Manifold.chartDensity 𝓘(ℝ, ℝ) (DifferentialForm.orientedDensity 𝓘(ℝ, ℝ)
       (fun _ ↦ ξ₀) (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL σ)) 0 =
@@ -612,17 +613,17 @@ theorem hout_fsq (o : Orientation ℝ (Fin 2 → ℝ) (Fin (1 + 1))) :
 theorem rhs_fsq_eq_zero : Manifold.densityIntegral I₁ (DifferentialForm.orientedDensity I₁
     (fun _ ↦ o₁) (DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) fsq σ)) = 0 := by
   have h0 : ∀ y, fsq y ∉ Ksq → DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁)
-      (DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) fsq σ) y = 0 := fun y hy ↦ funext fun b ↦
-    (congrArg (o₁.frameSign b • ·) (DFunLike.congr_fun (σ_of_notMem hy) _)).trans (smul_zero _)
+      (DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) fsq σ) y = 0 := fun y hy ↦
+    Module.Density.ext fun b ↦ (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans
+      ((congrArg (o₁.frameSign b • ·) (DFunLike.congr_fun (σ_of_notMem hy) _)).trans (smul_zero _))
   have hP : Manifold.IsChartPartition I₁ (∅ : Set (D × ℝ)) (fun _ ↦ ∅)
       {x | DifferentialForm.orientedDensity I₁ (fun _ ↦ o₁)
         (DifferentialForm.pullback I₁ 𝓘(ℝ, Fin 2 → ℝ) fsq σ) x ≠ 0} :=
     ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim, pairwiseDisjoint_empty, fun y₀ ↦
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (h0 _ h))) (null_fsq y₀)⟩
-  rw [Manifold.densityIntegral_eq_tsum I₁
-    (fun x L b ↦ DifferentialForm.orientedDensity_comp I₁ _ _ x L b)
-    ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩ hP]
+  rw [Manifold.densityIntegral_eq_tsum I₁ ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩
+    hP]
   simp
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in

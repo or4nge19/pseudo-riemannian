@@ -105,9 +105,9 @@ on a variation `δγ` of the metric: `Θ_g(δγ) = (16πG)⁻¹ ∫ ⟨K - (tr_�
 noncomputable def admPotential (g : PseudoRiemannianMetric (𝓡 3) ∞ S³) (G : ℝ)
     (K δγ : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) : ℝ :=
   letI := g.toPseudoInnerProductSpace
-  (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) fun x b ↦
-    metricInner (K x - metricTrace (K x) • g.pseudoInner x) (δγ x) *
-      Manifold.volumeDensity (n := 3) (𝓡 3) g.pseudoInner x b
+  (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) fun x ↦
+    metricInner (K x - metricTrace (K x) • g.pseudoInner x) (δγ x) •
+      Manifold.volumeDensity (n := 3) (𝓡 3) g.pseudoInner x
 
 end
 
@@ -117,11 +117,12 @@ theorem admPotential_zero (g : PseudoRiemannianMetric (𝓡 3) ∞ S³) (G : ℝ
     (K : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) :
     admPotential g G K 0 = 0 := by
   let _ := g.toPseudoInnerProductSpace
-  have h0 : (fun (x : S³) (b : Fin 3 → TangentSpace (𝓡 3) x) ↦
+  have h0 : (fun x : S³ ↦
       metricInner (K x - metricTrace (K x) • g.pseudoInner x)
-        ((0 : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) x) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) g.pseudoInner x b) = 0 := by
-    funext x b
+        ((0 : Π x : S³, TangentSpace (𝓡 3) x →L[ℝ] TangentSpace (𝓡 3) x →L[ℝ] ℝ) x) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) g.pseudoInner x) = 0 := by
+    funext x
+    ext b
     simp
   simp only [admPotential, h0, Manifold.densityIntegral_zero, mul_zero]
 
@@ -192,14 +193,14 @@ theorem hasDerivAt_densityIntegral_volumeDensity_deformedMetric {q : Fin k → �
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) :
     HasDerivAt (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) (Manifold.volumeDensity (n := 3) (𝓡 3)
         (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner))
-      (Manifold.densityIntegral (𝓡 3) fun x b ↦ 2⁻¹ *
+      (Manifold.densityIntegral (𝓡 3) fun x ↦ (2⁻¹ *
         (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-          metricTrace (axialTT a (ψ i) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) 0 := by
+          metricTrace (axialTT a (ψ i) x))) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) 0 := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-  have hint : Manifold.DensityIntegrable (𝓡 3) (fun x b ↦ (fun _ : S³ ↦ (1 : ℝ)) x *
+  have hint : Manifold.DensityIntegrable (𝓡 3) (fun x ↦ (fun _ : S³ ↦ (1 : ℝ)) x •
       Manifold.volumeDensity (n := 2 + 1) (𝓡 3)
-        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 3) y)) x b) :=
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace (𝓡 3) y)) x) :=
     Manifold.densityIntegrable_mul_volumeDensity (𝓡 3) isCompact_univ (by simp)
       (fun _ _ ↦ continuousAt_const)
       fun _ _ ↦ (contMDiff_pseudoInnerSL (𝓡 3) 0 _ (TangentSpace (𝓡 3) : S³ → Type _)).contMDiffAt
@@ -209,12 +210,12 @@ theorem hasDerivAt_densityIntegral_volumeDensity_deformedMetric {q : Fin k → �
   refine (H.congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [eventually_isDeformationPos_add_smul_single ha hq i] with t ht
     congr 1
-    funext x b
-    rw [one_mul, funext (deformedMetric_metric_add_smul_single ha hψ hq.self_of_nhds i ht)]
+    funext x
+    rw [one_smul, funext (deformedMetric_metric_add_smul_single ha hψ hq.self_of_nhds i ht)]
     simp only [coe_flatEquiv]
     rfl
   · congr 1
-    funext x b
+    funext x
     rw [mul_one]
     rfl
 
@@ -327,57 +328,48 @@ theorem admPotential_deformed_eq (G H₀ : ℝ) {q : Fin k → ℝ}
     admPotential (deformedMetric ha hψ q) G
         (fun x ↦ (-H₀) • (deformedMetric ha hψ q).pseudoInner x + deformedShear ha hψ q p x)
         (axialTT a (ψ i)) =
-      -((-3 * H₀) / (12 * π * G)) * Manifold.densityIntegral (𝓡 3) (fun x b ↦ 2⁻¹ *
+      -((-3 * H₀) / (12 * π * G)) * Manifold.densityIntegral (𝓡 3) (fun x ↦ (2⁻¹ *
           (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-            metricTrace (axialTT a (ψ i) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) +
-        p i * ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+            metricTrace (axialTT a (ψ i) x))) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) +
+        p i * ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b)) := by
+            metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x)) := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
-  set vol := Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner with hvol
+  set vol := Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner
   set T : S³ → ℝ := fun x ↦ metricTrace (axialTT a (ψ i) x) with hT
   set N : S³ → ℝ := fun x ↦ metricNormSq (deformedShear ha hψ q (Pi.single i 1) x) with hN
-  have hlaw (c : S³ → ℝ) : ∀ x (L : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) b,
-      c x * vol x (⇑L ∘ b) = |L.det| • (c x * vol x b) :=
-    fun x L b ↦ by rw [hvol, Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have hint (c : S³ → ℝ) (hc : Continuous c) :
-      Manifold.DensityIntegrable (𝓡 3) (fun x b ↦ c x * vol x b) :=
+      Manifold.DensityIntegrable (𝓡 3) (fun x ↦ c x • vol x) :=
     Manifold.densityIntegrable_mul_volumeDensity (𝓡 3) isCompact_univ (by simp)
       (fun _ _ ↦ hc.continuousAt)
       fun _ _ ↦ (contMDiff_pseudoInnerSL (𝓡 3) 0 _ (TangentSpace (𝓡 3) : S³ → Type _)).contMDiffAt
   obtain ⟨hTc, hNc⟩ := continuous_metricTrace_and_metricNormSq_deformed ha hψ hq i
   have hsplit := Manifold.densityIntegrable_add_and_densityIntegral_add (𝓡 3)
-    (fun x L b ↦ by
-      change (-(2 * (-3 * H₀) / 3)) • (T x * vol x (⇑L ∘ b)) = |L.det| • ((-(2 * (-3 * H₀) / 3)) •
-        (T x * vol x b))
-      rw [hlaw T, smul_comm])
-    (fun x L b ↦ by
-      change p i • (N x * vol x (⇑L ∘ b)) = |L.det| • (p i • (N x * vol x b))
-      rw [hlaw N, smul_comm])
     ((hint T hTc).const_smul (𝓡 3) (-(2 * (-3 * H₀) / 3)))
     ((hint N hNc).const_smul (𝓡 3) (p i))
-  have hρ : (fun x b ↦ metricInner ((-H₀) • (deformedMetric ha hψ q).pseudoInner x +
+  have hρ : (fun x ↦ metricInner ((-H₀) • (deformedMetric ha hψ q).pseudoInner x +
       deformedShear ha hψ q p x - metricTrace ((-H₀) • (deformedMetric ha hψ q).pseudoInner x +
-        deformedShear ha hψ q p x) • (deformedMetric ha hψ q).pseudoInner x) (axialTT a (ψ i) x) *
-      vol x b) = (-(2 * (-3 * H₀) / 3)) • (fun x b ↦ T x * vol x b) +
-        p i • (fun x b ↦ N x * vol x b) := by
-    funext x b
+        deformedShear ha hψ q p x) • (deformedMetric ha hψ q).pseudoInner x) (axialTT a (ψ i) x) •
+      vol x) = (-(2 * (-3 * H₀) / 3)) • (fun x ↦ T x • vol x) +
+        p i • (fun x ↦ N x • vol x) := by
+    funext x
+    ext b
     rw [metricInner_sub_metricTrace_smul_deformed ha hψ H₀ q p i x fun j hj ↦
       hdisj i j x (Ne.symm hj)]
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hT, hN]
+    simp only [Pi.add_apply, Pi.smul_apply, Module.Density.add_apply, Module.Density.smul_apply,
+      smul_eq_mul, hT, hN]
     ring
-  have h2 : (fun x b ↦ 2⁻¹ * T x * vol x b) = (2⁻¹ : ℝ) • (fun x b ↦ T x * vol x b) := by
-    funext x b
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
+  have h2 : (fun x ↦ (2⁻¹ * T x) • vol x) = (2⁻¹ : ℝ) • (fun x ↦ T x • vol x) := by
+    funext x
+    rw [Pi.smul_apply, smul_smul]
   simp only [admPotential]
-  rw [hρ, hsplit.2, Manifold.densityIntegral_const_smul (𝓡 3) (hlaw T),
-    Manifold.densityIntegral_const_smul (𝓡 3) (hlaw N)]
+  rw [hρ, hsplit.2, Manifold.densityIntegral_const_smul (𝓡 3),
+    Manifold.densityIntegral_const_smul (𝓡 3)]
   change _ = -((-3 * H₀) / (12 * π * G)) * Manifold.densityIntegral (𝓡 3)
-      (fun x b ↦ 2⁻¹ * T x * vol x b) + _
-  rw [h2, Manifold.densityIntegral_const_smul (𝓡 3) (hlaw T)]
+      (fun x ↦ (2⁻¹ * T x) • vol x) + _
+  rw [h2, Manifold.densityIntegral_const_smul (𝓡 3)]
   simp only [smul_eq_mul]
   ring
 
@@ -397,10 +389,10 @@ theorem admPotential_deformed (G H₀ : ℝ) {q : Fin k → ℝ}
           (fun x ↦ (-H₀) • (deformedMetric ha hψ q).pseudoInner x + deformedShear ha hψ q p x)
           (axialTT a (ψ i)) =
         -((-3 * H₀) / (12 * π * G)) * D +
-          p i * ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+          p i * ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
             (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-              metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-            Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b)) :=
+              metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+            Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x)) :=
   ⟨_, hasDerivAt_densityIntegral_volumeDensity_deformedMetric ha hψ hq i,
     admPotential_deformed_eq ha hψ G H₀ hq hdisj p i⟩
 
@@ -415,21 +407,21 @@ theorem hasDerivAt_admPotential_deformed (G H₀ : ℝ) {q : Fin k → ℝ}
     HasDerivAt (fun t : ℝ ↦ admPotential (deformedMetric ha hψ q) G
         (fun x ↦ (-H₀) • (deformedMetric ha hψ q).pseudoInner x +
           deformedShear ha hψ q (p + t • Pi.single j 1) x) (axialTT a (ψ i)))
-      (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+      (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) else 0)
+            metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) else 0)
             0 := by
   simp only [admPotential_deformed_eq ha hψ G H₀ hq hdisj _ i, Pi.add_apply, Pi.smul_apply,
     Pi.single_apply, smul_eq_mul]
-  set A := -((-3 * H₀) / (12 * π * G)) * Manifold.densityIntegral (𝓡 3) (fun x b ↦ 2⁻¹ *
+  set A := -((-3 * H₀) / (12 * π * G)) * Manifold.densityIntegral (𝓡 3) (fun x ↦ (2⁻¹ *
     (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-      metricTrace (axialTT a (ψ i) x)) *
-    Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b)
-  set C := (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+      metricTrace (axialTT a (ψ i) x))) •
+    Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x)
+  set C := (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
     (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-      metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-    Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b)
+      metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+    Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x)
   have h := ((((hasDerivAt_id (0 : ℝ)).mul_const (if i = j then (1 : ℝ) else 0)).const_add
     (p i)).mul_const C).const_add A
   convert h using 1
@@ -461,10 +453,10 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q')
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0)
     {i : Fin k} (hne : ∃ x, axialTT a (ψ i) x ≠ 0) :
-    0 < Manifold.densityIntegral (𝓡 3) (fun x b ↦
+    0 < Manifold.densityIntegral (𝓡 3) (fun x ↦
       (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-        metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) := by
+        metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) := by
   obtain ⟨x₀, hx₀⟩ := hne
   have hq0 := hq.self_of_nhds
   have hNc := (continuous_metricTrace_and_metricNormSq_deformed ha hψ hq i).2
@@ -492,12 +484,6 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
     rw [h1, hc0]
     ext v w
     simp only [smul_apply, zero_apply, smul_eq_mul, zero_mul]
-  have hlaw : ∀ x (L : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) b,
-      metricNormSq (deformedShear ha hψ q (Pi.single i 1) x) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x (⇑L ∘ b) =
-      |L.det| • (metricNormSq (deformedShear ha hψ q (Pi.single i 1) x) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) :=
-    fun x L b ↦ by rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm]
   have hg0 : ∀ x : S³, ContMDiffAt (𝓡 3) ((𝓡 3).prod
       𝓘(ℝ, EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)) 0
       (fun y ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)
@@ -506,17 +492,19 @@ theorem densityIntegral_metricNormSq_deformedShear_pos {q : Fin k → ℝ}
     fun x ↦ (contMDiff_pseudoInnerSL (𝓡 3) 0 _ (TangentSpace (𝓡 3) : S³ → Type _)).contMDiffAt
   have hi := Manifold.densityIntegrable_mul_volumeDensity (𝓡 3) (n := 3) isCompact_univ
     (by simp) (fun _ _ ↦ hNc.continuousAt) fun x _ ↦ hg0 x
-  have hne0 : (fun b ↦ metricNormSq (deformedShear ha hψ q (Pi.single i 1) x₀) *
-      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x₀ b) ≠ 0 := by
+  have hne0 : metricNormSq (deformedShear ha hψ q (Pi.single i 1) x₀) •
+      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x₀ ≠ 0 := by
     intro h0
     have e := finBasisOfFinrankEq ℝ (EuclideanSpace ℝ (Fin 3))
       (Fact.out : finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3)
-    have h1 := congrFun h0 e
+    have h1 : metricNormSq (deformedShear ha hψ q (Pi.single i 1) x₀) *
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x₀ e = 0 :=
+      DFunLike.congr_fun h0 ⇑e
     rcases mul_eq_zero.1 h1 with h2 | h2
     · exact (metricNormSq_pos (hpos x₀) hS0).ne' h2
     · exact (Manifold.volumeDensity_ne_zero_iff (𝓡 3) _ x₀ _).2
         ⟨e.linearIndependent, (deformedMetric ha hψ q).nondegenerate x₀⟩ h2
-  exact Manifold.densityIntegral_pos (𝓡 3) hlaw hi
+  exact Manifold.densityIntegral_pos (𝓡 3) hi
     (fun x b ↦ mul_nonneg (metricNormSq_nonneg (hpos x))
       (Manifold.volumeDensity_nonneg (𝓡 3) _ x b)) hne0
     (Manifold.continuousWithinAt_chartDensity_mul_volumeDensity (𝓡 3) hNc.continuousAt (hg0 x₀))
@@ -570,10 +558,11 @@ theorem admPotential_deformed_congr (G H₀ : ℝ) {q q' : Fin k → ℝ} (hq : 
         (axialTT a (ψ i)) := by
   simp only [admPotential]
   congr 2
-  funext x b
+  funext x
   by_cases hU : axialTT a (ψ i) x = 0
   · rw [hU]
-    simp only [metricInner_zero_right, zero_mul]
+    ext b
+    simp only [Module.Density.smul_apply, metricInner_zero_right, zero_smul]
   have hx (j : Fin k) (hj : j ≠ i) : axialTT a (ψ j) x = 0 :=
     (hdisj i j x (Ne.symm hj)).resolve_left hU
   have hmet := deformedMetric_metric_eq_of_apply_eq ha hψ hq hq' hqi hx
@@ -623,19 +612,19 @@ theorem eventually_hasDerivAt_admPotential_deformed {G : ℝ} (hG : 0 < G) (H₀
       HasDerivAt (fun t : ℝ ↦ admPotential (deformedMetric ha hψ qp.1) G
           (fun x ↦ (-H₀) • (deformedMetric ha hψ qp.1).pseudoInner x +
             deformedShear ha hψ qp.1 (qp.2 + t • Pi.single j 1) x) (axialTT a (ψ i)))
-        (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+        (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
             (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-              metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-            Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b)
+              metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+            Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x)
           else 0) 0 ∧
       (i ≠ j → HasDerivAt (fun t : ℝ ↦
         admPotential (deformedMetric ha hψ (qp.1 + t • Pi.single j 1)) G
           (fun x ↦ (-H₀) • (deformedMetric ha hψ (qp.1 + t • Pi.single j 1)).pseudoInner x +
             deformedShear ha hψ (qp.1 + t • Pi.single j 1) qp.2 x) (axialTT a (ψ i))) 0 0) ∧
-      0 < (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+      0 < (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
         (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-          metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b)) ∧
+          metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x)) ∧
     (letI := (roundMetric ha).toPseudoInnerProductSpace
       ∀ i, ¬∃ ξ : Π x : S³, TangentSpace (𝓡 3) x, ContMDiff (𝓡 3) (𝓡 3).tangent 1 (T% ξ) ∧
         ∀ x, axialTT a (ψ i) x = lieDerivativeMetric (𝓡 3) ξ x) := by
@@ -688,19 +677,19 @@ theorem exists_deformedData_annulus_admPotential {a : ℝ} (ha : 0 < a) {χ₀ �
         HasDerivAt (fun t : ℝ ↦ admPotential (deformedMetric ha.ne' hψ qp.1) G
             (fun x ↦ (-H₀) • (deformedMetric ha.ne' hψ qp.1).pseudoInner x +
               deformedShear ha.ne' hψ qp.1 (qp.2 + t • Pi.single j 1) x) (axialTT a (ψ i)))
-          (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+          (if i = j then (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
               (letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace;
-                metricNormSq (deformedShear ha.ne' hψ qp.1 (Pi.single i 1) x)) *
-              Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha.ne' hψ qp.1).pseudoInner x b)
+                metricNormSq (deformedShear ha.ne' hψ qp.1 (Pi.single i 1) x)) •
+              Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha.ne' hψ qp.1).pseudoInner x)
             else 0) 0 ∧
         (i ≠ j → HasDerivAt (fun t : ℝ ↦
           admPotential (deformedMetric ha.ne' hψ (qp.1 + t • Pi.single j 1)) G
             (fun x ↦ (-H₀) • (deformedMetric ha.ne' hψ (qp.1 + t • Pi.single j 1)).pseudoInner x +
               deformedShear ha.ne' hψ (qp.1 + t • Pi.single j 1) qp.2 x) (axialTT a (ψ i))) 0 0) ∧
-        0 < (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+        0 < (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha.ne' hψ qp.1).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha.ne' hψ qp.1 (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha.ne' hψ qp.1).pseudoInner x b)) ∧
+            metricNormSq (deformedShear ha.ne' hψ qp.1 (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha.ne' hψ qp.1).pseudoInner x)) ∧
       (letI := (roundMetric ha.ne').toPseudoInnerProductSpace
         ∀ i, ¬∃ ξ : Π x : S³, TangentSpace (𝓡 3) x, ContMDiff (𝓡 3) (𝓡 3).tangent 1 (T% ξ) ∧
           ∀ x, axialTT a (ψ i) x = lieDerivativeMetric (𝓡 3) ξ x) := by
@@ -770,9 +759,9 @@ theorem differentiableAt_densityIntegral_mul_volumeDensity_deformed {q : Fin k �
     (hf : ∀ᶠ t in 𝓝 (0 : ℝ), Continuous (f t))
     (hF : ∀ x₀ : S³, ∃ F : ℝ × ℝ³ → ℝ, ContDiffAt ℝ 1 F (0, extChartAt (𝓡 3) x₀ x₀) ∧
       ∀ᶠ y in 𝓝 (0, extChartAt (𝓡 3) x₀ x₀), f y.1 ((extChartAt (𝓡 3) x₀).symm y.2) = F y) :
-    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x b ↦
-      f t x * Manifold.volumeDensity (n := 3) (𝓡 3)
-        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x b) 0 := by
+    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x ↦
+      f t x • Manifold.volumeDensity (n := 3) (𝓡 3)
+        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x) 0 := by
   let _ := (deformedMetric ha hψ q).toPseudoInnerProductSpace
   have hmet (q' : Fin k → ℝ) (x : S³) : ContMDiffAt (𝓡 3) ((𝓡 3).prod 𝓘(ℝ, ℝ³ →L[ℝ] ℝ³ →L[ℝ] ℝ))
       0 (fun y ↦ TotalSpace.mk' (ℝ³ →L[ℝ] ℝ³ →L[ℝ] ℝ)
@@ -796,9 +785,7 @@ theorem differentiableAt_densityIntegral_mul_volumeDensity_deformed {q : Fin k �
   simp only [← hγt]
   exact (densityIntegrable_and_hasDerivAt_densityIntegral_of_contDiffAt_chartDensity
     (I := 𝓡 3) (n := 3) (K := univ)
-    (ρ := fun t x b ↦ f t x * Manifold.volumeDensity (n := 3) (𝓡 3) (γt t) x b)
-    (hρ := fun t x L b ↦ by
-      rw [Manifold.volumeDensity_comp, smul_eq_mul, smul_eq_mul, mul_left_comm])
+    (ρ := fun t x ↦ f t x • Manifold.volumeDensity (n := 3) (𝓡 3) (γt t) x)
     (hK := isCompact_univ) (hoff := fun _ x hx ↦ (hx (mem_univ x)).elim)
     (hi := Manifold.densityIntegrable_mul_volumeDensity (𝓡 3) isCompact_univ (by simp)
       (fun _ _ ↦ hf.self_of_nhds.continuousAt) fun x _ ↦ hmet' _ x)
@@ -819,11 +806,11 @@ the family. In the chart its integrand reads `½ tr ((G + t H)⁻¹ H) √|det (
 (`metricTrace_eq_trace_inChart`), smooth in `(t, z)` (`contDiffAt_trace_inverse_comp_family`). -/
 theorem differentiableAt_densityIntegral_metricTrace_deformed {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) :
-    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x b ↦ 2⁻¹ *
+    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x ↦ (2⁻¹ *
       (letI := (deformedMetric ha hψ (q + t • Pi.single i 1)).toPseudoInnerProductSpace;
-        metricTrace (axialTT a (ψ i) x)) *
+        metricTrace (axialTT a (ψ i) x))) •
       Manifold.volumeDensity (n := 3) (𝓡 3)
-        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x b) 0 := by
+        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x) 0 := by
   refine differentiableAt_densityIntegral_mul_volumeDensity_deformed ha hψ hq i
     (fun t x ↦ 2⁻¹ *
       (letI := (deformedMetric ha hψ (q + t • Pi.single i 1)).toPseudoInnerProductSpace;
@@ -858,11 +845,11 @@ domain of the family. In the chart `Sᵢ = TF Uᵢ` reads `H - (tr ((G + t H)⁻
 and its square `tr ((G + t H)⁻¹ Sᵢ (G + t H)⁻¹ Sᵢᵀ)` (`metricNormSq_eq_trace_inChart`). -/
 theorem differentiableAt_densityIntegral_metricNormSq_deformedShear {q : Fin k → ℝ}
     (hq : ∀ᶠ q' in 𝓝 q, IsDeformationPos ha ψ q') (i : Fin k) :
-    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x b ↦
+    DifferentiableAt ℝ (fun t : ℝ ↦ Manifold.densityIntegral (𝓡 3) fun x ↦
       (letI := (deformedMetric ha hψ (q + t • Pi.single i 1)).toPseudoInnerProductSpace;
-        metricNormSq (deformedShear ha hψ (q + t • Pi.single i 1) (Pi.single i 1) x)) *
+        metricNormSq (deformedShear ha hψ (q + t • Pi.single i 1) (Pi.single i 1) x)) •
       Manifold.volumeDensity (n := 3) (𝓡 3)
-        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x b) 0 := by
+        (deformedMetric ha hψ (q + t • Pi.single i 1)).pseudoInner x) 0 := by
   refine differentiableAt_densityIntegral_mul_volumeDensity_deformed ha hψ hq i
     (fun t x ↦
       (letI := (deformedMetric ha hψ (q + t • Pi.single i 1)).toPseudoInnerProductSpace;
@@ -917,22 +904,22 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
     (hq' : IsDeformationPos ha ψ q')
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0)
     {i : Fin k} (hqi : q i = q' i) :
-    Manifold.densityIntegral (𝓡 3) (fun x b ↦ 2⁻¹ *
+    Manifold.densityIntegral (𝓡 3) (fun x ↦ (2⁻¹ *
         (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-          metricTrace (axialTT a (ψ i) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) =
-      Manifold.densityIntegral (𝓡 3) (fun x b ↦ 2⁻¹ *
+          metricTrace (axialTT a (ψ i) x))) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) =
+      Manifold.densityIntegral (𝓡 3) (fun x ↦ (2⁻¹ *
         (letI := (deformedMetric ha hψ q').toPseudoInnerProductSpace;
-          metricTrace (axialTT a (ψ i) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q').pseudoInner x b) ∧
-    Manifold.densityIntegral (𝓡 3) (fun x b ↦
+          metricTrace (axialTT a (ψ i) x))) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q').pseudoInner x) ∧
+    Manifold.densityIntegral (𝓡 3) (fun x ↦
         (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-          metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b) =
-      Manifold.densityIntegral (𝓡 3) (fun x b ↦
+          metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x) =
+      Manifold.densityIntegral (𝓡 3) (fun x ↦
         (letI := (deformedMetric ha hψ q').toPseudoInnerProductSpace;
-          metricNormSq (deformedShear ha hψ q' (Pi.single i 1) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q').pseudoInner x b) := by
+          metricNormSq (deformedShear ha hψ q' (Pi.single i 1) x)) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q').pseudoInner x) := by
   have hloc (x : S³) (hU : axialTT a (ψ i) x ≠ 0) :
       (deformedMetric ha hψ q).pseudoInner x = (deformedMetric ha hψ q').pseudoInner x ∧
         (deformedMetric ha hψ q).toPseudoInnerProductSpace x =
@@ -946,18 +933,20 @@ theorem densityIntegral_deformed_congr {q q' : Fin k → ℝ} (hq : IsDeformatio
     deformedShear_of_axialSum_eq_zero ha hψ q'' (by rw [axialSum_single, hU])
   constructor
   · congr 1
-    funext x b
+    funext x
     by_cases hU : axialTT a (ψ i) x = 0
     · rw [hU]
-      simp only [metricTrace_zero, mul_zero, zero_mul]
+      ext b
+      simp only [Module.Density.smul_apply, metricTrace_zero, mul_zero, zero_smul]
     · obtain ⟨hmet, hinst⟩ := hloc x hU
       simp only [Manifold.volumeDensity, hmet]
       rw [hinst]
   · congr 1
-    funext x b
+    funext x
     by_cases hU : axialTT a (ψ i) x = 0
     · rw [hS0 q x hU, hS0 q' x hU]
-      simp
+      ext b
+      simp only [Module.Density.smul_apply, metricNormSq_zero, zero_smul]
     · obtain ⟨hmet, hinst⟩ := hloc x hU
       simp only [deformedShear, Manifold.volumeDensity, hmet]
       rw [hinst]
@@ -999,10 +988,10 @@ theorem hasFDerivAt_admPotential_deformed (G H₀ : ℝ) {qp : (Fin k → ℝ) �
           (axialTT a (ψ i)))
       (D • (ContinuousLinearMap.proj i).comp
           (ContinuousLinearMap.fst ℝ (Fin k → ℝ) (Fin k → ℝ)) +
-        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b)) •
+            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x)) •
         (ContinuousLinearMap.proj i).comp
           (ContinuousLinearMap.snd ℝ (Fin k → ℝ) (Fin k → ℝ))) qp := by
   have hline : ∀ᶠ y in 𝓝 qp.1, IsDeformationPos ha ψ y ∧
@@ -1017,17 +1006,17 @@ theorem hasFDerivAt_admPotential_deformed (G H₀ : ℝ) {qp : (Fin k → ℝ) �
   obtain ⟨dN, hdN⟩ : ∃ d, HasDerivAt _ d (0 : ℝ) :=
     ⟨_, (differentiableAt_densityIntegral_metricNormSq_deformedShear ha hψ hq i).hasDerivAt⟩
   have hTd := hasFDerivAt_of_eventually_eq_add_smul_single (f := fun q : Fin k → ℝ ↦
-      Manifold.densityIntegral (𝓡 3) (fun x b ↦ 2⁻¹ *
+      Manifold.densityIntegral (𝓡 3) (fun x ↦ (2⁻¹ *
         (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-          metricTrace (axialTT a (ψ i) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b))
+          metricTrace (axialTT a (ψ i) x))) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x))
     (hline.mono fun y hy ↦ (densityIntegral_deformed_congr ha hψ hy.1 hy.2 hdisj (hcoord y)).1)
     hdT
   have hNd := hasFDerivAt_of_eventually_eq_add_smul_single (f := fun q : Fin k → ℝ ↦
-      Manifold.densityIntegral (𝓡 3) (fun x b ↦
+      Manifold.densityIntegral (𝓡 3) (fun x ↦
         (letI := (deformedMetric ha hψ q).toPseudoInnerProductSpace;
-          metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) *
-        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x b))
+          metricNormSq (deformedShear ha hψ q (Pi.single i 1) x)) •
+        Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ q).pseudoInner x))
     (hline.mono fun y hy ↦ (densityIntegral_deformed_congr ha hψ hy.1 hy.2 hdisj (hcoord y)).2)
     hdN
   have h1 := ((hTd.comp qp hasFDerivAt_fst).const_mul (-((-3 * H₀) / (12 * π * G)))).add
@@ -1054,10 +1043,10 @@ theorem extDeriv_admPotentialForm (G H₀ : ℝ) {qp : (Fin k → ℝ) × (Fin k
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0) :
     DifferentiableAt ℝ (admPotentialForm ha hψ G H₀) qp ∧
       extDeriv (admPotentialForm ha hψ G H₀) qp = ∑ i,
-        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b)) •
+            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x)) •
         ContinuousAlternatingMap.wedgeCLM ((Fin k → ℝ) × (Fin k → ℝ)) 1 1
           (ContinuousLinearMap.lsmul ℝ ℝ)
           (ContinuousAlternatingMap.ofSubsingleton ℝ ((Fin k → ℝ) × (Fin k → ℝ)) ℝ (0 : Fin 1)
@@ -1085,10 +1074,10 @@ theorem extDeriv_admPotentialForm_apply (G H₀ : ℝ) {qp : (Fin k → ℝ) × 
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0)
     (v : Fin 2 → (Fin k → ℝ) × (Fin k → ℝ)) :
     extDeriv (admPotentialForm ha hψ G H₀) qp v = ∑ i,
-      (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+      (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b) *
+            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x) *
         ((v 0).2 i * (v 1).1 i - (v 1).2 i * (v 0).1 i) := by
   rw [(extDeriv_admPotentialForm ha hψ G H₀ hq hdisj).2, ContinuousAlternatingMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -1107,10 +1096,10 @@ theorem extDeriv_admPotentialForm_nondegenerate {G : ℝ} (hG : G ≠ 0) (H₀ :
     (hdisj : ∀ i j (x : S³), i ≠ j → axialTT a (ψ i) x = 0 ∨ axialTT a (ψ j) x = 0)
     (v : (Fin k → ℝ) × (Fin k → ℝ))
     (hv : ∀ w, extDeriv (admPotentialForm ha hψ G H₀) qp ![v, w] = 0) : v = 0 := by
-  have hC (j : Fin k) : (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+  have hC (j : Fin k) : (16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
       (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-        metricNormSq (deformedShear ha hψ qp.1 (Pi.single j 1) x)) *
-      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b) ≠ 0 :=
+        metricNormSq (deformedShear ha hψ qp.1 (Pi.single j 1) x)) •
+      Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x) ≠ 0 :=
     mul_ne_zero (inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hG))
       (densityIntegral_metricNormSq_deformedShear_pos ha hψ hq hdisj (hne j)).ne'
   refine Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)
@@ -1136,10 +1125,10 @@ theorem eventually_extDeriv_admPotentialForm {G : ℝ} (hG : G ≠ 0) (H₀ : �
     ∀ᶠ qp : (Fin k → ℝ) × (Fin k → ℝ) in 𝓝 0,
       DifferentiableAt ℝ (admPotentialForm ha hψ G H₀) qp ∧
       extDeriv (admPotentialForm ha hψ G H₀) qp = ∑ i,
-        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x b ↦
+        ((16 * π * G)⁻¹ * Manifold.densityIntegral (𝓡 3) (fun x ↦
           (letI := (deformedMetric ha hψ qp.1).toPseudoInnerProductSpace;
-            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) *
-          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x b)) •
+            metricNormSq (deformedShear ha hψ qp.1 (Pi.single i 1) x)) •
+          Manifold.volumeDensity (n := 3) (𝓡 3) (deformedMetric ha hψ qp.1).pseudoInner x)) •
         ContinuousAlternatingMap.wedgeCLM ((Fin k → ℝ) × (Fin k → ℝ)) 1 1
           (ContinuousLinearMap.lsmul ℝ ℝ)
           (ContinuousAlternatingMap.ofSubsingleton ℝ ((Fin k → ℝ) × (Fin k → ℝ)) ℝ (0 : Fin 1)

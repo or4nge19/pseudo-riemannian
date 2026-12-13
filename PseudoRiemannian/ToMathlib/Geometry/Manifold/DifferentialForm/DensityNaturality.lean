@@ -16,10 +16,10 @@ import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 
 A partial diffeomorphism `Φ : M ⇀ N` (Mathlib's `PartialDiffeomorph`, of any class `m ≠ 0`)
 carries the integral of a density `ρ` on `N` over `Φ.target` to the integral of its pullback
-`x b ↦ ρ (Φ x) (dΦ x ∘ b)` over `Φ.source`: the invariance of the measure defined by a twisted
-form under diffeomorphisms (Bourbaki, *Variétés* 10.4), in local form. Bourbaki defines that
-measure on a Hausdorff manifold (10.4.3); here no separation, countability or orientation is
-assumed.
+`x ↦ (ρ (Φ x)).comap (dΦ x)` over `Φ.source`: in local form and for integrals, the invariance
+under diffeomorphisms of the measure defined by a twisted form (Bourbaki, *Variétés* 10.4); no
+measure on the manifold is built. Bourbaki defines that measure on a Hausdorff manifold (10.4.3);
+here no separation, countability or orientation is assumed.
 
 ## Main statements
 
@@ -30,7 +30,8 @@ assumed.
 * `Manifold.densityIntegral_volumeDensity_comp_partialDiffeomorph`: isometries preserve the volume
   integral, in any signature.
 * `Manifold.densityIntegral_abs_image_eq`, `Manifold.densityIntegral_abs_image_eq_of_diffeomorph`:
-  a (partial) diffeomorphism preserving a top form `σ` preserves the integrals of `|σ|`;
+  a (partial) diffeomorphism preserving a top form `σ` preserves the integrals of `|σ|`, the norm
+  of the oriented density of `σ` against any pointwise orientation;
   `Manifold.exists_densityIntegral_abs_flow_image_eq` does so locally for a family `φ t`, such as a
   local flow, that preserves `σ` and satisfies `φ (t₀ - t) ∘ φ (t₀ + t) = id` near a point.
 
@@ -38,10 +39,12 @@ assumed.
 
 `Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph` matches a chart partition
 of the support of `ρ` in `Φ.target` with one of the pulled-back support, piece by piece across
-`Φ`; chart-measurability pulls back by the Lusin–Souslin theorem across `Φ⁻¹`. The `|det|` law
-cannot be dropped (`ρ x b = (b 0)²` on `ℝ` is not preserved by `x ↦ 2 x`), nor can `m ≠ 0` (the
-homeomorphism `x ↦ x + c x`, `c` the Cantor function, has derivative `1` almost everywhere and maps
-`[0, 1]` onto `[0, 2]`).
+`Φ`; chart-measurability pulls back by the Lusin–Souslin theorem across `Φ⁻¹`. The class `m ≠ 0`
+cannot be dropped (the homeomorphism `x ↦ x + c x`, `c` the Cantor function, has derivative `1`
+almost everywhere and maps `[0, 1]` onto `[0, 2]`).
+
+A vector-valued density `b ↦ μ b • w` of a scalar density `μ` and a vector `w` is
+`Module.Density.smulRight`.
 
 ## References
 
@@ -70,47 +73,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M]
   [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] [IsManifold J 1 N]
-  [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)] in
-open Classical in
-/-- The pullback of a density along a partial diffeomorphism of class `m ≠ 0`, restricted to its
-source, obeys the `|det|` law. -/
-theorem Manifold.comp_partialDiffeomorph_abs_det_smul {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) (x : M) (L : E →L[ℝ] E)
-    (b : Fin n → E) :
-    (if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ ⇑L ∘ b) else 0) =
-      |L.det| • (if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) := by
-  by_cases hx : x ∈ Φ.source
-  · rw [ite_eq_left hx, ite_eq_left hx]
-    obtain ⟨e, he⟩ : ∃ e : TangentSpace I x ≃L[ℝ] TangentSpace J (Φ x),
-        (e : TangentSpace I x →L[ℝ] TangentSpace J (Φ x)) = mfderiv I J Φ x :=
-      ⟨_, (Φ.isLocalDiffeomorphAt I J m hx).mfderivToContinuousLinearEquiv_coe hm⟩
-    rw [← he]
-    refine (congrArg (ρ (Φ x)) (funext fun i ↦ ?_)).trans
-      ((hρ (Φ x) ((e : TangentSpace I x →L[ℝ] TangentSpace J (Φ x)).comp
-        (L.comp (e.symm : TangentSpace J (Φ x) →L[ℝ] TangentSpace I x)))
-          (⇑(e : TangentSpace I x →L[ℝ] TangentSpace J (Φ x)) ∘ b)).trans
-        (congrArg (fun r : ℝ ↦ |r| • _) (LinearMap.det_conj _ e.toLinearEquiv)))
-    exact congrArg e (congrArg L (e.symm_apply_apply (b i)).symm)
-  · rw [ite_eq_right hx, ite_eq_right hx, smul_zero]
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E']
-  [MeasurableSpace E'] [BorelSpace E'] [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)]
-  [NormedSpace ℝ W] [IsManifold I 1 M] [IsManifold J 1 N] in
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] [Fact (finrank ℝ E' = n)] in
 open Classical in
 /-- Pulling back along `Φ`, restricted to the source, and then along `Φ⁻¹`, restricted to the
 target, returns the density restricted to the target. -/
-theorem Manifold.comp_partialDiffeomorph_symm_comp {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m) (ρ : Π y : N, (Fin n → TangentSpace J y) → W) :
-    (fun y b ↦ if y ∈ Φ.target then (if Φ.symm y ∈ Φ.source then
-        ρ (Φ (Φ.symm y)) (⇑(mfderiv I J Φ (Φ.symm y)) ∘ ⇑(mfderiv J I Φ.symm y) ∘ b) else 0)
-          else 0) =
-      fun y b ↦ if y ∈ Φ.target then ρ y b else 0 := by
-  funext y b
+theorem Manifold.comp_partialDiffeomorph_symm_comp [AddCommGroup W] [Module ℝ W] {m : ℕ∞ω}
+    (hm : m ≠ 0) (Φ : PartialDiffeomorph I J M N m)
+    (ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)) :
+    (fun y ↦ if y ∈ Φ.target then (if Φ.symm y ∈ Φ.source then
+        (ρ (Φ (Φ.symm y))).comap (mfderiv I J Φ (Φ.symm y)).toLinearMap else 0).comap
+          (mfderiv J I Φ.symm y).toLinearMap else 0) =
+      fun y ↦ if y ∈ Φ.target then ρ y else 0 := by
+  funext y
   by_cases hy : y ∈ Φ.target
   · rw [ite_eq_left hy, ite_eq_left hy]
-    refine (ite_eq_left (Φ.map_target hy)).trans ?_
-    rw [← comp_assoc, ← ContinuousLinearMap.coe_comp, ← mfderiv_comp y
+    rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace J y)) with h | h
+    · exact Subsingleton.elim _ _
+    have : Nonempty (Basis (Fin n) ℝ (TangentSpace I (Φ.symm y))) :=
+      ⟨h.some.map ((PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ.symm
+        hy).mfderivToContinuousLinearEquiv hm).toLinearEquiv⟩
+    refine Module.Density.ext fun b ↦ ?_
+    rw [Module.Density.comap_apply]
+    refine (DFunLike.congr_fun (ite_eq_left (Φ.map_target hy)) _).trans ?_
+    rw [Module.Density.comap_apply, ContinuousLinearMap.coe_coe,
+      ContinuousLinearMap.coe_coe, ← comp_assoc, ← ContinuousLinearMap.coe_comp, ← mfderiv_comp y
         (Φ.mdifferentiableAt hm (x := Φ.symm y) (Φ.map_target hy))
         (Φ.symm.mdifferentiableAt hm hy),
       (eventuallyEq_of_mem (Φ.open_target.mem_nhds hy) fun z hz ↦ Φ.right_inv hz :
@@ -170,14 +156,14 @@ open Classical in
 so is its pullback restricted to `Φ.source`, with the same integral. A chart partition of the first
 support is matched, piece by piece across `Φ`, with one of the second. -/
 theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {m : ℕ∞ω}
-    (hm : m ≠ 0) (Φ : PartialDiffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b)
-    (hi : Manifold.DensityIntegrable J (fun y b ↦ if y ∈ Φ.target then ρ y b else 0)) :
-    Manifold.DensityIntegrable I (fun x b ↦
-        if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) ∧
-      Manifold.densityIntegral I (fun x b ↦
-          if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) =
-        Manifold.densityIntegral J (fun y b ↦ if y ∈ Φ.target then ρ y b else 0) := by
+    (hm : m ≠ 0) (Φ : PartialDiffeomorph I J M N m)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)}
+    (hi : Manifold.DensityIntegrable J (fun y ↦ if y ∈ Φ.target then ρ y else 0)) :
+    Manifold.DensityIntegrable I (fun x ↦
+        if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) ∧
+      Manifold.densityIntegral I (fun x ↦
+          if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) =
+        Manifold.densityIntegral J (fun y ↦ if y ∈ Φ.target then ρ y else 0) := by
   obtain ⟨⟨t, P⟩, hP, -⟩ := id hi
   dsimp only at hP
   obtain ⟨s, hs, -, hsc⟩ := ((hP.1.isLindelof_biUnion fun y _ ↦ Manifold.isLindelof_of_subset J
@@ -214,20 +200,16 @@ theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {
       (Φ.contMDiffOn.continuousOn.mono fun _ hz ↦ (hQs x hx hz.1).1)
       (Φ.injOn.mono fun _ hz ↦ (hQs x hx hz.1).1)
   have hc : ∀ (x₀ : M) (z : E), (extChartAt I x₀).symm z ∈ Φ.source →
-      Manifold.chartDensity I (fun x b ↦
-        if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) x₀ z =
-      Manifold.chartDensity I (fun x b ↦ (fun y b ↦ if y ∈ Φ.target then ρ y b else 0) (Φ x)
-        (⇑(mfderiv I J Φ x) ∘ b)) x₀ z :=
-    fun _ _ hz ↦ (ite_eq_left hz).trans (ite_eq_left (Φ.map_source hz)).symm
-  have hσ : ∀ y (L : E' →L[ℝ] E') b, (if y ∈ Φ.target then ρ y (⇑L ∘ b) else 0) =
-      |L.det| • (if y ∈ Φ.target then ρ y b else 0) := fun y L b ↦ by
-    split_ifs
-    exacts [hρ y L b, (smul_zero _).symm]
+      Manifold.chartDensity I (fun x ↦
+        if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) x₀ z =
+      Manifold.chartDensity I (fun x ↦ ((fun y ↦ if y ∈ Φ.target then ρ y else 0) (Φ x)).comap
+        (mfderiv I J Φ x).toLinearMap) x₀ z :=
+    fun _ _ hz ↦ DFunLike.congr_fun ((ite_eq_left hz).trans
+      (congrArg (Module.Density.comap _) (ite_eq_left (Φ.map_source hz)).symm)) _
   refine Manifold.densityIntegrable_and_densityIntegral_eq_of_matched I J
-    (ρ := fun x b ↦ if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0)
-    (σ := fun y b ↦ if y ∈ Φ.target then ρ y b else 0)
+    (ρ := fun x ↦ if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0)
+    (σ := fun y ↦ if y ∈ Φ.target then ρ y else 0)
     (Q := fun x y ↦ Q x ∩ Φ ⁻¹' P y) (R := fun x y ↦ Φ '' (Q x ∩ Φ ⁻¹' P y))
-    (Manifold.comp_partialDiffeomorph_abs_det_smul hm Φ hρ) hσ
     ⟨hs, fun x hx ↦ ?_, fun x hx ↦ iUnion_subset fun _ ↦ inter_subset_left.trans (hQ.2.2.1 x hx),
       hQ.2.2.2.1.mono fun _ ↦ iUnion_subset fun _ ↦ inter_subset_left, fun x₀ ↦ ?_⟩
     ⟨hP.1, fun y hy ↦ ?_, fun y hy ↦ iUnion_subset fun _ ↦ image_subset_iff.2 fun _ hz ↦
@@ -240,22 +222,23 @@ theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {
       inter_subset_left inter_subset_left).image Φ.injOn (fun _ hz ↦ (hQs x x.2 hz.1).1)
         fun _ hz ↦ (hQs x' x'.2 hz.1).1)
     (fun x hx y hy h ↦ ((Manifold.integrableOn_chartDensity_comp_iff I J
-      (ρ := fun y b ↦ if y ∈ Φ.target then ρ y b else 0) hσ (hBsub x hx y hy)
+      (ρ := fun y ↦ if y ∈ Φ.target then ρ y else 0) (hBsub x hx y hy)
       (hQm x hx y hy) (fun _ ha ↦ Φ.mdifferentiableAt hm (hQs x hx ha.1).1)
         (Φ.injOn.mono fun _ hz ↦ (hQs x hx hz.1).1)).1 h).congr_fun
           (fun z hz ↦ (hc x z (hQs x hx hz.2.1).1).symm) (hQm x hx y hy))
     (fun x hx y hy ↦ (setIntegral_congr_fun (hQm x hx y hy) fun z hz ↦
-      congrArg norm (hc x z (hQs x hx hz.2.1).1)).trans
+      (congrArg norm (hc x z (hQs x hx hz.2.1).1)).trans
+        (Manifold.chartDensity_comap_normDensity I J (mfderiv I J Φ)
+          (fun y ↦ if y ∈ Φ.target then ρ y else 0) x z).symm).trans
         (Manifold.setIntegral_chartDensity_comp I J
-          (ρ := fun y b ↦ ‖(if y ∈ Φ.target then ρ y b else 0)‖)
-          (fun y L b ↦ by rw [hσ, norm_smul, Real.norm_eq_abs, abs_abs, smul_eq_mul])
+          (ρ := fun y ↦ (if y ∈ Φ.target then ρ y else 0).normDensity)
           (hBsub x hx y hy) (hQm x hx y hy)
           (fun _ ha ↦ Φ.mdifferentiableAt hm (hQs x hx ha.1).1)
           (Φ.injOn.mono fun _ hz ↦ (hQs x hx hz.1).1)).symm)
     (fun x hx y hy ↦ (setIntegral_congr_fun (hQm x hx y hy) fun z hz ↦
       hc x z (hQs x hx hz.2.1).1).trans
         (Manifold.setIntegral_chartDensity_comp I J
-          (ρ := fun y b ↦ if y ∈ Φ.target then ρ y b else 0) hσ (hBsub x hx y hy) (hQm x hx y hy)
+          (ρ := fun y ↦ if y ∈ Φ.target then ρ y else 0) (hBsub x hx y hy) (hQm x hx y hy)
           (fun _ ha ↦ Φ.mdifferentiableAt hm (hQs x hx ha.1).1)
           (Φ.injOn.mono fun _ hz ↦ (hQs x hx hz.1).1)).symm)
     hi
@@ -266,9 +249,10 @@ theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {
         ((Fact.out : finrank ℝ E = n).trans (Fact.out : finrank ℝ E' = n).symm) Φ
           hP.2.2.2.2 x₀)
     obtain ⟨hx0, hxQ⟩ := hx
-    obtain hxs : x ∈ Φ.source := of_not_not fun hxs ↦ hx0 (funext fun b ↦ ite_eq_right hxs)
-    refine ⟨hxs, fun h0 ↦ hx0 (funext fun b ↦ (ite_eq_left hxs).trans ((ite_eq_left
-      (Φ.map_source hxs)).symm.trans (congrFun h0 (⇑(mfderiv I J Φ x) ∘ b)))), fun hxP ↦ ?_⟩
+    obtain hxs : x ∈ Φ.source := of_not_not fun hxs ↦ hx0 (ite_eq_right hxs)
+    refine ⟨hxs, fun h0 ↦ hx0 ((ite_eq_left hxs).trans ((congrArg (Module.Density.comap _)
+      ((ite_eq_left (Φ.map_source hxs)).symm.trans h0)).trans (Module.Density.comap_zero _))),
+      fun hxP ↦ ?_⟩
     obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 hxP
     obtain ⟨x', hx', hxx'⟩ := mem_iUnion₂.1 (hQU.ge ⟨hxs, hxP⟩)
     exact hxQ (mem_iUnion₂.2 ⟨x', hx', mem_iUnion.2 ⟨⟨y, hy⟩, hxx', hxy⟩⟩)
@@ -277,7 +261,7 @@ theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {
   · refine measure_mono_null (inter_subset_inter_right _ (preimage_mono ?_)) (hP.2.2.2.2 y₀)
     rintro v ⟨hv0, hvR⟩
     refine ⟨hv0, fun hvP ↦ hvR ?_⟩
-    obtain hvt : v ∈ Φ.target := of_not_not fun hvt ↦ hv0 (funext fun b ↦ ite_eq_right hvt)
+    obtain hvt : v ∈ Φ.target := of_not_not fun hvt ↦ hv0 (ite_eq_right hvt)
     obtain ⟨y, hy, hvy⟩ := mem_iUnion₂.1 hvP
     obtain ⟨x, hx, hvx⟩ := mem_iUnion₂.1 (hQU.ge ⟨Φ.map_target hvt,
       (congrArg (· ∈ ⋃ y ∈ t, P y) (Φ.right_inv hvt)).mpr hvP⟩)
@@ -288,62 +272,61 @@ open Classical in
 /-- **Integrability along a partial diffeomorphism**: the pullback of `ρ` over the source is
 integrable exactly when `ρ` over the target is. -/
 theorem Manifold.densityIntegrable_comp_partialDiffeomorph_iff {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) :
-    Manifold.DensityIntegrable I (fun x b ↦
-        if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) ↔
-      Manifold.DensityIntegrable J (fun y b ↦ if y ∈ Φ.target then ρ y b else 0) := by
+    (Φ : PartialDiffeomorph I J M N m)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.DensityIntegrable I (fun x ↦
+        if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) ↔
+      Manifold.DensityIntegrable J (fun y ↦ if y ∈ Φ.target then ρ y else 0) := by
   refine ⟨fun h ↦ (congrArg (Manifold.DensityIntegrable J)
     (Manifold.comp_partialDiffeomorph_symm_comp hm Φ ρ)).mp
       (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ.symm
-        (ρ := fun x b ↦ if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0)
-        (Manifold.comp_partialDiffeomorph_abs_det_smul hm Φ hρ)
-        ((congrArg (Manifold.DensityIntegrable I) (funext₂ fun x b ↦
+        (ρ := fun x ↦ if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0)
+        ((congrArg (Manifold.DensityIntegrable I) (funext fun x ↦
           if hx : x ∈ Φ.source then ite_eq_left hx else (ite_eq_right hx).trans
             (ite_eq_right hx).symm)).mpr
             h)).1, fun h ↦
-    (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ hρ h).1⟩
+    (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ h).1⟩
 
 open Classical in
 /-- **Naturality along a partial diffeomorphism**: the integral of the pullback of `ρ` over the
 source is the integral of `ρ` over the target. -/
 theorem Manifold.densityIntegral_comp_partialDiffeomorph {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) :
-    Manifold.densityIntegral I (fun x b ↦
-        if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) =
-      Manifold.densityIntegral J (fun y b ↦ if y ∈ Φ.target then ρ y b else 0) := by
-  by_cases hi : Manifold.DensityIntegrable J (fun y b ↦ if y ∈ Φ.target then ρ y b else 0)
-  · exact (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ hρ hi).2
+    (Φ : PartialDiffeomorph I J M N m)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.densityIntegral I (fun x ↦
+        if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) =
+      Manifold.densityIntegral J (fun y ↦ if y ∈ Φ.target then ρ y else 0) := by
+  by_cases hi : Manifold.DensityIntegrable J (fun y ↦ if y ∈ Φ.target then ρ y else 0)
+  · exact (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ hi).2
   · rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi,
       dite_eq_right fun h ↦ hi
-        ((Manifold.densityIntegrable_comp_partialDiffeomorph_iff hm Φ hρ).1 h)]
+        ((Manifold.densityIntegrable_comp_partialDiffeomorph_iff hm Φ).1 h)]
 
 open Classical in
 /-- **A density supported in the target** integrates as its pullback over the source. -/
 theorem Manifold.densityIntegral_comp_partialDiffeomorph_of_subset {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : PartialDiffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b)
+    (Φ : PartialDiffeomorph I J M N m)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)}
     (hs : {y | ρ y ≠ 0} ⊆ Φ.target) :
-    Manifold.densityIntegral I (fun x b ↦
-        if x ∈ Φ.source then ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b) else 0) =
+    Manifold.densityIntegral I (fun x ↦
+        if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) =
       Manifold.densityIntegral J ρ := by
-  rw [Manifold.densityIntegral_comp_partialDiffeomorph hm Φ hρ]
+  rw [Manifold.densityIntegral_comp_partialDiffeomorph hm Φ]
   congr 1
-  funext y b
+  funext y
   by_cases hy : y ∈ Φ.target
   · rw [ite_eq_left hy]
-  · rw [ite_eq_right hy, (not_not.1 fun h ↦ hy (hs h) : ρ y = 0), Pi.zero_apply]
+  · rw [ite_eq_right hy, (not_not.1 fun h ↦ hy (hs h) : ρ y = 0)]
 
 /-- **Naturality along a diffeomorphism of any class `m ≠ 0`**: the corollary at
 `source = target = univ`. -/
 theorem Manifold.densityIntegral_comp_diffeomorph_of_ne_zero {m : ℕ∞ω} (hm : m ≠ 0)
-    (Φ : Diffeomorph I J M N m) {ρ : Π y : N, (Fin n → TangentSpace J y) → W}
-    (hρ : ∀ y (L : E' →L[ℝ] E') b, ρ y (⇑L ∘ b) = |L.det| • ρ y b) :
-    Manifold.densityIntegral I (fun x b ↦ ρ (Φ x) (⇑(mfderiv I J Φ x) ∘ b)) =
+    (Φ : Diffeomorph I J M N m)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.densityIntegral I (fun x ↦ (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap) =
       Manifold.densityIntegral J ρ := by
-  refine (congrArg (Manifold.densityIntegral I) (funext fun x ↦ funext fun b ↦ ?_)).trans
-    (Manifold.densityIntegral_comp_partialDiffeomorph_of_subset hm Φ.toPartialDiffeomorph hρ
+  refine (congrArg (Manifold.densityIntegral I) (funext fun x ↦ ?_)).trans
+    (Manifold.densityIntegral_comp_partialDiffeomorph_of_subset hm Φ.toPartialDiffeomorph
       fun y _ ↦ mem_univ y)
   exact (ite_eq_left (mem_univ x)).symm
 
@@ -357,18 +340,20 @@ theorem Manifold.densityIntegral_volumeDensity_comp_partialDiffeomorph {m : ℕ�
     {g' : Π y : N, TangentSpace J y →L[ℝ] TangentSpace J y →L[ℝ] ℝ}
     (hΦ : ∀ x ∈ Φ.source, ∀ u w : TangentSpace I x,
       g' (Φ x) (mfderiv I J Φ x u) (mfderiv I J Φ x w) = g x u w) (f : N → W) :
-    Manifold.densityIntegral I (fun x b ↦
-        if x ∈ Φ.source then Manifold.volumeDensity (n := n) I g x b • f (Φ x) else 0) =
-      Manifold.densityIntegral J (fun y b ↦
-        if y ∈ Φ.target then Manifold.volumeDensity (n := n) J g' y b • f y else 0) := by
+    Manifold.densityIntegral I (fun x ↦ if x ∈ Φ.source then
+        (Manifold.volumeDensity (n := n) I g x).smulRight (f (Φ x)) else 0) =
+      Manifold.densityIntegral J (fun y ↦ if y ∈ Φ.target then
+        (Manifold.volumeDensity (n := n) J g' y).smulRight (f y) else 0) := by
   rw [← Manifold.densityIntegral_comp_partialDiffeomorph hm Φ
-    (ρ := fun y b ↦ Manifold.volumeDensity (n := n) J g' y b • f y)
-    (Manifold.smul_density_comp J (Manifold.volumeDensity_comp J g') f)]
+    (ρ := fun y ↦ (Manifold.volumeDensity (n := n) J g' y).smulRight (f y))]
   congr 1
-  funext x b
+  funext x
   by_cases hx : x ∈ Φ.source
-  · rw [ite_eq_left hx, ite_eq_left hx,
-      Manifold.volumeDensity_pullback I J g' (mfderiv I J Φ) g (hΦ x hx)]
+  · rw [ite_eq_left hx, ite_eq_left hx]
+    refine Module.Density.ext fun b ↦ ?_
+    rw [Module.Density.comap_apply, Module.Density.smulRight_apply,
+      Module.Density.smulRight_apply, ← Manifold.volumeDensity_pullback (n := n) I J g'
+        (mfderiv I J Φ) g (hΦ x hx), Module.Density.comap_apply]
   · rw [ite_eq_right hx, ite_eq_right hx]
 
 end Naturality
@@ -380,6 +365,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [IsManifold I 1 M] in
+/-- The module `|σ|` is natural: its pullback along the derivative of `f` at `x` is the module of
+the pulled-back form `f^* σ` at `x`, when the tangent space at `f x` has a basis indexed by
+`Fin n`; without one, the module of `σ` at `f x` is `0`. -/
+theorem DifferentialForm.comap_absDensity {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} {N : Type*}
+    [TopologicalSpace N] [ChartedSpace H' N] {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {n : ℕ} (f : M → N) (σ : Π y : N, TangentSpace J y [⋀^Fin n]→L[ℝ] Bundle.Trivial N W y)
+    (x : M) [Nonempty (Basis (Fin n) ℝ (TangentSpace J (f x)))] :
+    (DifferentialForm.absDensity J σ (f x)).comap (mfderiv I J f x).toLinearMap =
+      DifferentialForm.absDensity I (DifferentialForm.pullback I J f σ) x := by
+  rcases isEmpty_or_nonempty (Basis (Fin n) ℝ (TangentSpace I x)) with h | h
+  · exact Subsingleton.elim _ _
+  · refine Module.Density.ext fun b ↦ ?_
+    rw [Module.Density.comap_apply, DifferentialForm.absDensity_apply,
+      DifferentialForm.absDensity_apply]
+    rfl
+
 open Classical in
 /-- **An invariant top form has an invariant density**: if a partial diffeomorphism `Φ` pulls
 `σ` back to itself on its source, the integral of `|σ|` over `Φ '' A` is that over `A`, for every
@@ -387,29 +390,29 @@ open Classical in
 theorem Manifold.densityIntegral_abs_image_eq {n : ℕ} [Fact (finrank ℝ E = n)] {m : ℕ∞ω}
     (hm : m ≠ 0) (Φ : PartialDiffeomorph I I M M m)
     {σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M ℝ x}
-    (hσ : ∀ x ∈ Φ.source, DifferentialForm.pullback I I Φ σ x = σ x) {A : Set M}
-    (hA : A ⊆ Φ.source) :
-    Manifold.densityIntegral I (fun y b ↦ if y ∈ Φ '' A then |(σ y b : ℝ)| else 0) =
-      Manifold.densityIntegral I (fun x b ↦ if x ∈ A then |(σ x b : ℝ)| else 0) := by
+    (hσ : ∀ x ∈ Φ.source, DifferentialForm.pullback I I Φ σ x = σ x)
+    {A : Set M} (hA : A ⊆ Φ.source) :
+    Manifold.densityIntegral I (fun y ↦
+        if y ∈ Φ '' A then DifferentialForm.absDensity I σ y else 0) =
+      Manifold.densityIntegral I (fun x ↦
+        if x ∈ A then DifferentialForm.absDensity I σ x else 0) := by
   refine (Manifold.densityIntegral_comp_partialDiffeomorph_of_subset hm Φ
-    (ρ := fun y b ↦ if y ∈ Φ '' A then |(σ y b : ℝ)| else 0) (fun y L b ↦ ?_)
-      fun y hy ↦ ?_).symm.trans (congrArg (Manifold.densityIntegral I) (funext₂ fun x b ↦ ?_))
-  · by_cases hy : y ∈ Φ '' A
-    · rw [ite_eq_left hy, ite_eq_left hy]
-      exact (congrArg (fun r : ℝ ↦ |r|) (ContinuousAlternatingMap.apply_comp_eq_det_smul
-        (E := E) (W := ℝ) (σ y) L b)).trans (abs_mul _ _)
-    · rw [ite_eq_right hy, ite_eq_right hy, smul_zero]
+    (ρ := fun y ↦ if y ∈ Φ '' A then DifferentialForm.absDensity I σ y else 0)
+      fun y hy ↦ ?_).symm.trans
+    (congrArg (Manifold.densityIntegral I) (funext fun x ↦ ?_))
   · by_cases hy' : y ∈ Φ '' A
     · obtain ⟨z, hz, rfl⟩ := hy'
       exact Φ.map_source (hA hz)
-    · exact absurd (funext fun b ↦ ite_eq_right hy') hy
+    · exact absurd (ite_eq_right hy') hy
   · by_cases hx : x ∈ A
     · rw [ite_eq_left (hA hx), ite_eq_left (mem_image_of_mem Φ hx), ite_eq_left hx]
-      exact congrArg (fun r : ℝ ↦ |r|) (DFunLike.congr_fun (hσ x (hA hx)) b)
+      exact (DifferentialForm.comap_absDensity Φ σ x).trans
+        (Module.Density.ext fun b ↦ by
+          rw [DifferentialForm.absDensity_apply, DifferentialForm.absDensity_apply, hσ x (hA hx)])
     · rw [ite_eq_right hx]
       by_cases hxs : x ∈ Φ.source
       · rw [ite_eq_left hxs, ite_eq_right fun ⟨z, hz, hzx⟩ ↦
-          hx (Φ.toPartialEquiv.injOn (hA hz) hxs hzx ▸ hz)]
+          hx (Φ.toPartialEquiv.injOn (hA hz) hxs hzx ▸ hz), Module.Density.comap_zero]
       · rw [ite_eq_right hxs]
 
 open Classical in
@@ -426,8 +429,10 @@ theorem Manifold.exists_densityIntegral_abs_flow_image_eq {n : ℕ} [Fact (finra
     (hinv : ∀ᶠ p : ℝ × M in 𝓝 (0, x₀), φ (t₀ - p.1) (φ (t₀ + p.1) p.2) = p.2)
     (hσ : ∀ᶠ q : ℝ × M in 𝓝 (t₀, x₀), DifferentialForm.pullback I I (φ q.1) σ q.2 = σ q.2) :
     ∃ η > 0, η ≤ ε ∧ ∃ W ∈ 𝓝 x₀, W ⊆ u ∧ ∀ t ∈ Ioo (-η) η, ∀ A ⊆ W,
-      Manifold.densityIntegral I (fun y b ↦ if y ∈ φ (t₀ + t) '' A then |(σ y b : ℝ)| else 0) =
-        Manifold.densityIntegral I (fun x b ↦ if x ∈ A then |(σ x b : ℝ)| else 0) := by
+      Manifold.densityIntegral I (fun y ↦ if y ∈ φ (t₀ + t) '' A then
+          DifferentialForm.absDensity I σ y else 0) =
+        Manifold.densityIntegral I (fun x ↦
+          if x ∈ A then DifferentialForm.absDensity I σ x else 0) := by
   have hshift : Tendsto (fun p : ℝ × M ↦ (t₀ + p.1, p.2)) (𝓝 (0, x₀)) (𝓝 (t₀, x₀)) := by
     simpa using ((continuous_const.add continuous_fst).prodMk continuous_snd).tendsto
       ((0 : ℝ), x₀)
@@ -491,8 +496,10 @@ theorem Manifold.densityIntegral_abs_image_eq_of_diffeomorph {n : ℕ} [Fact (fi
     {m : ℕ∞ω} (hm : m ≠ 0) (Φ : M ≃ₘ^m⟮I, I⟯ M)
     {σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M ℝ x}
     (hσ : ∀ x, DifferentialForm.pullback I I Φ σ x = σ x) (A : Set M) :
-    Manifold.densityIntegral I (fun y b ↦ if y ∈ Φ '' A then |(σ y b : ℝ)| else 0) =
-      Manifold.densityIntegral I (fun x b ↦ if x ∈ A then |(σ x b : ℝ)| else 0) :=
+    Manifold.densityIntegral I (fun y ↦
+        if y ∈ Φ '' A then DifferentialForm.absDensity I σ y else 0) =
+      Manifold.densityIntegral I (fun x ↦
+        if x ∈ A then DifferentialForm.absDensity I σ x else 0) :=
   Manifold.densityIntegral_abs_image_eq hm Φ.toPartialDiffeomorph (fun x _ ↦ hσ x)
     (subset_univ A)
 
