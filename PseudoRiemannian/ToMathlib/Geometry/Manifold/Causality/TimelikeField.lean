@@ -108,7 +108,8 @@ theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space 
   refine ⟨⟨fun z ↦ ∑ᶠ i, f i z • s (f.c i) z, ContMDiff.finsum_section_of_locallyFinite
     (f.locallyFinite.subset fun i z hz ↦ mem_support.2 fun h0 ↦ hz (by simp [h0]))
     fun i ↦ ContMDiffOn.smul_section_of_tsupport
-      ((f i).contMDiff_of_le (n := n) (WithTop.coe_le_coe.2 le_top)).contMDiffOn (e (f.c i)).open_baseSet
+      ((f i).contMDiff_of_le (n := n) (WithTop.coe_le_coe.2 le_top)).contMDiffOn
+      (e (f.c i)).open_baseSet
       ((hf i).trans fun z hz ↦ hz.1) (hs (f.c i))⟩, fun z ↦ ?_⟩
   refine ConvexCone.finsum_mem ((f.locallyFinite.point_finite z).subset fun i hi ↦
     mem_support.2 fun h0 ↦ hi (by simp [h0])) (fun i hi ↦ ?_)

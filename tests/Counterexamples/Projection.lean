@@ -12,7 +12,38 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeFie
 /-!
 # The hypotheses of the projection theory are forced
 
-TODO
+Each falsifier gives a datum meeting every hypothesis of a theorem of
+`PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection` but one, on which the
+conclusion fails; where the remaining hypothesis is a property of the datum, the theorem is applied
+and the property refuted.
+
+The plane carries the constant cones of Minkowski's (`CausalEngineTest.minkowski`) and the open
+ones (`Counterexample.LimitCurve.openMinkowski`); for every constant cone inside Minkowski's the
+null coordinates `t ± x` do not decrease along causal curves, so a timelike curve without endpoints
+reaches every time and the slices `t = c` are Cauchy hypersurfaces (`isCauchyHypersurface_slice`).
+The field `∂ₜ` is smooth, tangent to the boundary and timelike, and the slice `t = 0` is not compact.
+
+* **Timelikeness** (`zero_field`): the zero field's constant curves miss the slice.
+* **The Cauchy property** (`empty_not_projection`): nothing projects onto `∅`. On the time line
+  (`ℝ` with the cone `t' > 0`) the future set `[0, ∞)` has frontier `{0}` and the origin is
+  compact with `E⁺(0) = {0}`, while `(0, 1)` is not compact (`timeLine_compact_frontier`,
+  `timeLine_trapped`).
+* **Future sets** (`projection_not_isOpen_image_frontier`, `compact_frontier_point`): the projection
+  of the frontier of the origin is a point of the slice, not open in it, and the origin has compact
+  frontier.
+* **Nonempty, compact frontier** (`compact_frontier_empty`, `compact_frontier_halfPlane`).
+* **Penrose's step**: the empty set (`trapped_empty`), the whole plane, whose future horismos is
+  empty (`trapped_univ`), the origin, whose null cone `E⁺(0)` is not compact (`trapped_origin`),
+  and the origin for the open cones, where `E⁺(0) = {0}` but `J⁺(0)` misses the null boundary of
+  `I⁺(0)` (`trapped_openMinkowski`).
+* **Nonvanishing** (`zero_field_not_isFutureInextendibleOn`): the zero field has constant maximal
+  integral curves, with endpoints.
+* **Nonempty timelike cones** (`bot_not_exists_timelike_field`).
+
+Tangency to the boundary, the `C¹` regularity of the field, the Hausdorff and completeness
+hypotheses of the flow, connectedness in the compactness theorems, and the σ-compactness,
+Hausdorff and finite-dimensionality hypotheses of the field selection have no compiled
+countermodel here.
 -/
 
 @[expose] public section
@@ -320,7 +351,8 @@ theorem openMinkowski_mem_cone {v : ℝ × ℝ} (hv : v ∈ LimitCurve.openMinko
 theorem isOpen_openMinkowskiCone : IsOpen (LimitCurve.openMinkowskiCone : Set (ℝ × ℝ)) :=
   isOpen_lt (continuous_abs.comp continuous_snd) continuous_fst
 
-theorem dt_mem_openMinkowski_timelike (x : ℝ × ℝ) : dt x ∈ LimitCurve.openMinkowski.timelike.cone x :=
+theorem dt_mem_openMinkowski_timelike (x : ℝ × ℝ) :
+    dt x ∈ LimitCurve.openMinkowski.timelike.cone x :=
   dt_mem_timelike_cone LimitCurve.openMinkowskiCone_blunt (by
     rw [isOpen_openMinkowskiCone.interior_eq]
     exact (by norm_num : |((1, 0) : ℝ × ℝ).2| < ((1, 0) : ℝ × ℝ).1)) x

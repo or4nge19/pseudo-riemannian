@@ -11,7 +11,69 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
 /-!
 # Projection onto a Cauchy hypersurface along a timelike flow
 
-TODO header
+Let `v` be a `C¹` vector field on a Hausdorff Banach manifold with corners, tangent to the
+boundary and timelike for a cone structure. Its maximal integral curves are timelike curves
+without endpoints, so each meets a Cauchy hypersurface `S` at exactly one time. Sending a point to
+that crossing is a continuous open retraction `π : M → S`, constant along the curves; on the
+frontier of a future set (`I⁺(F) ⊆ F`) it is injective with open image (O'Neill, Proposition
+14.31). On a preconnected manifold a future set with nonempty compact frontier therefore forces
+`S` to be compact, and for the future set `I⁺(A)` of a compact trapped set this is the compactness
+step of Penrose's theorem.
+
+## Main statements
+
+* `IsMIntegralCurveOn.contMDiffOn`: integral curves of continuous fields are `C¹`, corners
+  included; `IsMIntegralCurveOn.isTimelikeCurveOn`: those of timelike fields are timelike.
+* `eq_zero_of_tendsto_maximalIntegralCurve_atTop`, `eq_zero_of_tendsto_maximalIntegralCurve_atBot`:
+  an endpoint of a maximal integral curve of a `C¹` field tangent to the boundary is a zero of the
+  field; `isFutureInextendibleOn_maximalIntegralCurve`, `isPastInextendibleOn_maximalIntegralCurve`.
+* `ConeStructure.IsCauchyHypersurface.not_chronoLT_self`: a Cauchy hypersurface excludes closed
+  timelike curves, for every cone structure.
+* `ConeStructure.IsCauchyHypersurface.isAchronal_of_forall_mem`: a Cauchy hypersurface whose
+  points end and start inextendible timelike curves, on parameter sets of any shape, is achronal.
+* `ConeStructure.IsAchronal.lt_of_mem_chronoPast`,
+  `ConeStructure.IsAchronal.lt_of_mem_chronoFuture`: on a timelike curve, points before and after
+  an achronal set.
+* `ConeStructure.isAchronal_frontier`: the frontier of a future set is achronal (O'Neill,
+  Corollary 14.27).
+* `ConeStructure.IsCauchyHypersurface.continuous_of_forall_mem`: the crossing time is continuous.
+* `ConeStructure.IsCauchyHypersurface.exists_projection`: the projection (O'Neill, Proposition
+  14.31); `ConeStructure.IsCauchyHypersurface.isPreconnected` and
+  `ConeStructure.IsCauchyHypersurface.nonempty_homeomorph` (O'Neill, Corollary 14.32).
+* `ConeStructure.IsCauchyHypersurface.isCompact_of_isCompact_frontier`: the compact-frontier
+  theorem; `ConeStructure.IsCauchyHypersurface.isCompact_of_isFutureTrapped`: Penrose's compactness
+  step (O'Neill, proof of Theorem 14.61; Minguzzi, Theorem 6.23).
+
+## Implementation notes
+
+O'Neill proves the projection continuous and open by invariance of domain, once `S` is known to be
+a topological hypersurface. Here both follow by bracketing: two times of a curve around its
+crossing put the curve in `I⁻(S)` and in `I⁺(S)`, open conditions that persist for nearby starting
+points because the flow domain is open and the flow continuous on it. The same bracketing, with
+`I⁻(x)` outside the closure of a future set `F` and `I⁺(x)` in its interior for `x` on its
+frontier, makes the projection of the frontier open. The values of `maximalIntegralCurve` off its
+domain are never used.
+
+Beats O'Neill (Proposition 14.31 and the compactness step of Theorem 14.61: smooth spacetimes,
+invariance of domain, global hyperbolicity and a closed `J⁺(P)`) by asking only a `C¹` timelike
+field tangent to the boundary, on a Hausdorff Banach manifold with corners, for any cone structure;
+of
+the trapped set `A` it asks that `J⁺(A)` contain the closure of `I⁺(A)` and that `E⁺(A)` be
+relatively compact, with no causality, plainness or global hyperbolicity, and no completeness of
+the field.
+
+The hypotheses are forced in `Counterexample.Projection`.
+
+## References
+
+* B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press (1983),
+  Chapter 14: future sets and Corollary 14.27, p. 415; Proposition 14.31 and Corollary 14.32,
+  p. 417; Theorem 14.61 and its proof, pp. 436–437.
+* E. Minguzzi, *Lorentzian causality theory*, Living Rev. Relativ. 22 (2019), Theorem 6.23,
+  p. 179.
+* R. Penrose, *Gravitational collapse and space-time singularities*, Phys. Rev. Lett. 14 (1965),
+  57–59.
+* S. Lang, *Differential and Riemannian Manifolds*, Springer (1995), Chapter IV, §2.
 -/
 
 @[expose] public section
@@ -80,8 +142,9 @@ variable [IsManifold I 1 M] [T2Space M] [CompleteSpace E]
 /-- The maximal flow is defined and stays in an open set near a point of its domain: if `a` is a
 time of the curve through `x` and its value lies in an open set `P`, the same holds near `x`. -/
 theorem eventually_mem_maximalIntegralCurveDomain_and_mem (hv : CMDiff 1 (T% v))
-    (htan : Manifold.IsTangentToBoundary v) {x : M} {a : ℝ} (ha : a ∈ maximalIntegralCurveDomain v x)
-    {P : Set M} (hP : IsOpen P) (hx : maximalIntegralCurve v x a ∈ P) :
+    (htan : Manifold.IsTangentToBoundary v) {x : M} {a : ℝ}
+    (ha : a ∈ maximalIntegralCurveDomain v x) {P : Set M} (hP : IsOpen P)
+    (hx : maximalIntegralCurve v x a ∈ P) :
     ∀ᶠ z in 𝓝 x, a ∈ maximalIntegralCurveDomain v z ∧ maximalIntegralCurve v z a ∈ P := by
   have h := eventually_continuousAt_maximalIntegralCurve hv htan (p := (a, x)) ha
   have hc : Tendsto (fun z : M ↦ ((a, z) : ℝ × M)) (𝓝 x) (𝓝 (a, x)) :=
@@ -108,8 +171,8 @@ theorem maximalIntegralCurve_maximalIntegralCurve_neg (hv : CMDiff 1 (T% v)) {x 
 
 /-- Off the zeros of a `C¹` field tangent to the boundary, the maximal integral curve leaves its
 starting point at some small positive time. -/
-theorem exists_pos_maximalIntegralCurve_ne (hv : CMDiff 1 (T% v)) (htan : Manifold.IsTangentToBoundary v)
-    {y : M} (hy : v y ≠ 0) :
+theorem exists_pos_maximalIntegralCurve_ne (hv : CMDiff 1 (T% v))
+    (htan : Manifold.IsTangentToBoundary v) {y : M} (hy : v y ≠ 0) :
     ∃ δ > 0, δ ∈ maximalIntegralCurveDomain v y ∧ maximalIntegralCurve v y δ ≠ y := by
   obtain ⟨ε, hε, hεD⟩ := Metric.isOpen_iff.1
     (isOpen_maximalIntegralCurveDomain_of_isTangentToBoundary hv htan y) 0
@@ -432,7 +495,8 @@ theorem IsCauchyHypersurface.isAchronal_of_isTangentToBoundary
     maximalIntegralCurveDomain v x ∩ Iic 0, ⟨⟨h0 x, mem_Iic.2 le_rfl⟩, fun _ h ↦ h.2⟩,
     (isTimelikeCurveOn_maximalIntegralCurve hv ht x).mono inter_subset_left
       ((ordConnected_maximalIntegralCurveDomain v x).inter ordConnected_Iic),
-    (isPastInextendibleIn_inter_Iic (h0 x)).2 (isPastInextendibleOn_maximalIntegralCurve hv hb hz x),
+    (isPastInextendibleIn_inter_Iic (h0 x)).2
+      (isPastInextendibleOn_maximalIntegralCurve hv hb hz x),
     maximalIntegralCurve_zero v x⟩) fun x _ ↦ ⟨maximalIntegralCurve v x,
     maximalIntegralCurveDomain v x ∩ Ici 0, ⟨⟨h0 x, mem_Ici.2 le_rfl⟩, fun _ h ↦ h.2⟩,
     (isTimelikeCurveOn_maximalIntegralCurve hv ht x).mono inter_subset_left
@@ -552,6 +616,32 @@ theorem IsCauchyHypersurface.exists_projection (hS : C.IsCauchyHypersurface S) :
       ⟨_, mem_image_of_mem _ (left_mem_Icc.2 (by linarith)), fun h ↦ hza (subset_closure h)⟩
     exact ⟨_, hw, (horb z u (hsub hu)).trans (hfix z)⟩
 
+/-- A Cauchy hypersurface of a preconnected manifold with a `C¹` timelike field tangent to the
+boundary is preconnected: it is the image of the projection (O'Neill, Proposition 14.31). -/
+theorem IsCauchyHypersurface.isPreconnected [PreconnectedSpace M]
+    (hS : C.IsCauchyHypersurface S) : IsPreconnected S := by
+  obtain ⟨π, -, hfix, -⟩ := hS.exists_projection hv hb ht
+  have hrange : range (fun x ↦ (π x : M)) = S := Subset.antisymm
+    (range_subset_iff.2 fun x ↦ (π x).2) fun y hy ↦ ⟨y, congrArg Subtype.val (hfix ⟨y, hy⟩)⟩
+  rw [← hrange, ← image_univ]
+  exact isPreconnected_univ.image _ (continuous_subtype_val.comp π.continuous).continuousOn
+
+/-- **Any two Cauchy hypersurfaces are homeomorphic** (O'Neill, Corollary 14.32), given a `C¹`
+timelike field tangent to the boundary: the projections onto each, restricted to the other, are
+mutually inverse. -/
+theorem IsCauchyHypersurface.nonempty_homeomorph (hS : C.IsCauchyHypersurface S) {T : Set M}
+    (hT : C.IsCauchyHypersurface T) : Nonempty (S ≃ₜ T) := by
+  obtain ⟨π, -, hπ, hπc, hπo, -⟩ := hS.exists_projection hv hb ht
+  obtain ⟨ρ, -, hρ, hρc, hρo, -⟩ := hT.exists_projection hv hb ht
+  have h1 : ∀ y : S, π (ρ y) = y := fun y ↦ by
+    obtain ⟨t, htD, hty⟩ := hρc y
+    rw [← hty, hπo y t htD, hπ y]
+  have h2 : ∀ z : T, ρ (π z) = z := fun z ↦ by
+    obtain ⟨t, htD, htz⟩ := hπc z
+    rw [← htz, hρo z t htD, hρ z]
+  exact ⟨⟨⟨fun y ↦ ρ y, fun z ↦ π z, h1, h2⟩, ρ.continuous.comp continuous_subtype_val,
+    π.continuous.comp continuous_subtype_val⟩⟩
+
 /-- **The compact-frontier theorem.** On a preconnected manifold with a `C¹` timelike field tangent
 to the boundary, a Cauchy hypersurface is compact as soon as some future set has a nonempty
 compact frontier: the projection along the field carries the frontier onto a nonempty clopen
@@ -559,11 +649,9 @@ subset of the hypersurface. -/
 theorem IsCauchyHypersurface.isCompact_of_isCompact_frontier [PreconnectedSpace M]
     (hS : C.IsCauchyHypersurface S) (hF : C.chronoFuture F ⊆ F) (hne : (frontier F).Nonempty)
     (hk : IsCompact (frontier F)) : IsCompact S := by
-  obtain ⟨π, -, hfix, -, -, hπF⟩ := hS.exists_projection hv hb ht
-  have hsurj : Surjective π := fun y ↦ ⟨y, hfix y⟩
-  have : PreconnectedSpace S := ⟨by
-    rw [← hsurj.range_eq, ← image_univ]
-    exact isPreconnected_univ.image π π.continuous.continuousOn⟩
+  obtain ⟨π, -, -, -, -, hπF⟩ := hS.exists_projection hv hb ht
+  have : PreconnectedSpace S :=
+    isPreconnected_iff_preconnectedSpace.1 (hS.isPreconnected hv hb ht)
   have huniv := IsClopen.eq_univ ⟨(hk.image π.continuous).isClosed, (hπF F hF).2⟩
     (hne.image π)
   have hSeq : S = (fun x ↦ (π x : M)) '' frontier F := by
