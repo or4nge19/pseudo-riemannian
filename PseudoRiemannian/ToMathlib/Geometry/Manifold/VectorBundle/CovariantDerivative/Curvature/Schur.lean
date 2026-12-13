@@ -7,6 +7,8 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ContractedBianchi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Scalar
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.ConstantCurvature
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
 
 /-!
@@ -18,9 +20,10 @@ contracted Bianchi identity `d scal = 2 div Ric = 2 df` then reads `n df = 2 df`
 dimension two `f` is therefore locally constant, and constant on a preconnected manifold: the
 connection is Einstein with a constant factor. No regularity of `f` is assumed: it is forced.
 
-In dimension two the identity is empty: every torsion-free metric connection on a surface has
+In dimension two the identity is empty: every metric connection on a surface has
 `Ric = (scal / 2) g`, whatever `scal` is
-(`CovariantDerivative.IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`). Constancy, as opposed to local constancy, needs preconnectedness.
+(`CovariantDerivative.IsPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two`). Constancy, as
+opposed to local constancy, needs preconnectedness.
 
 ## Main statements
 
@@ -30,13 +33,17 @@ In dimension two the identity is empty: every torsion-free metric connection on 
   `n ≠ 2`, `f` is locally constant.
 * `CovariantDerivative.IsPseudoMetricCompatible.apply_eq_of_ricci_eq`: on a preconnected manifold
   of dimension `n ≠ 2`, `f` is constant.
+* `CovariantDerivative.IsPseudoMetricCompatible.isLocallyConstant_of_hasConstantCurvatureAt`:
+  pointwise constant sectional curvature is locally constant in dimension `n ∉ {1, 2}`.
+* `PseudoRiemannian.exists_isEinstein_of_ricci_eq`: a `C³` metric on a preconnected `C⁴` manifold
+  of dimension `n ≠ 2` with `Ric = f g` is Einstein.
 
 ## Implementation notes
 
 The setting is that of the contracted Bianchi identity: a torsion-free metric connection of class
-`C²` on a `C⁴` manifold with corners, with a `C²` metric of any signature. This beats the smooth
-Riemannian and Lorentzian statements by assuming neither smoothness, nor a signature, nor a
-regularity of `f`, nor the Levi-Civita connection of the metric.
+`C²` on a `C⁴` manifold with corners, with a `C²` metric of any signature. O'Neill and Besse
+state the lemma for the Levi-Civita connection of a smooth metric; here no smoothness, no
+regularity of `f` and no signature is assumed.
 
 ## References
 
@@ -49,6 +56,30 @@ public section
 
 open Bundle Module Set
 open scoped Manifold ContDiff Topology
+
+namespace CovariantDerivative
+
+section Scalar
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1]
+
+/-- In positive dimension `Ric = f g` forces `f = scal / n`. -/
+theorem eq_inv_smul_scalarCurvature_of_ricci_eq {f : M → ℝ}
+    (hf : ∀ y, cov.ricci y = f y • PseudoInnerProductSpace.pseudoInnerSL)
+    (hn : finrank ℝ E ≠ 0) : f = (finrank ℝ E : ℝ)⁻¹ • cov.scalarCurvature := by
+  funext y
+  rw [Pi.smul_apply, smul_eq_mul, cov.scalarCurvature_eq_mul_finrank (hf y), mul_comm,
+    mul_inv_cancel_right₀ (Nat.cast_ne_zero.mpr hn)]
+
+end Scalar
+
+end CovariantDerivative
 
 namespace CovariantDerivative.IsPseudoMetricCompatible
 
@@ -64,14 +95,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 include hf
 
-omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
-/-- In positive dimension `Ric = f g` forces `f = scal / n`, hence `f` is differentiable. -/
-theorem eq_inv_smul_scalarCurvature_of_ricci_eq (hn : finrank ℝ E ≠ 0) :
-    f = (finrank ℝ E : ℝ)⁻¹ • cov.scalarCurvature := by
-  funext y
-  rw [Pi.smul_apply, smul_eq_mul, cov.scalarCurvature_eq_mul_finrank (hf y), mul_comm,
-    mul_inv_cancel_right₀ (Nat.cast_ne_zero.mpr hn)]
-
 include hcov ht
 
 /-- **Schur's lemma**: if `Ric = f g` for a torsion-free metric connection, then
@@ -83,7 +106,7 @@ theorem sub_two_smul_mvfderiv_eq_zero_of_ricci_eq (x : M) :
     have : Subsingleton (TangentSpace I x) := inferInstanceAs (Subsingleton E)
     ext v
     rw [Subsingleton.elim v 0, map_zero, zero_apply]
-  have hf' := eq_inv_smul_scalarCurvature_of_ricci_eq hf h0
+  have hf' := CovariantDerivative.eq_inv_smul_scalarCurvature_of_ricci_eq hf h0
   have hfd : MDifferentiableAt I 𝓘(ℝ) f x := by
     rw [hf']
     exact (cov.mdifferentiableAt_scalarCurvature x).const_smul _
@@ -112,7 +135,7 @@ theorem isLocallyConstant_of_ricci_eq (hn : finrank ℝ E ≠ 2) : IsLocallyCons
         (chartAt H x).injOn hy (mem_chart_source H x) (Subsingleton.elim _ _)⟩]
       exact (chartAt H x).open_source
     exact IsLocallyConstant.of_discrete f
-  have hf' := eq_inv_smul_scalarCurvature_of_ricci_eq hf h0
+  have hf' := CovariantDerivative.eq_inv_smul_scalarCurvature_of_ricci_eq hf h0
   have hfd : MDifferentiable I 𝓘(ℝ) f := by
     rw [hf']
     exact fun y ↦ (cov.mdifferentiableAt_scalarCurvature y).const_smul _
@@ -126,4 +149,43 @@ theorem apply_eq_of_ricci_eq [PreconnectedSpace M] (hn : finrank ℝ E ≠ 2) (x
     f x = f y :=
   (hcov.isLocallyConstant_of_ricci_eq ht hf hn).apply_eq_of_preconnectedSpace x y
 
+omit hf in
+/-- **Schur's lemma for sectional curvature**: if every nondegenerate plane at `x` has sectional
+curvature `K x`, for a torsion-free metric connection in dimension `n ∉ {1, 2}`, then `K` is
+locally constant. -/
+theorem isLocallyConstant_of_hasConstantCurvatureAt {K : M → ℝ}
+    (hK : ∀ x, cov.HasConstantCurvatureAt (K x) x) (hn2 : finrank ℝ E ≠ 2)
+    (hn1 : finrank ℝ E ≠ 1) : IsLocallyConstant K := by
+  have hc : (finrank ℝ E : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hn1)
+  have hL := hcov.isLocallyConstant_of_ricci_eq ht
+    (f := fun x ↦ K x * ((finrank ℝ E : ℝ) - 1))
+    (fun x ↦ hcov.ricci_eq_of_hasConstantCurvatureAt ht (hK x)) hn2
+  have hK' : K = (fun y ↦ y / ((finrank ℝ E : ℝ) - 1)) ∘ fun x ↦ K x * ((finrank ℝ E : ℝ) - 1) :=
+    funext fun x ↦ (mul_div_cancel_right₀ (K x) hc).symm
+  rw [hK']
+  exact hL.comp _
+
 end CovariantDerivative.IsPseudoMetricCompatible
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 3 E (TangentSpace I : M → Type _)]
+
+/-- **Schur's lemma for a metric**: a `C³` metric on a preconnected `C⁴` manifold of dimension
+`n ≠ 2` whose Ricci curvature is a pointwise multiple `f g` of the metric is Einstein. -/
+theorem exists_isEinstein_of_ricci_eq [PreconnectedSpace M] (hn : finrank ℝ E ≠ 2) {f : M → ℝ}
+    (hf : ∀ x, (pseudoLeviCivitaConnection I M).ricci x =
+      f x • PseudoInnerProductSpace.pseudoInnerSL) : ∃ c, IsEinstein I M c := by
+  rcases isEmpty_or_nonempty M with hM | ⟨⟨x₀⟩⟩
+  · exact ⟨0, fun x ↦ isEmptyElim x⟩
+  refine ⟨f x₀, fun x ↦ ?_⟩
+  rw [hf x, (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).apply_eq_of_ricci_eq
+    (torsion_pseudoLeviCivitaConnection_eq_zero I) hf hn x x₀]
+
+end PseudoRiemannian

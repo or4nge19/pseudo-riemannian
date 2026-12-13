@@ -48,8 +48,8 @@ endomorphism `f` is the contraction of `(x, y) ↦ B y (f x)`
 ## Implementation notes
 
 The definition is Mathlib's coevaluation paired with `Φ` through `(B.toDual hB).symm`, by the
-contraction `LinearMap.contractBilinear`; no basis enters it. It beats the frame sums of a
-coordinate presentation by needing neither symmetry, nor a basis, nor scalar values.
+contraction `LinearMap.contractBilinear`; no basis enters it, and it needs neither symmetry nor
+scalar values.
 -/
 
 @[expose] public section

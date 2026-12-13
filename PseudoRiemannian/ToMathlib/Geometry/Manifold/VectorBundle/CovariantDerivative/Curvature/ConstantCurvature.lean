@@ -77,8 +77,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Constant curvature on every pair** (O'Neill, Lemma 3.40): if every nondegenerate plane at
 `x` has sectional curvature `K`, then `⟪R(v, w)w, v⟫ = K (⟪v, v⟫⟪w, w⟫ - ⟪v, w⟫²)` for every pair,
 degenerate ones included, in every signature. Neither metric compatibility nor torsion-freeness
-is used; without them the identity does not determine the curvature tensor
-(`ConstantCurvatureTest`). -/
+is used. -/
 theorem inner_curvatureTensor_eq_of_hasConstantCurvatureAt {K : ℝ} {x : M}
     (h : cov.HasConstantCurvatureAt K x) (v w : TangentSpace I x) :
     pseudoInner ℝ (cov.curvatureTensor x v w w) v =
