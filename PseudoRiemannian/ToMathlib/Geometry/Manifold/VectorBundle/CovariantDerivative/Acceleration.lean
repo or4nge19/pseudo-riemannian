@@ -29,7 +29,10 @@ connection form applied twice to the velocity: the second-order geodesic equatio
   acceleration, so `CovariantDerivative.accelerationWithin_of_mem_nhds` reads it on
   neighbourhoods.
 * `CovariantDerivative.acceleration_eq_covDerivAlong`: the covariant derivative of the velocity.
-* `CovariantDerivative.acceleration_comp`: the reparametrization law.
+* `CovariantDerivative.acceleration_comp_of_eventually_differentiableAt` proves the
+  reparametrization law for germs.
+* `CovariantDerivative.acceleration_comp` specializes it to bundled `C¹` maps.
+* `CovariantDerivative.acceleration_const` gives zero acceleration for a constant curve.
 * `CovariantDerivative.acceleration_eq_localConnectionForm`: the acceleration in a local
   trivialization.
 * `CovariantDerivative.contMDiff_acceleration`: over `ℝ`, a `C^{n+2}` curve has a `C^n`
@@ -37,8 +40,8 @@ connection form applied twice to the velocity: the second-order geodesic equatio
 
 ## Implementation notes
 
-The reparametrization law and the local formula are stated for `C¹` maps defined on all of `𝕜`
-(`ContMDiffMap`s), through the pullback connection.
+Reparametrization uses the product and chain rules for `covDerivWithin` near the
+parameter value. Only the local connection formula requires a bundled `C¹` curve.
 -/
 
 public noncomputable section
@@ -72,6 +75,14 @@ theorem acceleration_eq_covDerivAlong :
     cov.acceleration γ t = cov.covDerivAlong γ (fun u ↦ (velocity I γ u).2) t := by
   rw [acceleration, accelerationWithin, velocityWithin_univ, covDerivWithin_univ]
 
+/-- A constant curve has zero acceleration. -/
+theorem acceleration_const (p : M) (t : 𝕜) :
+    cov.acceleration (fun _ ↦ p) t = 0 := by
+  rw [acceleration, accelerationWithin_def]
+  refine (cov.covDerivWithin_congr_of_mem (γ := fun _ ↦ p) (τ := 0)
+    (fun u _ ↦ ?_) (mem_univ t)).trans cov.covDerivWithin_zero
+  exact TotalSpace.mk_inj.mp (velocityWithin_const (I := I) p univ u)
+
 end Def
 
 end CovariantDerivative
@@ -85,6 +96,47 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 
 namespace CovariantDerivative
 
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
+/-- Reparametrization for germs. Only differentiability of the parameter near the
+point and differentiability of its derivative at the point are needed. -/
+theorem acceleration_comp_of_eventually_differentiableAt
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+    {L : 𝕜 → M} {φ : 𝕜 → 𝕜} {t : 𝕜}
+    (hL : ContMDiffAt 𝓘(𝕜) I 2 L (φ t))
+    (hφ : ∀ᶠ u in 𝓝 t, DifferentiableAt 𝕜 φ u) (hd' : DifferentiableAt 𝕜 (deriv φ) t) :
+    let v : TangentSpace I (L (φ t)) := (velocity I L (φ t)).2
+    cov.acceleration (L ∘ φ) t =
+      deriv φ t ^ 2 • cov.acceleration L (φ t) + deriv (deriv φ) t • v := by
+  intro v
+  let V : ∀ u, TangentSpace I ((L ∘ φ) u) := fun u ↦ (velocity I L (φ u)).2
+  have hd := hφ.self_of_nhds
+  have hvel := (hL.velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
+  have hV : MDifferentiableAt 𝓘(𝕜) I.tangent
+      (fun u ↦ (⟨(L ∘ φ) u, V u⟩ : TangentBundle I M)) t :=
+    hvel.comp t
+      (mdifferentiableAt_iff_differentiableAt.mpr hd)
+  have he : ∀ᶠ u in 𝓝[univ] t, (velocityWithin I (L ∘ φ) univ u).2 =
+      deriv φ u • V u := by
+    rw [nhdsWithin_univ]
+    filter_upwards [hd.continuousAt.eventually
+      ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).mp hL),
+      hφ] with u h₁ h₂
+    rw [velocityWithin_univ]
+    exact velocity_comp (h₁.mdifferentiableAt two_ne_zero) h₂
+  have hc : cov.covDerivWithin (L ∘ φ) univ V t = deriv φ t • cov.acceleration L (φ t) := by
+    have hu := cov.covDerivWithin_comp_right (γ := L) (σ := fun u ↦ (velocity I L u).2)
+      (uniqueDiffWithinAt_univ (x := t)) hd.differentiableWithinAt (mapsTo_univ φ univ)
+      hvel.mdifferentiableWithinAt
+    rw [derivWithin_univ] at hu
+    rw [acceleration, accelerationWithin_def, velocityWithin_univ]
+    exact hu
+  rw [acceleration, accelerationWithin_def, cov.covDerivWithin_congr_of_eventuallyEq_of_mem
+    (γ := L ∘ φ) he (mem_univ t),
+    cov.covDerivWithin_smul (σ := V) uniqueDiffWithinAt_univ
+      hV.mdifferentiableWithinAt hd'.differentiableWithinAt, hc, smul_smul, pow_two,
+    derivWithin_univ]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
 /-- Reparametrization law: under `γ ∘ φ` the acceleration scales by `(φ')²`, and the second
 derivative of `φ` contributes in the velocity direction. -/
 theorem acceleration_comp (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
@@ -94,30 +146,9 @@ theorem acceleration_comp (cov : CovariantDerivative I E (TangentSpace I : M →
       (deriv φ t) ^ 2 • cov.acceleration γ (φ t) +
         deriv (deriv φ) t •
           (show TangentSpace I (γ (φ t)) from (velocity I γ (φ t)).2) := by
-  have hv := (hγ.velocity (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero
-  have hφt := (φ.contMDiff t).mdifferentiableAt one_ne_zero
-  have hτ : MDifferentiableAt 𝓘(𝕜) I.tangent
-      (fun u ↦ (⟨(γ.comp φ) u, (velocity I γ (φ u)).2⟩ : TangentBundle I M)) t :=
-    hv.comp t hφt
-  have hvel : (fun u ↦ (velocity I (γ.comp φ) u).2) =
-      fun u ↦ deriv φ u • (velocity I γ (φ u)).2 := by
-    funext u
-    exact velocity_comp ((γ.contMDiff (φ u)).mdifferentiableAt one_ne_zero)
-      (mdifferentiableAt_iff_differentiableAt.mp
-        ((φ.contMDiff u).mdifferentiableAt one_ne_zero))
-  rw [acceleration_eq_covDerivAlong, hvel]
-  let τ : Π u, ((γ.comp φ : 𝕜 → M) *ᵖ (TangentSpace I : M → Type _)) u :=
-    fun u ↦ (velocity I γ (φ u)).2
-  change cov.covDerivAlong (γ.comp φ) ((deriv φ) • τ) t = _
-  rw [cov.covDerivAlong_smul (γ.comp φ) (σ := τ) hτ hφ]
-  dsimp only [τ]
-  rw [cov.covDerivAlong_comp γ φ
-      ((hγ.velocity_pullback (m := 1) (by norm_num)).mdifferentiableAt one_ne_zero),
-    ← acceleration_eq_covDerivAlong]
-  let w : TangentSpace I (γ (φ t)) := (velocity I γ (φ t)).2
-  change deriv φ t • deriv φ t • cov.acceleration γ (φ t) + deriv (deriv φ) t • w =
-    (deriv φ t) ^ 2 • cov.acceleration γ (φ t) + deriv (deriv φ) t • w
-  rw [smul_smul, pow_two]
+  exact cov.acceleration_comp_of_eventually_differentiableAt (L := γ) (φ := φ) hγ
+    (Eventually.of_forall fun u ↦ mdifferentiableAt_iff_differentiableAt.mp
+      ((φ.contMDiff u).mdifferentiableAt one_ne_zero)) hφ
 
 /-- The acceleration in a local trivialization `e` of the tangent bundle, for a curve whose
 velocity is differentiable at `t`. -/

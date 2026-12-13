@@ -153,6 +153,94 @@ theorem coincident_endpoints :
 
 end Counterexample.SecondVariation
 
+section
+
+open Bundle Set Filter CovariantDerivative PseudoRiemannian PseudoInnerProductSpace
+open PseudoRiemannian.TimeOrientation
+open scoped Manifold ContDiff Topology
+
+namespace Counterexample.NullIndex
+
+attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
+local notation "I₁" => 𝓘(ℝ, ℝ × ℝ)
+local notation "H₁" => EuclideanHalfSpace 1
+
+/-- At the boundary of the spacelike ray `(0,-s)`, the null geodesic `(t,t)` reaches
+the horismos at `(1,1)` without being normal. The inward velocity pairs to one,
+so the one-sided inequality is strict. -/
+theorem half_ray_not_normal :
+    letI := isLorentzian_prodDiff ℝ
+    letI : IsContMDiffPseudoRiemannianBundle I₁ ω (ℝ × ℝ) (TangentSpace I₁ : ℝ × ℝ → Type _) :=
+      by unfold tangentPseudoInnerProductSpace; infer_instance
+    let o := ofField (I := I₁) (fun _ ↦ ((1, 0) : ℝ × ℝ)) (continuous_mk_const _)
+      fun _ ↦ time_timelike
+    let ι := fun s : H₁ ↦ ((0, -s.val 0) : ℝ × ℝ)
+    let D := trivialTangent ℝ (ℝ × ℝ)
+    let k := ((1, 1) : ℝ × ℝ)
+    let v : TangentBundle I₁ (ℝ × ℝ) := ⟨ι 0, k⟩
+    let γ := D.maximalGeodesic v
+    let S := Icc (0 : ℝ) 1
+    let u : TangentSpace (𝓡∂ 1) (0 : H₁) := EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+    D.IsPseudoLeviCivitaConnection ∧ ContMDiffAt (𝓡∂ 1) I₁ 2 ι 0 ∧
+      ¬(𝓡∂ 1).IsInteriorPoint (0 : H₁) ∧ (∀ t ∈ S, (I₁).IsInteriorPoint (γ t)) ∧
+      D.IsGeodesicOn γ S ∧ velocityWithin I₁ γ S 0 = v ∧
+      k ∈ o.coneStructure.cone (ι 0) ∧ pseudoInner ℝ k k = 0 ∧
+      γ 1 ∈ o.coneStructure.horismosFuture (range ι) ∧
+      pseudoInner ℝ k (mfderiv (𝓡∂ 1) I₁ ι 0 u) = 1 ∧
+      ¬o.IsFutureNullNormal (𝓡∂ 1) ι 0 k := by
+  let _ := isLorentzian_prodDiff ℝ
+  let _ : IsContMDiffPseudoRiemannianBundle I₁ ω (ℝ × ℝ) (TangentSpace I₁ : ℝ × ℝ → Type _) :=
+    by unfold tangentPseudoInnerProductSpace; infer_instance
+  let k := ((1, 1) : ℝ × ℝ)
+  let ι := fun s : H₁ ↦ ((0, -s.val 0) : ℝ × ℝ)
+  let f : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ × ℝ :=
+    ContinuousLinearMap.prod 0 (-(EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0))
+  have hi : ι = f ∘ extChartAt (𝓡∂ 1) (0 : H₁) := rfl
+  have hc : ContMDiffAt (𝓡∂ 1) I₁ 2 ι 0 := by
+    rw [hi]
+    exact f.contDiff.contMDiff.contMDiffAt.comp 0
+      contMDiffAt_extChartAt
+  let u : TangentSpace (𝓡∂ 1) (0 : H₁) := EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+  have he : mfderiv (𝓡∂ 1) I₁ ι 0 u = ((0, -1) : ℝ × ℝ) := by
+    rw [hi, mfderiv_comp _ (mdifferentiableAt_iff_differentiableAt.mpr f.differentiableAt)
+      (mdifferentiableAt_extChartAt (mem_chart_source H₁ _)), mfderiv_extChartAt_self,
+      mfderiv_eq_fderiv, f.hasFDerivAt.fderiv]
+    suffices f (EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) = (0, -1) from this
+    simp [f]
+  have hp : pseudoInner ℝ k (mfderiv (𝓡∂ 1) I₁ ι 0 u) = 1 := by rw [he]; simp [k]
+  have hco : PseudoInnerProductSpace.coindex (ℝ × ℝ) = 1 := by rw [coindex_prodDiff]; simp
+  obtain ⟨hd, hγ⟩ := maximalGeodesic_trivialTangent (ι 0) k 1
+  obtain ⟨hg, h0⟩ := (trivialTangent ℝ (ℝ × ℝ)).isGeodesicOn_maximalGeodesic_Icc
+    zero_lt_one hd
+  refine ⟨isPseudoLeviCivitaConnection_trivialTangent, hc,
+    Counterexample.NormalDomainBoundary.not_isInteriorPoint_zero,
+    fun _ _ ↦ BoundarylessManifold.isInteriorPoint, hg, h0, ?_, by simp, ?_, hp, ?_⟩
+  · have hh : IsFutureCausal ((1, 0) : ℝ × ℝ) k := by
+      simp [IsFutureCausal, IsCausal, k]
+    exact mem_coneStructure_ofField_cone.mpr hh
+  · have hz : ι 0 = 0 := by exact Prod.ext rfl (neg_zero : -(0 : ℝ) = 0)
+    have heq : (trivialTangent ℝ (ℝ × ℝ)).maximalGeodesic ⟨ι 0, k⟩ 1 = k :=
+      hγ.trans (by rw [hz, one_smul, zero_add])
+    let o := ofField (I := I₁) (fun _ ↦ ((1, 0) : ℝ × ℝ)) (continuous_mk_const _)
+      fun _ ↦ time_timelike
+    suffices k ∈ o.coneStructure.horismosFuture (range ι) from
+      (congrArg (fun y ↦ y ∈ o.coneStructure.horismosFuture (range ι)) heq).mpr this
+    constructor
+    · refine ⟨ι 0, ⟨0, rfl⟩, (causalLE_ofField_const_iff hco time_timelike).mpr (.inr ?_)⟩
+      rw [hz, sub_zero]
+      simp [IsFutureCausal, IsCausal, k]
+    · rintro ⟨_, ⟨s, rfl⟩, h⟩
+      have hh := ((chronoLT_ofField_const_iff hco time_timelike).mp h).1
+      unfold IsTimelike at hh
+      simp [k, ι] at hh
+      exact (not_lt.mpr (le_trans (le_add_of_nonneg_right s.property) (le_abs_self _))) hh
+  · intro hn
+    exact one_ne_zero (hp.symm.trans (hn.pseudoInner_mfderiv u))
+
+end Counterexample.NullIndex
+
+end
+
 open Lean Elab Command CovariantDerivative.IsPseudoLeviCivitaConnection in
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -192,6 +280,17 @@ run_cmd do
     ``metricInChart_riemannInChartLM_eq_neg_inner_tidalMap,
     ``continuousLinearMapAt_covDerivWithin_eq_christoffel,
     ``indexFormIntegrand_eq_metricInChart,
+    ``ModelWithCorners.IsInteriorPoint.exists_curve_velocity,
+    ``Manifold.ConeStructure.eventually_chronoLT_of_sub_velocityWithin_mem,
+    ``CovariantDerivative.acceleration_comp_of_eventually_differentiableAt,
+    ``CovariantDerivative.acceleration_comp,
+    ``CovariantDerivative.acceleration_comp_affine,
+    ``CovariantDerivative.acceleration_const,
+    ``PseudoRiemannian.exists_timelike_variation_of_inner_acceleration_lt_indexForm,
+    ``PseudoRiemannian.inner_velocity_nonneg_of_notMem_chronoFuture_of_contMDiffAt,
+    ``PseudoRiemannian.inner_velocity_nonneg_of_notMem_chronoFuture,
+    ``PseudoRiemannian.TimeOrientation.isFutureNullNormal_of_notMem_chronoFuture,
+    ``Counterexample.NullIndex.half_ray_not_normal,
     ``lt_of_velocityWithin_Icc_eq,
     ``ContDiffAt.hasDerivAt_deriv_comp,
     ``PseudoInnerProductSpace.IsCausal.inner_self_neg_of_orthogonal_image,

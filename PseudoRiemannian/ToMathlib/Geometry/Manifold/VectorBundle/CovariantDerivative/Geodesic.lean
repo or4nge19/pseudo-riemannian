@@ -1065,6 +1065,7 @@ variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M �
 
 public section
 
+omit [FiniteDimensional ℝ E] in
 /-- Acceleration under an affine parameter change `φ t = a t + b`: the acceleration of `γ ∘ φ` is
 `a²` times that of `γ`, so affine reparametrizations of geodesics are geodesics (one direction of
 O'Neill, Lemma 3.26). -/
@@ -1082,19 +1083,6 @@ theorem acceleration_comp_affine (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) (φ : C^1�
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
 theorem velocity_const (p : M) (t : ℝ) : velocity I (fun _ : ℝ ↦ p) t = ⟨p, 0⟩ := by
   simp only [velocity, mfderiv_const, zero_apply]
-
-/-- A constant curve has zero acceleration. -/
-theorem acceleration_const (p : M) (t : ℝ) :
-    cov.acceleration (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯) t = 0 := by
-  have hc : ((ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) : ℝ → ℝ) = fun _ ↦ 0 := rfl
-  have hcomp : (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯).comp
-      (ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) = ContMDiffMap.const p := rfl
-  have h := cov.acceleration_comp (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
-    (ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) (t := t) contMDiffAt_const
-    (by rw [hc, deriv_const']; exact differentiableAt_const _)
-  rw [hcomp, hc, deriv_const', deriv_const'] at h
-  rw [h, zero_smul, add_zero]
-  exact smul_eq_zero_of_left (by simp) _
 
 end
 
