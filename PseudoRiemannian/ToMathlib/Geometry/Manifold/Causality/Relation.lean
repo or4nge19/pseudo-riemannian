@@ -254,6 +254,18 @@ theorem ChronoLT.exists_between [IsManifold I 1 M]
     chronoLT_of_isTimelikeCurveOn (IsPiecewiseConeCurveOn.mono hγ
       (Icc_subset_Icc_left (by norm_num)) ordConnected_Icc) (by norm_num)⟩
 
+/-- A causal curve joins two of its parameters by `<`. -/
+theorem IsCausalCurveOn.causalPrec_of_lt {γ : ℝ → M} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
+    {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) : C.CausalPrec (γ a) (γ b) :=
+  causalPrec_of_isCausalCurveOn (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc) hab
+
+/-- A causal curve relates its points by `J` in the order of the parameter. -/
+theorem IsCausalCurveOn.causalLE_of_le {γ : ℝ → M} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
+    {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : C.CausalLE (γ a) (γ b) := by
+  rcases hab.eq_or_lt with rfl | hab
+  · exact C.causalLE_refl _
+  · exact (hγ.causalPrec_of_lt ha hb hab).causalLE
+
 end Implicit
 
 /-- `I⁺(A) ⊆ J⁺(A)` (O'Neill, p. 402). -/

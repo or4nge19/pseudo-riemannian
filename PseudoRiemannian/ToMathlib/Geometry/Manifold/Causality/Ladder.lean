@@ -123,14 +123,6 @@ section Implicit
 
 variable {C}
 
-/-- Along a causal curve, `J` follows the parameter. -/
-theorem IsCausalCurveOn.causalLE_of_le {γ : ℝ → M} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
-    {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : C.CausalLE (γ a) (γ b) := by
-  rcases hab.eq_or_lt with rfl | hab
-  · exact C.causalLE_refl _
-  · exact (causalPrec_of_isCausalCurveOn (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc)
-      hab).causalLE
-
 /-- A causal curve on `[a, b]` relates its start, each of its points and its end by `J`. -/
 theorem IsCausalCurveOn.causalLE_of_mem {γ : ℝ → M} {a b t : ℝ}
     (hγ : C.IsCausalCurveOn γ (Icc a b)) (ht : t ∈ Icc a b) :

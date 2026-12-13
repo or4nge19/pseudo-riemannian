@@ -173,18 +173,6 @@ theorem IsAcausal.restrict {U : TopologicalSpace.Opens M} {A : Set U}
 
 /-! ### Relations along curves -/
 
-/-- A causal curve joins two of its parameters by `<`. -/
-theorem IsCausalCurveOn.causalPrec_of_lt (hγ : C.IsCausalCurveOn γ s) (ha : a ∈ s) (hb : b ∈ s)
-    (hab : a < b) : C.CausalPrec (γ a) (γ b) :=
-  causalPrec_of_isCausalCurveOn (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc) hab
-
-/-- A causal curve relates its points by `J` in the order of the parameter. -/
-theorem IsCausalCurveOn.causalLE_of_le (hγ : C.IsCausalCurveOn γ s) (ha : a ∈ s) (hb : b ∈ s)
-    (hab : a ≤ b) : C.CausalLE (γ a) (γ b) := by
-  rcases hab.eq_or_lt with rfl | hab
-  · exact C.causalLE_refl _
-  · exact (hγ.causalPrec_of_lt ha hb hab).causalLE
-
 /-- A causal curve meets an acausal set at most once. -/
 theorem IsAcausal.existsUnique (hS : C.IsAcausal S) (hγ : C.IsCausalCurveOn γ s)
     (h : ∃ t ∈ s, γ t ∈ S) : ∃! t, t ∈ s ∧ γ t ∈ S := by
