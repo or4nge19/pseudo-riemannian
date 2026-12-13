@@ -42,6 +42,24 @@ warped product carrying the Kottler metric. On surfaces without boundary, the Ja
 field equations are equivalent to stationarity of the relative bulk action under compactly
 supported variations.
 
+Causality is developed for cone structures, after Minguzzi, and the metric is a corollary. A
+time-oriented Lorentzian metric that is locally Lipschitz in charts is causally plain
+(`PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure_of_locallyLipschitz`), so push-up
+holds for it; on a continuous cone structure with √|t| cones, crossing of Cauchy slices fails. The
+causal ladder uses Minguzzi's definitions: global hyperbolicity is causality with compact causal
+emeralds *J*⁺(*K*₁) ∩ *J*⁻(*K*₂), and compact emeralds make *J* closed on every Hausdorff manifold,
+with no causality or closed-cone hypothesis (`Manifold.ConeStructure.isClosed_causalLE_of_isCompact`).
+A Cauchy hypersurface in O'Neill's sense is closed and achronal, its complement is
+*I*⁻(*S*) ∪ *I*⁺(*S*), and for a causally plain cone structure every inextendible causal curve meets it
+(O'Neill 14.29, `Manifold.ConeStructure.isCauchyHypersurface_iff_forall_isCausalCurveOn`). The Gauss
+lemma holds on the interior of the domain of the exponential map, for a C¹ Levi-Civita connection
+of any signature on a manifold with corners, with no normal neighbourhood
+(`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_mfderiv_expAt_radial`). Parallel transport
+along a C¹ curve on any interval is a continuous linear equivalence, an isometry for every metric
+connection (`CovariantDerivative.parallelTransportAlong`); the null, weak, dominant and strong energy
+conditions are fibrewise predicates on bilinear forms, with the perfect-fluid criteria as theorems.
+These are the first steps toward Penrose's 1965 theorem.
+
 ## Build
 
 Lean v4.36.0, Mathlib `fc4f59e5`.
@@ -72,10 +90,10 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 
 | Path | Contents |
 | --- | --- |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas, the Gauss lemma, causal plainness, energy conditions |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks, parallel transport, geodesics and the exponential map |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, densities and their integrals, Stokes |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality and the limit-curve theorems |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity and Cauchy hypersurfaces |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products |
 | `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter space |
@@ -159,9 +177,12 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - Normal coordinates as definitions; uniqueness of the extremal curves of O'Neill 5.34;
   rigidity of local isometries (O'Neill 3.62).
 - Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
-  C² and with chains of C¹ segments at C^{1,1}; causal plainness of C^{0,1} metrics; that a
-  Cauchy hypersurface is a topological hypersurface (the rest of O'Neill 14.29), the Cauchy
-  problem and global hyperbolicity.
+  C² and with chains of C¹ segments at C^{1,1}; that a Cauchy hypersurface is a topological
+  hypersurface; global hyperbolicity from a Cauchy hypersurface; the remaining rungs of the ladder
+  (stable ⇒ strong causality, Hawking–Sachs); time functions, splitting and Lorentzian distance;
+  the Cauchy problem.
+- Penrose 1965: trapped spacelike immersions, the null index form and the projection of a compact
+  achronal boundary onto a Cauchy hypersurface.
 - Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not
   the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved
