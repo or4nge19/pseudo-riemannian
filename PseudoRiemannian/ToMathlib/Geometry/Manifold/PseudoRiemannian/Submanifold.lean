@@ -67,7 +67,8 @@ identity of the induced connection (`CovariantDerivative.pullback_mfderivAlong_s
 equation pairs second derivatives with tangent vectors, as O'Neill does, and uses that the
 curvature of `D̄` is the pullback of the curvature of `∇̄` (`curvatureTensor_pullback`). Theorems
 take the fibrewise instance `[∀ x, PseudoInnerProductSpace ℝ (TangentSpace I x)]` with the
-hypothesis `h : IsIsometricImmersion I J ∞ ι`; `isIsometricImmersion_pullback` provides the
+hypothesis `h : IsIsometricImmersion I J 2 ι` on a plain map (`3` for the Gauss equation), bundled
+as `h.toContMDiffMap` for the pullback connection; `isIsometricImmersion_pullback` provides the
 pullback metric `ι^* g` (`Bundle.ContMDiffPseudoRiemannianMetric.pullback`) when it is
 nondegenerate. O'Neill works with a submanifold `M ⊆ N` and transfers the results to immersions
 locally (Lemma 4.43); here they are proved for an isometric immersion directly.
@@ -135,7 +136,7 @@ variable {ι : M → N}
 
 /-- A `C²` isometric immersion bundled as a `C¹` map, the form the pullback connection
 `D̄ = ι^* ∇̄` (`CovariantDerivative.pullback`) and the pullback bundle `ι^* TN` take. -/
-@[expose] abbrev toContMDiffMap (h : IsIsometricImmersion I J 2 ι) : C^1⟮I, M; J, N⟯ :=
+abbrev toContMDiffMap (h : IsIsometricImmersion I J 2 ι) : C^1⟮I, M; J, N⟯ :=
   ⟨ι, h.contMDiff.of_le one_le_two⟩
 
 @[simp]
@@ -176,6 +177,7 @@ section ShapeTensor
 
 variable [FiniteDimensional ℝ E'] [IsManifold I 2 M] [IsManifold J 2 N]
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
 /-- The pushforward of a field differentiable at `x` is a section of `ι^* TN` differentiable at
 `x`. -/
 theorem mdifferentiableAt_mfderivAlong (h : IsIsometricImmersion I J 2 ι)
@@ -286,7 +288,8 @@ theorem inner_pullback_normal (h : IsIsometricImmersion I J 2 ι)
     conv_lhs => rw [← apply_adjoint_add_normalPart (mfderivAlong I J ι x)
       (covN.pullback h.toContMDiffMap (fun y ↦ mfderivAlong I J ι y (V y)) x u)]
     rw [pseudoInner_add_right, hξ, zero_add]
-  rw [show V x = v from extend_apply_self E v] at hd
+  have hVx : V x = v := extend_apply_self E v
+  rw [hVx] at hd
   linarith
 
 omit [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)] in

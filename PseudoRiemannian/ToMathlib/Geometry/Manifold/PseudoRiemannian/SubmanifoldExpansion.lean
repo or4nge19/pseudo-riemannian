@@ -19,8 +19,9 @@ the shape tensor `II` (`PseudoRiemannian.IsIsometricImmersion.shapeTensor`) with
 `T_{ι p} M` gives the **second fundamental form at `k`**, the bilinear form
 `B_k(u, v) = ⟪II(u, v), k⟫` on `T_p N` (O'Neill, Definition 4.18 and Lemma 4.19 in codimension
 one; the null second fundamental forms of O'Neill, Chapter 14, are the `B_k` at null normals). No
-extension of `k` to a normal field is involved; for every differentiable normal extension `ξ` it is
-the form `-⟪D̄_u ξ, dι v⟫` of `CovariantDerivative.secondFundamentalForm`.
+extension of `k` to a normal field is involved; for a metric connection and every normal section
+`ξ` differentiable at `p` with `ξ p = k`, it is the form `-⟪D̄_u ξ, dι v⟫` of
+`CovariantDerivative.secondFundamentalForm`.
 
 The **expansion** along `k` is `θ_p(k) = -tr_g B_k`, the metric trace of `B_k` over the metric of
 `N`, negated: for a spacelike `N` (negative definite metric) it is `Σ ⟪II(eᵢ, eᵢ), k⟫` over an
@@ -48,8 +49,7 @@ connection and a `C⁰` metric (`continuousOn_nullExpansion`,
   `ι^* TM`, and jointly in a trivialization of `TM`.
 
 Beats PaperLib's null second form, which differentiates an ambient extension of the normal, by
-needing no extension; and its `TrappedSurface` expansion, which needs a chosen null pair, by being
-defined for every vector of `T_{ι p} M` and every signature of `N`.
+needing no extension, and is defined for every vector of `T_{ι p} M` and every signature of `N`.
 
 ## Conventions
 

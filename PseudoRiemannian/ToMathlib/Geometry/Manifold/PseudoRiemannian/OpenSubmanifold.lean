@@ -209,10 +209,9 @@ theorem curvatureTensor_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
   have hι := isIsometricImmersion_subtypeVal (I := I) U
   have key (t : TangentSpace I x) : pseudoInner ℝ (covU.curvatureTensor x u v w) t =
       pseudoInner ℝ (cov.curvatureTensor (x : M) u v w) (show TangentSpace I (x : M) from t) := by
-    have h := hι.inner_curvatureTensor hcov hcovU x u v w t
-    rw [hι.shapeTensor_eq_zero_of_finrank_eq rfl cov x] at h
-    simp only [ContMDiffMap.coeFn_mk, mfderiv_subtype_val, zero_apply,
-      pseudoInner_zero_left, add_zero, sub_zero] at h
+    have h := (hι.of_le (m := 3) (by simp)).inner_curvatureTensor hcov hcovU x u v w t
+    rw [(hι.of_le (m := 2) (by simp)).shapeTensor_eq_zero_of_finrank_eq rfl cov x] at h
+    simp only [mfderiv_subtype_val, zero_apply, pseudoInner_zero_left, add_zero, sub_zero] at h
     exact h
   exact (flatEquiv ℝ (TangentSpace I (x : M))).injective (ContinuousLinearMap.ext key)
 
@@ -244,8 +243,8 @@ theorem hessian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     (hφ : ContMDiffAt I 𝓘(ℝ, F) 2 φ x) (a b : TangentSpace I x) :
     covU.hessian (trivial I U F) (φ ∘ Subtype.val) x a b =
       cov.hessian (trivial I M F) φ x a b := by
-  have h := (isIsometricImmersion_subtypeVal (I := I) U).hessian_comp_of_finrank_eq rfl hcov hcovU
-    hφ a b
+  have h := ((isIsometricImmersion_subtypeVal (I := I) U).of_le (m := 2)
+    (by simp)).hessian_comp_of_finrank_eq rfl hcov hcovU hφ a b
   simp only [ContMDiffMap.coeFn_mk, mfderiv_subtype_val] at h
   exact h
 
@@ -255,6 +254,7 @@ where `φ` is `C²`. -/
 theorem laplacian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ} {x : U} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
     covU.laplacian (φ ∘ Subtype.val) x = cov.laplacian φ x :=
-  (isIsometricImmersion_subtypeVal (I := I) U).laplacian_comp_of_finrank_eq rfl hcov hcovU hφ
+  ((isIsometricImmersion_subtypeVal (I := I) U).of_le (m := 2)
+    (by simp)).laplacian_comp_of_finrank_eq rfl hcov hcovU hφ
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

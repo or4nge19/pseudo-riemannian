@@ -24,11 +24,13 @@ codimension two, immersed spacelike, whose expansion `θ_p(k)`
 (`PseudoRiemannian.IsIsometricImmersion.nullExpansion`) for the induced metric and the
 Levi-Civita connection of `M` is negative along every future null normal.
 
-The surface half of Penrose's theorem normalizes the future null normals by `θ_p(k) = -dim N`. The
-normalized normals form a **compact** subset of the pullback bundle `ι^* TM`
-(`TimeOrientation.isCompact_normalizedFutureNullNormals`), and every future null normal has a
-unique positive multiple among them. Compactness uses only compactness of `N`, a `C²` immersion,
-a `C⁰` metric and a `C⁰` connection, in every codimension.
+For a connection `∇` on `TM`, the future null normals normalized by `θ_p(k) = -dim N` form a
+**compact** subset of the pullback bundle `ι^* TM` whenever `N` is compact and the expansion of
+`∇` vanishes along no future null normal (`TimeOrientation.isCompact_normalizedFutureNullNormals`);
+a future null normal of negative expansion has a unique positive multiple among them. Compactness
+uses a `C²` immersion, a `C⁰` metric and a `C⁰` connection, in every codimension, and Hausdorff
+`M` and `N`. For a closed future trapped surface and the Levi-Civita connection this is the
+compactness used by Penrose's theorem.
 
 ## Main definitions
 
@@ -51,11 +53,10 @@ a `C⁰` metric and a `C⁰` connection, in every codimension.
 * `TimeOrientation.IsClosedFutureTrappedSurface.isCompact_normalizedFutureNullNormals`: the case of
   a closed future trapped surface.
 
-Beats PaperLib's `IsClosedTrappedSurface` by fixing the Levi-Civita connection (theirs accepts a
-torsionful connection, which traps a flat torus), by quantifying over pointwise future null normals
-(theirs requires an ordered global null frame, which a Möbius normal bundle does not have), and by
-allowing immersions (theirs requires an embedding); and the compactness theorem needs neither
-codimension two nor a boundaryless source.
+Differs from PaperLib's `IsClosedTrappedSurface` in fixing the Levi-Civita connection where theirs
+takes an arbitrary connection, in quantifying over pointwise future null normals where theirs takes
+an ordered global null pair, and in allowing immersions where theirs requires an embedding; the
+compactness theorem needs neither codimension two nor a boundaryless source.
 
 ## Conventions
 
@@ -271,13 +272,13 @@ theorem existsUnique_pos_smul_mem_normalizedFutureNullNormals
     linarith
 
 /-- **Compactness of the normalized future null normals.** For a compact `N`, a `C²` isometric
-immersion into a `C⁰` metric and a `C⁰` connection whose expansion is negative along every future
-null normal, the future null normals normalized by `θ_p(k) = -dim N` form a compact subset of the
+immersion into a `C⁰` metric and a `C⁰` connection whose expansion vanishes along no future null
+normal, the future null normals normalized by `θ_p(k) = -dim N` form a compact subset of the
 pullback bundle `ι^* TM`. Neither the codimension nor the boundary of `N` matters. -/
 theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Space M]
     [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
     [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
-    (hθ : ∀ p k, o.IsFutureNullNormal J ι p k → h.nullExpansion cov p k < 0) :
+    (hθ : ∀ p k, o.IsFutureNullNormal J ι p k → h.nullExpansion cov p k ≠ 0) :
     IsCompact (o.normalizedFutureNullNormals h cov) := by
   set K := o.normalizedFutureNullNormals h cov
   set d : ℝ := (finrank ℝ F : ℝ)
@@ -300,12 +301,15 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
     have hk : ContinuousOn k (U ×ˢ univ) :=
       e.continuousOn_symm.comp (hιc.comp continuous_fst |>.prodMk continuous_snd).continuousOn
         fun q hq ↦ ⟨hq.1.1, mem_univ _⟩
+    set θ : N × E → ℝ := fun q ↦ h.nullExpansion cov q.1 (e.symm (ι q.1) q.2)
+    have hθc : ContinuousOn θ (U ×ˢ univ) :=
+      (h.continuousOn_nullExpansion_symm cov e).mono (prod_mono inter_subset_left subset_rfl)
     set S : Set (N × E) := C ×ˢ Metric.sphere (0 : E) 1
     set X : Set (N × E) := k ⁻¹' (o.coneStructure.totalSet ∪ {v | v.2 = 0})
     set Y : Set (N × E) := (fun q ↦ pseudoInner ℝ (k q).2 (k q).2) ⁻¹' {0}
     set Z : F → Set (N × E) := fun u ↦
       (fun q ↦ pseudoInner ℝ (k q).2 (mfderiv J I ι q.1 (eN.symm q.1 u))) ⁻¹' {0}
-    set A : Set (N × E) := S ∩ ((X ∩ Y) ∩ ⋂ u, Z u)
+    set A : Set (N × E) := S ∩ (((X ∩ Y) ∩ ⋂ u, Z u) ∩ θ ⁻¹' Iic 0)
     have hCS : S ⊆ U ×ˢ univ := prod_mono hCU (subset_univ _)
     have hA : IsCompact A := by
       refine (hC.prod (isCompact_sphere (0 : E) 1)).of_isClosed_subset ?_ inter_subset_left
@@ -331,16 +335,14 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
             (w := fun q ↦ mfderiv J I ι q.1 (eN.symm q.1 u))
             (contMDiffOn_zero_iff.2 hk) (contMDiffOn_zero_iff.2 hm))
         exact (hpair.mono hCS).preimage_isClosed_of_isClosed hcl isClosed_singleton
-      have hAeq : A = (S ∩ X) ∩ (S ∩ Y) ∩ (S ∩ ⋂ u, Z u) := by
+      have e4 : IsClosed (S ∩ θ ⁻¹' Iic 0) :=
+        (hθc.mono hCS).preimage_isClosed_of_isClosed hcl isClosed_Iic
+      have hAeq : A = (S ∩ X) ∩ (S ∩ Y) ∩ (S ∩ ⋂ u, Z u) ∩ (S ∩ θ ⁻¹' Iic 0) := by
         ext q
         simp only [A, mem_inter_iff]
         tauto
       rw [hAeq]
-      exact (e1.inter e2).inter e3
-    -- the normalizing map
-    set θ : N × E → ℝ := fun q ↦ h.nullExpansion cov q.1 (e.symm (ι q.1) q.2)
-    have hθc : ContinuousOn θ (U ×ˢ univ) :=
-      (h.continuousOn_nullExpansion_symm cov e).mono (prod_mono inter_subset_left subset_rfl)
+      exact ((e1.inter e2).inter e3).inter e4
     have hsymm_smul (b : M) (hb : b ∈ e.baseSet) (c : ℝ) (w : E) :
         e.symm b (c • w) = c • e.symm b w := by
       rw [← e.symmL_apply (R := ℝ) hb, map_smul, e.symmL_apply (R := ℝ) hb]
@@ -361,7 +363,7 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
     -- points of the patch are future null normals
     have hAnormal (q : N × E) (hq : q ∈ A) :
         o.IsFutureNullNormal J ι q.1 (e.symm (ι q.1) q.2) := by
-      obtain ⟨⟨hqC, hqS⟩, ⟨⟨hcone, hnull⟩, hnor⟩⟩ := hq
+      obtain ⟨⟨hqC, hqS⟩, ⟨⟨⟨hcone, hnull⟩, hnor⟩, -⟩⟩ := hq
       have hb : ι q.1 ∈ e.baseSet := (hCU hqC).1
       have hw : q.2 ≠ 0 := by
         rintro h0
@@ -372,7 +374,8 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
         · exact absurd hcone (hsymm_ne _ hb _ hw)
       · rw [← eN.symm_apply_apply_mk (hCU hqC).2 u]
         exact mem_iInter.1 hnor _
-    have hθneg (q : N × E) (hq : q ∈ A) : θ q < 0 := hθ _ _ (hAnormal q hq)
+    have hθneg (q : N × E) (hq : q ∈ A) : θ q < 0 :=
+      lt_of_le_of_ne hq.2.2 (hθ _ _ (hAnormal q hq))
     have hΦ : ContinuousOn Φ A := by
       refine hemb.continuousOn_iff.2 ?_
       have hc : ContinuousOn (fun q ↦ d / -θ q) A :=
@@ -409,7 +412,7 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
         exact hzn.ne_zero (h1.symm.trans h2)
       have hnw : 0 < ‖w‖ := norm_pos_iff.2 hw
       have hd : 0 < d := Nat.cast_pos.2
-        (h.finrank_pos_of_nullExpansion_ne_zero cov (hθ _ _ hzn).ne)
+        (h.finrank_pos_of_nullExpansion_ne_zero cov (hθ _ _ hzn))
       have hsym : e.symm (ι z.proj) (‖w‖⁻¹ • w) = ‖w‖⁻¹ • e.symm (ι z.proj) w :=
         hsymm_smul _ hb _ _
       have hk' : o.IsFutureNullNormal J ι z.proj (e.symm (ι z.proj) (‖w‖⁻¹ • w)) := by
@@ -420,7 +423,9 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
         rw [hsym, hθsmul, h1, hzθ]
       refine ⟨(z.proj, ‖w‖⁻¹ • w), ⟨⟨interior_subset hzC, ?_⟩, ?_⟩, ?_⟩
       · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnw.ne']
-      · exact ⟨⟨Or.inl hk'.1, hk'.2.1⟩, mem_iInter.2 fun u ↦ hk'.2.2 _⟩
+      · refine ⟨⟨⟨Or.inl hk'.1, hk'.2.1⟩, mem_iInter.2 fun u ↦ hk'.2.2 _⟩, ?_⟩
+        rw [mem_preimage, hθq]
+        exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 (norm_nonneg w)) (neg_nonpos.2 hd.le)
       · have hcoef : d / -(‖w‖⁻¹ * -d) * ‖w‖⁻¹ = 1 := by
           field_simp
         have hscale : (d / -θ (z.proj, ‖w‖⁻¹ • w)) • ‖w‖⁻¹ • w = w := by
@@ -441,15 +446,14 @@ theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Sp
 end Normalized
 
 /-- **The normalized future null normals of a closed future trapped surface are compact**, for
-the induced metric and the Levi-Civita connection. -/
+the metric induced by any of its spacelike-immersion proofs and the Levi-Civita connection. -/
 theorem IsClosedFutureTrappedSurface.isCompact_normalizedFutureNullNormals [T2Space N] [T2Space M]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-    (hP : o.IsClosedFutureTrappedSurface J ι) :
-    ∃ hi : IsSpacelikeImmersion J I 2 ι,
-      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
-      IsCompact (o.normalizedFutureNullNormals (hi.isIsometricImmersion one_le_two)
-        (CovariantDerivative.pseudoLeviCivitaConnection I M)) := by
-  obtain ⟨-, hc, -, -, hi, hθ⟩ := hP
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι) :
+    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    IsCompact (o.normalizedFutureNullNormals (hi.isIsometricImmersion one_le_two)
+      (CovariantDerivative.pseudoLeviCivitaConnection I M)) := by
+  obtain ⟨-, hc, -, -, hi', hθ⟩ := hP
   let _i := (hi.metric one_le_two).toPseudoInnerProductSpace
   have : IsManifold I (0 + 2) M := by norm_num; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
@@ -457,7 +461,8 @@ theorem IsClosedFutureTrappedSurface.isCompact_normalizedFutureNullNormals [T2Sp
   have : CovariantDerivative.ContMDiffCovariantDerivative
       (CovariantDerivative.pseudoLeviCivitaConnection I M) 0 :=
     CovariantDerivative.contMDiffCovariantDerivative_pseudoLeviCivitaConnection I M
-  exact ⟨hi, _root_.PseudoRiemannian.TimeOrientation.isCompact_normalizedFutureNullNormals _ _ hθ⟩
+  exact _root_.PseudoRiemannian.TimeOrientation.isCompact_normalizedFutureNullNormals _ _
+    fun p k hk ↦ (hθ p k hk).ne
 
 end TimeOrientation
 
