@@ -45,6 +45,7 @@ theorem exists_variation_with_endpoints {s : Set ℝ} {a b : ℝ} (hab : a ≠ b
       (∀ r, (X r a).1 = L r ∧ (X r b).1 = R r) ∧
       (∀ t, X 0 t = (x t, derivWithin x s t) ∧ V 0 t = (v t, derivWithin v s t) ∧
         A 0 t = (w t, derivWithin w s t)) ∧
+      (∀ t, ContDiffAt ℝ 2 (fun r ↦ X r t) 0) ∧
       (∀ᶠ r in 𝓝 (0 : ℝ), ∀ t,
         HasDerivAt (fun u ↦ X u t) (V r t) r ∧ HasDerivAt (fun u ↦ V u t) (A r t) r) ∧
       ∀ F ∈ ({X, V, A} : Set (ℝ → ℝ → E × E)),
@@ -58,13 +59,16 @@ theorem exists_variation_with_endpoints {s : Set ℝ} {a b : ℝ} (hab : a ≠ b
   let X (r t : ℝ) := D x t + r • D v t + (r ^ 2 / 2) • D w t + J (L r) (R r) t
   let V (r t : ℝ) := D v t + r • D w t + J (deriv L r) (deriv R r) t
   let A (r t : ℝ) := D w t + J (deriv (deriv L) r) (deriv (deriv R) r) t
-  refine ⟨X, V, A, ?_, ?_, ?_, ?_⟩
+  refine ⟨X, V, A, ?_, ?_, ?_, ?_, ?_⟩
   · have hq : q b = 1 := mul_inv_cancel₀ (sub_ne_zero.mpr hab.symm)
     have hq' : q a = 0 := by simp [q]
     intro r
     simp [X, D, J, hq, hq']
   · intro t
     simp [X, V, A, D, hl, hr, hl₁, hr₁, hl₂, hr₂]
+  · intro t
+    unfold X J
+    fun_prop
   · have hJ {f g : ℝ → E} {r : ℝ} {u z : E} (hf : HasDerivAt f u r)
         (hg : HasDerivAt g z r) (t : ℝ) :
         HasDerivAt (fun y ↦ J (f y) (g y) t) (J u z t) r :=

@@ -9,6 +9,8 @@ import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CurvatureInChart.Jet
 import tests.Counterexamples.KinkLine
+import tests.Counterexamples.NormalDomainBoundary
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Variation
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 
@@ -125,9 +127,9 @@ theorem asymmetric_plane :
 /-- Distinct endpoints in `exists_variation_with_endpoints`. Take all three coefficient
 fields zero on the whole line and both endpoints at zero. The constant and cubic endpoint
 curves have matching two-jets but cannot be the restriction of one variation there. -/
-theorem coincident_endpoints :
+theorem coincident_endpoint_germs :
     ∃ R : ℝ → ℝ, ContDiff ℝ ∞ R ∧ R 0 = 0 ∧ deriv R 0 = 0 ∧ deriv (deriv R) 0 = 0 ∧
-      ¬ ∃ X : ℝ → ℝ → ℝ, ∀ r, X r 0 = 0 ∧ X r 0 = R r := by
+      ¬ ∃ X : ℝ → ℝ → ℝ, ∀ᶠ r in 𝓝 (0 : ℝ), X r 0 = 0 ∧ X r 0 = R r := by
   let R (r : ℝ) := r ^ 3
   have hd : deriv R = fun r ↦ 3 * r ^ 2 := by
     funext r
@@ -136,8 +138,17 @@ theorem coincident_endpoints :
   · rw [hd, deriv_const_mul _ (by fun_prop)]
     simp
   · rintro ⟨X, hX⟩
-    have h := (hX 1).1.symm.trans (hX 1).2
-    norm_num [R] at h
+    have h : ∀ᶠ r in 𝓝[≠] (0 : ℝ), (X r 0 = 0 ∧ X r 0 = R r) ∧ r ≠ 0 :=
+      (hX.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
+    obtain ⟨r, hr, hne⟩ := h.exists
+    exact (pow_ne_zero 3 hne) (hr.2.symm.trans hr.1)
+
+/-- The coincident endpoint obstruction also rules out exact interpolation on the line. -/
+theorem coincident_endpoints :
+    ∃ R : ℝ → ℝ, ContDiff ℝ ∞ R ∧ R 0 = 0 ∧ deriv R 0 = 0 ∧ deriv (deriv R) 0 = 0 ∧
+      ¬ ∃ X : ℝ → ℝ → ℝ, ∀ r, X r 0 = 0 ∧ X r 0 = R r := by
+  obtain ⟨R, hR, h₀, h₁, h₂, h⟩ := coincident_endpoint_germs
+  exact ⟨R, hR, h₀, h₁, h₂, fun ⟨X, hX⟩ ↦ h ⟨X, Eventually.of_forall hX⟩⟩
 
 end Counterexample.SecondVariation
 
@@ -146,6 +157,19 @@ run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for name in #[
     ``exists_variation_with_endpoints,
+    ``CovariantDerivative.continuousLinearMapAt_pullbackWithin_eq_connectionCoeff,
+    ``CovariantDerivative.continuousLinearMapAt_pullbackWithin_self,
+    ``continuousLinearMapAt_velocity,
+    ``CovariantDerivative.continuousLinearMapAt_acceleration,
+    ``continuousLinearMapAt_velocityWithin,
+    ``CovariantDerivative.continuousLinearMapAt_accelerationWithin,
+    ``CovariantDerivative.velocity_acceleration_eq_iff,
+    ``CovariantDerivative.exists_curve_velocity_acceleration,
+    ``CovariantDerivative.exists_variation_of_forall_chart,
+    ``CovariantDerivative.exists_variation_in_chart,
+    ``CovariantDerivative.exists_piecewise_variation_with_endpoints,
+    ``Counterexample.NormalDomainBoundary.not_exists_variation_at_boundary,
+    ``Counterexample.NormalDomainBoundary.not_exists_unit_velocity_acceleration,
     ``PseudoRiemannian.fderiv_apply_eq_apply_christoffel_add,
     ``PseudoRiemannian.contDiffAt_christoffel_family,
     ``ContDiffAt.christoffel,
@@ -163,6 +187,7 @@ run_cmd do
     ``Counterexample.SecondVariation.degenerate_line,
     ``Counterexample.SecondVariation.kink_line,
     ``Counterexample.SecondVariation.asymmetric_plane,
+    ``Counterexample.SecondVariation.coincident_endpoint_germs,
     ``Counterexample.SecondVariation.coincident_endpoints] do
     let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
     unless extra.isEmpty do

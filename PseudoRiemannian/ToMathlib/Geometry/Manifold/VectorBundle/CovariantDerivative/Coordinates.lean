@@ -7,6 +7,8 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalConnectionFormSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackTorsion
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Tensor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 
@@ -44,6 +46,9 @@ bracket term appears.
 * `CovariantDerivative.contDiffOn_connectionCoeff`: a `C^n` connection has `C^n` coefficients.
 * `CovariantDerivative.continuousLinearMapAt_apply_eq_connectionCoeff`: the covariant
   derivative in coordinates (O'Neill, Proposition 3.13(1)).
+* `CovariantDerivative.continuousLinearMapAt_pullbackWithin_eq_connectionCoeff` and
+  `CovariantDerivative.continuousLinearMapAt_pullbackWithin_self` give the pullback formulas
+  within a parameter set, including at corners of either manifold.
 * `CovariantDerivative.continuousLinearMapAt_curvatureTensor`: the curvature tensor in
   coordinates, for any connection (O'Neill, Lemma 3.38).
 
@@ -51,8 +56,9 @@ bracket term appears.
 
 O'Neill states Proposition 3.13(1) and Lemma 3.38 for the Levi-Civita connection of a
 semi-Riemannian manifold; here they hold for every connection on every finite-rank bundle, with
-no metric or torsion condition. The two coordinate formulas assume `[I.Boundaryless]`, so that
-the chart target is open and the coefficients are differentiated with `fderiv`.
+no metric or torsion condition. The unrestricted derivative and curvature formulas assume
+`[I.Boundaryless]` so the chart target is open. The pullback formulas use derivatives within
+a set and need no such assumption.
 
 ## References
 
@@ -271,6 +277,57 @@ theorem continuousLinearMapAt_apply_eq_connectionCoeff (hx : x ∈ (chartAt H x�
 end
 
 end Basic
+
+public section
+
+section Readout
+
+variable (cov : CovariantDerivative I F V) [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+  {f : N → M} {u : Set N} {x : N}
+
+/-- **The pullback connection within a set in coordinates.** Read in the chart and frame at `p`,
+the covariant derivative within `u` is the derivative within `u` of the readout of the section,
+plus the connection coefficients on the readouts of `df_u w` and of the section (O'Neill,
+Proposition 3.13 (1), within `u`, along `f`). -/
+theorem continuousLinearMapAt_pullbackWithin_eq_connectionCoeff {p : M}
+    (hx : f x ∈ (chartAt H p).source) (hxV : f x ∈ (trivializationAt F V p).baseSet)
+    {σ : Π y, V (f y)} (hu : UniqueMDiffWithinAt J u x)
+    (hσ : MDifferentiableWithinAt J (I.prod 𝓘(ℝ, F))
+      (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u x) (w : TangentSpace J x) :
+    (trivializationAt F V p).continuousLinearMapAt ℝ (f x) (cov.pullbackWithin J f u σ x w) =
+      mvfderivWithin J (fun y ↦ (trivializationAt F V p).continuousLinearMapAt ℝ (f y) (σ y)) u x
+          w +
+        cov.connectionCoeff p (extChartAt I p (f x))
+          ((trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ (f x)
+            (mfderivWithin J I f u x w))
+          ((trivializationAt F V p).continuousLinearMapAt ℝ (f x) (σ x)) := by
+  rw [cov.pullbackWithin_eq_of_mem_baseSet _ hxV hu hσ]
+  simp only [add_apply, map_add, ContinuousLinearMap.comp_apply,
+    (trivializationAt F V p).continuousLinearMapAt_symmL hxV,
+    cov.continuousLinearMapAt_apply_symmL hx hxV]
+
+/-- At the centre of the chart and frame, the readout of the covariant derivative within `u`
+needs no hypothesis. -/
+theorem continuousLinearMapAt_pullbackWithin_self (σ : Π y, V (f y)) (w : TangentSpace J x) :
+    (trivializationAt F V (f x)).continuousLinearMapAt ℝ (f x) (cov.pullbackWithin J f u σ x w) =
+      mvfderivWithin J (fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt ℝ (f y) (σ y))
+          u x w +
+        cov.connectionCoeff (f x) (extChartAt I (f x) (f x))
+          ((trivializationAt E (TangentSpace I) (f x)).continuousLinearMapAt ℝ (f x)
+            (mfderivWithin J I f u x w))
+          ((trivializationAt F V (f x)).continuousLinearMapAt ℝ (f x) (σ x)) := by
+  have hxV := FiberBundle.mem_baseSet_trivializationAt F V (f x)
+  unfold pullbackWithin
+  simp only [add_apply, map_add, ContinuousLinearMap.comp_apply,
+    (trivializationAt F V (f x)).continuousLinearMapAt_symmL hxV,
+    cov.continuousLinearMapAt_apply_symmL (mem_chart_source H (f x)) hxV]
+
+end Readout
+
+end
 
 section Curvature
 
