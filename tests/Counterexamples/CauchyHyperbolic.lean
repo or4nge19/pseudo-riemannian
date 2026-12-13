@@ -11,14 +11,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyper
 /-!
 # The hypotheses of global hyperbolicity from a Cauchy hypersurface are forced
 
-Each falsifier gives a cone structure on the plane (time first) meeting every hypothesis of a
-theorem of `PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyperbolic` but one, and
-fails to be globally hyperbolic; the theorem is applied and the remaining hypothesis refuted.
+Each falsifier gives a datum on the plane (time first) meeting every hypothesis of a theorem but
+one, on which the conclusion fails; the theorem is applied and the remaining hypothesis refuted.
+For the theorems of `PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyperbolic` the
+datum is a cone structure that is not globally hyperbolic.
 
 On a constant cone structure inside Minkowski's cone `|x| ≤ t`, time strictly increases along
-causal curves and bounds their chords, so a future (past) inextendible causal curve reaches every
-time (`exists_lt_fst`, `exists_fst_lt`): the time slices meet every inextendible causal curve at
-exactly one parameter.
+causal curves and bounds their chords, so a future (past) inextendible causal curve reaches
+arbitrarily late (early) times (`exists_lt_fst`, `exists_fst_lt`): the time slices meet every
+inextendible causal curve at exactly one parameter.
 
 **Closed cones.** Minkowski's open cone `|x| < t` is causally plain, every point has a nonempty
 chronological past and future, and the slice `t = 0` meets every inextendible causal curve at
@@ -31,7 +32,7 @@ exactly one parameter; the emerald of `(0, 0)` and the segment `{1} × [0, 1]` c
 
 **Causal plainness.** The *bubbles* cone structure has Minkowski's cone off the lines `t = 0` and
 `t = 1`, and the wider cones `t' ≥ max(0, -x')` on `t = 0` and `t' ≥ max(0, x')` on `t = 1`: it is
-proper, and its timelike vectors are those of Minkowski's cone, so every time slice is a Cauchy
+proper, and its timelike vectors lie in Minkowski's cone, so every time slice is a Cauchy
 hypersurface. Along `t = 0` causal curves move right and along `t = 1` left, so the diamond of
 `(-1, 0)` and `(2, 0)` contains every `(0, R)`, `R ≥ 0`, and is not compact
 (`bubbles_not_isGloballyHyperbolic`): plainness is forced in
@@ -40,8 +41,8 @@ continuous form, not formalized here, is the `√|t|` cylinder `x ∈ ℝ/ℤ`, 
 whose line `t = 0` is a closed causal curve.
 
 **Compactness of the source.** Minkowski's plane is globally hyperbolic
-(`minkowski_isGloballyHyperbolic`), so `J` is closed; the causal future of the closed hyperbola
-`t x + x² = 1`, `x > 0`, contains `(1 / (n + 1), 0)` and not the origin
+(`minkowski_isGloballyHyperbolic_of_slice`), so `J` is closed; the causal future of the closed
+hyperbola `t x + x² = 1`, `x > 0`, contains `(1 / (n + 1), 0)` and not the origin
 (`not_isCompact_hyperbola`): compactness is forced in
 `ConeStructure.isClosed_causalFuture_of_isClosed`.
 
@@ -55,8 +56,9 @@ whose line `t = 0` is a closed causal curve.
   `not_isClosedConeBundle_of_isCauchyHypersurface`: closedness of the cones is forced.
 * `Counterexample.CauchyHyperbolic.bubbles_isProper`, `bubbles_isCauchyHypersurface_slice`,
   `bubbles_not_isGloballyHyperbolic`, `bubbles_not_isCausallyPlain`: causal plainness is forced.
-* `Counterexample.CauchyHyperbolic.minkowski_isGloballyHyperbolic`, `not_isCompact_hyperbola`:
-  compactness of the source is forced in closed causal futures.
+* `Counterexample.CauchyHyperbolic.minkowski_isGloballyHyperbolic_of_slice`,
+  `not_isClosed_causalFuture_hyperbola`, `not_isCompact_hyperbola`: compactness of the source is
+  forced in closed causal futures.
 -/
 
 @[expose] public section
@@ -82,7 +84,8 @@ theorem fst_pos {v : ℝ × ℝ} (hv : v ∈ K) : 0 < v.1 := by
   push Not at h
   have h2 : v.2 = 0 := abs_nonpos_iff.1 ((hKm v hv).trans h)
   have h1 : v.1 = 0 := le_antisymm h ((abs_nonneg _).trans (hKm v hv))
-  exact hK (by rwa [show v = 0 from Prod.ext h1 h2] at hv)
+  have he : v = 0 := Prod.ext h1 h2
+  exact hK (he ▸ hv)
 
 /-- Time strictly increases along a causal curve. -/
 theorem fst_lt {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsCausalCurveOn γ s) {a b : ℝ}
@@ -90,8 +93,8 @@ theorem fst_lt {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsCau
   lt_of_isCausalCurveOn hK (l := ContinuousLinearMap.fst ℝ ℝ ℝ) (fun _ hv ↦ fst_pos hK hKm hv) hab
     (hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc)
 
-/-- A future inextendible causal curve reaches every time: otherwise its time is bounded and
-increasing, it bounds the chords, and the curve has a future endpoint. -/
+/-- A future inextendible causal curve reaches arbitrarily late times: otherwise its time is
+bounded and increasing, it bounds the chords, and the curve has a future endpoint. -/
 theorem exists_lt_fst {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsCausalCurveOn γ s)
     (hi : IsFutureInextendibleOn γ s) (c : ℝ) : ∃ t ∈ s, c < (γ t).1 := by
   by_contra hc
@@ -114,7 +117,7 @@ theorem exists_lt_fst {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK
   obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete hcauchy
   exact hi x trivial hx
 
-/-- A past inextendible causal curve comes from every time. -/
+/-- A past inextendible causal curve comes from arbitrarily early times. -/
 theorem exists_fst_lt {γ : ℝ → ℝ × ℝ} {s : Set ℝ} (hγ : (const K hK).IsCausalCurveOn γ s)
     (hi : IsPastInextendibleOn γ s) (c : ℝ) : ∃ t ∈ s, (γ t).1 < c := by
   by_contra hc
@@ -183,11 +186,12 @@ theorem openMinkowski_forall_existsUnique (c : ℝ) :
         ∃! t, t ∈ s ∧ γ t ∈ {p : ℝ × ℝ | p.1 = c} :=
   forall_existsUnique_slice openMinkowskiCone_blunt (fun _ ↦ le_of_mem_openMinkowskiCone) c
 
-/-- Every point of Minkowski's open cone structure has a nonempty chronological past and
-future. -/
+/-- Minkowski's open cone is open. -/
 theorem isOpen_openMinkowskiCone : IsOpen (openMinkowskiCone : Set (ℝ × ℝ)) :=
   isOpen_lt (continuous_abs.comp continuous_snd) continuous_fst
 
+/-- Every point of Minkowski's open cone structure has a nonempty chronological past and
+future. -/
 theorem openMinkowski_chronoPast_chronoFuture_nonempty (p : ℝ × ℝ) :
     (openMinkowski.chronoPast {p}).Nonempty ∧ (openMinkowski.chronoFuture {p}).Nonempty := by
   have h : ∀ x : ℝ × ℝ, openMinkowski.ChronoLT x (x + (1, 0)) := fun x ↦
@@ -501,7 +505,7 @@ theorem minkowski_chronoPast_chronoFuture_nonempty (p : ℝ × ℝ) :
 
 /-- **Minkowski's plane is globally hyperbolic**, from the strict causal criterion for a time
 slice. -/
-theorem minkowski_isGloballyHyperbolic : minkowski.IsGloballyHyperbolic :=
+theorem minkowski_isGloballyHyperbolic_of_slice : minkowski.IsGloballyHyperbolic :=
   isGloballyHyperbolic_of_forall_existsUnique minkowski_isContinuous.isClosedConeBundle
     minkowski_chronoPast_chronoFuture_nonempty
     (forall_existsUnique_slice minkowskiCone_blunt (fun _ hv ↦ hv.1) 0)
@@ -541,16 +545,20 @@ theorem zero_notMem_causalFuture_hyperbola : (0 : ℝ × ℝ) ∉ minkowski.caus
     ContinuousLinearMap.coe_snd', h0, h1, Prod.fst_zero, Prod.snd_zero] at h
   linarith
 
-/-- **Compactness is forced in `ConeStructure.isClosed_causalFuture_of_isClosed`**: Minkowski's
-plane has closed `J`, and the causal future of the closed hyperbola is not closed. -/
-theorem not_isCompact_hyperbola : ¬ IsCompact hyperbola := by
-  intro hA
-  have hJ := minkowski.isClosed_causalFuture_of_isClosed
-    minkowski_isGloballyHyperbolic.isClosed_causalLE hA
+/-- The causal future of the closed hyperbola is not closed: it contains `(1 / (n + 1), 0)` and not
+the origin. -/
+theorem not_isClosed_causalFuture_hyperbola : ¬ IsClosed (minkowski.causalFuture hyperbola) := by
+  intro hJ
   have hlim : Tendsto (fun n : ℕ ↦ ((1 / ((n : ℝ) + 1)), (0 : ℝ))) atTop (𝓝 (0 : ℝ × ℝ)) := by
     rw [← Prod.mk_zero_zero]
     exact tendsto_one_div_add_atTop_nhds_zero_nat.prodMk_nhds tendsto_const_nhds
   exact zero_notMem_causalFuture_hyperbola
     (hJ.mem_of_tendsto hlim (Eventually.of_forall mem_causalFuture_hyperbola))
+
+/-- **Compactness is forced in `ConeStructure.isClosed_causalFuture_of_isClosed`**: Minkowski's
+plane has closed `J`, and the causal future of the closed hyperbola is not closed. -/
+theorem not_isCompact_hyperbola : ¬ IsCompact hyperbola := fun hA ↦
+  not_isClosed_causalFuture_hyperbola (minkowski.isClosed_causalFuture_of_isClosed
+    minkowski_isGloballyHyperbolic_of_slice.isClosed_causalLE hA)
 
 end Counterexample.CauchyHyperbolic

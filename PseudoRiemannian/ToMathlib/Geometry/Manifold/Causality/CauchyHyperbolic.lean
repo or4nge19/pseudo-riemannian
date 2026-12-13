@@ -20,7 +20,7 @@ have every point of the first related to every point of the second by the closur
 proof applies the limit curve theorem (Minguzzi, Theorem 2.14) once, to causal curves through a
 sequence of the emerald whose endpoints converge to distinct points; when the endpoints converge
 to one point, the sequence converges to it by strong causality. Neither time functions, nor
-timelike vectors, nor causal plainness, nor closedness of `J` enter.
+timelike vectors, nor causal plainness enter, and closedness of `J` is not assumed: it follows.
 
 A Cauchy hypersurface excludes such pairs: under causal plainness the rays end in its
 chronological future and past (crossing,
@@ -34,7 +34,8 @@ plainness the strict causal criterion does the same through acausality.
   inextendible pair, so excluding them gives causality; no regularity is used.
 * `ConeStructure.exists_tendsto_of_no_inextendible_pair`: causal paths with endpoints
   converging to distinct points converge at any marked parameters, up to a subsequence, to a
-  point of the limit diamond.
+  point of the limit diamond; `ConeStructure.exists_tendsto_of_causalLE_of_no_inextendible_pair`:
+  the same for sequences between converging sequences, on the diagonal too.
 * `ConeStructure.isCausallySimple_of_no_inextendible_pair`: `J` is then closed.
 * `ConeStructure.isGloballyHyperbolic_of_no_inextendible_pair`: **no inextendible pair
   gives global hyperbolicity.**
@@ -48,11 +49,12 @@ plainness the strict causal criterion does the same through acausality.
   `ConeStructure.IsAcausal.isGloballyHyperbolic`: the same for the strict causal criterion,
   without plainness (Minguzzi, Theorem 2.43, second part).
 
-Beats O'Neill's Corollary 14.39 (smooth spacetimes, through Cauchy developments) by asking a closed
-causally plain cone structure with nonempty chronological pasts and futures, on a manifold with
-corners. Minguzzi's Theorem 2.43 asks an acausal topological hypersurface `S` with `D(S) = M`; the
-strict criterion here asks no hypersurface structure, and nonempty chronological pasts and futures
-instead.
+O'Neill's Corollary 14.39 is stated for smooth spacetimes, through Cauchy developments and piecewise
+smooth causal curves; here the cone structure is closed and causally plain with nonempty
+chronological pasts and futures, on a manifold with corners, and causal curves are locally
+Lipschitz (their comparison with O'Neill's is not proved here). Minguzzi's Theorem 2.43 asks an
+acausal topological hypersurface `S` with `D(S) = M`; the strict criterion here asks no hypersurface
+structure, and nonempty chronological pasts and futures instead.
 
 ## Implementation notes
 
@@ -62,7 +64,7 @@ which causal simplicity gives on a locally compact manifold
 
 Causal plainness, or the strict criterion, cannot be dropped: the plane with Minkowski's cones
 widened on `t = 0` to admit the spatial direction `x' > 0` and on `t = 1` to admit `x' < 0` is
-proper, its time slices are Cauchy hypersurfaces, and its diamonds are unbounded. Closedness of
+proper, its time slices are Cauchy hypersurfaces, and a diamond is unbounded. Closedness of
 the cones cannot be dropped either: Minkowski's open cone satisfies the strict criterion and has
 a noncompact emerald (`Counterexample.CauchyHyperbolic`).
 
@@ -82,8 +84,10 @@ open scoped Topology Manifold
 
 /-- A periodic map taking two values has no limit at `+∞` on `[t₀, ∞)`. -/
 theorem Function.Periodic.isFutureInextendibleOn {M : Type*} [TopologicalSpace M] [T1Space M]
-    {δ : ℝ → M} {c : ℝ} (hδ : Function.Periodic δ c) (hc : 0 < c) {a b : ℝ} (hab : δ a ≠ δ b)
+    {δ : ℝ → M} {c : ℝ} (hδ : Function.Periodic δ c) (hc₀ : c ≠ 0) {a b : ℝ} (hab : δ a ≠ δ b)
     (t₀ : ℝ) : IsFutureInextendibleOn δ (Ici t₀) := by
+  wlog hc : 0 < c generalizing c
+  · exact this hδ.neg (neg_ne_zero.2 hc₀) (neg_pos.2 (lt_of_le_of_ne (not_lt.1 hc) hc₀))
   have key : ∀ x p, Tendsto (fun t : Ici t₀ ↦ δ t) atTop (𝓝 p) → δ x = p := by
     intro x p hp
     obtain ⟨N, hN⟩ := exists_nat_ge ((t₀ - x) / c)
@@ -103,7 +107,7 @@ theorem Function.Periodic.isFutureInextendibleOn {M : Type*} [TopologicalSpace M
 
 /-- A periodic map taking two values has no limit at `-∞` on `(-∞, t₀]`. -/
 theorem Function.Periodic.isPastInextendibleOn {M : Type*} [TopologicalSpace M] [T1Space M]
-    {δ : ℝ → M} {c : ℝ} (hδ : Function.Periodic δ c) (hc : 0 < c) {a b : ℝ} (hab : δ a ≠ δ b)
+    {δ : ℝ → M} {c : ℝ} (hδ : Function.Periodic δ c) (hc : c ≠ 0) {a b : ℝ} (hab : δ a ≠ δ b)
     (t₀ : ℝ) : IsPastInextendibleOn δ (Iic t₀) := by
   have h := (Function.Periodic.isFutureInextendibleOn (δ := fun t ↦ δ (-t)) (c := c)
     (fun t ↦ by simpa only [neg_add, ← sub_eq_add_neg] using hδ.sub_eq (-t)) hc (a := -a) (b := -b)
@@ -173,8 +177,8 @@ theorem CausalPrec.exists_periodic (h : C.CausalPrec p p) :
   have hlt : t₁ < 1 := ht₁.2.lt_of_ne fun h' ↦ hne (by rw [h', h1, h0])
   have hne' : γ (Int.fract t₁) ≠ γ (Int.fract 0) := by
     rwa [Int.fract_eq_self.2 ⟨ht₁.1, hlt⟩, Int.fract_zero]
-  refine ⟨_, hper, hcaus, by simp [h0], fun t₀ ↦ hper.isFutureInextendibleOn one_pos hne' t₀,
-    fun t₀ ↦ hper.isPastInextendibleOn one_pos hne' t₀, fun a b ↦ ?_⟩
+  refine ⟨_, hper, hcaus, by simp [h0], fun t₀ ↦ hper.isFutureInextendibleOn one_ne_zero hne' t₀,
+    fun t₀ ↦ hper.isPastInextendibleOn one_ne_zero hne' t₀, fun a b ↦ ?_⟩
   obtain ⟨n, hn⟩ := exists_nat_ge (a - b)
   have hb := (hper.nat_mul n) b
   simp only [mul_one] at hb
@@ -271,10 +275,10 @@ theorem exists_tendsto_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
     rw [IciExtend_of_mem _ ha, IicExtend_of_mem _ hb] at hab
     exact (hab (hJ _ _)).elim
 
-/-- **Marked limits for sequences.** If no inextendible pair is related by the closure of `J`, a
-sequence `z n` between `x n → p` and `y n → q`, `x n ≤ z n ≤ y n`, `p ≠ q`, has a subsequence
-converging to a point of the diamond `J(p, q)`. -/
-theorem exists_tendsto_of_causalLE_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
+/-- **Marked limits for sequences, off the diagonal.** If no inextendible pair is related by the
+closure of `J`, a sequence `z n` between `x n → p` and `y n → q`, `x n ≤ z n ≤ y n`, `p ≠ q`, has
+a subsequence converging to a point of the diamond `J(p, q)`. -/
+theorem exists_tendsto_of_causalLE_of_no_inextendible_pair_of_ne (hc : C.IsClosedConeBundle)
     (h : ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
       C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
       ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2})
@@ -304,7 +308,7 @@ theorem isClosed_causalLE_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
   refine IsSeqClosed.isClosed fun u v hu hv ↦ ?_
   rcases eq_or_ne v.1 v.2 with hv' | hv'
   · rw [mem_ofPred_eq, ← hv']
-  obtain ⟨-, -, w, hw, -⟩ := exists_tendsto_of_causalLE_of_no_inextendible_pair hc h
+  obtain ⟨-, -, w, hw, -⟩ := exists_tendsto_of_causalLE_of_no_inextendible_pair_of_ne hc h
     (z := fun n ↦ (u n).1) (fun n ↦ C.causalLE_refl _) hu ((continuous_fst.tendsto v).comp hv)
     ((continuous_snd.tendsto v).comp hv) hv'
   exact (C.mem_diamond.1 hw).1.trans (C.mem_diamond.1 hw).2
@@ -318,40 +322,51 @@ theorem isCausallySimple_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
   C.isCausallySimple_iff.2 ⟨isCausal_of_no_inextendible_pair h,
     isClosed_causalLE_of_no_inextendible_pair hc h⟩
 
+/-- **Marked limits for sequences.** If no inextendible pair is related by the closure of `J`, a
+sequence `z n` between `x n → p` and `y n → q`, `x n ≤ z n ≤ y n`, has a subsequence converging
+to a point of the diamond `J(p, q)`: by marked limits off the diagonal, and to `p` by strong
+causality when `p = q`. -/
+theorem exists_tendsto_of_causalLE_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
+    (h : ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
+      C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
+      ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2})
+    {x y z : ℕ → M} (hxz : ∀ n, C.CausalLE (x n) (z n)) (hzy : ∀ n, C.CausalLE (z n) (y n))
+    (hx : Tendsto x atTop (𝓝 p)) (hy : Tendsto y atTop (𝓝 q)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ w ∈ C.diamond p q, Tendsto (z ∘ φ) atTop (𝓝 w) := by
+  rcases eq_or_ne p q with rfl | hpq
+  · have : LocallyCompactSpace H := I.locallyCompactSpace
+    have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+    have hsc := isStronglyCausalAt_iff_causalLE.1
+      ((isCausallySimple_of_no_inextendible_pair hc h).isStronglyCausalOn p (mem_univ p))
+    refine ⟨id, strictMono_id, p, C.mem_diamond.2 ⟨C.causalLE_refl p, C.causalLE_refl p⟩,
+      (𝓝 p).basis_sets.tendsto_right_iff.2 fun U hU ↦ ?_⟩
+    obtain ⟨V, hV, -, hVU⟩ := hsc U hU
+    filter_upwards [hx hV, hy hV] with n hxn hyn
+    exact hVU _ hxn _ _ hyn (hxz n) (hzy n)
+  · exact exists_tendsto_of_causalLE_of_no_inextendible_pair_of_ne hc h hxz hzy hx hy hpq
+
 /-- **No inextendible pair gives global hyperbolicity** (Minguzzi, Theorem 2.14 applied to the
 emeralds). If no future inextendible causal ray and past inextendible causal ray have every point
 of the first related to every point of the second by the closure of `J`, a closed cone structure
 on a Hausdorff `σ`-compact manifold modelled on a finite-dimensional space is globally hyperbolic.
-A sequence of an emerald `J⁺(K₁) ∩ J⁻(K₂)` lies between sequences of `K₁` and `K₂`; where these
-converge to distinct points, marked limits give a limit in the emerald, and where they converge to
-one point, strong causality there. -/
+A sequence of an emerald `J⁺(K₁) ∩ J⁻(K₂)` lies between sequences of `K₁` and `K₂`, and marked
+limits give a limit in the emerald. -/
 theorem isGloballyHyperbolic_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
     (h : ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
       C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
       ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2}) :
     C.IsGloballyHyperbolic := by
   have := Manifold.metrizableSpace I M
-  have : LocallyCompactSpace H := I.locallyCompactSpace
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
-  have hsimple := isCausallySimple_of_no_inextendible_pair hc h
-  refine ⟨hsimple.isCausal, fun K₁ K₂ hK₁ hK₂ ↦ IsSeqCompact.isCompact fun z hz ↦ ?_⟩
+  refine ⟨isCausal_of_no_inextendible_pair h, fun K₁ K₂ hK₁ hK₂ ↦
+    IsSeqCompact.isCompact fun z hz ↦ ?_⟩
   choose x hx hxz using fun n ↦ C.mem_causalFuture.1 (hz n).1
   choose y hy hzy using fun n ↦ C.mem_causalPast.1 (hz n).2
   obtain ⟨p, hp, φ₁, hφ₁, hxφ⟩ := hK₁.tendsto_subseq hx
   obtain ⟨q, hq, φ₂, hφ₂, hyφ⟩ := hK₂.tendsto_subseq fun n ↦ hy (φ₁ n)
-  have hxφ' : Tendsto (fun n ↦ x (φ₁ (φ₂ n))) atTop (𝓝 p) := hxφ.comp hφ₂.tendsto_atTop
-  rcases eq_or_ne p q with rfl | hpq
-  · refine ⟨p, ⟨C.subset_causalFuture K₁ hp, C.subset_causalPast K₂ hq⟩, φ₁ ∘ φ₂,
-      hφ₁.comp hφ₂, ?_⟩
-    have hsc := isStronglyCausalAt_iff_causalLE.1 (hsimple.isStronglyCausalOn p (mem_univ p))
-    refine (𝓝 p).basis_sets.tendsto_right_iff.2 fun U hU ↦ ?_
-    obtain ⟨V, hV, -, hVU⟩ := hsc U hU
-    filter_upwards [hxφ' hV, hyφ hV] with n hxn hyn
-    exact hVU _ hxn _ _ hyn (hxz _) (hzy _)
-  · obtain ⟨φ₃, hφ₃, w, hw, hzw⟩ := exists_tendsto_of_causalLE_of_no_inextendible_pair hc
-      h (fun n ↦ hxz (φ₁ (φ₂ n))) (fun n ↦ hzy (φ₁ (φ₂ n))) hxφ' hyφ hpq
-    exact ⟨w, ⟨⟨p, hp, (C.mem_diamond.1 hw).1⟩, ⟨q, hq, (C.mem_diamond.1 hw).2⟩⟩,
-      φ₁ ∘ φ₂ ∘ φ₃, hφ₁.comp (hφ₂.comp hφ₃), hzw⟩
+  obtain ⟨φ₃, hφ₃, w, hw, hzw⟩ := exists_tendsto_of_causalLE_of_no_inextendible_pair hc h
+    (fun n ↦ hxz (φ₁ (φ₂ n))) (fun n ↦ hzy (φ₁ (φ₂ n))) (hxφ.comp hφ₂.tendsto_atTop) hyφ
+  exact ⟨w, ⟨⟨p, hp, (C.mem_diamond.1 hw).1⟩, ⟨q, hq, (C.mem_diamond.1 hw).2⟩⟩,
+    φ₁ ∘ φ₂ ∘ φ₃, hφ₁.comp (hφ₂.comp hφ₃), hzw⟩
 
 end Limit
 

@@ -34,6 +34,10 @@ regularity of the chain.
 * `PseudoRiemannian.RobertsonWalker.forall_maxChain_meets_slice_iff`: every maximal causal chain
   through an event meets a subset of an earlier slice iff the causal past of the event in that
   slice lies in it.
+* `PseudoRiemannian.RobertsonWalker.forall_existsUnique_slice`,
+  `PseudoRiemannian.RobertsonWalker.isCauchyHypersurface_slice`: every inextendible causal curve
+  meets every slice at exactly one parameter; the slices are Cauchy hypersurfaces (O'Neill,
+  Definition 14.28, and the example after Corollary 14.39).
 
 ## Conventions
 
@@ -46,11 +50,6 @@ Robertson–Walker metric.
 Maximal chains of the causal relation (`IsMaxChain`) stand in for inextendible causal curves; they
 include nonsmooth causal histories. O'Neill's Cauchy hypersurfaces are defined by inextendible
 timelike curves instead.
-
-## TODO
-
-Prove that the slices `{t} × Sⁿ` are Cauchy hypersurfaces, met exactly once by every
-inextendible timelike curve (O'Neill, Definition 14.28).
 
 ## References
 
@@ -235,19 +234,19 @@ theorem isCausal : C.IsCausal :=
     exact lt_asymm (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hpq hne)
       (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hqp (Ne.symm hne))
 
-/-- Cosmic time strictly increases along a timelike curve. -/
-theorem lt_of_isTimelikeCurveOn {γ : ℝ → J × S} {s : Set ℝ} (hγ : C.IsTimelikeCurveOn γ s)
+/-- Cosmic time strictly increases along a causal curve. -/
+theorem lt_of_isCausalCurveOn {γ : ℝ → J × S} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
     {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) : (γ a).1 < (γ b).1 := by
-  have h := (hγ.chronoLT_of_lt ha hb hab).causalPrec
+  have h := hγ.causalPrec_of_lt ha hb hab
   refine lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE fun he ↦ ?_
   rw [he] at h
   exact isCausal hW hη hηC hJ hr hC _ h
 
-/-- Along a future inextendible timelike curve, cosmic time leaves every slice behind: a curve
+/-- Along a future inextendible causal curve, cosmic time leaves every slice behind: a curve
 whose time stays below `t` has increasing time with a limit in `J`, and its angular part is Cauchy
 since its angular speed is at most one in conformal time; so it has a future endpoint. -/
 theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
-    (hγ : C.IsTimelikeCurveOn γ s) (hf : IsFutureInextendibleOn γ s) (t : J) :
+    (hγ : C.IsCausalCurveOn γ s) (hf : IsFutureInextendibleOn γ s) (t : J) :
     ∃ u ∈ s, t ≤ (γ u).1 := by
   have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
       rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
@@ -258,7 +257,7 @@ theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
     (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
       (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
-      fun h ↦ (lt_of_isTimelikeCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
   have hbdd : BddAbove (range fun u : s ↦ ((γ u).1 : ℝ)) :=
     ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
   have hτ := tendsto_atTop_ciSup hτm hbdd
@@ -269,7 +268,7 @@ theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
     (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
   have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
     (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
-      (hγ.isCausalCurveOn.causalLE_of_le u.2 v.2 huv))
+      (hγ.causalLE_of_le u.2 v.2 huv))
   have hcauchy : CauchySeq fun u : s ↦ (γ u).2 := by
     refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
     have hc := hηT.cauchySeq
@@ -283,9 +282,9 @@ theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete hcauchy
   exact hf (⟨T, hT⟩, x) trivial ((tendsto_subtype_rng.2 hτ).prodMk_nhds hx)
 
-/-- Along a past inextendible timelike curve, cosmic time comes from before every slice. -/
+/-- Along a past inextendible causal curve, cosmic time comes from before every slice. -/
 theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
-    (hγ : C.IsTimelikeCurveOn γ s) (hp : IsPastInextendibleOn γ s) (t : J) :
+    (hγ : C.IsCausalCurveOn γ s) (hp : IsPastInextendibleOn γ s) (t : J) :
     ∃ u ∈ s, (γ u).1 ≤ t := by
   have : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_pos (by
       rw [Fact.out (p := Module.finrank ℝ V = n+1)]; omega)
@@ -296,7 +295,7 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
     (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
       (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
-      fun h ↦ (lt_of_isTimelikeCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
   have hbdd : BddBelow (range fun u : s ↦ ((γ u).1 : ℝ)) :=
     ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
   have hτ := tendsto_atBot_ciInf hτm hbdd
@@ -307,7 +306,7 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
     (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
   have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
     (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
-      (hγ.isCausalCurveOn.causalLE_of_le u.2 v.2 huv))
+      (hγ.causalLE_of_le u.2 v.2 huv))
   have hcauchy : Cauchy (map (fun u : s ↦ (γ u).2) atBot) := by
     refine Metric.cauchy_iff.2 ⟨map_neBot, fun ε hε ↦ ?_⟩
     obtain ⟨N, hN⟩ := (Metric.tendsto_nhds.1 hηT) (ε / 2) (half_pos hε) |> eventually_atBot.1
@@ -324,24 +323,34 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   obtain ⟨x, hx⟩ := CompleteSpace.complete hcauchy
   exact hp (⟨T, hT⟩, x) trivial ((tendsto_subtype_rng.2 hτ).prodMk_nhds hx)
 
-/-- **The slices `{t} × Sⁿ` are Cauchy hypersurfaces** (O'Neill, Definition 14.28): every
-inextendible timelike curve meets each of them at exactly one parameter. -/
-theorem isCauchyHypersurface_slice (t : J) : C.IsCauchyHypersurface {p : J × S | p.1 = t} := by
-  refine Manifold.ConeStructure.IsAchronal.isCauchyHypersurface (fun p hp q hq h ↦ ?_)
-    fun γ s hγ hp hf ↦ ?_
-  · rcases eq_or_ne p q with rfl | hne
-    · exact isCausal hW hη hηC hJ hr hC p h.causalPrec
-    · exact (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE hne).ne
-        ((mem_ofPred_eq ▸ hp).trans (mem_ofPred_eq ▸ hq).symm)
+/-- The slices `{t} × Sⁿ` are acausal. -/
+theorem isAcausal_slice (t : J) : C.IsAcausal {p : J × S | p.1 = t} := fun p hp q hq h ↦ by
+  rcases eq_or_ne p q with rfl | hne
+  · exact isCausal hW hη hηC hJ hr hC p h
+  · exact (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE hne).ne
+      ((mem_ofPred_eq ▸ hp).trans (mem_ofPred_eq ▸ hq).symm)
+
+/-- **Every inextendible causal curve meets every slice `{t} × Sⁿ` at exactly one parameter** (the
+strict causal criterion). -/
+theorem forall_existsUnique_slice (t : J) :
+    ∀ γ : ℝ → J × S, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → ∃! u, u ∈ s ∧ γ u ∈ {p : J × S | p.1 = t} := by
+  intro γ s hγ hp hf
+  refine (isAcausal_slice hW hη hηC hJ hr hC t).existsUnique hγ ?_
   obtain ⟨a, ha, hat⟩ := exists_le_of_isPastInextendibleOn hW hη hηC hJ hr hC hγ hp t
   obtain ⟨b, hb, htb⟩ := exists_le_of_isFutureInextendibleOn hW hη hηC hJ hr hC hγ hf t
-  have hs : s.OrdConnected := IsPiecewiseConeCurveOn.ordConnected hγ
   have hcont : ContinuousOn (fun u ↦ ((γ u).1 : ℝ)) (uIcc a b) :=
     (continuous_subtype_val.comp continuous_fst).comp_continuousOn
-      (hγ.continuousOn.mono (hs.uIcc_subset ha hb))
+      (hγ.continuousOn.mono (hγ.ordConnected.uIcc_subset ha hb))
   obtain ⟨m, hm, hmt⟩ := intermediate_value_uIcc hcont
     (mem_uIcc.2 (Or.inl ⟨Subtype.coe_le_coe.2 hat, Subtype.coe_le_coe.2 htb⟩))
-  exact ⟨m, hs.uIcc_subset ha hb hm, Subtype.ext hmt⟩
+  exact ⟨m, hγ.ordConnected.uIcc_subset ha hb hm, Subtype.ext hmt⟩
+
+/-- **The slices `{t} × Sⁿ` are Cauchy hypersurfaces** (O'Neill, Definition 14.28): every
+inextendible timelike curve meets each of them at exactly one parameter. -/
+theorem isCauchyHypersurface_slice (t : J) : C.IsCauchyHypersurface {p : J × S | p.1 = t} :=
+  Manifold.ConeStructure.isCauchyHypersurface_of_forall_existsUnique
+    (forall_existsUnique_slice hW hη hηC hJ hr hC t)
 
 end Cauchy
 
