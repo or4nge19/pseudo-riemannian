@@ -268,8 +268,11 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   existence of smooth temporal splittings, Lorentzian distance and the Cauchy problem.
 - For both forms of Penrose's theorem the complete Minkowski plane isolates the trapped
   surface condition. Its two-point sphere shows that nonpositive expansion does not suffice.
-  An empty source shows why the surface must be nonempty. The other global hypotheses
-  still lack individual countermodels.
+  An empty source shows why the surface must be nonempty. In three-dimensional Minkowski
+  space the [past unit hyperbola](tests/Counterexamples/Hyperbola.lean) is properly embedded
+  with noncompact image. Every future null normal `k` has expansion `-k.1 / cosh x < 0` at
+  parameter `x`, yet the spacetime is future null complete. This isolates compactness
+  of the source. The other global hypotheses still lack individual countermodels.
 - General Jacobi fields, the full second variation formula and conjugate points
   (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not

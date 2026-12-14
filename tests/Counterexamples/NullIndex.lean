@@ -148,10 +148,12 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 differential of the immersion. Weingarten's formula gives the induced form as the normal
 component of the second fundamental form. -/
 theorem inner_shapeTensor_radial
+    {D : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : V → Type _)}
+    (hD : D.IsPseudoLeviCivitaConnection)
     (h : IsIsometricImmersion J 𝓘(ℝ, V) 2 ι) {q : V}
     (hn : ∀ y u, pseudoInner ℝ (q - ι y) (mfderiv J 𝓘(ℝ, V) ι y u) = 0)
     {p : N} (u v : TangentSpace J p) :
-    pseudoInner ℝ (h.shapeTensor (trivialTangent ℝ V) p u v) (q - ι p) =
+    pseudoInner ℝ (h.shapeTensor D p u v) (q - ι p) =
       pseudoInner ℝ u v := by
   let σ : ∀ y : V, TangentSpace 𝓘(ℝ, V) y := fun y ↦ q - y
   have hd : MDiffAt (T% σ) (ι p) :=
@@ -163,21 +165,22 @@ theorem inner_shapeTensor_radial
       (TangentSpace 𝓘(ℝ, V) : V → Type _) := by
     unfold tangentPseudoInnerProductSpace
     infer_instance
-  have hD (x : V) (w : TangentSpace 𝓘(ℝ, V) x) :
+  have hdσ (x : V) (w : TangentSpace 𝓘(ℝ, V) x) :
       trivialTangent ℝ V σ x w = -w := by
     rw [trivialTangent_apply]
     have he : (fun y ↦ fromTangentSpace (𝕜 := ℝ) y (σ y)) = fun y ↦ q - y := rfl
     rw [he, fderiv_const_sub, fderiv_fun_id]
     rfl
-  have hW := h.inner_pullback_normal isPseudoMetricCompatible_trivialTangent
+  have hW := h.inner_pullback_normal hD.isPseudoMetricCompatible
     (ξ := fun y ↦ σ (ι y)) hσ
     (hd.pullback_section (f := h.toContMDiffMap) (σ := σ) (x := p)
       ((h.contMDiff p).mdifferentiableAt two_ne_zero)) u v
-  have hpb := (trivialTangent ℝ V).pullback_apply_section h.toContMDiffMap
+  have hpb := D.pullback_apply_section h.toContMDiffMap
     (x := p) (σ := σ) hd
-  have hp : (trivialTangent ℝ V).pullback h.toContMDiffMap (fun y ↦ σ (ι y)) p u =
+  have hp : D.pullback h.toContMDiffMap (fun y ↦ σ (ι y)) p u =
       -mfderiv J 𝓘(ℝ, V) ι p u :=
-    (DFunLike.congr_fun hpb u).trans (hD (ι p) _)
+    (DFunLike.congr_fun hpb u).trans ((IsPseudoLeviCivitaConnection.uniqueness
+      𝓘(ℝ, V) hD isPseudoLeviCivitaConnection_trivialTangent hd _).trans (hdσ (ι p) _))
   have he (w : TangentSpace 𝓘(ℝ, V) (ι p)) :
       pseudoInner ℝ (-mfderiv J 𝓘(ℝ, V) ι p u) (mfderiv J 𝓘(ℝ, V) ι p v) =
         -pseudoInner ℝ (σ (ι p)) w → pseudoInner ℝ w (σ (ι p)) = pseudoInner ℝ u v := by
@@ -278,8 +281,8 @@ theorem roundSphere_normalized (hR : 0 < R) (p : Metric.sphere (0 : F) 1) :
       refine (h.nullExpansion_eq_sum (trivialTangent ℝ (ℝ × F)) e he' k).trans ?_
       have hs (i : Fin (finrank ℝ (TangentSpace (𝓡 n) p))) :
           pseudoInner ℝ (h.shapeTensor (trivialTangent ℝ (ℝ × F)) p (e i) (e i)) k = -1 := by
-        have hN := inner_shapeTensor_radial h (q := (R, 0))
-          (roundSphere_normal (n := n)) (e i) (e i)
+        have hN := inner_shapeTensor_radial isPseudoLeviCivitaConnection_trivialTangent
+          h (q := (R, 0)) (roundSphere_normal (n := n)) (e i) (e i)
         exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ
           (h.shapeTensor (trivialTangent ℝ (ℝ × F)) p (e i) (e i)) z) he).trans
             (hN.trans ((he' i i).trans (ite_eq_left rfl)))

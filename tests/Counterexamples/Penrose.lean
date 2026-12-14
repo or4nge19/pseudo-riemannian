@@ -5,9 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Penrose
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NormalLength
-import tests.Counterexamples.NullIndex
+import tests.Counterexamples.Minkowski
 import tests.Counterexamples.Projection
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
@@ -16,15 +15,15 @@ meta import Lean.Elab.Command
 # Null generators and completeness in the Minkowski plane
 
 Use the same metric connection and cone structure as the Penrose theorem.
-Identify the spray with the flat spray and the cones with the constant cones
-for which the Cauchy property of time slices is known. The two-point sphere and the empty
-manifold isolate strict negativity and nonemptiness in the trapped surface condition.
+Specialize the affine geodesics and Cauchy time of Minkowski space to one spatial
+dimension. The two-point sphere and the empty manifold isolate strict negativity and
+nonemptiness in the trapped surface condition.
 -/
 
 open Bundle Set Manifold
 open CovariantDerivative PseudoRiemannian PseudoInnerProductSpace
 open scoped Manifold ContDiff
-open PseudoRiemannian.TimeOrientation CausalEngineTest Counterexample.NullIndex
+open PseudoRiemannian.TimeOrientation Counterexample.NullIndex
 
 namespace Counterexample.Penrose
 
@@ -45,12 +44,7 @@ local notation "D" => pseudoLeviCivitaConnection I₁ (ℝ × ℝ)
 
 /-- The exponential of the plane with its constant Lorentzian metric is translation. -/
 theorem expAt_plane (p k : ℝ × ℝ) : (D).expAt p k = p + k := by
-  have hs : (D).geodesicSpray = (trivialTangent ℝ (ℝ × ℝ)).geodesicSpray :=
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I₁).geodesicSpray_eq
-      isPseudoLeviCivitaConnection_trivialTangent
-  unfold expAt CovariantDerivative.exp maximalGeodesic
-  rw [hs]
-  exact (maximalGeodesic_trivialTangent p k 1).2.trans (by rw [one_smul])
+  exact (Minkowski.geodesic p k 1).2.trans (by rw [one_smul])
 
 /-- Distinctness in `exists_null_expAt_of_horismos` cannot be dropped. The diagonal
 lies on the horismos but no null velocity returns to the origin at time one. -/
@@ -102,23 +96,8 @@ theorem time_coordinate :
     (O).coneStructure.IsTimeFunction Prod.fst ∧
     (O).coneStructure.HasCauchyLevels Prod.fst ∧
     ¬ (O).coneStructure.IsProperTimeFunction Prod.fst := by
-  have hc : (O).coneStructure = minkowski := by
-    apply ConeStructure.cone_injective
-    funext x
-    ext v
-    refine mem_coneStructure_ofField_cone.trans ?_
-    suffices ∀ w : ℝ × ℝ, IsFutureCausal τ w ↔ |w.2| ≤ w.1 ∧ 0 < w.1 from this v
-    intro w
-    simp [IsFutureCausal, IsCausal]
-    intro hw
-    have hn : w ≠ 0 := fun h ↦ hw.ne' (congrArg Prod.fst h)
-    rw [and_iff_left hn, sq_le_sq, abs_of_pos hw]
-  rw [hc]
-  refine ⟨⟨continuous_fst, ?_⟩, ?_, fun h ↦ Projection.not_isCompact_slice (h.isCompact_level 0)⟩
-  · rintro p q ⟨γ, hγ, rfl, rfl⟩
-    exact LimitCurve.lt_of_isCausalCurveOn minkowskiCone_blunt
-      (l := ContinuousLinearMap.fst ℝ ℝ ℝ) (fun _ hv ↦ hv.2) zero_lt_one hγ
-  · exact fun c _ ↦ Projection.isCauchyHypersurface_slice minkowskiCone_blunt (fun _ hv ↦ hv) c
+  have ht := Minkowski.time_coordinate (F := ℝ)
+  exact ⟨ht.1, ht.2.2, fun h ↦ Projection.not_isCompact_slice (h.isCompact_level 0)⟩
 
 /-- In the absence of the trapped surface hypothesis the Minkowski plane satisfies
 null convergence and has a noncompact Cauchy slice, yet is future null complete. -/
@@ -126,21 +105,7 @@ theorem complete_plane :
     (O).coneStructure.IsCauchyHypersurface Projection.slice ∧
       ¬ IsCompact Projection.slice ∧ NullConvergence I₁ (ℝ × ℝ) ∧
         (O).IsFutureNullComplete := by
-  refine ⟨?_, Projection.not_isCompact_slice, ?_, ?_⟩
-  · exact time_coordinate.2.1 0 ⟨0, rfl⟩
-  · apply (nullConvergence_iff_of_isPseudoLeviCivitaConnection
-      (cov := trivialTangent ℝ (ℝ × ℝ)) isPseudoLeviCivitaConnection_trivialTangent).mpr
-    intro x v _
-    rw [(trivialTangent ℝ _).ricci_eq_zero_of_curvatureTensor_eq_zero
-      (curvatureTensor_trivialTangent x)]
-    exact le_rfl
-  · intro v _ _ t _
-    have hs : (D).geodesicSpray = (trivialTangent ℝ (ℝ × ℝ)).geodesicSpray :=
-      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I₁).geodesicSpray_eq
-        isPseudoLeviCivitaConnection_trivialTangent
-    unfold geodesicDomain
-    rw [hs]
-    exact (maximalGeodesic_trivialTangent v.proj v.2 t).1
+  exact ⟨time_coordinate.2.1 0 ⟨0, rfl⟩, Projection.not_isCompact_slice, Minkowski.flat⟩
 
 /-- Allowing zero expansion in Penrose's theorem fails even with a nonempty compact
 boundaryless spacelike immersion of codimension two. All null expansions of the two-point
