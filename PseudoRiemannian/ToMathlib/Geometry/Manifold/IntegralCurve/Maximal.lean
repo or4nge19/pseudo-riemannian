@@ -30,9 +30,10 @@ tangent cone of the model range. For such a `C¹` field on a Banach manifold wit
 domain `{(t, x) | t ∈ maximalIntegralCurveDomain v x}` is open and the flow is continuous on it
 (`isOpen_maximalIntegralCurveDomain`, `continuousOn_maximalIntegralCurve`), and a compactly
 supported field is complete (`isMComplete_of_hasCompactSupport`); tangency is forced by
-completeness (`Manifold.isTangentToBoundary_of_isMComplete`). On a manifold without boundary,
-where every field is tangent to the boundary, the flow of a `C^n` field (`1 ≤ n ≤ ∞`) is `C^n` on
-its domain (`contMDiffOn_maximalIntegralCurve`).
+completeness (`Manifold.isTangentToBoundary_of_isMComplete`). The flow of a `C^n` field
+(`1 ≤ n ≤ ∞`) is `C^n` near every point of its domain whose orbit stays in the interior of `M`
+(`eventually_contMDiffAt_maximalIntegralCurve`), hence on its whole domain on a manifold without
+boundary (`contMDiffOn_maximalIntegralCurve`).
 
 ## Main definitions
 
@@ -53,8 +54,9 @@ its domain (`contMDiffOn_maximalIntegralCurve`).
   rescales time.
 * `isOpen_maximalIntegralCurveDomain`, `continuousOn_maximalIntegralCurve`: the flow domain is open
   and the flow is continuous on it, corners allowed (Lang IV §2, Theorem 2.6).
-* `contMDiffOn_maximalIntegralCurve`: the flow of a `C^n` field is `C^n` on its domain, without
-  boundary (Lang IV §2, Theorem 2.6).
+* `eventually_contMDiffAt_maximalIntegralCurve`, `contMDiffOn_maximalIntegralCurve`: the flow of
+  a `C^n` field is `C^n` near the points of its domain whose orbit is interior, and on its whole
+  domain without boundary (Lang IV §2, Theorem 2.6).
 * `isMComplete_of_hasCompactSupport`: completeness of compactly supported fields (Lang IV §2,
   Corollary 2.4, with compact support in place of a compact manifold).
 * `Manifold.IsTangentToBoundary.add`, `Manifold.IsTangentToBoundary.smul`,
@@ -629,39 +631,50 @@ end Manifold
 
 open Manifold
 
-/-! ### Smoothness of the flow, without boundary -/
+/-! ### Smoothness of the flow along orbits in the interior -/
 
 section Smooth
 
-variable [IsManifold I 1 M] [T2Space M] [CompleteSpace E] [BoundarylessManifold I M] {n : ℕ∞}
-  [IsManifold I n M]
+variable [IsManifold I 1 M] [T2Space M] [CompleteSpace E] {n : ℕ∞} [IsManifold I n M]
 
-/-- Near every point the maximal flow of a `C^n` field is a `C^n` local flow, defined on a product
-neighbourhood `(-ε, ε) × U`. -/
-theorem exists_contMDiffOn_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff n (T% v)) (y : M) :
+/-- Near every interior point the maximal flow of a `C^n` field is a `C^n` local flow, defined on a
+product neighbourhood `(-ε, ε) × U`. -/
+theorem exists_contMDiffOn_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff n (T% v)) {y : M}
+    (hy : I.IsInteriorPoint y) :
     ∃ ε > (0 : ℝ), ∃ U : Set M, IsOpen U ∧ y ∈ U ∧
       Ioo (-ε) ε ×ˢ U ⊆ {q : ℝ × M | q.1 ∈ maximalIntegralCurveDomain v q.2} ∧
       ContMDiffOn (𝓘(ℝ).prod I) I n (fun q : ℝ × M ↦ maximalIntegralCurve v q.2 q.1)
         (Ioo (-ε) ε ×ˢ U) := by
   have hv1 : CMDiff 1 (T% v) := hv.of_le (by exact_mod_cast hn)
   obtain ⟨ε, hε, U, hUo, hyU, F, hF, hF0, hFc⟩ :=
-    exists_contMDiffOn_isMIntegralCurveOn hn (Eventually.of_forall fun z ↦ hv z)
+    exists_contMDiffOn_isMIntegralCurveOn hn hy (Eventually.of_forall fun z ↦ hv z)
   have hmax (z : M) (hz : z ∈ U) := eqOn_maximalIntegralCurve hv1 isPreconnected_Ioo
     ⟨neg_lt_zero.2 hε, hε⟩ (hF0 z) (hFc z hz)
   refine ⟨ε, hε, U, hUo, hyU, fun q hq ↦ (hmax q.2 hq.2).1 hq.1, hF.congr fun q hq ↦ ?_⟩
   exact (hmax q.2 hq.2).2 hq.1
 
-/-- The maximal flow of a `C^n` field (`1 ≤ n ≤ ∞`) on a Hausdorff Banach manifold without
-boundary: near every point of the flow domain, the domain contains a neighbourhood and the flow is
-`C^n` (Lang IV §2, Theorem 2.6). The proof runs along the orbit: the set of times near which this
-holds is open and closed in the domain of the orbit, by the group law and the local flow. -/
+/-- The maximal flow of a `C^n` field (`1 ≤ n ≤ ∞`) on a Hausdorff Banach manifold with corners:
+near every point `(t, x)` of the flow domain whose orbit stays in the interior of `M` between the
+times `0` and `t`, the domain contains a neighbourhood and the flow is `C^n` (Lang IV §2, Theorem
+2.6, which assumes no boundary). The proof runs along the orbit: the set of times near which this
+holds is open and closed in the interval of times whose orbit segment is interior, by the group
+law and the local flow. -/
 theorem eventually_contMDiffAt_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff n (T% v))
-    {p : ℝ × M} (hp : p.1 ∈ maximalIntegralCurveDomain v p.2) :
+    {p : ℝ × M} (hp : p.1 ∈ maximalIntegralCurveDomain v p.2)
+    (hint : ∀ t ∈ uIcc 0 p.1, I.IsInteriorPoint (maximalIntegralCurve v p.2 t)) :
     ∀ᶠ q in 𝓝 p, q.1 ∈ maximalIntegralCurveDomain v q.2 ∧
       ContMDiffAt (𝓘(ℝ).prod I) I n (fun q : ℝ × M ↦ maximalIntegralCurve v q.2 q.1) q := by
   have hv1 : CMDiff 1 (T% v) := hv.of_le (by exact_mod_cast hn)
   obtain ⟨t₀, x₀⟩ := p
   set J := maximalIntegralCurveDomain v x₀ with hJ
+  -- the times whose orbit segment from time `0` lies in the interior
+  set K := {t ∈ J | ∀ s ∈ uIcc 0 t, I.IsInteriorPoint (maximalIntegralCurve v x₀ s)} with hK
+  have hKc : IsPreconnected K := by
+    refine isPreconnected_iff_ordConnected.2 ⟨fun a ha b hb t ht ↦ ⟨?_, fun s hs ↦ ?_⟩⟩
+    · exact (ordConnected_maximalIntegralCurveDomain v x₀).out ha.1 hb.1 ht
+    · rcases le_total 0 t with h0 | h0
+      · exact hb.2 s (uIcc_subset_uIcc left_mem_uIcc (mem_uIcc_of_le h0 ht.2) hs)
+      · exact ha.2 s (uIcc_subset_uIcc left_mem_uIcc (mem_uIcc_of_ge ht.1 h0) hs)
   set P : ℝ → Prop := fun t ↦ ∀ᶠ q in 𝓝 ((t, x₀) : ℝ × M),
     q.1 ∈ maximalIntegralCurveDomain v q.2 ∧
       ContMDiffAt (𝓘(ℝ).prod I) I n (fun q : ℝ × M ↦ maximalIntegralCurve v q.2 q.1) q with hP
@@ -670,10 +683,11 @@ theorem eventually_contMDiffAt_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff 
     have hcont : Continuous fun τ : ℝ ↦ ((τ, x₀) : ℝ × M) := continuous_id.prodMk continuous_const
     exact hcont.continuousAt.preimage_mem_nhds (eventually_eventually_nhds.2 ht)
   -- the step: from a good time `t₁` near `t` to every time near `t`
-  have key : ∀ t ∈ J, ∃ η > (0 : ℝ), ∀ t₁, |t₁ - t| < η → P t₁ → P t := by
-    intro t ht
+  have key : ∀ t ∈ K, ∃ η > (0 : ℝ), ∀ t₁, |t₁ - t| < η → P t₁ → P t := by
+    intro t htK
+    have ht : t ∈ J := htK.1
     obtain ⟨ε, hε, U, hUo, hyU, hUD, hF⟩ :=
-      exists_contMDiffOn_maximalIntegralCurve hn hv (maximalIntegralCurve v x₀ t)
+      exists_contMDiffOn_maximalIntegralCurve hn hv (htK.2 t right_mem_uIcc)
     have hγ : ContinuousWithinAt (maximalIntegralCurve v x₀) J t :=
       (isMIntegralCurveOn_maximalIntegralCurve hv1 x₀).continuousWithinAt ht
     obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhdsWithin_iff.1 (hγ.eventually_mem (hUo.mem_nhds hyU))
@@ -732,29 +746,35 @@ theorem eventually_contMDiffAt_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff 
     refine ⟨(hrep q (mem_of_mem_nhds hq)).1, ?_⟩
     exact (hG q (mem_of_mem_nhds hq)).congr_of_eventuallyEq
       (eventually_of_mem hq fun q' hq' ↦ (hrep q' hq').2)
-  -- the good times form a nonempty open and closed subset of `J`
-  have hsub : J ⊆ {t | P t} := by
-    refine (isPreconnected_maximalIntegralCurveDomain v x₀).subset_of_closure_inter_subset hPopen
-      ⟨0, zero_mem_maximalIntegralCurveDomain v x₀, ?_⟩ fun t ⟨htc, htJ⟩ ↦ ?_
-    · obtain ⟨η, hη, h⟩ := key 0 (zero_mem_maximalIntegralCurveDomain v x₀)
-      obtain ⟨ε, hε, U, hUo, hyU, hUD, hF⟩ := exists_contMDiffOn_maximalIntegralCurve hn hv x₀
+  -- the good times form a nonempty open and closed subset of `K`
+  have hx₀ : I.IsInteriorPoint x₀ := by
+    simpa using hint 0 left_mem_uIcc
+  have h0K : (0 : ℝ) ∈ K := ⟨zero_mem_maximalIntegralCurveDomain v x₀, fun s hs ↦ by
+    rw [uIcc_self, mem_singleton_iff] at hs
+    rw [hs, maximalIntegralCurve_zero]
+    exact hx₀⟩
+  have hsub : K ⊆ {t | P t} := by
+    refine hKc.subset_of_closure_inter_subset hPopen ⟨0, h0K, ?_⟩ fun t ⟨htc, htK⟩ ↦ ?_
+    · obtain ⟨ε, hε, U, hUo, hyU, hUD, hF⟩ := exists_contMDiffOn_maximalIntegralCurve hn hv hx₀
       have hmem : Ioo (-ε) ε ×ˢ U ∈ 𝓝 (((0 : ℝ), x₀) : ℝ × M) :=
         (isOpen_Ioo.prod hUo).mem_nhds ⟨⟨neg_lt_zero.2 hε, hε⟩, hyU⟩
       have hP0 : P 0 := by
         filter_upwards [eventually_mem_nhds_iff.2 hmem] with q hq
         exact ⟨hUD (mem_of_mem_nhds hq), hF.contMDiffAt hq⟩
       exact hP0
-    · obtain ⟨η, hη, h⟩ := key t htJ
+    · obtain ⟨η, hη, h⟩ := key t htK
       obtain ⟨t₁, ht₁, hP₁⟩ := mem_closure_iff_nhds.1 htc _ (Metric.ball_mem_nhds t hη)
       exact h t₁ (by rw [← Real.dist_eq]; exact ht₁) hP₁
-  exact hsub hp
+  exact hsub ⟨hp, hint⟩
 
 /-- The maximal flow of a `C^n` field (`1 ≤ n ≤ ∞`) on a Hausdorff Banach manifold without
 boundary is `C^n` on its domain (Lang IV §2, Theorem 2.6). -/
-theorem contMDiffOn_maximalIntegralCurve (hn : 1 ≤ n) (hv : CMDiff n (T% v)) :
+theorem contMDiffOn_maximalIntegralCurve [BoundarylessManifold I M] (hn : 1 ≤ n)
+    (hv : CMDiff n (T% v)) :
     ContMDiffOn (𝓘(ℝ).prod I) I n (fun q : ℝ × M ↦ maximalIntegralCurve v q.2 q.1)
       {q : ℝ × M | q.1 ∈ maximalIntegralCurveDomain v q.2} := fun _ hp ↦
-  (eventually_contMDiffAt_maximalIntegralCurve hn hv hp).self_of_nhds.2.contMDiffWithinAt
+  (eventually_contMDiffAt_maximalIntegralCurve hn hv hp
+    fun _ _ ↦ BoundarylessManifold.isInteriorPoint).self_of_nhds.2.contMDiffWithinAt
 
 end Smooth
 

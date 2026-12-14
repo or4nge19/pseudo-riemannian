@@ -302,6 +302,21 @@ section Speed
 
 variable [IsManifold I 2 M]
 
+/-- The spray only differentiates sections constant in a local tangent frame.
+All Levi-Civita connections of the same metric therefore induce the same spray. -/
+theorem IsPseudoLeviCivitaConnection.geodesicSpray_eq
+    {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (h : cov.IsPseudoLeviCivitaConnection) (h' : cov'.IsPseudoLeviCivitaConnection) :
+    cov.geodesicSpray = cov'.geodesicSpray := by
+  funext v
+  refine Prod.ext rfl ?_
+  rw [snd_geodesicSpray, snd_geodesicSpray]
+  refine congrArg Neg.neg (h.uniqueness I h' ?_ v.2)
+  exact (((trivializationAt E (TangentSpace I) v.proj).contMDiffOn_symmL_const
+    (I := I) (n := 1) v.2).contMDiffAt
+    ((trivializationAt E (TangentSpace I) v.proj).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt E _ _))).mdifferentiableAt one_ne_zero
+
 /-- **The speed of a geodesic is constant** within a closed interval, for a metric connection:
 along an integral curve `c` of the spray on `[a, b]`, `⟪c t, c t⟫ = ⟪c a, c a⟫`, in every signature
 and with the curve allowed to run along the boundary. -/
@@ -614,7 +629,8 @@ theorem exists_extChartAt_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 
     TangentBundle.contMDiffVectorBundle
   have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
-  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ := cov.exists_exp_eq_extChartAt_symm hn1' p
+  obtain ⟨V, hV, hV0, X, hX, hXT, hexp⟩ :=
+    cov.exists_exp_eq_extChartAt_symm hn1' (p := p) BoundarylessManifold.isInteriorPoint
   set φ := extChartAt I p with hφ
   set eT := trivializationAt E (TangentSpace I) p with heT
   set z₀ := φ p with hz₀
@@ -637,7 +653,8 @@ theorem exists_extChartAt_exp (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 
     rw [hrep w hw]
     exact φ.right_inv (hGT w hw)
   have hG0 : fderiv ℝ G 0 = ContinuousLinearMap.id ℝ E :=
-    ((cov.hasFDerivAt_extChartAt_exp p).congr_of_eventuallyEq hφexp.symm).fderiv
+    ((cov.hasFDerivAt_extChartAt_exp (p := p) BoundarylessManifold.isInteriorPoint)
+      |>.congr_of_eventuallyEq hφexp.symm).fderiv
   have hGz : G 0 = z₀ := by
     rw [← hφexp.eq_of_nhds]
     exact congrArg φ (cov.exp_zero p)

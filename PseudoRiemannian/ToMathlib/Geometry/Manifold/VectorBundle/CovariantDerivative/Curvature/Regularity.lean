@@ -38,6 +38,9 @@ argument does not.
 * `CovariantDerivative.continuousWithinAt_curvatureTensor_apply_apply_apply`,
   `CovariantDerivative.continuousOn_curvatureTensor_apply_apply_apply`: curvature evaluated on
   continuous sections along any map, a curve for instance, is continuous.
+* `CovariantDerivative.continuousWithinAt_pseudoInner_curvatureTensor`,
+  `CovariantDerivative.continuousWithinAt_ricci_apply_apply`: continuity of the metric pairing of
+  curvature and of the Ricci contraction along a map.
 
 ## References
 
@@ -303,5 +306,74 @@ theorem continuousOn_curvatureTensor_apply_apply_apply {t : Set M}
     (hσ x hx)
 
 end Continuous
+
+section AlongMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+  [ContMDiffCovariantDerivative cov 1]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
+  {J : ModelWithCorners ℝ E' H'} {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+  {f : N → M} {u : Set N} {y₀ : N} {X Y Z W : Π y, TangentSpace I (f y)}
+
+/-- Pairing curvature against a fourth continuous field along a map is continuous for a
+continuous metric. Taking `Y = Z` and `W = X` gives the curvature integrand of the index form. -/
+theorem continuousWithinAt_pseudoInner_curvatureTensor
+    [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+    [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
+    (hX : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, X y⟩ : TangentBundle I M)) u y₀)
+    (hY : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, Y y⟩ : TangentBundle I M)) u y₀)
+    (hZ : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, Z y⟩ : TangentBundle I M)) u y₀)
+    (hW : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, W y⟩ : TangentBundle I M)) u y₀) :
+    ContinuousWithinAt
+      (fun y ↦ pseudoInner ℝ (cov.curvatureTensor (f y) (X y) (Y y) (Z y)) (W y)) u y₀ :=
+  ((cov.continuousWithinAt_curvatureTensor_apply_apply_apply hX hY hZ).pseudoInner_bundle
+    hW).continuousWithinAt
+
+/-- Ricci curvature evaluated on two continuous fields along a map is continuous. In a local
+frame it is the sum of the diagonal coordinates of `v ↦ R(v, X)Y`. -/
+theorem continuousWithinAt_ricci_apply_apply
+    (hX : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, X y⟩ : TangentBundle I M)) u y₀)
+    (hY : ContMDiffWithinAt J I.tangent 0 (fun y ↦ (⟨f y, Y y⟩ : TangentBundle I M)) u y₀) :
+    ContinuousWithinAt (fun y ↦ cov.ricci (f y) (X y) (Y y)) u y₀ := by
+  let e := trivializationAt E (TangentSpace I : M → Type _) (f y₀)
+  let b := Module.finBasis ℝ E
+  have h₀ : f y₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) _
+  have hf : ContMDiffWithinAt J I 0 f u y₀ := (contMDiffWithinAt_totalSpace_iff.mp hX).1
+  let d := fun (i : Fin (Module.finrank ℝ E)) (y : N) ↦ b.repr (e ⟨f y,
+    cov.curvatureTensor (f y) (e.symmL ℝ (f y) (b i)) (X y) (Y y)⟩).2 i
+  have hd (i : Fin (Module.finrank ℝ E)) : ContMDiffWithinAt J 𝓘(ℝ) 0 (d i) u y₀ := by
+    have he := ((e.contMDiffOn_symmL_const (I := I) (n := 0) (b i)).contMDiffAt
+      (e.open_baseSet.mem_nhds h₀)).comp_contMDiffWithinAt y₀ hf
+    have hR := cov.continuousWithinAt_curvatureTensor_apply_apply_apply
+      (X := fun y ↦ e.symmL ℝ (f y) (b i)) he hX hY
+    exact ContMDiffAt.comp_contMDiffWithinAt y₀
+      ((LinearMap.toContinuousLinearMap (b.coord i)).contMDiff _)
+      ((e.contMDiffWithinAt_iff (e.mem_source.mpr h₀)).mp hR).2
+  have key (y : N) (hy : f y ∈ e.baseSet) :
+      cov.ricci (f y) (X y) (Y y) = ∑ i, d i y := by
+    let φ := (e.continuousLinearEquivAt ℝ (f y) hy).toLinearEquiv
+    have hφ (v : TangentSpace I (f y)) : φ v = (e ⟨f y, v⟩).2 := by
+      rw [← e.continuousLinearMapAt_apply_of_mem ℝ hy,
+        ← e.coe_continuousLinearEquivAt_eq (R := ℝ) hy]
+      rfl
+    have hφ' (v : E) : φ.symm v = e.symmL ℝ (f y) v := by
+      rw [← e.symm_continuousLinearEquivAt_eq (R := ℝ) hy]
+      rfl
+    rw [ricci_apply, ← LinearMap.trace_conj' _ φ, LinearMap.trace_eq_matrix_trace ℝ b,
+      Matrix.trace]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.diag_apply, LinearMap.toMatrix_apply, LinearEquiv.conj_apply_apply, hφ, hφ']
+    rfl
+  refine (ContMDiffWithinAt.sum (t := Finset.univ) fun i _ ↦ hd i).continuousWithinAt
+    |>.congr_of_eventuallyEq ?_ (key y₀ h₀)
+  filter_upwards [hf.continuousWithinAt.preimage_mem_nhdsWithin
+    (e.open_baseSet.mem_nhds h₀)] with y hy
+  exact key y hy
+
+end AlongMap
 
 end CovariantDerivative

@@ -36,6 +36,8 @@ manifolds with corners because the coefficients are differentiated on `M`, not i
 * `CovariantDerivative.pullbackWithin_pullbackWithin_sub`: O'Neill 4.44 (2) within `U`.
 * `CovariantDerivative.pullbackWithin_pullbackWithin_sub_of_convex`: the same on a convex set with
   nonempty interior.
+* `CovariantDerivative.continuousLinearMapAt_curvatureTensor_fderivWithin` computes the
+  curvature in a fixed chart, using derivatives within its target even at corners.
 
 ## Implementation notes
 
@@ -66,53 +68,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [FiberBundle F V] [VectorBundle ℝ F V] (cov : CovariantDerivative I F V)
-
-section Readout
-
-variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-  {f : N → M} {u : Set N} {x : N}
-
-/-- **The pullback connection within a set in coordinates.** Read in the chart and frame at `p`,
-the covariant derivative within `u` is the derivative within `u` of the readout of the section,
-plus the connection coefficients on the readouts of `df_u w` and of the section (O'Neill,
-Proposition 3.13 (1), within `u`, along `f`). -/
-theorem continuousLinearMapAt_pullbackWithin_eq_connectionCoeff {p : M}
-    (hx : f x ∈ (chartAt H p).source) (hxV : f x ∈ (trivializationAt F V p).baseSet)
-    {σ : Π y, V (f y)} (hu : UniqueMDiffWithinAt J u x)
-    (hσ : MDifferentiableWithinAt J (I.prod 𝓘(ℝ, F))
-      (fun y ↦ (⟨f y, σ y⟩ : TotalSpace F V)) u x) (w : TangentSpace J x) :
-    (trivializationAt F V p).continuousLinearMapAt ℝ (f x) (cov.pullbackWithin J f u σ x w) =
-      mvfderivWithin J (fun y ↦ (trivializationAt F V p).continuousLinearMapAt ℝ (f y) (σ y)) u x
-          w +
-        cov.connectionCoeff p (extChartAt I p (f x))
-          ((trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ (f x)
-            (mfderivWithin J I f u x w))
-          ((trivializationAt F V p).continuousLinearMapAt ℝ (f x) (σ x)) := by
-  rw [cov.pullbackWithin_eq_of_mem_baseSet _ hxV hu hσ]
-  simp only [add_apply, map_add, ContinuousLinearMap.comp_apply,
-    (trivializationAt F V p).continuousLinearMapAt_symmL hxV,
-    cov.continuousLinearMapAt_apply_symmL hx hxV]
-
-/-- At the centre of the chart and frame, the readout of the covariant derivative within `u`
-needs no hypothesis. -/
-theorem continuousLinearMapAt_pullbackWithin_self (σ : Π y, V (f y)) (w : TangentSpace J x) :
-    (trivializationAt F V (f x)).continuousLinearMapAt ℝ (f x) (cov.pullbackWithin J f u σ x w) =
-      mvfderivWithin J (fun y ↦ (trivializationAt F V (f x)).continuousLinearMapAt ℝ (f y) (σ y))
-          u x w +
-        cov.connectionCoeff (f x) (extChartAt I (f x) (f x))
-          ((trivializationAt E (TangentSpace I) (f x)).continuousLinearMapAt ℝ (f x)
-            (mfderivWithin J I f u x w))
-          ((trivializationAt F V (f x)).continuousLinearMapAt ℝ (f x) (σ x)) := by
-  have hxV := FiberBundle.mem_baseSet_trivializationAt F V (f x)
-  unfold pullbackWithin
-  simp only [add_apply, map_add, ContinuousLinearMap.comp_apply,
-    (trivializationAt F V (f x)).continuousLinearMapAt_symmL hxV,
-    cov.continuousLinearMapAt_apply_symmL (mem_chart_source H (f x)) hxV]
-
-end Readout
 
 variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M] [ContMDiffVectorBundle 2 F V I]
   [ContMDiffCovariantDerivative cov 1]
@@ -439,5 +394,106 @@ theorem pullbackWithin_pullbackWithin_sub_of_convex {f : E' → M} {U : Set E'} 
   cov.pullbackWithin_pullbackWithin_sub hZ (uniqueDiffOn_convex hU hU')
     (by rw [hU.closure_interior_eq_closure_of_nonempty_interior hU']; exact subset_closure hqU)
     hqU a b
+
+open ContinuousLinearMap in
+/-- **The curvature tensor in a chart, including corners.** With `Γ` the
+connection coefficients in the chart and frame at `x₀`, at every point `z` of the chart
+target over the frame domain,
+`R(u, v) σ_w = (dΓ u) v w - (dΓ v) u w + Γ(u) Γ(v) w - Γ(v) Γ(u) w` in the frame.
+Apply the pullback commutator to the inverse chart and a constant frame section. -/
+theorem continuousLinearMapAt_curvatureTensor_fderivWithin {x₀ : M} {z : E}
+    (hz : z ∈ (extChartAt I x₀).target)
+    (hzV : (extChartAt I x₀).symm z ∈ (trivializationAt F V x₀).baseSet) (u v : E) (w : F) :
+    (trivializationAt F V x₀).continuousLinearMapAt ℝ ((extChartAt I x₀).symm z)
+        (cov.curvatureTensor ((extChartAt I x₀).symm z)
+          ((trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) u)
+          ((trivializationAt E (TangentSpace I) x₀).symmL ℝ ((extChartAt I x₀).symm z) v)
+          ((trivializationAt F V x₀).symmL ℝ ((extChartAt I x₀).symm z) w)) =
+      fderivWithin ℝ (cov.connectionCoeff x₀) (extChartAt I x₀).target z u v w -
+        fderivWithin ℝ (cov.connectionCoeff x₀) (extChartAt I x₀).target z v u w +
+        cov.connectionCoeff x₀ z u (cov.connectionCoeff x₀ z v w) -
+        cov.connectionCoeff x₀ z v (cov.connectionCoeff x₀ z u w) := by
+  set φ := extChartAt I x₀
+  set eT := trivializationAt E (TangentSpace I) x₀
+  set eV := trivializationAt F V x₀
+  set Γ := cov.connectionCoeff x₀
+  set U := φ.target
+  set Z : Π y : E, V (φ.symm y) := fun y ↦ eV.symmL ℝ (φ.symm y) w
+  have hU : UniqueDiffOn ℝ U := uniqueDiffOn_extChartAt_target x₀
+  have hsrc {y : E} (hy : y ∈ U) : φ.symm y ∈ (chartAt H x₀).source := by
+    simpa [φ] using φ.map_target hy
+  have huniq {y : E} (hy : y ∈ U) : UniqueMDiffWithinAt 𝓘(ℝ, E) U y :=
+    uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.mpr (hU y hy)
+  have hf : ContMDiffOn 𝓘(ℝ, E) I 2 φ.symm U := contMDiffOn_extChartAt_symm x₀
+  have hframe {y : E} (hy : y ∈ U) (hyV : φ.symm y ∈ eV.baseSet) :
+      ∀ᶠ r in 𝓝[U] y, φ.symm r ∈ eV.baseSet :=
+    (hf y hy).continuousWithinAt.preimage_mem_nhdsWithin (eV.open_baseSet.mem_nhds hyV)
+  have hZ {y : E} (hy : y ∈ U) (hyV : φ.symm y ∈ eV.baseSet) :
+      ContMDiffWithinAt 𝓘(ℝ, E) (I.prod 𝓘(ℝ, F)) 2
+        (fun y ↦ (⟨φ.symm y, Z y⟩ : TotalSpace F V)) U y :=
+    ((eV.contMDiffOn_symmL_const (n := 2) w).contMDiffAt
+      (eV.open_baseSet.mem_nhds hyV)).comp_contMDiffWithinAt y (hf y hy)
+  have : IsManifold I (1 + 1) M := by norm_num; infer_instance
+  have : ContMDiffVectorBundle (1 + 1) F V I := by norm_num; infer_instance
+  have hΓ : DifferentiableWithinAt ℝ Γ U z :=
+    ((cov.contDiffOn_connectionCoeff (n := 1) (by norm_num) x₀).differentiableOn
+      one_ne_zero z ⟨hz, hzV⟩).mono_of_mem_nhdsWithin
+        (inter_mem self_mem_nhdsWithin (hframe hz hzV))
+  have hread {y : E} (hy : y ∈ U) (c : E) :
+      eT.continuousLinearMapAt ℝ (φ.symm y)
+        (mfderivWithin 𝓘(ℝ, E) I φ.symm U y ((fromTangentSpace (𝕜 := ℝ) y).symm c)) = c := by
+    have hid : φ ∘ φ.symm =ᶠ[𝓝[U] y] id := by
+      filter_upwards [self_mem_nhdsWithin] with r hr using φ.right_inv hr
+    rw [Bundle.Trivialization.continuousLinearMapAt_trivializationAt_mfderivWithin (hsrc hy)
+      ((hf y hy).mdifferentiableWithinAt two_ne_zero) (huniq hy),
+      mvfderivWithin_eq_fderivWithin, ContinuousLinearMap.comp_apply,
+      ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply,
+      hid.fderivWithin_eq_of_mem hy, fderivWithin_id (hU y hy), ContinuousLinearMap.id_apply]
+  let D (b : E) (y : E) := cov.pullbackWithin 𝓘(ℝ, E) φ.symm U Z y
+    ((fromTangentSpace (𝕜 := ℝ) y).symm b)
+  have hD (b : E) {y : E} (hy : y ∈ U) (hyV : φ.symm y ∈ eV.baseSet) :
+      eV.continuousLinearMapAt ℝ (φ.symm y) (D b y) = Γ y b w := by
+    have hc : (fun r ↦ eV.continuousLinearMapAt ℝ (φ.symm r) (Z r)) =ᶠ[𝓝[U] y] fun _ ↦ w := by
+      filter_upwards [hframe hy hyV] with r hr using eV.continuousLinearMapAt_symmL hr w
+    unfold D
+    rw [cov.continuousLinearMapAt_pullbackWithin_eq_connectionCoeff (hsrc hy) hyV (huniq hy)
+      ((hZ hy hyV).mdifferentiableWithinAt two_ne_zero),
+      hc.mvfderivWithin_eq (eV.continuousLinearMapAt_symmL hyV w), hread hy b,
+      φ.right_inv hy, eV.continuousLinearMapAt_symmL hyV w]
+    simp [Γ]
+  have hDD (a b : E) :
+      eV.continuousLinearMapAt ℝ (φ.symm z) (cov.pullbackWithin 𝓘(ℝ, E) φ.symm U (D b)
+        z ((fromTangentSpace (𝕜 := ℝ) z).symm a)) =
+        fderivWithin ℝ Γ U z a b w + Γ z a (Γ z b w) := by
+    have he : (fun y ↦ eV.continuousLinearMapAt ℝ (φ.symm y) (D b y)) =ᶠ[𝓝[U] z]
+        fun y ↦ Γ y b w := by
+      filter_upwards [self_mem_nhdsWithin, hframe hz hzV] with y hy hyV using hD b hy hyV
+    have hb := hΓ.clm_apply (differentiableWithinAt_const b)
+    have hd := hb.clm_apply (differentiableWithinAt_const w)
+    have hσ : MDifferentiableWithinAt 𝓘(ℝ, E) (I.prod 𝓘(ℝ, F))
+        (fun y ↦ (⟨φ.symm y, D b y⟩ : TotalSpace F V)) U z := by
+      rw [Trivialization.mdifferentiableWithinAt_totalSpace_iff I eV _ (eV.mem_source.mpr hzV)]
+      refine ⟨(hf z hz).mdifferentiableWithinAt two_ne_zero, ?_⟩
+      refine (mdifferentiableWithinAt_iff_differentiableWithinAt.mpr hd).congr_of_eventuallyEq ?_ ?_
+      · filter_upwards [hframe hz hzV, he] with y hy hye
+        exact (eV.continuousLinearMapAt_apply_of_mem ℝ hy (D b y)).symm.trans hye
+      · exact (eV.continuousLinearMapAt_apply_of_mem ℝ hzV (D b z)).symm.trans (hD b hz hzV)
+    rw [cov.continuousLinearMapAt_pullbackWithin_eq_connectionCoeff (hsrc hz) hzV (huniq hz)
+      hσ, he.mvfderivWithin_eq (hD b hz hzV), hread hz a, φ.right_inv hz, hD b hz hzV,
+      mvfderivWithin_eq_fderivWithin, ContinuousLinearMap.comp_apply,
+      ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply,
+      fderivWithin_clm_apply (hU z hz) hb (differentiableWithinAt_const w),
+      fderivWithin_clm_apply (hU z hz) hΓ (differentiableWithinAt_const b)]
+    simp only [add_apply, flip_apply, comp_apply, fderivWithin_const_apply, zero_apply,
+      map_zero, zero_add, Γ]
+  have hdf (c : E) : mfderivWithin 𝓘(ℝ, E) I φ.symm U z ((fromTangentSpace (𝕜 := ℝ) z).symm c) =
+      eT.symmL ℝ (φ.symm z) c :=
+    (eT.symmL_continuousLinearMapAt (R := ℝ) (by simpa [eT] using hsrc hz) _).symm.trans
+      (congrArg (eT.symmL ℝ (φ.symm z)) (hread hz c))
+  have h := cov.pullbackWithin_pullbackWithin_sub (f := φ.symm) (Z := Z)
+    (hZ hz hzV) hU (extChartAt_target_subset_closure_interior hz) hz u v
+  rw [hdf, hdf] at h
+  rw [← h, map_sub, hDD, hDD]
+  abel
 
 end CovariantDerivative

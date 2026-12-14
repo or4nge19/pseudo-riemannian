@@ -26,7 +26,8 @@ This file imports the library and proves the same statements using the following
   `Manifold.densityIntegral_ite_mem_eq_of_interior_subset`,
   `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` and
   `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback`.
-* `orientable_iff_volume_form` follows from `Manifold.exists_isOrientationOn_univ_iff`.
+* `orientable_iff_volume_form` identifies chartwise orientations with orientations of the
+  tangent bundle and applies `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
 * `index_locally_constant` is `Bundle.isLocallyConstant_index_of_continuous`.
 -/
 
@@ -293,7 +294,10 @@ theorem orientable_iff_volume_form {E : Type*} [NormedAddCommGroup E] [NormedSpa
     (∃ o : M → Orientation ℝ E (Fin n), Manifold.IsOrientationOn I o univ) ↔
       ∃ μ : DifferentialForm (M := M) I ℝ n ∞, ∀ x, μ x ≠ 0 :=
   -- PROOF
-  Manifold.exists_isOrientationOn_univ_iff I
+  Iff.trans
+    ⟨fun ⟨_, ho⟩ ↦ ⟨ho.toVectorBundleOrientation I⟩,
+      fun ⟨o⟩ ↦ ⟨_, o.isOrientationOn_univ I⟩⟩
+    (VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero I)
   -- END PROOF
 
 /-- **The index of a pseudo-Riemannian metric is locally constant** (Sylvester's law of inertia

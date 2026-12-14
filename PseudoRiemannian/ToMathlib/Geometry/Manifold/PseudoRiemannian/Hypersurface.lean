@@ -306,7 +306,7 @@ variable [FiniteDimensional ℝ E] [∀ x : M, PseudoInnerProductSpace ℝ (Tang
 
 /-- The shape tensor of a hypersurface is `II(u, v) = ε B(u, v) ν` (O'Neill, proof of
 Corollary 4.20). -/
-theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
+theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J 2 ι)
     (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     h.shapeTensor covN x u v = (ε * covN.secondFundamentalForm ι ν x u v) • ν x := by
   have : FiniteDimensional ℝ (((ι : M → N) *ᵖ (TangentSpace J)) x) :=
@@ -315,7 +315,10 @@ theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I
       Module.finrank ℝ (TangentSpace I x) + 1 := hν.finrank_eq
   have hV := mdifferentiableAt_extend I E v
   have hι : ContMDiffAt I J 2 ι x := h.contMDiffAt x (by simp)
-  rw [← extend_apply_self E v, h.shapeTensor_apply covN hV,
+  have hII : h.shapeTensor covN x u (extend E v x) = normalPart (mfderivAlong I J ι x)
+      (covN.pullback ι (fun y ↦ mfderivAlong I J ι y (extend E v y)) x u) :=
+    h.shapeTensor_apply covN hV u
+  rw [← extend_apply_self E v, hII,
     normalPart_eq_smul (h.inner_mfderivAlong x) (hν.inner_mfderivAlong x)
       (hν.inner_self_ne_zero x) hdim,
     hν.inner_pullback_mfderivAlong hcovN hι hV, hν.inner_self, div_eq_mul_inv, hν.inv_eq,
@@ -323,7 +326,7 @@ theorem shapeTensor_eq (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I
 
 /-- The second fundamental form is the normal component of the shape tensor (O'Neill,
 Definition 4.18): `⟪II(u, v), ν⟫ = B(u, v)`. -/
-theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
+theorem inner_shapeTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J 2 ι)
     (hcovN : covN.IsPseudoMetricCompatible) (x : M) (u v : TangentSpace I x) :
     pseudoInner ℝ (h.shapeTensor covN x u v) (ν x) = covN.secondFundamentalForm ι ν x u v := by
   rw [hν.shapeTensor_eq h hcovN, real_pseudoInner_smul_left, hν.inner_self]
@@ -366,13 +369,15 @@ variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
 /-- The **Gauss formula** of a hypersurface: `D̄_u (dι Y) = dι (∇_u Y) + ε B(u, Y x) ν`. -/
-theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J ∞ ι)
+theorem pullback_mfderivAlong (hν : IsUnitNormal ι ν ε) (h : IsIsometricImmersion I J 2 ι)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hcov : cov.IsPseudoLeviCivitaConnection)
     {Y : Π y, TangentSpace I y} {x : M} (hY : MDiffAt (T% Y) x) (u : TangentSpace I x) :
     covN.pullback ι (fun y ↦ mfderivAlong I J ι y (Y y)) x u =
       mfderivAlong I J ι x (cov Y x u) +
         (ε * covN.secondFundamentalForm ι ν x u (Y x)) • ν x := by
-  rw [h.pullback_mfderivAlong hcovN hcov hY u, hν.shapeTensor_eq h hcovN.isPseudoMetricCompatible]
+  have hG := h.pullback_mfderivAlong hcovN hcov hY u
+  rw [hν.shapeTensor_eq h hcovN.isPseudoMetricCompatible] at hG
+  exact hG
 
 end Weingarten
 
@@ -404,8 +409,8 @@ theorem inner_curvatureTensor (hν : IsUnitNormal ι ν ε) (h : IsIsometricImme
           (mfderiv I J ι x w)) (mfderiv I J ι x t) +
         ε * (covN.secondFundamentalForm ι ν x u t * covN.secondFundamentalForm ι ν x v w -
           covN.secondFundamentalForm ι ν x u w * covN.secondFundamentalForm ι ν x v t) := by
-  rw [h.inner_curvatureTensor hcovN hcov]
-  simp only [hν.shapeTensor_eq h hcovN.isPseudoMetricCompatible,
+  rw [(h.of_le (m := 3) (by simp)).inner_curvatureTensor hcovN hcov]
+  simp only [hν.shapeTensor_eq (h.of_le (by simp)) hcovN.isPseudoMetricCompatible,
     real_pseudoInner_smul_left,
     pseudoInner_smul_right, hν.inner_self]
   linear_combination (covN.secondFundamentalForm ι ν x u t * covN.secondFundamentalForm ι ν x v w -
@@ -520,7 +525,7 @@ theorem inner_curvatureTensor_normal (hν : IsUnitNormal ι ν ε) (h : IsIsomet
         (h.contMDiffAt y (by simp))
         hy (C y)
     simp only at hd
-    rw [hev.mvfderiv_eq, hν.pullback_mfderivAlong h hcovN hcov hZ1 (C x),
+    rw [hev.mvfderiv_eq, hν.pullback_mfderivAlong (h.of_le (by simp)) hcovN hcov hZ1 (C x),
       pseudoInner_add_left, real_pseudoInner_smul_left,
       real_pseudoInner_comm _ (ν x),
         hν.inner_pullback_self hcovN.isPseudoMetricCompatible,

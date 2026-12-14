@@ -82,6 +82,14 @@ theorem Manifold.volumeDensity_apply
     Manifold.volumeDensity I g x b = √|(Matrix.of fun i j ↦ g x (b i) (b j)).det| :=
   Module.Density.ofBilin_apply _ b
 
+/-- Compute a volume density on a frame written in the model space. -/
+@[simp]
+theorem Manifold.volumeDensity_apply_model
+    (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)
+    [Nonempty (Basis (Fin n) ℝ E)] (b : Fin n → E) :
+    Manifold.volumeDensity I g x b = √|(Matrix.of fun i j ↦ g x (b i) (b j)).det| :=
+  Module.Density.ofBilin_apply (V := E) _ b
+
 /-- The volume density is nonnegative. -/
 theorem Manifold.volumeDensity_nonneg
     (g : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M)

@@ -53,8 +53,9 @@ open scoped Manifold ContDiff Topology
 public section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
+  [BoundarylessManifold I M] [IsManifold I 2 M]
   {n : ℕ∞} [IsManifold I (n + 2) M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -69,7 +70,7 @@ Proposition 5.34, for `C¹` curves on a ball). `exp_p` is a partial diffeomorphi
 `p` in the image of `Φ`, timelike at `a` and causal on `(a, b)`, has `Φ⁻¹ (γ s)` timelike for
 `s ∈ (a, b]` and is no longer than the radial geodesic to `γ b`. -/
 theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
-    (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 2 ≤ n) (p : M)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hn : 1 ≤ n) (p : M)
     (hp : PseudoInnerProductSpace.coindex (TangentSpace I p) = 1) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
@@ -83,7 +84,7 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
           PseudoInnerProductSpace.IsTimelike (show TangentSpace I p from Φ.symm (γ s))) ∧
         lorentzianLength I γ a b ≤
           lorentzianLength I (fun t : ℝ ↦ Φ (t • Φ.symm (γ b))) 0 1 := by
-  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast (le_trans (by norm_num) hn)
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
   have : IsManifold I 3 M := IsManifold.of_le (n := n + 2)
     (calc
@@ -199,7 +200,7 @@ theorem exists_partialDiffeomorph_exp_length_le_of_isTimelike
       exact Φ.left_inv hu
     have hΦder : mfderiv 𝓘(ℝ, E) I Φ 0 = ContinuousLinearMap.id ℝ E := by
       rw [hΦ]
-      exact (cov.hasMFDerivAt_exp_zero (γ a)).mfderiv
+      exact (cov.hasMFDerivAt_exp_zero (p := γ a) BoundarylessManifold.isInteriorPoint).mfderiv
     have hcomp := mvfderiv_comp_apply (g := Φ.symm) (f := Φ) 0
       (hΦ0.symm ▸ hψd) (Φ.mdifferentiableAt hn0 h0) w
     rw [mvfderiv_eq_fderiv, he.fderiv_eq, fderiv_id, hΦder] at hcomp

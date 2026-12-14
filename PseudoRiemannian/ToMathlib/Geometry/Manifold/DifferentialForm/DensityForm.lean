@@ -25,6 +25,9 @@ computes it in charts and proves that it is as regular as the chart densities of
 
 * `DifferentialForm.orientedDensity_ofDensity`: the oriented density of `ofDensity ρ` is `ρ`, for
   every orientation field.
+* `DifferentialForm.toAlternatingMap_ofDensity` identifies the inverse with
+  `Module.Density.orientationEquiv` in each fibre. `DifferentialForm.ofDensity_orientedDensity`
+  recovers the top form at the given orientation.
 * `Manifold.chartDensity_extChartAt`: the chart density at the chart image of `y` is `ρ y e`
   scaled by `|det|` of the chart transition.
 * `DifferentialForm.chartRepr_ofDensity_ite`: carried along the charts from `x`, the chart
@@ -88,6 +91,14 @@ theorem DifferentialForm.ofDensity_apply
   rw [← smul_smul]
   rfl
 
+/-- The basis formula for the twisted top form on a model-space frame. -/
+@[simp]
+theorem DifferentialForm.ofDensity_apply_model
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M)
+    (o : Orientation ℝ E (Fin n)) (v : Fin n → E) :
+    DifferentialForm.ofDensity I ρ x o v = (o.frameSign 𝐞 * 𝐞.det v) • ρ x 𝐞 :=
+  DifferentialForm.ofDensity_apply I ρ x o v
+
 /-- A density is the oriented density of its twisted top form, for every
 orientation field. -/
 theorem DifferentialForm.orientedDensity_ofDensity
@@ -112,6 +123,27 @@ theorem DifferentialForm.orientedDensity_ofDensity
           (by rw [smul_smul, ← mul_assoc, Orientation.frameSign_mul_frameSign_basis, one_mul,
             𝐞.det_self, one_smul]))
     _ = ρ x b := ((ρ x).map_comp_continuousLinearMap _ 𝐞).symm.trans (congrArg (ρ x) hb)
+
+/-- The alternating map of the twisted form is the inverse orientation equivalence in
+the tangent fibre. In particular it is independent of the model basis used to define it. -/
+theorem DifferentialForm.toAlternatingMap_ofDensity
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : M)
+    (o : Orientation ℝ (TangentSpace I x) (Fin n)) :
+    (DifferentialForm.ofDensity I ρ x o).toAlternatingMap =
+      (Module.Density.orientationEquiv (V := TangentSpace I x) (W := W) o).symm (ρ x) :=
+  (Module.Density.orientationEquiv (V := TangentSpace I x) (W := W) o).eq_symm_apply.mpr
+    (congrFun (DifferentialForm.orientedDensity_ofDensity I (ρ := ρ) (fun _ ↦ o)) x)
+
+/-- Reading an oriented density in the original orientation recovers the top form. -/
+@[simp]
+theorem DifferentialForm.ofDensity_orientedDensity (o : M → Orientation ℝ E (Fin n))
+    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x) (x : M) :
+    DifferentialForm.ofDensity I (DifferentialForm.orientedDensity I o σ) x (o x) = σ x := by
+  have h := (DifferentialForm.toAlternatingMap_ofDensity I
+    (DifferentialForm.orientedDensity I o σ) x (o x)).trans
+      ((Module.Density.orientationEquiv (V := E) (W := W) (o x)).symm_apply_apply
+        (σ x).toAlternatingMap)
+  exact ContinuousAlternatingMap.ext fun b ↦ congrArg (· b) h
 
 variable [IsManifold I 1 M]
 

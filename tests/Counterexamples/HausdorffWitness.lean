@@ -233,12 +233,16 @@ theorem densityIntegral_extDeriv_ne_zero : Manifold.densityIntegral 𝓘(ℝ, �
     zero_add, mul_neg, mul_one, NNReal.smul_def, smul_eq_mul, mul_neg, neg_ne_zero]
   exact mul_ne_zero hr.ne' (b.ne_zero 0)
 
-/-- **Every other hypothesis of `DifferentialForm.densityIntegral_extDeriv_eq_zero` holds**: with
-`T2Space` granted on `univ`, the theorem applies to this datum verbatim. -/
+/-- Isolate `T2Space U` in `DifferentialForm.densityIntegral_extDeriv_eq_zero_of_eqOn`.
+The chart criterion gives the bundle orientation on the top open set. -/
 theorem densityIntegral_extDeriv_eq_zero_of_t2Space (h : T2Space (univ : Set X)) :
-    Manifold.densityIntegral 𝓘(ℝ, ℝ) ρ = 0 :=
-  DifferentialForm.densityIntegral_extDeriv_eq_zero 𝓘(ℝ, ℝ) isCompact_K (fun _ => σ_of_notMem)
-    (fun x _ => contMDiffAt_σ x) isOpen_univ (subset_univ K) isOrientationOn_univ
+    Manifold.densityIntegral 𝓘(ℝ, ℝ) ρ = 0 := by
+  let U : TopologicalSpace.Opens X := ⊤
+  have : T2Space U := h
+  obtain ⟨u, hu⟩ := (VectorBundleOrientation.exists_iff_isOrientationOn_opens 𝓘(ℝ, ℝ)
+    U (fun _ ↦ o)).2 isOrientationOn_univ
+  exact DifferentialForm.densityIntegral_extDeriv_eq_zero_of_eqOn 𝓘(ℝ, ℝ) isCompact_K
+    (fun _ ↦ σ_of_notMem) (fun x _ ↦ contMDiffAt_σ x) (subset_univ K) u (fun x ↦ (hu x).symm)
 
 /-- **No open neighbourhood of `K` is Hausdorff**: the branch points `0` and `0'` lie in `K`
 (`Counterexample.BranchingLine.not_t2Space_of_mem`). -/

@@ -5,9 +5,11 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 public import Mathlib.Analysis.Calculus.TangentCone.Real
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Convex.Intrinsic
+public import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Topology.UniformSpace.HeineCantor
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Whitney
@@ -20,8 +22,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
 
 A family `p : E → FormalMultilinearSeries 𝕜 E F` is a *Whitney jet of order `n`* on a set `K`
 (`HasWhitneyJetOn n p K`) if, with the conventions of `HasFTaylorSeriesUpToOn` (`p x k` is the
-`k`-th derivative), its terms of order `k ≤ n` are symmetric and continuous on `K`, and for every
-finite `m ≤ n` and `k ≤ m`, Whitney's remainder
+`k`-th derivative), for every finite `m ≤ n` and `k ≤ m`, Whitney's remainder
 `R_k (x, y) = p y k - D^k T_x (y - x)`, `T_x h = ∑ j ≤ m, (j !)⁻¹ • p x j (h, …, h)`,
 is `o(‖y - x‖ ^ (m - k))` as `y - x → 0`, uniformly for `x, y` in each compact subset of `K`.
 `D^k T_x (y - x)` is the `k`-th derivative at `y` of the Taylor polynomial of order `m` of the jet
@@ -51,29 +52,29 @@ ranges of real models with corners are such sets.
 * `HasFTaylorSeriesUpToOn.hasWhitneyJetOn_of_convex`: a Taylor series within a convex set with
   symmetric terms is a Whitney jet; `ContDiffOn.hasWhitneyJetOn_ftaylorSeriesWithin`, its form for
   convex sets with nonempty interior, where symmetry is automatic.
-* `Convex.contDiffWithinAt_iff_exists_contDiffAt`: `C^n` (`n ≤ ∞`) within a closed convex set at
-  a point iff agreement near it with a map `C^n` at the point;
-  `ContDiffWithinAt.exists_contDiffAt_of_convex`, its form for nonempty interior;
-  `ContDiffOn.exists_contDiff_of_convex` and `ContDiffOn.exists_contDiff_eqOn_of_convex`, the
-  global forms for nonempty interior.
+* `ContDiffOn.exists_contDiff_eqOn_of_isClosed_convex` gives a global extension on any closed
+  convex set. With nonempty interior, `ContDiffOn.exists_contDiff_of_convex` also prescribes the
+  derivatives within the set.
+* `Convex.contDiffWithinAt_iff_exists_contDiffAt_of_eventuallyEq` gives the pointwise criterion
+  whenever the punctured germ has a closed convex representative.
 * `hasWhitneyJetOn_zero_iff`, `hasWhitneyJetOn_top_iff`, `hasWhitneyJetOn_singleton`,
   `hasWhitneyJetOn_empty`; `HasWhitneyJetOn.mono`, `HasWhitneyJetOn.of_le`,
   `HasWhitneyJetOn.congr`, `HasWhitneyJetOn.add`, `HasWhitneyJetOn.smul`,
   `HasWhitneyJetOn.continuousLinearMap_comp`, `HasWhitneyJetOn.compContinuousLinearMap`.
 
-The extension theorem beats Whitney's `ℝⁿ → ℝ` statement by taking any finite-dimensional real
-normed source and any real normed target, complete or not. The necessity theorems hold in every
-real normed space and need neither closedness of `K` nor an interior; the convex corollary beats
-Seeley's half-space and Hestenes' polyhedral extensions by allowing every closed convex set, and
-every order `n ≤ ∞` at a point.
+Whitney's Theorem I, part (3), says “`F(x)` is analytic in `E-A`.” The partition of unity
+argument here gives smoothness off the closed set. It works for all finite orders and infinite
+order, with any norm on a finite-dimensional real source and an arbitrary real normed target,
+including incomplete targets. Necessity holds without finite dimension.
 
 ## Implementation notes
 
 Uniformity on compacts is the filter `𝓤 E ⊓ 𝓟 (L ×ˢ L)` of pairs of nearby points of `L`
 (`isLittleO_uniformity_inf_principal_prod_iff` unfolds it). The Taylor polynomial of the jet is
 Mathlib's `FormalMultilinearSeries.partialSum` of the coefficients `(j !)⁻¹ • p x j`, a polynomial
-in the displacement. Symmetry is part of the definition: on a singleton the remainder condition is
-empty, and the derivatives of a `C^n` map are symmetric. The remainder conditions for every finite
+in the displacement. At `m = k` the comparison function is one, even on the diagonal. Thus
+`p x k` equals the constant top derivative of the Taylor polynomial, giving symmetry. The same
+estimate on pairs gives uniform continuity on compacts. The remainder conditions for every finite
 `m ≤ n` are included, so that `HasWhitneyJetOn.of_le` is immediate and `n = ⊤` means Whitney jets
 of every finite order.
 
@@ -85,14 +86,12 @@ Taylor polynomials of the jet differ by the Taylor polynomial of the remainders
 partition are compensated by the powers of `infDist x K` in the remainders. For `C^∞` the order
 of the Taylor polynomial attached to a cube grows as the cube shrinks, slowly enough that on each
 compact piece of `K` the jet of that order is Whitney with constant one and its terms are at most
-the inverse cube size. No completeness of `F` is used: every sum is locally finite. Finite
-dimension is forced for general closed sets: Wells built a Whitney jet of order `3` on a closed
-subset of `ℓ²` with no `C³` extension. For convex
-sets the necessity direction needs no finite dimension, and the convex extension uses it only
-through Whitney's theorem and bump functions. At a point and at order `∞`, the convex extension
-glues the extensions of every finite order (`UniqueDiffOn.exists_eventuallyEq_contDiffAt_top`):
-`C^∞` within `K` at `x` only gives `C^m` on neighbourhoods shrinking with `m`, so there is no
-single `C^∞` jet to extend. Closedness and convexity are forced in the convex corollary
+the inverse cube size. Local finiteness avoids any completeness assumption on `F`.
+
+For the pointwise convex extension at order `∞`, the neighbourhoods of `C^m` regularity can
+shrink with `m`. The finite-order extensions are glued at the point. In the global agreement
+theorem, projection onto the affine span reduces the case of empty interior to one with
+nonempty interior. The convex extension criterion can fail without a closed convex representative
 (`Counterexample.ContDiffExtension.not_exists_contDiffAt`,
 `Counterexample.ContDiffExtension.not_exists_contDiffAt_slit`), and the remainder condition is
 forced beyond continuity of the jet (`Counterexample.WhitneyJet.not_hasWhitneyJetOn`), and its
@@ -102,11 +101,9 @@ uniformity on compacts beyond the pointwise condition
 ## References
 
 * H. Whitney, *Analytic extensions of differentiable functions defined in closed sets*,
-  Trans. Amer. Math. Soc. 36 (1934), 63–89.
+  Trans. Amer. Math. Soc. 36 (1934), 63–89, Theorem I, p. 65.
 * B. Malgrange, *Ideals of differentiable functions*, Oxford University Press, 1966, chapter I.
 * A. Chang, *The Whitney extension theorem in high dimensions*, arXiv:1508.01779 (2015).
-* J. C. Wells, *Differentiable functions on Banach spaces with Lipschitz derivatives*,
-  J. Differential Geom. 8 (1973), 135–152.
 -/
 
 public section
@@ -133,17 +130,12 @@ section Definition
 variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 
-/-- `p` is a **Whitney jet** of order `n` on `K`: its terms of order `k ≤ n` are symmetric and
-continuous on `K`, and for every finite `m ≤ n` and `k ≤ m`, the difference between `p y k` and the
+/-- `p` is a **Whitney jet** of order `n` on `K`.
+For every finite `m ≤ n` and `k ≤ m`, the difference between `p y k` and the
 `k`-th derivative at `y` of the Taylor polynomial of order `m` of the jet at `x` is
 `o(‖y - x‖ ^ (m - k))`, uniformly for `x, y` in each compact subset of `K`. -/
-@[mk_iff]
 structure HasWhitneyJetOn (n : ℕ∞) (p : E → FormalMultilinearSeries 𝕜 E F) (K : Set E) :
     Prop where
-  /-- The terms of order at most `n` are symmetric at the points of `K`. -/
-  domDomCongr : ∀ k : ℕ, k ≤ n → ∀ x ∈ K, ∀ σ : Equiv.Perm (Fin k), (p x k).domDomCongr σ = p x k
-  /-- The terms of order at most `n` are continuous on `K`. -/
-  continuousOn : ∀ k : ℕ, k ≤ n → ContinuousOn (p · k) K
   /-- Whitney's remainder condition, uniform on the compact subsets of `K`. -/
   isLittleO : ∀ m : ℕ, m ≤ n → ∀ k ≤ m, ∀ L ⊆ K, IsCompact L →
     (fun xy : E × E ↦ p xy.2 k - iteratedFDeriv 𝕜 k
@@ -154,23 +146,61 @@ variable {n m : ℕ∞} {p q : E → FormalMultilinearSeries 𝕜 E F} {K L : Se
 
 namespace HasWhitneyJetOn
 
+/-- On the diagonal, the order-`k` remainder of the degree-`k` polynomial vanishes.
+Its top derivative is constant, so it recovers the coefficient at every displacement. -/
+theorem iteratedFDeriv_partialSum_eq (h : HasWhitneyJetOn n p K) (k : ℕ) (hk : k ≤ n)
+    (x : E) (hx : x ∈ K) (v : E) :
+    iteratedFDeriv 𝕜 k
+      (FormalMultilinearSeries.partialSum (fun j ↦ (j ! : 𝕜)⁻¹ • p x j) (k + 1)) v = p x k := by
+  let q : FormalMultilinearSeries 𝕜 E F := fun j ↦ (j ! : 𝕜)⁻¹ • p x j
+  have he : p x k = iteratedFDeriv 𝕜 k (q.partialSum (k + 1)) 0 := by
+    refine sub_eq_zero.mp (norm_le_zero_iff.mp (le_of_forall_pos_le_add fun ε hε ↦ ?_))
+    obtain ⟨δ, hδ, hle⟩ := isLittleO_uniformity_inf_principal_prod_iff.mp
+      (h.isLittleO k hk k le_rfl {x} (singleton_subset_iff.mpr hx) isCompact_singleton) ε hε
+    simpa only [q, sub_self, Nat.sub_self, pow_zero, norm_one, mul_one, zero_add] using
+      hle x rfl x rfl (by rwa [dist_self])
+  refine Eq.trans ?_ he.symm
+  ext w
+  rw [q.iteratedFDeriv_partialSum_succ_apply, q.iteratedFDeriv_partialSum_succ_apply]
+
+/-- Every coefficient through the specified order is symmetric. -/
+theorem domDomCongr (h : HasWhitneyJetOn n p K) (k : ℕ) (hk : k ≤ n) (x : E) (hx : x ∈ K)
+    (σ : Equiv.Perm (Fin k)) : (p x k).domDomCongr σ = p x k := by
+  rw [← h.iteratedFDeriv_partialSum_eq k hk x hx 0]
+  exact (FormalMultilinearSeries.contDiff_partialSum _ _).contDiffAt.domDomCongr_iteratedFDeriv σ
+
+/-- Each coefficient through order `n` is uniformly continuous on every compact subset. -/
+theorem uniformContinuousOn (h : HasWhitneyJetOn n p K) (k : ℕ) (hk : k ≤ n)
+    (hLK : L ⊆ K) (hL : IsCompact L) : UniformContinuousOn (p · k) L := by
+  refine Metric.uniformContinuousOn_iff.mpr fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, hle⟩ := isLittleO_uniformity_inf_principal_prod_iff.mp
+    (h.isLittleO k hk k le_rfl L hLK hL) (ε / 2) (half_pos hε)
+  refine ⟨δ, hδ, fun x hx y hy hxy ↦ lt_of_le_of_lt ?_ (half_lt_self hε)⟩
+  rw [dist_comm, dist_eq_norm]
+  simpa only [h.iteratedFDeriv_partialSum_eq k hk x (hLK hx), Nat.sub_self, pow_zero, norm_one,
+    mul_one] using hle x hx y hy hxy
+
+/-- Each coefficient through order `n` is continuous on the whole set. -/
+theorem continuousOn (h : HasWhitneyJetOn n p K) (k : ℕ) (hk : k ≤ n) :
+    ContinuousOn (p · k) K := by
+  rw [continuousOn_iff_continuous_domRestrict, CompactlyCoherentSpace.isCoherentWith.continuous_iff]
+  intro L hL
+  have hc : IsCompact L := hL
+  exact (h.uniformContinuousOn k hk (image_subset_iff.mpr fun x _ ↦ x.property)
+    (hc.image continuous_subtype_val)).continuousOn.comp continuous_subtype_val.continuousOn
+      (mapsTo_image _ _)
+
 @[gcongr]
 theorem mono (h : HasWhitneyJetOn n p K) (hLK : L ⊆ K) : HasWhitneyJetOn n p L where
-  domDomCongr k hk x hx := h.domDomCongr k hk x (hLK hx)
-  continuousOn k hk := (h.continuousOn k hk).mono hLK
   isLittleO m hm k hk L' hL' hc := h.isLittleO m hm k hk L' (hL'.trans hLK) hc
 
 @[gcongr]
 theorem of_le (h : HasWhitneyJetOn n p K) (hmn : m ≤ n) : HasWhitneyJetOn m p K where
-  domDomCongr k hk := h.domDomCongr k (hk.trans hmn)
-  continuousOn k hk := h.continuousOn k (hk.trans hmn)
   isLittleO m' hm' := h.isLittleO m' (hm'.trans hmn)
 
 /-- Whitney jets only see their terms of order at most `n` at the points of `K`. -/
 theorem congr (h : HasWhitneyJetOn n p K) (hpq : ∀ x ∈ K, ∀ k : ℕ, k ≤ n → q x k = p x k) :
     HasWhitneyJetOn n q K where
-  domDomCongr k hk x hx σ := by rw [hpq x hx k hk]; exact h.domDomCongr k hk x hx σ
-  continuousOn k hk := (h.continuousOn k hk).congr fun x hx ↦ hpq x hx k hk
   isLittleO m hm k hkm L hLK hL := by
     refine (h.isLittleO m hm k hkm L hLK hL).congr' ?_ EventuallyEq.rfl
     filter_upwards [mem_inf_of_right (mem_principal_self (L ×ˢ L))] with xy hxy
@@ -183,71 +213,65 @@ theorem congr (h : HasWhitneyJetOn n p K) (hpq : ∀ x ∈ K, ∀ k : ℕ, k ≤
 
 end HasWhitneyJetOn
 
+/-- Characterization with symmetry and continuity made explicit. Both follow from the
+remainder condition alone. -/
+theorem hasWhitneyJetOn_iff (n : ℕ∞) (p : E → FormalMultilinearSeries 𝕜 E F) (K : Set E) :
+    HasWhitneyJetOn n p K ↔
+    (∀ k : ℕ, k ≤ n → ∀ x ∈ K, ∀ σ : Equiv.Perm (Fin k), (p x k).domDomCongr σ = p x k) ∧
+    (∀ k : ℕ, k ≤ n → ContinuousOn (p · k) K) ∧
+    ∀ m : ℕ, m ≤ n → ∀ k ≤ m, ∀ L ⊆ K, IsCompact L →
+      (fun xy : E × E ↦ p xy.2 k - iteratedFDeriv 𝕜 k
+        (FormalMultilinearSeries.partialSum (fun j ↦ (j ! : 𝕜)⁻¹ • p xy.1 j) (m + 1))
+          (xy.2 - xy.1)) =o[𝓤 E ⊓ 𝓟 (L ×ˢ L)] fun xy ↦ ‖xy.2 - xy.1‖ ^ (m - k) :=
+  ⟨fun h ↦ ⟨h.domDomCongr, h.continuousOn, h.isLittleO⟩, fun h ↦ ⟨h.2.2⟩⟩
+
 theorem hasWhitneyJetOn_congr (hpq : ∀ x ∈ K, ∀ k : ℕ, k ≤ n → q x k = p x k) :
     HasWhitneyJetOn n q K ↔ HasWhitneyJetOn n p K :=
   ⟨fun h ↦ h.congr fun x hx k hk ↦ (hpq x hx k hk).symm, fun h ↦ h.congr hpq⟩
 
 @[simp]
 theorem hasWhitneyJetOn_empty : HasWhitneyJetOn n p ∅ where
-  domDomCongr _ _ _ hx := absurd hx (notMem_empty _)
-  continuousOn _ _ := continuousOn_empty _
   isLittleO _ _ _ _ L hL _ := by
     simp [subset_empty_iff.1 hL]
 
 /-- Whitney jets of order `⊤` are Whitney jets of every finite order. -/
 theorem hasWhitneyJetOn_top_iff : HasWhitneyJetOn ⊤ p K ↔ ∀ n : ℕ, HasWhitneyJetOn n p K :=
   ⟨fun h _ ↦ h.of_le le_top, fun h ↦
-    { domDomCongr := fun k _ ↦ (h k).domDomCongr k le_rfl
-      continuousOn := fun k _ ↦ (h k).continuousOn k le_rfl
-      isLittleO := fun m _ ↦ (h m).isLittleO m le_rfl }⟩
+    ⟨fun m _ ↦ (h m).isLittleO m le_rfl⟩⟩
 
 /-- On a singleton, a Whitney jet is a family of symmetric terms: the remainder vanishes. -/
 theorem hasWhitneyJetOn_singleton [CharZero 𝕜] {x : E} :
     HasWhitneyJetOn n p {x} ↔
       ∀ k : ℕ, k ≤ n → ∀ σ : Equiv.Perm (Fin k), (p x k).domDomCongr σ = p x k := by
-  refine ⟨fun h k hk ↦ h.domDomCongr k hk x rfl, fun h ↦ ⟨fun k hk y hy ↦ ?_,
-    fun k _ ↦ continuousOn_singleton _ _, fun m hm k hkm L hL _ ↦ ?_⟩⟩
-  · rw [mem_singleton_iff.1 hy]
-    exact h k hk
-  · refine (isLittleO_zero _ _).congr' ?_ EventuallyEq.rfl
-    filter_upwards [mem_inf_of_right (mem_principal_self (L ×ˢ L))] with xy hxy
-    rw [mem_singleton_iff.1 (hL hxy.1), mem_singleton_iff.1 (hL hxy.2), sub_self,
-      FormalMultilinearSeries.iteratedFDeriv_partialSum_factorial_zero _ (Nat.lt_succ_of_le hkm)
-        (h k ((Nat.cast_le.2 hkm).trans hm)), sub_self]
+  refine ⟨fun h k hk ↦ h.domDomCongr k hk x rfl, fun h ↦
+    ⟨fun m hm k hkm L hL _ ↦ ?_⟩⟩
+  refine (isLittleO_zero _ _).congr' ?_ EventuallyEq.rfl
+  filter_upwards [mem_inf_of_right (mem_principal_self (L ×ˢ L))] with xy hxy
+  rw [mem_singleton_iff.1 (hL hxy.1), mem_singleton_iff.1 (hL hxy.2), sub_self,
+    FormalMultilinearSeries.iteratedFDeriv_partialSum_factorial_zero _ (Nat.lt_succ_of_le hkm)
+      (h k ((Nat.cast_le.2 hkm).trans hm)), sub_self]
 
 /-- A Whitney jet of order `0` is a continuous function on `K`. -/
 theorem hasWhitneyJetOn_zero_iff [CharZero 𝕜] :
     HasWhitneyJetOn 0 p K ↔ ContinuousOn (p · 0) K := by
-  refine ⟨fun h ↦ h.continuousOn 0 le_rfl, fun h ↦ ⟨fun k hk x _ σ ↦ ?_, fun k hk ↦ ?_,
-    fun m hm k hkm L hLK hL ↦ ?_⟩⟩
-  · obtain rfl : k = 0 := by exact_mod_cast nonpos_iff_eq_zero.1 hk
-    ext v
-    simp [Subsingleton.elim (fun i ↦ v (σ i)) v]
-  · obtain rfl : k = 0 := by exact_mod_cast nonpos_iff_eq_zero.1 hk
-    exact h
-  · obtain rfl : m = 0 := by exact_mod_cast nonpos_iff_eq_zero.1 hm
-    obtain rfl : k = 0 := Nat.le_zero.1 hkm
-    rw [isLittleO_uniformity_inf_principal_prod_iff]
-    intro ε hε
-    obtain ⟨δ, hδ, hδ'⟩ := Metric.uniformContinuousOn_iff.1
-      (hL.uniformContinuousOn_of_continuous (h.mono hLK)) ε hε
-    refine ⟨δ, hδ, fun x hx y hy hxy ↦ ?_⟩
-    rw [FormalMultilinearSeries.iteratedFDeriv_partialSum_factorial_succ _ 0
-      (fun σ ↦ by ext v; simp [Subsingleton.elim (fun i ↦ v (σ i)) v]), pow_zero, norm_one,
-      mul_one, ← dist_eq_norm, dist_comm]
-    exact (hδ' x hx y hy hxy).le
+  refine ⟨fun h ↦ h.continuousOn 0 le_rfl, fun h ↦ ⟨fun m hm k hkm L hLK hL ↦ ?_⟩⟩
+  obtain rfl : m = 0 := by exact_mod_cast nonpos_iff_eq_zero.1 hm
+  obtain rfl : k = 0 := Nat.le_zero.1 hkm
+  rw [isLittleO_uniformity_inf_principal_prod_iff]
+  intro ε hε
+  obtain ⟨δ, hδ, hδ'⟩ := Metric.uniformContinuousOn_iff.1
+    (hL.uniformContinuousOn_of_continuous (h.mono hLK)) ε hε
+  refine ⟨δ, hδ, fun x hx y hy hxy ↦ ?_⟩
+  rw [FormalMultilinearSeries.iteratedFDeriv_partialSum_factorial_succ _ 0
+    (fun σ ↦ by ext v; simp [Subsingleton.elim (fun i ↦ v (σ i)) v]), pow_zero, norm_one,
+    mul_one, ← dist_eq_norm, dist_comm]
+  exact (hδ' x hx y hy hxy).le
 
 namespace HasWhitneyJetOn
 
 /-- Composing a Whitney jet with a continuous linear map on the left gives a Whitney jet. -/
 theorem continuousLinearMap_comp (h : HasWhitneyJetOn n p K) (g : F →L[𝕜] G) :
     HasWhitneyJetOn n (fun x ↦ g.compFormalMultilinearSeries (p x)) K where
-  domDomCongr k hk x hx σ := by
-    ext v
-    simpa using congrArg g (DFunLike.congr_fun (h.domDomCongr k hk x hx σ) v)
-  continuousOn k hk :=
-    ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 (fun _ : Fin k ↦ E) F G
-      g).continuous.comp_continuousOn (h.continuousOn k hk)).congr fun x _ ↦ rfl
   isLittleO m hm k hkm L hLK hL := by
     refine ((ContinuousLinearMap.compContinuousMultilinearMapL 𝕜 (fun _ : Fin k ↦ E) F G
       g).isBigO_comp _ _).trans_isLittleO (h.isLittleO m hm k hkm L hLK hL) |>.congr_left
@@ -265,13 +289,6 @@ theorem continuousLinearMap_comp (h : HasWhitneyJetOn n p K) (g : F →L[𝕜] G
 /-- The sum of two Whitney jets is a Whitney jet. -/
 theorem add (hp : HasWhitneyJetOn n p K) (hq : HasWhitneyJetOn n q K) :
     HasWhitneyJetOn n (p + q) K where
-  domDomCongr k hk x hx σ := by
-    ext v
-    have h1 := DFunLike.congr_fun (hp.domDomCongr k hk x hx σ) v
-    have h2 := DFunLike.congr_fun (hq.domDomCongr k hk x hx σ) v
-    simp only [ContinuousMultilinearMap.domDomCongr_apply] at h1 h2
-    simp [h1, h2]
-  continuousOn k hk := (hp.continuousOn k hk).add (hq.continuousOn k hk)
   isLittleO m hm k hkm L hLK hL := by
     refine ((hp.isLittleO m hm k hkm L hLK hL).add
       (hq.isLittleO m hm k hkm L hLK hL)).congr_left fun xy ↦ ?_
@@ -307,10 +324,6 @@ theorem sub (hp : HasWhitneyJetOn n p K) (hq : HasWhitneyJetOn n q K) :
 end HasWhitneyJetOn
 
 theorem hasWhitneyJetOn_zero : HasWhitneyJetOn n (0 : E → FormalMultilinearSeries 𝕜 E F) K where
-  domDomCongr _ _ _ _ _ := by
-    ext
-    simp
-  continuousOn _ _ := continuousOn_const
   isLittleO _ _ _ _ _ _ _ :=
     (isLittleO_zero _ _).congr' (Eventually.of_forall fun xy ↦ by
       have h0 : ∀ N, FormalMultilinearSeries.partialSum
@@ -345,15 +358,6 @@ theorem whitneyJets_empty : whitneyJets 𝕜 F n (∅ : Set E) = ⊤ :=
 preimage. -/
 theorem HasWhitneyJetOn.compContinuousLinearMap (h : HasWhitneyJetOn n p K) (e : G →L[𝕜] E) :
     HasWhitneyJetOn n (fun x ↦ (p (e x)).compContinuousLinearMap e) (e ⁻¹' K) where
-  domDomCongr k hk x hx σ := by
-    ext v
-    simpa [Function.comp_def] using
-      DFunLike.congr_fun (h.domDomCongr k hk (e x) hx σ) fun i ↦ e (v i)
-  continuousOn k hk :=
-    ((ContinuousMultilinearMap.compContinuousLinearMapL fun _ : Fin k ↦ e).continuous
-      |>.comp_continuousOn
-      ((h.continuousOn k hk).comp e.continuous.continuousOn (mapsTo_preimage e K))).congr
-        fun x _ ↦ rfl
   isLittleO m hm k hkm L' hL'K hL' := by
     have htend : Tendsto (fun xy : G × G ↦ (e xy.1, e xy.2)) (𝓤 G ⊓ 𝓟 (L' ×ˢ L'))
         (𝓤 E ⊓ 𝓟 ((e '' L') ×ˢ (e '' L'))) :=
@@ -399,9 +403,7 @@ theorem HasFTaylorSeriesUpToOn.hasWhitneyJetOn (hf : HasFTaylorSeriesUpToOn n f 
     exact hf.contDiffOn.domDomCongr_iteratedFDerivWithin_of_le hU.uniqueDiffOn
       (by rwa [minSmoothness_of_isRCLikeNormedField]) hx
       (by rw [hU.interior_eq]; exact subset_closure hx) σ
-  refine ⟨fun k hk x hx ↦ hsymm k hk x (hKU hx),
-    fun k hk ↦ (hf.cont k (by exact_mod_cast hk)).mono hKU,
-    fun m hm k hkm L hLK hL ↦ ?_⟩
+  refine ⟨fun m hm k hkm L hLK hL ↦ ?_⟩
   have hm' : ((m : ℕ∞) : ℕ∞ω) ≤ n := by exact_mod_cast hm
   rw [isLittleO_uniformity_inf_principal_prod_iff]
   intro ε hε
@@ -439,7 +441,7 @@ theorem HasFTaylorSeriesUpToOn.hasWhitneyJetOn_of_convex (hf : HasFTaylorSeriesU
     (hK : Convex ℝ K)
     (hp : ∀ k : ℕ, k ≤ n → ∀ x ∈ K, ∀ σ : Equiv.Perm (Fin k), (p x k).domDomCongr σ = p x k) :
     HasWhitneyJetOn n p K := by
-  refine ⟨hp, fun k hk ↦ hf.cont k (by exact_mod_cast hk), fun m hm k hkm L hLK hL ↦ ?_⟩
+  refine ⟨fun m hm k hkm L hLK hL ↦ ?_⟩
   have hm' : ((m : ℕ∞) : ℕ∞ω) ≤ n := by exact_mod_cast hm
   set L' := (fun t : (E × E) × ℝ ↦ t.1.1 + t.2 • (t.1.2 - t.1.1)) '' ((L ×ˢ L) ×ˢ Icc 0 1)
     with hL'
@@ -1436,9 +1438,8 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- **Whitney's extension theorem.** In a finite-dimensional real normed space, a Whitney jet of
 order `n ≤ ∞` on a closed set `K` is the restriction to `K` of the derivatives of a `C^n` map,
-which may be taken smooth off `K`. The target is any real normed space; completeness is not
-needed. This beats Whitney's `ℝⁿ → ℝ` statement by allowing any finite-dimensional source with any
-norm and any normed target. -/
+which may be taken smooth off `K`. No completeness of the real normed target is required.
+The conclusion off `K` is `ContDiffOn ℝ ∞`, including for scalar targets. -/
 theorem HasWhitneyJetOn.exists_contDiff (h : HasWhitneyJetOn n p K) (hK : IsClosed K) :
     ∃ G : E → F, ContDiff ℝ n G ∧ ContDiffOn ℝ ∞ G Kᶜ ∧
       ∀ x ∈ K, ∀ k : ℕ, k ≤ n → iteratedFDeriv ℝ k G x = p x k := by
@@ -1494,6 +1495,43 @@ theorem ContDiffOn.exists_contDiff_of_convex (hf : ContDiffOn ℝ n f K) (hK : C
       ∀ y ∈ K, ∀ k : ℕ, k ≤ n → iteratedFDeriv ℝ k g y = iteratedFDerivWithin ℝ k f K y :=
   (hf.hasWhitneyJetOn_ftaylorSeriesWithin hK hKi).exists_contDiff hKc
 
+/-- A nonempty convex set in finite dimension has a continuous affine projection onto its
+affine span under which its preimage has nonempty ambient interior. -/
+theorem Convex.exists_continuousAffineMap_preimage_nonempty_interior (hK : Convex ℝ K)
+    (hne : K.Nonempty) :
+    ∃ π : E →ᴬ[ℝ] E, EqOn π id (affineSpan ℝ K) ∧ (∀ y, π y ∈ affineSpan ℝ K) ∧
+      (interior (π ⁻¹' K)).Nonempty := by
+  obtain ⟨x, hx⟩ := hne
+  -- Project along a complement of the direction of the affine span of `K`.
+  obtain ⟨W, hVW⟩ := (affineSpan ℝ K).direction.exists_isCompl
+  set Pr : E →L[ℝ] E := LinearMap.toContinuousLinearMap
+    ((affineSpan ℝ K).direction.projection W hVW) with hPr
+  let π : E →ᴬ[ℝ] E :=
+    Pr.toContinuousAffineMap.comp (.id ℝ E - .const ℝ E x) + .const ℝ E x
+  have hπ (y : E) : π y = Pr (y - x) + x := rfl
+  have hπA : ∀ z ∈ affineSpan ℝ K, π z = z := fun z hz ↦ by
+    have hv : z - x ∈ (affineSpan ℝ K).direction := by
+      simpa only [vsub_eq_sub] using
+        AffineSubspace.vsub_mem_direction hz (subset_affineSpan (k := ℝ) K hx)
+    simp only [hπ, hPr, LinearMap.coe_toContinuousLinearMap',
+      Submodule.projection_apply_of_mem_left hVW hv, sub_add_cancel]
+  have hπmem : ∀ y, π y ∈ affineSpan ℝ K := fun y ↦ by
+    have hv : Pr (y - x) ∈ (affineSpan ℝ K).direction := by
+      simp only [hPr, LinearMap.coe_toContinuousLinearMap', Submodule.projection_apply_mem]
+    simpa only [vadd_eq_add, hπ] using
+      AffineSubspace.vadd_mem_of_mem_direction hv (subset_affineSpan (k := ℝ) K hx)
+  refine ⟨π, fun z hz ↦ hπA z hz, hπmem, ?_⟩
+  obtain ⟨z, hz⟩ := Set.Nonempty.intrinsicInterior hK ⟨x, hx⟩
+  obtain ⟨w, hw, rfl⟩ := mem_intrinsicInterior.1 hz
+  set ρ : E → affineSpan ℝ K := fun y ↦ ⟨π y, hπmem y⟩ with hρ
+  have hρc : Continuous ρ := π.continuous.subtype_mk _
+  refine ⟨w, mem_interior.2 ⟨ρ ⁻¹' interior ((↑) ⁻¹' K), fun y hy ↦ ?_,
+    isOpen_interior.preimage hρc, ?_⟩⟩
+  · exact interior_subset (s := (Subtype.val : affineSpan ℝ K → E) ⁻¹' K) hy
+  · have hρw : ρ w = w := Subtype.ext (hπA w w.2)
+    rw [mem_preimage, hρw]
+    exact hw
+
 /-- In the setting of `ContDiffOn.exists_contDiff_of_convex`, the extension agrees with the map on
 the set. -/
 theorem ContDiffOn.exists_contDiff_eqOn_of_convex (hf : ContDiffOn ℝ n f K) (hK : Convex ℝ K)
@@ -1503,6 +1541,22 @@ theorem ContDiffOn.exists_contDiff_eqOn_of_convex (hf : ContDiffOn ℝ n f K) (h
   refine ⟨g, hg, fun y hy ↦ ?_⟩
   have h0 := congrArg (fun q ↦ q 0) (hgp y hy 0 (by simp))
   simpa only [iteratedFDeriv_zero_apply, iteratedFDerivWithin_zero_apply] using h0
+
+/-- A map of class `C^n` on any closed convex set in finite dimension extends to the whole
+space, including when the set lies in a proper affine subspace. -/
+theorem ContDiffOn.exists_contDiff_eqOn_of_isClosed_convex (hf : ContDiffOn ℝ n f K)
+    (hKc : IsClosed K) (hK : Convex ℝ K) :
+    ∃ g : E → F, ContDiff ℝ n g ∧ EqOn g f K := by
+  obtain rfl | hne := K.eq_empty_or_nonempty
+  · exact ⟨fun _ ↦ 0, contDiff_const, eqOn_empty _ _⟩
+  obtain ⟨π, hπ, -, hi⟩ := hK.exists_continuousAffineMap_preimage_nonempty_interior hne
+  have hf' : ContDiffOn ℝ n (f ∘ π) (π ⁻¹' K) :=
+    hf.comp π.contDiff.contDiffOn (mapsTo_preimage _ _)
+  obtain ⟨g, hg, hgf⟩ := hf'.exists_contDiff_eqOn_of_convex (hK.affine_preimage π.toAffineMap)
+    (hKc.preimage π.continuous) hi
+  refine ⟨g, hg, fun y hy ↦ ?_⟩
+  have he : π y = y := hπ (subset_affineSpan (k := ℝ) K hy)
+  exact (hgf (by rwa [mem_preimage, he] : y ∈ π ⁻¹' K)).trans (congrArg f he)
 
 open Metric in
 /-- In finite dimension, a map `C^n` (`n ≤ ∞`) within a closed convex set with nonempty interior
@@ -1515,20 +1569,10 @@ theorem ContDiffWithinAt.exists_contDiffAt_of_convex (hf : ContDiffWithinAt ℝ 
     obtain ⟨u, hu, hxu, hfu⟩ := hr.contDiffOn' le_rfl (by simp)
     rw [insert_eq_of_mem hx] at hfu
     obtain ⟨δ, hδ, hδu⟩ := Metric.isOpen_iff.1 hu x hxu
-    have hLi : (interior (K ∩ closedBall x (δ / 2))).Nonempty := by
-      have hxc : x ∈ closure (interior K) := by
-        rw [hK.closure_interior_eq_closure_of_nonempty_interior hKi]
-        exact subset_closure hx
-      obtain ⟨z, hz, hzx⟩ := Metric.mem_closure_iff.1 hxc (δ / 2) (half_pos hδ)
-      refine ⟨z, interior_maximal (t := interior K ∩ ball x (δ / 2))
-        (s := K ∩ closedBall x (δ / 2))
-        (fun y hy ↦ ⟨interior_subset hy.1, ball_subset_closedBall hy.2⟩)
-        (isOpen_interior.inter isOpen_ball) ⟨hz, ?_⟩⟩
-      rwa [mem_ball, dist_comm]
     have hLu : K ∩ closedBall x (δ / 2) ⊆ K ∩ u := fun y hy ↦
       ⟨hy.1, hδu (closedBall_subset_ball (half_lt_self hδ) hy.2)⟩
-    obtain ⟨g, hg, hgL⟩ := (hfu.mono hLu).exists_contDiff_eqOn_of_convex (n := r)
-      (hK.inter (convex_closedBall x _)) (hKc.inter isClosed_closedBall) hLi
+    obtain ⟨g, hg, hgL⟩ := (hfu.mono hLu).exists_contDiff_eqOn_of_isClosed_convex
+      (n := r) (hKc.inter isClosed_closedBall) (hK.inter (convex_closedBall x _))
     refine ⟨g, ?_, hg.contDiffAt⟩
     filter_upwards [self_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x (half_pos hδ))] with y hyK hyb
@@ -1543,10 +1587,9 @@ theorem ContDiffWithinAt.exists_contDiffAt_of_convex (hf : ContDiffWithinAt ℝ 
 for every `n ≤ ∞` and with no interior hypothesis: a map is `C^n` within `K` at `x` iff it agrees
 near `x` on `insert x K` with a map `C^n` at `x`. A set with empty interior is first projected
 along a complement of the direction of its affine span, where its intrinsic interior becomes an
-interior. Closedness and convexity are forced
+interior. See the counterexamples
 (`Counterexample.ContDiffExtension.not_exists_contDiffAt`,
-`Counterexample.ContDiffExtension.not_exists_contDiffAt_slit`); finite dimension enters through
-Whitney's theorem. -/
+`Counterexample.ContDiffExtension.not_exists_contDiffAt_slit`). -/
 theorem Convex.contDiffWithinAt_iff_exists_contDiffAt (hK : Convex ℝ K) (hKc : IsClosed K) :
     ContDiffWithinAt ℝ n f K x ↔ ∃ g, f =ᶠ[𝓝[insert x K] x] g ∧ ContDiffAt ℝ n g x := by
   refine ⟨fun hf ↦ ?_, fun ⟨g, hfg, hg⟩ ↦ hg.contDiffWithinAt.congr_of_eventuallyEq_insert hfg⟩
@@ -1558,58 +1601,31 @@ theorem Convex.contDiffWithinAt_iff_exists_contDiffAt (hK : Convex ℝ K) (hKc :
     · rfl
     · exact absurd hyK hy.1
   rw [insert_eq_of_mem hx]
-  -- Project along a complement of the direction of the affine span of `K`.
-  obtain ⟨W, hVW⟩ := (affineSpan ℝ K).direction.exists_isCompl
-  set Pr : E →L[ℝ] E := LinearMap.toContinuousLinearMap
-    ((affineSpan ℝ K).direction.projection W hVW) with hPr
-  set π : E → E := fun y ↦ Pr (y - x) + x with hπ
-  have hπs : ContDiff ℝ ∞ π :=
-    (Pr.contDiff.comp (contDiff_id.sub contDiff_const)).add contDiff_const
-  have hπA : ∀ z ∈ affineSpan ℝ K, π z = z := fun z hz ↦ by
-    have hv : z - x ∈ (affineSpan ℝ K).direction := by
-      simpa only [vsub_eq_sub] using
-        AffineSubspace.vsub_mem_direction hz (subset_affineSpan (k := ℝ) K hx)
-    simp only [hπ, hPr, LinearMap.coe_toContinuousLinearMap',
-      Submodule.projection_apply_of_mem_left hVW hv, sub_add_cancel]
-  have hπK : ∀ z ∈ K, π z = z := fun z hz ↦ hπA z (subset_affineSpan (k := ℝ) K hz)
-  have hπmem : ∀ y, π y ∈ affineSpan ℝ K := fun y ↦ by
-    have hv : Pr (y - x) ∈ (affineSpan ℝ K).direction := by
-      simp only [hPr, LinearMap.coe_toContinuousLinearMap', Submodule.projection_apply_mem]
-    simpa only [vadd_eq_add, hπ] using
-      AffineSubspace.vadd_mem_of_mem_direction hv (subset_affineSpan (k := ℝ) K hx)
+  obtain ⟨π, hπA, -, hK'i⟩ := hK.exists_continuousAffineMap_preimage_nonempty_interior ⟨x, hx⟩
+  have hπK : ∀ z ∈ K, π z = z := fun z hz ↦ hπA (subset_affineSpan (k := ℝ) K hz)
   set K' := π ⁻¹' K with hK'
-  have hK'c : IsClosed K' := hKc.preimage hπs.continuous
-  have hK'conv : Convex ℝ K' := by
-    intro y₁ h₁ y₂ h₂ a b ha hb hab
-    have : π (a • y₁ + b • y₂) = a • π y₁ + b • π y₂ := by
-      simp only [hπ]
-      have hxab : a • y₁ + b • y₂ - x = a • (y₁ - x) + b • (y₂ - x) := by
-        rw [smul_sub, smul_sub, ← add_sub_add_comm, ← add_smul, hab, one_smul]
-      rw [hxab, map_add, map_smul, map_smul, smul_add, smul_add, add_add_add_comm, ← add_smul,
-        hab, one_smul]
-    rw [mem_preimage, this]
-    exact hK h₁ h₂ ha hb hab
-  have hxK' : x ∈ K' := by rw [hK', mem_preimage, hπK x hx]; exact hx
-  have hK'i : (interior K').Nonempty := by
-    obtain ⟨z, hz⟩ := Set.Nonempty.intrinsicInterior hK ⟨x, hx⟩
-    obtain ⟨w, hw, rfl⟩ := mem_intrinsicInterior.1 hz
-    set ρ : E → affineSpan ℝ K := fun y ↦ ⟨π y, hπmem y⟩ with hρ
-    have hρc : Continuous ρ := hπs.continuous.subtype_mk _
-    refine ⟨w, mem_interior.2 ⟨ρ ⁻¹' interior ((↑) ⁻¹' K), fun y hy ↦ ?_,
-      isOpen_interior.preimage hρc, ?_⟩⟩
-    · exact interior_subset (s := (Subtype.val : affineSpan ℝ K → E) ⁻¹' K) hy
-    · have hρw : ρ w = w := Subtype.ext (hπA w w.2)
-      rw [mem_preimage, hρw]
-      exact hw
+  have hK'c : IsClosed K' := hKc.preimage π.continuous
+  have hK'conv : Convex ℝ K' := hK.affine_preimage π.toAffineMap
+  have hxK' : x ∈ K' := by rwa [hK', mem_preimage, hπK x hx]
   have hfx : ContDiffWithinAt ℝ n f K (π x) := by
     rw [hπK x hx]
     exact hf
   have hf' : ContDiffWithinAt ℝ n (f ∘ π) K' x :=
-    hfx.comp x (hπs.contDiffWithinAt.of_le (by exact_mod_cast le_top)) (fun y hy ↦ hy)
+    hfx.comp x π.contDiff.contDiffWithinAt (fun y hy ↦ hy)
   obtain ⟨g, hg, hgx⟩ := hf'.exists_contDiffAt_of_convex hK'conv hK'c hK'i hxK'
   refine ⟨g, ?_, hgx⟩
   have hKK' : K ⊆ K' := fun y hy ↦ by rw [hK', mem_preimage, hπK y hy]; exact hy
   filter_upwards [nhdsWithin_mono x hKK' hg, self_mem_nhdsWithin] with y hy hyK
   rw [← hy, Function.comp_apply, hπK y hyK]
+
+/-- The extension criterion depends only on the punctured germ. It suffices that `S` agree
+with a closed convex set in a punctured neighbourhood of the point. -/
+theorem Convex.contDiffWithinAt_iff_exists_contDiffAt_of_eventuallyEq {S : Set E}
+    (hK : Convex ℝ K) (hKc : IsClosed K) (hSK : S =ᶠ[𝓝[≠] x] K) :
+    ContDiffWithinAt ℝ n f S x ↔ ∃ g, f =ᶠ[𝓝[insert x S] x] g ∧ ContDiffAt ℝ n g x := by
+  have he := eventuallyEqSet_insert hSK
+  rw [← contDiffWithinAt_insert_self, contDiffWithinAt_congr_set he,
+    contDiffWithinAt_insert_self, nhdsWithin_eq_iff_eventuallyEqSet.mpr he]
+  exact hK.contDiffWithinAt_iff_exists_contDiffAt hKc
 
 end Convex

@@ -258,8 +258,9 @@ in its statement, including their proof dependencies, reproduce in this single M
 @[expose] public section
 open ComplexConjugate Module
 
-/-- A *pseudo-inner product space* is a topological vector space with a continuous sesquilinear
-form which is conjugate-symmetric and nondegenerate, but not necessarily positive. -/
+/-- A *pseudo-inner product space* is a vector space with a topology and a nondegenerate
+Hermitian form whose curried map into the continuous dual is continuous. The class imposes
+no positivity condition or continuity assumptions on the vector space operations. -/
 class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] where
   /-- The form as a continuous sesquilinear map, conjugate-linear in its first argument. -/

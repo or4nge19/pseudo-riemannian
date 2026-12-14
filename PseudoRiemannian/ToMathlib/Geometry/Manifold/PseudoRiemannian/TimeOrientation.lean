@@ -374,6 +374,40 @@ theorem _root_.PseudoRiemannian.continuousOn_pseudoInner_tangentBundle
       (hT.comp (FiberBundle.continuous_proj E (TangentSpace I)).continuousOn
         (mapsTo_preimage _ _)))).continuousOn
 
+/-- A continuous family of nonzero causal tangent vectors on a preconnected set
+cannot reverse time orientation. The base point of the vectors may vary. -/
+theorem mem_cone_iff_of_isPreconnected {α : Type*} [TopologicalSpace α]
+    {s : Set α} {X : α → TangentBundle I M} (hs : IsPreconnected s)
+    (hX : ContinuousOn X s) (hv : ∀ t ∈ s, IsCausal (X t).2)
+    {a b : α} (ha : a ∈ s) (hb : b ∈ s) :
+    (X a).2 ∈ o.coneStructure.cone (X a).proj ↔ (X b).2 ∈ o.coneStructure.cone (X b).proj := by
+  let P (t : α) := (X t).2 ∈ o.coneStructure.cone (X t).proj
+  refine hs.induction₂ (fun t u ↦ P t ↔ P u) ?_
+    (fun _ _ _ _ _ _ h h' ↦ h.trans h') (fun _ _ _ _ h ↦ h.symm) ha hb
+  intro t ht
+  obtain ⟨U, hU, T, hT, hTU⟩ := o.exists_local (X t).proj
+  let F := fun z : TangentBundle I M ↦ pseudoInner ℝ z.2 (T z.proj)
+  have hn := (FiberBundle.continuous_proj E (TangentSpace I)).continuousAt.preimage_mem_nhds hU
+  have hc : ContinuousAt F (X t) := (continuousOn_pseudoInner_tangentBundle hT).continuousAt hn
+  have hne : F (X t) ≠ 0 := by
+    unfold F
+    rw [real_pseudoInner_comm]
+    exact (hTU _ (mem_of_mem_nhds hU)).1.inner_ne_zero (coindex_eq_one _) (hv t ht)
+  have he (u : α) (hu : u ∈ s) (hu' : (X u).proj ∈ U) : P u ↔ 0 < F (X u) := by
+    have h : T (X u).proj ∈ o.timecone (X u).proj := by
+      rw [(hTU _ hu').2]
+      exact (hTU _ hu').1.isFutureTimelike_self
+    exact (o.mem_coneStructure_cone_iff h).trans (and_iff_right (hv u hu))
+  have hs' : ∀ᶠ z in 𝓝 (X t), 0 < F (X t) ↔ 0 < F z := by
+    rcases lt_or_gt_of_ne hne with h | h
+    · filter_upwards [hc.eventually (gt_mem_nhds h)] with z hz
+      exact iff_of_false h.not_gt (not_lt.mpr (le_of_lt hz))
+    · filter_upwards [hc.eventually (lt_mem_nhds h)] with z hz
+      exact iff_of_true h hz
+  filter_upwards [(hX t ht).eventually hs', (hX t ht).preimage_mem_nhdsWithin hn,
+    self_mem_nhdsWithin] with u hu hu' hus
+  exact (he t ht (mem_of_mem_nhds hU)).trans (hu.trans (he u hus hu').symm)
+
 omit [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)] in
 /-- Over the domain `U` of a representing field `T`, the cone bundle with the zero section is cut
 out by `⟪v, v⟫ ≥ 0` and `⟪v, T⟫ ≥ 0`. -/

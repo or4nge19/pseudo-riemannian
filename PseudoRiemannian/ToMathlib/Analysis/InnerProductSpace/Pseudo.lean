@@ -13,15 +13,16 @@ public import Mathlib.Topology.Algebra.Module.Star
 /-!
 # Pseudo-inner product spaces
 
-A pseudo-inner product is a continuous nondegenerate Hermitian form which need not be positive.
+A pseudo-inner product is a nondegenerate Hermitian form, continuous in the curried sense
+described below. It need not be positive.
 
 ## i. Overview
 
-A pseudo-inner product space is a topological vector space `E` over `𝕜 = ℝ` or `ℂ` with a
-continuous form `pseudoInner 𝕜 v w`, conjugate-linear in `v` and linear in `w`, which is
-conjugate-symmetric and nondegenerate. Over `ℝ` in finite dimension these are the scalar products
-of O'Neill. Every inner product space is a pseudo-inner product space, by an instance whose form is
-`inner 𝕜` by `rfl`. In finite dimension the form identifies `E` with its dual.
+The class equips a vector space `E` over `𝕜 = ℝ` or `ℂ` carrying a topology with a nondegenerate
+Hermitian form. The map `v ↦ pseudoInner 𝕜 v` is a continuous conjugate-linear map into the space
+of continuous linear functionals. Results that require continuity of addition or scalar
+multiplication assume those properties separately. Every inner product space has an instance
+with `pseudoInner 𝕜` equal to `inner 𝕜` by `rfl`.
 
 The following variable block is the standard way to say "let `E` be a pseudo-inner product
 space":
@@ -32,8 +33,8 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E] [Topolo
 
 The class does not extend `Inner`. On a space which already carries an inner product, such as a
 tangent space of a Riemannian manifold, the inner product and an indefinite form coexist, and
-`inner 𝕜` keeps its meaning. O'Neill's scalar products are real and finite-dimensional; here the
-scalars are `ℝ` or `ℂ` and `E` is any topological vector space.
+`inner 𝕜` keeps its meaning. O'Neill's scalar products correspond to the real,
+finite-dimensional case with the usual vector space topology.
 
 ## ii. Key results
 
@@ -73,8 +74,9 @@ open ComplexConjugate Module
 
 -/
 
-/-- A *pseudo-inner product space* is a topological vector space with a continuous sesquilinear
-form which is conjugate-symmetric and nondegenerate, but not necessarily positive. -/
+/-- A *pseudo-inner product space* is a vector space with a topology and a nondegenerate
+Hermitian form whose curried map into the continuous dual is continuous. The class imposes
+no positivity condition or continuity assumptions on the vector space operations. -/
 class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] where
   /-- The form as a continuous sesquilinear map, conjugate-linear in its first argument. -/
@@ -85,6 +87,15 @@ class PseudoInnerProductSpace (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E] [M
   protected pseudoInner_nondegenerate (v : E) : (∀ w, pseudoInnerSL v w = 0) → v = 0
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
+
+/-- The curried sesquilinear form determines the pseudo-inner product structure. -/
+@[ext]
+theorem PseudoInnerProductSpace.ext {g g' : PseudoInnerProductSpace 𝕜 E}
+    (h : @PseudoInnerProductSpace.pseudoInnerSL 𝕜 E _ _ _ _ g =
+      @PseudoInnerProductSpace.pseudoInnerSL 𝕜 E _ _ _ _ g') : g = g' := by
+  cases g
+  cases g'
+  congr
 
 variable (𝕜) in
 /-- The pseudo-inner product of `v` and `w`, conjugate-linear in `v` and linear in `w`. -/

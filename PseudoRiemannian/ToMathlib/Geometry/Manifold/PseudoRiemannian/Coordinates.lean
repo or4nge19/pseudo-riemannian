@@ -9,6 +9,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Chri
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinates
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
 
 /-!
 # The metric and its Levi-Civita connection in a chart
@@ -18,7 +19,9 @@ Let `M` be a pseudo-Riemannian manifold, of any signature, and `x₀ : M`. In th
 `φ⁻¹ z` read in the tangent frame `trivializationAt E (TangentSpace I) x₀`, as
 `ContinuousLinearMap.inCoordinates` of `pseudoInnerSL`: `g(z)(v, w) = ⟪∂_v, ∂_w⟫` for the coordinate
 vectors `∂_v, ∂_w`. This is a `C^n` map `E → (E →L[ℝ] E →L[ℝ] ℝ)` on the chart target for a `C^n`
-metric, symmetric and pointwise invertible there.
+metric, symmetric and, in finite dimension, pointwise invertible there. Coordinate regularity
+of any bilinear form field follows from the trivialization of the iterated Hom bundle.
+On a `C¹` manifold, `C^n` base and tangent bundle atlases suffice even in infinite dimension.
 
 Its Christoffel symbols are `christoffel (metricInChart I x₀)`, given by the Koszul formula
 (O'Neill, Proposition 3.13(2)). The theorem of this file is that they are the connection
@@ -37,6 +40,7 @@ inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
 
 ## Main definitions
 
+* `PseudoRiemannian.formInChart x₀ h`: a field of bilinear forms in the chart at `x₀`.
 * `PseudoRiemannian.metricInChart I x₀ z`: the metric components in the chart at `x₀`.
 
 ## Main statements
@@ -45,9 +49,10 @@ inclusion (`VectorSpace.lean`, `OpenSubset.lean`).
   pairings of coordinate vectors.
 * `PseudoRiemannian.metricInChart_comm`, `isInvertible_metricInChart`,
   `contDiffOn_metricInChart`: symmetry, nondegeneracy and regularity on the chart target.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel`: the connection
-  coefficients of a Levi-Civita connection are the Christoffel symbols of the metric in the
-  chart (O'Neill, Definition 3.12 and Proposition 3.13(2)).
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel_of_mem_interior`,
+  `connectionCoeff_eq_christoffel`: the connection coefficients of a Levi-Civita connection are
+  the Christoffel symbols of the metric in the chart, at interior points (O'Neill, Definition 3.12
+  and Proposition 3.13(2)).
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.continuousLinearMapAt_apply`,
   `continuousLinearMapAt_apply_symmL`: `∇_u Y = DY(u) + Γ(u, Y)` in the chart (O'Neill,
   Proposition 3.13(1)).
@@ -71,7 +76,48 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace PseudoRiemannian
 
-variable [IsManifold I 1 M] [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+variable [IsManifold I 1 M]
+
+@[expose] public section
+
+/-- A field of bilinear forms in the chart at `x₀`: at the chart coordinate `z`, the field at
+`φ⁻¹ z` read in the tangent frame at `x₀`, `h(z)(v, w) = h(∂_v, ∂_w)`; the metric is
+`metricInChart`. -/
+noncomputable def formInChart (x₀ : M)
+    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (z : E) : E →L[ℝ] E →L[ℝ] ℝ :=
+  ContinuousLinearMap.inCoordinates E (TangentSpace I) (E →L[ℝ] ℝ)
+    (fun x ↦ TangentSpace I x →L[ℝ] ℝ) x₀ ((extChartAt I x₀).symm z) x₀ ((extChartAt I x₀).symm z)
+    (h ((extChartAt I x₀).symm z))
+
+end
+
+public section
+
+/-- A bilinear form field in the chart is just the readout of a section of the
+iterated Hom bundle. Its regularity needs only that of the tangent bundle atlas. -/
+theorem contDiffOn_formInChart_of_contMDiffVectorBundle {n : ℕ∞ω} [IsManifold I n M]
+    [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I] {x₀ : M}
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hh : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun z ↦ TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) y (h y))
+        (chartAt H x₀).source) :
+    ContDiffOn ℝ n (formInChart x₀ h) (extChartAt I x₀).target := by
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := toNormedSpace
+  have : ∀ x : M, ContinuousAdd (TangentSpace I x →L[ℝ] ℝ) :=
+    fun _ ↦ inferInstanceAs (ContinuousAdd (E →L[ℝ] ℝ))
+  let e := trivializationAt (E →L[ℝ] E →L[ℝ] ℝ)
+    (fun z ↦ TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) x₀
+  have he : (chartAt H x₀).source ⊆ e.baseSet := by simp [e]
+  have hr := (e.contMDiffOn_section_iff (s := h) (chartAt H x₀).open_source he).mp hh
+  rw [← contMDiffOn_iff_contDiffOn]
+  exact hr.comp (contMDiffOn_extChartAt_symm x₀) (fun z hz ↦ by
+    simpa using (extChartAt I x₀).map_target hz)
+
+end
+
+variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
 
 @[expose] public section
 
@@ -144,26 +190,28 @@ theorem isInvertible_metricInChart [FiniteDimensional ℝ E] {z : E}
         Trivialization.symmL_continuousLinearMapAt _ hzT] at h
   rw [← Trivialization.continuousLinearMapAt_symmL (R := ℝ) _ hzT v, h0, map_zero]
 
+/-- The metric in a chart is the readout of the metric. -/
+theorem metricInChart_eq_formInChart (x₀ : M) :
+    metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
+      (E := TangentSpace I x)) := rfl
+
+/-- Coordinate regularity of the metric from base and tangent bundle regularity of
+the same order, in arbitrary dimension. -/
+theorem contDiffOn_metricInChart_of_contMDiffVectorBundle
+    {n : ℕ∞ω} [IsManifold I n M] [ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I]
+    [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] (x₀ : M) :
+    ContDiffOn ℝ n (metricInChart I x₀) (extChartAt I x₀).target :=
+  contDiffOn_formInChart_of_contMDiffVectorBundle
+    (contMDiff_pseudoInnerSL I n E (TangentSpace I : M → Type _)).contMDiffOn
+
 /-- Regularity in coordinates: a `C^n` metric has `C^n` components on the chart target. -/
-theorem contDiffOn_metricInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManifold I (n + 1) M]
+theorem contDiffOn_metricInChart {n : ℕ∞ω} [IsManifold I (n + 1) M]
     [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)] (x₀ : M) :
     ContDiffOn ℝ n (metricInChart I x₀) (extChartAt I x₀).target := by
   have : IsManifold I n M := .of_le (n := n + 1) le_self_add
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  set eT := trivializationAt E (TangentSpace I) x₀
-  rw [contDiffOn_clm_apply]
-  intro v
-  rw [contDiffOn_clm_apply]
-  intro w
-  have h : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ pseudoInner ℝ (eT.symmL ℝ y v) (eT.symmL ℝ y w))
-      (chartAt H x₀).source :=
-    ((eT.contMDiffOn_symmL_const v).pseudoInner_bundle (eT.contMDiffOn_symmL_const w)).mono
-      (by simp [eT])
-  rw [← contMDiffOn_iff_contDiffOn]
-  refine (h.comp (contMDiffOn_extChartAt_symm x₀) fun z hz ↦ ?_).congr fun z hz ↦ ?_
-  · simpa using (extChartAt I x₀).map_target hz
-  · exact metricInChart_apply_of_mem_target hz v w
+  exact contDiffOn_metricInChart_of_contMDiffVectorBundle x₀
 
 end
 
@@ -182,14 +230,17 @@ variable [I.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} {x₀ : M}
 
+omit [I.Boundaryless] in
 /-- The connection coefficients of a Levi-Civita connection are the Christoffel symbols of the
-metric in every chart (O'Neill, Definition 3.12 and Proposition 3.13(2)): torsion-freeness makes
-the coefficients symmetric, and metric compatibility on coordinate fields,
-`∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`, then forces the Koszul formula. -/
-theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
-    (hz : z ∈ (extChartAt I x₀).target) :
+metric at every interior point of every chart, corners allowed (O'Neill, Definition 3.12 and
+Proposition 3.13(2)): torsion-freeness makes the coefficients symmetric, and metric compatibility
+on coordinate fields, `∂_u g(v, w) = g(Γ(u, v), w) + g(v, Γ(u, w))`, then forces the Koszul
+formula. -/
+theorem connectionCoeff_eq_christoffel_of_mem_interior (hcov : cov.IsPseudoLeviCivitaConnection)
+    {z : E} (hzi : z ∈ interior (extChartAt I x₀).target) :
     cov.connectionCoeff x₀ z = christoffel (metricInChart I x₀) z := by
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
+  have hz : z ∈ (extChartAt I x₀).target := interior_subset hzi
   have hx : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
     simpa using (extChartAt I x₀).map_target hz
   have hzx : extChartAt I x₀ ((extChartAt I x₀).symm z) = z := (extChartAt I x₀).right_inv hz
@@ -198,13 +249,13 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
   set Γ := cov.connectionCoeff x₀
   set x := (extChartAt I x₀).symm z
   have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
-  have hopen : IsOpen (extChartAt I x₀).target := isOpen_extChartAt_target x₀
   have hG : DifferentiableAt ℝ G z :=
     ((contDiffOn_metricInChart (n := 1) x₀).differentiableOn one_ne_zero).differentiableAt
-      (hopen.mem_nhds hz)
+      (mem_of_superset (isOpen_interior.mem_nhds hzi) interior_subset)
   have hinv : (G z).IsInvertible := isInvertible_metricInChart hz
   have hsymm : ∀ᶠ y in 𝓝 z, ∀ u v, G y u v = G y v u := by
-    filter_upwards [hopen.mem_nhds hz] with y hy using metricInChart_comm hy
+    filter_upwards [isOpen_interior.mem_nhds hzi] with y hy
+      using metricInChart_comm (interior_subset hy)
   have hc (a : E) : MDiffAt (T% (fun y ↦ eT.symmL ℝ y a)) x :=
     ((eT.contMDiffOn_symmL_const (n := 1) a).contMDiffAt
       (eT.open_baseSet.mem_nhds hxT)).mdifferentiableAt one_ne_zero
@@ -234,6 +285,15 @@ theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection)
   rw [apply_christoffel hinv a b c, hmet a b c, hmet b a c, hmet c a b, hcomm b a, hcomm c a,
     hcomm c b, metricInChart_comm hz b (Γ z a c)]
   ring
+
+/-- The connection coefficients of a Levi-Civita connection are the Christoffel symbols of the
+metric in every chart of a manifold without boundary
+(`IsPseudoLeviCivitaConnection.connectionCoeff_eq_christoffel_of_mem_interior`). -/
+theorem connectionCoeff_eq_christoffel (hcov : cov.IsPseudoLeviCivitaConnection) {z : E}
+    (hz : z ∈ (extChartAt I x₀).target) :
+    cov.connectionCoeff x₀ z = christoffel (metricInChart I x₀) z :=
+  hcov.connectionCoeff_eq_christoffel_of_mem_interior
+    (by rwa [(isOpen_extChartAt_target x₀).interior_eq])
 
 /-- Near a chart point, the connection coefficients of a Levi-Civita connection are the
 Christoffel symbols. -/

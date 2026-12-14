@@ -235,6 +235,34 @@ theorem exists_nhds_chronoLT {q : M} {v : E} (hv : v ∈ C.timelike.cone q) :
   · simp only [Function.comp_apply, one_smul, add_sub_cancel]
     exact (extChartAt I q).left_inv hy₁s
 
+/-- If two differentiable curves meet with future timelike relative velocity, the
+second curve lies in the chronological future of the first immediately to the right.
+The comparison uses only the derivatives within the parameter set. -/
+theorem eventually_chronoLT_of_sub_velocityWithin_mem
+    {c d : ℝ → M} {s : Set ℝ} {t : ℝ}
+    (hc : MDifferentiableWithinAt 𝓘(ℝ) I c s t)
+    (hd : MDifferentiableWithinAt 𝓘(ℝ) I d s t)
+    (he : d t = c t)
+    (hv : let u : E := (velocityWithin I c s t).2
+          let v : E := (velocityWithin I d s t).2
+          v - u ∈ C.timelike.cone (c t)) :
+    ∀ᶠ u in 𝓝[s ∩ Ioi t] t, C.ChronoLT (c u) (d u) := by
+  obtain ⟨N, hN, ε, hε, hseg⟩ := C.exists_nhds_chronoLT hv
+  have hd' : HasDerivWithinAt (extChartAt I (c t) ∘ d) ((velocityWithin I d s t).2 : E) s t := by
+    rw [← he]
+    exact hd.hasDerivWithinAt_extChartAt
+  have hlim := hasDerivWithinAt_iff_tendsto_slope.mp
+    (hd'.sub hc.hasDerivWithinAt_extChartAt)
+  have hsub : s ∩ Ioi t ⊆ s \ {t} := fun x hx ↦ ⟨hx.1, ne_of_gt hx.2⟩
+  have hn : N ∈ 𝓝 (d t) := he.symm ▸ hN
+  filter_upwards [(hc.continuousWithinAt.mono inter_subset_left).preimage_mem_nhdsWithin hN,
+    (hd.continuousWithinAt.mono inter_subset_left).preimage_mem_nhdsWithin hn,
+    (hlim.mono_left (nhdsWithin_mono t hsub)).eventually (Metric.ball_mem_nhds _ hε),
+    self_mem_nhdsWithin] with u hu hv hu' hut
+  apply hseg _ hu _ hv (u - t) (sub_pos.mpr hut.2)
+  simpa only [Metric.mem_ball, slope_def_module, Pi.sub_apply, Function.comp_apply,
+    he, sub_self, sub_zero] using hu'
+
 /-- `I⁺(p)` is a neighbourhood of each of its points. -/
 theorem chronoFuture_singleton_mem_nhds {p q : M} (h : C.ChronoLT p q) :
     C.chronoFuture {p} ∈ 𝓝 q := by

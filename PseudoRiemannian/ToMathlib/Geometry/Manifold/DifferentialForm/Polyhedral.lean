@@ -15,7 +15,8 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Atlas
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Density
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.OrientationOn
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityLocal
 
 /-!
 # Locally polyhedral sets and their regular boundary
@@ -1273,16 +1274,26 @@ integrable over every `B` between the interior of `A` and `A`, against an orient
 open `U ⊇ A ∩ K`, when `A` is polyhedral at the points of `A ∩ K` off a set `Z` whose chart
 readings are Haar-null. -/
 theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] {A B K Z U : Set M}
+    [Fact (finrank ℝ E = n)] {A B K Z : Set M}
     {τ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Trivial M W x} (hτK : ∀ x ∉ K, τ x = 0)
     (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x) (hc : IsCompact (A ∩ K))
     (hZ : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
     (hτ : ∀ x ∈ A ∩ K, ContMDiffAt I (I.prod 𝓘(ℝ, E [⋀^Fin n]→L[ℝ] W)) 0
       (fun y ↦ TotalSpace.mk' (E [⋀^Fin n]→L[ℝ] W) y (τ y)) x)
-    (hU : IsOpen U) (hUD : A ∩ K ⊆ U) {o : M → Orientation ℝ E (Fin n)}
-    (ho : Manifold.IsOrientationOn I o U) (hB : interior A ⊆ B) (hBA : B ⊆ A) :
-    Manifold.DensityIntegrable I (DifferentialForm.orientedDensity I o fun x ↦
-      if x ∈ B then τ x else 0) := by
+    {U : TopologicalSpace.Opens M} (hUD : A ∩ K ⊆ U)
+    (u : VectorBundleOrientation E (TangentSpace I : U → Type _) (Fin n))
+    (hB : interior A ⊆ B) (hBA : B ⊆ A) :
+    Manifold.DensityIntegrable I (Manifold.zeroExtendDensity I U
+      (DifferentialForm.orientedDensity I (fun x : U ↦ u x) fun x ↦
+        if (x : M) ∈ B then τ x else 0)) := by
+  obtain ⟨o, ho⟩ := u.exists_extension I
+  refine (congrArg (Manifold.DensityIntegrable I)
+    (DifferentialForm.zeroExtendDensity_orientedDensity_of_eq_zero (I := I) (U := U)
+      (fun x ↦ u x) o ho (fun x ↦ if x ∈ B then τ x else 0) (by
+        intro x hx
+        split
+        · exact hτK x fun h ↦ hx (hUD ⟨hBA (by assumption), h⟩)
+        · rfl))).mpr ?_
   have hρK : ∀ x ∉ K, DifferentialForm.orientedDensity I o τ x = 0 := fun x hx ↦
     Module.Density.ext fun b ↦ by simp [DifferentialForm.orientedDensity_apply, hτK x hx]
   have heq : (DifferentialForm.orientedDensity I o fun x ↦ if x ∈ B then τ x else 0) =
@@ -1297,7 +1308,7 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
         ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' V)
         (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := fun x hx ↦
     DifferentialForm.exists_integrableOn_chartDensity_of_contMDiffAt I (hτ x hx)
-      (ho.eventually_eq I hU (hUD hx))
+      (u.eventually_eq_of_mem I ho (hUD hx))
   choose! V hVo hxV hVs hVi using hL
   obtain ⟨t, htA, hcov⟩ := hc.elim_nhds_subcover V fun x hx ↦ (hVo x hx).mem_nhds (hxV x hx)
   obtain ⟨P, hP, -, hPV⟩ := Manifold.exists_isChartPartition_of_subset I (t := (t : Set M))

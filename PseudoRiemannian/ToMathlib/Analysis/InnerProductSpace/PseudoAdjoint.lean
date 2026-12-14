@@ -122,6 +122,11 @@ theorem apply_adjoint_add_normalPart (L : U →L[ℝ] W) (z : W) :
   rw [normalPart_apply']
   abel
 
+/-- The normal part is self-adjoint, in the form `⟪nor z, k⟫ = ⟪z, k⟫ - ⟪z, L (L^† k)⟫`. -/
+theorem pseudoInner_normalPart_left (L : U →L[ℝ] W) (z k : W) :
+    pseudoInner ℝ (normalPart L z) k = pseudoInner ℝ z k - pseudoInner ℝ z (L (adjoint L k)) := by
+  rw [normalPart_apply', pseudoInner_sub_left, ← inner_adjoint_right, inner_adjoint_left]
+
 variable {L : U →L[ℝ] W}
 
 /-- The normal part is normal: `⟪nor z, L u⟫ = 0` for an isometry `L`. -/

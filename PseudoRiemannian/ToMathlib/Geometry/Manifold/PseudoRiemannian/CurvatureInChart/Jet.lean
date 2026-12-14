@@ -51,15 +51,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
+omit [FiniteDimensional ℝ E] in
 /-- The Christoffel symbols of a `C²` form are `C¹` at a point of invertibility. -/
 theorem contDiffAt_christoffel {g : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hg : ContDiffAt ℝ 2 g z)
-    (hinv : (g z).IsInvertible) : ContDiffAt ℝ 1 (christoffel g) z := by
-  have hg' : ContDiffAt ℝ (1 + 1) (fun p : ℝ × E ↦ g p.2) ((0 : ℝ), z) := by
-    rw [show ((1 : ℕ∞ω) + 1) = 2 by norm_num]
-    exact hg.comp ((0 : ℝ), z) contDiffAt_snd
-  have h := contDiffAt_christoffel_family (P := ℝ) (G := fun p : ℝ × E ↦ g p.2) (p₀ := (0, z))
-    (m := 1) hg' hinv
-  exact h.comp z ((contDiffAt_const (c := (0 : ℝ))).prodMk contDiffAt_id)
+    (hinv : (g z).IsInvertible) : ContDiffAt ℝ 1 (christoffel g) z :=
+  ContDiffAt.christoffel (hg.of_le (by norm_num)) hinv
 
 omit [FiniteDimensional ℝ E] in
 /-- The scalar functions `y ↦ g y a b` of a `C^n` form are `C^n`. -/

@@ -10,12 +10,12 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemma
 /-!
 # The standard indefinite model
 
-For inner product spaces `F` and `G`, the form `⟪(f, g), (f', g')⟫ = ⟪f, f'⟫ - ⟪g, g'⟫` is a
-pseudo-inner product on `F × G` of coindex `finrank ℝ F` and index `finrank ℝ G`, so every
-signature occurs. With `F := ℝ` it is Lorentzian, of coindex one; `F := ℝ`,
-`G := EuclideanSpace ℝ (Fin 3)` is Minkowski space with the time direction positive, and the
-swapped model `F := EuclideanSpace ℝ (Fin 3)`, `G := ℝ` is Minkowski space in O'Neill's
-convention.
+For real inner product spaces `F` and `G`, the form
+`⟪(f, g), (f', g')⟫ = ⟪f, f'⟫ - ⟪g, g'⟫` defines a pseudo-inner product on `F × G`.
+When both factors are finite-dimensional the coindex is `finrank ℝ F` and the index is
+`finrank ℝ G`. Thus every finite signature occurs. With `F := ℝ` and `G` finite-dimensional,
+the coindex is one. Taking `G := EuclideanSpace ℝ (Fin 3)` gives Minkowski space with positive
+time direction. Swapping the factors gives O'Neill's convention.
 
 ## Main definitions
 

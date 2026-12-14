@@ -30,13 +30,16 @@ orthonormal with the frame it comes from (O'Neill, Corollary 3.46).
 
 ## Main statements
 
+* `CovariantDerivative.existsUnique_parallelTransport_of_integrableAtFilter`: under a locally
+  integrable bound, parallel transport identifies the subspaces of attainable values.
+* `CovariantDerivative.parallelValues_eq_top`: for a continuous connection and a `C¹` curve on
+  an interval, every value is attainable.
 * `CovariantDerivative.parallelTransportAlong_apply`: transport evaluates parallel sections.
 * `CovariantDerivative.parallelTransportAlong_self`,
   `CovariantDerivative.parallelTransportAlong_trans`,
   `CovariantDerivative.parallelTransportAlong_symm`: the transports along a curve form a groupoid.
 * `CovariantDerivative.parallelTransportAlong_of_subset`: transport along a subinterval.
-* `CovariantDerivative.IsParallelOn.comp_right`,
-  `CovariantDerivative.parallelTransportAlong_comp_right`: reparametrization.
+* `CovariantDerivative.parallelTransportAlong_comp_right`: reparametrization.
 * `CovariantDerivative.IsPseudoMetricCompatible.inner_eq_of_isParallelOn`: parallel sections of a
   metric connection have constant pairings.
 * `CovariantDerivative.IsPseudoMetricCompatible.inner_parallelTransportAlong`: parallel transport
@@ -78,24 +81,56 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (D : CovariantDerivative I F V) {γ : ℝ → M} {s : Set ℝ} {a b c : ℝ}
   {X Y : Π t, V (γ t)}
 
-/-! ### Reparametrization of parallel sections -/
+/-! ### Transport of attainable values -/
 
-omit [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 1 M] [ContMDiffVectorBundle 1 F V I]
-  [FiniteDimensional ℝ F] in
-variable {D} in
-/-- **Reparametrization of parallel sections**: along `γ ∘ φ`, for `φ` differentiable within
-`s'` and mapping `s'` into `s`, the section `X ∘ φ` is parallel within `s'` when `X` is parallel
-within `s`. No monotonicity or regularity of `φ` beyond differentiability is asked. -/
-theorem IsParallelOn.comp_right {φ : ℝ → ℝ} {s' : Set ℝ} (hX : D.IsParallelOn γ s X)
-    (hφ : DifferentiableOn ℝ φ s') (hφs : MapsTo φ s' s) :
-    D.IsParallelOn (γ ∘ φ) s' (fun u ↦ X (φ u)) := by
-  refine ⟨fun t ht ↦ (hX.1 (φ t) (hφs ht)).comp t
-    (mdifferentiableWithinAt_iff_differentiableWithinAt.mpr (hφ t ht)) hφs.subset_preimage,
-    fun t ht ↦ ?_⟩
-  by_cases hacc : AccPt t (𝓟 s')
-  · rw [D.covDerivWithin_comp_right hacc.uniqueDiffWithinAt (hφ t ht) hφs (hX.1 (φ t) (hφs ht)),
-      hX.2 (φ t) (hφs ht), smul_zero]
-  · exact D.covDerivWithin_zero_of_not_accPt hacc
+open MeasureTheory
+
+omit [FiniteDimensional ℝ E] [T2Space M] in
+/-- **Parallel transport under an integrable bound.** Evaluation of parallel sections induces
+a unique continuous linear equivalence between the subspaces of attainable values. These
+subspaces can be proper even on the real line
+(`Counterexample.ParallelPoint.not_exists_isParallelOn`). -/
+theorem existsUnique_parallelTransport_of_integrableAtFilter (hs : s.OrdConnected)
+    (hγ : MDifferentiableOn 𝓘(ℝ) I γ s)
+    (hcoeff : ∀ o ∈ s, ∃ k : ℝ → ℝ, IntegrableAtFilter k (𝓝[s] o) volume ∧
+      ∀ᶠ t in 𝓝[interior s] o ⊓ ae volume, ‖D.connectionCoeff (γ o) (extChartAt I (γ o) (γ t))
+        ((trivializationAt E (TangentSpace I) (γ o)).continuousLinearMapAt ℝ (γ t)
+          (mfderivWithin 𝓘(ℝ) I γ s t (1 : ℝ)))‖ ≤ k t)
+    (ha : a ∈ s) (hb : b ∈ s) :
+    ∃! P : D.parallelValues hγ a ≃L[ℝ] D.parallelValues hγ b,
+      ∀ (X : Π t, V (γ t)) (hX : D.IsParallelOn γ s X),
+        P ⟨X a, X, hX, rfl⟩ = ⟨X b, X, hX, rfl⟩ := by
+  have := VectorBundle.finiteDimensional ℝ F V (γ a)
+  have := FiberBundle.t2Space F (E := V) (γ a)
+  have := FiberBundle.t2Space F (E := V) (γ b)
+  choose Z hZ hval using fun (c : ℝ) (v : D.parallelValues hγ c) ↦
+    (v.property : ∃ X : Π t, V (γ t), D.IsParallelOn γ s X ∧ X c = v.val)
+  let τ (c d : ℝ) (v : D.parallelValues hγ c) : D.parallelValues hγ d :=
+    ⟨Z c v d, Z c v, hZ c v, rfl⟩
+  have hτ {c d : ℝ} (hc : c ∈ s) (hd : d ∈ s) (v : D.parallelValues hγ c)
+      {X : Π t, V (γ t)} (hX : D.IsParallelOn γ s X) (h : X c = v.val) :
+      (τ c d v).val = X d :=
+    (hZ c v).eqOn_of_integrableAtFilter hX hs hcoeff hc ((hval c v).trans h.symm) d hd
+  let P : D.parallelValues hγ a ≃ₗ[ℝ] D.parallelValues hγ b :=
+    { toFun := τ a b
+      invFun := τ b a
+      map_add' := fun v w ↦ Subtype.ext (hτ ha hb _ ((hZ a v).add (hZ a w))
+        (by rw [Pi.add_apply, hval, hval]; rfl))
+      map_smul' := fun r v ↦ Subtype.ext (hτ ha hb _ ((hZ a v).const_smul r)
+        (by rw [Pi.smul_apply, hval]; rfl))
+      left_inv := fun v ↦ Subtype.ext ((hτ hb ha _ (hZ a v) rfl).trans (hval a v))
+      right_inv := fun w ↦ Subtype.ext ((hτ ha hb _ (hZ b w) rfl).trans (hval b w)) }
+  refine ⟨P.toContinuousLinearEquiv, fun X hX ↦ Subtype.ext (hτ ha hb _ hX rfl), ?_⟩
+  intro Q hQ
+  apply DFunLike.ext
+  rintro ⟨_, X, hX, rfl⟩
+  exact (hQ X hX).trans (Subtype.ext (hτ ha hb _ hX rfl).symm)
+
+/-- Every value is attainable for a continuous connection along a `C¹` curve on an interval. -/
+theorem parallelValues_eq_top [ContMDiffCovariantDerivative D 0] (hs : s.OrdConnected)
+    (hγ : ContMDiffOn 𝓘(ℝ) I 1 γ s) (ha : a ∈ s) :
+    D.parallelValues (hγ.mdifferentiableOn one_ne_zero) a = ⊤ :=
+  eq_top_iff.mpr fun v _ ↦ D.exists_isParallelOn hs hγ ha v
 
 /-! ### The transport -/
 
