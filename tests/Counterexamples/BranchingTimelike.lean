@@ -88,7 +88,7 @@ theorem sectors_nonempty (hu : IsOpen U) (hw : IsOpen W) (hc : ∀ x, x ∈ U �
     exact ⟨one_pos, Or.inr one_pos, Or.inl h⟩
 
 /-- A timelike section gives a continuous real function separating the two complements. -/
-theorem separates (V : Cₛ^1⟮I; E × ℝ × ℝ, (TangentSpace I : P → Type _)⟯)
+theorem separates {n : ℕ∞} (V : Cₛ^n⟮I; E × ℝ × ℝ, (TangentSpace I : P → Type _)⟯)
     (hV : ∀ p, V p ∈ (cones (E := E) U W).timelike.cone p) :
     ∃ f : M → ℝ, Continuous f ∧ (∀ x ∉ U, 0 < f x) ∧ ∀ x ∉ W, f x < 0 := by
   let f (x : M) : ℝ := (id (α := E × ℝ × ℝ) (V (x, 0))).2.2
@@ -129,11 +129,11 @@ theorem same_value {f : X → ℝ} (hf : Continuous f) :
   simpa [Function.comp_def, q_inr_of_nonneg] using tendsto_nhds_unique hl (hr.congr' he)
 
 /-- Hausdorffness in `exists_contMDiffSection_mem_timelike` is necessary, already for
-sections of class one on a smooth σ-compact three-manifold. -/
-theorem no_section :
+continuous sections on a smooth σ-compact three-manifold. -/
+theorem no_section (n : ℕ∞) :
     SigmaCompactSpace P ∧ ¬ T2Space P ∧
     (∀ p : P, ((C).timelike.cone p : Set (TangentSpace I p)).Nonempty) ∧
-    ¬ ∃ V : Cₛ^1⟮I; ℝ × ℝ × ℝ, (TangentSpace I : P → Type _)⟯,
+    ¬ ∃ V : Cₛ^n⟮I; ℝ × ℝ × ℝ, (TangentSpace I : P → Type _)⟯,
       ∀ p, V p ∈ (C).timelike.cone p := by
   have : SigmaCompactSpace X := sigmaCompact
   have hn : ¬ T2Space P := by

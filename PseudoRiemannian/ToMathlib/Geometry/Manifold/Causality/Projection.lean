@@ -56,17 +56,15 @@ points because the flow domain is open and the flow continuous on it. The same b
 frontier, makes the projection of the frontier open. The values of `maximalIntegralCurve` off its
 domain are never used.
 
-Beats O'Neill's Proposition 14.31 (a smooth timelike field on a smooth spacetime, and
-invariance of domain) by asking a `C¹` timelike field tangent to the boundary on a Hausdorff
-Banach manifold with corners, for any cone structure. Beats the compactness step of his Theorem
-14.61 (global hyperbolicity, a closed `J⁺(P)` and a compact `E⁺(P)`) by asking of the compact set
-`A` only that `J⁺(A)` contain the closure of `I⁺(A)` and that `E⁺(A)` be relatively compact:
-causality is not assumed, and chronology comes from the Cauchy hypersurface.
+The projection uses a `C¹` timelike field tangent to the boundary on a Hausdorff Banach
+manifold with corners. In `IsCauchyHypersurface.isCompact_of_isFutureTrapped`, the compact
+nonempty source `A` need only satisfy `closure (I⁺(A)) ⊆ J⁺(A)` and relative compactness
+of `E⁺(A)`. The Cauchy hypersurface supplies chronology.
 
-The hypotheses are forced in `Counterexample.Projection`, except the `C¹` regularity of the field,
-the Hausdorff and completeness hypotheses of the flow, and each ray hypothesis of
-`IsCauchyHypersurface.isAchronal_of_forall_mem` separately, which have no compiled countermodel
-yet.
+The examples in `tests/Counterexamples/Projection.lean` are complemented by
+`PeanoProjection` (nonuniqueness for continuous fields), `BranchingProjection`
+(non-Hausdorff flow), `ProjectionRays` (one ray at a time) and `IncompleteFlow`
+(existence of integral curves).
 
 ## References
 

@@ -429,17 +429,17 @@ local notation "K" => (cones (E := H) (PartialEquiv.source (patch true))
 
 /-- Finite dimensionality in `exists_contMDiffSection_mem_timelike` is necessary.
 All timelike cones on this smooth σ-compact Hausdorff manifold are nonempty. -/
-theorem no_section :
+theorem no_section (n : ℕ∞) :
     ¬ FiniteDimensional ℝ (H × F) ∧ SigmaCompactSpace P ∧ T2Space P ∧
     (∀ p : P, ((K).timelike.cone p : Set (TangentSpace I p)).Nonempty) ∧
-    ¬ ∃ V : Cₛ^1⟮I; H × F, (TangentSpace I : P → Type)⟯,
+    ¬ ∃ V : Cₛ^n⟮I; H × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p := by
   have hn := sectors_nonempty (E := H) _ _ (chart true).open_source (chart false).open_source
     (fun p ↦ (cover p).symm)
-  have : IsManifold I ((↑(1 : ℕ∞) : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
-  suffices h : ¬ ∃ V : Cₛ^1⟮I; H × F, (TangentSpace I : P → Type)⟯,
+  have : IsManifold I ((n : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
+  suffices h : ¬ ∃ V : Cₛ^n⟮I; H × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p from
-    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := 1) hn), inferInstance,
+    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n) hn), inferInstance,
       inferInstance, hn, h⟩
   rintro ⟨V, hV⟩
   obtain ⟨f, hf, hp, hm⟩ := separates _ _ V hV

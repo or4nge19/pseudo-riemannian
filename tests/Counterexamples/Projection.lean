@@ -51,10 +51,9 @@ and the slice `t = 0` is not compact.
   so the half-integers form a noncompact Cauchy hypersurface, while the future set `[1/2, 1)` has
   frontier `{1/2}`, and `E⁺(1/2) = {1/2}` because the flow of `∂ₜ` reaches all of `(1/2, 1)`.
 
-The `C¹` regularity of the field, the Hausdorff and completeness hypotheses of the flow, each ray
-hypothesis of `IsCauchyHypersurface.isAchronal_of_forall_mem` separately, and the σ-compactness,
-Hausdorff and finite-dimensionality hypotheses of the field selection have no compiled
-countermodel here.
+The flow and ray examples are in `PeanoProjection`, `BranchingProjection`, `IncompleteFlow`
+and `ProjectionRays`. The obstructions to continuous timelike sections are in
+`PrueferTimelike`, `BranchingTimelike` and `TimelikeDimension`.
 -/
 
 @[expose] public section

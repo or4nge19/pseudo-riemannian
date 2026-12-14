@@ -253,11 +253,11 @@ local notation "P" => X × (ℝ × ℝ)
 local notation "K" => (cones (E := F) (off 1) (off 0))
 
 /-- σ-compactness in `exists_contMDiffSection_mem_timelike` is necessary even for a
-smooth Hausdorff four-manifold and a section of class one. -/
-theorem no_section :
+smooth Hausdorff four-manifold and a continuous section. -/
+theorem no_section (n : ℕ∞) :
     ¬ SigmaCompactSpace P ∧
     (∀ p : P, ((K).timelike.cone p : Set (TangentSpace I p)).Nonempty) ∧
-    ¬ ∃ V : Cₛ^1⟮I; F × F, (TangentSpace I : P → Type)⟯,
+    ¬ ∃ V : Cₛ^n⟮I; F × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p := by
   have hc (p : X) : p ∈ off 1 ∨ p ∈ off 0 := by
     refine or_iff_not_imp_left.mpr fun h ↦ ?_
@@ -267,10 +267,10 @@ theorem no_section :
     intro b he
     simp at he
   have hn := sectors_nonempty (E := F) _ _ (isOpen_off 1) (isOpen_off 0) hc
-  have : IsManifold I ((↑(1 : ℕ∞) : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
-  suffices h : ¬ ∃ V : Cₛ^1⟮I; F × F, (TangentSpace I : P → Type)⟯,
+  have : IsManifold I ((n : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
+  suffices h : ¬ ∃ V : Cₛ^n⟮I; F × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p from
-    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := 1) hn), hn, h⟩
+    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n) hn), hn, h⟩
   rintro ⟨V, hV⟩
   obtain ⟨f, hf, hp, hm⟩ := separates _ _ V hV
   exact no_separator hf (fun a ↦ hp _ fun h ↦ h a rfl) (fun a ↦ hm _ fun h ↦ h a rfl)
