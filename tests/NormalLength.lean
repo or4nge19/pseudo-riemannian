@@ -71,8 +71,8 @@ theorem inner_model (x : P) (u v : TangentSpace I x) :
   simp only [PseudoInnerProductSpace.prodDiffSL_apply, Real.inner_apply]
 
 /-- The null endpoint tangent is allowed, and the competitor actually fits in the chart. -/
-example :
-    ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph I I P P 2,
+example (n : ℕ∞) (hn : 1 ≤ n) :
+    ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph I I P P n,
       Φ.source = ball 0 r ∧
       (Φ : P → P) = (fun w ↦ (pseudoLeviCivitaConnection I P).exp ⟨(0 : P), w⟩) ∧
       ∃ c > (0 : ℝ),
@@ -81,14 +81,14 @@ example :
         pseudoInner ℝ (velocity I γ 1).2 (velocity I γ 1).2 = 0 ∧
         lorentzianLength I γ 0 1 ≤
           lorentzianLength I (fun t : ℝ ↦ Φ (t • Φ.symm (γ 1))) 0 1 := by
-  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := 2)
+  have := contMDiffCovariantDerivative_pseudoLeviCivitaConnection I P (n := n)
   have hp : PseudoInnerProductSpace.coindex (TangentSpace I (0 : P)) = 1 := by
     change PseudoInnerProductSpace.coindex P = 1
     rw [PseudoInnerProductSpace.coindex_prodDiff]
     simp
   have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := P) I
   obtain ⟨r, hr, Φ, hΦs, hΦ, -, hcomp⟩ :=
-    hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike (n := 2) (by norm_num) 0 hp
+    hcov.exists_partialDiffeomorph_exp_length_le_of_isTimelike hn 0 hp
   have hΦ0 : Φ 0 = (0 : P) := (congrFun hΦ 0).trans ((pseudoLeviCivitaConnection I P).exp_zero 0)
   have h0 : (0 : P) ∈ Φ.source := by rw [hΦs]; exact mem_ball_self hr
   have htarget : (0 : P) ∈ Φ.target := hΦ0 ▸ Φ.map_source h0

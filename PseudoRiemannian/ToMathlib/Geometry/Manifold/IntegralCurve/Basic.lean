@@ -229,6 +229,13 @@ theorem velocityWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} 
     velocityWithin I γ s t = ⟨γ t, 0⟩ := by
   simp only [velocityWithin, mfderivWithin_zero_of_not_accPt h, zero_apply]
 
+/-- A nonzero velocity within a set requires accumulating parameters. -/
+theorem accPt_of_velocityWithin_ne_zero {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (h : (velocityWithin I γ s t).2 ≠ 0) : AccPt t (𝓟 s) := by
+  by_contra hn
+  rw [velocityWithin_of_not_accPt hn] at h
+  exact h rfl
+
 /-- A nonzero velocity within a closed interval forces the interval to be nondegenerate. -/
 theorem lt_of_velocityWithin_Icc_eq [PartialOrder 𝕜] {γ : 𝕜 → M} {a b t : 𝕜}
     {v : TangentBundle I M} (h : velocityWithin I γ (Set.Icc a b) t = v) (hv : v.2 ≠ 0) :
@@ -238,8 +245,7 @@ theorem lt_of_velocityWithin_Icc_eq [PartialOrder 𝕜] {γ : 𝕜 → M} {a b t
   have hf : (Set.Icc a b).Finite := (Set.finite_singleton a).subset fun x hx ↦ by
     exact Set.mem_singleton_iff.mpr (le_antisymm
       (hx.2.trans ((hx.1.trans hx.2).eq_or_lt.resolve_right hn).ge) hx.1)
-  rw [velocityWithin_of_not_accPt (fun hacc ↦ (Set.Infinite.of_accPt hacc) hf)] at hv
-  exact hv rfl
+  exact (Set.Infinite.of_accPt (accPt_of_velocityWithin_ne_zero hv)) hf
 
 /-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
 theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :
@@ -306,6 +312,15 @@ zero. -/
 theorem velocityWithin_of_not_mdifferentiableWithinAt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
     (h : ¬MDifferentiableWithinAt 𝓘(𝕜) I γ s t) : velocityWithin I γ s t = ⟨γ t, 0⟩ := by
   simp only [velocityWithin, mfderivWithin_zero_of_not_mdifferentiableWithinAt h, zero_apply]
+
+/-- Nonzero velocity within a set forces differentiability within it. -/
+theorem mdifferentiableWithinAt_of_velocityWithin_eq {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    {v : TangentBundle I M} (h : velocityWithin I γ s t = v) (hv : v.2 ≠ 0) :
+    MDifferentiableWithinAt 𝓘(𝕜) I γ s t := by
+  subst v
+  by_contra hn
+  rw [velocityWithin_of_not_mdifferentiableWithinAt hn] at hv
+  exact hv rfl
 
 /-- **Reparametrization within parameter sets**: for `φ` mapping `s` into `u`, the velocity within
 `s` of `γ ∘ φ` is the derivative within `s` of `φ` times the velocity within `u` of `γ`, at every

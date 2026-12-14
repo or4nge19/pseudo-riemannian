@@ -45,6 +45,9 @@ Lipschitz curve in a finite-dimensional manifold is differentiable almost everyw
 * `ConeStructure.IsCausalCurveOn.eVariationOn_le`,
   `ConeStructure.IsCausalCurveOn.mul_eVariationOn_le`: the variation of a causal curve in the chart
   is bounded by the increase of the functional.
+* `ConeStructure.IsCausalCurveOn.monotoneOn_comp_of_ae`,
+  `ConeStructure.IsCausalCurveOn.strictMonoOn_comp_of_ae` use the differential only on the
+  actual velocity almost everywhere and require regularity only along the curve.
 * `ConeStructure.IsCausalCurveOn.monotoneOn_comp`,
   `ConeStructure.IsCausalCurveOn.strictMonoOn_comp`, `ConeStructure.CausalLE.le_of_mvfderiv_nonneg`,
   `ConeStructure.CausalPrec.lt_of_mvfderiv_pos`: a `C¹` function whose differential is
@@ -333,19 +336,20 @@ namespace Manifold.ConeStructure
 
 variable [IsManifold I 1 M] {C : ConeStructure I M} {f : M → F}
 
-/-- **Time functions do not decrease along causal curves.** If a continuous linear functional `L`
-of the differential of a `C¹` map `f` into a normed space is non-negative on the cones, `L ∘ f` does
-not decrease along any causal curve: it is locally Lipschitz, and its derivative is non-negative
-almost everywhere. -/
-theorem IsCausalCurveOn.monotoneOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
-    (hL : ∀ x, ∀ v ∈ C.cone x, 0 ≤ L (mvfderiv I f x v)) (hγ : C.IsCausalCurveOn γ s) :
+/-- To test monotonicity on one causal curve it suffices to have a first derivative
+continuous at its points and nonnegative on its velocity almost everywhere. -/
+theorem IsCausalCurveOn.monotoneOn_comp_of_ae
+    (hf : ∀ t ∈ s, ContMDiffAt I 𝓘(ℝ, F) 1 f (γ t)) (L : StrongDual ℝ F)
+    (hL : ∀ᵐ t ∂(volume.restrict s), 0 ≤ L (mvfderiv I f (γ t) (velocity I γ t).2))
+    (hγ : C.IsCausalCurveOn γ s) :
     MonotoneOn (fun t ↦ L (f (γ t))) s := by
   intro a ha b hb hab
-  have hγ' : C.IsCausalCurveOn γ (Icc a b) := hγ.mono (hγ.ordConnected.out ha hb) ordConnected_Icc
+  have hs : Icc a b ⊆ s := hγ.ordConnected.out ha hb
+  have hγ' : C.IsCausalCurveOn γ (Icc a b) := hγ.mono hs ordConnected_Icc
   have hloc : LocallyLipschitzOn (Icc a b) (f ∘ γ) := by
     intro t ht
     obtain ⟨U, hU, K, -, hlip⟩ := hγ'.isLocallyLipschitzCurveOn t ht
-    obtain ⟨N, hN, A, hA⟩ := (hf (γ t)).exists_dist_le le_rfl (mem_extChartAt_source (γ t))
+    obtain ⟨N, hN, A, hA⟩ := (hf t (hs ht)).exists_dist_le le_rfl (mem_extChartAt_source (γ t))
     refine ⟨A * K, U ∩ γ ⁻¹' N, inter_mem hU
       ((hγ'.isLocallyLipschitzCurveOn.continuousOn _ ht).preimage_mem_nhdsWithin hN),
       LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ ?_⟩
@@ -362,14 +366,52 @@ theorem IsCausalCurveOn.monotoneOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L :
     exact (L.lipschitzWith.comp_lipschitzOnWith hK).absolutelyContinuousOnInterval
   have hnonneg : 0 ≤ ∫ t in a..b, deriv (fun t ↦ L (f (γ t))) t := by
     refine intervalIntegral.integral_nonneg_of_ae_restrict hab ?_
-    filter_upwards [hγ'.ae_velocity_mem] with t ⟨hmd, hv⟩
+    filter_upwards [hγ'.ae_velocity_mem, ae_restrict_of_ae_restrict_of_subset hs hL,
+      ae_restrict_mem measurableSet_Icc] with t ⟨hmd, _⟩ hdt hts
     have hd : HasDerivAt (fun t ↦ L (f (γ t))) (L (mvfderiv I f (γ t) (velocity I γ t).2)) t :=
       L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_velocity
-        ((hf (γ t)).mdifferentiableAt one_ne_zero) hmd)
+        ((hf t (hs hts)).mdifferentiableAt one_ne_zero) hmd)
     rw [Pi.zero_apply, hd.deriv]
-    exact hL _ _ hv
+    exact hdt
   rw [hac.integral_deriv_eq_sub] at hnonneg
   exact sub_nonneg.1 hnonneg
+
+/-- **Time functions do not decrease along causal curves.** If a continuous linear functional `L`
+of the differential of a `C¹` map `f` into a normed space is non-negative on the cones, `L ∘ f` does
+not decrease along any causal curve: it is locally Lipschitz, and its derivative is non-negative
+almost everywhere. -/
+theorem IsCausalCurveOn.monotoneOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
+    (hL : ∀ x, ∀ v ∈ C.cone x, 0 ≤ L (mvfderiv I f x v)) (hγ : C.IsCausalCurveOn γ s) :
+    MonotoneOn (fun t ↦ L (f (γ t))) s := by
+  refine hγ.monotoneOn_comp_of_ae (fun t _ ↦ hf (γ t)) L ?_
+  filter_upwards [hγ.ae_velocity_mem] with t ht
+  exact hL _ _ ht.2
+
+/-- Positivity on the velocity almost everywhere suffices for strict increase.
+A constant subinterval of positive length would contain a point of positive derivative. -/
+theorem IsCausalCurveOn.strictMonoOn_comp_of_ae
+    (hf : ∀ t ∈ s, ContMDiffAt I 𝓘(ℝ, F) 1 f (γ t)) (L : StrongDual ℝ F)
+    (hL : ∀ᵐ t ∂(volume.restrict s), 0 < L (mvfderiv I f (γ t) (velocity I γ t).2))
+    (hγ : C.IsCausalCurveOn γ s) :
+    StrictMonoOn (fun t ↦ L (f (γ t))) s := by
+  intro a ha b hb hab
+  have hsub : Icc a b ⊆ s := hγ.ordConnected.out ha hb
+  have hmono := hγ.monotoneOn_comp_of_ae hf L (hL.mono fun _ h ↦ h.le)
+  refine (hmono ha hb hab.le).lt_of_ne fun heq ↦ ?_
+  have heq' : L (f (γ a)) = L (f (γ b)) := heq
+  have hconst : ∀ t ∈ Icc a b, L (f (γ t)) = L (f (γ a)) := fun t ht ↦
+    le_antisymm ((hmono (hsub ht) hb ht.2).trans heq'.ge) (hmono ha (hsub ht) ht.1)
+  have hne : (ae (volume.restrict (Icc a b))).NeBot := ae_restrict_neBot.2 (by simp [hab])
+  obtain ⟨t, ⟨hmd, -⟩, hti, hv⟩ := ((hγ.mono hsub ordConnected_Icc).ae_velocity_mem.and
+    (ordConnected_Icc.ae_restrict_mem_interior.and
+      (ae_restrict_of_ae_restrict_of_subset hsub hL))).exists
+  have hd : HasDerivAt (fun t ↦ L (f (γ t))) (L (mvfderiv I f (γ t) (velocity I γ t).2)) t :=
+    L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_velocity
+      ((hf t (hsub (interior_subset hti))).mdifferentiableAt one_ne_zero) hmd)
+  have h0 : HasDerivAt (fun t ↦ L (f (γ t))) 0 t :=
+    (hasDerivAt_const t (L (f (γ a)))).congr_of_eventuallyEq
+      (Filter.mem_of_superset (mem_interior_iff_mem_nhds.1 hti) hconst)
+  exact hv.ne' (hd.unique h0)
 
 /-- **Time functions increase along causal curves.** If a continuous linear functional `L` of the
 differential of a `C¹` map `f` is positive on the cones, `L ∘ f` increases strictly along every
@@ -378,23 +420,9 @@ velocity lies in the cones almost everywhere. -/
 theorem IsCausalCurveOn.strictMonoOn_comp (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
     (hL : ∀ x, ∀ v ∈ C.cone x, 0 < L (mvfderiv I f x v)) (hγ : C.IsCausalCurveOn γ s) :
     StrictMonoOn (fun t ↦ L (f (γ t))) s := by
-  intro a ha b hb hab
-  have hsub : Icc a b ⊆ s := hγ.ordConnected.out ha hb
-  have hmono := hγ.monotoneOn_comp hf L fun x v hv ↦ (hL x v hv).le
-  refine (hmono ha hb hab.le).lt_of_ne fun heq ↦ ?_
-  have heq' : L (f (γ a)) = L (f (γ b)) := heq
-  have hconst : ∀ t ∈ Icc a b, L (f (γ t)) = L (f (γ a)) := fun t ht ↦
-    le_antisymm ((hmono (hsub ht) hb ht.2).trans heq'.ge) (hmono ha (hsub ht) ht.1)
-  have hne : (ae (volume.restrict (Icc a b))).NeBot := ae_restrict_neBot.2 (by simp [hab])
-  obtain ⟨t, ⟨hmd, hv⟩, hti⟩ := ((hγ.mono hsub ordConnected_Icc).ae_velocity_mem.and
-    ordConnected_Icc.ae_restrict_mem_interior).exists
-  have hd : HasDerivAt (fun t ↦ L (f (γ t))) (L (mvfderiv I f (γ t) (velocity I γ t).2)) t :=
-    L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_velocity
-      ((hf (γ t)).mdifferentiableAt one_ne_zero) hmd)
-  have h0 : HasDerivAt (fun t ↦ L (f (γ t))) 0 t :=
-    (hasDerivAt_const t (L (f (γ a)))).congr_of_eventuallyEq
-      (Filter.mem_of_superset (mem_interior_iff_mem_nhds.1 hti) hconst)
-  exact (hL _ _ hv).ne' (hd.unique h0)
+  refine hγ.strictMonoOn_comp_of_ae (fun t _ ↦ hf (γ t)) L ?_
+  filter_upwards [hγ.ae_velocity_mem] with t ht
+  exact hL _ _ ht.2
 
 /-- **Time functions do not decrease along `J`.** -/
 theorem CausalLE.le_of_mvfderiv_nonneg (hf : ContMDiff I 𝓘(ℝ, F) 1 f) (L : StrongDual ℝ F)
