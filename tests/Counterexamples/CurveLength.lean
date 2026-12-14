@@ -19,6 +19,7 @@ endpoint. These examples test the lower speed bound and completeness separately.
 
 ## Main statements
 
+* `Counterexample.CurveLength.jump` has positive variation and zero metric speed almost everywhere.
 * `Counterexample.CurveLength.collapse` retains every fixed-parameter limit hypothesis
   except the common positive lower bound.
 * `Counterexample.CurveLength.incomplete_interval` retains every bounded-field hypothesis
@@ -215,5 +216,36 @@ theorem converges_to_equilibrium :
   refine ⟨hv, hb, hc, fun t ↦ pow_ne_zero 2 (Real.cos_arctan_pos t).ne', ?_,
     Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds⟩
   exact (by simp : Real.cos (Real.pi / 2) ^ 2 = 0)
+
+/-- A monotone curve can have zero metric speed almost everywhere and positive
+variation. Bounded variation alone cannot replace local Lipschitz continuity
+in the integral formula for length. -/
+theorem jump :
+    ∃ f : ℝ → ℝ, Monotone f ∧ eVariationOn f (Icc 0 1) = 1 ∧
+      (∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) 1),
+        Tendsto (fun u ↦ (edist (f u) (f t)).toReal / |u - t|) (𝓝[≠] t) (𝓝 0)) ∧
+      ¬ LocallyLipschitzOn (Icc 0 1) f := by
+  let f : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else 1
+  have hm : Monotone f := by
+    intro x y hxy
+    by_cases hx : x ≤ 0
+    · simp [f, hx, apply_ite (fun x : ℝ ↦ 0 ≤ x)]
+    · simp [f, hx, mt (hxy.trans ·) hx]
+  have he : eVariationOn f (Icc 0 1) = 1 := by
+    simpa [f, (zero_lt_one : (0 : ℝ) < 1).not_ge] using
+      (hm.monotoneOn (Icc 0 1)).eVariationOn_eq
+        (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
+  have hv : ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) 1),
+      Tendsto (fun u ↦ (edist (f u) (f t)).toReal / |u - t|) (𝓝[≠] t) (𝓝 0) := by
+    rw [← restrict_Ioc_eq_restrict_Icc]
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht.1)] with u hu
+    simp [f, ht.1.not_ge, (mem_Ioi.mp hu).not_ge]
+  refine ⟨f, hm, he, hv, fun hl ↦ ?_⟩
+  obtain ⟨K, hK⟩ := hl.exists_lipschitzOnWith_of_isCompact_isPreconnected
+    isCompact_Icc isPreconnected_Icc
+  have hz := hK.eVariationOn_eq_lintegral_of_tendsto_edist_div (v := fun _ ↦ 0) hv
+  simp [he] at hz
 
 end Counterexample.CurveLength

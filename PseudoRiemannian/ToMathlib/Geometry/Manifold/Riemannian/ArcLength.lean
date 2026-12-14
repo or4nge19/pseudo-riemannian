@@ -289,44 +289,16 @@ theorem exists_orderIso_unitSpeed (h : IsLocallyLipschitzCurveOn I γ s)
 /-- Speed is integrable on compact intervals, including for curves with stops. -/
 theorem integrableOn_norm_velocity (h : IsLocallyLipschitzCurveOn I γ (Icc a b)) :
     IntegrableOn (fun u ↦ ‖(velocity I γ u).2‖) (Icc a b) := by
-  rcases le_or_gt a b with hab | hba
-  · obtain ⟨K, hK⟩ := h.exists_lipschitzOnWith
-    have hL : LipschitzOnWith K (variationOnFromTo γ (Icc a b) a) (uIcc a b) := by
-      rw [uIcc_of_le hab]
-      exact hK.variationOnFromTo ordConnected_Icc (left_mem_Icc.2 hab)
-    have hi := (intervalIntegrable_iff_integrableOn_Icc_of_le hab).1
-      hL.absolutelyContinuousOnInterval.intervalIntegrable_deriv
-    exact hi.integrable.congr ((h.hasDerivAt_variationOnFromTo_ae hab).mono fun _ ht ↦ ht.deriv)
-  · simp [Icc_eq_empty hba.not_ge]
+  obtain ⟨K, hK⟩ := h.exists_lipschitzOnWith
+  exact hK.integrableOn_of_tendsto_edist_div (h.ae_tendsto_edist_div ordConnected_Icc)
 
 /-- The length identity extends to arbitrary intervals, even with infinite length. -/
 theorem eVariationOn_eq_lintegral_eNorm_velocity (h : IsLocallyLipschitzCurveOn I γ s)
     (hs : s.OrdConnected) :
     eVariationOn γ s = ∫⁻ u in s, ‖(velocity I γ u).2‖ₑ := by
-  refine le_antisymm ?_ ?_
-  · rw [eVariationOn.eq_biSup_inter_Icc]
-    refine iSup₂_le fun q hq ↦ ?_
-    have hsub := hs.out hq.1 hq.2.1
-    rw [inter_eq_right.2 hsub, (h.mono hsub).eVariationOn_eq_pathELength,
-      pathELength_eq_lintegral_mfderiv_Icc]
-    exact lintegral_mono_set hsub
-  rcases s.eq_empty_or_nonempty with rfl | hne
-  · simp
-  have : Nonempty s := hne.to_subtype
-  obtain ⟨l, hl, hleft⟩ := exists_seq_antitone_tendsto_atTop_atBot s
-  obtain ⟨r, hr, hright⟩ := exists_seq_monotone_tendsto_atTop_atTop s
-  let J := fun n ↦ Icc (l n : ℝ) (r n)
-  have hsub : ∀ n, J n ⊆ s := fun n ↦ hs.out (l n).2 (r n).2
-  have hm : Monotone J := fun _ _ hle ↦ Icc_subset_Icc (hl hle) (hr hle)
-  have hcov : ⋃ n, J n = s := by
-    refine Subset.antisymm (iUnion_subset hsub) fun x hx ↦ ?_
-    obtain ⟨n, hn⟩ := ((hleft.eventually (eventually_le_atBot (⟨x, hx⟩ : s))).and
-      (hright.eventually (eventually_ge_atTop (⟨x, hx⟩ : s)))).exists
-    exact mem_iUnion.2 ⟨n, hn⟩
-  conv_lhs => rw [← hcov, setLIntegral_iUnion_of_directed _ hm.directed_le]
-  refine iSup_le fun n ↦ le_trans ?_ (eVariationOn.mono γ (hsub n))
-  rw [(h.mono (hsub n)).eVariationOn_eq_pathELength, pathELength_eq_lintegral_mfderiv_Icc]
-  exact le_rfl
+  have hl := isLocallyLipschitzCurveOn_iff_locallyLipschitzOn_edist.mp h
+  simpa only [ofReal_norm] using
+    hl.eVariationOn_eq_lintegral_of_tendsto_edist_div hs (h.ae_tendsto_edist_div hs)
 
 end IsLocallyLipschitzCurveOn
 

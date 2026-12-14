@@ -552,6 +552,7 @@ public import PseudoRiemannian.ToMathlib.Topology.Connected.LocallyConnected
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousMap.Lipschitz
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn
 public import PseudoRiemannian.ToMathlib.Topology.EMetricSpace.BoundedVariation
+public import PseudoRiemannian.ToMathlib.Topology.EMetricSpace.MetricDerivative
 public import PseudoRiemannian.ToMathlib.Topology.FiberBundle.T2
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Matrix
 public import PseudoRiemannian.ToMathlib.Topology.Instances.Sign
