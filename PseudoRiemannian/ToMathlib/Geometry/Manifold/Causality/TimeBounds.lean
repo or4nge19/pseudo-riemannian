@@ -121,6 +121,36 @@ def IsLocallyAntiLipschitz (C : ConeStructure I M) (T : M → ℝ) : Prop :=
   ∀ x : M, ∃ U ∈ 𝓝 x, ∃ c : ℝ, 0 < c ∧ ∀ p ∈ U, ∀ q ∈ U, C.CausalLE p q →
     ENNReal.ofReal c * edist p q ≤ ENNReal.ofReal (T q - T p)
 
+/-- A continuous clock with a local lower bound on causal pairs is a time function.
+A maximum on a causal connector can occur only at the final parameter. -/
+theorem IsLocallyAntiLipschitz.isTimeFunction (h : C.IsLocallyAntiLipschitz T)
+    (hc : Continuous T) : C.IsTimeFunction T := by
+  refine ⟨hc, ?_⟩
+  rintro _ _ ⟨γ, hγ, rfl, rfl⟩
+  have h₀ := left_mem_Icc.mpr (zero_le_one' ℝ)
+  have last (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (hm : IsMaxOn (T ∘ γ) (Icc 0 1) t) :
+      t = 1 := by
+    by_contra hn
+    have ht1 := ht.2.lt_of_ne hn
+    obtain ⟨U, hU, c, hc', he⟩ := h (γ t)
+    have hevent : (γ ⁻¹' U) ∩ Icc t 1 ∈ 𝓝[≥] t := by
+      have hh := (hγ.continuousOn.mono (Icc_subset_Icc_left ht.1)) t (left_mem_Icc.mpr ht.2)
+      rw [ContinuousWithinAt, nhdsWithin_Icc_eq_nhdsGE ht1] at hh
+      exact inter_mem (hh hU) (Icc_mem_nhdsGE ht1)
+    obtain ⟨b, hb, hsub⟩ := mem_nhdsGE_iff_exists_Icc_subset.mp hevent
+    have hb' := (hsub (right_mem_Icc.mpr hb.le)).2.2
+    have hs := Icc_subset_Icc ht.1 hb'
+    obtain ⟨u, hu, hne⟩ := (hγ.mono hs ordConnected_Icc).exists_ne hb
+    have hbnd := he _ (mem_of_mem_nhds hU) _ (hsub hu).1 (hγ.causalLE_of_le ht (hs hu) hu.1)
+    have hpos := (pos_of_ne_zero (mul_ne_zero (ENNReal.ofReal_pos.mpr hc').ne'
+      (edist_pos.mpr hne.symm).ne')).trans_le hbnd
+    exact (sub_pos.mp (ENNReal.ofReal_pos.mp hpos)).not_ge (hm (hs hu))
+  obtain ⟨t, ht, hm⟩ := isCompact_Icc.exists_isMaxOn ⟨0, h₀⟩
+    (hc.comp_continuousOn hγ.continuousOn)
+  obtain rfl := last t ht hm
+  refine lt_of_not_ge fun hle ↦ zero_ne_one (last 0 h₀ ?_)
+  exact fun _ hx ↦ (hm hx).trans hle
+
 /-- A continuous arc reaches the sphere through its endpoint while staying in the
 corresponding closed ball up to the first hit. -/
 theorem _root_.ContinuousOn.exists_first_edist_eq {X : Type*} [PseudoEMetricSpace X]

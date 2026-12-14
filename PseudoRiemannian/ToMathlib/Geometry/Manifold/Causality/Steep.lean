@@ -185,9 +185,8 @@ theorem IsSteep.isCauchyHypersurface (h : C.IsSteep T) (r : ℝ) :
 theorem IsSteep.isCauchyTimeFunction (h : C.IsSteep T) (hγ : C.IsCausalCurveOn γ s)
     (hp : IsPastInextendibleOn γ s) (hf : IsFutureInextendibleOn γ s) :
     C.IsCauchyTimeFunction T := by
-  refine ⟨h.isTemporalFunction.isTimeFunction, fun r ↦ ?_, fun r _ ↦ h.isCauchyHypersurface r⟩
-  obtain ⟨t, ⟨-, ht⟩, -⟩ := h.existsUnique hγ hp hf r
-  exact ⟨γ t, ht⟩
+  apply (h.isTemporalFunction.isTimeFunction.isCauchyTimeFunction_iff hγ hp hf).mpr
+  exact fun _ _ hδ hp' hf' r _ ↦ (h.existsUnique hδ hp' hf' r).exists
 
 /-- In a nonempty boundaryless proper cone structure, complete steep time is onto and
 Cauchy. The timelike curves used here are provided by the cone structure itself. -/

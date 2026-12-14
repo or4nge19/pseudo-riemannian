@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Penrose
 public import tests.Counterexamples.NullIndex
+public import tests.Counterexamples.TimeFunction
 meta import Lean.Elab.Command
 meta import Lean.Util.CollectAxioms
 
@@ -55,20 +56,12 @@ theorem dist_eq {p q : ℝ × F} (hpq : (O).coneStructure.CausalLE p q) :
   rw [dist_comm, dist_comm p.1, dist_eq_norm, dist_eq_norm, Prod.norm_def, max_eq_left hm]
   rfl
 
-/-- Time increases strictly even on null curves. -/
-theorem temporal : (O).coneStructure.IsTemporalFunction Prod.fst := by
-  refine ⟨contMDiff_iff_contDiff.mpr (by fun_prop), fun p v hv ↦ ?_⟩
-  let w : ℝ × F := v
-  have hh : 0 < pseudoInner ℝ w τ := (mem_coneStructure_ofField_cone.mp hv).2
-  rw [mvfderiv_eq_fderiv, fderiv_fst]
-  suffices 0 < w.1 from this
-  simpa using hh
-
 /-- The time coordinate covers the whole real line on every inextendible causal curve. -/
 theorem surjOn_fst {γ : ℝ → ℝ × F} {s : Set ℝ} (hγ : (O).coneStructure.IsCausalCurveOn γ s)
     (hp : IsPastInextendibleOn γ s) (hf : IsFutureInextendibleOn γ s) :
     SurjOn (Prod.fst ∘ γ) s univ := by
-  have hT := (temporal (F := F)).isTimeFunction
+  have hT : (O).coneStructure.IsTimeFunction Prod.fst :=
+    (TimeFunction.temporal_fst F).isTimeFunction
   have hs := hf.nonempty ⟨γ 0, trivial⟩
   let _ := hs.to_subtype
   let g := fun u : s ↦ γ u
@@ -102,9 +95,7 @@ theorem surjOn_fst {γ : ℝ → ℝ × F} {s : Set ℝ} (hγ : (O).coneStructur
 
 /-- The coordinate projection onto time is a surjective Cauchy time function. -/
 theorem time_coordinate : (O).coneStructure.IsCauchyTimeFunction Prod.fst := by
-  have ht := (temporal (F := F)).isTimeFunction
-  have hc := ht.forall_isCauchyHypersurface_iff.mpr fun _ _ hγ ↦ surjOn_fst hγ.isCausalCurveOn
-  exact ⟨ht, fun c ↦ ⟨(c, 0), rfl⟩, fun c _ ↦ hc c⟩
+  exact ⟨(TimeFunction.temporal_fst F).isTimeFunction, fun c ↦ ⟨(c, 0), rfl⟩, fun _ _ ↦ surjOn_fst⟩
 
 omit [FiniteDimensional ℝ F] in
 /-- Each slice projects onto all of space. -/
@@ -139,7 +130,8 @@ theorem flat :
 
 open Lean in
 run_cmd do
-  for n in [``dist_eq, ``temporal, ``surjOn_fst, ``time_coordinate, ``not_isCompact_slice,
+  for n in [``dist_eq, ``Counterexample.TimeFunction.temporal_fst,
+      ``surjOn_fst, ``time_coordinate, ``not_isCompact_slice,
       ``geodesic, ``flat] do
     for dep in ← collectAxioms n do
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains dep do

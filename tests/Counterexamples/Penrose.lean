@@ -97,7 +97,7 @@ theorem time_coordinate :
     (O).coneStructure.HasCauchyLevels Prod.fst ∧
     ¬ (O).coneStructure.IsProperTimeFunction Prod.fst := by
   have ht := Minkowski.time_coordinate (F := ℝ)
-  exact ⟨ht.1, ht.2.2, fun h ↦ Projection.not_isCompact_slice (h.isCompact_level 0)⟩
+  exact ⟨ht.1, ht.hasCauchyLevels, fun h ↦ Projection.not_isCompact_slice (h.isCompact_level 0)⟩
 
 /-- In the absence of the trapped surface hypothesis the Minkowski plane satisfies
 null convergence and has a noncompact Cauchy slice, yet is future null complete. -/

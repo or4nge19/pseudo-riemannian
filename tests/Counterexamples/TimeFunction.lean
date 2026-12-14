@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeBounds
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Temporal
+public import tests.Counterexamples.Cauchy
 public import tests.Counterexamples.CurveLength
 public import tests.Counterexamples.Projection
 public import tests.TimeOrientation
@@ -17,11 +18,13 @@ meta import Lean.Elab.Command
 /-!
 # Time, temporality, steepness and properness are distinct
 
-The first two examples use the constant future timecone on Minkowski space with arbitrary
+The Minkowski examples use the constant future timecone on Minkowski space with arbitrary
 finite-dimensional spatial factor. Arctangent uses the future half-ray on the time line.
 
 ## Main statements
 
+* `cauchy_levels_not_cauchy_time` separates causal crossing from timelike crossing.
+* `steep_independent` separates both steepness conditions in all finite dimensions.
 * `half_time` has positive differential but fails the unit bound.
 * `steep_not_unitSteep` separates the two bounds for the reflected metric in dimension one.
 * `cubic_time` is a smooth strict time function with zero differential on a whole slice.
@@ -164,13 +167,144 @@ theorem steep_not_unitSteep [Subsingleton F] :
     · rw [he, hs]
       norm_num
 
+open Bundle in
+/-- In every finite spatial dimension both failures occur. Coordinate time has
+unit Lorentzian gradient but fails steepness for twice its Wick metric. Half-speed
+time is steep for a suitable auxiliary metric and fails the Lorentzian bound. -/
+theorem steep_independent :
+    let I := 𝓘(ℝ, ℝ × F)
+    let o := timeOrientation F one_ne_zero
+    let T := fun x : ℝ × F ↦ x.1 / 2
+    o.IsUnitSteep Prod.fst ∧ ¬ o.IsUnitSteep T ∧
+    (∃ g : ContMDiffRiemannianMetric I 0 (ℝ × F) (TangentSpace I : ℝ × F → Type _),
+      letI : RiemannianBundle (TangentSpace I : ℝ × F → Type _) := ⟨g.toRiemannianMetric⟩
+      ¬ o.coneStructure.IsSteep Prod.fst) ∧
+    ∃ g : ContMDiffRiemannianMetric I 0 (ℝ × F) (TangentSpace I : ℝ × F → Type _),
+      letI : RiemannianBundle (TangentSpace I : ℝ × F → Type _) := ⟨g.toRiemannianMetric⟩
+      o.coneStructure.IsSteep T := by
+  intro I o T
+  have ht := temporal_fst F
+  obtain ⟨hh, -, hn⟩ := half_time F
+  refine ⟨⟨ht, fun x ↦ ?_⟩, hn, ?_, o.exists_isSteep hh (by simpa using hh.1)⟩
+  · rw [gradient_fst]
+    norm_num [inner_tangentSpace_vectorSpace, prodDiff_pseudoInner]
+  · obtain ⟨g₀, hg⟩ := o.exists_wickMetric (n := 0) ht (by simpa using ht.1)
+    let g := g₀.rescale (c := fun _ ↦ 2) contMDiff_const (fun _ ↦ two_pos)
+    refine ⟨g, ?_⟩
+    let : RiemannianBundle (TangentSpace I : ℝ × F → Type _) := ⟨g.toRiemannianMetric⟩
+    have he (x : ℝ × F) (v : TangentSpace I x) :
+        inner ℝ v v = 2 * wickForm (mvfderiv I Prod.fst x) v v :=
+      congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ 2 * L v v) (hg x)
+    intro hs
+    have h := (o.isSteep_iff_of_wickForm ht (c := fun _ ↦ 2) he).mp hs 0
+    split at h <;> norm_num at h
+
 end Minkowski
+
+section CausalCrossing
+
+open Counterexample.Cauchy Real
+
+/-- On the square-root plane the time coordinate plus a bounded spatial correction
+has positive differential even along the horizontal causal ray. -/
+theorem temporal_sqrtPlane :
+    sqrtPlane.IsTemporalFunction (fun p ↦ p.1 + arctan p.2) := by
+  refine ⟨contMDiff_iff_contDiff.mpr (contDiff_fst.add
+    (contDiff_arctan.comp contDiff_snd)), fun p v hv ↦ ?_⟩
+  let w : ℝ × ℝ := v
+  have hw : w ∈ sqrtCone p.1 := hv
+  obtain ⟨hx, ht, hne⟩ := mem_sqrtCone.mp hw
+  have ht' := (mul_nonneg (sqrt_nonneg _) hx).trans ht
+  have hd : HasFDerivAt (fun q : ℝ × ℝ ↦ q.1 + arctan q.2) _ p :=
+    (hasFDerivAt_fst).add ((hasDerivAt_arctan p.2).hasFDerivAt.comp p hasFDerivAt_snd)
+  rw [mvfderiv_eq_fderiv, hd.fderiv]
+  suffices 0 < w.1 + w.2 * (1 / (1 + p.2 ^ 2)) from this
+  rcases hx.eq_or_lt with h | h
+  · rw [← h, zero_mul, add_zero]
+    exact ht'.lt_of_ne fun he ↦ hne (Prod.ext he.symm h.symm)
+  exact add_pos_of_nonneg_of_pos ht' (mul_pos h (by positivity))
+
+/-- The spatial correction stays bounded, so every timelike curve inextendible
+in both directions traverses every real level. -/
+theorem cauchy_slices_sqrtPlane (r : ℝ) :
+    sqrtPlane.IsCauchyHypersurface ((fun p : ℝ × ℝ ↦ p.1 + arctan p.2) ⁻¹' {r}) := by
+  have ht := temporal_sqrtPlane.isTimeFunction
+  refine (ht.forall_isCauchyHypersurface_iff.mpr ?_) r
+  intro γ s hγ hp hf c _
+  obtain ⟨a, ha, hac⟩ := exists_fst_lt hγ hp (c - π / 2)
+  obtain ⟨b, hb, hcb⟩ := exists_lt_fst hγ hf (c + π / 2)
+  have hs : s.OrdConnected := IsPiecewiseConeCurveOn.ordConnected hγ
+  have hab : a ≤ b := by
+    by_contra! h
+    linarith [fst_lt hγ hb ha h, Real.pi_pos]
+  have hc : c ∈ Icc ((γ a).1 + arctan (γ a).2) ((γ b).1 + arctan (γ b).2) :=
+    ⟨by linarith [arctan_lt_pi_div_two (γ a).2],
+      by linarith [neg_pi_div_two_lt_arctan (γ b).2]⟩
+  obtain ⟨t, hts, he⟩ := intermediate_value_Icc hab
+    (ht.1.comp_continuousOn (hγ.continuousOn.mono (hs.out ha hb))) hc
+  exact ⟨t, hs.out ha hb hts, he⟩
+
+/-- Causal plainness cannot be dropped from the level criterion. All levels are
+Cauchy and time is temporal and onto. Along the inextendible horizontal causal
+line time remains below π / 2. -/
+theorem cauchy_levels_not_cauchy_time :
+    let T := fun p : ℝ × ℝ ↦ p.1 + arctan p.2
+    sqrtPlane.IsContinuous ∧ ¬ sqrtPlane.IsCausallyPlain ∧
+    (∀ p, (sqrtPlane.chronoPast {p}).Nonempty ∧ (sqrtPlane.chronoFuture {p}).Nonempty) ∧
+    sqrtPlane.IsTemporalFunction T ∧ Function.Surjective T ∧ sqrtPlane.HasCauchyLevels T ∧
+    ¬ sqrtPlane.IsCauchyTimeFunction T := by
+  refine ⟨sqrtPlane_isContinuous, not_isCausallyPlain, chronoPast_chronoFuture_nonempty,
+    temporal_sqrtPlane, fun r ↦ ⟨(r, 0), by simp⟩, fun r _ ↦ cauchy_slices_sqrtPlane r, ?_⟩
+  intro h
+  obtain ⟨u, ⟨-, hu⟩, -⟩ := h.existsUnique isCausalCurveOn_line
+    isPastInextendibleOn_line isFutureInextendibleOn_line (π / 2)
+  exact (arctan_lt_pi_div_two u).ne (by simpa [line] using hu)
+
+/-- Without a single inextendible causal curve the crossing test is vacuous.
+The constant clock on the empty cone structure illustrates the need for surjectivity. -/
+theorem vacuous_crossing :
+    let C : ConeStructure 𝓘(ℝ) ℝ := ⊥
+    let T := fun _ : ℝ ↦ (0 : ℝ)
+    C.IsTimeFunction T ∧
+    (∀ γ : ℝ → ℝ, ∀ s, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → SurjOn (T ∘ γ) s univ) ∧ ¬ C.IsCauchyTimeFunction T := by
+  refine ⟨⟨continuous_const, fun _ _ h ↦ (ConeStructure.not_causalPrec_bot h).elim⟩,
+    fun γ s hγ _ hf ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨a, ha⟩ := hf.nonempty ⟨γ 0, trivial⟩
+    obtain ⟨b, hb, hab⟩ := hf.exists_gt ha trivial
+    exact (ConeStructure.not_causalPrec_bot (hγ.causalPrec_of_lt ha hb hab)).elim
+  · obtain ⟨x, hx⟩ := h.2.1 1
+    exact zero_ne_one hx
+
+end CausalCrossing
 
 open Counterexample.Projection Real Bundle
 
 section Euclidean
 
 attribute [local instance] Counterexample.CurveLength.continuous_real
+
+open scoped Topology in
+/-- A unit upward jump preserves the lower bound but destroys continuity. -/
+theorem jump :
+    let T := fun t : ℝ ↦ if t < 0 then t else t + 1
+    timeLine.IsLocallyAntiLipschitz T ∧ ¬ Continuous T ∧ ¬ timeLine.IsTimeFunction T := by
+  intro T
+  have hn : ¬ Continuous T := by
+    intro h
+    have hneg : ∀ᶠ t : ℝ in 𝓝[<] 0, T t ≤ 0 :=
+      (Filter.eventually_mem_set.mpr self_mem_nhdsWithin).mono fun t ht ↦ by
+        have hlt : t < 0 := ht
+        simpa [T, hlt] using hlt.le
+    have h₀ := le_of_tendsto (h.continuousWithinAt (x := 0) (s := Iio 0)) hneg
+    norm_num [T] at h₀
+  refine ⟨fun _ ↦ ⟨univ, Filter.univ_mem, 1, one_pos, fun x _ y _ hxy ↦ ?_⟩, hn, fun h ↦ hn h.1⟩
+  rw [ENNReal.ofReal_one, one_mul, edist_dist, Real.dist_eq, abs_of_nonpos
+    (sub_nonpos.mpr (le_of_causalLE hxy)), neg_sub]
+  apply ENNReal.ofReal_le_ofReal
+  have := le_of_causalLE hxy
+  unfold T
+  split_ifs <;> linarith
 
 /-- The identity on the future time line is steep for its Euclidean metric. -/
 theorem steep_id : timeLine.IsSteep id := by
@@ -186,8 +320,8 @@ theorem temporal_arctan : timeLine.IsTemporalFunction arctan := by
   rw [mvfderiv_eq_fderiv, (hasDerivAt_arctan x).hasFDerivAt.fderiv]
   exact mul_pos (hv : (0 : ℝ) < v) (by positivity : 0 < 1 / (1 + x ^ 2))
 
-/-- Arctangent keeps all attained levels Cauchy. It fails exactly the surjectivity
-condition in `IsCauchyTimeFunction`. -/
+/-- Arctangent keeps all attained levels Cauchy. Its range omits
+`π / 2` even on the whole time line. -/
 theorem arctan_levels :
     timeLine.HasCauchyLevels arctan ∧ ¬ timeLine.IsCauchyTimeFunction arctan := by
   constructor

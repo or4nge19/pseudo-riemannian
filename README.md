@@ -59,6 +59,13 @@ hypotheses also give global hyperbolicity. For any compact *K* and Cauchy hypers
 independent of the choice of Cauchy hypersurface. A time function with Cauchy levels at every
 attained value is proper into its image exactly when one such hypersurface is compact.
 
+A Cauchy time function is onto and covers the real line along every inextendible causal
+curve. On a metrizable manifold with nonempty chronological past and future at each point,
+causal plainness makes this equivalent for a surjective time function to having Cauchy
+levels. The [square-root plane](tests/Counterexamples/TimeFunction.lean) separates these
+conditions. Every inextendible timelike curve sees all values of `t + arctan x`, while
+the inextendible causal line at `t = 0` misses `π / 2`.
+
 For locally Lipschitz curves on any real interval in an extended metric space, any almost
 everywhere metric derivative integrates to the variation
 (`LocallyLipschitzOn.eVariationOn_eq_lintegral_of_tendsto_edist_div`).
@@ -72,7 +79,9 @@ need not be complete. For a multiple of the Wick form of dT, the largest allowed
 is ½ in dimensions at least two and 1 on a time line. Dividing the Wick form by twice the
 gradient square therefore identifies auxiliary steepness with Lorentzian unit steepness
 in dimensions at least two (`PseudoRiemannian.TimeOrientation.isUnitSteep_iff_isSteep`).
-The time-line example `T = 3t/4` shows why the dimension matters.
+The time-line example `T = 3t/4` shows why the dimension matters. When the auxiliary
+metric can vary, neither bound implies the other. To test Lorentzian unit steepness of a
+C¹ function it suffices to bound proper-time speed on future timelike vectors alone.
 
 The Gauss lemma holds on the interior of the domain of the exponential map, for a C¹
 Levi-Civita connection of any signature on a manifold with corners, with no normal neighbourhood

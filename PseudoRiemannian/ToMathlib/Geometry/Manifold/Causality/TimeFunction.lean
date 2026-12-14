@@ -18,8 +18,10 @@ tested. No differentiability or regularity of the cones enters this equivalence.
 ## Main definitions
 
 * `IsTimeFunction` and `IsTemporalFunction` distinguish order from differential positivity.
-* `HasCauchyLevels` tests just the values taken by a function. `IsCauchyTimeFunction` also
-  requires a time function onto the real line. The crossing test alone can be vacuous.
+* `HasCauchyLevels` tests attained levels on inextendible timelike curves.
+  `IsCauchyTimeFunction` requires surjectivity and crossing on inextendible causal curves.
+  Causal plainness gives the converse for a surjective time function when each point has
+  chronological past and future on a metrizable manifold.
 * `IsProperTimeFunction` uses the topology of the image. For interval images this is
   equivalent to compactness of the slabs between attained values.
 -/
@@ -189,14 +191,52 @@ def HasCauchyLevels (T : M → ℝ) : Prop :=
   ∀ r ∈ range T, C.IsCauchyHypersurface (T ⁻¹' {r})
 
 variable (C) in
-/-- A time function onto the real line whose levels are Cauchy hypersurfaces. -/
+/-- A time function onto the real line that covers it on every inextendible causal curve.
+Surjectivity excludes bounded clocks even if no such curve exists. -/
 def IsCauchyTimeFunction (T : M → ℝ) : Prop :=
-  C.IsTimeFunction T ∧ Function.Surjective T ∧ C.HasCauchyLevels T
+  C.IsTimeFunction T ∧ Function.Surjective T ∧
+    ∀ γ : ℝ → M, ∀ s, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
+      IsFutureInextendibleOn γ s → SurjOn (T ∘ γ) s univ
+
+omit [IsManifold I 1 M] in
+/-- With one inextendible causal curve, the crossing condition forces surjectivity. -/
+theorem IsTimeFunction.isCauchyTimeFunction_iff (h : C.IsTimeFunction T)
+    (hγ : C.IsCausalCurveOn γ s) (hp : IsPastInextendibleOn γ s)
+    (hf : IsFutureInextendibleOn γ s) :
+    C.IsCauchyTimeFunction T ↔
+      ∀ δ : ℝ → M, ∀ u, C.IsCausalCurveOn δ u → IsPastInextendibleOn δ u →
+        IsFutureInextendibleOn δ u → SurjOn (T ∘ δ) u univ := by
+  refine ⟨fun ht ↦ ht.2.2, fun hs ↦ ⟨h, fun r ↦ ?_, hs⟩⟩
+  obtain ⟨t, -, ht⟩ := hs γ s hγ hp hf (mem_univ r)
+  exact ⟨γ t, ht⟩
+
+omit [IsManifold I 1 M] in
+/-- Every inextendible causal curve meets each level of a Cauchy time exactly once. -/
+theorem IsCauchyTimeFunction.existsUnique (h : C.IsCauchyTimeFunction T)
+    (hγ : C.IsCausalCurveOn γ s) (hp : IsPastInextendibleOn γ s)
+    (hf : IsFutureInextendibleOn γ s) (r : ℝ) :
+    ∃! t, t ∈ s ∧ γ t ∈ T ⁻¹' {r} :=
+  (h.1.isAcausal r).existsUnique hγ (h.2.2 γ s hγ hp hf (mem_univ r))
 
 /-- Every real level of a Cauchy time is a Cauchy hypersurface. -/
 theorem IsCauchyTimeFunction.isCauchyHypersurface (h : C.IsCauchyTimeFunction T) (r : ℝ) :
     C.IsCauchyHypersurface (T ⁻¹' {r}) :=
-  h.2.2 r (h.2.1 r)
+  fun _ _ hγ hp hf ↦ h.existsUnique hγ.isCausalCurveOn hp hf r
+
+/-- Restrict the crossing theorem to the levels used in the compactness criterion. -/
+theorem IsCauchyTimeFunction.hasCauchyLevels (h : C.IsCauchyTimeFunction T) :
+    C.HasCauchyLevels T :=
+  fun r _ ↦ h.isCauchyHypersurface r
+
+/-- Causal plainness lets timelike crossing detect causal crossing. -/
+theorem IsTimeFunction.isCauchyTimeFunction_iff_hasCauchyLevels
+    [TopologicalSpace.MetrizableSpace M]
+    (h : C.IsTimeFunction T) (hs : Function.Surjective T)
+    (he : ∀ x : M, (C.chronoPast {x}).Nonempty ∧ (C.chronoFuture {x}).Nonempty)
+    (hP : C.IsCausallyPlain) : C.IsCauchyTimeFunction T ↔ C.HasCauchyLevels T := by
+  refine ⟨fun ht ↦ ht.hasCauchyLevels, fun hl ↦ ⟨h, hs, ?_⟩⟩
+  intro γ s hγ hp hf r _
+  exact (hl r (hs r)).exists_mem_of_isCausalCurveOn he hP hγ hp hf
 
 /-- All real levels are Cauchy exactly when each inextendible timelike curve covers
 the real line in the time coordinate. -/
