@@ -304,6 +304,37 @@ theorem IsTimelike.inner_ne_zero (hE : coindex E = 1) (hu : IsTimelike u) (hv : 
     pseudoInner ℝ u v ≠ 0 :=
   fun h ↦ (inner_self_neg_of_inner_eq_zero hE hu h hv.2).not_ge hv.1
 
+/-- A map preserving squares into the orthogonal complement of a causal vector in
+Lorentz signature has negative definite source. A nonzero null vector in the source
+would force a timelike vector whose image cannot be orthogonal to a causal vector. -/
+theorem IsCausal.inner_self_neg_of_orthogonal_image
+    {V W : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    [PseudoInnerProductSpace ℝ V]
+    [AddCommGroup W] [Module ℝ W] [TopologicalSpace W] [PseudoInnerProductSpace ℝ W]
+    {k : W} (hk : IsCausal k) (hw : coindex W = 1) {f : V → W}
+    (hf : ∀ u, pseudoInner ℝ (f u) (f u) = pseudoInner ℝ u u)
+    (ho : ∀ u, pseudoInner ℝ k (f u) = 0) {u : V} (hu : u ≠ 0) :
+    pseudoInner ℝ u u < 0 := by
+  have hn (v : V) (hv : IsTimelike v) : False := by
+    have h : IsTimelike (f v) := by unfold IsTimelike; rw [hf]; exact hv
+    exact h.inner_ne_zero hw hk ((real_pseudoInner_comm _ _).trans (ho v))
+  rcases lt_trichotomy (pseudoInner ℝ u u) 0 with h | h | h
+  · exact h
+  · obtain ⟨z, hz⟩ : ∃ z, pseudoInner ℝ u z ≠ 0 := by
+      by_contra! hz
+      exact hu (eq_zero_of_pseudoInner_eq_zero hz)
+    let c := (1 - pseudoInner ℝ z z) / (2 * pseudoInner ℝ u z)
+    apply (hn (z + c • u) _).elim
+    have he : pseudoInner ℝ (z + c • u) (z + c • u) = 1 := by
+      simp only [pseudoInner_add_left, pseudoInner_add_right, real_pseudoInner_smul_left,
+        pseudoInner_smul_right, real_pseudoInner_comm u z, h, c]
+      field_simp
+      ring
+    unfold IsTimelike
+    rw [he]
+    exact zero_lt_one
+  · exact (hn u h).elim
+
 /-- The annihilator of a timelike velocity is spacelike for the inverse metric.
 In particular the nonzero material characteristics of a timelike flow are disjoint
 from the null characteristics of a Lorentzian wave operator. -/

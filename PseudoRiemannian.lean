@@ -101,6 +101,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Integral
@@ -246,6 +247,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CauchyHyperbolic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalDisplacement
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
@@ -322,11 +324,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Null
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullCutAreaExpansion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullEinstein
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullFocusing
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullGenerator
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullIndex
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullScreen
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.OpenSubmanifold
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.OpenSubset
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.OpticalFunction
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Penrose
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Geodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Pseudosphere.Isometry
@@ -349,7 +353,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Subm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Null
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.NullChart
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Timelike
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Velocity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.Basic
@@ -449,6 +456,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TrivialTangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivialization
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TrivializationSmooth
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInverse

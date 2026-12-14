@@ -233,6 +233,26 @@ def IsClosedFutureTrappedSurface
         (hi.isIsometricImmersion one_le_two).nullExpansion
           (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0
 
+/-- The spacelike immersion underlying a closed future trapped surface. -/
+theorem IsClosedFutureTrappedSurface.isSpacelikeImmersion
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : IsSpacelikeImmersion J I 2 ι :=
+  hP.2.2.2.2.choose
+
+/-- A closed future trapped surface has nonempty image. -/
+theorem IsClosedFutureTrappedSurface.nonempty_range
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : (range ι).Nonempty :=
+  have := hP.1
+  Set.range_nonempty _
+
+/-- The image of a closed future trapped surface is compact, including at self-intersections. -/
+theorem IsClosedFutureTrappedSurface.isCompact_range
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : IsCompact (range ι) :=
+  have := hP.2.1
+  _root_.isCompact_range hP.isSpacelikeImmersion.contMDiff.continuous
+
 /-- Unpack strict trapping for any proof of spacelikeness of the given immersion. -/
 theorem IsClosedFutureTrappedSurface.nullExpansion_neg
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -243,6 +263,12 @@ theorem IsClosedFutureTrappedSurface.nullExpansion_neg
       (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0 := by
   obtain ⟨-, -, -, -, _, hθ⟩ := hP
   exact hθ p k hk
+
+/-- The parameter manifold of a closed future trapped surface has no boundary. -/
+theorem IsClosedFutureTrappedSurface.boundarylessManifold
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hP : o.IsClosedFutureTrappedSurface J ι) : BoundarylessManifold J N :=
+  hP.2.2.1
 
 /-- A closed future trapped surface has codimension two. -/
 theorem IsClosedFutureTrappedSurface.finrank_eq

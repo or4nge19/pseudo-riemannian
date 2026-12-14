@@ -42,7 +42,6 @@ Christoffel symbols (`contDiffAt_christoffel_family`).
 
 * `PseudoRiemannian.riemannInChartLM`, `ricciInChart`, `scalarCurvatureInChart`,
   `covDerivInChart`, `divergenceInChart`: the coordinate expressions.
-* `PseudoRiemannian.formInChart x₀ h`: a field of bilinear forms in the chart at `x₀`.
 
 ## Main statements
 
@@ -220,32 +219,42 @@ theorem contDiffAt_fderiv_snd {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   exact ContDiffAt.fderiv (f := fun p z ↦ G (p.1, z)) (g := Prod.snd)
     (hG.comp (p₀, p₀.2) (hπ.contDiffAt.of_le le_top)) contDiffAt_snd le_rfl
 
+omit [FiniteDimensional ℝ E] in
 /-- The Christoffel symbols of a family: for `G` of class `C^(m+1)` at `p₀`, invertible there,
-`p ↦ Γ(G(p.1, ·))` at `p.2` is `C^m` at `p₀`. -/
+`p ↦ Γ(G(p.1, ·))` at `p.2` is `C^m` at `p₀`. The isomorphism to the dual gives
+completeness. Compositions and flips preserve regularity in operator norm. -/
 theorem contDiffAt_christoffel_family {G : P × E → E →L[ℝ] E →L[ℝ] ℝ} {p₀ : P × E} {m : ℕ∞ω}
     (hG : ContDiffAt ℝ (m + 1) G p₀) (hinv : (G p₀).IsInvertible) :
     ContDiffAt ℝ m (fun p : P × E ↦ christoffel (fun z ↦ G (p.1, z)) p.2) p₀ := by
+  have : CompleteSpace E :=
+    (completeSpace_congr (e := hinv.choose.toLinearEquiv.toEquiv)
+      hinv.choose.isUniformEmbedding).mpr inferInstance
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := toNormedSpace
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] E) := toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] E) := toNormedSpace
   have hD := contDiffAt_fderiv_snd hG
   have hI : ContDiffAt ℝ m (fun p ↦ (G p).inverse) p₀ :=
     hinv.contDiffAt_map_inverse.comp p₀ (hG.of_le le_self_add)
-  rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-  intro u
-  rw [contDiffWithinAt_clm_apply]
-  intro v
-  rw [contDiffWithinAt_univ]
-  simp_rw [christoffel_apply]
-  have hD2 (a b : E) : ContDiffAt ℝ m
-      (fun p : P × E ↦ fderiv ℝ (fun z ↦ G (p.1, z)) p.2 a b) p₀ :=
-    (hD.clm_apply contDiffAt_const).clm_apply contDiffAt_const
-  have hD3 : ContDiffAt ℝ m
-      (fun p : P × E ↦ ((fderiv ℝ (fun z ↦ G (p.1, z)) p.2).flip u).flip v) p₀ := by
-    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-    intro w
-    rw [contDiffWithinAt_univ]
-    simpa only [flip_apply] using
-      ((hD.clm_apply contDiffAt_const).clm_apply contDiffAt_const).clm_apply
-        (contDiffAt_const (c := v))
-  exact hI.clm_apply ((((hD2 u v).add (hD2 v u)).sub hD3).const_smul _)
+  have hS : ContDiffAt ℝ m
+      (fun p ↦ compL ℝ E (E →L[ℝ] ℝ) E (G p).inverse) p₀ :=
+    ContDiffAt.comp p₀ (g := compL ℝ E (E →L[ℝ] ℝ) E)
+      (ContinuousLinearMap.contDiff _).contDiffAt hI
+  have hF := (flipₗᵢ ℝ E E (E →L[ℝ] ℝ)).toContinuousLinearEquiv.toContinuousLinearMap.contDiff
+    |>.contDiffAt.comp p₀ hD
+  have hC := (contDiffAt_const (c :=
+    (flipₗᵢ ℝ E E ℝ).toContinuousLinearEquiv.toContinuousLinearMap)).clm_comp hF
+  exact (((hS.clm_comp hD).add (hS.clm_comp hF)).sub (hS.clm_comp hC)).const_smul _
+
+/-- The Christoffel symbols of a strong form of class `C^(n+1)` are `C^n`.
+Apply the family theorem with a constant parameter. -/
+theorem _root_.ContDiffAt.christoffel {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {g : V → V →L[ℝ] V →L[ℝ] ℝ} {z : V} {n : ℕ∞ω}
+    (hg : ContDiffAt ℝ (n + 1) g z) (hz : (g z).IsInvertible) :
+    ContDiffAt ℝ n (christoffel g) z :=
+  (contDiffAt_christoffel_family (P := ℝ) (G := fun p : ℝ × V ↦ g p.2) (p₀ := (0, z))
+    (hg.comp ((0 : ℝ), z) contDiffAt_snd) hz).comp z
+    ((contDiffAt_const (c := (0 : ℝ))).prodMk contDiffAt_id)
 
 /-- The scalar curvature of a family is continuous: for `G` jointly `C²` at `p₀` and invertible
 there, `p ↦ scalarCurvatureInChart (G(p.1, ·)) p.2` is continuous at `p₀`. The derivative of the
@@ -378,19 +387,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {x₀ : M}
 
-@[expose] public section
-
-/-- A field of bilinear forms in the chart at `x₀`: at the chart coordinate `z`, the field at
-`φ⁻¹ z` read in the tangent frame at `x₀`, `h(z)(v, w) = h(∂_v, ∂_w)`; the metric is
-`metricInChart`. -/
-noncomputable def formInChart (x₀ : M)
-    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (z : E) : E →L[ℝ] E →L[ℝ] ℝ :=
-  ContinuousLinearMap.inCoordinates E (TangentSpace I) (E →L[ℝ] ℝ)
-    (fun x ↦ TangentSpace I x →L[ℝ] ℝ) x₀ ((extChartAt I x₀).symm z) x₀ ((extChartAt I x₀).symm z)
-    (h ((extChartAt I x₀).symm z))
-
-end
-
 /-- The readout pairs coordinate vectors. -/
 theorem formInChart_apply {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {x : M}
     (hx : x ∈ (chartAt H x₀).source) (v w : E) :
@@ -459,32 +455,14 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 
 /-- Regularity in coordinates: a field of bilinear forms that is `C^n` on the chart source has
 `C^n` components on the chart target. -/
-theorem contDiffOn_formInChart [FiniteDimensional ℝ E] {n : ℕ∞ω} [IsManifold I (n + 1) M]
+theorem contDiffOn_formInChart {n : ℕ∞ω} [IsManifold I (n + 1) M]
     {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hh : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) (chartAt H x₀).source) :
     ContDiffOn ℝ n (formInChart x₀ h) (extChartAt I x₀).target := by
   have : IsManifold I n M := .of_le (n := n + 1) le_self_add
   have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
     TangentBundle.contMDiffVectorBundle
-  set eT := trivializationAt E (TangentSpace I) x₀
-  rw [contDiffOn_clm_apply]
-  intro v
-  rw [contDiffOn_clm_apply]
-  intro w
-  have hS (a : E) : ContMDiffOn I (I.prod 𝓘(ℝ, E)) n (T% fun y ↦ eT.symmL ℝ y a)
-      (chartAt H x₀).source :=
-    (eT.contMDiffOn_symmL_const a).mono (by simp [eT])
-  have h1 : ContMDiffOn I 𝓘(ℝ) n (fun y ↦ h y (eT.symmL ℝ y v) (eT.symmL ℝ y w))
-      (chartAt H x₀).source := by
-    intro y hy
-    exact contMDiffWithinAt_section_iff.mp ((hh.clm_bundle_apply₂ (hS v) (hS w)) y hy)
-  rw [← contMDiffOn_iff_contDiffOn]
-  refine (h1.comp (contMDiffOn_extChartAt_symm x₀) fun z hz ↦ ?_).congr fun z hz ↦ ?_
-  · simpa using (extChartAt I x₀).map_target hz
-  · have hzs : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
-      simpa using (extChartAt I x₀).map_target hz
-    conv_lhs => rw [← (extChartAt I x₀).right_inv hz]
-    exact formInChart_apply hzs v w
+  exact contDiffOn_formInChart_of_contMDiffVectorBundle hh
 
 /-- A field of forms in a chart is its value conjugated by the frame: on the chart source,
 `B_c = (· ∘ Φ⁻¹) ∘ B ∘ Φ⁻¹` for the frame isomorphism `Φ : T_x M ≃ E` of the chart at `x₀`. -/
@@ -542,12 +520,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {x₀ : M}
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-
-omit [FiniteDimensional ℝ E] in
-/-- The metric in a chart is the readout of the metric. -/
-theorem metricInChart_eq_formInChart (x₀ : M) :
-    metricInChart I x₀ = formInChart x₀ (fun x ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
-      (E := TangentSpace I x)) := rfl
 
 /-- The readout of `g + s h` is `G + s h_c`, `G = metricInChart`. -/
 theorem formInChart_flatEquiv_add_smul

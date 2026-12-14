@@ -302,6 +302,21 @@ section Speed
 
 variable [IsManifold I 2 M]
 
+/-- The spray only differentiates sections constant in a local tangent frame.
+All Levi-Civita connections of the same metric therefore induce the same spray. -/
+theorem IsPseudoLeviCivitaConnection.geodesicSpray_eq
+    {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (h : cov.IsPseudoLeviCivitaConnection) (h' : cov'.IsPseudoLeviCivitaConnection) :
+    cov.geodesicSpray = cov'.geodesicSpray := by
+  funext v
+  refine Prod.ext rfl ?_
+  rw [snd_geodesicSpray, snd_geodesicSpray]
+  refine congrArg Neg.neg (h.uniqueness I h' ?_ v.2)
+  exact (((trivializationAt E (TangentSpace I) v.proj).contMDiffOn_symmL_const
+    (I := I) (n := 1) v.2).contMDiffAt
+    ((trivializationAt E (TangentSpace I) v.proj).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt E _ _))).mdifferentiableAt one_ne_zero
+
 /-- **The speed of a geodesic is constant** within a closed interval, for a metric connection:
 along an integral curve `c` of the spray on `[a, b]`, `⟪c t, c t⟫ = ⟪c a, c a⟫`, in every signature
 and with the curve allowed to run along the boundary. -/

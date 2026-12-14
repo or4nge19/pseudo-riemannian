@@ -25,12 +25,12 @@ and pairs the position vector with itself as the metric pairs the local position
 are the local hyperquadrics, and its zero set there, less `p`, the local null cone (O'Neill,
 p. 128).
 
-Let `Φ` be `exp_p` restricted to a ball around `0` in `T_pM` on which it is a partial
+Let `Φ` be `exp_p` restricted to a normal domain at `p`, where it is a partial
 diffeomorphism, and `Q = ⟪Φ⁻¹ ·, Φ⁻¹ ·⟫` the signed squared radius on its image. In every
 signature, null directions included, the gradient of `Q` is twice the radial vector field,
 `grad Q (Φ v) = 2 dΦ_v v` (O'Neill, Corollary 5.3), its square is `⟪grad Q, grad Q⟫ = 4 Q`, and
-its only zero is `p`. Off the null cone the radius `ρ = √|Q|` is as regular as `exp_p` and
-satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
+the gradient vanishes only at `p`. Off the null cone on a ball, the radius `ρ = √|Q|` is as
+regular as `exp_p` and satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
 
 ## Main definitions
 
@@ -56,10 +56,9 @@ satisfies the signed **eikonal equation** `⟪grad ρ, grad ρ⟫ = sign Q`.
 
 ## Implementation notes
 
-Normal coordinates have no definition here: both statements provide `r > 0` and a partial
-diffeomorphism `Φ` defined on `ball 0 r` that agrees with `exp_p`, and hold on that ball, where
-the Gauss lemma (`CovariantDerivative.IsPseudoLeviCivitaConnection.exists_inner_mfderiv_exp`) holds.
-O'Neill states Corollary 5.3 on every normal neighbourhood.
+`IsNormalDomain.gradient_radialQuadric` applies on every normal neighbourhood.
+The gradient formula, its squared norm and its zero set require only a `C¹` connection.
+For the ball statements we choose a normal ball and use the inverse `logAt` on its image.
 
 ## References
 
@@ -406,13 +405,132 @@ end
 
 end NormalMetric
 
+public section
+
+open Bundle PseudoInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+section RadialVelocity
+variable [IsManifold I 1 M]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  {p q : M} {U : Set (TangentSpace I p)}
+
+/-- The terminal velocity of the unit-interval radial segment is the position vector. -/
+theorem IsNormalDomain.velocityWithin_one_radial (hU : cov.IsNormalDomain p U)
+    (hq : q ∈ cov.expAt p '' U) :
+    velocityWithin I (fun t ↦ cov.expAt p (t • cov.logAt p U q)) (Icc 0 1) 1 =
+      ⟨q, cov.radialField p U q⟩ := by
+  obtain ⟨v, hv, rfl⟩ := hq
+  rw [hU.logAt_expAt hv, hU.radialField_expAt hv]
+  let z : E := v
+  let F : E → M := fun w ↦ cov.expAt p w
+  have hd := (hasDerivAt_id (1 : ℝ)).smul_const z
+  have he : MDifferentiableAt 𝓘(ℝ, E) I F (id (1 : ℝ) • z) :=
+    hU.mdifferentiableAt (by rw [id_eq, one_smul]; exact hv)
+  have hc := hd.differentiableAt.mdifferentiableAt
+  have h := velocity_comp_left he hc
+  rw [velocity_model_space, hd.deriv] at h
+  have hs := (he.comp (f := fun t : ℝ ↦ id t • z) 1 hc).velocityWithin_eq
+    (uniqueDiffOn_Icc zero_lt_one 1 (right_mem_Icc.mpr zero_le_one))
+  refine hs.trans ((TotalSpace.mk_inj.mpr h).trans ?_)
+  simp only [id_eq, one_smul]
+  exact congrArg (fun w : E ↦ (⟨F w, mfderiv 𝓘(ℝ, E) I F w z⟩ : TangentBundle I M))
+    (one_smul ℝ z)
+
+end RadialVelocity
+
+section Radial
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  {p : M} {U : Set (TangentSpace I p)} {q : M}
+
+/-- The order of the local quadric comes entirely from the exponential map.
+Only the form at the centre enters. -/
+theorem IsNormalDomain.contMDiffOn_radialQuadric [PseudoInnerProductSpace ℝ (TangentSpace I p)]
+    {n : ℕ∞} [IsManifold I (n + 2) M]
+    [ContMDiffCovariantDerivative cov n] (hU : cov.IsNormalDomain p U) (hn : 1 ≤ n) :
+    ContMDiffOn I 𝓘(ℝ) n (cov.radialQuadric p U) (cov.expAt p '' U) := by
+  let B : E →L[ℝ] E →L[ℝ] ℝ := pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I p)
+  have hB : ContDiff ℝ n (fun v : E ↦ B v v) := B.contDiff.clm_apply contDiff_id
+  exact hB.contMDiff.comp_contMDiffOn (hU.contMDiffOn_logAt hn)
+
+variable [ContMDiffCovariantDerivative cov 1]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+
+/-- On the full normal neighbourhood the gradient of the local quadric is twice
+the local position vector. This includes the centre and the null cone. -/
+theorem IsNormalDomain.gradient_radialQuadric (hU : cov.IsNormalDomain p U)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hq : q ∈ cov.expAt p '' U) :
+    gradient I (cov.radialQuadric p U) q = (2 : ℝ) • cov.radialField p U q := by
+  obtain ⟨v, hv, rfl⟩ := hq
+  let z : E := v
+  let F : E → M := fun w ↦ cov.expAt p w
+  let B : E →L[ℝ] E →L[ℝ] ℝ := pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I p)
+  have : IsManifold I (((1 : ℕ∞) : ℕ∞ω) + 2) M := IsManifold.of_le (n := 3) (by norm_num)
+  have : ContMDiffCovariantDerivative cov ((1 : ℕ∞) : ℕ∞ω) := ‹ContMDiffCovariantDerivative cov 1›
+  have hQ := ((hU.contMDiffOn_radialQuadric (n := 1) le_rfl).contMDiffAt
+    (hU.isOpen_image.mem_nhds (mem_image_of_mem _ hv))).mdifferentiableAt (by simp)
+  have he : cov.radialQuadric p U ∘ F =ᶠ[𝓝 z] fun w ↦ B w w :=
+    eventually_of_mem (hU.isOpen.mem_nhds hv) fun _ hw ↦ hU.radialQuadric_expAt hw
+  have hd : fderiv ℝ (fun w : E ↦ B w w) z = B z + B.flip z := by
+    convert (B.hasFDerivAt_of_bilinear (hasFDerivAt_id z) (hasFDerivAt_id z)).fderiv using 1 <;>
+      ext w <;> simp
+  rw [hU.radialField_expAt hv, gradient_eq_iff]
+  intro w
+  obtain ⟨u, rfl⟩ := (hU.isInvertible_mfderiv z hv).surjective w
+  have hv' : v ∈ interior (cov.expDomainAt p) :=
+    mem_interior_iff_mem_nhds.mpr (mem_of_superset (hU.isOpen.mem_nhds hv) hU.subset_expDomainAt)
+  rw [real_pseudoInner_smul_left]
+  refine Eq.trans (congrArg (2 * ·) (hcov.inner_mfderiv_expAt_radial hv' u)) ?_
+  have hc := mvfderiv_comp_apply (f := F) z hQ (hU.mdifferentiableAt hv) u
+  rw [mvfderiv_eq_fderiv, he.fderiv_eq, hd] at hc
+  refine Eq.trans ?_ hc
+  have heq : B v u = B u v := real_pseudoInner_comm (F := TangentSpace I p) u v
+  exact (two_mul (B v u)).trans (congrArg (B v u + ·) heq)
+
+/-- On a normal neighbourhood the squared norm of the gradient is four times
+the signed squared radius, also along the null cone. -/
+theorem IsNormalDomain.pseudoInner_gradient_radialQuadric (hU : cov.IsNormalDomain p U)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hq : q ∈ cov.expAt p '' U) :
+    pseudoInner ℝ (gradient I (cov.radialQuadric p U) q)
+      (gradient I (cov.radialQuadric p U) q) = 4 * cov.radialQuadric p U q := by
+  obtain ⟨v, hv, rfl⟩ := hq
+  have hv' : v ∈ interior (cov.expDomainAt p) :=
+    mem_interior_iff_mem_nhds.mpr (mem_of_superset (hU.isOpen.mem_nhds hv) hU.subset_expDomainAt)
+  rw [hU.gradient_radialQuadric hcov (mem_image_of_mem _ hv), hU.radialField_expAt hv,
+    real_pseudoInner_smul_left, pseudoInner_smul_right, hU.radialQuadric_expAt hv,
+    hcov.inner_mfderiv_expAt_radial hv' v]
+  ring
+
+/-- Only the vertex is a critical point of the local quadric. -/
+theorem IsNormalDomain.gradient_radialQuadric_eq_zero_iff (hU : cov.IsNormalDomain p U)
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hq : q ∈ cov.expAt p '' U) :
+    gradient I (cov.radialQuadric p U) q = 0 ↔ q = p := by
+  obtain ⟨v, hv, rfl⟩ := hq
+  rw [hU.gradient_radialQuadric hcov (mem_image_of_mem _ hv), hU.radialField_expAt hv,
+    smul_eq_zero, or_iff_right two_ne_zero]
+  let z : E := v
+  refine Iff.trans (b := v = 0) ((hU.isInvertible_mfderiv z hv).injective.eq_iff'
+    (map_zero _)) ?_
+  exact ⟨fun h ↦ by subst v; exact cov.exp_zero p, fun h ↦ hU.injOn hv hU.zero_mem
+    (h.trans (cov.exp_zero p).symm)⟩
+
+end Radial
+
+end
+
 end CovariantDerivative
 
 public section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 3 M]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
+  [BoundarylessManifold I M] [IsManifold I 3 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -425,7 +543,7 @@ Corollary 5.3, on a ball): `exp_p` is a partial diffeomorphism `Φ` on some `bal
 `grad Q (Φ v) = 2 dΦ_v v`, `⟪grad Q, grad Q⟫ = 4 Q` and `grad Q (Φ v) = 0 ↔ v = 0`, in every
 signature, null cone included. -/
 theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hn : 2 ≤ n) (p : M) :
+    (hn : 1 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
       let Q : M → ℝ := fun q ↦
@@ -435,104 +553,39 @@ theorem exists_partialDiffeomorph_exp_gradient (hcov : cov.IsPseudoLeviCivitaCon
           gradient I Q (Φ v) = (2 : ℝ) • mfderiv 𝓘(ℝ, E) I Φ v v ∧
           pseudoInner ℝ (gradient I Q (Φ v)) (gradient I Q (Φ v)) = 4 * Q (Φ v) ∧
           (gradient I Q (Φ v) = 0 ↔ v = 0) := by
-  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast (le_trans (by norm_num) hn)
-  have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
-  obtain ⟨r₁, hr₁, Φ₁, hΦ₁s, hΦ₁⟩ :=
-    cov.exists_partialDiffeomorph_exp (le_trans (by norm_num) hn) (p := p)
-      BoundarylessManifold.isInteriorPoint
-  obtain ⟨r₂, hr₂, hGauss⟩ := hcov.exists_inner_mfderiv_exp hn p
-  let r := min r₁ r₂
-  let Φ := Φ₁.restrOpen (ball 0 r) isOpen_ball
-  have hΦs : Φ.source = ball 0 r := by
-    change Φ₁.source ∩ ball 0 r = ball 0 r
-    rw [hΦ₁s, inter_eq_right]
-    exact ball_subset_ball (min_le_left _ _)
-  have hΦ : (Φ : E → M) = fun w : E ↦ cov.exp ⟨p, w⟩ := hΦ₁
-  let B := metricInChart I p (extChartAt I p p)
-  have hB (u w : E) :
-      B u w = pseudoInner ℝ (show TangentSpace I p from u) (show TangentSpace I p from w) := by
-    rw [inner_eq_metricInChart (mem_chart_source H p)]
-    have hT (z : E) :
-        (trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ p
-          (show TangentSpace I p from z) = z := by
-      rw [(trivializationAt E (TangentSpace I) p).continuousLinearMapAt_apply_of_mem
-        (R := ℝ) (by simp)]
-      exact TangentBundle.trivializationAt_mk_self_snd (I := I) p z
-    rw [hT, hT]
-  let Q : M → ℝ := fun q ↦
-    pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
-  have hQ : Q = fun q ↦ B (Φ.symm q) (Φ.symm q) := by
-    funext q
-    exact (hB _ _).symm
-  have hBn : ContDiff ℝ n (fun w : E ↦ B w w) :=
-    B.contDiff.clm_apply contDiff_id
-  have hQn : ContMDiffOn I 𝓘(ℝ) n Q Φ.target := by
-    rw [hQ]
-    exact hBn.contMDiff.comp_contMDiffOn Φ.symm.contMDiffOn
-  refine ⟨r, lt_min hr₁ hr₂, Φ, hΦs, hΦ, hQn, fun v hv ↦ ?_⟩
-  have hΦd := Φ.mdifferentiableAt hn0 hv
-  have hQd := (hQn.contMDiffAt (Φ.open_target.mem_nhds (Φ.map_source hv))).mdifferentiableAt hn0
-  have hev : Q ∘ Φ =ᶠ[𝓝 v] fun w ↦ B w w := by
-    filter_upwards [Φ.open_source.mem_nhds hv] with w hw
-    simp only [Function.comp_apply, hQ]
-    rw [show Φ.symm (Φ w) = w from Φ.left_inv hw]
-  have hder : fderiv ℝ (fun w : E ↦ B w w) v =
-      B v + (B.flip v) := by
-    convert (B.hasFDerivAt_of_bilinear (hasFDerivAt_id v) (hasFDerivAt_id v)).fderiv using 1 <;>
-      ext w <;> simp
-  have hgrad : gradient I Q (Φ v) = (2 : ℝ) • mfderiv 𝓘(ℝ, E) I Φ v v := by
-    apply (gradient_eq_iff (f := Q)).mpr
-    intro w
-    have hlocal := PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hv
-    obtain ⟨u, hu⟩ := (hlocal.mfderivToContinuousLinearEquiv hn0).surjective w
-    change mfderiv 𝓘(ℝ, E) I Φ v u = w at hu
-    rw [← hu, pseudoInner_smul_left]
-    -- Transport the base-point-dependent metric together with the map.
-    have hg := (congrArg (fun F : E → M ↦
-      pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v u)) hΦ).trans
-      (hGauss v (ball_subset_ball (min_le_right r₁ r₂) (hΦs ▸ hv)) u)
-    calc
-      _ = 2 * pseudoInner ℝ (show TangentSpace I p from v)
-          (show TangentSpace I p from u) := congrArg (fun z : ℝ ↦ 2 * z) hg
-      _ = _ := by
-        have hc := mvfderiv_comp_apply (g := Q) (f := Φ) v hQd hΦd u
-        rw [mvfderiv_eq_fderiv, hev.fderiv_eq, hder] at hc
-        rw [← hc]
-        let a : E := fromTangentSpace (𝕜 := ℝ) v u
-        change 2 * pseudoInner ℝ (show TangentSpace I p from v)
-          (show TangentSpace I p from a) = B v a + B a v
-        have hsym := real_pseudoInner_comm
-          (show TangentSpace I p from a) (show TangentSpace I p from v)
-        linear_combination -(hB v a) - (hB a v) + hsym
-
-  have hQv : Q (Φ v) = pseudoInner ℝ (show TangentSpace I p from v)
-      (show TangentSpace I p from v) := by
-    change pseudoInner ℝ (show TangentSpace I p from Φ.symm (Φ v))
-      (show TangentSpace I p from Φ.symm (Φ v)) = _
-    rw [show Φ.symm (Φ v) = v from Φ.left_inv hv]
-  refine ⟨hgrad, ?_, ?_⟩
-  · have hg := (congrArg (fun F : E → M ↦
-      pseudoInner ℝ (mfderiv 𝓘(ℝ, E) I F v v) (mfderiv 𝓘(ℝ, E) I F v v)) hΦ).trans
-      (hGauss v (ball_subset_ball (min_le_right r₁ r₂) (hΦs ▸ hv)) v)
-    rw [hgrad, pseudoInner_smul_left,
-      pseudoInner_smul_right]
-    calc
-      _ = 2 * (2 * pseudoInner ℝ (show TangentSpace I p from v)
-          (show TangentSpace I p from v)) := congrArg (fun z : ℝ ↦ 2 * (2 * z)) hg
-      _ = _ := by linear_combination -4 * hQv
-  · have hlocal := PartialDiffeomorph.isLocalDiffeomorphAt 𝓘(ℝ, E) I n Φ hv
-    let he := hlocal.mfderivToContinuousLinearEquiv hn0
-    rw [hgrad, smul_eq_zero]
-    change ((2 : ℝ) = 0 ∨ he v = 0) ↔ v = 0
-    simp only [OfNat.ofNat_ne_zero, false_or]
-    exact he.map_eq_zero_iff
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  have hninf : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
+  have : IsManifold I (n + 1) M :=
+    IsManifold.of_le (n := n + 2) (add_le_add_right (by norm_num : (1 : ℕ∞ω) ≤ 2) _)
+  have : IsManifold I (n + 1 + 1) M := by rw [add_assoc, one_add_one_eq_two]; infer_instance
+  have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  have : ContMDiffCovariantDerivative cov 1 := ContMDiffCovariantDerivative.of_le cov hn1 hninf
+  obtain ⟨r, hr, Ψ, hΨs, hΨ⟩ :=
+    cov.exists_partialDiffeomorph_exp hn (p := p) BoundarylessManifold.isInteriorPoint
+  let U : Set (TangentSpace I p) := (ball (0 : E) r : Set E)
+  have h0 := Metric.mem_ball_self (x := (0 : E)) hr
+  have hU : cov.IsNormalDomain p U :=
+    (isNormalDomain_iff_exists_partialDiffeomorph hn).mpr
+      ⟨h0, (convex_ball (0 : E) r).starConvex h0, Ψ, hΨs, fun w _ ↦ congrFun hΨ w⟩
+  obtain ⟨Φ, hs, ht, he, hi⟩ := hU.exists_partialDiffeomorph hn
+  refine ⟨r, hr, Φ, hs, he, ?_⟩
+  rw [hi, ht, hs, he]
+  refine ⟨hU.contMDiffOn_radialQuadric hn, fun v hv ↦ ?_⟩
+  have hg := hU.gradient_radialQuadric hcov (mem_image_of_mem _ hv)
+  rw [hU.radialField_expAt hv] at hg
+  refine ⟨hg, ?_, ?_⟩
+  · exact hU.pseudoInner_gradient_radialQuadric hcov (mem_image_of_mem _ hv)
+  · exact (hU.gradient_radialQuadric_eq_zero_iff hcov (mem_image_of_mem _ hv)).trans
+      ⟨fun h ↦ hU.injOn hv hU.zero_mem (h.trans (cov.exp_zero p).symm),
+        fun h ↦ by subst v; exact cov.exp_zero p⟩
 
 /-- The radial **eikonal equation**: off the null cone, the absolute radius `ρ = √|Q|` has
 gradient `sign(Q) / ρ` times the radial vector and `⟪grad ρ, grad ρ⟫ = sign(Q)`, on the same
 ball as `exists_partialDiffeomorph_exp_gradient`. Thus the unit radial normal is timelike on
 `Q > 0` and spacelike on `Q < 0`. -/
 theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hn : 2 ≤ n) (p : M) :
+    (hn : 1 ≤ n) (p : M) :
     ∃ r > (0 : ℝ), ∃ Φ : PartialDiffeomorph 𝓘(ℝ, E) I E M n,
       Φ.source = ball 0 r ∧ (Φ : E → M) = (fun w : E ↦ cov.exp ⟨p, w⟩) ∧
       let Q : M → ℝ := fun q ↦
@@ -547,7 +600,7 @@ theorem exists_partialDiffeomorph_exp_radius (hcov : cov.IsPseudoLeviCivitaConne
   obtain ⟨r, hr, Φ, hΦs, hΦ, hQn, hgrad⟩ := hcov.exists_partialDiffeomorph_exp_gradient hn p
   let Q : M → ℝ := fun q ↦
     pseudoInner ℝ (show TangentSpace I p from Φ.symm q) (show TangentSpace I p from Φ.symm q)
-  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast (le_trans (by norm_num) hn)
+  have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℕ∞ω) ≠ 0 := (lt_of_lt_of_le zero_lt_one hn1).ne'
   refine ⟨r, hr, Φ, hΦs, hΦ, ?_, ?_⟩
   · intro q hq

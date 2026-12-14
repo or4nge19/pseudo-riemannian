@@ -72,6 +72,12 @@ first integrals are `PseudoRiemannian.inner_velocity_eq_of_acceleration_eq_zero`
 * `CovariantDerivative.isGeodesicAt_iff_eventually_acceleration_eq_zero`,
   `CovariantDerivative.isGeodesicOn_iff_acceleration_eq_zero`: geodesics among curves on `ℝ` with
   differentiable velocity.
+* `continuousLinearMapAt_velocityWithin`,
+  `CovariantDerivative.continuousLinearMapAt_accelerationWithin`:
+  the coordinate formulae within a set, including one-sided derivatives.
+* `CovariantDerivative.velocity_acceleration_eq_iff`,
+  `CovariantDerivative.exists_curve_velocity_acceleration`:
+  coordinate description and realisation of the two-jet of a curve.
 * `continuousLinearMapAt_velocity`, `CovariantDerivative.continuousLinearMapAt_acceleration`: the
   velocity and the acceleration in a chart.
 * `CovariantDerivative.acceleration_eq_zero_iff`: the geodesic equation in a chart (O'Neill,
@@ -544,6 +550,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 public section
 
+section
+variable {γ : ℝ → M} {s : Set ℝ} {t : ℝ} {p : M}
+
+omit [FiniteDimensional ℝ E] in
+/-- Read the velocity within a parameter set in any chart containing the point. -/
+theorem continuousLinearMapAt_velocityWithin [IsManifold I 1 M]
+    (hp : γ t ∈ (chartAt H p).source) (hγ : MDifferentiableWithinAt 𝓘(ℝ) I γ s t)
+    (hs : UniqueDiffWithinAt ℝ s t) :
+    (trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ (γ t)
+      (velocityWithin I γ s t).2 = derivWithin (extChartAt I p ∘ γ) s t := by
+  rw [TangentBundle.continuousLinearMapAt_trivializationAt hp]
+  have h := velocityWithin_comp_left (mdifferentiableAt_extChartAt (I := I) hp) hγ hs
+  rw [velocityWithin_model_space] at h
+  exact h.symm
+
+end
+
 omit [FiniteDimensional ℝ E] in
 /-- The velocity in a chart: its readout in the tangent frame at `x₀` is the derivative of the
 chart representative of the curve. -/
@@ -551,12 +574,10 @@ theorem continuousLinearMapAt_velocity [IsManifold I 1 M] {γ : ℝ → M} {x₀
     (ht : γ t ∈ (chartAt H x₀).source) (hγ : MDiffAt γ t) :
     (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ (γ t) (velocity I γ t).2 =
       deriv (extChartAt I x₀ ∘ γ) t := by
-  rw [TangentBundle.continuousLinearMapAt_trivializationAt ht]
-  change mfderiv I 𝓘(ℝ, E) (extChartAt I x₀) (γ t)
-    (mfderiv 𝓘(ℝ) I γ t ((fromTangentSpace (𝕜 := ℝ) t).symm 1)) = _
-  rw [← ContinuousLinearMap.comp_apply, ← mfderiv_comp t (mdifferentiableAt_extChartAt ht) hγ,
-    mfderiv_eq_fderiv]
-  rfl
+  have h := continuousLinearMapAt_velocityWithin (I := I) ht
+    hγ.mdifferentiableWithinAt uniqueDiffWithinAt_univ
+  rw [velocityWithin_univ, derivWithin_univ] at h
+  exact h
 
 omit [FiniteDimensional ℝ E] in
 /-- The coordinate velocity, carried back by the tangent frame, is the velocity. -/
@@ -597,6 +618,117 @@ variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M �
 
 public section
 
+section
+variable {γ : ℝ → M} {s : Set ℝ} {t : ℝ} {p : M}
+
+/-- The acceleration in any chart, including one-sided derivatives at the endpoints of
+a closed interval. Only the germ within the parameter set needs two derivatives. -/
+theorem continuousLinearMapAt_accelerationWithin
+    (hp : γ t ∈ (chartAt H p).source) (hγ : ContMDiffWithinAt 𝓘(ℝ) I 2 γ s t)
+    (ht : t ∈ s) (hs : UniqueDiffOn ℝ s) :
+    let x := extChartAt I p ∘ γ
+    let v := derivWithin x s
+    (trivializationAt E (TangentSpace I) p).continuousLinearMapAt ℝ (γ t)
+      (cov.accelerationWithin γ s t) =
+        derivWithin v s t + cov.connectionCoeff p (x t) (v t) (v t) := by
+  let e := trivializationAt E (TangentSpace I) p
+  have he : γ t ∈ e.baseSet := by simpa [e] using hp
+  have hV := (hγ.velocityWithin (m := 1) (by norm_num) ht hs).mdifferentiableWithinAt one_ne_zero
+  have h := cov.continuousLinearMapAt_pullbackWithin_eq_connectionCoeff hp he
+    (σ := fun u ↦ (velocityWithin I γ s u).2) (hs t ht).uniqueMDiffWithinAt hV
+    ((fromTangentSpace (𝕜 := ℝ) t).symm 1)
+  have hc : ∀ᶠ u in 𝓝[s] t, ContMDiffWithinAt 𝓘(ℝ) I 2 γ s u := by
+    simpa only [insert_eq_of_mem ht] using
+      (contMDiffWithinAt_iff_contMDiffWithinAt_nhdsWithin (by simp)).mp hγ
+  have hv : (fun u ↦ e.continuousLinearMapAt ℝ (γ u) (velocityWithin I γ s u).2)
+      =ᶠ[𝓝[s] t] derivWithin (extChartAt I p ∘ γ) s := by
+    filter_upwards [hc, self_mem_nhdsWithin, hγ.continuousWithinAt.preimage_mem_nhdsWithin
+      ((chartAt H p).open_source.mem_nhds hp)] with u hu hu' hpu
+    exact continuousLinearMapAt_velocityWithin hpu (hu.mdifferentiableWithinAt two_ne_zero)
+      (hs u hu')
+  rw [mvfderivWithin_eq_fderivWithin, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply] at h
+  dsimp only
+  rw [← hv.derivWithin_eq_of_mem ht,
+    ← continuousLinearMapAt_velocityWithin hp (hγ.mdifferentiableWithinAt two_ne_zero) (hs t ht)]
+  exact h
+
+/-- A pair of intrinsic initial data determines the same second jet in every chart.
+The acceleration differs from the ordinary second derivative by the quadratic
+connection term, without any symmetry requirement on the connection. -/
+theorem velocity_acceleration_eq_iff {x₀ : M} (hp : p ∈ (chartAt H x₀).source)
+    (hγ : ContMDiffAt 𝓘(ℝ) I 2 γ t) (h : γ t = p) (v a : TangentSpace I p) :
+    let x := extChartAt I x₀ ∘ γ
+    let e := (trivializationAt E (TangentSpace I) x₀).continuousLinearMapAt ℝ p
+    velocity I γ t = ⟨p, v⟩ ∧
+        (⟨γ t, cov.accelerationWithin γ univ t⟩ : TangentBundle I M) = ⟨p, a⟩ ↔
+      deriv x t = e v ∧
+        deriv (deriv x) t = e a - cov.connectionCoeff x₀ (x t) (e v) (e v) := by
+  subst p
+  let e := trivializationAt E (TangentSpace I) x₀
+  have he : γ t ∈ e.baseSet := by simpa [e] using hp
+  have hi : Function.Injective (e.continuousLinearMapAt ℝ (γ t)) :=
+    Function.LeftInverse.injective (e.symmL_continuousLinearMapAt (R := ℝ) he)
+  have hv := continuousLinearMapAt_velocity hp (hγ.mdifferentiableAt two_ne_zero)
+  have ha := cov.continuousLinearMapAt_accelerationWithin hp hγ.contMDiffWithinAt
+    (mem_univ _) uniqueDiffOn_univ
+  simp only [derivWithin_univ] at ha
+  dsimp only
+  constructor
+  · rintro ⟨hv', ha'⟩
+    have hu : (velocity I γ t).2 = v := TotalSpace.mk_inj.mp hv'
+    rw [← hu, hv, ← TotalSpace.mk_inj.mp ha', ha, add_sub_cancel_right]
+    exact ⟨rfl, rfl⟩
+  · rintro ⟨hv', ha'⟩
+    refine ⟨?_, TotalSpace.mk_inj.mpr (hi ?_)⟩
+    · exact congrArg (TotalSpace.mk (F := E) (γ t)) (hi (hv.trans hv'))
+    · rw [ha, ha', hv', sub_add_cancel]
+
+/-- At an interior point every pair of tangent vectors is realised as the initial
+velocity and covariant acceleration of a curve through the point, `C²` at zero.
+In the chart at the point the construction is locally a quadratic polynomial. -/
+theorem exists_curve_velocity_acceleration (hp : I.IsInteriorPoint p)
+    (v a : TangentSpace I p) :
+    ∃ γ : ℝ → M, ContMDiffAt 𝓘(ℝ) I 2 γ 0 ∧ velocity I γ 0 = ⟨p, v⟩ ∧
+      (⟨γ 0, cov.accelerationWithin γ univ 0⟩ : TangentBundle I M) = ⟨p, a⟩ := by
+  let φ := extChartAt I p
+  let e := trivializationAt E (TangentSpace I) p
+  let u := e.continuousLinearMapAt ℝ p v
+  let w := e.continuousLinearMapAt ℝ p a - cov.connectionCoeff p (φ p) u u
+  let f (r : ℝ) := φ p + r • u + (r ^ 2 / 2) • w
+  have hf : ContDiff ℝ 2 f := by unfold f; fun_prop
+  have hf₀ : f 0 = φ p := by simp [f]
+  have hf₁ : deriv f = fun r ↦ u + r • w := by
+    funext r
+    have hr : HasDerivAt (fun z : ℝ ↦ z ^ 2 / 2) r r := by
+      convert (hasDerivAt_pow 2 r).div_const 2 using 1
+      norm_num
+    simpa only [one_smul] using!
+      ((((hasDerivAt_id' r).smul_const u).const_add (φ p)).add (hr.smul_const w)).deriv
+  have hf₂ : deriv (deriv f) 0 = w := by
+    rw [hf₁]
+    simpa using (((hasDerivAt_id' (0 : ℝ)).smul_const w).const_add u).deriv
+  let c := φ.symm ∘ f
+  have ht : φ.target ∈ 𝓝 (f 0) := by
+    rw [hf₀]
+    exact mem_interior_iff_mem_nhds.mp (I.isInteriorPoint_iff.mp hp)
+  have hc : ContMDiffAt 𝓘(ℝ) I 2 c 0 :=
+    ((contMDiffOn_extChartAt_symm (I := I) (n := 2) p).contMDiffAt ht).comp 0
+      (contMDiffAt_iff_contDiffAt.mpr hf.contDiffAt)
+  have hx : c 0 = p := by
+    unfold c
+    rw [Function.comp_apply, hf₀, φ.left_inv]
+    exact mem_extChartAt_source p
+  have heq : φ ∘ c =ᶠ[𝓝 0] f := by
+    filter_upwards [hf.continuous.continuousAt.preimage_mem_nhds ht] with r hr
+    exact φ.right_inv hr
+  have hd : deriv (φ ∘ c) 0 = u := by rw [heq.deriv_eq, hf₁]; simp
+  refine ⟨c, hc, (cov.velocity_acceleration_eq_iff (mem_chart_source H p) hc hx v a).mpr ?_⟩
+  rw [heq.deriv.deriv_eq, hf₂, Function.comp_apply, hx]
+  exact ⟨hd, rfl⟩
+
+end
+
 /-- The acceleration in a chart: its readout in the tangent frame at `x₀` is
 `(φ ∘ γ)'' + Γ((φ ∘ γ)', (φ ∘ γ)')`, with `Γ` the connection coefficients of `cov` in the chart. -/
 theorem continuousLinearMapAt_acceleration (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) {x₀ : M} {t : ℝ}
@@ -606,17 +738,10 @@ theorem continuousLinearMapAt_acceleration (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) 
       deriv (deriv (extChartAt I x₀ ∘ γ)) t +
         cov.connectionCoeff x₀ (extChartAt I x₀ (γ t)) (deriv (extChartAt I x₀ ∘ γ) t)
           (deriv (extChartAt I x₀ ∘ γ) t) := by
-  set eT := trivializationAt E (TangentSpace I) x₀
-  have hT : γ t ∈ eT.baseSet := by simpa [eT] using ht
-  have hd (u : ℝ) : MDiffAt γ u := (γ.contMDiff u).mdifferentiableAt one_ne_zero
-  rw [acceleration_eq_localConnectionForm cov γ eT hT hγ, map_add,
-    eT.continuousLinearMapAt_symmL hT]
-  congr 1
-  · refine Filter.EventuallyEq.deriv_eq ?_
-    filter_upwards [γ.contMDiff.continuous.continuousAt.preimage_mem_nhds
-      ((chartAt H x₀).open_source.mem_nhds ht)] with u hu
-    exact continuousLinearMapAt_velocity hu (hd u)
-  · rw [connectionCoeff_apply cov ht hT, symmL_deriv_eq_velocity ht (hd t)]
+  have h := cov.continuousLinearMapAt_accelerationWithin ht hγ.contMDiffWithinAt
+    (mem_univ _) uniqueDiffOn_univ
+  simp only [accelerationWithin_univ, derivWithin_univ, Function.comp_apply] at h
+  exact h
 
 /-- The geodesic equation in a chart (O'Neill, Corollary 3.21, here for any connection): a curve
 has zero acceleration at `t` exactly when its chart representative solves `z'' + Γ(z', z') = 0`
@@ -940,6 +1065,7 @@ variable [IsManifold I 2 M] (cov : CovariantDerivative I E (TangentSpace I : M �
 
 public section
 
+omit [FiniteDimensional ℝ E] in
 /-- Acceleration under an affine parameter change `φ t = a t + b`: the acceleration of `γ ∘ φ` is
 `a²` times that of `γ`, so affine reparametrizations of geodesics are geodesics (one direction of
 O'Neill, Lemma 3.26). -/
@@ -957,19 +1083,6 @@ theorem acceleration_comp_affine (γ : C^1⟮𝓘(ℝ), ℝ; I, M⟯) (φ : C^1�
 omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
 theorem velocity_const (p : M) (t : ℝ) : velocity I (fun _ : ℝ ↦ p) t = ⟨p, 0⟩ := by
   simp only [velocity, mfderiv_const, zero_apply]
-
-/-- A constant curve has zero acceleration. -/
-theorem acceleration_const (p : M) (t : ℝ) :
-    cov.acceleration (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯) t = 0 := by
-  have hc : ((ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) : ℝ → ℝ) = fun _ ↦ 0 := rfl
-  have hcomp : (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯).comp
-      (ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) = ContMDiffMap.const p := rfl
-  have h := cov.acceleration_comp (ContMDiffMap.const p : C^1⟮𝓘(ℝ), ℝ; I, M⟯)
-    (ContMDiffMap.const (0 : ℝ) : C^1⟮𝓘(ℝ), ℝ; 𝓘(ℝ), ℝ⟯) (t := t) contMDiffAt_const
-    (by rw [hc, deriv_const']; exact differentiableAt_const _)
-  rw [hcomp, hc, deriv_const', deriv_const'] at h
-  rw [h, zero_smul, add_zero]
-  exact smul_eq_zero_of_left (by simp) _
 
 end
 

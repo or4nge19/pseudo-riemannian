@@ -49,6 +49,8 @@ Lemma 5.9).
   the initial velocity of every geodesic segment in `U`.
 * `CovariantDerivative.eventually_forall_maximalGeodesic_mem`: geodesic segments near an interior
   one stay in every open set containing it.
+* `CovariantDerivative.sigmaCompactSpace` gives σ-compactness in the boundaryless,
+  preconnected case.
 
 ## Implementation notes
 
@@ -803,6 +805,69 @@ theorem nhds_basis_isConvexOpen [ContMDiffCovariantDerivative cov 1] {p : M}
     mem_of_superset (hU.isOpen.mem_nhds hpU) hUW⟩⟩
   obtain ⟨U, hUW, hpU, hU⟩ := cov.exists_isConvexOpen_subset hp hW
   exact ⟨U, ⟨hpU, hU⟩, hUW⟩
+
+variable (cov) in
+/-- A finite-dimensional preconnected Hausdorff manifold without boundary carrying a
+`C¹` affine connection is σ-compact.
+
+Starting at one point, repeatedly take a countable dense sample of the exponential
+domain at every point reached. In a convex open set, the exponential from any
+point reaches every other point. Thus the closure of the sample is open and
+hence the whole manifold. One more exponential step covers it by countably many
+σ-compact images. -/
+theorem sigmaCompactSpace [ContMDiffCovariantDerivative cov 1] [BoundarylessManifold I M]
+    [PreconnectedSpace M] : SigmaCompactSpace M := by
+  rcases isEmpty_or_nonempty M with h | h
+  · infer_instance
+  obtain ⟨p⟩ := h
+  let F (x : M) : cov.expDomainAt x → M := fun v ↦ cov.expAt x v
+  have hc (x : M) : Continuous (F x) :=
+    cov.continuousOn_exp.comp_continuous
+      ((FiberBundle.continuous_totalSpaceMk E (TangentSpace I) x).comp continuous_subtype_val)
+      fun v ↦ v.property
+  have hreach (x : M) : ∃ U ∈ 𝓝 x, ∀ y ∈ U, U ⊆ range (F y) := by
+    obtain ⟨U, -, hx, hU⟩ := cov.exists_isConvexOpen_subset
+      BoundarylessManifold.isInteriorPoint (univ_mem : univ ∈ 𝓝 x)
+    refine ⟨U, hU.isOpen.mem_nhds hx, fun y hy z hz ↦ ?_⟩
+    have h : (y, z) ∈ U ×ˢ U := ⟨hy, hz⟩
+    exact ⟨⟨(cov.displacement U (y, z)).2, hU.displacement_mem_expDomain h⟩,
+      hU.exp_displacement h⟩
+  have (x : M) : SecondCountableTopology (TangentSpace I x) :=
+    inferInstanceAs (SecondCountableTopology E)
+  have (x : M) : LocallyCompactSpace (TangentSpace I x) :=
+    inferInstanceAs (LocallyCompactSpace E)
+  choose D hD hd using fun x : M ↦ TopologicalSpace.exists_countable_dense (cov.expDomainAt x)
+  let step (A : Set M) := ⋃ x ∈ A, F x '' D x
+  let S (n : ℕ) := step^[n] {p}
+  let A := ⋃ n, S n
+  have hA : A.Countable := by
+    apply countable_iUnion
+    intro n
+    induction n with
+    | zero => exact countable_singleton _
+    | succ n ih =>
+      simp only [S, iterate_succ_apply']
+      exact ih.biUnion fun x _ ↦ (hD x).image _
+  have hcl : (⋃ y ∈ A, range (F y)) ⊆ closure A := by
+    refine iUnion₂_subset fun y hy ↦ ((hc y).range_subset_closure_image_dense (hd y)).trans ?_
+    obtain ⟨n, hn⟩ := mem_iUnion.mp hy
+    refine closure_mono fun z hz ↦ mem_iUnion.mpr ⟨n + 1, ?_⟩
+    simp only [S, iterate_succ_apply']
+    exact mem_iUnion₂.mpr ⟨y, hn, hz⟩
+  have hopen : ∀ x ∈ closure A, (⋃ y ∈ A, range (F y)) ∈ 𝓝 x := by
+    intro x hx
+    obtain ⟨U, hu, hr⟩ := hreach x
+    obtain ⟨y, hy, hy'⟩ := mem_closure_iff_nhds.mp hx U hu
+    exact mem_of_superset hu ((hr y hy).trans (fun _ hz ↦ mem_iUnion₂.mpr ⟨y, hy', hz⟩))
+  have hclosed : IsClopen (closure A) :=
+    ⟨isClosed_closure, isOpen_iff_mem_nhds.mpr fun x hx ↦ mem_of_superset (hopen x hx) hcl⟩
+  have he := hclosed.eq_univ ⟨p, subset_closure (mem_iUnion.mpr ⟨0, mem_singleton p⟩)⟩
+  have hall : (⋃ y ∈ A, range (F y)) = univ :=
+    eq_univ_of_forall fun x ↦ mem_of_mem_nhds (hopen x (he.symm ▸ mem_univ x))
+  rw [← isSigmaCompact_univ_iff, ← hall]
+  refine isSigmaCompact_biUnion hA fun y _ ↦ ?_
+  have : LocallyCompactSpace (cov.expDomainAt y) := (cov.isOpen_expDomainAt y).locallyCompactSpace
+  exact isSigmaCompact_range (hc y)
 
 end
 

@@ -7,6 +7,9 @@ Authors: Heather Macbeth, Patrick Massot, Michael Rothgang, Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
@@ -124,6 +127,51 @@ theorem velocity_comp_left {φ : M → M'} {γ : 𝕜 → M} {t : 𝕜}
   rw [mfderiv_comp t hφ hγ]
   rfl
 
+/-- Every tangent vector at an interior point is the velocity of a curve as
+regular as the atlas there. A straight line in the model suffices. -/
+theorem ModelWithCorners.IsInteriorPoint.exists_curve_velocity
+    {n : ℕ∞ω} [IsManifold I n M] {p : M}
+    (hp : I.IsInteriorPoint p) (hn : 1 ≤ n) (v : TangentSpace I p) :
+    ∃ c : 𝕜 → M, ContMDiffAt 𝓘(𝕜) I n c 0 ∧ velocity I c 0 = ⟨p, v⟩ := by
+  have : IsManifold I 1 M := IsManifold.of_le hn
+  let φ := extChartAt I p
+  let e := trivializationAt E (TangentSpace I) p
+  let u := e.continuousLinearMapAt 𝕜 p v
+  let f (r : 𝕜) := φ p + r • u
+  have hf : ContDiff 𝕜 n f := by unfold f; fun_prop
+  have hf₀ : f 0 = φ p := by simp [f]
+  let c := φ.symm ∘ f
+  have ht : φ.target ∈ 𝓝 (f 0) := by
+    rw [hf₀]
+    exact mem_interior_iff_mem_nhds.mp (I.isInteriorPoint_iff.mp hp)
+  have hc : ContMDiffAt 𝓘(𝕜) I n c 0 :=
+    ((contMDiffOn_extChartAt_symm (I := I) (n := n) p).contMDiffAt ht).comp 0
+      (contMDiffAt_iff_contDiffAt.mpr hf.contDiffAt)
+  have hx : c 0 = p := by
+    unfold c
+    rw [Function.comp_apply, hf₀, φ.left_inv]
+    exact mem_extChartAt_source p
+  have heq : φ ∘ c =ᶠ[𝓝 0] f := by
+    filter_upwards [hf.continuous.continuousAt.preimage_mem_nhds ht] with r hr
+    exact φ.right_inv hr
+  have hd : deriv (φ ∘ c) 0 = u := by
+    rw [heq.deriv_eq]
+    simpa only [one_smul] using! (((hasDerivAt_id' (0 : 𝕜)).smul_const u).const_add (φ p)).deriv
+  have hm : c 0 ∈ (chartAt H p).source := hx.symm ▸ mem_chart_source H p
+  have hv : e.continuousLinearMapAt 𝕜 (c 0) (velocity I c 0).2 = u := by
+    unfold e
+    rw [TangentBundle.continuousLinearMapAt_trivializationAt hm]
+    have h := velocity_comp_left (mdifferentiableAt_extChartAt (I := I) hm)
+      (hc.mdifferentiableAt (zero_lt_one.trans_le hn).ne')
+    rw [velocity_model_space] at h
+    exact h.symm.trans hd
+  have hk : (velocity I c 0).2 = e.symmL 𝕜 (c 0) u :=
+    (Trivialization.symmL_continuousLinearMapAt e (by simpa [e] using hm) _).symm.trans
+      (congrArg (e.symmL 𝕜 (c 0)) hv)
+  have hv' : velocity I c 0 = ⟨c 0, e.symmL 𝕜 (c 0) u⟩ := TotalSpace.mk_inj.mpr hk
+  refine ⟨c, hc, hv'.trans ?_⟩
+  rw [hx, Trivialization.symmL_continuousLinearMapAt e (by simp [e])]
+
 variable (I) in
 /-- The tangent lift of a curve within a parameter set `s`, with the derivative within `s` as fibre
 component. -/
@@ -180,6 +228,24 @@ theorem mfderivWithin_zero_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : �
 theorem velocityWithin_of_not_accPt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜} (h : ¬AccPt t (𝓟 s)) :
     velocityWithin I γ s t = ⟨γ t, 0⟩ := by
   simp only [velocityWithin, mfderivWithin_zero_of_not_accPt h, zero_apply]
+
+/-- A nonzero velocity within a set requires accumulating parameters. -/
+theorem accPt_of_velocityWithin_ne_zero {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    (h : (velocityWithin I γ s t).2 ≠ 0) : AccPt t (𝓟 s) := by
+  by_contra hn
+  rw [velocityWithin_of_not_accPt hn] at h
+  exact h rfl
+
+/-- A nonzero velocity within a closed interval forces the interval to be nondegenerate. -/
+theorem lt_of_velocityWithin_Icc_eq [PartialOrder 𝕜] {γ : 𝕜 → M} {a b t : 𝕜}
+    {v : TangentBundle I M} (h : velocityWithin I γ (Set.Icc a b) t = v) (hv : v.2 ≠ 0) :
+    a < b := by
+  subst v
+  by_contra hn
+  have hf : (Set.Icc a b).Finite := (Set.finite_singleton a).subset fun x hx ↦ by
+    exact Set.mem_singleton_iff.mpr (le_antisymm
+      (hx.2.trans ((hx.1.trans hx.2).eq_or_lt.resolve_right hn).ge) hx.1)
+  exact (Set.Infinite.of_accPt (accPt_of_velocityWithin_ne_zero hv)) hf
 
 /-- In a model vector space, the velocity within `s` is the derivative within `s`. -/
 theorem velocityWithin_model_space (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) :
@@ -246,6 +312,15 @@ zero. -/
 theorem velocityWithin_of_not_mdifferentiableWithinAt {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
     (h : ¬MDifferentiableWithinAt 𝓘(𝕜) I γ s t) : velocityWithin I γ s t = ⟨γ t, 0⟩ := by
   simp only [velocityWithin, mfderivWithin_zero_of_not_mdifferentiableWithinAt h, zero_apply]
+
+/-- Nonzero velocity within a set forces differentiability within it. -/
+theorem mdifferentiableWithinAt_of_velocityWithin_eq {γ : 𝕜 → M} {s : Set 𝕜} {t : 𝕜}
+    {v : TangentBundle I M} (h : velocityWithin I γ s t = v) (hv : v.2 ≠ 0) :
+    MDifferentiableWithinAt 𝓘(𝕜) I γ s t := by
+  subst v
+  by_contra hn
+  rw [velocityWithin_of_not_mdifferentiableWithinAt hn] at hv
+  exact hv rfl
 
 /-- **Reparametrization within parameter sets**: for `φ` mapping `s` into `u`, the velocity within
 `s` of `γ ∘ φ` is the derivative within `s` of `φ` times the velocity within `u` of `γ`, at every
