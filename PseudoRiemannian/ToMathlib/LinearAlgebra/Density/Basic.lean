@@ -785,7 +785,7 @@ theorem ofTwisted_eq (η : Orientation K V ι → V [⋀^ι]→ₗ[K] W) (hη : 
     rw [hη, sub_neg_eq_add, ← two_smul K, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
   have hcard : Fintype.card ι = finrank K V := (finrank_eq_card_basis h.some).symm
   have : FiniteDimensional K V := Module.Finite.of_basis h.some
-  rw [ofTwisted, dite_eq_left h, hη']
+  rw [ofTwisted, dite_eq_left h, one_add_one_eq_two, hη']
   rcases o.eq_or_eq_neg h.some.orientation hcard with ho | ho
   · rw [ho]
   · rw [ho, hη, ofOrientation_neg_neg]

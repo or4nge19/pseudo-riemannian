@@ -94,15 +94,17 @@ statements from the library. [`comparator.json`](comparator.json) lists just the
 
 * `levi_civita` gives existence, regularity and uniqueness on differentiable germs for a Cⁿ⁺¹
   metric on a Cⁿ⁺² manifold with corners.
-* `einstein_equation` identifies G + Λg = κT for every C¹ Levi-Civita connection with the
-  equation of the metric.
+* `einstein_conservation` proves div G = 0 for every C² Levi-Civita connection and div T = 0
+  for every solution with nonzero coupling. Testing the current identity on differentiable
+  vector fields detects all components of the divergence.
 * `einstein_hilbert` equates stationarity of the relative Einstein–Hilbert action plus 2κ times
   a matter action with G + Λg = κT.
-* `stokes` gives all three parts of Bourbaki 11.3.4 for twisted forms. The integral of dη is
-  independent of the set between the interior and the domain, local polyhedrality along the
-  support gives boundary integrability, and integrability gives the boundary formula.
-* `orientable_iff_volume_form` characterizes orientability by a nowhere-vanishing smooth top form
-  on a Hausdorff σ-compact smooth manifold with corners.
+* `stokes` gives all three parts of Bourbaki 11.3.4 for twisted forms using intrinsic densities
+  on both manifolds. The integral of dη is independent of the set between the interior and
+  the domain. Local polyhedrality along the support gives boundary integrability, and
+  integrability gives the boundary formula.
+* `orientable_iff_volume_form` equates orientability of the tangent bundle with existence of
+  a nowhere-vanishing smooth top form on a Hausdorff σ-compact smooth manifold with corners.
 * `index_locally_constant` gives local constancy of the negative index of a continuous metric
   on a real vector bundle over any base.
 

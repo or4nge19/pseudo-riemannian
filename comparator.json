@@ -3,7 +3,7 @@
   "solution_module": "Solution",
   "theorem_names": [
     "levi_civita",
-    "einstein_equation",
+    "einstein_conservation",
     "einstein_hilbert",
     "stokes",
     "orientable_iff_volume_form",

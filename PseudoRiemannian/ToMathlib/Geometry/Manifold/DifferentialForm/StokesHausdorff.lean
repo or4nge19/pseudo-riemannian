@@ -85,6 +85,51 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {k : ℕ}
   [Fact (finrank ℝ E = k + 1)] [Fact (finrank ℝ E₀ = k)]
 
+omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace E₀] [BorelSpace E₀]
+  [IsManifold I 1 M] [IsManifold I₀ 1 M₀] in
+/-- At a regular boundary point an outward-first reading of a twisted form gives the
+intrinsic pullback density in every orientation. Outside the support both readings vanish. -/
+theorem DifferentialForm.ofTwisted_pullback_eq_of_outward
+    {A K : Set M} {f : M₀ → M} {y : M₀}
+    {η : Π x : M, Orientation ℝ E (Fin (k + 1)) → TangentSpace I x [⋀^Fin k]→L[ℝ] Trivial M W x}
+    (hodd : ∀ o, η (f y) (-o) = -η (f y) o) (hηK : f y ∉ K → η (f y) = 0)
+    (hfr : f y ∈ K → f y ∈ Manifold.regularBoundary I 1 A)
+    {ĩ : Orientation ℝ E₀ (Fin k) → Orientation ℝ E (Fin (k + 1))}
+    (hdir : f y ∈ K → ∀ ξ (u : E) (w : Fin k → E₀),
+      (∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), extChartAt I (f y) (f y) + t • v ∉
+        extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
+      ξ.frameSign w = (ĩ ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
+    (o : Orientation ℝ E₀ (Fin k)) :
+    Module.Density.ofTwisted (V := TangentSpace I₀ y) (W := W)
+        (fun ξ ↦ (DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ ξ)) y).toAlternatingMap) =
+      Module.Density.ofOrientation o
+        (DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ o)) y).toAlternatingMap := by
+  let τ (ζ : Orientation ℝ E₀ (Fin k)) := DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ ζ)) y
+  refine Module.Density.ofTwisted_eq (V := E₀) (W := W)
+    (fun ζ ↦ (τ ζ).toAlternatingMap) (fun ζ ↦ ?_) o
+  apply AlternatingMap.ext
+  intro b
+  by_cases h : f y ∈ K
+  · obtain ⟨l, hl, hlout⟩ := Manifold.exists_outward_of_mem_regularBoundary I (hfr h)
+    obtain ⟨v, hv⟩ := DFunLike.ne_iff.1 hl
+    let u := (l v)⁻¹ • v
+    have hu := hlout u (by
+      unfold u
+      rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hv]
+      exact one_pos)
+    have hneg : ĩ (-ζ) = -ĩ ζ := by
+      refine ((ĩ (-ζ)).eq_or_eq_neg (ĩ ζ)
+        ((Fintype.card_fin _).trans (Fact.out : finrank ℝ E = k + 1).symm)).resolve_left ?_
+      intro hsame
+      let e := finBasisOfFinrankEq ℝ E₀ (Fact.out : finrank ℝ E₀ = k)
+      have hsign := hdir h (-ζ) u e hu
+      rw [Orientation.frameSign_neg, hsame, ← hdir h ζ u e hu] at hsign
+      exact ζ.frameSign_ne_zero e (by linarith)
+    exact DFunLike.congr_fun ((congrArg (η (f y)) hneg).trans (hodd (ĩ ζ)))
+      (fun i ↦ mfderiv I₀ I f y (b i))
+  · simp [τ, DifferentialForm.pullback_apply, hηK h]
+    exact (neg_zero : -(0 : W) = 0).symm
+
 /-- **The boundary side of the Stokes formula is integrable** (Bourbaki, *Variétés* 11.3.4),
 with `T2Space` asked only of an open `U ⊇ A ∩ K`. -/
 theorem DifferentialForm.densityIntegrable_pullback_of_regularBoundary
@@ -245,41 +290,14 @@ theorem DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityInt
   let ξ := (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)).orientation
   let o₀ : M₀ → Orientation ℝ E₀ (Fin k) := fun _ ↦
     (finBasisOfFinrankEq ℝ E₀ (Fact.out : finrank ℝ E₀ = k)).orientation
-  let τ (y : M₀) (ζ : Orientation ℝ E₀ (Fin k)) :=
-    DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y ζ)) y
-  let ρ := fun y : M₀ ↦ Module.Density.ofTwisted (V := TangentSpace I₀ y) (W := W)
-    fun ζ ↦ (τ y ζ).toAlternatingMap
-  let ρ' := DifferentialForm.orientedDensity I₀ o₀ (fun y ↦ τ y (o₀ y))
   obtain ⟨N, hN, hdir⟩ := hout
-  have he : ∀ y ∉ N, ρ y = ρ' y := by
-    intro y hy
-    refine Module.Density.ofTwisted_eq (V := E₀) (W := W)
-      (fun ζ ↦ (τ y ζ).toAlternatingMap) (fun ζ ↦ ?_) (o₀ y)
-    apply AlternatingMap.ext
-    intro b
-    by_cases h : f y ∈ K
-    · obtain ⟨l, hl, hlout⟩ := Manifold.exists_outward_of_mem_regularBoundary I (hfr y h)
-      obtain ⟨v, hv⟩ := DFunLike.ne_iff.1 hl
-      let u := (l v)⁻¹ • v
-      have hu := hlout u (by
-        unfold u
-        rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hv]
-        exact one_pos)
-      have hneg : ĩ y (-ζ) = -ĩ y ζ := by
-        refine ((ĩ y (-ζ)).eq_or_eq_neg (ĩ y ζ)
-          ((Fintype.card_fin _).trans (Fact.out : finrank ℝ E = k + 1).symm)).resolve_left ?_
-        intro hsame
-        let e := finBasisOfFinrankEq ℝ E₀ (Fact.out : finrank ℝ E₀ = k)
-        have hsign := hdir y h hy (-ζ) u e hu
-        rw [Orientation.frameSign_neg, hsame, ← hdir y h hy ζ u e hu] at hsign
-        exact ζ.frameSign_ne_zero e (by linarith)
-      exact DFunLike.congr_fun ((congrArg (η (f y)) hneg).trans (hodd (f y) (ĩ y ζ)))
-        (fun i ↦ mfderiv I₀ I f y (b i))
-    · simp [τ, DifferentialForm.pullback_apply, hηK _ h]
-      exact (neg_zero : -(0 : W) = 0).symm
+  have he (y : M₀) (hy : y ∉ N) :=
+    DifferentialForm.ofTwisted_pullback_eq_of_outward I (f := f) (y := y) (hodd _) (hηK _)
+      (hfr y) (fun h ↦ hdir y h hy) (o₀ y)
   refine Eq.trans ?_ ((DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback
     I hK hodd hηK hA hc hZ hη hU hUD hf hfi hfr hcov (ĩ := ĩ) ⟨N, hN, hdir⟩ (fun _ ↦ ξ) o₀
-    (hbi.congr I₀ hN he)).trans (Manifold.densityIntegral_congr I₀ hN he).symm)
+    (hbi.congr I₀ hN he)).trans
+      (Manifold.densityIntegral_congr I₀ hN he).symm)
   refine congrArg (Manifold.densityIntegral I) (funext fun x ↦ ?_)
   rw [DifferentialForm.orientedDensity_eq_ofOrientation]
   by_cases hx : x ∈ A

@@ -107,14 +107,15 @@ of the bundle of bilinear forms. No positivity or constant signature is assumed.
   where `Y` is differentiable. This last qualification matters. Mathlib's `CovariantDerivative`
   prescribes no value on other germs. In particular `n = 0` needs only a `C¹` metric, while the
   usual smooth version starts with a smooth metric of constant index on a boundaryless manifold.
-* **`einstein_equation`** (O'Neill 12.1 and 12.3). Put `G = Ric - (scal / 2) g`.
-  `PseudoRiemannian.SatisfiesEinstein I M Λ κ T` reads `G + Λ g = κ T` on the Koszul connection.
-  The equation is equivalent to the pointwise tensor equality for any `C¹` Levi-Civita
-  connection. Here `M` is Hausdorff and `C²` with a `C²` tangent bundle, `g` is `C¹`, and the
-  Koszul connection is `C¹`. The preceding theorem supplies this regularity for a `C²` metric on
-  a `C³` manifold. The equation makes sense in every dimension and signature for arbitrary
-  bilinear fields `T`. It includes the spacetime convention `Λ = 0`, `κ = 8π` in dimension four.
-  It asserts independence of the connection and makes no existence claim for solutions.
+* **`einstein_conservation`**. On a Hausdorff `C⁴` manifold with corners and a `C²` metric of
+  any signature, the Einstein tensor `G = Ric - (scal / 2) g` of any `C²` Levi-Civita connection
+  satisfies `div G = 0`. If the Koszul connection is `C²`, every solution of
+  `G + Λ g = κ T` with `κ ≠ 0` satisfies `div T = 0`. No regularity or symmetry of `T` is assumed.
+  The current `J = (B(V, ·))♯` of a differentiable tensor `B` satisfies
+  `div J = (div B)(V) + tr_g B(∇V, ·)`. Thus testing the equality without the first term
+  on all fields differentiable at the point detects every component of `div B`. Each
+  tangent vector extends to such a field in a local trivialization. This equivalence is
+  `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_zero_iff`.
 
 ## From the action to the equation
 
@@ -159,8 +160,8 @@ images are `H^k`-null. This localizes the usual global regularity and separation
 Read the regular boundary along `f : M₀ → M` from a `C¹` manifold of dimension `k`. On `f ⁻¹' K`
 the map is injective, is `C¹` at each point and lands in the regular boundary. It covers that
 boundary in `K` up to an `H^k`-null set. The map of orientations puts an outward vector first
-almost everywhere. The signs in a twisted top form and in the oriented frame cancel, so the
-pointwise orientations used to read the two densities need no continuity.
+almost everywhere. The two densities are intrinsic. Off the exceptional set the
+outward-first rule makes the boundary pullback odd in its orientation argument.
 
 1. For every `interior A ⊆ B ⊆ A`, the density of `dη` restricted to `B` is integrable and its
    integral equals the integral over `A`.
@@ -221,13 +222,13 @@ positive or negative according to the orientation, recovering the oriented formu
 * `Manifold.densityIntegral I ρ` (Bourbaki 10.1–10.4) integrates a field of such densities using
   `Manifold.chartDensity` and the Haar measure of the model. It sums over a countable partition of
   the support up to chart-null sets (`Manifold.IsChartPartition`) and returns zero unless
-  `Manifold.DensityIntegrable I ρ` holds. `DifferentialForm.orientedDensity I o σ` assigns the
-  density `b ↦ (o x).frameSign b • σ x b` to a top form and a pointwise orientation (10.3.3).
+  `Manifold.DensityIntegrable I ρ` holds. `Module.Density.ofTwisted` reads the odd part
+  of a twisted top form against either orientation, giving the same density (10.3.3).
   `DifferentialForm.twistedExtDeriv` is the exterior derivative of a twisted form, a form-valued
   function odd in the orientation, read with the orientation carried by the sign of the chart
   transition (10.3.4).
-* `Manifold.IsOrientationOn I o U`: a pointwise orientation of the tangent spaces whose sign
-  against every chart frame is continuous on `U` (Bourbaki 10.2.3).
+* `VectorBundleOrientation` assigns each fibre an orientation locally constant when read
+  in preferred trivializations (Bourbaki 10.2.3). Here the bundle is the tangent bundle.
 * `Manifold.IsLocallyPolyhedralAt I n A x` (Bourbaki 11.3.1): a `C^n` map `M → E`, injective on a
   neighbourhood of `x` with invertible derivative at `x`, carries the germ of `A` at `x` onto the
   germ of a finite union of finite intersections of closed half-spaces of `E`.
@@ -241,8 +242,8 @@ Mathlib supplies `CovariantDerivative`, `CovariantDerivative.torsion`,
 ## Limits of this comparison
 
 Only the six theorems below are targets. In particular this comparison makes no claim about
-the contracted Bianchi identity, stress-energy conservation, the Gauss lemma, causal plainness
-or singularity theorems. A library result can enter the comparison only when all the definitions
+the Gauss lemma, causal plainness or singularity theorems.
+A library result can enter the comparison only when all the definitions
 in its statement, including their proof dependencies, reproduce in this single Mathlib file.
 
 ## References
@@ -830,16 +831,6 @@ def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
         (Fact.out : finrank ℝ E = n)).addHaar
   else 0
 
-/-- The *oriented density* of a top form `σ` against a pointwise orientation `o`: at every point
-the density `Module.Density.ofOrientation` of `σ x`, `b ↦ (o x).frameSign b • σ x b` when the
-degree is the dimension and `0` otherwise (Bourbaki, *Variétés* 10.3.3, `ξ ⊗ ω`). A twisted top
-form `η` has the density `orientedDensity o (η · (o ·))`, the same for every `o`
-(`DifferentialForm.orientedDensity_eq_of_odd`). -/
-def DifferentialForm.orientedDensity (o : M → Orientation ℝ E (Fin n))
-    (σ : Π x : M, TangentSpace I x [⋀^Fin n]→L[ℝ] Bundle.Trivial M W x) :
-    Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
-  fun x ↦ Module.Density.ofOrientation (o x) (σ x).toAlternatingMap
-
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model
 (Bourbaki, *Variétés* 10.3.4): at `x`, carry `o` to nearby points by the sign of the preferred
@@ -851,15 +842,8 @@ def DifferentialForm.twistedExtDeriv [IsManifold I 1 M] {k : ℕ}
   DifferentialForm.extDeriv I
     (fun y ↦ η y (if 0 < (tangentCoordChange I x y y).det then o else -o)) x
 
-/-- An *orientation on `U`* (Bourbaki, *Variétés* 10.2.3): a pointwise linear orientation whose
-sign against every chart frame is continuous on the chart over `U`. `U = univ` is an orientation
-of `M`. -/
-def Manifold.IsOrientationOn [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (o : M → Orientation ℝ E (Fin n)) (U : Set M) : Prop :=
-  ∀ x₀ : M, ContinuousOn (fun x ↦ (o x).frameSign (⇑(tangentCoordChange I x₀ x x) ∘
-    ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))) ((chartAt H x₀).source ∩ U)
-
 end Densities
+
 section Polyhedral
 open Set Filter Function
 open scoped Manifold Topology
@@ -2145,6 +2129,87 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 end
 
+-- From `LinearAlgebra/Density/Defs.lean`.
+
+@[expose] public section
+noncomputable section
+namespace Module.Density
+section Ordered
+variable {K V W ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [AddCommGroup V]
+  [Module K V] [AddCommGroup W] [Module K W] [Fintype ι]
+
+open Classical in
+/-- The density of a *twisted* top form (Bourbaki, *Variétés* 10.3.3), a function `η` of the
+orientation: the density of its odd part against any orientation, which does not depend on the
+orientation. For odd `η` it is `ofOrientation o (η o)` for every `o`
+(`Module.Density.ofTwisted_eq`). -/
+def ofTwisted (η : Orientation K V ι → V [⋀^ι]→ₗ[K] W) : Module.AbsDensity K V W ι :=
+  if h : Nonempty (Basis ι K V) then
+    ofOrientation h.some.orientation
+      ((1 + 1 : K)⁻¹ • (η h.some.orientation - η (-h.some.orientation)))
+  else 0
+
+end Ordered
+end Module.Density
+end
+
+-- From `Topology/VectorBundle/Orientation/Defs.lean`.
+noncomputable section Orientation
+open Bundle
+open scoped Topology
+
+variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ b, AddCommMonoid (E b)]
+  [∀ b, Module ℝ (E b)] (ι : Type*)
+
+/-- An orientation of the fibre over a point `b` of the base set of a linear trivialization `e`,
+read as an orientation of the model fibre: its transport along the linear equivalence `E b ≃ F`
+that `e` gives. -/
+def Bundle.Trivialization.mapOrientation (e : Trivialization F (π F E)) [e.IsLinear ℝ] {b : B}
+    (hb : b ∈ e.baseSet) : Orientation ℝ (E b) ι ≃ Orientation ℝ F ι :=
+  Orientation.map ι (e.linearEquivAt ℝ b hb)
+
+variable (F E) [∀ b, TopologicalSpace (E b)] [FiberBundle F E] [VectorBundle ℝ F E]
+
+/-- An *orientation* of the real vector bundle `E` with model fibre `F`, indexed by `ι` (Bourbaki,
+*Variétés* 10.2.3): an orientation of every fibre forming a continuous section of the orientation
+double cover, that is, near each point `b` the fibre orientations read in the preferred
+trivialization at `b` agree with that of the fibre over `b`. The theory takes `card ι` to be the
+rank of `F`; the base is any topological space, and for `E = TangentSpace I` it is an orientation
+of the manifold (10.2.4). -/
+structure VectorBundleOrientation where
+  /-- The orientation of the fibre over each point. -/
+  toFun : ∀ b, Orientation ℝ (E b) ι
+  /-- The fibre orientations are locally constant in the preferred trivializations. -/
+  eventually_mapOrientation_eq' : ∀ b, ∀ᶠ x in 𝓝 b,
+    ∀ hx : x ∈ (trivializationAt F E b).baseSet,
+      (trivializationAt F E b).mapOrientation ι hx (toFun x) =
+        (trivializationAt F E b).mapOrientation ι (FiberBundle.mem_baseSet_trivializationAt' b)
+          (toFun b)
+
+end Orientation
+
+end
+
+-- From `Geometry/Manifold/VectorBundle/CovariantDerivative/Divergence.lean`.
+
+public noncomputable section
+
+namespace CovariantDerivative
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+
+/-- The trace of the covariant derivative of a vector field. -/
+@[expose] def divergence (X : (x : M) → TangentSpace I x) (x : M) : 𝕜 :=
+  LinearMap.trace 𝕜 (TangentSpace I x) (cov X x).toLinearMap
+
+end CovariantDerivative
+end
+
 /-! ## The theorems -/
 
 public section Statements
@@ -2176,32 +2241,34 @@ theorem levi_civita {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fini
             cov Y x = pseudoLeviCivitaConnection I M Y x :=
   sorry
 
-/-- **Einstein's equation is an equation on the metric** (O'Neill, 12.1 and 12.3).
-`PseudoRiemannian.SatisfiesEinstein I M Λ κ T` is Einstein's equation `G + Λ g = κ T`, with
-cosmological constant `Λ`, coupling `κ` and stress-energy `T` any field of bilinear forms, read on
-the library's Levi-Civita connection `pseudoLeviCivitaConnection I M`. It is the same equation for
-the Einstein tensor `G = Ric - (scal / 2) g` of every `C¹` torsion-free metric-compatible connection
-`∇`. The metric is `C¹`, of any signature and dimension, on a Hausdorff `C²` manifold with corners
-with a `C²` tangent bundle, and its Levi-Civita connection is `C¹`, the regularity at which its
-curvature is defined; `levi_civita` provides this connection for a `C²` metric on a `C³` manifold.
-The regularity of `∇` follows from that of the metric's connection, since the two agree on
-differentiable fields; it is a hypothesis because `G_∇` is defined with it.
-O'Neill states `G = 8πT` on a spacetime, a smooth time-oriented four-dimensional Lorentz
-manifold. -/
-theorem einstein_equation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+open PseudoInnerProductSpace in
+/-- **Twice-contracted Bianchi identity and conservation of stress-energy.**
+Write `J = (B(V, ·))♯`. For a differentiable bilinear field `B`, vanishing divergence
+is equivalent to `div J = tr_g B(∇V, ·)` for every field `V` differentiable at the point.
+This holds for the Einstein tensor of every `C²` Levi-Civita connection and for the
+stress-energy of every solution with nonzero coupling. Differentiability of both tensors
+is a conclusion. Each `C¹` witness supplies the regularity used to define curvature. -/
+theorem einstein_conservation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
-    [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
     [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-    [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
-    {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    [ContMDiffCovariantDerivative cov 1] (hcov : cov.IsPseudoLeviCivitaConnection)
-    (Λ κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
-    PseudoRiemannian.SatisfiesEinstein I M Λ κ T ↔
-      ∀ x : M, cov.einsteinTensor x +
-        (Λ • PseudoInnerProductSpace.pseudoInnerSL :
-          TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) = κ • T x :=
+    [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] :
+    let conserved (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+        (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
+      ∀ x : M, MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (B y)) x ∧
+        ∀ V : Π y : M, TangentSpace I y, MDiffAt (T% V) x →
+          cov.divergence (fun y ↦ sharpL (TangentSpace I y) (B y (V y))) x =
+            LinearMap.trace ℝ (TangentSpace I x)
+              ((sharpL (TangentSpace I x)).comp ((B x).comp (cov V x))).toLinearMap
+    (∀ cov : CovariantDerivative I E (TangentSpace I : M → Type _),
+      ∀ [ContMDiffCovariantDerivative cov 2], cov.IsPseudoLeviCivitaConnection →
+        ∃ _h₁ : ContMDiffCovariantDerivative cov 1, conserved cov cov.einsteinTensor) ∧
+    (∀ [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2],
+      ∃ _h₁ : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1,
+        ∀ (Λ κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ),
+          PseudoRiemannian.SatisfiesEinstein I M Λ κ T → κ ≠ 0 →
+            conserved (pseudoLeviCivitaConnection I M) T) :=
   sorry
 
 section EinsteinHilbert
@@ -2234,7 +2301,7 @@ first variation of `Smatter` in each compactly supported symmetric `C²` directi
 Then the derivative at zero of
 `∫ ((scal_{gₛ} - 2Λ) dvol_{gₛ} - (scal_g - 2Λ) dvol_g) + 2κ Smatter(gₛ)`
 vanishes for all such variations if and only if `G + Λ g = κ T` pointwise. Here `G` is computed
-with the given Levi-Civita connection, as in `einstein_equation`. Subtraction takes place inside
+with the given Levi-Civita connection. Subtraction takes place inside
 the integral. Neither an orientation nor integrability of `scal_g` is assumed, and `κ` may be
 zero. -/
 theorem einstein_hilbert (hcov : cov.IsPseudoLeviCivitaConnection) (Λ κ : ℝ)
@@ -2289,10 +2356,10 @@ is compact; `η` is a twisted `k`-form (odd in the orientation) with values in a
 `W`, vanishing off `K` and `C¹` at the points of `A ∩ K`; an open `U ⊇ A ∩ K` is Hausdorff. The
 boundary is read along a map `f : M₀ → M` from a `k`-manifold, `C¹` at the points of `f ⁻¹' K` and
 injective on it, which lands in the regular boundary `∂A` there and covers `∂A ∩ K` up to an
-`H^k`-null set; off a null set of `M₀`, `ĩ y` sends each orientation of `T_y M₀` to the
-orientation of `T_{f y} M` obtained by putting an outward vector first. Densities are read
-against arbitrary pointwise orientations `o`, `o₀`. Write `ρ B` for the density of `dη` restricted
-to `B` and `τ` for the density of the boundary pullback. Then
+`H^k`-null set. For `y ∈ f ⁻¹' K` outside a chart-null subset of `M₀`, `ĩ y` sends each orientation
+of `T_y M₀` to the orientation of `T_{f y} M` obtained by putting an outward vector first. Write
+`ρ B` for the intrinsic density of `dη` restricted to `B` and `τ` for that of the boundary
+pullback. Then
 1. `dη` is integrable over every `B` between the interior of `A` and `A`, with the same integral;
 2. when `A` is polyhedral at every point of `A ∩ K`, the boundary side is integrable;
 3. when the boundary side is integrable, `∫_A dη = ∫_{M₀} f^* η`.
@@ -2330,14 +2397,14 @@ theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
       ∀ y, f y ∈ K → y ∉ N → ∀ ξ (u : E) (w : Fin k → E₀),
         (∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), extChartAt I (f y) (f y) + t • v ∉
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
-        ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
-    (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) :
+        ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l))) :
     let ρ : Set M → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1)) :=
-      fun B ↦ DifferentialForm.orientedDensity I o fun x ↦
-        if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0
+      fun B x ↦ if x ∈ B then
+        Module.Density.ofTwisted (V := TangentSpace I x) (W := W)
+          (fun ξ ↦ (DifferentialForm.twistedExtDeriv I η x ξ).toAlternatingMap) else 0
     let τ : Π y : M₀, Module.AbsDensity ℝ (TangentSpace I₀ y) W (Fin k) :=
-      DifferentialForm.orientedDensity I₀ o₀ fun y ↦
-        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y
+      fun y ↦ Module.Density.ofTwisted (V := TangentSpace I₀ y) (W := W) fun ξ ↦
+        (DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y ξ)) y).toAlternatingMap
     (∀ B : Set M, interior A ⊆ B → B ⊆ A →
       Manifold.DensityIntegrable I (ρ B) ∧
         Manifold.densityIntegral I (ρ B) = Manifold.densityIntegral I (ρ A)) ∧
@@ -2355,7 +2422,7 @@ theorem orientable_iff_volume_form {E : Type*} [NormedAddCommGroup E] [NormedSpa
     [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ} [T2Space M] [SigmaCompactSpace M]
     [IsManifold I ∞ M] [Fact (finrank ℝ E = n)] :
-    (∃ o : M → Orientation ℝ E (Fin n), Manifold.IsOrientationOn I o univ) ↔
+    Nonempty (VectorBundleOrientation E (TangentSpace I : M → Type _) (Fin n)) ↔
       ∃ μ : DifferentialForm (M := M) I ℝ n ∞, ∀ x, μ x ≠ 0 :=
   sorry
 

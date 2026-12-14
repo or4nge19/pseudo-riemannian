@@ -388,7 +388,7 @@ orientation. For odd `η` it is `ofOrientation o (η o)` for every `o`
 def ofTwisted (η : Orientation K V ι → V [⋀^ι]→ₗ[K] W) : Module.AbsDensity K V W ι :=
   if h : Nonempty (Basis ι K V) then
     ofOrientation h.some.orientation
-      ((2 : K)⁻¹ • (η h.some.orientation - η (-h.some.orientation)))
+      ((1 + 1 : K)⁻¹ • (η h.some.orientation - η (-h.some.orientation)))
   else 0
 
 open Classical in

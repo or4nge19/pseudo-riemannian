@@ -19,15 +19,18 @@ This file imports the library and proves the same statements using the following
   `CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection`,
   `CovariantDerivative.IsPseudoLeviCivitaConnection.contMDiffCovariantDerivative` and
   `CovariantDerivative.IsPseudoLeviCivitaConnection.uniqueness`.
-* `einstein_equation` uses `CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`.
+* `einstein_conservation` applies
+  `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_zero_iff` to
+  `CovariantDerivative.divergenceBilin_einsteinTensor` and
+  `PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero`.
+* The connection-independence lemma `einstein_equation` uses `CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`.
 * `einstein_hilbert` uses `CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_iff`
   and reads the field equation on the given connection via `einstein_equation`.
 * `stokes` combines `DifferentialForm.densityIntegrable_ite_twistedExtDeriv`,
   `Manifold.densityIntegral_ite_mem_eq_of_interior_subset`,
   `DifferentialForm.densityIntegrable_pullback_of_regularBoundary` and
-  `DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback`.
-* `orientable_iff_volume_form` identifies chartwise orientations with orientations of the
-  tangent bundle and applies `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
+  `DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityIntegral_pullback`.
+* `orientable_iff_volume_form` is `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
 * `index_locally_constant` is `Bundle.isLocallyConstant_index_of_continuous`.
 -/
 
@@ -94,6 +97,58 @@ theorem einstein_equation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   -- PROOF
   rw [hcov.einsteinTensor_eq]
   rfl
+  -- END PROOF
+
+open PseudoInnerProductSpace in
+/-- **Twice-contracted Bianchi identity and conservation of stress-energy.**
+Write `J = (B(V, ·))♯`. For a differentiable bilinear field `B`, vanishing divergence
+is equivalent to `div J = tr_g B(∇V, ·)` for every field `V` differentiable at the point.
+This holds for the Einstein tensor of every `C²` Levi-Civita connection and for the
+stress-energy of every solution with nonzero coupling. Differentiability of both tensors
+is a conclusion. Each `C¹` witness supplies the regularity used to define curvature. -/
+theorem einstein_conservation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 4 M]
+    [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+    [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] :
+    let conserved (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+        (B : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :=
+      ∀ x : M, MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (B y)) x ∧
+        ∀ V : Π y : M, TangentSpace I y, MDiffAt (T% V) x →
+          cov.divergence (fun y ↦ sharpL (TangentSpace I y) (B y (V y))) x =
+            LinearMap.trace ℝ (TangentSpace I x)
+              ((sharpL (TangentSpace I x)).comp ((B x).comp (cov V x))).toLinearMap
+    (∀ cov : CovariantDerivative I E (TangentSpace I : M → Type _),
+      ∀ [ContMDiffCovariantDerivative cov 2], cov.IsPseudoLeviCivitaConnection →
+        ∃ _h₁ : ContMDiffCovariantDerivative cov 1, conserved cov cov.einsteinTensor) ∧
+    (∀ [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 2],
+      ∃ _h₁ : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1,
+        ∀ (Λ κ : ℝ) (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ),
+          PseudoRiemannian.SatisfiesEinstein I M Λ κ T → κ ≠ 0 →
+            conserved (pseudoLeviCivitaConnection I M) T) := by
+  -- PROOF
+  intro conserved
+  constructor
+  · intro cov _ hcov
+    refine ⟨inferInstance, fun x ↦ ?_⟩
+    have hg := mdifferentiableAt_einsteinTensor (cov := cov) x
+    exact ⟨hg, (hcov.isPseudoMetricCompatible.divergenceBilin_eq_zero_iff hg).mp
+      (divergenceBilin_einsteinTensor hcov.isPseudoMetricCompatible hcov.torsion x)⟩
+  · intro _
+    refine ⟨inferInstance, fun Λ κ T he hκ x ↦ ?_⟩
+    have hg := mdifferentiableAt_einsteinTensor (cov := pseudoLeviCivitaConnection I M) x
+    have hΛ := (mdifferentiableAt_const (I := I) (c := Λ)).smul_section
+      (mdifferentiableAt_pseudoInnerSL (I := I) x)
+    have hT := (mdifferentiableAt_const (I := I) (c := κ⁻¹)).smul_section
+      (mdifferentiableAt_add_section hg hΛ)
+    have hEq : (fun _ : M ↦ κ⁻¹) • ((pseudoLeviCivitaConnection I M).einsteinTensor + (fun _ : M ↦ Λ) •
+        fun y ↦ (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) = T := by
+      funext y
+      rw [Pi.smul_apply', Pi.add_apply, Pi.smul_apply', he y, smul_smul, inv_mul_cancel₀ hκ, one_smul]
+    rw [hEq] at hT
+    exact ⟨hT, ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergenceBilin_eq_zero_iff
+      hT).mp (he.divergenceBilin_eq_zero hκ x)⟩
   -- END PROOF
 
 section EinsteinHilbert
@@ -198,10 +253,10 @@ is compact; `η` is a twisted `k`-form (odd in the orientation) with values in a
 `W`, vanishing off `K` and `C¹` at the points of `A ∩ K`; an open `U ⊇ A ∩ K` is Hausdorff. The
 boundary is read along a map `f : M₀ → M` from a `k`-manifold, `C¹` at the points of `f ⁻¹' K` and
 injective on it, which lands in the regular boundary `∂A` there and covers `∂A ∩ K` up to an
-`H^k`-null set; off a null set of `M₀`, `ĩ y` sends each orientation of `T_y M₀` to the
-orientation of `T_{f y} M` obtained by putting an outward vector first. Densities are read
-against arbitrary pointwise orientations `o`, `o₀`. Write `ρ B` for the density of `dη` restricted
-to `B` and `τ` for the density of the boundary pullback. Then
+`H^k`-null set. For `y ∈ f ⁻¹' K` outside a chart-null subset of `M₀`, `ĩ y` sends each orientation
+of `T_y M₀` to the orientation of `T_{f y} M` obtained by putting an outward vector first. Write
+`ρ B` for the intrinsic density of `dη` restricted to `B` and `τ` for that of the boundary
+pullback. Then
 1. `dη` is integrable over every `B` between the interior of `A` and `A`, with the same integral;
 2. when `A` is polyhedral at every point of `A ∩ K`, the boundary side is integrable;
 3. when the boundary side is integrable, `∫_A dη = ∫_{M₀} f^* η`.
@@ -239,14 +294,14 @@ theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
       ∀ y, f y ∈ K → y ∉ N → ∀ ξ (u : E) (w : Fin k → E₀),
         (∀ᶠ v in 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), extChartAt I (f y) (f y) + t • v ∉
           extChartAt I (f y) '' (A ∩ (extChartAt I (f y)).source)) →
-        ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l)))
-    (o : M → Orientation ℝ E (Fin (k + 1))) (o₀ : M₀ → Orientation ℝ E₀ (Fin k)) :
+        ξ.frameSign w = (ĩ y ξ).frameSign (Fin.cons u fun l ↦ mfderiv I₀ I f y (w l))) :
     let ρ : Set M → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1)) :=
-      fun B ↦ DifferentialForm.orientedDensity I o fun x ↦
-        if x ∈ B then DifferentialForm.twistedExtDeriv I η x (o x) else 0
+      fun B x ↦ if x ∈ B then
+        Module.Density.ofTwisted (V := TangentSpace I x) (W := W)
+          (fun ξ ↦ (DifferentialForm.twistedExtDeriv I η x ξ).toAlternatingMap) else 0
     let τ : Π y : M₀, Module.AbsDensity ℝ (TangentSpace I₀ y) W (Fin k) :=
-      DifferentialForm.orientedDensity I₀ o₀ fun y ↦
-        DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y
+      fun y ↦ Module.Density.ofTwisted (V := TangentSpace I₀ y) (W := W) fun ξ ↦
+        (DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y ξ)) y).toAlternatingMap
     (∀ B : Set M, interior A ⊆ B → B ⊆ A →
       Manifold.DensityIntegrable I (ρ B) ∧
         Manifold.densityIntegral I (ρ B) = Manifold.densityIntegral I (ρ A)) ∧
@@ -259,28 +314,40 @@ theorem stokes {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
   have hZ' : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0 :=
     fun x₀ ↦ Measure.addHaar_eq_zero_of_hausdorffMeasure_eq_zero _
       (by rw [(Fact.out : finrank ℝ E = k + 1)]; push_cast; linarith) (hZ x₀)
-  have htw : ∀ x ∉ K, ∀ o' : Orientation ℝ E (Fin (k + 1)),
-      DifferentialForm.twistedExtDeriv I η x o' = 0 := fun x hx o' ↦
-    (DifferentialForm.extDeriv_congr_of_eventuallyEq I
-      (σ := fun y ↦ η y (if 0 < (tangentCoordChange I x y y).det then o' else -o'))
-      (τ := (0 : ℝ) • fun y ↦ η y (if 0 < (tangentCoordChange I x y y).det then o' else -o'))
-      (Filter.mem_of_superset (hK.isOpen_compl.mem_nhds hx) fun y hy ↦ by simp [hηK y hy])).trans
-      ((DifferentialForm.extDeriv_smul I 0 _ x).trans (zero_smul ℝ _))
+  let o : M → Orientation ℝ E (Fin (k + 1)) := fun _ ↦
+    (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = k + 1)).orientation
   let δ := DifferentialForm.orientedDensity I o fun x ↦
     DifferentialForm.twistedExtDeriv I η x (o x)
-  have hδ : ∀ x ∉ K, δ x = 0 := fun x hx ↦
-    Module.Density.ext fun b ↦ by simp [δ, DifferentialForm.orientedDensity_apply, htw x hx]
-  have hite (S : Set M) : ρ S = fun x ↦ if x ∈ S then δ x else 0 :=
-    funext fun x ↦ by
-      by_cases hx : x ∈ S <;> ext b <;> simp [ρ, δ, DifferentialForm.orientedDensity_apply, hx]
-  refine ⟨fun B hB hBA ↦ ⟨DifferentialForm.densityIntegrable_ite_twistedExtDeriv I hK hodd hηK hA
-      hc hZ' hη hB hBA o, ?_⟩, fun hA' ↦
-      DifferentialForm.densityIntegrable_pullback_of_regularBoundary I hodd hηK hA' hc hη hU hUD hf
-        hfi hfr hout o₀, fun hbi ↦
-      DifferentialForm.densityIntegral_twistedExtDeriv_eq_densityIntegral_pullback I hK hodd hηK hA
-        hc hZ hη hU hUD hf hfi hfr hcov hout o o₀ hbi⟩
-  rw [hite, hite]
-  exact Manifold.densityIntegral_ite_mem_eq_of_interior_subset I hδ hA hZ' hB hBA
+  have he := DifferentialForm.ofTwisted_eq_orientedDensity I
+    (DifferentialForm.twistedExtDeriv_neg I hodd) o
+  have hite (S : Set M) : ρ S = fun x ↦ if x ∈ S then δ x else 0 := by
+    funext x
+    exact congrArg (fun d ↦ if x ∈ S then d else 0) (congrFun he x)
+  refine ⟨fun B hB hBA ↦ ?_, fun hA' ↦ ?_,
+    DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityIntegral_pullback
+      I hK hodd hηK hA hc hZ hη hU hUD hf hfi hfr hcov hout⟩
+  · rw [hite, hite]
+    constructor
+    · convert DifferentialForm.densityIntegrable_ite_twistedExtDeriv I hK hodd hηK hA
+        hc hZ' hη hB hBA o using 1
+      funext x
+      by_cases hx : x ∈ B <;> ext b <;> simp [δ, DifferentialForm.orientedDensity_apply, hx]
+    · have hδ : ∀ x ∉ K, δ x = 0 := by
+        intro x hx
+        have htw : DifferentialForm.twistedExtDeriv I η x (o x) = 0 :=
+          DifferentialForm.extDeriv_apply_eq_zero_of_forall_mem I hK.isOpen_compl
+            (fun y hy ↦ congrFun (hηK y hy) _) hx
+        exact Module.Density.ext fun b ↦ by
+          simp [δ, DifferentialForm.orientedDensity_apply, htw]
+      exact Manifold.densityIntegral_ite_mem_eq_of_interior_subset I hδ hA hZ' hB hBA
+  · let o₀ : M₀ → Orientation ℝ E₀ (Fin k) := fun _ ↦
+      (finBasisOfFinrankEq ℝ E₀ (Fact.out : finrank ℝ E₀ = k)).orientation
+    have hi := DifferentialForm.densityIntegrable_pullback_of_regularBoundary I hodd hηK hA' hc
+      hη hU hUD hf hfi hfr hout o₀
+    obtain ⟨N, hN, hdir⟩ := hout
+    exact hi.congr I₀ hN fun y hy ↦
+      (DifferentialForm.ofTwisted_pullback_eq_of_outward I (f := f) (y := y) (hodd _) (hηK _)
+        (hfr y) (fun h ↦ hdir y h hy) (o₀ y)).symm
   -- END PROOF
 
 /-- **Orientable iff a volume form exists** (Bourbaki, *Variétés* 10.2.4): a Hausdorff,
@@ -291,13 +358,10 @@ theorem orientable_iff_volume_form {E : Type*} [NormedAddCommGroup E] [NormedSpa
     [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ} [T2Space M] [SigmaCompactSpace M]
     [IsManifold I ∞ M] [Fact (finrank ℝ E = n)] :
-    (∃ o : M → Orientation ℝ E (Fin n), Manifold.IsOrientationOn I o univ) ↔
+    Nonempty (VectorBundleOrientation E (TangentSpace I : M → Type _) (Fin n)) ↔
       ∃ μ : DifferentialForm (M := M) I ℝ n ∞, ∀ x, μ x ≠ 0 :=
   -- PROOF
-  Iff.trans
-    ⟨fun ⟨_, ho⟩ ↦ ⟨ho.toVectorBundleOrientation I⟩,
-      fun ⟨o⟩ ↦ ⟨_, o.isOrientationOn_univ I⟩⟩
-    (VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero I)
+  VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero I
   -- END PROOF
 
 /-- **The index of a pseudo-Riemannian metric is locally constant** (Sylvester's law of inertia
