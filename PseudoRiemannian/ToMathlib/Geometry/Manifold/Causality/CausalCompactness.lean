@@ -310,6 +310,19 @@ theorem IsTimeFunction.isProperTimeFunction_iff_isCompact (h : C.IsTimeFunction 
   exact ⟨⟨γ u, hua, hγ.isCausalCurveOn.causalLE_of_le hu trivial hu0⟩,
     ⟨γ v, hvb, hγ.isCausalCurveOn.causalLE_of_le trivial hv h0v⟩⟩
 
+/-- A time function with Cauchy levels fails to be proper onto its image exactly when
+there is a noncompact Cauchy hypersurface. This includes the empty manifold. -/
+theorem IsTimeFunction.not_isProperTimeFunction_iff_exists_noncompact_cauchy
+    (h : C.IsTimeFunction T) (hl : C.HasCauchyLevels T) :
+    ¬ C.IsProperTimeFunction T ↔ ∃ S, C.IsCauchyHypersurface S ∧ ¬ IsCompact S := by
+  refine ⟨fun hn ↦ ?_, fun ⟨_, hs, hn⟩ ↦
+    (h.isProperTimeFunction_iff_isCompact hc ht hp hl hs).not.mpr hn⟩
+  rcases isEmpty_or_nonempty M with hem | hne
+  · exact (hn (h.isProperTimeFunction fun _ ⟨x, _⟩ ↦ isEmptyElim x)).elim
+  obtain ⟨x⟩ := hne
+  have hs := hl (T x) ⟨x, rfl⟩
+  exact ⟨_, hs, (h.isProperTimeFunction_iff_isCompact hc ht hp hl hs).not.mp hn⟩
+
 /-- For real-valued properness the image must also be closed. -/
 theorem IsTimeFunction.isProperMap_iff_isCompact_and_isClosed_range (h : C.IsTimeFunction T)
     (hl : C.HasCauchyLevels T) (hs : C.IsCauchyHypersurface S) :

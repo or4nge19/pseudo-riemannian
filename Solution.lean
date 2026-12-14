@@ -34,9 +34,9 @@ This file imports the library and proves the same statements using the following
   `DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityIntegral_pullback`.
 * `orientable_iff_volume_form` is `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
 * `index_locally_constant` is `Bundle.isLocallyConstant_index_of_continuous`.
-* `penrose` combines `PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain`,
-  `PseudoRiemannian.TimeOrientation.penrose` and
-  `PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction`.
+* `penrose` uses `PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint`
+  for both formulations. The time-function hypothesis is converted to a noncompact Cauchy
+  hypersurface by `Manifold.ConeStructure.IsTimeFunction`'s properness criterion.
 -/
 
 -- BEGIN STATEMENTS
@@ -394,12 +394,14 @@ theorem index_locally_constant {B : Type*} [TopologicalSpace B]
   Bundle.isLocallyConstant_index_of_continuous g hg hgE
   -- END PROOF
 
-open PseudoRiemannian in
+open PseudoRiemannian Manifold in
 /-- **Penrose's singularity theorem.** On a connected boundaryless Hausdorff `C³` spacetime
-with a time-oriented `C²` Lorentzian metric, null convergence and a closed future trapped
-surface force future null incompleteness if a Cauchy hypersurface is noncompact. A future
-null normal already witnesses this failure at affine time one. Incompleteness also follows
-from a continuous time function with Cauchy levels that is nonproper onto its image. -/
+with a time-oriented `C²` Lorentzian metric, suppose null convergence holds and there is a
+closed future trapped surface. A noncompact Cauchy hypersurface or a time function with Cauchy
+levels that is nonproper onto its image forces future null incompleteness. Some future null
+normal with expansion minus the surface dimension has maximal forward affine interval
+`[0,b)` with `0 < b ≤ 1`. Its tangent lift escapes every compact set. As affine time
+approaches `b`, the geodesic itself leaves the causal past of every compact set. -/
 theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
@@ -410,17 +412,39 @@ theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Finite
     [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
     [IsLorentzian I M] [BoundarylessManifold I M]
     (o : TimeOrientation I M) {ι : N → M}
-    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M) :
-    (∀ S : Set M, o.coneStructure.IsCauchyHypersurface S → ¬ IsCompact S →
-      (∃ x k, o.IsFutureNullNormal J ι x k ∧
-        (⟨ι x, k⟩ : TangentBundle I M) ∉ (pseudoLeviCivitaConnection I M).expDomain) ∧
-      ¬ o.IsFutureNullComplete) ∧
-    (∀ T : M → ℝ, o.coneStructure.IsTimeFunction T → o.coneStructure.HasCauchyLevels T →
-      ¬ o.coneStructure.IsProperTimeFunction T → ¬ o.IsFutureNullComplete) :=
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M)
+    (hglobal : (∃ S, o.coneStructure.IsCauchyHypersurface S ∧ ¬ IsCompact S) ∨
+      ∃ T, o.coneStructure.IsTimeFunction T ∧ o.coneStructure.HasCauchyLevels T ∧
+        ¬ o.coneStructure.IsProperTimeFunction T) :
+    let D := pseudoLeviCivitaConnection I M
+    let hi := hP.isSpacelikeImmersion
+    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    ¬ o.IsFutureNullComplete ∧
+      ∃ x k, o.IsFutureNullNormal J ι x k ∧
+        (hi.isIsometricImmersion one_le_two).nullExpansion D x k = -(finrank ℝ F : ℝ) ∧
+        (⟨ι x, k⟩ : TangentBundle I M) ∉ D.expDomain ∧
+        ∃ b ∈ Ioc (0 : ℝ) 1, D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 = Ico 0 b ∧
+          Tendsto (velocity I (D.maximalGeodesic ⟨ι x, k⟩)) (𝓝[<] b)
+            (cocompact (TangentBundle I M)) ∧
+          ∀ K : Set M, IsCompact K →
+            ∀ᶠ t in 𝓝[<] b, D.maximalGeodesic ⟨ι x, k⟩ t ∉ o.coneStructure.causalPast K := by
   -- PROOF
-  ⟨fun _ hS hnc ↦
-    ⟨o.exists_futureNullNormal_notMem_expDomain hS hnc hP hRic, o.penrose hS hnc hP hRic⟩,
-   fun _ ht hl hn ↦ o.penrose_of_not_isProperTimeFunction ht hl hn hP hRic⟩
+  let D := pseudoLeviCivitaConnection I M
+  have : SigmaCompactSpace M := D.sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  have hc := o.isContinuous_coneStructure.toIsProper
+  obtain ⟨S, hS, hnc⟩ := hglobal.elim id fun ⟨_, ht, hl, hn⟩ ↦
+    (ht.not_isProperTimeFunction_iff_exists_noncompact_cauchy hc.isClosedConeBundle
+      (fun y ↦ ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
+        closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoFuture y⟩⟩)
+      o.isCausallyPlain_coneStructure hl).mp hn
+  obtain ⟨x, k, hk, hθ, b, hb, he, hlim, hpast⟩ :=
+    o.exists_futureNullNormal_finite_endpoint hS hnc hP hRic
+  refine ⟨o.penrose hS hnc hP hRic, x, k, hk, hθ, ?_, b, hb, he, hlim, hpast⟩
+  intro hd
+  have h1 : (1 : ℝ) ∈ D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 := ⟨hd, zero_le_one⟩
+  rw [he] at h1
+  exact hb.2.not_gt h1.2
   -- END PROOF
 
 end Statements

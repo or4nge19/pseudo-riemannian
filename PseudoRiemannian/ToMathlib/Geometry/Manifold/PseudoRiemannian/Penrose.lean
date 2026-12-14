@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CausalCompactness
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.GeodesicEscape
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullGenerator
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
@@ -24,7 +25,11 @@ when the parameter manifold of the immersion is non-Hausdorff.
 A Cauchy hypersurface gives closedness of the causal future of the compact
 source. Projection along a timelike flow would then make the hypersurface
 compact. Thus some normalized future null normal already fails to reach
-time one. In particular the spacetime is future null incomplete
+time one. Its maximal forward interval is `[0,b)` for some `0 < b ≤ 1`. Its tangent
+lift leaves every compact set and the geodesic itself eventually leaves the causal past
+of every compact set as affine time approaches `b`
+(`PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint`).
+In particular the spacetime is future null incomplete
 (`PseudoRiemannian.TimeOrientation.penrose`).
 -/
 
@@ -199,6 +204,47 @@ theorem exists_futureNullNormal_notMem_expDomain (o : TimeOrientation I M)
     exists_normalizedFutureNullNormal_notMem_expDomain hS hnc hP hi hRic
   exact ⟨z.proj, z.2, ((mem_normalizedFutureNullNormals _ _).mp hz).1, hd⟩
 
+/-- **Quantitative Penrose theorem.** Normalize the initial expansion to minus the
+dimension of the immersed surface. Some such future null normal has a finite forward
+affine lifetime at most one. Its tangent lift escapes every compact set at that endpoint.
+The geodesic itself eventually leaves the causal past of every compact set. -/
+theorem exists_futureNullNormal_finite_endpoint (o : TimeOrientation I M)
+    (hS : o.coneStructure.IsCauchyHypersurface S) (hnc : ¬ IsCompact S)
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M) :
+    let hi := hP.isSpacelikeImmersion
+    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    ∃ x k, o.IsFutureNullNormal J ι x k ∧
+      (hi.isIsometricImmersion one_le_two).nullExpansion Dg x k = -(Module.finrank ℝ F : ℝ) ∧
+      ∃ b ∈ Ioc (0 : ℝ) 1, (Dg).geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 = Ico 0 b ∧
+        Tendsto (velocity I ((Dg).maximalGeodesic ⟨ι x, k⟩)) (𝓝[<] b)
+          (cocompact (TangentBundle I M)) ∧
+        ∀ K : Set M, IsCompact K →
+          ∀ᶠ t in 𝓝[<] b, (Dg).maximalGeodesic ⟨ι x, k⟩ t ∉ o.coneStructure.causalPast K := by
+  let hi := hP.isSpacelikeImmersion
+  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
+  obtain ⟨z, hz, hd⟩ :=
+    exists_normalizedFutureNullNormal_notMem_expDomain hS hnc hP hi hRic
+  obtain ⟨hk, hθ⟩ := (mem_normalizedFutureNullNormals _ _).mp hz
+  let v : TangentBundle I M := ⟨ι z.proj, z.2⟩
+  obtain ⟨b, hb, he, hlim⟩ :=
+    (Dg).exists_geodesicDomain_endpoint_of_notMem (v := v) zero_lt_one hd
+  refine ⟨z.proj, z.2, hk, hθ, b, hb, he, hlim, fun K hK ↦ ?_⟩
+  have : SigmaCompactSpace M := (Dg).sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  have hGH := hS.isGloballyHyperbolic o.isContinuous_coneStructure.toIsProper
+    o.isCausallyPlain_coneStructure
+  refine hGH.eventually_notMem_causalPast_of_geodesic hb.1 he ?_ hK
+  have hsub : Ico 0 b ⊆ (Dg).geodesicDomain v := he ▸ inter_subset_left
+  obtain ⟨u, hu, hub⟩ := exists_between hb.1
+  obtain ⟨hg, h0⟩ := (Dg).isGeodesicOn_maximalGeodesic v
+    ⟨0, (Dg).zero_mem_geodesicDomain v, u, hsub ⟨hu.le, hub⟩, hu.ne⟩
+  have : ContMDiffCovariantDerivative Dg 0 := (Dg).contMDiffCovariantDerivative_zero_of_one
+  exact (hg.isCausalCurveOn (o := o)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I).isPseudoMetricCompatible
+    ((Dg).ordConnected_geodesicDomain v) ((Dg).zero_mem_geodesicDomain v)
+    ((congrArg (fun w : TangentBundle I M ↦ w.2 ∈ o.coneStructure.cone w.proj) h0).mpr
+      hk.mem_cone)).mono hsub ordConnected_Ico
+
 end Incompleteness
 
 /-- **Penrose singularity theorem.** A spacetime with a noncompact Cauchy hypersurface
@@ -223,13 +269,11 @@ theorem penrose_of_not_isProperTimeFunction [PreconnectedSpace M]
     ¬ o.IsFutureNullComplete := by
   have : SigmaCompactSpace M := (Dg).sigmaCompactSpace
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
-  obtain ⟨x, -⟩ := hP.nonempty_range
-  have hs := hl _ (mem_range_self x)
   have hc := o.isContinuous_coneStructure.toIsProper
-  refine o.penrose hs (fun hk ↦ hn ?_) hP hRic
-  exact (ht.isProperTimeFunction_iff_isCompact hc.isClosedConeBundle (fun y ↦
-    ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
+  obtain ⟨_, hs, hnc⟩ := (ht.not_isProperTimeFunction_iff_exists_noncompact_cauchy
+    hc.isClosedConeBundle (fun y ↦ ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
       closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoFuture y⟩⟩)
-    o.isCausallyPlain_coneStructure hl hs).mpr hk
+    o.isCausallyPlain_coneStructure hl).mp hn
+  exact o.penrose hs hnc hP hRic
 
 end PseudoRiemannian.TimeOrientation

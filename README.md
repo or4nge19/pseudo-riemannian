@@ -85,7 +85,13 @@ The **Penrose singularity theorem** (`PseudoRiemannian.TimeOrientation.penrose`)
 null geodesic incompleteness in a connected boundaryless spacetime with a noncompact Cauchy
 hypersurface, a closed future trapped surface and null convergence. The normalized future
 null normals project properly to the parameter manifold of the immersion, which need not
-be Hausdorff. The proof finds a future null normal outside the exponential domain.
+be Hausdorff. The proof finds a future null normal whose initial expansion is minus the
+dimension of the immersed surface. Its maximal forward affine interval is [0, b) with
+0 < b ≤ 1. Its tangent lift escapes every compact set and the geodesic itself eventually
+leaves the causal past of every compact set as affine time approaches b
+(`exists_futureNullNormal_finite_endpoint`). The underlying escape lemma applies to
+families of trajectories of C¹ vector fields on Banach manifolds with corners, assuming
+tangency to the boundary (`tendsto_maximalIntegralCurve_cocompact`).
 A second formulation uses a time function with Cauchy levels that fails to be proper into
 its image (`penrose_of_not_isProperTimeFunction`).
 
@@ -138,8 +144,9 @@ statements from the library. [`comparator.json`](comparator.json) lists these se
   on a real vector bundle over any base.
 * Given null convergence and a closed future trapped surface, `penrose` proves future null
   incompleteness if there is a noncompact Cauchy hypersurface or a time function with Cauchy
-  levels that is nonproper onto its image. In the first case it also gives a future null
-  normal outside the exponential domain.
+  levels that is nonproper onto its image. In either case it gives a normalized future null
+  normal outside the exponential domain and the exact forward interval. Both position and
+  tangent lift escape compact sets at its finite endpoint.
 
 The action and Stokes's formula both integrate fields of `Module.AbsDensity`. The action takes
 a C² metric of any signature on a Hausdorff boundaryless C³ manifold of positive finite

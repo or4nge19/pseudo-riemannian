@@ -175,6 +175,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyper
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.ConeStructure
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Curve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.GeodesicEscape
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.InextendibleLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Ladder
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.LimitCurve
@@ -225,6 +226,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Real
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Bounded
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRule
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Escape
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmooth
@@ -426,6 +428,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Exponential
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.ExponentialLocal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicEscape
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicVariation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian.Function
