@@ -34,7 +34,7 @@ This file imports the library and proves the same statements using the following
   `DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityIntegral_pullback`.
 * `orientable_iff_volume_form` is `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
 * `index_locally_constant` is `Bundle.isLocallyConstant_index_of_continuous`.
-* `penrose` uses `PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint`
+* `penrose` uses `PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier`
   for both formulations. The time-function hypothesis is converted to a noncompact Cauchy
   hypersurface by `Manifold.ConeStructure.IsTimeFunction`'s properness criterion.
 -/
@@ -394,14 +394,15 @@ theorem index_locally_constant {B : Type*} [TopologicalSpace B]
   Bundle.isLocallyConstant_index_of_continuous g hg hgE
   -- END PROOF
 
-open PseudoRiemannian Manifold in
+open PseudoRiemannian Manifold PseudoInnerProductSpace in
 /-- **Penrose's singularity theorem.** On a connected boundaryless Hausdorff `C³` spacetime
-with a time-oriented `C²` Lorentzian metric, suppose null convergence holds and there is a
-closed future trapped surface. A noncompact Cauchy hypersurface or a time function with Cauchy
-levels that is nonproper onto its image forces future null incompleteness. Some future null
-normal with expansion minus the surface dimension has maximal forward affine interval
-`[0,b)` with `0 < b ≤ 1`. Its tangent lift escapes every compact set. As affine time
-approaches `b`, the geodesic itself leaves the causal past of every compact set. -/
+with a time-oriented `C²` Lorentzian metric, let a closed future trapped surface satisfy
+null convergence on the boundary of its causal future. A noncompact Cauchy hypersurface or
+a time function with Cauchy levels that is nonproper onto its image forces future null
+incompleteness. A future null normal with expansion minus the surface dimension generates
+that boundary throughout its maximal forward interval `[0,b)`, where `0 < b ≤ 1`. Its tangent
+lift escapes every compact set. As affine time approaches `b`, the geodesic itself leaves
+the causal past of every compact set. -/
 theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
@@ -412,18 +413,22 @@ theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Finite
     [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
     [IsLorentzian I M] [BoundarylessManifold I M]
     (o : TimeOrientation I M) {ι : N → M}
-    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M)
+    (hP : o.IsClosedFutureTrappedSurface J ι)
+    (hRic : ∀ y ∈ frontier (o.coneStructure.causalFuture (range ι)),
+      NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci y))
     (hglobal : (∃ S, o.coneStructure.IsCauchyHypersurface S ∧ ¬ IsCompact S) ∨
       ∃ T, o.coneStructure.IsTimeFunction T ∧ o.coneStructure.HasCauchyLevels T ∧
         ¬ o.coneStructure.IsProperTimeFunction T) :
     let D := pseudoLeviCivitaConnection I M
     let hi := hP.isSpacelikeImmersion
-    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    letI := (hi.metric (by decide)).toPseudoInnerProductSpace
     ¬ o.IsFutureNullComplete ∧
       ∃ x k, o.IsFutureNullNormal J ι x k ∧
-        (hi.isIsometricImmersion one_le_two).nullExpansion D x k = -(finrank ℝ F : ℝ) ∧
+        (hi.isIsometricImmersion (by decide)).nullExpansion D x k = -(finrank ℝ F : ℝ) ∧
         (⟨ι x, k⟩ : TangentBundle I M) ∉ D.expDomain ∧
         ∃ b ∈ Ioc (0 : ℝ) 1, D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 = Ico 0 b ∧
+          MapsTo (D.maximalGeodesic ⟨ι x, k⟩) (Ico 0 b)
+            (frontier (o.coneStructure.causalFuture (range ι))) ∧
           Tendsto (velocity I (D.maximalGeodesic ⟨ι x, k⟩)) (𝓝[<] b)
             (cocompact (TangentBundle I M)) ∧
           ∀ K : Set M, IsCompact K →
@@ -438,13 +443,15 @@ theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Finite
       (fun y ↦ ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
         closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoFuture y⟩⟩)
       o.isCausallyPlain_coneStructure hl).mp hn
-  obtain ⟨x, k, hk, hθ, b, hb, he, hlim, hpast⟩ :=
-    o.exists_futureNullNormal_finite_endpoint hS hnc hP hRic
-  refine ⟨o.penrose hS hnc hP hRic, x, k, hk, hθ, ?_, b, hb, he, hlim, hpast⟩
-  intro hd
-  have h1 : (1 : ℝ) ∈ D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 := ⟨hd, zero_le_one⟩
-  rw [he] at h1
-  exact hb.2.not_gt h1.2
+  obtain ⟨x, k, hk, hθ, b, hb, he, hfront, hlim, hpast⟩ :=
+    o.exists_futureNullNormal_generating_frontier hS hnc hP hRic
+  have hd : (⟨ι x, k⟩ : TangentBundle I M) ∉ D.expDomain := by
+    intro hm
+    have h1 : (1 : ℝ) ∈ D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 := ⟨hm, zero_le_one⟩
+    rw [he] at h1
+    exact hb.2.not_gt h1.2
+  refine ⟨fun h ↦ hd ?_, x, k, hk, hθ, hd, b, hb, he, hfront, hlim, hpast⟩
+  exact h ⟨ι x, k⟩ hk.mem_cone ⟨hk.pseudoInner_self, hk.ne_zero⟩ zero_le_one
   -- END PROOF
 
 end Statements

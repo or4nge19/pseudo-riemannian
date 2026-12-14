@@ -278,10 +278,12 @@ compact manifold without boundary in codimension two. Its null expansion, comput
 induced metric and the ambient Levi-Civita connection, is strictly negative in every future
 null normal direction. The immersion need not be injective.
 
-If all future null geodesics were complete, focusing would bound how long these normal rays
-could generate the future horismos of the surface. Its compactness would force a Cauchy
-hypersurface to be compact. Given a noncompact Cauchy hypersurface, the theorem exhibits a
-normal with expansion equal to minus the dimension of the surface. This fixes the affine scale.
+A noncompact Cauchy hypersurface forces the future horismos of the trapped surface to
+be noncompact. If every normalized future null normal entered the chronological future,
+the portions of the geodesics before entry would sweep out a compact set. Thus one normal
+generates the boundary of the causal future for its entire forward lifetime. This uses
+no curvature bound. Null convergence only on that boundary suffices for focusing.
+The initial expansion is minus the dimension of the surface, fixing the affine scale.
 The forward domain is exactly `[0,b)` for some `0 < b ≤ 1`. As time approaches `b`, the pair
 of position and velocity leaves every compact subset of the tangent bundle. The geodesic
 itself eventually leaves the causal past of every compact set. Indeed, a limiting position
@@ -3043,6 +3045,9 @@ def CausalPrec (p q : M) : Prop :=
 O'Neill's `p = q ∨ p < q` by `causalLE_iff`. -/
 def CausalLE (p q : M) : Prop := Relation.ReflTransGen C.CausalPrec p q
 
+/-- The causal future `J⁺(A)`. -/
+def causalFuture (A : Set M) : Set M := {q | ∃ p ∈ A, C.CausalLE p q}
+
 /-- The causal past `J⁻(A)`. -/
 def causalPast (A : Set M) : Set M := {p | ∃ q ∈ A, C.CausalLE p q}
 
@@ -4113,32 +4118,6 @@ this is the null energy condition. Applied to Ricci this is the null convergence
   ∀ v : V, pseudoInner ℝ v v = 0 → 0 ≤ B v v
 
 end PseudoInnerProductSpace
-namespace PseudoRiemannian
-
-open PseudoInnerProductSpace
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)] {x : M}
-
-section
-open CovariantDerivative (pseudoLeviCivitaConnection ContMDiffCovariantDerivative)
-
-variable [FiniteDimensional ℝ E]
-variable [T2Space M] [IsManifold I 2 M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-  [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
-
-variable (I M) in
-/-- The *null convergence condition* of the metric: `Ric(v, v) ≥ 0` for every null `v`, Ricci
-curvature being that of the Levi-Civita connection. -/
-@[expose] def NullConvergence : Prop :=
-  ∀ x : M, NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci x)
-
-end
-
-end PseudoRiemannian
 end
 
 -- From `Geometry/Manifold/PseudoRiemannian/Metric.lean`.
@@ -4469,7 +4448,6 @@ end
 -- From `Geometry/Manifold/PseudoRiemannian/Submanifold.lean`.
 
 public section
-attribute [local instance high] LinearOrderedAddCommMonoidWithTop.toIsOrderedAddMonoid
 open Bundle FiberBundle Filter Set VectorField PseudoInnerProductSpace
 open scoped Manifold ContDiff Topology
 
@@ -4509,7 +4487,7 @@ variable {ι : M → N}
 /-- A `C²` isometric immersion bundled as a `C¹` map, the form the pullback connection
 `D̄ = ι^* ∇̄` (`CovariantDerivative.pullback`) and the pullback bundle `ι^* TN` take. -/
 abbrev toContMDiffMap (h : IsIsometricImmersion I J 2 ι) : C^1⟮I, M; J, N⟯ :=
-  ⟨ι, h.contMDiff.of_le one_le_two⟩
+  ⟨ι, h.contMDiff.of_le (by decide)⟩
 
 /-- The isometry, read in the fibres of `ι^* TN`. -/
 theorem inner_mfderivAlong {n : ℕ∞ω} (h : IsIsometricImmersion I J n ι) (x : M)
@@ -4674,7 +4652,6 @@ end
 -- From `Geometry/Manifold/PseudoRiemannian/TrappedSurface.lean`.
 
 public section
-attribute [local instance high] LinearOrderedAddCommMonoidWithTop.toIsOrderedAddMonoid
 open Bundle Set Filter Module PseudoInnerProductSpace
 open scoped Manifold ContDiff Topology
 namespace PseudoRiemannian
@@ -4755,9 +4732,9 @@ No embedding, global normal frame, extension of the normals or achronality is re
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] (ι : N → M) : Prop :=
   Nonempty N ∧ CompactSpace N ∧ BoundarylessManifold J N ∧ finrank ℝ E = finrank ℝ F + 2 ∧
     ∃ hi : IsSpacelikeImmersion J I 2 ι,
-      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+      letI := (hi.metric (by decide)).toPseudoInnerProductSpace
       ∀ p k, o.IsFutureNullNormal J ι p k →
-        (hi.isIsometricImmersion one_le_two).nullExpansion
+        (hi.isIsometricImmersion (by decide)).nullExpansion
           (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0
 
 /-- The spacelike immersion underlying a closed future trapped surface. -/
@@ -5035,15 +5012,15 @@ theorem index_locally_constant {B : Type*} [TopologicalSpace B]
     IsLocallyConstant fun x ↦ PseudoInnerProductSpace.index (E x) :=
   sorry
 
-attribute [local instance high] LinearOrderedAddCommMonoidWithTop.toIsOrderedAddMonoid in
-open PseudoRiemannian Manifold in
+open PseudoRiemannian Manifold PseudoInnerProductSpace in
 /-- **Penrose's singularity theorem.** On a connected boundaryless Hausdorff `C³` spacetime
-with a time-oriented `C²` Lorentzian metric, suppose null convergence holds and there is a
-closed future trapped surface. A noncompact Cauchy hypersurface or a time function with Cauchy
-levels that is nonproper onto its image forces future null incompleteness. Some future null
-normal with expansion minus the surface dimension has maximal forward affine interval
-`[0,b)` with `0 < b ≤ 1`. Its tangent lift escapes every compact set. As affine time
-approaches `b`, the geodesic itself leaves the causal past of every compact set. -/
+with a time-oriented `C²` Lorentzian metric, let a closed future trapped surface satisfy
+null convergence on the boundary of its causal future. A noncompact Cauchy hypersurface or
+a time function with Cauchy levels that is nonproper onto its image forces future null
+incompleteness. A future null normal with expansion minus the surface dimension generates
+that boundary throughout its maximal forward interval `[0,b)`, where `0 < b ≤ 1`. Its tangent
+lift escapes every compact set. As affine time approaches `b`, the geodesic itself leaves
+the causal past of every compact set. -/
 theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
@@ -5054,18 +5031,22 @@ theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Finite
     [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
     [IsLorentzian I M] [BoundarylessManifold I M]
     (o : TimeOrientation I M) {ι : N → M}
-    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M)
+    (hP : o.IsClosedFutureTrappedSurface J ι)
+    (hRic : ∀ y ∈ frontier (o.coneStructure.causalFuture (range ι)),
+      NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci y))
     (hglobal : (∃ S, o.coneStructure.IsCauchyHypersurface S ∧ ¬ IsCompact S) ∨
       ∃ T, o.coneStructure.IsTimeFunction T ∧ o.coneStructure.HasCauchyLevels T ∧
         ¬ o.coneStructure.IsProperTimeFunction T) :
     let D := pseudoLeviCivitaConnection I M
     let hi := hP.isSpacelikeImmersion
-    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    letI := (hi.metric (by decide)).toPseudoInnerProductSpace
     ¬ o.IsFutureNullComplete ∧
       ∃ x k, o.IsFutureNullNormal J ι x k ∧
-        (hi.isIsometricImmersion one_le_two).nullExpansion D x k = -(finrank ℝ F : ℝ) ∧
+        (hi.isIsometricImmersion (by decide)).nullExpansion D x k = -(finrank ℝ F : ℝ) ∧
         (⟨ι x, k⟩ : TangentBundle I M) ∉ D.expDomain ∧
         ∃ b ∈ Ioc (0 : ℝ) 1, D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 = Ico 0 b ∧
+          MapsTo (D.maximalGeodesic ⟨ι x, k⟩) (Ico 0 b)
+            (frontier (o.coneStructure.causalFuture (range ι))) ∧
           Tendsto (velocity I (D.maximalGeodesic ⟨ι x, k⟩)) (𝓝[<] b)
             (cocompact (TangentBundle I M)) ∧
           ∀ K : Set M, IsCompact K →

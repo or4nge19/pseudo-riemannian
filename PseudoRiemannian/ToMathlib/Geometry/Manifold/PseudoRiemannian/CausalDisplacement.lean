@@ -121,6 +121,26 @@ variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
 
 local notation "C" => TimeOrientation.coneStructure o
 
+/-- For a metric connection the maximal geodesic of a future causal vector is
+future causal on its entire domain, even if a boundary reduces it to a point. -/
+theorem IsPseudoMetricCompatible.isCausalCurveOn_maximalGeodesic
+    (hm : cov.IsPseudoMetricCompatible) {v : TangentBundle I M}
+    (hv : v.2 ∈ (C).cone v.proj) :
+    (C).IsCausalCurveOn (cov.maximalGeodesic v) (cov.geodesicDomain v) := by
+  have h0 := cov.zero_mem_geodesicDomain v
+  rcases (cov.geodesicDomain v).subsingleton_or_nontrivial with hs | hs
+  · rw [hs.eq_singleton_of_mem h0]
+    refine ⟨ordConnected_singleton, ?_, by simp⟩
+    rintro t (rfl : t = 0)
+    refine ⟨{0}, self_mem_nhdsWithin, 0, ?_, ?_⟩
+    · exact mapsTo_singleton.mpr (mem_extChartAt_source _)
+    · rintro a (rfl : a = 0) b (rfl : b = 0)
+      simp
+  obtain ⟨hg, he⟩ := cov.isGeodesicOn_maximalGeodesic v hs
+  have : ContMDiffCovariantDerivative cov 0 := cov.contMDiffCovariantDerivative_zero_of_one
+  exact hg.isCausalCurveOn hm (cov.ordConnected_geodesicDomain v) h0
+    ((congrArg (fun w : TangentBundle I M ↦ w.2 ∈ (C).cone w.proj) he).mpr hv)
+
 /-- Future timelike initial displacement implies future timelike position vector. -/
 theorem IsNormalDomain.radialField_mem_timecone (hU : cov.IsNormalDomain p U)
     (hm : cov.IsPseudoMetricCompatible) (hq : q ∈ cov.expAt p '' U)

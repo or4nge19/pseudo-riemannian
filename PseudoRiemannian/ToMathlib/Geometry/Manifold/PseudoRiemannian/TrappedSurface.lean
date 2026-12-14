@@ -278,9 +278,9 @@ No embedding, global normal frame, extension of the normals or achronality is re
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] (ι : N → M) : Prop :=
   Nonempty N ∧ CompactSpace N ∧ BoundarylessManifold J N ∧ finrank ℝ E = finrank ℝ F + 2 ∧
     ∃ hi : IsSpacelikeImmersion J I 2 ι,
-      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+      letI := (hi.metric (by decide)).toPseudoInnerProductSpace
       ∀ p k, o.IsFutureNullNormal J ι p k →
-        (hi.isIsometricImmersion one_le_two).nullExpansion
+        (hi.isIsometricImmersion (by decide)).nullExpansion
           (CovariantDerivative.pseudoLeviCivitaConnection I M) p k < 0
 
 /-- The spacelike immersion underlying a closed future trapped surface. -/

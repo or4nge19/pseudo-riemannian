@@ -137,7 +137,7 @@ variable {ι : M → N}
 /-- A `C²` isometric immersion bundled as a `C¹` map, the form the pullback connection
 `D̄ = ι^* ∇̄` (`CovariantDerivative.pullback`) and the pullback bundle `ι^* TN` take. -/
 abbrev toContMDiffMap (h : IsIsometricImmersion I J 2 ι) : C^1⟮I, M; J, N⟯ :=
-  ⟨ι, h.contMDiff.of_le one_le_two⟩
+  ⟨ι, h.contMDiff.of_le (by decide)⟩
 
 @[simp]
 theorem coe_toContMDiffMap (h : IsIsometricImmersion I J 2 ι) : ⇑h.toContMDiffMap = ι :=

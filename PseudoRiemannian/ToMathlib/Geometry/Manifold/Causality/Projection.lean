@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Maximal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Escape
 
 /-!
 # Projection onto a Cauchy hypersurface along a timelike flow
@@ -140,19 +140,6 @@ theorem IsMIntegralCurveOn.isPiecewiseConeCurveOn [IsManifold I 1 M]
 section Maximal
 
 variable [IsManifold I 1 M] [T2Space M] [CompleteSpace E]
-
-/-- The maximal flow is defined and stays in an open set near a point of its domain: if `a` is a
-time of the curve through `x` and its value lies in an open set `P`, the same holds near `x`. -/
-theorem eventually_mem_maximalIntegralCurveDomain_and_mem (hv : CMDiff 1 (T% v))
-    (htan : Manifold.IsTangentToBoundary v) {x : M} {a : ℝ}
-    (ha : a ∈ maximalIntegralCurveDomain v x) {P : Set M} (hP : IsOpen P)
-    (hx : maximalIntegralCurve v x a ∈ P) :
-    ∀ᶠ z in 𝓝 x, a ∈ maximalIntegralCurveDomain v z ∧ maximalIntegralCurve v z a ∈ P := by
-  have h := eventually_continuousAt_maximalIntegralCurve hv htan (p := (a, x)) ha
-  have hc : Tendsto (fun z : M ↦ ((a, z) : ℝ × M)) (𝓝 x) (𝓝 (a, x)) :=
-    (continuous_const.prodMk continuous_id).tendsto x
-  exact (hc.eventually h).and
-    ((h.self_of_nhds.2.tendsto.comp hc).eventually (hP.mem_nhds hx)) |>.mono fun _ h ↦ ⟨h.1.1, h.2⟩
 
 /-- Each slice of the flow domain is open. -/
 theorem isOpen_maximalIntegralCurveDomain_of_isTangentToBoundary (hv : CMDiff 1 (T% v))

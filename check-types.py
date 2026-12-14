@@ -376,7 +376,8 @@ run_cmd do
   for root in [``PseudoRiemannian.TimeOrientation.penrose,
       ``PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction,
       ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain,
-      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint] do
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint,
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier] do
     let some (.thmInfo theoremInfo) := env.find? root | throwError "expected theorem {root}"
     let mut pending := theoremInfo.type.getUsedConstants
     let mut seen : Std.HashSet Name := {}

@@ -83,15 +83,22 @@ conditions are fibrewise predicates on bilinear forms, with the perfect-fluid cr
 
 The **Penrose singularity theorem** (`PseudoRiemannian.TimeOrientation.penrose`) gives future
 null geodesic incompleteness in a connected boundaryless spacetime with a noncompact Cauchy
-hypersurface, a closed future trapped surface and null convergence. The normalized future
-null normals project properly to the parameter manifold of the immersion, which need not
-be Hausdorff. The proof finds a future null normal whose initial expansion is minus the
-dimension of the immersed surface. Its maximal forward affine interval is [0, b) with
+hypersurface, a closed future trapped surface and null convergence.
+
+The proof first finds a future null normal that generates the boundary of the causal future
+of the surface for its whole forward lifetime. This step uses no curvature inequality. If
+every normal entered the chronological future, the points reached before entry would form a
+compact set by `isCompact_image_maximalIntegralCurve_of_forall_exit`. The normalized normals
+project properly to the parameter manifold of the immersion, which need not be Hausdorff.
+
+Null convergence **on that boundary alone** bounds the affine lifetime. With initial expansion
+minus the dimension of the immersed surface, the maximal forward interval is [0, b) with
 0 < b ≤ 1. Its tangent lift escapes every compact set and the geodesic itself eventually
 leaves the causal past of every compact set as affine time approaches b
-(`exists_futureNullNormal_finite_endpoint`). The underlying escape lemma applies to
-families of trajectories of C¹ vector fields on Banach manifolds with corners, assuming
-tangency to the boundary (`tendsto_maximalIntegralCurve_cocompact`).
+(`exists_futureNullNormal_generating_frontier`). The underlying escape lemma applies to
+families of trajectories of a C¹ vector field tangent to the boundary of a Hausdorff
+Banach manifold with corners
+(`tendsto_maximalIntegralCurve_cocompact`).
 A second formulation uses a time function with Cauchy levels that fails to be proper into
 its image (`penrose_of_not_isProperTimeFunction`).
 
@@ -142,11 +149,11 @@ statements from the library. [`comparator.json`](comparator.json) lists these se
   a nowhere-vanishing smooth top form on a Hausdorff σ-compact smooth manifold with corners.
 * `index_locally_constant` gives local constancy of the negative index of a continuous metric
   on a real vector bundle over any base.
-* Given null convergence and a closed future trapped surface, `penrose` proves future null
-  incompleteness if there is a noncompact Cauchy hypersurface or a time function with Cauchy
-  levels that is nonproper onto its image. In either case it gives a normalized future null
-  normal outside the exponential domain and the exact forward interval. Both position and
-  tangent lift escape compact sets at its finite endpoint.
+* `penrose` assumes null convergence on the boundary of the causal future of a closed
+  future trapped surface. A noncompact Cauchy hypersurface or a time function with Cauchy
+  levels nonproper onto its image implies future null incompleteness. The theorem gives a
+  normalized generator of that boundary, its exact forward interval and escape of both
+  position and tangent lift at its finite endpoint.
 
 The action and Stokes's formula both integrate fields of `Module.AbsDensity`. The action takes
 a C² metric of any signature on a Hausdorff boundaryless C³ manifold of positive finite

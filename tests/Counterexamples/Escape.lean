@@ -18,6 +18,8 @@ meta import Lean.Util.CollectAxioms
 Translation on the open ray reaches the missing end in unit time. On the closed half-line
 a transverse field can start at the boundary with no past. A smooth vector field on an
 incomplete model space can have a singleton maximal domain even without boundary.
+On the whole line translation tests closedness of the constraint, compactness of the
+initial data and the need for an exit when time is unbounded.
 -/
 
 open Filter Set Manifold
@@ -96,10 +98,102 @@ theorem closed_half_line :
   · obtain ⟨_, hx⟩ := (hasBasis_cocompact.tendsto_right_iff.mp h {0} isCompact_singleton).exists
     exact hx (maximalIntegralCurve_zero _ _)
 
+open Projection
+
+/-- On the line, unit translation through any starting point is defined for all time. -/
+theorem translation (x t : ℝ) :
+    t ∈ maximalIntegralCurveDomain dt₁ x ∧ maximalIntegralCurve dt₁ x t = x + t := by
+  have hg : IsMIntegralCurve (fun u ↦ x + u) dt₁ :=
+    fun u ↦ hasMFDerivAt_iff_hasFDerivAt.mpr ((hasDerivAt_id' u).const_add x).hasFDerivAt
+  obtain ⟨hd, he⟩ := eqOn_maximalIntegralCurve contMDiff_dt₁ isPreconnected_univ
+    (mem_univ 0) (add_zero x) (hg.isMIntegralCurveOn univ)
+  exact ⟨hd (mem_univ t), he (mem_univ t)⟩
+
+/-- Dropping closedness loses the first exit point. Even with a complete field, a
+singleton initial set and an exit at time one, the reached set is half-open. -/
+theorem open_constraint :
+    let A := Iio (1 : ℝ)
+    (∃ t ∈ maximalIntegralCurveDomain dt₁ 0, 0 ≤ t ∧ maximalIntegralCurve dt₁ 0 t ∉ A) ∧
+      ¬ IsCompact ((fun p : ℝ × ℝ ↦ maximalIntegralCurve dt₁ p.2 p.1) ''
+        {p | p ∈ Ici 0 ×ˢ ({0} : Set ℝ) ∧ p.1 ∈ maximalIntegralCurveDomain dt₁ p.2 ∧
+          MapsTo (maximalIntegralCurve dt₁ p.2) (Icc 0 p.1) A}) := by
+  have he (t : ℝ) : maximalIntegralCurve dt₁ 0 t = t := (translation 0 t).2.trans (zero_add t)
+  refine ⟨⟨1, (translation 0 1).1, zero_le_one, by rw [he]; exact lt_irrefl _⟩, fun hc ↦ ?_⟩
+  apply (zero_lt_one : (0 : ℝ) < 1).not_ge
+  refine isCompact_Ico_iff.mp (Eq.mp (congrArg IsCompact ?_) hc)
+  ext y
+  constructor
+  · rintro ⟨⟨t, x⟩, ⟨⟨ht, hx⟩, -, hs⟩, rfl⟩
+    obtain rfl : x = 0 := hx
+    exact ⟨(ht : 0 ≤ t).trans (he t).ge, hs (right_mem_Icc.mpr ht)⟩
+  · intro hy
+    refine ⟨(y, 0), ⟨⟨hy.1, rfl⟩, (translation 0 y).1, ?_⟩, he y⟩
+    intro s hs
+    rw [he]
+    exact hs.2.trans_lt hy.2
+
+/-- Every point of the closed negative half-line exits under unit translation.
+With all these points as initial data the reached set is already unbounded at time zero. -/
+theorem noncompact_initial_data :
+    let A := Iic (0 : ℝ)
+    (∀ x ∈ A, ∃ t ∈ maximalIntegralCurveDomain dt₁ x, 0 ≤ t ∧ maximalIntegralCurve dt₁ x t ∉ A) ∧
+      ¬ IsCompact ((fun p : ℝ × ℝ ↦ maximalIntegralCurve dt₁ p.2 p.1) ''
+        {p | p ∈ Ici 0 ×ˢ A ∧ p.1 ∈ maximalIntegralCurveDomain dt₁ p.2 ∧
+          MapsTo (maximalIntegralCurve dt₁ p.2) (Icc 0 p.1) A}) := by
+  refine ⟨fun x hx ↦ ⟨1 - x, (translation x _).1, sub_nonneg.mpr (hx.trans zero_le_one), ?_⟩,
+    fun hc ↦ not_bddBelow_Iic (0 : ℝ) (hc.bddBelow.mono ?_)⟩
+  · rw [(translation x _).2, add_sub_cancel, mem_Iic]
+    exact zero_lt_one.not_ge
+  intro x hx
+  refine ⟨(0, x), ⟨⟨le_rfl, hx⟩, (translation x 0).1, ?_⟩, maximalIntegralCurve_zero _ _⟩
+  intro s hs
+  rw [le_antisymm hs.2 hs.1, maximalIntegralCurve_zero]
+  exact hx
+
+/-- A closed constraint admitting a forward orbit that never exits can already
+produce an unbounded set from one initial point. -/
+theorem no_exit :
+    (∀ t : ℝ, t ∈ maximalIntegralCurveDomain dt₁ 0) ∧
+      ¬ IsCompact ((fun p : ℝ × ℝ ↦ maximalIntegralCurve dt₁ p.2 p.1) ''
+        {p | p ∈ Ici 0 ×ˢ ({0} : Set ℝ) ∧ p.1 ∈ maximalIntegralCurveDomain dt₁ p.2 ∧
+          MapsTo (maximalIntegralCurve dt₁ p.2) (Icc 0 p.1) univ}) := by
+  refine ⟨fun t ↦ (translation 0 t).1, fun hc ↦ not_bddAbove_Ici (0 : ℝ) (hc.bddAbove.mono ?_)⟩
+  intro t ht
+  exact ⟨(t, 0), ⟨⟨ht, rfl⟩, (translation 0 t).1, mapsTo_univ _ _⟩,
+    (translation 0 t).2.trans (zero_add t)⟩
+
+open CurveLength in
+/-- For translation towards the missing point of the open ray, the bounded-time
+compactness criterion fails precisely at and after the first excluded time. -/
+theorem compact_iff_before_one (T : ℝ) :
+    let x : U := ⟨0, zero_lt_one⟩
+    IsCompact ((fun p : ℝ × U ↦ maximalIntegralCurve unit p.2 p.1) ''
+      {p | p ∈ Icc 0 T ×ˢ ({x} : Set U) ∧ p.1 ∈ maximalIntegralCurveDomain unit p.2 ∧
+        MapsTo (maximalIntegralCurve unit p.2) (Icc 0 p.1) univ}) ↔ T < 1 := by
+  intro x
+  have hd : maximalIntegralCurveDomain unit x = Iio 1 := open_ray.1
+  refine (isCompact_image_maximalIntegralCurve_iff (K := {x}) (smooth_unit.of_le (by norm_num))
+    (isTangentToBoundary_of_boundaryless _) isCompact_singleton isClosed_univ T).trans ?_
+  constructor
+  · intro h
+    refine lt_of_not_ge fun ht ↦ h x rfl 1 ⟨zero_lt_one, ht⟩ ?_ (mapsTo_univ _ _)
+    rw [hd, inter_comm]
+    rfl
+  · rintro ht y (rfl : y = x) b hb he -
+    have hm : b ∈ maximalIntegralCurveDomain unit x ∩ Ici 0 := by
+      rw [hd]
+      exact ⟨hb.2.trans_lt ht, hb.1.le⟩
+    exact (he.subset hm).2.false
+
 open Lean in
 run_cmd do
   for n in [``tendsto_maximalIntegralCurve_cocompact, ``tendsto_maximalIntegralCurve_cocompact_iff,
       ``exists_maximalIntegralCurve_endpoint_of_notMem,
+      ``eventually_mem_maximalIntegralCurveDomain_and_mem,
+      ``isCompact_image_maximalIntegralCurve_iff,
+      ``isCompact_image_maximalIntegralCurve_of_forall_exit,
+      ``translation, ``open_constraint, ``noncompact_initial_data, ``no_exit,
+      ``compact_iff_before_one,
       ``CovariantDerivative.velocity_maximalGeodesic,
       ``CovariantDerivative.exists_geodesicDomain_endpoint_of_notMem,
       ``open_ray, ``incomplete_model, ``closed_half_line] do

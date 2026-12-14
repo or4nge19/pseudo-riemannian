@@ -538,6 +538,35 @@ namespace TimeOrientation
 
 variable [BoundarylessManifold I M]
 
+/-- For an expansion-normalized generator, null convergence is needed only at
+interior points of the segment that ends on the horismos. -/
+theorem affine_time_le_one_of_nonnegOnNullCone
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι)
+    {z : TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))}
+    (hz : letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+          z ∈ o.normalizedFutureNullNormals (hi.isIsometricImmersion one_le_two) Dg)
+    (hdom : b ∈ (Dg).geodesicDomain ⟨ι z.proj, z.2⟩)
+    (hq : (Dg).maximalGeodesic ⟨ι z.proj, z.2⟩ b ∈ (C).horismosFuture (range ι))
+    (hRic : ∀ t ∈ Ioo 0 b,
+      NonnegOnNullCone ((Dg).ricci ((Dg).maximalGeodesic ⟨ι z.proj, z.2⟩ t))) :
+    b ≤ 1 := by
+  by_cases hb : 0 < b
+  · let _ := hP.boundarylessManifold
+    let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
+    obtain ⟨hk, hθ⟩ := (mem_normalizedFutureNullNormals _ _).mp hz
+    obtain ⟨hg, h0⟩ := (Dg).isGeodesicOn_maximalGeodesic_Icc hb hdom
+    have hneg := hP.nullExpansion_neg hi hk
+    have hle := affine_time_le_of_horismos (hi.isIsometricImmersion one_le_two)
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
+      BoundarylessManifold.isInteriorPoint (fun _ _ ↦ BoundarylessManifold.isInteriorPoint)
+      hg hk h0 hP.finrank_eq hq hneg (fun t ht ↦ hRic t ht _ (by
+        have hT := hg.isParallelOn_velocityWithin
+        exact ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I).inner_eq_of_isParallelOn
+          ordConnected_Icc hT hT (left_mem_Icc.mpr hb.le) (Ioo_subset_Icc_self ht)).trans
+            ((pseudoInner_eq_of_tangentBundle_eq h0 h0).trans hk.pseudoInner_self)))
+    rwa [← hθ, div_self hneg.ne] at hle
+  exact (not_lt.mp hb).trans zero_le_one
+
 /-- Every expansion-normalized generator of a closed future trapped surface that
 still lies on the horismos under null convergence has affine parameter at most one. -/
 theorem affine_time_le_one_of_mem_horismosFuture
@@ -549,18 +578,7 @@ theorem affine_time_le_one_of_mem_horismosFuture
     (hdom : b ∈ (Dg).geodesicDomain ⟨ι z.proj, z.2⟩)
     (hq : (Dg).maximalGeodesic ⟨ι z.proj, z.2⟩ b ∈ (C).horismosFuture (range ι)) :
     b ≤ 1 := by
-  by_contra! ht
-  let _ : BoundarylessManifold J N := hP.boundarylessManifold
-  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
-  obtain ⟨hk, -⟩ := (mem_normalizedFutureNullNormals _ _).mp hz
-  have hb := zero_lt_one.trans ht
-  obtain ⟨hg, h0⟩ := (Dg).isGeodesicOn_maximalGeodesic_Icc hb hdom
-  obtain ⟨V, u, hV, hv0, hvb, hperp, hpos⟩ :=
-    hP.exists_submanifoldIndexForm_pos_of_one_lt hi hRic hz hdom ht
-  exact hpos.not_ge (submanifoldIndexForm_nonpos_of_horismos (hi.isIsometricImmersion one_le_two)
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
-    BoundarylessManifold.isInteriorPoint (fun _ _ ↦ BoundarylessManifold.isInteriorPoint)
-    hg hk h0 V u hV.isPiecewiseContMDiffOn hv0 hvb hperp hq)
+  exact affine_time_le_one_of_nonnegOnNullCone hP hi hz hdom hq fun _ _ ↦ hRic _
 
 end TimeOrientation
 
