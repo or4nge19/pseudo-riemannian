@@ -115,6 +115,45 @@ at the extraction revision, following the original geometry module imports.
 DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 ```
 
+## Comparator
+
+[`Challenge.lean`](Challenge.lean) imports only Mathlib and states six theorems over verbatim
+copies of the library definitions they use. [`Solution.lean`](Solution.lean) proves the same
+statements from the library. [`comparator.json`](comparator.json) lists just these six targets.
+
+* `levi_civita` gives existence, regularity and uniqueness on differentiable germs for a Cⁿ⁺¹
+  metric on a Cⁿ⁺² manifold with corners.
+* `einstein_conservation` proves div G = 0 for every C² Levi-Civita connection and div T = 0
+  for every solution with nonzero coupling. Testing the current identity on differentiable
+  vector fields detects all components of the divergence.
+* `einstein_hilbert` equates stationarity of the relative Einstein–Hilbert action plus 2κ times
+  a matter action with G + Λg = κT.
+* `stokes` gives all three parts of Bourbaki 11.3.4 for twisted forms using intrinsic densities
+  on both manifolds. The integral of dη is independent of the set between the interior and
+  the domain. Local polyhedrality along the support gives boundary integrability, and
+  integrability gives the boundary formula.
+* `orientable_iff_volume_form` equates orientability of the tangent bundle with existence of
+  a nowhere-vanishing smooth top form on a Hausdorff σ-compact smooth manifold with corners.
+* `index_locally_constant` gives local constancy of the negative index of a continuous metric
+  on a real vector bundle over any base.
+
+The action and Stokes's formula both integrate fields of `Module.AbsDensity`. The action takes
+a C² metric of any signature on a Hausdorff boundaryless C³ manifold of positive finite
+dimension. The stress tensor is continuous and symmetric and gives the first variation of the
+matter action. The gravitational densities are subtracted before integration, so compactly
+supported symmetric C² variations require neither an orientation nor integrability of the
+scalar curvature.
+
+The [comparator](https://github.com/leanprover/comparator) judge runs on Linux. The local
+check below compares theorem types and hashes of the dependencies reached from them by name.
+It checks that the proofs use only `propext`, `Quot.sound` and `Classical.choice`. The Linux
+judge performs the sandboxed comparison.
+
+```bash
+lake build Challenge Solution
+scripts/check_comparator.sh
+```
+
 ## Layout
 
 | Path | Contents |

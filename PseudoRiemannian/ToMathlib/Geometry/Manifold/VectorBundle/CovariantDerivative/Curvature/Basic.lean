@@ -131,7 +131,7 @@ theorem curvature_swap (X Y : Π x : M, TangentSpace I x) (σ : Π x : M, V x) :
   funext x
   rw [Pi.neg_apply, curvature_apply, curvature_apply, VectorField.mlieBracket_swap_apply,
     map_neg]
-  abel
+  simp only [sub_eq_add_neg, neg_add_rev, neg_neg, add_assoc, add_comm, add_left_comm]
 
 theorem curvature_swap_apply (X Y : Π x : M, TangentSpace I x) (σ : Π x : M, V x) (x : M) :
     cov.curvature X Y σ x = -cov.curvature Y X σ x := by
@@ -207,7 +207,7 @@ theorem curvature_add_right (hY : MDiffAt (T% Y) x) (hY' : MDiffAt (T% Y') x)
     cov.curvature X (Y + Y') σ x = cov.curvature X Y σ x + cov.curvature X Y' σ x := by
   rw [curvature_swap_apply, curvature_add_left cov hY hY' hσ,
     curvature_swap_apply cov Y X, curvature_swap_apply cov Y' X]
-  abel
+  simp only [neg_add_rev, neg_neg, add_comm]
 
 /-- The commutator is additive in the differentiated section on `C²` germs. -/
 theorem curvature_add_section (hσ : CMDiffAt 2 (T% σ) x) (hσ' : CMDiffAt 2 (T% σ') x)
@@ -235,7 +235,7 @@ theorem curvature_add_section (hσ : CMDiffAt 2 (T% σ) x) (hσ' : CMDiffAt 2 (T
     cov.isCovariantDerivativeOnUniv.add (hσ.mdifferentiableAt two_ne_zero)
       (hσ'.mdifferentiableAt two_ne_zero)]
   simp only [add_apply]
-  abel
+  simp only [sub_eq_add_neg, neg_add_rev, add_assoc, add_comm, add_left_comm]
 
 /-- The second derivatives of a scalar coefficient cancel by the bracket derivation identity. -/
 theorem curvature_smul_section (hf : CMDiffAt 2 f x) (hσ : CMDiffAt 2 (T% σ) x)

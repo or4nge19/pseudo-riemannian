@@ -37,6 +37,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 /-- A directional derivative of a `C²` function is differentiable along a differentiable field. -/
 theorem ContMDiffAt.mdifferentiableAt_mvfderiv (hf : CMDiffAt 2 f x)
     (hX : MDiffAt (T% X) x) : MDiffAt (fun y ↦ d% f y (X y)) x := by
+  -- Named, so that the proof does not depend on the order of Mathlib's `IsManifold` instances.
+  have : IsManifold 𝓘(𝕜, F) 1 F := instIsManifoldModelSpace
   have hf' : CMDiffAt 2 f (X x : TangentBundle I M).proj := hf
   have hT := (hf'.contMDiffAt_tangentMap (m := 1) (by norm_num)).mdifferentiableAt
     one_ne_zero

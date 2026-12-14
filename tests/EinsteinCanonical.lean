@@ -8,6 +8,8 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.DeSitterSpace
 public import tests.Kottler
+meta import Lean.Util.CollectAxioms
+meta import Lean.Elab.Command
 
 /-! # Einstein's equation of a metric
 
@@ -24,7 +26,7 @@ Levi-Civita connection. This file checks that it is non-vacuous in both directio
   (`PseudoRiemannian.not_satisfiesEinstein_vectorSpace`).
 * At `κ = 0` every field `T` is a source of a vacuum metric
   (`PseudoRiemannian.satisfiesEinstein_zero_coupling_iff`), so no conservation law follows
-  there; `SatisfiesEinstein.divergenceBilin_eq_zero` takes `κ ≠ 0`.
+  there. `not_conserved_zero_coupling` gives a smooth source with nowhere-zero divergence.
 -/
 
 public section
@@ -84,6 +86,31 @@ theorem satisfiesEinstein_vectorSpace_zero_coupling
     (T : Π x : V, TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ) :
     PseudoRiemannian.SatisfiesEinstein 𝓘(ℝ, V) V 0 0 T :=
   satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V 1)
+
+/-- For zero coupling the field `T = ℓ g` solves the equation on flat space while
+`div T = ℓ` everywhere. Even the current identity fails at every point. -/
+theorem not_conserved_zero_coupling (ℓ : V →L[ℝ] ℝ) (hℓ : ℓ ≠ 0) :
+    let T := fun x : V ↦ ℓ x • (pseudoInnerSL :
+      TangentSpace 𝓘(ℝ, V) x →L[ℝ] TangentSpace 𝓘(ℝ, V) x →L[ℝ] ℝ)
+    let cov := pseudoLeviCivitaConnection 𝓘(ℝ, V) V
+    SatisfiesEinstein 𝓘(ℝ, V) V 0 0 T ∧ ∀ x : V,
+      cov.divergenceBilin T x = ℓ ∧
+        ¬ ∀ X : Π y : V, TangentSpace 𝓘(ℝ, V) y, MDiffAt (T% X) x →
+          cov.divergence (fun y ↦ sharpL (TangentSpace 𝓘(ℝ, V) y) (T y (X y))) x =
+            metricTrace ((T x).comp (cov X x)) := by
+  intro T cov
+  refine ⟨satisfiesEinstein_vectorSpace_zero_coupling V T, fun x ↦ ?_⟩
+  have hc : cov.IsPseudoMetricCompatible :=
+    isPseudoMetricCompatible_pseudoLeviCivitaConnection 𝓘(ℝ, V)
+  have hd : MDiffAt ℓ x := ℓ.differentiableAt.mdifferentiableAt
+  have he : cov.divergenceBilin T x = ℓ := by
+    rw [show cov.divergenceBilin T x = _ from hc.divergenceBilin_smul_pseudoInnerSL hd,
+      mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv]
+    ext v
+    rfl
+  refine ⟨he, fun h ↦ ?_⟩
+  have ht := hd.smul_section (mdifferentiableAt_pseudoInnerSL (I := 𝓘(ℝ, V)) x)
+  exact hℓ (he.symm.trans ((hc.divergenceBilin_eq_zero_iff ht).mpr h))
 
 /-- **A source with `κ ≠ 0`**: flat space solves `G + g = g`, with `T = g` (vacuum energy), read
 off from its flat connection. -/
@@ -149,3 +176,13 @@ theorem einsteinTensor_deSitter_of_isPseudoLeviCivitaConnection
 end DeSitter
 
 end EinsteinCanonicalTest
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for name in #[
+    ``CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_zero_iff,
+    ``EinsteinCanonicalTest.not_conserved_zero_coupling] do
+    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+    unless extra.isEmpty do
+      throwError "{name} uses additional axioms {extra}"

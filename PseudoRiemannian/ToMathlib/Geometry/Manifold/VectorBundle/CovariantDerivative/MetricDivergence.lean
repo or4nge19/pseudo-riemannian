@@ -381,6 +381,24 @@ theorem IsPseudoMetricCompatible.divergence_sharpL (hcov : cov.IsPseudoMetricCom
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, LinearMap.add_apply,
     LinearMap.coe_mk, AddHom.coe_mk, ContinuousLinearMap.coe_coe, hl, map_add]
 
+/-- Conservation tested by currents. Testing the product rule on all differentiable fields
+recovers every component of the divergence by extending an arbitrary tangent vector. -/
+theorem IsPseudoMetricCompatible.divergenceBilin_eq_zero_iff
+    (hcov : cov.IsPseudoMetricCompatible) (hh : MDiffAt (TB% h) x) :
+    cov.divergenceBilin h x = 0 ↔
+      ∀ V : Π y : M, TangentSpace I y, MDiffAt (T% V) x →
+        cov.divergence (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y) (h y (V y))) x =
+          PseudoInnerProductSpace.metricTrace ((h x).comp (cov V x)) := by
+  constructor
+  · intro hd V hV
+    rw [hcov.divergence_sharpL hh hV, hd, zero_apply, zero_add]
+  · intro ht
+    ext v
+    have hv := mdifferentiableAt_extend I E v
+    have he := ht (extend E v) hv
+    rw [hcov.divergence_sharpL hh hv, extend_apply_self, add_eq_right] at he
+    exact he
+
 end Metric
 
 section Regularity
