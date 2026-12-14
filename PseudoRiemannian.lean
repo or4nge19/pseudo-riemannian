@@ -133,6 +133,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Quadr
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Rescale
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Signature
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.TraceReversal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Wick
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoint
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoFinrankOne
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoSum
@@ -184,6 +185,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.RiemannianLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Separation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
@@ -351,6 +353,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Stre
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy.DustTransport
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Submanifold
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SubmanifoldExpansion
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Temporal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
@@ -469,6 +472,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Wick
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannianFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent

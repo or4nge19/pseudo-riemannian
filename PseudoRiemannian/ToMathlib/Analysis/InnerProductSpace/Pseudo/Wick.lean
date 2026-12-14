@@ -1,0 +1,165 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.NullCone
+
+/-!
+# Wick rotation along a covector
+
+For signature `(+, −, …, −)`, a timelike covector `α` singles out a positive line.
+The spatial form discards this line and reverses the sign on its orthogonal complement.
+The Wick form keeps the positive line and rescales both summands by the dual square of `α`.
+
+## Main statements
+
+* `spatialForm_self_eq_zero_iff` identifies the radical.
+* `wickForm_pos` proves positivity on every nonzero vector.
+* `abs_le_sqrt_wickForm` is sharp on the raised covector.
+* `sqrt_wickForm_le` is sharp on every null ray, as quantified by `sqrt_two_le_of_wickForm_le`.
+-/
+
+@[expose] public noncomputable section
+
+open Module
+
+namespace PseudoInnerProductSpace
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
+  [T2Space E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
+  [PseudoInnerProductSpace ℝ E]
+
+/-- The spatial form associated to a covector. -/
+def spatialForm (α : E →L[ℝ] ℝ) : E →L[ℝ] E →L[ℝ] ℝ :=
+  -pseudoInnerSL + (α (sharpL E α))⁻¹ • α.smulRight α
+
+/-- The Wick form, with scale chosen so that a null vector has square `2 * (α v)²`. -/
+def wickForm (α : E →L[ℝ] ℝ) : E →L[ℝ] E →L[ℝ] ℝ :=
+  (-(α (sharpL E α))) • pseudoInnerSL + (2 : ℝ) • α.smulRight α
+
+/-- Evaluation of the spatial form. -/
+theorem spatialForm_apply (α : E →L[ℝ] ℝ) (v w : E) :
+    spatialForm α v w = -pseudoInner ℝ v w + (α (sharpL E α))⁻¹ * (α v * α w) :=
+  rfl
+
+/-- Evaluation of the Wick form. -/
+theorem wickForm_apply (α : E →L[ℝ] ℝ) (v w : E) :
+    wickForm α v w = -(α (sharpL E α)) * pseudoInner ℝ v w + 2 * (α v * α w) :=
+  rfl
+
+/-- Symmetry of the spatial part. -/
+theorem spatialForm_comm (α : E →L[ℝ] ℝ) (v w : E) :
+    spatialForm α v w = spatialForm α w v := by
+  rw [spatialForm_apply, spatialForm_apply, real_pseudoInner_comm, mul_comm (α v)]
+
+/-- Symmetry of the rotated form. -/
+theorem wickForm_comm (α : E →L[ℝ] ℝ) (v w : E) :
+    wickForm α v w = wickForm α w v := by
+  rw [wickForm_apply, wickForm_apply, real_pseudoInner_comm, mul_comm (α v)]
+
+variable {α : E →L[ℝ] ℝ} {v : E}
+
+/-- The dual square is positive in the timelike case. -/
+theorem IsTimelike.apply_sharpL_pos (hα : IsTimelike (sharpL E α)) : 0 < α (sharpL E α) := by
+  simpa only [isTimelike_def, pseudoInner_sharpL_left] using hα
+
+/-- The raised covector lies in the radical of the spatial form. -/
+theorem spatialForm_sharpL (hα : IsTimelike (sharpL E α)) (w : E) :
+    spatialForm α (sharpL E α) w = 0 := by
+  rw [spatialForm_apply, pseudoInner_sharpL_left,
+    inv_mul_cancel_left₀ hα.apply_sharpL_pos.ne', neg_add_cancel]
+
+/-- Removing the time component makes the vector spatial. -/
+theorem apply_sub_smul_sharpL (hα : IsTimelike (sharpL E α)) (v : E) :
+    α (v - (α v / α (sharpL E α)) • sharpL E α) = 0 := by
+  rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hα.apply_sharpL_pos.ne', sub_self]
+
+/-- Strict positivity on the kernel of the covector. -/
+theorem spatialForm_pos_of_apply_eq_zero (hE : coindex E = 1) (hα : IsTimelike (sharpL E α))
+    (hv : v ≠ 0) (h : α v = 0) : 0 < spatialForm α v v := by
+  have hn := inner_self_neg_of_inner_eq_zero hE hα ((pseudoInner_sharpL_left v α).trans h) hv
+  rw [spatialForm_apply, h, zero_mul, mul_zero, add_zero]
+  exact neg_pos.mpr hn
+
+/-- The spatial form has no negative directions. -/
+theorem spatialForm_nonneg (hE : coindex E = 1) (hα : IsTimelike (sharpL E α)) (v : E) :
+    0 ≤ spatialForm α v v := by
+  have hc := inner_self_mul_inner_self_le hE hα v
+  rw [pseudoInner_sharpL_left, pseudoInner_sharpL_left, sq] at hc
+  rw [spatialForm_apply, add_comm, ← sub_eq_add_neg, sub_nonneg,
+    le_inv_mul_iff₀ hα.apply_sharpL_pos]
+  exact hc
+
+/-- The zero directions are exactly the multiples of the raised covector. -/
+theorem spatialForm_self_eq_zero_iff (hE : coindex E = 1) (hα : IsTimelike (sharpL E α))
+    (v : E) : spatialForm α v v = 0 ↔ ∃ c : ℝ, v = c • sharpL E α := by
+  constructor
+  · intro h
+    refine ⟨α v / α (sharpL E α), sub_eq_zero.mp ?_⟩
+    by_contra hn
+    have hp := spatialForm_pos_of_apply_eq_zero hE hα hn (apply_sub_smul_sharpL hα v)
+    rw [map_sub, map_smul, spatialForm_comm α _ (sharpL E α), spatialForm_sharpL hα,
+      smul_zero, sub_zero, spatialForm_comm, map_sub, map_smul, h,
+      spatialForm_comm α v (sharpL E α), spatialForm_sharpL hα, smul_zero, sub_zero] at hp
+    exact lt_irrefl _ hp
+  · rintro ⟨c, rfl⟩
+    rw [map_smul, spatialForm_comm, spatialForm_sharpL hα, smul_zero]
+
+/-- The square of the evaluation bounds the Wick square from below. -/
+theorem sq_le_wickForm (hE : coindex E = 1) (hα : IsTimelike (sharpL E α)) (v : E) :
+    (α v) ^ 2 ≤ wickForm α v v := by
+  have hc := inner_self_mul_inner_self_le hE hα v
+  rw [pseudoInner_sharpL_left, pseudoInner_sharpL_left] at hc
+  rw [wickForm_apply]
+  linarith
+
+/-- Positive definiteness, including the spatial directions where the lower bound vanishes. -/
+theorem wickForm_pos (hE : coindex E = 1) (hα : IsTimelike (sharpL E α))
+    (hv : v ≠ 0) : 0 < wickForm α v v := by
+  by_cases h : α v = 0
+  · have hn := inner_self_neg_of_inner_eq_zero hE hα ((pseudoInner_sharpL_left v α).trans h) hv
+    rw [wickForm_apply, h, zero_mul, mul_zero, add_zero]
+    exact mul_pos_of_neg_of_neg (neg_neg_of_pos hα.apply_sharpL_pos) hn
+  · exact (sq_pos_of_ne_zero h).trans_le (sq_le_wickForm hE hα v)
+
+/-- Evaluation has norm at most one for the rotated metric. -/
+theorem abs_le_sqrt_wickForm (hE : coindex E = 1) (hα : IsTimelike (sharpL E α)) (v : E) :
+    |α v| ≤ √(wickForm α v v) :=
+  (Real.sqrt_sq_eq_abs _).symm.trans_le (Real.sqrt_le_sqrt (sq_le_wickForm hE hα v))
+
+/-- The lower estimate is attained on the distinguished line. -/
+theorem sqrt_wickForm_sharpL (α : E →L[ℝ] ℝ) :
+    √(wickForm α (sharpL E α) (sharpL E α)) = |α (sharpL E α)| := by
+  rw [wickForm_apply, pseudoInner_sharpL_left, ← Real.sqrt_sq_eq_abs]
+  congr 1
+  ring
+
+/-- Sharp upper estimate on both causal cones, including the apex. -/
+theorem sqrt_wickForm_le (hα : IsTimelike (sharpL E α)) (hv : 0 ≤ pseudoInner ℝ v v) :
+    √(wickForm α v v) ≤ √2 * |α v| := by
+  rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  apply Real.sqrt_le_sqrt
+  rw [wickForm_apply, sq]
+  exact add_le_of_nonpos_left (mul_nonpos_of_nonpos_of_nonneg
+    (neg_nonpos.mpr hα.apply_sharpL_pos.le) hv)
+
+/-- Every null direction realizes the upper estimate. -/
+theorem sqrt_wickForm_of_null (α : E →L[ℝ] ℝ) (hv : pseudoInner ℝ v v = 0) :
+    √(wickForm α v v) = √2 * |α v| := by
+  rw [wickForm_apply, hv, mul_zero, zero_add, ← sq, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2),
+    Real.sqrt_sq_eq_abs]
+
+/-- In dimension at least two the constant cannot be decreased. -/
+theorem sqrt_two_le_of_wickForm_le (hE : coindex E = 1) (hdim : 2 ≤ finrank ℝ E)
+    (hα : IsTimelike (sharpL E α)) {c : ℝ}
+    (hc : ∀ v, IsCausal v → √(wickForm α v v) ≤ c * |α v|) : √2 ≤ c := by
+  obtain ⟨v, hv⟩ := exists_isNull_of_coindex_eq_one hE hdim
+  have hn := hα.inner_ne_zero hE hv.isCausal
+  rw [pseudoInner_sharpL_left] at hn
+  exact le_of_mul_le_mul_right ((sqrt_wickForm_of_null α hv.1).symm.le.trans
+    (hc v hv.isCausal)) (abs_pos.mpr hn)
+
+end PseudoInnerProductSpace
