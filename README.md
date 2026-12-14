@@ -82,10 +82,12 @@ connection (`CovariantDerivative.parallelTransportAlong`); the null, weak, domin
 conditions are fibrewise predicates on bilinear forms, with the perfect-fluid criteria as theorems.
 
 The **Penrose singularity theorem** (`PseudoRiemannian.TimeOrientation.penrose`) gives future
-null geodesic incompleteness from a noncompact Cauchy hypersurface, a closed future trapped
-surface and null convergence. The proof finds a future null normal to the surface outside
-the exponential domain. A second formulation uses a time function with Cauchy levels that
-fails to be proper into its image (`penrose_of_not_isProperTimeFunction`).
+null geodesic incompleteness in a connected boundaryless spacetime with a noncompact Cauchy
+hypersurface, a closed future trapped surface and null convergence. The normalized future
+null normals project properly to the parameter manifold of the immersion, which need not
+be Hausdorff. The proof finds a future null normal outside the exponential domain.
+A second formulation uses a time function with Cauchy levels that fails to be proper into
+its image (`penrose_of_not_isProperTimeFunction`).
 
 ## Build
 
@@ -207,6 +209,8 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   C² and with chains of C¹ segments at C^{1,1}; that a Cauchy hypersurface is a topological
   hypersurface, the remaining rungs of the ladder (stable ⇒ strong causality, Hawking–Sachs),
   existence of smooth temporal splittings, Lorentzian distance and the Cauchy problem.
+- For the Penrose theorem, the Minkowski plane isolates the trapped-surface hypothesis.
+  The other global hypotheses still lack individual countermodels.
 - General Jacobi fields, the full second variation formula and conjugate points
   (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not

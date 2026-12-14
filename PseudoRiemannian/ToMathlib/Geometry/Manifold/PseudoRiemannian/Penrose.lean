@@ -18,6 +18,8 @@ the initial expansion to minus the dimension of the surface, the index
 inequality bounds its affine time on the horismos by one. If every such
 normal reaches time one, the horismos is a closed subset of a compact
 set swept out by the geodesic flow together with the original surface.
+Properness of the normalized normal projection gives compactness even
+when the parameter manifold of the immersion is non-Hausdorff.
 
 A Cauchy hypersurface gives closedness of the causal future of the compact
 source. Projection along a timelike flow would then make the hypersurface
@@ -105,7 +107,7 @@ theorem exists_normalized_generator_of_mem_horismosFuture
 /-- Under null convergence the entire future horismos is compact if the
 normalized null normals exist up to affine time one. No causality assumption
 or completeness away from those segments enters. -/
-theorem isCompact_horismosFuture_of_normalizedFutureNullNormals_subset_expDomain [T2Space N]
+theorem isCompact_horismosFuture_of_normalizedFutureNullNormals_subset_expDomain
     (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι)
     (hRic : NullConvergence I M)
     (hd : letI := (hi.metric one_le_two).toPseudoInnerProductSpace
@@ -158,7 +160,7 @@ theorem isCompact_horismosFuture_of_normalizedFutureNullNormals_subset_expDomain
 
 section Incompleteness
 
-variable [PreconnectedSpace M] [T2Space N] {S : Set M}
+variable [PreconnectedSpace M] {S : Set M}
 
 /-- Even completeness restricted to normalized trapped normals up to time one
 is incompatible with a noncompact Cauchy hypersurface under null convergence. -/
@@ -202,7 +204,7 @@ end Incompleteness
 /-- **Penrose singularity theorem.** A spacetime with a noncompact Cauchy hypersurface
 and a closed future trapped surface satisfying the ambient null convergence condition
 is future null geodesically incomplete. -/
-theorem penrose [PreconnectedSpace M] [T2Space N]
+theorem penrose [PreconnectedSpace M]
     (o : TimeOrientation I M) {S : Set M}
     (hS : o.coneStructure.IsCauchyHypersurface S) (hnc : ¬ IsCompact S)
     (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M) :
@@ -213,7 +215,7 @@ theorem penrose [PreconnectedSpace M] [T2Space N]
 /-- Penrose's conclusion for a time function with Cauchy levels. Properness is
 tested in the image so that a bounded reparametrization cannot create a spurious
 noncompact slice. The time coordinate need not be smooth or surjective. -/
-theorem penrose_of_not_isProperTimeFunction [PreconnectedSpace M] [T2Space N]
+theorem penrose_of_not_isProperTimeFunction [PreconnectedSpace M]
     (o : TimeOrientation I M) {T : M → ℝ}
     (ht : o.coneStructure.IsTimeFunction T) (hl : o.coneStructure.HasCauchyLevels T)
     (hn : ¬ o.coneStructure.IsProperTimeFunction T)

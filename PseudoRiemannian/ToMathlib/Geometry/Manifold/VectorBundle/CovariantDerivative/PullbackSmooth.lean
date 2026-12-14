@@ -14,15 +14,17 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 # Regularity of pullback connections
 
 If a connection on `V` is `C^n` on the base set of a trivialization `e` and `f` is `C^{n+1}`, the
-pullback connection along `f` is `C^n` on the preimage of that base set, on all sections of the
-pullback bundle. This holds over any complete field, with only the model fibre finite-dimensional.
+pullback connection along `f` is `C^n` on every open subset of the preimage of that base set.
+This holds over any complete field, with only the model fibre finite-dimensional.
 Over `ℝ`, with a finite-dimensional Hausdorff target, a `C^n` connection (`n + 1 ≤ ∞`) has a
-`C^n` pullback; the source manifold is arbitrary.
+`C^n` pullback on every open set. The source manifold is arbitrary.
 
 ## Main statements
 
 * `CovariantDerivative.contMDiffCovariantDerivativeOn_pullback`: regularity on a trivialization
   domain.
+* `CovariantDerivative.contMDiffCovariantDerivativeOn_pullback_of_isOpen`: regularity on
+  arbitrary open sets of the source over `ℝ`.
 * `CovariantDerivative.contMDiffCovariantDerivative_pullback`: global regularity over `ℝ`.
 -/
 
@@ -54,12 +56,13 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
   {n : ℕ∞ω} [ContMDiffVectorBundle (n + 1) F V I']
 
 /-- If the connection is `C^n` on `e.baseSet` and `f` is `C^{n+1}`, the pullback connection is
-`C^n` on `f ⁻¹' e.baseSet`. -/
-theorem contMDiffCovariantDerivativeOn_pullback (cov : CovariantDerivative I' F V)
+`C^n` on every open subset of `f ⁻¹' e.baseSet`. -/
+theorem contMDiffCovariantDerivativeOn_pullback_of_subset (cov : CovariantDerivative I' F V)
     (f : C^1⟮I, M; I', M'⟯) (hf : ContMDiff I I' (n + 1) f)
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
-    [ContMDiffCovariantDerivativeOn F n cov e.baseSet] :
-    ContMDiffCovariantDerivativeOn F n (cov.pullback f) (f ⁻¹' e.baseSet) where
+    [ContMDiffCovariantDerivativeOn F n cov e.baseSet]
+    {s : Set M} (hopen : IsOpen s) (hs : s ⊆ f ⁻¹' e.baseSet) :
+    ContMDiffCovariantDerivativeOn F n (cov.pullback f) s where
   contMDiff {σ} hσ := by
     have : ContMDiffVectorBundle (n + 1) F ((f : M → M') *ᵖ V) I :=
       ContMDiffVectorBundle.pullback_of_contMDiff hf
@@ -67,15 +70,14 @@ theorem contMDiffCovariantDerivativeOn_pullback (cov : CovariantDerivative I' F 
       ContMDiffVectorBundle.of_le (n := n + 1) le_self_add
     have : ContMDiffVectorBundle n F ((f : M → M') *ᵖ V) I :=
       ContMDiffVectorBundle.of_le (n := n + 1) le_self_add
-    have hopen : IsOpen (f ⁻¹' e.baseSet) := e.open_baseSet.preimage f.contMDiff.continuous
-    have hflat := (e.pullback f).contMDiffCovariantDerivativeOn_flatCovariantDerivative
-      (I := I) (n := n)
+    have hflat := (e.pullback f).contMDiffCovariantDerivativeOn_flatCovariantDerivative_of_subset
+      (I := I) (n := n) hopen hs
     have hflatσ := hflat.contMDiff hσ
     intro x hx
     have hσx := hσ.contMDiffAt (hopen.mem_nhds hx)
     have hσlift := (contMDiffAt_section_pullback_iff ((hf x).of_le le_self_add)).mp
       (hσx.of_le le_self_add)
-    have hΓ := (contMDiffAt_localConnectionForm I' e cov.isCovariantDerivativeOn hx).comp x
+    have hΓ := (contMDiffAt_localConnectionForm I' e cov.isCovariantDerivativeOn (hs hx)).comp x
       ((hf x).of_le (show n ≤ n + 1 from le_self_add))
     have hA := hΓ.clm_bundle_apply (F₂ := E' →L[𝕜] F)
       (E₂ := fun y ↦ TangentSpace I' y →L[𝕜] V y) hσlift
@@ -98,11 +100,21 @@ theorem contMDiffCovariantDerivativeOn_pullback (cov : CovariantDerivative I' F 
     refine ((hflatσ.contMDiffAt (hopen.mem_nhds hx)).add_section hC).contMDiffWithinAt.congr
       (fun y hy ↦ ?_) ?_
     · exact congrArg (TotalSpace.mk' (E →L[𝕜] F) y)
-        (cov.pullback_eq_flat_add_localConnectionForm f e hy
+        (cov.pullback_eq_flat_add_localConnectionForm f e (hs hy)
           ((hσ.contMDiffAt (hopen.mem_nhds hy)).mdifferentiableAt (by simp)))
     · exact congrArg (TotalSpace.mk' (E →L[𝕜] F) x)
-        (cov.pullback_eq_flat_add_localConnectionForm f e hx
+        (cov.pullback_eq_flat_add_localConnectionForm f e (hs hx)
           (hσx.mdifferentiableAt (by simp)))
+
+/-- If the connection is `C^n` on `e.baseSet` and `f` is `C^{n+1}`, the pullback connection is
+`C^n` on `f ⁻¹' e.baseSet`. -/
+theorem contMDiffCovariantDerivativeOn_pullback (cov : CovariantDerivative I' F V)
+    (f : C^1⟮I, M; I', M'⟯) (hf : ContMDiff I I' (n + 1) f)
+    (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    [ContMDiffCovariantDerivativeOn F n cov e.baseSet] :
+    ContMDiffCovariantDerivativeOn F n (cov.pullback f) (f ⁻¹' e.baseSet) :=
+  cov.contMDiffCovariantDerivativeOn_pullback_of_subset f hf e
+    (e.open_baseSet.preimage f.contMDiff.continuous) subset_rfl
 
 end CovariantDerivative
 
@@ -126,22 +138,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace CovariantDerivative
 
+/-- A pullback connection acts on local sections on any open set of the source. Only
+the target needs bump functions to localize the original connection. -/
+theorem contMDiffCovariantDerivativeOn_pullback_of_isOpen (cov : CovariantDerivative I' F V)
+    [hreg : ContMDiffCovariantDerivative cov n] (f : C^1⟮I, M; I', M'⟯)
+    (hf : ContMDiff I I' (n + 1) f) (hn : n + 1 ≤ ∞)
+    {s : Set M} (hs : IsOpen s) :
+    ContMDiffCovariantDerivativeOn F n (cov.pullback f) s where
+  contMDiff {σ} hσ x hx := by
+    let e := trivializationAt F V (f x)
+    have : ContMDiffCovariantDerivativeOn F n cov e.baseSet :=
+      cov.isCovariantDerivativeOnUniv.contMDiff_mono hreg.contMDiff (subset_univ _)
+        e.open_baseSet hn
+    have hu := e.open_baseSet.preimage f.contMDiff.continuous
+    have hlocal := (cov.contMDiffCovariantDerivativeOn_pullback_of_subset f hf e
+      (hs.inter hu) inter_subset_right).contMDiff (hσ.mono inter_subset_left)
+    have hxe : x ∈ f ⁻¹' e.baseSet := mem_baseSet_trivializationAt F V (f x)
+    exact (hlocal.contMDiffAt ((hs.inter hu).mem_nhds ⟨hx, hxe⟩)).contMDiffWithinAt
+
 /-- The pullback of a `C^n` connection along a `C^{n+1}` map is `C^n`, for `n + 1 ≤ ∞`. -/
 theorem contMDiffCovariantDerivative_pullback (cov : CovariantDerivative I' F V)
     [hreg : ContMDiffCovariantDerivative cov n] (f : C^1⟮I, M; I', M'⟯)
     (hf : ContMDiff I I' (n + 1) f) (hn : n + 1 ≤ ∞) :
     ContMDiffCovariantDerivative (cov.pullback f) n where
-  contMDiff := ⟨fun {σ} hσ x _ ↦ by
-    let e := trivializationAt F V (f x)
-    have : ContMDiffCovariantDerivativeOn F n cov e.baseSet :=
-      cov.isCovariantDerivativeOnUniv.contMDiff_mono hreg.contMDiff (subset_univ _)
-        e.open_baseSet hn
-    have hlocal := (cov.contMDiffCovariantDerivativeOn_pullback f hf e).contMDiff
-      (hσ.mono (subset_univ _))
-    have hx : x ∈ f ⁻¹' e.baseSet := mem_baseSet_trivializationAt F V (f x)
-    have hpoint := hlocal.contMDiffAt
-      ((e.open_baseSet.preimage f.contMDiff.continuous).mem_nhds hx)
-    exact hpoint.contMDiffWithinAt⟩
+  contMDiff := cov.contMDiffCovariantDerivativeOn_pullback_of_isOpen f hf hn isOpen_univ
 
 end CovariantDerivative
 
