@@ -181,6 +181,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Openness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.RiemannianLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Separation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
@@ -216,6 +217,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Real
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Bounded
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRule
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
@@ -365,6 +367,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerCone
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerNull
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WeightedEinsteinHilbert
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.ArcLength
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.ChartDistance
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.Length
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.SmoothSectionPrereqs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
