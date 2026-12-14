@@ -49,16 +49,35 @@ holds for it; on a continuous cone structure with √|t| cones, crossing of Cauc
 causal ladder uses Minguzzi's definitions: global hyperbolicity is causality with compact causal
 emeralds *J*⁺(*K*₁) ∩ *J*⁻(*K*₂), and compact emeralds make *J* closed on every Hausdorff manifold,
 with no causality or closed-cone hypothesis (`Manifold.ConeStructure.isClosed_causalLE_of_isCompact`).
-A Cauchy hypersurface in O'Neill's sense is closed and achronal, its complement is
-*I*⁻(*S*) ∪ *I*⁺(*S*), and for a causally plain cone structure every inextendible causal curve meets it
-(O'Neill 14.29, `Manifold.ConeStructure.isCauchyHypersurface_iff_forall_isCausalCurveOn`). The Gauss
-lemma holds on the interior of the domain of the exponential map, for a C¹ Levi-Civita connection
-of any signature on a manifold with corners, with no normal neighbourhood
+On a metrizable manifold where every point has a nonempty chronological past and future,
+a Cauchy hypersurface in O'Neill's sense is closed and achronal, and its complement is
+*I*⁻(*S*) ∪ *I*⁺(*S*). For a causally plain cone structure every inextendible causal curve
+meets it (`Manifold.ConeStructure.isCauchyHypersurface_iff_forall_isCausalCurveOn`).
+On a paracompact Hausdorff finite-dimensional C¹ manifold with a closed cone bundle, these
+hypotheses also give global hyperbolicity. For any compact *K* and Cauchy hypersurface *S*,
+*S* ∩ (*J*⁺(*K*) ∪ *J*⁻(*K*)) is compact. In particular compactness is
+independent of the choice of Cauchy hypersurface. A time function with Cauchy levels at every
+attained value is proper into its image exactly when one such hypersurface is compact.
+
+For locally Lipschitz curves on any real interval in an extended metric space, any almost
+everywhere metric derivative integrates to the variation
+(`LocallyLipschitzOn.eVariationOn_eq_lintegral_of_tendsto_edist_div`).
+On a Riemannian manifold the metric derivative equals the speed at differentiability points.
+This gives Cauchy levels for functions steep with respect to a complete auxiliary metric,
+including in infinite dimension (`Manifold.ConeStructure.IsSteep.isCauchyHypersurface`).
+
+The Gauss lemma holds on the interior of the domain of the exponential map, for a C¹
+Levi-Civita connection of any signature on a manifold with corners, with no normal neighbourhood
 (`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_mfderiv_expAt_radial`). Parallel transport
 along a C¹ curve on any interval is a continuous linear equivalence, an isometry for every metric
 connection (`CovariantDerivative.parallelTransportAlong`); the null, weak, dominant and strong energy
 conditions are fibrewise predicates on bilinear forms, with the perfect-fluid criteria as theorems.
-These are the first steps toward Penrose's 1965 theorem.
+
+The **Penrose singularity theorem** (`PseudoRiemannian.TimeOrientation.penrose`) gives future
+null geodesic incompleteness from a noncompact Cauchy hypersurface, a closed future trapped
+surface and null convergence. The proof finds a future null normal to the surface outside
+the exponential domain. A second formulation uses a time function with Cauchy levels that
+fails to be proper into its image (`penrose_of_not_isProperTimeFunction`).
 
 ## Build
 
@@ -178,12 +197,10 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   rigidity of local isometries (O'Neill 3.62).
 - Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
   C² and with chains of C¹ segments at C^{1,1}; that a Cauchy hypersurface is a topological
-  hypersurface; global hyperbolicity from a Cauchy hypersurface; the remaining rungs of the ladder
-  (stable ⇒ strong causality, Hawking–Sachs); time functions, splitting and Lorentzian distance;
-  the Cauchy problem.
-- Penrose 1965: trapped spacelike immersions, the null index form and the projection of a compact
-  achronal boundary onto a Cauchy hypersurface.
-- Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
+  hypersurface, the remaining rungs of the ladder (stable ⇒ strong causality, Hawking–Sachs),
+  existence of smooth temporal splittings, Lorentzian distance and the Cauchy problem.
+- General Jacobi fields, the full second variation formula and conjugate points
+  (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not
   the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved
   here for boundaryless manifolds).
@@ -193,8 +210,7 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
 - A non-constant Einstein–scalar solution in dimension ≥ 2.
 - Compiled countermodels for the hypotheses whose necessity no test yet witnesses: the
   variational, divergence-theorem, null-focusing and Robertson–Walker light-cone statements, the
-  Levi-Civita hypothesis and compact support in the action principle, and `C¹` regularity in the
-  projection onto a Cauchy hypersurface.
+  Levi-Civita hypothesis and compact support in the action principle.
 - The DSO port audit (`scripts/CheckDSOPort.lean`) after the generalizations, and after the
   removal of the deprecated aliases that kept the original names.
 

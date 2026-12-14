@@ -186,6 +186,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.PushUp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Relation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.RiemannianLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Separation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Steep
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeBounds
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace

@@ -1,0 +1,265 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeBounds
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Temporal
+public import tests.Counterexamples.CurveLength
+public import tests.Counterexamples.Projection
+public import tests.TimeOrientation
+
+/-!
+# Time, temporality, steepness and properness are distinct
+
+The first two examples use the constant future timecone on Minkowski space with arbitrary
+finite-dimensional spatial factor. Arctangent uses the future half-ray on the time line.
+
+## Main statements
+
+* `half_time` has positive differential but fails the unit bound.
+* `cubic_time` is a smooth strict time function with zero differential on a whole slice.
+* `arctan_time` is proper into its image but fails properness into the real line.
+* `arctan_not_cauchy` and `arctan_incomplete` isolate steepness and completeness separately.
+-/
+
+@[expose] public section
+
+open Set Manifold PseudoInnerProductSpace PseudoRiemannian
+open scoped Manifold ContDiff
+
+namespace Counterexample.TimeFunction
+
+section Minkowski
+
+open TimeOrientationTest
+
+variable (F : Type*) [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+
+attribute [local instance] PseudoInnerProductSpace.prodDiff tangentPseudoInnerProductSpace
+  isLorentzian_prodDiff
+
+/-- The positive-time convention gives the positive coordinate vector as gradient. -/
+theorem gradient_fst (x : ℝ × F) :
+    gradient 𝓘(ℝ, ℝ × F) Prod.fst x = ((1, 0) : ℝ × F) := by
+  apply gradient_eq_iff.mpr
+  intro w
+  rw [mvfderiv_eq_fderiv, fderiv_fst, ContinuousLinearMap.comp_apply]
+  have h (v : ℝ × F) : pseudoInner ℝ ((1, 0) : ℝ × F) v = v.1 := by
+    simp [prodDiff_pseudoInner]
+  exact h w
+
+/-- Minkowski coordinate time is temporal. -/
+theorem temporal_fst :
+    (timeOrientation F one_ne_zero).coneStructure.IsTemporalFunction Prod.fst := by
+  refine (TimeOrientation.isTemporalFunction_iff _).mpr ⟨contDiff_fst.contMDiff, fun x ↦ ?_⟩
+  rw [gradient_fst]
+  exact (isTimelike_const F one_ne_zero x).isFutureTimelike_self
+
+/-- In `TimeOrientation.isUnitSteep_iff`, the temporal clock `t/2` fails just the lower
+bound on proper-time speed. Its gradient square is one quarter everywhere. -/
+theorem half_time :
+    (timeOrientation F one_ne_zero).coneStructure.IsTemporalFunction (fun x ↦ x.1 / 2) ∧
+      (∀ x : ℝ × F, pseudoInner ℝ (gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 / 2) x)
+        (gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 / 2) x) = 1 / 4) ∧
+      ¬ (timeOrientation F one_ne_zero).IsUnitSteep (fun x ↦ x.1 / 2) := by
+  have hg (x : ℝ × F) : gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 / 2) x =
+      (1 / 2 : ℝ) • gradient 𝓘(ℝ, ℝ × F) Prod.fst x := by
+    have he : (fun y : ℝ × F ↦ y.1 / 2) = (1 / 2 : ℝ) • (Prod.fst : ℝ × F → ℝ) := by
+      funext y
+      simp only [Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [he, gradient_smul]
+  have hsq (x : ℝ × F) : pseudoInner ℝ (gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 / 2) x)
+      (gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 / 2) x) = 1 / 4 := by
+    rw [hg, pseudoInner_smul_self, gradient_fst]
+    norm_num [inner_tangentSpace_vectorSpace, prodDiff_pseudoInner]
+  refine ⟨(TimeOrientation.isTemporalFunction_iff _).mpr
+    ⟨(contDiff_fst.div_const 2).contMDiff, fun x ↦ ?_⟩, hsq, fun hu ↦ ?_⟩
+  · rw [hg, gradient_fst]
+    exact (isTimelike_const F one_ne_zero x).isFutureTimelike_self.smul (by norm_num)
+  · have h := hu.2 0
+    rw [hsq] at h
+    norm_num at h
+
+/-- In `TimeOrientation.isTemporalFunction_iff`, strict time increase and even smoothness
+of `t³` leave exactly the future timelike gradient condition unsatisfied. -/
+theorem cubic_time :
+    (timeOrientation F one_ne_zero).coneStructure.IsTimeFunction (fun x : ℝ × F ↦ x.1 ^ 3) ∧
+      ContMDiff 𝓘(ℝ, ℝ × F) 𝓘(ℝ) ∞ (fun x : ℝ × F ↦ x.1 ^ 3) ∧
+      (∀ z : F, mvfderiv 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 ^ 3) (0, z) = 0) ∧
+      ¬ (timeOrientation F one_ne_zero).coneStructure.IsTemporalFunction
+        (fun x : ℝ × F ↦ x.1 ^ 3) := by
+  have hg (z : F) : gradient 𝓘(ℝ, ℝ × F) (fun y : ℝ × F ↦ y.1 ^ 3) (0, z) = 0 := by
+    have hd : HasDerivAt (fun t : ℝ ↦ t ^ 3) 0 0 := by
+      simpa using hasDerivAt_pow 3 (0 : ℝ)
+    exact (gradient_comp (f := Prod.fst) (x := ((0, z) : ℝ × F)) hd
+      differentiableAt_fst.mdifferentiableAt).trans (zero_smul _ _)
+  have hm : StrictMono (fun t : ℝ ↦ t ^ 3) := Odd.strictMono_pow (n := 3) ⟨1, rfl⟩
+  refine ⟨(temporal_fst F).isTimeFunction.comp (continuous_id.pow 3) hm,
+    (contDiff_fst.pow 3).contMDiff, fun z ↦ gradient_eq_zero_iff.mp (hg z), fun h ↦ ?_⟩
+  have ht := ((timeOrientation F one_ne_zero).isTemporalFunction_iff.mp h).2 (0, 0)
+  exact ((timeOrientation F one_ne_zero).isTimelike_of_mem_timecone ht).ne_zero (hg 0)
+
+end Minkowski
+
+open Counterexample.Projection Real Bundle
+
+section Euclidean
+
+attribute [local instance] Counterexample.CurveLength.continuous_real
+
+/-- The identity on the future time line is steep for its Euclidean metric. -/
+theorem steep_id : timeLine.IsSteep id := by
+  refine ⟨contMDiff_id, fun x v hv ↦ ?_⟩
+  have hp : (0 : ℝ) < v := hv
+  rw [norm_tangentSpace_vectorSpace, mvfderiv_eq_fderiv, fderiv_id,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, Real.norm_eq_abs]
+  exact (abs_of_pos hp).le
+
+/-- On the time line strict positivity holds for arctangent at every point. -/
+theorem temporal_arctan : timeLine.IsTemporalFunction arctan := by
+  refine ⟨contDiff_arctan.contMDiff, fun x v hv ↦ ?_⟩
+  rw [mvfderiv_eq_fderiv, (hasDerivAt_arctan x).hasFDerivAt.fderiv]
+  exact mul_pos (hv : (0 : ℝ) < v) (by positivity : 0 < 1 / (1 + x ^ 2))
+
+/-- Arctangent keeps all attained levels Cauchy. It fails exactly the surjectivity
+condition in `IsCauchyTimeFunction`. -/
+theorem arctan_levels :
+    timeLine.HasCauchyLevels arctan ∧ ¬ timeLine.IsCauchyTimeFunction arctan := by
+  constructor
+  · rintro _ ⟨x, rfl⟩
+    have he : arctan ⁻¹' {arctan x} = id ⁻¹' {x} := by
+      ext t
+      simp only [mem_preimage, mem_singleton_iff, arctan_inj, id_eq]
+    rw [he]
+    exact steep_id.isCauchyHypersurface x
+  · intro h
+    obtain ⟨x, hx⟩ := h.2.1 (π / 2)
+    exact (arctan_lt_pi_div_two x).ne hx
+
+/-- On the complete Euclidean line, arctangent isolates the steepness hypothesis in
+`IsSteep.isCauchyHypersurface`. Its missing upper endpoint gives an empty level. -/
+theorem arctan_not_cauchy :
+    timeLine.IsTemporalFunction arctan ∧ ¬ timeLine.IsSteep arctan ∧
+      ¬ timeLine.IsCauchyHypersurface (arctan ⁻¹' {π / 2}) := by
+  have hn : ¬ timeLine.IsCauchyHypersurface (arctan ⁻¹' {π / 2}) := by
+    obtain ⟨γ, -, hγ, hp, hf⟩ := timeLine.exists_isTimelikeCurveOn_univ (fun x ↦
+      ⟨⟨x - 1, timeLine.mem_chronoPast_singleton.mpr (chronoLT_of_lt (by linarith))⟩,
+       ⟨x + 1, timeLine.mem_chronoFuture_singleton.mpr (chronoLT_of_lt (by linarith))⟩⟩) 0
+    intro hs
+    obtain ⟨t, ⟨-, ht⟩, -⟩ := hs γ univ hγ hp hf
+    exact (arctan_lt_pi_div_two (γ t)).ne ht
+  exact ⟨temporal_arctan, fun h ↦ hn (h.isCauchyHypersurface _), hn⟩
+
+/-- Closed image is the only missing hypothesis for real-valued properness in
+`IsProperTimeFunction.isProperMap_iff`. All slabs between attained values are compact. -/
+theorem arctan_time :
+    timeLine.IsProperTimeFunction arctan ∧
+      (∀ a ∈ range arctan, ∀ b ∈ range arctan, IsCompact (arctan ⁻¹' Icc a b)) ∧
+      ¬ IsProperMap arctan := by
+  have ht := temporal_arctan.isTimeFunction
+  have hk : ∀ a ∈ range arctan, ∀ b ∈ range arctan, IsCompact (arctan ⁻¹' Icc a b) := by
+    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    have he : arctan ⁻¹' Icc (arctan a) (arctan b) = Icc a b := by
+      ext t
+      simp only [mem_preimage, mem_Icc, arctan_le_arctan_iff]
+    rw [he]
+    exact isCompact_Icc
+  have hp := ht.isProperTimeFunction hk
+  refine ⟨hp, hk, fun h ↦ ?_⟩
+  have hc := hp.isProperMap_iff.mp h
+  have he : π / 2 ∈ closure (range arctan) := by
+    rw [range_arctan, closure_Ioo (by linarith [Real.pi_pos] : -(π / 2) ≠ π / 2)]
+    exact right_mem_Icc.mpr (by linarith [Real.pi_pos])
+  rw [hc.closure_eq, range_arctan] at he
+  exact lt_irrefl _ he.2
+
+/-- The nondecreasing function `max t 0` is bounded below and constant on a
+half-line. Future divergence still makes every truncated causal future compact. -/
+theorem plateau :
+    ¬ timeLine.IsTimeFunction (fun t ↦ max t 0) ∧
+      (∀ t : ℝ, 0 ≤ max t 0) ∧
+      ∀ K : Set ℝ, IsCompact K → ∀ r : ℝ,
+        IsCompact (timeLine.causalFuture K ∩ (fun t ↦ max t 0) ⁻¹' Iic r) := by
+  have hc : timeLine.IsClosedConeBundle := Counterexample.CurveLength.collapse.2.1
+  refine ⟨fun h ↦ ?_, fun t ↦ le_max_right t 0, ?_⟩
+  · have hlt := h.lt_of_chronoLT (chronoLT_of_lt (by norm_num : (-1 : ℝ) < 0))
+    norm_num at hlt
+  · refine ((hc.tendsto_atTop_iff_isCompact_causalFuture_inter
+      (continuous_id.max (continuous_const (y := (0 : ℝ))))
+      (fun _ _ hpq ↦ max_le_max (le_of_causalLE hpq) le_rfl)).mp ?_).2
+    exact fun γ hγ hi ↦ Filter.tendsto_atTop_mono (fun t ↦ le_max_left (γ t) 0)
+      (steep_id.tendsto_atTop hγ hi)
+
+/-- Even a smooth temporal function with Cauchy levels at every attained value
+can have a noncompact causal future below an unattained upper endpoint. -/
+theorem arctan_unbounded_future :
+    timeLine.IsGloballyHyperbolic ∧ timeLine.IsTemporalFunction arctan ∧
+    timeLine.HasCauchyLevels arctan ∧
+    ¬ IsCompact (timeLine.causalFuture {0} ∩ arctan ⁻¹' Iic (π / 2)) := by
+  refine ⟨steep_id.isGloballyHyperbolic Counterexample.CurveLength.collapse.2.1,
+    temporal_arctan, arctan_levels.1, fun h ↦ ?_⟩
+  obtain ⟨b, hb⟩ := h.bddAbove
+  obtain ⟨x, hx⟩ := exists_gt (max b 0)
+  have hc := (chronoLT_of_lt ((le_max_right b 0).trans_lt hx)).causalLE
+  exact ((le_max_left b 0).trans_lt hx).not_ge
+    (hb ⟨timeLine.mem_causalFuture_singleton.mpr hc, (arctan_lt_pi_div_two x).le⟩)
+
+end Euclidean
+
+/-- On the line, the square of the arctangent differential defines a continuous
+Riemannian metric with unit speed in the arctangent coordinate. -/
+theorem exists_arctan_metric :
+    ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ) 0 ℝ (TangentSpace 𝓘(ℝ) : ℝ → Type),
+      ∀ x v, g.inner x v v = (mvfderiv 𝓘(ℝ) arctan x v) ^ 2 := by
+  let α := mvfderiv 𝓘(ℝ) arctan
+  have hd : ContMDiff 𝓘(ℝ) (𝓘(ℝ).prod 𝓘(ℝ, ℝ →L[ℝ] ℝ)) 0
+      (fun x ↦ TotalSpace.mk' (ℝ →L[ℝ] ℝ) (E := fun y ↦ TangentSpace 𝓘(ℝ) y →L[ℝ] ℝ)
+        x (α x)) :=
+    fun x ↦ CovariantDerivative.contMDiffAt_trivial (n := 0)
+      ((contDiff_arctan (n := 0 + 1)).contMDiff x)
+  have hp (x : ℝ) (v : TangentSpace 𝓘(ℝ) x) (hv : v ≠ 0) :
+      0 < (α x).smulRight (α x) v v := by
+    refine mul_self_pos.mpr fun hz ↦ ?_
+    rcases lt_or_gt_of_ne (α := ℝ) hv with hn | hn
+    · have h : 0 < α x (-v) := temporal_arctan.2 x _ (neg_pos.mpr hn)
+      rw [map_neg] at h
+      exact (neg_pos.mp h).ne hz
+    · exact (temporal_arctan.2 x v hn).ne' hz
+  refine ⟨{
+    inner := fun x ↦ (α x).smulRight (α x)
+    symm := fun x v w ↦ mul_comm (α x v) (α x w)
+    pos := hp
+    isVonNBounded := fun x ↦ ContinuousLinearMap.isVonNBounded_of_pos _
+      (NormedSpace.fromTangentSpace x).symm (hp x)
+    contMDiff := fun x ↦ (hd x).smulRight_bundle (hd x) }, fun x v ↦ ?_⟩
+  exact (sq (α x v)).symm
+
+/-- Changing only the auxiliary metric makes arctangent steep. The missing level
+isolates completeness in `IsSteep.isCauchyHypersurface`. -/
+theorem arctan_incomplete :
+    ∃ g : ContMDiffRiemannianMetric 𝓘(ℝ) 0 ℝ (TangentSpace 𝓘(ℝ) : ℝ → Type),
+      letI : RiemannianBundle (TangentSpace 𝓘(ℝ) : ℝ → Type) :=
+        ⟨g.toContinuousRiemannianMetric.toRiemannianMetric⟩
+      letI d : EMetricSpace ℝ := .ofRiemannianMetric 𝓘(ℝ) ℝ
+      letI : PseudoEMetricSpace ℝ := d.toPseudoEMetricSpace
+      letI : UniformSpace ℝ := d.toUniformSpace
+      timeLine.IsSteep arctan ∧ ¬ CompleteSpace ℝ ∧
+        ¬ timeLine.IsCauchyHypersurface (arctan ⁻¹' {π / 2}) := by
+  obtain ⟨g, hg⟩ := exists_arctan_metric
+  refine ⟨g, ?_⟩
+  let : RiemannianBundle (TangentSpace 𝓘(ℝ) : ℝ → Type) :=
+    ⟨g.toContinuousRiemannianMetric.toRiemannianMetric⟩
+  let d : EMetricSpace ℝ := .ofRiemannianMetric 𝓘(ℝ) ℝ
+  let : PseudoEMetricSpace ℝ := d.toPseudoEMetricSpace
+  let : UniformSpace ℝ := d.toUniformSpace
+  have hs : timeLine.IsSteep arctan :=
+    temporal_arctan.isSteep_iff.mpr fun x v _ ↦ (hg x v).le
+  have hn := arctan_not_cauchy.2.2
+  exact ⟨hs, fun hc ↦ hn (hs.isCauchyHypersurface _), hn⟩
+
+end Counterexample.TimeFunction
