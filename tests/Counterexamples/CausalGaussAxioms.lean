@@ -27,8 +27,9 @@ meta import Lean.Elab.Command
 /-!
 # Transitive dependency guards for the causal and geodesic counterexamples
 
-Check each theorem in the witness modules, including the three obstructions to continuous
-timelike selection, together with the common relation lemmas.
+Check every exported declaration in the witness modules together with the common
+relation lemmas. The public module data can represent a theorem with an opaque proof
+as an axiom. Ask `collectAxioms` for dependencies regardless of the declaration kind.
 The joint import also checks that the Cauchy and ladder developments coexist.
 -/
 
@@ -61,7 +62,10 @@ run_cmd do
   for m in modules do
     let some i := env.header.moduleNames.idxOf? m | throwError "Missing test module {m}"
     for ci in env.header.moduleData[i]!.constants do
-      if ci matches .thmInfo _ then names := names.push ci.name
+      names := names.push ci.name
+  for witness in #[``Counterexample.Timelike.separates, ``Counterexample.BranchingLine.no_section,
+      ``Counterexample.Pruefer.no_section, ``Counterexample.TimelikeDimension.no_section] do
+    unless names.contains witness do throwError "Missing timelike selection witness {witness}"
   for name in names do
     let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
     unless extra.isEmpty do
