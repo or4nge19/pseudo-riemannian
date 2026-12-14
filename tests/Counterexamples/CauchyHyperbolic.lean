@@ -37,8 +37,8 @@ hypersurface. Along `t = 0` causal curves move right and along `t = 1` left, so 
 `(-1, 0)` and `(2, 0)` contains every `(0, R)`, `R ≥ 0`, and is not compact
 (`bubbles_not_isGloballyHyperbolic`): plainness is forced in
 `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic` (`bubbles_not_isCausallyPlain`). A
-continuous form, not formalized here, is the `√|t|` cylinder `x ∈ ℝ/ℤ`, `x' ≥ 0`, `t' ≥ √|t| x'`,
-whose line `t = 0` is a closed causal curve.
+continuous example is the `√|t|` cylinder `x ∈ ℝ/ℤ`, `x' ≥ 0`, `t' ≥ √|t| x'`, whose line
+`t = 0` is a closed causal curve (`Counterexample.SqrtCylinder.not_isCausal`).
 
 **Compactness of the source.** Minkowski's plane is globally hyperbolic
 (`minkowski_isGloballyHyperbolic_of_slice`), so `J` is closed; the causal future of the closed

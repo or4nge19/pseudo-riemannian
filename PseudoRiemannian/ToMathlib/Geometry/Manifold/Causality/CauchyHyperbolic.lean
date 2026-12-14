@@ -5,7 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Metrizable
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Cauchy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.InextendibleLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Ladder
@@ -13,7 +14,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Ladder
 /-!
 # Cauchy hypersurfaces give global hyperbolicity
 
-A closed cone structure on a Hausdorff, `σ`-compact manifold modelled on a finite-dimensional
+A closed cone structure on a paracompact Hausdorff manifold modelled on a finite-dimensional
 space is globally hyperbolic (Minguzzi's Definition 2.20 (β): causal, with compact causal emeralds
 `J⁺(K₁) ∩ J⁻(K₂)`) as soon as no future inextendible causal ray and past inextendible causal ray
 have every point of the first related to every point of the second by the closure of `J`. The
@@ -32,6 +33,10 @@ plainness the strict causal criterion does the same through acausality.
 
 * `ConeStructure.isCausal_of_no_inextendible_pair`: a causal loop repeated is an
   inextendible pair, so excluding them gives causality; no regularity is used.
+* `ConeStructure.IsGloballyHyperbolic.forall_exists_notMem_closure`: the converse on any
+  Hausdorff manifold, without any regularity of the cones.
+* `ConeStructure.exists_tendsto_isCausalPath_of_no_inextendible_pair`: convergence of
+  reparametrized paths in the compact-open topology.
 * `ConeStructure.exists_tendsto_of_no_inextendible_pair`: causal paths with endpoints
   converging to distinct points converge at any marked parameters, up to a subsequence, to a
   point of the limit diamond; `ConeStructure.exists_tendsto_of_causalLE_of_no_inextendible_pair`:
@@ -39,6 +44,8 @@ plainness the strict causal criterion does the same through acausality.
 * `ConeStructure.isCausallySimple_of_no_inextendible_pair`: `J` is then closed.
 * `ConeStructure.isGloballyHyperbolic_of_no_inextendible_pair`: **no inextendible pair
   gives global hyperbolicity.**
+* `ConeStructure.isGloballyHyperbolic_iff_forall_exists_notMem_closure` gives the equivalence
+  for a Baire model and σ-compact connected components.
 * `ConeStructure.IsCauchyHypersurface.exists_notMem_closure_causalLE`,
   `ConeStructure.exists_notMem_closure_causalLE_of_forall_existsUnique`: Cauchy hypersurfaces, and
   sets meeting the strict causal criterion, exclude inextendible pairs.
@@ -57,6 +64,12 @@ acausal topological hypersurface `S` with `D(S) = M`; the strict criterion here 
 structure, and nonempty chronological pasts and futures instead.
 
 ## Implementation notes
+
+A compact set lies in a clopen σ-compact union of components. Applying this to a convergent
+sequence of starting points and its limit keeps each entire path in one such open submanifold.
+The closed inclusion preserves inextendibility. No enumeration of all components is needed.
+In the σ-compact case paracompactness follows from
+`Manifold.locallyCompact_of_finiteDimensional` and `paracompact_of_locallyCompact_sigmaCompact`.
 
 The limit curve theorem asks for distinct limit endpoints; the diagonal case is strong causality,
 which causal simplicity gives on a locally compact manifold
@@ -198,6 +211,71 @@ theorem isCausal_of_no_inextendible_pair
     (hδ.mono (subset_univ _) ordConnected_Iic) (hpast 0)
   exact hab (subset_closure (hJ a b))
 
+/-! ### Inextendibility in a globally hyperbolic cone structure -/
+
+/-- A causal curve with a cluster point of strong causality at its future end converges
+to that point. Between two visits to a small neighbourhood it stays in a prescribed one. -/
+theorem IsStronglyCausalAt.tendsto_of_mapClusterPt {s : Set ℝ} (h : C.IsStronglyCausalAt p)
+    (hγ : C.IsCausalCurveOn γ s) (hp : MapClusterPt p atTop (fun t : s ↦ γ t)) :
+    Tendsto (fun t : s ↦ γ t) atTop (𝓝 p) := by
+  refine (𝓝 p).basis_sets.tendsto_right_iff.2 fun U hU ↦ ?_
+  obtain ⟨V, hV, -, hsub⟩ := isStronglyCausalAt_iff_causalLE.1 h U hU
+  have hf := mapClusterPt_iff_frequently.1 hp V hV
+  obtain ⟨a, ha⟩ := hf.exists
+  filter_upwards [eventually_ge_atTop a] with t ht
+  obtain ⟨b, hb, htb⟩ := (hf.and_eventually (eventually_ge_atTop t)).exists
+  exact hsub _ ha _ _ hb (hγ.causalLE_of_le a.2 t.2 ht) (hγ.causalLE_of_le t.2 b.2 htb)
+
+/-- A future inextendible causal curve eventually leaves each compact subset of a
+strongly causal region. -/
+theorem IsStronglyCausalOn.eventually_notMem_of_isFutureInextendibleOn
+    (h : C.IsStronglyCausalOn S) (hS : IsCompact S) {s : Set ℝ}
+    (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s) :
+    ∀ᶠ t : s in atTop, γ t ∉ S := by
+  by_contra! hf
+  obtain ⟨x, hx, hcl⟩ := hS.exists_mapClusterPt_of_frequently hf
+  exact hi x trivial ((h x hx).tendsto_of_mapClusterPt hγ hcl)
+
+/-- In a Hausdorff globally hyperbolic manifold the future end of a future inextendible
+causal curve escapes the causal past of every compact set. -/
+theorem IsGloballyHyperbolic.eventually_notMem_causalPast [T2Space M]
+    (h : C.IsGloballyHyperbolic) (hS : IsCompact S) {s : Set ℝ}
+    (hγ : C.IsCausalCurveOn γ s) (hi : IsFutureInextendibleOn γ s) :
+    ∀ᶠ t : s in atTop, γ t ∉ C.causalPast S := by
+  obtain ⟨a, ha⟩ := IsFutureInextendibleIn.nonempty hi ⟨γ 0, trivial⟩
+  have hK := h.isCompact_causalFuture_inter_causalPast (isCompact_singleton (x := γ a)) hS
+  have hsc : C.IsStronglyCausalOn (C.causalFuture {γ a} ∩ C.causalPast S) :=
+    fun x _ ↦ h.isStronglyCausalOn x trivial
+  filter_upwards [hsc.eventually_notMem_of_isFutureInextendibleOn hK hγ hi,
+    eventually_ge_atTop (⟨a, ha⟩ : s)] with t ht hat
+  exact fun hp ↦ ht ⟨C.mem_causalFuture_singleton.2 (hγ.causalLE_of_le ha t.2 hat), hp⟩
+
+/-- Global hyperbolicity excludes inextendible pairs related by the closure of `J`.
+In fact the future ray eventually escapes the past of the initial point of the other ray. -/
+theorem IsGloballyHyperbolic.forall_exists_notMem_closure [T2Space M]
+    (hc : C.IsGloballyHyperbolic) :
+    ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
+      C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
+      ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ),
+        (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2} := by
+  intro α β hα hi _ _
+  obtain ⟨a, ha⟩ :=
+    (hc.eventually_notMem_causalPast (isCompact_singleton (x := β 0)) hα hi).exists
+  rw [hc.isClosed_causalLE.closure_eq]
+  exact ⟨a, a.2, 0, le_rfl, fun h ↦ ha (C.mem_causalPast_singleton.2 h)⟩
+
+/-- Closedness of the cone bundle is inherited by open submanifolds. -/
+theorem IsClosedConeBundle.restrict [IsManifold I 1 M] (hc : C.IsClosedConeBundle)
+    (U : TopologicalSpace.Opens M) : (C.restrict U).IsClosedConeBundle := by
+  have hf := (contMDiff_subtype_val (I := I) (U := U) (n := 1)).continuous_tangentMap le_rfl
+  have he : tangentMap I I (Subtype.val : U → M) =
+      fun v : TangentBundle I U ↦ (⟨v.1, v.2⟩ : TangentBundle I M) := by
+    funext v
+    simp only [tangentMap, mfderiv_subtype_val]
+    rfl
+  rw [he] at hf
+  exact IsClosed.preimage hf hc
+
 /-! ### Limits of marked causal paths -/
 
 /-- A point of the diamond of two distinct points lies on a causal path from the first to the
@@ -236,7 +314,59 @@ theorem exists_isCausalPath_of_mem_diamond (hz : z ∈ C.diamond p q) (hpq : p �
 
 section Limit
 
-variable [IsManifold I 1 M] [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
+variable [IsManifold I 1 M] [FiniteDimensional ℝ E] [T2Space M] [ParacompactSpace M]
+
+/-- If no inextendible pair is related by the closure of `J`, paths with distinct limiting
+endpoints admit a subsequence converging, after increasing reparametrizations fixing the
+endpoints, to a causal path. The starting points and their limit are compact, so one clopen
+σ-compact union of components contains all the paths. -/
+theorem exists_tendsto_isCausalPath_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
+    (h : ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
+      C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
+      ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2})
+    {c : ℕ → C(unitInterval, M)} (hcc : ∀ n, C.IsCausalPath (c n))
+    (hp : Tendsto (fun n ↦ c n 0) atTop (𝓝 p)) (hq : Tendsto (fun n ↦ c n 1) atTop (𝓝 q))
+    (hpq : p ≠ q) :
+    ∃ (φ : ℕ → ℕ) (σ : ℕ → C(unitInterval, unitInterval)) (Γ : C(unitInterval, M)),
+      StrictMono φ ∧ (∀ n, StrictMono (σ n) ∧ σ n 0 = 0 ∧ σ n 1 = 1) ∧
+      C.IsCausalPath Γ ∧ Γ 0 = p ∧ Γ 1 = q ∧
+      Tendsto (fun n ↦ (c (φ n)).comp (σ n)) atTop (𝓝 Γ) := by
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  obtain ⟨A, hA, hcl, hσ⟩ := hp.isCompact_insert_range.exists_isClopen_isSigmaCompact
+  let U : TopologicalSpace.Opens M := ⟨A, hcl.isOpen⟩
+  have : SigmaCompactSpace U := isSigmaCompact_iff_sigmaCompactSpace.1 hσ
+  have hmem (n : ℕ) (t : unitInterval) : c n t ∈ A :=
+    (isPreconnected_range (c n).continuous).subset_isClopen hcl
+      ⟨_, mem_range_self 0, hA (mem_insert_of_mem _ (mem_range_self n))⟩ (mem_range_self t)
+  let d (n : ℕ) : C(unitInterval, U) :=
+    ⟨fun t ↦ ⟨c n t, hmem n t⟩, (c n).continuous.subtype_mk _⟩
+  let x : U := ⟨p, hA (mem_insert _ _)⟩
+  let y : U := ⟨q, hcl.isClosed.mem_of_tendsto hq (Eventually.of_forall fun n ↦ hmem n 1)⟩
+  have hd (n : ℕ) : (C.restrict U).IsCausalPath (d n) :=
+    IsCausalCurveOn.of_subtypeVal (hcc n)
+  let j : C(U, M) := ⟨Subtype.val, continuous_subtype_val⟩
+  rcases (C.restrict U).exists_tendsto_isCausalPath_or (hc.restrict U) hd
+      (p := x) (q := y) (tendsto_subtype_rng.2 hp) (tendsto_subtype_rng.2 hq)
+      (fun he ↦ hpq (congrArg j he)) with
+    ⟨φ, σ, Γ, hφ, hσ', hΓ, hΓ0, hΓ1, hlim⟩ |
+    ⟨φ, σp, σq, Γp, Γq, -, -, hp₁, hp₂, -, hq₁, hq₂, -, -, -, hJ⟩
+  · exact ⟨φ, σ, j.comp Γ, hφ, hσ', IsCausalCurveOn.subtypeVal hΓ, congrArg j hΓ0,
+      congrArg j hΓ1, (j.continuous_postcomp.tendsto Γ).comp hlim⟩
+  · have hf : IsFutureInextendibleOn (j ∘ IciExtend Γp) (Ici 0) := by
+      intro z _ hz
+      have hz' : z ∈ A := hcl.isClosed.mem_of_tendsto hz
+        (Eventually.of_forall fun t ↦ (IciExtend Γp t).2)
+      exact hp₂ ⟨z, hz'⟩ trivial (tendsto_subtype_rng.2 hz)
+    have hb : IsPastInextendibleOn (j ∘ IicExtend Γq) (Iic 0) := by
+      intro z _ hz
+      have hz' : z ∈ A := hcl.isClosed.mem_of_tendsto hz
+        (Eventually.of_forall fun t ↦ (IicExtend Γq t).2)
+      exact hq₂ ⟨z, hz'⟩ trivial (tendsto_subtype_rng.2 hz)
+    obtain ⟨a, ha, b, hb', hab⟩ := h _ _ hp₁.subtypeVal hf hq₁.subtypeVal hb
+    rw [IciExtend_of_mem _ ha, IicExtend_of_mem _ hb'] at hab
+    have hm : MapsTo (Prod.map j j) {z : U × U | (C.restrict U).CausalLE z.1 z.2}
+        {z : M × M | C.CausalLE z.1 z.2} := fun _ hz ↦ CausalLE.of_restrict hz
+    exact (hab (hm.closure (j.continuous.prodMap j.continuous) (hJ _ _))).elim
 
 /-- **Marked limits** (one application of the limit curve theorem, Minguzzi, Theorem 2.14). If no
 inextendible pair is related by the closure of `J`, causal paths whose endpoints converge to
@@ -251,29 +381,25 @@ theorem exists_tendsto_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
     (hpq : p ≠ q) (τ : ℕ → unitInterval) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ w ∈ C.diamond p q,
       Tendsto (fun n ↦ c (φ n) (τ (φ n))) atTop (𝓝 w) := by
-  rcases C.exists_tendsto_isCausalPath_or hc hcc hp hq hpq with
-    ⟨φ, σ, Γ, hφ, hσ, hΓ, hΓ0, hΓ1, hlim⟩ |
-    ⟨φ, σp, σq, Γp, Γq, -, -, hp₁, hp₂, -, hq₁, hq₂, -, -, -, hJ⟩
-  · have hsurj : ∀ n, ∃ s, σ n s = τ (φ n) := by
-      intro n
-      obtain ⟨s, hs⟩ := intermediate_value_univ (0 : unitInterval) 1
-        (continuous_subtype_val.comp (σ n).continuous)
-        (by simp only [Function.comp_apply, (hσ n).2.1, (hσ n).2.2]; exact (τ (φ n)).2)
-      exact ⟨s, Subtype.ext hs⟩
-    choose ρ hρ using hsurj
-    obtain ⟨s, ψ, hψ, hs⟩ := CompactSpace.tendsto_subseq ρ
-    refine ⟨φ ∘ ψ, hφ.comp hψ, Γ s, ?_, ?_⟩
-    · have hm := hΓ.causalLE_of_mem s.2
-      simp only [IccExtend_val, IccExtend_left, IccExtend_right] at hm
-      rw [mem_diamond, ← hΓ0, ← hΓ1]
-      convert hm using 2
-    · have ht := (ContinuousEval.continuous_eval.tendsto (Γ, s)).comp
-        ((hlim.comp hψ.tendsto_atTop).prodMk_nhds hs)
-      refine ht.congr fun n ↦ ?_
-      simp [hρ]
-  · obtain ⟨a, ha, b, hb, hab⟩ := h _ _ hp₁ hp₂ hq₁ hq₂
-    rw [IciExtend_of_mem _ ha, IicExtend_of_mem _ hb] at hab
-    exact (hab (hJ _ _)).elim
+  obtain ⟨φ, σ, Γ, hφ, hσ, hΓ, hΓ0, hΓ1, hlim⟩ :=
+    exists_tendsto_isCausalPath_of_no_inextendible_pair hc h hcc hp hq hpq
+  have hsurj : ∀ n, ∃ s, σ n s = τ (φ n) := by
+    intro n
+    obtain ⟨s, hs⟩ := intermediate_value_univ (0 : unitInterval) 1
+      (continuous_subtype_val.comp (σ n).continuous)
+      (by simp only [Function.comp_apply, (hσ n).2.1, (hσ n).2.2]; exact (τ (φ n)).2)
+    exact ⟨s, Subtype.ext hs⟩
+  choose ρ hρ using hsurj
+  obtain ⟨s, ψ, hψ, hs⟩ := CompactSpace.tendsto_subseq ρ
+  refine ⟨φ ∘ ψ, hφ.comp hψ, Γ s, ?_, ?_⟩
+  · have hm := hΓ.causalLE_of_mem s.2
+    simp only [IccExtend_val, IccExtend_left, IccExtend_right] at hm
+    rw [mem_diamond, ← hΓ0, ← hΓ1]
+    convert hm using 2
+  · have ht := (ContinuousEval.continuous_eval.tendsto (Γ, s)).comp
+      ((hlim.comp hψ.tendsto_atTop).prodMk_nhds hs)
+    refine ht.congr fun n ↦ ?_
+    simp [hρ]
 
 /-- **Marked limits for sequences, off the diagonal.** If no inextendible pair is related by the
 closure of `J`, a sequence `z n` between `x n → p` and `y n → q`, `x n ≤ z n ≤ y n`, `p ≠ q`, has
@@ -304,7 +430,7 @@ theorem isClosed_causalLE_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
       C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
       ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2}) :
     IsClosed {z : M × M | C.CausalLE z.1 z.2} := by
-  have := Manifold.metrizableSpace I M
+  have := Manifold.metrizableSpace_of_paracompactSpace I M
   refine IsSeqClosed.isClosed fun u v hu hv ↦ ?_
   rcases eq_or_ne v.1 v.2 with hv' | hv'
   · rw [mem_ofPred_eq, ← hv']
@@ -348,7 +474,7 @@ theorem exists_tendsto_of_causalLE_of_no_inextendible_pair (hc : C.IsClosedConeB
 /-- **No inextendible pair gives global hyperbolicity** (Minguzzi, Theorem 2.14 applied to the
 emeralds). If no future inextendible causal ray and past inextendible causal ray have every point
 of the first related to every point of the second by the closure of `J`, a closed cone structure
-on a Hausdorff `σ`-compact manifold modelled on a finite-dimensional space is globally hyperbolic.
+on a paracompact Hausdorff manifold modelled on a finite-dimensional space is globally hyperbolic.
 A sequence of an emerald `J⁺(K₁) ∩ J⁻(K₂)` lies between sequences of `K₁` and `K₂`, and marked
 limits give a limit in the emerald. -/
 theorem isGloballyHyperbolic_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
@@ -356,7 +482,7 @@ theorem isGloballyHyperbolic_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
       C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
       ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ), (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2}) :
     C.IsGloballyHyperbolic := by
-  have := Manifold.metrizableSpace I M
+  have := Manifold.metrizableSpace_of_paracompactSpace I M
   refine ⟨isCausal_of_no_inextendible_pair h, fun K₁ K₂ hK₁ hK₂ ↦
     IsSeqCompact.isCompact fun z hz ↦ ?_⟩
   choose x hx hxz using fun n ↦ C.mem_causalFuture.1 (hz n).1
@@ -369,6 +495,29 @@ theorem isGloballyHyperbolic_of_no_inextendible_pair (hc : C.IsClosedConeBundle)
     φ₁ ∘ φ₂ ∘ φ₃, hφ₁.comp (hφ₂.comp hφ₃), hzw⟩
 
 end Limit
+
+/-- For a Baire model and σ-compact connected components, global hyperbolicity of a
+closed cone structure is equivalent to the exclusion of inextendible pairs. A single
+nonempty component forces the model to be finite-dimensional. -/
+theorem isGloballyHyperbolic_iff_forall_exists_notMem_closure [IsManifold I 1 M]
+    [T2Space M] [BaireSpace E] (hc : C.IsClosedConeBundle)
+    (hσ : ∀ x : M, IsSigmaCompact (connectedComponent x)) :
+    C.IsGloballyHyperbolic ↔
+      ∀ α β : ℝ → M, C.IsCausalCurveOn α (Ici 0) → IsFutureInextendibleOn α (Ici 0) →
+        C.IsCausalCurveOn β (Iic 0) → IsPastInextendibleOn β (Iic 0) →
+        ∃ a ∈ Ici (0 : ℝ), ∃ b ∈ Iic (0 : ℝ),
+          (α a, β b) ∉ closure {z : M × M | C.CausalLE z.1 z.2} := by
+  refine ⟨IsGloballyHyperbolic.forall_exists_notMem_closure, fun h ↦ ?_⟩
+  rcases isEmpty_or_nonempty M with hM | ⟨⟨x⟩⟩
+  · exact ⟨fun p ↦ isEmptyElim p, fun _ _ _ _ ↦ (Set.toFinite _).isCompact⟩
+  have := I.locallyPathConnectedSpace
+  have := ChartedSpace.locallyConnectedSpace H M
+  let U : TopologicalSpace.Opens M := ⟨connectedComponent x, isOpen_connectedComponent⟩
+  have : Nonempty U := ⟨⟨x, mem_connectedComponent⟩⟩
+  have : SigmaCompactSpace U := isSigmaCompact_iff_sigmaCompactSpace.1 (hσ x)
+  have := FiniteDimensional.of_sigmaCompactSpace_manifold I U
+  have := (Manifold.paracompactSpace_iff_isSigmaCompact_connectedComponent I M).2 hσ
+  exact isGloballyHyperbolic_of_no_inextendible_pair hc h
 
 /-! ### Cauchy hypersurfaces separate inextendible rays -/
 
@@ -441,22 +590,22 @@ end Crossing
 
 section Cauchy
 
-variable [IsManifold I 1 M] [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
+variable [IsManifold I 1 M] [FiniteDimensional ℝ E] [T2Space M] [ParacompactSpace M]
 
 /-- **A Cauchy hypersurface gives global hyperbolicity** (O'Neill, Corollary 14.39), for a closed
-causally plain cone structure on a Hausdorff `σ`-compact
+causally plain cone structure on a paracompact Hausdorff
 manifold modelled on a finite-dimensional space, whose points have nonempty chronological pasts and
 futures. -/
 theorem IsCauchyHypersurface.isGloballyHyperbolic_of_nonempty (hS : C.IsCauchyHypersurface S)
     (hc : C.IsClosedConeBundle)
     (hT : ∀ x : M, (C.chronoPast {x}).Nonempty ∧ (C.chronoFuture {x}).Nonempty)
     (hP : C.IsCausallyPlain) : C.IsGloballyHyperbolic :=
-  have := Manifold.metrizableSpace I M
+  have := Manifold.metrizableSpace_of_paracompactSpace I M
   isGloballyHyperbolic_of_no_inextendible_pair hc fun _ _ hα hαi hβ hβi ↦
     hS.exists_notMem_closure_causalLE hT hP hα hαi hβ hβi
 
 /-- **A Cauchy hypersurface gives global hyperbolicity** for a proper causally plain cone
-structure on a Hausdorff `σ`-compact manifold without boundary modelled on a finite-dimensional
+structure on a paracompact Hausdorff manifold without boundary modelled on a finite-dimensional
 space (O'Neill's setting, Corollary 14.39). -/
 theorem IsCauchyHypersurface.isGloballyHyperbolic [BoundarylessManifold I M]
     (hS : C.IsCauchyHypersurface S) (hc : C.IsProper) (hP : C.IsCausallyPlain) :
@@ -467,7 +616,7 @@ theorem IsCauchyHypersurface.isGloballyHyperbolic [BoundarylessManifold I M]
 
 /-- **The strict causal criterion gives global hyperbolicity** (Minguzzi, Theorem 2.43, for an
 acausal topological hypersurface `S` with `D(S) = M`), without plainness: a closed cone structure
-on a Hausdorff `σ`-compact manifold modelled on a finite-dimensional space, whose points have
+on a paracompact Hausdorff manifold modelled on a finite-dimensional space, whose points have
 nonempty chronological pasts and futures, with a set met at exactly one parameter by every
 inextendible causal curve. -/
 theorem isGloballyHyperbolic_of_forall_existsUnique (hc : C.IsClosedConeBundle)
@@ -475,7 +624,7 @@ theorem isGloballyHyperbolic_of_forall_existsUnique (hc : C.IsClosedConeBundle)
     (hS : ∀ γ : ℝ → M, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
       IsFutureInextendibleOn γ s → ∃! t, t ∈ s ∧ γ t ∈ S) :
     C.IsGloballyHyperbolic :=
-  have := Manifold.metrizableSpace I M
+  have := Manifold.metrizableSpace_of_paracompactSpace I M
   isGloballyHyperbolic_of_no_inextendible_pair hc fun _ _ hα hαi hβ hβi ↦
     exists_notMem_closure_causalLE_of_forall_existsUnique hT hS hα hαi hβ hβi
 

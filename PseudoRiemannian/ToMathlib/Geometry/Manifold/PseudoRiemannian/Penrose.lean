@@ -174,6 +174,7 @@ theorem exists_normalizedFutureNullNormal_notMem_expDomain
   have hE := isCompact_horismosFuture_of_normalizedFutureNullNormals_subset_expDomain
     hP hi hRic (by rintro _ ⟨z, hz, rfl⟩; exact h z hz)
   have : SigmaCompactSpace M := (Dg).sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   have hGH := hS.isGloballyHyperbolic o.isContinuous_coneStructure.toIsProper
     o.isCausallyPlain_coneStructure
   have hJ := hGH.isCausallySimple.isClosed_causalFuture hP.isCompact_range

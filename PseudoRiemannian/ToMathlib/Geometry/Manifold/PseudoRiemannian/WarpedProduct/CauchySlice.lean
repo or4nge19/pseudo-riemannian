@@ -21,10 +21,17 @@ graphs over `J` of continuous curves of `Sⁿ` whose angular speed in conformal 
 Existence uses only compactness of the sphere and interpolation between two events, with no
 regularity of the chain.
 
+The results on causal curves and Cauchy hypersurfaces use only the forward angular bound.
+They hold also for the zero-dimensional sphere and every subcone of the future causal cones.
+For `lt_of_causalLE_of_ne`, the curve estimates and `isCauchyHypersurface_slice`, replace
+the former arguments `hr hC` by `fun p v hv ↦ (hC p v).1 hv`. The two-sided relation and
+the maximal chain results still take both arguments.
+
 ## Main statements
 
 * `PseudoRiemannian.RobertsonWalker.causalLE_iff_angle_le`: `q` is in the causal future of `p`
   iff the angle between their points of `Sⁿ` is at most `η q - η p`.
+* `PseudoRiemannian.RobertsonWalker.angle_le_of_causalLE` gives the forward bound for subcones.
 * `PseudoRiemannian.RobertsonWalker.lt_of_causalLE_of_ne`: distinct causally related events are
   strictly ordered in time.
 * `PseudoRiemannian.RobertsonWalker.existsUnique_mem_slice_of_isMaxChain`: a maximal causal chain
@@ -59,9 +66,6 @@ timelike curves instead.
 
 ## Tags
 
-The causal relation is `J` of any cone structure whose cones are the future causal vectors of
-`∂_t` for `-g`.
-
 Robertson–Walker spacetime, causal relation, maximal chain, conformal time
 -/
 
@@ -91,8 +95,12 @@ variable {f : J → ℝ} [∀ p : J × Metric.sphere (0 : V) 1,
     w ∈ C.cone p ↔ (letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 n)) (J × Metric.sphere (0 : V) 1);
       PseudoInnerProductSpace.IsFutureCausal (liftB 𝓘(ℝ, ℝ) (𝓡 n) (unitTime J) p) w))
 
-include hW hη hηC hJ hr hC
+  (hsub : ∀ (p : J × Metric.sphere (0 : V) 1) (w : TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 n)) p),
+    w ∈ C.cone p → (letI := negMetric (𝓘(ℝ, ℝ).prod (𝓡 n)) (J × Metric.sphere (0 : V) 1);
+      PseudoInnerProductSpace.IsFutureCausal (liftB 𝓘(ℝ, ℝ) (𝓡 n) (unitTime J) p) w))
 
+include hW hη hηC hJ
+include hr hC in
 /-- An event `q` is in the causal future of `p` iff their angular distance is at most the
 conformal time `η q - η p`. -/
 theorem causalLE_iff_angle_le (p q : J × S) :
@@ -100,21 +108,35 @@ theorem causalLE_iff_angle_le (p q : J × S) :
   simpa only [angle, norm_eq_of_mem_sphere, one_mul, div_one, real_inner_comm (p.2 : V)] using
     causalLE_iff_arccos_inner_le hW hη hηC hJ hr hC (u := p.1) (v := q.1) (x := p.2) (y := q.2)
 
+omit hJ in
+include hsub in
+/-- The angular bound for any subcone of the future causal cones, in every dimension. -/
+theorem angle_le_of_causalLE {p q : J × S} (hc : C.CausalLE p q) :
+    angle (p.2 : V) q.2 ≤ η q.1 - η p.1 := by
+  simpa only [angle, norm_eq_of_mem_sphere, one_mul, div_one, real_inner_comm (p.2 : V)] using
+    arccos_inner_le_of_causalLE hW hη hηC hsub (u := p.1) (v := q.1) (x := p.2) (y := q.2) hc
+
+include hsub in
 /-- Distinct causally related events are strictly ordered in cosmic time. -/
 theorem lt_of_causalLE_of_ne {p q : J × S} (hc : C.CausalLE p q)
     (hne : p ≠ q) :
     p.1 < q.1 := by
   have hm := strictMonoOn_conformalParameter
     (by let _ := (base J).toPseudoInnerProductSpace; exact hW.pos) hη hJ
-  have ha := (causalLE_iff_angle_le hW hη hηC hJ hr hC p q).mp hc
+  have ha := angle_le_of_causalLE hW hη hηC hsub hc
   have ht : (p.1 : ℝ) ≤ q.1 := (hm.le_iff_le p.1.2 q.1.2).mp
       (sub_nonneg.mp ((angle_nonneg ..).trans ha))
-  apply lt_of_le_of_ne (show p.1 ≤ q.1 from ht)
+  have hpq : p.1 ≤ q.1 := ht
+  apply lt_of_le_of_ne hpq
   intro h
   apply hne
   rw [h, sub_self] at ha
   exact Prod.ext h (Subtype.ext (eq_of_angle_eq_zero_of_norm_eq
     (ha.antisymm (angle_nonneg ..)) (by simp)))
+
+section Chains
+
+include hr hC
 
 /-- A maximal chain of the causal relation meets every slice `{t} × Sⁿ` exactly once. -/
 theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
@@ -131,7 +153,7 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
     fun_prop
   obtain ⟨x,hx⟩ := hc.exists_mem_compact_slice (r := C.CausalLE)
     (fun p ↦ C.causalLE_refl p) (fun {_ _ _} h k ↦ h.trans k) (fun p : J × S ↦ p.1)
-    (fun {_ _} h ↦ lt_of_causalLE_of_ne hW hη hηC hJ hr hC h) t
+    (fun {_ _} h ↦ lt_of_causalLE_of_ne hW hη hηC hJ (fun p v hv ↦ (hC p v).1 hv) h) t
     (fun x : S ↦ (t,x)) (fun p ↦ by
       simp_rw [causalLE_iff_angle_le hW hη hηC hJ hr hC]
       exact (isClosed_le (hcont p.2) continuous_const).union (isClosed_le
@@ -154,8 +176,9 @@ theorem existsUnique_mem_slice_of_isMaxChain {c : Set (J × S)}
     by_contra hn
     have hne : (t,y) ≠ (t,x) := fun he ↦ hn (congrArg Prod.snd he)
     exact (hc.1 hy hx hne).elim
-      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h hne))
-      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h (Ne.symm hne)))⟩
+      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ (fun p v hv ↦ (hC p v).1 hv) h hne))
+      (fun h ↦ lt_irrefl t (lt_of_causalLE_of_ne hW hη hηC hJ
+        (fun p v hv ↦ (hC p v).1 hv) h (Ne.symm hne)))⟩
 
 /-- The maximal chains of the causal relation are exactly the graphs over cosmic time of
 continuous curves with angular speed at most one in conformal time. The estimate is global and
@@ -200,8 +223,9 @@ theorem isMaxChain_iff_exists_causal_graph (c : Set (J × S)) :
       by_contra hn
       have hmem := hsub (mem_range_self u)
       exact (hb hmem hy hn).elim
-        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h hn))
-        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h (Ne.symm hn)))
+        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ (fun p v hv ↦ (hC p v).1 hv) h hn))
+        (fun h ↦ lt_irrefl u (lt_of_causalLE_of_ne hW hη hηC hJ
+          (fun p v hv ↦ (hC p v).1 hv) h (Ne.symm hn)))
 
 /-- Every maximal causal chain through an event meets a subset `B` of an earlier slice iff
 every point of that slice causally before the event lies in `B`. -/
@@ -220,9 +244,13 @@ theorem forall_maxChain_meets_slice_iff {u v : J} (huv : u ≤ v) (x : S) (B : S
     by_cases he : (u,y) = (v,x)
     · rw [he]
     · exact (hc.1 hy hv he).resolve_right fun h' ↦
-        (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h' (Ne.symm he)).not_ge huv
+        (lt_of_causalLE_of_ne hW hη hηC hJ (fun p v hv ↦ (hC p v).1 hv) h' (Ne.symm he)).not_ge huv
+
+end Chains
 
 section Cauchy
+
+include hsub
 
 open Filter
 
@@ -231,16 +259,16 @@ cosmic time. -/
 theorem isCausal : C.IsCausal :=
   C.isCausal_iff_antisymm.2 fun p q hpq hqp ↦ by
     by_contra hne
-    exact lt_asymm (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hpq hne)
-      (lt_of_causalLE_of_ne hW hη hηC hJ hr hC hqp (Ne.symm hne))
+    exact lt_asymm (lt_of_causalLE_of_ne hW hη hηC hJ hsub hpq hne)
+      (lt_of_causalLE_of_ne hW hη hηC hJ hsub hqp (Ne.symm hne))
 
 /-- Cosmic time strictly increases along a causal curve. -/
 theorem lt_of_isCausalCurveOn {γ : ℝ → J × S} {s : Set ℝ} (hγ : C.IsCausalCurveOn γ s)
     {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) : (γ a).1 < (γ b).1 := by
   have h := hγ.causalPrec_of_lt ha hb hab
-  refine lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE fun he ↦ ?_
+  refine lt_of_causalLE_of_ne hW hη hηC hJ hsub h.causalLE fun he ↦ ?_
   rw [he] at h
-  exact isCausal hW hη hηC hJ hr hC _ h
+  exact isCausal hW hη hηC hJ hsub _ h
 
 /-- Along a future inextendible causal curve, cosmic time leaves every slice behind: a curve
 whose time stays below `t` has increasing time with a limit in `J`, and its angular part is Cauchy
@@ -257,7 +285,7 @@ theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
     (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
       (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
-      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hsub hγ u.2 v.2 h).le
   have hbdd : BddAbove (range fun u : s ↦ ((γ u).1 : ℝ)) :=
     ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
   have hτ := tendsto_atTop_ciSup hτm hbdd
@@ -267,7 +295,7 @@ theorem exists_le_of_isFutureInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hηT : Tendsto (fun u : s ↦ η (γ u).1) atTop (𝓝 (η T)) :=
     (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
   have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
-    (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
+    (dist_le_angle_sphere _ _).trans (angle_le_of_causalLE hW hη hηC hsub
       (hγ.causalLE_of_le u.2 v.2 huv))
   have hcauchy : CauchySeq fun u : s ↦ (γ u).2 := by
     refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
@@ -295,7 +323,7 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hτm : Monotone fun u : s ↦ ((γ u).1 : ℝ) := fun u v huv ↦
     (Subtype.coe_le_coe.2 huv).eq_or_lt.elim
       (fun h ↦ (congrArg (fun x : ℝ ↦ ((γ x).1 : ℝ)) h).le)
-      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hr hC hγ u.2 v.2 h).le
+      fun h ↦ (lt_of_isCausalCurveOn hW hη hηC hJ hsub hγ u.2 v.2 h).le
   have hbdd : BddBelow (range fun u : s ↦ ((γ u).1 : ℝ)) :=
     ⟨t, by rintro _ ⟨u, rfl⟩; exact (hno u u.2).le⟩
   have hτ := tendsto_atBot_ciInf hτm hbdd
@@ -305,7 +333,7 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
   have hηT : Tendsto (fun u : s ↦ η (γ u).1) atBot (𝓝 (η T)) :=
     (hη ⟨T, hT⟩).continuousAt.tendsto.comp hτ
   have hangle : ∀ u v : s, u ≤ v → dist (γ u).2 (γ v).2 ≤ η (γ v).1 - η (γ u).1 := fun u v huv ↦
-    (dist_le_angle_sphere _ _).trans ((causalLE_iff_angle_le hW hη hηC hJ hr hC _ _).1
+    (dist_le_angle_sphere _ _).trans (angle_le_of_causalLE hW hη hηC hsub
       (hγ.causalLE_of_le u.2 v.2 huv))
   have hcauchy : Cauchy (map (fun u : s ↦ (γ u).2) atBot) := by
     refine Metric.cauchy_iff.2 ⟨map_neBot, fun ε hε ↦ ?_⟩
@@ -326,8 +354,8 @@ theorem exists_le_of_isPastInextendibleOn {γ : ℝ → J × S} {s : Set ℝ}
 /-- The slices `{t} × Sⁿ` are acausal. -/
 theorem isAcausal_slice (t : J) : C.IsAcausal {p : J × S | p.1 = t} := fun p hp q hq h ↦ by
   rcases eq_or_ne p q with rfl | hne
-  · exact isCausal hW hη hηC hJ hr hC p h
-  · exact (lt_of_causalLE_of_ne hW hη hηC hJ hr hC h.causalLE hne).ne
+  · exact isCausal hW hη hηC hJ hsub p h
+  · exact (lt_of_causalLE_of_ne hW hη hηC hJ hsub h.causalLE hne).ne
       ((mem_ofPred_eq ▸ hp).trans (mem_ofPred_eq ▸ hq).symm)
 
 /-- **Every inextendible causal curve meets every slice `{t} × Sⁿ` at exactly one parameter** (the
@@ -336,9 +364,9 @@ theorem forall_existsUnique_slice (t : J) :
     ∀ γ : ℝ → J × S, ∀ s : Set ℝ, C.IsCausalCurveOn γ s → IsPastInextendibleOn γ s →
       IsFutureInextendibleOn γ s → ∃! u, u ∈ s ∧ γ u ∈ {p : J × S | p.1 = t} := by
   intro γ s hγ hp hf
-  refine (isAcausal_slice hW hη hηC hJ hr hC t).existsUnique hγ ?_
-  obtain ⟨a, ha, hat⟩ := exists_le_of_isPastInextendibleOn hW hη hηC hJ hr hC hγ hp t
-  obtain ⟨b, hb, htb⟩ := exists_le_of_isFutureInextendibleOn hW hη hηC hJ hr hC hγ hf t
+  refine (isAcausal_slice hW hη hηC hJ hsub t).existsUnique hγ ?_
+  obtain ⟨a, ha, hat⟩ := exists_le_of_isPastInextendibleOn hW hη hηC hJ hsub hγ hp t
+  obtain ⟨b, hb, htb⟩ := exists_le_of_isFutureInextendibleOn hW hη hηC hJ hsub hγ hf t
   have hcont : ContinuousOn (fun u ↦ ((γ u).1 : ℝ)) (uIcc a b) :=
     (continuous_subtype_val.comp continuous_fst).comp_continuousOn
       (hγ.continuousOn.mono (hγ.ordConnected.uIcc_subset ha hb))
@@ -350,7 +378,7 @@ theorem forall_existsUnique_slice (t : J) :
 inextendible timelike curve meets each of them at exactly one parameter. -/
 theorem isCauchyHypersurface_slice (t : J) : C.IsCauchyHypersurface {p : J × S | p.1 = t} :=
   Manifold.ConeStructure.isCauchyHypersurface_of_forall_existsUnique
-    (forall_existsUnique_slice hW hη hηC hJ hr hC t)
+    (forall_existsUnique_slice hW hη hηC hJ hsub t)
 
 end Cauchy
 

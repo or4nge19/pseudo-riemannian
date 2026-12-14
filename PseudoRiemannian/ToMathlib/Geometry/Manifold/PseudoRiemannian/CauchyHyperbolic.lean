@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Caus
 # Cauchy hypersurfaces of Lipschitz Lorentzian metrics give global hyperbolicity
 
 For a Lorentzian metric whose components are Lipschitz near the centre of every chart, on a
-Hausdorff `σ`-compact manifold without boundary, the cone structure of a time orientation with a
+paracompact Hausdorff manifold without boundary, the cone structure of a time orientation with a
 Cauchy hypersurface is globally hyperbolic. The metric is causally plain
 (`PseudoRiemannian.TimeOrientation.isCausallyPlain_coneStructure_of_locallyLipschitz`) and its cone
 structure continuous, so `ConeStructure.IsCauchyHypersurface.isGloballyHyperbolic` applies with no
@@ -44,7 +44,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [IsLorentzian I M] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M]
+  [IsLorentzian I M] [BoundarylessManifold I M] [T2Space M] [ParacompactSpace M]
 
 /-- **A Cauchy hypersurface gives global hyperbolicity** for a Lorentzian metric with components
 Lipschitz near the centre of every chart (O'Neill, Corollary 14.39, converse half, for smooth
