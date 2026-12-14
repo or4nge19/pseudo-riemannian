@@ -66,6 +66,14 @@ On a Riemannian manifold the metric derivative equals the speed at differentiabi
 This gives Cauchy levels for functions steep with respect to a complete auxiliary metric,
 including in infinite dimension (`Manifold.ConeStructure.IsSteep.isCauchyHypersurface`).
 
+On a finite-dimensional time-oriented manifold with continuous Lorentzian metric, every
+temporal function is steep for some continuous auxiliary Riemannian metric. This metric
+need not be complete. For a multiple of the Wick form of dT, the largest allowed multiplier
+is ½ in dimensions at least two and 1 on a time line. Dividing the Wick form by twice the
+gradient square therefore identifies auxiliary steepness with Lorentzian unit steepness
+in dimensions at least two (`PseudoRiemannian.TimeOrientation.isUnitSteep_iff_isSteep`).
+The time-line example `T = 3t/4` shows why the dimension matters.
+
 The Gauss lemma holds on the interior of the domain of the exponential map, for a C¹
 Levi-Civita connection of any signature on a manifold with corners, with no normal neighbourhood
 (`CovariantDerivative.IsPseudoLeviCivitaConnection.inner_mfderiv_expAt_radial`). Parallel transport

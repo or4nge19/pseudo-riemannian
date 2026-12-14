@@ -18,8 +18,9 @@ its distance from the starting point equals the endpoint distance.
 
 * `IsTemporalFunction.exists_eventually_mul_norm_le` proves coercivity by compactness
   of the model sphere for a closed cone bundle, including at a corner.
-* `IsTemporalFunction.isLocallyAntiLipschitz` and `IsTemporalFunction.isLocallyLipschitz`
-  give the two local estimates for the induced extended distance.
+* `IsTemporalFunction.isLocallyAntiLipschitz` gives the lower bound on causal pairs.
+  The upper bound on all nearby pairs is Mathlib's `LocallyLipschitz`, obtained from
+  `ContMDiff.locallyLipschitz_of_normedSpace` applied to the temporal function.
 -/
 
 @[expose] public section
@@ -120,11 +121,6 @@ def IsLocallyAntiLipschitz (C : ConeStructure I M) (T : M → ℝ) : Prop :=
   ∀ x : M, ∃ U ∈ 𝓝 x, ∃ c : ℝ, 0 < c ∧ ∀ p ∈ U, ∀ q ∈ U, C.CausalLE p q →
     ENNReal.ofReal c * edist p q ≤ ENNReal.ofReal (T q - T p)
 
-/-- The local upper bound on ambient causally related pairs, for the given distance. -/
-def IsLocallyLipschitz (C : ConeStructure I M) (T : M → ℝ) : Prop :=
-  ∀ x : M, ∃ U ∈ 𝓝 x, ∃ K : ℝ≥0, ∀ p ∈ U, ∀ q ∈ U, C.CausalLE p q →
-    edist (T p) (T q) ≤ K * edist p q
-
 /-- A continuous arc reaches the sphere through its endpoint while staying in the
 corresponding closed ball up to the first hit. -/
 theorem _root_.ContinuousOn.exists_first_edist_eq {X : Type*} [PseudoEMetricSpace X]
@@ -150,16 +146,7 @@ theorem _root_.ContinuousOn.exists_first_edist_eq {X : Type*} [PseudoEMetricSpac
 
 variable [IsManifold I 1 M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-  [IsRiemannianManifold I M]
-
-/-- The upper estimate uses only C¹ regularity, even for pairs unrelated by causality. -/
-theorem IsTemporalFunction.isLocallyLipschitz (h : C.IsTemporalFunction T) :
-    C.IsLocallyLipschitz T := by
-  intro x
-  obtain ⟨K, U, hU, hK⟩ := h.1.locallyLipschitz_of_normedSpace le_rfl x
-  exact ⟨U, hU, K, fun _ hp _ hq _ ↦ hK hp hq⟩
-
-variable [FiniteDimensional ℝ E]
+  [IsRiemannianManifold I M] [FiniteDimensional ℝ E]
 
 /-- For nearby endpoints, even a connector leaving the neighbourhood spends enough
 time to pay for their distance. -/

@@ -478,6 +478,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Wick
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannianFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.TangentCoordChange
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality

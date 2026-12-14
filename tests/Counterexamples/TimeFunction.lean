@@ -11,6 +11,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Temp
 public import tests.Counterexamples.CurveLength
 public import tests.Counterexamples.Projection
 public import tests.TimeOrientation
+meta import Lean.Util.CollectAxioms
+meta import Lean.Elab.Command
 
 /-!
 # Time, temporality, steepness and properness are distinct
@@ -21,6 +23,7 @@ finite-dimensional spatial factor. Arctangent uses the future half-ray on the ti
 ## Main statements
 
 * `half_time` has positive differential but fails the unit bound.
+* `steep_not_unitSteep` separates the two bounds for the reflected metric in dimension one.
 * `cubic_time` is a smooth strict time function with zero differential on a whole slice.
 * `arctan_time` is proper into its image but fails properness into the real line.
 * `arctan_not_cauchy` and `arctan_incomplete` isolate steepness and completeness separately.
@@ -32,6 +35,17 @@ open Set Manifold PseudoInnerProductSpace PseudoRiemannian
 open scoped Manifold ContDiff
 
 namespace Counterexample.TimeFunction
+
+open Bundle in
+/-- The upper estimate holds on all nearby pairs, with no hypothesis on the cone bundle. -/
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [EMetricSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsRiemannianManifold I M] {C : ConeStructure I M} {T : M → ℝ}
+    (h : C.IsTemporalFunction T) : LocallyLipschitz T :=
+  h.1.locallyLipschitz_of_normedSpace le_rfl
 
 section Minkowski
 
@@ -103,6 +117,52 @@ theorem cubic_time :
     (contDiff_fst.pow 3).contMDiff, fun z ↦ gradient_eq_zero_iff.mp (hg z), fun h ↦ ?_⟩
   have ht := ((timeOrientation F one_ne_zero).isTemporalFunction_iff.mp h).2 (0, 0)
   exact ((timeOrientation F one_ne_zero).isTimelike_of_mem_timecone ht).ne_zero (hg 0)
+
+open Bundle in
+/-- In dimension one, `T = 3t/4` is steep for half the reflected metric, yet its
+gradient square is only `9/16`. This is the exceptional dimension in
+`TimeOrientation.isUnitSteep_iff_isSteep`. -/
+theorem steep_not_unitSteep [Subsingleton F] :
+    let I := 𝓘(ℝ, ℝ × F)
+    let o := timeOrientation F one_ne_zero
+    let T := (3 / 4 : ℝ) • (Prod.fst : ℝ × F → ℝ)
+    ¬ o.IsUnitSteep T ∧
+      ∃ g : ContMDiffRiemannianMetric I 0 (ℝ × F) (TangentSpace I : ℝ × F → Type _),
+        letI : RiemannianBundle (TangentSpace I : ℝ × F → Type _) := ⟨g.toRiemannianMetric⟩
+        o.coneStructure.IsSteep T ∧
+          ∀ x (v : TangentSpace I x), inner ℝ v v =
+            (2 * pseudoInner ℝ (gradient I T x) (gradient I T x))⁻¹ *
+              wickForm (mvfderiv I T x) v v := by
+  intro I o T
+  have hd : ContMDiff I 𝓘(ℝ) 1 T := (contDiff_fst.const_smul (3 / 4 : ℝ)).contMDiff
+  have hg (x : ℝ × F) : gradient I T x = (3 / 4 : ℝ) • ((1, 0) : ℝ × F) := by
+    unfold I T
+    rw [gradient_smul, gradient_fst]
+    rfl
+  have hs (x : ℝ × F) : pseudoInner ℝ (gradient I T x) (gradient I T x) = 9 / 16 := by
+    unfold I T
+    rw [gradient_smul, pseudoInner_smul_self, gradient_fst]
+    norm_num [inner_tangentSpace_vectorSpace, prodDiff_pseudoInner]
+  have ht : o.coneStructure.IsTemporalFunction T := by
+    refine o.isTemporalFunction_iff.mpr ⟨hd, fun x ↦ ?_⟩
+    rw [hg]
+    exact (isTimelike_const F one_ne_zero x).isFutureTimelike_self.smul (by norm_num)
+  refine ⟨fun hu ↦ ?_, ?_⟩
+  · have h := hu.2 0
+    rw [hs] at h
+    norm_num at h
+  · obtain ⟨g₀, h⟩ := o.exists_wickMetric (n := 0) ht (by simpa using hd)
+    let g := g₀.rescale (c := fun _ ↦ 8 / 9) contMDiff_const (fun _ ↦ by norm_num)
+    refine ⟨g, ?_⟩
+    let : RiemannianBundle (TangentSpace I : ℝ × F → Type _) := ⟨g.toRiemannianMetric⟩
+    have he (x : ℝ × F) (v : TangentSpace I x) :
+        inner ℝ v v = 8 / 9 * wickForm (mvfderiv I T x) v v :=
+      congrArg (fun L : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ ↦ 8 / 9 * L v v) (h x)
+    refine ⟨(o.isSteep_iff_of_wickForm ht (c := fun _ ↦ 8 / 9) he).mpr ?_, fun x v ↦ ?_⟩
+    · intro x
+      norm_num [Module.finrank_prod, Module.finrank_zero_of_subsingleton]
+    · rw [he, hs]
+      norm_num
 
 end Minkowski
 
@@ -263,3 +323,17 @@ theorem arctan_incomplete :
   exact ⟨hs, fun hc ↦ hn (hs.isCauchyHypersurface _), hn⟩
 
 end Counterexample.TimeFunction
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for name in #[
+    ``PseudoInnerProductSpace.mul_wickForm_le_sq_iff,
+    ``PseudoRiemannian.TimeOrientation.isSteep_iff_of_wickForm,
+    ``PseudoRiemannian.TimeOrientation.isUnitSteep_iff_isSteep,
+    ``Bundle.ContMDiffRiemannianMetric.rescale,
+    ``PseudoRiemannian.TimeOrientation.exists_isSteep,
+    ``Counterexample.TimeFunction.steep_not_unitSteep] do
+    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+    unless extra.isEmpty do
+      throwError "{name} uses additional axioms {extra}"

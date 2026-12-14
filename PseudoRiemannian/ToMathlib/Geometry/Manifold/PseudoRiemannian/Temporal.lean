@@ -6,10 +6,11 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeFunction
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Steep
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Gradient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Wick
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 
 /-!
 # Temporal functions on time-oriented manifolds
@@ -22,6 +23,9 @@ Lorentzian normalization and does not involve an auxiliary Riemannian metric.
 
 * `TimeOrientation.isTemporalFunction_iff` identifies cone positivity with the gradient test.
 * `TimeOrientation.isUnitSteep_iff` characterizes the unit bound by proper-time speed.
+* `TimeOrientation.isSteep_iff_of_wickForm` gives the sharp multiplier in every dimension.
+* `TimeOrientation.isUnitSteep_iff_isSteep` identifies the normalized auxiliary metric.
+* `TimeOrientation.exists_isSteep` constructs an auxiliary metric for any temporal function.
 * `TimeOrientation.exists_wickMetric` gives the rotated metric with the regularity of the
   differential and the original metric.
 -/
@@ -98,6 +102,39 @@ theorem sqrt_wickForm_le_mvfderiv (h : o.coneStructure.IsTemporalFunction T)
   have ht : IsTimelike (sharpL _ (mvfderiv I T x)) := o.isTimelike_of_mem_timecone hg
   simpa only [abs_of_pos (h.2 x v hv)] using sqrt_wickForm_le ht hf.1.1
 
+section Comparison
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+/-- Exact steepness threshold for any pointwise multiple of the Wick form.
+The factor may vary arbitrarily with the base point. -/
+theorem isSteep_iff_of_wickForm (h : o.coneStructure.IsTemporalFunction T) {c : M → ℝ}
+    (hc : ∀ x (v : TangentSpace I x), inner ℝ v v = c x * wickForm (mvfderiv I T x) v v) :
+    o.coneStructure.IsSteep T ↔ ∀ x, c x ≤ if 2 ≤ Module.finrank ℝ E then 1 / 2 else 1 := by
+  rw [h.isSteep_iff]
+  refine forall_congr' fun x ↦ ?_
+  have hg := (o.isTemporalFunction_iff.mp h).2 x
+  simp only [hc, o.mem_coneStructure_cone_iff hg]
+  exact mul_wickForm_le_sq_iff (coindex_eq_one x) (o.isTimelike_of_mem_timecone hg)
+
+/-- The reflected metric divided by two has square
+`dT(v)² / g(∇T,∇T) - g(v,v) / 2`. For this auxiliary metric the two steepness
+conditions coincide in dimension at least two. The converse uses a null direction. -/
+theorem isUnitSteep_iff_isSteep (h : o.coneStructure.IsTemporalFunction T)
+    (hd : 2 ≤ Module.finrank ℝ E)
+    (hc : ∀ x (v : TangentSpace I x), inner ℝ v v =
+      (2 * pseudoInner ℝ (gradient I T x) (gradient I T x))⁻¹ * wickForm (mvfderiv I T x) v v) :
+    o.IsUnitSteep T ↔ o.coneStructure.IsSteep T := by
+  rw [o.isSteep_iff_of_wickForm h (c := fun x ↦
+    (2 * pseudoInner ℝ (gradient I T x) (gradient I T x))⁻¹) hc, ite_eq_left hd,
+    IsUnitSteep, and_iff_right h]
+  refine forall_congr' fun x ↦ ?_
+  have hp := o.isTimelike_of_mem_timecone ((o.isTemporalFunction_iff.mp h).2 x)
+  rw [inv_le_iff_one_le_mul₀ (mul_pos two_pos hp)]
+  ring_nf
+
+end Comparison
+
 variable {n : ℕ∞ω}
   [IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _)]
 
@@ -120,5 +157,23 @@ theorem exists_wickMetric (h : o.coneStructure.IsTemporalFunction T)
     fun x ↦ CovariantDerivative.contMDiffAt_trivial (hT x)
   exact ⟨Bundle.wickMetric hd (fun x ↦ coindex_eq_one x)
     (fun x ↦ o.isTimelike_of_mem_timecone ((o.isTemporalFunction_iff.mp h).2 x)), fun _ ↦ rfl⟩
+
+/-- Every temporal function is steep for a Riemannian metric of the common regularity
+of its differential and the Lorentzian metric. Completeness is a separate condition. -/
+theorem exists_isSteep (h : o.coneStructure.IsTemporalFunction T)
+    (hT : ContMDiff I 𝓘(ℝ) (n + 1) T) :
+    ∃ g : ContMDiffRiemannianMetric I n E (TangentSpace I : M → Type _),
+      letI : RiemannianBundle (TangentSpace I : M → Type _) := ⟨g.toRiemannianMetric⟩
+      o.coneStructure.IsSteep T := by
+  obtain ⟨g₀, hg⟩ := o.exists_wickMetric h hT
+  let g := g₀.rescale (c := fun _ ↦ 1 / 2) contMDiff_const (fun _ ↦ by norm_num)
+  refine ⟨g, ?_⟩
+  let : RiemannianBundle (TangentSpace I : M → Type _) := ⟨g.toRiemannianMetric⟩
+  apply (o.isSteep_iff_of_wickForm h (c := fun _ ↦ 1 / 2) ?_).mpr
+  · intro x
+    split <;> norm_num
+  · intro x v
+    change 1 / 2 * g₀.inner x v v = _
+    rw [hg]
 
 end PseudoRiemannian.TimeOrientation

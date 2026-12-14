@@ -162,4 +162,44 @@ theorem sqrt_two_le_of_wickForm_le (hE : coindex E = 1) (hdim : 2 ≤ finrank �
   exact le_of_mul_le_mul_right ((sqrt_wickForm_of_null α hv.1).symm.le.trans
     (hc v hv.isCausal)) (abs_pos.mpr hn)
 
+/-- The largest multiplier of the Wick form dominated by the squared time increment
+on the future cone is one half in the presence of a null ray, and one on a time line. -/
+theorem mul_wickForm_le_sq_iff (hE : coindex E = 1) (hα : IsTimelike (sharpL E α)) {c : ℝ} :
+    (∀ v, IsFutureCausal (sharpL E α) v → c * wickForm α v v ≤ (α v) ^ 2) ↔
+      c ≤ if 2 ≤ finrank ℝ E then 1 / 2 else 1 := by
+  by_cases hd : 2 ≤ finrank ℝ E
+  · rw [ite_eq_left hd]
+    constructor
+    · intro h
+      obtain ⟨u, hu⟩ := exists_isNull_of_coindex_eq_one hE hd
+      obtain ⟨v, hv, hf⟩ : ∃ v, IsNull v ∧ IsFutureCausal (sharpL E α) v := by
+        rcases hu.isCausal.isFutureCausal_or_neg hE hα with hf | hf
+        · exact ⟨u, hu, hf⟩
+        · exact ⟨-u, isNull_neg_iff.mpr hu, hf⟩
+      have hn := hα.inner_ne_zero hE hv.isCausal
+      rw [pseudoInner_sharpL_left] at hn
+      have he := h v hf
+      rw [wickForm_apply, hv.1, mul_zero, zero_add, ← sq] at he
+      apply le_of_mul_le_mul_right _ (show 0 < 2 * (α v) ^ 2 by positivity)
+      linarith
+    · intro hc v hv
+      apply (mul_le_mul_of_nonneg_right hc (wickForm_pos hE hα hv.ne_zero).le).trans
+      rw [wickForm_apply]
+      linarith [mul_nonneg hα.apply_sharpL_pos.le hv.1.1]
+  · rw [ite_eq_right hd]
+    have hdim : finrank ℝ E = 1 := by
+      have := coindex_add_index_eq_finrank E
+      omega
+    have he (v : E) : wickForm α v v = (α v) ^ 2 := by
+      obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one hdim hα.ne_zero v
+      rw [wickForm_apply, pseudoInner_smul_self, pseudoInner_sharpL_left, map_smul, smul_eq_mul]
+      ring
+    simp only [he]
+    constructor
+    · intro h
+      exact le_of_mul_le_mul_right
+        ((h _ hα.isFutureTimelike_self.isFutureCausal).trans_eq (one_mul _).symm)
+        (pow_pos hα.apply_sharpL_pos 2)
+    · exact fun hc v _ ↦ mul_le_of_le_one_left (sq_nonneg _) hc
+
 end PseudoInnerProductSpace
