@@ -17,8 +17,8 @@ meta import Lean.Elab.Command
 
 Use the same metric connection and cone structure as the Penrose theorem.
 Identify the spray with the flat spray and the cones with the constant cones
-for which the Cauchy property of time slices is known. The two-point sphere
-also shows why normalization needs nonzero expansion.
+for which the Cauchy property of time slices is known. The two-point sphere and the empty
+manifold isolate strict negativity and nonemptiness in the trapped surface condition.
 -/
 
 open Bundle Set Manifold
@@ -96,6 +96,30 @@ theorem spacelike_pair :
   rw [e] at hk
   norm_num [IsNull] at hk
 
+/-- The noncompact slice is a level of a time function with Cauchy levels. The same
+complete plane therefore tests the time-function version of Penrose's theorem. -/
+theorem time_coordinate :
+    (O).coneStructure.IsTimeFunction Prod.fst ∧
+    (O).coneStructure.HasCauchyLevels Prod.fst ∧
+    ¬ (O).coneStructure.IsProperTimeFunction Prod.fst := by
+  have hc : (O).coneStructure = minkowski := by
+    apply ConeStructure.cone_injective
+    funext x
+    ext v
+    refine mem_coneStructure_ofField_cone.trans ?_
+    suffices ∀ w : ℝ × ℝ, IsFutureCausal τ w ↔ |w.2| ≤ w.1 ∧ 0 < w.1 from this v
+    intro w
+    simp [IsFutureCausal, IsCausal]
+    intro hw
+    have hn : w ≠ 0 := fun h ↦ hw.ne' (congrArg Prod.fst h)
+    rw [and_iff_left hn, sq_le_sq, abs_of_pos hw]
+  rw [hc]
+  refine ⟨⟨continuous_fst, ?_⟩, ?_, fun h ↦ Projection.not_isCompact_slice (h.isCompact_level 0)⟩
+  · rintro p q ⟨γ, hγ, rfl, rfl⟩
+    exact LimitCurve.lt_of_isCausalCurveOn minkowskiCone_blunt
+      (l := ContinuousLinearMap.fst ℝ ℝ ℝ) (fun _ hv ↦ hv.2) zero_lt_one hγ
+  · exact fun c _ ↦ Projection.isCauchyHypersurface_slice minkowskiCone_blunt (fun _ hv ↦ hv) c
+
 /-- In the absence of the trapped surface hypothesis the Minkowski plane satisfies
 null convergence and has a noncompact Cauchy slice, yet is future null complete. -/
 theorem complete_plane :
@@ -103,19 +127,7 @@ theorem complete_plane :
       ¬ IsCompact Projection.slice ∧ NullConvergence I₁ (ℝ × ℝ) ∧
         (O).IsFutureNullComplete := by
   refine ⟨?_, Projection.not_isCompact_slice, ?_, ?_⟩
-  · have hc : (O).coneStructure = minkowski := by
-      apply ConeStructure.cone_injective
-      funext x
-      ext v
-      refine mem_coneStructure_ofField_cone.trans ?_
-      suffices ∀ w : ℝ × ℝ, IsFutureCausal τ w ↔ |w.2| ≤ w.1 ∧ 0 < w.1 from this v
-      intro w
-      simp [IsFutureCausal, IsCausal]
-      intro hw
-      have hn : w ≠ 0 := fun h ↦ hw.ne' (congrArg Prod.fst h)
-      rw [and_iff_left hn, sq_le_sq, abs_of_pos hw]
-    rw [hc]
-    exact Projection.minkowski_isCauchyHypersurface_slice
+  · exact time_coordinate.2.1 0 ⟨0, rfl⟩
   · apply (nullConvergence_iff_of_isPseudoLeviCivitaConnection
       (cov := trivialTangent ℝ (ℝ × ℝ)) isPseudoLeviCivitaConnection_trivialTangent).mpr
     intro x v _
@@ -129,6 +141,48 @@ theorem complete_plane :
     unfold geodesicDomain
     rw [hs]
     exact (maximalGeodesic_trivialTangent v.proj v.2 t).1
+
+/-- Allowing zero expansion in Penrose's theorem fails even with a nonempty compact
+boundaryless spacelike immersion of codimension two. All null expansions of the two-point
+sphere vanish, while the ambient plane is future null complete. -/
+theorem complete_plane_zero_expansion :
+    letI : Fact (Module.finrank ℝ ℝ = 0 + 1) := ⟨by simp⟩
+    (O).coneStructure.IsCauchyHypersurface Projection.slice ∧
+    ¬ IsCompact Projection.slice ∧ NullConvergence I₁ (ℝ × ℝ) ∧ (O).IsFutureNullComplete ∧
+    Nonempty (Metric.sphere (0 : ℝ) 1) ∧ CompactSpace (Metric.sphere (0 : ℝ) 1) ∧
+    BoundarylessManifold (𝓡 0) (Metric.sphere (0 : ℝ) 1) ∧
+    Module.finrank ℝ (ℝ × ℝ) = Module.finrank ℝ (EuclideanSpace ℝ (Fin 0)) + 2 ∧
+    ∃ hi : IsSpacelikeImmersion (𝓡 0) I₁ 2 (roundSphere (F := ℝ) 1),
+      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+      ∀ p k, (hi.isIsometricImmersion one_le_two).nullExpansion D p k = 0 := by
+  let : Fact (Module.finrank ℝ ℝ = 0 + 1) := ⟨by simp⟩
+  obtain ⟨hc, hn, hr, hg⟩ := complete_plane
+  let hi := isSpacelikeImmersion_roundSphere (F := ℝ) (n := 0) zero_lt_one
+  refine ⟨hc, hn, hr, hg, ⟨⟨1, by simp⟩⟩, inferInstance, inferInstance, by simp, hi, ?_⟩
+  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
+  intro p k
+  by_contra h
+  have hp := (hi.isIsometricImmersion one_le_two).finrank_pos_of_nullExpansion_ne_zero D h
+  simp at hp
+
+local notation "U" => (⊥ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 0)))
+
+/-- Deleting nonemptiness alone makes the strict expansion condition vacuous.
+The empty open submanifold of the zero-dimensional model has codimension two in the plane. -/
+theorem complete_plane_empty_source :
+    (O).coneStructure.IsCauchyHypersurface Projection.slice ∧
+    ¬ IsCompact Projection.slice ∧ NullConvergence I₁ (ℝ × ℝ) ∧ (O).IsFutureNullComplete ∧
+    IsEmpty U ∧ CompactSpace U ∧ BoundarylessManifold (𝓡 0) U ∧
+    Module.finrank ℝ (ℝ × ℝ) = Module.finrank ℝ (EuclideanSpace ℝ (Fin 0)) + 2 ∧
+    ∃ (ι : U → ℝ × ℝ) (hi : IsSpacelikeImmersion (𝓡 0) I₁ 2 ι),
+      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+      ∀ p k, (O).IsFutureNullNormal (𝓡 0) ι p k →
+        (hi.isIsometricImmersion one_le_two).nullExpansion D p k < 0 := by
+  obtain ⟨hc, hn, hr, hg⟩ := complete_plane
+  have : IsEmpty U := ⟨fun p ↦ p.property⟩
+  refine ⟨hc, hn, hr, hg, this, inferInstance, inferInstance, by simp, fun _ ↦ 0, ?_, ?_⟩
+  · exact isSpacelikeImmersion_iff.mpr ⟨contMDiff_const, fun p ↦ isEmptyElim p⟩
+  · exact fun p ↦ isEmptyElim p
 
 /-- Nonvanishing of the expansion in `isProperMap_proj_normalizedFutureNullNormals`
 cannot be dropped. On the two-point sphere in the Minkowski plane, the expansion
@@ -274,6 +328,9 @@ run_cmd do
     ``Counterexample.Penrose.timelike_pair,
     ``Counterexample.Penrose.spacelike_pair,
     ``Counterexample.Penrose.not_isProperMap_proj_roundSphere,
+    ``Counterexample.Penrose.time_coordinate,
+    ``Counterexample.Penrose.complete_plane_zero_expansion,
+    ``Counterexample.Penrose.complete_plane_empty_source,
     ``Counterexample.Penrose.complete_plane] do
     let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
     unless extra.isEmpty do
