@@ -23,7 +23,8 @@ This file imports the library and proves the same statements using the following
   `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_eq_zero_iff` to
   `CovariantDerivative.divergenceBilin_einsteinTensor` and
   `PseudoRiemannian.SatisfiesEinstein.divergenceBilin_eq_zero`.
-* The connection-independence lemma `einstein_equation` uses `CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`.
+* The connection-independence lemma `einstein_equation` uses
+  `CovariantDerivative.IsPseudoLeviCivitaConnection.einsteinTensor_eq`.
 * `einstein_hilbert` uses `CovariantDerivative.IsPseudoLeviCivitaConnection.action_stationary_iff`
   and reads the field equation on the given connection via `einstein_equation`.
 * `stokes` combines `DifferentialForm.densityIntegrable_ite_twistedExtDeriv`,
@@ -142,10 +143,12 @@ theorem einstein_conservation {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       (mdifferentiableAt_pseudoInnerSL (I := I) x)
     have hT := (mdifferentiableAt_const (I := I) (c := κ⁻¹)).smul_section
       (mdifferentiableAt_add_section hg hΛ)
-    have hEq : (fun _ : M ↦ κ⁻¹) • ((pseudoLeviCivitaConnection I M).einsteinTensor + (fun _ : M ↦ Λ) •
-        fun y ↦ (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) = T := by
+    have hEq : (fun _ : M ↦ κ⁻¹) •
+        ((pseudoLeviCivitaConnection I M).einsteinTensor + (fun _ : M ↦ Λ) •
+          fun y ↦ (pseudoInnerSL : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)) = T := by
       funext y
-      rw [Pi.smul_apply', Pi.add_apply, Pi.smul_apply', he y, smul_smul, inv_mul_cancel₀ hκ, one_smul]
+      rw [Pi.smul_apply', Pi.add_apply, Pi.smul_apply', he y, smul_smul,
+        inv_mul_cancel₀ hκ, one_smul]
     rw [hEq] at hT
     exact ⟨hT, ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergenceBilin_eq_zero_iff
       hT).mp (he.divergenceBilin_eq_zero hκ x)⟩

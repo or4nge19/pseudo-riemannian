@@ -180,7 +180,7 @@ theorem mul_wickForm_le_sq_iff (hE : coindex E = 1) (hα : IsTimelike (sharpL E 
       rw [pseudoInner_sharpL_left] at hn
       have he := h v hf
       rw [wickForm_apply, hv.1, mul_zero, zero_add, ← sq] at he
-      apply le_of_mul_le_mul_right _ (show 0 < 2 * (α v) ^ 2 by positivity)
+      refine le_of_mul_le_mul_right ?_ (by positivity : 0 < 2 * (α v) ^ 2)
       linarith
     · intro hc v hv
       apply (mul_le_mul_of_nonneg_right hc (wickForm_pos hE hα hv.ne_zero).le).trans

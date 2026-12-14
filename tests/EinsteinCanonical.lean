@@ -104,8 +104,8 @@ theorem not_conserved_zero_coupling (ℓ : V →L[ℝ] ℝ) (hℓ : ℓ ≠ 0) :
     isPseudoMetricCompatible_pseudoLeviCivitaConnection 𝓘(ℝ, V)
   have hd : MDiffAt ℓ x := ℓ.differentiableAt.mdifferentiableAt
   have he : cov.divergenceBilin T x = ℓ := by
-    rw [show cov.divergenceBilin T x = _ from hc.divergenceBilin_smul_pseudoInnerSL hd,
-      mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv]
+    refine (hc.divergenceBilin_smul_pseudoInnerSL hd).trans ?_
+    rw [mvfderiv_eq_fderiv, ContinuousLinearMap.fderiv]
     ext v
     rfl
   refine ⟨he, fun h ↦ ?_⟩

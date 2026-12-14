@@ -173,7 +173,6 @@ theorem exists_isSteep (h : o.coneStructure.IsTemporalFunction T)
   · intro x
     split <;> norm_num
   · intro x v
-    change 1 / 2 * g₀.inner x v v = _
-    rw [hg]
+    exact congrArg (fun B ↦ 1 / 2 * B v v) (hg x)
 
 end PseudoRiemannian.TimeOrientation

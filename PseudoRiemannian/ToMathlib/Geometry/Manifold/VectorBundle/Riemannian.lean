@@ -45,8 +45,7 @@ def rescale (g : ContMDiffRiemannianMetric IB n F E) {c : B → ℝ}
       ((√(c b))⁻¹ • ContinuousLinearMap.id ℝ (E b)))
     intro v hv
     refine ⟨√(c b) • v, ?_, inv_smul_smul₀ (Real.sqrt_pos.mpr (hp b)).ne' v⟩
-    change g.inner b (√(c b) • v) (√(c b) • v) < 1
-    rw [map_smul, map_smul, smul_apply, smul_eq_mul, smul_eq_mul,
+    rw [Set.mem_ofPred_eq, map_smul, map_smul, smul_apply, smul_eq_mul, smul_eq_mul,
       ← mul_assoc, Real.mul_self_sqrt (hp b).le]
     exact hv
   contMDiff := fun b ↦ (hc b).smul_section (g.contMDiff b)
