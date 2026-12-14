@@ -58,7 +58,12 @@ of any signature on a manifold with corners, with no normal neighbourhood
 along a C¹ curve on any interval is a continuous linear equivalence, an isometry for every metric
 connection (`CovariantDerivative.parallelTransportAlong`); the null, weak, dominant and strong energy
 conditions are fibrewise predicates on bilinear forms, with the perfect-fluid criteria as theorems.
-These are the first steps toward Penrose's 1965 theorem.
+
+The **Penrose singularity theorem** (`PseudoRiemannian.TimeOrientation.penrose`) gives future
+null geodesic incompleteness in a connected boundaryless spacetime with a noncompact Cauchy
+hypersurface, a closed future trapped surface and null convergence. The normalized future
+null normals project properly to the parameter manifold of the immersion, which need not
+be Hausdorff. The proof finds a future null normal outside the exponential domain.
 
 ## Build
 
@@ -178,11 +183,10 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   rigidity of local isometries (O'Neill 3.62).
 - Causality: the equality of the Lipschitz causal relation with O'Neill's piecewise-smooth one at
   C² and with chains of C¹ segments at C^{1,1}; that a Cauchy hypersurface is a topological
-  hypersurface; global hyperbolicity from a Cauchy hypersurface; the remaining rungs of the ladder
-  (stable ⇒ strong causality, Hawking–Sachs); time functions, splitting and Lorentzian distance;
-  the Cauchy problem.
-- Penrose 1965: trapped spacelike immersions, the null index form and the projection of a compact
-  achronal boundary onto a Cauchy hypersurface.
+  hypersurface, the remaining rungs of the ladder (stable ⇒ strong causality, Hawking–Sachs),
+  time functions, splitting, Lorentzian distance and the Cauchy problem.
+- For the Penrose theorem, the Minkowski plane isolates the trapped-surface hypothesis.
+  The other global hypotheses still lack individual countermodels.
 - Jacobi fields, second variation and conjugate points (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not
   the integral of a `Measure`; the divergence theorem on manifolds with boundary (it is proved

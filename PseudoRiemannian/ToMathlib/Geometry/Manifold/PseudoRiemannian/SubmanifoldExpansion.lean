@@ -247,7 +247,7 @@ end SecondFundamentalFormAt
 section Continuity
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [IsManifold J 2 N] [IsManifold I 2 M]
-  [T2Space N] [T2Space M]
+  [T2Space M]
   [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
   (h : IsIsometricImmersion J I 2 ι) (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
@@ -272,9 +272,6 @@ theorem continuousOn_nullExpansion {k : Π p : N, (ι *ᵖ (TangentSpace I : M �
   have : IsContMDiffPseudoRiemannianBundle J 0 E (h.toContMDiffMap *ᵖ (TangentSpace I)) :=
     IsContMDiffPseudoRiemannianBundle.pullback_of_contMDiff h.toContMDiffMap
       (hι1.of_le zero_le_one)
-  have : CovariantDerivative.ContMDiffCovariantDerivative (cov.pullback h.toContMDiffMap) 0 :=
-    cov.contMDiffCovariantDerivative_pullback (n := 0) h.toContMDiffMap
-      (by norm_num; exact hι1) (by norm_num)
   -- `k` as a continuous section of `ι^* TM`
   have hk' (y : N) (hy : y ∈ V) : ContMDiffAt J (J.prod 𝓘(ℝ, E)) 0
       (fun z ↦ TotalSpace.mk' E (E := h.toContMDiffMap *ᵖ (TangentSpace I)) z (k z)) y :=
@@ -311,11 +308,12 @@ theorem continuousOn_nullExpansion {k : Π p : N, (ι *ᵖ (TangentSpace I : M �
     refine contMDiffOn_hom_section_of_apply (m := 1) hs fun s' hs's hs' τ hτ ↦ ?_
     intro y hy
     have hσy := ((hσ.mono hs's) y hy).contMDiffAt (hs'.mem_nhds hy)
-    have hτy := (hτ y hy).contMDiffAt (hs'.mem_nhds hy)
-    have hdτ := ContMDiffAt.contMDiffAt_mfderiv_section (f := h.toContMDiffMap) (m := 1)
-      (h.contMDiff y) hτy (by norm_num)
-    have hD := (cov.pullback h.toContMDiffMap).contMDiffAt (n := 0) (x := y)
-      (hdτ.of_le (by norm_num)) (by exact WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top 1))
+    have hreg := cov.contMDiffCovariantDerivativeOn_pullback_of_isOpen (n := 0)
+      h.toContMDiffMap (by norm_num; exact hι1) (by norm_num) hs'
+    have hD := (hreg.contMDiff (σ := fun z ↦ mfderivAlong J I ι z (τ z)) (fun z hz ↦
+      ((ContMDiffAt.contMDiffAt_mfderiv_section (f := h.toContMDiffMap) (m := 1)
+        (h.contMDiff z) ((hτ z hz).contMDiffAt (hs'.mem_nhds hz))
+        (by norm_num)).of_le (by norm_num)).contMDiffWithinAt)).contMDiffAt (hs'.mem_nhds hy)
     have hZ := hD.clm_bundle_apply (hσy.of_le zero_le_one)
     have h3 := (hZ.pseudoInner_bundle (hk' y (hsV (hs's hy)))).sub
       (hZ.pseudoInner_bundle (hLa y (hsV (hs's hy))))

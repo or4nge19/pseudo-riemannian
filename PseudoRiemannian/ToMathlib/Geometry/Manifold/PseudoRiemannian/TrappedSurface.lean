@@ -24,13 +24,10 @@ codimension two, immersed spacelike, whose expansion `θ_p(k)`
 (`PseudoRiemannian.IsIsometricImmersion.nullExpansion`) for the induced metric and the
 Levi-Civita connection of `M` is negative along every future null normal.
 
-For a connection `∇` on `TM`, the future null normals normalized by `θ_p(k) = -dim N` form a
-**compact** subset of the pullback bundle `ι^* TM` whenever `N` is compact and the expansion of
-`∇` vanishes along no future null normal (`TimeOrientation.isCompact_normalizedFutureNullNormals`);
-a future null normal of negative expansion has a unique positive multiple among them. Compactness
-uses a `C²` immersion, a `C⁰` metric and a `C⁰` connection, in every codimension, and Hausdorff
-`M` and `N`. For a closed future trapped surface and the Levi-Civita connection this is the
-compactness used by Penrose's theorem.
+For a connection `∇` on `TM`, the future null normals normalized by `θ_p(k) = -dim N` project
+properly to `N` if expansion never vanishes on future null normals. The target `M` is Hausdorff.
+The parameter manifold `N` can be non-Hausdorff, have boundary, and have any codimension.
+In particular, compactness of `N` gives the compactness used by Penrose's theorem.
 
 ## Main definitions
 
@@ -46,6 +43,8 @@ compactness used by Penrose's theorem.
 
 * `PseudoRiemannian.IsSpacelikeImmersion.isIsometricImmersion`: `ι` is an isometric immersion
   for the induced metric.
+* `TimeOrientation.isClosed_setOf_isFutureNullNormal_or_eq_zero`: closedness for any `C¹` map.
+* `TimeOrientation.isProperMap_proj_normalizedFutureNullNormals`: properness over the source.
 * `PseudoRiemannian.TimeOrientation.existsUnique_pos_smul_mem_normalizedFutureNullNormals`: every
   future null normal of negative expansion has a unique normalized positive multiple.
 * `PseudoRiemannian.TimeOrientation.isCompact_normalizedFutureNullNormals`: **the normalized
@@ -215,6 +214,57 @@ theorem smul (hk : o.IsFutureNullNormal J ι p k) {c : ℝ} (hc : 0 < c) :
 
 end IsFutureNullNormal
 
+/-- The future null normals together with the zero section form a closed subset
+of the pullback bundle. The differential may have variable rank. -/
+theorem isClosed_setOf_isFutureNullNormal_or_eq_zero [IsManifold J 1 N]
+    [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
+    (o : TimeOrientation I M) (hι : ContMDiff J I 1 ι) :
+    IsClosed {z : TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _)) |
+      o.IsFutureNullNormal J ι z.proj z.2 ∨ z.2 = 0} := by
+  let f : C^1⟮J, N; I, M⟯ := ⟨ι, hι⟩
+  let B := TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))
+  let S := {z : B | o.IsFutureNullNormal J ι z.proj z.2 ∨ z.2 = 0}
+  let : FiberBundle E (ι *ᵖ (TangentSpace I : M → Type _)) :=
+    inferInstanceAs (FiberBundle E ((f : N → M) *ᵖ (TangentSpace I : M → Type _)))
+  refine isClosed_of_closure_subset fun z hz ↦ ?_
+  have : (𝓝[S] z).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hz
+  have hl := Pullback.continuous_lift E (TangentSpace I : M → Type _) ι
+  have hc := hl.continuousWithinAt (x := z) (s := S)
+  have he : ∀ᶠ y : B in 𝓝[S] z, y ∈ S := self_mem_nhdsWithin
+  have hzero (y : B) (h0 : y.2 = 0) (v : TangentSpace I (ι y.proj)) :
+      pseudoInner ℝ (y.2 : TangentSpace I (ι y.proj)) v = 0 := by
+    have hz' : (y.2 : TangentSpace I (ι y.proj)) = 0 := h0
+    exact (congrArg (fun u ↦ pseudoInner ℝ u v) hz').trans (pseudoInner_zero_left v)
+  have hcone := IsClosed.mem_of_tendsto o.isClosedConeBundle_coneStructure hc
+    (he.mono fun _ hy ↦ hy.elim (fun h ↦ .inl h.mem_cone) (fun h ↦ .inr h))
+  refine or_iff_not_imp_right.mpr fun hn ↦ ⟨hcone.resolve_right hn, ?_, fun a ↦ ?_⟩
+  · have hself :=
+      (continuous_pseudoInner_self_tangentBundle (I := I) (M := M)).comp hl
+    refine tendsto_nhds_unique_of_eventuallyEq (hself.continuousWithinAt (x := z) (s := S))
+      tendsto_const_nhds (he.mono fun y hy ↦ ?_)
+    exact hy.elim (fun h ↦ h.pseudoInner_self) fun h0 ↦ hzero y h0 _
+  · let e := trivializationAt F (TangentSpace J : N → Type _) z.proj
+    let c := (e ⟨z.proj, a⟩).2
+    have hz' : z.proj ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt F _ _
+    have hb := Pullback.continuous_proj E (TangentSpace I : M → Type _) ι
+    let U := {y : B | y.proj ∈ e.baseSet}
+    have hU : IsOpen U := e.open_baseSet.preimage hb
+    have hm : ContinuousOn (fun y : B ↦ (⟨ι y.proj,
+        mfderiv J I ι y.proj (e.symm y.proj c)⟩ : TangentBundle I M)) U :=
+      (hι.continuous_tangentMap le_rfl).comp_continuousOn
+        (e.continuousOn_symm.comp (hb.prodMk (continuous_const (y := c))).continuousOn
+          fun y (hy : y ∈ U) ↦ ⟨hy, mem_univ c⟩)
+    have hpair := (ContMDiffOn.pseudoInner_bundle (IB := I) (n := 0)
+      (IM := J.prod 𝓘(ℝ, E)) (b := fun y : B ↦ ι y.proj)
+      (v := fun y ↦ y.2) (w := fun y ↦ mfderiv J I ι y.proj (e.symm y.proj c))
+      (contMDiffOn_zero_iff.mpr hl.continuousOn)
+      (contMDiffOn_zero_iff.mpr hm)).continuousOn
+    rw [← e.symm_apply_apply_mk hz' a]
+    refine tendsto_nhds_unique_of_eventuallyEq
+      ((hpair.continuousAt (hU.mem_nhds (x := z) hz')).continuousWithinAt (s := S))
+      tendsto_const_nhds (he.mono fun y hy ↦ ?_)
+    exact hy.elim (fun h ↦ h.pseudoInner_mfderiv _) fun h0 ↦ hzero y h0 _
+
 /-! ### Closed future trapped surfaces -/
 
 variable [IsManifold I 2 M] [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [IsManifold J 2 N]
@@ -314,183 +364,137 @@ theorem existsUnique_pos_smul_mem_normalizedFutureNullNormals
     field_simp [hθ.ne]
     linarith
 
-/-- **Compactness of the normalized future null normals.** For a compact `N`, a `C²` isometric
-immersion into a `C⁰` metric and a `C⁰` connection whose expansion vanishes along no future null
-normal, the future null normals normalized by `θ_p(k) = -dim N` form a compact subset of the
-pullback bundle `ι^* TM`. Neither the codimension nor the boundary of `N` matters. -/
-theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space N] [T2Space M]
+/-- The normalized future null normals project properly to the parameter manifold when
+expansion is nonzero on future null normals. Given an ultrafilter and a limit of its
+base points, the unit directions converge in a local frame. Expansion recovers the scale.
+This lifts the prescribed limit even on a non-Hausdorff source. -/
+theorem isProperMap_proj_normalizedFutureNullNormals [T2Space M]
+    [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
+    [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
+    (hθ : ∀ p k, o.IsFutureNullNormal J ι p k → h.nullExpansion cov p k ≠ 0) :
+    IsProperMap fun z : o.normalizedFutureNullNormals h cov ↦ z.val.proj := by
+  let K := o.normalizedFutureNullNormals h cov
+  let b : K → N := fun z ↦ z.val.proj
+  refine isProperMap_iff_ultrafilter.mpr
+    ⟨(Pullback.continuous_proj E (TangentSpace I) ι).comp continuous_subtype_val, ?_⟩
+  intro 𝒰 p₀ hp
+  have hιc := h.contMDiff.continuous
+  let e := trivializationAt E (TangentSpace I : M → Type _) (ι p₀)
+  let U := ι ⁻¹' e.baseSet
+  have hp₀ : p₀ ∈ U := FiberBundle.mem_baseSet_trivializationAt E _ (ι p₀)
+  have hmem : ∀ᶠ z : K in 𝒰, b z ∈ U :=
+    hp.eventually ((e.open_baseSet.preimage hιc).eventually_mem hp₀)
+  -- Take a limit of unit directions before reconstructing the affine scale.
+  let w : K → E := fun z ↦ (e (Pullback.lift ι z.val)).2
+  let u : K → E := fun z ↦ ‖w z‖⁻¹ • w z
+  have hvec (z : K) (hz : b z ∈ U) :
+      e.symm (ι (b z)) (w z) = z.val.2 := e.symm_apply_apply_mk hz z.val.2
+  have hpos (z : K) (hz : b z ∈ U) : 0 < ‖w z‖ := by
+    refine norm_pos_iff.mpr fun hw ↦ z.property.1.ne_zero ?_
+    rw [← hvec z hz, hw, ← e.symmL_apply (R := ℝ) hz, map_zero]
+    rfl
+  have hu : Metric.sphere (0 : E) 1 ∈ Ultrafilter.map u 𝒰 := by
+    apply Ultrafilter.mem_map.mpr
+    filter_upwards [hmem] with z hz
+    exact mem_sphere_zero_iff_norm.mpr (by
+      simp only [u, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hpos z hz).ne'])
+  obtain ⟨v, hv, hl⟩ := (isCompact_sphere (0 : E) 1).ultrafilter_le_nhds' _ hu
+  have hv0 : v ≠ 0 := by
+    rintro rfl
+    simp at hv
+  let q : K → N × E := fun z ↦ (b z, u z)
+  have hq : Tendsto q (𝒰 : Filter K) (𝓝 (p₀, v)) := hp.prodMk_nhds hl
+  have hqU : Tendsto q (𝒰 : Filter K) (𝓝[U ×ˢ univ] (p₀, v)) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hq, hmem.mono fun _ hz ↦ ⟨hz, mem_univ _⟩⟩
+  let k : N × E → TangentBundle I M := fun y ↦ ⟨ι y.1, e.symm (ι y.1) y.2⟩
+  have hk : ContinuousOn k (U ×ˢ univ) :=
+    e.continuousOn_symm.comp (hιc.comp continuous_fst |>.prodMk continuous_snd).continuousOn
+      fun _ hy ↦ ⟨hy.1, mem_univ _⟩
+  have hkz (z : K) (hz : b z ∈ U) :
+      e.symm (ι (b z)) (u z) = ‖w z‖⁻¹ • z.val.2 := by
+    dsimp only [u]
+    rw [← e.symmL_apply (R := ℝ) hz, map_smul, e.symmL_apply (R := ℝ) hz, hvec z hz]
+    rfl
+  have hn : ∀ᶠ z : K in 𝒰, o.IsFutureNullNormal J ι (b z) (e.symm (ι (b z)) (u z)) := by
+    refine hmem.mono fun z hz ↦ ?_
+    rw [hkz z hz]
+    exact z.property.1.smul (inv_pos.mpr (hpos z hz))
+  have hk₀ : o.IsFutureNullNormal J ι p₀ (e.symm (ι p₀) v) := by
+    let L : K → TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _)) :=
+      fun z ↦ ⟨b z, e.symm (ι (b z)) (u z)⟩
+    have hlk : Tendsto L (𝒰 : Filter K) (𝓝 ⟨p₀, e.symm (ι p₀) v⟩) := by
+      rw [(inducing_pullbackTotalSpaceEmbedding E (TangentSpace I : M → Type _) ι).tendsto_nhds_iff]
+      exact hp.prodMk_nhds ((hk (p₀, v) ⟨hp₀, mem_univ _⟩).tendsto.comp hqU)
+    have hlim := (o.isClosed_setOf_isFutureNullNormal_or_eq_zero
+      (h.contMDiff.of_le one_le_two)).mem_of_tendsto hlk (hn.mono fun _ hz ↦ Or.inl hz)
+    refine hlim.resolve_right fun he ↦ hv0 ?_
+    have h1 := congrArg Prod.snd (e.apply_mk_symm hp₀ v)
+    have he' : e.symm (ι p₀) v = 0 := he
+    rw [he'] at h1
+    exact h1.symm.trans (map_zero (e.continuousLinearEquivAt ℝ _ hp₀))
+  -- Nonvanishing prevents the limit direction from having zero expansion.
+  let θ : N × E → ℝ := fun y ↦ h.nullExpansion cov y.1 (e.symm (ι y.1) y.2)
+  have hθc : ContinuousOn θ (U ×ˢ univ) :=
+    h.continuousOn_nullExpansion_symm cov e
+  have ht := (hθc (p₀, v) ⟨hp₀, mem_univ _⟩).tendsto.comp hqU
+  let d : ℝ := finrank ℝ F
+  have hd : 0 < d := Nat.cast_pos.mpr (h.finrank_pos_of_nullExpansion_ne_zero cov (hθ _ _ hk₀))
+  have htz (z : K) (hz : b z ∈ U) : θ (q z) = ‖w z‖⁻¹ * -d := by
+    simp only [θ, q, hkz z hz, IsIsometricImmersion.nullExpansion_smul]
+    exact congrArg (‖w z‖⁻¹ * ·) z.property.2
+  have ht₀ : θ (p₀, v) < 0 := lt_of_le_of_ne (le_of_tendsto ht <| by
+    refine hmem.mono fun z hz ↦ ?_
+    rw [Function.comp_apply, htz z hz]
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (neg_nonpos.mpr hd.le)) (hθ _ _ hk₀)
+  obtain ⟨r, ⟨_, hrK⟩, _⟩ :=
+    existsUnique_pos_smul_mem_normalizedFutureNullNormals h cov hk₀ ht₀
+  have hrθ : r * θ (p₀, v) = -d :=
+    (h.nullExpansion_smul cov r (e.symm (ι p₀) v)).symm.trans hrK.2
+  have hr : Tendsto (fun z ↦ ‖w z‖) (𝒰 : Filter K) (𝓝 r) := by
+    have hr : r = d / -θ (p₀, v) := by
+      rw [eq_div_iff (neg_pos.mpr ht₀).ne', mul_neg, hrθ, neg_neg]
+    rw [hr]
+    refine (tendsto_const_nhds.div ht.neg (neg_pos.mpr ht₀).ne').congr' ?_
+    refine hmem.mono fun z hz ↦ ?_
+    simp only [Pi.div_apply, Function.comp_apply, htz z hz]
+    have := hpos z hz
+    field_simp
+  have hw : Tendsto w (𝒰 : Filter K) (𝓝 (r • v)) := by
+    have huv : Tendsto u (𝒰 : Filter K) (𝓝 v) := hl
+    refine (hr.smul huv).congr' ?_
+    filter_upwards [hmem] with z hz
+    exact smul_inv_smul₀ (hpos z hz).ne' (w z)
+  have he : e.symm (ι p₀) (r • v) = r • e.symm (ι p₀) v := by
+    rw [← e.symmL_apply (R := ℝ) hp₀, map_smul, e.symmL_apply (R := ℝ) hp₀]
+  have hz : (⟨p₀, e.symm (ι p₀) (r • v)⟩ : TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))) ∈
+      K := by
+    rw [he]
+    exact hrK
+  refine ⟨⟨_, hz⟩, rfl, ?_⟩
+  apply tendsto_id'.mp
+  rw [tendsto_subtype_rng,
+    (inducing_pullbackTotalSpaceEmbedding E (TangentSpace I : M → Type _) ι).tendsto_nhds_iff]
+  refine hp.prodMk_nhds ?_
+  have hkw := (hk (p₀, r • v) ⟨hp₀, mem_univ _⟩).tendsto.comp
+    (tendsto_nhdsWithin_iff.mpr ⟨hp.prodMk_nhds hw, hmem.mono fun _ hz ↦ ⟨hz, mem_univ _⟩⟩)
+  exact hkw.congr' (hmem.mono fun z hz ↦ congrArg (TotalSpace.mk (ι (b z))) (hvec z hz))
+
+/-- The normalized future null normals of a compact immersion form a compact set if
+the expansion does not vanish on future null normals. -/
+theorem isCompact_normalizedFutureNullNormals [CompactSpace N] [T2Space M]
     [IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _)]
     [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
     (hθ : ∀ p k, o.IsFutureNullNormal J ι p k → h.nullExpansion cov p k ≠ 0) :
     IsCompact (o.normalizedFutureNullNormals h cov) := by
-  set K := o.normalizedFutureNullNormals h cov
-  set d : ℝ := (finrank ℝ F : ℝ)
-  have : LocallyCompactSpace H' := J.locallyCompactSpace
-  have : LocallyCompactSpace N := ChartedSpace.locallyCompactSpace H' N
-  have hιc : Continuous ι := h.contMDiff.continuous
-  have hemb := inducing_pullbackTotalSpaceEmbedding E (TangentSpace I : M → Type _) ι
-  -- the local statement: near every point, `K` is contained in a compact subset of `K`
-  have hloc (p₀ : N) : ∃ V : Set N, IsOpen V ∧ p₀ ∈ V ∧ ∃ L ⊆ K, IsCompact L ∧
-      ∀ z ∈ K, z.proj ∈ V → z ∈ L := by
-    set e := trivializationAt E (TangentSpace I : M → Type _) (ι p₀)
-    set eN := trivializationAt F (TangentSpace J : N → Type _) p₀
-    set U := ι ⁻¹' e.baseSet ∩ eN.baseSet
-    have hU : IsOpen U := (e.open_baseSet.preimage hιc).inter eN.open_baseSet
-    have hp₀ : p₀ ∈ U := ⟨FiberBundle.mem_baseSet_trivializationAt E _ (ι p₀),
-      FiberBundle.mem_baseSet_trivializationAt F _ p₀⟩
-    obtain ⟨C, hC, hp₀C, hCU⟩ := exists_compact_subset hU hp₀
-    -- the patch: base points in `C`, unit vectors in the trivialization of `TM`
-    set k : N × E → TangentBundle I M := fun q ↦ ⟨ι q.1, e.symm (ι q.1) q.2⟩
-    have hk : ContinuousOn k (U ×ˢ univ) :=
-      e.continuousOn_symm.comp (hιc.comp continuous_fst |>.prodMk continuous_snd).continuousOn
-        fun q hq ↦ ⟨hq.1.1, mem_univ _⟩
-    set θ : N × E → ℝ := fun q ↦ h.nullExpansion cov q.1 (e.symm (ι q.1) q.2)
-    have hθc : ContinuousOn θ (U ×ˢ univ) :=
-      (h.continuousOn_nullExpansion_symm cov e).mono (prod_mono inter_subset_left subset_rfl)
-    set S : Set (N × E) := C ×ˢ Metric.sphere (0 : E) 1
-    set X : Set (N × E) := k ⁻¹' (o.coneStructure.totalSet ∪ {v | v.2 = 0})
-    set Y : Set (N × E) := (fun q ↦ pseudoInner ℝ (k q).2 (k q).2) ⁻¹' {0}
-    set Z : F → Set (N × E) := fun u ↦
-      (fun q ↦ pseudoInner ℝ (k q).2 (mfderiv J I ι q.1 (eN.symm q.1 u))) ⁻¹' {0}
-    set A : Set (N × E) := S ∩ (((X ∩ Y) ∩ ⋂ u, Z u) ∩ θ ⁻¹' Iic 0)
-    have hCS : S ⊆ U ×ˢ univ := prod_mono hCU (subset_univ _)
-    have hA : IsCompact A := by
-      refine (hC.prod (isCompact_sphere (0 : E) 1)).of_isClosed_subset ?_ inter_subset_left
-      have hcl : IsClosed S := hC.isClosed.prod (Metric.isClosed_sphere (x := (0 : E)) (ε := 1))
-      have e1 : IsClosed (S ∩ X) :=
-        (hk.mono hCS).preimage_isClosed_of_isClosed hcl o.isClosedConeBundle_coneStructure
-      have e2 : IsClosed (S ∩ Y) :=
-        (continuous_pseudoInner_self_tangentBundle.comp_continuousOn (hk.mono hCS))
-          |>.preimage_isClosed_of_isClosed hcl isClosed_singleton
-      have e3 : IsClosed (S ∩ ⋂ u, Z u) := by
-        rw [inter_iInter]
-        refine isClosed_iInter fun u ↦ ?_
-        have hm : ContinuousOn (fun q : N × E ↦ (⟨ι q.1, mfderiv J I ι q.1 (eN.symm q.1 u)⟩ :
-            TangentBundle I M)) (U ×ˢ univ) :=
-          (h.contMDiff.continuous_tangentMap one_le_two).comp_continuousOn
-            (eN.continuousOn_symm.comp (continuous_fst.prodMk continuous_const).continuousOn
-              fun q (hq : q ∈ U ×ˢ univ) ↦ ⟨hq.1.2, mem_univ _⟩)
-        have hpair : ContinuousOn (fun q : N × E ↦
-            pseudoInner ℝ (k q).2 (mfderiv J I ι q.1 (eN.symm q.1 u))) (U ×ˢ univ) :=
-          contMDiffOn_zero_iff.1 (ContMDiffOn.pseudoInner_bundle (IB := I) (n := 0)
-            (IM := J.prod 𝓘(ℝ, E))
-            (b := fun q : N × E ↦ ι q.1) (v := fun q ↦ e.symm (ι q.1) q.2)
-            (w := fun q ↦ mfderiv J I ι q.1 (eN.symm q.1 u))
-            (contMDiffOn_zero_iff.2 hk) (contMDiffOn_zero_iff.2 hm))
-        exact (hpair.mono hCS).preimage_isClosed_of_isClosed hcl isClosed_singleton
-      have e4 : IsClosed (S ∩ θ ⁻¹' Iic 0) :=
-        (hθc.mono hCS).preimage_isClosed_of_isClosed hcl isClosed_Iic
-      have hAeq : A = (S ∩ X) ∩ (S ∩ Y) ∩ (S ∩ ⋂ u, Z u) ∩ (S ∩ θ ⁻¹' Iic 0) := by
-        ext q
-        simp only [A, mem_inter_iff]
-        tauto
-      rw [hAeq]
-      exact ((e1.inter e2).inter e3).inter e4
-    have hsymm_smul (b : M) (hb : b ∈ e.baseSet) (c : ℝ) (w : E) :
-        e.symm b (c • w) = c • e.symm b w := by
-      rw [← e.symmL_apply (R := ℝ) hb, map_smul, e.symmL_apply (R := ℝ) hb]
-    have hsymm_ne (b : M) (hb : b ∈ e.baseSet) (w : E) (hw : w ≠ 0) : e.symm b w ≠ 0 := by
-      intro h0
-      have h1 := congrArg Prod.snd (e.apply_mk_symm hb w)
-      rw [h0] at h1
-      exact hw (h1.symm.trans (map_zero (e.continuousLinearEquivAt ℝ b hb)))
-    have hθsmul (p : N) (c : ℝ) (v : TangentSpace I (ι p)) :
-        h.nullExpansion cov p (c • v) = c * h.nullExpansion cov p v :=
-      h.nullExpansion_smul cov c v
-    have hfnn_smul (p : N) (c : ℝ) (hc : 0 < c) (v : TangentSpace I (ι p))
-        (hv : o.IsFutureNullNormal J ι p v) : o.IsFutureNullNormal J ι p (c • v) :=
-      hv.smul hc
-    -- the normalizing map, scaling inside the trivialization
-    set Φ : N × E → TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _)) :=
-      fun q ↦ ⟨q.1, e.symm (ι q.1) ((d / -θ q) • q.2)⟩
-    -- points of the patch are future null normals
-    have hAnormal (q : N × E) (hq : q ∈ A) :
-        o.IsFutureNullNormal J ι q.1 (e.symm (ι q.1) q.2) := by
-      obtain ⟨⟨hqC, hqS⟩, ⟨⟨⟨hcone, hnull⟩, hnor⟩, -⟩⟩ := hq
-      have hb : ι q.1 ∈ e.baseSet := (hCU hqC).1
-      have hw : q.2 ≠ 0 := by
-        rintro h0
-        simp [h0] at hqS
-      refine ⟨?_, hnull, fun u ↦ ?_⟩
-      · rcases hcone with hcone | hcone
-        · exact hcone
-        · exact absurd hcone (hsymm_ne _ hb _ hw)
-      · rw [← eN.symm_apply_apply_mk (hCU hqC).2 u]
-        exact mem_iInter.1 hnor _
-    have hθneg (q : N × E) (hq : q ∈ A) : θ q < 0 :=
-      lt_of_le_of_ne hq.2.2 (hθ _ _ (hAnormal q hq))
-    have hΦ : ContinuousOn Φ A := by
-      refine hemb.continuousOn_iff.2 ?_
-      have hc : ContinuousOn (fun q ↦ d / -θ q) A :=
-        continuousOn_const.div (hθc.mono (hCS.trans' inter_subset_left)).neg
-          fun q hq ↦ (neg_pos.2 (hθneg q hq)).ne'
-      exact continuous_fst.continuousOn.prodMk (e.continuousOn_symm.comp
-        ((hιc.comp continuous_fst).continuousOn.prodMk (hc.smul continuous_snd.continuousOn))
-        fun q hq ↦ ⟨(hCU hq.1.1).1, mem_univ _⟩)
-    refine ⟨interior C, isOpen_interior, hp₀C, Φ '' A, ?_, hA.image_of_continuousOn hΦ, ?_⟩
-    · -- the image lies in `K`
-      rintro _ ⟨q, hq, rfl⟩
-      have hb : ι q.1 ∈ e.baseSet := (hCU hq.1.1).1
-      have hd : 0 < d := Nat.cast_pos.2
-        (h.finrank_pos_of_nullExpansion_ne_zero cov (hθneg q hq).ne)
-      have hc : 0 < d / -θ q := div_pos hd (neg_pos.2 (hθneg q hq))
-      have he := hsymm_smul _ hb (d / -θ q) q.2
-      have h2 : o.IsFutureNullNormal J ι q.1 (e.symm (ι q.1) ((d / -θ q) • q.2)) := by
-        rw [he]
-        exact hfnn_smul q.1 _ hc _ (hAnormal q hq)
-      have h1 : h.nullExpansion cov q.1 (e.symm (ι q.1) ((d / -θ q) • q.2)) =
-          d / -θ q * θ q := by
-        rw [he, hθsmul]
-      exact ⟨h2, h1.trans (by field_simp [(hθneg q hq).ne]; rfl)⟩
-    · -- every normalized normal over `interior C` is in the image
-      intro z hz hzC
-      obtain ⟨hzn, hzθ⟩ := hz
-      have hb : ι z.proj ∈ e.baseSet := (hCU (interior_subset hzC)).1
-      set w : E := (e ⟨ι z.proj, z.2⟩).2
-      have h1 : e.symm (ι z.proj) w = z.2 := e.symm_apply_apply_mk hb z.2
-      have hw : w ≠ 0 := by
-        intro h0
-        have h2 : e.symm (ι z.proj) w = 0 := by
-          rw [h0, ← e.symmL_apply (R := ℝ) hb, map_zero]
-        exact hzn.ne_zero (h1.symm.trans h2)
-      have hnw : 0 < ‖w‖ := norm_pos_iff.2 hw
-      have hd : 0 < d := Nat.cast_pos.2
-        (h.finrank_pos_of_nullExpansion_ne_zero cov (hθ _ _ hzn))
-      have hsym : e.symm (ι z.proj) (‖w‖⁻¹ • w) = ‖w‖⁻¹ • e.symm (ι z.proj) w :=
-        hsymm_smul _ hb _ _
-      have hk' : o.IsFutureNullNormal J ι z.proj (e.symm (ι z.proj) (‖w‖⁻¹ • w)) := by
-        rw [hsym, h1]
-        exact hfnn_smul _ _ (inv_pos.2 hnw) _ hzn
-      have hθq : θ (z.proj, ‖w‖⁻¹ • w) = ‖w‖⁻¹ * -d := by
-        simp only [θ]
-        rw [hsym, hθsmul, h1, hzθ]
-      refine ⟨(z.proj, ‖w‖⁻¹ • w), ⟨⟨interior_subset hzC, ?_⟩, ?_⟩, ?_⟩
-      · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnw.ne']
-      · refine ⟨⟨⟨Or.inl hk'.1, hk'.2.1⟩, mem_iInter.2 fun u ↦ hk'.2.2 _⟩, ?_⟩
-        rw [mem_preimage, hθq]
-        exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 (norm_nonneg w)) (neg_nonpos.2 hd.le)
-      · have hcoef : d / -(‖w‖⁻¹ * -d) * ‖w‖⁻¹ = 1 := by
-          field_simp
-        have hscale : (d / -θ (z.proj, ‖w‖⁻¹ • w)) • ‖w‖⁻¹ • w = w := by
-          rw [hθq, smul_smul, hcoef, one_smul]
-        simp only [Φ]
-        rw [hscale, h1]
-  -- finitely many patches cover `N`
-  choose V hVo hpV L hLK hLc hKL using hloc
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover V hVo
-    fun p _ ↦ mem_iUnion.2 ⟨p, hpV p⟩
-  have hKt : K = ⋃ p ∈ t, L p := by
-    refine Subset.antisymm (fun z hz ↦ ?_) (iUnion₂_subset fun p _ ↦ hLK p)
-    obtain ⟨p, hp, hzp⟩ := mem_iUnion₂.1 (ht (mem_univ z.proj))
-    exact mem_iUnion₂.2 ⟨p, hp, hKL p z hz hzp⟩
-  rw [hKt]
-  exact t.isCompact_biUnion fun p _ ↦ hLc p
+  have hp := isProperMap_proj_normalizedFutureNullNormals h cov hθ
+  exact isCompact_iff_compactSpace.mpr (isCompact_univ_iff.mp
+    (by simpa only [preimage_univ] using hp.isCompact_preimage isCompact_univ))
 
 end Normalized
 
 /-- **The normalized future null normals of a closed future trapped surface are compact**, for
 the metric induced by any of its spacelike-immersion proofs and the Levi-Civita connection. -/
-theorem IsClosedFutureTrappedSurface.isCompact_normalizedFutureNullNormals [T2Space N] [T2Space M]
+theorem IsClosedFutureTrappedSurface.isCompact_normalizedFutureNullNormals [T2Space M]
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
     (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι) :
     letI := (hi.metric one_le_two).toPseudoInnerProductSpace
