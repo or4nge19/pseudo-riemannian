@@ -7,7 +7,8 @@
     "einstein_hilbert",
     "stokes",
     "orientable_iff_volume_form",
-    "index_locally_constant"
+    "index_locally_constant",
+    "penrose"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

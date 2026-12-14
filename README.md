@@ -117,9 +117,9 @@ DSO_CHECKOUT=/path/to/DeSitterObservers lake env lean scripts/CheckDSOPort.lean
 
 ## Comparator
 
-[`Challenge.lean`](Challenge.lean) imports only Mathlib and states six theorems over verbatim
+[`Challenge.lean`](Challenge.lean) imports only Mathlib and states seven theorems over verbatim
 copies of the library definitions they use. [`Solution.lean`](Solution.lean) proves the same
-statements from the library. [`comparator.json`](comparator.json) lists just these six targets.
+statements from the library. [`comparator.json`](comparator.json) lists these seven targets.
 
 * `levi_civita` gives existence, regularity and uniqueness on differentiable germs for a Cⁿ⁺¹
   metric on a Cⁿ⁺² manifold with corners.
@@ -136,6 +136,10 @@ statements from the library. [`comparator.json`](comparator.json) lists just the
   a nowhere-vanishing smooth top form on a Hausdorff σ-compact smooth manifold with corners.
 * `index_locally_constant` gives local constancy of the negative index of a continuous metric
   on a real vector bundle over any base.
+* Given null convergence and a closed future trapped surface, `penrose` proves future null
+  incompleteness if there is a noncompact Cauchy hypersurface or a time function with Cauchy
+  levels that is nonproper onto its image. In the first case it also gives a future null
+  normal outside the exponential domain.
 
 The action and Stokes's formula both integrate fields of `Module.AbsDensity`. The action takes
 a C² metric of any signature on a Hausdorff boundaryless C³ manifold of positive finite
@@ -248,8 +252,10 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   C² and with chains of C¹ segments at C^{1,1}; that a Cauchy hypersurface is a topological
   hypersurface, the remaining rungs of the ladder (stable ⇒ strong causality, Hawking–Sachs),
   existence of smooth temporal splittings, Lorentzian distance and the Cauchy problem.
-- For the Penrose theorem, the Minkowski plane isolates the trapped-surface hypothesis.
-  The other global hypotheses still lack individual countermodels.
+- For both forms of Penrose's theorem the complete Minkowski plane isolates the trapped
+  surface condition. Its two-point sphere shows that nonpositive expansion does not suffice.
+  An empty source shows why the surface must be nonempty. The other global hypotheses
+  still lack individual countermodels.
 - General Jacobi fields, the full second variation formula and conjugate points
   (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not

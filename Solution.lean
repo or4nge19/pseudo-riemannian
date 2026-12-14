@@ -8,6 +8,7 @@ module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.StokesHausdorff
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Penrose
 
 /-!
 # Solution file for the pseudo-Riemannian library
@@ -33,6 +34,9 @@ This file imports the library and proves the same statements using the following
   `DifferentialForm.densityIntegral_ofTwisted_twistedExtDeriv_eq_densityIntegral_pullback`.
 * `orientable_iff_volume_form` is `VectorBundleOrientation.nonempty_iff_exists_smooth_ne_zero`.
 * `index_locally_constant` is `Bundle.isLocallyConstant_index_of_continuous`.
+* `penrose` combines `PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain`,
+  `PseudoRiemannian.TimeOrientation.penrose` and
+  `PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction`.
 -/
 
 -- BEGIN STATEMENTS
@@ -388,6 +392,35 @@ theorem index_locally_constant {B : Type*} [TopologicalSpace B]
     IsLocallyConstant fun x ↦ PseudoInnerProductSpace.index (E x) :=
   -- PROOF
   Bundle.isLocallyConstant_index_of_continuous g hg hgE
+  -- END PROOF
+
+open PseudoRiemannian in
+/-- **Penrose's singularity theorem.** On a connected boundaryless Hausdorff `C³` spacetime
+with a time-oriented `C²` Lorentzian metric, null convergence and a closed future trapped
+surface force future null incompleteness if a Cauchy hypersurface is noncompact. A future
+null normal already witnesses this failure at affine time one. Incompleteness also follows
+from a continuous time function with Cauchy levels that is nonproper onto its image. -/
+theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
+    {I : ModelWithCorners ℝ E H} {J : ModelWithCorners ℝ F H'}
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [TopologicalSpace N] [ChartedSpace H' N]
+    [T2Space M] [PreconnectedSpace M] [IsManifold I 3 M] [IsManifold J 2 N]
+    [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+    [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+    [IsLorentzian I M] [BoundarylessManifold I M]
+    (o : TimeOrientation I M) {ι : N → M}
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M) :
+    (∀ S : Set M, o.coneStructure.IsCauchyHypersurface S → ¬ IsCompact S →
+      (∃ x k, o.IsFutureNullNormal J ι x k ∧
+        (⟨ι x, k⟩ : TangentBundle I M) ∉ (pseudoLeviCivitaConnection I M).expDomain) ∧
+      ¬ o.IsFutureNullComplete) ∧
+    (∀ T : M → ℝ, o.coneStructure.IsTimeFunction T → o.coneStructure.HasCauchyLevels T →
+      ¬ o.coneStructure.IsProperTimeFunction T → ¬ o.IsFutureNullComplete) :=
+  -- PROOF
+  ⟨fun _ hS hnc ↦
+    ⟨o.exists_futureNullNormal_notMem_expDomain hS hnc hP hRic, o.penrose hS hnc hP hRic⟩,
+   fun _ ht hl hn ↦ o.penrose_of_not_isProperTimeFunction ht hl hn hP hRic⟩
   -- END PROOF
 
 end Statements
