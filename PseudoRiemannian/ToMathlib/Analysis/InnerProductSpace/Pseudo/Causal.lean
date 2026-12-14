@@ -246,20 +246,22 @@ theorem not_isTimelike_of_inner_eq_zero (hE : coindex E = 1) (hu : IsTimelike u)
       push Not at h
       exact hz0 (by simp [h.1, h.2])
     have h0 : 0 ≤ c 0 * (c 0 * pseudoInner ℝ u u) := by
-      nlinarith [hu.le, mul_self_nonneg (c 0)]
+      rw [← mul_assoc]
+      exact mul_nonneg (mul_self_nonneg _) hu.le
     have h1 : 0 ≤ c 1 * (c 1 * pseudoInner ℝ v v) := by
-      nlinarith [hv.le, mul_self_nonneg (c 1)]
+      rw [← mul_assoc]
+      exact mul_nonneg (mul_self_nonneg _) hv.le
     rcases hc with hc | hc
-    · have : 0 < c 0 * (c 0 * pseudoInner ℝ u u) := by
-        rw [← mul_assoc]; exact mul_pos (mul_self_pos.mpr hc) hu
-      linarith
-    · have : 0 < c 1 * (c 1 * pseudoInner ℝ v v) := by
-        rw [← mul_assoc]; exact mul_pos (mul_self_pos.mpr hc) hv
-      linarith
-  have : FiniteDimensional ℝ E := finiteDimensional_of_coindex_pos (by omega)
+    · refine add_pos_of_pos_of_nonneg ?_ h1
+      rw [← mul_assoc]
+      exact mul_pos (mul_self_pos.mpr hc) hu
+    · refine add_pos_of_nonneg_of_pos h0 ?_
+      rw [← mul_assoc]
+      exact mul_pos (mul_self_pos.mpr hc) hv
+  have : FiniteDimensional ℝ E := finiteDimensional_of_coindex_pos (hE.symm ▸ zero_lt_one)
   have h := finrank_le_coindex hP
   rw [finrank_span_eq_card hli, Fintype.card_fin, hE] at h
-  omega
+  exact Nat.not_succ_le_self 1 h
 
 /-- The orthogonal complement of a timelike vector is spacelike (O'Neill, Lemma 5.26). A
 null `v ⊥ u` is perturbed inside `u^⊥` to a timelike vector, using nondegeneracy. -/

@@ -5,7 +5,7 @@
     "wrappers": 57,
     "layering": 0,
     "deprecated": 0,
-    "private": 78
+    "private": 74
   },
   "duplicates": [
     [
@@ -327,16 +327,12 @@
       "_private.PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametric.0.rieszRate_lt_one",
       "_private.PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametric.0.rieszRate_pos",
       "_private.PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametric.0.xs_mem_gramSub",
-      "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.0.CovariantDerivative.leviCivitaAuxOfMDiffAt_apply_inner",
-      "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.0.CovariantDerivative.leviCivitaAux_apply_inner",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.0.injective_inner_contMDiffAt_vectorField",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt_antisymm",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt_apply",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt_extend",
       "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness.0.CovariantDerivative.diffAt_symm",
-      "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInverse.0.inverse_inCoordinates_eventuallyEq",
-      "_private.PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInverse.0.isInvertible_inCoordinates",
       "_private.PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.DomCoprod.0.AlternatingMap.finCongr_trans'",
       "_private.PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.DomCoprod.0.Finset.coe_orderEmbOfFin_congr",
       "_private.PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.DomCoprod.0.Finset.shufflePerm_congr",

@@ -92,7 +92,7 @@ variable (J I) in
 /-- A `C^r` **spacelike immersion**: a `C^r` map whose pullback form is negative definite, so that
 `dι` sends every nonzero tangent vector to a spacelike vector (`⟪v, v⟫ < 0`). The differential is
 then injective and the pullback form nondegenerate. -/
-def IsSpacelikeImmersion (r : ℕ∞ω) (ι : N → M) : Prop :=
+@[expose] def IsSpacelikeImmersion (r : ℕ∞ω) (ι : N → M) : Prop :=
   ContMDiff J I r ι ∧ ∀ p (u : TangentSpace J p), u ≠ 0 → pullbackForm J I ι p u u < 0
 
 theorem isSpacelikeImmersion_iff : IsSpacelikeImmersion J I r ι ↔
@@ -274,7 +274,7 @@ variable (o J) in
 boundaryless `N` of codimension two, immersed spacelike of class `C²`, whose expansion for the
 induced metric and the Levi-Civita connection of `M` is negative along every future null normal.
 No embedding, global normal frame, extension of the normals or achronality is required. -/
-def IsClosedFutureTrappedSurface
+@[expose] def IsClosedFutureTrappedSurface
     [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] (ι : N → M) : Prop :=
   Nonempty N ∧ CompactSpace N ∧ BoundarylessManifold J N ∧ finrank ℝ E = finrank ℝ F + 2 ∧
     ∃ hi : IsSpacelikeImmersion J I 2 ι,

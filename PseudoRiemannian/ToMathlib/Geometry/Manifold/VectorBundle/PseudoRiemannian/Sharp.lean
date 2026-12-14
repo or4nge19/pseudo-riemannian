@@ -80,9 +80,8 @@ lemma _root_.ContMDiffWithinAt.sharpL_bundle [IsContMDiffPseudoRiemannianBundle 
       (fun m ↦ TotalSpace.mk' (F →L[ℝ] ℝ) (E := fun y : B ↦ E y →L[ℝ] ℝ) (b m) (η m)) s x) :
     ContMDiffWithinAt IM (IB.prod 𝓘(ℝ, F)) n
       (fun m ↦ TotalSpace.mk' F (b m) (PseudoInnerProductSpace.sharpL (E (b m)) (η m))) s x := by
-  have hb : ContMDiffWithinAt IM IB n b s x := by
-    simp only [contMDiffWithinAt_totalSpace_iff] at hη
-    exact hη.1
+  have hb : ContMDiffWithinAt IM IB n b s x :=
+    (contMDiffWithinAt_totalSpace_iff.mp hη).1
   exact ContMDiffWithinAt.clm_bundle_apply (F₁ := F →L[ℝ] ℝ) (F₂ := F)
     (E₁ := fun y : B ↦ E y →L[ℝ] ℝ) (E₂ := E)
     (ContMDiffAt.comp_contMDiffWithinAt x (contMDiff_sharpL IB n F E).contMDiffAt hb) hη

@@ -211,25 +211,15 @@ end uniqueness
 
 section existence
 
-theorem leviCivitaAuxOfMDiffAt_apply_inner
-    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    pseudoInner ℝ (leviCivitaAuxOfMDiffAt I hY (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
-  unfold leviCivitaAuxOfMDiffAt
-  simp [TensorialAt.mkHom₂_apply _ _ hX hZ]
-
-theorem leviCivitaAux_apply_inner
-    (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
-    pseudoInner ℝ (leviCivitaAux I Y x (X x)) (Z x) = leviCivitaAuxInner I X Y Z x := by
-  simpa [leviCivitaAux, dite_eq_left hY] using leviCivitaAuxOfMDiffAt_apply_inner I hX hY hZ
-
 public theorem pseudoLeviCivitaConnection_apply_inner
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
     pseudoInner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x) =
       (d% ⟪Y, Z⟫ x (X x) + d% ⟪Z, X⟫ x (Y x) - d% ⟪X, Y⟫ x (Z x)
       - ⟪Y, VectorField.mlieBracket I X Z⟫ x
       - ⟪Z, VectorField.mlieBracket I Y X⟫ x
-      + ⟪X, VectorField.mlieBracket I Z Y⟫ x) / 2 :=
-  leviCivitaAux_apply_inner _ hX hY hZ
+      + ⟪X, VectorField.mlieBracket I Z Y⟫ x) / 2 := by
+  simp only [pseudoLeviCivitaConnection, leviCivitaAux, dite_eq_left hY]
+  simp [leviCivitaAuxOfMDiffAt, TensorialAt.mkHom₂_apply _ _ hX hZ, leviCivitaAuxInner]
 
 public theorem pseudoLeviCivitaConnection_apply_inner_right
     (hX : MDiffAt (T% X) x) (hY : MDiffAt (T% Y) x) (hZ : MDiffAt (T% Z) x) :
@@ -239,7 +229,7 @@ public theorem pseudoLeviCivitaConnection_apply_inner_right
       - ⟪X, VectorField.mlieBracket I Y Z⟫ x
       + ⟪Z, VectorField.mlieBracket I X Y⟫ x) / 2 := by
   rw [real_pseudoInner_comm]
-  exact leviCivitaAux_apply_inner _ hZ hY hX
+  exact pseudoLeviCivitaConnection_apply_inner _ hZ hY hX
 
 public lemma isPseudoMetricCompatible_pseudoLeviCivitaConnection :
     (pseudoLeviCivitaConnection I M).IsPseudoMetricCompatible (M := M) (V := TangentSpace I) := by

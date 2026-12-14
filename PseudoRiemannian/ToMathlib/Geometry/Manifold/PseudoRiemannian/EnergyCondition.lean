@@ -588,28 +588,13 @@ variable [T2Space M] [IsManifold I 2 M] [ContMDiffVectorBundle 2 E (TangentSpace
   [ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 1]
 
 variable (I M) in
-/-- The *null convergence condition* of the metric: `Ric(v, v) ≥ 0` for every null `v`, Ricci
-curvature being that of the Levi-Civita connection. -/
-@[expose] def NullConvergence : Prop :=
-  ∀ x : M, NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci x)
-
-variable (I M) in
 /-- The *timelike convergence condition* of the metric: `Ric(v, v) ≥ 0` for every timelike `v`. -/
 @[expose] def TimelikeConvergence : Prop :=
   ∀ x : M, NonnegOnTimelikeCone ((pseudoLeviCivitaConnection I M).ricci x)
 
-theorem nullConvergence_iff : NullConvergence I M ↔
-    ∀ x : M, NonnegOnNullCone ((pseudoLeviCivitaConnection I M).ricci x) :=
-  Iff.rfl
-
 theorem timelikeConvergence_iff : TimelikeConvergence I M ↔
     ∀ x : M, NonnegOnTimelikeCone ((pseudoLeviCivitaConnection I M).ricci x) :=
   Iff.rfl
-
-/-- Under null convergence, `Ric(k, k) ≥ 0` for every null `k`. -/
-theorem NullConvergence.ricci_nonneg (h : NullConvergence I M) {x : M}
-    {k : TangentSpace I x} (hk : IsNull k) : 0 ≤ (pseudoLeviCivitaConnection I M).ricci x k k :=
-  h x k hk.1
 
 /-- Under timelike convergence, `Ric(v, v) ≥ 0` for every timelike `v`. -/
 theorem TimelikeConvergence.ricci_nonneg (h : TimelikeConvergence I M) {x : M}

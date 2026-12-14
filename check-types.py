@@ -8,8 +8,9 @@ The source scan follows imports, including files outside the library root. The c
 environment must cover every library module. The library must import together with Mathlib: the
 joint-import test `tests/JointImport.lean` imports both, so a declaration that redeclares a
 Mathlib name fails `lake build tests`, and no other source imports the umbrella `Mathlib`. Lean
-checks the transitive axiom dependencies
-of the library theorems. Test files are read separately because they can introduce local fixtures
+checks the transitive axiom dependencies of the library theorems. The import check also rejects
+project-private dependencies of the Penrose statements copied into the standalone challenge.
+Test files are read separately because they can introduce local fixtures
 under the same declaration name. The source scanner ignores comments and literals and scans
 Lean expressions embedded in interpolated strings.
 
@@ -363,6 +364,35 @@ PROOF_AXIOMS = r"""
           count := count + 1
   if count == 0 then throwError "expected library theorems"
   IO.println s!"Checked transitive axioms of {count} library theorems"
+"""
+
+# Run without a module header so the walk can see opaque values in imported declarations.
+# A standalone statement can reuse Mathlib names, but a project-private name encodes its
+# original module. Start at the theorem type alone, then follow both types and values.
+PENROSE_STATEMENTS = r"""
+run_cmd do
+  let env ← getEnv
+  let hostRoots : List Name := HOST_ROOTS
+  for root in [``PseudoRiemannian.TimeOrientation.penrose,
+      ``PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction,
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain] do
+    let some (.thmInfo theoremInfo) := env.find? root | throwError "expected theorem {root}"
+    let mut pending := theoremInfo.type.getUsedConstants
+    let mut seen : Std.HashSet Name := {}
+    while h : 0 < pending.size do
+      let n := pending.back
+      pending := pending.pop
+      if seen.contains n then continue
+      seen := seen.insert n
+      let some i := env.getModuleIdxFor? n | throwError "unknown origin of {n}"
+      if hostRoots.contains env.header.moduleNames[i.toNat]!.getRoot then continue
+      if isPrivateName n then throwError "statement of {root} reaches private declaration {n}"
+      let some c := env.find? n | throwError "missing declaration {n}"
+      for dep in c.getUsedConstantsAsSet do pending := pending.push dep
+      match c with
+      | .inductInfo val => pending := pending ++ val.all.toArray
+      | .recInfo val => for rule in val.rules do pending := pending ++ rule.rhs.getUsedConstants
+      | _ => pure ()
 """
 
 # The exact-statement check of `OpenTargets`. A non-module file sees every constant of the modules
@@ -949,8 +979,8 @@ def imports_main() -> int:
     failures += unchecked_failures(unindexed)
     failures += joint_import_failures(sources[0])
     with tempfile.TemporaryDirectory() as tmp:
-        lines = run_lean("PseudoRiemannian", (MODULES + DECLARED_AXIOMS + PROOF_AXIOMS)
-                         .replace("MODULE", "PseudoRiemannian")
+        checks = MODULES + DECLARED_AXIOMS + PROOF_AXIOMS + PENROSE_STATEMENTS
+        lines = run_lean("PseudoRiemannian", checks.replace("MODULE", "PseudoRiemannian")
                          .replace("HOST_ROOTS", host_roots()), pathlib.Path(tmp))
     included = {line.removeprefix("IMPORTED ") for line in lines if line.startswith("IMPORTED ")}
     for module in sorted(sources[1]):

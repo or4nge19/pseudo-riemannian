@@ -43,12 +43,12 @@ instance Pullback.instAddCommGroup [∀ x : B, AddCommGroup (E x)] (x : B') :
     AddCommGroup ((f *ᵖ E) x) :=
   inferInstanceAs <| AddCommGroup (E (f x))
 
-instance Pullback.instIsTopologicalAddGroup [∀ x : B, TopologicalSpace (E x)]
+@[expose] instance Pullback.instIsTopologicalAddGroup [∀ x : B, TopologicalSpace (E x)]
     [∀ x : B, AddCommGroup (E x)] [∀ x : B, IsTopologicalAddGroup (E x)] (x : B') :
     IsTopologicalAddGroup ((f *ᵖ E) x) :=
   inferInstanceAs <| IsTopologicalAddGroup (E (f x))
 
-instance Pullback.instContinuousSMul {R : Type*} [Semiring R] [TopologicalSpace R]
+@[expose] instance Pullback.instContinuousSMul {R : Type*} [Semiring R] [TopologicalSpace R]
     [∀ x : B, TopologicalSpace (E x)] [∀ x : B, AddCommMonoid (E x)] [∀ x : B, Module R (E x)]
     [∀ x : B, ContinuousSMul R (E x)] (x : B') :
     ContinuousSMul R ((f *ᵖ E) x) :=

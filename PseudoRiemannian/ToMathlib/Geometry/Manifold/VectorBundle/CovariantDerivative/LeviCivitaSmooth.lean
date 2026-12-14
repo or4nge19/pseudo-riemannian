@@ -87,7 +87,7 @@ theorem contMDiffOn_pseudoLeviCivitaConnection_apply_inner {s : Set M} (hs : IsO
     ContMDiffOn I 𝓘(ℝ, ℝ) n
       (fun x ↦ pseudoInner ℝ (pseudoLeviCivitaConnection I M Y x (X x)) (Z x)) s := by
   have : IsManifold I (n + 1 + 1) M := by
-    rw [add_assoc, show (1 : ℕ∞ω) + 1 = 2 by norm_num]
+    rw [add_assoc, one_add_one_eq_two]
     infer_instance
   have : IsContMDiffPseudoRiemannianBundle I n E (TangentSpace I : M → Type _) :=
     IsContMDiffPseudoRiemannianBundle.of_le (n := n + 1) le_self_add
@@ -131,7 +131,7 @@ theorem contMDiffCovariantDerivativeOn_pseudoLeviCivitaConnection {s : Set M} (h
     ContMDiffCovariantDerivativeOn E n (pseudoLeviCivitaConnection I M).toFun s where
   contMDiff {σ} hσ := by
     have : IsManifold I (n + 1 + 1) M := by
-      rw [add_assoc, show (1 : ℕ∞ω) + 1 = 2 by norm_num]
+      rw [add_assoc, one_add_one_eq_two]
       infer_instance
     have : ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I :=
       TangentBundle.contMDiffVectorBundle

@@ -60,46 +60,35 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 @[expose]
 def pullback (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯) :
     CovariantDerivative I F ((f : M → M') *ᵖ V) where
-  toFun σ x := (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I σ x
-    + (show TangentSpace I x →L[𝕜] ((f : M → M') *ᵖ V) x from
+  toFun σ x :=
+    let A : TangentSpace I x →L[𝕜] ((f : M → M') *ᵖ V) x :=
       (localConnectionForm I' (trivializationAt F V (f x))
-        cov.isCovariantDerivativeOn (f x) (σ x)).comp (mfderiv I I' f x))
+        cov.isCovariantDerivativeOn (f x) (σ x)).comp (mfderiv I I' f x)
+    (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I σ x + A
   isCovariantDerivativeOnUniv := by
     constructor
     · intro σ τ x hσ hτ _
-      have hflat : (show TangentSpace I x →L[𝕜] V (f x) from
-          (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I (σ + τ) x) =
-          (show TangentSpace I x →L[𝕜] V (f x) from
-            (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I σ x) +
-          (show TangentSpace I x →L[𝕜] V (f x) from
-            (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I τ x) :=
+      have hflat :=
         Bundle.Trivialization.isCovariantDerivativeOn_flatCovariantDerivative_trivializationAt
           x |>.add hσ hτ (mem_singleton x)
       have hform := map_add (localConnectionForm I' (trivializationAt F V (f x))
         cov.isCovariantDerivativeOn (f x)) (σ x) (τ x)
-      refine (congrArg₂ (fun a b ↦ a + b.comp (mfderiv I I' f x)) hflat hform).trans ?_
-      simp only [ContinuousLinearMap.add_comp]
-      abel
+      refine (congrArg₂ (fun (a : TangentSpace I x →L[𝕜] V (f x)) b ↦
+        a + b.comp (mfderiv I I' f x)) hflat hform).trans ?_
+      rw [ContinuousLinearMap.add_comp]
+      exact add_add_add_comm _ _ _ _
     · intro σ g x hσ hg _
-      have hflat : (show TangentSpace I x →L[𝕜] V (f x) from
-          (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I (g • σ) x) =
-          g x • (show TangentSpace I x →L[𝕜] V (f x) from
-            (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I σ x) +
-          (mvfderiv I g x).smulRight (show V (f x) from σ x) :=
+      have hflat :=
         Bundle.Trivialization.isCovariantDerivativeOn_flatCovariantDerivative_trivializationAt
           x |>.leibniz hσ hg (mem_singleton x)
       have hform := map_smul (localConnectionForm I' (trivializationAt F V (f x))
         cov.isCovariantDerivativeOn (f x)) (g x) (σ x)
-      refine (congrArg₂ (fun a b ↦ a + b.comp (mfderiv I I' f x)) hflat hform).trans ?_
-      let A : TangentSpace I x →L[𝕜] V (f x) :=
-        (trivializationAt F ((f : M → M') *ᵖ V) x).flatCovariantDerivative I σ x
-      let B := localConnectionForm I' (trivializationAt F V (f x))
-        cov.isCovariantDerivativeOn (f x) (σ x)
-      let D := (mvfderiv I g x).smulRight (show V (f x) from σ x)
-      change (g x • A + D) + (g x • B).comp (mfderiv I I' f x) =
-        g x • (A + B.comp (mfderiv I I' f x)) + D
-      simp only [ContinuousLinearMap.smul_comp, smul_add]
-      abel
+      refine (congrArg₂ (fun (a : TangentSpace I x →L[𝕜] V (f x)) b ↦
+        a + b.comp (mfderiv I I' f x)) hflat hform).trans ?_
+      rw [ContinuousLinearMap.smul_comp]
+      let v : V (f x) := σ x
+      exact (add_right_comm _ _ _).trans
+        (congrArg (· + (mvfderiv I g x).smulRight v) (smul_add _ _ _).symm)
 
 /-- The pullback connection in the trivialization at `x`. -/
 theorem pullback_apply (cov : CovariantDerivative I' F V) (f : C^1⟮I, M; I', M'⟯)

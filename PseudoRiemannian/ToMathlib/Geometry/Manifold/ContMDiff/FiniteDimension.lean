@@ -39,9 +39,9 @@ theorem contMDiffWithinAt_clm_apply :
     ContMDiffWithinAt I 𝓘(𝕜, F₁ →L[𝕜] F₂) n Φ s x ↔
       ∀ w, ContMDiffWithinAt I 𝓘(𝕜, F₂) n (fun y ↦ Φ y w) s x := by
   refine ⟨fun h w ↦ h.clm_apply contMDiffWithinAt_const, fun h ↦ ?_⟩
-  simp only [contMDiffWithinAt_iff, extChartAt_model_space_eq_id] at h ⊢
-  exact ⟨continuousWithinAt_clm_apply.2 (fun w ↦ (h w).1),
-    contDiffWithinAt_clm_apply.2 (fun w ↦ (h w).2)⟩
+  exact contMDiffWithinAt_iff.mpr
+    ⟨continuousWithinAt_clm_apply.2 (fun w ↦ (h w).continuousWithinAt),
+      contDiffWithinAt_clm_apply.2 (fun w ↦ (contMDiffWithinAt_iff.mp (h w)).2)⟩
 
 /-- The `ContMDiffAt` form of `contMDiffWithinAt_clm_apply`. -/
 theorem contMDiffAt_clm_apply :
