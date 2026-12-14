@@ -178,6 +178,7 @@ run_cmd do
     ``PseudoRiemannian.TimeOrientation.exists_normalizedFutureNullNormal_notMem_expDomain,
     ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain,
     ``PseudoRiemannian.TimeOrientation.penrose,
+    ``PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction,
     ``Counterexample.Penrose.expAt_plane,
     ``Counterexample.Penrose.diagonal,
     ``Counterexample.Penrose.timelike_pair,

@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CauchyHyperbolic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.CausalCompactness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Projection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullGenerator
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
@@ -209,5 +209,25 @@ theorem penrose [PreconnectedSpace M] [T2Space N]
     ¬ o.IsFutureNullComplete := by
   obtain ⟨x, k, hk, hd⟩ := o.exists_futureNullNormal_notMem_expDomain hS hnc hP hRic
   exact fun hc ↦ hd (hc ⟨ι x, k⟩ hk.mem_cone ⟨hk.pseudoInner_self, hk.ne_zero⟩ zero_le_one)
+
+/-- Penrose's conclusion for a time function with Cauchy levels. Properness is
+tested in the image so that a bounded reparametrization cannot create a spurious
+noncompact slice. The time coordinate need not be smooth or surjective. -/
+theorem penrose_of_not_isProperTimeFunction [PreconnectedSpace M] [T2Space N]
+    (o : TimeOrientation I M) {T : M → ℝ}
+    (ht : o.coneStructure.IsTimeFunction T) (hl : o.coneStructure.HasCauchyLevels T)
+    (hn : ¬ o.coneStructure.IsProperTimeFunction T)
+    (hP : o.IsClosedFutureTrappedSurface J ι) (hRic : NullConvergence I M) :
+    ¬ o.IsFutureNullComplete := by
+  have : SigmaCompactSpace M := (Dg).sigmaCompactSpace
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  obtain ⟨x, -⟩ := hP.nonempty_range
+  have hs := hl _ (mem_range_self x)
+  have hc := o.isContinuous_coneStructure.toIsProper
+  refine o.penrose hs (fun hk ↦ hn ?_) hP hRic
+  exact (ht.isProperTimeFunction_iff_isCompact hc.isClosedConeBundle (fun y ↦
+    ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
+      closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoFuture y⟩⟩)
+    o.isCausallyPlain_coneStructure hl hs).mpr hk
 
 end PseudoRiemannian.TimeOrientation
