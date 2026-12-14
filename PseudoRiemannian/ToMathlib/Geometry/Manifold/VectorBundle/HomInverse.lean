@@ -5,8 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -27,10 +27,9 @@ for differentiability, and for families of continuous linear equivalences.
 ## Implementation notes
 
 In the coordinates given by `contMDiffWithinAt_hom_bundle`, the family is a `C^n` map into
-`F₁ →L[𝕜] F₂` that is invertible at the base point, so `ContMDiffWithinAt.clm_inverse` applies;
-near the base point the coordinates of the inverse family are the pointwise inverse of the
-coordinates (`ContinuousLinearMap.inCoordinates_inverse`). Invertibility is asked only at the base
-point: in coordinates it propagates to a neighbourhood.
+`F₁ →L[𝕜] F₂` that is invertible at the base point, so `ContMDiffWithinAt.clm_inverse` applies.
+The coordinates of the inverse family agree everywhere with the pointwise inverse of the
+coordinates by `ContinuousLinearMap.inverse_inCoordinates`.
 
 ## Tags
 
@@ -59,35 +58,6 @@ variable {𝕜 B F₁ F₂ M : Type*} {n : WithTop ℕ∞}
   [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
   {b : M → B} {φ : ∀ x, E₁ (b x) →L[𝕜] E₂ (b x)} {s : Set M} {x₀ : M}
 
-section Coordinates
-
-omit [∀ x, IsTopologicalAddGroup (E₁ x)] [∀ x, ContinuousSMul 𝕜 (E₁ x)]
-  [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
-
-/-- The coordinate representative of a fibrewise map at the reference point is invertible when the
-map is. -/
-private lemma isInvertible_inCoordinates {b₀ : B} {ψ : E₁ b₀ →L[𝕜] E₂ b₀} (hinv : ψ.IsInvertible) :
-    (inCoordinates F₁ E₁ F₂ E₂ b₀ b₀ b₀ b₀ ψ).IsInvertible := by
-  rw [ContinuousLinearMap.inCoordinates_eq (FiberBundle.mem_baseSet_trivializationAt' b₀)
-    (FiberBundle.mem_baseSet_trivializationAt' b₀)]
-  simpa using hinv
-
-/-- Near the base point, inverting the coordinate representative computes the coordinate
-representative of the pointwise inverse. This is the single geometric input shared by the `C^n`
-and the differentiable statements below. -/
-private lemma inverse_inCoordinates_eventuallyEq (φ : ∀ x, E₁ (b x) →L[𝕜] E₂ (b x))
-    (hb : ContinuousWithinAt b s x₀) :
-    (fun x ↦ inCoordinates F₂ E₂ F₁ E₁ (b x₀) (b x) (b x₀) (b x) (inverse (φ x))) =ᶠ[𝓝[s] x₀]
-      fun x ↦ inverse (inCoordinates F₁ E₁ F₂ E₂ (b x₀) (b x) (b x₀) (b x) (φ x)) := by
-  filter_upwards [hb.eventually
-    (((trivializationAt F₁ E₁ (b x₀)).open_baseSet.inter
-      (trivializationAt F₂ E₂ (b x₀)).open_baseSet).eventually_mem
-        ⟨FiberBundle.mem_baseSet_trivializationAt' _,
-          FiberBundle.mem_baseSet_trivializationAt' _⟩)] with x hx
-  exact inCoordinates_inverse (φ x) hx.1 hx.2
-
-end Coordinates
-
 /-! ### `C^n` inversion -/
 
 /-- Pointwise inversion of a `C^n` fibrewise family of continuous linear maps is `C^n` within a
@@ -101,10 +71,10 @@ theorem ContMDiffWithinAt.clm_bundle_inverse [CompleteSpace F₁]
         (inverse (φ x))) s x₀ := by
   obtain ⟨hb, hrep⟩ := (contMDiffWithinAt_hom_bundle _).mp hφ
   refine (contMDiffWithinAt_hom_bundle _).mpr ⟨hb, ?_⟩
-  exact (hrep.clm_inverse (isInvertible_inCoordinates hinv)).congr_of_eventuallyEq
-    (inverse_inCoordinates_eventuallyEq φ hb.continuousWithinAt)
-    (inCoordinates_inverse (φ x₀) (FiberBundle.mem_baseSet_trivializationAt' _)
-      (FiberBundle.mem_baseSet_trivializationAt' _))
+  rw [← funext fun x ↦ inverse_inCoordinates (x₀ := b x₀) (y₀ := b x₀) (φ x)]
+  exact hrep.clm_inverse ((isInvertible_inCoordinates_iff
+    (FiberBundle.mem_baseSet_trivializationAt' _) (FiberBundle.mem_baseSet_trivializationAt' _)).2
+    hinv)
 
 /-- Pointwise inversion of a `C^n` fibrewise family of continuous linear maps, invertible at the
 base point, is `C^n` at that point. -/
@@ -153,10 +123,10 @@ theorem MDifferentiableWithinAt.clm_bundle_inverse [CompleteSpace F₁]
         (inverse (φ x))) s x₀ := by
   obtain ⟨hb, hrep⟩ := (mdifferentiableWithinAt_hom_bundle _).mp hφ
   refine (mdifferentiableWithinAt_hom_bundle _).mpr ⟨hb, ?_⟩
-  exact (hrep.clm_inverse (isInvertible_inCoordinates hinv)).congr_of_eventuallyEq
-    (inverse_inCoordinates_eventuallyEq φ hb.continuousWithinAt)
-    (inCoordinates_inverse (φ x₀) (FiberBundle.mem_baseSet_trivializationAt' _)
-      (FiberBundle.mem_baseSet_trivializationAt' _))
+  rw [← funext fun x ↦ inverse_inCoordinates (x₀ := b x₀) (y₀ := b x₀) (φ x)]
+  exact hrep.clm_inverse ((isInvertible_inCoordinates_iff
+    (FiberBundle.mem_baseSet_trivializationAt' _) (FiberBundle.mem_baseSet_trivializationAt' _)).2
+    hinv)
 
 /-- Pointwise inversion of a differentiable fibrewise family of continuous linear maps, invertible
 at the base point, is differentiable at that point. -/

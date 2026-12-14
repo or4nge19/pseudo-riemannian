@@ -128,7 +128,6 @@ theorem contMDiffOn_hom_section_of_symmL_of_subset (e : Trivialization F₁ (π 
     rw [(trivializationAt F₁ E₁ x₀).coordChangeL_apply e ⟨h1, h2⟩ v,
       ← e.continuousLinearMapAt_apply_of_mem 𝕜 h2, e.symmL_continuousLinearMapAt h2,
       (trivializationAt F₁ E₁ x₀).symmL_apply h1]
-  show ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ y x₀ y (ϕ y) = _
   rw [ContinuousLinearMap.inCoordinates, ← hsymm]
   simp only [← ContinuousLinearMap.comp_assoc]
 

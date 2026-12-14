@@ -6,6 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Topology.VectorBundle.Hom
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-!
@@ -46,11 +47,8 @@ theorem ContinuousAt.eventually_isInvertible_clm_bundle [CompleteSpace F₁] {b 
   obtain ⟨hb, hrep⟩ := (continuousAt_hom_bundle _ _).mp hφ
   have h₁ := FiberBundle.mem_baseSet_trivializationAt' (F := F₁) (E := E₁) (b x₀)
   have h₂ := FiberBundle.mem_baseSet_trivializationAt' (F := F₂) (E := E₂) (b x₀)
-  have hrep₀ : (inCoordinates F₁ E₁ F₂ E₂ (b x₀) (b x₀) (b x₀) (b x₀) (φ x₀)).IsInvertible := by
-    rw [inCoordinates_eq h₁ h₂]
-    simpa using hinv
+  have hrep₀ := (isInvertible_inCoordinates_iff h₁ h₂).2 hinv
   filter_upwards [hrep.eventually hrep₀.eventually_nhds, hb.eventually
     (((trivializationAt F₁ E₁ (b x₀)).open_baseSet.inter
       (trivializationAt F₂ E₂ (b x₀)).open_baseSet).eventually_mem ⟨h₁, h₂⟩)] with x hx hbx
-  rw [inCoordinates_eq hbx.1 hbx.2] at hx
-  simpa using hx
+  exact (isInvertible_inCoordinates_iff hbx.1 hbx.2).1 hx
