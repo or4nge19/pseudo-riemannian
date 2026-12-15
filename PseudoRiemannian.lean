@@ -35,6 +35,9 @@ public import PseudoRiemannian.Mechanics.Hamiltonian
 public import PseudoRiemannian.Mechanics.Legendre
 public import PseudoRiemannian.Mechanics.Momentum
 public import PseudoRiemannian.Mechanics.Symplectic
+public import PseudoRiemannian.PpWave
+public import PseudoRiemannian.PpWave.EinsteinScalar
+public import PseudoRiemannian.PpWave.Primitive
 public import PseudoRiemannian.SdS.Lapse
 public import PseudoRiemannian.SdS.StaticSphericalChart
 public import PseudoRiemannian.SdS.Vacuum
@@ -161,6 +164,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.IntegratingFactor
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.LocalFlow
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ParameterDependence
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.ParallelSection
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Quadrature
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
@@ -465,6 +469,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricPullbackWithin
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricUniqueness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Normal
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.ParallelFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackComposition
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackCurvature
