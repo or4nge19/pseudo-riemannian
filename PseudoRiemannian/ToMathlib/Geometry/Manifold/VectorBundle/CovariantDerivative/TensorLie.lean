@@ -16,7 +16,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 
 * `VectorField.lieDerivativeTensor` uses only the bracket and a local frame.
   `CovariantDerivative.lieDerivativeTensor_eq` compares it with any connection,
-  retaining torsion in every slot. The evaluation formula on arbitrary test fields
+  retaining torsion in every slot. The evaluation formula on differentiable test fields
   implies independence of the frame.
 * `CovariantDerivative.tensor_domDomCongr` and `lieDerivativeTensor_domDomCongr`
   give naturality under permutations.
@@ -96,17 +96,44 @@ theorem frameBracket_eq (hX : MDiffAt (T% X) x) (v : TangentSpace I x) :
   rw [h, sub_sub_cancel]
   rfl
 
+/-- The raw component formula needs no regularity of the tensor. It
+splits the frame bracket into the connection matrix and the infinitesimal
+action. For a nondifferentiable tensor the first two terms together may
+differ from the intrinsic covariant derivative. -/
+theorem lieDerivativeTensor_apply_in_frame (hX : MDiffAt (T% X) x)
+    (v : Fin n → TangentSpace I x) :
+    lieDerivativeTensor I X T x v =
+      let e := trivializationAt E (TangentSpace I) x
+      mvfderiv I (e.tensorCoordinates T) x (X x) (fun i ↦ e.continuousLinearMapAt ℝ x (v i)) -
+        (∑ i, T x (Function.update v i
+          (localConnectionForm I e cov.isCovariantDerivativeOn x (v i) (X x)))) +
+        (T x).sumInserts (cov.lieEnd X x).toLinearMap v := by
+  simp only [lieDerivativeTensor, sub_apply, MultilinearMap.compLinearMap_apply,
+    MultilinearMap.sumInserts_apply, cov.frameBracket_eq hX, MultilinearMap.map_update_sub,
+    Finset.sum_sub_distrib, ContinuousLinearMap.coe_coe]
+  rw [sub_sub_eq_add_sub, add_sub_right_comm]
+  rfl
+
 /-- **Difference of Lie and covariant differentiation.** The infinitesimal action
 of `∇X + Tor(X, ·)` has one positive term for each covariant index. -/
-theorem lieDerivativeTensor_eq (hX : MDiffAt (T% X) x) :
+theorem lieDerivativeTensor_eq (hX : MDiffAt (T% X) x)
+    (hT : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates T) x) :
     lieDerivativeTensor I X T x =
       cov.tensor T x (X x) + (T x).sumInserts (cov.lieEnd X x).toLinearMap := by
   ext v
-  simp only [lieDerivativeTensor, sub_apply, MultilinearMap.compLinearMap_apply,
-    MultilinearMap.sumInserts_apply, cov.frameBracket_eq hX, MultilinearMap.map_update_sub,
-    Finset.sum_sub_distrib, add_apply, tensor_apply, ContinuousLinearMap.coe_coe]
-  rw [sub_sub_eq_add_sub, add_sub_right_comm]
-  rfl
+  rw [cov.lieDerivativeTensor_apply_in_frame hX, add_apply, cov.tensor_apply hT]
+
+/-- The corrected expression is independent of the auxiliary connection
+on every admissible germ, including in the presence of torsion. -/
+theorem lieDerivativeTensor_eq_of_connection
+    (D : CovariantDerivative I E (TangentSpace I : M → Type _))
+    (hX : MDiffAt (T% X) x)
+    (hT : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates T) x) :
+    cov.tensor T x (X x) + (T x).sumInserts (cov.lieEnd X x).toLinearMap =
+      D.tensor T x (X x) + (T x).sumInserts (D.lieEnd X x).toLinearMap :=
+  (cov.lieDerivativeTensor_eq hX hT).symm.trans (D.lieDerivativeTensor_eq hX hT)
 
 /-- Bracket formula on differentiable arguments. All dependence on their derivatives
 cancels, leaving a multilinear function of their values. -/
@@ -118,27 +145,35 @@ theorem lieDerivativeTensor_apply_section (hX : MDiffAt (T% X) x)
       mvfderiv I (fun y ↦ T y (w · y)) x (X x) -
         ∑ i, T x (update (w · x) i (mlieBracket I X (w i) x)) := by
   obtain ⟨cov⟩ := CovariantDerivative.nonempty I E (TangentSpace I : M → Type _)
-  rw [cov.lieDerivativeTensor_eq hX, add_apply, cov.tensor_apply_section hT hw,
+  rw [cov.lieDerivativeTensor_eq hX hT, add_apply, cov.tensor_apply_section hT hw,
     MultilinearMap.sumInserts_apply]
   simp only [ContinuousLinearMap.coe_coe, fun i ↦ cov.lieEnd_apply hX (hw i),
     MultilinearMap.map_update_sub, Finset.sum_sub_distrib]
   abel
 
 /-- Lie differentiation commutes with every permutation of the arguments. -/
-theorem lieDerivativeTensor_domDomCongr (hX : MDiffAt (T% X) x)
-    (hT : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
-      ((trivializationAt E (TangentSpace I) x).tensorCoordinates T) x)
+theorem lieDerivativeTensor_domDomCongr
     (σ : Equiv.Perm (Fin n)) :
     lieDerivativeTensor I X (fun y ↦ (T y).domDomCongr σ) x =
       (lieDerivativeTensor I X T x).domDomCongr σ := by
-  obtain ⟨cov⟩ := CovariantDerivative.nonempty I E (TangentSpace I : M → Type _)
-  rw [cov.lieDerivativeTensor_eq hX, cov.lieDerivativeTensor_eq hX,
-    cov.tensor_domDomCongr hT]
-  ext v
-  simp only [add_apply, MultilinearMap.sumInserts_apply, MultilinearMap.domDomCongr_apply]
-  refine congrArg (_ + ·) (Fintype.sum_equiv σ.symm _ _ fun i ↦ ?_)
-  exact congrArg (T x) (by
-    simpa only [Equiv.apply_symm_apply] using!
-      update_comp_eq_of_injective v σ.injective (σ.symm i) (cov.lieEnd X x (v i)))
+  let e := trivializationAt E (TangentSpace I) x
+  let L := (ContinuousMultilinearMap.domDomCongrₗᵢ ℝ E ℝ σ).toContinuousLinearEquiv
+  have he : e.tensorCoordinates (fun y ↦ (T y).domDomCongr σ) = L ∘ e.tensorCoordinates T :=
+    rfl
+  have hd : mvfderiv I (L ∘ e.tensorCoordinates T) x (X x) =
+      L (mvfderiv I (e.tensorCoordinates T) x (X x)) := by
+    by_cases h : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ) (e.tensorCoordinates T) x
+    · have h' := mvfderiv_comp_apply x L.toContinuousLinearMap.mdifferentiableAt h (X x)
+      rw [mvfderiv_eq_fderiv, L.toContinuousLinearMap.fderiv] at h'
+      exact h'
+    · have hn := mt (L.comp_mdifferentiableAt_iff (I := I) (x := x)
+        (f := e.tensorCoordinates T)).mp h
+      simp only [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt h,
+        mfderiv_zero_of_not_mdifferentiableAt hn, ContinuousLinearMap.comp_apply, zero_apply,
+        map_zero]
+  dsimp only [lieDerivativeTensor]
+  unfold e at he hd
+  rw [MultilinearMap.sumInserts_domDomCongr, he, hd]
+  rfl
 
 end CovariantDerivative

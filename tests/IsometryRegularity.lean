@@ -17,15 +17,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isom
 vanishing symbols of `η`, gives the second derivative `D²σ(v, w) = (0, ⟪v₁, w₁⟫ + ⟪w₁, v₁⟫)`.
 General covariance applies to `σ` as a `C²` map (`satisfiesEinstein_mpullbackBilin_of_two`).
 
-**Equal dimension is forced.** The curve `t ↦ (t, t², 0)` in `ℝ × ℝ × ℝ` with the form
+**Dropping equal dimension fails.** The curve `t ↦ (t, t², 0)` in `ℝ × ℝ × ℝ` with the form
 `u₁v₁ + u₂v₃ + u₃v₂` pulls it back to the flat `dt²`: every hypothesis of
 `fderiv_fderiv_apply_eq_christoffel` but equal dimension holds, the Christoffel symbols vanish on
 both sides, and `D²F = (0, 2, 0) ≠ 0`. The normal direction `(0, 1, 0)` is null.
 
-**Nondegeneracy of the pulled-back form is forced.** `t ↦ t² / 2` on `ℝ`, with `h = 1`, pulls back
+**Dropping nondegeneracy fails.** `t ↦ t² / 2` on `ℝ`, with `h = 1`, pulls back
 to `t²`, degenerate at `0`, where `D²F = 1` and the right side of the law is `0`.
 
-**Symmetry of `h` is forced.** The shear `(x, t) ↦ (x, t + x²)` of `ℝ²` pulls the constant
+**Dropping symmetry fails.** The shear `(x, t) ↦ (x, t + x²)` of `ℝ²` pulls the constant
 nondegenerate form `u₁v₁ + u₁v₂ - u₂v₁ + u₂v₂` back; the law fails at `(e₁, e₁)`. The form is
 constant, so the defect is not a derivative of its antisymmetric part `ω`: it is
 `½ (h(DF b, D²F(a, c)) - h(D²F(a, c), DF b))`, `ω` against `D²F`.
@@ -135,8 +135,8 @@ theorem fderiv_fderiv_one_one {W : Type*} [NormedAddCommGroup W] [NormedSpace �
   simp only [fderiv_const_apply, comp_zero, zero_add, flip_apply] at h1
   exact h1.symm
 
-/-- **Equal dimension is forced** in `fderiv_fderiv_apply_eq_christoffel`: all other hypotheses
-hold for the null curve and the flat forms, and the law fails. -/
+/-- **Dropping equal dimension fails** in `fderiv_fderiv_apply_eq_christoffel`.
+All other hypotheses hold for the null curve and the flat forms, and the law fails. -/
 theorem nullCurve_falsifies_finrank :
     (∀ᶠ y in 𝓝 (0 : ℝ), DifferentiableAt ℝ nullCurve y) ∧
       DifferentiableAt ℝ (fderiv ℝ nullCurve) 0 ∧
@@ -174,8 +174,8 @@ theorem deriv_halfSquare : deriv halfSquare = fun t ↦ t := by
   rw [h.deriv]
   simp
 
-/-- **Nondegeneracy of `g` is forced** in `fderiv_fderiv_apply_eq_christoffel`: `(t² / 2)^* 1` is
-degenerate at `0`, and the law fails there. -/
+/-- **Dropping nondegeneracy fails** in `fderiv_fderiv_apply_eq_christoffel`.
+`(t² / 2)^* 1` is degenerate at `0`, and the law fails there. -/
 theorem halfSquare_falsifies_nondegenerate :
     ¬ ((mul ℝ ℝ).bilinearComp (fderiv ℝ halfSquare 0) (fderiv ℝ halfSquare 0) :
         ℝ →L[ℝ] ℝ →L[ℝ] ℝ).IsInvertible ∧
@@ -235,7 +235,8 @@ theorem fderiv_fderiv_realShear (v w : ℝ × ℝ) :
   simp only [RCLike.inner_apply, conj_trivial]
   ring_nf
 
-/-- **Symmetry of `h` is forced** in `fderiv_fderiv_apply_eq_christoffel`: `realShear` pulls the
+/-- **Dropping symmetry fails** in `fderiv_fderiv_apply_eq_christoffel`.
+`realShear` pulls the
 constant nonsymmetric `skewForm` back to the nondegenerate `skewPullback`, every other hypothesis
 holds, and the law fails at `(e₁, e₁)`. -/
 theorem realShear_falsifies_symmetric :

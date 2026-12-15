@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.NullPolarization
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Collineation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Tensor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Flat
@@ -12,14 +13,18 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Vect
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Difference
 public import Mathlib.Topology.Instances.Irrational
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.InnerProductSpace.Semisimple
 
 /-!
-# Sharpness of the infinitesimal equations
+# Counterexamples to omitting hypotheses in the infinitesimal equations
 
 The flat line distinguishes a total derivative from a differentiable field.
 Two perturbations of flat connections separate torsion from nonmetricity.
+These examples test deletion of a condition. They do not address weaker conditions
+on the symmetric part of the connection or on a particular trajectory.
 The Lorentz plane also admits a self-adjoint Jordan block.
 On the real line the conformal tensor `x dx` detects the nullity restriction.
 -/
@@ -30,6 +35,85 @@ open Bundle NormedSpace Filter Set CovariantDerivative PseudoRiemannian
 open scoped Manifold Topology
 
 namespace Counterexample.Killing
+
+/-- For `c = 1` drop the negative direction, for `c = -1` drop the positive
+direction in `MultilinearMap.exists_mulBilin_of_eq_zero_on_null`. A nonzero
+multiple of the Euclidean square vanishes only at the origin and does not
+divide the square of the first coordinate. -/
+theorem null_divisibility_sign_required (c : ℝ) (hc : c ≠ 0) :
+    ∃ (B : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] ℝ)
+      (T : (Fin 2 → ℝ × ℝ) →ₘₗ[ℝ] ℝ),
+      (∃ e, B e e = c) ∧ (∀ x, B x x = 0 → T (fun _ ↦ x) = 0) ∧
+        ¬ ∃ A : (Fin 0 → ℝ × ℝ) →ₘₗ[ℝ] ℝ, ∀ x, T (fun _ ↦ x) = B x x * A (fun _ ↦ x) := by
+  let f := LinearMap.fst ℝ ℝ ℝ
+  let g := LinearMap.snd ℝ ℝ ℝ
+  let Q := f.smulRight f
+  let B := c • (Q + g.smulRight g)
+  let U : (Fin 0 → ℝ × ℝ) →ₘₗ[ℝ] ℝ := MultilinearMap.constOfIsEmpty (RingHom.id ℝ) _ 1
+  refine ⟨B, U.mulBilin Q, ⟨(1, 0), by simp [B, Q, f, g]⟩, ?_, ?_⟩
+  · intro x hx
+    have h : x.1 * x.1 + x.2 * x.2 = 0 := (mul_eq_zero.mp
+      (hx : c * (x.1 * x.1 + x.2 * x.2) = 0)).resolve_left hc
+    have hz : x.1 * x.1 = 0 := by
+      nlinarith [mul_self_nonneg x.2]
+    exact (congrArg (· * (1 : ℝ)) hz).trans (zero_mul _)
+  rintro ⟨A, hA⟩
+  have ha (x : ℝ × ℝ) : x.1 * x.1 * 1 =
+      c * (x.1 * x.1 + x.2 * x.2) * A 0 := by
+    have h := hA x
+    rw [Subsingleton.elim (fun _ : Fin 0 ↦ x) 0] at h
+    exact h
+  have h₁ := ha (1, 0)
+  have h₂ := ha (0, 1)
+  simp only [zero_mul, zero_add, add_zero, mul_one] at h₁ h₂
+  exact one_ne_zero (h₁.trans h₂.symm)
+
+/-- The determinant and zero have the same diagonal. Over the reals this
+isolates symmetry of the first tensor in `MultilinearMap.ext_of_diagonal`.
+Exchanging the tensors isolates symmetry of the second. -/
+theorem diagonal_symmetry_required {R : Type*} [CommRing R] [Nontrivial R] :
+    let T := (Matrix.detRowAlternating : (Fin 2 → R) [⋀^Fin 2]→ₗ[R] R).toMultilinearMap
+    (∀ σ : Equiv.Perm (Fin 2), (0 : (Fin 2 → Fin 2 → R) →ₘₗ[R] R).domDomCongr σ = 0) ∧
+      (∀ v, T (fun _ ↦ v) = 0) ∧ T ≠ 0 := by
+  let A := (Matrix.detRowAlternating : (Fin 2 → R) [⋀^Fin 2]→ₗ[R] R)
+  refine ⟨fun _ ↦ rfl, fun v ↦ A.map_eq_zero_of_eq _ rfl (zero_ne_one : (0 : Fin 2) ≠ 1),
+    fun h ↦ ?_⟩
+  have he : Matrix.det (1 : Matrix (Fin 2) (Fin 2) R) = 0 :=
+    DFunLike.congr_fun h (1 : Matrix (Fin 2) (Fin 2) R)
+  exact one_ne_zero (Matrix.det_one.symm.trans he)
+
+/-- Drop only cancellation of the factorial in
+`MultilinearMap.ext_of_diagonal_of_factorial_smul_injective`. In characteristic
+two the nonzero determinant is also symmetric. -/
+theorem diagonal_factorial_required :
+    ∃ T U : (Fin 2 → Fin 2 → ZMod 2) →ₘₗ[ZMod 2] ZMod 2,
+      (∀ σ : Equiv.Perm (Fin 2), T.domDomCongr σ = T) ∧
+      (∀ σ : Equiv.Perm (Fin 2), U.domDomCongr σ = U) ∧
+      (∀ v, T (fun _ ↦ v) = U (fun _ ↦ v)) ∧ T ≠ U := by
+  let A := (Matrix.detRowAlternating : (Fin 2 → ZMod 2) [⋀^Fin 2]→ₗ[ZMod 2] ZMod 2)
+  obtain ⟨h₀, hd, hn⟩ := diagonal_symmetry_required (R := ZMod 2)
+  refine ⟨A.toMultilinearMap, 0, fun σ ↦ ?_, h₀, hd, hn⟩
+  ext v
+  have h := A.map_perm v σ
+  have hz : ∀ z : ZMod 2, -z = z := by decide
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with he | he <;>
+    rw [he] at h <;> simpa only [Units.smul_def, Units.val_neg, Units.val_one, neg_smul,
+      one_smul, hz] using! h
+
+/-- Drop only the nonzero quadratic factor in `MultilinearMap.symmMulBilin_inj`.
+Already in rank zero the zero form annihilates distinct symmetric tensors. -/
+theorem symmMulBilin_factor_required :
+    ∃ T U : (Fin 0 → ℝ) →ₘₗ[ℝ] ℝ,
+      (∀ σ : Equiv.Perm (Fin 0), T.domDomCongr σ = T) ∧
+      (∀ σ : Equiv.Perm (Fin 0), U.domDomCongr σ = U) ∧
+      T.symmMulBilin 0 = U.symmMulBilin 0 ∧ T ≠ U := by
+  let T : (Fin 0 → ℝ) →ₘₗ[ℝ] ℝ := MultilinearMap.constOfIsEmpty (RingHom.id ℝ) _ 1
+  refine ⟨T, 0, fun _ ↦ rfl, fun _ ↦ rfl, ?_, fun h ↦ ?_⟩
+  · apply MultilinearMap.symmetrize_eq_iff.mpr
+    intro x
+    simp
+  · exact one_ne_zero (α := ℝ) (DFunLike.congr_fun h 0)
+
 
 attribute [local instance] tangentPseudoInnerProductSpace
 
@@ -76,6 +160,24 @@ theorem differentiability_required :
     have hd : DifferentiableAt ℝ dirichlet 0 :=
       TangentBundle.mdifferentiableAt_section_model_space_iff.mp (h.mdifferentiable 0)
     exact dirichlet_discontinuous 0 hd.continuousAt
+
+/-- Dropping only differentiability from `IsOpen.exists_affine_of_fderiv_skew`
+admits the rational indicator even for the usual nondegenerate pairing. -/
+theorem affine_differentiability_required :
+    let B := ContinuousLinearMap.mul ℝ ℝ
+    let s := (Set.univ : Set ℝ)
+    IsOpen s ∧ IsPreconnected s ∧ Function.Injective B ∧ ¬ DifferentiableOn ℝ dirichlet s ∧
+      (∀ x ∈ s, ∀ v w, B (fderiv ℝ dirichlet x v) w + B (fderiv ℝ dirichlet x w) v = 0) ∧
+      ¬ ∃ (A : ℝ →L[ℝ] ℝ) (b : ℝ), ∀ x ∈ s, dirichlet x = A x + b := by
+  refine ⟨isOpen_univ, isPreconnected_univ, fun x y h ↦ ?_, fun h ↦ ?_, fun x _ v w ↦ ?_, ?_⟩
+  · simpa using DFunLike.congr_fun h 1
+  · exact dirichlet_discontinuous 0 ((differentiableOn_univ.mp h) 0).continuousAt
+  · rw [fderiv_zero_of_not_differentiableAt
+      (fun h ↦ dirichlet_discontinuous x h.continuousAt)]
+    simp
+  · rintro ⟨A, b, h⟩
+    exact dirichlet_discontinuous 0 ((A.continuous.add continuous_const).continuousAt
+      |>.congr (.of_forall fun x ↦ (h x (mem_univ _)).symm))
 
 /-- Dropping only injectivity of the lowering map in
 `IsOpen.exists_affine_of_fderiv_skew` lets the zero pairing hide a quadratic. -/
@@ -188,7 +290,7 @@ theorem not_isKillingTensor_const_of_pair_ne_zero
   let α := fun y ↦ pseudoInnerSL (𝕜 := ℝ) (constField z y)
   have hz := (isKillingTensor_iff_diagonal.mp hk).2.2 0 (constField v 0)
   have hα := ((translation z).mdifferentiable 0).pseudoInnerSL_bundle
-  rw [cov.tensor_one_eq_homBundle hα] at hz
+  rw [cov.tensor_one_eq_homBundle] at hz
   have he : cov.homBundle (trivial 𝓘(ℝ, V) V ℝ) α 0 (constField v 0) (constField v 0) = 0 := hz
   have hc : (fun y ↦ α y (constField v y)) = fun _ ↦ pseudoInner ℝ z v := rfl
   rw [cov.homBundle_apply _ hα ((translation v).mdifferentiable 0), trivial_apply, hc,
@@ -229,13 +331,17 @@ theorem lieEnd_unit : (D).lieEnd U 0 (U 0) = U 0 := by
 
 /-- On the line with Christoffel symbol one, the connection term on the repeated
 unit vector counts the slots. The derivative of the discontinuous component defaults
-to zero. -/
+to zero. This falsifies deletion of differentiability in `tensor_apply` for positive rank. -/
 theorem tensor_dirichlet {n : ℕ}
     (T : Π y : ℝ, (Fin n → TangentSpace 𝓘(ℝ) y) →ₘₗ[ℝ] ℝ)
     (ht : ∀ y, T y (fun _ ↦ U y) = dirichlet y) :
     ¬ MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, ℝ [×n]→L[ℝ] ℝ)
       ((trivializationAt ℝ (TangentSpace 𝓘(ℝ)) (0 : ℝ)).tensorCoordinates T) 0 ∧
-    (D).tensor T 0 (U 0) (fun _ ↦ U 0) = -(n : ℝ) ∧
+    (D).tensor T 0 = 0 ∧
+    (let e := trivializationAt ℝ (TangentSpace 𝓘(ℝ)) (0 : ℝ)
+     mvfderiv 𝓘(ℝ) (e.tensorCoordinates T) 0 (U 0) (fun _ ↦ 1) -
+       ∑ i : Fin n, T 0 (Function.update (fun _ ↦ U 0) i
+         (localConnectionForm 𝓘(ℝ) e (D).isCovariantDerivativeOn 0 (U 0) (U 0))) = -(n : ℝ)) ∧
     lieDerivativeTensor 𝓘(ℝ) U T 0 (fun _ ↦ U 0) = 0 := by
   let e := trivializationAt ℝ (TangentSpace 𝓘(ℝ)) (0 : ℝ)
   have hw : (fun y ↦ e.symmL ℝ y 1) = U := by
@@ -259,18 +365,25 @@ theorem tensor_dirichlet {n : ℕ}
     rw [hw, congrFun hw 0] at h
     rw [h, trivialTangent_addOneForm_const_constField]
     exact congrArg (fun z : ℝ ↦ constField z 0) (one_mul 1)
-  have hT : (D).tensor T 0 (U 0) (fun _ ↦ U 0) = -(n : ℝ) := by
-    rw [tensor_apply]
-    dsimp only
+  have hn : ¬ MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ, ℝ [×n]→L[ℝ] ℝ) (e.tensorCoordinates T) 0 :=
+    fun h ↦ hd (mdifferentiableAt_iff_differentiableAt.mp h)
+  refine ⟨hn, (D).tensor_eq_zero_of_not_mdifferentiableAt e
+    (FiberBundle.mem_baseSet_trivializationAt ..) hn, ?_, ?_⟩
+  · dsimp only
     rw [mvfderiv_eq_fderiv, fderiv_zero_of_not_differentiableAt hd]
     unfold e at hΓ
     simp [hΓ, ht, h₀]
-  refine ⟨fun h ↦ hd (mdifferentiableAt_iff_differentiableAt.mp h), hT, ?_⟩
-  rw [(D).lieDerivativeTensor_eq ((translation (1 : ℝ)).mdifferentiable 0), add_apply, hT,
-    MultilinearMap.sumInserts_apply]
-  simp [lieEnd_unit, ht, h₀]
+  · have hb : frameBracket 𝓘(ℝ) U 0 (U 0) = 0 := by
+      rw [(D).frameBracket_eq ((translation (1 : ℝ)).mdifferentiable 0), hΓ, lieEnd_unit,
+        sub_self]
+    unfold e at hd
+    simp only [lieDerivativeTensor, mvfderiv_eq_fderiv, fderiv_zero_of_not_differentiableAt hd,
+      sub_apply, MultilinearMap.compLinearMap_apply, MultilinearMap.sumInserts_apply,
+      hb]
+    rw [Finset.sum_eq_zero (fun i _ ↦ (T 0).map_coord_zero i (Function.update_self ..))]
+    simp
 
-/-- Drop only differentiability of the one-form in `tensor_one_eq_homBundle` and
+/-- Drop only differentiability of the one-form in
 `lieDerivativeTensor_one_eq_lieHom`. The differentiating field is constant. -/
 theorem covector_differentiability_required :
     let α := fun y : ℝ ↦ dirichlet y • (fromTangentSpace (𝕜 := ℝ) y).toContinuousLinearMap
@@ -279,7 +392,7 @@ theorem covector_differentiability_required :
     MDiffAt (T% U) 0 ∧
       ¬ MDiffAt (fun y ↦ TotalSpace.mk' (ℝ →L[ℝ] ℝ)
         (E := fun y ↦ TangentSpace 𝓘(ℝ) y →L[ℝ] ℝ) y (α y)) 0 ∧
-      (D).tensor T 0 (U 0) (fun _ ↦ U 0) ≠ (D).homBundle S α 0 (U 0) (U 0) ∧
+      (D).tensor T 0 (U 0) (fun _ ↦ U 0) = (D).homBundle S α 0 (U 0) (U 0) ∧
       lieDerivativeTensor 𝓘(ℝ) U T 0 (fun _ ↦ U 0) ≠
         (D).lieHom S α 0 (U 0) ((D).lieEnd U 0) 0 (U 0) := by
   intro α T
@@ -290,9 +403,9 @@ theorem covector_differentiability_required :
   have hU := (translation (1 : ℝ)).mdifferentiable 0
   refine ⟨hU, hn, by simp [h.2.1, hD], ?_⟩
   have h₀ : α 0 (U 0) = 1 := (mul_one (dirichlet 0)).trans (by simp [dirichlet])
-  simp [h.2.2, lieHom, hD, ContinuousLinearMap.homEnd, lieEnd_unit, h₀]
+  simp [h.2.2.2, lieHom, hD, ContinuousLinearMap.homEnd, lieEnd_unit, h₀]
 
-/-- Drop only differentiability of the bilinear field in `tensor_two_eq_homBundle` and
+/-- Drop only differentiability of the bilinear field in
 `lieDerivativeTensor_two_eq_lieHom`. Both slots contribute to the discrepancy. -/
 theorem bilinear_differentiability_required :
     let B : Π y : ℝ, TangentSpace 𝓘(ℝ) y →L[ℝ] TangentSpace 𝓘(ℝ) y →L[ℝ] ℝ :=
@@ -301,7 +414,7 @@ theorem bilinear_differentiability_required :
     MDiffAt (T% U) 0 ∧
       ¬ MDiffAt (fun y ↦ TotalSpace.mk' (ℝ →L[ℝ] ℝ →L[ℝ] ℝ)
         (E := fun y ↦ TangentSpace 𝓘(ℝ) y →L[ℝ] TangentSpace 𝓘(ℝ) y →L[ℝ] ℝ) y (B y)) 0 ∧
-      (D).tensor T 0 (U 0) (fun _ ↦ U 0) ≠ (D).homBundle ((D).homBundle S) B 0 (U 0) (U 0) (U 0) ∧
+      (D).tensor T 0 (U 0) (fun _ ↦ U 0) = (D).homBundle ((D).homBundle S) B 0 (U 0) (U 0) (U 0) ∧
       lieDerivativeTensor 𝓘(ℝ) U T 0 (fun _ ↦ U 0) ≠
         (D).lieHom ((D).homBundle S) B 0 (U 0) ((D).lieEnd U 0)
           (((D).lieEnd U 0).homEnd 0) (U 0) (U 0) := by
@@ -315,7 +428,7 @@ theorem bilinear_differentiability_required :
     simp [homBundle, IsCovariantDerivativeOn.homBundleAt, hn]
   refine ⟨(translation (1 : ℝ)).mdifferentiable 0, hn, by norm_num [h.2.1, hD], ?_⟩
   have h₀ : B 0 (U 0) (U 0) = 1 := (he 0).trans (by simp [dirichlet])
-  norm_num [h.2.2, lieHom, hD, ContinuousLinearMap.homEnd, lieEnd_unit, h₀]
+  norm_num [h.2.2.2, lieHom, hD, ContinuousLinearMap.homEnd, lieEnd_unit, h₀]
 
 /-- A connection may take arbitrary values on a field at a point where it is
 not differentiable. Prescribe its value there while keeping ordinary differentiation
@@ -484,6 +597,60 @@ theorem boost_skew (v w u : P) :
     pseudoInner ℝ (boost v u) w + pseudoInner ℝ v (boost w u) = 0 := by
   simp [boost, PseudoInnerProductSpace.prodDiff_pseudoInner]
   ring
+
+open VectorField in
+/-- Dilation detects the constant perturbation of a flat connection.
+In the library's order the section slot of the perturbation comes first. -/
+theorem lieDerivativeConnection_dilation {W : Type*} [NormedAddCommGroup W]
+    [NormedSpace ℝ W] [FiniteDimensional ℝ W] (A : W →L[ℝ] W →L[ℝ] W) (x u v : W) :
+    let X : Π y : W, TangentSpace 𝓘(ℝ, W) y := fun y ↦ constField y y
+    ((trivialTangent ℝ W).addOneForm fun _ ↦ A).lieDerivativeConnection X x
+      (constField u x) (constField v x) = constField (A v u) x := by
+  intro X
+  have hx : CMDiff 2 (T% X) :=
+    contMDiff_vectorSpace_iff_contDiff.mpr (contDiff_id (𝕜 := ℝ) (E := W))
+  have hc (z : W) : CMDiff 2 (T% (constField z)) :=
+    contMDiff_vectorSpace_iff_contDiff.mpr (contDiff_const (c := z) (𝕜 := ℝ) (E := W))
+  have hb (z : W) : mlieBracket 𝓘(ℝ, W) X (constField z) = constField (-z) := by
+    funext y
+    rw [← mlieBracketWithin_univ, mlieBracketWithin_eq_lieBracketWithin]
+    suffices lieBracketWithin ℝ (id : W → W) (fun _ ↦ z) Set.univ y = -z from this
+    rw [lieBracketWithin_univ]
+    suffices fderiv ℝ (fun _ : W ↦ z) y y - fderiv ℝ id y z = -z from this
+    simp
+  rw [lieDerivativeConnection_apply (hx x) ((hc u x).mdifferentiableAt two_ne_zero) (hc v x),
+    trivialTangent_addOneForm_const_constField_comp, hb, hb, hb,
+    trivialTangent_addOneForm_const_constField, trivialTangent_addOneForm_const_constField]
+  suffices -(A v u) - A v (-u) - A (-v) u = A v u from this
+  simp
+
+/-- Drop only symmetry of the Lie derivative from
+`isProjectiveWith_iff_geodesics_and_symm`. Dilation preserves even the
+affine parameters to first order, but the alternating perturbation excludes
+every pure-trace one-form. -/
+theorem projective_symmetry_required :
+    let A := boost - boost.flip
+    let D := (trivialTangent ℝ P).addOneForm fun _ ↦ A
+    let X : Π y : P, TangentSpace J y := fun y ↦ constField y y
+    D.IsProjectiveOnGeodesicsWith X 0 ∧ ∀ α, ¬ D.IsProjectiveWith X α := by
+  intro A D X
+  have he (x u v : P) :
+      D.lieDerivativeConnection X x (constField u x) (constField v x) = constField (A v u) x :=
+    lieDerivativeConnection_dilation A x u v
+  constructor
+  · rw [isProjectiveOnGeodesicsWith_zero]
+    refine ⟨contMDiff_vectorSpace_iff_contDiff.mpr
+      (contDiff_id (𝕜 := ℝ) (E := P)), fun x v ↦ ?_⟩
+    obtain ⟨v, rfl⟩ := (fromTangentSpace (𝕜 := ℝ) x).symm.surjective v
+    exact (he x v v).trans (by simp [A, constField])
+  intro α h
+  let u : P := (1, 0)
+  let v : P := (0, 1)
+  have hs := (isProjectiveWith_iff_geodesics_and_symm.mp h).2 0 (constField u 0) (constField v 0)
+  rw [he, he] at hs
+  have h₁ : (A v u).1 = (A u v).1 := congrArg (fun w : TangentSpace J (0 : P) ↦
+    (fromTangentSpace (𝕜 := ℝ) 0 w).1) hs
+  norm_num [A, boost, u, v] at h₁
 
 /-- A metric connection with torsion on the Lorentz plane. -/
 abbrev planeConnection := (trivialTangent ℝ P).addOneForm fun _ ↦ boost

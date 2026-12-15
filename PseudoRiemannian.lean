@@ -99,6 +99,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.InverseFunctionTheore
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.KillingField
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.LocalExtr.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.NullPolarization
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Polarization
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
@@ -161,6 +162,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.IntegratingFactor
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.LocalFlow
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ParameterDependence
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.Peano
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Quadrature
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
@@ -317,8 +319,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRigidity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Collineation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.FlatLie
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.LieAlgebra
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Null
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Submanifold
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Tensor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.KineticEnergy
@@ -444,6 +448,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicEscape
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicPeano
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicVariation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hessian.Function

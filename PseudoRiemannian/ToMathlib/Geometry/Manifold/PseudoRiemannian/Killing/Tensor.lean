@@ -7,9 +7,12 @@ module
 
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoFinrankOne
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Geodesic
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicPeano
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Tensor
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Collineation
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Difference
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricDual
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -38,7 +41,8 @@ public import Mathlib.Analysis.Calculus.MeanValue
   `IsConformalKillingTensorWith.eq_of_isGeodesicOn` prove conservation along
   geodesics and null geodesics respectively. The parameter set may include either
   endpoint. No local extension of the velocity to a vector field is needed.
-* `isKillingTensor_iff_conserved` gives the converse on a boundaryless manifold.
+* `isKillingTensor_iff_firstIntegral_geodesicSpray` gives the converse even at
+  corners, using one-sided Peano existence and polynomial uniqueness.
 -/
 
 public noncomputable section
@@ -61,6 +65,7 @@ homogeneous polynomial is the directional derivative on parallel arguments. -/
     (Fin (n + 1) → TangentSpace I x) →ₘₗ[ℝ] ℝ :=
   (LinearMap.uncurryLeft (M := fun _ ↦ TangentSpace I x) (cov.tensor K x)).symmetrize
 
+omit [FiniteDimensional ℝ E] in
 /-- Symmetrization leaves a repeated argument unchanged. -/
 @[simp] theorem symmTensorDeriv_diag (x : M) (v : TangentSpace I x) :
     cov.symmTensorDeriv K x (fun _ ↦ v) = cov.tensor K x v (fun _ ↦ v) := by
@@ -90,6 +95,42 @@ theorem isKillingTensor_iff_diagonal :
     exact MultilinearMap.ext_of_diagonal
       (MultilinearMap.domDomCongr_symmetrize _) (fun _ ↦ rfl)
       (fun v ↦ (symmTensorDeriv_diag x v).trans (h v))
+
+/-- The zero field is a Killing tensor in every rank. -/
+@[simp] theorem isKillingTensor_zero (cov : CovariantDerivative I E
+    (TangentSpace I : M → Type _)) (n : ℕ) :
+    cov.IsKillingTensor (0 : Π x, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ) := by
+  have hd (x : M) : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates
+        (0 : Π x, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ)) x :=
+    (Trivialization.mdifferentiableAt_tensorCoordinates_iff_apply _
+      (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x)).mpr
+      (fun _ _ ↦ mdifferentiableAt_const (c := (0 : ℝ)))
+  refine isKillingTensor_iff_diagonal.mpr ⟨hd, fun _ _ ↦ rfl, fun x v ↦ ?_⟩
+  rw [cov.tensor_zero]
+  rfl
+
+/-- Addition preserves the Killing equation for a fixed connection and rank. -/
+theorem IsKillingTensor.add {U : Π x : M, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ}
+    (hK : cov.IsKillingTensor K) (hU : cov.IsKillingTensor U) : cov.IsKillingTensor (K + U) := by
+  refine isKillingTensor_iff_diagonal.mpr
+    ⟨fun x ↦ (hK.1 x).add (hU.1 x), fun x σ ↦ ?_, fun x v ↦ ?_⟩
+  · ext v
+    exact congrArg₂ (· + ·) (DFunLike.congr_fun (hK.2.1 x σ) v)
+      (DFunLike.congr_fun (hU.2.1 x σ) v)
+  rw [cov.tensor_add (hK.1 x) (hU.1 x), LinearMap.add_apply, add_apply,
+    (isKillingTensor_iff_diagonal.mp hK).2.2, (isKillingTensor_iff_diagonal.mp hU).2.2, zero_add]
+
+/-- Constant scalar multiples are Killing tensors. -/
+theorem IsKillingTensor.smul (hK : cov.IsKillingTensor K) (c : ℝ) :
+    cov.IsKillingTensor (c • K) := by
+  refine isKillingTensor_iff_diagonal.mpr
+    ⟨fun x ↦ mdifferentiableAt_const.smul (hK.1 x), fun x σ ↦ ?_, fun x v ↦ ?_⟩
+  · ext v
+    exact congrArg (c • ·) (DFunLike.congr_fun (hK.2.1 x σ) v)
+  have he : c • K = (fun _ : M ↦ c) • K := rfl
+  rw [he, cov.tensor_smul mdifferentiableAt_const (hK.1 x)]
+  simp [mvfderiv_const, (isKillingTensor_iff_diagonal.mp hK).2.2]
 
 variable {γ : ℝ → M} {s : Set ℝ} {a b t : ℝ}
 
@@ -153,43 +194,42 @@ theorem IsKillingTensor.eq_of_isGeodesicOn (hK : cov.IsKillingTensor K)
 
 section Converse
 
-variable [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
+open Set
 
-/-- At every interior point, conservation along all local geodesics recovers
-the entire symmetrized derivative there. The tensor need only be differentiable
-at that point and may be nonsymmetric. -/
-theorem symmTensorDeriv_eq_zero_of_conserved {x : M} (hx : I.IsInteriorPoint x)
+/-- At every point, including a corner, the derivative is determined by
+conservation on one-sided geodesics. Differentiability is needed only at that
+point. Relative continuity of the coefficients supplies the geodesics. -/
+theorem symmTensorDeriv_eq_zero_of_conserved_of_continuousOn {x : M}
+    (hΓ : ContinuousOn (cov.connectionCoeff x) (extChartAt I x).target)
     (hd : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
       ((trivializationAt E (TangentSpace I) x).tensorCoordinates K) x)
     (h : ∀ (γ : ℝ → M) (s : Set ℝ), cov.IsGeodesicOn γ s → IsPreconnected s →
       ∀ a ∈ s, ∀ b ∈ s, K (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
         K (γ b) (fun _ ↦ (velocityWithin I γ s b).2)) :
     cov.symmTensorDeriv K x = 0 := by
+  obtain ⟨w, hn⟩ := cov.exists_eventually_isGeodesicOn_Icc hΓ
   refine MultilinearMap.ext_of_diagonal (MultilinearMap.domDomCongr_symmetrize _)
-    (fun _ ↦ rfl) fun v ↦ ?_
-  obtain ⟨γ, hv, hγ⟩ := cov.exists_isGeodesicAt (v := ⟨x, v⟩) hx 0
-  obtain ⟨s, hs, hg⟩ := isGeodesicAt_iff.mp hγ
-  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp hs
-  let b := Metric.ball (0 : ℝ) r
-  have hb : b ∈ 𝓝 (0 : ℝ) := Metric.ball_mem_nhds 0 hr
-  have h₀ := mem_of_mem_nhds hb
-  have hg' := hg.mono hsub Metric.isOpen_ball.uniqueDiffOn
+    (fun _ ↦ rfl) (MultilinearMap.diag_eq_of_mem_nhds (V := E)
+      (w := w) (T := cov.symmTensorDeriv K x) (U := 0) ?_)
+  filter_upwards [hn] with v hv'
+  obtain ⟨T, hT, γ, hv, hg⟩ := hv'
+  let s := Icc 0 T
+  have h₀ : (0 : ℝ) ∈ s := left_mem_Icc.mpr hT.le
   have he : γ 0 = x := congrArg Bundle.TotalSpace.proj hv
   have hd' : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
       ((trivializationAt E (TangentSpace I) (γ 0)).tensorCoordinates K) (γ 0) := he.symm ▸ hd
-  have hp := (hg'.hasDerivWithinAt_tensor h₀ hd').hasDerivAt hb
-  have hconst := h γ b hg' (convex_ball _ _).isPreconnected
+  have hp := hg.hasDerivWithinAt_tensor h₀ hd'
+  have hu := uniqueDiffOn_Icc hT 0 h₀
   let P := fun q : TangentBundle I M ↦ cov.symmTensorDeriv K q.1 (fun _ ↦ q.2)
-  have hc : P (velocityWithin I γ b 0) = 0 := hp.unique
-    ((hasDerivAt_const (0 : ℝ) (K (γ 0) (fun _ ↦ (velocityWithin I γ b 0).2))).congr_of_eventuallyEq
-      (Filter.mem_of_superset hb fun t ht ↦ hconst t ht 0 h₀))
-  rw [velocityWithin_of_mem_nhds hb, hv] at hc
+  have h₁ := hasDerivWithinAt_const (0 : ℝ) s (K (γ 0) (fun _ ↦ (velocityWithin I γ s 0).2))
+  have hc : P (velocityWithin I γ s 0) = 0 := (hp.derivWithin hu).symm.trans
+    ((h₁.congr_of_mem (fun t ht ↦ h γ s hg isPreconnected_Icc t ht 0 h₀) h₀).derivWithin hu)
+  rw [hv] at hc
   exact hc
 
-/-- **Converse to conservation.** On a boundaryless manifold, a differentiable
-symmetric tensor is Killing iff its velocity polynomial is constant along every
-affinely parametrized geodesic on a connected parameter set. -/
-theorem isKillingTensor_iff_conserved [BoundarylessManifold I M]
+/-- **Converse to geodesic conservation** with continuous coefficients. -/
+theorem isKillingTensor_iff_conserved_of_continuousOn
+    (hΓ : ∀ x, ContinuousOn (cov.connectionCoeff x) (extChartAt I x).target)
     (hd : ∀ x, MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
       ((trivializationAt E (TangentSpace I) x).tensorCoordinates K) x)
     (hs : ∀ x (σ : Equiv.Perm (Fin n)), (K x).domDomCongr σ = K x) :
@@ -198,58 +238,88 @@ theorem isKillingTensor_iff_conserved [BoundarylessManifold I M]
         ∀ a ∈ s, ∀ b ∈ s, K (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
           K (γ b) (fun _ ↦ (velocityWithin I γ s b).2) :=
   ⟨fun h _ _ hg hc _ ha _ hb ↦ h.eq_of_isGeodesicOn hg hc ha hb,
-    fun h ↦ ⟨hd, hs, fun x ↦ symmTensorDeriv_eq_zero_of_conserved
-      BoundarylessManifold.isInteriorPoint (hd x) h⟩⟩
+    fun h ↦ ⟨hd, hs, fun x ↦ symmTensorDeriv_eq_zero_of_conserved_of_continuousOn
+      (hΓ x) (hd x) h⟩⟩
+
+/-- The homogeneous polynomial associated with a tensor on the tangent bundle. -/
+@[expose] def velocityPolynomial
+    (K : Π x : M, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ) (q : TangentBundle I M) : ℝ :=
+  K q.1 (fun _ ↦ q.2)
+
+omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
+/-- Evaluation at a base point and vector. -/
+@[simp] theorem velocityPolynomial_mk (x : M) (v : TangentSpace I x) :
+    velocityPolynomial K ⟨x, v⟩ = K x (fun _ ↦ v) := rfl
+
+omit [FiniteDimensional ℝ E] [IsManifold I 2 M] in
+/-- A symmetric field is determined by its velocity polynomial. -/
+theorem eq_of_velocityPolynomial_eq {U : Π x : M, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ}
+    (hK : ∀ x (σ : Equiv.Perm (Fin n)), (K x).domDomCongr σ = K x)
+    (hU : ∀ x (σ : Equiv.Perm (Fin n)), (U x).domDomCongr σ = U x)
+    (h : velocityPolynomial K = velocityPolynomial U) : K = U :=
+  funext fun x ↦ MultilinearMap.ext_of_diagonal (hK x) (hU x)
+    (fun v ↦ congrFun h ⟨x, v⟩)
+
+/-- A Killing tensor gives a first integral on the entire tangent bundle.
+For singleton parameter sets the conclusion holds even though the velocity
+of the projection need not be the supplied lift. -/
+theorem IsKillingTensor.firstIntegral_geodesicSpray (hK : cov.IsKillingTensor K)
+    {c : ℝ → TangentBundle I M} (hc : IsMIntegralCurveOn c cov.geodesicSpray s)
+    (hs : IsPreconnected s) : Set.Subsingleton ((velocityPolynomial K ∘ c) '' s) := by
+  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+  by_cases hab : a = b
+  · rw [hab]
+  have hu : UniqueDiffOn ℝ s := uniqueDiffOn_convex hs.convex
+    (Set.Nonempty.mono (interior_mono (hs.ordConnected.uIcc_subset ha hb))
+      (by rw [uIcc, interior_Icc]; exact nonempty_Ioo.mpr (min_lt_max.mpr hab)))
+  simp only [Function.comp_apply]
+  rw [← hc.velocityWithin_proj_eq ha (hu _ ha), ← hc.velocityWithin_proj_eq hb (hu _ hb)]
+  exact hK.eq_of_isGeodesicOn (hc.isGeodesicOn_proj hu) hs ha hb
+
+/-- **Killing equation iff first integral of the geodesic spray**, in all
+ranks on manifolds with corners. No uniqueness assumption is made. -/
+theorem isKillingTensor_iff_firstIntegral_geodesicSpray
+    (hΓ : ∀ p : M, ContinuousOn (cov.connectionCoeff p) (extChartAt I p).target)
+    (hd : ∀ x, MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates K) x)
+    (hs : ∀ x (σ : Equiv.Perm (Fin n)), (K x).domDomCongr σ = K x) :
+    cov.IsKillingTensor K ↔
+      ∀ (c : ℝ → TangentBundle I M) (s : Set ℝ), IsMIntegralCurveOn c cov.geodesicSpray s →
+        IsPreconnected s → Set.Subsingleton ((fun t ↦ K (c t).1 (fun _ ↦ (c t).2)) '' s) := by
+  refine ⟨fun h _ _ hc hp ↦ h.firstIntegral_geodesicSpray hc hp, fun h ↦ ?_⟩
+  apply (isKillingTensor_iff_conserved_of_continuousOn hΓ hd hs).mpr
+  intro γ s hg hp a ha b hb
+  exact h (velocityWithin I γ s) s hg hp (mem_image_of_mem _ ha) (mem_image_of_mem _ hb)
+
+variable [T2Space M] [IsManifold I 3 M] [ContMDiffCovariantDerivative cov 1]
+
+/-- Conservation determines the Killing operator also at the boundary. -/
+theorem symmTensorDeriv_eq_zero_of_conserved {x : M}
+    (hd : MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates K) x)
+    (h : ∀ (γ : ℝ → M) (s : Set ℝ), cov.IsGeodesicOn γ s → IsPreconnected s →
+      ∀ a ∈ s, ∀ b ∈ s, K (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
+        K (γ b) (fun _ ↦ (velocityWithin I γ s b).2)) :
+    cov.symmTensorDeriv K x = 0 := by
+  exact symmTensorDeriv_eq_zero_of_conserved_of_continuousOn
+    (cov.continuousOn_connectionCoeff_target x) hd h
+
+/-- Conservation criterion for C¹ connections, including corners. -/
+theorem isKillingTensor_iff_conserved
+    (hd : ∀ x, MDifferentiableAt I 𝓘(ℝ, E [×n]→L[ℝ] ℝ)
+      ((trivializationAt E (TangentSpace I) x).tensorCoordinates K) x)
+    (hs : ∀ x (σ : Equiv.Perm (Fin n)), (K x).domDomCongr σ = K x) :
+    cov.IsKillingTensor K ↔
+      ∀ (γ : ℝ → M) (s : Set ℝ), cov.IsGeodesicOn γ s → IsPreconnected s →
+        ∀ a ∈ s, ∀ b ∈ s, K (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
+          K (γ b) (fun _ ↦ (velocityWithin I γ s b).2) :=
+  isKillingTensor_iff_conserved_of_continuousOn cov.continuousOn_connectionCoeff_target hd hs
 
 end Converse
 
 variable [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {L : Π x : M, (Fin (n + 1) → TangentSpace I x) →ₘₗ[ℝ] ℝ}
   {A B : Π x : M, (Fin n → TangentSpace I x) →ₘₗ[ℝ] ℝ}
-
-section RankOne
-
-variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-
-/-- A one-form is a Killing tensor for the Levi-Civita connection precisely when its
-metric dual is a Killing field. Regularity of the section is part of both predicates. -/
-theorem isKillingTensor_one_iff_isKilling_sharpL (hc : cov.IsPseudoLeviCivitaConnection)
-    {α : Π y : M, TangentSpace I y →L[ℝ] ℝ} :
-    cov.IsKillingTensor (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _
-      (0 : Fin 1) (α y).toLinearMap) ↔
-      PseudoRiemannian.IsKilling I (fun y ↦ sharpL (TangentSpace I y) (α y)) := by
-  let X := fun y ↦ sharpL (TangentSpace I y) (α y)
-  have he : (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (X y)) = α :=
-    funext fun _ ↦ pseudoInnerSL_sharpL _
-  rw [isKillingTensor_iff_diagonal,
-    PseudoRiemannian.isKilling_iff_cov hc.isPseudoMetricCompatible hc.torsion]
-  simp only [mdifferentiableAt_tensorCoordinates_one_iff]
-  constructor
-  · rintro ⟨hd, -, hz⟩
-    refine ⟨fun x ↦ (hd x).sharpL_bundle, fun x u v ↦ ?_⟩
-    have h (w : TangentSpace I x) : pseudoInner ℝ (cov X x w) w = 0 := by
-      have hw := hz x w
-      rw [cov.tensor_one_eq_homBundle (hd x)] at hw
-      exact (hc.isPseudoMetricCompatible.inner_cov_sharpL (hd x) w w).trans hw
-    have huv := h (u + v)
-    rw [map_add, pseudoInner_add_left, pseudoInner_add_right, pseudoInner_add_right,
-      h u, h v, zero_add, add_zero, real_pseudoInner_comm u (cov X x v)] at huv
-    exact huv
-  · rintro ⟨hd, hk⟩
-    have hα (x : M) : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
-        (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)) x := by
-      rw [← he]
-      exact (hd x).pseudoInnerSL_bundle
-    refine ⟨hα, fun x σ ↦ ?_, fun x v ↦ ?_⟩
-    · have hσ : σ = 1 := Equiv.ext fun i ↦ Subsingleton.elim _ _
-      rw [hσ]
-      rfl
-    · rw [cov.tensor_one_eq_homBundle (hα x)]
-      have h := hk x v v
-      rw [← real_pseudoInner_comm v, hc.isPseudoMetricCompatible.inner_cov_sharpL (hα x)] at h
-      exact add_self_eq_zero.mp h
-
-end RankOne
 
 /-- The conformal Killing equation with associated symmetric tensor `A`.
 The metric enters only as a pointwise quadratic factor. -/
@@ -286,6 +356,136 @@ theorem isConformalKillingTensorWith_iff_diagonal :
   · simpa using h.2 x v
   · exact ⟨fun _ _ ↦ rfl, fun x v ↦ by simp [h]⟩
 
+/-- The conformal tensor equation is additive in the tensor and its factor. -/
+theorem IsConformalKillingTensorWith.add
+    {U : Π x : M, (Fin (n + 1) → TangentSpace I x) →ₘₗ[ℝ] ℝ}
+    (hL : cov.IsConformalKillingTensorWith L A) (hU : cov.IsConformalKillingTensorWith U B) :
+    cov.IsConformalKillingTensorWith (L + U) (A + B) := by
+  refine isConformalKillingTensorWith_iff_diagonal.mpr
+    ⟨fun x ↦ (hL.1 x).add (hU.1 x), fun x σ ↦ ?_, fun x σ ↦ ?_, fun x v ↦ ?_⟩
+  · ext v
+    exact congrArg₂ (· + ·) (DFunLike.congr_fun (hL.2.1 x σ) v)
+      (DFunLike.congr_fun (hU.2.1 x σ) v)
+  · ext v
+    exact congrArg₂ (· + ·) (DFunLike.congr_fun (hL.2.2.1 x σ) v)
+      (DFunLike.congr_fun (hU.2.2.1 x σ) v)
+  rw [cov.tensor_add (hL.1 x) (hU.1 x), LinearMap.add_apply, add_apply,
+    (isConformalKillingTensorWith_iff_diagonal.mp hL).2.2.2,
+    (isConformalKillingTensorWith_iff_diagonal.mp hU).2.2.2, Pi.add_apply, add_apply, mul_add]
+
+/-- Constant scalar multiples rescale the factor in every rank. -/
+theorem IsConformalKillingTensorWith.smul (hL : cov.IsConformalKillingTensorWith L A) (c : ℝ) :
+    cov.IsConformalKillingTensorWith (c • L) (c • A) := by
+  refine isConformalKillingTensorWith_iff_diagonal.mpr
+    ⟨fun x ↦ mdifferentiableAt_const.smul (hL.1 x), fun x σ ↦ ?_, fun x σ ↦ ?_, fun x v ↦ ?_⟩
+  · ext v
+    exact congrArg (c • ·) (DFunLike.congr_fun (hL.2.1 x σ) v)
+  · ext v
+    exact congrArg (c • ·) (DFunLike.congr_fun (hL.2.2.1 x σ) v)
+  have he : c • L = (fun _ : M ↦ c) • L := rfl
+  rw [he, cov.tensor_smul mdifferentiableAt_const (hL.1 x)]
+  simp [mvfderiv_const, (isConformalKillingTensorWith_iff_diagonal.mp hL).2.2.2,
+    mul_left_comm]
+
+section RankOne
+
+variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {D : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  {α : Π y : M, TangentSpace I y →L[ℝ] ℝ}
+  {σ : Π x : M, (Fin 0 → TangentSpace I x) →ₘₗ[ℝ] ℝ}
+
+/-- The diagonal of the metric Lie derivative detects exactly the contraction
+of the connection difference with the given one-form. -/
+theorem lieDerivativeMetric_sharpL_diag (cov : CovariantDerivative I E
+    (TangentSpace I : M → Type _)) (hc : D.IsPseudoLeviCivitaConnection) {x : M}
+    (hd : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
+      (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)) x) (v : TangentSpace I x) :
+    PseudoRiemannian.lieDerivativeMetric I (fun y ↦ sharpL (TangentSpace I y) (α y)) x v v =
+      2 * (cov.homBundle (trivial I M ℝ) α x v v + α x (cov.difference D x v v)) := by
+  rw [PseudoRiemannian.lieDerivativeMetric_eq_cov hc.isPseudoMetricCompatible hc.torsion
+    hd.sharpL_bundle, ← real_pseudoInner_comm v, hc.isPseudoMetricCompatible.inner_cov_sharpL hd,
+    homBundle_apply_eq_extend D _ hd, homBundle_apply_eq_extend cov _ hd,
+    difference_apply_eq_extend, sub_apply, map_sub]
+  ring
+
+/-- Rank-one conformal Killing tensors are exactly the conformal Killing
+fields under the musical isomorphism. The scalar factor is evaluation on
+the empty tuple. Only its contraction with the given one-form constrains
+the difference of the connections. -/
+theorem isConformalKillingTensorWith_one_iff_isConformalKillingWith_sharpL_of_difference
+    (hc : D.IsPseudoLeviCivitaConnection)
+    (hD : ∀ x v, α x (cov.difference D x v v) = 0) :
+    cov.IsConformalKillingTensorWith (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _
+      (0 : Fin 1) (α y).toLinearMap) σ ↔
+      PseudoRiemannian.IsConformalKillingWith I (fun y ↦ sharpL (TangentSpace I y) (α y))
+        (fun x ↦ σ x 0) := by
+  let X := fun y ↦ sharpL (TangentSpace I y) (α y)
+  have he : (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (X y)) = α :=
+    funext fun _ ↦ pseudoInnerSL_sharpL _
+  rw [isConformalKillingTensorWith_iff_diagonal,
+    PseudoRiemannian.isConformalKillingWith_iff_diagonal]
+  have hσ (x : M) (v : TangentSpace I x) : σ x (fun _ ↦ v) = σ x 0 :=
+    congrArg (σ x) (Subsingleton.elim _ _)
+  constructor
+  · rintro ⟨hd, -, -, hz⟩
+    have hd' (x : M) := (mdifferentiableAt_tensorCoordinates_one_iff (I := I) (α := α)
+      (p := x)).mp (hd x)
+    refine ⟨fun x ↦ (hd' x).sharpL_bundle, fun x v ↦ ?_⟩
+    have h := hz x v
+    rw [cov.tensor_one_eq_homBundle, hσ] at h
+    have h' : cov.homBundle (trivial I M ℝ) α x v v = pseudoInner ℝ v v * σ x 0 := h
+    rw [lieDerivativeMetric_sharpL_diag cov hc (hd' x), hD, add_zero, h']
+    ring
+  · rintro ⟨hd, hk⟩
+    have hα (x : M) : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (α y)) x := by
+      rw [← he]
+      exact (hd x).pseudoInnerSL_bundle
+    refine ⟨fun x ↦ mdifferentiableAt_tensorCoordinates_one_iff.mpr (hα x),
+      fun x τ ↦ ?_, fun x τ ↦ ?_, fun x v ↦ ?_⟩
+    · have hτ : τ = 1 := Equiv.ext fun i ↦ Fin.ext (by omega)
+      rw [hτ]
+      rfl
+    · have hτ : τ = 1 := Equiv.ext fun i ↦ Subsingleton.elim _ _
+      rw [hτ]
+      rfl
+    rw [cov.tensor_one_eq_homBundle, hσ]
+    have h := hk x v
+    rw [lieDerivativeMetric_sharpL_diag cov hc (hα x), hD, add_zero, mul_assoc] at h
+    exact (mul_left_cancel₀ two_ne_zero h).trans (mul_comm _ _)
+
+/-- Rank-one conformal identification for the Levi-Civita connection. -/
+theorem isConformalKillingTensorWith_one_iff_isConformalKillingWith_sharpL
+    (hc : cov.IsPseudoLeviCivitaConnection) :
+    cov.IsConformalKillingTensorWith (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _
+      (0 : Fin 1) (α y).toLinearMap) σ ↔
+      PseudoRiemannian.IsConformalKillingWith I (fun y ↦ sharpL (TangentSpace I y) (α y))
+        (fun x ↦ σ x 0) :=
+  isConformalKillingTensorWith_one_iff_isConformalKillingWith_sharpL_of_difference
+    hc (by simp)
+
+/-- The one-form Killing equation ignores every change of connection whose
+diagonal values lie in its kernel. -/
+theorem isKillingTensor_one_iff_isKilling_sharpL_of_difference
+    (hc : D.IsPseudoLeviCivitaConnection) (hD : ∀ x v, α x (cov.difference D x v v) = 0) :
+    cov.IsKillingTensor (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _
+      (0 : Fin 1) (α y).toLinearMap) ↔
+      PseudoRiemannian.IsKilling I (fun y ↦ sharpL (TangentSpace I y) (α y)) := by
+  rw [← isConformalKillingTensorWith_zero, ← PseudoRiemannian.isConformalKillingWith_zero]
+  exact isConformalKillingTensorWith_one_iff_isConformalKillingWith_sharpL_of_difference
+    (σ := 0) hc hD
+
+/-- A one-form is a Killing tensor for the Levi-Civita connection precisely when its
+metric dual is a Killing field. Regularity of the section is part of both predicates. -/
+theorem isKillingTensor_one_iff_isKilling_sharpL (hc : cov.IsPseudoLeviCivitaConnection)
+    {α : Π y : M, TangentSpace I y →L[ℝ] ℝ} :
+    cov.IsKillingTensor (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _
+      (0 : Fin 1) (α y).toLinearMap) ↔
+      PseudoRiemannian.IsKilling I (fun y ↦ sharpL (TangentSpace I y) (α y)) :=
+  isKillingTensor_one_iff_isKilling_sharpL_of_difference hc (by simp)
+
+end RankOne
+
 /-- Uniqueness of the associated tensor. In dimension zero a scalar factor of
 the zero metric would be arbitrary. -/
 theorem IsConformalKillingTensorWith.unique [Nontrivial E]
@@ -310,6 +510,52 @@ theorem IsConformalKillingTensorWith.unique_of_pos (hn : 0 < n)
     exact ((A x).map_coord_zero ⟨0, hn⟩ (Subsingleton.elim _ _)).trans
       ((B x).map_coord_zero ⟨0, hn⟩ (Subsingleton.elim _ _)).symm
 
+/-- The factor is unique unless both the tangent dimension and the
+associated rank are zero. -/
+theorem IsConformalKillingTensorWith.unique_of_nontrivial_or_pos
+    (h : Nontrivial E ∨ 0 < n) (hA : cov.IsConformalKillingTensorWith L A)
+    (hB : cov.IsConformalKillingTensorWith L B) : A = B := by
+  rcases h with h | h
+  · exact hA.unique hB
+  · exact hA.unique_of_pos h hB
+
+/-- Constancy along a given geodesic only uses the vanishing of the
+product of the metric square and the factor polynomial. -/
+theorem IsConformalKillingTensorWith.eq_of_mul_eq_zero
+    (hL : cov.IsConformalKillingTensorWith L A)
+    (hγ : cov.IsGeodesicOn γ s) (hs : IsPreconnected s)
+    (hn : ∀ t ∈ s, pseudoInner ℝ (velocityWithin I γ s t).2 (velocityWithin I γ s t).2 *
+      A (γ t) (fun _ ↦ (velocityWithin I γ s t).2) = 0)
+    (ha : a ∈ s) (hb : b ∈ s) :
+    L (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
+      L (γ b) (fun _ ↦ (velocityWithin I γ s b).2) := by
+  refine hγ.tensor_eq_of_symmTensorDeriv_eq_zero hs (fun t _ ↦ hL.1 (γ t)) ?_ ha hb
+  intro t ht
+  let v : TangentSpace I (γ t) := (velocityWithin I γ s t).2
+  exact (symmTensorDeriv_diag (cov := cov) (K := L) (γ t) v).trans
+    (((isConformalKillingTensorWith_iff_diagonal.mp hL).2.2.2 (γ t) v).trans (hn t ht))
+
+/-- Along a preconnected geodesic the vanishing product criterion is
+also necessary. At an isolated time the velocity is zero by convention. -/
+theorem IsConformalKillingTensorWith.conserved_iff_mul_eq_zero
+    (hL : cov.IsConformalKillingTensorWith L A)
+    (hγ : cov.IsGeodesicOn γ s) (hs : IsPreconnected s) :
+    (∀ a ∈ s, ∀ b ∈ s, L (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
+      L (γ b) (fun _ ↦ (velocityWithin I γ s b).2)) ↔
+      ∀ t ∈ s, pseudoInner ℝ (velocityWithin I γ s t).2 (velocityWithin I γ s t).2 *
+        A (γ t) (fun _ ↦ (velocityWithin I γ s t).2) = 0 := by
+  refine ⟨fun h t ht ↦ ?_, fun h _ ha _ hb ↦ hL.eq_of_mul_eq_zero hγ hs h ha hb⟩
+  by_cases ha : AccPt t (𝓟 s)
+  · let v : TangentSpace I (γ t) := (velocityWithin I γ s t).2
+    have hc := hasDerivWithinAt_const t s (L (γ t) (fun _ ↦ v))
+    have hd := hγ.hasDerivWithinAt_tensor ht (hL.1 (γ t))
+    have he := (hd.derivWithin ha.uniqueDiffWithinAt).symm.trans
+      ((hc.congr_of_mem (fun u hu ↦ h u hu t ht) ht).derivWithin ha.uniqueDiffWithinAt)
+    exact ((isConformalKillingTensorWith_iff_diagonal.mp hL).2.2.2 (γ t) v).symm.trans
+      ((symmTensorDeriv_diag (cov := cov) (K := L) (γ t) v).symm.trans he)
+  · rw [velocityWithin_of_not_accPt ha]
+    simp
+
 /-- **Null geodesic first integral** of a conformal Killing tensor of positive rank.
 The null equation is used exactly at the evaluation of the symmetric product. -/
 theorem IsConformalKillingTensorWith.eq_of_isGeodesicOn
@@ -319,12 +565,6 @@ theorem IsConformalKillingTensorWith.eq_of_isGeodesicOn
     (ha : a ∈ s) (hb : b ∈ s) :
     L (γ a) (fun _ ↦ (velocityWithin I γ s a).2) =
       L (γ b) (fun _ ↦ (velocityWithin I γ s b).2) := by
-  refine hγ.tensor_eq_of_symmTensorDeriv_eq_zero hs (fun t _ ↦ hL.1 (γ t)) ?_ ha hb
-  intro t ht
-  let v : TangentSpace I (γ t) := (velocityWithin I γ s t).2
-  have he := (isConformalKillingTensorWith_iff_diagonal.mp hL).2.2.2 (γ t) v
-  have hv : pseudoInner ℝ v v = 0 := hn t ht
-  rw [hv, zero_mul, ← symmTensorDeriv_diag] at he
-  exact he
+  exact hL.eq_of_mul_eq_zero hγ hs (fun t ht ↦ by rw [hn t ht, zero_mul]) ha hb
 
 end CovariantDerivative

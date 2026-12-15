@@ -165,22 +165,84 @@ theorem geodesicDomain_subset (hcov : cov.IsPseudoLeviCivitaConnection)
   exact ⟨_, s, hs, h₀, ht, congrArg (tangentMap I J f) hcv,
     hc.tangentMap_of_isLocalIsometry hcov hcovN fun _ _ ↦ hf _⟩
 
-variable [T2Space M] [T2Space N] [IsManifold I 3 M] [IsManifold J 3 N]
-  [cov.ContMDiffCovariantDerivative 1] [covN.ContMDiffCovariantDerivative 1]
+/-- A left inverse which is itself a local isometry gives equality of time
+domains. Both inclusions use existence alone. -/
+theorem geodesicDomain_eq_of_leftInverse {g : N → M}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hf : IsLocalIsometry I J 2 f) (hg : IsLocalIsometry J I 2 g)
+    (hgf : Function.LeftInverse g f) (v : TangentBundle I M) :
+    cov.geodesicDomain v = covN.geodesicDomain (tangentMap I J f v) := by
+  refine Set.Subset.antisymm (hf.geodesicDomain_subset hcov hcovN _) ?_
+  have h := hg.geodesicDomain_subset hcovN hcov (tangentMap I J f v)
+  rw [← tangentMap_comp_at v ((hg _).mdifferentiableAt two_ne_zero)
+    ((hf _).mdifferentiableAt two_ne_zero), hgf.id, tangentMap_id] at h
+  exact h
+
+/-- Equality of exponential domains under pullback by a split local isometry. -/
+theorem expDomain_eq_preimage_of_leftInverse {g : N → M}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hf : IsLocalIsometry I J 2 f) (hg : IsLocalIsometry J I 2 g)
+    (hgf : Function.LeftInverse g f) :
+    cov.expDomain = tangentMap I J f ⁻¹' covN.expDomain := by
+  ext v
+  exact Set.ext_iff.mp (hf.geodesicDomain_eq_of_leftInverse hcov hcovN hg hgf v) 1
+
+variable [T2Space N]
+
+/-- At each time in the source domain, push the witness chosen at that time forward.
+Uniqueness is used only for the target spray. No compatibility between different
+source witnesses is needed. -/
+theorem map_maximalIntegralCurve_geodesicSpray
+    (hN : ContMDiff J.tangent J.tangent.tangent 1 (T% covN.geodesicSpray))
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hf : IsLocalIsometry I J 2 f) {v : TangentBundle I M} {t : ℝ}
+    (ht : t ∈ cov.geodesicDomain v) :
+    tangentMap I J f (maximalIntegralCurve cov.geodesicSpray v t) =
+      maximalIntegralCurve covN.geodesicSpray (tangentMap I J f v) t := by
+  have : T2Space (TangentBundle J N) := FiberBundle.t2Space_totalSpace
+  have h : t ∈ maximalIntegralCurveDomain cov.geodesicSpray v := ht
+  rw [maximalIntegralCurve, dite_eq_left h]
+  obtain ⟨s, hs, h₀, ht', hv, hc⟩ := h.choose_spec
+  exact ((eqOn_maximalIntegralCurve hN hs h₀ (congrArg (tangentMap I J f) hv)
+    (hc.tangentMap_of_isLocalIsometry hcov hcovN fun _ _ ↦ hf _)).2 ht').symm
+
+/-- With a local-isometric left inverse, both maximal curves take their
+initial values at exactly the same excluded times. Naturality holds on all
+of the real line with the library's default-value convention. -/
+theorem map_maximalIntegralCurve_geodesicSpray_of_leftInverse {g : N → M}
+    (hN : ContMDiff J.tangent J.tangent.tangent 1 (T% covN.geodesicSpray))
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hf : IsLocalIsometry I J 2 f) (hg : IsLocalIsometry J I 2 g)
+    (hgf : Function.LeftInverse g f) (v : TangentBundle I M) (t : ℝ) :
+    tangentMap I J f (maximalIntegralCurve cov.geodesicSpray v t) =
+      maximalIntegralCurve covN.geodesicSpray (tangentMap I J f v) t := by
+  by_cases ht : t ∈ cov.geodesicDomain v
+  · exact hf.map_maximalIntegralCurve_geodesicSpray hN hcov hcovN ht
+  have h₁ : t ∉ maximalIntegralCurveDomain cov.geodesicSpray v := ht
+  rw [hf.geodesicDomain_eq_of_leftInverse hcov hcovN hg hgf v] at ht
+  have h₂ : t ∉ maximalIntegralCurveDomain covN.geodesicSpray (tangentMap I J f v) := ht
+  rw [maximalIntegralCurve, dite_eq_right h₁, maximalIntegralCurve, dite_eq_right h₂]
+
+/-- Naturality of the exponential map including excluded vectors when the
+inverse local isometry ensures equality of domains. -/
+theorem map_exp_of_leftInverse {g : N → M}
+    (hN : ContMDiff J.tangent J.tangent.tangent 1 (T% covN.geodesicSpray))
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hf : IsLocalIsometry I J 2 f) (hg : IsLocalIsometry J I 2 g)
+    (hgf : Function.LeftInverse g f) (v : TangentBundle I M) :
+    f (cov.exp v) = covN.exp (tangentMap I J f v) :=
+  congrArg TotalSpace.proj
+    (hf.map_maximalIntegralCurve_geodesicSpray_of_leftInverse hN hcov hcovN hg hgf v 1)
+
+variable [IsManifold J 3 N] [covN.ContMDiffCovariantDerivative 1]
 
 /-- A local isometry intertwines maximal geodesics throughout the source time domain. -/
 theorem map_maximalGeodesic (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : IsLocalIsometry I J 2 f)
     {v : TangentBundle I M} {t : ℝ} (ht : t ∈ cov.geodesicDomain v) :
     f (cov.maximalGeodesic v t) = covN.maximalGeodesic (tangentMap I J f v) t := by
-  have : T2Space (TangentBundle I M) := FiberBundle.t2Space_totalSpace
-  have : T2Space (TangentBundle J N) := FiberBundle.t2Space_totalSpace
-  have hc := (isMIntegralCurveOn_maximalIntegralCurve cov.contMDiff_geodesicSpray_one v)
-    |>.tangentMap_of_isLocalIsometry hcov hcovN (f := f) fun _ _ ↦ hf _
-  have h := eqOn_maximalIntegralCurve covN.contMDiff_geodesicSpray_one
-    (cov.isPreconnected_geodesicDomain v) (cov.zero_mem_geodesicDomain v)
-    (congrArg (tangentMap I J f) (maximalIntegralCurve_zero cov.geodesicSpray v)) hc
-  exact congrArg TotalSpace.proj (h.2 ht).symm
+  exact congrArg TotalSpace.proj
+    (hf.map_maximalIntegralCurve_geodesicSpray covN.contMDiff_geodesicSpray_one hcov hcovN ht)
 
 /-- The exponential map commutes with a local isometry on the whole source domain. -/
 theorem map_exp (hcov : cov.IsPseudoLeviCivitaConnection)

@@ -6,6 +6,12 @@ Authors: Matteo Cipollina
 module
 
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryGeodesic
+import PseudoRiemannian.ToMathlib.Analysis.Calculus.NullPolarization
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Null
+import PseudoRiemannian.ToMathlib.Analysis.ODE.Peano
+import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicPeano
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.FlatLie
 import tests.Counterexamples.Isometry
 import tests.Counterexamples.Killing
 import tests.Counterexamples.KillingPotential
@@ -28,8 +34,13 @@ run_cmd do
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryGeodesic,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRigidity,
     `PseudoRiemannian.ToMathlib.Analysis.Calculus.KillingField,
+    `PseudoRiemannian.ToMathlib.Analysis.Calculus.NullPolarization,
     `PseudoRiemannian.ToMathlib.Analysis.Calculus.Polarization,
+    `PseudoRiemannian.ToMathlib.Analysis.ODE.Peano,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.GeodesicPeano,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Collineation,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.FlatLie,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Null,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Tensor,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LieHom,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Tensor,
