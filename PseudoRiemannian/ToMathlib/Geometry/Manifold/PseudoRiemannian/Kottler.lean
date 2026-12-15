@@ -27,7 +27,7 @@ equation of the metric (`PseudoRiemannian.SatisfiesEinstein`).
 * `PseudoRiemannian.gradient_snd_of_static_opens`, `inner_gradient_snd_of_static_opens`: on the
   static base the radial coordinate has gradient `f ∂_r`, of square `f`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_snd_of_static_opens`:
-  `H^r = (f' / 2) g`; `laplacian_snd_of_static_opens`: `Δr = f'`.
+  `H^r = (f' / 2) g`; `divergence_gradient_snd_of_static_opens`: `Δr = f'`.
 * `PseudoRiemannian.IsWarpedProduct.satisfiesEinstein_of_tangherlini`: the static black hole with
   an Einstein horizon solves the vacuum equation with cosmological constant `Λ`, in every
   dimension `n + 3 ≥ 3`.
@@ -136,11 +136,12 @@ theorem hessian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p
   ring
 
 /-- The Laplacian of the radial coordinate of `-f(r) dt² + dr² / f(r)` is `Δr = f'`. -/
-theorem laplacian_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
-    cov.laplacian (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p = deriv f p.1.2 := by
+theorem divergence_gradient_snd_of_static_opens (hcov : cov.IsPseudoLeviCivitaConnection) (p : U) :
+    cov.divergence (gradient 𝓘(ℝ, ℝ × ℝ) (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ))) p
+      = deriv f p.1.2 := by
   have hr : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ) 2 (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p :=
     contMDiffAt_subtype_iff.mpr (contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd)
-  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hr]
+  rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hr]
   change PseudoInnerProductSpace.metricTrace (cov.hessian (trivial 𝓘(ℝ, ℝ × ℝ) U ℝ)
     (Prod.snd ∘ (Subtype.val : U → ℝ × ℝ)) p : TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ]
       TangentSpace 𝓘(ℝ, ℝ × ℝ) p →L[ℝ] ℝ) = _
@@ -295,7 +296,8 @@ theorem satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
     (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF
     (by simp [Module.finrank_prod]) (hF x.2) hr Λ,
     hcovB.hessian_snd_of_static_opens hg hgs' hLC x.1,
-    hcovB.laplacian_snd_of_static_opens hg hgs' hLC x.1,
+    ← hcovB.divergence_gradient_eq_laplacian hr.mdifferentiableAt_gradient,
+    hcovB.divergence_gradient_snd_of_static_opens hg hgs' hLC x.1,
     inner_gradient_snd_of_static_opens hg hgs' x.1,
     hcovB.scalarCurvature_of_static_opens hg hgs' hLC x.1, (hL1 _ hx0).deriv, hL2 _ hx0, hd]
   refine ⟨rfl, ?_, ?_⟩ <;> · simp only [Function.comp_apply, hL]; push_cast; field_simp; ring

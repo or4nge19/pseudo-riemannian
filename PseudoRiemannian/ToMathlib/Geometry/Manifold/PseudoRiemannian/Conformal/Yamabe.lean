@@ -52,7 +52,7 @@ theorem hessian_trivial_eq_sub_difference
 
 /-- Laplacian of a function after conformal change. Both functions need only two
 derivatives and the connections need no regularity as fields. -/
-theorem IsPseudoLeviCivitaConnection.laplacian_exp_two_mul
+theorem IsPseudoLeviCivitaConnection.divergence_gradient_exp_two_mul
     (hc : cov.IsPseudoLeviCivitaConnection)
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ)
     (hD : let _h := isContMDiffPseudoRiemannianBundle_rescaleBy (F := E)
@@ -63,8 +63,8 @@ theorem IsPseudoLeviCivitaConnection.laplacian_exp_two_mul
           D.IsPseudoLeviCivitaConnection) (hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x) :
     (letI := rescaleBy (TangentSpace I) (fun y ↦ Real.exp (2 * φ y))
        (fun _ ↦ (Real.exp_pos _).ne')
-     D.laplacian ψ x) = (Real.exp (2 * φ x))⁻¹ *
-      (cov.laplacian ψ x + ((finrank ℝ E : ℝ) - 2) *
+     D.divergence (gradient I ψ) x) = (Real.exp (2 * φ x))⁻¹ *
+      (laplacian I ψ x + ((finrank ℝ E : ℝ) - 2) *
         pseudoInner ℝ (gradient I φ x) (gradient I ψ x)) := by
   have he := hc.difference_exp_two_mul (hφ.of_le one_le_two) hD
   let a := mvfderiv I φ x
@@ -79,8 +79,9 @@ theorem IsPseudoLeviCivitaConnection.laplacian_exp_two_mul
       ContinuousLinearMap.smulRight_apply, hg, a, b]
     rw [real_pseudoInner_comm u v]
     ring
-  have ht : metricTrace (cov.hessian (trivial I M ℝ) ψ x) = cov.laplacian ψ x :=
-    (hc.isPseudoMetricCompatible.laplacian_eq_trace_hessian hψ).symm
+  have ht : metricTrace (cov.hessian (trivial I M ℝ) ψ x) = laplacian I ψ x :=
+    (hc.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hψ).symm.trans
+      (hc.divergence_gradient_eq_laplacian hψ.mdifferentiableAt_gradient)
   have hn : finrank ℝ (TangentSpace I x) = finrank ℝ E := rfl
   have hg : a (sharpL _ b) = pseudoInner ℝ (gradient I φ x) (gradient I ψ x) :=
     (inner_gradient_left φ x _).symm
@@ -92,7 +93,7 @@ theorem IsPseudoLeviCivitaConnection.laplacian_exp_two_mul
     (fun _ ↦ (Real.exp_pos _).ne') (contMDiff_exp_two_mul (hφ.of_le one_le_two))
   have hl := (letI := rescaleBy (TangentSpace I) (fun y ↦ Real.exp (2 * φ y))
                 (fun _ ↦ (Real.exp_pos _).ne')
-              hD.isPseudoMetricCompatible.laplacian_eq_trace_hessian hψ)
+              hD.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hψ)
   refine hl.trans ((metricTrace_rescale (Real.exp (2 * φ x))
     (D.hessian (trivial I M ℝ) ψ x)).trans ?_)
   rw [hh, metricTrace_add, metricTrace_sub, metricTrace_sub, metricTrace_smul_pseudoInnerSL,
@@ -100,18 +101,19 @@ theorem IsPseudoLeviCivitaConnection.laplacian_exp_two_mul
   ring
 
 /-- The Laplacian chain rule for an exponential weight, without metric compatibility. -/
-theorem laplacian_exp (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
+theorem divergence_gradient_exp
+    (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (x : M) :
-    cov.laplacian (Real.exp ∘ φ) x =
-      Real.exp (φ x) * (cov.laplacian φ x + pseudoInner ℝ (gradient I φ x) (gradient I φ x)) := by
+    cov.divergence (gradient I (Real.exp ∘ φ)) x =
+      Real.exp (φ x) * (cov.divergence (gradient I φ) x +
+        pseudoInner ℝ (gradient I φ x) (gradient I φ x)) := by
   have he : gradient I (Real.exp ∘ φ) = (Real.exp ∘ φ) • gradient I φ :=
     funext fun y ↦ gradient_comp (Real.hasDerivAt_exp _) ((hφ y).mdifferentiableAt two_ne_zero)
   have hd := ((Real.contDiff_exp.comp_contMDiff hφ) x).mdifferentiableAt two_ne_zero
-  rw [laplacian, he, cov.divergence_smul (hφ x).mdifferentiableAt_gradient hd,
+  rw [he, cov.divergence_smul (hφ x).mdifferentiableAt_gradient hd,
     ← inner_gradient_left (Real.exp ∘ φ) x, he]
   have heval : ((Real.exp ∘ φ) • gradient I φ) x = Real.exp (φ x) • gradient I φ x := rfl
-  rw [heval, real_pseudoInner_smul_left,
-    laplacian, Function.comp_apply, mul_add]
+  rw [heval, real_pseudoInner_smul_left, Function.comp_apply, mul_add]
 
 end Laplacian
 
@@ -121,9 +123,11 @@ variable [T2Space M] [IsManifold I 2 M]
   [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative D 1]
 
 variable (cov) in
-/-- The Yamabe operator with the `div grad` sign convention. -/
+/-- The Yamabe operator with the `div grad` sign convention, evaluated with the given
+connection. For Levi-Civita the second order term agrees with the metric Laplacian on
+twice differentiable germs. -/
 @[expose] noncomputable def yamabeOperator (ψ : M → ℝ) (x : M) : ℝ :=
-  cov.laplacian ψ x -
+  cov.divergence (gradient I ψ) x -
     ((finrank ℝ E : ℝ) - 2) / (4 * ((finrank ℝ E : ℝ) - 1)) * cov.scalarCurvature x * ψ x
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
@@ -150,12 +154,14 @@ theorem IsPseudoLeviCivitaConnection.yamabeOperator_exp_two_mul
   have hp : ContMDiff I 𝓘(ℝ) 2 (p • φ) := hp₀.smul hφ
   have hw := Real.contDiff_exp.comp_contMDiff hp
   have hg := gradient_comp (I := I) (Real.hasDerivAt_exp _) ((hp x).mdifferentiableAt two_ne_zero)
-  have hl := hc.laplacian_exp_two_mul hφ hD hψ
+  have hl := hc.divergence_gradient_exp_two_mul hφ hD hψ
   have hs := hc.scalarCurvature_exp_two_mul hφ hD x
   have hn' : (finrank ℝ E : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hn)
   unfold yamabeOperator
-  rw [hl, hs, cov.laplacian_mul (hw x) hψ, cov.laplacian_exp hp, hg,
-    cov.laplacian_const_smul p (hφ x)]
+  rw [hl, hs, cov.divergence_gradient_mul (hw x) hψ, cov.divergence_gradient_exp hp, hg,
+    cov.divergence_gradient_const_smul p (hφ x),
+    hc.divergence_gradient_eq_laplacian hψ.mdifferentiableAt_gradient,
+    hc.divergence_gradient_eq_laplacian (hφ x).mdifferentiableAt_gradient]
   simp only [p, gradient_smul, real_pseudoInner_smul_left, pseudoInner_smul_right,
     Pi.smul_apply, Pi.mul_apply, smul_eq_mul, Function.comp_apply]
   field_simp

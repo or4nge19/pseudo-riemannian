@@ -245,7 +245,7 @@ own: Einstein's equation implies it only where `dφ ≠ 0`
 @[expose] def IsEinsteinScalarSolution (Λ κ : ℝ) (φ : M → ℝ) (V : ℝ → ℝ) : Prop :=
   PseudoRiemannian.SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V) ∧
     ∀ x, ContMDiffAt I 𝓘(ℝ) 2 φ x ∧ HasDerivAt V
-      ((pseudoLeviCivitaConnection I M).laplacian φ x) (φ x)
+      (laplacian I φ x) (φ x)
 
 omit [T2Space M] [IsManifold I 2 M] in
 /-- The stress tensor of a constant field is vacuum energy: `T = -V(c) g`. -/
@@ -276,7 +276,7 @@ theorem isEinsteinScalarSolution_const {Λ κ c : ℝ} {V : ℝ → ℝ}
     (h : PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0) (hc : HasDerivAt V 0 c) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V :=
   ⟨(satisfiesEinstein_scalarFieldStress_const_iff c V).2 h, fun x ↦ ⟨contMDiffAt_const, by
-    rw [laplacian_const, Pi.zero_apply]
+    rw [laplacian, divergence_gradient_const, Pi.zero_apply]
     exact hc⟩⟩
 
 /-- A constant field solves the Einstein–scalar system exactly at a critical point of the
@@ -285,7 +285,8 @@ potential, where its potential is a cosmological constant: `φ ≡ c` solves it 
 theorem isEinsteinScalarSolution_const_iff [Nonempty M] {Λ κ : ℝ} (c : ℝ) (V : ℝ → ℝ) :
     IsEinsteinScalarSolution I M Λ κ (fun _ ↦ c) V ↔
       PseudoRiemannian.SatisfiesEinstein I M (Λ + κ * V c) 1 0 ∧ HasDerivAt V 0 c := by
-  rw [IsEinsteinScalarSolution, satisfiesEinstein_scalarFieldStress_const_iff, laplacian_const]
+  rw [IsEinsteinScalarSolution, satisfiesEinstein_scalarFieldStress_const_iff, laplacian,
+    divergence_gradient_const]
   exact and_congr_right fun _ ↦
     ⟨fun h ↦ (h (Classical.arbitrary M)).2, fun h _ ↦ ⟨contMDiffAt_const, h⟩⟩
 
@@ -317,9 +318,10 @@ theorem isEinsteinScalarSolution_iff_of_dense (hκ : κ ≠ 0) (hφ : ContMDiff 
   have : ContMDiffCovariantDerivative (pseudoLeviCivitaConnection I M) 0 :=
     ContMDiffCovariantDerivative.of_le _ (n := 2) (by norm_num) (by norm_num)
   refine ⟨And.left, fun h ↦ ⟨h, fun x ↦ ⟨hφ x, ?_⟩⟩⟩
-  rw [congrFun (Continuous.ext_on hd
-    (contMDiff_zero_iff.1 ((pseudoLeviCivitaConnection I M).contMDiff_laplacian
-      (hφ.of_le (by norm_num))))
+  have hL : ContMDiff I 𝓘(ℝ) 0 (laplacian I φ) :=
+    (pseudoLeviCivitaConnection I M).contMDiff_divergence_gradient (n := 0)
+      (hφ.of_le (by norm_num))
+  rw [congrFun (Continuous.ext_on hd (contMDiff_zero_iff.1 hL)
     ((hV.continuous_deriv le_rfl).comp hφ.continuous) fun x hx ↦
       h.kleinGordon_of_scalarFieldStress hκ (hφ x) ((hV.differentiable one_ne_zero) (φ x)) hx) x,
     Function.comp_apply]

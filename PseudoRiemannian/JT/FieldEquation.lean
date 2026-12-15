@@ -82,7 +82,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 Hessian. -/
 noncomputable def dilatonOperator (Λ : ℝ) (φ : M → ℝ) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
-  ((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+  ((cov.divergence (gradient I φ) x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x
 
 /-- A _classical solution_ on `U` of the dilaton equation `(□φ + Λφ) g - Hess φ = κ T`: `φ` is
@@ -99,7 +99,8 @@ public section
 
 /-- The dilaton equation in terms of the Hessian, away from dimension one: for a metric
 connection, `(□φ + Λφ) g - Hess φ = S` exactly when `Hess φ = ((tr_g S - Λφ) / (n - 1)) g - S`,
-since `□φ = tr_g Hess φ` (`IsPseudoMetricCompatible.laplacian_eq_trace_hessian`) and trace reversal
+since `□φ = tr_g Hess φ` (`IsPseudoMetricCompatible.divergence_gradient_eq_trace_hessian`)
+and trace reversal
 is invertible (`PseudoInnerProductSpace.add_smul_pseudoInnerSL_sub_eq_iff`). -/
 theorem dilatonOperator_eq_iff (hcov : cov.IsPseudoMetricCompatible) (hn : finrank ℝ E ≠ 1) {Λ : ℝ}
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
@@ -107,7 +108,7 @@ theorem dilatonOperator_eq_iff (hcov : cov.IsPseudoMetricCompatible) (hn : finra
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
       (((metricTrace S - Λ * φ x) / (finrank ℝ E - 1)) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - S := by
-  rw [dilatonOperator, hcov.laplacian_eq_trace_hessian hφ]
+  rw [dilatonOperator, hcov.divergence_gradient_eq_trace_hessian hφ]
   exact add_smul_pseudoInnerSL_sub_eq_iff (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)
 
 /-- The dilaton equation in dimension two: `Hess φ = (tr_g S - Λφ) g - S`. -/
@@ -117,7 +118,7 @@ theorem dilatonOperator_eq_iff_of_finrank_eq_two (hcov : cov.IsPseudoMetricCompa
     dilatonOperator cov Λ φ x = S ↔ cov.hessian (trivial I M ℝ) φ x =
       ((metricTrace S - Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - S := by
-  rw [dilatonOperator, hcov.laplacian_eq_trace_hessian hφ]
+  rw [dilatonOperator, hcov.divergence_gradient_eq_trace_hessian hφ]
   exact add_smul_pseudoInnerSL_sub_eq_iff_of_finrank_eq_two
     (show finrank ℝ (TangentSpace I x) = 2 from hn)
 
@@ -131,21 +132,21 @@ theorem IsSolutionOn.hessian_eq {Λ κ : ℝ}
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - κ • T x :=
   (dilatonOperator_eq_iff_of_finrank_eq_two hcov hn (h x hx).1).mp (h x hx).2
 
-/-- The dilaton operator is linear on `C²` germs (`laplacian_sub`, `hessian_trivial_sub`). -/
+/-- The dilaton operator is linear on `C²` germs. -/
 theorem dilatonOperator_sub {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x) :
     dilatonOperator cov Λ (φ - ψ) x = dilatonOperator cov Λ φ x - dilatonOperator cov Λ ψ x := by
-  rw [dilatonOperator, dilatonOperator, dilatonOperator, cov.laplacian_sub hφ hψ,
+  rw [dilatonOperator, dilatonOperator, dilatonOperator, cov.divergence_gradient_sub hφ hψ,
     cov.hessian_trivial_sub hφ hψ]
   ext u v
   simp only [sub_apply, smul_apply, smul_eq_mul, Pi.sub_apply, smul_eq_mul]
   ring
 
-/-- The dilaton operator is additive on `C²` germs (`laplacian_add`, `hessian_trivial_add`). -/
+/-- The dilaton operator is additive on `C²` germs. -/
 theorem dilatonOperator_add {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x) :
     dilatonOperator cov Λ (φ + ψ) x = dilatonOperator cov Λ φ x + dilatonOperator cov Λ ψ x := by
-  rw [dilatonOperator, dilatonOperator, dilatonOperator, cov.laplacian_add hφ hψ,
+  rw [dilatonOperator, dilatonOperator, dilatonOperator, cov.divergence_gradient_add hφ hψ,
     cov.hessian_trivial_add hφ hψ]
   ext u v
   simp only [sub_apply, add_apply, smul_apply, smul_eq_mul, Pi.add_apply]
@@ -206,7 +207,7 @@ theorem isSolutionOn_zero_iff_exists_inner (hι : IsIsometricImmersion I 𝓘(�
     have h0 : κ • (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x = 0 := by
       ext u v
       simp
-    rw [h0, dilatonOperator, hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
+    rw [h0, dilatonOperator, hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hφ]
     refine (add_smul_pseudoInnerSL_sub_eq_zero_iff
       (show finrank ℝ (TangentSpace I x) ≠ 1 from hn)).trans ?_
     refine Eq.congr_right ?_
@@ -283,8 +284,8 @@ theorem dilatonOperator_congr (hcov : cov.IsPseudoMetricCompatible) {Λ : ℝ} {
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (h : φ =ᶠ[𝓝 x] ψ) :
     dilatonOperator cov Λ φ x = dilatonOperator cov Λ ψ x := by
   have hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x := hφ.congr_of_eventuallyEq h.symm
-  rw [dilatonOperator, dilatonOperator, hcov.laplacian_eq_trace_hessian hφ,
-    hcov.laplacian_eq_trace_hessian hψ, cov.hessian_trivial_congr_of_eventuallyEq hφ h,
+  rw [dilatonOperator, dilatonOperator, hcov.divergence_gradient_eq_trace_hessian hφ,
+    hcov.divergence_gradient_eq_trace_hessian hψ, cov.hessian_trivial_congr_of_eventuallyEq hφ h,
     h.eq_of_nhds]
 
 /-- Solutions are local: on an open set, functions that agree there solve the dilaton equation
@@ -302,7 +303,8 @@ theorem isSolutionOn_congr (hcov : cov.IsPseudoMetricCompatible) {Λ κ : ℝ}
 
 /-- The dilaton operator is natural under local isometries: for a `C²` local isometry `f` at `x`,
 `D(ψ ∘ f)(a, b) = D ψ (df a, df b)` with `D = (□ + Λ) g - Hess`
-(`IsPseudoLeviCivitaConnection.laplacian_comp_of_isometry`, `hessian_comp_of_isometry`). -/
+(`IsPseudoLeviCivitaConnection.divergence_gradient_comp_of_isometry`,
+`hessian_comp_of_isometry`). -/
 theorem dilatonOperator_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) {f : M → N} {x : M}
     (hf : IsLocalIsometryAt I J n f x) (hn : 2 ≤ n)
@@ -310,7 +312,7 @@ theorem dilatonOperator_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnectio
     dilatonOperator cov Λ (ψ ∘ f) x a b =
       dilatonOperator covN Λ ψ (f x) (mfderiv I J f x a) (mfderiv I J f x b) := by
   simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul]
-  rw [hcov.laplacian_comp_of_isometry hcovN hf hn hψ,
+  rw [hcov.divergence_gradient_comp_of_isometry hcovN hf hn hψ,
     hcov.hessian_comp_of_isometry hcovN hf hn hψ, Function.comp_apply,
     PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 :=
       ℝ), PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ),

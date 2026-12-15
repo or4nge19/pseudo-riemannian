@@ -95,9 +95,9 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
         φ • gradient I (fun y ↦ metricTrace (h y)) +
         (fun y ↦ metricTrace (h y)) • gradient I φ) x =
       φ x * (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x) -
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) -
         (metricTrace ((h x).comp (cov (gradient I φ) x)) -
-          cov.laplacian φ x * metricTrace (h x)) := by
+          cov.divergence (gradient I φ) x * metricTrace (h x)) := by
   have hφd : MDiffAt φ x := hφ.mdifferentiableAt two_ne_zero
   have htrd : MDiffAt (fun y ↦ metricTrace (h y)) x := htr.mdifferentiableAt two_ne_zero
   have hgφ : MDiffAt (T% (gradient I φ)) x := hφ.mdifferentiableAt_gradient
@@ -116,7 +116,6 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
     cov.divergence_smul hgφ htrd, ← inner_gradient_left, ← inner_gradient_left,
     ← inner_gradient_left, pseudoInner_sharpL_right, real_pseudoInner_comm _
       (gradient I (fun y ↦ metricTrace (h y)) x)]
-  simp only [laplacian]
   ring
 
 end CovariantDerivative
@@ -142,7 +141,7 @@ theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
     (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h)) (hφ : Continuous φ) :
     Manifold.DensityIntegrable I (fun x ↦ (φ x *
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x)) •
+        cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
         x) := by
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
@@ -164,7 +163,7 @@ theorem densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
   refine Manifold.densityIntegrable_mul_volumeDensity I hK (fun x hx ↦ ?_) (fun x _ ↦ ?_)
     fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
   · rw [cov.divergence_eq_zero_of_isClosed hK.isClosed hV₁K hx,
-      laplacian, cov.divergence_eq_zero_of_isClosed hK.isClosed hV₂K hx, sub_zero, mul_zero]
+      cov.divergence_eq_zero_of_isClosed hK.isClosed hV₂K hx, sub_zero, mul_zero]
   · refine hφ.continuousAt.mul (ContinuousAt.sub ?_ ?_)
     · exact (cov.contMDiffAt_divergence (n := 0)
         (contMDiffAt_sharpL_divergenceBilin hcov hh x) (by simp)).continuousAt
@@ -185,17 +184,17 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
     (hφ : ContMDiff I 𝓘(ℝ) 2 φ) :
     Manifold.DensityIntegrable I (fun x ↦
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-          cov.laplacian φ x * metricTrace (h x)) •
+          cov.divergence (gradient I φ) x * metricTrace (h x)) •
         Manifold.volumeDensity (n := k + 1) I
           (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) ∧
       Manifold.densityIntegral I (fun x ↦ (φ x *
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) •
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) •
         Manifold.volumeDensity (n := k + 1) I
           (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) =
       Manifold.densityIntegral I (fun x ↦
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-          cov.laplacian φ x * metricTrace (h x)) •
+          cov.divergence (gradient I φ) x * metricTrace (h x)) •
         Manifold.volumeDensity (n := k + 1) I
           (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) := by
   set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) :=
@@ -226,9 +225,9 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
       (((htr2 x).of_le one_le_two).smul_section hgφ))
   have hdivJ (x : M) : cov.divergence J x =
       φ x * (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x) -
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) -
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-          cov.laplacian φ x * metricTrace (h x)) := by
+          cov.divergence (gradient I φ) x * metricTrace (h x)) := by
     have hHess : cov.hessian (trivial I M ℝ) φ x =
         (pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
           cov (gradient I φ) x := by
@@ -250,10 +249,10 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
   have h1 := Manifold.densityIntegrable_sub_and_densityIntegral_sub I hLi hJi
   have hR : (fun x ↦ (φ x *
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) • vol x) -
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) • vol x) -
       (fun x ↦ cov.divergence J x • vol x) = fun x ↦
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-          cov.laplacian φ x * metricTrace (h x)) • vol x := by
+          cov.divergence (gradient I φ) x * metricTrace (h x)) • vol x := by
     funext x
     ext b
     simp only [Pi.sub_apply, hdivJ, Module.Density.sub_apply, Module.Density.smul_apply,

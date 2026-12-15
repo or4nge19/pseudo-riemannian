@@ -455,7 +455,9 @@ section GradedAlgebra
 
 variable {a b c : ℕ}
 
-private theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
+/-- Forgetting continuity in a reindexed exterior product gives the algebraic
+exterior product followed by the linear map induced by the pairing. -/
+theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
     (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F) (g : E [⋀^Fin b]→L[𝕜] G) :
     (((domCoprodCLM E (Fin a) (Fin b) B f g).domDomCongr finSumFinEquiv).domDomCongr
         (finCongr hn)).toAlternatingMap =
@@ -464,7 +466,8 @@ private theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b 
           finSumFinEquiv)).domDomCongr (finCongr hn) :=
   rfl
 
-private theorem flip_toLinearMap₁₂ (B : F →L[𝕜] G →L[𝕜] W) :
+/-- Forgetting continuity in a bilinear map commutes with swapping its arguments. -/
+theorem _root_.ContinuousLinearMap.toLinearMap₁₂_flip (B : F →L[𝕜] G →L[𝕜] W) :
     (B.flip).toLinearMap₁₂ = B.toLinearMap₁₂.flip :=
   LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
 
@@ -482,7 +485,7 @@ theorem domCoprodCLM_comm (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]�
       ((-1 : ℤ) ^ (a * b) • X).toAlternatingMap = (-1 : ℤ) ^ (a * b) • X.toAlternatingMap :=
     fun X ↦ map_zsmul (toAlternatingMapLinear (R := 𝕜)) ((-1 : ℤ) ^ (a * b)) X
   rw [hz, toAlternatingMap_domCoprodCLM_domDomCongr (Nat.add_comm b a) B.flip g f,
-    flip_toLinearMap₁₂]
+    ContinuousLinearMap.toLinearMap₁₂_flip]
   exact AlternatingMap.wedgeₗ_comm B.toLinearMap₁₂ f.toAlternatingMap g.toAlternatingMap
 
 /-- A `0`-form on the right pairs into the coefficients; `a + 0` reduces, so nothing is

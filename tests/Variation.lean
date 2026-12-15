@@ -36,7 +36,7 @@ The pointwise variational layer (`PseudoRiemannian/Variation.lean`,
 
 public noncomputable section
 
-open Bundle CovariantDerivative Filter PseudoInnerProductSpace
+open Bundle PseudoRiemannian CovariantDerivative Filter PseudoInnerProductSpace
 open scoped Manifold ContDiff Topology
 
 namespace VariationTest
@@ -144,10 +144,11 @@ theorem conformal_derivative_eq (hcov : cov.IsPseudoLeviCivitaConnection) {f : M
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin
           (fun z ↦ f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
             TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) y)) x -
-        cov.laplacian (fun y ↦ metricTrace (f y •
+        cov.divergence (gradient I (fun y ↦ metricTrace (f y •
           ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
-            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) x) =
-      -f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x := by
+            TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)))) x) =
+      -f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1)
+        * cov.divergence (gradient I f) x := by
   have hfg : (fun z ↦ f z • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I z)).symm :
       TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ)) =
       fun z ↦ f z • pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I z) := by
@@ -176,8 +177,7 @@ theorem conformal_derivative_eq (hcov : cov.IsPseudoLeviCivitaConnection) {f : M
     rw [metricTrace_smul, coe_flatEquiv, metricTrace_pseudoInnerSL, Pi.smul_apply, smul_eq_mul,
       mul_comm]
     rfl
-  rw [hRic, hdiv, htr, cov.laplacian_const_smul _ (hf x), smul_eq_mul,
-    CovariantDerivative.laplacian]
+  rw [hRic, hdiv, htr, cov.divergence_gradient_const_smul _ (hf x), smul_eq_mul]
   ring
 
 /-- **The conformal variation of scalar curvature**: along a family `gs` of metrics equal to
@@ -196,7 +196,8 @@ theorem hasDerivAt_scalarCurvature_conformal (hcov : cov.IsPseudoLeviCivitaConne
             TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ))) :
     HasDerivAt (fun s ↦ letI := (gs s).toPseudoInnerProductSpace
         (pseudoLeviCivitaConnection I M).scalarCurvature x)
-      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 :=
+      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1)
+        * cov.divergence (gradient I f) x) 0 :=
   (hcov.hasDerivAt_scalarCurvature_add_smul (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
     hgs).congr_deriv (conformal_derivative_eq hcov hf x)
 
@@ -309,7 +310,8 @@ example (hcov : cov.IsPseudoLeviCivitaConnection) {f : M → ℝ} (hf : ContMDif
             s • (f x • ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ))).inverse) ∘L
           (covs s).ricci x).toLinearMap)
-      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1) * cov.laplacian f x) 0 := by
+      (-f x * cov.scalarCurvature x - ((Module.finrank ℝ E : ℝ) - 1)
+        * cov.divergence (gradient I f) x) 0 := by
   obtain ⟨covs, hC, hcovs⟩ := hcov.exists_leviCivita_family
     (Eventually.of_forall (contMDiffAt_smul_flatEquiv hf))
     (Eventually.of_forall fun y a b ↦ by simp [real_pseudoInner_comm b a])

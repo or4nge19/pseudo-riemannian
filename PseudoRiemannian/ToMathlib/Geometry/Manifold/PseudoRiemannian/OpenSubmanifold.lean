@@ -25,9 +25,9 @@ that of `M`: the connection by its naturality under local isometries
 (`IsPseudoLeviCivitaConnection.mfderiv_apply_eq_of_related`), the curvature by the Gauss equation
 with vanishing shape tensor (`IsIsometricImmersion.inner_curvatureTensor`,
 `shapeTensor_eq_zero_of_finrank_eq`), and the Hessian and Laplacian by
-`IsIsometricImmersion.hessian_comp_of_finrank_eq` and `laplacian_comp_of_finrank_eq`. These are
-theorems about the existing objects of `U` (any Levi-Civita connection of the restricted metric,
-for instance `pseudoLeviCivitaConnection I U`); no restricted connection is defined.
+`IsIsometricImmersion.hessian_comp_of_finrank_eq` and `divergence_gradient_comp_of_finrank_eq`.
+These identities hold for every Levi-Civita connection of the restricted metric, including
+`pseudoLeviCivitaConnection I U`.
 
 ## Main definitions
 
@@ -46,8 +46,8 @@ for instance `pseudoLeviCivitaConnection I U`); no restricted connection is defi
   restricts, `∇^U_v (Y|_U) = ∇_v Y`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.curvatureTensor_restrict`, `ricci_restrict`,
   `scalarCurvature_restrict`: naturality of curvature.
-* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_restrict`, `laplacian_restrict`:
-  naturality of the Hessian and Laplacian, `Hess_U (φ|_U) = Hess_M φ` on `U`.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_restrict`,
+  `divergence_gradient_restrict` give naturality of the Hessian and Laplacian.
 
 ## Implementation notes
 
@@ -160,7 +160,7 @@ end TopologicalSpace.Opens
 
 namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
-open TopologicalSpace TopologicalSpace.Opens FiberBundle
+open TopologicalSpace TopologicalSpace.Opens FiberBundle PseudoRiemannian
 open scoped TopologicalSpace.Opens
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -251,10 +251,10 @@ theorem hessian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
 omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
 /-- The Laplacian of an open submanifold is that of `M`: `Δ_U (φ|_U) = Δ_M φ` at points of `U`
 where `φ` is `C²`. -/
-theorem laplacian_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
+theorem divergence_gradient_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {φ : M → ℝ} {x : U} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
-    covU.laplacian (φ ∘ Subtype.val) x = cov.laplacian φ x :=
+    covU.divergence (gradient I (φ ∘ Subtype.val)) x = cov.divergence (gradient I φ) x :=
   ((isIsometricImmersion_subtypeVal (I := I) U).of_le (m := 2)
-    (by simp)).laplacian_comp_of_finrank_eq rfl hcov hcovU hφ
+    (by simp)).divergence_gradient_comp_of_finrank_eq rfl hcov hcovU hφ
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

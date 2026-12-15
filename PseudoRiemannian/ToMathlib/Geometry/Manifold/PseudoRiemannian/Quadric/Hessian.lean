@@ -41,9 +41,9 @@ unique, since `ι x` and the image of `dι` span `W`.
 In `PseudoRiemannian.IsQuadricImmersion`:
 * `hessian_inner_apply`: `Hess ⟪Z, ι⟫(a, b) = ⟪dZ a, dι b⟫ - (⟪a, b⟫ / c) ⟪Z, ι⟫` when
   `⟪dZ, ι⟫ = 0` near the point.
-* `hessian_inner_const`, `laplacian_inner_const`: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` and
+* `hessian_inner_const`, `divergence_gradient_inner_const`: `Hess ⟪Z, ι⟫ = -(⟪Z, ι⟫ / c) g` and
   `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` for constant `Z`.
-* `hessian_comp_apply`, `laplacian_comp`: the Hessian and Laplacian of any restricted `C²`
+* `hessian_comp_apply`, `divergence_gradient_comp`: the Hessian and Laplacian of any restricted `C²`
   function, `Hess (f ∘ ι) = ι^* D²f - (g / c) Df(ι)` and
   `Δ (f ∘ ι) = tr D²f - D²f(ι, ι) / c - (n / c) Df(ι)`.
 * `mvfderiv_smul_add_mvfderiv_gradient`: `dF(a) = dι (∇_a grad f + (f / c) a)` for
@@ -226,16 +226,17 @@ theorem hessian_inner_const (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
 `Δ ⟪Z, ι⟫ = -(n / c) ⟪Z, ι⟫` in dimension `n`: the metric trace of
 `hessian_inner_const`. On the round sphere these are the first spherical harmonics; in
 Lorentzian signature `Δ` is the d'Alembertian. -/
-theorem laplacian_inner_const (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
+theorem divergence_gradient_inner_const (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
     (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) (Z : W) (x : M) :
-    cov.laplacian (fun y ↦ pseudoInner ℝ Z (ι y)) x =
+    cov.divergence (gradient I (fun y ↦ pseudoInner ℝ Z (ι y))) x =
       -(Module.finrank ℝ E / c) * pseudoInner ℝ Z (ι x) := by
   have hf : CMDiffAt 2 (fun y ↦ pseudoInner ℝ Z (ι y)) x := by
     have := ((pseudoInnerSL (𝕜 := ℝ) (E := W) Z).contDiff.contMDiff (n := 2)).contMDiffAt.comp x
       (hι.contMDiffAt x (by simp))
     simpa [Function.comp_def, pseudoInnerSL_apply] using this
-  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hf, h.hessian_inner_const hι hcov]
+  rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hf,
+      h.hessian_inner_const hι hcov]
   change metricTrace _ = _
   rw [metricTrace_smul_pseudoInnerSL]
   change -(pseudoInner ℝ Z (ι x) / c) * (Module.finrank ℝ E : ℝ) = _
@@ -292,14 +293,14 @@ theorem hessian_comp_apply (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι)
 `hessian_comp_apply` (`IsQuadricImmersion.metricTrace_pullbackBilin`). On the unit sphere of
 a Euclidean space this is the classical formula for the Laplace–Beltrami operator of a
 restriction. -/
-theorem laplacian_comp [FiniteDimensional ℝ W]
+theorem divergence_gradient_comp [FiniteDimensional ℝ W]
     (hι : IsIsometricImmersion I 𝓘(ℝ, W) ∞ ι) (h : IsQuadricImmersion I n ι c)
     (hcov : cov.IsPseudoLeviCivitaConnection) {f : W → ℝ} {x : M} (hf : ContDiffAt ℝ 2 f (ι x)) :
-    cov.laplacian (f ∘ ι) x = metricTrace (fderiv ℝ (fderiv ℝ f) (ι x)) -
+    cov.divergence (gradient I (f ∘ ι)) x = metricTrace (fderiv ℝ (fderiv ℝ f) (ι x)) -
       fderiv ℝ (fderiv ℝ f) (ι x) (ι x) (ι x) / c -
         Module.finrank ℝ E / c * fderiv ℝ f (ι x) (ι x) := by
   have hfc : CMDiffAt 2 (f ∘ ι) x := hf.contMDiffAt.comp x (hι.contMDiffAt x (by simp))
-  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hfc]
+  rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hfc]
   change metricTrace (cov.hessian (trivial I M ℝ) (f ∘ ι) x) = _
   have hH : cov.hessian (trivial I M ℝ) (f ∘ ι) x =
       pullbackBilin I ι (fun y ↦ fderiv ℝ (fderiv ℝ f) (ι y)) x -

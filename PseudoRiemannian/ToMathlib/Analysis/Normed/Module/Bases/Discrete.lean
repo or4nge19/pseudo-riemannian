@@ -62,72 +62,78 @@ theorem isUltrametricDist_of_ne_zero [IsUltrametricDist X] {x : X} (hx : x ≠ 0
 
 /-! ### The rounding gauge -/
 
-section Gauge
+namespace NormedAddCommGroup
 
-/-- The norm rounded up to the next power of `ρ`. -/
-private noncomputable def gaugeN (ρ : ℝ) (x : X) : ℝ :=
+/-- For `1 < ρ`, round each positive norm up to the least power of `ρ` above or equal
+to it, and keep zero fixed. -/
+noncomputable def roundedNorm (ρ : ℝ) (x : X) : ℝ :=
   if ‖x‖ = 0 then 0 else ρ ^ ⌈Real.logb ρ ‖x‖⌉
 
-private theorem gaugeN_zero (ρ : ℝ) : gaugeN ρ (0 : X) = 0 := by simp [gaugeN]
+/-- The rounded norm vanishes at zero. -/
+theorem roundedNorm_zero (ρ : ℝ) : roundedNorm ρ (0 : X) = 0 := by simp [roundedNorm]
 
-private theorem gaugeN_of_ne {ρ : ℝ} {x : X} (hx : x ≠ 0) :
-    gaugeN ρ x = ρ ^ ⌈Real.logb ρ ‖x‖⌉ := by simp [gaugeN, hx]
+/-- For a nonzero vector the exponent is the ceiling of its logarithmic norm. -/
+theorem roundedNorm_of_ne_zero {ρ : ℝ} {x : X} (hx : x ≠ 0) :
+    roundedNorm ρ x = ρ ^ ⌈Real.logb ρ ‖x‖⌉ := by simp [roundedNorm, hx]
 
-private theorem gaugeN_pos {ρ : ℝ} (hρ : 1 < ρ) {x : X} (hx : x ≠ 0) : 0 < gaugeN ρ x := by
-  rw [gaugeN_of_ne hx]
+/-- Rounding with base greater than one preserves positivity away from zero. -/
+theorem roundedNorm_pos {ρ : ℝ} (hρ : 1 < ρ) {x : X} (hx : x ≠ 0) : 0 < roundedNorm ρ x := by
+  rw [roundedNorm_of_ne_zero hx]
   exact zpow_pos (one_pos.trans hρ) _
 
-private theorem gaugeN_nonneg {ρ : ℝ} (hρ : 1 < ρ) (x : X) : 0 ≤ gaugeN ρ x := by
+/-- The rounded norm is nonnegative when the base exceeds one. -/
+theorem roundedNorm_nonneg {ρ : ℝ} (hρ : 1 < ρ) (x : X) : 0 ≤ roundedNorm ρ x := by
   rcases eq_or_ne x 0 with rfl | hx
-  · exact (gaugeN_zero ρ).ge
-  · exact (gaugeN_pos hρ hx).le
+  · exact (roundedNorm_zero ρ).ge
+  · exact (roundedNorm_pos hρ hx).le
 
-private theorem gaugeN_le_zpow_iff {ρ : ℝ} (hρ : 1 < ρ) {x : X} (hx : x ≠ 0) (z : ℤ) :
-    gaugeN ρ x ≤ ρ ^ z ↔ ‖x‖ ≤ ρ ^ z := by
-  rw [gaugeN_of_ne hx, zpow_le_zpow_iff_right₀ hρ, Int.ceil_le,
+/-- Rounding preserves every upper bound that is an integral power of the base. -/
+theorem roundedNorm_le_zpow_iff {ρ : ℝ} (hρ : 1 < ρ) {x : X} (hx : x ≠ 0) (z : ℤ) :
+    roundedNorm ρ x ≤ ρ ^ z ↔ ‖x‖ ≤ ρ ^ z := by
+  rw [roundedNorm_of_ne_zero hx, zpow_le_zpow_iff_right₀ hρ, Int.ceil_le,
     Real.logb_le_iff_le_rpow hρ (norm_pos_iff.2 hx), Real.rpow_intCast]
 
-/-- The gauge dominates the norm: rounding goes up. -/
-private theorem norm_le_gaugeN {ρ : ℝ} (hρ : 1 < ρ) (x : X) : ‖x‖ ≤ gaugeN ρ x := by
+/-- The rounded norm dominates the original norm. -/
+theorem norm_le_roundedNorm {ρ : ℝ} (hρ : 1 < ρ) (x : X) : ‖x‖ ≤ roundedNorm ρ x := by
   rcases eq_or_ne x 0 with rfl | hx
-  · simp [gaugeN_zero]
-  · have h := (gaugeN_le_zpow_iff hρ hx ⌈Real.logb ρ ‖x‖⌉).1 (gaugeN_of_ne hx).le
-    rwa [← gaugeN_of_ne hx] at h
+  · simp [roundedNorm_zero]
+  · have h := (roundedNorm_le_zpow_iff hρ hx ⌈Real.logb ρ ‖x‖⌉).1 (roundedNorm_of_ne_zero hx).le
+    rwa [← roundedNorm_of_ne_zero hx] at h
 
 /-- Rounding up to `ρ ^ ℤ` distorts the norm by at most `ρ`. -/
-private theorem gaugeN_le_mul {ρ : ℝ} (hρ : 1 < ρ) (x : X) : gaugeN ρ x ≤ ρ * ‖x‖ := by
+theorem roundedNorm_le_mul {ρ : ℝ} (hρ : 1 < ρ) (x : X) : roundedNorm ρ x ≤ ρ * ‖x‖ := by
   rcases eq_or_ne x 0 with rfl | hx
-  · simp [gaugeN_zero]
+  · simp [roundedNorm_zero]
   · have hρ0 : ρ ≠ 0 := (one_pos.trans hρ).ne'
     set m := ⌈Real.logb ρ ‖x‖⌉ with hm
     have hnot : ¬ ‖x‖ ≤ ρ ^ (m - 1) := fun h ↦ by
-      have h' := (gaugeN_le_zpow_iff hρ hx (m - 1)).2 h
-      rw [gaugeN_of_ne hx, zpow_le_zpow_iff_right₀ hρ] at h'
+      have h' := (roundedNorm_le_zpow_iff hρ hx (m - 1)).2 h
+      rw [roundedNorm_of_ne_zero hx, zpow_le_zpow_iff_right₀ hρ] at h'
       omega
     have hsplit : ρ ^ m = ρ * ρ ^ (m - 1) := by
       rw [mul_comm, ← zpow_add_one₀ hρ0, sub_add_cancel]
-    rw [gaugeN_of_ne hx, ← hm, hsplit]
+    rw [roundedNorm_of_ne_zero hx, ← hm, hsplit]
     exact mul_le_mul_of_nonneg_left (not_le.1 hnot).le (one_pos.trans hρ).le
 
-/-- The gauge is homogeneous exactly because the norms of `𝕜` lie in `ρ ^ ℤ`. -/
-private theorem gaugeN_smul {ρ : ℝ} (hρ : 1 < ρ)
+/-- The rounded norm is homogeneous when all nonzero scalar norms lie in `ρ ^ ℤ`. -/
+theorem roundedNorm_smul {ρ : ℝ} (hρ : 1 < ρ)
     (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k) (a : 𝕜) (x : X) :
-    gaugeN ρ (a • x) = ‖a‖ * gaugeN ρ x := by
+    roundedNorm ρ (a • x) = ‖a‖ * roundedNorm ρ x := by
   rcases eq_or_ne a 0 with rfl | ha
-  · simp [gaugeN_zero]
+  · simp [roundedNorm_zero]
   rcases eq_or_ne x 0 with rfl | hx
-  · simp [gaugeN_zero]
+  · simp [roundedNorm_zero]
   obtain ⟨j, hj⟩ := hdisc a ha
   have hρ0 : 0 < ρ := one_pos.trans hρ
   have hlog : Real.logb ρ ‖a • x‖ = (j : ℝ) + Real.logb ρ ‖x‖ := by
     rw [norm_smul, Real.logb_mul (norm_ne_zero_iff.2 ha) (norm_ne_zero_iff.2 hx), hj,
       ← Real.rpow_intCast, Real.logb_rpow hρ0 hρ.ne']
-  rw [gaugeN_of_ne (smul_ne_zero ha hx), gaugeN_of_ne hx, hlog, Int.ceil_intCast_add,
-    zpow_add₀ hρ0.ne', hj]
+  rw [roundedNorm_of_ne_zero (smul_ne_zero ha hx), roundedNorm_of_ne_zero hx, hlog,
+    Int.ceil_intCast_add, zpow_add₀ hρ0.ne', hj]
 
 /-- The gauge inherits the ultrametric inequality from the norm, without loss. -/
-private theorem gaugeN_add_le_max [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ) (x y : X) :
-    gaugeN ρ (x + y) ≤ max (gaugeN ρ x) (gaugeN ρ y) := by
+theorem roundedNorm_add_le_max [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ) (x y : X) :
+    roundedNorm ρ (x + y) ≤ max (roundedNorm ρ x) (roundedNorm ρ y) := by
   rcases eq_or_ne x 0 with rfl | hx
   · rw [zero_add]
     exact le_max_right _ _
@@ -135,62 +141,60 @@ private theorem gaugeN_add_le_max [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ
   · rw [add_zero]
     exact le_max_left _ _
   rcases eq_or_ne (x + y) 0 with hxy | hxy
-  · rw [hxy, gaugeN_zero]
-    exact le_max_of_le_left (gaugeN_nonneg hρ x)
+  · rw [hxy, roundedNorm_zero]
+    exact le_max_of_le_left (roundedNorm_nonneg hρ x)
   have hnorm : ‖x + y‖ ≤ max ‖x‖ ‖y‖ := IsUltrametricDist.norm_add_le_max x y
-  rcases le_total (gaugeN ρ x) (gaugeN ρ y) with h | h
+  rcases le_total (roundedNorm ρ x) (roundedNorm ρ y) with h | h
   · refine le_max_of_le_right ?_
-    rw [gaugeN_of_ne hy, gaugeN_le_zpow_iff hρ hxy, ← gaugeN_of_ne hy]
-    exact hnorm.trans (max_le ((norm_le_gaugeN hρ x).trans h) (norm_le_gaugeN hρ y))
+    rw [roundedNorm_of_ne_zero hy, roundedNorm_le_zpow_iff hρ hxy, ← roundedNorm_of_ne_zero hy]
+    exact hnorm.trans (max_le ((norm_le_roundedNorm hρ x).trans h) (norm_le_roundedNorm hρ y))
   · refine le_max_of_le_left ?_
-    rw [gaugeN_of_ne hx, gaugeN_le_zpow_iff hρ hxy, ← gaugeN_of_ne hx]
-    exact hnorm.trans (max_le (norm_le_gaugeN hρ x) ((norm_le_gaugeN hρ y).trans h))
+    rw [roundedNorm_of_ne_zero hx, roundedNorm_le_zpow_iff hρ hxy, ← roundedNorm_of_ne_zero hx]
+    exact hnorm.trans (max_le (norm_le_roundedNorm hρ x) ((norm_le_roundedNorm hρ y).trans h))
 
-private theorem gaugeN_neg (ρ : ℝ) (x : X) : gaugeN ρ (-x) = gaugeN ρ x := by
-  simp only [gaugeN, norm_neg]
+/-- Negation preserves the rounded norm. -/
+theorem roundedNorm_neg (ρ : ℝ) (x : X) : roundedNorm ρ (-x) = roundedNorm ρ x := by
+  simp only [roundedNorm, norm_neg]
 
-private theorem gaugeN_sub_le_max [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ) (x y : X) :
-    gaugeN ρ (x - y) ≤ max (gaugeN ρ x) (gaugeN ρ y) := by
-  have h := gaugeN_add_le_max hρ x (-y)
-  rwa [gaugeN_neg, ← sub_eq_add_neg] at h
+/-- The rounded norm of a difference satisfies the ultrametric inequality. -/
+theorem roundedNorm_sub_le_max [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ) (x y : X) :
+    roundedNorm ρ (x - y) ≤ max (roundedNorm ρ x) (roundedNorm ρ y) := by
+  have h := roundedNorm_add_le_max hρ x (-y)
+  rwa [roundedNorm_neg, ← sub_eq_add_neg] at h
 
-end Gauge
+end NormedAddCommGroup
+
+open NormedAddCommGroup
 
 /-! ### Zorn's lemma on gauge-orthogonal sets -/
 
 section Zorn
 
-variable (𝕜) in
-/-- The finite linear combination coded by `l : X →₀ 𝕜`, the vectors serving as their own
-index. -/
-private noncomputable def comb (l : X →₀ 𝕜) : X := Finsupp.linearCombination 𝕜 (id : X → X) l
-
-private theorem comb_mem_span {S : Set X} {l : X →₀ 𝕜} (hl : (↑l.support : Set X) ⊆ S) :
-    comb 𝕜 l ∈ Submodule.span 𝕜 S := by
-  rw [comb, Finsupp.linearCombination_apply, Finsupp.sum]
-  exact Submodule.sum_mem _ fun x hx ↦
-    Submodule.smul_mem _ _ (Submodule.subset_span (hl (Finset.mem_coe.2 hx)))
+namespace Set
 
 variable (𝕜) in
 /-- A set is gauge-orthogonal when every finite combination of its elements dominates each of
 its terms for the gauge, with no constant lost. -/
-private def GaugeOrth (ρ : ℝ) (S : Set X) : Prop :=
-  ∀ l : X →₀ 𝕜, (↑l.support : Set X) ⊆ S → ∀ x : X, gaugeN ρ (l x • x) ≤ gaugeN ρ (comb 𝕜 l)
+def IsGaugeOrthogonal (ρ : ℝ) (S : Set X) : Prop :=
+  ∀ l : X →₀ 𝕜, (↑l.support : Set X) ⊆ S → ∀ x : X,
+    roundedNorm ρ (l x • x) ≤ roundedNorm ρ (Finsupp.linearCombination 𝕜 id l)
 
-private theorem gaugeOrth_empty {ρ : ℝ} (hρ : 1 < ρ) : GaugeOrth 𝕜 ρ (∅ : Set X) := by
+/-- The empty set is orthogonal for the rounded norm. -/
+theorem isGaugeOrthogonal_empty {ρ : ℝ} (hρ : 1 < ρ) : IsGaugeOrthogonal 𝕜 ρ (∅ : Set X) := by
   intro l hl x
   have hl0 : l = 0 := by
     rw [← Finsupp.support_eq_empty]
     exact Finset.coe_eq_empty.1 (Set.subset_empty_iff.1 hl)
-  rw [hl0, Finsupp.zero_apply, zero_smul, gaugeN_zero]
-  exact gaugeN_nonneg hρ _
+  rw [hl0, Finsupp.zero_apply, zero_smul, roundedNorm_zero]
+  exact roundedNorm_nonneg hρ _
 
-/-- The orthogonal step. A vector whose gauge is minimal on its coset modulo the span can be
-added to a gauge-orthogonal set. No constant is lost: this is what discreteness buys. -/
-private theorem gaugeOrth_insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
-    (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k) {S : Set X} (hS : GaugeOrth 𝕜 ρ S) {x' : X}
-    (hx' : ∀ w ∈ Submodule.span 𝕜 S, gaugeN ρ x' ≤ gaugeN ρ (x' - w)) :
-    GaugeOrth 𝕜 ρ (insert x' S) := by
+/-- A vector of minimal rounded norm in its coset modulo the span can be adjoined
+to a gauge-orthogonal set while preserving orthogonality. -/
+theorem IsGaugeOrthogonal.insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
+    (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k) {S : Set X}
+    (hS : IsGaugeOrthogonal 𝕜 ρ S) {x' : X}
+    (hx' : ∀ w ∈ Submodule.span 𝕜 S, roundedNorm ρ x' ≤ roundedNorm ρ (x' - w)) :
+    IsGaugeOrthogonal 𝕜 ρ (insert x' S) := by
   classical
   intro l hl x
   have hl'S : (↑(l.erase x').support : Set X) ⊆ S := by
@@ -199,24 +203,30 @@ private theorem gaugeOrth_insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
     rcases hl (Finset.mem_coe.2 hy.2) with h | h
     · exact absurd h hy.1
     · exact h
-  have hv : comb 𝕜 l = comb 𝕜 (l.erase x') + l x' • x' := by
+  have hv : Finsupp.linearCombination 𝕜 id l =
+      Finsupp.linearCombination 𝕜 id (l.erase x') + l x' • x' := by
     conv_lhs => rw [← Finsupp.erase_add_single x' l]
-    rw [comb, comb, map_add, Finsupp.linearCombination_single]
+    rw [map_add, Finsupp.linearCombination_single]
     rfl
-  have hwmem : comb 𝕜 (l.erase x') ∈ Submodule.span 𝕜 S := comb_mem_span hl'S
-  have htop : gaugeN ρ (l x' • x') ≤ gaugeN ρ (comb 𝕜 l) := by
+  have hwmem : Finsupp.linearCombination 𝕜 id (l.erase x') ∈ Submodule.span 𝕜 S := by
+    rw [← Set.image_id S, Finsupp.mem_span_image_iff_linearCombination]
+    exact ⟨l.erase x', (Finsupp.mem_supported 𝕜 _).2 hl'S, rfl⟩
+  have htop : roundedNorm ρ (l x' • x') ≤ roundedNorm ρ (Finsupp.linearCombination 𝕜 id l) := by
     rcases eq_or_ne (l x') 0 with h0 | h0
-    · rw [h0, zero_smul, gaugeN_zero]
-      exact gaugeN_nonneg hρ _
-    · have hfac : comb 𝕜 l = l x' • (x' - (-(l x')⁻¹) • comb 𝕜 (l.erase x')) := by
+    · rw [h0, zero_smul, roundedNorm_zero]
+      exact roundedNorm_nonneg hρ _
+    · have hfac : Finsupp.linearCombination 𝕜 id l =
+          l x' • (x' - (-(l x')⁻¹) • Finsupp.linearCombination 𝕜 id (l.erase x')) := by
         rw [hv, smul_sub, smul_smul, mul_neg, mul_inv_cancel₀ h0, neg_smul, one_smul,
           sub_neg_eq_add, add_comm]
-      rw [hfac, gaugeN_smul hρ hdisc, gaugeN_smul hρ hdisc]
+      rw [hfac, roundedNorm_smul hρ hdisc, roundedNorm_smul hρ hdisc]
       exact mul_le_mul_of_nonneg_left (hx' _ (Submodule.smul_mem _ _ hwmem)) (norm_nonneg _)
-  have hwle : gaugeN ρ (comb 𝕜 (l.erase x')) ≤ gaugeN ρ (comb 𝕜 l) := by
-    have h1 : comb 𝕜 (l.erase x') = comb 𝕜 l - l x' • x' := by rw [hv]; abel
+  have hwle : roundedNorm ρ (Finsupp.linearCombination 𝕜 id (l.erase x')) ≤
+      roundedNorm ρ (Finsupp.linearCombination 𝕜 id l) := by
+    have h1 : Finsupp.linearCombination 𝕜 id (l.erase x') =
+        Finsupp.linearCombination 𝕜 id l - l x' • x' := by rw [hv, add_sub_cancel_right]
     rw [h1]
-    exact (gaugeN_sub_le_max hρ _ _).trans (max_le le_rfl htop)
+    exact (roundedNorm_sub_le_max hρ _ _).trans (max_le le_rfl htop)
   by_cases hx : x = x'
   · rw [hx]
     exact htop
@@ -224,15 +234,13 @@ private theorem gaugeOrth_insert [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
     rw [h2]
     exact (hS (l.erase x') hl'S x).trans hwle
 
-/-- Zorn plus discreteness. A maximal gauge-orthogonal set has span dense for the gauge: a
-point at gauge distance bounded below from the span would have a coset representative of least
-gauge, and that representative could be added to the set. -/
-private theorem exists_gaugeOrth_dense [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
+/-- There is a gauge-orthogonal set of nonzero vectors with span dense for the rounded norm. -/
+theorem exists_isGaugeOrthogonal_dense [IsUltrametricDist X] {ρ : ℝ} (hρ : 1 < ρ)
     (hdisc : ∀ a : 𝕜, a ≠ 0 → ∃ k : ℤ, ‖a‖ = ρ ^ k) :
-    ∃ S : Set X, (0 : X) ∉ S ∧ GaugeOrth 𝕜 ρ S ∧
-      ∀ x : X, ∀ ε : ℝ, 0 < ε → ∃ w ∈ Submodule.span 𝕜 S, gaugeN ρ (x - w) < ε := by
+    ∃ S : Set X, (0 : X) ∉ S ∧ IsGaugeOrthogonal 𝕜 ρ S ∧
+      ∀ x : X, ∀ ε : ℝ, 0 < ε → ∃ w ∈ Submodule.span 𝕜 S, roundedNorm ρ (x - w) < ε := by
   classical
-  obtain ⟨S, -, hmax⟩ := zorn_subset_nonempty {S : Set X | (0 : X) ∉ S ∧ GaugeOrth 𝕜 ρ S}
+  obtain ⟨S, -, hmax⟩ := zorn_subset_nonempty {S : Set X | (0 : X) ∉ S ∧ IsGaugeOrthogonal 𝕜 ρ S}
     (fun c hc hchain hne ↦ ⟨⋃₀ c, ⟨by
         rintro ⟨s, hs, h0⟩
         exact (hc hs).1 h0, by
@@ -240,7 +248,7 @@ private theorem exists_gaugeOrth_dense [IsUltrametricDist X] {ρ : ℝ} (hρ : 1
         obtain ⟨s, hs, hls⟩ := hchain.directedOn.exists_mem_subset_of_finite_of_subset_sUnion hne
           l.support.finite_toSet hl
         exact (hc hs).2 l hls x⟩, fun s hs ↦ Set.subset_sUnion_of_mem hs⟩)
-    ∅ ⟨Set.notMem_empty _, gaugeOrth_empty hρ⟩
+    ∅ ⟨Set.notMem_empty _, isGaugeOrthogonal_empty hρ⟩
   have hS := hmax.prop
   refine ⟨S, hS.1, hS.2, ?_⟩
   by_contra hcon
@@ -248,35 +256,37 @@ private theorem exists_gaugeOrth_dense [IsUltrametricDist X] {ρ : ℝ} (hρ : 1
   obtain ⟨x, ε, hε, hfar⟩ := hcon
   have hne : ∀ w ∈ Submodule.span 𝕜 S, x - w ≠ 0 := fun w hw h0 ↦ by
     have h := hfar w hw
-    rw [h0, gaugeN_zero] at h
+    rw [h0, roundedNorm_zero] at h
     linarith
   obtain ⟨b, hb⟩ : ∃ b : ℤ, ρ ^ b < ε := by
     obtain ⟨n, hn, -⟩ := exists_mem_Ioc_zpow hε hρ
     exact ⟨n, hn⟩
   obtain ⟨k, ⟨w₀, hw₀, hk⟩, hleast⟩ := Int.exists_least_of_bdd
-    (P := fun k ↦ ∃ w ∈ Submodule.span 𝕜 S, gaugeN ρ (x - w) = ρ ^ k)
+    (P := fun k ↦ ∃ w ∈ Submodule.span 𝕜 S, roundedNorm ρ (x - w) = ρ ^ k)
     ⟨b, fun z ⟨w, hw, hz⟩ ↦
       ((zpow_lt_zpow_iff_right₀ hρ).1 (hb.trans_le (hz ▸ hfar w hw))).le⟩
-    ⟨_, 0, Submodule.zero_mem _, gaugeN_of_ne (ρ := ρ) (hne 0 (Submodule.zero_mem _))⟩
+    ⟨_, 0, Submodule.zero_mem _, roundedNorm_of_ne_zero (ρ := ρ) (hne 0 (Submodule.zero_mem _))⟩
   have hx'ne : x - w₀ ≠ 0 := hne w₀ hw₀
-  have key : ∀ w ∈ Submodule.span 𝕜 S, gaugeN ρ (x - w₀) ≤ gaugeN ρ (x - w₀ - w) := by
+  have key : ∀ w ∈ Submodule.span 𝕜 S, roundedNorm ρ (x - w₀) ≤ roundedNorm ρ (x - w₀ - w) := by
     intro w hw
     have hmem : w₀ + w ∈ Submodule.span 𝕜 S := Submodule.add_mem _ hw₀ hw
-    have hj : gaugeN ρ (x - (w₀ + w)) = ρ ^ ⌈Real.logb ρ ‖x - (w₀ + w)‖⌉ :=
-      gaugeN_of_ne (hne _ hmem)
+    have hj : roundedNorm ρ (x - (w₀ + w)) = ρ ^ ⌈Real.logb ρ ‖x - (w₀ + w)‖⌉ :=
+      roundedNorm_of_ne_zero (hne _ hmem)
     have hkj : k ≤ ⌈Real.logb ρ ‖x - (w₀ + w)‖⌉ := hleast _ ⟨w₀ + w, hmem, hj⟩
     rw [sub_sub, hk, hj]
     exact zpow_le_zpow_right₀ hρ.le hkj
-  have hins : insert (x - w₀) S ∈ {S : Set X | (0 : X) ∉ S ∧ GaugeOrth 𝕜 ρ S} := by
-    refine ⟨fun h0 ↦ ?_, gaugeOrth_insert hρ hdisc hS.2 key⟩
+  have hins : insert (x - w₀) S ∈ {S : Set X | (0 : X) ∉ S ∧ IsGaugeOrthogonal 𝕜 ρ S} := by
+    refine ⟨fun h0 ↦ ?_, IsGaugeOrthogonal.insert hρ hdisc hS.2 key⟩
     rcases h0 with h0 | h0
     · exact hx'ne h0.symm
     · exact hS.1 h0
   have hsub : insert (x - w₀) S ⊆ S := hmax.le_of_ge hins (Set.subset_insert _ _)
   have hxS : x - w₀ ∈ Submodule.span 𝕜 S := Submodule.subset_span (hsub (Set.mem_insert _ _))
   have hzero := key (x - w₀) hxS
-  rw [sub_self, gaugeN_zero] at hzero
-  exact absurd (gaugeN_pos hρ hx'ne) (not_lt.2 hzero)
+  rw [sub_self, roundedNorm_zero] at hzero
+  exact absurd (roundedNorm_pos hρ hx'ne) (not_lt.2 hzero)
+
+end Set
 
 end Zorn
 
@@ -289,7 +299,7 @@ theorem exists_tOrthogonal_set_of_norm_mem_zpow [IsUltrametricDist X] {ρ : ℝ}
     ∃ S : Set X, (0 : X) ∉ S ∧ TOrthogonal 𝕜 ρ⁻¹ (fun i : S ↦ (i : X)) ∧
       Dense (Submodule.span 𝕜 S : Set X) := by
   classical
-  obtain ⟨S, h0, hNO, hdense⟩ := exists_gaugeOrth_dense (𝕜 := 𝕜) (X := X) hρ hdisc
+  obtain ⟨S, h0, hNO, hdense⟩ := Set.exists_isGaugeOrthogonal_dense (𝕜 := 𝕜) (X := X) hρ hdisc
   have hρ0 : (0 : ℝ) < ρ := one_pos.trans hρ
   refine ⟨S, h0, ?_, ?_⟩
   · intro l i
@@ -297,24 +307,24 @@ theorem exists_tOrthogonal_set_of_norm_mem_zpow [IsUltrametricDist X] {ρ : ℝ}
       intro y hy
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 (Finsupp.mapDomain_support (Finset.mem_coe.1 hy))
       exact j.2
-    have hcomb : comb 𝕜 (l.mapDomain Subtype.val)
+    have hcomb : Finsupp.linearCombination 𝕜 id (l.mapDomain Subtype.val)
         = Finsupp.linearCombination 𝕜 (fun i : S ↦ (i : X)) l := by
-      rw [comb, Finsupp.linearCombination_mapDomain]
+      rw [Finsupp.linearCombination_mapDomain]
       rfl
     have key := hNO (l.mapDomain Subtype.val) hL (i : X)
     rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective, hcomb] at key
     calc ρ⁻¹ * (‖l i‖ * ‖(i : X)‖) = ρ⁻¹ * ‖l i • (i : X)‖ := by rw [norm_smul]
-      _ ≤ ρ⁻¹ * gaugeN ρ (l i • (i : X)) := by gcongr; exact norm_le_gaugeN hρ _
-      _ ≤ ρ⁻¹ * gaugeN ρ (Finsupp.linearCombination 𝕜 (fun i : S ↦ (i : X)) l) := by gcongr
+      _ ≤ ρ⁻¹ * roundedNorm ρ (l i • (i : X)) := by gcongr; exact norm_le_roundedNorm hρ _
+      _ ≤ ρ⁻¹ * roundedNorm ρ (Finsupp.linearCombination 𝕜 (fun i : S ↦ (i : X)) l) := by gcongr
       _ ≤ ρ⁻¹ * (ρ * ‖Finsupp.linearCombination 𝕜 (fun i : S ↦ (i : X)) l‖) := by
           gcongr
-          exact gaugeN_le_mul hρ _
+          exact roundedNorm_le_mul hρ _
       _ = ‖Finsupp.linearCombination 𝕜 (fun i : S ↦ (i : X)) l‖ := by field_simp
   · intro x
     rw [Metric.mem_closure_iff]
     intro ε hε
     obtain ⟨w, hw, hlt⟩ := hdense x ε hε
-    exact ⟨w, hw, by rw [dist_eq_norm]; exact (norm_le_gaugeN hρ _).trans_lt hlt⟩
+    exact ⟨w, hw, by rw [dist_eq_norm]; exact (norm_le_roundedNorm hρ _).trans_lt hlt⟩
 
 /-- **Serre's theorem.** Over a complete field whose nonzero norms lie in `ρ ^ ℤ`, `1 < ρ`,
 every ultrametric normed space has an unconditional Schauder basis, indexed by a subset of the

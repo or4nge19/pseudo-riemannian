@@ -22,7 +22,8 @@ torsion assumption is made, and the identities hold in every signature.
 * `CovariantDerivative.IsPseudoMetricCompatible.cov_gradient`: `∇ grad f = (H^f)♯`.
 * `CovariantDerivative.IsPseudoMetricCompatible.hessian_eq_inner_cov_gradient`:
   `H^f(u, v) = ⟪∇_u grad f, v⟫`.
-* `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_trace_hessian`: `Δf = tr (H^f)♯`.
+* `CovariantDerivative.IsPseudoMetricCompatible.divergence_gradient_eq_trace_hessian`:
+  `Δf = tr (H^f)♯`.
 
 ## References
 
@@ -64,10 +65,10 @@ theorem hessian_eq_inner_cov_gradient (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
 
 /-- The Laplacian is the metric trace of the Hessian (O'Neill, after Definition 3.50:
 `Δf = C₁₂(H^f)`), the inverse-metric trace of the covariant Hessian. -/
-theorem laplacian_eq_trace_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    cov.laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
+theorem divergence_gradient_eq_trace_hessian (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
+    cov.divergence (gradient I f) x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
         (cov.hessian (trivial I M ℝ) f x)).toLinearMap := by
-  rw [laplacian_apply, hcov.cov_gradient hf]
+  rw [divergence_apply, hcov.cov_gradient hf]
 
 end CovariantDerivative.IsPseudoMetricCompatible

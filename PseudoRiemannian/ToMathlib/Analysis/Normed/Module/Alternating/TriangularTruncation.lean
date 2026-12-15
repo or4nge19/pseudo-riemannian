@@ -97,11 +97,11 @@ theorem triangularTerm_apply (μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦
     ContinuousMultilinearMap.mkPiAlgebra_apply]
 
 /-- Biorthogonality on a tuple: the product of the matching coordinates is one. -/
-private theorem prod_coord_basis_eq_one (i : ι → β) : ∏ k, b.coord (i k) (b (i k)) = 1 := by
+theorem prod_coord_basis_eq_one (i : ι → β) : ∏ k, b.coord (i k) (b (i k)) = 1 := by
   simp
 
 /-- Biorthogonality on two different tuples: some slot contributes a zero factor. -/
-private theorem prod_coord_basis_eq_zero {i j : ι → β} (h : i ≠ j) :
+theorem prod_coord_basis_eq_zero {i j : ι → β} (h : i ≠ j) :
     ∏ k, b.coord (i k) (b (j k)) = 0 := by
   obtain ⟨k, hk⟩ : ∃ k, i k ≠ j k := by
     by_contra! hc

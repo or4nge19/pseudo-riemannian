@@ -112,20 +112,20 @@ example (t : ℝ) : (hyperbola t : V) ∈
     (fun t _ ↦ acceleration_hyperbola t) (Set.mem_univ 0) t (Set.mem_univ t)
 
 /-- **The coordinates are eigenfunctions of the round `S²`**: `Δ_{S²} x₀ = −2 x₀`, the degree-one
-case `ℓ(ℓ + 1) = 2` of `laplacian_eval_coe_of_mem_harmonicSubmodule`. -/
+case `ℓ(ℓ + 1) = 2` of `divergence_gradient_eval_coe_of_mem_harmonicSubmodule`. -/
 theorem laplacian_coord_sphere (x : pseudosphere (EuclideanSpace ℝ (Fin 3)) 1) :
-    (pseudoLeviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1)).laplacian
+    PseudoRiemannian.laplacian (𝓡 2)
         (fun y : pseudosphere (EuclideanSpace ℝ (Fin 3)) 1 ↦ (y : EuclideanSpace ℝ (Fin 3)) 0) x =
       -2 * (x : EuclideanSpace ℝ (Fin 3)) 0 := by
   have hp : (MvPolynomial.X 0 : MvPolynomial (Fin 3) ℝ) ∈
       MvPolynomial.harmonicSubmodule (Fin 3) ℝ 1 := by
     rw [MvPolynomial.harmonicSubmodule_of_lt_two (by norm_num)]
     exact MvPolynomial.isHomogeneous_X ℝ 0
-  have h := laplacian_eval_coe_of_mem_harmonicSubmodule (n := 2)
+  have h := divergence_gradient_eval_coe_of_mem_harmonicSubmodule (n := 2)
     (cov := pseudoLeviCivitaConnection (𝓡 2) (pseudosphere (EuclideanSpace ℝ (Fin 3)) 1))
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hp x
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 2)) hp x
   simp only [MvPolynomial.eval_X] at h
-  rw [h]
+  rw [laplacian, h]
   norm_num
 
 end DeSitterRegression

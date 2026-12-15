@@ -886,7 +886,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
             PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) -
         Manifold.densityIntegral I (fun x ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+            (((cov.divergence (gradient I φ) x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) •
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
@@ -1150,7 +1150,8 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   set ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     (ψ x * (cov.scalarCurvature x - 2 * Λ) + φ x * (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x)) - Λ * φ x * metricTrace (h x)) • vol x
+        cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x))
+          - Λ * φ x * metricTrace (h x)) • vol x
     with hρ'_def
   have hflat0' : (fun y ↦ ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm :
       TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + (0 : ℝ) • h y) = g₀ := funext hflat0
@@ -1212,10 +1213,10 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
   have hh2 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h) := hh
   set Lφ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦ (φ x *
     (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-      cov.laplacian (fun y ↦ metricTrace (h y)) x)) • vol x with hLφ
+      cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) • vol x with hLφ
   set Rφ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
-      cov.laplacian φ x * metricTrace (h x)) • vol x with hRφ
+      cov.divergence (gradient I φ) x * metricTrace (h x)) • vol x with hRφ
   have hLi : Manifold.DensityIntegrable I Lφ :=
     densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity hcov hK hhK hh2 hφ.continuous
   obtain ⟨hRi, hLR⟩ :=
@@ -1225,7 +1226,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_mul_volum
     (ψ x * (cov.scalarCurvature x - 2 * Λ)) • vol x with hQ₁
   set Q₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+      (((cov.divergence (gradient I φ) x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
         cov.hessian (trivial I M ℝ) φ x)) • vol x with hQ₂
   have hQ₁i : Manifold.DensityIntegrable I Q₁ :=
@@ -1287,7 +1288,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
             PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) -
         Manifold.densityIntegral I (fun x ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+            (((cov.divergence (gradient I φ) x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) •
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
@@ -1396,7 +1397,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_mul_volumeDen
           Manifold.volumeDensity (n := k + 1) I (fun y ↦
             PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) -
         Manifold.densityIntegral I (fun x ↦ metricInner (h x) (φ x • cov.einsteinTensor x +
-            (((cov.laplacian φ x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+            (((cov.divergence (gradient I φ) x + Λ * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
               TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) -
               cov.hessian (trivial I M ℝ) φ x)) •
           Manifold.volumeDensity (n := k + 1) I (fun y ↦

@@ -44,8 +44,6 @@ In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
   `densityIntegral_mul_laplacian_sub_mul_volumeDensity` adds a potential term.
 * `densityIntegral_divergence_sharpL_divergenceBilin_mul_volumeDensity_eq_zero`:
   `∫_M div div h dvol_g = 0` for `h` of class `C²` vanishing off a compact set.
-* `laplacian_eq`: all Levi-Civita connections give the same Laplacian where the gradient is
-  differentiable.
 * `eq_zero_of_eq_lieDerivativeMetric`: a divergence-free Lie derivative of a Riemannian metric on
   a compact manifold without boundary vanishes.
 
@@ -127,17 +125,6 @@ variable [I.Boundaryless] [IsManifold I 2 M]
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-omit [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] [T2Space M] [MeasurableSpace E]
-  [BorelSpace E] in
-/-- All Levi-Civita connections give the same Laplacian at a point where the gradient is
-differentiable (`eq_of_isPseudoMetricCompatible_of_torsion_eq_zero`). -/
-theorem laplacian_eq {cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hcov : cov.IsPseudoLeviCivitaConnection)
-    (hcov' : cov'.IsPseudoLeviCivitaConnection) {f : M → ℝ}
-    {x : M} (hf : MDiffAt (T% (gradient I f)) x) : cov.laplacian f x = cov'.laplacian f x := by
-  rw [laplacian_apply, laplacian_apply, eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
-    hcov.isPseudoMetricCompatible hcov'.isPseudoMetricCompatible hcov.torsion hcov'.torsion hf]
-
 omit [I.Boundaryless] in
 /-- `div X dvol_g` is integrable for a Levi-Civita connection and a field `X` of class `C¹`
 vanishing off a compact set: `div X` is continuous (the connection of a `C¹` metric is `C⁰`) and
@@ -165,7 +152,7 @@ omit [I.Boundaryless] in
 theorem densityIntegrable_laplacian_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    Manifold.DensityIntegrable I (fun x ↦ cov.laplacian f x •
+    Manifold.DensityIntegrable I (fun x ↦ cov.divergence (gradient I f) x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
         x) :=
   hcov.densityIntegrable_divergence_mul_volumeDensity hK
@@ -180,7 +167,7 @@ theorem densityIntegral_laplacian_mul_volumeDensity_eq_zero
     (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
     (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    Manifold.densityIntegral I (fun x ↦ cov.laplacian f x •
+    Manifold.densityIntegral I (fun x ↦ cov.divergence (gradient I f) x •
       Manifold.volumeDensity (n := k + 1) I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
         x) = 0 :=
   hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero hK
@@ -203,7 +190,7 @@ theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity
     {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) {f : M → ℝ}
     (hf : ∀ x ∈ K, ContinuousAt f x) :
-    Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.laplacian φ x - f x)) • dvol x) =
+    Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.divergence (gradient I φ) x - f x)) • dvol x) =
       -Manifold.densityIntegral I (fun x ↦
         (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) • dvol x) := by
   have hXK : ∀ x ∉ K, (ψ • gradient I φ) x = 0 := fun x hx ↦ by
@@ -211,9 +198,9 @@ theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity
   have hX : ∀ x ∈ K, CMDiffAt 1 (T% (ψ • gradient I φ)) x := fun x hx ↦
     (hψ x).smul_section ((hφ x hx).gradient (n := 1))
   have hdiv (x : M) (hx : x ∈ K) : cov.divergence (ψ • gradient I φ) x =
-      ψ x * cov.laplacian φ x + pseudoInner ℝ (gradient I φ x) (gradient I ψ x) := by
+      ψ x * cov.divergence (gradient I φ) x + pseudoInner ℝ (gradient I φ x) (gradient I ψ x) := by
     rw [cov.divergence_smul ((hφ x hx).mdifferentiableAt_gradient)
-      ((hψ x).mdifferentiableAt one_ne_zero), laplacian, ← inner_gradient_left,
+      ((hψ x).mdifferentiableAt one_ne_zero), ← inner_gradient_left,
       real_pseudoInner_comm]
   have hc : ∀ x ∈ K, ContinuousAt (fun x ↦ pseudoInner ℝ (gradient I φ x) (gradient I ψ x) +
       f x * ψ x) x := fun x hx ↦
@@ -246,7 +233,7 @@ the points of `K`, `∫ ψ Δφ dvol_g = -∫ ⟪∇φ, ∇ψ⟫ dvol_g`, in eve
 theorem densityIntegral_mul_laplacian_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ ψ : M → ℝ} {K : Set M} (hφ : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hψ : ContMDiff I 𝓘(ℝ) 1 ψ) (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
-    Manifold.densityIntegral I (fun x ↦ (ψ x * cov.laplacian φ x) • dvol x) =
+    Manifold.densityIntegral I (fun x ↦ (ψ x * cov.divergence (gradient I φ) x) • dvol x) =
       -Manifold.densityIntegral I (fun x ↦
         pseudoInner ℝ (gradient I φ x) (gradient I ψ x) • dvol x) := by
   simpa using hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK

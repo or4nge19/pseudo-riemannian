@@ -45,8 +45,8 @@ of `N` in a local isometric chart by the Christoffel symbols of the pulled-back 
 * `PseudoRiemannian.IsIsometricImmersion.hessian_comp`: the Hessian under an isometric
   immersion, `Hess (φ ∘ f)(a, b) = Hess φ (df a, df b) + dφ (II(a, b))`.
 * `PseudoRiemannian.IsIsometricImmersion.shapeTensor_eq_zero_of_finrank_eq`,
-  `hessian_comp_of_finrank_eq`, `laplacian_comp_of_finrank_eq`: a local isometry has no shape
-  tensor, pulls back the Hessian and commutes with the Laplacian.
+  `hessian_comp_of_finrank_eq`, `divergence_gradient_comp_of_finrank_eq`: a local isometry has no
+  shape tensor, pulls back the Hessian and commutes with the Laplacian.
 * `PseudoRiemannian.IsIsometricImmersion.hessian_coord_opens`: the Hessian in a local isometric
   chart, `Hess φ (df u, df w) = D²Φ(u, w) - DΦ(Γ(u, w))` for `φ ∘ f = Φ`.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.mfderiv_apply_eq_of_related`,
@@ -54,11 +54,10 @@ of `N` in a local isometric chart by the Christoffel symbols of the pulled-back 
   under local isometries, `df (∇_X Y) = ∇'_{X'} Y'` for related fields (O'Neill,
   Proposition 3.59, local form), through the Koszul formula.
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.hessian_comp_of_isometry`,
-  `laplacian_comp_of_isometry`: a local isometry at `x` (`PseudoRiemannian.IsLocalIsometryAt`; no
-  global map, no immersion of the whole manifold) pulls back the Hessian and commutes with the
-  Laplacian at `x`; `hessian_comp_partialDiffeomorph`, `laplacian_comp_partialDiffeomorph` on the
-  source of an isometric partial diffeomorphism, which is a local isometry at each point of its
-  source (`PartialDiffeomorph.isLocalIsometryAt`).
+  `divergence_gradient_comp_of_isometry`: a local isometry at `x` pulls back the Hessian and
+  commutes with the Laplacian at `x`. The corresponding identities on the source of an isometric
+  partial diffeomorphism are `hessian_comp_partialDiffeomorph` and
+  `divergence_gradient_comp_partialDiffeomorph`.
 
 ## References
 
@@ -268,13 +267,13 @@ theorem hessian_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
 /-- A local isometry commutes with the Laplacian: `Δ (φ ∘ ι) = (Δ φ) ∘ ι` when
 `dim M = dim N`, in every signature (the d'Alembertian `□` in Lorentzian signature): the metric
 traces of `Hess (φ ∘ ι) = ι^* Hess φ` and `Hess φ` agree (`metricTrace_eq_of_isometry`). -/
-theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
+theorem divergence_gradient_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
     (hdim : finrank ℝ E = finrank ℝ E') (hcovN : covN.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (ι x)) :
-    cov.laplacian (φ ∘ ι) x = covN.laplacian φ (ι x) := by
-  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian
+    cov.divergence (gradient I (φ ∘ ι)) x = covN.divergence (gradient J φ) (ι x) := by
+  rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian
     (hφ.comp x (h.contMDiffAt x (by simp))),
-    hcovN.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
+    hcovN.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hφ]
   exact metricTrace_eq_of_isometry (mfderiv I J ι x).toLinearMap (h.inner_mfderiv x)
     ((LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim
       (f := (mfderiv I J ι x).toLinearMap)).mp (h.injective x))
@@ -501,13 +500,13 @@ theorem hessian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
 /-- A local isometry commutes with the Laplacian: for a `C²` local isometry `f` at `x`,
 `Δ (φ ∘ f) = (Δ φ) ∘ f` at `x`, in every signature (`□` in Lorentzian signature): the metric traces
 of `Hess (φ ∘ f) = f^* Hess φ` (`hessian_comp_of_isometry`) and `Hess φ` agree. -/
-theorem laplacian_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
+theorem divergence_gradient_comp_of_isometry (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) (hf : IsLocalIsometryAt I J n f x) (hn : 2 ≤ n)
     {φ : N → ℝ} (hφ : CMDiffAt 2 φ (f x)) :
-    cov.laplacian (φ ∘ f) x = covN.laplacian φ (f x) := by
-  rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian
+    cov.divergence (gradient I (φ ∘ f)) x = covN.divergence (gradient J φ) (f x) := by
+  rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian
       (hφ.comp x (hf.contMDiffAt.of_le hn)),
-    hcovN.isPseudoMetricCompatible.laplacian_eq_trace_hessian hφ]
+    hcovN.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hφ]
   exact metricTrace_eq_of_isometry (mfderiv I J f x).toLinearMap hf.isIsometricAt
     hf.isInvertible_mfderiv.surjective
     (h := covN.hessian (trivial J N ℝ) φ (f x)) (k := cov.hessian (trivial I M ℝ) (φ ∘ f) x)
@@ -527,13 +526,13 @@ theorem hessian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection
     (Ψ.isLocalIsometryAt (lt_of_lt_of_le (by norm_num) hn).ne' hΨ hx) hn hφ a b
 
 /-- An isometric partial diffeomorphism commutes with the Laplacian on its source
-(`laplacian_comp_of_isometry`). -/
-theorem laplacian_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection)
+(`divergence_gradient_comp_of_isometry`). -/
+theorem divergence_gradient_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection) {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
     (hΨ : ∀ y ∈ Ψ.source, IsIsometricAt I J Ψ y)
     (hx : x ∈ Ψ.source) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (Ψ x)) :
-    cov.laplacian (φ ∘ Ψ) x = covN.laplacian φ (Ψ x) :=
-  laplacian_comp_of_isometry hcov hcovN
+    cov.divergence (gradient I (φ ∘ Ψ)) x = covN.divergence (gradient J φ) (Ψ x) :=
+  divergence_gradient_comp_of_isometry hcov hcovN
     (Ψ.isLocalIsometryAt (lt_of_lt_of_le (by norm_num) hn).ne' hΨ hx) hn hφ
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection

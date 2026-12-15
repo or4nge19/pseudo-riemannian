@@ -102,7 +102,7 @@ local notation "dvol" => Manifold.volumeDensity (n := 1 + 1) I
 
 /-- Independent scalar and symmetric tensor tests recover the two JT field equations.
 The order of the tensor tests can be chosen independently of the C² dilaton. -/
-private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCivitaConnection)
+public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCivitaConnection)
     {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hcurv : Continuous cov.scalarCurvature)
     {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
     (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
@@ -177,8 +177,8 @@ private theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCi
   have : IsManifold I (0 + 1 + 1) M := by norm_num; infer_instance
   have hD : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0
       (TB% fun x ↦ dilatonOperator cov 1 φ x) := by
-    have hL : ContMDiff I 𝓘(ℝ) 0 (fun x ↦ cov.laplacian φ x + 1 * φ x) :=
-      (cov.contMDiff_laplacian hφ0).add (contMDiff_const.mul (hφ.of_le (by norm_num)))
+    have hL : ContMDiff I 𝓘(ℝ) 0 (fun x ↦ cov.divergence (gradient I φ) x + 1 * φ x) :=
+      (cov.contMDiff_divergence_gradient hφ0).add (contMDiff_const.mul (hφ.of_le (by norm_num)))
     have hH := cov.contMDiff_hessian_trivial (n := 0) (by simp) hφ0
     exact (hL.smul_section (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M →
       Type _))).sub_section
@@ -264,7 +264,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
     hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+      (((cov.divergence (gradient I φ) x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
@@ -315,7 +315,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
     hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+      (((cov.divergence (gradient I φ) x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
@@ -565,7 +565,7 @@ theorem hasDerivAt_densityIntegral_add_mul_mul_scalarCurvature_sub_two_mul_volum
     hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+      (((cov.divergence (gradient I φ) x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
@@ -614,7 +614,7 @@ theorem hasDerivAt_densityIntegral_sub_add_mul_mul_scalarCurvature_sub_two_mul_v
     hcov.isPseudoMetricCompatible.einsteinTensor_eq_zero_of_finrank_eq_two
       (Fact.out : finrank ℝ E = 1 + 1) x
   have e (x : M) : metricInner (h x) (φ x • cov.einsteinTensor x +
-      (((cov.laplacian φ x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
+      (((cov.divergence (gradient I φ) x + 1 * φ x) • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) - cov.hessian (trivial I M ℝ) φ x)) =
       metricInner (h x) (dilatonOperator cov 1 φ x) := by
     rw [metricInner_add_right, metricInner_smul_right, hG0 x]
@@ -1211,22 +1211,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [T2Space M] in
 /-- The dilaton operator of an open submanifold is that of `M`: `D_U (φ|_U) = D_M φ` at
 points of `U` where `φ` is `C²`, for Levi-Civita connections of `U` and `M`
-(`IsPseudoLeviCivitaConnection.laplacian_restrict`, `hessian_restrict`). -/
+(`IsPseudoLeviCivitaConnection.divergence_gradient_restrict`, `hessian_restrict`). -/
 theorem dilatonOperator_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
     (hcov : cov.IsPseudoLeviCivitaConnection) {Λ : ℝ} {φ : M → ℝ} {x : U}
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (a b : TangentSpace I x) :
     dilatonOperator covU Λ (φ ∘ Subtype.val) x a b = dilatonOperator cov Λ φ x a b := by
   have hU : dilatonOperator covU Λ (φ ∘ Subtype.val) x a b =
-      (covU.laplacian (φ ∘ Subtype.val) x + Λ * φ x) * pseudoInner ℝ a b -
+      (covU.divergence (gradient I (φ ∘ Subtype.val)) x + Λ * φ x) * pseudoInner ℝ a b -
         covU.hessian (trivial I U ℝ) (φ ∘ Subtype.val) x a b := by
     simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul,
       PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ), Function.comp_apply]
   have hM (a' b' : TangentSpace I (x : M)) : dilatonOperator cov Λ φ x a' b' =
-      (cov.laplacian φ x + Λ * φ x) * pseudoInner ℝ a' b' -
+      (cov.divergence (gradient I φ) x + Λ * φ x) * pseudoInner ℝ a' b' -
         cov.hessian (trivial I M ℝ) φ x a' b' := by
     simp only [dilatonOperator, sub_apply, smul_apply, smul_eq_mul,
       PseudoInnerProductSpace.pseudoInnerSL_apply (𝕜 := ℝ)]
-  rw [hU, hM a b, IsPseudoLeviCivitaConnection.laplacian_restrict hcovU hcov hφ,
+  rw [hU, hM a b, IsPseudoLeviCivitaConnection.divergence_gradient_restrict hcovU hcov hφ,
     IsPseudoLeviCivitaConnection.hessian_restrict hcovU hcov hφ a b]
   rfl
 

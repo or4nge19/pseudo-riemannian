@@ -173,7 +173,7 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
 theorem einsteinTensor_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
     cov.einsteinTensor x (inrT IB IF x v) (inrT IB IF x w) =
       covF.ricci x.2 v w - pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) *
-        (covB.laplacian f x.1 / f x.1 + (finrank ℝ EF - 1) *
+        (laplacian IB f x.1 / f x.1 + (finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 +
           cov.scalarCurvature x / 2) := by
   rw [einsteinTensor_apply, hW.ricci_inrT_inrT hcov hcovB hcovF hf]
@@ -187,7 +187,7 @@ theorem einsteinTensor_inrT_inrT_of_ricci_eq (hf : CMDiffAt 2 f x.1) {lam : ℝ}
     (hRicF : covF.ricci x.2 = lam • PseudoInnerProductSpace.pseudoInnerSL)
     (v w : TangentSpace IF x.2) :
     cov.einsteinTensor x (inrT IB IF x v) (inrT IB IF x w) =
-      (lam / f x.1 ^ 2 - (covB.laplacian f x.1 / f x.1 + (finrank ℝ EF - 1) *
+      (lam / f x.1 ^ 2 - (laplacian IB f x.1 / f x.1 + (finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) -
           cov.scalarCurvature x / 2) * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) := by
   have hf0 := hW.ne_zero x.1
@@ -223,7 +223,8 @@ theorem scalarCurvature_eq_of_finrank_eq_one (hf : CMDiffAt 2 f x.1) :
   have hf0 := hW.ne_zero x.1
   rw [hW.scalarCurvature_eq hcov hcovB hcovF hf, scalarCurvature_eq_zero_of_finrank_eq_one hB,
     covF.scalarCurvature_eq_mul_finrank hRicF,
-    hcovB.isPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
+    ← hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient,
+    hcovB.isPseudoMetricCompatible.divergence_gradient_eq_of_finrank_eq_one hB hf ht0,
     inner_gradient_self_of_finrank_eq_one hB f ht0]
   field_simp
   ring
@@ -259,7 +260,8 @@ theorem einsteinTensor_inrT_inrT_of_finrank_eq_one (hf : CMDiffAt 2 f x.1)
   have hf0 := hW.ne_zero x.1
   rw [hW.einsteinTensor_inrT_inrT_of_ricci_eq hcov hcovB hcovF hf hRicF,
     hW.scalarCurvature_eq_of_finrank_eq_one hcov hcovB hcovF hB hRicF ht hf,
-    hcovB.isPseudoMetricCompatible.laplacian_eq_of_finrank_eq_one hB hf ht0,
+    ← hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient,
+    hcovB.isPseudoMetricCompatible.divergence_gradient_eq_of_finrank_eq_one hB hf ht0,
     inner_gradient_self_of_finrank_eq_one hB f ht0]
   field_simp
   ring
@@ -421,12 +423,12 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
         TangentSpace (IB.prod IF) x →L[ℝ] TangentSpace (IB.prod IF) x →L[ℝ] ℝ) = 0 ↔
       (covB.hessian (trivial IB B ℝ) f x.1 :
           TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
-        (covB.laplacian f x.1 / 2) • PseudoInnerProductSpace.pseudoInnerSL ∧
-      covB.laplacian f x.1 = (lam - (finrank ℝ EF - 1) *
+        (laplacian IB f x.1 / 2) • PseudoInnerProductSpace.pseudoInnerSL ∧
+      laplacian IB f x.1 = (lam - (finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
         2 * Λ * f x.1 / finrank ℝ EF ∧
       (2 - finrank ℝ EF) * lam / (2 * f x.1 ^ 2) +
-          (finrank ℝ EF - 1) * covB.laplacian f x.1 / f x.1 +
+          (finrank ℝ EF - 1) * laplacian IB f x.1 / f x.1 +
           (finrank ℝ EF - 1) * (finrank ℝ EF - 2) *
             pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / (2 * f x.1 ^ 2) -
           covB.scalarCurvature x.1 / 2 + Λ = 0 := by
@@ -447,9 +449,10 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
   -- the trace of a multiple of the metric on the two-dimensional base
   have htr : ∀ k : ℝ, (covB.hessian (trivial IB B ℝ) f x.1 :
       TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
-        k • PseudoInnerProductSpace.pseudoInnerSL → covB.laplacian f x.1 = 2 * k := by
+        k • PseudoInnerProductSpace.pseudoInnerSL → laplacian IB f x.1 = 2 * k := by
     intro k hk
-    rw [hcovB.isPseudoMetricCompatible.laplacian_eq_trace_hessian hf]
+    rw [← hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient,
+      hcovB.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hf]
     change PseudoInnerProductSpace.metricTrace (covB.hessian (trivial IB B ℝ) f x.1 :
       TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) = _
     rw [hk, PseudoInnerProductSpace.metricTrace_smul,
@@ -471,7 +474,7 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
       cov.einsteinTensor x (inrT IB IF x v) (inrT IB IF x w) +
           Λ * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) =
         ((2 - finrank ℝ EF) * lam / (2 * f x.1 ^ 2) +
-          (finrank ℝ EF - 1) * covB.laplacian f x.1 / f x.1 +
+          (finrank ℝ EF - 1) * laplacian IB f x.1 / f x.1 +
           (finrank ℝ EF - 1) * (finrank ℝ EF - 2) *
             pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / (2 * f x.1 ^ 2) -
           covB.scalarCurvature x.1 / 2 + Λ) * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) := by
@@ -501,7 +504,7 @@ theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f
       linear_combination -hab
     have hbox := htr k hHk
     refine ⟨by rw [hHk, hbox]; congr 1; ring, ?_, ?_⟩
-    · have e : 2 * k = 2 * covB.laplacian f x.1 - ((lam - (finrank ℝ EF - 1) *
+    · have e : 2 * k = 2 * laplacian IB f x.1 - ((lam - (finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
             2 * Λ * f x.1 / finrank ℝ EF) := by
         rw [hk, hscal]

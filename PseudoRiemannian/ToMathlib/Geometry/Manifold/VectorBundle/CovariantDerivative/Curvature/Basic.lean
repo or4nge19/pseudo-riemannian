@@ -64,7 +64,7 @@ makes it a tensor, `CovariantDerivative.curvatureTensor`.
   the round unit `n`-sphere has `K = 1` and `scal = n (n - 1)`
   (`PseudoRiemannian.hasConstantCurvature_pseudoLeviCivitaConnection_sphere`,
   `PseudoRiemannian.scalarCurvature_pseudoLeviCivitaConnection_sphere`).
-* The Laplacian is `Δf = div (grad f)` (`CovariantDerivative.laplacian`, from
+* The Laplacian is `Δf = div (grad f)` (`PseudoRiemannian.laplacian`, from
   `CovariantDerivative.divergence` and `PseudoRiemannian.gradient`), O'Neill's Definition 3.50.
   The geometer's Laplacian is its negative.
 * A Lorentzian metric has coindex `1`: signature `(+, -, …, -)`, "mostly minus"

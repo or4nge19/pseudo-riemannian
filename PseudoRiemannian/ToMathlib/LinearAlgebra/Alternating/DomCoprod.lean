@@ -289,7 +289,9 @@ theorem compl_map_succEmb (s : Finset (Fin n)) :
   | zero => simp [Fin.succEmb]
   | succ k => simp [Fin.succ_ne_zero, Fin.succEmb]
 
-private theorem strictMono_cons_zero_succ_comp {k : ℕ} {f : Fin k → Fin n} (hf : StrictMono f) :
+/-- Prepending zero to the successors of a strictly increasing tuple preserves strict
+monotonicity. -/
+theorem _root_.StrictMono.fin_cons_zero_succ {k : ℕ} {f : Fin k → Fin n} (hf : StrictMono f) :
     StrictMono (Fin.cons (0 : Fin (n + 1)) (Fin.succ ∘ f) : Fin (k + 1) → Fin (n + 1)) := by
   intro i j hij
   induction j using Fin.cases with
@@ -320,7 +322,7 @@ theorem orderEmbOfFin_insert_zero_map_succEmb (s : Finset (Fin n)) (ha : s.card 
       | succ k =>
         rw [Fin.cons_succ]
         exact mem_insert_of_mem (mem_map_of_mem _ (orderEmbOfFin_mem s ha k)))
-    (strictMono_cons_zero_succ_comp (s.orderEmbOfFin ha).strictMono)).symm
+    ((s.orderEmbOfFin ha).strictMono.fin_cons_zero_succ)).symm
 
 theorem orderEmbOfFin_compl_insert_zero_map_succEmb (s : Finset (Fin n)) (hb : sᶜ.card = b)
     (h₁ : ((insert 0 (s.map (Fin.succEmb n)))ᶜ).card = b) :
@@ -344,7 +346,7 @@ theorem orderEmbOfFin_compl_map_succEmb (s : Finset (Fin n)) (hb : sᶜ.card = b
       | succ k =>
         rw [Fin.cons_succ]
         exact mem_insert_of_mem (mem_map_of_mem _ (orderEmbOfFin_mem _ hb k)))
-    (strictMono_cons_zero_succ_comp ((sᶜ).orderEmbOfFin hb).strictMono)).symm
+    (((sᶜ).orderEmbOfFin hb).strictMono.fin_cons_zero_succ)).symm
 
 section ConsComp
 
@@ -479,19 +481,23 @@ theorem sign_shufflePerm_map_succEmb (s : Finset (Fin n)) (ha : s.card = a) (hab
   rw [shufflePerm_map_succEmb s ha hab h₁ h₂, map_mul, Equiv.Perm.decomposeFin.symm_sign,
     ite_eq_left rfl, one_mul, Fin.sign_cycleRange, mul_comm]
 
-private theorem shufflePerm_congr {s t : Finset (Fin n)} (hst : s = t)
+/-- Equal subsets define the same shuffle, independently of the cardinality proofs. -/
+theorem shufflePerm_congr {s t : Finset (Fin n)} (hst : s = t)
     (hs : s.card = a) (ht : t.card = a) (hab : a + b = n) :
     s.shufflePerm hs hab = t.shufflePerm ht hab := by
   subst hst
   rfl
 
-private theorem coe_orderEmbOfFin_congr {k : ℕ} {s t : Finset (Fin n)} (hst : s = t)
+/-- The increasing enumerations of equal subsets agree as functions on `Fin k`. -/
+theorem coe_orderEmbOfFin_congr {k : ℕ} {s t : Finset (Fin n)} (hst : s = t)
     (hs : s.card = k) (ht : t.card = k) :
     ⇑(s.orderEmbOfFin hs) = ⇑(t.orderEmbOfFin ht) := by
   subst hst
   rfl
 
-private theorem sign_shufflePerm_mul_sign_compl : ∀ (n a b : ℕ) (s : Finset (Fin n))
+/-- The signs of the shuffles of a subset and its complement multiply to the sign of
+the block swap. -/
+theorem sign_shufflePerm_mul_sign_compl : ∀ (n a b : ℕ) (s : Finset (Fin n))
     (ha : s.card = a) (hab : a + b = n) (hb : sᶜ.card = b) (h₂ : b + a = n),
     Equiv.Perm.sign (s.shufflePerm ha hab) * Equiv.Perm.sign (sᶜ.shufflePerm hb h₂) =
       (-1) ^ (a * b) := by
@@ -761,8 +767,9 @@ section Wedge
 variable {R : Type*} [CommSemiring R] {M N₁ N₂ N₃ : Type*} [AddCommMonoid M] [Module R M]
   [AddCommGroup N₁] [Module R N₁] [AddCommGroup N₂] [Module R N₂]
 
--- Composing two degree identifications, so that a doubly reindexed product is one atom.
-private theorem finCongr_trans' {p q d : ℕ} (h₁ : p = q) (h₂ : q = d) :
+/-- Transport along two equalities of finite cardinalities agrees with transport
+along their composite. -/
+theorem _root_.finCongr_trans {p q d : ℕ} (h₁ : p = q) (h₂ : q = d) :
     (finCongr h₁).trans (finCongr h₂) = finCongr (h₁.trans h₂) :=
   Equiv.ext fun _ => Fin.ext rfl
 
@@ -1093,7 +1100,7 @@ theorem wedgeₗ_assoc (B₁₂ : N₁ →ₗ[R] N₂ →ₗ[R] N₁₂) (B₁�
     rw [IH (a + (b + 1) + (c + 1)) (by omega) (curryLeft f x) g h rfl,
       IH (a + 1 + b + (c + 1)) (by omega) f (curryLeft g x) h rfl,
       IH (a + 1 + (b + 1) + c) (by omega) f g (curryLeft h x) rfl]
-    simp only [← domDomCongr_trans, finCongr_trans', Nat.add_eq, pow_succ, pow_add]
+    simp only [← domDomCongr_trans, finCongr_trans, Nat.add_eq, pow_succ, pow_add]
     module
 
 end Assoc
@@ -1201,7 +1208,7 @@ theorem alternatizeUncurryFin_wedgeₗ_left (A : M →ₗ[R] M [⋀^Fin a]→ₗ
       rw [hfam, ihb, curryLeft_domDomCongr_finCongr,
         curryLeft_wedgeₗ B (alternatizeUncurryFin A) g x,
         curryLeft_alternatizeUncurryFin_fin_zero, domDomCongr_add, domDomCongr_smul,
-        ← domDomCongr_trans, finCongr_trans']
+        ← domDomCongr_trans, finCongr_trans]
       have hX : ∀ (p : 0 + (b + 1) = 0 + (b + 1)),
           (wedgeₗ B (A x) g).domDomCongr (finCongr p) = wedgeₗ B (A x) g :=
         fun p => rfl
@@ -1232,8 +1239,8 @@ theorem alternatizeUncurryFin_wedgeₗ_left (A : M →ₗ[R] M [⋀^Fin a]→ₗ
         alternatizeUncurryFin_domDomCongrₗ_finCongr_comp (by omega) hpa, iha, ihb,
         curryLeft_domDomCongr_finCongr, curryLeft_wedgeₗ B (alternatizeUncurryFin A) g x,
         curryLeft_alternatizeUncurryFin A x, LinearMap.map_sub₂ (wedgeₗ B), domDomCongr_add,
-        domDomCongr_smul, ← domDomCongr_trans, finCongr_trans', ← domDomCongr_trans,
-        finCongr_trans', hsub]
+        domDomCongr_smul, ← domDomCongr_trans, finCongr_trans, ← domDomCongr_trans,
+        finCongr_trans, hsub]
       have e₁ : ∀ (p : (a + 1) + (b + 1) = (a + 1) + b + 1),
           domDomCongr (finCongr p)
               (wedgeₗ B (alternatizeUncurryFin (curryLeftLinearMap.flip x ∘ₗ A)) g) =

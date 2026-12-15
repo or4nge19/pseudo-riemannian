@@ -81,7 +81,8 @@ theorem satisfiesEinstein_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : 
       ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ) 2 (fun _ : V ↦ (0 : ℝ)) x ∧
       DifferentiableAt ℝ (id : ℝ → ℝ) ((fun _ : V ↦ (0 : ℝ)) x) ∧
       mvfderiv 𝓘(ℝ, V) (fun _ : V ↦ (0 : ℝ)) x = 0 ∧
-      (trivialTangent ℝ V).laplacian (fun _ ↦ (0 : ℝ)) x ≠ deriv id ((fun _ : V ↦ (0 : ℝ)) x) := by
+      (trivialTangent ℝ V).divergence (gradient 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ))) x ≠
+        deriv id ((fun _ : V ↦ (0 : ℝ)) x) := by
   refine ⟨isPseudoLeviCivitaConnection_trivialTangent, ?_, contMDiffAt_const, differentiableAt_id,
     mvfderiv_const 0, by simp⟩
   intro y
@@ -95,13 +96,13 @@ flat metric solves `G = κ T` for `φ ≡ 0`, `V(φ) = φ`, at every coupling, a
 Levi-Civita connection at every point. -/
 theorem satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : V) :
     SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
-      (pseudoLeviCivitaConnection 𝓘(ℝ, V) V).laplacian (fun _ ↦ (0 : ℝ)) x ≠
+      laplacian 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x ≠
         deriv id ((fun _ : V ↦ (0 : ℝ)) x) :=
   ⟨satisfiesEinstein_iff.2 fun y ↦ by
     rw [← isPseudoLeviCivitaConnection_trivialTangent.einsteinTensor_eq,
       (satisfiesEinstein_scalarFieldStress_and_not_kleinGordon κ x).2.1 y]
     ext u v
-    simp, by simp⟩
+    simp, by simp [laplacian]⟩
 
 /-- **The Einstein–scalar system is strictly stronger than Einstein's equation with a scalar
 source**: the flat metric with `φ ≡ 0`, `V(φ) = φ` solves the latter at every coupling and is not a
@@ -176,17 +177,17 @@ coupling; it is not a solution. -/
 theorem step_not_isEinsteinScalarSolution (κ : ℝ) :
     ¬ ContinuousAt step 0 ∧
       SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 κ (scalarFieldStress 𝓘(ℝ, ℝ) step fun _ ↦ 0) ∧
-      (∀ x, (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian step x =
+      (∀ x, laplacian 𝓘(ℝ, ℝ) step x =
         deriv (fun _ : ℝ ↦ (0 : ℝ)) (step x)) ∧
       ¬ IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ 0 κ step fun _ ↦ 0 := by
   refine ⟨not_continuousAt_step, ?_, fun x ↦ ?_, fun h ↦
     not_continuousAt_step ((h.2 0).1.continuousAt)⟩
   · rw [scalarFieldStress_step, satisfiesEinstein_scalarFieldStress_const_iff]
     simpa using satisfiesEinstein_line
-  · have hl : (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian step =
-        (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) := by
+  · have hl : laplacian 𝓘(ℝ, ℝ) step =
+        laplacian 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) := by
       simp only [laplacian, gradient_step]
-    rw [hl, laplacian_const]
+    rw [hl, laplacian, divergence_gradient_const]
     simp
 
 /-- **The true derivative in `IsEinsteinScalarSolution` is forced**: on the flat line, `φ ≡ 0`
@@ -195,10 +196,10 @@ with the potential `V = |·|` satisfies Einstein's equation with its stress tens
 solution. -/
 theorem abs_not_isEinsteinScalarSolution (κ : ℝ) :
     SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 κ (scalarFieldStress 𝓘(ℝ, ℝ) (fun _ ↦ 0) fun t ↦ |t|) ∧
-      (∀ x, (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) x =
+      (∀ x, laplacian 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x =
         deriv (fun t : ℝ ↦ |t|) 0) ∧
       ¬ IsEinsteinScalarSolution 𝓘(ℝ, ℝ) ℝ 0 κ (fun _ ↦ 0) fun t ↦ |t| := by
-  refine ⟨?_, fun x ↦ by rw [laplacian_const, deriv_abs_zero]; rfl, fun h ↦
+  refine ⟨?_, fun x ↦ by rw [laplacian, divergence_gradient_const, deriv_abs_zero]; rfl, fun h ↦
     not_differentiableAt_abs_zero (h.2 0).2.differentiableAt⟩
   rw [satisfiesEinstein_scalarFieldStress_const_iff]
   simpa using satisfiesEinstein_line
@@ -277,7 +278,7 @@ theorem action_stationary_einsteinScalar_zero_coupling [MeasurableSpace V] [Bore
     fun h ↦ ?_⟩
   · rw [scalarFieldStress_zero_id]
     exact satisfiesEinstein_vectorSpace V 0
-  · simpa using (h.2 0).2.deriv
+  · simpa [laplacian] using (h.2 0).2.deriv
 
 end Action
 
@@ -314,11 +315,10 @@ theorem trivialTangent_unit_line (x : ℝ) :
   rfl
 
 theorem laplacian_id_line (x : ℝ) :
-    (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (id : ℝ → ℝ) x = 0 := by
-  rw [← isPseudoLeviCivitaConnection_trivialTangent.laplacian_eq
-    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ))
+    laplacian 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x = 0 := by
+  rw [← isPseudoLeviCivitaConnection_trivialTangent.divergence_gradient_eq_laplacian
     (((contMDiff_id (I := 𝓘(ℝ, ℝ)) (n := 2)).gradient (n := 1) x).mdifferentiableAt
-      one_ne_zero), laplacian_apply, funext gradient_id_line, trivialTangent_unit_line]
+      one_ne_zero), divergence_apply, funext gradient_id_line, trivialTangent_unit_line]
   simp
 
 theorem scalarFieldStress_id_line :
@@ -360,10 +360,10 @@ theorem hasDerivAt_scalarFieldAction_id_line {ψ : ℝ → ℝ} (hψ : ContMDiff
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
               (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ)
                 (E := TangentSpace 𝓘(ℝ, ℝ) y)) x)) 0 0 :=
-  ((isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
-    𝓘(ℝ, ℝ)).forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 0) le_rfl (by norm_num)
+  (IsPseudoLeviCivitaConnection.forall_hasDerivAt_scalarFieldAction_add_smul_iff
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection 𝓘(ℝ, ℝ)) (k := 0) le_rfl (by norm_num)
       contMDiff_id (contDiff_const (c := (0 : ℝ)))).2
-    (fun x ↦ by rw [laplacian_id_line, deriv_const]) ψ K hψ hK hψK
+    (fun x ↦ by rw [deriv_const]; exact laplacian_id_line x) ψ K hψ hK hψK
 
 section Falsifiers
 
@@ -383,7 +383,7 @@ fundamental lemma then `1 = 0`. -/
 theorem green_without_compact_support_false
     (H : ∀ ψ : ℝ → ℝ, ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ →
       Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x ↦
-        (ψ x * (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (id : ℝ → ℝ) x) •
+        (ψ x * laplacian 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x) •
           Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
             (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x) =
         -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x ↦
@@ -425,7 +425,7 @@ theorem green_deleted_false
     (Hgen : ∀ {cov : CovariantDerivative 𝓘(ℝ, ℝ) ℝ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _)},
       cov.IsPseudoLeviCivitaConnection → ∀ {φ ψ : ℝ → ℝ}, ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 2 φ →
       ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) 1 ψ →
-      Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x ↦ (ψ x * cov.laplacian φ x) •
+      Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x ↦ (ψ x * cov.divergence (gradient 𝓘(ℝ, ℝ) φ) x) •
           Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
             (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x) =
         -Manifold.densityIntegral 𝓘(ℝ, ℝ) (fun x ↦
@@ -461,14 +461,14 @@ theorem kleinGordon_readout_omega_false
             (gradient 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x) + id ((fun _ : ℝ ↦ (0 : ℝ)) x)) •
             Manifold.volumeDensity (n := 0 + 1) 𝓘(ℝ, ℝ)
               (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace 𝓘(ℝ, ℝ) y)) x)) 0 0) ↔
-      ∀ x, (pseudoLeviCivitaConnection 𝓘(ℝ, ℝ) ℝ).laplacian (fun _ : ℝ ↦ (0 : ℝ)) x =
+      ∀ x, laplacian 𝓘(ℝ, ℝ) (fun _ : ℝ ↦ (0 : ℝ)) x =
         deriv id ((fun _ : ℝ ↦ (0 : ℝ)) x)) :
     False := by
   have h := H.1 fun ψ K hψ hK hψK ↦ by
     obtain rfl := eq_zero_of_contMDiff_omega hψ hK hψK
     simp only [smul_zero, add_zero, sub_self]
     exact hasDerivAt_const _ _
-  simpa using h 0
+  simpa [laplacian] using h 0
 
 end Falsifiers
 

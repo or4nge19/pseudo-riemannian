@@ -64,7 +64,7 @@ Lorentzian in the sense of `PseudoRiemannian.IsLorentzian`, coindex one, enters 
 (`PseudoRiemannian.negMetric`). No statement assumes the index: every identity holds for any
 nondegenerate metric and any field `U` with `⟪U, U⟫ = -1`.
 `CovariantDerivative.divergenceBilin` contracts the derivative with the second slot, and
-`□ = CovariantDerivative.laplacian` is `div grad` (O'Neill, Definition 3.50), the d'Alembertian
+`□ = PseudoRiemannian.laplacian` is `div grad` (O'Neill, Definition 3.50), the d'Alembertian
 of a Lorentzian metric.
 
 ## Implementation notes
@@ -338,7 +338,7 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
     (hcov : cov.IsPseudoMetricCompatible)
     (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x =
-      (cov.laplacian φ x - deriv V (φ x)) • mvfderiv I φ x := by
+      (cov.divergence (gradient I φ) x - deriv V (φ x)) • mvfderiv I φ x := by
   have hgrad := hφ.mdifferentiableAt_gradient
   have hdφ : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (mvfderiv I φ y)) x :=
@@ -392,14 +392,13 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
     simp
   rw [hdf, h2, hV2, hda, hd2,
     real_pseudoInner_comm (cov (gradient I φ) x v) (gradient I φ x), hsymm,
-    inner_gradient_left, smul_apply, smul_eq_mul,
-    show cov.divergence (gradient I φ) x = cov.laplacian φ x from rfl]
+    inner_gradient_left, smul_apply, smul_eq_mul]
   ring
 
 /-- The Klein–Gordon equation conserves a scalar field: `□φ = V'(φ)` gives `div T = 0`. -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
     (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
-    (hV : DifferentiableAt ℝ V (φ x)) (hKG : cov.laplacian φ x = deriv V (φ x)) :
+    (hV : DifferentiableAt ℝ V (φ x)) (hKG : cov.divergence (gradient I φ) x = deriv V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, hKG, sub_self, zero_smul]
 
@@ -410,7 +409,7 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
     (hV : DifferentiableAt ℝ V (φ x)) (hdφ : mvfderiv I φ x ≠ 0) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 ↔
-      cov.laplacian φ x = deriv V (φ x) := by
+      cov.divergence (gradient I φ) x = deriv V (φ x) := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, smul_eq_zero, sub_eq_zero,
     or_iff_left hdφ]
 
@@ -475,7 +474,7 @@ satisfies every other hypothesis, at every nonzero coupling, and `□φ = 0 ≠ 
 theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
     (h : SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
-    (hdφ : mvfderiv I φ x ≠ 0) : (pseudoLeviCivitaConnection I M).laplacian φ x = deriv V (φ x) :=
+    (hdφ : mvfderiv I φ x ≠ 0) : laplacian I φ x = deriv V (φ x) :=
   (IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
     (torsion_pseudoLeviCivitaConnection_eq_zero I) hφ hV hdφ).1 (h.divergenceBilin_eq_zero hκ x)

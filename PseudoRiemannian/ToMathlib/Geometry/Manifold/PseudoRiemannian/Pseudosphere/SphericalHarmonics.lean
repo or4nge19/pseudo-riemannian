@@ -14,12 +14,13 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.SphericalHar
 
 The round sphere of a Euclidean space `EuclideanSpace ℝ ι` is the pseudosphere
 `pseudosphere (EuclideanSpace ℝ ι) 1`, with the metric induced by its inclusion and any
-Levi-Civita connection. Its Laplace–Beltrami operator is `CovariantDerivative.laplacian`, the
+Levi-Civita connection. Its Laplace–Beltrami operator is `PseudoRiemannian.laplacian`, the
 metric trace of the covariant Hessian. On the restriction of a harmonic homogeneous polynomial `p`
 of degree `ℓ` in `card ι = n + 1` variables it is multiplication by `−ℓ (ℓ + n − 1)`
-(`PseudoRiemannian.laplacian_eval_coe_of_mem_harmonicSubmodule`): on a quadric
-`Δ (f ∘ ι) = tr D²f − D²f(ι, ι) − n Df(ι)` (`IsQuadricImmersion.laplacian_comp`, `c = 1`), and for
-`p` the trace is the Euclidean Laplacian `Δ p = 0` while Euler's identities give
+(`PseudoRiemannian.divergence_gradient_eval_coe_of_mem_harmonicSubmodule`): on a quadric
+`Δ (f ∘ ι) = tr D²f − D²f(ι, ι) − n Df(ι)`
+(`IsQuadricImmersion.divergence_gradient_comp`, `c = 1`). The trace is the Euclidean
+Laplacian `Δ p = 0` while Euler's identities give
 `Dp(x)(x) = ℓ p(x)` and `D²p(x)(x, x) = ℓ (ℓ − 1) p(x)`. On `S²` (`n = 2`) this is
 `−Δ_{S²} Y = ℓ (ℓ + 1) Y`.
 
@@ -30,7 +31,7 @@ of degree `ℓ` in `card ι = n + 1` variables it is multiplication by `−ℓ (
   over an orthonormal basis, so the Laplacian is the metric trace of the second derivative.
 * `MvPolynomial.IsHomogeneous.fderiv_eval_ofLp_self`, `fderiv_fderiv_eval_ofLp_self`:
   **Euler's identities**.
-* `PseudoRiemannian.laplacian_eval_coe_of_mem_harmonicSubmodule`: spherical harmonics are
+* `PseudoRiemannian.divergence_gradient_eval_coe_of_mem_harmonicSubmodule`: spherical harmonics are
   eigenfunctions of the Laplace–Beltrami operator of the round sphere.
 * `EuclideanSpace.fact_finrank_fin_succ`: the instance that makes
   `pseudosphere (EuclideanSpace ℝ (Fin (n + 1))) 1` an `n`-manifold.
@@ -143,19 +144,20 @@ variable {ι : Type*} [Fintype ι] {n : ℕ} [Fact (finrank ℝ (EuclideanSpace 
 sphere: on the unit sphere of `EuclideanSpace ℝ ι`, `card ι = n + 1`, for any Levi-Civita
 connection, the restriction of a harmonic homogeneous polynomial `p` of degree `ℓ` has intrinsic
 Laplacian `−ℓ (ℓ + n − 1) p`; on `S²`, `−Δ_{S²} Y = ℓ (ℓ + 1) Y`. It is
-`IsQuadricImmersion.laplacian_comp` with `Δ p = 0` and Euler's identities. -/
-theorem laplacian_eval_coe_of_mem_harmonicSubmodule (hcov : cov.IsPseudoLeviCivitaConnection)
+`IsQuadricImmersion.divergence_gradient_comp` with `Δ p = 0` and Euler's identities. -/
+theorem divergence_gradient_eval_coe_of_mem_harmonicSubmodule
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     {ℓ : ℕ} {p : MvPolynomial ι ℝ} (hp : p ∈ harmonicSubmodule ι ℝ ℓ)
     (x : pseudosphere (EuclideanSpace ℝ ι) 1) :
-    cov.laplacian (fun y : pseudosphere (EuclideanSpace ℝ ι) 1 ↦
-        eval (⇑(y : EuclideanSpace ℝ ι)) p) x =
+    cov.divergence (gradient (𝓡 n) (fun y : pseudosphere (EuclideanSpace ℝ ι) 1 ↦
+        eval (⇑(y : EuclideanSpace ℝ ι)) p)) x =
       -((ℓ : ℝ) * (ℓ + n - 1)) * eval (⇑(x : EuclideanSpace ℝ ι)) p := by
   obtain ⟨hh, hΔ⟩ := mem_harmonicSubmodule.1 hp
   have hq := isQuadricImmersion_coe_pseudosphere (V := EuclideanSpace ℝ ι) (c := 1) (n := n)
   have hι := isIsometricImmersion_coe_pseudosphere (V := EuclideanSpace ℝ ι) (c := 1) (n := n)
   have hf : ContDiffAt ℝ 2 (fun y : EuclideanSpace ℝ ι ↦ eval (⇑y) p)
       (x : EuclideanSpace ℝ ι) := (contDiff_eval_ofLp p).contDiffAt
-  have h := hq.laplacian_comp hι hcov hf (x := x)
+  have h := hq.divergence_gradient_comp hι hcov hf (x := x)
   have htr : metricTrace (fderiv ℝ (fderiv ℝ (fun y : EuclideanSpace ℝ ι ↦ eval (⇑y) p))
       (x : EuclideanSpace ℝ ι)) = 0 := by
     rw [← InnerProductSpace.laplacian_eq_metricTrace, laplacian_eval_ofLp, hΔ]
