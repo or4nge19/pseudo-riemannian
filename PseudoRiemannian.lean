@@ -264,6 +264,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Boch
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.BundleBochner
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalDisplacement
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalLength
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Christoffel.Trace
@@ -326,11 +327,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Kine
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Kottler
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Laplacian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LengthComparison
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LengthLimit
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LeviCivitaVariation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LieDerivative
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LocalIsometry
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Lorentzian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.LorentzianLength
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.MaximalCausalCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Metric
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.MetricFamily
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
@@ -373,6 +376,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Subm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SubmanifoldExpansion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Temporal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeSeparation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeSeparationComparison
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TrappedSurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
