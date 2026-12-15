@@ -59,12 +59,14 @@ theorem PseudoInnerProductSpace.IsFutureCausal.exists_pos_smul_of_inner_le
 
 namespace CovariantDerivative
 
-variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
+section Geodesic
+
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   [ContMDiffCovariantDerivative cov 1] [IsLorentzian I M]
-  {o : TimeOrientation I M} {γ α β : ℝ → M} {a b c : ℝ} {V : Set M}
+  {o : TimeOrientation I M} {γ : ℝ → M} {a b : ℝ}
 
 local notation "C" => TimeOrientation.coneStructure o
 
@@ -83,6 +85,51 @@ theorem IsGeodesicOn.velocityWithin_mem_cone [ContMDiffCovariantDerivative cov 0
     (hg.contMDiffOn_one (uniqueDiffOn_Icc hab)) (Ioo_subset_Icc_self h) ht ?_
   exact (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ (C).cone z.proj)
     (velocityWithin_of_mem_nhds (Icc_mem_nhds h.1 h.2))).mpr hu
+
+omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [IsLorentzian I M] in
+/-- The length of any subinterval is its affine duration times the speed at
+any point of the original geodesic. -/
+theorem IsGeodesicOn.lorentzianLength_eq_mul_of_mem (hg : cov.IsGeodesicOn γ (Icc a b))
+    (hm : cov.IsPseudoMetricCompatible) {s t u : ℝ} (hs : a ≤ s) (hst : s ≤ t)
+    (ht : t ≤ b) (hu : u ∈ Icc a b) :
+    lorentzianLength I γ s t = (t - s) * √(pseudoInner ℝ
+      (velocityWithin I γ (Icc a b) u).2 (velocityWithin I γ (Icc a b) u).2) := by
+  rcases hst.eq_or_lt with rfl | h
+  · simp [lorentzianLength]
+  have hsub := Icc_subset_Icc hs ht
+  have hmem := left_mem_Icc.mpr h.le
+  have hv := velocityWithin_subset hsub (uniqueDiffOn_Icc h _ hmem)
+    (hg.mdifferentiableWithinAt (hsub hmem))
+  rw [(hg.mono hsub (uniqueDiffOn_Icc h)).lorentzianLength_eq hm h.le]
+  refine congrArg (fun z : TangentBundle I M ↦ (t - s) * √(pseudoInner ℝ z.2 z.2)) hv |>.trans ?_
+  exact congrArg (fun z : ℝ ↦ (t - s) * √z)
+    (hg.pseudoInner_velocityWithin_eq hm hg.isParallelOn_velocityWithin
+      ordConnected_Icc hu (hsub hmem))
+
+omit [ContMDiffCovariantDerivative cov 1] in
+/-- A causal geodesic of positive length has future timelike velocity everywhere,
+including at both endpoints. -/
+theorem IsGeodesicOn.velocityWithin_mem_timecone_of_lorentzianLength_pos
+    [ContMDiffCovariantDerivative cov 0] (hg : cov.IsGeodesicOn γ (Icc a b))
+    (hm : cov.IsPseudoMetricCompatible) (hγ : (C).IsCausalCurveOn γ (Icc a b))
+    (hl : 0 < lorentzianLength I γ a b) {t : ℝ} (ht : t ∈ Icc a b) :
+    (velocityWithin I γ (Icc a b) t).2 ∈ o.timecone (γ t) := by
+  have hab : a < b := (ht.1.trans ht.2).lt_of_ne (by rintro rfl; simp [lorentzianLength] at hl)
+  obtain ⟨τ, hτ, hv⟩ := o.mem_coneStructure_cone.mp (hg.velocityWithin_mem_cone hm hγ hab ht)
+  rw [o.timecone_eq_of_mem hτ]
+  rw [hg.lorentzianLength_eq_mul_of_mem hm le_rfl hab.le le_rfl ht] at hl
+  exact ⟨Real.sqrt_pos.mp (pos_of_mul_pos_right hl (sub_nonneg.mpr hab.le)), hv.2⟩
+
+end Geodesic
+
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1] [IsLorentzian I M]
+  {o : TimeOrientation I M} {γ α β : ℝ → M} {a b c : ℝ} {V : Set M}
+
+local notation "C" => TimeOrientation.coneStructure o
 
 /-- On a maximizing arc inside a convex neighbourhood the squared radial distance
 is the square of the length. The endpoints need not be timelike related. -/
@@ -149,26 +196,6 @@ theorem IsNormalDomain.hasDerivWithinAt_radialQuadric {p : M} {U : Set (TangentS
   rw [he]
   exact (congrArg (fun r : ℝ ↦ HasDerivWithinAt (cov.radialQuadric p U ∘ γ) r s t)
     hv).mp hf.hasDerivWithinAt
-
-omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [IsLorentzian I M] in
-/-- The length of any subinterval is its affine duration times the speed at
-any point of the original geodesic. -/
-theorem IsGeodesicOn.lorentzianLength_eq_mul_of_mem (hg : cov.IsGeodesicOn γ (Icc a b))
-    (hm : cov.IsPseudoMetricCompatible) {s t u : ℝ} (hs : a ≤ s) (hst : s ≤ t)
-    (ht : t ≤ b) (hu : u ∈ Icc a b) :
-    lorentzianLength I γ s t = (t - s) * √(pseudoInner ℝ
-      (velocityWithin I γ (Icc a b) u).2 (velocityWithin I γ (Icc a b) u).2) := by
-  rcases hst.eq_or_lt with rfl | h
-  · simp [lorentzianLength]
-  have hsub := Icc_subset_Icc hs ht
-  have hmem := left_mem_Icc.mpr h.le
-  have hv := velocityWithin_subset hsub (uniqueDiffOn_Icc h _ hmem)
-    (hg.mdifferentiableWithinAt (hsub hmem))
-  rw [(hg.mono hsub (uniqueDiffOn_Icc h)).lorentzianLength_eq hm h.le]
-  refine congrArg (fun z : TangentBundle I M ↦ (t - s) * √(pseudoInner ℝ z.2 z.2)) hv |>.trans ?_
-  exact congrArg (fun z : ℝ ↦ (t - s) * √z)
-    (hg.pseudoInner_velocityWithin_eq hm hg.isParallelOn_velocityWithin
-      ordConnected_Icc hu (hsub hmem))
 
 /-- The velocities at a maximizing corner within one convex neighbourhood
 are positively proportional. The derivative comparison uses the squared

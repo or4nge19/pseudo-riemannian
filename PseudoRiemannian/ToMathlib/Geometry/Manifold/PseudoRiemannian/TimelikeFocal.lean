@@ -5,15 +5,14 @@ Authors: Matteo Cipollina
 -/
 module
 
-
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.JacobiUniqueness
 
 /-!
 # No interior focal point on a maximizing timelike normal
 
-A transverse normal Jacobi field which vanishes before the endpoint must
+A normal Jacobi field which vanishes before the endpoint must
 also have zero covariant derivative there. We test the index form on the
-field continued by zero, adding a variable multiple of a smooth transverse
+field continued by zero, adding a variable multiple of a C¹ transverse
 field. The linear coefficient detects the jump of the covariant derivative.
 
 ## References
@@ -48,11 +47,10 @@ theorem indexForm_self_congr (hab : a ≤ b) (he : ∀ t ∈ Icc a b, V t = W t)
   intro t ht
   simp only [indexFormIntegrand, cov.covDerivWithin_congr_of_mem he ht, he t ht]
 
-variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-
 local notation "A" => Icc a b
 local notation "DV" => cov.covDerivWithin γ A V
 
+variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- Integration by parts for the index form against a Jacobi field. -/
 theorem indexForm_eq_of_jacobi (hm : cov.IsPseudoMetricCompatible) (hab : a < b)
     (hV : ContMDiffOn 𝓘(ℝ) I.tangent 1 (fun t ↦ (⟨γ t, V t⟩ : TangentBundle I M)) A)
@@ -80,6 +78,56 @@ theorem indexForm_eq_of_jacobi (hm : cov.IsPseudoMetricCompatible) (hab : a < b)
     ((hW t ht').mdifferentiableWithinAt one_ne_zero)
   rw [hj t ht, pseudoInner_neg_left, add_comm, ← sub_eq_add_neg] at hd
   exact hd
+
+variable [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+
+/-- A Jacobi field orthogonal to the velocity at both ends of a geodesic
+is orthogonal throughout. Its pairing with the parallel velocity has zero
+second derivative on the open interval, in any signature. -/
+theorem IsGeodesicOn.inner_velocityWithin_eq_zero_of_jacobi
+    (hg : cov.IsGeodesicOn γ A) (hm : cov.IsPseudoMetricCompatible) (hab : a < b)
+    (hV : MDifferentiableOn 𝓘(ℝ) I.tangent (fun t ↦ (⟨γ t, V t⟩ : TangentBundle I M)) A)
+    (hD : MDifferentiableOn 𝓘(ℝ) I.tangent (fun t ↦ (⟨γ t, DV t⟩ : TangentBundle I M)) A)
+    (hj : ∀ t ∈ Ioo a b, cov.covDerivWithin γ A DV t =
+      -cov.tidalMap (γ t) (velocityWithin I γ A t).2 (V t))
+    (ha : pseudoInner ℝ (V a) (velocityWithin I γ A a).2 = 0)
+    (hb : pseudoInner ℝ (V b) (velocityWithin I γ A b).2 = 0) :
+    ∀ t ∈ A, pseudoInner ℝ (V t) (velocityWithin I γ A t).2 = 0 := by
+  let Z : ∀ t, TangentSpace I (γ t) := fun t ↦ (velocityWithin I γ A t).2
+  have hZ : cov.IsParallelOn γ A Z := hg.isParallelOn_velocityWithin
+  let f := fun t ↦ pseudoInner ℝ (V t) (Z t)
+  let g := fun t ↦ pseudoInner ℝ (DV t) (Z t)
+  have hd {X : ∀ t, TangentSpace I (γ t)}
+      (hX : MDifferentiableOn 𝓘(ℝ) I.tangent (fun t ↦ (⟨γ t, X t⟩ : TangentBundle I M)) A)
+      (t : ℝ) (ht : t ∈ A) :
+      HasDerivWithinAt (fun u ↦ pseudoInner ℝ (X u) (Z u))
+        (pseudoInner ℝ (cov.covDerivWithin γ A X t) (Z t)) A t := by
+    have h := mdifferentiableWithinAt_iff_differentiableWithinAt.mp
+      ((hX t ht).pseudoInner_bundle (hZ.1 t ht))
+    refine h.hasDerivWithinAt.congr_deriv ?_
+    rw [hm.derivWithin_inner_covDerivWithin (uniqueDiffOn_Icc hab t ht) (hX t ht) (hZ.1 t ht),
+      hZ.2 t ht, pseudoInner_zero_right, add_zero]
+  have hf : ContinuousOn f A := fun t ht ↦ (hd hV t ht).continuousWithinAt
+  have hf' (t) (ht : t ∈ Ioo a b) : HasDerivAt f (g t) t :=
+    (hd hV t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+  have hg' (t) (ht : t ∈ Ioo a b) : HasDerivAt g 0 t := by
+    refine ((hd hD t (Ioo_subset_Icc_self ht)).hasDerivAt
+      (Icc_mem_nhds ht.1 ht.2)).congr_deriv ?_
+    have he := mem_orthogonal_span_singleton.mp (hm.tidalMap_mem_orthogonal (γ t) (Z t) (V t))
+    rw [hj t ht, pseudoInner_neg_left, real_pseudoInner_comm]
+    exact (congrArg Neg.neg he).trans neg_zero
+  obtain ⟨r, hr, hz⟩ := exists_hasDerivAt_eq_zero hab hf (ha.trans hb.symm) hf'
+  intro t ht
+  rcases ht.1.eq_or_lt with rfl | hat
+  · exact ha
+  have hsub : Ioo a t ⊆ Ioo a b := Ioo_subset_Ioo le_rfl ht.2
+  obtain ⟨x, hx, he⟩ := exists_hasDerivAt_eq_slope f g hat (hf.mono (Icc_subset_Icc_right ht.2))
+    (fun z hz ↦ hf' z (hsub hz))
+  have hconst := isOpen_Ioo.is_const_of_deriv_eq_zero (f := g) isPreconnected_Ioo
+    (fun z h ↦ (hg' z h).differentiableAt.differentiableWithinAt)
+    (fun z h ↦ (hg' z h).deriv) (hsub hx) hr
+  rw [hconst, hz, eq_div_iff (sub_ne_zero.mpr hat.ne'), zero_mul] at he
+  exact (sub_eq_zero.mp he.symm).trans ha
 
 end CovariantDerivative
 
@@ -190,7 +238,7 @@ theorem indexForm_eq_zero_of_maximizing_initial_segment
 variable {V : ∀ t, TangentSpace I (γ t)}
 local notation "DV" => cov.covDerivWithin γ A V
 
-/-- **No interior focal point.** A transverse normal Jacobi field vanishing
+/-- **No interior focal point.** A normal Jacobi field vanishing
 at an interior time has zero terminal derivative. Of its normal initial
 condition only the pairing against its own initial value is needed. -/
 theorem covDerivWithin_eq_zero_of_normal_jacobi_of_maximizing
@@ -206,7 +254,6 @@ theorem covDerivWithin_eq_zero_of_normal_jacobi_of_maximizing
       -cov.tidalMap (γ t) (velocityWithin I γ A t).2 (V t))
     (hv0 : (⟨γ 0, V 0⟩ : TangentBundle I M) = ⟨ι p, mfderiv J I ι p u⟩)
     (hinit : pseudoInner ℝ (DV 0) (V 0) = -h.secondFundamentalFormAt cov p k u u)
-    (hv : ∀ t ∈ A, pseudoInner ℝ (V t) (T t) = 0)
     (hvc : V c = 0) : DV c = 0 := by
   have : ContMDiffCovariantDerivative cov 0 := cov.contMDiffCovariantDerivative_zero_of_one
   have hm := hcov.isPseudoMetricCompatible
@@ -220,6 +267,19 @@ theorem covDerivWithin_eq_zero_of_normal_jacobi_of_maximizing
   have ht : IsTimelike (Z c) := o.isTimelike_of_mem_timecone
     (hZ.mem_timecone hm ordConnected_Icc (left_mem_Icc.mpr hcb.le) hc'
       ((congrArg (fun z : TangentBundle I M ↦ z.2 ∈ o.timecone z.proj) h0).mpr hk))
+  have hv (t) (ht' : t ∈ A) : pseudoInner ℝ (V t) (Z t) = 0 := by
+    have hsub : A ⊆ S := Icc_subset_Icc_right hb.le
+    have he (r) (hr : r ∈ A) : (velocityWithin I γ A r).2 = Z r :=
+      TotalSpace.mk_inj.mp (velocityWithin_subset hsub (uniqueDiffOn_Icc hc r hr)
+        (hg.mdifferentiableWithinAt (hsub hr)))
+    have hn := inner_mfderiv_eq_zero_of_eq_timeSeparationFrom hcov (h.contMDiff p) hp hint
+      hg (o.timecone_subset_coneStructure_cone _ hk) h0 hq u
+    rw [← he t ht']
+    refine (hg.mono hsub (uniqueDiffOn_Icc hc)).inner_velocityWithin_eq_zero_of_jacobi hm hc
+      (hV.mdifferentiableOn one_ne_zero) hD hj ?_ ?_ t ht'
+    · rw [he 0 (left_mem_Icc.mpr hc.le), real_pseudoInner_comm]
+      exact (pseudoInner_eq_of_tangentBundle_eq h0 hv0).trans hn
+    · rw [hvc, he c ha, pseudoInner_zero_left]
   have hd : pseudoInner ℝ (DV c) (Z c) = 0 := by
     have hh := hm.derivWithin_inner_covDerivWithin (uniqueDiffOn_Icc hc _ ha)
       ((hV c ha).mdifferentiableWithinAt one_ne_zero) (hZ'.1 c ha)
@@ -277,11 +337,10 @@ theorem eq_zero_of_normal_jacobi_of_maximizing
       -cov.tidalMap (γ t) (velocityWithin I γ A t).2 (V t))
     (hv0 : (⟨γ 0, V 0⟩ : TangentBundle I M) = ⟨ι p, mfderiv J I ι p u⟩)
     (hinit : pseudoInner ℝ (DV 0) (V 0) = -h.secondFundamentalFormAt cov p k u u)
-    (hv : ∀ t ∈ A, pseudoInner ℝ (V t) (T t) = 0)
     (hvc : V c = 0) :
     ∀ t ∈ A, V t = 0 := by
   have hd := covDerivWithin_eq_zero_of_normal_jacobi_of_maximizing h hcov hp hint hg hk h0 hq
-    hc hb hV hD (fun t ht ↦ hj t (Ioo_subset_Ioc_self ht)) hv0 hinit hv hvc
+    hc hb hV hD (fun t ht ↦ hj t (Ioo_subset_Ioc_self ht)) hv0 hinit hvc
   exact eq_zero_of_jacobi hcov.isPseudoMetricCompatible hc
     (hg.mono (Icc_subset_Icc_right hb.le) (uniqueDiffOn_Icc hc))
     (hV.mdifferentiableOn one_ne_zero) hD hj hvc hd

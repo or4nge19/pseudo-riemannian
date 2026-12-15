@@ -53,14 +53,17 @@ local notation "σ" => (Prod.snd ∘ γ)
 
 /-- Cosmic speed is the pairing with the time field. The energy is the
 difference of the squared cosmic and physical spatial speeds. -/
-theorem flat_speed_eq {t : ℝ} (hc : MDifferentiableAt 𝓘(ℝ) Iₘ γ t)
-    (ht : DifferentiableAt ℝ τ t) :
+theorem flat_speed_eq {t : ℝ} (hc : MDifferentiableAt 𝓘(ℝ) Iₘ γ t) :
     let v : TangentSpace Iₘ (γ t) := (velocity Iₘ γ t).2
     pseudoInner ℝ (T (γ t)) v = deriv τ t ∧
       pseudoInner ℝ v v = deriv τ t ^ 2 - a (τ t) ^ 2 * ‖deriv σ t‖ ^ 2 := by
   let _ := (base J).toPseudoInnerProductSpace
   let _ := negMetric Iₜ J
   let _ := negMetric Iᵥ V
+  have ht : DifferentiableAt ℝ τ t :=
+    mdifferentiableAt_iff_differentiableAt.mp
+      ((mdifferentiableAt_subtypeVal_comp_iff J (Prod.fst ∘ γ) t).mpr
+        (mdifferentiableAt_fst.comp t hc))
   have he := velocity_eq_smul_unitTime («τ» := Prod.fst ∘ γ) ht.hasDerivAt
   let y : TangentSpace Iᵥ (γ t).2 := (velocity Iᵥ σ t).2
   have hv : y = (NormedSpace.fromTangentSpace (𝕜 := ℝ) (γ t).2).symm (deriv σ t) := by
@@ -122,12 +125,14 @@ theorem cov_time_eq_spatial {x : J × V} (ha : DifferentiableAt ℝ a x.1)
 /-- First integrals of all geodesics on an open interval. The constants
 are the signed energy and the squared comoving momentum. -/
 theorem exists_flat_first_integrals (ha : ∀ t ∈ J, DifferentiableAt ℝ a t)
-    (hs : IsOpen s) (hsc : s.OrdConnected) (h₀ : 0 ∈ s) (hg : (D).IsGeodesicOn γ s) :
+    (hs : IsOpen s) (hsc : s.OrdConnected) (hg : (D).IsGeodesicOn γ s) :
     ∃ e p : ℝ, ∀ t ∈ s,
       deriv τ t ^ 2 - a (τ t) ^ 2 * ‖deriv σ t‖ ^ 2 = e ∧
         a (τ t) ^ 2 * (deriv τ t ^ 2 - e) = p := by
+  rcases s.eq_empty_or_nonempty with rfl | ⟨t₀, h₀⟩
+  · exact ⟨0, 0, fun _ ht ↦ False.elim ht⟩
   let v : ∀ t, TangentSpace Iₘ (γ t) := fun t ↦ (velocityWithin Iₘ γ s t).2
-  let e := pseudoInner ℝ (v 0) (v 0)
+  let e := pseudoInner ℝ (v t₀) (v t₀)
   let u := fun t ↦ pseudoInner ℝ (T (γ t)) (v t)
   let f := fun t ↦ a (τ t) ^ 2 * (u t ^ 2 - e)
   have hm := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
@@ -143,7 +148,7 @@ theorem exists_flat_first_integrals (ha : ∀ t ∈ J, DifferentiableAt ℝ a t)
         (mdifferentiableAt_fst.comp t (hc t ht)))
   have hu (t) (ht : t ∈ s) : u t = deriv τ t ∧
       e = deriv τ t ^ 2 - a (τ t) ^ 2 * ‖deriv σ t‖ ^ 2 := by
-    have hw := flat_speed_eq hW (hc t ht) (hd t ht)
+    have hw := flat_speed_eq hW (hc t ht)
     rw [← velocityWithin_of_mem_nhds (hs.mem_nhds ht)] at hw
     exact ⟨hw.1, (he t ht).symm.trans hw.2⟩
   have hf (t) (ht : t ∈ s) : HasDerivAt f 0 t := by
@@ -173,7 +178,7 @@ theorem exists_flat_first_integrals (ha : ∀ t ∈ J, DifferentiableAt ℝ a t)
     simp only [Function.comp_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one, ← (hu t ht).1]
     field_simp
     ring
-  refine ⟨e, f 0, fun t ht ↦ ⟨(hu t ht).2.symm, ?_⟩⟩
+  refine ⟨e, f t₀, fun t ht ↦ ⟨(hu t ht).2.symm, ?_⟩⟩
   rw [← (hu t ht).1]
   exact hs.is_const_of_deriv_eq_zero (f := f) hsc.isPreconnected
     (fun z hz ↦ (hf z hz).differentiableAt.differentiableWithinAt)
@@ -184,9 +189,9 @@ theorem exists_flat_first_integrals (ha : ∀ t ∈ J, DifferentiableAt ℝ a t)
 speeds, for spacelike as well as causal geodesics. -/
 theorem flat_uniformContinuousOn (ha : ∀ t ∈ J, DifferentiableAt ℝ a t)
     {c : ℝ} (hc : 0 < c) (hl : ∀ t ∈ J, c ≤ a t)
-    (hs : IsOpen s) (hsc : s.OrdConnected) (h₀ : 0 ∈ s) (hg : (D).IsGeodesicOn γ s) :
+    (hs : IsOpen s) (hsc : s.OrdConnected) (hg : (D).IsGeodesicOn γ s) :
     UniformContinuousOn τ s ∧ UniformContinuousOn σ s := by
-  obtain ⟨e, p, h⟩ := exists_flat_first_integrals hW ha hs hsc h₀ hg
+  obtain ⟨e, p, h⟩ := exists_flat_first_integrals hW ha hs hsc hg
   have hb (t) (ht : t ∈ s) :
       ‖deriv τ t‖ ^ 2 ≤ e + p / c ^ 2 ∧ ‖deriv σ t‖ ^ 2 ≤ p / c ^ 2 / c ^ 2 := by
     obtain ⟨he, hp⟩ := h t ht
@@ -237,7 +242,7 @@ theorem geodesicDomain_eq_univ_flat (hJ : (J : Set ℝ) = univ)
       exact ⟨0, h₀, u, hu.1, h.ne⟩
     have hg : (D).IsGeodesicOn γ s := ((D).isGeodesicOn_maximalGeodesic z hnt).1
     obtain ⟨ht, hx⟩ := flat_uniformContinuousOn hW ha hc hl hs
-      ((D).ordConnected_geodesicDomain z) h₀ hg
+      ((D).ordConnected_geodesicDomain z) hg
     have hm : s ∈ 𝓝[<] b := mem_of_superset (Ico_mem_nhdsLT hb.1)
       (by rw [← he]; exact inter_subset_left)
     have hC : Cauchy (𝓝[<] b) := cauchy_nhds.mono nhdsWithin_le_nhds

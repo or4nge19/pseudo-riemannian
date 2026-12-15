@@ -5,7 +5,6 @@ Authors: Matteo Cipollina
 -/
 module
 
-
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hawking
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.FlatCompleteness
@@ -17,7 +16,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 A contracting linear scale on the negative time axis gives a noncompact
 Cauchy slice with convergence one. On the whole time axis, comoving clocks
 have unbounded proper time both for a constant scale and for the hyperbolic
-cosine scale.
+cosine scale. The latter violates even the weighted convergence condition
+on a realizing normal. An empty time interval gives an empty source and a
+future complete spacetime with the same model dimensions.
 -/
 
 public section
@@ -36,6 +37,53 @@ theorem range_slice {J : Opens ℝ} (t : J) :
     range (fun p : ℝ ↦ (t, p)) = {x : J × ℝ | x.1 = t} := by
   ext ⟨s, x⟩
   simp [eq_comm]
+
+section EmptySource
+
+local notation "Jₑ" => (⊥ : Opens ℝ)
+local notation "ιₑ" => (fun t : Jₑ ↦ (t, (0 : ℝ)))
+local notation "Dₑ" => pseudoLeviCivitaConnection Iₘ (Jₑ × ℝ)
+local notation "aₑ" => (fun _ : ℝ ↦ (1 : ℝ))
+local notation "g" => flatMetric ℝ (J := Jₑ) (a := aₑ)
+  (fun _ _ ↦ contDiffAt_const) (fun _ _ ↦ zero_lt_one)
+local notation "W" => isWarpedProduct_flatMetric (J := Jₑ) (a := aₑ) (V := ℝ)
+  (fun _ _ ↦ contDiffAt_const) (fun _ _ ↦ zero_lt_one)
+
+/-- The empty Robertson–Walker spacetime isolates `[Nonempty N]` in `TimeOrientation.hawking`
+and `TimeOrientation.hawking_of_integral_ricci_ge`. Both models retain their dimensions.
+The expansion inequality has `β = 1` and every initial velocity is future complete. -/
+theorem empty_source :
+    letI := (g).toPseudoInnerProductSpace
+    letI := isLorentzian_flat W
+    let o := flatTimeOrientation W
+    (¬ Nonempty Jₑ) ∧ finrank ℝ (ℝ × ℝ) = finrank ℝ ℝ + 1 ∧ (0 : ℝ) < 1 ∧
+      o.coneStructure.IsCauchyHypersurface (range ιₑ) ∧
+      o.coneStructure.IsFutureCauchyHypersurface (range ιₑ) ∧
+      (∀ x ∈ o.coneStructure.chronoFuture (range ιₑ), NonnegOnTimelikeCone ((Dₑ).ricci x)) ∧
+      (∀ (p : Jₑ) (k : TangentSpace Iₘ (ιₑ p)) (γ : ℝ → Jₑ × ℝ),
+        (Dₑ).IsGeodesicOn γ (Icc 0 1) → velocityWithin Iₘ γ (Icc 0 1) 0 = ⟨ιₑ p, k⟩ →
+        k ∈ o.timecone (ιₑ p) → (∀ u, pseudoInner ℝ k (mfderiv I₀ Iₘ ιₑ p u) = 0) →
+        ENNReal.ofReal (√(pseudoInner ℝ k k)) = o.timeSeparationFrom (range ιₑ) (γ 1) →
+        let T : ∀ t, TangentSpace Iₘ (γ t) := fun t ↦ (velocityWithin Iₘ γ (Icc 0 1) t).2
+        0 ≤ ∫ t in (0 : ℝ)..1, (1 - t) ^ 2 * (Dₑ).ricci (γ t) (T t) (T t)) ∧
+      o.IsFutureTimelikeComplete ∧
+      ∃ hi : IsSpacelikeImmersion I₀ Iₘ 2 ιₑ,
+        letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+        ∀ p : Jₑ, ∀ k ∈ o.timecone (ιₑ p), (∀ u, pseudoInner ℝ k (mfderiv I₀ Iₘ ιₑ p u) = 0) →
+          (hi.isIsometricImmersion one_le_two).nullExpansion Dₑ p k ≤
+            -1 * √(pseudoInner ℝ k k) := by
+  let _ := (g).toPseudoInnerProductSpace
+  let _ := isLorentzian_flat W
+  let o := flatTimeOrientation W
+  have he (t : Jₑ) : False := t.2
+  have hS : o.coneStructure.IsCauchyHypersurface (range ιₑ) :=
+    fun γ ↦ (he (γ 0).1).elim
+  exact ⟨fun ⟨t⟩ ↦ he t, by rw [finrank_prod, finrank_self], zero_lt_one, hS,
+    TimeOrientation.isFutureCauchyHypersurface_of_isCauchyHypersurface hS,
+    fun x ↦ (he x.1).elim, fun p ↦ (he p).elim, fun v ↦ (he v.proj.1).elim,
+    ⟨fun p ↦ (he p).elim, fun p ↦ (he p).elim⟩, fun p ↦ (he p).elim⟩
+
+end EmptySource
 
 section Contracting
 
@@ -272,6 +320,38 @@ theorem cosh_scale :
   intro hr
   exact hlt.not_ge (TimeOrientation.hawking_lorentzianLength_le hi hS hd hB
     (fun p k ht hk ↦ (he p k ht hk).le) hr hb.le hγ.isCausalCurveOn h₀)
+
+/-- The complete cosh spacetime isolates the weighted Ricci hypothesis of
+`hawking_of_integral_ricci_ge`. Some realizing future timelike normal has
+strictly negative weighted integral, despite the contracting initial slice. -/
+theorem cosh_scale_integral_ricci_neg :
+    letI := (g).toPseudoInnerProductSpace
+    letI := isLorentzian_flat W
+    let o := flatTimeOrientation W
+    let hi := (isSpacelikeImmersion_flatSlice W t₀).of_le (by simp : (2 : ℕ∞ω) ≤ ∞)
+    letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+    o.coneStructure.IsFutureCauchyHypersurface (range ι) ∧ finrank ℝ (ℝ × ℝ) = finrank ℝ ℝ + 1 ∧
+      0 < B ∧ (∀ p : ℝ, ∀ k ∈ o.timecone (ι p),
+        (∀ u, pseudoInner ℝ k (mfderiv I₀ Iₘ ι p u) = 0) →
+        (hi.isIsometricImmersion one_le_two).nullExpansion D p k ≤ -B * √(pseudoInner ℝ k k)) ∧
+      o.IsFutureTimelikeComplete ∧
+      ∃ (p : ℝ) (k : TangentSpace Iₘ (ι p)) (γ : ℝ → J × ℝ),
+        (D).IsGeodesicOn γ (Icc 0 1) ∧ velocityWithin Iₘ γ (Icc 0 1) 0 = ⟨ι p, k⟩ ∧
+        k ∈ o.timecone (ι p) ∧ (∀ u, pseudoInner ℝ k (mfderiv I₀ Iₘ ι p u) = 0) ∧
+        ENNReal.ofReal (√(pseudoInner ℝ k k)) = o.timeSeparationFrom (range ι) (γ 1) ∧
+        let v : ∀ t, TangentSpace Iₘ (γ t) := fun t ↦ (velocityWithin Iₘ γ (Icc 0 1) t).2
+        (∫ t in (0 : ℝ)..1, (1 - t) ^ 2 * (D).ricci (γ t) (v t) (v t)) < 0 := by
+  let _ := (g).toPseudoInnerProductSpace
+  let _ := isLorentzian_flat W
+  let hi := (isSpacelikeImmersion_flatSlice W t₀).of_le (by simp : (2 : ℕ∞ω) ≤ ∞)
+  obtain ⟨hS, hd, hB, -, he, hfull, -⟩ := cosh_scale
+  have hf := TimeOrientation.isFutureCauchyHypersurface_of_isCauchyHypersurface hS
+  refine ⟨hf, hd, hB, fun p k ht hk ↦ (he p k ht hk).le, hfull, ?_⟩
+  by_contra hn
+  refine TimeOrientation.hawking_of_integral_ricci_ge hi hf hd hB
+    (fun p k ht hk ↦ (he p k ht hk).le) ?_ hfull
+  exact fun p k γ hg hv ht hk hl ↦ le_of_not_gt fun hlt ↦
+    hn ⟨p, k, γ, hg, hv, ht, hk, hl, hlt⟩
 
 end DeSitter
 

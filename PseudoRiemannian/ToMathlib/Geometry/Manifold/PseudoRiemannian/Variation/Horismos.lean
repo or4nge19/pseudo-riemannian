@@ -61,7 +61,7 @@ local notation "S" => Icc 0 b
 local notation "C" => TimeOrientation.coneStructure o
 local notation "T" => fun t ↦ TotalSpace.snd (velocityWithin I γ S t)
 
-/-- A future null geodesic admits a timelike deformation with prescribed initial
+/-- A future causal geodesic admits a timelike deformation with prescribed initial
 curve and fixed terminal point whenever the index of a transverse field exceeds the
 initial acceleration pairing. No source submanifold is needed. -/
 theorem exists_timelike_variation_of_inner_acceleration_lt_indexForm
@@ -69,7 +69,7 @@ theorem exists_timelike_variation_of_inner_acceleration_lt_indexForm
     (hint : ∀ t ∈ S, I.IsInteriorPoint (γ t))
     (hg : cov.IsGeodesicOn γ S)
     {L : ℝ → M} (hL : ContMDiffAt 𝓘(ℝ) I 2 L 0) {w : TangentSpace I (L 0)}
-    (hw : w ∈ (C).cone (L 0)) (hn : pseudoInner ℝ w w = 0)
+    (hw : w ∈ (C).cone (L 0))
     (h0 : velocityWithin I γ S 0 = ⟨L 0, w⟩)
     (V : ∀ t, TangentSpace I (γ t))
     (hV : IsPiecewiseContMDiffOn I.tangent 1
@@ -83,101 +83,11 @@ theorem exists_timelike_variation_of_inner_acceleration_lt_indexForm
         velocity I (fun r ↦ X r t) 0 = ⟨γ t, V t⟩) ∧
       ∀ᶠ r in 𝓝[≠] (0 : ℝ),
         X r 0 = L r ∧ X r b = γ b ∧ (C).IsTimelikeCurveOn (X r) S := by
-  have hw' : w ≠ 0 := by
-    rintro rfl
-    exact (C).blunt _ hw
-  have : ContMDiffCovariantDerivative cov 0 := cov.contMDiffCovariantDerivative_zero_of_one
-  have hm := hcov.isPseudoMetricCompatible
-  have hne : T 0 ≠ 0 :=
-    (congrArg (fun z : TangentBundle I M ↦ z.2 ≠ 0) h0).mpr hw'
-  have hf : T 0 ∈ (C).cone (γ 0) :=
-    (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ (C).cone z.proj) h0).mpr hw
-  have hb := lt_of_velocityWithin_Icc_eq h0 hw'
-  have hstart := left_mem_Icc.mpr hb.le
-  let K : ∀ t, TangentSpace I (γ t) := T
-  have hK : cov.IsParallelOn γ S K := hg.isParallelOn_velocityWithin
-  have hn (t : ℝ) (ht : t ∈ S) : pseudoInner ℝ (K t) (K t) = 0 := by
-    rw [hm.inner_eq_of_isParallelOn ordConnected_Icc hK hK hstart ht]
-    exact (pseudoInner_eq_of_tangentBundle_eq h0 h0).trans hn
-  have hfuture (t : ℝ) (ht : t ∈ S) : K t ∈ (C).cone (γ t) := by
-    obtain ⟨Z, -, hZ⟩ := hK.exists_inner_eq_one hm ordConnected_Icc
-      (hg.contMDiffOn_one (uniqueDiffOn_Icc hb)) hstart hne
-    refine (o.mem_cone_iff_of_isPreconnected
-      (X := velocityWithin I γ S) isPreconnected_Icc hK.1.continuousOn ?_ hstart ht).mp hf
-    intro u hu
-    refine ⟨(hn u hu).ge, ?_⟩
-    have hu' := hZ u hu
-    intro he
-    have hku : K u = 0 := he
-    rw [hku, pseudoInner_zero_right] at hu'
-    exact zero_ne_one hu'
-  obtain ⟨A₀, hA₀⟩ : ∃ A₀ : TangentSpace I (γ 0),
-      (⟨γ 0, A₀⟩ : TangentBundle I M) = ⟨L 0, cov.accelerationWithin L univ 0⟩ :=
-    ⟨_, TotalSpace.mk_cast (congrArg TotalSpace.proj h0).symm _⟩
-  have hstrict : 0 < (cov.indexForm γ 0 b V V - pseudoInner ℝ A₀ (K 0)) / b := by
-    apply div_pos (sub_pos.mpr _) hb
-    exact (pseudoInner_eq_of_tangentBundle_eq hA₀ h0).trans_lt hpos
-  obtain ⟨A, hA, ha, hb', he⟩ :=
-    hg.exists_accelerationField_of_isPiecewiseContMDiffOn hm hb hne A₀ hV
-  have hv : velocity I (fun _ : ℝ ↦ γ b) 0 = ⟨γ b, V b⟩ := by
-    rw [hvb]
-    simp only [velocity, mfderiv_const]; rfl
-  have hα : (⟨L 0, cov.accelerationWithin L univ 0⟩ : TangentBundle I M) =
-      ⟨γ 0, A 0⟩ := by rw [ha]; exact hA₀.symm
-  have hβ : (⟨γ b, cov.accelerationWithin (fun _ ↦ γ b) univ 0⟩ : TangentBundle I M) =
-      ⟨γ b, A b⟩ := by
-    rw [hb']
-    exact TotalSpace.mk_inj.mpr ((isGeodesicOn_iff_accelerationWithin_eq_zero.mp
-      (isGeodesicOn_const (cov := cov) (γ b))).2 0 (mem_univ _))
-  have hpairs : ∀ x y, 0 ≤ x → x < y → y ≤ b →
-      ContMDiffOn 𝓘(ℝ) I.tangent 1 (fun t ↦ (⟨γ t, V t⟩ : TangentBundle I M)) (Icc x y) →
-      ContMDiffOn 𝓘(ℝ) I.tangent 1 (fun t ↦ (⟨γ t, A t⟩ : TangentBundle I M)) (Icc x y) →
-      ∀ t ∈ Icc x y, let w := (velocityWithin I γ (Icc x y) t).2
-        w ∈ (C).cone (γ t) ∧ pseudoInner ℝ w w = 0 ∧
-        pseudoInner ℝ (cov.covDerivWithin γ (Icc x y) V t) w = 0 ∧
-        0 < cov.indexFormIntegrand γ (Icc x y) V V t +
-          pseudoInner ℝ (cov.covDerivWithin γ (Icc x y) A t) w := by
-    intro x y hx hxy hy hV' hA' t ht
-    have hu := uniqueDiffOn_Icc hxy
-    have hsub := Icc_subset_Icc hx hy
-    let K' : ∀ t, TangentSpace I (γ t) := fun t ↦ (velocityWithin I γ (Icc x y) t).2
-    have hk' : cov.IsParallelOn γ (Icc x y) K' :=
-      (hg.mono hsub hu).isParallelOn_velocityWithin
-    have hke (z : ℝ) (hz : z ∈ Icc x y) : K' z = K z :=
-      TotalSpace.mk_inj.mp (velocityWithin_subset hsub (hu z hz)
-        (hg.mdifferentiableWithinAt (hsub hz)))
-    have ht' := hsub ht
-    have hh (W : ∀ t, TangentSpace I (γ t))
-        (hW : ContMDiffOn 𝓘(ℝ) I.tangent 1 (fun t ↦ (⟨γ t, W t⟩ : TangentBundle I M)) (Icc x y)) :
-        derivWithin (fun u ↦ pseudoInner ℝ (W u) (K u)) (Icc x y) t =
-          pseudoInner ℝ (cov.covDerivWithin γ (Icc x y) W t) (K' t) := by
-      have hw : EqOn (fun u ↦ pseudoInner ℝ (W u) (K u))
-          (fun u ↦ pseudoInner ℝ (W u) (K' u)) (Icc x y) :=
-        fun z hz ↦ congrArg (pseudoInner ℝ (W z)) (hke z hz).symm
-      rw [derivWithin_congr hw (hw ht), hm.derivWithin_inner_covDerivWithin (hu t ht)
-        ((hW t ht).mdifferentiableWithinAt one_ne_zero) (hk'.1 t ht), hk'.2 t ht,
-        pseudoInner_zero_right, add_zero]
-    refine ⟨(congrArg (fun w ↦ w ∈ (C).cone (γ t)) (hke t ht)).mpr
-      (hfuture t ht'), ?_, ?_, ?_⟩
-    · exact (pseudoInner_eq_of_tangentBundle_eq
-        (velocityWithin_subset hsub (hu t ht) (hg.mdifferentiableWithinAt ht'))
-        (velocityWithin_subset hsub (hu t ht) (hg.mdifferentiableWithinAt ht'))).trans (hn t ht')
-    · have hhV := hh V hV'
-      have hz : EqOn (fun u ↦ pseudoInner ℝ (V u) (K u)) (fun _ ↦ 0) (Icc x y) :=
-        fun z hz ↦ hperp z (hsub hz)
-      rw [derivWithin_congr hz (hz ht), derivWithin_fun_const] at hhV
-      exact hhV.symm
-    · have hhA := hh A hA'
-      have hdq := ((he x y hx hxy hy hV').2 t ht).derivWithin (hu t ht)
-      rw [← hhA, hdq, add_sub_cancel]
-      exact hstrict
-  obtain ⟨X, hX, he'⟩ := TimeOrientation.exists_timelike_variation_of_indexFormIntegrand_pos
-    (o := o) hcov hb hint hV hA hpairs hL contMDiffAt_const
-    hv0 hv hα hβ
-  exact ⟨X, fun t ht ↦ ⟨congrArg TotalSpace.proj (hX t ht).2.1, (hX t ht).2.1⟩,
-    he'⟩
+  obtain ⟨X, hX, he⟩ := exists_longer_variation_of_inner_acceleration_lt_indexForm
+    hcov hint hg hL hw h0 V hV hv0 hvb hperp hpos
+  exact ⟨X, hX, he.mono fun _ hr ↦ ⟨hr.1, hr.2.1, hr.2.2.1⟩⟩
 
-/-- For a future null geodesic ending outside the chronological future of a set, a curve
+/-- For a future causal geodesic ending outside the chronological future of a set, a curve
 entering the set from its starting point cannot pair negatively with its initial
 velocity. Arbitrarily small positive visits suffice. -/
 theorem inner_velocity_nonneg_of_notMem_chronoFuture_of_contMDiffAt
@@ -187,7 +97,7 @@ theorem inner_velocity_nonneg_of_notMem_chronoFuture_of_contMDiffAt
     {P : Set M} (hq : γ b ∉ (C).chronoFuture P)
     {c : ℝ → M} (hc : ContMDiffAt 𝓘(ℝ) I 2 c 0)
     (hP : ∃ᶠ r in 𝓝[>] (0 : ℝ), c r ∈ P)
-    {w : TangentSpace I (c 0)} (hw : w ∈ (C).cone (c 0)) (hn : pseudoInner ℝ w w = 0)
+    {w : TangentSpace I (c 0)} (hw : w ∈ (C).cone (c 0))
     (h0 : velocityWithin I γ S 0 = ⟨c 0, w⟩) :
     0 ≤ pseudoInner ℝ (velocity I c 0).2 w := by
   by_contra! hlt
@@ -195,71 +105,11 @@ theorem inner_velocity_nonneg_of_notMem_chronoFuture_of_contMDiffAt
     rintro rfl
     exact (C).blunt _ hw
   have hb := lt_of_velocityWithin_Icc_eq h0 hw'
-  let φ : ℝ → ℝ := fun r ↦ r ^ 2 / 2
-  have hφ : ContDiff ℝ 2 φ := by unfold φ; fun_prop
-  have he : φ 0 = 0 := by norm_num [φ]
-  have hd : deriv φ = id := by
-    funext r
-    refine (((hasDerivAt_id' r).pow 2).div_const 2).deriv.trans ?_
-    simp
-  have hd0 : deriv φ 0 = 0 := by rw [hd]; rfl
-  have hd2 : deriv (deriv φ) 0 = 1 := by rw [hd, deriv_id]
-  have hc' : ContMDiffAt 𝓘(ℝ) I 2 c (φ 0) := he.symm ▸ hc
-  let L := c ∘ φ
-  have hL : ContMDiffAt 𝓘(ℝ) I 2 L 0 := hc'.comp 0 (hφ.contMDiff 0)
-  have heL : L 0 = c 0 := congrArg c he
-  have hvel : velocity I L 0 = ⟨γ 0, 0⟩ := by
-    have hu := velocity_comp (hc'.mdifferentiableAt two_ne_zero)
-      (hφ.differentiable two_ne_zero 0)
-    rw [hd0, zero_smul] at hu
-    exact (TotalSpace.mk_inj.mpr hu).trans
-      (congrArg (fun y : M ↦ (⟨y, 0⟩ : TangentBundle I M))
-        (heL.trans (congrArg TotalSpace.proj h0).symm))
-  have hacc : (⟨L 0, cov.accelerationWithin L univ 0⟩ : TangentBundle I M) = velocity I c 0 := by
-    unfold L
-    rw [accelerationWithin_univ, cov.acceleration_comp_of_eventually_differentiableAt hc'
-      (Eventually.of_forall (hφ.differentiable two_ne_zero))
-      (by rw [hd]; exact differentiableAt_id),
-      hd0, zero_pow two_ne_zero, zero_smul, zero_add, hd2]
-    let v : TangentSpace I (c (φ 0)) := (velocity I c (φ 0)).2
-    exact (congrArg (TotalSpace.mk (F := E) (c (φ 0))) (one_smul ℝ v)).trans
-      (congrArg (velocity I c) he)
-  obtain ⟨w', he'⟩ : ∃ w' : TangentSpace I (L 0),
-      (⟨L 0, w'⟩ : TangentBundle I M) = ⟨c 0, w⟩ :=
-    ⟨_, TotalSpace.mk_cast heL.symm _⟩
-  have hwL := (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ (C).cone z.proj) he').mpr hw
-  have hnL := (pseudoInner_eq_of_tangentBundle_eq he' he').trans hn
-  have hV : ContMDiffOn 𝓘(ℝ) I.tangent 1
-      (fun t ↦ (⟨γ t, 0⟩ : TangentBundle I M)) S :=
-    (contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp_contMDiffOn
-      (hg.contMDiffOn_one (uniqueDiffOn_Icc hb))
-  have hidx : cov.indexForm γ 0 b 0 0 = 0 := by
-    simp [indexForm, indexFormIntegrand]
-  have hpos : pseudoInner ℝ (cov.accelerationWithin L univ 0) w' < cov.indexForm γ 0 b 0 0 :=
-    (pseudoInner_eq_of_tangentBundle_eq hacc he').trans_lt (hlt.trans_eq hidx.symm)
-  obtain ⟨X, -, hX⟩ := exists_timelike_variation_of_inner_acceleration_lt_indexForm
-    (o := o) hcov hint hg hL hwL hnL (h0.trans he'.symm) 0 hV.isPiecewiseContMDiffOn
-    hvel rfl (fun _ _ ↦ pseudoInner_zero_left _) hpos
-  let ψ := fun s : ℝ ↦ Real.sqrt (2 * s)
-  have ht : Tendsto ψ (𝓝[>] 0) (𝓝[≠] 0) := by
-    have ht : Tendsto ψ (𝓝[>] 0) (𝓝 (ψ 0)) :=
-      (by unfold ψ; fun_prop : Continuous ψ).continuousAt.continuousWithinAt
-    have hz : ψ 0 = 0 := by simp [ψ]
-    rw [hz] at ht
-    refine tendsto_nhdsWithin_iff.mpr ⟨ht, ?_⟩
-    filter_upwards [self_mem_nhdsWithin] with s hs
-    exact (Real.sqrt_pos.mpr (mul_pos zero_lt_two hs)).ne'
-  obtain ⟨s, hs, ⟨hl, hr, htim⟩, hs0⟩ := (hP.and_eventually
-    ((ht.eventually hX).and self_mem_nhdsWithin)).exists
-  have hy : φ (ψ s) = s := by
-    unfold φ ψ
-    rw [Real.sq_sqrt (mul_pos zero_lt_two hs0).le]
-    ring
-  have heX := hl.trans (congrArg c hy)
-  exact hq ⟨X (ψ s) 0, heX.symm ▸ hs, hr ▸
-    Manifold.ConeStructure.chronoLT_of_isTimelikeCurveOn htim hb⟩
+  obtain ⟨δ, hs, hr, ht, -⟩ := exists_longer_timelikeCurveOn_of_inner_velocity_neg
+    hcov hint hg hc hP hw h0 hlt
+  exact hq ⟨δ 0, hs, hr ▸ Manifold.ConeStructure.chronoLT_of_isTimelikeCurveOn ht hb⟩
 
-/-- First variation for an arbitrary set. At a future null geodesic whose endpoint
+/-- First variation for an arbitrary set. At a future causal geodesic whose endpoint
 is outside the chronological future, every right velocity entering the set pairs
 nonnegatively with the initial tangent. The curve need only visit the set along
 arbitrarily small positive parameters. -/
@@ -270,7 +120,7 @@ theorem inner_velocity_nonneg_of_notMem_chronoFuture
     {P : Set M} (hq : γ b ∉ (C).chronoFuture P)
     {c : ℝ → M} (hc : MDifferentiableWithinAt 𝓘(ℝ) I c (Ici 0) 0)
     (hP : ∃ᶠ r in 𝓝[>] (0 : ℝ), c r ∈ P)
-    {w : TangentSpace I (c 0)} (hw : w ∈ (C).cone (c 0)) (hn : pseudoInner ℝ w w = 0)
+    {w : TangentSpace I (c 0)} (hw : w ∈ (C).cone (c 0))
     (h0 : velocityWithin I γ S 0 = ⟨c 0, w⟩) :
     0 ≤ pseudoInner ℝ (velocityWithin I c (Ici 0) 0).2 w := by
   by_contra! hlt
@@ -309,9 +159,8 @@ theorem inner_velocity_nonneg_of_notMem_chronoFuture
       (⟨d 0, w'⟩ : TangentBundle I M) = ⟨c 0, w⟩ :=
     ⟨_, TotalSpace.mk_cast he0.symm _⟩
   have hw' := (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ (C).cone z.proj) he').mpr hw
-  have hn' := (pseudoInner_eq_of_tangentBundle_eq he' he').trans hn
   have hle := inner_velocity_nonneg_of_notMem_chronoFuture_of_contMDiffAt
-    hcov hint hg hq' hd hP' hw' hn' (h0.trans he'.symm)
+    hcov hint hg hq' hd hP' hw' (h0.trans he'.symm)
   have hle' := hle.trans_eq (pseudoInner_eq_of_tangentBundle_eq hdv he')
   rw [pseudoInner_add_left, real_pseudoInner_smul_left] at hle'
   exact hε.not_ge hle'
@@ -338,7 +187,7 @@ theorem TimeOrientation.isFutureNullNormal_of_notMem_chronoFuture
     have hc' := hc.mdifferentiableAt one_ne_zero
     have h := inner_velocity_nonneg_of_notMem_chronoFuture hcov hint hg hq
       (hi.comp 0 hc').mdifferentiableWithinAt
-      ((hc.continuousAt.eventually hP).filter_mono nhdsWithin_le_nhds).frequently hk hn h0
+      ((hc.continuousAt.eventually hP).filter_mono nhdsWithin_le_nhds).frequently hk h0
     rw [(hi.comp 0 hc').velocityWithin_eq (uniqueDiffWithinAt_Ici _),
       velocity_comp_left hi hc', hu] at h
     exact h.trans_eq (real_pseudoInner_comm _ _)
@@ -388,7 +237,7 @@ theorem exists_timelike_variation_of_indexForm_pos
     rw [TotalSpace.mk_inj.mp hacc, hB]
     exact sub_pos.mp hpos
   obtain ⟨X, hX, he'⟩ := exists_timelike_variation_of_inner_acceleration_lt_indexForm
-    hcov hint hg ((h.contMDiff (c 0)).comp 0 hc) hk.mem_cone hk.pseudoInner_self h0
+    hcov hint hg ((h.contMDiff (c 0)).comp 0 hc) hk.mem_cone h0
     V hV (hvel.trans hv0.symm) hvb hperp hlt
   exact ⟨X, hX, he'.mono fun r hr ↦ ⟨⟨c r, hr.1.symm⟩, hr.2⟩⟩
 

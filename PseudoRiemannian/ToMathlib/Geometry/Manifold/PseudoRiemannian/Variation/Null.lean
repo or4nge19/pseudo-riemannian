@@ -318,6 +318,48 @@ theorem eventually_mem_timecone_of_mem_cone {v : TangentBundle I M}
   rw [(hTU _ hw).2]
   exact ⟨hwpos, hw'⟩
 
+/-- Stationary squared speeds of common value `d` increase uniformly when their
+second variations are positive. The resulting curves are future timelike. -/
+theorem eventually_lt_sq_speed_of_second_deriv_pos {d : ℝ} (hd : 0 ≤ d)
+    {X : ℝ → ℝ → M} {g h : ℝ → ℝ → ℝ}
+    (hc : ∀ᶠ r in 𝓝[≠] (0 : ℝ), ContMDiffOn 𝓘(ℝ) I 1 (X r) (Icc a b))
+    (hv : ∀ t ∈ Icc a b, (velocityWithin I (X 0) (Icc a b) t).2 ∈
+      o.coneStructure.cone (X 0 t))
+    (ht : ∀ t ∈ Icc a b, ContinuousWithinAt
+      (fun z : ℝ × ℝ ↦ velocityWithin I (X z.1) (Icc a b) z.2)
+      (univ ×ˢ Icc a b) (0, t))
+    (hder : ∀ᶠ r in 𝓝 (0 : ℝ), ∀ t ∈ Icc a b,
+      HasDerivAt (fun x ↦ let v := velocityWithin I (X x) (Icc a b) t
+                          pseudoInner ℝ v.2 v.2) (g r t) r ∧
+        HasDerivAt (fun x ↦ g x t) (h r t) r)
+    (hzero : ∀ t ∈ Icc a b,
+      let v := velocityWithin I (X 0) (Icc a b) t
+      pseudoInner ℝ v.2 v.2 = d ∧ g 0 t = 0)
+    (hcont : ∀ t ∈ Icc a b, ContinuousWithinAt
+      (Function.uncurry h) (univ ×ˢ Icc a b) (0, t))
+    (hpos : ∀ t ∈ Icc a b, 0 < h 0 t) :
+    ∀ᶠ r in 𝓝[≠] (0 : ℝ), o.coneStructure.IsTimelikeCurveOn (X r) (Icc a b) ∧
+      ∀ t ∈ Icc a b, let v := velocityWithin I (X r) (Icc a b) t
+        d < pseudoInner ℝ v.2 v.2 := by
+  let V (r t : ℝ) := velocityWithin I (X r) (Icc a b) t
+  let f (r t : ℝ) := pseudoInner ℝ (V r t).2 (V r t).2
+  have hp := isCompact_Icc.eventually_pos_of_second_deriv_pos (f := fun r t ↦ f r t - d)
+    (g := g) (h := h)
+    (hder.mono fun r hr t ht ↦ ⟨(hr t ht).1.sub_const d, (hr t ht).2⟩)
+    (fun t ht ↦ ⟨sub_eq_zero.mpr (hzero t ht).1, (hzero t ht).2⟩) hcont hpos
+  have he := (isCompact_Icc (a := a) (b := b)).eventually_forall_of_forall_eventually
+    (x₀ := (0 : ℝ)) (P := fun r t ↦ t ∈ Icc a b → 0 < f r t → (V r t).2 ∈ o.timecone (X r t))
+    fun t htm ↦ by
+      have hnear := (ht t htm).eventually
+        (eventually_mem_timecone_of_mem_cone (v := V 0 t) (hv t htm))
+      filter_upwards [eventually_nhdsWithin_iff.mp hnear] with z hz hzK
+      exact hz ⟨mem_univ _, hzK⟩
+  filter_upwards [hc, hp, he.filter_mono nhdsWithin_le_nhds] with r hr hpr her
+  refine ⟨?_, fun t ht ↦ sub_pos.mp (hpr t ht)⟩
+  refine IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc hr le_rfl fun _ _ _ hs t htm ↦ ?_
+  exact o.timecone_subset_timelike _ (her t (hs htm) (hs htm) (hd.trans_lt
+    (sub_pos.mp (hpr t (hs htm)))))
+
 /-- On a compact parameter interval, a family of curves with future causal central velocity
 is uniformly future timelike off the central slice if the squared speeds are stationary and
 vanish there and their second parameter derivatives are positive there. Only the velocity and
@@ -341,19 +383,8 @@ theorem eventually_isTimelikeCurveOn_of_second_deriv_pos
       (Function.uncurry h) (univ ×ˢ Icc a b) (0, t))
     (hpos : ∀ t ∈ Icc a b, 0 < h 0 t) :
     ∀ᶠ r in 𝓝[≠] (0 : ℝ), o.coneStructure.IsTimelikeCurveOn (X r) (Icc a b) := by
-  let V (r t : ℝ) := velocityWithin I (X r) (Icc a b) t
-  let f (r t : ℝ) := pseudoInner ℝ (V r t).2 (V r t).2
-  have hp := isCompact_Icc.eventually_pos_of_second_deriv_pos (f := f) hder hzero hcont hpos
-  have he := (isCompact_Icc (a := a) (b := b)).eventually_forall_of_forall_eventually
-    (x₀ := (0 : ℝ)) (P := fun r t ↦ t ∈ Icc a b → 0 < f r t → (V r t).2 ∈ o.timecone (X r t))
-    fun t htm ↦ by
-      have hnear := (ht t htm).eventually
-        (eventually_mem_timecone_of_mem_cone (v := V 0 t) (hv t htm))
-      filter_upwards [eventually_nhdsWithin_iff.mp hnear] with z hz hzK
-      exact hz ⟨mem_univ _, hzK⟩
-  filter_upwards [hc, hp, he.filter_mono nhdsWithin_le_nhds] with r hr hpr her
-  refine IsPiecewiseConeCurveOn.of_contMDiffOn ordConnected_Icc hr le_rfl fun _ _ _ hs t htm ↦ ?_
-  exact o.timecone_subset_timelike _ (her t (hs htm) (hs htm) (hpr t (hs htm)))
+  exact (eventually_lt_sq_speed_of_second_deriv_pos le_rfl hc hv ht hder hzero hcont hpos).mono
+    fun _ h ↦ h.1
 
 end PseudoRiemannian.TimeOrientation
 

@@ -8,6 +8,7 @@ module
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hawking
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.SliceConvergence
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimelikeFocal
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos
 import tests.Counterexamples.Hawking
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
@@ -22,6 +23,10 @@ open Lean Elab Command in
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let modules := #[
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.NullIndex,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Null,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Timelike,
+    `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation.Horismos,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.MaximizingCorner,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.AvezSeifert,
     `PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.HypersurfaceSeparation,
@@ -47,9 +52,15 @@ run_cmd do
       ``PseudoRiemannian.TimeOrientation.hawking,
       ``PseudoRiemannian.TimeOrientation.hawking_lorentzianLength_le,
       ``PseudoRiemannian.RobertsonWalker.geodesicDomain_eq_univ_flat,
+      ``PseudoRiemannian.TimeOrientation.hawking_timeSeparationFrom_le_of_integral_ricci_ge,
+      ``PseudoRiemannian.TimeOrientation.hawking_lorentzianLength_le_of_integral_ricci_ge,
+      ``PseudoRiemannian.TimeOrientation.hawking_of_integral_ricci_ge,
+      ``PseudoRiemannian.TimeOrientation.hawking_lorentzianLength_le_of_isFutureCauchyHypersurface,
+      ``Counterexample.Hawking.empty_source,
       ``Counterexample.Hawking.witness,
       ``Counterexample.Hawking.static_scale,
-      ``Counterexample.Hawking.cosh_scale] do
+      ``Counterexample.Hawking.cosh_scale,
+      ``Counterexample.Hawking.cosh_scale_integral_ricci_neg] do
     unless names.contains n do throwError "Missing declaration {n}"
   for n in names do
     let extra := (← collectAxioms n).filter fun ax ↦ !allowed.contains ax

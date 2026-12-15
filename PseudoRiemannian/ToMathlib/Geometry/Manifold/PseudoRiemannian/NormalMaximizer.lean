@@ -29,26 +29,16 @@ namespace PseudoRiemannian
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
-  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+
+section Length
+
+variable [IsManifold I 1 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
-  [IsLorentzian I M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 2 N]
-  {ι : N → M} {o : TimeOrientation I M} {p : N} {k : TangentSpace I (ι p)}
-  {γ : ℝ → M} {b : ℝ}
-  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
-  [ContMDiffCovariantDerivative cov 1]
+  [IsLorentzian I M] {o : TimeOrientation I M} {γ : ℝ → M} {b : ℝ}
 
 local notation "S" => Icc 0 b
 local notation "C" => TimeOrientation.coneStructure o
-local notation "T" => fun t ↦ TotalSpace.snd (velocityWithin I γ S t)
 
-omit [FiniteDimensional ℝ E] [T2Space M]
-  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
-  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
 /-- A longer causal curve from the same set contradicts attainment. -/
 theorem TimeOrientation.lorentzianLength_le_of_eq_timeSeparationFrom
     {P : Set M} {q : M} {d : ℝ} (hd : 0 ≤ d)
@@ -59,6 +49,24 @@ theorem TimeOrientation.lorentzianLength_le_of_eq_timeSeparationFrom
   rw [hm, ← hq]
   exact (o.lorentzianLength_le_timeSeparation hb hγ).trans
     (o.timeSeparation_le_timeSeparationFrom hp)
+
+end Length
+
+variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 2 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsLorentzian I M] {o : TimeOrientation I M} {γ : ℝ → M} {b : ℝ}
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 2 N]
+  {ι : N → M} {p : N} {k : TangentSpace I (ι p)}
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+  [ContMDiffCovariantDerivative cov 1]
+
+local notation "S" => Icc 0 b
+local notation "C" => TimeOrientation.coneStructure o
+local notation "T" => fun t ↦ TotalSpace.snd (velocityWithin I γ S t)
 
 /-- Endpoint inequality for a geodesic maximizing from an arbitrary set.
 The endpoint curve need only visit the set along a right sequence. -/
@@ -78,69 +86,10 @@ theorem inner_velocity_nonneg_of_eq_timeSeparationFrom
     rintro rfl
     exact (C).blunt _ hw
   have hb := lt_of_velocityWithin_Icc_eq h0 hw'
-  let φ : ℝ → ℝ := fun r ↦ r ^ 2 / 2
-  have hφ : ContDiff ℝ 2 φ := by unfold φ; fun_prop
-  have he : φ 0 = 0 := by norm_num [φ]
-  have hd : deriv φ = id := by
-    funext r
-    refine (((hasDerivAt_id' r).pow 2).div_const 2).deriv.trans ?_
-    simp
-  have hd0 : deriv φ 0 = 0 := by rw [hd]; rfl
-  have hd2 : deriv (deriv φ) 0 = 1 := by rw [hd, deriv_id]
-  have hc' : ContMDiffAt 𝓘(ℝ) I 2 c (φ 0) := he.symm ▸ hc
-  let L := c ∘ φ
-  have hL : ContMDiffAt 𝓘(ℝ) I 2 L 0 := hc'.comp 0 (hφ.contMDiff 0)
-  have heL : L 0 = c 0 := congrArg c he
-  have hvel : velocity I L 0 = ⟨γ 0, 0⟩ := by
-    have hu := velocity_comp (hc'.mdifferentiableAt two_ne_zero)
-      (hφ.differentiable two_ne_zero 0)
-    rw [hd0, zero_smul] at hu
-    exact (TotalSpace.mk_inj.mpr hu).trans
-      (congrArg (fun y : M ↦ (⟨y, 0⟩ : TangentBundle I M))
-        (heL.trans (congrArg TotalSpace.proj h0).symm))
-  have hacc : (⟨L 0, cov.accelerationWithin L univ 0⟩ : TangentBundle I M) = velocity I c 0 := by
-    unfold L
-    rw [accelerationWithin_univ, cov.acceleration_comp_of_eventually_differentiableAt hc'
-      (Eventually.of_forall (hφ.differentiable two_ne_zero))
-      (by rw [hd]; exact differentiableAt_id),
-      hd0, zero_pow two_ne_zero, zero_smul, zero_add, hd2]
-    let v : TangentSpace I (c (φ 0)) := (velocity I c (φ 0)).2
-    exact (congrArg (TotalSpace.mk (F := E) (c (φ 0))) (one_smul ℝ v)).trans
-      (congrArg (velocity I c) he)
-  obtain ⟨w', he'⟩ : ∃ w' : TangentSpace I (L 0),
-      (⟨L 0, w'⟩ : TangentBundle I M) = ⟨c 0, w⟩ :=
-    ⟨_, TotalSpace.mk_cast heL.symm _⟩
-  have hwL := (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ (C).cone z.proj) he').mpr hw
-  have hV : ContMDiffOn 𝓘(ℝ) I.tangent 1
-      (fun t ↦ (⟨γ t, 0⟩ : TangentBundle I M)) S :=
-    (contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp_contMDiffOn
-      (hg.contMDiffOn_one (uniqueDiffOn_Icc hb))
-  have hidx : cov.indexForm γ 0 b 0 0 = 0 := by
-    simp [indexForm, indexFormIntegrand]
-  have hpos : pseudoInner ℝ (cov.accelerationWithin L univ 0) w' < cov.indexForm γ 0 b 0 0 :=
-    (pseudoInner_eq_of_tangentBundle_eq hacc he').trans_lt (hlt.trans_eq hidx.symm)
-  obtain ⟨X, -, hX⟩ := exists_longer_variation_of_inner_acceleration_lt_indexForm
-    (o := o) hcov hint hg hL hwL (h0.trans he'.symm) 0 hV.isPiecewiseContMDiffOn
-    hvel rfl (fun _ _ ↦ pseudoInner_zero_left _) hpos
-  let ψ := fun s : ℝ ↦ Real.sqrt (2 * s)
-  have ht : Tendsto ψ (𝓝[>] 0) (𝓝[≠] 0) := by
-    have ht : Tendsto ψ (𝓝[>] 0) (𝓝 (ψ 0)) :=
-      (by unfold ψ; fun_prop : Continuous ψ).continuousAt.continuousWithinAt
-    have hz : ψ 0 = 0 := by simp [ψ]
-    rw [hz] at ht
-    refine tendsto_nhdsWithin_iff.mpr ⟨ht, ?_⟩
-    filter_upwards [self_mem_nhdsWithin] with s hs
-    exact (Real.sqrt_pos.mpr (mul_pos zero_lt_two hs)).ne'
-  obtain ⟨s, hs, ⟨hl, hr, htim, hlt'⟩, hs0⟩ := (hP.and_eventually
-    ((ht.eventually hX).and self_mem_nhdsWithin)).exists
-  have hy : φ (ψ s) = s := by
-    unfold φ ψ
-    rw [Real.sq_sqrt (mul_pos zero_lt_two hs0).le]
-    ring
-  have heX := hl.trans (congrArg c hy)
-  rw [pseudoInner_eq_of_tangentBundle_eq he' he'] at hlt'
-  exact hlt'.not_ge (TimeOrientation.lorentzianLength_le_of_eq_timeSeparationFrom
-    (mul_nonneg hb.le (Real.sqrt_nonneg _)) hmax hb.le htim.isCausalCurveOn (heX.symm ▸ hs) hr)
+  obtain ⟨δ, hs, hr, ht, hl⟩ := exists_longer_timelikeCurveOn_of_inner_velocity_neg
+    hcov hint hg hc hP hw h0 hlt
+  exact hl.not_ge (TimeOrientation.lorentzianLength_le_of_eq_timeSeparationFrom
+    (mul_nonneg hb.le (Real.sqrt_nonneg _)) hmax hb.le ht.isCausalCurveOn hs hr)
 
 omit [FiniteDimensional ℝ F] in
 /-- A maximizing causal geodesic is normal to every twice differentiable source

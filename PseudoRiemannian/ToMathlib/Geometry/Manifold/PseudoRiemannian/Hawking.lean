@@ -14,15 +14,21 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Ener
 We use the unaveraged expansion of the immersed slice. For a future unit
 normal it is the negative of the trace of the shape operator in O'Neill's
 convention. Thus a trace of convergence at least `β` gives the proper time
-bound `dim S / β`. The Ricci inequality is imposed only in the chronological
-future of the slice.
+bound `dim S / β`. The weighted version tests only realizing future timelike
+normals. Nonnegative timelike Ricci curvature in the chronological future
+of the slice suffices for the pointwise corollaries.
 
 ## Main statements
 
-* `exists_normal_maximizer_of_isCauchyHypersurface` realizes positive separation.
-* `hawking_timeSeparationFrom_le` bounds all future separations from the slice.
-* `hawking_lorentzianLength_le` bounds every causal curve starting there.
-* `hawking` excludes future timelike geodesic completeness.
+* `exists_normal_maximizer_of_isFutureCauchyHypersurface` realizes positive separation.
+* `hawking_timeSeparationFrom_le_of_integral_ricci_ge` bounds all future separations.
+* `hawking_lorentzianLength_le_of_integral_ricci_ge` extends O'Neill 14.55A to rough
+  causal curves and a weighted integral condition on realizing normals.
+* `hawking_lorentzianLength_le_of_isFutureCauchyHypersurface` gives the pointwise
+  form of 14.55A using only the chronological future.
+* `hawking_of_integral_ricci_ge` excludes future timelike geodesic completeness.
+* `hawking_timeSeparationFrom_le`, `hawking_lorentzianLength_le` and `hawking` are the
+  full-Cauchy specializations with pointwise timelike convergence.
 
 ## References
 
@@ -45,6 +51,22 @@ open Module
 
 namespace PseudoRiemannian.TimeOrientation
 
+section Completeness
+
+variable [FiniteDimensional ℝ E] [IsManifold I 2 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [IsLorentzian I M] {o : TimeOrientation I M}
+
+local notation "Dg" => pseudoLeviCivitaConnection I M
+
+variable (o) in
+/-- Every future timelike initial velocity admits every nonnegative affine time. -/
+@[expose] def IsFutureTimelikeComplete : Prop :=
+  ∀ v : TangentBundle I M, v.2 ∈ o.timecone v.proj → Ici (0 : ℝ) ⊆ (Dg).geodesicDomain v
+
+end Completeness
+
 variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
@@ -53,15 +75,23 @@ variable [FiniteDimensional ℝ E] [T2Space M] [IsManifold I 3 M]
 local notation "Dg" => pseudoLeviCivitaConnection I M
 local notation "C" => TimeOrientation.coneStructure o
 
-variable (o) in
-/-- Every future timelike initial velocity admits every nonnegative affine time. -/
-@[expose] def IsFutureTimelikeComplete : Prop :=
-  ∀ v : TangentBundle I M, v.2 ∈ o.timecone v.proj → Ici (0 : ℝ) ⊆ (Dg).geodesicDomain v
+variable [BoundarylessManifold I M]
+
+/-- A full Cauchy slice is future Cauchy. The connection supplies metrizability. -/
+theorem isFutureCauchyHypersurface_of_isCauchyHypersurface {P : Set M}
+    (hS : (C).IsCauchyHypersurface P) : (C).IsFutureCauchyHypersurface P := by
+  have : ParacompactSpace M := (Dg).paracompactSpace
+  have := Manifold.metrizableSpace_of_paracompactSpace I M
+  have hc := o.isContinuous_coneStructure.toIsProper
+  exact hS.isFutureCauchyHypersurface
+    (fun x ↦ ⟨closure_nonempty_iff.mp ⟨x, hc.mem_closure_chronoPast x⟩,
+      closure_nonempty_iff.mp ⟨x, hc.mem_closure_chronoFuture x⟩⟩)
+    o.isCausallyPlain_coneStructure
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 2 N]
-  [BoundarylessManifold I M] [BoundarylessManifold J N] [ParacompactSpace M]
+  [BoundarylessManifold J N]
   {ι : N → M} {q : M} {β : ℝ}
 
 local notation "S" => Set.range ι
@@ -69,10 +99,10 @@ local notation "d" => (finrank ℝ F : ℝ)
 local notation "A" => Icc (0 : ℝ) 1
 
 omit [FiniteDimensional ℝ F] in
-/-- A positive separation from a Cauchy source is attained normally. This also
+/-- A positive separation from a future Cauchy source is attained normally. This also
 works at self-intersections and requires no rank condition on its parametrization. -/
-theorem exists_normal_maximizer_of_isCauchyHypersurface
-    (hi : ContMDiff J I 2 ι) (hS : (C).IsCauchyHypersurface S)
+theorem exists_normal_maximizer_of_isFutureCauchyHypersurface
+    (hi : ContMDiff J I 2 ι) (hS : (C).IsFutureCauchyHypersurface S)
     (hpos : 0 < o.timeSeparationFrom S q) :
     ∃ (p : N) (k : TangentSpace I (ι p)) (γ : ℝ → M),
       (Dg).IsGeodesicOn γ A ∧ γ 1 = q ∧ velocityWithin I γ A 0 = ⟨ι p, k⟩ ∧
@@ -80,7 +110,7 @@ theorem exists_normal_maximizer_of_isCauchyHypersurface
       ENNReal.ofReal (√(pseudoInner ℝ k k)) = o.timeSeparationFrom S q := by
   have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   obtain ⟨γ, hg, ⟨p, hp⟩, hq, hv, hl⟩ :=
-    o.exists_isGeodesicOn_timeSeparationFrom_of_isCauchyHypersurface hcov hS hpos
+    o.exists_isGeodesicOn_timeSeparationFrom_of_isFutureCauchyHypersurface hcov hS hpos
   obtain ⟨k, hk⟩ : ∃ k : TangentSpace I (ι p), velocityWithin I γ A 0 = ⟨ι p, k⟩ :=
     ⟨_, (TotalSpace.mk_cast hp.symm (velocityWithin I γ A 0).2).symm⟩
   have ht := (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ o.timecone z.proj) hk).mp hv
@@ -92,32 +122,31 @@ theorem exists_normal_maximizer_of_isCauchyHypersurface
     BoundarylessManifold.isInteriorPoint (fun _ _ ↦ BoundarylessManifold.isInteriorPoint)
     hg (o.timecone_subset_coneStructure_cone _ ht) hk (by rw [one_mul, hq, hl'])
 
-variable (hi : IsSpacelikeImmersion J I 2 ι)
-  (hS : o.coneStructure.IsCauchyHypersurface (range ι))
-  (hdim : finrank ℝ E = finrank ℝ F + 1)
-  (hβ : 0 < β)
-  (hθ : letI := (hi.metric one_le_two).toPseudoInnerProductSpace
-        ∀ p : N, ∀ k ∈ o.timecone (ι p), (∀ u, pseudoInner ℝ k (mfderiv J I ι p u) = 0) →
-          (hi.isIsometricImmersion one_le_two).nullExpansion
-            (pseudoLeviCivitaConnection I M) p k ≤ -β * √(pseudoInner ℝ k k))
-  (hRic : ∀ x ∈ o.coneStructure.chronoFuture (range ι),
-    NonnegOnTimelikeCone ((pseudoLeviCivitaConnection I M).ricci x))
+omit [FiniteDimensional ℝ F] in
+/-- A positive separation from a Cauchy source is attained normally. -/
+theorem exists_normal_maximizer_of_isCauchyHypersurface
+    (hi : ContMDiff J I 2 ι) (hS : (C).IsCauchyHypersurface S)
+    (hpos : 0 < o.timeSeparationFrom S q) :
+    ∃ (p : N) (k : TangentSpace I (ι p)) (γ : ℝ → M),
+      (Dg).IsGeodesicOn γ A ∧ γ 1 = q ∧ velocityWithin I γ A 0 = ⟨ι p, k⟩ ∧
+      k ∈ o.timecone (ι p) ∧ (∀ u, pseudoInner ℝ k (mfderiv J I ι p u) = 0) ∧
+      ENNReal.ofReal (√(pseudoInner ℝ k k)) = o.timeSeparationFrom S q :=
+  exists_normal_maximizer_of_isFutureCauchyHypersurface hi
+    (isFutureCauchyHypersurface_of_isCauchyHypersurface hS) hpos
 
-include hi hS hdim hβ hθ hRic
-
-/-- The time separation from the slice is at most its dimension divided by
-the lower bound for the trace of convergence. Only the open part of each
-realizing geodesic is used to test the Ricci sign. -/
-theorem hawking_timeSeparationFrom_le (q : M) :
-    o.timeSeparationFrom S q ≤ ENNReal.ofReal (d / β) := by
-  rcases eq_or_ne (o.timeSeparationFrom S q) 0 with hz | hz
-  · rw [hz]; exact zero_le
-  obtain ⟨p, k, γ, hg, hq, h0, hk, hn, hl⟩ :=
-    exists_normal_maximizer_of_isCauchyHypersurface hi.contMDiff hS (pos_of_ne_zero hz)
-  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
-  let h := hi.isIsometricImmersion one_le_two
-  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
-  have hm := hcov.isPseudoMetricCompatible
+omit [BoundarylessManifold I M] in
+/-- Pointwise timelike convergence in the chronological future gives nonnegative
+weighted Ricci integral on every future timelike geodesic from the source.
+The two endpoints do not enter the sign test. -/
+theorem integral_ricci_nonneg_of_nonnegOnTimelikeCone {P : Set M}
+    (hRic : ∀ x ∈ (C).chronoFuture P, NonnegOnTimelikeCone ((Dg).ricci x))
+    {x : M} (hx : x ∈ P) {k : TangentSpace I x} {γ : ℝ → M}
+    (hg : (Dg).IsGeodesicOn γ A) (h0 : velocityWithin I γ A 0 = ⟨x, k⟩)
+    (hk : k ∈ o.timecone x) (f : ℝ → ℝ) :
+    let T : ∀ t, TangentSpace I (γ t) := fun t ↦ (velocityWithin I γ A t).2
+    0 ≤ ∫ t in (0 : ℝ)..1, f t ^ 2 * (Dg).ricci (γ t) (T t) (T t) := by
+  have hm := (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection
+    I (M := M)).isPseudoMetricCompatible
   have hv := (congrArg (fun z : TangentBundle I M ↦ z.2 ∈ o.timecone z.proj) h0).mpr hk
   have ha := left_mem_Icc.mpr (zero_le_one : (0 : ℝ) ≤ 1)
   have : ContMDiffCovariantDerivative (Dg) 0 :=
@@ -125,38 +154,78 @@ theorem hawking_timeSeparationFrom_le (q : M) :
   have ht := hg.isTimelikeCurveOn (o := o) hm ordConnected_Icc ha hv
   let R := fun t ↦ (Dg).ricci (γ t) (velocityWithin I γ A t).2 (velocityWithin I γ A t).2
   have hR (t) (ht' : t ∈ Ioo (0 : ℝ) 1) : 0 ≤ R t := by
-    have hc : γ t ∈ (C).chronoFuture S := by
-      refine ⟨γ 0, ⟨p, (congrArg TotalSpace.proj h0).symm⟩, ?_⟩
+    have hc : γ t ∈ (C).chronoFuture P := by
+      have he : γ 0 = x := congrArg TotalSpace.proj h0
+      refine ⟨γ 0, he.symm ▸ hx, ?_⟩
       exact Manifold.ConeStructure.chronoLT_of_isTimelikeCurveOn
         (ht.mono (Icc_subset_Icc_right ht'.2.le) ordConnected_Icc) ht'.1
     exact hRic _ hc _ (o.isTimelike_of_mem_timecone
       (hg.isParallelOn_velocityWithin.mem_timecone hm ordConnected_Icc ha
         (Ioo_subset_Icc_self ht') hv))
+  intro T
+  rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+  exact setIntegral_nonneg measurableSet_Ioo fun t ht ↦ mul_nonneg (sq_nonneg _) (hR t ht)
+
+variable (hi : IsSpacelikeImmersion J I 2 ι)
+  (hF : o.coneStructure.IsFutureCauchyHypersurface (range ι))
+  (hS : o.coneStructure.IsCauchyHypersurface (range ι))
+  (hdim : finrank ℝ E = finrank ℝ F + 1)
+  (hβ : 0 < β)
+  (hθ : letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+        ∀ p : N, ∀ k ∈ o.timecone (ι p), (∀ u, pseudoInner ℝ k (mfderiv J I ι p u) = 0) →
+          (hi.isIsometricImmersion one_le_two).nullExpansion
+            (pseudoLeviCivitaConnection I M) p k ≤ -β * √(pseudoInner ℝ k k))
+
+include hi hdim hβ hθ
+
+section Weighted
+
+variable (hRic : ∀ (p : N) (k : TangentSpace I (ι p)) (γ : ℝ → M),
+    (pseudoLeviCivitaConnection I M).IsGeodesicOn γ (Icc 0 1) →
+    velocityWithin I γ (Icc 0 1) 0 = ⟨ι p, k⟩ → k ∈ o.timecone (ι p) →
+    (∀ u, pseudoInner ℝ k (mfderiv J I ι p u) = 0) →
+    ENNReal.ofReal (√(pseudoInner ℝ k k)) = o.timeSeparationFrom (range ι) (γ 1) →
+    let T : ∀ t, TangentSpace I (γ t) := fun t ↦ (velocityWithin I γ (Icc 0 1) t).2
+    0 ≤ ∫ t in (0 : ℝ)..1, (1 - t) ^ 2 * (pseudoLeviCivitaConnection I M).ricci
+      (γ t) (T t) (T t))
+
+include hF hRic
+
+/-- **Hawking's separation bound** from a future Cauchy hypersurface. Only the
+weighted Ricci integral on realizing future timelike normals is tested. -/
+theorem hawking_timeSeparationFrom_le_of_integral_ricci_ge (q : M) :
+    o.timeSeparationFrom S q ≤ ENNReal.ofReal (d / β) := by
+  rcases eq_or_ne (o.timeSeparationFrom S q) 0 with hz | hz
+  · rw [hz]; exact zero_le
+  obtain ⟨p, k, γ, hg, hq, h0, hk, hn, hl⟩ :=
+    exists_normal_maximizer_of_isFutureCauchyHypersurface hi.contMDiff hF (pos_of_ne_zero hz)
+  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
+  let h := hi.isIsometricImmersion one_le_two
+  have hcov := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I (M := M)
   have hineq := integral_ricci_le_of_eq_timeSeparationFrom h hcov
     BoundarylessManifold.isInteriorPoint (fun _ _ ↦ BoundarylessManifold.isInteriorPoint)
     hg hk h0 hdim (fun _ hu ↦ hi.pseudoInner_metric_neg one_le_two hu)
     (by rw [one_mul, hq, hl]) (f := fun t ↦ 1 - t / 1) (by fun_prop) (by norm_num)
+  have hnonneg := hRic p k γ hg h0 hk hn (by rw [hq, hl])
+  rw [integral_sq_derivWithin_one_sub_div zero_lt_one] at hineq
+  simp only [div_one, sub_zero, one_pow, one_mul, mul_one] at hineq
   rw [← hl]
   refine ENNReal.ofReal_le_ofReal ((le_div_iff₀ hβ).mpr ?_)
-  by_contra! hlt
-  have hθ' : h.nullExpansion (Dg) p k < -d := by linarith [hθ p k hk hn]
-  have hneg : h.nullExpansion (Dg) p k < 0 := hθ'.trans_le (neg_nonpos.mpr (by positivity))
-  exact (linear_test_lt_of_affine_time_gt («d» := d) zero_lt_one hneg hR
-    ((div_lt_iff_of_neg hneg).mpr (by simpa using hθ'))).not_ge hineq
+  linarith only [hnonneg.trans hineq, hθ p k hk hn]
 
 /-- **Hawking's proper time bound** (O'Neill 14.55A). The bound holds also
 for rough causal curves, including null arcs and degenerate intervals. -/
-theorem hawking_lorentzianLength_le {γ : ℝ → M} {a b : ℝ} (hab : a ≤ b)
-    (hγ : (C).IsCausalCurveOn γ (Icc a b)) (ha : γ a ∈ S) :
+theorem hawking_lorentzianLength_le_of_integral_ricci_ge {γ : ℝ → M} {a b : ℝ}
+    (hab : a ≤ b) (hγ : (C).IsCausalCurveOn γ (Icc a b)) (ha : γ a ∈ S) :
     lorentzianLength I γ a b ≤ d / β := by
   apply (ENNReal.ofReal_le_ofReal_iff (by positivity : 0 ≤ d / β)).mp
   exact (o.lorentzianLength_le_timeSeparation hab hγ).trans
     ((o.timeSeparation_le_timeSeparationFrom ha).trans
-      (hawking_timeSeparationFrom_le hi hS hdim hβ hθ hRic _))
+      (hawking_timeSeparationFrom_le_of_integral_ricci_ge hi hF hdim hβ hθ hRic _))
 
-/-- **Hawking's singularity theorem** for a nonempty spacelike Cauchy slice.
-The ambient Cauchy property supplies global hyperbolicity. -/
-theorem hawking [Nonempty N] : ¬ o.IsFutureTimelikeComplete := by
+/-- **Hawking's singularity theorem** with weighted Ricci convergence
+for a nonempty spacelike future Cauchy hypersurface. -/
+theorem hawking_of_integral_ricci_ge [Nonempty N] : ¬ o.IsFutureTimelikeComplete := by
   intro hfull
   obtain ⟨p⟩ := ‹Nonempty N›
   obtain ⟨v, hv⟩ := o.nonempty_timecone (ι p)
@@ -173,12 +242,56 @@ theorem hawking [Nonempty N] : ¬ o.IsFutureTimelikeComplete := by
   have hc := hg.isCausalCurveOn (o := o) hm ordConnected_Icc (left_mem_Icc.mpr ht.le)
     ((congrArg (fun w : TangentBundle I M ↦ w.2 ∈ (C).cone w.proj) h0).mpr
       (o.timecone_subset_coneStructure_cone _ hv))
-  have hle := hawking_lorentzianLength_le hi hS hdim hβ hθ hRic ht.le hc
+  have hle := hawking_lorentzianLength_le_of_integral_ricci_ge hi hF hdim hβ hθ hRic
+    ht.le hc
     ⟨p, (congrArg TotalSpace.proj h0).symm⟩
   rw [hg.lorentzianLength_eq hm ht.le, sub_zero, h0] at hle
   have he : t * r ≤ d / β := hle
   unfold t at he
   rw [div_mul_cancel₀ _ hr.ne'] at he
   exact (lt_add_one _).not_ge he
+
+end Weighted
+
+variable (hRic : ∀ x ∈ o.coneStructure.chronoFuture (range ι),
+    NonnegOnTimelikeCone ((pseudoLeviCivitaConnection I M).ricci x))
+
+include hRic
+
+include hF in
+/-- **Hawking's proper time bound** (O'Neill 14.55A) for a future Cauchy slice.
+Convergence is required only in its chronological future. For the unaveraged
+expansion used here the bound is the slice dimension divided by `β`. -/
+theorem hawking_lorentzianLength_le_of_isFutureCauchyHypersurface
+    {γ : ℝ → M} {a b : ℝ} (hab : a ≤ b)
+    (hγ : (C).IsCausalCurveOn γ (Icc a b)) (ha : γ a ∈ S) :
+    lorentzianLength I γ a b ≤ d / β :=
+  hawking_lorentzianLength_le_of_integral_ricci_ge hi hF hdim hβ hθ
+    (fun p _ _ hg h0 hk _ _ ↦ integral_ricci_nonneg_of_nonnegOnTimelikeCone hRic
+      (mem_range_self p) hg h0 hk (fun t ↦ 1 - t)) hab hγ ha
+
+include hS
+
+/-- Full-Cauchy separation bound under timelike convergence in the chronological future. -/
+theorem hawking_timeSeparationFrom_le (q : M) :
+    o.timeSeparationFrom S q ≤ ENNReal.ofReal (d / β) :=
+  hawking_timeSeparationFrom_le_of_integral_ricci_ge hi
+    (isFutureCauchyHypersurface_of_isCauchyHypersurface hS) hdim hβ hθ
+    (fun p _ _ hg h0 hk _ _ ↦ integral_ricci_nonneg_of_nonnegOnTimelikeCone hRic
+      (mem_range_self p) hg h0 hk (fun t ↦ 1 - t)) q
+
+/-- Full-Cauchy specialization of O'Neill 14.55A for arbitrary causal curves. -/
+theorem hawking_lorentzianLength_le {γ : ℝ → M} {a b : ℝ} (hab : a ≤ b)
+    (hγ : (C).IsCausalCurveOn γ (Icc a b)) (ha : γ a ∈ S) :
+    lorentzianLength I γ a b ≤ d / β :=
+  hawking_lorentzianLength_le_of_isFutureCauchyHypersurface hi
+    (isFutureCauchyHypersurface_of_isCauchyHypersurface hS) hdim hβ hθ hRic hab hγ ha
+
+/-- **Hawking's singularity theorem**, full-Cauchy specialization with
+pointwise timelike convergence in the chronological future of the slice. -/
+theorem hawking [Nonempty N] : ¬ o.IsFutureTimelikeComplete :=
+  hawking_of_integral_ricci_ge hi (isFutureCauchyHypersurface_of_isCauchyHypersurface hS)
+    hdim hβ hθ (fun p _ _ hg h0 hk _ _ ↦ integral_ricci_nonneg_of_nonnegOnTimelikeCone
+      hRic (mem_range_self p) hg h0 hk (fun t ↦ 1 - t))
 
 end PseudoRiemannian.TimeOrientation
