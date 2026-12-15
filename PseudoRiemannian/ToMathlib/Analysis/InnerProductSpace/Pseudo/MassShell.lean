@@ -67,11 +67,10 @@ Beats lgt's `ProperOrthochronousPoincare d` (Physlib's matrix group `SO⁺(1, d)
 `ℝ^{1+d}`, with no transitivity theorem) by holding in every Lorentz vector space, with a
 coordinate-free group and an explicit transitive action.
 
-## TODO
+## Invariant measure
 
-The Lorentz-invariant measure `d^d p / (2 ω_p)` on `H_m` (the push-forward of `ω_p⁻¹ / 2` times
-Lebesgue measure on `t^⊥` along `p⃗ ↦ ω_p t + p⃗`, `ω_p = √((m² - ⟪p⃗, p⃗⟫) / ⟪t, t⟫)` for a unit
-`t`) and its invariance under `properOrthochronousGroup t` are not formalized here.
+`MassShellMeasure` constructs the frame-independent measure `d^d p / (2 ω_p)` and proves
+Lorentz invariance at every mass. `MassShellUnique` uses the transitivity above for uniqueness.
 
 ## References
 

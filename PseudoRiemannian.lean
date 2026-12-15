@@ -121,6 +121,9 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Hodge
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShell
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShellChart
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShellMeasure
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShellUnique
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricContraction
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
@@ -561,6 +564,7 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntegralEqImprop
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.Density
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.Orbit
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Hausdorff
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.TangentCone
