@@ -257,13 +257,67 @@ theorem _root_.CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_gradi
     cov.divergence (gradient I f) x = laplacian I f x :=
   hcov.divergence_eq (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hf
 
-/-- Only the germ of the function enters the Laplacian at a twice differentiable point. -/
-theorem laplacian_congr_of_eventuallyEq (hf : CMDiffAt 2 f x) (h : f =ᶠ[𝓝 x] g) :
+/-- The selected connection returns zero on nondifferentiable fields. -/
+theorem laplacian_eq_zero_of_not_mdifferentiableAt_gradient
+    (hf : ¬ MDiffAt (T% (gradient I f)) x) : laplacian I f x = 0 := by
+  simp [laplacian_apply, pseudoLeviCivitaConnection, leviCivitaAux, hf]
+
+/-- Equality of germs propagates to the total metric Laplacian, including at a point
+where neither gradient is differentiable. -/
+theorem laplacian_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
     laplacian I f x = laplacian I g x := by
-  refine (pseudoLeviCivitaConnection I M).divergence_congr_of_eventuallyEq
-    hf.mdifferentiableAt_gradient (hf.congr_of_eventuallyEq h.symm).mdifferentiableAt_gradient ?_
-  filter_upwards [h.eventuallyEq_nhds] with y hy
-  exact congrArg (PseudoInnerProductSpace.sharpL (TangentSpace I y))
-    (Filter.EventuallyEq.mvfderiv_eq hy)
+  have he : gradient I f =ᶠ[𝓝 x] gradient I g := by
+    filter_upwards [h.eventuallyEq_nhds] with y hy
+    exact congrArg (PseudoInnerProductSpace.sharpL (TangentSpace I y)) hy.mvfderiv_eq
+  have hd : (T% (gradient I f)) =ᶠ[𝓝 x] (T% (gradient I g)) := by
+    filter_upwards [he] with y hy
+    rw [hy]
+  by_cases hf : MDiffAt (T% (gradient I f)) x
+  · exact (pseudoLeviCivitaConnection I M).divergence_congr_of_eventuallyEq hf
+      (hf.congr_of_eventuallyEq hd.symm) he
+  have hg : ¬ MDiffAt (T% (gradient I g)) x := fun hg ↦ hf (hg.congr_of_eventuallyEq hd)
+  rw [laplacian_eq_zero_of_not_mdifferentiableAt_gradient hf,
+    laplacian_eq_zero_of_not_mdifferentiableAt_gradient hg]
+
+variable (I) in
+/-- The Laplacian kills constants. -/
+@[simp] theorem laplacian_const (c : ℝ) : laplacian I (fun _ : M ↦ c) = 0 :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_const c
+
+variable (I) in
+/-- The Laplacian of the zero function. -/
+@[simp] theorem laplacian_zero : laplacian I (0 : M → ℝ) = 0 :=
+  laplacian_const I 0
+
+/-- Additivity on `C²` germs. -/
+theorem laplacian_add (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
+    laplacian I (f + g) x = laplacian I f x + laplacian I g x :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_add hf hg
+
+/-- Negation on `C²` germs. -/
+theorem laplacian_neg (hf : CMDiffAt 2 f x) : laplacian I (-f) x = -laplacian I f x :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_neg hf
+
+/-- Subtraction on `C²` germs. -/
+theorem laplacian_sub (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
+    laplacian I (f - g) x = laplacian I f x - laplacian I g x :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_sub hf hg
+
+/-- Homogeneity under constant real scalars. -/
+theorem laplacian_const_smul (c : ℝ) (hf : CMDiffAt 2 f x) :
+    laplacian I (c • f) x = c • laplacian I f x :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_const_smul c hf
+
+/-- The product rule identifies the inverse metric in the mixed term. -/
+theorem laplacian_mul (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
+    laplacian I (f * g) x = f x * laplacian I g x + g x * laplacian I f x +
+      2 * pseudoInner ℝ (gradient I f x) (gradient I g x) :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_mul hf hg
+
+/-- The Laplacian commutes with finite sums of `C²` germs. -/
+theorem laplacian_sum {ι : Type*} {a : Finset ι} {φ : ι → M → ℝ}
+    (hφ : ∀ i ∈ a, CMDiffAt 2 (φ i) x) :
+    laplacian I (∑ i ∈ a, φ i) x = ∑ i ∈ a, laplacian I (φ i) x :=
+  (pseudoLeviCivitaConnection I M).divergence_gradient_sum hφ
 
 end PseudoRiemannian

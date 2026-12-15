@@ -204,6 +204,6 @@ theorem toMultilinearMap_symmetrize {𝕜 V F : Type*} [NontriviallyNormedField 
     f.symmetrize.toMultilinearMap = f.toMultilinearMap.symmetrize := by
   ext v
   simp only [coe_coe, symmetrize_apply, MultilinearMap.symmetrize_apply,
-    Fintype.card_perm, Fintype.card_fin]
+    Fintype.card_perm, Fintype.card_fin, Ring.inverse_eq_inv]
 
 end ContinuousMultilinearMap

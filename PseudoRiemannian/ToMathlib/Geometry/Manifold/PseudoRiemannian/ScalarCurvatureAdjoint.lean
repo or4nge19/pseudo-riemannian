@@ -6,7 +6,7 @@ Authors: Matteo Cipollina
 module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.DivergenceIntegrals
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hessian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Variation
 
 /-!
 # Green's formula for the linearized scalar curvature
@@ -39,7 +39,7 @@ In the namespace `CovariantDerivative.IsPseudoLeviCivitaConnection`:
 
 ## Implementation notes
 
-The integral theorem asks a boundaryless model (`ModelWithCorners.Boundaryless`), as the
+The integral theorem uses a manifold without boundary, as the
 divergence theorem
 `IsPseudoLeviCivitaConnection.densityIntegral_divergence_mul_volumeDensity_eq_zero` does, and `h` of
 class `C²` vanishing off a compact set, which makes `(div h)♯` and `grad (tr_g h)` of class `C¹`.
@@ -77,6 +77,27 @@ variable [IsManifold I 1 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → T
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
+variable (cov) in
+/-- The boundary flux in the scalar-curvature Green identity. -/
+@[expose] noncomputable def scalarCurvatureFlux
+    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (φ : M → ℝ) : Π x : M, TangentSpace I x :=
+  (φ • fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) -
+    (fun y ↦ sharpL (TangentSpace I y) (h y (gradient I φ y))) -
+    φ • gradient I (fun y ↦ metricTrace (h y)) +
+    (fun y ↦ metricTrace (h y)) • gradient I φ
+
+omit [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
+/-- Evaluation of the boundary flux before taking its divergence. -/
+theorem scalarCurvatureFlux_apply
+    (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+    (φ : M → ℝ) (x : M) :
+    cov.scalarCurvatureFlux h φ x =
+      φ x • sharpL (TangentSpace I x) (cov.divergenceBilin h x) -
+        sharpL (TangentSpace I x) (h x (gradient I φ x)) -
+        φ x • gradient I (fun y ↦ metricTrace (h y)) x +
+        metricTrace (h x) • gradient I φ x := rfl
+
 /-- The adjoint current of the linearized scalar curvature, pointwise (Fischer–Marsden): for a
 metric connection, a field of bilinear forms `h` and a function `φ`, the current
 `J = φ (div h)♯ - (h(grad φ, ·))♯ - φ grad (tr_g h) + (tr_g h) grad φ` has
@@ -90,10 +111,7 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
     {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hh : MDiffAt (TB% h) x)
     (hdh : MDiffAt (T% fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x)
     (htr : ContMDiffAt I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) x) :
-    cov.divergence ((φ • fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) -
-        (fun y ↦ sharpL (TangentSpace I y) (h y (gradient I φ y))) -
-        φ • gradient I (fun y ↦ metricTrace (h y)) +
-        (fun y ↦ metricTrace (h y)) • gradient I φ) x =
+    cov.divergence (cov.scalarCurvatureFlux h φ) x =
       φ x * (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
           cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) -
         (metricTrace ((h x).comp (cov (gradient I φ) x)) -
@@ -110,7 +128,7 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
   have hC : MDiffAt (T% (φ • gradient I (fun y ↦ metricTrace (h y)))) x := hφd.smul_section hgtr
   have hD : MDiffAt (T% ((fun y ↦ metricTrace (h y)) • gradient I φ)) x := htrd.smul_section hgφ
   have hAB := mdifferentiableAt_sub_section hA hJ₂
-  rw [cov.divergence_add (mdifferentiableAt_sub_section hAB hC) hD,
+  rw [scalarCurvatureFlux, cov.divergence_add (mdifferentiableAt_sub_section hAB hC) hD,
     cov.divergence_sub hAB hC, cov.divergence_sub hA hJ₂,
     cov.divergence_smul hdh hφd, hcov.divergence_sharpL hh hgφ, cov.divergence_smul hgtr hφd,
     cov.divergence_smul hgφ htrd, ← inner_gradient_left, ← inner_gradient_left,
@@ -120,9 +138,69 @@ theorem IsPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_
 
 end CovariantDerivative
 
+namespace CovariantDerivative
+
+section Adjoint
+
+local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
+  (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
+
+variable [IsManifold I 2 M] [T2Space M]
+  [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
+
+variable (cov) in
+/-- The formal adjoint of the linearized scalar curvature for a Levi-Civita connection.
+The metric Laplacian uses the divergence-of-gradient sign. -/
+@[expose] noncomputable def scalarCurvatureAdjoint (φ : M → ℝ) (x : M) :
+    TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
+  cov.hessian (trivial I M ℝ) φ x - laplacian I φ x • pseudoInnerSL - φ x • cov.ricci x
+
+/-- Pairing the adjoint with a variation isolates its trace and Ricci terms. -/
+theorem metricInner_scalarCurvatureAdjoint {x : M}
+    (h : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (φ : M → ℝ) :
+    metricInner h (cov.scalarCurvatureAdjoint φ x) =
+      metricInner h (cov.hessian (trivial I M ℝ) φ x) -
+        laplacian I φ x * metricTrace h - φ x * metricInner h (cov.ricci x) := by
+  rw [scalarCurvatureAdjoint, metricInner_sub_right, metricInner_sub_right,
+    metricInner_smul_right, metricInner_smul_right, metricInner_pseudoInnerSL]
+
+/-- Pointwise Green identity including both Ricci terms. The two derivatives of the trace
+and differentiability of the raised divergence supply the product rules for the flux. -/
+theorem IsPseudoLeviCivitaConnection.divergence_scalarCurvatureFlux
+    (hcov : cov.IsPseudoLeviCivitaConnection)
+    {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    {φ : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hh : MDiffAt (TB% h) x)
+    (hdh : MDiffAt (T% fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x)
+    (htr : ContMDiffAt I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) x) :
+    cov.divergence (cov.scalarCurvatureFlux h φ) x =
+      φ x * cov.linearizedScalarCurvature h x -
+        metricInner (h x) (cov.scalarCurvatureAdjoint φ x) := by
+  have hHess : cov.hessian (trivial I M ℝ) φ x =
+      (pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
+        cov (gradient I φ) x := by
+    ext u v
+    rw [hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient hφ u v,
+      ContinuousLinearMap.comp_apply, real_pseudoInnerSL_apply]
+  have hJ :=
+    hcov.isPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp
+      hφ hh hdh htr
+  rw [hJ, linearizedScalarCurvature, metricInner_scalarCurvatureAdjoint,
+    ← hcov.divergence_gradient_eq_laplacian hφ.mdifferentiableAt_gradient, hHess,
+    metricInner_pseudoInnerSL_comp_of_isSelfAdjoint _ fun u v ↦ by
+      rw [← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient hφ,
+        ← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient hφ,
+        cov.hessian_trivial_symm hcov.torsion hφ]]
+  ring
+
+end Adjoint
+
+end CovariantDerivative
+
 namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
-variable [I.Boundaryless] [IsManifold I 3 M]
+variable [BoundarylessManifold I M] [IsManifold I 3 M]
   [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)} [ContMDiffCovariantDerivative cov 1]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)] [T2Space M] [MeasurableSpace E] [BorelSpace E]
@@ -132,7 +210,7 @@ variable [I.Boundaryless] [IsManifold I 3 M]
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-omit [I.Boundaryless] in
+omit [BoundarylessManifold I M] in
 /-- `φ (div div h - Δ tr_g h) dvol_g` is integrable for `φ` continuous and `h` of class `C²`
 vanishing off a compact set: the integrand is continuous and vanishes off the compact set
 (`divergence_eq_zero_of_isClosed`). -/
@@ -203,18 +281,14 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
   have htr2 : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ metricTrace (h y)) := by
     rw [← contMDiffOn_univ]
     exact contMDiffOn_metricTrace isOpen_univ hh.contMDiffOn
-  set J : Π x : M, TangentSpace I x :=
-    (φ • fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) -
-      (fun y ↦ sharpL (TangentSpace I y) (h y (gradient I φ y))) -
-      φ • gradient I (fun y ↦ metricTrace (h y)) +
-      (fun y ↦ metricTrace (h y)) • gradient I φ with hJ_def
+  let J := cov.scalarCurvatureFlux h φ
   -- `J` vanishes off `K` and is of class `C¹`.
   have hJK : ∀ x ∉ K, J x = 0 := fun x hx ↦ by
     have h1 := cov.sharpL_divergenceBilin_eq_zero_of_isClosed hK.isClosed hhK
       ((hh x).mdifferentiableAt (by norm_num)) hx
     have h2 := PseudoRiemannian.gradient_eq_zero_of_isClosed (I := I) hK.isClosed htrK hx
     have h3 : h x (gradient I φ x) = 0 := by rw [hhK x hx]; rfl
-    simp only [hJ_def, Pi.add_apply, Pi.sub_apply, Pi.smul_apply', h1, h2, h3, htrK x hx,
+    simp only [J, scalarCurvatureFlux_apply, h1, h2, h3, htrK x hx,
       map_zero, smul_zero, zero_smul, sub_zero, add_zero]
   have hJ : ∀ x ∈ K, CMDiffAt 1 (T% J) x := fun x _ ↦ by
     have hφ1 : ContMDiffAt I 𝓘(ℝ) 1 φ x := (hφ x).of_le one_le_two
@@ -228,20 +302,12 @@ theorem densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_v
           cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) -
         (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
           cov.divergence (gradient I φ) x * metricTrace (h x)) := by
-    have hHess : cov.hessian (trivial I M ℝ) φ x =
-        (pseudoInnerSL : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) ∘L
-          cov (gradient I φ) x := by
-      ext u v
-      rw [hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x) u v,
-        ContinuousLinearMap.comp_apply, real_pseudoInnerSL_apply]
-    rw [hHess, metricInner_pseudoInnerSL_comp_of_isSelfAdjoint _ fun u v ↦ by
-      rw [← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x),
-        ← hcov.isPseudoMetricCompatible.hessian_eq_inner_cov_gradient (hφ x),
-        cov.hessian_trivial_symm hcov.torsion (hφ x)]]
-    exact
-      hcov.isPseudoMetricCompatible.divergence_eq_mul_divergence_sub_laplacian_sub_metricTrace_comp
-      (hφ x) ((hh x).mdifferentiableAt (by norm_num))
+    have hG := hcov.divergence_scalarCurvatureFlux (hφ x)
+      ((hh x).mdifferentiableAt (by norm_num))
       ((contMDiffAt_sharpL_divergenceBilin hcov hh x).mdifferentiableAt one_ne_zero) (htr2 x)
+    rw [linearizedScalarCurvature, metricInner_scalarCurvatureAdjoint,
+      ← hcov.divergence_gradient_eq_laplacian (hφ x).mdifferentiableAt_gradient] at hG
+    exact hG.trans (by ring)
   have hJi := hcov.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hJK hJ
   have hJ0 := hcov.densityIntegral_divergence_mul_volumeDensity_eq_zero (k := k) hK hJK hJ
   have hLi := densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity (k := k) hcov hK hhK

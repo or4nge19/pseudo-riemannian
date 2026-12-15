@@ -110,6 +110,28 @@ theorem hessian_trivial_add {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2
   simp only [add_apply]
   abel
 
+/-- Homogeneity of the covariant Hessian on vector-valued function germs. -/
+theorem hessian_trivial_const_smul (c : ℝ) (hf : CMDiffAt 2 f x) :
+    covTM.hessian (trivial I M F) (c • f) x = c • covTM.hessian (trivial I M F) f x := by
+  ext u v
+  have hv := FiberBundle.mdifferentiableAt_extend I E v
+  have hdf {f : M → F} {y : M} (h : MDiffAt f y) :
+      mvfderiv I (c • f) y = c • mvfderiv I f y := by
+    unfold mvfderiv
+    rw [const_smul_mfderiv h c]
+    rfl
+  have hd : (fun y ↦ mvfderiv I (c • f) y (FiberBundle.extend E v y)) =ᶠ[𝓝 x]
+      c • fun y ↦ mvfderiv I f y (FiberBundle.extend E v y) := by
+    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hf] with y hy
+    rw [hdf (hy.mdifferentiableAt two_ne_zero)]
+    rfl
+  have hcf : CMDiffAt 2 (c • f) x :=
+    ((contDiff_const (c := c)).smul contDiff_id).comp_contMDiffAt hf
+  rw [← FiberBundle.extend_apply_self E v, smul_apply, smul_apply,
+    covTM.hessian_trivial_apply hcf hv,
+    covTM.hessian_trivial_apply hf hv, hd.mvfderiv_eq, hdf (hf.mdifferentiableAt two_ne_zero)]
+  rw [hdf (hf.mdifferentiableAt_mvfderiv hv), smul_apply, smul_apply, smul_sub]
+
 /-- The Hessian commutes with subtraction of functions `C²` at `x`. -/
 theorem hessian_trivial_sub {g : M → F} (hf : CMDiffAt 2 f x) (hg : CMDiffAt 2 g x) :
     covTM.hessian (trivial I M F) (f - g) x =

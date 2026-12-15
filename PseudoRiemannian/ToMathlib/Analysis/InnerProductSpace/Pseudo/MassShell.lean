@@ -544,20 +544,16 @@ theorem exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay (hE : coindex E
   have hqrepr : b.repr q = Finsupp.single 1 1 := hb₁ ▸ b.repr_self 1
   norm_num [LinearMap.toMatrix_apply, hb₀, hb₁, hfp, hcol, hqrepr, Finsupp.single_apply] at hdet
 
-/-- In a Lorentz plane two distinct future null rays exhaust the massless shell. -/
-theorem exists_two_null_rays (hE : coindex E = 1) (ht : IsTimelike t)
-    (hdim : finrank ℝ E = 2) :
-    ∃ p ∈ massShell t 0, ∃ q ∈ massShell t 0, ¬ SameRay ℝ p q ∧
-      ∀ z ∈ massShell t 0, SameRay ℝ p z ∨ SameRay ℝ q z := by
-  obtain ⟨p, hp, hp0, -⟩ := exists_isNull_inner_nonpos hE ht hdim.ge
-    (not_isFutureTimelike_zero (t := t))
-  have hpm : p ∈ massShell t 0 := ⟨by simpa using hp0, hp.2⟩
-  obtain ⟨q, hq, hpq⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hpm
+/-- Any two noncollinear future null vectors in a Lorentz plane represent all orbits. -/
+theorem sameRay_or_sameRay_of_mem_massShell_zero (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
+    (h : ¬ SameRay ℝ p q) {z : E} (hz : z ∈ massShell t 0) :
+    SameRay ℝ p z ∨ SameRay ℝ q z := by
+  have hpq := mt (sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hq).2 h
+  have hp0 : pseudoInner ℝ p p = 0 := by simpa using hp.1
   have hq0 : pseudoInner ℝ q q = 0 := by simpa using hq.1
   obtain ⟨b, hb⟩ := exists_basis_of_isotropic_pair hdim hp0 hq0 hpq
-  refine ⟨p, hpm, q, hq, fun h ↦ hpq
-    ((sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hpm hq).1 h), fun z hz ↦ ?_⟩
-  rw [sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hpm hz,
+  rw [sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hz,
     sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hq hz]
   have he : b.repr z 0 • p + b.repr z 1 • q = z := by
     simpa only [Fin.sum_univ_two, hb, Matrix.cons_val_zero, Matrix.cons_val_one] using b.sum_repr z
@@ -569,8 +565,20 @@ theorem exists_two_null_rays (hE : coindex E = 1) (ht : IsTimelike t)
   have h : b.repr z 0 * b.repr z 1 * pseudoInner ℝ p q = 0 := by linarith
   rcases mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hpq) with h | h <;> simp [h]
 
+/-- In a Lorentz plane two distinct future null rays exhaust the massless shell. -/
+theorem exists_two_null_rays (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) :
+    ∃ p ∈ massShell t 0, ∃ q ∈ massShell t 0, ¬ SameRay ℝ p q ∧
+      ∀ z ∈ massShell t 0, SameRay ℝ p z ∨ SameRay ℝ q z := by
+  obtain ⟨p, hp, hp0, -⟩ := exists_isNull_inner_nonpos hE ht hdim.ge
+    (not_isFutureTimelike_zero (t := t))
+  have hpm : p ∈ massShell t 0 := ⟨by simpa using hp0, hp.2⟩
+  obtain ⟨q, hq, hpq⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hpm
+  have h := mt (sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hpm hq).1 hpq
+  exact ⟨p, hpm, q, hq, h, fun _ ↦ sameRay_or_sameRay_of_mem_massShell_zero hE ht hdim hpm hq h⟩
+
 /-- **Transitivity on every mass shell.** The proper orthochronous group acts transitively on
-`H_m` whenever `m ≠ 0` or `finrank E ≠ 2`. The hypothesis is forced: in `ℝ^{1, 1}` the two future
+`H_m` whenever `m ≠ 0` or `finrank E ≠ 2`. In `ℝ^{1, 1}` the two future
 null rays are distinct orbits (`Counterexample.MassShell.not_exists_apply_eq`). In dimension `1`
 the light cone `H_0` is empty. -/
 theorem exists_mem_properOrthochronousGroup_apply_eq_of_ne (hE : coindex E = 1)

@@ -542,7 +542,7 @@ theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsPseudoLeviCiv
   refine (((hcov.hasDerivAt_scalarCurvature hh hsymm hcovs).mul
     (hasDerivAt_sqrt_abs_det_gram_flatEquiv_add_smul b (h x))).congr_deriv
       ?_).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
-  · rw [hA0, hvol0, hvol1, hG]
+  · rw [hA0, hvol0, hvol1, hG, linearizedScalarCurvature]
     ring
   · simp only [Manifold.volumeDensity_apply, Pi.mul_apply]
 

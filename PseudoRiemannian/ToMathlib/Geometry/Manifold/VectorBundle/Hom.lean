@@ -210,6 +210,40 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [FiberBundle F₂ V₂] [VectorBundle 𝕜 F₂ V₂]
   {m n : ℕ∞ω} [ContMDiffVectorBundle m F₁ V₁ I] [ContMDiffVectorBundle n F₁ V₁ I]
 
+/-- Differentiability into a space of operators with finite-dimensional source is detected
+by evaluation. This works over a model with corners as well. -/
+theorem mdifferentiableAt_clm_apply_iff {Φ : M → F₁ →L[𝕜] F₂} {x : M} :
+    MDifferentiableAt I 𝓘(𝕜, F₁ →L[𝕜] F₂) Φ x ↔
+      ∀ w, MDifferentiableAt I 𝓘(𝕜, F₂) (fun y ↦ Φ y w) x := by
+  refine ⟨fun h w ↦ h.clm_apply mdifferentiableAt_const, fun h ↦ ?_⟩
+  let d := Module.finrank 𝕜 F₁
+  have hd : d = Module.finrank 𝕜 (Fin d → 𝕜) := (Module.finrank_fin_fun 𝕜).symm
+  let e := ContinuousLinearEquiv.ofFinrankEq hd
+  let L := (e.arrowCongr (1 : F₂ ≃L[𝕜] F₂)).trans (ContinuousLinearEquiv.piRing (Fin d))
+  rw [← Function.id_comp Φ, ← L.symm_comp_self]
+  exact L.symm.differentiable.differentiableAt.comp_mdifferentiableAt
+    (mdifferentiableAt_pi_space.mpr fun _ ↦ h _)
+
+/-- Test a Hom section on differentiable sections at one point. The source has finite
+rank, while the target needs only a topological vector bundle structure. -/
+theorem mdifferentiableAt_hom_section_of_apply [ContMDiffVectorBundle 1 F₁ V₁ I]
+    {ϕ : ∀ x, V₁ x →L[𝕜] V₂ x} {x : M}
+    (h : ∀ σ : ∀ y, V₁ y, MDiffAt (T% σ) x →
+      MDifferentiableAt I (I.prod 𝓘(𝕜, F₂)) (fun y ↦ TotalSpace.mk' F₂ y (ϕ y (σ y))) x) :
+    MDifferentiableAt I (I.prod 𝓘(𝕜, F₁ →L[𝕜] F₂))
+      (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun y ↦ V₁ y →L[𝕜] V₂ y) y (ϕ y)) x := by
+  let e := trivializationAt F₁ V₁ x
+  let g := trivializationAt F₂ V₂ x
+  have he : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt F₁ V₁ x
+  have hg : x ∈ g.baseSet := FiberBundle.mem_baseSet_trivializationAt F₂ V₂ x
+  rw [mdifferentiableAt_hom_bundle]
+  refine ⟨mdifferentiableAt_id, mdifferentiableAt_clm_apply_iff.2 fun w ↦ ?_⟩
+  have hw := ((e.contMDiffOn_symmL_const (I := I) (n := 1) w).contMDiffAt
+    (e.open_baseSet.mem_nhds he)).mdifferentiableAt one_ne_zero
+  refine ((mdifferentiableAt_totalSpace ..).mp (h _ hw)).2.congr_of_eventuallyEq ?_
+  filter_upwards [g.open_baseSet.mem_nhds hg] with y hy
+  exact g.continuousLinearMapAt_apply_of_mem 𝕜 hy _
+
 /-- A hom section is `C^n` at a point if it sends `C^m` sections to `C^n` sections on every open
 set: the preferred frame at the point is such a section, and finite rank concludes. The model of
 the target may itself be a space of linear maps, since no model of the hom bundle is synthesized.

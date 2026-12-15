@@ -294,7 +294,7 @@ theorem satisfiesEinstein_of_tangherlini {n : ℕ} {m k Λ : ℝ}
   have hx0 := (hpos x.1.1 x.1.2).ne'
   rw [hW.einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two
     (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection _) hcovB hcovF
-    (by simp [Module.finrank_prod]) (hF x.2) hr Λ,
+    (by simp [Module.finrank_prod]) (hF x.2) hr Λ, IsReducedEinsteinAt,
     hcovB.hessian_snd_of_static_opens hg hgs' hLC x.1,
     ← hcovB.divergence_gradient_eq_laplacian hr.mdifferentiableAt_gradient,
     hcovB.divergence_gradient_snd_of_static_opens hg hgs' hLC x.1,

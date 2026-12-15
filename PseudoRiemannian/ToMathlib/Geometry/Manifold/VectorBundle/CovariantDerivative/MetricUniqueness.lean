@@ -85,21 +85,30 @@ lemma IsPseudoMetricCompatible.pseudoInner_difference (hm : cov.IsPseudoMetricCo
   rw [real_pseudoInner_comm (cov.difference cov' x w v) u] at key
   linarith
 
-/-- Uniqueness of the Levi-Civita connection: two torsion-free connections on the tangent bundle
-that are compatible with the metric agree on differentiable vector fields, in every signature. -/
-theorem eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
+/-- Compatible connections with the same torsion at a point agree there on every
+differentiable field. No value of either torsion away from the point is used. -/
+theorem eq_of_isPseudoMetricCompatible_of_torsion_eq
     (hm : cov.IsPseudoMetricCompatible) (hm' : cov'.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) (ht' : cov'.torsion = 0)
-    {x : M} {Y : Π y : M, TangentSpace I y} (hY : MDiffAt (T% Y) x) :
+    {x : M} (ht : cov.torsion x = cov'.torsion x)
+    {Y : Π y : M, TangentSpace I y} (hY : MDiffAt (T% Y) x) :
     cov Y x = cov' Y x := by
   have hzero : ∀ u v : TangentSpace I x, cov.difference cov' x u v = 0 :=
-    eq_zero_of_symm_of_antisymm (fun u v ↦ difference_comm_of_torsion_eq_zero ht' ht x v u)
+    eq_zero_of_symm_of_antisymm (fun u v ↦ difference_comm_of_torsion_eq ht v u)
       (hm.pseudoInner_difference hm')
   have hYzero : cov.difference cov' x (Y x) = 0 := by
     ext v
     exact hzero (Y x) v
   rw [cov.difference_apply cov' hY] at hYzero
   exact sub_eq_zero.mp hYzero
+
+/-- Uniqueness of the Levi-Civita connection: two torsion-free connections on the tangent bundle
+that are compatible with the metric agree on differentiable vector fields, in every signature. -/
+theorem eq_of_isPseudoMetricCompatible_of_torsion_eq_zero
+    (hm : cov.IsPseudoMetricCompatible) (hm' : cov'.IsPseudoMetricCompatible)
+    (ht : cov.torsion = 0) (ht' : cov'.torsion = 0)
+    {x : M} {Y : Π y : M, TangentSpace I y} (hY : MDiffAt (T% Y) x) :
+    cov Y x = cov' Y x :=
+  eq_of_isPseudoMetricCompatible_of_torsion_eq hm hm' (by rw [ht, ht']) hY
 
 end General
 

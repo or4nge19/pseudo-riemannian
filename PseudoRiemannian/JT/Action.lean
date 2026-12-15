@@ -100,34 +100,28 @@ local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ
 local notation "dvol" => Manifold.volumeDensity (n := 1 + 1) I
   (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
 
-/-- Independent scalar and symmetric tensor tests recover the two JT field equations.
-The order of the tensor tests can be chosen independently of the C² dilaton. -/
-public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCivitaConnection)
-    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hcurv : Continuous cov.scalarCurvature)
-    {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
-    (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
-    (hTs : ∀ x a b, T x a b = T x b a)
-    (hval : ∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (ψ : M → ℝ)
-        (K : Set M), ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) →
-        (∀ x a b, h x a b = h x b a) → Continuous ψ → IsCompact K → (∀ x ∉ K, h x = 0) →
-        (∀ x ∉ K, ψ x = 0) →
-        (16 * Real.pi * G)⁻¹ *
-            (Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.scalarCurvature x - 2)) • dvol x) -
-              Manifold.densityIntegral I (fun x ↦
-                metricInner (h x) (dilatonOperator cov 1 φ x) • dvol x)) +
-          2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x) = 0) :
-    (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
+variable (cov) in
+/-- The JT first variation evaluated on a metric test and a scalar test.
+The stress tensor contributes only to the metric variation. -/
+@[expose] public noncomputable def firstVariation (G : ℝ) (φ : M → ℝ)
+    (T h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (ψ : M → ℝ) : ℝ :=
+  (16 * Real.pi * G)⁻¹ *
+      (Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.scalarCurvature x - 2)) • dvol x) -
+        Manifold.densityIntegral I (fun x ↦
+          metricInner (h x) (dilatonOperator cov 1 φ x) • dvol x)) +
+    2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)
+
+variable (cov) in
+omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+/-- Evaluation on a pure scalar variation. -/
+public theorem firstVariation_zero_left (G : ℝ) (φ : M → ℝ)
+    (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (ψ : M → ℝ) :
+    firstVariation cov G φ T 0 ψ =
+      (16 * Real.pi * G)⁻¹ *
+        Manifold.densityIntegral I (fun x ↦ (ψ x * (cov.scalarCurvature x - 2)) • dvol x) := by
   set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) :=
     Manifold.volumeDensity (n := 1 + 1) I
       (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
-  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
-  have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
-    IsContMDiffPseudoRiemannianBundle.of_le (n := (2 : ℕ∞ω)) zero_le
-  have hπG : 16 * Real.pi * G ≠ 0 := mul_ne_zero (by positivity) hG
-  -- Pairings with the zero field vanish.
-  have hz0 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n
-      (TB% (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
-    contMDiff_zeroSection ℝ (fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
   have hpair0 (S : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
       Manifold.densityIntegral I (fun x ↦ metricInner
         ((0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) x) (S x) • vol x) =
@@ -139,6 +133,51 @@ public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCiv
       ext b
       simp
     rw [h00, Manifold.densityIntegral_zero]
+  rw [firstVariation, hpair0, hpair0, sub_zero, mul_zero, add_zero]
+
+variable (cov) in
+omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+/-- Evaluation on a pure metric variation. -/
+public theorem firstVariation_zero_right (G : ℝ) (φ : M → ℝ)
+    (T h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :
+    firstVariation cov G φ T h 0 =
+      (16 * Real.pi * G)⁻¹ *
+        (0 - Manifold.densityIntegral I
+          (fun x ↦ metricInner (h x) (dilatonOperator cov 1 φ x) • dvol x)) +
+        2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x) := by
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) :=
+    Manifold.volumeDensity (n := 1 + 1) I
+      (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  have hψ0 : Manifold.densityIntegral I (fun x ↦ ((0 : M → ℝ) x *
+      (cov.scalarCurvature x - 2)) • vol x) = 0 := by
+    have h00 : (fun x ↦ ((0 : M → ℝ) x * (cov.scalarCurvature x - 2)) • vol x) = 0 := by
+      funext x
+      ext b
+      simp
+    rw [h00, Manifold.densityIntegral_zero]
+  rw [firstVariation, hψ0]
+
+/-- Independent scalar and symmetric tensor tests recover the two JT field equations.
+The order of the tensor tests can be chosen independently of the C² dilaton. -/
+public theorem fieldEquations_of_independent_tests (hcov : cov.IsPseudoLeviCivitaConnection)
+    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hcurv : Continuous cov.scalarCurvature)
+    {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
+    (hTs : ∀ x a b, T x a b = T x b a)
+    (hscalar : ∀ ψ : M → ℝ, ContMDiff I 𝓘(ℝ) n ψ → HasCompactSupport ψ →
+      firstVariation cov G φ T 0 ψ = 0)
+    (htensor : ∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (K : Set M),
+      ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) →
+      (∀ x a b, h x a b = h x b a) → IsCompact K → (∀ x ∉ K, h x = 0) →
+      firstVariation cov G φ T h 0 = 0) :
+    (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
+  set vol : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (1 + 1)) :=
+    Manifold.volumeDensity (n := 1 + 1) I
+      (fun y ↦ PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
+  have : IsContMDiffPseudoRiemannianBundle I 0 E (TangentSpace I : M → Type _) :=
+    IsContMDiffPseudoRiemannianBundle.of_le (n := (2 : ℕ∞ω)) zero_le
+  have hπG : 16 * Real.pi * G ≠ 0 := mul_ne_zero (by positivity) hG
   -- `∫ ⟨h, κ T⟩ = κ ∫ ⟨h, T⟩`.
   have hκ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (κ : ℝ) :
       Manifold.densityIntegral I (fun x ↦ metricInner (h x) (κ • T x) • vol x) =
@@ -158,9 +197,8 @@ public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCiv
         continuous_const) (fun χ hχ hχc ↦ ?_) (x := x)
       fun v hv ↦ PseudoInnerProductSpace.pseudoInner_nondegenerate v hv
     · exact sub_eq_zero.1 key
-    have h0 := hval 0 χ (tsupport χ) hz0 (fun _ _ _ ↦ rfl) hχ.continuous hχc.isCompact
-      (fun _ _ ↦ rfl) fun y hy ↦ image_eq_zero_of_notMem_tsupport hy
-    rw [hpair0, hpair0, sub_zero, mul_zero, add_zero] at h0
+    have h0 := hscalar χ hχ hχc
+    rw [firstVariation_zero_left] at h0
     have h1 := (mul_eq_zero.1 h0).resolve_left (inv_ne_zero hπG)
     rw [← h1]
     congr 1
@@ -193,21 +231,35 @@ public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCiv
     (fun x a b ↦ by simp only [Pi.smul_apply, smul_apply, smul_eq_mul, hTs x a b])
     fun h hh hsymm K hK hhK ↦ ?_
   · exact ⟨hscal, fun x _ ↦ ⟨hφ x, congrFun hdil x⟩⟩
-  have h0 := hval h 0 K hh hsymm continuous_const hK hhK (fun _ _ ↦ rfl)
-  have hψ0 : Manifold.densityIntegral I (fun x ↦ ((0 : M → ℝ) x *
-      (cov.scalarCurvature x - 2)) • vol x) = 0 := by
-    have h00 : (fun x ↦ ((0 : M → ℝ) x * (cov.scalarCurvature x - 2)) • vol x) = 0 := by
-      funext x
-      ext b
-      simp
-    rw [h00, Manifold.densityIntegral_zero]
-  rw [hψ0] at h0
+  have h0 := htensor h K hh hsymm hK hhK
+  rw [firstVariation_zero_right] at h0
   change Manifold.densityIntegral I (fun x ↦
       metricInner (h x) (dilatonOperator cov 1 φ x) • vol x) =
     Manifold.densityIntegral I (fun x ↦ metricInner (h x) ((8 * Real.pi * G) • T x) • vol x)
   rw [hκ]
   field_simp at h0
   linarith
+
+/-- Vanishing under simultaneous tests implies both independent test identities. -/
+public theorem fieldEquations_of_firstVariation_zero (hcov : cov.IsPseudoLeviCivitaConnection)
+    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) (hcurv : Continuous cov.scalarCurvature)
+    {G : ℝ} (hG : G ≠ 0) {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}
+    (hTc : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 0 (TB% T))
+    (hTs : ∀ x a b, T x a b = T x b a)
+    (hval : ∀ (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (ψ : M → ℝ)
+        (K : Set M), ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (TB% h) →
+        (∀ x a b, h x a b = h x b a) → Continuous ψ → IsCompact K → (∀ x ∉ K, h x = 0) →
+        (∀ x ∉ K, ψ x = 0) →
+        firstVariation cov G φ T h ψ = 0) :
+    (∀ x, cov.scalarCurvature x = 2) ∧ IsSolutionOn cov 1 (8 * Real.pi * G) T univ φ := by
+  have : IsManifold I n M := IsManifold.of_le (n := n + 1) le_self_add
+  have hz0 : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n
+      (TB% (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) :=
+    contMDiff_zeroSection ℝ (fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ)
+  exact fieldEquations_of_independent_tests (n := n) hcov hφ hcurv hG hTc hTs
+    (fun χ hχ hχc ↦ hval 0 χ (tsupport χ) hz0 (fun _ _ _ ↦ rfl) hχ.continuous hχc.isCompact
+      (fun _ _ ↦ rfl) fun _ hy ↦ image_eq_zero_of_notMem_tsupport hy)
+    (fun h K hh hsymm hK hhK ↦ hval h 0 K hh hsymm continuous_const hK hhK (fun _ _ ↦ rfl))
 
 end
 

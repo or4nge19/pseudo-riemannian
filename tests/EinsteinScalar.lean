@@ -40,7 +40,7 @@ The action principle `IsPseudoLeviCivitaConnection.action_stationary_einsteinSca
 (`hasDerivAt_scalarFieldAction_id_line`). In dimension one the Einstein tensor vanishes, so
 Einstein's equation reads `Λ g = κ T`.
 
-Two forced hypotheses of the field variation, compiled on the line: Green's identity without the
+Two deletion tests for the field variation on the line. Green's identity without the
 compact support of `ψ` is false (`green_deleted_false`), and so is the Klein–Gordon readout at
 `r = ω`, where compactly supported analytic test fields vanish (`kleinGordon_readout_omega_false`).
 
@@ -114,7 +114,7 @@ theorem satisfiesEinstein_and_not_isEinsteinScalarSolution (κ : ℝ) :
     fun h ↦ (satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon κ 0).2
       ((h.2 0).2.deriv).symm⟩
 
-/-- **The density hypothesis of `isEinsteinScalarSolution_iff_of_dense` is forced**: the flat
+/-- **Deleting density in `isEinsteinScalarSolution_iff_of_dense` fails**: the flat
 metric with the smooth field `φ ≡ 0`, `dφ = 0` everywhere, and the smooth potential `V(φ) = φ`, at
 `κ = 1`, solves Einstein's equation with the scalar source and not the Einstein–scalar system. -/
 theorem not_isEinsteinScalarSolution_iff_satisfiesEinstein :
@@ -170,7 +170,7 @@ theorem scalarFieldStress_step :
 theorem satisfiesEinstein_line : SatisfiesEinstein 𝓘(ℝ, ℝ) ℝ 0 1 0 :=
   satisfiesEinstein_vectorSpace ℝ 1
 
-/-- **The `C²` conjunct of `IsEinsteinScalarSolution` is forced**: on the flat line, the
+/-- **Deleting the regularity of the field admits spurious solutions**. On the flat line, the
 discontinuous step field `1_{x > 0}` with `V = 0` satisfies Einstein's equation with its stress
 tensor and `□φ = V'(φ)`, both read with junk derivatives (`mvfderiv` is `0` at the jump), at every
 coupling; it is not a solution. -/
@@ -190,7 +190,7 @@ theorem step_not_isEinsteinScalarSolution (κ : ℝ) :
     rw [hl, laplacian, divergence_gradient_const]
     simp
 
-/-- **The true derivative in `IsEinsteinScalarSolution` is forced**: on the flat line, `φ ≡ 0`
+/-- **Dropping potential differentiability admits spurious solutions**. On the flat line, `φ ≡ 0`
 with the potential `V = |·|` satisfies Einstein's equation with its stress tensor and
 `□φ = deriv V (φ)`, `deriv V 0` being the junk `0` at the kink, at every coupling; it is not a
 solution. -/
@@ -417,7 +417,7 @@ theorem green_without_compact_support_false
   rw [h1]
   linarith
 
-/-- **The compact support of `ψ` in Green's identity is forced**
+/-- **Deleting compact support of `ψ` invalidates Green's identity**
 (`IsPseudoLeviCivitaConnection.densityIntegral_mul_laplacian_mul_volumeDensity`):
 the statement with it deleted, already for a `C²` field `φ` and a `C¹` field `ψ` on the flat line,
 is false. -/

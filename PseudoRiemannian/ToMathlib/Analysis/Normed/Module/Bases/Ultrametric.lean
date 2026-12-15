@@ -396,58 +396,6 @@ above `t`.
 
 namespace RieszChain
 
-/-- For `t < 1` these levels decrease from one towards `t`. Their successive ratios give
-the rates used by the recursion. -/
-noncomputable def level (t : ℝ) (n : ℕ) : ℝ := t + (1 - t) / (n + 1)
-
-/-- The Riesz rate at step `n`. -/
-noncomputable def rate (t : ℝ) (n : ℕ) : ℝ := level t (n + 1) / level t n
-
-/-- The initial level is one. -/
-theorem level_zero (t : ℝ) : level t 0 = 1 := by simp [level]
-
-/-- Every finite level is strictly above the target `t` when `t < 1`. -/
-theorem lt_level {t : ℝ} (ht1 : t < 1) (n : ℕ) : t < level t n := by
-  have h : 0 < (1 - t) / ((n : ℝ) + 1) := div_pos (by linarith) (by positivity)
-  simp only [level]; linarith
-
-/-- The levels for a target in `(0, 1)` are positive. -/
-theorem level_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    0 < level t n := ht.trans (lt_level ht1 n)
-
-/-- The levels decrease strictly when `t < 1`. -/
-theorem level_succ_lt {t : ℝ} (ht1 : t < 1) (n : ℕ) :
-    level t (n + 1) < level t n := by
-  have h : (1 - t) / (((n + 1 : ℕ) : ℝ) + 1) < (1 - t) / ((n : ℝ) + 1) := by
-    apply div_lt_div_of_pos_left (by linarith) (by positivity)
-    push_cast; linarith
-  simp only [level]; linarith
-
-/-- The ratio of successive levels is positive for `0 < t < 1`. -/
-theorem rate_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) : 0 < rate t n :=
-  div_pos (level_pos ht ht1 _) (level_pos ht ht1 _)
-
-/-- Each Riesz step uses a rate strictly below one for `0 < t < 1`. -/
-theorem rate_lt_one {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    rate t n < 1 :=
-  (div_lt_one (level_pos ht ht1 n)).2 (level_succ_lt ht1 n)
-
-/-- The product of the first `n` rates telescopes to the level at `n`. -/
-theorem prod_rate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    ∏ m ∈ Finset.range n, rate t m = level t n := by
-  induction n with
-  | zero => simp [level_zero]
-  | succ n ih =>
-    have hne := (level_pos ht ht1 n).ne'
-    rw [Finset.prod_range_succ, ih, rate]
-    field_simp
-
-/-- The target bounds every partial product of rates from below. -/
-theorem le_prod_rate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    t ≤ ∏ m ∈ Finset.range n, rate t m := by
-  rw [prod_rate ht ht1]
-  exact (lt_level ht1 n).le
-
 variable (𝕜) in
 /-- A Riesz step chooses a vector outside `D` at distance at least `s * ‖v‖` from `D`.
 Adjoining the vector brings `xs n` into the span. -/
@@ -468,6 +416,77 @@ theorem exists_isStep {D : Submodule 𝕜 X} (hD : IsClosed (D : Set X)) (hDt : 
       Submodule.add_mem_sup hd (Submodule.mem_span_singleton_self _)
     simpa using hmem
 
+/-- For any sequence of successive one-vector extensions starting at zero, absorbing the
+current input at each step suffices for the input span to lie in the output span. -/
+theorem span_le_of_succ {xs v : ℕ → X} {D : ℕ → Submodule 𝕜 X} (h₀ : D 0 = ⊥)
+    (hs : ∀ n, D (n + 1) = D n ⊔ Submodule.span 𝕜 {v n}) (hx : ∀ n, xs n ∈ D (n + 1)) :
+    Submodule.span 𝕜 (Set.range xs) ≤ Submodule.span 𝕜 (Set.range v) := by
+  have hD (n : ℕ) : D n ≤ Submodule.span 𝕜 (Set.range v) := by
+    induction n with
+    | zero => rw [h₀]; exact bot_le
+    | succ n ih =>
+      rw [hs]
+      exact sup_le ih (Submodule.span_le.2
+        (Set.singleton_subset_iff.2 (Submodule.subset_span ⟨n, rfl⟩)))
+  rw [Submodule.span_le]
+  rintro _ ⟨n, rfl⟩
+  exact hD (n + 1) (hx n)
+
+namespace Construction
+
+/-- For `t < 1` these levels decrease from one towards `t`. Their successive ratios give
+the rates used by the recursion. -/
+noncomputable def level (t : ℝ) (n : ℕ) : ℝ := t + (1 - t) / (n + 1)
+
+/-- The Riesz rate at step `n`. -/
+noncomputable def rate (t : ℝ) (n : ℕ) : ℝ := level t (n + 1) / level t n
+
+/-- The initial level is one. -/
+@[simp] theorem level_zero (t : ℝ) : level t 0 = 1 := by simp [level]
+
+/-- Every finite level is strictly above the target `t` when `t < 1`. -/
+theorem lt_level {t : ℝ} (ht1 : t < 1) (n : ℕ) : t < level t n := by
+  have h : 0 < (1 - t) / ((n : ℝ) + 1) := div_pos (by linarith) (by positivity)
+  simp only [level]; linarith
+
+/-- Every finite level for a nonnegative target is positive. -/
+theorem level_pos {t : ℝ} (ht : 0 ≤ t) (n : ℕ) : 0 < level t n := by
+  rw [level]
+  field_simp
+  nlinarith [mul_nonneg ht (Nat.cast_nonneg (α := ℝ) n)]
+
+/-- The levels decrease strictly when `t < 1`. -/
+theorem level_succ_lt {t : ℝ} (ht1 : t < 1) (n : ℕ) :
+    level t (n + 1) < level t n := by
+  have h : (1 - t) / (((n + 1 : ℕ) : ℝ) + 1) < (1 - t) / ((n : ℝ) + 1) := by
+    apply div_lt_div_of_pos_left (by linarith) (by positivity)
+    push_cast; linarith
+  simp only [level]; linarith
+
+/-- Positive levels give positive rates, also for target zero. -/
+theorem rate_pos {t : ℝ} (ht : 0 ≤ t) (n : ℕ) : 0 < rate t n :=
+  div_pos (level_pos ht _) (level_pos ht _)
+
+/-- Each Riesz step uses a rate strictly below one for `0 ≤ t < 1`. -/
+theorem rate_lt_one {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) (n : ℕ) :
+    rate t n < 1 :=
+  (div_lt_one (level_pos ht n)).2 (level_succ_lt ht1 n)
+
+/-- The product telescopes whenever each denominator used is nonzero. -/
+theorem prod_rate {t : ℝ} (n : ℕ) (h : ∀ i < n, level t i ≠ 0) :
+    ∏ m ∈ Finset.range n, rate t m = level t n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.prod_range_succ, ih (fun i hi ↦ h i (by omega)), rate,
+      mul_div_cancel₀ _ (h n (by omega))]
+
+/-- The target bounds every partial product of rates from below. -/
+theorem le_prod_rate {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) (n : ℕ) :
+    t ≤ ∏ m ∈ Finset.range n, rate t m := by
+  rw [prod_rate n (fun i _ ↦ (level_pos ht i).ne')]
+  exact (lt_level ht1 n).le
+
 /-- Every proper subspace can be enlarged to contain the current input. The enlarging
 vector can also satisfy the Riesz bound whenever a step at the prescribed rate exists. -/
 theorem exists_vector (xs : ℕ → X) (s : ℝ) (n : ℕ) {D : Submodule 𝕜 X} (hD : D ≠ ⊤) :
@@ -487,7 +506,22 @@ open Classical in
 /-- Enlarge a proper subspace to contain `xs n`, attaining the requested Riesz bound whenever
 possible. At the whole space the chain stabilises and the vector is zero. -/
 noncomputable def chooseVector (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) : X :=
-  if h : D = ⊤ then 0 else (exists_vector xs s n h).choose
+  if h : D = ⊤ then 0 else (exists_vector (fun _ ↦ xs n) s n h).choose
+
+variable (𝕜) in
+/-- The selector returns zero on the whole space and otherwise absorbs the current input
+with a Riesz step whenever one exists. -/
+theorem chooseVector_spec (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) :
+    let v := chooseVector 𝕜 xs s n D
+    (D = ⊤ → v = 0) ∧ (D ≠ ⊤ → v ∉ D ∧ xs n ∈ D ⊔ Submodule.span 𝕜 {v} ∧
+      ((∃ w, IsStep 𝕜 xs s n D w) → IsStep 𝕜 xs s n D v)) := by
+  dsimp only [chooseVector]
+  constructor
+  · intro h
+    rw [dite_eq_left h]
+  · intro h
+    rw [dite_eq_right h]
+    exact (exists_vector (fun _ ↦ xs n) s n h).choose_spec
 
 variable (𝕜) in
 /-- The increasing chain of finitely generated subspaces. -/
@@ -499,6 +533,31 @@ variable (𝕜) in
 /-- The Gram–Schmidt sequence. -/
 noncomputable def vector (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) : X :=
   chooseVector 𝕜 xs (s n) n (subspace 𝕜 xs s n)
+
+variable (𝕜) in
+/-- The initial subspace is zero. -/
+@[simp] theorem subspace_zero (xs : ℕ → X) (s : ℕ → ℝ) : subspace 𝕜 xs s 0 = ⊥ := rfl
+
+variable (𝕜) in
+/-- Only the first `n` inputs and rates affect the subspace at stage `n`. -/
+theorem subspace_congr {xs ys : ℕ → X} {s r : ℕ → ℝ} {n : ℕ}
+    (hx : ∀ i < n, xs i = ys i) (hs : ∀ i < n, s i = r i) :
+    subspace 𝕜 xs s n = subspace 𝕜 ys r n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [subspace, subspace, ih (fun i hi ↦ hx i (by omega)) (fun i hi ↦ hs i (by omega)),
+      hs n (by omega)]
+    simp only [chooseVector, hx n (by omega)]
+
+variable (𝕜) in
+/-- The vector selected at stage `n` depends only on the data through that stage. -/
+theorem vector_congr {xs ys : ℕ → X} {s r : ℕ → ℝ} {n : ℕ}
+    (hx : ∀ i ≤ n, xs i = ys i) (hs : ∀ i ≤ n, s i = r i) :
+    vector 𝕜 xs s n = vector 𝕜 ys r n := by
+  rw [vector, vector, subspace_congr 𝕜 (fun i hi ↦ hx i hi.le) (fun i hi ↦ hs i hi.le),
+    hs n le_rfl]
+  simp only [chooseVector, hx n le_rfl]
 
 variable (𝕜) in
 /-- The next subspace is obtained by adjoining the chosen vector. -/
@@ -557,33 +616,34 @@ theorem subspace_ne_top (hX : ¬ FiniteDimensional 𝕜 X) (xs : ℕ → X) (s :
 variable (𝕜) in
 /-- Until the subspace fills the space, the chosen vector satisfies the step conditions. -/
 theorem isStep_vector [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ}
-    (hs₁ : ∀ n, s n < 1) (n : ℕ) (hn : subspace 𝕜 xs s n ≠ ⊤) :
+    (n : ℕ) (hs₁ : s n < 1) (hn : subspace 𝕜 xs s n ≠ ⊤) :
     IsStep 𝕜 xs (s n) n (subspace 𝕜 xs s n) (vector 𝕜 xs s n) := by
-  have hex := exists_isStep (isClosed_subspace 𝕜 xs s n) hn (hs₁ n) xs n
-  rw [vector, chooseVector, dite_eq_right hn]
-  exact (exists_vector xs (s n) n hn).choose_spec.2.2 hex
+  have hex := exists_isStep (isClosed_subspace 𝕜 xs s n) hn hs₁ xs n
+  exact ((chooseVector_spec 𝕜 xs (s n) n _).2 hn).2.2 hex
 
 variable (𝕜) in
 /-- Once the chain has reached `⊤` the recursion returns zero. -/
 theorem vector_eq_zero_of_top (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ)
     (hn : subspace 𝕜 xs s n = ⊤) : vector 𝕜 xs s n = 0 := by
-  rw [vector, chooseVector, dite_eq_left hn]
+  exact (chooseVector_spec 𝕜 xs (s n) n _).1 hn
 
 variable (𝕜) in
 /-- The vector chosen at a proper subspace is nonzero, regardless of the rate. -/
 theorem vector_ne_zero (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ)
     (hn : subspace 𝕜 xs s n ≠ ⊤) : vector 𝕜 xs s n ≠ 0 := by
-  rw [vector, chooseVector, dite_eq_right hn]
-  exact fun h ↦ (exists_vector xs (s n) n hn).choose_spec.1 (h ▸ (subspace 𝕜 xs s n).zero_mem)
+  intro h
+  apply ((chooseVector_spec 𝕜 xs (s n) n _).2 hn).1
+  rw [← vector, h]
+  exact Submodule.zero_mem _
 
 variable (𝕜) in
 /-- The Riesz inequality holds at every step, trivially so after stabilisation. -/
-theorem vector_riesz [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ} (hs₁ : ∀ n, s n < 1)
-    (n : ℕ) : ∀ y ∈ subspace 𝕜 xs s n, s n * ‖vector 𝕜 xs s n‖ ≤ ‖vector 𝕜 xs s n - y‖ := by
+theorem vector_riesz [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ} (n : ℕ)
+    (hs₁ : s n < 1) : ∀ y ∈ subspace 𝕜 xs s n, s n * ‖vector 𝕜 xs s n‖ ≤ ‖vector 𝕜 xs s n - y‖ := by
   intro y hy
   by_cases hn : subspace 𝕜 xs s n = ⊤
   · rw [vector_eq_zero_of_top 𝕜 xs s n hn]; simp
-  · exact (isStep_vector 𝕜 xs hs₁ n hn).2.1 y hy
+  · exact (isStep_vector 𝕜 xs n hs₁ hn).2.1 y hy
 
 variable (𝕜) in
 /-- After `n` steps the subspace contains the first `n` input vectors. -/
@@ -593,8 +653,7 @@ theorem input_mem_subspace (xs : ℕ → X) (s : ℕ → ℝ) (n m : ℕ) (hm : 
   rw [subspace_succ]
   by_cases h : subspace 𝕜 xs s m = ⊤
   · exact Submodule.mem_sup_left (h ▸ Submodule.mem_top)
-  rw [vector, chooseVector, dite_eq_right h]
-  exact (exists_vector xs (s m) m h).choose_spec.2.1
+  exact ((chooseVector_spec 𝕜 xs (s m) m _).2 h).2.1
 
 variable (𝕜) in
 /-- Every subspace in the chain lies in the span of the chosen vectors. -/
@@ -612,13 +671,10 @@ variable (𝕜) in
 theorem dense_span_vector (xs : ℕ → X) (s : ℕ → ℝ)
     (hxs : Dense (Submodule.span 𝕜 (Set.range xs) : Set X)) :
     Dense (Submodule.span 𝕜 (Set.range (vector 𝕜 xs s)) : Set X) := by
-  have hle : Submodule.span 𝕜 (Set.range xs) ≤
-      Submodule.span 𝕜 (Set.range (vector 𝕜 xs s)) := by
-    rw [Submodule.span_le]
-    rintro _ ⟨m, rfl⟩
-    exact subspace_le_span 𝕜 xs s (m + 1)
-      (input_mem_subspace 𝕜 xs s (m + 1) m (Nat.lt_succ_self m))
-  exact hxs.mono hle
+  exact hxs.mono (span_le_of_succ (subspace_zero 𝕜 xs s) (subspace_succ 𝕜 xs s)
+    (fun n ↦ input_mem_subspace 𝕜 xs s _ n (Nat.lt_succ_self n)))
+
+end Construction
 
 end RieszChain
 
@@ -650,7 +706,7 @@ theorem span_range_restrict_ne_zero (e : ℕ → X) :
 
 variable [CompleteSpace 𝕜] [IsUltrametricDist X]
 
-open RieszChain in
+open RieszChain.Construction in
 /-- Non-archimedean Gram–Schmidt. In an ultrametric normed space with a countable set of
 dense span, over a complete field, every `0 < t < 1` is achieved by a `t`-orthogonal sequence
 with dense span. The sequence has a zero term only when `X` is finite-dimensional. -/
@@ -659,12 +715,13 @@ theorem exists_tOrthogonal_of_countable_dense_span {t : ℝ} (ht : 0 < t) (ht1 :
     ∃ e : ℕ → X, TOrthogonal 𝕜 t e ∧ Dense (Submodule.span 𝕜 (Set.range e) : Set X) ∧
       (¬ FiniteDimensional 𝕜 X → ∀ n, e n ≠ 0) := by
   obtain ⟨xs, hxs⟩ := exists_seq_dense_span hS hd
-  have hs₀ := rate_pos ht ht1
-  have hs₁ := rate_lt_one ht ht1
+  have hs₀ := rate_pos ht.le
+  have hs₁ := rate_lt_one ht.le ht1
   refine ⟨vector 𝕜 xs (rate t), ?_, dense_span_vector 𝕜 xs (rate t) hxs, fun hfd n ↦ ?_⟩
   · exact tOrthogonal_of_riesz (D := subspace 𝕜 xs (rate t)) hs₀ (fun n ↦ (hs₁ n).le)
-      (fun m n hmn ↦ vector_mem_of_lt 𝕜 xs _ hmn) (vector_riesz 𝕜 xs hs₁)
-      (le_prod_rate ht ht1)
+      (fun m n hmn ↦ vector_mem_of_lt 𝕜 xs _ hmn)
+      (fun n ↦ vector_riesz 𝕜 xs n (hs₁ n))
+      (le_prod_rate ht.le ht1)
   · exact vector_ne_zero 𝕜 xs (rate t) n (subspace_ne_top 𝕜 hfd xs _ n)
 
 /-- Gram–Schmidt, as a basis. An ultrametric normed space with a countable set of dense span,

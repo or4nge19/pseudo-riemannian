@@ -10,7 +10,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassS
 public import tests.Counterexamples.DoubleCone
 
 /-!
-# Sharpness of the mass-shell measure statements
+# Counterexamples for the mass-shell measure statements
 
 ## Main statements
 

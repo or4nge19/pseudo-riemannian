@@ -116,7 +116,7 @@ end CovariantDerivative
 
 namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
-variable [I.Boundaryless] [IsManifold I 2 M]
+variable [BoundarylessManifold I M] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {k : ℕ} [Fact (finrank ℝ E = k + 1)] [T2Space M] [MeasurableSpace E] [BorelSpace E]
@@ -125,7 +125,7 @@ variable [I.Boundaryless] [IsManifold I 2 M]
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
-omit [I.Boundaryless] in
+omit [BoundarylessManifold I M] in
 /-- `div X dvol_g` is integrable for a Levi-Civita connection and a field `X` of class `C¹`
 vanishing off a compact set: `div X` is continuous (the connection of a `C¹` metric is `C⁰`) and
 vanishes off the compact set, where `X` vanishes near every point. -/
@@ -147,7 +147,7 @@ theorem densityIntegrable_divergence_mul_volumeDensity (hcov : cov.IsPseudoLeviC
     (fun x hx ↦ (cov.contMDiffAt_divergence (n := 0) (hX x hx) (by simp)).continuousAt)
     fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
 
-omit [I.Boundaryless] in
+omit [BoundarylessManifold I M] in
 /-- `Δ f dvol_g` is integrable for `f` of class `C²` vanishing off a compact set. -/
 theorem densityIntegrable_laplacian_mul_volumeDensity (hcov : cov.IsPseudoLeviCivitaConnection)
     {f : M → ℝ} {K : Set M} (hK : IsCompact K) (hfK : ∀ x ∉ K, f x = 0)
@@ -247,7 +247,7 @@ variable [IsManifold I 3 M] [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpa
   [ContMDiffCovariantDerivative cov 1]
   {h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {K : Set M}
 
-omit [I.Boundaryless] [Fact (finrank ℝ E = k + 1)] [MeasurableSpace E] [BorelSpace E] in
+omit [BoundarylessManifold I M] [Fact (finrank ℝ E = k + 1)] [MeasurableSpace E] [BorelSpace E] in
 /-- `(div h)♯` is of class `C¹` for `h` of class `C²`
 (`IsPseudoMetricCompatible.contMDiffOn_divergenceBilin`). -/
 theorem contMDiffAt_sharpL_divergenceBilin (hcov : cov.IsPseudoLeviCivitaConnection)
@@ -256,7 +256,7 @@ theorem contMDiffAt_sharpL_divergenceBilin (hcov : cov.IsPseudoLeviCivitaConnect
   ((hcov.isPseudoMetricCompatible.contMDiffOn_divergenceBilin isOpen_univ hh.contMDiffOn x
     (mem_univ x)).contMDiffAt univ_mem).sharpL_bundle
 
-omit [I.Boundaryless] in
+omit [BoundarylessManifold I M] in
 /-- `div div h dvol_g` is integrable for `h` of class `C²` vanishing off a compact set. -/
 theorem densityIntegrable_divergence_sharpL_divergenceBilin_mul_volumeDensity
     (hcov : cov.IsPseudoLeviCivitaConnection) (hK : IsCompact K) (hhK : ∀ x ∉ K, h x = 0)
@@ -378,3 +378,63 @@ theorem eq_zero_of_eq_lieDerivativeMetric [CompactSpace M] (hcov : cov.IsPseudoL
 end LieDerivative
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection
+
+namespace PseudoRiemannian
+
+variable [IsManifold I 2 M] [T2Space M] [MeasurableSpace E] [BorelSpace E]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {k : ℕ} [Fact (finrank ℝ E = k + 1)] {K : Set M} {f : M → ℝ}
+
+/-- The metric Laplacian is integrable when the gradient has compact support.
+The local second derivative assumption supplies the regularity of the gradient. -/
+theorem densityIntegrable_laplacian_mul_volumeDensity (hK : IsCompact K)
+    (hg : ∀ x ∉ K, gradient I f x = 0) (hf : ∀ x ∈ K, CMDiffAt 2 f x) :
+    Manifold.DensityIntegrable I (fun x ↦ laplacian I f x •
+      Manifold.volumeDensity (n := k + 1) I
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) :=
+  (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).densityIntegrable_divergence_mul_volumeDensity hK hg fun x hx ↦ (hf x hx).gradient (n := 1)
+
+/-- The integral of the intrinsic Laplacian vanishes for compactly supported gradient. -/
+theorem densityIntegral_laplacian_mul_volumeDensity_eq_zero [BoundarylessManifold I M]
+    (hK : IsCompact K) (hg : ∀ x ∉ K, gradient I f x = 0) (hf : ∀ x ∈ K, CMDiffAt 2 f x) :
+    Manifold.densityIntegral I (fun x ↦ laplacian I f x •
+      Manifold.volumeDensity (n := k + 1) I
+        (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x) = 0 :=
+  (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).densityIntegral_divergence_mul_volumeDensity_eq_zero hK hg
+      fun x hx ↦ (hf x hx).gradient (n := 1)
+
+variable [BoundarylessManifold I M] {φ ψ : M → ℝ}
+
+/-- The metric volume density for Green's identity. -/
+local notation "dvol" => Manifold.volumeDensity (n := k + 1) I
+  (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+
+/-- Green's first identity with a source and the intrinsic Laplacian. All regularity
+hypotheses are local to the compact set supporting the test function. -/
+theorem densityIntegral_mul_laplacian_sub_mul_volumeDensity
+    (hφ : ∀ x ∈ K, CMDiffAt 2 φ x) (hψ : ∀ x ∈ K, CMDiffAt 1 ψ x)
+    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) (hf : ∀ x ∈ K, ContinuousAt f x) :
+    Manifold.densityIntegral I (fun x ↦ (ψ x * (laplacian I φ x - f x)) • dvol x) =
+      -Manifold.densityIntegral I (fun x ↦
+        (pseudoInner ℝ (gradient I φ x) (gradient I ψ x) + f x * ψ x) • dvol x) := by
+  refine (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ ?_ hK hψK hf
+  intro x
+  by_cases hx : x ∈ K
+  · exact hψ x hx
+  · refine (contMDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
+    filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy using hψK y hy
+
+/-- Green's first identity with the intrinsic Laplacian, in arbitrary signature. -/
+theorem densityIntegral_mul_laplacian_mul_volumeDensity
+    (hφ : ∀ x ∈ K, CMDiffAt 2 φ x) (hψ : ∀ x ∈ K, CMDiffAt 1 ψ x)
+    (hK : IsCompact K) (hψK : ∀ x ∉ K, ψ x = 0) :
+    Manifold.densityIntegral I (fun x ↦ (ψ x * laplacian I φ x) • dvol x) =
+      -Manifold.densityIntegral I (fun x ↦
+        pseudoInner ℝ (gradient I φ x) (gradient I ψ x) • dvol x) := by
+  simpa using densityIntegral_mul_laplacian_sub_mul_volumeDensity hφ hψ hK hψK
+    (f := 0) fun _ _ ↦ continuousAt_const
+
+end PseudoRiemannian

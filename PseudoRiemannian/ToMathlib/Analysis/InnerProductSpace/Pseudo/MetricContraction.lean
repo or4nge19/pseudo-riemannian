@@ -261,7 +261,8 @@ section Continuous
 
 variable {𝕜 E G : Type*} [Semiring 𝕜] [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
   [ContinuousSMul ℝ E] [PseudoInnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup G] [NormedSpace ℝ G]
+  [AddCommGroup G] [Module ℝ G] [TopologicalSpace G] [IsTopologicalAddGroup G]
+  [ContinuousSMul ℝ G]
   [Module 𝕜 G] [SMulCommClass ℝ 𝕜 G] [SMulCommClass 𝕜 ℝ G] [ContinuousConstSMul 𝕜 G]
 
 variable (𝕜 E G) in
@@ -286,7 +287,7 @@ noncomputable def metricContractionCLM : (E →L[ℝ] E →L[ℝ] G) →L[𝕜] 
         (Module.finBasis ℝ E) i) (F := E →L[ℝ] G)).comp (continuous_eval_const _)
 
 /-- The continuous contraction agrees with algebraic contraction after forgetting continuity. -/
-theorem metricContractionCLM_apply (h : E →L[ℝ] E →L[ℝ] G) :
+@[simp] theorem metricContractionCLM_apply (h : E →L[ℝ] E →L[ℝ] G) :
     metricContractionCLM 𝕜 E G h = metricContraction h.toLinearMap₁₂ :=
   rfl
 
@@ -296,6 +297,14 @@ theorem metricContractionCLM_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (
     metricContractionCLM 𝕜 E G h =
       ∑ i, h (b i) (metricForm.dualBasis toBilinForm_nondegenerate b i) :=
   metricContraction_eq_sum b h.toLinearMap₁₂
+
+/-- Postcomposition with a continuous linear map commutes with contraction. -/
+theorem map_metricContractionCLM {H : Type*} [AddCommGroup H] [Module ℝ H]
+    [TopologicalSpace H] [IsTopologicalAddGroup H] [ContinuousSMul ℝ H]
+    (f : G →L[ℝ] H) (h : E →L[ℝ] E →L[ℝ] G) :
+    f (metricContractionCLM ℝ E G h) =
+      metricContractionCLM ℝ E H ((f.postcomp E).comp h) :=
+  map_metricContraction f.toLinearMap h.toLinearMap₁₂
 
 end Continuous
 

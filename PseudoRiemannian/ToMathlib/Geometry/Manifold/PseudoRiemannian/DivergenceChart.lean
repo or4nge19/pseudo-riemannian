@@ -50,7 +50,7 @@ the readout in `trivializationAt E (TangentSpace I) x₀` (`mpullbackWithin_extC
 `CovariantDerivative.continuousLinearMapAt_apply_eq_connectionCoeff`; and `m` reads the metric on
 frames as `√|det (g (b i) (b j))|`. These are the shapes of the chart formula of the divergence of a
 density, `DifferentialForm.chartDensity_divergence`, whose `fderivWithin _ (range I)` is `fderiv`
-here since `M` has no boundary and `range I = univ`.
+here since each point of the manifold maps to the interior of the chart target.
 
 ## References
 
@@ -63,9 +63,9 @@ open Bundle Set Filter ContinuousLinearMap PseudoRiemannian
 open scoped Manifold Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
-  {x₀ x : M} {X : Π x : M, TangentSpace I x}
+  [BoundarylessManifold I M] {x₀ x : M} {X : Π x : M, TangentSpace I x}
 
 public section
 
@@ -92,7 +92,7 @@ theorem divergence_eq_trace_fderiv_add_trace_connectionCoeff
   have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
   have hev : VectorField.mpullbackWithin 𝓘(ℝ, E) I φ.symm X (range I) =ᶠ[𝓝 (φ x)]
       fun z ↦ eT.continuousLinearMapAt ℝ (φ.symm z) (X (φ.symm z)) := by
-    filter_upwards [(isOpen_extChartAt_target x₀).mem_nhds
+    filter_upwards [(BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀).mem_nhds
       (φ.map_source (by rwa [extChartAt_source]))] with z hz
     have hzs : φ.symm z ∈ (chartAt H x₀).source := by
       simpa [φ, extChartAt_source] using φ.map_target hz
@@ -138,7 +138,7 @@ theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsPseudoLeviC
   have : IsManifold I (1 + 1) M := by norm_num; infer_instance
   have hz : extChartAt I x₀ x ∈ (extChartAt I x₀).target :=
     (extChartAt I x₀).map_source (by rwa [extChartAt_source])
-  have hopen := isOpen_extChartAt_target (I := I) x₀
+  have hopen := BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀
   have hG : DifferentiableAt ℝ (metricInChart I x₀) (extChartAt I x₀ x) :=
     ((contDiffOn_metricInChart (n := 1) x₀).differentiableOn one_ne_zero).differentiableAt
       (hopen.mem_nhds hz)
@@ -146,7 +146,8 @@ theorem divergence_eq_trace_fderiv_add_fderiv_sqrt_div (hcov : cov.IsPseudoLeviC
       metricInChart I x₀ y u v = metricInChart I x₀ y v u := by
     filter_upwards [hopen.mem_nhds hz] with y hy using metricInChart_comm hy
   rw [cov.divergence_eq_trace_fderiv_add_trace_connectionCoeff hx hX,
-    hcov.connectionCoeff_eq_christoffel hz]
+    hcov.connectionCoeff_eq_christoffel_of_mem_interior
+      (mem_interior_iff_mem_nhds.mpr (hopen.mem_nhds hz))]
   exact congrArg (_ + ·) (trace_christoffel_flip_eq_div b hG hsymm _)
 
 /-- The divergence of the volume density (O'Neill, Exercise 7.5), in every
@@ -168,7 +169,7 @@ theorem divergence_eq_trace_fderiv_sqrt_smul_div (hcov : cov.IsPseudoLeviCivitaC
   have hxs : x ∈ φ.source := by rwa [extChartAt_source]
   have hxT : x ∈ eT.baseSet := by simpa [eT] using hx
   have hz : φ x ∈ φ.target := φ.map_source hxs
-  have hopen := isOpen_extChartAt_target (I := I) x₀
+  have hopen := BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀
   have hG : DifferentiableAt ℝ (metricInChart I x₀) (φ x) :=
     ((contDiffOn_metricInChart (n := 1) x₀).differentiableOn one_ne_zero).differentiableAt
       (hopen.mem_nhds hz)

@@ -168,6 +168,16 @@ theorem divergence_gradient_eval_coe_of_mem_harmonicSubmodule
     finrank_euclideanSpace_fin]
   ring
 
+/-- The intrinsic spherical Laplacian acts on degree `ℓ` by `-ℓ(ℓ + n - 1)`. -/
+theorem laplacian_eval_coe_of_mem_harmonicSubmodule
+    {ℓ : ℕ} {p : MvPolynomial ι ℝ} (hp : p ∈ harmonicSubmodule ι ℝ ℓ)
+    (x : pseudosphere (EuclideanSpace ℝ ι) 1) :
+    laplacian (𝓡 n) (fun y : pseudosphere (EuclideanSpace ℝ ι) 1 ↦
+        eval (⇑(y : EuclideanSpace ℝ ι)) p) x =
+      -((ℓ : ℝ) * (ℓ + n - 1)) * eval (⇑(x : EuclideanSpace ℝ ι)) p :=
+  divergence_gradient_eval_coe_of_mem_harmonicSubmodule (ι := ι) (n := n)
+    (CovariantDerivative.isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (𝓡 n)) hp x
+
 end PseudoRiemannian
 
 end Sphere

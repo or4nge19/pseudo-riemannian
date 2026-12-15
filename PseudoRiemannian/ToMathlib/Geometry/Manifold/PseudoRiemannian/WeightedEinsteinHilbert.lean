@@ -851,6 +851,70 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
+/-- The linearized scalar curvature and its formal adjoint are adjoint for the metric
+density. Compact support of the variation suffices, with no decay required of the weight.
+The metric regularity supplies continuity of Ricci and the divergence theorem. -/
+theorem densityIntegral_linearizedScalarCurvature
+    (hcov : cov.IsPseudoLeviCivitaConnection) {K : Set M} (hK : IsCompact K)
+    (hhK : ∀ x ∉ K, h x = 0)
+    (hh : ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) 2 (TB% h))
+    {φ : M → ℝ} (hφ : ContMDiff I 𝓘(ℝ) 2 φ) :
+    let vol := Manifold.volumeDensity (n := k + 1) I
+      (fun y : M ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+    let lhs := fun x ↦ (φ x * cov.linearizedScalarCurvature h x) • vol x
+    let rhs := fun x ↦ metricInner (h x) (cov.scalarCurvatureAdjoint φ x) • vol x
+    Manifold.DensityIntegrable I lhs ∧ Manifold.DensityIntegrable I rhs ∧
+      Manifold.densityIntegral I lhs = Manifold.densityIntegral I rhs := by
+  let vol := Manifold.volumeDensity (n := k + 1) I
+    (fun y : M ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y))
+  have hA : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E)) 0 (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
+      (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) y
+      (((sharpL (TangentSpace I y)).comp (h y)).comp
+        ((sharpL (TangentSpace I y)).comp (cov.ricci y)))) univ := by
+    refine contMDiffOn_hom_section_of_apply (m := 0) isOpen_univ fun s _ _ σ hσ ↦ ?_
+    have hr := (hcov.contMDiff_ricci_of_two.contMDiffOn.clm_bundle_apply hσ).sharpL_bundle
+    exact (((hh.of_le zero_le).contMDiffOn.clm_bundle_apply hr).sharpL_bundle)
+  have hc : Continuous (fun y ↦ metricInner (h y) (cov.ricci y)) := by
+    simp_rw [fun y ↦ metricInner_eq_trace_sharpL (h y)
+      (k := cov.ricci y) ⟨hcov.isPseudoMetricCompatible.ricci_symm hcov.torsion y⟩]
+    exact (contMDiffOn_univ.mp hA.trace_bundle).continuous
+  have hRic : Manifold.DensityIntegrable I
+      (fun x ↦ (φ x * metricInner (h x) (cov.ricci x)) • vol x) := by
+    refine Manifold.densityIntegrable_mul_volumeDensity I hK (fun x hx ↦ ?_)
+      (fun _ _ ↦ (hφ.continuous.mul hc).continuousAt)
+      fun _ _ ↦ (contMDiff_pseudoInnerSL I 0 E (TangentSpace I : M → Type _)).contMDiffAt
+    rw [hhK x hx, metricInner_zero_left, mul_zero]
+  have hL := hcov.densityIntegrable_mul_divergence_sub_laplacian_mul_volumeDensity
+    (k := k) hK hhK hh hφ.continuous
+  obtain ⟨hR, he⟩ :=
+    hcov.densityIntegrable_and_densityIntegral_mul_divergence_sub_laplacian_mul_volumeDensity
+      (k := k) hK hhK hh hφ
+  obtain ⟨hl, el⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I hL hRic
+  obtain ⟨hr, er⟩ := Manifold.densityIntegrable_sub_and_densityIntegral_sub I hR hRic
+  have eqL : (fun x ↦ (φ x * cov.linearizedScalarCurvature h x) • vol x) =
+      (fun x ↦ (φ x *
+        (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) • vol x) -
+      (fun x ↦ (φ x * metricInner (h x) (cov.ricci x)) • vol x) := by
+    funext x
+    ext b
+    simp only [Pi.sub_apply, linearizedScalarCurvature, Module.Density.smul_apply,
+      Module.Density.sub_apply, smul_eq_mul]
+    ring
+  have eqR : (fun x ↦ metricInner (h x) (cov.scalarCurvatureAdjoint φ x) • vol x) =
+      (fun x ↦ (metricInner (h x) (cov.hessian (trivial I M ℝ) φ x) -
+        cov.divergence (gradient I φ) x * metricTrace (h x)) • vol x) -
+      (fun x ↦ (φ x * metricInner (h x) (cov.ricci x)) • vol x) := by
+    funext x
+    ext b
+    simp only [Pi.sub_apply, metricInner_scalarCurvatureAdjoint, Module.Density.smul_apply,
+      Module.Density.sub_apply, smul_eq_mul,
+      hcov.divergence_gradient_eq_laplacian (hφ x).mdifferentiableAt_gradient]
+    ring
+  rw [he] at el
+  exact ⟨eqL.symm ▸ hl, eqR.symm ▸ hr, (congrArg (Manifold.densityIntegral I) eqL).trans
+    (el.trans (er.symm.trans (congrArg (Manifold.densityIntegral I) eqR.symm)))⟩
+
 /-- The first variation of the relative weighted Einstein–Hilbert action, in every signature,
 with no orientation of `M` and no integrability of the action of `g`: for a `C²` metric `g` on a
 boundaryless `C³` manifold, a constant `Λ`, a `C²` weight `φ`, a symmetric `C²` field of forms
