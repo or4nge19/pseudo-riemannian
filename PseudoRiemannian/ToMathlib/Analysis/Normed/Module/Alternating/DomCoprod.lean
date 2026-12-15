@@ -457,7 +457,7 @@ variable {a b c : ℕ}
 
 /-- Forgetting continuity in a reindexed exterior product gives the algebraic
 exterior product followed by the linear map induced by the pairing. -/
-theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
+@[simp] theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
     (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F) (g : E [⋀^Fin b]→L[𝕜] G) :
     (((domCoprodCLM E (Fin a) (Fin b) B f g).domDomCongr finSumFinEquiv).domDomCongr
         (finCongr hn)).toAlternatingMap =
@@ -467,7 +467,7 @@ theorem toAlternatingMap_domCoprodCLM_domDomCongr {n : ℕ} (hn : a + b = n)
   rfl
 
 /-- Forgetting continuity in a bilinear map commutes with swapping its arguments. -/
-theorem _root_.ContinuousLinearMap.toLinearMap₁₂_flip (B : F →L[𝕜] G →L[𝕜] W) :
+@[simp] theorem _root_.ContinuousLinearMap.toLinearMap₁₂_flip (B : F →L[𝕜] G →L[𝕜] W) :
     (B.flip).toLinearMap₁₂ = B.toLinearMap₁₂.flip :=
   LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
 

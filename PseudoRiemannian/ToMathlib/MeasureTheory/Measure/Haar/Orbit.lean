@@ -31,18 +31,31 @@ variable {G Y : Type*} [Group G] [MeasurableSpace G] [MeasurableMul₂ G] [Measu
   (η : Measure G) [SFinite η] [NeZero η] [η.IsMulLeftInvariant]
   {s : Set Y} {μ ν : Measure Y}
 
+/-- A nonzero σ-finite measure determines its scale, even for infinite multipliers. -/
+theorem smul_left_injective_of_ne_zero [SigmaFinite ν] (hn : ν ≠ 0) :
+    Function.Injective fun c : ℝ≥0∞ ↦ c • ν := by
+  have : NeZero ν := ⟨hn⟩
+  intro c d h
+  dsimp only at h
+  rw [← withDensity_const, ← withDensity_const] at h
+  exact ((withDensity_eq_iff_of_sigmaFinite measurable_const.aemeasurable
+    measurable_const.aemeasurable).1 h).exists.choose_spec
+
 include η
 
 /-- Fubini gives invariance for almost every group element at almost every point. Right
 translation preserves the null sets of a left invariant measure, so two such points in one
 orbit have the same value. -/
-theorem exists_ae_eq_const_of_smul [SFinite ν] [NeZero ν]
+theorem exists_ae_eq_const_of_ae_smul [SFinite ν]
     (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ g : G, g • x = y) (hν : ∀ᵐ x ∂ν, x ∈ s)
-    {Z : Type*} [MeasurableSpace Z] [MeasurableEq Z] {f : Y → Z} (hf : Measurable f)
-    (hi : ∀ g : G, ∀ᵐ x ∂ν, f (g • x) = f x) : ∃ c, ∀ᵐ x ∂ν, f x = c := by
+    {Z : Type*} [MeasurableSpace Z] [MeasurableEq Z] [Nonempty Z] {f : Y → Z} (hf : Measurable f)
+    (hi : ∀ᵐ g ∂η, ∀ᵐ x ∂ν, f (g • x) = f x) : ∃ c, ∀ᵐ x ∂ν, f x = c := by
+  by_cases hn : ν = 0
+  · exact ⟨Classical.arbitrary Z, by simp [hn]⟩
+  have : NeZero ν := ⟨hn⟩
   have ha : ∀ᵐ x ∂ν, ∀ᵐ g ∂η, f (g • x) = f x := by
     refine (ae_ae_comm (p := fun g x ↦ f (g • x) = f x) ?_).1
-      (Filter.Eventually.of_forall hi)
+      hi
     exact measurableSet_eq_fun (hf.comp (measurable_fst.smul measurable_snd))
       (hf.comp measurable_snd)
   obtain ⟨x, hx, hx'⟩ := (hν.and ha).exists
@@ -52,6 +65,15 @@ theorem exists_ae_eq_const_of_smul [SFinite ν] [NeZero ν]
   obtain ⟨a, ha₁, ha₂⟩ := (hy'.and ((quasiMeasurePreserving_mul_right η g).ae hx')).exists
   rw [← ha₁, ← mul_smul]
   exact ha₂
+
+/-- Pointwise invariance in the group variable supplies the almost everywhere hypothesis.
+A point in the full-measure set supplies a value even for a possibly empty codomain. -/
+theorem exists_ae_eq_const_of_smul [SFinite ν] [NeZero ν]
+    (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ g : G, g • x = y) (hν : ∀ᵐ x ∂ν, x ∈ s)
+    {Z : Type*} [MeasurableSpace Z] [MeasurableEq Z] {f : Y → Z} (hf : Measurable f)
+    (hi : ∀ g : G, ∀ᵐ x ∂ν, f (g • x) = f x) : ∃ c, ∀ᵐ x ∂ν, f x = c := by
+  have : Nonempty Z := ⟨f hν.exists.choose⟩
+  exact exists_ae_eq_const_of_ae_smul η hs hν hf (Filter.Eventually.of_forall hi)
 
 /-- **Uniqueness on a transitive set.** Two σ-finite invariant measures carried by the
 same orbit are proportional if the reference measure is nonzero. Taking both densities
@@ -90,5 +112,39 @@ theorem exists_eq_smul_of_transitive [SigmaFinite μ] [SigmaFinite ν] (hn : ν 
     μ = a • (μ + ν) := ha'
     _ = (a / b) • (b • (μ + ν)) := by rw [smul_smul, ENNReal.div_mul_cancel hb₀ hb]
     _ = _ := congrArg ((a / b) • ·) hb'.symm
+
+/-- Uniqueness of the finite multiplier, with no topological or regularity hypotheses. -/
+theorem existsUnique_eq_smul_of_transitive [SigmaFinite μ] [SigmaFinite ν] (hn : ν ≠ 0)
+    (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ g : G, g • x = y)
+    (hμ : ∀ᵐ x ∂μ, x ∈ s) (hν : ∀ᵐ x ∂ν, x ∈ s)
+    (hi : ∀ g : G, μ.map (g • ·) = μ) (hj : ∀ g : G, ν.map (g • ·) = ν) :
+    ∃! c : ℝ≥0∞, c ≠ ∞ ∧ μ = c • ν := by
+  obtain ⟨c, hc, he⟩ := exists_eq_smul_of_transitive η hn hs hμ hν hi hj
+  exact ⟨c, ⟨hc, he⟩, fun _ hd ↦ smul_left_injective_of_ne_zero hn (hd.2.symm.trans he)⟩
+
+/-- Two nonzero measures on the orbit have the same null sets and positive relative scale. -/
+theorem existsUnique_pos_smul_of_transitive [SigmaFinite μ] [SigmaFinite ν]
+    (hm : μ ≠ 0) (hn : ν ≠ 0) (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ g : G, g • x = y)
+    (hμ : ∀ᵐ x ∂μ, x ∈ s) (hν : ∀ᵐ x ∂ν, x ∈ s)
+    (hi : ∀ g : G, μ.map (g • ·) = μ) (hj : ∀ g : G, ν.map (g • ·) = ν) :
+    μ ≪ ν ∧ ν ≪ μ ∧ ∃! c : ℝ≥0∞, 0 < c ∧ c < ∞ ∧ μ = c • ν := by
+  obtain ⟨c, ⟨hc, he⟩, hu⟩ := existsUnique_eq_smul_of_transitive η hn hs hμ hν hi hj
+  have h : c ≠ 0 := fun h ↦ hm (by simpa [h] using he)
+  exact ⟨he.symm ▸ smul_absolutelyContinuous (c := c) (μ := ν),
+    he.symm ▸ absolutelyContinuous_smul (μ := ν) h,
+    c, ⟨pos_iff_ne_zero.2 h, hc.lt_top, he⟩, fun d hd ↦ hu d ⟨hd.2.1.ne, hd.2.2⟩⟩
+
+/-- Restricting to an invariant measurable orbit only needs σ-finiteness there. -/
+theorem existsUnique_restrict_eq_smul_of_transitive [SigmaFinite (μ.restrict s)]
+    [SigmaFinite (ν.restrict s)] (hn : ν s ≠ 0) (hm : MeasurableSet s)
+    (hs : ∀ x ∈ s, ∀ y ∈ s, ∃ g : G, g • x = y) (ho : ∀ g : G, (g • ·) ⁻¹' s = s)
+    (hi : ∀ g : G, μ.map (g • ·) = μ) (hj : ∀ g : G, ν.map (g • ·) = ν) :
+    ∃! c : ℝ≥0∞, c ≠ ∞ ∧ μ.restrict s = c • ν.restrict s := by
+  have aux {ρ : Measure Y} (h : ∀ g : G, ρ.map (g • ·) = ρ) (g : G) :
+      (ρ.restrict s).map (g • ·) = ρ.restrict s := by
+    have e := restrict_map (μ := ρ) (measurable_const_smul g) hm
+    rwa [ho, h, eq_comm] at e
+  exact existsUnique_eq_smul_of_transitive η (restrict_eq_zero.not.2 hn) hs
+    (ae_restrict_mem hm) (ae_restrict_mem hm) (aux hi) (aux hj)
 
 end MeasureTheory.Measure

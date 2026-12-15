@@ -38,8 +38,8 @@ integral of `div X` is the flux of `X` through the regular boundary of `A`.
 
 ## Implementation notes
 
-Both integral formulas assume that `M` has no boundary (`ModelWithCorners.Boundaryless`): the two
-divergences are identified in charts whose range is the whole model space, where
+Both integral formulas assume `BoundarylessManifold I M`. Each point lies in the interior
+of its chart target, where
 `fderivWithin _ (range I)` is `fderiv`.
 
 ## TODO
@@ -107,7 +107,7 @@ end PseudoRiemannian
 
 namespace CovariantDerivative.IsPseudoLeviCivitaConnection
 
-variable [I.Boundaryless] [IsManifold I 2 M]
+variable [BoundarylessManifold I M] [IsManifold I 2 M]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
   {k : ℕ} [Fact (finrank ℝ E = k + 1)] {X : Π x : M, TangentSpace I x}
@@ -143,15 +143,15 @@ theorem orientedDensity_divergence_volumeDensity (hcov : cov.IsPseudoLeviCivitaC
   have hev : Manifold.chartDensity I (Manifold.volumeDensity (n := k + 1) I g) x
       =ᶠ[𝓝 (extChartAt I x x)]
         fun z ↦ √|(Matrix.of fun i j ↦ metricInChart I x z (e i) (e j)).det| :=
-    eventually_of_mem (extChartAt_target_mem_nhds x) fun _ hz ↦
+    eventually_of_mem ((BoundarylessManifold.isOpen_extChartAt_target (J := I) x).mem_nhds
+      (mem_extChartAt_target x)) fun _ hz ↦
       chartDensity_volumeDensity_pseudoInnerSL hz
   have hμe : Manifold.volumeDensity (n := k + 1) I g x e =
       √|(Matrix.of fun i j ↦ metricInChart I x (extChartAt I x x) (e i) (e j)).det| :=
     (Manifold.chartDensity_extChartAt_self I _ x).symm.trans hev.eq_of_nhds
   rw [hμe] at hμx
   have hr : range I ∈ 𝓝 (extChartAt I x x) := by
-    rw [I.range_eq_univ]
-    exact univ_mem
+    exact range_mem_nhds_isInteriorPoint BoundarylessManifold.isInteriorPoint
   have hD : fderivWithin ℝ (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (X ·)
       (range I)) (range I) (extChartAt I x x) = fderiv ℝ (VectorField.mpullbackWithin 𝓘(ℝ, E) I
         (extChartAt I x).symm (X ·) (range I)) (extChartAt I x x) :=

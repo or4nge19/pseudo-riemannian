@@ -38,18 +38,19 @@ open scoped ENNReal
 
 /-- Spatial determinant of a linear transformation on the graph of a functional. Subtract the
 graph slope from the inverse image of the time vector to get the cofactor. -/
-theorem LinearEquiv.det_snd_comp_graph {X : Type*} [AddCommGroup X] [Module ℝ X]
-    [FiniteDimensional ℝ X] (L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)) (l : X →ₗ[ℝ] ℝ) :
-    (LinearMap.snd ℝ ℝ X ∘ₗ L.toLinearMap ∘ₗ l.prod LinearMap.id).det =
+theorem LinearEquiv.det_snd_comp_graph {𝕜 X : Type*} [Field 𝕜]
+    [AddCommGroup X] [Module 𝕜 X]
+    [FiniteDimensional 𝕜 X] (L : (𝕜 × X) ≃ₗ[𝕜] (𝕜 × X)) (l : X →ₗ[𝕜] 𝕜) :
+    (LinearMap.snd 𝕜 𝕜 X ∘ₗ L.toLinearMap ∘ₗ l.prod LinearMap.id).det =
       L.toLinearMap.det * ((L.symm (1, 0)).1 - l (L.symm (1, 0)).2) := by
-  let e : ℝ × X := (1, 0)
-  let π := LinearMap.snd ℝ ℝ X
-  let τ := LinearMap.fst ℝ ℝ X
+  let e : 𝕜 × X := (1, 0)
+  let π := LinearMap.snd 𝕜 𝕜 X
+  let τ := LinearMap.fst 𝕜 𝕜 X
   let G := L.toLinearMap ∘ₗ l.prod LinearMap.id
   let S := LinearMap.transvection (l ∘ₗ π) e
   let T := LinearMap.transvection (τ - l ∘ₗ π) (L.symm e - e)
   let U := LinearMap.transvection (τ ∘ₗ G ∘ₗ π) e
-  have heq : LinearMap.prodMap (LinearMap.id : ℝ →ₗ[ℝ] ℝ) (π ∘ₗ G) ∘ₗ U =
+  have heq : LinearMap.prodMap (LinearMap.id : 𝕜 →ₗ[𝕜] 𝕜) (π ∘ₗ G) ∘ₗ U =
       L.toLinearMap ∘ₗ T ∘ₗ S := by
     refine LinearMap.ext fun ⟨a, x⟩ ↦ ?_
     have h : T (S (a, x)) = (l x, x) + a • L.symm e := by
@@ -105,6 +106,36 @@ def massShellEnergy (m : ℝ) (x : X) : ℝ := √(m ^ 2 + ‖x‖ ^ 2)
 /-- The graph parametrization, including the vertex at zero mass and momentum. -/
 def massShellPoint (m : ℝ) (x : X) : ℝ × X := (massShellEnergy m x, x)
 
+/-- The dispersion relation. -/
+@[simp] theorem massShellEnergy_sq (m : ℝ) (x : X) :
+    massShellEnergy m x ^ 2 = m ^ 2 + ‖x‖ ^ 2 := Real.sq_sqrt (by positivity)
+
+/-- The only zero energy occurs at the massless vertex. -/
+@[simp] theorem massShellEnergy_eq_zero_iff :
+    massShellEnergy m x = 0 ↔ m = 0 ∧ x = 0 := by
+  rw [← sq_eq_zero_iff, massShellEnergy_sq]
+  exact ⟨fun h ↦ ⟨by nlinarith [sq_nonneg ‖x‖], norm_eq_zero.mp (by nlinarith [sq_nonneg m])⟩,
+    by rintro ⟨rfl, rfl⟩; simp⟩
+
+/-- Only the square of the mass enters the energy. -/
+@[simp] theorem massShellEnergy_neg (m : ℝ) (x : X) :
+    massShellEnergy (-m) x = massShellEnergy m x := by simp [massShellEnergy]
+
+/-- At zero mass the dispersion relation is the norm. -/
+@[simp] theorem massShellEnergy_zero (x : X) : massShellEnergy 0 x = ‖x‖ := by
+  simp [massShellEnergy, Real.sqrt_sq]
+
+/-- Energy coordinate of the graph. -/
+@[simp] theorem massShellPoint_fst (m : ℝ) (x : X) :
+    (massShellPoint m x).1 = massShellEnergy m x := rfl
+
+/-- The inverse graph coordinate is spatial projection. -/
+@[simp] theorem massShellPoint_snd (m : ℝ) (x : X) : (massShellPoint m x).2 = x := rfl
+
+/-- The graph is unchanged by negating the mass. -/
+@[simp] theorem massShellPoint_neg (m : ℝ) (x : X) :
+    massShellPoint (-m) x = massShellPoint m x := by simp [massShellPoint]
+
 /-- The energy is continuous even at the vertex. -/
 @[fun_prop]
 theorem continuous_massShellEnergy (m : ℝ) : Continuous (massShellEnergy (X := X) m) := by
@@ -138,6 +169,26 @@ theorem mem_massShell_prod_iff (p : ℝ × X) :
   have hs := (Real.sqrt_eq_iff_eq_sq (by positivity) hp.le).1 h
   linarith
 
+/-- Spatial momentum is a global coordinate on the shell, with domain the positive-energy
+locus. No finite-dimensionality is needed for either direction. -/
+def massShellHomeomorph (m : ℝ) :
+    {x : X | 0 < massShellEnergy m x} ≃ₜ massShell ((1, 0) : ℝ × X) m := by
+  refine ⟨⟨fun x ↦ ⟨massShellPoint m x, ?_⟩, fun p ↦ ⟨p.val.2, ?_⟩, fun _ ↦ rfl,
+    fun p ↦ Subtype.ext ((mem_massShell_prod_iff _).1 p.property).1⟩, ?_, ?_⟩
+  · exact (mem_massShell_prod_iff _).2 ⟨rfl, x.property⟩
+  · obtain ⟨he, hp⟩ := (mem_massShell_prod_iff _).1 p.property
+    exact lt_of_lt_of_eq hp (congrArg Prod.fst he).symm
+  · exact ((continuous_massShellPoint m).comp continuous_subtype_val).subtype_mk _
+  · exact continuous_subtype_val.snd.subtype_mk _
+
+/-- The forward chart is the energy graph. -/
+@[simp] theorem massShellHomeomorph_apply (x : {x : X | 0 < massShellEnergy m x}) :
+    (massShellHomeomorph m x).val = massShellPoint m x.val := rfl
+
+/-- The inverse chart forgets the time coordinate. -/
+@[simp] theorem massShellHomeomorph_symm_apply (p : massShell ((1, 0) : ℝ × X) m) :
+    ((massShellHomeomorph m).symm p).val = p.val.2 := rfl
+
 /-- The differential of energy on the positive-energy locus. -/
 theorem hasFDerivAt_massShellEnergy (hx : 0 < massShellEnergy m x) :
     HasFDerivAt (massShellEnergy m) ((massShellEnergy m x)⁻¹ • innerSL ℝ x) x := by
@@ -164,6 +215,46 @@ theorem massShellPoint_action (h : MapsTo L (massShell (1, 0) m) (massShell (1, 
   have hp := (mem_massShell_prod_iff (m := m) (massShellPoint m x)).2 ⟨rfl, hx⟩
   have h' := (mem_massShell_prod_iff _).1 (h hp)
   exact ⟨h'.1, lt_of_lt_of_eq h'.2 (congrArg Prod.fst h'.1).symm⟩
+
+omit [FiniteDimensional ℝ X] in
+/-- Equivariance extends to zero energy since the vertex is fixed by linear maps. -/
+theorem massShellPoint_massShellAction
+    (h : MapsTo L (massShell (1, 0) m) (massShell (1, 0) m)) (x : X) :
+    massShellPoint m (massShellAction m L x) = L (massShellPoint m x) := by
+  rcases (Real.sqrt_nonneg (m ^ 2 + ‖x‖ ^ 2)).eq_or_lt with he | hp
+  · obtain ⟨rfl, rfl⟩ := massShellEnergy_eq_zero_iff.1 he.symm
+    have hz : massShellPoint (X := X) 0 0 = 0 := Prod.ext (by simp) rfl
+    simp only [massShellAction, hz, map_zero, Prod.snd_zero]
+  exact (massShellPoint_action h hp).1
+
+omit [FiniteDimensional ℝ X] in
+/-- The graph homeomorphism intertwines the spatial action and the ambient action. -/
+theorem massShellHomeomorph_action
+    (h : MapsTo L (massShell (1, 0) m) (massShell (1, 0) m))
+    (x : {x : X | 0 < massShellEnergy m x}) :
+    (massShellHomeomorph m
+      ⟨massShellAction m L x, (massShellPoint_action h x.property).2⟩).val =
+        L (massShellHomeomorph m x).val :=
+  massShellPoint_massShellAction h x
+
+omit [FiniteDimensional ℝ X] in
+/-- Identity in spatial coordinates. -/
+@[simp] theorem massShellAction_refl (m : ℝ) (x : X) :
+    massShellAction m (LinearEquiv.refl ℝ _) x = x := rfl
+
+omit [FiniteDimensional ℝ X] in
+/-- Composition in spatial coordinates only needs the first map to preserve the sheet. -/
+theorem massShellAction_trans (h : MapsTo L (massShell (1, 0) m) (massShell (1, 0) m))
+    (G : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)) (x : X) :
+    massShellAction m (L.trans G) x = massShellAction m G (massShellAction m L x) :=
+  congrArg (fun p ↦ (G p).2) (massShellPoint_massShellAction h x).symm
+
+omit [FiniteDimensional ℝ X] in
+/-- The inverse transformation recovers every spatial momentum, including the vertex. -/
+theorem massShellAction_symm_apply_apply
+    (h : MapsTo L (massShell (1, 0) m) (massShell (1, 0) m)) (x : X) :
+    massShellAction m L.symm (massShellAction m L x) = x := by
+  rw [← massShellAction_trans h, LinearEquiv.self_trans_symm, massShellAction_refl]
 
 /-- Signed graph Jacobian. The cofactor of the spatial projection is the energy ratio. -/
 theorem det_fderiv_massShellAction (hL : L ∈ isometryGroup (ℝ × X))

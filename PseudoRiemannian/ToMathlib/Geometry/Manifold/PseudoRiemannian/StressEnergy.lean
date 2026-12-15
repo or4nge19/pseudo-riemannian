@@ -331,12 +331,12 @@ section ScalarField
 
 variable [IsManifold I 2 M] {φ : M → ℝ} {V : ℝ → ℝ} {x : M}
 
-/-- The divergence of a scalar field is `div T = (□φ - V'(φ)) dφ`, for a torsion-free
-metric connection in every signature: `div (dφ ⊗ dφ) = Hess φ(∇φ, ·) + (□φ) dφ`, and
+/-- The divergence of a scalar field is `div T = (□φ - V'(φ)) dφ`, for a metric
+connection with vanishing torsion at the point. `div (dφ ⊗ dφ) = Hess φ(∇φ, ·) + (□φ) dφ`, and
 `d(½ ⟪∇φ, ∇φ⟫) = Hess φ(·, ∇φ)` cancels the Hessian term by its symmetry. -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
     (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
+    (ht : cov.torsion x = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x =
       (cov.divergence (gradient I φ) x - deriv V (φ x)) • mvfderiv I φ x := by
   have hgrad := hφ.mdifferentiableAt_gradient
@@ -376,7 +376,8 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
   have hsymm : pseudoInner ℝ (cov (gradient I φ) x v) (gradient I φ x) =
       pseudoInner ℝ (cov (gradient I φ) x (gradient I φ x)) v := by
     rw [← hcov.hessian_eq_inner_cov_gradient hφ, ← hcov.hessian_eq_inner_cov_gradient hφ,
-      cov.hessian_trivial_symm ht hφ]
+      ← sub_eq_zero, cov.hessian_trivial_sub_hessian_trivial hφ, ht]
+    simp
   have hda := hcov.mvfderiv_inner_eq (fun _ ↦ v) hgrad hgrad
   beta_reduce at hda
   have h2 := mvfderiv_comp_apply_eq_deriv_mul (g := fun t : ℝ ↦ t / 2)
@@ -397,8 +398,9 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
 
 /-- The Klein–Gordon equation conserves a scalar field: `□φ = V'(φ)` gives `div T = 0`. -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
-    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
-    (hV : DifferentiableAt ℝ V (φ x)) (hKG : cov.divergence (gradient I φ) x = deriv V (φ x)) :
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
+    (hKG : cov.divergence (gradient I φ) x = deriv V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, hKG, sub_self, zero_smul]
 
@@ -406,8 +408,9 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
 `dφ ≠ 0`. That hypothesis is needed: `φ ≡ 0` with `V(φ) = φ` has `T = 0` and `□φ ≠ V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
-    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
-    (hV : DifferentiableAt ℝ V (φ x)) (hdφ : mvfderiv I φ x ≠ 0) :
+    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
+    (hdφ : mvfderiv I φ x ≠ 0) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 ↔
       cov.divergence (gradient I φ) x = deriv V (φ x) := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, smul_eq_zero, sub_eq_zero,
@@ -468,7 +471,7 @@ theorem SatisfiesEinstein.cov_self_eq_zero_of_dust {ρ : M → ℝ} {U : Π x : 
     (h.divergenceBilin_eq_zero hκ x) hρ0
 
 /-- Einstein's equation imposes the Klein–Gordon equation `□φ = V'(φ)` on a scalar-field
-source, wherever `dφ ≠ 0`. That hypothesis is forced: flat space with `φ ≡ 0`, `V(φ) = φ`
+source, wherever `dφ ≠ 0`. Deleting this fails. Flat space with `φ ≡ 0`, `V(φ) = φ`
 satisfies every other hypothesis, at every nonzero coupling, and `□φ = 0 ≠ 1 = V'(φ)`
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
 theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
@@ -477,7 +480,8 @@ theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V :
     (hdφ : mvfderiv I φ x ≠ 0) : laplacian I φ x = deriv V (φ x) :=
   (IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
-    (torsion_pseudoLeviCivitaConnection_eq_zero I) hφ hV hdφ).1 (h.divergenceBilin_eq_zero hκ x)
+    (congrFun (torsion_pseudoLeviCivitaConnection_eq_zero I) x) hφ hV hdφ).1
+      (h.divergenceBilin_eq_zero hκ x)
 
 end Einstein
 

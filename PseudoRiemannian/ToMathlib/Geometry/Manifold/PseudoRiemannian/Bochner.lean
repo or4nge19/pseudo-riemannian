@@ -125,13 +125,24 @@ theorem bochner_le (hf : CMDiffAt 3 f x)
   rw [bochner hf, add_assoc]
   exact le_add_of_nonneg_left (metricNormSq_nonneg_of_index_eq_zero_or_coindex_eq_zero hd _)
 
+/-- For either definite signature equality in Bochner's estimate detects zero Hessian. -/
+theorem bochner_eq_iff_of_definite (hf : CMDiffAt 3 f x)
+    (hd : PseudoInnerProductSpace.index (TangentSpace I x) = 0 ∨
+      PseudoInnerProductSpace.coindex (TangentSpace I x) = 0) :
+    2⁻¹ * laplacian I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) x =
+      pseudoInner ℝ (gradient I f x) (gradient I (laplacian I f) x) +
+        (pseudoLeviCivitaConnection I M).ricci x (gradient I f x) (gradient I f x) ↔
+      (pseudoLeviCivitaConnection I M).hessian (trivial I M ℝ) f x = 0 := by
+  rw [bochner hf, add_assoc, add_eq_right, metricNormSq_eq_zero_iff_of_definite hd]
+
 /-- For a positive definite metric equality in the Bochner estimate detects zero Hessian. -/
 theorem bochner_eq_iff (hf : CMDiffAt 3 f x)
     (hp : ∀ v : TangentSpace I x, v ≠ 0 → 0 < pseudoInner ℝ v v) :
     2⁻¹ * laplacian I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) x =
       pseudoInner ℝ (gradient I f x) (gradient I (laplacian I f) x) +
         (pseudoLeviCivitaConnection I M).ricci x (gradient I f x) (gradient I f x) ↔
-      (pseudoLeviCivitaConnection I M).hessian (trivial I M ℝ) f x = 0 := by
-  rw [bochner hf, add_assoc, add_eq_right, metricNormSq_eq_zero_iff hp]
+      (pseudoLeviCivitaConnection I M).hessian (trivial I M ℝ) f x = 0 :=
+  bochner_eq_iff_of_definite hf
+    (.inl (index_eq_zero_of_posDef fun v hv ↦ by simpa using hp v hv))
 
 end PseudoRiemannian

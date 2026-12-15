@@ -481,37 +481,33 @@ theorem sign_shufflePerm_map_succEmb (s : Finset (Fin n)) (ha : s.card = a) (hab
   rw [shufflePerm_map_succEmb s ha hab h₁ h₂, map_mul, Equiv.Perm.decomposeFin.symm_sign,
     ite_eq_left rfl, one_mul, Fin.sign_cycleRange, mul_comm]
 
-/-- Equal subsets define the same shuffle, independently of the cardinality proofs. -/
-theorem shufflePerm_congr {s t : Finset (Fin n)} (hst : s = t)
-    (hs : s.card = a) (ht : t.card = a) (hab : a + b = n) :
-    s.shufflePerm hs hab = t.shufflePerm ht hab := by
-  subst hst
-  rfl
-
-/-- The increasing enumerations of equal subsets agree as functions on `Fin k`. -/
-theorem coe_orderEmbOfFin_congr {k : ℕ} {s t : Finset (Fin n)} (hst : s = t)
-    (hs : s.card = k) (ht : t.card = k) :
-    ⇑(s.orderEmbOfFin hs) = ⇑(t.orderEmbOfFin ht) := by
-  subst hst
-  rfl
-
 /-- The signs of the shuffles of a subset and its complement multiply to the sign of
 the block swap. -/
 theorem sign_shufflePerm_mul_sign_compl : ∀ (n a b : ℕ) (s : Finset (Fin n))
-    (ha : s.card = a) (hab : a + b = n) (hb : sᶜ.card = b) (h₂ : b + a = n),
-    Equiv.Perm.sign (s.shufflePerm ha hab) * Equiv.Perm.sign (sᶜ.shufflePerm hb h₂) =
-      (-1) ^ (a * b) := by
+    (ha : s.card = a) (hab : a + b = n),
+    Equiv.Perm.sign (s.shufflePerm ha hab) *
+      Equiv.Perm.sign (sᶜ.shufflePerm (card_compl_of_card_eq ha hab) ((Nat.add_comm b a).trans hab))
+        = (-1) ^ (a * b) := by
+  have shuffle_congr {n a b : ℕ} {s t : Finset (Fin n)} (h : s = t)
+      (hs : s.card = a) (hab : a + b = n) :
+      s.shufflePerm hs hab = t.shufflePerm (h ▸ hs) hab := by
+    subst t
+    rfl
   intro n
   induction n with
   | zero =>
-    intro a b s ha hab hb h₂
+    intro a b s ha hab
+    have hb := card_compl_of_card_eq ha hab
+    have h₂ := (Nat.add_comm b a).trans hab
     obtain rfl : a = 0 := by omega
     obtain rfl : b = 0 := by omega
     rw [Subsingleton.elim (s.shufflePerm ha hab) 1,
       Subsingleton.elim (sᶜ.shufflePerm hb h₂) 1]
     simp
   | succ m ih =>
-    intro a b s ha hab hb h₂
+    intro a b s ha hab
+    have hb := card_compl_of_card_eq ha hab
+    have h₂ := (Nat.add_comm b a).trans hab
     by_cases h0 : (0 : Fin (m + 1)) ∈ s
     · obtain ⟨a₀, rfl⟩ : ∃ a₀, a = a₀ + 1 :=
         ⟨a - 1, by have := Finset.card_pos.mpr ⟨0, h0⟩; omega⟩
@@ -525,12 +521,12 @@ theorem sign_shufflePerm_mul_sign_compl : ∀ (n a b : ℕ) (s : Finset (Fin n))
       have hb₀ : s₀ᶜ.card = b := Finset.card_compl_of_card_eq ha₀ hab₀
       have hsc : sᶜ = (s₀ᶜ).map (Fin.succEmb m) := by
         rw [← hs, Finset.compl_insert_zero_map_succEmb]
-      rw [shufflePerm_congr hs.symm ha (by rw [hs]; exact ha) hab,
+      rw [shuffle_congr hs.symm ha hab,
         Finset.sign_shufflePerm_insert_zero_map_succEmb s₀ ha₀ hab₀ _ _,
-        shufflePerm_congr hsc hb (by rw [← hsc]; exact hb) h₂,
+        shuffle_congr hsc hb h₂,
         Finset.sign_shufflePerm_map_succEmb (s₀ᶜ) hb₀ (by omega) _ _,
         ← mul_assoc, mul_comm (Equiv.Perm.sign (s₀.shufflePerm ha₀ hab₀)) ((-1) ^ b),
-        mul_assoc, ih a₀ b s₀ ha₀ hab₀ hb₀ (by omega), ← pow_add]
+        mul_assoc, ih a₀ b s₀ ha₀ hab₀, ← pow_add]
       congr 1
       ring
     · obtain ⟨b₀, rfl⟩ : ∃ b₀, b = b₀ + 1 :=
@@ -546,21 +542,22 @@ theorem sign_shufflePerm_mul_sign_compl : ∀ (n a b : ℕ) (s : Finset (Fin n))
       have hb₀ : s₀ᶜ.card = b₀ := Finset.card_compl_of_card_eq ha₀ hab₀
       have hsc : sᶜ = insert 0 ((s₀ᶜ).map (Fin.succEmb m)) := by
         rw [← hs, Finset.compl_map_succEmb]
-      rw [shufflePerm_congr hs.symm ha (by rw [hs]; exact ha) hab,
+      rw [shuffle_congr hs.symm ha hab,
         Finset.sign_shufflePerm_map_succEmb s₀ ha₀ hab₀ _ _,
-        shufflePerm_congr hsc hb (by rw [← hsc]; exact hb) h₂,
+        shuffle_congr hsc hb h₂,
         Finset.sign_shufflePerm_insert_zero_map_succEmb (s₀ᶜ) hb₀ (by omega) _ _,
-        mul_assoc, ih a b₀ s₀ ha₀ hab₀ hb₀ (by omega), ← pow_add]
+        mul_assoc, ih a b₀ s₀ ha₀ hab₀, ← pow_add]
       congr 1
       ring
 
 /-- The signs of an `(a, b)`-shuffle and of its complementary `(b, a)`-shuffle differ by the
 Koszul sign `(-1) ^ (a * b)`: peeling the index `0` swaps which block absorbs it. -/
 theorem sign_shufflePerm_compl (s : Finset (Fin (a + b))) (ha : s.card = a)
-    (hb : sᶜ.card = b) (h₂ : b + a = a + b) :
-    Equiv.Perm.sign (sᶜ.shufflePerm hb h₂) =
+    : Equiv.Perm.sign (sᶜ.shufflePerm (card_compl_of_card_eq ha rfl) (Nat.add_comm b a)) =
       (-1) ^ (a * b) * Equiv.Perm.sign (s.shufflePerm ha rfl) := by
-  have h := sign_shufflePerm_mul_sign_compl (a + b) a b s ha rfl hb h₂
+  have hb : sᶜ.card = b := card_compl_of_card_eq ha rfl
+  have h₂ := Nat.add_comm b a
+  have h := sign_shufflePerm_mul_sign_compl (a + b) a b s ha rfl
   calc Equiv.Perm.sign (sᶜ.shufflePerm hb h₂)
       = Equiv.Perm.sign (s.shufflePerm ha rfl) * Equiv.Perm.sign (s.shufflePerm ha rfl) *
           Equiv.Perm.sign (sᶜ.shufflePerm hb h₂) := by
@@ -1031,11 +1028,11 @@ theorem wedgeₗ_comm (f : M [⋀^Fin a]→ₗ[R] N₁) (g : M [⋀^Fin b]→ₗ
     (fun s _ => Subtype.ext (compl_compl s.1)) (fun t _ => Subtype.ext (compl_compl t.1))
     (fun s _ => ?_)
   dsimp only
-  rw [Finset.sign_shufflePerm_compl s.1 s.2 (Finset.card_compl_of_card_eq s.2 rfl)
-      (Nat.add_comm b a),
-    Finset.coe_orderEmbOfFin_congr (compl_compl s.1)
-      (Finset.card_compl_of_card_eq (Finset.card_compl_of_card_eq s.2 rfl) (Nat.add_comm b a))
-      s.2,
+  have henumerate {s t : Finset (Fin (a + b))} (h : s = t) (ht : t.card = a) :
+      ⇑(s.orderEmbOfFin (h.symm ▸ ht)) = ⇑(t.orderEmbOfFin ht) := by
+    subst t
+    rfl
+  rw [Finset.sign_shufflePerm_compl s.1 s.2, henumerate (compl_compl s.1) s.2,
     mul_smul, Units.smul_def ((-1 : ℤˣ) ^ (a * b)), Units.val_pow_eq_pow_val,
     Units.val_neg, Units.val_one, smul_smul ((-1 : ℤ) ^ (a * b)), ← pow_add,
     Even.neg_one_pow ⟨a * b, by ring⟩, one_smul]

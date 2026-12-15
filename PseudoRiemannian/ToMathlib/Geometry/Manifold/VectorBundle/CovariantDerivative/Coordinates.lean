@@ -10,6 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Tensor
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 
 /-!
@@ -56,8 +57,8 @@ bracket term appears.
 
 O'Neill states Proposition 3.13(1) and Lemma 3.38 for the Levi-Civita connection of a
 semi-Riemannian manifold; here they hold for every connection on every finite-rank bundle, with
-no metric or torsion condition. The unrestricted derivative and curvature formulas assume
-`[I.Boundaryless]` so the chart target is open. The pullback formulas use derivatives within
+no metric or torsion condition. The derivative formula uses boundarylessness of the manifold.
+The curvature formula uses a boundaryless model. The pullback formulas use derivatives within
 a set and need no such assumption.
 
 ## References
@@ -77,6 +78,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
   [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
   [FiberBundle F V] [VectorBundle ℝ F V]
+
+public section
+
+/-- On a boundaryless manifold every extended chart has open target. The assertion follows
+from chart independence of interior points, even for a model with corners. -/
+theorem BoundarylessManifold.isOpen_extChartAt_target {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {D : Type*} [NormedAddCommGroup D] [NormedSpace 𝕜 D]
+    {J : ModelWithCorners 𝕜 D H} [IsManifold J 1 M] [BoundarylessManifold J M] (p : M) :
+    IsOpen (extChartAt J p).target := by
+  refine isOpen_iff_mem_nhds.2 fun z hz ↦ mem_interior_iff_mem_nhds.mp ?_
+  have hx : (extChartAt J p).symm z ∈ (chartAt H p).source := by
+    simpa using (extChartAt J p).map_target hz
+  have he : extChartAt J p ((extChartAt J p).symm z) ∈ interior (extChartAt J p).target :=
+    (ModelWithCorners.isInteriorPoint_iff_of_mem_atlas (I := J) (n := 1) one_ne_zero
+      (chart_mem_atlas H p) hx).1 BoundarylessManifold.isInteriorPoint
+  rwa [(extChartAt J p).right_inv hz] at he
+
+end
 
 /-! ### Readouts in a chart -/
 
@@ -232,7 +251,7 @@ end
 
 public section
 
-variable [I.Boundaryless] (cov : CovariantDerivative I F V) {x₀ x : M}
+variable [BoundarylessManifold I M] (cov : CovariantDerivative I F V) {x₀ x : M}
 
 /-- The covariant derivative in coordinates (O'Neill, Proposition 3.13(1)): the readout of
 `∇_u σ` is the derivative of the readout of `σ`, as a function of the chart coordinate, along the
@@ -260,8 +279,8 @@ theorem continuousLinearMapAt_apply_eq_connectionCoeff (hx : x ∈ (chartAt H x�
       (φ x) := by
     have hsymm : MDiffAt φ.symm (φ x) :=
       ((contMDiffOn_extChartAt_symm (n := 1) x₀).contMDiffAt
-        ((isOpen_extChartAt_target x₀).mem_nhds (φ.map_source hxs))).mdifferentiableAt
-          one_ne_zero
+        ((BoundarylessManifold.isOpen_extChartAt_target (J := I) x₀).mem_nhds
+          (φ.map_source hxs))).mdifferentiableAt one_ne_zero
     have hr : MDiffAt (fun y ↦ eV.continuousLinearMapAt ℝ y (σ y)) (φ.symm (φ x)) := by
       rw [φ.left_inv hxs]
       exact eV.mdifferentiableAt_continuousLinearMapAt_section hxV hσ

@@ -29,7 +29,7 @@ choosing a measure on a stabilizer, which can be noncompact for null momentum.
 @[expose] public section
 
 open MeasureTheory Module Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace PseudoInnerProductSpace
 
@@ -170,7 +170,7 @@ theorem exists_pos_smul_massShellMeasure (hE : coindex E = 1) (ht : IsTimelike t
   obtain ⟨c, hc, he⟩ := exists_eq_smul_massShellMeasure hE ht horb hμ hi
   exact ⟨c, pos_iff_ne_zero.2 fun h ↦ hn (by simpa [h] using he), hc.lt_top, he⟩
 
-/-- **Characterization by support, finiteness on compact subsets of the orbit, and invariance.**
+/-- **Characterization by concentration, local finiteness on the orbit, and invariance.**
 This includes the zero measure and, in spacetime dimension at least three, mass zero. -/
 theorem exists_eq_smul_massShellMeasure_iff (hE : coindex E = 1) (ht : IsTimelike t)
     (horb : m ≠ 0 ∨ finrank ℝ E ≠ 2) :
@@ -192,6 +192,20 @@ theorem exists_eq_smul_massShellMeasure_iff (hE : coindex E = 1) (ht : IsTimelik
     have := sigmaFinite_of_ae_mem_massShell hs hf
     exact exists_eq_smul_massShellMeasure hE ht horb hs hi
 
+omit [T2Space E] in
+/-- The nonzero σ-finite case already determines the positive multiplier uniquely. -/
+theorem existsUnique_pos_smul_massShellMeasure (hE : coindex E = 1) (ht : IsTimelike t)
+    (horb : m ≠ 0 ∨ finrank ℝ E ≠ 2) [SigmaFinite μ] (hn : μ ≠ 0)
+    (hμ : ∀ᵐ p ∂μ, p ∈ massShell t m) (hi : ∀ L ∈ properOrthochronousGroup t, μ.map L = μ) :
+    ∃! c : ℝ≥0∞, 0 < c ∧ c < ∞ ∧ μ = c • massShellMeasure hE ht m := by
+  have := t2Space_of_pseudoInner ℝ E
+  have : NeZero μ := ⟨hn⟩
+  have := sigmaFinite_massShellMeasure hE ht m
+  have hν := (massShellMeasure_ne_zero_iff hE ht m).2 hμ.exists
+  obtain ⟨c, hc⟩ := exists_pos_smul_massShellMeasure hE ht horb hn hμ hi
+  exact ⟨c, hc, fun _ hd ↦ Measure.smul_left_injective_of_ne_zero hν
+    (hd.2.2.symm.trans hc.2.2)⟩
+
 /-- **Radon uniqueness with a unique normalization.** For a nonzero invariant Radon measure
 supported on a massive future sheet, the proportionality constant is positive and finite.
 The zero measure would force zero scale. -/
@@ -203,13 +217,189 @@ theorem existsUnique_pos_smul_massShellMeasure_of_regular (hE : coindex E = 1)
   have hμ : ∀ᵐ p ∂μ, p ∈ massShell t m :=
     Filter.mem_of_superset Measure.support_mem_ae_of_regular hs
   have := sigmaFinite_of_ae_mem_massShell hμ fun _ hK _ ↦ hK.measure_lt_top
-  obtain ⟨c, hc⟩ := exists_pos_smul_massShellMeasure hE ht (.inl hm) hn hμ hi
-  refine ⟨c, hc, fun d hd ↦ ?_⟩
-  have := sigmaFinite_massShellMeasure hE ht m
-  have : NeZero (massShellMeasure hE ht m) := ⟨massShellMeasure_ne_zero hE ht hm⟩
-  have he := hd.2.2.symm.trans hc.2.2
-  rw [← withDensity_const, ← withDensity_const] at he
-  exact ((withDensity_eq_iff_of_sigmaFinite measurable_const.aemeasurable
-    measurable_const.aemeasurable).1 he).exists.choose_spec
+  exact existsUnique_pos_smul_massShellMeasure hE ht (.inl hm) hn hμ hi
+
+section Rays
+
+variable {p q : E}
+
+/-- The ray of a future null vector, with the vertex removed by the shell condition. -/
+def futureNullRay (t p : E) : Set E := {z | z ∈ massShell t 0 ∧ SameRay ℝ p z}
+
+omit [MeasurableSpace E] [BorelSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
+  [T2Space E] in
+/-- Changing the nonzero representative preserves the ray. -/
+theorem futureNullRay_congr (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
+    (h : SameRay ℝ p q) : futureNullRay t p = futureNullRay t q := by
+  ext z
+  exact and_congr_right fun _ ↦
+    ⟨fun hz ↦ h.symm.trans hz fun e ↦ ((IsFutureCausal.of_mem_massShell hp).ne_zero e).elim,
+     fun hz ↦ h.trans hz fun e ↦ ((IsFutureCausal.of_mem_massShell hq).ne_zero e).elim⟩
+
+omit [MeasurableSpace E] [BorelSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
+  [T2Space E] in
+/-- Distinct rays have empty intersection, since neither contains zero. -/
+theorem disjoint_futureNullRay (h : ¬ SameRay ℝ p q) :
+    Disjoint (futureNullRay t p) (futureNullRay t q) :=
+  disjoint_left.2 fun _ hz hw ↦ h (hz.2.trans hw.2.symm fun e ↦
+    ((IsFutureCausal.of_mem_massShell hz.1).ne_zero e).elim)
+
+omit [T2Space E] in
+/-- A ray is the intersection of the shell with a closed hyperplane. -/
+theorem measurableSet_futureNullRay (hE : coindex E = 1) (ht : IsTimelike t)
+    (hp : p ∈ massShell t 0) : MeasurableSet (futureNullRay t p) := by
+  have := t2Space_of_pseudoInner ℝ E
+  have := finiteDimensional_of_coindex_eq_one hE
+  have he : futureNullRay t p = massShell t 0 ∩ {z | pseudoInner ℝ p z = 0} := by
+    ext z
+    exact and_congr_right fun hz ↦
+      sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hz
+  rw [he]
+  exact (measurableSet_massShell _ _).inter
+    (isClosed_eq (continuous_pseudoInner_right p) continuous_const).measurableSet
+
+omit [T2Space E] in
+/-- Each component carries nonzero reference measure. The complement of the other null
+hyperplane is an open neighborhood of the representative. -/
+theorem restrict_futureNullRay_ne_zero (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0) :
+    (massShellMeasure hE ht 0).restrict (futureNullRay t p) ≠ 0 := by
+  have := t2Space_of_pseudoInner ℝ E
+  obtain ⟨q, hq, hpq⟩ := exists_mem_massShell_zero_pseudoInner_ne_zero ht hp
+  have h := mt (sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hp hq).1 hpq
+  have hs : p ∈ (massShellMeasure hE ht 0).support := by
+    rw [support_massShellMeasure]
+    exact subset_closure hp
+  have hu := (Measure.mem_support_iff_forall _).1 hs {z | pseudoInner ℝ z q ≠ 0}
+    ((isOpen_ne_fun (continuous_pseudoInner_left q) continuous_const).mem_nhds hpq)
+  refine Measure.restrict_eq_zero.not.2 (hu.trans_le (measure_mono_ae ?_)).ne'
+  filter_upwards [ae_mem_massShell hE ht 0] with z hz hn
+  exact ⟨hz, (sameRay_or_sameRay_of_mem_massShell_zero hE ht hdim hp hq h hz).resolve_right
+    fun he ↦ hn ((sameRay_iff_pseudoInner_eq_zero_of_mem_massShell_zero hE ht hz hq).1
+      he.symm)⟩
+
+omit [T2Space E] in
+/-- On a Lorentz plane restriction to a null ray preserves invariance. -/
+theorem map_restrict_futureNullRay (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0)
+    (hμ : ∀ᵐ z ∂μ, z ∈ massShell t 0) {L : E ≃ₗ[ℝ] E}
+    (hL : L ∈ properOrthochronousGroup t) (hi : μ.map L = μ) :
+    (μ.restrict (futureNullRay t p)).map L = μ.restrict (futureNullRay t p) := by
+  have := t2Space_of_pseudoInner ℝ E
+  have := finiteDimensional_of_coindex_eq_one hE
+  have he : L ⁻¹' futureNullRay t p =ᵐ[μ] futureNullRay t p := by
+    filter_upwards [hμ] with z hz
+    have hw := mapsTo_massShell hE ht hL 0 hz
+    have hr := (exists_mem_properOrthochronousGroup_apply_eq_iff_sameRay hE ht hdim hz hw).1
+      ⟨L, hL, rfl⟩
+    exact ⟨fun h ↦ ⟨hz, h.2.trans hr.symm fun e ↦
+      ((IsFutureCausal.of_mem_massShell hw).ne_zero e).elim⟩, fun h ↦
+      ⟨hw, h.2.trans hr fun e ↦ ((IsFutureCausal.of_mem_massShell hz).ne_zero e).elim⟩⟩
+  have hl : Measurable L := L.continuous_of_finiteDimensional.measurable
+  rw [← Measure.restrict_congr_set he,
+    ← Measure.restrict_map hl
+      (measurableSet_futureNullRay hE ht hp), hi, Measure.restrict_congr_set he]
+
+omit [T2Space E] in
+/-- Every invariant measure on a Lorentz plane has a unique finite scale on each null ray.
+The coefficient may vanish even for a nonzero measure on the cone. -/
+theorem existsUnique_smul_restrict_futureNullRay (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0) [SigmaFinite μ]
+    (hμ : ∀ᵐ z ∂μ, z ∈ massShell t 0)
+    (hi : ∀ L ∈ properOrthochronousGroup t, μ.map L = μ) :
+    ∃! c : ℝ≥0, μ.restrict (futureNullRay t p) =
+      (c : ℝ≥0∞) • (massShellMeasure hE ht 0).restrict (futureNullRay t p) := by
+  have := t2Space_of_pseudoInner ℝ E
+  have := finiteDimensional_of_coindex_eq_one hE
+  have := sigmaFinite_massShellMeasure hE ht 0
+  have hm := measurableSet_futureNullRay hE ht hp
+  have hn := restrict_futureNullRay_ne_zero hE ht hdim hp
+  have : IsNormableSpace ℝ E := isNormableSpace_of_finiteDimensional
+  let := IsNormableSpace.toSeminormedAddCommGroup ℝ E
+  let := IsNormableSpace.toNormedSpace ℝ E
+  let : NormedAddCommGroup E := NormedAddCommGroup.ofSeparation fun x hx ↦
+    (Metric.inseparable_iff.2 (by rwa [dist_zero_right] : dist x 0 = 0)).eq
+  obtain ⟨c, hc, he⟩ := exists_eq_smul_of_properOrthochronousGroup
+    (s := futureNullRay t p) (μ := μ.restrict (futureNullRay t p)) hE ht hn
+    (fun _ hz _ hw ↦ exists_mem_properOrthochronousGroup_apply_eq_of_sameRay hE ht hz.1 hw.1
+      (hz.2.symm.trans hw.2 fun e ↦ ((IsFutureCausal.of_mem_massShell hp).ne_zero e).elim))
+    (ae_restrict_mem hm) (ae_restrict_mem hm)
+    (fun L hL ↦ map_restrict_futureNullRay hE ht hdim hp hμ hL (hi L hL))
+    (fun _ hL ↦ map_restrict_futureNullRay hE ht hdim hp (ae_mem_massShell hE ht 0) hL
+      (map_massShellMeasure hE ht hL 0))
+  rw [← ENNReal.coe_toNNReal hc] at he
+  exact ⟨c.toNNReal, he, fun _ hd ↦ ENNReal.coe_injective
+    (Measure.smul_left_injective_of_ne_zero hn (hd.symm.trans he))⟩
+
+omit [T2Space E] in
+/-- **Classification on the punctured null cone of a Lorentz plane.** The two coefficients
+are recovered by restricting back to the respective components. -/
+theorem existsUnique_smul_massShellMeasure_two_rays (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
+    (hpq : ¬ SameRay ℝ p q) [SigmaFinite μ] (hμ : ∀ᵐ z ∂μ, z ∈ massShell t 0)
+    (hi : ∀ L ∈ properOrthochronousGroup t, μ.map L = μ) :
+    ∃! c : ℝ≥0 × ℝ≥0, μ =
+      (c.1 : ℝ≥0∞) • (massShellMeasure hE ht 0).restrict (futureNullRay t p) +
+      (c.2 : ℝ≥0∞) • (massShellMeasure hE ht 0).restrict (futureNullRay t q) := by
+  have hd := disjoint_futureNullRay (t := t) hpq
+  have hm := measurableSet_futureNullRay hE ht hp
+  have hn := measurableSet_futureNullRay hE ht hq
+  have hu : ∀ᵐ z ∂μ, z ∈ futureNullRay t p ∪ futureNullRay t q := by
+    filter_upwards [hμ] with z hz
+    exact (sameRay_or_sameRay_of_mem_massShell_zero hE ht hdim hp hq hpq hz).imp
+      (fun h ↦ ⟨hz, h⟩) (fun h ↦ ⟨hz, h⟩)
+  obtain ⟨a, ha, ua⟩ := existsUnique_smul_restrict_futureNullRay hE ht hdim hp hμ hi
+  obtain ⟨b, hb, ub⟩ := existsUnique_smul_restrict_futureNullRay hE ht hdim hq hμ hi
+  refine ⟨(a, b), ?_, fun c hc ↦ Prod.ext (ua c.1 ?_) (ub c.2 ?_)⟩
+  · dsimp only
+    rw [← ha, ← hb, ← Measure.restrict_union hd hn, Measure.restrict_eq_self_of_ae_mem hu]
+  · rw [hc, Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul,
+      Measure.restrict_restrict_of_subset Subset.rfl, Measure.restrict_restrict hm,
+      disjoint_iff_inter_eq_empty.1 hd, Measure.restrict_empty, smul_zero, add_zero]
+  · rw [hc, Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul,
+      Measure.restrict_restrict hn, disjoint_iff_inter_eq_empty.1 hd.symm,
+      Measure.restrict_empty, smul_zero, zero_add, Measure.restrict_restrict_of_subset Subset.rfl]
+
+omit [T2Space E] in
+/-- The nonnegative quadrant parametrizes exactly the invariant measures on the two rays
+that are finite on compact subsets of the punctured shell. Either coefficient may vanish. -/
+theorem exists_smul_massShellMeasure_two_rays_iff (hE : coindex E = 1) (ht : IsTimelike t)
+    (hdim : finrank ℝ E = 2) (hp : p ∈ massShell t 0) (hq : q ∈ massShell t 0)
+    (hpq : ¬ SameRay ℝ p q) :
+    (∃ c : ℝ≥0 × ℝ≥0, μ =
+      (c.1 : ℝ≥0∞) • (massShellMeasure hE ht 0).restrict (futureNullRay t p) +
+      (c.2 : ℝ≥0∞) • (massShellMeasure hE ht 0).restrict (futureNullRay t q)) ↔
+      μ (massShell t 0)ᶜ = 0 ∧
+      (∀ K, IsCompact K → K ⊆ massShell t 0 → μ K < ∞) ∧
+      ∀ L ∈ properOrthochronousGroup t, μ.map L = μ := by
+  have := t2Space_of_pseudoInner ℝ E
+  have := finiteDimensional_of_coindex_eq_one hE
+  constructor
+  · rintro ⟨c, rfl⟩
+    have hle (s A : Set E) :
+        (massShellMeasure hE ht 0).restrict s A ≤ massShellMeasure hE ht 0 A :=
+      Measure.restrict_le_self A
+    have hz (s : Set E) : (massShellMeasure hE ht 0).restrict s (massShell t 0)ᶜ = 0 :=
+      nonpos_iff_eq_zero.mp ((hle s _).trans (ae_mem_massShell hE ht 0).le)
+    refine ⟨?_, fun K hK hs ↦ ?_, fun L hL ↦ ?_⟩
+    · rw [add_apply, smul_apply, smul_apply, hz, hz, smul_zero, smul_zero, add_zero]
+    · have hfin := massShellMeasure_lt_top_of_isCompact (m := 0) hE ht hK
+        (.inr fun hz ↦ (IsFutureCausal.of_mem_massShell (hs hz)).ne_zero rfl)
+      rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+      exact ENNReal.add_lt_top.mpr
+        ⟨ENNReal.mul_lt_top ENNReal.coe_lt_top ((hle _ _).trans_lt hfin),
+          ENNReal.mul_lt_top ENNReal.coe_lt_top ((hle _ _).trans_lt hfin)⟩
+    · have hl : Measurable L := L.continuous_of_finiteDimensional.measurable
+      have hi := map_massShellMeasure hE ht hL 0
+      have ha := ae_mem_massShell hE ht 0
+      rw [Measure.map_add _ _ hl, Measure.map_smul _ hl.aemeasurable,
+        Measure.map_smul _ hl.aemeasurable, map_restrict_futureNullRay hE ht hdim hp ha hL hi,
+        map_restrict_futureNullRay hE ht hdim hq ha hL hi]
+  · rintro ⟨ha, hf, hi⟩
+    have hm : ∀ᵐ z ∂μ, z ∈ massShell t 0 := ha
+    have := sigmaFinite_of_ae_mem_massShell hm hf
+    exact (existsUnique_smul_massShellMeasure_two_rays hE ht hdim hp hq hpq hm hi).exists
+
+end Rays
 
 end PseudoInnerProductSpace

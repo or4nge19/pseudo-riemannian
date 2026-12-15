@@ -96,13 +96,13 @@ theorem triangularTerm_apply (μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦
     ContinuousMultilinearMap.compContinuousLinearMap_apply,
     ContinuousMultilinearMap.mkPiAlgebra_apply]
 
-/-- Biorthogonality on a tuple: the product of the matching coordinates is one. -/
-theorem prod_coord_basis_eq_one (i : ι → β) : ∏ k, b.coord (i k) (b (i k)) = 1 := by
-  simp
-
-/-- Biorthogonality on two different tuples: some slot contributes a zero factor. -/
-theorem prod_coord_basis_eq_zero {i j : ι → β} (h : i ≠ j) :
-    ∏ k, b.coord (i k) (b (j k)) = 0 := by
+/-- The product of basis coordinates is the Kronecker delta on tuples. -/
+theorem prod_coord_basis [DecidableEq (ι → β)] (i j : ι → β) :
+    ∏ k, b.coord (i k) (b (j k)) = if i = j then 1 else 0 := by
+  split
+  · subst j
+    simp
+  rename_i h
   obtain ⟨k, hk⟩ : ∃ k, i k ≠ j k := by
     by_contra! hc
     exact h (funext hc)
@@ -277,25 +277,27 @@ theorem triangularTruncation_apply_basis_of_strictMono
     (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖)
     (μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G) {i : ι → β} (hi : StrictMono i) :
     b.triangularTruncation hC μ (⇑b ∘ i) = μ (⇑b ∘ i) := by
+  classical
   rw [triangularTruncation_apply, tsum_eq_single ⟨i, hi⟩ fun k hk ↦ ?_]
   · rw [triangularTerm_apply]
     simp only [Function.comp_apply]
-    rw [b.prod_coord_basis_eq_one, one_smul]
+    rw [b.prod_coord_basis, ite_eq_left rfl, one_smul]
   · rw [triangularTerm_apply]
     simp only [Function.comp_apply]
-    rw [b.prod_coord_basis_eq_zero fun h ↦ hk (Subtype.ext h), zero_smul]
+    rw [b.prod_coord_basis, ite_eq_right fun h ↦ hk (Subtype.ext h), zero_smul]
 
 /-- On any other basis tuple the truncation vanishes. -/
 theorem triangularTruncation_apply_basis_of_not_strictMono
     (hC : ∀ i y, ‖b.coord i y‖ * ‖b i‖ ≤ C * ‖y‖)
     (μ : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ F) G) {i : ι → β} (hi : ¬StrictMono i) :
     b.triangularTruncation hC μ (⇑b ∘ i) = 0 := by
+  classical
   rw [triangularTruncation_apply]
   refine (tsum_congr fun k ↦ ?_).trans tsum_zero
   have hk : (k : ι → β) ≠ i := fun h ↦ hi (h ▸ k.2)
   rw [triangularTerm_apply]
   simp only [Function.comp_apply]
-  rw [b.prod_coord_basis_eq_zero hk, zero_smul]
+  rw [b.prod_coord_basis, ite_eq_right hk, zero_smul]
 
 variable [DecidableEq ι]
 

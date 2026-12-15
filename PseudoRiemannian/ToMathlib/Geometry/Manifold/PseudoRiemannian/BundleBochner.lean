@@ -62,9 +62,19 @@ variable (B : Π y, V y →ₗ[ℝ] W y →ₗ[ℝ] ℝ)
     (E := fun y ↦ TangentSpace I y →L[ℝ] V y) y (cov s y)) x)
   (hdt : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] G)
     (E := fun y ↦ TangentSpace I y →L[ℝ] W y) y (cov' t y)) x)
-  (hp : CMDiffAt 2 (fun z ↦ B z (s z) (t z)) x)
 
-include hB hs ht hds hdt hp
+include hB hs ht hds hdt
+
+/-- The pairing rule gives a differentiable differential by testing it against a local frame.
+This is the regularity needed to evaluate a covariant Hessian. -/
+theorem mdifferentiableAt_mvfderiv_pairing :
+    MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
+      (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (mvfderiv I (fun z ↦ B z (s z) (t z)) y)) x := by
+  refine mdifferentiableAt_hom_section_of_apply (V₂ := Bundle.Trivial M ℝ) fun Y hY ↦ ?_
+  have hl := hB.self_of_nhds _ _ (hds.clm_bundle_apply hY) ht.self_of_nhds
+  have hr := hB.self_of_nhds _ _ hs.self_of_nhds (hdt.clm_bundle_apply hY)
+  refine (mdifferentiableAt_section I _).2 ((hl.1.add hr.1).congr_of_eventuallyEq ?_)
+  filter_upwards [hB, hs, ht] with y hy hsy hty using (hy s t hsy hty).2 _
 
 /-- The Hessian of a parallel pairing with both mixed terms, before contraction. -/
 theorem hessian_pairing (u v : TangentSpace I x) :
@@ -79,7 +89,11 @@ theorem hessian_pairing (u v : TangentSpace I x) :
   have hl := hB.self_of_nhds _ _ (hds.clm_bundle_apply hY) ht.self_of_nhds
   have hr := hB.self_of_nhds _ _ hs.self_of_nhds (hdt.clm_bundle_apply hY)
   have hc := (hB.self_of_nhds s t hs.self_of_nhds ht.self_of_nhds).2
-  rw [← extend_apply_self E v, D.hessian_trivial_apply hp hY, he.mvfderiv_eq,
+  have hd := mdifferentiableAt_mvfderiv_pairing cov cov' B hB hs ht hds hdt
+  have htr : (trivial I M ℝ) (fun z ↦ B z (s z) (t z)) =
+      mvfderiv I (fun z ↦ B z (s z) (t z)) := rfl
+  rw [← extend_apply_self E v,
+    D.hessian_apply (trivial I M ℝ) _ hd hY, trivial_apply, htr, he.mvfderiv_eq,
     mvfderiv_fun_add hl.1 hr.1, add_apply, hl.2, hr.2, hc,
     D.hessian_apply cov s hds hY, D.hessian_apply cov' t hdt hY,
     map_sub, LinearMap.sub_apply, map_sub]
@@ -99,7 +113,7 @@ theorem roughLaplacian_pairing :
       (D.hessian cov s x).toLinearMap₁₂.compr₂ ((B x).flip (t x)) +
         (D.hessian cov' t x).toLinearMap₁₂.compr₂ (B x (s x)) + A + A.flip := by
     ext u v
-    exact D.hessian_pairing cov cov' B hB hs ht hds hdt hp u v
+    exact D.hessian_pairing cov cov' B hB hs ht hds hdt u v
   rw [roughLaplacian_apply, h, map_add, map_add, map_add, metricContraction_flip,
     ← map_metricContraction, ← map_metricContraction,
     add_assoc _ _ (metricContraction A), ← two_mul]
@@ -117,7 +131,7 @@ theorem hessian_trivial_mul {f g : M → ℝ} (hf : CMDiffAt 2 f x) (hg : CMDiff
   refine D.hessian_pairing (trivial I M ℝ) (trivial I M ℝ)
     (fun _ ↦ LinearMap.mul ℝ ℝ) (s := f) (t := g) ?_ ?_ ?_
     ((contMDiffAt_trivial (n := 1) hf).mdifferentiableAt one_ne_zero)
-    ((contMDiffAt_trivial (n := 1) hg).mdifferentiableAt one_ne_zero) (hf.smul hg) u v
+    ((contMDiffAt_trivial (n := 1) hg).mdifferentiableAt one_ne_zero) u v
   · refine .of_forall fun y a b ha hb ↦ ?_
     have h₁ : MDifferentiableAt I 𝓘(ℝ) a y := (mdifferentiableAt_section I a).mp ha
     have h₂ : MDifferentiableAt I 𝓘(ℝ) b y := (mdifferentiableAt_section I b).mp hb
@@ -142,29 +156,25 @@ variable [T2Space M] [∀ y : M, PseudoInnerProductSpace ℝ (TangentSpace I y)]
 /-- A parallel section of the iterated Hom bundle gives the pairing rule for the rough
 Laplacian. The pairing may be degenerate and its arguments may live in different bundles. -/
 theorem roughLaplacian_pairing_of_parallel {B : Π y, V y →L[ℝ] W y →L[ℝ] ℝ}
-    (hB : CMDiffAt 2 (fun y ↦ TotalSpace.mk' (F →L[ℝ] G →L[ℝ] ℝ)
-      (E := fun y ↦ V y →L[ℝ] W y →L[ℝ] ℝ) y (B y)) x)
+    (hB : ∀ᶠ z in 𝓝 x, MDiffAt (fun y ↦ TotalSpace.mk' (F →L[ℝ] G →L[ℝ] ℝ)
+      (E := fun y ↦ V y →L[ℝ] W y →L[ℝ] ℝ) y (B y)) z)
     (hp : ∀ᶠ y in 𝓝 x, cov.homBundle (cov'.homBundle (trivial I M ℝ)) B y = 0)
     (hs : CMDiffAt 2 (T% s) x) (ht : CMDiffAt 2 (T% t) x) :
     D.roughLaplacian (trivial I M ℝ) (fun y ↦ B y (s y) (t y)) x =
       B x (D.roughLaplacian cov s x) (t x) + B x (s x) (D.roughLaplacian cov' t x) +
         2 * metricContraction
           ((B x).toLinearMap₁₂.compl₁₂ (cov s x).toLinearMap (cov' t x).toLinearMap) := by
-  have hb : ContMDiffAt I (I.prod 𝓘(ℝ)) 2 (fun z ↦ TotalSpace.mk' ℝ
-      (E := Bundle.Trivial M ℝ) z (B z (s z) (t z))) x :=
-    (hB.clm_bundle_apply hs).clm_bundle_apply ht
   refine D.roughLaplacian_pairing cov cov' (fun y ↦ (B y).toLinearMap₁₂) ?_
     (((contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hs).mono fun _ hy ↦
       hy.mdifferentiableAt two_ne_zero)
     (((contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp ht).mono fun _ hy ↦
       hy.mdifferentiableAt two_ne_zero)
     (cov.mdifferentiableAt_covariantDerivative hs)
-    (cov'.mdifferentiableAt_covariantDerivative ht) (contMDiffAt_totalSpace_iff.mp hb).2
+    (cov'.mdifferentiableAt_covariantDerivative ht)
   have (y : M) : ContinuousAdd (W y →L[ℝ] ℝ) := inferInstance
   have (y : M) : AddCommGroup (V y →L[ℝ] W y →L[ℝ] ℝ) := inferInstance
-  filter_upwards [hp, (contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hB] with y hpy hBy
+  filter_upwards [hp, hB] with y hpy hd
   intro a b ha hb
-  have hd := hBy.mdifferentiableAt two_ne_zero
   have hab : MDifferentiableAt I (I.prod 𝓘(ℝ)) (fun z ↦ TotalSpace.mk' ℝ
       (E := Bundle.Trivial M ℝ) z (B z (a z) (b z))) y :=
     (hd.clm_bundle_apply ha).clm_bundle_apply hb
@@ -190,21 +200,26 @@ theorem IsPseudoMetricCompatible.laplacian_pseudoInner (hm : cov.IsPseudoMetricC
     (hds : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] F)
       (E := fun y ↦ TangentSpace I y →L[ℝ] V y) y (cov s y)) x)
     (hdr : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] F)
-      (E := fun y ↦ TangentSpace I y →L[ℝ] V y) y (cov r y)) x)
-    (hp : CMDiffAt 2 (fun y ↦ pseudoInner ℝ (s y) (r y)) x) :
+      (E := fun y ↦ TangentSpace I y →L[ℝ] V y) y (cov r y)) x) :
     laplacian I (fun y ↦ pseudoInner ℝ (s y) (r y)) x =
       pseudoInner ℝ ((pseudoLeviCivitaConnection I M).roughLaplacian cov s x) (r x) +
         pseudoInner ℝ (s x) ((pseudoLeviCivitaConnection I M).roughLaplacian cov r x) +
         2 * metricContraction (metricForm.compl₁₂ (cov s x).toLinearMap (cov r x).toLinearMap) := by
-  rw [laplacian,
-    ← (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).roughLaplacian_trivial hp]
+  have hB : ∀ᶠ y in 𝓝 x, ∀ (a b : Π z, V z), MDiffAt (T% a) y → MDiffAt (T% b) y →
+      MDiffAt (fun z ↦ pseudoInner ℝ (a z) (b z)) y ∧
+        ∀ u : TangentSpace I y, mvfderiv I (fun z ↦ pseudoInner ℝ (a z) (b z)) y u =
+          pseudoInner ℝ (cov a y u) (b y) + pseudoInner ℝ (a y) (cov b y u) :=
+    .of_forall fun _ _ _ ha hb ↦ ⟨ha.pseudoInner_bundle hb,
+      fun u ↦ hm.mvfderiv_inner_eq (fun _ ↦ u) ha hb⟩
+  have hd := mdifferentiableAt_mvfderiv_pairing cov cov (fun _ ↦ metricForm) hB hs hr hds hdr
+  refine ((isPseudoMetricCompatible_pseudoLeviCivitaConnection I
+    ).roughLaplacian_trivial_of_mdiff hd).symm.trans ?_
   exact (pseudoLeviCivitaConnection I M).roughLaplacian_pairing cov cov (fun _ ↦ metricForm)
-    (.of_forall fun _ _ _ ha hb ↦ ⟨ha.pseudoInner_bundle hb,
-      fun u ↦ hm.mvfderiv_inner_eq (fun _ ↦ u) ha hb⟩) hs hr hds hdr hp
+    hB hs hr hds hdr
 
 /-- Bochner's identity for a section of a metric bundle. Neither metric needs to be positive. -/
 theorem IsPseudoMetricCompatible.bochner_section [T2Space M] [ContMDiffVectorBundle 2 F V I]
-    [IsContMDiffPseudoRiemannianBundle I 2 F V] [ContMDiffCovariantDerivative cov 1]
+    [ContMDiffCovariantDerivative cov 1]
     (hm : cov.IsPseudoMetricCompatible) (hs : CMDiffAt 2 (T% s) x) :
     2⁻¹ * laplacian I (fun y ↦ pseudoInner ℝ (s y) (s y)) x =
       pseudoInner ℝ ((pseudoLeviCivitaConnection I M).roughLaplacian cov s x) (s x) +
@@ -213,7 +228,7 @@ theorem IsPseudoMetricCompatible.bochner_section [T2Space M] [ContMDiffVectorBun
   have he : ∀ᶠ y in 𝓝 x, MDiffAt (T% s) y :=
     ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hs).mono fun _ hy ↦
       hy.mdifferentiableAt two_ne_zero
-  rw [hm.laplacian_pseudoInner he he hd hd (hs.pseudoInner_bundle hs),
+  rw [hm.laplacian_pseudoInner he he hd hd,
     real_pseudoInner_comm (s x)]
   ring
 

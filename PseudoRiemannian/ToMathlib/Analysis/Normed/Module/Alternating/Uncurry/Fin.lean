@@ -111,45 +111,6 @@ theorem alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip
   rw [ContinuousLinearMap.comp_add, alternatizeUncurryFin_add] at h
   exact eq_neg_of_add_eq_zero_right h
 
-/-- Differentiating the pullback of a covector wedged with a positive-degree form
-gives one term for each factor. -/
-theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_succ
-    (a : F →L[𝕜] 𝕜) (η : F [⋀^Fin (n + 1)]→L[𝕜] G) (g dg : E →L[𝕜] F) :
-    (alternatizeUncurryFin (a.smulRight η)).fderivCompContinuousLinearMap g dg =
-      alternatizeUncurryFin ((a ∘L dg).smulRight (η.compContinuousLinearMap g)) +
-        alternatizeUncurryFin ((a ∘L g).smulRight (η.fderivCompContinuousLinearMap g dg)) := by
-  have hθ (m : ℕ) (f : F [⋀^Fin (m + 1)]→L[𝕜] G) :
-      f.fderivCompContinuousLinearMap g dg =
-        alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
-    rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
-  set h : E →L[𝕜] E →L[𝕜] E [⋀^Fin n]→L[𝕜] G :=
-    ContinuousLinearMap.smulRightL 𝕜 E _ (a ∘L g) ∘L
-      (compContinuousLinearMapCLM g ∘L η.curryLeft ∘L dg) with hh
-  have hc : compContinuousLinearMapCLM g ∘L
-      (alternatizeUncurryFin (a.smulRight η)).curryLeft ∘L dg =
-      (a ∘L dg).smulRight (η.compContinuousLinearMap g) -
-        alternatizeUncurryFinCLM 𝕜 E G ∘L h := by
-    ext x : 1
-    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
-      curryLeft_alternatizeUncurryFin_smulRight, map_sub, map_smul,
-      compContinuousLinearMapCLM_apply, _root_.sub_apply,
-      ContinuousLinearMap.smulRight_apply, alternatizeUncurryFin_compContinuousLinearMap,
-      alternatizeUncurryFinCLM_apply, hh]
-    congr 1
-  have hflip : (a ∘L g).smulRight
-      (alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L η.curryLeft ∘L dg)) =
-      alternatizeUncurryFinCLM 𝕜 E G ∘L h.flip := by
-    ext y : 1
-    simp only [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_comp,
-      Function.comp_apply, alternatizeUncurryFinCLM_apply,
-      ← alternatizeUncurryFin_smul, hh]
-    rfl
-  have hsub (X Y : E →L[𝕜] E [⋀^Fin (n + 1)]→L[𝕜] G) :
-      alternatizeUncurryFin (X - Y) = alternatizeUncurryFin X - alternatizeUncurryFin Y :=
-    map_sub (alternatizeUncurryFinCLM 𝕜 E G) X Y
-  have hneg := alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip (𝕜 := 𝕜) (F := G) h
-  rw [hθ, hc, hsub, hθ, hflip, hneg, sub_eq_add_neg]
-
 /-- On a form of degree one the derivative of precomposition is precomposition by the increment:
 there is one slot, so the base map never enters. -/
 theorem fderivCompContinuousLinearMap_fin_one
@@ -173,20 +134,6 @@ theorem ofSubsingleton_symm_fderivCompContinuousLinearMap_id
   ext v
   rfl
 
-/-- The pullback of a zero-form is constant in the linear map, so only the covector
-contributes to the derivative. -/
-theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_fin_zero
-    (a : F →L[𝕜] 𝕜) (η : F [⋀^Fin 0]→L[𝕜] G) (g dg : E →L[𝕜] F) :
-    (alternatizeUncurryFin (a.smulRight η)).fderivCompContinuousLinearMap g dg =
-      alternatizeUncurryFin ((a ∘L dg).smulRight (η.compContinuousLinearMap g)) := by
-  ext v
-  simp only [fderivCompContinuousLinearMap_apply, alternatizeUncurryFin_apply,
-    Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
-    ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
-    Function.update_self, Fin.val_zero, pow_zero, one_smul,
-    ContinuousAlternatingMap.smul_apply, compContinuousLinearMap_apply]
-  exact congrArg (fun t : Fin 0 → F => a (dg (v 0)) • η t) (Subsingleton.elim _ _)
-
 /-- **Leibniz rule for the derivative of precomposition** across left exterior multiplication by
 a scalar linear form: `∂_g(a ∧ η)·dg = (a ∘ dg) ∧ g^*η + (a ∘ g) ∧ (∂_g η·dg)`, in every degree
 and for every base map `g`. At `g = .id 𝕜 E` this is the slot-sum derivation `θ_A` and the fibre
@@ -200,11 +147,48 @@ theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight
   | zero =>
     have h0 : η.fderivCompContinuousLinearMap g dg = 0 := by
       simp [fderivCompContinuousLinearMap_of_isEmpty]
-    rw [h0, ContinuousLinearMap.smulRight_zero,
-      show alternatizeUncurryFin (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) = 0 from
-        _root_.map_zero (alternatizeUncurryFinCLM 𝕜 E G), add_zero,
-      fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_fin_zero]
-  | succ m => exact fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_succ a η g dg
+    have hz : alternatizeUncurryFin (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) = 0 :=
+      _root_.map_zero (alternatizeUncurryFinCLM 𝕜 E G)
+    rw [h0, ContinuousLinearMap.smulRight_zero, hz, add_zero]
+    ext v
+    simp only [fderivCompContinuousLinearMap_apply, alternatizeUncurryFin_apply,
+      Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
+      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
+      Function.update_self, Fin.val_zero, pow_zero, one_smul,
+      ContinuousAlternatingMap.smul_apply, compContinuousLinearMap_apply]
+    exact congrArg (fun t : Fin 0 → F => a (dg (v 0)) • η t) (Subsingleton.elim _ _)
+  | succ n =>
+    have hθ (m : ℕ) (f : F [⋀^Fin (m + 1)]→L[𝕜] G) :
+        f.fderivCompContinuousLinearMap g dg =
+          alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
+      rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
+    set h : E →L[𝕜] E →L[𝕜] E [⋀^Fin n]→L[𝕜] G :=
+      ContinuousLinearMap.smulRightL 𝕜 E _ (a ∘L g) ∘L
+        (compContinuousLinearMapCLM g ∘L η.curryLeft ∘L dg) with hh
+    have hc : compContinuousLinearMapCLM g ∘L
+        (alternatizeUncurryFin (a.smulRight η)).curryLeft ∘L dg =
+        (a ∘L dg).smulRight (η.compContinuousLinearMap g) -
+          alternatizeUncurryFinCLM 𝕜 E G ∘L h := by
+      ext x : 1
+      simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
+        curryLeft_alternatizeUncurryFin_smulRight, map_sub, map_smul,
+        compContinuousLinearMapCLM_apply, _root_.sub_apply,
+        ContinuousLinearMap.smulRight_apply, alternatizeUncurryFin_compContinuousLinearMap,
+        alternatizeUncurryFinCLM_apply, hh]
+      congr 1
+    have hflip : (a ∘L g).smulRight
+        (alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L η.curryLeft ∘L dg)) =
+        alternatizeUncurryFinCLM 𝕜 E G ∘L h.flip := by
+      ext y : 1
+      simp only [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_comp,
+        Function.comp_apply, alternatizeUncurryFinCLM_apply,
+        ← alternatizeUncurryFin_smul, hh]
+      rfl
+    have hsub (X Y : E →L[𝕜] E [⋀^Fin (n + 1)]→L[𝕜] G) :
+        alternatizeUncurryFin (X - Y) = alternatizeUncurryFin X - alternatizeUncurryFin Y :=
+      map_sub (alternatizeUncurryFinCLM 𝕜 E G) X Y
+    have hneg := alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip (𝕜 := 𝕜) (F := G) h
+    rw [hθ, hc, hsub, hθ, hflip, hneg, sub_eq_add_neg]
 
 /-- Left exterior multiplication by a scalar one-form is additive in the one-form. -/
 theorem alternatizeUncurryFin_smulRight_add_left (p q : E [⋀^Fin 1]→L[𝕜] 𝕜)
@@ -252,64 +236,6 @@ theorem curryLeft_alternatizeUncurryFin_flipLinear (A : E →L[𝕜] V)
   rw [curryLeft_alternatizeUncurryFin]
   rfl
 
-/-- The product rule for the pullback of a linear map paired with a positive-degree
-operator-valued form. -/
-theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_succ
-    (A : F →L[𝕜] V) (c : F [⋀^Fin (n + 1)]→L[𝕜] (V →L[𝕜] G)) (g dg : E →L[𝕜] F) :
-    (alternatizeUncurryFin (flipLinear c ∘L A)).fderivCompContinuousLinearMap g dg =
-      alternatizeUncurryFin (flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg)) +
-        alternatizeUncurryFin
-          (flipLinear (c.fderivCompContinuousLinearMap g dg) ∘L (A ∘L g)) := by
-  have hθG (f : F [⋀^Fin (n + 1 + 1)]→L[𝕜] G) :
-      f.fderivCompContinuousLinearMap g dg =
-        alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
-    rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
-  have hθV (f : F [⋀^Fin (n + 1)]→L[𝕜] (V →L[𝕜] G)) :
-      f.fderivCompContinuousLinearMap g dg =
-        alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
-    rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
-  set k : E →L[𝕜] E [⋀^Fin n]→L[𝕜] (V →L[𝕜] G) :=
-    compContinuousLinearMapCLM g ∘L c.curryLeft ∘L dg with hk
-  set h : E →L[𝕜] E →L[𝕜] E [⋀^Fin n]→L[𝕜] G :=
-    (ContinuousLinearMap.compL 𝕜 E V (E [⋀^Fin n]→L[𝕜] G)).flip (A ∘L g) ∘L
-      (ContinuousAlternatingMap.isBoundedLinearMap_flipLinear 𝕜 E V G
-        (Fin n)).toContinuousLinearMap ∘L k with hh
-  have hc : compContinuousLinearMapCLM g ∘L
-      (alternatizeUncurryFin (flipLinear c ∘L A)).curryLeft ∘L dg =
-      flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg) -
-        alternatizeUncurryFinCLM 𝕜 E G ∘L h := by
-    ext x : 1
-    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
-      curryLeft_alternatizeUncurryFin_flipLinear, map_sub,
-      compContinuousLinearMapCLM_apply, _root_.sub_apply,
-      alternatizeUncurryFin_compContinuousLinearMap,
-      alternatizeUncurryFinCLM_apply, hh, hk]
-    rfl
-  have hflip : flipLinear (c.fderivCompContinuousLinearMap g dg) ∘L (A ∘L g) =
-      alternatizeUncurryFinCLM 𝕜 E G ∘L h.flip := by
-    ext x : 1
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, hθV c,
-      flipLinear_alternatizeUncurryFin]
-    rfl
-  have hsub (X Y : E →L[𝕜] E [⋀^Fin (n + 1)]→L[𝕜] G) :
-      alternatizeUncurryFin (X - Y) = alternatizeUncurryFin X - alternatizeUncurryFin Y :=
-    map_sub (alternatizeUncurryFinCLM 𝕜 E G) X Y
-  have hneg := alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip (𝕜 := 𝕜) (F := G) h
-  rw [hθG _, hc, hsub, hflip, hneg, sub_eq_add_neg]
-
-/-- For an operator-valued zero-form the derivative acts only on the linear factor. -/
-theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_fin_zero
-    (A : F →L[𝕜] V) (c : F [⋀^Fin 0]→L[𝕜] (V →L[𝕜] G)) (g dg : E →L[𝕜] F) :
-    (alternatizeUncurryFin (flipLinear c ∘L A)).fderivCompContinuousLinearMap g dg =
-      alternatizeUncurryFin (flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg)) := by
-  ext v
-  simp only [fderivCompContinuousLinearMap_apply, alternatizeUncurryFin_apply,
-    Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
-    ContinuousLinearMap.coe_comp, Function.comp_apply, Function.update_self,
-    Fin.val_zero, pow_zero, one_smul, flipLinear_apply_apply,
-    compContinuousLinearMap_apply]
-  exact congrArg (fun t : Fin 0 → F => c t (A (dg (v 0)))) (Subsingleton.elim _ _)
-
 /-- **Leibniz rule for the derivative of precomposition across `A ∧ ·`**, for a vector-valued
 one-form `A` and an arbitrary coefficient pairing: `∂_g(A ∧ c)·dg = (A ∘ dg) ∧ g^*c +
 (A ∘ g) ∧ (∂_g c·dg)`, in every degree and for every base map `g`. At `g = .id 𝕜 E` this is the
@@ -325,14 +251,56 @@ theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear (A : F �
   | zero =>
     have h0 : c.fderivCompContinuousLinearMap g dg = 0 := by
       simp [fderivCompContinuousLinearMap_of_isEmpty]
-    rw [h0, show flipLinear (0 : E [⋀^Fin 0]→L[𝕜] (V →L[𝕜] G)) ∘L (A ∘L g) =
-        (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) from
-      ContinuousLinearMap.ext fun _ => ext fun _ => rfl,
-      show alternatizeUncurryFin (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) = 0 from
-        _root_.map_zero (alternatizeUncurryFinCLM 𝕜 E G), add_zero,
-      fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_fin_zero]
-  | succ m =>
-    exact fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_succ A c g dg
+    have hf : flipLinear (0 : E [⋀^Fin 0]→L[𝕜] (V →L[𝕜] G)) ∘L (A ∘L g) =
+        (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) :=
+      ContinuousLinearMap.ext fun _ => ext fun _ => rfl
+    have hz : alternatizeUncurryFin (0 : E →L[𝕜] E [⋀^Fin 0]→L[𝕜] G) = 0 :=
+      _root_.map_zero (alternatizeUncurryFinCLM 𝕜 E G)
+    rw [h0, hf, hz, add_zero]
+    ext v
+    simp only [fderivCompContinuousLinearMap_apply, alternatizeUncurryFin_apply,
+      Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
+      ContinuousLinearMap.coe_comp, Function.comp_apply, Function.update_self,
+      Fin.val_zero, pow_zero, one_smul, flipLinear_apply_apply,
+      compContinuousLinearMap_apply]
+    exact congrArg (fun t : Fin 0 → F => c t (A (dg (v 0)))) (Subsingleton.elim _ _)
+  | succ n =>
+    have hθG (f : F [⋀^Fin (n + 1 + 1)]→L[𝕜] G) :
+        f.fderivCompContinuousLinearMap g dg =
+          alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
+      rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
+    have hθV (f : F [⋀^Fin (n + 1)]→L[𝕜] (V →L[𝕜] G)) :
+        f.fderivCompContinuousLinearMap g dg =
+          alternatizeUncurryFin (compContinuousLinearMapCLM g ∘L f.curryLeft ∘L dg) := by
+      rw [fderivCompContinuousLinearMap_eq_alternatizeUncurryFin]; rfl
+    set k : E →L[𝕜] E [⋀^Fin n]→L[𝕜] (V →L[𝕜] G) :=
+      compContinuousLinearMapCLM g ∘L c.curryLeft ∘L dg with hk
+    set h : E →L[𝕜] E →L[𝕜] E [⋀^Fin n]→L[𝕜] G :=
+      (ContinuousLinearMap.compL 𝕜 E V (E [⋀^Fin n]→L[𝕜] G)).flip (A ∘L g) ∘L
+        (ContinuousAlternatingMap.isBoundedLinearMap_flipLinear 𝕜 E V G
+          (Fin n)).toContinuousLinearMap ∘L k with hh
+    have hc : compContinuousLinearMapCLM g ∘L
+        (alternatizeUncurryFin (flipLinear c ∘L A)).curryLeft ∘L dg =
+        flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg) -
+          alternatizeUncurryFinCLM 𝕜 E G ∘L h := by
+      ext x : 1
+      simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
+        curryLeft_alternatizeUncurryFin_flipLinear, map_sub,
+        compContinuousLinearMapCLM_apply, _root_.sub_apply,
+        alternatizeUncurryFin_compContinuousLinearMap,
+        alternatizeUncurryFinCLM_apply, hh, hk]
+      rfl
+    have hflip : flipLinear (c.fderivCompContinuousLinearMap g dg) ∘L (A ∘L g) =
+        alternatizeUncurryFinCLM 𝕜 E G ∘L h.flip := by
+      ext x : 1
+      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, hθV c,
+        flipLinear_alternatizeUncurryFin]
+      rfl
+    have hsub (X Y : E →L[𝕜] E [⋀^Fin (n + 1)]→L[𝕜] G) :
+        alternatizeUncurryFin (X - Y) = alternatizeUncurryFin X - alternatizeUncurryFin Y :=
+      map_sub (alternatizeUncurryFinCLM 𝕜 E G) X Y
+    have hneg := alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip (𝕜 := 𝕜) (F := G) h
+    rw [hθG _, hc, hsub, hflip, hneg, sub_eq_add_neg]
 
 end OneFormWedge
 

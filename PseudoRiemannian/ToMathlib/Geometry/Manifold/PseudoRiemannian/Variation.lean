@@ -153,6 +153,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "TB% " h => fun y ↦ TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ)
   (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) y (h y)
 
+section Linearization
+
+variable [T2Space M] [ContMDiffVectorBundle 2 E (TangentSpace I : M → Type _) I]
+  [ContMDiffCovariantDerivative cov 1] {x : M}
+
+variable (cov) in
+/-- Linearization of scalar curvature in the metric direction `h`.
+The derivative theorem below identifies this expression along metric variations. -/
+@[expose] noncomputable def linearizedScalarCurvature
+    (h : Π y : M, TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) (x : M) : ℝ :=
+  -metricInner (h x) (cov.ricci x) +
+    (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
+      cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)
+
+/-- In the Levi-Civita case the trace term uses the intrinsic Laplacian.
+Differentiability of the trace gradient is used to compare connections. -/
+theorem IsPseudoLeviCivitaConnection.linearizedScalarCurvature_eq
+    (hcov : cov.IsPseudoLeviCivitaConnection)
+    (ht : MDiffAt (T% (gradient I (fun y ↦ metricTrace (h y)))) x) :
+    cov.linearizedScalarCurvature h x = -metricInner (h x) (cov.ricci x) +
+      (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
+        PseudoRiemannian.laplacian I (fun y ↦ metricTrace (h y)) x) := by
+  rw [linearizedScalarCurvature, hcov.divergence_gradient_eq_laplacian ht]
+
+end Linearization
+
 omit [IsManifold I 2 M] [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
   [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)] in
 /-- The metric, read as the field of real bilinear maps `♭`, is the field `pseudoInnerSL`. -/
@@ -1078,9 +1104,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
         (((((PseudoInnerProductSpace.sharpEquiv (TangentSpace I x)).symm :
           TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) + s • h x).inverse) ∘L
             (covs s).ricci x).toLinearMap)
-      (-metricInner (h x) (cov.ricci x) +
-        (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) 0 := by
+      (cov.linearizedScalarCurvature h x) 0 := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   -- At `s = 0` the curvature is that of `∇`.
   have hD0 := (hcov.eventually_difference_eq_smul (hh.self_of_nhds.mdifferentiableAt (by norm_num))
@@ -1377,9 +1401,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul
         TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) :
     HasDerivAt (fun s ↦ letI := (gs s).toPseudoInnerProductSpace
         (pseudoLeviCivitaConnection I M).scalarCurvature x)
-      (-metricInner (h x) (cov.ricci x) +
-        (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) 0 := by
+      (cov.linearizedScalarCurvature h x) 0 := by
   refine (hcov.hasDerivAt_scalarCurvature hh (eventually_symm_of_eventually_add_smul hgs)
     (eventually_torsion_eq_zero_and_homBundle_add_smul_eq_zero
       (covs := fun s ↦ letI := (gs s).toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M)

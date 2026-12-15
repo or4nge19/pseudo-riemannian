@@ -650,7 +650,7 @@ theorem isSolutionOn_zero_iff_existsUnique_comp
   have hEq : EqOn φ (ψ ∘ Ψ) V := fun x hx ↦ (congrArg φ (Ψ.left_inv (hV hx))).symm
   have hW : IsOpen (Ψ '' V) := Ψ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hVo hV
   have hW' : IsPreconnected (Ψ '' V) := hV'.image _ (Ψ.contMDiffOn.continuousOn.mono hV)
-  rw [isSolutionOn_congr hcov.isPseudoMetricCompatible hVo hEq,
+  rw [isSolutionOn_congr (cov := cov) hVo hEq,
     isSolutionOn_zero_comp_iff hcov hcovS hn hΨ hV,
     isSolutionOn_zero_iff_existsUnique_dS2 hcovS hW hW' (hne.image _)]
   simp only [forall_mem_image]

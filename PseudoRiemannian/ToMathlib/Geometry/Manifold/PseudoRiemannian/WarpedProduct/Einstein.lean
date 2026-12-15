@@ -99,6 +99,57 @@ end
 
 end Ext
 
+section Reduction
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [T2Space B] [IsManifold IB 2 B]
+  [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
+  [∀ b : B, PseudoInnerProductSpace ℝ (TangentSpace IB b)]
+  [IsContMDiffPseudoRiemannianBundle IB 1 EB (TangentSpace IB : B → Type _)]
+  {covB : CovariantDerivative IB EB (TangentSpace IB : B → Type _)}
+  [ContMDiffCovariantDerivative covB 1]
+
+public section
+
+variable (covB) in
+/-- The reduced vacuum equations on a two-dimensional base with Einstein fibre.
+Here `d` is the fibre dimension and `lam` its Einstein constant. -/
+@[expose] def IsReducedEinsteinAt (d : ℕ) (lam Λ : ℝ) (f : B → ℝ) (y : B) : Prop :=
+  (covB.hessian (trivial IB B ℝ) f y :
+      TangentSpace IB y →L[ℝ] TangentSpace IB y →L[ℝ] ℝ) =
+    (laplacian IB f y / 2) • PseudoInnerProductSpace.pseudoInnerSL ∧
+  laplacian IB f y = (lam - (d - 1) *
+      pseudoInner ℝ (gradient IB f y) (gradient IB f y)) / f y -
+    2 * Λ * f y / d ∧
+  (2 - d) * lam / (2 * f y ^ 2) +
+      (d - 1) * laplacian IB f y / f y +
+      (d - 1) * (d - 2) *
+        pseudoInner ℝ (gradient IB f y) (gradient IB f y) / (2 * f y ^ 2) -
+      covB.scalarCurvature y / 2 + Λ = 0
+
+variable {d : ℕ} {lam Λ : ℝ} {f : B → ℝ} {y : B}
+
+/-- The trace-free horizontal equation. -/
+theorem IsReducedEinsteinAt.hessian_eq (h : IsReducedEinsteinAt covB d lam Λ f y) :
+    covB.hessian (trivial IB B ℝ) f y =
+      (laplacian IB f y / 2) • PseudoInnerProductSpace.pseudoInnerSL := h.1
+
+/-- The horizontal trace equation determines the intrinsic Laplacian of the warp. -/
+theorem IsReducedEinsteinAt.laplacian_eq (h : IsReducedEinsteinAt covB d lam Λ f y) :
+    laplacian IB f y = (lam - (d - 1) * pseudoInner ℝ (gradient IB f y) (gradient IB f y)) /
+      f y - 2 * Λ * f y / d := h.2.1
+
+/-- The vertical equation, including the scalar curvature of the base. -/
+theorem IsReducedEinsteinAt.fiber_eq (h : IsReducedEinsteinAt covB d lam Λ f y) :
+    (2 - (d : ℝ)) * lam / (2 * f y ^ 2) + (d - 1) * laplacian IB f y / f y +
+      (d - 1) * (d - 2) * pseudoInner ℝ (gradient IB f y) (gradient IB f y) / (2 * f y ^ 2) -
+      covB.scalarCurvature y / 2 + Λ = 0 := h.2.2
+
+end
+
+end Reduction
+
 end PseudoRiemannian
 
 namespace PseudoRiemannian.IsWarpedProduct
@@ -421,17 +472,8 @@ are instances, `IsWarpedProduct.satisfiesEinstein_of_tangherlini`. -/
 theorem einsteinTensor_add_smul_eq_zero_iff_of_finrank_eq_two (hf : CMDiffAt 2 f x.1) (Λ : ℝ) :
     cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
         TangentSpace (IB.prod IF) x →L[ℝ] TangentSpace (IB.prod IF) x →L[ℝ] ℝ) = 0 ↔
-      (covB.hessian (trivial IB B ℝ) f x.1 :
-          TangentSpace IB x.1 →L[ℝ] TangentSpace IB x.1 →L[ℝ] ℝ) =
-        (laplacian IB f x.1 / 2) • PseudoInnerProductSpace.pseudoInnerSL ∧
-      laplacian IB f x.1 = (lam - (finrank ℝ EF - 1) *
-          pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)) / f x.1 -
-        2 * Λ * f x.1 / finrank ℝ EF ∧
-      (2 - finrank ℝ EF) * lam / (2 * f x.1 ^ 2) +
-          (finrank ℝ EF - 1) * laplacian IB f x.1 / f x.1 +
-          (finrank ℝ EF - 1) * (finrank ℝ EF - 2) *
-            pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / (2 * f x.1 ^ 2) -
-          covB.scalarCurvature x.1 / 2 + Λ = 0 := by
+      IsReducedEinsteinAt covB (finrank ℝ EF) lam Λ f x.1 := by
+  unfold IsReducedEinsteinAt
   have hf0 := hW.ne_zero x.1
   have hd : (finrank ℝ EF : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
   have hRicB := hcovB.isPseudoMetricCompatible.ricci_eq_smul_of_finrank_eq_two hB x.1

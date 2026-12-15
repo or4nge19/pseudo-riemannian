@@ -12,7 +12,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Dive
 # Integrated Bochner identity
 
 The difference between the Hessian and Laplacian squares, corrected by Ricci, is a divergence.
-Compact support of the gradient suffices for integrability and vanishing of the integral with
+Compact support of the flux suffices for integrability and vanishing of the integral with
 respect to the metric volume density. The argument works without orientation in every signature.
 -/
 
@@ -57,38 +57,97 @@ theorem bochner_divergence {x : M} (hf : CMDiffAt 3 f x) :
     smul_eq_mul, (D).divergence_smul hdf hdl, ← inner_gradient_right, hdiv, hdiv, bochner hf]
   ring
 
-/-- The integrated Bochner formula for a function whose gradient vanishes off a compact set.
-The density is integrable, including on noncompact manifolds. -/
-theorem densityIntegral_bochner [I.Boundaryless] [MeasurableSpace E] [BorelSpace E]
-    {k : ℕ} [Fact (finrank ℝ E = k + 1)] {K : Set M} (hK : IsCompact K)
+variable (I) in
+/-- The flux in the integrated Bochner identity. -/
+@[expose] noncomputable def bochnerFlux (f : M → ℝ) : Π x : M, TangentSpace I x :=
+  (2 : ℝ)⁻¹ • gradient I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) -
+    laplacian I f • gradient I f
+
+omit [T2Space M] in
+/-- Pointwise evaluation of the flux. -/
+theorem bochnerFlux_apply (x : M) :
+    bochnerFlux I f x =
+      (2 : ℝ)⁻¹ • gradient I (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) x -
+        laplacian I f x • gradient I f x := rfl
+
+omit [T2Space M] in
+/-- Vanishing of the gradient off a closed set implies vanishing of the flux there. -/
+theorem bochnerFlux_eq_zero_of_isClosed {K : Set M} (hK : IsClosed K)
+    (hg : ∀ x ∉ K, gradient I f x = 0) {x : M} (hx : x ∉ K) : bochnerFlux I f x = 0 := by
+  have hq : ∀ y ∉ K, pseudoInner ℝ (gradient I f y) (gradient I f y) = 0 :=
+    fun y hy ↦ by rw [hg y hy, pseudoInner_zero_left]
+  rw [bochnerFlux_apply, gradient_eq_zero_of_isClosed hK hq hx, hg x hx, smul_zero, smul_zero,
+    sub_zero]
+
+omit [T2Space M] in
+/-- Three derivatives of the scalar give a continuously differentiable flux. -/
+theorem contMDiff_bochnerFlux (hf : ContMDiff I 𝓘(ℝ) 3 f) :
+    CMDiff 1 (T% (bochnerFlux I f)) := by
+  have hq : ContMDiff I 𝓘(ℝ) 2 (fun y ↦ pseudoInner ℝ (gradient I f y) (gradient I f y)) :=
+    fun x ↦ ((hf x).gradient (n := 2)).inner_tangentSpace ((hf x).gradient (n := 2))
+  have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
+    norm_num
+    infer_instance
+  have hl : ContMDiff I 𝓘(ℝ) 1 (laplacian I f) := (D).contMDiff_divergence_gradient hf
+  exact fun x ↦ ((hq x).gradient (n := 1)).const_smul_section.sub_section
+    ((hl x).smul_section (((hf x).of_le (by norm_num)).gradient (n := 1)))
+
+variable (I) in
+/-- The signed Bochner density, evaluated on `n` tangent vectors. -/
+@[expose] noncomputable def bochnerDensity (n : ℕ) (f : M → ℝ) (x : M) :
+    Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) :=
+  (metricNormSq ((D).hessian (trivial I M ℝ) f x) +
+    (D).ricci x (gradient I f x) (gradient I f x) - laplacian I f x ^ 2) •
+      Manifold.volumeDensity I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x
+
+/-- The density is the divergence of its flux times metric volume. -/
+theorem bochnerDensity_eq_divergence (n : ℕ) {x : M} (hf : CMDiffAt 3 f x) :
+    bochnerDensity I n f x = (D).divergence (bochnerFlux I f) x •
+      Manifold.volumeDensity I (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x := by
+  rw [bochnerDensity, bochner_divergence hf]
+  rfl
+
+/-- The density vanishes off every closed set outside which the flux vanishes. -/
+theorem bochnerDensity_eq_zero_of_isClosed (n : ℕ) {K : Set M} (hK : IsClosed K)
+    (hg : ∀ x ∉ K, bochnerFlux I f x = 0) {x : M} (hx : x ∉ K) (hf : CMDiffAt 3 f x) :
+    bochnerDensity I n f x = 0 := by
+  rw [bochnerDensity_eq_divergence n hf, (D).divergence_eq_zero_of_isClosed hK hg hx]
+  ext b
+  simp
+
+variable [MeasurableSpace E] [BorelSpace E] {k : ℕ} [Fact (finrank ℝ E = k + 1)] {K : Set M}
+
+/-- Integrability of the Bochner density also holds on manifolds with boundary. -/
+theorem densityIntegrable_bochner (hK : IsCompact K) (hf : ContMDiff I 𝓘(ℝ) 3 f)
+    (hg : ∀ x ∉ K, bochnerFlux I f x = 0) :
+    Manifold.DensityIntegrable I (bochnerDensity I (k + 1) f) := by
+  unfold bochnerDensity
+  simp_rw [fun x ↦ bochner_divergence (hf x)]
+  exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).densityIntegrable_divergence_mul_volumeDensity hK hg fun x _ ↦ contMDiff_bochnerFlux hf x
+
+variable [BoundarylessManifold I M]
+
+/-- The integrated identity needs support control only for the flux. -/
+theorem densityIntegral_bochner_of_flux (hK : IsCompact K) (hf : ContMDiff I 𝓘(ℝ) 3 f)
+    (hg : ∀ x ∉ K, bochnerFlux I f x = 0) :
+    Manifold.densityIntegral I (bochnerDensity I (k + 1) f) = 0 := by
+  unfold bochnerDensity
+  simp_rw [fun x ↦ bochner_divergence (hf x)]
+  exact (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).densityIntegral_divergence_mul_volumeDensity_eq_zero hK hg
+      fun x _ ↦ contMDiff_bochnerFlux hf x
+
+/-- Integrated Bochner for a function whose gradient vanishes off a compact set. -/
+theorem densityIntegral_bochner (hK : IsCompact K)
     (hf : ContMDiff I 𝓘(ℝ) 3 f) (hg : ∀ x ∉ K, gradient I f x = 0) :
     let ρ := fun x ↦ (metricNormSq ((D).hessian (trivial I M ℝ) f x) +
       (D).ricci x (gradient I f x) (gradient I f x) - laplacian I f x ^ 2) •
         Manifold.volumeDensity (n := k + 1) I
           (fun y ↦ pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x
-    Manifold.DensityIntegrable I ρ ∧ Manifold.densityIntegral I ρ = 0 := by
-  let q := fun x ↦ pseudoInner ℝ (gradient I f x) (gradient I f x)
-  let X := (2 : ℝ)⁻¹ • gradient I q - laplacian I f • gradient I f
-  have hq : ContMDiff I 𝓘(ℝ) 2 q := fun x ↦
-    ((hf x).gradient (n := 2)).inner_tangentSpace ((hf x).gradient (n := 2))
-  have : IsContMDiffPseudoRiemannianBundle I (1 + 1) E (TangentSpace I : M → Type _) := by
-    norm_num
-    infer_instance
-  have hl : ContMDiff I 𝓘(ℝ) 1 (laplacian I f) := (D).contMDiff_divergence_gradient hf
-  have hx : ∀ x ∉ K, X x = 0 := by
-    have hqK : ∀ x ∉ K, q x = 0 := fun x h ↦ by
-      dsimp only [q]
-      rw [hg x h, pseudoInner_zero_left]
-    intro x h
-    simp only [X, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply', hg x h,
-      gradient_eq_zero_of_isClosed hK.isClosed hqK h, smul_zero, sub_zero]
-  have hX : ∀ x ∈ K, CMDiffAt 1 (T% X) x := fun x _ ↦
-    ((hq x).gradient (n := 1)).const_smul_section.sub_section
-      ((hl x).smul_section (((hf x).of_le (by norm_num)).gradient (n := 1)))
-  dsimp only
-  simp_rw [fun x ↦ bochner_divergence (hf x)]
-  have hc := isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection (M := M) I
-  exact ⟨hc.densityIntegrable_divergence_mul_volumeDensity (k := k) hK hx hX,
-    hc.densityIntegral_divergence_mul_volumeDensity_eq_zero (k := k) hK hx hX⟩
+    Manifold.DensityIntegrable I ρ ∧ Manifold.densityIntegral I ρ = 0 :=
+  have hX : ∀ x ∉ K, bochnerFlux I f x = 0 :=
+    fun _ hx ↦ bochnerFlux_eq_zero_of_isClosed hK.isClosed hg hx
+  ⟨densityIntegrable_bochner hK hf hX, densityIntegral_bochner_of_flux hK hf hX⟩
 
 end PseudoRiemannian

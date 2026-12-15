@@ -805,15 +805,15 @@ theorem metricNormSq_nonneg (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner ℝ v
   metricNormSq_nonneg_of_index_eq_zero_or_coindex_eq_zero
     (Or.inl (index_eq_zero_of_posDef fun v hv ↦ by simpa using hpos v hv)) h
 
-/-- In a positive definite metric a bilinear form of zero square vanishes: every term of the
-orthogonal sum `metricNormSq_eq_sum_of_inner_eq_zero` vanishes, so `h` kills a basis. -/
-theorem metricNormSq_eq_zero_iff (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner ℝ v v)
+/-- The metric square detects vanishing in either definite signature, with no symmetry
+assumption on the form. Both diagonal factors have the same strict sign. -/
+theorem metricNormSq_eq_zero_iff_of_definite (hd : index V = 0 ∨ coindex V = 0)
     {h : V →L[ℝ] V →L[ℝ] ℝ} : metricNormSq h = 0 ↔ h = 0 := by
   refine ⟨fun h0 ↦ ?_, fun h0 ↦ by rw [h0, metricNormSq, metricInner_zero_left]⟩
   obtain ⟨v, hv⟩ := exists_basis_inner_eq_zero (V := V)
   have hw (i j : Fin (Module.finrank ℝ V)) :
       0 < pseudoInner ℝ (v i) (v i) * pseudoInner ℝ (v j) (v j) :=
-    mul_pos (hpos _ (v.ne_zero i)) (hpos _ (v.ne_zero j))
+    mul_inner_self_pos_of_inner_eq_zero hd v hv i j
   rw [metricNormSq_eq_sum_of_inner_eq_zero v hv] at h0
   have hij (i j : Fin (Module.finrank ℝ V)) : h (v i) (v j) = 0 := by
     have h1 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
@@ -829,6 +829,13 @@ theorem metricNormSq_eq_zero_iff (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner 
   ext a c
   rw [← v.sum_repr a, map_sum]
   simp [hi]
+
+/-- In a positive definite metric a bilinear form of zero square vanishes: every term of the
+orthogonal sum `metricNormSq_eq_sum_of_inner_eq_zero` vanishes, so `h` kills a basis. -/
+theorem metricNormSq_eq_zero_iff (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner ℝ v v)
+    {h : V →L[ℝ] V →L[ℝ] ℝ} : metricNormSq h = 0 ↔ h = 0 :=
+  metricNormSq_eq_zero_iff_of_definite
+    (.inl (index_eq_zero_of_posDef fun v hv ↦ by simpa using hpos v hv))
 
 /-- A nonzero bilinear form has positive square in a positive definite metric. -/
 theorem metricNormSq_pos (hpos : ∀ v : V, v ≠ 0 → 0 < pseudoInner ℝ v v)

@@ -5,7 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
-import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Ultrametric
+import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Bases.Discrete
 import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HorizontalField
 import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
@@ -145,7 +145,30 @@ example :
 
 end CovariantDerivative
 
+namespace NormedAddCommGroup
+
+/-- Drop only ultrametricity in `roundedNorm_add_le_max`. With base two the real
+vectors 1 and 1 already violate the maximum estimate. -/
+example : (1 : ℝ) < 2 ∧
+    ¬ roundedNorm 2 ((1 : ℝ) + 1) ≤ max (roundedNorm 2 (1 : ℝ)) (roundedNorm 2 (1 : ℝ)) := by
+  have h : (1 : ℝ) < 2 := by norm_num
+  refine ⟨h, fun he ↦ ?_⟩
+  have hu := (roundedNorm_le_zpow_iff (x := (1 : ℝ)) h 0).2 (by simp)
+  have hl := norm_le_roundedNorm h ((1 : ℝ) + 1)
+  rw [max_self] at he
+  norm_num at hu hl he
+  linarith
+
+end NormedAddCommGroup
+
 namespace RieszChain
+
+open Construction
+
+/-- Drop only the nonvanishing denominators in `Construction.prod_rate`. The middle
+level vanishes and the product no longer equals the last level. -/
+example : level (-1) 1 = 0 ∧ (∏ i ∈ Finset.range 2, rate (-1) i) ≠ level (-1) 2 := by
+  norm_num [Finset.prod_range_succ, rate, level]
 
 /-- On the recursive subspace, conditioning absorption of the current input on containment of
 the earlier inputs gives exactly the unconditional step property. -/

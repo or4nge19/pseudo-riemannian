@@ -67,11 +67,13 @@ theorem inner_hessian_symmetric (u v w : TangentSpace I x) :
     pseudoInner_sub_left, pseudoInner_sub_left]
   linarith
 
-/-- Weitzenböck's identity for a field with symmetric derivative, in weak pairing form.
-The two derivative slots contract against the inverse metric, with no positivity assumption. -/
-theorem inner_roughLaplacian_of_symmetric (ht : cov.torsion x = 0) (w : TangentSpace I x) :
+/-- The commutator with torsion retained. The correction contracts
+`v ↦ ∇_{T(v,w)} X`, using the same trace convention as the Ricci term. -/
+theorem inner_roughLaplacian_of_symmetric_sub_torsion (w : TangentSpace I x) :
     pseudoInner ℝ (cov.roughLaplacian cov X x) w =
-      mvfderiv I (cov.divergence X) x w + cov.ricci x w (X x) := by
+      mvfderiv I (cov.divergence X) x w + cov.ricci x w (X x) -
+        LinearMap.trace ℝ _ ((cov X x).toLinearMap.comp
+          ((cov.torsion x).toLinearMap₁₂.flip w)) := by
   classical
   let b := finBasis ℝ (TangentSpace I x)
   have hd := cov.mdifferentiableAt_covariantDerivative hX
@@ -79,14 +81,25 @@ theorem inner_roughLaplacian_of_symmetric (ht : cov.torsion x = 0) (w : TangentS
       LinearMap.trace ℝ _ (cov.hessian cov X x w).toLinearMap :=
     cov.mvfderiv_trace hd w
   rw [real_pseudoInner_comm, ← real_pseudoInnerSL_apply, cov.roughLaplacian_eq_sum cov b,
-    map_sum, hdv, ricci_apply, trace_eq_sum_inner b, trace_eq_sum_inner b, ← Finset.sum_add_distrib]
+    map_sum, hdv, ricci_apply, trace_eq_sum_inner b, trace_eq_sum_inner b, trace_eq_sum_inner b,
+    ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have h := cov.hessian_sub_hessian_eq_curvatureTensor_sub_torsion cov hX (b i) w
-  rw [ht, zero_apply, zero_apply, map_zero, sub_zero, sub_eq_iff_eq_add', eq_comm] at h
+  rw [sub_eq_iff_eq_add', eq_comm] at h
   simp only [real_pseudoInnerSL_apply, sharpL_coord_eq_dualBasis, ContinuousLinearMap.coe_coe,
     LinearMap.coe_mk, AddHom.coe_mk]
   rw [real_pseudoInner_comm _ w, hm.inner_hessian_symmetric hX hs,
-    ← h, real_pseudoInner_comm, pseudoInner_add_right]
+    ← h, real_pseudoInner_comm, pseudoInner_add_right, pseudoInner_sub_right, ← add_sub_assoc]
+  rfl
+
+/-- Weitzenböck's identity for a field with symmetric derivative, in weak pairing form.
+The two derivative slots contract against the inverse metric, with no positivity assumption. -/
+theorem inner_roughLaplacian_of_symmetric (ht : cov.torsion x = 0) (w : TangentSpace I x) :
+    pseudoInner ℝ (cov.roughLaplacian cov X x) w =
+      mvfderiv I (cov.divergence X) x w + cov.ricci x w (X x) := by
+  rw [hm.inner_roughLaplacian_of_symmetric_sub_torsion hX hs]
+  have h : (cov.torsion x).toLinearMap₁₂.flip w = 0 := by rw [ht]; rfl
+  rw [h, LinearMap.comp_zero, map_zero, sub_zero]
 
 end CovariantDerivative.IsPseudoMetricCompatible
 

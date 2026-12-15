@@ -154,11 +154,11 @@ theorem traceCurryLeft_smul {S : Type*} [Monoid S] [DistribMulAction S F] [SMulC
 
 theorem traceCurryLeft_neg (f : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
     traceCurryLeft (-f) = -traceCurryLeft f := by
-  simp only [traceCurryLeft, ContinuousLinearMap.comp_neg, map_neg]
+  rw [← neg_one_smul ℝ f, traceCurryLeft_smul, neg_one_smul]
 
 theorem traceCurryLeft_sub (f g : E →L[ℝ] E [⋀^Fin (n + 1)]→L[ℝ] F) :
     traceCurryLeft (f - g) = traceCurryLeft f - traceCurryLeft g := by
-  simp only [traceCurryLeft, ContinuousLinearMap.comp_sub, map_sub]
+  rw [sub_eq_add_neg, traceCurryLeft_add, traceCurryLeft_neg, sub_eq_add_neg]
 
 variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
 

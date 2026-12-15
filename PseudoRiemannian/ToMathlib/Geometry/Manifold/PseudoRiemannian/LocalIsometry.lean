@@ -280,6 +280,14 @@ theorem divergence_gradient_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 �
     (h := covN.hessian (trivial J N ℝ) φ (ι x))
     (k := cov.hessian (trivial I M ℝ) (φ ∘ ι) x) (h.hessian_comp_of_finrank_eq hdim hcovN hcov hφ)
 
+/-- The intrinsic Laplacian commutes with an isometric immersion of equal dimension. -/
+theorem laplacian_comp_of_finrank_eq (h : IsIsometricImmersion I J 2 ι)
+    (hdim : finrank ℝ E = finrank ℝ E') {φ : N → ℝ} (hφ : CMDiffAt 2 φ (ι x)) :
+    laplacian I (φ ∘ ι) x = laplacian J φ (ι x) :=
+  h.divergence_gradient_comp_of_finrank_eq hdim
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J)
+    (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hφ
+
 end PseudoRiemannian.IsIsometricImmersion
 
 /-! ### Local isometric charts -/
@@ -536,3 +544,31 @@ theorem divergence_gradient_comp_partialDiffeomorph (hcov : cov.IsPseudoLeviCivi
     (Ψ.isLocalIsometryAt (lt_of_lt_of_le (by norm_num) hn).ne' hΨ hx) hn hφ
 
 end CovariantDerivative.IsPseudoLeviCivitaConnection
+
+namespace PseudoRiemannian
+
+open CovariantDerivative
+
+variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [IsManifold I 2 M] [IsManifold J 2 N]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [∀ y : N, PseudoInnerProductSpace ℝ (TangentSpace J y)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  [IsContMDiffPseudoRiemannianBundle J 1 E' (TangentSpace J : N → Type _)]
+  {f : M → N} {x : M} {n : ℕ∞ω}
+
+/-- A local isometry commutes with the intrinsic Laplacian on twice differentiable germs. -/
+theorem IsLocalIsometryAt.laplacian_comp (hf : IsLocalIsometryAt I J n f x) (hn : 2 ≤ n)
+    {φ : N → ℝ} (hφ : CMDiffAt 2 φ (f x)) :
+    laplacian I (φ ∘ f) x = laplacian J φ (f x) :=
+  (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I
+    ).divergence_gradient_comp_of_isometry
+      (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection J) hf hn hφ
+
+/-- On its source, an isometric partial diffeomorphism intertwines the metric Laplacians. -/
+theorem laplacian_comp_partialDiffeomorph {Ψ : PartialDiffeomorph I J M N n} (hn : 2 ≤ n)
+    (hΨ : ∀ y ∈ Ψ.source, IsIsometricAt I J Ψ y)
+    (hx : x ∈ Ψ.source) {φ : N → ℝ} (hφ : CMDiffAt 2 φ (Ψ x)) :
+    laplacian I (φ ∘ Ψ) x = laplacian J φ (Ψ x) :=
+  (Ψ.isLocalIsometryAt (lt_of_lt_of_le (by norm_num) hn).ne' hΨ hx).laplacian_comp hn hφ
+
+end PseudoRiemannian

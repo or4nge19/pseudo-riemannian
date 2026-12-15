@@ -152,6 +152,16 @@ theorem dilatonOperator_add {Λ : ℝ} {φ ψ : M → ℝ} {x : M} (hφ : ContMD
   simp only [sub_apply, add_apply, smul_apply, smul_eq_mul, Pi.add_apply]
   ring
 
+/-- Homogeneity of the dilaton operator on twice differentiable germs. -/
+theorem dilatonOperator_const_smul {Λ : ℝ} {φ : M → ℝ} {x : M}
+    (c : ℝ) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
+    dilatonOperator cov Λ (c • φ) x = c • dilatonOperator cov Λ φ x := by
+  rw [dilatonOperator, dilatonOperator, cov.divergence_gradient_const_smul c hφ,
+    cov.hessian_trivial_const_smul c hφ]
+  ext u v
+  simp only [sub_apply, smul_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
 /-- **Superposition**: solutions with sources `T₁` and `T₂` add to a solution with source
 `T₁ + T₂` (the dilaton equation is linear). -/
 theorem IsSolutionOn.add {Λ κ : ℝ}
@@ -278,27 +288,31 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimens
 
 public section
 
-/-- The dilaton operator is local: for a metric connection it depends only on the germ of a
+/-- The dilaton operator is local: for any connection it depends only on the germ of a
 `C²` function. -/
-theorem dilatonOperator_congr (hcov : cov.IsPseudoMetricCompatible) {Λ : ℝ} {φ ψ : M → ℝ} {x : M}
+theorem dilatonOperator_congr {Λ : ℝ} {φ ψ : M → ℝ} {x : M}
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (h : φ =ᶠ[𝓝 x] ψ) :
     dilatonOperator cov Λ φ x = dilatonOperator cov Λ ψ x := by
   have hψ : ContMDiffAt I 𝓘(ℝ) 2 ψ x := hφ.congr_of_eventuallyEq h.symm
-  rw [dilatonOperator, dilatonOperator, hcov.divergence_gradient_eq_trace_hessian hφ,
-    hcov.divergence_gradient_eq_trace_hessian hψ, cov.hessian_trivial_congr_of_eventuallyEq hφ h,
-    h.eq_of_nhds]
+  have hg : gradient I φ =ᶠ[𝓝 x] gradient I ψ := by
+    filter_upwards [h.eventuallyEq_nhds] with y hy
+    exact congrArg (sharpL (TangentSpace I y)) hy.mvfderiv_eq
+  rw [dilatonOperator, dilatonOperator, cov.divergence_congr_of_eventuallyEq
+    hφ.mdifferentiableAt_gradient hψ.mdifferentiableAt_gradient hg,
+    cov.hessian_trivial_congr_of_eventuallyEq hφ h, h.eq_of_nhds]
 
 /-- Solutions are local: on an open set, functions that agree there solve the dilaton equation
 together. -/
-theorem isSolutionOn_congr (hcov : cov.IsPseudoMetricCompatible) {Λ κ : ℝ}
+theorem isSolutionOn_congr {Λ κ : ℝ}
     {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ} {U : Set M} (hU : IsOpen U)
     {φ ψ : M → ℝ} (h : Set.EqOn φ ψ U) :
     IsSolutionOn cov Λ κ T U φ ↔ IsSolutionOn cov Λ κ T U ψ := by
   have hev (x : M) (hx : x ∈ U) : φ =ᶠ[𝓝 x] ψ := Filter.eventuallyEq_of_mem (hU.mem_nhds hx) h
   refine ⟨fun hφ x hx ↦ ⟨(hφ x hx).1.congr_of_eventuallyEq (hev x hx).symm, ?_⟩,
     fun hψ x hx ↦ ⟨(hψ x hx).1.congr_of_eventuallyEq (hev x hx), ?_⟩⟩
-  · rw [← dilatonOperator_congr hcov (hφ x hx).1 (hev x hx), (hφ x hx).2]
-  · rw [dilatonOperator_congr hcov ((hψ x hx).1.congr_of_eventuallyEq (hev x hx)) (hev x hx),
+  · rw [← dilatonOperator_congr (cov := cov) (hφ x hx).1 (hev x hx), (hφ x hx).2]
+  · rw [dilatonOperator_congr (cov := cov)
+      ((hψ x hx).1.congr_of_eventuallyEq (hev x hx)) (hev x hx),
       (hψ x hx).2]
 
 /-- The dilaton operator is natural under local isometries: for a `C²` local isometry `f` at `x`,

@@ -257,4 +257,12 @@ theorem divergence_gradient_restrict (hcovU : covU.IsPseudoLeviCivitaConnection)
   ((isIsometricImmersion_subtypeVal (I := I) U).of_le (m := 2)
     (by simp)).divergence_gradient_comp_of_finrank_eq rfl hcov hcovU hφ
 
+omit [T2Space M] [ContMDiffCovariantDerivative cov 1] [ContMDiffCovariantDerivative covU 1] in
+/-- The intrinsic Laplacian restricts to open subsets. -/
+theorem _root_.PseudoRiemannian.laplacian_restrict {φ : M → ℝ} {x : U}
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) :
+    laplacian I (φ ∘ Subtype.val) x = laplacian I φ (x : M) :=
+  ((isIsometricImmersion_subtypeVal (I := I) U).of_le (m := 2)
+    (by simp)).laplacian_comp_of_finrank_eq rfl hφ
+
 end CovariantDerivative.IsPseudoLeviCivitaConnection
