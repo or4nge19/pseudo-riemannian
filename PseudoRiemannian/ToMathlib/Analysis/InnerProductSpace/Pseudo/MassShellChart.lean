@@ -1,0 +1,270 @@
+/-
+Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matteo Cipollina
+-/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.LinearAlgebra.Transvection.Basic
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShell
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
+
+/-!
+# The spatial chart on a mass shell
+
+In the model `prodDiff ℝ X`, the projection to `X` identifies the future shell with the
+positive-energy locus. This includes zero mass, where the locus omits exactly the origin.
+
+## Main statements
+
+* `LinearEquiv.det_snd_comp_graph` computes a graph Jacobian by two shears and a rank-one
+  update. It needs no choice of basis.
+* `PseudoInnerProductSpace.det_fderiv_massShellAction` gives the signed Jacobian of the spatial
+  action. Compared with the coordinate calculation for the massless shell, it handles both
+  masses on an arbitrary finite-dimensional real inner product space.
+* `PseudoInnerProductSpace.map_massShellAction` gives the invariant density for every spatial
+  Haar measure and every time-orientation-preserving isometry, including spatial reflections.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Module MeasureTheory Set
+open scoped ENNReal
+
+/-- Spatial determinant of a linear transformation on the graph of a functional. Subtract the
+graph slope from the inverse image of the time vector to get the cofactor. -/
+theorem LinearEquiv.det_snd_comp_graph {X : Type*} [AddCommGroup X] [Module ℝ X]
+    [FiniteDimensional ℝ X] (L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)) (l : X →ₗ[ℝ] ℝ) :
+    (LinearMap.snd ℝ ℝ X ∘ₗ L.toLinearMap ∘ₗ l.prod LinearMap.id).det =
+      L.toLinearMap.det * ((L.symm (1, 0)).1 - l (L.symm (1, 0)).2) := by
+  let e : ℝ × X := (1, 0)
+  let π := LinearMap.snd ℝ ℝ X
+  let τ := LinearMap.fst ℝ ℝ X
+  let G := L.toLinearMap ∘ₗ l.prod LinearMap.id
+  let S := LinearMap.transvection (l ∘ₗ π) e
+  let T := LinearMap.transvection (τ - l ∘ₗ π) (L.symm e - e)
+  let U := LinearMap.transvection (τ ∘ₗ G ∘ₗ π) e
+  have heq : LinearMap.prodMap (LinearMap.id : ℝ →ₗ[ℝ] ℝ) (π ∘ₗ G) ∘ₗ U =
+      L.toLinearMap ∘ₗ T ∘ₗ S := by
+    refine LinearMap.ext fun ⟨a, x⟩ ↦ ?_
+    have h : T (S (a, x)) = (l x, x) + a • L.symm e := by
+      simp only [T, S, LinearMap.transvection.apply, LinearMap.sub_apply, LinearMap.comp_apply,
+        τ, π, LinearMap.fst_apply, LinearMap.snd_apply, Prod.fst_add, Prod.snd_add,
+        Prod.smul_fst, Prod.smul_snd, e, smul_eq_mul, mul_one, smul_zero, add_zero,
+        add_sub_cancel_right]
+      apply Prod.ext
+      · simp
+        ring
+      · simp
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, h,
+      LinearEquiv.coe_coe, map_add, map_smul, L.apply_symm_apply]
+    have hg : G x = L (l x, x) := rfl
+    simp [U, LinearMap.transvection.apply, τ, π, e, hg, add_comm, Prod.ext_iff]
+  have hd := congrArg LinearMap.det heq
+  rw [LinearMap.det_comp, LinearMap.det_prodMap, LinearMap.det_id, one_mul,
+    LinearMap.det_comp, LinearMap.det_comp] at hd
+  have hs : S.det = 1 := by simp [S, π, e]
+  have hu : U.det = 1 := by simp [U, π, e]
+  rw [hs, hu, mul_one, mul_one] at hd
+  refine hd.trans (congrArg (L.toLinearMap.det * ·) ?_)
+  simp [T, τ, π, e]
+  ring
+
+namespace PseudoInnerProductSpace
+
+/-- An isometry in any finite signature has determinant of absolute value one. -/
+theorem abs_det_of_mem_isometryGroup {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [TopologicalSpace E] [PseudoInnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {L : E ≃ₗ[ℝ] E} (hL : L ∈ isometryGroup E) : |L.toLinearMap.det| = 1 := by
+  let b := finBasis ℝ E
+  let B := (pseudoInnerSL (𝕜 := ℝ) (E := E)).toBilinForm
+  have hB : B.comp L.toLinearMap L.toLinearMap = B :=
+    LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ hL x y
+  have hn : (B.toMatrix b).det ≠ 0 :=
+    (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero b).1 toBilinForm_nondegenerate
+  have h := congrArg (fun A ↦ (LinearMap.BilinForm.toMatrix b A).det) hB
+  rw [LinearMap.BilinForm.toMatrix_comp b b, Matrix.det_mul, Matrix.det_mul,
+    Matrix.det_transpose, LinearMap.det_toMatrix] at h
+  have hs : L.toLinearMap.det ^ 2 = 1 := by
+    apply mul_right_cancel₀ hn
+    linear_combination h
+  nlinarith [sq_abs L.toLinearMap.det, abs_nonneg L.toLinearMap.det]
+
+variable {X : Type*} [NormedAddCommGroup X] {m : ℝ} {x : X}
+
+attribute [local instance] prodDiff
+
+/-- The nonnegative energy at mass parameter `m` and spatial momentum `x`. -/
+def massShellEnergy (m : ℝ) (x : X) : ℝ := √(m ^ 2 + ‖x‖ ^ 2)
+
+/-- The graph parametrization, including the vertex at zero mass and momentum. -/
+def massShellPoint (m : ℝ) (x : X) : ℝ × X := (massShellEnergy m x, x)
+
+/-- The energy is continuous even at the vertex. -/
+@[fun_prop]
+theorem continuous_massShellEnergy (m : ℝ) : Continuous (massShellEnergy (X := X) m) := by
+  unfold massShellEnergy
+  fun_prop
+
+/-- Continuity of the graph parametrization. -/
+@[fun_prop]
+theorem continuous_massShellPoint (m : ℝ) : Continuous (massShellPoint (X := X) m) :=
+  (continuous_massShellEnergy m).prodMk continuous_id
+
+/-- The massive chart has no zero-energy point. -/
+theorem massShellEnergy_pos (hm : m ≠ 0) (x : X) : 0 < massShellEnergy m x := by
+  unfold massShellEnergy
+  positivity
+
+variable [InnerProductSpace ℝ X]
+
+/-- The spatial part of the transformed momentum. -/
+def massShellAction (m : ℝ) (L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)) (x : X) : X :=
+  (L (massShellPoint m x)).2
+
+/-- A point of positive energy is on the future shell exactly when it is on the graph. -/
+theorem mem_massShell_prod_iff (p : ℝ × X) :
+    p ∈ massShell (1, 0) m ↔ massShellPoint m p.2 = p ∧ 0 < p.1 := by
+  simp only [mem_massShell, prodDiff_pseudoInner, real_inner_self_eq_norm_sq,
+    Real.norm_eq_abs, sq_abs, Real.inner_apply,
+    inner_zero_right, mul_one, sub_zero, massShellPoint, Prod.ext_iff, and_true]
+  refine ⟨fun ⟨h, hp⟩ ↦ ⟨(Real.sqrt_eq_iff_eq_sq (by positivity) hp.le).2 (by linarith), hp⟩,
+    fun ⟨h, hp⟩ ↦ ⟨?_, hp⟩⟩
+  have hs := (Real.sqrt_eq_iff_eq_sq (by positivity) hp.le).1 h
+  linarith
+
+/-- The differential of energy on the positive-energy locus. -/
+theorem hasFDerivAt_massShellEnergy (hx : 0 < massShellEnergy m x) :
+    HasFDerivAt (massShellEnergy m) ((massShellEnergy m x)⁻¹ • innerSL ℝ x) x := by
+  have hx' : m ^ 2 + ‖x‖ ^ 2 ≠ 0 := (Real.sqrt_pos.1 hx).ne'
+  have h := ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_add (m ^ 2)).sqrt hx'
+  refine h.congr_fderiv (ContinuousLinearMap.ext fun y ↦ ?_)
+  simp [massShellEnergy, nsmul_eq_mul]
+  ring
+
+variable [FiniteDimensional ℝ X] {L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)}
+
+/-- The induced action is continuous on the whole momentum space. -/
+@[fun_prop]
+theorem continuous_massShellAction (m : ℝ) (L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X)) :
+    Continuous (massShellAction m L) :=
+  (L.continuous_of_finiteDimensional.comp (continuous_massShellPoint m)).snd
+
+omit [FiniteDimensional ℝ X] in
+/-- The graph intertwines a shell-preserving transformation and its spatial action. -/
+theorem massShellPoint_action (h : MapsTo L (massShell (1, 0) m) (massShell (1, 0) m))
+    (hx : 0 < massShellEnergy m x) :
+    massShellPoint m (massShellAction m L x) = L (massShellPoint m x) ∧
+      0 < massShellEnergy m (massShellAction m L x) := by
+  have hp := (mem_massShell_prod_iff (m := m) (massShellPoint m x)).2 ⟨rfl, hx⟩
+  have h' := (mem_massShell_prod_iff _).1 (h hp)
+  exact ⟨h'.1, lt_of_lt_of_eq h'.2 (congrArg Prod.fst h'.1).symm⟩
+
+/-- Signed graph Jacobian. The cofactor of the spatial projection is the energy ratio. -/
+theorem det_fderiv_massShellAction (hL : L ∈ isometryGroup (ℝ × X))
+    (hx : 0 < massShellEnergy m x) :
+    (fderiv ℝ (massShellAction m L) x).det =
+      L.toLinearMap.det * ((L (massShellPoint m x)).1 / massShellEnergy m x) := by
+  let l := (massShellEnergy m x)⁻¹ • innerSL ℝ x
+  have hd : HasFDerivAt (massShellAction m L)
+      ((ContinuousLinearMap.snd ℝ ℝ X).comp
+        (L.toContinuousLinearEquiv.toContinuousLinearMap.comp (l.prod (.id ℝ X)))) x :=
+    (ContinuousLinearMap.snd ℝ ℝ X).hasFDerivAt.comp x
+      (L.toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt.comp x
+        ((hasFDerivAt_massShellEnergy hx).prodMk (hasFDerivAt_id x)))
+  rw [hd.fderiv]
+  refine (L.det_snd_comp_graph l.toLinearMap).trans (congrArg (L.toLinearMap.det * ·) ?_)
+  have h := pseudoInner_map_map hL (massShellPoint m x) (L.symm (1, 0))
+  rw [L.apply_symm_apply] at h
+  simp only [prodDiff_pseudoInner, Real.inner_apply, mul_one, inner_zero_right, sub_zero] at h
+  rw [h]
+  simp only [l, ContinuousLinearMap.coe_coe, smul_apply, smul_eq_mul,
+    innerSL_apply_apply, massShellPoint]
+  field_simp
+
+/-- Differentiability of the spatial action away from the zero-energy vertex. -/
+theorem differentiableAt_massShellAction (L : (ℝ × X) ≃ₗ[ℝ] (ℝ × X))
+    (hx : 0 < massShellEnergy m x) : DifferentiableAt ℝ (massShellAction m L) x :=
+  (L.toContinuousLinearEquiv.differentiableAt.comp x
+    ((hasFDerivAt_massShellEnergy hx).differentiableAt.prodMk differentiableAt_id)).snd
+
+omit [FiniteDimensional ℝ X] in
+/-- A bijection of the shell induces a bijection of the positive-energy locus. -/
+theorem bijOn_massShellAction
+    (h : BijOn L (massShell (1, 0) m) (massShell (1, 0) m)) :
+    BijOn (massShellAction m L) {x | 0 < massShellEnergy m x} {x | 0 < massShellEnergy m x} := by
+  refine ⟨fun _ hx ↦ (massShellPoint_action h.mapsTo hx).2, ?_, ?_⟩
+  · intro x hx y hy he
+    have e := congrArg (massShellPoint m) he
+    rw [(massShellPoint_action h.mapsTo hx).1, (massShellPoint_action h.mapsTo hy).1] at e
+    exact congrArg Prod.snd (L.injective e)
+  intro x hx
+  obtain ⟨p, hp, he⟩ := h.surjOn ((mem_massShell_prod_iff (m := m) (massShellPoint m x)).2
+    ⟨rfl, hx⟩)
+  obtain ⟨hp', hp0⟩ := (mem_massShell_prod_iff _).1 hp
+  refine ⟨p.2, lt_of_lt_of_eq hp0 (congrArg Prod.fst hp').symm, ?_⟩
+  unfold massShellAction
+  rw [hp', he]
+  rfl
+
+variable [MeasurableSpace X] [BorelSpace X]
+
+/-- Spatial mass-shell density. At the vertex real inversion gives zero, also in spatial
+dimension zero where the vertex has positive Haar measure. -/
+def massShellDensity (m : ℝ) (x : X) : ℝ≥0∞ :=
+  ENNReal.ofReal (2 * massShellEnergy m x)⁻¹
+
+omit [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] in
+/-- The density is Borel measurable. -/
+@[fun_prop]
+theorem measurable_massShellDensity (m : ℝ) : Measurable (massShellDensity (X := X) m) :=
+  (measurable_const.mul (continuous_massShellEnergy m).measurable).inv.ennreal_ofReal
+
+omit [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] in
+/-- The density is concentrated on positive energies. -/
+theorem ae_massShellEnergy_pos (μ : Measure X) (m : ℝ) :
+    ∀ᵐ x ∂μ.withDensity (massShellDensity m), 0 < massShellEnergy m x := by
+  rw [ae_withDensity_iff (measurable_massShellDensity m)]
+  exact Filter.Eventually.of_forall fun x hx ↦ by
+    simpa [massShellDensity, ENNReal.ofReal_eq_zero, not_le] using hx
+
+/-- Invariance under the induced action, for any normalization of spatial Haar measure. -/
+theorem map_massShellAction (μ : Measure X) [μ.IsAddHaarMeasure]
+    (hL : L ∈ isometryGroup (ℝ × X))
+    (h : BijOn L (massShell (1, 0) m) (massShell (1, 0) m)) :
+    (μ.withDensity (massShellDensity m)).map (massShellAction m L) =
+      μ.withDensity (massShellDensity m) := by
+  let s := {x : X | 0 < massShellEnergy m x}
+  have hs : MeasurableSet s := measurableSet_lt measurable_const
+    (continuous_massShellEnergy m).measurable
+  have hm := (continuous_massShellAction m L).measurable
+  have hb := bijOn_massShellAction h
+  have he (A : Set X) : μ.withDensity (massShellDensity m) A =
+      μ.withDensity (massShellDensity m) (s ∩ A) :=
+    (Measure.measure_inter_eq_of_ae (ae_massShellEnergy_pos μ m)).symm
+  ext A hA
+  have hB := hs.inter (hm hA)
+  have hi : massShellAction m L '' (s ∩ massShellAction m L ⁻¹' A) = s ∩ A :=
+    (image_inter_preimage _ _ _).trans (congrArg (· ∩ A) hb.image_eq)
+  rw [Measure.map_apply hm hA, he _, he A, withDensity_apply _ hB,
+    withDensity_apply _ (hs.inter hA), ← hi,
+    lintegral_image_eq_lintegral_abs_det_fderiv_mul μ hB
+      (fun x hx ↦ (differentiableAt_massShellAction L hx.1).hasFDerivAt.hasFDerivWithinAt)
+      (hb.injOn.mono inter_subset_left) (massShellDensity m)]
+  refine setLIntegral_congr_fun hB fun x hx ↦ ?_
+  have hx0 : 0 < massShellEnergy m x := hx.1
+  obtain ⟨hp, hy⟩ := massShellPoint_action h.mapsTo hx0
+  have hp0 : massShellEnergy m (massShellAction m L x) = (L (massShellPoint m x)).1 :=
+    congrArg Prod.fst hp
+  rw [det_fderiv_massShellAction hL hx0, ← hp0, abs_mul, abs_det_of_mem_isometryGroup hL,
+    one_mul, abs_of_pos (div_pos hy hx0), massShellDensity, massShellDensity,
+    ← ENNReal.ofReal_mul (div_pos hy hx0).le]
+  congr 1
+  field_simp
+
+end PseudoInnerProductSpace
