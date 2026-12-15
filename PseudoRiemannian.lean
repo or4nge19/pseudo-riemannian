@@ -439,6 +439,9 @@ public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RoundTrapping
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.SliceConvergence
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WaveEnergy
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WaveEnergy.Estimate
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WaveEnergy.Slab
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WeightedEinsteinHilbert
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Weitzenbock
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.ArcLength

@@ -119,7 +119,9 @@ noncomputable def dust (ρ : M → ℝ) (U : Π x : M, TangentSpace I x) :
 
 variable [FiniteDimensional ℝ E] (I) in
 /-- The _stress-energy tensor of a scalar field_ `φ` with potential `V`:
-`T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g`. -/
+`T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g`. In this library's signature (timelike means `⟪v, v⟫ > 0`)
+the energy density on a unit timelike `n` is `½ (dφ n)² + ½ |dφ|²_⊥ - V(φ)`, so `V` is minus the
+physical potential energy: the dominant energy condition `scalarFieldStress_nonneg` asks `V ≤ 0`. -/
 noncomputable def scalarFieldStress (φ : M → ℝ) (V : ℝ → ℝ) (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   (mvfderiv I φ x).smulRight (mvfderiv I φ x) -
