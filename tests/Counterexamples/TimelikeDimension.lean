@@ -439,8 +439,9 @@ theorem no_section (n : ℕ∞) :
   have : IsManifold I ((n : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
   suffices h : ¬ ∃ V : Cₛ^n⟮I; H × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p from
-    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n) hn), inferInstance,
-      inferInstance, hn, h⟩
+    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n)
+      (fun _ ↦ isSigmaCompact_univ.of_isClosed_subset isClosed_connectedComponent
+        (subset_univ _)) hn), inferInstance, inferInstance, hn, h⟩
   rintro ⟨V, hV⟩
   obtain ⟨f, hf, hp, hm⟩ := separates _ _ V hV
   exact no_separator hf hp hm

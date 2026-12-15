@@ -813,7 +813,9 @@ compact, `J⁺(1/2) = [1/2, 1)` contains the closure of `I⁺(1/2) = (1/2, 1)`, 
 while the Cauchy hypersurface of half-integers is not compact. -/
 theorem gaps_trapped :
     closure (gapLine.chronoFuture {halfPt}) ⊆ gapLine.causalFuture {halfPt} ∧
-      IsCompact (closure (gapLine.horismosFuture {halfPt})) ∧ ¬ PreconnectedSpace gaps := by
+      IsCompact (closure (gapLine.horismosFuture {halfPt})) ∧
+      IsCompact (halves ∩ connectedComponent halfPt) ∧ ¬ IsCompact halves ∧
+      ¬ PreconnectedSpace gaps := by
   have hI : gapLine.chronoFuture {halfPt} ⊆ Subtype.val ⁻¹' Ioo (1 / 2) 1 := fun q hq ↦ by
     obtain ⟨γ, hγ, h0, h1⟩ := gapLine.mem_chronoFuture_singleton.1 hq
     have hlt := gaps_lt hγ (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one) zero_lt_one
@@ -846,7 +848,10 @@ theorem gaps_trapped :
         (gaps_chronoLT_halfPt h (by simpa using h2))) hnot
   have hE := isCompact_singleton.of_isClosed_subset isClosed_closure
     (closure_minimal hE0 isClosed_singleton)
-  exact ⟨hJ, hE, fun h ↦ gaps_not_isCompact_halves
+  have hc := gaps_isCauchyHypersurface_halves.isCompact_inter_connectedComponent_of_isFutureTrapped
+    contMDiff_dtg (isTangentToBoundary_of_boundaryless _) dtg_mem_timelike
+    (mem_singleton halfPt) isCompact_singleton hJ hE
+  exact ⟨hJ, hE, hc, gaps_not_isCompact_halves, fun h ↦ gaps_not_isCompact_halves
     (gaps_isCauchyHypersurface_halves.isCompact_of_isFutureTrapped contMDiff_dtg
       (isTangentToBoundary_of_boundaryless _) dtg_mem_timelike (singleton_nonempty _)
       isCompact_singleton hJ hE)⟩

@@ -72,7 +72,7 @@ theorem penrose_witness :
   have hP : o.IsClosedFutureTrappedSurface (𝓡 (n + 1)) (flatSphere t₀ 2) :=
     (isClosedFutureTrappedSurface_flatSphere_iff W (by norm_num : (0 : ℝ) < 2)
       (differentiable_neg (t₀ : ℝ))).mpr ⟨Nat.succ_pos _, by norm_num⟩
-  exact ⟨inferInstance, hS, hn, hRic, hP, o.penrose hS hn hP hRic⟩
+  exact ⟨inferInstance, hS, hn, hRic, hP, o.penrose hS hn hP (fun y _ ↦ hRic y)⟩
 
 /-- Isolate the trapped-surface hypothesis of `TimeOrientation.penrose`. For a positive
 radius at most one, the same noncompact Cauchy slice and global null convergence remain.

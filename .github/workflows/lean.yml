@@ -68,6 +68,11 @@ jobs:
       - name: Census ratchet (duplicates, wrappers, deprecated, private)
         run: python3 check-types.py --census
 
+      - name: Compare Challenge and Solution declarations (preliminary)
+        run: |
+          lake build Challenge Solution
+          scripts/check_comparator.sh
+
       - name: Save the build of main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4

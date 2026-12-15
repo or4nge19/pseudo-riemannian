@@ -34,7 +34,7 @@ and its timelike vectors, the interior of the cone bundle in `TM`, are exactly t
 of a preconnected Lorentzian manifold with a continuous metric agree or are opposite
 (`TimeOrientation.eq_or_eq_neg`), so a connected time-orientable Lorentzian manifold has exactly two
 (`TimeOrientation.card_eq_two`). The timecones are the timelike cones of the cone structure, so
-on a σ-compact Hausdorff `C^{n+1}` manifold bump functions glue local fields
+on a paracompact Hausdorff `C^{n+1}` manifold bump functions glue local fields
 (`ConeStructure.exists_contMDiffSection_mem_timelike`): every time orientation of a continuous
 metric is that of a `C^n` timelike vector field (`TimeOrientation.exists_eq_ofField`, O'Neill,
 Lemma 5.32).
@@ -601,33 +601,35 @@ theorem exists_contMDiffOn_mem_timecone (n : ℕ∞) [IsManifold I (n + 1) M] (x
   exact ⟨hx.1.2, hx.2⟩
 
 /-- **A time orientation of a `C⁰` metric contains a `C^n` vector field** (O'Neill, Lemma 5.32),
-on a σ-compact Hausdorff `C^{n+1}` manifold: the timecones are the timelike cones of the cone
+on a paracompact Hausdorff `C^{n+1}` manifold: the timecones are the timelike cones of the cone
 structure, so `ConeStructure.exists_contMDiffSection_mem_timelike` glues local fields by bump
 functions. The model is finite-dimensional because the metric is Lorentzian, when `M` is
 nonempty. -/
-theorem exists_contMDiffSection_mem_timecone [T2Space M] [SigmaCompactSpace M] (n : ℕ∞)
+theorem exists_contMDiffSection_mem_timecone [T2Space M] [ParacompactSpace M] (n : ℕ∞)
     [IsManifold I (n + 1) M] : ∃ T : Cₛ^n⟮I; E, TangentSpace I⟯, ∀ x, T x ∈ o.timecone x := by
   rcases isEmpty_or_nonempty M with hM | ⟨⟨x⟩⟩
   · exact ⟨0, fun x ↦ (IsEmpty.false x).elim⟩
   have := finiteDimensional_of_isLorentzian (I := I) x
   obtain ⟨T, hT⟩ := ConeStructure.exists_contMDiffSection_mem_timelike
-    (C := o.coneStructure) (n := n) fun x ↦ by
+    (C := o.coneStructure) (n := n)
+    ((Manifold.paracompactSpace_iff_isSigmaCompact_connectedComponent I M).1 inferInstance)
+    fun x ↦ by
       rw [o.timelike_coneStructure x]
       exact o.nonempty_timecone x
   exact ⟨T, fun x ↦ by rw [← o.timelike_coneStructure x]; exact hT x⟩
 
 /-- A time orientation of a `C⁰` metric on a `C^{n+1}` manifold is that of a `C^n` timelike vector
 field (O'Neill, Lemma 5.32). -/
-theorem exists_eq_ofField [T2Space M] [SigmaCompactSpace M] (n : ℕ∞) [IsManifold I (n + 1) M] :
+theorem exists_eq_ofField [T2Space M] [ParacompactSpace M] (n : ℕ∞) [IsManifold I (n + 1) M] :
     ∃ (T : Cₛ^n⟮I; E, TangentSpace I⟯) (hT : ∀ x, IsTimelike (T x)),
       o = ofField T T.contMDiff.continuous hT := by
   obtain ⟨T, hT⟩ := o.exists_contMDiffSection_mem_timecone n
   exact ⟨T, fun x ↦ o.isTimelike_of_mem_timecone (hT x),
     TimeOrientation.ext (funext fun x ↦ o.timecone_eq_of_mem (hT x))⟩
 
-/-- **O'Neill, Lemma 5.32**: a σ-compact Hausdorff `C^{n+1}` Lorentzian manifold with a `C⁰`
+/-- **O'Neill, Lemma 5.32**: a paracompact Hausdorff `C^{n+1}` Lorentzian manifold with a `C⁰`
 metric is time-orientable iff it has a `C^n` timelike vector field. -/
-theorem _root_.PseudoRiemannian.isTimeOrientable_iff [T2Space M] [SigmaCompactSpace M] (n : ℕ∞)
+theorem _root_.PseudoRiemannian.isTimeOrientable_iff [T2Space M] [ParacompactSpace M] (n : ℕ∞)
     [IsManifold I (n + 1) M] :
     IsTimeOrientable I M ↔
       ∃ T : Cₛ^n⟮I; E, (TangentSpace I : M → Type _)⟯, ∀ x, IsTimelike (T x) := by

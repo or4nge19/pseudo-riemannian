@@ -292,6 +292,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conf
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Curvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.LeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Metric
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.NullGeodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Ricci
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Transformation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Yamabe
@@ -626,6 +627,7 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Basic
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Symmetrize
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Lindelof
+public import PseudoRiemannian.ToMathlib.Topology.Compactness.Paracompact
 public import PseudoRiemannian.ToMathlib.Topology.Connected.LocallyConnected
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousMap.Lipschitz
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousOn

@@ -1,7 +1,9 @@
 """Regression tests for `check-types.py`: the source and environment halves of the joint-import,
 umbrella-import and open-target guard, the axiom scan, and the parsing of the open-target check."""
 import importlib.util
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -184,6 +186,21 @@ class OpenTargetImportTests(TempRepo):
 
 
 class AxiomTests(TempRepo):
+    def test_transitive_axioms_of_imported_opaque_data(self):
+        # The production allowlist accepts choice. Remove it only for this test so
+        # the fixture needs neither an axiom declaration nor an incomplete proof.
+        self.put('OpaqueProbe.lean', 'noncomputable opaque byChoice : Nat := Classical.choice ⟨7⟩\n')
+        subprocess.run(['lean', '-R', guard.HERE, '-o', guard.HERE / 'OpaqueProbe.olean',
+                        guard.HERE / 'OpaqueProbe.lean'], check=True, cwd=self.original)
+        scan = guard.TRANSITIVE_AXIOMS.replace('`PseudoRiemannian', '`OpaqueProbe')
+        scan = scan.replace('``Classical.choice, ', '')
+        result = subprocess.run(
+            ['lean', '--stdin'], input='import Lean\nimport OpaqueProbe\nopen Lean\n' + scan,
+            env={**os.environ, 'LEAN_PATH': str(guard.HERE)}, cwd=self.original,
+            capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('byChoice depends on Classical.choice', result.stdout, result.stderr)
+
     def test_declarations_in_every_form(self):
         for text in ('axiom a : False', 'public axiom a : False', 'private axiom a : False',
                      'protected noncomputable axiom a : Nat', 'unsafe axiom a : Nat',

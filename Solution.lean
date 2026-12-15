@@ -434,24 +434,7 @@ theorem penrose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Finite
           ∀ K : Set M, IsCompact K →
             ∀ᶠ t in 𝓝[<] b, D.maximalGeodesic ⟨ι x, k⟩ t ∉ o.coneStructure.causalPast K := by
   -- PROOF
-  let D := pseudoLeviCivitaConnection I M
-  have : SigmaCompactSpace M := D.sigmaCompactSpace
-  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
-  have hc := o.isContinuous_coneStructure.toIsProper
-  obtain ⟨S, hS, hnc⟩ := hglobal.elim id fun ⟨_, ht, hl, hn⟩ ↦
-    (ht.not_isProperTimeFunction_iff_exists_noncompact_cauchy hc.isClosedConeBundle
-      (fun y ↦ ⟨closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoPast y⟩,
-        closure_nonempty_iff.mp ⟨y, hc.mem_closure_chronoFuture y⟩⟩)
-      o.isCausallyPlain_coneStructure hl).mp hn
-  obtain ⟨x, k, hk, hθ, b, hb, he, hfront, hlim, hpast⟩ :=
-    o.exists_futureNullNormal_generating_frontier hS hnc hP hRic
-  have hd : (⟨ι x, k⟩ : TangentBundle I M) ∉ D.expDomain := by
-    intro hm
-    have h1 : (1 : ℝ) ∈ D.geodesicDomain ⟨ι x, k⟩ ∩ Ici 0 := ⟨hm, zero_le_one⟩
-    rw [he] at h1
-    exact hb.2.not_gt h1.2
-  refine ⟨fun h ↦ hd ?_, x, k, hk, hθ, hd, b, hb, he, hfront, hlim, hpast⟩
-  exact h ⟨ι x, k⟩ hk.mem_cone ⟨hk.pseudoInner_self, hk.ne_zero⟩ zero_le_one
+  exact o.penrose_quantitative hP hRic hglobal
   -- END PROOF
 
 end Statements

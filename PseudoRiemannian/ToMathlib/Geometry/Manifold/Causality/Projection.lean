@@ -702,6 +702,64 @@ theorem IsCauchyHypersurface.isCompact_of_isCompact_frontier [PreconnectedSpace 
   have : CompactSpace (frontier F) := isCompact_iff_compactSpace.1 hk
   exact isCompact_iff_compactSpace.2 e.compactSpace
 
+/-- The projection of a compact future boundary covers the part of a Cauchy
+hypersurface in every ambient component that meets the boundary. This part is
+compact even if the full Cauchy hypersurface has other, noncompact components. -/
+theorem IsCauchyHypersurface.isCompact_inter_connectedComponent_of_isCompact_frontier
+    (hS : C.IsCauchyHypersurface S) (hF : C.chronoFuture F ⊆ F) {x : M}
+    (hne : (connectedComponent x ∩ frontier F).Nonempty) (hk : IsCompact (frontier F)) :
+    IsCompact (S ∩ connectedComponent x) := by
+  obtain ⟨π, -, hfix, -, -, -, ho⟩ := hS.exists_projection hv hb ht
+  have hc := hk.image π.continuous
+  have hcl : IsClopen (π '' frontier F) := ⟨hc.isClosed, ho F hF⟩
+  obtain ⟨a, ha, haf⟩ := hne
+  have hsub : connectedComponent x ⊆ π ⁻¹' (π '' frontier F) :=
+    isPreconnected_connectedComponent.subset_isClopen (hcl.preimage π.continuous)
+      ⟨a, ha, mem_image_of_mem π haf⟩
+  have he : S ∩ connectedComponent x =
+      Subtype.val '' (π '' frontier F) ∩ connectedComponent x := by
+    ext y
+    constructor
+    · rintro ⟨hy, hyx⟩
+      refine ⟨⟨⟨y, hy⟩, ?_, rfl⟩, hyx⟩
+      rw [← hfix ⟨y, hy⟩]
+      exact hsub hyx
+    · rintro ⟨⟨z, -, rfl⟩, hz⟩
+      exact ⟨z.2, hz⟩
+  rw [he]
+  exact (hc.image continuous_subtype_val).inter_right isClosed_connectedComponent
+
+/-- A compact source with relatively compact future horismos forces compact
+Cauchy slices in every connected component that it meets. In each such
+component a chronological minimum of the source lies outside its open future,
+and the timelike flow supplies an event inside that future. -/
+theorem IsCauchyHypersurface.isCompact_inter_connectedComponent_of_isFutureTrapped
+    (hS : C.IsCauchyHypersurface S) {x : M} (hx : x ∈ A) (hA : IsCompact A)
+    (hJ : closure (C.chronoFuture A) ⊆ C.causalFuture A)
+    (hE : IsCompact (closure (C.horismosFuture A))) :
+    IsCompact (S ∩ connectedComponent x) := by
+  refine hS.isCompact_inter_connectedComponent_of_isCompact_frontier hv hb ht
+    (C.chronoFuture_chronoFuture A).subset
+    (isPreconnected_connectedComponent.inter_frontier_nonempty ?_ ?_)
+    (hE.of_isClosed_subset isClosed_frontier
+      ((frontier_chronoFuture_subset_horismosFuture hJ).trans subset_closure))
+  · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
+      (isOpen_maximalIntegralCurveDomain_of_isTangentToBoundary hv hb x) 0
+      (zero_mem_maximalIntegralCurveDomain v x)
+    have hD : ε / 2 ∈ maximalIntegralCurveDomain v x := hball (by
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (half_pos hε)]; linarith)
+    have h := (isTimelikeCurveOn_maximalIntegralCurve hv ht (C := C) x).chronoLT_of_lt
+      (zero_mem_maximalIntegralCurveDomain v x) hD (half_pos hε)
+    rw [maximalIntegralCurve_zero] at h
+    exact ⟨_, h.causalLE.connectedComponent_eq.symm ▸ mem_connectedComponent, x, hx, h⟩
+  · obtain ⟨a, ha, hmin⟩ := (hA.inter_right isClosed_connectedComponent).exists_forall_not_chronoLT
+      ⟨x, hx, mem_connectedComponent⟩ hS.isChronological
+    refine ⟨a, ha.2, ?_⟩
+    rintro ⟨b, hb, hba⟩
+    refine hmin b ⟨hb, ?_⟩ hba
+    rw [connectedComponent_eq ha.2, ← hba.causalLE.connectedComponent_eq]
+    exact mem_connectedComponent
+
 /-- **Penrose's compactness step** (Penrose 1965; Minguzzi, Living Review, Theorem 6.23): on a
 preconnected manifold with a `C¹` timelike field tangent to the boundary, a Cauchy hypersurface is
 compact if a nonempty compact set `A` has relatively compact future horismos `E⁺(A)` and `J⁺(A)`
@@ -712,22 +770,9 @@ theorem IsCauchyHypersurface.isCompact_of_isFutureTrapped [PreconnectedSpace M]
     (hS : C.IsCauchyHypersurface S) (hne : A.Nonempty) (hA : IsCompact A)
     (hJ : closure (C.chronoFuture A) ⊆ C.causalFuture A)
     (hE : IsCompact (closure (C.horismosFuture A))) : IsCompact S := by
-  refine hS.isCompact_of_isCompact_frontier hv hb ht (C.chronoFuture_chronoFuture A).subset
-    (nonempty_frontier_iff.2 ⟨?_, fun huniv ↦ ?_⟩) (hE.of_isClosed_subset isClosed_frontier ?_)
-  · obtain ⟨a, ha⟩ := hne
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
-      (isOpen_maximalIntegralCurveDomain_of_isTangentToBoundary hv hb a) 0
-      (zero_mem_maximalIntegralCurveDomain v a)
-    have hD : ε / 2 ∈ maximalIntegralCurveDomain v a := hball (by
-      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (half_pos hε)]; linarith)
-    have h := (isTimelikeCurveOn_maximalIntegralCurve hv ht (C := C) a).chronoLT_of_lt
-      (zero_mem_maximalIntegralCurveDomain v a) hD (half_pos hε)
-    rw [maximalIntegralCurve_zero] at h
-    exact ⟨_, a, ha, h⟩
-  · obtain ⟨a, ha, hmin⟩ := hA.exists_forall_not_chronoLT hne hS.isChronological
-    obtain ⟨b, hb, hba⟩ := huniv.symm ▸ mem_univ a
-    exact hmin b hb hba
-  · exact (frontier_chronoFuture_subset_horismosFuture hJ).trans subset_closure
+  obtain ⟨x, hx⟩ := hne
+  simpa only [PreconnectedSpace.connectedComponent_eq_univ, inter_univ] using
+    hS.isCompact_inter_connectedComponent_of_isFutureTrapped hv hb ht hx hA hJ hE
 
 end Projection
 

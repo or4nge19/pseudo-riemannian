@@ -223,6 +223,16 @@ variable {C}
 theorem CausalPrec.causalLE (h : C.CausalPrec p q) : C.CausalLE p q :=
   Relation.ReflTransGen.single h
 
+/-- Causal influence stays in the connected component of the initial point. -/
+theorem CausalLE.connectedComponent_eq (h : C.CausalLE p q) :
+    connectedComponent p = connectedComponent q := by
+  rcases C.causalLE_iff.1 h with rfl | ⟨γ, hγ, rfl, rfl⟩
+  · rfl
+  exact _root_.connectedComponent_eq
+    ((isPreconnected_Icc.image γ hγ.continuousOn).subset_connectedComponent
+      (mem_image_of_mem _ (left_mem_Icc.2 zero_le_one))
+      (mem_image_of_mem _ (right_mem_Icc.2 zero_le_one)))
+
 theorem CausalLE.trans (hpq : C.CausalLE p q) (hqr : C.CausalLE q r) : C.CausalLE p r :=
   Relation.ReflTransGen.trans hpq hqr
 

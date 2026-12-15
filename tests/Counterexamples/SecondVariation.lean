@@ -299,7 +299,6 @@ run_cmd do
     ``PseudoRiemannian.TimeOrientation.exists_timelike_variation_of_indexFormIntegrand_pos,
     ``PseudoRiemannian.TimeOrientation.mem_cone_iff_of_isPreconnected,
     ``PseudoRiemannian.TimeOrientation.affine_time_le_one_of_nonnegOnNullCone,
-    ``PseudoRiemannian.TimeOrientation.affine_time_le_one_of_mem_horismosFuture,
     ``PseudoRiemannian.exists_timelike_variation_of_indexForm_pos,
     ``PseudoRiemannian.submanifoldIndexForm_nonpos_of_horismos,
     ``PseudoRiemannian.mem_chronoFuture_of_integral_ricci_gt,
