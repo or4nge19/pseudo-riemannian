@@ -332,7 +332,7 @@ theorem hasDerivAt_scalarFieldAction_add_smul_laplacian (hcov : cov.IsPseudoLevi
             V ((φ + s • ψ) x)) • dvol x -
           (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x))
       (Manifold.densityIntegral I (fun x ↦
-        (ψ x * (cov.laplacian φ x - deriv V (φ x))) • dvol x)) 0 := by
+        (ψ x * (cov.divergence (gradient I φ) x - deriv V (φ x))) • dvol x)) 0 := by
   refine (hasDerivAt_scalarFieldAction_add_smul (fun x _ ↦ (hφ.of_le one_le_two) x)
     (fun x _ ↦ hV.contDiffAt) hψ hK hψK).congr_deriv ?_
   exact (hcov.densityIntegral_mul_laplacian_sub_mul_volumeDensity (fun x _ ↦ hφ x) hψ hK hψK
@@ -355,13 +355,13 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLev
         (2⁻¹ * pseudoInner ℝ (gradient I (φ + s • ψ) x) (gradient I (φ + s • ψ) x) +
             V ((φ + s • ψ) x)) • dvol x -
           (2⁻¹ * pseudoInner ℝ (gradient I φ x) (gradient I φ x) + V (φ x)) • dvol x)) 0 0) ↔
-      ∀ x, cov.laplacian φ x = deriv V (φ x) := by
+      ∀ x, cov.divergence (gradient I φ) x = deriv V (φ x) := by
   have : IsManifold I (0 + 2) M := by rw [zero_add]; infer_instance
   have : IsContMDiffPseudoRiemannianBundle I (0 + 1) E (TangentSpace I : M → Type _) := by
     rw [zero_add]; infer_instance
   have : ContMDiffCovariantDerivative cov 0 := hcov.contMDiffCovariantDerivative
-  have hf : Continuous fun x ↦ cov.laplacian φ x - deriv V (φ x) :=
-    (contMDiff_zero_iff.1 (cov.contMDiff_laplacian (n := 0) hφ)).sub
+  have hf : Continuous fun x ↦ cov.divergence (gradient I φ) x - deriv V (φ x) :=
+    (contMDiff_zero_iff.1 (cov.contMDiff_divergence_gradient (n := 0) hφ)).sub
       ((hV.continuous_deriv le_rfl).comp hφ.continuous)
   refine ⟨fun hst x ↦ sub_eq_zero.1
     (Manifold.eq_zero_of_forall_densityIntegral_volumeDensity_eq_zero (n := k + 1) I hr
@@ -378,7 +378,7 @@ theorem forall_hasDerivAt_scalarFieldAction_add_smul_iff (hcov : cov.IsPseudoLev
     ring
   · refine (hcov.hasDerivAt_scalarFieldAction_add_smul_laplacian hφ hV (hψ.of_le hr₁) hK
       hψK).congr_deriv ?_
-    have h0 : (fun x ↦ (ψ x * (cov.laplacian φ x - deriv V (φ x))) • dvol x) = 0 :=
+    have h0 : (fun x ↦ (ψ x * (cov.divergence (gradient I φ) x - deriv V (φ x))) • dvol x) = 0 :=
       funext fun x ↦ by
         rw [hKG x, sub_self, mul_zero]
         exact zero_smul ℝ (dvol x)
@@ -472,9 +472,8 @@ theorem action_stationary_einsteinScalar_iff (hcov : cov.IsPseudoLeviCivitaConne
       (Eventually.of_forall fun s ↦ by beta_reduce; rw [zero_add, inv_mul_cancel_left₀ h2κ]),
       fun hd ↦ ((hd.const_mul (2 * κ)).const_add 0).congr_deriv (by rw [mul_zero])⟩
   have hKG := hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := k) hr₁ hr hφ hV
-  have hLC (x : M) : cov.laplacian φ x = (pseudoLeviCivitaConnection I M).laplacian φ x :=
-    hcov.laplacian_eq (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I)
-      (hφ x).mdifferentiableAt_gradient
+  have hLC (x : M) : cov.divergence (gradient I φ) x = laplacian I φ x :=
+    hcov.divergence_gradient_eq_laplacian (hφ x).mdifferentiableAt_gradient
   rw [hcov.action_stationary_scalarField_iff Λ κ (hφ.of_le one_le_two)
     (hV.continuous.comp hφ.continuous), hrel]
   simp only [mvfderiv_inverse_flatEquiv_apply, hvol]

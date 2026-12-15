@@ -20,7 +20,7 @@ Levi-Civita connection (O'Neill, Corollary 7.43),
 * `scal = scal^B - 2 d Δf / f + scal^F / f² - d (d - 1) ⟪grad f, grad f⟫ / f²`.
 
 Here `H^f` is the covariant Hessian (`CovariantDerivative.hessian`) and `Δ` the Laplacian
-(`CovariantDerivative.laplacian`) of the base.
+(`PseudoRiemannian.laplacian`) of the base.
 
 ## Main statements
 
@@ -175,16 +175,16 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
 /-- `Ric(V, W) = Ric^F(V, W) - ⟪V, W⟫ f^#` (O'Neill, Corollary 7.43 (3)), with
 `f^# = Δf / f + (d - 1) ⟪grad f, grad f⟫ / f²`, `d = dim F`, the warped pairing `⟪V, W⟫`, and
-`Δ` the Laplacian (`CovariantDerivative.laplacian`) of the base. -/
+`Δ` the Laplacian (`PseudoRiemannian.laplacian`) of the base. -/
 theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
       covF.ricci x.2 v w - pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) *
-        (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
+        (laplacian IB f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) := by
   suffices H : ∀ T : TangentSpace (IB.prod IF) x →ₗ[ℝ] TangentSpace (IB.prod IF) x,
       (∀ u, T u = cov.curvatureTensor x u (inrT IB IF x v) (inrT IB IF x w)) →
       LinearMap.trace ℝ _ T = covF.ricci x.2 v w - pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) *
-        (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
+        (laplacian IB f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2) by
     rw [ricci_apply]
     exact H _ fun _ ↦ rfl
@@ -217,7 +217,8 @@ theorem ricci_inrT_inrT (hf : CMDiffAt 2 f x.1) (v w : TangentSpace IF x.2) :
     module
   rw [map_sub, map_add, map_smul, map_smul, LinearMap.trace_id,
     LinearMap.trace_smulRight] at e₂
-  rw [e₁, map_smul, ← laplacian_apply, smul_eq_mul]
+  rw [e₁, map_smul, ← divergence_apply, smul_eq_mul,
+    hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient]
   simp only [ContinuousLinearMap.coe_coe, PseudoInnerProductSpace.pseudoInnerSL_apply,
     smul_eq_mul] at e₂
   have hfin : (Module.finrank ℝ (TangentSpace IF x.2) : ℝ) = Module.finrank ℝ EF := rfl
@@ -237,7 +238,7 @@ theorem ricci_apply_eq (hf : CMDiffAt 2 f x.1) (u v : TangentSpace (IB.prod IF) 
           (mfderiv (IB.prod IF) IF Prod.snd x v) -
         pseudoInner ℝ (inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x u))
             (inrT IB IF x (mfderiv (IB.prod IF) IF Prod.snd x v)) *
-          (covB.laplacian f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
+          (laplacian IB f x.1 / f x.1 + (Module.finrank ℝ EF - 1) *
             pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2)) := by
   conv_lhs => rw [← inlT_add_inrT x u, ← inlT_add_inrT x v]
   simp only [map_add, add_apply]
@@ -250,14 +251,14 @@ theorem ricci_apply_eq (hf : CMDiffAt 2 f x.1) (u v : TangentSpace (IB.prod IF) 
 `scal = scal^B - 2 d Δf / f + scal^F / f² - d (d - 1) ⟪grad f, grad f⟫ / f²`, `d = dim F`. -/
 theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
     cov.scalarCurvature x =
-      covB.scalarCurvature x.1 - 2 * Module.finrank ℝ EF * covB.laplacian f x.1 / f x.1 +
+      covB.scalarCurvature x.1 - 2 * Module.finrank ℝ EF * laplacian IB f x.1 / f x.1 +
         covF.scalarCurvature x.2 / f x.1 ^ 2 -
         Module.finrank ℝ EF * (Module.finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
   have hf0 := hW.ne_zero x.1
   set d : ℝ := (Module.finrank ℝ EF : ℝ)
   set g := pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1)
-  set c := covB.laplacian f x.1 / f x.1 + (d - 1) * g / f x.1 ^ 2
+  set c := laplacian IB f x.1 / f x.1 + (d - 1) * g / f x.1 ^ 2
   rw [scalarCurvature, trace_tangentSpace_prod]
   have eB : (mfderiv (IB.prod IF) IB Prod.fst x).toLinearMap ∘ₗ
       ((PseudoInnerProductSpace.sharpL (TangentSpace (IB.prod IF) x)) ∘L
@@ -294,7 +295,7 @@ theorem scalarCurvature_eq (hf : CMDiffAt 2 f x.1) :
     rw [hW.mfderiv_snd_sharpL, hR, map_sub, map_smul, PseudoInnerProductSpace.sharpL_pseudoInnerSL,
       smul_sub, smul_smul, inv_mul_cancel_left₀ (pow_ne_zero 2 hf0)]
   rw [eB, eF, map_sub, map_smul, map_sub, map_smul, map_smul, LinearMap.trace_id,
-    ← laplacian_apply]
+    ← divergence_apply, hcovB.divergence_gradient_eq_laplacian hf.mdifferentiableAt_gradient]
   change covB.scalarCurvature x.1 - _ + ((f x.1 ^ 2)⁻¹ • covF.scalarCurvature x.2 - c • d) = _
   simp only [smul_eq_mul, c]
   field_simp

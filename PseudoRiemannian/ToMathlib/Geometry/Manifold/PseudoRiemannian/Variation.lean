@@ -92,7 +92,7 @@ first variation, Levi-Civita connection, Palatini identity, scalar curvature
 -/
 public section
 
-open Bundle FiberBundle Filter Set PseudoInnerProductSpace
+open Bundle PseudoRiemannian FiberBundle Filter Set PseudoInnerProductSpace
 open scoped Manifold ContDiff Topology
 
 /-! ### Installed metrics -/
@@ -982,7 +982,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
           TangentSpace I z →L[ℝ] TangentSpace I z →L[ℝ] ℝ) + s • h z) y = 0) :
     HasDerivAt (fun s ↦ metricTrace ((covs s).ricci x))
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x) 0 := by
+        cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) 0 := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   set f : M → ℝ := fun y ↦ metricTrace (h y) with hf
   let b := Module.finBasis ℝ (TangentSpace I x)
@@ -1023,10 +1023,11 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
   simp only [hsplit, Finset.sum_sub_distrib]
   -- The Hessian term.
   have hB : ∑ j, LinearMap.trace ℝ (TangentSpace I x) (DδΓ (b j) (c j)).toLinearMap =
-      2⁻¹ * cov.laplacian f x := by
+      2⁻¹ * cov.divergence (gradient I f) x := by
     simp only [hDδΓ, hcov.isPseudoMetricCompatible.trace_homBundle_koszulTensor hh hsymm,
       ← Finset.mul_sum]
-    rw [hcov.isPseudoMetricCompatible.laplacian_eq_trace_hessian hf2, ← metricTrace_eq_sum b]
+    rw [hcov.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian hf2,
+        ← metricTrace_eq_sum b]
     rfl
   -- The divergence term, through the trace vector `V` of `δΓ`.
   set V : Π y : M, TangentSpace I y := (fun y ↦ sharpL (TangentSpace I y)
@@ -1049,7 +1050,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci
     rfl
   have hgrad' : MDiffAt (T% ((2 : ℝ)⁻¹ • PseudoRiemannian.gradient I f)) x :=
     mdifferentiableAt_const.smul_section hgrad
-  rw [hA, hB, hV, cov.divergence_sub hdiv hgrad', cov.divergence_const_smul _ hgrad, laplacian,
+  rw [hA, hB, hV, cov.divergence_sub hdiv hgrad', cov.divergence_const_smul _ hgrad,
     smul_eq_mul]
   ring
 
@@ -1079,7 +1080,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature
             (covs s).ricci x).toLinearMap)
       (-metricInner (h x) (cov.ricci x) +
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) 0 := by
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) 0 := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
   -- At `s = 0` the curvature is that of `∇`.
   have hD0 := (hcov.eventually_difference_eq_smul (hh.self_of_nhds.mdifferentiableAt (by norm_num))
@@ -1354,7 +1355,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_metricTrace_ricci_add_smul
     HasDerivAt (fun s ↦ metricTrace
       ((letI := (gs s).toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M).ricci x))
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x) 0 :=
+        cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) 0 :=
   hcov.hasDerivAt_metricTrace_ricci hh (eventually_symm_of_eventually_add_smul hgs)
     (eventually_torsion_eq_zero_and_homBundle_add_smul_eq_zero
       (covs := fun s ↦ letI := (gs s).toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M)
@@ -1378,7 +1379,7 @@ theorem IsPseudoLeviCivitaConnection.hasDerivAt_scalarCurvature_add_smul
         (pseudoLeviCivitaConnection I M).scalarCurvature x)
       (-metricInner (h x) (cov.ricci x) +
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) 0 := by
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) 0 := by
   refine (hcov.hasDerivAt_scalarCurvature hh (eventually_symm_of_eventually_add_smul hgs)
     (eventually_torsion_eq_zero_and_homBundle_add_smul_eq_zero
       (covs := fun s ↦ letI := (gs s).toPseudoInnerProductSpace; pseudoLeviCivitaConnection I M)

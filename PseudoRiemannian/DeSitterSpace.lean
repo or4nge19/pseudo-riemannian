@@ -358,7 +358,8 @@ theorem hasDerivAt_scalarFieldAction_const_add_smul_deSitter_four
                 TangentSpace (𝓡 4) y)) x))
       0 0 :=
   (hcov.forall_hasDerivAt_scalarFieldAction_add_smul_iff (k := 3) le_rfl (by norm_num)
-    contMDiff_const hV).2 (fun x ↦ by rw [laplacian_const, Pi.zero_apply, hc.deriv]) ψ K hψ hK hψK
+    contMDiff_const hV).2 (fun x ↦ by rw [gradient_const, divergence_zero, Pi.zero_apply, hc.deriv])
+        ψ K hψ hK hψK
 
 /-- A point of four-dimensional de Sitter space with vanishing time coordinate:
 `(ℓ u / ‖u‖, 0)` for any `u ≠ 0` in the four-dimensional space `F`. -/

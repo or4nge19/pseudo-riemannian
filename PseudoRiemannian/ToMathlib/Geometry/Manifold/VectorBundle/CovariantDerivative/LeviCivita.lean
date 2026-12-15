@@ -75,42 +75,6 @@ open Bundle FiberBundle Function NormedSpace PseudoInnerProductSpace VectorField
 
 open scoped Manifold ContDiff
 
--- More injectivity-like lemmas on Riemannian vector bundles.
-section ext
-
-open scoped RealInnerProductSpace
-
-section
-
-variable
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
-  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ x, NormedAddCommGroup (E x)]
-  [∀ x, InnerProductSpace ℝ (E x)] [FiberBundle F E]
-
-end
-
-section -- and a specialisation to manifolds
-
--- Let `M` be a `C²` manifold modeled on `(E, H)`, endowed with a Riemannian metric.
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-
-/-- A tangent vector at `x` is uniquely determined by its pairing with `C^n` vector fields -/
-lemma injective_inner_contMDiffAt_vectorField {n : ℕ∞ω} (x : M) :
-    Function.Injective
-      (fun X₀ : TangentSpace I x ↦
-        fun (Z : Π x, TangentSpace I x) (_ : CMDiffAt n (T% Z) x) ↦ pseudoInner ℝ X₀ (Z x)) :=
-  injective_inner_contMDiffAt_section (E := TangentSpace I) I E n x
-
-end
-
-end ext
-
 -- Let `M` be a `C²` manifold modeled on `(E, H)`.
 variable
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

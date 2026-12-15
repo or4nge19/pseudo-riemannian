@@ -5,35 +5,32 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Gradient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Divergence
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.MetricDual
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 
 /-!
-# The Laplacian of a pseudo-Riemannian connection
+# The pseudo-Riemannian Laplacian
 
-The Laplacian `Δf = div (grad f)` (O'Neill, Definition 3.50) is the divergence of the metric
-gradient, relative to the given connection. Its linearity and product rule hold for `C²` germs in
-every signature, without torsion or compatibility assumptions. For a metric-compatible connection
-it is also the trace of the raised covariant differential, and so the metric contraction of the
-Hessian (`IsPseudoMetricCompatible.laplacian_eq_trace_hessian`). For the Levi-Civita connection it
-is the Laplace–Beltrami operator in positive signature and the d'Alembertian `□` in Lorentzian
-signature: one operator, whatever the signature.
+The Laplacian of the metric is the divergence of its gradient for the Levi-Civita connection.
+The algebra and regularity proofs work for the divergence of the gradient for *any*
+connection. The trace formula only needs metric compatibility. Uniqueness identifies the
+divergences of all Levi-Civita connections wherever the gradient is differentiable.
 
 ## Main definitions
 
-* `CovariantDerivative.laplacian`: `Δf = div (grad f)`.
+* `PseudoRiemannian.laplacian` is the Laplace–Beltrami operator in positive signature and
+  the d'Alembertian in Lorentzian signature.
 
 ## Main statements
 
-* `CovariantDerivative.laplacian_add`, `laplacian_sub`, `laplacian_neg`, `laplacian_const_smul`:
-  linearity on `C²` germs.
-* `CovariantDerivative.laplacian_mul`: `Δ(fg) = f Δg + g Δf + 2 ⟪grad f, grad g⟫` (O'Neill,
-  Exercise 3.9(e)).
-* `CovariantDerivative.IsPseudoMetricCompatible.laplacian_eq_trace`: the trace of the raised
-  covariant differential.
-* `CovariantDerivative.contMDiff_laplacian` and its local forms: two derivatives of the function
-  and one of the metric are lost.
+* `CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_gradient_eq_laplacian`
+  transports formulas between a supplied Levi-Civita connection and the metric operator.
+* `CovariantDerivative.divergence_gradient_mul` is the product rule on twice differentiable germs.
+* `CovariantDerivative.contMDiff_divergence_gradient` gives the regularity of the result.
 
 ## Conventions
 
@@ -61,43 +58,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
 
-/-- The Laplacian `Δf = div (grad f)` (O'Neill, Definition 3.50), relative to the given
-connection; the d'Alembertian `□` in Lorentzian signature. -/
-@[expose] def laplacian (f : M → ℝ) : M → ℝ :=
-  cov.divergence (gradient I f)
+/-- The divergence of a constant function's gradient is zero for every connection. -/
+theorem divergence_gradient_const (c : ℝ) :
+    cov.divergence (gradient I (fun _ : M ↦ c)) = 0 := by
+  rw [gradient_const, divergence_zero]
 
-theorem laplacian_apply (f : M → ℝ) (x : M) :
-    cov.laplacian f x =
-      LinearMap.trace ℝ (TangentSpace I x) (cov (gradient I f) x).toLinearMap :=
-  rfl
-
-@[simp] theorem laplacian_const (c : ℝ) : cov.laplacian (fun _ : M ↦ c) = 0 := by
-  simp [laplacian]
-
-@[simp] theorem laplacian_zero : cov.laplacian (0 : M → ℝ) = 0 :=
-  cov.laplacian_const 0
+/-- Every connection kills the gradient of the zero function. -/
+theorem divergence_gradient_zero : cov.divergence (gradient I (0 : M → ℝ)) = 0 :=
+  cov.divergence_gradient_const 0
 
 section Algebra
 
 variable [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
   {f g : M → ℝ} {x : M}
 
-theorem laplacian_neg (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    cov.laplacian (-f) x = -cov.laplacian f x := by
-  rw [laplacian, gradient_neg, cov.divergence_neg hf.mdifferentiableAt_gradient]
-  rfl
+/-- Divergence of the gradient respects negation. -/
+theorem divergence_gradient_neg (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
+    cov.divergence (gradient I (-f)) x = -cov.divergence (gradient I f) x := by
+  rw [gradient_neg, cov.divergence_neg hf.mdifferentiableAt_gradient]
 
-theorem laplacian_const_smul (c : ℝ) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    cov.laplacian (c • f) x = c • cov.laplacian f x := by
+/-- Divergence of the gradient respects constant scalar multiplication. -/
+theorem divergence_gradient_const_smul (c : ℝ) (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
+    cov.divergence (gradient I (c • f)) x = c • cov.divergence (gradient I f) x := by
   have hgrad : gradient I (c • f) = c • gradient I f :=
     funext fun _ ↦ gradient_smul c
-  rw [laplacian, hgrad, cov.divergence_const_smul c hf.mdifferentiableAt_gradient]
-  rfl
+  rw [hgrad, cov.divergence_const_smul c hf.mdifferentiableAt_gradient]
 
 /-- The second-order sum rule is local: only `C²` germs at the evaluation point are needed. -/
-theorem laplacian_add (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+theorem divergence_gradient_add (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) :
-    cov.laplacian (f + g) x = cov.laplacian f x + cov.laplacian g x := by
+    cov.divergence (gradient I (f + g)) x =
+      cov.divergence (gradient I f) x + cov.divergence (gradient I g) x := by
   have hmdiff (f : M → ℝ) (h : ContMDiffAt I 𝓘(ℝ) 2 f x) :
       ∀ᶠ y in 𝓝 x, MDifferentiableAt I 𝓘(ℝ) f y := by
     obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds (n := 1) (by simp)).mp
@@ -108,23 +99,26 @@ theorem laplacian_add (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
   have heq : gradient I (f + g) =ᶠ[𝓝 x] gradient I f + gradient I g := by
     filter_upwards [hmdiff f hf, hmdiff g hg] with y hfy hgy
     exact gradient_add hfy hgy
-  rw [laplacian, cov.divergence_congr_of_eventuallyEq
+  rw [cov.divergence_congr_of_eventuallyEq
     (hf.add hg).mdifferentiableAt_gradient
     (mdifferentiableAt_add_section hf.mdifferentiableAt_gradient
       hg.mdifferentiableAt_gradient) heq,
     cov.divergence_add hf.mdifferentiableAt_gradient hg.mdifferentiableAt_gradient]
-  rfl
 
-theorem laplacian_sub (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+/-- Divergence of the gradient respects subtraction. -/
+theorem divergence_gradient_sub (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) :
-    cov.laplacian (f - g) x = cov.laplacian f x - cov.laplacian g x := by
+    cov.divergence (gradient I (f - g)) x =
+      cov.divergence (gradient I f) x - cov.divergence (gradient I g) x := by
   have hng : ContMDiffAt I 𝓘(ℝ) 2 (-g) x := hg.neg
-  rw [sub_eq_add_neg, cov.laplacian_add hf hng, cov.laplacian_neg hg, sub_eq_add_neg]
+  rw [sub_eq_add_neg, cov.divergence_gradient_add hf hng, cov.divergence_gradient_neg hg,
+    sub_eq_add_neg]
 
 /-- The principal symbol is the inverse metric: the cross term pairs the two gradients. -/
-theorem laplacian_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
+theorem divergence_gradient_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) :
-    cov.laplacian (f * g) x = f x * cov.laplacian g x + g x * cov.laplacian f x +
+    cov.divergence (gradient I (f * g)) x =
+      f x * cov.divergence (gradient I g) x + g x * cov.divergence (gradient I f) x +
       2 * pseudoInner ℝ (gradient I f x) (gradient I g x) := by
   have hmdiff (f : M → ℝ) (h : ContMDiffAt I 𝓘(ℝ) 2 f x) :
       ∀ᶠ y in 𝓝 x, MDifferentiableAt I 𝓘(ℝ) f y := by
@@ -141,7 +135,7 @@ theorem laplacian_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
   have hgf := hf.mdifferentiableAt_gradient
   have hgg := hg.mdifferentiableAt_gradient
   have hfg : ContMDiffAt I 𝓘(ℝ) 2 (f * g) x := hf.smul hg
-  rw [laplacian, cov.divergence_congr_of_eventuallyEq
+  rw [cov.divergence_congr_of_eventuallyEq
     hfg.mdifferentiableAt_gradient
     (mdifferentiableAt_add_section (hdf.smul_section hgg) (hdg.smul_section hgf)) heq,
     cov.divergence_add (hdf.smul_section hgg) (hdg.smul_section hgf),
@@ -149,26 +143,42 @@ theorem laplacian_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
   rw [← inner_gradient_left f x (gradient I g x),
     ← inner_gradient_left g x (gradient I f x),
     real_pseudoInner_comm (gradient I f x) (gradient I g x)]
-  change f x * cov.laplacian g x + _ + (g x * cov.laplacian f x + _) = _
   ring
+
+/-- Divergence of the gradient distributes over finite sums of twice differentiable germs. -/
+theorem divergence_gradient_sum {ι : Type*} {a : Finset ι} {φ : ι → M → ℝ}
+    (hφ : ∀ i ∈ a, ContMDiffAt I 𝓘(ℝ) 2 (φ i) x) :
+    cov.divergence (gradient I (∑ i ∈ a, φ i)) x =
+      ∑ i ∈ a, cov.divergence (gradient I (φ i)) x := by
+  classical
+  suffices ContMDiffAt I 𝓘(ℝ) 2 (∑ i ∈ a, φ i) x ∧
+      cov.divergence (gradient I (∑ i ∈ a, φ i)) x =
+        ∑ i ∈ a, cov.divergence (gradient I (φ i)) x from this.2
+  induction a using Finset.induction_on with
+  | empty =>
+    rw [Finset.sum_empty, Finset.sum_empty, divergence_gradient_zero]
+    exact ⟨contMDiffAt_const, rfl⟩
+  | insert i a hi ih =>
+    obtain ⟨ha, he⟩ := ih fun j hj ↦ hφ j (Finset.mem_insert_of_mem hj)
+    have h := hφ i (Finset.mem_insert_self ..)
+    rw [Finset.sum_insert hi, Finset.sum_insert hi, cov.divergence_gradient_add h ha, he]
+    exact ⟨h.add ha, rfl⟩
 
 variable [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
 
 /-- Metric compatibility identifies the Laplacian with the trace of the raised
 covariant differential. No symmetry of the covariant differential is required. -/
-theorem IsPseudoMetricCompatible.laplacian_eq_trace (hcov : cov.IsPseudoMetricCompatible)
+theorem IsPseudoMetricCompatible.divergence_gradient_eq_trace (hcov : cov.IsPseudoMetricCompatible)
     (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    cov.laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
+    cov.divergence (gradient I f) x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
         (cov.homBundle (trivial I M ℝ) (mvfderiv I f) x)).toLinearMap := by
   have hdf : MDifferentiableAt I (I.prod 𝓘(ℝ, E →L[ℝ] ℝ))
       (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
         (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (mvfderiv I f y)) x :=
     (contMDiffAt_trivial (n := 1) hf).mdifferentiableAt one_ne_zero
-  change LinearMap.trace ℝ (TangentSpace I x)
-    (cov (fun y ↦ PseudoInnerProductSpace.sharpL (TangentSpace I y)
-      (mvfderiv I f y)) x).toLinearMap = _
-  rw [hcov.cov_sharpL hdf]
+  exact congrArg (fun A : TangentSpace I x →L[ℝ] TangentSpace I x ↦
+    LinearMap.trace ℝ _ A.toLinearMap) (hcov.cov_sharpL hdf)
 
 end Algebra
 
@@ -179,33 +189,81 @@ variable {n : ℕ∞ω}
   {f : M → ℝ}
 
 /-- Two derivatives of the function and one derivative of the metric are lost in the operator. -/
-theorem contMDiffOn_laplacian {s : Set M}
+theorem contMDiffOn_divergence_gradient {s : Set M}
     (hcov : ContMDiffCovariantDerivativeOn E n cov s)
     (hf : ContMDiffOn I 𝓘(ℝ) ((n + 1) + 1) f s) (hs : IsOpen s) :
-    ContMDiffOn I 𝓘(ℝ) n (cov.laplacian f) s :=
+    ContMDiffOn I 𝓘(ℝ) n (cov.divergence (gradient I f)) s :=
   cov.contMDiffOn_divergence hcov (hf.gradient hs)
 
 /-- The Laplacian preserves the expected regularity, including smooth and analytic orders. -/
-theorem contMDiff_laplacian [ContMDiffCovariantDerivative cov n]
+theorem contMDiff_divergence_gradient [ContMDiffCovariantDerivative cov n]
     (hf : ContMDiff I 𝓘(ℝ) ((n + 1) + 1) f) :
-    ContMDiff I 𝓘(ℝ) n (cov.laplacian f) :=
+    ContMDiff I 𝓘(ℝ) n (cov.divergence (gradient I f)) :=
   cov.contMDiff_divergence hf.gradient
 
 variable [T2Space M] [IsManifold I (n + 1) M] [ContMDiffCovariantDerivative cov n]
 
 /-- By locality of the connection, the regularity theorem holds on open sets. -/
-theorem contMDiffOn_laplacian_of_isOpen {s : Set M} (hs : IsOpen s)
+theorem contMDiffOn_divergence_gradient_of_isOpen {s : Set M} (hs : IsOpen s)
     (hf : ContMDiffOn I 𝓘(ℝ) ((n + 1) + 1) f s) (hn : n + 1 ≤ ∞) :
-    ContMDiffOn I 𝓘(ℝ) n (cov.laplacian f) s :=
+    ContMDiffOn I 𝓘(ℝ) n (cov.divergence (gradient I f)) s :=
   cov.contMDiffOn_divergence_of_isOpen hs (hf.gradient hs) hn
 
 /-- Finite-order germs suffice for local regularity of the Laplacian. -/
-theorem contMDiffAt_laplacian
+theorem contMDiffAt_divergence_gradient
     [ContMDiffVectorBundle (n + 1) E (TangentSpace I : M → Type _) I]
     {x : M} (hf : ContMDiffAt I 𝓘(ℝ) ((n + 1) + 1) f x) (hn : n + 1 < ∞) :
-    ContMDiffAt I 𝓘(ℝ) n (cov.laplacian f) x :=
+    ContMDiffAt I 𝓘(ℝ) n (cov.divergence (gradient I f)) x :=
   cov.contMDiffAt_divergence hf.gradient hn
 
 end Regularity
 
 end CovariantDerivative
+
+open CovariantDerivative
+
+namespace PseudoRiemannian
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
+  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+  {f g : M → ℝ} {x : M}
+
+variable (I) in
+/-- The metric Laplacian, the divergence of the gradient for the Levi-Civita connection. -/
+@[expose] def laplacian (f : M → ℝ) : M → ℝ :=
+  (pseudoLeviCivitaConnection I M).divergence (gradient I f)
+
+/-- At a point the Laplacian is the trace of the derivative of the gradient. -/
+theorem laplacian_apply (f : M → ℝ) (x : M) :
+    laplacian I f x = LinearMap.trace ℝ (TangentSpace I x)
+      (pseudoLeviCivitaConnection I M (gradient I f) x).toLinearMap :=
+  rfl
+
+/-- Levi-Civita connections agree on the divergence of any differentiable field at the point. -/
+theorem _root_.CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_eq
+    {cov cov' : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcov' : cov'.IsPseudoLeviCivitaConnection)
+    {X : Π y, TangentSpace I y} (hX : MDiffAt (T% X) x) :
+    cov.divergence X x = cov'.divergence X x := by
+  rw [divergence_apply, divergence_apply, ContinuousLinearMap.ext (hcov.uniqueness I hcov' hX)]
+
+/-- Levi-Civita uniqueness identifies the divergence of a differentiable gradient. -/
+theorem _root_.CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_gradient_eq_laplacian
+    {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hf : MDiffAt (T% (gradient I f)) x) :
+    cov.divergence (gradient I f) x = laplacian I f x :=
+  hcov.divergence_eq (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I) hf
+
+/-- Only the germ of the function enters the Laplacian at a twice differentiable point. -/
+theorem laplacian_congr_of_eventuallyEq (hf : CMDiffAt 2 f x) (h : f =ᶠ[𝓝 x] g) :
+    laplacian I f x = laplacian I g x := by
+  refine (pseudoLeviCivitaConnection I M).divergence_congr_of_eventuallyEq
+    hf.mdifferentiableAt_gradient (hf.congr_of_eventuallyEq h.symm).mdifferentiableAt_gradient ?_
+  filter_upwards [h.eventuallyEq_nhds] with y hy
+  exact congrArg (PseudoInnerProductSpace.sharpL (TangentSpace I y))
+    (Filter.EventuallyEq.mvfderiv_eq hy)
+
+end PseudoRiemannian

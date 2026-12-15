@@ -77,6 +77,7 @@ no integrability of `scal_g dvol_g`.
 Einstein–Hilbert action, first variation, scalar curvature, volume density
 -/
 
+open PseudoRiemannian
 open Bundle Set Filter Module PseudoInnerProductSpace ContinuousLinearMap CovariantDerivative
 open scoped Manifold Topology ContDiff
 
@@ -493,7 +494,7 @@ theorem hasDerivAt_scalarCurvature_mul_volumeDensity (hcov : cov.IsPseudoLeviCiv
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b)
       ((-metricInner (h x) (cov.einsteinTensor x) +
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x)) *
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x)) *
         Manifold.volumeDensity I (fun y ↦
           PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) 0 := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
@@ -573,7 +574,7 @@ theorem hasDerivAt_scalarCurvature_mul_volumeDensity_sub (hcov : cov.IsPseudoLev
           TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ) + s • h y) x b)
       ((-metricInner (h x) (cov.einsteinTensor x) +
         (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-          cov.laplacian (fun y ↦ metricTrace (h y)) x) - Λ * metricTrace (h x)) *
+          cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) - Λ * metricTrace (h x)) *
         Manifold.volumeDensity I (fun y ↦
           PseudoInnerProductSpace.pseudoInnerSL (𝕜 := ℝ) (E := TangentSpace I y)) x b) 0 := by
   have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
@@ -1160,7 +1161,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   set ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     (-metricInner (h x) (cov.einsteinTensor x) +
       (cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x -
-        cov.laplacian (fun y ↦ metricTrace (h y)) x) - Λ * metricTrace (h x)) • vol x
+        cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x) - Λ * metricTrace (h x)) • vol x
     with hρ'_def
   have hderiv (x : M) (b : Fin (k + 1) → TangentSpace I x) :
       HasDerivAt (fun s ↦ ρ s x b) (ρ' x b) 0 := by
@@ -1189,7 +1190,7 @@ theorem hasDerivAt_densityIntegral_sub_scalarCurvature_sub_mul_volumeDensity_of_
   set B₁ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     cov.divergence (fun y ↦ sharpL (TangentSpace I y) (cov.divergenceBilin h y)) x • vol x
   set B₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
-    cov.laplacian (fun y ↦ metricTrace (h y)) x • vol x
+    cov.divergence (gradient I (fun y ↦ metricTrace (h y))) x • vol x
   set Gd : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin (k + 1)) := fun x ↦
     metricInner (h x) (cov.einsteinTensor x + (Λ • PseudoInnerProductSpace.pseudoInnerSL :
       TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)) • vol x

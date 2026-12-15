@@ -124,8 +124,8 @@ theorem gradient_time (x : P) : gradient I (fun y : P ↦ y.2) x =
   rw [inner_model, deriv_model, fderiv_snd]
   simp
 
-theorem wave_time (x : P) : flatConnection.laplacian (fun y : P ↦ y.2) x = 0 := by
-  rw [laplacian_apply]
+theorem wave_time (x : P) : flatConnection.divergence (gradient I (fun y : P ↦ y.2)) x = 0 := by
+  rw [divergence_apply]
   have hg : gradient I (fun y : P ↦ y.2) =
       fun y ↦ (fromTangentSpace (𝕜 := ℝ) y).symm (0, -1) := funext gradient_time
   rw [hg]
@@ -143,11 +143,12 @@ theorem wave_time (x : P) : flatConnection.laplacian (fun y : P ↦ y.2) x = 0 :
   simp
 
 theorem wave_time_square (x : P) :
-    flatConnection.laplacian (fun y : P ↦ y.2 * y.2) x = -2 := by
+    flatConnection.divergence (gradient I (fun y : P ↦ y.2 * y.2)) x = -2 := by
   have ht : ContMDiffAt I 𝓘(ℝ) 2 (fun y : P ↦ y.2) x :=
     contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd
-  change flatConnection.laplacian ((fun y : P ↦ y.2) * (fun y : P ↦ y.2)) x = -2
-  rw [flatConnection.laplacian_mul ht ht, wave_time, gradient_time, inner_model]
+  suffices flatConnection.divergence (gradient I
+      ((fun y : P ↦ y.2) * (fun y : P ↦ y.2))) x = -2 from this
+  rw [flatConnection.divergence_gradient_mul ht ht, wave_time, gradient_time, inner_model]
   simp
 
 -- The dual-connection trace agrees with the directly computed negative principal part.
@@ -157,7 +158,8 @@ example (x : P) : LinearMap.trace ℝ (TM x)
         (mvfderiv I (fun y : P ↦ y.2 * y.2)) x)).toLinearMap = -2 := by
   have ht : ContMDiffAt I 𝓘(ℝ) 2 (fun y : P ↦ y.2 * y.2) x :=
     contMDiffAt_iff_contDiffAt.mpr (contDiffAt_snd.mul contDiffAt_snd)
-  rw [← IsPseudoMetricCompatible.laplacian_eq_trace flatConnection flat_metric_compatible ht]
+  rw [← IsPseudoMetricCompatible.divergence_gradient_eq_trace flatConnection
+      flat_metric_compatible ht]
   exact wave_time_square x
 
 end Lorentzian
@@ -172,10 +174,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 -- Compatibility is supplied by the Levi-Civita construction, with no assumed connection laws.
 example {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-    (pseudoLeviCivitaConnection I M).laplacian f x = LinearMap.trace ℝ (TangentSpace I x)
+    laplacian I f x = LinearMap.trace ℝ (TangentSpace I x)
       ((PseudoInnerProductSpace.sharpL (TangentSpace I x)).comp
         ((pseudoLeviCivitaConnection I M).hessian (trivial I M ℝ) f x)).toLinearMap :=
-  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).laplacian_eq_trace_hessian hf
+  (isPseudoMetricCompatible_pseudoLeviCivitaConnection I).divergence_gradient_eq_trace_hessian hf
 
 end LeviCivita
 

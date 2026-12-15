@@ -257,10 +257,11 @@ theorem metricContraction_toLinearMap₁₂ (h : V →L[ℝ] V →L[ℝ] ℝ) :
 
 end Topological
 
-section Normed
+section Continuous
 
-variable {𝕜 E G : Type*} [Semiring 𝕜] [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [PseudoInnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G]
+variable {𝕜 E G : Type*} [Semiring 𝕜] [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
+  [ContinuousSMul ℝ E] [PseudoInnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup G] [NormedSpace ℝ G]
   [Module 𝕜 G] [SMulCommClass ℝ 𝕜 G] [SMulCommClass 𝕜 ℝ G] [ContinuousConstSMul 𝕜 G]
 
 variable (𝕜 E G) in
@@ -280,8 +281,11 @@ noncomputable def metricContractionCLM : (E →L[ℝ] E →L[ℝ] G) →L[𝕜] 
       rw [metricContraction_eq_sum (Module.finBasis ℝ E)]
       rfl
     rw [hfun]
-    fun_prop
+    exact continuous_finsetSum _ fun i _ ↦
+      (continuous_eval_const (metricForm.dualBasis toBilinForm_nondegenerate
+        (Module.finBasis ℝ E) i) (F := E →L[ℝ] G)).comp (continuous_eval_const _)
 
+/-- The continuous contraction agrees with algebraic contraction after forgetting continuity. -/
 theorem metricContractionCLM_apply (h : E →L[ℝ] E →L[ℝ] G) :
     metricContractionCLM 𝕜 E G h = metricContraction h.toLinearMap₁₂ :=
   rfl
@@ -293,6 +297,6 @@ theorem metricContractionCLM_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (
       ∑ i, h (b i) (metricForm.dualBasis toBilinForm_nondegenerate b i) :=
   metricContraction_eq_sum b h.toLinearMap₁₂
 
-end Normed
+end Continuous
 
 end PseudoInnerProductSpace

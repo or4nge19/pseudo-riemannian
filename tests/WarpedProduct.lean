@@ -97,7 +97,7 @@ example [T2Space B] [T2Space F] (x : B × F) :
     letI := contMDiffCovariantDerivative_one IF F
     (pseudoLeviCivitaConnection (IB.prod IF) (B × F)).scalarCurvature x =
       (pseudoLeviCivitaConnection IB B).scalarCurvature x.1 -
-        2 * Module.finrank ℝ EF * (pseudoLeviCivitaConnection IB B).laplacian f x.1 / f x.1 +
+        2 * Module.finrank ℝ EF * laplacian IB f x.1 / f x.1 +
         (pseudoLeviCivitaConnection IF F).scalarCurvature x.2 / f x.1 ^ 2 -
         Module.finrank ℝ EF * (Module.finrank ℝ EF - 1) *
           pseudoInner ℝ (gradient IB f x.1) (gradient IB f x.1) / f x.1 ^ 2 := by
@@ -152,7 +152,7 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
 /-- FLRW: the fibre block is `(2K + a ä + 2 ȧ²) g_F`. -/
 example (hd : Module.finrank ℝ EF = 3) (hRicF : ∀ v w,
     covF.ricci x.2 v w = 2 * K * pseudoInner ℝ v w)
-    (hbox : covB.laplacian a x.1 = -a'')
+    (hbox : laplacian IB a x.1 = -a'')
     (hgrad : pseudoInner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2)
     (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
@@ -164,7 +164,7 @@ example (hd : Module.finrank ℝ EF = 3) (hRicF : ∀ v w,
 
 /-- FLRW: `scal = 6 (ä / a + (ȧ² + K) / a²)`. -/
 example (hd : Module.finrank ℝ EF = 3) (hscalB : covB.scalarCurvature x.1 = 0)
-    (hscalF : covF.scalarCurvature x.2 = 6 * K) (hbox : covB.laplacian a x.1 = -a'')
+    (hscalF : covF.scalarCurvature x.2 = 6 * K) (hbox : laplacian IB a x.1 = -a'')
     (hgrad : pseudoInner ℝ (gradient IB a x.1) (gradient IB a x.1) = -a' ^ 2) :
     cov.scalarCurvature x = 6 * (a'' / a x.1 + (a' ^ 2 + K) / a x.1 ^ 2) := by
   rw [hW.scalarCurvature_eq hcov hcovB hcovF ha, hscalB, hscalF, hbox, hgrad, hd]
@@ -187,7 +187,7 @@ omit [ContMDiffVectorBundle 2 EB (TangentSpace IB : B → Type _) IB]
   [ContMDiffCovariantDerivative covB 1] in
 /-- `1 + 1` FLRW, vertical block: `Ric = (ä / a) g`, as in the coordinate computation. -/
 example (hd : Module.finrank ℝ EF = 1) (hRicF : ∀ v w, covF.ricci x.2 v w = 0)
-    (hbox : covB.laplacian a x.1 = -a'') (v w : TangentSpace IF x.2) :
+    (hbox : laplacian IB a x.1 = -a'') (v w : TangentSpace IF x.2) :
     cov.ricci x (inrT IB IF x v) (inrT IB IF x w) =
       a'' / a x.1 * pseudoInner ℝ (inrT IB IF x v) (inrT IB IF x w) := by
   rw [hW.ricci_inrT_inrT hcov hcovB hcovF ha, hRicF, hbox, hd]

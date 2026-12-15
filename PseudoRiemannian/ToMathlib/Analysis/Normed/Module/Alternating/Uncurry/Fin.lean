@@ -111,8 +111,9 @@ theorem alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip
   rw [ContinuousLinearMap.comp_add, alternatizeUncurryFin_add] at h
   exact eq_neg_of_add_eq_zero_right h
 
-/-- Positive-degree branch of `..._smulRight`, which states the rule in every degree. -/
-private theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_succ
+/-- Differentiating the pullback of a covector wedged with a positive-degree form
+gives one term for each factor. -/
+theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_succ
     (a : F →L[𝕜] 𝕜) (η : F [⋀^Fin (n + 1)]→L[𝕜] G) (g dg : E →L[𝕜] F) :
     (alternatizeUncurryFin (a.smulRight η)).fderivCompContinuousLinearMap g dg =
       alternatizeUncurryFin ((a ∘L dg).smulRight (η.compContinuousLinearMap g)) +
@@ -172,9 +173,9 @@ theorem ofSubsingleton_symm_fderivCompContinuousLinearMap_id
   ext v
   rfl
 
-/-- Bottom-degree branch of `..._smulRight`: the derivation kills a `0`-form, so only the scalar
-factor is differentiated. -/
-private theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_fin_zero
+/-- The pullback of a zero-form is constant in the linear map, so only the covector
+contributes to the derivative. -/
+theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_smulRight_fin_zero
     (a : F →L[𝕜] 𝕜) (η : F [⋀^Fin 0]→L[𝕜] G) (g dg : E →L[𝕜] F) :
     (alternatizeUncurryFin (a.smulRight η)).fderivCompContinuousLinearMap g dg =
       alternatizeUncurryFin ((a ∘L dg).smulRight (η.compContinuousLinearMap g)) := by
@@ -251,8 +252,9 @@ theorem curryLeft_alternatizeUncurryFin_flipLinear (A : E →L[𝕜] V)
   rw [curryLeft_alternatizeUncurryFin]
   rfl
 
-/-- Positive-degree branch of `..._flipLinear`, which states the rule in every degree. -/
-private theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_succ
+/-- The product rule for the pullback of a linear map paired with a positive-degree
+operator-valued form. -/
+theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_succ
     (A : F →L[𝕜] V) (c : F [⋀^Fin (n + 1)]→L[𝕜] (V →L[𝕜] G)) (g dg : E →L[𝕜] F) :
     (alternatizeUncurryFin (flipLinear c ∘L A)).fderivCompContinuousLinearMap g dg =
       alternatizeUncurryFin (flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg)) +
@@ -295,8 +297,8 @@ private theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_s
   have hneg := alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_flip (𝕜 := 𝕜) (F := G) h
   rw [hθG _, hc, hsub, hflip, hneg, sub_eq_add_neg]
 
-/-- Bottom-degree branch of `..._flipLinear`: the derivation kills a `0`-form. -/
-private theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_fin_zero
+/-- For an operator-valued zero-form the derivative acts only on the linear factor. -/
+theorem fderivCompContinuousLinearMap_alternatizeUncurryFin_flipLinear_fin_zero
     (A : F →L[𝕜] V) (c : F [⋀^Fin 0]→L[𝕜] (V →L[𝕜] G)) (g dg : E →L[𝕜] F) :
     (alternatizeUncurryFin (flipLinear c ∘L A)).fderivCompContinuousLinearMap g dg =
       alternatizeUncurryFin (flipLinear (c.compContinuousLinearMap g) ∘L (A ∘L dg)) := by

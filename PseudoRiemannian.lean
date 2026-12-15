@@ -256,6 +256,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Bochner
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.BochnerIntegral
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.BundleBochner
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CauchyHyperbolic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalDisplacement
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.CausalPlain
@@ -356,6 +359,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quad
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric.Rotation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric.SphereAngle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Quadric.TransverseTraceless
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.RoughLaplacian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ScalarCurvatureAdjoint
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ScreenCurvature
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SpaceForm
@@ -389,6 +393,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Warp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerCone
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WarpedProduct.RobertsonWalkerNull
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.WeightedEinsteinHilbert
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Weitzenbock
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.ArcLength
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.ChartDistance
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.Length
@@ -468,6 +473,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.PullbackWithin.Torsion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Raychaudhuri
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Riemannian
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.RoughLaplacian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Spray
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.SprayFlow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Tensor

@@ -41,8 +41,6 @@ nor finite-dimensional, and the field is not assumed ultrametric (it is, as soon
   ultrametric space.
 * `exists_unconditionalSchauderBasis_of_countable_dense_span`,
   `exists_unconditionalSchauderBasis_of_separableSpace`: **non-archimedean Gram–Schmidt**.
-* `exists_riesz_chain_not_tOrthogonal`: over `ℝ` a Riesz chain with all rates `1` is not
-  `t`-orthogonal for any `t > 1/2`, so `tOrthogonal_of_riesz` needs the ultrametric inequality.
 * `not_nonempty_unconditionalSchauderBasis_nat_of_finiteDimensional`: in finite dimension there is
   no `ℕ`-indexed basis, which is why Gram–Schmidt indexes its basis by a subset of `ℕ`.
 * `UniformSpace.Completion.isEmpty_unconditionalSchauderBasis_of_not_completeSpace`: over an
@@ -98,10 +96,8 @@ its terms up to the factor `t`. For `t = 1` this is van Rooij's orthogonality. -
 def TOrthogonal (t : ℝ) (e : ι → X) : Prop :=
   ∀ (l : ι →₀ 𝕜) (i : ι), t * (‖l i‖ * ‖e i‖) ≤ ‖Finsupp.linearCombination 𝕜 e l‖
 
-private theorem isUniformInducing_subtypeL (S : Submodule 𝕜 X) : IsUniformInducing S.subtypeL :=
-  isUniformEmbedding_subtype_val.isUniformInducing
-
-private theorem denseRange_subtypeL {S : Submodule 𝕜 X} (hd : Dense (S : Set X)) :
+/-- The continuous linear inclusion of a dense subspace has dense range. -/
+theorem Submodule.denseRange_subtypeL {S : Submodule 𝕜 X} (hd : Dense (S : Set X)) :
     DenseRange S.subtypeL := by
   simpa [DenseRange, Submodule.coe_subtypeL, Subtype.range_coe] using hd
 
@@ -171,14 +167,14 @@ theorem coord_coe (h : TOrthogonal 𝕜 t e) (ht : 0 < t) (he : ∀ i, e i ≠ 0
     (hd : Dense (Submodule.span 𝕜 (Set.range e) : Set X)) (i : ι)
     (y : Submodule.span 𝕜 (Set.range e)) :
     h.coord ht he i (y : X) = (h.linearIndependent ht he).repr y i :=
-  ContinuousLinearMap.extend_eq (h.spanCoord ht he i) (denseRange_subtypeL hd)
-    (isUniformInducing_subtypeL _) y
+  ContinuousLinearMap.extend_eq (h.spanCoord ht he i) (Submodule.denseRange_subtypeL hd)
+    isUniformEmbedding_subtype_val.isUniformInducing y
 
 theorem norm_coord_le (h : TOrthogonal 𝕜 t e) (ht : 0 < t) (he : ∀ i, e i ≠ 0)
     (hd : Dense (Submodule.span 𝕜 (Set.range e) : Set X)) (i : ι) :
     ‖h.coord ht he i‖ ≤ (t * ‖e i‖)⁻¹ :=
   (ContinuousLinearMap.opNorm_extend_le (f := h.spanCoord ht he i)
-      (e := (Submodule.span 𝕜 (Set.range e)).subtypeL) (N := 1) (denseRange_subtypeL hd)
+      (e := (Submodule.span 𝕜 (Set.range e)).subtypeL) (N := 1) (Submodule.denseRange_subtypeL hd)
       fun x ↦ by simp).trans (by simpa using h.norm_spanCoord_le ht he i)
 
 @[simp]
@@ -301,7 +297,7 @@ A sequence built by successive Riesz steps over an increasing chain of subspaces
 /-- A Riesz chain is uniformly `t`-orthogonal. If `e n` is `s n`-far from a subspace `D n`
 containing `e 0, …, e (n-1)`, then `e` is `t`-orthogonal for every `t` below all the partial
 products of the rates. Without `IsUltrametricDist X` this is false
-(`exists_riesz_chain_not_tOrthogonal`). -/
+(see `tests/Counterexamples/Ultrametric.lean`). -/
 theorem tOrthogonal_of_riesz [IsUltrametricDist X] {e : ℕ → X} {D : ℕ → Submodule 𝕜 X}
     {s : ℕ → ℝ} (hs₀ : ∀ n, 0 < s n) (hs₁ : ∀ n, s n ≤ 1)
     (hmem : ∀ m n : ℕ, m < n → e m ∈ D n)
@@ -398,203 +394,233 @@ turns it into a `t`-orthogonal family. The rates are chosen so that their partia
 above `t`.
 -/
 
-section Gram
+namespace RieszChain
 
-/-- The decreasing sequence `1 = a 0 > a 1 > ⋯ > t` whose successive ratios are the rates used by
-the recursion: the products of the rates telescope to `a n ≥ t`. -/
-private noncomputable def rieszLevel (t : ℝ) (n : ℕ) : ℝ := t + (1 - t) / (n + 1)
+/-- For `t < 1` these levels decrease from one towards `t`. Their successive ratios give
+the rates used by the recursion. -/
+noncomputable def level (t : ℝ) (n : ℕ) : ℝ := t + (1 - t) / (n + 1)
 
 /-- The Riesz rate at step `n`. -/
-private noncomputable def rieszRate (t : ℝ) (n : ℕ) : ℝ := rieszLevel t (n + 1) / rieszLevel t n
+noncomputable def rate (t : ℝ) (n : ℕ) : ℝ := level t (n + 1) / level t n
 
-private theorem rieszLevel_zero (t : ℝ) : rieszLevel t 0 = 1 := by simp [rieszLevel]
+/-- The initial level is one. -/
+theorem level_zero (t : ℝ) : level t 0 = 1 := by simp [level]
 
-private theorem rieszLevel_gt {t : ℝ} (ht1 : t < 1) (n : ℕ) : t < rieszLevel t n := by
+/-- Every finite level is strictly above the target `t` when `t < 1`. -/
+theorem lt_level {t : ℝ} (ht1 : t < 1) (n : ℕ) : t < level t n := by
   have h : 0 < (1 - t) / ((n : ℝ) + 1) := div_pos (by linarith) (by positivity)
-  simp only [rieszLevel]; linarith
+  simp only [level]; linarith
 
-private theorem rieszLevel_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    0 < rieszLevel t n := ht.trans (rieszLevel_gt ht1 n)
+/-- The levels for a target in `(0, 1)` are positive. -/
+theorem level_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
+    0 < level t n := ht.trans (lt_level ht1 n)
 
-private theorem rieszLevel_succ_lt {t : ℝ} (ht1 : t < 1) (n : ℕ) :
-    rieszLevel t (n + 1) < rieszLevel t n := by
+/-- The levels decrease strictly when `t < 1`. -/
+theorem level_succ_lt {t : ℝ} (ht1 : t < 1) (n : ℕ) :
+    level t (n + 1) < level t n := by
   have h : (1 - t) / (((n + 1 : ℕ) : ℝ) + 1) < (1 - t) / ((n : ℝ) + 1) := by
     apply div_lt_div_of_pos_left (by linarith) (by positivity)
     push_cast; linarith
-  simp only [rieszLevel]; linarith
+  simp only [level]; linarith
 
-private theorem rieszRate_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) : 0 < rieszRate t n :=
-  div_pos (rieszLevel_pos ht ht1 _) (rieszLevel_pos ht ht1 _)
+/-- The ratio of successive levels is positive for `0 < t < 1`. -/
+theorem rate_pos {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) : 0 < rate t n :=
+  div_pos (level_pos ht ht1 _) (level_pos ht ht1 _)
 
-private theorem rieszRate_lt_one {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    rieszRate t n < 1 :=
-  (div_lt_one (rieszLevel_pos ht ht1 n)).2 (rieszLevel_succ_lt ht1 n)
+/-- Each Riesz step uses a rate strictly below one for `0 < t < 1`. -/
+theorem rate_lt_one {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
+    rate t n < 1 :=
+  (div_lt_one (level_pos ht ht1 n)).2 (level_succ_lt ht1 n)
 
-private theorem prod_rieszRate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    ∏ m ∈ Finset.range n, rieszRate t m = rieszLevel t n := by
+/-- The product of the first `n` rates telescopes to the level at `n`. -/
+theorem prod_rate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
+    ∏ m ∈ Finset.range n, rate t m = level t n := by
   induction n with
-  | zero => simp [rieszLevel_zero]
+  | zero => simp [level_zero]
   | succ n ih =>
-    have hne := (rieszLevel_pos ht ht1 n).ne'
-    rw [Finset.prod_range_succ, ih, rieszRate]
+    have hne := (level_pos ht ht1 n).ne'
+    rw [Finset.prod_range_succ, ih, rate]
     field_simp
 
-private theorem le_prod_rieszRate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
-    t ≤ ∏ m ∈ Finset.range n, rieszRate t m := by
-  rw [prod_rieszRate ht ht1]
-  exact (rieszLevel_gt ht1 n).le
+/-- The target bounds every partial product of rates from below. -/
+theorem le_prod_rate {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (n : ℕ) :
+    t ≤ ∏ m ∈ Finset.range n, rate t m := by
+  rw [prod_rate ht ht1]
+  exact (lt_level ht1 n).le
 
 variable (𝕜) in
-/-- What one Gram–Schmidt step must deliver: a vector outside `D` that is `s`-far from `D` and
-that absorbs `xs n` once `D` already contains `xs 0, …, xs (n-1)`. -/
-private def GramGood (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) (v : X) : Prop :=
+/-- A Riesz step chooses a vector outside `D` at distance at least `s * ‖v‖` from `D`.
+Adjoining the vector brings `xs n` into the span. -/
+def IsStep (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) (v : X) : Prop :=
   v ∉ D ∧ (∀ y ∈ D, s * ‖v‖ ≤ ‖v - y‖) ∧
-    ((∀ m < n, xs m ∈ D) → xs n ∈ D ⊔ Submodule.span 𝕜 {v})
+    xs n ∈ D ⊔ Submodule.span 𝕜 {v}
 
-private theorem exists_gramGood {D : Submodule 𝕜 X} (hD : IsClosed (D : Set X)) (hDt : D ≠ ⊤)
-    {s : ℝ} (hs : s < 1) (xs : ℕ → X) (n : ℕ) : ∃ v, GramGood 𝕜 xs s n D v := by
+/-- A closed proper subspace admits a Riesz step at any rate below one. -/
+theorem exists_isStep {D : Submodule 𝕜 X} (hD : IsClosed (D : Set X)) (hDt : D ≠ ⊤)
+    {s : ℝ} (hs : s < 1) (xs : ℕ → X) (n : ℕ) : ∃ v, IsStep 𝕜 xs s n D v := by
   by_cases hxn : xs n ∈ D
-  · obtain ⟨x, hx⟩ : ∃ x : X, x ∉ D := by
-      by_contra hcon
-      exact hDt (eq_top_iff.2 fun x _ ↦ not_not.1 (not_exists.1 hcon x))
+  · obtain ⟨x, hx⟩ := SetLike.exists_notMem_of_ne_top D hDt
     obtain ⟨d, _, hne, hR⟩ := exists_riesz_coset hD hx hs
-    exact ⟨x - d, hne, hR, fun _ ↦ Submodule.mem_sup_left hxn⟩
+    exact ⟨x - d, hne, hR, Submodule.mem_sup_left hxn⟩
   · obtain ⟨d, hd, hne, hR⟩ := exists_riesz_coset hD hxn hs
-    refine ⟨xs n - d, hne, hR, fun _ ↦ ?_⟩
+    refine ⟨xs n - d, hne, hR, ?_⟩
     have hmem : d + (xs n - d) ∈ D ⊔ Submodule.span 𝕜 {xs n - d} :=
       Submodule.add_mem_sup hd (Submodule.mem_span_singleton_self _)
     simpa using hmem
 
+/-- Every proper subspace can be enlarged to contain the current input. The enlarging
+vector can also satisfy the Riesz bound whenever a step at the prescribed rate exists. -/
+theorem exists_vector (xs : ℕ → X) (s : ℝ) (n : ℕ) {D : Submodule 𝕜 X} (hD : D ≠ ⊤) :
+    ∃ v, v ∉ D ∧ xs n ∈ D ⊔ Submodule.span 𝕜 {v} ∧
+      ((∃ w, IsStep 𝕜 xs s n D w) → IsStep 𝕜 xs s n D v) := by
+  by_cases h : ∃ w, IsStep 𝕜 xs s n D w
+  · obtain ⟨v, hv⟩ := h
+    exact ⟨v, hv.1, hv.2.2, fun _ ↦ hv⟩
+  by_cases hx : xs n ∈ D
+  · obtain ⟨v, hv⟩ := SetLike.exists_notMem_of_ne_top D hD
+    exact ⟨v, hv, Submodule.mem_sup_left hx, fun hw ↦ (h hw).elim⟩
+  exact ⟨xs n, hx, Submodule.mem_sup_right (Submodule.mem_span_singleton_self _),
+    fun hw ↦ (h hw).elim⟩
+
 variable (𝕜) in
 open Classical in
-/-- The vector chosen at one step, with junk value `0` when no good vector exists. -/
-private noncomputable def gramPick (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) : X :=
-  if h : ∃ v, GramGood 𝕜 xs s n D v then h.choose else 0
+/-- Enlarge a proper subspace to contain `xs n`, attaining the requested Riesz bound whenever
+possible. At the whole space the chain stabilises and the vector is zero. -/
+noncomputable def chooseVector (xs : ℕ → X) (s : ℝ) (n : ℕ) (D : Submodule 𝕜 X) : X :=
+  if h : D = ⊤ then 0 else (exists_vector xs s n h).choose
 
 variable (𝕜) in
 /-- The increasing chain of finitely generated subspaces. -/
-private noncomputable def gramSub (xs : ℕ → X) (s : ℕ → ℝ) : ℕ → Submodule 𝕜 X
+noncomputable def subspace (xs : ℕ → X) (s : ℕ → ℝ) : ℕ → Submodule 𝕜 X
   | 0 => ⊥
-  | n + 1 => gramSub xs s n ⊔ Submodule.span 𝕜 {gramPick 𝕜 xs (s n) n (gramSub xs s n)}
+  | n + 1 => subspace xs s n ⊔ Submodule.span 𝕜 {chooseVector 𝕜 xs (s n) n (subspace xs s n)}
 
 variable (𝕜) in
 /-- The Gram–Schmidt sequence. -/
-private noncomputable def gramVec (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) : X :=
-  gramPick 𝕜 xs (s n) n (gramSub 𝕜 xs s n)
+noncomputable def vector (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) : X :=
+  chooseVector 𝕜 xs (s n) n (subspace 𝕜 xs s n)
 
 variable (𝕜) in
-private theorem gramSub_succ (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    gramSub 𝕜 xs s (n + 1) = gramSub 𝕜 xs s n ⊔ Submodule.span 𝕜 {gramVec 𝕜 xs s n} := rfl
+/-- The next subspace is obtained by adjoining the chosen vector. -/
+theorem subspace_succ (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    subspace 𝕜 xs s (n + 1) = subspace 𝕜 xs s n ⊔ Submodule.span 𝕜 {vector 𝕜 xs s n} := rfl
 
 variable (𝕜) in
-private theorem gramSub_mono (xs : ℕ → X) (s : ℕ → ℝ) : Monotone (gramSub 𝕜 xs s) := by
+/-- The successive subspaces form an increasing sequence. -/
+theorem monotone_subspace (xs : ℕ → X) (s : ℕ → ℝ) : Monotone (subspace 𝕜 xs s) := by
   refine monotone_nat_of_le_succ fun n ↦ ?_
-  rw [gramSub_succ]
+  rw [subspace_succ]
   exact le_sup_left
 
 variable (𝕜) in
-private theorem gramSub_fg (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) : (gramSub 𝕜 xs s n).FG := by
+/-- The subspace at every finite stage is finitely generated. -/
+theorem fg_subspace (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) : (subspace 𝕜 xs s n).FG := by
   induction n with
   | zero => exact Submodule.fg_bot
   | succ n ih => exact ih.sup (Submodule.fg_span_singleton _)
 
 variable (𝕜) in
-private theorem gramVec_mem_succ (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    gramVec 𝕜 xs s n ∈ gramSub 𝕜 xs s (n + 1) := by
-  rw [gramSub_succ]
+/-- The vector chosen at step `n` belongs to the next subspace. -/
+theorem vector_mem_succ (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    vector 𝕜 xs s n ∈ subspace 𝕜 xs s (n + 1) := by
+  rw [subspace_succ]
   exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
 
 variable (𝕜) in
-private theorem gramVec_mem_of_lt (xs : ℕ → X) (s : ℕ → ℝ) {m n : ℕ} (h : m < n) :
-    gramVec 𝕜 xs s m ∈ gramSub 𝕜 xs s n :=
-  gramSub_mono 𝕜 xs s h (gramVec_mem_succ 𝕜 xs s m)
+/-- Every subspace contains all vectors chosen at earlier steps. -/
+theorem vector_mem_of_lt (xs : ℕ → X) (s : ℕ → ℝ) {m n : ℕ} (h : m < n) :
+    vector 𝕜 xs s m ∈ subspace 𝕜 xs s n :=
+  monotone_subspace 𝕜 xs s h (vector_mem_succ 𝕜 xs s m)
 
 variable (𝕜) in
-private theorem gramSub_finiteDimensional (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    FiniteDimensional 𝕜 (gramSub 𝕜 xs s n) :=
-  (Submodule.fg_iff_finiteDimensional _).1 (gramSub_fg 𝕜 xs s n)
+/-- The subspace at every finite stage is finite-dimensional. -/
+theorem finiteDimensional_subspace (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    FiniteDimensional 𝕜 (subspace 𝕜 xs s n) :=
+  (Submodule.fg_iff_finiteDimensional _).1 (fg_subspace 𝕜 xs s n)
 
 variable (𝕜) in
-private theorem gramSub_isClosed [CompleteSpace 𝕜] (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    IsClosed ((gramSub 𝕜 xs s n : Submodule 𝕜 X) : Set X) :=
-  have := gramSub_finiteDimensional 𝕜 xs s n
+/-- Over a complete field, every subspace in the chain is closed. -/
+theorem isClosed_subspace [CompleteSpace 𝕜] (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    IsClosed ((subspace 𝕜 xs s n : Submodule 𝕜 X) : Set X) :=
+  have := finiteDimensional_subspace 𝕜 xs s n
   Submodule.isClosed_of_finiteDimensional _
 
 variable (𝕜) in
-private theorem gramSub_ne_top (hX : ¬ FiniteDimensional 𝕜 X) (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    gramSub 𝕜 xs s n ≠ ⊤ := by
+/-- In infinite dimension the chain never reaches the whole space. -/
+theorem subspace_ne_top (hX : ¬ FiniteDimensional 𝕜 X) (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    subspace 𝕜 xs s n ≠ ⊤ := by
   intro hcon
-  have hfd := gramSub_finiteDimensional 𝕜 xs s n
+  have hfd := finiteDimensional_subspace 𝕜 xs s n
   rw [hcon] at hfd
   exact hX (Module.Finite.equiv Submodule.topEquiv)
 
 variable (𝕜) in
-private theorem gramVec_good [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ}
-    (hs₁ : ∀ n, s n < 1) (n : ℕ) (hn : gramSub 𝕜 xs s n ≠ ⊤) :
-    GramGood 𝕜 xs (s n) n (gramSub 𝕜 xs s n) (gramVec 𝕜 xs s n) := by
-  have hex := exists_gramGood (gramSub_isClosed 𝕜 xs s n) hn (hs₁ n) xs n
-  rw [gramVec, gramPick, dite_eq_left hex]
-  exact hex.choose_spec
+/-- Until the subspace fills the space, the chosen vector satisfies the step conditions. -/
+theorem isStep_vector [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ}
+    (hs₁ : ∀ n, s n < 1) (n : ℕ) (hn : subspace 𝕜 xs s n ≠ ⊤) :
+    IsStep 𝕜 xs (s n) n (subspace 𝕜 xs s n) (vector 𝕜 xs s n) := by
+  have hex := exists_isStep (isClosed_subspace 𝕜 xs s n) hn (hs₁ n) xs n
+  rw [vector, chooseVector, dite_eq_right hn]
+  exact (exists_vector xs (s n) n hn).choose_spec.2.2 hex
 
 variable (𝕜) in
-/-- Once the chain has reached `⊤` the recursion returns the junk value `0`. -/
-private theorem gramVec_eq_zero_of_top (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ)
-    (hn : gramSub 𝕜 xs s n = ⊤) : gramVec 𝕜 xs s n = 0 := by
-  have hex : ¬ ∃ v, GramGood 𝕜 xs (s n) n (gramSub 𝕜 xs s n) v := by
-    rintro ⟨v, hv, -⟩
-    exact hv (hn ▸ Submodule.mem_top)
-  rw [gramVec, gramPick, dite_eq_right hex]
+/-- Once the chain has reached `⊤` the recursion returns zero. -/
+theorem vector_eq_zero_of_top (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ)
+    (hn : subspace 𝕜 xs s n = ⊤) : vector 𝕜 xs s n = 0 := by
+  rw [vector, chooseVector, dite_eq_left hn]
 
 variable (𝕜) in
-private theorem gramVec_ne_zero [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ}
-    (hs₁ : ∀ n, s n < 1) (n : ℕ) (hn : gramSub 𝕜 xs s n ≠ ⊤) : gramVec 𝕜 xs s n ≠ 0 := fun hcon ↦
-  (gramVec_good 𝕜 xs hs₁ n hn).1 (hcon ▸ (gramSub 𝕜 xs s n).zero_mem)
+/-- The vector chosen at a proper subspace is nonzero, regardless of the rate. -/
+theorem vector_ne_zero (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ)
+    (hn : subspace 𝕜 xs s n ≠ ⊤) : vector 𝕜 xs s n ≠ 0 := by
+  rw [vector, chooseVector, dite_eq_right hn]
+  exact fun h ↦ (exists_vector xs (s n) n hn).choose_spec.1 (h ▸ (subspace 𝕜 xs s n).zero_mem)
 
 variable (𝕜) in
 /-- The Riesz inequality holds at every step, trivially so after stabilisation. -/
-private theorem gramVec_riesz [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ} (hs₁ : ∀ n, s n < 1)
-    (n : ℕ) : ∀ y ∈ gramSub 𝕜 xs s n, s n * ‖gramVec 𝕜 xs s n‖ ≤ ‖gramVec 𝕜 xs s n - y‖ := by
+theorem vector_riesz [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ} (hs₁ : ∀ n, s n < 1)
+    (n : ℕ) : ∀ y ∈ subspace 𝕜 xs s n, s n * ‖vector 𝕜 xs s n‖ ≤ ‖vector 𝕜 xs s n - y‖ := by
   intro y hy
-  by_cases hn : gramSub 𝕜 xs s n = ⊤
-  · rw [gramVec_eq_zero_of_top 𝕜 xs s n hn]; simp
-  · exact (gramVec_good 𝕜 xs hs₁ n hn).2.1 y hy
+  by_cases hn : subspace 𝕜 xs s n = ⊤
+  · rw [vector_eq_zero_of_top 𝕜 xs s n hn]; simp
+  · exact (isStep_vector 𝕜 xs hs₁ n hn).2.1 y hy
 
 variable (𝕜) in
-private theorem xs_mem_gramSub [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ} (hs₁ : ∀ n, s n < 1) :
-    ∀ n, ∀ m < n, xs m ∈ gramSub 𝕜 xs s n := by
-  intro n
-  induction n with
-  | zero => intro m hm; exact absurd hm (Nat.not_lt_zero m)
-  | succ n ih =>
-    intro m hm
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hm with hlt | rfl
-    · exact gramSub_mono 𝕜 xs s (Nat.le_succ n) (ih m hlt)
-    · by_cases hn : gramSub 𝕜 xs s m = ⊤
-      · exact gramSub_mono 𝕜 xs s (Nat.le_succ m) (hn ▸ Submodule.mem_top)
-      · exact (gramVec_good 𝕜 xs hs₁ m hn).2.2 ih
+/-- After `n` steps the subspace contains the first `n` input vectors. -/
+theorem input_mem_subspace (xs : ℕ → X) (s : ℕ → ℝ) (n m : ℕ) (hm : m < n) :
+    xs m ∈ subspace 𝕜 xs s n := by
+  apply monotone_subspace 𝕜 xs s (Nat.succ_le_of_lt hm)
+  rw [subspace_succ]
+  by_cases h : subspace 𝕜 xs s m = ⊤
+  · exact Submodule.mem_sup_left (h ▸ Submodule.mem_top)
+  rw [vector, chooseVector, dite_eq_right h]
+  exact (exists_vector xs (s m) m h).choose_spec.2.1
 
 variable (𝕜) in
-private theorem gramSub_le_span (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
-    gramSub 𝕜 xs s n ≤ Submodule.span 𝕜 (Set.range (gramVec 𝕜 xs s)) := by
+/-- Every subspace in the chain lies in the span of the chosen vectors. -/
+theorem subspace_le_span (xs : ℕ → X) (s : ℕ → ℝ) (n : ℕ) :
+    subspace 𝕜 xs s n ≤ Submodule.span 𝕜 (Set.range (vector 𝕜 xs s)) := by
   induction n with
   | zero => exact bot_le
   | succ n ih =>
-    rw [gramSub_succ]
+    rw [subspace_succ]
     exact sup_le ih (Submodule.span_le.2
       (Set.singleton_subset_iff.2 (Submodule.subset_span ⟨n, rfl⟩)))
 
 variable (𝕜) in
-private theorem dense_span_gramVec [CompleteSpace 𝕜] (xs : ℕ → X) {s : ℕ → ℝ}
-    (hs₁ : ∀ n, s n < 1) (hxs : Dense (Submodule.span 𝕜 (Set.range xs) : Set X)) :
-    Dense (Submodule.span 𝕜 (Set.range (gramVec 𝕜 xs s)) : Set X) := by
+/-- The chosen vectors have dense span whenever the input sequence does. -/
+theorem dense_span_vector (xs : ℕ → X) (s : ℕ → ℝ)
+    (hxs : Dense (Submodule.span 𝕜 (Set.range xs) : Set X)) :
+    Dense (Submodule.span 𝕜 (Set.range (vector 𝕜 xs s)) : Set X) := by
   have hle : Submodule.span 𝕜 (Set.range xs) ≤
-      Submodule.span 𝕜 (Set.range (gramVec 𝕜 xs s)) := by
+      Submodule.span 𝕜 (Set.range (vector 𝕜 xs s)) := by
     rw [Submodule.span_le]
     rintro _ ⟨m, rfl⟩
-    exact gramSub_le_span 𝕜 xs s (m + 1) (xs_mem_gramSub 𝕜 xs hs₁ (m + 1) m (Nat.lt_succ_self m))
+    exact subspace_le_span 𝕜 xs s (m + 1)
+      (input_mem_subspace 𝕜 xs s (m + 1) m (Nat.lt_succ_self m))
   exact hxs.mono hle
 
-end Gram
+end RieszChain
 
 /-! ### Non-archimedean Gram–Schmidt -/
 
@@ -624,6 +650,7 @@ theorem span_range_restrict_ne_zero (e : ℕ → X) :
 
 variable [CompleteSpace 𝕜] [IsUltrametricDist X]
 
+open RieszChain in
 /-- Non-archimedean Gram–Schmidt. In an ultrametric normed space with a countable set of
 dense span, over a complete field, every `0 < t < 1` is achieved by a `t`-orthogonal sequence
 with dense span. The sequence has a zero term only when `X` is finite-dimensional. -/
@@ -632,13 +659,13 @@ theorem exists_tOrthogonal_of_countable_dense_span {t : ℝ} (ht : 0 < t) (ht1 :
     ∃ e : ℕ → X, TOrthogonal 𝕜 t e ∧ Dense (Submodule.span 𝕜 (Set.range e) : Set X) ∧
       (¬ FiniteDimensional 𝕜 X → ∀ n, e n ≠ 0) := by
   obtain ⟨xs, hxs⟩ := exists_seq_dense_span hS hd
-  have hs₀ := rieszRate_pos ht ht1
-  have hs₁ := rieszRate_lt_one ht ht1
-  refine ⟨gramVec 𝕜 xs (rieszRate t), ?_, dense_span_gramVec 𝕜 xs hs₁ hxs, fun hfd n ↦ ?_⟩
-  · exact tOrthogonal_of_riesz (D := gramSub 𝕜 xs (rieszRate t)) hs₀ (fun n ↦ (hs₁ n).le)
-      (fun m n hmn ↦ gramVec_mem_of_lt 𝕜 xs _ hmn) (gramVec_riesz 𝕜 xs hs₁)
-      (le_prod_rieszRate ht ht1)
-  · exact gramVec_ne_zero 𝕜 xs hs₁ n (gramSub_ne_top 𝕜 hfd xs _ n)
+  have hs₀ := rate_pos ht ht1
+  have hs₁ := rate_lt_one ht ht1
+  refine ⟨vector 𝕜 xs (rate t), ?_, dense_span_vector 𝕜 xs (rate t) hxs, fun hfd n ↦ ?_⟩
+  · exact tOrthogonal_of_riesz (D := subspace 𝕜 xs (rate t)) hs₀ (fun n ↦ (hs₁ n).le)
+      (fun m n hmn ↦ vector_mem_of_lt 𝕜 xs _ hmn) (vector_riesz 𝕜 xs hs₁)
+      (le_prod_rate ht ht1)
+  · exact vector_ne_zero 𝕜 xs (rate t) n (subspace_ne_top 𝕜 hfd xs _ n)
 
 /-- Gram–Schmidt, as a basis. An ultrametric normed space with a countable set of dense span,
 over a complete field, has for every `0 < t < 1` an unconditional Schauder basis indexed by a
@@ -682,74 +709,10 @@ end CountableType
 
 /-! ### Sharpness
 
-Three theorems, each false without the hypothesis it certifies.
+Finite dimension and incomplete scalar fields give two obstructions.
 -/
 
 section Sharp
-
-/-- Over `ℝ`, in `ℝ × ℝ` with the sup norm: the first step of a Riesz chain with rate `1`. -/
-private def rieszChainVec : ℕ → ℝ × ℝ
-  | 0 => (1, 0)
-  | 1 => (1, 1)
-  | _ => 0
-
-/-- The subspaces of that chain. -/
-private def rieszChainSub : ℕ → Submodule ℝ (ℝ × ℝ)
-  | 0 => ⊥
-  | 1 => Submodule.span ℝ {((1 : ℝ), (0 : ℝ))}
-  | _ => ⊤
-
-private theorem rieszChainVec_mem : ∀ m n : ℕ, m < n → rieszChainVec m ∈ rieszChainSub n := by
-  intro m n hmn
-  match n with
-  | 0 => omega
-  | 1 =>
-    obtain rfl : m = 0 := by omega
-    exact Submodule.mem_span_singleton_self _
-  | (_ + 2) => exact Submodule.mem_top
-
-private theorem rieszChainVec_riesz :
-    ∀ n, ∀ y ∈ rieszChainSub n, (1 : ℝ) * ‖rieszChainVec n‖ ≤ ‖rieszChainVec n - y‖ := by
-  intro n y hy
-  match n with
-  | 0 =>
-    obtain rfl : y = 0 := (Submodule.mem_bot ℝ).1 hy
-    simp
-  | 1 =>
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    have h1 : ‖rieszChainVec 1‖ = 1 := by simp [rieszChainVec, Prod.norm_def]
-    have h2 : (1 : ℝ) ≤ ‖rieszChainVec 1 - a • ((1 : ℝ), (0 : ℝ))‖ := by
-      simp only [rieszChainVec, Prod.norm_def, Prod.smul_mk, Prod.fst_sub, Prod.snd_sub,
-        smul_eq_mul, mul_one, mul_zero, sub_zero]
-      exact le_max_of_le_right (by simp)
-    rw [one_mul, h1]
-    exact h2
-  | (_ + 2) => simp [rieszChainVec]
-
-/-- `IsUltrametricDist X` cannot be dropped from `tOrthogonal_of_riesz`. Over `ℝ` there is a
-Riesz chain with every rate equal to `1` — so every partial product is `1` — whose family is not
-`t`-orthogonal for any `t > 1/2`. -/
-theorem exists_riesz_chain_not_tOrthogonal :
-    ∃ (e : ℕ → ℝ × ℝ) (D : ℕ → Submodule ℝ (ℝ × ℝ)),
-      (∀ m n : ℕ, m < n → e m ∈ D n) ∧
-        (∀ n, ∀ y ∈ D n, (1 : ℝ) * ‖e n‖ ≤ ‖e n - y‖) ∧
-        ∀ t : ℝ, 1 / 2 < t → ¬ TOrthogonal ℝ t e := by
-  refine ⟨rieszChainVec, rieszChainSub, rieszChainVec_mem, rieszChainVec_riesz, fun t ht h ↦ ?_⟩
-  set l : ℕ →₀ ℝ := Finsupp.single 0 1 + Finsupp.single 1 (-1 / 2) with hldef
-  have key := h l 0
-  have hl : l 0 = 1 := by simp [hldef]
-  have hv : Finsupp.linearCombination ℝ rieszChainVec l = ((1 / 2 : ℝ), (-1 / 2 : ℝ)) := by
-    rw [hldef, map_add, Finsupp.linearCombination_single, Finsupp.linearCombination_single]
-    ext <;> simp [rieszChainVec]
-    norm_num
-  have hn : ‖(((1 / 2 : ℝ), (-1 / 2 : ℝ)) : ℝ × ℝ)‖ = 1 / 2 := by
-    simp only [Prod.norm_def, Real.norm_eq_abs]
-    rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2), abs_of_neg (by norm_num : (-1 / 2 : ℝ) < 0)]
-    norm_num
-  have he0 : ‖rieszChainVec 0‖ = 1 := by simp [rieszChainVec, Prod.norm_def]
-  rw [hl, hv, hn, he0] at key
-  norm_num at key
-  linarith
 
 /-- The `ℕ`-indexed conclusion is false in finite dimension, which is why Gram–Schmidt
 indexes its basis by a subset of `ℕ`: the basis vectors are linearly independent. -/

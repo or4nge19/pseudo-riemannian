@@ -112,14 +112,16 @@ theorem scalarCurvature_exp_two_mul (hc : cov.IsPseudoLeviCivitaConnection)
     (letI := rescaleBy (TangentSpace I) (fun y ↦ Real.exp (2 * φ y))
        (fun _ ↦ (Real.exp_pos _).ne')
      D.scalarCurvature x) = (Real.exp (2 * φ x))⁻¹ *
-      (cov.scalarCurvature x - 2 * ((finrank ℝ E : ℝ) - 1) * cov.laplacian φ x -
+      (cov.scalarCurvature x - 2 * ((finrank ℝ E : ℝ) - 1) * laplacian I φ x -
         ((finrank ℝ E : ℝ) - 1) * ((finrank ℝ E : ℝ) - 2) *
           pseudoInner ℝ (gradient I φ x) (gradient I φ x)) := by
   have he := hc.difference_exp_two_mul (hφ.of_le one_le_two) hD
   have hd := (contMDiffAt_trivial (n := 1) (hφ x)).mdifferentiableAt one_ne_zero
   have h := hc.scalarCurvature_of_difference_eq_weylTerm he hd
   have ht : metricTrace (cov.homBundle (trivial I M ℝ) (mvfderiv I φ) x) =
-      cov.laplacian φ x := (hc.isPseudoMetricCompatible.laplacian_eq_trace_hessian (hφ x)).symm
+      laplacian I φ x :=
+    (hc.isPseudoMetricCompatible.divergence_gradient_eq_trace_hessian (hφ x)).symm.trans
+      (hc.divergence_gradient_eq_laplacian (hφ x).mdifferentiableAt_gradient)
   have hn : finrank ℝ (TangentSpace I x) = finrank ℝ E := rfl
   rw [metricTrace_schoutenCorrection, ht, hn] at h
   let : NeZero (Real.exp (2 * φ x)) := ⟨(Real.exp_pos _).ne'⟩

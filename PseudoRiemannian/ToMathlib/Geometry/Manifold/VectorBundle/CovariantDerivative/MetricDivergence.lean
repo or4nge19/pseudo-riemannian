@@ -77,22 +77,10 @@ with the induced connection on `Hom(TM, Hom(TM, ℝ))` and the inverse metric. -
 noncomputable def divergenceBilin
     (h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (x : M) :
     TangentSpace I x →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun v ↦ LinearMap.trace ℝ (TangentSpace I x)
-        { toFun := fun z ↦ PseudoInnerProductSpace.sharpL (TangentSpace I x)
-            (cov.homBundle (cov.homBundle (trivial I M ℝ)) h x z v)
-          map_add' := fun z z' ↦ by simp
-          map_smul' := fun c z ↦ by simp }
-      map_add' := fun v v' ↦ by
-        rw [← map_add]
-        congr 1
-        ext z
-        simp
-      map_smul' := fun c v ↦ by
-        rw [RingHom.id_apply, smul_eq_mul, ← smul_eq_mul, ← map_smul]
-        congr 1
-        ext z
-        simp }
+  let dh := cov.homBundle (cov.homBundle (trivial I M ℝ)) h x
+  let raised := dh.toLinearMap₁₂.compr₂
+    (PseudoInnerProductSpace.sharpL (TangentSpace I x)).toLinearMap
+  LinearMap.toContinuousLinearMap ((LinearMap.trace ℝ (TangentSpace I x)).comp raised.flip)
 
 end
 
@@ -371,8 +359,7 @@ theorem IsPseudoMetricCompatible.divergence_sharpL (hcov : cov.IsPseudoMetricCom
   have hη : MDiffAt (Tη% fun y ↦ h y (V y)) x := hh.clm_bundle_apply hV
   have hl (z : TangentSpace I x) : cov.homBundle (trivial I M ℝ) (fun y ↦ h y (V y)) x z =
       cov.homBundle (cov.homBundle (trivial I M ℝ)) h x z (V x) + h x (cov V x z) := by
-    rw [cov.homBundle_apply (cov.homBundle (trivial I M ℝ)) hh hV z]
-    abel
+    rw [cov.homBundle_apply (cov.homBundle (trivial I M ℝ)) hh hV z, sub_add_cancel]
   rw [divergence_apply, hcov.cov_sharpL hη, divergenceBilin_apply,
     PseudoInnerProductSpace.metricTrace_eq_trace_sharpL, ← ContinuousLinearMap.comp_assoc,
     ← map_add]
