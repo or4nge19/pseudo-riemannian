@@ -41,10 +41,14 @@ public import PseudoRiemannian.SdS.Vacuum
 public import PseudoRiemannian.ToMathlib.Algebra.BigOperators.Fin
 public import PseudoRiemannian.ToMathlib.Algebra.Group.Basic
 public import PseudoRiemannian.ToMathlib.Algebra.Lie.Classical
+public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.Derivation
+public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.Expand
 public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.PDeriv
+public import PseudoRiemannian.ToMathlib.Algebra.MvPolynomial.PartialDerivatives
 public import PseudoRiemannian.ToMathlib.Algebra.Order.Interval.Set.OrdConnected
 public import PseudoRiemannian.ToMathlib.Analysis.Analytic.IteratedFDeriv
 public import PseudoRiemannian.ToMathlib.Analysis.Analytic.PolynomialOnLines
+public import PseudoRiemannian.ToMathlib.Analysis.Analytic.TaylorCoefficients
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convergence
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Cutoff
@@ -59,8 +63,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearP
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Operations
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.RCLike
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Reflection
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Seeley
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Symmetric
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.TaylorIdentity
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Abs
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Deriv.Det
@@ -76,6 +82,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Inte
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.LieBracket
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.Polyhedron
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.DifferentialForm.PolyhedronApprox
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Analytic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.Bilinear
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Complemented
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap.Omega
@@ -103,6 +110,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Polarization
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TaylorYoung
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Variation
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.VectorField
 public import PseudoRiemannian.ToMathlib.Analysis.Convex.Cone.Blunt
@@ -157,12 +165,14 @@ public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.Mul
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Operator.NormedSpace
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ExistUnique
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.FlowRegularity
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Gronwall
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.IntegratingFactor
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.LocalFlow
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.ParameterDependence
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.PicardFunctional
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Quadrature
+public import PseudoRiemannian.ToMathlib.Analysis.ODE.ScalarParameter
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Spray
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.SturmComparison
 public import PseudoRiemannian.ToMathlib.Analysis.ODE.Viability
@@ -200,6 +210,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMap
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Diffeomorph.Group
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
@@ -234,6 +245,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ChainRu
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Escape
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Flow
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowLaw
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.FlowSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Inward
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.LocalFlow
@@ -248,6 +260,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.InteriorBo
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.MinSmoothness
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Atlas
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.ChartCalculus
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Inclusion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.LocallyConstant
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -450,6 +463,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HomSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HomTrace
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HorizontalField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LieHom
@@ -490,8 +505,10 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Fiberwise
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInverse
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.InteriorBoundary
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
@@ -502,10 +519,12 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRi
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Wick
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannianFrame
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pullback
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PullbackSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.TangentCoordChange
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality.FiniteBase
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Tensoriality.Pointwise
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Trace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Vertical
@@ -534,6 +553,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.OrthogonalQu
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.Trace
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequality
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.CliffordAlgebra.Contraction
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.CliffordAlgebra.InvoluteContraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
@@ -559,6 +579,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Trace.Subquotient
 public import PseudoRiemannian.ToMathlib.Logic.Equiv.Fin.Basic
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.FrameDensity
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.Jacobian
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntegralEqImproper
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
@@ -577,10 +598,12 @@ public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Bas
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.DomCoprod
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Split
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Basis
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Equiv
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Basic
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Symmetrize
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Lindelof
 public import PseudoRiemannian.ToMathlib.Topology.Connected.LocallyConnected
 public import PseudoRiemannian.ToMathlib.Topology.ContinuousMap.Lipschitz
@@ -596,6 +619,7 @@ public import PseudoRiemannian.ToMathlib.Topology.MetricSpace.Ultra.Completion
 public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
 public import PseudoRiemannian.ToMathlib.Topology.Separation.HausdorffSubspace
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Conjugate
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Hom
