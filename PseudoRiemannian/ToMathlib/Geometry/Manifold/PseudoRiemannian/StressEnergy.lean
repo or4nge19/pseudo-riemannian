@@ -26,10 +26,11 @@ and computes their divergences. For a metric connection
 `div T = ((ρ + p) ∇_U U + grad p + U(p) U)♭ + (U(ρ) + (ρ + p) div U) U♭` for a perfect fluid, so
 `div T = 0` splits into the energy equation `U(ρ) + (ρ + p) div U = 0` and the relativistic Euler
 equation `(ρ + p) ∇_U U = -(grad p + U(p) U)`; conserved dust has `div (ρ U) = 0` and moves on
-geodesics where `ρ ≠ 0`; and for a torsion-free metric connection a scalar field has
-`div T = (□φ - V'(φ)) dφ`, so the Klein–Gordon equation `□φ = V'(φ)` conserves `T`, and
-conservation is Klein–Gordon where `dφ ≠ 0`. Since every solution of Einstein's equation with
-`κ ≠ 0` has divergence-free `T`, these equations of motion are theorems about its solutions.
+geodesics where `ρ ≠ 0`. A scalar field has
+`div T = (div grad φ - V'(φ)) dφ - dφ(Torsion(∇φ, ·))`. Where the contraction vanishes,
+conservation is equivalent to Klein–Gordon or `dφ = 0`. For the Levi-Civita connection the
+contraction vanishes and `div grad φ = □φ`. Every solution of Einstein's equation with
+`κ ≠ 0` has divergence-free `T`, so these equations of motion hold for its solutions.
 
 ## Main definitions
 
@@ -49,7 +50,8 @@ conservation is Klein–Gordon where `dφ ≠ 0`. Since every solution of Einste
   `cov_self_eq_zero_of_divergenceBilin_dust_eq_zero`: dust moves on geodesics.
 * `CovariantDerivative.IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress`,
   `divergenceBilin_scalarFieldStress_eq_zero`, `divergenceBilin_scalarFieldStress_eq_zero_iff`:
-  `div T = (□φ - V'(φ)) dφ` and the Klein–Gordon equation.
+  `div T = (div grad φ - V'(φ)) dφ` when `dφ(Torsion(∇φ, ·))` vanishes. The exact correction
+  for every metric connection is in `divergenceBilin_scalarFieldStress_sub_torsion`.
 * `PseudoRiemannian.SatisfiesEinstein.energy_and_euler_of_perfectFluid`,
   `continuity_and_geodesic_of_dust`, `cov_self_eq_zero_of_dust`,
   `kleinGordon_of_scalarFieldStress`: the equations of motion of Einstein's equation.
@@ -331,14 +333,15 @@ section ScalarField
 
 variable [IsManifold I 2 M] {φ : M → ℝ} {V : ℝ → ℝ} {x : M}
 
-/-- The divergence of a scalar field is `div T = (□φ - V'(φ)) dφ`, for a metric
-connection with vanishing torsion at the point. `div (dφ ⊗ dφ) = Hess φ(∇φ, ·) + (□φ) dφ`, and
-`d(½ ⟪∇φ, ∇φ⟫) = Hess φ(·, ∇φ)` cancels the Hessian term by its symmetry. -/
-theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
+/-- The torsion correction to the divergence of a scalar stress tensor is the
+contraction of torsion with the gradient and the differential, in any signature.
+It comes from the antisymmetric part of the Hessian. -/
+theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_sub_torsion
     (hcov : cov.IsPseudoMetricCompatible)
-    (ht : cov.torsion x = 0) (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x =
-      (cov.divergence (gradient I φ) x - deriv V (φ x)) • mvfderiv I φ x := by
+      (cov.divergence (gradient I φ) x - deriv V (φ x)) • mvfderiv I φ x -
+        (mvfderiv I φ x).comp (cov.torsion x (gradient I φ x)) := by
   have hgrad := hφ.mdifferentiableAt_gradient
   have hdφ : MDiffAt (fun y ↦ TotalSpace.mk' (E →L[ℝ] ℝ)
       (E := fun y ↦ TangentSpace I y →L[ℝ] ℝ) y (mvfderiv I φ y)) x :=
@@ -373,11 +376,8 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
   rw [hT, divergenceBilin_sub hK (hf.smul_section (mdifferentiableAt_pseudoInnerSL x)), hdiv]
   ext v
   rw [sub_apply, hflat, hcov.divergenceBilin_flat_smulRight_flat hgrad hgrad]
-  have hsymm : pseudoInner ℝ (cov (gradient I φ) x v) (gradient I φ x) =
-      pseudoInner ℝ (cov (gradient I φ) x (gradient I φ x)) v := by
-    rw [← hcov.hessian_eq_inner_cov_gradient hφ, ← hcov.hessian_eq_inner_cov_gradient hφ,
-      ← sub_eq_zero, cov.hessian_trivial_sub_hessian_trivial hφ, ht]
-    simp
+  have hskew := cov.hessian_trivial_sub_hessian_trivial hφ (gradient I φ x) v
+  rw [hcov.hessian_eq_inner_cov_gradient hφ, hcov.hessian_eq_inner_cov_gradient hφ] at hskew
   have hda := hcov.mvfderiv_inner_eq (fun _ ↦ v) hgrad hgrad
   beta_reduce at hda
   have h2 := mvfderiv_comp_apply_eq_deriv_mul (g := fun t : ℝ ↦ t / 2)
@@ -392,29 +392,44 @@ theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
     by
     simp
   rw [hdf, h2, hV2, hda, hd2,
-    real_pseudoInner_comm (cov (gradient I φ) x v) (gradient I φ x), hsymm,
+    real_pseudoInner_comm (cov (gradient I φ) x v) (gradient I φ x),
+    sub_apply, ContinuousLinearMap.comp_apply, eq_add_of_sub_eq hskew,
     inner_gradient_left, smul_apply, smul_eq_mul]
   ring
 
-/-- The Klein–Gordon equation conserves a scalar field: `□φ = V'(φ)` gives `div T = 0`. -/
+/-- The usual scalar-field divergence formula needs only the indicated contraction
+of torsion to vanish at the point. -/
+theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress
+    (hcov : cov.IsPseudoMetricCompatible)
+    (ht : ∀ v, mvfderiv I φ x (cov.torsion x (gradient I φ x) v) = 0)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x)) :
+    cov.divergenceBilin (scalarFieldStress I φ V) x =
+      (cov.divergence (gradient I φ) x - deriv V (φ x)) • mvfderiv I φ x := by
+  rw [hcov.divergenceBilin_scalarFieldStress_sub_torsion hφ hV, sub_eq_self]
+  ext v
+  exact ht v
+
+/-- Where the torsion contraction vanishes, `div grad φ = V'(φ)` gives `div T = 0`. -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero
-    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
-    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
-    (hKG : cov.divergence (gradient I φ) x = deriv V (φ x)) :
+    (hcov : cov.IsPseudoMetricCompatible)
+    (ht : ∀ v, mvfderiv I φ x (cov.torsion x (gradient I φ x) v) = 0)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
+    (hV : DifferentiableAt ℝ V (φ x)) (hKG : cov.divergence (gradient I φ) x = deriv V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 := by
   rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, hKG, sub_self, zero_smul]
 
-/-- Conservation of a scalar field is the Klein–Gordon equation `□φ = V'(φ)` where
-`dφ ≠ 0`. That hypothesis is needed: `φ ≡ 0` with `V(φ) = φ` has `T = 0` and `□φ ≠ V'(φ)`
+/-- At each point where the torsion contraction vanishes, stress conservation
+is equivalent to the Klein–Gordon equation or criticality of the scalar field.
+At a critical point the equation can fail even in flat space
 (`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
 theorem IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
-    (hcov : cov.IsPseudoMetricCompatible) (ht : cov.torsion x = 0)
-    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
-    (hdφ : mvfderiv I φ x ≠ 0) :
+    (hcov : cov.IsPseudoMetricCompatible)
+    (ht : ∀ v, mvfderiv I φ x (cov.torsion x (gradient I φ x) v) = 0)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x)
+    (hV : DifferentiableAt ℝ V (φ x)) :
     cov.divergenceBilin (scalarFieldStress I φ V) x = 0 ↔
-      cov.divergence (gradient I φ) x = deriv V (φ x) := by
-  rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, smul_eq_zero, sub_eq_zero,
-    or_iff_left hdφ]
+      cov.divergence (gradient I φ) x = deriv V (φ x) ∨ mvfderiv I φ x = 0 := by
+  rw [hcov.divergenceBilin_scalarFieldStress ht hφ hV, smul_eq_zero, sub_eq_zero]
 
 end ScalarField
 
@@ -470,18 +485,18 @@ theorem SatisfiesEinstein.cov_self_eq_zero_of_dust {ρ : M → ℝ} {U : Π x : 
     (isPseudoMetricCompatible_pseudoLeviCivitaConnection I) hρ hU hUU
     (h.divergenceBilin_eq_zero hκ x) hρ0
 
-/-- Einstein's equation imposes the Klein–Gordon equation `□φ = V'(φ)` on a scalar-field
-source, wherever `dφ ≠ 0`. Deleting this fails. Flat space with `φ ≡ 0`, `V(φ) = φ`
-satisfies every other hypothesis, at every nonzero coupling, and `□φ = 0 ≠ 1 = V'(φ)`
-(`EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon`). -/
+/-- At nonzero coupling, Einstein's equation implies `□φ = V'(φ)` wherever `dφ ≠ 0`.
+On flat space with identity potential the zero field tests noncriticality
+(`EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon`).
+Nonzero linear fields test the coupling hypothesis (`EinsteinScalarTest.zero_coupling_linear`). -/
 theorem SatisfiesEinstein.kleinGordon_of_scalarFieldStress {φ : M → ℝ} {V : ℝ → ℝ}
     (h : SatisfiesEinstein I M Λ κ (scalarFieldStress I φ V)) (hκ : κ ≠ 0)
     (hφ : ContMDiffAt I 𝓘(ℝ) 2 φ x) (hV : DifferentiableAt ℝ V (φ x))
     (hdφ : mvfderiv I φ x ≠ 0) : laplacian I φ x = deriv V (φ x) :=
-  (IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
+  ((IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
     (isPseudoMetricCompatible_pseudoLeviCivitaConnection I)
-    (congrFun (torsion_pseudoLeviCivitaConnection_eq_zero I) x) hφ hV hdφ).1
-      (h.divergenceBilin_eq_zero hκ x)
+    (fun v ↦ by simp [torsion_pseudoLeviCivitaConnection_eq_zero]) hφ hV).1
+    (h.divergenceBilin_eq_zero hκ x)).resolve_right hdφ
 
 end Einstein
 

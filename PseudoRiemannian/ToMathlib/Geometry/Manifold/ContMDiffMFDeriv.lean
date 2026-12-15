@@ -23,7 +23,24 @@ map of a `C²` function is `C¹` (`ContMDiffAt.contMDiffAt_tangentMap`).
 
 public section
 open Set Function Filter ChartedSpace IsManifold Bundle
-open scoped Topology Manifold Bundle
+open scoped Topology Manifold Bundle ContDiff
+
+/-- A positive order of differentiability at a point gives a neighbourhood on which
+the derivative exists. First order manifold structures suffice. -/
+theorem ContMDiffAt.eventually_mdifferentiableAt
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E E' : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
+    {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 E' H'}
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
+    {f : M → N} {x : M} {n : ℕ∞ω} (hf : ContMDiffAt I J n f x) (hn : 1 ≤ n) :
+    ∀ᶠ y in 𝓝 x, MDifferentiableAt I J f y := by
+  obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds (by simp)).mp (hf.of_le hn)
+  filter_upwards [interior_mem_nhds.mpr hs] with y hy
+  have h := (hfs y (interior_subset hy)).contMDiffAt (mem_interior_iff_mem_nhds.mp hy)
+  exact h.mdifferentiableAt one_ne_zero
 
 section DirectionalDerivative
 

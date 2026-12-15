@@ -5,6 +5,10 @@ Authors: Matteo Cipollina
 -/
 module
 
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Conformal.Yamabe
+import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy
+meta import Lean.Util.CollectAxioms
+meta import Lean.Elab.Command
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hessian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
@@ -182,3 +186,23 @@ example {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
 end LeviCivita
 
 end MetricOperatorsRegression
+
+open Lean Elab Command CovariantDerivative in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for name in #[
+      ``ContMDiffAt.eventually_mdifferentiableAt,
+      ``divergence_gradient_add,
+      ``divergence_gradient_mul,
+      ``divergence_gradient_comp,
+      ``divergence_gradient_exp,
+      ``IsPseudoLeviCivitaConnection.divergence_gradient_exp_two_mul,
+      ``IsPseudoLeviCivitaConnection.yamabeOperator_exp_two_mul,
+      ``IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_sub_torsion,
+      ``IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress,
+      ``IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero,
+      ``IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff,
+      ``PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress] do
+    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+    unless extra.isEmpty do
+      throwError "{name} uses additional axioms {extra}"
