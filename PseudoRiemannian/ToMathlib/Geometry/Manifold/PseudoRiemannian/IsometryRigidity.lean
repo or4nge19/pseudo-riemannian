@@ -58,22 +58,24 @@ be locally Lipschitz in the image point.
 public section
 
 open Bundle Filter Function Set VectorField CovariantDerivative
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff Topology NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- Uniqueness for `Df(z) = V(b(z), f(z))` on a convex domain. Only the values of the
-common parameter `b` enter the segment ODE, so continuity at the initial point suffices. -/
-theorem Convex.eventuallyEq_of_hasFDerivWithinAt
+/-- Uniqueness for a first order system on a locally star-shaped germ. Only a
+relative Lipschitz estimate near the initial data enters the segment ODE.
+The common parameter need only be continuous at the initial point. -/
+theorem eventuallyEq_of_hasFDerivWithinAt_of_lipschitz
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {s : Set E} {t : Set F} {x : E} {b : E → P} {f g : E → F} {V : P × F → E →L[ℝ] F}
-    (hs : Convex ℝ s) (ht : Convex ℝ t) (hx : x ∈ s) (hb : ContinuousWithinAt b s x)
-    (hV : ContDiffWithinAt ℝ 1 V (univ ×ˢ t) (b x, f x))
+    (hs : ∀ᶠ y in 𝓝[s] x, segment ℝ x y ⊆ s)
+    (hx : x ∈ s) (hb : ContinuousWithinAt b s x)
+    (hV : ∃ K : ℝ≥0, ∃ W ∈ 𝓝[univ ×ˢ t] (b x, f x), LipschitzOnWith K V W)
     (hf : ∀ᶠ z in 𝓝[s] x, f z ∈ t ∧ HasFDerivWithinAt f (V (b z, f z)) s z)
     (hg : ∀ᶠ z in 𝓝[s] x, g z ∈ t ∧ HasFDerivWithinAt g (V (b z, g z)) s z)
     (he : f x = g x) : f =ᶠ[𝓝[s] x] g := by
-  obtain ⟨K, W, hW, hL⟩ := hV.exists_lipschitzOnWith (convex_univ.prod ht)
+  obtain ⟨K, W, hW, hL⟩ := hV
   have hmem {a : E → F}
       (ha : ∀ᶠ z in 𝓝[s] x, a z ∈ t ∧ HasFDerivWithinAt a (V (b z, a z)) s z)
       (hax : a x = f x) :
@@ -84,10 +86,12 @@ theorem Convex.eventuallyEq_of_hasFDerivWithinAt
     rw [hax] at h
     exact (h.eventually (eventually_mem_set.mpr hW)).and (ha.mono fun _ hz ↦ hz.2)
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhdsWithin_iff.1 ((hmem hf rfl).and (hmem hg he.symm))
-  refine Metric.mem_nhdsWithin_iff.2 ⟨r, hr, fun y hy ↦ ?_⟩
+  filter_upwards [hs, self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+    (Metric.ball_mem_nhds x hr)] with y hseg _ hy
   let c : ℝ →ᵃ[ℝ] E := AffineMap.lineMap x y
   have hc : MapsTo c (Icc (0 : ℝ) 1) (Metric.ball x r ∩ s) :=
-    ((convex_ball _ _).inter hs).mapsTo_lineMap ⟨Metric.mem_ball_self hr, hx⟩ hy
+    fun _ ht ↦ ⟨(convex_ball _ _).mapsTo_lineMap (Metric.mem_ball_self hr) hy ht,
+      hseg (lineMap_mem_segment ℝ x y ht)⟩
   have hsol {a : E → F} (ha : ∀ t ∈ Icc (0 : ℝ) 1, (b (c t), a (c t)) ∈ W ∧
       HasFDerivWithinAt a (V (b (c t), a (c t))) s (c t)) :
       ContinuousOn (a ∘ c) (Icc (0 : ℝ) 1) ∧
@@ -112,6 +116,20 @@ theorem Convex.eventuallyEq_of_hasFDerivWithinAt
     (by simpa [c] using he) (right_mem_Icc.mpr zero_le_one)
   simpa [c] using hu
 
+/-- Uniqueness for `Df(z) = V(b(z), f(z))` on a convex domain. Only the values of the
+common parameter `b` enter the segment ODE, so continuity at the initial point suffices. -/
+theorem Convex.eventuallyEq_of_hasFDerivWithinAt
+    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    {s : Set E} {t : Set F} {x : E} {b : E → P} {f g : E → F} {V : P × F → E →L[ℝ] F}
+    (hs : Convex ℝ s) (ht : Convex ℝ t) (hx : x ∈ s) (hb : ContinuousWithinAt b s x)
+    (hV : ContDiffWithinAt ℝ 1 V (univ ×ˢ t) (b x, f x))
+    (hf : ∀ᶠ z in 𝓝[s] x, f z ∈ t ∧ HasFDerivWithinAt f (V (b z, f z)) s z)
+    (hg : ∀ᶠ z in 𝓝[s] x, g z ∈ t ∧ HasFDerivWithinAt g (V (b z, g z)) s z)
+    (he : f x = g x) : f =ᶠ[𝓝[s] x] g := by
+  exact eventuallyEq_of_hasFDerivWithinAt_of_lipschitz
+    (Filter.Eventually.mono self_mem_nhdsWithin fun _ hy ↦ hs.segment_subset hx hy) hx hb
+    (hV.exists_lipschitzOnWith (convex_univ.prod ht)) hf hg he
+
 variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
@@ -125,6 +143,19 @@ coefficients at the current point, the image point and the coordinate differenti
     E →L[ℝ] F × (E →L[ℝ] F) :=
   q.2.2.prod ((ContinuousLinearMap.compL ℝ E E F q.2.2 ∘L q.1) -
     (Λ q.2.1).bilinearComp q.2.2 q.2.2)
+
+omit [FiniteDimensional ℝ E] in
+/-- The first component of the jet equation is the supplied differential. -/
+@[simp] theorem CovariantDerivative.affineMapJetDeriv_fst
+    (Λ : F → F →L[ℝ] F →L[ℝ] F) (q : (E →L[ℝ] E →L[ℝ] E) × F × (E →L[ℝ] F)) (u : E) :
+    (affineMapJetDeriv Λ q u).1 = q.2.2 u := rfl
+
+omit [FiniteDimensional ℝ E] in
+/-- The second component is the difference of transported connection coefficients. -/
+@[simp] theorem CovariantDerivative.affineMapJetDeriv_snd_apply
+    (Λ : F → F →L[ℝ] F →L[ℝ] F) (q : (E →L[ℝ] E →L[ℝ] E) × F × (E →L[ℝ] F)) (u v : E) :
+    (affineMapJetDeriv Λ q u).2 v =
+      q.2.2 (q.1 u v) - Λ q.2.1 (q.2.2 u) (q.2.2 v) := rfl
 
 /-- The dependence on the source coefficients and the differential is polynomial.
 Only the target connection needs to be differentiated. -/
@@ -148,6 +179,64 @@ theorem ContDiffWithinAt.affineMapJetDeriv {Λ : F → F →L[ℝ] F →L[ℝ] F
   exact (hA.clm_apply contDiffWithinAt_const).prodMk
     ((hA.clm_comp (h₁.clm_apply contDiffWithinAt_const)).sub
       ((h₂.clm_apply (hA.clm_apply contDiffWithinAt_const)).clm_comp hA))
+
+omit [FiniteDimensional ℝ E] in
+/-- A smooth operation on a parameter and a locally Lipschitz coefficient
+remains locally Lipschitz on the relative domain of the coefficient. -/
+theorem ContDiffAt.exists_lipschitzOnWith_prod_coeff
+    {P Q G : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {Λ : F → Q} {t : Set F} {y : F} {a : P} {b : G}
+    {H : (P × F × G) × Q → E}
+    (hH : ContDiffAt ℝ 1 H ((a, y, b), Λ y)) (hy : y ∈ t)
+    (hΛ : ∃ K : ℝ≥0, ∃ s ∈ 𝓝[t] y, LipschitzOnWith K Λ s) :
+    ∃ K : ℝ≥0, ∃ W ∈ 𝓝[univ ×ˢ t ×ˢ univ] (a, y, b),
+      LipschitzOnWith K (fun q ↦ H (q, Λ q.2.1)) W := by
+  let L := fun q : P × F × G ↦ (q, Λ q.2.1)
+  let S : Set (P × F × G) := univ ×ˢ t ×ˢ univ
+  obtain ⟨K, s, hs, hK⟩ := hΛ
+  obtain ⟨C, w, hw, hC⟩ := hH.exists_lipschitzOnWith
+  let r : Set (P × F × G) := {q | q.2.1 ∈ s}
+  have ht : Tendsto (fun q : P × F × G ↦ q.2.1) (𝓝[S] (a, y, b)) (𝓝[t] y) :=
+    tendsto_nhdsWithin_iff.2 ⟨continuousWithinAt_id.snd.fst,
+      Filter.Eventually.mono self_mem_nhdsWithin fun _ h ↦ h.2.1⟩
+  have hr : r ∈ 𝓝[S] (a, y, b) := ht hs
+  have hp : LipschitzWith (1 * 1) (fun q : P × F × G ↦ q.2.1) :=
+    (LipschitzWith.prod_fst : LipschitzWith 1 (@Prod.fst F G)).comp LipschitzWith.prod_snd
+  have hL : LipschitzOnWith (max 1 (K * (1 * 1))) L r :=
+    LipschitzWith.id.lipschitzOnWith.prodMk (hK.comp hp.lipschitzOnWith fun _ h ↦ h)
+  have ha : (a, y, b) ∈ S := ⟨mem_univ _, hy, mem_univ _⟩
+  have hc : ContinuousWithinAt L S (a, y, b) :=
+    (hL.continuousOn _ (mem_of_mem_nhdsWithin ha hr)).mono_of_mem_nhdsWithin hr
+  exact ⟨_, r ∩ L ⁻¹' w, inter_mem hr (hc.preimage_mem_nhdsWithin hw),
+    hC.comp (hL.mono inter_subset_left) fun _ h ↦ h.2⟩
+
+/-- Freeze the target coefficient as an independent variable. The remaining
+operation is polynomial, so composing with a relatively Lipschitz coefficient
+preserves the local Lipschitz estimate even on a nonconvex target set. -/
+theorem CovariantDerivative.exists_lipschitzOnWith_affineMapJetDeriv
+    {Λ : F → F →L[ℝ] F →L[ℝ] F} {t : Set F} {y : F}
+    (hy : y ∈ t) (hΛ : ∃ K : ℝ≥0, ∃ s ∈ 𝓝[t] y, LipschitzOnWith K Λ s)
+    (Γ : E →L[ℝ] E →L[ℝ] E) (A : E →L[ℝ] F) :
+    ∃ K : ℝ≥0, ∃ W ∈ 𝓝[univ ×ˢ t ×ˢ univ] (Γ, y, A),
+      LipschitzOnWith K (affineMapJetDeriv Λ) W := by
+  let : NormedAddCommGroup (F →L[ℝ] F →L[ℝ] F) := ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace ℝ (F →L[ℝ] F →L[ℝ] F) := ContinuousLinearMap.toNormedSpace
+  let : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] E) := ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] E) := ContinuousLinearMap.toNormedSpace
+  let : NormedAddCommGroup (E →L[ℝ] F × (E →L[ℝ] F)) :=
+    ContinuousLinearMap.toNormedAddCommGroup
+  let : NormedSpace ℝ (E →L[ℝ] F × (E →L[ℝ] F)) := ContinuousLinearMap.toNormedSpace
+  let H := fun q : ((E →L[ℝ] E →L[ℝ] E) × F × (E →L[ℝ] F)) × (F →L[ℝ] F →L[ℝ] F) ↦
+    affineMapJetDeriv (fun _ ↦ q.2) q.1
+  refine ContDiffAt.exists_lipschitzOnWith_prod_coeff (H := H) ?_ hy hΛ
+  rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
+  intro u
+  have hi := contDiffWithinAt_id (𝕜 := ℝ) (n := 1) (s := univ) (x := ((Γ, y, A), Λ y))
+  have hA := hi.fst.snd.snd
+  exact (hA.clm_apply contDiffWithinAt_const).prodMk
+    ((hA.clm_comp (hi.fst.fst.clm_apply contDiffWithinAt_const)).sub
+      ((hi.snd.clm_apply (hA.clm_apply contDiffWithinAt_const)).clm_comp hA))
 
 namespace PseudoRiemannian.IsLocalIsometryAt
 
@@ -279,6 +368,29 @@ theorem eventually_hasFDerivWithinAt (hcov : cov.IsPseudoLeviCivitaConnection)
 end PseudoRiemannian.IsLocalIsometryAt
 
 /-- The coefficients of a connection are as regular within the model range at the centre of
+a frame as the connection is on an open neighbourhood inside the frame domain. -/
+theorem CovariantDerivative.contDiffWithinAt_connectionCoeff_of_subset {n : ℕ∞ω} [IsManifold I 1 M]
+    {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+    [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+    [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+    [FiberBundle F V] [VectorBundle ℝ F V] [FiniteDimensional ℝ F]
+    [ContMDiffVectorBundle 1 F V I] [ContMDiffVectorBundle (n + 1) F V I]
+    (cov : CovariantDerivative I F V) (p : M)
+    {s : Set M} (hs : IsOpen s) (hp : p ∈ s) (he : s ⊆ (trivializationAt F V p).baseSet)
+    (hreg : ContMDiffCovariantDerivativeOn F n cov s) :
+    ContDiffWithinAt ℝ n (cov.connectionCoeff p) (range I) (extChartAt I p p) := by
+  have hc := (contMDiffOn_localConnectionForm_of_subset I (trivializationAt F V p)
+    (n := n) cov.isCovariantDerivativeOn hs he).contMDiffAt (hs.mem_nhds hp)
+  have hd := contMDiffWithinAt_iff_contDiffWithinAt.1
+    (contMDiffAt_iff_source.1 ((contMDiffAt_hom_bundle _).1 hc).2)
+  rw [contDiffWithinAt_clm_apply]
+  intro u
+  rw [contDiffWithinAt_clm_apply]
+  intro w
+  exact (hd.clm_apply (contDiffWithinAt_const (c := w))).clm_apply
+    (contDiffWithinAt_const (c := u))
+
+/-- The coefficients of a connection are as regular within the model range at the centre of
 a frame as the connection is on its base set. No extension of sections is needed. -/
 theorem CovariantDerivative.contDiffWithinAt_connectionCoeff {n : ℕ∞ω} [IsManifold I 1 M]
     {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
@@ -289,16 +401,9 @@ theorem CovariantDerivative.contDiffWithinAt_connectionCoeff {n : ℕ∞ω} [IsM
     (cov : CovariantDerivative I F V) (p : M)
     (hreg : ContMDiffCovariantDerivativeOn F n cov (trivializationAt F V p).baseSet) :
     ContDiffWithinAt ℝ n (cov.connectionCoeff p) (range I) (extChartAt I p p) := by
-  have hc := contMDiffAt_localConnectionForm I (trivializationAt F V p)
-    (n := n) cov.isCovariantDerivativeOn (FiberBundle.mem_baseSet_trivializationAt F V p)
-  have hd := contMDiffWithinAt_iff_contDiffWithinAt.1
-    (contMDiffAt_iff_source.1 ((contMDiffAt_hom_bundle _).1 hc).2)
-  rw [contDiffWithinAt_clm_apply]
-  intro u
-  rw [contDiffWithinAt_clm_apply]
-  intro w
-  exact (hd.clm_apply (contDiffWithinAt_const (c := w))).clm_apply
-    (contDiffWithinAt_const (c := u))
+  exact cov.contDiffWithinAt_connectionCoeff_of_subset p
+    (trivializationAt F V p).open_baseSet (FiberBundle.mem_baseSet_trivializationAt F V p)
+    subset_rfl hreg
 
 omit [FiniteDimensional ℝ E] in
 /-- For two `C¹` maps, the set where their values and derivatives agree is closed since the
@@ -463,10 +568,11 @@ variable [IsContMDiffPseudoRiemannianBundle J 1 F (TangentSpace J : N → Type _
 /-- **Local rigidity** for two germs of `C²` local isometries with the same first derivative
 and value. The argument uses the Levi-Civita connections only in the first-order system for
 the two chart representatives and their differentials. -/
-theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq (hcov : cov.IsPseudoLeviCivitaConnection)
+theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq_of_lipschitz
+    (hcov : cov.IsPseudoLeviCivitaConnection)
     (hcovN : covN.IsPseudoLeviCivitaConnection)
-    (hregN : ContDiffWithinAt ℝ 1 (covN.connectionCoeff (f p)) (range J)
-      (extChartAt J (f p) (f p)))
+    (hregN : ∃ K : ℝ≥0, ∃ s ∈ 𝓝[range J] (extChartAt J (f p) (f p)),
+      LipschitzOnWith K (covN.connectionCoeff (f p)) s)
     (hf : IsLocalIsometryAt I J 2 f p)
     (hg : IsLocalIsometryAt I J 2 g p) (he : f p = g p)
     (hd : mfderiv I J f p = mfderiv I J g p) : f =ᶠ[𝓝 p] g := by
@@ -479,7 +585,9 @@ theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq (hcov : cov.IsPseudoLeviCiv
   have h₂ := hg.eventually_hasFDerivWithinAt hcov hcovN
   dsimp only at h₁ h₂
   rw [← he] at h₂
-  have hV := hregN.affineMapJetDeriv (cov.connectionCoeff p (extChartAt I p p))
+  have hV := exists_lipschitzOnWith_affineMapJetDeriv (y := extChartAt J (f p) (f p))
+    (t := range J) (mem_range_self _) hregN
+    (cov.connectionCoeff p (extChartAt I p p))
     (fderivWithin ℝ (writtenInExtChartAt I J p f) (range I) (extChartAt I p p))
   have hval := writtenInExtChartAt_apply_extChartAt (I := I) (I' := J) (f := f)
     (mem_extChartAt_source p)
@@ -487,8 +595,11 @@ theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq (hcov : cov.IsPseudoLeviCiv
   have hfg : writtenInExtChartAt I J p f (extChartAt I p p) =
       writtenInExtChartAt I J p g (extChartAt I p p) := by
     rw [hval, writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source p), he]
-  have h := I.convex_range.eventuallyEq_of_hasFDerivWithinAt (x := extChartAt I p p)
-    (J.convex_range.prod convex_univ) (mem_range_self _) hc hV h₁ h₂
+  have h := eventuallyEq_of_hasFDerivWithinAt_of_lipschitz (s := range I)
+    (x := extChartAt I p p)
+    (Filter.Eventually.mono self_mem_nhdsWithin fun _ hy ↦
+      I.convex_range.segment_subset (mem_range_self _) hy)
+    (mem_range_self _) hc hV h₁ h₂
     (Prod.ext hfg
       (((hf.mdifferentiableAt two_ne_zero).mfderiv_abuse.symm.trans hd).trans
         (hg.mdifferentiableAt two_ne_zero).mfderiv_abuse))
@@ -501,6 +612,31 @@ theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq (hcov : cov.IsPseudoLeviCiv
       writtenInExtChartAt I J p g (extChartAt I p x) := congrArg Prod.fst hx
   rw [← extChartAt_symm_writtenInExtChartAt_extChartAt hxp hfx,
     ← extChartAt_symm_writtenInExtChartAt_extChartAt hxp hgx, hy, he]
+
+/-- Differentiable target coefficients give the relative Lipschitz estimate
+by convexity of the model range. -/
+theorem IsLocalIsometryAt.eventuallyEq_of_mfderiv_eq (hcov : cov.IsPseudoLeviCivitaConnection)
+    (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hregN : ContDiffWithinAt ℝ 1 (covN.connectionCoeff (f p)) (range J)
+      (extChartAt J (f p) (f p)))
+    (hf : IsLocalIsometryAt I J 2 f p)
+    (hg : IsLocalIsometryAt I J 2 g p) (he : f p = g p)
+    (hd : mfderiv I J f p = mfderiv I J g p) : f =ᶠ[𝓝 p] g := by
+  exact hf.eventuallyEq_of_mfderiv_eq_of_lipschitz hcov hcovN
+    (hregN.exists_lipschitzOnWith J.convex_range) hg he hd
+
+/-- Rigidity at the locally Lipschitz threshold for the target coefficients.
+The source coefficients are continuous by the metric formula. -/
+theorem IsLocalIsometry.eq_of_mfderiv_eq_of_lipschitz [PreconnectedSpace M] [T2Space N]
+    (hcov : cov.IsPseudoLeviCivitaConnection) (hcovN : covN.IsPseudoLeviCivitaConnection)
+    (hreg : ∀ y : N, ∃ K : ℝ≥0, ∃ s ∈ 𝓝[range J] (extChartAt J y y),
+      LipschitzOnWith K (covN.connectionCoeff y) s)
+    (hf : IsLocalIsometry I J 2 f) (hg : IsLocalIsometry I J 2 g) (he : f p = g p)
+    (hd : mfderiv I J f p = mfderiv I J g p) : f = g := by
+  refine (hf.contMDiff.of_le (m := 1) (by norm_num)).eq_of_mfderiv_eq_of_eventuallyEq
+    (hg.contMDiff.of_le (by norm_num)) ?_ he hd
+  exact fun x hx hdx ↦ (hf x).eventuallyEq_of_mfderiv_eq_of_lipschitz
+    hcov hcovN (hreg _) (hg x) hx hdx
 
 /-- **O'Neill, Proposition 3.62**, with a given `C¹` target connection.
 The projection of the set where the tangent maps differ is open, so first-order agreement

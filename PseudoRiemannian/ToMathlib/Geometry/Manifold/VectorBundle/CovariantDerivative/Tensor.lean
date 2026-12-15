@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.LinearAlgebra.Multilinear.Basis
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Polarization
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom
@@ -18,7 +19,9 @@ public import
 
 * `CovariantDerivative.tensor` differentiates an arbitrary covariant tensor field on
   a finite-rank vector bundle. The result is linear in the direction and multilinear
-  in the original arguments. No fibre norm is chosen.
+  in the original arguments. No fibre norm is chosen. The intrinsic
+  `HasTensorDerivAt` relation specifies the derivative on test sections.
+  In the absence of a witness the value is zero, as for `homBundle`.
 * `Bundle.Trivialization.tensorCoordinates` expresses a field in a local frame.
 
 ## Main statements
@@ -27,8 +30,9 @@ public import
   positive ranks with the dual and iterated Hom connections.
 * `CovariantDerivative.mvfderivWithin_tensor_apply` is the Leibniz rule along any
   differentiable map within a set of unique differentiability. In particular it works
-  at the ends of a curve. This also characterizes the derivative independently of
-  the frame, by testing on sections with prescribed values.
+  at the ends of a curve.
+* `tensor_apply_of_mem_baseSet` computes the derivative in any admissible
+  frame. The raw expression need not vanish for a nondifferentiable field.
 -/
 
 public noncomputable section
@@ -40,38 +44,54 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ}
 
 namespace MultilinearMap
 
-variable {W : Type*} [AddCommGroup W] [Module 𝕜 W]
+section Inserts
+
+variable {R W Z : Type*} [CommSemiring R] [AddCommMonoid W] [Module R W]
+  [AddCommMonoid Z] [Module R Z]
 
 /-- Insert an endomorphism in each argument, one at a time, and add. -/
-@[expose] def sumInserts (T : (Fin n → W) →ₘₗ[𝕜] 𝕜) :
-    Module.End 𝕜 W →ₗ[𝕜] (Fin n → W) →ₘₗ[𝕜] 𝕜 where
+@[expose] def sumInserts (T : (Fin n → W) →ₘₗ[R] Z) :
+    Module.End R W →ₗ[R] (Fin n → W) →ₘₗ[R] Z where
   toFun A := ∑ i : Fin n, T.compLinearMap (update (fun _ ↦ LinearMap.id) i A)
   map_add' A B := by
     ext v
     simp only [add_apply, sum_apply, compLinearMap_apply, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have h (C : Module.End 𝕜 W) :
+    have h (C : Module.End R W) :
         (fun j ↦ update (fun _ ↦ LinearMap.id) i C j (v j)) = update v i (C (v i)) :=
-      funext fun j ↦ Function.apply_update (fun k (L : Module.End 𝕜 W) ↦ L (v k))
+      funext fun j ↦ Function.apply_update (fun k (L : Module.End R W) ↦ L (v k))
         (fun _ ↦ LinearMap.id) i C j
     rw [h, h, h, LinearMap.add_apply, T.map_update_add]
   map_smul' c A := by
     ext v
     simp only [RingHom.id_apply, smul_apply, sum_apply, compLinearMap_apply, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have h (C : Module.End 𝕜 W) :
+    have h (C : Module.End R W) :
         (fun j ↦ update (fun _ ↦ LinearMap.id) i C j (v j)) = update v i (C (v i)) :=
-      funext fun j ↦ Function.apply_update (fun k (L : Module.End 𝕜 W) ↦ L (v k))
+      funext fun j ↦ Function.apply_update (fun k (L : Module.End R W) ↦ L (v k))
         (fun _ ↦ LinearMap.id) i C j
     rw [h, h, LinearMap.smul_apply, T.map_update_smul, RingHom.id_apply]
 
 /-- The slot formula for the infinitesimal action of an endomorphism. -/
-theorem sumInserts_apply (T : (Fin n → W) →ₘₗ[𝕜] 𝕜) (A : Module.End 𝕜 W) (v : Fin n → W) :
+@[simp] theorem sumInserts_apply (T : (Fin n → W) →ₘₗ[R] Z) (A : Module.End R W) (v : Fin n → W) :
     T.sumInserts A v = ∑ i, T (update v i (A (v i))) := by
   simp only [sumInserts, LinearMap.coe_mk, AddHom.coe_mk, sum_apply, compLinearMap_apply]
   refine Finset.sum_congr rfl fun i _ ↦ congrArg T (funext fun j ↦ ?_)
-  exact Function.apply_update (fun k (L : Module.End 𝕜 W) ↦ L (v k))
+  exact Function.apply_update (fun k (L : Module.End R W) ↦ L (v k))
     (fun _ ↦ LinearMap.id) i A j
+
+/-- Permuting arguments transports the insertion sum, without symmetry assumptions. -/
+theorem sumInserts_domDomCongr (T : (Fin n → W) →ₘₗ[R] Z) (A : Module.End R W)
+    (σ : Equiv.Perm (Fin n)) :
+    (T.domDomCongr σ).sumInserts A = (T.sumInserts A).domDomCongr σ := by
+  ext v
+  simp only [sumInserts_apply, domDomCongr_apply]
+  refine Fintype.sum_equiv σ.symm _ _ fun i ↦ ?_
+  exact congrArg T (by
+    simpa only [Equiv.apply_symm_apply] using!
+      update_comp_eq_of_injective v σ.injective (σ.symm i) (A (v i)))
+
+end Inserts
 
 /-- The linear equivalence between curried bilinear maps and two-slot tensors.
 The first argument occupies slot zero. -/
@@ -87,6 +107,12 @@ The first argument occupies slot zero. -/
     [AddCommMonoid U] [Module R U] [AddCommMonoid Z] [Module R Z]
     (B : U →ₗ[R] U →ₗ[R] Z) (v : Fin 2 → U) :
     ofBilinear B v = B (v 0) (v 1) := rfl
+
+/-- The inverse equivalence evaluates on the ordered pair of arguments. -/
+@[simp] theorem ofBilinear_symm_apply {R U Z : Type*} [CommSemiring R]
+    [AddCommMonoid U] [Module R U] [AddCommMonoid Z] [Module R Z]
+    (T : (Fin 2 → U) →ₘₗ[R] Z) (u v : U) : ofBilinear.symm T u v = T ![u, v] := by
+  exact DFunLike.congr_fun (ofBilinear.apply_symm_apply T) ![u, v]
 
 end MultilinearMap
 
@@ -152,6 +178,68 @@ the model fibre. -/
   ⟨(T x).compLinearMap (fun _ ↦ (e.symmL 𝕜 x).toLinearMap),
     MultilinearMap.continuous_of_finiteDimensional _⟩
 
+/-- In a finite dimensional model, scalar evaluations detect differentiability.
+A finite family of evaluations on a basis admits a continuous linear left inverse. -/
+theorem mdifferentiableAt_multilinear_iff {p : M} {g : M → F [×n]→L[𝕜] 𝕜} :
+    MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) g p ↔
+      ∀ a, MDifferentiableAt I 𝓘(𝕜) (fun y ↦ g y a) p := by
+  constructor
+  · exact fun h a ↦
+      (ContinuousMultilinearMap.apply 𝕜 (fun _ : Fin n ↦ F) 𝕜 a).mdifferentiableAt.comp p h
+  intro h
+  let b := Module.finBasis 𝕜 F
+  let A : (F [×n]→L[𝕜] 𝕜) →ₗ[𝕜] ((Fin n → Fin (Module.finrank 𝕜 F)) → 𝕜) :=
+    LinearMap.pi fun i ↦
+      (ContinuousMultilinearMap.apply 𝕜 (fun _ : Fin n ↦ F) 𝕜 (fun j ↦ b (i j))).toLinearMap
+  have ha : Injective A := by
+    intro T U he
+    have hu : T.toMultilinearMap = U.toMultilinearMap :=
+      Module.Basis.ext_multilinear (fun _ ↦ b) fun i ↦ congrFun he i
+    exact ContinuousMultilinearMap.ext fun v ↦ DFunLike.congr_fun hu v
+  obtain ⟨B, hB⟩ := A.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr ha)
+  have he : B.toContinuousLinearMap ∘ (A ∘ g) = g :=
+    funext fun y ↦ DFunLike.congr_fun hB (g y)
+  have hd : MDifferentiableAt I 𝓘(𝕜, (Fin n → Fin (Module.finrank 𝕜 F)) → 𝕜)
+      (A ∘ g) p := mdifferentiableAt_pi_space.mpr fun i ↦ h _
+  exact he ▸ B.toContinuousLinearMap.mdifferentiableAt.comp p hd
+
+namespace Bundle.Trivialization
+
+variable [ContMDiffVectorBundle 1 F V I] {p : M} {T : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜}
+
+/-- A tensor is differentiable in a frame iff it evaluates differentiably on
+every tuple of differentiable sections. This includes the empty tuple. -/
+theorem mdifferentiableAt_tensorCoordinates_iff_apply (e : Trivialization F (π F V))
+    [MemTrivializationAtlas e] (hp : p ∈ e.baseSet) :
+    MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p ↔
+      ∀ w : Fin n → Π y, V y, (∀ i, MDiffAt (T% (w i)) p) →
+        MDifferentiableAt I 𝓘(𝕜) (fun y ↦ T y (w · y)) p := by
+  constructor
+  · intro h w hw
+    have hd := h.mdifferentiableWithinAt (s := Set.univ)
+    have h₁ := hd.hasMFDerivWithinAt.multilinear_apply fun i ↦
+      (e.mdifferentiableAt_continuousLinearMapAt_section hp (hw i)).mdifferentiableWithinAt
+        |>.hasMFDerivWithinAt
+    refine (mdifferentiableWithinAt_univ.mp h₁.mdifferentiableWithinAt).congr_of_eventuallyEq ?_
+    filter_upwards [e.open_baseSet.mem_nhds hp] with y hy
+    exact congrArg (T y) (funext fun i ↦ (e.symmL_continuousLinearMapAt hy (w i y)).symm)
+  intro h
+  refine mdifferentiableAt_multilinear_iff.mpr fun a ↦ ?_
+  exact h (fun i y ↦ e.symmL 𝕜 y (a i)) fun i ↦
+    ((e.contMDiffOn_symmL_const (I := I) (n := 1) (a i)).contMDiffAt
+      (e.open_baseSet.mem_nhds hp)).mdifferentiableAt one_ne_zero
+
+/-- Differentiability of a tensor is independent of the admissible frame. -/
+theorem mdifferentiableAt_tensorCoordinates_iff (e e' : Trivialization F (π F V))
+    [MemTrivializationAtlas e] [MemTrivializationAtlas e']
+    (hp : p ∈ e.baseSet) (hp' : p ∈ e'.baseSet) :
+    MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p ↔
+      MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e'.tensorCoordinates T) p :=
+  (e.mdifferentiableAt_tensorCoordinates_iff_apply hp).trans
+    (e'.mdifferentiableAt_tensorCoordinates_iff_apply hp').symm
+
+end Bundle.Trivialization
+
 namespace CovariantDerivative
 
 variable [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
@@ -168,31 +256,173 @@ theorem nonempty : Nonempty (CovariantDerivative I F V) := by
   exact ⟨fun {_ _ x} hu hv _ ↦ (h x).add hu hv rfl,
     fun {_ _ x} hu hf _ ↦ (h x).leibniz hu hf rfl⟩
 
-/-- The covariant derivative on tensor powers of the dual bundle. Subtract the
-infinitesimal action of the local connection form from the differential in a frame. -/
-@[expose] def tensor (cov : CovariantDerivative I F V)
-    (T : Π x, (Fin n → V x) →ₘₗ[𝕜] 𝕜) (x : M) :
-    TangentSpace I x →ₗ[𝕜] (Fin n → V x) →ₘₗ[𝕜] 𝕜 :=
-  let e := trivializationAt F V x
-  let Γ := localConnectionForm I e cov.isCovariantDerivativeOn x
-  let A : TangentSpace I x →ₗ[𝕜] Module.End 𝕜 (V x) :=
-    LinearMap.flip ((ContinuousLinearMap.coeLM 𝕜).comp Γ.toLinearMap)
-  let dT := mvfderiv I (e.tensorCoordinates T) x
-  (MultilinearMap.compLinearMapₗ (fun _ ↦ (e.continuousLinearMapAt 𝕜 x).toLinearMap)).comp
-      (ContinuousMultilinearMap.toMultilinearMapLinear.comp dT.toLinearMap) -
-    (T x).sumInserts.comp A
+section Intrinsic
 
-/-- Evaluation of the covariant derivative in the preferred frame. -/
-theorem tensor_apply (cov : CovariantDerivative I F V)
-    (T : Π x, (Fin n → V x) →ₘₗ[𝕜] 𝕜) (x : M) (u : TangentSpace I x) (v : Fin n → V x) :
-    cov.tensor T x u v =
-      let e := trivializationAt F V x
-      mvfderiv I (e.tensorCoordinates T) x u (fun i ↦ e.continuousLinearMapAt 𝕜 x (v i)) -
-        ∑ i, T x (update v i (localConnectionForm I e cov.isCovariantDerivativeOn x (v i) u)) := by
-  unfold tensor
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, sub_apply,
-    MultilinearMap.sumInserts_apply]
-  rfl
+variable (cov : CovariantDerivative I F V)
+  {T : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜} {p : M}
+
+/-- The intrinsic Leibniz rule defining the derivative of a tensor at a point.
+It includes differentiability of every scalar evaluation on test sections. -/
+@[expose] def HasTensorDerivAt (T : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜) (p : M)
+    (D : TangentSpace I p →ₗ[𝕜] (Fin n → V p) →ₘₗ[𝕜] 𝕜) : Prop :=
+  ∀ w : Fin n → Π y, V y, (∀ i, MDiffAt (T% (w i)) p) →
+    MDifferentiableAt I 𝓘(𝕜) (fun y ↦ T y (w · y)) p ∧
+    ∀ u, D u (w · p) = mvfderiv I (fun y ↦ T y (w · y)) p u -
+      ∑ i, T p (update (w · p) i (cov (w i) p u))
+
+variable {cov} in
+omit [VectorBundle 𝕜 F V] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
+  [ContMDiffVectorBundle 1 F V I] in
+/-- Sections with prescribed values separate derivatives of tensors. -/
+theorem HasTensorDerivAt.unique
+    {D D' : TangentSpace I p →ₗ[𝕜] (Fin n → V p) →ₘₗ[𝕜] 𝕜}
+    (h : cov.HasTensorDerivAt T p D) (h' : cov.HasTensorDerivAt T p D') : D = D' := by
+  ext u v
+  let w := fun i ↦ FiberBundle.extend F (v i)
+  have hw (i) : MDiffAt (T% (w i)) p := FiberBundle.mdifferentiableAt_extend ..
+  have he : (w · p) = v := funext fun _ ↦ FiberBundle.extend_apply_self ..
+  rw [← he, (h w hw).2, (h' w hw).2]
+
+/-- Every admissible frame gives a witness for the intrinsic Leibniz rule. -/
+theorem exists_hasTensorDerivAt (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    (hp : p ∈ e.baseSet)
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p) :
+    ∃ D, cov.HasTensorDerivAt T p D ∧ ∀ u v,
+      D u v = mvfderiv I (e.tensorCoordinates T) p u (fun i ↦ e.continuousLinearMapAt 𝕜 p (v i)) -
+        ∑ i, T p (update v i (localConnectionForm I e cov.isCovariantDerivativeOn p (v i) u)) := by
+  let Γ := localConnectionForm I e cov.isCovariantDerivativeOn p
+  let A : TangentSpace I p →ₗ[𝕜] Module.End 𝕜 (V p) :=
+    LinearMap.flip ((ContinuousLinearMap.coeLM 𝕜).comp Γ.toLinearMap)
+  let dT := mvfderiv I (e.tensorCoordinates T) p
+  let D :=
+    (MultilinearMap.compLinearMapₗ (fun _ ↦ (e.continuousLinearMapAt 𝕜 p).toLinearMap)).comp
+      (ContinuousMultilinearMap.toMultilinearMapLinear.comp dT.toLinearMap) -
+      (T p).sumInserts.comp A
+  have he (u : TangentSpace I p) (v : Fin n → V p) :
+      D u v = dT u (fun i ↦ e.continuousLinearMapAt 𝕜 p (v i)) -
+        ∑ i, T p (update v i (Γ (v i) u)) := by
+    simp only [D, LinearMap.sub_apply, LinearMap.comp_apply, sub_apply,
+      MultilinearMap.sumInserts_apply]
+    rfl
+  refine ⟨D, fun w hw ↦ ⟨(e.mdifferentiableAt_tensorCoordinates_iff_apply hp).mp hT w hw,
+    fun u ↦ ?_⟩, he⟩
+  let b := fun i y ↦ e.continuousLinearMapAt 𝕜 y (w i y)
+  have hb (i) : MDifferentiableAt I 𝓘(𝕜, F) (b i) p :=
+    e.mdifferentiableAt_continuousLinearMapAt_section hp (hw i)
+  have h : (fun y ↦ T y (w · y)) =ᶠ[𝓝 p] fun y ↦ e.tensorCoordinates T y (b · y) := by
+    filter_upwards [e.open_baseSet.mem_nhds hp] with y hy
+    exact congrArg (T y) (funext fun i ↦ (e.symmL_continuousLinearMapAt hy (w i y)).symm)
+  have h₁ (i : Fin n) (z : F) :
+      e.tensorCoordinates T p (update (b · p) i z) =
+        T p (update (w · p) i (e.symmL 𝕜 p z)) := by
+    have h₂ : (e.symmL 𝕜 p) ∘ (b · p) = (w · p) :=
+      funext fun j ↦ e.symmL_continuousLinearMapAt hp _
+    exact congrArg (T p) ((Function.comp_update (e.symmL 𝕜 p) (b · p) i z).trans (by rw [h₂]))
+  have h₂ := mvfderivWithin_multilinear_apply (uniqueMDiffWithinAt_univ I (x := p))
+    hT.mdifferentiableWithinAt (fun i ↦ (hb i).mdifferentiableWithinAt) u
+  simp only [mvfderivWithin_univ, h₁] at h₂
+  have hc (i) : cov (w i) p u = e.symmL 𝕜 p (mvfderiv I (b i) p u) + Γ (w i p) u := by
+    rw [eq_flatCovariantDerivative_add_localConnectionForm e cov.isCovariantDerivativeOn hp
+      (hw i)]
+    rfl
+  rw [he, h.mvfderiv_eq, h₂]
+  simp only [hc, MultilinearMap.map_update_add, Finset.sum_add_distrib]
+  unfold b dT
+  abel
+
+open Classical in
+/-- The derivative specified by evaluation on differentiable sections in every rank.
+As for the induced Hom connection, non-differentiable inputs have derivative zero. -/
+@[expose] def tensor (T : Π x, (Fin n → V x) →ₘₗ[𝕜] 𝕜) (x : M) :
+    TangentSpace I x →ₗ[𝕜] (Fin n → V x) →ₘₗ[𝕜] 𝕜 :=
+  if h : ∃ D, cov.HasTensorDerivAt T x D then h.choose else 0
+
+variable {cov} in
+omit [VectorBundle 𝕜 F V] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
+  [ContMDiffVectorBundle 1 F V I] in
+/-- A witness of the Leibniz rule computes the derivative. -/
+theorem HasTensorDerivAt.tensor_eq {D : TangentSpace I p →ₗ[𝕜] (Fin n → V p) →ₘₗ[𝕜] 𝕜}
+    (h : cov.HasTensorDerivAt T p D) : cov.tensor T p = D := by
+  have hex : ∃ D, cov.HasTensorDerivAt T p D := ⟨D, h⟩
+  rw [tensor, dite_eq_left hex]
+  exact hex.choose_spec.unique h
+
+/-- The intrinsic derivative evaluated in any frame containing the point. -/
+theorem tensor_apply_of_mem_baseSet (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    (hp : p ∈ e.baseSet)
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p)
+    (u : TangentSpace I p) (v : Fin n → V p) :
+    cov.tensor T p u v =
+      mvfderiv I (e.tensorCoordinates T) p u (fun i ↦ e.continuousLinearMapAt 𝕜 p (v i)) -
+        ∑ i, T p (update v i (localConnectionForm I e cov.isCovariantDerivativeOn p (v i) u)) := by
+  obtain ⟨D, hD, he⟩ := cov.exists_hasTensorDerivAt e hp hT
+  rw [hD.tensor_eq, he]
+
+/-- Failure of differentiability in any admissible frame gives the Hom default. -/
+theorem tensor_eq_zero_of_not_mdifferentiableAt
+    (e : Trivialization F (π F V)) [MemTrivializationAtlas e] (hp : p ∈ e.baseSet)
+    (hT : ¬ MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p) :
+    cov.tensor T p = 0 := by
+  rw [tensor, dite_eq_right]
+  rintro ⟨D, hD⟩
+  exact hT ((e.mdifferentiableAt_tensorCoordinates_iff_apply hp).mpr fun w hw ↦ (hD w hw).1)
+
+/-- Preferred-frame computation on differentiable inputs. -/
+theorem tensor_apply
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates T) p)
+    (u : TangentSpace I p) (v : Fin n → V p) :
+    cov.tensor T p u v =
+      let e := trivializationAt F V p
+      mvfderiv I (e.tensorCoordinates T) p u (fun i ↦ e.continuousLinearMapAt 𝕜 p (v i)) -
+        ∑ i, T p (update v i (localConnectionForm I e cov.isCovariantDerivativeOn p (v i) u)) :=
+  cov.tensor_apply_of_mem_baseSet _ (FiberBundle.mem_baseSet_trivializationAt F V p) hT u v
+
+open Classical in
+/-- Total computation in a local frame, including the default value when
+there is no derivative. The whole formula is conditional, because the
+connection correction alone can be nonzero on such a germ. -/
+theorem tensor_apply_ite (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    (hp : p ∈ e.baseSet) (u : TangentSpace I p) (v : Fin n → V p) :
+    cov.tensor T p u v =
+      if MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p then
+        mvfderiv I (e.tensorCoordinates T) p u (fun i ↦ e.continuousLinearMapAt 𝕜 p (v i)) -
+          ∑ i, T p (update v i (localConnectionForm I e cov.isCovariantDerivativeOn p (v i) u))
+      else 0 := by
+  split
+  · exact cov.tensor_apply_of_mem_baseSet e hp ‹_› u v
+  · rw [cov.tensor_eq_zero_of_not_mdifferentiableAt e hp ‹_›]
+    rfl
+
+/-- Equality of germs suffices, even when neither field is differentiable. -/
+theorem tensor_congr_of_eventuallyEq {U : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜}
+    (h : ∀ᶠ y in 𝓝 p, T y = U y) : cov.tensor T p = cov.tensor U p := by
+  let e := trivializationAt F V p
+  have hp := FiberBundle.mem_baseSet_trivializationAt F V p
+  have he : e.tensorCoordinates T =ᶠ[𝓝 p] e.tensorCoordinates U := by
+    filter_upwards [h] with y hy
+    ext v
+    simp [Trivialization.tensorCoordinates, hy]
+  by_cases hd : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜) (e.tensorCoordinates T) p
+  · ext u v
+    rw [cov.tensor_apply_of_mem_baseSet e hp hd,
+      cov.tensor_apply_of_mem_baseSet e hp (hd.congr_of_eventuallyEq he.symm), he.mvfderiv_eq,
+      h.self_of_nhds]
+  · rw [cov.tensor_eq_zero_of_not_mdifferentiableAt e hp hd,
+      cov.tensor_eq_zero_of_not_mdifferentiableAt e hp
+        (fun hU ↦ hd (hU.congr_of_eventuallyEq he))]
+
+omit [VectorBundle 𝕜 F V] [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F]
+  [ContMDiffVectorBundle 1 F V I] in
+/-- The derivative of the zero tensor vanishes in all ranks. -/
+@[simp] theorem tensor_zero (n : ℕ) (p : M) :
+    cov.tensor (0 : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜) p = 0 := by
+  apply HasTensorDerivAt.tensor_eq
+  intro w _
+  refine ⟨mdifferentiableAt_const (c := (0 : 𝕜)), fun u ↦ ?_⟩
+  simp [mvfderiv_const]
+
+end Intrinsic
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners 𝕜 E' H'}
@@ -228,7 +458,7 @@ theorem mvfderivWithin_tensor_apply (cov : CovariantDerivative I F V)
   refine ⟨(ha.hasMFDerivWithinAt.multilinear_apply fun i ↦
     (hb i).hasMFDerivWithinAt).mdifferentiableWithinAt.congr_of_eventuallyEq h (he x hx), ?_⟩
   rw [h.mvfderivWithin_eq (he x hx), mvfderivWithin_multilinear_apply hs ha hb,
-    tensor_apply]
+    cov.tensor_apply hT]
   have h₁ (i : Fin n) (w : F) :
       a x (update (b · x) i w) = T (f x) (update (v · x) i (e.symmL 𝕜 (f x) w)) := by
     have h₂ : (e.symmL 𝕜 (f x)) ∘ (b · x) = (v · x) :=
@@ -252,25 +482,114 @@ theorem tensor_apply_section (cov : CovariantDerivative I F V)
     (u : TangentSpace I p) :
     cov.tensor T p u (w · p) = mvfderiv I (fun y ↦ T y (w · y)) p u -
       ∑ i, T p (update (w · p) i (cov (w i) p u)) := by
-  have hp : UniqueMDiffWithinAt I Set.univ p := uniqueMDiffWithinAt_univ I
-  have hid : MDifferentiableWithinAt I I id Set.univ p :=
-    mdifferentiableAt_id.mdifferentiableWithinAt
-  have h := (cov.mvfderivWithin_tensor_apply (f := id) (v := w) hp hid hT
-    (fun i ↦ (hw i).mdifferentiableWithinAt) u).2
-  have hc (i) : cov.pullbackWithin I id Set.univ (w i) p = cov (w i) p := by
-    have e := cov.pullbackWithin_comp hp hid (hw i)
-    simpa only [mfderivWithin_univ, mfderiv_id, ContinuousLinearMap.comp_id] using! e
-  simp only [hc, mvfderivWithin_univ, mfderivWithin_univ, mfderiv_id,
-    ContinuousLinearMap.id_apply, id_eq] at h
-  exact eq_sub_of_add_eq h.symm
+  obtain ⟨D, hD, -⟩ := cov.exists_hasTensorDerivAt _
+    (FiberBundle.mem_baseSet_trivializationAt F V p) hT
+  rw [hD.tensor_eq]
+  exact (hD w hw).2 u
+
+section Operations
+
+variable (cov : CovariantDerivative I F V) {p : M}
+  {U : Π y, (Fin n → V y) →ₘₗ[𝕜] 𝕜}
+
+/-- A differentiable tensor satisfies the defining evaluation law. -/
+theorem hasTensorDerivAt
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates T) p) :
+    cov.HasTensorDerivAt T p (cov.tensor T p) := by
+  obtain ⟨D, hD, -⟩ := cov.exists_hasTensorDerivAt _
+    (FiberBundle.mem_baseSet_trivializationAt F V p) hT
+  rw [hD.tensor_eq]
+  exact hD
+
+/-- Additivity on differentiable germs. -/
+theorem tensor_add
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates T) p)
+    (hU : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates U) p) :
+    cov.tensor (T + U) p = cov.tensor T p + cov.tensor U p := by
+  apply HasTensorDerivAt.tensor_eq
+  intro w hw
+  obtain ⟨ht, ht'⟩ := cov.hasTensorDerivAt hT w hw
+  obtain ⟨hu, hu'⟩ := cov.hasTensorDerivAt hU w hw
+  refine ⟨ht.add hu, fun u ↦ ?_⟩
+  simp only [Pi.add_apply, LinearMap.add_apply, add_apply, ht', hu',
+    mvfderiv_fun_add ht hu, Finset.sum_add_distrib]
+  abel
+
+/-- The Leibniz rule for a scalar function times a tensor. -/
+theorem tensor_smul {a : M → 𝕜} (ha : MDiffAt a p)
+    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates T) p) :
+    cov.tensor (a • T) p = a p • cov.tensor T p + (mvfderiv I a p).toLinearMap.smulRight (T p) := by
+  apply HasTensorDerivAt.tensor_eq
+  intro w hw
+  obtain ⟨ht, ht'⟩ := cov.hasTensorDerivAt hT w hw
+  refine ⟨ha.smul ht, fun u ↦ ?_⟩
+  simp only [Pi.smul_apply', LinearMap.add_apply, LinearMap.smul_apply, add_apply, smul_apply,
+    LinearMap.smulRight_apply, ht', mvfderiv_fun_smul ha ht, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.coe_coe, Finset.smul_sum, smul_sub]
+  abel
+
+/-- Rank zero has no connection term. -/
+theorem tensor_zero_slots {S : Π y, (Fin 0 → V y) →ₘₗ[𝕜] 𝕜}
+    (hS : MDifferentiableAt I 𝓘(𝕜, F [×0]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates S) p) (u : TangentSpace I p) :
+    cov.tensor S p u 0 = mvfderiv I (fun y ↦ S y 0) p u := by
+  have h := (cov.hasTensorDerivAt hS 0 (fun i ↦ Fin.elim0 i)).2 u
+  rw [Finset.univ_eq_empty, Finset.sum_empty, sub_zero] at h
+  exact h
+
+/-- Currying one argument gives the Hom connection rule in every positive rank. -/
+theorem tensor_curryLeft {S : Π y, (Fin (n + 1) → V y) →ₘₗ[𝕜] 𝕜} {w : Π y, V y}
+    (hS : MDifferentiableAt I 𝓘(𝕜, F [×n + 1]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates S) p)
+    (hw : MDiffAt (T% w) p) (u : TangentSpace I p) :
+    (cov.tensor S p u).curryLeft (w p) =
+      cov.tensor (fun y ↦ (S y).curryLeft (w y)) p u - (S p).curryLeft (cov w p u) := by
+  let R := fun y ↦ (S y).curryLeft (w y)
+  have hc : cov.HasTensorDerivAt R p
+      (LinearMap.flip ((multilinearCurryLeftEquiv (RingHom.id 𝕜)
+        (fun _ : Fin (n + 1) ↦ V p) 𝕜).toLinearMap.comp (cov.tensor S p)) (w p) +
+          (S p).curryLeft.comp (cov w p).toLinearMap) := by
+    intro z hz
+    let W := Fin.cons (α := fun _ : Fin (n + 1) ↦ Π y, V y) w z
+    have hW (i) : MDiffAt (T% (W i)) p := by
+      cases i using Fin.cases with
+      | zero => exact hw
+      | succ i => exact hz i
+    have he (y) : (W · y) = Fin.cons (α := fun _ ↦ V y) (w y) (z · y) := by
+      funext i
+      cases i using Fin.cases <;> rfl
+    obtain ⟨hd, hd'⟩ := cov.hasTensorDerivAt hS W hW
+    simp only [he] at hd hd'
+    refine ⟨hd, fun v ↦ ?_⟩
+    have hv := hd' v
+    rw [Fin.sum_univ_succ, Fin.update_cons_zero] at hv
+    simp only [W, Fin.cons_zero, Fin.cons_succ, ← Fin.cons_update] at hv
+    exact (congrArg (· + S p (Fin.cons (α := fun _ ↦ V p) (cov w p v) (z · p))) hv).trans (by
+      simp only [R, MultilinearMap.curryLeft_apply]
+      abel)
+  rw [hc.tensor_eq, LinearMap.add_apply]
+  exact (add_sub_cancel_right _ _).symm
+
+end Operations
 
 /-- Covariant differentiation commutes with every permutation of the arguments. -/
 theorem tensor_domDomCongr (cov : CovariantDerivative I F V) {p : M}
-    (hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
-      ((trivializationAt F V p).tensorCoordinates T) p)
     (u : TangentSpace I p) (σ : Equiv.Perm (Fin n)) :
     cov.tensor (fun y ↦ (T y).domDomCongr σ) p u = (cov.tensor T p u).domDomCongr σ := by
   let L := (ContinuousMultilinearMap.domDomCongrₗᵢ 𝕜 F 𝕜 σ).toContinuousLinearEquiv
+  by_cases hT : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
+      ((trivializationAt F V p).tensorCoordinates T) p
+  case neg =>
+    have hn := mt (L.comp_mdifferentiableAt_iff (I := I) (x := p)
+      (f := (trivializationAt F V p).tensorCoordinates T)).mp hT
+    have hp := FiberBundle.mem_baseSet_trivializationAt F V p
+    rw [cov.tensor_eq_zero_of_not_mdifferentiableAt _ hp (T := fun y ↦ (T y).domDomCongr σ) hn,
+      cov.tensor_eq_zero_of_not_mdifferentiableAt _ hp hT]
+    rfl
   have hσ : MDifferentiableAt I 𝓘(𝕜, F [×n]→L[𝕜] 𝕜)
       ((trivializationAt F V p).tensorCoordinates (fun y ↦ (T y).domDomCongr σ)) p :=
     L.toContinuousLinearMap.mdifferentiableAt.comp p hT
@@ -352,12 +671,19 @@ theorem mdifferentiableAt_tensorCoordinates_two_iff :
 /-- On one-forms the tensor derivative is the dual connection induced by the
 given connection and the trivial scalar connection. -/
 theorem tensor_one_eq_homBundle (cov : CovariantDerivative I F V)
-    (hα : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] 𝕜)
-      (E := fun y ↦ V y →L[𝕜] 𝕜) y (α y)) p) (u : TangentSpace I p) :
+    (u : TangentSpace I p) :
     cov.tensor (fun y ↦ MultilinearMap.ofSubsingleton (RingHom.id 𝕜) _ _ (0 : Fin 1)
         (α y).toLinearMap) p u =
       MultilinearMap.ofSubsingleton (RingHom.id 𝕜) _ _ 0
         (cov.homBundle (trivial I M 𝕜) α p u).toLinearMap := by
+  by_cases hα : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] 𝕜)
+      (E := fun y ↦ V y →L[𝕜] 𝕜) y (α y)) p
+  case neg =>
+    have hn := mt (mdifferentiableAt_tensorCoordinates_one_iff (I := I)).mp hα
+    rw [cov.tensor_eq_zero_of_not_mdifferentiableAt _
+      (mem_baseSet_trivializationAt F V p) hn]
+    ext v
+    simp [homBundle, IsCovariantDerivativeOn.homBundleAt, hα]
   ext v
   let w := fun i ↦ FiberBundle.extend F (v i)
   have hw (i) : MDiffAt (T% (w i)) p := mdifferentiableAt_extend ..
@@ -372,11 +698,18 @@ theorem tensor_one_eq_homBundle (cov : CovariantDerivative I F V)
 /-- On bilinear forms the two covariant slots are the two successive applications of
 the Hom connection, with the original argument order. -/
 theorem tensor_two_eq_homBundle (cov : CovariantDerivative I F V)
-    (hB : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜)
-      (E := fun y ↦ V y →L[𝕜] V y →L[𝕜] 𝕜) y (B y)) p) (u : TangentSpace I p) :
+    (u : TangentSpace I p) :
     cov.tensor (fun y ↦ MultilinearMap.ofBilinear (B y).toLinearMap₁₂) p u =
       MultilinearMap.ofBilinear
         (cov.homBundle (cov.homBundle (trivial I M 𝕜)) B p u).toLinearMap₁₂ := by
+  by_cases hB : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] F →L[𝕜] 𝕜)
+      (E := fun y ↦ V y →L[𝕜] V y →L[𝕜] 𝕜) y (B y)) p
+  case neg =>
+    have hn := mt (mdifferentiableAt_tensorCoordinates_two_iff (I := I)).mp hB
+    rw [cov.tensor_eq_zero_of_not_mdifferentiableAt _
+      (mem_baseSet_trivializationAt F V p) hn]
+    ext v
+    simp [homBundle, IsCovariantDerivativeOn.homBundleAt, hB]
   ext v
   let w := fun i ↦ FiberBundle.extend F (v i)
   have hw (i) : MDiffAt (T% (w i)) p := mdifferentiableAt_extend ..

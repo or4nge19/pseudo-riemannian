@@ -350,6 +350,43 @@ theorem _root_.PartialDiffeomorph.isLocalIsometryAt {Ψ : PartialDiffeomorph I J
     Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ,
     (Ψ.isLocalDiffeomorphAt I J n hx).isInvertible_mfderiv hn⟩
 
+/-- Restrict an arbitrary local inverse witness to the isometric neighbourhood. -/
+theorem IsLocalIsometryAt.exists_partialDiffeomorph_of_isLocalDiffeomorphAt
+    (hf : IsLocalIsometryAt I J n f x) (hd : IsLocalDiffeomorphAt I J n f x) :
+    ∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsIsometricAt I J f y := by
+  let L := hd.localInverse
+  have hL : ∀ᶠ y in 𝓝 x, f y ∈ L.source :=
+    hf.continuousAt.preimage_mem_nhds (hd.localInverse_open_source.mem_nhds
+      hd.localInverse_mem_source)
+  obtain ⟨w, hw, hwo, hxw⟩ := mem_nhds_iff.1 (hL.and hf.eventually_isIsometricAt)
+  refine ⟨L.symm.restrOpen w hwo, ⟨hd.localInverse_mem_target, hxw⟩, fun y hy ↦ ?_,
+    fun y hy ↦ (hw hy.2).2⟩
+  exact L.injOn (hw hy.2).1 (L.map_target hy.1)
+    ((hd.localInverse_left_inv hy.1).trans (L.right_inv hy.1).symm)
+
+/-- The inverse function criterion in the native local diffeomorphism predicate.
+At smooth order the right hand side asks for a single neighbourhood for all orders. -/
+theorem IsLocalIsometryAt.isLocalDiffeomorphAt_iff [CompleteSpace E] [IsManifold I n M]
+    [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)
+    (hn : n ≠ 0) :
+    IsLocalDiffeomorphAt I J n f x ↔ ∃ s ∈ 𝓝 x, ContMDiffOn I J n f s := by
+  constructor
+  · intro hd
+    obtain ⟨Φ, hxΦ, he, -⟩ := hf.exists_partialDiffeomorph_of_isLocalDiffeomorphAt hd
+    exact ⟨Φ.source, Φ.open_source.mem_nhds hxΦ, Φ.contMDiffOn.congr he⟩
+  rintro ⟨s, hs, hfs⟩
+  obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
+  exact isLocalDiffeomorphAt_of_isInvertible_mfderiv' hx ht hxt (hfs.mono hts)
+    hf.isInvertible_mfderiv hn
+
+/-- At nonsmooth order the neighbourhood in the inverse function criterion is automatic. -/
+theorem IsLocalIsometryAt.isLocalDiffeomorphAt [CompleteSpace E] [IsManifold I n M]
+    [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)
+    (hn : n ≠ 0) (hn' : n ≠ ∞) : IsLocalDiffeomorphAt I J n f x :=
+  (hf.isLocalDiffeomorphAt_iff hx hn).2
+    ((contMDiffAt_iff_contMDiffOn_nhds hn').1 hf.contMDiffAt)
+
 /-- **O'Neill, Definition 3.60, second formulation** for germs. At an interior point of a
 Banach manifold, a local isometry admits an isometric partial diffeomorphism of class `C^n`
 exactly when it is `C^n` on a neighbourhood. This includes smooth order, where the neighbourhood
@@ -362,22 +399,11 @@ theorem IsLocalIsometryAt.exists_partialDiffeomorph_iff [CompleteSpace E] [IsMan
   constructor
   · rintro ⟨Φ, hxΦ, he, -⟩
     exact ⟨Φ.source, Φ.open_source.mem_nhds hxΦ, Φ.contMDiffOn.congr he⟩
-  rintro ⟨s, hs, hfs⟩
-  obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
-  have hld := isLocalDiffeomorphAt_of_isInvertible_mfderiv' hx ht hxt (hfs.mono hts)
-    hf.isInvertible_mfderiv hn
-  set L := hld.localInverse
-  have hU : IsOpen (t ∩ f ⁻¹' L.source) :=
-    (hfs.mono hts).continuousOn.isOpen_inter_preimage ht hld.localInverse_open_source
-  obtain ⟨w, hw, hwo, hxw⟩ := mem_nhds_iff.1 hf.eventually_isIsometricAt
-  refine ⟨L.symm.restrOpen ((t ∩ f ⁻¹' L.source) ∩ w) (hU.inter hwo),
-    ⟨hld.localInverse_mem_target, ⟨hxt, hld.localInverse_mem_source⟩, hxw⟩, fun y hy ↦ ?_,
-    fun y hy ↦ hw hy.2.2⟩
-  exact L.injOn hy.2.1.2 (L.map_target hy.1)
-    ((hld.localInverse_left_inv hy.1).trans (L.right_inv hy.1).symm)
+  exact fun h ↦ hf.exists_partialDiffeomorph_of_isLocalDiffeomorphAt
+    ((hf.isLocalDiffeomorphAt_iff hx hn).mpr h)
 
 /-- Away from smooth order, pointwise regularity suffices for the germ criterion. The
-source atlas must support the given order, as witnessed at `n = 2` by
+source atlas assumption cannot simply be dropped at `n = 2`, by
 `Counterexample.Kink.not_exists_partialDiffeomorph_two`. -/
 theorem IsLocalIsometryAt.exists_partialDiffeomorph [CompleteSpace E] [IsManifold I n M]
     [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)

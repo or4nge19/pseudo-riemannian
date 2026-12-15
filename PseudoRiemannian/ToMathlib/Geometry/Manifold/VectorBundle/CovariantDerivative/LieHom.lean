@@ -44,6 +44,38 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     (V →L[𝕜] W) →L[𝕜] (V →L[𝕜] W) :=
   B.postcomp V - A.precomp W
 
+/-- The order zero action on a linear map, evaluated on a vector. -/
+@[simp] theorem ContinuousLinearMap.homEnd_apply
+    {V W : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
+    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V]
+    [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
+    [IsTopologicalAddGroup W] [ContinuousSMul 𝕜 W]
+    (A : V →L[𝕜] V) (B : W →L[𝕜] W) (φ : V →L[𝕜] W) (v : V) :
+    A.homEnd B φ v = B (φ v) - φ (A v) := rfl
+
+/-- The simultaneous action on source and target fixes the identity to first order. -/
+@[simp] theorem ContinuousLinearMap.homEnd_id
+    {V : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
+    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V] (A : V →L[𝕜] V) :
+    A.homEnd A (ContinuousLinearMap.id 𝕜 V) = 0 := by
+  ext v
+  simp
+
+/-- The infinitesimal Hom action is a derivation for composition. -/
+theorem ContinuousLinearMap.homEnd_comp
+    {V W U : Type*} [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V]
+    [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V]
+    [AddCommGroup W] [Module 𝕜 W] [TopologicalSpace W]
+    [IsTopologicalAddGroup W] [ContinuousSMul 𝕜 W]
+    [AddCommGroup U] [Module 𝕜 U] [TopologicalSpace U]
+    [IsTopologicalAddGroup U] [ContinuousSMul 𝕜 U]
+    (A : V →L[𝕜] V) (B : W →L[𝕜] W) (C : U →L[𝕜] U)
+    (f : V →L[𝕜] W) (g : W →L[𝕜] U) :
+    A.homEnd C (g.comp f) = (B.homEnd C g).comp f + g.comp (A.homEnd B f) := by
+  ext v
+  simp only [homEnd_apply, ContinuousLinearMap.comp_apply, add_apply, map_sub]
+  abel
+
 namespace CovariantDerivative
 
 section General
@@ -139,10 +171,17 @@ theorem _root_.MDifferentiableAt.clm_flip_bundle
 
 /-- Adjacent inputs of an iterated Hom may be interchanged even for distinct bundles. -/
 theorem homBundle_flip
-    (hφ : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] G →L[𝕜] K)
-      (E := fun y ↦ V y →L[𝕜] W y →L[𝕜] Z y) y (φ y)) x) (u : TangentSpace I x) :
+    (u : TangentSpace I x) :
     D'.homBundle (D.homBundle D'') (fun y ↦ (φ y).flip) x u =
       (D.homBundle (D'.homBundle D'') φ x u).flip := by
+  by_cases hφ : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] G →L[𝕜] K)
+      (E := fun y ↦ V y →L[𝕜] W y →L[𝕜] Z y) y (φ y)) x
+  case neg =>
+    have hn : ¬ MDiffAt (fun y ↦ TotalSpace.mk' (G →L[𝕜] F →L[𝕜] K)
+        (E := fun y ↦ W y →L[𝕜] V y →L[𝕜] Z y) y (φ y).flip) x :=
+      fun h ↦ hφ h.clm_flip_bundle
+    ext w v
+    simp [homBundle, IsCovariantDerivativeOn.homBundleAt, hn, hφ]
   ext w v
   have hw := mdifferentiableAt_extend I G w
   have hv := mdifferentiableAt_extend I F v
@@ -154,12 +193,11 @@ theorem homBundle_flip
 /-- Lie differentiation commutes with transposition of arbitrary adjacent slots.
 The last bundle can itself be any iterated Hom. -/
 theorem lieHom_flip
-    (hφ : MDiffAt (fun y ↦ TotalSpace.mk' (F →L[𝕜] G →L[𝕜] K)
-      (E := fun y ↦ V y →L[𝕜] W y →L[𝕜] Z y) y (φ y)) x) (u : TangentSpace I x)
+    (u : TangentSpace I x)
     (A : V x →L[𝕜] V x) (B : W x →L[𝕜] W x) (C : Z x →L[𝕜] Z x) :
     D'.lieHom (D.homBundle D'') (fun y ↦ (φ y).flip) x u B (A.homEnd C) =
       (D.lieHom (D'.homBundle D'') φ x u A (B.homEnd C)).flip := by
-  rw [lieHom, lieHom, D.homBundle_flip D' D'' hφ]
+  rw [lieHom, lieHom, D.homBundle_flip D' D'']
   ext w v
   simp only [homEnd, sub_apply, postcomp_apply, precomp_apply, comp_apply, flip_apply]
   abel
@@ -183,7 +221,8 @@ theorem lieDerivativeTensor_one_eq_lieHom {α : Π y : M, TangentSpace I y →L[
         _ _ (0 : Fin 1) (α y).toLinearMap) x =
       MultilinearMap.ofSubsingleton (RingHom.id ℝ) _ _ 0
         (cov.lieHom (trivial I M ℝ) α x (X x) (cov.lieEnd X x) 0).toLinearMap := by
-  rw [cov.lieDerivativeTensor_eq hX, cov.tensor_one_eq_homBundle hα]
+  rw [cov.lieDerivativeTensor_eq hX (mdifferentiableAt_tensorCoordinates_one_iff.mpr hα),
+    cov.tensor_one_eq_homBundle]
   ext v
   rw [add_apply, MultilinearMap.sumInserts_apply, Fin.sum_univ_one]
   suffices cov.homBundle (trivial I M ℝ) α x (X x) (v 0) +
@@ -204,7 +243,8 @@ theorem lieDerivativeTensor_two_eq_lieHom
     lieDerivativeTensor I X (fun y ↦ MultilinearMap.ofBilinear (B y).toLinearMap₁₂) x =
       MultilinearMap.ofBilinear (cov.lieHom (cov.homBundle (trivial I M ℝ)) B x (X x)
         (cov.lieEnd X x) ((cov.lieEnd X x).homEnd 0)).toLinearMap₁₂ := by
-  rw [cov.lieDerivativeTensor_eq hX, cov.tensor_two_eq_homBundle hB]
+  rw [cov.lieDerivativeTensor_eq hX (mdifferentiableAt_tensorCoordinates_two_iff.mpr hB),
+    cov.tensor_two_eq_homBundle]
   ext v
   simp only [add_apply, MultilinearMap.sumInserts_apply, Fin.sum_univ_two,
     MultilinearMap.ofBilinear_apply, ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply,
