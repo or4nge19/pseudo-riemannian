@@ -96,8 +96,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitContDiff
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ImplicitFunction.Branch
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.InverseFunctionTheorem.Convex
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.InverseFunctionTheorem.Corner
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.KillingField
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.LocalExtr.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Nemytskii
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Polarization
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.TangentCone.Real
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.Taylor
@@ -304,11 +306,15 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Inde
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Induced.AlongCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isometry
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryGeodesic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRegularity
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRigidity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Collineation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Flow
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.LieAlgebra
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Submanifold
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Killing.Tensor
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.KineticEnergy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.KineticLagrangian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Kottler
@@ -438,6 +444,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.HomTrace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LieHom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Lift
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LiftSmooth
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Local
@@ -463,6 +470,9 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Covarian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Riemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Spray
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.SprayFlow
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Tensor
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TensorLie
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.TrivialTangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivialization

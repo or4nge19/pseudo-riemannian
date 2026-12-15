@@ -64,13 +64,14 @@ theorems of Myers–Steenrod (Kobayashi–Nomizu I, Theorem IV.3.10) and Calabi�
 from distance-preserving maps of Riemannian manifolds. Equal dimension cannot be dropped: the
 curve `t ↦ (t, t², 0)` is isometric into `ℝ³` with the flat form `u₁v₁ + u₂v₃ + u₃v₂` and
 violates the law (`IsometryRegularityTest.nullCurve_falsifies_finrank`). The law is stated with
-`fderiv`, so the statements on manifolds hold at interior points of the source.
+`fderiv`, so the statements here concern interior points of the source. At corners,
+`PseudoRiemannian.IsLocalIsometryAt.fderivWithin_fderivWithin_apply` in
+`IsometryRigidity` gives the transformation law with both derivatives taken within `range I`.
 
 ## TODO
 
 * A `C¹` isometry of `C²` metrics is `C²` (Calabi–Hartman); with it the bootstrap would apply to
   `C¹` local isometries.
-* The transformation law at corner points, in its `fderivWithin` form.
 
 ## References
 

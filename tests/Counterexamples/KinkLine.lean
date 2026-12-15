@@ -13,7 +13,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Isom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Minkowski
 
 /-!
-# A local isometry of class `C^∞` at a point that is no partial diffeomorphism
+# Atlas regularity in the local isometry criterion
 
 `IsLocalIsometryAt I J n f x` asks `f` to be `C^n` at `x` only. On a `C¹` manifold that is no
 better than `C¹`, Mathlib reads `C^n` at `x` in the chart at `x`, and `f` may fail to be `C²` in
@@ -22,14 +22,14 @@ derivative `1 + 2 |s|` is not differentiable at `0`. The kink line is `ℝ` with
 at the points `y ≤ 0` and the chart `t ↦ k⁻¹ (t - y)` at the points `y > 0`, a `C¹` atlas; the
 identity map to `ℝ` reads `id` at `0` and `s ↦ k s + y` at `y > 0`. With the Euclidean metrics it
 is a local isometry of class `C^∞` at `0` (`isLocalIsometryAt_toReal`), but no `C²` partial
-diffeomorphism agrees with it near `0` (`not_exists_partialDiffeomorph`): the skeleton statement of
-O'Neill, Definition 3.60 (second form), with `[IsManifold I 1 M]` and `n = ∞`, is false
-(`not_exists_partialDiffeomorph_top`). It forces `[IsManifold I n M]` in
-`PseudoRiemannian.IsLocalIsometryAt.exists_partialDiffeomorph`.
+diffeomorphism agrees with it near `0` (`not_exists_partialDiffeomorph`). Taking `n = 2` isolates
+the source atlas assumption in `PseudoRiemannian.IsLocalIsometryAt.exists_partialDiffeomorph`.
 
 ## Main statements
 
 * `Counterexample.Kink.isLocalIsometryAt_toReal`: a local isometry of class `C^∞` at `0`.
+* `Counterexample.Kink.not_exists_partialDiffeomorph_two`: failure at finite order on a
+  `C¹` source atlas with a smooth target.
 * `Counterexample.Kink.not_exists_partialDiffeomorph`,
   `Counterexample.Kink.not_exists_partialDiffeomorph_top`: no `C^n` partial diffeomorphism,
   `2 ≤ n`, agrees with it on a neighbourhood of `0`.
@@ -309,9 +309,24 @@ theorem not_exists_partialDiffeomorph {n : ℕ∞ω} (hn : 2 ≤ n) :
   filter_upwards [Φ.open_source.mem_nhds hyΦ] with z hz
   exact hΦ hz
 
-/-- The skeleton's O'Neill 3.60 (second form) is false at `n = ∞` on a `C¹` manifold without
-boundary: a local isometry of class `C^∞` at `0` with no `C^∞` partial diffeomorphism around `0`
-agreeing with it. -/
+/-- Drop only `[IsManifold I n M]` in `IsLocalIsometryAt.exists_partialDiffeomorph`. At
+`n = 2` the point is interior, the model is complete and the target has its standard atlas. -/
+theorem not_exists_partialDiffeomorph_two :
+    IsManifold 𝓘(ℝ) 1 KinkLine ∧ ¬ IsManifold 𝓘(ℝ) 2 KinkLine ∧
+      IsManifold 𝓘(ℝ) 2 ℝ ∧ CompleteSpace ℝ ∧ 𝓘(ℝ).IsInteriorPoint (ofReal 0) ∧
+      (2 : ℕ∞ω) ≠ 0 ∧ (2 : ℕ∞ω) ≠ ∞ ∧ IsLocalIsometryAt 𝓘(ℝ) 𝓘(ℝ) 2 toReal (ofReal 0) ∧
+      ¬ ∃ Φ : PartialDiffeomorph 𝓘(ℝ) 𝓘(ℝ) KinkLine ℝ 2, ofReal 0 ∈ Φ.source ∧
+        EqOn toReal Φ Φ.source := by
+  have hi := isLocalIsometryAt_toReal.of_le (m := 2) (by simp)
+  have hx : 𝓘(ℝ).IsInteriorPoint (ofReal 0) := BoundarylessManifold.isInteriorPoint
+  refine ⟨inferInstance, ?_, inferInstance, inferInstance, hx, two_ne_zero, by norm_num,
+    hi, not_exists_partialDiffeomorph le_rfl⟩
+  intro h
+  obtain ⟨Φ, hΦ, he, -⟩ := hi.exists_partialDiffeomorph hx two_ne_zero (by norm_num)
+  exact not_exists_partialDiffeomorph le_rfl ⟨Φ, hΦ, he⟩
+
+/-- At smooth order on the same `C¹` source atlas, the map is still pointwise smooth at zero
+and still admits no smooth partial diffeomorphism there. -/
 theorem not_exists_partialDiffeomorph_top :
     BoundarylessManifold 𝓘(ℝ) KinkLine ∧ IsLocalIsometryAt 𝓘(ℝ) 𝓘(ℝ) ∞ toReal (ofReal 0) ∧
       ¬ ∃ Φ : PartialDiffeomorph 𝓘(ℝ) 𝓘(ℝ) KinkLine ℝ ∞, ofReal 0 ∈ Φ.source ∧

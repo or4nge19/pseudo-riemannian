@@ -32,9 +32,8 @@ The isometries of `M` form a subgroup of the group of `C^n` diffeomorphisms
 No regularity, signature or dimension is asked of the metrics: these are definitions about one
 differential at a time. Equal finite dimension turns isometric differentials into invertible ones
 (`PseudoRiemannian.IsIsometricAt.isInvertible_mfderiv`), which is how local isometries arise
-(`PseudoRiemannian.isLocalIsometryAt_of_finrank_eq`); it cannot be dropped, since the curve
-`t ↦ (t, t², 0)` is isometric into a flat space of dimension three
-(`IsometryRegularityTest.nullCurve_falsifies_finrank`).
+(`PseudoRiemannian.isLocalIsometryAt_of_finrank_eq`); it cannot be dropped, since the inclusion
+`t ↦ (t, 0)` has no surjective differential (`Counterexample.Isometry.inl_not_isLocalIsometryAt`).
 
 ## Main definitions
 
@@ -57,9 +56,10 @@ differential at a time. Equal finite dimension turns isometric differentials int
 * `PseudoRiemannian.IsLocalIsometryAt.eventually_isInvertible_mfderiv`,
   `IsLocalIsometryAt.eventually_isLocalIsometryAt`: a local isometry at `x` of a
   finite-dimensional manifold is one near `x`, for `n ≠ ∞`.
-* `PartialDiffeomorph.isLocalIsometryAt`, `IsLocalIsometryAt.exists_partialDiffeomorph`: a
+* `PartialDiffeomorph.isLocalIsometryAt`, `IsLocalIsometryAt.exists_partialDiffeomorph_iff`: a
   partial diffeomorphism isometric on its source is a local isometry at each point of it, and
-  conversely near interior points for `n ≠ 0, ∞` (O'Neill, Definition 3.60, second form).
+  conversely at interior points for `n ≠ 0` given `C^n` regularity on a neighbourhood, including
+  `n = ∞` (O'Neill, Definition 3.60, second form).
 * `Diffeomorph.IsIsometry.symm`, `Diffeomorph.IsIsometry.trans`: isometries form a groupoid.
 * `PseudoRiemannian.mem_isometryGroup_iff`: for `n ≠ 0` the isometry group consists of the
   isometries.
@@ -223,8 +223,7 @@ theorem isLocalIsometry_iff : IsLocalIsometry I J n f ↔ ∀ x, IsLocalIsometry
   Iff.rfl
 
 /-- In equal finite dimension, a map that is `C^n` at `x` and isometric near `x` is a local
-isometry at `x`; equal dimension is forced (`IsometryRegularityTest.nullCurve_falsifies_finrank`).
--/
+isometry at `x`. See `Counterexample.Isometry.inl_not_isLocalIsometryAt` for unequal dimensions. -/
 theorem isLocalIsometryAt_of_finrank_eq [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
     (hdim : finrank ℝ E = finrank ℝ E') (hf : ContMDiffAt I J n f x)
     (hiso : ∀ᶠ y in 𝓝 x, IsIsometricAt I J f y) : IsLocalIsometryAt I J n f x :=
@@ -351,19 +350,19 @@ theorem _root_.PartialDiffeomorph.isLocalIsometryAt {Ψ : PartialDiffeomorph I J
     Filter.eventually_of_mem (Ψ.open_source.mem_nhds hx) hΨ,
     (Ψ.isLocalDiffeomorphAt I J n hx).isInvertible_mfderiv hn⟩
 
-/-- **O'Neill, Definition 3.60, second formulation**: near an interior point of a Banach
-manifold, a `C^n` local isometry, `n ≠ 0, ∞`, agrees with an isometric `C^n` partial
-diffeomorphism (the inverse function theorem `isLocalDiffeomorphAt_of_isInvertible_mfderiv'`,
-restricted to where `f` is isometric). `[IsManifold I n M]` and `n ≠ ∞` are forced: a map `C^n`
-at a point is `C^n` near it only on a `C^n` manifold and for `n ≠ ∞`
-(`Counterexample.Kink.not_exists_partialDiffeomorph_top`). Beats O'Neill (smooth, without
-boundary) by `C^n` regularity at interior points of manifolds with corners. -/
-theorem IsLocalIsometryAt.exists_partialDiffeomorph [CompleteSpace E] [IsManifold I n M]
+/-- **O'Neill, Definition 3.60, second formulation** for germs. At an interior point of a
+Banach manifold, a local isometry admits an isometric partial diffeomorphism of class `C^n`
+exactly when it is `C^n` on a neighbourhood. This includes smooth order, where the neighbourhood
+must work for all finite orders at once. -/
+theorem IsLocalIsometryAt.exists_partialDiffeomorph_iff [CompleteSpace E] [IsManifold I n M]
     [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)
-    (hn : n ≠ 0) (hn' : n ≠ ∞) :
-    ∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
-      ∀ y ∈ Φ.source, IsIsometricAt I J f y := by
-  obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds hn').1 hf.contMDiffAt
+    (hn : n ≠ 0) :
+    (∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsIsometricAt I J f y) ↔ ∃ s ∈ 𝓝 x, ContMDiffOn I J n f s := by
+  constructor
+  · rintro ⟨Φ, hxΦ, he, -⟩
+    exact ⟨Φ.source, Φ.open_source.mem_nhds hxΦ, Φ.contMDiffOn.congr he⟩
+  rintro ⟨s, hs, hfs⟩
   obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
   have hld := isLocalDiffeomorphAt_of_isInvertible_mfderiv' hx ht hxt (hfs.mono hts)
     hf.isInvertible_mfderiv hn
@@ -376,6 +375,29 @@ theorem IsLocalIsometryAt.exists_partialDiffeomorph [CompleteSpace E] [IsManifol
     fun y hy ↦ hw hy.2.2⟩
   exact L.injOn hy.2.1.2 (L.map_target hy.1)
     ((hld.localInverse_left_inv hy.1).trans (L.right_inv hy.1).symm)
+
+/-- Away from smooth order, pointwise regularity suffices for the germ criterion. The
+source atlas must support the given order, as witnessed at `n = 2` by
+`Counterexample.Kink.not_exists_partialDiffeomorph_two`. -/
+theorem IsLocalIsometryAt.exists_partialDiffeomorph [CompleteSpace E] [IsManifold I n M]
+    [IsManifold J n N] (hf : IsLocalIsometryAt I J n f x) (hx : I.IsInteriorPoint x)
+    (hn : n ≠ 0) (hn' : n ≠ ∞) :
+    ∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsIsometricAt I J f y :=
+  (hf.exists_partialDiffeomorph_iff hx hn).2
+    ((contMDiffAt_iff_contMDiffOn_nhds hn').1 hf.contMDiffAt)
+
+/-- A local isometry restricts near each interior point to an isometric partial diffeomorphism
+of the same nonzero regularity, including smooth order. -/
+theorem IsLocalIsometry.exists_partialDiffeomorph [CompleteSpace E] [IsManifold I n M]
+    [IsManifold J n N] (hf : IsLocalIsometry I J n f) (hx : I.IsInteriorPoint x)
+    (hn : n ≠ 0) :
+    ∃ Φ : PartialDiffeomorph I J M N n, x ∈ Φ.source ∧ EqOn f Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsIsometricAt I J Φ y := by
+  obtain ⟨Φ, hxΦ, he, hi⟩ :=
+    ((hf x).exists_partialDiffeomorph_iff hx hn).2 ⟨univ, univ_mem, hf.contMDiff.contMDiffOn⟩
+  refine ⟨Φ, hxΦ, he, fun y hy ↦ (hi y hy).congr_of_eventuallyEq ?_⟩
+  exact eventually_of_mem (Φ.open_source.mem_nhds hy) fun z hz ↦ (he hz).symm
 
 /-- In equal finite dimension, a local isometry is a `C^n` map with isometric differentials. -/
 theorem isLocalIsometry_iff_of_finrank_eq [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
