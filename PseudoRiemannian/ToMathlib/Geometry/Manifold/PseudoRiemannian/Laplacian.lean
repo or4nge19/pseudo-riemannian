@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Gradient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Divergence
@@ -29,7 +30,8 @@ divergences of all Levi-Civita connections wherever the gradient is differentiab
 
 * `CovariantDerivative.IsPseudoLeviCivitaConnection.divergence_gradient_eq_laplacian`
   transports formulas between a supplied Levi-Civita connection and the metric operator.
-* `CovariantDerivative.divergence_gradient_mul` is the product rule on twice differentiable germs.
+* `CovariantDerivative.divergence_gradient_mul` and `divergence_gradient_comp` are the product
+  and chain rules on twice differentiable germs.
 * `CovariantDerivative.contMDiff_divergence_gradient` gives the regularity of the result.
 
 ## Conventions
@@ -89,15 +91,9 @@ theorem divergence_gradient_add (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     (hg : ContMDiffAt I 𝓘(ℝ) 2 g x) :
     cov.divergence (gradient I (f + g)) x =
       cov.divergence (gradient I f) x + cov.divergence (gradient I g) x := by
-  have hmdiff (f : M → ℝ) (h : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-      ∀ᶠ y in 𝓝 x, MDifferentiableAt I 𝓘(ℝ) f y := by
-    obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds (n := 1) (by simp)).mp
-      (h.of_le (by norm_num))
-    filter_upwards [interior_mem_nhds.mpr hs] with y hy
-    exact (((hfs.mono interior_subset) y hy).contMDiffAt
-      (isOpen_interior.mem_nhds hy)).mdifferentiableAt one_ne_zero
   have heq : gradient I (f + g) =ᶠ[𝓝 x] gradient I f + gradient I g := by
-    filter_upwards [hmdiff f hf, hmdiff g hg] with y hfy hgy
+    filter_upwards [hf.eventually_mdifferentiableAt one_le_two,
+      hg.eventually_mdifferentiableAt one_le_two] with y hfy hgy
     exact gradient_add hfy hgy
   rw [cov.divergence_congr_of_eventuallyEq
     (hf.add hg).mdifferentiableAt_gradient
@@ -120,15 +116,9 @@ theorem divergence_gradient_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     cov.divergence (gradient I (f * g)) x =
       f x * cov.divergence (gradient I g) x + g x * cov.divergence (gradient I f) x +
       2 * pseudoInner ℝ (gradient I f x) (gradient I g x) := by
-  have hmdiff (f : M → ℝ) (h : ContMDiffAt I 𝓘(ℝ) 2 f x) :
-      ∀ᶠ y in 𝓝 x, MDifferentiableAt I 𝓘(ℝ) f y := by
-    obtain ⟨s, hs, hfs⟩ := (contMDiffAt_iff_contMDiffOn_nhds (n := 1) (by simp)).mp
-      (h.of_le (by norm_num))
-    filter_upwards [interior_mem_nhds.mpr hs] with y hy
-    exact (((hfs.mono interior_subset) y hy).contMDiffAt
-      (isOpen_interior.mem_nhds hy)).mdifferentiableAt one_ne_zero
   have heq : gradient I (f * g) =ᶠ[𝓝 x] f • gradient I g + g • gradient I f := by
-    filter_upwards [hmdiff f hf, hmdiff g hg] with y hfy hgy
+    filter_upwards [hf.eventually_mdifferentiableAt one_le_two,
+      hg.eventually_mdifferentiableAt one_le_two] with y hfy hgy
     exact gradient_mul hfy hgy
   have hdf := hf.mdifferentiableAt two_ne_zero
   have hdg := hg.mdifferentiableAt two_ne_zero
@@ -144,6 +134,27 @@ theorem divergence_gradient_mul (hf : ContMDiffAt I 𝓘(ℝ) 2 f x)
     ← inner_gradient_left g x (gradient I f x),
     real_pseudoInner_comm (gradient I f x) (gradient I g x)]
   ring
+
+/-- Chain rule for the divergence of a gradient. The correction is the squared
+gradient in the given signature. The connection need not preserve the metric. -/
+theorem divergence_gradient_comp {g : ℝ → ℝ} (hg : ContDiffAt ℝ 2 g (f x))
+    (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) :
+    cov.divergence (gradient I (g ∘ f)) x =
+      deriv g (f x) * cov.divergence (gradient I f) x +
+        deriv (deriv g) (f x) * pseudoInner ℝ (gradient I f x) (gradient I f x) := by
+  have hf' := hf.mdifferentiableAt two_ne_zero
+  have he : gradient I (g ∘ f) =ᶠ[𝓝 x] (deriv g ∘ f) • gradient I f := by
+    filter_upwards [hf.eventually_mdifferentiableAt one_le_two, hf.continuousAt.eventually
+      (hg.eventually (by simp))] with y hy hy'
+    exact gradient_comp (hy'.differentiableAt (by norm_num)).hasDerivAt
+      hy
+  have hd := (hg.derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hdf := hd.comp_mdifferentiableAt hf'
+  have hgrad := hf.mdifferentiableAt_gradient
+  rw [cov.divergence_congr_of_eventuallyEq
+    (hg.comp_contMDiffAt hf).mdifferentiableAt_gradient (hdf.smul_section hgrad) he,
+    cov.divergence_smul hgrad hdf, ← inner_gradient_left (deriv g ∘ f) x,
+    gradient_comp hd.hasDerivAt hf', real_pseudoInner_smul_left, Function.comp_apply]
 
 /-- Divergence of the gradient distributes over finite sums of twice differentiable germs. -/
 theorem divergence_gradient_sum {ι : Type*} {a : Finset ι} {φ : ι → M → ℝ}
