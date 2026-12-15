@@ -5,11 +5,15 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.VectorSpace
+meta import Lean.Elab.Command
+meta import Lean.Util.CollectAxioms
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinLeviCivita
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.StressEnergy
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.EinsteinScalarAction
 public import PseudoRiemannian.DeSitterSpace
+public import tests.MetricCurvature
 
 /-! # Einstein's equation with a scalar source does not imply Klein–Gordon
 
@@ -18,10 +22,10 @@ A pseudo-Euclidean space `V`, with its constant metric and its flat Levi-Civita 
 `T = dφ ⊗ dφ - (½ ⟪∇φ, ∇φ⟫ + V(φ)) g` vanishes, so the flat metric solves Einstein's equation with
 this source at every coupling, while `□φ = 0 ≠ 1 = V'(φ)`.
 
-Every hypothesis of `PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress`
-other than `dφ ≠ 0` holds, and its conclusion fails: in particular Einstein's equation does not
-imply the Klein–Gordon equation where `dφ = 0`, where conservation, `div T = (□φ - V'(φ)) dφ`, says
-nothing of `□φ`. A solution of the coupled Einstein–scalar system states the Klein–Gordon equation
+For nonzero coupling, this example satisfies all the hypotheses of
+`PseudoRiemannian.SatisfiesEinstein.kleinGordon_of_scalarFieldStress` except `dφ ≠ 0`.
+At a critical point the conservation identity `div T = (□φ - V'(φ)) dφ` says nothing
+about `□φ`. A solution of the coupled Einstein–scalar system states the Klein–Gordon equation
 as an equation of its own. The same holds for Einstein's equation of the metric,
 `PseudoRiemannian.SatisfiesEinstein`, so the coupled system
 `PseudoRiemannian.IsEinsteinScalarSolution` is strictly stronger than Einstein's equation with a
@@ -32,6 +36,13 @@ potential. The equations read with Mathlib's junk derivatives are satisfied by t
 step field `1_{x > 0}` with `V = 0` and by `φ ≡ 0` at the kink of `V = |·|`, neither a solution
 (`step_not_isEinsteinScalarSolution`, `abs_not_isEinsteinScalarSolution`).
 
+At zero coupling, nonzero linear fields with identity potential solve Einstein’s equation
+but fail Klein–Gordon even where the differential is nonzero (`zero_coupling_linear`).
+
+A metric connection on the Lorentzian plane gives a solution of Klein–Gordon with
+nonconserved stress when the torsion contraction is nonzero
+(`scalarFieldStress_without_torsion_contraction`).
+
 The action principle `IsPseudoLeviCivitaConnection.action_stationary_einsteinScalar_iff` needs
 `κ ≠ 0`: at `κ = 0` the action does not see the field
 (`action_stationary_einsteinScalar_zero_coupling`). A non-constant solution: the coordinate
@@ -40,9 +51,10 @@ The action principle `IsPseudoLeviCivitaConnection.action_stationary_einsteinSca
 (`hasDerivAt_scalarFieldAction_id_line`). In dimension one the Einstein tensor vanishes, so
 Einstein's equation reads `Λ g = κ T`.
 
-Two deletion tests for the field variation on the line. Green's identity without the
-compact support of `ψ` is false (`green_deleted_false`), and so is the Klein–Gordon readout at
-`r = ω`, where compactly supported analytic test fields vanish (`kleinGordon_readout_omega_false`).
+Two counterexamples on the line test the hypotheses of the field variation. Green's identity
+fails without compact support of `ψ` (`green_deleted_false`). At `r = ω`, compactly supported
+analytic test fields vanish, so the Klein–Gordon conclusion can fail
+(`kleinGordon_readout_omega_false`).
 
 Non-vacuity of the coupled system: de Sitter space of radius `ℓ` with the constant field `φ ≡ 0`
 and the potential `V(φ) = 1 + φ²` solves it at `Λ = 0`, `κ = 3 / ℓ²`, the potential energy `V(0)`
@@ -60,6 +72,98 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
   [PseudoInnerProductSpace ℝ V]
 
 attribute [local instance] tangentPseudoInnerProductSpace
+
+/-- Linear observables are harmonic for every constant nondegenerate metric. -/
+theorem laplacian_linear (L : V →L[ℝ] ℝ) (x : V) :
+    laplacian 𝓘(ℝ, V) L x = 0 := by
+  have hf : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ) 2 L x := L.contDiff.contMDiff x
+  have hg : gradient 𝓘(ℝ, V) L = constField (PseudoInnerProductSpace.sharpL V L) := by
+    funext y
+    rw [gradient, mvfderiv_eq_fderiv, L.fderiv]
+    rfl
+  rw [← isPseudoLeviCivitaConnection_trivialTangent.divergence_gradient_eq_laplacian
+    hf.mdifferentiableAt_gradient, divergence_apply, hg, trivialTangent_constField]
+  simp
+
+/-- Only `κ ≠ 0` fails in `SatisfiesEinstein.kleinGordon_of_scalarFieldStress`.
+At zero coupling every nonzero linear field on flat space solves Einstein's equation
+with zero cosmological constant. With identity potential its differential never vanishes,
+and both Klein–Gordon and conservation fail everywhere. -/
+theorem zero_coupling_linear (L : V →L[ℝ] ℝ) (hL : L ≠ 0) :
+    SatisfiesEinstein 𝓘(ℝ, V) V 0 0 (scalarFieldStress 𝓘(ℝ, V) L id) ∧
+      ContMDiff 𝓘(ℝ, V) 𝓘(ℝ) 2 L ∧ ∀ x : V,
+        DifferentiableAt ℝ (id : ℝ → ℝ) (L x) ∧ mvfderiv 𝓘(ℝ, V) L x ≠ 0 ∧
+        laplacian 𝓘(ℝ, V) L x ≠ deriv id (L x) ∧
+        (trivialTangent ℝ V).divergenceBilin (scalarFieldStress 𝓘(ℝ, V) L id) x ≠ 0 := by
+  have hf : ContMDiff 𝓘(ℝ, V) 𝓘(ℝ) 2 L := L.contDiff.contMDiff
+  refine ⟨satisfiesEinstein_zero_coupling_iff.2 (satisfiesEinstein_vectorSpace V 1), hf, ?_⟩
+  intro x
+  have hd : mvfderiv 𝓘(ℝ, V) L x ≠ 0 := by
+    rw [mvfderiv_eq_fderiv, L.fderiv]
+    exact hL
+  have hkg : laplacian 𝓘(ℝ, V) L x ≠ deriv id (L x) := by
+    rw [laplacian_linear, deriv_id]
+    exact zero_ne_one
+  refine ⟨differentiableAt_id, hd, hkg, ?_⟩
+  intro h
+  have hD := isPseudoLeviCivitaConnection_trivialTangent (V := V)
+  have he := hD.isPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero_iff
+    (fun v ↦ by simp [torsion_trivialTangent_eq_zero]) (hf x) differentiableAt_id
+  apply hkg
+  rw [← hD.divergence_gradient_eq_laplacian (hf x).mdifferentiableAt_gradient]
+  exact (he.mp h).resolve_right hd
+
+section Torsion
+
+open MetricCurvatureRegression
+
+local notation "P" => ℝ × ℝ
+local notation "I" => 𝓘(ℝ, P)
+local notation "φ" => (Prod.snd : P → ℝ)
+
+attribute [local instance] PseudoInnerProductSpace.prodDiff
+
+/-- Only the vanishing contraction in
+`IsPseudoMetricCompatible.divergenceBilin_scalarFieldStress_eq_zero` fails.
+For the time coordinate on the Lorentzian plane with zero potential, the connection
+`d + x₁ dx₂ J` gives `div grad φ = 0` but `div T(e₁) = x₁`. -/
+theorem scalarFieldStress_without_torsion_contraction (x : P) (hx : x.1 ≠ 0) :
+    connection.IsPseudoMetricCompatible ∧ ContMDiffAt I 𝓘(ℝ) 2 φ x ∧
+      DifferentiableAt ℝ (0 : ℝ → ℝ) (φ x) ∧
+      connection.divergence (gradient I φ) x = deriv (0 : ℝ → ℝ) (φ x) ∧
+      mvfderiv I φ x (connection.torsion x (gradient I φ x) (first x)) = -x.1 ∧
+      connection.divergenceBilin (scalarFieldStress I φ 0) x (first x) = x.1 ∧
+      connection.divergenceBilin (scalarFieldStress I φ 0) x ≠ 0 := by
+  have hf : ContMDiffAt I 𝓘(ℝ) 2 φ x := contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd
+  have hV : DifferentiableAt ℝ (0 : ℝ → ℝ) (φ x) := differentiableAt_const _
+  have hg : gradient I φ = -second := by
+    funext y
+    apply gradient_eq_iff.mpr
+    intro v
+    rw [Pi.neg_apply, inner_model, deriv_model, fderiv_snd]
+    simp [second]
+  have hL : (connection second x).toLinearMap =
+      (mvfderiv I φ x).toLinearMap.smulRight (x.1 • first x) := by
+    refine LinearMap.ext fun v ↦ ?_
+    apply (NormedSpace.fromTangentSpace (𝕜 := ℝ) x).injective
+    simp [connection, model_second, first, fderiv_snd]
+  have hkg : connection.divergence (gradient I φ) x = deriv (0 : ℝ → ℝ) (φ x) := by
+    rw [hg, connection.divergence_neg ((second_cdiff x 1).mdifferentiableAt one_ne_zero),
+      divergence_apply, hL, LinearMap.trace_smulRight]
+    simp [fderiv_snd, first]
+  have ht : mvfderiv I φ x (connection.torsion x (gradient I φ x) (first x)) = -x.1 := by
+    rw [hg, Pi.neg_apply, map_neg, neg_apply, connection.torsion_antisymm, torsion_value,
+      neg_neg, map_neg, map_smul, deriv_model]
+    simp [second, fderiv_snd]
+  have hd : connection.divergenceBilin (scalarFieldStress I φ 0) x (first x) = x.1 := by
+    rw [metric_compatible.divergenceBilin_scalarFieldStress_sub_torsion hf hV, hkg, sub_self,
+      zero_smul, zero_sub, neg_apply, ContinuousLinearMap.comp_apply, ht, neg_neg]
+  refine ⟨metric_compatible, hf, hV, hkg, ht, hd, ?_⟩
+  intro h
+  rw [h, zero_apply] at hd
+  exact hx hd.symm
+
+end Torsion
 
 /-- The constant field `φ ≡ 0` with potential `V(φ) = φ` has zero stress-energy. -/
 theorem scalarFieldStress_zero_id :
@@ -91,9 +195,9 @@ theorem satisfiesEinstein_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : 
   ext u v
   simp
 
-/-- **Einstein's equation of the metric with a scalar source does not imply Klein–Gordon**: the
-flat metric solves `G = κ T` for `φ ≡ 0`, `V(φ) = φ`, at every coupling, and `□φ ≠ V'(φ)` for its
-Levi-Civita connection at every point. -/
+/-- At any nonzero coupling only `dφ ≠ 0` fails in
+`SatisfiesEinstein.kleinGordon_of_scalarFieldStress`. The flat metric solves `G = κ T`
+for `φ ≡ 0` with identity potential at every coupling, yet `□φ ≠ V'(φ)` everywhere. -/
 theorem satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon (κ : ℝ) (x : V) :
     SatisfiesEinstein 𝓘(ℝ, V) V 0 κ (scalarFieldStress 𝓘(ℝ, V) (fun _ ↦ 0) id) ∧
       laplacian 𝓘(ℝ, V) (fun _ ↦ (0 : ℝ)) x ≠
@@ -307,19 +411,15 @@ theorem gradient_id_line (x : ℝ) :
   gradient_eq_iff.2 fun w ↦ by
     rw [inner_line, mvfderiv_id_line, ContinuousLinearEquiv.apply_symm_apply, one_mul]
 
+/-- The coordinate unit field on the flat line is parallel. -/
 theorem trivialTangent_unit_line (x : ℝ) :
-    trivialTangent ℝ ℝ (fun y ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) y).symm 1) x = 0 := by
-  refine ContinuousLinearMap.ext fun v ↦ ?_
-  rw [trivialTangent_apply_eq_mvfderiv]
-  simp
-  rfl
+    trivialTangent ℝ ℝ (fun y ↦ (NormedSpace.fromTangentSpace (𝕜 := ℝ) y).symm 1) x = 0 :=
+  trivialTangent_constField 1 x
 
+/-- The coordinate of the flat line is harmonic. -/
 theorem laplacian_id_line (x : ℝ) :
-    laplacian 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x = 0 := by
-  rw [← isPseudoLeviCivitaConnection_trivialTangent.divergence_gradient_eq_laplacian
-    (((contMDiff_id (I := 𝓘(ℝ, ℝ)) (n := 2)).gradient (n := 1) x).mdifferentiableAt
-      one_ne_zero), divergence_apply, funext gradient_id_line, trivialTangent_unit_line]
-  simp
+    laplacian 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x = 0 :=
+  laplacian_linear (ContinuousLinearMap.id ℝ ℝ) x
 
 theorem scalarFieldStress_id_line :
     scalarFieldStress 𝓘(ℝ, ℝ) (id : ℝ → ℝ) (fun _ ↦ 0) = fun x ↦
@@ -495,3 +595,21 @@ theorem isEinsteinScalarSolution_deSitter_four [Fact (finrank ℝ (F × ℝ) = 4
     (by simpa using ((hasDerivAt_id (0 : ℝ)).pow 2).const_add 1) (by ring)
 
 end EinsteinScalarDeSitterTest
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for name in #[``EinsteinScalarTest.laplacian_linear, ``EinsteinScalarTest.zero_coupling_linear,
+      ``EinsteinScalarTest.scalarFieldStress_without_torsion_contraction,
+      ``EinsteinScalarTest.trivialTangent_unit_line, ``EinsteinScalarTest.laplacian_id_line,
+      ``EinsteinScalarTest.satisfiesEinstein_scalarFieldStress_and_not_kleinGordon,
+      ``EinsteinScalarTest.satisfiesEinstein_metric_scalarFieldStress_and_not_kleinGordon,
+      ``EinsteinScalarTest.not_isEinsteinScalarSolution_iff_satisfiesEinstein,
+      ``EinsteinScalarTest.step_not_isEinsteinScalarSolution,
+      ``EinsteinScalarTest.abs_not_isEinsteinScalarSolution,
+      ``EinsteinScalarTest.action_stationary_einsteinScalar_zero_coupling,
+      ``EinsteinScalarTest.green_deleted_false,
+      ``EinsteinScalarTest.kleinGordon_readout_omega_false] do
+    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+    unless extra.isEmpty do
+      throwError "{name} uses additional axioms {extra}"

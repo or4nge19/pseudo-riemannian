@@ -2,7 +2,8 @@ name: Lean CI
 
 # One run per ready pull-request head, plus one incremental run per push to `main` that refreshes
 # the build cache. Draft pull requests do not run, a new push cancels the superseded run, and every
-# run restores the last `main` build so that only changed modules are rebuilt.
+# run restores the last `main` build so that only changed modules are rebuilt. A push to `main` is a
+# fast-forward to a pull-request head whose checks already passed, so it only builds and saves.
 on:
   push:
     branches: [main]
@@ -51,27 +52,36 @@ jobs:
             lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
       - name: Check Lean sources
+        if: github.event_name != 'push'
         run: python3 check-types.py --axioms
 
       - name: Build the library and tests
         run: lake build --wfail PseudoRiemannian tests
 
       - name: Check that the library imports together with Mathlib
+        if: github.event_name != 'push'
         run: lake build --wfail tests.JointImport
 
       - name: Check imports and axioms
+        if: github.event_name != 'push'
         run: |
           python3 -m unittest discover -s tests -v
           python3 check-types.py --imports
           python3 check-types.py --test-axioms
 
       - name: Census ratchet (duplicates, wrappers, deprecated, private)
+        if: github.event_name != 'push'
         run: python3 check-types.py --census
 
       - name: Compare Challenge and Solution declarations (preliminary)
+        if: github.event_name != 'push'
         run: |
           lake build Challenge Solution
           scripts/check_comparator.sh
+
+      - name: Build Challenge and Solution into the saved cache
+        if: github.event_name == 'push'
+        run: lake build Challenge Solution
 
       - name: Save the build of main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

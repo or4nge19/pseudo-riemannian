@@ -19,7 +19,7 @@ conformal transformation of the Laplacian.
 public section
 
 open Bundle Module PseudoInnerProductSpace PseudoRiemannian
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff
 
 namespace CovariantDerivative
 
@@ -107,17 +107,8 @@ theorem divergence_gradient_exp
     cov.divergence (gradient I (Real.exp ∘ φ)) x =
       Real.exp (φ x) * (cov.divergence (gradient I φ) x +
         pseudoInner ℝ (gradient I φ x) (gradient I φ x)) := by
-  have he : gradient I (Real.exp ∘ φ) =ᶠ[𝓝 x] (Real.exp ∘ φ) • gradient I φ :=
-    ((contMDiffAt_iff_contMDiffAt_nhds (by norm_num)).mp hφ).mono fun _ hy ↦
-      gradient_comp (Real.hasDerivAt_exp _) (hy.mdifferentiableAt two_ne_zero)
-  have hc := Real.contDiff_exp.comp_contMDiffAt hφ
-  have hd := hc.mdifferentiableAt two_ne_zero
-  rw [cov.divergence_congr_of_eventuallyEq hc.mdifferentiableAt_gradient
-    (hd.smul_section hφ.mdifferentiableAt_gradient) he,
-    cov.divergence_smul hφ.mdifferentiableAt_gradient hd,
-    ← inner_gradient_left (Real.exp ∘ φ) x, he.self_of_nhds]
-  have heval : ((Real.exp ∘ φ) • gradient I φ) x = Real.exp (φ x) • gradient I φ x := rfl
-  rw [heval, real_pseudoInner_smul_left, Function.comp_apply, mul_add]
+  simpa only [Real.deriv_exp, mul_add] using
+    cov.divergence_gradient_comp Real.contDiff_exp.contDiffAt hφ
 
 end Laplacian
 
