@@ -35,57 +35,6 @@ open scoped Manifold ContDiff
 
 namespace PseudoRiemannian
 
-section Expansion
-
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
-  {I : ModelWithCorners ℝ E H} {K : ModelWithCorners ℝ F H'}
-  {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
-  [TopologicalSpace N] [ChartedSpace H' N] [IsManifold K 2 N]
-  [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
-  [∀ p : N, PseudoInnerProductSpace ℝ (TangentSpace K p)]
-  [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
-
-/-- If the ambient derivative of a normal field acts on tangents by a scalar, its
-expansion is that scalar times the dimension. The induced form may have any signature. -/
-theorem IsIsometricImmersion.nullExpansion_of_cov_normal_eq_smul
-    {ι : N → M} (h : IsIsometricImmersion K I 2 ι)
-    {D : CovariantDerivative I E (TangentSpace I : M → Type _)}
-    (hD : D.IsPseudoMetricCompatible) {Z : Π x : M, TangentSpace I x}
-    (hn : ∀ y u, pseudoInner ℝ (Z (ι y)) (mfderiv K I ι y u) = 0)
-    {p : N} (hd : MDiffAt (T% Z) (ι p)) {c : ℝ}
-    (hc : ∀ u, D Z (ι p) (mfderiv K I ι p u) = c • mfderiv K I ι p u) :
-    h.nullExpansion D p (Z (ι p)) = c * finrank ℝ F := by
-  have he : h.secondFundamentalFormAt D p (Z (ι p)) = -c • pseudoInnerSL := by
-    ext u v
-    have hw := h.inner_pullback_normal hD (ξ := fun y ↦ Z (ι y)) hn
-      (hd.pullback_section (f := h.toContMDiffMap) (σ := Z) (x := p)
-        ((h.contMDiff p).mdifferentiableAt two_ne_zero)) u v
-    have hp : D.pullback h.toContMDiffMap (fun y ↦ Z (ι y)) p u = c • mfderiv K I ι p u :=
-      (DFunLike.congr_fun (D.pullback_apply_section h.toContMDiffMap
-        (x := p) (σ := Z) hd) u).trans (hc u)
-    have hw' : pseudoInner ℝ (c • mfderiv K I ι p u) (mfderiv K I ι p v) =
-        -pseudoInner ℝ (Z (ι p)) (h.shapeTensor D p u v) :=
-      (congrArg (fun z : TangentSpace I (ι p) ↦ pseudoInner ℝ z (mfderiv K I ι p v))
-        hp.symm).trans hw
-    rw [real_pseudoInner_smul_left, h.inner_mfderiv] at hw'
-    let k : (ι *ᵖ (TangentSpace I : M → Type _)) p := Z (ι p)
-    calc
-      _ = pseudoInner ℝ (h.shapeTensor D p u v) k :=
-        h.secondFundamentalFormAt_apply D k u v
-      _ = pseudoInner ℝ k (h.shapeTensor D p u v) := real_pseudoInner_comm _ _
-      _ = _ := by
-        rw [smul_apply, smul_apply, smul_eq_mul, real_pseudoInnerSL_apply, neg_mul]
-        exact (neg_eq_iff_eq_neg.mpr hw').symm
-  calc
-    _ = -metricTrace (h.secondFundamentalFormAt D p (Z (ι p))) := rfl
-    _ = _ := by
-      rw [he, metricTrace_smul, metricTrace_pseudoInnerSL, neg_mul, neg_neg]
-      rfl
-
-end Expansion
-
 namespace RobertsonWalker
 
 attribute [local instance] tangentPseudoInnerProductSpace
@@ -461,7 +410,7 @@ theorem not_isFutureNullComplete_flatMetric [FiniteDimensional ℝ V]
   have hS := isCauchyHypersurface_flatSlice h hJ
     (fun z hz ↦ (ha z hz).continuousAt.continuousWithinAt) t
   exact (flatTimeOrientation h).penrose hS (not_isCompact_flatSlice t) hP
-    (nullConvergence_flat h ha hlog)
+    (fun y _ ↦ nullConvergence_flat h ha hlog y)
 
 end RobertsonWalker
 

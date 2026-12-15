@@ -42,6 +42,9 @@ connection and a `C⁰` metric (`continuousOn_nullExpansion`,
   connection.
 * `IsIsometricImmersion.secondFundamentalForm_eq_secondFundamentalFormAt`: agreement with the
   second fundamental form of every differentiable normal section, for a metric connection.
+* `IsIsometricImmersion.nullExpansion_eq_of_inner_shapeTensor` computes the expansion in
+  arbitrary signature whenever `B_k` is a scalar multiple of the induced metric.
+  `nullExpansion_of_cov_normal_eq_smul` applies this to the derivative of a normal field.
 * `IsIsometricImmersion.nullExpansion_eq_sum`: `θ_p(k) = Σ ⟪II(eᵢ, eᵢ), k⟫` in a basis with
   `⟪eᵢ, eⱼ⟫ = -δᵢⱼ`.
 * `IsIsometricImmersion.continuousOn_nullExpansion`,
@@ -190,6 +193,45 @@ theorem nullExpansion_add (k k' : (ι *ᵖ (TangentSpace I : M → Type _)) p) :
 theorem nullExpansion_smul (c : ℝ) (k : (ι *ᵖ (TangentSpace I : M → Type _)) p) :
     h.nullExpansion cov p (c • k) = c * h.nullExpansion cov p k := by
   simp only [nullExpansion, secondFundamentalFormAt_smul, metricTrace_smul, mul_neg]
+
+/-- If the second fundamental form in the direction `k` is a scalar multiple of the
+induced metric, its negative trace is minus that scalar times the dimension.
+No sign condition on either metric or causal condition on `k` is needed. -/
+theorem nullExpansion_eq_of_inner_shapeTensor (k : (ι *ᵖ (TangentSpace I : M → Type _)) p)
+    {a : ℝ} (ha : ∀ u v : TangentSpace J p,
+      pseudoInner ℝ (h.shapeTensor cov p u v) k = a * pseudoInner ℝ u v) :
+    h.nullExpansion cov p k = -(a * (finrank ℝ F : ℝ)) := by
+  have he : h.secondFundamentalFormAt cov p k =
+      a • (pseudoInnerSL : TangentSpace J p →L[ℝ] TangentSpace J p →L[ℝ] ℝ) := by
+    ext u v
+    rw [secondFundamentalFormAt_apply, ha]
+    rfl
+  rw [nullExpansion, he, metricTrace_smul_pseudoInnerSL]
+  rfl
+
+variable {cov} in
+/-- If the covariant derivative of a normal field acts by a scalar on tangents, the
+expansion is that scalar times the dimension, in any signature. -/
+theorem nullExpansion_of_cov_normal_eq_smul
+    [IsContMDiffPseudoRiemannianBundle I 1 E (TangentSpace I : M → Type _)]
+    (hD : cov.IsPseudoMetricCompatible) {Z : Π x : M, TangentSpace I x}
+    (hn : ∀ y u, pseudoInner ℝ (Z (ι y)) (mfderiv J I ι y u) = 0)
+    (hd : MDiffAt (T% Z) (ι p)) {c : ℝ}
+    (hc : ∀ u, cov Z (ι p) (mfderiv J I ι p u) = c • mfderiv J I ι p u) :
+    h.nullExpansion cov p (Z (ι p)) = c * finrank ℝ F := by
+  refine (h.nullExpansion_eq_of_inner_shapeTensor cov (Z (ι p)) (a := -c) ?_).trans
+    (by rw [neg_mul, neg_neg])
+  intro u v
+  have hw := h.inner_pullback_normal hD (ξ := fun y ↦ Z (ι y)) hn
+    (hd.pullback_section (f := h.toContMDiffMap) (σ := Z) (x := p)
+      ((h.contMDiff p).mdifferentiableAt two_ne_zero)) u v
+  have hp := cov.pullback_apply_section h.toContMDiffMap (x := p) (σ := Z) hd
+  have he := (DFunLike.congr_fun hp u).trans (hc u)
+  have he' := (congrArg (fun z : TangentSpace I (ι p) ↦
+    pseudoInner ℝ z (mfderiv J I ι p v)) he.symm).trans hw
+  rw [real_pseudoInner_smul_left, h.inner_mfderiv] at he'
+  rw [neg_mul]
+  exact (real_pseudoInner_comm _ _).trans (neg_eq_iff_eq_neg.mpr he').symm
 
 theorem nullExpansion_neg (k : (ι *ᵖ (TangentSpace I : M → Type _)) p) :
     h.nullExpansion cov p (-k) = -h.nullExpansion cov p k := by

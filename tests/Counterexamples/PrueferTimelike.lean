@@ -19,7 +19,7 @@ theorem makes the negative sign uniform over an interval of base points.
 ## Main statements
 
 * `no_separator` proves the separation obstruction.
-* `no_section` isolates σ-compactness in timelike field selection.
+* `no_section` isolates componentwise σ-compactness in timelike field selection.
 -/
 
 @[expose] public noncomputable section
@@ -252,10 +252,10 @@ local notation "I" => (ModelWithCorners.prod 𝓘(ℝ, F) 𝓘(ℝ, F))
 local notation "P" => X × (ℝ × ℝ)
 local notation "K" => (cones (E := F) (off 1) (off 0))
 
-/-- σ-compactness in `exists_contMDiffSection_mem_timelike` is necessary even for a
+/-- Even componentwise σ-compactness cannot be dropped from timelike selection on a
 smooth Hausdorff four-manifold and a continuous section. -/
 theorem no_section (n : ℕ∞) :
-    ¬ SigmaCompactSpace P ∧
+    ¬ (∀ x : P, IsSigmaCompact (connectedComponent x)) ∧ ¬ SigmaCompactSpace P ∧
     (∀ p : P, ((K).timelike.cone p : Set (TangentSpace I p)).Nonempty) ∧
     ¬ ∃ V : Cₛ^n⟮I; F × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p := by
@@ -270,7 +270,10 @@ theorem no_section (n : ℕ∞) :
   have : IsManifold I ((n : ℕ∞ω) + 1) P := .of_le (n := ∞) (by simp)
   suffices h : ¬ ∃ V : Cₛ^n⟮I; F × F, (TangentSpace I : P → Type)⟯,
       ∀ p, V p ∈ (K).timelike.cone p from
-    ⟨fun _ ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n) hn), hn, h⟩
+    have hσ : ¬ (∀ x : P, IsSigmaCompact (connectedComponent x)) :=
+      fun hcomp ↦ h (exists_contMDiffSection_mem_timelike (C := K) (n := n) hcomp hn)
+    ⟨hσ, fun _ ↦ hσ (fun _ ↦ isSigmaCompact_univ.of_isClosed_subset
+      isClosed_connectedComponent (subset_univ _)), hn, h⟩
   rintro ⟨V, hV⟩
   obtain ⟨f, hf, hp, hm⟩ := separates _ _ V hV
   exact no_separator hf (fun a ↦ hp _ fun h ↦ h a rfl) (fun a ↦ hm _ fun h ↦ h a rfl)

@@ -111,6 +111,45 @@ Banach manifold with corners
 A second formulation uses a time function with Cauchy levels that fails to be proper into
 its image (`penrose_of_not_isProperTimeFunction`).
 
+The integral criteria below also hold on disconnected spacetimes. It suffices that
+the trapped surface meet a component where the Cauchy slice is noncompact. A compact
+future boundary projects onto the slice in each component it meets. In the
+[punctured time line](tests/Counterexamples/Projection.lean), the half-integers form
+a noncompact Cauchy hypersurface with a compact slice in the source component.
+
+For a surface of dimension $d$ with initial expansion $-d$, the weighted theorem
+`exists_futureNullNormal_generating_frontier_of_integral_ricci_ge` gives the same
+escape conclusions with any positive bound $B$. The required lower bound is
+
+$$
+\int_0^b (1-t/b)^2 \operatorname{Ric}(\dot\gamma,\dot\gamma)\,dt
+\;\ge\;d/B-d .
+$$
+
+It suffices to test lengths arbitrarily close to $B$ from above on each normalized
+generator staying on the boundary, whenever those lengths lie in its domain. In
+particular, a deficit $0 \le \varepsilon < d$ gives $B=d/(d-\varepsilon)$.
+
+For incompleteness alone, `penrose_of_eventually_le_integral_ricci` uses the ordinary
+integral of null Ricci curvature. On each complete normalized generator of the future
+horismos it must eventually stay above a constant strictly greater than $-d$.
+The constant and the starting time may vary by generator. More generally, a single
+violating index test on each such generator suffices (`penrose_of_integral_ricci_gt`).
+
+Under Einstein's equation, `penrose_of_nullEnergy` needs only nonnegative coupling and
+the null energy condition on the boundary. The quantitative result
+`exists_futureNullNormal_generating_frontier_of_nullEnergy` restricts the field equation
+itself to that boundary.
+
+[Two spatially flat models](tests/Counterexamples/Contracting.lean) separate the
+hypotheses. For the metrics $e^{-2t}(dt^2-dx^2)$ and $e^{-2\sin t}(dt^2-dx^2)$ the
+zero-time slice is noncompact and Cauchy. A round sphere in that slice is strictly
+future trapped exactly when its dimension is positive and its radius exceeds one.
+The first metric satisfies null convergence and is future null incomplete. In the
+second metric all null geodesics are complete, and Ricci curvature is negative
+on a null vector on the frontier. The completeness proof only needs a lower bound
+for the conformal exponent along each individual flat null line.
+
 ## Build
 
 Lean v4.36.0, Mathlib `fc4f59e5`.
@@ -124,7 +163,9 @@ python3 check-types.py --test-axioms
 python3 check-types.py --census
 ```
 
-`import PseudoRiemannian` imports every library module. `--census` reads the compiled library
+`import PseudoRiemannian` imports every library module. `--imports` checks the transitive
+axiom dependencies of every library declaration, including opaque data and generated
+constants. `--census` reads the compiled library
 together with Mathlib and fails on any duplicate statement, wrapper, deprecated or private
 declaration, or import of `ToMathlib/Geometry` from a lower layer, that
 `scripts/census-baseline.json` does not already record; the baseline only shrinks. A new entry
@@ -171,10 +212,13 @@ matter action. The gravitational densities are subtracted before integration, so
 supported symmetric C² variations require neither an orientation nor integrability of the
 scalar curvature.
 
-The [comparator](https://github.com/leanprover/comparator) judge runs on Linux. The local
-check below compares theorem types and hashes of the dependencies reached from them by name.
-It checks that the proofs use only `propext`, `Quot.sound` and `Classical.choice`. The Linux
-judge performs the sandboxed comparison.
+The [comparator](https://github.com/leanprover/comparator) judge runs on Linux.
+Lean CI also runs the preliminary check below. It loads Challenge and Solution in
+separate Lean environments and compares the seven theorem signatures. For every other
+declaration reached from those signatures, it compares the full kernel declaration
+using Lean's expression equality. A separate traversal checks the Solution proofs,
+including opaque definitions, for axioms beyond `propext`, `Quot.sound` and
+`Classical.choice`. The Linux judge provides the sandboxed comparison.
 
 ```bash
 lake build Challenge Solution
@@ -280,8 +324,11 @@ compatibility, Levi-Civita predicate and Levi-Civita connection are the positive
   An empty source shows why the surface must be nonempty. In three-dimensional Minkowski
   space the [past unit hyperbola](tests/Counterexamples/Hyperbola.lean) is properly embedded
   with noncompact image. Every future null normal `k` has expansion `-k.1 / cosh x < 0` at
-  parameter `x`, yet the spacetime is future null complete. This isolates compactness
-  of the source. The other global hypotheses still lack individual countermodels.
+  parameter `x`, yet the spacetime is future null complete. This isolates compactness of
+  the source. Restricting to any nondegenerate compact interval preserves the formula
+  at both endpoints and isolates the boundaryless-source assumption. The oscillating
+  metric isolates frontier null convergence.
+  Separate countermodels for compact Cauchy slices and disconnected spacetimes remain open.
 - General Jacobi fields, the full second variation formula and conjugate points
   (O'Neill, chapters 8 and 10).
 - A measure on manifolds from a density: the density integral is a sum of chart integrals, not

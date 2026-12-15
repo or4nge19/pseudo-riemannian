@@ -7,7 +7,8 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.SubmanifoldExpansion
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.TimeOrientation
-public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
+public import
+  PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivitaSmooth
 
 /-!
 # Spacelike immersions, future null normals and trapped surfaces
@@ -336,7 +337,8 @@ variable [∀ p : N, PseudoInnerProductSpace ℝ (TangentSpace J p)]
 variable (o) in
 /-- The future null normals normalized by `θ_p(k) = -dim N`, a subset of the pullback bundle
 `ι^* TM`. For a trapped surface it is compact and meets every future normal null ray once. -/
-def normalizedFutureNullNormals : Set (TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))) :=
+@[expose] def normalizedFutureNullNormals :
+    Set (TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))) :=
   {z | o.IsFutureNullNormal J ι z.proj z.2 ∧ h.nullExpansion cov z.proj z.2 = -(finrank ℝ F : ℝ)}
 
 @[simp]

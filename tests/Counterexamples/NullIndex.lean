@@ -274,22 +274,15 @@ theorem roundSphere_normalized (hR : 0 < R) (p : Metric.sphere (0 : F) 1) :
   · intro u
     exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ z
       (mfderiv (𝓡 n) I₀ (roundSphere R) p u)) he).trans (roundSphere_normal p u)
-  · obtain ⟨e, he'⟩ := exists_basis_pseudoInner_eq_neg_one
-      (V := TangentSpace (𝓡 n) p) (fun u hu ↦ hi.pseudoInner_metric_neg one_le_two hu)
-    have hsum : h.nullExpansion (trivialTangent ℝ (ℝ × F)) p k =
-        -(finrank ℝ (EuclideanSpace ℝ (Fin n)) : ℝ) := by
-      refine (h.nullExpansion_eq_sum (trivialTangent ℝ (ℝ × F)) e he' k).trans ?_
-      have hs (i : Fin (finrank ℝ (TangentSpace (𝓡 n) p))) :
-          pseudoInner ℝ (h.shapeTensor (trivialTangent ℝ (ℝ × F)) p (e i) (e i)) k = -1 := by
-        have hN := inner_shapeTensor_radial isPseudoLeviCivitaConnection_trivialTangent
-          h (q := (R, 0)) (roundSphere_normal (n := n)) (e i) (e i)
-        exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ
-          (h.shapeTensor (trivialTangent ℝ (ℝ × F)) p (e i) (e i)) z) he).trans
-            (hN.trans ((he' i i).trans (ite_eq_left rfl)))
-      refine (Finset.sum_congr rfl fun i _ ↦ hs i).trans ?_
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_neg_one]
-      rfl
-    exact hsum
+  · refine (h.nullExpansion_eq_of_inner_shapeTensor (trivialTangent ℝ (ℝ × F)) k
+      (a := 1) ?_).trans ?_
+    · intro u v
+      rw [one_mul]
+      have hN := inner_shapeTensor_radial isPseudoLeviCivitaConnection_trivialTangent
+        h (q := (R, 0)) (roundSphere_normal (n := n)) u v
+      exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ
+        (h.shapeTensor (trivialTangent ℝ (ℝ × F)) p u v) z) he).trans hN
+    · rw [one_mul]
 
 omit [FiniteDimensional ℝ F] [Fact (finrank ℝ F = n + 1)] in
 /-- The round immersion covers the entire spatial sphere. -/

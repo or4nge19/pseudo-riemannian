@@ -27,8 +27,9 @@ then extends the inequality to right derivatives and arbitrary source sets.
 * `exists_timelike_variation_of_indexForm_pos` realizes the prescribed variation field.
 * `submanifoldIndexForm_nonpos_of_horismos` excludes positive index on the horismos.
 * `integral_ricci_le_of_horismos` uses `C¹` scalar weights vanishing at the end.
+* `affine_time_le_of_integral_ricci_ge` allows a weighted deficit of null Ricci curvature.
 * `affine_time_le_of_horismos` bounds the affine time under null convergence along the ray.
-* `TimeOrientation.affine_time_le_one_of_mem_horismosFuture` treats normalized normals.
+* `TimeOrientation.affine_time_le_one_of_nonnegOnNullCone` treats normalized normals.
 -/
 
 public section
@@ -498,6 +499,28 @@ theorem mem_chronoFuture_of_affine_time_gt
     (fun t ↦ 1 - t / b) (by fun_prop) (by simp [hb.ne'])
     (linear_test_lt_of_affine_time_gt hb hθ hRic ht)
 
+/-- The linear test field bounds the affine time even when Ricci curvature changes
+sign. The weighted deficit must be smaller than the initial convergence. No
+normalization of the null normal or sign assumption on the deficit is needed. -/
+theorem affine_time_le_of_integral_ricci_ge
+    (hp : J.IsInteriorPoint p)
+    (hint : ∀ t ∈ S, I.IsInteriorPoint (γ t))
+    (hg : cov.IsGeodesicOn γ S)
+    (hk : o.IsFutureNullNormal J ι p k)
+    (h0 : velocityWithin I γ S 0 = ⟨ι p, k⟩)
+    (hdim : finrank ℝ E = finrank ℝ F + 2)
+    (hq : γ b ∈ (C).horismosFuture (range ι))
+    {ε : ℝ} (hε : ε < -θ)
+    (hRic : -ε ≤ ∫ t in (0 : ℝ)..b, (1 - t / b)^2 * R t) :
+    b ≤ (d : ℝ) / (-θ - ε) := by
+  have hb := lt_of_velocityWithin_Icc_eq h0 hk.ne_zero
+  have hle := nullExpansion_ge_of_horismos h hcov hp hint hg hk h0 hdim hq
+  have hr : -θ - ε ≤ (d : ℝ) / b := by
+    rw [neg_div] at hle
+    linarith
+  rw [le_div_iff₀ (sub_pos.mpr hε), mul_comm]
+  exact (le_div_iff₀ hb).mp hr
+
 /-- A null normal on the horismos cannot run beyond the comparison time. -/
 theorem affine_time_le_of_horismos
     (hp : J.IsInteriorPoint p)
@@ -566,19 +589,6 @@ theorem affine_time_le_one_of_nonnegOnNullCone
             ((pseudoInner_eq_of_tangentBundle_eq h0 h0).trans hk.pseudoInner_self)))
     rwa [← hθ, div_self hneg.ne] at hle
   exact (not_lt.mp hb).trans zero_le_one
-
-/-- Every expansion-normalized generator of a closed future trapped surface that
-still lies on the horismos under null convergence has affine parameter at most one. -/
-theorem affine_time_le_one_of_mem_horismosFuture
-    (hP : o.IsClosedFutureTrappedSurface J ι) (hi : IsSpacelikeImmersion J I 2 ι)
-    (hRic : NullConvergence I M)
-    {z : TotalSpace E (ι *ᵖ (TangentSpace I : M → Type _))}
-    (hz : letI := (hi.metric one_le_two).toPseudoInnerProductSpace
-          z ∈ o.normalizedFutureNullNormals (hi.isIsometricImmersion one_le_two) Dg)
-    (hdom : b ∈ (Dg).geodesicDomain ⟨ι z.proj, z.2⟩)
-    (hq : (Dg).maximalGeodesic ⟨ι z.proj, z.2⟩ b ∈ (C).horismosFuture (range ι)) :
-    b ≤ 1 := by
-  exact affine_time_le_one_of_nonnegOnNullCone hP hi hz hdom hq fun _ _ ↦ hRic _
 
 end TimeOrientation
 

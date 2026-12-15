@@ -7,6 +7,7 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Normal
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.ExponentialLocal
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
@@ -49,8 +50,9 @@ Lemma 5.9).
   the initial velocity of every geodesic segment in `U`.
 * `CovariantDerivative.eventually_forall_maximalGeodesic_mem`: geodesic segments near an interior
   one stay in every open set containing it.
-* `CovariantDerivative.sigmaCompactSpace` gives σ-compactness in the boundaryless,
-  preconnected case.
+* `CovariantDerivative.isSigmaCompact_connectedComponent` and
+  `CovariantDerivative.paracompactSpace` give σ-compactness of each component and
+  paracompactness of the entire manifold in the boundaryless case.
 
 ## Implementation notes
 
@@ -807,19 +809,12 @@ theorem nhds_basis_isConvexOpen [ContMDiffCovariantDerivative cov 1] {p : M}
   exact ⟨U, ⟨hpU, hU⟩, hUW⟩
 
 variable (cov) in
-/-- A finite-dimensional preconnected Hausdorff manifold without boundary carrying a
-`C¹` affine connection is σ-compact.
-
-Starting at one point, repeatedly take a countable dense sample of the exponential
-domain at every point reached. In a convex open set, the exponential from any
-point reaches every other point. Thus the closure of the sample is open and
-hence the whole manifold. One more exponential step covers it by countably many
-σ-compact images. -/
-theorem sigmaCompactSpace [ContMDiffCovariantDerivative cov 1] [BoundarylessManifold I M]
-    [PreconnectedSpace M] : SigmaCompactSpace M := by
-  rcases isEmpty_or_nonempty M with h | h
-  · infer_instance
-  obtain ⟨p⟩ := h
+/-- Each component of a finite-dimensional Hausdorff manifold without boundary
+carrying a `C¹` affine connection is σ-compact. Repeated exponential images of
+countable dense samples have clopen closure, hence cover the starting component
+after one more exponential step. -/
+theorem isSigmaCompact_connectedComponent [ContMDiffCovariantDerivative cov 1]
+    [BoundarylessManifold I M] (p : M) : IsSigmaCompact (connectedComponent p) := by
   let F (x : M) : cov.expDomainAt x → M := fun v ↦ cov.expAt x v
   have hc (x : M) : Continuous (F x) :=
     cov.continuousOn_exp.comp_continuous
@@ -861,13 +856,30 @@ theorem sigmaCompactSpace [ContMDiffCovariantDerivative cov 1] [BoundarylessMani
     exact mem_of_superset hu ((hr y hy).trans (fun _ hz ↦ mem_iUnion₂.mpr ⟨y, hy', hz⟩))
   have hclosed : IsClopen (closure A) :=
     ⟨isClosed_closure, isOpen_iff_mem_nhds.mpr fun x hx ↦ mem_of_superset (hopen x hx) hcl⟩
-  have he := hclosed.eq_univ ⟨p, subset_closure (mem_iUnion.mpr ⟨0, mem_singleton p⟩)⟩
-  have hall : (⋃ y ∈ A, range (F y)) = univ :=
-    eq_univ_of_forall fun x ↦ mem_of_mem_nhds (hopen x (he.symm ▸ mem_univ x))
-  rw [← isSigmaCompact_univ_iff, ← hall]
+  have hp : p ∈ closure A := subset_closure (mem_iUnion.mpr ⟨0, mem_singleton p⟩)
+  have hsub : connectedComponent p ⊆ ⋃ y ∈ A, range (F y) :=
+    fun x hx ↦ mem_of_mem_nhds (hopen x (hclosed.connectedComponent_subset hp hx))
+  refine IsSigmaCompact.of_isClosed_subset ?_ isClosed_connectedComponent hsub
   refine isSigmaCompact_biUnion hA fun y _ ↦ ?_
   have : LocallyCompactSpace (cov.expDomainAt y) := (cov.isOpen_expDomainAt y).locallyCompactSpace
   exact isSigmaCompact_range (hc y)
+
+variable (cov) in
+/-- A `C¹` affine connection makes a finite-dimensional Hausdorff manifold without
+boundary paracompact, even with uncountably many components. -/
+theorem paracompactSpace [ContMDiffCovariantDerivative cov 1] [BoundarylessManifold I M] :
+    ParacompactSpace M :=
+  (Manifold.paracompactSpace_iff_isSigmaCompact_connectedComponent I M).2
+    cov.isSigmaCompact_connectedComponent
+
+variable (cov) in
+/-- In the preconnected case a single component covers the entire manifold. -/
+theorem sigmaCompactSpace [ContMDiffCovariantDerivative cov 1] [BoundarylessManifold I M]
+    [PreconnectedSpace M] : SigmaCompactSpace M := by
+  rcases isEmpty_or_nonempty M with h | ⟨⟨p⟩⟩
+  · infer_instance
+  rw [← isSigmaCompact_univ_iff, ← PreconnectedSpace.connectedComponent_eq_univ p]
+  exact cov.isSigmaCompact_connectedComponent p
 
 end
 

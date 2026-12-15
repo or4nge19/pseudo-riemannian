@@ -8,7 +8,7 @@ The source scan follows imports, including files outside the library root. The c
 environment must cover every library module. The library must import together with Mathlib: the
 joint-import test `tests/JointImport.lean` imports both, so a declaration that redeclares a
 Mathlib name fails `lake build tests`, and no other source imports the umbrella `Mathlib`. Lean
-checks the transitive axiom dependencies of the library theorems. The import check also rejects
+checks the transitive axiom dependencies of every library declaration. The import check also rejects
 project-private dependencies of the Penrose statements copied into the standalone challenge.
 Test files are read separately because they can introduce local fixtures
 under the same declaration name. The source scanner ignores comments and literals and scans
@@ -347,8 +347,9 @@ DECLARED_AXIOMS = r"""
           IO.println s!"SORRY {m} {ci.name}"
 """
 
-# Lean stores transitive dependencies even for imported opaque proofs.
-PROOF_AXIOMS = r"""
+# Imported opaque proofs need not have a theorem tag. Audit every constant in the
+# library, including the types of data and generated declarations.
+TRANSITIVE_AXIOMS = r"""
 #eval show CoreM Unit from do
   let env ← getEnv
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -356,14 +357,12 @@ PROOF_AXIOMS = r"""
   for h : i in [:env.header.moduleNames.size] do
     if env.header.moduleNames[i].getRoot == `PseudoRiemannian then
       for ci in env.header.moduleData[i]!.constants do
-        if ci matches .thmInfo _ then
-          let deps ← collectAxioms ci.name
-          for dep in deps do
-            unless allowed.contains dep do
-              throwError "{ci.name} depends on {dep}"
-          count := count + 1
-  if count == 0 then throwError "expected library theorems"
-  IO.println s!"Checked transitive axioms of {count} library theorems"
+        for dep in ← collectAxioms ci.name do
+          unless allowed.contains dep do
+            throwError "{ci.name} depends on {dep}"
+        count := count + 1
+  if count == 0 then throwError "expected library declarations"
+  IO.println s!"Checked transitive axioms of {count} library declarations"
 """
 
 # Run without a module header so the walk can see opaque values in imported declarations.
@@ -376,8 +375,14 @@ run_cmd do
   for root in [``PseudoRiemannian.TimeOrientation.penrose,
       ``PseudoRiemannian.TimeOrientation.penrose_of_not_isProperTimeFunction,
       ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_notMem_expDomain,
-      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_finite_endpoint,
-      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier] do
+      ``PseudoRiemannian.TimeOrientation.penrose_quantitative,
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier,
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier_of_integral_ricci_ge,
+      ``PseudoRiemannian.TimeOrientation.exists_futureNullNormal_generating_frontier_of_nullEnergy,
+      ``PseudoRiemannian.TimeOrientation.penrose_of_integral_ricci_gt,
+      ``PseudoRiemannian.TimeOrientation.penrose_of_nullEnergy,
+      ``PseudoRiemannian.TimeOrientation.penrose_of_eventually_le_integral_ricci,
+      ``PseudoRiemannian.affine_time_le_of_integral_ricci_ge] do
     let some (.thmInfo theoremInfo) := env.find? root | throwError "expected theorem {root}"
     let mut pending := theoremInfo.type.getUsedConstants
     let mut seen : Std.HashSet Name := {}
@@ -981,7 +986,7 @@ def imports_main() -> int:
     failures += unchecked_failures(unindexed)
     failures += joint_import_failures(sources[0])
     with tempfile.TemporaryDirectory() as tmp:
-        checks = MODULES + DECLARED_AXIOMS + PROOF_AXIOMS + PENROSE_STATEMENTS
+        checks = MODULES + DECLARED_AXIOMS + TRANSITIVE_AXIOMS + PENROSE_STATEMENTS
         lines = run_lean("PseudoRiemannian", checks.replace("MODULE", "PseudoRiemannian")
                          .replace("HOST_ROOTS", host_roots()), pathlib.Path(tmp))
     included = {line.removeprefix("IMPORTED ") for line in lines if line.startswith("IMPORTED ")}

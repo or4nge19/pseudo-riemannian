@@ -6,6 +6,8 @@ Authors: Matteo Cipollina
 module
 
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import PseudoRiemannian.ToMathlib.Topology.Compactness.Paracompact
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.BumpFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
@@ -14,8 +16,8 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.Defs
 # Timelike vector fields of finite regularity
 
 A cone structure whose timelike cones are nonempty carries a timelike vector field of every
-finite regularity the manifold allows: on a σ-compact Hausdorff `C^{n+1}` manifold modelled on a
-finite-dimensional space there is a `C^n` section of the tangent bundle with values in the timelike
+finite regularity the manifold allows: on a Hausdorff `C^{n+1}` manifold with σ-compact components
+and finite-dimensional model there is a `C^n` tangent field with values in the timelike
 cones (`ConeStructure.exists_contMDiffSection_mem_timelike`). Near each point a timelike vector,
 constant in a trivialization of the tangent bundle, stays timelike, because the timelike cones are
 the interior of the cone bundle; a bump covering subordinate to these neighbourhoods glues them.
@@ -62,13 +64,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {C : ConeStructure I M}
 
-/-- **Timelike vector fields of finite regularity.** On a σ-compact Hausdorff `C^{n+1}` manifold
-modelled on a finite-dimensional space, corners included, a cone structure with nonempty timelike
-cones has a `C^n` timelike vector field. For the timelike cones of the tangent bundle it beats
-Mathlib's selection `exists_contMDiffSection_forall_mem_convex_of_local`, which asks a `C^∞`
-atlas, by asking a `C^{n+1}` one. -/
+/-- On a finite-dimensional Hausdorff manifold with σ-compact components, nonempty
+timelike cones admit a global timelike field of the regularity of the tangent bundle.
+The component condition is equivalent to paracompactness in this setting. -/
 theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space M]
-    [SigmaCompactSpace M] {n : ℕ∞} [IsManifold I (n + 1) M]
+    {n : ℕ∞} [IsManifold I (n + 1) M]
+    (hσ : ∀ x : M, IsSigmaCompact (connectedComponent x))
     (hne : haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
       ∀ x, (C.timelike.cone x : Set (TangentSpace I x)).Nonempty) :
     haveI : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
@@ -76,6 +77,7 @@ theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space 
   have : IsManifold I 1 M := .of_le (n := n + 1) le_add_self
   have := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := n)
   have : IsManifold I n M := .of_le (n := n + 1) le_self_add
+  have := (Manifold.paracompactSpace_iff_isSigmaCompact_connectedComponent I M).2 hσ
   choose w hw using hne
   set e : M → Trivialization E (TotalSpace.proj : TangentBundle I M → M) :=
     fun y ↦ trivializationAt E (TangentSpace I) y
@@ -96,23 +98,25 @@ theorem exists_contMDiffSection_mem_timelike [FiniteDimensional ℝ E] [T2Space 
     filter_upwards [hc.preimage_mem_nhds (isOpen_interior.mem_nhds hint),
       (e y).open_baseSet.mem_nhds (hy y)] with z hz hz'
     exact ⟨hz', hz⟩
-  obtain ⟨ι, f, hf⟩ := SmoothBumpCovering.exists_isSubordinate I isClosed_univ fun y _ ↦ hU y
-  refine ⟨⟨fun z ↦ ∑ᶠ i, f i z • s (f.c i) z, ContMDiff.finsum_section_of_locallyFinite
-    (f.locallyFinite.subset fun i z hz ↦ mem_support.2 fun h0 ↦ hz (by simp [h0]))
+  have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
+  obtain ⟨ι, c, f, hsub, hcov, hfin⟩ :=
+    refinement_of_locallyCompact_paracompact_of_nhds_basis_set isClosed_univ
+      fun y _ ↦ SmoothBumpFunction.nhds_basis_support (I := I) (hU y)
+  have hf (i : ι) : tsupport (f i) ⊆
+      {z | z ∈ (e (c i)).baseSet ∧ s (c i) z ∈ C.timelike.cone z} := (hsub i).2
+  refine ⟨⟨fun z ↦ ∑ᶠ i, f i z • s (c i) z, ContMDiff.finsum_section_of_locallyFinite
+    (hfin.subset fun i z hz ↦ mem_support.2 fun h0 ↦ hz (by simp [h0]))
     fun i ↦ ContMDiffOn.smul_section_of_tsupport
       ((f i).contMDiff_of_le (n := n) (WithTop.coe_le_coe.2 le_top)).contMDiffOn
-      (e (f.c i)).open_baseSet
-      ((hf i).trans fun z hz ↦ hz.1) (hs (f.c i))⟩, fun z ↦ ?_⟩
-  have hind : f (f.ind z (mem_univ z)) z • s (f.c (f.ind z (mem_univ z))) z ∈
-      C.timelike.cone z := by
-    have h1 := (f.eventuallyEq_one z (mem_univ z)).self_of_nhds
-    rw [h1, Pi.one_apply, one_smul]
-    exact ((hf _) (subset_tsupport _ (by rw [mem_support, h1]; exact one_ne_zero))).2
-  refine AddMemClass.finsum_mem ((f.locallyFinite.point_finite z).subset fun i hi ↦
-    mem_support.2 fun h0 ↦ hi (by simp [h0])) (fun i hi ↦ ?_)
-    (Or.inr ⟨_, fun h0 ↦ C.timelike.blunt z (h0 ▸ hind)⟩)
-  have hz : z ∈ support (f i) := mem_support.2 fun h0 ↦ hi (by simp [h0])
-  exact (C.timelike.cone z).smul_mem ((f i).nonneg.lt_of_ne' hz)
-    ((hf i) (subset_tsupport _ hz)).2
+      (e (c i)).open_baseSet
+      ((hf i).trans fun z hz ↦ hz.1) (hs (c i))⟩, fun z ↦ ?_⟩
+  have hcone (i : ι) (hi : z ∈ support (f i)) : f i z • s (c i) z ∈ C.timelike.cone z :=
+    (C.timelike.cone z).smul_mem ((f i).nonneg.lt_of_ne' hi)
+      ((hf i) (subset_tsupport _ hi)).2
+  obtain ⟨j, hj⟩ := mem_iUnion.1 (hcov (mem_univ z))
+  refine AddMemClass.finsum_mem ((hfin.point_finite z).subset fun i hi ↦
+    mem_support.2 fun h0 ↦ hi (by simp [h0])) (fun i hi ↦ hcone i ?_)
+    (Or.inr ⟨j, fun h0 ↦ C.timelike.blunt z (h0 ▸ hcone j hj)⟩)
+  exact mem_support.2 fun h0 ↦ hi (by simp [h0])
 
 end Manifold.ConeStructure

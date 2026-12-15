@@ -6,18 +6,21 @@ Authors: Matteo Cipollina
 module
 
 import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Mathlib.Geometry.Manifold.Instances.Icc
 import tests.Counterexamples.Minkowski
 meta import Lean.Elab.Command
 meta import Lean.Util.CollectAxioms
 
 /-!
-# Compactness in Penrose's theorem
+# Compactness and boundarylessness in Penrose's theorem
 
 In Minkowski space the past branch of the unit hyperbola in a timelike plane has a
 normal through every point of the spatial orthogonal complement of that plane.
 The resulting radial fields determine the expansion in every future null direction.
 With two spatial dimensions this gives a properly embedded, noncompact trapped curve
-in a future null complete spacetime with noncompact Cauchy slices.
+in a future null complete spacetime with noncompact Cauchy slices. Restriction to a
+nondegenerate compact interval preserves strict trapping up to the endpoints. This
+separates the compactness and boundarylessness hypotheses on the source.
 -/
 
 open Filter Set Manifold PseudoRiemannian TimeOrientation CovariantDerivative
@@ -130,41 +133,68 @@ theorem normal_center (he : ‖e‖ = 1) (x : ℝ) (k : ℝ × F) (hk : 0 < k.1)
 
 local notation "Dg" => pseudoLeviCivitaConnection I₀ (ℝ × F)
 
-/-- Along each future null normal the expansion equals minus the time component
-of the normal divided by the positive time component of the inward radius. -/
-theorem expansion (he : ‖e‖ = 1) (hi : IsSpacelikeImmersion 𝓘(ℝ) I₀ 2 (pastHyperbola e))
-    (x : ℝ) (k : ℝ × F) (hk : (O).IsFutureNullNormal 𝓘(ℝ) (pastHyperbola e) x k) :
+section Parametrization
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
+  {H : Type*} [TopologicalSpace H] {J : ModelWithCorners ℝ G H}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold J 2 N]
+  {f : N → ℝ}
+
+/-- The expansion is independent of the rapidity parametrization, including at a
+boundary point where the tangent space is still the full line. -/
+theorem expansion_comp (he : ‖e‖ = 1) (hf : ContMDiff J 𝓘(ℝ) 2 f)
+    (hi : IsSpacelikeImmersion J I₀ 2 (pastHyperbola e ∘ f))
+    (x : N) (hs : Function.Surjective (mfderiv J 𝓘(ℝ) f x))
+    (k : ℝ × F) (hk : (O).IsFutureNullNormal J (pastHyperbola e ∘ f) x k) :
     letI := (hi.metric one_le_two).toPseudoInnerProductSpace
-    (hi.isIsometricImmersion one_le_two).nullExpansion Dg x k = -k.1 / Real.cosh x := by
+    let θ := (hi.isIsometricImmersion one_le_two).nullExpansion Dg x k
+    θ = -k.1 / Real.cosh (f x) ∧ θ < 0 := by
   let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
   let h := hi.isIsometricImmersion one_le_two
   have ht : 0 < k.1 := by
     have hg : 0 < pseudoInner ℝ k τ := (mem_coneStructure_ofField_cone.mp hk.mem_cone).2
     simpa using hg
-  obtain ⟨q, a, -, hq, heq, hn⟩ := normal_center he x k ht (fun u ↦ hk.pseudoInner_mfderiv u)
-  obtain ⟨b, hb⟩ := exists_basis_pseudoInner_eq_neg_one
-    (V := TangentSpace 𝓘(ℝ) x) (fun u hu ↦ hi.pseudoInner_metric_neg one_le_two hu)
+  have hd (y : N) := mfderiv_comp y
+    (((spacelike he).contMDiff (f y)).mdifferentiableAt two_ne_zero)
+    ((hf y).mdifferentiableAt two_ne_zero)
+  have hn (u : ℝ) :
+      pseudoInner ℝ (E := ℝ × F) k (mfderiv 𝓘(ℝ) I₀ (pastHyperbola e) (f x) u) = 0 := by
+    obtain ⟨v, hv⟩ := hs u
+    have hh : pseudoInner ℝ (E := ℝ × F) k (mfderiv J I₀ (pastHyperbola e ∘ f) x v) = 0 :=
+      hk.pseudoInner_mfderiv v
+    rwa [hd x, ContinuousLinearMap.comp_apply, hv] at hh
+  obtain ⟨q, a, -, hq, heq, hnormal⟩ := normal_center he (f x) k ht hn
+  have hN (y : N) (u : TangentSpace J y) : pseudoInner ℝ (E := ℝ × F)
+      (q - (pastHyperbola e ∘ f) y) (mfderiv J I₀ (pastHyperbola e ∘ f) y u) = 0 := by
+    rw [hd y, ContinuousLinearMap.comp_apply]
+    exact hnormal _ _
+  have hinj : Function.Injective (mfderiv J 𝓘(ℝ) f x) := by
+    intro u v huv
+    apply hi.injective_mfderiv x
+    rw [hd x, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, huv]
+  have hdim : finrank ℝ G = 1 :=
+    (LinearEquiv.ofBijective (mfderiv J 𝓘(ℝ) f x).toLinearMap
+      ⟨hinj, hs⟩).finrank_eq.trans (finrank_self ℝ)
   have he' : h.nullExpansion Dg x (a • k) = -1 := by
-    refine (h.nullExpansion_eq_sum Dg b hb (a • k)).trans ?_
-    have hs (i : Fin (finrank ℝ (TangentSpace 𝓘(ℝ) x))) :
-        pseudoInner ℝ (h.shapeTensor Dg x (b i) (b i)) (a • k) = -1 := by
-      have hN := inner_shapeTensor_radial
-        (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I₀) h (q := q)
-        hn (b i) (b i)
-      exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ (h.shapeTensor Dg x (b i) (b i)) z)
-        heq.symm).trans (hN.trans ((hb i i).trans (ite_eq_left rfl)))
-    refine (Finset.sum_congr rfl fun i _ ↦ hs i).trans ?_
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_neg_one]
-    have hdim : finrank ℝ (TangentSpace 𝓘(ℝ) x) = 1 := finrank_self ℝ
-    rw [hdim]
-    norm_num
+    refine (h.nullExpansion_eq_of_inner_shapeTensor Dg (a • k) (a := 1) ?_).trans ?_
+    · intro u v
+      rw [one_mul]
+      have hrad := inner_shapeTensor_radial
+        (isPseudoLeviCivitaConnection_pseudoLeviCivitaConnection I₀) h (q := q) hN u v
+      exact (congrArg (fun z : ℝ × F ↦ pseudoInner ℝ (h.shapeTensor Dg x u v) z)
+        heq.symm).trans hrad
+    · simp [hdim]
   have hscale : a * h.nullExpansion Dg x k = -1 :=
     (h.nullExpansion_smul Dg a (p := x) k).symm.trans he'
-  have ht' : a * k.1 = Real.cosh x := by
+  have ht' : a * k.1 = Real.cosh (f x) := by
     have hqk := congrArg Prod.fst heq
     simpa [pastHyperbola, hq] using hqk.symm
+  suffices hθ : h.nullExpansion Dg x k = -k.1 / Real.cosh (f x) from
+    ⟨hθ, hθ.trans_lt (div_neg_of_neg_of_pos (neg_lt_zero.mpr ht) (Real.cosh_pos _))⟩
   apply (eq_div_iff (Real.cosh_pos _).ne').mpr
   rw [← ht', ← mul_assoc, mul_comm _ a, hscale, neg_one_mul]
+
+end Parametrization
 
 /-- A unit spatial vector orthogonal to the plane gives a future null normal everywhere. -/
 theorem future_normal (he : ‖e‖ = 1) {w : F} (hw : ‖w‖ = 1) (ho : inner ℝ w e = 0)
@@ -233,13 +263,74 @@ theorem complete_noncompact_source :
     hc, hc.isProperMap, hrange, fun x ↦ ⟨_, future_normal he hw ho x⟩, hi, ?_⟩
   let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
   intro x k hk
-  let w : ℝ × P := k
-  have ht : 0 < w.1 := by
-    have hh : 0 < pseudoInner ℝ w ((1, 0) : ℝ × P) :=
-      (mem_coneStructure_ofField_cone.mp hk.mem_cone).2
-    simpa using hh
-  exact (expansion he hi x w hk).trans_lt
-    (div_neg_of_neg_of_pos (neg_lt_zero.mpr ht) (Real.cosh_pos _))
+  have hs : Function.Surjective (mfderiv 𝓘(ℝ) 𝓘(ℝ) id x) := by
+    rw [mfderiv_id]
+    exact Function.surjective_id
+  exact (expansion_comp he (f := id) contMDiff_id hi x hs k hk).2
+
+local notation "J₁" => 𝓡∂ 1
+
+/-- A compact arc of the past hyperbola isolates the boundaryless-source assumption
+of Penrose's theorem. Its endpoints have the same strict expansion inequality as
+the interior points. It is embedded, with a future null normal everywhere. -/
+theorem complete_source_with_boundary {a b : ℝ} [Fact (a < b)] :
+    let ι := pastHyperbola u₀ ∘ (Subtype.val : Icc a b → ℝ)
+    (O₃).coneStructure.IsCauchyHypersurface {p : ℝ × P | p.1 = 0} ∧
+    ¬ IsCompact {p : ℝ × P | p.1 = 0} ∧ NullConvergence I₃ (ℝ × P) ∧
+    (O₃).coneStructure.IsCauchyTimeFunction Prod.fst ∧
+    ¬ (O₃).coneStructure.IsProperTimeFunction Prod.fst ∧
+    (O₃).IsFutureNullComplete ∧ Nonempty (Icc a b) ∧ CompactSpace (Icc a b) ∧
+    ¬ BoundarylessManifold J₁ (Icc a b) ∧
+    finrank ℝ (ℝ × P) = finrank ℝ (EuclideanSpace ℝ (Fin 1)) + 2 ∧
+    Topology.IsClosedEmbedding ι ∧ IsCompact (range ι) ∧
+    (∀ x, ∃ k, (O₃).IsFutureNullNormal J₁ ι x k) ∧
+    ∃ hi : IsSpacelikeImmersion J₁ I₃ 2 ι,
+      letI := (hi.metric one_le_two).toPseudoInnerProductSpace
+      ∀ p k, (O₃).IsFutureNullNormal J₁ ι p k →
+        (hi.isIsometricImmersion one_le_two).nullExpansion
+          (pseudoLeviCivitaConnection I₃ (ℝ × P)) p k < 0 := by
+  let f := (Subtype.val : Icc a b → ℝ)
+  let ι := pastHyperbola u₀ ∘ f
+  have he : ‖u₀‖ = 1 := by simp
+  have hf : ContMDiff J₁ 𝓘(ℝ) 2 f := contMDiff_subtypeVal_Icc
+  have hd (x : Icc a b) := mfderiv_comp x
+    (((spacelike he).contMDiff (f x)).mdifferentiableAt two_ne_zero)
+    ((hf x).mdifferentiableAt two_ne_zero)
+  have hinj (x : Icc a b) : Function.Injective (mfderiv J₁ 𝓘(ℝ) f x) :=
+    isImmersionOfComplement_subtypeVal_Icc.mfderiv_injective two_ne_zero x
+  have hi : IsSpacelikeImmersion J₁ I₃ 2 ι := by
+    refine isSpacelikeImmersion_iff.mpr ⟨(spacelike he).contMDiff.comp hf, ?_⟩
+    intro x u hu
+    unfold ι
+    rw [hd x, ContinuousLinearMap.comp_apply]
+    exact (spacelike he).pseudoInner_mfderiv_neg
+      (fun hz ↦ hu (hinj x (hz.trans (map_zero _).symm)))
+  have : Fact (a ≤ b) := ⟨(Fact.out : a < b).le⟩
+  have hb : ¬ BoundarylessManifold J₁ (Icc a b) := by
+    intro h
+    exact ((J₁).isInteriorPoint_iff_not_isBoundaryPoint (⊥ : Icc a b)).mp
+      BoundarylessManifold.isInteriorPoint Icc_isBoundaryPoint_bot
+  obtain ⟨hS, hn, hr, htime, hnp, hg, -, -, -, -, hc, -, -, hnormal, -⟩ :=
+    complete_noncompact_source
+  refine ⟨hS, hn, hr, htime, hnp, hg, ⟨⊥⟩, inferInstance, hb, by simp,
+    hc.comp isClosed_Icc.isClosedEmbedding_subtypeVal, isCompact_range hi.contMDiff.continuous,
+    ?_, hi, ?_⟩
+  · intro x
+    obtain ⟨k, hk⟩ := hnormal (f x)
+    refine ⟨k, isFutureNullNormal_iff.mpr ⟨hk.mem_cone, hk.pseudoInner_self, ?_⟩⟩
+    intro u
+    have hh : pseudoInner ℝ (E := ℝ × P) k (mfderiv J₁ I₃ ι x u) = 0 := by
+      unfold ι
+      rw [hd x, ContinuousLinearMap.comp_apply]
+      exact hk.pseudoInner_mfderiv _
+    exact hh
+  let _ := (hi.metric one_le_two).toPseudoInnerProductSpace
+  intro x k hk
+  have hs : Function.Surjective (mfderiv J₁ 𝓘(ℝ) f x) :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+      (f := (mfderiv J₁ 𝓘(ℝ) f x).toLinearMap)
+      (finrank_euclideanSpace_fin.trans (finrank_self ℝ).symm)).mp (hinj x)
+  exact (expansion_comp he hf hi x hs k hk).2
 
 end Three
 
@@ -248,7 +339,8 @@ run_cmd do
   for n in [``Counterexample.NullIndex.inner_shapeTensor_radial,
       ``Counterexample.NullIndex.roundSphere_normalized, ``pastHyperbola,
       ``derivative, ``spacelike, ``isClosedEmbedding_pastHyperbola, ``radial, ``normal_center,
-      ``expansion, ``future_normal, ``complete_noncompact_source] do
+      ``IsIsometricImmersion.nullExpansion_eq_of_inner_shapeTensor, ``expansion_comp,
+      ``future_normal, ``complete_noncompact_source, ``complete_source_with_boundary] do
     for dep in ← collectAxioms n do
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains dep do
         throwError "{n} depends on {dep}"
