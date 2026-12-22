@@ -112,11 +112,10 @@ theorem Manifold.locallyIntegrableOn_chartDensity_interior [T2Space M] {r : ℕ�
   let ψ : ContDiffBump z := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
   have hψt : tsupport ψ ∩ range I ⊆ (extChartAt I x₀).target := fun y hy ↦
     interior_subset (hδs (closedBall_subset_ball (half_lt_self hδ) (ψ.tsupport_eq ▸ hy.1)))
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi _
-    (contMDiff_indicator_comp_extChartAt ((ψ.contDiff (n := ⊤)).of_le hr) ψ.hasCompactSupport
-      hψt) (hasCompactSupport_indicator_comp_extChartAt ψ.hasCompactSupport hψt)
   refine ⟨ball z (δ / 4), mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (by positivity)),
-    ((Manifold.integrableOn_chartDensity_target I _ hP hint hsum x₀).mono_set fun y hy ↦
+    (((hi _ (contMDiff_indicator_comp_extChartAt ((ψ.contDiff (n := ⊤)).of_le hr)
+      ψ.hasCompactSupport hψt) (hasCompactSupport_indicator_comp_extChartAt ψ.hasCompactSupport
+        hψt)).integrableOn_chartDensity_target I x₀).mono_set fun y hy ↦
       interior_subset (hδs (ball_subset_ball (by linarith) hy))).congr_fun (fun y hy ↦ ?_)
       measurableSet_ball⟩
   rw [Manifold.chartDensity_smul, indicator_of_mem ((extChartAt I x₀).map_target

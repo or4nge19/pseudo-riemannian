@@ -14,13 +14,13 @@ public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Integrating a density needs a norm compatible with the scalars
 
-`Manifold.DensityIntegrable` asks `NormedSpace ℝ W`, and with it neither integrability nor the
-integral of a density depends on the basis of the model (`Manifold.densityIntegrable_iff_of_basis`,
-`Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det`). This file shows that a normed additive
-group with a real module structure is not enough. On `ℝ`, with the norm `‖w‖ = |φ w|` for the
-`ℚ`-linear automorphism `φ` exchanging `1` and `√2` on a Hamel basis, `w ↦ √2 • w` is unbounded
-near `0`, and a density on the real line is integrable on the basis `(1)` and not on the basis
-`(√2)`, each against its Haar measure.
+`Manifold.DensityIntegrable` asks integrability on the chart frames of every basis of the model.
+For a normed space `W` one basis is enough (`Manifold.densityIntegrable_iff_of_basis`,
+`Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det`). This file shows that for a normed additive
+group with a real module structure it is not, so the definition cannot ask for one basis only.
+On `ℝ`, with the norm `‖w‖ = |φ w|` for the `ℚ`-linear automorphism `φ` exchanging `1` and `√2` on
+a Hamel basis, `w ↦ √2 • w` is unbounded near `0`, and a density on the real line is integrable on
+the basis `(1)` and not on the basis `(√2)`, each against its Haar measure.
 
 ## The countermodel
 

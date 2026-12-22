@@ -658,9 +658,7 @@ theorem waveEnergy_le_exp_mul_add_bulk (hcov : cov.IsPseudoLeviCivitaConnection)
         rw [ite_eq_left hx] at h
         exact mul_nonneg (Real.exp_pos _).le h
     · rw [smul_zero]
-  · have hz' : Manifold.densityIntegral I ρ = 0 := by
-      rw [Manifold.densityIntegral, dite_eq_right hi]
-    rw [hz']
+  · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi]
     exact mul_nonneg (Real.exp_pos _).le (Manifold.densityIntegral_nonneg I hpos)
 
 end CompactSlab

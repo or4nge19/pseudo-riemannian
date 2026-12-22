@@ -60,18 +60,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-! ### Signs -/
 
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
 /-- The negative of an integrable density is integrable: the same chart partition serves. -/
-theorem Manifold.DensityIntegrable.neg
+theorem Manifold.DensityIntegrable.neg [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ) : Manifold.DensityIntegrable I (-ρ) := by
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi
+  obtain ⟨⟨s, P⟩, hP, hi⟩ := hi
   exact ⟨(s, P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (neg_eq_zero.2 h))
-      (fun _ ↦ by simp), fun x hx ↦ (hint x hx).neg,
-    hsum.congr fun x ↦ integral_congr_ae (ae_of_all _ fun y ↦
-      (norm_neg (Manifold.chartDensity I ρ x y)).symm)⟩
+      (fun _ ↦ by simp), fun b ↦ ⟨fun x hx ↦ ((hi b).1 x hx).neg,
+    (hi b).2.congr fun x ↦ integral_congr_ae (ae_of_all _ fun y ↦ (norm_neg _).symm)⟩⟩
 
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
 /-- A density is integrable exactly when its negative is. -/
-theorem Manifold.densityIntegrable_neg_iff
+theorem Manifold.densityIntegrable_neg_iff [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
     Manifold.DensityIntegrable I (-ρ) ↔ Manifold.DensityIntegrable I ρ :=
   ⟨fun h ↦ neg_neg ρ ▸ h.neg, fun h ↦ h.neg⟩
@@ -81,13 +82,14 @@ theorem Manifold.densityIntegral_neg {ρ : Π x : M, Module.AbsDensity ℝ (Tang
     :
     Manifold.densityIntegral I (-ρ) = -Manifold.densityIntegral I ρ := by
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
     rw [Manifold.densityIntegral_eq_tsum I hi.neg
         (hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (neg_eq_zero.2 h)) (fun _ ↦ by simp)),
       Manifold.densityIntegral_eq_tsum I hi hP, ← tsum_neg]
     exact tsum_congr fun x ↦ integral_neg _
-  · rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi,
-      dite_eq_right fun h ↦ hi ((Manifold.densityIntegrable_neg_iff I).1 h), neg_zero]
+  · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi,
+      Manifold.densityIntegral_of_not_densityIntegrable I
+        fun h ↦ hi ((Manifold.densityIntegrable_neg_iff I).1 h), neg_zero]
 
 /-- The difference of two integrable densities is integrable, with the
 difference of the integrals. -/
@@ -106,10 +108,11 @@ theorem Manifold.densityIntegrable_sub_and_densityIntegral_sub
 theorem Manifold.densityIntegral_nonneg
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     (hρ : ∀ x b, 0 ≤ ρ x b) : 0 ≤ Manifold.densityIntegral I ρ := by
-  unfold Manifold.densityIntegral
-  split_ifs
-  · exact tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ hρ _ _
-  · exact le_rfl
+  by_cases hi : Manifold.DensityIntegrable I ρ
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+    rw [Manifold.densityIntegral_eq_tsum I hi hP]
+    exact tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ hρ _ _
+  · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi]
 
 /-- The density integral is monotone on integrable densities. -/
 theorem Manifold.densityIntegral_mono
@@ -169,7 +172,7 @@ theorem Manifold.densityIntegral_pos_iff
     rw [Manifold.densityIntegral_congr I (ρ' := 0) hn fun x hx ↦ not_not.1 hx,
       Manifold.densityIntegral_zero] at hpos
     exact lt_irrefl 0 hpos
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := id hi
+  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := (Manifold.densityIntegrable_iff_exists_chartDensity I).1 hi
   rw [Manifold.densityIntegral_eq_tsum I hi hP]
   refine (tsum_nonneg fun x ↦ integral_nonneg fun _ ↦ h0 _ _).lt_of_ne fun h ↦ hx₀ ?_
   have h0P := (hasSum_zero_iff_of_nonneg fun x ↦ integral_nonneg fun _ ↦ h0 _ _).1
@@ -296,8 +299,9 @@ theorem Manifold.densityIntegrable_of_continuousWithinAt [T2Space M]
   obtain ⟨P, hP, -, hPV⟩ := Manifold.exists_isChartPartition_of_subset I (t := (t : Set M))
     t.countable_toSet (fun x _ ↦ hVo x) (fun x _ ↦ hVs x) subset_rfl
     fun x _ ↦ (isOpen_biUnion fun y _ ↦ hVo y).measurableSet_extChartAt_target_inter I x
-  exact ⟨((t : Set M), P), hP.mono I (N := ∅)
-      (fun x hx ↦ Or.inl (hcov (by_contra fun h ↦ hx (hρK x h)))) (fun _ ↦ by simp),
+  exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2 ⟨((t : Set M), P),
+    hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov (by_contra fun h ↦ hx (hρK x h))))
+      (fun _ ↦ by simp),
     fun x hx ↦ (hVi x).mono_set (inter_subset_inter_right _ (preimage_mono (hPV x hx))),
     Summable.of_finite⟩
 

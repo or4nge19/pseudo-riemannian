@@ -728,7 +728,8 @@ theorem DifferentialForm.densityIntegral_pullback_eq_of_regularBoundary
     DifferentialForm.pullback I₀ I f (fun x ↦ η x (ĩ y (o₀ y))) y)
   · exact (DifferentialForm.densityIntegral_pullback_eq_of_densityIntegrable I hK hodd hηK hf₁ hfi₁
       hL₁ hfr₁ hcov₁ hout₁ hf hfi hL hfr hcov hout o₁ o₀ h₀).2.symm
-  rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right h₀, dite_eq_right h₁]
+  rw [Manifold.densityIntegral_of_not_densityIntegrable I₀ h₀,
+    Manifold.densityIntegral_of_not_densityIntegrable I₁ h₁]
 
 end BoundarySide
 
@@ -3749,11 +3750,9 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nh
     DifferentialForm.densityIntegrable_ite_twistedExtDeriv I (Z := ∅) hK (hoddm m) (hηKm m)
       (fun p hp _ ↦ hA p hp) hc (fun _ ↦ by simp) (hηm m) interior_subset subset_rfl o
   have hI : IntegrableOn (Manifold.chartDensity I ρ x₀) S μ :=
-    (Manifold.integrableOn_chartDensity_target I μ
-      hiR.choose_spec.1 hiR.choose_spec.2.1 hiR.choose_spec.2.2 x₀).mono_set hSt
+    (hiR.integrableOn_chartDensity_target I x₀).mono_set hSt
   have hIm : ∀ m, IntegrableOn (Manifold.chartDensity I (ρm m) x₀) S μ := fun m ↦
-    (Manifold.integrableOn_chartDensity_target I μ
-      (hiRm m).choose_spec.1 (hiRm m).choose_spec.2.1 (hiRm m).choose_spec.2.2 x₀).mono_set hSt
+    ((hiRm m).integrableOn_chartDensity_target I x₀).mono_set hSt
   have hχb : ∀ m z, ‖χ m z • Manifold.chartDensity I ρ x₀ z‖ ≤
       ‖Manifold.chartDensity I ρ x₀ z‖ := fun m z ↦ by
     rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχ01 m z).1]
@@ -4316,13 +4315,11 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
       fun x ↦ if x ∈ A then DifferentialForm.twistedExtDeriv I
         (fun x o' ↦ χ m (extChartAt I x₀ x) • η x o') x (oc x) else 0) x₀)
       (extChartAt I x₀).target μ := fun m ↦
-    Manifold.integrableOn_chartDensity_target I μ
-      (hiRm m).choose_spec.1 (hiRm m).choose_spec.2.1 (hiRm m).choose_spec.2.2 x₀
+    (hiRm m).integrableOn_chartDensity_target I x₀
   have hI : IntegrableOn (Manifold.chartDensity I (DifferentialForm.orientedDensity I oc
       fun x ↦ if x ∈ A then DifferentialForm.twistedExtDeriv I η x (oc x) else 0) x₀)
       (extChartAt I x₀).target μ :=
-    Manifold.integrableOn_chartDensity_target I μ
-      hiR.choose_spec.1 hiR.choose_spec.2.1 hiR.choose_spec.2.2 x₀
+    hiR.integrableOn_chartDensity_target I x₀
   have hχb : ∀ m y, ‖χ m y • Manifold.chartDensity I (DifferentialForm.orientedDensity I oc
       fun x ↦ if x ∈ A then DifferentialForm.twistedExtDeriv I η x (oc x) else 0) x₀ y‖ ≤
       ‖Manifold.chartDensity I (DifferentialForm.orientedDensity I oc

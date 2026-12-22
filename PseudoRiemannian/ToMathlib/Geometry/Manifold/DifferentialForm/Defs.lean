@@ -39,9 +39,10 @@ import them.
 * `Manifold.IsChartPartition`: countably many chart centres with disjoint pieces, measurable in
   their charts, covering a set up to a set that is Haar-null in every chart.
 * `Manifold.chartDensity`: a density field `ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W
-  (Fin n)` read in a chart, on the chart frame of the model basis.
-* `Manifold.DensityIntegrable`, `Manifold.densityIntegral`: the integral of a density, `0` unless
-  integrable.
+  (Fin n)` read in a chart, on the chart frame of the basis `Module.finBasisOfFinrankEq` of the
+  model: a coordinate reading.
+* `Manifold.DensityIntegrable`, `Manifold.densityIntegral`: the integral of a density, the common
+  value of its chart sums against every partition and basis, `0` unless integrable.
 * `DifferentialForm.orientedDensity`, `DifferentialForm.twistedExtDeriv`: the density of a top form
   against a pointwise orientation, and the exterior derivative of a twisted form.
 * `Manifold.IsOrientationOn`: an orientation on an open set, a pointwise orientation whose sign
@@ -174,42 +175,45 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
     ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩
       (extChartAt I x₀).symm ⁻¹' (A \ ⋃ x ∈ s, P x)) = 0
 
-/-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the model basis
-`Module.finBasisOfFinrankEq`, whose Haar measure it is integrated against. It asks of the values
-only what the densities ask. -/
+/-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the basis
+`Module.finBasisOfFinrankEq` of the model. A coordinate reading, used in proofs: neither
+`Manifold.DensityIntegrable` nor `Manifold.densityIntegral` refers to it. -/
 def Manifold.chartDensity {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
     (x₀ : M) (y : E) : W :=
   ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
-/-- A density is *integrable* if some chart partition of its support has pieces on which the chart
-densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). `W` is a normed space,
-so that any basis of the model gives the same predicate (`Manifold.densityIntegrable_iff_of_basis`).
--/
-def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Prop :=
+/-- A density is *integrable* if some chart partition of its support has pieces on which, for every
+basis `b` of the model, its values on the chart frames of `b` are integrable against `b.addHaar`,
+with summable norms (Bourbaki, *Variétés* 10.1). Nothing is chosen; when `W` is a normed space one
+basis and one partition decide it (`Manifold.densityIntegrable_iff_of_basis`). -/
+def Manifold.DensityIntegrable {W : Type*} [NormedAddCommGroup W] [Module ℝ W] [IsManifold I 1 M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
-    (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar) ∧
-    Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
-      (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖Manifold.chartDensity I ρ x y‖
-        ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar
+    ∀ b : Basis (Fin n) ℝ E,
+      (∀ x ∈ sP.1, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
+          (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘ ⇑b))
+        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x) b.addHaar) ∧
+      Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
+        (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖ρ ((extChartAt I (x : M)).symm y)
+          (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+            ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar
 
 open Classical in
-/-- The *integral* of a density: the sum of its chart integrals over a chart partition of its
-support, `0` unless the density is integrable (Bourbaki, *Variétés* 10.1–10.4). A top form enters
-against an orientation, as `DifferentialForm.orientedDensity`. -/
-def Manifold.densityIntegral [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+/-- The *integral* of a density (Bourbaki, *Variétés* 10.1–10.4): for an integrable density, the
+one `w` that is the sum of its chart integrals over every chart partition of its support, against
+every basis `b` of the model; `0` otherwise. The condition asks `w` to be unique, so nothing is
+chosen, and an integrable density meets it (`Manifold.densityIntegral_eq_tsum_of_basis`). A top
+form enters against an orientation, as `DifferentialForm.orientedDensity`. -/
+def Manifold.densityIntegral [IsManifold I 1 M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : W :=
-  if h : Manifold.DensityIntegrable I ρ then
-    ∑' x : h.choose.1, ∫ y in (extChartAt I (x : M)).target ∩
-      (extChartAt I (x : M)).symm ⁻¹' h.choose.2 x,
-      Manifold.chartDensity I ρ x y ∂(finBasisOfFinrankEq ℝ E
-        (Fact.out : finrank ℝ E = n)).addHaar
-  else 0
+  if h : Manifold.DensityIntegrable I ρ ∧ ∃! w : W, ∀ (s : Set M) (P : M → Set M),
+      Manifold.IsChartPartition I s P {x | ρ x ≠ 0} → ∀ b : Basis (Fin n) ℝ E,
+        w = ∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩ (extChartAt I (x : M)).symm ⁻¹' P x,
+          ρ ((extChartAt I (x : M)).symm y) (⇑(tangentCoordChange I (x : M)
+            ((extChartAt I (x : M)).symm y) ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar
+  then h.2.exists.choose else 0
 
 /-- The *oriented density* of a top form `σ` against a pointwise orientation `o`: at every point
 the density `Module.Density.ofOrientation` of `σ x`, `b ↦ (o x).frameSign b • σ x b` when the
@@ -233,8 +237,9 @@ def DifferentialForm.twistedExtDeriv [IsManifold I 1 M] {k : ℕ}
     (fun y ↦ η y (if 0 < (tangentCoordChange I x y y).det then o else -o)) x
 
 /-- An *orientation on `U`* (Bourbaki, *Variétés* 10.2.3): a pointwise linear orientation whose
-sign against every chart frame is continuous on the chart over `U`. `U = univ` is an orientation
-of `M`. -/
+sign against every chart frame is continuous on the chart over `U`. The chart frames are those of
+the basis `Module.finBasisOfFinrankEq` of the model, a coordinate reading. `U = univ` is an
+orientation of `M`. -/
 def Manifold.IsOrientationOn [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     (o : M → Orientation ℝ E (Fin n)) (U : Set M) : Prop :=
   ∀ x₀ : M, ContinuousOn (fun x ↦ (o x).frameSign (⇑(tangentCoordChange I x₀ x x) ∘

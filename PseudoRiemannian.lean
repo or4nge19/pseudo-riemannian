@@ -577,6 +577,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.PullbackD
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorField.Related
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.WrittenInExtChartAt
 public import PseudoRiemannian.ToMathlib.GroupTheory.Perm.Subgroup
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.Contract
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.DomCoprod
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.Expansion
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Alternating.Trace

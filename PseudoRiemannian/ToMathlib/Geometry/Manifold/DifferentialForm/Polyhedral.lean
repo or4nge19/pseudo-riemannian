@@ -1169,12 +1169,13 @@ theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {Y : M → Type*} [∀ x,
     · rw [ite_eq_right fun hxB ↦ hxA (hBA hxB), ite_eq_right hxA]
   · simp [hρK x hxK]
 
+omit [NormedSpace ℝ W] in
 open Classical in
 /-- Every `B` between the interior of `A` and `A` restricts a density vanishing off `K` to an
 integrable density exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a
 set `Z` whose chart readings are Haar-null. -/
-theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [Module ℝ W] [IsManifold I 1 M]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)
     (hZ : ∀ x₀ : M, Measure.addHaar (extChartAt I x₀ '' (Z ∩ (extChartAt I x₀).source)) = 0)
@@ -1250,7 +1251,8 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
     t.countable_toSet (fun x hx ↦ hVo x (htA x hx)) (fun x hx ↦ hVs x (htA x hx)) subset_rfl
     fun x _ ↦ (isOpen_biUnion fun y hy ↦ hVo y (htA y hy)).measurableSet_extChartAt_target_inter
       I x
-  refine ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
+  refine (Manifold.densityIntegrable_iff_exists_chartDensity I).2
+    ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
       (by_contra fun h ↦ hx (ite_eq_right h)),
       by_contra fun h ↦ hx (by simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦
       IntegrableOn.mono_set
@@ -1314,7 +1316,8 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
     t.countable_toSet (fun x hx ↦ hVo x (htA x hx)) (fun x hx ↦ hVs x (htA x hx)) subset_rfl
     fun x _ ↦ (isOpen_biUnion fun y hy ↦ hVo y (htA y hy)).measurableSet_extChartAt_target_inter
       I x
-  refine ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
+  refine (Manifold.densityIntegrable_iff_exists_chartDensity I).2
+    ⟨((t : Set M), P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl (hcov ⟨interior_subset
       (by_contra fun h ↦ hx (ite_eq_right h)),
       by_contra fun h ↦ hx (by simp [hρK x h])⟩)) (fun _ ↦ by simp), fun x hx ↦
       IntegrableOn.mono_set

@@ -326,8 +326,8 @@ theorem rhs_eq_zero : Manifold.densityIntegral I₁
     ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim, pairwiseDisjoint_empty, fun y₀ ↦
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (density_f₁_eq_zero h))) (null_f₁ y₀)⟩
-  rw [Manifold.densityIntegral_eq_tsum I₁ ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩
-    hP]
+  rw [Manifold.densityIntegral_eq_tsum I₁
+    ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩ hP]
   simp
 
 theorem contMDiff_f₁ : ContMDiff I₁ 𝓘(ℝ, Fin 2 → ℝ) 1 f₁ := by
@@ -622,8 +622,8 @@ theorem rhs_fsq_eq_zero : Manifold.densityIntegral I₁ (DifferentialForm.orient
     ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim, pairwiseDisjoint_empty, fun y₀ ↦
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (h0 _ h))) (null_fsq y₀)⟩
-  rw [Manifold.densityIntegral_eq_tsum I₁ ⟨(∅, fun _ ↦ ∅), hP, fun _ h ↦ h.elim, summable_empty⟩
-    hP]
+  rw [Manifold.densityIntegral_eq_tsum I₁
+    ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩ hP]
   simp
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in

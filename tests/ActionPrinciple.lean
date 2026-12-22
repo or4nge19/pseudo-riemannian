@@ -105,7 +105,8 @@ def MatterHyp (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[�
           (2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)) 0
 
 omit [I.Boundaryless] [T2Space M]
-  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [Fact (finrank ℝ E = k + 1)] in
 /-- The zero matter action has stress tensor `T` whenever `T` pairs to zero with every symmetric
 field. -/
 theorem matterHyp_zero {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ}

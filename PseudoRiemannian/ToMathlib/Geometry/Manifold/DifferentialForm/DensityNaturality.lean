@@ -298,8 +298,8 @@ theorem Manifold.densityIntegral_comp_partialDiffeomorph {m : ℕ∞ω} (hm : m 
       Manifold.densityIntegral J (fun y ↦ if y ∈ Φ.target then ρ y else 0) := by
   by_cases hi : Manifold.DensityIntegrable J (fun y ↦ if y ∈ Φ.target then ρ y else 0)
   · exact (Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph hm Φ hi).2
-  · rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi,
-      dite_eq_right fun h ↦ hi
+  · rw [Manifold.densityIntegral_of_not_densityIntegrable J hi,
+      Manifold.densityIntegral_of_not_densityIntegrable I fun h ↦ hi
         ((Manifold.densityIntegrable_comp_partialDiffeomorph_iff hm Φ).1 h)]
 
 open Classical in

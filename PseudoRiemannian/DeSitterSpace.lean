@@ -677,8 +677,7 @@ theorem not_densityIntegrable_mul_volumeDensity_pseudosphere
       (tangentEmbedding n x (𝐛 j))).det| := ⟨_, rfl⟩
   set C : Set (EuclideanSpace ℝ (Fin n)) := {w | q w / c < 0} with hC
   set μ := (𝐛).addHaar with hμ
-  have hT := Manifold.integrableOn_chartDensity_target (𝓡 n) μ
-    hd.choose_spec.1 hd.choose_spec.2.1 hd.choose_spec.2.2 x
+  have hT := hd.integrableOn_chartDensity_target (𝓡 n) x
   have hfT : IntegrableOn f (extChartAt (𝓡 n) x).target μ := by
     rw [hf]
     exact IntegrableOn.congr_fun (Integrable.const_mul hT a⁻¹)

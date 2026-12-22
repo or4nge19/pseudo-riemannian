@@ -93,9 +93,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem Manifold.DensityIntegrable.const_smul
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ) (c : ℝ) : Manifold.DensityIntegrable I (c • ρ) := by
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi
-  refine ⟨(s, P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h]))
-      (fun _ ↦ by simp), fun x hx ↦ (hint x hx).smul c, ?_⟩
+  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := (Manifold.densityIntegrable_iff_exists_chartDensity I).1 hi
+  refine (Manifold.densityIntegrable_iff_exists_chartDensity I).2 ⟨(s, P),
+    hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h])) (fun _ ↦ by simp),
+    fun x hx ↦ (hint x hx).smul c, ?_⟩
   refine (hsum.mul_left ‖c‖).congr fun x ↦ ?_
   rw [← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ fun y ↦ (norm_smul c (Manifold.chartDensity I ρ x y)).symm)
@@ -108,7 +109,7 @@ theorem Manifold.densityIntegral_const_smul
   rcases eq_or_ne c 0 with rfl | hc
   · rw [zero_smul, zero_smul, Manifold.densityIntegral_zero]
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
     have hPc : Manifold.IsChartPartition I s P {x | (c • ρ) x ≠ 0} :=
       hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h])) (fun _ ↦ by simp)
     rw [Manifold.densityIntegral_eq_tsum I (hi.const_smul I c) hPc,
@@ -118,8 +119,8 @@ theorem Manifold.densityIntegral_const_smul
     rfl
   · have hci : ¬Manifold.DensityIntegrable I (c • ρ) := fun h ↦ hi (by
       simpa [smul_smul, inv_mul_cancel₀ hc] using h.const_smul I c⁻¹)
-    rw [Manifold.densityIntegral, Manifold.densityIntegral, dite_eq_right hi, dite_eq_right hci,
-      smul_zero]
+    rw [Manifold.densityIntegral_of_not_densityIntegrable I hi,
+      Manifold.densityIntegral_of_not_densityIntegrable I hci, smul_zero]
 
 /-! ### Reading a density on the model basis -/
 
@@ -199,30 +200,54 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 
 /-! ### Integrability under domination -/
 
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
 /-- A density measurable in every chart and dominated by an integrable one is integrable, on the
-chart partition of the dominating density. -/
-theorem Manifold.DensityIntegrable.of_norm_le
+chart partition of the dominating density. Measurability is asked on the chart frames of every
+basis of the model; for a normed space `W` one basis is enough
+(`Manifold.aestronglyMeasurable_apply_of_chartDensity`). -/
+theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
     {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
-    (hm : ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)
-      ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar.restrict
-        (extChartAt I x₀).target))
+    (hm : ∀ (b : Basis (Fin n) ℝ E) (x₀ : M), AEStronglyMeasurable
+      (fun y ↦ ρ ((extChartAt I x₀).symm y)
+        (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y) ((extChartAt I x₀).symm y)) ∘ ⇑b))
+      (b.addHaar.restrict (extChartAt I x₀).target))
     {C : ℝ} (hdom : ∀ x b, ‖ρ x b‖ ≤ C * ‖ρ₀ x b‖) : Manifold.DensityIntegrable I ρ := by
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hρ₀
+  obtain ⟨⟨s, P⟩, hP, hρ₀⟩ := hρ₀
   have hz : ∀ x, ρ₀ x = 0 → ∀ b, ρ x b = 0 := fun x hx b ↦
     norm_le_zero_iff.1 ((hdom x b).trans (by rw [hx]; simp))
-  have hint' : ∀ x ∈ s, IntegrableOn (Manifold.chartDensity I ρ x)
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' P x)
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := fun x hx ↦
-    Integrable.mono' ((hint x hx).norm.const_mul C)
-      ((hm x).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
-      (Eventually.of_forall fun _ ↦ hdom _ _)
   refine ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (Module.Density.ext (hz x h0))) (N := ∅)
-    (fun _ ↦ by simp), hint', Summable.of_nonneg_of_le
-      (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _) (fun x ↦ ?_) (hsum.mul_left C)⟩
+    (fun _ ↦ by simp), fun b ↦ ?_⟩
+  obtain ⟨hint, hsum⟩ := hρ₀ b
+  have hint' : ∀ x ∈ s, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
+      (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘ ⇑b))
+      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' P x) b.addHaar := fun x hx ↦
+    Integrable.mono' ((hint x hx).norm.const_mul C)
+      ((hm b x).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
+      (Eventually.of_forall fun _ ↦ hdom _ _)
+  refine ⟨hint', Summable.of_nonneg_of_le (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+    (fun x ↦ ?_) (hsum.mul_left C)⟩
   rw [← integral_const_mul]
   exact integral_mono_ae (hint' x x.2).norm ((hint x x.2).norm.const_mul C)
     (Eventually.of_forall fun _ ↦ hdom _ _)
+
+/-- For a normed space `W`, a density measurable in a chart on the chart frames of the basis
+`Module.finBasisOfFinrankEq` is measurable there on the chart frames of every basis `b`, against
+`b.addHaar`: the two readings differ by a constant factor. -/
+theorem Manifold.aestronglyMeasurable_apply_of_chartDensity
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {x₀ : M} {S : Set E}
+    (hm : AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)
+      ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar.restrict S))
+    (b : Basis (Fin n) ℝ E) :
+    AEStronglyMeasurable (fun y ↦ ρ ((extChartAt I x₀).symm y)
+      (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y) ((extChartAt I x₀).symm y)) ∘ ⇑b))
+      (b.addHaar.restrict S) := by
+  refine ((hm.const_smul (MulChar.abs ℝ ((finBasisOfFinrankEq ℝ E Fact.out).det b))).mono_ac
+    ((Measure.absolutelyContinuous_isAddHaarMeasure _ _).restrict S)).congr
+      (ae_of_all _ fun y ↦ ?_)
+  simp only [Pi.smul_apply, Manifold.chartDensity,
+    Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
+  exact (Module.Density.apply_eq_det_smul _ (finBasisOfFinrankEq ℝ E Fact.out) b).symm
 
 /-! ### Differentiation under the integral -/
 
@@ -320,6 +345,7 @@ theorem Manifold.densityIntegrable_and_hasDerivAt_densityIntegral_of_aestronglyM
     ((hm.and hdom).mono fun s hs ↦ by
       rw [← sub_add_cancel (ρ s) (ρ s₀)]
       exact (Manifold.densityIntegrable_add_and_densityIntegral_add I
-        (hρ₀.of_norm_le I (ρ := ρ s - ρ s₀) (fun x₀ ↦ (hs.1 x₀).sub (hm.self_of_nhds x₀))
-          hs.2) hi₀).1)
+        (hρ₀.of_norm_le I (ρ := ρ s - ρ s₀) (fun b x₀ ↦
+          Manifold.aestronglyMeasurable_apply_of_chartDensity I (ρ := ρ s - ρ s₀)
+            ((hs.1 x₀).sub (hm.self_of_nhds x₀)) b) hs.2) hi₀).1)
     hρ₀ hdom hN hderiv

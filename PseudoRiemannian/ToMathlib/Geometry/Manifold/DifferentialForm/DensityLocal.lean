@@ -315,12 +315,15 @@ manifold `U` iff it is integrable on `M`. -/
 theorem Manifold.densityIntegrable_subtype_iff [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (hρU : ∀ x, ρ x ≠ 0 → x ∈ U) :
     Manifold.DensityIntegrable I (fun x : U ↦ ρ x) ↔ Manifold.DensityIntegrable I ρ := by
-  refine ⟨fun ⟨⟨s, P⟩, hP, hint, hsum⟩ ↦ ?_, fun hi ↦ ?_⟩
-  · obtain ⟨hint', hsum'⟩ := ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hP).1.1
+  refine ⟨fun hi ↦ ?_, fun hi ↦ ?_⟩
+  · obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := (Manifold.densityIntegrable_iff_exists_chartDensity I).1 hi
+    obtain ⟨hint', hsum'⟩ := ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hP).1.1
       ⟨hint, hsum⟩)
-    exact ⟨(_, _), (Manifold.image_subtypeVal_support hρU) ▸ hP.image_subtypeVal, hint', hsum'⟩
+    exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2
+      ⟨(_, _), (Manifold.image_subtypeVal_support hρU) ▸ hP.image_subtypeVal, hint', hsum'⟩
   · obtain ⟨t, Q, hQ⟩ := hi.choose_spec.1.exists_subtype (U := U)
-    exact ⟨(t, Q), hQ, ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hQ).1.2
+    exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2
+      ⟨(t, Q), hQ, ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hQ).1.2
       ((Manifold.densityIntegrable_iff I
         ((Manifold.image_subtypeVal_support hρU) ▸ hQ.image_subtypeVal)).1 hi)).1,
       ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hQ).1.2
@@ -333,12 +336,14 @@ theorem Manifold.densityIntegral_subtype [IsManifold I 1 M] [Fact (finrank ℝ E
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (hρU : ∀ x, ρ x ≠ 0 → x ∈ U) :
     Manifold.densityIntegral I (fun x : U ↦ ρ x) = Manifold.densityIntegral I ρ := by
   by_cases hi : Manifold.DensityIntegrable I (fun x : U ↦ ρ x)
-  · rw [Manifold.densityIntegral_eq_tsum I ((Manifold.densityIntegrable_subtype_iff hρU).1 hi)
-      ((Manifold.image_subtypeVal_support hρU) ▸ hi.choose_spec.1.image_subtypeVal),
-      (Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hi.choose_spec.1).2,
-      Manifold.densityIntegral_eq_tsum I (ρ := fun x : U ↦ ρ x) hi hi.choose_spec.1]
-  · unfold Manifold.densityIntegral
-    rw [dite_eq_right hi, dite_eq_right ((Manifold.densityIntegrable_subtype_iff hρU).not.1 hi)]
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+    rw [Manifold.densityIntegral_eq_tsum I ((Manifold.densityIntegrable_subtype_iff hρU).1 hi)
+      ((Manifold.image_subtypeVal_support hρU) ▸ hP.image_subtypeVal),
+      (Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hP).2,
+      Manifold.densityIntegral_eq_tsum I (ρ := fun x : U ↦ ρ x) hi hP]
+  · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi,
+      Manifold.densityIntegral_of_not_densityIntegrable I
+        ((Manifold.densityIntegrable_subtype_iff hρU).not.1 hi)]
 
 section ZeroExtension
 
@@ -606,7 +611,7 @@ theorem Manifold.DensityIntegrable.ite
     (hi : Manifold.DensityIntegrable I ρ₀) {V : Set M}
     (hV : ∀ x, MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' V)) :
     Manifold.DensityIntegrable I (fun x ↦ if x ∈ V then ρ₀ x else 0) := by
-  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := hi
+  obtain ⟨⟨s, P⟩, hP, hint, hsum⟩ := (Manifold.densityIntegrable_iff_exists_chartDensity I).1 hi
   have hread : ∀ c z, Manifold.chartDensity I (fun x ↦ if x ∈ V then ρ₀ x else 0) c z =
       if (extChartAt I c).symm z ∈ V then Manifold.chartDensity I ρ₀ c z else 0 :=
     fun c z ↦ by
@@ -624,14 +629,15 @@ theorem Manifold.DensityIntegrable.ite
         by_cases hzV : (extChartAt I c).symm z ∈ V
         · rw [ite_eq_left hzV, ite_eq_left ⟨hz.1, hzV⟩]
         · rw [ite_eq_right hzV, ite_eq_right fun h ↦ hzV h.2]) (hP.2.1 c hc)
-  exact ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (by simp only [h0, ite_self]))
-      (N := ∅) (fun _ ↦ by simp), hint',
-    Summable.of_nonneg_of_le (fun c ↦ integral_nonneg fun _ ↦ norm_nonneg _)
-      (fun c ↦ setIntegral_mono_on (hint' c c.2).norm (hint c c.2).norm (hP.2.1 c c.2)
-        fun z _ ↦ by
-          rw [hread c z]
-          split_ifs
-          exacts [le_rfl, by simp]) hsum⟩
+  exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2
+    ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (by simp only [h0, ite_self]))
+        (N := ∅) (fun _ ↦ by simp), hint',
+      Summable.of_nonneg_of_le (fun c ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+        (fun c ↦ setIntegral_mono_on (hint' c c.2).norm (hint c c.2).norm (hP.2.1 c c.2)
+          fun z _ ↦ by
+            rw [hread c z]
+            split_ifs
+            exacts [le_rfl, by simp]) hsum⟩
 
 /-- **An integrable density restricts to an integrable density on every open subset.** -/
 theorem Manifold.DensityIntegrable.subtype
