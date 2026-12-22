@@ -610,6 +610,18 @@ theorem Manifold.densityIntegral_of_not_densityIntegrable [IsManifold I 1 M]
     (h : ¬Manifold.DensityIntegrable I ρ) : Manifold.densityIntegral I ρ = 0 :=
   dite_eq_right fun h' ↦ h h'.1
 
+/-- When the model has no basis indexed by `Fin n`, every density of degree `n` integrates to
+`0`. -/
+theorem Manifold.densityIntegral_of_isEmpty_basis [IsManifold I 1 M]
+    [IsEmpty (Basis (Fin n) ℝ E)]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I ρ = 0 := by
+  unfold Manifold.densityIntegral
+  split_ifs with h
+  · obtain ⟨w, -, hw⟩ := h.2
+    exact (hw _ fun _ _ _ b ↦ isEmptyElim b).trans (hw 0 fun _ _ _ b ↦ isEmptyElim b).symm
+  · rfl
+
 omit [NormedSpace ℝ W] in
 /-- On an empty manifold every density is integrable: the empty partition. -/
 theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M] [IsEmpty M]
@@ -620,11 +632,14 @@ theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M] 
     fun _ ↦ ⟨fun x _ ↦ isEmptyElim x, summable_empty⟩⟩
 
 /-- On an empty manifold every density integrates to `0`. -/
-theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    [IsEmpty M] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Manifold.densityIntegral I ρ = 0 :=
-  Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_of_isEmpty I ρ)
-    fun _ _ _ _ ↦ tsum_empty.symm
+theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [IsEmpty M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I ρ = 0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_of_isEmpty I ρ)
+      fun _ _ _ _ ↦ tsum_empty.symm
 
 omit [NormedSpace ℝ W] in
 /-- The zero density is integrable: the empty partition. -/
@@ -634,20 +649,26 @@ theorem Manifold.densityIntegrable_zero [Module ℝ W] [IsManifold I 1 M] :
     pairwiseDisjoint_empty, fun x₀ ↦ by simp⟩, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩
 
 /-- The zero density integrates to `0`. -/
-theorem Manifold.densityIntegral_zero [IsManifold I 1 M] [Fact (finrank ℝ E = n)] :
+theorem Manifold.densityIntegral_zero [IsManifold I 1 M] :
     Manifold.densityIntegral I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) =
-      0 :=
-  Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_zero I) fun _ _ _ _ ↦ by
-    simp only [Pi.zero_apply, Module.Density.coe_zero, integral_zero, tsum_zero]
+      0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I 0
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_zero I)
+      fun _ _ _ _ ↦ by
+        simp only [Pi.zero_apply, Module.Density.coe_zero, integral_zero, tsum_zero]
 
 /-- Without a complete value space every density integrates to `0`: the chart integrals are
 Bochner's junk value. -/
 theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] (hW : ¬CompleteSpace W)
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    (hW : ¬CompleteSpace W) (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
     Manifold.densityIntegral I ρ = 0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · exact Manifold.densityIntegral_eq_of_forall I hi fun _ _ _ _ ↦ by
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I hi fun _ _ _ _ ↦ by
       simp [integral_of_not_completeSpace hW]
   · exact Manifold.densityIntegral_of_not_densityIntegrable I hi
 
@@ -1316,6 +1337,13 @@ theorem Manifold.densityIntegral_modelSpace_of_basis [Fact (finrank ℝ E = n)]
     (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b univ).symm
   rw [setIntegral_univ, setIntegral_univ] at h
   convert h using 0
+
+/-- `Manifold.densityIntegral_modelSpace_of_basis` for a density written on the vector space `E`
+itself, `ρ x : Module.AbsDensity ℝ E W (Fin n)`, with no tangent space in its type. -/
+theorem Manifold.densityIntegral_eq_integral_of_basis [Fact (finrank ℝ E = n)]
+    (ρ : E → Module.AbsDensity ℝ E W (Fin n)) (b : Basis (Fin n) ℝ E) :
+    Manifold.densityIntegral 𝓘(ℝ, E) (fun x ↦ ρ x) = ∫ x, ρ x b ∂b.addHaar :=
+  Manifold.densityIntegral_modelSpace_of_basis b
 
 open Filter in
 open scoped Topology in

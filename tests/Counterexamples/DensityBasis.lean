@@ -88,8 +88,8 @@ theorem ψ_apply (t : ℝ) : ψ t = φ (√2 * φ.symm t) := rfl
 theorem not_continuous_ψ : ¬Continuous ψ := fun h ↦ by
   have h₁ := map_real_smul ψ h √2 1
   have h₂ : φ 2 = 2 * √2 := by
-    rw [show (2 : ℝ) = 1 + 1 by norm_num, map_add, φ_one]
-    ring
+    rw [← one_add_one_eq_two, map_add, φ_one]
+    ring_nf
   rw [smul_eq_mul, mul_one, smul_eq_mul, ψ_apply, ψ_apply, φ_symm_sqrt_two, φ_symm_one, mul_one,
     φ_sqrt_two, Real.mul_self_sqrt zero_le_two, h₂] at h₁
   nlinarith [Real.mul_self_sqrt (zero_le_two : (0 : ℝ) ≤ 2)]

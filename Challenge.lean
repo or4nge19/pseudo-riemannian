@@ -873,8 +873,9 @@ open Classical in
 /-- The *integral* of a density (Bourbaki, *Variétés* 10.1–10.4): for an integrable density, the
 one `w` that is the sum of its chart integrals over every chart partition of its support, against
 every basis `b` of the model; `0` otherwise. The condition asks `w` to be unique, so nothing is
-chosen, and an integrable density meets it (`Manifold.densityIntegral_eq_tsum_of_basis`). A top
-form enters against an orientation, as `DifferentialForm.orientedDensity`. -/
+chosen; when the model has a basis indexed by `Fin n`, an integrable density meets it
+(`Manifold.densityIntegral_eq_tsum_of_basis`), and otherwise every integral is `0`. A top form
+enters against an orientation, as `DifferentialForm.orientedDensity`. -/
 def Manifold.densityIntegral [IsManifold I 1 M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : W :=
   if h : Manifold.DensityIntegrable I ρ ∧ ∃! w : W, ∀ (s : Set M) (P : M → Set M),

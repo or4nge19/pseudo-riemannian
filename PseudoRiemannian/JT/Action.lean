@@ -112,7 +112,8 @@ The stress tensor contributes only to the metric variation. -/
     2⁻¹ * Manifold.densityIntegral I (fun x ↦ metricInner (h x) (T x) • dvol x)
 
 variable (cov) in
-omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [Fact (finrank ℝ E = 1 + 1)] in
 /-- Evaluation on a pure scalar variation. -/
 public theorem firstVariation_zero_left (G : ℝ) (φ : M → ℝ)
     (T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) (ψ : M → ℝ) :
@@ -136,7 +137,8 @@ public theorem firstVariation_zero_left (G : ℝ) (φ : M → ℝ)
   rw [firstVariation, hpair0, hpair0, sub_zero, mul_zero, add_zero]
 
 variable (cov) in
-omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+omit [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [Fact (finrank ℝ E = 1 + 1)] in
 /-- Evaluation on a pure metric variation. -/
 public theorem firstVariation_zero_right (G : ℝ) (φ : M → ℝ)
     (T h : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) :

@@ -204,7 +204,7 @@ omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
 /-- A density measurable in every chart and dominated by an integrable one is integrable, on the
 chart partition of the dominating density. Measurability is asked on the chart frames of every
 basis of the model; for a normed space `W` one basis is enough
-(`Manifold.aestronglyMeasurable_apply_of_chartDensity`). -/
+(`Manifold.DensityIntegrable.of_norm_le_of_chartDensity`). -/
 theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
     {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
@@ -248,6 +248,18 @@ theorem Manifold.aestronglyMeasurable_apply_of_chartDensity
   simp only [Pi.smul_apply, Manifold.chartDensity,
     Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
   exact (Module.Density.apply_eq_det_smul _ (finBasisOfFinrankEq ℝ E Fact.out) b).symm
+
+/-- `Manifold.DensityIntegrable.of_norm_le` for a normed space `W`: it is enough that the chart
+densities, the readings on the basis `Module.finBasisOfFinrankEq`, are measurable. -/
+theorem Manifold.DensityIntegrable.of_norm_le_of_chartDensity
+    {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (hρ₀ : Manifold.DensityIntegrable I ρ₀)
+    (hm : ∀ x₀ : M, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)
+      ((finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar.restrict
+        (extChartAt I x₀).target))
+    {C : ℝ} (hdom : ∀ x b, ‖ρ x b‖ ≤ C * ‖ρ₀ x b‖) : Manifold.DensityIntegrable I ρ :=
+  hρ₀.of_norm_le I (fun b x₀ ↦ Manifold.aestronglyMeasurable_apply_of_chartDensity I (hm x₀) b)
+    hdom
 
 /-! ### Differentiation under the integral -/
 

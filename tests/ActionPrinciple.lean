@@ -119,7 +119,8 @@ theorem matterHyp_zero {T : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I 
   rw [hT h hsymm, mul_zero]
 
 omit [I.Boundaryless] [T2Space M]
-  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)] in
+  [IsContMDiffPseudoRiemannianBundle I 2 E (TangentSpace I : M → Type _)]
+  [Fact (finrank ℝ E = k + 1)] in
 /-- The zero matter action has stress tensor `0`. -/
 theorem matterHyp_zero_zero :
     MatterHyp (k := k) (0 : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
